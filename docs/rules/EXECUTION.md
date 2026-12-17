@@ -59,9 +59,18 @@ Do not justify capture, cleanup, callbacks or state merely because another
 part of the same local design requires them. Prior valid evidence may be
 reused, but its assumptions must still hold in the current complete call chain.
 
-## Mandatory S closure delivery
+## S and T closure delivery
 
-Owner update 2026-11-26: every S closure requires the full five-step delivery,
+Owner clarification 2026-12-16. Reuse the latest successful Full when
+it covers the current code. Compare against the revision and inputs
+actually tested, including relevant test and build inputs. Record the
+matching release inputs and prior receipt. Documentation, closure
+bookkeeping or a package restamp alone do not require a new Full.
+If subsequent production changes lack Full coverage, apply the closure
+rule below. Targeted tests alone cannot stand in for a successful Full.
+
+
+When new Full coverage is needed, use the full five-step delivery,
 in order: cached full build, dual-location publication, Full regression,
 commit, and push. Full must identify the final published package; targeted
 tests alone cannot close an S. Ordinary P deliveries within an S retain their
@@ -106,7 +115,7 @@ SPC486 object as a SPC386 test. Profile-independent fixture bodies remain
 identified as such; the original worker CPU objects use the selected profile.
 
 Run Full after changes to ten distinct production code files have accumulated
-since the last Full, and at S closure. Complete the current file before
+since the last Full, and at S closure when coverage is missing. Complete the current file before
 starting the checkpoint. A production file counts once per checkpoint.
 Tests, test fixtures, tools, documentation and generated publication assets
 do not increment that count. Ordinary batches that change only tests or

@@ -1,0 +1,283 @@
+单方编号,本方文件,XP 原始行或插入位置,本方行或删除位置,投影删行,投影增行,建议,证据及另一方情况
+S001,src/app-softpc/softpc.new/base/ccpu386/c_main.c,316,306,1,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S002,src/app-softpc/softpc.new/base/ccpu386/c_main.c,753 后,704,0,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S003,src/app-softpc/softpc.new/base/ccpu386/c_main.c,786 后,733,0,8,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S004,src/app-softpc/softpc.new/base/ccpu386/c_main.c,790 后,745,0,5,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S005,src/app-softpc/softpc.new/base/ccpu386/c_main.c,959 后,920,0,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S006,src/app-softpc/softpc.new/base/ccpu386/c_main.c,2698 后,2599,0,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S007,src/app-softpc/softpc.new/base/ccpu386/c_main.c,3512 后,3384,0,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S008,src/app-softpc/softpc.new/base/ccpu386/c_main.c,3981 后,3825,0,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S009,src/app-softpc/softpc.new/base/ccpu386/c_main.c,3985 后,3830,0,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S010,src/app-softpc/softpc.new/base/ccpu386/c_main.c,4008 后,3851,0,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S011,src/app-softpc/softpc.new/base/ccpu386/c_main.c,4195 后,4046,0,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S012,src/app-softpc/softpc.new/base/ccpu386/c_main.c,4324 后,4169,0,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S013,src/app-softpc/softpc.new/base/ccpu386/c_main.c,4326,4171,1,1,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S014,src/app-softpc/softpc.new/base/ccpu386/c_main.c,4361 后,4208,0,2,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S015,src/app-softpc/softpc.new/base/ccpu386/c_main.c,4413,4258 后,1,0,异位同目的,无向量拒绝和撤销位，参见 N15、N22。NT 另有 DOSX 钩子和原子消费。
+S016,src/app-softpc/softpc.new/base/ccpu386/c_main.c,4414 后,4260,0,3,异位同目的,无向量拒绝和撤销位，参见 N15、N22。NT 另有 DOSX 钩子和原子消费。
+S017,src/app-softpc/softpc.new/base/ccpu386/c_main.c,4489 后,4279,0,4,软端自审,执行器、调试、快照和 HLT 恢复，NT 采用线程模拟帧和原子消费。FRAMES 容量单独用最大嵌套验证。
+S018,src/app-softpc/softpc.new/base/ccpu386/c_main.c,4727 后,4499,0,5,异位同目的,无向量拒绝和撤销位，参见 N15、N22。NT 另有 DOSX 钩子和原子消费。
+S019,src/app-softpc/softpc.new/base/ccpu386/c_page.c,28 后,29,0,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S020,src/app-softpc/softpc.new/base/ccpu386/c_page.c,444 后,445,0,2,软端自审,访存调试观察点，NT 未接相同调试器。
+S021,src/app-softpc/softpc.new/base/ccpu386/c_page.c,461 后,464,0,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S022,src/app-softpc/softpc.new/base/ccpu386/c_page.c,484,487,1,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S023,src/app-softpc/softpc.new/base/ccpu386/c_page.c,488,491,1,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S024,src/app-softpc/softpc.new/base/ccpu386/c_page.c,512,515,1,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S025,src/app-softpc/softpc.new/base/ccpu386/c_page.c,516,519,1,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S026,src/app-softpc/softpc.new/base/ccpu386/c_page.c,540,543,1,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S027,src/app-softpc/softpc.new/base/ccpu386/c_page.c,544,547,1,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S028,src/app-softpc/softpc.new/base/ccpu386/c_page.c,561 后,565,0,2,软端自审,访存调试观察点，NT 未接相同调试器。
+S029,src/app-softpc/softpc.new/base/ccpu386/c_page.c,581 后,587,0,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S030,src/app-softpc/softpc.new/base/ccpu386/c_page.c,612 后,619,0,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S031,src/app-softpc/softpc.new/base/ccpu386/c_page.c,642 后,650,0,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S032,src/app-softpc/softpc.new/base/ccpu386/c_page.c,672 后,681,0,1,软端自审,访存调试观察点，NT 未接相同调试器。
+S033,src/app-softpc/softpc.new/base/ccpu386/c_tlb.c,37 后,38,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S034,src/app-softpc/softpc.new/base/ccpu386/c_tlb.c,124 后,126,0,26,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S035,src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c,939 后,912,0,38,不引入,SAS 原始复制优化。NT 保留实测 S4 租约提速，普通 SAS 未见进一步应用收益。
+S036,src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c,944,955,11,1,不引入,SAS 原始复制优化。NT 保留实测 S4 租约提速，普通 SAS 未见进一步应用收益。
+S037,src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c,967,969,15,1,不引入,SAS 原始复制优化。NT 保留实测 S4 租约提速，普通 SAS 未见进一步应用收益。
+S038,src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c,1598 后,1586,0,5,不引入,SAS 原始复制优化。NT 保留实测 S4 租约提速，普通 SAS 未见进一步应用收益。
+S039,src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c,1791 后,1785,0,5,不引入,SAS 原始复制优化。NT 保留实测 S4 租约提速，普通 SAS 未见进一步应用收益。
+S040,src/app-softpc/softpc.new/base/ccpu386/zfrsrvd.c,4826,4826,1,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S041,src/app-softpc/softpc.new/base/comms/com.c,57 后,54,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S042,src/app-softpc/softpc.new/base/comms/com.c,4526 后,2138,0,80,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S043,src/app-softpc/softpc.new/base/comms/printer.c,108 后,104,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S044,src/app-softpc/softpc.new/base/comms/printer.c,1008 后,735,0,30,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S045,src/app-softpc/softpc.new/base/cvidc/ev_glue.c,765,764 后,1,0,需对照,对方去掉 EGA_CPU.globals。NT 使用不同的 CVIDC 装配，未排除间接读取，不能直接照删。
+S046,src/app-softpc/softpc.new/base/cvidc/vglfunc.c,5 后,6,0,2,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S047,src/app-softpc/softpc.new/base/disks/diskbios.c,996,469,1,1,需对照,几何和柱面磁头转换。先查 NT 是否有同类后端，不能凭常量引入。
+S048,src/app-softpc/softpc.new/base/disks/diskbios.c,1731 后,946,0,5,需对照,几何和柱面磁头转换。先查 NT 是否有同类后端，不能凭常量引入。
+S049,src/app-softpc/softpc.new/base/disks/diskbios.c,1764,984,1,1,需对照,几何和柱面磁头转换。先查 NT 是否有同类后端，不能凭常量引入。
+S050,src/app-softpc/softpc.new/base/disks/fdisk.c,239 后,236,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S051,src/app-softpc/softpc.new/base/disks/fdisk.c,460 后,445,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S052,src/app-softpc/softpc.new/base/disks/fdisk.c,681,665 后,1,0,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S053,src/app-softpc/softpc.new/base/disks/fdisk.c,785,768 后,1,0,软端自审,磁盘暂停事件的注册顺序及恢复边界。
+S054,src/app-softpc/softpc.new/base/disks/fdisk.c,786 后,770,0,1,软端自审,磁盘暂停事件的注册顺序及恢复边界。
+S055,src/app-softpc/softpc.new/base/disks/fdisk.c,815,798 后,1,0,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S056,src/app-softpc/softpc.new/base/disks/fdisk.c,954,936 后,1,0,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S057,src/app-softpc/softpc.new/base/disks/fdisk.c,1921 后,1875,0,65,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S058,src/app-softpc/softpc.new/base/disks/fla.c,79 后,76,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S059,src/app-softpc/softpc.new/base/disks/fla.c,107 后,105,0,1,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S060,src/app-softpc/softpc.new/base/disks/fla.c,234 后,224,0,51,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S061,src/app-softpc/softpc.new/base/disks/fla.c,354 后,396,0,11,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S062,src/app-softpc/softpc.new/base/disks/fla.c,582 后,632,0,1,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S063,src/app-softpc/softpc.new/base/disks/fla.c,603 后,654,0,1,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S064,src/app-softpc/softpc.new/base/disks/fla.c,605,656,1,3,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S065,src/app-softpc/softpc.new/base/disks/fla.c,902 后,886,0,7,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S066,src/app-softpc/softpc.new/base/disks/fla.c,946,936,1,1,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S067,src/app-softpc/softpc.new/base/disks/fla.c,962,952,1,1,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S068,src/app-softpc/softpc.new/base/disks/fla.c,1063,1052 后,4,0,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S069,src/app-softpc/softpc.new/base/disks/fla.c,1079,1065,3,1,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S070,src/app-softpc/softpc.new/base/disks/fla.c,1103,1087,1,1,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S071,src/app-softpc/softpc.new/base/disks/fla.c,1113,1096 后,2,0,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S072,src/app-softpc/softpc.new/base/disks/fla.c,1123,1105,1,9,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S073,src/app-softpc/softpc.new/base/inc/dma.h,564 后,492,0,1,软端自审,DMA 控制器访问原型和实现，检查各自提供者及使用方。
+S074,src/app-softpc/softpc.new/base/inc/egaports.h,28 后,29,0,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S075,src/app-softpc/softpc.new/base/inc/fla.h,114 后,115,0,2,软端自审,软驱非 DMA、扇区和结果处理。NT 使用不同实际软驱服务。通用错误须有可达反例。
+S076,src/app-softpc/softpc.new/base/inc/ica.h,263,203 后,1,0,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S077,src/app-softpc/softpc.new/base/inc/sas.h,109,105,1,1,不引入,Length_of_M_area 声明。NT 当前 x86 的 XP 类型未发现功能损失。
+S078,src/app-softpc/softpc.new/base/inc/sndblst.h,42,42,1,1,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S079,src/app-softpc/softpc.new/base/inc/tape_io.h,118,115 后,1,0,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S080,src/app-softpc/softpc.new/base/keymouse/keyba.c,82 后,79,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S081,src/app-softpc/softpc.new/base/keymouse/keyba.c,3099 后,2246,0,74,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S082,src/app-softpc/softpc.new/base/keymouse/mouse.c,63 后,60,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S083,src/app-softpc/softpc.new/base/keymouse/mouse.c,110 后,101,0,39,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S084,src/app-softpc/softpc.new/base/keymouse/mouse.c,551 后,430,0,4,需对照,InPort 重置历史。先证明重复初始化后会留下错误按键或位移。
+S085,src/app-softpc/softpc.new/base/keymouse/ppi.c,46 后,43,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S086,src/app-softpc/softpc.new/base/system/at_dma.c,848 后,823,0,4,软端自审,DMA 控制器访问原型和实现，检查各自提供者及使用方。
+S087,src/app-softpc/softpc.new/base/system/ica.c,164 后,161,0,2,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S088,src/app-softpc/softpc.new/base/system/ica.c,860,764 后,6,0,软端自审,PIC 初始化及锁约定，与 NT 并发模型不同。另查 N46–47。
+S089,src/app-softpc/softpc.new/base/system/ica.c,1486 后,1289,0,1,软端自审,PIC 初始化及锁约定，与 NT 并发模型不同。另查 N46–47。
+S090,src/app-softpc/softpc.new/base/system/ica.c,1487 后,1291,0,1,软端自审,PIC 初始化及锁约定，与 NT 并发模型不同。另查 N46–47。
+S091,src/app-softpc/softpc.new/base/system/ica.c,2208 后,1937,0,52,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S092,src/app-softpc/softpc.new/base/system/timer.c,70 后,67,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S093,src/app-softpc/softpc.new/base/system/timer.c,3059 后,2466,0,181,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S094,src/app-softpc/softpc.new/base/system/unexp_nt.c,96,91 后,1,0,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S095,src/app-softpc/softpc.new/base/video/gfx_updt.c,316,263,3,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S096,src/app-softpc/softpc.new/base/video/gfx_updt.c,320,266,5,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S097,src/app-softpc/softpc.new/base/video/gfx_updt.c,326,268,5,6,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S098,src/app-softpc/softpc.new/base/video/gfx_updt.c,334,277,3,11,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S099,src/app-softpc/softpc.new/base/video/gfx_updt.c,343,293 后,1,0,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S100,src/app-softpc/softpc.new/base/video/gfx_updt.c,348,297 后,1,0,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S101,src/app-softpc/softpc.new/base/video/gfx_updt.c,480 后,431,0,5,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S102,src/app-softpc/softpc.new/base/video/gfx_updt.c,544,500,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S103,src/app-softpc/softpc.new/base/video/gfx_updt.c,557,512,2,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S104,src/app-softpc/softpc.new/base/video/gfx_updt.c,1183 后,1138,0,9,需对照,CHAIN2 文本寻址与步幅，先确认实际选择的更新器和可见宽度。
+S105,src/app-softpc/softpc.new/base/video/gfx_updt.c,1195,1158,1,1,需对照,CHAIN2 文本寻址与步幅，先确认实际选择的更新器和可见宽度。
+S106,src/app-softpc/softpc.new/base/video/gfx_updt.c,1200,1163,1,1,需对照,CHAIN2 文本寻址与步幅，先确认实际选择的更新器和可见宽度。
+S107,src/app-softpc/softpc.new/base/video/gfx_updt.c,1217,1180,1,1,需对照,CHAIN2 文本寻址与步幅，先确认实际选择的更新器和可见宽度。
+S108,src/app-softpc/softpc.new/base/video/gfx_updt.c,1872 后,1838,0,41,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S109,src/app-softpc/softpc.new/base/video/gfx_updt.c,1877,1883 后,1,0,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S110,src/app-softpc/softpc.new/base/video/gfx_updt.c,1882 后,1889,0,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S111,src/app-softpc/softpc.new/base/video/gfx_updt.c,1893,1900,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S112,src/app-softpc/softpc.new/base/video/gfx_updt.c,1898,1905,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S113,src/app-softpc/softpc.new/base/video/gfx_updt.c,1901,1908,8,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S114,src/app-softpc/softpc.new/base/video/gfx_updt.c,1911,1911,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S115,src/app-softpc/softpc.new/base/video/gfx_updt.c,1915,1915,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S116,src/app-softpc/softpc.new/base/video/gfx_updt.c,1925,1925,2,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S117,src/app-softpc/softpc.new/base/video/gfx_updt.c,1929,1928,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S118,src/app-softpc/softpc.new/base/video/gfx_updt.c,1931,1930,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S119,src/app-softpc/softpc.new/base/video/gfx_updt.c,1932 后,1932,0,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S120,src/app-softpc/softpc.new/base/video/gfx_updt.c,1947,1948 后,1,0,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S121,src/app-softpc/softpc.new/base/video/gfx_updt.c,1953 后,1955,0,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S122,src/app-softpc/softpc.new/base/video/gfx_updt.c,1965,1966 后,1,0,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S123,src/app-softpc/softpc.new/base/video/gfx_updt.c,1972,1973,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S124,src/app-softpc/softpc.new/base/video/gfx_updt.c,1975,1976,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S125,src/app-softpc/softpc.new/base/video/gfx_updt.c,1984,1985,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S126,src/app-softpc/softpc.new/base/video/gfx_updt.c,2064,2066,2,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S127,src/app-softpc/softpc.new/base/video/gfx_updt.c,2091,2093,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S128,src/app-softpc/softpc.new/base/video/gfx_updt.c,2103,2105,2,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S129,src/app-softpc/softpc.new/base/video/gfx_updt.c,2124,2126,5,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S130,src/app-softpc/softpc.new/base/video/gfx_updt.c,2163,2162 后,1,0,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S131,src/app-softpc/softpc.new/base/video/gfx_updt.c,2183,2181 后,1,0,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S132,src/app-softpc/softpc.new/base/video/gfx_updt.c,2190,2188,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S133,src/app-softpc/softpc.new/base/video/gfx_updt.c,2193,2191,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S134,src/app-softpc/softpc.new/base/video/gfx_updt.c,2202,2200,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S135,src/app-softpc/softpc.new/base/video/gfx_updt.c,2225 后,2225,0,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S136,src/app-softpc/softpc.new/base/video/gfx_updt.c,2233,2233,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S137,src/app-softpc/softpc.new/base/video/gfx_updt.c,2241,2241,2,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S138,src/app-softpc/softpc.new/base/video/gfx_updt.c,2256,2256,6,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S139,src/app-softpc/softpc.new/base/video/gfx_updt.c,2296 后,2295,0,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S140,src/app-softpc/softpc.new/base/video/gfx_updt.c,2306,2305,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S141,src/app-softpc/softpc.new/base/video/gfx_updt.c,2309,2308,2,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S142,src/app-softpc/softpc.new/base/video/gfx_updt.c,2318,2317,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S143,src/app-softpc/softpc.new/base/video/gfx_updt.c,2322,2321,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S144,src/app-softpc/softpc.new/base/video/gfx_updt.c,2328,2327,2,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S145,src/app-softpc/softpc.new/base/video/gfx_updt.c,2349,2348,2,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S146,src/app-softpc/softpc.new/base/video/gfx_updt.c,2360,2359,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S147,src/app-softpc/softpc.new/base/video/gfx_updt.c,2370 后,2370,0,4,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S148,src/app-softpc/softpc.new/base/video/gfx_updt.c,2373,2376,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S149,src/app-softpc/softpc.new/base/video/vga_prts.c,363 后,364,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S150,src/app-softpc/softpc.new/base/video/vga_prts.c,1673 后,1631,0,2,不单独引入,下划线行更新需要对应前端消费，NT 两字节文本无该行信息。
+S151,src/app-softpc/softpc.new/base/video/vga_prts.c,2716 后,2546,0,8,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S152,src/app-softpc/softpc.new/base/video/vga_prts.c,2801 后,2640,0,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S153,src/app-softpc/softpc.new/base/video/vga_prts.c,2835 后,2676,0,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S154,src/app-softpc/softpc.new/base/video/vga_prts.c,3406 后,3041,0,123,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S155,src/app-softpc/softpc.new/base/video/video.c,2751,2152 后,6,0,软端自审,独立文本表面、流输出和缓冲准备。参见 N55–68。
+S156,src/app-softpc/softpc.new/host/inc/host_def.h,147,146 后,1,0,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S157,src/app-softpc/softpc.new/host/inc/nt_graph.h,501,419,1,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S158,src/app-softpc/softpc.new/host/inc/nt_sb.h,1 后,2,0,2,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S159,src/app-softpc/softpc.new/host/inc/nt_sb.h,247,250,1,1,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S160,src/app-softpc/softpc.new/host/src/nt_cga.c,383 后,270,0,3,软端自审,独立文本表面、流输出和缓冲准备。参见 N55–68。
+S161,src/app-softpc/softpc.new/host/src/nt_cga.c,486,339,1,1,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S162,src/app-softpc/softpc.new/host/src/nt_ega.c,571 后,545,0,12,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S163,src/app-softpc/softpc.new/host/src/nt_ega.c,608,594,2,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S164,src/app-softpc/softpc.new/host/src/nt_ega.c,641,627,1,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S165,src/app-softpc/softpc.new/host/src/nt_ega.c,1050,1037,2,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S166,src/app-softpc/softpc.new/host/src/nt_ega.c,1078,1065,1,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S167,src/app-softpc/softpc.new/host/src/nt_ega.c,1284,1272,2,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S168,src/app-softpc/softpc.new/host/src/nt_ega.c,1307,1295,1,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S169,src/app-softpc/softpc.new/host/src/nt_graph.c,45 后,46,0,1,不引入,直接读 AC10 的寄存器声明。NT 已保留同步的强度缓存。
+S170,src/app-softpc/softpc.new/host/src/nt_graph.c,627,479,5,5,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S171,src/app-softpc/softpc.new/host/src/nt_keycd.c,10,9 后,3,0,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S172,src/app-softpc/softpc.new/host/src/nt_munge.c,24 后,25,0,2,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S173,src/app-softpc/softpc.new/host/src/nt_munge.c,42 后,45,0,15,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S174,src/app-softpc/softpc.new/host/src/nt_munge.c,46,63,1,1,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S175,src/app-softpc/softpc.new/host/src/nt_munge.c,64 后,82,0,3,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S176,src/app-softpc/softpc.new/host/src/nt_munge.c,108 后,129,0,3,不整组引入,分屏、行距、脏区、平移、裁剪和绘制接线。软端有独立测试，NT P4 已撤回整组迁入。需逐项复现并限定最小修复。
+S177,src/app-softpc/softpc.new/host/src/nt_sb.c,1,0 后,3,0,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S178,src/app-softpc/softpc.new/host/src/nt_sb.c,11,8,1,2,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S179,src/app-softpc/softpc.new/host/src/nt_sb.c,13,10 后,1,0,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S180,src/app-softpc/softpc.new/host/src/nt_sb.c,71 后,69,0,86,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S181,src/app-softpc/softpc.new/host/src/nt_sb.c,95,178,10,3,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S182,src/app-softpc/softpc.new/host/src/nt_sb.c,113,189,3,8,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S183,src/app-softpc/softpc.new/host/src/nt_sb.c,118,199,7,21,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S184,src/app-softpc/softpc.new/host/src/nt_sb.c,128,223,1,1,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S185,src/app-softpc/softpc.new/host/src/nt_sb.c,132,227,1,1,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S186,src/app-softpc/softpc.new/host/src/nt_sb.c,155,250,1,1,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S187,src/app-softpc/softpc.new/host/src/nt_sb.c,157,251 后,1,0,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S188,src/app-softpc/softpc.new/host/src/nt_sb.c,158 后,253,0,1,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S189,src/app-softpc/softpc.new/host/src/nt_sb.c,159 后,255,0,3,异位同目的,软端同样处理 MIDI 复位，参见 N54、69、79、80。
+S190,src/app-softpc/softpc.new/host/src/nt_sb.c,192,290,4,4,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S191,src/app-softpc/softpc.new/host/src/nt_sb.c,552,440 后,11,0,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S192,src/app-softpc/softpc.new/host/src/nt_sb.c,662,539 后,10,0,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S193,src/app-softpc/softpc.new/host/src/nt_sb.c,718,586,2,4,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S194,src/app-softpc/softpc.new/host/src/nt_sb.c,750,620,3,2,异位同目的,软端同样处理 MIDI 复位，参见 N54、69、79、80。
+S195,src/app-softpc/softpc.new/host/src/nt_sb.c,773,641 后,3,0,软端自审,声卡初始化、返回状态、资源和服务生命周期。NT 仍使用自己的设备与句柄。
+S196,src/app-softpc/softpc.new/host/src/nt_sb.c,826 后,693,0,4,异位同目的,软端同样处理 MIDI 复位，参见 N54、69、79、80。
+S197,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,11,11,3,1,异位同目的,PCM 头、DMA 更新或 MixerGain 对应 N70、72、86。按消费者判断。
+S198,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,21,19,3,1,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S199,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,92,89 后,1,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S200,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,122 后,120,0,14,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S201,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,294,317,21,2,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S202,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,315 后,320,0,1,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S203,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,317,322,6,5,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S204,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,324,328,2,10,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S205,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,327,339,3,4,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S206,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,331,344,8,7,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S207,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,339 后,352,0,2,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S208,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,341,355,12,13,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S209,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,353 后,369,0,2,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S210,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,355,372,1,24,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S211,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,357,397,3,14,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S212,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,361,412,9,15,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S213,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,370 后,428,0,7,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S214,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,372,436,11,7,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S215,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,383 后,444,0,2,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S216,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,385,447,3,11,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S217,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,389,459,9,9,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S218,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,399,469,3,18,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S219,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,403,488,1,5,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S220,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,429,517 后,9,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S221,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,445,525,23,1,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S222,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,498 后,557,0,1,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S223,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,500,559,10,18,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S224,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,511,578,3,29,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S225,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,515,608,6,46,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S226,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,679,814 后,2,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S227,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,689,822 后,1,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S228,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,1020,1146 后,1,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S229,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,1026,1151 后,5,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S230,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,1047,1167 后,2,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S231,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,1056 后,1176,0,1,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S232,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,1089,1208 后,2,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S233,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,1363,1466 后,1,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S234,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,1534,1551 后,9,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S235,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,2156,2161,8,2,异位同目的,PCM 头、DMA 更新或 MixerGain 对应 N70、72、86。按消费者判断。
+S236,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,2180,2177 后,1,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S237,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,2280,2237 后,1,0,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S238,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,2377,2334,33,1,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S239,src/app-softpc/softpc.new/host/src/nt_sbdsp.c,2456,2381,29,1,软端自审,DSP 服务、EOI、回压、锁与旧 WaveOut 路径处理。不要复制对方的线程和设备生命周期。
+S240,src/app-softpc/softpc.new/host/src/nt_sbfm.c,11,10 后,3,0,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S241,src/app-softpc/softpc.new/host/src/nt_sbfm.c,20,16 后,1,0,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S242,src/app-softpc/softpc.new/host/src/nt_sbmid.c,20,20,1,1,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S243,src/app-softpc/softpc.new/host/src/nt_sbmid.c,43,43,1,3,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S244,src/app-softpc/softpc.new/host/src/nt_sbmid.c,48,49 后,8,0,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S245,src/app-softpc/softpc.new/host/src/nt_sbmid.c,259,253,20,4,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S246,src/app-softpc/softpc.new/host/src/nt_sbmid.c,279 后,258,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S247,src/app-softpc/softpc.new/host/src/nt_sbmid.c,280 后,260,0,12,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S248,src/app-softpc/softpc.new/host/src/nt_sbmid.c,282,273,25,17,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S249,src/app-softpc/softpc.new/host/src/nt_sbmid.c,307 后,291,0,12,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S250,src/app-softpc/softpc.new/host/src/nt_sbmid.c,327 后,342,0,1,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S251,src/app-softpc/softpc.new/host/src/nt_sbmid.c,329,344,4,26,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S252,src/app-softpc/softpc.new/host/src/nt_sbmid.c,334,371,3,4,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S253,src/app-softpc/softpc.new/host/src/nt_sbmid.c,338,375 后,1,0,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S254,src/app-softpc/softpc.new/host/src/nt_sbmid.c,340,377,1,1,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S255,src/app-softpc/softpc.new/host/src/nt_sbmid.c,343,380,1,25,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S256,src/app-softpc/softpc.new/host/src/nt_sbmid.c,534 后,457,0,5,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S257,src/app-softpc/softpc.new/host/src/nt_sbmid.c,548,475,10,1,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S258,src/app-softpc/softpc.new/host/src/nt_sbmid.c,569,486 后,1,0,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S259,src/app-softpc/softpc.new/host/src/nt_sbmid.c,571,488,2,2,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S260,src/app-softpc/softpc.new/host/src/nt_sbmid.c,586,503,5,2,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S261,src/app-softpc/softpc.new/host/src/nt_sbmid.c,627,541,1,1,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S262,src/app-softpc/softpc.new/host/src/nt_sbmid.c,629 后,544,0,1,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S263,src/app-softpc/softpc.new/host/src/nt_sbmid.c,631,545 后,16,0,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S264,src/app-softpc/softpc.new/host/src/nt_sbmid.c,657,555 后,9,0,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S265,src/app-softpc/softpc.new/host/src/nt_sbmid.c,672,562,1,1,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S266,src/app-softpc/softpc.new/host/src/nt_sbmid.c,674,564,1,1,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S267,src/app-softpc/softpc.new/host/src/nt_sbmid.c,739,629,1,1,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S268,src/app-softpc/softpc.new/host/src/nt_sbmid.c,761,651,60,8,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S269,src/app-softpc/softpc.new/host/src/nt_sbmid.c,821 后,660,0,7,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S270,src/app-softpc/softpc.new/host/src/nt_sbmid.c,822 后,668,0,1,软端自审,MIDI 解析、暂停重放、消息提交。NT 保留 WinMM 运行状态及队列语义。
+S271,src/app-softpc/softpc.new/host/src/nt_sbmxr.c,46 后,47,0,18,软端自审,独立设备或 CPU 状态保存、可恢复事件和快照可见性。NT 无同一快照协议，需由对方证明各字段或回调的恢复消费者。
+S272,src/app-softpc/softpc.new/host/src/nt_sbmxr.c,327 后,349,0,7,异位同目的,PCM 头、DMA 更新或 MixerGain 对应 N70、72、86。按消费者判断。
+S273,src/app-softpc/softpc.new/host/src/nt_sound.c,1,0 后,4,0,工具链或头文件,ABI、宏、原型、EOF 或头文件差别。分别验证 GCC/MSVC 约束。S161 对应本次恢复的 NT 空追踪宏。
+S274,src/app-softpc/softpc.new/host/src/nt_sound.c,48 后,39,0,1,软端自审,扬声器和蜂鸣器后端，NT 使用本地服务。
+S275,src/app-softpc/softpc.new/host/src/nt_sound.c,109,101 后,1,0,软端自审,扬声器和蜂鸣器后端，NT 使用本地服务。
+S276,src/app-softpc/softpc.new/host/src/nt_sound.c,120,111 后,1,0,软端自审,扬声器和蜂鸣器后端，NT 使用本地服务。
+S277,src/app-softpc/softpc.new/host/src/nt_sound.c,185,135 后,2,0,软端自审,扬声器和蜂鸣器后端，NT 使用本地服务。
+S278,src/app-softpc/softpc.new/host/src/nt_sound.c,189,137 后,2,0,软端自审,扬声器和蜂鸣器后端，NT 使用本地服务。
+S279,src/app-softpc/softpc.new/host/src/nt_sound.c,206,153,25,1,软端自审,扬声器和蜂鸣器后端，NT 使用本地服务。
+S280,src/app-softpc/softpc.new/host/src/nt_sound.c,442,365 后,1,0,软端自审,扬声器和蜂鸣器后端，NT 使用本地服务。
+S281,src/app-softpc/softpc.new/host/src/nt_sound.c,451,373 后,1,0,软端自审,扬声器和蜂鸣器后端，NT 使用本地服务。
+S282,src/app-softpc/softpc.new/host/src/nt_vga.c,444,453,1,1,建议软端试恢复,中分辨率横向边界比较。NT 已恢复 XP。软端若同样保证宽度按八像素对齐，应复跑右边界再决定。

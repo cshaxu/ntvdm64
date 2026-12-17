@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T499 closure](../history/m0-t499-closure.md) indexes the initial three-way audit tables and [final Full receipts](evidence/t499-closure-results.json).
+
 [T499 S11 P4 XP-first device review](evidence/t499-s11-p4-imports.md) and [Large receipts](evidence/t499-s11-p4-results.json).
 
 [T499 S11 P6 minimization](evidence/t499-s11-p6-minimization.md) and [receipts](evidence/t499-s11-p6-results.json).

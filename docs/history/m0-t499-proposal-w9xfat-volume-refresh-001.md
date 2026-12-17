@@ -1,6 +1,6 @@
 # W9XFAT performance and disk correctness, W9XLFN and DEM profiling
 
-Admitted as T499 by owner direction. See [Current](../states/CURRENT.md).
+Historical scope. [T499 closed](m0-t499-closure.md) by owner direction with capacity expansion excluded.
 
 ## Required scope
 

@@ -20,6 +20,8 @@ active-packet transition does not change any candidate's proposed scope.
 
 ## Historical dispositions
 
+The owner closed the [file access and XP review](CURRENT.md#recent-m0-closures).
+
 [Windows 9x driver consolidation and naming](../proposals/proposal-win9x-driver-consolidation-001.md)
 was integrated into main and [closed by the owner](CURRENT.md#recent-m0-closures) after the Full stability review.
 

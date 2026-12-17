@@ -1,0 +1,87 @@
+单方编号,本方文件,XP 原始行或插入位置,本方行或删除位置,投影删行,投影增行,建议,证据及另一方情况
+N001,src/mvdm-host/softpc.new/base/ccpu386/c_bsic.c,369 后,370,0,10,保留,DPMI 描述符字段读取。mvdm_dpmi_binding.c:81–83 绑定此入口。SoftPC 在 compat/ccpu/facade.c 另有 read_descriptor，未接 NT DPMI 表。
+N002,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,253 后,259,0,11,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N003,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,545 后,506,0,15,保留,DPMI 保存、应用、恢复 DR 和待处理调试状态。mvdm_dpmi_binding.c:81–83 持有三个函数指针。SoftPC 用宿主调试及生命周期接口，未接这组三个回调。
+N004,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,3989 后,3852,0,2,保留,HLT 和普通指令边界都须服务音频。nt_sbdsp.c:578 发 SIGIO，stubs.c:369 实际调用 DspServiceTransfer。SoftPC 的平台事件分派另行服务声音。
+N005,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,3995,3860,1,1,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N006,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,3997,3861 后,1,0,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N007,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4328 后,4196,0,1,保留,c_main.c:745 的已完成指令跳转需要此标签。SoftPC 不使用该 NT 异常返回路径。
+N008,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4338,4204,1,1,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N009,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4340,4206,1,1,保留,恢复上下文后若已经取走 RESET 则跳回此标签，避免再次取事件。SoftPC 用生命周期恢复入口。
+N010,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4350 后,4217,0,2,保留,HLT 和普通指令边界都须服务音频。nt_sbdsp.c:578 发 SIGIO，stubs.c:369 实际调用 DspServiceTransfer。SoftPC 的平台事件分派另行服务声音。
+N011,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4356,4225,1,1,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N012,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4358,4226 后,1,0,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N013,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4403,4271,1,1,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N014,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4411 后,4280,0,2,保留,普通中断及 x87 路径需要先判断无向量和 DOSX 钩子。nt_inthk.c:77 由注册处理器决定是否回落。SoftPC 在 S15–16 也过滤无向量，缺少 NT 钩子。声明位置可以优化，但不能直接删功能。
+N015,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4414,4284,1,2,保留,普通中断及 x87 路径需要先判断无向量和 DOSX 钩子。nt_inthk.c:77 由注册处理器决定是否回落。SoftPC 在 S15–16 也过滤无向量，缺少 NT 钩子。声明位置可以优化，但不能直接删功能。
+N016,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4417,4288,1,2,保留,普通中断及 x87 路径需要先判断无向量和 DOSX 钩子。nt_inthk.c:77 由注册处理器决定是否回落。SoftPC 在 S15–16 也过滤无向量，缺少 NT 钩子。声明位置可以优化，但不能直接删功能。
+N017,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4491 后,4307,0,12,保留,DPMI 保存、应用、恢复 DR 和待处理调试状态。mvdm_dpmi_binding.c:81–83 持有三个函数指针。SoftPC 用宿主调试及生命周期接口，未接这组三个回调。
+N018,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4710,4514,1,1,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N019,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4713,4517,1,1,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N020,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4716,4520,1,1,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N021,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4719,4523,1,1,保留,c_main 的 RESET、SIGALRM、SIGIO、硬件 IRQ 共享事件字。nt_timer、键盘、DSP 和 PIC 是不同生产者。恢复单侧普通读改写会和其他位竞争。SoftPC 在执行器边界分派待处理事件。
+N022,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4725 后,4530,0,6,保留,这个投影块同时包含 NT 等待唤醒和撤销硬件位。SoftPC S18 在 host_clear_hw_int 直接操作自己的事件字。P4 撤销 IRQ1/IRQ9 的反例支持清位。
+N023,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4832 后,4647,0,1,保留,ntthread.c:194 收回异常退出的模拟帧。SoftPC 没有 NT 的 SEH 异常退出和线程帧所有权。
+N024,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4846 后,4666,0,3,保留,ntthread.c:194 收回异常退出的模拟帧。SoftPC 没有 NT 的 SEH 异常退出和线程帧所有权。
+N025,src/mvdm-host/softpc.new/base/ccpu386/c_main.c,4940 后,4726,0,7,保留,DPMI 保存、应用、恢复 DR 和待处理调试状态。mvdm_dpmi_binding.c:81–83 持有三个函数指针。SoftPC 用宿主调试及生命周期接口，未接这组三个回调。
+N026,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1312 后,1286,0,2,保留,高物理地址先查 compat/physical_mapping.c:278 的映射。SoftPC 没有 NT 的外部物理映射提供者。
+N027,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1673,1649,1,1,待核实入口,XP 将保护模式 WORD/DWORD 结果转成 IU8，确会丢高位。virtual.c:699–711 接受旧驱动注册，但随包 insignia.asm:65 使用扩展签名。备用入口 virtual.c:839 未见调用。SoftPC 未见注册消费者，已恢复 XP。见 T495 S17 P88、P141。
+N028,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1737,1713,1,1,待核实入口,XP 将保护模式 WORD/DWORD 结果转成 IU8，确会丢高位。virtual.c:699–711 接受旧驱动注册，但随包 insignia.asm:65 使用扩展签名。备用入口 virtual.c:839 未见调用。SoftPC 未见注册消费者，已恢复 XP。见 T495 S17 P88、P141。
+N029,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,1959 后,1936,0,202,保留,同一块含范围检查、租约、提交和复制接口共 202 行。SoftPC 直接用 SAS，缺少 NT 的 DEM/WOW 事务接口。T499 S4 实测 DOS 16 MiB 读取中位数 440→110 ms。不能据此认定每一行最小。
+N030,src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c,27 后,28,0,1,保留,普通中断及 x87 路径需要先判断无向量和 DOSX 钩子。nt_inthk.c:77 由注册处理器决定是否回落。SoftPC 在 S15–16 也过滤无向量，缺少 NT 钩子。声明位置可以优化，但不能直接删功能。
+N031,src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c,4867,4872,1,2,保留,普通中断及 x87 路径需要先判断无向量和 DOSX 钩子。nt_inthk.c:77 由注册处理器决定是否回落。SoftPC 在 S15–16 也过滤无向量，缺少 NT 钩子。声明位置可以优化，但不能直接删功能。
+N032,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,749 后,750,0,18,保留,NT 装配生成的 CVIDC CPU 私有向量、FLAGS、SAS 与视频入口。SoftPC 的 machine.c:132 调用 compat/ccpu/facade.c:15 安装视频向量，接线范围不同。
+N033,src/mvdm-host/softpc.new/base/cvidc/ev_glue.c,764 后,784,0,10,保留,NT 装配生成的 CVIDC CPU 私有向量、FLAGS、SAS 与视频入口。SoftPC 的 machine.c:132 调用 compat/ccpu/facade.c:15 安装视频向量，接线范围不同。
+N034,src/mvdm-host/softpc.new/base/inc/mouse_io.h,1013 后,995,0,2,保留,mouse_io.c:5533、5650、5678 和各图形分支按原光标类型及地址还原。模式变化要通知鼠标端。SoftPC 无同一 mouse_io.c 消费者，InPort 设备不等同于这套旧光标恢复。
+N035,src/mvdm-host/softpc.new/base/inc/mouse_io.h,1088 后,1073,0,2,保留,mouse_io.c:5533、5650、5678 和各图形分支按原光标类型及地址还原。模式变化要通知鼠标端。SoftPC 无同一 mouse_io.c 消费者，InPort 设备不等同于这套旧光标恢复。
+N036,src/mvdm-host/softpc.new/base/inc/sas.h,723,551,1,1,保留,nt_umb.c:812 须覆盖 32 KiB 视频 ROM。改回 C5000 每配置有 3/4244 失败。SoftPC 无同一 NT UMB 预留。见 P143。
+N037,src/mvdm-host/softpc.new/base/inc/timeval.h,57,48,1,1,保留,nt_unix.c:348 的定义为 long。XP time_t 原型在当前配置触发 C2371。SoftPC compat/platform.c:346 使用 time_t。见 P143。
+N038,src/mvdm-host/softpc.new/base/keymouse/keyba.c,88 后,85,0,2,保留,键盘响应、用户输入、延迟事件和前缀保留来源，复位同步 IRQ。console_compat.c:206 和 console_legacy.c:231 消费历史记录。SoftPC 维护自己的键盘和快照，没有 NT 控制台输入回执链。
+N039,src/mvdm-host/softpc.new/base/keymouse/keyba.c,1049 后,784,0,1,保留,键盘响应、用户输入、延迟事件和前缀保留来源，复位同步 IRQ。console_compat.c:206 和 console_legacy.c:231 消费历史记录。SoftPC 维护自己的键盘和快照，没有 NT 控制台输入回执链。
+N040,src/mvdm-host/softpc.new/base/keymouse/keyba.c,1054 后,791,0,1,保留,键盘响应、用户输入、延迟事件和前缀保留来源，复位同步 IRQ。console_compat.c:206 和 console_legacy.c:231 消费历史记录。SoftPC 维护自己的键盘和快照，没有 NT 控制台输入回执链。
+N041,src/mvdm-host/softpc.new/base/keymouse/keyba.c,1535 后,1233,0,1,保留,键盘响应、用户输入、延迟事件和前缀保留来源，复位同步 IRQ。console_compat.c:206 和 console_legacy.c:231 消费历史记录。SoftPC 维护自己的键盘和快照，没有 NT 控制台输入回执链。
+N042,src/mvdm-host/softpc.new/base/keymouse/keyba.c,1590 后,1272,0,1,保留,键盘响应、用户输入、延迟事件和前缀保留来源，复位同步 IRQ。console_compat.c:206 和 console_legacy.c:231 消费历史记录。SoftPC 维护自己的键盘和快照，没有 NT 控制台输入回执链。
+N043,src/mvdm-host/softpc.new/base/keymouse/keyba.c,2348 后,2001,0,1,保留,键盘响应、用户输入、延迟事件和前缀保留来源，复位同步 IRQ。console_compat.c:206 和 console_legacy.c:231 消费历史记录。SoftPC 维护自己的键盘和快照，没有 NT 控制台输入回执链。
+N044,src/mvdm-host/softpc.new/base/keymouse/keyba.c,2359 后,2014,0,1,保留,键盘响应、用户输入、延迟事件和前缀保留来源，复位同步 IRQ。console_compat.c:206 和 console_legacy.c:231 消费历史记录。SoftPC 维护自己的键盘和快照，没有 NT 控制台输入回执链。
+N045,src/mvdm-host/softpc.new/base/keymouse/keyba.c,2927 后,2452,0,1,保留,键盘响应、用户输入、延迟事件和前缀保留来源，复位同步 IRQ。console_compat.c:206 和 console_legacy.c:231 消费历史记录。SoftPC 维护自己的键盘和快照，没有 NT 控制台输入回执链。
+N046,src/mvdm-host/softpc.new/base/system/ica.c,776 后,706,0,1,保留并建议对方验证,主片 Poll 在确认前清位，防止自动 EOI 重发被清。P4 恢复旧顺序使 IRQ4 控制得到 BEEF 而非 3445。SoftPC ica.c:688–689 仍先确认再清位，需独立复现。
+N047,src/mvdm-host/softpc.new/base/system/ica.c,778,707 后,1,0,保留并建议对方验证,主片 Poll 在确认前清位，防止自动 EOI 重发被清。P4 恢复旧顺序使 IRQ4 控制得到 BEEF 而非 3445。SoftPC ica.c:688–689 仍先确认再清位，需独立复现。
+N048,src/mvdm-host/softpc.new/base/system/ica.c,898 后,819,0,3,保留,控制器复位时锁内记录取消的 IRR/ISR 并通知 EOI(-1)。NT 声音等订阅者依赖取消语义。SoftPC 有自身 PIC、快照与 EOI 服务，不能据此假定取消语义相同。
+N049,src/mvdm-host/softpc.new/base/system/ica.c,914 后,839,0,4,保留,控制器复位时锁内记录取消的 IRR/ISR 并通知 EOI(-1)。NT 声音等订阅者依赖取消语义。SoftPC 有自身 PIC、快照与 EOI 服务，不能据此假定取消语义相同。
+N050,src/mvdm-host/softpc.new/base/system/ica.c,2317 后,1523,0,4,保留,tools/build/worker/exports.cmake:38 将 call_ica_hw_interrupt 绑定到此 stdcall 入口。SoftPC 无 NTVDM 公共导出义务。
+N051,src/mvdm-host/softpc.new/base/video/v7_video.c,463 后,460,0,1,保留,mouse_io.c:5533、5650、5678 和各图形分支按原光标类型及地址还原。模式变化要通知鼠标端。SoftPC 无同一 mouse_io.c 消费者，InPort 设备不等同于这套旧光标恢复。
+N052,src/mvdm-host/softpc.new/host/inc/host_def.h,89,89,1,1,保留,CPU40 BOP 回调前已推进 IP。恢复 -2 使栈、远转移及鼠标回调失败。SoftPC 不使用对应分支和 mouse_io.c。见 P138。
+N053,src/mvdm-host/softpc.new/host/inc/host_def.h,149,149,1,1,保留,CPU40 与旧 CPU30 选择冲突，恢复会激活 xt.h 不支持的路径。SoftPC 裁剪的是另一组主机分支。见 T485 S27 P18。
+N054,src/mvdm-host/softpc.new/host/inc/nt_sb.h,271 后,272,0,1,保留,DSP 与 MPU 重置清未完成消息，P4 仅换解析器仍在 DSP 控制退出 110。SoftPC S189、194、196 同样复位，函数及原型位置不同。
+N055,src/mvdm-host/softpc.new/host/src/nt_graph.c,54 后,55,0,6,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N056,src/mvdm-host/softpc.new/host/src/nt_graph.c,96 后,96,0,1,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N057,src/mvdm-host/softpc.new/host/src/nt_graph.c,682,534,1,1,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N058,src/mvdm-host/softpc.new/host/src/nt_graph.c,974 后,790,0,8,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N059,src/mvdm-host/softpc.new/host/src/nt_graph.c,980 后,808,0,6,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N060,src/mvdm-host/softpc.new/host/src/nt_graph.c,984 后,816,0,2,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N061,src/mvdm-host/softpc.new/host/src/nt_graph.c,1005 后,841,0,3,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N062,src/mvdm-host/softpc.new/host/src/nt_graph.c,1088 后,926,0,1,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N063,src/mvdm-host/softpc.new/host/src/nt_graph.c,1121 后,962,0,2,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N064,src/mvdm-host/softpc.new/host/src/nt_graph.c,1129,972,1,4,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N065,src/mvdm-host/softpc.new/host/src/nt_graph.c,2163 后,1786,0,1,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N066,src/mvdm-host/softpc.new/host/src/nt_graph.c,2582,2146,2,2,保留,NT 固定注册 80×50，限制可见尺寸以免超出后备区。SoftPC 在 S160 准备与可见区域匹配的缓冲。不能单独移除尺寸限制。
+N067,src/mvdm-host/softpc.new/host/src/nt_graph.c,2609,2169 后,2,0,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N068,src/mvdm-host/softpc.new/host/src/nt_graph.c,2895 后,2445,0,66,保留,NT 本地窗口与控制台切换、阻塞、批量发布、光标、字体、色表及共享缓冲由 nt_graph.c 与 compat/console_* 协作。SoftPC 使用自己的窗口及帧提交，不承接 NT 控制台注册。N68 含 66 行，内部仍可细分审计。
+N069,src/mvdm-host/softpc.new/host/src/nt_sb.c,826,826,1,1,保留,DSP 与 MPU 重置清未完成消息，P4 仅换解析器仍在 DSP 控制退出 110。SoftPC S189、194、196 同样复位，函数及原型位置不同。
+N070,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,13 后,14,0,1,保留,NT 的实际 PCM 接口声明。SoftPC S197 也引入 compat/sb_pcm.h，插入锚点不同。
+N071,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,1467 后,1594,0,2,优先做回退验证,保存 DspVirtualIncx，仅影响大块查询中的额外 Sleep(0)。SoftPC 在仍执行的 DspProcessBlock 保存它。NT 现用 DmaDataToDsp。先验证去掉副本后大块轮询、调度和吞吐，不能仅据无地址运算判定可删。
+N072,src/mvdm-host/softpc.new/host/src/nt_sbdsp.c,2163 后,2287,0,2,保留,DmaDelta 和虚拟增量参与地址、计数计算。SoftPC S235 在其他锚点执行同样两句，和 N71 的调度用途不同。
+N073,src/mvdm-host/softpc.new/host/src/nt_sbfm.c,319,281 后,1,0,保留,XP 无条件标记 FMActive 会在设备不可用时阻断软件刷新。P149 原版对照失败。SoftPC 无这套 NT 原生 FM 服务链，不能按相同文本判断。
+N074,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,36 后,37,0,2,保留,记住显式静音并在 WinMM mapper 重开时重放。P2 旧版退出 105。SoftPC 由自身 MIDI 服务设增益。
+N075,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,108 后,112,0,2,保留,记住显式静音并在 WinMM mapper 重开时重放。P2 旧版退出 105。SoftPC 由自身 MIDI 服务设增益。
+N076,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,136 后,143,0,1,保留,记住显式静音并在 WinMM mapper 重开时重放。P2 旧版退出 105。SoftPC 由自身 MIDI 服务设增益。
+N077,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,138,146,1,1,保留,WinMM 返回 0 表示成功，需记录成功写值且关闭时避免覆盖外部修改。P1 回退控制失败。SoftPC 实际输出不依赖相同的 WinMM 句柄所有权。
+N078,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,146,154,2,2,保留,WinMM 返回 0 表示成功，需记录成功写值且关闭时避免覆盖外部修改。P1 回退控制失败。SoftPC 实际输出不依赖相同的 WinMM 句柄所有权。
+N079,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,151 后,160,0,5,保留,DSP 与 MPU 重置清未完成消息，P4 仅换解析器仍在 DSP 控制退出 110。SoftPC S189、194、196 同样复位，函数及原型位置不同。
+N080,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,175 后,190,0,1,保留,DSP 与 MPU 重置清未完成消息，P4 仅换解析器仍在 DSP 控制退出 110。SoftPC S189、194、196 同样复位，函数及原型位置不同。
+N081,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,236,252,1,1,保留,WinMM 返回 0 表示成功，需记录成功写值且关闭时避免覆盖外部修改。P1 回退控制失败。SoftPC 实际输出不依赖相同的 WinMM 句柄所有权。
+N082,src/mvdm-host/softpc.new/host/src/nt_sbmid.c,671 后,649,0,3,保留,NT 短消息队列需要更新、对齐并回绕游标。SoftPC 直接发送及重放，无同一环形队列。见 P4 环末 F8 控制。
+N083,src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,19 后,20,0,10,保留,零音量不能下溢，主音量更新须作用于 MIDI。SoftPC S272 的 MixerGain 相同，输出服务和调用位置不同。N84 是连带去除旧局部变量，不能把它单算作功能。
+N084,src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,311,326 后,3,0,保留,零音量不能下溢，主音量更新须作用于 MIDI。SoftPC S272 的 MixerGain 相同，输出服务和调用位置不同。N84 是连带去除旧局部变量，不能把它单算作功能。
+N085,src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,315,328,3,2,保留,零音量不能下溢，主音量更新须作用于 MIDI。SoftPC S272 的 MixerGain 相同，输出服务和调用位置不同。N84 是连带去除旧局部变量，不能把它单算作功能。
+N086,src/mvdm-host/softpc.new/host/src/nt_sbmxr.c,319,332,9,4,保留,零音量不能下溢，主音量更新须作用于 MIDI。SoftPC S272 的 MixerGain 相同，输出服务和调用位置不同。N84 是连带去除旧局部变量，不能把它单算作功能。

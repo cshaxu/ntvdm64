@@ -3,7 +3,7 @@
 Research checkpoint on main 9416ef092, 2026-12-16. The question was which
 file operations justify work in NTVDM64. No change to the shipped worker,
 drivers, guest images, launch policy or original source mirrors. No WinMe
-registry work. See the [proposal](../../proposals/proposal-w9xfat-volume-refresh-001.md)
+registry work. See the [proposal](../../history/m0-t499-proposal-w9xfat-volume-refresh-001.md)
 and [per-run operation tables](t499-s3-s4-samples.json).
 
 ## Findings

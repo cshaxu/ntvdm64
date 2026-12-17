@@ -1,7 +1,7 @@
 # M0 T499 S1 baseline and diagnosis
 
 Admitted by owner direction on main ad28b1b50. W9XFAT matches c04b874ed.
-The [scope](../../proposals/proposal-w9xfat-volume-refresh-001.md) also requires
+The [scope](../../history/m0-t499-proposal-w9xfat-volume-refresh-001.md) also requires
 provider profiling and real consumer validation after this baseline.
 
 ## P1 controls
