@@ -34,63 +34,6 @@ static __declspec(thread) OPENNT_SUPPORT_THREAD_STATE opennt_support_thread_stat
 static INIT_ONCE opennt_support_lock_once = INIT_ONCE_STATIC_INIT;
 static CRITICAL_SECTION opennt_support_lock;
 
-/* The original RTL can replace Parameters.Environment itself. Release the
- * final value, not a second cached pointer, when its owning thread departs. */
-static VOID NTAPI opennt_support_thread_detach(PVOID module, DWORD reason, PVOID reserved)
-{
-    PVOID environment;
-    (void)module;
-    (void)reserved;
-    if (reason != DLL_THREAD_DETACH && reason != DLL_PROCESS_DETACH) return;
-    environment = opennt_support_thread_state.Parameters.Environment;
-    opennt_support_thread_state.Parameters.Environment = NULL;
-    if (environment != NULL) (void)VirtualFree(environment, 0u, MEM_RELEASE);
-}
-
-#pragma section(".CRT$XLB", read)
-__declspec(allocate(".CRT$XLB")) const PIMAGE_TLS_CALLBACK
-    opennt_support_tls_cleanup = opennt_support_thread_detach;
-#ifdef _WIN64
-#pragma comment(linker, "/include:_tls_used")
-#pragma comment(linker, "/include:opennt_support_tls_cleanup")
-#else
-#pragma comment(linker, "/include:__tls_used")
-#pragma comment(linker, "/include:_opennt_support_tls_cleanup")
-#endif
-
-/* DIVERGENCE(ADAPTER-WIN32-026): the imported OpenNT RTL owns environment
- * allocation, mutation, replacement and release.  A standalone worker lacks
- * NT4's directly addressable current PEB environment field, so establish one
- * private, page-backed snapshot at TLS initialization.  This is only the
- * finite PEB ingress used by the original clone path; it is never a guest
- * pointer and contains no environment-editing policy. */
-BOOL OpenNtRtlRefreshEnvironmentSnapshot(VOID)
-{
-    PWCHAR source;
-    PVOID snapshot;
-    PVOID previous;
-    SIZE_T units = 0u;
-
-    source = GetEnvironmentStringsW();
-    if (source == NULL) return FALSE;
-    while (units < 32767u && !(source[units] == L'\0' &&
-        source[units + 1u] == L'\0')) ++units;
-    if (units == 32767u) {
-        FreeEnvironmentStringsW(source);
-        return FALSE;
-    }
-    units += 2u;
-    snapshot = VirtualAlloc(NULL, units * sizeof(WCHAR),
-        MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-    if (snapshot != NULL) memcpy(snapshot, source, units * sizeof(WCHAR));
-    FreeEnvironmentStringsW(source);
-    if (snapshot == NULL) return FALSE;
-    previous = opennt_support_thread_state.Parameters.Environment;
-    opennt_support_thread_state.Parameters.Environment = snapshot;
-    if (previous != NULL) (void)VirtualFree(previous, 0u, MEM_RELEASE);
-    return TRUE;
-}
-
 static BOOL CALLBACK opennt_support_initialize_lock(PINIT_ONCE once, PVOID parameter, PVOID *context)
 {
     (void)once;
@@ -127,7 +70,6 @@ static OPENNT_SUPPORT_THREAD_STATE *opennt_support_thread(void)
         state->Parameters.WindowFlags = startup.dwFlags;
         /* GetStartupInfo strings remain owned by the process. */
         RtlInitUnicodeString(&state->Parameters.DesktopInfo, startup.lpDesktop);
-        if (state->Parameters.Environment == NULL) (void)OpenNtRtlRefreshEnvironmentSnapshot();
         state->Peb.ProcessParameters = &state->Parameters;
         state->Peb.ProcessHeap = GetProcessHeap();
         state->Peb.ImageBaseAddress = GetModuleHandleW(NULL);

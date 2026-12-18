@@ -55,7 +55,7 @@ function(oem_test name source profile)
   worker_link("${name}.exe" "/nologo /out:$out /map:$out.map"
     "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
     INPUTS "${object}" ${ARGN} "obj/opennt-abi-host-compat/opennt_support_rtl.obj"
-      "original-opennt-rtl-x86.lib" "guest-filesystem-fixture-bindings.lib")
+      "compat-rtl-status.lib" "guest-filesystem-fixture-bindings.lib")
   set_property(GLOBAL APPEND PROPERTY oem_tests "${CMAKE_BINARY_DIR}/${name}.exe")
 endfunction()
 foreach(kind IN ITEMS family failure)

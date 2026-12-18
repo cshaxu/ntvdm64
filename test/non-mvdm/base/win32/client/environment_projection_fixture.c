@@ -28,9 +28,16 @@ int main(void)
     if (!ok) return 3;
     ok = BaseCreateVDMEnvironment(NULL, &clonedAnsi, &clonedUnicode);
     if (!ok) return 5;
-    ok = explicitUnicode.Length == clonedUnicode.Length &&
+    ok = explicitUnicode.Length >= 2 * sizeof(WCHAR) &&
+        explicitUnicode.Length == clonedUnicode.Length &&
+        explicitUnicode.Buffer[explicitUnicode.Length / sizeof(WCHAR) - 2] == 0 &&
+        explicitUnicode.Buffer[explicitUnicode.Length / sizeof(WCHAR) - 1] == 0 &&
         memcmp(explicitUnicode.Buffer, clonedUnicode.Buffer,
-            explicitUnicode.Length) == 0;
+            explicitUnicode.Length) == 0 &&
+        explicitAnsi.Length >= 2 && explicitAnsi.Length == clonedAnsi.Length &&
+        explicitAnsi.Buffer[explicitAnsi.Length - 2] == 0 &&
+        explicitAnsi.Buffer[explicitAnsi.Length - 1] == 0 &&
+        memcmp(explicitAnsi.Buffer, clonedAnsi.Buffer, explicitAnsi.Length) == 0;
     explicitAllocation = explicitUnicode.Buffer;
     clonedAllocation = clonedUnicode.Buffer;
     if (!VirtualQuery(explicitAllocation, &memory, sizeof(memory)) ||

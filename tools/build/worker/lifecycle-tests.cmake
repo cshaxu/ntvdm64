@@ -51,7 +51,7 @@ original-mvdm-host-suballoc.lib
 original-mvdm-host-oemuni.lib
 original-softpc-base-trace.lib
 original-opennt-base-vdm.lib
-original-opennt-rtl-x86.lib
+compat-rtl-status.lib
 softpc-fixture-bindings.lib
 vdmredir-dll-bindings.lib
 softpc-win32-bindings.lib

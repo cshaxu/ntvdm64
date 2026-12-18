@@ -10,7 +10,6 @@ typedef struct _OPENNT_SUPPORT_CURDIR {
 
 typedef struct _OPENNT_SUPPORT_PROCESS_PARAMETERS {
     OPENNT_SUPPORT_CURDIR CurrentDirectory;
-    PVOID Environment;
     UNICODE_STRING ImagePathName;
     UNICODE_STRING DesktopInfo;
     HANDLE ConsoleHandle;
@@ -24,7 +23,6 @@ typedef struct _OPENNT_SUPPORT_PEB {
     POPENNT_SUPPORT_PROCESS_PARAMETERS ProcessParameters;
     PVOID ProcessHeap;
     PRTL_CRITICAL_SECTION FastPebLock;
-    ULONG EnvironmentUpdateCount;
     /* DIVERGENCE(ADAPTER-WIN32-058): original BaseClient classifier compares
      * the process image's machine field. This is a local public-API value,
      * not a cast of the modern PEB or a guest-visible address. */
@@ -37,10 +35,8 @@ typedef struct _OPENNT_SUPPORT_TEB {
     UNICODE_STRING StaticUnicodeString;
     PWSTR StaticUnicodeBuffer;
     CLIENT_ID ClientId;
-    /* DIVERGENCE(ADAPTER-WIN32-057): selected original RTL error.c records
-     * the converted NTSTATUS in the historical per-thread LastStatusValue.
-     * This private TLS field is the finite observable carrier; it does not
-     * expose or reinterpret the modern host TEB. */
+    /* DIVERGENCE(ADAPTER-WIN32-057): rtl_status.c records the original
+     * NTSTATUS in private TLS before converting it to a DOS error. */
     NTSTATUS LastStatusValue;
     ULONG LastErrorValue;
     /* Reached historical TEB field: imported x86 DPMI sources locate their

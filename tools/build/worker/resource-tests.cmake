@@ -22,7 +22,7 @@ worker_link("resource-tests/resource-server.exe" "/nologo /opt:ref /out:$out /ma
   "rpcrt4.lib advapi32.lib kernel32.lib ntdll.lib user32.lib legacy_stdio_definitions.lib"
   INPUTS "resource-tests/server.obj" "resource-tests/registration.obj" "obj/run16/support.obj"
     ${resource_libraries} "opennt-base-server.lib" "opennt-base-bindings.lib"
-    "common-base-srv-bindings.lib" "original-opennt-rtl-x86.lib"
+    "common-base-srv-bindings.lib" "compat-rtl-status.lib"
     "resource-tests/server-stub.obj" "resource-tests/client-stub.obj")
 worker_link("resource-tests/resource-client.exe" "/nologo /out:$out"
   "rpcrt4.lib advapi32.lib kernel32.lib ntdll.lib user32.lib legacy_stdio_definitions.lib"

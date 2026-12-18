@@ -48,10 +48,9 @@ function(family_unit output source flags)
   if(NOT IS_ABSOLUTE "${source}")
     set(source "${CMAKE_BINARY_DIR}/${source}")
   endif()
-  set(original_allowed "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/error.c")
+  set(original_allowed "")
   if(NTVDM_COMPONENT STREQUAL "launcher")
     list(APPEND original_allowed
-      "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/environ.c"
       "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c"
       "${NTVDM_REPO}/src/non-mvdm/base/ntdll/csrutil.c")
   elseif(NTVDM_COMPONENT STREQUAL "service")

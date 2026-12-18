@@ -95,7 +95,7 @@ for that DLL. For instance, the real debugger service is in the selected
   The compat header `environapi.h` is included by the
   [RTL x86 fixture](../../../test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c).
   The production RTL algorithm remains the selected original
-  [environ.c](../../../src/non-mvdm/base/ntos/rtl/environ.c) with its current
+  `environ.c` ([retired in T501 S4](t501-s4.md)) with its current
   declaration and environment ownership. A fixture-only declaration is
   not evidence that the production algorithm can be removed.
 

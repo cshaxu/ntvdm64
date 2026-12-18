@@ -6,11 +6,9 @@ their historical registration notes. GDI handles, nested drawing
 context and cleanup stay here. The original USER and WOW callers own
 the direct operations and interpretation of their private data.
 
-The project-owned RTL declaration boundaries (`ntrtlp.h`,
-`environapi.h`, `zwapi.h`) are kept in `include/`,
-outside the original mirror. T483 S5 P213 restores original `ntrtl.h`
-declarations and removes the duplicate `ntrtl_wow32.h` facade; WOW uses the
-same original RTL declarations as the other selected callers.
+T501 S4 retires the private environment bindings. Base, COMMAND and
+WOW use NTDLL through the existing declarations. See the
+[service ledger](../../docs/etc/evidence/t501-s4.md) for status conversion.
 
 T447 S3 (ADAPTER-WIN32-042) exposes the original `WOWGetVDMPointer` ABI
 through `include/wow_user_declarations.h`. WOW32 provides the function.
@@ -20,8 +18,7 @@ The control/resource and character conversion declarations live in
 conventions from OpenNT revision 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c.
 
 The worker RTL adapter owns its surrogate process and thread state. Its PEB
-exposes the same lock that the local RTL acquires. Environment refresh owns
-the page-backed snapshot. Original RTL owns environment mutation and cloning.
+keeps the lock used by OEMUNI. No environment snapshot lives here.
 
 WOW copied-window graph validation lives in `wow_window_graph.c` with its
 relation type in `include/wow_window_graph.h`. It owns only structural checks
@@ -42,8 +39,7 @@ now live beside their worker owner under `src/ntvdm-exe/win32/`. Their contents
 and contracts are unchanged. Historical register paths below retain provenance;
 they do not authorize a second copy under this shared ABI root.
 S24 P29 removes the unused worker environment installer (ADAPTER-WIN32-046).
-Run16 still calls the original Base environment projection directly; the RTL
-snapshot and allocation providers remain production capabilities.
+Run16 still calls the original Base environment projection directly.
 
 | ID | Original boundary | Unavailable dependency | Retained binding and verification |
 | --- | --- | --- | --- |
@@ -153,9 +149,9 @@ Frontend teardown cancels synchronous reads and drains outstanding pipe I/O.
 | ADAPTER-WIN32-052 | NT4 Console Server resizes by copying/clipping fixed cells, without paragraph reflow. | Modern ConPTY may reflow text and move its cursor through buffer and window changes; original SoftPC subsequently restores those altered cells with its original cursor position. | Same-shaped bindings retain the reached `ResizeScreenBuffer` row-copy, attribute-extension and cursor-clamp rules around native geometry operations. Native failures and partial-transfer failures remain explicit; no persistent screen model or CPU/mirror edit. Original owner: OpenNT `windows/core/ntcon/server/{output,getset}.c`; private CSR/GDI and `SCREEN_INFORMATION/ROW` prevent whole-unit composition. | `include/conapi.h`, `source/console_compat.c`; `test/integration/observation/console_resize_contract.c` |
 | ADAPTER-WIN32-CRT-001 | Let the original SoftPC host own its CPU-environment lookup, diagnostic output, input, and assertion CRT interposition. | Static modern UCRT exports names that overlap the original host's source-specific meanings. | The original host compile flags privately bind `getenv`/`fprintf`/`_assert` for original host translation units. The historical `printf` family remains the Win32/x86 process-wide provider; app/UCRT retain their normal CRT entrypoints. | `../../tools/build/New-T310OriginalSoftpcNinja.ps1`, original `mvdm-host/softpc.new/{obj.vdm/ntvdm.c,host/src/fprt.c,host/src/stubs.c}` |
 | ADAPTER-WIN32-001 | NT4 exported RTL string, heap, TEB/PEB and current-directory helpers to `oemuni`. | Modern public SDKs do not expose the historical private product composition safely on both x86 and x64. | Preserve source-facing names and counted-string/NTSTATUS contracts; use public Win32 conversion, heap and directory APIs with adapter-private TLS state. | `include/opennt_support_types.h`, `source/opennt_support_rtl.c`; declaration mirrors: `non-mvdm/public/sdk/inc/{ntrtl,nturtl}.h` |
-| ADAPTER-WIN32-057 | Original RTL `error.c` records each `RtlNtStatusToDosError` input in `TEB.LastStatusValue`. | The modern host TEB is not the NT4 layout and must not be cast as one. | Retain one private TLS `NTSTATUS` field through the existing source-shaped `NtCurrentTeb()` binding. The imported original D12 table/algorithm owns all conversion behavior. | `include/opennt_support_types.h`; `../../non-mvdm/base/ntos/rtl/{error.c,error.h,ntrtlp.h}` |
+| ADAPTER-WIN32-057 | Preserve LastStatusValue and XP mappings at NTVDM ordinal 19. | Native conversion changes host thread state and four results. | rtl_status.c records private status, handles four exceptions and delegates to NTDLL NoTeb. |
 | ADAPTER-WIN32-002 | Reached OEM calls reuse `TEB.StaticUnicodeString` after temporary `RtlInitUnicodeString` rebinding. | A real modern TEB cannot provide the historical scratch field safely. | Restore only the adapter-owned TLS buffer before a non-allocating OEM-to-Unicode conversion. | `source/opennt_support_rtl.c` |
-| ADAPTER-WIN32-026 | Bind the reached original `RtlCreateEnvironment`, `RtlDestroyEnvironment` and `RtlSetEnvironmentVariable` APIs. | NT4 supplied mutable, ordered environment blocks through its private RTL/PEB composition; modern NTDLL exports the historical names, but cannot safely be mixed with the selected original body. | The original algorithm is now `../../non-mvdm/base/ntos/rtl/environ.c`. The adapter owns only a page-backed private PEB snapshot, finite VM declarations, the selected-consumer private symbol domain, and default-off phase/status observation; it neither parses nor mutates a MULTI_SZ block. | `source/{opennt_support_rtl,mvdm_base_vdm_environment}.c`; `../../non-mvdm/base/ntos/rtl/{environ.c,environapi.h,ntrtlp.h,zwapi.h}`; consumers `../../mvdm-host/dos/command/cmdenv.c`, `../../non-mvdm/base/win32/client/vdm.c` |
+| ADAPTER-WIN32-026 (retired T501 S4) | RTL environment | NTDLL owns the complete lifetime. | See the S4 ledger. |
 | ADAPTER-WIN32-046 | Retired by S24 P29: unused worker environment installer removed. | No production callers remained. | Original Base projection remains in Run16; RTL snapshot and ownership tests retained. | Historical worker wrapper removed; original Base and RTL providers unchanged. |
 | ADAPTER-WIN32-027 (retired, T483 S9 P5) | Original keyboard and redirector clients call the fixed-buffer `RtlOemToUnicodeN`. | The original declaration links directly to NTDLL. | NTDLL writes the converted prefix on short buffers and reports bytes actually written. | `src/non-mvdm/public/sdk/inc/ntrtl.h`; `src/mvdm-host/softpc.new/host/src/nt_keycd.c` |
 | ADAPTER-WIN32-030 | Original SoftPC host input calls NT4 Console Server input and mouse operations. | Public record/coordinate APIs compose; historical VDM prepend availability is checked separately. | Retain caller shapes; DOS read/peek and readiness use the authenticated run16 channel, no-channel callers retain native input. ADAPTER-WIN32-051 binds native prepend. Unsupported display selectors fail explicitly. | `../../ntvdm-exe/win32/console_compat.c`, `include/conapi.h`; original `nt_event.c`, `nt_mouse.c` |

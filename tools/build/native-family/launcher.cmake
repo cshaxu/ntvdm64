@@ -42,10 +42,9 @@ family_unit("obj/broker-transport/vdm_payload.obj" "${NTVDM_REPO}/src/common/bas
 family_unit("obj/broker-transport/vdm_message.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_message.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("common-base-srv-transport.lib"
   "obj/broker-transport/rpc_scope.obj" "obj/broker-transport/vdm_payload.obj" "obj/broker-transport/vdm_message.obj")
-family_unit("obj/opennt-rtl/error.obj" "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/error.c" "${native_flags} /I \"${NTVDM_REPO}/build/.ninja/build-tools/rtl\" /DNTOS_KERNEL_RUNTIME /FI \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h\" /O2" "obj/basesrv/service.h" "${NTVDM_REPO}/build/.ninja/build-tools/rtl/error.h")
-family_unit("obj/opennt-rtl/environ.obj" "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/environ.c" "${native_flags} /FI \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h\" /O2" "obj/basesrv/service.h")
-family_archive("original-opennt-rtl-native.lib"
-  "obj/opennt-rtl/error.obj" "obj/opennt-rtl/environ.obj")
+family_unit("obj/compat/rtl_status.obj" "${NTVDM_REPO}/src/compat/rtl_status.c" "${family_flags} /O2")
+family_archive("compat-rtl-status.lib"
+  "obj/compat/rtl_status.obj")
 family_unit("obj/common/native-hook/context.obj" "${NTVDM_REPO}/src/common/native-hook/context.c" "${native_flags} /std:c11 /O2 /Gy /we4013 /DWIN32_LEAN_AND_MEAN /O2" "obj/basesrv/service.h")
 family_unit("obj/common/native-hook/packet.obj" "${NTVDM_REPO}/src/common/native-hook/packet.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("common-native-hook-context.lib"
@@ -99,10 +98,10 @@ family_unit("obj/lib-win32/process-image/image.obj" "${NTVDM_REPO}/src/lib-win32
 family_archive("lib-process-image.lib"
   "obj/lib-win32/process-image/image.obj")
 family_image("run16.exe" "/nologo /machine:x64 /subsystem:console /entry:wWinMainCRTStartup /opt:ref"
-  "obj/run16/entry.obj" "obj/lib-win32/process-image/application.obj" "obj/lib-win32/process-image/application_search.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "obj/run16/launch_options.obj" "obj/run16/frontend_scope.obj" "frontend-client.lib" "obj/run16/support.obj" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "original-opennt-rtl-native.lib" "common-native-hook-context.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/run16/entry.obj" "obj/lib-win32/process-image/application.obj" "obj/lib-win32/process-image/application_search.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "obj/run16/launch_options.obj" "obj/run16/frontend_scope.obj" "frontend-client.lib" "obj/run16/support.obj" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "compat-rtl-status.lib" "common-native-hook-context.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/run16_image_classification.obj" "${NTVDM_REPO}/test/integration/native-launcher/run16_image_classification_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("run16-image-classification-test.exe" "/nologo /machine:x64 /subsystem:console /entry:wmainCRTStartup /opt:ref"
-  "obj/tests/run16_image_classification.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/run16/support.obj" "original-opennt-rtl-native.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/tests/run16_image_classification.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/run16/support.obj" "compat-rtl-status.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/native_capture.obj" "${NTVDM_REPO}/test/non-mvdm/base/ntdll/native_capture_test.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /O2" "obj/basesrv/service.h")
 family_image("native-capture-test.exe" "/nologo /machine:x64 /subsystem:console /entry:mainCRTStartup /opt:ref"
   "obj/tests/native_capture.obj" "obj/opennt-base-client/capture.obj" "obj/opennt-base-bindings/capture-heap.obj" "obj/run16/support.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
@@ -117,5 +116,5 @@ family_image("frontend-scope-lifetime-test.exe" "/nologo /machine:x64 /subsystem
   "obj/tests/frontend_scope_lifetime.obj" "obj/run16/frontend_scope.obj" "obj/frontend/session_service.obj" "frontend-base.lib" "common-native-hook-context.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/rtl_x86_fixture.obj" "${NTVDM_REPO}/test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c" "${native_flags} /DOPENNT_ENVIRONMENT_ONLY /O2" "obj/basesrv/service.h")
 family_image("rtl-x86-fixture.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  "obj/tests/rtl_x86_fixture.obj" "original-opennt-rtl-native.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/tests/rtl_x86_fixture.obj" "obj/run16/support.obj" "compat-rtl-status.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 add_custom_target(product ALL DEPENDS "${CMAKE_BINARY_DIR}/run16.exe")

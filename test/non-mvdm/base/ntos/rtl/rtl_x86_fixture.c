@@ -2,7 +2,7 @@
 #include <nt.h>
 #include <ntrtl.h>
 #include <stdio.h>
-#include "compat/include/environapi.h"
+#include <wchar.h>
 
 static int expect(int condition, int code)
 {
@@ -10,29 +10,101 @@ static int expect(int condition, int code)
 }
 
 
-/* The fixture supplies a minimal private PEB because environ.c consults it
- * for cache identity even when callers pass an explicit environment block.
- * The selected worker provides the real private-PEB ingress. */
-POPENNT_SUPPORT_PEB NTAPI NtCurrentPeb(void)
+static int query_is(PVOID block, PCWSTR key, PCWSTR expected)
 {
-    static OPENNT_SUPPORT_PROCESS_PARAMETERS parameters;
-    static OPENNT_SUPPORT_PEB peb;
-
-    peb.ProcessParameters = &parameters;
-    peb.ProcessHeap = GetProcessHeap();
-    return &peb;
+    WCHAR buffer[MAX_PATH + 2];
+    UNICODE_STRING name, value = {0, sizeof(buffer), buffer};
+    RtlInitUnicodeString(&name, key);
+    memset(buffer, 0xff, sizeof(buffer));
+    return NT_SUCCESS(RtlQueryEnvironmentVariable_U(block, &name, &value)) &&
+        value.Length == wcslen(expected) * sizeof(WCHAR) &&
+        !memcmp(buffer, expected, value.Length + sizeof(WCHAR));
 }
 
-/* error.c has the same finite private-TEB requirement as the worker. */
-POPENNT_SUPPORT_TEB NTAPI opennt_support_current_teb(void)
+static int environment_contract(void)
 {
-    static OPENNT_SUPPORT_TEB teb;
-    return &teb;
+    static const WCHAR expected[] = L"=O:=O:\\\x6d4b\x8bd5\0EMPTY=\0RTL=two\0";
+    WCHAR cwd[MAX_PATH+2], image[MAX_PATH], large[5001];
+    WCHAR marker[] = L"NTVDM_FIXTURE_RTL_CLONE";
+    PVOID block = NULL;
+    UNICODE_STRING name, value;
+    DWORD n = GetCurrentDirectoryW(MAX_PATH, cwd);
+    if (!n || n >= MAX_PATH) return 109;
+    if (cwd[n-1] != L'\\') { cwd[n++] = L'\\'; cwd[n] = 0; }
+    if (!query_is(NULL, L"__CD__", cwd)) return 110;
+    n = GetModuleFileNameW(NULL, image, MAX_PATH);
+    if (!n || n >= MAX_PATH || !wcsrchr(image, L'\\')) return 111;
+    wcsrchr(image, L'\\')[1] = 0;
+    if (!query_is(NULL, L"__APPDIR__", image)) return 112;
+    if (!SetCurrentDirectoryW(image) || !query_is(NULL, L"__CD__", image) ||
+        !SetCurrentDirectoryW(cwd)) return 113;
+
+    /* Inheritance reads the current process once. Later changes in either
+     * block must leave the other untouched. */
+    if (!SetEnvironmentVariableW(marker, L"before")) return 18;
+    if (!NT_SUCCESS(RtlCreateEnvironment(TRUE, &block)) || !block) return 19;
+    if (!SetEnvironmentVariableW(marker, L"after") ||
+        !query_is(block, marker, L"before")) return 20;
+    RtlInitUnicodeString(&name, marker);
+    if (!NT_SUCCESS(RtlSetEnvironmentVariable(&block, &name, NULL)) ||
+        !query_is(NULL, marker, L"after")) return 21;
+    if (!SetEnvironmentVariableW(marker, NULL) ||
+        !NT_SUCCESS(RtlDestroyEnvironment(block))) return 22;
+
+    if (!NT_SUCCESS(RtlCreateEnvironment(FALSE, &block))) return 23;
+    wmemset(large, L'x', ARRAYSIZE(large)-1);
+    large[ARRAYSIZE(large)-1] = 0;
+    RtlInitUnicodeString(&name, L"RTL");
+    RtlInitUnicodeString(&value, large);
+    if (!NT_SUCCESS(RtlSetEnvironmentVariable(&block, &name, &value))) return 114;
+    value.Length = 0;
+    value.MaximumLength = sizeof(WCHAR);
+    if (RtlQueryEnvironmentVariable_U(block, &name, &value) != STATUS_BUFFER_TOO_SMALL ||
+        value.Length != sizeof(large) - sizeof(WCHAR)) return 115;
+    RtlInitUnicodeString(&value, L"two");
+    if (!NT_SUCCESS(RtlSetEnvironmentVariable(&block, &name, &value)) ||
+        !query_is(block, L"rtl", L"two")) return 116;
+    RtlInitUnicodeString(&name, L"=O:");
+    RtlInitUnicodeString(&value, L"O:\\\x6d4b\x8bd5");
+    if (!NT_SUCCESS(RtlSetEnvironmentVariable(&block, &name, &value))) return 117;
+    RtlInitUnicodeString(&name, L"EMPTY");
+    RtlInitUnicodeString(&value, L"");
+    if (!NT_SUCCESS(RtlSetEnvironmentVariable(&block, &name, &value)) ||
+        memcmp(block, expected, sizeof(expected))) return 118;
+    return NT_SUCCESS(RtlDestroyEnvironment(block)) ? 0 : 119;
 }
 
-static POPENNT_SUPPORT_PROCESS_PARAMETERS fixture_parameters(void)
+static int status_contract(void)
 {
-    return NtCurrentPeb()->ProcessParameters;
+    static const struct { ULONG status, error; } cases[] = {
+        { 0xC0000225, ERROR_NOT_FOUND }, { STATUS_NO_MEMORY, ERROR_NOT_ENOUGH_MEMORY },
+        { 0x80070005, ERROR_ACCESS_DENIED }, { 0xE1234567, 0xE1234567 },
+        { 0xC00100A5, 0xA5 }, { 0xC0FFEE00, ERROR_MR_MID_NOT_FOUND },
+        { 0xC000000E, ERROR_FILE_NOT_FOUND }, { 0xD000000E, ERROR_FILE_NOT_FOUND },
+        { 0xC000022A, 0xC000022A }, { 0xD000022A, 0xC000022A },
+        { 0xC000022B, 0xC000022B }, { 0xD000022B, 0xC000022B },
+        { 0xC0000253, ERROR_INTERNAL_ERROR }, { 0xD0000253, ERROR_INTERNAL_ERROR }
+    };
+    typedef NTSTATUS (NTAPI *get_status)(void);
+    typedef ULONG (NTAPI *convert_status)(NTSTATUS);
+    HMODULE dll = GetModuleHandleW(L"ntdll.dll");
+    get_status last = (get_status)GetProcAddress(dll, "RtlGetLastNtStatus");
+    convert_status native = (convert_status)GetProcAddress(dll, "RtlNtStatusToDosError");
+    POPENNT_SUPPORT_TEB teb = opennt_support_current_teb();
+    unsigned i;
+    if (!last || !native) return 24;
+    native(STATUS_BUFFER_OVERFLOW);
+    SetLastError(0x12345678);
+    for (i = 0; i < ARRAYSIZE(cases); ++i) {
+        NTSTATUS input = (NTSTATUS)cases[i].status;
+        if (RtlNtStatusToDosError(input) != cases[i].error) return 25;
+        if (teb->LastStatusValue != input || last() != STATUS_BUFFER_OVERFLOW ||
+            GetLastError() != 0x12345678) return 26;
+    }
+    if (RtlNtStatusToDosErrorNoTeb(STATUS_NO_MEMORY) != ERROR_NOT_ENOUGH_MEMORY ||
+        (ULONG)teb->LastStatusValue != cases[i-1].status || last() != STATUS_BUFFER_OVERFLOW ||
+        GetLastError() != 0x12345678) return 30;
+    return 0;
 }
 
 #ifndef OPENNT_ENVIRONMENT_ONLY
@@ -109,7 +181,6 @@ int main(void)
     ULONG words[2] = { 0x11111111u, 0x22222222u };
 #endif
     PVOID environment = NULL;
-    PVOID clone = NULL;
     UNICODE_STRING name;
     UNICODE_STRING value;
     WCHAR queryBuffer[16];
@@ -180,27 +251,9 @@ int main(void)
     if (result != 0) return result;
 
 #endif
-    /* D11: exercise the imported original mutable MULTI_SZ implementation,
-     * not the native NTDLL export with the same public spellings. */
     status = RtlCreateEnvironment(FALSE, &environment);
     result = expect(NT_SUCCESS(status) && environment != NULL, 8);
     if (result != 0) return result;
-    /* XP pseudo variables remain source-owned; exercise both supplied fields. */
-    RtlInitUnicodeString(&fixture_parameters()->CurrentDirectory.DosPath, L"C:\\WORK");
-    RtlInitUnicodeString(&fixture_parameters()->ImagePathName, L"C:\\APP\\RUN.EXE");
-    value.Buffer = queryBuffer;
-    value.MaximumLength = sizeof(queryBuffer);
-    value.Length = 0;
-    RtlInitUnicodeString(&name, L"__CD__");
-    status = RtlQueryEnvironmentVariable_U(NULL, &name, &value);
-    if (!NT_SUCCESS(status) || value.Length != 14 || wcscmp(queryBuffer, L"C:\\WORK")) return 110;
-    RtlInitUnicodeString(&fixture_parameters()->CurrentDirectory.DosPath, L"D:\\NEXT");
-    status = RtlQueryEnvironmentVariable_U(NULL, &name, &value);
-    if (!NT_SUCCESS(status) || value.Length != 14 || wcscmp(queryBuffer, L"D:\\NEXT")) return 113;
-    RtlInitUnicodeString(&name, L"__APPDIR__");
-    status = RtlQueryEnvironmentVariable_U(NULL, &name, &value);
-    if (!NT_SUCCESS(status) || value.Length != 14 || wcscmp(queryBuffer, L"C:\\APP\\")) return 111;
-    if (RtlNtStatusToDosError((NTSTATUS)0xC0000225L) != ERROR_NOT_FOUND) return 112;
     RtlInitUnicodeString(&name, L"RTL_FIXTURE");
     RtlInitUnicodeString(&value, L"one");
     status = RtlSetEnvironmentVariable(&environment, &name, &value);
@@ -226,9 +279,6 @@ int main(void)
     result = expect(status == STATUS_VARIABLE_NOT_FOUND, 13);
     if (result != 0) return result;
 
-    /* The original validates empty names and embedded '=' before it touches
-     * the block.  These are source-owned failure outcomes, not adapter
-     * policy. */
     RtlInitUnicodeString(&name, L"");
     status = RtlSetEnvironmentVariable(&environment, &name, &value);
     result = expect(status == STATUS_INVALID_PARAMETER, 14);
@@ -245,60 +295,11 @@ int main(void)
     result = expect(NT_SUCCESS(status), 17);
     if (result != 0) return result;
 
-    /* Exercise the original TRUE clone path through the same private PEB
-     * shape used by the standalone adapter. */
-    status = RtlCreateEnvironment(FALSE, &environment);
-    result = expect(NT_SUCCESS(status), 18);
-    if (result != 0) return result;
-    RtlInitUnicodeString(&name, L"RTL_CLONE");
-    RtlInitUnicodeString(&value, L"present");
-    status = RtlSetEnvironmentVariable(&environment, &name, &value);
-    result = expect(NT_SUCCESS(status), 19);
-    if (result != 0) return result;
-    fixture_parameters()->Environment = environment;
-    status = RtlCreateEnvironment(TRUE, &clone);
-    result = expect(NT_SUCCESS(status) && clone != NULL && clone != environment, 20);
-    if (result != 0) return result;
-    value.Buffer = queryBuffer;
-    value.Length = 0;
-    value.MaximumLength = (USHORT)sizeof(queryBuffer);
-    status = RtlQueryEnvironmentVariable_U(clone, &name, &value);
-    result = expect(NT_SUCCESS(status) && value.Length == 14, 21);
-    if (result != 0) return result;
-    status = RtlDestroyEnvironment(clone);
-    result = expect(NT_SUCCESS(status), 22);
-    if (result != 0) return result;
-    status = RtlDestroyEnvironment(environment);
-    result = expect(NT_SUCCESS(status), 23);
-    if (result != 0) return result;
-    fixture_parameters()->Environment = NULL;
-
-    /* D12: all mappings must come from imported error.c/error.h, while the
-     * TEB-writing and NoTeb forms retain their distinct original contract. */
-    result = expect(RtlNtStatusToDosError(STATUS_NO_MEMORY) ==
-                    ERROR_NOT_ENOUGH_MEMORY, 24);
-    if (result != 0) return result;
-    result = expect(opennt_support_current_teb()->LastStatusValue ==
-                    STATUS_NO_MEMORY, 25);
-    if (result != 0) return result;
-    result = expect(RtlNtStatusToDosError((NTSTATUS)0x80070005u) ==
-                    ERROR_ACCESS_DENIED, 26);
-    if (result != 0) return result;
-    result = expect(RtlNtStatusToDosError((NTSTATUS)0xE1234567u) ==
-                    0xE1234567u, 27);
-    if (result != 0) return result;
-    result = expect(RtlNtStatusToDosError((NTSTATUS)0xC00100A5u) == 0xA5u,
-                    28);
-    if (result != 0) return result;
-    result = expect(RtlNtStatusToDosError((NTSTATUS)0xC0FFEE00u) ==
-                    ERROR_MR_MID_NOT_FOUND, 29);
-    if (result != 0) return result;
-    opennt_support_current_teb()->LastStatusValue = STATUS_BUFFER_OVERFLOW;
-    result = expect(RtlNtStatusToDosErrorNoTeb(STATUS_NO_MEMORY) ==
-                    ERROR_NOT_ENOUGH_MEMORY &&
-                    opennt_support_current_teb()->LastStatusValue ==
-                    STATUS_BUFFER_OVERFLOW, 30);
-    if (result != 0) return result;
+    result = environment_contract();
+    if (result) return result;
+    result = status_contract();
+    if (result) return result;
+    puts("PASS RTL environment and status");
 
 #ifndef OPENNT_ENVIRONMENT_ONLY
     __try {
@@ -309,7 +310,7 @@ int main(void)
         return 0;
     }
 #else
-    /* Native launcher selects environment/error, not x86 arithmetic bodies. */
+    /* The launcher does not link x86 arithmetic. */
     return 0;
 #endif
 }

@@ -2,28 +2,35 @@
 
 ## Current Work
 
-**Active: M0 T501 S4** — RTL environment and status service review.
+**Active: M0 T501 S4** — Native RTL services, P6 delivered pending owner review.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S4, Ordinary. |
-| Admission And Approval | Owner admitted S4 for audit and design first. Implementation awaits review. |
+| Admission And Approval | Owner approved P2–P6 including parallel implementation and Large delivery. |
 | Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
 | Original Owner Request | 先审计环境变量和错误码转换的现有实现及上下游调用链，给出详细替代方案。 |
 | Objective | Trace ownership through actual images, evaluate NTDLL first, identify required adaptations and removable code. |
-| Non-goals | No product edits, guest behavior changes, new exports, deployment or S5 admission in this review. |
+| Non-goals | No guest policy changes, new exports or S5 admission. |
 | Reference Baseline | 5e6741ec9, Large t501s3p5c, closure 77810997a. |
 | Files And ABI Surface | RTL, Base, DOS command, WOW, NetAPI, compat, release link graphs, NTVDM ordinal 19 and thread state. |
 | Applicable Rules | Execution, source policy, architecture, coding, documentation and per-service size thresholds. |
-| Verification | Inspect source, call sites, linked symbols and prior observations. Identify later contract tests without rerunning product gates. |
+| Verification | Inspect source, call sites, linked symbols and prior observations. Integrate RTL contracts into unit gates and run Large. |
 | Expected Markers | [S4 review](../etc/evidence/t501-s4.md) records paths, risks and decisions. |
-| Asset Needs | Existing S3 graphs and evidence only. |
+| Asset Needs | S3 baseline, installed NTDLL, release packages and standard Large fixtures. |
 | Reporting Requirements | Separate source observations, prior measurements and proposed probes. Report both C1 measures and C2 delta. |
-| Stop Conditions | Stop before implementation. Report unproven equivalence and adapters over the approved limits. |
-| Exit Criteria | Deliver owner review of lifetimes, conversion semantics, staged changes and acceptance gates before product work. |
+| Stop Conditions | Report unproven equivalence and adapters over the approved limits. |
+| Exit Criteria | Verify native lifetimes, status conversion and ABI, retire displaced code, publish and verify Large. |
 | Similar-Issue Sweep | Callers in both architectures, allocator pairs, drive entries, thread effects, generated tables, import aliases, exports and test coverage. |
+
+## S4 Delivery
+
+[RTL evidence](../etc/evidence/t501-s4.md). Large t501s4p6b passed
+40 gates and 1102 unit cases. Dual publication verified. C1 decreased
+to 189 points / 1111 lines (-1 / -1), 330 files (-4), 172710 text
+lines (-2872) and 5542749 bytes (-93821). C2 unchanged. No S5 admission.
 
 ## S3 Closure Record
 

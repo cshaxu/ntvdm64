@@ -6,78 +6,33 @@
 #include <stdio.h>
 #include <string.h>
 #include "compat/include/opennt_support_thread.h"
-BOOL OpenNtRtlRefreshEnvironmentSnapshot(VOID);
 NTSTATUS NTAPI RtlUnicodeStringToCountedOemString(PANSI_STRING, PCUNICODE_STRING, BOOLEAN);
 NTSTATUS NTAPI RtlUnicodeStringToOemString(PANSI_STRING, PCUNICODE_STRING, BOOLEAN);
 BOOLEAN NTAPI RtlEqualUnicodeString(PCUNICODE_STRING, PCUNICODE_STRING, BOOLEAN);
 #define REQUIRE(x) do { if (!(x)) { printf("FAIL line %d\n", __LINE__); return 1; } } while (0)
 
-typedef struct environment_case {
-    PVOID final_snapshot;
-    BOOL explicit_exit;
-    BOOL replace_from_rtl;
-} environment_case;
-
-static DWORD WINAPI environment_thread(PVOID argument)
+static DWORD WINAPI check_thread_state(PVOID main_teb)
 {
-    environment_case *test = argument;
     SetLastError(0xe0447015);
     POPENNT_SUPPORT_TEB teb = opennt_support_current_teb();
-    DWORD first = GetLastError();
+    REQUIRE(GetLastError() == 0xe0447015);
+    REQUIRE(teb != main_teb && teb->ClientId.UniqueThread == (HANDLE)(ULONG_PTR)GetCurrentThreadId());
     SetLastError(0xe0447016);
-    if (teb != opennt_support_current_teb() || GetLastError() != 0xe0447016) return 16;
-    if (first != 0xe0447015) { printf("cold=%08lx\n",first); return 15; }
-    POPENNT_SUPPORT_PROCESS_PARAMETERS parameters = NtCurrentPeb()->ProcessParameters;
-    PVOID previous = parameters->Environment;
-    MEMORY_BASIC_INFORMATION memory;
-    if (!previous || !OpenNtRtlRefreshEnvironmentSnapshot()) return 11;
-    if (parameters->Environment == previous) return 12;
-    if (!VirtualQuery(previous, &memory, sizeof(memory)) || memory.State != MEM_FREE)
-        return 13;
-    if (test->replace_from_rtl) {
-        PVOID replacement = VirtualAlloc(NULL, 4096, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-        if (!replacement) return 14;
-        previous = parameters->Environment;
-        parameters->Environment = replacement;
-        VirtualFree(previous, 0, MEM_RELEASE);
-    }
-    test->final_snapshot = parameters->Environment;
-    if (test->explicit_exit) ExitThread(0);
+    REQUIRE(teb == opennt_support_current_teb() && GetLastError() == 0xe0447016);
     return 0;
 }
 
-static int environment_lifetime(void)
+static int thread_isolation(void)
 {
-    unsigned i;
-    PVOID main_snapshot = NtCurrentPeb()->ProcessParameters->Environment;
-    WCHAR *oversized;
-    REQUIRE(main_snapshot != NULL);
-    oversized = HeapAlloc(GetProcessHeap(), 0, 32767 * sizeof(WCHAR));
-    REQUIRE(oversized != NULL);
-    for (i = 0; i != 32766; ++i) oversized[i] = L'x';
-    oversized[32766] = 0;
-    REQUIRE(SetEnvironmentVariableW(L"NTVDM_ENVIRONMENT_LIFETIME_FIXTURE", oversized));
-    HeapFree(GetProcessHeap(), 0, oversized);
-    REQUIRE(!OpenNtRtlRefreshEnvironmentSnapshot());
-    REQUIRE(SetEnvironmentVariableW(L"NTVDM_ENVIRONMENT_LIFETIME_FIXTURE", NULL));
-    REQUIRE(NtCurrentPeb()->ProcessParameters->Environment == main_snapshot);
-    for (i = 0; i != 32; ++i) {
-        environment_case test = { NULL, (i & 1) != 0, (i & 2) != 0 };
-        HANDLE thread = CreateThread(NULL, 0, environment_thread, &test, 0, NULL);
-        DWORD result;
-        MEMORY_BASIC_INFORMATION memory;
-        REQUIRE(thread != NULL);
-        REQUIRE(WaitForSingleObject(thread, 10000) == WAIT_OBJECT_0);
-        REQUIRE(GetExitCodeThread(thread, &result));
-        CloseHandle(thread);
-        REQUIRE(result == 0 && test.final_snapshot != NULL);
-        REQUIRE(VirtualQuery(test.final_snapshot, &memory, sizeof(memory)) != 0);
-        REQUIRE(memory.State == MEM_FREE);
-        REQUIRE(NtCurrentPeb()->ProcessParameters->Environment == main_snapshot);
-        REQUIRE(VirtualQuery(main_snapshot, &memory, sizeof(memory)) != 0);
-        REQUIRE(memory.State == MEM_COMMIT);
-    }
-    puts("environment lifetime: 32 thread exits, refresh and replacement passed");
+    POPENNT_SUPPORT_TEB main_teb = opennt_support_current_teb();
+    HANDLE thread = CreateThread(NULL, 0, check_thread_state, main_teb, 0, NULL);
+    DWORD result;
+    REQUIRE(thread != NULL);
+    REQUIRE(WaitForSingleObject(thread, 10000) == WAIT_OBJECT_0);
+    REQUIRE(GetExitCodeThread(thread, &result));
+    CloseHandle(thread);
+    REQUIRE(result == 0 && main_teb == opennt_support_current_teb());
+    puts("PASS thread-local TEB and cold/warm last error");
     return 0;
 }
 
@@ -127,7 +82,7 @@ int main(void)
     char buffer[8], expected[8];
     ANSI_STRING output = { 0, sizeof(buffer), buffer };
     REQUIRE(string_initialization() == 0);
-    REQUIRE(environment_lifetime() == 0);
+    REQUIRE(thread_isolation() == 0);
     int length = WideCharToMultiByte(CP_OEMCP, 0, text, 1, expected, sizeof(expected), NULL, NULL);
     REQUIRE(length > 0);
     memset(buffer, 0x55, sizeof(buffer));

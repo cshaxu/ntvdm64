@@ -2,6 +2,12 @@
 
 ## Current subset
 
+T501 S4 retires D11 and D12, including both generr sources.
+The [service ledger](../../docs/etc/evidence/t501-s4.md) supersedes
+the historical import and provider descriptions below. NTDLL owns
+RTL environment blocks. Compat preserves the private status field
+and four XP mapping exceptions before delegating to native NoTeb.
+
 T501 S3 supersedes historical line anchoring and rejected-arm notes below.
 See the [subset ledger](../../docs/etc/evidence/t501-s3.md) for the
 current pin, file identities, retirements and measured local changes.

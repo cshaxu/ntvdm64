@@ -37,7 +37,7 @@ set(sources
   src/lib-win32/handle/duplicate.c src/lib-win32/file/identity.c
   src/nthook-dll/hook_classification.c src/non-mvdm/base/win32/client/vdm.c
   src/compat/base_classifier_path.c src/compat/opennt_support_rtl.c
-  src/non-mvdm/base/ntos/rtl/error.c src/lib-win32/rpc/local_binding.c
+  src/compat/rtl_status.c src/lib-win32/rpc/local_binding.c
   src/common/rpc/management.c src/common/base_srv/scope.c)
 set(outer_includes "${rpc}" "${NTVDM_REPO}/src"
   "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc")
@@ -61,11 +61,6 @@ foreach(source IN LISTS sources)
   endif()
   if(source STREQUAL "src/non-mvdm/base/win32/client/vdm.c")
     target_compile_definitions(${unit} PRIVATE OPENNT_BASE_CLIENT_CLASSIFIER)
-  elseif(source STREQUAL "src/non-mvdm/base/ntos/rtl/error.c")
-    target_compile_definitions(${unit} PRIVATE NTOS_KERNEL_RUNTIME)
-    target_include_directories(${unit} PRIVATE "${NTVDM_REPO}/build/.ninja/build-tools/rtl")
-    set_property(SOURCE "${NTVDM_REPO}/${source}" APPEND PROPERTY OBJECT_DEPENDS "${NTVDM_REPO}/build/.ninja/build-tools/rtl/error.h")
-    target_compile_options(${unit} PRIVATE "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
   endif()
   list(APPEND objects "$<TARGET_OBJECTS:${unit}>")
   if(source STREQUAL "src/lib-win32/process-image/image.c")

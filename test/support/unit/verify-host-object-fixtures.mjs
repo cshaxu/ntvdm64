@@ -500,9 +500,14 @@ Object.assign(profiles, {
     },
     'rtl-original-x86': {
         unitComponent: 'non-mvdm', worker: true, target: 'rtl-x86-fixture.exe',
-        cases: [one('rtl-x86-fixture', ['PASS original and host RTL scalar behavior'], {
+        cases: [one('rtl-x86-fixture', ['PASS original and host RTL scalar behavior', 'PASS RTL environment and status'], {
             map: [mapOwner('RtlCompareMemory@12', 'movemem.obj'), mapOwner('RtlFillMemoryUlong@12', 'movemem.obj')]
         })],
+        before: () => ['test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c']
+    },
+    'rtl-native-x64': {
+        unitComponent: 'non-mvdm', arches: ['x64'], productGraph: { x64: 'launcher' }, target: 'rtl-x86-fixture.exe',
+        cases: [one('rtl-x86-fixture', ['PASS RTL environment and status'])],
         before: () => ['test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c']
     },
     'vdm-environment-projection': {
@@ -860,7 +865,7 @@ Object.assign(profiles, {
     'rtl-counted-oem': {
         unitComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('rtl-counted-oem', ['PASS XP NULL/empty/nonempty', 'PASS counted OEM bytes',
-            'environment lifetime: 32 thread exits'], { source: 'test/compat/rtl_counted_oem_test.c' })],
+            'PASS thread-local TEB and cold/warm last error'], { source: 'test/compat/rtl_counted_oem_test.c' })],
         after: ['src/compat/opennt_support_rtl.c']
     },
     'base-console-handle-contract': {
