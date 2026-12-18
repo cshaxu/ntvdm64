@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T501 S8 Base client review](evidence/t501-s8.md).
+
 [T501 S4 RTL services review](evidence/t501-s4.md),
 [T501 S7 layer selection](evidence/t501-s7.md),
 [T501 S6 residual input audit](evidence/t501-s6.md).

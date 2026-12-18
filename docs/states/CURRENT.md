@@ -2,28 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T501 S7** — Layer-aware build and test delivery.
+**Active: M0 T501 S8** — Base client classifier and capture helpers.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S7, Ordinary. |
-| Admission And Approval | Owner inserted S7 after accepting S6. Remaining service reviews shift by one. |
-| Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Skip unchanged inner builds and tests. Provide layer options for agents. |
-| Objective | Apply the production layer order to build, unit selection and delivery receipts. |
-| Non-goals | No guest policy or product behavior change. |
-| Reference Baseline | 9656a7a37 and Small t501s6p5b. |
-| Files And ABI Surface | Build, test and delivery scripts, rules, unit runners and documentation. |
-| Applicable Rules | Execution, architecture, coding and documentation. |
-| Verification | Exercise scope selection, negative checks and actual execution against existing receipts. |
-| Expected Markers | [Verified selections and unit identities](../etc/evidence/t501-s7.md). |
-| Asset Needs | Existing build caches and release. |
-| Reporting Requirements | Report scope, exclusions, duration and boundaries. |
-| Stop Conditions | Missing owners or stale inputs cannot count as verified. |
-| Exit Criteria | Validated shared selectors and documented agent commands. |
-| Similar-Issue Sweep | Both CPU profiles and widths, addon, test tools, targeted and Full runs. |
+| Identifier Mode | M0 T501 S8, Ordinary. |
+| Admission And Approval | S7 accepted. Parallel P1 audit approved. |
+| Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
+| Original Owner Request | Explain modern replacements and necessary retentions. |
+| Objective | Separate OS services from VDM policy. |
+| Non-goals | No code or package changes. |
+| Reference Baseline | b7968fbff, S6 product. |
+| Files And ABI Surface | vdm.c, csrutil.c, Compat and Base RPC. |
+| Applicable Rules | Execution, source policy, T501 limits and repository rules. |
+| Verification | Source, maps, API review and docs gate. |
+| Expected Markers | [P1 audit](../etc/evidence/t501-s8.md). |
+| Asset Needs | Local build evidence and API documentation. |
+| Reporting Requirements | Static vs runtime results and both size metrics. |
+| Stop Conditions | Approval before implementation. |
+| Exit Criteria | Per-service decisions and test plan. |
+| Similar-Issue Sweep | Both widths, DOS/WOW and native routing, reply lifetime. |
+
+## S7 Closure Record
+
+Owner accepted b7968fbff. [Layer evidence](../etc/evidence/t501-s7.md).
+D/E/F passed 123/114/102 matching cases, support 58. No product change or Full.
 
 ## S6 Closure Record
 
