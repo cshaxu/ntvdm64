@@ -356,17 +356,25 @@ int mvdm_command_native_child_capture_host_command(const char *command,
     return capture_directory(state, drive);
 }
 
-int mvdm_command_native_child_prepare_launch(void)
+const ULONG *mvdm_command_native_child_prepare_launch(void)
 {
     mvdm_command_native_child_state *state;
     DWORD error;
-    if(!state_current(&state) || state->active!=1u){SetLastError(ERROR_INVALID_STATE);return 0;}
-    if(state->command_service!=MVDM_COMMAND_SERVICE_NONE)return 1;
+    if (!state_current(&state) || state->active != 1u) {
+        SetLastError(ERROR_INVALID_STATE);
+        return NULL;
+    }
+    if (state->command_service != MVDM_COMMAND_SERVICE_NONE)
+        return state->standard_handles;
     RtlFreeAnsiString(&state->host_command);
-    ZeroMemory(&state->host_command,sizeof(state->host_command));
-    error=ntvdm_command_prepare_image(state->command,state->environment,&state->host_command);
-    if(error){SetLastError(error);return 0;}
-    return 1;
+    ZeroMemory(&state->host_command, sizeof(state->host_command));
+    error = ntvdm_command_prepare_image(state->command, state->environment,
+        &state->host_command);
+    if (error) {
+        SetLastError(error);
+        return NULL;
+    }
+    return state->standard_handles;
 }
 
 char *mvdm_command_native_child_host_command(void)
@@ -387,12 +395,6 @@ const char *mvdm_command_native_child_directory(void)
     if (!state_current(&state) || state->active!=1u) return NULL;
     if (state->host_directory.Buffer) return state->host_directory.Buffer;
     return state->directory[0] ? state->directory : NULL;
-}
-
-const ULONG *mvdm_command_native_child_std_handles(void)
-{
-    mvdm_command_native_child_state *state;
-    return state_current(&state) && state->active == 1u ? state->standard_handles : NULL;
 }
 
 const char *mvdm_command_native_child_command(void)

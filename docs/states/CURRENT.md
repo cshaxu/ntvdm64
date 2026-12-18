@@ -33,25 +33,17 @@ difference. Removing private exports alone does not satisfy this requirement.
 Verify mapped and unmapped paths, Chinese mapping roots and per-VM current
 directory isolation after cleanup.
 
-S23 first delivery. [319 removed and six remaining decisions](../etc/evidence/t500-s23.md).
-[Isolated and Large results](../etc/evidence/t500-s23-results.json).
-
-[P2 and P3](../etc/evidence/t500-s23.md#p2-and-p3-after-194f448e0)
-removed the W9XFAT lookups and restored call-local XP wildcard deletion.
-Published both addons and passed targeted tests in build/t500-s23-p2.
-Installed guests unchanged. P4 review found code-page and CDS constraints.
-Six temporary exports remained at the end of P3.
-
-Owner approved [P4–P7](../etc/evidence/t500-s23.md#p4-through-p7)
-against a93315f3c. Removed 313 and 314. Chinese mapped roots passed on
-95/98/Me before updating the three approved PATCH DLLs and publishing
-the host.
-
-[P8 onward](../etc/evidence/t500-s23.md#p8-through-p11-production-implementation)
-remove 322, 317, 318 and 320. Owner withdrew mirror adaptations.
-[r13](../etc/evidence/t500-s23.md#r13-replacement-and-verification) passed six isolated probes with zero mirror delta. Three installations updated. Large passed 38 gates.
+[319, W9XFAT and 313/314](../etc/evidence/t500-s23.md) and
+[initial results](../etc/evidence/t500-s23-results.json). All seven exports
+retired by 337105b9a. [r13](../etc/evidence/t500-s23.md#r13-replacement-and-verification)
+passed 38 gates and six isolated probes. Three installations updated.
 See [driver boundary](../rules/ARCHITECTURE.md#addon-driver-boundary).
-S23 stays open for the mapping audit above.
+
+Owner approved P14–P19 against 337105b9a. [Mapping review](../etc/evidence/t500-s23.md#p14-through-p19)
+covers the 14 files, shared COMMAND preparation and DOS-to-NT path failures.
+No additional mirror exception. Large 38/38, Win31 directory pairs and
+Win9x API/path probes passed. Two initial copy metadata failures are
+recorded alongside independent runs. S23 remains open for owner review.
 
 ## S1 Closure Record
 

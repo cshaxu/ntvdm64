@@ -454,8 +454,8 @@ VOID cmdExec32 (PCHAR pCmd32, PCHAR pEnv)
     fBlock = TRUE;
 
 
-    pStdHandles = (PSTD_HANDLES)mvdm_command_native_child_std_handles();
-    if(!mvdm_command_native_child_prepare_launch() || (hThread = CreateThread (NULL,
+    pStdHandles = (PSTD_HANDLES)mvdm_command_native_child_prepare_launch();
+    if(!pStdHandles || (hThread = CreateThread (NULL,
                      0,
                      (LPTHREAD_START_ROUTINE)cmdCreateProcess,
                      pStdHandles,

@@ -20,12 +20,11 @@ int mvdm_command_native_child_capture_host_command(const char *command,
     uint16_t environment_segment, uint16_t environment_offset,
     uint16_t standard_segment, uint16_t standard_offset, uint8_t drive);
 /* Borrowed until finish/abort; read before completing this captured launch. */
-const ULONG *mvdm_command_native_child_std_handles(void);
+const ULONG *mvdm_command_native_child_prepare_launch(void);
 const char *mvdm_command_native_child_command(void);
 const char *mvdm_command_native_child_environment(void);
 const char *mvdm_command_native_child_directory(void);
 const char *mvdm_command_native_child_guest_directory(void);
-int mvdm_command_native_child_prepare_launch(void);
 BOOL mvdm_command_native_child_is_dos(uint16_t segment, uint16_t offset, uint16_t environment_segment);
 char *mvdm_command_native_child_host_command(void);
 int mvdm_command_native_child_replace_command(const char *command);

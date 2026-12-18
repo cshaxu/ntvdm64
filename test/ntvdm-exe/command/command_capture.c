@@ -212,17 +212,21 @@ int main(int argc, char **argv)
     dirs.value[14]="O:\\VB";
     CHECK(mvdm_command_native_child_directory() &&
         !strcmp(mvdm_command_native_child_directory(),"O:\\VA"));
+    CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE));
+    {
+        const ULONG *interactive = compat_command_current_services()->prepare_launch();
+        CHECK(interactive && !memcmp(interactive, handles, sizeof(handles)));
+    }
     mvdm_command_native_child_finish();
     CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800,14));
     compat_guest_fs_drive_provider(NULL);
     CHECK(mvdm_command_native_child_directory() &&
         !strcmp(mvdm_command_native_child_directory(),"O:\\VB"));
-    CHECK(mvdm_command_native_child_prepare_launch());
-    CHECK(!mvdm_command_native_child_host_command());
     {
-        const ULONG *captured_handles=mvdm_command_native_child_std_handles();
+        const ULONG *captured_handles=compat_command_current_services()->prepare_launch();
         const char *tail=NULL;
         CHECK(captured_handles != NULL);
+        CHECK(!mvdm_command_native_child_host_command());
         CHECK(!memcmp(captured_handles,handles,sizeof(handles)));
         memset(memory+800,0xcc,sizeof(handles));
         CHECK(!memcmp(captured_handles,handles,sizeof(handles)));
@@ -461,7 +465,7 @@ int main(int argc, char **argv)
         CHECK(!b && !text && no_active_leases());
     }
     mvdm_command_capture_destroy(a);mvdm_command_native_child_abort();
-    CHECK(mvdm_command_native_child_std_handles() == NULL);
+    CHECK(!mvdm_command_native_child_prepare_launch() && GetLastError()==ERROR_INVALID_STATE);
 
     {
         static const unsigned endings[] = {0, 123, 124, 126};

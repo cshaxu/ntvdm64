@@ -19,7 +19,8 @@ struct _STRING;
 typedef struct compat_command_services {
     int (*capture_guest)(uint16_t, uint16_t, uint16_t, uint16_t, uint16_t, uint16_t, uint8_t);
     int (*capture_host_command)(const char *, uint16_t, uint16_t, uint16_t, uint16_t, uint8_t);
-    const ULONG *(*std_handles)(void);
+    /* Prepare on the CPU thread. The startup thread borrows handles until finish. */
+    const ULONG *(*prepare_launch)(void);
     const char *(*command)(void);
     const char *(*environment)(void);
     int (*replace_command)(const char *);
@@ -33,7 +34,6 @@ typedef struct compat_command_services {
     int (*release_location)(mvdm_guest_location_lease *, int);
     /* Original RTL conversion, including its thread-status side effect. */
     ULONG (NTAPI *status_to_dos_error)(LONG);
-    int (*prepare_launch)(void); /* CPU admission before the startup thread. */
 } compat_command_services;
 
 BOOL compat_command_install(const compat_command_services *services);

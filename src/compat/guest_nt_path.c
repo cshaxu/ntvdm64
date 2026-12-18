@@ -11,17 +11,14 @@ BOOLEAN NTAPI compat_guest_dos_to_nt_path(PCWSTR input,PUNICODE_STRING output,
     DWORD error;BOOLEAN result;
     compat_guest_drives *context=NULL;
     error=compat_guest_fs_select_context(&context);
+    if(!error){
+        if(!compat_guest_drives_mask(context))
+            return OpenNtBaseDosPathNameToNtPathName_U(input,output,part,relative);
+        if(!output){SetLastError(ERROR_INVALID_PARAMETER);return FALSE;}
+        error=compat_guest_drives_resolve(context,input,&guest,&host);
+    }
     if(error){
         if(output)ZeroMemory(output,sizeof(*output));
-        if(part)*part=NULL;
-        SetLastError(error);return FALSE;
-    }
-    if(!compat_guest_drives_mask(context))
-        return OpenNtBaseDosPathNameToNtPathName_U(input,output,part,relative);
-    if(!output){SetLastError(ERROR_INVALID_PARAMETER);return FALSE;}
-    error=compat_guest_drives_resolve(context,input,&guest,&host);
-    if(error){
-        ZeroMemory(output,sizeof(*output));
         if(part)*part=NULL;
         SetLastError(error);return FALSE;
     }

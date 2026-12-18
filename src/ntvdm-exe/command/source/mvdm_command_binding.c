@@ -10,7 +10,7 @@ BOOL ntvdm_command_initialize(void)
     static const compat_command_services services = {
         mvdm_command_native_child_capture_guest,
         mvdm_command_native_child_capture_host_command,
-        mvdm_command_native_child_std_handles,
+        mvdm_command_native_child_prepare_launch,
         mvdm_command_native_child_command,
         mvdm_command_native_child_environment,
         mvdm_command_native_child_replace_command,
@@ -18,8 +18,7 @@ BOOL ntvdm_command_initialize(void)
         mvdm_command_native_child_finish,
         cmdXformEnvironment,
         mvdm_guest_location_acquire_vm, mvdm_guest_location_release,
-        RtlNtStatusToDosError,
-        mvdm_command_native_child_prepare_launch
+        RtlNtStatusToDosError
     };
     return compat_command_install(&services);
 }
