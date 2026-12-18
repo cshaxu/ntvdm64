@@ -45,8 +45,8 @@ version 2, with operation 1 (open), 2 (mkdir), 3 (rmdir), 4 (attributes),
 12 (file deletion), 13/14 (DOS cwd), 15 (short name), and 16 (SUBST);
 path length excludes its required terminator.
 AX7141 uses operation12 for both SI=0 and nonzero SI. Single-file mode rejects
-wildcards; wildcard mode borrows the original DEM search handle and attribute
-filters, closes it on every exit, and never recurses into directories. Both
+wildcards. Wildcard mode uses the XP DEM attribute filters on a local native
+cursor, closes it on every exit, and never recurses into directories. Both
 modes use a mapped DELETE open with delete-on-close and open-reparse-point. Read-only and
 sharing errors are preserved. As in original DOS, wildcard deletion stops at
 the first error but reports success if any prior file was deleted. No second

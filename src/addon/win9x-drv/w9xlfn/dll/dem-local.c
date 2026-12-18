@@ -29,6 +29,9 @@ __declspec(dllimport) VOID NTAPI RtlGenerate8dot3Name(PUNICODE_STRING,BOOLEAN,GE
 #define dtfDos 1
 #define dtfWin32 0
 #define GET_LAST_STATUS() NT_STATUS_FROM_WIN32(GetLastError())
+#define DEM_FILE_ATTRIBUTE_VOLUME_ID 8
+#include "dempLFNMatchFile.inc"
+#include "dempLFNFindNextFile.inc"
 /* DemInit epoch, 1980-01-01 UTC in 100 ns units since 1601. */
 static const FILETIME gFileTimeDos0 = {0xe1d58000, 0x01a8e79f};
 #pragma warning(push)

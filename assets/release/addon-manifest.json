@@ -202,12 +202,12 @@
   "file" : "W9XFAT.DLL",
   "id" : "w9xfat-dll",
   "source" : "src/addon/win9x-drv/w9xfat/dll/w9xfat.c",
-  "sourceSha256" : "B1023600D770A74AF2651EAB30AE5D4B5BCA950E9D0636184BC2450D1CBFADBA",
+  "sourceSha256" : "9F24E2BFF71B8E746D247164282A85A8835D1D98403D20C295D979309BCAED73",
   "sources" :
   [
     {
       "path" : "src/addon/win9x-drv/w9xfat/dll/w9xfat.c",
-      "sha256" : "b1023600d770a74af2651eab30ae5d4b5bca950e9d0636184bc2450d1cbfadba"
+      "sha256" : "9f24e2bff71b8e746d247164282a85a8835d1d98403d20c295d979309bcaed73"
     },
     {
       "path" : "tools/build/addon/w9xfat-dll/CMakeLists.txt",
@@ -234,7 +234,7 @@
     }
   ]
 ,
-"sha256":"414B6617BADF18CAF1CBD134772D4A8FCA58E64632F78A95118199750AA57369"}
+"sha256":"54B3FDC6F9F6036F870422E5FA3A9101A457F75CB9BF4822BF424D6E64DAE3DA"}
 ,
 {
   "acceptance" : "candidate",
@@ -323,12 +323,12 @@
   "file" : "W9XLFN.DLL",
   "id" : "w9xlfn-vdd",
   "source" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
-  "sourceSha256" : "2DC2E995A46FA526ACE418C473592EDEC609DEBF9E71BFEA78217FE1F47DE083",
+  "sourceSha256" : "9197315A96B3ADC078693A75C26CAE652D9F2A4F3D184A5C54A13D8E5D9E0751",
   "sources" :
   [
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/dem-local.h",
-      "sha256" : "c67192f80ccefa8f12bf9251decfcbe7fa95e124491563812c1cf453e6890e20"
+      "sha256" : "188d55d9ffa50422be5ed088273168c30f32a44c6f2d9291f7a40563f724e0b2"
     },
     {
       "path" : "src/compat/include/ntioapi.h",
@@ -340,7 +340,7 @@
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/dem-local.c",
-      "sha256" : "012bbc8468f7be8b2119f70a52d005a3666913b5babc5561f1fb76bfb2fa207a"
+      "sha256" : "70bdf41ad3d5aec8cfe52e6469c8561284c60f8502a7e51f25a0c8b34da759d8"
     },
     {
       "path" : "src/mvdm-host/dos/dem/demlfn.c",
@@ -352,7 +352,7 @@
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
-      "sha256" : "2dc2e995a46fa526ace418c473592edec609debf9e71bfea78217fe1f47de083"
+      "sha256" : "9197315a96b3adc078693a75c26cae652d9f2a4f3d184a5c54a13d8e5d9e0751"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/request.h",
@@ -383,7 +383,7 @@
     }
   ]
 ,
-"sha256":"0890721DFD1C0F5012912991FF78CCCE3906DEB935266EA847BE6B5A6A2FFB69"}
+"sha256":"1883F0CF7D8E6C291649BE26D2C09736D65D5FCB91FB4F87D52267C07AB48EC4"}
 ,
 {
   "acceptance" : "candidate",

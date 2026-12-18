@@ -162,8 +162,8 @@ AX7141 follows the existing checked DS:DX path conversion and Unicode callback
 as operation12. SI is preserved: zero selects one file, any nonzero value
 permits wildcard expansion. CX preserves the DOS search/must-have attributes.
 The DLL uses one mapped deletion backend for both modes and returns errors
-through the existing AX/CF and TCB_extErr path. Wildcard enumeration borrows
-and closes an original DEM search handle; no DOS file handle is allocated.
+through the existing AX/CF and TCB_extErr path. Wildcard enumeration closes
+its native cursor within the call and allocates no DOS file or search handle.
 
 ## Additional namespace routing
 

@@ -313,7 +313,7 @@ static DWORD compressed_size(LFN_REQUEST *r,HANDLE file)
     return 0;
 }
 
-/* Both enumeration and wildcard deletion borrow the original DOS search owner. */
+/* Only searches spanning guest calls need a PSP-owned cursor. */
 static DWORD open_search(LPCWSTR path,WORD attributes,WIN32_FIND_DATAW *found,WORD *handle)
 {
     HANDLE native=find_guest(path,found);
@@ -345,8 +345,9 @@ static DWORD delete_request(LFN_REQUEST *r)
 {
     WCHAR path[LFN_PATH_CHARS],*leaf,*part;
     WIN32_FIND_DATAW found;
-    WORD search;
-    DWORD error,status;
+    HANDLE search;
+    WORD must=r->attributes>>8, mask=r->attributes&255;
+    DWORD error=0,status=0;
     size_t prefix,length;
     BOOL deleted=FALSE;
     r->handle=0;r->taken=0;
@@ -361,19 +362,25 @@ static DWORD delete_request(LFN_REQUEST *r)
     leaf=wcsrchr(path,L'\\');
     leaf=leaf?leaf+1:path+(path[1]==L':'?2:0);
     prefix=(size_t)(leaf-path);
-    error=open_search(path,r->attributes,&found,&search);
-    if(error)return error;
-    for(;;) {
+    /* As in XP 7141, the native enumeration never escapes this call. */
+    search=find_guest(path,&found);
+    if(search==INVALID_HANDLE_VALUE)return GetLastError();
+    if(!dempLFNMatchFile(&found,must,mask))
+        status=dempLFNFindNextFile(search,&found,must,mask);
+    while(!status) {
         length=wcslen(found.cFileName);
         if(prefix+length>=LFN_PATH_CHARS) {error=ERROR_FILENAME_EXCED_RANGE;break;}
         memcpy(leaf,found.cFileName,(length+1)*sizeof(WCHAR));
         error=delete_file(path);
         if(error)break;
         deleted=TRUE;
-        status=search_result(search,0,FALSE,&found);
-        if(status) {error=native_error((NTSTATUS)status);break;}
+        status=dempLFNFindNextFile(search,&found,must,mask);
     }
-    close_search(search);
+    FindClose(search);
+    if(!deleted && status) {
+        error=native_error((NTSTATUS)status);
+        if(error==ERROR_NO_MORE_FILES)error=ERROR_FILE_NOT_FOUND;
+    }
     /* Retain original DOS behavior: stop at the first failure, but report
      * success if at least one matching file was deleted before that failure. */
     return deleted?0:error;

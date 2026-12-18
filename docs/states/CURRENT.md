@@ -27,6 +27,11 @@
 
 S23 first delivery. [319 removed and six remaining decisions](../etc/evidence/t500-s23.md).
 [Isolated and Large results](../etc/evidence/t500-s23-results.json).
+
+[P2 and P3](../etc/evidence/t500-s23.md#p2-and-p3-after-194f448e0)
+removed the W9XFAT lookups and restored call-local XP wildcard deletion.
+Published both addons and passed targeted tests in build/t500-s23-p2.
+Installed guests unchanged. P4 review found code-page and CDS constraints.
 313, 314, 317, 318, 320 and 322 remain temporary and unapproved.
 
 ## S1 Closure Record

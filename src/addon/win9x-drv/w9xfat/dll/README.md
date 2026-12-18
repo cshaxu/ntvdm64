@@ -3,7 +3,7 @@
 W9XFAT.SYS is an independently authored CONFIG.NT character device. W9XFAT.DLL
 is its x86 VDD, loaded by the existing BOP58 interface into NTVDM. Neither is
 linked into host production components or an original guest binary. The DLL
-uses the worker's CPU/request exports and existing compat_fs filesystem exports.
+uses the worker's CPU/request exports, DEM drive table and XP CreateFileOem.
 
 The [guest bridge](../sys/README.md) is a separate component.
 Build this DLL with `tools\build-addon.cmd w9xfat-dll`, or build both with
@@ -21,12 +21,15 @@ it deliberately never publishes its temporary candidates.
 Make W9XFAT.SYS accessible to guest CONFIG.NT and add its DEVICE entry.
 Place W9XFAT.DLL beside NTVDM.EXE or on its DLL search path.
 There is no FATCMP95 configuration. The DLL reads the existing XP DEM physical drive table, then uses mapped
-Unicode file lookup and open. A drive added after DOS initialization does
+drive roots. Each transfer that needs files opens its drive root through
+CreateFileOem, enumerates Unicode names and short aliases by handle, then
+opens existing files relative to that root with NtOpenFile. No host drive
+fallback or cross-request handle cache is used. A drive added after DOS initialization does
 not create another BIOS disk.
 
 Synthetic MBR/VBR contents live only in this worker session. Writes can be read
 back during the session; unloading or restarting discards them. Ordinary file
-data writes still go through the filesystem provider and remain persistent.
+data writes under the mapped root remain persistent.
 No .boot, lock or temporary state files are created. NTVDM_FAT_LOG remains an
 optional diagnostic output, unrelated to disk state.
 

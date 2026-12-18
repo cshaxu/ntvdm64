@@ -8,6 +8,8 @@
 #include <wchar.h>
 #include <wctype.h>
 #include <windows.h>
+#include <winternl.h>
+#define SHARE_ALL (FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE)
 #define NFILES 8192
 #define CLUSTERS 32236
 #define SPC 32
@@ -26,12 +28,13 @@ typedef WORD(WINAPI *GET16)(void);
 typedef void(__cdecl *SETCF)(ULONG);
 typedef BYTE *(__cdecl *MAP)(ULONG, ULONG, BYTE);
 typedef UCHAR (__cdecl *DRIVETYPE)(UCHAR);
-typedef HANDLE (WINAPI *FIND)(LPCWSTR, LPWIN32_FIND_DATAW);
-typedef HANDLE (WINAPI *OPEN)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES,
-                             DWORD, DWORD, HANDLE);
+typedef HANDLE (WINAPI *OPENOEM)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES,
+                                DWORD, DWORD, HANDLE);
+typedef NTSTATUS (NTAPI *OPENREL)(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES,
+                                 PIO_STATUS_BLOCK, ULONG, ULONG);
 static DRIVETYPE g_drive_type;
-static FIND g_find_first;
-static OPEN g_open;
+static OPENOEM g_open_root;
+static OPENREL g_open_relative;
 static GET16 g_ds, g_si;
 static SETCF g_cf;
 static MAP g_map;
@@ -163,7 +166,8 @@ static unsigned scan_entry(SCAN *work, unsigned parent, const WIN32_FIND_DATAW *
     NODE *node;
     if (f->dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
         return 0;
-    if (swprintf_s(path, MAX_PATH, L"%s\\%s", v->nodes[parent].path, f->cFileName) < 0)
+    if (swprintf_s(path, MAX_PATH, L"%s%s%s", v->nodes[parent].path,
+                   parent ? L"\\" : L"", f->cFileName) < 0)
         return 0;
     if (f->nFileSizeHigh)
     {
@@ -186,44 +190,90 @@ static unsigned scan_entry(SCAN *work, unsigned parent, const WIN32_FIND_DATAW *
     return i;
 }
 
-static BOOL scan(SCAN *work, unsigned parent, unsigned depth)
+/* Only the ASCII drive root crosses the XP OEM boundary. Never retain a
+ * directory handle across dispatches or resolve a guest drive on the host. */
+static HANDLE open_root(const VOLUME *v)
 {
-    WCHAR pattern[MAX_PATH];
-    WIN32_FIND_DATAW f;
-    HANDLE h;
-    unsigned i;
-    char name[11];
-    BOOL ok = TRUE;
-    if (depth > 24 || swprintf_s(pattern, MAX_PATH, L"%s\\*", work->volume.nodes[parent].path) < 0)
-        return FALSE;
-    h = g_find_first(pattern, &f);
-    if (h == INVALID_HANDLE_VALUE)
+    char drive[] = "A:\\";
+    drive[0] = (char)('A' + v->letter);
+    return g_open_root(drive, FILE_LIST_DIRECTORY, SHARE_ALL, NULL, OPEN_EXISTING,
+                       FILE_FLAG_BACKUP_SEMANTICS, NULL);
+}
+
+/* Paths contain only components returned by the directory scan. */
+static HANDLE open_relative(HANDLE root, const WCHAR *path, DWORD access)
+{
+    OBJECT_ATTRIBUTES attrs;
+    IO_STATUS_BLOCK io;
+    UNICODE_STRING name;
+    HANDLE file;
+    ULONG kind = access == FILE_LIST_DIRECTORY ? FILE_DIRECTORY_FILE : FILE_NON_DIRECTORY_FILE;
+    name.Buffer = (PWSTR)path;
+    name.Length = name.MaximumLength = (USHORT)(wcslen(path) * sizeof(WCHAR));
+    InitializeObjectAttributes(&attrs, &name, OBJ_CASE_INSENSITIVE | OBJ_DONT_REPARSE, root, NULL);
+    if (g_open_relative(&file, access | SYNCHRONIZE, &attrs, &io,
+                        access == GENERIC_WRITE ? FILE_SHARE_READ : SHARE_ALL,
+                        kind | FILE_SYNCHRONOUS_IO_NONALERT) < 0)
+        return INVALID_HANDLE_VALUE;
+    return file;
+}
+
+static BOOL scan(SCAN *work, HANDLE root, unsigned parent, unsigned depth);
+
+static BOOL scan_batch(SCAN *work, HANDLE root, unsigned parent, unsigned depth,
+                       const FILE_ID_BOTH_DIR_INFO *item)
+{
+    for (;;)
     {
-        DWORD error = GetLastError();
-        if (error != ERROR_FILE_NOT_FOUND)
+        WIN32_FIND_DATAW f = {0};
+        char name[11];
+        unsigned i;
+        if (item->FileNameLength >= sizeof(f.cFileName) ||
+            (BYTE)item->ShortNameLength > sizeof(item->ShortName))
+            return FALSE;
+        memcpy(f.cFileName, item->FileName, item->FileNameLength);
+        memcpy(f.cAlternateFileName, item->ShortName, (BYTE)item->ShortNameLength);
+        if (wcscmp(f.cFileName, L".") && wcscmp(f.cFileName, L"..") && short_name(&f, name))
         {
-            trace("SCAN enumeration failure");
-            trace("Unicode directory enumeration failed");
+            f.dwFileAttributes = item->FileAttributes;
+            f.nFileSizeHigh = item->EndOfFile.HighPart;
+            f.nFileSizeLow = item->EndOfFile.LowPart;
+            memcpy(&f.ftLastWriteTime, &item->LastWriteTime, sizeof(FILETIME));
+            i = scan_entry(work, parent, &f, name);
+            if (!i || ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+                       !scan(work, root, i, depth + 1)))
+                return FALSE;
         }
-        return error == ERROR_FILE_NOT_FOUND;
+        if (!item->NextEntryOffset)
+            return TRUE;
+        item = (const FILE_ID_BOTH_DIR_INFO *)((const BYTE *)item + item->NextEntryOffset);
     }
-    do
+}
+
+static BOOL scan(SCAN *work, HANDLE root, unsigned parent, unsigned depth)
+{
+    const DWORD bytes = 16384;
+    HANDLE dir = root;
+    FILE_ID_BOTH_DIR_INFO *batch;
+    BOOL ok = FALSE;
+    if (depth > 24)
+        return FALSE;
+    if (parent)
+        dir = open_relative(root, work->volume.nodes[parent].path, FILE_LIST_DIRECTORY);
+    if (dir == INVALID_HANDLE_VALUE)
+        return FALSE;
+    batch = HeapAlloc(GetProcessHeap(), 0, bytes);
+    if (batch)
     {
-        if (!wcscmp(f.cFileName, L".") || !wcscmp(f.cFileName, L".."))
-            continue;
-        /* Omit names without a valid DOS name or an existing host 8.3 alias. */
-        if (!short_name(&f, name))
-            continue;
-        i = scan_entry(work, parent, &f, name);
-        if (!i || ((f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && !scan(work, i, depth + 1)))
-        {
-            ok = FALSE;
-            break;
-        }
-    } while (FindNextFileW(h, &f));
-    if (ok && GetLastError() != ERROR_NO_MORE_FILES)
-        ok = FALSE;
-    FindClose(h);
+        while (GetFileInformationByHandleEx(dir, FileIdBothDirectoryInfo, batch, bytes))
+            if (!scan_batch(work, root, parent, depth, batch))
+                goto done;
+        ok = GetLastError() == ERROR_NO_MORE_FILES;
+    done:
+        HeapFree(GetProcessHeap(), 0, batch);
+    }
+    if (parent)
+        CloseHandle(dir);
     return ok;
 }
 /* Keep surviving cluster identities, release tails before allocating growth.
@@ -293,7 +343,7 @@ static BOOL resize_chains(VOLUME *v)
     return TRUE;
 }
 
-static BOOL refresh(VOLUME *v)
+static BOOL refresh(VOLUME *v, HANDLE root)
 {
     SCAN *work = HeapAlloc(GetProcessHeap(), 0, sizeof(*work));
     VOLUME *candidate;
@@ -314,7 +364,7 @@ static BOOL refresh(VOLUME *v)
         candidate->nodes[i].count = 0;
     }
     candidate->nodes[0].live = TRUE;
-    ok = scan(work, 0, 0) && candidate->nodes[0].count <= 512;
+    ok = scan(work, root, 0, 0) && candidate->nodes[0].count <= 512;
     /* An identical enumeration preserves all chains. File data is read live. */
     if (ok && (candidate->node_count != v->node_count ||
                memcmp(candidate->nodes, v->nodes, v->node_count * sizeof(NODE))))
@@ -370,7 +420,7 @@ static BOOL directory(VOLUME *v, unsigned parent, DWORD offset, BYTE *b)
         }
     return TRUE;
 }
-static BOOL read_sector(VOLUME *v, DWORD lba, BYTE *b)
+static BOOL read_sector(VOLUME *v, HANDLE root, DWORD lba, BYTE *b)
 {
     DWORD relative, cluster, off, got;
     HANDLE f;
@@ -412,9 +462,7 @@ static BOOL read_sector(VOLUME *v, DWORD lba, BYTE *b)
         return directory(v, n, off, b);
     if (off >= v->nodes[n].size)
         return TRUE;
-    f = g_open(v->nodes[n].path, GENERIC_READ,
-                    FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0,
-                    NULL);
+    f = open_relative(root, v->nodes[n].path, GENERIC_READ);
     if (f == INVALID_HANDLE_VALUE)
         return FALSE;
     if (SetFilePointer(f, (LONG)off, NULL, FILE_BEGIN) == INVALID_SET_FILE_POINTER ||
@@ -426,10 +474,10 @@ static BOOL read_sector(VOLUME *v, DWORD lba, BYTE *b)
     CloseHandle(f);
     return TRUE;
 }
-static BOOL write_block(const WCHAR *path, DWORD offset, const BYTE *b)
+static BOOL write_block(HANDLE root, const WCHAR *path, DWORD offset, const BYTE *b)
 {
     DWORD written;
-    HANDLE file = g_open(path, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    HANDLE file = open_relative(root, path, GENERIC_WRITE);
     BOOL ok;
     if (file == INVALID_HANDLE_VALUE)
         return FALSE;
@@ -456,13 +504,13 @@ static const NODE *writable_sector(const VOLUME *v, DWORD index, DWORD *offset)
     return node;
 }
 
-static BOOL write_sector(VOLUME *v, DWORD lba, const BYTE *b)
+static BOOL write_sector(VOLUME *v, HANDLE root, DWORD lba, const BYTE *b)
 {
     BYTE old[512];
     WCHAR path[MAX_PATH];
     FILE *f = NULL;
     DWORD offset;
-    if (!read_sector(v, lba, old))
+    if (!read_sector(v, root, lba, old))
         return FALSE;
     if (lba == 0)
     {
@@ -484,7 +532,7 @@ static BOOL write_sector(VOLUME *v, DWORD lba, const BYTE *b)
     {
         const NODE *node = writable_sector(v, lba - PART - DATA, &offset);
         if (node)
-            return write_block(node->path, offset, b);
+            return write_block(root, node->path, offset, b);
     }
     /* Retain unsupported requests for investigation, without acknowledging them. */
     if (log_path[0] && swprintf_s(path, MAX_PATH, L"%s.%c.writes", log_path, L'A' + v->letter) > 0 &&
@@ -513,7 +561,6 @@ static void release_volumes(void)
 static BOOL initialize_volumes(void)
 {
     unsigned letter;
-    WCHAR root[] = L"A:\\";
     VOLUME *v;
     if (volume_count)
         return FALSE;
@@ -526,12 +573,10 @@ static BOOL initialize_volumes(void)
         if (!v)
             goto fail;
         volumes[letter] = v;
-        root[0] = (WCHAR)(L'A' + letter);
         v->letter = letter;
         v->bios = 0x80 + volume_count++;
         v->node_count = 1;
         v->next_cluster = 2;
-        wcscpy_s(v->nodes[0].path, MAX_PATH, root);
         v->fat[0] = 0xfff8;
         v->fat[1] = 0xffff;
         v->mbr[446] = 0x80;
@@ -589,10 +634,9 @@ void WINAPI FatInit(void)
     g_cf = (SETCF)GetProcAddress(m, "setCF");
     g_map = (MAP)GetProcAddress(m, "MGetVdmPointer");
     g_drive_type = (DRIVETYPE)GetProcAddress(m, "demGetPhysicalDriveType");
-    g_find_first = (FIND)GetProcAddress(m, "compat_fs_FindFirstFileW");
-    g_open = (OPEN)GetProcAddress(m, "compat_fs_CreateFileW");
-    if (!g_ds || !g_si || !g_cf || !g_map || !g_drive_type ||
-        !g_find_first || !g_open)
+    g_open_root = (OPENOEM)GetProcAddress(m, "CreateFileOem");
+    g_open_relative = (OPENREL)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtOpenFile");
+    if (!g_ds || !g_si || !g_cf || !g_map || !g_drive_type || !g_open_root || !g_open_relative)
     {
         if (g_cf)
             g_cf(1);
@@ -686,15 +730,9 @@ static BOOL absolute_request(const REQUEST *r, TRANSFER *t)
     return TRUE;
 }
 
-static BOOL transfer_sectors(VOLUME *v, const TRANSFER *t)
+static BOOL transfer_blocks(VOLUME *v, HANDLE root, const TRANSFER *t)
 {
     BYTE block[512];
-    if (!t->count || t->count > 127 || t->lba >= PART + TOTAL ||
-        t->count > PART + TOTAL - t->lba)
-        return FALSE;
-    /* Only standalone boot sectors are independent of directory capacity. */
-    if (!(t->count == 1 && (t->lba == 0 || t->lba == PART)) && !refresh(v))
-        return FALSE;
     for (DWORD i = 0; i < t->count; ++i)
     {
         DWORD offset = (t->buffer & 65535) + i * 512;
@@ -707,17 +745,35 @@ static BOOL transfer_sectors(VOLUME *v, const TRANSFER *t)
         if (t->write)
         {
             memcpy(block, p, 512);
-            if (!write_sector(v, t->lba + i, block))
+            if (!write_sector(v, root, t->lba + i, block))
                 return FALSE;
         }
         else
         {
-            if (!read_sector(v, t->lba + i, block))
+            if (!read_sector(v, root, t->lba + i, block))
                 return FALSE;
             memcpy(p, block, 512);
         }
     }
     return TRUE;
+}
+
+static BOOL transfer_sectors(VOLUME *v, const TRANSFER *t)
+{
+    HANDLE root;
+    BOOL ok;
+    if (!t->count || t->count > 127 || t->lba >= PART + TOTAL ||
+        t->count > PART + TOTAL - t->lba)
+        return FALSE;
+    /* Only standalone boot sectors are independent of directory capacity. */
+    if (t->count == 1 && (t->lba == 0 || t->lba == PART))
+        return transfer_blocks(v, NULL, t);
+    root = open_root(v);
+    if (root == INVALID_HANDLE_VALUE)
+        return FALSE;
+    ok = refresh(v, root) && transfer_blocks(v, root, t);
+    CloseHandle(root);
+    return ok;
 }
 
 void WINAPI FatDispatch(void)

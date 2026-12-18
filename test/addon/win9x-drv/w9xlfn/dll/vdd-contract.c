@@ -120,9 +120,6 @@ static PLFN_SEARCH_HANDLE_ENTRY dempLFNGetHandleEntry(USHORT handle)
     search_entry.hFindHandle=search_associated;
     return &search_entry;
 }
-#define DEM_FILE_ATTRIBUTE_VOLUME_ID 8
-#include "dempLFNMatchFile.inc"
-#include "dempLFNFindNextFile.inc"
 static VOID dempLFNFreeHandleEntry(PLFN_SEARCH_HANDLE_ENTRY entry)
 {CHECK(entry==&search_entry && search_owned);search_owned=FALSE;search_associated=INVALID_HANDLE_VALUE;}
 #include "lfn-search-binding.inc"
@@ -577,7 +574,11 @@ static void wildcard_delete_contract(void (WINAPI *dispatch)(void))
         CHECK(swprintf_s(physical,MAX_PATH,L"%s\\%s",directory,leaves[i])>0);
         CHECK((GetFileAttributesW(physical)!=INVALID_FILE_ATTRIBUTES)==(i!=0));
     }
+    wire=names(12,guest,NULL);wire.action=1;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_FILE_NOT_FOUND); /* Only filtered entries remain. */
+    search_exhausted=TRUE;
     wire=names(12,guest,NULL);wire.action=1;wire.attributes=0x0216;dispatch();CHECK(!observed_cf);
+    search_exhausted=FALSE;
     CHECK(swprintf_s(physical,MAX_PATH,L"%s\\hidden.tmp",directory)>0);
     CHECK(GetFileAttributesW(physical)==INVALID_FILE_ATTRIBUTES);
     CHECK(swprintf_s(physical,MAX_PATH,L"%s\\system.tmp",directory)>0);
@@ -647,12 +648,13 @@ static void wildcard_delete_contract(void (WINAPI *dispatch)(void))
     CHECK(file!=INVALID_HANDLE_VALUE);
     wire=names(12,guest,NULL);wire.action=1;dispatch();
     CHECK(observed_cf && wire.error==ERROR_SHARING_VIOLATION);
-    CHECK(CloseHandle(file));
+    /* A single-call wildcard delete does not require a DOS search slot. */
     search_exhausted=TRUE;
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     wire=names(12,guest,NULL);wire.action=1;dispatch();
-    CHECK(observed_cf && wire.error==ERROR_NOT_ENOUGH_MEMORY);
+    CHECK(observed_cf && wire.error==ERROR_SHARING_VIOLATION);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
+    CHECK(CloseHandle(file));
     search_exhausted=FALSE;
     CHECK(search_associated==INVALID_HANDLE_VALUE && GetFileAttributesW(physical)!=INVALID_FILE_ATTRIBUTES);
     CHECK(swprintf_s(guest,MAX_PATH,L"C:\\%s",folder)>0);
