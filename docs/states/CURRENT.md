@@ -2,37 +2,20 @@
 
 ## Current Work
 
-**Active: M0 T501 S5** — Native RTL migration delivered, pending owner review.
+**No active M/T/S packet.** T501 S5 is closed. T501 remains open.
+The [candidate sequence](../proposals/proposal-mvdm-native-host-services-001.md#candidate-sequence-after-s5)
+starts with the S6 dependency audit, pending owner admission.
 
-## Active Packet
+## S5 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T501 S5, Ordinary. |
-| Admission And Approval | Owner approved S5 P2–P6 parallel implementation and Large delivery. |
-| Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Audit current providers and their upstream and downstream callers. Plan removal wherever modern services suffice. |
-| Objective | Identify direct OS services, minimal adaptations and necessary historical owners. Sequence independently testable reductions. |
-| Non-goals | No change to VM policy or S6 admission. |
-| Reference Baseline | f0e5f6dd2, Large t501s4p6b. |
-| Files And ABI Surface | C1 sources, headers and resources, Compat, MVDM consumers, release maps and tools. |
-| Applicable Rules | Execution, source policy, architecture, coding, documentation and per-service size thresholds. |
-| Verification | Check inventory, package identity, build graph and actual consumer boundaries. Use permanent RTL tests and Large for the new package. |
-| Expected Markers | [S5 review](../etc/evidence/t501-s5.md) records decisions and proposed gates. |
-| Asset Needs | Existing release, maps and S4 inventories. |
-| Reporting Requirements | Distinguish physical footprint, local changes, linked code and untested proposals. |
-| Stop Conditions | Report unresolved semantics or cost before migration. |
-| Exit Criteria | Validate RTL and path ownership, retire obsolete code and deliver Large. |
-| Similar-Issue Sweep | Both widths, indirect dispatch, generated inputs, private data layouts, callbacks, resources, tests and optional profiles. |
-
-## S5 Delivery
-
-[RTL and path evidence](../etc/evidence/t501-s5.md). Large t501s5p6c
+Owner accepted 74d893246. [RTL and path evidence](../etc/evidence/t501-s5.md). Large t501s5p6c
 passed all 40 gates and 1102 unit runs. Dual publication verified.
 C1 remains at 189 points / 1111 lines, now 328 files (-2), 170528
 text lines (-2182), 5492819 bytes (-49930). C2 unchanged. Compat
 sources decreased by 25 lines. OEM output and private scratch handling
-remain. No S6 admission.
+remain. The initial Win95 private FAT desktop timeout was not explained.
+Both subsequent runs passed including real exit. This documentation-only
+closure reuses the final Large receipt without changing the package.
 
 ## S4 Closure Record
 
