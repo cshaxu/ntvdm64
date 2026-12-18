@@ -52,17 +52,28 @@ export function stageSystem32(inputs, log, { prepared = false } = {}) {
     });
 }
 
-export function assertNoConflictingPackageBroker(observer, broker) {
-    const ownIdentity = readPackageIdentity(broker);
+function packageBrokers(observer) {
     const result = spawnSync(observer, ['--package-brokers'], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Broker observation failed');
-    for (const line of result.stdout.split(/\r?\n/).filter(Boolean)) {
+    return result.stdout.split(/\r?\n/).filter(Boolean).map(line => {
         const row = /^(\d+)\t([^\t]*)$/.exec(line);
         assert(row, 'Invalid broker observation');
         const [, pid, image] = row;
+        return {pid, image};
+    });
+}
+
+export function assertNoConflictingPackageBroker(observer, broker) {
+    const ownIdentity = readPackageIdentity(broker);
+    assert(ownIdentity, 'Unreadable local broker identity');
+    for (const {pid, image} of packageBrokers(observer)) {
         const identity = image ? readPackageIdentity(image) : null;
-        assert(ownIdentity && identity && identity !== ownIdentity,
+        // A parallel stage can retire its broker and remove the image between
+        // enumeration and inspection. Require independent proof of PID exit.
+        if (!identity && image && !fs.existsSync(image) &&
+            !packageBrokers(observer).some(current => current.pid === pid)) continue;
+        assert(identity && identity !== ownIdentity,
             'Existing live broker ' + pid + ' ' + image + '; no test ownership');
     }
 }

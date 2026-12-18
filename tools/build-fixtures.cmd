@@ -375,6 +375,7 @@ if "%TARGET%"=="ccpu-header-selection" if "%~1"=="x86" set "SELECTED=1"
 if "%TARGET%"=="win101-control-fixtures" if "%~1"=="x86" set "SELECTED=1"
 for %%I in (base-classifier-path base-resource base-vdm-config) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="blocked-video-tick" set "SELECTED=1"
+if "%TARGET%"=="monitor-rpc-test.exe" if "%~1"=="x64" set "SELECTED=1"
 if not defined SELECTED exit /b 2
 if "%TARGET%"=="xms-mapped" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="xms-startup" if not "%~1"=="x86" exit /b 2
@@ -390,6 +391,11 @@ if errorlevel 1 exit /b %errorlevel%
 for %%I in (wow_capture_native_control wow-message-external wow-message-cross wow-message-pending) do if "%TARGET%"=="%%I" goto message_native
 if "%TARGET%"=="ccpu-header-selection" goto worker_existing
 if "%TARGET%"=="win101-control-fixtures" goto worker_existing
+if "%TARGET%"=="monitor-rpc-test.exe" (
+  cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\monitor" --target monitor-rpc-test.exe
+  if errorlevel 1 exit /b 1
+  exit /b 0
+)
 if "%TARGET%"=="oem-tests" goto worker
 for %%I in (xms-allocation xms-move) do if "%TARGET%"=="%%I" goto worker
 if "%TARGET:~0,12%"=="wow-creation" goto wowcallback

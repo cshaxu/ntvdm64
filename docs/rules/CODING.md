@@ -29,7 +29,7 @@ This does not authorize unrelated changes or waive validation/provenance rules.
 
 ## Tools CMD interpreter boundary
 
-Owner2026-12-10 requires every CMD under tools, including APPLY/UNAPPLY/SETUP/
+Except for the verification operations below, every CMD under tools, including APPLY/UNAPPLY/SETUP/
 WIN/DRVCFG and build entrypoints, to avoid scripting-runtime dependencies.
 Patch packages use CMD and existing native tools, without CMake. Build and
 build-generated staging entrypoints may use CMD/CMake. Direct or
@@ -40,6 +40,23 @@ agent-bundled runtime. Independent tests/audits invoked explicitly remain outsid
 this CMD invocation-chain rule. This supersedes the T492 allowance below for
 these production entrypoints.
 
+## Delivery and gate implementation
+
+Use the [three entrypoints](ARCHITECTURE.md#build-test-and-delivery-ownership)
+and the [execution levels](EXECUTION.md#mandatory-host-delivery-entry).
+Only test execution through `test.cmd`, documentation governance and reviewed
+evidence inventory/cleanup through `delivery.cmd` may invoke the existing
+Node.js verification tools transitively. Keep release compilation, staging,
+publication and guest package commands free of that dependency.
+
+Select the matching CMake/CTest 4.4.1 pair. Derive fixture paths from the
+configured layout and build dependencies before running gates. WOW requires
+`worker-window-snapshot.exe`. Never substitute `window-inspector.exe`.
+Integration filters must leave the complete unit checkpoint intact. Propagate
+nonzero exits, reject missing prerequisites, isolate run outputs and verify
+receipts against the selected package. Treat review lists as literal data.
+Never stage by wildcard or directory. Use the existing reviewed cleanup tool.
+
 ## T492 owner-approved script replacement
 
 Owner2026-12-05 authorizes CMD/CMake first and JavaScript where they are unsuitable
@@ -48,12 +65,11 @@ for work admitted under T492, including its tool/build workflows. Reuse current
 native tools; do not introduce PS/PY wrappers, duplicate engines or a new native
 program merely to avoid JavaScript. Document the JS runtime and dependencies.
 
-## CMD-only build scripting
+## Production build scripting
 
-Owner direction on 2026-11-22 requires CMD-only project build, generation,
-packaging and publication scripts. T484 migrates existing Python, PowerShell
-and JavaScript build dependencies; do not add new ones during migration.
-CMD wrappers that still invoke those interpreters do not satisfy this rule.
+Use CMD and the approved CMake build scripts for product build, generation,
+packaging and publication. Do not add Python, PowerShell or JavaScript
+dependencies to those operations, including through wrappers.
 Native compiler/assembler/linker/resource/IDL and build tools remain allowed;
 do not conceal general-purpose orchestration in another script mode.
 Independent test/audit runners are outside automatic conversion, but must not

@@ -1,0 +1,57 @@
+cmake_minimum_required(VERSION 4.4.1)
+if(NOT CMAKE_VERSION STREQUAL "4.4.1" OR NOT RUN MATCHES "^[a-z0-9][a-z0-9_-]*$"
+   OR NOT LEVEL MATCHES "^(small|medium|large)$")
+  message(FATAL_ERROR "Use tools/test.cmd small|medium|large RUN [gate-list]")
+endif()
+set(out "build/delivery-${RUN}")
+if(IS_SYMLINK "${out}" OR EXISTS "${out}/Full")
+  message(FATAL_ERROR "Use a fresh test output")
+endif()
+if(LEVEL STREQUAL "small")
+  if(GATES)
+    message(FATAL_ERROR "Small runs only the full unit checkpoint")
+  endif()
+  execute_process(COMMAND node test/support/unit/verify-audited-unit-checkpoint.mjs
+    --output-root "${out}/Full/unit-tests" COMMAND_ERROR_IS_FATAL ANY)
+  return()
+endif()
+if(LEVEL STREQUAL "medium")
+  if(NOT GATES MATCHES "^[a-zA-Z0-9_-]+(,[a-zA-Z0-9_-]+)*$")
+    message(FATAL_ERROR "Medium requires task-selected gates")
+  endif()
+  set(selection --only-gates "${GATES}")
+elseif(GATES)
+  message(FATAL_ERROR "Large always runs Full")
+endif()
+set(cache build/.ninja)
+set(x64 "${cache}/msvc-x64-release")
+set(worker "${cache}/msvc-x86-release/worker")
+set(obs "${cache}/fixtures-x64")
+if(NOT EXISTS "${out}/published.txt" OR EXISTS "${out}/failed.txt")
+  message(FATAL_ERROR "Publish the matching delivery first")
+endif()
+# Build the guest input copier outside the individual 10-second copy deadlines.
+execute_process(COMMAND tools/build/bootstrap.cmd COMMAND_ERROR_IS_FATAL ANY)
+if(NOT EXISTS "${cache}/build-tools/prepare-test-inputs.cmd")
+  message(FATAL_ERROR "Guest input copier missing")
+endif()
+set(ENV{NTVDM_TEST_INPUTS_READY} 1)
+execute_process(COMMAND tools/build-fixtures.cmd x64 observation-tools COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND tools/build-fixtures.cmd x86 win101-control-fixtures "${worker}" COMMAND_ERROR_IS_FATAL ANY)
+execute_process(COMMAND tools/build-fixtures.cmd x64 monitor-rpc-test.exe COMMAND_ERROR_IS_FATAL ANY)
+foreach(name IN ITEMS console-startup-observer worker-window-snapshot terminal-observer)
+  if(NOT EXISTS "${obs}/${name}.exe")
+    message(FATAL_ERROR "Missing observer ${name}")
+  endif()
+endforeach()
+foreach(name IN ITEMS frontend-request-client-test.exe broker-frontend-bootstrap-test.exe native-gui-startup-probe.exe)
+  file(COPY "${worker}/${name}" DESTINATION "${out}/cache")
+endforeach()
+execute_process(COMMAND node tools/audit/Invoke-ProductVerification.mjs --suite Full ${selection}
+  --runtime-root "${out}/package" --build-cache "${out}/cache" --log-root "${out}/Full"
+  --observer "${obs}/console-startup-observer.exe" --window-observer "${obs}/worker-window-snapshot.exe"
+  --terminal-observer "${obs}/terminal-observer.exe" --monitor-rpc "${x64}/monitor/monitor-rpc-test.exe"
+  --native-hook64 "${x64}/hook/nthook64.dll" --native-worker "${x64}/worker/ntvwm.exe"
+  --native-frontend "${x64}/frontend/ntcon.exe" --native-monitor "${x64}/monitor/ntmon.exe"
+  --native-launcher "${x64}/launcher/run16.exe" --native-service "${x64}/service/ntsrv.exe"
+  COMMAND_ERROR_IS_FATAL ANY)

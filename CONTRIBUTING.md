@@ -30,7 +30,12 @@ Use CMake and CTest **4.4.1** from the same installation. CMD build wrappers
 select the first matching pair on PATH. For direct preset or script calls,
 run `call tools\build\select-cmake.cmd` first in the same command prompt.
 
-The root CMake entrypoint supports the actual MSVC source islands. Configure
+Use [tools/delivery.cmd](tools/README.md#host-delivery) for host delivery.
+It calls tools/build.cmd for all release products and tools/test.cmd for
+unit and integration builds and execution. Follow the
+[mandatory test levels](docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
+
+For focused development the root CMake entrypoint supports the actual MSVC source islands. Configure
 from the matching Visual Studio developer environment, for example:
 
 ```powershell
@@ -48,8 +53,7 @@ msvc-x86-spc386-release-ccache presets. The latter two share their own cache,
 separate from the default SPC486 tree. The existing explicit SPC486 preset
 remains usable. No CPU implementation changes are implied by this selection.
 
-Small, medium and large five-step deliveries use
-`node test/support/unit/verify-audited-unit-checkpoint.mjs --output-root <fresh-directory>`.
+Small, Medium and Large deliveries share the audited checkpoint via tools/test.cmd.
 This runs the complete unit suite plus the other CPU's CTest and SoftPC/CCPU
 units, with separate results and actual worker compile-profile checks.
 `NTVDM_UNIT_CPU_PROFILE` chooses which profile runs the complete suite; it

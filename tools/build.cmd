@@ -15,6 +15,8 @@ if not "%~1"=="" (
 call "%~f0" x64
 if errorlevel 1 exit /b %errorlevel%
 call "%~f0" x86
+if errorlevel 1 exit /b %errorlevel%
+call "%~dp0build-addon.cmd" all
 exit /b %errorlevel%
 :architecture
 set "preset=msvc-%~1-release-ccache"

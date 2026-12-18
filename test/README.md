@@ -56,8 +56,8 @@ excludes the labeled desktop integration tests, and records per-case,
 build and execution times. The separate fixture runners described below
 have additional cases outside CTest.
 
-Run the maintained unit suite directly with
-`node test/support/unit/verify-audited-unit-checkpoint.mjs --output-root build/<fresh-unit-result>`.
+Use `tools\test.cmd small ID` for a fresh standalone unit run.
+For delivery follow the [operator procedure](../tools/README.md#host-delivery).
 It runs the CTest registrations, both component fixture catalogs,
 and the test-tool self-tests under `test/support`. Each self-test runs once
 in the host Node process and is reported separately from x86/x64 product
@@ -265,8 +265,9 @@ fullscreen roundtrip and normal exit. No production sound change was needed.
 This does not excuse failures when prerequisites remain present, nor does it
 turn all timeouts or error5 results into RDP faults.
 
-`node tools/audit/Invoke-ProductVerification.mjs --suite Full` selects the maintained
-real-product regression contract. Component CMake targets and focused runners
+`tools\test.cmd large ID` builds the test dependencies and runs the complete
+product regression contract against the matching publication. Medium adds
+task-selected integration gates to the same unit checkpoint. Component CMake targets and focused runners
 select unit contracts. Existing source/argument requirements are authoritative;
 this directory is not a suite that should be executed by importing every file.
 

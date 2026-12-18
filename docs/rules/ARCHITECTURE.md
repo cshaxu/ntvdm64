@@ -1,5 +1,21 @@
 # Architecture Rules
 
+## Build, test and delivery ownership
+
+All sessions must preserve these boundaries for the
+[host delivery contract](EXECUTION.md#mandatory-host-delivery-entry).
+
+- `tools/build.cmd` owns the release build from `src/`, including both host
+  architectures and addons. It must work without running the test suite.
+- `tools/test.cmd` owns compilation and execution of unit and integration
+  tests, fixture and observer selection, and the Small, task-selected Medium
+  and Large gate sets. Integration uses the matching published package.
+  Test-only executables stay out of the release.
+- `tools/delivery.cmd` orchestrates those two entries and owns staging,
+  backup, publication, package verification, evidence, scoped commit and push.
+  Keep one implementation of each gate in the existing test runners.
+  Product components must have no dependency on the delivery machinery.
+
 ## Production component dependency layers
 
 The table lists the host production components under `src/`, from innermost

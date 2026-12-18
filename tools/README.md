@@ -6,6 +6,59 @@ add-on utilities and drivers are published once under assets/release, with
 source and output identity in addon-manifest.json. Vendored original tools
 are provenance-bound inputs, not project-generated release copies.
 
+## Host delivery
+
+Follow the [mandatory levels](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
+Use a fresh lowercase run ID. From the repository root, first review the
+release set and write a UTF-8 file under build/, for example `build\example.review`:
+
+```text
+Fix the selected component
+@release
+src/example/file.c
+test/example/check.c
+```
+
+Replace the examples with the approved subject and one exact relative path
+per line, including evidence and changed authorities. Use forward slashes.
+`@release` includes the enumerated host images, addon outputs and manifests.
+Review those files too. Keep the paths unstaged. The list is data.
+
+```bat
+tools\delivery.cmd full example build\example.review large
+```
+
+This builds, publishes, tests, commits and pushes. Large is the default.
+For staged review, use this sequence instead, with a new ID:
+
+```bat
+tools\delivery.cmd build review1
+tools\delivery.cmd publish review1
+tools\delivery.cmd test review1 large
+tools\delivery.cmd full review1 build\example.review large
+```
+
+The last command checks completed phases and resumes. Use `small` for all
+units only. For Medium, Codex substitutes the same explicit quoted gate list
+(for example `"strict-dir,modern-edit-return"`) in both test and full based on
+the task. Keep release inputs frozen. Review results and finish documentation
+before finalizing a staged run. Unreviewed code changes block finalization.
+
+The default `tools\build.cmd` builds all release targets. `tools\test.cmd small ID`
+builds and runs all maintained units. `tools\test.cmd large ID` adds all
+integration gates and builds their tools. `tools\test.cmd medium ID "gate1,gate2"`
+adds the requested gates. Integration requires a matching published run.
+Standalone test commands are for investigation. Use `delivery.cmd test` to
+produce a resumable delivery receipt. No observer paths are needed.
+
+Check `build/delivery-ID/` for inputs, package, backup, times.txt, Full results
+and synchronization. Publication verifies the host at O:\WINNT and assets/release.
+Addons go to assets/release only. A copy or test failure triggers rollback.
+Inspect any conflicts before proceeding. Keep failed or interrupted evidence
+until diagnosed. After process exit and evidence extraction, review the inventory
+with `tools\delivery.cmd inspect ID` and pass its exact InventorySha256 to
+`tools\delivery.cmd clean ID DIGEST`. Preserve unresolved backups.
+
 ## Owner-designated operator directories
 
 | Directory | Responsibility |
@@ -67,8 +120,8 @@ firmware rejection, media-path and WOW initial-environment fixtures.
 an explicit runtime input and fresh build evidence directory; media copying
 belongs to test setup, not a configure-time generator.
 
-`build.cmd` builds the11 host images. `build-addon.cmd [component]` builds
-all14 authored addons or one selected target; see the addon source index for
+`build.cmd` builds all 13 host images and the addons. `build-addon.cmd [component]` builds
+all authored addons or one selected target. See the addon source index for
 the separate test targets. Both use stable native CMake/Ninja caches.
 `build-fixtures.cmd x86|x64 <group>` builds the migrated standalone groups:
 guest-memory, redirector-async, guest-location, wow-callback-frame,

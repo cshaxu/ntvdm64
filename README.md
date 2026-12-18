@@ -124,10 +124,12 @@ host console program can transparently run in every guest DOS VM.
 
 ## Build
 
-Use Windows with MSVC and the Windows SDK, CMake 3.25 or newer, Ninja,
+Use Windows with MSVC and the Windows SDK, CMake and CTest 4.4.1, Ninja,
 PowerShell 7 (`pwsh`) and Node.js. Guest add-ons and relevant test fixtures also
-use NASM. Configure each architecture from its matching Visual Studio developer
-environment.
+use NASM. Use `tools\build.cmd` for the release build and `tools\test.cmd`
+for unit and integration testing. Use [tools\delivery.cmd](tools/README.md#host-delivery)
+for host delivery. The individual targets below are for focused development
+in a matching Visual Studio developer environment.
 
 In an **x86** developer shell:
 

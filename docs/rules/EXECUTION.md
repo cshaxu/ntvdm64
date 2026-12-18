@@ -65,6 +65,34 @@ Do not justify capture, cleanup, callbacks or state merely because another
 part of the same local design requires them. Prior valid evidence may be
 reused, but its assumptions must still hold in the current complete call chain.
 
+## Mandatory host delivery entry
+
+Every session must use `tools\delivery.cmd` for host five-step delivery.
+Follow the [operator procedure](../../tools/README.md). Use `full` with a
+review file or run `build`, `publish`, `test` and finish with `full` under
+one run ID. Never assemble a parallel release from individual commands.
+The action `full` includes commit and push. The test level controls coverage.
+
+| Level | Test step after publication |
+| --- | --- |
+| Small | Complete audited unit checkpoint, including both CPU profiles. |
+| Medium | Same checkpoint plus explicit integration gates selected by Codex. Record why those gates cover this task. |
+| Large (default) | Same checkpoint plus all maintained Full integration gates. No filters. |
+
+Preserve the level and closure requirements below. Select the level before
+testing. Keep the package, inputs and gate selection fixed across phases.
+Serialize host deliveries and installed tests. Verify both host destinations
+and the addon release manifest before testing and committing. Stop on failure,
+inspect rollback and preserve unresolved backups. Diagnose interruptions or
+changed inputs before starting a new run. Never turn a failed Full into a
+pass by narrowing gates.
+
+Review the exact release set, subject and literal task paths. Exclude unrelated
+work and resolve overlapping changes before delivery. Preserve unrelated staged
+files. Require documentation checks, a scoped commit and matching remote HEAD.
+Retain the package identity, test receipt and timings before reviewed cleanup.
+The addon-only exception below and focused development checks remain available.
+
 ## S and T closure delivery
 
 Owner clarification 2026-12-16. Reuse the latest successful Full when
