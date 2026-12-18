@@ -11,6 +11,7 @@ if(LEVEL STREQUAL "small")
   if(GATES)
     message(FATAL_ERROR "Small runs only the full unit checkpoint")
   endif()
+  file(MAKE_DIRECTORY "${out}/Full")
   execute_process(COMMAND node test/support/unit/verify-audited-unit-checkpoint.mjs
     --output-root "${out}/Full/unit-tests" COMMAND_ERROR_IS_FATAL ANY)
   return()

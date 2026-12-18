@@ -2,6 +2,12 @@
 
 ## Current subset
 
+T501 S6 retires the unused SDK publishing templates, orphaned GUID
+headers, shadowed Console and mouse headers and the complete unshipped
+WinNLS system font selection. The [retirement ledger](../../docs/etc/evidence/t501-s6.md#retirement-ledger)
+supersedes the historical retention notes for these files. Original
+guest media and the live WOW message and resource generators remain.
+
 T501 S5 retires the test-only i386 largeint and movemem assembly.
 The [native RTL contracts](../../docs/etc/evidence/t501-s5.md) retain
 the scalar, fault and memory expectations and require NTDLL providers.

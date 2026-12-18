@@ -542,10 +542,10 @@ Both preserve their original relative paths and provenance.
     the `ntvdm/softpc` family with a checked synchronous mapping lease with address, span,
     access and epoch. No such pointer crosses an ABI or reaches asynchronous
     work.
-15. `mvdm/dos/v86`, `mvdm/bin86`, `mvdm/wow16` and the separately sourced
-   `non-mvdm/base/win32/winnls/fontsup/system` fonts are complete load-only mirrors. Their source, objects,
-    libraries and products never satisfy a host symbol. ntvdm loads
-    manifest-selected immutable bytes through the selected backend binding.
+15. `mvdm/dos/v86`, `mvdm/bin86` and `mvdm/wow16` are complete load-only
+    mirrors. Their source, objects, libraries and products never satisfy
+    a host symbol. ntvdm loads manifest-selected immutable bytes through
+    the selected backend binding.
 16. The selected OpenNT tree is one package-scope union of the pinned OpenNT
     and OpenNT-4.5 MVDM baselines. Every target path has one selection;
     conflicts are decided at complete-package scope with provenance. Parallel

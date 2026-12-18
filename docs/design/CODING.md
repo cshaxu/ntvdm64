@@ -180,10 +180,7 @@ original relative paths and manifest-declared build roles are retained. This
 split has no private implementation partner:
 strict mirror policy permits source only in its original OpenNT owner file,
 including audited original files newly imported at their upstream paths.
-The remaining
-`non-mvdm/base/win32/winnls/fontsup/system/` carries the exact selected
-OpenNT font files, which are not under `base/mvdm`. The extracted printer
-carrier is named monitor-adapter material, not a second original root.
+The extracted printer carrier is named monitor-adapter material, not a second original root.
 One physical tree may generate several libraries; a path move does not create
 a link edge. Production roots contain production inputs only; tests and
 examples stay under `test/`; historical source comparison stays in the
@@ -317,9 +314,8 @@ historical record is evidence, not a selectable configuration.
   original relative paths. Build manifests, rather than parallel source roots,
   declare their host/guest/tool/firmware role.
 - `non-mvdm` contains the connected subset of each selected original OpenNT
-  host-service package outside MVDM, plus separately admitted load-only OpenNT inputs such
-  as the exact WinNLS font directory; each retains upstream-relative paths and
-  filenames.
+  host-service package outside MVDM. These files and any separately admitted
+  load-only OpenNT inputs retain their upstream-relative paths and filenames.
   Base VDM is its first accepted slice, not a limit on future admitted owner
   packages. Each package is admitted only with rows in the shared
   file/interface/dependency/build trackers and the external package-boundary
@@ -343,9 +339,8 @@ historical record is evidence, not a selectable configuration.
   registered adapter/ABI inputs, never a mirror component. They may not add a
   file below `mvdm` or `non-mvdm`; a mirror change is permitted only in an
   existing upstream-mirror file and only when that file owns the logic.
-- `mvdm/dos/v86`, `mvdm/bin86` and `mvdm/wow16` are load-only selected guest
-  carries; `non-mvdm/base/win32/winnls/fontsup/system` is the separately sourced load-only Win16 font
-  carry. None implies an unselected external source-universe import.
+- `mvdm/dos/v86`, `mvdm/bin86` and `mvdm/wow16` contain only the selected
+  load-only guest inputs.
 - `run16` owns discovery, CreateProcess-style admission and parent waiting.
   `basesrv` owns authenticated endpoint/transport and the original-record
   assembly. `ntvdm` owns its worker-local session, machine bindings, copied Console endpoint,

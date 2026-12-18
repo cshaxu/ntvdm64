@@ -833,10 +833,8 @@ future real-host retest.
   behavior.
 - `mvdm/dos/v86`: complete selected DOS/V86 guest source, resources, build
   descriptions, intermediates and original products. `mvdm/bin86` and
-  `mvdm/wow16` are the selected load-only Bin86 and WOW16 carries; the separate
-  `non-mvdm/base/win32/winnls/fontsup/system` carries exact original
-  16-bit fonts. None
-  implies an external WOW16 source-universe mirror.
+  `mvdm/wow16` contain the selected load-only Bin86 and WOW16 inputs.
+  The selection excludes the wider external WOW16 source tree.
 
 ### Historical adapter placement (retired production roots)
 
