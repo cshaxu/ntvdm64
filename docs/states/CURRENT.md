@@ -9,7 +9,7 @@
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S2, Ordinary. |
-| Admission And Approval | Owner closed S1 and approved isolated WinMM investigation. |
+| Admission And Approval | Owner closed S1 and approved isolated WinMM investigation, CPU wake integration and real DOS and Win95 audio tests. |
 | Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
 | Original Owner Request | 收口S1，准入S2，开始执行XP原始WinMM调用链恢复实验。 |
 | Objective | Exercise the retained MVDM WaveOut functions with host WinMM and compare the active PCM design. |
@@ -19,7 +19,7 @@
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
 | Verification | Check actual symbols, DMA and IRQ ownership, queue completion, reset and device lifetime. Distinguish fixtures from guest runs. |
 | Expected Markers | [Isolated WinMM findings](../etc/evidence/t501-s2.md) on accepted and consumed frames, completion and failure. |
-| Asset Needs | build/t501-s2 only, existing local caches read-only. 90 minutes, 2 GiB, 10 minutes without progress. |
+| Asset Needs | build/t501-s2, build/.ninja/t501s2 and t501s2x for isolated SPC386 rebuild, existing worker caches read-only, standard fixture builds and runner-owned short runtime and Win95 copies. 90 minutes, 2 GiB scratch, 10 minutes without progress. |
 | Reporting Requirements | Report mirror delta each round and compare against S1 limits. |
 | Stop Conditions | Stop before production adoption, new source imports, shared state changes or budget exhaustion. |
 | Exit Criteria | Record experimental results, blockers and recommendation for owner review. |
