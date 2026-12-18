@@ -1,6 +1,7 @@
 # Supporting Material
 
 [T501 S4 RTL services review](evidence/t501-s4.md),
+[T501 S6 residual input audit](evidence/t501-s6.md).
 [T501 S5 remaining service review](evidence/t501-s5.md).
 
 [T501 S3 connected non-MVDM subset](evidence/t501-s3.md).

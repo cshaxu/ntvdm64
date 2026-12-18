@@ -2,9 +2,28 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T501 S5 is closed. T501 remains open.
-The [candidate sequence](../proposals/proposal-mvdm-native-host-services-001.md#candidate-sequence-after-s5)
-starts with the S6 dependency audit, pending owner admission.
+**Active: M0 T501 S6** — Audit residual non-MVDM inputs before deletion.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T501 S6, Ordinary. |
+| Admission And Approval | Owner approved parallel P1 audit and planning only. |
+| Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
+| Original Owner Request | Classify removable inputs and necessary retained files with reasons before implementation. |
+| Objective | Trace remaining C1 inputs including indirect consumers and distinguish unused files from replacement work. |
+| Non-goals | No source, resource, package or ABI changes in P1. No S7 admission. |
+| Reference Baseline | bdc46567e, product 74d893246, Large t501s5p6c. |
+| Files And ABI Surface | C1, SDK and private headers, resources, tools, build graph, tests and manifests. No ABI change. |
+| Applicable Rules | Execution, source policy, architecture, coding, documentation and per-service size limits. |
+| Verification | Inspect file identities, build dependencies, consumers and packaging. Validate documentation. |
+| Expected Markers | [S6 audit](../etc/evidence/t501-s6.md) records candidates, evidence and verification needed. |
+| Asset Needs | Existing source, local build metadata and S5 release evidence. |
+| Reporting Requirements | Separate physical costs, mirror scores, proven uses, uncertain uses and estimates. |
+| Stop Conditions | Await owner review before destructive changes or replacements. |
+| Exit Criteria | P1 supplies a disposition and test plan. Any later implementation requires approved scope and Large before closure. |
+| Similar-Issue Sweep | x86 and x64, both CPU profiles, tests, tools, generators, resource loading and same-name includes. |
 
 ## S5 Closure Record
 
