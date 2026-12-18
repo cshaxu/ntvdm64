@@ -323,7 +323,7 @@
   "file" : "W9XLFN.DLL",
   "id" : "w9xlfn-vdd",
   "source" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
-  "sourceSha256" : "9197315A96B3ADC078693A75C26CAE652D9F2A4F3D184A5C54A13D8E5D9E0751",
+  "sourceSha256" : "236964BF1B7AC69ACDBECEA005CADC029862DC2A2A1017E7F2E7F57A75DEF3E8",
   "sources" :
   [
     {
@@ -352,7 +352,7 @@
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
-      "sha256" : "9197315a96b3adc078693a75c26cae652d9f2a4f3d184a5c54a13d8e5d9e0751"
+      "sha256" : "236964bf1b7ac69acdbecea005cadc029862dc2a2a1017e7f2e7f57a75def3e8"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/request.h",
@@ -360,7 +360,7 @@
     },
     {
       "path" : "tools/build/addon/w9xlfn/CMakeLists.txt",
-      "sha256" : "1eb690cb001f23d95dcacc206fd6739ae634f119a5bff2432565422b04e8fbc7"
+      "sha256" : "309d1dddce16481a74eb03b7003e49cc29658fbe98181f7449f7e69292e09ff9"
     },
     {
       "path" : "tools/build/addon/w9xlfn/build.cmd",
@@ -383,7 +383,7 @@
     }
   ]
 ,
-"sha256":"1883F0CF7D8E6C291649BE26D2C09736D65D5FCB91FB4F87D52267C07AB48EC4"}
+"sha256":"BAB1741313AB5768CED7EFFDE8FB5575A7E1F317BECB241F16982AF78F41ADC0"}
 ,
 {
   "acceptance" : "candidate",

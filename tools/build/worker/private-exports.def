@@ -140,8 +140,6 @@ VdmUnmapFlat
 mvdm_softpc_wow_page_domain_copy_process_window_view
 mvdm_softpc_wow_page_domain_update_window_fields
 
-compat_fs_FindFirstFileW=_compat_fs_FindFirstFileW@8
-compat_fs_CreateFileW=_compat_fs_CreateFileW@28
 
 
 ntvdm_lfn_search_result

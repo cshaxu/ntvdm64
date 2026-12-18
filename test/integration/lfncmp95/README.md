@@ -168,10 +168,12 @@ Failure stages8/9 identify these checks; the 32-DWORD receipt stays unchanged.
 `tools/build-fixtures.cmd x86 win95-lfnapi` builds LFNAPI.EXE using public
 Win95 APIs without version-specific Shell ordinals. It covers current-directory
 round trips, relative Unicode-directory file I/O, short-path reopen, enumeration
-EOF, attributes, readonly deletion failure and successful deletion. The ordinary
-Win95 mapped runner accepts it as `--witness-exe`; verify LFNAPI.BIN stage/error0
-and the retained exact Unicode directory and witness bytes. Do not infer success
-from the observation runner's exit code.
+EOF, attributes, readonly deletion failure and successful deletion.
+Use verify-win9x-api.mjs to stage a separate D: mapping rooted at 测试.
+The guest must read ROOT-LFN from D:\目录\中文长文件.bin, enumerate *.bin
+in that directory, match the exact name and reach EOF. Check receipt DWORD
+8 equals one, stage/error zero and the retained C: directory and bytes.
+The observation runner's exit code alone cannot establish success.
 
 Where GetDiskFreeSpaceExA exists, LFNAPI calls it with both a null and a
 writable fourth result. DWORDs 5 and 6 hold the mapped capacity and DWORD 7

@@ -33,6 +33,24 @@ static void space_contract(void)
  if(total.LowPart!=report[5]||total.HighPart!=report[6])fail(29);
  report[7]=1;
 }
+static void unicode_root(void)
+{
+ static const WCHAR path[]=L"D:\\\x76ee\x5f55\\\x4e2d\x6587\x957f\x6587\x4ef6.bin";
+ HANDLE file,search;
+ DWORD got,i,prefix;
+ WIN32_FIND_DATAA data;
+ if(!WideCharToMultiByte(CP_ACP,0,path,-1,file_name,sizeof(file_name),0,0))fail(30);
+ file=CreateFileA(file_name,GENERIC_READ,FILE_SHARE_READ,0,OPEN_EXISTING,0,0);
+ if(file==INVALID_HANDLE_VALUE||!ReadFile(file,bytes,8,&got,0)||got!=8||!CloseHandle(file))fail(31);
+ for(i=0;i<8;i++)if(bytes[i]!="ROOT-LFN"[i])fail(32);
+ if(!WideCharToMultiByte(CP_ACP,0,L"D:\\\x76ee\x5f55\\",-1,pattern,sizeof(pattern),0,0))fail(33);
+ prefix=lstrlenA(pattern);
+ lstrcatA(pattern,"*.bin");
+ search=FindFirstFileA(pattern,&data);
+ if(search==INVALID_HANDLE_VALUE||lstrcmpA(data.cFileName,file_name+prefix))fail(34);
+ if(FindNextFileA(search,&data)||GetLastError()!=ERROR_NO_MORE_FILES||!FindClose(search))fail(35);
+ report[8]=1;
+}
 void entry(void)
 {
  HANDLE file,search,device;DWORD n,got,index,count=0;WIN32_FIND_DATAA data;
@@ -75,6 +93,7 @@ void entry(void)
  lstrcpyA(file_name,directory);lstrcatA(file_name,"\\witness.bin");
  file=CreateFileA(file_name,GENERIC_WRITE,FILE_SHARE_READ,0,CREATE_NEW,0,0);
  if(file==INVALID_HANDLE_VALUE||!WriteFile(file,"LFN-data",8,&got,0)||got!=8||!CloseHandle(file))fail(23);
+ unicode_root();
  if(!DeviceIoControl(device,1,0,0,after,sizeof(after),&got,0)||got!=sizeof(after))fail(24);
  report[3]=after[2]-before[2];report[4]=after[3]-before[3];
  if(!report[3]||!report[4])fail(25);

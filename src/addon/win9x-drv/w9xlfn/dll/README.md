@@ -54,8 +54,12 @@ matcher, path mapper or search-handle registry is introduced.
 The VDD copies the request for synchronous processing and rejects bad lengths,
 versions, reserved modes/actions and embedded NUL before opening a file.
 
-The host calls the existing compat_fs_CreateFileW export. It neither parses
-ntvdm64.ini nor opens guest paths directly with native CreateFileW. A successful
+The VDD normalizes the guest path through ntvdm_lfn_path (8000h) before
+opening only the ASCII drive root through CreateFileOem. The worker resolves
+SUBST and the selected VM mapping. GetFinalPathNameByHandleW supplies the
+Unicode host root for CreateFileW and FindFirstFileW. Neither the host root
+nor the guest suffix passes through the OEM page. Mapping failure ends the
+request. The VDD keeps no drive table or cached root. A successful
 native handle is associated with the explicit DOS PSP through the original
 VDDAllocateDosHandle and VDDAssociateNtHandle exports. Allocation failure closes
 the native handle. Association is a void/infallible original ABI and transfers
@@ -68,8 +72,8 @@ The existing demLFNOpenFile byte-path entry already owns the required DOS
 open semantics, but converts with the host OEM page before opening and exposes
 no Unicode-input variant. Linking that translation unit into an addon would
 pull in private DEM state and reproduce DOS ownership. The approved narrow
-adapter instead reuses its exported JFT/SFT APIs and the existing wide-path
-provider. Action/access/share mappings were checked against demlfn.c and
+adapter reuses its exported JFT/SFT APIs and the mapped drive root.
+Action/access/share mappings were checked against demlfn.c and
 its dem lfn header; no original body is copied or modified. FATCMP95's VDD
 registration/export binding is the existing same-owner pattern. FATCMP95 code,
 volume state and file semantics are not extended with unrelated LFN behavior.

@@ -16,7 +16,7 @@ typedef WORD (WINAPI *GET16)(void);
 typedef void (__cdecl *SETCF)(ULONG);
 typedef void (WINAPI *SETAX)(USHORT);
 typedef BYTE *(__cdecl *MAP)(ULONG, ULONG, BYTE);
-typedef HANDLE (WINAPI *OPEN)(LPCWSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES,
+typedef HANDLE (WINAPI *OPENOEM)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES,
                               DWORD, DWORD, HANDLE);
 typedef SHORT (__cdecl *ALLOCATE)(ULONG, PVOID *, PVOID *);
 typedef VOID (__cdecl *ASSOCIATE)(PVOID, HANDLE, WORD);
@@ -24,13 +24,11 @@ static GET16 get_ds, get_si;
 static SETCF set_cf;
 static SETAX set_ax;
 static MAP map_guest;
-static OPEN open_guest;
+static OPENOEM open_oem;
 static ALLOCATE allocate_dos;
 static ASSOCIATE associate_dos;
-typedef HANDLE (WINAPI *FIND)(LPCWSTR, LPWIN32_FIND_DATAW);
 typedef ULONG (__cdecl *SEARCH_ALLOCATE)(HANDLE);
 typedef ULONG (__cdecl *LFN_ENTRY)(PVOID);
-static FIND find_guest;
 static SEARCH_ALLOCATE allocate_search;
 static LFN_ENTRY lfn_entry;
 
@@ -100,6 +98,106 @@ static DWORD associate_open(LFN_REQUEST *r, HANDLE file, DWORD error)
 }
 
 
+static DWORD native_error(NTSTATUS status);
+
+/* Normalize in the selected VM before resolving its root. 8000h leaves
+ * SUBST unexpanded: CreateFileOem applies it once, even for Unicode targets.
+ * Neither a failed lookup nor a missing drive permits a host-drive retry. */
+#define PATH_CAPACITY 32767
+typedef struct {
+    WCHAR guest[PATH_CAPACITY];
+    WCHAR host[PATH_CAPACITY];
+} MAPPED_PATH;
+
+static DWORD mapped_path(LPCWSTR input, MAPPED_PATH *path)
+{
+    WCHAR *guest = path->guest, *host = path->host;
+    char drive[] = "A:\\";
+    HANDLE root;
+    DWORD length, status, error = 0;
+    const DWORD capacity = PATH_CAPACITY;
+    status = query_path(input, guest, (USHORT)capacity, 0x8000);
+    if (status) return native_error((NTSTATUS)status);
+    /* Mapped contexts reject UNC in the resolver. An unmapped UNC name
+     * already belongs to Windows and has no DOS drive to open. */
+    if (!wcsncmp(guest, L"\\\\", 2)) {
+        wcscpy_s(host, capacity, guest);
+        return 0;
+    }
+    if (!((guest[0] >= L'A' && guest[0] <= L'Z') ||
+          (guest[0] >= L'a' && guest[0] <= L'z')) || guest[1] != L':' || guest[2] != L'\\') {
+        return ERROR_BAD_PATHNAME;
+    }
+    drive[0] = (char)guest[0];
+    root = open_oem(drive, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                    NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if (root == INVALID_HANDLE_VALUE) return GetLastError();
+    length = GetFinalPathNameByHandleW(root, host, capacity, FILE_NAME_OPENED | VOLUME_NAME_DOS);
+    if (!length) error = GetLastError();
+    CloseHandle(root);
+    if (error) return error;
+    if (length >= capacity) return ERROR_FILENAME_EXCED_RANGE;
+    /* Use the ordinary DOS/UNC syntax used by the mapping provider. */
+    if (!wcsncmp(host, L"\\\\?\\UNC\\", 8)) {
+        memmove(host + 2, host + 8, (length - 7) * sizeof(WCHAR));
+        length -= 6;
+    } else if (length >= 7 && !wcsncmp(host, L"\\\\?\\", 4) && host[5] == L':') {
+        memmove(host, host + 4, (length - 3) * sizeof(WCHAR));
+        length -= 4;
+    } else {
+        return ERROR_NOT_SUPPORTED;
+    }
+    if (host[length - 1] == L'\\') host[--length] = 0;
+    if (length + wcslen(guest + 2) >= capacity) error = ERROR_FILENAME_EXCED_RANGE;
+    else wcscpy_s(host + length, capacity - length, guest + 2);
+    return error;
+}
+
+static HANDLE open_guest(LPCWSTR name, DWORD access, DWORD sharing, LPSECURITY_ATTRIBUTES sa,
+                         DWORD disposition, DWORD flags, HANDLE templ)
+{
+    typedef ULONG (NTAPI *DEVICE)(PCWSTR);
+    DEVICE device = (DEVICE)GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlIsDosDeviceName_U");
+    MAPPED_PATH *path;
+    HANDLE file = INVALID_HANDLE_VALUE;
+    DWORD error;
+    /* The worker supplies the virtual console endpoints. Other DOS devices
+     * already go to CreateFileW without guest drive translation. */
+    if (!_wcsicmp(name, L"CONIN$") || !_wcsicmp(name, L"CONOUT$"))
+        return open_oem(!_wcsicmp(name, L"CONIN$") ? "CONIN$" : "CONOUT$",
+                        access, sharing, sa, disposition, flags, templ);
+    if (!device) { SetLastError(ERROR_PROC_NOT_FOUND); return INVALID_HANDLE_VALUE; }
+    if (wcsncmp(name, L"\\\\", 2) && device(name))
+        return CreateFileW(name, access, sharing, sa, disposition, flags, templ);
+    path = HeapAlloc(GetProcessHeap(), 0, sizeof(*path));
+    if (!path) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return INVALID_HANDLE_VALUE; }
+    error = mapped_path(name, path);
+    if (!error) {
+        SetLastError(ERROR_SUCCESS);
+        file = CreateFileW(path->host, access, sharing, sa, disposition, flags, templ);
+        error = GetLastError(); /* OPEN_ALWAYS distinguishes create and replace. */
+    }
+    HeapFree(GetProcessHeap(), 0, path);
+    SetLastError(error);
+    return file;
+}
+
+static HANDLE find_guest(LPCWSTR name, LPWIN32_FIND_DATAW found)
+{
+    MAPPED_PATH *path = HeapAlloc(GetProcessHeap(), 0, sizeof(*path));
+    HANDLE search = INVALID_HANDLE_VALUE;
+    DWORD error;
+    if (!path) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return INVALID_HANDLE_VALUE; }
+    error = mapped_path(name, path);
+    if (!error) {
+        search = FindFirstFileW(path->host, found);
+        error = GetLastError();
+    }
+    HeapFree(GetProcessHeap(), 0, path);
+    SetLastError(error);
+    return search;
+}
+
 static DWORD open_request(LFN_REQUEST *r)
 {
     static const DWORD sharing[] = {
@@ -140,7 +238,7 @@ static DWORD open_request(LFN_REQUEST *r)
     return associate_open(r, file, error);
 }
 
-/* Namespace operations keep mapping in the exported open facade. Only a
+/* Namespace operations share the mapped open path. Only a
  * single validated leaf is passed to native parent-handle-relative APIs. */
 typedef NTSTATUS (NTAPI *NTCREATE)(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES,
     PIO_STATUS_BLOCK, PLARGE_INTEGER, ULONG, ULONG, ULONG, ULONG, PVOID, ULONG);
@@ -920,17 +1018,16 @@ static BOOL bind_worker(void)
     set_cf = (SETCF)GetProcAddress(worker, "setCF");
     set_ax = (SETAX)GetProcAddress(worker, "setAX");
     map_guest = (MAP)GetProcAddress(worker, "MGetVdmPointer");
-    open_guest = (OPEN)GetProcAddress(worker, "compat_fs_CreateFileW");
+    open_oem = (OPENOEM)GetProcAddress(worker, "CreateFileOem");
     allocate_dos = (ALLOCATE)GetProcAddress(worker, "VDDAllocateDosHandle");
     associate_dos = (ASSOCIATE)GetProcAddress(worker, "VDDAssociateNtHandle");
-    find_guest = (FIND)GetProcAddress(worker, "compat_fs_FindFirstFileW");
     allocate_search = (SEARCH_ALLOCATE)GetProcAddress(worker, "demWOWLFNAllocateSearchHandle");
     lfn_entry = (LFN_ENTRY)GetProcAddress(worker, "demWOWLFNEntry");
     search_result = (SEARCH_RESULT)GetProcAddress(worker, "ntvdm_lfn_search_result");
     query_path = (QUERY_PATH)GetProcAddress(worker, "ntvdm_lfn_path");
     directory_guest = (DIRECTORY)GetProcAddress(worker, "ntvdm_lfn_directory");
     subst_guest = (SUBST)GetProcAddress(worker, "ntvdm_lfn_subst");
-    ready = subst_guest && directory_guest && query_path && search_result && find_guest && allocate_search && lfn_entry && get_ds && get_si && set_cf && set_ax && map_guest && open_guest &&
+    ready = subst_guest && directory_guest && query_path && search_result && allocate_search && lfn_entry && get_ds && get_si && set_cf && set_ax && map_guest && open_oem &&
             allocate_dos && associate_dos;
     return ready;
 }

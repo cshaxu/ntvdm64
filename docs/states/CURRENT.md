@@ -9,7 +9,7 @@
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T500 S23, Ordinary. |
-| Admission And Approval | Owner approved parallel investigation and implementation and, after isolated validation, backup and replacement of W9XLFN.DLL only in W95C, W98C and WMEC before host publication. No new exception approved. |
+| Admission And Approval | Owner approved parallel investigation and implementation and, after isolated validation, replacement of W9XLFN.DLL only in W95C, W98C and WMEC before host publication. Owner waived installation backups. No new exception approved. |
 | Candidate Proposal | [System review](../proposals/proposal-whole-system-architecture-performance-001.md), [original T500 proposal](../history/m0-t500-proposal-host-addon-guest-coupling-001.md) and [inventory](../etc/evidence/t500-reopened.md#s9). |
 | Original Owner Request | 正确复用已有能力或直接接入现代宿主能力，彻底消除这些自主创造的接口。 |
 | Objective | Remove 313, 314, 317–320 and 322 by reusing existing guest or host services. Audit callers and providers in parallel. |
@@ -22,8 +22,16 @@
 | Asset Needs | S23 owns build/t500-s23 and build/delivery-t500-s23-* with managed test copies. 90 min, 10 GiB, 10 min without progress. |
 | Reporting Requirements | Distinguish actual dependencies from proposed changes. |
 | Stop Conditions | Pause on a required new exception, unsafe mapping, lost semantics or budget exhaustion. |
-| Exit Criteria | Owner disposition and applicable implementation and validation evidence. |
+| Exit Criteria | Owner disposition and applicable implementation and validation evidence. Complete the filesystem mapping mirror audit and cleanup below before closing S23. |
 | Similar-Issue Sweep | Shared mappings, Unicode, volume labels, PSP and VM isolation. |
+
+Audit each XP mirror change introduced for guest filesystem mapping, including
+T486. Remove redundant changes and minimize the rest using existing host
+boundaries or permitted link-time bindings. Record affected files and sites,
+before/after site counts, and the functional reason for each remaining
+difference. Removing private exports alone does not satisfy this requirement.
+Verify mapped and unmapped paths, Chinese mapping roots and per-VM current
+directory isolation after cleanup.
 
 S23 first delivery. [319 removed and six remaining decisions](../etc/evidence/t500-s23.md).
 [Isolated and Large results](../etc/evidence/t500-s23-results.json).
@@ -32,7 +40,13 @@ S23 first delivery. [319 removed and six remaining decisions](../etc/evidence/t5
 removed the W9XFAT lookups and restored call-local XP wildcard deletion.
 Published both addons and passed targeted tests in build/t500-s23-p2.
 Installed guests unchanged. P4 review found code-page and CDS constraints.
-313, 314, 317, 318, 320 and 322 remain temporary and unapproved.
+Six temporary exports remained at the end of P3.
+
+Owner approved [P4–P7](../etc/evidence/t500-s23.md#p4-through-p7)
+against a93315f3c. Removed 313 and 314. Chinese mapped roots passed on
+95/98/Me before updating the three approved PATCH DLLs and publishing
+the host. S23 remains open for 317, 318, 320 and 322. None approved
+as a permanent exception.
 
 ## S1 Closure Record
 

@@ -44,8 +44,14 @@ await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async(stage
  for(const name of ['SYSTEM','SYSTEM32','SYSTEM.INI','tests']){
   const file=path.join(stage,name);if(fs.existsSync(file))fs.cpSync(file,path.join(guestRoot,name),{recursive:true});
  }
- const mappings=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter=>letter+'='+(letter==='C'?drive:letter===stage[0].toUpperCase()?runtime:empty));
- fs.writeFileSync(path.join(stage,'ntvdm64.ini'),['[Drives]',...mappings].join('\r\n')+'\r\n','ascii');
+ // Keep the original startup path. D: exercises a Unicode host root and
+ // a nested Unicode guest path with an independently seeded byte witness.
+ const unicodeRoot=path.join(stage,'\u6d4b\u8bd5');
+ fs.mkdirSync(path.join(unicodeRoot,'\u76ee\u5f55'),{recursive:true});
+ fs.writeFileSync(path.join(unicodeRoot,'\u76ee\u5f55','\u4e2d\u6587\u957f\u6587\u4ef6.bin'),'ROOT-LFN');
+ assert.notEqual(stage[0].toUpperCase(),'D');
+ const mappings=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter=>letter+'='+(letter==='C'?drive:letter==='D'?unicodeRoot:letter===stage[0].toUpperCase()?runtime:empty));
+ fs.writeFileSync(path.join(stage,'ntvdm64.ini'),['\ufeff[Drives]',...mappings].join('\r\n')+'\r\n','utf16le');
  fs.copyFileSync(path.join(stage,'ntvdm64.ini'),path.join(out,'ntvdm64.ini'));
  const wrapper=path.join(out,'run.cmd');
  fs.writeFileSync(wrapper,'@echo off\r\nchcp 936 >nul\r\ncall "'+path.join(patch,'WIN.CMD')+'"\r\nexit /b %errorlevel%\r\n','ascii');
@@ -82,6 +88,7 @@ assert.equal(receipt.length,128);
 const values=Array.from({length:32},(_,i)=>receipt.readUInt32LE(i*4));
 assert.deepEqual(values.slice(1,3),[0,0],'Guest API stage/error');
 assert(values[3]>0 && values[4]>0);
+assert.equal(values[8],1,'Unicode mapping root witness');
 const version={major:values[0]&255,minor:(values[0]>>>8)&255};
 assert.equal(version.major,4);assert([0,10,90].includes(version.minor));
 if(version.minor || values[7]){
@@ -98,5 +105,5 @@ assert(fs.readdirSync(drive).includes(directory));
 assert.deepEqual(fs.readFileSync(path.join(drive,directory,'witness.bin')),Buffer.from('LFN-data'));
 assert(!fs.existsSync(path.join(drive,directory,'relative long file.tmp')));
 writeJson(path.join(out,'api-result.json'),{passed:true,version,requests:values[3],successes:values[4],
- receiptSha256:hashFile(path.join(drive,'LFNAPI.BIN')),unicodeDirectory:directory,
+ receiptSha256:hashFile(path.join(drive,'LFNAPI.BIN')),unicodeDirectory:directory,unicodeMappingRoot:true,
  exactBytes:true,deletedFileAbsent:true,scope:'Public API witness on preserved installed profile; not Setup acceptance'});

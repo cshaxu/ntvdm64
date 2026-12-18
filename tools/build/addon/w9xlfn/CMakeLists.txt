@@ -29,10 +29,9 @@ target_link_options(w9xlfn-contract PRIVATE
   /EXPORT:getDS=_getDS@0 /EXPORT:getSI=_getSI@0
   /EXPORT:setCF /EXPORT:setAX=_setAX@4
   /EXPORT:MGetVdmPointer
-  /EXPORT:compat_fs_CreateFileW=_compat_fs_CreateFileW@28
+  /EXPORT:CreateFileOem=_CreateFileOem@28
   /EXPORT:VDDAllocateDosHandle
   /EXPORT:VDDAssociateNtHandle
-  /EXPORT:compat_fs_FindFirstFileW=_compat_fs_FindFirstFileW@8
   /EXPORT:demWOWLFNAllocateSearchHandle /EXPORT:demWOWLFNEntry)
 
 add_executable(w9xlfn-load-failure EXCLUDE_FROM_ALL

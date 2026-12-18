@@ -31,7 +31,7 @@ let buildMs = Math.round(performance.now() - buildStart);
 
 const lfn = path.join(repo, 'build/.ninja/addon-w9xlfn-x86/w9xlfn-contract.exe');
 const lfnStart = performance.now();
-const lfnRoot = path.join(output, 'w9xlfn-vdd-files');
+const lfnRoot = path.join(output, 'w9xlfn-\u6d4b\u8bd5');
 fs.mkdirSync(lfnRoot);
 const lfnRun = await runOwned(lfn, ['--unit', lfnRoot], {
     stdout: path.join(output, 'w9xlfn-vdd.log'), stderr: path.join(output, 'w9xlfn-vdd.err'), timeout: 30000

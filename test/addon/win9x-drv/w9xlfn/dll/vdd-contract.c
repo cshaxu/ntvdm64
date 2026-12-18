@@ -7,11 +7,14 @@ static BOOL fail_alias;
 static LPCWSTR test_label;
 static BOOL WINAPI test_volume(HANDLE,LPWSTR,DWORD,LPDWORD,LPDWORD,LPDWORD,LPWSTR,DWORD);
 static BOOL WINAPI test_short_name(HANDLE file, LPCWSTR name);
+static HANDLE WINAPI observe_open(LPCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
+#define CreateFileW observe_open
 #define SetFileShortNameW test_short_name
 #define GetVolumeInformationByHandleW test_volume
 #include "../../../../../src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c"
 #undef GetVolumeInformationByHandleW
 #undef SetFileShortNameW
+#undef CreateFileW
 static BOOL WINAPI test_short_name(HANDLE file, LPCWSTR name)
 {
     if (fail_alias) {
@@ -37,17 +40,19 @@ static DWORD owner, open_calls, access_seen, share_seen, flags_seen;
 static WORD mode_seen;
 static BOOL exhausted;
 #define CHECK(x) do { if (!(x)) {fprintf(stderr,"line %d: %s (error %lu)\n",__LINE__,#x,GetLastError());exit(1);} } while(0)
-static DWORD delete_calls,fail_delete_call;
+static HANDLE WINAPI observe_open(LPCWSTR name,DWORD access,DWORD share,
+    LPSECURITY_ATTRIBUTES sa,DWORD disposition,DWORD flags,HANDLE templ)
+{
+    if(flags&FILE_FLAG_DELETE_ON_CLOSE)
+        CHECK((flags&FILE_FLAG_OPEN_REPARSE_POINT) && !(flags&FILE_FLAG_BACKUP_SEMANTICS));
+    ++open_calls;
+    access_seen=access;share_seen=share;flags_seen=flags;
+    return CreateFileW(name,access,share,sa,disposition,flags,templ);
+}
 static HANDLE WINAPI test_open(LPCWSTR name,DWORD access,DWORD share,
     LPSECURITY_ATTRIBUTES sa,DWORD disposition,DWORD flags,HANDLE templ)
 {
     WCHAR path[MAX_PATH];
-    if(flags&FILE_FLAG_DELETE_ON_CLOSE) {
-        CHECK((flags&FILE_FLAG_OPEN_REPARSE_POINT) && !(flags&FILE_FLAG_BACKUP_SEMANTICS));
-        if(++delete_calls==fail_delete_call) {SetLastError(ERROR_ACCESS_DENIED);return INVALID_HANDLE_VALUE;}
-    }
-    ++open_calls;
-    access_seen=access;share_seen=share;flags_seen=flags;
     CHECK(!wcsncmp(name,L"C:\\",3));
     CHECK(swprintf_s(path,MAX_PATH,L"%s\\%s",root,name+3)>0);
     return CreateFileW(path,access,share,sa,disposition,flags,templ);
@@ -75,9 +80,19 @@ void __cdecl setCF(ULONG value){observed_cf=value;}
 void WINAPI setAX(USHORT value){observed_ax=value;}
 BYTE *__cdecl MGetVdmPointer(ULONG address,ULONG bytes,BYTE mode)
 {CHECK(address==0x20000000 && bytes==sizeof(wire) && !mode);return (BYTE *)&wire;}
-HANDLE WINAPI compat_fs_CreateFileW(LPCWSTR name,DWORD access,DWORD share,
+static BOOL deny_root;
+HANDLE WINAPI CreateFileOem(LPCSTR name,DWORD access,DWORD share,
     LPSECURITY_ATTRIBUTES sa,DWORD disposition,DWORD flags,HANDLE templ)
-{return test_open(name,access,share,sa,disposition,flags,templ);}
+{
+    if(!strcmp(name,"CONIN$") || !strcmp(name,"CONOUT$")) {
+        SetLastError(ERROR_DEVICE_NOT_CONNECTED);
+        return INVALID_HANDLE_VALUE;
+    }
+    CHECK(!strcmp(name,"C:\\") && !access && share==7 && !sa && !templ);
+    CHECK(disposition==OPEN_EXISTING && flags==FILE_FLAG_BACKUP_SEMANTICS);
+    if(deny_root) {SetLastError(ERROR_ACCESS_DENIED);return INVALID_HANDLE_VALUE;}
+    return CreateFileW(root,access,share,sa,disposition,flags,templ);
+}
 SHORT __cdecl VDDAllocateDosHandle(ULONG pdb,PVOID *sft,PVOID *jft)
 {return test_allocate(pdb,sft,jft);}
 VOID __cdecl VDDAssociateNtHandle(PVOID sft,HANDLE file,WORD mode)
@@ -85,20 +100,6 @@ VOID __cdecl VDDAssociateNtHandle(PVOID sft,HANDLE file,WORD mode)
 
 static HANDLE search_associated=INVALID_HANDLE_VALUE;
 static BOOL search_exhausted, invalid_search_time, search_owned;
-HANDLE WINAPI compat_fs_FindFirstFileW(LPCWSTR name,LPWIN32_FIND_DATAW found)
-{
-    WCHAR path[MAX_PATH];
-    CHECK(!wcsncmp(name,L"C:\\",3));
-    CHECK(swprintf_s(path,MAX_PATH,L"%s\\%s",root,name+3)>0);
-    {
-        HANDLE result=FindFirstFileW(path,found);
-        if(result!=INVALID_HANDLE_VALUE && invalid_search_time) {
-            found->ftLastWriteTime.dwLowDateTime=0xffffffff;
-            found->ftLastWriteTime.dwHighDateTime=0x7fffffff;
-        }
-        return result;
-    }
-}
 ULONG __cdecl demWOWLFNAllocateSearchHandle(HANDLE search)
 {
     if(search_exhausted)return (ULONG)-1;
@@ -122,7 +123,18 @@ static PLFN_SEARCH_HANDLE_ENTRY dempLFNGetHandleEntry(USHORT handle)
 }
 static VOID dempLFNFreeHandleEntry(PLFN_SEARCH_HANDLE_ENTRY entry)
 {CHECK(entry==&search_entry && search_owned);search_owned=FALSE;search_associated=INVALID_HANDLE_VALUE;}
+#define ntvdm_lfn_search_result original_search_result
 #include "lfn-search-binding.inc"
+#undef ntvdm_lfn_search_result
+DWORD __cdecl ntvdm_lfn_search_result(USHORT handle,USHORT attributes,BOOL first,PWIN32_FIND_DATAW data)
+{
+    DWORD status=original_search_result(handle,attributes,first,data);
+    if(!status && invalid_search_time) {
+        data->ftLastWriteTime.dwLowDateTime=0xffffffff;
+        data->ftLastWriteTime.dwHighDateTime=0x7fffffff;
+    }
+    return status;
+}
 #include "demLFNFindClose.inc"
 ULONG __cdecl demWOWLFNEntry(PVOID input)
 {
@@ -141,6 +153,11 @@ DWORD __cdecl ntvdm_lfn_path(LPCWSTR input,LPWSTR output,USHORT capacity,USHORT 
 {
     WCHAR physical[32768],result[32768],prefix[32768];
     DWORD n,m;
+    if(mode==0x8000) {
+        if(wcsncmp(input,L"C:\\",3))return NT_STATUS_FROM_WIN32(ERROR_BAD_PATHNAME);
+        n=GetFullPathNameW(input,capacity,output,NULL);
+        return n && n<capacity?0:NT_STATUS_FROM_WIN32(GetLastError());
+    }
     path_mode=mode;
     if(input[0]==L'\\' && input[1]==L'\\') {
         CHECK(!(mode&0xff));
@@ -441,7 +458,7 @@ static void open_contract(void)
     LFN_REQUEST r;
     DWORD count, before, after;
     char data[8];
-    open_guest=test_open;allocate_dos=test_allocate;associate_dos=test_associate;
+    CHECK(bind_worker());
     r=request();r.action=1;CHECK(open_request(&r)==ERROR_FILE_NOT_FOUND);
     CHECK(r.handle==0xffff && !r.taken && !associated);
     r=request();CHECK(open_request(&r)==0);CHECK(r.handle==7 && r.taken==2);
@@ -594,26 +611,31 @@ static void wildcard_delete_contract(void (WINAPI *dispatch)(void))
         CHECK(file!=INVALID_HANDLE_VALUE && CloseHandle(file));
     }
     CHECK(swprintf_s(guest,MAX_PATH,L"C:\\%s\\Partial*.tmp",folder)>0);
-    fail_delete_call=delete_calls+2;
-    wire=names(12,guest,NULL);wire.action=1;dispatch();CHECK(!observed_cf);
-    CHECK(delete_calls==fail_delete_call && search_associated==INVALID_HANDLE_VALUE);
-    fail_delete_call=0;remaining=0;
-    for(i=0;i<3;++i) {
-        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\Partial%lu.tmp",directory,i)>0);
-        remaining+=GetFileAttributesW(physical)!=INVALID_FILE_ATTRIBUTES;
+    /* Lock the second match by making it read-only. Both the in-process
+     * and the loaded DLL must stop there, then fail on that first survivor. */
+    {
+        WIN32_FIND_DATAW match;
+        WCHAR blocked[MAX_PATH];
+        HANDLE cursor;
+        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\Partial*.tmp",directory)>0);
+        cursor=FindFirstFileW(physical,&match);
+        CHECK(cursor!=INVALID_HANDLE_VALUE && FindNextFileW(cursor,&match) && FindClose(cursor));
+        CHECK(swprintf_s(blocked,MAX_PATH,L"%s\\%s",directory,match.cFileName)>0);
+        CHECK(SetFileAttributesW(blocked,FILE_ATTRIBUTE_READONLY));
+        for(i=0;i<2;++i) {
+            unsigned j;
+            wire=names(12,guest,NULL);wire.action=1;dispatch();
+            CHECK(i ? observed_cf && wire.error==ERROR_ACCESS_DENIED : !observed_cf);
+            CHECK(search_associated==INVALID_HANDLE_VALUE);
+            remaining=0;
+            for(j=0;j<3;++j) {
+                CHECK(swprintf_s(physical,MAX_PATH,L"%s\\Partial%lu.tmp",directory,j)>0);
+                remaining+=GetFileAttributesW(physical)!=INVALID_FILE_ATTRIBUTES;
+            }
+            CHECK(remaining==2);
+        }
+        CHECK(SetFileAttributesW(blocked,FILE_ATTRIBUTE_NORMAL));
     }
-    CHECK(remaining==2);
-    fail_delete_call=delete_calls+1;
-    wire=names(12,guest,NULL);wire.action=1;dispatch();
-    CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED);
-    CHECK(delete_calls==fail_delete_call && search_associated==INVALID_HANDLE_VALUE);
-    remaining=0;
-    for(i=0;i<3;++i) {
-        CHECK(swprintf_s(physical,MAX_PATH,L"%s\\Partial%lu.tmp",directory,i)>0);
-        remaining+=GetFileAttributesW(physical)!=INVALID_FILE_ATTRIBUTES;
-    }
-    CHECK(remaining==2); /* First failure must not remove any remaining file. */
-    fail_delete_call=0;
     wire=names(12,guest,NULL);wire.action=1;dispatch();CHECK(!observed_cf);
     for(i=0;i<3;++i) {
         CHECK(swprintf_s(physical,MAX_PATH,L"%s\\Partial%lu.tmp",directory,i)>0);
@@ -959,6 +981,18 @@ static void dispatch_contract(void (WINAPI *init)(void), void (WINAPI *dispatch)
     wire=request();wire.operation=0xffff;wire.handle=3;wire.taken=4;
     dispatch();CHECK(observed_cf==1 && observed_ax==ERROR_INVALID_FUNCTION && wire.error==observed_ax);
     CHECK(!wire.handle && !wire.taken);
+    deny_root=TRUE;
+    wire=request();wire.action=1;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED && !associated);
+    wire=names(8,L"C:\\*.tmp",NULL);dispatch();
+    CHECK(observed_cf && wire.error==ERROR_ACCESS_DENIED && !search_owned);
+    deny_root=FALSE;
+    wire=names(1,L"CONOUT$",NULL);wire.action=1;dispatch();
+    CHECK(observed_cf && wire.error==ERROR_DEVICE_NOT_CONNECTED);
+    wire=names(8,L"C:\\absent\\..\\..\\*.tmp",NULL);dispatch();
+    CHECK(!observed_cf && search_owned);
+    wire=names(10,L"C:\\",NULL);wire.mode=0x4001;dispatch();
+    CHECK(!observed_cf && !search_owned);
     wildcard_delete_contract(dispatch);
     attribute_contract(dispatch);
     filtered_search_contract(dispatch);
