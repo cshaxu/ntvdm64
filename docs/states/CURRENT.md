@@ -18,7 +18,7 @@
 | Files And ABI Surface | Isolated x86 probes, existing nt_sb and nt_sbdsp units, device and WinMM boundaries. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
 | Verification | Check actual symbols, DMA and IRQ ownership, queue completion, reset and device lifetime. Distinguish fixtures from guest runs. |
-| Expected Markers | Compare accepted and consumed frames, completion and failure evidence. |
+| Expected Markers | [Isolated WinMM findings](../etc/evidence/t501-s2.md) on accepted and consumed frames, completion and failure. |
 | Asset Needs | build/t501-s2 only, existing local caches read-only. 90 minutes, 2 GiB, 10 minutes without progress. |
 | Reporting Requirements | Report mirror delta each round and compare against S1 limits. |
 | Stop Conditions | Stop before production adoption, new source imports, shared state changes or budget exhaustion. |
