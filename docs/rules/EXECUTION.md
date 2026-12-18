@@ -261,6 +261,16 @@ The installed Windows sources are distinct from the guest payload supplied by
 
 ## Full retry scope
 
+For a rolled-back Medium or Large gate failure with a sealed report,
+use `tools/delivery.cmd [from-LAYER] retry RUN` after diagnosis. Keep
+the original layer, RUN and gate selection. The tool verifies the rollback,
+republishes the identical package and revisits the original suite. Carry
+forward only proven successes. Preserve the archived failures and backups
+under attempt-N until review. Finish with the original full command.
+Never edit a receipt, pass a narrower selection or retry until green.
+Missing or changed inputs, incomplete reports and rollback conflicts
+require investigation before a new delivery.
+
 Interactive tests must declare their actual environment capabilities in
 test/environment-requirements.json and the applicable entrypoint. Reuse the
 shared native observer preflight for private/input desktop access, real

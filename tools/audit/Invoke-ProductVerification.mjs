@@ -1,3 +1,4 @@
+import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
 import { includesOwner, scope } from '../../test/support/unit/layers.mjs';
 import { execFileSync } from 'node:child_process';
@@ -15,7 +16,7 @@ const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoo
     'Suite', 'Win30InstallRoot', 'Win31InstallRoot', 'Win95InstallRoot', 'Win95ProbeRoot', 'OnlyGates',
     'GuestFixture', 'XpGuestMedia', 'Dos4gwFixtureRoot', 'Dos4gwPif', 'WindowObserver', 'TerminalObserver',
     'NativeHook64', 'NativeWorker', 'NativeFrontend', 'NativeMonitor', 'NativeLauncher', 'NativeService',
-    'MonitorRpc', 'Node', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests'
+    'MonitorRpc', 'Node', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests', 'PreviousReport'
 ]);
 const { Suite = 'Full', Win30InstallRoot = defaultGuestInstallRoots['30'], Win31InstallRoot = defaultGuestInstallRoots['31'],
     Win95InstallRoot = defaultGuestInstallRoots['95'],
@@ -522,6 +523,13 @@ async function runControlGates(gate, runtime, binary, controlled) {
     ], { env }));
 }
 
+const contract = { Suite, InputPolicy, WindowOwnedConsole: windowOwned === '1',
+    RequestedGates: selected?.map(name => expectedGates.get(name)) ?? [],
+    FromLayer: scope, UnitsOmitted: skipUnits,
+    PackageSha256: hashFile(path.join(sourceRuntime, 'product-system32-manifest.json')) };
+const prior = options.PreviousReport;
+const previous = prior && { Attempt: path.basename(path.dirname(path.dirname(prior))), Sha256: hashFile(prior) };
+const retained = prior ? passedGates(JSON.parse(text(prior)), contract, previous.Attempt) : new Map();
 const preparationMs = ms(start);
 try {
     const manifest = verifyPackage(sourceRuntime);
@@ -533,6 +541,12 @@ try {
 
         async function gate(name, perform, gateStage = stage) {
             if (name !== 'unit-tests' && selected && !selected.includes(name.toLowerCase())) return;
+            if (retained.has(name)) {
+                console.log('REUSE ' + name);
+                timings.push(retained.get(name));
+                retained.delete(name);
+                return;
+            }
             console.log('RUN ' + name);
             const requirements = [...requirementsByGate[name]];
             const root = installRoots.get(name);
@@ -619,13 +633,13 @@ try {
         await join([rpc.then(() => join([runSetupGates(setupGate, group, runtime), controls()])), checkedLanes()]);
         assert.deepEqual(verifiedPackageManifest(runtime), controlInputs, 'Parallel control stage changed');
         assert.deepEqual(verifyPackage(sourceRuntime), manifest, 'Published runtime changed');
+        assert.equal(retained.size, 0, 'Previously passed gate missing from current suite');
         assert(!selected || selected.every(name => timings.some(row => row.Gate === expectedGates.get(name))), 'Requested gates are outside the selected suite');
         console.log('PASS ' + (selected ? 'targeted gates only (not complete ' + Suite + ')' :
             skipUnits ? 'Full integration gates, units omitted' : Suite + ' selected gates') +
             '; identical ' + manifest.length + '-file package');
     }, stageOptions);
 } finally {
-    writeJson(report('timings.json'), { Suite, ElapsedMs: ms(start), InputPolicy, WindowOwnedConsole: windowOwned === '1',
-        RequestedGates: selected?.map(name => expectedGates.get(name)) ?? [],
-        FromLayer: scope, UnitsOmitted: skipUnits, PreparationMs: preparationMs, Gates: timings });
+    writeJson(report('timings.json'), { ...contract, Previous: previous, ElapsedMs: ms(start),
+        PreparationMs: preparationMs, Gates: [...timings, ...retained.values()] });
 }

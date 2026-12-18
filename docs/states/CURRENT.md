@@ -2,23 +2,23 @@
 
 ## Current Work
 
-**Active: M0 T501 S8** — Base client classifier and capture helpers.
+**Active: M0 T501 S8** — Base client cleanup and delivery retry.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S8, Ordinary. |
-| Admission And Approval | Owner approved parallel P2-P6 including C1 edits and OS/2 classification drift. |
+| Admission And Approval | Owner approved P2-P6, OS/2 drift and P7 same-package retry. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
 | Original Owner Request | Use modern Windows first. Minimize C1 and Compat. |
 | Objective | Separate OS services from VDM policy. |
 | Non-goals | No RPC redesign or guest changes. |
 | Reference Baseline | d53712c70, S6 product. |
-| Files And ABI Surface | vdm.c, csrutil.c, Compat and Base RPC. |
+| Files And ABI Surface | Base client, Compat, delivery and tests. |
 | Applicable Rules | Execution, source policy, T501 limits and repository rules. |
-| Verification | from-B Large t501s8p6c passed. Owner review pending. |
-| Expected Markers | [P1-P6](../etc/evidence/t501-s8.md). |
+| Verification | t501s8p6c and retry checks passed. Owner review pending. |
+| Expected Markers | [P1-P7](../etc/evidence/t501-s8.md). |
 | Asset Needs | Local build evidence and API documentation. |
 | Reporting Requirements | Static vs runtime results and both size metrics. |
 | Stop Conditions | Stop above T501 limits or on regression. |

@@ -13,4 +13,5 @@ popd
 exit /b %result%
 :usage
 echo Usage: tools\delivery.cmd [from-LAYER] build^|publish^|test^|full^|inspect^|clean RUN [review-file-or-inventory-hash] [large^|small^|gate-list] 1>&2
+echo        tools\delivery.cmd [from-LAYER] retry RUN 1>&2
 exit /b 2

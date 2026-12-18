@@ -102,6 +102,23 @@ Research-only fixture switches stay opt-in.
 Check `build/delivery-ID/` for inputs, package, backup, times.txt, Full results
 and synchronization. Publication verifies the host at O:\WINNT and assets/release.
 Addons go to assets/release only. A copy or test failure triggers rollback.
+For a Medium or Large test failure with verified rollback and retry.sha256,
+diagnose the cause, then use the original layer and delivery ID. For example
+
+```cmd
+tools\delivery.cmd from-B retry example
+tools\delivery.cmd from-B full example build\example.review large
+```
+
+Retry accepts no gate list. It republishes the same package, retains
+attempt-N/Full and the original backup, and executes failed and unreached
+gates including the unit checkpoint if needed. Full/timings.json references
+the previous report by hash. PassedIn names the attempt supplying an old
+success. ElapsedMs at the top level measures this attempt only. Retry
+does not commit or push. For Medium finish with the original comma-separated
+gate selection instead of large. Old runs without a sealed failure, Small
+and interrupted publications cannot be resumed this way.
+
 Inspect any conflicts before proceeding. Keep failed or interrupted evidence
 until diagnosed. After process exit and evidence extraction, review the inventory
 with `tools\delivery.cmd inspect ID` and pass its exact InventorySha256 to
