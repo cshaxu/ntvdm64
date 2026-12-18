@@ -15,7 +15,8 @@ active-packet transition does not change any candidate's proposed scope.
 
 | Remaining stable order | Candidate implementation package | Proposal |
 | --- | --- | --- |
-| 1 | Whole-system architecture and performance optimization — lifecycle, end-to-end workloads, dependency and shared test review carried forward from the component and horizontal reviews. | [Proposal](../proposals/proposal-whole-system-architecture-performance-001.md) |
+| 1 | Restore original MVDM behavior through modern Windows services and reduce unnecessary non-MVDM dependencies. | [Proposal](../proposals/proposal-mvdm-native-host-services-001.md) |
+| 2 | Whole-system architecture and performance optimization — lifecycle, end-to-end workloads, dependency and shared test review carried forward from the component and horizontal reviews. | [Proposal](../proposals/proposal-whole-system-architecture-performance-001.md) |
 
 ## Historical dispositions
 

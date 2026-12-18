@@ -2,7 +2,14 @@
 
 ## Current Work
 
-**T500 S17 closed. No active S.** T500 remains open for owner review.
+**No active M/T/S packet.** [T500 S18 closed](../history/m0-t500-s18-closure.md)
+as research only. T500 remains open for owner review. The
+[modern Windows services proposal](../proposals/proposal-mvdm-native-host-services-001.md)
+is first in the [Queue](QUEUE.md) and has not been admitted.
+
+The multitask review reached [B2](../history/m0-t500-s14-closure.md)
+and [worker ownership](../history/m0-t500-s15-closure.md). Redirected
+drive isolation and the temporary dependencies below remain open.
 [DOS service regressions](../etc/evidence/t500-s17.md) cover environment
 transfer, replay and handle allocation, lookup and release.
 [Windows 95 environment repair](../history/m0-t500-s16-closure.md) and
