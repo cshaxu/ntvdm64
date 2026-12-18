@@ -450,6 +450,8 @@ BOOL WINAPI compat_fs_GetVolumeInformationW(LPCWSTR root,LPWSTR label,DWORD labe
         GetVolumeInformationW(root,label,label_count,serial,max_component,flags,filesystem,filesystem_count);
 }
 
+NTSYSAPI ULONG NTAPI RtlGetFullPathName_U(PCWSTR, ULONG, PWSTR, PWSTR *);
+
 /* RTL measures both capacity and result in bytes, unlike the Win32 W API.
  * Return the guest-visible absolute name; only file operations resolve it to
  * the backing root. Native no-map behavior stays with the native RTL owner. */
@@ -460,13 +462,7 @@ ULONG NTAPI compat_fs_RtlGetFullPathName_U(PCWSTR input,ULONG bytes,
     if(!select_mapping(&context))return 0;
     if(context)
         return compat_guest_full_path(context,input,bytes/sizeof(WCHAR),output,part)*sizeof(WCHAR);
-    else {
-        typedef ULONG (NTAPI *full_path_fn)(PCWSTR,ULONG,PWSTR,PWSTR *);
-        full_path_fn native=(full_path_fn)GetProcAddress(GetModuleHandleW(L"ntdll.dll"),
-            "RtlGetFullPathName_U");
-        if(!native){SetLastError(ERROR_PROC_NOT_FOUND);return 0;}
-        return native(input,bytes,output,part);
-    }
+    return RtlGetFullPathName_U(input,bytes,output,part);
 }
 
 DWORD WINAPI compat_fs_QueryDosDeviceW(LPCWSTR name,LPWSTR output,DWORD capacity)

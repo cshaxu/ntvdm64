@@ -6,6 +6,10 @@
 #include <stdio.h>
 #include <string.h>
 #include "compat/include/opennt_support_thread.h"
+PVOID NTAPI RtlAllocateHeap(PVOID, ULONG, SIZE_T);
+BOOLEAN NTAPI RtlFreeHeap(PVOID, ULONG, PVOID);
+NTSTATUS NTAPI opennt_support_oem_to_unicode(PUNICODE_STRING, PCOEM_STRING, BOOLEAN);
+NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING, PCOEM_STRING, BOOLEAN);
 NTSTATUS NTAPI RtlUnicodeStringToCountedOemString(PANSI_STRING, PCUNICODE_STRING, BOOLEAN);
 NTSTATUS NTAPI RtlUnicodeStringToOemString(PANSI_STRING, PCUNICODE_STRING, BOOLEAN);
 BOOLEAN NTAPI RtlEqualUnicodeString(PCUNICODE_STRING, PCUNICODE_STRING, BOOLEAN);
@@ -40,7 +44,9 @@ static int thread_isolation(void)
 static int string_initialization(void)
 {
     ANSI_STRING ansi;
-    UNICODE_STRING unicode, empty, text;
+    UNICODE_STRING unicode, empty, text, counted;
+    static CHAR large_ansi[65536];
+    static WCHAR large_wide[32769];
     unsigned mode;
     char narrow_empty[] = "", narrow_text[] = "ab";
     WCHAR wide_empty[] = L"", wide_text[] = L"ab";
@@ -71,7 +77,58 @@ static int string_initialization(void)
         REQUIRE(!RtlEqualUnicodeString(&unicode, &text, (BOOLEAN)mode));
         REQUIRE(RtlEqualUnicodeString(&text, &text, (BOOLEAN)mode));
     }
+    counted = text;
+    counted.Buffer = L"ABx";
+    REQUIRE(!RtlEqualUnicodeString(&text, &counted, FALSE));
+    REQUIRE(RtlEqualUnicodeString(&text, &counted, TRUE));
+    /* A USHORT byte count must still leave room for the terminator. */
+    memset(large_ansi, 'x', sizeof(large_ansi) - 1);
+    RtlInitAnsiString(&ansi, large_ansi);
+    REQUIRE(ansi.Length == 65534 && ansi.MaximumLength == 65535);
+    memset(large_wide, 1, sizeof(large_wide) - sizeof(WCHAR));
+    RtlInitUnicodeString(&unicode, large_wide);
+    REQUIRE(unicode.Length == 65532 && unicode.MaximumLength == 65534);
     puts("PASS XP NULL/empty/nonempty counted-string initialization and equality");
+    return 0;
+}
+
+static int heap_and_conversion(void)
+{
+    HANDLE heap = HeapCreate(0, 0, 0);
+    BYTE zero[32] = {0};
+    PVOID data;
+    CHAR bytes[] = { 'a', 0, 'b', 'X' };
+    ANSI_STRING input = { 3, 3, bytes }, result = {0};
+    UNICODE_STRING wide = {0};
+    POPENNT_SUPPORT_TEB teb = opennt_support_current_teb();
+    WCHAR borrowed[] = L"x";
+    REQUIRE(heap != NULL);
+    data = RtlAllocateHeap(heap, HEAP_ZERO_MEMORY, sizeof(zero));
+    REQUIRE(data && !memcmp(data, zero, sizeof(zero)));
+    REQUIRE(RtlFreeHeap(heap, 0, data));
+    data = RtlAllocateHeap(heap, 0, 0);
+    REQUIRE(data && RtlFreeHeap(heap, 0, data));
+    REQUIRE(HeapDestroy(heap));
+
+    REQUIRE(RtlAnsiStringToUnicodeString(&wide, &input, TRUE) == 0);
+    REQUIRE(wide.Length == 6 && !memcmp(wide.Buffer, L"a\0b", 8));
+    REQUIRE(RtlUnicodeStringToAnsiString(&result, &wide, TRUE) == 0);
+    REQUIRE(result.Length == 3 && !memcmp(result.Buffer, "a\0b", 4));
+    RtlFreeAnsiString(&result);
+    RtlFreeUnicodeString(&wide);
+    REQUIRE(RtlOemStringToUnicodeString(&wide, &input, TRUE) == 0);
+    REQUIRE(wide.Length == 6 && !memcmp(wide.Buffer, L"a\0b", 8));
+    REQUIRE(RtlUnicodeStringToOemString(&result, &wide, TRUE) == 0);
+    REQUIRE(result.Length == 3 && !memcmp(result.Buffer, "a\0b", 4));
+    RtlFreeOemString(&result);
+    RtlFreeUnicodeString(&wide);
+
+    /* OEMUNI reuses its private TEB string after borrowing caller memory. */
+    RtlInitUnicodeString(&teb->StaticUnicodeString, borrowed);
+    REQUIRE(opennt_support_oem_to_unicode(&teb->StaticUnicodeString, &input, FALSE) == 0);
+    REQUIRE(teb->StaticUnicodeString.Buffer == teb->StaticUnicodeBuffer &&
+        teb->StaticUnicodeString.Length == 6 && !memcmp(teb->StaticUnicodeBuffer, L"a\0b", 8));
+    REQUIRE(borrowed[0] == L'x' && borrowed[1] == 0);
     return 0;
 }
 
@@ -83,6 +140,7 @@ int main(void)
     ANSI_STRING output = { 0, sizeof(buffer), buffer };
     REQUIRE(string_initialization() == 0);
     REQUIRE(thread_isolation() == 0);
+    REQUIRE(heap_and_conversion() == 0);
     int length = WideCharToMultiByte(CP_OEMCP, 0, text, 1, expected, sizeof(expected), NULL, NULL);
     REQUIRE(length > 0);
     memset(buffer, 0x55, sizeof(buffer));

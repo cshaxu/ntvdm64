@@ -120,8 +120,6 @@ worker_unit("obj/compat/remote_browser.obj" "${NTVDM_REPO}/src/compat/remote_bro
 worker_unit("obj/compat/remote_rap.obj" "${NTVDM_REPO}/src/compat/remote_rap.c" "${profile_22}")
 worker_unit("obj/adapter-redir/mvdm_redirector_worker_copy.obj" "${NTVDM_REPO}/src/ntvdm-exe/redir/mvdm_redirector_worker_copy.c" "${profile_19}")
 worker_unit("obj/compat/mvdm_redirector_async.obj" "${NTVDM_REPO}/src/compat/mvdm_redirector_async.c" "${profile_22}")
-worker_unit("obj/opennt-rtl-x86/largeint.obj" "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/i386/largeint.asm" "/nologo /c /coff /DDBG=0 /I \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\"")
-worker_unit("obj/opennt-rtl-x86/movemem.obj" "${NTVDM_REPO}/src/non-mvdm/base/ntos/rtl/i386/movemem.asm" "/nologo /c /coff /Zm /Cx /DDBG=0 /I \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\"")
 worker_unit("obj/compat/rtl_status.obj" "${NTVDM_REPO}/src/compat/rtl_status.c" "${profile_24}")
 worker_unit("obj/kernel-vdm/mvdm_monitor_printer.obj" "${NTVDM_REPO}/src/compat/mvdm_monitor_printer.c" "${profile_23}")
 worker_unit("obj/opennt-netlib/ntstatus.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/ntstatus.c" "${profile_30}")
@@ -731,8 +729,7 @@ worker_archive("session.lib"
 worker_archive("wow-worker-bindings.lib"
   "obj/adapter-wow-worker/wow_gdi_alias.obj" "obj/adapter-wow-worker/wow_user_session_binding.obj")
 worker_link("rtl-x86-fixture.exe" "/nologo /out:$out /map:$out.map" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/rtl_x86_fixture.obj" "obj/run16/support.obj" "compat-rtl-status.lib"
-    "obj/opennt-rtl-x86/largeint.obj" "obj/opennt-rtl-x86/movemem.obj")
+  INPUTS "obj/tests/rtl_x86_fixture.obj" "obj/run16/support.obj" "compat-rtl-status.lib")
 worker_link("environment-projection-fixture.exe" "/nologo /out:$out" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/environment_projection_fixture.obj" "obj/opennt-base-vdm/vdm.obj"
     "obj/compat/rtl_status.obj" "obj/opennt-abi-host-compat/opennt_support_rtl.obj")

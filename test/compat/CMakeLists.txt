@@ -70,6 +70,7 @@ add_library(compat-guest-file-test-inputs STATIC
   "${CMAKE_SOURCE_DIR}/src/compat/guest_fs.c")
 target_include_directories(compat-guest-file-test-inputs PUBLIC "${CMAKE_SOURCE_DIR}/src")
 target_compile_options(compat-guest-file-test-inputs PRIVATE /W4 /WX)
+target_link_libraries(compat-guest-file-test-inputs PUBLIC ntdll)
 add_custom_target(compat-guest-search-tests)
 foreach(profile IN ITEMS core binding)
   set(target "compat-guest-search-${profile}")
@@ -95,7 +96,7 @@ add_executable(compat-guest-path-contracts guest_path_contracts_test.c
   "${CMAKE_SOURCE_DIR}/src/compat/guest_nt_path.c"
   "${CMAKE_SOURCE_DIR}/src/compat/base_classifier_path.c")
 target_compile_options(compat-guest-path-contracts PRIVATE /W4 /WX)
-target_link_libraries(compat-guest-path-contracts PRIVATE compat-guest-file-test-inputs ntdll)
+target_link_libraries(compat-guest-path-contracts PRIVATE compat-guest-file-test-inputs)
 foreach(profile IN ITEMS paths temp files provider)
   add_test(NAME "compat-guest-contract-${profile}" COMMAND "${CMAKE_COMMAND}"
     "-DTEST_IMAGE=$<TARGET_FILE:compat-guest-path-contracts>" "-DTEST_PROFILE=${profile}"

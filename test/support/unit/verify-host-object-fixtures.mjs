@@ -498,10 +498,11 @@ Object.assign(profiles, {
             'src/mvdm-host/softpc.new/base/video/gfx_updt.c',
             'test/mvdm-host/softpc.new/base/video/vga_mode_test.c']
     },
-    'rtl-original-x86': {
+    'rtl-native-x86': {
         unitComponent: 'non-mvdm', worker: true, target: 'rtl-x86-fixture.exe',
-        cases: [one('rtl-x86-fixture', ['PASS original and host RTL scalar behavior', 'PASS RTL environment and status'], {
-            map: [mapOwner('RtlCompareMemory@12', 'movemem.obj'), mapOwner('RtlFillMemoryUlong@12', 'movemem.obj')]
+        cases: [one('rtl-x86-fixture', ['PASS native RTL scalar behavior', 'PASS RTL environment and status'], {
+            map: ['RtlExtendedLargeIntegerDivide@16', 'RtlExtendedIntegerMultiply@12',
+                'RtlCompareMemory@12', 'RtlFillMemoryUlong@12'].map(symbol => mapOwner(symbol, 'ntdll.dll'))
         })],
         before: () => ['test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c']
     },

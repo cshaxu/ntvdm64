@@ -2,6 +2,10 @@
 
 ## Current subset
 
+T501 S5 retires the test-only i386 largeint and movemem assembly.
+The [native RTL contracts](../../docs/etc/evidence/t501-s5.md) retain
+the scalar, fault and memory expectations and require NTDLL providers.
+
 T501 S4 retires D11 and D12, including both generr sources.
 The [service ledger](../../docs/etc/evidence/t501-s4.md) supersedes
 the historical import and provider descriptions below. NTDLL owns

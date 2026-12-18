@@ -10,6 +10,11 @@
 #undef WIN32_NO_STATUS
 #include <ntstatus.h>
 
+#ifndef _NTRTL_
+NTSYSAPI PVOID NTAPI RtlAllocateHeap(PVOID, ULONG, SIZE_T);
+NTSYSAPI NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING, PCOEM_STRING, BOOLEAN);
+#endif
+
 /* Opaque arguments forwarded to the original Advapi32 entry points. */
 typedef CHAR *PLM_PASSWORD;
 typedef struct _LM_OWF_PASSWORD *PLM_OWF_PASSWORD;
@@ -128,39 +133,17 @@ NTSTATUS SystemFunction016(PLM_OWF_PASSWORD owf_password,
         session_key, encrypted_password);
 }
 
-static NTSTATUS opennt_support_convert_to_unicode(PUNICODE_STRING destination, PCOEM_STRING source, UINT code_page, BOOLEAN allocate)
-{
-    int characters;
-    SIZE_T bytes;
-    if (destination == NULL || source == NULL || (source->Length != 0 && source->Buffer == NULL)) return STATUS_INVALID_PARAMETER;
-    characters = MultiByteToWideChar(code_page, 0, source->Buffer, source->Length, NULL, 0);
-    if (characters == 0 && source->Length != 0) return opennt_support_last_error_status();
-    bytes = ((SIZE_T)characters + 1u) * sizeof(WCHAR);
-    if (bytes > USHRT_MAX) return STATUS_BUFFER_OVERFLOW;
-    if (allocate) {
-        destination->Buffer = (PWSTR)HeapAlloc(GetProcessHeap(), 0, bytes);
-        if (destination->Buffer == NULL) return STATUS_NO_MEMORY;
-        destination->MaximumLength = (USHORT)bytes;
-    } else if (destination->Buffer == NULL || destination->MaximumLength < bytes) {
-        return STATUS_BUFFER_OVERFLOW;
-    }
-    if (characters != 0 && MultiByteToWideChar(code_page, 0, source->Buffer, source->Length, destination->Buffer, characters) != characters) {
-        if (allocate) RtlFreeUnicodeString(destination);
-        return opennt_support_last_error_status();
-    }
-    destination->Buffer[characters] = L'\0';
-    destination->Length = (USHORT)(characters * sizeof(WCHAR));
-    return 0;
-}
-
-static NTSTATUS opennt_support_convert_from_unicode(PANSI_STRING destination, PCUNICODE_STRING source, UINT code_page, BOOLEAN allocate, BOOLEAN counted)
+/* The installed native Unicode-to-OEM routines can emit ACP bytes.
+ * Preserve CP_OEMCP and the guest counted-string failure contract. */
+static NTSTATUS unicode_to_oem(POEM_STRING destination, PCUNICODE_STRING source,
+    BOOLEAN allocate, BOOLEAN counted)
 {
     int bytes;
     SIZE_T needed;
     BOOL used_default = FALSE;
     BOOL *default_result = counted && GetOEMCP() != CP_UTF8 ? &used_default : NULL;
     if (destination == NULL || source == NULL || (source->Length != 0 && source->Buffer == NULL) || (source->Length % sizeof(WCHAR)) != 0) return STATUS_INVALID_PARAMETER;
-    bytes = WideCharToMultiByte(code_page, 0, source->Buffer, source->Length / sizeof(WCHAR), NULL, 0, NULL, NULL);
+    bytes = WideCharToMultiByte(CP_OEMCP, 0, source->Buffer, source->Length / sizeof(WCHAR), NULL, 0, NULL, NULL);
     if (bytes == 0 && source->Length != 0) return opennt_support_last_error_status();
     /* XP counted strings have no implicit terminator, including exact-fit
      * buffers. Empty counted input clears the descriptor without allocating. */
@@ -173,22 +156,22 @@ static NTSTATUS opennt_support_convert_from_unicode(PANSI_STRING destination, PC
     if (needed > USHRT_MAX) return counted ? STATUS_INVALID_PARAMETER_2 : STATUS_BUFFER_OVERFLOW;
     if (counted) destination->Length = (USHORT)bytes;
     if (allocate) {
-        destination->Buffer = (PCHAR)HeapAlloc(GetProcessHeap(), 0, needed);
+        destination->Buffer = (PCHAR)RtlAllocateHeap(GetProcessHeap(), 0, needed);
         if (destination->Buffer == NULL) return STATUS_NO_MEMORY;
         destination->MaximumLength = (USHORT)needed;
     } else if (destination->Buffer == NULL || destination->MaximumLength < needed) {
         return STATUS_BUFFER_OVERFLOW;
     }
-    if (bytes != 0 && WideCharToMultiByte(code_page, 0, source->Buffer, source->Length / sizeof(WCHAR), destination->Buffer, bytes, NULL, default_result) != bytes) {
-        if (allocate) RtlFreeAnsiString(destination);
-        return opennt_support_last_error_status();
-    }
-    if (used_default) {
+    if ((bytes && WideCharToMultiByte(CP_OEMCP, 0, source->Buffer,
+            source->Length / sizeof(WCHAR), destination->Buffer, bytes, NULL,
+            default_result) != bytes) || used_default) {
+        NTSTATUS status = used_default ? STATUS_UNMAPPABLE_CHARACTER :
+            opennt_support_last_error_status();
         if (allocate) {
-            HeapFree(GetProcessHeap(), 0, destination->Buffer);
+            RtlFreeOemString(destination);
             destination->Buffer = NULL;
         }
-        return STATUS_UNMAPPABLE_CHARACTER;
+        return status;
     }
     if (!counted) destination->Buffer[bytes] = '\0';
     destination->Length = (USHORT)bytes;
@@ -215,12 +198,9 @@ POPENNT_SUPPORT_PEB NTAPI NtCurrentPeb(VOID)
     return &state->Peb;
 }
 
-PVOID NTAPI RtlAllocateHeap(PVOID heap, ULONG flags, SIZE_T size) { return HeapAlloc((HANDLE)heap, flags, size); }
-BOOLEAN NTAPI RtlFreeHeap(PVOID heap, ULONG flags, PVOID value) { (void)flags; return (BOOLEAN)HeapFree((HANDLE)heap, 0, value); }
-VOID NTAPI RtlInitString(PSTRING value, PCSZ text) { RtlInitAnsiString((PANSI_STRING)value, text); }
-VOID NTAPI RtlInitAnsiString(PANSI_STRING value, PCSZ text) { SIZE_T length = text == NULL ? 0u : strlen(text); if (value != NULL) { value->Buffer = (PCHAR)text; value->Length = (USHORT)(length > USHRT_MAX ? USHRT_MAX : length); value->MaximumLength = text == NULL ? 0 : (USHORT)(value->Length == USHRT_MAX ? USHRT_MAX : value->Length + 1u); } }
-VOID NTAPI RtlInitUnicodeString(PUNICODE_STRING value, PCWSTR text) { SIZE_T length = text == NULL ? 0u : wcslen(text); if (value != NULL) { value->Buffer = (PWSTR)text; value->Length = (USHORT)(length > (USHRT_MAX / sizeof(WCHAR)) ? 0u : length * sizeof(WCHAR)); value->MaximumLength = text == NULL ? 0 : (USHORT)(value->Length == 0u && length != 0u ? 0u : value->Length + sizeof(WCHAR)); } }
-NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING destination, PCOEM_STRING source, BOOLEAN allocate) {
+NTSTATUS NTAPI opennt_support_oem_to_unicode(PUNICODE_STRING destination,
+    PCOEM_STRING source, BOOLEAN allocate)
+{
     OPENNT_SUPPORT_THREAD_STATE *state = opennt_support_thread();
     /* DIVERGENCE(ADAPTER-WIN32-002): the reached OpenNT bodies reuse
      * TEB.StaticUnicodeString as scratch after RtlInitUnicodeString has
@@ -230,21 +210,20 @@ NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING destination, PCOEM_ST
         destination->Buffer = state->StaticBuffer;
         destination->MaximumLength = (USHORT)sizeof(state->StaticBuffer);
     }
-    return opennt_support_convert_to_unicode(destination, source, CP_OEMCP, allocate);
+    return RtlOemStringToUnicodeString(destination, source, allocate);
 }
-NTSTATUS NTAPI RtlAnsiStringToUnicodeString(PUNICODE_STRING destination, PCANSI_STRING source, BOOLEAN allocate) { return opennt_support_convert_to_unicode(destination, (PCOEM_STRING)source, CP_ACP, allocate); }
-NTSTATUS NTAPI RtlUnicodeStringToOemString(POEM_STRING destination, PCUNICODE_STRING source, BOOLEAN allocate) { return opennt_support_convert_from_unicode((PANSI_STRING)destination, source, CP_OEMCP, allocate, FALSE); }
-NTSTATUS NTAPI RtlUnicodeStringToAnsiString(PANSI_STRING destination, PCUNICODE_STRING source, BOOLEAN allocate) { return opennt_support_convert_from_unicode(destination, source, CP_ACP, allocate, FALSE); }
-/* Keep the counted OEM API on the same public code-page provider as the
- * other OEM conversions. Modern NTDLL returned ANSI bytes in the reached
- * LFN path; the guest requires OEM bytes and unmappable-character status. */
-NTSTATUS NTAPI RtlUnicodeStringToCountedOemString(POEM_STRING destination, PCUNICODE_STRING source, BOOLEAN allocate) { return opennt_support_convert_from_unicode((PANSI_STRING)destination, source, CP_OEMCP, allocate, TRUE); }
-VOID NTAPI RtlFreeUnicodeString(PUNICODE_STRING value) { if (value != NULL && value->Buffer != NULL) HeapFree(GetProcessHeap(), 0, value->Buffer); if (value != NULL) { value->Buffer = NULL; value->Length = value->MaximumLength = 0; } }
-VOID NTAPI RtlFreeOemString(POEM_STRING value) { RtlFreeAnsiString((PANSI_STRING)value); }
-VOID NTAPI RtlFreeAnsiString(PANSI_STRING value) { if (value != NULL && value->Buffer != NULL) HeapFree(GetProcessHeap(), 0, value->Buffer); if (value != NULL) { value->Buffer = NULL; value->Length = value->MaximumLength = 0; } }
-BOOLEAN NTAPI RtlEqualUnicodeString(PCUNICODE_STRING left, PCUNICODE_STRING right, BOOLEAN insensitive) { if (left == NULL || right == NULL || left->Length != right->Length) return FALSE; if (left->Length == 0) return TRUE; return (BOOLEAN)(CompareStringOrdinal(left->Buffer, left->Length / sizeof(WCHAR), right->Buffer, right->Length / sizeof(WCHAR), insensitive) == CSTR_EQUAL); }
-ULONG NTAPI RtlGetFullPathName_U(PCWSTR path, ULONG size, PWSTR buffer, PWSTR *part) { DWORD result = GetFullPathNameW(path, size / sizeof(WCHAR), buffer, part); return result * sizeof(WCHAR); }
-ULONG NTAPI RtlGetCurrentDirectory_U(ULONG size, PWSTR buffer) { DWORD result = GetCurrentDirectoryW(size / sizeof(WCHAR), buffer); return result * sizeof(WCHAR); }
-NTSTATUS NTAPI RtlSetCurrentDirectory_U(PUNICODE_STRING path) { WCHAR local[MAX_PATH + 2]; SIZE_T chars; if (path == NULL || path->Buffer == NULL || (path->Length % sizeof(WCHAR)) != 0) return STATUS_INVALID_PARAMETER; chars = path->Length / sizeof(WCHAR); if (chars >= sizeof(local) / sizeof(local[0])) return STATUS_BUFFER_OVERFLOW; memcpy(local, path->Buffer, path->Length); local[chars] = L'\0'; return SetCurrentDirectoryW(local) ? 0 : opennt_support_last_error_status(); }
+
+NTSTATUS NTAPI RtlUnicodeStringToOemString(POEM_STRING destination,
+    PCUNICODE_STRING source, BOOLEAN allocate)
+{
+    return unicode_to_oem(destination, source, allocate, FALSE);
+}
+
+NTSTATUS NTAPI RtlUnicodeStringToCountedOemString(POEM_STRING destination,
+    PCUNICODE_STRING source, BOOLEAN allocate)
+{
+    return unicode_to_oem(destination, source, allocate, TRUE);
+}
+
 VOID NTAPI RtlAcquirePebLock(VOID) { EnterCriticalSection(opennt_support_peb_lock()); }
 VOID NTAPI RtlReleasePebLock(VOID) { LeaveCriticalSection(&opennt_support_lock); }

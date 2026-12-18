@@ -108,65 +108,50 @@ static int status_contract(void)
 }
 
 #ifndef OPENNT_ENVIRONMENT_ONLY
-typedef LARGE_INTEGER (NTAPI *rtl_divide)(LARGE_INTEGER, ULONG, PULONG);
-typedef LARGE_INTEGER (NTAPI *rtl_multiply)(LARGE_INTEGER, LONG);
-typedef VOID (NTAPI *rtl_fill_ulong)(PVOID, SIZE_T, ULONG);
-
-static DWORD divide_fault(rtl_divide divide)
-{
-    LARGE_INTEGER dividend;
-    DWORD code = 0;
-    dividend.QuadPart = 17;
-    __try {
-        (void)divide(dividend, 0, NULL);
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-        code = GetExceptionCode();
-    }
-    return code;
-}
-
-static int compare_scalar_providers(void)
+static int scalar_contract(void)
 {
     static const ULONGLONG dividends[] = {
         0, 1, 0xffffffffULL, 0x100000000ULL, 0x8000000000000000ULL, ~0ULL
     };
     static const ULONG divisors[] = {1, 3, 0x80000000u, 0xffffffffu};
     static const LONG multipliers[] = {0, 1, -1, 3, -7, (-2147483647 - 1)};
-    HMODULE ntdll = GetModuleHandleW(L"ntdll.dll");
-    rtl_divide divide = (rtl_divide)GetProcAddress(ntdll, "RtlExtendedLargeIntegerDivide");
-    rtl_multiply multiply = (rtl_multiply)GetProcAddress(ntdll, "RtlExtendedIntegerMultiply");
-    rtl_fill_ulong fill = (rtl_fill_ulong)GetProcAddress(ntdll, "RtlFillMemoryUlong");
     unsigned i, j;
 
-    if (!divide || !multiply || !fill) return 70;
     for (i = 0; i < ARRAYSIZE(dividends); ++i) {
         LARGE_INTEGER value;
         value.QuadPart = (LONGLONG)dividends[i];
         for (j = 0; j < ARRAYSIZE(divisors); ++j) {
-            ULONG old_rem = 0, new_rem = 0;
-            LARGE_INTEGER old_result = RtlExtendedLargeIntegerDivide(value, divisors[j], &old_rem);
-            LARGE_INTEGER new_result = divide(value, divisors[j], &new_rem);
-            if (old_result.QuadPart != new_result.QuadPart || old_rem != new_rem ||
-                divide(value, divisors[j], NULL).QuadPart != old_result.QuadPart) return 71;
+            ULONG remainder = 0;
+            ULONGLONG quotient = dividends[i] / divisors[j];
+            if ((ULONGLONG)RtlExtendedLargeIntegerDivide(value, divisors[j], &remainder).QuadPart != quotient ||
+                remainder != dividends[i] % divisors[j] ||
+                (ULONGLONG)RtlExtendedLargeIntegerDivide(value, divisors[j], NULL).QuadPart != quotient)
+                return 71;
         }
         for (j = 0; j < ARRAYSIZE(multipliers); ++j) {
-            if (RtlExtendedIntegerMultiply(value, multipliers[j]).QuadPart !=
-                multiply(value, multipliers[j]).QuadPart) return 72;
+            /* Unsigned arithmetic specifies the low 64 bits even on overflow. */
+            ULONGLONG product = dividends[i] * (ULONGLONG)multipliers[j];
+            if ((ULONGLONG)RtlExtendedIntegerMultiply(value, multipliers[j]).QuadPart != product)
+                return 72;
         }
     }
-    if (divide_fault(RtlExtendedLargeIntegerDivide) != EXCEPTION_INT_DIVIDE_BY_ZERO ||
-        divide_fault(divide) != EXCEPTION_INT_DIVIDE_BY_ZERO) return 73;
     for (i = 0; i < sizeof(ULONG); ++i) {
         for (j = 0; j <= 17; ++j) {
-            ULONG old_buffer[8], new_buffer[8];
-            memset(old_buffer, 0xa5, sizeof(old_buffer));
-            memset(new_buffer, 0xa5, sizeof(new_buffer));
-            RtlFillMemoryUlong((BYTE *)old_buffer + i, j, 0x12345678);
-            fill((BYTE *)new_buffer + i, j, 0x12345678);
-            if (memcmp(old_buffer, new_buffer, sizeof(old_buffer))) return 74;
+            BYTE buffer[32], expected[32];
+            ULONG pattern = 0x12345678;
+            unsigned k;
+            memset(buffer, 0xa5, sizeof(buffer));
+            memset(expected, 0xa5, sizeof(expected));
+            for (k = 0; k < j / sizeof(pattern); ++k)
+                memcpy(expected + i + k * sizeof(pattern), &pattern, sizeof(pattern));
+            RtlFillMemoryUlong(buffer + i, j, pattern);
+            if (memcmp(buffer, expected, sizeof(buffer)) ||
+                RtlCompareMemory(buffer, expected, sizeof(buffer)) != sizeof(buffer)) return 74;
+            expected[i + j] ^= 1;
+            if (RtlCompareMemory(buffer, expected, sizeof(buffer)) != i + j) return 75;
         }
     }
-    puts("PASS original and host RTL scalar behavior");
+    puts("PASS native RTL scalar behavior");
     return 0;
 }
 #endif
@@ -220,7 +205,7 @@ int main(void)
 
 
 #ifndef OPENNT_ENVIRONMENT_ONLY
-    result = compare_scalar_providers();
+    result = scalar_contract();
     if (result != 0) return result;
 
     dividend.HighPart = 1;

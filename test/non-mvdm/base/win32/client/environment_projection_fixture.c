@@ -6,6 +6,35 @@ BOOL BaseCreateVDMEnvironment(PWCHAR environment, ANSI_STRING *ansi,
     UNICODE_STRING *unicode);
 BOOL BaseDestroyVDMEnvironment(ANSI_STRING *ansi, UNICODE_STRING *unicode);
 
+/* RTL lengths are bytes. A short buffer includes the missing terminator
+ * in its required size, while successful results exclude it. */
+static int native_directory_contract(void)
+{
+    WCHAR saved[MAX_PATH], directory[MAX_PATH], path[MAX_PATH], expected[MAX_PATH];
+    WCHAR relative[] = L"?:rtl-path.tmp";
+    PWSTR part = NULL, expectedPart;
+    UNICODE_STRING target, original;
+    DWORD n = GetCurrentDirectoryW(ARRAYSIZE(saved), saved);
+    int result = 0;
+    if (!n || n >= ARRAYSIZE(saved)) return 12;
+    RtlInitUnicodeString(&original, saved);
+    n = GetWindowsDirectoryW(directory, ARRAYSIZE(directory));
+    if (!n || n >= ARRAYSIZE(directory) || directory[1] != L':') return 13;
+    RtlInitUnicodeString(&target, directory);
+    if (!NT_SUCCESS(RtlSetCurrentDirectory_U(&target))) return 14;
+    if (RtlGetCurrentDirectory_U(sizeof(path), path) != target.Length ||
+        memcmp(path, directory, target.MaximumLength)) result = 15;
+    relative[0] = directory[0];
+    n = GetFullPathNameW(relative, ARRAYSIZE(expected), expected, &expectedPart);
+    if (!n || n >= ARRAYSIZE(expected) || !expectedPart ||
+        RtlGetFullPathName_U(relative, sizeof(WCHAR), path, NULL) != (n + 1) * sizeof(WCHAR) ||
+        RtlGetFullPathName_U(relative, sizeof(path), path, &part) != n * sizeof(WCHAR) ||
+        part != path + (expectedPart - expected) ||
+        memcmp(path, expected, (n + 1) * sizeof(WCHAR))) result = 16;
+    if (!NT_SUCCESS(RtlSetCurrentDirectory_U(&original))) return 17;
+    return result;
+}
+
 int main(void)
 {
     LPWCH current;
@@ -51,5 +80,5 @@ int main(void)
     SetLastError(ERROR_SUCCESS);
     if (BaseCreateVDMEnvironment(NULL, NULL, &explicitUnicode) ||
         GetLastError() != ERROR_INVALID_PARAMETER) return 11;
-    return ok ? 0 : 6;
+    return ok ? native_directory_contract() : 6;
 }
