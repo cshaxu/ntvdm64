@@ -1,7 +1,7 @@
 # run16
 
 `main.c` is the public CreateProcess-shaped launcher. It discovers the image,
-calls the selected original classifier, and starts/submits and waits for its
+calls system GetBinaryTypeW, and starts/submits and waits for its
 direct target. It does not own Console/Window presentation, input pumps,
 hidden Console helpers, a guest executor or BaseSrv DOS/WOW record policy.
 

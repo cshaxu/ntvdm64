@@ -149,10 +149,8 @@ worker_unit("obj/opennt-xactsrv/auxdata.obj" "${NTVDM_REPO}/src/non-mvdm/ds/neta
 worker_unit("obj/opennt-xactsrv/parmnum.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/rap/parmnum.c" "${profile_32}")
 worker_unit("obj/opennt-base-vdm/vdm.obj" "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c" "${profile_30} /DOPENNT_BASE_CLIENT_VDM_ENVIRONMENT")
 worker_unit("obj/opennt-base-client/client.obj" "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c" "${profile_33}")
-worker_unit("obj/opennt-base-client/classifier.obj" "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c" "${profile_34}")
-worker_unit("obj/opennt-base-client/capture.obj" "${NTVDM_REPO}/src/non-mvdm/base/ntdll/csrutil.c" "${profile_35}")
 worker_archive("opennt-base-client.lib"
-  "obj/opennt-base-client/client.obj" "obj/opennt-base-client/classifier.obj" "obj/opennt-base-client/capture.obj")
+  "obj/opennt-base-client/client.obj")
 worker_unit("obj/opennt-base-server/srvvdm.obj" "${NTVDM_REPO}/src/non-mvdm/base/win32/server/srvvdm.c" "${profile_36}")
 worker_unit("obj/opennt-base-server/exports.obj" "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/server/exports.c" "${profile_37}")
 worker_archive("opennt-base-server.lib"
@@ -178,13 +176,13 @@ worker_unit("obj/opennt-base-bindings/registry.obj" "${NTVDM_REPO}/src/compat/ba
 worker_unit("obj/opennt-base-bindings/reservation.obj" "${NTVDM_REPO}/src/ntsrv-exe/opennt/source/base_reservation.c" "${profile_40}")
 worker_unit("obj/opennt-base-bindings/request.obj" "${NTVDM_REPO}/src/compat/base_request.c" "${profile_22}")
 worker_unit("obj/opennt-base-bindings/config.obj" "${NTVDM_REPO}/src/compat/base_vdm_config.c" "${profile_22}")
-worker_unit("obj/opennt-base-bindings/capture-heap.obj" "${NTVDM_REPO}/src/compat/base_capture_heap.c" "${profile_22}")
+worker_unit("obj/opennt-base-bindings/capture.obj" "${NTVDM_REPO}/src/compat/base_capture.c" "${profile_22}")
 worker_unit("obj/opennt-base-bindings/process.obj" "${NTVDM_REPO}/src/compat/base_console_handle.c" "${profile_22}")
 worker_unit("obj/opennt-base-bindings/interactive.obj" "${NTVDM_REPO}/src/compat/base_interactive.c" "${profile_22}")
 worker_unit("obj/opennt-base-bindings/classifier-path.obj" "${NTVDM_REPO}/src/compat/base_classifier_path.c" "${profile_22}")
 worker_unit("obj/opennt-base-bindings/config-command.obj" "${CMAKE_BINARY_DIR}/generated/base_vdm_config.c" "${profile_37}" "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c")
 worker_archive("common-base-srv-bindings.lib"
-  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/values.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/opennt-base-bindings/config.obj" "obj/opennt-base-bindings/capture-heap.obj" "obj/opennt-base-bindings/process.obj" "obj/opennt-base-bindings/classifier-path.obj" "obj/opennt-base-bindings/config-command.obj" "obj/common/native_image.obj")
+  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/values.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/opennt-base-bindings/config.obj" "obj/opennt-base-bindings/capture.obj" "obj/opennt-base-bindings/process.obj" "obj/opennt-base-bindings/classifier-path.obj" "obj/opennt-base-bindings/config-command.obj" "obj/common/native_image.obj")
 worker_archive("opennt-base-bindings.lib"
   "obj/opennt-base-bindings/service.obj" "obj/opennt-base-bindings/service-core.obj" "obj/opennt-base-bindings/worker-registry.obj" "obj/opennt-base-bindings/frontend-registry.obj" "obj/opennt-base-bindings/native-commands.obj" "obj/opennt-base-bindings/service-lifecycle.obj" "obj/opennt-base-bindings/service-management.obj" "obj/opennt-base-bindings/task-observation.obj" "obj/opennt-base-bindings/worker-spawn.obj" "obj/opennt-base-bindings/dispatch.obj" "obj/opennt-base-bindings/resources.obj" "obj/opennt-base-bindings/resource-scope.obj" "obj/opennt-base-bindings/waits.obj" "obj/opennt-base-bindings/registry.obj" "obj/opennt-base-bindings/reservation.obj" "obj/opennt-base-bindings/request.obj" "obj/opennt-base-bindings/interactive.obj")
 worker_unit("obj/broker-transport/rpc_security.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/rpc_security.c" "${profile_41}")
@@ -214,15 +212,14 @@ worker_unit("obj/tests/base_reservation_test.obj" "${NTVDM_REPO}/test/ntsrv-exe/
 worker_link("basesrv-reservation-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/base_reservation_test.obj" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_unit("obj/tests/base_service_reservation_test.obj" "${NTVDM_REPO}/test/integration/ntsrv/base_service_reservation_test.c" "${profile_44}")
-worker_unit("obj/tests/original_classifier.obj" "${NTVDM_REPO}/test/non-mvdm/base/win32/client/original_classifier.c" "${profile_44}")
-worker_link("original-classifier-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/original_classifier.obj" "obj/run16/support.obj"
-    "obj/opennt-base-client/classifier.obj" "obj/opennt-base-bindings/classifier-path.obj"
-    "obj/compat/rtl_status.obj")
+worker_unit("obj/tests/system_classifier.obj" "${NTVDM_REPO}/test/nthook-dll/system_classifier.c" "${profile_61}")
+worker_link("system-classifier-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
+  INPUTS "obj/tests/system_classifier.obj" "obj/nthook32/classification.obj" "obj/common/native_image.obj")
+worker_unit("obj/tests/capture_real.obj" "${NTVDM_REPO}/src/compat/base_capture.c" "${profile_22} /DNtvdmAllocateCaptureBuffer=TestRealAllocateCaptureBuffer /DNtvdmFreeCaptureBuffer=TestRealFreeCaptureBuffer")
 worker_unit("obj/tests/original_server_lifecycle.obj" "${NTVDM_REPO}/test/integration/broker/original_server_lifecycle.c" "${profile_44}")
 worker_link("original-server-lifecycle-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/original_server_lifecycle.obj" "obj/run16/support.obj" "opennt-base-server.lib" "opennt-base-client.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "compat-rtl-status.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
-worker_group("broker-original-fixtures" "original-classifier-test.exe" "original-server-lifecycle-test.exe")
+  INPUTS "obj/tests/original_server_lifecycle.obj" "obj/tests/capture_real.obj" "obj/run16/support.obj" "opennt-base-server.lib" "opennt-base-client.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "compat-rtl-status.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
+worker_group("broker-original-fixtures" "system-classifier-test.exe" "original-server-lifecycle-test.exe")
 worker_unit("obj/tests/base_service_fixture.obj" "${NTVDM_REPO}/test/integration/ntsrv/base_service_fixture.c" "${profile_44}")
 worker_link("basesrv-service-reservation-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/base_service_reservation_test.obj" "obj/tests/base_service_fixture.obj" "obj/run16/support.obj" "opennt-base-server.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "compat-rtl-status.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
@@ -600,9 +597,9 @@ worker_unit("obj/worker/stub.obj" "obj/basesrv/service_c.c" "${profile_49}" "obj
 worker_unit("obj/monitor/main.obj" "${NTVDM_REPO}/src/ntmon-exe/main.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/monitor/stub.obj" "obj/basesrv/service_c.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/monitor/trace_view.obj" "${NTVDM_REPO}/src/ntmon-exe/trace_view.c" "${profile_49}")
-worker_unit("obj/tests/native_capture.obj" "${NTVDM_REPO}/test/non-mvdm/base/ntdll/native_capture_test.c" "${profile_69}")
+worker_unit("obj/tests/native_capture.obj" "${NTVDM_REPO}/test/compat/native_capture_test.c" "${profile_69}")
 worker_link("native-capture-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/native_capture.obj" "obj/opennt-base-client/capture.obj" "obj/opennt-base-bindings/capture-heap.obj" "obj/run16/support.obj")
+  INPUTS "obj/tests/native_capture.obj" "obj/opennt-base-bindings/capture.obj" "obj/run16/support.obj")
 worker_unit("obj/tests/monitor_session.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_session_test.c" "${profile_49}")
 worker_link("monitor-session-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/monitor_session.obj")

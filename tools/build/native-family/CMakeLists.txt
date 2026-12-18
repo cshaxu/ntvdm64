@@ -51,8 +51,7 @@ function(family_unit output source flags)
   set(original_allowed "")
   if(NTVDM_COMPONENT STREQUAL "launcher")
     list(APPEND original_allowed
-      "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c"
-      "${NTVDM_REPO}/src/non-mvdm/base/ntdll/csrutil.c")
+      "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c")
   elseif(NTVDM_COMPONENT STREQUAL "service")
     list(APPEND original_allowed
       "${NTVDM_REPO}/src/non-mvdm/base/win32/server/srvvdm.c"

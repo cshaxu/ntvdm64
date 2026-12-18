@@ -35,9 +35,8 @@ set(sources
   src/lib-win32/process-hook/minhook/src/hde/hde64.c
   src/lib-win32/process-image/native_image.c src/lib-win32/process-image/image.c
   src/lib-win32/handle/duplicate.c src/lib-win32/file/identity.c
-  src/nthook-dll/hook_classification.c src/non-mvdm/base/win32/client/vdm.c
-  src/compat/base_classifier_path.c src/compat/opennt_support_rtl.c
-  src/compat/rtl_status.c src/lib-win32/rpc/local_binding.c
+  src/nthook-dll/hook_classification.c
+  src/lib-win32/rpc/local_binding.c
   src/common/rpc/management.c src/common/base_srv/scope.c)
 set(outer_includes "${rpc}" "${NTVDM_REPO}/src"
   "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc")
@@ -58,9 +57,6 @@ foreach(source IN LISTS sources)
   elseif(NOT source MATCHES "^src/compat/")
     target_include_directories(${unit} PRIVATE ${outer_includes})
     add_dependencies(${unit} hook-rpc)
-  endif()
-  if(source STREQUAL "src/non-mvdm/base/win32/client/vdm.c")
-    target_compile_definitions(${unit} PRIVATE OPENNT_BASE_CLIENT_CLASSIFIER)
   endif()
   list(APPEND objects "$<TARGET_OBJECTS:${unit}>")
   if(source STREQUAL "src/lib-win32/process-image/image.c")

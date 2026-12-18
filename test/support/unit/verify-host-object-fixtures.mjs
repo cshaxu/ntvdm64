@@ -158,7 +158,7 @@ Object.assign(profiles, {
     }])),
     'standalone-cleanup': {
         unitComponent: 'ntvdm-exe', arches: ['x86', 'x64'],
-        cases: [one('standalone-cleanup', ['STANDALONE-CLEANUP-PASS unbind-rejection dispose-rejection heap-rejection partial-start retry'],
+        cases: [one('standalone-cleanup', ['STANDALONE-CLEANUP-PASS unbind-rejection dispose-rejection partial-start retry'],
             { source: 'test/ntvdm-exe/softpc/standalone_cleanup_test.c' })],
         after: ['src/ntvdm-exe/softpc/mvdm_standalone_worker.c']
     },
@@ -219,10 +219,10 @@ Object.assign(profiles, {
     },
     'native-capture-unit': {
         productGraph: { x86: 'worker', x64: 'launcher' },
-        target: 'native-capture-test.exe', unitComponent: 'non-mvdm', arches: ['x86', 'x64'],
+        target: 'native-capture-test.exe', unitComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('native-capture-test', [/native capture bits=(32|64) checks=[1-9]\d* failures=0/],
-            { source: 'test/non-mvdm/base/ntdll/native_capture_test.c' })],
-        after: ['src/non-mvdm/base/ntdll/csrutil.c', 'src/compat/base_capture_heap.c']
+            { source: 'test/compat/native_capture_test.c' })],
+        after: ['src/compat/base_capture.c', 'src/compat/include/base_capture.h']
     },
     'rap-conversion-unit': {
         worker: true, target: 'rap-conversion-test.exe', unitComponent: 'non-mvdm',
@@ -970,10 +970,28 @@ Object.assign(profiles, {
         })],
         after: ['src/mvdm-host/softpc.new/host/inc/host_cpu.h']
     },
-    'original-classifier': {
-        worker: true, unitComponent: 'non-mvdm', target: 'original-classifier-test.exe',
-        cases: [one('original-classifier-test', ['PASS: original classifier guest formats'], {
-            copy: true, source: 'test/non-mvdm/base/win32/client/original_classifier.c',
+    'base-client-lifetime': {
+        worker: true, unitComponent: 'non-mvdm', target: 'original-server-lifecycle-test.exe',
+        cases: [one('original-server-lifecycle-test', [
+            'PASS: GetNextVDMCommand wait failure releases capture',
+            'PASS: original first-VDM, record/command/directory capacity'], {
+            shortCwd: true, source: 'test/integration/broker/original_server_lifecycle.c',
+            args: out => {
+                copyVerifiedGuestArchiveMembers(out, [
+                    ['WINNT/SYSTEM32/MEM.EXE', 'MEM.EXE'],
+                    ['WINNT/WRITE.EXE', 'system32/WRITE.EXE'],
+                    ['WINNT/SYSTEM32/KRNL386.EXE', 'system32/KRNL386.exe']
+                ]);
+                return [];
+            }
+        })],
+        after: ['src/non-mvdm/base/win32/client/vdm.c', 'src/compat/base_capture.c']
+    },
+    'system-classifier': {
+        productGraph: { x86: 'worker', x64: 'launcher' }, arches: ['x86', 'x64'],
+        unitComponent: 'nthook-dll', target: 'system-classifier-test.exe',
+        cases: [one('system-classifier-test', ['PASS: system classifier guest formats'], {
+            copy: true, source: 'test/nthook-dll/system_classifier.c',
             args: out => {
                 for (const suffix of ['COM', 'pif', 'exe', 'bin']) {
                     fs.writeFileSync(path.join(out, 'suffix.' + suffix), Buffer.alloc(64, 65));
@@ -986,7 +1004,7 @@ Object.assign(profiles, {
                 ]).map(item => item.path);
             }
         })],
-        after: ['src/non-mvdm/base/win32/client/vdm.c', 'src/compat/opennt_support_rtl.c',
+        after: ['src/nthook-dll/hook_classification.c',
             'assets/winnt.zip', 'assets/winnt-guest-manifest.json']
     },
     'keyboard-contracts': {
@@ -1168,10 +1186,17 @@ async function runSuite({name, profile, arch, separate, frozen}, root) {
         const label = item.name ?? item.image;
         const stdout = path.join(out, label + '.stdout.txt');
         const stderr = path.join(out, label + '.stderr.txt');
-        const args = item.args?.(out) ?? [];
+        // BaseCheckVDM accepts a DOS cwd of at most 64 bytes. Keep logs in out.
+        const cwd = item.shortCwd ? fs.mkdtempSync('O:/tmp/bc') : out;
+        let result;
         const begin = performance.now();
-        const result = await runOwned(image, args, { cwd: out, stdout, stderr,
-            timeout: item.timeout ?? profile.timeout ?? 10000, env: { ...process.env, ...profile.env, ...(item.localTemp ? { TEMP: out, TMP: out } : {}) } });
+        try {
+            const args = item.args?.(cwd) ?? [];
+            result = await runOwned(image, args, { cwd, stdout, stderr,
+                timeout: item.timeout ?? profile.timeout ?? 10000, env: { ...process.env, ...profile.env, ...(item.localTemp ? { TEMP: out, TMP: out } : {}) } });
+        } finally {
+            if (item.shortCwd) fs.rmSync(cwd, { recursive: true });
+        }
         const timing = { suite: name, case: label, architecture: arch, component: component(profile, item),
             elapsedMs: duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
         timings.cases.push(timing);

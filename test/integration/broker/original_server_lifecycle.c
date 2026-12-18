@@ -10,7 +10,7 @@
 #pragma pop_macro("NTSYSAPI")
 #include <base_config.h>
 #include "compat/include/base_process.h"
-#include "compat/include/base_capture_heap.h"
+#include "compat/include/base_capture.h"
 extern const OPENNT_BASE_PROCESS_PROVIDER BaseProcessProvider;
 #include <base_server.h>
 #include <base_dispatch.h>
@@ -162,22 +162,32 @@ BOOL BaseCheckForVDM(HANDLE, LPDWORD);
 BOOL BaseCheckVDM(ULONG, PCWCH, PCWCH, PCWCH, ANSI_STRING *, PBASE_API_MSG, PULONG, DWORD, LPSTARTUPINFOW);
 extern PFNNOTIFYPROCESSCREATE UserNotifyProcessCreate;
 
-/* Test dispatch only; original capture routines use a real private heap. */
-PVOID CsrPortHeap;
-#define captures capture_blocks()
+/* Count only the fixture's captures. The renamed functions are the real allocator. */
+PCSR_CAPTURE_HEADER NTAPI TestRealAllocateCaptureBuffer(ULONG,ULONG);
+VOID NTAPI TestRealFreeCaptureBuffer(PCSR_CAPTURE_HEADER);
+static ULONG captures;
+static BOOL failCapture;
+static HANDLE deniedWait;
+PCSR_CAPTURE_HEADER NTAPI CsrAllocateCaptureBuffer(ULONG pointers,ULONG size)
+{
+    PCSR_CAPTURE_HEADER capture;
+    if (failCapture) {
+        failCapture=FALSE;
+        return NULL;
+    }
+    capture=TestRealAllocateCaptureBuffer(pointers,size);
+    if(capture) ++captures;
+    return capture;
+}
+VOID NTAPI CsrFreeCaptureBuffer(PCSR_CAPTURE_HEADER capture)
+{
+    TestRealFreeCaptureBuffer(capture);
+    --captures;
+}
 static ULONG launchCalls;
 static HANDLE enqueueGate, queuedParent;
 static ULONG retryCalls, retryExit;
 static ULONG enqueueStatus;
-static ULONG capture_blocks(void)
-{
-    PROCESS_HEAP_ENTRY entry={0};
-    ULONG count=0;
-    if(!HeapLock(CsrPortHeap)) return MAXULONG;
-    while(HeapWalk(CsrPortHeap,&entry)) if(entry.wFlags & PROCESS_HEAP_ENTRY_BUSY) ++count;
-    HeapUnlock(CsrPortHeap);
-    return count;
-}
 static BOOL scalar_roundtrip(PBASE_API_MSG message, uint32_t operation)
 {
     unsigned char values[sizeof(broker_vdm_check_values)], zero[sizeof(values)]={0};
@@ -275,7 +285,11 @@ NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, PCSR_CAPTURE_HEAD
     BASE_GET_NEXT_VDM_COMMAND_MSG savedGet;
     OPENNT_BASE_GET_COMMAND getCommand={0};
     unsigned char getRequest[112+16*BROKER_VDM_PAYLOAD_FIELDS];
-    (void)capture;
+    if (deniedWait && number==CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand)) {
+        if (!capture || captures!=1) return STATUS_INVALID_PARAMETER;
+        ((PBASE_API_MSG)message)->u.GetNextVDMCommand.WaitObjectForVDM=deniedWait;
+        return STATUS_SUCCESS;
+    }
     message->CaptureBuffer=NULL; /* The decoder builds a server-local message. */
     if (!scalar_negatives()) return STATUS_INVALID_PARAMETER;
     if (number==CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepUpdateVDMEntry)) {
@@ -803,6 +817,18 @@ static int check_stream_delivery(void)
     return 0;
 }
 
+/* Handle checking may raise instead of returning ERROR_INVALID_HANDLE. */
+static BOOL closed_handle(HANDLE handle)
+{
+    DWORD flags;
+    __try {
+        return !GetHandleInformation(handle,&flags) && GetLastError()==ERROR_INVALID_HANDLE;
+    } __except(GetExceptionCode()==STATUS_INVALID_HANDLE ?
+               EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
+        return TRUE;
+    }
+}
+
 int main(int argc, char **argv)
 {
     BASE_API_MSG m;
@@ -837,6 +863,25 @@ int main(int argc, char **argv)
     CHECK(WideCharToMultiByte(CP_ACP,0,kernelExe,-1,kernelBase,sizeof(kernelBase),NULL,NULL)>0);
     kernelBase[strlen(kernelBase)-4]=0;
     BaseSrvHeap = GetProcessHeap();
+    {
+        ZeroMemory(&clientInfo,sizeof(clientInfo));
+        clientInfo.VDMState=ASKING_FOR_FIRST_COMMAND;
+        clientInfo.CmdLine=output;
+        clientInfo.CmdSize=sizeof(output);
+        failCapture=TRUE;
+        CHECK(!GetNextVDMCommand(&clientInfo));
+        CHECK(GetLastError()==ERROR_NOT_ENOUGH_MEMORY && !failCapture && !captures);
+        /* An event without SYNCHRONIZE forces the real NT wait to fail. */
+        HANDLE event=CreateEventW(NULL,TRUE,TRUE,NULL);
+        CHECK(event && DuplicateHandle(GetCurrentProcess(),event,GetCurrentProcess(),
+                                       &deniedWait,EVENT_MODIFY_STATE,FALSE,0));
+        CHECK(!GetNextVDMCommand(&clientInfo));
+        CHECK(GetLastError()==ERROR_ACCESS_DENIED);
+        CHECK(captures==0);
+        CHECK(CloseHandle(deniedWait) && CloseHandle(event));
+        deniedWait=NULL;
+        puts("PASS: GetNextVDMCommand wait failure releases capture");
+    }
     CHECK(!check_update_envelopes());
     CHECK(!get_request_envelope());
     {
@@ -879,8 +924,6 @@ int main(int argc, char **argv)
         CHECK(OpenNtBaseBindVdmConfig(NULL)==&config);
         puts("PASS: original DOS/WOW worker command construction, package path spaces, session ID and config rejection");
     }
-    CsrPortHeap=HeapCreate(0,0,0);
-    CHECK(CsrPortHeap!=NULL && captures==0);
     {
         PCSR_CAPTURE_HEADER capture=CsrAllocateCaptureBuffer(3, 5);
         PVOID first=NULL,empty=(PVOID)1,last=NULL;
@@ -888,10 +931,9 @@ int main(int argc, char **argv)
         CHECK(CsrAllocateMessagePointer(capture,1,&first)==4);
         CHECK(CsrAllocateMessagePointer(capture,0,&empty)==0 && empty==NULL);
         CHECK(CsrAllocateMessagePointer(capture,3,&last)==4 && (PCHAR)last==(PCHAR)first+4);
-        CHECK(capture->CountMessagePointers==3);
-        CHECK(capture->MessagePointerOffsets[0]==(ULONG)&first && capture->MessagePointerOffsets[1]==0);
-        CHECK(capture->MessagePointerOffsets[2]==(ULONG)&last);
-        CHECK(capture->FreeSpace<=(PCHAR)capture+capture->Length);
+        memset(first, 1, 1);
+        memset(last, 2, 3);
+        CHECK(*(BYTE *)first==1 && ((BYTE *)last)[2]==2);
         CsrFreeCaptureBuffer(capture);
         CHECK(captures==0 && CsrAllocateCaptureBuffer(1, MAXLONG)==NULL && captures==0);
     }
@@ -924,16 +966,16 @@ int main(int argc, char **argv)
         record.hWaitForParentDup=server;record.hWaitForParent=client;
         BaseSrvClosePairWaitHandles(&record);
         CHECK(!record.hWaitForParentDup && !record.hWaitForParent && !wait.local_event && target.closes==1);
-        CHECK(!GetHandleInformation(server,&flags));
+        CHECK(closed_handle(server));
         wait.context=&failed;wait.deliver=reject_wait_target;
         CHECK(BaseSrvCreatePairWaitHandles(&server,&client)==(ULONG)STATUS_ACCESS_DENIED);
-        CHECK(failed && !wait.local_event && !GetHandleInformation(failed,&flags));
+        CHECK(failed && !wait.local_event && closed_handle(failed));
         wait.deliver=NULL;
         CHECK(BaseSrvCreatePairWaitHandles(&server,&client)==0xc00000bbUL);
-        CHECK(!wait.local_event && !GetHandleInformation(server,&flags));
+        CHECK(!wait.local_event && closed_handle(server));
         wait.deliver=accept_wait_target;wait.context=&target;wait.target_process=(HANDLE)1;
         CHECK(BaseSrvCreatePairWaitHandles(&server,&client)==0xc00000bbUL);
-        CHECK(!wait.local_event && !GetHandleInformation(server,&flags));
+        CHECK(!wait.local_event && closed_handle(server));
         CHECK(OpenNtBaseBindResources(NULL)==&resources);
         broker_vdm_receipts_drain(&target.receipts);
         puts("PASS: original wait pair retains notification semantics, non-inheritance, original close and failed-delivery cleanup");
@@ -1062,12 +1104,11 @@ int main(int argc, char **argv)
         resource_failure_test test={0};
         OPENNT_BASE_RESOURCE_BINDING binding={&test,reject_delivery,close_failed_delivery};
         HANDLE server=NULL,client=NULL;
-        DWORD flags;
         CHECK(OpenNtBaseBindResources(&binding)==NULL);
         CHECK(BaseSrvCreatePairWaitHandles(&server,&client)==(ULONG)STATUS_ACCESS_DENIED);
         CHECK(OpenNtBaseBindResources(NULL)==&binding);
         CHECK(test.duplicated==1 && test.closed==1 && client==NULL);
-        CHECK(!GetHandleInformation(test.event,&flags) && GetLastError()==ERROR_INVALID_HANDLE);
+        CHECK(closed_handle(test.event));
         puts("PASS: original pair-wait delivery failure closes the created server event synchronously");
     }
     {
@@ -1293,8 +1334,7 @@ int main(int argc, char **argv)
     ExitVDM(FALSE,0);
     CHECK(WaitForSingleObject(queuedParent,0) == WAIT_OBJECT_0);
     CloseHandle(queuedParent);
-    { DWORD handleFlags;
-      CHECK(!GetHandleInformation(workerWait,&handleFlags) && GetLastError() == ERROR_INVALID_HANDLE); }
+    CHECK(closed_handle(workerWait));
     CHECK(BaseSrvGetConsoleRecord((HANDLE)1,&record) == (ULONG)STATUS_INVALID_PARAMETER);
     CHECK(BaseSrvExitDOSTask(&m.u.ExitVDM) == (ULONG)STATUS_INVALID_PARAMETER);
     CHECK(BaseSrvIsFirstVDM((PCSR_API_MSG)&m,&reply) == 0 && !m.u.IsFirstVDM.FirstVDM);
@@ -1347,18 +1387,11 @@ int main(int argc, char **argv)
         launch.lpReserved=NULL;
         ExitVDM(FALSE,0);
         before=launchCalls;
-        HANDLE normalHeap=CsrPortHeap;
-        HANDLE exhaustedHeap=HeapCreate(0,4096,4096);
-        ULONG allocations=0;
-        CHECK(exhaustedHeap!=NULL);
-        while(allocations<4096 && HeapAlloc(exhaustedHeap,0,128)) ++allocations;
-        CHECK(allocations<4096);
-        CsrPortHeap=exhaustedHeap;
+        failCapture=TRUE;
         ZeroMemory(&m,sizeof(m));
         CHECK(!BaseCheckVDM(BINARY_TYPE_DOS,dosApp,L"MEM.EXE",workingDirectory,&env,&m,&task,0,&launch));
         CHECK(GetLastError()==ERROR_NOT_ENOUGH_MEMORY && launchCalls==before);
-        CsrPortHeap=normalHeap;
-        CHECK(captures==0 && HeapDestroy(exhaustedHeap));
+        CHECK(!failCapture && captures==0);
         CHECK(!BaseCheckVDM(BINARY_TYPE_DOS,dosApp,L"MEM.EXE",workingDirectory,NULL,&m,&task,0,&launch));
         CHECK(GetLastError()==ERROR_INVALID_PARAMETER && captures==0 && launchCalls==before);
         puts("PASS: original BaseCheckVDM command/environment/startup capture, server ownership and allocation failure");
@@ -1468,7 +1501,7 @@ int main(int argc, char **argv)
     CHECK(OpenNtBaseServerRequestThread()==NULL);
     puts("PASS: request-thread isolation, nested restoration and explicit unbind");
     CHECK(registry_finish()==0);
-    CHECK(captures==0 && HeapDestroy(CsrPortHeap));
+    CHECK(captures==0);
     puts("PASS: original first-VDM, record/command/directory capacity, dispatch/completion, parent/worker events, reentry, empty-WOW, cleanup");
     return 0;
 }

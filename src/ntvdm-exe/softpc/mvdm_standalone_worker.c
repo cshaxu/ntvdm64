@@ -17,7 +17,6 @@ extern void (*BIOS[])(void);
 #include "compat/include/system_root.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "compat/include/console_io.h"
-#include "compat/include/base_capture_heap.h"
 #include "mvdm_dpmi_binding.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
 #include "mvdm_softpc_guest_memory.h"
@@ -149,7 +148,6 @@ static int mvdm_standalone_worker_cleanup(int result)
     if (worker_session_initialized && !session_dispose_with_reason(&worker_session,
             &dispose_reason, ntvdm_console_client_end)) return ERROR_BUSY;
     worker_session_initialized=FALSE;
-    if (!opennt_base_capture_heap_end()) return ERROR_BUSY;
     compat_guest_fs_bind(NULL);
     compat_guest_fs_open_provider(NULL);
     compat_guest_drives_close(worker_guest_drives);
@@ -180,9 +178,6 @@ static DWORD mvdm_standalone_worker_begin(void)
         error=GetLastError(); goto fail;
     }
     worker_ccpu_wait=TRUE;
-    if (!opennt_base_capture_heap_begin()) {
-        error=ERROR_NOT_ENOUGH_MEMORY; goto fail;
-    }
     if (!app_package_layout_set_process_media_roots(&worker_session) ||
         !app_package_layout_validate_command_configuration_root(&worker_session)) {
         error=ERROR_BAD_PATHNAME; goto fail;

@@ -28,12 +28,6 @@ BaseGetVdmConfigInfo(
     OUT PULONG VdmSize
     );
 
-ULONG
-BaseIsDosApplication(
-    IN PUNICODE_STRING PathName,
-    IN NTSTATUS Status
-    );
-
 BOOL
 BaseUpdateVDMEntry(
     IN ULONG UpdateIndex,

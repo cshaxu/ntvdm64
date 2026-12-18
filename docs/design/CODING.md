@@ -87,7 +87,7 @@ islands. Original execution and mirror-minimality remain binding; see the
 Run16 and the application discovery tests select the same
 lib-win32/process-image/application_search.c. Run16 searches CWD then PATH
 in COM/EXE/BAT/PIF order. NTHook handles the two CreateProcess arguments
-in create_process.c. Both retain the original OpenNT classifier.
+in create_process.c. Both use system GetBinaryTypeW on the resolved file.
 
 `common/system_root.[ch]` owns only checked actual-EXE directory derivation,
 bounded relative joins and loss-checked ANSI conversion. Its separately

@@ -9,20 +9,20 @@
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S8, Ordinary. |
-| Admission And Approval | S7 accepted. Parallel P1 audit approved. |
+| Admission And Approval | Owner approved parallel P2-P6 including C1 edits and OS/2 classification drift. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Explain modern replacements and necessary retentions. |
+| Original Owner Request | Use modern Windows first. Minimize C1 and Compat. |
 | Objective | Separate OS services from VDM policy. |
-| Non-goals | No code or package changes. |
-| Reference Baseline | b7968fbff, S6 product. |
+| Non-goals | No RPC redesign or guest changes. |
+| Reference Baseline | d53712c70, S6 product. |
 | Files And ABI Surface | vdm.c, csrutil.c, Compat and Base RPC. |
 | Applicable Rules | Execution, source policy, T501 limits and repository rules. |
-| Verification | Source, maps, API review and docs gate. |
-| Expected Markers | [P1 audit](../etc/evidence/t501-s8.md). |
+| Verification | from-B Large t501s8p6c passed. Owner review pending. |
+| Expected Markers | [P1-P6](../etc/evidence/t501-s8.md). |
 | Asset Needs | Local build evidence and API documentation. |
 | Reporting Requirements | Static vs runtime results and both size metrics. |
-| Stop Conditions | Approval before implementation. |
-| Exit Criteria | Per-service decisions and test plan. |
+| Stop Conditions | Stop above T501 limits or on regression. |
+| Exit Criteria | Verified results, permanent tests, commit and push. |
 | Similar-Issue Sweep | Both widths, DOS/WOW and native routing, reply lifetime. |
 
 ## S7 Closure Record

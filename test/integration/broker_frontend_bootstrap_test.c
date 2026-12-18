@@ -17,7 +17,6 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/protocol/management.h"
 #include "lib-win32/rpc/local_binding.h"
 
-PVOID CsrPortHeap;
 /* Adversarial peers still need a complete coherent package: RPC identity is
  * validated before the broker or its test replacement can bind. */
 static BOOL copy_package_siblings(PCWSTR source,PCWSTR destination)
@@ -40,7 +39,6 @@ static int identity_role(PCWSTR label)
     if(!GetEnvironmentVariableW(L"NTVDM_FRONTEND_CAPABILITY",text,64))return 70;
     capability=(HANDLE)(UINT_PTR)wcstoul(text,&end,16);
     if(!capability || *end)return 71;
-    CsrPortHeap=HeapCreate(0,0,0);if(!CsrPortHeap)return 72;
     error=OpenNtBaseClientConnectCurrent();
     if(!error)error=OpenNtBaseClientRetainFrontendRoot(capability,&owner,&generation);
     if(!error) {
@@ -49,7 +47,7 @@ static int identity_role(PCWSTR label)
         else printf("FRONTEND-%ls=%lu\n",label,pid);
     }
     if(owner)CloseHandle(owner);
-    OpenNtBaseClientDisconnectCurrent();HeapDestroy(CsrPortHeap);CsrPortHeap=NULL;
+    OpenNtBaseClientDisconnectCurrent();
     return error ? 73 : 37;
 }
 static DWORD start_broker(PCWSTR image,PROCESS_INFORMATION *broker)
@@ -86,7 +84,6 @@ static int rejected_peer(HANDLE caller,HANDLE capability)
     if(DuplicateHandle(GetCurrentProcess(),probe,caller,&remote,SYNCHRONIZE,FALSE,0) ||
         GetLastError()!=ERROR_ACCESS_DENIED){CloseHandle(probe);return 81;}
     CloseHandle(probe);
-    CsrPortHeap=HeapCreate(0,0,0);if(!CsrPortHeap)return 82;
     error=OpenNtBaseClientConnectCurrent();
     if(!error && !wcscmp(mode,L"capability")) {
         probe=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -110,7 +107,7 @@ static int rejected_peer(HANDLE caller,HANDLE capability)
             error=ERROR_INVALID_DATA;
         }
     }
-    OpenNtBaseClientDisconnectCurrent();HeapDestroy(CsrPortHeap);CsrPortHeap=NULL;
+    OpenNtBaseClientDisconnectCurrent();
     CloseHandle(caller);CloseHandle(capability);return (int)error;
 }
 static int startup_failures(void)
@@ -133,7 +130,6 @@ static int startup_failures(void)
     wcscat_s(source,ARRAYSIZE(source),L"ntsrv.exe");
     swprintf_s(image,ARRAYSIZE(image),L"%ls\\ntsrv.exe",package);
     if(!CopyFileW(source,image,FALSE))return 84;
-    CsrPortHeap=HeapCreate(0,0,0);if(!CsrPortHeap)return 1;
     error=OpenNtBaseClientConnectCurrent();
     if(error!=RPC_S_SERVER_UNAVAILABLE){printf("FAIL existing broker/status=%lu\n",error);goto done;}
     for(i=0;i<ARRAYSIZE(modes);++i) {
@@ -157,7 +153,7 @@ static int startup_failures(void)
 done:
     stop_broker(&broker);SetEnvironmentVariableW(L"FRONTEND_TEST_REPLY",NULL);
     if(root)CloseHandle(root);if(cap)CloseHandle(cap);if(restored)CloseHandle(restored);
-    HeapDestroy(CsrPortHeap);CsrPortHeap=NULL;return failed;
+    return failed;
 }
 static DWORD parent_pid(DWORD pid)
 {
@@ -432,7 +428,6 @@ static int native_io_error(BOOL instances)
     slash=wcsrchr(source,L'\\');wcscpy_s(slash+1,ARRAYSIZE(source)-(size_t)(slash+1-source),L"ntsrv.exe");
     swprintf_s(image,ARRAYSIZE(image),L"%ls\\ntsrv.exe",directory);
     if(!CopyFileW(source,image,FALSE))return 84;
-    CsrPortHeap=HeapCreate(0,0,0);if(!CsrPortHeap)return 1;
     error=OpenNtBaseClientConnectCurrent();
     if(error!=RPC_S_SERVER_UNAVAILABLE)goto done;
     if(instances)SetEnvironmentVariableW(L"T477_FRONTEND_INSTANCE_FIXTURE",L"1");
@@ -460,7 +455,7 @@ done:
     if(root){if(WaitForSingleObject(root,10000)!=WAIT_OBJECT_0)failed=1;CloseHandle(root);}
     if(capability)CloseHandle(capability);if(restored)CloseHandle(restored);
     if(instances && !failed)puts("PASS actual RPC frontend identities and NTVDM VM host registry; handle reuse/retirement preserve sibling and backend completion");
-    HeapDestroy(CsrPortHeap);CsrPortHeap=NULL;return failed;
+    return failed;
 }
 int wmain(int argc,WCHAR **argv)
 {
@@ -475,7 +470,6 @@ int wmain(int argc,WCHAR **argv)
         (HANDLE)(UINT_PTR)wcstoul(argv[2],NULL,16),(HANDLE)(UINT_PTR)wcstoul(argv[3],NULL,16));
     if(argc==3 && !wcscmp(argv[1],L"--identity"))return identity_role(argv[2]);
     if(argc==2 && !wcscmp(argv[1],L"--startup-rejections"))return startup_failures();
-    CsrPortHeap=HeapCreate(0,0,0);if(!CsrPortHeap)return 1;
     error=OpenNtBaseClientConnectCurrent();
     if(error!=RPC_S_SERVER_UNAVAILABLE){printf("FAIL existing broker/status=%lu\n",error);goto done;}
     if(!GetModuleFileNameW(NULL,image,ARRAYSIZE(image)) || !(slash=wcsrchr(image,L'\\')))goto done;
@@ -586,5 +580,5 @@ done:
     if(worker){if(WaitForSingleObject(worker,5000)!=WAIT_OBJECT_0)TerminateProcess(worker,ERROR_CANCELLED);CloseHandle(worker);}
     if(capability)CloseHandle(capability);if(restored)CloseHandle(restored);
     if(fake)CloseHandle(fake);if(owner)CloseHandle(owner);
-    HeapDestroy(CsrPortHeap);return failed;
+    return failed;
 }

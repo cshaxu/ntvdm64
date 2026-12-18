@@ -78,53 +78,6 @@ CsrAllocateMessagePointer(
     );
 
 NTSYSAPI
-VOID
-NTAPI
-CsrCaptureMessageString(
-    IN OUT PCSR_CAPTURE_HEADER CaptureBuffer,
-    IN PCSTR String,
-    IN ULONG Length,
-    IN ULONG MaximumLength,
-    OUT PSTRING CapturedString
-    );
-
-NTSYSAPI
-VOID
-NTAPI
-CsrCaptureMessageUnicodeStringInPlace(
-    IN OUT PCSR_CAPTURE_HEADER CaptureBuffer,
-    IN OUT PUNICODE_STRING     String
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
-CsrCaptureMessageMultiUnicodeStringsInPlace(
-    IN OUT PCSR_CAPTURE_HEADER* InOutCaptureBuffer,
-    IN ULONG                    NumberOfStringsToCapture,
-    IN const PUNICODE_STRING*   StringsToCapture
-    );
-
-NTSYSAPI
-VOID
-NTAPI
-CsrProbeForWrite(
-    IN PVOID Address,
-    IN ULONG Length,
-    IN ULONG Alignment
-    );
-
-NTSYSAPI
-VOID
-NTAPI
-CsrProbeForRead(
-    IN PVOID Address,
-    IN ULONG Length,
-    IN ULONG Alignment
-    );
-
-
-NTSYSAPI
 NTSTATUS
 NTAPI
 CsrNewThread(

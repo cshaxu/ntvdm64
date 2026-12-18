@@ -1,10 +1,7 @@
 /* run16 is the public CreateProcess CLI composition, never a VDM worker.
- * Image classification and CheckVDM stay in their selected original OpenNT
- * owners. This entry owns executable discovery, broker startup, task
+ * Windows identifies the resolved image. XP owns CheckVDM. This entry owns executable discovery, broker startup, task
  * submission and broker receipt waits. NTSRV owns worker creation/rollback. */
 #include <nt.h>
-#include <base_classifier.h>
-#include "compat/include/base_capture_heap.h"
 #include <ntlpcapi.h>
 #include <ntcsrmsg.h>
 #include "non-mvdm/base/win32/inc/basemsg.h"
@@ -448,7 +445,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
     WCHAR shell_command[MAX_PATH + MAXIMUM_VDM_COMMAND_LENGTH + 8u];
     DWORD type, result = ERROR_INVALID_PARAMETER, binary = 0, comspec_bytes, native_type=0;
     BOOL initial_console_only;
-    BOOL capture_heap=FALSE;
     DWORD console_member;
     WCHAR directory_pair[2*MAX_PATH+2];
     PCWSTR caller_directory=take_command_directory(directory_pair,ARRAYSIZE(directory_pair));
@@ -529,12 +525,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
                 result=GetLastError();goto done;
             }
         }
-        if (!opennt_base_capture_heap_begin())
-        {
-            result = ERROR_NOT_ENOUGH_MEMORY;
-            goto done;
-        }
-        capture_heap=TRUE;
         result = connect_broker();
         if (!result)
         {
@@ -579,8 +569,6 @@ done:
     }
     run16_frontend_scope_end(frontend_scope);
     OpenNtBaseClientDisconnectCurrent();
-    if(capture_heap && !opennt_base_capture_heap_end() && !result)
-        result=ERROR_BUSY;
     run16_frontend_seed_release(&seed);
     win32_application_release(&target);
     return (int)result;

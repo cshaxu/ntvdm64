@@ -34,7 +34,6 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 
 /* BaseCheckForVDM shares its original client translation unit with
  * BaseCheckVDM, whose retained capture helpers require this local carrier. */
-PVOID CsrPortHeap;
 
 #define REQUIRE(value) do { if (!(value)) { \
     fprintf(stderr,"FAIL line %d\\n",__LINE__); return 1; } } while (0)

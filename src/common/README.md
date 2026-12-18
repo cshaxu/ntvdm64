@@ -14,8 +14,8 @@ across worker and DLL source boundaries. The existing worker session remains
 the only guest-memory and lease-context authority; no state is allocated here.
 
 `base_srv/` owns shared BaseSrv client, identity-scope and copied transport
-mechanisms. Its classifier-local architecture adapter preserves the original
-OS/2 NE rule for native consumers without changing other translation units.
+mechanisms. The XP-shaped client uses local Compat scratch storage.
+Only copied values enter the service protocol.
 NTSRV retains server-side authorization, task and lifecycle
 policy. `rpc/` remains a separate sibling for product-specific RPC calls. Generic
 local RPC and I/O mechanics are owned by `src/lib-win32/rpc` and `src/lib-win32/io`,
@@ -23,7 +23,7 @@ including final native file-path resolution.
 
 Run16 now links lib-win32/process-image/application_search directly.
 The CreateProcess hook has separate application and command inputs and
-uses its own legacy image selection before the original classifier.
+uses its own legacy image selection before calling Windows GetBinaryTypeW.
 
 T424 S7 owns this bounded static-library family. Both admitted protocol
 families and their selected shared mechanisms are production-wired; the

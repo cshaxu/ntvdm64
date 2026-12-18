@@ -15,7 +15,6 @@
 #include "common/protocol/management.h"
 #include "common/base_srv/base_rpc_client.h"
 
-PVOID CsrPortHeap;
 
 static BOOL dos_records(PCWSTR report, unsigned stage, PCWSTR phase)
 {
@@ -178,8 +177,6 @@ static DWORD identity(WCHAR kind, DWORD *pid, DWORD *generation)
         return ERROR_INVALID_HANDLE;
     capability = (HANDLE)(UINT_PTR)wcstoul(value, &end, 16);
     if (!capability || *end) return ERROR_INVALID_DATA;
-    CsrPortHeap = HeapCreate(0, 0, 0);
-    if (!CsrPortHeap) return GetLastError();
     error = OpenNtBaseClientConnectCurrent();
     if (!error) error = OpenNtBaseClientRetainFrontendRoot(capability, &owner, generation);
     if (!error) {
@@ -188,7 +185,7 @@ static DWORD identity(WCHAR kind, DWORD *pid, DWORD *generation)
     }
     if (owner) CloseHandle(owner);
     OpenNtBaseClientDisconnectCurrent();
-    HeapDestroy(CsrPortHeap); CsrPortHeap = NULL;
+
     return error;
 }
 

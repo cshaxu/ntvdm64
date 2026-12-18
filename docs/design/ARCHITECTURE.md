@@ -237,13 +237,12 @@ width freeze, not the32-bit CCPU40/guest execution profile. General
 run16/ntcon/ntmon x64 migration is a separate next candidate T at Queue head;
 it is neither active nor a prerequisite for dual native workers/Hooks.
 Shared libraries and RPC clients have per-consumer native ABI builds, while
-copied wire contracts remain shared/fixed-width. Audit actual pulled symbols:
-current NTCON/NTVWM maps select project Base bindings, not original BaseClient/
-RTL bodies; run16 and Hook32 do select the original classifier, which has a
-same-machine restriction. Audit native classification for both target widths
-without porting run16 or introducing a second discovery policy. Native-width
-ABI/classifier composition needed by Hook64 remains in T432; broader launcher
-BaseClient/RTL porting belongs to the queued migration.
+copied wire contracts remain shared/fixed-width. T501 S8 supersedes the initial
+classifier arrangement. Windows GetBinaryTypeW identifies resolved files
+for run16 and both hook widths. Command and DOS/WOW environment semantics
+remain in BaseClient. Compat reserves aligned scratch fields on the process
+heap. Common serializes copied fields for NTSRV without sending pointers or
+using system CSR transport.
 
 Ordinary native children retain real Windows creation handles, parent waits,
 exit codes and Console inheritance, without Run16 replacement or bitness-only
@@ -392,8 +391,7 @@ contains production search, real image selection and internal handoff proof.
 
 Run16 uses lib-win32/process-image/application_search directly.
 NTHook selects from the two CreateProcess fields in create_process.c.
-Both link the same
-selected original OpenNT binary classifier after discovery. The Hook must not
+Both call system GetBinaryTypeW after discovery. The Hook must not
 add an independent argv[0]/basename eligibility policy; its native creation,
 injection and legacy redirection remain caller-owned. Launcher syntax and
 batch/built-in shell fallback are not redefined by the shared search module.

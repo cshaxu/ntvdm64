@@ -2,7 +2,6 @@
 #include "ntvdm-exe/softpc/include/mvdm_standalone_worker.h"
 
 /* This executable has its own main and never starts a standalone worker. */
-PVOID CsrPortHeap;
 
 DWORD mvdm_standalone_worker_close_frontends(void)
 {

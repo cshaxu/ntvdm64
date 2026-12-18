@@ -2,6 +2,11 @@
 
 ## Current subset
 
+T501 S8 retires the XP binary classifier and csrutil.c. The system
+classifies resolved images. Local scratch storage belongs to Compat.
+The [Base client review](../../docs/etc/evidence/t501-s8.md) supersedes
+historical claims of a retained classifier and full CSR utility source.
+
 T501 S6 retires the unused SDK publishing templates, orphaned GUID
 headers, shadowed Console and mouse headers and the complete unshipped
 WinNLS system font selection. The [retirement ledger](../../docs/etc/evidence/t501-s6.md#retirement-ledger)
