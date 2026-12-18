@@ -33,7 +33,7 @@ Avoid duplicate backends, shadow state and generic forwarding layers.
    Compare DOS and Win95 MCI, audible tail, continuous auto-init playback,
    repeated device teardown and failure on both CPU profiles. Decide the
    single playback path only after comparing to the working package.
-3. **Urgent, admitted.** Reduce non-MVDM to the connected XP subset.
+3. Reduce non-MVDM to the connected XP subset.
    Remove dead units and inactive branches with their obsolete guards,
    placeholders and line compensation. Restore displaced implementations
    to original C1 owners and remove layering-only bindings. See the

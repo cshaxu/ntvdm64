@@ -2,28 +2,18 @@
 
 ## Current Work
 
-**Active: M0 T501 S3** — prune non-MVDM to the connected XP subset and restore service ownership.
+**No active M/T/S packet.** T501 S3 is closed.
+T501 remains open. [Host service plan](../proposals/proposal-mvdm-native-host-services-001.md).
+S4 has not been admitted.
 
-## Active Packet
+## S3 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T501 S3, Ordinary. Owner approved parallel P2–P5 work on branches, unused code and bindings with one delivery owner. |
-| Admission And Approval | Owner inserted this urgent cleanup after S2. Former steps 3–5 move to 4–6. |
-| Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | 删除 non-mvdm 所有未接入代码、无用条件分支和补偿行号，迁回原属该层的实现，清除仅为分层引入的回调和专用接口。mvdm-host 规则不变。 |
-| Objective | Remove all unused C1 code, including whole units and inactive arms. Restore displaced C1 implementations and remove redundant indirection with their consumers and build glue. |
-| Non-goals | No C2 or guest pruning, new runtime behavior, host API substitution, or removal of live configuration choices, external ABI contracts or load-only resources. |
-| Reference Baseline | 76d2eca69, [S1 inventory](../etc/evidence/t501-s1.md), S2 Large t501s2p4. Apply the owner-approved XP subset metric on both sides. |
-| Files And ABI Surface | src/non-mvdm, corresponding compat and consumer bindings, generated entry templates, builds, tests, provenance registers, rules and release manifests. Preserve exported behavior. |
-| Applicable Rules | Execution, source policy, architecture, coding and documentation. Owner supersedes mandatory placeholder and line retention for C1 only. |
-| Verification | Trace supported preprocessor, compile, link, runtime and test consumers. Verify x86/x64 and both CPU profiles, subset audit, boundary and documentation checks, delivery.cmd Large. |
-| Expected Markers | [S3 evidence](../etc/evidence/t501-s3.md) links removals and retained exceptions to owners, configurations, calls and tests. |
-| Asset Needs | Existing pinned originals and release graphs, owned build/t501-s3 and standard delivery roots. Review progress after 10 minutes without output. |
-| Reporting Requirements | Per P report C1 local groups/lines, omitted XP lines, actual files/text lines/bytes and changes, retired files and interfaces separately, C2 delta and test scope. |
-| Stop Conditions | Pause affected deletion on unresolved ownership or behavior change. Owner included the concurrent subset tooling and execution rule in the reviewed P1 commit. No new imports or unrelated service substitution. |
-| Exit Criteria | Every candidate resolved, no unconnected implementation or layering-only indirection, supported behavior and provenance verified, Large delivered, committed and pushed. |
-| Similar-Issue Sweep | Base client/server, RTL, USER, OLE, NetAPI/RAP, headers, templates, generation tools, resources, test-only providers and indirect calls. |
+Owner accepted [the connected XP subset](../etc/evidence/t501-s3.md).
+Delivery 5e6741ec9 is synchronized. Large t501s3p5c passed 40 gates
+and 1101 unit cases, including both CPU profiles. Both publications
+verified. C1 now has 190 points / 1112 lines (−171 / −291), 334 files
+(−11), 175582 text lines (−17975) and 5636570 bytes (−415060).
+C2 unchanged. This documentation-only closure reuses the same receipt.
 
 ## S2 Closure Record
 
