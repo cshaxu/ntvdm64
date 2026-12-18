@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T501 S6** — Retire unused non-MVDM inputs and release the legacy font selection.
+**Active: M0 T501 S6** — Unused inputs retired, Small delivered pending owner review.
 
 ## Active Packet
 
@@ -24,6 +24,15 @@
 | Stop Conditions | Stop on unexpected consumers, fallback changes or mirror drift. |
 | Exit Criteria | P5 requires Small for this owner-selected delivery. Keep S6 open for review. |
 | Similar-Issue Sweep | x86 and x64, both CPU profiles, tests, tools, generators, resource loading and same-name includes. |
+
+## S6 Delivery
+
+[Retirement and Small receipt](../etc/evidence/t501-s6.md#p5-small-receipt).
+e1be2a9e2, t501s6p5b passed 1102 unit runs with both publications verified.
+C1 now has 188 points / 1110 lines (-1 / -1), 279 files (-49),
+159400 lines (-11128) and 4961816 bytes (-531003). C2 unchanged.
+The original Small run rolled back on missing output parent, corrected
+in the Small entry point. No Large run or S7 admission.
 
 ## S5 Closure Record
 
