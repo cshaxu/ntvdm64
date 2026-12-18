@@ -55,31 +55,10 @@ BaseCheckVDM(
     LPSTARTUPINFOW lpStartupInfo
     );
 
-VOID
-BaseCloseStandardHandle(
-    IN PVDMINFO pVDMInfo
-    );
-
-BOOL
-BaseGetVDMKeyword(
-    LPWSTR  KeywordLine,
-    LPSTR   KeywordLineValue,
-    LPDWORD KeywordLineSize,
-    LPWSTR  KeywordSize,
-    LPDWORD VdmSize
-    );
-
 BOOL
 BaseCheckForVDM(
     IN HANDLE hProcess,
     OUT LPDWORD lpExitCode
-    );
-
-BOOL
-GetVDMConfigValue(
-    HANDLE hKey,
-    LPWSTR Keyword,
-    LPWSTR UnicodeBuffer
     );
 
 BOOL
@@ -100,29 +79,6 @@ BaseGetEnvNameType_U(
     DWORD   NameLength
 );
 
-
-LPCWSTR
-SkipPathTypeIndicator_U(
-    LPCWSTR Path
-    );
-
-BOOL
-FindLFNorSFN_U(
-    LPWSTR  Path,
-    LPWSTR* ppFirst,
-    LPWSTR* ppLast,
-    BOOL    FindLFN
-    );
-BOOL
-IsShortName_U(
-    LPCWSTR Name,
-    int     Length
-    );
-BOOL
-IsLongName_U(
-    LPCWSTR Name,
-    int     Length
-    );
 
 #define MAX_VDM_NESTING 8
 

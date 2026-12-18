@@ -22,6 +22,8 @@
     "wow-native-launch": ["private-desktop"],
     "wow-sol-options": ["private-desktop"],
     "unit-tests": [],
+    "library-boundary": [],
+    "wow-controls": ["private-desktop"],
     "console-input-batch": ["private-desktop"],
     "ntvdm-export-ordinals": [],
     "wow-frontiers": ["private-desktop"],

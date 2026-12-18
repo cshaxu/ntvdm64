@@ -47,13 +47,7 @@ Revision History:
 //
 // for move macros
 //
-#ifdef _MAC
-#ifndef _INC_STRING
 #include <string.h>
-#endif /* _INC_STRING */
-#else
-#include <string.h>
-#endif // _MAC
 
 // end_ntddk end_wdm end_winnt end_ntifs end_nthal
 
@@ -77,11 +71,6 @@ typedef struct _INVERTED_FUNCTION_TABLE_ENTRY {
     ULONG SizeOfImage;
     ULONG SizeOfTable;
 
-#if defined(_IA64_)
-
-    ULONG64 Gp;
-
-#endif
 
 } INVERTED_FUNCTION_TABLE_ENTRY, *PINVERTED_FUNCTION_TABLE_ENTRY;
 
@@ -162,7 +151,6 @@ RtlInitializeSListHead (
 NTSYSAPI
 PSLIST_ENTRY
 NTAPI
-#line 164
 RtlFirstEntrySList (
     IN const SLIST_HEADER *ListHead
     );
@@ -216,44 +204,6 @@ RtlInterlockedPushListSList (
 // The ASSERT macro has been updated to be an expression instead of a statement.
 //
 
-#if DBG
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
 #define ASSERT( exp )         ((void) 0)
 #define ASSERTMSG( msg, exp ) ((void) 0)
 
@@ -266,7 +216,6 @@ RtlInterlockedPushListSList (
 #define RTL_SOFT_VERIFY(_exp)         ((_exp) ? TRUE : FALSE)
 #define RTL_SOFT_VERIFYMSG(msg, _exp) ((_exp) ? TRUE : FALSE)
 
-#endif // DBG
 
 // end_ntddk end_wdm end_nthal end_ntifs end_ntndis
 
@@ -1932,34 +1881,6 @@ RtlTraceDatabaseUnlock (
 
 
 
-#if defined(_IA64_)
-
-VOID
-RtlCopyIa64FloatRegisterContext(
-    IN PFLOAT128 Destination,
-    IN PFLOAT128 Source,
-    IN ULONGLONG Length
-    );
-
-VOID
-RtlEmFpToIaFpContext (
-    IN PFLOAT128 ContextEM,
-    IN OUT PVOID iAFpArea
-    );
-
-VOID
-RtlIaFpToEmFpContext (
-    IN PVOID iAFpArea,
-    IN OUT PFLOAT128 ContextEM,
-    IN OUT PFLOAT128 FpWorkArea
-    );
-
-VOID
-RtlpCaptureRnats (
-   IN OUT PCONTEXT ContextRecord
-   );
-
-#endif // _IA64_
 
 //
 // Subroutines for dealing with Win32 ATOMs.  Used by kernel mode window
@@ -2431,17 +2352,10 @@ RtlUnicodeStringToInteger (
 //  String manipulation routines
 //
 
-#ifdef _NTSYSTEM_
-#error Unsupported excluded original configuration
-
-
-
-#else
 
 #define NLS_MB_CODE_PAGE_TAG (*NlsMbCodePageTag)
 #define NLS_MB_OEM_CODE_PAGE_TAG (*NlsMbOemCodePageTag)
 
-#endif // _NTSYSTEM_
 
 extern BOOLEAN NLS_MB_CODE_PAGE_TAG;     // TRUE -> Multibyte CP, FALSE -> Singlebyte
 extern BOOLEAN NLS_MB_OEM_CODE_PAGE_TAG; // TRUE -> Multibyte CP, FALSE -> Singlebyte
@@ -3354,14 +3268,6 @@ RtlDestroyEnvironment(
 NTSYSAPI
 NTSTATUS
 NTAPI
-RtlSetCurrentEnvironment(
-    PVOID Environment,
-    PVOID *PreviousEnvironment
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
 RtlSetEnvironmentVariable(
     PVOID *Environment,
     PUNICODE_STRING Name,
@@ -3716,7 +3622,6 @@ typedef struct _RTL_DRIVE_LETTER_CURDIR {
 #define RTL_MAX_DRIVE_LETTERS 32
 #define RTL_DRIVE_LETTER_VALID (USHORT)0x0001
 
-#line 3752
 
 //
 // Possible bit values for Flags field.
@@ -3878,7 +3783,6 @@ Return Value:
 
 {
     PIMAGE_NT_HEADERS NtHeaders = NULL;
-#ifndef _MAC
     if (Base != NULL && Base != (PVOID)-1) {
         __try {
             if ((((PIMAGE_DOS_HEADER)Base)->e_magic == IMAGE_DOS_SIGNATURE) &&
@@ -3893,7 +3797,6 @@ Return Value:
             NtHeaders = NULL;
         }
     }
-#endif //_MAC
     return NtHeaders;
 }
 #endif
@@ -4038,9 +3941,6 @@ RtlZeroMemory) (
 
 #endif
 
-#if !defined(MIDL_PASS)
-#line 4089
-#endif
 
 // end_ntndis end_winnt
 
@@ -4231,23 +4131,6 @@ DbgBreakPointWithStatus(
 #define DBG_STATUS_DEBUG_CONTROL    6
 #define DBG_STATUS_WORKER           7
 
-#if DBG
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
 
 #define KdPrint(_x_)
 // end_wdm
@@ -4263,7 +4146,6 @@ DbgBreakPointWithStatus(
 
 // begin_wdm
 
-#endif
 
 #ifndef _DBGNT_
 
@@ -6504,12 +6386,10 @@ RtlpNtMakeTemporaryKey(                                                //
 
 // begin_winnt
 
-#line 6558
 
 #define MESSAGE_RESOURCE_UNICODE 0x0001
 
 
-#line 6571
 
 // end_winnt
 
@@ -6568,9 +6448,6 @@ typedef struct _RTL_RXACT_LOG {
 //    UCHAR LogData[ ANYSIZE_ARRAY ]
 } RTL_RXACT_LOG, *PRTL_RXACT_LOG;
 
-#ifdef _MAC
-#pragma warning( disable : 4121)
-#endif
 
 typedef struct _RTL_RXACT_CONTEXT {
     HANDLE RootRegistryKey;
@@ -6580,9 +6457,6 @@ typedef struct _RTL_RXACT_CONTEXT {
 } RTL_RXACT_CONTEXT, *PRTL_RXACT_CONTEXT;
 
 
-#ifdef _MAC
-#pragma warning( default : 4121 )
-#endif
 
 
 NTSYSAPI
@@ -7075,7 +6949,6 @@ RtlCreateSystemVolumeInformationFolder(
 
 // begin_winnt begin_ntddk begin_ntifs
 
-#line 7152
 #ifdef UNICODE
 typedef OSVERSIONINFOW OSVERSIONINFO;
 typedef POSVERSIONINFOW POSVERSIONINFO;
@@ -7086,7 +6959,6 @@ typedef POSVERSIONINFOA POSVERSIONINFO;
 typedef LPOSVERSIONINFOA LPOSVERSIONINFO;
 #endif // UNICODE
 
-#line 7188
 #ifdef UNICODE
 typedef OSVERSIONINFOEXW OSVERSIONINFOEX;
 typedef POSVERSIONINFOEXW POSVERSIONINFOEX;
@@ -7341,45 +7213,6 @@ RtlInterlockedAndBitsDiscardReturn(
 #include "NtRtlStringAndBuffer.h"
 #include "NtRtlPath.h"
 
-NTSTATUS
-NTAPI
-RtlGetLastNtStatus(
-    VOID
-    );
-
-NTSYSAPI
-LONG
-NTAPI
-RtlGetLastWin32Error(
-    VOID
-    );
-
-NTSYSAPI
-VOID
-NTAPI
-RtlSetLastWin32ErrorAndNtStatusFromNtStatus(
-    NTSTATUS Status
-    );
-
-NTSYSAPI
-VOID
-NTAPI
-RtlSetLastWin32Error(
-    LONG Win32Error
-    );
-
-//
-// This differs from RtlSetLastWin32Error in that.
-//  - it is a different function, so breakpoints on RtlSetLastWin32Error won't fire when you call it
-//  - #if DBG, it only writes if the current value is unequal, so data breakpoints won't fire as much
-//
-NTSYSAPI
-VOID
-NTAPI
-RtlRestoreLastWin32Error(
-    LONG Win32Error
-    );
-
 //
 // Routines to manipulate boot status data.
 //
@@ -7432,13 +7265,7 @@ RtlCreateBootStatusDataFile(
 #endif
 
 #if defined (_MSC_VER) && ( _MSC_VER >= 800 )
-#if _MSC_VER >= 1200
 #pragma warning(pop)
-#else
-#error Unsupported excluded original configuration
-
-
-#endif
 #endif
 
 // begin_ntddk begin_wdm begin_nthal begin_ntifs begin_ntndis

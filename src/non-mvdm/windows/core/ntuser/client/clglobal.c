@@ -21,9 +21,6 @@
 
 
 // Debug globals
-#if DBG
-#error
-#endif
 
 /*
  * We get this warning if we don't explicitly initalize gZero:
@@ -91,10 +88,6 @@ CRITICAL_SECTION gcsHdc;
 CRITICAL_SECTION gcsClipboard;
 CRITICAL_SECTION gcsAccelCache;
 
-#ifdef _JANUS_
-#error
-#endif
-#line 100
 
 HDC    ghdcBits2;
 HDC    ghdcGray;
@@ -152,17 +145,12 @@ BYTE grgbWndLiteHookMsg[(WM_USER + 7) / 8];
 BYTE grgbDlgLiteHookMsg[(WM_USER + 7) / 8];
 
 HMODULE ghmodUserApiHook;
-#line 191
 BOOL    gfUserApiHook;
 LONG    gcCallUserApiHook;
 LONG    gcLoadUserApiHook;
 RTL_CRITICAL_SECTION gcsUserApiHook;
 INITUSERAPIHOOK      gpfnInitUserApi;
 
-#ifdef MESSAGE_PUMP_HOOK
-#error
-#endif // MESSAGE_PUMP_HOOK
-#line 220
 
 
 /*

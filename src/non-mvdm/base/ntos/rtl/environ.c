@@ -24,13 +24,6 @@ Revision History:
 #include "string.h"
 #include "ntrtlpath.h"
 
-#if defined(ALLOC_PRAGMA) && defined(NTOS_KERNEL_RUNTIME)
-#error Unsupported excluded original configuration
-
-
-
-
-#endif
 
 BOOLEAN RtlpEnvironCacheValid;
 
@@ -170,79 +163,6 @@ RtlDestroyEnvironment(
                                 );
     //
     // Return status.
-    //
-
-    return( Status );
-}
-
-
-NTSTATUS
-RtlSetCurrentEnvironment(
-    IN PVOID Environment,
-    OUT PVOID *PreviousEnvironment OPTIONAL
-    )
-{
-    NTSTATUS Status;
-    PVOID pOld;
-
-    //
-    // Acquire the Peb Lock for the duration while we munge the environment
-    // variable storage block.
-    //
-
-    RtlpEnvironCacheValid = FALSE;
-
-    RtlAcquirePebLock();
-
-    Status = STATUS_SUCCESS;
-    try {
-        //
-        // Capture current process's environment variable block pointer to
-        // return to caller or destroy.
-        //
-
-        pOld = NtCurrentPeb()->ProcessParameters->Environment;
-
-        //
-        // Change current process's environment variable block pointer to
-        // point to the passed block.
-        //
-
-
-        NtCurrentPeb()->ProcessParameters->Environment = Environment;
-
-        //
-        // If caller requested it, return the pointer to the previous
-        // process environment variable block and set the local variable
-        // to NULL so we dont destroy it below.
-        //
-
-        if (ARGUMENT_PRESENT( PreviousEnvironment )) {
-            *PreviousEnvironment = pOld;
-            pOld = NULL;
-        }
-    } except (EXCEPTION_EXECUTE_HANDLER) {
-          Status = STATUS_ACCESS_VIOLATION;
-          pOld = NULL;
-    }
-
-    //
-    // Release the Peb Lock
-    //
-
-    RtlReleasePebLock();
-
-
-    //
-    // If old environment not returned to caller, destroy it.
-    //
-
-    if (pOld != NULL) {
-        RtlDestroyEnvironment( pOld );
-        }
-
-    //
-    // Return status
     //
 
     return( Status );

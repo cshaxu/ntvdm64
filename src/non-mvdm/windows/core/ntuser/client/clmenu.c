@@ -436,16 +436,6 @@ HMENU WINAPI LoadMenuW(
     else
         return NULL;
 }
-/***************************************************************************\
-* InternalInsertMenuItem
-*
-* History:
-*  09/20/96 GerardoB - Created
-\***************************************************************************/
-BOOL InternalInsertMenuItem (HMENU hMenu, UINT uID, BOOL fByPosition, LPCMENUITEMINFO lpmii)
-{
- return ThunkedMenuItemInfo(hMenu, uID, fByPosition, TRUE, (LPMENUITEMINFOW)lpmii, FALSE);
-}
 
 /***************************************************************************\
 * ValidateMENUITEMINFO() -

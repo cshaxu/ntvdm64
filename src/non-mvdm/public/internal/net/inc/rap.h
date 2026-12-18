@@ -74,7 +74,6 @@ Revision History:
 #include <lmremutl.h>   // DESC_CHAR and LPDESC_CHAR typedefs.
 
 
-#ifndef DESC_CHAR_UNICODE
 
 #include <ctype.h>      // isdigit().
 #include <string.h>     // strlen() (only needed for DESCLEN()).
@@ -112,38 +111,6 @@ Revision History:
 #define FORMAT_LPDESC           "%s"
 #define FORMAT_LPDESC_CHAR      "%c"
 
-#else // DESC_CHAR_UNICODE is defined
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // DESC_CHAR_UNICODE is defined
 
 //typedef DESC_CHAR * LPDESC;
 

@@ -66,11 +66,6 @@ void xxxRemoveDefaultButton(
 
     } while (pwnd && (pwnd != pwndStart) && (pwnd != pwndDup));
     
-#if DBG
-#error Unsupported original DBG branch
-
-
-#endif
     
 }
 
@@ -237,72 +232,13 @@ BOOL IsDialogMessageA(
     BOOL bRet;
 
     switch (lpmsg->message) {
-#ifdef FE_SB // IsDialogMessageA()
-#error Unsupported original FE_SB branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
     case WM_CHAR:
     case EM_SETPASSWORDCHAR:
-#endif // FE_SB
     case WM_CHARTOITEM:
     case WM_DEADCHAR:
     case WM_SYSCHAR:
     case WM_SYSDEADCHAR:
     case WM_MENUCHAR:
-#ifdef FE_IME // IsDialogMessageA()
-#error Unsupported original FE_IME branch
-
-#endif // FE_IME
 
         RtlMBMessageWParamCharToWCS(lpmsg->message, &lpmsg->wParam);
     }
@@ -636,7 +572,6 @@ DoKeyStuff:
             code = (UINT)SendMessage(hwnd2, WM_GETDLGCODE, lpMsg->wParam,
                     (LPARAM)lpMsg);
             if (pwnd2->fnid & FNID_STATUS_BITS) goto UnlockGroupItem;
-#line 638
 
             /*
              * We are just moving the focus rect around! So, do not send
@@ -649,7 +584,6 @@ DoKeyStuff:
                 wow_button_scope buttonScope;
                 if (fIsNTButton) wow_button_scope_enter(&buttonScope, pwnd2);
                 __try {
-#line 647
                 if (fIsNTButton) {
                     pbutn = ((PBUTNWND)pwnd2)->pbutn;
                     BUTTONSTATE(pbutn) |= BST_DONTCLICK;
@@ -660,7 +594,6 @@ DoKeyStuff:
                         BUTTONSTATE(pbutn) &= ~BST_DONTCLICK;
                         wow_button_scope_leave(&buttonScope);
                     }
-#line 654
                 }
                 xxxCheckDefPushButton(pwndDlg, lpMsg->hwnd, hwnd2);
             } else if (code & DLGC_RADIOBUTTON) {
@@ -680,7 +613,6 @@ DoKeyStuff:
                 xxxCheckDefPushButton(pwndDlg, lpMsg->hwnd, hwnd2);
             }
 UnlockGroupItem:
-#line 672
             ThreadUnlock(&tlpwnd2);
             ThreadUnlock(&tlpwnd);
             if (fLockDlg)

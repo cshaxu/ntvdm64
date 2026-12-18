@@ -1,5 +1,24 @@
 # non-mvdm original OpenNT sources
 
+## Current subset
+
+T501 S3 supersedes historical line anchoring and rejected-arm notes below.
+See the [subset ledger](../../docs/etc/evidence/t501-s3.md) for the
+current pin, file identities, retirements and measured local changes.
+Both CPU profiles, x86 and x64 consumers, generators, fixture inputs
+and resource-only files count as uses.
+
+DIVERGENCE: USER btnctl.c projects its private bitmap layout at attach.
+mngrayc.c calls its own DrawStateW with a borrowed GDI context. Both
+keep the native resource lifetime in compat. WOW32 uses the control
+brush implementation directly. No new USER export is required.
+
+DIVERGENCE: thoputil.cxx owns the lead-byte table for the retained
+descriptor conversion. Its existing WOW entry initializes the table
+once and calls ConvertObjDescriptor in the same unit.
+
+## Historical source records
+
 OPENNT-HOST-177: anchor excluded local profiles and selected continuations in
 `time.c`, `basesrv.h` and `usercli.h` to original statement or EOF positions.
 Only `#line` directives change. Evidence:

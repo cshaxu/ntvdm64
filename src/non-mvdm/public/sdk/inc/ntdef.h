@@ -55,11 +55,7 @@ Revision History:
 
 // begin_winnt
 
-#if defined(_M_MRX000) && !(defined(MIDL_PASS) || defined(RC_INVOKED)) && defined(ENABLE_RESTRICTED)
-#define RESTRICTED_POINTER __restrict
-#else
 #define RESTRICTED_POINTER
-#endif
 
 #if defined(_M_MRX000) || defined(_M_ALPHA) || defined(_M_PPC) || defined(_M_IA64) || defined(_M_AMD64)
 #define UNALIGNED __unaligned
@@ -127,13 +123,8 @@ typedef unsigned __int64 POINTER_64_INT;
 #define POINTER_32
 #endif
 #else
-#if defined(_MAC) && defined(_MAC_INT_64)
-#define POINTER_64 __ptr64
-typedef unsigned __int64 POINTER_64_INT;
-#else
 #define POINTER_64
 typedef unsigned long POINTER_64_INT;
-#endif
 #define POINTER_32
 #endif
 
@@ -212,11 +203,7 @@ typedef unsigned long POINTER_64_INT;
 #endif
 
 #ifndef DECLSPEC_ADDRSAFE
-#if (_MSC_VER >= 1200) && (defined(_M_ALPHA) || defined(_M_AXP64))
-#define DECLSPEC_ADDRSAFE  __declspec(address_safe)
-#else
 #define DECLSPEC_ADDRSAFE
-#endif
 #endif
 
 #ifndef FORCEINLINE
@@ -317,12 +304,7 @@ typedef long LONG;
 // UNICODE (Wide Character) types
 //
 
-#ifndef _MAC
 typedef wchar_t WCHAR;    // wc,   16-bit UNICODE character
-#else
-// some Macintosh compilers don't define wchar_t in a convenient location, or define it as a char
-typedef unsigned short WCHAR;    // wc,   16-bit UNICODE character
-#endif
 
 typedef WCHAR *PWCHAR;
 typedef WCHAR *LPWCH, *PWCH;
@@ -651,9 +633,6 @@ typedef long SECURITY_STATUS;
 // align to 128 bits.
 //
 
-#if defined(_M_IA64) && !defined(MIDL_PASS)
-__declspec(align(16))
-#endif
 typedef struct _FLOAT128 {
     __int64 LowPart;
     __int64 HighPart;
@@ -679,15 +658,8 @@ typedef unsigned __int64 ULONGLONG;
 #define MAXLONGLONG                      (0x7fffffffffffffff)
 #else
 
-#if defined(_MAC) && defined(_MAC_INT_64)
-typedef __int64 LONGLONG;
-typedef unsigned __int64 ULONGLONG;
-
-#define MAXLONGLONG                      (0x7fffffffffffffff)
-#else
 typedef double LONGLONG;
 typedef double ULONGLONG;
-#endif //_MAC and int64
 
 #endif
 
@@ -784,70 +756,6 @@ typedef LARGE_INTEGER PHYSICAL_ADDRESS, *PPHYSICAL_ADDRESS;
 #define Int64ShraMod32(a, b) ((LONGLONG)(a) >> (b))
 #define Int64ShrlMod32(a, b) ((ULONGLONG)(a) >> (b))
 
-#elif defined(_M_MRX000)
-
-//
-// MIPS uses intrinsic functions to perform shifts by 0..31 and multiplies of
-// 32-bits times 32-bits to 64-bits.
-//
-
-#define Int32x32To64 __emul
-#define UInt32x32To64 __emulu
-
-#define Int64ShllMod32 __ll_lshift
-#define Int64ShraMod32 __ll_rshift
-#define Int64ShrlMod32 __ull_rshift
-
-#if defined (__cplusplus)
-extern "C" {
-#endif
-
-LONGLONG
-NTAPI
-Int32x32To64 (
-    LONG Multiplier,
-    LONG Multiplicand
-    );
-
-ULONGLONG
-NTAPI
-UInt32x32To64 (
-    ULONG Multiplier,
-    ULONG Multiplicand
-    );
-
-ULONGLONG
-NTAPI
-Int64ShllMod32 (
-    ULONGLONG Value,
-    ULONG ShiftCount
-    );
-
-LONGLONG
-NTAPI
-Int64ShraMod32 (
-    LONGLONG Value,
-    ULONG ShiftCount
-    );
-
-ULONGLONG
-NTAPI
-Int64ShrlMod32 (
-    ULONGLONG Value,
-    ULONG ShiftCount
-    );
-
-#if defined (__cplusplus)
-};
-#endif
-
-#pragma intrinsic(__emul)
-#pragma intrinsic(__emulu)
-
-#pragma intrinsic(__ll_lshift)
-#pragma intrinsic(__ll_rshift)
-#pragma intrinsic(__ull_rshift)
-
 #elif defined(_M_IX86)
 
 //
@@ -939,23 +847,6 @@ Int64ShrlMod32 (
 #else
 #pragma warning(default:4035)
 #endif
-
-#elif defined(_M_ALPHA)
-
-//
-// Alpha has native 64-bit operations that are just as fast as their 32-bit
-// counter parts. Therefore, the int64 data type is used directly to form
-// shifts of 0..31 and multiplies of 32-bits times 32-bits to form a 64-bit
-// product.
-//
-
-#define Int32x32To64(a, b) ((LONGLONG)((LONG)(a)) * (LONGLONG)((LONG)(b)))
-#define UInt32x32To64(a, b) ((ULONGLONG)((ULONG)(a)) * (ULONGLONG)((ULONG)(b)))
-
-#define Int64ShllMod32(a, b) ((ULONGLONG)(a) << (b))
-#define Int64ShraMod32(a, b) ((LONGLONG)(a) >> (b))
-#define Int64ShrlMod32(a, b) ((ULONGLONG)(a) >> (b))
-
 
 #elif defined(_M_PPC)
 

@@ -15,19 +15,6 @@ typedef struct tagDDEPACK {
 } DDEPACK, *PDDEPACK;
 
 
-#if defined(BUILD_WOW6432)
-//
-// This structure has the same layout as the DDEDATA when allocated by 32-bit 
-// clients running on Win64. It's used only by USER to apply correct structure-size
-// validation.
-//
-typedef struct _DDEDATA_WOW6432
-{
-    WORD wStatus;
-    WORD wFmt;
-    ULONG_PTR Data; 
-} DDEDATA_WOW6432, *PDDEDATA_WOW6432;
-#endif
 
 // Packing set to 1 on 64 bits to prevent compiler from generating extra
 // packing for DDE_DATA that will later corrupt data when we attempt to cast

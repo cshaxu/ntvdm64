@@ -75,10 +75,6 @@ void xxxPressButton(PCBOX pcbox, BOOL fPress)
 *
 \***************************************************************************/
 
-#ifdef COLOR_HOTTRACKING
-#error Unselected original combo configuration
-#endif // COLOR_HOTTRACKING
-#line 93
 
 /***************************************************************************\
 * xxxComboBoxDBCharHandler
@@ -499,9 +495,6 @@ DropCombo:
     case WM_LBUTTONDBLCLK:
     case WM_LBUTTONDOWN:
 
-#ifdef COLOR_HOTTRACKING
-#error Unselected original combo configuration
-#endif // COLOR_HOTTRACKING
 
         /*
          * Set the focus to the combo box if we get a mouse click on it.
@@ -636,10 +629,6 @@ DropCombo:
                 ThreadUnlock(&tlpwndList);
             }
         }
-#ifdef COLOR_HOTTRACKING
-#error Unselected original combo configuration
-#endif // COLOR_HOTTRACKING
-#line 658
         break;
 
     case WM_MOUSEMOVE:
@@ -690,9 +679,6 @@ DropCombo:
                 goto CallListSendMessage;
             }
         }
-#ifdef COLOR_HOTTRACKING
-#error Unselected original combo configuration
-#endif // COLOR_HOTTRACKING
         break;
 
     case WM_NCDESTROY:
@@ -1441,9 +1427,6 @@ void xxxCBPaint(
             DFCS_SCROLLCOMBOBOX |
             (pcbox->fButtonPressed ? DFCS_PUSHED | DFCS_FLAT : 0) |
             (TestWF(pcbox->spwnd, WFDISABLED) ? DFCS_INACTIVE : 0));
-#ifdef COLOR_HOTTRACKING
-#error Unselected original combo configuration
-#endif // COLOR_HOTTRACKING
         if (pcbox->fRightAlign )
             rc.left = pcbox->buttonrc.right;
         else
@@ -1977,10 +1960,6 @@ void xxxCBShowListBoxWindow(
                 AW_VER_NEGATIVE) | AW_SLIDE);
     }
 
-#ifdef LATER
-#error Unselected original combo configuration
-#endif
-#line 2011
 
     /*
      * Restart search buffer from first char

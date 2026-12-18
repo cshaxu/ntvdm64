@@ -34,7 +34,7 @@ ATOM WINAPI wow_original_register_class(WNDCLASSA *, DWORD *);
 BOOL WINAPI wow_original_unregister_class(LPCSTR, HINSTANCE);
 BOOL WINAPI wow_original_get_class_info(HINSTANCE, LPCSTR, WNDCLASSA *);
 PVOID WINAPI wow_original_button_data(struct tagWND *);
-const wow_button_resource_provider *WINAPI wow_original_button_resources(void);
+VOID WINAPI wow_prepare_button_images(void);
 VOID WINAPI FreeLookasideEntry(PLOOKASIDE, PVOID);
 LONG WINAPI wow_original_default_window_proc(struct tagWND *, UINT, WPARAM, LPARAM, DWORD);
 HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
@@ -54,7 +54,6 @@ UINT WINAPI WowOriginalDialogProc(HWND, UINT, WPARAM, LPARAM);
 UINT WINAPI WowOriginalPrintSetupDialogProc(HWND, UINT, WPARAM, LPARAM);
 UINT WINAPI WowOriginalFindReplaceDialogProc(HWND, UINT, WPARAM, LPARAM);
 extern unsigned char __stdcall W32DllInitialize(void *, unsigned long, void *);
-HBRUSH WINAPI xxxGetControlBrush(struct tagWND *, HDC, UINT);
 HGLOBAL WINAPI ConvertObjDescriptor(HANDLE, UINT);
 LONG WINAPI ComboBoxWndProcA(HWND, UINT, WPARAM, LPARAM);
 LONG WINAPI ComboBoxWndProcW(HWND, UINT, WPARAM, LPARAM);
@@ -82,7 +81,6 @@ int WINAPI wow_original_DialogBoxIndirectParamAorW(HINSTANCE, LPCDLGTEMPLATEW, H
 void WINAPI SetWindowState(struct tagWND *, UINT);
 void WINAPI ClearWindowState(struct tagWND *, UINT);
 void WINAPI wow_original_change_compat_state(struct tagWND *, BOOL);
-BOOL WINAPI wow_original_DrawStateW(HDC, HBRUSH, DRAWSTATEPROC, LPARAM, WPARAM, int, int, int, int, UINT);
 extern const wow_cleanup_provider wow_original_cleanup_provider;
 extern CRITICAL_SECTION gcsLookaside;
 #endif

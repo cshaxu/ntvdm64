@@ -48,11 +48,7 @@ Revision History:
 // optimized out if the debugging flag is false.
 //
 
-#if DBG
-#error Excluded unsupported original DBG configuration
-#else
 #define IF_DEBUG if (FALSE)
-#endif
 
 //
 // Include Windows Subsystem common definitions
@@ -70,31 +66,6 @@ Revision History:
 //
 // Macros for interoperability between 32bit and 64bit code.
 
-#if defined(BUILD_WOW6432)
-
-#define BASE_SHARED_PTR(TYPE_NAME)  ULONGLONG
-#define BASE_SHARED_STRING UNICODE_STRING64 
-
-#define UStr64ToUStr(dst, src) ( (dst)->Length = (src)->Length, \
-                                 (dst)->MaximumLength = (src)->MaximumLength, \
-                                 (dst)->Buffer = (PWSTR) ((src)->Buffer), \
-                                 (dst) \
-                               )
-
-#define UStrToUStr64(dst, src) ( (dst)->Length = (src)->Length, \
-                                 (dst)->MaximumLength = (src)->MaximumLength, \
-                                 (dst)->Buffer = (ULONGLONG) ((src)->Buffer), \
-                                 (dst) \
-                               )
-
-// In the 32BIT kernel32, on NT64 multiple the index by 2 since pointer 
-// are twice are large.
-#define BASE_SHARED_SERVER_DATA (NtCurrentPeb()->ReadOnlyStaticServerData[BASESRV_SERVERDLL_INDEX*2]) 
-#define BASE_SERVER_STR_TO_LOCAL_STR(d,s) UStr64ToUStr(d,s)
-#define BASE_READ_REMOTE_STR_TEMP(temp) UNICODE_STRING temp
-#define BASE_READ_REMOTE_STR(str,temp) (UStr64ToUStr(&(temp),&(str)))
-
-#else
 
 #define BASE_SHARED_PTR(TYPE_NAME) TYPE_NAME
 #define BASE_SHARED_STRING UNICODE_STRING 
@@ -104,7 +75,6 @@ Revision History:
 #define BASE_READ_REMOTE_STR_TEMP(temp) 
 #define BASE_READ_REMOTE_STR(str,temp) (&(str))
 
-#endif
 
 #if defined(BUILD_WOW6432) || defined(_WIN64)
 #define BASE_SYSINFO (SysInfo)

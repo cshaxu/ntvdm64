@@ -48,9 +48,6 @@ Abstract:
 #pragma once
 #endif
 
-#ifdef _MAC
-#include <macwin32.h>
-#endif //_MAC
 
 //
 // Define API decoration for direct importing of DLL references.
@@ -797,11 +794,7 @@ typedef PEXCEPTION_POINTERS LPEXCEPTION_POINTERS;
 #define DRIVE_RAMDISK     6
 
 
-#ifndef _MAC
 #define GetFreeSpace(w)                 (0x100000L)
-#else
-WINBASEAPI DWORD WINAPI GetFreeSpace(UINT);
-#endif
 
 
 #define FILE_TYPE_UNKNOWN   0x0000
@@ -1027,74 +1020,7 @@ typedef struct _OFSTRUCT {
 
 #ifndef _NTOS_
 
-#if defined(_M_IA64) && !defined(RC_INVOKED)
-
-#define InterlockedIncrement _InterlockedIncrement
-#define InterlockedDecrement _InterlockedDecrement
-#define InterlockedExchange _InterlockedExchange
-#define InterlockedExchangeAdd _InterlockedExchangeAdd
-#define InterlockedCompareExchange _InterlockedCompareExchange
-#define InterlockedExchangePointer _InterlockedExchangePointer
-#define InterlockedCompareExchangePointer _InterlockedCompareExchangePointer
-
-LONG
-__cdecl
-InterlockedIncrement(
-    IN OUT LONG volatile *lpAddend
-    );
-
-LONG
-__cdecl
-InterlockedDecrement(
-    IN OUT LONG volatile *lpAddend
-    );
-
-LONG
-__cdecl
-InterlockedExchange(
-    IN OUT LONG volatile *Target,
-    IN LONG Value
-    );
-
-LONG
-__cdecl
-InterlockedExchangeAdd(
-    IN OUT LONG volatile *Addend,
-    IN LONG Value
-    );
-
-LONG
-__cdecl
-InterlockedCompareExchange (
-    IN OUT LONG volatile *Destination,
-    IN LONG ExChange,
-    IN LONG Comperand
-    );
-
-PVOID
-__cdecl
-InterlockedExchangePointer(
-    IN OUT PVOID volatile *Target,
-    IN PVOID Value
-    );
-
-PVOID
-__cdecl
-InterlockedCompareExchangePointer (
-    IN OUT PVOID volatile *Destination,
-    IN PVOID ExChange,
-    IN PVOID Comperand
-    );
-
-#pragma intrinsic(_InterlockedIncrement)
-#pragma intrinsic(_InterlockedDecrement)
-#pragma intrinsic(_InterlockedExchange)
-#pragma intrinsic(_InterlockedExchangeAdd)
-#pragma intrinsic(_InterlockedCompareExchange)
-#pragma intrinsic(_InterlockedExchangePointer)
-#pragma intrinsic(_InterlockedCompareExchangePointer)
-
-#elif defined(_M_AMD64) && !defined(RC_INVOKED)
+#if defined(_M_AMD64) && !defined(RC_INVOKED)
 
 #define InterlockedIncrement _InterlockedIncrement
 #define InterlockedDecrement _InterlockedDecrement
@@ -1289,13 +1215,8 @@ LockResource(
 #define MAKEINTATOM(i)  (LPTSTR)((ULONG_PTR)((WORD)(i))) ; userk
 #define INVALID_ATOM ((ATOM)0)                          ; userk
 
-#ifndef _MAC
 int
 WINAPI
-#else
-int
-CALLBACK
-#endif
 WinMain(
     IN HINSTANCE hInstance,
     IN HINSTANCE hPrevInstance,
@@ -4212,11 +4133,6 @@ typedef struct _WIN32_FIND_DATA% {
     DWORD dwReserved1;
     TCHAR% cFileName[ MAX_PATH ];
     TCHAR% cAlternateFileName[ 14 ];
-#ifdef _MAC
-    DWORD dwFileType;
-    DWORD dwCreatorType;
-    WORD  wFinderFlags;
-#endif
 } WIN32_FIND_DATA%, *PWIN32_FIND_DATA%, *LPWIN32_FIND_DATA%;
 
 typedef struct _WIN32_FILE_ATTRIBUTE_DATA {
@@ -6920,11 +6836,7 @@ SetDefaultCommConfig%(
     IN DWORD dwSize
     );
 
-#ifndef _MAC
 #define MAX_COMPUTERNAME_LENGTH 15
-#else
-#define MAX_COMPUTERNAME_LENGTH 31
-#endif
 
 WINBASEAPI
 BOOL

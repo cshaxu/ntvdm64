@@ -54,89 +54,6 @@ Abstract:
 
 /** Register manipulation services **/
 
-#ifndef i386
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
 
 /** Real function prototype declarations **/
@@ -155,7 +72,6 @@ call_ica_hw_interrupt (
 
 /** memory address manipulation functions **/
 
-#ifdef i386
 
 #define Sim32GetVDMPointer(address, size, mode) MGetVdmPointer(address,\
                                                                size, mode)
@@ -168,29 +84,10 @@ MGetVdmPointer(
  UCHAR   ProtectedMode
 );
 
-#else
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
 
 /** Register manipulation functions **/
 
-#ifdef i386
 ULONG   getEAX(VOID);
 USHORT  getAX(VOID);
 UCHAR   getAL(VOID);
@@ -276,78 +173,6 @@ VOID    setOF(ULONG);
 VOID    setMSW(USHORT);
 
 
-#else
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
 
 /* end of VDDSVC.H */

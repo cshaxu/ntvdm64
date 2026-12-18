@@ -15,11 +15,7 @@
 #ifndef _KBD_
 #define _KBD_
 
-#if defined(BUILD_WOW6432)
-    #define KBD_LONG_POINTER __ptr64
-#else
     #define KBD_LONG_POINTER
-#endif
 
 
 /****************************************************************************\

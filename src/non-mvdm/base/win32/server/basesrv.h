@@ -35,7 +35,6 @@ Revision History:
 
 #include "ntcsrsrv.h"
 #include "compat/include/base_server_native.h"
-#line 38
 
 //
 // Include message definitions for communicating between client and server

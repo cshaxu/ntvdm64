@@ -13,11 +13,9 @@ ntvdm_source_projection("bitmap-original-prefix.inc" "${resource_source}"
   "#include \"precomp.h\"" "/***************************************************************************\\\n* SplFindResource" "" TRUE)
 ntvdm_source_projection("bitmap-original-screen.inc" "${resource_source}"
   "HBITMAP Convert1BppToMonoBitmap(" "/***************************************************************************\\\n* LoadBitmapA" "" TRUE)
-ntvdm_source_projection("bitmap-original-convert.inc" "${resource_source}"
-  "HBITMAP BitmapFromDIB(" "/***************************************************************************\\\n* WOWServerLoadCreateMenu" "" TRUE)
 ntvdm_source_projection("bitmap-original.c" "${resource_source}"
-  "/***********************************************************************\\\n* DIBFromBitmap()" ""
-  "#include \"bitmap-original-prefix.inc\"\n#include \"bitmap-original-screen.inc\"\n#include \"bitmap-original-convert.inc\"\n" TRUE)
+  "HBITMAP BitmapFromDIB(" ""
+  "#include \"bitmap-original-prefix.inc\"\n#include \"bitmap-original-screen.inc\"\n" TRUE)
 wow_unit(bitmap_resource_owner "${CMAKE_BINARY_DIR}/bitmap-original.c"
   "${resource_flags} /DWOW_BITMAP_FIXTURE_BINDINGS /FI \"${NTVDM_REPO}/test/integration/wow-bitmap/bitmap-native-fixture.h\"")
 set_property(TARGET bitmap_resource_owner PROPERTY EXCLUDE_FROM_ALL TRUE)

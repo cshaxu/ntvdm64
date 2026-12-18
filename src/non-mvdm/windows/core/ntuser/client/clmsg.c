@@ -23,9 +23,6 @@
 
 #include "messages.h"
 
-#if DBG
-#error Unsupported original DBG branch
-#endif
 
 #define BEGIN_CALLWINPROC(fInsideHook, lRet)                            \
     PCLIENTTHREADINFO pcti = GetClientInfo()->pClientThreadInfo;        \
@@ -60,7 +57,6 @@
     }
 
 
-#line 240
 
 
 /***************************************************************************\
@@ -101,81 +97,6 @@ GetMouseKeyState(void)
     return keystate;
 }
 
-#line 780
-#ifdef LAME_BUTTON
-
-PLAMEBTNPROC gpfnCommentReport;
-
-VOID LoadCommentReportIfNeeded(
-    VOID)
-{
-    if (gpfnCommentReport == NULL) {
-        HMODULE hmod = LoadLibrary(L"LAMEBTN.DLL");
-
-        if (hmod != NULL) {
-            gpfnCommentReport = (PLAMEBTNPROC)GetProcAddress(hmod, "CommentReport");
-            if (gpfnCommentReport == NULL) {
-                FreeLibrary(hmod);
-            }
-        }
-    }
-}
-
-void CallLameButtonHandler(PWND pwnd, HWND hwnd)
-{
-    UserAssert(TestWF(pwnd, WEFLAMEBUTTON));
-
-    LoadCommentReportIfNeeded();
-
-    if (gpfnCommentReport != NULL) {
-        (*gpfnCommentReport)(hwnd, pwnd->pStackTrace);
-    }
-}
-#endif // LAME_BUTTON
-
-
-void CopyMsgMask(
-    MSGMASK * pDest,
-    MSGMASK * pSrc,
-    BYTE * rgbLocal,
-    DWORD cbMax
-    )
-{
-    if ((pSrc->rgb != NULL) && (pSrc->cb > 0)) {
-        pDest->rgb = rgbLocal;
-        pDest->cb  = min(cbMax, pSrc->cb);
-        CopyMemory(pDest->rgb, pSrc->rgb, pDest->cb);
-    } else {
-        pDest->rgb = NULL;
-        pDest->cb  = 0;
-    }
-}
-
-
-#line 1072
-/***************************************************************************\
-* DefaultOWP
-*
-* This function provides an empty OWP implementation that can be safely
-* called while the UserApiHook DLL is being unloaded and we are resetting
-* the states.
-*
-* History:
-* 27-Apr-2000 JStall   Created.
-\***************************************************************************/
-BOOL CALLBACK DefaultOWP(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, LRESULT * pr, void ** pvCookie)
-{
-    UNREFERENCED_PARAMETER(hwnd);
-    UNREFERENCED_PARAMETER(message);
-    UNREFERENCED_PARAMETER(wParam);
-    UNREFERENCED_PARAMETER(lParam);
-    UNREFERENCED_PARAMETER(pr);
-    UNREFERENCED_PARAMETER(pvCookie);
-
-    return FALSE;
-}
-
-#line 1262
 /***************************************************************************\
 * DefWindowProcWorker
 *
@@ -217,10 +138,6 @@ LRESULT RealDefWindowProcWorker(
     PWND pwndDefIme;
     PIMEUI pimeui;
 
-#if DBG
-#error Unsupported original DBG branch
-#endif
-#line 1309
 
     if (FDEFWINDOWMSG(message, DefWindowMsgs)) {
         return CsSendMessage(hwnd, message, wParam, lParam, 0L,
@@ -238,10 +155,6 @@ LRESULT RealDefWindowProcWorker(
      */
 
     switch (message) {
-#ifdef LAME_BUTTON
-#error Unsupported original LAME_BUTTON branch
-#endif // LAME_BUTTON
-#line 1349
 
     case WM_HELP:
         {
@@ -358,7 +271,6 @@ LRESULT RealDefWindowProcWorker(
         }
 
         if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS)) return 0;
-#line 1464
         if ((ppos->flags & SWP_STATECHANGE) || !(ppos->flags & SWP_NOCLIENTSIZE)) {
             UINT cmd;
             RECT rc;
@@ -683,7 +595,6 @@ LRESULT RealDefWindowProcWorker(
         }
         break;
 
-#line 2044
     case WM_IME_SELECT:
         RIPMSG0(RIP_WARNING, "DefWindowProc should not receive WM_IME_SELECT");
         break;
@@ -703,7 +614,6 @@ LRESULT RealDefWindowProcWorker(
         }
         break;
 
-#line 2128
     case WM_QUERYUISTATE:
         return (TestWF(pwnd, WEFPUIFOCUSHIDDEN) ? UISF_HIDEFOCUS : 0) |
                (TestWF(pwnd, WEFPUIACCELHIDDEN) ? UISF_HIDEACCEL : 0) |
@@ -713,13 +623,9 @@ LRESULT RealDefWindowProcWorker(
 
     return 0;
 
-#if DBG
-#error Unsupported original DBG branch
-#endif
 }
 
 
-#line 2227
 /***************************************************************************\
 * MenuWindowProc
 *
@@ -754,34 +660,6 @@ LRESULT WINAPI MenuWindowProcA(
         (ULONG_PTR)hwndMDIClient, FNID_MENU, TRUE);
 }
 
-/***************************************************************************\
-* _ClientGetListboxString
-*
-* This special function exists because LB_GETTEXT and CB_GETLBTEXT don't have
-* buffer counts in them anywhere. Because there is no buffer count we have
-* no idea how much room to reserved in the shared memory stack for this
-* string to be copied into. The solution is to get the string length ahead
-* of time, and send the message with this buffer length. Since this buffer
-* length isn't a part of the original message, this routine is used for
-* just this purpose.
-*
-* This routine gets called from the server.
-*
-* 04-13-91 ScottLu Created.
-\***************************************************************************/
-
-DWORD WINAPI _ClientGetListboxString(
-    PWND pwnd,
-    UINT msg,
-    WPARAM wParam,
-    LPSTR lParam, // May be a unicode or ANSI string
-    ULONG_PTR xParam,
-    PROC xpfn)
-{
-    return ((DWORD)((GENERICPROC)xpfn)(pwnd, msg, wParam, (LPARAM)lParam, xParam));
-}
-
-#line 2579
 /***********************************************************************\
 * GetCPD
 *
@@ -799,11 +677,5 @@ ULONG_PTR GetCPD(
     return NtUserGetCPD(HW(pWndOrCls), options, dwData);
 }
 
-#ifdef BUILD_WOW6432
-#error Unsupported original BUILD_WOW6432 branch
-#endif
 
-#ifdef GENERIC_INPUT
-#error Unsupported original GENERIC_INPUT branch
-#endif
 

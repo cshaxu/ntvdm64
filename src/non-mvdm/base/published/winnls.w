@@ -43,9 +43,6 @@ extern "C" {                 ;both
 
 #ifndef NONLS
 
-#ifdef _MAC
-#include <macwin32.h>
-#endif
 
 
 

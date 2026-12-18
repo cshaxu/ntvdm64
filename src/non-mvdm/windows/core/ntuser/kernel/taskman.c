@@ -21,7 +21,6 @@ DWORD xxxClientWOWTask16SchedNotify(DWORD notify, DWORD parameter)
 {
     return pfnWowTask16SchedNotify ? pfnWowTask16SchedNotify(notify, parameter) : 1;
 }
-#line 16
 #pragma hdrstop
 
 
@@ -258,7 +257,6 @@ BOOL xxxSleepTask(
     BOOL   fInputIdle,
     HANDLE hEvent,
     PTHREADINFO currentThread)
-#line 251
 {
     PTDB ptdb;
     PTHREADINFO     pti;
@@ -352,7 +350,6 @@ rescan:
                 for (ptdb = pwpi->ptdbHead; ptdb; ptdb = ptdb->ptdbNext) {
                     if (ptdb->nEvents > 0 &&
                             wow_task_execution_ready(ptdb->pti) &&
-#line 343
                             !(hEvent == HEVENT_REMOVEME && ptdb->pti == pti)) {
                         pwpi->ptiScheduled = ptdb->pti;
                         break;
@@ -755,22 +752,3 @@ VOID xxxDirectedYield(
 * History:
 * 13-Apr-1992 jonpa      Created.
 \***************************************************************************/
-#if 0 /* WOW is not using this but they might some day */
-#error
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif

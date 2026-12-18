@@ -31,7 +31,6 @@ DWORD GetContextHelpId(
     DWORD  dwContextId;
 
     while (!(dwContextId = wow_window_client_context_help(pwnd))) {
-#line 35
         pwnd = (TestwndChild(pwnd) ?
                 REBASEPWND(pwnd, spwndParent) :
                 REBASEPWND(pwnd, spwndOwner));
@@ -40,31 +39,4 @@ DWORD GetContextHelpId(
     }
 
     return dwContextId;
-}
-
-
-
-
-/*
- * Dialog Child enumeration proc
- *
- * Enumerates children of a dialog looking for the child under the mouse.
- *
- */
-BOOL CALLBACK EnumPwndDlgChildProc(PWND pwnd, LPARAM lParam)
-{
-    PDLGENUMDATA pDlgEnumData = (PDLGENUMDATA)lParam;
-
-    if (pwnd != pDlgEnumData->pwndDialog && IsVisible(pwnd) &&
-            PtInRect(KPRECT_TO_PRECT(&pwnd->rcWindow), pDlgEnumData->ptCurHelp)) {
-        /*
-         * If it's a group box, keep enumerating. This takes care of
-         * the case where we have a disabled control in a group box.
-         * We'll find the group box first, and keep enumerating until we
-         * hit the disabled control.
-         */
-        pDlgEnumData->pwndControl = pwnd;
-        return (FIsParentDude(pwnd));
-    }
-    return TRUE;
 }

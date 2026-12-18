@@ -74,7 +74,6 @@ BOOL FAR BitBltSysBmp(HDC hdc, int x, int y, UINT i)
 \***************************************************************************/
 
 #ifndef WOW_ORIGINAL_BUTTON_BLIT_ONLY
-#line 76
 FUNCLOG10(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, DrawStateW, HDC, hdcDraw, HBRUSH, hbrFore, DRAWSTATEPROC, qfnCallBack, LPARAM, lData, WPARAM, wData, int, x, int, y, int, cx, int, cy, UINT, uFlags)
 BOOL DrawStateW(
     HDC             hdcDraw,
@@ -218,15 +217,6 @@ BOOL DrawStateW(
              * Now, pretend we're complex if qfnCallBack is supplied AND
              * we're supporting GrayString().
              */
-#if 0 // This will get turned on if/when we change GrayString to tie
-#error DIVERGENCE: original disabled GrayString branch.
-
-
-
-
-
-
-#endif
             break;
 
         case DST_PREFIXTEXT:
@@ -259,12 +249,6 @@ BOOL DrawStateW(
             break;
 
         case DST_COMPLEX:
-#if 0
-#error DIVERGENCE: original disabled GrayString branch.
-
-
-
-#endif
             break;
 
         default:
@@ -316,7 +300,6 @@ BOOL DrawStateW(
                     DeleteObject(hbmpT);
                     goto CDS_Leave;
                 }
-#line 313
                 DeleteObject(hbmGray);
 
                 gcxGray = max(gcxGray, cx + 1);
@@ -620,6 +603,37 @@ void BltColor(
     if (hbrNew) {
         DeleteObject(hbrNew);
     }
+}
+
+/* Control entry retains the native drawing context across USER reentry. */
+BOOL WINAPI wow_control_draw_state(HDC dc, HBRUSH brush, DRAWSTATEPROC callback,
+    LPARAM data, WPARAM count, int x, int y, int width, int height, UINT flags)
+{
+    wow_control_draw_context context = {0};
+    wow_control_draw_context *previous = wow_control_draw_current;
+    DWORD error = GetLastError();
+    POINT viewport;
+    BOOL result = FALSE, completed = FALSE;
+    /* Not a public USER export: private menu glyphs have a different owner. */
+    if ((flags & 7) > DST_BITMAP) {
+        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
+    }
+    if (!GetViewportOrgEx(dc, &viewport)) return FALSE;
+    __try {
+        if (!wow_control_draw_create(&context, flags)) return FALSE;
+        wow_control_draw_current = &context;
+        SetLastError(error);
+        result = DrawStateW(dc, brush, callback, data, count,
+            x, y, width, height, flags);
+        completed = TRUE;
+    } __finally {
+        error = GetLastError();
+        wow_control_draw_current = previous;
+        if (!completed) SetViewportOrgEx(dc, viewport.x, viewport.y, NULL);
+        wow_control_draw_release(&context);
+        SetLastError(error);
+    }
+    return result;
 }
 
 #endif

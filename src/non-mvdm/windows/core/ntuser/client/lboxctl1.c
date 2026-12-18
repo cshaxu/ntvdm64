@@ -254,16 +254,7 @@ INT LBGetText(
                 RtlUnicodeToMultiByteSize(&cchText, lpItemText, cchText*sizeof(WCHAR));
         } else {
             if (fAnsi) {
-#ifdef FE_SB // LBGetText()
-#error DIVERGENCE: original FE_SB control-client branch is not selected.
-
-
-
-
-
-#else
                 WCSToMB(lpItemText, cchText+1, &((LPSTR)lpbuffer), cchText+1, FALSE);
-#endif // FE_SB
             } else {
                 RtlCopyMemory(lpbuffer, lpItemText, (cchText+1)*sizeof(WCHAR));
             }

@@ -100,45 +100,6 @@ Return Value:
 
 } // XsDupWStrToStr
 
-
-LPSTR
-XsDupStrToStr(
-    IN LPSTR Src
-    )
-
-/*++
-
-Routine Description:
-
-    This routine is equivalent to the run-time strdup function, but allocates
-    memory using NetpMemory functions.
-
-Arguments:
-
-    Src - A pointer to the source string.
-
-Return Value:
-
-    LPSTR - Pointer to the destination string if successful, NULL otherwise.
-        Memory must be freed with NetpMemoryFree.
-
---*/
-
-{
-
-    LPSTR dest = NULL;
-
-    if (( dest = NetpMemoryAllocate( strlen( Src ) + 1 )) == NULL ) {
-
-        return NULL;
-
-    }
-
-    strcpy( dest, Src );
-    return dest;
-
-} // XsDupStrToStr
-
 #ifdef UNICODE
 
 

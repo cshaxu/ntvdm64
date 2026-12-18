@@ -1,22 +1,31 @@
 #include "wow_button_resources.h"
-#include "immutable_binding.h"
-/* C owns immutable original geometry and style interpretation. The same
- * image-lifetime provider is bound before any control can create resources. */
-static const wow_button_resource_provider *provider;
 
-BOOL WINAPI wow_button_resources_bind(const wow_button_resource_provider *value)
+wow_button_atlas wow_button_glyphs;
+#define ATLAS_WIDTH wow_button_glyphs.size
+#define ATLAS_HEIGHT (ATLAS_WIDTH * (int)ARRAYSIZE(wow_button_glyphs.rows))
+
+static BOOL render(HDC dc, const RECT *region)
 {
-    return compat_bind_once((PVOID volatile *)&provider, value);
+    int i;
+    for (i = 0; i < (int)ARRAYSIZE(wow_button_glyphs.rows); ++i) {
+        RECT rect = {0, i * ATLAS_WIDTH, ATLAS_WIDTH, (i + 1) * ATLAS_WIDTH};
+        if (!wow_button_glyphs.rows[i].type) continue;
+        if (region && (rect.bottom <= region->top || rect.top >= region->bottom))
+            continue;
+        if (!DrawFrameControl(dc, &rect, wow_button_glyphs.rows[i].type,
+                wow_button_glyphs.rows[i].state)) return FALSE;
+    }
+    return TRUE;
 }
 
 BOOL WINAPI wow_button_resources_initialize(wow_button_resources *resources)
 {
     if (!resources) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    if (!provider) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
+    if (!wow_button_glyphs.images) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
     if (resources->dc || resources->bitmap || resources->previous_bitmap) {
         SetLastError(ERROR_ALREADY_EXISTS); return FALSE;
     }
-    resources->bm = provider->images;
+    resources->bm = wow_button_glyphs.images;
     return TRUE;
 }
 
@@ -43,12 +52,12 @@ static BOOL prepare_resources(wow_button_resources *resources, const RECT *regio
     wow_button_resources pending = {0};
     DWORD error = GetLastError();
     HDC screen = NULL;
-    if (!provider || !resources || resources->bm != provider->images) {
+    if (!wow_button_glyphs.images || !resources || resources->bm != wow_button_glyphs.images) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
     if (resources->dc && resources->bitmap && resources->previous_bitmap) {
         if (resources->complete) return TRUE;
-        if (!provider->render(resources->dc, region)) return FALSE;
+        if (!render(resources->dc, region)) return FALSE;
         resources->complete = region == NULL;
         SetLastError(error);
         return TRUE;
@@ -61,8 +70,8 @@ static BOOL prepare_resources(wow_button_resources *resources, const RECT *regio
         if (!screen) return FALSE;
         pending.dc = CreateCompatibleDC(screen);
         if (pending.dc)
-            pending.bitmap = CreateCompatibleBitmap(screen, provider->width,
-                provider->height);
+            pending.bitmap = CreateCompatibleBitmap(screen, ATLAS_WIDTH,
+                ATLAS_HEIGHT);
         ReleaseDC(NULL, screen);
         screen = NULL;
         if (!pending.dc || !pending.bitmap) goto failed;
@@ -71,7 +80,7 @@ static BOOL prepare_resources(wow_button_resources *resources, const RECT *regio
             pending.previous_bitmap = NULL;
             goto failed;
         }
-        if (!provider->render(pending.dc, region)) goto failed;
+        if (!render(pending.dc, region)) goto failed;
         resources->complete = region == NULL;
         resources->dc = pending.dc;
         resources->bitmap = pending.bitmap;
@@ -101,10 +110,10 @@ BOOL WINAPI wow_button_resources_blit(wow_button_resources *resources,
     HDC destination, int x, int y, int width, int height,
     int source_x, int source_y, DWORD operation)
 {
-    if (!provider || !destination || source_x < 0 || source_y < 0 || width <= 0 || height <= 0 ||
-            source_x > provider->width || source_y > provider->height ||
-            width > provider->width - source_x ||
-            height > provider->height - source_y ||
+    if (!destination || source_x < 0 || source_y < 0 || width <= 0 || height <= 0 ||
+            source_x > ATLAS_WIDTH || source_y > ATLAS_HEIGHT ||
+            width > ATLAS_WIDTH - source_x ||
+            height > ATLAS_HEIGHT - source_y ||
             (operation != SRCCOPY && operation != SRCAND && operation != SRCINVERT)) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }

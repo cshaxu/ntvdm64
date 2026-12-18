@@ -87,23 +87,6 @@ int FindMnemChar(
             }
         }
     }
-#if 0   // the original US code on NT4
-#error Unsupported original disabled NT4 branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // FE_SB
 
     if (fFirst && (ch == chFirst))
         return 0x80;
@@ -313,14 +296,7 @@ PWND xxxGotoNextMnem(
                     /*
                      * Delay
                      */
-#ifdef LATER
-#error Unsupported original LATER branch
-
-
-
-#else
                     Sleep(1);
-#endif
 
                     /*
                      * Un-Flash it.
@@ -346,12 +322,10 @@ PWND xxxGotoNextMnem(
                     BOOL fIsNTButton;
                     PBUTN pbutn;
                     wow_button_scope buttonScope;
-#line 348
 
                     fIsNTButton = IS_BUTTON(pwnd);
                     if (fIsNTButton) wow_button_scope_enter(&buttonScope, pwnd);
                     __try {
-#line 350
                     if (fIsNTButton) {
                       pbutn = ((PBUTNWND)pwnd)->pbutn;
                       BUTTONSTATE(pbutn) |= BST_DONTCLICK;
@@ -369,7 +343,6 @@ PWND xxxGotoNextMnem(
                     if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS)) {
                         ThreadUnlock(&tlpwnd);
                         return NULL;
-#line 361
                     }
 
                     /*

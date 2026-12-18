@@ -105,21 +105,6 @@ NtUserWin32PoolAllocationStats(
     OUT LPDWORD lpdwMaxAlloc,
     OUT LPDWORD lpdwCrtAlloc);
 
-#if DBG
-
-W32KAPI
-VOID
-NtUserDbgWin32HeapFail(
-    IN DWORD dwFlags,
-    IN BOOL  bFail);
-
-W32KAPI
-DWORD
-NtUserDbgWin32HeapStat(
-    PDBGHEAPSTAT phs,
-    DWORD   dwLen);
-
-#endif // DBG
 
 W32KAPI
 NTSTATUS

@@ -467,9 +467,6 @@ typedef struct _NT_DLC_OPEN_STATION_PARMS {
 //
 //  OUT: Info.ulParameter  = BringUpDiagnostics;
 //
-#ifndef    MAX_PATH   // I don't want to include whole windows because of this
-#error Excluded unsupported missing MAX_PATH SDK profile
-#endif
 typedef struct _NT_DIR_OPEN_ADAPTER_PARMS {
     OUT LLC_ADAPTER_OPEN_PARMS  Adapter;
     IN  PVOID               pSecurityDescriptor;
@@ -658,84 +655,9 @@ typedef struct _LLC_IOCTL_BUFFERS {
 //  In the application level debug version of dlc we link all modules
 //  together and this table must be defined only once.  
 //
-#ifdef INCLUDE_IO_BUFFER_SIZE_TABLE
-#error Unsupported excluded INCLUDE_IO_BUFFER_SIZE_TABLE configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
 
 extern LLC_IOCTL_BUFFERS aDlcIoBuffers[];
 
-#endif
 
 //
 //  All NT DLC API parameters in one structure

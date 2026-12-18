@@ -15,9 +15,6 @@
 #define _GLOBALS_
 
 // Debug globals
-#if DBG
-#error DIVERGENCE: unselected retail USER profile.
-#endif
 
 extern CONST ALWAYSZERO gZero;
 
@@ -60,12 +57,6 @@ extern CRITICAL_SECTION gcsHdc;
 extern CRITICAL_SECTION gcsClipboard;
 extern CRITICAL_SECTION gcsAccelCache;
 
-#ifdef _JANUS_
-#error DIVERGENCE: unselected retail USER profile.
-
-
-
-#endif
 
 extern HDC    ghdcBits2;
 extern HDC    ghdcGray;
@@ -159,18 +150,6 @@ extern LONG                 gcLoadUserApiHook;  // reference count of UserApiHoo
 extern RTL_CRITICAL_SECTION gcsUserApiHook;     // CS for UAH DLL load / unload
 extern INITUSERAPIHOOK      gpfnInitUserApi;    // UserApiHook callback
 
-#ifdef MESSAGE_PUMP_HOOK
-#error DIVERGENCE: unselected retail USER profile.
-
-
-
-
-
-
-
-
-
-#endif
 
 
 /*

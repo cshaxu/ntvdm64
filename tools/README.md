@@ -51,6 +51,13 @@ adds the requested gates. Integration requires a matching published run.
 Standalone test commands are for investigation. Use `delivery.cmd test` to
 produce a resumable delivery receipt. No observer paths are needed.
 
+The host unit lane includes the XP subset matcher, pinned declaration
+checks and synthetic library boundary cases. Use the Medium selection
+`"library-boundary,wow-controls"` for real production build dependencies
+and the x86 WOW control fixtures. Large includes both. The latter records
+each executable's exit and SHA-256 in `Full/wow-controls/result.json`.
+Research-only fixture switches stay opt-in.
+
 Check `build/delivery-ID/` for inputs, package, backup, times.txt, Full results
 and synchronization. Publication verifies the host at O:\WINNT and assets/release.
 Addons go to assets/release only. A copy or test failure triggers rollback.

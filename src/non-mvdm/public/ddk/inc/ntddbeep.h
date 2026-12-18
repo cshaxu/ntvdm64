@@ -26,9 +26,6 @@ Revision History:
 #pragma once
 #endif
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 //
 // Device Name - this string is the name of the device.  It is the name
@@ -63,8 +60,5 @@ typedef struct _BEEP_SET_PARAMETERS {
 #define BEEP_FREQUENCY_MINIMUM 0x25
 #define BEEP_FREQUENCY_MAXIMUM 0x7FFF
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 #endif // _NTDDBEEP_

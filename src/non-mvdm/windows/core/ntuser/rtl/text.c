@@ -25,51 +25,6 @@
 * 11-13-90  JimA        Ported.
 \***************************************************************************/
 
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER text measurement
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
 
 BOOL PSMGetTextExtent(
     HDC hdc,
@@ -108,4 +63,3 @@ BOOL PSMGetTextExtent(
     return TRUE;
 }
 
-#endif // _USERK_

@@ -95,37 +95,16 @@ NetpCopyStrToWStr(
     IN  LPSTR  Src              // string in default LAN codepage
     );
 
-NET_API_STATUS
-NetpNCopyStrToWStr(
-    OUT LPWSTR Dest,
-    IN  LPSTR  Src,             // string in default LAN codepage
-    IN  DWORD  CharCount
-    );
-
 VOID
 NetpCopyWStrToStr(
     OUT LPSTR  Dest,            // string in default LAN codepage
     IN  LPWSTR Src
     );
 
-NET_API_STATUS
-NetpNCopyWStrToStr(
-    OUT LPSTR  Dest,            // string in default LAN codepage
-    IN  LPWSTR Src,
-    IN  DWORD  CharCount
-    );
-
 VOID
 NetpCopyWStrToStrDBCS(
     OUT LPSTR  Dest,            // string in default LAN codepage
     IN  LPWSTR Src
-    );
-
-VOID
-NetpCopyWStrToStrDBCSN(
-    OUT LPSTR  Dest,            // string in default LAN codepage
-    IN  LPWSTR Src,
-    IN  DWORD MaxStringSize
     );
 
 
@@ -141,9 +120,6 @@ NetpUnicodeToDBCSLen(
 #define NetpCopyTStrToStr(Dest,Src)  NetpCopyWStrToStr((LPSTR)(Dest),(LPWSTR)(Src))
 #define NetpCopyTStrToWStr(Dest,Src) (void) wcscpy((Dest),(Src))
 
-#define NetpNCopyTStrToWStr(Dest,Src,Len) \
-                        (wcsncpy((Dest),(Src),(Len)), NO_ERROR)
-
 #endif // UNICODE
 
 
@@ -153,11 +129,6 @@ NetpUnicodeToDBCSLen(
 //
 
 LPSTR
-NetpAllocStrFromStr (
-    IN LPSTR Src
-    );
-
-LPSTR
 NetpAllocStrFromWStr (
     IN LPWSTR Src
     );
@@ -165,11 +136,6 @@ NetpAllocStrFromWStr (
 LPWSTR
 NetpAllocWStrFromStr (
     IN LPSTR Src
-    );
-
-LPWSTR
-NetpAllocWStrFromWStr (
-    IN LPWSTR Src
     );
 
 //
@@ -188,20 +154,5 @@ NetpInitOemString(
 
 #endif // _NTDEF_
 
-
-//
-//
-// ANSI versions of the API.
-//
-
-LPWSTR
-NetpAllocWStrFromAStr (
-    IN LPCSTR Src
-    );
-
-LPSTR
-NetpAllocAStrFromWStr (
-    IN LPCWSTR Src
-    );
 
 #endif  // _TSTRING_H_INCLUDED

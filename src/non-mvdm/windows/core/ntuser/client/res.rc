@@ -26,7 +26,6 @@
 #define VER_FILEDESCRIPTION_STR     "Windows XP USER API Client DLL"
 #endif
 
-#line 30
 #include "strid.rc"
 
 
@@ -69,7 +68,6 @@ BEGIN
     END
 END
 
-#line 79
 /* IME specific context menu string */
 STRINGTABLE
 BEGIN

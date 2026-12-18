@@ -70,16 +70,6 @@ ULONG_PTR MapClientNeuterToClientPfn(
             if (FNID_TO_CLIENT_PFNW_KERNEL(pcls->fnid) == dw)
                 return FNID_TO_CLIENT_PFNA_CLIENT(pcls->fnid);
         }
-#ifdef BUILD_WOW6432
-        if (!bAnsi) {
-            if (FNID_TO_CLIENT_PFNW_KERNEL(pcls->fnid) == dw)
-                return FNID_TO_CLIENT_PFNW_CLIENT(pcls->fnid);
-        } else {
-            if (FNID_TO_CLIENT_PFNA_KERNEL(pcls->fnid) == dw)
-                return FNID_TO_CLIENT_PFNA_CLIENT(pcls->fnid);
-        }
-        dw = (KERNEL_ULONG_PTR)MapKernelClientFnToClientFn((WNDPROC_PWND)dw);
-#endif
     }
 
     return (ULONG_PTR)dw;

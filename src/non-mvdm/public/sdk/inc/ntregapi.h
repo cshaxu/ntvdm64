@@ -252,7 +252,6 @@ typedef struct _KEY_USER_FLAGS_INFORMATION {
     ULONG   UserFlags;
 } KEY_USER_FLAGS_INFORMATION, *PKEY_USER_FLAGS_INFORMATION;
 
-#line 259
 
 //
 // Value entry query structures
@@ -288,7 +287,6 @@ typedef struct _KEY_VALUE_PARTIAL_INFORMATION_ALIGN64 {
     UCHAR   Data[1];            // Variable size
 } KEY_VALUE_PARTIAL_INFORMATION_ALIGN64, *PKEY_VALUE_PARTIAL_INFORMATION_ALIGN64;
 
-#line 300
 
 typedef enum _KEY_VALUE_INFORMATION_CLASS {
     KeyValueBasicInformation,
@@ -406,7 +404,6 @@ NtNotifyChangeKey(
     IN BOOLEAN Asynchronous
     );
 
-#line 418
 NTSTATUS
 NTAPI
 NtNotifyChangeMultipleKeys(
@@ -473,7 +470,6 @@ NtQueryValueKey(
     OUT PULONG ResultLength
     );
 
-#line 485
 NTSTATUS
 NTAPI
 NtQueryMultipleValueKey(
@@ -494,7 +490,6 @@ NtReplaceKey(
     IN POBJECT_ATTRIBUTES OldFile
     );
 
-#line 506
 NTSTATUS
 NTAPI
 NtRenameKey(
@@ -579,7 +574,6 @@ NtUnloadKeyEx(
     IN HANDLE Event OPTIONAL
     );
 
-#line 591
 NTSTATUS
 NTAPI
 NtSetInformationKey(

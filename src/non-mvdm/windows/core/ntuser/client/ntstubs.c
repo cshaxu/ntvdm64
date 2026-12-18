@@ -10,7 +10,6 @@
 \**************************************************************************/
 
 #if defined(WOW_ORIGINAL_CONTROL_TEXT) || defined(WOW_ORIGINAL_DIALOG_GETSET)
-#line 12
 #include "precomp.h"
 #else
 #define WOW_ORIGINAL_CLASS_QUERY
@@ -18,7 +17,6 @@
 #include "wow_class_query_bindings.h"
 #include "wow_control_resource_abi.h"
 #endif
-#line 13
 #pragma hdrstop
 
 #define CLIENTSIDE 1
@@ -27,41 +25,11 @@
 
 #include "ntsend.h"
 #include "cfgmgr32.h"
-#line 22
 
 extern BOOL GetRemoteKeyboardLayout(PWCHAR);
-#line 48
-#ifdef IMM_PER_LOGON
-#error DIVERGENCE: original configuration not selected.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
-
-#line 77
-#ifdef IMM_PER_LOGON
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-#endif
 
 #ifdef WOW_ORIGINAL_CLASS_QUERY
-#line 140
 LONG GetClassWOWWords(
     HINSTANCE hInstance,
     LPCTSTR pString)
@@ -92,166 +60,8 @@ LONG GetClassWOWWords(
     ENDCALL(LONG);
 }
 #endif
-#line 467
-#ifdef MESSAGE_PUMP_HOOK
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // MESSAGE_PUMP_HOOK
 
 #ifdef WOW_ORIGINAL_DIALOG_GETSET
-#line 908
 LONG_PTR _SetWindowLongPtr(
     HWND hwnd,
     int nIndex,
@@ -286,7 +96,6 @@ LONG_PTR _SetWindowLongPtr(
 #ifdef WOW_NATIVE_DIALOG_PROCEDURE_OWNER
             return wow_dialog_host_set(hwnd, nIndex, dwNewLong, bAnsi);
 #else
-#line 939
             /*
              * Get the old window proc address
              */
@@ -355,12 +164,7 @@ LONG_PTR _SetWindowLongPtr(
             return dwOldLong;
 
 #endif
-#line 1006
         case DWLP_USER:
-#ifdef BUILD_WOW6432
-#error DIVERGENCE: original configuration not selected.
-
-#endif
         case DWLP_MSGRESULT:
             break;
 
@@ -388,9 +192,6 @@ LONG_PTR _SetWindowLongPtr(
         ((PLBWND)pwnd)->pLBIV != NULL &&
         (!TestWindowProcess(pwnd) || ((PLBWND)pwnd)->pLBIV->fInitialized)) {
 
-#if DBG
-#error DIVERGENCE: original configuration not selected.
-#endif
 
         dwNewLong &= ~(LBS_OWNERDRAWFIXED |
                        LBS_OWNERDRAWVARIABLE |
@@ -400,11 +201,6 @@ LONG_PTR _SetWindowLongPtr(
                                     LBS_OWNERDRAWVARIABLE |
                                     LBS_HASSTRINGS);
 
-#if DBG
-#error DIVERGENCE: original configuration not selected.
-
-
-#endif
     }
 
 
@@ -418,130 +214,9 @@ LONG_PTR _SetWindowLongPtr(
     ENDCALL(LONG_PTR);
 }
 #endif
-#ifdef _WIN64
-#error DIVERGENCE: original configuration not selected.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
-
-#line 1316
-#if DBG
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // DBG
 
 #ifdef WOW_ORIGINAL_CONTROL_TEXT
-#line 1494
 BOOL _DefSetText(
     HWND hwnd,
     LPCWSTR lpszText,
@@ -567,328 +242,6 @@ BOOL _DefSetText(
     ERRORTRAP(0);
     ENDCALL(BOOL);
 }
-#elif defined(WOW_ORIGINAL_CLASS_QUERY)
-#line 2107
-DWORD CalcCharacterPositionAtoW(
-    DWORD dwCharPosA,
-    LPSTR lpszCharStr,
-    DWORD dwCodePage)
-{
-    DWORD dwCharPosW = 0;
-
-    while (dwCharPosA != 0) {
-        if (IsDBCSLeadByteEx(dwCodePage, *lpszCharStr)) {
-            if (dwCharPosA >= 2) {
-                dwCharPosA -= 2;
-            }
-            else {
-                dwCharPosA--;
-            }
-            lpszCharStr += 2;
-        }
-        else {
-            dwCharPosA--;
-            lpszCharStr++;
-        }
-        dwCharPosW++;
-    }
-
-    return dwCharPosW;
-}
-
-int UnicodeToMultiByteSize(DWORD dwCodePage, LPCWSTR pwstr)
-{
-    char dummy[2], *lpszDummy = dummy;
-    return WCSToMBEx((WORD)dwCodePage, pwstr, 1, &lpszDummy, sizeof(WCHAR), FALSE);
-}
-
-DWORD CalcCharacterPositionWtoA(
-    DWORD dwCharPosW,
-    LPWSTR lpwszCharStr,
-    DWORD  dwCodePage)
-{
-    DWORD dwCharPosA = 0;
-    ULONG MultiByteSize;
-
-    while (dwCharPosW != 0) {
-        MultiByteSize = UnicodeToMultiByteSize(dwCodePage, lpwszCharStr);
-        if (MultiByteSize == 2) {
-            dwCharPosA += 2;
-        }
-        else {
-            dwCharPosA++;
-        }
-        dwCharPosW--;
-        lpwszCharStr++;
-    }
-
-    return dwCharPosA;
-}
-#endif
-#ifdef LATER
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
-#if DBG
-#error DIVERGENCE: original configuration not selected.
-
-
-
-#endif
 

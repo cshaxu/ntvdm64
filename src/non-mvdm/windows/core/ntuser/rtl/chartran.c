@@ -23,15 +23,10 @@ void WINAPI wow_original_text_capture(wow_native_text_descriptor *target,
     CopyMemory(target, source, sizeof(*source));
     target->buffer_upper = 0;
 }
-#line 16
 extern __declspec(dllimport) USHORT NlsAnsiCodePage;
 
 #ifndef THREAD_CODEPAGE
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER, IME or debug branch
-#else
 #define THREAD_CODEPAGE() (GetClientInfo()->CodePage)
-#endif // _USERK_
 #endif
 
 
@@ -72,9 +67,6 @@ WCSToMBEx(
     BOOL bAllocateMem)
 {
     ULONG nCharsInAnsiString;
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER, IME or debug branch
-#endif // _USERK_
 
     if (nAnsiChar == 0 || cchUnicodeString == 0 || pUnicodeString == NULL) {
         return 0;      // nothing to translate or nowhere to put it
@@ -159,22 +151,6 @@ WCSToMBEx(
 
     } else {
 
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER, IME or debug branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
         /*
          * Call NLS API (Kernel32) to convert string to Unicode. (User mode)
          */
@@ -185,7 +161,6 @@ WCSToMBEx(
                                  (LPSTR)*ppAnsiString,
                                  nAnsiChar,
                                  NULL, NULL);
-#endif // _USERK_
 
         if (nCharsInAnsiString == 0) {
             if (bAllocateMem) {
@@ -221,9 +196,6 @@ int MBToWCSEx(
      * set and requires no adjustment.
      */
 
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER, IME or debug branch
-#endif
     if (nAnsiChar < 0) {
 
         /*
@@ -303,40 +275,6 @@ int MBToWCSEx(
          */
         ULONG nCharsInUnicodeString;
 
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER, IME or debug branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
         /*
          * Call NLS API (Kernel32) to convert string to Unicode. (User mode)
          */
@@ -346,7 +284,6 @@ int MBToWCSEx(
                                     (int)nAnsiChar,
                                     (LPWSTR)*ppUnicodeString,
                                     (int)cchUnicodeString);
-#endif // _USERK_
 
         if (nCharsInUnicodeString == 0) {
             if (bAllocateMem) {
@@ -402,10 +339,6 @@ BOOL RtlWCSMessageWParamCharToMB(DWORD msg, WPARAM *pWParam)
      */
 
     switch(msg) {
-#ifdef FE_IME // RtlWCSMessageWParamCharToMB()
-#error Excluded unsupported original kernel USER, IME or debug branch
-
-#endif // FE_IME
     case WM_CHAR:
     case WM_CHARTOITEM:
     case EM_SETPASSWORDCHAR:
@@ -435,15 +368,9 @@ BOOL RtlWCSMessageWParamCharToMB(DWORD msg, WPARAM *pWParam)
         } else {
             int cwch;
             // assuming little endian
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER, IME or debug branch
-
-
-#else
             cwch = WideCharToMultiByte(CodePage, 0,
                     (LPCWSTR)pWParam, nbWch / sizeof(WCHAR),
                     (LPSTR)&dwAnsi, sizeof(dwAnsi), NULL, NULL);
-#endif // _USERK_
             // KdPrint(("0x%04x -> 0x%02x (%d)\n", *pWParam, dwAnsi, CodePage));
             if (cwch == 0) {
                 *pWParam = 0x00;
@@ -474,11 +401,6 @@ BOOL RtlWCSMessageWParamCharToMB(DWORD msg, WPARAM *pWParam)
                 *pWParam = MAKEWPARAM(MAKEWORD(LOBYTE(wAnsi),0),0);
             }
         } else {
-#if DBG
-#error Excluded unsupported original kernel USER, IME or debug branch
-
-
-#endif
             *pWParam = dwAnsi;
         }
         break;
@@ -528,30 +450,6 @@ BOOL RtlMBMessageWParamCharToWCS(DWORD msg, WPARAM *pWParam)
         //
         // Fall through....
         //
-#ifdef FE_IME
-#error Excluded unsupported original kernel USER, IME or debug branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
         //
         // Fall through...
         //
@@ -572,15 +470,9 @@ BOOL RtlMBMessageWParamCharToWCS(DWORD msg, WPARAM *pWParam)
                 return FALSE;
         } else {
             int cwch;
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER, IME or debug branch
-
-
-#else
             cwch = MultiByteToWideChar(CodePage, 0,
                     (LPSTR)pWParam, 2,
                     (LPWSTR)&dwUni, sizeof(dwUni) / sizeof(WCHAR));
-#endif // _USERK_
             // KdPrint(("0x%02x -> 0x%04x (%d)\n", *pWParam, dwUni, CodePage));
             if (cwch == 0) {
                 return FALSE;
@@ -594,11 +486,6 @@ BOOL RtlMBMessageWParamCharToWCS(DWORD msg, WPARAM *pWParam)
         if (bWmCrIrDbcsChar)
             dwUni |= WMCR_IR_DBCSCHAR;
         // else FE_SB (RtlMBMessageWParamCharToWCS)
-#if DBG
-#error Excluded unsupported original kernel USER, IME or debug branch
-
-
-#endif
         // end FE_SB
         *pWParam = dwUni;
         break;

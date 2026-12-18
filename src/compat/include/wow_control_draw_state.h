@@ -16,9 +16,9 @@ typedef struct wow_control_draw_context {
     HBRUSH hbrGray;
 } wow_control_draw_context;
 extern __declspec(thread) wow_control_draw_context *wow_control_draw_current;
-typedef BOOL (WINAPI *wow_control_draw_provider)(HDC, HBRUSH, DRAWSTATEPROC,
-    LPARAM, WPARAM, int, int, int, int, UINT);
-BOOL WINAPI wow_control_draw_bind(wow_control_draw_provider);
+/* Release even after partial creation. The caller owns the zeroed scope. */
+BOOL WINAPI wow_control_draw_create(wow_control_draw_context *, UINT);
+void WINAPI wow_control_draw_release(wow_control_draw_context *);
 BOOL WINAPI wow_control_draw_state(HDC, HBRUSH, DRAWSTATEPROC,
     LPARAM, WPARAM, int, int, int, int, UINT);
 #include "compat/include/wow_icon_size.h"

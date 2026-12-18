@@ -8,15 +8,9 @@
 * History:
 * 10-28-91 Sanfords     Created
 \***************************************************************************/
-#if DBG
-#define DDEMLAlloc(cb)          RtlAllocateHeap(gpDDEMLHeap, HEAP_ZERO_MEMORY, (cb))
-#define DDEMLReAlloc(p, cb)     RtlReAllocateHeap(gpDDEMLHeap, HEAP_ZERO_MEMORY, (p), (cb))
-#define DDEMLFree(p)            RtlFreeHeap(gpDDEMLHeap, 0, (p))
-#else
 #define DDEMLAlloc(cb)          LocalAlloc(LPTR, cb)
 #define DDEMLReAlloc(p, cb)     LocalReAlloc(p, cb, LHND)
 #define DDEMLFree(p)            LocalFree(p);
-#endif
 
 
 // general typedefs
@@ -42,22 +36,10 @@ typedef    ATOM    GATOM;
 // critical section stuff ---------------------------------
 
 extern RTL_CRITICAL_SECTION gcsDDEML;
-#if DBG
-extern PVOID gpDDEMLHeap;
-#endif
 #define EnterDDECrit       RtlEnterCriticalSection(&gcsDDEML);
 #define LeaveDDECrit       RtlLeaveCriticalSection(&gcsDDEML);
-#if DBG
-#define CheckDDECritIn     if (GetCurrentThreadId() != HandleToUlong(gcsDDEML.OwningThread)) { \
-                               RIPMSG0(RIP_ERROR, "CheckDDECritIn failed"); \
-                           }
-#define CheckDDECritOut    if (GetCurrentThreadId() == HandleToUlong(gcsDDEML.OwningThread)) { \
-                               RIPMSG0(RIP_ERROR, "CheckDDECritoUT failed"); \
-                           }
-#else
 #define CheckDDECritIn     ;
 #define CheckDDECritOut    ;
-#endif
 
 // String handle stuff -------------------------------------
 

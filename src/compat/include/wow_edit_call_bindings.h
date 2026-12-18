@@ -2,7 +2,8 @@
 #define WOW_EDIT_CALL_BINDINGS_H
 #include <windows.h>
 #include "wow_control_fnid_provider.h"
-#include "wow_control_brush_bindings.h"
+HBRUSH WINAPI wow_control_brush(HWND, HDC, UINT);
+HBRUSH WINAPI wow_edit_NtUserGetControlColor(HWND, HWND, HDC, UINT);
 struct _LARGE_STRING;
 BOOL WINAPI wow_edit_NtUserDefSetText(HWND, const struct _LARGE_STRING *);
 /* ADAPTER-WOW-061: original EDIT caller shape; existing native boundary

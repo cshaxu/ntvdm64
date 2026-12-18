@@ -12,7 +12,6 @@
 * 04-08-91 DarrinM      C-S-ized and removed global/public class support.
 \***************************************************************************/
 
-#line 16
 #pragma hdrstop
 #ifdef WOW_ORIGINAL_CLASS_REGISTRATION
 /*
@@ -109,7 +108,6 @@ BOOL WINAPI wow_original_class_unregister_committed(LPCWSTR name, HANDLE module,
     if (menu) *menu = result;
     return TRUE;
 }
-#line 98
 /***************************************************************************\
 * _RegisterClass (API)
 *
@@ -128,7 +126,6 @@ ATOM xxxRegisterClassEx(
     WORD fnid,
     DWORD dwFlags,
     LPDWORD pdwWOW, wow_class_register_context *context)
-#line 116
 {
     PCLS pcls;
     PTHREADINFO  ptiCurrent = PtiCurrent();
@@ -182,7 +179,6 @@ ATOM xxxRegisterClassEx(
 
 #elif defined(WOW_ORIGINAL_CLASS_REMOVAL)
 #include "wow_class_remove_bindings.h"
-#line 550
 /***************************************************************************\
 * _UnregisterClass (API)
 *
@@ -209,7 +205,6 @@ BOOL _UnregisterClass(
     LPCWSTR ccxlpszClassName,
     HANDLE hModule,
     PCLSMENUNAME pcmn, wow_class_remove_context *context)
-#line 576
 {
     ATOM atomT;
     PPCLS ppcls;
@@ -269,7 +264,6 @@ BOOL _UnregisterClass(
 #else
 #define WOW_ORIGINAL_CLASS_LOOKUP
 #include "wow_class_lookup_bindings.h"
-#line 1016
 PPCLS _InnerGetClassPtr(
     ATOM atom,
     PPCLS ppcls,
@@ -358,13 +352,3 @@ PPCLS GetClassPtr(
 
 #endif
 
-#ifdef FE_SB // InternalRegisterClassEx()
-#error Excluded unsupported kernel DBCS menu allocation
-#else
-#endif // FE_SB
-#ifdef _WIN64
-#error Excluded unsupported native x64 USER class owner
-#endif
-#if DBG
-#error Excluded unsupported kernel USER debug diagnostics
-#endif

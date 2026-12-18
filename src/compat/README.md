@@ -1,5 +1,11 @@
 # shared compatibility bindings
 
+T501 S3 removes the control brush, button image and drawing providers.
+The [ownership ledger](../../docs/etc/evidence/t501-s3.md) supersedes
+their historical registration notes. GDI handles, nested drawing
+context and cleanup stay here. The original USER and WOW callers own
+the direct operations and interpretation of their private data.
+
 The project-owned RTL declaration boundaries (`ntrtlp.h`,
 `environapi.h`, `zwapi.h`) are kept in `include/`,
 outside the original mirror. T483 S5 P213 restores original `ntrtl.h`

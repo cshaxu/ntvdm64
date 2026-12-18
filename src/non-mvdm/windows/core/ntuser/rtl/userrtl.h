@@ -21,20 +21,12 @@
 typedef struct _SECURITY_ATTRIBUTES *LPSECURITY_ATTRIBUTES;
 #define MAKEINTATOM(i)  (LPTSTR)((ULONG_PTR)((WORD)(i)))
 
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER RTL profile
-
-
-#else
     #define REBASEALWAYS(p, elem) ((p)->elem)
     #define REBASEPTR(obj, p) (p)
     #define REBASE(p, elem) ((p)->elem)
     #define REBASEPWND(p, elem) ((PWND)REBASE(p, elem))
-#line 30
-#endif
 
 
-#line 35
 
 /*
  * REBASE macros take kernel desktop addresses and convert them into
@@ -46,13 +38,6 @@ typedef struct _SECURITY_ATTRIBUTES *LPSECURITY_ATTRIBUTES;
  * REBASEPTR converts a random kernel address
  */
 
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER RTL profile
-
-
-
-
-#endif  // _USERK_
 
 
 // jcjc extern SHAREDINFO gSharedInfo;
@@ -66,11 +51,7 @@ VOID UserRtlFreeMem(
 
 #ifdef FE_SB // Prototype for FarEast Line break & NLS conversion.
 
-    #ifdef _USERK_
-#error Excluded unsupported original kernel USER RTL profile
-    #else
         #define USERGETCODEPAGE(hdc) (GdiGetCodePage(hdc))
-    #endif // _USERK_
 
 
     BOOL UserIsFullWidth(
@@ -90,51 +71,6 @@ VOID UserRtlFreeMem(
 *
 \***************************************************************************/
 
-#ifdef _USERK_
-#error Excluded unsupported original kernel USER RTL profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
 
 #define UserCreateFontIndirectW   CreateFontIndirectW
 #define UserCreateRectRgn         CreateRectRgn
@@ -166,6 +102,5 @@ VOID UserRtlFreeMem(
 #define UserGetLayout             GetLayout
 #define UserSetGraphicsMode       SetGraphicsMode
 
-#endif // _USERK_
 
 #endif  // !_USERRTL_

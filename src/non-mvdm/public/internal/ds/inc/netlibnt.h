@@ -53,18 +53,10 @@ Revision History:
 #ifndef _NETLIBNT_
 #define _NETLIBNT_
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 NET_API_STATUS
 NetpNtStatusToApiStatus(
     IN NTSTATUS NtStatus
-    );
-
-NTSTATUS
-NetpApiStatusToNtStatus(
-    NET_API_STATUS NetStatus
     );
 
 NET_API_STATUS
@@ -81,8 +73,5 @@ NetpRdrFsControlTree(
     IN BOOL NoPermissionRequired
     );
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 #endif // ndef _NETLIBNT_

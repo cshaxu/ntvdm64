@@ -78,11 +78,7 @@
 /*--------------------------------------------------------------*/
 
 /* default is nodebug */
-#if DBG
-#define VER_DEBUG                   VS_FF_DEBUG
-#else
 #define VER_DEBUG                   0
-#endif
 
 /* default is prerelease */
 #if BETA
@@ -102,18 +98,9 @@
 #define VER_FILEFLAGS               (VER_PRERELEASE|VER_DEBUG|VER_PRIVATE)
 
 // @@BEGIN_DDKSPLIT
-#if 0
-// @@END_DDKSPLIT
-#define VER_COMPANYNAME_STR         "Windows (R) 2000 DDK provider"
-#define VER_PRODUCTNAME_STR         "Windows (R) 2000 DDK driver"
-#define VER_LEGALTRADEMARKS_STR     \
-"Windows (R) is a registered trademark of Microsoft Corporation."
-// @@BEGIN_DDKSPLIT
-#else
 
 #define VER_COMPANYNAME_STR         "Microsoft Corporation"
 #define VER_PRODUCTNAME_STR         "Microsoft\256 Windows\256 Operating System"
 #define VER_LEGALTRADEMARKS_STR     \
 "Microsoft\256 is a registered trademark of Microsoft Corporation. Windows\256 is a registered trademark of Microsoft Corporation."
-#endif
 // @@END_DDKSPLIT

@@ -31,9 +31,6 @@ BOOL EndDialog(
     PWND pwndOwner;
     HWND hwndOwner;
     BOOL fWasActive = FALSE;
-#ifdef SYSMODALWINDOWS
-#error DIVERGENCE OPENNT-HOST-133: SYSMODALWINDOWS branch is not selected; see mirror register.
-#endif
 
     if ((pwnd = ValidateHwnd(hwnd)) == NULL) {
         return (0L);
@@ -75,7 +72,6 @@ BOOL EndDialog(
      */
     if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS))
         return FALSE;
-#line 76
     PDLG(pwnd)->fEnd = TRUE;
     PDLG(pwnd)->result = result;
 
@@ -99,27 +95,6 @@ BOOL EndDialog(
                        SWP_HIDEWINDOW | SWP_NOACTIVATE | SWP_NOMOVE |
                        SWP_NOSIZE | SWP_NOZORDER);
 
-#ifdef SYSMODALWINDOWS
-#error DIVERGENCE OPENNT-HOST-133: SYSMODALWINDOWS branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
     /*
      * Don't do any activation unless we were previously active.
@@ -147,25 +122,6 @@ BOOL EndDialog(
         }
     }
 
-#ifdef SYSMODALWINDOWS
-#error DIVERGENCE OPENNT-HOST-133: SYSMODALWINDOWS branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
     /*
      * Make sure the dialog loop will wake and destroy the window.

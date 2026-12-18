@@ -15,9 +15,7 @@
 
 #include <w32w64.h>
 
-#if !defined(_MAC) || !defined(GDI_INTERNAL)
 DECLARE_KHANDLE(HBRUSH);
-#endif
 
 DECLARE_KHANDLE(HBITMAP);
 

@@ -1152,17 +1152,6 @@ ICH MLInsertText(
         return (0);
     }
 
-#if DBG
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-
-
-
-#endif
 
     /*
      * Note that ped->ichCaret is updated by ECInsertText
@@ -1822,14 +1811,6 @@ void MLBuildchLines(
                 }
             }
         }
-#if 0
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-#endif
         if (AWCOMPARECHAR(ped,ptext + ichLineEnd * ped->cbChar, ' ') ||
                 AWCOMPARECHAR(ped,ptext + ichLineEnd * ped->cbChar, VK_TAB)) {
             /*
@@ -2096,9 +2077,6 @@ void MLKeyDown(
              * DefDlgProc takes care of the disabled CANCEL button case.
              * Fix for Bug #4123 -- 02/07/91 -- SANKAR --
              */
-#if 0
-#error DIVERGENCE: unselected retail EDIT profile.
-#endif
 
                 /*
                  * User hit ESC...Send a close message (which in turn sends a
@@ -2737,17 +2715,6 @@ ICH PASCAL NEAR MLPasteText(
     ICH cchAdded = 0;
     HCURSOR hCursorOld;
 
-#ifdef UNDO_CLEANUP           // #ifdef Added in Chicago  - johnl
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-
-
-
-#endif
 
     hCursorOld = NtUserSetCursor(LoadCursor(NULL, IDC_WAIT));
 
@@ -3319,9 +3286,6 @@ void MLSetFocus(
         ECReleaseEditDC(ped, hdc, TRUE);
 
     }
-#if 0
-#error DIVERGENCE: unselected retail EDIT profile.
-#endif
 
     /*
      * Notify parent we have the focus
@@ -3971,11 +3935,6 @@ LRESULT MLEditWndProc(
         }
       break;
 
-#if LATER
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-#endif
 
     default:
 PassToDefaultWindowProc:

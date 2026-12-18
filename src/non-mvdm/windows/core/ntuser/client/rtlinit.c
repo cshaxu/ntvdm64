@@ -15,9 +15,7 @@
 
 #include "wow_edit_lookaside_bindings.h"
 #include "wow_user_capture_bindings.h"
-#line 17
 #pragma hdrstop
-#line 19
 
 
 /**************************************************************************\
@@ -318,20 +316,10 @@ PVOID AllocLookasideEntry(
         /*
          * Allocate a local structure.
          */
-#if DBG
-#error DIVERGENCE: original configuration not selected.
-#endif // DBG
         if ((pEntry = UserLocalAlloc(0, pla->EntrySize)) == NULL)
             return NULL;
         }
     RtlZeroMemory(pEntry, pla->EntrySize);
-#if DBG
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-#endif // DBG
 
     return pEntry;
 }
@@ -348,9 +336,6 @@ void FreeLookasideEntry(
     PLOOKASIDE pla,
     PVOID pEntry)
 {
-#if DBG
-#error DIVERGENCE: original configuration not selected.
-#endif // DBG
 
     //
     // If the pEntry was from zone, then free to zone
@@ -360,9 +345,6 @@ void FreeLookasideEntry(
         FreeToZone(&pla->LookasideZone,pEntry);
         RtlLeaveCriticalSection(&gcsLookaside);
     } else {
-#if DBG
-#error DIVERGENCE: original configuration not selected.
-#endif // DBG
         UserLocalFree(pEntry);
     }
 }

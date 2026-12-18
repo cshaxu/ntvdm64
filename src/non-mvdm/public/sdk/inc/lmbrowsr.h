@@ -210,13 +210,5 @@ I_BrowserServerEnumForXactsrv(
 }
 #endif
 
-#if DBG
-NET_API_STATUS
-I_BrowserDebugTrace(
-    PWCHAR Server,
-    PCHAR Buffer
-    );
-
-#endif
 
 #endif // _LMBROWSR_

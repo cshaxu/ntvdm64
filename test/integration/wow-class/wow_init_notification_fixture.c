@@ -14,7 +14,7 @@
 #include "wow_standard_class_provider.h"
 #include "compat/include/wow_button_lifetime.h"
 extern PVOID WINAPI wow_original_button_data(struct tagWND *);
-extern const wow_button_resource_provider *WINAPI wow_original_button_resources(void);
+extern VOID WINAPI wow_prepare_button_images(void);
 extern VOID WINAPI FreeLookasideEntry(PLOOKASIDE, PVOID);
 #include "wow_task_profile_bindings.h"
 #include "wow_cleanup_bindings.h"
@@ -126,7 +126,7 @@ int __cdecl main(void)
     CHECK(wow_task_lifecycle_bind(&wow_fixture_task_lifecycle_provider));
     CHECK(ntvdm_dpmi_initialize());
     CHECK(wow_profile_bind(FastGetProfileIntW));
-    CHECK(wow_button_resources_bind(wow_original_button_resources()));
+    wow_prepare_button_images();
     CHECK(wow_button_bind(wow_original_button_data, FreeLookasideEntry));
     CHECK(wow_cleanup_bind(&wow_original_cleanup_provider));
     CHECK(wow_registration_bind(&registration_provider));

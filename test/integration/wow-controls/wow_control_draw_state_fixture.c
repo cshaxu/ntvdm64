@@ -1,4 +1,6 @@
-#include "../../support/wow_button_resource_provider.h"
+#include "wow_button_resources.h"
+#include "wow_user_client_view_layout.h"
+VOID WINAPI wow_prepare_button_images(void);
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
 #include "wow_control_draw_state.h"
 #include "wow_edit_entry_bindings.h"
@@ -167,8 +169,6 @@ static void check_icon_size(void)
     DestroyIcon(icon);
 }
 
-#pragma comment(linker, "/alternatename:_wow_original_DrawStateW@40=_DrawStateW@40")
-BOOL WINAPI wow_original_DrawStateW(HDC, HBRUSH, DRAWSTATEPROC, LPARAM, WPARAM, int, int, int, int, UINT);
 
 typedef struct concurrent_draw {
     HANDLE entered, release;
@@ -253,7 +253,7 @@ static void measure_draw(HDC dc)
 }
 int __cdecl main(int argc, char **argv)
 {
-    if (!wow_button_resources_bind(wow_original_button_resources())) return 3;
+    wow_prepare_button_images();
     wow_edit_context context = {0};
     HDC screen = GetDC(NULL), dc = CreateCompatibleDC(screen);
     HBITMAP bitmap = CreateCompatibleBitmap(screen, 80, 40);
@@ -263,7 +263,6 @@ int __cdecl main(int argc, char **argv)
     unsigned i;
     BOOL caught;
     BITMAP info;
-    CHECK(wow_control_draw_bind(wow_original_DrawStateW));
     CHECK(screen && dc && bitmap && previous && previous != HGDI_ERROR);
     ReleaseDC(NULL, screen);
     context.screen.BitCount = 32;

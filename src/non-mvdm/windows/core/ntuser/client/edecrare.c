@@ -789,11 +789,6 @@ void   ECSetFont(
     // So, for apps older than 4.0, no special treatment for TrueType fonts.
     if (ped->f40Compat && (TextMetrics.tmPitchAndFamily & TMPF_TRUETYPE)) {
         ped->fTrueType = GetCharWidthInfo(hdc, &cwi);
-#if DBG
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-#endif
     } else {
         ped->fTrueType = FALSE;
     }
@@ -1398,12 +1393,6 @@ ResultAtOnce:
 // CS_NOMOVECARET bit doesn't make sense in our current implementation.
 // [takaok]
 //
-#if 0
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-#endif
 
     if (lParam & GCS_RESULTSTR) {
 
@@ -1601,76 +1590,6 @@ ResultAtOnce:
 }
 
 
-#ifdef LATER    // fyi: window 98 equiv.
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
 
 /***************************************************************************\
@@ -1732,47 +1651,6 @@ BOOL HanjaKeyHandler( PED ped )
 // 27-Mar-97 Hiroyama Created
 //////////////////////////////////////////////////////////////////////////////
 
-#ifdef CUAS_ENABLE
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // CUAS_ENABLE
 
 LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
 {
@@ -1781,61 +1659,8 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
     switch (dwSubMsg) {
     case IMR_CONFIRMRECONVERTSTRING:
 
-#if !defined(CUAS_ENABLE)
         // Edit control does not allow IME to change it.
         break;
-#else
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // CUAS_ENABLE
 
     case IMR_RECONVERTSTRING:
         //
@@ -1848,32 +1673,9 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
         }
 
         if (ped && ped->fFocus && ped->hText && fpImmIsIME(THREAD_HKL())) {
-#if !defined(CUAS_ENABLE)
             UINT cchLen = ped->ichMaxSel - ped->ichMinSel;    // holds character count.
-#else
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
             if (cchLen == 0) {
-#if defined(CUAS_ENABLE)
-#error DIVERGENCE: unselected retail EDIT profile.
-#endif
                 // if we have no selection,
                 // just return 0.
                 break;
@@ -1889,9 +1691,6 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
                 //       ~~~~
                 lreturn = sizeof(RECONVERTSTRING) + (cchLen + 1) * ped->cbChar;
 
-#if defined(CUAS_ENABLE)
-#error DIVERGENCE: unselected retail EDIT profile.
-#endif
 
             } else {
                 LPRECONVERTSTRING lpRCS = (LPRECONVERTSTRING)lParam;
@@ -1909,7 +1708,6 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
                 }
 
                 lpRCS->dwStrOffset = sizeof(RECONVERTSTRING); // buffer begins just after RECONVERTSTRING
-#if !defined(CUAS_ENABLE)
                 lpRCS->dwCompStrOffset =
                 lpRCS->dwTargetStrOffset = 0;
                 lpRCS->dwStrLen =
@@ -1920,23 +1718,10 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
                 if (lpSrc == NULL) {
                     RIPMSG0(RIP_WARNING, "EcImeRequestHandler: LOCALLOCK(ped) failed.");
                 } else
-#else
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-#endif
                 {
-#if !defined(CUAS_ENABLE)
                     RtlCopyMemory(lpDest,
                                   (LPBYTE)lpSrc + ped->ichMinSel * ped->cbChar,
                                   cchLen * ped->cbChar);
-#else
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-#endif
                     // Null-Terminate the string
                     if (ped->fAnsi) {
                         LPBYTE psz = (LPBYTE)lpDest;

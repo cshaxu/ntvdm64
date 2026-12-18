@@ -103,16 +103,8 @@ Revision History:
 /*lint -efile(766,wchar.h) */
 #include <wchar.h>      // iswdigit().
 
-#ifdef CDEBUG                   // Debug in ANSI C environment?
-#error DIVERGENCE OPENNT-HOST-133: CDEBUG branch is not selected; see mirror register.
 
 
-#endif // ndef CDEBUG
-
-
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 //
 // IN_RANGE(): Make sure SomeValue is between SomeMin and SomeMax.
@@ -170,23 +162,10 @@ NetpAdjustPreferedMaximum (
 //     IN DWORD Size            // Byte count
 //     );
 
-#ifdef CDEBUG
-#error DIVERGENCE OPENNT-HOST-133: CDEBUG branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-#else // ndef CDEBUG
 
 #define NetpMoveMemory(Dest,Src,Size)                                   \
                 (void) memcpy( (Dest), (Src), (size_t) (Size) )
 
-#endif // ndef CDEBUG
 
 DWORD
 NetpPackString(
@@ -217,16 +196,6 @@ NetpCopyStringToBuffer (
 // data, and it allows the alignment of the resultant copied data to be
 // specified.
 //
-
-BOOL
-NetpCopyDataToBuffer (
-    IN LPBYTE Data,
-    IN DWORD ByteCount,
-    IN LPBYTE FixedDataEnd,
-    IN OUT LPBYTE *EndOfVariableData,
-    OUT LPBYTE *VariableDataPointer,
-    IN DWORD Alignment
-    );
 
 //
 // Declare a type for the difference between two pointers.
@@ -343,11 +312,7 @@ NetpMemoryReallocate(
         *ParmError = (_ParmNumValue); \
     }
 
-#if defined(lint) || defined(_lint)
-#error Unsupported excluded original configuration
-#else
 #define UNUSED(x)               { (void) (x); }
-#endif
 
 //
 // NetpGetComputerName retrieves the local computername from the local
@@ -548,8 +513,5 @@ NetpEventlogClose (
     IN HANDLE NetpEventHandle
     );
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 #endif // ndef _NETLIB_

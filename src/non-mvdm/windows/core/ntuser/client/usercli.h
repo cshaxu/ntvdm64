@@ -31,7 +31,6 @@
 #include <dde.h>
 #include <ddetrack.h>
 #include "kbd.h"
-#line 37
 #include <winbasep.h>
 
 #include "user.h"
@@ -60,70 +59,10 @@ typedef BOOL (*PFNREPORTEVENT)(HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD,
 #define MIRRORED_HDC(hdc)     (GetLayout(hdc) & LAYOUT_RTL)
 #define MIRRORED_HWND(hwnd)   (GetWindowLong(hwnd, GWL_EXSTYLE) & WS_EX_LAYOUTRTL)
 
-#if DBG
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
 
 #define USERGLOBALUNLOCK(h)             GlobalUnlock((HANDLE)(h))
 #define UserGlobalFree(h)               GlobalFree((HANDLE)(h))
 #define UserGlobalAlloc(flags, size)    GlobalAlloc(flags, size)
-#endif
 
 #define USERGLOBALLOCK(h, p)   p = GlobalLock((HANDLE)(h))
 #define UserGlobalReAlloc(pmem, cnt, flags) GlobalReAlloc(pmem,cnt,flags)
@@ -350,13 +289,6 @@ typedef struct _LOOKASIDE {
     PVOID LookasideBounds;
     ZONE_HEADER LookasideZone;
     DWORD EntrySize;
-#if DBG
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-#endif // DBG
 } LOOKASIDE, *PLOOKASIDE;
 
 NTSTATUS InitLookaside(PLOOKASIDE pla, DWORD cbEntry, DWORD cEntries);
@@ -1211,23 +1143,16 @@ int InternalScrollWindowEx(HWND hwnd, int dx, int dy, CONST RECT *prcScroll,
         CONST RECT *prcClip, HRGN hrgnUpdate, LPRECT prcUpdate,
         UINT dwFlags, DWORD dwTime);
 
-BOOL IsMetaFile(HDC hdc);
 
 BOOL DrawDiagonal(HDC hdc, LPRECT lprc, HBRUSH hbrTL, HBRUSH hbrBR, UINT flags);
 BOOL FillTriangle(HDC hdc, LPRECT lprc, HBRUSH hbr, UINT flags);
 
 BOOL   _ClientFreeLibrary(HANDLE hmod);
-DWORD  _ClientGetListboxString(PWND pwnd, UINT msg, WPARAM wParam, LPSTR lParam,
-        ULONG_PTR xParam, PROC xpfn);
 LPHLP  HFill(LPCSTR lpszHelp, DWORD ulCommand, ULONG_PTR ulData);
 BOOL SetVideoTimeout(DWORD dwVideoTimeout);
 
 DWORD _GetWindowLong(PWND pwnd, int index, BOOL bAnsi);
-#ifdef _WIN64
-#error DIVERGENCE: original configuration not selected.
-#else
 #define _GetWindowLongPtr   _GetWindowLong
-#endif
 WORD  _GetWindowWord(PWND pwnd, int index);
 
 HWND InternalFindWindowExA(HWND hwndParent, HWND hwndChild, LPCSTR pClassName,
@@ -1347,18 +1272,12 @@ LRESULT APIENTRY EditWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 LRESULT APIENTRY EditWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY ImeWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY ImeWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-#ifdef MESSAGE_PUMP_HOOK
-#error DIVERGENCE: original configuration not selected.
-
-
-#endif
 LRESULT APIENTRY RealDefWindowProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY RealDefWindowProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY DispatchDefWindowProcA(PWND pwnd, UINT msg, WPARAM wParam, LPARAM lParam, ULONG_PTR pfn);
 LRESULT APIENTRY DispatchDefWindowProcW(PWND pwnd, UINT msg, WPARAM wParam, LPARAM lParam, ULONG_PTR pfn);
 BOOL    InitUserApiHook(HMODULE hmod, ULONG_PTR offPfnInitUserApiHook);
 BOOL    ClearUserApiHook(HMODULE hmod);
-BOOL    CALLBACK DefaultOWP(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, LRESULT * pr, void ** pvCookie);
 void    ResetUserApiHook(USERAPIHOOK * puah);
 LRESULT SendMessageWorker(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam, BOOL fAnsi);
 LRESULT SendMessageTimeoutWorker(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam,
@@ -1413,15 +1332,7 @@ LONG _SetWindowLong(
     LONG dwNewLong,
     BOOL bAnsi);
 
-#ifdef _WIN64
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-#else
 #define _SetWindowLongPtr   _SetWindowLong
-#endif
 
 BOOL _PeekMessage(
     LPMSG pmsg,
@@ -1506,18 +1417,6 @@ HHOOK _SetWindowsHookEx(
     PROC pfnFilterProc,
     DWORD dwFlags);
 
-#if 0
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-
-
-
-
-
-#endif
 
 /*
  * classc.c
@@ -1533,14 +1432,7 @@ DWORD _GetClassLong(
     int index,
     BOOL bAnsi);
 
-#ifdef _WIN64
-#error DIVERGENCE: original configuration not selected.
-
-
-
-#else
 #define _GetClassLongPtr    _GetClassLong
-#endif
 
 /*
  * mngrayc.c
@@ -2067,7 +1959,6 @@ BOOL GetMenuItemInfoInternalW(HMENU hMenu, UINT uID, BOOL fByPosition, LPMENUITE
 #define MENUAPI_SET     2
 
 // clmenu.c
-BOOL InternalInsertMenuItem (HMENU hMenu, UINT uID, BOOL fByPosition, LPCMENUITEMINFO lpmii);
 BOOL ValidateMENUITEMINFO(LPMENUITEMINFOW lpmiiIn, LPMENUITEMINFOW lpmii, DWORD dwAPICode);
 BOOL ValidateMENUINFO(LPCMENUINFO lpmi, DWORD dwAPICode);
 
@@ -2722,13 +2613,6 @@ typedef struct {
         DWORD idThread, IMCENUMPROC lpfn, LPARAM lParam);
     LRESULT (WINAPI* ImmSystemHandler)(HIMC, WPARAM, LPARAM);
 
-#ifdef CUAS_ENABLE
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-#endif // CUAS_ENABLE
 } ImmApiEntries;
 
 extern ImmApiEntries gImmApiEntries;
@@ -2784,14 +2668,6 @@ VOID CliImmInitializeHotKeys(DWORD dwAction, HKL hkl);
 
 BOOL SyncSoftKbdState(HIMC hImc, LPARAM lParam); // imectl.c
 
-#ifdef CUAS_ENABLE
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-
-#endif // CUAS_ENABLE
 
 
 // end FE_IME
@@ -2855,7 +2731,6 @@ __inline BOOL _BeginIfHookedUserApiHook()
 
 VOID _EndUserApiHook(VOID);
 
-#line 2878
 
 #define BEGIN_USERAPIHOOK()                                                 \
     {                                                                       \
@@ -2880,26 +2755,8 @@ VOID _EndUserApiHook(VOID);
     }                                   \
 
 
-#ifdef MESSAGE_PUMP_HOOK
-#error DIVERGENCE: original configuration not selected.
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // MESSAGE_PUMP_HOOK
-
-
-int RealSetScrollInfo(HWND hwnd, int fnBar, LPCSCROLLINFO lpsi, BOOL fRedraw);
 BOOL RealGetScrollInfo(HWND hwnd, int code, LPSCROLLINFO lpsi);
 BOOL RealEnableScrollBar(HWND hWnd, UINT wSBflags, UINT wArrows);
 BOOL RealAdjustWindowRectEx(LPRECT lpRect, DWORD dwStyle, BOOL bMenu, DWORD dwExStyle);
@@ -2908,7 +2765,6 @@ int RealGetSystemMetrics(int index);
 BOOL RealSystemParametersInfoA(UINT wFlag, UINT wParam, PVOID lParam, UINT flags);
 BOOL RealSystemParametersInfoW(UINT wFlag, UINT wParam, PVOID lParam, UINT flags);
 BOOL ForceResetUserApiHook(HMODULE hmod);
-BOOL RealDrawFrameControl(HDC hdc, LPRECT lprc, UINT wType, UINT wState);
 BOOL RealDrawCaption(HWND hwnd, HDC hdc, CONST RECT *lprc, UINT flags);
 void RealMDIRedrawFrame(HWND hwndChild, BOOL fAdd);
 
@@ -2930,9 +2786,6 @@ VOID UnloadLogging(HANDLE hEventLog);
         return err;                                                         \
     }
 
-#ifdef _JANUS_
-#error DIVERGENCE: original configuration not selected.
-#endif
 
 #define MAX_ATOM_LEN    256
 LPWSTR ClassNameToVersion (LPCWSTR lpClassName, LPWSTR pClassVerName, LPWSTR* lpDllName,BOOL bIsANSI);
@@ -2942,25 +2795,5 @@ LPWSTR ClassNameToVersion (LPCWSTR lpClassName, LPWSTR pClassVerName, LPWSTR* lp
 
 #define TEST_DUSER_WMH 0
 
-#if TEST_DUSER_WMH
-#error DIVERGENCE: original configuration not selected.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // TEST_DUSER_WMH
 
 #endif // !_USERCLI_

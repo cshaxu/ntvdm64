@@ -106,12 +106,6 @@ typedef struct _VdmVirtualIca{
 
 // VDM state which was earlier in vdmtib->flags has been moved to
 // dos arena at following fixed address.
-#ifdef _VDMNTOS_
-#error Unsupported excluded original configuration
-
-
-
-#else  // _VDMNTOS_
 
 /* XLATON */
 #define  FIXED_NTVDMSTATE_SEGMENT   0x70
@@ -121,7 +115,6 @@ typedef struct _VdmVirtualIca{
 #define  FIXED_NTVDMSTATE_SIZE      4
 /* XLATOFF */
 
-#endif // _VDMNTOS_
 
 #if defined (i386)
   // defined on x86 only since on mips we must reference thru sas
@@ -162,11 +155,7 @@ typedef struct _VdmVirtualIca{
 
 /* XLATOFF */
 
-#if DBG
-#error Unsupported excluded original configuration
-#else
 #define INITIAL_VDM_TIB_FLAGS (VDM_USE_DBG_VDMEVENT | VDM_BREAK_DEBUGGER)
-#endif
 
 
 //

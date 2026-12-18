@@ -69,4 +69,4 @@ ntvdm_source_projection(text-video-owner.inc "${NTVDM_REPO}/src/mvdm-host/softpc
 ntvdm_guest_memory_projection(guest-memory-coordination.c "#endif \t\t\t\t/* CCPU */")
 ntvdm_guest_memory_projection(guest-memory-coordination-core.c "#define MVDM_SOFTPC_GUEST_MEMORY_COPY_CHUNK")
 ntvdm_source_projection(generated/base-request-owner.inc "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c"
-  "void BaseDecodeVdmRequest(" "VOID\nAPIENTRY\nVDMOperationStarted" "#include \"compat/include/base_transport.h\"\n" FALSE)
+  "void BaseDecodeVdmRequest(" "BOOL\nAPIENTRY\nGetNextVDMCommand" "#include \"compat/include/base_transport.h\"\n" FALSE)

@@ -104,7 +104,6 @@ typedef struct _CONSOLERECORD {
 
     ULONG   nReEntrancy;            // Re-entrancy count
     BOOL    ReenterCompletionPending; // Preserve an early native completion until Get consumes it.
-#line 106
     ULONG   SequenceNumber;         // Sequencenumber from PCSR_PROCESS
     ULONG   ParentSequenceNumber;   // Sequencenumber of parent 
     ULONG   DosSesId;               // Temp Session ID for no-console
@@ -181,8 +180,6 @@ ULONG BaseSrvCreatePairWaitHandles (HANDLE *, HANDLE *);
 VOID  BaseSrvAddConsoleRecord(PCONSOLERECORD);
 VOID  BaseSrvCloseStandardHandles (HANDLE, PDOSRECORD);
 VOID  BaseSrvClosePairWaitHandles (PDOSRECORD);
-VOID  BaseSrvVDMTerminated (HANDLE, ULONG);
-
 NTSTATUS
 BaseSrvUpdateVDMSequenceNumber (      
     IN ULONG  VdmBinaryType,    // binary type

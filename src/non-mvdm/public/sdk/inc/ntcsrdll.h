@@ -80,16 +80,6 @@ CsrAllocateMessagePointer(
 NTSYSAPI
 VOID
 NTAPI
-CsrCaptureMessageBuffer(
-    IN OUT PCSR_CAPTURE_HEADER CaptureBuffer,
-    IN PVOID Buffer OPTIONAL,
-    IN ULONG Length,
-    OUT PVOID *CapturedBuffer
-    );
-
-NTSYSAPI
-VOID
-NTAPI
 CsrCaptureMessageString(
     IN OUT PCSR_CAPTURE_HEADER CaptureBuffer,
     IN PCSTR String,
@@ -113,14 +103,6 @@ CsrCaptureMessageMultiUnicodeStringsInPlace(
     IN OUT PCSR_CAPTURE_HEADER* InOutCaptureBuffer,
     IN ULONG                    NumberOfStringsToCapture,
     IN const PUNICODE_STRING*   StringsToCapture
-    );
-
-NTSYSAPI
-PLARGE_INTEGER
-NTAPI
-CsrCaptureTimeout(
-    IN ULONG Milliseconds,
-    OUT PLARGE_INTEGER Timeout
     );
 
 NTSYSAPI

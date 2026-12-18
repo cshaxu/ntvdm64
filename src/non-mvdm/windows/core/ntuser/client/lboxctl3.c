@@ -500,11 +500,6 @@ BOOL xxxDlgDirListHelper(
                 /*
                  * Post lpszPathSpecClient, the client side pointer.
                  */
-#ifdef WASWIN31
-#error DIVERGENCE: original WASWIN31/non-Unicode branch is not selected.
-
-
-#else
                 /*
                  * On NT, keep DDL_POSTMSGS in wParam because we need to know
                  * in the wndproc whether the pointer is clientside or server
@@ -513,7 +508,6 @@ BOOL xxxDlgDirListHelper(
                 PostMessage(hwndLB, wDirMsg,
                         attrib & ~(DDL_DIRECTORY | DDL_DRIVES),
                         (LPARAM)lpszPathSpecClient);
-#endif
 
             } else {
 
@@ -526,12 +520,6 @@ BOOL xxxDlgDirListHelper(
                         (LPARAM)lpszPathSpec);
             }
 
-#ifdef WASWIN31
-#error DIVERGENCE: original WASWIN31/non-Unicode branch is not selected.
-
-
-
-#else
             //
             // B#1433
             // The old code stripped out read-only, hidden, system, and archive
@@ -551,7 +539,6 @@ BOOL xxxDlgDirListHelper(
                 attrib |= DDL_NOFILES;
             }
 //            attrib &= (DDL_DIRECTORY | DDL_DRIVES | DDL_POSTMSGS);
-#endif
         }
 
         //
@@ -877,9 +864,6 @@ INT xxxLbDir(
 
     result = -1;
 
-#ifndef UNICODE
-#error DIVERGENCE: original WASWIN31/non-Unicode branch is not selected.
-#endif
 
     if (fWasVisible = IsLBoxVisible(plb)) {
         SendMessage(HWq(plb->spwnd), WM_SETREDRAW, FALSE, 0);
@@ -1131,9 +1115,6 @@ void LB_CreateLBLine(
 
     *lpch = TEXT('\0');
 
-#ifndef UNICODE
-#error DIVERGENCE: original WASWIN31/non-Unicode branch is not selected.
-#endif
 
     *lpch = TEXT('\0');  /* Null terminate */
 }

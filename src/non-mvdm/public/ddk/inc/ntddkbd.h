@@ -26,9 +26,6 @@ Revision History:
 #pragma once
 #endif
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 //
 // Device Name - this string is the name of the device.  It is the name
@@ -65,9 +62,6 @@ Revision History:
 //
 // Declare the GUID that represents the device interface for keyboards.
 //
-#ifndef FAR
-#error Unsupported excluded original configuration
-#endif
 
 DEFINE_GUID( GUID_DEVINTERFACE_KEYBOARD, 0x884b96c3, 0x56ef, 0x11d1, \
              0xbc, 0x8c, 0x00, 0xa0, 0xc9, 0x14, 0x05, 0xdd);
@@ -358,8 +352,5 @@ typedef struct _KEYBOARD_IME_STATUS {
 
 } KEYBOARD_IME_STATUS, *PKEYBOARD_IME_STATUS;
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 #endif // _NTDDKBD_

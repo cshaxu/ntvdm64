@@ -13,7 +13,6 @@
 #pragma hdrstop
 
 #define CONSOLE_WINDOW_CLASS (L"ConsoleWindowClass")
-#line 54
 BOOL FChildVisible(
     HWND hwnd)
 {
@@ -27,19 +26,8 @@ BOOL FChildVisible(
     return (_FChildVisible(pwnd));
 }
 
-#line 410
-int RealSetScrollInfo(
-    HWND            hwnd,
-    int             fnBar,
-    LPCSCROLLINFO   lpsi,
-    BOOL            fRedraw)
-{
-    return NtUserSetScrollInfo(hwnd, fnBar, lpsi, fRedraw);
-}
 
 
-
-#line 545
 
 /***************************************************************************\
 * GetAppCompatFlags
@@ -106,7 +94,6 @@ BOOL IsWindowUnicode(
     return !TestWF(pwnd, WFANSIPROC);
 }
 
-#line 707
 BOOL RealAdjustWindowRectEx(
     LPRECT lprc,
     DWORD style,
@@ -160,157 +147,6 @@ BOOL RealAdjustWindowRectEx(
     return TRUE;
 }
 
-/***************************************************************************\
-* ShowWindowNoRepaint
-\***************************************************************************/
-
-void ShowWindowNoRepaint(PWND pwnd)
-{
-    HWND hwnd = HWq(pwnd);
-    PCLS pcls = REBASE(pwnd, pcls);
-    NtUserSetWindowPos(hwnd, NULL, 0, 0, 0, 0, SWP_NOMOVE |
-            SWP_NOSIZE | SWP_NOZORDER | SWP_NOOWNERZORDER |
-            SWP_NOREDRAW | SWP_SHOWWINDOW | SWP_NOACTIVATE |
-            ((pcls->style & CS_SAVEBITS) ? SWP_CREATESPB : 0));
-}
-
-/***************************************************************************\
-* AnimateBlend
-*
-* 6-Mar-1997    vadimg      created
-\***************************************************************************/
-
-#define ALPHASTART 40
-#define ONEFRAME 10
-
-#line 898
-/***************************************************************************\
-* TakeWindowSnapshot
-*
-* Helper routine to grab the visual appearance of a window to a bitmap.
-*
-\***************************************************************************/
-HBITMAP TakeWindowSnapshot(HWND hwnd, HDC hdcWindow, HDC hdcSnapshot)
-{
-    PWND pwnd;
-    int cx;
-    int cy;
-    HBITMAP hbmOld, hbmSnapshot;
-    BOOL fOK = FALSE;
-
-    pwnd = ValidateHwnd(hwnd);
-    if (pwnd == NULL)
-        return NULL;
-    cx = pwnd->rcWindow.right - pwnd->rcWindow.left;
-    cy = pwnd->rcWindow.bottom - pwnd->rcWindow.top;
-
-    hbmSnapshot = CreateCompatibleBitmap(hdcWindow, cx, cy);
-    if (hbmSnapshot == NULL) {
-        return NULL;
-    }
-
-    hbmOld = SelectObject(hdcSnapshot, hbmSnapshot);
-
-    /*
-     * Try redirection first.
-     */
-    /*
-    if (NtUserPrintWindow(hwnd, hdcSnapshot, 0)) {
-        fOK = TRUE;
-    } else */ {
-        /*
-         * We failed to redirect the window!  This can be caused by windows
-         * with class or parent DCs.  Maybe other reasons as well.  Revert to
-         * the old way of sending a WM_PRINT to the window.
-         */
-        
-        UINT uBounds;
-        RECT rcBounds;
-        DWORD dwOldLayout = GDI_ERROR;
-        BOOL fError = TRUE;
-
-        /*
-         * The WM_PRINT message expects a "normal" layout setting on the DC.
-         * The message will handle RTL stuff itself.
-         */
-        dwOldLayout = SetLayout(hdcSnapshot, 0);
-
-        /*
-         * Clear the dirty bounds so we can tell if anything was painted.
-         */
-        SetBoundsRect(hdcSnapshot, NULL, DCB_RESET | DCB_ENABLE);
-
-        /*
-         * Get the actual image. The windows participating here must implement
-         * WM_PRINTCLIENT or they will look ugly.
-         */
-        SendMessage(hwnd, WM_PRINT, (WPARAM)hdcSnapshot, PRF_CLIENT | PRF_NONCLIENT | PRF_CHILDREN | PRF_ERASEBKGND);
-
-        /*
-         * Check to see if the app painted in our DC.  We do this by checking to
-         * see if the bounding rect of operations performed on the DC is set.
-         */
-        uBounds = GetBoundsRect(hdcSnapshot, &rcBounds, 0);
-        if ((uBounds & DCB_RESET) && (!(uBounds & DCB_ACCUMULATE))) {
-            goto Cleanup;
-        }
-    
-        fOK = TRUE;
-
-Cleanup:
-        SetLayout(hdcSnapshot, dwOldLayout);
-    }
-
-    SelectObject(hdcSnapshot, hbmOld);
-
-    if (!fOK) {
-        DeleteObject(hbmSnapshot);
-        hbmSnapshot = NULL;
-    }
-
-    return hbmSnapshot;
-}
-
-/***************************************************************************\
-* AnimateWindow (API)
-*
-* Hide animations are done by updating a la full-drag.  Uses window's window
-* region to do some of the magic.
-*
-* We have to put in the CLIPCHILDREN hack to work around a bug with the
-* DC cache resetting attributes even if DCX_USESTYLE is not used whe
-* the DC cache is invalidated.
-*
-* History:
-* 9-Sep-1996    vadimg      created
-\***************************************************************************/
-
-#define AW_HOR          (AW_HOR_POSITIVE | AW_HOR_NEGATIVE | AW_CENTER)
-#define AW_VER          (AW_VER_POSITIVE | AW_VER_NEGATIVE | AW_CENTER)
-
-__inline int AnimInc(int x, int y, int z)
-{
-    return MultDiv(x, y, z);
-}
-
-__inline int AnimDec(int x, int y, int z)
-{
-    return x - AnimInc(x, y, z);
-}
-
-
-#line 1796
-/***************************************************************************\
-* SmoothScrollWindowEx
-*
-* History:
-* 24-Sep-1996   vadimg      wrote
-\***************************************************************************/
-
-#define MINSCROLL 10
-#define MAXSCROLLTIME 200
-
-#line 2107
 /***************************************************************************\
 * IsWindowInDestroy (API)
 *

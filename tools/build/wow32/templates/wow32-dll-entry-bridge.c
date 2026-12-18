@@ -45,9 +45,7 @@ static const wow_hook_callbacks hook_callbacks = {
     wow_hook_capture_context, wow_hook_restore_context, wow_hook_query_type, WowOriginalStdHookProc };
 static const wow_common_dialog_callbacks dialog_callbacks = {
     WowOriginalDialogProc, WowOriginalPrintSetupDialogProc, WowOriginalFindReplaceDialogProc };
-#include "compat/include/wow_control_brush_bindings.h"
 #include "compat/include/wow_menu_parser_bindings.h"
-#include "compat/include/wow_ole_descriptor_provider.h"
 #include "compat/include/wow_edit_lookaside_provider.h"
 #include "compat/include/wow_edit_entry_bindings.h"
 #include "compat/include/wow_edit_conversion_bindings.h"
@@ -66,13 +64,10 @@ static const wow_default_message_provider default_message_provider = { InitMessa
 static const wow_control_state_providers control_state_provider = { SetWindowState, ClearWindowState, WFWIN40COMPAT, wow_original_change_compat_state };
 #include "compat/include/wow_control_fnid_provider.h"
 #include "compat/include/wow_control_extent_bindings.h"
-#include "compat/include/wow_control_draw_state.h"
-#pragma comment(linker, "/alternatename:_wow_original_DrawStateW@40=_DrawStateW@40")
 int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
 {
     int result;
     if (reason == 1 && !wow_menu_parser_bind(CreateMenuFromResource)) return 0;
-    if (reason == 1 && !wow_ole_descriptor_bind(ConvertObjDescriptor)) return 0;
     if (reason == 1 && !wow_edit_lookaside_bind(&gcsLookaside)) return 0;
     if (reason == 1 && !wow_control_entry_bind(&control_entry_provider)) return 0;
     if (reason == 1 && !wow_edit_conversion_bind(&edit_conversion_provider)) return 0;
@@ -83,8 +78,6 @@ int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
     if (reason == 1 && !wow_control_state_bind(&control_state_provider)) return 0;
     if (reason == 1 && !wow_control_fnid_bind(wow_edit_set_window_fnid)) return 0;
     if (reason == 1 && !wow_control_extent_bind(wow_control_registered_extent)) return 0;
-    if (reason == 1 && !wow_control_draw_bind(wow_original_DrawStateW)) return 0;
-    if (reason == 1 && !wow_control_brush_bind(xxxGetControlBrush)) return 0;
     if (reason == 1 && !wow_common_dialog_bind(&dialog_callbacks)) return 0;
     if (reason == 1 && !wow_hook_bind(&hook_callbacks)) return 0;
     if (reason == 1 && !wow_task_state_bind(&task_callbacks)) return 0;
@@ -93,7 +86,7 @@ int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
     if (reason == 1 && !wow_window_access_bind(&window_access_provider)) return 0;
     if (reason == 1 && !wow_task_lifecycle_bind(&task_lifecycle_provider)) return 0;
     if (reason == 1 && !wow_class_client_bind(&class_client_provider)) return 0;
-    if (reason == 1 && !wow_button_resources_bind(wow_original_button_resources())) return 0;
+    if (reason == 1) wow_prepare_button_images();
     if (reason == 1 && !wow_button_bind(wow_original_button_data, FreeLookasideEntry)) return 0;
     if (reason == 1 && !wow_native_text_bind(wow_original_text_capture)) return 0;
     if (reason == 1 && !wow_profile_bind(FastGetProfileIntW)) return 0;

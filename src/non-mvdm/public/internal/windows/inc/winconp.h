@@ -2,9 +2,6 @@
 #ifndef _WINCONP_
 #define _WINCONP_
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 #define ALTNUMPAD_BIT         0x04000000 // AltNumpad OEM char (copied from ntuser\inc\kbd.h)
 #define CONSOLE_SELECTION_INVERTED      0x0010   // selection is inverted (turned off)
 #define CONSOLE_SELECTION_VALID         (CONSOLE_SELECTION_IN_PROGRESS | \
@@ -24,11 +21,7 @@ WINBASEAPI
 BOOL
 WINAPI
 GetConsoleKeyboardLayoutNameW( OUT LPWSTR );
-#ifdef UNICODE
-#error Unsupported excluded original configuration
-#else
 #define GetConsoleKeyboardLayoutName  GetConsoleKeyboardLayoutNameA
-#endif // !UNICODE
 
 //
 // Registry strings
@@ -200,8 +193,5 @@ typedef struct {
 #include <poppack.h>
 
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 #endif // _WINCONP_

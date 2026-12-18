@@ -100,22 +100,6 @@ MIDL_user_free(
     );
 
 //
-// Function Prototypes - routines to go along with the above, but aren't
-// needed by MIDL or any other non-network software.
-//
-
-void *
-MIDL_user_reallocate(
-    IN void * OldPointer OPTIONAL,
-    IN size_t NewByteCount
-    );
-
-unsigned long
-MIDL_user_size(
-    IN void * Pointer
-    );
-
-//
 // Function Prototypes - private network routines.
 //
 

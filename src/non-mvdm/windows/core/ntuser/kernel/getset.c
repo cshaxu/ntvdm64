@@ -14,7 +14,6 @@
 #include "precomp.h"
 #pragma hdrstop
 
-#line 122
 /***************************************************************************\
 * _SetWindowWord (supports SetWindowWordA/W API)
 *
@@ -165,11 +164,6 @@ ULONG_PTR xxxSetWindowLongPtr(
     /*
      * Hide the window proc from other processes
      */
-#if DBG
-#error
-
-
-#endif
 
     /*
      * CheckLock(pwnd);  The only case that leaves the critical section is
@@ -194,12 +188,10 @@ ULONG_PTR xxxSetWindowLongPtr(
 #ifdef WOW_NATIVE_DIALOG_PROCEDURE_OWNER
                  return wow_dialog_host_set(HW(pwnd), index, dwData, bAnsi);
 #else
-#line 298
                  dwOld = (ULONG_PTR)((PDIALOG)(pwnd))->resultWP;
                  ((PDIALOG)(pwnd))->resultWP = (LONG_PTR)dwData;
                  return dwOld;
 #endif
-#line 301
 
             case DWLP_USER:
                  dwOld = (ULONG_PTR)((PDIALOG)(pwnd))->unused;
@@ -223,9 +215,6 @@ ULONG_PTR xxxSetWindowLongPtr(
                 case FNID_LISTBOX:
                 case FNID_STATIC:
                 case FNID_EDIT:
-#ifdef FE_IME
-#error
-#endif
                     /*
                      * Allow the 0 index for controls to be set if it's
                      * still NULL or the window is being destroyed. This
@@ -290,54 +279,6 @@ SetData:
     }
 }
 
-#ifdef _WIN64
-#error
-#endif
-#line 851
-
-/***************************************************************************\
-* FindPCPD
-*
-* Searches the list of CallProcData's associated with window to see if
-* one already exists representing this transition.  CPD can be re-used
-* and aren't deleted until a window or thread dies
-*
-*
-* 04-Feb-1993 JohnC     Created.
-\***************************************************************************/
-
-PCALLPROCDATA FindPCPD(
-    PCALLPROCDATA pCPD,
-    ULONG_PTR      dwClientPrevious,
-    WORD          wCPDType)
-{
-    while (pCPD) {
-        if ((pCPD->pfnClientPrevious == dwClientPrevious) &&
-                (pCPD->wType == wCPDType))
-            return pCPD;
-        pCPD = pCPD->spcpdNext;
-    }
-
-    return NULL;
-}
-
-#line 895
-#if DBG
-#error
-#endif
-#line 905
-#if DBG
-#error
-#endif
-#line 922
-#if DBG
-#error
-#endif
-#line 927
-#if DBG
-#error
-#endif // DBG
-#line 981
 /***************************************************************************\
 * MapClientToServerPfn
 *
@@ -367,20 +308,6 @@ ULONG_PTR MapClientToServerPfn(
     }
 
     return 0;
-}
-
-ULONG DBGGetWindowLong(PWND pwnd, int index)
-{
-    UserAssert(index >= 0);
-    UserAssert((UINT)index + sizeof(DWORD) <= (UINT)pwnd->cbwndExtra);
-    return __GetWindowLong(pwnd, index);
-}
-
-ULONG_PTR DBGGetWindowLongPtr(PWND pwnd, int index)
-{
-    UserAssert(index >= 0);
-    UserAssert((UINT)index + sizeof(ULONG_PTR) <= (UINT)pwnd->cbwndExtra);
-    return __GetWindowLongPtr(pwnd, index);
 }
 
 HWND WINAPI wow_original_window_handle(PWND window)

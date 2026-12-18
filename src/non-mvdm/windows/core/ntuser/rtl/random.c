@@ -187,17 +187,3 @@ DWORD wcsncpycch (
 * Exceptions:
 *
 *******************************************************************************/
-
-DWORD strncpycch (
-        LPSTR dest,
-        LPCSTR source,
-        DWORD count
-        )
-{
-        LPSTR start = dest;
-
-        while (count && (*dest++ = *source++))    /* copy string */
-                count--;
-
-        return (DWORD)(dest - start);
-}

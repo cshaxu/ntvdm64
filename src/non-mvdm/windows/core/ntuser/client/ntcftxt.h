@@ -11,18 +11,10 @@
 * 18-Mar-1995 JimA       Ported from cftxt.h
 \**************************************************************************/
 
-#ifdef UNICODE
-#error DIVERGENCE: original Unicode client profile is not selected.
-
-
-
-#else
 #define IS_ANSI TRUE
 #undef _UNICODE
-#endif
 #include <tchar.h>
 #include "ntsend.h"
-#line 88
 extern WNDPROC mpPfnAddress[];
 
 BOOL GetClassInfo(
@@ -114,7 +106,6 @@ BOOL GetClassInfoEx(
     CLEANUPLPTSTR(strClassName);
     ENDCALL(BOOL);
 }
-#line 416
 
 /**************************************************************************\
 * MapVirtualKeyEx
@@ -127,7 +118,6 @@ static HKL  hMVKCachedHKL = 0;
 static UINT uMVKCachedCP  = 0;
 #endif
 
-#line 582
 /**************************************************************************\
 * StringDuplicate
 *
@@ -157,15 +147,6 @@ BOOL InitClsMenuName (PCLSMENUNAME pcmn, LPCTSTR lpszMenuName, PIN_STRING pstrMe
      * We check the high-word because this may be a resource-ID.
      */
     if (IS_PTR(lpszMenuName)) {
-#ifdef UNICODE
-#error DIVERGENCE: original Unicode client profile is not selected.
-
-
-
-
-
-
-#else
         if ((pcmn->pszClientAnsiMenuName = StringDuplicate(lpszMenuName)) == NULL) {
             return FALSE;
         }
@@ -173,7 +154,6 @@ BOOL InitClsMenuName (PCLSMENUNAME pcmn, LPCTSTR lpszMenuName, PIN_STRING pstrMe
         if (!MBToWCS(lpszMenuName, -1, &(pcmn->pwszClientUnicodeMenuName), -1, TRUE)) {
             pcmn->pwszClientUnicodeMenuName = NULL;
         }
-#endif // UNICODE
     } else {
         /* Copy the ID */
         pcmn->pszClientAnsiMenuName = (LPSTR)lpszMenuName;
@@ -189,22 +169,9 @@ BOOL InitClsMenuName (PCLSMENUNAME pcmn, LPCTSTR lpszMenuName, PIN_STRING pstrMe
 errorexit: /* Used by COPYLPTSTRID */
     LocalFree(pcmn->pszClientAnsiMenuName);
     LocalFree(pcmn->pwszClientUnicodeMenuName);
-#line 641
    return FALSE;
 }
-#line 710
 
-#ifdef _WIN64
-#error Excluded original 64-bit USER client profile.
-
-
-
-
-
-
-
-
-#endif
 /**************************************************************************\
 * RegisterClassExWOW
 *
@@ -382,7 +349,6 @@ BadParameter:
     return FALSE;
 
 }
-#line 1045
 
 #ifdef UNICODE
 FUNCLOG2(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, UnregisterClassW, LPCTSTR, pszClassName, HINSTANCE, hModule)
@@ -431,13 +397,11 @@ BOOL UnregisterClass(
     CLEANUPLPTSTR(strClassName);
     ENDCALL(BOOL);
 }
-#line 1130
 
 #ifndef UNICODE
 static HKL  hVKSCachedHKL = 0;
 static UINT uVKSCachedCP  = 0;
 #endif
-#line 1297
 #ifdef UNICODE
 FUNCLOG3(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, EnumDisplaySettingsW , LPCTSTR, lpszDeviceName, DWORD, iModeNum, LPDEVMODE, lpDevMode)
 #else
@@ -459,7 +423,6 @@ BOOL EnumDisplaySettings(
 
     return EnumDisplaySettingsEx(lpszDeviceName, iModeNum, lpDevMode, 0);
 }
-#line 1485
 #ifdef UNICODE
 FUNCLOG2(LOG_GENERAL, LONG, DUMMYCALLINGTYPE, ChangeDisplaySettingsW, LPDEVMODE, lpDevMode, DWORD, dwFlags)
 #else

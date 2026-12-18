@@ -179,23 +179,6 @@ XsConvertSetInfoBuffer(
     (BOOL)((( b ) == '0' ) ? FALSE : TRUE )
 
 VOID
-XsFillAuxEnumBuffer (
-    IN LPBYTE InBuffer,
-    IN DWORD NumberOfEntries,
-    IN LPDESC InStructureDesc,
-    IN LPDESC InAuxStructureDesc,
-    IN OUT LPBYTE OutBuffer,
-    IN LPBYTE OutBufferStart,
-    IN DWORD OutBufferLength,
-    IN LPDESC OutStructureDesc,
-    IN LPDESC OutAuxStructureDesc,
-    IN PXACTSRV_ENUM_VERIFY_FUNCTION VerifyFunction OPTIONAL,
-    OUT LPDWORD BytesRequired,
-    OUT LPDWORD EntriesFilled,
-    OUT LPDWORD InvalidEntries OPTIONAL
-    );
-
-VOID
 XsFillEnumBuffer (
     IN LPBYTE InBuffer,
     IN DWORD NumberOfEntries,

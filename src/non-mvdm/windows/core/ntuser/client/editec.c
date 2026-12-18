@@ -855,16 +855,6 @@ UINT ECTabTheTextOut(
 
         fOpaque = (GetBkMode(hdc) == OPAQUE) || (fDraw == ECT_SELECTED);
     }
-#if DBG
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-
-
-#endif
 
     // Let us define the Clip rectangle.
     rc.left   = xClipStPos;
@@ -2582,12 +2572,6 @@ void   ECResetTextInfo(PED ped)
         if (!ped->listboxHwnd)
             ECNotifyParent(ped, EN_UPDATE);
     } else {
-#ifdef BOGUS
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-#endif
         MLBuildchLines(ped, 0, 0, FALSE, NULL, NULL);
     }
 
@@ -2652,16 +2636,6 @@ BOOL ECSetText(
     } else {
         cchLength = StringLength(lpstr, ped->fAnsi);
 
-#ifdef NEVER
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-
-
-#endif
 
         /*
          * Add the text
@@ -3399,10 +3373,6 @@ LRESULT EditWndProc(
         switch (wParam) {
         case  EMSIS_COMPOSITIONSTRING:
             return ped->wImeStatus;
-#if 0   // memphis
-#error DIVERGENCE: unselected retail EDIT profile.
-
-#endif
         }
         break;
 
@@ -3479,7 +3449,6 @@ LRESULT EditWndProc(
             HIMC hImc;
 
             hImc = fpImmGetContext( hwnd );
-#line 3486
             if (GetClientInfo()->CI_flags & CI_16BIT) {
                 fpImmNotifyIME(hImc, NI_COMPOSITIONSTR, CPS_CANCEL, 0L);
             }
@@ -3594,7 +3563,6 @@ LRESULT EditWndProc(
 
                     ECImmSetCompositionFont(ped);
 
-#line 3610
                     fpImmReleaseContext(hwnd, hImc);
                 }
 
@@ -4020,10 +3988,6 @@ ICH ECPrevIch( PED ped, LPSTR pStart, ICH ichCurrent )
     LPSTR lpStr;
     LPSTR lpBase;
 
-#ifdef SURROGATE
-#error DIVERGENCE: unselected retail EDIT profile.
-
-#endif
         if (!ped->fDBCS || !ped->fAnsi)
             if ( ichCurrent )
                 return (ichCurrent - 1);
@@ -4038,14 +4002,6 @@ ICH ECPrevIch( PED ped, LPSTR pStart, ICH ichCurrent )
     else
         lpBase = ECLock(ped);
 
-#ifdef SURROGATE
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-#endif
 
         lpStr = lpBase + ichCurrent;
         lpCurrent = lpStr - 1;
@@ -4067,26 +4023,6 @@ ICH ECPrevIch( PED ped, LPSTR pStart, ICH ichCurrent )
             ECUnlock(ped);
         return (ichCurrent - (((lpStr - lpCurrent) & 1) ? 1 : 2));
 
-#ifdef SURROGATE
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 }
 
 /***************************************************************************\

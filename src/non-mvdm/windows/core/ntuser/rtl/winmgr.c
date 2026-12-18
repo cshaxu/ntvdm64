@@ -18,7 +18,6 @@
 \***************************************************************************/
 #undef gpsi
 #define gpsi (&wow_default_current->server)
-#line 315
 BOOL _FChildVisible(
     PWND pwnd)
 {
@@ -319,85 +318,6 @@ int GetWindowBorders(LONG lStyle, DWORD dwExStyle, BOOL fWindow, BOOL fClient)
 
 
 
-/***************************************************************************\
-*  SizeBoxHwnd()
-*
-*  Returns the HWND that will be sized if the user drags in the given window's
-*  sizebox -- If NULL, then the sizebox is not needed
-*
-*  Criteria for choosing what window will be sized:
-*  find first sizeable parent; if that parent is not maximized and the child's
-*  bottom, right corner is within a scroll bar height and width of the parent's
-*  bottom, right corner, that parent will be sized.
-*
-*   From Chicago
-\***************************************************************************/
-
-PWND SizeBoxHwnd(
-    PWND pwnd)
-{
-    BOOL bMirroredSizeBox = (BOOL) TestWF(pwnd, WEFLAYOUTRTL);
-
-    int xbrChild;
-    int ybrChild = pwnd->rcWindow.bottom;
-
-    if (bMirroredSizeBox) {
-        xbrChild = pwnd->rcWindow.left;
-    } else {
-        xbrChild = pwnd->rcWindow.right;
-    }
-
-    while (GETFNID(pwnd) != FNID_DESKTOP) {
-        if (TestWF(pwnd, WFSIZEBOX)) {
-            // First sizeable parent found
-            int xbrParent;
-            int ybrParent;
-
-            if (TestWF(pwnd, WFMAXIMIZED))
-                return NULL;
-
-            if (bMirroredSizeBox) {
-                xbrParent = pwnd->rcClient.left;
-            } else {
-                xbrParent = pwnd->rcClient.right;
-            }
-            ybrParent = pwnd->rcClient.bottom;
-
-            /*  If the sizebox dude is within an EDGE of the client's bottom
-             *  right corner (left corner for mirrored windows), let this succeed.
-             *  That way people who draw their own sunken clients will be happy.
-             */
-            if (bMirroredSizeBox) {
-                if ((xbrChild - SYSMETRTL(CXEDGE) > xbrParent) || (ybrChild + SYSMETRTL(CYEDGE) < ybrParent)) {
-                    //
-                    // Child's bottom, left corner of SIZEBOX isn't close enough
-                    // to bottom left of parent's client.
-                    //
-                    return NULL;
-                }
-            } else {
-                if ((xbrChild + SYSMETRTL(CXEDGE) < xbrParent) || (ybrChild + SYSMETRTL(CYEDGE) < ybrParent)) {
-                    //
-                    // Child's bottom, right corner of SIZEBOX isn't close enough
-                    // to bottom right of parent's client.
-                    //
-                    return NULL;
-                }
-            }
-
-            return pwnd;
-        }
-
-        if (!TestWF(pwnd, WFCHILD) || TestWF(pwnd, WFCPRESENT))
-            break;
-
-        pwnd = REBASEPWND(pwnd, spwndParent);
-    }
-    return NULL;
-}
-
-
-
 // --------------------------------------------------------------------------
 //
 //  NeedsWindowEdge()
@@ -450,7 +370,6 @@ BOOL NeedsWindowEdge(
 //  FALSE otherwise
 //
 // --------------------------------------------------------------------------
-#line 798
 /***************************************************************************\
 * GetTopLevelWindow
 *

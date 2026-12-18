@@ -115,30 +115,6 @@ Revision History:
 
 #define ALIGN_WORST             8
 
-#elif defined(_AMD64_)
-#error Unsupported excluded original configuration
-
-
-#elif defined(_ALPHA_)
-
-//
-// Worst-case alignment on ALPHA is 8 bytes (for double).  Specify this here,
-// in case our allocator is used for structures containing this.  (That is,
-// even though NT/LAN doesn't need this for our data structures, let's be
-// permissive.) The alignment requirements apply to Alpha.
-//
-
-#define ALIGN_WORST             8
-
-#elif defined(_IA64_)
-
-//
-// IA64 note for QUAD: The NT QUAD type definition is NOT the EM 16byte quad type.
-//                     Because of some NT constraints, QUAD type size cannot be changed.
-//
-
-#define ALIGN_WORST             16
-
 #else  // none of the above
 
 #error "Unknown alignment requirements for align.h"

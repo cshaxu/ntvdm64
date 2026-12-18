@@ -94,70 +94,6 @@ typedef struct tagHEAPRECORD {
  * Heap Functions
  */
 
-#if DBG
-
-    PVOID Win32HeapGetHandle(
-        PWIN32HEAP pheap);
-
-    ULONG Win32HeapCreateTag(
-        PWIN32HEAP pheap,
-        ULONG      Flags,
-        PWSTR      TagPrefix,
-        PWSTR      TagNames);
-
-    PWIN32HEAP Win32HeapCreate(
-        char*                pszHead,
-        char*                pszTail,
-        ULONG                Flags,
-        PVOID                HeapBase,
-        SIZE_T               ReserveSize,
-        SIZE_T               CommitSize,
-        PVOID                Lock,
-        PRTL_HEAP_PARAMETERS Parameters);
-
-    BOOL Win32HeapDestroy(
-        PWIN32HEAP  pheap);
-
-    PVOID Win32HeapAlloc(
-        PWIN32HEAP pheap,
-        SIZE_T     uSize,
-        ULONG      tag,
-        ULONG      Flags);
-
-    BOOL Win32HeapFree(
-        PWIN32HEAP pheap,
-        PVOID      p);
-
-    BOOL Win32HeapCheckAlloc(
-        PWIN32HEAP    pheap,
-        PVOID         p);
-
-    VOID Win32HeapDump(
-        PWIN32HEAP pheap);
-
-    VOID Win32HeapFailAllocations(
-        BOOL       bFail);
-
-    SIZE_T Win32HeapSize(
-        PWIN32HEAP pheap,
-        PVOID      p);
-
-    PVOID Win32HeapReAlloc(
-        PWIN32HEAP pheap,
-        PVOID      p,
-        SIZE_T     uSize,
-        ULONG      Flags);
-
-    BOOL Win32HeapValidate(
-        PWIN32HEAP pheap);
-
-    BOOL InitWin32HeapStubs(
-        VOID);
-
-    VOID CleanupWin32HeapStubs(
-        VOID);
-
-#else // !DBG
 
     #define Win32HeapGetHandle(pheap)   ((PVOID)(pheap))
 
@@ -245,6 +181,5 @@ typedef struct tagHEAPRECORD {
     #define InitWin32HeapStubs()    TRUE
     #define CleanupWin32HeapStubs()
 
-#endif // DBG
 
 #endif // _WIN32_HEAP_H_

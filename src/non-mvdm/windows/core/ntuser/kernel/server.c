@@ -13,7 +13,6 @@
 #define szUSER32 wow_kernel_szUSER32
 #include "w32err.h"
 #include "wow_task_profile_bindings.h"
-#line 12
 #pragma hdrstop
 /* Original-layout owner: B supplies once-publication and calls this reset
  * only before publication, after an initialization failure. */
@@ -30,7 +29,6 @@ VOID WINAPI wow_default_message_reset(VOID)
             HeapFree(GetProcessHeap(), 0, wow_default_message_state.awmControl[index].abMsgs);
     ZeroMemory(&wow_default_message_state, sizeof(wow_default_message_state));
 }
-#line 16
 extern WORD gDispatchTableValues;
 
 BOOL gbUserInitialized;
@@ -82,9 +80,6 @@ BOOL InitCreateUserCrit(VOID);
 * Globals stored in the INIT section. These should only be accessed at
 * load time!
 \***************************************************************************/
-#ifdef ALLOC_DATA_PRAGMA
-#error Unsupported original build branch
-#endif
 
 CONST WCHAR szCHECKPOINT_PROP_NAME[]  = L"SysCP";
 CONST WCHAR szDDETRACK_PROP_NAME[]    = L"SysDT";
@@ -563,9 +558,6 @@ CONST WORD gawEditWndProc[] = {
     WM_RBUTTONDOWN,
     WM_RBUTTONUP,
     WM_FINALDESTROY,
-#if 0
-#error Unsupported original build branch
-#endif
     WM_PAINT,
     WM_PASTE,
     WM_PRINTCLIENT,
@@ -677,10 +669,6 @@ CONST WORD gawDefWindowSpecMsgs[] = {
     WM_VKEYTOITEM,
     WM_CHARTOITEM,
     WM_KEYDOWN,
-#ifdef LAME_BUTTON
-#error Unsupported original build branch
-
-#endif // LAME_BUTTON
     WM_SYSKEYDOWN,
     WM_UNICHAR,
     WM_DROPOBJECT,
@@ -695,9 +683,6 @@ CONST WORD gawDefWindowSpecMsgs[] = {
     WM_CTLCOLORDLG,
     WM_CTLCOLORSCROLLBAR,
     WM_NCHITTEST,
-#ifdef LAME_BUTTON
-#error Unsupported original build branch
-#endif // LAME_BUTTON
     WM_NCXBUTTONUP,
     WM_CTLCOLORSTATIC,
     WM_NOTIFYFORMAT,
@@ -769,9 +754,6 @@ static CONST LPCWSTR lpszControls[] = {
 };
 
 
-#ifdef ALLOC_DATA_PRAGMA
-#error Unsupported original build branch
-#endif
 
 /***************************************************************************\
 * DispatchServerMessage
@@ -794,7 +776,6 @@ LRESULT xxxWrap ## pfn(                                      \
 }
 
 
-#line 930
 /***************************************************************************\
 * xxxUnusedFunctionId
 *
@@ -830,46 +811,6 @@ LRESULT xxxUnusedFunctionId(
 * 21-Apr-1993 JohnC     Created
 \***************************************************************************/
 
-#line 1005
-#if DBG
-VOID VerifySyncOnlyMessages(VOID)
-{
-    int i;
-
-    TRACE_INIT(("UserInit: Verify Sync Only Messages\n"));
-
-    /*
-     * There are a couple of thunks that just pass parameters. There are other
-     * thunks besides SfnDWORD that do a straight pass through because they
-     * do other processing beside the wparam and lparam
-     */
-
-    /*
-     * Allow posting of LB_DIR and CB_DIR because DlgDirList allows a DDL_POSTMSGS
-     * flag that makes the API post the messages. This should be OK as long as we
-     * don't handle these messages in the kernel. NT 3.51 allowed posting these.
-     */
-    for (i=0; i<WM_USER; i++) {
-        if (    i != LB_DIR
-                && i != CB_DIR
-                && (gapfnScSendMessage[MessageTable[i].iFunction] != SfnDWORD)
-                && (gapfnScSendMessage[MessageTable[i].iFunction] != SfnNCDESTROY)
-                && (gapfnScSendMessage[MessageTable[i].iFunction] != SfnINWPARAMCHAR)
-                && (gapfnScSendMessage[MessageTable[i].iFunction] != SfnINWPARAMDBCSCHAR)
-                && (gapfnScSendMessage[MessageTable[i].iFunction] != SfnSENTDDEMSG)
-                && (gapfnScSendMessage[MessageTable[i].iFunction] != SfnPOWERBROADCAST)
-                && (gapfnScSendMessage[MessageTable[i].iFunction] != SfnLOGONNOTIFY)
-                && (gapfnScSendMessage[MessageTable[i].iFunction] != SfnINDESTROYCLIPBRD)) {
-            if (!(TESTSYNCONLYMESSAGE(i,0x8000)))
-                RIPMSG1(RIP_ERROR, "InitSyncOnly: is this message sync-only 0x%lX", i);
-        } else {
-            if (TESTSYNCONLYMESSAGE(i,0))
-                RIPMSG1(RIP_VERBOSE, "InitSyncOnly: is this message not sync-only 0x%lX", i);
-        }
-
-    }
-}
-#endif // DBG
 
 /***************************************************************************\
 * InitWindowMsgTables
@@ -911,7 +852,6 @@ VOID InitWindowMsgTable(
         (*ppbyte)[msg / 8] |= (BYTE)(1 << (msg & 7));
 }
 
-#line 1166
 
 /***************************************************************************\
 * InitMessageTables
@@ -946,7 +886,6 @@ VOID InitMessageTables(VOID)
     INITMSGTABLE(awmControl[FNID_IME          - FNID_START], ImeWndProc);
 }
 
-#line 1236
 
 /***************************************************************************\
 * InitGlobalRIPFlags (debug only)
@@ -956,58 +895,9 @@ VOID InitMessageTables(VOID)
 *
 * 25-Aug-1995 ChrisWil      Created.
 \***************************************************************************/
-#if DBG
-VOID
-InitGlobalRIPFlags()
-{
-
-    UINT  idx;
-    UINT  nCount;
-    DWORD dwFlag;
-
-    static CONST struct {
-        LPWSTR lpszKey;
-        DWORD  dwDef;
-        DWORD  dwFlag;
-    } aRIPFlags[] = {
-        {L"fPromptOnError"  , 1, RIPF_PROMPTONERROR},
-        {L"fPromptOnWarning", 0, RIPF_PROMPTONWARNING},
-        {L"fPromptOnVerbose", 0, RIPF_PROMPTONVERBOSE},
-        {L"fPrintError"     , 1, RIPF_PRINTONERROR},
-        {L"fPrintWarning"   , 1, RIPF_PRINTONWARNING},
-        {L"fPrintVerbose"   , 0, RIPF_PRINTONVERBOSE},
-        {L"fPrintFileLine"  , 0, RIPF_PRINTFILELINE},
-    };
-
-    TRACE_INIT(("UserInit: Initialize Global RIP Flags\n"));
-
-    nCount = sizeof(aRIPFlags) / sizeof(aRIPFlags[0]);
-
-    /*
-     * Turn off the rip-on-warning bit. This is necessary to prevent
-     * the FastGetProfileDwordW() routine from breaking into the
-     * debugger if an entry can't be found. Since we provide default
-     * values, there's no sense to break.
-     */
-    CLEAR_FLAG(gpsi->wRIPFlags, RIPF_PROMPTONWARNING);
-    CLEAR_FLAG(gpsi->wRIPFlags, RIPF_PRINTONWARNING);
-
-    for (idx = 0; idx < nCount; idx++) {
-        FastGetProfileDwordW(NULL, PMAP_WINDOWSM,
-                             aRIPFlags[idx].lpszKey,
-                             aRIPFlags[idx].dwDef,
-                             &dwFlag,
-                             0);
-
-        SET_OR_CLEAR_FLAG(gpsi->wRIPFlags, aRIPFlags[idx].dwFlag, dwFlag);
-    }
-}
-
-#else // DBG
 
 #define InitGlobalRIPFlags()
 
-#endif // DBG
 
 
 
@@ -1020,7 +910,6 @@ InitGlobalRIPFlags()
 * History:
 * 10-Nov-1993 MikeKe    Created
 \***************************************************************************/
-#line 1323
 BOOL _TextOutW(
     HDC     hdc,
     int     x,
@@ -1035,20 +924,17 @@ BOOL _TextOutW(
 #define ROUND_UP_TO_PAGES(SIZE) \
         (((ULONG)(SIZE) + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1))
 
-#line 1660
 extern UNICODE_STRING *gpastrSetupExe;     // These are used in
 extern int giSetupExe;                     // SetAppImeCompatFlags in
                                            // queue.c
 
 WCHAR* glpSetupPrograms;
 
-#line 1755
 #define CALC_DELTA(element)                   \
         (PVOID)((PBYTE)pClientBase +          \
         ((PBYTE)gSharedInfo.element -         \
         (PBYTE)gpvSharedBase))
 
-#line 2305
 /**************************************************************************\
 * IsDBCSEnabledSystem
 *
@@ -1074,21 +960,6 @@ BOOL IsIMMEnabledSystem()
     return dwRet;
 }
 
-#ifdef CUAS_ENABLE
-
-BOOL IsCTFIMEEnabledSystem(
-    VOID)
-{
-    DWORD dwRet = 0;
-
-    FastGetProfileDwordW(NULL, PMAP_IMM, TEXT("DontLoadCTFIME"), 0, &dwRet, 0);
-    if (dwRet)
-        return FALSE;
-
-    return IsIMMEnabledSystem();
-}
-
-#endif
 
 // Get ACP and check if the system is configured as ME Enabled
 BOOL IsMidEastEnabledSystem()
@@ -1102,7 +973,6 @@ BOOL IsMidEastEnabledSystem()
     return FALSE;
 }
 
-#line 2922
 
 /**************************************************************************\
 * NtUserInitialize

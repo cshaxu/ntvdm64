@@ -1,8 +1,3 @@
-#ifndef CDEBUG
-#ifndef WIN32
-#error Unsupported excluded original configuration
-#endif
-#endif
 
 /*++
 
@@ -68,9 +63,6 @@ Revision History:
 #include <netdebug.h>   // NetpAssert(), NetpKdPrint(()), FORMAT_ equates.
 #include <netlib.h>     // My prototypes, NetpMoveMemory().
 #include <prefix.h>     // PREFIX_ equates.
-#ifdef CDEBUG
-#error DIVERGENCE OPENNT-HOST-133: CDEBUG branch is not selected; see mirror register.
-#endif // def CDEBUG
 
 
 // Define memory alloc/realloc flags.  We are NOT using movable or zeroed
@@ -106,7 +98,6 @@ Return Value:
     if (Size == 0) {
         return (NULL);
     }
-#ifdef WIN32
     {
         HANDLE hMem;
         hMem = LocalAlloc(
@@ -114,16 +105,6 @@ Return Value:
                         Size);                  // size in bytes
         NewAddress = (LPVOID) hMem;
     }
-#else // ndef WIN32
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-#endif // ndef WIN32
 
     NetpAssert( ROUND_UP_POINTER( NewAddress, ALIGN_WORST) == NewAddress);
     return (NewAddress);
@@ -157,25 +138,12 @@ Return Value:
 {
     NetpAssert( ROUND_UP_POINTER( Address, ALIGN_WORST) == Address);
 
-#ifdef WIN32
     if (Address == NULL) {
         return;
     }
     if (LocalFree(Address) != NULL) {
         NetpAssert(FALSE);
     }
-#else // ndef WIN32
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-#endif // ndef WIN32
 } // NetpMemoryFree
 
 
@@ -230,16 +198,11 @@ Return Value:
 
     } else {  // must be realloc of something to something else.
 
-#if defined(WIN32)
 
         HANDLE hNewMem;                     // handle for new (may = old handle)
         HANDLE hOldMem;
 
-#ifdef notdef // LocalHandle returns 0 for LMEM_FIXED block
-#error DIVERGENCE OPENNT-HOST-136: notdef branch is not selected; see mirror register.
-#else
         hOldMem = (HANDLE) OldAddress;
-#endif // notdef
         NetpAssert(hOldMem != NULL);
 
         hNewMem = LocalReAlloc(
@@ -253,38 +216,6 @@ Return Value:
 
         NewAddress = (LPVOID) hNewMem;
 
-#elif !defined(CDEBUG)  // not WIN32 or CDEBUG, must be NT
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else // must be CDEBUG
-#error Unsupported excluded original configuration
-
-
-
-#endif // CDEBUG
 
     } // must be realloc of something to something else
 

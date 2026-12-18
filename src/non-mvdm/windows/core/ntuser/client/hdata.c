@@ -13,7 +13,6 @@
 #include "wow_dde_data_bindings.h"
 #include "w32w64.h"
 #pragma hdrstop
-#line 476
 /***************************************************************************\
 * FreeDDEData
 *

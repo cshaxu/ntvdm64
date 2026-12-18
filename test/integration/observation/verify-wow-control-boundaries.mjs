@@ -32,7 +32,7 @@ const sources = ['src/wow32-dll', 'src/non-mvdm/windows/core/ntuser', 'src/compa
     'test/integration/wow-controls', 'test/integration/observation/wow_class_address_owner_probe.c',
     'test/integration/observation/wow_style_notification_probe.c',
     'test/integration/observation/wow_cpd_class_normalization_probe.c',
-    'test/support/wow_window_access_unreached.h', 'test/support/wow_button_resource_provider.h', 'test/support/wow_control_entry_fixture_provider.h', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];
+    'test/support/wow_window_access_unreached.h', 'test/support/wow_control_entry_fixture_provider.h', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];
 
 function gitFiles(flags) {
     return execFileSync('git.exe', ['-C', repo, 'ls-files', '-z', ...flags, '--', ...sources], {

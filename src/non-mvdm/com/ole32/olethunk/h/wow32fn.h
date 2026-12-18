@@ -48,45 +48,30 @@ extern "C"
 // On Chicago 32-bit code can be preempted at any time so selectors
 // must be fixed to protect them from being remapped
 
-#if defined(_CHICAGO_)
-
-#define WOWFIXVDMPTR(vp, cb) WOWGetVDMPointerFix(vp, cb, TRUE)
-#define WOWRELVDMPTR(vp)     WOWGetVDMPointerUnfix(vp)
-
-#else
 
 #define WOWFIXVDMPTR(vp, cb) WOWGetVDMPointer(vp, cb, TRUE)
 #define WOWRELVDMPTR(vp)     (vp)
 
-#endif
 
 #define FIXVDMPTR(vp, type) \
     (type UNALIGNED *)WOWFIXVDMPTR(vp, sizeof(type))
 #define RELVDMPTR(vp) \
     WOWRELVDMPTR(vp)
 
-#if !defined(_CHICAGO_)
 
 HAND16 CopyDropFilesFrom32(HANDLE h32);
 HANDLE CopyDropFilesFrom16(HAND16 h16);
 
-#endif
 
 #ifdef __cplusplus
 }
 #endif
 
 // 16-bit HGLOBAL tracking functions
-#if DBG == 1
-VPVOID WgtAllocLock(WORD wFlags, DWORD cb, HMEM16 *ph);
-void WgtUnlockFree(VPVOID vpv);
-void WgtDump(void);
-#else
 #define WgtAllocLock(wFlags, cb, ph) \
     WOWGlobalAllocLock16(wFlags, cb, ph)
 #define WgtUnlockFree(vpv) \
     WOWGlobalUnlockFree16(vpv)
 #define WgtDump()
-#endif
 
 #endif // #ifndef __WOW32FN_H__

@@ -28,11 +28,6 @@ Revision History:
 // To make netlib declare NetpDbgPrint.
 //
 
-#if DBG
-#error Unsupported excluded original configuration
-
-
-#endif
 
 //
 // "System" include files

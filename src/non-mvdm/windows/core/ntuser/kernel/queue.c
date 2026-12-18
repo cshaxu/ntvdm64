@@ -18,7 +18,6 @@
 #undef InitiateShutdown
 #include "userk.h"
 #include "wow_task_init_bindings.h"
-#line 14
 #pragma hdrstop
 
 VOID DestroyProcessesObjects(PPROCESSINFO ppi);
@@ -52,73 +51,8 @@ PW32PROCESS gpwpCalcFirst;
 PPAGED_LOOKASIDE_LIST QLookaside;
 PPAGED_LOOKASIDE_LIST QEntryLookaside;
 
-#if DBG
-VOID DebugValidateMLIST(
-    PMLIST pml)
-{
-    int     c;
-    PQMSG   pqmsg;
-
-    /*
-     * Check that the message list is properly terminated.
-     */
-    UserAssert(!pml->pqmsgRead || !pml->pqmsgRead->pqmsgPrev);
-    UserAssert(!pml->pqmsgWriteLast || !pml->pqmsgWriteLast->pqmsgNext);
-
-    /*
-     * Check that there aren't loops in the Next list.
-     */
-    c = pml->cMsgs;
-    UserAssert(c >= 0);
-    pqmsg = pml->pqmsgRead;
-    while (--c >= 0) {
-        UserAssert(pqmsg);
-        if (c == 0) {
-            UserAssert(pqmsg == pml->pqmsgWriteLast);
-        }
-
-        pqmsg = pqmsg->pqmsgNext;
-    }
-
-    UserAssert(!pqmsg);
-
-    /*
-     * Check that there aren't loops in the Prev list.
-     */
-    c = pml->cMsgs;
-    pqmsg = pml->pqmsgWriteLast;
-    while (--c >= 0) {
-        UserAssert(pqmsg);
-        if (c == 0) {
-            UserAssert(pqmsg == pml->pqmsgRead);
-        }
-
-        pqmsg = pqmsg->pqmsgPrev;
-    }
-
-    UserAssert(!pqmsg);
-}
-
-VOID DebugValidateMLISTandQMSG(
-    PMLIST pml,
-    PQMSG pqmsg)
-{
-    PQMSG pqmsgT;
-
-    DebugValidateMLIST(pml);
-    for (pqmsgT = pml->pqmsgRead; pqmsgT; pqmsgT = pqmsgT->pqmsgNext) {
-        if (pqmsgT == pqmsg) {
-            return;
-        }
-    }
-
-    UserAssert(pqmsgT == pqmsg);
-}
-
-#else
 #define DebugValidateMLIST(pml)
 #define DebugValidateMLISTandQMSG(pml, pqmsg)
-#endif
 
 VOID
 _AllowForegroundActivation(
@@ -129,7 +63,6 @@ _AllowForegroundActivation(
 }
 
 
-#line 685
 #define QUERY_VALUE_BUFFER 80
 
 /*
@@ -253,7 +186,6 @@ BOOL SetAppImeCompatFlags(
     return fSetup;
 }
 
-#line 964
 
 /***************************************************************************\
 * GetAppCompatFlags
@@ -288,18 +220,7 @@ DWORD GetAppCompatFlags2(
     return GetAppCompatFlags2ForPti(PtiCurrentShared(), wVer);
 }
 
-DWORD GetAppImeCompatFlags(
-    PTHREADINFO pti)
-{
-    if (pti == NULL) {
-        pti = PtiCurrentShared();
-    }
 
-    return pti->ppi->dwImeCompatFlags;
-}
-
-
-#line 1047
 /***************************************************************************\
 * SetAppStarting
 *
@@ -335,23 +256,6 @@ VOID SetAppStarting(
      * Some system processes are initialized before the RIT has setup the master
      * timer, so check for it.
      */
-#line 1087
-}
-
-/***************************************************************************\
-* ClearAppStarting
-*
-* Remove a process from the app starting list and clear the W32PF_APPSTARTING
-* flag. No major action here, just a centralized place to take care of this.
-*
-* History:
-* 08/26/97 GerardoB     Created
-\***************************************************************************/
-VOID ClearAppStarting(
-    PPROCESSINFO ppi)
-{
-    REMOVE_FROM_LIST(PROCESSINFO, gppiStarting, ppi, ppiNext);
-    ppi->W32PF_Flags &= ~W32PF_APPSTARTING;
 }
 
 /***************************************************************************\
@@ -553,11 +457,6 @@ NTSTATUS zzzInitTask(
                          break;
                      }
                 }
-#if DBG
-#error
-
-
-#endif
             }
         }
         ptiCurrent->pClientInfo->dwTIFlags |= ptiCurrent->TIF_flags;
@@ -656,28 +555,6 @@ VOID zzzShowStartGlass(
     zzzCalcStartCursorHide((PW32PROCESS)ppi, dwTimeout);
 }
 
-#line 1441
-/***************************************************************************\
-* ClearQueueServerEvent
-*
-* This function should be called when a thread needs to wait for some kind of
-* input. This clears pEventQueueServer which means we won't return from the
-* wait until new input of the required type arrives. Setting the wake mask
-* controls what input will wake us up. WOW apps skip this since their
-* scheduler controls when they wake up.
-*
-* History:
-* 09/12/97 GerardoB     Created
-\***************************************************************************/
-VOID ClearQueueServerEvent(
-    WORD wWakeMask)
-{
-    PTHREADINFO ptiCurrent = PtiCurrent();
-    UserAssert(wWakeMask != 0);
-    ptiCurrent->pcti->fsWakeMask = wWakeMask;
-    KeClearEvent(ptiCurrent->pEventQueueServer);
-}
-
 ULONG ParseReserved(
     WCHAR *cczpReserved,
     WCHAR *pchFind)
@@ -727,7 +604,6 @@ typedef struct tagUSER_PROCESS_PARAMETERS {
 } USER_PROCESS_PARAMETERS, *PUSER_PROCESS_PARAMETERS;
 
 
-#line 4391
 #define QS_TEST_AND_CLEAR (QS_INPUT | QS_POSTMESSAGE | QS_TIMER | QS_PAINT | QS_SENDMESSAGE)
 #define QS_TEST           (QS_MOUSEBUTTON | QS_KEY)
 
@@ -752,7 +628,6 @@ BOOL _GetInputState(
 #undef QS_TEST_AND_CLEAR
 #undef QS_TEST
 
-#line 5453
 /***************************************************************************\
 * ClearWakeMask
 *

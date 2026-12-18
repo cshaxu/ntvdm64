@@ -524,8 +524,8 @@ and publishes return state. No callback is sent to the parent application.
 Tests remain staged; this does not establish original EDIT build selection.
 
 ADAPTER-WOW-068 now uses OPENNT-HOST-102 for implicit control-brush recipient
-selection. wow_control_brush_bindings provides only scope retention and
-PWND-to-HWND conversion to the existing explicit color call boundary.
+selection. The same unit retains the recipient and calls the explicit
+color service with both HWNDs in one exception-safe borrow scope.
 Original selection/validation remain in the mirror. Native implicit brush
 resolution is removed from the product; reference-only tests may inspect it.
 This staged chain still requires group2 relationship lifetime and group6

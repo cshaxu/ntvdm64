@@ -42,20 +42,11 @@ Revision History:
 #define _TIMELIB_
 
 
-#ifdef NT_INCLUDED
-#error Unsupported excluded original configuration
-#endif
 
 
 #include <time.h>
 #include <winbase.h>    // LPSYSTEMTIME.
 #include <lmcons.h>     // NET_API_STATUS.
-
-
-int    net_gmtime(time_t * timp, struct tm *tb);
-DWORD  time_now(VOID);
-
-#define MAX_DATE_TIME_LEN       128
 
 
 VOID
@@ -83,26 +74,5 @@ NetpSystemTimeToGmtTime(
     IN LPSYSTEMTIME TimeStructure,
     OUT LPDWORD GmtTime         // seconds since 1970 (GMT).
     );
-
-//
-// Functions for getting the user - specific time format.
-//
-#define MAX_TIME_SIZE   80
-
-typedef struct _NET_TIME_FORMAT {
-    LPSTR       AMString;           // May be NULL if we couldn't allocate
-    LPSTR       PMString;           // May be NULL if we couldn't allocate
-    BOOL        TwelveHour;
-    BOOL	    TimePrefix;         // For new time prefix
-    BOOL        LeadingZero;
-    LPSTR       DateFormat;         // May be NULL if we couldn't allocate
-    LPSTR       TimeSeparator;      // May be NULL if we couldn't allocate
-} NET_TIME_FORMAT, *LPNET_TIME_FORMAT;
-
-VOID
-NetpGetTimeFormat(
-    LPNET_TIME_FORMAT   TimeFormat
-    );
-
 
 #endif // _TIMELIB_

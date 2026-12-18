@@ -27,10 +27,6 @@ Revision History:
 #include <wow64t.h>
 #endif
 
-#if defined(ALLOC_PRAGMA)
-#error DIVERGENCE OPENNT-HOST-144: kernel allocation pragma profile is not selected
-
-#endif
 
 
 VOID

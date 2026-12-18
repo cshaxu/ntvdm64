@@ -15,9 +15,6 @@ Abstract:
 --*/
 #ifndef _WINGDIP_
 #define _WINGDIP_
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 // BitBlt RTL mirroring rop (RTL_MIRRORING)
 // RTL Layout Constants (RTL_MIRRORING)
 // SetLayout Metafile call (RTL_MIRRORING)
@@ -199,9 +196,6 @@ WINGDIAPI BOOL  WINAPI GdiDrawStream( IN HDC, IN ULONG, IN VOID *);
 // (Windows 98 comaptible record)
 // Unicode version of StartDoc record
 // SetLayout Metafile Record (RTL_MIRRORING)
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 #define CCB_NOVIDEOMEMORY       0x01000000
 

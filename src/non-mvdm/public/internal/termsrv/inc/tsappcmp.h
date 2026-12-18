@@ -133,7 +133,6 @@ static __inline BOOLEAN IsTerminalServer(void)
     return VerifyVersionInfoW(&version, VER_SUITENAME,
         VerSetConditionMask(0, VER_SUITENAME, VER_AND)) != FALSE;
 }
-#line 130
 
 void InitializeTermsrvFpns(void);
 

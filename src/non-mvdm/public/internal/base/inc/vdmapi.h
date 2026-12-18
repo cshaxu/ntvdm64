@@ -95,12 +95,6 @@ typedef struct _VDMINFO {
 //  MVDM apis
 //
 
-VOID
-APIENTRY
-VDMOperationStarted(
-    IN BOOL IsWowCaller
-    );
-
 BOOL
 APIENTRY
 GetNextVDMCommand(

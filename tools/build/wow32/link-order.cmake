@@ -1,7 +1,5 @@
 set(wow_extra_order
   obj_opennt-ole_thoputil_obj
-  obj_opennt-ole_alias_obj
-  obj_opennt-ole_iidtothi_obj
   obj_callpr32_obj
   obj_compat_wow_window_capture_obj
   obj_compat_wow_registry_binding_obj
@@ -107,7 +105,6 @@ set(wow_extra_order
   obj_compat_wow_default_window_bindings_obj
   obj_compat_wow_dialog_context_bindings_obj
   obj_compat_wow_edit_call_bindings_obj
-  obj_compat_wow_control_brush_bindings_obj
   obj_compat_wow_edit_conversion_bindings_obj
   obj_compat_wow_control_draw_state_obj
   obj_compat_wow_button_resources_obj
@@ -133,7 +130,6 @@ set(wow_extra_order
   obj_compat_wow_window_creation_binding_obj
   obj_compat_wow_class_words_binding_obj
   obj_compat_wow_clipboard_epoch_obj
-  obj_compat_wow_ole_descriptor_binding_obj
   obj_compat_wow_standard_class_bindings_obj
   obj_compat_wow_user_registration_bridge_obj
   obj_adapter-win32_chartran_obj

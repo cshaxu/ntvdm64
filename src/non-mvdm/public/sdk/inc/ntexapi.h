@@ -701,7 +701,6 @@ NtSetTimer (
 // System Time and Timer function definitions
 //
 
-#line 705
 NTSTATUS
 NTAPI
 NtQuerySystemTime (
@@ -716,7 +715,6 @@ NtSetSystemTime (
     OUT PLARGE_INTEGER PreviousTime OPTIONAL
     );
 
-#line 720
 NTSTATUS
 NTAPI
 NtQueryTimerResolution (
@@ -966,7 +964,6 @@ typedef struct _DRIVER_VERIFIER_THUNK_PAIRS {
 // System Information Classes.
 //
 
-#line 1037
 
 //
 // System Information Structures.
@@ -1016,7 +1013,6 @@ typedef struct _SYSTEM_VDM_INSTEMUL_INFO {
 } SYSTEM_VDM_INSTEMUL_INFO, *PSYSTEM_VDM_INSTEMUL_INFO;
 
 
-#line 1108
 
 typedef struct _SYSTEM_PROCESSOR_INFORMATION {
     USHORT ProcessorArchitecture;
@@ -1026,7 +1022,6 @@ typedef struct _SYSTEM_PROCESSOR_INFORMATION {
     ULONG ProcessorFeatureBits;
 } SYSTEM_PROCESSOR_INFORMATION, *PSYSTEM_PROCESSOR_INFORMATION;
 
-#line 1125
 
 typedef struct _SYSTEM_PROCESSOR_IDLE_INFORMATION {
     ULONGLONG IdleTime;
@@ -1088,7 +1083,6 @@ typedef struct _SYSTEM_SET_TIME_ADJUST_INFORMATION {
 } SYSTEM_SET_TIME_ADJUST_INFORMATION, *PSYSTEM_SET_TIME_ADJUST_INFORMATION;
 
 
-#line 1297
 
 typedef struct _SYSTEM_SESSION_PROCESS_INFORMATION {
     ULONG SessionId;
@@ -1096,7 +1090,6 @@ typedef struct _SYSTEM_SESSION_PROCESS_INFORMATION {
     PVOID Buffer;
 } SYSTEM_SESSION_PROCESS_INFORMATION, *PSYSTEM_SESSION_PROCESS_INFORMATION;
 
-#line 1317
 
 typedef struct _SYSTEM_EXTENDED_THREAD_INFORMATION {
     SYSTEM_THREAD_INFORMATION ThreadInfo;
@@ -1140,7 +1133,6 @@ typedef struct _SYSTEM_DEVICE_INFORMATION {
 } SYSTEM_DEVICE_INFORMATION, *PSYSTEM_DEVICE_INFORMATION;
 
 
-#line 1366
 
 
 typedef struct _SYSTEM_KERNEL_DEBUGGER_INFORMATION {
@@ -1148,7 +1140,6 @@ typedef struct _SYSTEM_KERNEL_DEBUGGER_INFORMATION {
     BOOLEAN KernelDebuggerNotPresent;
 } SYSTEM_KERNEL_DEBUGGER_INFORMATION, *PSYSTEM_KERNEL_DEBUGGER_INFORMATION;
 
-#line 1378
 
 typedef struct _SYSTEM_GDI_DRIVER_INFORMATION {
     UNICODE_STRING DriverName;
@@ -1352,7 +1343,6 @@ typedef struct _SYSTEM_CONTEXT_SWITCH_INFORMATION {
     ULONG SwitchToIdle;
 } SYSTEM_CONTEXT_SWITCH_INFORMATION, *PSYSTEM_CONTEXT_SWITCH_INFORMATION;
 
-#line 1589
 
 typedef struct _SYSTEM_DPC_BEHAVIOR_INFORMATION {
     ULONG Spare;
@@ -1364,7 +1354,6 @@ typedef struct _SYSTEM_DPC_BEHAVIOR_INFORMATION {
 
 #endif // DEVL
 
-#line 1611
 
 typedef struct _SYSTEM_LEGACY_DRIVER_INFORMATION {
     ULONG VetoType;
@@ -1413,7 +1402,6 @@ typedef struct _SYSTEM_LEGACY_DRIVER_INFORMATION {
 // end_winnt
 
 
-#line 1660
 NTSTATUS
 NTAPI
 NtQuerySystemInformation (
@@ -1622,24 +1610,12 @@ typedef enum _ALTERNATIVE_ARCHITECTURE_TYPE {
 
 // end_wdm
 
-#if defined(REMOTE_BOOT)
-#error Excluded unsupported NT executive remote boot declarations
-
-
-
-
-
-
-#endif // defined(REMOTE_BOOT)
 
 //
 // Define data shared between kernel and user mode.
 //
 // N.B. User mode has read only access to this data
 //
-#ifdef _MAC
-#error Excluded unsupported Mac NT executive profile
-#endif
 
 //
 // Note: When adding a new field that's processor-architecture-specific (for example, bound with #if i386),
@@ -1844,9 +1820,6 @@ typedef struct _KUSER_SHARED_DATA {
 
 } KUSER_SHARED_DATA, *PKUSER_SHARED_DATA;
 
-#ifdef _MAC
-#pragma warning( default : 4121 )
-#endif
 
 // end_ntddk end_nthal end_ntifs
 
@@ -1858,42 +1831,6 @@ typedef struct _KUSER_SHARED_DATA {
 #define DOSDEVICE_DRIVE_CDROM       5
 #define DOSDEVICE_DRIVE_RAMDISK     6
 
-#if defined(USER_SHARED_DATA)
-#error Excluded unsupported NT executive shared-data tick implementation
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
 
 NTSYSCALLAPI
 ULONG
@@ -1902,7 +1839,6 @@ NtGetTickCount(
     VOID
     );
 
-#endif
 
 NTSYSCALLAPI
 NTSTATUS

@@ -21,9 +21,6 @@ Revision History:
 #pragma once
 #endif
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 //
 // DLC Command Codes
@@ -919,8 +916,5 @@ GetAdapterNumberFromName(
     OUT UINT *AdapterNumber
     );
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 #endif // _DLCAPI_

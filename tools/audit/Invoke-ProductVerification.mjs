@@ -405,6 +405,12 @@ function recordIsolatedInputs(runtime, evidence) {
 
 async function runIndependentControlGates(gate) {
     if (Suite === 'Product') return;
+    if (Suite === 'Full') {
+        await gate('library-boundary', () => node('tools/audit/verify-library-build-boundary.mjs', [],
+            { stdout: report('library-boundary.txt') }));
+        await gate('wow-controls', () => node('test/integration/observation/verify-wow-control-boundaries.mjs',
+            ['--evidence-root', report('wow-controls')], { stdout: report('wow-controls.txt'), timeout: 900000 }));
+    }
     await gate('native-monitor', () => node(integration + 'verify-native-monitor.mjs', [
         ...sourceArgs, '--log-prefix', 'ntmon', '--log-root', report('native-monitor'), '--mode', 'console',
         '--expected-kind', native.has('ntmon.exe') ? 'WIN64' : 'WIN32'

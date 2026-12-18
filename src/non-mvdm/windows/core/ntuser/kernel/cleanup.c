@@ -54,7 +54,6 @@ static const struct { BYTE bObjectCreateFlags; } gahti[TYPE_CTYPES] = {
     {0}, {0}, {0}, {OCF_PROCESSOWNED}, /* swp/hook/clipdata/callproc */
     {OCF_PROCESSOWNED} /* accel */
 };
-#line 14
 #pragma hdrstop
 
 /***************************************************************************\
@@ -84,7 +83,6 @@ static const struct { BYTE bObjectCreateFlags; } gahti[TYPE_CTYPES] = {
 \***************************************************************************/
 
 VOID PseudoDestroyClassWindows(PWND pwndParent, PCLS pcls, wow_cleanup_context *context)
-#line 43
 {
     PWND pwnd;
     PTHREADINFO pti;
@@ -114,7 +112,6 @@ VOID PseudoDestroyClassWindows(PWND pwndParent, PCLS pcls, wow_cleanup_context *
 
             if (!TestWF(pwnd, WFSERVERSIDEPROC)) {
                 wow_cleanup_set_window_procedure(context, pwnd, (WNDPROC_PWND)gpsi->apfnClientA.pfnDefWindowProc);
-#line 72
             }
         }
 
@@ -124,7 +121,6 @@ VOID PseudoDestroyClassWindows(PWND pwndParent, PCLS pcls, wow_cleanup_context *
          */
         if (pwnd->spwndChild != NULL)
             PseudoDestroyClassWindows(pwnd, pcls, context);
-#line 81
     }
 }
 
@@ -144,7 +140,6 @@ VOID PseudoDestroyClassWindows(PWND pwndParent, PCLS pcls, wow_cleanup_context *
 \***************************************************************************/
 
 VOID _WOWModuleUnload(HANDLE hModule, wow_cleanup_context *context) {
-#line 100
     PPROCESSINFO ppi = PpiCurrent();
     PHE     pheT, pheMax;
     PPCLS   ppcls;
@@ -170,7 +165,6 @@ VOID _WOWModuleUnload(HANDLE hModule, wow_cleanup_context *context) {
                 pwnd->procedure_is_guest && IsWOWProc(pwnd->lpfnWndProc) &&
                 (pwnd->words->hMod16 == (WORD)(ULONG_PTR)hModule)) {
                 wow_cleanup_set_window_procedure(context, pwnd, (WNDPROC_PWND)gpsi->apfnClientA.pfnDefWindowProc);
-#line 125
             }
         }
     }
@@ -194,7 +188,6 @@ VOID _WOWModuleUnload(HANDLE hModule, wow_cleanup_context *context) {
                         context->object_release_failed = TRUE;
                         return;
                     }
-#line 145
                     /*
                      * DestroyClass does *ppcls = pcls->pclsNext;
                      * so we just want continue here
@@ -205,7 +198,6 @@ VOID _WOWModuleUnload(HANDLE hModule, wow_cleanup_context *context) {
                      * Zap all the windows around that belong to this class.
                      */
                     PseudoDestroyClassWindows(PtiCurrent()->rpdesk->pDeskInfo->spwnd, *ppcls, context);
-#line 155
 
                     /*
                      * Win 3.1 does not distinguish between Dll's and Exe's
@@ -232,13 +224,11 @@ VOID _WOWModuleUnload(HANDLE hModule, wow_cleanup_context *context) {
                 for (iSel = ICLS_BUTTON; iSel < ICLS_MAX; iSel++) {
                     if ((gpfnwp[iSel]) && (atom == gpsi->atomSysClass[iSel])) {
                         wow_cleanup_set_class_procedure(*ppcls, (WNDPROC_PWND)gpfnwp[iSel]);
-#line 181
                         break;
                     }
                 }
                 if (iSel == ICLS_MAX)
                     wow_cleanup_set_class_procedure(*ppcls, (WNDPROC_PWND)gpsi->apfnClientW.pfnDefWindowProc);
-#line 186
             }
 
             ppcls = &((*ppcls)->pclsNext);
@@ -274,7 +264,6 @@ VOID _WOWModuleUnload(HANDLE hModule, wow_cleanup_context *context) {
 VOID _WOWCleanup(
     HANDLE hInstance,
     DWORD hTaskWow, wow_cleanup_context *context)
-#line 221
 {
     PPROCESSINFO ppi = PpiCurrent();
     PPCLS   ppcls;
@@ -331,7 +320,6 @@ VOID _WOWCleanup(
                         context->object_release_failed = TRUE;
                         return;
                     }
-#line 274
                 } else {
                     RIPMSG0(RIP_ERROR, "Windows remain for a WOW class marked for destruction");
                     ppcls = &((*ppcls)->pclsNext);

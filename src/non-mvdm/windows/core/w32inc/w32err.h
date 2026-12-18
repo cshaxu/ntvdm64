@@ -24,9 +24,6 @@ Abstract:
  * to remove the DEBUGTAGS define in ntuser\kdexts\{kd|ntsd}\makefile.inc
  */
 #undef DEBUGTAGS
-#if DBG
-#define DEBUGTAGS 1
-#endif
 
 
 DWORD GetRipComponent(VOID);
@@ -39,107 +36,6 @@ VOID SetDbgTag(int tag, DWORD dwBitFlags);
 VOID UserSetLastError(DWORD dwErrCode);
 VOID SetLastNtError(NTSTATUS Status);
 
-#if DBG
-
-/*
- * Note: the only way to have multiple statements in a macro treated
- * as a single statement and not cause side effects is to put it
- * in a do-while loop.
- */
-#define UserAssert(exp)                                                                       \
-    do {                                                                                      \
-        if (!(exp)) {                                                                         \
-            RIPMSG0(RIP_ERROR, "Assertion failed: " #exp);                                    \
-        }                                                                                     \
-    } while (FALSE)
-
-#define UserAssertMsg0(exp, msg)                                                              \
-    do {                                                                                      \
-        if (!(exp)) {                                                                         \
-            RIPMSG0(RIP_ERROR, "Assertion failed: " msg);                                     \
-        }                                                                                     \
-    } while (FALSE)
-
-#define UserAssertMsg1(exp, msg, p1)                                                          \
-    do {                                                                                      \
-        if (!(exp)) {                                                                         \
-            RIPMSG1(RIP_ERROR, "Assertion failed: " msg, p1);                                 \
-        }                                                                                     \
-    } while (FALSE)
-
-#define UserAssertMsg2(exp, msg, p1, p2)                                                      \
-    do {                                                                                      \
-        if (!(exp)) {                                                                         \
-            RIPMSG2(RIP_ERROR, "Assertion failed: " msg, p1, p2);                             \
-        }                                                                                     \
-    } while (FALSE)
-
-#define UserAssertMsg3(exp, msg, p1, p2, p3)                                                  \
-    do {                                                                                      \
-        if (!(exp)) {                                                                         \
-            RIPMSG3(RIP_ERROR, "Assertion failed: " msg, p1, p2, p3);                         \
-        }                                                                                     \
-    } while (FALSE)
-
-#define UserAssertMsg4(exp, msg, p1, p2, p3, p4)                                              \
-    do {                                                                                      \
-        if (!(exp)) {                                                                         \
-            RIPMSG4(RIP_ERROR, "Assertion failed: " msg, p1, p2, p3, p4);                     \
-        }                                                                                     \
-    } while (FALSE)
-
-#define UserAssertMsg5(exp, msg, p1, p2, p3, p4, p5)                                          \
-    do {                                                                                      \
-        if (!(exp)) {                                                                         \
-            RIPMSG5(RIP_ERROR, "Assertion failed: " msg, p1, p2, p3, p4, p5);                 \
-        }                                                                                     \
-    } while (FALSE)
-
-#define UserAssertMsg6(exp, msg, p1, p2, p3, p4, p5, p6)                                      \
-    do {                                                                                      \
-        if (!(exp)) {                                                                         \
-            RIPMSG6(RIP_ERROR, "Assertion failed: " msg, p1, p2, p3, p4, p5, p6);             \
-        }                                                                                     \
-    } while (FALSE)
-
-#define UserAssertMsg7(exp, msg, p1, p2, p3, p4, p5, p6, p7)                                  \
-    do {                                                                                      \
-        if (!(exp)) {                                                                         \
-            RIPMSG7(RIP_ERROR, "Assertion failed: " msg, p1, p2, p3, p4, p5, p6, p7);         \
-        }                                                                                     \
-    } while (FALSE)
-
-#define UserAssertMsg8(exp, msg, p1, p2, p3, p4, p5, p6, p7, p8)                              \
-    do {                                                                                      \
-        if (!(exp)) {                                                                         \
-            RIPMSG8(RIP_ERROR, "Assertion failed: " msg, p1, p2, p3, p4, p5, p6, p7, p8);     \
-        }                                                                                     \
-    } while (FALSE)
-
-#define UserVerify(exp)                                                 UserAssert(exp)
-#define UserVerifyMsg0(exp, msg)                                        UserAssertMsg0(exp, msg)
-#define UserVerifyMsg1(exp, msg, p1)                                    UserAssertMsg1(exp, msg, p1)
-#define UserVerifyMsg2(exp, msg, p1, p2)                                UserAssertMsg2(exp, msg, p1, p2)
-#define UserVerifyMsg3(exp, msg, p1, p2, p3)                            UserAssertMsg3(exp, msg, p1, p2, p3)
-#define UserVerifyMsg4(exp, msg, p1, p2, p3, p4)                        UserAssertMsg4(exp, msg, p1, p2, p3, p4)
-#define UserVerifyMsg5(exp, msg, p1, p2, p3, p4, p5)                    UserAssertMsg5(exp, msg, p1, p2, p3, p4, p5)
-#define UserVerifyMsg6(exp, msg, p1, p2, p3, p4, p5, p6)                UserAssertMsg6(exp, msg, p1, p2, p3, p4, p5, p6)
-#define UserVerifyMsg7(exp, msg, p1, p2, p3, p4, p5, p6, p7)            UserAssertMsg7(exp, msg, p1, p2, p3, p4, p5, p6, p7)
-#define UserVerifyMsg8(exp, msg, p1, p2, p3, p4, p5, p6, p7, p8)        UserAssertMsg8(exp, msg, p1, p2, p3, p4, p5, p6, p7, p8)
-
-/*
- * Invalid Parameter warning message and last error setting
- */
-#define VALIDATIONFNNAME(sz) static char szFnName [] = #sz;
-
-#define VALIDATIONFAIL(p) \
-    RIPMSG2(RIP_WARNING, "%s: Invalid " #p ": %#lx", szFnName, ##p); \
-    goto InvalidParameter;
-
-#define VALIDATIONOBSOLETE(o, u) \
-    RIPMSG1(RIP_WARNING, "%s: " #o " obsolete; use " #u, szFnName)
-
-#else /* of #ifdef DEBUG */
 
 
 #define UserAssert(exp)
@@ -168,7 +64,6 @@ VOID SetLastNtError(NTSTATUS Status);
 #define VALIDATIONFAIL(p) goto InvalidParameter;
 #define VALIDATIONOBSOLETE(o, u)
 
-#endif /* #else of #ifdef DEBUG */
 
 #define VALIDATIONERROR(ret) \
 InvalidParameter: \
@@ -223,33 +118,6 @@ InvalidParameter: \
 *
 \***************************************************************************/
 
-#if DEBUGTAGS
-BOOL _cdecl VTagOutput(DWORD flags, LPSTR pszFile, int iLine, LPSTR pszFmt, ...);
-
-BOOL IsDbgTagEnabled(int tag);
-void DbgTagBreak(int tag);
-DWORD GetDbgTag(int tag);
-
-void InitDbgTags(void);
-
-/*
- * Use TAGMSG to print a tagged message.
- */
-#define TAGMSG0(flags, szFmt)                                                                CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt)))
-#define TAGMSG1(flags, szFmt, p1)                                                            CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1)))
-#define TAGMSG2(flags, szFmt, p1, p2)                                                        CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2)))
-#define TAGMSG3(flags, szFmt, p1, p2, p3)                                                    CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3)))
-#define TAGMSG4(flags, szFmt, p1, p2, p3, p4)                                                CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4)))
-#define TAGMSG5(flags, szFmt, p1, p2, p3, p4, p5)                                            CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5)))
-#define TAGMSG6(flags, szFmt, p1, p2, p3, p4, p5, p6)                                        CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6)))
-#define TAGMSG7(flags, szFmt, p1, p2, p3, p4, p5, p6, p7)                                    CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7)))
-#define TAGMSG8(flags, szFmt, p1, p2, p3, p4, p5, p6, p7, p8)                                CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7, p8)))
-#define TAGMSG9(flags, szFmt, p1, p2, p3, p4, p5, p6, p7, p8, p9)                            CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7, p8, p9)))
-#define TAGMSG10(flags, szFmt, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10)                      CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10)))
-#define TAGMSG11(flags, szFmt, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)                 CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)))
-#define TAGMSG12(flags, szFmt, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12)            CALLRIP((VTagOutput((flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12)))
-
-#else
 
 #define IsDbgTagEnabled(tag)
 #define DbgTagBreak(tag)
@@ -271,259 +139,8 @@ void InitDbgTags(void);
 #define TAGMSG11(flags, szFmt, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11)
 #define TAGMSG12(flags, szFmt, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12)
 
-#endif // if DEBUGTAGS
 
 #define DUMMYCALLINGTYPE 
-#if DBG 
-
-
-#define FUNCLOG1(LogClass, retType, CallType, fnName, p1Type, p1) \
-retType CallType fnName(p1Type p1); \
-retType CallType fnName##_wrapper(p1Type p1) \
-{ \
-    retType ret; \
-    TAGMSG1(DBGTAG_LOG, #fnName"("#p1" 0x%p)", p1); \
-    ret = fnName(p1); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-
-#define FUNCLOG2(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2) \
-retType CallType fnName(p1Type p1, p2Type p2); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2) \
-{ \
-    retType ret; \
-    TAGMSG2(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p)", p1, p2); \
-    ret = fnName(p1, p2); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-
-#define FUNCLOG3(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3) \
-retType CallType fnName(p1Type p1, p2Type p2, p3Type p3); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3) \
-{ \
-    retType ret; \
-    TAGMSG3(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p)", p1, p2, p3); \
-    ret = fnName(p1, p2, p3); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-
-#define FUNCLOG4(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4) \
-retType CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4) \
-{ \
-    retType ret; \
-    TAGMSG4(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p)", p1, p2, p3, p4); \
-    ret = fnName(p1, p2, p3, p4); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-#define FUNCLOG5(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5) \
-retType CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5) \
-{ \
-    retType ret; \
-    TAGMSG5(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p)", p1, p2, p3, p4, p5); \
-    ret = fnName(p1, p2, p3, p4, p5); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-#define FUNCLOG6(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6) \
-retType CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6) \
-{ \
-    retType ret; \
-    TAGMSG6(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p)", p1, p2, p3, p4, p5, p6); \
-    ret = fnName(p1, p2, p3, p4, p5, p6); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-#define FUNCLOG7(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7) \
-retType CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7) \
-{ \
-    retType ret; \
-    TAGMSG7(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p)", p1, p2, p3, p4, p5, p6, p7); \
-    ret = fnName(p1, p2, p3, p4, p5, p6, p7); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-#define FUNCLOG8(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8) \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8) \
-{ \
-    retType ret; \
-    TAGMSG8(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p,"#p8" 0x%p)", p1, p2, p3, p4, p5, p6, p7, p8); \
-    ret = fnName(p1, p2, p3, p4, p5, p6, p7, p8); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-#define FUNCLOG9(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9) \
-retType CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9) \
-{ \
-    retType ret; \
-    TAGMSG9(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p,"#p8" 0x%p,"#p9" 0x%p)", p1, p2, p3, p4, p5, p6, p7, p8, p9); \
-    ret = fnName(p1, p2, p3, p4, p5, p6, p7, p8, p9); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-#define FUNCLOG10(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9, p10Type, p10) \
-retType CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10) \
-{ \
-    retType ret; \
-    TAGMSG10(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p,"#p8" 0x%p,"#p9" 0x%p,"#p10" 0x%p)", p1, p2, p3, p4, p5, p6, p7, p8, p9, p10); \
-    ret = fnName(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-#define FUNCLOG11(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9, p10Type, p10, p11Type, p11) \
-retType CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10, p11Type p11); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10, p11Type p11) \
-{ \
-    retType ret; \
-    TAGMSG11(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p,"#p8" 0x%p,"#p9" 0x%p,"#p10" 0x%p,"#p11" 0x%p)", p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11); \
-    ret = fnName(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-#define FUNCLOG12(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9, p10Type, p10, p11Type, p11, p12Type, p12) \
-retType CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10, p11Type p11, p12Type p12); \
-retType CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10, p11Type p11, p12Type p12) \
-{ \
-    retType ret; \
-    TAGMSG12(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p,"#p8" 0x%p,"#p9" 0x%p,"#p10" 0x%p,"#p11" 0x%p,"#p12" 0x%p)", p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12); \
-    ret = fnName(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12); \
-    TAGMSG1(DBGTAG_LOG, "Return of "#fnName" is 0x%p", ret); \
-    return ret; \
-} 
-
-#define FUNCLOGVOID1(LogClass, CallType, fnName, p1Type, p1) \
-void CallType fnName(p1Type p1); \
-void CallType fnName##_wrapper(p1Type p1) \
-{ \
-    TAGMSG1(DBGTAG_LOG, #fnName"("#p1" 0x%p)", p1); \
-    fnName(p1); \
-    return; \
-} 
-
-
-#define FUNCLOGVOID2(LogClass, CallType, fnName, p1Type, p1, p2Type, p2) \
-void CallType fnName(p1Type p1, p2Type p2); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2) \
-{ \
-    TAGMSG2(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p)", p1, p2); \
-    fnName(p1, p2); \
-    return; \
-} 
-
-
-#define FUNCLOGVOID3(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3) \
-void CallType fnName(p1Type p1, p2Type p2, p3Type p3); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3) \
-{ \
-    TAGMSG3(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p)", p1, p2, p3); \
-    fnName(p1, p2, p3); \
-    return; \
-} 
-
-
-#define FUNCLOGVOID4(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4) \
-void CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4) \
-{ \
-    TAGMSG4(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p)", p1, p2, p3, p4); \
-    fnName(p1, p2, p3, p4); \
-    return; \
-} 
-
-#define FUNCLOGVOID5(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5) \
-void CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5) \
-{ \
-    TAGMSG5(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p)", p1, p2, p3, p4, p5); \
-    fnName(p1, p2, p3, p4, p5); \
-    return; \
-} 
-
-#define FUNCLOGVOID6(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6) \
-void CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6) \
-{ \
-    TAGMSG6(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p)", p1, p2, p3, p4, p5, p6); \
-    fnName(p1, p2, p3, p4, p5, p6); \
-    return; \
-} 
-
-#define FUNCLOGVOID7(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7) \
-void CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7) \
-{ \
-    TAGMSG7(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p)", p1, p2, p3, p4, p5, p6, p7); \
-    fnName(p1, p2, p3, p4, p5, p6, p7); \
-    return; \
-} 
-
-#define FUNCLOGVOID8(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8) \
-void CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8) \
-{ \
-    TAGMSG4(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p,"#p8" 0x%p)", p1, p2, p3, p4, p5, p6, p7, p8); \
-    fnName(p1, p2, p3, p4, p5, p6, p7, p8); \
-    return; \
-} 
-
-#define FUNCLOGVOID9(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9) \
-void CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9) \
-{ \
-    TAGMSG9(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p,"#p8" 0x%p,"#p9" 0x%p)", p1, p2, p3, p4, p5, p6, p7, p8, p9); \
-    fnName(p1, p2, p3, p4, p5, p6, p7, p8, p9); \
-    return; \
-} 
-
-#define FUNCLOGVOID10(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9, p10Type, p10) \
-void CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10) \
-{ \
-    TAGMSG10(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p,"#p8" 0x%p,"#p9" 0x%p,"#p10" 0x%p)", p1, p2, p3, p4, p5, p6, p7, p8, p9, p10); \
-    fnName(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10); \
-    return; \
-} 
-
-#define FUNCLOGVOID11(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9, p10Type, p10, p11Type, p11) \
-void CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10, p11Type p11); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10, p11Type p11) \
-{ \
-    TAGMSG11(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p,"#p8" 0x%p,"#p9" 0x%p,"#p10" 0x%p,"#p11" 0x%p)", p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11); \
-    fnName(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11); \
-    return; \
-} 
-
-#define FUNCLOGVOID12(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9, p10Type, p10, p11Type, p11, p12Type, p12) \
-void CallType fnName(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10, p11Type p11, p12Type p12); \
-void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Type p5, p6Type p6, p7Type p7, p8Type p8, p9Type p9, p10Type p10, p11Type p11, p12Type p12) \
-{ \
-    TAGMSG12(DBGTAG_LOG, #fnName"("#p1" 0x%p,"#p2" 0x%p,"#p3" 0x%p,"#p4" 0x%p,"#p5" 0x%p,"#p6" 0x%p,"#p7" 0x%p,"#p8" 0x%p,"#p9" 0x%p,"#p10" 0x%p,"#p11" 0x%p,"#p12" 0x%p)", p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12); \
-    fnName(p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12); \
-    return; \
-} 
-
-#else
 
 #define FUNCLOG1(LogClass, retType, CallType, fnName, p1Type, p1)
 #define FUNCLOG2(LogClass, retType, CallType, fnName, p1Type, p1, p2Type, p2)
@@ -549,48 +166,12 @@ void CallType fnName##_wrapper(p1Type p1, p2Type p2, p3Type p3, p4Type p4, p5Typ
 #define FUNCLOGVOID10(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9, p10Type, p10) 
 #define FUNCLOGVOID11(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9, p10Type, p10, p11Type, p11) 
 #define FUNCLOGVOID12(LogClass, CallType, fnName, p1Type, p1, p2Type, p2, p3Type, p3, p4Type, p4, p5Type, p5, p6Type, p6, p7Type, p7, p8Type, p8, p9Type, p9, p10Type, p10, p11Type, p11, p12Type, p12) 
-#endif
 
 
 /*
  * Tag implementation declarations
  */
 
-#if DEBUGTAGS
-
-#define DECLARE_DBGTAG(tagName, tagDescription, tagFlags, tagIndex)
-
-#include "dbgtag.h"
-
-/*
- * Define debug type information.
- */
-#define DBGTAG_NAMELENGTH          19
-#define DBGTAG_DESCRIPTIONLENGTH   41
-
-typedef struct tagDBGTAG
-{
-    DWORD   dwDBGTAGFlags;
-    char    achName[DBGTAG_NAMELENGTH + 1];
-    char    achDescription[DBGTAG_DESCRIPTIONLENGTH + 1];
-} DBGTAG;
-
-#define DBGTAG_DISABLED         0x00000000
-#define DBGTAG_ENABLED          0x00000001
-#define DBGTAG_PRINT            0x00000002
-#define DBGTAG_PROMPT           0x00000003
-#define DBGTAG_VALIDUSERFLAGS   0x00000003
-#define DBGTAG_REQUIRESREBOOT   0x10000000
-
-__inline void
-DbgTagBreak(int tag)
-{
-    if (IsDbgTagEnabled(tag)) {
-        DbgBreakPoint();
-    }
-}
-
-#endif // if DEBUGTAGS
 
 /*
  * W32 wide RIP and error setting flags
@@ -629,114 +210,6 @@ DbgTagBreak(int tag)
 #define RIP_IMM                     0x000d0000
 
 
-#if DBG
-
-ULONG        RipOutput(ULONG idErr, ULONG flags, LPSTR pszFile, int iLine, LPSTR pszErr, PEXCEPTION_POINTERS pexi);
-ULONG _cdecl VRipOutput(ULONG idErr, ULONG flags, LPSTR pszFile, int iLine, LPSTR pszFmt, ...);
-
-/*
- * CALLRIP calls a function and breaks if it returns true in a
- * single logical statement.
- */
-#define CALLRIP(x)              \
-    do {                        \
-        if x {                  \
-            DbgBreakPoint();    \
-        }                       \
-    } while (FALSE)             \
-
-/***************************************************************************\
-* Macros to set the last error and print a message to the debugger.
-* Use one of the following flags:
-*
-* RIP_ERROR: A serious error in NTUSER. Will be printed and will cause a
-* debug break by default. NTUSER should fix any occurance of a RIP_ERROR.
-* Assertions use the RIP_ERROR flag.
-*
-* RIP_WARNING: A less serious error caused by an application. Will be printed
-* but will not cause a debug break by default. Applications should fix
-* any occurance of a RIP_WARNING.
-*
-* RIP_VERBOSE: An error caused by an application or intermediate USER code,
-* or useful information for an application. Will not be printed and will
-* not cause a debug break by default. Applications may want to fix
-* occurances of RIP_VERBOSE messages to optimize their program.
-*
-*
-* Use the following flags to control printing:
-*
-* RIP_NONAME: Doesn't print the prefix to the message. Useful for
-* multiple RIPs.
-*
-* RIP_NONEWLINE: Doesn't print a newline after the message. Useful for
-* multiple rips on a single line.
-*
-* RIP_THERESMORE: Indicates that this RIP will be followed by others in
-* the same group. Prevents file/line and prompting until the last RIP
-* in the group.
-*
-* You control RIP output in the debugger by using the "df"
-* extension in userkdx.dll or userexts.dll, or type 'f' at a debug prompt.
-*
-* You can also control the default state of RIP output by setting the
-* following registry values to 0 or 1 under the key
-* HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\Current Version\Windows
-*
-* fPromptOnError, fPromptOnWarning, fPromptOnVerbose
-* fPrintError, fPrintWarning, fPrintVerbose
-* fPrintFileLine
-*
-\***************************************************************************/
-
-/*
- * Use RIPERR to set a Win32 error code as the last error and print a message.
- */
-
-#define RIPERR0(idErr, flags, szFmt)                                    CALLRIP((VRipOutput(idErr, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt)))
-#define RIPERR1(idErr, flags, szFmt, p1)                                CALLRIP((VRipOutput(idErr, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1)))
-#define RIPERR2(idErr, flags, szFmt, p1, p2)                            CALLRIP((VRipOutput(idErr, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2)))
-#define RIPERR3(idErr, flags, szFmt, p1, p2, p3)                        CALLRIP((VRipOutput(idErr, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3)))
-#define RIPERR4(idErr, flags, szFmt, p1, p2, p3, p4)                    CALLRIP((VRipOutput(idErr, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4)))
-#define RIPERR5(idErr, flags, szFmt, p1, p2, p3, p4, p5)                CALLRIP((VRipOutput(idErr, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5)))
-#define RIPERR6(idErr, flags, szFmt, p1, p2, p3, p4, p5, p6)            CALLRIP((VRipOutput(idErr, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6)))
-#define RIPERR7(idErr, flags, szFmt, p1, p2, p3, p4, p5, p6, p7)        CALLRIP((VRipOutput(idErr, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7)))
-#define RIPERR8(idErr, flags, szFmt, p1, p2, p3, p4, p5, p6, p7, p8)    CALLRIP((VRipOutput(idErr, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7, p8)))
-
-/*
- * Use RIPNTERR to set an NTSTATUS as the last error and print a message.
- */
-#define RIPNTERR0(status, flags, szFmt)                                 CALLRIP((VRipOutput(RtlNtStatusToDosError(status), (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt)))
-#define RIPNTERR1(status, flags, szFmt, p1)                             CALLRIP((VRipOutput(RtlNtStatusToDosError(status), (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1)))
-#define RIPNTERR2(status, flags, szFmt, p1, p2)                         CALLRIP((VRipOutput(RtlNtStatusToDosError(status), (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2)))
-#define RIPNTERR3(status, flags, szFmt, p1, p2, p3)                     CALLRIP((VRipOutput(RtlNtStatusToDosError(status), (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3)))
-#define RIPNTERR4(status, flags, szFmt, p1, p2, p3, p4)                 CALLRIP((VRipOutput(RtlNtStatusToDosError(status), (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4)))
-#define RIPNTERR5(status, flags, szFmt, p1, p2, p3, p4, p5)             CALLRIP((VRipOutput(RtlNtStatusToDosError(status), (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5)))
-#define RIPNTERR6(status, flags, szFmt, p1, p2, p3, p4, p5, p6)         CALLRIP((VRipOutput(RtlNtStatusToDosError(status), (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6)))
-#define RIPNTERR7(status, flags, szFmt, p1, p2, p3, p4, p5, p6, p7)     CALLRIP((VRipOutput(RtlNtStatusToDosError(status), (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7)))
-#define RIPNTERR8(status, flags, szFmt, p1, p2, p3, p4, p5, p6, p7, p8) CALLRIP((VRipOutput(RtlNtStatusToDosError(status), (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7, p8)))
-
-/*
- * Use RIPMSG to print a message without setting the last error.
- */
-#define RIPMSG0(flags, szFmt)                                           CALLRIP((VRipOutput(0, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt)))
-#define RIPMSG1(flags, szFmt, p1)                                       CALLRIP((VRipOutput(0, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1)))
-#define RIPMSG2(flags, szFmt, p1, p2)                                   CALLRIP((VRipOutput(0, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2)))
-#define RIPMSG3(flags, szFmt, p1, p2, p3)                               CALLRIP((VRipOutput(0, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3)))
-#define RIPMSG4(flags, szFmt, p1, p2, p3, p4)                           CALLRIP((VRipOutput(0, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4)))
-#define RIPMSG5(flags, szFmt, p1, p2, p3, p4, p5)                       CALLRIP((VRipOutput(0, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5)))
-#define RIPMSG6(flags, szFmt, p1, p2, p3, p4, p5, p6)                   CALLRIP((VRipOutput(0, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6)))
-#define RIPMSG7(flags, szFmt, p1, p2, p3, p4, p5, p6, p7)               CALLRIP((VRipOutput(0, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7)))
-#define RIPMSG8(flags, szFmt, p1, p2, p3, p4, p5, p6, p7, p8)           CALLRIP((VRipOutput(0, (flags) | RIP_COMPONENT, __FILE__, __LINE__, szFmt, p1, p2, p3, p4, p5, p6, p7, p8)))
-
-
-/*
- * Use W32ExceptionHandler in try-except blocks
- */
-ULONG DBGW32ExceptionHandler(PEXCEPTION_POINTERS pexi, BOOL fSetLastError, ULONG ulflags);
-#define W32ExceptionHandler(fSetLastError, ulflags) \
-        DBGW32ExceptionHandler(GetExceptionInformation(), (fSetLastError), (ulflags))
-
-#else /* of #ifdef DEBUG */
 
 #define RIPERR0(idErr, flags, szFmt)                                    UserSetLastError(idErr)
 #define RIPERR1(idErr, flags, szFmt, p1)                                UserSetLastError(idErr)
@@ -772,7 +245,6 @@ ULONG _W32ExceptionHandler(NTSTATUS ExceptionCode);
 #define W32ExceptionHandler(fSetLastError, ulflags)  \
         ((fSetLastError) ? _W32ExceptionHandler(GetExceptionCode()) : EXCEPTION_EXECUTE_HANDLER)
 
-#endif /* #else of #ifdef DEBUG */
 
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 
@@ -858,30 +330,12 @@ typedef union tagALWAYSZERO
     LARGE_INTEGER li;
 } ALWAYSZERO;
 
-#if DBG
-extern void ValidateZero(void);
-#define ZERO(t)     (ValidateZero(), (*(t *)(void *)&gZero))
-#define PZERO(t)    (ValidateZero(), ((t *)(void *)&gZero))
-#else
 #define ZERO(t)     ((*(t *)&gZero))
 #define PZERO(t)    ((t *)&gZero)
-#endif
 
 /*
  * Special DbgPrint that is also available for Fre build.
  */
-#if DBG
-
-void FreDbgPrint(ULONG flags, LPSTR pszFile, int iLine, LPSTR pszFmt, ...);
-
-  #define FRE_RIPMSG0 RIPMSG0
-  #define FRE_RIPMSG1 RIPMSG1
-  #define FRE_RIPMSG2 RIPMSG2
-  #define FRE_RIPMSG3 RIPMSG3
-  #define FRE_RIPMSG4 RIPMSG4
-  #define FRE_RIPMSG5 RIPMSG5
-
-#else   // DBG
 
   #if defined(PRERELEASE) || defined(USER_INSTRUMENTATION)
 
@@ -905,6 +359,5 @@ void FreDbgPrint(ULONG flags, LPSTR pszFile, int iLine, LPSTR pszFmt, ...);
 
   #endif  // PRERELEASE  || USER_INSTRUMENTATION
 
-#endif  // DBG
 
 #endif // _W32ERR_

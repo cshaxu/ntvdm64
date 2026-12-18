@@ -1801,7 +1801,6 @@ typedef struct _APPHELP_INFO {
     //
     BOOL    bPreserveChoice;
     BOOL    bMSI;
-#line 1803
 
 } APPHELP_INFO, *PAPPHELP_INFO;
 
@@ -1826,7 +1825,6 @@ ApphelpGetNTVDMInfo(
     OUT PAPPHELP_INFO pAHInfo,
     OUT HSDB *phDatabase,
     OUT PSDBQUERYRESULT pQueryResult
-#line 1826
     );
 
 BOOL
@@ -2237,36 +2235,11 @@ typedef enum tagSHIMDBGLEVEL {
 
 extern int __cdecl ShimDbgPrint(INT iDebugLevel, PCH FunctionName, PCH Format, ...);
 
-#if DBG // Define _DEBUG_SPEW when compiling checked
-
-    #ifndef _DEBUG_SPEW
-        #define _DEBUG_SPEW
-    #endif
-
-#endif // DBG
 
 
-#ifdef _DEBUG_SPEW
-
-//
-// This value is a large number (initiallly)
-// We will initialize it from the environment upon the first call
-// to ShimDbgPrint
-//
-extern int g_iShimDebugLevel;
-
-#define DBGPRINT( _x_ ) \
-    {                                 \
-        if (g_iShimDebugLevel) {      \
-            ShimDbgPrint _x_;         \
-        }                             \
-    }
-
-#else
 
 #define DBGPRINT(_x_)
 
-#endif // _DEBUG_SPEW
 
 
 ///////////////////////////////////////////////////////////////////////////////

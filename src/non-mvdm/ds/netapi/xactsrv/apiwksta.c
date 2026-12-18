@@ -989,35 +989,3 @@ cleanup:
     return STATUS_SUCCESS;
 
 } // XsNetWkstaSetInfo
-
-
-NTSTATUS
-XsNetWkstaSetUID (
-    API_HANDLER_PARAMETERS
-    )
-
-/*++
-
-Routine Description:
-
-    This temporary routine just returns STATUS_NOT_IMPLEMENTED.
-
-Arguments:
-
-    API_HANDLER_PARAMETERS - information about the API call. See
-        XsTypes.h for details.
-
-Return Value:
-
-    NTSTATUS - STATUS_SUCCESS or reason for failure.
-
---*/
-
-{
-    API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
-
-    Header->Status = (WORD)NERR_InvalidAPI;
-
-    return STATUS_SUCCESS;
-
-} // XsNetWkstaSetUID

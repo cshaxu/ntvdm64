@@ -44,10 +44,6 @@ Revision History:
 #define SMBDBG1 0
 #endif
 
-#if SMBDBG && SMBDBG1
-#error Unsupported SMB diagnostic or alignment profile
-
-#endif
 
 //
 // If __unaligned support is available, or if we're compiling for a
@@ -71,11 +67,7 @@ Revision History:
 #endif
 
 #ifndef SMB_USE_UNALIGNED
-#if SMB_NO_UNALIGNED
-#error Unsupported SMB diagnostic or alignment profile
-#else
 #define SMB_USE_UNALIGNED 1
-#endif
 #endif
 
 //
@@ -86,11 +78,7 @@ Revision History:
 // SMB_USE_UNALIGNED is TRUE or FALSE, respectively.
 //
 
-#if SMB_USE_UNALIGNED
 #define SMB_UNALIGNED UNALIGNED
-#else
-#error Unsupported SMB diagnostic or alignment profile
-#endif
 
 //
 // For ease of use, we define types for unaligned pointers to shorts
@@ -104,17 +92,10 @@ typedef unsigned long SMB_UNALIGNED *PSMB_ULONG;
 // Macros for renaming short and long SMB fields.
 //
 
-#if SMBDBG1
-#error Unsupported SMB diagnostic or alignment profile
-
-
-
-#else
 
 #define _USHORT( field ) USHORT field
 #define _ULONG( field ) ULONG field
 
-#endif
 
 //
 // Force misalignment of the following structures

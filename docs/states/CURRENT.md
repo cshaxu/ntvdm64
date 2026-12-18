@@ -8,7 +8,7 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S3, Ordinary. |
+| Identifier Mode | M0 T501 S3, Ordinary. Owner approved parallel P2–P5 work on branches, unused code and bindings with one delivery owner. |
 | Admission And Approval | Owner inserted this urgent cleanup after S2. Former steps 3–5 move to 4–6. |
 | Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
 | Original Owner Request | 删除 non-mvdm 所有未接入代码、无用条件分支和补偿行号，迁回原属该层的实现，清除仅为分层引入的回调和专用接口。mvdm-host 规则不变。 |
@@ -20,7 +20,7 @@
 | Verification | Trace supported preprocessor, compile, link, runtime and test consumers. Verify x86/x64 and both CPU profiles, subset audit, boundary and documentation checks, delivery.cmd Large. |
 | Expected Markers | [S3 evidence](../etc/evidence/t501-s3.md) links removals and retained exceptions to owners, configurations, calls and tests. |
 | Asset Needs | Existing pinned originals and release graphs, owned build/t501-s3 and standard delivery roots. Review progress after 10 minutes without output. |
-| Reporting Requirements | Per P report C1 local groups/lines, omitted XP lines, retired files and interfaces separately, C2 delta and test scope. |
+| Reporting Requirements | Per P report C1 local groups/lines, omitted XP lines, actual files/text lines/bytes and changes, retired files and interfaces separately, C2 delta and test scope. |
 | Stop Conditions | Pause affected deletion on unresolved ownership or behavior change. Owner included the concurrent subset tooling and execution rule in the reviewed P1 commit. No new imports or unrelated service substitution. |
 | Exit Criteria | Every candidate resolved, no unconnected implementation or layering-only indirection, supported behavior and provenance verified, Large delivered, committed and pushed. |
 | Similar-Issue Sweep | Base client/server, RTL, USER, OLE, NetAPI/RAP, headers, templates, generation tools, resources, test-only providers and indirect calls. |

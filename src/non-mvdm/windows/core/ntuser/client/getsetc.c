@@ -132,7 +132,6 @@ ULONG_PTR _GetWindowLongPtr(
             case DWLP_MSGRESULT:
                 return wow_dialog_host_get(HW(pwnd), index, bAnsi);
 #else
-#line 131
                 dwProc = (ULONG_PTR)PDLG(pwnd)->lpfnDlg;
 
                 /*
@@ -169,7 +168,6 @@ ULONG_PTR _GetWindowLongPtr(
             case DWLP_MSGRESULT:
                  return (ULONG_PTR)((PDIALOG)pwnd)->resultWP;
 #endif
-#line 166
 
             case DWLP_USER:
                  return (ULONG_PTR)((PDIALOG)pwnd)->unused;
@@ -242,102 +240,6 @@ GetData:
 }
 
 
-#ifdef _WIN64
-#error Excluded unsupported original _WIN64 or GENERIC_INPUT branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
 
 /***************************************************************************\
@@ -495,28 +397,4 @@ CheckAnsiUnicodeMismatch:
     return 0;
 }
 
-#ifdef GENERIC_INPUT
-#error Excluded unsupported original _WIN64 or GENERIC_INPUT branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // GENERIC_INPUT
 

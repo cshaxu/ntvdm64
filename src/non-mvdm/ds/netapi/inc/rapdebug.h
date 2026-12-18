@@ -49,20 +49,10 @@ Revision History:
 #define RAP_DEBUG_ALL      0xFFFFFFFF
 
 
-#if DBG
-#error DIVERGENCE OPENNT-HOST-130: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-#else
 
 #define DEBUG if (FALSE)
 
 #define IF_DEBUG(Function) if (FALSE)
 
-#endif // DBG
 
 #endif // _RAPDEBUG_

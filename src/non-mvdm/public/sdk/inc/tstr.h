@@ -78,9 +78,6 @@ Revision History:
 #include <string.h>             // memcpy(), strlen(), etc.
 #include <wchar.h>
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 LPWSTR
 ultow (
@@ -95,11 +92,7 @@ wtol (
     );
 
 
-#ifdef LM20_COMPATIBLE
-#error Unsupported excluded original configuration
-#else
 #define MAKE_STR_FUNCTION(s)    s
-#endif
 
 
 #if defined(UNICODE)
@@ -292,8 +285,5 @@ wtol (
 
 #define DOWN_LEVEL_STRSIZE(n)   ((n) / sizeof(_CHAR_TYPE))
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 #endif  // _TSTR_H_INCLUDED

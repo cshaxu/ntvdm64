@@ -145,16 +145,6 @@ UINT GetACPCharSet()
     return csInfo.ciCharset;
 }
 
-#if 0
-#error T485: original disabled or debug dialog branch is not selected
-
-
-
-
-
-
-
-#endif
 
 /***************************************************************************\
 *
@@ -660,11 +650,6 @@ HWND InternalCreateDialog(
             dsStyleOld |= DS_3DLOOK;
         }
     } else {
-#if DBG
-#error T485: original disabled or debug dialog branch is not selected
-
-
-#endif // DBG
 
 
         /*
@@ -851,7 +836,6 @@ UseSysFontMetrics:
 
     if ((dt.style & DS_CENTERMOUSE) && SYSMET(MOUSEPRESENT) && f40Compat) {
         gpsi->ptCursor = wow_dialog_cursor_position();
-#line 853
         pMonitor = _MonitorFromPoint(gpsi->ptCursor, MONITOR_DEFAULTTONULL);
         UserAssert(pMonitor);
         *((LPPOINT)&rc.left) = gpsi->ptCursor;
@@ -1008,10 +992,8 @@ DestroyDialogAndFail:
             NtUserDestroyWindow(hwnd);
             hMenu = NULL; /* DestroyWindow owns its attached menu. */
         }
-#line 1003
         goto DeleteFontAndMenuAndFail;
     }
-#line 1004
 
     if (dt.dwHelpID) {
         NtUserSetWindowContextHelpId(hwnd, dt.dwHelpID);
@@ -1054,7 +1036,6 @@ DestroyDialogAndFail:
         (fSCDLGFlags & SCDLG_ANSI) != 0);
     if (GetLastError())
         goto DestroyDialogAndFail;
-#line 1042
     PDLG(pwnd)->fEnd = FALSE;
     PDLG(pwnd)->result = IDOK;
 
@@ -1095,7 +1076,6 @@ DestroyDialogAndFail:
              */
             SendMessageWorker(pwnd, WM_SETFONT, (WPARAM)hNewFont, 0L, FALSE);
             if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS)) goto CreateDialogReturn;
-#line 1081
         }
     }
 
@@ -1207,7 +1187,6 @@ DestroyDialogAndFail:
                     goto CreateDialogReturn;
                 }
                 PDLG(pwnd)->hData = hmodCreate;
-#line 1187
                 if (!(PDLG(pwnd)->hData))
                     goto NoCreate;
             }
@@ -1219,12 +1198,6 @@ DestroyDialogAndFail:
             dwExpWinVer2 = dwExpWinVer;
         }
 
-#if DBG
-#error T485: original disabled or debug dialog branch is not selected
-
-
-
-#endif // DBG
 
         /*
          * Get pointer to additional data.
@@ -1287,7 +1260,6 @@ DestroyDialogAndFail:
                 dwExpWinVer2);
 
         if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS)) goto CreateDialogReturn;
-#line 1265
         if (hwnd2 == NULL) {
 NoCreate:
             /*
@@ -1311,7 +1283,6 @@ NoCreate:
             if (hNewFont != NULL) {
                 SendMessage(hwnd2, WM_SETFONT, (WPARAM)hNewFont, 0L);
                 if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS)) goto CreateDialogReturn;
-#line 1287
             }
 
         /*
@@ -1320,7 +1291,6 @@ NoCreate:
             fSuccess = SendMessage(hwnd2, WM_GETDLGCODE, 0, 0L) & DLGC_DEFPUSHBUTTON;
             if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS)) goto CreateDialogReturn;
             if (fSuccess) {
-#line 1293
                 PDLG(pwnd)->result = dit.dwID;
             }
         }
@@ -1401,7 +1371,6 @@ NoCreate:
         if (!TestwndChild(pwnd)) {
             SendMessageWorker(pwnd, WM_CHANGEUISTATE, MAKEWPARAM(UIS_INITIALIZE, 0), 0, FALSE);
             if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS)) goto CreateDialogReturn;
-#line 1372
         }
     }
 

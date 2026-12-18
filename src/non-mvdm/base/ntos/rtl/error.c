@@ -23,14 +23,6 @@ Revision History:
 #include "winerror.h"
 #include "error.h"
 
-#if defined(ALLOC_PRAGMA) && defined(NTOS_KERNEL_RUNTIME)
-#error Unsupported excluded original configuration
-
-
-
-
-
-#endif
 
 //
 // Ensure that the Registry ERROR_SUCCESS error code and the
@@ -186,66 +178,8 @@ Return Value:
     DbgPrint("RTL: Edit ntos\\rtl\\generr.c to correct the problem\n");
     DbgPrint("RTL: ERROR_MR_MID_NOT_FOUND is being returned\n");
 
-#if DBG
-    DbgBreakPoint();
-#endif // DBG
 
 #endif // NTOS_KERNEL_RUNTIME
 
     return ERROR_MR_MID_NOT_FOUND;
-}
-
-NTSTATUS
-NTAPI
-RtlGetLastNtStatus(
-	VOID
-	)
-{
-	return NtCurrentTeb()->LastStatusValue;
-}
-
-LONG
-NTAPI
-RtlGetLastWin32Error(
-	VOID
-	)
-{
-	return NtCurrentTeb()->LastErrorValue;
-}
-
-VOID
-NTAPI
-RtlSetLastWin32ErrorAndNtStatusFromNtStatus(
-	NTSTATUS Status
-	)
-{
-	//
-	// RtlNtStatusToDosError stores into NtCurrentTeb()->LastStatusValue.
-	//
-	RtlSetLastWin32Error(RtlNtStatusToDosError(Status));
-}
-
-VOID
-NTAPI
-RtlSetLastWin32Error(
-	LONG Win32Error
-	)
-{
-//
-// Arguably this should clear or reset the last nt status, but it does not
-// touch it.
-//
-	NtCurrentTeb()->LastErrorValue = Win32Error;
-}
-
-VOID
-NTAPI
-RtlRestoreLastWin32Error(
-	LONG Win32Error
-	)
-{
-#if DBG
-	if ((LONG)NtCurrentTeb()->LastErrorValue != Win32Error)
-#endif
-		NtCurrentTeb()->LastErrorValue = Win32Error;
 }

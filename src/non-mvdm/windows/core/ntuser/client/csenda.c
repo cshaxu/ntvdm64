@@ -15,7 +15,6 @@
 
 #define NONTOSPINTERLOCK
 #include "wow_ansi_client_bindings.h"
-#line 23
 #include <stdlib.h>
 
 /**************************************************************************\

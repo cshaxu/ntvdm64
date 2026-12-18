@@ -1,4 +1,6 @@
-#include "../../support/wow_button_resource_provider.h"
+#include "wow_button_resources.h"
+#include "wow_user_client_view_layout.h"
+VOID WINAPI wow_prepare_button_images(void);
 #include "wow_button_resources.h"
 #include "compat/include/wow_button_style_table.h"
 #include "button-resources/leaves.h"
@@ -274,7 +276,7 @@ static void measure_demand(void)
 }
 int __cdecl main(void)
 {
-    if (!wow_button_resources_bind(wow_original_button_resources())) return 3;
+    wow_prepare_button_images();
     metadata();
     failure_cleanup();
     native_images();

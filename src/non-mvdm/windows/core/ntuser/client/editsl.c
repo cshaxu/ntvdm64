@@ -774,10 +774,6 @@ void SLDrawText(
     pText = ECLock(ped);
 
     if (ichStart < ped->ichScreenStart) {
-#if DBG
-#error DIVERGENCE: unselected retail EDIT profile.
-
-#endif
         ichStart = ped->ichScreenStart;
     }
     else if (ped->fDBCS && ped->fAnsi) {
@@ -2413,9 +2409,6 @@ void SLKillFocus(
          */
         if (!ped->fNoHideSel && (ped->ichMinSel != ped->ichMaxSel)) {
             NtUserInvalidateRect(ped->hwnd, NULL, FALSE);
-#if 0
-#error DIVERGENCE: unselected retail EDIT profile.
-#endif
         }
     }
 
@@ -2873,31 +2866,6 @@ foo:
         SLUndo(ped);
         break;
 
-#if 0
-#error DIVERGENCE: unselected retail EDIT profile.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
     default:
 PassToDefaultWindowProc:

@@ -19,41 +19,28 @@ PVOID WINAPI wow_original_button_data(struct tagWND *window)
     return ((PBUTNWND)window)->pbutn;
 }
 
-/* Image-attach composition only: finish immutable original geometry before
- * publishing the B resource provider; no allocation or new lifetime owner. */
+/* Prepare button geometry once at image attach. Shared rows need no draw. */
 #include "compat/include/wow_button_style_table.h"
-static OEMBITMAPINFO wow_button_images[OBI_COUNT];
-static BOOL WINAPI wow_original_button_render(HDC dc, const RECT *region)
+VOID WINAPI wow_prepare_button_images(void)
 {
+    static OEMBITMAPINFO images[OBI_COUNT];
     UINT i;
+    C_ASSERT(ARRAYSIZE(wow_button_glyphs.rows) == OBI_3STATE_CDI - OBI_RADIOMASK + 1);
+    wow_button_glyphs.size = 13;
     for (i = OBI_RADIOMASK; i <= OBI_3STATE_CDI; ++i) {
-        OEMBITMAPINFO *image = &wow_button_images[i];
-        RECT rect = {image->x, image->y, image->x + image->cx, image->y + image->cy};
-        if (image->y != (int)(i - OBI_RADIOMASK) * image->cy) continue; /* shared row */
-        if (region && (rect.right <= region->left || rect.left >= region->right ||
-                rect.bottom <= region->top || rect.top >= region->bottom)) continue;
-        if (!DrawFrameControl(dc, &rect, sysBmpStyles[i - OBI_RADIOMASK][0],
-                sysBmpStyles[i - OBI_RADIOMASK][1])) return FALSE;
-    }
-    return TRUE;
-}
-const wow_button_resource_provider *WINAPI wow_original_button_resources(void)
-{
-    UINT i;
-    static const wow_button_resource_provider value = {
-        wow_button_images, 13, (OBI_3STATE_CDI - OBI_RADIOMASK + 1) * 13, wow_original_button_render
-    };
-    for (i = OBI_RADIOMASK; i <= OBI_3STATE_CDI; ++i) {
-        OEMBITMAPINFO *image = &wow_button_images[i];
+        OEMBITMAPINFO *image = &images[i];
         UINT row = i - OBI_RADIOMASK;
         if (i >= OBI_3STATE && !(sysBmpStyles[row][1] & DFCS_CHECKED))
             row -= OBI_3STATE - OBI_CHECK;
-        image->y = row * value.width;
-        image->cx = image->cy = value.width;
+        else {
+            wow_button_glyphs.rows[row].type = sysBmpStyles[row][0];
+            wow_button_glyphs.rows[row].state = sysBmpStyles[row][1];
+        }
+        image->y = row * wow_button_glyphs.size;
+        image->cx = image->cy = wow_button_glyphs.size;
     }
-    return &value;
+    wow_button_glyphs.images = images;
 }
-#line 15
 #pragma hdrstop
 
 /* ButtonCalcRect codes */
@@ -304,7 +291,6 @@ HDC xxxBNGetDC(
     HDC hdc;
     PWND pwnd = pbutn->spwnd;
     if (!pwnd) return NULL;
-#line 264
 
     CheckLock(pwnd);
 
@@ -314,7 +300,6 @@ HDC xxxBNGetDC(
         hdc = NtUserGetDC(HWq(pwnd));
         hbr = xxxBNInitDC(pbutn, hdc);
         if (!pbutn->spwnd) { ReleaseDC(HWq(pwnd), hdc); return NULL; }
-#line 272
 
         if (lphbr!=NULL)
             *lphbr = hbr;
@@ -345,7 +330,6 @@ void BNReleaseDC(
     }
 
     ReleaseDC(HW(pwnd), hdc);
-#line 302
 }
 
 /***************************************************************************\
@@ -688,7 +672,6 @@ void xxxButtonNotifyParent(
     TL tlpwndParent;
     PWND pwndParent;            // Parent if it exists
     if (pwnd->fnid & FNID_STATUS_BITS) return;
-#line 643
 
     CheckLock(pwnd);
 
@@ -727,7 +710,6 @@ void xxxBNReleaseCapture(
     if (BUTTONSTATE(pbutn) & BST_PUSHED) {
         SendMessageWorker(pwnd, BM_SETSTATE, FALSE, 0, FALSE);
         if (!pbutn->spwnd) return;
-#line 680
         if (fCheck) {
             switch (TestWF(pwnd, BFTYPEMASK)) {
             case BS_AUTOCHECKBOX:
@@ -739,7 +721,6 @@ void xxxBNReleaseCapture(
                 }
                 SendMessageWorker(pwnd, BM_SETCHECK, check, 0, FALSE);
                 if (!pbutn->spwnd) return;
-#line 690
                 break;
 
             case BS_AUTORADIOBUTTON:
@@ -752,7 +733,6 @@ void xxxBNReleaseCapture(
                         SendMessage(HW(pwndT), BM_SETCHECK, (pwnd == pwndT), 0L);
                     }
                     if (!pbutn->spwnd) { ThreadUnlock(&tlpwndT); return; }
-#line 701
                     pwndT = _GetNextDlgGroupItem(REBASEPWND(pwndT, spwndParent),
                             pwndT, FALSE);
                     ThreadUnlock(&tlpwndT);
@@ -806,7 +786,6 @@ void xxxBNDrawText(
     UINT    pbfPush;
     PWND    pwnd = pbutn->spwnd;
     if (!pwnd) return;
-#line 753
 
     bStyle = TestWF(pwnd, BFTYPEMASK);
 
@@ -1289,7 +1268,6 @@ void xxxBNPaint(
     hbr = xxxBNInitDC(pbutn, hdc);
 
     if (!pbutn->spwnd) return;
-#line 1234
     bsWnd = TestWF(pwnd, BFTYPEMASK);
     pbfPush = IsPushButton(pwnd);
     if (!pbfPush && !pbutn->fPaintKbdCuesOnly) {

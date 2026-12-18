@@ -18,23 +18,6 @@
 #define DT_HFMTMASK 0x03
 
 /***************************************************************************\
-* IsMetaFile
-*
-* History:
-* 30-Nov-1992 mikeke    Created
-\***************************************************************************/
-
-BOOL IsMetaFile(
-    HDC hdc)
-{
-    DWORD dwType = GetObjectType(hdc);
-    return (dwType == OBJ_METAFILE ||
-            dwType == OBJ_METADC ||
-            dwType == OBJ_ENHMETAFILE ||
-            dwType == OBJ_ENHMETADC);
-}
-
-/***************************************************************************\
 * DrawTextA (API)
 *
 * History:

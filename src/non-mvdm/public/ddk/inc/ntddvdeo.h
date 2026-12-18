@@ -26,9 +26,6 @@ Revision History:
 #pragma once
 #endif
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 #include <tvout.h>
 
@@ -1620,69 +1617,6 @@ typedef struct _DISPLAY_BRIGHTNESS {
 //-----------------------------------------------------------------------------
 
 
-#ifndef _WINCON_
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // _WINCON_
 
 
 typedef struct _FSCNTL_SCREEN_INFO {
@@ -1783,8 +1717,5 @@ typedef struct _FSVIDEO_CURSOR_POSITION {
     ULONG dwType;
 } FSVIDEO_CURSOR_POSITION, *PFSVIDEO_CURSOR_POSITION;
 
-#ifdef __cplusplus
-#error Unsupported excluded original configuration
-#endif
 
 #endif  // _NTDDVDEO_

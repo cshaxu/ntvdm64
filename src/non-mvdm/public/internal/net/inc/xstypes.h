@@ -44,9 +44,6 @@ typedef struct _TRANSACTION {
 
     DWORD BlockHeader[2];
 
-#if SRVDBG2
-#error Unsupported excluded original configuration
-#endif
 
     LPVOID NonpagedHeader;
 

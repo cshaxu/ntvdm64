@@ -14,20 +14,6 @@
 * Define some macros to test the format flags. We won't support them all
 * on the kernel-mode side, since they're not all needed there.
 \***************************************************************************/
-#ifdef _USERK_
-#error Unsupported original non-client branch
-
-
-
-
-
-
-
-
-
-
-
-#else
     #define CALCRECT(wFormat)               (wFormat & DT_CALCRECT)
     #define EDITCONTROL(wFormat)            (wFormat & DT_EDITCONTROL)
     #define EXPANDTABS(wFormat)             (wFormat & DT_EXPANDTABS)
@@ -42,7 +28,6 @@
     // Note: DT_NOFULLWIDTHCHARBREAK exceeds WORD limit. Use dwFormat
     //  rather than wFormat.
     #define NOFULLWIDTHCHARBREAK(dwFormat)  (dwFormat & DT_NOFULLWIDTHCHARBREAK)
-#endif
 #define ENDELLIPSIS(wFormat)        (wFormat & DT_END_ELLIPSIS)
 #define NOCLIP(wFormat)             (wFormat & DT_NOCLIP)
 #define RTLREADING(wFormat)         (wFormat & DT_RTLREADING)
@@ -270,39 +255,6 @@ extern HDC    ghdcBits2;
 *
 \***************************************************************************/
 
-#if 0   // not currently used --- FYI only
-#error Unsupported original non-client branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
 /***************************************************************************\
 * End Break table.
@@ -364,55 +316,6 @@ CONST BYTE aFullWidthHalfWidthVariants_EndBreak[] = {
 * 10-Mar-1996 HideyukN  Created.                                            *
 \***************************************************************************/
 
-#if 0   // not currently used --- FYI only
-#error Unsupported original non-client branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
 
 BOOL UserIsFELineBreakEnd(WCHAR wch)
 {
@@ -537,9 +440,6 @@ BOOL UserIsFullWidth(DWORD dwCodePage,WCHAR wChar)
 {
     INT  index;
     INT  cChars;
-#ifdef _USERK_
-#error Unsupported original non-client branch
-#endif // _USERK_
 
     //
     // Early out for ASCII.
@@ -564,11 +464,7 @@ BOOL UserIsFullWidth(DWORD dwCodePage,WCHAR wChar)
     // if this Unicode character is mapped to Double-Byte character,
     // this is also FullWidth character..
     //
-#ifdef _USERK_
-#error Unsupported original non-client branch
-#else
     cChars = WideCharToMultiByte((UINT)dwCodePage,0,&wChar,1,NULL,0,NULL,NULL);
-#endif // _USERK_
 
     return(cChars > 1 ? TRUE : FALSE);
 }
@@ -683,17 +579,6 @@ LPCWSTR GetNextWordbreak(DWORD dwCodePage,
      */
     BOOLEAN fDbcsCharBreak = (fBreakSpace && !NOFULLWIDTHCHARBREAK(dwFormat));
 
-#ifdef _USERK_
-#error Unsupported original non-client branch
-
-
-
-
-
-
-
-
-#endif
 
     // We must terminate this loop before lpch == lpchEnd, otherwise, we
     // may gp fault during *lpch.
@@ -753,10 +638,6 @@ LPCWSTR GetNextWordbreak(DWORD dwCodePage,
              * since currently Uniscribe does not know how to handle FE break.
              */
             else if(fBreakSpace && lpDrawInfo->bCharsetDll) {
-#ifdef _USERK_
-#error Unsupported original non-client branch
-
-#endif
                     ichComplexBreak = (*UserLpkDrawTextEx)(0, 0, 0, lpch, (int)(lpchEnd - lpch), 0,
                                         0, NULL, DT_GETNEXTWORD, -1);
                 if (ichComplexBreak > 0)
@@ -915,9 +796,6 @@ int DT_GetExtentMinusPrefixes(HDC hdc, LPCWSTR lpchStr, int cchCount, UINT wForm
   WCHAR PrefixChar = CH_PREFIX;
   SIZE size;
   PCLIENTINFO pci = GetClientInfo();
-#ifdef _USERK_
-#error Unsupported original non-client branch
-#endif
   UNREFERENCED_PARAMETER(wFormat);
 
   if(!NOPREFIX(wFormat) &&
@@ -932,9 +810,6 @@ int DT_GetExtentMinusPrefixes(HDC hdc, LPCWSTR lpchStr, int cchCount, UINT wForm
       }
       else {
           if(lpDrawInfo->bCharsetDll) {
-#ifdef _USERK_
-#error Unsupported original non-client branch
-#endif // _USERK_
               {
                   // Call LPKDrawTextEx with fDraw = FALSE just to get the text extent.
                   return (*UserLpkDrawTextEx)(hdc, 0, 0, lpchStr, cchCount, FALSE,
@@ -947,11 +822,6 @@ int DT_GetExtentMinusPrefixes(HDC hdc, LPCWSTR lpchStr, int cchCount, UINT wForm
           }
       }
   }
-#ifdef _USERK_
-#error Unsupported original non-client branch
-
-
-#endif // _USERK_
     UserGetTextExtentPointW(hdc, lpchStr, cchCount, &size);
   return (size.cx - cxPrefixes);
 }
@@ -989,15 +859,6 @@ int DT_DrawStr(HDC hdc, int  xLeft, int yTop, LPCWSTR lpchStr,
     // if there is a charset dll, let it draw the text.
     //
     if(lpDrawInfo->bCharsetDll) {
-#ifdef _USERK_
-#error Unsupported original non-client branch
-
-
-
-
-
-
-#endif // _USERK_
         return (*UserLpkDrawTextEx)(hdc, xLeft, yTop, lpchStr, cchCount, fDraw,
                    wFormat, lpDrawInfo, DT_CHARSETDRAW, iCharSet);
     }
@@ -1188,11 +1049,6 @@ BOOL DT_InitDrawTextInfo(
       tm.tmExternalLeading = gpsi->tmSysFont.tmExternalLeading;
       tm.tmAveCharWidth = gpsi->tmSysFont.tmAveCharWidth;
       tm.tmOverhang = gpsi->tmSysFont.tmOverhang;
-#ifdef _USERK_
-#error Unsupported original non-client branch
-#else
-#line 1195
-#endif // _USERK_
   }
 
 
@@ -1208,17 +1064,10 @@ BOOL DT_InitDrawTextInfo(
   lpDrawInfo->cxOverhang = tm.tmOverhang;
 
   // Pick up the proper TextOut function based on the prefix processing reqd.
-#ifdef _USERK_
-#error Unsupported original non-client branch
-
-
-
-#else
   lpDrawInfo->bCharsetDll = (BOOL)(fpLpkDrawTextEx != (FPLPKDRAWTEXTEX)NULL);
   if (lpDrawInfo->bCharsetDll == FALSE) {
       lpDrawInfo->lpfnTextDraw = (NOPREFIX(wFormat) ? (LPFNTEXTDRAW)UserTextOutWInternal : PSMTextOut);
   }
-#endif // _USERK_
 
   // Set up the format rectangle based on the margins.
 //  LCopyStruct(lprc, lprcDest = (LPRECT)&(lpDrawInfo->rcFormat), sizeof(RECT));
@@ -1731,10 +1580,6 @@ int  DrawTextExWorker(
     WCHAR        ch;
     UINT         oldAlign;
 
-#if DBG
-#error Unsupported original non-client branch
-
-#endif
 
     if (lpchText == NULL) {
         return 0;
@@ -1765,18 +1610,6 @@ int  DrawTextExWorker(
         return 0;
     }
 
-#ifdef LATER
-#error Unsupported original non-client branch
-
-
-
-
-
-
-
-
-
-#endif
 
     /*
      * Initialize the DrawInfo structure.
@@ -1800,11 +1633,7 @@ int  DrawTextExWorker(
          * We used to return a non-zero value in win31.
          * If the kernel calls this we are always Ver 4.0 or above
          */
-#ifdef _USERK_
-#error Unsupported original non-client branch
-#else
         if (GETAPPVER() < VER40) {
-#endif
             if((DrawInfo.cxMaxWidth == 0) && !CALCRECT(wFormat)) {
                 return(1);
             }

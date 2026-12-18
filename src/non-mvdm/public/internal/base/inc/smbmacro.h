@@ -84,19 +84,11 @@ Revision History:
 //     machines.
 //
 
-#ifndef NO_PACKING
 
 #define NEXT_LOCATION(base,type,byteCount)  \
         (PVOID)( (ULONG_PTR)( (PUCHAR)( &((type *)(base))->Buffer[0] ) ) + \
         (byteCount) )
 
-#else
-#error Unsupported excluded original configuration
-
-
-
-
-#endif
 
 //
 // Macro to find the offset of a followon command to an and X command.

@@ -9,7 +9,6 @@
 
 #define WOW_ORIGINAL_TASK_ORDER
 #include "wow_task_order_bindings.h"
-#line 11
 #pragma hdrstop
 
 #define OPTIONMASK (EWX_SHUTDOWN | EWX_REBOOT | EWX_FORCE)
@@ -33,15 +32,7 @@ BOOL  gfNotifiedCopy;
 #define ObReferenceObjectByHandle(handle, access, type, mode, out, info) \
     (wow_task_reference_event(handle, out) ? (NTSTATUS)0 : (NTSTATUS)0xC0000001)
 
-#line 189
-#ifndef LATER
-#line 191
-#else
-#error
-#line 197
-#endif
 
-#line 563
 /***************************************************************************\
 * xxxRegisterUserHungAppHandlers
 *

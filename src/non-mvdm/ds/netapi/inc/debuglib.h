@@ -138,20 +138,12 @@ Revision History:
 
 
 /*lint -save -e767 */  // Don't complain about different definitions
-#if DBG
-#error DIVERGENCE OPENNT-HOST-130: DBG debug branch is not selected; see mirror register.
-
-
-
-
-#else
 
 #define IF_DEBUG(Function) \
     /*lint -save -e506 */  /* don't complain about constant values here */ \
     if (FALSE) \
     /*lint -restore */
 
-#endif // DBG
 /*lint -restore */  // Resume checking for different macro definitions
 
 #endif // _DEBUGLIB_

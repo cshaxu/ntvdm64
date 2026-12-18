@@ -52,13 +52,10 @@ typedef struct tagTHUNKINFO
     IUnknown       *this32;
 } THUNKINFO;
 EXTERN_C DECLSPEC_IMPORT VDMLDT_ENTRY *ExpLdt;
-EXTERN_C BYTE g_abLeadTable[256];
 EXTERN_C VPVOID WINAPI WOWGlobalLock16(HMEM16);
-EXTERN_C VPVOID WINAPI WOWGlobalLockSize16(HMEM16, LPDWORD);
 EXTERN_C BOOL WINAPI WOWGlobalUnlock16(HMEM16);
 EXTERN_C VPVOID WINAPI WOWGlobalAllocLock16(WORD,DWORD,HMEM16 *);
 EXTERN_C HMEM16 WINAPI WOWGlobalUnlockFree16(VPVOID);
-EXTERN_C HMEM16 WINAPI WOWGlobalFree16(HMEM16);
 #define thkAssert(value)
 #define thkDebugOut(args)
 C_ASSERT(sizeof(THUNKINFO)==56);
@@ -71,32 +68,6 @@ C_ASSERT(FIELD_OFFSET(OBJECTDESCRIPTOR, pointl)==32);
 C_ASSERT(FIELD_OFFSET(OBJECTDESCRIPTOR, dwStatus)==40);
 C_ASSERT(FIELD_OFFSET(OBJECTDESCRIPTOR, dwFullUserTypeName)==44);
 C_ASSERT(FIELD_OFFSET(OBJECTDESCRIPTOR, dwSrcOfCopy)==48);
-EXTERN_C HGLOBAL WINAPI ConvertObjDescriptor(HANDLE,UINT);
-EXTERN_C HGLOBAL WINAPI wow_ole_convert_descriptor(HANDLE,UINT);
-typedef void *(*ALLOCROUTINE)(UINT cb);
-typedef void (*FREEROUTINE)(void *pv, UINT cb);
-/* XP com/ole32/ih/utils.h:1620-1637: native OLE32 DLL ABI. */
-typedef struct
-{
-    UINT cbConvertSize;
-    UINT cchDrvName;
-    UINT cchDevName;
-    UINT cchPortName;
-} DVTDINFO, *PDVTDINFO;
-
-EXTERN_C HRESULT WINAPI UtGetDvtd16Info(DVTARGETDEVICE const UNALIGNED *pdvtd16,
-                                   PDVTDINFO pdvtdInfo);
-EXTERN_C HRESULT WINAPI UtConvertDvtd16toDvtd32(DVTARGETDEVICE const UNALIGNED *pdvtd16,
-                                           DVTDINFO const *pdvtdInfo,
-                                           DVTARGETDEVICE *pdvtd32);
-EXTERN_C HRESULT WINAPI UtGetDvtd32Info(DVTARGETDEVICE const *pdvtd32,
-                                   PDVTDINFO pdvtdInfo);
-EXTERN_C HRESULT WINAPI UtConvertDvtd32toDvtd16(DVTARGETDEVICE const *pdvtd32,
-                                           DVTDINFO const *pdvtdInfo,
-                                           DVTARGETDEVICE UNALIGNED *pdvtd16);
-C_ASSERT(sizeof(DVTDINFO)==16);
-SHORT ClampLongToShort(LONG);
-CHAR *GetStringPtr16(THUNKINFO *, VPVOID, UINT, UINT *);
 #endif
 
 /* Original thop.hxx declaration notice:

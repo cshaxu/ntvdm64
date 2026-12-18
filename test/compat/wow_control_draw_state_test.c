@@ -56,13 +56,14 @@ int main(void)
     wow_edit_current = &edit;
     baseline = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
     for (i = 0; i != 3; ++i) {
-        /* The drawing provider must remain unreachable on setup failure. */
+        wow_control_draw_context context = {0};
         dc_calls = 0;
         fail_dc = i < 2 ? i + 1 : 0;
         fail_bitmap = i == 2;
-        if (wow_control_draw_state(dc, NULL, NULL, 0, 0, 0, 0, 8, 8,
-                i < 2 ? DST_BITMAP : DST_TEXT | DSS_DISABLED) ||
-            GetLastError() != ERROR_NOT_ENOUGH_MEMORY || wow_control_draw_current)
+        if (wow_control_draw_create(&context, i < 2 ? DST_BITMAP : DST_TEXT | DSS_DISABLED))
+            return 2;
+        wow_control_draw_release(&context);
+        if (GetLastError() != ERROR_NOT_ENOUGH_MEMORY || wow_control_draw_current)
             return 2;
         GdiFlush();
         if (GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) != baseline) return 3;

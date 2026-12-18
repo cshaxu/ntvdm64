@@ -87,7 +87,6 @@ Return Value:
         // Unicode if necessary. 
         //
 
-#ifdef UNICODE
 
         nativeBufLen = SmbGetUshort( &parameters->BufLen ) * sizeof(WCHAR);
 
@@ -105,12 +104,6 @@ Return Value:
                 );
 
         }
-#else
-#error Unsupported excluded original configuration
-
-
-
-#endif // def UNICODE
 
         status = NetMessageBufferSend(
                      NULL,

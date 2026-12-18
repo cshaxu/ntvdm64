@@ -43,142 +43,6 @@ STATIC const LPDESC Desc32_server_info_3 = REM32_server_info_3;
 
 
 NTSTATUS
-XsNetServerDiskEnum (
-    API_HANDLER_PARAMETERS
-    )
-
-/*++
-
-Routine Description:
-
-    This routine handles a call to NetServerDiskEnum.
-
-Arguments:
-
-    API_HANDLER_PARAMETERS - information about the API call. See
-        XsTypes.h for details.
-
-Return Value:
-
-    NTSTATUS - STATUS_SUCCESS or reason for failure.
-
---*/
-
-{
-    NET_API_STATUS status;
-
-    PXS_NET_SERVER_DISK_ENUM parameters = Parameters;
-    LPBYTE outBuffer = NULL;                // Native parameters
-    DWORD entriesRead;
-    DWORD totalEntries = 0;
-    DWORD entriesFilled = 0;                // Conversion variables
-    DWORD bufferLength;
-
-    API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
-
-    try {
-        //
-        // Check for errors.
-        //
-
-        if ( SmbGetUshort( &parameters->Level ) != 0 ) {
-
-            Header->Status = ERROR_INVALID_LEVEL;
-            goto cleanup;
-
-        }
-
-        //
-        // Make the local call.
-        //
-
-        bufferLength = (DWORD)SmbGetUshort( &parameters->BufLen );
-
-        status = NetServerDiskEnum(
-                     NULL,
-                     (DWORD)SmbGetUshort( &parameters->Level ),
-                     (LPBYTE *)&outBuffer,
-                     XsNativeBufferSize( bufferLength ),
-                     &entriesRead,
-                     &totalEntries,
-                     NULL
-                     );
-
-        if ( !XsApiSuccess( status )) {
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "XsNetServer: NetServerDiskEnum failed: "
-                              "%X\n", status ));
-            }
-
-            Header->Status = (WORD)status;
-            goto cleanup;
-        }
-
-        //
-        // Calculate how many entries will fit in 16-bit buffer;
-        //
-
-        if ( bufferLength > 0 ) {
-            DWORD elementSize;
-
-            elementSize = RapStructureSize( StructureDesc, Response, FALSE );
-
-            if (elementSize != 0) {
-                entriesFilled = ( bufferLength - 1 ) / elementSize;
-            }
-        }
-
-        if ( entriesFilled < entriesRead ) {
-
-            status = ERROR_MORE_DATA;
-        } else {
-
-            entriesFilled = entriesRead;
-            status = NERR_Success;
-        }
-
-        //
-        // Copy native buffer to 16-bit buffer, converting Unicode to Ansi
-        // if necessary.
-        //
-
-        if ( bufferLength > 0 ) {
-
-            DWORD i;
-            LPTSTR entryIn = (LPTSTR)outBuffer;
-            LPSTR entryOut = (LPSTR)XsSmbGetPointer( &parameters->Buffer );
-
-            for ( i = 0; i < entriesFilled; i++ ) {
-
-                NetpCopyWStrToStrDBCS( entryOut, entryIn );
-                entryOut += ( strlen( entryOut ) + 1 );
-                entryIn += ( STRLEN( entryIn ) + 1 );
-
-            }
-            strcpy( entryOut, "" );
-        }
-
-        Header->Status = (WORD)status;
-
-cleanup:
-    ;
-    } except( EXCEPTION_EXECUTE_HANDLER ) {
-        Header->Status = (WORD)RtlNtStatusToDosError( GetExceptionCode() );
-    }
-
-    //
-    // Put return data into fields.
-    //
-
-    SmbPutUshort( &parameters->EntriesRead, (WORD)entriesFilled );
-    SmbPutUshort( &parameters->TotalAvail, (WORD)totalEntries );
-
-    return STATUS_SUCCESS;
-
-} // XsNetServerDiskEnum
-
-
-NTSTATUS
 XsNetServerEnum2 (
     API_HANDLER_PARAMETERS
     )
@@ -641,13 +505,6 @@ Return Value:
 
     if ( invalidEntries > 0) {
         (*TotalEntries) -= invalidEntries;
-#if DBG
-#error Unsupported excluded original configuration
-
-
-
-
-#endif
     }
 
     //
@@ -1418,5 +1275,3 @@ cleanup:
     return STATUS_SUCCESS;
 
 } // XsNetServerSetInfo
-
-

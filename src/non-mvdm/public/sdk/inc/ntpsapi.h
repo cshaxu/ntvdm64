@@ -108,22 +108,14 @@ extern "C" {
 #define JOB_OBJECT_ALL_ACCESS       (STANDARD_RIGHTS_REQUIRED | SYNCHRONIZE | \
                                         0x1F )
 
-#line 116
 
 // end_winnt
 
 //
 // Process Environment Block
 //
-#ifdef _MAC
-#pragma warning( disable : 4121)
-#endif
 
-#line 135
 
-#ifdef _MAC
-#pragma warning( default : 4121 )
-#endif
 //
 // Handle tag bits for Peb Stdio File Handles
 //
@@ -159,7 +151,6 @@ typedef struct _PEB_FREE_BLOCK {
 // ClientId
 //
 
-#line 178
 typedef CLIENT_ID *PCLIENT_ID;
 
 // end_ntddk end_wdm end_nthal end_ntifs
@@ -209,14 +200,12 @@ VOID
 
 // begin_winnt
 
-#line 239
 typedef NT_TIB *PNT_TIB;
 
 //
 // 32 and 64 bit specific version for wow64 and the debugger
 //
 
-#line 269
 
 // end_nthal end_ntddk end_ntifs end_winnt
 
@@ -255,7 +244,6 @@ typedef struct _Wx86ThreadState {
 
 typedef PVOID* PPVOID;
 
-#line 308
 
 // begin_winnt
 
@@ -280,7 +268,6 @@ typedef PVOID* PPVOID;
 // which is not included on risc.
 //
 
-#line 336
 
 typedef EXCEPTION_REGISTRATION_RECORD *PEXCEPTION_REGISTRATION_RECORD;
 #endif
@@ -320,34 +307,14 @@ typedef struct _Wx86TIB {
 #define MINOR_VERSION 00
 #define OS2_VERSION (MAJOR_VERSION << 8 | MINOR_VERSION )
 
-#if DBG
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-#endif // DBG
 
 typedef struct _INITIAL_TEB {
     struct {
         PVOID OldStackBase;
         PVOID OldStackLimit;
-#if defined(_IA64_)
-        PVOID OldBStoreLimit;
-#endif // defined(_IA64_)
     } OldInitialTeb;
     PVOID StackBase;
     PVOID StackLimit;
-#if defined(_IA64_)
-    PVOID BStoreLimit;
-#endif // defined(_IA64_)
     PVOID StackAllocationBase;
 } INITIAL_TEB, *PINITIAL_TEB;
 
@@ -380,13 +347,11 @@ typedef struct _PROCESS_FOREGROUND_BACKGROUND {
 // Process Information Classes
 //
 
-#line 471
 
 //
 // Thread Information Classes
 //
 
-#line 498
 // end_ntddk end_ntifs
 
 #define PROCESS_PRIORITY_SEPARATION_MASK    0x00000003
@@ -432,7 +397,6 @@ typedef struct _PROCESS_WS_WATCH_INFORMATION {
 //  NtQueryInformationProcess using ProcessBasicInfo
 //
 
-#line 551
 typedef PROCESS_BASIC_INFORMATION *PPROCESS_BASIC_INFORMATION;
 
 
@@ -510,7 +474,6 @@ typedef struct _PROCESS_HANDLE_TRACING_QUERY {
 
 // begin_winnt
 
-#line 636
 typedef QUOTA_LIMITS *PQUOTA_LIMITS;
 
 // end_winnt
@@ -521,7 +484,6 @@ typedef QUOTA_LIMITS *PQUOTA_LIMITS;
 //
 
 // begin_winnt
-#line 654
 typedef IO_COUNTERS *PIO_COUNTERS;
 
 // end_winnt
@@ -669,10 +631,6 @@ typedef struct _FIBER {
 
     PWX86TIB Wx86Tib;
 
-#ifdef  _IA64_
-#error Unsupported excluded original configuration
-
-#endif
 
 } FIBER, *PFIBER;
 
@@ -748,14 +706,9 @@ NtTerminateProcess(
 
 #define NtCurrentPeb() (PsGetCurrentProcess ()->Peb)
 
-#else
-
-#line 883
-
 #endif
 
 // begin_ntddk begin_ntifs
-#line 888
 NTSTATUS
 NTAPI
 NtQueryInformationProcess(
@@ -869,7 +822,6 @@ NtSetContextThread(
     IN PCONTEXT ThreadContext
     );
 
-#line 1002
 NTSTATUS
 NTAPI
 NtQueryInformationThread(
@@ -881,7 +833,6 @@ NtQueryInformationThread(
     );
 
 // begin_ntifs
-#line 1014
 NTSTATUS
 NTAPI
 NtSetInformationThread(
@@ -1026,7 +977,6 @@ NtCreateJobSet (
 
 
 
-#line 1216
 
 #define JOB_OBJECT_TERMINATE_AT_END_OF_JOB  0
 #define JOB_OBJECT_POST_AT_END_OF_JOB       1
@@ -1109,7 +1059,6 @@ NtCreateJobSet (
 
 #define JOB_OBJECT_SECURITY_VALID_FLAGS         0x0000000f
 
-#line 1311
 //
 // end_winnt
 //

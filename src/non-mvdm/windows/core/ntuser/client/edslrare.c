@@ -115,14 +115,6 @@ BOOL SLUndo(
         SLSetSelection(ped, ped->ichInsStart, ped->ichInsEnd);
         ped->ichInsStart = ped->ichInsEnd = (ICH)-1;
 
-#ifdef NEVER
-#error DIVERGENCE: original NEVER branch is not selected.
-
-
-
-
-
-#else
 
         /*
          * Delete the selected text and save it in undo buff.
@@ -139,7 +131,6 @@ BOOL SLUndo(
             fUpdate = TRUE;
             SLSetSelection(ped, ichDeleted, ichDeleted);
         }
-#endif
     }
 
     if (fDelete) {

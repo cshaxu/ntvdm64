@@ -20,4 +20,4 @@ endfunction()
 config_body(helper "static VOID BaseSetLastNTError(")
 config_body(body "BOOL\nBaseGetVdmConfigInfo(")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/base_vdm_config.c"
-  CONTENT "#include <nt.h>\n#include <ntrtl.h>\n#include <wchar.h>\n#include <basevdm.h>\n#include <base_config.h>\n#define VDM_TAG 0\n#define MAKE_TAG(Tag) 0\n${helper}\n#line 2403\n${body}\n" @ONLY)
+  CONTENT "#include <nt.h>\n#include <ntrtl.h>\n#include <wchar.h>\n#include <basevdm.h>\n#include <base_config.h>\n#define VDM_TAG 0\n#define MAKE_TAG(Tag) 0\n${helper}\n${body}\n" @ONLY)

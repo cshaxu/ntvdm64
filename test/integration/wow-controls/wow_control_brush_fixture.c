@@ -1,13 +1,11 @@
 #include "wow_user_client_view_layout.h"
 #include "wow_user_borrow_scope.h"
-#include "wow_control_brush_bindings.h"
 #include "wow_edit_call_bindings.h"
 #include "wow_user_task_lifecycle.h"
 #include <stdio.h>
 
 /* Actual original client/server bodies and adapter, with explicit lifetime
  * and color-service doubles. Not a real HWND/guest lifetime acceptance. */
-HBRUSH WINAPI xxxGetControlBrush(PWND, HDC, UINT);
 static WND control, parent, owner;
 static WND desktop;
 static BOOL painting;
@@ -125,7 +123,6 @@ int __cdecl main(void)
 {
     unsigned before;
     BOOL caught;
-    if (!wow_control_brush_bind(xxxGetControlBrush)) return 3;
     control.head.h = (HWND)(ULONG_PTR)1;
     parent.head.h = (HWND)(ULONG_PTR)2;
     owner.head.h = (HWND)(ULONG_PTR)3;

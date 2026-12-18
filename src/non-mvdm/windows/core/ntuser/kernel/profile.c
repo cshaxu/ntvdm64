@@ -11,7 +11,6 @@
 #define WOW_ORIGINAL_PROFILE
 #define MAXPROFILEBUF 256 /* XP userk.h profile-name extent. */
 #include "wow_task_profile_bindings.h"
-#line 12
 #pragma hdrstop
 
 /***************************************************************************\
@@ -108,12 +107,10 @@ LUID luidPrevious;
 CONST WCHAR wszDefaultUser[] = L"\\Registry\\User\\.Default";
 UNICODE_STRING DefaultUserString = {sizeof wszDefaultUser - sizeof(WCHAR), sizeof wszDefaultUser, (WCHAR *)wszDefaultUser};
 
-#line 151
 typedef struct tagPROFILEUSERNAME {
     WCHAR awcName[MAXPROFILEBUF];
     UNICODE_STRING NameString;
 } PROFILEUSERNAME, *PPROFILEUSERNAME;
-#line 529
 
 
 /*****************************************************************************\
@@ -197,165 +194,6 @@ TryAgain:
 }
 
 /*****************************************************************************\
-* FastGetProfileKeysW()
-*
-* Reads all key names in the given section.
-*
-* History:
-* 15-Dec-1994 JimA      Created.
-\*****************************************************************************/
-DWORD FastGetProfileKeysW(PUNICODE_STRING pProfileUserName OPTIONAL,
-    UINT    idSection,
-    LPCWSTR lpDefault,
-    LPWSTR  *lpReturnedString
-    )
-{
-    HANDLE                       hKey;
-    DWORD                        cchSize;
-    DWORD                        cchKey;
-    LONG                         Status;
-    WCHAR                        Buffer[256 + 6];
-    PKEY_VALUE_BASIC_INFORMATION pKeyInfo;
-    ULONG                        iValue;
-    LPWSTR                       lpTmp;
-    LPWSTR                       lpKeys = NULL;
-    DWORD                        dwPoolSize;
-
-    UserAssert(idSection <= PMAP_LAST);
-
-    if ((hKey = OpenCacheKeyEx(pProfileUserName,
-                               idSection,
-                               KEY_READ,
-                               NULL)) == NULL) {
-        RIPMSG0(RIP_WARNING | RIP_NONAME, "");
-        goto DefExit;
-    }
-
-    pKeyInfo          = (PKEY_VALUE_BASIC_INFORMATION)Buffer;
-    cchSize           = 0;
-    *lpReturnedString = NULL;
-    iValue            = 0;
-
-    while (TRUE) {
-
-#if DBG
-#error
-#endif
-        Status = ZwEnumerateValueKey(hKey,
-                                     iValue,
-                                     KeyValueBasicInformation,
-                                     pKeyInfo,
-                                     sizeof(Buffer),
-                                     &cchKey);
-
-        UserAssert(_wcsicmp(Buffer + 256, L"DON'T") == 0);
-
-        if (Status == STATUS_NO_MORE_ENTRIES) {
-
-            break;
-
-        } else if (!NT_SUCCESS(Status)) {
-
-            if (lpKeys) {
-                UserFreePool(lpKeys);
-                lpKeys = NULL;
-            }
-            goto DefExit;
-        }
-
-        UserAssert(pKeyInfo->NameLength * sizeof(WCHAR) <=
-                   sizeof(Buffer) - sizeof(KEY_VALUE_BASIC_INFORMATION));
-
-        UserAssert(cchKey <= sizeof(Buffer));
-
-        /*
-         * A key was found.  Allocate space for it.  Note that
-         * NameLength is in bytes.
-         */
-        cchKey   = cchSize;
-        cchSize += pKeyInfo->NameLength + sizeof(WCHAR);
-
-        if (lpKeys == NULL) {
-
-            dwPoolSize = cchSize + sizeof(WCHAR);
-            lpKeys = UserAllocPoolWithQuota(dwPoolSize, TAG_PROFILE);
-
-        } else {
-
-            lpTmp = lpKeys;
-            lpKeys = UserReAllocPoolWithQuota(lpTmp,
-                                              dwPoolSize,
-                                              cchSize + sizeof(WCHAR),
-                                              TAG_PROFILE);
-
-            /*
-             * Free the original buffer if the allocation fails
-             */
-            if (lpKeys == NULL) {
-                UserFreePool(lpTmp);
-            }
-            dwPoolSize = cchSize + sizeof(WCHAR);
-        }
-
-        /*
-         * Check for out of memory.
-         */
-        if (lpKeys == NULL)
-            goto DefExit;
-
-        /*
-         * NULL terminate the string and append it to
-         * the key list.
-         */
-        UserAssert(pKeyInfo->NameLength < sizeof(Buffer) - sizeof(KEY_VALUE_BASIC_INFORMATION));
-
-        RtlCopyMemory(&lpKeys[cchKey / sizeof(WCHAR)], pKeyInfo->Name, pKeyInfo->NameLength);
-        lpKeys[(cchKey + pKeyInfo->NameLength) / sizeof(WCHAR)] = 0;
-
-        iValue++;
-    }
-
-    /*
-     * If no keys were found, return the default.
-     */
-    if (iValue == 0) {
-
-DefExit:
-
-        cchSize = wcslen(lpDefault)+1;
-        lpKeys  = UserAllocPoolWithQuota((cchSize+1) * sizeof(WCHAR), TAG_PROFILE);
-
-        if (lpKeys)
-            wcscpy(lpKeys, lpDefault);
-        else
-            cchSize = 0;
-
-    } else {
-
-        /*
-         * Turn the byte count into a char count.
-         */
-        cchSize /= sizeof(WCHAR);
-    }
-
-    /*
-     * Make sure hKey is closed.
-     */
-    if (hKey)
-        ZwClose(hKey);
-
-    /*
-     * Append the ending NULL.
-     */
-    if (lpKeys)
-        lpKeys[cchSize] = 0;
-
-    *lpReturnedString = lpKeys;
-
-    return cchSize;
-}
-
-/*****************************************************************************\
 * FastGetProfileStringW()
 *
 * Implements a fast version of the standard API using predefined registry
@@ -394,11 +232,6 @@ TryAgain:
                                idSection,
                                KEY_READ,
                                &dwPolicyFlags)) == NULL) {
-#if DBG
-#error
-
-
-#endif
         if (dwPolicyOnly & POLICY_ONLY) {
             return 0;
         }
@@ -532,55 +365,4 @@ BOOL FastGetProfileIntW(PUNICODE_STRING pProfileUserName OPTIONAL,
 
     *puiReturn = ReturnValue; 
     return TRUE;
-}
-
-/*****************************************************************************\
-* FastWriteProfileStringW
-*
-* Implements a fast version of the standard API using predefined registry
-* section indecies (PMAP_) that reference lazy-opened, cached registry
-* handles.  FastCloseProfileUserMapping() should be called to clean up
-* cached entries when fast profile calls are completed.
-*
-* History:
-* 02-Dec-1993 SanfordS  Created.
-\*****************************************************************************/
-BOOL FastWriteProfileStringW(PUNICODE_STRING pProfileUserName OPTIONAL,
-    UINT    idSection,
-    LPCWSTR lpKeyName,
-    LPCWSTR lpString
-    )
-{
-    HANDLE         hKey;
-    LONG           Status;
-    UNICODE_STRING UnicodeString;
-
-    UserAssert(idSection <= PMAP_LAST);
-
-    /*
-     * We shouldn't be writing values that are controlled by policy.
-     */
-    if (idSection == PMAP_DESKTOP) {
-        UserAssert(!CheckDesktopPolicy(pProfileUserName, lpKeyName));
-    }
-
-    if ((hKey = OpenCacheKeyEx(pProfileUserName,
-                               idSection,
-                               KEY_WRITE,
-                               NULL)) == NULL) {
-        RIPMSG1(RIP_WARNING | RIP_NONAME, "%ws", lpKeyName);
-        return FALSE;
-    }
-
-    RtlInitUnicodeString(&UnicodeString, lpKeyName);
-    Status = ZwSetValueKey(hKey,
-                           &UnicodeString,
-                           0,
-                           REG_SZ,
-                           (PVOID)lpString,
-                           (wcslen(lpString) + 1) * sizeof(WCHAR));
-
-    ZwClose(hKey);
-
-    return (NT_SUCCESS(Status));
 }

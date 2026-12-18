@@ -22,9 +22,6 @@
 
 // for DOJ compliance, size defines moved to shlobj.w
 
-#ifndef LF_FACESIZE
-#error Unsupported excluded original configuration
-#endif
 
 #define LARGEST_GROUP   sizeof(PROPPRG)
 
@@ -56,9 +53,6 @@
 
 
 /* XLATOFF */
-#ifndef FAR
-#error Unsupported excluded original configuration
-#endif
 /* XLATON */
 
 //#ifdef  RECT
@@ -435,68 +429,6 @@ typedef UNALIGNED PROPNT31 FAR *LPPROPNT31;
 #define NT31_COMPATTIMER COMPAT_TIMERTIC                                    /* ;Internal */
 #endif
 
-#ifdef UNICODE
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#else
-
-#ifndef WINNT
-#error Unsupported non-WINNT PIF profile
-#endif
-
-#endif // UNICODE
 
 #define GROUP_ICON              (MAX_VALID_GROUP+1)
 #define GROUP_MAX               0x0FF
@@ -801,14 +733,6 @@ typedef UNALIGNED WNTPIF31 *PWNTPIF31;                                      /* ;
 typedef UNALIGNED WNTPIF31 FAR *LPWNTPIF31;                                 /* ;Internal */
 #endif
                                                                             /* ;Internal */
-#ifdef UNICODE
-#error Unsupported excluded original configuration
-
-
-
-
-
-#endif
                                                                             /* ;Internal */
 //                                                                          /* ;Internal */
 // Whenever a previously reserved field or bit becomes used, increment      /* ;Internal */
@@ -871,16 +795,6 @@ typedef struct PIFDATA {                    /* pd */  //Examples            /* ;
 #endif
 
 
-#ifdef UNICODE
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-#endif
                                                                             /* ;Internal */
 } PIFDATA;                                  // 0x221 if Windows 3.x PIF     /* ;Internal */
 typedef UNALIGNED PIFDATA *PPIFDATA;                                        /* ;Internal */
@@ -955,16 +869,6 @@ int  WINAPI DeleteStartupProperties(HANDLE hProps, UINT flOpt);
 BOOL WINAPI PifPropGetPages(LPVOID lpv, LPFNADDPROPSHEETPAGE lpfnAddPage, LPARAM lParam);
 
 
-#ifdef  PIF_PROPERTY_SHEETS
-#error DIVERGENCE OPENNT-HOST-133: PIF_PROPERTY_SHEETS branch is not selected; see mirror register.
-
-
-
-
-
-
-
-#endif  /* PIF_PROPERTY_SHEETS */
 
 #endif  /* WINAPI */
 

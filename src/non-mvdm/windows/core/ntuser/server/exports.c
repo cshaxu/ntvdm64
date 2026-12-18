@@ -96,12 +96,6 @@ _UserTestTokenForInteractive(
          * with the id of the logged on user.
          */
         Status = NtUserTestForInteractiveUser(&pStats->AuthenticationId);
-#ifdef LATER
-#error DIVERGENCE OPENNT-HOST-131: LATER branch is not selected; see mirror register.
-
-
-
-#endif
     }
 
     LocalFree(pStats);

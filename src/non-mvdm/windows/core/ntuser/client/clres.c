@@ -190,7 +190,6 @@ HMODULE WowGetModuleHandle(
 
     return hMod;
 }
-#line 280
 /***************************************************************************\
 * FindAccResource
 *
@@ -271,7 +270,6 @@ void AddAccResource (HACCEL hAccel, PVOID pRes)
 
     }
 }
-#line 401
 /***************************************************************************\
 * LoadAcc (Worker)
 *
@@ -371,7 +369,6 @@ UnlockAndFree:
     return handle;
 }
 
-#line 597
 /***************************************************************************\
 * SkipIDorString
 *
@@ -817,7 +814,6 @@ HWND WINAPI CreateDialogParamW(
     return hwnd;
 }
 
-#line 1543
 /***************************************************************************\
 * _FreeResource   (API)
 * _LockResource   (API)
@@ -857,7 +853,6 @@ BOOL WINAPI _UnlockResource(
     return TRUE;
 }
 
-#line 1654
 /***************************************************************************\
 * CreateIconFromResource (API)
 *
@@ -883,7 +878,6 @@ HICON WINAPI CreateIconFromResource(
                                     LR_DEFAULTSIZE | LR_SHARED);
 }
 
-#line 1728
 /***************************************************************************\
 * Convert1BppToMonoBitmap
 *
@@ -1059,10 +1053,6 @@ HBITMAP CreateScreenBitmap(
 
                 dib4Vga.bi.biBitCount = planes * bpp ? planes * bpp : gpsi->BitCount;
 
-#if 0 // We use to do the dib-section create, but this breaks icons
-#error Unsupported original resource branch
-#else
-#line 1921
                 dib4Vga.bi.biWidth  = cx;
                 dib4Vga.bi.biHeight = cy;
 
@@ -1072,7 +1062,6 @@ HBITMAP CreateScreenBitmap(
                                      NULL,
                                      (LPBITMAPINFO)&dib4Vga,
                                      DIB_RGB_COLORS);
-#endif
             }
         }
 
@@ -1090,7 +1079,6 @@ HBITMAP CreateScreenBitmap(
 
     return hbm;
 }
-#line 2345
 /***************************************************************************\
 * LoadBitmapA (API)
 * LoadBitmapW (API)
@@ -1123,7 +1111,6 @@ HBITMAP WINAPI LoadBitmapA(
 }
 
 
-#line 2479
 /***************************************************************************\
 * LoadImageA (API)
 * LoadImageW (API)
@@ -1165,7 +1152,6 @@ HANDLE WINAPI LoadImageA(
 }
 
 
-#line 2572
 /***************************************************************************\
 * GetIconIdEx
 *
@@ -1323,7 +1309,6 @@ HANDLE LoadDIB(
     return hRes;
 }
 
-#line 3019
 /***************************************************************************\
 * BitmapFromDIB
 *
@@ -1464,10 +1449,6 @@ HBITMAP BitmapFromDIB(
          * Realize the palette.
          */
         if (hpal) {
-#if DBG
-#error Unsupported original resource branch
-#endif // DBG
-#line 3162
 
             hpal = SelectPalette(ghdcBits2, hpal, FALSE);
             RealizePalette(ghdcBits2);
@@ -1735,7 +1716,6 @@ ChangeColor:
         }
     }
 }
-#line 3607
 /***************************************************************************\
 * TrulyMonochrome
 *
@@ -1882,11 +1862,8 @@ LPBITMAPINFOHEADER CopyDibHdr(
             Fake.bih.biSizeImage     = BitmapWidth(upOldIcoCur->cx, 1) * upOldIcoCur->cy;
             Fake.rgb[0]              = RESCLR_BLACK;
             Fake.rgb[1]              = RESCLR_WHITE;
-#line 3754
             *lplpBits                = upOldIcoCur->abBitmap;
-#line 3753
             upbih                    = (LPBITMAPINFOHEADER)&Fake;
-#line 3755
             Fake.rgb[2]              = *((LPDWORD)*lplpBits);  // For LR_LOADTRANSPARENT
 
         } else {
@@ -2493,10 +2470,6 @@ _inline DWORD GetIcoCurBpp(
 {
     if (lrFlags & LR_MONOCHROME) {
 
-#if DBG
-#error Unsupported original resource branch
-#endif
-#line 4366
         return 1;
 
     } else if (TEST_PUSIF(PUSIF_PALETTEDISPLAY) || (lrFlags & LR_VGACOLOR)) {
@@ -2591,27 +2564,6 @@ HBITMAP WOWLoadBitmapA(
     }
 
     return hRet;
-}
-#line 4513
-/***************************************************************************\
-* WOWServerLoadCreateMenu
-*
-*
-\***************************************************************************/
-HMENU WowServerLoadCreateMenu(
-    HANDLE hMod,
-    LPCSTR lpName,
-    CONST  LPMENUTEMPLATE pmt,
-    DWORD  cb,
-    BOOL   fCallClient)
-{
-    UNREFERENCED_PARAMETER(cb);
-    UNREFERENCED_PARAMETER(fCallClient);
-
-    if (pmt == NULL) {
-        return LoadMenuA(hMod, lpName);
-    } else
-        return CreateMenuFromResource(pmt);
 }
 
 /***********************************************************************\
@@ -2738,10 +2690,6 @@ HBITMAP CopyBmp(
 
     if (pdib = DIBFromBitmap(hbmpOrg, ghdcBits2)) {
 
-#if 0  // Win-9x comments this code out
-#error Unsupported original resource branch
-#endif
-#line 4674
 
         hbmNew = ConvertDIBBitmap(pdib, cxNew, cyNew, LR_flags, NULL, NULL);
 
@@ -2755,7 +2703,6 @@ HBITMAP CopyBmp(
 
     return hbmNew;
 }
-#line 5021
 /***************************************************************************\
 * RtlGetIdFromDirectory
 *

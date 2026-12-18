@@ -1333,7 +1333,6 @@ void xxxTrackMouse(
          *  Some apps (like MSMoney98) rely on this, so added the bLastRITWasKeyboard
          * check.  MCostea #244450
          */
-#line 1341
     }
 
     mousetemp = ISelFromPt(plb, pt, &iSelFromPt);

@@ -387,23 +387,6 @@ void MLSetSelection(
     ichMinSel = min(ped->cch, ichMinSel);
     ichMaxSel = min(ped->cch, ichMaxSel);
 
-#ifdef FE_SB // MLSetSelectionHander()
-#error DIVERGENCE: unselected FE_SB or KOREA control profile.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // FE_SB
 
     /*
      * Set the caret's position to be at ichMaxSel.
@@ -417,23 +400,8 @@ void MLSetSelection(
     MLSetCaretPosition(ped, hdc);
     ECReleaseEditDC(ped, hdc, FALSE);
 
-#ifdef FE_SB // MLSetSelectionHander()
-#error DIVERGENCE: unselected FE_SB or KOREA control profile.
-
-
-
-
-#else
-#ifdef KOREA
-#error DIVERGENCE: unselected FE_SB or KOREA control profile.
-
-
-
-#else
     if (!fDoNotScrollCaret)
         MLEnsureCaretVisible(ped);
-#endif
-#endif // FE_SB
 }
 
 /***************************************************************************\

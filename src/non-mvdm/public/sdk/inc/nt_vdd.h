@@ -226,11 +226,7 @@ VdmTraceEvent(
     ULONG  lData
     );
 
-#if DBG
-#error Unsupported debug VDD tracing configuration
-#else
 #define VDM_TRACE(Type, wData, lData) TRUE
-#endif
 
 typedef enum {
     VDM_V86,

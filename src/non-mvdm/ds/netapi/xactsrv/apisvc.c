@@ -881,16 +881,12 @@ Return Value:
             // Otherwise, use the receive buffer to fill argv.
             //
 
-#ifdef UNICODE
             nativeRcvBuffer = NetpMemoryAllocate( STRING_SPACE_REQD( bufSize + 1 ));
             if ( nativeRcvBuffer == NULL ) {
                 Header->Status = NERR_NoRoom;
                 goto cleanup;
             }
             srcBuffer = (LPSTR)XsSmbGetPointer( &parameters->RcvBuffer );
-#else
-#error Unsupported excluded original configuration
-#endif
 
         }
 

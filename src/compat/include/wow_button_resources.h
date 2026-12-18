@@ -3,13 +3,14 @@
 #include <windows.h>
 #include <winternl.h>
 struct tagOEMBITMAPINFO;
-/* Immutable C-owned geometry; B owns only the GDI resources below. */
-typedef struct wow_button_resource_provider {
+/* Prepared once by USER at image attach. GDI uses only the drawing
+ * parameters, never the private OEMBITMAPINFO layout. */
+typedef struct wow_button_atlas {
     struct tagOEMBITMAPINFO *images;
-    int width, height;
-    BOOL (WINAPI *render)(HDC, const RECT *);
-} wow_button_resource_provider;
-BOOL WINAPI wow_button_resources_bind(const wow_button_resource_provider *);
+    int size;
+    struct { WORD type, state; } rows[16];
+} wow_button_atlas;
+extern wow_button_atlas wow_button_glyphs;
 
 /* Caller-owned derived resources. No HWND, private host pointer or cache. */
 typedef struct wow_button_resources {

@@ -43,7 +43,6 @@ XsDupWStrToStr(
     IN LPWSTR Src
     );
 
-#ifdef UNICODE
 
 #define XsDupStrToTStr( src ) ((LPTSTR)XsDupStrToWStr(( src )))
 #define XsDupTStrToStr( src ) (XsDupWStrToStr((LPWSTR)( src )))
@@ -62,25 +61,6 @@ XsCopyBufToTBuf(
     IN DWORD SrcSize
     );
 
-#else
-#error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif // def UNICODE
 
 //
 // VOID

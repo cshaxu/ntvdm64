@@ -153,6 +153,13 @@ selection does not filter the unit suite. Record the unit run's setup, cached
 build, execution and total elapsed time. A bounded development retry can
 select affected unit cases, with final delivery requiring the complete suite.
 
+Register reusable regression probes under the normal test entry. Use the
+audited unit checkpoint for single-owner assertions, including tool logic
+with synthetic inputs. Exercise real cross-component cases through a named
+integration gate with declared environment needs and a failure receipt.
+Record the covering case when one already exists. Keep exploratory or
+installation-specific diagnostics separate and state any uncovered contract.
+
 Owner update 2026-12-10: SPC486 is the default product CPU configuration.
 All Small, Medium and Large five-step deliveries must run every
 maintained SoftPC/CCPU CPU unit under both SPC386 and SPC486. The common

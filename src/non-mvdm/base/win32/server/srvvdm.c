@@ -57,7 +57,6 @@ Revision History:
 
 BOOL fIsFirstVDM = TRUE;
 PFNNOTIFYPROCESSCREATE UserNotifyProcessCreate = NULL;
-#line 59
 PCONSOLERECORD DOSHead = NULL;      // Head Of DOS tasks with a valid Console
 PBATRECORD     BatRecordHead = NULL;
 
@@ -569,16 +568,6 @@ BaseSrvFindSharedWowRecordByTaskId(
 
    while (NULL != pSharedWow) {
 
-#if 0  // deal with wow session id -- not needed
-#error Excluded unsupported original configuration
-
-
-
-
-
-
-
-#endif
 
       pWowRecord = pSharedWow->pWOWRecord;
 
@@ -820,16 +809,10 @@ BaseSrvGetNextVDMCommand(
             return Status;
          }
 
-#if 0
-#error Excluded unsupported original configuration
-#endif
 
 
          pSharedWow->hConsole = b->ConsoleHandle;
 
-#if 0
-#error Excluded unsupported original configuration
-#endif
 
       }
       else { // this is not a pif -- find by a console handle then
@@ -979,10 +962,8 @@ BaseSrvGetNextVDMCommand(
           if (bSepWow ||
               (b->VDMState & RETURN_ON_NO_COMMAND &&
                (b->VDMState & ASKING_FOR_SECOND_TIME || pConsoleRecord->ReenterCompletionPending)))
-#line 979
             {
               pConsoleRecord->ReenterCompletionPending = FALSE;
-#line 980
               b->WaitObjectForVDM = 0;
               RtlLeaveCriticalSection( &BaseSrvDOSCriticalSection );
               return ((ULONG)STATUS_NO_MEMORY);
@@ -1533,7 +1514,6 @@ BaseSrvGetVDMCurDirs(
 }
 
 
-#if 1
 NTSTATUS
 ParseReservedProcessId(
    PCHAR  lpReserved,
@@ -1553,7 +1533,6 @@ ParseReservedProcessId(
    return(Status);
 }
 
-#endif
 
 
 //
@@ -2006,9 +1985,6 @@ BaseSrvCheckWOW( //////////////////////////////////// NEW IMP
 
        if (NT_SUCCESS(Status)) {
 
-#if 0
-#error Excluded unsupported original configuration
-#endif
           // store the retrieved auth id
           pSharedWow->WowAuthId = ClientAuthId;
 
@@ -3426,16 +3402,6 @@ BaseSrvGetWOWTaskId(
     if (fWrapped && NULL != pSharedWow) {
        while (NULL != pSharedWow) {
 
-#if 0
-#error Excluded unsupported original configuration
-
-
-
-
-
-
-
-#endif
 
           // examine all the records for this wow
 
@@ -3566,43 +3532,12 @@ BaseSrvSetReenterCount (
     else {
         pConsoleRecord->nReEntrancy--;
         pConsoleRecord->ReenterCompletionPending = TRUE;
-#line 3562
         if(pConsoleRecord->hWaitForVDMDup)
            NtSetEvent (pConsoleRecord->hWaitForVDMDup,NULL);
         }
 
     RtlLeaveCriticalSection( &BaseSrvDOSCriticalSection );
     return TRUE;
-}
-
-/*
- *  Spawn of ntvdm failed before CreateProcessW finished.
- *  delete the console record.
- */
-
-
-VOID
-BaseSrvVDMTerminated (
-    IN HANDLE hVDM,
-    IN ULONG  DosSesId
-    )
-{
-    NTSTATUS Status;
-    PCONSOLERECORD pConsoleRecord;
-
-    RtlEnterCriticalSection( &BaseSrvDOSCriticalSection );
-
-    if (!hVDM)  // no-console-handle case
-       Status = GetConsoleRecordDosSesId(DosSesId,&pConsoleRecord);
-    else
-       Status = BaseSrvGetConsoleRecord(hVDM,&pConsoleRecord);
-
-    if (NT_SUCCESS (Status)) {
-        BaseSrvExitVDMWorker(pConsoleRecord);
-        }
-
-    RtlLeaveCriticalSection( &BaseSrvDOSCriticalSection );
-
 }
 
 NTSTATUS
@@ -3663,9 +3598,6 @@ BaseSrvUpdateVDMSequenceNumber (
 
        }
        else {
-#if DEVL
-#error Excluded unsupported original configuration
-#endif
        }
 
        LEAVE_WOW_CRITICAL();
@@ -3697,9 +3629,6 @@ BaseSrvUpdateVDMSequenceNumber (
 
        }
        else {
-#if DEVL
-#error Excluded unsupported original configuration
-#endif
        }
 
        RtlLeaveCriticalSection( &BaseSrvDOSCriticalSection );

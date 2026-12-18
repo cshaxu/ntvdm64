@@ -1,18 +1,11 @@
 #include "wow_control_draw_state.h"
-#include "immutable_binding.h"
 #include "wow_control_resource_abi.h"
 #include "wow_edit_drawing_bindings.h"
 #include "wow_edit_entry_bindings.h"
 
 __declspec(thread) wow_control_draw_context *wow_control_draw_current;
-static wow_control_draw_provider draw_provider;
 
-BOOL WINAPI wow_control_draw_bind(wow_control_draw_provider provider)
-{
-    return compat_bind_once((PVOID volatile *)&draw_provider, (PVOID)provider);
-}
-
-static void release_context(wow_control_draw_context *context)
+void WINAPI wow_control_draw_release(wow_control_draw_context *context)
 {
     DWORD error = GetLastError();
     if (context->gray_dc) {
@@ -29,7 +22,7 @@ static void release_context(wow_control_draw_context *context)
     SetLastError(error);
 }
 
-static BOOL create_context(wow_control_draw_context *context, UINT flags)
+BOOL WINAPI wow_control_draw_create(wow_control_draw_context *context, UINT flags)
 {
     HBITMAP bitmap;
     BOOL mono = (flags & (DSS_MONO | DSS_DISABLED | DSS_DEFAULT | DSS_UNION)) != 0;
@@ -71,37 +64,6 @@ static BOOL create_context(wow_control_draw_context *context, UINT flags)
     SetTextColor(context->gray_dc, RGB(0, 0, 0));
     SetBkColor(context->gray_dc, RGB(255, 255, 255));
     return TRUE;
-}
-
-BOOL WINAPI wow_control_draw_state(HDC dc, HBRUSH brush, DRAWSTATEPROC callback,
-    LPARAM data, WPARAM count, int x, int y, int width, int height, UINT flags)
-{
-    wow_control_draw_context context = {0};
-    wow_control_draw_context *previous = wow_control_draw_current;
-    DWORD error = GetLastError();
-    POINT viewport;
-    BOOL result = FALSE, completed = FALSE;
-    /* Not a public USER export: private menu glyphs have a different owner. */
-    if ((flags & 7) > DST_BITMAP) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    if (!GetViewportOrgEx(dc, &viewport)) return FALSE;
-    __try {
-        if (!create_context(&context, flags)) return FALSE;
-        wow_control_draw_current = &context;
-        SetLastError(error);
-        if (!draw_provider) RaiseFailFastException(NULL, NULL, 0);
-        result = draw_provider(dc, brush, callback, data, count,
-            x, y, width, height, flags);
-        completed = TRUE;
-    } __finally {
-        error = GetLastError();
-        wow_control_draw_current = previous;
-        if (!completed) SetViewportOrgEx(dc, viewport.x, viewport.y, NULL);
-        release_context(&context);
-        SetLastError(error);
-    }
-    return result;
 }
 
 BOOL WINAPI wow_control_atlas_blit(HDC dc, int x, int y, int width, int height,

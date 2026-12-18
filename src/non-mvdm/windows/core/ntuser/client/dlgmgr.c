@@ -220,7 +220,6 @@ BOOL ValidateDialogPwnd(
      */
     if (!wow_dialog_host_initialize(HW(pwnd)))
         return FALSE;
-#line 221
     if (sfInit) {
         if (!NT_SUCCESS(InitLookaside(&DialogLookaside, sizeof(DLG), 2))) {
             return FALSE;
@@ -501,7 +500,6 @@ LRESULT DefDlgProcWorker(
         return wow_dialog_host_notify(hwnd, message, wParam, lParam, fAnsi);
     if (message != WM_FINALDESTROY &&
             wow_dialog_host_get(hwnd, DWL_MSGRESULT, fAnsi) != 0)
-#line 498
         NtUserSetWindowLongPtr(hwnd, DWLP_MSGRESULT, 0, FALSE);
     result = 0;   // no dialog proc
 
@@ -516,7 +514,6 @@ LRESULT DefDlgProcWorker(
          * a good esp when the call returns. This is what UserCallWinProc* does.
         */
         result = wow_dialog_host_call(pfn, hwnd, message, wParam, lParam, fAnsi);
-#line 514
 
         /*
          * Get out if the window was destroyed in the dialog proc.
@@ -778,7 +775,6 @@ DoCleanup:
 
                 if (!TestWF(pwndT1, WFDESTROYED) && !(pwndT1->fnid & FNID_STATUS_BITS))
                     PDLG(pwndT1)->result = (UINT)wParam;
-#line 774
 //                if (PDLG(pwnd)->spwndFocusSave) {
 //                    Lock(&(PDLG(pwnd)->spwndFocusSave), pwndT2);
 //                }
@@ -942,7 +938,6 @@ DoCleanup:
                  */
                 break;
             }
-#line 940
             goto CallDWP;
 
         default:
@@ -995,7 +990,6 @@ CallDWP:
      */
     if (TestWF(pwnd, WFDIALOGWINDOW))
         return wow_dialog_host_get(hwnd, DWL_MSGRESULT, fAnsi);
-#line 992
     else
         return result;
 }
@@ -1096,7 +1090,6 @@ INT_PTR DialogBox2(
         SendMessage(hwndCapture, WM_CANCELMODE, 0, 0);
     }
     if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS)) return 0;
-#line 1091
 
     /*
      * Set the 'parent disabled' flag for EndDialog().
@@ -1120,16 +1113,6 @@ ShowIt:
             if (!fShown) {
                 fShown = TRUE;
 
-#ifdef SYSMODALWINDOWS
-#error DIVERGENCE OPENNT-HOST-133: SYSMODALWINDOWS branch is not selected; see mirror register.
-
-
-
-
-
-
-
-#endif
 
                 NtUserShowWindow(hwnd, SHOW_OPENWINDOW);
                 UpdateWindow(hwnd);
@@ -1459,7 +1442,6 @@ BOOL MapDialogRect(
 
 
 /* XP SP1 client/client.c registered dialog notification; original callback owner. */
-#line 2880
 /***************************************************************************\
 * TellWOWThehDlg
 *

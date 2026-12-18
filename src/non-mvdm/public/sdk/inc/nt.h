@@ -27,7 +27,6 @@ Revision History:
 #ifndef OPENNT_PRODUCT_NT_H
 #define OPENNT_PRODUCT_NT_H
 #include <opennt_support_types.h>
-#line 29
 
 #if defined (_MSC_VER)
 #if ( _MSC_VER >= 800 )
@@ -61,13 +60,8 @@ Revision History:
 #include <ntkeapi.h>
 
 #if defined(_AMD64_)
-#line 63
 
 #elif defined(_X86_)
-#line 66
-
-#elif defined(_IA64_)
-#error Unsupported excluded original configuration
 
 #else
 #error "no target defined"
@@ -78,17 +72,12 @@ Revision History:
 //  should have its own include file included here.
 //
 
-#line 83
 #include <ntpsapi.h>
-#line 85
 #include <ntlpcapi.h>
 #include <ntioapi.h>
 #include <ntiolog.h>
-#line 89
 #include <ntexapi.h>
-#line 91
 #include <ntregapi.h>
-#line 94
 #include <ntnls.h>
 #include <ntpnpapi.h>
 
@@ -99,16 +88,11 @@ Revision History:
 #include <ntrtl.h>
 #include <nturtl.h>
 #pragma pop_macro("NTSYSAPI")
-#line 98
 
 #if defined(_AMD64_)
-#line 101
 
 #elif defined(_X86_)
 #include "nxi386.h"
-
-#elif defined(_IA64_)
-#error Unsupported excluded original configuration
 
 #else
 #error "no target defined"

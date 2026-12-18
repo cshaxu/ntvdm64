@@ -42,7 +42,6 @@ Revision History:
 // !!! Not yet.
 //
 
-#if !SMBDBG
 
 #define BYTE_0_MASK 0xFF
 
@@ -51,7 +50,6 @@ Revision History:
 #define BYTE_2(Value) (UCHAR)( ((Value) >> 16) & BYTE_0_MASK)
 #define BYTE_3(Value) (UCHAR)( ((Value) >> 24) & BYTE_0_MASK)
 
-#endif
 
 //++
 //
@@ -75,32 +73,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if !SMBDBG1
-#if SMB_USE_UNALIGNED
 #define SmbGetUshort(SrcAddress) *(PSMB_USHORT)(SrcAddress)
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-#endif
-#else
-#error SMB debug field-name profile is not supported
-
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-#endif
 
 //++
 //
@@ -125,22 +100,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if !SMBDBG1
 #define SmbGetAlignedUshort(SrcAddress) *(SrcAddress)
-#else
-#error SMB debug field-name profile is not supported
-#endif
 
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-#endif
 
 //++
 //
@@ -169,34 +131,10 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if !SMBDBG1
-#if SMB_USE_UNALIGNED
 #define SmbPutUshort(SrcAddress, Value) \
                             *(PSMB_USHORT)(SrcAddress) = (Value)
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-#endif
-#else
-#error SMB debug field-name profile is not supported
-
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-
-#endif
 
 //++
 //
@@ -226,23 +164,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if !SMBDBG1
 #define SmbPutAlignedUshort(DestAddress,Value) *(DestAddress) = (Value)
-#else
-#error SMB debug field-name profile is not supported
-#endif
 
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-
-#endif
 
 //++
 //
@@ -270,34 +194,10 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if !SMBDBG1
-#if SMB_USE_UNALIGNED
 #define SmbMoveUshort(DestAddress, SrcAddress) \
         *(PSMB_USHORT)(DestAddress) = *(PSMB_USHORT)(SrcAddress)
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-#endif
-#else
-#error SMB debug field-name profile is not supported
-
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-
-#endif
 
 //++
 //
@@ -321,36 +221,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if !SMBDBG1
-#if SMB_USE_UNALIGNED
 #define SmbGetUlong(SrcAddress) *(PSMB_ULONG)(SrcAddress)
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-
-
-#endif
-#else
-#error SMB debug field-name profile is not supported
-
-
-
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-#endif
 
 //++
 //
@@ -375,22 +248,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if !SMBDBG1
 #define SmbGetAlignedUlong(SrcAddress) *(SrcAddress)
-#else
-#error SMB debug field-name profile is not supported
-#endif
 
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-#endif
 
 //++
 //
@@ -418,37 +278,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if !SMBDBG1
-#if SMB_USE_UNALIGNED
 #define SmbPutUlong(SrcAddress, Value) *(PSMB_ULONG)(SrcAddress) = Value
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-
-
-#endif
-#else
-#error SMB debug field-name profile is not supported
-
-
-
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-
-#endif
 
 //++
 //
@@ -478,23 +310,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if !SMBDBG1
 #define SmbPutAlignedUlong(DestAddress,Value) *(DestAddress) = (Value)
-#else
-#error SMB debug field-name profile is not supported
-#endif
 
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-
-#endif
 
 //++
 //
@@ -522,38 +340,10 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if !SMBDBG1
-#if SMB_USE_UNALIGNED
 #define SmbMoveUlong(DestAddress,SrcAddress) \
         *(PSMB_ULONG)(DestAddress) = *(PSMB_ULONG)(SrcAddress)
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-
-
-#endif
-#else
-#error SMB debug field-name profile is not supported
-
-
-
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-
-#endif
 
 //++
 //
@@ -583,26 +373,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if SMB_USE_UNALIGNED
 #define SmbPutDate(DestAddress,Value) (DestAddress)->Ushort = (Value).Ushort
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-
-#endif
 
 //++
 //
@@ -636,27 +409,10 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if SMB_USE_UNALIGNED
 #define SmbMoveDate(DestAddress,SrcAddress)     \
             (DestAddress)->Ushort = (SrcAddress)->Ushort
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-
-#endif
 
 //++
 //
@@ -679,25 +435,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if SMB_USE_UNALIGNED
 #define SmbZeroDate(Date) (Date)->Ushort = 0
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-#endif
 
 //++
 //
@@ -720,18 +460,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
 #define SmbIsDateZero(Date) ( (Date)->Ushort == 0 )
 
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-#endif
 
 //++
 //
@@ -761,26 +492,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if SMB_USE_UNALIGNED
 #define SmbPutTime(DestAddress,Value) (DestAddress)->Ushort = (Value).Ushort
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-
-#endif
 
 //++
 //
@@ -814,27 +528,10 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if SMB_USE_UNALIGNED
 #define SmbMoveTime(DestAddress,SrcAddress) \
                 (DestAddress)->Ushort = (SrcAddress)->Ushort
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-
-#endif
 
 //++
 //
@@ -857,25 +554,9 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
-#if SMB_USE_UNALIGNED
 #define SmbZeroTime(Time) (Time)->Ushort = 0
-#else
-#error SMB bytewise alignment profile is not supported
 
-
-
-#endif
-
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-#endif
 
 //++
 //
@@ -899,17 +580,8 @@ Revision History:
 //
 //--
 
-#if !SMBDBG
 
 #define SmbIsTimeZero(Time) ( (Time)->Ushort == 0 )
 
-#else
-#error SMB debug get/put profile is not supported
-
-
-
-
-
-#endif
 
 #endif // def _SMBGTPT_

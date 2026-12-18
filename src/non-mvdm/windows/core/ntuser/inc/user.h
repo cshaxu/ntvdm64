@@ -191,9 +191,7 @@ typedef struct tagMONITOR           * KPTR_MODIFIER PMONITOR;
  * Define DbgPrint to be something bogus on free builds so we won't
  * include it accidentally.
  */
-#if !DBG
 #define DbgPrint UserDbgPrint
-#endif
 
 typedef struct tagMBSTRING
 {
@@ -971,13 +969,8 @@ typedef struct {
 #define CBFNID(s)   (gpsi->mpFnid_serverCBWndProc[(DWORD)((s) & ~FNID_STATUS_BITS) - FNID_START])
 #define GETFNID(pwnd)       ((pwnd)->fnid & ~FNID_STATUS_BITS)
 
-#ifndef BUILD_WOW6432
 typedef LRESULT (APIENTRY * WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 typedef LRESULT (APIENTRY * WNDPROC_PWNDEX)(PWND, UINT, WPARAM, LPARAM, ULONG_PTR);
-#else
-typedef KERNEL_PVOID WNDPROC_PWND;
-typedef KERNEL_PVOID WNDPROC_PWNDEX;
-#endif
 typedef BOOL (APIENTRY * WNDENUMPROC_PWND)(PWND, LPARAM);
 typedef VOID (APIENTRY * TIMERPROC_PWND)(PWND, UINT, UINT_PTR, LPARAM);
 
@@ -1028,19 +1021,6 @@ typedef struct _PFNCLIENTWORKER {
     KPROC pfnImeWndProc;
 } PFNCLIENTWORKER, *PPFNCLIENTWORKER;
 
-#ifdef BUILD_WOW6432
-
-extern const PFNCLIENT   pfnClientA;
-extern const PFNCLIENT   pfnClientW;
-extern const PFNCLIENTWORKER   pfnClientWorker;
-
-#define FNID_TO_CLIENT_PFNA_CLIENT(s) ((ULONG_PTR)(*(((KERNEL_ULONG_PTR *)&pfnClientA) + (s - FNID_START))))
-#define FNID_TO_CLIENT_PFNW_CLIENT(s) ((ULONG_PTR)(*(((KERNEL_ULONG_PTR *)&pfnClientW) + (s - FNID_START))))
-#define FNID_TO_CLIENT_PFNWORKER(s)   ((ULONG_PTR)(*(((KERNEL_ULONG_PTR *)&pfnClientWorker) + (s - FNID_CONTROLSTART))))
-
-WNDPROC_PWND MapKernelClientFnToClientFn(WNDPROC_PWND lpfnWndProc);
-
-#else
 
 #define FNID_TO_CLIENT_PFNA_CLIENT FNID_TO_CLIENT_PFNA_KERNEL
 #define FNID_TO_CLIENT_PFNW_CLIENT FNID_TO_CLIENT_PFNW_KERNEL
@@ -1048,7 +1028,6 @@ WNDPROC_PWND MapKernelClientFnToClientFn(WNDPROC_PWND lpfnWndProc);
 
 #define MapKernelClientFnToClientFn(lpfnWndProc) (lpfnWndProc)
 
-#endif
 
 #define FNID_TO_CLIENT_PFNA_KERNEL(s) (*(((KERNEL_ULONG_PTR * KPTR_MODIFIER)&gpsi->apfnClientA) + (s - FNID_START)))
 #define FNID_TO_CLIENT_PFNW_KERNEL(s) (*(((KERNEL_ULONG_PTR * KPTR_MODIFIER)&gpsi->apfnClientW) + (s - FNID_START)))
@@ -1425,9 +1404,6 @@ typedef struct tagSERVERINFO {      // si
      */
     PERUSERSERVERINFO;
 
-#if DEBUGTAGS
-    DWORD adwDBGTAGFlags[DBGTAG_Max + 1];
-#endif // DEBUGTAGS
 
     /*
      * We track the WinEvent hooks that are installed for events by their
@@ -1555,11 +1531,7 @@ typedef struct tagSETCLIPBDATA {
 #define OCF_DESKTOPHEAP         0x10
 #define OCF_USEPOOLIFNODESKTOP  0x20
 #define OCF_SHAREDHEAP          0x40
-#if DBG
-#define OCF_VARIABLESIZE        0x80
-#else
 #define OCF_VARIABLESIZE        0
-#endif
 
 /*
  * From HANDTABL.C
@@ -1570,10 +1542,6 @@ typedef struct tagSETCLIPBDATA {
 typedef void (*FnDestroyUserObject)(void *);
 
 typedef struct tagHANDLETYPEINFO {
-#if DBG
-    LPCSTR              szObjectType;
-    UINT                uSize;
-#endif
     FnDestroyUserObject fnDestroy;
     DWORD               dwAllocTag;
     BYTE                bObjectCreateFlags;
@@ -1656,9 +1624,6 @@ typedef struct _HANDLEENTRY {
     BYTE        bFlags;                 /* flags - like destroy flag */
     WORD        wUniq;                  /* uniqueness count */
 
-#if DBG
-    PLR         plr;                    /* lock record pointer */
-#endif // DBG
 
 } HANDLEENTRY;
 
@@ -1690,7 +1655,6 @@ typedef struct _HANDLEENTRY {
  * Validation, handle mapping, etc.
  */
 #define HMRevalidateHandle(h)       HMValidateHandleNoSecure(h, TYPE_GENERIC)
-#define HMRevalidateCatHandle(h)    HMValidateCatHandleNoSecure(h, TYPE_GENERIC)
 
 #define HMRevalidateHandleNoRip(h)  HMValidateHandleNoRip(h, TYPE_GENERIC)
 #define RevalidateHmenu(hmenuX)     HMValidateHandleNoRip(hmenuX, TYPE_MENU)
@@ -1701,27 +1665,6 @@ typedef struct _HANDLEENTRY {
 #define _HWCCX(ccxPwnd) ((HWND)_PtoH(ccxPwnd))
 #define _HWq(pwnd)      ((HWND)_PtoHq(pwnd))
 
-#if DBG && defined(_USERK_)
-
-PHE DBGHMPheFromObject (PVOID p);
-PVOID DBGHMObjectFromHandle (HANDLE h);
-PVOID DBGHMCatObjectFromHandle (HANDLE h);
-HANDLE DBGPtoH (PVOID p);
-HANDLE DBGPtoHq (PVOID p);
-HWND DBGHW (PWND pwnd);
-HWND DBGHWCCX (PWND pwnd);
-HWND DBGHWq (PWND pwnd);
-
-#define HMPheFromObject(p)      DBGHMPheFromObject((p))
-#define HMObjectFromHandle(h)   DBGHMObjectFromHandle((HANDLE)(h))
-#define HMCatObjectFromHandle(h) DBGHMCatObjectFromHandle((HANDLE)(h))
-#define PtoH(p)                 DBGPtoH((PVOID)(p))
-#define PtoHq(p)                DBGPtoHq((PVOID)(p))
-#define HW(pwnd)                DBGHW((PWND)(pwnd))
-#define HWCCX(ccxPwnd)          DBGHWCCX((PWND)(ccxPwnd))
-#define HWq(pwnd)               DBGHWq((PWND)(pwnd))
-
-#else
 
 #define HMPheFromObject(p)      _HMPheFromObject(p)
 #define HMObjectFromHandle(h)   _HMObjectFromHandle(h)
@@ -1732,7 +1675,6 @@ HWND DBGHWq (PWND pwnd);
 #define HWCCX(ccxPwnd)          _HW(ccxPwnd)
 #define HWq(pwnd)               _HWq(pwnd)
 
-#endif // DBG && defined(_USERK_)
 
 /*
  * Inline functions / macros to access HM object head fields
@@ -1741,32 +1683,11 @@ HWND DBGHWq (PWND pwnd);
 #define _GETPDESK(p)    (((PDESKOBJHEAD)p)->rpdesk)
 #define _GETPPI(p)      (((PPROCMARKHEAD)p)->ppi)
 
-#if DBG && defined(_USERK_)
-extern CONST HANDLETYPEINFO gahti[];
-extern SHAREDINFO gSharedInfo;
-__inline PTHREADINFO GETPTI (PVOID p)
-{
-    UserAssert(HMObjectFlags(p) & OCF_THREADOWNED);
-    return _GETPTI(p);
-}
-__inline PDESKTOP GETPDESK (PVOID p)
-{
-    UserAssert(HMObjectFlags(p) & OCF_DESKTOPHEAP);
-    return _GETPDESK(p);
-}
-__inline PPROCESSINFO GETPPI (PVOID p)
-{
-    UserAssert(HMObjectFlags(p) & OCF_MARKPROCESS);
-    return _GETPPI(p);
-}
-
-#else
 
 #define GETPTI(p)       _GETPTI(p)
 #define GETPDESK(p)     _GETPDESK(p)
 #define GETPPI(p)       _GETPPI(p)
 
-#endif /* #else #if DBG && defined(_USERK_) */
 
 #define GETPWNDPPI(p) (GETPTI(p)->ppi)
 #define GETPTIID(p)   (PsGetThreadId((p)->pEThread))
@@ -2252,11 +2173,6 @@ typedef struct tagHOOK {   /* hk */
 #define HF_HOOKFAULTED     0x0010      // Hook Proc faulted
 #define HF_NOPLAYBACKDELAY 0x0020      // Ignore requested delay
 #define HF_DESTROYED       0x0080      // Set by FreeHook
-#if DBG
-#define HF_INCHECKWHF      0x0100      // fsHooks is being updated
-#define HF_FREED           0x0200      // Object has been freed.
-#define HF_DBGUSED         0x03FF      // Update if adding a flag
-#endif
 
 /*
  * Macro to convert the WH_* index into a bit position for
@@ -2995,7 +2911,6 @@ typedef struct tagDLGENUMDATA {
     POINT   ptCurHelp;
 } DLGENUMDATA, *PDLGENUMDATA;
 
-BOOL CALLBACK EnumPwndDlgChildProc(PWND pwnd, LPARAM lParam);
 BOOL FIsParentDude(PWND pwnd);
 
 
@@ -3367,19 +3282,7 @@ typedef struct tagSNDMSGCALLBACK {
 
 
 #ifndef _USERK_
-#if DBG
-ULONG_PTR USERTHREADCONNECT();
-__inline ULONG_PTR USERTHREADCONNECT()
-{
-    ULONG_PTR ulReturn;
-
-    ulReturn = NtUserGetThreadState(UserThreadConnect);
-    UserAssert(ulReturn == 0 || ulReturn == 1);
-    return ulReturn;
-}
-#else
 #define USERTHREADCONNECT() (NtUserGetThreadState(UserThreadConnect))
-#endif // DBG
 
 #define ConnectIfNecessary(retval) \
 { \
@@ -3496,8 +3399,6 @@ BOOL   _RegisterServicesProcess(DWORD dwProcessId);
 #define RTLMENU HMENU
 #define RtlGetSubMenu(rtlMenu, nPos) GetSubMenu(rtlMenu, nPos)
 #define xxxRtlSetMenuInfo NtUserThunkedMenuInfo
-#define xxxRtlInsertMenuItem(rtlMenu, wIndex, fByPos, lpmii, pstrItem) \
-            InternalInsertMenuItem(rtlMenu, wIndex, fByPos, lpmii)
 #define xxxRtlSetMenuItemInfo(rtlMenu, uId, pmii) \
             NtUserThunkedMenuItemInfo(rtlMenu, uId, FALSE, FALSE, pmii, NULL)
 #endif
@@ -3718,7 +3619,6 @@ ULONG_PTR GetCPD(KERNEL_PVOID pWndOrCls, DWORD options, ULONG_PTR dwData);
 BOOL TestWindowProcess(PWND pwnd);
 DWORD GetAppCompatFlags(PTHREADINFO pti);
 DWORD GetAppCompatFlags2(WORD wVer);
-DWORD GetAppImeCompatFlags(PTHREADINFO pti);
 PWND _GetDesktopWindow(VOID);
 PWND _GetMessageWindow(VOID);
 
@@ -3730,13 +3630,10 @@ PWND _GetMessageWindow(VOID);
 
 
 PVOID FASTCALL HMValidateHandle(HANDLE h, BYTE btype);
-PVOID FASTCALL HMValidateCatHandleNoRip(HANDLE h, BYTE btype);
 PVOID FASTCALL HMValidateHandleNoRip(HANDLE h, BYTE btype);
 KERNEL_PVOID FASTCALL HMValidateHandleNoDesktop(HANDLE h, BYTE btype);
 PVOID FASTCALL HMValidateSharedHandle(HANDLE h, BYTE bType);
 
-PVOID FASTCALL HMValidateCatHandleNoSecure(HANDLE h, BYTE bType);
-PVOID FASTCALL HMValidateCatHandleNoSecureCCX(HANDLE h, BYTE bType, PCLIENTINFO ccxPci);
 PVOID FASTCALL HMValidateHandleNoSecure(HANDLE h, BYTE bType);
 
 ULONG_PTR MapClientNeuterToClientPfn(PCLS pcls, KERNEL_ULONG_PTR dw, BOOL bAnsi);
@@ -3747,7 +3644,6 @@ BOOL IsSysFontAndDefaultMode(HDC hdc);
 int GetCharDimensions(HDC hDC, TEXTMETRICW *lpTextMetrics, LPINT lpcy);
 
 int   GetWindowBorders(LONG lStyle, DWORD dwExStyle, BOOL fWindow, BOOL fClient);
-PWND  SizeBoxHwnd(PWND pwnd);
 VOID  _GetClientRect(PWND pwnd, LPRECT prc);
 
 #ifndef _USERSRV_
@@ -3769,7 +3665,6 @@ PWND  _GetWindow(PWND pwnd, UINT cmd);
 PWND  _GetParent(PWND pwnd);
 int   FindNCHit(PWND pwnd, LONG lPt);
 SHORT _GetKeyState(int vk);
-PHOOK PhkNextValid(PHOOK phk);
 
 #define GRECT_CLIENT        0x0001
 #define GRECT_WINDOW        0x0002
@@ -3802,7 +3697,6 @@ DWORD FindCharPosition(LPWSTR lpString, WCHAR ch);
 LPWSTR  TextAlloc(LPCWSTR lpsz);
 UINT  TextCopy(PLARGE_UNICODE_STRING pstr, LPWSTR lpstr, UINT size);
 DWORD wcsncpycch(LPWSTR pwsDest, LPCWSTR pwszSrc, DWORD cch);
-DWORD strncpycch(LPSTR pszDest, LPCSTR pszSrc, DWORD cch);
 
 
 #define TextPointer(h) ((LPWSTR)h)

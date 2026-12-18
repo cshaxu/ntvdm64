@@ -27,7 +27,9 @@ export function unitComponentCoverage(trackedPaths, cases) {
     return {
         coverage,
         uncovered: coverage.filter(row => row.kind !== 'external-guest' && !row.runs).map(row => row.name),
-        unknown: [...new Set(cases.map(item => item.component)
+        unknown: [...new Set(cases
+            .filter(item => !(item.component === 'tools' && item.architecture === 'host' && item.lane === 'test-support'))
+            .map(item => item.component)
             .filter(name => name !== 'test-support' && !owners.has(name)))].sort()
     };
 }
