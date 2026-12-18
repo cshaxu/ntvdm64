@@ -647,12 +647,13 @@ static void continuation_tests(void)
     CHECK(!mvdm_vm_continuation_complete(a, &terminal));
     CHECK(WaitForSingleObject(mvdm_vm_continuation_invalidated(a), 0) == WAIT_TIMEOUT);
     CHECK(mvdm_vm_continuation_complete(a, &terminal) == ERROR_INVALID_STATE);
-    CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 2 && wake.generation == 22);
-    CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 1 && wake.generation == 11);
     mvdm_vm_continuation_release(b); /* executor can leave before consumption */
     mvdm_vm_bridge_bop(8,
         (uint32_t)two, (uint32_t)(two >> 32), 2, 1, &bridge);
     CHECK(!bridge.status && bridge.serial_low == 1);
+    /* B's queued wake outlives both references to its continuation. */
+    CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 2 && wake.generation == 22);
+    CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 1 && wake.generation == 11);
     mvdm_vm_bridge_bop(8,
         (uint32_t)one, (uint32_t)(one >> 32), 2, 1, &bridge);
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
@@ -685,6 +686,22 @@ static void continuation_tests(void)
 
     CHECK(!mvdm_vm_continuation_begin(1, &one, &a));
     CHECK(!mvdm_vm_continuation_begin(2, &two, &b));
+    /* Retire B with an unacknowledged frame while A remains runnable. */
+    CHECK(!mvdm_vm_continuation_post_io(b, &(ntvdm_vm_text_publication){"frame", 6},
+        &io_context.ticket, &io_context.ready));
+    mvdm_vm_bridge_bop(5, 22, 0, 2, 1, &bridge);
+    CHECK(!bridge.status && WaitForSingleObject(io_context.ready, 0) == WAIT_OBJECT_0);
+    CHECK(mvdm_vm_continuation_finish_io(b, io_context.ticket, 0) == ERROR_OPERATION_ABORTED);
+    CHECK(mvdm_vm_continuation_ack_io(two, 2, io_context.ticket, 0) == ERROR_NOT_FOUND);
+    CHECK(mvdm_vm_continuation_consume(one, 1, &result) == ERROR_IO_INCOMPLETE);
+    mvdm_vm_continuation_release(b);
+    CHECK(!mvdm_vm_wake_register(2, 23));
+    CHECK(!mvdm_vm_continuation_begin(2, &two, &b));
+    /* Failed notification must not expose a completed result. */
+    CHECK(!mvdm_vm_notification_close());
+    CHECK(mvdm_vm_continuation_complete(b, &terminal) == ERROR_NOT_READY);
+    CHECK(mvdm_vm_continuation_consume(two, 2, &result) == ERROR_IO_INCOMPLETE);
+    CHECK(!mvdm_vm_notification_open(&irq));
     mvdm_vm_bridge_bop(3, 0, 0, 0, 1, &bridge);
     CHECK(!bridge.status);
     CHECK(WaitForSingleObject(mvdm_vm_continuation_invalidated(a), 0) == WAIT_OBJECT_0);

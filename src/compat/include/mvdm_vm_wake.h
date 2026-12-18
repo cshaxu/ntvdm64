@@ -14,6 +14,11 @@ uint32_t mvdm_vm_wake_register(uint32_t vm, uint64_t generation);
 /* Caller holds ICA for lookup and publish through the entire transaction. */
 uint32_t mvdm_vm_wake_lookup(uint32_t vm, mvdm_vm_wake_identity *identity);
 uint32_t mvdm_vm_wake_retire(uint32_t vm, uint64_t generation);
+/* Under ICA, successful posting transfers the reservation to the queue. */
+typedef struct mvdm_vm_wake_entry mvdm_vm_wake_entry;
+mvdm_vm_wake_entry *mvdm_vm_wake_reserve(void);
+void mvdm_vm_wake_discard(mvdm_vm_wake_entry *wake);
+uint32_t mvdm_vm_wake_post(mvdm_vm_wake_entry *wake, uint32_t vm, uint64_t generation);
 uint32_t mvdm_vm_wake_publish(uint32_t vm, uint64_t generation);
 uint32_t mvdm_vm_wake_take(mvdm_vm_wake_identity *identity);
 /* Unread records outlive command completion, but never their exact VM.

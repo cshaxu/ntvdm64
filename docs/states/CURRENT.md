@@ -2,7 +2,12 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T500 S20 is closed. T500 remains open.
+**No active M/T/S packet.** T500 S21 is closed. T500 remains open.
+[Multitask review and completion wake repair](../etc/evidence/t500-s21.md)
+and [verification results](../etc/evidence/t500-s21-results.json).
+S22 is next and has not been admitted.
+
+T500 S20 is closed.
 [Cached delivery and CMake 4.4.1](../etc/evidence/t500-s20.md) and
 [Full results](../etc/evidence/t500-s20-results.json) record the S20 checkpoint.
 
@@ -10,8 +15,7 @@ T500 S19 is closed.
 [DOS drive isolation and COMMAND re-entry](../etc/evidence/t500-s19.md)
 and [verification](../etc/evidence/t500-s19-results.json) cover the two-VM
 directory failure and Win95 editor saves. Historical timeouts remain
-unattributed. Owner order is S21 comprehensive multitask review, then
-S22 disposition of seven temporary exports. Neither is admitted.
+unattributed. S22 disposition of seven temporary exports remains pending.
 Retain the SP3 redirector on IRQ 3.
 
 [T500 S18 closed](../history/m0-t500-s18-closure.md)

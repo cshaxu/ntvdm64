@@ -1,5 +1,8 @@
 # Supporting Material
 
+[T500 S21 multitask review and published-package replays](evidence/t500-s21.md)
+and [completion wake delivery results](evidence/t500-s21-results.json).
+
 [T500 S20 cached delivery and CMake 4.4.1](evidence/t500-s20.md)
 
 [T500 S19 DOS VM drive isolation and Win95 editor saves](evidence/t500-s19.md)

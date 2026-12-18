@@ -11,8 +11,8 @@ typedef struct {
 /* Begin only inside the actual VMM callback, binding its registered VM and
  * generation before publishing a token. VMM owns all client/return state.
  * Begin returns one executor reference, released even after retirement.
- * Complete records an already authoritative terminal result, then publishes
- * the existing counted wake. It does not decide task outcome or final I/O.
+ * Begin reserves the terminal wake. Complete posts it and commits the
+ * authoritative result under ICA. It does not decide outcome or final I/O.
  * A publication failure is returned to the lifecycle owner, not retried or
  * converted into successful delivery. The owner must handle that failure.
  * Only one executor may complete/release its reference; callers stop before

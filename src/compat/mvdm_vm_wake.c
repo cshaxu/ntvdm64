@@ -9,8 +9,8 @@ typedef struct vm_entry {
     console_io_input *input;
     uint32_t input_head, input_count;
 } vm_entry;
-typedef struct wake_entry {
-    struct wake_entry *next;
+typedef struct mvdm_vm_wake_entry {
+    struct mvdm_vm_wake_entry *next;
     mvdm_vm_wake_identity identity;
 } wake_entry;
 static vm_entry *vms;
@@ -81,13 +81,20 @@ uint32_t mvdm_vm_wake_lookup(uint32_t vm, mvdm_vm_wake_identity *identity)
     return entry ? ERROR_SUCCESS : ERROR_NOT_FOUND;
 }
 
-uint32_t mvdm_vm_wake_publish(uint32_t vm, uint64_t generation)
+wake_entry *mvdm_vm_wake_reserve(void)
+{
+    return HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(wake_entry));
+}
+
+void mvdm_vm_wake_discard(wake_entry *wake)
+{
+    if (wake) HeapFree(GetProcessHeap(), 0, wake);
+}
+
+uint32_t mvdm_vm_wake_post(wake_entry *wake, uint32_t vm, uint64_t generation)
 {
     vm_entry **found;
-    wake_entry *wake;
     DWORD error = ERROR_NOT_FOUND;
-    wake = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*wake));
-    if (!wake) return ERROR_NOT_ENOUGH_MEMORY;
     wake->identity.vm = vm;
     wake->identity.generation = generation;
     found = find_vm(vm);
@@ -95,9 +102,18 @@ uint32_t mvdm_vm_wake_publish(uint32_t vm, uint64_t generation)
         /* Posting only raises a CCPU interrupt flag; guest code cannot run
          * inside this native call or before the ICA lock is released. */
         error = mvdm_vm_notification_post();
-        if (!error) { *tail = wake; tail = &wake->next; wake = NULL; }
+        if (!error) { *tail = wake; tail = &wake->next; }
     }
-    if (wake) HeapFree(GetProcessHeap(), 0, wake);
+    return error;
+}
+
+uint32_t mvdm_vm_wake_publish(uint32_t vm, uint64_t generation)
+{
+    wake_entry *wake = mvdm_vm_wake_reserve();
+    DWORD error;
+    if (!wake) return ERROR_NOT_ENOUGH_MEMORY;
+    error = mvdm_vm_wake_post(wake, vm, generation);
+    if (error) mvdm_vm_wake_discard(wake);
     return error;
 }
 

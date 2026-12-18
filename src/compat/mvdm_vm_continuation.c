@@ -16,6 +16,7 @@ struct mvdm_vm_continuation {
     struct mvdm_vm_continuation *next;
     uint64_t token;
     mvdm_vm_wake_identity identity;
+    mvdm_vm_wake_entry *completion_wake;
     mvdm_vm_completion completion;
     unsigned references;
     BOOL completed, retired;
@@ -42,6 +43,7 @@ static mvdm_vm_continuation **find(uint64_t token)
 static void drop(mvdm_vm_continuation *request)
 {
     if (!--request->references) {
+        mvdm_vm_wake_discard(request->completion_wake);
         free_io(request->io);
         CloseHandle(request->invalidated);
         HeapFree(GetProcessHeap(), 0, request);
@@ -78,6 +80,10 @@ uint32_t mvdm_vm_continuation_begin(uint32_t vm, uint64_t *token,
     error = mvdm_vm_notification_snapshot(NULL);
     if (!error) error = mvdm_vm_wake_lookup(vm, &request->identity);
     if (!error && sequence == UINT64_MAX) error = ERROR_ARITHMETIC_OVERFLOW;
+    if (!error) {
+        request->completion_wake = mvdm_vm_wake_reserve();
+        if (!request->completion_wake) error = ERROR_NOT_ENOUGH_MEMORY;
+    }
     if (!error) {
         request->token = ++sequence;
         request->references = 2; /* registry and executor */
@@ -120,13 +126,13 @@ uint32_t mvdm_vm_continuation_complete(mvdm_vm_continuation *request,
         return ERROR_INVALID_PARAMETER;
     mvdm_cpu_access_current()->ica_lock();
     error = publication_status(request);
+    /* ICA prevents the guest from taking the wake before the result commits. */
+    if (!error) error = mvdm_vm_wake_post(request->completion_wake,
+        request->identity.vm, request->identity.generation);
     if (!error) {
+        request->completion_wake = NULL;
         request->completion = *completion;
         request->completed = TRUE;
-        /* ICA also serializes VMM retirement and the existing wake queue.
-         * Notification only sets a CPU flag; it cannot enter guest code here. */
-        error = mvdm_vm_wake_publish(request->identity.vm,
-            request->identity.generation);
     }
     mvdm_cpu_access_current()->ica_unlock();
     return error;
