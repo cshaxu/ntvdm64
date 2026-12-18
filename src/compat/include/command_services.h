@@ -17,8 +17,8 @@ enum {
  * the existing COMMAND binding; strings remain borrowed until finish. */
 struct _STRING;
 typedef struct compat_command_services {
-    int (*capture_guest)(uint16_t, uint16_t, uint16_t, uint16_t, uint16_t, uint16_t);
-    int (*capture_host_command)(const char *, uint16_t, uint16_t, uint16_t, uint16_t);
+    int (*capture_guest)(uint16_t, uint16_t, uint16_t, uint16_t, uint16_t, uint16_t, uint8_t);
+    int (*capture_host_command)(const char *, uint16_t, uint16_t, uint16_t, uint16_t, uint8_t);
     const ULONG *(*std_handles)(void);
     const char *(*command)(void);
     const char *(*environment)(void);

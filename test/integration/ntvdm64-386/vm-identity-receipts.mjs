@@ -3,7 +3,7 @@ import { writeJson } from '../../support/fixture-process.mjs';
 
 export const vmIdentitySignature = 0x4e544d56;
 
-export function readIdentityReceipt(data, name, expectedBytes) {
+export function readIdentityReceipt(data, name, expectedBytes, directoryPair = false) {
     assert(data.length === expectedBytes && data.toString('ascii', 0, 4) === 'VMID',
         'Invalid VM identity witness: ' + name);
     const u16 = offset => data.readUInt16LE(offset);
@@ -19,7 +19,10 @@ export function readIdentityReceipt(data, name, expectedBytes) {
     assert(row.callback && row.callbackCount === 160 && !row.callbackErrors, 'Callback identity, state or count failed: ' + name);
     assert(row.waitCount === 3 && !row.waitErrors && row.pairCount === 1 && !row.pairErrors,
         'Counted completion or cross-VM wait failed: ' + name);
-    assert(row.notificationPublished > 0n && row.notificationSeen >= row.notificationPublished &&
+    if (directoryPair) {
+        assert(!row.notificationPublished && !row.notificationSeen && row.notificationIrq === 0xffff &&
+            !row.notificationErrors, 'Retail directory witness used diagnostic notification: ' + name);
+    } else assert(row.notificationPublished > 0n && row.notificationSeen >= row.notificationPublished &&
         row.notificationIrq <= 15 && !row.notificationErrors, 'Actual PIC/VPICD notification failed: ' + name);
     return row;
 }

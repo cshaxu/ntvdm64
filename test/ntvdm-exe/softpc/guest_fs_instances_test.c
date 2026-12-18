@@ -11,6 +11,11 @@
 struct compat_guest_drives { DWORD mask; };
 static compat_guest_drives base = {4}, clone, unmapped;
 static compat_guest_context_selector select_context;
+static compat_drive_selector select_drive;
+void compat_guest_fs_drive_provider(compat_drive_selector selector)
+{
+    select_drive = selector;
+}
 static void *select_argument;
 static void (*create_slot)(void **);
 static void (*retire_slot)(void);
@@ -118,8 +123,13 @@ int main(void)
     compat_guest_drives *selected = NULL;
     HANDLE worker;
     DWORD exit_code;
-    CHECK(ntvdm_guest_fs_instances_begin(NULL) == ERROR_INVALID_PARAMETER);
+    CHECK(!ntvdm_guest_fs_instances_begin(NULL) && !select_context && select_drive && !select_drive());
+    add_child();
+    CHECK(select_drive() && !select_drive()->value[14]);
+    CHECK(!ntvdm_guest_fs_instances_end(NTVDM_FS_WORKER_FINAL) && !select_drive && !closes);
+    reboots = 0;
     CHECK(!ntvdm_guest_fs_instances_begin(&unmapped) && !select_context);
+    CHECK(!ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY) && !select_drive);
     active = TRUE;
     CHECK(ntvdm_guest_fs_instances_begin(&base) == ERROR_BUSY && !select_context);
     active = FALSE;

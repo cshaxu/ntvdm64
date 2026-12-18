@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T500 S19 DOS VM drive isolation and Win95 editor saves](evidence/t500-s19.md)
+and [consolidated results](evidence/t500-s19-results.json).
 [T500 S17 DOS service regressions](evidence/t500-s17.md).
 
 [T500 S16 Windows 95 DOS environment transfer](evidence/t500-s16.md).

@@ -16,7 +16,7 @@ const switches = ['ExplicitVmd', 'RetireCommand', 'ServiceLoss', 'ConsoleClose',
     'GuestCustomFont', 'GuestGridSwitch', 'GuestScanlineControl', 'TraceContinuation', 'VideoApplication',
     'VideoDistinctFonts', 'VideoShortFont', 'VideoFontControl', 'VideoFontEarlyControl', 'VideoFontDirectControl',
     'VideoFontLinearControl', 'FullscreenVmControl', 'DeferredContinuation', 'DirectoryYield', 'DirectoryNetCds',
-    'DirectorySnapshotControl', 'LocalDirectoryControl'];
+    'DirectorySnapshotControl', 'LocalDirectoryControl', 'DirectoryPair'];
 const required = ['DriverImage', 'PackageRoot', 'InstallSource', 'InstallRoot', 'Observer', 'OutputRoot'];
 const values = ['RetirementDriver', 'InstanceDriver', 'MouseDriver', 'RetireGuestImage', 'WorkerCloseMonitor',
     'RegistrySnapshotMonitor', 'RegistrySnapshotMarker', 'InterruptObserver', 'ReuseMapRoot', 'ProductionComspecImage',
@@ -130,14 +130,16 @@ function validate(input) {
     assert(!o.BlockedKeyboard || (o.Keyboard && o.DeferredContinuation && o.TraceContinuation),
         'Blocked keyboard requires calibrated input, deferred continuations and tracing');
     assert(!o.ConsumeKeyboard || o.BlockedKeyboard, 'Consumption witness requires blocked keyboard calibration');
-    assert(!o.LocalDirectoryControl || o.Continuation, 'Local directory control requires continuation');
+    assert(!o.DirectoryPair || !(o.Continuation || o.RetirementDriver || o.DosWitnessImage || o.Keyboard || o.Reuse),
+        'DirectoryPair needs the ordinary two-VM identity witness');
+    assert(!o.LocalDirectoryControl || o.Continuation || o.DirectoryPair, 'Local directory control requires a directory witness');
     o.PackageRoot = fs.realpathSync(o.PackageRoot);
     o.Observer = fs.realpathSync(o.Observer);
     return o;
 }
 
 const dosFlags = {
-    RetireCommand: 'RETIRE_COMMAND', Continuation: 'CONTINUATION', RealCommand: 'REAL_COMMAND',
+    DirectoryPair: 'DIRECTORY_PAIR', RetireCommand: 'RETIRE_COMMAND', Continuation: 'CONTINUATION', RealCommand: 'REAL_COMMAND',
     DirectImageOnly: 'DIRECT_IMAGE_ONLY', GuestResumeOrder: 'GUEST_RESUME_ORDER', ProductionComspecImage: 'PRODUCTION_COMSPEC_ONLY',
     GuestGridControl: 'GUEST_GRID_CONTROL', GuestCustomFont: 'GUEST_CUSTOM_FONT', GuestGridSwitch: 'GUEST_GRID_SWITCH',
     GuestScanlineControl: 'GUEST_SCANLINE_CONTROL', NestedCommand: 'NESTED_COMMAND', NestedMapDirect: 'NESTED_MAP_DIRECT',
@@ -223,9 +225,10 @@ async function prepareWitness(o, dest, task, directoryRoot) {
                 const hostDirectory = path.join(o.NativeHostDirectoryRoot, 'V' + role);
                 assert(fs.readFileSync(path.join(hostDirectory, 'OWN.TXT'), 'utf8') === role &&
                     !fs.existsSync(path.join(hostDirectory, 'CWD.OK')), 'Fresh supplied native cwd witness required');
-            } else if (o.Continuation && !o.DirectorySnapshotControl) {
+            } else if (o.DirectoryPair || (o.Continuation && !o.DirectorySnapshotControl)) {
                 directory = path.join(directoryRoot, 'V' + role);
                 fs.mkdirSync(directory);
+                if (o.DirectoryPair) fs.writeFileSync(path.join(directory, 'OWN.TXT'), role, { flag: 'wx' });
             }
             const bind = ['--identity', out('identity.com'), patch(role + '.COM'), '@VM_IDENTITY_RESULT@', patch(role + '.BIN'),
                 '@VM_PAIR_READY@', patch('PAIR.KEY'), '@VM_ROLE@', role];
@@ -258,7 +261,7 @@ async function prepareWitness(o, dest, task, directoryRoot) {
                 if (o.UnreadInputImage) command = patch('UNREAD.EXE') + ' ' + patch('INPUT') + ' ' + o.UnreadInputMode + ' --vm';
                 bind.push('@VM_ORDER_COMMAND@', command + '\r');
             }
-            if (o.Continuation) bind.push('@VM_DIRECTORY@', directory);
+            if (o.Continuation || o.DirectoryPair) bind.push('@VM_DIRECTORY@', directory);
             await own(binder, bind, 'bind-' + role);
             await pif(role + '.PIF', 'VM identity ' + role, role + '.COM', directory,
                 o.FullscreenVmControl ? '0x2100a' : '0x21002');

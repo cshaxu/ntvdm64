@@ -1,6 +1,61 @@
 #define WIN32_LEAN_AND_MEAN
 #include "include/guest_fs.h"
 #include <wchar.h>
+#include <string.h>
+
+static compat_drive_selector drive_selector;
+void compat_guest_fs_drive_provider(compat_drive_selector select)
+{
+    drive_selector=select;
+}
+
+const char *compat_guest_fs_drive_override(unsigned drive)
+{
+    compat_drive_environment *env=drive_selector ? drive_selector() : NULL;
+    return env && drive<26 ? env->value[drive] : NULL;
+}
+
+static char **drive_variable(LPCSTR name)
+{
+    unsigned index;
+    compat_drive_environment *environment;
+    if(!drive_selector || !name || name[0]!='=' || !name[1] || name[2]!=':' || name[3])
+        return NULL;
+    index=(name[1]|32)-'a';
+    if(index>=26)return NULL;
+    environment=drive_selector();
+    return environment?&environment->value[index]:NULL;
+}
+
+DWORD WINAPI compat_fs_GetEnvironmentVariableA(LPCSTR name,LPSTR output,DWORD size)
+{
+    char **slot=drive_variable(name);
+    DWORD length;
+    /* Untouched drives inherit the host value. VM writes never change it. */
+    if(!slot || !*slot)return GetEnvironmentVariableA(name,output,size);
+    if(!**slot){SetLastError(ERROR_ENVVAR_NOT_FOUND);return 0;}
+    length=(DWORD)strlen(*slot);
+    if(length>=size)return length+1;
+    memcpy(output,*slot,length+1);
+    return length;
+}
+
+BOOL WINAPI compat_fs_SetEnvironmentVariableA(LPCSTR name,LPCSTR value)
+{
+    char **slot=drive_variable(name);
+    size_t bytes;
+    char *copy;
+    if(!slot)return SetEnvironmentVariableA(name,value);
+    /* An explicit deletion must not reveal the inherited directory again. */
+    if(!value)value="";
+    bytes=strlen(value)+1;
+    copy=HeapAlloc(GetProcessHeap(),0,bytes);
+    if(!copy){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE;}
+    memcpy(copy,value,bytes);
+    if(*slot)HeapFree(GetProcessHeap(),0,*slot);
+    *slot=copy;
+    return TRUE;
+}
 
 static compat_guest_drives *default_context;
 void compat_guest_fs_bind(compat_guest_drives *context)

@@ -27,7 +27,7 @@ export function verifyWin31Identity({
     InstallRoot, OutputRoot, Retirement, RetireCommand, InitializationFailure, Reuse, ReuseMapRoot,
     Continuation, RealCommand, DirectImageOnly, ProductionComspec, ProductionNative, GuestCodepage, GuestGridControl, GuestGridSwitch,
     Keyboard, BlockedKeyboard, ConsumeKeyboard, VideoApplication, NestedCommand, NestedMapRoot, NestedMapMissing,
-    ReentrantCommand, NestedRedirect, DirectoryRoot, UnreadInputMode, GuestResumeOrder, NativeHostDirectoryRoot
+    ReentrantCommand, NestedRedirect, DirectoryRoot, DirectoryPair, UnreadInputMode, GuestResumeOrder, NativeHostDirectoryRoot
 }) {
     const install = fs.realpathSync(InstallRoot);
     assert(/^O:\\tmp\\[a-z0-9_.-]+$/i.test(install), 'Expected an isolated Win31 guest copy');
@@ -97,11 +97,20 @@ export function verifyWin31Identity({
         return;
     }
 
-    const bytes = (Continuation ? 76 : 72) + (GuestCodepage ? 8 : 0) + (GuestGridControl ? 16 : 0) +
+    const bytes = (DirectoryPair ? 137 : Continuation ? 76 : 72) + (GuestCodepage ? 8 : 0) + (GuestGridControl ? 16 : 0) +
         (GuestGridSwitch ? 2 : 0) + (UnreadInputMode ? 8 : 0) + (VideoApplication ? 10 : 0) + (Keyboard ? 2 : 0);
     const rows = roles.map(name => {
         const data = guestFile(name + '.BIN');
-        const row = readIdentityReceipt(data, name, bytes);
+        const row = readIdentityReceipt(data, name, bytes, DirectoryPair);
+        if (DirectoryPair) {
+            const end = data.indexOf(0, 72);
+            assert(end > 72, 'Missing DOS directory for VM ' + name);
+            row.directory = data.toString('latin1', 72, end);
+            assert.equal(row.directory.toUpperCase(), path.join(DirectoryRoot, 'V' + name).slice(3).toUpperCase(),
+                'Wrong directory after peer CD in VM ' + name);
+            row.relativeOwner = String.fromCharCode(data[136]);
+            assert.equal(row.relativeOwner, name, 'Drive-relative open read the peer file');
+        }
         const u16 = offset => data.readUInt16LE(offset);
         const words = count => Array.from({ length: count }, (_, index) => u16(76 + 2 * index));
         if (Continuation) {

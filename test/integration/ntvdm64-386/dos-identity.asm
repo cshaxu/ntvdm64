@@ -825,11 +825,24 @@ jmp .pair
 .semaphore_error:
 inc word [wait_errors]
 .pair:
+%ifdef DIRECTORY_PAIR
+; A changes directory before publishing PAIR.KEY. B changes it only after
+; reading the key, while A is blocked. Both read back after the second CD.
+%macro change_directory 0
+mov dx, test_directory
+mov ah, 0x3b
+int 0x21
+jc .pair_error
+%endmacro
+%endif
 ; Test-only file rendezvous. It is not the bridge's notification transport.
 ; A publishes its identity, then blocks. B must report A was waiting when it
 ; signals. The outer owned observer bounds failures; no product timeout exists.
 cmp byte [role], 'A'
 jne .peer
+%ifdef DIRECTORY_PAIR
+change_directory
+%endif
 mov dx, pair_ready
 xor cx, cx
 mov ah, 0x3c
@@ -884,6 +897,9 @@ int 0x1a
 sub dx, [peer_tick]
 cmp dx, 9
 jb .peer_yield
+%ifdef DIRECTORY_PAIR
+change_directory
+%endif
 %ifdef WIN95_ORDERED_PROOF
 ; This Win95 witness checks the observable order separately from the Win3.1
 ; VMStat_Blocked assertion: A must not finish before B signals.
@@ -902,7 +918,11 @@ jne .pair_error
 mov ebx, [peer_identity]
 mov edx, [peer_identity+4]
 mov esi, [peer_identity+8]
+%ifdef DIRECTORY_PAIR
+mov ax, 3                          ; retail semaphore signal to VM A
+%else
 mov ax, 8                          ; host queue + physical IRQ wakes VM A
+%endif
 call far [api]
 jc .pair_error
 %ifdef WIN95_ORDERED_PROOF
@@ -917,6 +937,41 @@ jmp .notification
 .pair_error:
 inc word [pair_errors]
 .notification:
+%ifdef DIRECTORY_PAIR
+mov dl, [test_directory]
+sub dl, 'A'-1
+mov si, actual_directory
+mov ah, 0x47
+int 0x21
+jnc .got_directory
+inc word [pair_errors]
+.got_directory:
+; Exercise the DOS path resolver too. The host put a distinct byte in
+; each directory before either VM started. Never supply an absolute path.
+mov al, [test_directory]
+mov [relative_name], al
+mov dx, relative_name
+mov ax, 0x3d00
+int 0x21
+jc .relative_error
+mov bx, ax
+mov cx, 1
+mov dx, actual_owner
+mov ah, 0x3f
+int 0x21
+pushf
+push ax
+mov ah, 0x3e
+int 0x21
+pop ax
+popf
+jc .relative_error
+cmp ax, 1
+je .timing                        ; AX=6 is diagnostic-only
+.relative_error:
+inc word [pair_errors]
+jmp .timing
+%endif
 mov ax,6
 call far [api]
 jc .notification_error
@@ -1022,6 +1077,10 @@ notification_published: dq 0
 notification_seen: dq 0
 notification_irq: dw 0xffff
 notification_errors: dw 0
+%ifdef DIRECTORY_PAIR
+actual_directory: times 64 db 0
+actual_owner: db 0
+%endif
 %ifdef CONTINUATION
 continuation_count: dw 0
 continuation_errors: dw 0
@@ -1449,6 +1508,14 @@ times 512-($-test_environment) db 0
 %else
 test_environment: db 'ROLE=X',0,0
 %endif
+%endif
+%ifdef DIRECTORY_PAIR
+relative_name: db '?:OWN.TXT',0
+%define BIND_DIRECTORY 1
+%elifdef CONTINUATION
+%define BIND_DIRECTORY 1
+%endif
+%ifdef BIND_DIRECTORY
 test_directory: db '@VM_DIRECTORY@',0
 times 128-($-test_directory) db 0
 %endif

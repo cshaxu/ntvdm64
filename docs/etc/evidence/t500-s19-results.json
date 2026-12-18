@@ -1,0 +1,318 @@
+{
+  "parent": "78e78ba28",
+  "packageId": "F1F352AF-C751-4E50-AF9A-DEA74DDAE765",
+  "manifestSha256": "71759fd861ac96603146034b9db3f525cc061463ebb52896beecdcff5f6dae9a",
+  "units": {
+    "profiles": [
+      "spc486",
+      "spc386"
+    ],
+    "passed": true,
+    "cases": 1089,
+    "outsideSelection": 216,
+    "preparationMs": 3853,
+    "buildMs": 289224,
+    "executionMs": 145737,
+    "elapsedMs": 355862
+  },
+  "full": {
+    "passed": 38,
+    "gateColumns": [
+      "gate",
+      "passed",
+      "elapsedMs"
+    ],
+    "full3": {
+      "elapsedMs": 925138,
+      "gates": [
+        [
+          "unit-tests",
+          true,
+          356232
+        ],
+        [
+          "wow-frontiers",
+          false,
+          7757
+        ],
+        [
+          "console-input-batch",
+          true,
+          8803
+        ],
+        [
+          "guest-media",
+          true,
+          16535
+        ],
+        [
+          "ntvdm-export-ordinals",
+          true,
+          732
+        ],
+        [
+          "native-monitor",
+          true,
+          13496
+        ],
+        [
+          "rpc",
+          true,
+          25002
+        ],
+        [
+          "ntvdmd-live",
+          true,
+          28011
+        ],
+        [
+          "native-gui",
+          true,
+          12565
+        ],
+        [
+          "version-negatives",
+          true,
+          2506
+        ],
+        [
+          "strict-dir",
+          true,
+          12293
+        ],
+        [
+          "guest-audio",
+          true,
+          54236
+        ],
+        [
+          "dos-install-drivers",
+          true,
+          52249
+        ],
+        [
+          "modern-edit-return",
+          true,
+          47446
+        ],
+        [
+          "dos-redirector-netapi",
+          true,
+          20742
+        ],
+        [
+          "win30-enhanced",
+          true,
+          116313
+        ],
+        [
+          "dos-vdd-devices",
+          true,
+          24601
+        ],
+        [
+          "cooked-return",
+          true,
+          40690
+        ],
+        [
+          "patch-relocation",
+          true,
+          16527
+        ],
+        [
+          "rapid-relaunch",
+          true,
+          6368
+        ],
+        [
+          "interactive-relaunch",
+          true,
+          8267
+        ],
+        [
+          "session-isolation",
+          true,
+          11761
+        ],
+        [
+          "mixed-batch-hooks",
+          true,
+          28910
+        ],
+        [
+          "retirement-wiring",
+          true,
+          10600
+        ],
+        [
+          "win31-desktop-audio",
+          true,
+          134835
+        ],
+        [
+          "keyb-tsr-exit",
+          true,
+          9105
+        ],
+        [
+          "wow-native-launch",
+          true,
+          20342
+        ],
+        [
+          "win31-standard",
+          true,
+          80823
+        ],
+        [
+          "nested-window-handoff",
+          true,
+          9380
+        ],
+        [
+          "wow-sol-options",
+          true,
+          21573
+        ],
+        [
+          "dos4gw-nesticle",
+          true,
+          26792
+        ],
+        [
+          "w9xcore-sys-version",
+          true,
+          108192
+        ],
+        [
+          "w9xcore-sys-xms",
+          true,
+          26110
+        ],
+        [
+          "win95-desktop-audio",
+          true,
+          192142
+        ],
+        [
+          "w9xfat",
+          true,
+          164896
+        ],
+        [
+          "guest-lfn",
+          true,
+          22056
+        ]
+      ]
+    },
+    "failure": "wow-frontiers supplied window-inspector.exe, exit 64. Both 17-case matrices not executed.",
+    "frontier3": {
+      "elapsedMs": 202764,
+      "gates": [
+        [
+          "wow-frontiers",
+          true,
+          68971
+        ],
+        [
+          "Console-17",
+          true,
+          55516
+        ],
+        [
+          "Window-17",
+          true,
+          55058
+        ]
+      ]
+    },
+    "observer": "worker-window-snapshot.exe",
+    "observerSha256": "ae4610267fbe68325ab189603dec8e654ca276d30113bb8727a28bcbd4bbf80a"
+  },
+  "directories": [
+    [
+      {
+        "generation": 3,
+        "directory": "VA",
+        "relativeOwner": "A",
+        "pairErrors": 0
+      },
+      {
+        "generation": 2,
+        "directory": "VB",
+        "relativeOwner": "B",
+        "pairErrors": 0
+      }
+    ],
+    [
+      {
+        "generation": 3,
+        "directory": "VA",
+        "relativeOwner": "A",
+        "pairErrors": 0
+      },
+      {
+        "generation": 2,
+        "directory": "VB",
+        "relativeOwner": "B",
+        "pairErrors": 0
+      }
+    ]
+  ],
+  "editors": [
+    {
+      "id": "empty-final",
+      "family": "Win95",
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 1,
+      "editors": [
+        "EDIT.EXE",
+        "EDIT.COM"
+      ],
+      "guestUserInput": true,
+      "frontendMouse": false,
+      "fullscreenTransitions": false,
+      "frontendKeyboard": false,
+      "mouseMenu": true,
+      "saveVerified": true,
+      "readWriteVerified": false,
+      "observerExit": "0x00000000",
+      "normalShutdownProved": false,
+      "exitWindowsReached": true,
+      "exitWindowsReturn": null,
+      "contents": [
+        "aaa",
+        "bbb\r\n"
+      ]
+    },
+    {
+      "id": "seed-final",
+      "family": "Win95",
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 1,
+      "editors": [
+        "EDIT.EXE",
+        "EDIT.COM"
+      ],
+      "guestUserInput": true,
+      "frontendMouse": false,
+      "fullscreenTransitions": false,
+      "frontendKeyboard": false,
+      "mouseMenu": true,
+      "saveVerified": true,
+      "readWriteVerified": true,
+      "observerExit": "0x00000000",
+      "normalShutdownProved": false,
+      "exitWindowsReached": true,
+      "exitWindowsReturn": null,
+      "contents": [
+        "aaaseedA",
+        "bbbseedB\r\n"
+      ]
+    }
+  ]
+}

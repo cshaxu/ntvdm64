@@ -18,6 +18,7 @@
 #include "nt_pif.h"
 #include "nt_uis.h"       // For resource id
 #include "compat/include/guest_location.h"
+#include "compat/include/guest_drive_bindings.h"
 #line 20
 
 #if defined(NEC_98)

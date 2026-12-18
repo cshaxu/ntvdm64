@@ -10,6 +10,14 @@ void compat_guest_fs_bind(compat_guest_drives *);
  * selection never means no mapping; returned context is a synchronous borrow. */
 typedef DWORD (*compat_guest_context_selector)(void *,compat_guest_drives **);
 void compat_guest_fs_select_provider(compat_guest_context_selector,void *);
+/* The DOS =X: drive environment exists even without a private drive map.
+ * The CPU owner supplies the active VM's slots, NULL outside virtualization. */
+typedef struct { char *value[26]; } compat_drive_environment;
+typedef compat_drive_environment *(*compat_drive_selector)(void);
+const char *compat_guest_fs_drive_override(unsigned drive);
+void compat_guest_fs_drive_provider(compat_drive_selector);
+DWORD WINAPI compat_fs_GetEnvironmentVariableA(LPCSTR,LPSTR,DWORD);
+BOOL WINAPI compat_fs_SetEnvironmentVariableA(LPCSTR,LPCSTR);
 DWORD compat_guest_fs_select_context(compat_guest_drives **);
 BOOL compat_guest_fs_active(void);
 /* Zero-based logical drive; never opens storage. Includes private SUBST. */

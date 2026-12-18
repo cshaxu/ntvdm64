@@ -523,7 +523,7 @@ VOID cmdExecComspec32 (VOID)
     }
 
     if (!mvdm_command_native_child_capture_host_command(Buffer,
-            (USHORT)getES(), 0u, (USHORT)getSS(), (USHORT)getBP())) {
+            (USHORT)getES(), 0u, (USHORT)getSS(), (USHORT)getBP(), (UCHAR)getAL())) {
         setCF(0);
         setAL((UCHAR)ERROR_INVALID_ADDRESS);
         return;
@@ -563,7 +563,7 @@ VOID cmdExec (VOID)
 
     if (!mvdm_command_native_child_capture_guest((USHORT)getDS(),
             (USHORT)getSI(), (USHORT)getES(), 0u, (USHORT)getSS(),
-            (USHORT)getBP())) {
+            (USHORT)getBP(), (UCHAR)getAL())) {
 #line 551
         setCF(0);
         setAL((UCHAR)GetLastError());

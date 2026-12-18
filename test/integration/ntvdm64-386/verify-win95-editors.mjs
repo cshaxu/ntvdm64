@@ -178,6 +178,15 @@ function verify() {
             'Expected both real command admissions and completions');
         Object.assign(result,{completed:2,menus:true});
     }
+    if(guestInput && !windows31){
+        // The guest writes this only after both prompt windows disappear.
+        // A return from ExitWindows may overwrite the pre-call sentinel.
+        const exit=fs.readFileSync(patch('EXITRET.BIN'));
+        assert.equal(exit.length,2,'Invalid editor exit witness');
+        result.exitWindowsReached=true;
+        result.exitWindowsReturn=exit.readUInt16LE()===0xffff?null:exit.readUInt16LE();
+        assert.equal(result.observerExit,'0x00000000','Abnormal editor host exit');
+    }
     if(save)for(const [name,value] of [['A.TXT',readWrite?'aaaseedA':'aaa'],['B.TXT',readWrite?'bbbseedB':'bbb']]){
         const actual=read(patch(name));
         assert(actual===value||actual===value+'\r\n','Wrong saved contents: '+name);
@@ -198,6 +207,7 @@ function verify() {
 
 try {
     await prepare();
+    if(guestInput && !windows31)assert(!fs.existsSync(patch('EXITRET.BIN')), 'Stale editor exit witness');
     fs.mkdirSync(out('runtime'));
     await withPhysicalRuntimeStage(pkg,observer,play,{freshPackageIdentity:true,retireOwnedUsers:true});
     verify();
@@ -213,7 +223,11 @@ try {
         fs.writeFileSync(out('original-unchanged.txt'),'Original installation file hashes verified\n');
     } finally {
         try {
-            if(guestInput)for(const name of ['A.TXT','B.TXT',...artifacts()]){
+            if(guestInput && !windows31)for(const name of ['A.TXT','B.TXT']){
+                const file=path.join(dest,name);
+                if(fs.existsSync(file))preserve(file,out('root-'+name));
+            }
+            if(guestInput)for(const name of ['A.TXT','B.TXT','EXITRET.BIN',...artifacts()]){
                 if(fs.existsSync(patch(name))) preserve(patch(name),out('observed-'+name));
             }
         } finally {

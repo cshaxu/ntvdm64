@@ -2,14 +2,21 @@
 
 ## Current Work
 
-**No active M/T/S packet.** [T500 S18 closed](../history/m0-t500-s18-closure.md)
-as research only. T500 remains open for owner review. The
+**No active M/T/S packet.** T500 S19 is closed. T500 remains open for owner review.
+[DOS drive isolation and COMMAND re-entry](../etc/evidence/t500-s19.md)
+and [verification](../etc/evidence/t500-s19-results.json) cover the two-VM
+directory failure and Win95 editor saves. Historical timeouts remain
+unattributed. Owner order is S20 comprehensive multitask review, then
+S21 disposition of seven temporary exports. Neither is admitted.
+Retain the SP3 redirector on IRQ 3.
+
+[T500 S18 closed](../history/m0-t500-s18-closure.md)
+as research only. The
 [modern Windows services proposal](../proposals/proposal-mvdm-native-host-services-001.md)
 is first in the [Queue](QUEUE.md) and has not been admitted.
 
 The multitask review reached [B2](../history/m0-t500-s14-closure.md)
-and [worker ownership](../history/m0-t500-s15-closure.md). Redirected
-drive isolation and the temporary dependencies below remain open.
+and [worker ownership](../history/m0-t500-s15-closure.md).
 [DOS service regressions](../etc/evidence/t500-s17.md) cover environment
 transfer, replay and handle allocation, lookup and release.
 [Windows 95 environment repair](../history/m0-t500-s16-closure.md) and

@@ -205,8 +205,7 @@ static DWORD mvdm_standalone_worker_begin(void)
         if(!error){
             compat_guest_fs_open_provider(MvdmCreateFileW);
             compat_guest_fs_bind(worker_guest_drives);
-            if(worker_guest_drives)
-                error=ntvdm_guest_fs_instances_begin(worker_guest_drives);
+            error=ntvdm_guest_fs_instances_begin(worker_guest_drives);
         }
     }
     if (error!=ERROR_SUCCESS) goto fail;

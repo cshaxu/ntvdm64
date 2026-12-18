@@ -15,10 +15,10 @@
 int mvdm_command_native_child_capture_guest(uint16_t command_segment,
     uint16_t command_offset, uint16_t environment_segment,
     uint16_t environment_offset, uint16_t standard_segment,
-    uint16_t standard_offset);
+    uint16_t standard_offset, uint8_t drive);
 int mvdm_command_native_child_capture_host_command(const char *command,
     uint16_t environment_segment, uint16_t environment_offset,
-    uint16_t standard_segment, uint16_t standard_offset);
+    uint16_t standard_segment, uint16_t standard_offset, uint8_t drive);
 /* Borrowed until finish/abort; read before completing this captured launch. */
 const ULONG *mvdm_command_native_child_std_handles(void);
 const char *mvdm_command_native_child_command(void);

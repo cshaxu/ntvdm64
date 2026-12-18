@@ -7,6 +7,7 @@
 #include <string.h>
 #include <stdint.h>
 #include "compat/include/guest_oem_bindings.h"
+#include "compat/include/guest_drive_bindings.h"
 
 /* Test-only CP932 boundary: never changes the host/system code page. */
 static const WCHAR full_path[] = L"C:\\\x8868\\x.txt";
@@ -144,6 +145,7 @@ static BOOL WINAPI fixed_volume(LPCWSTR root, LPWSTR volume, DWORD volume_size,
 #define GetComputerNameW fixed_computer
 #undef GetVolumeInformationW
 #define GetVolumeInformationW fixed_volume
+#undef GetEnvironmentVariableA
 #define GetEnvironmentVariableA checked_environment
 #define RtlAllocateHeap counted_alloc
 #define RtlFreeHeap counted_free

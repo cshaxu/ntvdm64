@@ -297,10 +297,31 @@ static int capture_locations(mvdm_command_native_child_state *state,
     return 1;
 }
 
+/* cmdCreateProcess runs off the CPU thread. Snapshot the VM's ANSI drive
+ * override while its NIDDB slot is selected. Mapped host paths take priority. */
+static int capture_directory(mvdm_command_native_child_state *state, uint8_t drive)
+{
+    DWORD error = ntvdm_command_prepare_directory(NULL, &state->host_directory,
+        &state->guest_directory);
+    state->directory[0] = 0;
+    if (!error && !state->host_directory.Buffer) {
+        const char *path = compat_guest_fs_drive_override(drive);
+        if (path) {
+            size_t length = strlen(path);
+            if (length >= sizeof(state->directory)) error = ERROR_FILENAME_EXCED_RANGE;
+            else memcpy(state->directory, path, length + 1);
+        }
+    }
+    if (!error) return 1;
+    mvdm_command_native_child_finish();
+    SetLastError(error);
+    return 0;
+}
+
 int mvdm_command_native_child_capture_guest(uint16_t command_segment,
     uint16_t command_offset, uint16_t environment_segment,
     uint16_t environment_offset, uint16_t standard_segment,
-    uint16_t standard_offset)
+    uint16_t standard_offset, uint8_t drive)
 {
     mvdm_command_native_child_state *state;
     mvdm_guest_location command;
@@ -315,16 +336,12 @@ int mvdm_command_native_child_capture_guest(uint16_t command_segment,
             standard_segment, standard_offset) || !capture_locations(state, NULL,
             &command, &environment, &standard, 0)) return 0;
 
-    {
-        DWORD error=ntvdm_command_prepare_directory(NULL,&state->host_directory,&state->guest_directory);
-        if(error){mvdm_command_native_child_finish();SetLastError(error);return 0;}
-    }
-    return 1;
+    return capture_directory(state, drive);
 }
 
 int mvdm_command_native_child_capture_host_command(const char *command,
     uint16_t environment_segment, uint16_t environment_offset,
-    uint16_t standard_segment, uint16_t standard_offset)
+    uint16_t standard_segment, uint16_t standard_offset, uint8_t drive)
 {
     mvdm_command_native_child_state *state;
     mvdm_guest_location environment;
@@ -336,11 +353,7 @@ int mvdm_command_native_child_capture_host_command(const char *command,
         mvdm_guest_location_set_real_mode(&standard, standard_segment,
             standard_offset) &&
         capture_locations(state, command, NULL, &environment, &standard, 0))) return 0;
-    {
-        DWORD error=ntvdm_command_prepare_directory(NULL,&state->host_directory,&state->guest_directory);
-        if(error){mvdm_command_native_child_finish();SetLastError(error);return 0;}
-    }
-    return 1;
+    return capture_directory(state, drive);
 }
 
 int mvdm_command_native_child_prepare_launch(void)
@@ -371,7 +384,9 @@ const char *mvdm_command_native_child_guest_directory(void)
 const char *mvdm_command_native_child_directory(void)
 {
     mvdm_command_native_child_state *state;
-    return state_current(&state) && state->active==1u ? state->host_directory.Buffer : NULL;
+    if (!state_current(&state) || state->active!=1u) return NULL;
+    if (state->host_directory.Buffer) return state->host_directory.Buffer;
+    return state->directory[0] ? state->directory : NULL;
 }
 
 const ULONG *mvdm_command_native_child_std_handles(void)

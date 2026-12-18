@@ -172,6 +172,9 @@ static DWORD capture_frame(uint32_t frame, uint32_t base, uint32_t directory,
     return error;
 }
 
+static compat_drive_environment dirs;
+static compat_drive_environment *current_dirs(void) { return &dirs; }
+
 int main(int argc, char **argv)
 {
     mvdm_command_capture_input input={0};
@@ -202,7 +205,18 @@ int main(int argc, char **argv)
     CHECK(!check_read_only_dos_admission());
     memcpy(memory+100,"ordinary\r",9);memcpy(memory+400,"A=ordinary\0",12);
     memcpy(memory+800,handles,sizeof(handles));
-    CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800));
+    compat_guest_fs_drive_provider(current_dirs);
+    dirs.value[14]="O:\\VA";
+    dirs.value[2]="C:\\OTHER";
+    CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800,14));
+    dirs.value[14]="O:\\VB";
+    CHECK(mvdm_command_native_child_directory() &&
+        !strcmp(mvdm_command_native_child_directory(),"O:\\VA"));
+    mvdm_command_native_child_finish();
+    CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800,14));
+    compat_guest_fs_drive_provider(NULL);
+    CHECK(mvdm_command_native_child_directory() &&
+        !strcmp(mvdm_command_native_child_directory(),"O:\\VB"));
     CHECK(mvdm_command_native_child_prepare_launch());
     CHECK(!mvdm_command_native_child_host_command());
     {
@@ -492,14 +506,14 @@ int main(int argc, char **argv)
                 CHECK(mvdm_command_capture_create(&boundary, &b));
                 CHECK(mvdm_command_capture_read(b, &bv) && strlen(bv.command) == length);
                 mvdm_command_capture_destroy(b);
-                CHECK(mvdm_command_native_child_capture_host_command(command,0,400,0,800));
+                CHECK(mvdm_command_native_child_capture_host_command(command,0,400,0,800,2));
                 CHECK(mvdm_command_native_child_replace_command(command));
                 CHECK(strlen(mvdm_command_native_child_command()) == length);
                 mvdm_command_native_child_finish();
             } else {
                 CHECK(!mvdm_command_capture_create(&boundary, &failed) && !failed);
-                CHECK(!mvdm_command_native_child_capture_host_command(command,0,400,0,800));
-                CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800));
+                CHECK(!mvdm_command_native_child_capture_host_command(command,0,400,0,800,2));
+                CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800,2));
                 CHECK(!mvdm_command_native_child_replace_command(command));
                 CHECK(!strcmp(mvdm_command_native_child_command(), "seed"));
                 mvdm_command_native_child_finish();
@@ -516,15 +530,15 @@ int main(int argc, char **argv)
         CHECK(!compat_guest_drives_open(ini, &context));
         CHECK(!compat_guest_drives_set_directory(context, L"C:\\WORK"));
         compat_guest_fs_bind(context);
-        CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800));
+        CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800,2));
         CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE));
         CHECK(mvdm_command_native_child_prepare_launch() && !mvdm_command_native_child_host_command());
         mvdm_command_native_child_finish();
-        CHECK(mvdm_command_native_child_capture_host_command("C:\\MISSING.EXE",0,400,0,800));
+        CHECK(mvdm_command_native_child_capture_host_command("C:\\MISSING.EXE",0,400,0,800,2));
         CHECK(!mvdm_command_native_child_prepare_launch() && GetLastError()==ERROR_FILE_NOT_FOUND);
         CHECK(!mvdm_command_native_child_host_command());
         mvdm_command_native_child_finish();
-        CHECK(mvdm_command_native_child_capture_host_command("C:\\APP.EXE /literal",0,400,0,800));
+        CHECK(mvdm_command_native_child_capture_host_command("C:\\APP.EXE /literal",0,400,0,800,2));
         CHECK(mvdm_command_native_child_prepare_launch());
         CHECK(mvdm_command_native_child_host_command());
         CHECK(strstr(mvdm_command_native_child_host_command(), "\" /literal"));

@@ -442,6 +442,40 @@ done:
     return result;
 }
 
+static compat_drive_environment *current;
+static compat_drive_environment *select_drive(void) { return current; }
+
+static BOOL drive_environment_contract(void)
+{
+    compat_drive_environment pair[2] = {0};
+    char path[32], saved[32768], after[32768];
+    DWORD prior = GetEnvironmentVariableA("=O:", saved, sizeof(saved));
+    BOOL ok = FALSE;
+    unsigned vm, drive;
+    compat_guest_fs_drive_provider(select_drive);
+    current = &pair[0];
+    CHECK(compat_fs_SetEnvironmentVariableA("=O:", "O:\\VA"));
+    CHECK(compat_fs_SetEnvironmentVariableA("=P:", "P:\\ONE"));
+    current = &pair[1];
+    CHECK(compat_fs_SetEnvironmentVariableA("=o:", "O:\\VB"));
+    CHECK(compat_fs_GetEnvironmentVariableA("=O:", NULL, 0) == 6);
+    CHECK(compat_fs_GetEnvironmentVariableA("=O:", path, 5) == 6);
+    CHECK(compat_fs_GetEnvironmentVariableA("=O:", path, 6) == 5 && !strcmp(path,"O:\\VB"));
+    CHECK(compat_fs_SetEnvironmentVariableA("=O:", NULL));
+    CHECK(!compat_fs_GetEnvironmentVariableA("=O:", path, sizeof(path)) && GetLastError() == ERROR_ENVVAR_NOT_FOUND);
+    current = &pair[0];
+    CHECK(compat_fs_GetEnvironmentVariableA("=O:", path, sizeof(path)) == 5 && !strcmp(path,"O:\\VA"));
+    CHECK(compat_fs_GetEnvironmentVariableA("=P:", path, sizeof(path)) == 6 && !strcmp(path,"P:\\ONE"));
+    CHECK(GetEnvironmentVariableA("=O:", after, sizeof(after)) == prior && (!prior || !strcmp(saved,after)));
+    ok = TRUE;
+done:
+    compat_guest_fs_drive_provider(NULL);
+    current = NULL;
+    for(vm=0;vm<2;vm++)for(drive=0;drive<26;drive++)
+        if(pair[vm].value[drive])HeapFree(GetProcessHeap(),0,pair[vm].value[drive]);
+    return ok;
+}
+
 int wmain(int argc, WCHAR **argv)
 {
     WCHAR ini[2048], sub[2048], config[8192];
@@ -464,6 +498,7 @@ int wmain(int argc, WCHAR **argv)
         CHECK(ansi_fs_contract(drives));
         CHECK(bound_fs_contract(drives));
     } else if (!wcscmp(argv[2], L"provider")) {
+        CHECK(drive_environment_contract());
         CHECK(selection_contract(drives));
         CHECK(open_provider_contract(drives));
         CHECK(alias_disk_policy(drives));
