@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T501 S9 Redirector review](evidence/t501-s9.md).
+
 [T501 S8 Base client review](evidence/t501-s8.md).
 
 [T501 S4 RTL services review](evidence/t501-s4.md),

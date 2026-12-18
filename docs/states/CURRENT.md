@@ -2,28 +2,35 @@
 
 ## Current Work
 
-**Active: M0 T501 S8** — Base client cleanup and delivery retry.
+**Active: M0 T501 S9** — Redirector, NetAPI and RAP.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S8, Ordinary. |
-| Admission And Approval | Owner approved P2-P6, OS/2 drift and P7 same-package retry. |
+| Identifier Mode | M0 T501 S9, Ordinary. |
+| Admission And Approval | Owner admitted parallel P1 audit only. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Use modern Windows first. Minimize C1 and Compat. |
-| Objective | Separate OS services from VDM policy. |
-| Non-goals | No RPC redesign or guest changes. |
-| Reference Baseline | d53712c70, S6 product. |
-| Files And ABI Surface | Base client, Compat, delivery and tests. |
-| Applicable Rules | Execution, source policy, T501 limits and repository rules. |
-| Verification | t501s8p6c and retry checks passed. Owner review pending. |
-| Expected Markers | [P1-P7](../etc/evidence/t501-s8.md). |
-| Asset Needs | Local build evidence and API documentation. |
-| Reporting Requirements | Static vs runtime results and both size metrics. |
-| Stop Conditions | Stop above T501 limits or on regression. |
-| Exit Criteria | Verified results, permanent tests, commit and push. |
-| Similar-Issue Sweep | Both widths, DOS/WOW and native routing, reply lifetime. |
+| Original Owner Request | Reuse Windows, minimize C1 and Compat. |
+| Objective | Separate provider calls from DOS conversion. |
+| Non-goals | No implementation, publication or live network. |
+| Reference Baseline | fb934d3d8. |
+| Files And ABI Surface | VDMREDIR, NetLib, RAP and XactSrv. |
+| Applicable Rules | T501 limits and repository rules. |
+| Verification | Source, link maps and documentation gate. |
+| Expected Markers | P1 plan. |
+| Asset Needs | Existing S8 outputs. |
+| Reporting Requirements | Evidence and both size metrics. |
+| Stop Conditions | Await approval before P2. |
+| Exit Criteria | Per-service plan and tests. |
+| Similar-Issue Sweep | Indirect users and both CPU profiles. |
+
+## S8 Closure Record
+
+Owner accepted 46bab731f and fb934d3d8. [Evidence](../etc/evidence/t501-s8.md).
+Large t501s8p6c passed 40 gates, 830 runs. Support 60 passed.
+C1 184/1084, 278 files, 158402 lines, 4936164 bytes. C2 unchanged.
+Earlier W9XFAT timeout unexplained.
 
 ## S7 Closure Record
 
