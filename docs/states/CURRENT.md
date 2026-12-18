@@ -2,35 +2,35 @@
 
 ## Current Work
 
-**Active: M0 T501 S4** — Native RTL services, P6 delivered pending owner review.
+**Active: M0 T501 S5** — Remaining non-MVDM service audit and replacement design.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S4, Ordinary. |
-| Admission And Approval | Owner approved P2–P6 including parallel implementation and Large delivery. |
+| Identifier Mode | M0 T501 S5, Ordinary. |
+| Admission And Approval | Owner accepted S4 and admitted S5 for parallel research and design. |
 | Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | 先审计环境变量和错误码转换的现有实现及上下游调用链，给出详细替代方案。 |
-| Objective | Trace ownership through actual images, evaluate NTDLL first, identify required adaptations and removable code. |
-| Non-goals | No guest policy changes, new exports or S5 admission. |
-| Reference Baseline | 5e6741ec9, Large t501s3p5c, closure 77810997a. |
-| Files And ABI Surface | RTL, Base, DOS command, WOW, NetAPI, compat, release link graphs, NTVDM ordinal 19 and thread state. |
+| Original Owner Request | Audit current providers and their upstream and downstream callers. Plan removal wherever modern services suffice. |
+| Objective | Identify direct OS services, minimal adaptations and necessary historical owners. Sequence independently testable reductions. |
+| Non-goals | No production, build, test or release changes. No automatic implementation approval. |
+| Reference Baseline | f0e5f6dd2, Large t501s4p6b. |
+| Files And ABI Surface | C1 sources, headers and resources, Compat, MVDM consumers, release maps and tools. |
 | Applicable Rules | Execution, source policy, architecture, coding, documentation and per-service size thresholds. |
-| Verification | Inspect source, call sites, linked symbols and prior observations. Integrate RTL contracts into unit gates and run Large. |
-| Expected Markers | [S4 review](../etc/evidence/t501-s4.md) records paths, risks and decisions. |
-| Asset Needs | S3 baseline, installed NTDLL, release packages and standard Large fixtures. |
-| Reporting Requirements | Separate source observations, prior measurements and proposed probes. Report both C1 measures and C2 delta. |
-| Stop Conditions | Report unproven equivalence and adapters over the approved limits. |
-| Exit Criteria | Verify native lifetimes, status conversion and ABI, retire displaced code, publish and verify Large. |
-| Similar-Issue Sweep | Callers in both architectures, allocator pairs, drive entries, thread effects, generated tables, import aliases, exports and test coverage. |
+| Verification | Check inventory, package identity, build graph and actual consumer boundaries. Reuse S4 Full for unchanged code. |
+| Expected Markers | [S5 review](../etc/evidence/t501-s5.md) records decisions and proposed gates. |
+| Asset Needs | Existing release, maps and S4 inventories. |
+| Reporting Requirements | Distinguish physical footprint, local changes, linked code and untested proposals. |
+| Stop Conditions | Report unresolved semantics or cost before migration. |
+| Exit Criteria | Submit evidence, replacement plan and proposed S boundaries for owner review. |
+| Similar-Issue Sweep | Both widths, indirect dispatch, generated inputs, private data layouts, callbacks, resources, tests and optional profiles. |
 
-## S4 Delivery
+## S4 Closure Record
 
-[RTL evidence](../etc/evidence/t501-s4.md). Large t501s4p6b passed
+Owner accepted f0e5f6dd2. [RTL evidence](../etc/evidence/t501-s4.md). Large t501s4p6b passed
 40 gates and 1102 unit cases. Dual publication verified. C1 decreased
 to 189 points / 1111 lines (-1 / -1), 330 files (-4), 172710 text
-lines (-2872) and 5542749 bytes (-93821). C2 unchanged. No S5 admission.
+lines (-2872) and 5542749 bytes (-93821). C2 unchanged. No subsequent product changes.
 
 ## S3 Closure Record
 

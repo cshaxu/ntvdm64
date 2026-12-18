@@ -43,15 +43,29 @@ Avoid duplicate backends, shadow state and generic forwarding layers.
    per-thread status. Test explicit and inherited blocks, drive entries,
    ordering, resizing, deletion, Unicode and rollback. Never mix allocators
    or mutate the host process environment as a guest substitute.
-5. Separate host drawing and conversion primitives from WOW controls,
-   task scheduling, OLE 16/32 translation, RAP layouts and DOS classification.
-   Check native NetAPI calls already in use before proposing replacements.
-   Preserve broker and guest state where a host API lacks that contract.
-6. For each approved change, prove equivalent results, side effects,
-   lifetime and failure behavior, then remove superseded implementation,
-   bindings and build inputs together. Record retained exceptions, runtime
-   coverage, XP mirror counts, footprint and performance against the same
-   inputs. Apply normal build, delivery and regression rules.
+5. [Remaining service audit](../etc/evidence/t501-s5.md). First qualify
+   direct NTDLL scalar, heap and string calls and remove test-only XP
+   dependencies where their contracts survive. P1 is design only.
+
+### Candidate sequence after S5
+
+These are review boundaries, not admissions. Apply the decision rule per
+service. Skip a change where a required historical owner has no equivalent.
+
+| S | Boundary | Evidence required before removal |
+| --- | --- | --- |
+| S6 | Unused source, headers, publishing templates and font inputs | Consumers including tests, generators, packaging and alternate CPU profiles |
+| S7 | Base client classifier and capture helpers | Matched launcher outcomes and private RPC payload ownership |
+| S8 | Redirector, NetAPI and RAP | Packed DOS offsets, sizes, translation and error results |
+| S9 | WOW bitmap and drawing primitives | DIB formats, pixels, palette, resources and DC lifetime |
+| S10 | WOW text and controls | DBCS, geometry, redraw, message order and guest state |
+| S11 | WOW clipboard OLE descriptor conversion | Real two-way guest round trip and failure ownership |
+| S12 | Remaining private declarations, generators and retained core | Clean dependency graph, per-provider disposition, Large |
+
+Prune newly orphaned declarations with each producer. Do not defer
+cleanup to S12 or move code solely to empty a directory. For each product
+change, verify results, side effects, lifetime and failure behavior and
+record both mirror and physical costs. Use normal delivery gates.
 
 Do not infer removability from a matching export or from absence in one
 map. No guest binary change, cross-repository build dependency or blanket
