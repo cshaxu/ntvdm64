@@ -6,10 +6,11 @@ const packageProviders = new Map([
     ['vjoy-dll', {lane: 'native-contracts', profile: 'vjoy-gameport', case: 'vjoy-gameport-test'}]
 ]);
 
-export function unitComponentCoverage(trackedPaths, cases) {
+export function unitComponentCoverage(trackedPaths, cases, include = () => true) {
     const owners = new Set(trackedPaths.map(file => file.split('/'))
         .filter(parts => parts[0] === 'src' && parts.length > 2).map(parts => parts[1]));
-    const coverage = [...owners].sort().map(name => {
+    const coverage = [...owners].filter(name => include(name) &&
+        (!packageProviders.has(name) || include('mvdm-host'))).sort().map(name => {
         if (name === 'mvdm-guest') {
             return {name, kind: 'external-guest', runs: 0};
         }

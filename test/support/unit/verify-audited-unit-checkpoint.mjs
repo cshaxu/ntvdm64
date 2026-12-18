@@ -1,3 +1,4 @@
+import { includesOwner, scope } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +12,7 @@ const { OutputRoot } = fixtureOptions(['OutputRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const cpuProfile = unitCpuProfile();
 const otherCpu = cpuProfile === 'spc486' ? 'spc386' : 'spc486';
-const lanes = [
+const allLanes = [
     { name: 'test-support', script: 'test/support/unit/verify-test-support-units.mjs', report: 'result.json', args: [] },
     { name: 'ctest', script: 'test/support/unit/verify-unit-ctest.mjs', report: 'result.json', args: [] },
     { name: 'addon', script: 'test/addon/verify-units.mjs', report: 'result.json', args: [] },
@@ -23,12 +24,18 @@ const lanes = [
     { name: 'cpu-native-' + otherCpu, script: 'test/support/unit/verify-native-contracts.mjs', report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu },
     { name: 'cpu-host-' + otherCpu, script: 'test/support/unit/verify-host-object-fixtures.mjs', report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu }
 ];
+const lanes = allLanes.filter(lane => {
+    if (lane.name === 'test-support') return scope === 'all';
+    if (lane.name === 'addon') return includesOwner('addon');
+    if (lane.name.startsWith('cpu-native-')) return includesOwner('mvdm-host');
+    return true;
+});
 const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
 const stage = lanes.map(({name}) => ({name, status: 'not-run'}));
 const cases = [];
 const outsideSelection = [];
 const addonManifest = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon-manifest.json'), 'utf8'));
-const addonImages = [...addonManifest.drivers, ...addonManifest.utilities].map(image => image.file);
+const addonImages = !includesOwner("addon") ? [] : [...addonManifest.drivers, ...addonManifest.utilities].map(image => image.file);
 const trackedPaths = execFileSync('git', ['ls-files', '-z', '--cached', '--', 'src/'],
     {cwd: repo, encoding: 'utf8'}).split('\0');
 assert(trackedPaths.some(file => file.startsWith('src/')), 'No tracked production sources discovered');
@@ -49,9 +56,9 @@ function save() {
             .map(item => item.case ?? item.name)
     }));
     const uncoveredAddons = addonCoverage.filter(row => !row.units.length).map(row => row.image);
-    const componentCoverage = unitComponentCoverage(trackedPaths, cases);
+    const componentCoverage = unitComponentCoverage(trackedPaths, cases, includesOwner);
     const checkpoint = {
-        scope: 'audited-unit-checkpoint',
+        scope: 'audited-unit-checkpoint', fromLayer: scope,
         cpuProfile, cpuProfiles: [cpuProfile, otherCpu],
         passed: stage.every(lane => lane.status === 'passed') && !uncoveredAddons.length &&
             !componentCoverage.uncovered.length && !componentCoverage.unknown.length,
@@ -85,7 +92,7 @@ async function runLane(lane) {
         assert.equal(processResult.exit, 0, 'Unit checkpoint lane failed: ' + lane.name);
         const report = JSON.parse(fs.readFileSync(path.join(root, lane.report), 'utf8'));
         const architectures = lane.name === 'test-support' ? ['host'] : ['x86', 'x64'];
-        assert(report.cases.length && report.cases.every(item => item.passed && item.component &&
+        assert(report.cases.length && report.cases.every(item => item.passed && item.component && includesOwner(item.component) &&
             architectures.includes(item.architecture) && Number.isFinite(item.elapsedMs)),
         'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
         cases.push(...report.cases.map(item => ({
@@ -114,13 +121,13 @@ async function runLane(lane) {
         save();
     }
 }
-const [support, ctest, addon, ...hostLanes] = lanes;
+const [support, ctest, addon, ...hostLanes] = allLanes;
 // The support runner reads JS only. Keep one writer per host graph and
 // start the independent addon graph alongside CTest after support passes.
-await runLane(support);
+if (lanes.includes(support)) await runLane(support);
 const results = await Promise.allSettled([
-    runLane(addon),
-    (async () => { for (const lane of [ctest, ...hostLanes]) await runLane(lane); })()
+    lanes.includes(addon) && runLane(addon),
+    (async () => { for (const lane of [ctest, ...hostLanes]) if (lanes.includes(lane)) await runLane(lane); })()
 ]);
 const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
 if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));

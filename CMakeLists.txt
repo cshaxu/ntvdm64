@@ -33,7 +33,7 @@ add_subdirectory(test/ntvdm-exe/command command-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/compat compat-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntmon-exe ntmon-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/run16-exe run16-tests EXCLUDE_FROM_ALL)
-add_custom_target(unit-test-binaries DEPENDS shared-win32-unit-test-binaries shared-nxvm-tests ccpu-bios-width-test
+set(unit_inputs shared-win32-unit-test-binaries shared-nxvm-tests ccpu-bios-width-test
   dos-service-test
   mvdm-vm-notification-test ntvdm-vm-executor-test mvdm-vm-execute-test
   mvdm-vm-ingress-test mvdm-vm-wake-test guest-fs-instances-test
@@ -41,6 +41,24 @@ add_custom_target(unit-test-binaries DEPENDS shared-win32-unit-test-binaries sha
   compat-console-video-buffer-test run16-image-admission-test
   monitor-trace-view-test compat-debug-registers-test softpc-text-video-binding-test relative-mouse-bridge-test
   compat-guest-search-tests compat-guest-path-concurrency compat-guest-path-contracts)
+add_custom_target(unit-test-binaries DEPENDS ${unit_inputs})
+# Use the same test/<owner> boundary as CTest discovery.
+include(tools/build/LayerScope.cmake)
+foreach(input IN LISTS unit_inputs)
+  get_target_property(dir ${input} SOURCE_DIR)
+  file(RELATIVE_PATH rel "${CMAKE_SOURCE_DIR}/test" "${dir}")
+  string(REGEX MATCH "^[^/]+" owner "${rel}")
+  list(APPEND units_${owner} ${input})
+endforeach()
+foreach(layer IN LISTS layers)
+  layer_owners("${layer}" selected)
+  add_custom_target(unit-test-from-${layer})
+  foreach(owner IN LISTS selected)
+    if(units_${owner})
+      add_dependencies(unit-test-from-${layer} ${units_${owner}})
+    endif()
+  endforeach()
+endforeach()
 if(NTVDM_ARCHITECTURE STREQUAL "x86")
   add_executable(ccpu-alu-oracle EXCLUDE_FROM_ALL test/integration/observation/ccpu_alu_oracle.c)
   target_compile_options(ccpu-alu-oracle PRIVATE /W4 /WX)

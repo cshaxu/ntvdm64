@@ -1,3 +1,4 @@
+import { includesOwner, scope } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -76,9 +77,10 @@ async function invoke(architecture, phase, args) {
     }));
 }
 
+const targets = [scope === 'all' ? 'unit-test-binaries' : 'unit-test-from-' + scope];
 for (const architecture of architectures) {
     const built = await run(architecture, 'build', prefix =>
-        buildUnitTargets(architecture, 'ctest', ['unit-test-binaries'], prefix));
+        buildUnitTargets(architecture, 'ctest', targets, prefix));
     assert.equal(built, 0, 'CTest fixture build failed: ' + architecture);
     const selection = [
         '--test-dir', path.join(repo, unitProductRoot(architecture)),
@@ -96,6 +98,14 @@ for (const architecture of architectures) {
     }));
     assert(registrations.size && registrations.size === listing.tests.length, 'Missing or duplicate CTest registrations');
 
+    if (scope !== 'all') {
+        for (const [name, component] of registrations) {
+            if (!includesOwner(component)) registrations.delete(name);
+        }
+        const list = path.join(output, architecture + '-selected.txt');
+        fs.writeFileSync(list, [...registrations.keys()].join('\n') + '\n');
+        selection.push('--tests-from-file', list);
+    }
     const receipt = path.join(output, architecture + '.xml');
     const result = await invoke(architecture, 'test', [...selection,
         '--output-on-failure', '--no-tests=error', '--parallel', Jobs, '--output-junit', receipt]);

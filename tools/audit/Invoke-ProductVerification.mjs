@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { includesOwner, scope } from '../../test/support/unit/layers.mjs';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
@@ -406,7 +407,7 @@ function recordIsolatedInputs(runtime, evidence) {
 async function runIndependentControlGates(gate) {
     if (Suite === 'Product') return;
     if (Suite === 'Full') {
-        await gate('library-boundary', () => node('tools/audit/verify-library-build-boundary.mjs', [],
+        if (includesOwner('compat')) await gate('library-boundary', () => node('tools/audit/verify-library-build-boundary.mjs', [],
             { stdout: report('library-boundary.txt') }));
         await gate('wow-controls', () => node('test/integration/observation/verify-wow-control-boundaries.mjs',
             ['--evidence-root', report('wow-controls')], { stdout: report('wow-controls.txt'), timeout: 900000 }));
@@ -626,5 +627,5 @@ try {
 } finally {
     writeJson(report('timings.json'), { Suite, ElapsedMs: ms(start), InputPolicy, WindowOwnedConsole: windowOwned === '1',
         RequestedGates: selected?.map(name => expectedGates.get(name)) ?? [],
-        UnitsOmitted: skipUnits, PreparationMs: preparationMs, Gates: timings });
+        FromLayer: scope, UnitsOmitted: skipUnits, PreparationMs: preparationMs, Gates: timings });
 }

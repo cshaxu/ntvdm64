@@ -1,3 +1,4 @@
+import { includesOwner } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -1080,7 +1081,8 @@ assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), '
 const component = (profile, item) => item.unitComponent ?? profile.unitComponent;
 const productGraph = (profile, arch) => profile.productGraph?.[arch] ?? (profile.worker ? 'worker' : undefined);
 // Include every maintained SoftPC unit, not a hand-picked list of CPU opcodes.
-const selectedUnit = (name, profile, item) => component(profile, item) && (!cpuUnits ||
+const selectedUnit = (name, profile, item) => component(profile, item) &&
+    includesOwner(component(profile, item)) && (!cpuUnits ||
     /ccpu|softpc|x87/.test(name) || [item.source, ...(profile.after ?? []),
         ...(profile.before?.('x86') ?? [])].some(file => /softpc[.\/]/.test(file ?? '')));
 const names = auditedUnits ? Object.keys(profiles).filter(name => profiles[name].cases.some(item => selectedUnit(name, profiles[name], item)))

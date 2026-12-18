@@ -16,6 +16,11 @@ All sessions must preserve these boundaries for the
   Keep one implementation of each gate in the existing test runners.
   Product components must have no dependency on the delivery machinery.
 
+- [Layer selection](EXECUTION.md#layer-selection) is common to all three
+  entries. The plan follows source ownership. Test an outer caller with
+  the inner binaries it needs without running the provider's own tests.
+  The production build and staging path stays CMD/CMake only.
+
 ## Addon driver boundary
 
 Addon drivers must use existing interfaces and call paths. Do not add

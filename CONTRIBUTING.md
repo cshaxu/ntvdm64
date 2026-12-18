@@ -54,9 +54,10 @@ separate from the default SPC486 tree. The existing explicit SPC486 preset
 remains usable. No CPU implementation changes are implied by this selection.
 
 Small, Medium and Large deliveries share the audited checkpoint via tools/test.cmd.
-This runs the complete unit suite plus the other CPU's CTest and SoftPC/CCPU
-units, with separate results and actual worker compile-profile checks.
-`NTVDM_UNIT_CPU_PROFILE` chooses which profile runs the complete suite; it
+Follow the [layer scope](docs/rules/EXECUTION.md#layer-selection) for all
+three commands. This runs the in-scope units plus the other CPU's selected
+CTest and SoftPC/CCPU units, with separate results and actual worker compile-profile checks.
+`NTVDM_UNIT_CPU_PROFILE` chooses which profile runs the default selection; it
 does not disable the other CPU's mandatory units.
 
 ## Incremental developer builds

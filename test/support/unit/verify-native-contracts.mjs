@@ -1,3 +1,4 @@
+import { includesOwner } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -788,6 +789,7 @@ assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-
 const caseKind = (profile, item) => item.testKind ?? profile.testKind;
 const cpuUnits = Suite === 'cpu-units';
 const unitCases = profile => profile.cases.filter(item => caseKind(profile, item) === 'unit' &&
+    includesOwner(item.component ?? profile.component) &&
     (!cpuUnits || /ccpu|softpc|x87/.test(item.image) ||
         (profile.frozenInputs ?? []).some(file => /softpc[.\/]/.test(file))));
 const auditedUnits = Suite === 'audited-units' || cpuUnits;

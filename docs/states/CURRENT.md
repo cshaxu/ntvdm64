@@ -2,37 +2,37 @@
 
 ## Current Work
 
-**Active: M0 T501 S6** — Unused inputs retired, Small delivered pending owner review.
+**Active: M0 T501 S7** — Layer-aware build and test delivery.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S6, Ordinary. |
-| Admission And Approval | Owner approved P2–P5, including removal of 42 fonts, matching rules and Small delivery. |
+| Identifier Mode | M0 T501 S7, Ordinary. |
+| Admission And Approval | Owner inserted S7 after accepting S6. Remaining service reviews shift by one. |
 | Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Remove the approved templates, headers and font selection. Report each phase and run Small. |
-| Objective | Trace remaining C1 inputs including indirect consumers and distinguish unused files from replacement work. |
-| Non-goals | No change to guest binaries, ABI, tests or unrelated inputs. No S7 admission. |
-| Reference Baseline | bdc46567e, product 74d893246, Large t501s5p6c. |
-| Files And ABI Surface | C1, SDK and private headers, resources, tools, build graph, tests and manifests. No ABI change. |
-| Applicable Rules | Execution, source policy, architecture, coding, documentation and per-service size limits. |
-| Verification | Inspect file identities, build dependencies, consumers and packaging. Validate documentation. |
-| Expected Markers | [S6 audit](../etc/evidence/t501-s6.md) records candidates, evidence and verification needed. |
-| Asset Needs | Existing source, local build metadata and S5 release evidence. |
-| Reporting Requirements | Separate physical costs, mirror scores, proven uses, uncertain uses and estimates. |
-| Stop Conditions | Stop on unexpected consumers, fallback changes or mirror drift. |
-| Exit Criteria | P5 requires Small for this owner-selected delivery. Keep S6 open for review. |
-| Similar-Issue Sweep | x86 and x64, both CPU profiles, tests, tools, generators, resource loading and same-name includes. |
+| Original Owner Request | Skip unchanged inner builds and tests. Provide layer options for agents. |
+| Objective | Apply the production layer order to build, unit selection and delivery receipts. |
+| Non-goals | No guest policy or product behavior change. |
+| Reference Baseline | 9656a7a37 and Small t501s6p5b. |
+| Files And ABI Surface | Build, test and delivery scripts, rules, unit runners and documentation. |
+| Applicable Rules | Execution, architecture, coding and documentation. |
+| Verification | Exercise scope selection, negative checks and actual execution against existing receipts. |
+| Expected Markers | [Verified selections and unit identities](../etc/evidence/t501-s7.md). |
+| Asset Needs | Existing build caches and release. |
+| Reporting Requirements | Report scope, exclusions, duration and boundaries. |
+| Stop Conditions | Missing owners or stale inputs cannot count as verified. |
+| Exit Criteria | Validated shared selectors and documented agent commands. |
+| Similar-Issue Sweep | Both CPU profiles and widths, addon, test tools, targeted and Full runs. |
 
-## S6 Delivery
+## S6 Closure Record
 
-[Retirement and Small receipt](../etc/evidence/t501-s6.md#p5-small-receipt).
+Owner accepted [Retirement and Small receipt](../etc/evidence/t501-s6.md).
 e1be2a9e2, t501s6p5b passed 1102 unit runs with both publications verified.
 C1 now has 188 points / 1110 lines (-1 / -1), 279 files (-49),
 159400 lines (-11128) and 4961816 bytes (-531003). C2 unchanged.
 The original Small run rolled back on missing output parent, corrected
-in the Small entry point. No Large run or S7 admission.
+in the Small entry point. Owner selected Small for S6.
 
 ## S5 Closure Record
 

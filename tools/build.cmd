@@ -1,5 +1,8 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+call "%~dp0build\select-layer.cmd" "%~1"
+if errorlevel 1 exit /b 2
+if "%~1"=="%NTVDM_LAYER_ARG%" if defined NTVDM_LAYER_ARG shift /1
 for %%I in ("%~dp0..") do set "NTVDM_ROOT=%%~fI"
 if not defined NTVDM_VSDEVCMD set "NTVDM_VSDEVCMD=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat"
 if not "%~3"=="" exit /b 2
@@ -9,13 +12,14 @@ if not "%~2"=="" exit /b 2
 if "%~1"=="x64" goto architecture
 if "%~1"=="x86" goto architecture
 if not "%~1"=="" (
-  echo Usage: build.cmd [x64^|x86 [spc386^|spc486]] 1>&2
+  echo Usage: build.cmd [from-LAYER] [x64^|x86 [spc386^|spc486]] 1>&2
   exit /b 2
 )
-call "%~f0" x64
+call "%~f0" %NTVDM_LAYER_ARG% x64
 if errorlevel 1 exit /b %errorlevel%
-call "%~f0" x86
+call "%~f0" %NTVDM_LAYER_ARG% x86
 if errorlevel 1 exit /b %errorlevel%
+if defined NTVDM_SKIP_ADDONS exit /b 0
 call "%~dp0build-addon.cmd" all
 exit /b %errorlevel%
 :architecture

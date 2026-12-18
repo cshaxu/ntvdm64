@@ -4,12 +4,11 @@
 
 Select the delivery level once for the final change set. Apply the destination and addon exceptions below.
 
-- Small: full cached build, dual-location publication, complete unit tests, commit, push.
+- Small: incremental build, dual-location publication, all in-scope units, commit, push.
 - Medium: Small plus targeted integration tests before commit/push.
 - Large: Small plus full integration tests before commit/push.
 
-Every level runs all maintained SoftPC/CCPU CPU units under both SPC386 and
-SPC486. Small does not run integration tests. Existing S-closure requirements
+Every level runs the selected CPU units on both SPC386 and SPC486. Small does not run integration tests. Existing S-closure requirements
 select Large unless the owner explicitly specifies another level. Publication precedes acceptance tests;
 failed tests prevent claiming delivery complete.
 
@@ -65,6 +64,34 @@ Do not justify capture, cleanup, callbacks or state merely because another
 part of the same local design requires them. Prior valid evidence may be
 reused, but its assumptions must still hold in the current complete call chain.
 
+## Layer selection
+
+Use the [component order](ARCHITECTURE.md#production-component-dependency-layers)
+A, B, C1, C2, D, E, F. Select the innermost changed owner and all
+outer layers. Never request separate builds or tests for unchanged inner
+owners. Reuse their up-to-date outputs. A missing object or invalidated
+input is a required dependency, not an excuse to rerun its unit suite.
+Keep Ninja dependency validation, actual link inputs and package checks.
+Do not use clean builds to defeat reuse.
+
+Agents must review tracked, deleted and new inputs including forced
+headers, generators and test registrations. Use the same from-LAYER
+on all three entries when automatic classification cannot infer the
+correct scope. An explicitly wider scope needs an affected dependency.
+Shared build or test infrastructure, unknown owners and no working-tree
+delta default to the complete checkpoint. Never narrow an unclassified
+delivery without establishing the affected owners. Addon-only work
+retains its existing route. Host work from D outward reuses verified
+addon artifacts. Keep each staged run bound to one scope.
+
+The unit boundary applies before compilation and execution. Record
+the selected layer and actual cases. Preserve both CPU profiles for
+selected units. Verify cross-layer integration with real dependencies.
+Large keeps the product integration matrix but omits the A/B-only
+library boundary gate when neither layer is in scope. Select Medium
+gates within scope. Do not claim a scoped receipt as complete coverage
+of omitted layers. This rule supersedes older blanket unit requirements.
+
 ## Mandatory host delivery entry
 
 Every session must use `tools\delivery.cmd` for host five-step delivery.
@@ -75,9 +102,9 @@ The action `full` includes commit and push. The test level controls coverage.
 
 | Level | Test step after publication |
 | --- | --- |
-| Small | Complete audited unit checkpoint, including both CPU profiles. |
+| Small | Audited checkpoint for selected layers, including both CPU profiles. |
 | Medium | Same checkpoint plus explicit integration gates selected by Codex. Record why those gates cover this task. |
-| Large (default) | Same checkpoint plus all maintained Full integration gates. No filters. |
+| Large (default) | Same checkpoint plus all in-scope Full integration gates. No manual filters. |
 
 Preserve the level and closure requirements below. Select the level before
 testing. Keep the package, inputs and gate selection fixed across phases.
@@ -146,12 +173,12 @@ paired images from assets/release.
 ## Production-file Full checkpoint
 
 The owner's T492 S8 unit-test rule applies to both targeted and Full
-five-step delivery. The test step runs the complete maintained unit suite
+five-step delivery. The test step runs the complete in-scope unit suite
 once, then targeted integration for Medium or full integration for Large. Small
 runs no integration tests. An integration
 selection does not filter the unit suite. Record the unit run's setup, cached
 build, execution and total elapsed time. A bounded development retry can
-select affected unit cases, with final delivery requiring the complete suite.
+select affected unit cases, with final delivery requiring the complete selected scope.
 
 Register reusable regression probes under the normal test entry. Use the
 audited unit checkpoint for single-owner assertions, including tool logic
@@ -162,8 +189,8 @@ installation-specific diagnostics separate and state any uncovered contract.
 
 Owner update 2026-12-10: SPC486 is the default product CPU configuration.
 All Small, Medium and Large five-step deliveries must run every
-maintained SoftPC/CCPU CPU unit under both SPC386 and SPC486. The common
-verify-audited-unit-checkpoint entry runs the complete default unit suite,
+in-scope SoftPC/CCPU CPU unit under both SPC386 and SPC486. The common
+verify-audited-unit-checkpoint entry runs the selected default unit suite,
 then the other CPU's CTest and SoftPC/CCPU unit selections. Record separate
 profile receipts and actual worker compile flags; either missing/failed
 profile fails the checkpoint. An environment override cannot omit a profile.
@@ -193,7 +220,7 @@ satisfies both obligations for the same final package.
   component tests. Candidates do not require individual publication.
 - At main-tree delivery use Small or Medium according to the affected
   behavior, upgrading to Large at the threshold or S closure. Keep the
-  complete unit suite for each delivery. Record the six review areas at
+  complete in-scope unit suite for each delivery. Record the six review areas at
   closure and preserve each batch's evidence.
 
 ## XP guest migration delivery and test inputs

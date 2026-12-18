@@ -55,15 +55,16 @@ service. Skip a change where a required historical owner has no equivalent.
 | S | Boundary | Evidence required before removal |
 | --- | --- | --- |
 | S6 | Unused source, headers, publishing templates and font inputs | Consumers including tests, generators, packaging and alternate CPU profiles |
-| S7 | Base client classifier and capture helpers | Matched launcher outcomes and private RPC payload ownership |
-| S8 | Redirector, NetAPI and RAP | Packed DOS offsets, sizes, translation and error results |
-| S9 | WOW bitmap and drawing primitives | DIB formats, pixels, palette, resources and DC lifetime |
-| S10 | WOW text and controls | DBCS, geometry, redraw, message order and guest state |
-| S11 | WOW clipboard OLE descriptor conversion | Real two-way guest round trip and failure ownership |
-| S12 | Remaining private declarations, generators and retained core | Clean dependency graph, per-provider disposition, Large |
+| S7 | Layer-aware build and test governance | Reuse unchanged inner build inputs and exclude their own tests before building fixtures |
+| S8 | Base client classifier and capture helpers | Matched launcher outcomes and private RPC payload ownership |
+| S9 | Redirector, NetAPI and RAP | Packed DOS offsets, sizes, translation and error results |
+| S10 | WOW bitmap and drawing primitives | DIB formats, pixels, palette, resources and DC lifetime |
+| S11 | WOW text and controls | DBCS, geometry, redraw, message order and guest state |
+| S12 | WOW clipboard OLE descriptor conversion | Real two-way guest round trip and failure ownership |
+| S13 | Remaining private declarations, generators and retained core | Clean dependency graph, per-provider disposition, Large |
 
 Prune newly orphaned declarations with each producer. Do not defer
-cleanup to S12 or move code solely to empty a directory. For each product
+cleanup to S13 or move code solely to empty a directory. For each product
 change, verify results, side effects, lifetime and failure behavior and
 record both mirror and physical costs. Use normal delivery gates.
 

@@ -52,7 +52,9 @@ publication and guest package commands free of that dependency.
 Select the matching CMake/CTest 4.4.1 pair. Derive fixture paths from the
 configured layout and build dependencies before running gates. WOW requires
 `worker-window-snapshot.exe`. Never substitute `window-inspector.exe`.
-Integration filters must leave the complete unit checkpoint intact. Propagate
+Resolve [layer scope](EXECUTION.md#layer-selection) before selecting
+fixture targets, including individual cases of mixed-owner groups.
+Integration filters must leave the in-scope unit checkpoint intact. Propagate
 nonzero exits, reject missing prerequisites, isolate run outputs and verify
 receipts against the selected package. Treat review lists as literal data.
 Never stage by wildcard or directory. Use the existing reviewed cleanup tool.

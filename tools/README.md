@@ -6,6 +6,47 @@ add-on utilities and drivers are published once under assets/release, with
 source and output identity in addon-manifest.json. Vendored original tools
 are provenance-bound inputs, not project-generated release copies.
 
+## Layer options for agents
+
+Use [the execution rule](../docs/rules/EXECUTION.md#layer-selection).
+All three public commands accept the same optional leading argument.
+The default infers the innermost owner from Git changes including new
+files. Shared or unknown changes, and a clean tree, default to all.
+Check the printed scope. Use an explicit layer for an identified
+dependency or a focused investigation. Never omit a changed owner.
+
+| Option | Include this layer and every layer below it in the table |
+| --- | --- |
+| from-A | lib-nxvm, lib-win32 |
+| from-B | compat |
+| from-C1 | non-mvdm |
+| from-C2 | mvdm-host and template inputs |
+| from-D | common |
+| from-E | frontend-base and worker-base |
+| from-F | final EXE and DLL owners |
+
+For a worker-base change, standalone checks and staged delivery use
+the same selector. The standalone example uses a separate evidence ID.
+
+~~~bat
+tools\build.cmd from-E
+tools\test.cmd from-E small probe1
+tools\delivery.cmd from-E build delivery1
+tools\delivery.cmd from-E publish delivery1
+tools\delivery.cmd from-E test delivery1 small
+tools\delivery.cmd from-E full delivery1 build\example.review small
+~~~
+
+Choose one route. Do not repeat a checkpoint for a staged delivery.
+A host build still checks the complete image link graph. Ninja reuses
+current inner products and produces required missing prerequisites.
+D/E/F omit addon compilation and addon unit runs. Delivery validates
+the existing addon set. A through C2 retain addon coverage for shared
+inputs. The all scope also covers tool and test-support units.
+For Large, the independent library-boundary check applies through B.
+All cross-component product gates remain. For Medium do not request
+an out-of-scope independent gate.
+
 ## Host delivery
 
 Follow the [mandatory levels](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
@@ -39,14 +80,14 @@ tools\delivery.cmd full review1 build\example.review large
 ```
 
 The last command checks completed phases and resumes. Use `small` for all
-units only. For Medium, Codex substitutes the same explicit quoted gate list
+in-scope units only. For Medium, Codex substitutes the same explicit quoted gate list
 (for example `"strict-dir,modern-edit-return"`) in both test and full based on
 the task. Keep release inputs frozen. Review results and finish documentation
 before finalizing a staged run. Unreviewed code changes block finalization.
 
 The default `tools\build.cmd` builds all release targets. `tools\test.cmd small ID`
-builds and runs all maintained units. `tools\test.cmd large ID` adds all
-integration gates and builds their tools. `tools\test.cmd medium ID "gate1,gate2"`
+builds and runs all selected units. `tools\test.cmd large ID` adds all
+in-scope integration gates and builds their tools. `tools\test.cmd medium ID "gate1,gate2"`
 adds the requested gates. Integration requires a matching published run.
 Standalone test commands are for investigation. Use `delivery.cmd test` to
 produce a resumable delivery receipt. No observer paths are needed.
@@ -54,7 +95,7 @@ produce a resumable delivery receipt. No observer paths are needed.
 The host unit lane includes the XP subset matcher, pinned declaration
 checks and synthetic library boundary cases. Use the Medium selection
 `"library-boundary,wow-controls"` for real production build dependencies
-and the x86 WOW control fixtures. Large includes both. The latter records
+and the x86 WOW control fixtures. Unscoped Large includes both. The latter records
 each executable's exit and SHA-256 in `Full/wow-controls/result.json`.
 Research-only fixture switches stay opt-in.
 
