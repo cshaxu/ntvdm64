@@ -1,6 +1,8 @@
 # Supporting Material
 
-[T501 S2 isolated WinMM experiment](evidence/t501-s2.md).
+[T501 S3 connected non-MVDM subset](evidence/t501-s3.md).
+
+[T501 S2 WinMM migration and 386 guest drivers](evidence/t501-s2.md).
 
 [T501 S1 host service audit and design](evidence/t501-s1.md).
 

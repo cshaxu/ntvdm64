@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { changedReferencePairs, lines, referenceErrorPairs, sha, witnessedReferencePairs }
     from '../../../tools/audit/mirror-exclusion-proof.mjs';
-import { editBlocks, matchingBlocks } from '../../../tools/audit/mirror-edit-blocks.mjs';
+import { editBlocks, matchingBlocks, mirrorCost } from '../../../tools/audit/mirror-edit-blocks.mjs';
 
 const bytes = value => Buffer.from(value);
 const original = bytes('#if DBG\nfirst();\n#endif\n#if DBG\nsecond();\n#endif\n');
@@ -11,6 +11,31 @@ const current = bytes('#if DBG\n#error excluded\n#endif\n');
 const identity = { path: 'unit.c', original_sha256: sha(original), current_sha256: sha(reference) };
 const record = { original_start: 5, original_end: 5, current_error: 3 };
 const expected = new Map([[1, [3, 5]]]);
+
+test('XP subset charges local widths, including replacements with a net deletion', () => {
+    const edits = editBlocks(['a', 'b', 'c', 'd', 'e', 'f'], ['x', 'c', 'e', 'f', 'y']);
+    const lexical = { lexical_points: 3, lexical_lines: 5, added_lines: 2, removed_lines: 3 };
+    assert.deepEqual(mirrorCost('src/non-mvdm/a.c', edits),
+        { ...lexical, nonerror_points: 2, nonerror_lines: 2 });
+    for (const root of ['mvdm-host', 'mvdm-guest'])
+        assert.deepEqual(mirrorCost('src/' + root + '/a.c', edits),
+            { ...lexical, nonerror_points: 3, nonerror_lines: 5 });
+});
+
+test('retained-branch omissions are recorded without charging a subset edit', () => {
+    const edits = editBlocks(lines(original), lines(bytes('#if DBG\n#endif\n#if DBG\nsecond();\n#endif\n')));
+    assert.deepEqual(mirrorCost('src/non-mvdm/a.c', edits), {
+        lexical_points: 1, lexical_lines: 1, added_lines: 0, removed_lines: 1,
+        nonerror_points: 0, nonerror_lines: 0
+    });
+});
+
+test('subset replacements charge all new lines and only the exact C1 directory qualifies', () => {
+    const edits = editBlocks(['old'], ['first', 'second']);
+    assert.equal(mirrorCost('src/non-mvdm/u.c', edits).nonerror_lines, 2);
+    assert.equal(mirrorCost('src/non-mvdm-other/u.c', edits).nonerror_lines, 3);
+    assert.equal(mirrorCost('src/non-mvdm/u.c', []).lexical_points, 0);
+});
 
 test('repeat guard retains its original arm after numeric #line or blank changes', () => {
     assert.deepEqual(referenceErrorPairs(original, reference, current, identity, [record]), expected);

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildOwnedPath, fixtureOptions, repo, writeJson } from '../../test/support/fixture-process.mjs';
-import { editBlocks } from './mirror-edit-blocks.mjs';
+import { editBlocks, mirrorCost } from './mirror-edit-blocks.mjs';
 import { arms, branchBody, guard, guardAnchors, isError, isLine, logicalLines, sha, witnessedReferencePairs }
     from './mirror-exclusion-proof.mjs';
 
@@ -96,7 +96,12 @@ for (const item of git(SourceRoot, ['ls-tree', '-rz', pin]).toString('utf8').spl
 }
 const ledger = fs.readFileSync(path.join(repo, 'docs/etc/evidence/t485-s1/host-mirror-census.csv'));
 const old = new Map(ledgerRows(ledger).map(row => [row.path, row]));
-const tracked = git(repo, ['ls-files', '-z', ...roots]).toString('utf8').split('\0').filter(Boolean);
+// Delivery reviews unstaged inputs. Git still lists a deleted working file
+// in the index, so record the retirement before attempting to read it.
+const retired = new Set(git(repo, ['diff', '--no-renames', '--diff-filter=D', '--name-only', '-z',
+    'HEAD', '--', 'src/non-mvdm']).toString('utf8').split('\0').filter(Boolean));
+const tracked = git(repo, ['ls-files', '-z', ...roots]).toString('utf8').split('\0')
+    .filter(file => file && !retired.has(file));
 tracked.sort((a, b) => roots.indexOf(component(a)) - roots.indexOf(component(b)) ||
     byName(a.toLowerCase(), b.toLowerCase()) || byName(a, b));
 const paths = new Set(tracked);
@@ -138,7 +143,7 @@ function measure({ file, index, mapping, prior }, original) {
         original_sha256: sha(original), current_sha256: currentHash, byte_identical: identical,
         prior_hash_matches: prior?.after_sha256 === currentHash };
     if (identical) {
-        files.push({ ...source, raw_points: 0, raw_lines: 0, nonerror_points: 0, nonerror_lines: 0,
+        files.push({ ...source, raw_points: 0, raw_lines: 0, ...mirrorCost(file, []),
             exclusions: 0, unresolved_exclusions: 0 });
         return;
     }
@@ -206,12 +211,15 @@ function measure({ file, index, mapping, prior }, original) {
     const left = [...before.keys()].filter(index => !removed.has(index));
     const right = [...after.keys()].filter(index => !inserted.has(index));
     const measured = editBlocks(left.map(i => before[i]), right.map(i => after[i]));
-    const relevant = { ...source, raw_points: raw.length, raw_lines: diffLines(raw), nonerror_points: measured.length,
-        nonerror_lines: diffLines(measured), exclusions: exclusions.length - exclusionOffset, unresolved_exclusions: unmatched.length };
-    for (const [kind, a, b, c, d] of measured) {
+    const relevant = { ...source, raw_points: raw.length, raw_lines: diffLines(raw), ...mirrorCost(file, measured),
+        exclusions: exclusions.length - exclusionOffset, unresolved_exclusions: unmatched.length };
+    for (const edit of measured) {
+        const [kind, a, b, c, d] = edit;
+        const cost = mirrorCost(file, [edit]);
         points.push({ id: 'X' + String(points.length + 1).padStart(5, '0'), path: file, kind,
             original_line: (left[a] ?? before.length) + 1, current_line: (right[c] ?? after.length) + 1,
-            removed: b - a, added: d - c, status: 'unreviewed', decision: null });
+            removed: b - a, added: d - c, counted: !!cost.nonerror_points, counted_lines: cost.nonerror_lines,
+            status: 'unreviewed', decision: null });
     }
     files.push(relevant);
     console.log(index + 1, file, relevant.nonerror_points, relevant.nonerror_lines, unmatched.length);
@@ -232,16 +240,25 @@ for (const root of roots) {
     counts[root] = {
         files: selected.length,
         byte_identical: selected.filter(row => row.byte_identical).length,
-        nonerror_identical: selected.filter(row => row.nonerror_points === 0).length,
+        nonerror_identical: selected.filter(row => row.lexical_points === 0).length,
+        deletion_only_files: selected.filter(row => row.lexical_points && !row.nonerror_points).length,
+        counted_files: selected.filter(row => row.nonerror_points > 0).length,
+        lexical_points: selected.reduce((total, row) => total + row.lexical_points, 0),
+        lexical_lines: selected.reduce((total, row) => total + row.lexical_lines, 0),
+        added_lines: selected.reduce((total, row) => total + row.added_lines, 0),
+        removed_lines: selected.reduce((total, row) => total + row.removed_lines, 0),
         nonerror_points: selected.reduce((total, row) => total + row.nonerror_points, 0),
         nonerror_lines: selected.reduce((total, row) => total + row.nonerror_lines, 0)
     };
 }
 const meta = new Set(metadata.map(row => row.path));
 const summary = { head: git(repo, ['rev-parse', 'HEAD']).toString().trim(), pin,
+    accounting: 'xp-subset-v1: nonerror scores local width only in src/non-mvdm; lexical retains both sides',
+    matcher_sha256: sha(fs.readFileSync(new URL('./mirror-edit-blocks.mjs', import.meta.url))),
     script_sha256: sha(fs.readFileSync(new URL(import.meta.url))), input_ledger_sha256: sha(ledger),
     tracked: tracked.length, measured: files.length, metadata: metadata.length, unresolved: unresolved.length,
     missing_from_old: tracked.filter(file => !old.has(file) && !meta.has(file) && !file.startsWith('src/mvdm-guest/')).sort(),
+    retired_from_head: [...retired],
     absent_from_tree: [...old.keys()].filter(file => !paths.has(file)).sort(), counts,
     status: unresolved.length ? 'unresolved masks remain counted' : 'lexical census complete; semantic review and decisions remain pending' };
 for (const [name, data] of Object.entries({ files, points, exclusions, unresolved, metadata, nonexclusions, summary }))

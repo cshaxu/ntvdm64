@@ -66,3 +66,17 @@ export function editBlocks(left, right) {
     }
     return edits;
 }
+
+// Keep the original edit boundaries for historical and subset accounting.
+export function mirrorCost(file, edits) {
+    const subset = file.startsWith('src/non-mvdm/');
+    let points = 0, added = 0, removed = 0;
+    for (const [, a, b, c, d] of edits) {
+        if (!subset || d > c) ++points;
+        added += d - c;
+        removed += b - a;
+    }
+    return { nonerror_points: points, nonerror_lines: added + (subset ? 0 : removed),
+        lexical_points: edits.length, lexical_lines: added + removed,
+        added_lines: added, removed_lines: removed };
+}

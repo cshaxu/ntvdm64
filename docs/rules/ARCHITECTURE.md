@@ -65,6 +65,13 @@ callback contracts supplied by the respective mirror. Original public DLL API
 calls are not converted to callbacks merely to make a dependency counter zero.
 Record their API, actual provider and named-image requirements separately.
 
+T501 S3 owner clarification. Where B contains displaced C1 service logic,
+return that logic to its original C1 owner and call the C1 implementation
+directly there. Delete the corresponding B callback, table, registration
+and special interface together when they only served this split. Preserve
+real external callbacks, reentrancy, lifetime and ABI boundaries. Do not
+introduce B-to-C1 imports or move unrelated adapters into the mirror.
+
 The historical B-to-C private-layout/direct-link exceptions (including
 _GetDlgItem, gabObjectCreateFlags, CCPU/SAS and USER adapters) were transitional
 cleanup obligations. S19/S20 remove them from production compile/link checking;

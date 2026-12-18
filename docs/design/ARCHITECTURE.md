@@ -806,7 +806,7 @@ future real-host retest.
   not this mirror. It does not own standalone
   tools or immutable firmware media inputs.
 - `non-mvdm`: the canonical original non-MVDM OpenNT host-service mirror.
-  It owns every complete, source-audited OpenNT host package accepted for use
+  It owns the connected subset of each audited OpenNT host package accepted for use
   by `mvdm-host`; BaseSrv/client VDM is merely its first accepted service
   slice, not this component's boundary. It is neither a replacement MVDM
   provider nor a generic compatibility layer. Separately admitted load-only
@@ -1427,3 +1427,6 @@ header or symbol dependencies.
 Historical B-to-C admissions are migration obligations. Reuse original
 inner-owned registration contracts where appropriate; do not hide a required
 outer implementation behind a callback or create a parallel state machine.
+When both sides of a binding belong to one non-MVDM service, keep them
+together in its original source owner. Remove the artificial callback
+boundary under the [architecture rules](../rules/ARCHITECTURE.md).

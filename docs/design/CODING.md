@@ -316,8 +316,8 @@ historical record is evidence, not a selectable configuration.
   `vdmutils` tool and immutable `softpc.new/{bios,roms,data}` inputs preserve
   original relative paths. Build manifests, rather than parallel source roots,
   declare their host/guest/tool/firmware role.
-- `non-mvdm` contains every complete selected original OpenNT host-service
-  package outside MVDM, plus separately admitted load-only OpenNT inputs such
+- `non-mvdm` contains the connected subset of each selected original OpenNT
+  host-service package outside MVDM, plus separately admitted load-only OpenNT inputs such
   as the exact WinNLS font directory; each retains upstream-relative paths and
   filenames.
   Base VDM is its first accepted slice, not a limit on future admitted owner
@@ -421,7 +421,9 @@ process enumeration. Console handles use a separate local binding.
 ## Strict mirror practice
 
 An imported production file is exact upstream, a true subset, or a
-same-shaped minimal modification in an existing upstream-relative file. A
+same-shaped minimal modification in an existing upstream-relative file. For non-MVDM, apply the
+[connected subset exception](../rules/CODING.md) and drop proven unused
+branches and compensation directives directly. In other mirrors a
 removed conditional body keeps its outer conditional boundary and uses
 only `#error` as its placeholder; nested conditions within that body are
 unnecessary. Use `#line` where necessary to preserve

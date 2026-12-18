@@ -256,8 +256,34 @@ entire current non-guest mirror population, its pre-commit values, and the
 commit delta. Required fields: total files, byte-identical files, identical
 files after excluding supported #error branch bodies, differing files after
 that exclusion, and remaining diff points and changed lines. The two
-post-exclusion file counts must sum to the population. Keep line endings,
+post-exclusion file counts must sum to the population. For C1, differing
+files comprise deletion-only and locally edited files. Keep line endings,
 EOF and #line differences in the byte-sensitive calculation.
+
+### XP subset accounting
+
+Owner update 2026-12-18. This scope rule takes precedence over general
+two-sided accounting below. Keep the fixed alignment, raw byte identities,
+proved exclusions and full lexical totals for audit. Score `src/mvdm-host`
+as before. For `src/non-mvdm`, the retained source is an ordered subset of
+the pinned XP source. Count only local lines in each surviving edit block,
+even in retained branches. Count an insertion or replacement once, using
+its full added width. An XP-only deletion costs zero points and zero lines.
+Never offset additions against deletions in the same or another block.
+Apply this rule also when reporting effective differences after their
+separate exclusions. Guest accounting is unchanged.
+
+Report omitted XP lines separately, including the removed side of replacements.
+Keep deletion-only files distinct from identical files. A retired file adds
+no subset diff and remains a population change. Scoring alone does not
+authorize deletion or waive provenance, functional review or tests.
+The owner's T501 S3 instruction authorizes retiring verified unused C1
+files and units, including obsolete conditional scaffolding and line
+compensation. Apply the [C1 exception](CODING.md) instead of the general
+restoration and placeholder rules below. Check indirect consumers, tools,
+tests, generated inputs, resources and every supported profile first. Recount
+both sides of a comparison under the same rule. Never report a scoring
+change as a source reduction.
 
 Use the pinned XP SP1 object for each migrated file and its registered pinned
 OpenNT object for each not-yet-migrated file. Record paired dependencies that
@@ -1088,6 +1114,7 @@ registered original object, excluding only proved original conditional branch
 bodies replaced by #error. Count line endings, terminal newline/EOF and #line.
 Report total files, byte-identical files, identical/different after exclusions,
 difference blocks, added/deleted lines and their sum, with batch delta.
+Use the [XP subset rule](#xp-subset-accounting) for scored totals.
 Use the same alignment for before/after totals. Each non-equal SequenceMatcher
 (autojunk=False) operation is one block; context grouping is not the metric.
 
@@ -1102,7 +1129,7 @@ Unconditional omissions must identify complete functions, declaration groups
 and data tables, with a disposition for each unit. An excluded whole USER
 kernel or OLE subsystem is not evidence that every omitted unit must disappear.
 Unused, uncompiled or no-product-caller status alone is not deletion evidence.
-Restore original units when they do not break modern-host integration.
+Outside the C1 exception, restore original units when they do not break modern-host integration.
 
 For each retained difference distinguish three claims: the responsibility is
 needed; the original cannot provide it at the actual boundary; this particular
@@ -1118,7 +1145,7 @@ without restarting the whole audit or creating parallel registers.
 
 Never invent exclusion guards to hide unconditional omissions, delete original
 text to merge blocks, or transfer equal complexity to compat/shims. Retiring
-an entire mirror file requires a separate architectural decision and is not
+an entire mirror file outside the C1 exception requires a separate architectural decision and is not
 original-code restoration. No arbitrary target diff total replaces correctness.
 
 Every file-end report lists restored code units, remaining adaptations and

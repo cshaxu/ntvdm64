@@ -369,9 +369,21 @@ restoration scope in delivery evidence, not as a retained mirror exception.
   ending, final-newline and whitespace formatting before closure; do not leave
   a format-only difference as a mirror diff.  The evidence records the sweep
   and every intentionally retained non-format difference.
-- For a deleted original conditional branch body, retain the original
-  conditional boundary and replace its body solely with `#error`, never a
-  comment placeholder. The directive identifies the unsupported configuration.
+- **T501 S3 owner exception for src/non-mvdm only.** Keep the connected
+  ordered XP subset. Once all supported consumers are accounted for,
+  remove unused units, inactive arms and redundant condition wrappers
+  directly. Strip compensation `#line` and unsupported-arm placeholders.
+  Apply this instead of restoring unused units or maintaining diagnostic
+  padding, placeholder rejection or old line coordinates. Preserve meaningful
+  configuration choices, guards, real errors and any observable dependence
+  on line values. Record omissions and provenance separately. Deletion alone
+  does not authorize a behavior change. Actual XP-owned logic displaced
+  into compat may return to its original C1 owner. Count any locally authored
+  edits there. Do not move real service logic out solely for line or ratio
+  targets. Keep genuine host adaptations in their owning layer.
+- For deleted branch bodies in other mirrors, including mvdm-host,
+  retain the original conditional boundary and replace its body solely
+  with `#error`. The directive identifies the unsupported configuration.
   Conditional depth is local to each file: its outermost group is depth 1,
   regardless of which file includes it. Includes provide compilation context,
   not an additional level of conditional nesting.
@@ -401,8 +413,9 @@ restoration scope in delivery evidence, not as a retained mirror exception.
 - Each changed expression still has a local `DIVERGENCE:` explanation and
   README row identifying original purpose, reason and implementation. Deletions
   outside a conditional are not replaced by an unconditional `#error`.
-- If more than 50 percent of retained source/preprocessor/data lines differ,
-  the implementation is not a mirror file. Place it in the named adapter/ABI
+- Outside the C1 ownership exception above, if more than 50 percent of
+  retained source/preprocessor/data lines differ, the implementation is
+  not a mirror file. Place it in the named adapter/ABI
   family and retain only the smallest registered owner-local boundary.
 - If added semantics require more than three executable lines at an imported
   insertion point, place the body in the named adapter/ABI family.
