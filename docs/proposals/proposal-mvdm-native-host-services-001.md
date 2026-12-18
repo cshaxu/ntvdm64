@@ -1,6 +1,6 @@
 # Restore MVDM behavior through modern Windows services
 
-Queued first by owner direction. Admission belongs to [Current](../states/CURRENT.md).
+Admitted as M0 T501 for audit and design. See [Current](../states/CURRENT.md).
 The [audio investigation](../history/m0-t500-s18-closure.md) supplies
 initial controls. Recheck the actual product graph at admission.
 

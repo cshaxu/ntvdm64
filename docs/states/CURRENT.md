@@ -2,99 +2,122 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T500 S23 is closed by owner direction.
-[Final T500 disposition](../history/m0-t500-s23-closure.md).
-The next candidate awaits admission from [Queue](QUEUE.md).
+**Active: M0 T501 S1** — modern Windows services and non-MVDM reduction.
 
-## S1 Closure Record
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T501 S1, Ordinary. |
+| Admission And Approval | Owner admitted the queue head for audit and design only. |
+| Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
+| Original Owner Request | 准入队首的现代Windows原生能力复用与non-MVDM精简专项，先给我审计和设计方案。 |
+| Objective | Trace actual host dependencies and propose the smallest service boundaries preserving MVDM behavior. |
+| Non-goals | No implementation, imports, guest edits, runtime experiments or new ABI. |
+| Reference Baseline | e92e0e61b, product f7b31ed77. |
+| Files And ABI Surface | Documentation only. Inspect non-MVDM, MVDM host, Compat, libraries, build graphs and maps. |
+| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
+| Verification | Compare release inputs and consumers, prior experiments and unresolved contracts. Run documentation governance. |
+| Expected Markers | [Audit and design](../etc/evidence/t501-s1.md) with candidate order and rejection criteria. |
+| Asset Needs | Read existing local caches only. 60 minutes, 10 minutes without progress, no new build outputs. |
+| Reporting Requirements | Report mirror delta every round, including zero. |
+| Stop Conditions | Stop for owner review before experiments or product changes. |
+| Exit Criteria | Owner reviews the proposed boundaries and verification plan. |
+| Similar-Issue Sweep | Audio, RTL, USER, OLE, network, classification, tools and resources. |
+
+## T500 historical records
+
+[Final closure](../history/m0-t500-s23-closure.md).
+
+### S1 Closure Record
 
 [Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
 
-## S2 Closure Record
+### S2 Closure Record
 
 [Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
 
-## S3 Closure Record
+### S3 Closure Record
 
 [Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
 
-## S4 Closure Record
+### S4 Closure Record
 
 [Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
 
-## S5 Closure Record
+### S5 Closure Record
 
 [Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
 
-## S6 Closure Record
+### S6 Closure Record
 
 [Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
 
-## S7 Closure Record
+### S7 Closure Record
 
 [Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
 
-## S8 Closure Record
+### S8 Closure Record
 
 [Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
 
-## S9 Closure Record
+### S9 Closure Record
 
 [Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
 
-## S10 Closure Record
+### S10 Closure Record
 
 [Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
 
-## S11 Closure Record
+### S11 Closure Record
 
 [Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
 
-## S12 Closure Record
+### S12 Closure Record
 
 [Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
 
-## S13 Closure Record
+### S13 Closure Record
 
 [Evidence](../etc/evidence/t500-s13.md).
 
-## S14 Closure Record
+### S14 Closure Record
 
 [Evidence](../etc/evidence/t500-s14.md).
 
-## S15 Closure Record
+### S15 Closure Record
 
 [Prior baseline](../etc/evidence/t500-s14.md) and [closure](../history/m0-t500-s15-closure.md).
 
-## S16 Closure Record
+### S16 Closure Record
 
 [Evidence](../etc/evidence/t500-s16.md).
 
-## S17 Closure Record
+### S17 Closure Record
 
 [Evidence](../etc/evidence/t500-s17.md).
 
-## S18 Closure Record
+### S18 Closure Record
 
 [Prior baseline](../etc/evidence/t500-s17.md) and [closure](../history/m0-t500-s18-closure.md).
 
-## S19 Closure Record
+### S19 Closure Record
 
 [Evidence](../etc/evidence/t500-s19.md).
 
-## S20 Closure Record
+### S20 Closure Record
 
 [Evidence](../etc/evidence/t500-s20.md).
 
-## S21 Closure Record
+### S21 Closure Record
 
 [Evidence](../etc/evidence/t500-s21.md).
 
-## S22 Closure Record
+### S22 Closure Record
 
 [Evidence](../etc/evidence/t500-s22.md).
 
-## S23 Closure Record
+### S23 Closure Record
 
 [Final mapping and export review](../etc/evidence/t500-s23.md#p14-through-p19).
 [Owner closure](../history/m0-t500-s23-closure.md).
