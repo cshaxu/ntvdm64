@@ -6,21 +6,6 @@
 extern PLFN_SEARCH_HANDLE_ENTRY dempLFNGetHandleEntry(USHORT);
 extern BOOL dempLFNMatchFile(PWIN32_FIND_DATAW, USHORT, USHORT);
 extern DWORD dempLFNFindNextFile(HANDLE, PWIN32_FIND_DATAW, USHORT, USHORT);
-extern VOID dempLFNFreeHandleEntry(PLFN_SEARCH_HANDLE_ENTRY);
-extern BOOL demWOWLFNCloseSearchHandle(USHORT);
-
-/* Label searches own an ordinary DEM entry, but no native directory cursor. */
-BOOL __cdecl ntvdm_lfn_search_close(USHORT handle)
-{
-    PLFN_SEARCH_HANDLE_ENTRY entry=dempLFNGetHandleEntry(handle);
-    if(!entry)return FALSE;
-    if(entry->hFindHandle==INVALID_HANDLE_VALUE &&
-       entry->wMustMatchAttributes==8 && entry->wSearchAttributes==8) {
-        dempLFNFreeHandleEntry(entry);
-        return TRUE;
-    }
-    return demWOWLFNCloseSearchHandle(handle);
-}
 
 DWORD __cdecl ntvdm_lfn_search_result(USHORT handle, USHORT attributes,
                                      BOOL first, PWIN32_FIND_DATAW data)

@@ -6,7 +6,7 @@
   "sources": [
     {
       "path": "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
-      "sha256": "8B409549BB844F3A724C20BAFB4D617A4B35974C61400A3756C157B567235DC9"
+      "sha256": "2DC2E995A46FA526ACE418C473592EDEC609DEBF9E71BFEA78217FE1F47DE083"
     },
     {
       "path": "src/addon/win9x-drv/w9xlfn/dll/request.h",
@@ -14,6 +14,10 @@
     }
   ],
   "readOnlyContractReferences": [
+    {
+      "path": "src/mvdm-host/dos/dem/demlfn.h",
+      "sha256": "C76518C83F6D0B9D97D4C6E4808C08CDFD1A0E1660B185576BB6D302ABDF78EE"
+    },
     {
       "path": "src/mvdm-host/dos/dem/demlfn.c",
       "sha256": "08e14ebd50ccf560667443abd9e31f5f4c9051d906ee947905a1209f54be4548"

@@ -105,15 +105,6 @@ ULONG __cdecl demWOWLFNAllocateSearchHandle(HANDLE search)
     CHECK(!search_owned);
     search_owned=TRUE;search_associated=search;return 0x4001;
 }
-HANDLE __cdecl demWOWLFNGetSearchHandle(USHORT handle)
-{return handle==0x4001?search_associated:INVALID_HANDLE_VALUE;}
-BOOL __cdecl demWOWLFNCloseSearchHandle(USHORT handle)
-{
-    HANDLE search=demWOWLFNGetSearchHandle(handle);
-    if(search==INVALID_HANDLE_VALUE)return FALSE;
-    search_owned=FALSE;search_associated=INVALID_HANDLE_VALUE;
-    return FindClose(search);
-}
 /* Actual DEM entry shape and original filter providers, plus the production
  * VDD binding. Only table storage/PSP selection are test-owned here. */
 #pragma warning(push)
@@ -135,6 +126,16 @@ static PLFN_SEARCH_HANDLE_ENTRY dempLFNGetHandleEntry(USHORT handle)
 static VOID dempLFNFreeHandleEntry(PLFN_SEARCH_HANDLE_ENTRY entry)
 {CHECK(entry==&search_entry && search_owned);search_owned=FALSE;search_associated=INVALID_HANDLE_VALUE;}
 #include "lfn-search-binding.inc"
+#include "demLFNFindClose.inc"
+ULONG __cdecl demWOWLFNEntry(PVOID input)
+{
+    DEMUSERFRAME *frame=input;
+    DWORD status;
+    CHECK(frame->User_AX==0x71a1);
+    status=demLFNFindClose(frame->User_BX);
+    frame->User_ProtMode_F=(USHORT)((LONG)status<0);
+    return frame->User_ProtMode_F ? ERROR_INVALID_HANDLE : status;
+}
 
 /* Worker path-service stand-in: native APIs test marshaling and mapped names.
  * Original DEM path/SUBST behavior is exercised by the real guest gate. */

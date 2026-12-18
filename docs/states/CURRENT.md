@@ -2,11 +2,125 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T500 S22 is closed. T500 remains open.
-[Unified host delivery](../etc/evidence/t500-s22.md) and [Full results](../etc/evidence/t500-s22-results.json).
-S23 remains pending and unapproved.
+**Active: M0 T500 S23** — seven temporary storage exports.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T500 S23, Ordinary. |
+| Admission And Approval | Owner approved parallel investigation and implementation and, after isolated validation, backup and replacement of W9XLFN.DLL only in W95C, W98C and WMEC before host publication. No new exception approved. |
+| Candidate Proposal | [System review](../proposals/proposal-whole-system-architecture-performance-001.md), [original T500 proposal](../history/m0-t500-proposal-host-addon-guest-coupling-001.md) and [inventory](../etc/evidence/t500-reopened.md#s9). |
+| Original Owner Request | 正确复用已有能力或直接接入现代宿主能力，彻底消除这些自主创造的接口。 |
+| Objective | Remove 313, 314, 317–320 and 322 by reusing existing guest or host services. Audit callers and providers in parallel. |
+| Non-goals | No substitute private ABI, duplicate state, or implicit authorization to retain exceptions. |
+| Reference Baseline | 90fd42edc, S22 delivery. |
+| Files And ABI Surface | NTVDM export list, mapped filesystem and DEM LFN providers, W9XFAT and W9XLFN. |
+| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
+| Verification | Cross-check nine lookups, state owners and alternatives. Documentation governance for admission. Require affected storage, LFN, mapping and lifetime checks and Large for any subsequent host repair. |
+| Expected Markers | Seven decisions with caller, semantics and equivalence risks. |
+| Asset Needs | S23 owns build/t500-s23 and build/delivery-t500-s23-* with managed test copies. 90 min, 10 GiB, 10 min without progress. |
+| Reporting Requirements | Distinguish actual dependencies from proposed changes. |
+| Stop Conditions | Pause on a required new exception, unsafe mapping, lost semantics or budget exhaustion. |
+| Exit Criteria | Owner disposition and applicable implementation and validation evidence. |
+| Similar-Issue Sweep | Shared mappings, Unicode, volume labels, PSP and VM isolation. |
+
+S23 first delivery. [319 removed and six remaining decisions](../etc/evidence/t500-s23.md).
+[Isolated and Large results](../etc/evidence/t500-s23-results.json).
+313, 314, 317, 318, 320 and 322 remain temporary and unapproved.
+
+## S1 Closure Record
+
+[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
+
+## S2 Closure Record
+
+[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
+
+## S3 Closure Record
+
+[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
+
+## S4 Closure Record
+
+[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
+
+## S5 Closure Record
+
+[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
+
+## S6 Closure Record
+
+[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
+
+## S7 Closure Record
+
+[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
+
+## S8 Closure Record
+
+[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
+
+## S9 Closure Record
+
+[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
+
+## S10 Closure Record
+
+[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
+
+## S11 Closure Record
+
+[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
+
+## S12 Closure Record
+
+[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
+
+## S13 Closure Record
+
+[Evidence](../etc/evidence/t500-s13.md).
+
+## S14 Closure Record
+
+[Evidence](../etc/evidence/t500-s14.md).
+
+## S15 Closure Record
+
+[Prior baseline](../etc/evidence/t500-s14.md) and [closure](../history/m0-t500-s15-closure.md).
+
+## S16 Closure Record
+
+[Evidence](../etc/evidence/t500-s16.md).
+
+## S17 Closure Record
+
+[Evidence](../etc/evidence/t500-s17.md).
+
+## S18 Closure Record
+
+[Prior baseline](../etc/evidence/t500-s17.md) and [closure](../history/m0-t500-s18-closure.md).
+
+## S19 Closure Record
+
+[Evidence](../etc/evidence/t500-s19.md).
+
+## S20 Closure Record
+
+[Evidence](../etc/evidence/t500-s20.md).
+
+## S21 Closure Record
+
+[Evidence](../etc/evidence/t500-s21.md).
+
+## S22 Closure Record
+
+[Evidence](../etc/evidence/t500-s22.md).
 
 ## Prior work
+
+T500 S22 is closed. T500 remains open.
+[Unified host delivery](../etc/evidence/t500-s22.md) and [Full results](../etc/evidence/t500-s22-results.json).
 
 T500 S21 is closed.
 [Multitask review and completion wake repair](../etc/evidence/t500-s21.md)
@@ -20,7 +134,7 @@ T500 S19 is closed.
 [DOS drive isolation and COMMAND re-entry](../etc/evidence/t500-s19.md)
 and [verification](../etc/evidence/t500-s19-results.json) cover the two-VM
 directory failure and Win95 editor saves. Historical timeouts remain
-unattributed. S23 disposition of seven temporary exports remains pending and unapproved.
+unattributed. S23 is reviewing the seven temporary exports.
 Retain the SP3 redirector on IRQ 3.
 
 [T500 S18 closed](../history/m0-t500-s18-closure.md)

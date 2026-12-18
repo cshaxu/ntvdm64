@@ -154,6 +154,10 @@ algorithm, handle registry or mapping implementation is introduced.
 Volume-label-only searches (WinMe CX=0008 and DEM CX=0808) query the mapped directory handle and use
 native RtlIsNameInExpression matching. Their original DEM entry has no native
 cursor; FindNext reports EOF and close/PSP cleanup releases the ordinary entry.
+Close uses the XP demWOWLFNEntry 71A1 service with BX and the returned
+carry flag. This operation needs no guest pointer. The XP DEM owner checks
+the PSP, closes an existing cursor and frees the entry in either case.
+Pair the DLL with the worker before withdrawing the old ordinal 319.
 No label state or second search table is allocated. Labels follow the existing
 mapped filesystem's volume-information policy; no private FAT label is invented.
 

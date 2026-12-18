@@ -33,8 +33,7 @@ target_link_options(w9xlfn-contract PRIVATE
   /EXPORT:VDDAllocateDosHandle
   /EXPORT:VDDAssociateNtHandle
   /EXPORT:compat_fs_FindFirstFileW=_compat_fs_FindFirstFileW@8
-  /EXPORT:demWOWLFNAllocateSearchHandle /EXPORT:demWOWLFNGetSearchHandle
-  /EXPORT:demWOWLFNCloseSearchHandle)
+  /EXPORT:demWOWLFNAllocateSearchHandle /EXPORT:demWOWLFNEntry)
 
 add_executable(w9xlfn-load-failure EXCLUDE_FROM_ALL
   "${NTVDM_REPO}/test/integration/lfncmp95/vdd-load-failure.c")
@@ -62,7 +61,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dem-time-original.inc" CONTENT "${tim
 target_include_directories(w9xlfn-contract PRIVATE "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src")
 
 # Test the real search boundary against the original matching/next providers.
-foreach(function IN ITEMS dempLFNMatchFile dempLFNFindNextFile demLFNFileTimeControl dempUseUTCTimeByHandle)
+foreach(function IN ITEMS dempLFNMatchFile dempLFNFindNextFile demLFNFindClose demLFNFileTimeControl dempUseUTCTimeByHandle)
   string(FIND "${time_text}" "\n${function}(" begin)
   math(EXPR begin "${begin}+1")
   string(SUBSTRING "${time_text}" ${begin} -1 body)
@@ -76,6 +75,17 @@ foreach(function IN ITEMS dempLFNMatchFile dempLFNFindNextFile demLFNFileTimeCon
   file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/${function}.inc" CONTENT "${result_type}\n${body}\n" @ONLY)
 endforeach()
 file(READ "${NTVDM_REPO}/src/mvdm-host/dos/dem/demlfn.h" search_header)
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NTVDM_REPO}/src/mvdm-host/dos/dem/demlfn.h")
+string(FIND "${search_header}" "#define DECLARE_WORDREG(Name)" begin)
+string(FIND "${search_header}" "} DEMUSERFRAME;" end)
+if(begin LESS 0 OR end LESS begin)
+  message(FATAL_ERROR "Missing XP DEM user frame")
+endif()
+string(LENGTH "} DEMUSERFRAME;" suffix)
+math(EXPR count "${end}+${suffix}-${begin}")
+string(SUBSTRING "${search_header}" ${begin} ${count} frame)
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dem-user-frame.inc"
+  CONTENT "#pragma pack(push,1)\n${frame}\n#pragma pack(pop)\n#undef DECLARE_WORDREG\n" @ONLY)
 string(FIND "${search_header}" "typedef struct tagLFNFindHandleTableEntry" begin)
 string(SUBSTRING "${search_header}" ${begin} -1 body)
 string(FIND "${body}" "LFN_SEARCH_HANDLE_ENTRY, *PLFN_SEARCH_HANDLE_ENTRY;" end)
@@ -86,7 +96,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dem-search-entry.inc" CONTENT "${body
 set(search_binding "${NTVDM_REPO}/src/ntvdm-exe/vdd/lfn.c")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${search_binding}")
 file(READ "${search_binding}" body)
-string(FIND "${body}" "BOOL __cdecl ntvdm_lfn_search_close" begin)
+string(FIND "${body}" "DWORD __cdecl ntvdm_lfn_search_result" begin)
 string(SUBSTRING "${body}" ${begin} -1 body)
 string(FIND "${body}" "\nextern NTSTATUS dempGetFullPathName" end)
 string(SUBSTRING "${body}" 0 ${end} body)
@@ -106,7 +116,6 @@ target_link_options(w9xlfn-contract PRIVATE /EXPORT:ntvdm_lfn_path)
 
 
 target_link_libraries(w9xlfn-vdd PRIVATE ntdll)
-target_link_options(w9xlfn-contract PRIVATE /EXPORT:ntvdm_lfn_search_close)
 target_link_options(w9xlfn-contract PRIVATE /EXPORT:ntvdm_lfn_directory)
 
 file(READ "${search_binding}" body)

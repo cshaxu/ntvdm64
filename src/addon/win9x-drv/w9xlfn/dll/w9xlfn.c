@@ -8,6 +8,10 @@
 #include <stddef.h>
 #include "request.h"
 #include "dem-local.h"
+#pragma warning(push)
+#pragma warning(disable:4201) /* Original DEM register unions. */
+#include "dem-user-frame.inc"
+#pragma warning(pop)
 typedef WORD (WINAPI *GET16)(void);
 typedef void (__cdecl *SETCF)(ULONG);
 typedef void (WINAPI *SETAX)(USHORT);
@@ -25,10 +29,21 @@ static ALLOCATE allocate_dos;
 static ASSOCIATE associate_dos;
 typedef HANDLE (WINAPI *FIND)(LPCWSTR, LPWIN32_FIND_DATAW);
 typedef ULONG (__cdecl *SEARCH_ALLOCATE)(HANDLE);
-typedef BOOL (__cdecl *SEARCH_CLOSE)(USHORT);
+typedef ULONG (__cdecl *LFN_ENTRY)(PVOID);
 static FIND find_guest;
 static SEARCH_ALLOCATE allocate_search;
-static SEARCH_CLOSE close_search;
+static LFN_ENTRY lfn_entry;
+
+/* XP 71A1 takes only BX. DEM validates the PSP and also owns label-only
+ * searches without a Win32 cursor. The returned carry flag reports failure. */
+static BOOL close_search(USHORT handle)
+{
+    DEMUSERFRAME frame = {0};
+    frame.User_AX = 0x71a1;
+    frame.User_BX = handle;
+    lfn_entry(&frame);
+    return !(frame.User_ProtMode_F & 1);
+}
 typedef DWORD (__cdecl *SEARCH_RESULT)(USHORT, USHORT, BOOL, PWIN32_FIND_DATAW);
 static SEARCH_RESULT search_result;
 typedef DWORD (__cdecl *QUERY_PATH)(LPCWSTR,LPWSTR,USHORT,USHORT);
@@ -903,12 +918,12 @@ static BOOL bind_worker(void)
     associate_dos = (ASSOCIATE)GetProcAddress(worker, "VDDAssociateNtHandle");
     find_guest = (FIND)GetProcAddress(worker, "compat_fs_FindFirstFileW");
     allocate_search = (SEARCH_ALLOCATE)GetProcAddress(worker, "demWOWLFNAllocateSearchHandle");
-    close_search = (SEARCH_CLOSE)GetProcAddress(worker, "ntvdm_lfn_search_close");
+    lfn_entry = (LFN_ENTRY)GetProcAddress(worker, "demWOWLFNEntry");
     search_result = (SEARCH_RESULT)GetProcAddress(worker, "ntvdm_lfn_search_result");
     query_path = (QUERY_PATH)GetProcAddress(worker, "ntvdm_lfn_path");
     directory_guest = (DIRECTORY)GetProcAddress(worker, "ntvdm_lfn_directory");
     subst_guest = (SUBST)GetProcAddress(worker, "ntvdm_lfn_subst");
-    ready = subst_guest && directory_guest && query_path && search_result && find_guest && allocate_search && close_search && get_ds && get_si && set_cf && set_ax && map_guest && open_guest &&
+    ready = subst_guest && directory_guest && query_path && search_result && find_guest && allocate_search && lfn_entry && get_ds && get_si && set_cf && set_ax && map_guest && open_guest &&
             allocate_dos && associate_dos;
     return ready;
 }

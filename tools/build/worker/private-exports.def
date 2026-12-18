@@ -146,6 +146,5 @@ compat_fs_CreateFileW=_compat_fs_CreateFileW@28
 
 ntvdm_lfn_search_result
 ntvdm_lfn_path
-ntvdm_lfn_search_close
 ntvdm_lfn_directory
 ntvdm_lfn_subst
