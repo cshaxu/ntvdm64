@@ -366,7 +366,6 @@ format_find_data:
  cmp eax,1
  ja .bad
  mov [output_charset],eax
- mov dword [conversion_flags],0
  mov edi,[path_buffer]
  xor eax,eax
  mov ecx,80

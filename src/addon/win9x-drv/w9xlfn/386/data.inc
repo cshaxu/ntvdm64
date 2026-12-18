@@ -13,6 +13,7 @@ old21cs dw 0
 old21ip dd 0
 previous_pm dd 0
 path_buffer dd 0
+cwd_offset dd 0
 stats:
  dd 314e464ch
 ready dd 0
@@ -43,6 +44,7 @@ output_charset dd 0
 conversion_flags dd 0
 force_oem dd 0
 request_mutex dd 0
+dos_original dd 0
 
 %ifdef LFNCMP95_TEST_GATE
 test_armed dd 0

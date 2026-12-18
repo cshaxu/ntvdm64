@@ -7,4 +7,4 @@ prior:
  ret
 segment _LDATA
 dd jft_dos_exit,jft_entry,jft_previous_int,prior
-dd initialize,ready,jft_instance
+dd initialize,ready,jft_instance,dos_original

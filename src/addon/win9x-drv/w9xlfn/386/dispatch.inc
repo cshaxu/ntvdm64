@@ -232,23 +232,118 @@ accept_classic:
  je path_output
  jmp invoke_lfn
 resolve_cwd:
- cmp dword [operation],7
- jne invoke_lfn
+ cmp dword [operation],15       ; 71A8 takes one component.
+ je invoke_vdd
+ call prepare_modern
+ jc request_error
+invoke_lfn:
+ mov edi,[path_buffer]
+ mov eax,[operation]
+ cmp eax,7
+ je .translate
+ cmp eax,14
+ je .cwd
+ cmp eax,13
+ je .input
+ cmp eax,16
+ jne invoke_vdd
+ cmp byte [ebp+11h],0
+ jne .dos
+.input:
+ lea esi,[edi+1048]
+ movzx ecx,word [edi+1040]
+ shl ecx,1
+ mov edx,260
+ mov dword [output_charset],1
+ call unicode_output
+ jc request_error
+ test edx,1
+ jnz bad_pointer
+ mov [edi+1040],ax             ; OEM byte count for DEM's CDS limit.
+.dos:
+ call dispatch_dos
+ test eax,eax
+ jnz provider_failure
+ mov word [ebp+1ch],0
+ vmm_call 1
+ mov edx,[cwd_offset]
+ mov edi,[path_buffer]
+ cmp dword [operation],13
+ jne .subst
+ movzx ecx,word [edi+1048]
+ and ecx,0dfh
+ sub ecx,'A'-1
+ cmp ecx,26
+ ja request_success
+ btr [ebx+edx],ecx
+ cmp word [edi+1040],67         ; MAXIMUM_VDM_CURRENT_DIR + drive root.
+ jbe request_success
+ bts [ebx+edx],ecx
+ jmp request_success
+.subst:
+ cmp byte [ebp+11h],2
+ je .query
+ movzx ecx,byte [ebp+10h]
+ btr [ebx+edx],ecx
+ jmp request_success
+.query:
+ mov dword [path_index],0
+ mov dword [force_oem],1
+ call encode_path
+ jc request_error
+ jmp .expand
+.cwd:
+ ; Expand X:. (or . for the current drive) using the VM's DOS cwd.
+ movzx eax,byte [ebp+14h]
+ test eax,eax
+ jz .default
+ cmp eax,26
+ ja .invalid_drive
+ add ax,'A'-1
+ mov [edi+1048],ax
+ mov word [edi+1050],':'
+ mov word [edi+1052],'.'
+ mov word [edi+1040],3
+ jmp .expand
+.invalid_drive:
+ mov eax,15
+ jmp request_error
+.default:
+ mov word [edi+1048],'.'
+ mov word [edi+1040],1
+.expand:
  call path_cwd
  jc request_error
  mov edi,[path_buffer]
  mov word [edi+1028],7
-invoke_lfn:
+ mov word [edi+1030],8002h
+ jmp invoke_vdd
+.translate:
+ ; The resolved path is already absolute. DOS supplies just the
+ ; optional replacement drive prefix. Keep the original 7160 mode.
+ mov word [edi+1568],0
+ mov word [edi+1572],0
+ cmp word [edi+1050],':'
+ jne invoke_vdd
+ call path_cwd
+ jc request_error
+ test word [edi+1030],8000h
+ jnz invoke_vdd
+ call dispatch_dos
+ test eax,eax
+ jz .prefix
+ cmp word [ebp+1ch],137         ; ERROR_NOT_SUBSTED
+ je invoke_vdd
+ jmp provider_failure
+.prefix:
+ mov esi,[path_buffer]
+ call decode_dos_path
+ jc request_error
+invoke_vdd:
  call dispatch_request
  test eax,eax
  jnz provider_failure
  mov eax,[operation]
- cmp eax,16
- jne .not_subst_output
- cmp byte [ebp+11h],2
- je path_output
- jmp request_success
-.not_subst_output:
  cmp eax,4
  je return_attributes
  cmp eax,7
@@ -256,6 +351,8 @@ invoke_lfn:
  cmp eax,14
  je path_output
  cmp eax,15
+ je path_output
+ cmp eax,16
  je path_output
  cmp eax,8
  je search_output
@@ -335,6 +432,12 @@ path_output:
  movzx ecx,word [esi+1568]
  shl ecx,1
  add esi,1572
+ cmp dword [operation],14
+ jne .convert
+ sub ecx,6                      ; 7147 omits the X:\ prefix.
+ jc bad_pointer
+ add esi,6
+.convert:
  mov edi,[path_buffer]
  mov edx,260
  call unicode_output

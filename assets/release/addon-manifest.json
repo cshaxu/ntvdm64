@@ -64,7 +64,7 @@
     },
     {
       "name" : "lfn.asm",
-      "sha256" : "FA23A51156F263466F661CDFD235261F24E18F3D0A5564E51F2E6F97C80898E8"
+      "sha256" : "C062C9C1CBD732052EDDA268710099DC3D74D6A34CFD55D7536A63304A007DA0"
     },
     {
       "name" : "jft.asm",
@@ -252,7 +252,7 @@
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/386/startup.inc",
-      "sha256" : "dfeb86f5095a43dd6dfa5c0fcb1d381d6be3f6a3ca39d86c47f74628b02cdcd9"
+      "sha256" : "8b0037a6822316217d8336c942ec7e76e9fc97917193d92171064ae49da3a164"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/386/routing.inc",
@@ -260,11 +260,11 @@
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/386/dispatch.inc",
-      "sha256" : "3d9aaf1afaf54d31ba3e8b4018e78bfc658e075ec424e40d114d82980328c577"
+      "sha256" : "acac2955d633a98be12660466bae7c4539ca1e2aeed87e47adcec053271b9ab3"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/386/classic.inc",
-      "sha256" : "01326f6bb1d24b5783499c857e01bff5838bfb64247fa9be296d4c4f661ab610"
+      "sha256" : "4cfc358d6a2c2cd2759a4462930032037b08f731d92f074a0825f829c082b5f2"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/386/dos-io.inc",
@@ -272,11 +272,11 @@
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/386/request.inc",
-      "sha256" : "c52eddda4c715852343ccbf4850662b588a23d8b7cce870926f74e29b6397a72"
+      "sha256" : "1f4e30e2fe56188d2dc2fd7e8d68ba3f67ed90c0034dc38bf4dbb61de8ecdbba"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/386/client.inc",
-      "sha256" : "0e4ebc1737200dccb4837827dac7714dbb5d0e60d43dfe6d357f620fc5d7e83c"
+      "sha256" : "d05ca96400cd915e3a7fa9a419a744f3cde7bb3d18765d04fe06103cd8620889"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/386/ioctl.inc",
@@ -288,7 +288,7 @@
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/386/data.inc",
-      "sha256" : "7c568ba858a176fc5646cf7c2fe59187d38302c34b743ff4b7e2fe83fd4ca502"
+      "sha256" : "8ce74fd4a2d3ec23828e411cf1ed30124f9a09c1d31a6e29844c78e2ddced3c1"
     },
     {
       "path" : "tools/build/addon/LfnSources.cmake",
@@ -315,7 +315,7 @@
     }
   ]
 ,
-"sha256":"443D6C3B70F8B904F1D3748CD36C68A6D1A236A37D625401E376FED37C60B21D"}
+"sha256":"8E41C15D6CD736126AD0455A9A2FAB89D79ABAF17C6CCBDDBECB6A2FE94E4C27"}
 ,
 {
   "acceptance" : "candidate",
@@ -323,7 +323,7 @@
   "file" : "W9XLFN.DLL",
   "id" : "w9xlfn-vdd",
   "source" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
-  "sourceSha256" : "236964BF1B7AC69ACDBECEA005CADC029862DC2A2A1017E7F2E7F57A75DEF3E8",
+  "sourceSha256" : "F488ED3BA427EA8F076A8BCD5769DF0FECC9DB7F4F9E34A840FCE2BD2CD90E47",
   "sources" :
   [
     {
@@ -352,7 +352,7 @@
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
-      "sha256" : "236964bf1b7ac69acdbecea005cadc029862dc2a2a1017e7f2e7f57a75def3e8"
+      "sha256" : "f488ed3ba427ea8f076a8bcd5769df0fecc9db7f4f9e34a840fce2bd2cd90e47"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/request.h",
@@ -360,7 +360,7 @@
     },
     {
       "path" : "tools/build/addon/w9xlfn/CMakeLists.txt",
-      "sha256" : "309d1dddce16481a74eb03b7003e49cc29658fbe98181f7449f7e69292e09ff9"
+      "sha256" : "2da2d37f7e76c7a036a7c519504217c821c7aa9981ae7a2e33d8fcfdf16cede1"
     },
     {
       "path" : "tools/build/addon/w9xlfn/build.cmd",
@@ -383,7 +383,7 @@
     }
   ]
 ,
-"sha256":"BAB1741313AB5768CED7EFFDE8FB5575A7E1F317BECB241F16982AF78F41ADC0"}
+"sha256":"0BACBFEE714E3B9BBF8300ED622530D6C294033830A6753BD53D762131030860"}
 ,
 {
   "acceptance" : "candidate",

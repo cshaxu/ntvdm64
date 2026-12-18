@@ -25,31 +25,36 @@ static SETCF set_cf;
 static SETAX set_ax;
 static MAP map_guest;
 static OPENOEM open_oem;
+typedef DWORD (WINAPI *GETENV_OEM)(LPSTR,LPSTR,DWORD);
+static GETENV_OEM drive_environment;
 static ALLOCATE allocate_dos;
 static ASSOCIATE associate_dos;
 typedef ULONG (__cdecl *SEARCH_ALLOCATE)(HANDLE);
 typedef ULONG (__cdecl *LFN_ENTRY)(PVOID);
 static SEARCH_ALLOCATE allocate_search;
+typedef HANDLE (__cdecl *SEARCH_GET)(USHORT);
+static SEARCH_GET get_search;
+
+/* XP 303 clears both filter masks. Keep only the request attributes and
+ * a borrowed identity for each possible DEM slot. No cursor ownership.
+ * A DOS exit may bypass 71A1, so always validate with 306 and overwrite
+ * on allocation. The VxD serializes requests. */
+enum { SEARCH_TAG = 0x4000 };
+static struct { HANDLE cursor; WORD attributes; } filters[SEARCH_TAG];
 static LFN_ENTRY lfn_entry;
 
-/* XP 71A1 takes only BX. DEM validates the PSP and also owns label-only
- * searches without a Win32 cursor. The returned carry flag reports failure. */
+/* XP 71A1 takes only BX. DEM checks the PSP and closes the cursor. */
 static BOOL close_search(USHORT handle)
 {
     DEMUSERFRAME frame = {0};
     frame.User_AX = 0x71a1;
     frame.User_BX = handle;
     lfn_entry(&frame);
-    return !(frame.User_ProtMode_F & 1);
+    if (frame.User_ProtMode_F & 1) return FALSE;
+    if ((USHORT)(handle-SEARCH_TAG)<SEARCH_TAG)
+        filters[handle-SEARCH_TAG].cursor=NULL;
+    return TRUE;
 }
-typedef DWORD (__cdecl *SEARCH_RESULT)(USHORT, USHORT, BOOL, PWIN32_FIND_DATAW);
-static SEARCH_RESULT search_result;
-typedef DWORD (__cdecl *QUERY_PATH)(LPCWSTR,LPWSTR,USHORT,USHORT);
-static QUERY_PATH query_path;
-typedef DWORD (__cdecl *DIRECTORY)(USHORT,LPCWSTR,LPWSTR,USHORT);
-static DIRECTORY directory_guest;
-typedef DWORD (__cdecl *SUBST)(USHORT,USHORT,LPWSTR,USHORT);
-static SUBST subst_guest;
 static BOOL ready;
 __declspec(dllimport) BOOLEAN NTAPI RtlIsNameInExpression(PUNICODE_STRING,PUNICODE_STRING,BOOLEAN,PWCH);
 __declspec(dllimport) WCHAR NTAPI RtlUpcaseUnicodeChar(WCHAR);
@@ -57,7 +62,8 @@ typedef char request_size_is_1156[sizeof(LFN_REQUEST) == 1156 ? 1 : -1];
 
 static BOOL valid_request(const LFN_REQUEST *r)
 {
-    return r->size == sizeof(*r) && r->version == LFN_VERSION && !r->reserved;
+    return r->size == sizeof(*r) && r->version == LFN_VERSION &&
+        (!r->reserved || (r->reserved==1 && (r->operation==7 || r->operation==18) && !r->second_chars));
 }
 
 static BOOL valid_path(const uint16_t *path, WORD chars)
@@ -114,16 +120,15 @@ static DWORD mapped_path(LPCWSTR input, MAPPED_PATH *path)
     WCHAR *guest = path->guest, *host = path->host;
     char drive[] = "A:\\";
     HANDLE root;
-    DWORD length, status, error = 0;
+    DWORD length, error = 0;
     const DWORD capacity = PATH_CAPACITY;
-    status = query_path(input, guest, (USHORT)capacity, 0x8000);
-    if (status) return native_error((NTSTATUS)status);
-    /* Mapped contexts reject UNC in the resolver. An unmapped UNC name
-     * already belongs to Windows and has no DOS drive to open. */
-    if (!wcsncmp(guest, L"\\\\", 2)) {
-        wcscpy_s(host, capacity, guest);
-        return 0;
-    }
+    /* The SYS callback supplies the guest cwd. Resolve dot components
+     * before joining a mapped root, never against the host process cwd. */
+    if (!input[0] || input[1]!=L':' || (input[2]!=L'\\' && input[2]!=L'/'))
+        return ERROR_BAD_PATHNAME;
+    length = GetFullPathNameW(input, capacity, guest, NULL);
+    if (!length) return GetLastError();
+    if (length >= capacity) return ERROR_FILENAME_EXCED_RANGE;
     if (!((guest[0] >= L'A' && guest[0] <= L'Z') ||
           (guest[0] >= L'a' && guest[0] <= L'z')) || guest[1] != L':' || guest[2] != L'\\') {
         return ERROR_BAD_PATHNAME;
@@ -411,22 +416,6 @@ static DWORD compressed_size(LFN_REQUEST *r,HANDLE file)
     return 0;
 }
 
-/* Only searches spanning guest calls need a PSP-owned cursor. */
-static DWORD open_search(LPCWSTR path,WORD attributes,WIN32_FIND_DATAW *found,WORD *handle)
-{
-    HANDLE native=find_guest(path,found);
-    ULONG dos;
-    DWORD status;
-    *handle=0;
-    if(native==INVALID_HANDLE_VALUE)return GetLastError();
-    dos=allocate_search(native);
-    if(dos==(ULONG)-1) {FindClose(native);return ERROR_NOT_ENOUGH_MEMORY;}
-    status=search_result((WORD)dos,attributes,TRUE,found);
-    if(status) {close_search((WORD)dos);return native_error((NTSTATUS)status);}
-    *handle=(WORD)dos;
-    return 0;
-}
-
 /* Delete the mapped file itself, including a reparse point. Omit backup
  * semantics so the file operation cannot remove a directory. */
 static DWORD delete_file(LPCWSTR path)
@@ -700,14 +689,52 @@ static DWORD namespace_request(LFN_REQUEST *r)
     return error;
 }
 
-/* GetShortPathName may succeed with unchanged long components on volumes
- * without automatic 8.3 creation. Only DOS short-path consumers need a
- * persistent alias. Work below the guest drive root, never on host prefixes. */
+/* Transform both paths so a long or non-OEM host prefix never leaks into
+ * the guest spelling. Only the selected DOS drive supplies the root. */
+static DWORD translate_path(LPCWSTR input, LPWSTR output, WORD mode)
+{
+    MAPPED_PATH *path;
+    DWORD error,n,m;
+    size_t root;
+    WCHAR separator;
+    DWORD (WINAPI *convert)(LPCWSTR,LPWSTR,DWORD);
+    if (!(mode&255)) {
+        n=GetFullPathNameW(input,LFN_PATH_CHARS,output,NULL);
+        if(!n)return GetLastError();
+        return n<LFN_PATH_CHARS?0:ERROR_FILENAME_EXCED_RANGE;
+    }
+    path=HeapAlloc(GetProcessHeap(),0,sizeof(*path));
+    if(!path)return ERROR_NOT_ENOUGH_MEMORY;
+    error=mapped_path(input,path);
+    if(error)goto done;
+    convert=(mode&255)==1?GetShortPathNameW:GetLongPathNameW;
+    root=wcslen(path->host)-(wcslen(path->guest)-3);
+    separator=path->host[root];
+    path->host[root]=0;
+    m=convert(path->host,path->guest,PATH_CAPACITY);
+    path->host[root]=separator;
+    if(!m){error=GetLastError();goto done;}
+    if(m>=PATH_CAPACITY){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
+    n=convert(path->host,path->host,PATH_CAPACITY);
+    if(!n){error=GetLastError();goto done;}
+    if(n>=PATH_CAPACITY){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
+    if(n<m || path->guest[m-1]!=L'\\' || _wcsnicmp(path->host,path->guest,m)){
+        error=ERROR_BAD_PATHNAME;goto done;
+    }
+    if(n-m+3>=LFN_PATH_CHARS){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
+    memcpy(output,input,3*sizeof(WCHAR));
+    wcscpy_s(output+3,LFN_PATH_CHARS-3,path->host+m);
+done:
+    HeapFree(GetProcessHeap(),0,path);
+    return error;
+}
+
+/* Persist missing aliases only below the guest root. */
 static DWORD dos_path(LPCWSTR input,LPWSTR output,WORD mode)
 {
     WCHAR path[LFN_PATH_CHARS],leaf[LFN_PATH_CHARS],alias[14];
-    DWORD status=query_path(input,output,LFN_PATH_CHARS,mode);
-    if(status)return native_error((NTSTATUS)status);
+    DWORD status=translate_path(input,output,mode);
+    if(status)return status;
     if(output[0]==L'\\' && output[1]==L'\\')return 0; /* UNC provider owns its names. */
     for(unsigned pass=0;pass<2;++pass) {
         BOOL missing=FALSE;
@@ -737,8 +764,8 @@ static DWORD dos_path(LPCWSTR input,LPWSTR output,WORD mode)
             part=end+1;
         }
         if(!missing)return 0;
-        status=query_path(input,output,LFN_PATH_CHARS,mode);
-        if(status)return native_error((NTSTATUS)status);
+        status=translate_path(input,output,mode);
+        if(status)return status;
     }
     return ERROR_INVALID_NAME;
 }
@@ -794,7 +821,7 @@ static DWORD classic_path(WCHAR *path, WCHAR *output, WORD function)
 
 /* DOS supplies the selected drive and its current directory through the SYS
  * callback. Normalize a fully qualified guest string (no host cwd lookup),
- * then call original DEM Unicode path providers, including their SUBST policy. */
+ * then resolve the drive through its DOS root handle. */
 static DWORD join_guest_path(const LFN_REQUEST *r, WCHAR joined[LFN_PATH_CHARS])
 {
     LPCWSTR tail = (LPCWSTR)r->path;
@@ -815,13 +842,40 @@ static DWORD join_guest_path(const LFN_REQUEST *r, WCHAR joined[LFN_PATH_CHARS])
         if (drive != joined[0]) return ERROR_INVALID_DRIVE;
         tail += 2;
     }
-    if (*tail == L'\\' || *tail == L'/') ++tail;
-    else if (r->second_chars) {
+    if (*tail == L'\\' || *tail == L'/') {
+        ++tail;
+        /* 7160 without bit 15: the driver already queried the actual
+         * substitution. Expand only the drive component. */
+        if (r->operation==7 && !(r->mode&0x8000) && r->second_chars) {
+            LPCWSTR target=(LPCWSTR)r->second_path;
+            if (r->second_chars<3 || target[1]!=L':' || target[2]!=L'\\')
+                return ERROR_BAD_PATHNAME;
+            used=r->second_chars;
+            memcpy(joined,target,used*sizeof(WCHAR));
+            if(joined[used-1]!=L'\\')joined[used++]=L'\\';
+        }
+    } else if (r->reserved) {
+        /* Only a successful long chdir in this VM can set this flag.
+         * DOS saved the full short path in =X: before reducing CDS to root. */
+        char name[]="=A:", cwd[LFN_PATH_CHARS];
+        name[1]=(char)joined[0];
+        DWORD n=drive_environment(name,cwd,sizeof(cwd));
+        if(n>67 && n<sizeof(cwd) && !_strnicmp(cwd,name+1,2) && cwd[2]=='\\') {
+            int length=MultiByteToWideChar(CP_OEMCP,0,cwd,-1,joined,LFN_PATH_CHARS);
+            if(!length)return GetLastError();
+            used=(size_t)length-1;
+            if(joined[used-1]!=L'\\')joined[used++]=L'\\';
+        }
+    } else if (r->second_chars) {
         count = r->second_chars;
         if (used + count + 1 >= LFN_PATH_CHARS) return ERROR_FILENAME_EXCED_RANGE;
         memcpy(joined + used, r->second_path, count * sizeof(WCHAR));
         used += count;
         joined[used++] = L'\\';
+    }
+    if (!wcscmp(tail,L".") && joined[used-1]==L'\\') {
+        joined[used==3 ? 3 : used-1]=0;
+        return ERROR_SUCCESS;
     }
     count = wcslen(tail);
     if (used + count >= LFN_PATH_CHARS) return ERROR_FILENAME_EXCED_RANGE;
@@ -841,10 +895,7 @@ static DWORD path_request(LFN_REQUEST *r)
     if (error) return error;
     if (r->operation == 18) error = classic_path(joined, output, r->mode);
     else if ((r->mode & 0xff) == 1) error = dos_path(joined, output, r->mode);
-    else {
-        DWORD status = query_path(joined, output, LFN_PATH_CHARS, r->mode);
-        if (status) return native_error((NTSTATUS)status);
-    }
+    else error = translate_path(joined,output,r->mode);
     if (error) return error;
     r->second_chars = (WORD)wcslen(output);
     r->handle = r->taken = 0;
@@ -865,50 +916,23 @@ static DWORD short_name_request(LFN_REQUEST *r)
     return 0;
 }
 
-static DWORD subst_request(LFN_REQUEST *r)
+static DWORD register_search(HANDLE cursor,WORD attributes,WORD *handle)
 {
-    DWORD status;
-    if(!valid_request(r))return ERROR_INVALID_PARAMETER;
-    if(r->mode>2)return ERROR_INVALID_FUNCTION;
-    if(!r->action || r->action>26)return ERROR_INVALID_DRIVE;
-    if(!r->mode && !valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
-    r->handle=0;r->taken=0;
-    status=subst_guest(r->mode,r->action,(LPWSTR)(r->mode==2?r->second_path:r->path),LFN_PATH_CHARS);
-    if(!status && r->mode==2)r->second_chars=(WORD)wcslen((LPCWSTR)r->second_path);
-    return status?native_error((NTSTATUS)status):0;
-}
-
-static DWORD directory_request(LFN_REQUEST *r)
-{
-    DWORD status;
-    size_t length;
-    if(!valid_request(r))return ERROR_INVALID_PARAMETER;
-    r->handle=0;r->taken=0;
-    if(r->operation==13) {
-        WCHAR short_path[LFN_PATH_CHARS];
-        if(!valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
-        status=dos_path((LPCWSTR)r->path,short_path,0x8001);
-        if(status)return status;
-        status=directory_guest(0,short_path,NULL,0);
-    } else {
-        if(r->mode>26)return ERROR_INVALID_DRIVE;
-        status=directory_guest(r->mode,NULL,(LPWSTR)r->second_path,LFN_PATH_CHARS);
-        if(!status) {
-            length=wcslen((LPCWSTR)r->second_path);
-            if(length<3 || r->second_path[1]!=L':' || r->second_path[2]!=92)
-                return ERROR_INVALID_DATA;
-            length-=3;
-            memmove(r->second_path,r->second_path+3,(length+1)*sizeof(WCHAR));
-            r->second_chars=(WORD)length;
-        }
+    ULONG dos=allocate_search(cursor);
+    if(dos==(ULONG)-1) {
+        FindClose(cursor);
+        return ERROR_NOT_ENOUGH_MEMORY;
     }
-    return status?native_error((NTSTATUS)status):0;
+    if(dos-SEARCH_TAG>=SEARCH_TAG) {
+        close_search((WORD)dos);
+        return ERROR_INVALID_HANDLE;
+    }
+    filters[dos-SEARCH_TAG].cursor=cursor;
+    filters[dos-SEARCH_TAG].attributes=attributes;
+    *handle=(WORD)dos;
+    return 0;
 }
 
-/* Reuse the original DEM search table, including its PSP checks and DOS_Abort
- * cleanup. No addon search-handle registry or native handles in guest memory.
- * The worker binding retains original DEM attribute filters for both native
- * and original-DOS-created searches. Label-only entries share that same owner. */
 /* Only the volume label is synthesized: query the existing mapped directory
  * handle, use the native wildcard matcher, and borrow the original DEM table. */
 static DWORD volume_search(LPCWSTR input,WIN32_FIND_DATAW *found,WORD *handle)
@@ -916,8 +940,7 @@ static DWORD volume_search(LPCWSTR input,WIN32_FIND_DATAW *found,WORD *handle)
     WCHAR parent[LFN_PATH_CHARS],pattern[LFN_PATH_CHARS],*leaf,*p;
     UNICODE_STRING expression,name;
     HANDLE directory;
-    DWORD error=0,status;
-    ULONG allocated;
+    DWORD error=0;
     BOOL matches;
     wcscpy_s(parent,LFN_PATH_CHARS,input);
     for(p=parent;*p;++p)if(*p==L'/')*p=L'\\';
@@ -955,12 +978,28 @@ static DWORD volume_search(LPCWSTR input,WIN32_FIND_DATAW *found,WORD *handle)
     }
     if(!matches)return ERROR_FILE_NOT_FOUND;
     found->dwFileAttributes=8;
-    allocated=allocate_search(INVALID_HANDLE_VALUE);
-    if(allocated==(ULONG)-1)return ERROR_NOT_ENOUGH_MEMORY;
-    *handle=(WORD)allocated;
-    status=search_result(*handle,0x0808,TRUE,found);
-    if(status) {close_search(*handle);*handle=0;return native_error((NTSTATUS)status);}
-    return 0;
+    /* The matched label is the only result. Give XP a Win32 single-result
+     * device search already positioned at EOF. No directory enumeration,
+     * second handle table or private marker in DEM. */
+    WIN32_FIND_DATAW device;
+    HANDLE exhausted=FindFirstFileW(L"NUL",&device);
+    if(exhausted==INVALID_HANDLE_VALUE)return GetLastError();
+    return register_search(exhausted,0x0808,handle);
+}
+
+static DWORD open_search(LPCWSTR path,WORD attributes,WIN32_FIND_DATAW *found,WORD *handle)
+{
+    HANDLE cursor=find_guest(path,found);
+    WORD must=attributes>>8,mask=attributes&255;
+    if(cursor==INVALID_HANDLE_VALUE)return GetLastError();
+    if(!dempLFNMatchFile(found,must,mask)) {
+        DWORD error=native_error((NTSTATUS)dempLFNFindNextFile(cursor,found,must,mask));
+        if(error) {
+            FindClose(cursor);
+            return error==ERROR_NO_MORE_FILES?ERROR_FILE_NOT_FOUND:error;
+        }
+    }
+    return register_search(cursor,attributes,handle);
 }
 
 static DWORD search_request(LFN_REQUEST *r)
@@ -974,18 +1013,20 @@ static DWORD search_request(LFN_REQUEST *r)
         return close_search(r->mode) ? 0 : ERROR_INVALID_HANDLE;
     if (r->action > 1) return ERROR_INVALID_PARAMETER;
     if (r->operation == 8) {
-        if (!valid_path(r->path,r->chars))
-            return ERROR_INVALID_PARAMETER;
-        /* WinMe asks for a label with CX=0008h. Ordinary DEM filtering
-         * would allow archive files when the required mask (CH) is zero. */
-        error=(r->attributes==0x0008 || r->attributes==0x0808)?
+        if (!valid_path(r->path,r->chars))return ERROR_INVALID_PARAMETER;
+        error=(r->attributes==8 || r->attributes==0x0808)?
             volume_search((LPCWSTR)r->path,&found,&r->handle):
             open_search((LPCWSTR)r->path,r->attributes,&found,&r->handle);
         if(error)return error;
     } else if (r->operation == 9) {
-        status = search_result(r->mode,0,FALSE,&found);
-        if (status) return native_error((NTSTATUS)status);
-        r->handle = 0;
+        USHORT slot=(USHORT)(r->mode-SEARCH_TAG);
+        HANDLE cursor=get_search(r->mode);
+        WORD attributes;
+        if(cursor==INVALID_HANDLE_VALUE || !cursor || slot>=SEARCH_TAG ||
+           filters[slot].cursor!=cursor)return ERROR_INVALID_HANDLE;
+        attributes=filters[slot].attributes;
+        status=dempLFNFindNextFile(cursor,&found,attributes>>8,attributes&255);
+        if(status)return native_error((NTSTATUS)status);
     } else return ERROR_INVALID_FUNCTION;
     if (r->action == 1) {
         FILETIME times[3];
@@ -993,7 +1034,7 @@ static DWORD search_request(LFN_REQUEST *r)
         if (!status) status = dempLFNConvertFileTime(&times[1], &found.ftLastAccessTime, 1);
         if (!status) status = dempLFNConvertFileTime(&times[2], &found.ftLastWriteTime, 1);
         if (status) {
-            if (r->operation == 8) { close_search(r->handle); r->handle = 0; }
+            if(r->operation==8){close_search(r->handle);r->handle=0;}
             return native_error((NTSTATUS)status);
         }
         found.ftCreationTime = times[0];
@@ -1022,12 +1063,10 @@ static BOOL bind_worker(void)
     allocate_dos = (ALLOCATE)GetProcAddress(worker, "VDDAllocateDosHandle");
     associate_dos = (ASSOCIATE)GetProcAddress(worker, "VDDAssociateNtHandle");
     allocate_search = (SEARCH_ALLOCATE)GetProcAddress(worker, "demWOWLFNAllocateSearchHandle");
+    get_search = (SEARCH_GET)GetProcAddress(worker, "demWOWLFNGetSearchHandle");
     lfn_entry = (LFN_ENTRY)GetProcAddress(worker, "demWOWLFNEntry");
-    search_result = (SEARCH_RESULT)GetProcAddress(worker, "ntvdm_lfn_search_result");
-    query_path = (QUERY_PATH)GetProcAddress(worker, "ntvdm_lfn_path");
-    directory_guest = (DIRECTORY)GetProcAddress(worker, "ntvdm_lfn_directory");
-    subst_guest = (SUBST)GetProcAddress(worker, "ntvdm_lfn_subst");
-    ready = subst_guest && directory_guest && query_path && search_result && allocate_search && lfn_entry && get_ds && get_si && set_cf && set_ax && map_guest && open_oem &&
+    drive_environment = (GETENV_OEM)GetProcAddress(worker, "GetEnvironmentVariableOem");
+    ready = drive_environment && allocate_search && get_search && lfn_entry && get_ds && get_si && set_cf && set_ax && map_guest && open_oem &&
             allocate_dos && associate_dos;
     return ready;
 }
@@ -1064,8 +1103,6 @@ void WINAPI LfnDispatch(void)
         case 7:case 18:error=path_request(&request);break;
         case 8:case 9:case 10:error=search_request(&request);break;
         case 12:error=delete_request(&request);break;
-        case 13:case 14:error=directory_request(&request);break;
-        case 16:error=subst_request(&request);break;
         case 15:error=short_name_request(&request);break;
         case 2: case 3: case 4: case 5: case 6: case 17:
             error = namespace_request(&request);

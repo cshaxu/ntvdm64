@@ -16,6 +16,16 @@ All sessions must preserve these boundaries for the
   Keep one implementation of each gate in the existing test runners.
   Product components must have no dependency on the delivery machinery.
 
+## Addon driver boundary
+
+Addon drivers must use existing interfaces and call paths. Do not add
+host interfaces, private selectors, sentinel contracts or callbacks for
+an addon. Moving a private contract to compat does not satisfy this rule.
+Remove mirror differences introduced for addon drivers. The only retained
+exceptions are the established BOP B2 and MLTITASK contracts. Neither
+exception authorizes extensions or new private interfaces. A general
+host repair must have a demonstrated need independent of the addon.
+
 ## Production component dependency layers
 
 The table lists the host production components under `src/`, from innermost

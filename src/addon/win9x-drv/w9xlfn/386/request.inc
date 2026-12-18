@@ -30,7 +30,14 @@ release_request:
  add esp,4
  ret
 
+; Share the original nested frame and result transfer. DOS uses DS:0 for
+; chdir and SUBST input/output. The SYS request stays intact at DS:1024.
+dispatch_dos:
+ push dword 1
+ jmp nested_request
 dispatch_request:
+ push dword 0
+nested_request:
  sub esp,120
  mov edi,esp
  vmm_call 8dh
@@ -38,10 +45,30 @@ dispatch_request:
  mov eax,[path_buffer]
  shr eax,4
  mov [ebp+3ch],ax
+ cmp dword [esp+120],0
+ je .vdd
+ mov word [ebp+14h],0
+ mov word [ebp+1ch],713bh
+ cmp dword [operation],13
+ je .dos
+ mov word [ebp+1ch],71aah
+ cmp dword [operation],7
+ jne .dos
+ mov edi,[path_buffer]
+ mov al,[edi+1034]
+ mov ah,2                       ; 7160 asks DOS whether the drive is SUBSTed.
+ mov [ebp+10h],ax
+.dos:
+ or dword [ebp+2ch],1
+ movzx ecx,word [dos_original+2]
+ movzx edx,word [dos_original]
+ jmp .call
+.vdd:
  mov word [ebp+4],1024
  movzx ecx,word [dos_entry+2]
  movzx edx,word [dos_entry]
- vmm_call 4ch              ; Build_Int_Stack_Frame enters the registered SYS callback.
+.call:
+ vmm_call 4ch
  vmm_call 85h
  mov ax,[ebp+1ch]
  mov [esp+108],ax
@@ -62,5 +89,5 @@ dispatch_request:
  and dword [ebp+2ch],0fffffffeh
  or [ebp+2ch],eax
  mov [last_cf],eax
- add esp,120
+ add esp,124
  ret

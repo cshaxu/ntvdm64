@@ -321,6 +321,10 @@ a third list. Already authorized, evidenced bug fixes need no repeated
 approval; materially unauthorized changes still follow the existing approval
 rules and unchanged mirror-increment thresholds.
 
+Apply the [addon driver boundary](ARCHITECTURE.md#addon-driver-boundary)
+before considering mirror size allowances. Report the per-round mirror
+delta, including zero, and the cumulative change against the task baseline.
+
 Owner standing approval (2026-11-21) permits a necessary mirror adaptation
 whose non-`#error` diff increment is exactly one point and fewer than 100 lines,
 without another per-item approval. Measure against the current approved

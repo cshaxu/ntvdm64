@@ -1,4 +1,4 @@
-; Startup handoff for LFNCMP95. Load COMPAT95 before IFSHLP.
+; Startup handoff for LFNCMP95. Load W9XCORE before IFSHLP.
 ; INT2F AX=E7A5 BX=4C46: CX=1 queries original DOS; CX=2 requests Unicode VDD.
 ; DX:BX is an interrupt-style callback. Version 2 is advertised only after
 ; successful registration; ordinary COMPAT95 users do not load this DLL.
@@ -96,7 +96,7 @@ lfn_open:
  jmp .done
 ; Path queries obtain the selected drive's real DOS cwd before Unicode
 ; conversion. This request does not call the VDD and returns OEM bytes in
-; second_path. AH47 owns drive-relative state; host cwd is never consulted.
+; second_path. AH=47 returns the original short CDS spelling.
 .cwd:
  mov ax,[si+24]
  cmp word [si+26],':'

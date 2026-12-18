@@ -6,7 +6,7 @@
   "sources": [
     {
       "path": "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
-      "sha256": "236964BF1B7AC69ACDBECEA005CADC029862DC2A2A1017E7F2E7F57A75DEF3E8"
+      "sha256": "F488ED3BA427EA8F076A8BCD5769DF0FECC9DB7F4F9E34A840FCE2BD2CD90E47"
     },
     {
       "path": "src/addon/win9x-drv/w9xlfn/dll/request.h",

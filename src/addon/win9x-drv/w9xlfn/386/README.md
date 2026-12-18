@@ -2,13 +2,19 @@
 
 Static VxD for selected protected-mode INT21 services in the NTDOS-backed
 Win95/Win98/Me profile. It is not a complete LFN filesystem or DOS-return implementation.
-Original guest instructions and shared installations are unchanged. The current
-LFN candidate also requires its matching worker VDD exports.
+Load W9XCORE.SYS before IFSHLP.SYS. The VxD queries the original DOS
+entry with E7A5/4C46/1 and the Unicode VDD callback with E7A5/4C46/2.
+DOS owns directory changes and SUBST in the current VM. The VDD supplies
+short aliases for DOS, expands the AH=47 short cwd and handles Unicode
+searches. Each VM retains one bit per drive for successful directory changes
+that overflow the 67-byte CDS. Only an empty AH=47 result on a marked drive
+can use the extended cwd. SUBST changes invalidate the bit for that drive.
+Use the matching W9XLFN.DLL and W9XCORE.SYS.
 
 The image root fixes emission order. startup.inc owns registration and direct entry,
 routing.inc owns provider selection and dispatch.inc owns the shared request path.
 classic.inc handles legacy names and dos-io.inc covers forwarding for writes and
-media queries. request.inc owns the mutex and VDD call. client.inc maps, encodes
+media queries. request.inc owns the mutex and nested calls. client.inc maps, encodes
 and copies guest data. ioctl.inc, jft.inc and data.inc keep diagnostics, DOS
 lifetime callbacks and descriptor storage separate.
 
@@ -88,16 +94,11 @@ Protected-mode AX=7303h takes the caller's drive path through the existing
 character conversion and operation 17. CX must allow the 44-byte version-zero
 reply at ES:DI. DOS AH=36h and the FAT16 sector view retain their limits.
 
-To capture the original DOS predecessor for query version1, COMPAT95 loads
-before IFSHLP. Its lfn.asm exposes the existing saved INT21
-predecessor through INT2F AX=E7A5/BX=4C46/CX=1. The Unicode candidate now requests CX=2 for the registered W9XLFN.DLL
-callback at initialization; version 1 remains available for original-entry
-consumers; no guessed addresses or duplicate DOS vector storage.
-The old byte-path implementation failed with late ordering. The current
-Unicode callback passes both early run45 and normal-order run46; that old
-failure is not a current version2 ordering restriction.
+W9XCORE loads before IFSHLP so that query 1 returns a DOS predecessor
+that handles the nested 713B and 71AA requests. The Unicode callback
+alone does not establish the ordering needed for these DOS operations.
 
-The paired COMPAT95 JFT manager is queried with CX3. This VxD registers its
+The paired W9XCORE JFT manager is queried with CX3. This VxD registers its
 entire mutable region with VMM and enables automatic capacity growth only
 after both service hooks and instance registration succeed. Registration is
 last because VMM retains the descriptor during initialization. Earlier

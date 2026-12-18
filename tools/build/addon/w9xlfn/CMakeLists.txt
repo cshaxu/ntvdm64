@@ -30,9 +30,10 @@ target_link_options(w9xlfn-contract PRIVATE
   /EXPORT:setCF /EXPORT:setAX=_setAX@4
   /EXPORT:MGetVdmPointer
   /EXPORT:CreateFileOem=_CreateFileOem@28
+  /EXPORT:GetEnvironmentVariableOem=_GetEnvironmentVariableOem@12
   /EXPORT:VDDAllocateDosHandle
   /EXPORT:VDDAssociateNtHandle
-  /EXPORT:demWOWLFNAllocateSearchHandle /EXPORT:demWOWLFNEntry)
+  /EXPORT:demWOWLFNAllocateSearchHandle /EXPORT:demWOWLFNGetSearchHandle /EXPORT:demWOWLFNEntry)
 
 add_executable(w9xlfn-load-failure EXCLUDE_FROM_ALL
   "${NTVDM_REPO}/test/integration/lfncmp95/vdd-load-failure.c")
@@ -59,6 +60,15 @@ string(SUBSTRING "${time_body}" 0 ${time_end} time_body)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dem-time-original.inc" CONTENT "${time_body}\n" @ONLY)
 target_include_directories(w9xlfn-contract PRIVATE "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src")
 
+foreach(decl IN ITEMS "ULONG demWOWLFNAllocateSearchHandle" "HANDLE demWOWLFNGetSearchHandle")
+  string(FIND "${time_text}" "${decl}(" begin)
+  string(SUBSTRING "${time_text}" ${begin} -1 body)
+  string(FIND "${body}" "\n}" end)
+  math(EXPR end "${end}+2")
+  string(SUBSTRING "${body}" 0 ${end} body)
+  string(REGEX REPLACE "^[A-Z]+ " "" name "${decl}")
+  file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/${name}.inc" CONTENT "${body}\n" @ONLY)
+endforeach()
 # Test the real search boundary against the original matching/next providers.
 foreach(function IN ITEMS dempLFNMatchFile dempLFNFindNextFile demLFNFindClose demLFNFileTimeControl dempUseUTCTimeByHandle)
   string(FIND "${time_text}" "\n${function}(" begin)
@@ -92,16 +102,6 @@ string(LENGTH "LFN_SEARCH_HANDLE_ENTRY, *PLFN_SEARCH_HANDLE_ENTRY;" suffix)
 math(EXPR end "${end}+${suffix}")
 string(SUBSTRING "${body}" 0 ${end} body)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dem-search-entry.inc" CONTENT "${body}\n" @ONLY)
-set(search_binding "${NTVDM_REPO}/src/ntvdm-exe/vdd/lfn.c")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${search_binding}")
-file(READ "${search_binding}" body)
-string(FIND "${body}" "DWORD __cdecl ntvdm_lfn_search_result" begin)
-string(SUBSTRING "${body}" ${begin} -1 body)
-string(FIND "${body}" "\nextern NTSTATUS dempGetFullPathName" end)
-string(SUBSTRING "${body}" 0 ${end} body)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/lfn-search-binding.inc" CONTENT "${body}" @ONLY)
-target_link_options(w9xlfn-contract PRIVATE /EXPORT:ntvdm_lfn_search_result)
-
 file(READ "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/ntrtl.h" rtl_header)
 string(FIND "${rtl_header}" "typedef struct _TIME_FIELDS" begin)
 string(SUBSTRING "${rtl_header}" ${begin} -1 body)
@@ -111,18 +111,7 @@ string(SUBSTRING "${body}" 0 ${end} body)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/rtl-time-fields.inc" CONTENT "${body}\n" @ONLY)
 target_link_libraries(w9xlfn-contract PRIVATE ntdll)
 
-target_link_options(w9xlfn-contract PRIVATE /EXPORT:ntvdm_lfn_path)
-
-
 target_link_libraries(w9xlfn-vdd PRIVATE ntdll)
-target_link_options(w9xlfn-contract PRIVATE /EXPORT:ntvdm_lfn_directory)
-
-file(READ "${search_binding}" body)
-string(FIND "${body}" "DWORD __cdecl ntvdm_lfn_directory" begin)
-string(SUBSTRING "${body}" ${begin} -1 body)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/lfn-directory-binding.inc" CONTENT "${body}" @ONLY)
-target_link_options(w9xlfn-contract PRIVATE /EXPORT:ntvdm_lfn_subst)
-
 # Compile the original short-name generator and its string helpers, unmodified.
 foreach(function IN ITEMS dempStringInitZeroUnicode dempStringDeleteCharsUnicode dempStringFindLastChar demLFNGenerateShortFileName)
   string(FIND "${time_text}" "${function}(" begin)

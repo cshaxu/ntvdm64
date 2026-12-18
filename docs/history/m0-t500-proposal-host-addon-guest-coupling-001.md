@@ -37,7 +37,7 @@ runtime coverage nor permission to remove a working interface.
    0x4e544d56. Map each operation to MLTITASK.386 or INSIGNIA.386 callers,
    including directory instancing, notifications, input, waits and completion.
    Identify which side must own each resource and its cleanup.
-3. **LFN interface.** Trace the six [worker exports](../../src/ntvdm-exe/vdd/lfn.c)
+3. **LFN interface.** Trace the six [original worker exports](../etc/evidence/t500-s23.md)
    used by [W9XLFN.DLL](../../src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c),
    formerly LFNCMP95.DLL. Distinguish new bindings from original DEM algorithms.
    Check all consumers, ordinals, encoding, PSP ownership and search lifetime

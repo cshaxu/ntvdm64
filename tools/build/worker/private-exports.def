@@ -139,10 +139,3 @@ VdmUnmapFlat
 
 mvdm_softpc_wow_page_domain_copy_process_window_view
 mvdm_softpc_wow_page_domain_update_window_fields
-
-
-
-ntvdm_lfn_search_result
-ntvdm_lfn_path
-ntvdm_lfn_directory
-ntvdm_lfn_subst

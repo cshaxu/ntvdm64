@@ -1,4 +1,8 @@
 control:
+ test eax,eax                   ; Sys_Critical_Init
+ jz allocate_cwd_mask
+ cmp eax,7                      ; Create_VM
+ je init_cwd_mask
  cmp eax,2                       ; Init_Complete: reserve callback only
  je allocate_direct
  cmp eax,3                       ; Sys_VM_Init: system VM, before Win16 starts
@@ -6,6 +10,23 @@ control:
  cmp eax,1
  je initialize
  jmp skip_direct
+allocate_cwd_mask:
+ pushad
+ push dword 0
+ push dword 4
+ vmm_call 0a7h                  ; _Allocate_Device_CB_Area
+ add esp,8
+ mov [cwd_offset],eax
+ popad
+ cmp dword [cwd_offset],1
+ ret
+init_cwd_mask:
+ push eax
+ mov eax,[cwd_offset]
+ mov dword [ebx+eax],0
+ pop eax
+ clc
+ ret
 allocate_direct:
  pushad
  mov esi,direct21
@@ -94,7 +115,19 @@ initialize:
  mov edi,esp
  vmm_call 8dh
  vmm_call 1                 ; Get_Cur_VM_Handle, never use a Win32 task as a VM.
+ call init_cwd_mask
  vmm_call 82h
+ mov word [ebp+1ch],0e7a5h
+ mov word [ebp+10h],4c46h
+ mov word [ebp+18h],1       ; DOS entry saved by W9XCORE before IFSHLP.
+ mov eax,2fh
+ vmm_call 84h
+ cmp word [ebp+1ch],4c46h
+ jne .restore
+ mov ax,[ebp+10h]
+ mov [dos_original],ax
+ mov ax,[ebp+14h]
+ mov [dos_original+2],ax
  mov word [ebp+1ch],0e7a5h
  mov word [ebp+10h],4c46h
  mov word [ebp+18h],2

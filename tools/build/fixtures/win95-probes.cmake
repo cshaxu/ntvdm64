@@ -3,6 +3,15 @@ if(NOT NTVDM_ARCH STREQUAL "x86")
   return()
 endif()
 find_program(NTVDM_EDITBIN editbin REQUIRED)
+set(lfnpath_source "${NTVDM_REPO}/test/addon/win9x-drv/w9xlfn/386/lfn-path-win16.asm")
+set(lfnpath_dir "${CMAKE_BINARY_DIR}/win95-lfnpath")
+file(MAKE_DIRECTORY "${lfnpath_dir}")
+add_custom_command(OUTPUT "${lfnpath_dir}/LFNPATH.EXE" "${lfnpath_dir}/LFNDEEP.EXE"
+  COMMAND "${NTVDM_NASM}" -f bin -DLONG_CDS=1 -o "${lfnpath_dir}/LFNDEEP.EXE" "${lfnpath_source}"
+  COMMAND "${NTVDM_NASM}" -f bin -o "${lfnpath_dir}/LFNPATH.EXE" "${lfnpath_source}"
+  DEPENDS "${lfnpath_source}" "${NTVDM_NASM}" VERBATIM)
+add_custom_target(win95-lfnpath DEPENDS "${lfnpath_dir}/LFNPATH.EXE" "${lfnpath_dir}/LFNDEEP.EXE")
+
 set(win95_images)
 foreach(kind IN ITEMS loader menu dos_restart bootlogo lfncmp95 lfnapi jft pdb mouse_click)
   set(source "${NTVDM_REPO}/test/integration/observation/win95_${kind}_probe.c")

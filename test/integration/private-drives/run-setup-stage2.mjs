@@ -167,7 +167,7 @@ export async function runSetupStage2(input, { signal } = {}) {
 
             const config = ['dos=high, umb', 'device=%SystemRoot%\\system32\\himem.sys', 'device=C:\\WINDOWS\\PATCH\\KRNLEXEC.SYS'];
             if (!CompatDriver) config.push('device=C:\\WINDOWS\\PATCH\\SETVER.EXE');
-            config.push('files=128', 'device=C:\\WINDOWS\\IFSHLP.SYS', 'device=C:\\WINDOWS\\PATCH\\w9xcore.sys /ROOT=C:\\WINDOWS', 'device=C:\\W9XFAT.SYS');
+            config.push('files=128', 'device=C:\\WINDOWS\\PATCH\\w9xcore.sys /ROOT=C:\\WINDOWS', 'device=C:\\WINDOWS\\IFSHLP.SYS', 'device=C:\\W9XFAT.SYS');
             if (DosMode === '1') config.push('dosonly');
             const preserved = new Set(['COMSPEC', 'SYSTEMROOT', 'BLASTER', 'SOUND']);
             const auto = Object.keys(process.env).filter(name => /^[a-z_][a-z_0-9()]*$/i.test(name) && !preserved.has(name.toUpperCase()))
@@ -263,8 +263,10 @@ export async function runSetupStage2(input, { signal } = {}) {
                 const before = fs.readFileSync(win, 'ascii').replaceAll('\r\n', '\n');
                 const first = '>>"%WORK%\\CONFIG.NT" echo device=%DOSROOT%\\IFSHLP.SYS';
                 const second = '>>"%WORK%\\CONFIG.NT" echo device=%DOSPATCH%w9xcore.sys /ROOT=%DOSROOT%%LOGO_OPTION%';
-                assert(before.includes(first + '\n' + second), 'Unexpected CONFIG order');
-                fs.writeFileSync(win, before.replace(first + '\n' + second, second + '\n' + first).replaceAll('\n', '\r\n'), 'ascii');
+                if (!before.includes(second + '\n' + first)) {
+                    assert(before.includes(first + '\n' + second), 'Unexpected CONFIG order');
+                    fs.writeFileSync(win, before.replace(first + '\n' + second, second + '\n' + first).replaceAll('\n', '\r\n'), 'ascii');
+                }
             }
             json('selected-prototype-inputs.json', [CompatDriver, WitnessExe, ExtraVxd, ExtraVdd].filter(Boolean).map(digest));
             if (IgnoreSerialWarnings) env.MVDM_OBSERVER_SERIAL_NTVDM = path.join(bin, 'ntvdm.exe');

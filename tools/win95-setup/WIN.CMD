@@ -46,8 +46,8 @@ if exist "%PATCH%LOGO.SYS" set "LOGO_OPTION= /LOGO=%DOSPATCH%LOGO.SYS"
 >>"%WORK%\CONFIG.NT" echo device=%%SystemRoot%%\system32\himem.sys
 >>"%WORK%\CONFIG.NT" echo device=%DOSPATCH%KRNLEXEC.SYS
 >>"%WORK%\CONFIG.NT" echo files=128
->>"%WORK%\CONFIG.NT" echo device=%DOSROOT%\IFSHLP.SYS
 >>"%WORK%\CONFIG.NT" echo device=%DOSPATCH%w9xcore.sys /ROOT=%DOSROOT%%LOGO_OPTION%
+>>"%WORK%\CONFIG.NT" echo device=%DOSROOT%\IFSHLP.SYS
 if exist "%PATCH%W9XFAT.DLL" if not exist "%PATCH%W9XFAT.SYS" goto cleanup
 if exist "%PATCH%W9XFAT.SYS" (
   if not exist "%PATCH%W9XFAT.DLL" (echo Missing W9XFAT.DLL.& goto cleanup)

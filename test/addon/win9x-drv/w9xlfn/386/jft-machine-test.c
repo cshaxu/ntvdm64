@@ -68,11 +68,13 @@ static void initialization(uc_engine *cpu,uint32_t vector,void *context)
  switch(service) {
  case 0x10084: {
   const uint16_t query=machine_word(cpu,CLIENT+0x18);
-  CHECK(query==2||query==3);
+  CHECK(machine_reg(cpu,UC_X86_REG_EAX)==0x2f);
+  CHECK(machine_word(cpu,CLIENT+0x1c)==0xe7a5&&machine_word(cpu,CLIENT+0x10)==0x4c46);
+  CHECK(query==++f->query&&query<=3);
   machine_put_word(cpu,CLIENT+0x1c,0x4c46);
   machine_put_word(cpu,CLIENT+0x18,query==2?2:1);
-  machine_put_word(cpu,CLIENT+0x10,0x5678);
-  machine_put_word(cpu,CLIENT+0x14,0x1234);
+  machine_put_word(cpu,CLIENT+0x10,query==1?0x1122:0x5678);
+  machine_put_word(cpu,CLIENT+0x14,query==1?0x3344:0x1234);
   machine_put_word(cpu,CLIENT+4,0x200);
   machine_put_word(cpu,CLIENT,4112);
   break;
@@ -113,7 +115,7 @@ static void initialization(uc_engine *cpu,uint32_t vector,void *context)
 
 void run_jft_vxd(machine_bytes blob)
 {
- uint32_t symbols[7]; memcpy(symbols,blob.data+blob.size-sizeof(symbols),sizeof(symbols));
+ uint32_t symbols[8]; memcpy(symbols,blob.data+blob.size-sizeof(symbols),sizeof(symbols));
  for(unsigned scenario=0;scenario<10;++scenario) {
   uc_engine *cpu=machine_open(UC_MODE_32,0x100000);
   UC(uc_mem_write(cpu,0x10000,blob.data,blob.size));
@@ -153,6 +155,7 @@ void run_jft_vxd(machine_bytes blob)
   machine_set(cpu,UC_X86_REG_EBP,CLIENT);
   machine_set(cpu,UC_X86_REG_EFLAGS,0x202);
   machine_call32(cpu,symbols[4]);
+  CHECK(f.query==3&&machine_get(cpu,symbols[7])==0x33441122);
   CHECK(f.nested==0&&f.enabled==(scenario==0?1u:0u));
   CHECK(machine_get(cpu,symbols[5])==(scenario==0?1u:0u));
   CHECK((machine_reg(cpu,UC_X86_REG_EFLAGS)&1)==(scenario>=1&&scenario<=5?1u:0u));

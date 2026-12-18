@@ -70,19 +70,51 @@ needs_lfn:
 ; Query the actual DOS drive and cwd, including drive-relative names.
 path_cwd:
  mov edi,[path_buffer]
+ mov word [edi+1570],0
  cmp dword [edi+1048],005c005ch
  je .unc
+ ; An absolute name never depends on a valid cwd on that drive.
+ cmp word [edi+1050],':'
+ jne .query
+ cmp word [edi+1052],'\'
+ je .absolute
+ cmp word [edi+1052],'/'
+ jne .query
+.absolute:
+ mov ax,[edi+1048]
+ and ax,0ffdfh
+ sub ax,'A'-1
+ mov [edi+1034],ax
+ mov word [edi+1568],0
+ mov word [edi+1572],0
+ jmp .unc
+.query:
  mov word [edi+1028],11
  call dispatch_request
  test eax,eax
  jz .selected
  movzx eax,word [ebp+1ch]
- jmp .failed
+ stc
+ ret
+.unc:
+ clc
+ ret
 .selected:
  mov edi,[path_buffer]
  mov ax,[edi+1044]
  mov [edi+1034],ax
+ ; DEM leaves only the drive root in an overflowing short CDS.
+ cmp byte [edi+1572],0
+ jne .decode
+ movzx ecx,ax
+ vmm_call 1
+ mov edx,[cwd_offset]
+ bt [ebx+edx],ecx
+ setc byte [edi+1570]
+.decode:
  lea esi,[edi+1572]
+decode_dos_path:
+ mov edi,[path_buffer]
  add edi,260
  mov ecx,260
  cld
@@ -93,7 +125,6 @@ path_cwd:
  jz .copied
  loop .copy
  mov eax,206
-.failed:
  stc
  ret
 .copied:
@@ -102,12 +133,25 @@ path_cwd:
  call encode_path
  mov dword [force_oem],0
  ret
-.unc:
- clc
- ret
 
 ; The 4K transfer page leaves room above the wire request for two saved
 ; UTF-16 names. Resolve both rename operands before changing either object.
+; Modern requests also need qualified guest paths. Preserve subfunctions,
+; access flags and registers across nested cwd resolution.
+prepare_modern:
+ mov edi,[path_buffer]
+ push dword [ebp+1ch]
+ push dword [ebp+18h]
+ push dword [edi+1030]
+ push dword [edi+1034]
+ call prepare_classic
+ mov edi,[path_buffer]
+ pop dword [edi+1034]
+ pop dword [edi+1030]
+ pop dword [ebp+18h]
+ pop dword [ebp+1ch]
+ ret
+
 prepare_classic:
  mov edi,[path_buffer]
  cmp dword [operation],5
@@ -158,6 +202,9 @@ prepare_classic:
  mov edi,[path_buffer]
  mov eax,[operation]
  mov [edi+1028],ax
+ mov word [edi+1570],0
+ cmp dword [classic_ax],0
+ je .ok
  mov ax,[classic_cx]
  mov [ebp+18h],ax
  mov eax,[classic_ax]
@@ -218,6 +265,16 @@ classic_resolve:
  call path_cwd
  jc .return
  mov edi,[path_buffer]
+ cmp dword [operation],13
+ je .short
+ cmp dword [operation],16
+ jne .regular
+.short:
+ ; DOS receives an existing OEM short path, preserving the drive.
+ mov word [edi+1028],7
+ mov ax,8001h
+ jmp .invoke
+.regular:
  mov word [edi+1028],18
  xor eax,eax
  cmp dword [operation],18
