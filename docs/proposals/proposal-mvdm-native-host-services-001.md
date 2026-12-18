@@ -7,9 +7,15 @@ initial controls. Recheck the actual product graph at admission.
 ## Decision rule
 
 Preserve original MVDM ownership of guest behavior. Prefer calling the
-host OS directly through the original ABI. Where a demonstrated ABI gap
-remains, try a minimal Compat binding. Retain or propose original
-non-MVDM code only for necessary historical behavior the OS cannot supply.
+host OS directly through the original ABI. If direct use fails, evaluate
+the smallest Compat adapter that preserves the required behavior.
+Compare its production source lines per service with the corresponding
+locally compiled non-MVDM implementation. For adapters of up to 500 lines,
+the limit is 100% of that implementation. For larger adapters it is 50%.
+At or below the applicable limit, switch once equivalence is proven.
+Above the limit, report both options and await the owner's decision.
+Document any unresolved equivalence or size question for review before
+retaining a local implementation.
 Require separate source-policy review before any import. Justify each
 remaining custom service by a concrete consumer and failed alternative.
 Avoid duplicate backends, shadow state and generic forwarding layers.

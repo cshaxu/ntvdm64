@@ -2,28 +2,35 @@
 
 ## Current Work
 
-**Active: M0 T501 S1** — modern Windows services and non-MVDM reduction.
+**Active: M0 T501 S2** — isolated XP WinMM playback experiment.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S1, Ordinary. |
-| Admission And Approval | Owner admitted the queue head for audit and design only. |
+| Identifier Mode | M0 T501 S2, Ordinary. |
+| Admission And Approval | Owner closed S1 and approved isolated WinMM investigation. |
 | Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | 准入队首的现代Windows原生能力复用与non-MVDM精简专项，先给我审计和设计方案。 |
-| Objective | Trace actual host dependencies and propose the smallest service boundaries preserving MVDM behavior. |
-| Non-goals | No implementation, imports, guest edits, runtime experiments or new ABI. |
-| Reference Baseline | e92e0e61b, product f7b31ed77. |
-| Files And ABI Surface | Documentation only. Inspect non-MVDM, MVDM host, Compat, libraries, build graphs and maps. |
+| Original Owner Request | 收口S1，准入S2，开始执行XP原始WinMM调用链恢复实验。 |
+| Objective | Exercise the retained MVDM WaveOut functions with host WinMM and compare the active PCM design. |
+| Non-goals | No production switch, guest changes, new ABI or shared publication. |
+| Reference Baseline | a56ac40b1, product f7b31ed77 and the S18 controls. |
+| Files And ABI Surface | Isolated x86 probes, existing nt_sb and nt_sbdsp units, device and WinMM boundaries. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Compare release inputs and consumers, prior experiments and unresolved contracts. Run documentation governance. |
-| Expected Markers | [Audit and design](../etc/evidence/t501-s1.md) with candidate order and rejection criteria. |
-| Asset Needs | Read existing local caches only. 60 minutes, 10 minutes without progress, no new build outputs. |
-| Reporting Requirements | Report mirror delta every round, including zero. |
-| Stop Conditions | Stop for owner review before experiments or product changes. |
-| Exit Criteria | Owner reviews the proposed boundaries and verification plan. |
-| Similar-Issue Sweep | Audio, RTL, USER, OLE, network, classification, tools and resources. |
+| Verification | Check actual symbols, DMA and IRQ ownership, queue completion, reset and device lifetime. Distinguish fixtures from guest runs. |
+| Expected Markers | Compare accepted and consumed frames, completion and failure evidence. |
+| Asset Needs | build/t501-s2 only, existing local caches read-only. 90 minutes, 2 GiB, 10 minutes without progress. |
+| Reporting Requirements | Report mirror delta each round and compare against S1 limits. |
+| Stop Conditions | Stop before production adoption, new source imports, shared state changes or budget exhaustion. |
+| Exit Criteria | Record experimental results, blockers and recommendation for owner review. |
+| Similar-Issue Sweep | Both CPU profiles, auto-init, decrement, wrap, P5, EOI, mixer and teardown. |
+
+## S1 Closure Record
+
+Owner accepted the [audit and selection rules](../etc/evidence/t501-s1.md)
+including the two inclusive size limits. Documentation only. Reuse
+f7b31ed77 [Large](../etc/evidence/t500-s23.md#p19-verification) with
+unchanged product, build, tests and release inputs. Mirror delta zero.
 
 ## T500 historical records
 
