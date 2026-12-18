@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T501 S4 RTL services review](evidence/t501-s4.md).
+
 [T501 S3 connected non-MVDM subset](evidence/t501-s3.md).
 
 [T501 S2 WinMM migration and 386 guest drivers](evidence/t501-s2.md).

@@ -2,9 +2,28 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T501 S3 is closed.
-T501 remains open. [Host service plan](../proposals/proposal-mvdm-native-host-services-001.md).
-S4 has not been admitted.
+**Active: M0 T501 S4** — RTL environment and status service review.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T501 S4, Ordinary. |
+| Admission And Approval | Owner admitted S4 for audit and design first. Implementation awaits review. |
+| Candidate Proposal | [Modern Windows host services](../proposals/proposal-mvdm-native-host-services-001.md). |
+| Original Owner Request | 先审计环境变量和错误码转换的现有实现及上下游调用链，给出详细替代方案。 |
+| Objective | Trace ownership through actual images, evaluate NTDLL first, identify required adaptations and removable code. |
+| Non-goals | No product edits, guest behavior changes, new exports, deployment or S5 admission in this review. |
+| Reference Baseline | 5e6741ec9, Large t501s3p5c, closure 77810997a. |
+| Files And ABI Surface | RTL, Base, DOS command, WOW, NetAPI, compat, release link graphs, NTVDM ordinal 19 and thread state. |
+| Applicable Rules | Execution, source policy, architecture, coding, documentation and per-service size thresholds. |
+| Verification | Inspect source, call sites, linked symbols and prior observations. Identify later contract tests without rerunning product gates. |
+| Expected Markers | [S4 review](../etc/evidence/t501-s4.md) records paths, risks and decisions. |
+| Asset Needs | Existing S3 graphs and evidence only. |
+| Reporting Requirements | Separate source observations, prior measurements and proposed probes. Report both C1 measures and C2 delta. |
+| Stop Conditions | Stop before implementation. Report unproven equivalence and adapters over the approved limits. |
+| Exit Criteria | Deliver owner review of lifetimes, conversion semantics, staged changes and acceptance gates before product work. |
+| Similar-Issue Sweep | Callers in both architectures, allocator pairs, drive entries, thread effects, generated tables, import aliases, exports and test coverage. |
 
 ## S3 Closure Record
 
