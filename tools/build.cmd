@@ -20,11 +20,11 @@ exit /b %errorlevel%
 set "preset=msvc-%~1-release-ccache"
 if "%~2"=="spc486" set "preset=msvc-x86-spc486-release-ccache"
 if "%~2"=="spc386" set "preset=msvc-x86-spc386-release-ccache"
-call "%NTVDM_VSDEVCMD%" -arch=%~1 -host_arch=x64 >nul
+call "%~dp0build\msvc.cmd" %~1 "%NTVDM_VSDEVCMD%"
 if errorlevel 1 exit /b %errorlevel%
 pushd "%NTVDM_ROOT%"
 if errorlevel 1 exit /b %errorlevel%
-cmake --preset %preset%
+cmake -DPRESET=%preset% -P tools/build/ConfigureProduct.cmake
 if errorlevel 1 goto failed
 if "%~1"=="x64" (
   cmake --build --preset %preset% --target native-worker native-frontend native-monitor native-launcher native-service hook64

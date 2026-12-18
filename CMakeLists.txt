@@ -93,6 +93,8 @@ if(NTVDM_ARCHITECTURE STREQUAL "x86")
     USES_TERMINAL)
   # WOW32 consumes the actual parent's import library; configure only
   # after that producer has run, never borrow an older library to configure.
+  file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/wow32-toolchain.txt"
+    CONTENT "@CMAKE_COMMAND@ @CMAKE_VERSION@" @ONLY)
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/wow32/build.ninja"
     COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_SOURCE_DIR}/tools/build/wow32"
       -B "${CMAKE_BINARY_DIR}/wow32" -G Ninja "-DCMAKE_BUILD_TYPE=Release"
@@ -100,12 +102,13 @@ if(NTVDM_ARCHITECTURE STREQUAL "x86")
       "-DNTVDM_PARENT_IMPORT_LIBRARY=${_worker_tree}/ntvdm.lib"
       "-DNTVDM_USE_CCACHE=${NTVDM_USE_CCACHE}" "-DNTVDM_CCACHE_EXECUTABLE=${NTVDM_CCACHE_EXECUTABLE}"
     DEPENDS "${_worker_tree}/ntvdm.lib"
+      "${CMAKE_BINARY_DIR}/wow32-toolchain.txt"
       "${CMAKE_SOURCE_DIR}/tools/build/wow32/CMakeLists.txt"
       "${CMAKE_SOURCE_DIR}/src/mvdm-host/wow32/sources.inc"
       "${CMAKE_SOURCE_DIR}/src/mvdm-host/wow32/wow32.def"
     VERBATIM)
   add_custom_target(wow32
-    COMMAND cmd /d /c "${CMAKE_BINARY_DIR}/wow32/msvc-x86.cmd"
+    COMMAND cmd /d /c "${_worker_tree}/msvc-x86.cmd"
       "${CMAKE_MAKE_PROGRAM}" -C "${CMAKE_BINARY_DIR}/wow32" wow32.dll
     DEPENDS worker "${CMAKE_BINARY_DIR}/wow32/build.ninja" USES_TERMINAL)
 else()

@@ -33,7 +33,7 @@ endif()
 # and cache. Ninja tracks included CMake files and regenerates as necessary.
 set(cache "${FIXTURE_BUILD}/CMakeCache.txt")
 set(stamp "${FIXTURE_BUILD}/fixture-config.sha256")
-string(SHA256 signature "${source}|${options}|${compiler}|${CMAKE_VERSION}|$ENV{WindowsSDKVersion}|$ENV{VCToolsVersion}")
+string(SHA256 signature "${source}|${options}|${compiler}|${CMAKE_COMMAND}|${CMAKE_VERSION}|$ENV{WindowsSDKVersion}|$ENV{VCToolsVersion}")
 if(EXISTS "${stamp}" AND EXISTS "${cache}" AND EXISTS "${FIXTURE_BUILD}/build.ninja")
   file(READ "${stamp}" previous)
   file(SHA256 "${cache}" digest)

@@ -11,7 +11,7 @@ if not defined selected (
   echo Unknown addon target: "%component%" 1>&2
   exit /b 2
 )
-call "%NTVDM_VSDEVCMD%" -arch=x64 -host_arch=x64 >nul
+call "%~dp0build\msvc.cmd" x64 "%NTVDM_VSDEVCMD%"
 if errorlevel 1 exit /b %errorlevel%
 cmake "-DFIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\addon" "-DFIXTURE_TARGET=%component%" -DADDON_GRAPH=ON -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 exit /b %errorlevel%

@@ -1,3 +1,4 @@
+import { cmake } from './cmake.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
 export function renderCvid(variant, out) {
-    execFileSync('cmake', ['-DINPUT=src/mvdm-templates/' + variant + '/cvidc',
+    execFileSync(cmake, ['-DINPUT=src/mvdm-templates/' + variant + '/cvidc',
         '-DOUTPUT=' + out, '-P', 'tools/mvdm-templates/render.cmake'], { cwd: root });
 }
 

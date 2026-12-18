@@ -1,3 +1,4 @@
+import { cmake } from '../../../support/cmake.mjs';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -23,7 +24,7 @@ function setup(name) {
     return { stage, destination, args, transaction: path.join(stage, 'publication-transaction') };
 }
 function publish(args, code) {
-    const result = spawnSync('cmake', args, { encoding: 'utf8', timeout: 30000 });
+    const result = spawnSync(cmake, args, { encoding: 'utf8', timeout: 30000 });
     if (result.error) throw result.error;
     assert.equal(result.status, code, result.stdout + result.stderr);
     return result.stdout + result.stderr;
@@ -94,7 +95,7 @@ function publish(args, code) {
     });
     const actualArgs = args.map(arg => arg.startsWith('-DFILES=') ? '-DFILES=' + files.join(';') : arg);
     try {
-        const running = spawn('cmake', actualArgs, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, timeout: 30000 });
+        const running = spawn(cmake, actualArgs, { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, timeout: 30000 });
         let log = '';
         running.stdout.setEncoding('utf8').on('data', chunk => log += chunk);
         running.stderr.setEncoding('utf8').on('data', chunk => log += chunk);

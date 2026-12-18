@@ -1,3 +1,4 @@
+import { cmake } from '../../../support/cmake.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -24,7 +25,7 @@ const font = path.join(out, 'native_pc_font.h');
 const generation = path.join(repo, 'tools/build/NativePcFont.cmake');
 const fontArgs = input => ['-DROM=' + input, '-DOUTPUT=' + font, '-P', generation];
 const expectedFont = 'b295271c7d37d9d409b77fb9e01d429fba8091f428ad7746a6a5073963790d83';
-run('cmake', fontArgs(rom), 0);
+run(cmake, fontArgs(rom), 0);
 assert.equal(sha(font), expectedFont);
 const glyphs = [...fs.readFileSync(font, 'utf8').matchAll(/0x([a-f0-9]{2})/g)].map(x => parseInt(x[1], 16));
 const bytes = fs.readFileSync(rom);
@@ -33,12 +34,12 @@ const changed = path.join(out, 'changed.rom');
 const altered = Buffer.from(bytes);
 altered[0x2230] ^= 1;
 fs.writeFileSync(changed, altered);
-run('cmake', fontArgs(changed), 1);
+run(cmake, fontArgs(changed), 1);
 assert.equal(sha(font), expectedFont);
 console.log('PASS pinned font, independent glyph readback and rejected altered input');
 
 const cvidc = path.join(out, 'cvidc_cpu_binding.inc');
-run('cmake', ['-DOUTPUT=' + cvidc, '-DBASE=' + path.join(repo, 'src/mvdm-host/softpc.new/base'), '-P', tool('cvidc.cmake')], 0);
+run(cmake, ['-DOUTPUT=' + cvidc, '-DBASE=' + path.join(repo, 'src/mvdm-host/softpc.new/base'), '-P', tool('cvidc.cmake')], 0);
 const expected = {
     'cvidc_accessor_cases.inc': 'f69b1244cd763084239d4775c76a6d5414009ddac7b1ad2c02bf926616cf3a49',
     'cvidc_cpu_binding.inc': '2b931486dcec083ea014511cd80e8aaad6fb81dbc9c08bdb20f0d6a39af45266',
@@ -47,14 +48,14 @@ const expected = {
 for (const [name, digest] of Object.entries(expected)) assert.equal(sha(path.join(out, name)), digest);
 assert(!fs.existsSync(path.join(out, 'cvidc_selected_providers.inc')), 'Duplicate CPU/SAS declarations');
 const invalidBase = path.join(out, 'missing-source');
-run('cmake', ['-DOUTPUT=' + cvidc, '-DBASE=' + invalidBase, '-P', tool('cvidc.cmake')], 1);
+run(cmake, ['-DOUTPUT=' + cvidc, '-DBASE=' + invalidBase, '-P', tool('cvidc.cmake')], 1);
 assert.equal(sha(cvidc), expected['cvidc_cpu_binding.inc']);
 console.log('PASS three original C-VID outputs and missing-input rejection');
 
 const worker = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
 const map = path.join(worker, 'ntvdm.exe.map');
 const object = path.join(worker, 'obj/dpmi/dpmiint.obj');
-const testTib = (m, obj, expectedExit) => run('cmake', ['-DMAP=' + m, '-DOBJECT=' + obj, '-P', tool('verify-vdm-tib.cmake')], expectedExit);
+const testTib = (m, obj, expectedExit) => run(cmake, ['-DMAP=' + m, '-DOBJECT=' + obj, '-P', tool('verify-vdm-tib.cmake')], expectedExit);
 assert.match(testTib(map, object, 0), /owner=dpmiint.obj bytes=1652/);
 const badObject = path.join(out, 'truncated.obj');
 fs.writeFileSync(badObject, fs.readFileSync(object).subarray(0, 20));

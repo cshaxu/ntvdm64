@@ -34,7 +34,7 @@ shift /1
 goto target
 :configure
 if not defined NTVDM_VSDEVCMD set "NTVDM_VSDEVCMD=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat"
-call "%NTVDM_VSDEVCMD%" -arch=%arch% -host_arch=x64 >nul
+call "%~dp0..\..\..\tools\build\msvc.cmd" %arch% "%NTVDM_VSDEVCMD%"
 if errorlevel 1 exit /b %errorlevel%
 pushd "%~dp0..\..\.." || exit /b 2
 if "%graph%"=="fixtures" (
@@ -42,6 +42,9 @@ if "%graph%"=="fixtures" (
   goto fixtures
 )
 if exist "%cache%\build.ninja" (
+  findstr /x /l /c:"CMAKE_CACHE_MAJOR_VERSION:INTERNAL=4" "%cache%\CMakeCache.txt" >nul || goto configure_graph
+  findstr /x /l /c:"CMAKE_CACHE_MINOR_VERSION:INTERNAL=4" "%cache%\CMakeCache.txt" >nul || goto configure_graph
+  findstr /x /l /c:"CMAKE_CACHE_PATCH_VERSION:INTERNAL=1" "%cache%\CMakeCache.txt" >nul || goto configure_graph
   findstr /r /x /c:"NTVDM_USE_CCACHE:.*=ON" "%cache%\CMakeCache.txt" >nul 2>nul
   if errorlevel 1 goto configure_graph
   if "%arch%"=="x64" goto build

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
+import { buildEnvironment, buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
@@ -85,7 +85,11 @@ async function run(file, args, { env, stdout, timeout = 300000, windowsVerbatimA
     assert.equal(result.exit, 0, 'Command failed: ' + path.basename(file) + ' (see ' + output + ')');
 }
 
-function batch(relative, args, options = {}) {
+async function batch(relative, args, options = {}) {
+    if (relative === 'tools/build-addon.cmd' || relative === 'test/integration/setup/prepare-test-inputs.cmd')
+        options = { ...options, env: await buildEnvironment('x64') };
+    if (relative === 'test/support/unit/build-unit-targets.cmd')
+        options = { ...options, env: await buildEnvironment(args[0]) };
     return run(cmd, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, relative), args)], { ...options, windowsVerbatimArguments: true });
 }
 
@@ -207,20 +211,30 @@ async function runSetupGates(gate, failures, runtime) {
         runtime, path.join(repo, 'assets/winnt-guest-manifest.json'),
         ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
     ], { stdout: report('guest-media.txt') }));
-    if (Suite !== 'Full') return;
-    const jobs = await Promise.allSettled([runDesktopAndStorageGates(gate, failures), runAudioGates(gate, failures)]);
+    if (Suite !== 'Full') return runGuestControls(gate);
+    async function desktops() {
+        await runDesktopGates(gate, failures);
+        await runGuestControls(gate);
+    }
+    await join([desktops(), runStorageGates(gate), runAudioGates(gate, failures)]);
+}
+
+async function join(tasks) {
+    const jobs = await Promise.allSettled(tasks);
     const errors = jobs.filter(job => job.status === 'rejected').map(job => job.reason);
     if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
 }
 
-async function runDesktopAndStorageGates(gate, failures) {
+async function runDesktopGates(gate, failures) {
     const desktopCases = [...installRoots].filter(([name]) => selected || !['win31-enhanced', 'win95'].includes(name));
     await failures(desktopCases, ([name, root]) => gate(name, () => node(integration + 'verify-guest-desktop-startup.mjs', [
         ...sourceArgs, '--case', name, '--install-source', root, '--output-root', report(name),
         '--dos-fullscreen-roundtrip', name === 'win31-standard' ? '0' : '1',
         ...(name === 'win95' && Win95ProbeRoot ? ['--probe-install-root', Win95ProbeRoot] : [])
     ], { timeout: 480000 })));
+}
 
+async function runStorageGates(gate) {
     function verifyAddon(id) {
         const rows = JSON.parse(text(path.join(release, 'addon-manifest.json'))).drivers.filter(row => row.id === id);
         assert.equal(rows.length, 1, 'Missing addon identity: ' + id);
@@ -404,6 +418,10 @@ async function runIndependentControlGates(gate) {
             '--vdd-binary', path.join(build, '.ninja/msvc-x86-release/worker', fixture),
             '--build-root', report('ntvdmd-live')]);
     });
+}
+
+async function runGuestControls(gate) {
+    if (Suite === 'Product') return;
     await gate('dos-install-drivers', () => node(integration + 'verify-sftcon.mjs', [
         ...sourceArgs, '--case', 'DOSALL', '--output-root', report('dos-install-drivers')
     ]));
@@ -455,10 +473,6 @@ async function runControlGates(gate, runtime, binary, controlled) {
     if (Suite === 'Product') return;
     const boundArgs = [...observerArgs, '--package-root', runtime];
     const ownedArgs = [...boundArgs, '--process-package-root', runtime, '--log-root', log];
-    await gate('rpc', () => node(integration + 'verify-s7-rpc-fixtures.mjs', [
-        ...observerArgs, '--package-root', binary, '--report-prefix', report('rpc'),
-        '--cases', 'client,bootstrap,startup-rejections,native-worker-failure,native-completed-worker-loss,monitor-rpc'
-    ], { env: controlled }));
     await gate('native-gui', () => node(integration + 'verify-native-gui-routing.mjs', [
         ...boundArgs, '--report-prefix', report('gui'), '--full-deadlines', fullDeadlines, ...(monitorRpc ? ['--monitor-rpc', monitorRpc] : [])
     ], { env: controlled }));
@@ -470,9 +484,11 @@ async function runControlGates(gate, runtime, binary, controlled) {
     await gate('strict-dir', () => run(TerminalObserver, ['80', '30', report('strict-dir.txt'), '--s34-full-dir'], {
         env: { ...env, TEST_RUNTIME_ROOT: runtime, MVDM_TEST_DIRECT_CMD: '1', MVDM_TEST_S34_REPEAT_DIR: '1' }
     }));
+    // The runner builds the logon-environment reader. It independently
+    // restricts the observer's PATH to its private package and System32.
     await gate('modern-edit-return', () => node(integration + 'verify-command-native-edit-return.mjs', [
         ...sourceArgs, '--report-path', report('modern-edit.txt'), '--logon-environment', '1'
-    ], { env }));
+    ], { env: { ...env, PATH: process.env.PATH } }));
     for (const [name, output] of [['cooked-return', 'cooked-return.txt'], ['rapid-relaunch', 'rapid.txt'], ['interactive-relaunch', 'interactive.txt']]) {
         await gate(name, () => node(integration + 'verify-frontend-relaunch.mjs', ['--case', name, ...boundArgs, '--report-path', report(output)], { env }));
     }
@@ -557,9 +573,6 @@ try {
             if (errors.length) throw Error(errors.join('\n'));
         }
 
-        if (!skipUnits) await gate('unit-tests', () => node('test/support/unit/verify-audited-unit-checkpoint.mjs', [
-            '--output-root', report('unit-tests')
-        ], { stdout: report('unit-tests.txt'), timeout: 600000 }));
         async function controls() {
             await gate('console-input-batch', () => node('test/integration/observation/verify-console-input-batch.mjs', [
                 '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
@@ -580,10 +593,23 @@ try {
         // Setup stages from the immutable publication, while the product
         // and control lanes each own a different stamped package.
         const setupGate = (name, perform) => gate(name, perform, null);
-        const lanes = await Promise.allSettled([runSetupGates(setupGate, group, runtime), runIsolatedProductGates(gate),
-            controls(), runIndependentControlGates(setupGate)]);
-        const failures = lanes.filter(lane => lane.status === 'rejected').map(lane => lane.reason);
-        if (failures.length) throw new AggregateError(failures, failures.map(error => error.message).join('\n'));
+        // Units use the compiler trees, never the staged control runtime.
+        // Leave its cleanup to controls. Wait for units before building
+        // the live VDD in the same worker graph and starting the matrices.
+        async function checkedLanes() {
+            if (!skipUnits) await join([rpc, setupGate('unit-tests', () => node('test/support/unit/verify-audited-unit-checkpoint.mjs', [
+                '--output-root', report('unit-tests')
+            ], { stdout: report('unit-tests.txt'), timeout: 600000 }))]);
+            else await rpc;
+            await join([runIsolatedProductGates(gate), runIndependentControlGates(setupGate)]);
+        }
+        // The RPC witness enumerates all live brokers before reading their
+        // image identities. No disposable guest may retire between those reads.
+        const rpc = Suite === 'Product' ? Promise.resolve() : gate('rpc', () => node(integration + 'verify-s7-rpc-fixtures.mjs', [
+            ...observerArgs, '--package-root', binary, '--report-prefix', report('rpc'),
+            '--cases', 'client,bootstrap,startup-rejections,native-worker-failure,native-completed-worker-loss,monitor-rpc'
+        ], { env: controlled }));
+        await join([rpc.then(() => join([runSetupGates(setupGate, group, runtime), controls()])), checkedLanes()]);
         assert.deepEqual(verifiedPackageManifest(runtime), controlInputs, 'Parallel control stage changed');
         assert.deepEqual(verifyPackage(sourceRuntime), manifest, 'Published runtime changed');
         assert(!selected || selected.every(name => timings.some(row => row.Gate === expectedGates.get(name))), 'Requested gates are outside the selected suite');

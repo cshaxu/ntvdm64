@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T500 S20 cached delivery and CMake 4.4.1](evidence/t500-s20.md)
+
 [T500 S19 DOS VM drive isolation and Win95 editor saves](evidence/t500-s19.md)
 and [consolidated results](evidence/t500-s19-results.json).
 [T500 S17 DOS service regressions](evidence/t500-s17.md).

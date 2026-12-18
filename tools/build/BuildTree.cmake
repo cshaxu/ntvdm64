@@ -1,4 +1,7 @@
 # One configuration owner, shared by CMake and the manifest Ninja generators.
+if(NOT CMAKE_VERSION STREQUAL "4.4.1")
+  message(FATAL_ERROR "Use CMake 4.4.1 (tools/build/select-cmake.cmd)")
+endif()
 get_filename_component(NTVDM_REPO "${CMAKE_CURRENT_LIST_DIR}/../.." REALPATH)
 file(TO_CMAKE_PATH "${NTVDM_REPO}/build/.ninja" _cache_root)
 if(NOT NTVDM_BINARY_DIR)

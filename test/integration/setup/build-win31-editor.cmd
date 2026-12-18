@@ -14,6 +14,8 @@ if /i "%PARENT%"=="%ROOT%\build" goto build
 if /i "%PARENT%"=="%PREVIOUS%" exit /b 2
 goto check_parent
 :build
+call "%~dp0..\..\..\tools\build\select-cmake.cmd"
+if errorlevel 1 exit /b %errorlevel%
 cmake -S "%~dp0..\..\..\tools\build\win31-editor" -B "%ROOT%\build\.ninja\win31-editor" -G Ninja "-DEDITOR_DEST=%~2" -DMOUSE_MENU=%~3 -DDOSONLY=%~4 -DSAVE_WITNESS=%~5 -DFIRST_DOS=%~6 -DFIRST_DOS_BEFORE_SECOND=%~7
 if errorlevel 1 exit /b %errorlevel%
 cmake --build "%ROOT%\build\.ninja\win31-editor"

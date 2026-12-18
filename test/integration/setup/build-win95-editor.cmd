@@ -13,6 +13,8 @@ if /i "%PARENT%"=="%ROOT%\build" goto build
 if /i "%PARENT%"=="%PREVIOUS%" exit /b 2
 goto check_parent
 :build
+call "%~dp0..\..\..\tools\build\select-cmake.cmd"
+if errorlevel 1 exit /b %errorlevel%
 cmake -S "%~dp0..\..\..\tools\build\win31-editor" -B "%ROOT%\build\.ninja\win95-editor" -G Ninja -DEDITOR_PROFILE=win95 "-DEDITOR_DEST=%~2" "-DEDITOR_FEATURES=%~3" "-DEDITOR_WELCOME_HEX=%~4"
 if errorlevel 1 exit /b %errorlevel%
 cmake --build "%ROOT%\build\.ninja\win95-editor"

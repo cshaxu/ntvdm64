@@ -1,3 +1,4 @@
+import { cmake } from '../../../support/cmake.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -80,7 +81,7 @@ if (!cleanupOnly) {
     const ccache = spawnSync('where.exe', ['ccache.exe'], { encoding: 'utf8', windowsHide: true });
     assert.equal(ccache.status, 0, 'Missing ccache.exe');
     const executable = ccache.stdout.trim().split(/\r?\n/)[0];
-    const configure = (output, ...options) => spawnSync('cmake.exe', ['-DNTVDM_BINARY_DIR=' + output,
+    const configure = (output, ...options) => spawnSync(cmake, ['-DNTVDM_BINARY_DIR=' + output,
         ...options, '-P', policy], { env, encoding: 'utf8', windowsHide: true });
     const enabled = ['-DNTVDM_USE_CCACHE=ON', '-DNTVDM_CCACHE_EXECUTABLE=' + executable];
     try {

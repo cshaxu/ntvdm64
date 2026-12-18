@@ -13,6 +13,8 @@ if /i "%PARENT%"=="%ROOT%\build" goto build
 if /i "%PARENT%"=="%PREVIOUS%" exit /b 2
 goto check_parent
 :build
+call "%~dp0..\..\..\tools\build\select-cmake.cmd"
+if errorlevel 1 exit /b %errorlevel%
 cmake -S "%~dp0..\..\..\tools\build\dos-identity" -B "%ROOT%\build\.ninja\dos-identity" -G Ninja "-DDOS_IDENTITY_DEST=%~2"
 if errorlevel 1 exit /b %errorlevel%
 cmake --build "%ROOT%\build\.ninja\dos-identity"

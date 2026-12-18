@@ -6,7 +6,7 @@ if not exist "%NTVDM_VSDEVCMD%" (
   echo Missing Visual Studio toolchain: "%NTVDM_VSDEVCMD%" 1>&2
   exit /b 2
 )
-call "%NTVDM_VSDEVCMD%" -arch=x64 -host_arch=x64 >nul
+call "%~dp0msvc.cmd" x64 "%NTVDM_VSDEVCMD%"
 if errorlevel 1 exit /b %errorlevel%
 cmake "-DFIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\build-tools" -DFIXTURE_TARGET=all -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 exit /b %errorlevel%

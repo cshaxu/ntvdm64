@@ -26,6 +26,10 @@ and `git diff --check` when the checkout has Git metadata available.
 The [execution policy](docs/rules/EXECUTION.md#build-cache-and-disposable-lifetime)
 owns the two cache roots, disposable-task budgets, safe cleanup and evidence
 retention. Do not retain per-task compiler trees or copy a CMake build tree.
+Use CMake and CTest **4.4.1** from the same installation. CMD build wrappers
+select the first matching pair on PATH. For direct preset or script calls,
+run `call tools\build\select-cmake.cmd` first in the same command prompt.
+
 The root CMake entrypoint supports the actual MSVC source islands. Configure
 from the matching Visual Studio developer environment, for example:
 

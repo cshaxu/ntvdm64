@@ -8,6 +8,8 @@ if "%~2"=="win31-profile" if "%~3"=="" exit /b 2
 if "%~2"=="win31-profile" goto profile_arguments
 goto other_arguments
 :profile_arguments
+call "%~dp0build\select-cmake.cmd"
+if errorlevel 1 exit /b %errorlevel%
 if not "%~1"=="x86" exit /b 2
 set "PROFILE_PATH=%~3"
 if not "%PROFILE_PATH:~1,2%"==":\" if not "%PROFILE_PATH:~1,2%"==":/" exit /b 2
@@ -383,7 +385,7 @@ for %%I in ("%~dp0..") do set "NTVDM_ROOT=%%~fI"
 if not defined NTVDM_VSDEVCMD set "NTVDM_VSDEVCMD=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat"
 if "%TARGET%"=="window-contracts" call "%~dp0build\bootstrap.cmd"
 if "%TARGET%"=="window-contracts" if errorlevel 1 exit /b %errorlevel%
-call "%NTVDM_VSDEVCMD%" -arch=%~1 -host_arch=x64 >nul
+call "%~dp0build\msvc.cmd" %~1 "%NTVDM_VSDEVCMD%"
 if errorlevel 1 exit /b %errorlevel%
 for %%I in (wow_capture_native_control wow-message-external wow-message-cross wow-message-pending) do if "%TARGET%"=="%%I" goto message_native
 if "%TARGET%"=="ccpu-header-selection" goto worker_existing

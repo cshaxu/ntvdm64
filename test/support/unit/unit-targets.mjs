@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { cmdLine, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { buildEnvironment, cmdLine, repo, runOwned, writeJson } from '../fixture-process.mjs';
 
 export function unitCpuProfile() {
     const profile = process.env.NTVDM_UNIT_CPU_PROFILE ?? 'spc486';
@@ -14,7 +14,7 @@ export function unitProductRoot(architecture) {
         : 'build/.ninja/msvc-' + architecture + '-release';
 }
 
-export function buildUnitTargets(architecture, graph, targets, prefix) {
+export async function buildUnitTargets(architecture, graph, targets, prefix) {
     assert(['x86', 'x64'].includes(architecture));
     assert(['ctest', 'fixtures', 'worker', 'frontend', 'monitor', 'launcher', 'service', 'wow32', 'controls'].includes(graph));
     assert(targets.length && targets.every(target => /^[a-zA-Z0-9_.-]+$/.test(target)));
@@ -22,9 +22,18 @@ export function buildUnitTargets(architecture, graph, targets, prefix) {
     const executable = process.env.ComSpec ?? 'cmd.exe';
     const args = ['/d', '/v:off', '/s', '/c', cmdLine(script, [architecture, graph, ...new Set(targets)])];
     return runOwned(executable, args, {
+        env: await buildEnvironment(architecture),
         stdout: prefix + '.stdout', stderr: prefix + '.stderr', timeout: 600000, windowsVerbatimArguments: true,
         onSpawn: pid => writeJson(prefix + '.owner.json', {pid, executable, args, cwd: repo})
     });
+}
+
+// A developer environment is process-local. Prepare the two independent
+// environments together without running two writers on any Ninja tree.
+export async function prepareUnitBuilds(architectures) {
+    const results = await Promise.allSettled([...new Set(architectures)].map(buildEnvironment));
+    const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
+    if (errors.length) throw new AggregateError(errors, 'MSVC setup failed');
 }
 
 export async function buildUnitGroups(selections, output, receipts) {
@@ -34,12 +43,14 @@ export async function buildUnitGroups(selections, output, receipts) {
         if (!groups.has(key)) groups.set(key, {architecture, graph, targets: new Set()});
         groups.get(key).targets.add(target);
     }
+    let started = performance.now();
+    await prepareUnitBuilds([...groups.values()].map(group => group.architecture));
     for (const [key, {architecture, graph, targets}] of groups) {
-        const started = performance.now();
         const result = await buildUnitTargets(architecture, graph, [...targets], path.join(output, key + '-build'));
         receipts.push({architecture, graph, targets: [...targets],
             elapsedMs: Math.round(performance.now() - started), ...result});
         assert.equal(result.exit, 0, 'Fixture build failed: ' + key);
+        started = performance.now();
     }
 }
 

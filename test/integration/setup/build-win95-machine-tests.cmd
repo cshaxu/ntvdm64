@@ -7,7 +7,7 @@ if not "%~2"=="rmm" if not "%~2"=="ios" if not "%~2"=="compat" if not "%~2"=="kr
 for %%R in ("%~dp0..\..\..") do set "REPO=%%~fR"
 set "BUILD=%REPO%\build\.ninja\win95-machine-tests"
 if not defined NTVDM_VSDEVCMD set "NTVDM_VSDEVCMD=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat"
-call "%NTVDM_VSDEVCMD%" -arch=x64 -host_arch=x64 >nul
+call "%REPO%\tools\build\msvc.cmd" x64 "%NTVDM_VSDEVCMD%"
 if errorlevel 1 exit /b %errorlevel%
 cmake -S "%REPO%\tools\build\win95-machine" -B "%BUILD%" -G Ninja -DCMAKE_BUILD_TYPE=Release "-DUNICORN_ARCHIVE=%~f1"
 if errorlevel 1 exit /b %errorlevel%

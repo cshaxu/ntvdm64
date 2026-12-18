@@ -1,4 +1,5 @@
-import { spawn, spawnSync } from 'node:child_process';
+import { execFile, spawn, spawnSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -61,10 +62,39 @@ export function cmdLine(script, args) {
     return ['"', [script, ...args].map(quote).join(' '), '"'].join('');
 }
 
-export function buildFixture(args, options) {
+// Keep the toolchain in the calling test process. Only builds receive it.
+// cmd /u preserves non-ASCII paths. Never put the environment in receipts.
+const toolchains = new Map();
+export async function buildEnvironment(arch) {
+    if (arch !== 'x86' && arch !== 'x64') throw Error('Invalid MSVC architecture');
+    const setup = process.env.NTVDM_VSDEVCMD ||
+        'C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat';
+    const key = arch + ':' + setup;
+    if (!toolchains.has(key)) {
+        const script = path.join(repo, 'tools/build/msvc.cmd');
+        const command = 'call ' + cmdLine(script, [arch, setup]).slice(1, -1) + ' >nul && set';
+        toolchains.set(key, promisify(execFile)(process.env.ComSpec || 'cmd.exe',
+            ['/d', '/u', '/v:off', '/c', command], {
+                cwd: repo, encoding: 'utf16le', windowsVerbatimArguments: true,
+                windowsHide: true, timeout: 120000
+            }).then(({ stdout }) => {
+                const env = {};
+                for (const row of stdout.split('\r\n')) {
+                    const i = row.indexOf('=');
+                    if (i > 0) env[row.slice(0, i)] = row.slice(i + 1);
+                }
+                if (env.VSCMD_ARG_TGT_ARCH !== arch || !env.NTVDM_ACTIVE_VS)
+                    throw Error('MSVC setup did not select ' + arch);
+                return env;
+            }));
+    }
+    return toolchains.get(key);
+}
+
+export async function buildFixture(args, options) {
     return runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'tools/build-fixtures.cmd'), args)],
-        { ...options, windowsVerbatimArguments: true, timeout: 300000 });
+        { env: await buildEnvironment(args[0]), ...options, windowsVerbatimArguments: true, timeout: 300000 });
 }
 
 export async function runOwned(file, args, {

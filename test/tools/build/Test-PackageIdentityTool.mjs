@@ -1,3 +1,4 @@
+import { cmake } from '../../support/cmake.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,7 @@ const native = (...args) => {
     const validation = args[0] === '--manifest';
     const manifestRows = path.join(out, 'manifest.rows');
     if (validation) fs.rmSync(manifestRows, { force: true });
-    const result = spawnSync(validation ? 'cmake' : tool,
+    const result = spawnSync(validation ? cmake : tool,
         validation ? ['-DINPUT=' + args[1], '-DOUTPUT=' + manifestRows, '-P', manifestTool] : args,
         { encoding: 'utf8', windowsHide: true, timeout: 10000 });
     if (result.error) throw result.error;
