@@ -2,48 +2,9 @@
 
 ## Current Work
 
-**Active: M0 T500 S23** — seven temporary storage exports.
-
-## Active Packet
-
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T500 S23, Ordinary. |
-| Admission And Approval | Owner approved parallel investigation and implementation and, after isolated validation, paired driver updates in W95C, W98C and WMEC before host publication. Owner waived installation backups. No new exception approved. |
-| Candidate Proposal | [System review](../proposals/proposal-whole-system-architecture-performance-001.md), [original T500 proposal](../history/m0-t500-proposal-host-addon-guest-coupling-001.md) and [inventory](../etc/evidence/t500-reopened.md#s9). |
-| Original Owner Request | 正确复用已有能力或直接接入现代宿主能力，彻底消除这些自主创造的接口。 |
-| Objective | Remove 313, 314, 317–320 and 322 by reusing existing guest or host services. Audit callers and providers in parallel. |
-| Non-goals | No substitute private ABI, duplicate state, or implicit authorization to retain exceptions. |
-| Reference Baseline | 90fd42edc, S22 delivery. |
-| Files And ABI Surface | NTVDM export list, mapped filesystem and DEM LFN providers, W9XFAT and W9XLFN. |
-| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Cross-check nine lookups, state owners and alternatives. Documentation governance for admission. Require affected storage, LFN, mapping and lifetime checks and Large for any subsequent host repair. |
-| Expected Markers | Seven decisions with caller, semantics and equivalence risks. |
-| Asset Needs | S23 owns build/t500-s23*, build/delivery-t500-s23-* with managed test copies. 90 min, 10 GiB, 10 min without progress. |
-| Reporting Requirements | Report mirror delta every round, including zero. |
-| Stop Conditions | Continue isolated diagnosis on regressions. Stop before new exceptions, unsafe mapping or budget exhaustion. |
-| Exit Criteria | Owner disposition and applicable implementation and validation evidence. Complete the filesystem mapping mirror audit and cleanup below before closing S23. |
-| Similar-Issue Sweep | Shared mappings, Unicode, volume labels, PSP and VM isolation. |
-
-Audit each XP mirror change introduced for guest filesystem mapping, including
-T486. Remove redundant changes and minimize the rest using existing host
-boundaries or permitted link-time bindings. Record affected files and sites,
-before/after site counts, and the functional reason for each remaining
-difference. Removing private exports alone does not satisfy this requirement.
-Verify mapped and unmapped paths, Chinese mapping roots and per-VM current
-directory isolation after cleanup.
-
-[319, W9XFAT and 313/314](../etc/evidence/t500-s23.md) and
-[initial results](../etc/evidence/t500-s23-results.json). All seven exports
-retired by 337105b9a. [r13](../etc/evidence/t500-s23.md#r13-replacement-and-verification)
-passed 38 gates and six isolated probes. Three installations updated.
-See [driver boundary](../rules/ARCHITECTURE.md#addon-driver-boundary).
-
-Owner approved P14–P19 against 337105b9a. [Mapping review](../etc/evidence/t500-s23.md#p14-through-p19)
-covers the 14 files, shared COMMAND preparation and DOS-to-NT path failures.
-No additional mirror exception. Large 38/38, Win31 directory pairs and
-Win9x API/path probes passed. Two initial copy metadata failures are
-recorded alongside independent runs. S23 remains open for owner review.
+**No active M/T/S packet.** T500 S23 is closed by owner direction.
+[Final T500 disposition](../history/m0-t500-s23-closure.md).
+The next candidate awaits admission from [Queue](QUEUE.md).
 
 ## S1 Closure Record
 
@@ -133,9 +94,14 @@ recorded alongside independent runs. S23 remains open for owner review.
 
 [Evidence](../etc/evidence/t500-s22.md).
 
+## S23 Closure Record
+
+[Final mapping and export review](../etc/evidence/t500-s23.md#p14-through-p19).
+[Owner closure](../history/m0-t500-s23-closure.md).
+
 ## Prior work
 
-T500 S22 is closed. T500 remains open.
+T500 S22 is closed.
 [Unified host delivery](../etc/evidence/t500-s22.md) and [Full results](../etc/evidence/t500-s22-results.json).
 
 T500 S21 is closed.
@@ -150,13 +116,11 @@ T500 S19 is closed.
 [DOS drive isolation and COMMAND re-entry](../etc/evidence/t500-s19.md)
 and [verification](../etc/evidence/t500-s19-results.json) cover the two-VM
 directory failure and Win95 editor saves. Historical timeouts remain
-unattributed. S23 is reviewing the seven temporary exports.
+unattributed. S23 retired all seven temporary exports.
 Retain the SP3 redirector on IRQ 3.
 
 [T500 S18 closed](../history/m0-t500-s18-closure.md)
-as research only. The
-[modern Windows services proposal](../proposals/proposal-mvdm-native-host-services-001.md)
-is first in the [Queue](QUEUE.md) and has not been admitted.
+as research only.
 
 The multitask review reached [B2](../history/m0-t500-s14-closure.md)
 and [worker ownership](../history/m0-t500-s15-closure.md).
@@ -164,9 +128,7 @@ and [worker ownership](../history/m0-t500-s15-closure.md).
 transfer, replay and handle allocation, lookup and release.
 [Windows 95 environment repair](../history/m0-t500-s16-closure.md) and
 [verification](../etc/evidence/t500-s16-results.json) cover the VMM overwrite.
-Other intermittent editor symptoms have no proven common cause. The
-[seven temporary dependencies](../etc/evidence/t500-reopened.md) from
-S12 remain unapproved. See the [Queue](QUEUE.md).
+Other intermittent editor symptoms have no proven common cause. S23 supersedes the S12 storage inventory.
 
 ## Previous closures
 
@@ -209,8 +171,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol68, CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
-235BCB10-8582-47D6-996D-124CAC58D83B ([S15 cumulative Full](../etc/evidence/t500-s15-results.json),
-1077 unit runs, Full 38/38, zero production files since Full).
+920317B1-ADE1-4D3A-99C9-9FC5522CED4D ([S23 Large](../etc/evidence/t500-s23.md#p19-verification),
+1089 unit runs, Full 38/38, zero production files since Full).
 Historical T497 package was
 78789180-FADC-4EC7-BDA4-6429E94A313F ([T497 S26 P1](../etc/evidence/t497-s26-p1.md),
 1075 units, Full 37/37, 0/30 since Full).
@@ -247,7 +209,7 @@ evidenced #error exclusions,364 different,5371 points/37355 changed lines.
 S14 adds1435 non-error points/1428 lines from verified diagnostic controls;
 mirror physical net change is-32923 lines. No effective-code growth is claimed.
 Raw newline, EOF and #line differences count. T500 S14 removes one group and three lines in nt_bop.c.
-The non-guest census after error exclusions is 3096 points and 33145 lines.
+The non-guest census after error exclusions is 3097 points and 33162 lines at T500 closure.
 T492 S7 adds one non-error mirror point and two diff lines in nt_graph.c;
 the current file hash and residual are synchronized in both registers.
 T490 S1 mirror delta0 total files/+25 points/+61 lines (13 changed mirrors). The
@@ -271,7 +233,7 @@ is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
 
-- [T500](../history/m0-t500-closure.md) Host, addon and guest dependency review.
+- [T500](../history/m0-t500-s23-closure.md) Host, addon and guest dependency review through S23.
 
 - [T499](../history/m0-t499-closure.md) File access performance, DOS boot sectors and XP-first mirror review.
 
