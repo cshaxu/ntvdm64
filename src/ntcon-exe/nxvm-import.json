@@ -4,34 +4,8 @@
   "license": "MIT; Copyright (c) 2026 Neko; see ../lib-nxvm/LICENSE.nxvm",
   "licenseSha256": "BF37952D329B48CEE37B42D90B96D30DC049940902E42D69338A19CF72003543",
   "destination": "src",
-  "profile": "MSVC C11; compile selects Window units, pcm selects PCM units with shared Base sync",
+  "profile": "MSVC C11; compile selects Window units including shared Base sync",
   "files": [
-    {
-      "path": "lib-nxvm/lib/audio/pcm/stream.c",
-      "sha256": "B0D5784A690A828A704B81E4C9BD6E5E33D802187ECBD9D477A49B39ED8903C9",
-      "upstreamSha256": "B0D5784A690A828A704B81E4C9BD6E5E33D802187ECBD9D477A49B39ED8903C9",
-      "compile": false,
-      "pcm": true
-    },
-    {
-      "path": "lib-nxvm/lib/audio/pcm/stream.h",
-      "sha256": "A257AB65BC8E35CB8F5D345D8E1BE58FF6FE22F0D92C26427BC92999B55F46AA",
-      "upstreamSha256": "A257AB65BC8E35CB8F5D345D8E1BE58FF6FE22F0D92C26427BC92999B55F46AA",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/audio/pcm/stream_interface.h",
-      "sha256": "D5DCFC4A76515F543B3A47B684E3A63E947B9086483FCDBEFB072BE487757CC0",
-      "upstreamSha256": "D5DCFC4A76515F543B3A47B684E3A63E947B9086483FCDBEFB072BE487757CC0",
-      "compile": false
-    },
-    {
-      "path": "lib-nxvm/lib/audio/pcm/win32/stream.c",
-      "sha256": "A0825A7DC0DCCA08CFB8AA347B9286A803A0C589127D85257B30644F6E1BB229",
-      "upstreamSha256": "A0825A7DC0DCCA08CFB8AA347B9286A803A0C589127D85257B30644F6E1BB229",
-      "compile": false,
-      "pcm": true
-    },
     {
       "path": "lib-nxvm/lib/base/README.md",
       "sha256": "3D05218CAF3A50369F0C4F7CE8BFF10E5CE24F7E97C032977B6BB2C59CC91E75",
@@ -132,8 +106,7 @@
       "path": "lib-nxvm/lib/base/sync.c",
       "sha256": "6496E78A9B736E63A4559B9BEC3209538EB858D94EA9B9C37D3A16B26038AB0D",
       "upstreamSha256": "6496E78A9B736E63A4559B9BEC3209538EB858D94EA9B9C37D3A16B26038AB0D",
-      "compile": true,
-      "pcm": true
+      "compile": true
     },
     {
       "path": "lib-nxvm/lib/base/sync.h",
@@ -181,8 +154,7 @@
       "path": "lib-nxvm/lib/base/win32/sync.c",
       "sha256": "DA9C7497DE92EF08610980D4F2D4D6A827070D0C26E601A5A560B7E4C8497D18",
       "upstreamSha256": "DA9C7497DE92EF08610980D4F2D4D6A827070D0C26E601A5A560B7E4C8497D18",
-      "compile": true,
-      "pcm": true
+      "compile": true
     },
     {
       "path": "lib-nxvm/lib/kvm-base/README.md",

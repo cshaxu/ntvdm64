@@ -1,3 +1,4 @@
+cpu 386
 ; Independent unified Windows 1.01/2.03/3.x/95 INT33 mouse bridge.
 ; Enhanced Windows without an instanced DOS provider scopes the callback to IRQ9.
 bits 16

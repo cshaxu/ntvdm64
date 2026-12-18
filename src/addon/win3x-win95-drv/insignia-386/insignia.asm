@@ -1,3 +1,4 @@
+cpu 386
 ; Independently authored NIDDB lifecycle companion, T479 S6 candidate.
 ; ABI provenance / bounded contract: README.md. Not original INSIGNIA code.
 bits 32

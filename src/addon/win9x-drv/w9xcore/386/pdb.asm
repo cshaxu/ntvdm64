@@ -206,9 +206,9 @@ page_io:
  pop esi
  pushad
  ; Fail a nested pair before seeking rather than overwrite the outer position.
- xor eax,eax
- lock cmpxchg [page_frame],ebp
- jne .nested
+ lock bts dword [page_busy],0
+ jc .nested
+ mov [page_frame],ebp
  mov eax,4201h
  xor ecx,ecx
  xor edx,edx
@@ -227,6 +227,7 @@ page_io:
  call [previous_io]
  jnc .done
  mov dword [page_frame],0
+ mov dword [page_busy],0
 .done:
  ret 4
 .nested:
@@ -234,6 +235,7 @@ page_io:
  jmp short .error
 .query_failed:
  mov dword [page_frame],0
+ mov dword [page_busy],0
 .error:
  mov [esp+28],eax
  popad
@@ -272,6 +274,7 @@ page_io:
  or byte [esp+32],1
 .restored:
  mov dword [page_frame],0
+ mov dword [page_busy],0
  popad
  popfd
  ret 4
@@ -619,6 +622,7 @@ previous_psp dd 0
 previous_area dd 0
 previous_thread dd 0
 previous_io dd 0
+page_busy dd 0
 page_frame dd 0
 page_return dd 0
 page_low dw 0

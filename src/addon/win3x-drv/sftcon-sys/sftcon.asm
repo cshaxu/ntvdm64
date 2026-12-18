@@ -1,3 +1,4 @@
+cpu 386
 ; Independently authored experimental NTDOS CON/SFT compatibility driver.
 ; NASM flat binary; CONFIG.NT: device=...\SFTCON.SYS (load low).
 ; Only the unused NTDOS sf_chain DWORD is written, only for live CON SFTs.

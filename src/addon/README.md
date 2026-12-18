@@ -5,6 +5,11 @@ here; installation and recovery scripts live under tools. Build outputs,
 objects, listings and probe results belong under repository build/. Original
 Microsoft guest sources, installed systems and media are not build targets.
 
+Every guest assembly entry starts with `cpu 386`. Included modules inherit
+this ceiling. Do not raise it or encode newer instructions as raw bytes.
+This applies to all guest families, including mouse and shared drivers.
+Host VDD DLLs and native installation utilities execute outside the guest.
+
 | Component | Sources and output | Build entry |
 | --- | --- | --- |
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |

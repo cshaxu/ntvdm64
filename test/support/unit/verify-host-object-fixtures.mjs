@@ -740,13 +740,6 @@ Object.assign(profiles, {
         })],
         after: ['src/addon/win9x-drv/w9xfat/dll/w9xfat.c']
     },
-    'softpc-pcm-stream': {
-        worker: true, unitComponent: 'lib-nxvm', target: 'softpc-pcm-stream-test.exe',
-        cases: [one('softpc-pcm-stream-test', [/PCM_STREAM_OWNER_PASS/], {
-            source: 'test/lib-nxvm/lib/audio/pcm/stream_test.c'
-        })],
-        after: ['src/lib-nxvm/lib/audio/pcm/stream.c', 'src/ntcon-exe/nxvm-import.json']
-    },
     'softpc-sync': {
         worker: true, unitComponent: 'lib-nxvm', target: 'softpc-sync-test.exe',
         after: ['src/lib-nxvm/lib/base/sync.c', 'src/lib-nxvm/lib/base/win32/sync.c',

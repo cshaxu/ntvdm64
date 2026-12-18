@@ -1,3 +1,4 @@
+cpu 386
 ; Independently authored W95COMP DOS character driver, research only.
 ; Shares the existing COM adapters' resident implementations; see provenance.json.
 ; RMD collection is deferred until first query, after CONFIG device loading.

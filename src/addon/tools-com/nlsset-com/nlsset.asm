@@ -1,3 +1,4 @@
+cpu 386
 bits 16
 org 100h
 ; NLSSET country codepage: transient caller of original DOS/NLSFUNC services.

@@ -111,7 +111,7 @@ int main(int argc, char **argv)
 {
     DWORD pid, actual = 0, preferred = 0, symbols[15], index, sample;
     const char *command_names[] = {"_fBlock", "_IsRepeatCall", "_IsFirstCall",
-        "_Exe32ActiveCount", "_event_thread_blocked_reason", "_worker_drive_resources", "_hWinmm", "_bSBAttached", "_DspTransferStatus", "_DspOutputRate", "_softpc_sb_pcm_stream", "_bDevicesActive", "_WaveOutDevice", "_dwExitCode32", "_VdmExitCode"};
+        "_Exe32ActiveCount", "_event_thread_blocked_reason", "_worker_drive_resources", "_hWinmm", "_bSBAttached", "_DspTransferStatus", "_queuedHeaders", "_HWaveOut", "_bDevicesActive", "_WaveOutDevice", "_dwExitCode32", "_VdmExitCode"};
     DWORD command_symbols[sizeof(command_names) / sizeof(command_names[0])];
     DWORD drive_types_address, drive_count_address;
     DWORD suspended_tid = 0;

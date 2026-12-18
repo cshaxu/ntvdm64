@@ -1,3 +1,4 @@
+cpu 386
 ; Project-authored guest VM bridge, MLTITASK.386.
 ; ABI provenance and incomplete contracts are recorded in README.md.
 bits 32

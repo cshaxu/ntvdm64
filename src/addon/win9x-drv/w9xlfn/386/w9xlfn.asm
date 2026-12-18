@@ -1,3 +1,4 @@
+cpu 386
 ; Independently authored guest bridge for Unicode file and namespace requests.
 bits 32
 ; Win95 DDK TCB.extErr, corroborated by the installed VWIN32 read/write

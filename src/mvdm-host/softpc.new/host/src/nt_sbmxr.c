@@ -17,7 +17,6 @@
 #include "sndblst.h"
 #include "nt_sb.h"
 
-void SbApplyMixer(void);
 IU16 MixerGetMidiGain(void);
 #line 20
 void MixerSetMasterVolume(BYTE level);
@@ -234,19 +233,8 @@ Return Value:
 --*/
 
 {
-    ULONG volume = 0;
-
     MixerSettings.MasterVolume = level;
-    if (HWaveOut) {
-        level = level >> 1;
-        level = level & 0x07;
-
-        volume = level*0x2000 - 1;          // 0x10000/8
-        volume = volume + (volume << 16);   // Both speaker
-        SetVolumeProc(HWaveOut, volume);    // ????
-    }
     MixerSetMidiVolume(MixerSettings.FMVolume);
-    SbApplyMixer();
 #line 245
 }
 
@@ -272,25 +260,8 @@ Return Value:
 --*/
 
 {
-    ULONG volume = 0;
-
+    /* DSP scales submitted samples without changing the host mixer. */
     MixerSettings.VoiceVolume = level;
-
-    //
-    // Don't let apps set voice volume.  At least not through MM WaveOut
-    // device.  Because On mixer reset, the voice volume will be set to zero.
-    // It will set WaveOut volume to zero.
-    //
-
-    if (HWaveOut) {
-        level = level >> 1;
-        level = level & 0x03;
-
-        volume = level*0x4000 - 1;          // 0x10000/4
-        volume = volume + (volume << 16);   // Both speaker
-        SetVolumeProc(HWaveOut, volume);
-    }
-    SbApplyMixer();
 #line 287
 }
 

@@ -1,3 +1,4 @@
+cpu 386
 ; Independent FATCMP95 CONFIG.NT character device and BOP58 VDD bridge.
 ; Disk state belongs to W9XFAT.DLL. Unknown disks never chain to host handlers.
 bits 16

@@ -3630,12 +3630,12 @@ Native ABI, allocator-failure and long-environment evidence establishes these
 boundaries. No original algorithm is copied into a second implementation.
 See [per-point review](../../docs/etc/evidence/t485-s1/s23-wow-shell-shim-review.md).
 
-## PCM notification ownership
+## Sound Blaster playback ownership
 
-Owner-approved nt_sbdsp.c owns the existing CPU_SIGIO_EVENT notification and
-DSP-service wrapper previously placed in compat/sb_pcm.c. It supplies the
-existing typed PCM callback; compat no longer consumes C2 headers or symbols.
-See [repair evidence](../../docs/etc/evidence/sb-pcm-boundary-repair.md).
+The DSP uses MVDM's dynamic WinMM binding and prepared WaveOut headers.
+WOM_DONE signals CPU_SIGIO_EVENT. The CCPU consumes returned headers, reads
+the physical DMA snapshot and handles IRQ and EOI. Mixer gain applies to new
+submissions without writing the host volume. See [S2](../../docs/etc/evidence/t501-s2.md).
 
 ### T486 directory-drive bindings (delivery pending)
 

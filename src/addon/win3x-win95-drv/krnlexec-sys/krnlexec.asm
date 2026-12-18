@@ -1,3 +1,4 @@
+cpu 386
 ; Independently authored NTDOS Windows-kernel EXEC compatibility provider.
 ; No disk writes, no guest instruction patches, no DOSONLY changes.
 bits 16

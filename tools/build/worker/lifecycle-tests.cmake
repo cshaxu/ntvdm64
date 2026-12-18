@@ -34,8 +34,6 @@ common-base-srv-transport.lib
 worker-shell.lib
 worker-command-bindings.lib
 original-softpc-host-fixture-roots.lib
-softpc-sb-pcm.lib
-softpc-pcm.lib
 original-softpc-support.lib
 original-softpc-bios.lib
 original-softpc-keymouse.lib

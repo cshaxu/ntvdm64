@@ -93,6 +93,22 @@ files. Require documentation checks, a scoped commit and matching remote HEAD.
 Retain the package identity, test receipt and timings before reviewed cleanup.
 The addon-only exception below and focused development checks remain available.
 
+## Stop after acceptance
+
+Owner direction 2026-12-18. Once the requested behavior passes on the
+intended inputs, accept that result and move on. Do not add a control run,
+repeat a passing case, rebuild an old revision, swap providers or replay
+a guest merely to increase confidence or prove a more specific cause.
+Use existing evidence first. Report any unproven causal claim as unresolved.
+
+An additional comparison is justified only by an explicit owner request,
+a required test contract, or a concrete unresolved failure or contradictory
+result that changes the next decision. Before running it, state the question
+and how the outcomes change that decision. Use the smallest discriminating
+case and stop once answered. An owner stop cancels optional work immediately.
+Keep mandatory delivery gates, their assertions and required repetitions intact.
+Reuse eligible receipts under the rules below.
+
 ## S and T closure delivery
 
 Owner clarification 2026-12-16. Reuse the latest successful Full when

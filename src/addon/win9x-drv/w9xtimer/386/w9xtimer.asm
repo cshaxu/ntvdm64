@@ -1,3 +1,4 @@
+cpu 386
 ; Independently authored VTD clock adapter. See README.md for ABI/lifetime.
 bits 32
 %macro vmm 1

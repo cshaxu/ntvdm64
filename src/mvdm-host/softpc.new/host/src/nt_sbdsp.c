@@ -11,8 +11,6 @@
 #include <nt.h>
 #include <ntrtl.h>
 #include <nturtl.h>
-#include "compat/sb_pcm.h"
-#line 14
 #include <windows.h>
 #include "insignia.h"
 #include "host_def.h"
@@ -144,13 +142,10 @@ DSP_MODE DspMode;
 
 static IU8 DspTransferBuffer[65536];
 static IU32 DspTransferSize, DspTransferQueued;
-static q_ev_handle DspCompletionEvent;
-static IU32 DspCompletionChecks;
-static lib_u64 DspHostOrigin, DspHostEpoch;
-static lib_status DspTransferStatus;
-static IBOOL DspResetOutput;
+static ULONG queuedHeaders, oldestHeader;
+static MMRESULT DspTransferStatus;
 static IBOOL DspSpeakerEnabled = TRUE;
-static void DspCompleteBlock(long unused);
+
 #line 139
 //
 //
@@ -530,6 +525,7 @@ Return Value:
     // Release memory resources
     //
 
+    if (HWaveOut) return; /* Failed close retains ownership of prepared headers. */
     VirtualFree(DspBuffer, 0, MEM_RELEASE);
     VirtualFree(WaveBlockSizes, 0, MEM_RELEASE);
     VirtualFree(WaveHdrs,  0, MEM_RELEASE);
@@ -544,20 +540,39 @@ static IU16 DmaDelta(IU8 mode, IU32 count)
 }
 
 VOID AutoInitEoiHook(int IrqLine, int CallCount);
-static lib_status DspCloseOutput(void)
-{
-    lib_status status = softpc_sb_pcm_close();
-    WaveFormat.wf.nSamplesPerSec = 0;
-    if (status == LIB_STATUS_OK) DspSpeakerEnabled = TRUE;
-    return status;
-}
+BOOL WriteBurst(ULONG);
 IU16 MixerGetVoiceGain(void);
+static void CALLBACK WaveDone(HWAVEOUT device, UINT message, DWORD_PTR context,
+                              DWORD_PTR header, DWORD_PTR reserved)
+{
+    /* WinMM returns ownership. Only the CCPU may touch DMA and the PIC. */
+    if (message == WOM_DONE) cpu_interrupt(CPU_SIGIO_EVENT, 0);
+}
+
 static void DspCancelTransfer(void)
 {
-    if (DspCompletionEvent != 0) delete_q_event(DspCompletionEvent);
-    DspCompletionEvent = 0;
     DspTransferSize = DspTransferQueued = 0;
     SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
+}
+static MMRESULT ClearWave(void)
+{
+    MMRESULT rc = HWaveOut ? ResetProc(HWaveOut) : MMSYSERR_NOERROR;
+    if (!rc) queuedHeaders = 0;
+    return rc;
+}
+
+static MMRESULT DspCloseOutput(void)
+{
+    if (HWaveOut) {
+        MMRESULT rc = ClearWave();
+        if (rc) return rc;
+        UnprepareHeaders();
+        rc = CloseProc(HWaveOut);
+        if (rc) return rc;
+        HWaveOut = NULL;
+    }
+    WaveFormat.wf.nSamplesPerSec = 0;
+    return MMSYSERR_NOERROR;
 }
 
 void StopDspTransfer(IBOOL reset)
@@ -566,108 +581,72 @@ void StopDspTransfer(IBOOL reset)
     DspCancelTransfer();
     host_DelayHwInterrupt(SbInterrupt, 0, 0xfffffffful);
     ica_clear_int(ICA_MASTER, SbInterrupt);
-    DspTransferStatus = reset ? DspCloseOutput() :
-        (WaveFormat.wf.nSamplesPerSec != 0 ? softpc_sb_pcm_clear() : LIB_STATUS_OK);
-    DspResetOutput = FALSE;
-    if (reset) bDspActive = FALSE;
+    DspTransferStatus = reset ? DspCloseOutput() : ClearWave();
+
+    if (reset) {
+        bDspActive = FALSE;
+        DspSpeakerEnabled = TRUE;
+    }
 }
 
-static lib_status DspWakeOutput(void *context)
+static MMRESULT DspPrepareOutput(void)
 {
-    (void)context;
-    cpu_interrupt(CPU_SIGIO_EVENT, 0);
-    return LIB_STATUS_OK;
-}
-
-static lib_status DspPrepareOutput(void)
-{
-    IU32 rate = TimeConstant == 0xffff ? WaveFormat.wf.nSamplesPerSec : GetSamplingRate();
-    lib_status status;
-    if (rate == 0) return LIB_STATUS_INVALID_STATE;
-    if (rate != WaveFormat.wf.nSamplesPerSec) {
-        status = DspCloseOutput();
-        if (status != LIB_STATUS_OK) return status;
-        status = softpc_sb_pcm_open(rate, MixerGetVoiceGain(), DspWakeOutput);
-        if (status != LIB_STATUS_OK) return status;
-        WaveFormat.wf.nSamplesPerSec = rate;
+    ULONG i;
+    if (!HWaveOut || (TimeConstant != 0xffff &&
+                      GetSamplingRate() != WaveFormat.wf.nSamplesPerSec)) {
+        MMRESULT rc = DspCloseOutput();
+        if (rc) return rc;
+        if (!SetWaveFormat() || !OpenWaveDevice((DWORD)WaveDone))
+            return MMSYSERR_ERROR;
+        PrepareHeaders();
+        for (i = 0; i < DspBufferTotalBursts; ++i)
+            if (!(WaveHdrs[i].dwFlags & WHDR_PREPARED)) return MMSYSERR_ERROR;
     }
     TimeConstant = 0xffff;
-    if (DspResetOutput) {
-        status = softpc_sb_pcm_clear();
-        if (status != LIB_STATUS_OK) return status;
-        DspResetOutput = FALSE;
-    }
-    return LIB_STATUS_OK;
+    return MMSYSERR_NOERROR;
 }
 
-void SbApplyMixer(void)
+IU16 DspVoiceGain(void)
 {
-
-    if (WaveFormat.wf.nSamplesPerSec != 0 && DspTransferStatus == LIB_STATUS_OK)
-        DspTransferStatus = softpc_sb_pcm_set_gain(
-            DspSpeakerEnabled ? MixerGetVoiceGain() : 0);
+    return DspSpeakerEnabled ? MixerGetVoiceGain() : 0;
 }
 
-static lib_status DspScheduleCompletion(IU32 samples_minus_one)
+void DspServiceTransfer(void)
 {
-    lib_u64 delay = ((1000ull * (samples_minus_one + 1ull)) /
-        WaveFormat.wf.nSamplesPerSec + 1ull) * 1000ull;
-    DspCompletionEvent = add_q_event_t(DspCompleteBlock, (unsigned long)delay, 0);
-    if (DspCompletionEvent == 1) {
-        DspCompletionEvent = 0;
-        return LIB_STATUS_IO_ERROR;
+    ULONG gain;
+    if (DspTransferStatus || bDspPaused) return;
+    /* Several WOM_DONE events may share one CPU wake. */
+    while (queuedHeaders && (WaveHdrs[oldestHeader].dwFlags & WHDR_DONE)) {
+        oldestHeader = (oldestHeader + 1) % DspBufferTotalBursts;
+        --queuedHeaders;
     }
-    return LIB_STATUS_OK;
-}
-
-static lib_status DspArmCompletion(void)
-{
-    lib_audio_pcm_progress progress;
-    lib_status status;
-    IU32 size;
-    status = softpc_sb_pcm_progress(&progress);
-    if (status != LIB_STATUS_OK) return status;
-    size = DspTransferSize;
-    if (progress.accepted_frames < size) return LIB_STATUS_INVALID_STATE;
-    DspHostOrigin = progress.accepted_frames - size;
-    DspHostEpoch = progress.epoch;
-    DspCompletionChecks = PreviousWaveOutPos = 0;
-    --size;
-    if (DspMode == Auto) {
-        if (size < 0x400) size += size / 8;
-        else if (size > 0x1800) size -= AUTO_BLOCK_SIZE;
-    } else {
-        bHighSpeedMode = FALSE;
-    }
-    return DspScheduleCompletion(size);
-}
-
-static void DspCompleteBlock(long unused)
-{
-    lib_audio_pcm_progress progress;
-    lib_u64 played;
-    IU32 remaining;
-    UNUSED(unused);
-    DspCompletionEvent = 0;
-    if (DspTransferStatus != LIB_STATUS_OK) return;
-    DspTransferStatus = softpc_sb_pcm_progress(&progress);
-    if (DspTransferStatus != LIB_STATUS_OK) return;
-    if (progress.epoch != DspHostEpoch) {
-        DspTransferStatus = LIB_STATUS_INVALID_STATE;
-        return;
-    }
-    if (PreviousWaveOutPos != 0) {
-        played = progress.consumed_frames > DspHostOrigin ?
-            progress.consumed_frames - DspHostOrigin : 0;
-        remaining = played >= DspTransferSize ? 0 : DspTransferSize - (IU32)played;
-        if (remaining > (DspMode == Single ? 4u : 0x20u)) {
-            if (++DspCompletionChecks < 10) {
-                DspTransferStatus = DspScheduleCompletion(remaining);
-                return;
-            }
-            DspResetOutput = TRUE;
+    if (!DspTransferSize) return;
+    gain = DspVoiceGain();
+    while (DspTransferQueued < DspTransferSize && queuedHeaders < DspBufferTotalBursts) {
+        ULONG i, count = DspTransferSize - DspTransferQueued;
+        UCHAR *data;
+        DspNextRead = (DspNextRead + 1) % DspBufferTotalBursts;
+        if (!queuedHeaders) oldestHeader = DspNextRead;
+        data = (UCHAR *)WaveHdrs[DspNextRead].lpData;
+        if (count > BurstSize) count = BurstSize;
+        /* Leave one burst playing during the auto-init IRQ and EOI. */
+        if (DspMode == Auto && DspTransferSize <= BurstSize && !DspTransferQueued)
+            count = (count + 1) / 2;
+        for (i = 0; i < count; ++i)
+            data[i] = (UCHAR)(128 + ((int)DspTransferBuffer[DspTransferQueued+i] - 128)
+                              * (int)gain / 65535);
+        if (!WriteBurst(count)) {
+            DspTransferStatus = MMSYSERR_ERROR;
+            return;
         }
+        ++queuedHeaders;
+        DspTransferQueued += count;
+        bWriteBurstStarted = TRUE;
     }
+    if (queuedHeaders && !(DspMode == Auto && !bExitAuto &&
+                           queuedHeaders == 1 && DspTransferSize > 1)) return;
+    if (DspMode == Single) bHighSpeedMode = FALSE;
+    if (DspMode == Auto && bExitAuto) ExitAutoMode();
     DmaInfo.count = (IU16)(StartingDmaCount - DspTransferSize);
     DmaInfo.addr = StartingDmaAddr + DmaDelta(DmaInfo.mode, DspTransferSize);
     SetDMACountAddr(&DmaInfo);
@@ -676,49 +655,28 @@ static void DspCompleteBlock(long unused)
     DspCancelTransfer();
 }
 
-void DspServiceTransfer(void)
-{
-    if (DspTransferStatus != LIB_STATUS_OK || bDspPaused ||
-        DspTransferSize == 0 || DspCompletionEvent != 0)
-        return;
-    while (DspTransferQueued < DspTransferSize) {
-        IU32 count = DspTransferSize - DspTransferQueued;
-        lib_u32 accepted;
-        lib_status status;
-        if (count > LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION)
-            count = LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION;
-        status = softpc_sb_pcm_write(DspTransferBuffer + DspTransferQueued, count, &accepted);
-        DspTransferQueued += accepted;
-        if (status == LIB_STATUS_LIMIT_EXCEEDED) return;
-        if (status != LIB_STATUS_OK) {
-            DspTransferStatus = status;
-            return;
-        }
-    }
-    bWriteBurstStarted = TRUE;
-    DspTransferStatus = DspArmCompletion();
-    if (DspTransferStatus == LIB_STATUS_OK && DspMode == Auto && bExitAuto)
-        ExitAutoMode();
-}
-
 static void StartDspTransfer(DSP_MODE mode)
 {
-    lib_status status;
-    if (DspTransferStatus != LIB_STATUS_OK)
+    MMRESULT status;
+    if (DspTransferStatus != MMSYSERR_NOERROR)
         return;
     if (!bDspActive) bExitAuto = FALSE;
     if (mode == Single) ExitAutoMode();
     DspCancelTransfer();
     status = DspPrepareOutput();
-    if (status == LIB_STATUS_OK && DspMode != Auto) {
-        status = softpc_sb_pcm_clear();
-        if (status == LIB_STATUS_OK && mode == Auto &&
+    if (status == MMSYSERR_NOERROR && DspMode != Auto) {
+        status = ClearWave();
+        if (status == MMSYSERR_NOERROR && mode == Auto &&
             !RegisterEOIHook(SbInterrupt, AutoInitEoiHook))
-            status = LIB_STATUS_INVALID_STATE;
+            status = MMSYSERR_ERROR;
     }
-    if (status != LIB_STATUS_OK) {
+    if (status != MMSYSERR_NOERROR) {
         StopDspTransfer(TRUE);
         DspTransferStatus = status;
+        return;
+    }
+    if (bDspPaused && DspMode == Auto && RestartProc(HWaveOut)) {
+        StopDspTransfer(TRUE);
         return;
     }
     bDspActive = TRUE;
@@ -1232,7 +1190,6 @@ Return Value:
         ResetEvent(ThreadFinished);
         ResetEvent(DspResetEvent);
 
-        HWaveOut = NULL;
         TimeConstant = 0xA6;   //(256 - 1000000/11025)
         WaveFormat.wf.nSamplesPerSec = 0;
         WaveFormat.wf.nAvgBytesPerSec = 0;
@@ -1504,10 +1461,10 @@ Return Value:
 
 {
     if (IrqLine != SbInterrupt || CallCount < 0 || DspMode != Auto ||
-        bDspPaused || bDspReset || DspTransferStatus != LIB_STATUS_OK ||
+        bDspPaused || bDspReset || DspTransferStatus != MMSYSERR_NOERROR ||
         DspTransferSize != 0) return;
     DspTransferStatus = DspPrepareOutput();
-    if (DspTransferStatus == LIB_STATUS_OK) DmaDataToDsp(Auto);
+    if (DspTransferStatus == MMSYSERR_NOERROR) DmaDataToDsp(Auto);
 #line 1321
 }
 
@@ -1621,7 +1578,6 @@ Return Value:
 
 {
     DspSpeakerEnabled = On;
-    SbApplyMixer();
 #line 1503
 }
 
@@ -1652,6 +1608,7 @@ Return Value:
 {
     ULONG position;
 
+    if (HWaveOut && queuedHeaders && !DspTransferStatus) DspTransferStatus = PauseProc(HWaveOut);
     bDspPaused = TRUE;
 
     if (DspMode == Single && SbAnswerDMAPosition) {
@@ -1690,8 +1647,10 @@ Return Value:
 --*/
 
 {
+    if (HWaveOut && bDspPaused && !DspTransferStatus)
+        DspTransferStatus = RestartProc(HWaveOut);
     bDspPaused = FALSE;
-    Sleep(0);
+    DspServiceTransfer();
 }
 
 BOOL
@@ -2597,6 +2556,7 @@ Return Value:
     dprintf3(("Prepare Headers"));
 
     for (i = 0; i < DspBufferTotalBursts; i++) {
+        WaveHdrs[i].dwBufferLength = BurstSize;
         PrepareHeaderProc(HWaveOut, &WaveHdrs[i], sizeof(WAVEHDR));
     }
 }

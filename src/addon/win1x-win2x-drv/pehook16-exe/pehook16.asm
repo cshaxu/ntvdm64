@@ -1,3 +1,4 @@
+cpu 386
 ; PE execution adapter for Windows 1.01 and 2.03.
 bits 16
 code_file equ 1536

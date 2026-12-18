@@ -1,3 +1,4 @@
+cpu 386
 %macro vmm_call 1
  int 20h
  dd 10000h+%1

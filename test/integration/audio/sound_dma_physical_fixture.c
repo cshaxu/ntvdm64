@@ -11,7 +11,6 @@
 #include <nt_eoi.h>
 #include "sndblst.h"
 #include "nt_sb.h"
-#include "compat/sb_pcm.h"
 #include "ntvdm-exe/session/session.h"
 
 extern void sas_init(PHY_ADDR), c_cpu_init(void), c_setPG(int), c_setPE(int), c_setCR3(IU32);
@@ -26,23 +25,21 @@ extern CRITICAL_SECTION DspLock;
 extern BOOL SbAnswerDMAPosition, bWriteBurstStarted;
 extern void StopDspTransfer(IBOOL);
 extern IU16 MixerGetVoiceGain(void);
-static lib_u16 observed_gain;
-static lib_u16 gain_at_wave_write;
+extern IU16 DspVoiceGain(void);
+static unsigned volume_writes;
 static MMRESULT WINAPI observe_wave_volume(HWAVEOUT device, DWORD volume)
 {
-    (void)device;
-    (void)volume;
-    gain_at_wave_write = observed_gain;
+    ++volume_writes;
     return MMSYSERR_NOERROR;
 }
 static DMA_ADAPT dma;
 static BYTE output[65536];
-extern void SbApplyMixer(void), SbGetDMAPosition(void);
+extern void SbGetDMAPosition(void);
 extern ULONG DspNumberDmaQueries;
 extern BOOL bExitDMAThread;
 extern ULONG PreviousWaveOutPos;
 static unsigned hold,expected_rate,fail_close;
-static unsigned long delay_us;
+
 static MMRESULT WINAPI open_midi(LPHMIDIOUT out, UINT id, DWORD cb, DWORD arg, DWORD flags)
 {
     (void)id; (void)cb; (void)arg; (void)flags;
@@ -70,48 +67,89 @@ static MMRESULT WINAPI write_midi_volume(HMIDIOUT device, DWORD value)
 }
 static BYTE midi_data;
 static unsigned written, interrupts, midi_bytes, opens, closes;
-static lib_u64 epoch;
-static Q_CALLBACK_FN scheduled;
 static EOIHOOKPROC eoi;
 static int eoi_irq;
 static void other_eoi(int irq, int count) { (void)irq; (void)count; }
 extern void host_sigio_event(void);
-static int overflow, opened, fail_schedule, backpressure;
-
-lib_status SoundPcmOpen(lib_u32 rate, lib_u16 gain, lib_audio_pcm_notify notify)
-{ (void)gain; if (!rate || opened || notify == LIB_NULL) return LIB_STATUS_INVALID_STATE;
-  expected_rate=rate; opened=1; opens++; written=0; epoch++; return LIB_STATUS_OK; }
-lib_status SoundPcmClose(void)
-{ unsigned fail=fail_close;
-  fail_close=0;
-  if (fail==1) return LIB_STATUS_IO_ERROR;
-  if(opened) closes++; opened=0; return fail ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK; }
-lib_status SoundPcmClear(void)
-{ written=0; epoch++; return LIB_STATUS_OK; }
-lib_status SoundPcmGain(lib_u16 gain)
-{ observed_gain= gain; return LIB_STATUS_OK; }
-static int fail_write;
-lib_status SoundPcmWrite(const lib_u8 *data, lib_u32 count, lib_u32 *accepted)
+static int overflow, opened, fail_prepare, fail_write;
+static WAVEHDR *queue[24];
+static unsigned pending;
+typedef void (CALLBACK *WaveCallback)(HWAVEOUT,UINT,DWORD_PTR,DWORD_PTR,DWORD_PTR);
+static WaveCallback done;
+static MMRESULT WINAPI wave_open(LPHWAVEOUT out,UINT id,LPCWAVEFORMATEX format,
+                                 DWORD callback,DWORD arg,DWORD flags)
 {
-    unsigned n=count>7?7:count; /* Exercise partial acceptance. */
-    *accepted=0;
-    if(!opened || written+n>sizeof(output)) { overflow=1; return LIB_STATUS_IO_ERROR; }
-    if (fail_write && written) {
-        fail_write=0;
-        return LIB_STATUS_IO_ERROR;
-    }
-    if (backpressure && written) return LIB_STATUS_LIMIT_EXCEEDED;
-    memcpy(output+written,data,n); written+=n; *accepted=n; return LIB_STATUS_OK;
+    if (!format->nSamplesPerSec || format->wBitsPerSample != 8 ||
+        format->nChannels != 1) return WAVERR_BADFORMAT;
+    if (flags == WAVE_FORMAT_QUERY) return MMSYSERR_NOERROR;
+    if (opened || !callback || flags != CALLBACK_FUNCTION) return MMSYSERR_ERROR;
+    done = (WaveCallback)callback;
+    *out = (HWAVEOUT)1;
+    expected_rate = format->nSamplesPerSec;
+    opened = 1;
+    ++opens;
+    return MMSYSERR_NOERROR;
 }
-lib_status SoundPcmProgress(lib_audio_pcm_progress *p)
-{ memset(p,0,sizeof(*p)); p->accepted_frames=written; p->consumed_frames=hold==2?written-16:hold?0:written;
-  p->epoch=epoch; return LIB_STATUS_OK; }
-q_ev_handle SoundSchedule(Q_CALLBACK_FN fn,unsigned long time,long arg)
-{ (void)arg; if(scheduled || !time) overflow=1;
-  if(fail_schedule){fail_schedule=0;return 1;}
-  delay_us=time; scheduled=fn; return 2; }
-void SoundCancel(q_ev_handle id)
-{ if(id!=2) overflow=1; scheduled=NULL; }
+static MMRESULT WINAPI wave_prepare(HWAVEOUT device, LPWAVEHDR h, UINT size)
+{
+    if (h->dwBufferLength != 512) overflow=1;
+    if (fail_prepare) { fail_prepare=0; return MMSYSERR_ERROR; }
+    h->dwFlags |= WHDR_PREPARED;
+    return MMSYSERR_NOERROR;
+}
+static MMRESULT WINAPI wave_unprepare(HWAVEOUT device, LPWAVEHDR h, UINT size)
+{
+    if (h->dwFlags & WHDR_INQUEUE) overflow=1;
+    h->dwFlags &= ~WHDR_PREPARED;
+    return MMSYSERR_NOERROR;
+}
+static MMRESULT WINAPI wave_write(HWAVEOUT device, LPWAVEHDR h, UINT size)
+{
+    if (!opened || !(h->dwFlags & WHDR_PREPARED) || (h->dwFlags & WHDR_INQUEUE)
+        || pending >= 24 || written+h->dwBufferLength > sizeof(output)) {
+        overflow=1;
+        return MMSYSERR_ERROR;
+    }
+    if (fail_write && written) { fail_write=0; return MMSYSERR_ERROR; }
+    h->dwFlags = WHDR_PREPARED | WHDR_INQUEUE;
+    queue[pending++] = h;
+    memcpy(output+written,h->lpData,h->dwBufferLength);
+    written += h->dwBufferLength;
+    return MMSYSERR_NOERROR;
+}
+static void release_header(void)
+{
+    WAVEHDR *h = queue[0];
+    memmove(queue,queue+1,--pending*sizeof(*queue));
+    h->dwFlags = WHDR_PREPARED | WHDR_DONE;
+    done(HWaveOut,WOM_DONE,0,(DWORD_PTR)h,0);
+}
+static int paused;
+static MMRESULT WINAPI wave_pause(HWAVEOUT device)
+{ paused=1; return MMSYSERR_NOERROR; }
+static MMRESULT WINAPI wave_restart(HWAVEOUT device)
+{ paused=0; return MMSYSERR_NOERROR; }
+static MMRESULT WINAPI wave_reset(HWAVEOUT device)
+{
+    if (fail_close==2) { fail_close=0; return MMSYSERR_ERROR; }
+    while (pending) release_header();
+    paused=0;
+    written=0;
+    return MMSYSERR_NOERROR;
+}
+static MMRESULT WINAPI wave_close(HWAVEOUT device)
+{
+    if (fail_close) { fail_close=0; return MMSYSERR_ERROR; }
+    if (pending || !opened) overflow=1;
+    opened=0;
+    ++closes;
+    return MMSYSERR_NOERROR;
+}
+static MMRESULT WINAPI wave_volume(HWAVEOUT device, DWORD *value)
+{ *value=0; return MMSYSERR_NOERROR; }
+static MMRESULT WINAPI wave_position(HWAVEOUT device, LPMMTIME time, UINT size)
+{ time->u.cb=0; return MMSYSERR_NOERROR; }
+
 void SoundInterrupt(unsigned adapter,unsigned line,int count)
 { (void)adapter;(void)line;(void)count; interrupts++; }
 BOOL SoundDelay(int irq,int count,ULONG delay)
@@ -171,7 +209,13 @@ static int check_midi_reset(void)
     return 0;
 }
 static void complete(void)
-{ Q_CALLBACK_FN fn=scheduled; scheduled=NULL; if(fn)fn(0); else overflow=1; }
+{
+    if (!pending) overflow=1;
+    if (!hold) while (pending) release_header();
+    host_sigio_event();
+}
+static BYTE scaled(BYTE value)
+{ return (BYTE)(128 + ((int)value-128)*(int)DspVoiceGain()/65535); }
 static void start(WORD address,int reverse)
 {
     pDcp->current_address[1][0]=(BYTE)address;
@@ -185,11 +229,17 @@ int main(void)
 {
     session owner;unsigned pg,reverse,k,i,cases=0;
     const WORD starts[]={0x0ff8,0xfff8,7};
-    {
-        lib_u32 accepted=42;
-        if(SoundPcmWrite(output,1,&accepted)!=LIB_STATUS_IO_ERROR || accepted!=0 || !overflow)return 89;
-        overflow=0;
-    }
+    OpenProc=wave_open;
+    PrepareHeaderProc=wave_prepare;
+    UnprepareHeaderProc=wave_unprepare;
+    WriteProc=wave_write;
+    ResetProc=wave_reset;
+    PauseProc=wave_pause;
+    RestartProc=wave_restart;
+    CloseProc=wave_close;
+    GetVolumeProc=wave_volume;
+    GetPositionProc=wave_position;
+    SetVolumeProc=observe_wave_volume;
     session_initialize(&owner,41);
     if(!session_activate(&owner)||!session_thread_bind(&owner))return 2;
     sas_init(0x200000);
@@ -204,36 +254,30 @@ int main(void)
     {
         unsigned prior=interrupts;
         for(i=0;i<37;i++)sas_PW8(0x84000+i,(BYTE)(i+1));
+        MixerSetMasterVolume(14);
+        MixerSetVoiceVolume(6);
+        pDcp->current_count[1][1]=4;
         fail_write=1;
-        start(0x4000,0);
-        if(fail_write || written!=7 || scheduled || interrupts!=prior)return 87;
-        host_sigio_event();
-        if(written!=7 || scheduled || interrupts!=prior)return 88;
+        DspWrite(0x40);DspWrite(0xa6);
+        DspWrite(0x14);DspWrite(0xff);DspWrite(3);
+        if(fail_write || written!=512 || pending!=1 || interrupts!=prior)return 87;
+        complete();
+        if(written!=512 || pending || interrupts!=prior)return 88;
         StopDspTransfer(TRUE);
-        backpressure=1;
         start(0x4000,0);
-        if(written!=7 || scheduled || interrupts!=prior)return 24;
-        /* A pending PCM wake cannot advance a paused partial block. */
         DspWrite(0xd0);
-        backpressure=0;
         host_sigio_event();
-        if(written!=7 || scheduled || bWriteBurstStarted || interrupts!=prior)return 94;
+        if(!paused || written!=37 || !pending || interrupts!=prior)return 94;
         DspWrite(0xd4);
         host_sigio_event();
-        if(written!=37 || !scheduled || interrupts!=prior)return 25;
-        for(i=0;i<37;i++)if(output[i]!=i+1)return 26;
-        host_sigio_event();
-        if(written!=37 || overflow || interrupts!=prior)return 27;
+        if(paused || written!=37 || !pending || interrupts!=prior)return 25;
+        for(i=0;i<37;i++)if(output[i]!=scaled((BYTE)(i+1)))return 26;
         complete();
-        if(interrupts!=prior+1 || scheduled)return 28;
-        /* Cancel while PCM remains open. A stale wake must not arm an empty block. */
-        backpressure=1;
+        if(interrupts!=prior+1 || pending)return 28;
         start(0x4000,0);
-        if(written!=7 || scheduled)return 95;
         ResetDSP();
-        backpressure=0;
         host_sigio_event();
-        if(!opened || written || scheduled || bWriteBurstStarted || interrupts!=prior+1)return 96;
+        if(!opened || written || pending || bWriteBurstStarted || interrupts!=prior+1)return 96;
     }
     /* A 16-bit terminal count of FFFFh on the DSP means 65536 samples. */
     for(i=0;i<65536;i++)sas_PW8(0x80000+i,(BYTE)(i^(i>>8)));
@@ -242,10 +286,13 @@ int main(void)
     pDcp->mode[1].all=0;
     DspWrite(0x40);DspWrite(0xa6);
     DspWrite(0x14);DspWrite(0xff);DspWrite(0xff);
-    if(written!=65536 || !scheduled || overflow)return 71;
+    if(pending!=24 || written!=24*512)return 113;
+    sas_PW8(0x84000,0x77);
+    while(written<65536 && pending)complete();
+    if(written!=65536 || !pending || overflow)return 71;
     for(i=0;i<65536;i++) {
         WORD offset=(WORD)(0xfffe+i);
-        if(output[i]!=(BYTE)(offset^(offset>>8)))return 72;
+        if(output[i]!=scaled((BYTE)(offset^(offset>>8))))return 72;
     }
     complete();
     for(pg=0;pg<2;pg++) {
@@ -255,10 +302,10 @@ int main(void)
             for(i=0;i<37;i++){sas_PW8(0x80000|address,(BYTE)(i+1));address=(WORD)(address+(reverse?-1:1));}
             memset(output,0xcc,sizeof(output));start(starts[k],reverse);
             if(pg && *c_GetLinAdd(0x80000|starts[k])!=0xee)return 3;
-            if(written!=37 || output[37]!=0xcc || !scheduled || interrupts!=prior)return 4;
-            for(i=0;i<37;i++)if(output[i]!=i+1)return 5;
+            if(written!=37 || output[37]!=0xcc || !pending || interrupts!=prior)return 4;
+            for(i=0;i<37;i++)if(output[i]!=scaled((BYTE)(i+1)))return 5;
             complete();
-            if(interrupts!=prior+1 || scheduled || SbAnswerDMAPosition || bWriteBurstStarted)return 6;
+            if(interrupts!=prior+1 || pending || SbAnswerDMAPosition || bWriteBurstStarted)return 6;
             if(pDcp->current_address[1][0]!=(BYTE)address || pDcp->current_address[1][1]!=(BYTE)(address>>8))return 7;
             cases++;
         }
@@ -274,26 +321,26 @@ int main(void)
     c_setPG(0);
     {
         unsigned prior=interrupts;
-        fail_schedule=1;
+        StopDspTransfer(TRUE);
+        fail_prepare=1;
         start(0x4000,0);
-        if(fail_schedule || scheduled || interrupts!=prior)return 25;
+        if(fail_prepare || pending || interrupts!=prior)return 25;
         StopDspTransfer(TRUE);
         if(overflow || opened || eoi)return 26;
     }
     start(0x4000,0);StopDspTransfer(TRUE);
-    if(scheduled || opened || eoi)return 9;
+    if(pending || opened || eoi)return 9;
     DspWrite(0xd3);
     start(0x4000,0);
-    observed_gain=0;
-    SbApplyMixer();
-    if (observed_gain!=MixerGetVoiceGain()) return 40;
+    if (DspVoiceGain() || output[0]!=128) return 40;
+    DspWrite(0xd1);
     complete();
     start(0x4000,0);complete();
     {
         unsigned prior=interrupts;
         start(0x4000,0);DspWrite(0xd0);complete();
-        if(interrupts!=prior || scheduled)return 13;
-        DspWrite(0xd4);start(0x4000,0);complete();
+        if(interrupts!=prior || pending)return 13;
+        DspWrite(0xd4);host_sigio_event();
         if(interrupts!=prior+1)return 14;
     }
     {
@@ -305,10 +352,10 @@ int main(void)
             MixerAddrWrite(0x02);MixerDataWrite((BYTE)(master<<1));
             MixerAddrWrite(0x0a);MixerDataWrite((BYTE)(voice<<1));
             gains[master][voice]=MixerGetVoiceGain();
-            if(observed_gain!=gains[master][voice])return 15;
-            if(observed_gain!=(master_gain[master]*voice_gain[voice])/65535u)return 24;
-            if((!master || !voice) && observed_gain!=0)return 16;
-            if(master && voice && observed_gain==0)return 17;
+            if(DspVoiceGain()!=gains[master][voice])return 15;
+            if(DspVoiceGain()!=(master_gain[master]*voice_gain[voice])/65535u)return 24;
+            if((!master || !voice) && DspVoiceGain()!=0)return 16;
+            if(master && voice && DspVoiceGain()==0)return 17;
             if(master && gains[master][voice]<gains[master-1][voice])return 18;
             if(voice && gains[master][voice]<gains[master][voice-1])return 19;
             MixerDataWrite((BYTE)((voice<<1)|0xf9));
@@ -318,25 +365,16 @@ int main(void)
         }
         /* Change one channel at a time without a second register write. */
         MixerAddrWrite(0x02);MixerDataWrite(0);
-        if(observed_gain)return 50;
+        if(DspVoiceGain())return 50;
         MixerAddrWrite(0x02);MixerDataWrite(14);
-        if(observed_gain!=gains[7][3])return 51;
+        if(DspVoiceGain()!=gains[7][3])return 51;
         MixerAddrWrite(0x0a);MixerDataWrite(0);
-        if(observed_gain)return 52;
+        if(DspVoiceGain())return 52;
         MixerAddrWrite(0x0a);MixerDataWrite(6);
-        if(observed_gain!=gains[7][3])return 53;
-        DspWrite(0xd3);if(observed_gain!=0)return 22;
-        DspWrite(0xd1);if(observed_gain!=gains[7][3])return 23;
-        /* With a WaveOut sink, the original write precedes the PCM update. */
-        HWaveOut=(HWAVEOUT)&observed_gain;
-        SetVolumeProc=observe_wave_volume;
-        MixerAddrWrite(0x02);MixerDataWrite(8);
-        if(gain_at_wave_write!=gains[7][3] || observed_gain!=gains[4][3])return 86;
-        MixerAddrWrite(0x0a);MixerDataWrite(4);
-        if(gain_at_wave_write!=gains[4][3] || observed_gain!=gains[4][2])return 87;
-        HWaveOut=NULL;
-        SetVolumeProc=NULL;
-
+        if(DspVoiceGain()!=gains[7][3])return 53;
+        DspWrite(0xd3);if(DspVoiceGain()!=0)return 22;
+        DspWrite(0xd1);if(DspVoiceGain()!=gains[7][3])return 23;
+        if(volume_writes)return 86;
         /* Exercise the real mixer and WinMM gain path with separate device sinks. */
         MidiOpenProc=open_midi;
         MidiPrepareHeaderProc=MidiUnprepareHeaderProc=midi_header;
@@ -365,7 +403,7 @@ int main(void)
             }
         }
         MixerSetMasterVolume(0);
-        if(midi_volume || fm_volume || observed_gain)return 92;
+        if(midi_volume || fm_volume || DspVoiceGain())return 92;
         CloseMidiDevice();
         if(midi_volume!=0x34563456)return 104;
         {
@@ -391,25 +429,25 @@ int main(void)
         ResetMixer();
     }
     /* Full reset and transfer stop. Close succeeds, fails before destruction,
-       or reports a prior error after destroying the stream. */
+       or fails in reset while headers are still owned. */
     {
         for(k=0;k<6;k++) {
             unsigned prior=interrupts;
             start(0x4000,0);
-            if(!scheduled || !expected_rate || delay_us!=(37000/expected_rate+1)*1000)return 31;
+            if(!pending || !expected_rate)return 31;
             PreviousWaveOutPos=1;
             hold=1;
             DspWrite(0x40);DspWrite(0xc0);
             complete();
-            if(!scheduled || interrupts!=prior || delay_us!=(38000/expected_rate+1)*1000)return 32;
+            if(!pending || interrupts!=prior)return 32;
             hold=0;
             complete();
-            if(scheduled || interrupts!=prior+1)return 33;
+            if(pending || interrupts!=prior+1)return 33;
             if(!k) {
                 unsigned original=expected_rate;
                 pDcp->current_count[1][0]=36;pDcp->current_count[1][1]=0;
                 DspWrite(0x14);DspWrite(36);DspWrite(0);
-                if(!scheduled || original==expected_rate || delay_us!=(37000/expected_rate+1)*1000)return 37;
+                if(!pending || original==expected_rate)return 37;
                 complete();
             }
             fail_close=k%3;
@@ -417,15 +455,15 @@ int main(void)
                 bExitDMAThread=TRUE;
                 ResetDSP();
             } else StopDspTransfer(TRUE);
-            if(fail_close || scheduled || opened!=(k%3==1))return 34;
+            if(fail_close || pending || opened!=(k%3!=0))return 34;
             if(k%3) {
                 start(0x4000,0);
-                if(scheduled)return 35;
-                if(opened!=(k%3==1))return 86;
-                ResetDSP();
+                if(pending)return 35;
+                if(opened!=(k%3!=0))return 86;
+                StopDspTransfer(TRUE);
             }
             start(0x4000,0);
-            if(!opened || !scheduled || overflow)return 36;
+            if(!opened || !pending || overflow)return 36;
             complete();
         }
     }
@@ -437,54 +475,51 @@ int main(void)
     pDcp->current_address[1][0]=0;pDcp->current_address[1][1]=0x40;
     pDcp->mode[1].all=0;
     sas_PW8(0x84007,0x91);
-    backpressure=1;
     DspWrite(0x1c);
-    if(!eoi || scheduled || written!=7 || bWriteBurstStarted)return 55;
-    /* EOI cannot resample a partially accepted block. */
+    if(!eoi || pending!=2 || written!=37 || !bWriteBurstStarted)return 55;
     sas_PW8(0x84007,0x4e);
     eoi(eoi_irq,1);
-    backpressure=0;
     host_sigio_event();
-    if(!scheduled || written!=37 || output[7]!=0x91)return 56;
+    if(pending!=2 || written!=37 || output[7]!=scaled(0x91))return 56;
     host_sigio_event();
-    if(!scheduled || overflow || written!=37 || !eoi)return 97;
+    if(!pending || overflow || written!=37 || !eoi)return 97;
     DspWrite(0x1c);
-    if(!eoi || !scheduled)return 41;
+    if(!eoi || !pending)return 41;
     DspWrite(0x1c);
-    if(!eoi || !scheduled)return 42;
+    if(!eoi || !pending)return 42;
     {
         unsigned before=written;
         eoi(eoi_irq,1);
-        if(!scheduled || written!=before)return 54;
+        if(!pending || written!=before)return 54;
     }
     complete();
     /* A callback registered before a BLASTER IRQ change belongs to the old line. */
     SbInterrupt=(USHORT)(eoi_irq+1);
     eoi(eoi_irq,1);
     SbInterrupt=(USHORT)eoi_irq;
-    if(scheduled)return 78;
+    if(pending)return 78;
     eoi(eoi_irq,-1);
-    if(scheduled)return 43;
+    if(pending)return 43;
     eoi(eoi_irq,1);
-    if(!scheduled)return 44;
+    if(!pending)return 44;
     complete();
     DspWrite(0xda);
     eoi(eoi_irq,1);
-    if(eoi || !scheduled)return 45;
+    if(!eoi || !pending)return 45;
     /* The final auto block remains an auto completion after mode exit. */
     PreviousWaveOutPos=1;
-    hold=2;
+    release_header();host_sigio_event();
+    if(!pending || !eoi)return 49;
     complete();
-    hold=0;
-    if(scheduled)return 49;
+    if(pending || eoi)return 114;
     DspWrite(0x1c);
-    if(!eoi || !scheduled)return 46;
+    if(!eoi || !pending)return 46;
     start(0x4000,0);
-    if(eoi || !scheduled)return 47;
+    if(eoi || !pending)return 47;
     complete();
     eoi=other_eoi;
     DspWrite(0x1c);
-    if(eoi!=other_eoi || scheduled || opened)return 48;
+    if(eoi!=other_eoi || pending || opened)return 48;
     eoi=NULL;
     StopDspTransfer(TRUE);
     for(reverse=0;reverse<2;reverse++) {
@@ -504,7 +539,7 @@ int main(void)
             if(k==1)DspWrite(0x1c);
             if(k>=2) {
                 WORD step=(WORD)(address+direction*(int)(count>>4));
-                if(!scheduled)return 57;
+                if(!pending)return 57;
                 SbGetDMAPosition();
                 if(memcmp(pDcp->current_address[1],&step,2))return 58;
                 SbGetDMAPosition();
@@ -512,7 +547,7 @@ int main(void)
                 if(memcmp(pDcp->current_address[1],&step,2))return 59;
                 complete();
             }
-            if(scheduled || memcmp(pDcp->current_address[1],&expected,2))return 60+k;
+            if(pending || memcmp(pDcp->current_address[1],&expected,2))return 60+k;
         }
         pDcp->current_address[1][0]=0;pDcp->current_address[1][1]=0;
         TableMunger(0); TableMunger(0);
@@ -528,7 +563,7 @@ int main(void)
         pDcp->mask=i==2?2:0;
         DspWrite(0x40);DspWrite(0xa6);
         DspWrite(0x14);DspWrite(0xff);DspWrite(1);
-        if(scheduled || SbAnswerDMAPosition || bWriteBurstStarted)return 79+i;
+        if(pending || SbAnswerDMAPosition || bWriteBurstStarted)return 79+i;
     }
     pDcp->mask=0;
     /* Command mode, not MIDI data: distinguish single and auto high speed. */
@@ -541,11 +576,11 @@ int main(void)
         DspWrite(0x40);DspWrite(0xa6);
         DspWrite(0x48);DspWrite(36);DspWrite(0);
         DspWrite(i?0x90:0x91);
-        if(!scheduled || written!=37 || !!eoi!=i)return 73+i;
+        if(!pending || written!=37 || !!eoi!=i)return 73+i;
         complete();
-        if(scheduled || interrupts!=prior+1 || overflow)return 75+i;
+        if(pending || interrupts!=prior+1 || overflow)return 75+i;
         ResetDSP();
-        if(eoi || scheduled)return 77;
+        if(eoi || pending)return 77;
     }
     /* UART commands ignore further bytes until reset. Poll consumes one. */
     for(i=0x33;i<=0x39;i++) {
@@ -562,7 +597,7 @@ int main(void)
         if(i>=0x34 && i<=0x37) {
             unsigned data;
             for(data=0;data<256;data++)DspWrite((BYTE)data);
-            if(midi_bytes!=before || scheduled || overflow)return 26;
+            if(midi_bytes!=before || pending || overflow)return 26;
         }
         ResetDSP();
         before=midi_bytes;
@@ -571,16 +606,16 @@ int main(void)
     }
     for(i=0;i<2;i++) {
         start(0x4000,0);
-        if (!opened || !scheduled) return 83;
+        if (!opened || !pending) return 83;
         bExitDMAThread=TRUE;
         ResetDSP();
-        if (bExitDMAThread || opened || scheduled || eoi) return 84;
+        if (bExitDMAThread || opened || pending || eoi) return 84;
     }
     start(0x4000,0);
-    if (!opened || !scheduled) return 85;
+    if (!opened || !pending) return 85;
     CleanUpWave();DeleteCriticalSection(&DspLock);
-    if(opened || scheduled || eoi || overflow || opens!=closes)return 12;
+    if(opened || pending || eoi || overflow || opens!=closes)return 12;
     mvdm_softpc_guest_memory_end(&owner);
-    fprintf(stderr,"PASS %u real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, partial PCM, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",cases);
+    fprintf(stderr,"PASS %u real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, WinMM ring refill, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",cases);
     return 0;
 }
