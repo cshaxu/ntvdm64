@@ -69,6 +69,10 @@ static BOOL WINAPI wow_window_words_project_observed(ULONG count,
  }
  check(found_a && found_b,"full-identities-at-commit");++commits;return TRUE;
 }
+static unsigned infos;
+static BOOL WINAPI query_info(HWND window, PWINDOWINFO info)
+{ ++infos; return GetWindowInfo(window, info); }
+#define GetWindowInfo query_info
 #define GetWindow query_window
 #define GetAncestor query_ancestor
 /* The extracted body records graph reuse and can choose either projection mode. */
@@ -77,7 +81,25 @@ static ULONGLONG ResearchReuse[7];
 #include "capture_exact_body.h"
 #undef wow_window_words_project_current
 #undef GetWindow
+#undef GetWindowInfo
 #undef GetAncestor
+static void sample_contract(void)
+{
+ wow_user_window_links links={0};
+ window_observation row;
+ HWND old=CreateWindowExA(0,"STATIC","sample",WS_CHILD,0,0,20,20,parent,NULL,GetModuleHandleA(NULL),NULL);
+ check(old!=NULL,"sample-window");
+ if(!old)return;
+ infos=0;SetLastError(0x447a);
+ check(wow_user_window_sample_links(old,&links)&&links.window==old&&links.parent==parent&&
+       GetLastError()==0x447a&&infos==1,"standalone-guard");
+ check(!wow_user_window_sample_links(old,NULL)&&GetLastError()==ERROR_INVALID_PARAMETER,"null-output");
+ check(!wow_user_window_sample_links(NULL,&links)&&GetLastError()==ERROR_INVALID_PARAMETER,"null-window");
+ infos=0;check(wow_native_window_capture(old,&row)&&infos==1,"one-window-info");
+ DestroyWindow(old);
+ check(!wow_user_window_sample_links(old,&links)&&links.window==old,"dead-guard-no-write");
+ check(!wow_native_window_capture(old,&row),"dead-capture");
+}
 static void run(unsigned selected_mode)
 {
  HWND roots[4];BOOL result;DWORD error;unsigned expected_attempts;
@@ -109,6 +131,7 @@ int main(void)
  if(!desktop || !SetThreadDesktop(desktop))return 2;
  parent=CreateWindowExA(0,"STATIC","root",WS_OVERLAPPED,0,0,100,100,NULL,NULL,GetModuleHandleA(NULL),NULL);
  if(!parent)return 3;
+ sample_contract();
  for(selected_edge=0;selected_edge<3;++selected_edge){for(selected=NORMAL;selected<=COMMIT_FAIL;++selected)run(selected);}
  DestroyWindow(parent);SetThreadDesktop(previous);CloseDesktop(desktop);
  printf("CAPTURE_REACQUIRE cases=%u errors=%u production-cause-proven=0\n",cases,errors);return errors?1:0;

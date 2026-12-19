@@ -3,15 +3,9 @@
 
 typedef mvdm_softpc_wow_window_observation window_observation;
 
-BOOL WINAPI wow_user_window_sample_links(HWND window, wow_user_window_links *output)
+static void read_window_links(HWND window, wow_user_window_links *output)
 {
     wow_user_window_links links = {0};
-    WINDOWINFO before = {sizeof(before)};
-    DWORD saved = GetLastError();
-    if (!window || !output) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    if (!GetWindowInfo(window, &before)) return FALSE;
     links.window = window;
     /* Original WND fields are distinct: getset.c maps a top-level parent
      * query to spwndOwner, but the stored spwndParent is still the desktop.
@@ -25,6 +19,17 @@ BOOL WINAPI wow_user_window_sample_links(HWND window, wow_user_window_links *out
     /* These are observations, not a native desktop lock. The composed
      * transaction validates references/chains, not later external freshness. */
     *output = links;
+}
+
+BOOL WINAPI wow_user_window_sample_links(HWND window, wow_user_window_links *output)
+{
+    WINDOWINFO before = {sizeof(before)};
+    DWORD saved = GetLastError();
+    if (!window || !output) {
+        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
+    }
+    if (!GetWindowInfo(window, &before)) return FALSE;
+    read_window_links(window, output);
     SetLastError(saved);
     return TRUE;
 }
@@ -172,8 +177,8 @@ BOOL WINAPI wow_native_window_capture(HWND window, window_observation *row)
     int length;
     ZeroMemory(row, sizeof(*row));
     row->thread_id = GetWindowThreadProcessId(window, &row->process_id);
-    if (!row->thread_id || !GetWindowInfo(window, &info) ||
-            !wow_user_window_sample_links(window, &links)) return FALSE;
+    if (!row->thread_id || !GetWindowInfo(window, &info)) return FALSE;
+    read_window_links(window, &links);
     row->links.window = (ULONG)(ULONG_PTR)window;
     row->links.next = (ULONG)(ULONG_PTR)links.next;
     row->links.parent = (ULONG)(ULONG_PTR)links.parent;

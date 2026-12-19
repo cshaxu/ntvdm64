@@ -588,6 +588,23 @@ static void verify_receive_callout(wow_user_runtime_thread *binding)
     CHECK(WaitForSingleObject(sender, 3000) == WAIT_OBJECT_0);
     CHECK(GetExitCodeThread(sender, &code) && code == 0);
     CHECK(CloseHandle(sender));
+    /* An empty filtered peek still dispatches sent calls. The sender needs
+     * the nested yield in WM_APP+62 to finish before this peek returns. */
+    {
+        MSG empty;
+        sender = CreateThread(NULL, 0, send_reentrant, window, 0, NULL);
+        CHECK(sender != NULL);
+        CHECK(MsgWaitForMultipleObjectsEx(0, NULL, 3000, QS_SENDMESSAGE,
+            MWMO_INPUTAVAILABLE) == WAIT_OBJECT_0);
+        CHECK(wow_user_runtime_enter(binding));
+        CHECK(!wow_user_task_lifecycle_messageW(binding->runtime->lifecycle, &empty,
+            window, WM_APP + 81, WM_APP + 81, PM_NOREMOVE | PM_NOYIELD, FALSE));
+        CHECK(binding->exclusive_held);
+        CHECK(wow_user_runtime_leave(binding));
+        CHECK(WaitForSingleObject(sender, 3000) == WAIT_OBJECT_0);
+        CHECK(GetExitCodeThread(sender, &code) && code == 0);
+        CHECK(CloseHandle(sender));
+    }
     CHECK(DestroyWindow(window));
     CHECK(UnregisterClassW(cls.lpszClassName, cls.hInstance));
 }

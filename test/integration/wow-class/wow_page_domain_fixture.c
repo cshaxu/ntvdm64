@@ -264,6 +264,9 @@ DWORD WINAPI wow_fixture_NtvdmReportWowStartup(ULONG request, USHORT task, BOOL 
 }
 #endif
 
+extern int __cdecl mvdm_softpc_wow_page_domain_copy_process_window_view(
+    ULONG, ULONG, mvdm_softpc_wow_window_observation *, ULONG *);
+
 /* Compare the optimized whole-copy path to an independently pinned scalar
  * read of the same actual CCPU backing, not a duplicate membership model. */
 static void verify_full_class_projection(ULONG backing, BOOL valid)
@@ -290,6 +293,27 @@ static void verify_full_class_projection(ULONG backing, BOOL valid)
             ++matches;
         }
         BORROW_CHECK(matches == 1);
+        if (scalar.process_id == GetCurrentProcessId()) {
+            ULONG local = 0, needed = 0;
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_process_window_view(
+                scalar.process_id, 0, NULL, &local) && local && local <= count);
+            rows[0].links.window = 0;
+            BORROW_CHECK(!mvdm_softpc_wow_page_domain_copy_process_window_view(
+                scalar.process_id, local - 1, rows, &needed));
+            BORROW_CHECK(GetLastError() == ERROR_INSUFFICIENT_BUFFER && needed == local &&
+                !rows[0].links.window);
+            SetLastError(0x447492u);
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_process_window_view(
+                scalar.process_id, count, rows, &needed) && needed == local);
+            BORROW_CHECK(GetLastError() == 0x447492u);
+            matches = 0;
+            for (i = 0; i < needed; ++i) {
+                BORROW_CHECK(rows[i].process_id == scalar.process_id &&
+                    (!i || LOWORD(rows[i - 1].links.window) < LOWORD(rows[i].links.window)));
+                if (!memcmp(&rows[i], &scalar, sizeof(scalar))) ++matches;
+            }
+            BORROW_CHECK(matches == 1);
+        }
     }
     HeapFree(GetProcessHeap(), 0, rows);
 }

@@ -116,9 +116,7 @@ static BOOL prepare_changed_name(wow_window_words_binding *binding,WCHAR **name,
     BOOL equal;
     *unused=NULL;*ticket=NULL;
     if(!*name)return TRUE;
-    AcquireSRWLockShared(&binding->name_lock);
     equal=binding->client_state && wow_window_access_current()->name_equal(binding->client_state,*name,length);
-    ReleaseSRWLockShared(&binding->name_lock);
     if(equal){*unused=*name == scratch ? NULL : *name;*name=NULL;return TRUE;}
     if(*name == scratch) {
         WCHAR *owned = HeapAlloc(GetProcessHeap(),0,capacity);
@@ -590,16 +588,24 @@ BOOL WINAPI wow_window_words_attach_target(HWND window, const struct _WW *words,
     return attached;
 }
 
-wow_window_words_binding *WINAPI wow_window_words_acquire(HWND window)
+static wow_window_words_binding *acquire_window(HWND window, struct tagWND **state)
 {
     wow_window_words_binding *binding;
     if (!own_window(window)) return NULL;
     AcquireSRWLockShared(&publication_lock);
     binding = (wow_window_words_binding *)GetPropW(window, property_name);
-    if (binding) InterlockedIncrement(&binding->references);
+    if (binding) {
+        InterlockedIncrement(&binding->references);
+        if (state) *state = binding->client_state;
+    }
     ReleaseSRWLockShared(&publication_lock);
     if (!binding) SetLastError(ERROR_NOT_FOUND);
     return binding;
+}
+
+wow_window_words_binding *WINAPI wow_window_words_acquire(HWND window)
+{
+    return acquire_window(window, NULL);
 }
 
 struct _WW *WINAPI wow_window_words_value(wow_window_words_binding *binding)
@@ -814,12 +820,11 @@ static BOOL project_client_observations(ULONG count,
             if (rows[i].process_id != pid) continue;
             update = &updates[at++];
             update->observation = &rows[i];
-            update->binding = wow_window_words_acquire(window);
+            update->binding = acquire_window(window, &update->state);
             if (!update->binding) {
                 if (GetLastError() != ERROR_NOT_FOUND) goto done;
                 continue; /* Native observation, not a new enrollment. */
             }
-            update->state = wow_window_words_client_state_value(update->binding);
             if (update->state) ++names;
         }
         if (names) {
@@ -854,7 +859,7 @@ static BOOL project_client_observations(ULONG count,
                 SetLastError(ERROR_INVALID_STATE); goto done;
             }
         }
-        for(i=0;i<local_count;++i)if(updates[i].binding &&
+        for(i=0;i<local_count;++i)if(updates[i].name &&
             !prepare_changed_name(updates[i].binding,&updates[i].name,updates[i].length,
                 updates[i].capacity,updates[i].scratch,&updates[i].unused_name,&updates[i].name_ticket))goto done;
         if (mode == WINDOW_PROJECTION_GRAPH && !mvdm_softpc_wow_page_domain_project_window_graph(count, rows)) goto done;
@@ -903,7 +908,8 @@ done:
         for (i = 0; i < local_count; ++i) {
             if (updates[i].name && updates[i].name != updates[i].scratch) HeapFree(GetProcessHeap(), 0, updates[i].name);
             if(updates[i].unused_name)HeapFree(GetProcessHeap(),0,updates[i].unused_name);
-            finish_name_retirement(updates[i].name_ticket,updates[i].old_name);
+            if (updates[i].name_ticket || updates[i].old_name)
+                finish_name_retirement(updates[i].name_ticket,updates[i].old_name);
             wow_window_words_release(updates[i].binding);
         }
         if (snapshots) HeapFree(GetProcessHeap(), 0, snapshots);
@@ -1355,11 +1361,14 @@ static BOOL dispatch_guest(HWND window, UINT message, WPARAM wp,
         /* Resource conversion may enter the guest. Establish the same task
          * and alias scope as the callback before loading the class menu. */
         if (!prepare_creation_menu(window, message, lp, binding)) return FALSE;
-        /* Original wowuserp.h WW aliases WND's live style/ExStyle/hModule;
-         * rtl/getset.c exposes those same fields through public indices.
-         * Refresh before dispatch, preserving all WOW-owned words and flags.
-         * This is not a replacement for direct-access/callback scope binding. */
-        if (!wow_window_words_refresh(window, binding)) return FALSE;
+        /* Active projection includes the receiver as a mandatory root and
+         * publishes WW/WND before the callback. Recheck its identity after
+         * menu conversion, which may have reentered the guest. */
+        if (!binding->objects || !mvdm_softpc_wow_page_domain_active()) {
+            if (!wow_window_words_refresh(window, binding)) return FALSE;
+        } else if (GetPropW(window, property_name) != binding) {
+            SetLastError(ERROR_INVALID_WINDOW_HANDLE); return FALSE;
+        }
         if (binding->objects) {
             if (!wow_user_window_refresh_message(window, message, wp, lp)) return FALSE;
             if (!mvdm_softpc_wow_page_domain_callback_window(

@@ -25,6 +25,8 @@
 | Exit Criteria | Verified reductions with concrete evidence for retained work. |
 | Similar-Issue Sweep | Relations, class identity, titles, menu callbacks, teardown, idle publication. |
 
+[Measurements and decisions](../etc/evidence/t503-window-refresh.md).
+
 ## T502 Closure Record
 
 [Closure](../history/m0-t502-closure.md).

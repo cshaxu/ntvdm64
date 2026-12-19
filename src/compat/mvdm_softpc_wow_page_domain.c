@@ -1623,13 +1623,14 @@ static mvdm_softpc_wow_window_borrow **window_borrow_link(ULONG backing)
     return link;
 }
 
+/* Return the current slot, or zero for a retired or replaced generation. */
 static int window_borrow_is_current(const mvdm_softpc_wow_window_borrow *borrow)
 {
     WORD index;
     if (borrow->retired) return 0;
     index = LOWORD(page_domain_read_owned_word(borrow->backing + MVDM_SOFTPC_WND_HEAD_HANDLE));
     return index && index != 0xffffu && index != LOWORD(domain.desktop_handle) &&
-        domain.guest_windows[index] == borrow->backing;
+        domain.guest_windows[index] == borrow->backing ? index : 0;
 }
 
 unsigned long mvdm_softpc_wow_page_domain_window_handle(unsigned short index)
@@ -2636,32 +2637,52 @@ static int copy_current_window_view(ULONG capacity,
     return 1;
 }
 
-/* Research candidate: copy only current observations belonging to one
- * process. The existing lifetime list remains the owner. No native query,
- * mutation or replacement of external observations occurs here. */
+/* Validate capacity before writing any row. The caller owns execution
+ * throughout the copy, so the current records need no additional pin.
+ * Sort compact references rather than repeatedly moving class names. */
 int mvdm_softpc_wow_page_domain_copy_process_window_view(ULONG process,
-    ULONG capacity,mvdm_softpc_wow_window_observation *rows,ULONG *count)
+    ULONG capacity, mvdm_softpc_wow_window_observation *rows, ULONG *count)
 {
-    mvdm_softpc_wow_window_borrow *borrow;ULONG needed=0,copied=0;
-    DWORD saved=GetLastError();
-    if(!process || !count || (capacity && !rows)){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
-    if(!page_domain_menu_context()){SetLastError(ERROR_INVALID_STATE);return 0;}
-    for(borrow=process==GetCurrentProcessId()?research_local_windows:window_borrows;
-            borrow;borrow=process==GetCurrentProcessId()?borrow->local_next:borrow->next) {
-        if(borrow->process_id==process && window_borrow_is_current(borrow))++needed;
+    struct slot_ref { ULONG slot; mvdm_softpc_wow_window_borrow *record; };
+    struct slot_ref refs[64];
+    mvdm_softpc_wow_window_borrow *borrow, *first;
+    ULONG needed = 0, i, copied = 0;
+    DWORD saved = GetLastError();
+    BOOL local = process == GetCurrentProcessId();
+    if (!process || !count || (capacity && !rows)) {
+        SetLastError(ERROR_INVALID_PARAMETER); return 0;
     }
-    *count=needed;
-    if(!capacity && !rows){SetLastError(saved);return 1;}
-    if(capacity<needed){SetLastError(ERROR_INSUFFICIENT_BUFFER);return 0;}
-    for(borrow=process==GetCurrentProcessId()?research_local_windows:window_borrows;
-            borrow;borrow=process==GetCurrentProcessId()?borrow->local_next:borrow->next) {
-        if(borrow->process_id!=process || !window_borrow_is_current(borrow))continue;
-        if(copied>=needed){SetLastError(ERROR_INVALID_STATE);return 0;}
-        if(!copy_window_observation(borrow->backing,borrow,&rows[copied++]))return 0;
+    if (!page_domain_menu_context()) { SetLastError(ERROR_INVALID_STATE); return 0; }
+    first = local ? research_local_windows : window_borrows;
+    for (borrow = first; borrow; borrow = local ? borrow->local_next : borrow->next) {
+        ULONG slot;
+        if (borrow->process_id != process || !(slot = window_borrow_is_current(borrow))) continue;
+        if (rows && needed < ARRAYSIZE(refs)) {
+            for (i = needed; i && refs[i - 1].slot > slot; --i) refs[i] = refs[i - 1];
+            refs[i].slot = slot;
+            refs[i].record = borrow;
+        }
+        ++needed;
     }
-    if(copied!=needed){SetLastError(ERROR_INVALID_STATE);return 0;}
-    qsort(rows,copied,sizeof(*rows),compare_window_observation_slot);
-    SetLastError(saved);return 1;
+    *count = needed;
+    if (!rows) { SetLastError(saved); return 1; }
+    if (capacity < needed) { SetLastError(ERROR_INSUFFICIENT_BUFFER); return 0; }
+    if (needed <= ARRAYSIZE(refs)) {
+        for (i = 0; i < needed; ++i) {
+            borrow = refs[i].record;
+            if (!copy_window_observation(borrow->backing, borrow, &rows[i])) return 0;
+        }
+    } else {
+        for (borrow = first; borrow; borrow = local ? borrow->local_next : borrow->next) {
+            if (borrow->process_id != process || !window_borrow_is_current(borrow)) continue;
+            if (copied >= needed) { SetLastError(ERROR_INVALID_STATE); return 0; }
+            if (!copy_window_observation(borrow->backing, borrow, &rows[copied++])) return 0;
+        }
+        if (copied != needed) { SetLastError(ERROR_INVALID_STATE); return 0; }
+        qsort(rows, copied, sizeof(*rows), compare_window_observation_slot);
+    }
+    SetLastError(saved);
+    return 1;
 }
 
 int mvdm_softpc_wow_page_domain_copy_window_view(ULONG capacity,

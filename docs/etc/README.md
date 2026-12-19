@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T503 publication review](evidence/t503-window-refresh.md).
+
 [T502 runtime experiments](evidence/t502-runtime.md).
 
 [WOW window refresh measurements, candidate patches and replay](evidence/wow-window-refresh-prestudy.md).

@@ -70,10 +70,23 @@ static BOOL research_local_unchanged(const HWND *roots,ULONG root_count,
     /* Explicit desktop access retains the general acquisition path. */
     if(callback_window==desktop)goto done;
     if(!mvdm_softpc_wow_page_domain_copy_process_window_view(GetCurrentProcessId(),0,NULL,&count) || !count)goto done;
-    capacity=count;rows=HeapAlloc(GetProcessHeap(),0,count*sizeof(*rows));if(!rows)goto done;
-    if(!mvdm_softpc_wow_page_domain_copy_process_window_view(GetCurrentProcessId(),capacity,rows,&count))goto done;
-    fields=HeapAlloc(GetProcessHeap(),0,count*sizeof(*fields));if(!fields)goto done;
-    for(i=1;i<root_count;++i)if(!research_local_contains(rows,count,roots[i]))goto done;
+    capacity = count;
+    rows = HeapAlloc(GetProcessHeap(), 0, capacity * (sizeof(*rows) + sizeof(*fields)));
+    if (!rows) goto done;
+    fields = (mvdm_softpc_wow_window_field_update *)(rows + capacity);
+    if (!mvdm_softpc_wow_page_domain_copy_process_window_view(
+            GetCurrentProcessId(), capacity, rows, &count)) goto done;
+    /* The callback precedes the slot-ordered owner roots. Match the rest
+     * in a single pass, including the generation bits of every HWND. */
+    if (callback_window && !research_local_contains(rows, count, callback_window)) goto done;
+    {
+        ULONG at = 0;
+        for (i = callback_window ? 2u : 1u; i < root_count; ++i) {
+            while (at < count && LOWORD(rows[at].links.window) < LOWORD(roots[i])) ++at;
+            if (at == count || rows[at].links.window != (ULONG)(ULONG_PTR)roots[i]) goto done;
+            ++at;
+        }
+    }
     for(i=0;i<payload_count;++i) {
         HWND window;
         if(!payload[i])continue;
@@ -109,7 +122,6 @@ static BOOL research_local_unchanged(const HWND *roots,ULONG root_count,
         result=wow_window_words_project_field_changes(count,rows,field_count,fields);
     } else result=wow_window_words_project_current(count,rows);
 done:
-    if(fields)HeapFree(GetProcessHeap(),0,fields);
     if(rows)HeapFree(GetProcessHeap(),0,rows);
     SetLastError(saved);return result;
 }
@@ -118,7 +130,7 @@ static BOOL refresh_graph(HWND callback_window, const HWND *payload, ULONG paylo
 {
     wow_user_runtime_thread *binding;
     wow_user_object_table *objects;
-    HWND *roots, desktop;
+    HWND local_roots[32], *roots = local_roots, desktop;
     ULONG count = 0, i;
     BOOL result;
     DWORD error, saved = GetLastError();
@@ -135,9 +147,6 @@ static BOOL refresh_graph(HWND callback_window, const HWND *payload, ULONG paylo
         SetLastError(ERROR_INVALID_STATE); return FALSE;
     }
     if (!wow_window_words_collect_retired(objects)) return FALSE;
-    roots = HeapAlloc(GetProcessHeap(), 0,
-        (objects->last_handle + 3u) * sizeof(*roots));
-    if (!roots) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
     desktop = GetDesktopWindow();
     roots[count++] = desktop;
     if (callback_window && callback_window != desktop)
@@ -146,15 +155,30 @@ static BOOL refresh_graph(HWND callback_window, const HWND *payload, ULONG paylo
      * WM_NCDESTROY. Preserve those native intermediate states rather than
      * inventing an incoming parent edge just to make the window reachable. */
     for (i = 1; i <= objects->last_handle; ++i) {
-        HWND window = objects->windows[i];
-        if (objects->entries[i].bType != wow_cleanup_provider_current()->window_type || !window ||
-                window == desktop || window == callback_window) continue;
+        HWND window;
+        /* A retired high handle (including a menu) can leave long holes.
+         * Skip only wholly empty blocks of the existing native HWND table. */
+        HWND *slot = &objects->windows[i];
+        if (i + 7u <= objects->last_handle &&
+                !((ULONG_PTR)slot[0] | (ULONG_PTR)slot[1] | (ULONG_PTR)slot[2] | (ULONG_PTR)slot[3] |
+                  (ULONG_PTR)slot[4] | (ULONG_PTR)slot[5] | (ULONG_PTR)slot[6] | (ULONG_PTR)slot[7])) {
+            i += 7u;
+            continue;
+        }
+        window = *slot;
+        if (!window || window == desktop || window == callback_window ||
+                objects->entries[i].bType != wow_cleanup_provider_current()->window_type) continue;
+        if (count == ARRAYSIZE(local_roots)) {
+            roots = HeapAlloc(GetProcessHeap(), 0, (objects->last_handle + 3u) * sizeof(*roots));
+            if (!roots) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
+            CopyMemory(roots, local_roots, sizeof(local_roots));
+        }
         roots[count++] = window;
     }
     result = research_local_unchanged(roots,count,callback_window,payload,payload_count) ||
         project_graph(roots, count, payload, payload_count);
     error = result ? saved : GetLastError();
-    HeapFree(GetProcessHeap(), 0, roots);
+    if (roots != local_roots) HeapFree(GetProcessHeap(), 0, roots);
     SetLastError(error);
     return result;
 }

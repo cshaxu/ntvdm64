@@ -10,12 +10,12 @@ endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/chain_exact_body.h" CONTENT "${capture_bodies}" @ONLY)
 set(required_root_bodies "")
 set(capture_bodies "")
-foreach(name IN ITEMS wow_user_window_sample_links wow_native_window_capture
+foreach(name IN ITEMS read_window_links wow_user_window_sample_links wow_native_window_capture
     wow_native_window_observation_put wow_native_window_observation_edge
     wow_native_window_normalize_chains)
   ntvdm_function_body(body "${capture_owner}" "${name}")
   string(APPEND capture_bodies "${body}\n\n")
-  if(NOT name STREQUAL "wow_user_window_sample_links" AND NOT name STREQUAL "wow_native_window_capture")
+  if(name MATCHES "^wow_native_window_(observation_|normalize_)")
     string(APPEND required_root_bodies "${body}\n\n")
   endif()
 endforeach()

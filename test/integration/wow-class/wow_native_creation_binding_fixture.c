@@ -14,6 +14,7 @@
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
 #include "compat/include/wow_page_domain.h"
 #include "wow_user_object_bindings.h"
+#include "wow_window_capture.h"
 #include <stdio.h>
 #include <string.h>
 static unsigned errors, callbacks, nested, rejected, destroyed, vetoed, name_messages;
@@ -441,6 +442,31 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
     }
     CHECK(SetWindowTextW(window, short_name));
     CHECK(wow_window_client_refresh(window));
+    {
+        mvdm_softpc_wow_window_observation row;
+        WW *words = wow_window_words_value(binding);
+        PWND state = wow_window_words_client_state_value(binding);
+        if (words && state && wow_native_window_capture(window, &row)) {
+            /* Keep the native row fixed and disturb only the destinations. */
+            words->state ^= 1u;
+            words->state2 ^= 1u;
+            words->fnid ^= 1u;
+            state->hMod16 ^= 1u;
+            CHECK(wow_window_words_project_current(1, &row));
+            CHECK(words->state == state->state && words->state2 == state->state2);
+            CHECK(words->fnid == state->fnid && state->hMod16 == words->hMod16);
+            /* Text is independent of the observed fields. */
+            CHECK(SetWindowTextW(window, long_name));
+            CHECK(wow_window_words_project_current(1, &row));
+            CHECK(state->strName.Length == 600 * sizeof(WCHAR) &&
+                !lstrcmpW(state->strName.Buffer, long_name));
+            CHECK(SetWindowTextW(window, L""));
+            CHECK(wow_window_words_project_current(1, &row));
+            CHECK(!state->strName.Length);
+            CHECK(SetWindowTextW(window, short_name));
+            CHECK(wow_window_words_project_current(1, &row));
+        } else CHECK(FALSE);
+    }
     test.binding = binding; /* Caller's reference outlives the joined reader. */
     test.short_seen = CreateEventW(NULL, TRUE, FALSE, NULL);
     test.long_seen = CreateEventW(NULL, TRUE, FALSE, NULL);
