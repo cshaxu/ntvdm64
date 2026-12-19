@@ -1,3 +1,4 @@
+import {selectWin9xCpu} from '../setup/win9x-cpu.mjs';
 import {stageWin9x} from '../setup/stage-win9x.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,15 +8,16 @@ import {runOwned,hashFile,writeJson,fixtureOptions,buildOwnedPath,buildFixture,r
 import {withPhysicalRuntimeStage,inspectPhysicalRuntimeStage,retirePhysicalRuntimeUsers,saveRuntimeManifest} from '../observation/runtime-package.mjs';
 // Keep the installed profile (including NLS and experimental DOS version setup).
 // Only copied inputs are changed. This is API qualification, not Setup acceptance.
-const {InstalledRoot,PackageRoot,LfnAddonRoot,OutputRoot,CompatDriver}=fixtureOptions(
- ['InstalledRoot','PackageRoot','LfnAddonRoot','OutputRoot'],['CompatDriver']);
+const {InstalledRoot,PackageRoot,LfnAddonRoot,OutputRoot,CpuProfile,CompatDriver}=fixtureOptions(
+ ['InstalledRoot','PackageRoot','LfnAddonRoot','OutputRoot'],['CpuProfile','CompatDriver']);
+const out=buildOwnedPath(OutputRoot);fs.mkdirSync(out);
+if(!selectWin9xCpu(InstalledRoot,CpuProfile,out))process.exit(0);
 const addonRoot=fs.realpathSync(LfnAddonRoot),source=fs.realpathSync(InstalledRoot);
 assert.equal(fs.readFileSync(path.join(source,'WINDOWS/PATCH/ROOT.DOS'),'ascii').trim().toUpperCase(),'C:\\WINDOWS',
  'Preserved profile must already use guest C:\\WINDOWS; do not launch host-absolute installations');
 for(const name of ['WINDOWS/TEMP/JFTDONE.BIN','WINDOWS/TEMP/JFTSTEP.BIN','JFTLIFE.EXE'])
  assert(!fs.existsSync(path.join(source,name)),'Require a pristine witness namespace: '+name);
 const protectedInputs=['WINDOWS/SYSTEM.DAT','WINDOWS/USER.DAT','WINDOWS/SYSTEM.INI','WINDOWS/WIN.INI'].map(name=>({name,sha256:hashFile(path.join(source,name))}));
-const out=buildOwnedPath(OutputRoot);fs.mkdirSync(out);
 writeJson(path.join(out,'source-inputs.json'),protectedInputs);
 const observer=path.join(repo,'build/.ninja/fixtures-x64/console-startup-observer.exe');
 const copy=path.resolve('build/.ninja/build-tools/guest-tree-copy.exe');

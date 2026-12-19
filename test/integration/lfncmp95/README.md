@@ -9,6 +9,15 @@ processes each open and write28 files, close14, then leave the remainder to
 normal or forced process exit. The parent records every child result, and the
 host runner checks the resulting file bytes independently.
 
+For installed API and JFT tests, pass the package's actual `--cpu-profile spc386`
+or `--cpu-profile spc486`. Me requires an explicit profile. Matrix runners use
+`win9xCpuProfiles` in [win9x-cpu.mjs](../setup/win9x-cpu.mjs) on the installed
+VMM32.VXD before scheduling. Windows 95 and 98 allow both profiles. Me uses
+SPC486 only because its VMM executes CMPXCHG at startup. A direct Me/SPC386
+request emits EXCLUDED and writes only `excluded.json` before staging.
+Count it separately from passes and failures. Never time it or substitute
+a different CPU. DOS-only version and media checks remain independent.
+
 `verify-jft-lifecycle.mjs` takes `--installed-root`, `--package-root`,
 `--lfn-addon-root`, `--compat-driver` and `--output-root`. It copies a preserved
 C:\\WINDOWS profile into an isolated runtime, maps all drives privately and

@@ -2,7 +2,30 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T508 S1 is closed. T508 is closed. The queue is empty.
+**Active: M0 T509 S1** - Windows Me startup under SPC386.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T509 S1, Ordinary. |
+| Admission And Approval | Owner accepts the original CPU limitation. Exclude SPC386 from Me tests programmatically. |
+| Original Owner Request | Establish the cause of FF and exclude unsupported Me runs without CPU or guest changes. |
+| Candidate Proposal | [Plan](../proposals/proposal-me-spc386-001.md). |
+| Objective | Identify the first causal guest or emulator event and validate the appropriate remedy. |
+| Non-goals | No changes to original installed Windows files, CPU substitution or relaxation of test assertions. |
+| Reference Baseline | 89be4617e, pre/post T508 SPC386 failures and successful SPC486 API runs. |
+| Files And ABI Surface | Installed Win9x test selection and evidence. No new production ABI. |
+| Applicable Rules | Mirror closure, original system semantics, scripted setup, staged installations and layered gates. |
+| Verification | Isolated Me API witness, both CPU profiles and relevant permanent tests. |
+| Expected Markers | Explicit exclusion before launch, retain the valid Me SPC486 receipt and both profiles for 95/98. |
+| Asset Needs | Existing WMEC, short owned O:/tmp stages and matching packages. |
+| Reporting Requirements | Distinguish unsupported guest prerequisites from emulator defects. |
+| Stop Conditions | Additional mirror exception or guest binary modification needs approval. |
+| Exit Criteria | Evidence, scoped repair and validation or explicit residual blocker. |
+| Similar-Issue Sweep | Other Win9x profiles and any shared launch code. |
+
+[T509 evidence](../etc/evidence/t509-me-cpu.md).
 
 ## T508 Closure Record
 

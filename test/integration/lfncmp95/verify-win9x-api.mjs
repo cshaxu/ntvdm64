@@ -1,3 +1,4 @@
+import {selectWin9xCpu} from '../setup/win9x-cpu.mjs';
 import {stageWin9x} from '../setup/stage-win9x.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,9 +8,11 @@ import {runOwned,hashFile,writeJson,fixtureOptions,buildOwnedPath,buildFixture,r
 import {withPhysicalRuntimeStage,inspectPhysicalRuntimeStage,retirePhysicalRuntimeUsers,saveRuntimeManifest} from '../observation/runtime-package.mjs';
 // Keep the installed profile (including NLS and experimental DOS version setup).
 // Only copied inputs are changed. This is API qualification, not Setup acceptance.
-const {InstalledRoot,PackageRoot,LfnAddonRoot,OutputRoot,CompatDriver,Witness='api'}=fixtureOptions(
- ['InstalledRoot','PackageRoot','LfnAddonRoot','OutputRoot'],['CompatDriver','Witness']);
+const {InstalledRoot,PackageRoot,LfnAddonRoot,OutputRoot,CpuProfile,CompatDriver,Witness='api'}=fixtureOptions(
+ ['InstalledRoot','PackageRoot','LfnAddonRoot','OutputRoot'],['CpuProfile','CompatDriver','Witness']);
 assert(['api','path','path-long'].includes(Witness));
+const out=buildOwnedPath(OutputRoot);fs.mkdirSync(out);
+if(!selectWin9xCpu(InstalledRoot,CpuProfile,out))process.exit(0);
 const deep=Witness==='path-long',paths=Witness!=='api';
 const fileStem=paths?'LFNPATH':'LFNAPI',fixture='win95-'+fileStem.toLowerCase();
 if(paths){
@@ -23,7 +26,6 @@ assert.equal(fs.readFileSync(path.join(source,'WINDOWS/PATCH/ROOT.DOS'),'ascii')
 for(const name of ['LFNAPI.BIN','LFNAPI.EXE','LFNAPI~1','LFN API 中文'])
  assert(!fs.existsSync(path.join(source,name)),'Require a pristine witness namespace: '+name);
 const protectedInputs=['WINDOWS/SYSTEM.DAT','WINDOWS/USER.DAT','WINDOWS/SYSTEM.INI','WINDOWS/WIN.INI'].map(name=>({name,sha256:hashFile(path.join(source,name))}));
-const out=buildOwnedPath(OutputRoot);fs.mkdirSync(out);
 writeJson(path.join(out,'source-inputs.json'),protectedInputs);
 const observer=path.join(repo,'build/.ninja/fixtures-x64/console-startup-observer.exe');
 const copy=path.resolve('build/.ninja/build-tools/guest-tree-copy.exe');
