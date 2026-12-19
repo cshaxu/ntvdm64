@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson }
     from '../support/fixture-process.mjs';
+import { buildMachine, runMachine } from '../integration/addon/machine.mjs';
 
 const start = performance.now();
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
@@ -84,23 +85,19 @@ await verify('winpath', ['winpath'], 'test/addon/tools-exe/winpath/verify-win95-
     ['--tool', exe('winpath')], '--output-root');
 
 const compatBuild = path.join(repo, 'build/.ninja/addon/w9xcore-sys');
-for (const [name, image, extra] of [
-    ['compat', 'w9xcore.sys', ['--driver', path.join(compatBuild, 'w9xcore.sys'), '--listing', path.join(compatBuild, 'w9xcore-sys.lst')]],
-    ['ios', 'w9xcore.386', []]
-]) {
-    const reportRoot = path.join(output, name + '-instructions');
+const archive = fs.realpathSync(machineArchive);
+// IOS requests both the shared tester and ios.bin. COMPAT uses the supplied SYS.
+const machineStart = performance.now();
+const build = await buildMachine(archive, 'ios', output);
+buildMs += Math.round(performance.now() - machineStart);
+for (const [name, image] of [['compat', 'w9xcore.sys'], ['ios', 'w9xcore.386']]) {
     const started = performance.now();
-    const execution = await runOwned(process.execPath,
-        [path.join(repo, 'test/integration/addon/verify-machine.mjs'), '--case', name,
-            '--sdk-archive', machineArchive, '--output-root', reportRoot, ...extra], {
-            stdout: reportRoot + '.log', stderr: reportRoot + '.err', timeout: 220000
-        });
-    assert.equal(execution.exit, 0, 'Addon instruction unit failed: ' + reportRoot + '.err');
-    const receipt = JSON.parse(fs.readFileSync(path.join(reportRoot, 'receipt.json'), 'utf8'));
-    const fixtureBuildMs = Date.parse(receipt.build.finished) - Date.parse(receipt.build.started);
-    buildMs += fixtureBuildMs;
+    const out = freshEvidence('OutputRoot', ['--output-root', path.join(output, name + '-instructions')]);
+    const receipt = await runMachine({ Case: name, archive, out, build,
+        Driver: name === 'compat' && path.join(compatBuild, image),
+        Listing: name === 'compat' && path.join(compatBuild, 'w9xcore-sys.lst') });
     cases.push({ name: name + '-instructions', component: 'addon', architecture: 'x64', passed: true,
-        images: [image], elapsedMs: Math.round(performance.now() - started) - fixtureBuildMs,
+        images: [image], elapsedMs: Math.round(performance.now() - started),
         inputs: [{ id: 'machine-fixture', sha256: receipt.fixtureSha256 },
             { id: 'payload', sha256: receipt.payloadSha256 }] });
 }

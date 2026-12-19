@@ -1,6 +1,5 @@
 include("${CMAKE_SOURCE_DIR}/tools/build/SourceProjection.cmake")
 set(dos "${CMAKE_SOURCE_DIR}/src/mvdm-host/dos")
-set(cpu "${CMAKE_SOURCE_DIR}/src/mvdm-host/softpc.new/base/ccpu386")
 file(RELATIVE_PATH out "${CMAKE_BINARY_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
 
 # Exercise the service statements themselves, including their failure exits.
@@ -18,10 +17,9 @@ ntvdm_source_projection("${out}/release.inc" "${dos}/dem/demfile.c"
   "BOOL VDDReleaseDosHandle (" "/** VDDRetrieveNtHandle -" "" TRUE)
 ntvdm_source_projection("${out}/lookup.inc" "${dos}/dem/demfile.c"
   "HANDLE VDDRetrieveNtHandle (" "" "" TRUE)
-ntvdm_source_projection("${out}/memory.inc" "${cpu}/ccpusas4.c"
-  "static uint8_t ccpu_guest_access(" "#endif \t\t\t\t/* CCPU */" "" TRUE)
+ntvdm_sas_projection(memory.inc)
 
-add_executable(dos-service-test dos_service_test.c
+add_executable(dos-service-test dos_service_test.c "${CMAKE_CURRENT_BINARY_DIR}/memory.inc"
   "${CMAKE_SOURCE_DIR}/src/compat/guest_location.c"
   "${CMAKE_SOURCE_DIR}/src/compat/guest_memory_lease.c"
   "${CMAKE_SOURCE_DIR}/src/compat/host_context.c")

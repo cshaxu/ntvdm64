@@ -2,30 +2,30 @@
 
 ## Current Work
 
-**Active: M0 T510 S3** — Build and test efficiency audit.
+**Active: M0 T510 S3** — Build and test efficiency.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T510 S3, Ordinary Mode, main. |
-| Admission And Approval | Owner inserted S3 after S2 and deferred former S3–S9 to S4–S10. |
+| Admission And Approval | Owner approved S3 implementation. EDIT moves to S4. |
 | Candidate Proposal | [T510 reduction](../proposals/proposal-compat-non-mvdm-reduction-002.md) |
-| Objective | Identify repeated compiler, library and linker work across production and tests, measure its cost and separate avoidable repetition from required variants. |
+| Objective | Reduce redundant builds and setup while preserving variants. Next measure x86 contract batching. |
 | Non-goals | No EDIT work, product changes, reduced test coverage or cache reset. |
 | Reference Baseline | 44677244e, S2 Large t510s2b. Keep the S1 accounting baseline. |
-| Files And ABI Surface | Inspect tools/build.cmd, tools/test.cmd, delivery runners, build graphs and logs. No ABI changes. |
+| Files And ABI Surface | Build graphs and test harnesses. No ABI changes. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
 | Verification | Compare generated commands, selected build inputs, recorded timings and no-change plans. Run Verify-DocumentationGovernance.mjs and Test-DocumentationRelativeLinks.mjs under tools/governance. |
 | Expected Markers | Input and output identities, profiles, repeated edges, execution counts, timing and coverage gaps. |
 | Asset Needs | Existing repository, build tools, cached Ninja graphs and local receipts. No guest installation changes. |
 | Reporting Requirements | Separate graph duplication from actual work. Rank candidates with evidence and follow-up controls. |
 | Stop Conditions | Preserve incompatible compile options, CPU profiles, package identities and concurrent work. Record missing evidence. |
-| Exit Criteria | Review audit inventory and remaining gaps before implementation and applicable delivery. |
+| Exit Criteria | Verify dependency changes, full coverage and remaining costs. |
 | Original Owner Request | Audit all repeated compilation and linking in build and test scripts and address excessive runtime. |
 | Similar-Issue Sweep | Host, addon, guest, helpers, unit, integration, generated inputs, archive and link stages. |
 
-[S3 audit](../etc/evidence/t510-s3.md).
+[S3 implementation](../etc/evidence/t510-s3.md#approved-implementation). t510s3a dual release, 1105 units and 44/44 Full.
 
 ## S2 Closure Record
 

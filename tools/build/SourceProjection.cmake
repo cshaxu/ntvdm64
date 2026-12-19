@@ -3,7 +3,9 @@
 function(ntvdm_source_projection output source start end preamble line_directive)
   file(READ "${source}" text)
   string(REPLACE "\r\n" "\n" text "${text}")
-  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
+  if(NOT CMAKE_SCRIPT_MODE_FILE)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
+  endif()
   string(FIND "${text}" "${start}" begin)
   string(FIND "${text}" "${start}" last REVERSE)
   if(begin LESS 0 OR NOT begin EQUAL last)
@@ -35,15 +37,19 @@ function(ntvdm_source_projection output source start end preamble line_directive
   file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/${directory}/${stem}.sha256" CONTENT "${hash}\n" @ONLY)
 endfunction()
 
-function(ntvdm_guest_memory_projection output end)
-  set(preamble)
-  foreach(header IN ITEMS guest_memory_access.h guest_location.h guest_memory_lease.h host_context.h)
-    string(APPEND preamble "#include \"${NTVDM_REPO}/src/compat/include/${header}\"\n")
-  endforeach()
-  string(APPEND preamble "#include <stddef.h>\n#include <string.h>\nint ccpu_guest_memory_transfer(uint32_t, uint8_t *, uint32_t, int);\n")
-  ntvdm_source_projection("${output}"
-    "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c"
-    "int ccpu_guest_memory_acquire(" "${end}" "${preamble}" TRUE)
+# Keep fixed test slices out of CMake's graph regeneration inputs.
+function(ntvdm_sas_projection output)
+  set(generator "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/SasProjection.cmake")
+  set(outputs "${CMAKE_CURRENT_BINARY_DIR}/${output}")
+  if(NOT output STREQUAL "original_bios_width.h")
+    get_filename_component(stem "${output}" NAME_WE)
+    list(APPEND outputs "${CMAKE_CURRENT_BINARY_DIR}/${stem}.sha256")
+  endif()
+  add_custom_command(OUTPUT ${outputs}
+    COMMAND "${CMAKE_COMMAND}" "-DNTVDM_REPO=${NTVDM_REPO}" "-Doutput=${output}" -P "${generator}"
+    DEPENDS "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c"
+      "${generator}" "${CMAKE_CURRENT_FUNCTION_LIST_FILE}"
+    VERBATIM)
 endfunction()
 
 # Bounded projections of known current C bodies, never a general C parser.

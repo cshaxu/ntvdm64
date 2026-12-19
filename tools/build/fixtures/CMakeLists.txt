@@ -17,11 +17,11 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
 include("${CMAKE_CURRENT_LIST_DIR}/guest-probes.cmake")
 
-ntvdm_guest_memory_projection(guest-memory-coordination.c "#endif \t\t\t\t/* CCPU */")
+ntvdm_sas_projection(guest-memory-coordination.c)
 set_source_files_properties("${CMAKE_BINARY_DIR}/guest-memory-coordination.c"
   PROPERTIES COMPILE_OPTIONS /Gy)
 
-function(fixture name link_mode)
+function(fixture_objects name)
   set(sources)
   foreach(source IN LISTS ARGN)
     if(NOT IS_ABSOLUTE "${source}")
@@ -34,6 +34,11 @@ function(fixture name link_mode)
   target_compile_options(${name}_objects PRIVATE /nologo /TC /W4 /Gy)
   target_include_directories(${name}_objects PRIVATE
     "${NTVDM_REPO}/src" "${NTVDM_REPO}/src/ntvdm-exe/softpc/include")
+endfunction()
+
+function(fixture name link_mode)
+  fixture_objects(${name} ${ARGN})
+  set(objects $<TARGET_OBJECTS:${name}_objects> ${${name}_extra_objects})
   # Preserve each runner's original CL-driven or explicit LINK library policy.
   if(link_mode STREQUAL "CL")
     set(link "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${name}.exe")
@@ -47,8 +52,8 @@ function(fixture name link_mode)
     endif()
   endif()
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${name}.exe"
-    COMMAND ${link} $<TARGET_OBJECTS:${name}_objects> ${tail}
-    DEPENDS ${name}_objects $<TARGET_OBJECTS:${name}_objects>
+    COMMAND ${link} ${objects} ${tail}
+    DEPENDS ${name}_objects ${objects}
     BYPRODUCTS "${CMAKE_BINARY_DIR}/${name}.exe.map" ${${name}_link_byproducts}
     COMMAND_EXPAND_LISTS VERBATIM)
   add_custom_target(${name} DEPENDS "${CMAKE_BINARY_DIR}/${name}.exe")
@@ -177,7 +182,11 @@ endif()
 set(memory_provider_sources src/compat/guest_memory_lease.c
   src/compat/host_context.c "${CMAKE_BINARY_DIR}/guest-memory-coordination.c"
   src/compat/guest_location.c)
-set(memory_sources ${memory_provider_sources}
+# These CL tests share one provider profile. DEM and location use C11.
+fixture_objects(memory_provider ${memory_provider_sources})
+set(guest_memory_lease_test_extra_objects $<TARGET_OBJECTS:memory_provider_objects>)
+set(guest_memory_coordination_test_extra_objects $<TARGET_OBJECTS:memory_provider_objects>)
+set(memory_sources
   src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.c src/ntvdm-exe/session/session.c)
 fixture(base-console-handle-contract CL test/compat/base_console_handle_test.c
   src/compat/base_console_handle.c)
@@ -185,8 +194,7 @@ set_property(TARGET base-console-handle-contract_objects PROPERTY FIXTURE_LIBRAR
 fixture(guest_memory_lease_boundary_test CL test/compat/guest_memory_lease_boundary_test.c
   src/compat/guest_memory_lease.c src/compat/guest_location.c)
 fixture(guest_memory_lease_test CL test/ntvdm-exe/session/guest_memory_lease_test.c ${memory_sources})
-fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c
-  ${memory_provider_sources})
+fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c)
 ntvdm_source_projection(dem-handle-io.inc "${NTVDM_REPO}/src/mvdm-host/dos/dem/demhndl.c"
   "VOID demRead (VOID)" "/* demChgFilePtr -" "" TRUE)
 fixture(dem_handle_io_test LINKDEFAULT test/mvdm-host/dos/dem/dem_handle_io_test.c ${memory_provider_sources})
