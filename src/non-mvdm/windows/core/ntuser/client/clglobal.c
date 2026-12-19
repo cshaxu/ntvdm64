@@ -97,7 +97,6 @@ int    gcyGray;
 
 FPLPKPSMTEXTOUT fpLpkPSMTextOut       = UserLpkPSMTextOut;
 FPLPKDRAWTEXTEX fpLpkDrawTextEx       = (FPLPKDRAWTEXTEX)NULL;
-PLPKEDITCALLOUT fpLpkEditControl      = (PLPKEDITCALLOUT)NULL;
 
 /*
  * These are the resource call procedure addresses. If WOW is running,

@@ -3666,15 +3666,10 @@ PMENU xxxGetSysMenuHandle(PWND pwnd);
 PMENU xxxGetSysMenu(PWND pwnd, BOOL fSubMenu);
 PMENU MakeMenuRtoL(PMENU pMenu, BOOL bRtoL);
 HDC CreateCompatiblePublicDC(HDC hdc, HBITMAP *pbmDCGray);
-void xxxPSMTextOut(HDC hdc, int xLeft, int yTop, LPWSTR lpsz, int cch, DWORD dwFlags);
-BOOL xxxPSMGetTextExtent(HDC hdc, LPWSTR lpstr, int cch, PSIZE psize);
 
 /*
  * LPK callbacks
  */
-void xxxClientPSMTextOut(HDC hdc, int xLeft, int yTop, PUNICODE_STRING lpsz, int cch, DWORD dwFlags);
-int  xxxClientLpkDrawTextEx(HDC hdc, int xLeft, int yTop, LPCWSTR lpsz, int nCount,
-        BOOL fDraw, UINT wFormat, LPDRAWTEXTDATA lpDrawInfo, UINT bAction, int iCharSet);
 BOOL xxxClientExtTextOutW(HDC hdc, int x, int y, int flOpts, RECT *prcl,
         LPCWSTR pwsz, UINT cwc, INT *pdx);
 BOOL xxxClientGetTextExtentPointW(HDC hdc, LPCWSTR lpstr, int cch, PSIZE psize);

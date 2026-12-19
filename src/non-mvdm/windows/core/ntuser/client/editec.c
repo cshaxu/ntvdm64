@@ -16,8 +16,6 @@
 
 LOOKASIDE EditLookaside;
 
-ICH ECFindTabA(LPSTR lpstr, ICH cch);
-ICH ECFindTabW(LPWSTR lpstr, ICH cch);
 
 #define umin(a, b)  ((unsigned)(a) < (unsigned)(b) ? (unsigned)(a) : (unsigned)(b))
 #define umax(a, b)  ((unsigned)(a) > (unsigned)(b) ? (unsigned)(a) : (unsigned)(b))
@@ -627,9 +625,6 @@ void  ECMenu(
     if ((ped->ichMinSel == 0) && (ped->ichMaxSel == ped->cch))
         EnableMenuItem(hMenu, EM_SETSEL, MF_BYCOMMAND | MFS_GRAYED);
 
-    if (ped->pLpkEditCallout) {
-        ped->pLpkEditCallout->EditSetMenu(ped, hMenu);
-    } else {
         NtUserDeleteMenu(hMenu, ID_CNTX_DISPLAYCTRL, MF_BYCOMMAND);
         NtUserDeleteMenu(hMenu, ID_CNTX_RTL,         MF_BYCOMMAND);
         NtUserDeleteMenu(hMenu, ID_CNTX_INSERTCTRL,  MF_BYCOMMAND);
@@ -648,7 +643,6 @@ void  ECMenu(
             // remove needless separator
             UserVerify(NtUserDeleteMenu(hmenuSub, nItems, MF_BYPOSITION));
         }
-    }
 
     // IME specific menu
     if (state.fIME) {
@@ -692,9 +686,6 @@ void  ECMenu(
     NtUserDestroyMenu(hMenu);
 
     if (cmd && (cmd != -1)) {
-        if (ped->pLpkEditCallout && cmd) {
-            ped->pLpkEditCallout->EditProcessMenu(ped, cmd);
-        }
         if (!state.fIME || !ECDoIMEMenuCommand(ped, cmd, hwnd)) {
             // if cmd is not IME specific menu, send it.
             SendMessage(hwnd, cmd, 0, (cmd == EM_SETSEL) ? 0xFFFFFFFF : 0L );
@@ -783,10 +774,6 @@ int   ECGetModKeys(int keyMods) {
 *  at all.  No one uses it.  We keep a DWORD because that way we avoid
 *  overflow.
 *
-*  NOTE: If the language pack is loaded EcTabTheTextOut is not used - the
-*  language pack must take care of all tab expansion and selection
-*  highlighting with full support for bidi layout and complex script
-*  glyph reordering.
 *
 \***************************************************************************/
 UINT ECTabTheTextOut(
@@ -1066,10 +1053,12 @@ RedrawStrip:
              */
 
             if ( ped->fAnsi ) {
-                cch = (int)ECFindTabA(lpstring, nCount);
+                LPSTR tab = (LPSTR)memchr(lpstring, VK_TAB, nCount);
+                cch = tab ? (int)(tab - lpstring) : nCount;
                 GetTextExtentPointA(hdc, lpstring, cch, &size) ;
             } else {
-                cch = (int)ECFindTabW((LPWSTR) lpstring, nCount);
+                LPWSTR tab = wmemchr((LPWSTR)lpstring, VK_TAB, nCount);
+                cch = tab ? (int)(tab - (LPWSTR)lpstring) : nCount;
                 GetTextExtentPointW(hdc, (LPWSTR)lpstring, cch, &size);
             }
             nCount -= cch;
@@ -1287,7 +1276,6 @@ RedrawStrip:
 *
 * History:
 *
-* NOTE: ECCchInWidth is not called if the language pack is loaded.
 \***************************************************************************/
 
 ICH ECCchInWidth(
@@ -1371,48 +1359,6 @@ ICH ECCchInWidth(
     return (cchlow);
 }
 
-/***************************************************************************\
-* ECFindTab
-*
-* Scans lpstr and return s the number of CHARs till the first TAB.
-* Scans at most cch chars of lpstr.
-*
-* History:
-\***************************************************************************/
-
-ICH ECFindTabA(
-    LPSTR lpstr,
-    ICH cch)
-{
-    LPSTR copylpstr = lpstr;
-
-    if (!cch)
-        return 0;
-
-    while (*lpstr != VK_TAB) {
-        lpstr++;
-        if (--cch == 0)
-            break;
-    }
-    return ((ICH)(lpstr - copylpstr));
-}
-
-ICH ECFindTabW(
-    LPWSTR lpstr,
-    ICH cch)
-{
-    LPWSTR copylpstr = lpstr;
-
-    if (!cch)
-        return 0;
-
-    while (*lpstr != VK_TAB) {
-        lpstr++;
-        if (--cch == 0)
-            break;
-    }
-    return ((ICH)(lpstr - copylpstr));
-}
 
 /***************************************************************************\
 *
@@ -1518,30 +1464,6 @@ void NextWordCallBack(
     if (pichMax)  *pichMax = ichMaxSel;
 }
 
-/***************************************************************************\
-* NextWordLpkCallback
-*
-* Identifies next/prev word position for complex scripts
-*
-* History:
-* 04-22-97 DBrown
-\***************************************************************************/
-
-void NextWordLpkCallBack(
-    PED  ped,
-    ICH  ichStart,
-    BOOL fLeft,
-    ICH *pichMin,
-    ICH *pichMax)
-{
-    PSTR pText = ECLock(ped);
-    HDC  hdc   = ECGetEditDC(ped, TRUE);
-
-    ped->pLpkEditCallout->EditNextWord(ped, hdc, pText, ichStart, fLeft, pichMin, pichMax);
-
-    ECReleaseEditDC(ped, hdc, TRUE);
-    ECUnlock(ped);
-}
 
 /***************************************************************************\
 * ECWordAorW
@@ -1604,10 +1526,6 @@ void ECWord(
             return;
         }
 
-        if (ped->pLpkEditCallout) {
-            NextWordLpkCallBack(ped, ichStart, fLeft, pichMin, pichMax);
-            return;
-        }
 
         pText = ECLock(ped);
         pWordMinSel = pWordMaxSel = pText + ichStart;
@@ -1786,10 +1704,6 @@ FastReturnA:
             return;
         }
 
-        if (ped->pLpkEditCallout) {
-            NextWordLpkCallBack(ped, ichStart, fLeft, pichMin, pichMax);
-            return;
-        }
 
         pwText = (LPWSTR)ECLock(ped);
         pwWordMinSel = pwWordMaxSel = pwText + ichStart;
@@ -2121,19 +2035,6 @@ BOOL ECInsertText(
      */
     pedText = ECLock(ped);
 
-    if (ped->pLpkEditCallout) {
-        HDC     hdc;
-        INT     iResult;
-
-        hdc = ECGetEditDC (ped, TRUE);
-        iResult = ped->pLpkEditCallout->EditVerifyText (ped, hdc, pedText, ped->ichCaret, lpText, *pcchInsert);
-        ECReleaseEditDC (ped, hdc, TRUE);
-
-        if (iResult == 0) {
-            ECUnlock (ped);
-            return TRUE;
-        }
-    }
 
     /*
      * Get a pointer to the place where text is to be inserted
@@ -2269,13 +2170,6 @@ BOOL ECInsertText(
 
     ped->ichCaret += *pcchInsert;
 
-    if (ped->pLpkEditCallout) {
-        HDC     hdc;
-
-        hdc = ECGetEditDC (ped, TRUE);
-        ped->ichCaret = ped->pLpkEditCallout->EditAdjustCaret (ped, hdc, pedText, ped->ichCaret);
-        ECReleaseEditDC (ped, hdc, TRUE);
-    }
 
     ped->ichMinSel = ped->ichMaxSel = ped->ichCaret;
 
@@ -2410,13 +2304,6 @@ UNDODELETE:
 
     ped->cch -= cchDelete;
 
-    if (ped->pLpkEditCallout) {
-        HDC     hdc;
-
-        hdc = ECGetEditDC (ped, TRUE);
-        ped->ichMinSel = ped->pLpkEditCallout->EditAdjustCaret (ped, hdc, pedText, ped->ichMinSel);
-        ECReleaseEditDC (ped, hdc, TRUE);
-    }
 
     ped->ichCaret = ped->ichMaxSel = ped->ichMinSel;
 
@@ -2468,16 +2355,10 @@ void   ECSetEditClip(PED ped, HDC hdc, BOOL fLeftMargin)
 
     CopyRect(&rcClip, &ped->rcFmt);
 
-    if (ped->pLpkEditCallout) {
-        // Complex script handling chooses whether to write margins later
-        rcClip.left  -= ped->wLeftMargin;
-        rcClip.right += ped->wRightMargin;
-    } else {
         if (fLeftMargin)  /* Should we consider the left margin?   */
             rcClip.left  -= ped->wLeftMargin;
         if (ped->fWrap)        /* Should we consider the right margin? */
             rcClip.right += ped->wRightMargin;
-    }
 
     /* Set clip rectangle to rectClient intersect rectClip */
     /* We must clip for single line edits also. -- B#1360 */
@@ -2923,78 +2804,9 @@ LRESULT EditWndProc(
      * edit controls.
      */
     case WM_KEYDOWN:
-         // LPK handling of Ctrl/LShift, Ctrl/RShift
-         if (ped && ped->pLpkEditCallout && ped->fAllowRTL) {
-
-             ped->fSwapRoOnUp = FALSE; // Any keydown cancels a ctrl/shift reading order change
-
-             switch (wParam) {
-                 case VK_SHIFT:
-                     if ((GetKeyState(VK_CONTROL) & 0x8000) && !(GetKeyState(VK_MENU) & 0x8000)) {
-                         // Left shift or right shift pressed while control held down
-                         // Check that alt (VK_MENU) isn't down to avoid false firing on AltGr which equals Ctrl+Alt.
-                         if (MapVirtualKey((LONG)lParam>>16&0xff, 3) == VK_LSHIFT) {
-                             // User wants left to right reading order
-                             ped->fSwapRoOnUp = (ped->fRtoLReading)  || (ped->format & ES_RIGHT) ;
-                             ped->fLShift = TRUE;
-                         } else {
-                             // User wants right to left reading order
-                             ped->fSwapRoOnUp = (!ped->fRtoLReading) || (ped->format & ES_RIGHT);
-                             ped->fLShift = FALSE;
-                         }
-                     }
-                     break;
-
-                 case VK_LEFT:
-                     if (ped->fRtoLReading) {
-                        wParam = VK_RIGHT;
-                     }
-                     break;
-
-                 case VK_RIGHT:
-                     if (ped->fRtoLReading) {
-                         wParam = VK_LEFT;
-                     }
-                     break;
-             }
-         }
          goto HandleEditMsg;
 
     case WM_KEYUP:
-        if (ped && ped->pLpkEditCallout && ped->fAllowRTL && ped->fSwapRoOnUp) {
-
-            BOOL fReadingOrder;
-            // Complete reading order change detected earlier during keydown
-
-            ped->fSwapRoOnUp = FALSE;
-            fReadingOrder = ped->fRtoLReading;
-
-            // Remove any overriding ES_CENTRE or ES_RIGHT format from dwStyle
-            SetWindowLong(hwnd, GWL_STYLE, GetWindowLong(hwnd, GWL_STYLE) & ~ES_FMTMASK);
-
-            if (ped->fLShift) {
-                // Set Left to Right reading order and right scrollbar in EX_STYLE
-                SetWindowLong(hwnd, GWL_EXSTYLE, GetWindowLong(hwnd, GWL_EXSTYLE)
-                              & ~(WS_EX_RTLREADING | WS_EX_RIGHT | WS_EX_LEFTSCROLLBAR));
-
-                // Edit control is LTR now, then notify the parent.
-                ECNotifyParent(ped, EN_ALIGN_LTR_EC);
-                // ? Select a keyboard layout appropriate to LTR operation
-            } else {
-                // Set Right to Left reading order, right alignment and left scrollbar
-                SetWindowLong(hwnd, GWL_EXSTYLE, GetWindowLong(hwnd, GWL_EXSTYLE)
-                              | WS_EX_RTLREADING | WS_EX_RIGHT | WS_EX_LEFTSCROLLBAR);
-
-                // Edit control is RTL now, then notify the parent.
-                ECNotifyParent(ped, EN_ALIGN_RTL_EC);
-                // ? Select a keyboard layout appropriate to RTL operation
-            }
-
-            // If reading order didn't change, so we are sure the alignment changed and the edit window didn't invalidate yet.
-            if (fReadingOrder == (BOOL) ped->fRtoLReading) {
-              ECInvalidateClient(ped, TRUE);
-            }
-        }
         goto HandleEditMsg;
 
     case WM_INPUTLANGCHANGE:
@@ -3851,26 +3663,8 @@ int ECGetDBCSVector(PED ped, HDC hdc, BYTE CharSet)
 
     if (bDBCSCodePage) {
         CHARSETINFO CharsetInfo;
-        DWORD CodePage;
-        CPINFO CPInfo;
-        int lbIX;
-
-        if (TranslateCharsetInfo((DWORD *)CharSet, &CharsetInfo, TCI_SRCCHARSET)) {
-            CodePage = CharsetInfo.ciACP;
-        } else {
-            CodePage = CP_ACP;
-        }
-
-        GetCPInfo(CodePage, &CPInfo);
-        for (lbIX=0 ; CPInfo.LeadByte[lbIX] != 0 ; lbIX+=2) {
-            ped->DBCSVector[lbIX  ] = CPInfo.LeadByte[lbIX];
-            ped->DBCSVector[lbIX+1] = CPInfo.LeadByte[lbIX+1];
-        }
-        ped->DBCSVector[lbIX  ] = 0x0;
-        ped->DBCSVector[lbIX+1] = 0x0;
-    } else {
-        ped->DBCSVector[0] = 0x0;
-        ped->DBCSVector[1] = 0x0;
+        ped->dbcsCodePage = TranslateCharsetInfo((DWORD *)CharSet, &CharsetInfo, TCI_SRCCHARSET)
+            ? CharsetInfo.ciACP : CP_ACP;
     }
 
     //
@@ -3884,7 +3678,7 @@ int ECGetDBCSVector(PED ped, HDC hdc, BYTE CharSet)
     //     character set in hDC, so it will break anyway.
     //  b) ANSI applications are only supported on their native system locales:
     //     GetACPCharSet() is expected to return a FE code page.
-    //  c) ANSI Edit control requires DBCSVector, which cannot be
+    //  c) ANSI Edit control requires a DBCS code page, which cannot be
     //     initialized without a FE code page.
     //
     if (!ped->fAnsi) {
@@ -3984,45 +3778,18 @@ ICH ECNextIch( PED ped, LPSTR pStart, ICH ichCurrent )
 \***************************************************************************/
 ICH ECPrevIch( PED ped, LPSTR pStart, ICH ichCurrent )
 {
-    LPSTR lpCurrent;
-    LPSTR lpStr;
+    ICH previous;
     LPSTR lpBase;
-
-        if (!ped->fDBCS || !ped->fAnsi)
-            if ( ichCurrent )
-                return (ichCurrent - 1);
-            else
-                return (ichCurrent);
 
     if (ichCurrent <= 1)
         return 0;
-
-    if (pStart)
-        lpBase = pStart;
-    else
-        lpBase = ECLock(ped);
-
-
-        lpStr = lpBase + ichCurrent;
-        lpCurrent = lpStr - 1;
-        if (ECIsDBCSLeadByte(ped,*lpCurrent)) {
-            if (!pStart)
-                ECUnlock(ped);
-            return (ichCurrent - 2);
-        }
-
-        do {
-            lpCurrent--;
-            if (!ECIsDBCSLeadByte(ped, *lpCurrent)) {
-                lpCurrent++;
-                break;
-            }
-        } while(lpCurrent != lpBase);
-
-        if (!pStart)
-            ECUnlock(ped);
-        return (ichCurrent - (((lpStr - lpCurrent) & 1) ? 1 : 2));
-
+    if (!ped->fDBCS || !ped->fAnsi)
+        return ichCurrent - 1;
+    lpBase = pStart ? pStart : ECLock(ped);
+    previous = (ICH)(ECAnsiPrev(ped, lpBase, lpBase + ichCurrent) - lpBase);
+    if (!pStart)
+        ECUnlock(ped);
+    return previous;
 }
 
 /***************************************************************************\
@@ -4034,17 +3801,7 @@ ICH ECPrevIch( PED ped, LPSTR pStart, ICH ichCurrent )
 \***************************************************************************/
 BOOL ECIsDBCSLeadByte(PED ped, BYTE cch)
 {
-    int i;
-
-    if (!ped->fDBCS || !ped->fAnsi)
-        return (FALSE);
-
-    for (i = 0; ped->DBCSVector[i]; i += 2) {
-        if ((ped->DBCSVector[i] <= cch) && (ped->DBCSVector[i+1] >= cch))
-            return (TRUE);
-    }
-
-    return (FALSE);
+    return ped->fDBCS && ped->fAnsi && IsDBCSLeadByteEx(ped->dbcsCodePage, cch);
 }
 
 /***************************************************************************\
@@ -4121,72 +3878,6 @@ ICH FAR PASCAL ECAdjustIchNext(PED ped, LPSTR lpstr, ICH ch)
        lpnew = ECAnsiNext(ped, lpnew);
 
     return (ICH)(lpnew-lpstr);
-}
-
-/***************************************************************************\
-* ECUpdateFormat
-*
-* Computes ped->format and ped->fRtoLReading from dwStyle and dwExStyle.
-* Refreshes the display if either are changed.
-*
-* History:
-*    May 12, 1997   [samera]     wrote it
-*    May 12, 1997   [dbrown]     rewrote it
-\***************************************************************************/
-
-void ECUpdateFormat(
-    PED   ped,
-    DWORD dwStyle,
-    DWORD dwExStyle)
-{
-    UINT fNewRtoLReading;
-    UINT uiNewFormat;
-
-    // Extract new format and reading order from style
-
-    fNewRtoLReading = dwExStyle & WS_EX_RTLREADING ? 1 : 0;
-    uiNewFormat     = dwStyle & ES_FMTMASK;
-
-
-    // WS_EX_RIGHT is ignored unless dwStyle is ES_LEFT
-
-    if (uiNewFormat == ES_LEFT && dwExStyle & WS_EX_RIGHT) {
-        uiNewFormat = ES_RIGHT;
-    }
-
-
-    // Internally ES_LEFT and ES_RIGHT are swapped for RtoLReading order
-    // (Think of them as ES_LEADING and ES_TRAILING)
-
-    if (fNewRtoLReading) {
-        switch (uiNewFormat) {
-            case ES_LEFT:  uiNewFormat = ES_RIGHT; break;
-            case ES_RIGHT: uiNewFormat = ES_LEFT;  break;
-        }
-    }
-
-
-    // Format change does not cause redisplay by itself
-
-    ped->format = uiNewFormat;
-
-
-    // Refresh display on change of reading order
-
-    if (fNewRtoLReading != ped->fRtoLReading) {
-
-        ped->fRtoLReading = fNewRtoLReading;
-
-        if (ped->fWrap) {
-            // Redo wordwrap
-            MLBuildchLines(ped, 0, 0, FALSE, NULL, NULL);
-            MLUpdateiCaretLine(ped);
-        } else {
-            // Refresh horizontal scrollbar display
-            MLScroll(ped, FALSE, 0xffffffff, 0, TRUE);
-        }
-        ECInvalidateClient(ped, TRUE);
-    }
 }
 
 BOOL WINAPI wow_original_finalize_control(HWND window)

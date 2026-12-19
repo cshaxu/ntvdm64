@@ -3282,72 +3282,7 @@ int DrawTextExWorker(HDC hdc, LPWSTR lpchText, int cchText, LPRECT lprc,
                      UINT dwDTformat, LPDRAWTEXTPARAMS lpDTparams, int iCharset);
 
 
-/***************************************************************************\
-*
-* Language pack edit control callouts.
-*
-* Functions are accessed through the pLpkEditCallout pointer in the ED
-* structure. pLpkEditCallout points to a structure containing a pointer
-* to each callout routine. These are typedef'd here.
-*
-* (In Windows95 this was achieved through a single function pointer
-* - lpfnCharset - which was written in assembler and called from over 30
-* places with different parameters. Since for NT the Lpk is written in C,
-* the ED structure now points to a list of function pointers, each properly
-* typedef'd, improving performance, enabling typechecking and avoiding
-* varargs discrepancies between architectures.)
-*
-\***************************************************************************/
-
 typedef struct tagED *PED;
-
-typedef BOOL LpkEditCreate        (PED ped, HWND hWnd);
-
-typedef int  LpkEditIchToXY       (PED ped, HDC hDC, PSTR pText, ICH cch, ICH ichPos);
-
-typedef ICH  LpkEditMouseToIch    (PED ped, HDC hDC, PSTR pText, ICH cch, INT iX);
-
-typedef ICH  LpkEditCchInWidth    (PED ped, HDC hdc, PSTR pText, ICH cch, int width);
-
-typedef INT  LpkEditGetLineWidth  (PED ped, HDC hdc, PSTR pText, ICH cch);
-
-typedef void LpkEditDrawText      (PED ped, HDC hdc, PSTR pText, INT cch, INT iMinSel, INT iMaxSel, INT iY);
-
-typedef BOOL LpkEditHScroll       (PED ped, HDC hdc, PSTR pText);
-
-typedef ICH  LpkEditMoveSelection (PED ped, HDC hdc, PSTR pText, ICH ich, BOOL fLeft);
-
-typedef int  LpkEditVerifyText    (PED ped, HDC hdc, PSTR pText, ICH ichInsert, PSTR pInsertText, ICH cchInsert);
-
-typedef void LpkEditNextWord      (PED ped, HDC hdc, PSTR pText, ICH ichStart, BOOL fLeft, ICH *pichMin, ICH *pichMax);
-
-typedef void LpkEditSetMenu       (PED ped, HMENU hMenu);
-
-typedef int  LpkEditProcessMenu   (PED ped, UINT idMenuItem);
-
-typedef int  LpkEditCreateCaret   (PED ped, HDC hdc, INT nWidth, INT nHeight, UINT hkl);
-
-typedef ICH  LpkEditAdjustCaret   (PED ped, HDC hdc, PSTR pText, ICH ich);
-
-
-typedef struct tagLPKEDITCALLOUT {
-    LpkEditCreate        *EditCreate;
-    LpkEditIchToXY       *EditIchToXY;
-    LpkEditMouseToIch    *EditMouseToIch;
-    LpkEditCchInWidth    *EditCchInWidth;
-    LpkEditGetLineWidth  *EditGetLineWidth;
-    LpkEditDrawText      *EditDrawText;
-    LpkEditHScroll       *EditHScroll;
-    LpkEditMoveSelection *EditMoveSelection;
-    LpkEditVerifyText    *EditVerifyText;
-    LpkEditNextWord      *EditNextWord;
-    LpkEditSetMenu       *EditSetMenu;
-    LpkEditProcessMenu   *EditProcessMenu;
-    LpkEditCreateCaret   *EditCreateCaret;
-    LpkEditAdjustCaret   *EditAdjustCaret;
-} LPKEDITCALLOUT, *PLPKEDITCALLOUT;
-
-extern PLPKEDITCALLOUT    fpLpkEditControl;
 
 /***************************************************************************\
 *

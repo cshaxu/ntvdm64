@@ -493,10 +493,6 @@ typedef struct tagED {
     UINT     fFlatBorder   : 1; /* Do we have to draw this baby ourself? */
     UINT     fSawRButtonDown : 1;
     UINT     fInitialized  : 1; /* If any more bits are needed, then   */
-    UINT     fSwapRoOnUp   : 1; /* Swap reading order on next keyup    */
-    UINT     fAllowRTL     : 1; /* Allow RTL processing                */
-    UINT     fDisplayCtrl  : 1; /* Display unicode control characters  */
-    UINT     fRtoLReading  : 1; /* Right to left reading order         */
 
     BOOL    fInsertCompChr  :1; /* means WM_IME_COMPOSITION:CS_INSERTCHAR will come */
     BOOL    fReplaceCompChr :1; /* means need to replace current composition str. */
@@ -549,16 +545,12 @@ typedef struct tagED {
     ICH     ichStartMinSel;
     ICH     ichStartMaxSel;
 
-    PLPKEDITCALLOUT pLpkEditCallout;
-    HBITMAP hCaretBitmap;      /* Current caret bitmap handle */
-    INT     iCaretOffset;      /* Offset in pixels (for LPK use) */
-
     HANDLE  hInstance;         /* for WOW */
     UCHAR   seed;              /* used to encode and decode password text */
     BOOLEAN fEncoded;          /* is the text currently encoded */
     int     iLockLevel;        /* number of times the text has been locked */
 
-    BYTE    DBCSVector[8];     /* DBCS vector table */
+    UINT    dbcsCodePage;      /* Font-derived ANSI code page */
     HIMC    hImcPrev;          /* place to save hImc if we disable IME */
     POINT   ptScreenBounding;   /* top left corner of edit window in screen */
 } ED, *PED, **PPED;
@@ -735,7 +727,6 @@ HLOCAL WINAPI DispatchLocalFree(
 void UserLpkPSMTextOut(HDC hdc, int xLeft, int yTop,
         LPWSTR lpsz, int cch, DWORD dwFlags);
 void PSMTextOut(HDC hdc, int xLeft, int yTop, LPWSTR lpsz, int cch, DWORD dwFlags);
-void ECUpdateFormat(PED ped, DWORD dwStyle, DWORD dwExStyle);
 
 #ifndef _USERK_
 int  LoadStringOrError(HANDLE, UINT, LPTSTR, int, WORD);
@@ -754,7 +745,6 @@ BOOL ECNcCreate(PED, PWND, LPCREATESTRUCT);
 void ECInvalidateClient(PED ped, BOOL fErase);
 BOOL ECCreate(PED ped, LONG windowStyle);
 void ECWord(PED, ICH, BOOL, ICH*, ICH*);
-ICH  ECFindTab(LPSTR, ICH);
 void ECNcDestroyHandler(PWND, PED);
 BOOL ECSetText(PED, LPSTR);
 void ECSetPasswordChar(PED, UINT);

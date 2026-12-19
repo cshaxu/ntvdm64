@@ -7,12 +7,6 @@
 *
 * Created: 24-Jul-88 davidds
 *
-* Language pack notes:
-*   With the language pack loaded all positional processing is based on
-*   ped->xOffset rather than ped->ichScreenStart. The non-lpk optimisation of
-*   maintaining ped->ichScreenStart doesn't work because of the
-*   glyph reordering features of complex scripts.
-*
 \****************************************************************************/
 
 #include "precomp.h"
@@ -147,15 +141,8 @@ void SLSetCaretPosition(
      * Don't let caret go out of bounds of edit control if there is too much
      * text.
      */
-    if (ped->pLpkEditCallout) {
-        xPosition += ped->iCaretOffset;
-        xPosition = max(xPosition , 0);
-        xPosition = min(xPosition, ped->rcFmt.right - 1 -
-            ((ped->cxSysCharWidth > ped->aveCharWidth) ? 1 : 2));
-    } else {
         xPosition = min(xPosition, ped->rcFmt.right -
             ((ped->cxSysCharWidth > ped->aveCharWidth) ? 1 : 2));
-    }
 
     NtUserSetCaretPos(xPosition, ped->rcFmt.top);
 
@@ -188,16 +175,6 @@ int SLIchToLeftXPos(
     PSTR pText;
     SIZE size;
     int  cchDiff;
-
-    if (ped->pLpkEditCallout) {
-
-       pText = ECLock(ped);
-       textExtent = ped->pLpkEditCallout->EditIchToXY(ped, hdc, pText, ped->cch, ich);
-       ECUnlock(ped);
-
-       return textExtent;
-
-    }
 
     /*
      * Check if we are adding lots and lots of chars. A paste for example could
@@ -330,12 +307,6 @@ void SLGetClipRect(
     int    iStCount;
     PSTR   pText;
 
-    if (ped->pLpkEditCallout) {
-        RIPMSG0(RIP_WARNING, "SLGetClipRect - Error - Invalid call with language pack loaded");
-        RtlZeroMemory(lpClipRect, sizeof(RECT));
-        return;
-    }
-
     CopyRect(lpClipRect, &ped->rcFmt);
 
     pText = ECLock(ped) ;
@@ -450,17 +421,6 @@ void SLChangeSelection(
         if (ped->fFocus)
             NtUserHideCaret(ped->hwnd);
 
-        if (ped->pLpkEditCallout) {
-            /*
-             * The language pack handles display while complex script support present
-             */
-            PSTR pText;
-
-            ECGetBrush(ped, hdc);   // Give user a chance to manipulate the DC
-            pText = ECLock(ped);
-            ped->pLpkEditCallout->EditDrawText(ped, hdc, pText, ped->cch, ped->ichMinSel, ped->ichMaxSel, ped->rcFmt.top);
-            ECUnlock(ped);
-        } else {
             Blk[0].StPos = ichOldMinSel;
             Blk[0].EndPos = ichOldMaxSel;
             Blk[1].StPos = ped->ichMinSel;
@@ -484,7 +444,6 @@ void SLChangeSelection(
                     }
                 }
             }
-        }
 
         //
         // Update caret.
@@ -522,11 +481,6 @@ void SLDrawLine(
     int     iStCount;
     ICH     ichNewStart;
     HBRUSH  hbrBack;
-
-    if (ped->pLpkEditCallout) {
-        RIPMSG0(RIP_WARNING, "SLDrawLine - Error - Invalid call with language pack loaded");
-        return;
-    }
 
     //
     // Anything to draw?
@@ -754,16 +708,6 @@ void SLDrawText(
     if (!_IsWindowVisible(ped->pwnd))
         return;
 
-    if (ped->pLpkEditCallout) {
-        // The language pack handles display while complex script support present
-        ECGetBrush(ped, hdc);   // Give user a chance to manipulate the DC
-        pText = ECLock(ped);
-        ped->pLpkEditCallout->EditDrawText(ped, hdc, pText, ped->cch, ped->ichMinSel, ped->ichMaxSel, ped->rcFmt.top);
-        ECUnlock(ped);
-        SLSetCaretPosition(ped, hdc);
-        return;
-    }
-
     /*
      * When drawing the entire visible content of special-aligned sle
      * erase the view.
@@ -939,21 +883,6 @@ BOOL SLScrollText(
 
     if (!ped->fAutoHScroll)
         return (FALSE);
-
-    if (ped->pLpkEditCallout) {
-        BOOL fChanged;
-
-        // With complex script glyph reordering, use lpk to do horz scroll
-        pTextScreenStart = ECLock(ped);
-        fChanged = ped->pLpkEditCallout->EditHScroll(ped, hdc, pTextScreenStart);
-        ECUnlock(ped);
-
-        if (fChanged) {
-            SLDrawText(ped, hdc, 0);
-        }
-
-        return fChanged;
-    }
 
     /*
      * Calculate the new starting screen position
@@ -1479,35 +1408,6 @@ IllegalChar:
 }
 
 /***************************************************************************\
-* SLMoveSelectionRestricted AorW
-*
-* Moves the selection like MLMoveSelection, but also obeys limitations
-* imposed by some languages such as Thai, where the cursor cannot stop
-* between a character and it's attached vowel or tone marks.
-*
-* Only called if the language pack is loaded.
-*
-\***************************************************************************/
-
-ICH SLMoveSelectionRestricted(
-    PED  ped,
-    ICH  ich,
-    BOOL fLeft)
-{
-    PSTR pText;
-    HDC  hdc;
-    ICH  ichResult;
-
-    pText = ECLock(ped);
-    hdc = ECGetEditDC(ped, TRUE);
-    ichResult = ped->pLpkEditCallout->EditMoveSelection(ped, hdc, pText, ich, fLeft);
-    ECReleaseEditDC(ped, hdc, TRUE);
-    ECUnlock(ped);
-
-    return ichResult;
-}
-
-/***************************************************************************\
 * SLKeyDown AorW
 *
 * Handles cursor movement and other VIRT KEY stuff. keyMods allows
@@ -1615,9 +1515,6 @@ DropExtendedUIListBox:
                 ECWord(ped, ped->ichCaret, TRUE, &ped->ichCaret, NULL);
             } else {
                 // Move caret char left
-                if (ped->pLpkEditCallout) {
-                    ped->ichCaret = SLMoveSelectionRestricted(ped, ped->ichCaret, TRUE);
-                } else
                 ped->ichCaret = ECPrevIch(ped,NULL,ped->ichCaret);
             }
 
@@ -1691,9 +1588,6 @@ DropExtendedUIListBox:
                 ECWord(ped, ped->ichCaret, FALSE, NULL, &ped->ichCaret);
             } else {
                 // Move caret char right
-                if (ped->pLpkEditCallout) {
-                    ped->ichCaret = SLMoveSelectionRestricted(ped, ped->ichCaret, FALSE);
-                } else
                 ped->ichCaret = ECNextIch(ped,NULL,ped->ichCaret);
             }
 
@@ -1795,13 +1689,8 @@ DropExtendedUIListBox:
                 /*
                  * Move cursor forwards and simulate a backspace.
                  */
-                if (ped->pLpkEditCallout) {
-                    ped->ichMinSel = ped->ichCaret;
-                    ped->ichMaxSel = ped->ichCaret = SLMoveSelectionRestricted(ped, ped->ichCaret, FALSE);
-                } else {
                     ped->ichCaret = ECNextIch(ped,NULL,ped->ichCaret);
                     ped->ichMaxSel = ped->ichMinSel = ped->ichCaret;
-                }
                 SLChar(ped, (UINT)VK_BACK);
             }
             if (ped->ichMinSel != ped->ichMaxSel)
@@ -1935,13 +1824,6 @@ ICH SLMouseToIch(
     ICH cchLo, cchHi;
     LPSTR lpText;
     FnGetTextExtentPoint pGetTextExtentPoint;
-
-    if (ped->pLpkEditCallout) {
-        pText = ECLock(ped);
-        cch = ped->pLpkEditCallout->EditMouseToIch(ped, hdc, pText, ped->cch, width);
-        ECUnlock(ped);
-        return cch;
-    }
 
     if (width <= ped->rcFmt.left) {
 
@@ -2356,15 +2238,9 @@ void SLSetFocus(
         /*
          * Create the caret
          */
-        if (ped->pLpkEditCallout) {
-            ped->pLpkEditCallout->EditCreateCaret (ped, hdc, ECGetCaretWidth(),
-                                                   ped->lineHeight, 0);
-        }
-        else {
             NtUserCreateCaret(ped->hwnd, (HBITMAP)NULL,
                     ECGetCaretWidth(),
                     ped->lineHeight );
-        }
         SLSetCaretPosition(ped, hdc);
         ECReleaseEditDC(ped, hdc, TRUE);
         NtUserShowCaret(ped->hwnd);
@@ -2522,38 +2398,6 @@ LRESULT SLEditWndProc(
      * Dispatch the various messages we can receive
      */
     switch (message) {
-
-    case WM_INPUTLANGCHANGE:
-        if (ped && ped->fFocus && ped->pLpkEditCallout) {
-            NtUserHideCaret(hwnd);
-            hdc = ECGetEditDC(ped, TRUE);
-            NtUserDestroyCaret();
-            ped->pLpkEditCallout->EditCreateCaret (ped, hdc, ECGetCaretWidth(), ped->lineHeight, (UINT)lParam);
-            SLSetCaretPosition(ped, hdc);
-            ECReleaseEditDC(ped, hdc, TRUE);
-            NtUserShowCaret(hwnd);
-        }
-        goto PassToDefaultWindowProc;
-
-    case WM_STYLECHANGED:
-        if (ped && ped->pLpkEditCallout) {
-            switch (wParam) {
-
-                case GWL_STYLE:
-                    ECUpdateFormat(ped,
-                        ((LPSTYLESTRUCT)lParam)->styleNew,
-                        GetWindowLong(ped->hwnd, GWL_EXSTYLE));
-                    return 1L;
-
-                case GWL_EXSTYLE:
-                    ECUpdateFormat(ped,
-                        GetWindowLong(ped->hwnd, GWL_STYLE),
-                        ((LPSTYLESTRUCT)lParam)->styleNew);
-                    return 1L;
-            }
-        }
-
-        goto PassToDefaultWindowProc;
 
     case WM_CHAR:
 

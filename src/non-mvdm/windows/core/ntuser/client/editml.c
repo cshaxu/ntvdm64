@@ -87,7 +87,6 @@ void   MLSize(PED ped, BOOL fRedraw)
 *
 * History:
 *
-* Not used if language pack loaded.
 \***************************************************************************/
 
 int MLCalcXOffset(
@@ -248,47 +247,6 @@ ICH MLMoveSelection(
 }
 
 /***************************************************************************\
-* MLMoveSelectionRestricted AorW
-*
-* Moves the selection like MLMoveSelection, but also obeys limitations
-* imposed by some languages such as Thai, where the cursor cannot stop
-* between a character and it's attached vowel or tone marks.
-*
-* Only called if the language pack is loaded.
-*
-\***************************************************************************/
-
-/***************************************************************************\
-* MLMoveSelectionRestricted AorW
-*
-* Moves the selection like MLMoveSelection, but also obeys limitations
-* imposed by some languages such as Thai, where the cursor cannot stop
-* between a character and it's attached vowel or tone marks.
-*
-* Only called if the language pack is loaded.
-*
-\***************************************************************************/
-
-ICH MLMoveSelectionRestricted(
-    PED  ped,
-    ICH  ich,
-    BOOL fLeft)
-{
-    PSTR pText;
-    HDC  hdc;
-    ICH  ichResult;
-
-    pText = ECLock(ped);
-    hdc = ECGetEditDC(ped, TRUE);
-    ichResult = ped->pLpkEditCallout->EditMoveSelection(ped, hdc, pText, ich, fLeft);
-    ECReleaseEditDC(ped, hdc, TRUE);
-    ECUnlock(ped);
-
-    return ichResult;
-}
-
-
-/***************************************************************************\
 * MLSetCaretPosition AorW
 *
 * If the window has the focus, find where the caret belongs and move
@@ -356,11 +314,7 @@ void MLSetCaretPosition(
         }
     }
 
-    if (ped->pLpkEditCallout) {
-        NtUserSetCaretPos(x + ped->iCaretOffset, y);
-    } else {
         NtUserSetCaretPos(x, y);
-    }
 
     // FE_IME : MLSetCaretPosition -- ImmSetCompositionWindow(CFS_RECT)
     if (fpImmIsIME(THREAD_HKL())) {
@@ -473,79 +427,6 @@ int MLIchToLine(
     CHECK_LINE_NUMBER(iLo, ped);
 
     return iLo;
-}
-
-/***************************************************************************\
-* MLIchToYPos
-*
-* Given an ich, return its y coordinate with respect to the top line
-* displayed in the window. If prevLine is TRUE and if the ich is at the
-* beginning of the line, return the y coordinate of the
-* previous line (if it is not a CRLF).
-*
-* Added for the LPK (3Dec96) - with an LPK installed, calculating X position is
-* a far more processor intensive job. Where only the Y position is required
-* this routine should be called instead of MLIchToXYPos.
-*
-* Called only when LPK installed.
-*
-\***************************************************************************/
-
-
-/***************************************************************************\
-* MLIchToYPos
-*
-* Given an ich, return its y coordinate with respect to the top line
-* displayed in the window. If prevLine is TRUE and if the ich is at the
-* beginning of the line, return the y coordinate of the
-* previous line (if it is not a CRLF).
-*
-* Added for the LPK (3Dec96) - with an LPK installed, calculating X position is
-* a far more processor intensive job. Where only the Y position is required
-* this routine should be called instead of MLIchToXYPos.
-*
-* Called only when LPK installed.
-*
-\***************************************************************************/
-
-
-INT MLIchToYPos(
-    PED  ped,
-    ICH  ich,
-    BOOL prevLine)
-{
-    int  iline;
-    int  yPosition;
-    PSTR pText;
-
-    /*
-     * Determine what line the character is on
-     */
-    iline = MLIchToLine(ped, ich);
-
-    /*
-     * Calc. the yPosition now. Note that this may change by the height of one
-     * char if the prevLine flag is set and the ICH is at the beginning of a
-     * line.
-     */
-    yPosition = (iline - ped->ichScreenStart) * ped->lineHeight + ped->rcFmt.top;
-
-    pText = ECLock(ped);
-    if (prevLine && iline && (ich == ped->chLines[iline]) &&
-            (!AWCOMPARECHAR(ped, pText + (ich - 2) * ped->cbChar, 0x0D) ||
-             !AWCOMPARECHAR(ped, pText + (ich - 1) * ped->cbChar, 0x0A))) {
-
-        /*
-         * First char in the line. We want Y position of the previous
-         * line if we aren't at the 0th line.
-         */
-        iline--;
-
-        yPosition = yPosition - ped->lineHeight;
-    }
-    ECUnlock(ped);
-
-    return yPosition;
 }
 
 /***************************************************************************\
@@ -662,14 +543,6 @@ void MLIchToXYPos(
     /*
      * Find out how many pixels we indent the line for funny formats
      */
-    if (ped->pLpkEditCallout) {
-        /*
-         * Must find position at start of character offset cch from start of line.
-         * This depends on the layout and the reading order
-         */
-        xPosition = ped->pLpkEditCallout->EditIchToXY(
-                          ped, hdc, pLineStart, MLLine(ped, iline), cch);
-    } else {
         if (ped->format != ES_LEFT) {
             xOffset = MLCalcXOffset(ped, hdc, iline);
         } else {
@@ -678,7 +551,6 @@ void MLIchToXYPos(
 
         xPosition = ped->rcFmt.left + xOffset +
                 MLGetLineWidth(hdc, pLineStart, cch, ped);
-    }
 
     ECUnlock(ped);
     ppt->x = xPosition;
@@ -752,17 +624,6 @@ ICH MLMouseToIch(
     RIPMSG3(RIP_VERBOSE, "MLLine(ped=%x, line=%d) returned %d\n", ped, line, cLineLength);
     UserAssert((int)cLineLength >= 0);
 
-    /*
-     * If the language pack is loaded, visual and logical character order
-     * may differ.
-     */
-    if (ped->pLpkEditCallout) {
-        /*
-         * Use the language pack to find the character nearest the cursor.
-         */
-        cch = ped->chLines[line] + ped->pLpkEditCallout->EditMouseToIch
-            (ped, hdc, pLineStart, cLineLength, width);
-    } else {
         /*
          * xOffset will be a negative value for center and right justified lines.
          * ie. We will just displace the lines left by the amount of indent for
@@ -905,7 +766,6 @@ edAdjust:
 
             cch = ped->chLines[line] + cLineLength;
         }
-    }
 edUnlock:
     ECUnlock(ped);
 
@@ -1126,15 +986,7 @@ ICH MLInsertText(
     ECSaveUndo(Pundo(ped), (PUNDO)&undo, !ped->fAutoVScroll);
 
     hdc = ECGetEditDC(ped, FALSE);
-    /*
-     * We only need the y position. Since with an LPK loaded
-     * calculating the x position is an intensive job, just
-     * call MLIchToYPos.
-     */
     if (ped->cch)
-        if (ped->pLpkEditCallout)
-            xyPosInitial.y = MLIchToYPos(ped, ped->cch-1, FALSE);
-        else
             MLIchToXYPos(ped, hdc, ped->cch - 1, FALSE, &xyPosInitial);
 
     /*
@@ -1159,14 +1011,6 @@ ICH MLInsertText(
     MLBuildchLines(ped, (ICH)oldCaretLine, (int)validCch, fCRLF?(BOOL)FALSE:fUserTyping, &ll, &hl);
 
     if (ped->cch)
-       /*
-        * We only need the y position. Since with an LPK loaded
-        * calculating the x position is an intensive job, just
-        * call MLIchToYPos.
-        */
-       if (ped->pLpkEditCallout)
-           xyPosFinal.y = MLIchToYPos(ped, ped->cch-1, FALSE);
-       else
            MLIchToXYPos(ped, hdc, ped->cch - 1, FALSE,&xyPosFinal);
 
     if (xyPosFinal.y < xyPosInitial.y && ((ICH)ped->ichScreenStart) + ped->ichLinesOnScreen >= ped->cLines - 1) {
@@ -1174,27 +1018,6 @@ ICH MLInsertText(
 
         CopyRect((LPRECT)&rc, (LPRECT)&ped->rcFmt);
         rc.top = xyPosFinal.y + ped->lineHeight;
-        if (ped->pLpkEditCallout) {
-            int xFarOffset = ped->xOffset + ped->rcFmt.right - ped->rcFmt.left;
-            // Include left or right margins in display unless clipped
-            // by horizontal scrolling.
-            if (ped->wLeftMargin) {
-                if (!(   ped->format == ES_LEFT     // Only ES_LEFT (Nearside alignment) can get clipped
-                      && (   (!ped->fRtoLReading && ped->xOffset > 0)  // LTR and first char not fully in view
-                          || ( ped->fRtoLReading && xFarOffset < ped->maxPixelWidth)))) { //RTL and last char not fully in view
-                    rc.left  -= ped->wLeftMargin;
-                }
-            }
-
-            // Process right margin
-            if (ped->wRightMargin) {
-                if (!(   ped->format == ES_LEFT     // Only ES_LEFT (Nearside alignment) can get clipped
-                      && (   ( ped->fRtoLReading && ped->xOffset > 0)  // RTL and first char not fully in view
-                          || (!ped->fRtoLReading && xFarOffset < ped->maxPixelWidth)))) { // LTR and last char not fully in view
-                    rc.right += ped->wRightMargin;
-                }
-            }
-        }
         NtUserInvalidateRect(ped->hwnd, (LPRECT)&rc, TRUE);
     }
 
@@ -1446,14 +1269,7 @@ ICH MLDeleteText(
 
             /*
              * Clear from end of text to end of window.
-             *
-             * We only need the y position. Since with an LPK loaded
-             * calculating the x position is an intensive job, just
-             * call MLIchToYPos.
              */
-            if (ped->pLpkEditCallout)
-                xyPos.y = MLIchToYPos(ped, ped->cch, FALSE);
-            else
                 MLIchToXYPos(ped, hdc, ped->cch, FALSE, &xyPos);
             rc.top = xyPos.y + ped->lineHeight;
         }
@@ -1685,15 +1501,9 @@ void MLBuildchLines(
              * We will keep track of what the longest line is for the horizontal
              * scroll bar thumb positioning.
              */
-            if (ped->pLpkEditCallout) {
-                LineWidth = ped->pLpkEditCallout->EditGetLineWidth(
-                    ped, hdc, ptext + ichLineStart*ped->cbChar,
-                    ichLineEnd - ichLineStart);
-            } else {
                 LineWidth = MLGetLineWidth(hdc, ptext + ichLineStart * ped->cbChar,
                                             ichLineEnd - ichLineStart,
                                             ped);
-            }
             ped->maxPixelWidth = max(ped->maxPixelWidth,(int)LineWidth);
 
         } else {
@@ -1707,13 +1517,6 @@ void MLBuildchLines(
                 /*
                  * Find the end of the line based solely on text extents
                  */
-                if (ped->pLpkEditCallout) {
-                    ichLineEnd = ichLineStart +
-                        ped->pLpkEditCallout->EditCchInWidth(
-                            ped, hdc, ptext + ped->cbChar*ichLineStart,
-                            ichCRLF - ichLineStart,
-                            ped->rcFmt.right - ped->rcFmt.left);
-                } else {
                     if (ped->fAnsi) {
                         ichLineEnd = ichLineStart +
                                  ECCchInWidth(ped, hdc,
@@ -1729,7 +1532,6 @@ void MLBuildchLines(
                                               ped->rcFmt.right - ped->rcFmt.left,
                                               TRUE);
                     }
-                }
             } else {
                 ichLineEnd = ichLineStart;
             }
@@ -2149,12 +1951,8 @@ void MLKeyDown(
                 // Move caret word left
                 ECWord(ped, ped->ichCaret, TRUE, &ped->ichCaret, NULL);
             } else {
-                if (ped->pLpkEditCallout) {
-                    ped->ichCaret = MLMoveSelectionRestricted(ped, ped->ichCaret, TRUE);
-                } else {
                     // Move caret char left
                     ped->ichCaret = MLMoveSelection(ped, ped->ichCaret, TRUE);
-                }
             }
 
             // Get new selection
@@ -2201,11 +1999,7 @@ void MLKeyDown(
                 ECWord(ped, ped->ichCaret, FALSE, NULL, &ped->ichCaret);
             } else {
                 // Move caret char right
-                if (ped->pLpkEditCallout) {
-                    ped->ichCaret = MLMoveSelectionRestricted(ped, ped->ichCaret, FALSE);
-                } else {
                     ped->ichCaret = MLMoveSelection(ped, ped->ichCaret, FALSE);
-                }
             }
 
             //
@@ -2392,13 +2186,8 @@ void MLKeyDown(
                 /*
                  * Move cursor forwards and send a backspace message...
                  */
-                if (ped->pLpkEditCallout) {
-                    ped->ichMinSel = ped->ichCaret;
-                    ped->ichMaxSel = MLMoveSelectionRestricted(ped, ped->ichCaret, FALSE);
-                } else {
                     ped->ichCaret = MLMoveSelection(ped, ped->ichCaret, FALSE);
                     ped->ichMaxSel = ped->ichMinSel = ped->ichCaret;
-                }
 
                 goto DeleteAnotherChar;
             }
@@ -2963,15 +2752,6 @@ LONG MLScroll(
         UpdateWindow(ped->hwnd);
     }
 
-    if (ped->pLpkEditCallout && ped->fRtoLReading && !fVertical
-        && ped->maxPixelWidth > ped->rcFmt.right - ped->rcFmt.left) {
-        /*
-         * Horizontal scoll of a right oriented window with a scrollbar.
-         * Map the logical xOffset to visual coordinates.
-         */
-        oldPos = ped->maxPixelWidth
-                 - ((int)ped->xOffset + ped->rcFmt.right - ped->rcFmt.left);
-    } else
         oldPos = (int) (fVertical ? ped->ichScreenStart : ped->xOffset);
 
     fIncludeLeftMargin = (ped->xOffset == 0);
@@ -3104,19 +2884,6 @@ AddDelta:
     if (!oldPos)
         return(0L);
 
-    if (ped->pLpkEditCallout && ped->fRtoLReading && !fVertical
-        && ped->maxPixelWidth > ped->rcFmt.right - ped->rcFmt.left) {
-        // Map visual oldPos and newPos back to logical coordinates
-        newPos = ped->maxPixelWidth
-                 - (newPos + ped->rcFmt.right - ped->rcFmt.left);
-        oldPos = -oldPos;
-        if (newPos<0) {
-            // Compensate for scroll bar returning pos > max-page
-            oldPos += newPos;
-            newPos=0;
-        }
-    }
-
     if (fVertical) {
         ped->ichScreenStart = newPos;
         dy = oldPos * ped->lineHeight;
@@ -3163,51 +2930,6 @@ AddDelta:
             SelectObject(hdc, ped->hFont);
         ECGetBrush(ped, hdc);
 
-        if (ped->pLpkEditCallout && !fVertical) {
-            // Horizontal scroll with complex script support
-            int xFarOffset = ped->xOffset + ped->rcFmt.right - ped->rcFmt.left;
-
-            rc = ped->rcFmt;
-            if (dwTime != 0)
-                ScrollWindowEx(ped->hwnd, ped->fRtoLReading ? -dx : dx, dy, NULL, NULL, NULL,
-                        &rcUpdate, MAKELONG(SW_SMOOTHSCROLL | SW_SCROLLCHILDREN, dwTime));
-            else
-                NtUserScrollDC(hdc, ped->fRtoLReading ? -dx : dx, dy,
-                               &rc, &rc, NULL, &rcUpdate);
-
-            // Handle margins: Blank if clipped by horizontal scrolling,
-            // display otherwise.
-            if (ped->wLeftMargin) {
-                rc.left  = ped->rcFmt.left - ped->wLeftMargin;
-                rc.right = ped->rcFmt.left;
-                if (   (ped->format != ES_LEFT)   // Always display margin for centred or far-aligned text
-                    ||  // Display LTR left margin if first character fully visible
-                        (!ped->fRtoLReading && ped->xOffset == 0)
-                    ||  // Display RTL left margin if last character fully visible
-                        (ped->fRtoLReading && xFarOffset >= ped->maxPixelWidth)) {
-                    UnionRect(&rcUpdate, &rcUpdate, &rc);
-                } else {
-                    ExtTextOutW(hdc, rc.left, rc.top,
-                        ETO_CLIPPED | ETO_OPAQUE | ETO_GLYPH_INDEX,
-                        &rc, L"", 0, 0L);
-                }
-            }
-            if (ped->wRightMargin) {
-                rc.left  = ped->rcFmt.right;
-                rc.right = ped->rcFmt.right + ped->wRightMargin;
-                if (   (ped->format != ES_LEFT)   // Always display margin for centred or far-aligned text
-                    ||  // Display RTL right margin if first character fully visible
-                        (ped->fRtoLReading && ped->xOffset == 0)
-                    ||  // Display LTR right margin if last character fully visible
-                        (!ped->fRtoLReading && xFarOffset >= ped->maxPixelWidth)) {
-                    UnionRect(&rcUpdate, &rcUpdate, &rc);
-                } else {
-                    ExtTextOutW(hdc, rc.left, rc.top,
-                        ETO_CLIPPED | ETO_OPAQUE | ETO_GLYPH_INDEX,
-                        &rc, L"", 0, 0L);
-                }
-            }
-        } else {
             if (dwTime != 0)
                 ScrollWindowEx(ped->hwnd, dx, dy, NULL, NULL, NULL,
                         &rcUpdate, MAKELONG(SW_SMOOTHSCROLL | SW_SCROLLCHILDREN, dwTime));
@@ -3229,7 +2951,6 @@ AddDelta:
                             UnionRect(&rcUpdate, &rcUpdate, &rc);
                 }
             }
-        }
         MLSetCaretPosition(ped,hdc);
 
         ECReleaseEditDC(ped, hdc, FALSE);
@@ -3266,12 +2987,7 @@ void MLSetFocus(
          * hidden edit control window. If we don't create the caret etc, it will
          * never end up showing properly.
          */
-        if (ped->pLpkEditCallout) {
-            ped->pLpkEditCallout->EditCreateCaret (ped, hdc, ECGetCaretWidth(), ped->lineHeight, 0);
-        }
-        else {
             NtUserCreateCaret(ped->hwnd, (HBITMAP)NULL, ECGetCaretWidth(), ped->lineHeight);
-        }
         NtUserShowCaret(ped->hwnd);
         MLSetCaretPosition(ped, hdc);
 
@@ -3444,39 +3160,6 @@ LRESULT MLEditWndProc(
     DWORD       windowstyle;
 
     switch (message) {
-
-    case WM_INPUTLANGCHANGE:
-        if (ped && ped->fFocus && ped->pLpkEditCallout) {
-            NtUserHideCaret(hwnd);
-            hdc = ECGetEditDC(ped, TRUE);
-            NtUserDestroyCaret();
-            ped->pLpkEditCallout->EditCreateCaret (ped, hdc, ECGetCaretWidth(), ped->lineHeight, (UINT)lParam);
-            MLSetCaretPosition(ped, hdc);
-            ECReleaseEditDC(ped, hdc, TRUE);
-            NtUserShowCaret(hwnd);
-        }
-        goto PassToDefaultWindowProc;
-
-
-    case WM_STYLECHANGED:
-        if (ped && ped->pLpkEditCallout) {
-            switch (wParam) {
-
-                case GWL_STYLE:
-                    ECUpdateFormat(ped,
-                        ((LPSTYLESTRUCT)lParam)->styleNew,
-                        GetWindowLong(ped->hwnd, GWL_EXSTYLE));
-                    return 1L;
-
-                case GWL_EXSTYLE:
-                    ECUpdateFormat(ped,
-                        GetWindowLong(ped->hwnd, GWL_STYLE),
-                        ((LPSTYLESTRUCT)lParam)->styleNew);
-                    return 1L;
-            }
-        }
-
-        goto PassToDefaultWindowProc;
 
     case WM_CHAR:
 
@@ -3957,11 +3640,6 @@ PassToDefaultWindowProc:
 *  This takes care of the Negative A anc C widths of the current font, if
 *  it has any, on either side of each strip of text.
 *
-*  NOTE: If the language pack is loaded the text is not divided into strips,
-*  nor is selection highlighting performed here. Whole lines are passed
-*  to the language pack to display with tab expansion and selection
-*  highlighting. (Since the language pack supports scripts with complex
-*  character re-ordering rules, only it can do this).
 *
 * History:
 \***************************************************************************/
@@ -4032,9 +3710,6 @@ void MLDrawText(
         RECT rcStrip;
         CopyRect(&rcStrip, &ped->rcFmt);
         rcStrip.left -= ped->wLeftMargin;
-        if (ped->pLpkEditCallout) {
-            rcStrip.right += ped->wRightMargin;
-        }
         rcStrip.top += (wCurLine - ped->ichScreenStart) * ped->lineHeight;
         rcStrip.bottom = rcStrip.top + ((wEndLine - wCurLine) + 1) * ped->lineHeight;
         NtUserInvalidateRect(ped->hwnd, &rcStrip, TRUE);
@@ -4042,8 +3717,7 @@ void MLDrawText(
     }
 
     // If it is either centered or right-justified, then draw the whole lines.
-    // Also draw whole lines if the language pack is handling line layout.
-    if ((ped->format != ES_LEFT) || (ped->pLpkEditCallout)) {
+    if (ped->format != ES_LEFT) {
         ichStart = ped->chLines[wCurLine];
         ichEnd = ped->chLines[wEndLine] + MLLine(ped, wEndLine);
     }
@@ -4063,15 +3737,6 @@ void MLDrawText(
     UserAssert(ichEnd <= ped->cch);
 
     while (ichStart <= ichEnd) {
-        // Pass whole lines to the language pack to display with selection
-        // marking and tab expansion.
-        if (ped->pLpkEditCallout) {
-            ped->pLpkEditCallout->EditDrawText(
-                ped, hdc, pText + ped->cbChar*ichStart,
-                MLLine(ped, wCurLine),
-                (INT)ped->ichMinSel - (INT)ichStart, (INT)ped->ichMaxSel - (INT)ichStart,
-                MLIchToYPos(ped, ichStart, FALSE));
-        } else {
         // xStPos:      The starting Position where the string must be drawn.
         // xClipStPos:  The starting position for the clipping rect for the block.
         // xClipEndPos: The ending position for the clipping rect for the block.
@@ -4295,7 +3960,6 @@ void MLDrawText(
             }
         }
         while(fDrawOnSameLine);   // do while loop ends here.
-        }
 
         // Let us move on to the next line of this block to be drawn.
         wCurLine++;

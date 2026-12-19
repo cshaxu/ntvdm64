@@ -2,8 +2,33 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T501 S10 is closed.
-T501 remains open.
+**Active: M0 T501 S11** — WOW text and controls.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T501 S11, Ordinary. |
+| Admission And Approval | Owner approved P2-P7, parallel implementation. |
+| Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
+| Original Owner Request | Remove proven cuts, verify remaining candidates. |
+| Objective | Use USER32 and CRT with minimal XP conversion. |
+| Non-goals | No guest edits or duplicate providers. |
+| Reference Baseline | 8738981f5, S10 below. |
+| Files And ABI Surface | WOW32 text, controls, Local16. |
+| Applicable Rules | T501, native first. |
+| Verification | Maps, guest probes, layer-aware Large. |
+| Expected Markers | 30574 less 14710 leaves 15864 candidates. |
+| Asset Needs | build/t501-s11-prestudy. |
+| Reporting Requirements | XP diff and physical size. |
+| Stop Conditions | Guest mismatch or cost limit. |
+| Exit Criteria | Per-control decisions, interactions and Large. |
+| Similar-Issue Sweep | Edit, Button, ListBox, ComboBox. |
+
+## S11 Progress
+
+[P2 onward](../etc/evidence/t501-s10.md#s11-text-and-controls) continues
+the same controls ledger. P2 reviewed eight C1 files.
 
 ## S10 Closure Record
 
@@ -12,7 +37,7 @@ Large t501s10p11c from B passed 42/42 gates and 829 unit runs, including
 both CPU profiles. Both host sets and five manifests verified.
 C1 170/989, 247 files, 128943 lines, 4087665 bytes. C2 unchanged.
 USER32 owns Button, ComboBox and ListBox. Keep standalone Win16 Edit
-memory and callback semantics. S11 has not been admitted.
+memory and callback semantics.
 
 ## S9 Closure Record
 

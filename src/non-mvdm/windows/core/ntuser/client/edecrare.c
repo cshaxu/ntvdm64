@@ -423,9 +423,6 @@ BOOL ECCreate(
     // EC_INSERT_COMPOSITION_CHARACTER: ECCreate() - call ECInitInsert()
     ECInitInsert(ped, THREAD_HKL());
 
-    if(ped->pLpkEditCallout = fpLpkEditControl) {
-        return ped->pLpkEditCallout->EditCreate(ped, HW(ped->pwnd));
-    } else
         return TRUE;
 }
 
@@ -475,13 +472,6 @@ void ECNcDestroyHandler(
          */
         if (ped->charWidthBuffer)
             UserLocalFree(ped->charWidthBuffer);
-
-        /*
-         * Free the cursor bitmap
-         */
-        if (ped->pLpkEditCallout && ped->hCaretBitmap) {
-            DeleteObject(ped->hCaretBitmap);
-        }
 
         /*
          * Last but not least, free the ped
@@ -542,7 +532,6 @@ void ECSetPasswordChar(
 * TRUE, if the function succeeded.
 * FALSE, if GDI calls to get the char widths have failed.
 *
-* Note: not used if LPK installed
 \***************************************************************************/
 BOOL   GetNegABCwidthInfo(
     PED ped,
@@ -833,7 +822,7 @@ void   ECSetFont(
         // First left us find out if the maximum chars that can overlap due to
         // negative widths. Since we can't access USER globals, we make a call here.
         //
-        if (!(ped->fSingle || ped->pLpkEditCallout)) {  // Is this a multiline edit control with no LPK present?
+        if (!ped->fSingle) {
             //
             // For multiline edit controls, we maintain a buffer that contains
             // the character width information.
@@ -933,12 +922,7 @@ void   ECSetFont(
         NtUserHideCaret(ped->hwnd);
         NtUserDestroyCaret();
 
-        if (ped->pLpkEditCallout) {
-            ped->pLpkEditCallout->EditCreateCaret (ped, hdc, ECGetCaretWidth(), ped->lineHeight, 0);
-        }
-        else {
             NtUserCreateCaret(ped->hwnd, (HBITMAP)NULL, ECGetCaretWidth(), ped->lineHeight);
-        }
         NtUserShowCaret(ped->hwnd);
     }
 
