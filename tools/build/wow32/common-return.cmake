@@ -56,3 +56,6 @@ wow_diagnostic_provider(common-return
   "${sources}" "${CMAKE_BINARY_DIR}/wow32-x86.def")
 # Diagnostic-only inspection of original VDMFRAME and file-write arguments.
 wow_diagnostic_compile_profile(diagnostic_common_return_object1 original_wcall16)
+# Both diagnostic copies lose the original C source's local include directory.
+target_include_directories(diagnostic_common_return_object PRIVATE "${NTVDM_REPO}/src/compat")
+target_include_directories(diagnostic_common_return_object1 PRIVATE "${NTVDM_REPO}/src/compat")

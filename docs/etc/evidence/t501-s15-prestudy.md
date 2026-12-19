@@ -369,3 +369,32 @@ Large from B t501s17a passed 826 unit runs and 44 gates,
 including Console-17 and Window-17. Dual publication verified.
 Product / addons / stage / publish / test in seconds: 75s / 26s / 8s / 5s / 555s.
 Package manifest SHA256 5eb76f8b93f7359c2cc24fc52475150a0374536da149a83b69f9d4fec1fced72.
+
+## S18 Edit and shared control allocation
+
+B 413 / 39776 / 1731714 to 411 / 39731 / 1729804. C1 201 / 57461 /
+1849034 to 201 / 57210 / 1841310. Total 96941, physical gap 43275.
+Approximate net noncomment 35 B and 114 C1 with an additional two lines
+removed in WOW32. The diagnostic source copies use their original local
+include directory. Census m18 XP C1 206 / 987 to 210 / 1001. Local
+differences include the allocation, failure and destruction statements.
+C2 stays at 2707 / 7123. Guest unchanged.
+
+Replace the private zone pool and its lock by UserLocalAlloc with
+HEAP_ZERO_MEMORY and UserLocalFree. Existing bindings select GetProcessHeap.
+The control fixture checks five distinct live instances, repeat entry,
+zeroing and failed creation cleanup. Do not replace guest Local16 storage
+or undo with a second editor. S11 X/Y guests replayed with t501s17a and
+t501s18a in private desktops (r1805, r1806, r1815, r1816 under the
+S11 pre-study). Both versions yielded Alpha, Zlpha, ZlphaX or ZlphaY,
+then Zlpha at offsets 98, 178, 258 and 338 of their 560 byte records.
+Identical visible text does not supply the missing undo state. Existing
+wide-tab and single-line writable buffer counterexamples still apply.
+S18/S19 inventory in build/t501cut/functiongraph.py recognizes 178
+functions across 13 units. The 28 without separate map entries have
+callers. Keep IME strings, menus and guest layout/keyboard semantics.
+
+Large from B t501s18a passed 826 unit runs and 44 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 87s / 26s / 8s / 6s / 578s.
+Package manifest SHA256 48eb09aa94f8124f42eda4ca2b591ca6c5ef6a2a80082fb582f087e1056fa0bc.

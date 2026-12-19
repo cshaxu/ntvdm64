@@ -89,7 +89,6 @@ set(wow_extra_order
   obj_compat_wow_edit_call_bindings_obj
   obj_compat_wow_edit_conversion_bindings_obj
   obj_compat_wow_edit_entry_bindings_obj
-  obj_compat_wow_edit_lookaside_bindings_obj
   obj_compat_wow_edit_native_bindings_obj
   obj_compat_wow_edit_state_bindings_obj
   obj_wow32-dll_wow_control_extent_bindings_obj

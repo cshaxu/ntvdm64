@@ -1,5 +1,10 @@
 # non-mvdm original OpenNT sources
 
+T501 S18 supersedes the historical Edit and dialog lookaside notes below.
+Their host structures use the existing zeroed USER heap allocation path.
+The guest Local16 text buffer and undo records retain their XP owners.
+
+
 ## Current subset
 
 T501 S10 P9-P11 use USER32 for Button, ComboBox, ComboLBox, ListBox,

@@ -102,7 +102,6 @@ C_ASSERT(SHOW_OPENWINDOW == SW_SHOWNORMAL);
 #define NtUserKillSystemTimer wow_edit_native_NtUserKillSystemTimer
 #define NtUserSetWindowFNID wow_control_set_fnid
 #define NtUserSetWindowLong wow_window_client_set_window_long
-/* INITCONTROLLOOKASIDE's failure path is in usercli.h, not the .c callers. */
 #define NtUserDestroyWindow wow_native_DestroyWindow
 #undef CsSendMessage
 #define CsSendMessage wow_edit_CsSendMessage

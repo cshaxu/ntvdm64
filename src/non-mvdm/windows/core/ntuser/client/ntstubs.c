@@ -13,7 +13,7 @@
 #include "precomp.h"
 #else
 #define WOW_ORIGINAL_CLASS_QUERY
-#include "wow_edit_lookaside_bindings.h"
+#include "wow_client_user_env.h"
 #include "wow_class_query_bindings.h"
 #include "wow_control_resource_abi.h"
 #endif

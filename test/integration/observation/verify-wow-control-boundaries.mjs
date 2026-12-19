@@ -73,7 +73,7 @@ try {
         'wow_button_drawing_fixture', 'wow_control_draw_state_fixture', 'wow_dialog_navigation_fixture',
         'wow_edit_view_fixture', 'wow_button_focus_service_probe', 'wow_dialog_native_owner_probe',
         'wow_control_fnid_fixture', 'wow_native_controls_fixture', 'wow_dialog_initialization_fixture', 'wow_dialog_template_fixture',
-        'wow_task_profile_fixture', 'wow_task_profile_existing_fixture', 'wow_edit_lookaside_fixture', 'wow_edit_conversion_fixture',
+        'wow_task_profile_fixture', 'wow_task_profile_existing_fixture', 'wow_edit_allocation_fixture', 'wow_edit_conversion_fixture',
         'wow_def_window_bits_fixture', 'wow_original_dde_free_fixture'
     ];
     for (const name of cases) {

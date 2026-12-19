@@ -15,8 +15,7 @@ static wow_task_order_process process;
 static wow_user_object_table objects;
 static DLGTEMPLATE resource;
 static unsigned errors, tasks, borrows, calls, modal_calls;
-static BOOL reject_task, reject_borrow, fail_create, raise_create, fail_ready;
-static unsigned ready_calls;
+static BOOL reject_task, reject_borrow, fail_create, raise_create;
 static UINT expected_flags;
 static BOOL fail_context;
 static wow_dialog_context outer_context;
@@ -36,13 +35,6 @@ BOOL WINAPI wow_dialog_capture_context(wow_dialog_context *context, BOOL font)
 VOID WINAPI wow_dialog_release_context(wow_dialog_context *context)
 { context->server.hMsgFont = NULL; }
 wow_user_runtime_thread *WINAPI wow_user_runtime_current(void) { return &runtime; }
-BOOL WINAPI wow_edit_lookaside_ready(void)
-{
-    CHECK(!tasks && !borrows);
-    ++ready_calls;
-    if (fail_ready) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
-    return TRUE;
-}
 BOOL WINAPI wow_task_callback_enter(wow_task_callback_scope *scope)
 {
     (void)scope;
@@ -62,7 +54,7 @@ VOID WINAPI wow_user_borrow_leave_required(wow_user_borrow_scope *scope)
 HWND WINAPI InternalCreateDialog(HANDLE module, LPDLGTEMPLATE data, DWORD bytes,
     HWND owner, DLGPROC proc, LONG parameter, UINT flags)
 {
-    CHECK(ready_calls && tasks == 1 && borrows == 1);
+    CHECK(tasks == 1 && borrows == 1);
     CHECK(wow_dialog_current && wow_dialog_current->server.hMsgFont == (HFONT)(ULONG_PTR)0x123);
     CHECK(wow_dialog_current != &outer_context);
     CHECK(module == (HANDLE)0x1235 && data == &resource && bytes == sizeof(resource));
@@ -77,7 +69,7 @@ int WINAPI wow_original_DialogBoxIndirectParamAorW(HINSTANCE module,
     LPCDLGTEMPLATEW data, HWND owner, DLGPROC proc, LPARAM parameter,
     UINT flags)
 {
-    CHECK(ready_calls && tasks == 1 && borrows == 1);
+    CHECK(tasks == 1 && borrows == 1);
     CHECK(wow_dialog_current &&
         wow_dialog_current->server.hMsgFont == (HFONT)(ULONG_PTR)0x123);
     CHECK(wow_dialog_current != &outer_context);
@@ -133,10 +125,7 @@ int main(void)
         EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { }
     raise_create = FALSE; CHECK(!tasks && !borrows);
     CHECK(wow_dialog_current == &outer_context);
-    before = calls; fail_ready = TRUE;
-    CHECK(!create() && GetLastError() == ERROR_NOT_ENOUGH_MEMORY);
-    CHECK(calls == before && !tasks && !borrows);
-    fail_ready = FALSE; reject_task = TRUE;
+    before = calls; reject_task = TRUE;
     CHECK(!create() && GetLastError() == ERROR_BUSY);
     reject_task = FALSE; reject_borrow = TRUE;
     CHECK(!create() && GetLastError() == ERROR_NOT_ENOUGH_MEMORY);

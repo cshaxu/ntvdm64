@@ -99,7 +99,6 @@ wow_unit(obj_compat_wow_dialog_context_bindings_obj "${NTVDM_REPO}/src/compat/wo
 wow_unit(obj_compat_wow_edit_call_bindings_obj "${NTVDM_REPO}/src/compat/wow_edit_call_bindings.c" "${compat_wow_cflags}")
 wow_unit(obj_compat_wow_edit_conversion_bindings_obj "${NTVDM_REPO}/src/compat/wow_edit_conversion_bindings.c" "${compat_wow_cflags}")
 wow_unit(obj_compat_wow_edit_entry_bindings_obj "${NTVDM_REPO}/src/compat/wow_edit_entry_bindings.c" "${compat_wow_cflags}")
-wow_unit(obj_compat_wow_edit_lookaside_bindings_obj "${NTVDM_REPO}/src/compat/wow_edit_lookaside_bindings.c" "${compat_wow_cflags}")
 wow_unit(obj_compat_wow_edit_native_bindings_obj "${NTVDM_REPO}/src/compat/wow_edit_native_bindings.c" "${compat_wow_cflags}")
 wow_unit(obj_compat_wow_edit_state_bindings_obj "${NTVDM_REPO}/src/compat/wow_edit_state_bindings.c" "${compat_wow_cflags}")
 wow_unit(obj_wow32-dll_wow_control_extent_bindings_obj "${NTVDM_REPO}/src/wow32-dll/source/wow_control_extent_bindings.c" "${adapter_cflags}")

@@ -4,7 +4,6 @@
 #include "wow_dialog_state_bindings.h"
 #include "wow_dialog_finalization_provider.h"
 #include "wow_window_access_provider.h"
-#include "wow_edit_lookaside_provider.h"
 #include "wow_user_task_lifecycle.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_user_private_access.h"
@@ -13,7 +12,7 @@
 
 /* ADAPTER-WOW-063: original createw.c's canonical final-destruction edge.
  * DefDlgProcWorker retains the resource policy; never duplicate its EDIT DS,
- * font, lookaside or SetDialogPointer cleanup in this host boundary.
+ * font or SetDialogPointer cleanup in this host boundary.
  * Selected only with the complete original dialog group. */
 static const wow_dialog_finalization_provider *dialog_provider;
 BOOL WINAPI wow_dialog_finalization_bind(const wow_dialog_finalization_provider *provider)
@@ -51,9 +50,6 @@ static LRESULT dialog_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;
     }
-    /* A finalizer must not initialize a pool for a dialog whose allocation
-     * failed. An existing PDLG already implies successful pool setup. */
-    if (!finalize && !wow_edit_lookaside_ready()) return FALSE;
     words = wow_window_words_acquire(window);
     if (!words) return FALSE;
     /* ADAPTER-WOW-076: HWND32 deliberately supplies a signed16 carrier.

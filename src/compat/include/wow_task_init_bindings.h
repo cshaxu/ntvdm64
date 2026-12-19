@@ -33,8 +33,6 @@ void WINAPI zzzShowStartGlass(DWORD);
 
 #ifdef WOW_ORIGINAL_TASK_ORDER
 typedef wow_task_order_entry TDB;
-/* Uninstantiated XP kernel lookaside declarations; no allocator is imported. */
-typedef struct _PAGED_LOOKASIDE_LIST *PPAGED_LOOKASIDE_LIST;
 #define W32GetCurrentThread() (wow_user_runtime_current()->thread)
 #define TIF_MEOW 0x00800000u
 #ifndef ARRAY_SIZE

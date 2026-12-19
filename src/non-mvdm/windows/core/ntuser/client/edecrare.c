@@ -15,7 +15,6 @@
 #pragma hdrstop
 
 
-extern LOOKASIDE EditLookaside;
 
 #define GetCharABCWidthsAorW    ((ped)->fAnsi ? GetCharABCWidthsA : GetCharABCWidthsW)
 
@@ -350,7 +349,7 @@ BOOL ECNcCreate(
      */
     ped->hText = LOCALALLOC(LHND, CCHALLOCEXTRA*ped->cbChar, ped->hInstance);
     if (!ped->hText) {
-        FreeLookasideEntry(&EditLookaside, ped);
+        UserLocalFree(ped);
         NtUserSetWindowFNID(hwnd, FNID_CLEANEDUP_BIT); /* No ped for this window */
         return FALSE; /* If no_memory error */
     }
@@ -464,7 +463,7 @@ void ECNcDestroyHandler(
         /*
          * Last but not least, free the ped
          */
-        FreeLookasideEntry(&EditLookaside, ped);
+        UserLocalFree(ped);
     }
 
     /*

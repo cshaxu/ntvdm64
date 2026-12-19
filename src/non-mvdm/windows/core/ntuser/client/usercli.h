@@ -182,32 +182,6 @@ PTHREADINFO PtiCurrent(VOID);
         return 0;                                                               \
     }
 
-/*
- * This macro initializes the lookaside entry for a control.  It assumes
- * that pwnd and hwnd are existing variables pointing to the control's
- * windows and that fInit exists as a BOOL initialization flag.
- */
-#define INITCONTROLLOOKASIDE(plaType, type, pwnditem, count)                \
-    if (!*((KPULONG_PTR)(pwnd + 1))) {                                      \
-        P ## type pType;                                                    \
-        if (fInit) {                                                        \
-            if (!NT_SUCCESS(InitLookaside(plaType, sizeof(type), count))) { \
-                NtUserSetWindowFNID(hwnd, FNID_CLEANEDUP_BIT);              \
-                NtUserDestroyWindow(hwnd);                                  \
-                return FALSE;                                               \
-            }                                                               \
-            fInit = FALSE;                                                  \
-        }                                                                   \
-        if ((pType = (P ## type)AllocLookasideEntry(plaType))) {            \
-            NtUserSetWindowLongPtr(hwnd, 0, (LONG_PTR)pType, FALSE);        \
-            Lock(&(pType->pwnditem), pwnd);                                 \
-        } else {                                                            \
-            NtUserSetWindowFNID(hwnd, FNID_CLEANEDUP_BIT);                  \
-            NtUserDestroyWindow(hwnd);                                      \
-            return FALSE;                                                   \
-        }                                                                   \
-    }
-
 #endif
 
 #define ISREMOTESESSION()   (NtCurrentPeb()->SessionId != USER_SHARED_DATA->ActiveConsoleId)
@@ -227,20 +201,6 @@ typedef struct _IN_STRING {
     BOOL fAllocated;
 } IN_STRING, *PIN_STRING;
 
-
-/*
- * Lookaside definitions
- */
-typedef struct _LOOKASIDE {
-    PVOID LookasideBase;
-    PVOID LookasideBounds;
-    ZONE_HEADER LookasideZone;
-    DWORD EntrySize;
-} LOOKASIDE, *PLOOKASIDE;
-
-NTSTATUS InitLookaside(PLOOKASIDE pla, DWORD cbEntry, DWORD cEntries);
-PVOID AllocLookasideEntry(PLOOKASIDE pla);
-void FreeLookasideEntry(PLOOKASIDE pla, PVOID pEntry);
 
 /***************************************************************************\
 *

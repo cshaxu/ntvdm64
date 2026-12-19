@@ -32,9 +32,9 @@ set(message_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clmsg.
 control_slice(callproc "${message_client}" "ULONG_PTR GetCPD(" "" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/callproc-original.c"
   CONTENT "#include \"${NTVDM_REPO}/test/integration/wow-controls/dialog-getset/precomp.h\"\n#line ${callproc_line} \"${message_client}\"\n${callproc}" @ONLY)
-control_slice(globals "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"
-  "CRITICAL_SECTION gcsLookaside;" "PFNWOWTASK16SCHEDNOTIFY pfnWowTask16SchedNotify;" FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/control-globals.c" CONTENT "#include <windows.h>\n#line ${globals_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c\"\n${globals}" @ONLY)
+set(editor "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/editec.c")
+control_slice(edit_alloc "${editor}" "    if (!*((KPULONG_PTR)(pwnd + 1))) {" "    /*" FALSE)
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/edit-allocate.inc" CONTENT "${edit_alloc}" @ONLY)
 set(dialog "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr.c")
 set(keyboard "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/keyboard-message-table.c"

@@ -5,7 +5,7 @@
 #include "wow_char_conversion_abi.h"
 #include "wow_user_client_view_layout.h"
 #include <windowsx.h>
-#include "wow_edit_lookaside_bindings.h"
+#include "wow_client_user_env.h"
 #include "wow_menu_resource_bindings.h"
 
 /* Exact operands/types from pinned OpenNT user.h and winuserp.h. These

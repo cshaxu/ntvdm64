@@ -45,7 +45,6 @@ static const wow_hook_callbacks hook_callbacks = {
 static const wow_common_dialog_callbacks dialog_callbacks = {
     WowOriginalDialogProc, WowOriginalPrintSetupDialogProc, WowOriginalFindReplaceDialogProc };
 #include "compat/include/wow_menu_parser_bindings.h"
-#include "compat/include/wow_edit_lookaside_provider.h"
 #include "compat/include/wow_edit_entry_bindings.h"
 #include "compat/include/wow_edit_conversion_bindings.h"
 static const wow_edit_conversion_provider edit_conversion_provider = { EditWndProcA, EditWndProcW, FNID_CALLWINDOWPROC, CPD_WND | CPD_ANSI_TO_UNICODE, CPD_WND | CPD_UNICODE_TO_ANSI };
@@ -67,7 +66,6 @@ int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
 {
     int result;
     if (reason == 1 && !wow_menu_parser_bind(CreateMenuFromResource)) return 0;
-    if (reason == 1 && !wow_edit_lookaside_bind(&gcsLookaside)) return 0;
     if (reason == 1 && !wow_control_entry_bind(&control_entry_provider)) return 0;
     if (reason == 1 && !wow_edit_conversion_bind(&edit_conversion_provider)) return 0;
     if (reason == 1 && !wow_dialog_keyboard_bind(&dialog_keyboard_provider)) return 0;

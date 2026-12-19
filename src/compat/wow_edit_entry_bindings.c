@@ -5,7 +5,6 @@
 #include "wow_window_access_provider.h"
 #include "wow_edit_native_bindings.h"
 #include "wow_control_brushes.h"
-#include "wow_edit_lookaside_provider.h"
 #include "wow_registration_provider.h"
 #include "wow_user_task_lifecycle.h"
 #include "wow_user_borrow_scope.h"
@@ -136,7 +135,7 @@ static LRESULT edit_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
         return 0;
     }
     if (!wow_registration_provider_current()->edit_callbacks_ready() ||
-            !wow_edit_lookaside_ready() || !wow_edit_drawing_ready() ||
+            !wow_edit_drawing_ready() ||
             !wow_default_messages_ready()) return 0;
     /* Final destruction reads no system metrics. Never make release of an
      * existing PED depend on acquiring a fresh font DC or profile snapshot. */

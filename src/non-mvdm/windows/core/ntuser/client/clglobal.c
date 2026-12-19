@@ -32,7 +32,6 @@ PSERVERINFO gpsi;
 BOOL gfSystemInitialized;       // System has been initialized
 
 
-CRITICAL_SECTION gcsLookaside;
 PFNWOWTASK16SCHEDNOTIFY pfnWowTask16SchedNotify;
 
 HMODULE ghmodUserApiHook;

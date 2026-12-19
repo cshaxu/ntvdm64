@@ -2,7 +2,6 @@
 #include "immutable_binding.h"
 #include <winternl.h>
 #include "wow_dialog_creation_binding.h"
-#include "wow_edit_lookaside_provider.h"
 #include "wow_user_task_lifecycle.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_dialog_context_bindings.h"
@@ -47,7 +46,6 @@ static BOOL wow_dialog_call_scope_enter(wow_dialog_call_scope *scope)
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;
     }
-    if (!wow_edit_lookaside_ready()) return FALSE;
     if (!wow_task_callback_enter(&scope->task)) return FALSE;
     if (!wow_user_borrow_enter(&scope->borrow)) {
         error = GetLastError();

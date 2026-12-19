@@ -13,10 +13,7 @@ __declspec(noreturn) static void unreached(const char *name)
 /* The original dlgmgr object must coexist with the native ownership
  * adapter's distinct symbol. A precomp alias regression fails this link. */
 LRESULT WINAPI wow_native_DefDlgProcA(HWND w, UINT m, WPARAM wp, LPARAM lp) { REJECT(); }
-LOOKASIDE DialogLookaside;
 __declspec(thread) wow_dialog_context *wow_dialog_current;
-NTSTATUS WINAPI InitLookaside(PLOOKASIDE p, DWORD s, DWORD n) { REJECT(); }
-PVOID WINAPI AllocLookasideEntry(PLOOKASIDE p) { REJECT(); }
 BOOL WINAPI wow_edit_FillWindow(HWND p, HWND w, HDC d, HBRUSH b) { REJECT(); }
 DWORD WINAPI wow_edit_control_extent(WORD f) { REJECT(); }
 LONG WINAPI wow_window_client_set_window_long(HWND w, int i, LONG v, BOOL a) { REJECT(); }

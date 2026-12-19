@@ -32,7 +32,6 @@ VOID WINAPI WowOriginalFreeTask(PVOID);
 ATOM WINAPI wow_original_register_class(WNDCLASSA *, DWORD *);
 BOOL WINAPI wow_original_unregister_class(LPCSTR, HINSTANCE);
 BOOL WINAPI wow_original_get_class_info(HINSTANCE, LPCSTR, WNDCLASSA *);
-VOID WINAPI FreeLookasideEntry(PLOOKASIDE, PVOID);
 LONG WINAPI wow_original_default_window_proc(struct tagWND *, UINT, WPARAM, LPARAM, DWORD);
 HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
 void WINAPI wow_original_text_capture(wow_native_text_descriptor *, const struct _LARGE_STRING *);
@@ -68,5 +67,4 @@ void WINAPI SetWindowState(struct tagWND *, UINT);
 void WINAPI ClearWindowState(struct tagWND *, UINT);
 void WINAPI wow_original_change_compat_state(struct tagWND *, BOOL);
 extern const wow_cleanup_provider wow_original_cleanup_provider;
-extern CRITICAL_SECTION gcsLookaside;
 #endif

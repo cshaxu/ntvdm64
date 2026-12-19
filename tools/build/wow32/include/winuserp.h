@@ -171,18 +171,6 @@ typedef enum _MODE {
     MaximumMode
 } MODE;
 
-/* XP retained USER declarations: original tags, pointer-only kernel owners.
- * usergdi.h:555, immstruc.h:99, gre.h:646 and ntosp.h object callouts. */
-typedef struct tagWin32PoolHead *PWin32PoolHead;
-typedef struct _MDEV *PMDEV;
-typedef struct _EJOB *PEJOB;
-typedef struct _PAGED_LOOKASIDE_LIST *PPAGED_LOOKASIDE_LIST;
-typedef struct _WIN32_JOBCALLOUT_PARAMETERS *PKWIN32_JOBCALLOUT_PARAMETERS;
-typedef struct _WIN32_CLOSEMETHOD_PARAMETERS *PKWIN32_CLOSEMETHOD_PARAMETERS;
-typedef struct _WIN32_DELETEMETHOD_PARAMETERS *PKWIN32_DELETEMETHOD_PARAMETERS;
-typedef struct _WIN32_PARSEMETHOD_PARAMETERS *PKWIN32_PARSEMETHOD_PARAMETERS;
-typedef struct _WIN32_OKAYTOCLOSEMETHOD_PARAMETERS *PKWIN32_OKAYTOCLOSEMETHOD_PARAMETERS;
-typedef struct _WIN32_OPENMETHOD_PARAMETERS *PKWIN32_OPENMETHOD_PARAMETERS;
 /* XP wmidata.h:3746-3758; complete by-value device identifier. */
 typedef struct _KEYBOARD_ID_EX {
     ULONG Type;

@@ -1,5 +1,10 @@
 # WOW32 DLL target component
 
+T501 S18 supersedes the historical Edit and dialog lookaside notes below.
+Their host structures use the existing zeroed USER heap allocation path.
+The guest Local16 text buffer and undo records retain their XP owners.
+
+
 T501 S16 supersedes historical DispatchClientMessage references below.
 USER32 dispatches native calls. Only typed guest entries enter the WOW
 callback with their retained window words. The untyped bridge is gone.

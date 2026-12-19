@@ -34,7 +34,6 @@ extern CONST CFNSCSENDMESSAGE gapfnScSendMessage[];
 
 extern CONST WCHAR szNull[];
 
-extern CRITICAL_SECTION gcsLookaside;
 
 extern HDC    ghdcBits2;
 extern HFONT  ghFontSys;

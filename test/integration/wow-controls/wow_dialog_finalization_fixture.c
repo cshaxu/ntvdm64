@@ -33,7 +33,7 @@ static DWORD last_ansi;
 static UINT last_message;
 static unsigned end_calls, native_begins;
 static int end_result;
-static BOOL fail_borrow, fail_worker, fail_ready;
+static BOOL fail_borrow, fail_worker;
 static BOOL native_success, native_raise;
 static BOOL fail_context;
 static BOOL no_client_state, validation_sets_error, validation_rejects_owner;
@@ -76,12 +76,6 @@ BOOL WINAPI wow_dialog_capture_context(wow_dialog_context *context, BOOL font)
 }
 VOID WINAPI wow_dialog_release_context(wow_dialog_context *context)
 { CHECK(!context->server.hMsgFont); }
-BOOL WINAPI wow_edit_lookaside_ready(void)
-{
-    CHECK(!tasks && !borrows);
-    if (fail_ready) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
-    return TRUE;
-}
 wow_window_words_binding *WINAPI wow_window_words_acquire(HWND window)
 {
     if(window!=WINDOW && window!=(HWND)(ULONG_PTR)LOWORD(WINDOW) &&
@@ -195,7 +189,7 @@ static void reset(void)
     runtime.thread = &thread;
     thread.ptdb = &tdb; thread.pClientInfo = &client; thread.TIF_flags = 0;
     owner.thread = &thread;
-    fail_borrow = fail_worker = fail_ready = FALSE;
+    fail_borrow = fail_worker = FALSE;
     native_success = native_raise = FALSE;
     api_raise = FALSE;
     no_client_state = FALSE;
@@ -255,10 +249,6 @@ int main(void)
     }
 
 
-    reset(); fail_ready = TRUE;
-    CHECK(!wow_dialog_window_procA(WINDOW, WM_USER, 17, 29));
-    CHECK(GetLastError() == ERROR_NOT_ENOUGH_MEMORY && !calls && !ensures &&
-        !references && !tasks && !borrows);
     reset(); SetLastError(0x4473);
     CHECK(wow_dialog_finalize_bound(WINDOW));
     CHECK(calls == 1 && GetLastError() == 0x4473);
@@ -270,7 +260,6 @@ int main(void)
     CHECK(!wow_dialog_finalize_bound(WINDOW));
     CHECK(!calls && GetLastError() == ERROR_NOT_ENOUGH_MEMORY);
     reset(); dialog.pdlg = NULL; ClrWF(&dialog.wnd, WFDIALOGWINDOW);
-    fail_ready = TRUE; /* Release needs no new lookaside initialization. */
     SetLastError(0x4473);
     CHECK(wow_dialog_finalize_bound(WINDOW) && !calls);
     CHECK((dialog.wnd.fnid & FNID_CLEANEDUP_BIT) != 0);

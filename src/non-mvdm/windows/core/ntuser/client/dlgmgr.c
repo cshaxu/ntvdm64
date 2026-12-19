@@ -17,7 +17,6 @@
 #define UNICODE_MINUS_SIGN 0x2212
 
 
-LOOKASIDE DialogLookaside;
 
 BOOL ValidateCallback(HANDLE h);
 
@@ -192,7 +191,6 @@ int GetDlgCtrlID(
 BOOL ValidateDialogPwnd(
     PWND pwnd)
 {
-    static BOOL sfInit = TRUE;
     PDLG pdlg;
 
     /*
@@ -215,19 +213,9 @@ BOOL ValidateDialogPwnd(
         return FALSE;
     }
 
-    /*
-     * If the lookaside buffer has not been initialized, do it now.
-     */
     if (!wow_dialog_host_initialize(HW(pwnd)))
         return FALSE;
-    if (sfInit) {
-        if (!NT_SUCCESS(InitLookaside(&DialogLookaside, sizeof(DLG), 2))) {
-            return FALSE;
-        }
-        sfInit = FALSE;
-    }
-
-    if ((pdlg = (PDLG)AllocLookasideEntry(&DialogLookaside)) == NULL) {
+    if ((pdlg = (PDLG)UserLocalAlloc(HEAP_ZERO_MEMORY, sizeof(DLG))) == NULL) {
         return FALSE;
     }
 
@@ -721,7 +709,7 @@ DoCleanup:
             /*
              * Free the dialog memory and mark this as a non-dialog window
              */
-            FreeLookasideEntry(&DialogLookaside, KPVOID_TO_PVOID(PDLG(pwnd)));
+            UserLocalFree(KPVOID_TO_PVOID(PDLG(pwnd)));
             NtUserCallHwndParam(hwnd, 0, SFI_SETDIALOGPOINTER);
             break;
 

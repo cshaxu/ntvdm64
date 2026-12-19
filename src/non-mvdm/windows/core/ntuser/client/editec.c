@@ -14,7 +14,6 @@
 #include "precomp.h"
 #pragma hdrstop
 
-LOOKASIDE EditLookaside;
 
 
 #define umin(a, b)  ((unsigned)(a) < (unsigned)(b) ? (unsigned)(a) : (unsigned)(b))
@@ -2694,10 +2693,18 @@ LRESULT EditWndProcWorker(
 {
     PED ped;
     HWND hwnd = HWq(pwnd);
-    static BOOL fInit = TRUE;
 
     VALIDATECLASSANDSIZE(pwnd, FNID_EDIT);
-    INITCONTROLLOOKASIDE(&EditLookaside, ED, pwnd, 4);
+    if (!*((KPULONG_PTR)(pwnd + 1))) {
+        ped = (PED)UserLocalAlloc(HEAP_ZERO_MEMORY, sizeof(ED));
+        if (!ped) {
+            NtUserSetWindowFNID(hwnd, FNID_CLEANEDUP_BIT);
+            NtUserDestroyWindow(hwnd);
+            return FALSE;
+        }
+        NtUserSetWindowLongPtr(hwnd, 0, (LONG_PTR)ped, FALSE);
+        Lock(&(ped->pwnd), pwnd);
+    }
 
     /*
      * Get the ped for the given window now since we will use it a lot in

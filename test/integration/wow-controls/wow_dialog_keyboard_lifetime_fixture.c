@@ -103,8 +103,6 @@ MONITORINFO *WINAPI wow_dialog_primary_monitor(void)
 { CHECK(FALSE); return NULL; }
 VOID WINAPI wow_native_NotifyWinEvent(DWORD event, HWND w, LONG object, LONG child_id)
 { CHECK(event == EVENT_OBJECT_DEFACTIONCHANGE && w == dialog.head.h && object == OBJID_CLIENT && child_id == 0); }
-void WINAPI FreeLookasideEntry(PLOOKASIDE pool, PVOID value)
-{ (void)pool; (void)value; CHECK(FALSE); }
 BOOL _IsChild(PWND parent, PWND child)
 { return parent == &dialog && (child == &source || child == &target.wnd); }
 PWND _GetChildControl(PWND parent, PWND child)

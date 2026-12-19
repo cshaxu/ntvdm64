@@ -152,16 +152,14 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 #include "compat/include/wow_window_client_state_bindings.h"
 #include "compat/include/wow_edit_entry_bindings.h"
 #include "compat/include/wow_dialog_state_bindings.h"
-#define FreeLookasideEntry WINAPI FreeLookasideEntry
 /* Original USER client declarations inherit /Gz in the product. */
 #define CreateMenuFromResource WINAPI CreateMenuFromResource
 /* The original USER declarations inherit /Gz in production. */
 #define FreeDDEData WINAPI FreeDDEData
-#include "wow_edit_lookaside_bindings.h"
+#include "wow_client_user_env.h"
 #undef FreeDDEData
 /* Native HWND observations below use the public host API. */
 #undef GetWindowPlacement
-#undef FreeLookasideEntry
 #undef CreateMenuFromResource
 #include "wow_user_client_view_layout.h"
 #include "compat/include/wow_default_message_bindings.h"
@@ -176,9 +174,6 @@ static const wow_default_message_provider fixture_default_message_provider = {
     InitMessageTables, wow_default_message_copy, wow_default_message_reset
 };
 #include "../../support/wow_control_entry_fixture_provider.h"
-#include "compat/include/wow_edit_lookaside_provider.h"
-extern CRITICAL_SECTION fixture_gcsLookaside;
-#pragma comment(linker, "/alternatename:_fixture_gcsLookaside=_gcsLookaside")
 #include "compat/include/wow_menu_parser_bindings.h"
 #include "compat/include/wow_edit_conversion_bindings.h"
 #include "wow_user_client_view_layout.h"
@@ -7173,7 +7168,6 @@ int main(int argc, char **argv)
 {
 #ifdef WOW_WINDOW_BORROW_FIXTURE
     if (!wow_menu_parser_bind(CreateMenuFromResource) ||
-            !wow_edit_lookaside_bind(&fixture_gcsLookaside) ||
             !wow_control_entry_bind(&fixture_control_entry_provider) ||
             !wow_edit_conversion_bind(&fixture_edit_conversion_provider) ||
             !wow_dialog_keyboard_bind(&fixture_dialog_keyboard_provider) ||
