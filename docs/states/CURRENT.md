@@ -2,7 +2,28 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T509 S1 is closed. T509 is closed. The queue is empty.
+**Active: M0 T510 S1** - Simplify Compat and non-MVDM, second reduction attempt.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T510 S1, Ordinary. |
+| Admission And Approval | Owner directly admitted T510 after T509. S1 covers baseline and architecture audit only. |
+| Original Owner Request | Eliminate architectural complexity in Compat and non-MVDM and attempt to halve their combined size again. |
+| Candidate Proposal | [T510 plan](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
+| Objective | Trace each service from production callers to providers. Rank removable boundaries and replacements by verified net savings and compatibility cost. |
+| Non-goals | No production changes, new mirror exceptions, guest edits, responsibility transfers for size credit or coverage reductions in S1. |
+| Reference Baseline | b48455a66. B 39575 and C1 54224 physical lines. Combined 93799. Target at most 46899 after replacement costs. |
+| Files And ABI Surface | Read src/compat, src/non-mvdm, consumers, build rules and tests. No ABI changes. |
+| Applicable Rules | Modern host services, XP semantics, mirror closure and census, per-service review thresholds, layered verification. |
+| Verification | Reconcile tracked and working census with T501 and T508. Validate proposed cuts against production call paths, ABI, build bindings and actual test coverage. |
+| Expected Markers | Disjoint line ledger, concrete consumer evidence, alternatives, blocking contracts and verification plan for each proposed change. |
+| Asset Needs | Local source, SDK, prior evidence and existing build receipts. No new media. |
+| Reporting Requirements | Separate measured reduction from projections. Report B and C1 sizes, mirror deltas, net credit and gap. |
+| Stop Conditions | New mirror exception, lost behavior, expansion beyond S1 or a required owner decision. |
+| Exit Criteria | Reviewed baseline, feasibility estimate and prioritized implementation slices with verification costs and open decisions. |
+| Similar-Issue Sweep | Check duplicate state, callbacks, legacy ABI declarations, private USER behavior, generated bindings and displaced code across layers. |
 
 ## T509 Closure Record
 
