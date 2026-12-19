@@ -200,9 +200,14 @@ Owner update 2026-12-10: SPC486 is the default product CPU configuration.
 All Small, Medium and Large five-step deliveries must run every
 in-scope SoftPC/CCPU CPU unit under both SPC386 and SPC486. The common
 verify-audited-unit-checkpoint entry runs the selected default unit suite,
-then the other CPU's CTest and SoftPC/CCPU unit selections. Record separate
-profile receipts and actual worker compile flags; either missing/failed
-profile fails the checkpoint. An environment override cannot omit a profile.
+then replays only the selected x86 worker cases with profile-dependent
+inputs under the other CPU. Include the SPC486-only case on its own CPU.
+Discover, build and run shared CTest registrations once per architecture.
+Run fixed images once each, including both explicit NPX variants. Recheck
+this partition when changing profile inputs or adding a CPU-specific graph.
+Record separate profile receipts and actual worker compile flags. Either
+missing or failed required profile fails the checkpoint. An environment
+override cannot omit a profile.
 Keep an explicit SPC386 preset in a separate cache; do not relabel an existing
 SPC486 object as a SPC386 test. Profile-independent fixture bodies remain
 identified as such; the original worker CPU objects use the selected profile.

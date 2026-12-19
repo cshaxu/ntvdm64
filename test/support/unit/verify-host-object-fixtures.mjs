@@ -1067,8 +1067,8 @@ if (spc486) {
     };
 }
 const family = ['redirector-lifecycle', 'command-redirection', 'redirector-guest-copy', 'redirector-providers'];
-const { Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild } = fixtureOptions(['Suite'],
-    ['OutputRoot', 'BuildRoot', 'Architecture', 'WorkerBuild']);
+const { Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild, CpuPlan } = fixtureOptions(['Suite'],
+    ['OutputRoot', 'BuildRoot', 'Architecture', 'WorkerBuild', 'CpuPlan']);
 const requested = [...new Set(Suite.split(',').map(name =>
     name === 'redirector-capacity' ? 'redirector-guest-copy' : name))];
 const cpuUnits = Suite === 'cpu-units';
@@ -1084,12 +1084,9 @@ const defaultRoot = Suite === 'pm-entry-contract' ? 'build/M0-T422/S2/pm-entry-c
 assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), 'Expected a fresh output root');
 const component = (profile, item) => item.unitComponent ?? profile.unitComponent;
 const productGraph = (profile, arch) => profile.productGraph?.[arch] ?? (profile.worker ? 'worker' : undefined);
-// Include every maintained SoftPC unit, not a hand-picked list of CPU opcodes.
-const selectedUnit = (name, profile, item) => component(profile, item) &&
-    includesOwner(component(profile, item)) && (!cpuUnits ||
-    /ccpu|softpc|x87/.test(name) || [item.source, ...(profile.after ?? []),
-        ...(profile.before?.('x86') ?? [])].some(file => /softpc[.\/]/.test(file ?? '')));
-const names = auditedUnits ? Object.keys(profiles).filter(name => profiles[name].cases.some(item => selectedUnit(name, profiles[name], item)))
+assert.equal(cpuUnits, Boolean(CpuPlan), 'CPU replay requires the primary selection');
+const plan = cpuUnits ? JSON.parse(fs.readFileSync(CpuPlan, 'utf8')) : undefined;
+const names = auditedUnits ? Object.keys(plan ?? profiles)
     : Suite === 'all' ? Object.keys(profiles) : Suite === 'redirector-family' ? family : requested;
 const destination = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
 const rows = [];
@@ -1108,19 +1105,24 @@ function checkFrozen(files) {
 }
 const selections = names.flatMap(name => {
     const entireProfile = profiles[name];
-    const cases = auditedUnits ? entireProfile.cases.filter(item => selectedUnit(name, entireProfile, item)) : entireProfile.cases;
+    const cases = auditedUnits ? entireProfile.cases.filter(item => component(entireProfile, item) &&
+        includesOwner(component(entireProfile, item)) && (!plan || plan[name].includes(item.name ?? item.image))) : entireProfile.cases;
+    if (auditedUnits && !cases.length) return [];
     const profile = {...entireProfile, cases};
     const targets = cases.length === entireProfile.cases.length ? [profile.target ?? name]
-        : cases.map(item => item.image + (profile.worker ? '.exe' : ''));
-    const arches = Architecture ? [Architecture] : profile.arches ?? ['x86'];
+        : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
+    const arches = plan ? ['x86'] : Architecture ? [Architecture] : profile.arches ?? ['x86'];
     return arches.map(arch => ({name, profile, targets, arch, separate: arches.length > 1,
         frozen: hashes((profile.before ?? (() => []))(arch))}));
 });
 if (auditedUnits) {
     timings.selectedCases = selections.flatMap(({name, profile, arch}) => profile.cases.map(item => ({
-        suite: name, case: item.name ?? item.image, component: component(profile, item), architecture: arch
+        suite: name, case: item.name ?? item.image, component: component(profile, item), architecture: arch,
+        workerImage: productGraph(profile, arch) === 'worker' ? item.image : undefined
     })));
     assert(timings.selectedCases.length, 'No audited host units were selected');
+}
+if (Suite === 'audited-units') {
     timings.outsideSelection = Object.entries(profiles).flatMap(([suite, profile]) => profile.cases
         .filter(item => !component(profile, item))
         .map(item => ({suite, case: item.name ?? item.image, kind: item.kind ?? profile.kind})));

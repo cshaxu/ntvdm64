@@ -62,3 +62,19 @@ export function verifyCpuCompileProfile(ninja, profile) {
     assert.equal(/(?:^| )\/DSPC486(?: |$)/.test(owner[1]), profile === 'spc486', 'Wrong actual CPU compile profile');
     return owner[1];
 }
+
+// Only x86 worker images can change when the checkpoint switches CPU.
+// Consume the primary selection, including its layer and case filters.
+export function otherCpuCases(selected, manifest, otherCpu, include486) {
+    const images = new Map(manifest.trim().split(/\r?\n/).map(row => row.split('=')));
+    const plan = {};
+    for (const item of selected) {
+        if (!item.workerImage || item.architecture !== 'x86') continue;
+        const flag = images.get(item.workerImage + '.exe');
+        assert(flag === '0' || flag === '1', 'Unclassified worker image: ' + item.workerImage);
+        if (flag === '1' && item.workerImage !== 'ccpu-spc486')
+            (plan[item.suite ?? item.profile] ??= []).push(item.case);
+    }
+    if (include486 && otherCpu === 'spc486') plan['ccpu-spc486'] = ['ccpu-spc486'];
+    return plan;
+}

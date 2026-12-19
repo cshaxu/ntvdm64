@@ -74,3 +74,6 @@ include(cpu-preprocess.cmake)
 
 include(object-contracts.cmake)
 include(lifecycle-tests.cmake)
+get_property(cpu_images GLOBAL PROPERTY worker_cpu_images)
+list(JOIN cpu_images "\n" cpu_images)
+file(GENERATE OUTPUT "unit-cpu-images.txt" CONTENT "${cpu_images}\n")

@@ -34,6 +34,7 @@ softpc_contract(niddb softpc.new/base/bios MVDM_NIDDB_EXPECT_POINTER_BYTES 8 "" 
 worker_group(softpc-provider-units "gfi-object-contract.exe" "ios-object-contract.exe"
   "keycode-object-contract.exe" "niddb-object-contract.exe" "nls-object-contract.exe"
   "qevnt-object-contract.exe" "umb-object-contract.exe" "vdd-object-contract.exe")
+worker_cpu_dependency("niddb-intercept.obj" "obj/bios/virtual.obj")
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/niddb-intercept.obj"
   COMMAND objcopy --redefine-sym _malloc=_niddb_test_malloc
     --redefine-sym _calloc=_niddb_test_calloc --redefine-sym _free=_niddb_test_free

@@ -785,19 +785,17 @@ async function userDeclarations(out) {
 }
 
 const names = [...Object.keys(profiles), 'wow-user-declarations'];
-const { Suite, OutputRoot, Architecture, Only, Object: ObjectPath } =
-    fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only', 'Object']);
+const { Suite, OutputRoot, Architecture, Only, CpuPlan, Object: ObjectPath } =
+    fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only', 'CpuPlan', 'Object']);
 assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-file-cache');
 const caseKind = (profile, item) => item.testKind ?? profile.testKind;
 const cpuUnits = Suite === 'cpu-units';
-const unitCases = profile => profile.cases.filter(item => caseKind(profile, item) === 'unit' &&
-    includesOwner(item.component ?? profile.component) &&
-    (!cpuUnits || /ccpu|softpc|x87/.test(item.image) ||
-        (profile.frozenInputs ?? []).some(file => /softpc[.\/]/.test(file))));
+assert.equal(cpuUnits, Boolean(CpuPlan), 'CPU replay requires the primary selection');
+const plan = cpuUnits ? JSON.parse(fs.readFileSync(CpuPlan, 'utf8')) : undefined;
 const auditedUnits = Suite === 'audited-units' || cpuUnits;
 assert(!auditedUnits || !Architecture && !Only, 'Audited units require the complete selected architecture matrix');
 const selected = Suite === 'all' ? names : auditedUnits
-    ? Object.keys(profiles).filter(name => unitCases(profiles[name]).length)
+    ? Object.keys(plan ?? profiles)
     : Suite.split(',');
 assert(selected.every(name => names.includes(name)) && new Set(selected).size === selected.length, 'Choose suites from: ' + names.join(', '));
 assert(!Architecture || (selected.every(name => profiles[name]?.architectures?.includes(Architecture))), 'Architecture unsupported by suite');
@@ -810,7 +808,7 @@ if (only) {
 const output = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const start = performance.now();
 const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
-if (auditedUnits) {
+if (Suite === 'audited-units') {
     timings.outsideSelection = Object.entries(profiles).flatMap(([profile, definition]) => definition.cases
         .filter(item => caseKind(definition, item) !== 'unit')
         .map(item => ({profile, case: item.name ?? item.image, kind: caseKind(definition, item)})));
@@ -825,7 +823,11 @@ const selectedCases = [];
 for (const name of selected.filter(name => profiles[name])) {
     const profile = { ...profiles[name] };
     if (auditedUnits) {
-        profile.cases = unitCases(profile);
+        profile.cases = profile.cases.filter(item => caseKind(profile, item) === 'unit' &&
+            includesOwner(item.component ?? profile.component) &&
+            (!plan || plan[name].includes(item.name ?? item.image)));
+        if (!profile.cases.length) continue;
+        if (plan) profile.architectures = ['x86'];
         assert(profile.cases.every(item => item.component ?? profile.component), 'Unit has no component: ' + name);
     }
     if (Architecture) profile.architectures = [Architecture];
@@ -839,7 +841,8 @@ for (const name of selected.filter(name => profiles[name])) {
             targets.push({architecture, graph: buildGraph(profile), target});
         if (auditedUnits) {
             selectedCases.push(...profile.cases.map(item => ({profile: name, case: item.name ?? item.image,
-                architecture, component: item.component ?? profile.component})));
+                architecture, workerImage: buildGraph(profile) === 'worker' ? item.image : undefined,
+                component: item.component ?? profile.component})));
         }
     }
 }
@@ -850,8 +853,8 @@ if (auditedUnits) {
 timings.preparationMs = duration(start);
 try {
     await buildUnitGroups(targets, output, timings.builds);
-    for (const name of selected) {
-        const destination = selected.length > 1 ? path.join(output, name) : output;
+    for (const name of auditedUnits ? runs.keys() : selected) {
+        const destination = (auditedUnits ? runs.size : selected.length) > 1 ? path.join(output, name) : output;
         if (destination !== output) fs.mkdirSync(destination);
         if (name === 'wow-user-declarations') {
             const begin = performance.now();
@@ -873,4 +876,4 @@ try {
     writeJson(path.join(output, 'timings.json'), { ...timings, elapsedMs: duration(start) });
 }
 if (auditedUnits) console.log('PASS ' + timings.cases.length + ' audited native unit runs; ' +
-    timings.outsideSelection.length + ' other cases listed in timings.json');
+    (timings.outsideSelection?.length ?? 0) + ' other cases listed in timings.json');

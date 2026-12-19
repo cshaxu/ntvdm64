@@ -5,7 +5,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { unitComponentCoverage } from './unit-component-coverage.mjs';
-import { unitCpuProfile } from './unit-targets.mjs';
+import { otherCpuCases, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
 
 const start = performance.now();
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
@@ -20,14 +20,12 @@ const allLanes = [
         args: ['--suite', 'audited-units'] },
     { name: 'host-objects', script: 'test/support/unit/verify-host-object-fixtures.mjs', report: 'timings.json',
         args: ['--suite', 'audited-units'] },
-    { name: 'cpu-ctest-' + otherCpu, script: 'test/support/unit/verify-unit-ctest.mjs', report: 'result.json', args: [], cpuProfile: otherCpu },
-    { name: 'cpu-native-' + otherCpu, script: 'test/support/unit/verify-native-contracts.mjs', report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu },
-    { name: 'cpu-host-' + otherCpu, script: 'test/support/unit/verify-host-object-fixtures.mjs', report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu }
+    { primary: 'native-contracts', name: 'cpu-native-' + otherCpu, script: 'test/support/unit/verify-native-contracts.mjs', report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu },
+    { primary: 'host-objects', name: 'cpu-host-' + otherCpu, script: 'test/support/unit/verify-host-object-fixtures.mjs', report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu }
 ];
 const lanes = allLanes.filter(lane => {
     if (lane.name === 'test-support') return scope === 'all';
     if (lane.name === 'addon') return includesOwner('addon');
-    if (lane.name.startsWith('cpu-native-')) return includesOwner('mvdm-host');
     return true;
 });
 const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
@@ -75,11 +73,24 @@ function save() {
     return checkpoint;
 }
 
+const plans = new Map();
+let workerManifest;
 async function runLane(lane) {
     const status = stage.find(item => item.name === lane.name);
     const root = path.join(out, lane.name);
     const executable = process.execPath;
     const args = [path.join(repo, lane.script), ...lane.args, '--output-root', root];
+    if (lane.primary) {
+        const plan = plans.get(lane.primary);
+        if (!Object.keys(plan).length) {
+            status.status = 'passed';
+            status.runs = 0;
+            status.reason = 'No profile-dependent images in this layer';
+            return;
+        }
+        writeJson(root + '.json', plan);
+        args.push('--cpu-plan', root + '.json');
+    }
     const started = performance.now();
     status.status = 'running';
     save();
@@ -95,8 +106,20 @@ async function runLane(lane) {
         assert(report.cases.length && report.cases.every(item => item.passed && item.component && includesOwner(item.component) &&
             architectures.includes(item.architecture) && Number.isFinite(item.elapsedMs)),
         'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
+        if (lane.primary) {
+            const labels = rows => rows.map(item => [item.suite ?? item.profile, item.case]);
+            assert.deepEqual(labels(report.cases), Object.entries(plans.get(lane.primary))
+                .flatMap(([name, entries]) => entries.map(label => [name, label])));
+            assert(report.cases.every(item => item.architecture === 'x86'));
+        } else if (report.selectedCases && hostLanes.some(next => next.primary === lane.name)) {
+            if (!workerManifest && report.selectedCases.some(item => item.workerImage && item.architecture === 'x86')) {
+                workerManifest = fs.readFileSync(path.join(repo, unitProductRoot('x86'), 'worker/unit-cpu-images.txt'), 'utf8');
+            }
+            plans.set(lane.name, otherCpuCases(report.selectedCases, workerManifest ?? '', otherCpu,
+                lane.name === 'host-objects' && includesOwner('mvdm-host')));
+        }
         cases.push(...report.cases.map(item => ({
-            lane: lane.name, cpuProfile: lane.cpuProfile ?? cpuProfile,
+            lane: lane.name, cpuProfile: lane.name === 'ctest' ? 'shared' : lane.cpuProfile ?? cpuProfile,
             ...(lane.name === 'host-objects' && item.suite === 'w9xfat-provider-unit' ? {images: ['W9XFAT.DLL']} : {}),
             ...item
         })));
@@ -108,7 +131,7 @@ async function runLane(lane) {
         status.preparationMs = report.preparationMs + (report.discoveryMs ?? 0);
         status.executionMs = report.executionMs ?? report.elapsedMs - status.buildMs - status.preparationMs;
         status.runs = report.cases.length;
-        status.cpuProfile = lane.cpuProfile ?? cpuProfile;
+        status.cpuProfile = lane.name === 'ctest' ? 'shared' : lane.cpuProfile ?? cpuProfile;
         if (report.cpuInputs) status.cpuInputs = report.cpuInputs;
         status.status = 'passed';
         console.log('PASS ' + lane.name + ' ' + status.runs + ' runs');

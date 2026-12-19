@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {unitCpuProfile, unitProductRoot, verifyCpuCompileProfile} from './unit-targets.mjs';
+import {otherCpuCases, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile} from './unit-targets.mjs';
 
 test('CPU default is SPC486; explicit SPC386 keeps a separate worker tree', () => {
     const previous = process.env.NTVDM_UNIT_CPU_PROFILE;
@@ -28,4 +28,18 @@ test('CPU receipts reject stale opposite-profile objects and missing original CP
     assert.throws(() => verifyCpuCompileProfile(rule(base + ' /DSPC486'), 'spc386'), /Wrong actual/);
     assert.throws(() => verifyCpuCompileProfile(rule('/DSPC486'), 'spc486'), /Missing base/);
     assert.throws(() => verifyCpuCompileProfile('', 'spc486'), /Missing original/);
+});
+
+test('CPU replay follows x86 worker input changes and preserves fixed NPX variants once', () => {
+    const manifest = 'fixed.exe=0\nchanged.exe=1\nccpu-spc486.exe=1\n';
+    const row = (workerImage, label, architecture = 'x86') =>
+        ({profile: 'mixed', workerImage, case: label, architecture});
+    const selected = [row('fixed', 'first'), row('changed', 'second'), row('changed', 'third'),
+        row('changed', 'fourth', 'x64'), row(undefined, 'fixture'), row('ccpu-spc486', 'cpu')];
+    const plan = {mixed: ['second', 'third']};
+    assert.deepEqual(otherCpuCases(selected, manifest, 'spc386', true), plan);
+    assert.deepEqual(otherCpuCases(selected, manifest, 'spc486', true),
+        {...plan, 'ccpu-spc486': ['ccpu-spc486']});
+    assert.deepEqual(otherCpuCases([], manifest, 'spc486', false), {});
+    assert.throws(() => otherCpuCases(selected, '', 'spc386', true), /Unclassified/);
 });
