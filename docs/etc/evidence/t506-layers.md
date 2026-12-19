@@ -178,3 +178,27 @@ Large from B t506s1a passed 826 unit runs and 44 gates,
 including Console-17 and Window-17. Dual publication verified.
 Product / addons / stage / publish / test in seconds: 63s / 30s / 10s / 6s / 574s.
 Package manifest SHA256 cdf1fe1e3f53f119f9255ab16bbc34b951dbfbb9b80adbbac78daa9d8b96332f.
+
+## P2 disposition
+
+Applied the A20 retirement above and dropped both ANSI cached keyboard
+statics in ntcftxt.h. They have no readers or writers in the selected
+subset. Keep the adjacent ANSI display-settings conversion for WOW.
+Source -46 lines of C and headers, two files removed, build list +2/-3,
+one README row and one fixture include removed. Three unused leaf functions
+each had CC 1, no decisions, no cleanup, no allocations and no waits.
+The fixture retains sas.h and the real address-wrap semantics. No live
+call depth changes. No test or expected value removed. No substitute code.
+Across 13 images the file total stayed 5,843,968 bytes. No per-image
+change in file, text, rdata or data sizes. No working-set claim.
+
+Reran inventory-host-mirror-diffs with T504 m2 as the exclusion reference
+at 5a4c5abc1. Zero unresolved. C1 201/980 and C2 2706/7122 unchanged,
+1746 guest files identical. The ntcftxt.h subset still has one charged
+point, two lines. B 411/39575/1722172 unchanged. C1 196/54224/1765132,
+down four lines and 85 bytes from P1. Counts omit README files.
+
+Large from C1 t506p2a passed 607 unit runs and 43 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 49s / 27s / 9s / 6s / 706s.
+Package manifest SHA256 a7ea209db11d592ccd93b7695133aca34dfaf3441b52171f4fa7888ff3de5d2a.

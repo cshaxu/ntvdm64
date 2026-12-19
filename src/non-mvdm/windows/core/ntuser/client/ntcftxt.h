@@ -343,10 +343,6 @@ BOOL UnregisterClass(
     ENDCALL(BOOL);
 }
 
-#ifndef UNICODE
-static HKL  hVKSCachedHKL = 0;
-static UINT uVKSCachedCP  = 0;
-#endif
 #ifdef UNICODE
 FUNCLOG3(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, EnumDisplaySettingsW , LPCTSTR, lpszDeviceName, DWORD, iModeNum, LPDEVMODE, lpDevMode)
 #else

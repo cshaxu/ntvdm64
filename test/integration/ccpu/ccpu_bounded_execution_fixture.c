@@ -6,7 +6,6 @@
 #include <windows.h>
 
 #include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
-#include "ntvdm-exe/softpc/include/mvdm_a20.h"
 #include "compat/include/mvdm_softpc_effective_address.h"
 #include "compat/include/physical_mapping_host.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
