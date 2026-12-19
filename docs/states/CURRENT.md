@@ -9,23 +9,23 @@
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S14, Ordinary. |
-| Admission And Approval | Owner accepted S13 and authorized parallel P1 audit and planning. |
+| Admission And Approval | Owner accepted S13 and approved P2-P7 parallel implementation. |
 | Candidate Proposal | [Build performance](../proposals/proposal-mvdm-native-host-services-001.md). |
 | Original Owner Request | Audit the accepted build and propose detailed optimizations first. |
 | Objective | Reduce measured host build time with correct incremental rebuilds. |
 | Non-goals | No product, mirror, ABI, entry point or coverage changes. |
 | Reference Baseline | 0611139e2 and t501s13j. |
-| Files And ABI Surface | P1 reads tools/build, Ninja graphs, maps and receipts. Docs only. |
+| Files And ABI Surface | Build scripts and evidence. No ABI changes. |
 | Applicable Rules | Layer selection, private caches, Windows 19045 minimum. |
 | Verification | P1 graph and receipt audit. Implementation requires matched trials and scoped Large. |
 | Expected Markers | Wall medians, spread, compiler and cache counts, equivalent outputs. |
 | Asset Needs | CMake and CTest 4.4.1, MSVC, Ninja, x64 and both x86 CPU profiles. |
 | Reporting Requirements | Separate measured facts, hypotheses, costs and rejected changes. |
-| Stop Conditions | Report before edits. Preserve shared cache and dependency correctness. |
+| Stop Conditions | Reject stale outputs. Preserve shared cache and dependency correctness. |
 | Exit Criteria | P1 prioritized plan. S14 requires measured gains, equivalence and Large. |
 | Similar-Issue Sweep | Outer and inner generation, worker copies, other graphs, header fan-out. |
 
-P1 [audit](../etc/evidence/t501-s14.md) complete. Awaiting owner review before P2.
+P1 [audit](../etc/evidence/t501-s14.md) complete. P2-P7 passed t501s14b Large from A, 1039 runs and 44 gates. Awaiting owner review.
 
 ## S13 Closure Record
 

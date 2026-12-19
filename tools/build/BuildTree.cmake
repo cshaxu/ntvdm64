@@ -22,10 +22,6 @@ string(TOLOWER "${_real_binary}" _resolved)
 if(NOT _spelled STREQUAL _resolved)
   message(FATAL_ERROR "Ninja build tree cannot traverse a link/junction")
 endif()
-set(NTVDM_CCACHE_ENV
-  "CCACHE_DIR=${NTVDM_REPO}/build/.ccache"
-  "CCACHE_TEMPDIR=${NTVDM_REPO}/build/.ccache/tmp"
-  "CCACHE_MAXSIZE=5G")
 set(NTVDM_COMPILER_LAUNCHER "")
 if(NTVDM_USE_CCACHE)
   if(NOT NTVDM_CCACHE_EXECUTABLE)
@@ -35,7 +31,11 @@ if(NTVDM_USE_CCACHE)
     message(FATAL_ERROR "Selected ccache does not exist")
   endif()
   file(MAKE_DIRECTORY "${NTVDM_REPO}/build/.ccache/tmp")
-  set(NTVDM_COMPILER_LAUNCHER "${CMAKE_COMMAND};-E;env;${NTVDM_CCACHE_ENV};${NTVDM_CCACHE_EXECUTABLE}")
+  # Command-line settings override inherited cache paths on direct Ninja builds.
+  set(NTVDM_COMPILER_LAUNCHER "${NTVDM_CCACHE_EXECUTABLE}"
+    "cache_dir=${NTVDM_REPO}/build/.ccache"
+    "temporary_dir=${NTVDM_REPO}/build/.ccache/tmp"
+    "max_size=5G")
 endif()
 if(CMAKE_SCRIPT_MODE_FILE)
   file(MAKE_DIRECTORY "${_binary}")

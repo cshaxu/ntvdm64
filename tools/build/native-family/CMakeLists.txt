@@ -43,6 +43,9 @@ if(NOT NTVDM_COMPONENT STREQUAL "monitor")
   include("${CMAKE_CURRENT_LIST_DIR}/../OriginalVdmConfig.cmake")
 endif()
 
+include(../SourceManifest.cmake)
+include("${CMAKE_CURRENT_LIST_DIR}/../ObjectAliases.cmake")
+
 function(family_unit output source flags)
   string(MAKE_C_IDENTIFIER "unit_${output}" unit)
   if(NOT IS_ABSOLUTE "${source}")
@@ -78,21 +81,17 @@ function(family_unit output source flags)
   endif()
   get_filename_component(directory "${CMAKE_BINARY_DIR}/${output}" DIRECTORY)
   file(MAKE_DIRECTORY "${directory}")
-  # Existing fixture and archive interfaces consume these object names.
-  # CMake owns compilation/dependencies; this is only a stable output alias.
-  add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${output}"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "$<TARGET_OBJECTS:${unit}>" "${CMAKE_BINARY_DIR}/${output}"
-    DEPENDS ${unit} "$<TARGET_OBJECTS:${unit}>" VERBATIM)
+  set_property(GLOBAL APPEND PROPERTY ntvdm_objects "${output}")
   set_property(GLOBAL APPEND PROPERTY family_outputs "${output}")
   if(EXISTS "${source}")
-    file(SHA256 "${source}" hash)
-    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${source}")
+    ntvdm_manifest_input("${unit}" "${source}")
     set_property(GLOBAL APPEND PROPERTY family_manifest
-      "{\"path\":\"${source}\",\"sha256\":\"${hash}\",\"object\":\"${output}\"}")
+      "{\"path\":\"${source}\",\"sha256\":\"@hash_${unit}@\",\"object\":\"${output}\"}")
   endif()
 endfunction()
 
 function(family_archive output)
+  ntvdm_object_consumer("${output}" ${ARGN})
   set(inputs)
   foreach(input IN LISTS ARGN)
     list(APPEND inputs "${CMAKE_BINARY_DIR}/${input}")
@@ -104,6 +103,7 @@ function(family_archive output)
 endfunction()
 
 function(family_image output flags)
+  ntvdm_object_consumer("${output}" ${ARGN})
   get_property(outputs GLOBAL PROPERTY family_outputs)
   set(inputs)
   set(dependencies)
@@ -117,7 +117,7 @@ function(family_image output flags)
   separate_arguments(options NATIVE_COMMAND "${flags}")
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${output}"
     COMMAND "${CMAKE_LINKER}" ${options} "/out:${output}" "/map:${output}.map" ${inputs}
-    DEPENDS ${dependencies} VERBATIM)
+    DEPENDS ${dependencies} source-manifest VERBATIM)
   string(MAKE_C_IDENTIFIER "image_${output}" target)
   add_custom_target(${target} DEPENDS "${CMAKE_BINARY_DIR}/${output}")
   set_property(TARGET ${target} PROPERTY FAMILY_LINK_INPUTS "${ARGN}")
@@ -130,8 +130,7 @@ include(diagnostics.cmake)
 include(version-negatives.cmake)
 get_property(manifest GLOBAL PROPERTY family_manifest)
 list(JOIN manifest ",\n" manifest)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/source-manifest.json"
-  CONTENT "{\"architecture\":\"AMD64\",\"scope\":\"${NTVDM_COMPONENT}\",\"sources\":[\n${manifest}\n]}\n" @ONLY)
+ntvdm_manifest("{\"architecture\":\"AMD64\",\"scope\":\"${NTVDM_COMPONENT}\",\"sources\":[\n${manifest}\n]}\n")
 if(NOT NTVDM_VSDEVCMD)
   set(NTVDM_VSDEVCMD "C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/Tools/VsDevCmd.bat")
 endif()

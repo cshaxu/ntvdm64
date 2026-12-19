@@ -467,12 +467,8 @@ set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixtures-%~1"
 cmake "-DFIXTURE_BUILD=%FIXTURE_BUILD%" "-DFIXTURE_TARGET=%TARGET%" -DNTVDM_ARCH=%~1 %SERIAL_OPTION% %MEDIA_OPTION% %REMOTE_OPTION% -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 exit /b %errorlevel%
 :worker
-pushd "%NTVDM_ROOT%"
-if errorlevel 1 exit /b %errorlevel%
-cmake --preset msvc-x86-release-ccache
-set "result=%errorlevel%"
-popd
-if not "%result%"=="0" exit /b %result%
+call :product_graph x86
+if not "%errorlevel%"=="0" exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\worker" --target %TARGET%
 exit /b %errorlevel%
 :worker_existing
@@ -491,12 +487,8 @@ if not exist "%CALLBACK_ROOT%\CMakeCache.txt" exit /b 2
 cmake --build "%CALLBACK_ROOT%" --target %TARGET%
 exit /b %errorlevel%
 :inputtests
-pushd "%NTVDM_ROOT%"
-if errorlevel 1 exit /b %errorlevel%
-cmake --preset msvc-x86-release-ccache
-set "result=%errorlevel%"
-popd
-if not "%result%"=="0" exit /b %result%
+call :product_graph x86
+if not "%errorlevel%"=="0" exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32" --target %TARGET%
 exit /b %errorlevel%
 :guest_tree_copy
@@ -508,12 +500,8 @@ if errorlevel 1 exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\frontend" --target native-vt-fidelity.exe
 exit /b %errorlevel%
 :nativediagnostics
-pushd "%NTVDM_ROOT%"
-if errorlevel 1 exit /b %errorlevel%
-cmake --preset msvc-x64-release-ccache
-set "result=%errorlevel%"
-popd
-if not "%result%"=="0" exit /b %result%
+call :product_graph x64
+if not "%errorlevel%"=="0" exit /b %errorlevel%
 if "%TARGET%"=="version-negatives" cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\service" --target version-negatives
 if "%TARGET%"=="version-negatives" exit /b %errorlevel%
 if "%TARGET%"=="frame-codepage" cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\frontend" --target frame-codepage
@@ -523,12 +511,8 @@ if errorlevel 1 exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\service" --target native-diagnostics
 exit /b %errorlevel%
 :message_native
-pushd "%NTVDM_ROOT%"
-if errorlevel 1 exit /b %errorlevel%
-cmake --preset msvc-%~1-release-ccache
-set "result=%errorlevel%"
-popd
-if not "%result%"=="0" exit /b %result%
+call :product_graph %~1 outer
+if not "%errorlevel%"=="0" exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-%~1-release" --target %TARGET% --parallel 8
 exit /b %errorlevel%
 :lifecycle
@@ -546,3 +530,13 @@ cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\worker" --target %LIFE
 if errorlevel 1 exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32" --target %TARGET%
 exit /b %errorlevel%
+
+:product_graph
+pushd "%NTVDM_ROOT%"
+if errorlevel 1 exit /b %errorlevel%
+cmake -DPRESET=msvc-%~1-release-ccache -P tools/build/ConfigureProduct.cmake
+rem Direct child builds need the parent Ninja regeneration check first.
+if "%errorlevel%"=="0" if not "%~2"=="outer" cmake --build --preset msvc-%~1-release-ccache --target build.ninja
+set "result=%errorlevel%"
+popd
+exit /b %result%

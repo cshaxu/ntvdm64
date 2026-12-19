@@ -92,9 +92,9 @@ if (!cleanupOnly) {
         const file = path.join(tree, 'compiler-command.txt');
         const command = fs.readFileSync(file, 'utf8').replaceAll('\\', '/');
         const root = repo.replaceAll('\\', '/');
-        check(command.includes('CCACHE_DIR=' + root + '/build/.ccache') &&
-            command.includes('CCACHE_TEMPDIR=' + root + '/build/.ccache/tmp') && command.includes('CCACHE_MAXSIZE=5G') &&
-            !command.includes(foreign.replaceAll('\\', '/')), 'native policy fixes cache settings despite caller environment');
+        check(command === `"${executable.replaceAll('\\', '/')}" "cache_dir=${root}/build/.ccache" ` +
+            `"temporary_dir=${root}/build/.ccache/tmp" "max_size=5G" cl.exe`,
+            'direct launcher fixes cache settings despite caller environment');
         const hash = hashFile(file);
         const mtime = fs.statSync(file, { bigint: true }).mtimeNs;
         result = configure(tree, ...enabled);

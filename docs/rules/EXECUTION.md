@@ -833,7 +833,8 @@ their required toolchains. Never count those actions as compiler cache hits.
 
 The real [CMake configuration](../../tools/build/BuildTree.cmake) owns Ninja
 directory validation and compiler-cache routing, including explicit per-
-compile CCACHE_DIR, CCACHE_TEMPDIR and CCACHE_MAXSIZE. Non-cache presets clear
+compile ccache arguments `cache_dir`, `temporary_dir` and `max_size` that
+override caller environment settings. Non-cache presets clear
 old compiler launchers. Direct cmake --build must obey the same routing;
 statistics explicitly select this repository's cache. Existing source-owner
 generators reuse that configuration, not another preset parser or validator.
