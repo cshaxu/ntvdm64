@@ -11,7 +11,7 @@
 | Identifier Mode | M0 T510 S3, Ordinary Mode, main. |
 | Admission And Approval | Owner approved S3 implementation. EDIT moves to S4. |
 | Candidate Proposal | [T510 reduction](../proposals/proposal-compat-non-mvdm-reduction-002.md) |
-| Objective | Reduce redundant builds and setup while preserving variants. Next measure x86 contract batching. |
+| Objective | Reduce redundant builds and setup while preserving variants. Review x64 CTest reuse. |
 | Non-goals | No EDIT work, product changes, reduced test coverage or cache reset. |
 | Reference Baseline | 44677244e, S2 Large t510s2b. Keep the S1 accounting baseline. |
 | Files And ABI Surface | Build graphs and test harnesses. No ABI changes. |
@@ -25,7 +25,7 @@
 | Original Owner Request | Audit all repeated compilation and linking in build and test scripts and address excessive runtime. |
 | Similar-Issue Sweep | Host, addon, guest, helpers, unit, integration, generated inputs, archive and link stages. |
 
-[S3 implementation](../etc/evidence/t510-s3.md#approved-implementation). t510s3a dual release, 1105 units and 44/44 Full.
+[S3](../etc/evidence/t510-s3.md#s3-second-batch-addon-toolchain-reuse). t510s3a Full 44/44. Addon reuse 34/34.
 
 ## S2 Closure Record
 

@@ -5,11 +5,11 @@ import { cmdLine, hashFile, repo, runOwned, writeJson }
     from '../../support/fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from '../observation/guest-archive.mjs';
 
-export async function buildMachine(archive, target, out) {
+export async function buildMachine(archive, target, out, env) {
     const script = path.join(repo, 'test/integration/setup/build-win95-machine-tests.cmd');
     const build = await runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(script, [archive, target])],
-        { stdout: path.join(out, 'build.txt'), stderr: path.join(out, 'build.stderr'), windowsVerbatimArguments: true,
+        { env, stdout: path.join(out, 'build.txt'), stderr: path.join(out, 'build.stderr'), windowsVerbatimArguments: true,
             timeout: 180000 });
     assert.equal(build.exit, 0, 'Machine fixture build failed: ' + path.join(out, 'build.txt'));
     return build;

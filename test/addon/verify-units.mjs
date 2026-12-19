@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson }
+import { buildEnvironment, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson }
     from '../support/fixture-process.mjs';
 import { buildMachine, runMachine } from '../integration/addon/machine.mjs';
+import { prepareUnitBuilds } from '../support/unit/unit-targets.mjs';
 
 const start = performance.now();
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
@@ -17,14 +18,16 @@ assert(fs.existsSync(machineArchive),
     'Provide the pinned Unicorn test SDK at ' + machineArchive + ' or set NTVDM_UNIT_UNICORN_ARCHIVE');
 const preparationMs = Math.round(performance.now() - start);
 const buildStart = performance.now();
-for (const [script, target] of [
-    ['tools/build-addon.cmd', 'all'],
-    ['tools/build/addon/w9xlfn/build.cmd', 'w9xlfn-contract'],
-    ['tools/build/addon/w9xtimer/build.cmd', 'w9xtimer-contract']
+await prepareUnitBuilds(['x64', 'x86']);
+for (const [arch, script, target] of [
+    ['x64', 'tools/build-addon.cmd', 'all'],
+    ['x86', 'tools/build/addon/w9xlfn/build.cmd', 'w9xlfn-contract'],
+    ['x86', 'tools/build/addon/w9xtimer/build.cmd', 'w9xtimer-contract']
 ]) {
     const build = await runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, script), [target])],
-        { stdout: path.join(output, target + '.build.log'), stderr: path.join(output, target + '.build.err'),
+        { env: await buildEnvironment(arch),
+            stdout: path.join(output, target + '.build.log'), stderr: path.join(output, target + '.build.err'),
             windowsVerbatimArguments: true, timeout: 180000 });
     assert.equal(build.exit, 0, 'Addon fixture build failed: ' + target + ' in ' + output);
 }
@@ -88,7 +91,7 @@ const compatBuild = path.join(repo, 'build/.ninja/addon/w9xcore-sys');
 const archive = fs.realpathSync(machineArchive);
 // IOS requests both the shared tester and ios.bin. COMPAT uses the supplied SYS.
 const machineStart = performance.now();
-const build = await buildMachine(archive, 'ios', output);
+const build = await buildMachine(archive, 'ios', output, await buildEnvironment('x64'));
 buildMs += Math.round(performance.now() - machineStart);
 for (const [name, image] of [['compat', 'w9xcore.sys'], ['ios', 'w9xcore.386']]) {
     const started = performance.now();
