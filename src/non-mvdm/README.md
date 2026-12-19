@@ -1,5 +1,11 @@
 # non-mvdm original OpenNT sources
 
+T501 S20 supersedes the historical Netlib packstr and service-array notes.
+The redirector requests one level-2 service record. Translate its Unicode
+name in the local view before the existing RAP conversion. Preserve the
+NetAPI allocation for the original release path.
+
+
 T501 S18 supersedes the historical Edit and dialog lookaside notes below.
 Their host structures use the existing zeroed USER heap allocation path.
 The guest Local16 text buffer and undo records retain their XP owners.

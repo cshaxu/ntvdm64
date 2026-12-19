@@ -309,44 +309,6 @@ typedef struct _ACTIVATION_CONTEXT *PACTIVATION_CONTEXT;
 // end_winnt
 
 
-#if !defined(RC_INVOKED) /* RC complains about long symbols in #ifs */
-#if !defined(ACTIVATION_CONTEXT_BASIC_INFORMATION_DEFINED)
-
-#define ACTIVATION_CONTEXT_BASIC_INFORMATION_DEFINED 1
-
-#endif // !defined(ACTIVATION_CONTEXT_BASIC_INFORMATION_DEFINED)
-#endif
-
-// begin_winnt
-
-//
-// compatibility with old names
-// The new names use "file" consistently.
-//
-
-// end_winnt
-
-
-
-//
-// Macro to enable avoiding calling RtlFindActivationContext* APIs if
-// there is no side-by-side redirection going on in the process
-// at all.
-//
-
-#if NTOS_KERNEL_RUNTIME
-
-//
-//  For kernel mode, this needs to be a real function with probes etc.
-//  since it references the process state (peb/teb).
-//
-
-#else
-
-#endif // NTOS_KERNEL_RUNTIME
-
-
-
 typedef struct _ACTIVATION_CONTEXT_SECTION_KEYED_DATA_ASSEMBLY_METADATA {
     struct _ACTIVATION_CONTEXT_DATA_ASSEMBLY_INFORMATION * Information;
     PVOID SectionBase;

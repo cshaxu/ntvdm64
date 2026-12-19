@@ -101,13 +101,6 @@ typedef struct _PORT_MESSAGE {
 
 // end_ntifs
 
-typedef enum _PORT_INFORMATION_CLASS {
-    PortBasicInformation
-#if DEVL
-,   PortDumpInformation
-#endif
-} PORT_INFORMATION_CLASS;
-
 #ifdef __cplusplus
 }
 #endif

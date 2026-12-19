@@ -37,10 +37,6 @@ Revision History:
 // Declaration of descriptor strings.
 //
 
-STATIC const LPDESC Desc16_service_info_0 = REM16_service_info_0;
-STATIC const LPDESC Desc32_service_info_0 = REM32_service_info_0;
-STATIC const LPDESC Desc16_service_info_1 = REM16_service_info_1;
-STATIC const LPDESC Desc32_service_info_1 = REM32_service_info_1;
 STATIC const LPDESC Desc16_service_info_2 = REM16_service_info_2;
 STATIC const LPDESC Desc32_service_info_2 = REM32_service_info_2;
 
@@ -73,7 +69,8 @@ Return Value:
     PXS_NET_SERVICE_CONTROL parameters = Parameters;
     LPTSTR nativeService = NULL;            // Native parameters
     LPVOID outBuffer = NULL;
-    LPVOID newOutBuffer = NULL;
+    SERVICE_INFO_2 translated;
+    LPVOID newOutBuffer = &translated;
     LPSERVICE_INFO_2 serviceInfo2;
 
     LPBYTE stringLocation = NULL;           // Conversion variables
@@ -120,13 +117,13 @@ Return Value:
             // Convert nt service name to os/2 name
             //
 
-            status = NetpTranslateNamesInServiceArray(
-                                        2,                      // level 2 by def
-                                        outBuffer,
-                                        1,                      // 1 entry
-                                        FALSE,
-                                        &newOutBuffer
-                                        );
+            if ( outBuffer == NULL ) {
+                Header->Status = NERR_InternalError;
+                goto cleanup;
+            }
+            translated = *(LPSERVICE_INFO_2)outBuffer;
+            status = NetpTranslateServiceName( translated.svci2_name, FALSE,
+                                               &translated.svci2_name );
 
             if ( !XsApiSuccess( status )) {
 
@@ -213,7 +210,6 @@ cleanup:
 
         NetpMemoryFree( nativeService );
         NetApiBufferFree( outBuffer );
-        NetApiBufferFree( newOutBuffer );
 
         //
         // Determine return buffer size.

@@ -66,16 +66,6 @@ extern "C" {
 //
 // begin_ntddk begin_wdm begin_nthal begin_ntifs begin_ntndis begin_ntosp begin_winnt
 
-#ifndef _SLIST_HEADER_
-#define _SLIST_HEADER_
-
-#if defined(_WIN64)
-
-#else
-
-#endif
-
-#endif
 
 // end_ntddk end_wdm end_nthal end_ntifs end_ntndis end_ntosp end_winnt
 
@@ -269,99 +259,6 @@ _ReturnAddress (
 
 #endif
 
-#if (defined(_M_AMD64) || defined(_M_IA64)) && !defined(_REALLY_GET_CALLERS_CALLER_)
-
-#else
-
-#endif
-
-// end_ntddk end_nthal end_ntifs end_ntndis
-
-
-//
-// Capture stack context
-//
-
-//
-// Trace database support (User/Kernel mode).
-//
-
-//
-// RTL_TRACE_BLOCK
-//
-
-//
-// RTL_TRACE_HASH_FUNCTION
-//
-
-//
-// RTL_TRACE_DATABASE
-//
-
-//
-// RTL_TRACE_ENUMERATE
-//
-
-//
-// Trace database interfaces
-//
-
-
-
-//
-// Subroutines for dealing with Win32 ATOMs.  Used by kernel mode window
-// manager and user mode implementation of Win32 ATOM API calls in KERNEL32
-//
-
-
-// begin_ntddk begin_wdm begin_nthal
-//
-// Subroutines for dealing with the Registry
-//
-// end_ntddk end_wdm end_nthal
-
-
-// begin_ntddk begin_wdm begin_nthal begin_ntifs
-
-//
-// The following flags specify how the Name field of a RTL_QUERY_REGISTRY_TABLE
-// entry is interpreted.  A NULL name indicates the end of the table.
-//
-
-                                                // table or until next subkey are value
-                                                // names for that subkey to look at.
-
-                                                // this and all following table entries.
-
-                                                // entry.
-
-                                                // value name, just wants a call out, not
-                                                // an enumeration of all values.
-
-                                                // REG_MULTI_SZ into multiple callouts or
-                                                // to prevent the expansion of environment
-                                                // variable values in REG_EXPAND_SZ
-
-                                                // field points to location to store value.
-                                                // For null terminated strings, EntryContext
-                                                // points to UNICODE_STRING structure that
-                                                // that describes maximum size of buffer.
-                                                // If .Buffer field is NULL then a buffer is
-                                                // allocated.
-                                                //
-
-                                                // are queried.
-
-// end_wdm
-
-// begin_wdm
-//
-// The following values for the RelativeTo parameter determine what the
-// Path parameter to RtlQueryRegistryValues is relative to.
-//
-
-// end_ntddk end_wdm end_nthal end_ntifs
-
 //
 //  Some simple Rtl routines for random number and
 //  hexadecimal conversion
@@ -377,32 +274,6 @@ RtlIntegerToChar (
     PSZ String
     );
 
-NTSYSAPI                                            // ntddk ntifs
-NTSTATUS                                            // ntddk ntifs
-NTAPI                                               // ntddk ntifs
-RtlCharToInteger (                                  // ntddk ntifs
-    PCSZ String,                                    // ntddk ntifs
-    ULONG Base,                                     // ntddk ntifs
-    PULONG Value                                    // ntddk ntifs
-    );                                              // ntddk ntifs
-
-// begin_ntosp
-
-//
-//  Some simple Rtl routines for IP address <-> string literal conversion
-//
-
-struct in_addr;
-struct in6_addr;
-
-#ifdef UNICODE
-#else
-#endif // UNICODE
-
-// end_ntosp
-
-// begin_ntddk begin_wdm begin_nthal begin_ntifs
-
 NTSYSAPI
 NTSTATUS
 NTAPI
@@ -411,10 +282,6 @@ RtlIntegerToUnicodeString (
     ULONG Base,
     PUNICODE_STRING String
     );
-
-#ifdef _WIN64
-#else
-#endif
 
 NTSYSAPI
 NTSTATUS
@@ -435,32 +302,6 @@ RtlUnicodeStringToInteger (
 extern BOOLEAN NLS_MB_OEM_CODE_PAGE_TAG; // TRUE -> Multibyte CP, FALSE -> Singlebyte
 
 NTSYSAPI
-VOID
-NTAPI
-RtlInitString(
-    PSTRING DestinationString,
-    PCSZ SourceString
-    );
-
-NTSYSAPI
-VOID
-NTAPI
-RtlInitAnsiString(
-    PANSI_STRING DestinationString,
-    PCSZ SourceString
-    );
-
-NTSYSAPI
-VOID
-NTAPI
-RtlInitUnicodeString(
-    PUNICODE_STRING DestinationString,
-    PCWSTR SourceString
-    );
-
-// end_ntddk end_wdm
-
-NTSYSAPI
 BOOLEAN
 NTAPI
 RtlCreateUnicodeString(
@@ -468,67 +309,12 @@ RtlCreateUnicodeString(
     IN PCWSTR SourceString
     );
 
-// end_ntifs
-
-
-
-
-// begin_ntddk begin_ntifs
-
-// end_ntddk end_ntifs
-
-// begin_ntddk begin_ntifs
-
-// end_ntddk end_ntifs
-
-// begin_ntifs
-
-// begin_ntddk begin_wdm
-//
-// NLS String functions
-//
-
-NTSYSAPI
-NTSTATUS
-NTAPI
-RtlAnsiStringToUnicodeString(
-    PUNICODE_STRING DestinationString,
-    PCANSI_STRING SourceString,
-    BOOLEAN AllocateDestinationString
-    );
-
-// end_ntddk end_wdm end_nthal end_ntifs
-
-// begin_ntddk begin_wdm begin_nthal begin_ntifs begin_ntndis
-
-NTSYSAPI
-NTSTATUS
-NTAPI
-RtlUnicodeStringToAnsiString(
-    PANSI_STRING DestinationString,
-    PCUNICODE_STRING SourceString,
-    BOOLEAN AllocateDestinationString
-    );
-
-// end_ntddk end_wdm end_nthal end_ntifs end_ntndis
-
-// begin_ntifs
-
 NTSYSAPI
 NTSTATUS
 NTAPI
 RtlOemStringToUnicodeString(
     PUNICODE_STRING DestinationString,
     PCOEM_STRING SourceString,
-    BOOLEAN AllocateDestinationString
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
-RtlUnicodeStringToOemString(
-    POEM_STRING DestinationString,
-    PCUNICODE_STRING SourceString,
     BOOLEAN AllocateDestinationString
     );
 
@@ -614,31 +400,6 @@ WCHAR
 NTAPI
 RtlUpcaseUnicodeChar(
     WCHAR SourceCharacter
-    );
-
-// begin_wdm
-
-NTSYSAPI
-VOID
-NTAPI
-RtlFreeUnicodeString(
-    PUNICODE_STRING UnicodeString
-    );
-
-NTSYSAPI
-VOID
-NTAPI
-RtlFreeAnsiString(
-    PANSI_STRING AnsiString
-    );
-
-// end_ntddk end_wdm end_nthal
-
-NTSYSAPI
-VOID
-NTAPI
-RtlFreeOemString(
-    POEM_STRING OemString
     );
 
 // begin_wdm
@@ -729,15 +490,6 @@ RtlMultiByteToUnicodeN(
 NTSYSAPI
 NTSTATUS
 NTAPI
-RtlUnicodeToMultiByteSize(
-    PULONG BytesInMultiByteString,
-    IN PWSTR UnicodeString,
-    ULONG BytesInUnicodeString
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
 RtlUnicodeToMultiByteN(
     PCHAR MultiByteString,
     ULONG MaxBytesInMultiByteString,
@@ -789,22 +541,6 @@ RtlUnicodeToOemN(
 
 // end_ntminiport
 
-#ifndef DEFINE_GUIDEX
-    #define DEFINE_GUIDEX(name) EXTERN_C const CDECL GUID name
-#endif // !defined(DEFINE_GUIDEX)
-
-#ifndef STATICGUIDOF
-    #define STATICGUIDOF(guid) STATIC_##guid
-#endif // !defined(STATICGUIDOF)
-
-#ifndef __IID_ALIGNED__
-    #define __IID_ALIGNED__
-    #ifdef __cplusplus
-    #else // !__cplusplus
-    #endif // !__cplusplus
-#endif // !__IID_ALIGNED__
-
-// end_ntddk end_wdm end_nthal
 
 //
 //  Routine for generating 8.3 names from long names.
@@ -846,15 +582,6 @@ RtlGenerate8dot3Name (
     IN BOOLEAN AllowExtendedCharacters,
     IN OUT PGENERATE_NAME_CONTEXT Context,
     OUT PUNICODE_STRING Name8dot3
-    );
-
-NTSYSAPI
-BOOLEAN
-NTAPI
-RtlIsNameLegalDOS8Dot3 (
-    IN PUNICODE_STRING Name,
-    IN OUT POEM_STRING OemName OPTIONAL,
-    IN OUT PBOOLEAN NameContainsSpaces OPTIONAL
     );
 
 // end_ntifs
@@ -976,92 +703,11 @@ typedef struct _RTL_DRIVE_LETTER_CURDIR {
 
 
 NTSYSAPI
-PVOID
-NTAPI
-RtlPcToFileHeader(
-    PVOID PcValue,
-    PVOID *BaseOfImage
-    );
-
-NTSYSAPI
 PIMAGE_NT_HEADERS
 NTAPI
 RtlImageNtHeader(
     PVOID Base
     );
-
-#if defined(_WIN64)
-#else
-#endif
-
-
-// begin_ntddk begin_wdm begin_nthal begin_ntifs
-//
-// Fast primitives to compare, move, and zero memory
-//
-
-// begin_winnt begin_ntndis
-
-NTSYSAPI
-SIZE_T
-NTAPI
-RtlCompareMemory (
-    const VOID *Source1,
-    const VOID *Source2,
-    SIZE_T Length
-    );
-
-#if defined(_M_AMD64) || defined(_M_IA64)
-
-#define RtlEqualMemory(Source1, Source2, Length) \
-    ((Length) == RtlCompareMemory(Source1, Source2, Length))
-
-NTSYSAPI
-VOID
-(NTAPI
-RtlCopyMemory) (
-   VOID UNALIGNED *Destination,
-   CONST VOID UNALIGNED *Source,
-   SIZE_T Length
-   );
-
-NTSYSAPI
-VOID
-(NTAPI
-RtlMoveMemory) (
-   VOID UNALIGNED *Destination,
-   CONST VOID UNALIGNED *Source,
-   SIZE_T Length
-   );
-
-NTSYSAPI
-VOID
-(NTAPI
-RtlFillMemory) (
-   VOID UNALIGNED *Destination,
-   SIZE_T Length,
-   UCHAR Fill
-   );
-
-NTSYSAPI
-VOID
-(NTAPI
-RtlZeroMemory) (
-   VOID UNALIGNED *Destination,
-   SIZE_T Length
-   );
-
-#else
-
-#define RtlZeroMemory(Destination,Length) memset((Destination),0,(Length))
-
-#endif
-
-// end_ntndis end_winnt
-
-
-// end_ntddk end_wdm end_nthal
-
 
 NTSYSAPI
 VOID
@@ -1079,22 +725,6 @@ RtlFillMemoryUlong (
 //  Debugging support functions.
 //
 
-#if defined(_AMD64_) || defined(_IA64_)
-#include "pshpck16.h"        // CONTEXT is 16-byte aligned on win64
-#endif
-
-//
-// Exception dispatcher's log of recent exceptions
-//
-
-#pragma warning(push)
-#pragma warning(disable:4324)
-
-#pragma warning(pop)
-
-#if defined(_AMD64_) || defined(_IA64_)
-#include "poppack.h"
-#endif
 
 // begin_ntddk begin_wdm begin_nthal begin_ntifs begin_ntndis
 //
@@ -1429,11 +1059,6 @@ RtlTimeFieldsToTime (
 //
 //--
 
-#ifdef _WIN64
-
-#else
-
-#endif
 
 //++
 //
@@ -1865,134 +1490,11 @@ RtlRunDecodeUnicodeString(
 NTSYSAPI
 ULONG
 NTAPI
-RtlNtStatusToDosError (
-   NTSTATUS Status
-   );
-
-NTSYSAPI
-ULONG
-NTAPI
 RtlNtStatusToDosErrorNoTeb (
    NTSTATUS Status
    );
 
 // end_ntifs
-
-// begin_ntddk begin_nthal
-
-//
-// Range list package
-//
-
-// end_ntddk end_nthal
-
-// begin_ntddk begin_nthal
-
-// end_nthal
-
-// begin_wdm
-
-//
-// Byte swap routines.  These are used to convert from little-endian to
-// big-endian and vice-versa.
-//
-
-#if (defined(_M_IX86) && (_MSC_FULL_VER > 13009037)) || ((defined(_M_AMD64) || defined(_M_IA64)) && (_MSC_FULL_VER > 13009175))
-#ifdef __cplusplus
-extern "C" {
-#endif
-unsigned short __cdecl _byteswap_ushort(unsigned short);
-unsigned long  __cdecl _byteswap_ulong (unsigned long);
-unsigned __int64 __cdecl _byteswap_uint64(unsigned __int64);
-#ifdef __cplusplus
-}
-#endif
-#pragma intrinsic(_byteswap_ushort)
-#pragma intrinsic(_byteswap_ulong)
-#pragma intrinsic(_byteswap_uint64)
-
-#else
-
-#endif
-
-// end_wdm
-
-// begin_ntifs
-
-//
-// Routine for converting from a volume device object to a DOS name.
-//
-
-
-// end_ntifs end_ntddk
-
-// begin_ntifs
-
-//
-// Routine for verifying or creating the "System Volume Information"
-// folder on NTFS volumes.
-//
-
-// end_ntifs
-
-// begin_winnt begin_ntddk begin_ntifs
-
-#ifdef UNICODE
-typedef LPOSVERSIONINFOW LPOSVERSIONINFO;
-#else
-typedef LPOSVERSIONINFOA LPOSVERSIONINFO;
-#endif // UNICODE
-
-#ifdef UNICODE
-#else
-#endif // UNICODE
-
-//
-// RtlVerifyVersionInfo() conditions
-//
-
-
-//
-// RtlVerifyVersionInfo() type mask bits
-//
-
-
-//
-// RtlVerifyVersionInfo() os product type values
-//
-
-//
-// dwPlatformId defines:
-//
-
-
-//
-//
-// VerifyVersionInfo() macro to set the condition mask
-//
-// For documentation sakes here's the old version of the macro that got
-// changed to call an API
-// #define VER_SET_CONDITION(_m_,_t_,_c_)  _m_=(_m_|(_c_<<(1<<_t_)))
-//
-
-ULONGLONG
-NTAPI
-VerSetConditionMask(
-        IN  ULONGLONG   ConditionMask,
-        IN  ULONG   TypeMask,
-        IN  UCHAR   Condition
-        );
-//
-// end_winnt
-//
-
-//
-// end_ntddk end_ntifs
-//
-
-//
-// Routines to manipulate boot status data.
-//
 
 #ifdef __cplusplus
 }       // extern "C"

@@ -261,50 +261,6 @@ NtQueryPerformanceCounter (
 
 // end_ntifs end_ntddk
 
-
-//
-// System Information Classes.
-//
-
-//
-// System Information Structures.
-//
-
-// begin_winnt
-// end_winnt
-
-// begin_winnt
-
-// end_winnt
-
-#if DEVL
-
-#if _MSC_VER >= 1200
-#pragma warning(push)
-#endif
-#pragma warning(disable:4201)       // unnamed struct/union
-
-#if _MSC_VER >= 1200
-#pragma warning(pop)
-#else
-#pragma warning( default : 4201 )
-#endif
-
-#endif // DEVL
-
-// begin_winnt
-
-// end_winnt
-
-NTSTATUS
-NTAPI
-NtQuerySystemInformation (
-    IN SYSTEM_INFORMATION_CLASS SystemInformationClass,
-    OUT PVOID SystemInformation,
-    IN ULONG SystemInformationLength,
-    OUT PULONG ReturnLength OPTIONAL
-    );
-
 //
 // SysDbg APIs are available to user-mode processes via
 // NtSystemDebugControl.

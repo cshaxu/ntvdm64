@@ -36,20 +36,6 @@ Notes:
 extern "C" {
 #endif
 
-typedef struct _BROWSER_EMULATED_DOMAIN {
-#ifdef MIDL_PASS
-    [string] wchar_t *DomainName;
-#else
-    LPWSTR DomainName;
-#endif // MIDL_PASS
-#ifdef MIDL_PASS
-    [string] wchar_t *EmulatedServerName;
-#else
-    LPWSTR EmulatedServerName;
-#endif // MIDL_PASS
-    DWORD Role;
-} BROWSER_EMULATED_DOMAIN, *PBROWSER_EMULATED_DOMAIN;
-
 //
 // Function Prototypes - BROWSER
 //

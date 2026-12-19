@@ -654,20 +654,12 @@ typedef struct {
 
 enum _LLC_FRAME_TYPES {                     // Purpose:
     LLC_DIRECT_TRANSMIT         = 0x0000,   // transmit
-    LLC_DIRECT_MAC              = 0x0002,   // receive
     LLC_I_FRAME                 = 0x0004,   // receive & transmit
     LLC_UI_FRAME                = 0x0006,   // receive & transmit
     LLC_XID_COMMAND_POLL        = 0x0008,   // receive & transmit
-    LLC_XID_COMMAND_NOT_POLL    = 0x000A,   // receive & transmit
     LLC_XID_RESPONSE_FINAL      = 0x000C,   // receive & transmit
     LLC_XID_RESPONSE_NOT_FINAL  = 0x000E,   // receive & transmit
-    LLC_TEST_RESPONSE_FINAL     = 0x0010,   // receive & transmit
-    LLC_TEST_RESPONSE_NOT_FINAL = 0x0012,   // receive & transmit
-    LLC_DIRECT_8022             = 0x0014,   // receive (direct station)
     LLC_TEST_COMMAND_POLL       = 0x0016,   // transmit
-    LLC_DIRECT_ETHERNET_TYPE    = 0x0018,   // receive (direct station)
-    LLC_LAST_FRAME_TYPE         = 0x001a,   // reserved
-    LLC_FIRST_ETHERNET_TYPE     = 0x05DD    // transmit (>)
 };
 
 typedef struct {
@@ -723,75 +715,19 @@ typedef enum _LLC_STATUS {
     LLC_STATUS_INVALID_COMMAND              = 0x01,
     LLC_STATUS_DUPLICATE_COMMAND            = 0x02,
     LLC_STATUS_ADAPTER_OPEN                 = 0x03,
-    LLC_STATUS_ADAPTER_CLOSED               = 0x04,
     LLC_STATUS_PARAMETER_MISSING            = 0x05,
     LLC_STATUS_INVALID_OPTION               = 0x06,
     LLC_STATUS_COMMAND_CANCELLED_FAILURE    = 0x07,
-    LLC_STATUS_ACCESS_DENIED                = 0x08,   // not used in Windows/Nt
     LLC_STATUS_ADAPTER_NOT_INITIALIZED      = 0x09,   // not used in Windows/Nt
-    LLC_STATUS_CANCELLED_BY_USER            = 0x0A,
-    LLC_STATUS_COMMAND_CANCELLED_CLOSED     = 0x0B,   // not used in Windows/Nt
-    LLC_STATUS_SUCCESS_NOT_OPEN             = 0x0C,
-    LLC_STATUS_TIMER_ERROR                  = 0x11,
     LLC_STATUS_NO_MEMORY                    = 0x12,
-    LLC_STATUS_INVALID_LOG_ID               = 0x13,   // not used in Windows/Nt
-    LLC_STATUS_LOST_LOG_DATA                = 0x15,
     LLC_STATUS_BUFFER_SIZE_EXCEEDED         = 0x16,
     LLC_STATUS_INVALID_BUFFER_LENGTH        = 0x18,
-    LLC_STATUS_INADEQUATE_BUFFERS           = 0x19,
-    LLC_STATUS_USER_LENGTH_TOO_LARGE        = 0x1A,
     LLC_STATUS_INVALID_PARAMETER_TABLE      = 0x1B,
-    LLC_STATUS_INVALID_POINTER_IN_CCB       = 0x1C,
     LLC_STATUS_INVALID_ADAPTER              = 0x1D,
     LLC_STATUS_LOST_DATA_NO_BUFFERS         = 0x20,
     LLC_STATUS_LOST_DATA_INADEQUATE_SPACE   = 0x21,
-    LLC_STATUS_TRANSMIT_ERROR_FS            = 0x22,
     LLC_STATUS_TRANSMIT_ERROR               = 0x23,
-    LLC_STATUS_UNAUTHORIZED_MAC             = 0x24,   // not used in Windows/Nt
-    LLC_STATUS_MAX_COMMANDS_EXCEEDED        = 0x25,   // not used in Windows/Nt
-    LLC_STATUS_LINK_NOT_TRANSMITTING        = 0x27,
-    LLC_STATUS_INVALID_FRAME_LENGTH         = 0x28,
-    LLC_STATUS_INADEQUATE_RECEIVE           = 0x30,   // not used in Windows/Nt
-    LLC_STATUS_INVALID_NODE_ADDRESS         = 0x32,
-    LLC_STATUS_INVALID_RCV_BUFFER_LENGTH    = 0x33,
-    LLC_STATUS_INVALID_XMIT_BUFFER_LENGTH   = 0x34,
     LLC_STATUS_INVALID_STATION_ID           = 0x40,
-    LLC_STATUS_LINK_PROTOCOL_ERROR          = 0x41,
-    LLC_STATUS_PARMETERS_EXCEEDED_MAX       = 0x42,
-    LLC_STATUS_INVALID_SAP_VALUE            = 0x43,
-    LLC_STATUS_INVALID_ROUTING_INFO         = 0x44,
-    LLC_STATUS_RESOURCES_NOT_AVAILABLE      = 0x46,   // not used in Windows/Nt
-    LLC_STATUS_LINK_STATIONS_OPEN           = 0x47,
-    LLC_STATUS_INCOMPATIBLE_COMMANDS        = 0x4A,
-    LLC_STATUS_OUTSTANDING_COMMANDS         = 0x4C,   // not used in Windows/Nt
-    LLC_STATUS_CONNECT_FAILED               = 0x4D,
-    LLC_STATUS_INVALID_REMOTE_ADDRESS       = 0x4F,
-    LLC_STATUS_CCB_POINTER_FIELD            = 0x50,
-    LLC_STATUS_INVALID_APPLICATION_ID       = 0x52,   // not used in Windows/Nt
-    LLC_STATUS_NO_SYSTEM_PROCESS            = 0x56,   // not used in Windows/Nt
-    LLC_STATUS_INADEQUATE_LINKS             = 0x57,
-    LLC_STATUS_INVALID_PARAMETER_1          = 0x58,
-    LLC_STATUS_DIRECT_STATIONS_NOT_ASSIGNED = 0x5C,
-    LLC_STATUS_DEVICE_DRIVER_NOT_INSTALLED  = 0x5d,
-    LLC_STATUS_ADAPTER_NOT_INSTALLED        = 0x5e,
-    LLC_STATUS_CHAINED_DIFFERENT_ADAPTERS   = 0x5f,
-    LLC_STATUS_INIT_COMMAND_STARTED         = 0x60,
-    LLC_STATUS_TOO_MANY_USERS               = 0x61,   // not used in Windows/Nt
-    LLC_STATUS_CANCELLED_BY_SYSTEM_ACTION   = 0x62,
-    LLC_STATUS_DIR_STATIONS_NOT_AVAILABLE   = 0x63,   // not used in Windows/Nt
-    LLC_STATUS_NO_GDT_SELECTORS             = 0x65,
-    LLC_STATUS_MEMORY_LOCK_FAILED           = 0x69,
-
-    //
-    // New NT DLC specific error codes begin from 0x80
-    // These error codes are for new Windows/Nt DLC apps.
-    //
-
-    LLC_STATUS_INVALID_BUFFER_ADDRESS       = 0x80,
-    LLC_STATUS_BUFFER_ALREADY_RELEASED      = 0x81,
-    LLC_STATUS_BIND_ERROR                   = 0xA0,   // not used in Windows/Nt
-    LLC_STATUS_INVALID_VERSION              = 0xA1,
-    LLC_STATUS_NT_ERROR_STATUS              = 0xA2,
     LLC_STATUS_PENDING                      = 0xFF
 } LLC_STATUS;
 
@@ -808,17 +744,4 @@ typedef enum {
     ACSLAN_STATUS_SYSTEM_STATUS = 5,
     ACSLAN_STATUS_INVALID_COMMAND = 6
 } ACSLAN_STATUS;
-
-//
-// prototypes
-//
-
-ACSLAN_STATUS
-APIENTRY
-AcsLan(
-    IN OUT PLLC_CCB pCcb,
-    OUT PLLC_CCB* ppBadCcb
-    );
-
-
 #endif // _DLCAPI_

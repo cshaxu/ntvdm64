@@ -420,3 +420,40 @@ Large from B t501s19a passed 826 unit runs and 44 gates,
 including Console-17 and Window-17. Dual publication verified.
 Product / addons / stage / publish / test in seconds: 69s / 25s / 9s / 5s / 604s.
 Package manifest SHA256 4262ecd818e955e50a15dbf365509048970e01b0c3b2e96fcee8f2b4b5a73ba6.
+
+## S20 historical service and final orphan review
+
+### Service and header pass
+
+B unchanged at 411 / 39727 / 1729543. C1 201 / 56860 / 1833605 to
+198 / 54811 / 1780837, down 2049 physical and about 971 noncomment
+lines. Cumulative 94538 lines, physical gap 40872. C1 XP census m20
+211 / 1002 to 208 / 993, no unresolved rows. C2 2707 / 7123 and
+guest unchanged. No new external production implementation.
+
+VrNetServiceControl asks for one REM16_service_info_2 result. The
+Unicode SERVICE_INFO_2 was repacked by ANSI translation objects.
+An isolated real XsNetServiceControl and RAP call with only the SCM
+reply supplied by a fixture returned L and RL for SERVER and Ready.
+Using the Unicode translator on a borrowed copy of that single record
+fixed the bytes. Free the original exactly once. Keep aliases, status
+and timeout conversion, segmented descriptor packing, code-page
+conversion and bounds. The permanent netlib-packstr test now exercises
+the actual handler including 87/88 byte limits, service-specific and
+ordinary errors, pending, null and exact-length fields. Retire generic
+array packing, metadata for unreachable levels and unused service files.
+See build/t501cut/rap20 before and after logs and map files.
+
+For DLC and CSR, the x86 DLC size, alignment and XmitBuffer offset
+remain 1060, 4 and 36. CSR_API_MSG is 200/376 with alignment 8,
+CaptureBuffer 24/40 and ApiMessageData 40/64. Independent x86 DLC and
+x86/x64 BaseSrv MSVC comparisons kept instruction bodies. Use existing
+SDK declarations, retain nt_vdd.h and private relative-path ABI.
+BaseSrv task records, VDM command routing, downlevel status translation
+and guest buffers still have consumers. Modern Windows does not own
+the private VDM service state.
+
+Large from C1 t501s20a passed 607 unit runs and 43 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 304s / 26s / 8s / 6s / 667s.
+Package manifest SHA256 5ea2a6d65ca128382a3e50a06b4275cde01256a53b1240bdd5d088a448cb7ba9.

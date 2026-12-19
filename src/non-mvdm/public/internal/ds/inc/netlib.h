@@ -133,15 +133,6 @@ Revision History:
 //     IN DWORD Size            // Byte count
 //     );
 
-BOOL
-NetpCopyStringToBuffer (
-    IN LPWSTR String OPTIONAL,
-    IN DWORD CharacterCount,
-    IN LPBYTE FixedDataEnd,
-    IN OUT LPWSTR *EndOfVariableData,
-    OUT LPWSTR *VariableDataPointer
-    );
-
 //
 // Portable memory allocation routines.  Memory is per-process only.
 //
@@ -157,23 +148,6 @@ VOID
 NetpMemoryFree(
     IN LPVOID Address OPTIONAL
     );
-
-//
-// Random handy macros:
-//
-#define NetpPointerPlusSomeBytes(p,n)                                   \
-                (LPBYTE)  ( ( (LPBYTE) (p)) + (n) )
-
-#define NetpSetOptionalArg(arg, value) \
-    {                         \
-        if ((arg) != NULL) {  \
-            *(arg) = (value); \
-        }                     \
-    }
-
-//
-// Set the optional ParmError parameter
-//
 
 #define UNUSED(x)               { (void) (x); }
 
@@ -199,23 +173,6 @@ typedef struct  _GUID
 //
 // NetService API helpers
 //
-
-// BOOL
-// NetpIsServiceLevelValid(
-//     IN DWORD Level
-//     );
-//
-#define NetpIsServiceLevelValid( Level ) \
-     ( ((Level)==0) || ((Level)==1) || ((Level)==2) )
-
-NET_API_STATUS
-NetpTranslateNamesInServiceArray(
-    IN DWORD Level,
-    IN LPVOID ArrayBase,
-    IN DWORD EntryCount,
-    IN BOOL PreferNewStyle,
-    OUT LPVOID * NewArrayBase
-    );
 
 NET_API_STATUS
 NetpTranslateServiceName(

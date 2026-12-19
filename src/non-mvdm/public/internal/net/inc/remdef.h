@@ -114,10 +114,6 @@ Revision History:
 #define REM16_msg_info_1                "B16BBB16"
 #define REM32_msg_info_1                "zQDz"
 
-#define REM16_service_info_0            "B16"
-#define REM32_service_info_0            "z"
-#define REM16_service_info_1            "B16WDW"
-#define REM32_service_info_1            "zDDD"
 #define REM16_service_info_2            "B16WDWB64QQ"
 #define REM32_service_info_2            "zDDDzDz"
 
@@ -138,9 +134,6 @@ Revision History:
 //
 //====================================================================
 
-#define REMSmb_service_info_0            "B16"
-#define REMSmb_service_info_1            "B16WDW"
-#define REMSmb_service_info_2            "B16WDWB64"
 
 #define REMSmb_wksta_info_0              "WDzzzzBBDWDWWWWWWWWWWWWWWWWWWWzzW"
 #define REMSmb_wksta_info_1              "WDzzzzBBDWDWWWWWWWWWWWWWWWWWWWzzWzzW"

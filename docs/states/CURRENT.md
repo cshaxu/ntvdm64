@@ -2,20 +2,20 @@
 
 ## Current Work
 
-**Active: M0 T501 S19** - Joint Compat and non-MVDM reduction.
+**Active: M0 T501 S20** - Joint Compat and non-MVDM reduction.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S19, Ordinary. |
+| Identifier Mode | M0 T501 S20, Ordinary. |
 | Admission And Approval | Owner authorized continuous execution and strict self-review. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
 | Original Owner Request | Maximize real B+C1 cuts without shifting cost or changing C2. |
-| Objective | Route public dialog navigation through USER32. |
+| Objective | Simplify historical services and reconcile cumulative costs. |
 | Non-goals | No C2, ABI or coverage change. |
-| Reference Baseline | 59992cbfa, S13 census. |
-| Files And ABI Surface | C1 dialogs, B callouts and control fixtures. |
+| Reference Baseline | 0159adbc3, S13 census. |
+| Files And ABI Surface | C1 RAP, public headers, service fixture and final ledger. |
 | Applicable Rules | XP subset, minimum host, layer selection and net costs. |
 | Verification | Profiles, ABI, mirrors, Large from B. |
 | Expected Markers | Live consumers, green gates and verified publication. |
@@ -24,6 +24,10 @@
 | Stop Conditions | Reject unsupported deletions and semantic changes. |
 | Exit Criteria | [Ledger](../etc/evidence/t501-s15-prestudy.md), verified cuts and assigned residual owners. |
 | Similar-Issue Sweep | Both CPU profiles, indirect callers, generators and fixtures. |
+
+## S19 Closure Record
+
+[Evidence](../etc/evidence/t501-s15-prestudy.md). 0159adbc3, Large t501s19a.
 
 ## S18 Closure Record
 

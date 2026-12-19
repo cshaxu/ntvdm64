@@ -30,68 +30,6 @@ Revision History:
 extern "C" {
 #endif
 
-//
-// Process Specific Access Rights
-//
-
-// begin_ntddk begin_wdm begin_ntifs
-// end_ntddk end_wdm end_ntifs
-
-// begin_winnt begin_ntddk begin_wdm begin_ntifs
-// begin_nthal
-
-#if defined(_WIN64)
-
-#define MAXIMUM_PROCESSORS 64
-
-#else
-
-#define MAXIMUM_PROCESSORS 32
-
-#endif
-
-// end_nthal
-
-// end_winnt
-
-//
-// Thread Specific Access Rights
-//
-
-// end_ntddk end_wdm end_ntifs
-// begin_ntddk begin_wdm begin_ntifs
-// end_ntddk end_wdm end_ntifs
-// begin_winnt
-// begin_ntddk begin_wdm begin_ntifs
-
-// end_ntddk end_wdm end_ntifs
-// end_winnt
-
-//
-// Job Object Specific Access Rights
-//
-
-// begin_winnt
-
-// end_winnt
-
-//
-// Process Environment Block
-//
-
-//
-// Handle tag bits for Peb Stdio File Handles
-//
-
-#define GDI_HANDLE_BUFFER_SIZE32  34
-#define GDI_HANDLE_BUFFER_SIZE64  60
-
-#if !defined(_IA64_) && !defined(_AMD64_)
-#define GDI_HANDLE_BUFFER_SIZE      GDI_HANDLE_BUFFER_SIZE32
-#else
-#define GDI_HANDLE_BUFFER_SIZE      GDI_HANDLE_BUFFER_SIZE64
-#endif
-
 // begin_ntddk begin_wdm begin_nthal begin_ntifs
 //
 // ClientId
@@ -101,120 +39,7 @@ typedef CLIENT_ID *PCLIENT_ID;
 
 // end_ntddk end_wdm end_nthal end_ntifs
 
-#if !defined(CLIENT_ID64_DEFINED)
-
-#define CLIENT_ID64_DEFINED
-
-#endif
-
-// begin_nthal begin_ntddk begin_ntifs
-//
-// Thread Environment Block (and portable part of Thread Information Block)
-//
-
-//
-//  NT_TIB - Thread Information Block - Portable part.
-//
-//      This is the subsystem portable part of the Thread Information Block.
-//      It appears as the first part of the TEB for all threads which have
-//      a user mode component.
-//
-// end_nthal end_ntddk end_ntifs
-//      This structure MUST MATCH OS/2 V2.0!
-//
-//      There is another, non-portable part of the TIB which is used
-//      for by subsystems, i.e. Os2Tib for OS/2 threads.  SubSystemTib
-//      points there.
-// begin_nthal begin_ntddk begin_ntifs
-//
-
-// begin_winnt
-
-//
-// 32 and 64 bit specific version for wow64 and the debugger
-//
-
-// end_nthal end_ntddk end_ntifs end_winnt
-
-//
-// Gdi command batching
-//
-
-//
-// Wx86 thread state information
-//
-
-//
-//  TEB - The thread environment block
-//
-
 #define STATIC_UNICODE_BUFFER_LENGTH 261
-
-// begin_winnt
-
-#if !defined(_X86_) && !defined(_IA64_) && !defined(_AMD64_)
-#define WX86
-#endif
-
-// end_winnt
-
-#if defined(WX86)
-#else
-#endif
-
-#if !defined(_X86_) && !defined(_IA64_)
-//
-// Exception Registration structure
-//
-// X86 Call frame record definition, normally defined in nti386.h
-// which is not included on risc.
-//
-
-#endif
-
-
-//
-// The version number of OS2
-//
-
-#define MAJOR_VERSION 30  // Cruiser uses 20 (not 20H)
-#define MINOR_VERSION 00
-
-//
-// Define process debug flags
-//
-
-// begin_ntddk begin_ntifs
-//
-// Process Information Classes
-//
-
-//
-// Thread Information Classes
-//
-
-// end_ntddk end_ntifs
-
-//
-// thread base priority ranges
-//
-// begin_winnt
-// end_winnt
-
-// begin_ntddk begin_ntifs
-//
-// Process Information Structures
-//
-
-//
-// PageFaultHistory Information
-//  NtQueryInformationProcess using ProcessWorkingSetWatch
-//
-
-//
-// Basic Process Information
-//  NtQueryInformationProcess using ProcessBasicInfo
-//
 
 //
 // Process Device Map information
@@ -306,14 +131,6 @@ typedef struct _THREAD_BASIC_INFORMATION {
     LONG BasePriority;
 } THREAD_BASIC_INFORMATION;
 
-#if defined(_AMD64_) || defined(_IA64_)
-#include <pshpck16.h>
-#endif
-
-#if defined(_AMD64_) || defined(_IA64_)
-#include <poppack.h>
-#endif
-
 //
 //
 // Process Object APIs
@@ -332,24 +149,6 @@ NtTerminateProcess(
 
 #define NtCurrentProcess() ( (HANDLE)(LONG_PTR) -1 )  // ntddk wdm ntifs
 
-#if defined(RTL_USE_KERNEL_PEB_RTN) || defined(NTOS_KERNEL_RUNTIME)
-
-#define NtCurrentPeb() (PsGetCurrentProcess ()->Peb)
-
-#endif
-
-// begin_ntddk begin_ntifs
-NTSTATUS
-NTAPI
-NtQueryInformationProcess(
-    IN HANDLE ProcessHandle,
-    IN PROCESSINFOCLASS ProcessInformationClass,
-    OUT PVOID ProcessInformation,
-    IN ULONG ProcessInformationLength,
-    OUT PULONG ReturnLength OPTIONAL
-    );
-// end_ntddk end_ntifs
-
 //
 // Thread Object APIs
 //
@@ -365,21 +164,6 @@ NtOpenThread (
     );
 
 #define NtCurrentThread() ( (HANDLE)(LONG_PTR) -2 )   // ntddk wdm ntifs
-
-
-
-NTSTATUS
-NTAPI
-NtQueryInformationThread(
-    IN HANDLE ThreadHandle,
-    IN THREADINFOCLASS ThreadInformationClass,
-    OUT PVOID ThreadInformation,
-    IN ULONG ThreadInformationLength,
-    OUT PULONG ReturnLength OPTIONAL
-    );
-
-// begin_ntifs
-// end_ntifs
 
 NTSYSCALLAPI
 NTSTATUS

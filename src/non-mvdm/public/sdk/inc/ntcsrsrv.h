@@ -171,32 +171,6 @@ CsrUnlockProcess(
     IN PCSR_PROCESS Process
     );
 
-//
-// WaitFlags
-//
-
-typedef
-BOOLEAN
-(*CSR_WAIT_ROUTINE)(
-    IN PLIST_ENTRY WaitQueue,
-    IN PCSR_THREAD WaitingThread,
-    IN PCSR_API_MSG WaitReplyMessage,
-    IN PVOID WaitParameter,
-    IN PVOID SatisfyParameter1,
-    IN PVOID SatisfyParameter2,
-    IN ULONG WaitFlags
-    );
-
-typedef struct _CSR_WAIT_BLOCK {
-    ULONG Length;
-    LIST_ENTRY Link;
-    LIST_ENTRY UserLink;
-    PVOID WaitParameter;
-    PCSR_THREAD WaitingThread;
-    CSR_WAIT_ROUTINE WaitRoutine;
-    CSR_API_MSG WaitReplyMessage;
-} CSR_WAIT_BLOCK, *PCSR_WAIT_BLOCK;
-
 NTCSRAPI
 BOOLEAN
 NTAPI
