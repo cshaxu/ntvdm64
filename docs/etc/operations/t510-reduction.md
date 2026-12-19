@@ -7,7 +7,7 @@ priority lists. Only [Current](../../states/CURRENT.md) admits work.
 | Stage | Scope | Decision and evidence |
 |---|---|---|
 | S1 | Architecture audit, closed | Fixed the baseline, reviewed T501 and tested native controls in isolation. |
-| S2 | Separate owner insertion | Keep this work and its mirror accounting separate from reduction credit. Record the actual starting tree for S3 without resetting the S1 denominator. |
+| S2 | [x87 status reads](../../proposals/proposal-compat-non-mvdm-reduction-002.md#s2-x87-status-reads) | Limit the mirror exception to PostCheckOUP and CheckOUPForIntel. Keep x87 accounting separate from reduction credit. Record the actual starting tree for S3 without resetting the S1 denominator. |
 | S3 | Native EDIT | Test real Win16 Local16 writes, undo, selection, notifications and reentry before replacing the seven C1 files. Keep a single editing owner. |
 | S4 | Native Dialog | Reuse native controls. Verify child creation, templates with and without fonts, initial focus, guest procedure order, mnemonics and modal cleanup. |
 | S5 | WOW objects, task lifetime and bindings | Recompute private readers after S3 and S4. Retire unused state and interfaces while checking handle reuse, nested callbacks and object lifetime. |

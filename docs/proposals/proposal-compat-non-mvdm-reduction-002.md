@@ -24,8 +24,16 @@ and generated equivalents. Give no credit for moves, reformatting, comment
 removal, hidden build variants or deleting tests. Reconcile measured
 physical change and credited savings separately. Track the C1 mirror
 baseline of 201 points / 980 lines and C2 2709 / 7142 from
-[T508](../etc/evidence/t508-dword.md). Preserve MVDM closure with zero
-additional C2 differences and unchanged guest inputs.
+[T508](../etc/evidence/t508-dword.md). Preserve guest inputs. The only
+approved additional C2 differences are the bounded S2 x87 changes below.
+Account for them separately from the Compat and non-MVDM reduction.
+
+## Owner-approved order
+
+The [S1 audit](../etc/evidence/t510-s1.md) is closed. The x87 exception
+occupies S2. The [remaining sequence](../etc/operations/t510-reduction.md)
+begins with native EDIT at S3. Preserve the S1 baseline and record each
+admission in [Current](../states/CURRENT.md).
 
 ## S1 architecture audit
 
@@ -52,3 +60,24 @@ interfaces can disappear when an intermediate owner is removed.
 
 The reduction is a stretch goal. Preserve working behavior, support
 boundaries and regression coverage. Explain any shortfall with evidence.
+
+## S2 x87 status reads
+
+The owner approved a narrow XP mirror exception following the
+[T502 experiment](../etc/evidence/t502-runtime.md#physical-ram-and-x87)
+and the [T508 delivery model](../etc/evidence/t508-dword.md).
+Use SoftPC c3adc79f81f698238ece7e774653bc595b4d905a as the comparison
+revision under the [source policy](../etc/operations/policy/source-policy.md).
+
+1. Match the two fpu.c changes in PostCheckOUP and CheckOUPForIntel
+   byte for byte where possible. Sample the sticky flags once per result.
+   Check the host flag mapping against the existing MSVC _statusfp path.
+   Retain unrelated exception consumers and avoid cross-operation caching.
+2. Verify overflow and underflow adjustment, precision, pending exceptions,
+   masks, rounding and clearing on SPC386 and SPC486. Carry the T502
+   semantic cases into permanent CPU coverage and exercise real guest
+   floating-point operations. Keep timing out of correctness assertions.
+3. Compare the final hunks with SoftPC, justify every divergence and
+   register the XP point and line deltas. Report physical size, local
+   timing and application measurements separately. Complete layered Large
+   verification and dual publication before closure.
