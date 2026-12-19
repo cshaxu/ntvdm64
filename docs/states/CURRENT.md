@@ -2,35 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T502 S1** - SoftPC runtime performance transfer.
+**Active: M0 T503 S1** - WOW window refresh and publication efficiency.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T502 S1, Ordinary. |
+| Identifier Mode | M0 T503 S1, Ordinary. |
 | Admission And Approval | Owner delegated continuous execution and review. |
-| Candidate Proposal | [Runtime](../proposals/proposal-softpc-runtime-performance-001.md). |
-| Original Owner Request | Continue queued work without increasing MVDM host differences. |
-| Objective | Measure DOS and 95/98/Me, evaluate RAM, x87, fonts and MSVC scope in order. |
-| Non-goals | No new mirror differences, no guest or protocol change. |
-| Reference Baseline | 8c2a55ca0, t501s20b. |
-| Files And ABI Surface | Project-added font provider in nt_graph.c, its coverage and CCPU throughput setup. No ABI change. |
-| Applicable Rules | Source policy, preserved closure and layer-selected delivery. |
-| Verification | Both CPU profiles, paired CPU and wall times, semantic tests, applicable Large. |
-| Expected Markers | Correct workloads, reproducible gains or explicit rejection. |
-| Asset Needs | Existing installed guests copied to short isolated roots. |
-| Reporting Requirements | Treatment, variance, costs, physical sizes and mirror deltas. |
-| Stop Conditions | Reject behavior changes and added C2 differences. |
-| Exit Criteria | All four decisions measured and resulting package verified. |
-| Similar-Issue Sweep | RAM boundaries, x87 status changes, both fonts and DPMI. |
+| Candidate Proposal | [Refresh](../proposals/proposal-wow-window-refresh-001.md). |
+| Original Owner Request | Continue queued work with preserved host closure and all working features. |
+| Objective | Re-evaluate P1–P11, reduce duplicate captures, publication and allocation work. |
+| Non-goals | No new queue, window registry, timer, private protocol or mirror edits. |
+| Reference Baseline | 801d2add7, t502s1a. |
+| Files And ABI Surface | Compat window capture, page domain, USER bindings, fixtures, diagnostic projections. Preserve ABI. |
+| Applicable Rules | WOW minimum-diff governance, source policy, layer-selected delivery. |
+| Verification | Paired real SOL, WINMINE, callback and lifetime fixtures, scoped Large. |
+| Expected Markers | Correct controls, text, parent recovery, stale and destroyed identities rejected. |
+| Asset Needs | Existing WOW apps on isolated physical packages and private desktop. |
+| Reporting Requirements | Reconcile all findings, call counts, CPU, wall, allocation, high-water and source costs. |
+| Stop Conditions | Reject semantic regressions, changes to guest or mirror, moved complexity. |
+| Exit Criteria | Verified reductions with concrete evidence for retained work. |
+| Similar-Issue Sweep | Relations, class identity, titles, menu callbacks, teardown, idle publication. |
 
-## T502 S1 results
+## T502 Closure Record
 
-[Measured decisions](../etc/evidence/t502-runtime.md). P1 and P2 would
-grow the XP mirror and stay isolated. P3 changes only the existing project
-adapter, at constant mirror cost. P4 adds no compiler options. All profiles
-and private workloads passed after the test setup corrections.
+[Closure](../history/m0-t502-closure.md).
 
 ## T501 Closure Record
 
@@ -160,6 +157,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol68, CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
+81475331-FA10-4FCB-862B-81B536C3C140 ([T502 closure](../history/m0-t502-closure.md)).
+Previous T501 package was
 F250E963-AB50-4AB7-A9D6-DABDB877EEF2 ([T501 closure](../history/m0-t501-closure.md)).
 Previous T500 package was
 920317B1-ADE1-4D3A-99C9-9FC5522CED4D ([S23 Large](../etc/evidence/t500-s23.md#p19-verification),

@@ -1,9 +1,13 @@
-# SoftPC runtime performance transfer
+# M0 T502 closure
 
-Queued by owner direction. Only [Current](../states/CURRENT.md) can admit this
-package. Keep host build performance and the broader whole-system review separate.
+[Results and decisions](../etc/evidence/t502-runtime.md), 801d2add7, Large t502s1a.
+Package 81475331-FA10-4FCB-862B-81B536C3C140. No compiler option changes. The two CPU experiments
+remain outside the product to preserve XP closure and the owner's mirror budget.
+The existing project font adapter and tests are the only code changes.
 
-## Scope and order
+## Historical plan
+
+### Scope and order
 
 Use SoftPC revision `48618762` as read-only research evidence. Follow the
 [source policy](../etc/operations/policy/source-policy.md). Keep NTVDM64
@@ -21,7 +25,7 @@ Measure host CPU time and elapsed time separately.
 | 3 | Identical VGA font banks in original_text_video_copy (`2e43c586`) | Gather once and copy the padded bank within the frame when both selectors resolve to the same source. Preserve distinct fonts, glyph and height updates, both output slots and the NTCON protocol. |
 | 4 | Scoped MSVC whole-program optimization experiment (`3ff98873`, GCC evidence) | Check existing compiler coverage and generated code for CPU dispatch, paging and TLB paths before extending /GL and /LTCG. Preserve debugging and DPMI behavior and report build cost. |
 
-## Acceptance
+### Acceptance
 
 Evaluate each change independently on SPC386 and SPC486 where applicable.
 Keep only reproducible gains beyond normal variation. Distinguish routine

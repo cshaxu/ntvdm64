@@ -1,6 +1,6 @@
 # M0 T502 runtime performance
 
-[Plan](../../proposals/proposal-softpc-runtime-performance-001.md).
+[Plan](../../history/m0-t502-closure.md#historical-plan).
 Source baseline 8c2a55ca0. SoftPC 48618762 supplied four research leads,
 not product code or timing evidence. No sibling dependency. Private builds
 used the worker Ninja definitions and existing link order, MSVC x86 Release
