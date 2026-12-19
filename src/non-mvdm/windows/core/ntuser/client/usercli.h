@@ -44,8 +44,6 @@ typedef LRESULT (APIENTRY *CFNSCSENDMESSAGE)(HWND, UINT, WPARAM, LPARAM,
         ULONG_PTR, DWORD, BOOL);
 
 /* Prototype needed by globals.h; used in shutdown logging */
-typedef BOOL (*PFNREPORTEVENT)(HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD,
-        LPCTSTR *, LPVOID);
 
 /***************************************************************************\
 * Typedefs and Macros
@@ -56,9 +54,7 @@ typedef BOOL (*PFNREPORTEVENT)(HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD,
 *
 \***************************************************************************/
 
-#define MIRRORED_HDC(hdc)     (GetLayout(hdc) & LAYOUT_RTL)
 #define MIRRORED_HWND(hwnd)   (GetWindowLong(hwnd, GWL_EXSTYLE) & WS_EX_LAYOUTRTL)
-
 
 #define USERGLOBALUNLOCK(h)             GlobalUnlock((HANDLE)(h))
 #define UserGlobalFree(h)               GlobalFree((HANDLE)(h))
@@ -68,10 +64,6 @@ typedef BOOL (*PFNREPORTEVENT)(HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD,
 #define UserGlobalReAlloc(pmem, cnt, flags) GlobalReAlloc(pmem,cnt,flags)
 #define UserGlobalSize(pmem)                GlobalSize(pmem)
 #define WOWGLOBALFREE(pmem)                 GlobalFree(pmem)
-
-#define RESERVED_MSG_BITS   (0xFFFE0000)
-
-
 
 /*
  * A macro for testing bits in the message bit-arrays.  Messages in the
@@ -89,15 +81,10 @@ typedef BOOL (*PFNREPORTEVENT)(HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD,
             NtUserMessageCall(hwnd, msg, wParam, lParam, xParam, pfn, bAnsi) : \
             gapfnScSendMessage[MessageTable[msg].iFunction](hwnd, msg, wParam, lParam, xParam, pfn, bAnsi))
 
-#define GetWindowProcess(hwnd) NtUserQueryWindow(hwnd, WindowProcess)
-#define GETPROCESSID() (NtCurrentTeb()->ClientId.UniqueProcess)
-#define GETTHREADID()  (NtCurrentTeb()->ClientId.UniqueThread)
-
 /*
  * Macro to mask off uniqueness bits for WOW handles
  */
 #define SAMEWOWHANDLE(h1, h2)  ((BOOL)!(((ULONG_PTR)(h1) ^ (ULONG_PTR)(h2)) & 0xffff))
-#define DIFFWOWHANDLE(h1, h2)  (!SAMEWOWHANDLE(h1, h2))
 
 /*
  * This macro can check to see if a function pointer is a server side
@@ -112,17 +99,8 @@ typedef BOOL (*PFNREPORTEVENT)(HANDLE, WORD, WORD, DWORD, PSID, WORD, DWORD,
  */
 typedef INT_PTR (WINAPI *GENERICPROC)();
 
-#define CALLPROC(p) ((GENERICPROC)p)
-#define PACTCTXT(pwnd) (pwnd ? pwnd->pActCtx : NULL)
-
 extern PFNWOWDLGPROCEX      pfnWowDlgProcEx;
 extern PFNWOWWNDPROCEX      pfnWowWndProcEx;
-
-BOOL UserCallDlgProcCheckWow(PACTIVATION_CONTEXT pActCtx, DLGPROC pfn,
-        HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, PVOID pww, INT_PTR * pret);
-LRESULT UserCallWinProcCheckWow(PACTIVATION_CONTEXT pActCtx, WNDPROC pfn,
-        HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam, PVOID pww, BOOL fEnableLiteHooks);
-
 
 /***************************************************************************\
 * IsMsgOverride
@@ -137,23 +115,9 @@ LRESULT UserCallWinProcCheckWow(PACTIVATION_CONTEXT pActCtx, WNDPROC pfn,
 * 27-Apr-2000  jstall     Created
 \***************************************************************************/
 
-__inline BOOL IsMsgOverride(UINT msg, MSGMASK * pmm)
-{
-    UINT idxMajor = msg / 8;
-    if ((pmm->rgb != NULL) && (idxMajor < pmm->cb)) {
-        return (pmm->rgb[idxMajor] & (1 << (msg & 7)));
-    }
-
-    return FALSE;
-}
-
-
-
 #define RevalidateHwnd(hwnd)    ((PWND)HMValidateHandleNoSecure(hwnd, TYPE_WINDOW))
 
 #define VALIDATEHMENU(hmenu)        ((PMENU)HMValidateHandle(hmenu, TYPE_MENU))
-#define VALIDATEHMONITOR(hmonitor)  ((PMONITOR)HMValidateSharedHandle(hmonitor, TYPE_MONITOR))
-
 
 /*
  * REBASE macros take kernel desktop addresses and convert them into
@@ -250,7 +214,6 @@ PTHREADINFO PtiCurrent(VOID);
 
 #define ISREMOTESESSION()   (NtCurrentPeb()->SessionId != USER_SHARED_DATA->ActiveConsoleId)
 
-
 /*
  * Bitmap related macroes.
  */
@@ -271,7 +234,6 @@ typedef struct _LARGE_IN_STRING {
     PLARGE_UNICODE_STRING pstr;
     BOOL fAllocated;
 } LARGE_IN_STRING, *PLARGE_IN_STRING;
-
 
 /*
  * Lookaside definitions
@@ -362,7 +324,6 @@ typedef struct _TL {
 #define SHCTDOWN   3 /* Shift and control keys down = CTRLDOWN + SHFTDOWN */
 #define NOMODIFY   4 /* Neither shift nor control down */
 
-
 #define CALLWORDBREAKPROC(proc, pText, iStart, cch, iAction)                \
     (IsWOWProc(proc) ?                                                      \
         (* pfnWowEditNextWord)(pText, iStart, cch, iAction, PtrToUlong(proc)) :  \
@@ -444,7 +405,6 @@ typedef struct tagED {
                                 * timer.
                                 */
     UINT    prevKeys;          /* Previous key state for the mouse */
-
 
     UINT     fSingle       : 1; /* Single line edit control? (or multiline) */
     UINT     fMouseDown    : 1; /* Is mouse button down? when moving mouse */
@@ -550,7 +510,6 @@ typedef struct tagEDITWND {
 #endif
 #define FAREAST_CHARSET_BITS   (FS_JISJAPAN | FS_CHINESESIMP | FS_WANSUNG | FS_CHINESETRAD)
 
-
 // Language pack specific context menu IDs
 
 #define ID_CNTX_RTL         0x00008000L
@@ -596,7 +555,6 @@ typedef  struct {
 }  STRIPINFO;
 typedef  STRIPINFO FAR *LPSTRIPINFO;
 
-
 /***************************************************************************\
 *
 * Static Controls
@@ -620,13 +578,11 @@ typedef struct tagSTATWND {
     PSTAT pstat;
 } STATWND, * KPTR_MODIFIER PSTATWND;
 
-
 typedef struct tagCURSORRESOURCE {
     WORD xHotspot;
     WORD yHotspot;
     BITMAPINFOHEADER bih;
 } CURSORRESOURCE, *PCURSORRESOURCE;
-
 
 #define NextWordBoundary(p)     ((PBYTE)(p) + ((ULONG_PTR)(p) & 1))
 #define NextDWordBoundary(p)    ((PBYTE)(p) + ((ULONG_PTR)(-(LONG_PTR)(p)) & 3))
@@ -634,7 +590,6 @@ typedef struct tagCURSORRESOURCE {
 // DDEML stub prototypes
 
 DWORD  Event(PEVENT_PACKET pep);
-PVOID CsValidateInstance(HANDLE hInst);
 
 /***************************************************************************\
 * WOW Prototypes, Typedefs and Defines
@@ -652,7 +607,6 @@ BOOL  APIENTRY _UnlockResource(HANDLE hResData, HINSTANCE hModule);
 #define FINDRESOURCEA(hModule,lpName,lpType)         ((*(pfnFindResourceExA))(hModule, lpType, lpName, 0))
 #define FINDRESOURCEW(hModule,lpName,lpType)         ((*(pfnFindResourceExW))(hModule, lpType, lpName, 0))
 #define FINDRESOURCEEXA(hModule,lpName,lpType,wLang) ((*(pfnFindResourceExA))(hModule, lpType, lpName, wLang))
-#define FINDRESOURCEEXW(hModule,lpName,lpType,wLang) ((*(pfnFindResourceExW))(hModule, lpType, lpName, wLang))
 #define LOADRESOURCE(hModule,hResInfo)               ((*(pfnLoadResource))(hModule, hResInfo))
 #define LOCKRESOURCE(hResData, hModule)              ((*(pfnLockResource))(hResData, hModule))
 #define UNLOCKRESOURCE(hResData, hModule)            ((*(pfnUnlockResource))(hResData, hModule))
@@ -664,13 +618,8 @@ BOOL  APIENTRY _UnlockResource(HANDLE hResData, HINSTANCE hModule);
  * Pointers to unaligned-bits.  These are necessary for handling
  * bitmap-info's loaded from file.
  */
-typedef BITMAPINFO       UNALIGNED *UPBITMAPINFO;
 typedef BITMAPINFOHEADER UNALIGNED *UPBITMAPINFOHEADER;
 typedef BITMAPCOREHEADER UNALIGNED *UPBITMAPCOREHEADER;
-
-#define CCHFILEMAX      MAX_PATH
-
-HANDLE LocalReallocSafe(HANDLE hMem, DWORD dwBytes, DWORD dwFlags, PPED pped);
 
 HLOCAL WINAPI DispatchLocalAlloc(
     UINT uFlags,
@@ -706,15 +655,10 @@ HLOCAL WINAPI DispatchLocalFree(
 #define UserLocalSize(p)    HeapSize(pUserHeap, 0, (LPSTR)(p))
 #define UserLocalLock(p)    (LPSTR)(p)
 #define UserLocalUnlock(p)
-#define UserLocalFlags(p)   0
-#define UserLocalHandle(p)  (HLOCAL)(p)
 
 #ifndef _USERK_
-int  LoadStringOrError(HANDLE, UINT, LPTSTR, int, WORD);
 BOOL RtlCaptureAnsiString(PIN_STRING, LPCSTR, BOOL);
 BOOL RtlCaptureLargeAnsiString(PLARGE_IN_STRING, LPCSTR, BOOL);
-LONG BroadcastSystemMessageWorker(DWORD dwFlags, LPDWORD lpdwRecipients, UINT uiMessage,
-        WPARAM wParam, LPARAM lParam, PBSMINFO pBSMInfo, BOOL fAnsi);
 #endif  // !_USERK_
 
 PWND FASTCALL ValidateHwnd(HWND hwnd);
@@ -774,7 +718,6 @@ LRESULT EcImeRequestHandler(PED, WPARAM, LPARAM);  // NT 5.0
 BOOL HanjaKeyHandler(PED ped);  // Korean Support
 
 void ECInOutReconversionMode(PED ped, BOOL fIn);
-
 
 // ECTabTheTextOut draw codes
 #define ECT_CALC        0
@@ -855,11 +798,7 @@ LRESULT EditWndProc(PWND, UINT, WPARAM, LPARAM);
 
 #define GETAPPVER() GetClientInfo()->dwExpWinVer
 #define THREAD_HKL()      (KHKL_TO_HKL(GetClientInfo()->hKL))
-#define GETCLIENTTHREADINFO()   (CLIENTTHREADINFO *)KPVOID_TO_PVOID(GetClientInfo()->pClientThreadInfo)
 #define CLIENTTHREADINFO(pci)   (CLIENTTHREADINFO *)KPVOID_TO_PVOID((pci)->pClientThreadInfo)
-
-
-UINT HelpMenu(HWND hwnd, PPOINT ppt);
 
 #define ISDELIMETERA(ch) ((ch == ' ') || (ch == '\t'))
 #define ISDELIMETERW(ch) ((ch == L' ') || (ch == L'\t'))
@@ -913,9 +852,6 @@ UINT HelpMenu(HWND hwnd, PPOINT ppt);
 
 #endif  // !_USERK_
 
-
-BOOL InitClientDrawing();
-
 /***************************************************************************\
 * Function Prototypes
 *
@@ -925,74 +861,15 @@ BOOL InitClientDrawing();
 *
 \***************************************************************************/
 
-int InternalScrollWindowEx(HWND hwnd, int dx, int dy, CONST RECT *prcScroll,
-        CONST RECT *prcClip, HRGN hrgnUpdate, LPRECT prcUpdate,
-        UINT dwFlags, DWORD dwTime);
-
-
-
-BOOL   _ClientFreeLibrary(HANDLE hmod);
 LPHLP  HFill(LPCSTR lpszHelp, DWORD ulCommand, ULONG_PTR ulData);
 BOOL SetVideoTimeout(DWORD dwVideoTimeout);
 
 DWORD _GetWindowLong(PWND pwnd, int index, BOOL bAnsi);
 #define _GetWindowLongPtr   _GetWindowLong
-WORD  _GetWindowWord(PWND pwnd, int index);
-
-HWND InternalFindWindowExA(HWND hwndParent, HWND hwndChild, LPCSTR pClassName,
-                          LPCSTR pWindowName, DWORD   dwFlag);
-HWND InternalFindWindowExW(HWND hwndParent, HWND hwndChild, LPCTSTR pClassName,
-                          LPCTSTR pWindowName, DWORD   dwFlag);
-
 
 /*
  * Message thunks.
  */
-#define fnCOPYDATA                      NtUserMessageCall
-#define fnDDEINIT                       NtUserMessageCall
-#define fnDWORD                         NtUserMessageCall
-#define fnNCDESTROY                     NtUserMessageCall
-#define fnDWORDOPTINLPMSG               NtUserMessageCall
-#define fnGETTEXTLENGTHS                NtUserMessageCall
-#define fnGETDBCSTEXTLENGTHS            NtUserMessageCall
-#define fnINLPCREATESTRUCT              NtUserMessageCall
-#define fnINLPCOMPAREITEMSTRUCT         NtUserMessageCall
-#define fnINLPDELETEITEMSTRUCT          NtUserMessageCall
-#define fnINLPDRAWITEMSTRUCT            NtUserMessageCall
-#define fnINLPHELPINFOSTRUCT            NtUserMessageCall
-#define fnINLPHLPSTRUCT                 NtUserMessageCall
-#define fnINLPWINDOWPOS                 NtUserMessageCall
-#define fnINOUTDRAG                     NtUserMessageCall
-#define fnINOUTLPMEASUREITEMSTRUCT      NtUserMessageCall
-#define fnINOUTLPPOINT5                 NtUserMessageCall
-#define fnINOUTLPRECT                   NtUserMessageCall
-#define fnINOUTLPSCROLLINFO             NtUserMessageCall
-#define fnINOUTLPWINDOWPOS              NtUserMessageCall
-#define fnINOUTNCCALCSIZE               NtUserMessageCall
-#define fnINOUTNEXTMENU                 NtUserMessageCall
-#define fnINOUTSTYLECHANGE              NtUserMessageCall
-#define fnOPTOUTLPDWORDOPTOUTLPDWORD    NtUserMessageCall
-#define fnOUTLPRECT                     NtUserMessageCall
-#define fnPOPTINLPUINT                  NtUserMessageCall
-#define fnPOUTLPINT                     NtUserMessageCall
-#define fnSENTDDEMSG                    NtUserMessageCall
-#define fnOUTDWORDINDWORD               NtUserMessageCall
-#define fnINOUTMENUGETOBJECT            NtUserMessageCall
-#define fnINCBOXSTRING                  NtUserMessageCall
-#define fnINCNTOUTSTRING                NtUserMessageCall
-#define fnINCNTOUTSTRINGNULL            NtUserMessageCall
-#define fnINLBOXSTRING                  NtUserMessageCall
-#define fnINLPMDICREATESTRUCT           NtUserMessageCall
-#define fnINSTRING                      NtUserMessageCall
-#define fnINSTRINGNULL                  NtUserMessageCall
-#define fnINWPARAMCHAR                  NtUserMessageCall
-#define fnOUTCBOXSTRING                 NtUserMessageCall
-#define fnOUTLBOXSTRING                 NtUserMessageCall
-#define fnOUTSTRING                     NtUserMessageCall
-#define fnKERNELONLY                    NtUserMessageCall
-#define fnOUTLPCOMBOBOXINFO             NtUserMessageCall
-#define fnOUTLPSCROLLBARINFO            NtUserMessageCall
-
 
 #define MESSAGEPROTO(func) \
 LRESULT CALLBACK fn ## func(                               \
@@ -1010,64 +887,22 @@ MESSAGEPROTO(EMGETSEL);
 MESSAGEPROTO(EMSETSEL);
 MESSAGEPROTO(CBGETEDITSEL);
 
-
 /*
  * clhook.c
  */
 #define IsHooked(pci, fsHook) \
     ((fsHook & (pci->fsHooks | pci->pDeskInfo->fsHooks)) != 0)
 
-LRESULT fnHkINLPCWPSTRUCTW(PWND pwnd, UINT message, WPARAM wParam,
-        LPARAM lParam, ULONG_PTR xParam);
-LRESULT fnHkINLPCWPSTRUCTA(PWND pwnd, UINT message, WPARAM wParam,
-        LPARAM lParam, ULONG_PTR xParam);
-LRESULT fnHkINLPCWPRETSTRUCTW(PWND pwnd, UINT message, WPARAM wParam,
-        LPARAM lParam, ULONG_PTR xParam);
-LRESULT fnHkINLPCWPRETSTRUCTA(PWND pwnd, UINT message, WPARAM wParam,
-        LPARAM lParam, ULONG_PTR xParam);
-LRESULT DispatchHookW(int dw, WPARAM wParam, LPARAM lParam, HOOKPROC pfn);
-LRESULT DispatchHookA(int dw, WPARAM wParam, LPARAM lParam, HOOKPROC pfn);
-
 /*
  * client.c
  */
-LRESULT APIENTRY MenuWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY MenuWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY DesktopWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY DesktopWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ScrollBarWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ScrollBarWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY StaticWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY StaticWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY MDIClientWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY MDIClientWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-INT_PTR APIENTRY MB_DlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-INT_PTR APIENTRY MDIActivateDlgProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-INT_PTR APIENTRY MDIActivateDlgProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY EditWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY EditWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ImeWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ImeWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY RealDefWindowProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY RealDefWindowProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY DispatchDefWindowProcA(PWND pwnd, UINT msg, WPARAM wParam, LPARAM lParam, ULONG_PTR pfn);
-LRESULT APIENTRY DispatchDefWindowProcW(PWND pwnd, UINT msg, WPARAM wParam, LPARAM lParam, ULONG_PTR pfn);
-BOOL    InitUserApiHook(HMODULE hmod, ULONG_PTR offPfnInitUserApiHook);
-BOOL    ClearUserApiHook(HMODULE hmod);
-void    ResetUserApiHook(USERAPIHOOK * puah);
 LRESULT SendMessageWorker(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam, BOOL fAnsi);
-LRESULT SendMessageTimeoutWorker(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam,
-            UINT fuFlags, UINT uTimeout, PULONG_PTR lpdwResult, BOOL fAnsi);
 
-void ClientEmptyClipboard(void);
 VOID GetActiveKeyboardName(LPWSTR lpszName);
-HANDLE OpenKeyboardLayoutFile(LPWSTR lpszKLName, PUINT puFlags, PUINT poffTable, PUINT pKbdInputLocale, OUT OPTIONAL PKBDTABLE_MULTI_INTERNAL pKbdTableMulti);
-VOID LoadPreloadKeyboardLayouts(void);
 void SetWindowState(PWND pwnd, UINT flags);
 void ClearWindowState(PWND pwnd, UINT flags);
-
-HKL LoadKeyboardLayoutWorker(HKL hkl, LPCWSTR lpszKLName, UINT uFlags, BOOL fFailSafe);
-
 
 /*
  * Worker routines called from both the window procs and
@@ -1079,15 +914,9 @@ LRESULT DefWindowProcWorker(PWND pwnd, UINT message, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
 LRESULT RealDefWindowProcWorker(PWND pwnd, UINT message, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
-LRESULT StaticWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
-        LPARAM lParam, DWORD fAnsi);
-LRESULT MDIClientWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
-        LPARAM lParam, DWORD fAnsi);
 LRESULT EditWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
 LRESULT DefDlgProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
-        LPARAM lParam, DWORD fAnsi);
-LRESULT ImeWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
 
 /*
@@ -1102,40 +931,10 @@ LONG _SetWindowLong(
 
 #define _SetWindowLongPtr   _SetWindowLong
 
-BOOL _PeekMessage(
-    LPMSG pmsg,
-    HWND hwnd,
-    UINT wMsgFilterMin,
-    UINT wMsgFilterMax,
-    UINT wRemoveMsg,
-    BOOL bAnsi);
-
 BOOL _DefSetText(
     HWND hwnd,
     LPCWSTR pstr,
     BOOL bAnsi);
-
-HCURSOR _GetCursorFrameInfo(
-    HCURSOR hcur,
-    LPWSTR id,
-    int iFrame,
-    LPDWORD pjifRate,
-    LPINT pccur);
-
-HWND _CreateWindowEx(
-    DWORD dwExStyle,
-    LPCTSTR pClassName,
-    LPCTSTR pWindowName,
-    DWORD dwStyle,
-    int x,
-    int y,
-    int nWidth,
-    int nHeight,
-    HWND hwndParent,
-    HMENU hmenu,
-    HANDLE hModule,
-    LPVOID pParam,
-    DWORD dwFlags);
 
 HWND VerNtUserCreateWindowEx(
     IN DWORD dwExStyle,
@@ -1152,40 +951,6 @@ HWND VerNtUserCreateWindowEx(
     IN LPVOID pParam,
     IN DWORD dwFlags);
 
-HKL _LoadKeyboardLayoutEx(
-    HANDLE hFile,
-    UINT offTable,
-    PKBDTABLE_MULTI_INTERNAL pKbdTableMulti,
-    HKL hkl,
-    LPCWSTR pwszKL,
-    UINT KbdInputLocale,
-    UINT Flags);
-
-BOOL _SetCursorIconData(
-    HCURSOR hCursor,
-    PCURSORDATA pcur);
-
-HCURSOR FindExistingCursorIcon(
-    LPWSTR      pszModName,
-    LPCWSTR     pszResName,
-    PCURSORFIND pcfSearch);
-
-HANDLE CreateLocalMemHandle(
-    HANDLE hMem);
-
-HANDLE ConvertMemHandle(
-    HANDLE hMem,
-    UINT cbNULL);
-
-HHOOK _SetWindowsHookEx(
-    HANDLE hmod,
-    LPTSTR pszLib,
-    DWORD idThread,
-    int nFilterType,
-    PROC pfnFilterProc,
-    DWORD dwFlags);
-
-
 /*
  * classc.c
  */
@@ -1194,13 +959,6 @@ ULONG_PTR _GetClassData(
     PWND pwnd,
     int index,
     BOOL bAnsi);
-
-DWORD _GetClassLong(
-    PWND pwnd,
-    int index,
-    BOOL bAnsi);
-
-#define _GetClassLongPtr    _GetClassLong
 
 /*
  * clenum.c
@@ -1226,14 +984,6 @@ ATOM RegisterClassExWOWW(
     LPDWORD pdwWOWstuff,
     WORD fnid,
     DWORD dwFlags);
-
-void CopyLogFontAtoW(
-    PLOGFONTW pdest,
-    PLOGFONTA psrc);
-
-void CopyLogFontWtoA(
-    PLOGFONTA pdest,
-    PLOGFONTW psrc);
 
 /*
  * dlgmgrc.c
@@ -1279,27 +1029,17 @@ BOOL PaintRect(
     LPRECT lprc);
 
 #define NtUserReleaseDC(hwnd,hdc)  NtUserCallOneParam((ULONG_PTR)(hdc), SFI__RELEASEDC)
-#define NtUserArrangeIconicWindows(hwnd)  (UINT)NtUserCallHwndLock((hwnd), SFI_XXXARRANGEICONICWINDOWS)
-#define NtUserBeginDeferWindowPos(nNumWindows) (HANDLE)NtUserCallOneParam((nNumWindows),SFI__BEGINDEFERWINDOWPOS)
 #define NtUserCreateMenu()   (HMENU)NtUserCallNoParam(SFI__CREATEMENU)
 #define NtUserDestroyCaret() (BOOL)NtUserCallNoParam(SFI_ZZZDESTROYCARET)
 #define NtUserEnableWindow(hwnd, bEnable) (BOOL)NtUserCallHwndParamLock((hwnd), (bEnable),SFI_XXXENABLEWINDOW)
-#define NtUserGetMessagePos() (DWORD)NtUserCallNoParam(SFI__GETMESSAGEPOS)
 #define NtUserKillSystemTimer(hwnd,nIDEvent)  (BOOL)NtUserCallHwndParam((hwnd), (nIDEvent), SFI__KILLSYSTEMTIMER)
 #define NtUserMessageBeep(wType)  (BOOL)NtUserCallOneParam((wType), SFI_XXXMESSAGEBEEP)
 #define NtUserSetWindowContextHelpId(hwnd,id) (BOOL)NtUserCallHwndParam((hwnd), (id), SFI__SETWINDOWCONTEXTHELPID)
-#define NtUserGetWindowContextHelpId(hwnd)   (BOOL)NtUserCallHwnd((hwnd), SFI__GETWINDOWCONTEXTHELPID)
-#define NtUserRedrawFrame(hwnd)   NtUserCallHwndLock((hwnd), SFI_XXXREDRAWFRAME)
-#define NtUserRedrawFrameAndHook(hwnd)  NtUserCallHwndLock((hwnd), SFI_XXXREDRAWFRAMEANDHOOK)
-#define NtUserRedrawTitle(hwnd, wFlags)  NtUserCallHwndParamLock((hwnd), (wFlags), SFI_XXXREDRAWTITLE)
 #define NtUserReleaseCapture()  (BOOL)NtUserCallNoParam(SFI_XXXRELEASECAPTURE)
 #define NtUserSetCaretPos(X,Y)  (BOOL)NtUserCallTwoParam((DWORD)(X), (DWORD)(Y), SFI_ZZZSETCARETPOS)
 #define NtUserSetCursorPos(X, Y)  (BOOL)NtUserCallTwoParam((X), (Y), SFI_ZZZSETCURSORPOS)
 #define NtUserSetForegroundWindow(hwnd)  (BOOL)NtUserCallHwndLock((hwnd), SFI_XXXSTUBSETFOREGROUNDWINDOW)
-#define NtUserSetSysMenu(hwnd)  NtUserCallHwndLock((hwnd), SFI_XXXSETSYSMENU)
-#define NtUserSetVisible(hwnd,fSet)  NtUserCallHwndParam((hwnd), (fSet), SFI_SETVISIBLE)
 #define NtUserShowCursor(bShow)   (int)NtUserCallOneParam((bShow), SFI_ZZZSHOWCURSOR)
-#define NtUserUpdateClientRect(hwnd) NtUserCallHwndLock((hwnd), SFI_XXXUPDATECLIENTRECT)
 
 #define CreateCaret         NtUserCreateCaret
 #define FillWindow          NtUserFillWindow
@@ -1308,7 +1048,6 @@ BOOL PaintRect(
 #define GetDCEx             NtUserGetDCEx
 #define GetWindowPlacement  NtUserGetWindowPlacement
 #define RedrawWindow        NtUserRedrawWindow
-
 
 /*
  * dmmnem.c
@@ -1322,22 +1061,6 @@ int FindMnemChar(
 /*
  * clres.c
  */
-HICON WowServerLoadCreateCursorIcon(
-    HANDLE hmod,
-    LPTSTR lpModName,
-    DWORD dwExpWinVer,
-    LPCTSTR lpName,
-    DWORD cb,
-    PVOID pcr,
-    LPTSTR lpType,
-    BOOL fClient);
-
-HANDLE InternalCopyImage(
-    HANDLE hImage,
-    UINT IMAGE_flag,
-    int cxNew,
-    int cyNew,
-    UINT LR_flags);
 
 HMENU CreateMenuFromResource(
     LPBYTE);
@@ -1345,9 +1068,6 @@ HMENU CreateMenuFromResource(
 /*
  * acons.c
  */
-#define BFT_ICON    0x4349  //  'IC'
-#define BFT_BITMAP  0x4D42  //  'BM'
-#define BFT_CURSOR  0x5450  //  'PT'
 
 typedef struct _FILEINFO {
     LPBYTE  pFileMap;
@@ -1355,14 +1075,6 @@ typedef struct _FILEINFO {
     LPBYTE  pFileEnd;
     LPCWSTR pszName;
 } FILEINFO, *PFILEINFO;
-
-HANDLE LoadCursorIconFromFileMap(
-    IN PFILEINFO   pfi,
-    IN OUT LPWSTR *prt,
-    IN DWORD       cxDesired,
-    IN DWORD       cyDesired,
-    IN DWORD       LR_flags,
-    OUT LPBOOL     pfAni);
 
 DWORD GetIcoCurWidth(
     DWORD cxOrg,
@@ -1379,32 +1091,12 @@ DWORD GetIcoCurHeight(
 DWORD GetIcoCurBpp(
     UINT LR_flags);
 
-HICON LoadIcoCur(
-    HINSTANCE hmod,
-    LPCWSTR   lpName,
-    LPWSTR    type,
-    DWORD     cxDesired,
-    DWORD     cyDesired,
-    UINT      LR_flags);
-
-HANDLE ObjectFromDIBResource(
-    HINSTANCE hmod,
-    LPCWSTR   lpName,
-    LPWSTR    type,
-    DWORD     cxDesired,
-    DWORD     cyDesired,
-    UINT      LR_flags);
-
 HANDLE RtlLoadObjectFromDIBFile(
     LPCWSTR lpszName,
     LPWSTR  type,
     DWORD   cxDesired,
     DWORD   cyDesired,
     UINT    LR_flags);
-
-HCURSOR LoadCursorOrIconFromFile(
-    LPCWSTR pszFilename,
-    BOOL    fIcon);
 
 HBITMAP ConvertDIBBitmap(
     UPBITMAPINFOHEADER lpbih,
@@ -1423,7 +1115,6 @@ HICON ConvertDIBIcon(
     DWORD              cyNew,
     UINT               LR_flags);
 
-
 /*
  * OFFSET for different DPI resources.
  * This allows us to take a resource number and "map" to an actual resource
@@ -1433,15 +1124,11 @@ HICON ConvertDIBIcon(
 #define OFFSET_SCALE_DPI 000
 #define OFFSET_96_DPI    100
 #define OFFSET_120_DPI   200
-#define OFFSET_160_DPI   300
 
 /*
  * defines the highest resource number so we can do math on the resource
  * number.
  */
-
-#define MAX_RESOURCE_INDEX 32768
-
 
 /***************************************************************************\
 *
@@ -1461,7 +1148,6 @@ INT_PTR     InternalDialogBox(HANDLE hmod,
 
 PWND        _FindDlgItem(PWND pwndParent, DWORD id);
 PWND        _GetDlgItem(PWND, int);
-long        _GetDialogBaseUnits(VOID);
 PWND        GetParentDialog(PWND pwndDialog);
 VOID        xxxRemoveDefaultButton(PWND pwndDlg, PWND pwndStart);
 VOID        xxxCheckDefPushButton(PWND pwndDlg, HWND hwndOldFocus, HWND hwndNewFocus);
@@ -1483,24 +1169,18 @@ UINT        GetACPCharSet();
 *
 \***************************************************************************/
 // cltxt.h
-BOOL GetMenuItemInfoInternalW(HMENU hMenu, UINT uID, BOOL fByPosition, LPMENUITEMINFOW lpmii);
 
-#define MENUAPI_INSERT  0
 #define MENUAPI_GET     1
-#define MENUAPI_SET     2
 
 // clmenu.c
 BOOL ValidateMENUITEMINFO(LPMENUITEMINFOW lpmiiIn, LPMENUITEMINFOW lpmii, DWORD dwAPICode);
 BOOL ValidateMENUINFO(LPCMENUINFO lpmi, DWORD dwAPICode);
-
 
 // ntstubs.c
 BOOL ThunkedMenuItemInfo(HMENU hMenu, UINT  nPosition, BOOL fByPosition,
                             BOOL fInsert, LPMENUITEMINFOW lpmii, BOOL fAnsi);
 
 // menuc.c
-void SetMenuItemInfoStruct(HMENU hMenu, UINT wFlags, UINT_PTR wIDNew, LPWSTR pwszNew,
-                              LPMENUITEMINFOW pmii);
 
 /***************************************************************************\
 *
@@ -1508,12 +1188,9 @@ void SetMenuItemInfoStruct(HMENU hMenu, UINT wFlags, UINT_PTR wIDNew, LPWSTR pws
 *
 \***************************************************************************/
 
-
 #define WINDOWLIST_PROP_NAME    TEXT("SysBW")
-#define MSGBOX_CALLBACK         TEXT("SysMB")
 
 /* Unicode Right-To-Left mark unicode code point. Look in msgbox.c for more info */
-#define UNICODE_RLM             0x200f
 
 /***************************************************************************\
 *
@@ -1522,65 +1199,21 @@ void SetMenuItemInfoStruct(HMENU hMenu, UINT wFlags, UINT_PTR wIDNew, LPWSTR pws
 \***************************************************************************/
 
 /* maximum number of MDI children windows listed in "Window" menu */
-#define MAXITEMS         10
 
 /*
  * MDI typedefs
  */
-typedef struct tagSHORTCREATE {
-    int         cy;
-    int         cx;
-    int         y;
-    int         x;
-    LONG        style;
-    HMENU       hMenu;
-} SHORTCREATE, *PSHORTCREATE;
-
-typedef struct tagMDIACTIVATEPOS {
-    int     cx;
-    int     cy;
-    int     cxMin;
-    int     cyMin;
-} MDIACTIVATEPOS, *PMDIACTIVATEPOS;
-
-BOOL CreateMDIChild(PSHORTCREATE pcs, LPMDICREATESTRUCT pmcs, DWORD dwExpWinVerAndFlags, HMENU *phSysMenu, PWND pwndParent);
-BOOL MDICompleteChildCreation(HWND hwndChild, HMENU hSysMenu, BOOL fVisible, BOOL fDisabled);
 
 /*
  * MDI defines
  */
-#define WS_MDISTYLE     (WS_CHILD | WS_CLIPSIBLINGS | WS_SYSMENU|WS_CAPTION|WS_THICKFRAME|WS_MAXIMIZEBOX|WS_MINIMIZEBOX)
-#define WS_MDICOMMANDS  (WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX)
-#define WS_MDIALLOWED   (WS_MINIMIZE | WS_MAXIMIZE | WS_CLIPCHILDREN | WS_DISABLED | WS_HSCROLL | WS_VSCROLL | 0x0000FFFFL)
 
-#define HAS_SBVERT      0x0100
-#define HAS_SBHORZ      0x0200
-#define OTHERMAXING     0x0400
-#define CALCSCROLL      0x0800
-
-#define SCROLLSUPPRESS  0x0003
-#define SCROLLCOUNT     0x00FF
-
-#define CKIDS(pmdi)     (pmdi->cKids)
-#define MAXED(pmdi)     (pmdi->hwndMaxedChild)
 #define ACTIVE(pmdi)    (pmdi->hwndActiveChild)
 #define WINDOW(pmdi)    (pmdi->hmenuWindow)
 #define FIRST(pmdi)     (pmdi->idFirstChild)
 #define SCROLL(pmdi)    (pmdi->wScroll)
-#define ITILELEVEL(pmdi)    (pmdi->iChildTileLevel)
-#define HTITLE(pmdi)    (pmdi->pTitle)
 
-#define PROP_MDICLIENT  MAKEINTRESOURCE(0x8CAC)
-#define MDIACTIVATE_PROP_NAME   TEXT("MDIA")
-
-PWND  FindPwndChild(PWND pwndMDI, UINT wChildID);
 int   MakeMenuItem(LPWSTR lpOut, PWND pwnd);
-VOID  ModifyMenuItem(PWND pwnd);
-BOOL  MDIAddSysMenu(HMENU hmenuFrame, HWND hwndChild);
-BOOL  MDIRemoveSysMenu(HMENU hMenuFrame, HWND hwndChild);
-VOID  ShiftMenuIDs(PWND pwnd, PWND pwndVictim);
-HMENU MDISetMenu(PWND,BOOL,HMENU,HMENU);
-void  MDIRedrawFrame(HWND hwndChild, BOOL fAdd);
 
 /*
  * Drag and Drop menus.
@@ -1592,89 +1225,30 @@ void  MDIRedrawFrame(HWND hwndChild, BOOL fAdd);
 /*
  * Prototypes to cast function pointers
  */
-typedef HRESULT (* OLEINITIALIZEPROC)(LPVOID);
-typedef HRESULT (* OLEUNINITIALIZEPROC)(VOID);
-typedef HRESULT (* REGISTERDDPROC)(HWND, LPDROPTARGET);
-typedef HRESULT (* REVOKEDDPROC)(HWND);
-typedef HRESULT (* DODDPROC)(LPDATAOBJECT, LPDROPSOURCE, DWORD, LPDWORD);
 
 /*
  * Internal IDropTarget interface info
  */
-typedef struct tagMNIDROPTARGET
-{
-   IDropTarget idt;                 /* Interal IDropTarget */
-   DWORD dwRefCount;                /* Ref count */
-   IDataObject * pido;              /* IDataObject received at DragEnter */
-   IDropTarget * pidt;              /* Application IDropTarget, if any */
-} MNIDROPTARGET, * PMNIDROPTARGET;
 
 /*
  * OLE procs info (used by LoadOLEOnce GetProcAddress calls)
  */
-typedef struct tagGETPROCINFO
-{
-    FARPROC * ppfn;
-    LPCSTR lpsz;
-} GETPROCINFO;
 
 /*
  * Special value used by __ClientLoadOLE.
  */
-#define OLEWONTLOAD (HINSTANCE)IntToPtr(0xFFFFFFFF)
-
 
 /*
  * x86 callback return function prototype
  */
 #if defined(_X86_) && !defined(BUILD_WOW6432)
-NTSTATUS
-FASTCALL
-XyCallbackReturn(
-    IN PVOID Buffer,
-    IN ULONG Length,
-    IN NTSTATUS Status
-    );
 
-#define UserCallbackReturn XyCallbackReturn
 #else
-#define UserCallbackReturn NtCallbackReturn
 #endif
 
 /*
  * Reader mode support
  */
-typedef LONG (CALLBACK* READERMODEPROC)(LPARAM lParam, int nCode, int dx, int dy);
-
-typedef struct tagREADERMODE {  // rdrm
-    UINT cbSize;
-    DWORD dwFlags;
-    READERMODEPROC pfnReaderModeProc;
-    LPARAM lParam;
-} READERMODE, *PREADERMODE, *LPREADERMODE;
-
-#define RDRMODE_VERT    0x00000001
-#define RDRMODE_HORZ    0x00000002
-#define RDRMODE_DIAG    0x00000004
-
-#define RDRCODE_START   1
-#define RDRCODE_SCROLL  2
-#define RDRCODE_END     3
-
-typedef struct tagREADERINFO {
-    READERMODE;
-    int dx;
-    int dy;
-    UINT uCursor;
-    HBITMAP hbm;
-    UINT dxBmp;
-    UINT dyBmp;
-} READERINFO, *PREADERINFO;
-
-typedef struct tagREADERWND {
-    WND wnd;
-    PREADERINFO prdr;
-} READERWND, * KPTR_MODIFIER PREADERWND;
 
 BOOL EnterReaderModeHelper(HWND hwnd);
 
@@ -1693,11 +1267,9 @@ BOOL EnterReaderModeHelper(HWND hwnd);
  *
  * Client to Client.
  */
-#define GetDispatchDbcsInfo()          (&(GetClientInfo()->achDbcsCF[0]))
 /*
  * Client to Server.
  */
-#define GetForwardDbcsInfo()           (&(GetClientInfo()->achDbcsCF[1]))
 /*
  * Server to Client.
  */
@@ -1755,232 +1327,6 @@ BOOL EnterReaderModeHelper(HWND hwnd);
 /*
  * Macros for DBCS Messaging for Send side.
  */
-#define BUILD_DBCS_MESSAGE_TO_SERVER_FROM_CLIENTA(_msg,_wParam,_RetVal)                     \
-                                                                                            \
-        if (IS_DBCS_ENABLED() && (((_msg) == WM_CHAR) || ((_msg) == EM_SETPASSWORDCHAR))) { \
-            /*                                                                              \
-             * Chech wParam is DBCS character or not.                                       \
-             */                                                                             \
-            if (IS_DBCS_MESSAGE((_wParam))) {                                               \
-                if ((_wParam) & WMCR_IR_DBCSCHAR) {                                         \
-                    /*                                                                      \
-                     * This message sent with IR_DBCSCHAR, already aligned for conversion   \
-                     */                                                                     \
-                } else {                                                                    \
-                    /*                                                                      \
-                     * Make IR_DBCSCHAR compatible DBCS packed message                      \
-                     */                                                                     \
-                    (_wParam) = MAKEWPARAM(MAKE_IR_DBCSCHAR(LOWORD((_wParam))),0);          \
-                }                                                                           \
-            } else {                                                                        \
-                PBYTE pchDbcsCF = GetForwardDbcsInfo();                                     \
-                /*                                                                          \
-                 * If we have cached Dbcs LeadingByte character, build A Dbcs character     \
-                 * with the TrailingByte in wParam...                                       \
-                 */                                                                         \
-                if (*pchDbcsCF) {                                                           \
-                    WORD DbcsLeadChar = (WORD)(*pchDbcsCF);                                 \
-                    /*                                                                      \
-                     * HIBYTE(LOWORD(wParam)) = Dbcs LeadingByte.                           \
-                     * LOBYTE(LOWORD(wParam)) = Dbcs TrailingByte.                          \
-                     */                                                                     \
-                    (_wParam) |= (DbcsLeadChar << 8);                                       \
-                    /*                                                                      \
-                     * Invalidate cached data..                                             \
-                     */                                                                     \
-                    *pchDbcsCF = 0;                                                         \
-                } else if (IsDBCSLeadByteEx(THREAD_CODEPAGE(),LOBYTE(LOWORD(_wParam)))) { \
-                    /*                                                                      \
-                     * if this is Dbcs LeadByte character, we should wait Dbcs TrailingByte \
-                     * to convert this to Unicode. then we cached it here...                \
-                     */                                                                     \
-                    *pchDbcsCF = LOBYTE(LOWORD((_wParam)));                                 \
-                    /*                                                                      \
-                     * Right now, we have nothing to do for this, just return with TRUE.    \
-                     */                                                                     \
-                    return((_RetVal));                                                      \
-                }                                                                           \
-            }                                                                               \
-        }
-
-#define BUILD_DBCS_MESSAGE_TO_CLIENTW_FROM_CLIENTA(_msg,_wParam,_RetVal)                    \
-                                                                                            \
-        if (IS_DBCS_ENABLED() && (((_msg) == WM_CHAR) || ((_msg) == EM_SETPASSWORDCHAR))) { \
-            /*                                                                              \
-             * Check wParam is DBCS character or not.                                       \
-             */                                                                             \
-            if (IS_DBCS_MESSAGE((_wParam))) {                                               \
-                if ((_wParam) & WMCR_IR_DBCSCHAR) {                                         \
-                    /*                                                                      \
-                     * This message sent with IR_DBCSCHAR, already aligned for conversion   \
-                     */                                                                     \
-                } else {                                                                    \
-                    /*                                                                      \
-                     * Make IR_DBCSCHAR compatible DBCS packed message                      \
-                     */                                                                     \
-                    (_wParam) = MAKEWPARAM(MAKE_IR_DBCSCHAR(LOWORD((_wParam))),0);          \
-                }                                                                           \
-            } else {                                                                        \
-                PBYTE pchDbcsCF = GetDispatchDbcsInfo();                                    \
-                /*                                                                          \
-                 * If we have cached Dbcs LeadingByte character, build A Dbcs character     \
-                 * with the TrailingByte in wParam...                                       \
-                 */                                                                         \
-                if (*pchDbcsCF) {                                                           \
-                    WORD DbcsLeadChar = (WORD)(*pchDbcsCF);                                 \
-                    /*                                                                      \
-                     * HIBYTE(LOWORD(wParam)) = Dbcs LeadingByte.                           \
-                     * LOBYTE(LOWORD(wParam)) = Dbcs TrailingByte.                          \
-                     */                                                                     \
-                    (_wParam) |= (DbcsLeadChar << 8);                                       \
-                    /*                                                                      \
-                     * Invalidate cached data..                                             \
-                     */                                                                     \
-                    *pchDbcsCF = 0;                                                         \
-                } else if (IsDBCSLeadByteEx(THREAD_CODEPAGE(),LOBYTE(LOWORD(_wParam)))) { \
-                    /*                                                                      \
-                     * if this is Dbcs LeadByte character, we should wait Dbcs TrailingByte \
-                     * to convert this to Unicode. then we cached it here...                \
-                     */                                                                     \
-                    *pchDbcsCF = LOBYTE(LOWORD((_wParam)));                                 \
-                    /*                                                                      \
-                     * Right now, we have nothing to do for this, just return with TRUE.    \
-                     */                                                                     \
-                    return((_RetVal));                                                      \
-                }                                                                           \
-            }                                                                               \
-        }
-
-#define BUILD_DBCS_MESSAGE_TO_CLIENTA_FROM_SERVER(_pmsg,_dwAnsi,_bIrDbcsFormat,bSaveMsg)    \
-        /*                                                                                  \
-         * _bIrDbcsFormat parameter is only effective WM_CHAR/EM_SETPASSWORDCHAR message    \
-         *                                                                                  \
-         * (_bIrDbcsFormat == FALSE) dwAnsi has ....                                        \
-         *                                                                                  \
-         * HIBYTE(LOWORD(_dwAnsi)) = DBCS TrailingByte character.                           \
-         * LOBYTE(LOWORD(_dwAnsi)) = DBCS LeadingByte character                             \
-         *                           or SBCS character.                                     \
-         *                                                                                  \
-         * (_bIrDbcsFormat == TRUE) dwAnsi has ....                                         \
-         *                                                                                  \
-         * HIBYTE(LOWORD(_dwAnsi)) = DBCS LeadingByte character.                            \
-         * LOBYTE(LOWORD(_dwAnsi)) = DBCS TrailingByte character                            \
-         *                           or SBCS character.                                     \
-         */                                                                                 \
-    if (IS_DBCS_ENABLED())                                                 \
-        switch ((_pmsg)->message) {                                                         \
-        case WM_CHAR:                                                                       \
-        case EM_SETPASSWORDCHAR:                                                            \
-            if (IS_DBCS_MESSAGE((_dwAnsi))) {                                               \
-                /*                                                                          \
-                 * This is DBCS character..                                                 \
-                 */                                                                         \
-                if ((_pmsg)->wParam & WMCR_IR_DBCSCHAR) {                                   \
-                    /*                                                                      \
-                     * Build IR_DBCSCHAR format message.                                    \
-                     */                                                                     \
-                    if ((_bIrDbcsFormat)) {                                                 \
-                        (_pmsg)->wParam = (WPARAM)(LOWORD((_dwAnsi)));                      \
-                    } else {                                                                \
-                        (_pmsg)->wParam = MAKE_IR_DBCSCHAR(LOWORD((_dwAnsi)));              \
-                    }                                                                       \
-                } else {                                                                    \
-                    PKERNEL_MSG pDbcsMsg = GetCallBackDbcsInfo();                           \
-                    if ((_bIrDbcsFormat)) {                                                 \
-                        /*                                                                  \
-                         * if the format is IR_DBCSCHAR format, adjust it to regular        \
-                         * WPARAM format...                                                 \
-                         */                                                                 \
-                        (_dwAnsi) = MAKE_WPARAM_DBCSCHAR((_dwAnsi));                        \
-                    }                                                                       \
-                    if ((bSaveMsg)) {                                                       \
-                        /*                                                                  \
-                         * Copy this message to CLIENTINFO for next GetMessage              \
-                         * or PeekMesssage() call.                                          \
-                         */                                                                 \
-                        COPY_MSG_TO_KERNELMSG(pDbcsMsg,(_pmsg));                            \
-                        /*                                                                  \
-                         * Only Dbcs Trailingbyte is nessesary for pushed message. we'll    \
-                         * pass this message when GetMessage/PeekMessage is called at next. \
-                         */                                                                 \
-                        pDbcsMsg->wParam = (WPARAM)(((_dwAnsi) & 0x0000FF00) >> 8);         \
-                    }                                                                       \
-                    /*                                                                      \
-                     * Return DbcsLeading byte to Apps.                                     \
-                     */                                                                     \
-                    (_pmsg)->wParam =  (WPARAM)((_dwAnsi) & 0x000000FF);                    \
-                }                                                                           \
-            } else {                                                                        \
-                /*                                                                          \
-                 * This is single byte character... set it to wParam.                       \
-                 */                                                                         \
-                (_pmsg)->wParam = (WPARAM)((_dwAnsi) & 0x000000FF);                         \
-            }                                                                               \
-            break;                                                                          \
-        case WM_IME_CHAR:                                                                   \
-        case WM_IME_COMPOSITION:                                                            \
-            /*                                                                              \
-             * if the message is not adjusted to IR_DBCSCHAR format yet,                    \
-             * Build WM_IME_xxx format message.                                             \
-             */                                                                             \
-            if (!(_bIrDbcsFormat)) {                                                        \
-                (_pmsg)->wParam = MAKE_IR_DBCSCHAR(LOWORD((_dwAnsi)));                      \
-            }                                                                               \
-            break;                                                                          \
-        default:                                                                            \
-            (_pmsg)->wParam = (WPARAM)(_dwAnsi);                                            \
-            break;                                                                          \
-        } /* switch */                                                                      \
-    else                                                                                    \
-
-#define BUILD_DBCS_MESSAGE_TO_CLIENTW_FROM_SERVER(_msg,_wParam)                             \
-                                                                                            \
-        if (((_msg) == WM_CHAR) || ((_msg) == EM_SETPASSWORDCHAR)) {                        \
-            /*                                                                              \
-             * Only LOWORD of WPARAM is valid for WM_CHAR....                               \
-             * (Mask off DBCS messaging information.)                                       \
-             */                                                                             \
-            (_wParam) &= 0x0000FFFF;                                                        \
-        }
-
-#define BUILD_DBCS_MESSAGE_TO_CLIENTA_FROM_CLIENTW(_hwnd,_msg,_wParam,_lParam,_time,_pt,_bDbcs) \
-                                                                                                \
-        if (IS_DBCS_ENABLED() && (((_msg) == WM_CHAR) || ((_msg) == EM_SETPASSWORDCHAR))) {     \
-            /*                                                                                  \
-             * Check this message is DBCS Message or not..                                      \
-             */                                                                                 \
-            if (IS_DBCS_MESSAGE((_wParam))) {                                                   \
-                PKERNEL_MSG pmsgDbcsCB = GetCallBackDbcsInfo();                                 \
-                /*                                                                              \
-                 * Mark this is DBCS character.                                                 \
-                 */                                                                             \
-                (_bDbcs) = TRUE;                                                                \
-                /*                                                                              \
-                 * Backup current message. this backupped message will be used                  \
-                 * when Apps peek (or get) message from thier WndProc.                          \
-                 * (see GetMessageA(), PeekMessageA()...)                                       \
-                 */                                                                             \
-                pmsgDbcsCB->hwnd    = (_hwnd);                                                  \
-                pmsgDbcsCB->message = (_msg);                                                   \
-                pmsgDbcsCB->lParam  = (_lParam);                                                \
-                pmsgDbcsCB->time    = (_time);                                                  \
-                pmsgDbcsCB->pt      = (_pt);                                                    \
-                /*                                                                              \
-                 * DbcsLeadByte will be sent below soon, we just need DbcsTrailByte             \
-                 * for further usage..                                                          \
-                 */                                                                             \
-                pmsgDbcsCB->wParam = ((_wParam) & 0x000000FF);                                  \
-                /*                                                                              \
-                 * Pass the LeadingByte of the DBCS character to an ANSI WndProc.               \
-                 */                                                                             \
-                (_wParam) = ((_wParam) & 0x0000FF00) >> 8;                                      \
-            } else {                                                                            \
-                /*                                                                              \
-                 * Validate only BYTE for WM_CHAR.                                              \
-                 */                                                                             \
-                (_wParam) &= 0x000000FF;                                                        \
-            }                                                                                   \
-        }
 
 #define DISPATCH_DBCS_MESSAGE_IF_EXIST(_msg,_wParam,_bDbcs,_apiName)                            \
         /*                                                                                      \
@@ -2004,70 +1350,10 @@ BOOL EnterReaderModeHelper(HWND hwnd);
             goto _apiName ## Again;                                                             \
         }
 
-#define CalcAnsiStringLengthW(_unicodestring,_unicodeLength,_ansiLength)                        \
-        /*                                                                                      \
-         * Get AnsiStringLength from UnicodeString,UnicodeLength                                \
-         */                                                                                     \
-        {                                                                                       \
-            RtlUnicodeToMultiByteSize((ULONG *)(_ansiLength),                                   \
-                                      (LPWSTR)(_unicodestring),                                 \
-                                      (ULONG)((_unicodeLength)*sizeof(WCHAR)));                 \
-        }
-
-#define CalcAnsiStringLengthA(_ansistring,_unicodeLength,_ansiLength)                           \
-        /*                                                                                      \
-         * Get AnsiStringLength from AnsiString,UnicodeLength                                   \
-         */                                                                                     \
-        {                                                                                       \
-            LPSTR _string = (_ansistring);                                                      \
-            LONG  _length = (LONG)(_unicodeLength);                                             \
-            (*(_ansiLength)) = 0;                                                               \
-            while(*_string && _length) {                                                        \
-                if(IsDBCSLeadByte(*_string)) {                                                  \
-                    (*(_ansiLength)) += 2; _string++;                                           \
-                } else {                                                                        \
-                    (*(_ansiLength))++;                                                         \
-                }                                                                               \
-                _string++; _length--;                                                           \
-            }                                                                                   \
-        }
-
-#define CalcUnicodeStringLengthA(_ansistring,_ansiLength,_unicodeLength)                        \
-        /*                                                                                      \
-         * Get UnicodeLength from AnsiString,AnsiLength                                         \
-         */                                                                                     \
-        {                                                                                       \
-            RtlMultiByteToUnicodeSize((ULONG *)(_unicodeLength),                                \
-                                      (LPSTR)(_ansistring),                                     \
-                                      (ULONG)(_ansiLength));                                    \
-            (*(_unicodeLength)) /= sizeof(WCHAR);                                               \
-        }
-
-#define CalcUnicodeStringLengthW(_unicodestring,_ansiLength,_unicodeLength)                     \
-        /*                                                                                      \
-         * Get UnicodeLength from UnicodeString,AnsiLength                                      \
-         */                                                                                     \
-        {                                                                                       \
-            LPWSTR _string = (_unicodestring);                                                  \
-            LONG   _length = (LONG)(_ansiLength);                                               \
-            LONG   _charlength;                                                                 \
-            (*(_unicodeLength)) = 0;                                                            \
-            while(*_string && (_length > 0)) {                                                  \
-                CalcAnsiStringLengthW(_string,1,&_charlength);                                  \
-                _length -= _charlength;                                                         \
-                if(_length >= 0) {                                                              \
-                    (*(_unicodeLength))++;                                                      \
-                }                                                                               \
-                _string++;                                                                      \
-            }                                                                                   \
-        }
-
-
 /*
  * DBCS function defined in userrtl.lib (see ..\rtl\userrtl.h)
  */
 BOOL  UserIsFullWidth(DWORD dwCodePage,WCHAR wChar);
-
 
 /*
  * Rebasing functions for shared memory. Need to located after
@@ -2101,96 +1387,20 @@ GetPrimaryMonitor(VOID)
     return REBASESHAREDPTR(GetDispInfo()->pMonitorPrimary);
 }
 
-
 /*
  * UserApiHook functions
  */
 
-__inline BOOL IsInsideUserApiHook(
-    VOID)
-{
-    return (ghmodUserApiHook != NULL) && gfUserApiHook;
-}
-
-__inline BOOL _BeginIfHookedUserApiHook()
-{
-    UserAssert(gcCallUserApiHook < MAXLONG);
-
-    InterlockedIncrement(&gcCallUserApiHook);
-    if (!IsInsideUserApiHook()) {
-        InterlockedDecrement(&gcCallUserApiHook);
-        return FALSE;
-    } else {
-        UserAssertMsg0(ghmodUserApiHook != NULL, "Should not reach 0 while outstanding call");
-        return TRUE;
-    }
-}
-
-VOID _EndUserApiHook(VOID);
-
-
-#define BEGIN_USERAPIHOOK()                                                 \
-    {                                                                       \
-        BOOL fInsideHook = IsInsideUserApiHook();                           \
-                                                                            \
-        if (!gfServerProcess && !fInsideHook && TEST_SRVIF(SRVIF_HOOKED)) { \
-            if (!_InsideLoaderLock()) {                                     \
-                NtUserCallNoParam(SFI_XXXLOADUSERAPIHOOK);                  \
-            }                                                               \
-        }                                                                   \
-                                                                            \
-        fInsideHook = _BeginIfHookedUserApiHook();                          \
-        try {                                                               \
-
-
-#define END_USERAPIHOOK()               \
-        } finally {                     \
-            if (fInsideHook) {          \
-                _EndUserApiHook();      \
-            }                           \
-        }                               \
-    }                                   \
-
-
-
-
-BOOL RealGetScrollInfo(HWND hwnd, int code, LPSCROLLINFO lpsi);
-BOOL RealEnableScrollBar(HWND hWnd, UINT wSBflags, UINT wArrows);
 BOOL RealAdjustWindowRectEx(LPRECT lpRect, DWORD dwStyle, BOOL bMenu, DWORD dwExStyle);
-BOOL RealSetWindowRgn(HWND hwnd, HRGN hrgn, BOOL bRedraw);
-int RealGetSystemMetrics(int index);
-BOOL RealSystemParametersInfoA(UINT wFlag, UINT wParam, PVOID lParam, UINT flags);
-BOOL RealSystemParametersInfoW(UINT wFlag, UINT wParam, PVOID lParam, UINT flags);
-BOOL ForceResetUserApiHook(HMODULE hmod);
-BOOL RealDrawCaption(HWND hwnd, HDC hdc, CONST RECT *lprc, UINT flags);
-void RealMDIRedrawFrame(HWND hwndChild, BOOL fAdd);
-
 
 /*
  * Event logging stuff
  */
-HANDLE InitLogging(LPWSTR lpszSource);
-HMODULE LoadAdvApi32(VOID);
-VOID UnloadAdvApi32(VOID);
 BOOL GetCurrentProcessName(WCHAR *pszProcessName, int cch);
-BOOL GetUserSid(PTOKEN_USER *ppTokenUser);
-VOID UnloadLogging(HANDLE hEventLog);
-
-#define LOAD_ADVAPI_FN(var, a, err)                                         \
-    if ((var = (void*)GetProcAddress(ghAdvApi, #a)) == NULL) {              \
-        RIPMSG0(RIP_WARNING, "GetProcAddress " #a " failed.");              \
-        UnloadAdvApi32();                                                   \
-        return err;                                                         \
-    }
-
 
 #define MAX_ATOM_LEN    256
 LPWSTR ClassNameToVersion (LPCWSTR lpClassName, LPWSTR pClassVerName, LPWSTR* lpDllName,BOOL bIsANSI);
 
-
 #define ARRAYSIZE(a)    (sizeof(a)/sizeof(a[0]))
-
-#define TEST_DUSER_WMH 0
-
 
 #endif // !_USERCLI_

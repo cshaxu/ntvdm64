@@ -20,8 +20,6 @@ extern CONST ALWAYSZERO gZero;
 
 extern int gcWheelDelta;
 
-extern WORD gDispatchTableValues;
-
 extern WCHAR awchSlashStar[];
 extern CHAR achSlashStar[];
 
@@ -50,12 +48,10 @@ extern CONST UINT SEBbuttons[];
 extern CONST BYTE rgReturn[];
 
 extern ATOM atomMDIActivateProp;
-extern ATOM gatomReaderMode;
 
 extern CRITICAL_SECTION gcsLookaside;
 extern CRITICAL_SECTION gcsHdc;
 extern CRITICAL_SECTION gcsClipboard;
-
 
 extern HDC    ghdcBits2;
 extern HDC    ghdcGray;
@@ -66,7 +62,6 @@ extern int    gcyGray;
 
 extern LPWSTR pwcHighContrastScheme;
 extern LPSTR  pcHighContrastScheme;
-
 
 /*
  * LATER: client-side user needs to use moveable memory objects for
@@ -133,8 +128,6 @@ extern PFNWOWMSGBOXINDIRECTCALLBACK pfnWowMsgBoxIndirectCallback;
 extern PFNWOWILSTRCMP       pfnWowIlstrcmp;
 extern PFNWOWTASK16SCHEDNOTIFY pfnWowTask16SchedNotify;
 
-extern UNICODE_STRING strRootDirectory;
-
 /*
  * UserApiHook
  */
@@ -142,14 +135,11 @@ extern BYTE                 grgbDwpLiteHookMsg[(WM_USER + 7) / 8];
 extern BYTE                 grgbWndLiteHookMsg[(WM_USER + 7) / 8];
 extern BYTE                 grgbDlgLiteHookMsg[(WM_USER + 7) / 8];
 extern HMODULE              ghmodUserApiHook;   // the module containing the UserApiHook hooks
-extern USERAPIHOOK          guah;               // Dynamic function pointers
 extern BOOL                 gfUserApiHook;      // Set TRUE if should use the UAH
 extern LONG                 gcCallUserApiHook;  // reference count of ongoing calls to UserApiHook hooks
 extern LONG                 gcLoadUserApiHook;  // reference count of UserApiHook module loads
 extern RTL_CRITICAL_SECTION gcsUserApiHook;     // CS for UAH DLL load / unload
 extern INITUSERAPIHOOK      gpfnInitUserApi;    // UserApiHook callback
-
-
 
 /*
  * Menu Drag and Drop
@@ -165,8 +155,6 @@ extern FARPROC gpfnOLEDoDD;
  */
 extern DWORD gfConIme;
 #define UNKNOWN_CONIME ~0
-
-extern UNICODE_STRING strRootDirectory;
 
 extern BOOL gfLogonProcess;
 #endif // ifndef _GLOBALS_

@@ -29,10 +29,8 @@ Revision History:
 
 --*/
 
-
 #ifndef _DEBUGFMT_
 #define _DEBUGFMT_
-
 
 //
 // printf-style format strings for some possibly nonportable stuff...
@@ -63,15 +61,11 @@ Revision History:
 #define FORMAT_POINTER          "%p"
 
 #ifndef UNICODE
-#define FORMAT_TCHAR            FORMAT_CHAR
 #define FORMAT_LPTSTR           FORMAT_LPSTR
 #else // UNICODE
-#define FORMAT_TCHAR            FORMAT_WCHAR
 #define FORMAT_LPTSTR           FORMAT_LPWSTR
 #endif // UNICODE
 
 #define FORMAT_NTSTATUS         "0x%08lX"
-
-
 
 #endif // ndef _DEBUGFMT_

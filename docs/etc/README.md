@@ -1,5 +1,15 @@
 # Supporting Material
 
+[T501 S12 SDK and OLE delivery](evidence/t501-s12.md).
+
+[T501 S12 P2 C1 removal pre-study (formerly S13)](evidence/t501-s13-prestudy.md).
+
+[T501 S12 WOW clipboard descriptor pre-study](evidence/t501-s12-prestudy.md).
+
+[T501 S11 WOW text and controls pre-study](evidence/t501-s11-prestudy.md).
+
+[T501 S10 WOW bitmap and drawing pre-study](evidence/t501-s10-prestudy.md).
+
 [T501 S10 WOW bitmap and drawing audit](evidence/t501-s10.md).
 
 [T501 S9 Redirector review](evidence/t501-s9.md).

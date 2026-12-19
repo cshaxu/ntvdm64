@@ -53,6 +53,7 @@ typedef LRESULT (APIENTRY *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 #pragma push_macro("PQ")
 #define PQ PWOW_CLIENT_QUEUE
 #include "winuserp.h"
+#include <kbd.h>
 #include "non-mvdm/public/oak/inc/kbd.h"
 #include "non-mvdm/windows/core/ntuser/inc/user.h"
 #pragma pop_macro("PQ")

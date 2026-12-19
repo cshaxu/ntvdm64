@@ -2,20 +2,20 @@
 
 ## Current Work
 
-**Active: M0 T501 S12** — WOW clipboard OLE descriptors.
+**Active: M0 T501 S12** — SDK headers and WOW clipboard.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S12, Ordinary. |
-| Admission And Approval | Owner accepted S11 and authorized S12 intake. |
+| Admission And Approval | Owner merged S13 into S12 P2, OLE P3, one Large. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Collect all pre-study results. |
-| Objective | Evaluate SDK conversion with project Win16 heap ownership. |
-| Non-goals | No C2 edits, S13 cuts or user clipboard writes. |
+| Original Owner Request | Remove unused symbols and use Windows SDK. |
+| Objective | Minimize C1 and preserve Win16 heap ownership. |
+| Non-goals | No C2 edits or user clipboard writes. |
 | Reference Baseline | 7ac7afc1f. |
-| Files And ABI Surface | thoputil, wow32fn, private descriptor, WOW32 stdcall. |
+| Files And ABI Surface | C1 headers, generators, USER, WOW32 stdcall. |
 | Applicable Rules | T501 native first, size limits. |
 | Verification | Both profiles, guest and ownership probes, layered Large. |
 | Expected Markers | Both formats, flags 15, balanced locks, 32 exports. |
@@ -25,9 +25,7 @@
 | Exit Criteria | Real two-way conversion, rejection cleanup, dual release. |
 | Similar-Issue Sweep | DBCS, selector limits and delayed rendering. |
 
-P1 review only. S10/S11 studies superseded by receipts. S12 inputs
-unchanged since 8738981f5 except WOW32 build graph. Requalify both
-profiles and CP936 first-NUL behavior. Rebase S13 after S12.
+P2/P3 combined. [Evidence](../etc/evidence/t501-s12.md). Large t501s12p3e from B passed 830 runs and 44 gates. Dual release verified. Awaiting acceptance.
 
 ## S11 Closure Record
 

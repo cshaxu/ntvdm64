@@ -8,7 +8,6 @@ Abstract:
     Definitions of all constants and types for the joystick driver.
 */
 
-
 #ifndef __NTDDJOY_H__
 #define __NTDDJOY_H__
 
@@ -22,43 +21,21 @@ extern "C" {
 
 // Device Name
 #define JOY_DD_DEVICE_NAME       "\\Device\\IBMJOY"
-#define JOY_DD_DEVICE_NAME_U    L"\\Device\\IBMJOY"
 
 // Device Parameters
 #define JOY_DD_NAXES             "NumberOfAxes"
-#define JOY_DD_NAXES_U          L"NumberOfAxes"
 
 #define JOY_DD_DEVICE_ADDRESS    "DeviceAddress"
-#define JOY_DD_DEVICE_ADDRESS_U L"DeviceAddress"
 
 #define JOY_DD_TWOSTICKS         "Two Joysticks"
-#define JOY_DD_TWOSTICKS_U      L"Two Joysticks"
-
 
 // Device I/O Port Address
-#define JOY_IO_PORT_ADDRESS    0x201
 
 // Device specific bitmasks
-#define X_AXIS_BITMASK	0x01
 
 // Analog joystick bitmasks
-#define JOYSTICK2_BUTTON2   0x80
-#define JOYSTICK2_BUTTON1   0x40
-#define JOYSTICK1_BUTTON2   0x20
-#define JOYSTICK1_BUTTON1   0x10
-#define JOYSTICK2_Y_MASK    0x08
-#define JOYSTICK2_X_MASK    0x04
-#define JOYSTICK1_R_MASK    0x08
-#define JOYSTICK1_Z_MASK    0x04
-#define JOYSTICK1_Y_MASK    0x02
-#define JOYSTICK1_X_MASK    0x01
-
-
-#define JOY_START_TIMERS    0
 
 // Device specific timer values
-#define ANALOG_POLL_TIMEOUT    16000  // 16 mS upper bound on analog polling, 8ms largest expected value, use 16 for safety
-#define ANALOG_POLL_RESOLUTION   100  // 100 uS accuracy on polling time
 
 // Joystick position information is transfered from the device driver to other
 // drivers or applications using the JOY_DD_INPUT_DATA structure. Since
@@ -110,32 +87,13 @@ typedef struct {
 
     } JOY_DD_INPUT_DATA, *PJOY_DD_INPUT_DATA;
 
-#define JOY_TYPE 40001
-
 // The following IOCTL code is used to obtain statistical information for
 // debugging and performance testing the joystick driver.
-#define IOCTL_JOY_GET_STATISTICS \
-    CTL_CODE( JOY_TYPE, 0x903, METHOD_BUFFERED, FILE_READ_ACCESS)
 
 // The following IOCTL code is used by the user-mode driver to determine
 // the capabilities which the kernel-mode driver is capable of supporting.
-#define IOCTL_JOY_GET_JOYREGHWCONFIG \
-    CTL_CODE( JOY_TYPE, 0x906, METHOD_BUFFERED, FILE_READ_ACCESS)
 
 // These stats are used for performance testing and debugging
-typedef struct
-{
-    DWORD   Polls;
-    DWORD   Timeouts;
-    DWORD   Frequency;
-    DWORD   dwQPCLatency;
-    LONG    nQuiesceLoop;
-    DWORD   Version;
-    DWORD   PolledTooSoon;
-    DWORD   NumberOfAxes;
-    BOOL    bTwoSticks;
-    DWORD   Redo;
-} JOY_STATISTICS, *PJOY_STATISTICS;
 
 #ifdef __cplusplus
 }

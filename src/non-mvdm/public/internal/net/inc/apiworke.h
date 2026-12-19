@@ -22,19 +22,11 @@ Revision History:
 #define REM_MAX_PARMS           360
 #define BUF_INC                 200
 
-
-#define REM_NO_SRV_RESOURCE     55
-#define REM_NO_ADMIN_RIGHTS     44
-
-#define REM_API_TIMEOUT         5000            /* 5 second timeout */
-
 /* The REM_API_TXT is the text string that is copied into the parmater
  * packet of the redirector transaction IOCTl following "\\SERVERNAME".
  * The additional \0 is so that the password field is terminated.
  * APIEXTR is the length of this field.
  */
-#define REM_APITXT      L"\\PIPE\\LANMAN\0"
-#define APIEXTR         (sizeof(REM_APITXT))
 
 /* The pointer identifiers in the descriptor stings are all lower case so
  * thet a quick check can be made for a pointer type. The IS_POINTER macro
@@ -42,7 +34,6 @@ Revision History:
  */
 
 #define IS_POINTER(x)           ((x) > 'Z')
-
 
 #define RANGE_F(x,y,z)          (((unsigned long)x >= (unsigned long)y) && \
                                  ((unsigned long)x < ((unsigned long)y + z)))

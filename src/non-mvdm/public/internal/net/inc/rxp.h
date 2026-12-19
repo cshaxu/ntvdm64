@@ -111,62 +111,9 @@ Revision History:
 #include <stdarg.h>             // va_list, etc.
 #include <tstring.h>            // NetpCopyTStrToStr().
 
-
 // Maximum sizes (in bytes) supported by the transact SMB.
-#define MAX_TRANSACT_RET_DATA_SIZE      ((DWORD) 0x0000FFFF)
-#define MAX_TRANSACT_RET_PARM_SIZE      ((DWORD) 0x0000FFFF)
-#define MAX_TRANSACT_SEND_DATA_SIZE     ((DWORD) 0x0000FFFF)
-#define MAX_TRANSACT_SEND_PARM_SIZE     ((DWORD) 0x0000FFFF)
-
 
 // Note: IF_DEBUG() and so on are now in Net/Inc/RxpDebug.h.
-
-DWORD
-RxpComputeRequestBufferSize(
-    IN LPDESC ParmDesc,
-    IN LPDESC DataDescSmb OPTIONAL,
-    IN DWORD DataSize
-    );
-
-NET_API_STATUS
-RxpConvertArgs(
-    IN LPDESC ParmDescriptorString,
-    IN LPDESC DataDesc16 OPTIONAL,
-    IN LPDESC DataDesc32 OPTIONAL,
-    IN LPDESC DataDescSmb OPTIONAL,
-    IN LPDESC AuxDesc16 OPTIONAL,
-    IN LPDESC AuxDesc32 OPTIONAL,
-    IN LPDESC AuxDescSmb OPTIONAL,
-    IN DWORD MaximumInputBlockSize,
-    IN DWORD MaximumOutputBlockSize,
-    IN OUT LPDWORD CurrentInputBlockSizePtr,
-    IN OUT LPDWORD CurrentOutputBlockSizePtr,
-    IN OUT LPBYTE * CurrentOutputBlockPtrPtr,
-    IN va_list * FirstArgumentPtr,      // rest of API's arguments (after
-                                        // server name)
-    OUT LPDWORD SendDataSizePtr16,
-    OUT LPBYTE * SendDataPtrPtr16,
-    OUT LPDWORD RcvDataSizePtr,
-    OUT LPBYTE * RcvDataPtrPtr,
-    IN  DWORD   Flags
-    );
-
-NET_API_STATUS
-RxpConvertBlock(
-    IN  DWORD   ApiNumber,
-    IN  LPBYTE  ResponseBlockPtr,
-    IN  LPDESC  ParmDescriptorString,
-    IN  LPDESC  DataDescriptor16 OPTIONAL,
-    IN  LPDESC  DataDescriptor32 OPTIONAL,
-    IN  LPDESC  AuxDesc16 OPTIONAL,
-    IN  LPDESC  AuxDesc32 OPTIONAL,
-    IN  va_list* FirstArgumentPtr,      // rest of API's arguments
-    IN  LPBYTE  SmbRcvBuffer OPTIONAL,
-    IN  DWORD   SmbRcvByteLen,
-    OUT LPBYTE  RcvDataPtr OPTIONAL,
-    IN  DWORD   RcvDataSize,
-    IN  DWORD   Flags
-    );
 
 // DWORD
 // RxpEstimateBytesNeeded(
@@ -174,19 +121,10 @@ RxpConvertBlock(
 //     );
 //
 // Worst case: BOOL or CHAR might be padded to DWORD.
-#define RxpEstimateBytesNeeded(Size16) \
-    ( (Size16) * 4 )
 
 //
 // Estimate bytes needed for an audit log or error log array.
 //
-NET_API_STATUS
-RxpEstimateLogSize(
-    IN DWORD DownlevelFixedEntrySize,
-    IN DWORD InputArraySize,
-    IN BOOL DoingErrorLog,    // TRUE for error log, FALSE for audit log
-    OUT LPDWORD OutputArraySize
-    );
 
 // BOOL
 // RxpFatalErrorCode(
@@ -197,59 +135,6 @@ RxpEstimateLogSize(
     ( ( ((Status) != NERR_Success)              \
      && ((Status) != ERROR_MORE_DATA) )         \
     ? TRUE : FALSE )
-
-NET_API_STATUS
-RxpPackSendBuffer(
-    IN OUT LPVOID * SendBufferPtrPtr,
-    IN OUT LPDWORD SendBufferSizePtr,
-    OUT LPBOOL AllocFlagPtr,
-    IN LPDESC DataDesc16,
-    IN LPDESC AuxDesc16,
-    IN DWORD FixedSize16,
-    IN DWORD AuxOffset,
-    IN DWORD AuxSize,
-    IN BOOL SetInfo
-    );
-
-NET_API_STATUS
-RxpReceiveBufferConvert(
-    IN OUT LPVOID RcvDataPtr,
-    IN DWORD      RcvDataSize,
-    IN DWORD      Converter,
-    IN DWORD      NumberOfStructures,
-    IN LPDESC     DataDescriptorString,
-    IN LPDESC     AuxDescriptorString,
-    OUT LPDWORD   NumAuxStructs
-    );
-
-NET_API_STATUS
-RxpSetField (
-    IN DWORD ApiNumber,
-    IN LPTSTR UncServerName,
-    IN LPDESC ObjectDesc OPTIONAL,
-    IN LPVOID ObjectToSet OPTIONAL,
-    IN LPDESC ParmDesc,
-    IN LPDESC DataDesc16,
-    IN LPDESC DataDesc32,
-    IN LPDESC DataDescSmb,
-    IN LPVOID NativeInfoBuffer,
-    IN DWORD ParmNumToSend,
-    IN DWORD FieldIndex,
-    IN DWORD Level
-    );
-
-NET_API_STATUS
-RxpStartBuildingTransaction(
-    OUT LPVOID Buffer,
-    IN DWORD BufferSize,
-    IN DWORD ApiNumber,
-    IN LPDESC ParmDesc,
-    IN LPDESC DataDescSmb OPTIONAL,
-    OUT LPVOID * RovingOutputPtr,
-    OUT LPDWORD SizeSoFarPtr,
-    OUT LPVOID * LastStringPtr OPTIONAL,
-    OUT LPDESC * ParmDescCopyPtr OPTIONAL
-    );
 
 NET_API_STATUS
 RxpTransactSmb(
@@ -266,23 +151,6 @@ RxpTransactSmb(
     IN BOOL NoPermissionRequired
     );
 
-NET_API_STATUS
-RxpConvertDataStructures(
-    IN  LPDESC  InputDescriptor,
-    IN  LPDESC  OutputDescriptor,
-    IN  LPDESC  InputAuxDescriptor OPTIONAL,
-    IN  LPDESC  OutputAuxDescriptor OPTIONAL,
-    IN  LPBYTE  InputBuffer,
-    OUT LPBYTE  OutputBuffer,
-    IN  DWORD   OutputBufferSize,
-    IN  DWORD   PrimaryCount,
-    OUT LPDWORD EntriesConverted OPTIONAL,
-    IN  RAP_TRANSMISSION_MODE TransmissionMode,
-    IN  RAP_CONVERSION_MODE ConversionMode
-    );
-
-
-
 // VOID
 // RxpAddPointer(
 //     IN LPVOID Input,
@@ -292,24 +160,9 @@ RxpConvertDataStructures(
 //
 #if defined(_WIN64)
 
-#define RxpAddPointer(Input,CurPtrPtr,CurSizePtr)                       \
-            {                                                           \
-                *((PVOID UNALIGNED *)(*(CurPtrPtr))) = (Input);         \
-                *(CurPtrPtr) += sizeof(LPBYTE);                         \
-                *(CurSizePtr) = (*(CurSizePtr)) + sizeof(LPBYTE);       \
-            }
-
 #else
 
-#define RxpAddPointer(Input,CurPtrPtr,CurSizePtr)                       \
-            {                                                           \
-                SmbPutUlong( (LPDWORD) *(CurPtrPtr), (DWORD) (Input));  \
-                *(CurPtrPtr) += sizeof(LPBYTE);                         \
-                *(CurSizePtr) = (*(CurSizePtr)) + sizeof(LPBYTE);       \
-            }
-
 #endif
-
 
 // RxpAddVariableSize: Add a variable length item to string space at end of
 // buffer.  Store pointer to it in buffer; update current buffer pointer and
@@ -324,12 +177,6 @@ RxpConvertDataStructures(
 //     IN OUT LPDWORD CurSizePtr
 //     );
 //
-#define RxpAddVariableSize(Input,InputSize,CurPtrPtr,StrPtrPtr,CurSizePtr) \
-            {                                                            \
-                *(StrPtrPtr) -= (InputSize);                             \
-                RxpAddPointer( *(StrPtrPtr), (CurPtrPtr), (CurSizePtr)); \
-                NetpMoveMemory( *((StrPtrPtr)), (Input), (InputSize));   \
-            }
 
 // RxpAddAscii: Add an ASCII string to string space at end of buffer;
 // store pointer to it in buffer; update current buffer pointer and Size;
@@ -343,13 +190,6 @@ RxpConvertDataStructures(
 //     IN OUT LPDWORD CurSizePtr
 //     );
 //
-#define RxpAddAscii(Input,CurPtrPtr,StrPtrPtr,CurSizePtr)               \
-            {                                                           \
-                DWORD len = strlen((Input))+1;                          \
-                RxpAddVariableSize(                                     \
-                    (Input), len,                                       \
-                    (CurPtrPtr), (StrPtrPtr), (CurSizePtr));            \
-            }
 
 // RxpAddTStr: Add a LPTSTR string to string space at end of buffer;
 // store pointer to it in buffer; update current buffer pointer and Size;
@@ -363,13 +203,6 @@ RxpConvertDataStructures(
 //     IN OUT LPDWORD CurSizePtr
 //     );
 //
-#define RxpAddTStr(Input,CurPtrPtr,StrPtrPtr,CurSizePtr)                 \
-            {                                                            \
-                DWORD size = STRLEN((Input))+1;                          \
-                *(StrPtrPtr) -= size;                                    \
-                RxpAddPointer( *(StrPtrPtr), (CurPtrPtr), (CurSizePtr)); \
-                NetpCopyWStrToStrDBCS( *((StrPtrPtr)), (Input) );        \
-            }
 
 // VOID
 // RxpAddWord(
@@ -378,12 +211,6 @@ RxpConvertDataStructures(
 //     IN OUT LPDWORD CurSizePtr
 //     );
 //
-#define RxpAddWord(Input,CurPtrPtr,CurSizePtr)                          \
-            {                                                           \
-                SmbPutUshort( (LPWORD) (*(CurPtrPtr)), (WORD) (Input)); \
-                *(CurPtrPtr) += sizeof(WORD);                           \
-                *(CurSizePtr) = (*(CurSizePtr)) + sizeof(WORD);         \
-            }
 
 //
 // MAKE_PARMNUM_PAIR() - packs a parmnum and a field index into a DWORD. We
@@ -391,20 +218,14 @@ RxpConvertDataStructures(
 // correspondence between a parmnum and a field index
 //
 
-#define MAKE_PARMNUM_PAIR(parmnum, field_index) ((DWORD)((((DWORD)(field_index)) << 16) | (DWORD)(parmnum)))
-
 //
 // FIELD_INDEX_FROM_PARMNUM_PAIR() - retrieve the field index from the pair
 // conjoined by MAKE_PARMNUM_PAIR()
 //
 
-#define FIELD_INDEX_FROM_PARMNUM_PAIR(pair) ((DWORD)((pair) >> 16))
-
 //
 // PARMNUM_FROM_PARMNUM_PAIR() - retrieve the parmnum from the pair conjoined
 // by MAKE_PARMNUM_PAIR()
 //
-
-#define PARMNUM_FROM_PARMNUM_PAIR(pair) ((DWORD)((pair) & 0x0000ffff))
 
 #endif // ndef _RXP_

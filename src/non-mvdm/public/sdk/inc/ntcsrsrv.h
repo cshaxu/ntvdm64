@@ -59,10 +59,6 @@ typedef struct _CSR_NT_SESSION {
 // client thread that is allowed to communicate with the server.
 //
 
-#define CSR_ALERTABLE_THREAD    0x00000001
-#define CSR_THREAD_TERMINATING  0x00000002
-#define CSR_THREAD_DESTROYED    0x00000004
-
 typedef struct _CSR_THREAD {
     LARGE_INTEGER CreateTime;
     LIST_ENTRY Link;
@@ -77,7 +73,6 @@ typedef struct _CSR_THREAD {
     ULONG ImpersonateCount;
 } CSR_THREAD, *PCSR_THREAD;
 
-
 //
 // Per Process data structure allocated in the server context for each new
 // client process that successfully connects to the server.
@@ -87,21 +82,9 @@ typedef struct _CSR_THREAD {
 // 0x00000010 -> 0x000000x0 are used in ntcsrmsg.h
 //
 
-#define CSR_DEBUG_THIS_PROCESS      0x00000001
-#define CSR_DEBUG_PROCESS_TREE      0x00000002
-#define CSR_DEBUG_WIN32SERVER       0x00000004
-
-#define CSR_CREATE_PROCESS_GROUP    0x00000100
-#define CSR_PROCESS_DESTROYED       0x00000200
-#define CSR_PROCESS_LASTTHREADOK    0x00000400
-#define CSR_PROCESS_CONSOLEAPP      0x00000800
-#define CSR_PROCESS_TERMINATED      0x00001000
-
 //
 // Flags defines
 //
-#define CSR_PROCESS_TERMINATING     1
-#define CSR_PROCESS_SHUTDOWNSKIP    2
 
 typedef struct _CSR_PROCESS {
     CLIENT_ID ClientId;
@@ -137,7 +120,6 @@ typedef struct _CSR_PROCESS {
     PVOID ServerDllPerProcessData[ 1 ];     // Variable length array
 } CSR_PROCESS, *PCSR_PROCESS;
 
-
 //
 // All exported API calls define the same interface to the Server Request
 // loop.  The return value is any arbritrary 32-bit value, which will be
@@ -161,191 +143,18 @@ ULONG
 #define CSR_SERVER_QUERYCLIENTTHREAD() \
     ((PCSR_THREAD)(NtCurrentTeb()->CsrClientThread))
 
-
 //
 // Server data structure allocated for each Server DLL loaded into the
 // context of the server process.
 //
 
-typedef
-NTSTATUS
-(*PCSR_SERVER_CONNECT_ROUTINE)(
-    IN PCSR_PROCESS Process,
-    IN OUT PVOID ConnectionInformation,
-    IN OUT PULONG ConnectionInformationLength
-    );
-
-typedef
-VOID
-(*PCSR_SERVER_DISCONNECT_ROUTINE)(
-    IN PCSR_PROCESS Process
-    );
-
-typedef
-NTSTATUS
-(*PCSR_SERVER_ADDPROCESS_ROUTINE)(
-    IN PCSR_PROCESS ParentProcess,
-    IN PCSR_PROCESS Process
-    );
-
-typedef
-VOID
-(*PCSR_SERVER_HARDERROR_ROUTINE)(
-    IN PCSR_THREAD Thread,
-    IN PHARDERROR_MSG HardErrorMsg
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrServerInitialization(
-    IN ULONG argc,
-    IN PCH argv[]
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrCallServerFromServer(
-    PCSR_API_MSG ReceiveMsg,
-    PCSR_API_MSG ReplyMsg
-    );
-
 //
 // ShutdownProcessRoutine return values
 //
 
-#define SHUTDOWN_KNOWN_PROCESS   1
-#define SHUTDOWN_UNKNOWN_PROCESS 2
-#define SHUTDOWN_CANCEL          3
-
 //
 // Private ShutdownFlags flag
 //
-#define SHUTDOWN_SYSTEMCONTEXT   0x00000004
-#define SHUTDOWN_OTHERCONTEXT    0x00000008
-
-typedef
-ULONG
-(*PCSR_SERVER_SHUTDOWNPROCESS_ROUTINE)(
-    IN PCSR_PROCESS Process,
-    IN ULONG Flags,
-    IN BOOLEAN fFirstPass
-    );
-
-NTCSRAPI
-ULONG
-NTAPI
-CsrComputePriorityClass(
-    IN PCSR_PROCESS Process
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrShutdownProcesses(
-    PLUID LuidCaller,
-    ULONG Flags
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrGetProcessLuid(
-    HANDLE ProcessHandle,
-    PLUID LuidProcess
-    );
-
-typedef struct _CSR_SERVER_DLL {
-    ULONG Length;
-    HANDLE CsrInitializationEvent;
-    STRING ModuleName;
-    HANDLE ModuleHandle;
-    ULONG ServerDllIndex;
-    ULONG ServerDllConnectInfoLength;
-    ULONG ApiNumberBase;
-    ULONG MaxApiNumber;
-    PCSR_API_ROUTINE *ApiDispatchTable;
-    PBOOLEAN ApiServerValidTable;
-    PSZ *ApiNameTable;
-    ULONG PerProcessDataLength;
-    PCSR_SERVER_CONNECT_ROUTINE ConnectRoutine;
-    PCSR_SERVER_DISCONNECT_ROUTINE DisconnectRoutine;
-    PCSR_SERVER_HARDERROR_ROUTINE HardErrorRoutine;
-    PVOID SharedStaticServerData;
-    PCSR_SERVER_ADDPROCESS_ROUTINE AddProcessRoutine;
-    PCSR_SERVER_SHUTDOWNPROCESS_ROUTINE ShutdownProcessRoutine;
-} CSR_SERVER_DLL, *PCSR_SERVER_DLL;
-
-typedef
-NTSTATUS
-(*PCSR_SERVER_DLL_INIT_ROUTINE)(
-    IN PCSR_SERVER_DLL LoadedServerDll
-    );
-
-typedef
-VOID
-(*PCSR_ATTACH_COMPLETE_ROUTINE)(
-    VOID
-    );
-
-NTCSRAPI
-VOID
-NTAPI
-CsrReferenceThread(
-    PCSR_THREAD t
-    );
-
-NTCSRAPI
-VOID
-NTAPI
-CsrDereferenceThread(
-    PCSR_THREAD t
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrCreateProcess(
-    IN HANDLE ProcessHandle,
-    IN HANDLE ThreadHandle,
-    IN PCLIENT_ID ClientId,
-    IN PCSR_NT_SESSION Session,
-    IN ULONG DebugFlags,
-    IN PCLIENT_ID DebugUserInterface OPTIONAL
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrDebugProcess(
-    IN ULONG TargetProcessId,
-    IN PCLIENT_ID DebugUserInterface,
-    IN PCSR_ATTACH_COMPLETE_ROUTINE AttachCompleteRoutine
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrDebugProcessStop(
-    IN ULONG TargetProcessId,
-    IN PCLIENT_ID DebugUserInterface
-    );
-
-NTCSRAPI
-VOID
-NTAPI
-CsrDereferenceProcess(
-    PCSR_PROCESS p
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrDestroyProcess(
-    IN PCLIENT_ID ClientId,
-    IN NTSTATUS ExitStatus
-    );
 
 NTCSRAPI
 NTSTATUS
@@ -360,54 +169,6 @@ NTSTATUS
 NTAPI
 CsrUnlockProcess(
     IN PCSR_PROCESS Process
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrLockThreadByClientId(
-    IN HANDLE UniqueThreadId,
-    OUT PCSR_THREAD *Thread
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrUnlockThread(
-    IN PCSR_THREAD Thread
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrCreateThread(
-    IN PCSR_PROCESS Process,
-    IN HANDLE ThreadHandle,
-    IN PCLIENT_ID ClientId,
-    BOOLEAN ValidateCallingThread
-    );
-
-NTCSRAPI
-PCSR_THREAD
-NTAPI
-CsrLocateThreadInProcess(
-    IN PCSR_PROCESS Process,
-    IN PCLIENT_ID ClientId
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrCreateRemoteThread(
-    IN HANDLE ThreadHandle,
-    IN PCLIENT_ID ClientId
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrDestroyThread(
-    IN PCLIENT_ID ClientId
     );
 
 //
@@ -439,67 +200,6 @@ typedef struct _CSR_WAIT_BLOCK {
 NTCSRAPI
 BOOLEAN
 NTAPI
-CsrCreateWait(
-    IN PLIST_ENTRY WaitQueue,
-    IN CSR_WAIT_ROUTINE WaitRoutine,
-    IN PCSR_THREAD WaitingThread,
-    IN OUT PCSR_API_MSG WaitReplyMessage,
-    IN PVOID WaitParameter,
-    IN PLIST_ENTRY UserLinkListHead OPTIONAL
-    );
-
-NTCSRAPI
-VOID
-NTAPI
-CsrDereferenceWait(
-    IN PLIST_ENTRY WaitQueue
-    );
-
-NTCSRAPI
-BOOLEAN
-NTAPI
-CsrNotifyWait(
-    IN PLIST_ENTRY WaitQueue,
-    IN BOOLEAN SatisfyAll,
-    IN PVOID SatisfyParameter1,
-    IN PVOID SatisfyParameter2
-    );
-
-NTCSRAPI
-VOID
-NTAPI
-CsrMoveSatisfiedWait(
-    IN PLIST_ENTRY DstWaitQueue,
-    IN PLIST_ENTRY SrcWaitQueue
-    );
-
-NTCSRAPI
-PVOID
-NTAPI
-CsrAddStaticServerThread(
-    IN HANDLE ThreadHandle,
-    IN PCLIENT_ID ClientId,
-    IN ULONG Flags
-    );
-
-NTCSRAPI
-NTSTATUS
-NTAPI
-CsrExecServerThread(
-    IN PUSER_THREAD_START_ROUTINE StartAddress,
-    IN ULONG Flags
-    );
-
-NTCSRAPI
-PCSR_THREAD
-NTAPI
-CsrConnectToUser(
-    VOID
-    );
-
-NTCSRAPI
-BOOLEAN
-NTAPI
 CsrImpersonateClient(
     IN PCSR_THREAD Thread
     );
@@ -512,27 +212,6 @@ CsrRevertToSelf(
     );
 
 NTCSRAPI
-VOID
-NTAPI
-CsrSetForegroundPriority(
-    IN PCSR_PROCESS Process
-    );
-
-NTCSRAPI
-VOID
-NTAPI
-CsrSetBackgroundPriority(
-    IN PCSR_PROCESS Process
-    );
-
-NTCSRAPI
-EXCEPTION_DISPOSITION
-NTAPI
-CsrUnhandledExceptionFilter(
-    IN PEXCEPTION_POINTERS ExceptionInfo
-    );
-
-NTCSRAPI
 BOOLEAN
 NTAPI
 CsrValidateMessageBuffer(
@@ -541,19 +220,6 @@ CsrValidateMessageBuffer(
     IN ULONG Count,
     IN ULONG Size
     );
-
-NTCSRAPI
-BOOLEAN
-NTAPI
-CsrValidateMessageString(
-    IN CONST CSR_API_MSG *m,
-    IN CONST PCWSTR *Buffer
-    );
-
-typedef struct _CSR_FAST_ANSI_OEM_TABLES {
-    char OemToAnsiTable[256];
-    char AnsiToOemTable[256];
-} CSR_FAST_ANSI_OEM_TABLES, *PCSR_FAST_ANSI_OEM_TABLES;
 
 #ifdef __cplusplus
 }

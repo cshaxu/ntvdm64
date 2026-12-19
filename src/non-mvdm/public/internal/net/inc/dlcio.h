@@ -72,7 +72,6 @@ LLC_TRANSMIT_XID_RESP_NOT_FINAL              0x0010
 //  Change this version number whenever the driver-acslan api has
 //  been changed or both modules must be changed.
 //
-#define NT_DLC_IOCTL_VERSION        1
 
 //
 //  Defines the maximum number of buffer segments used in a transmit.
@@ -167,14 +166,6 @@ typedef struct _NT_DLC_CCB_OUTPUT {
     OUT PVOID       pCcbAddress;    // 
 } NT_DLC_CCB_OUTPUT, *PNT_DLC_CCB_OUTPUT;
 
-typedef struct _NT_DLC_TRANSMIT2_CCB_OUTPUT {
-    IN UCHAR        uchAdapterNumber;      // Adapter 0 or 1
-    IN UCHAR        uchDlcCommand;         // DLC command
-    OUT UCHAR       uchDlcStatus;          // DLC command completion code
-    UCHAR           uchReserved1;          // reserved for DLC DLL
-    OUT PVOID       pCcbAddress;    // 
-} NT_DLC_TRANSMIT2_CCB_OUTPUT, *PNT_DLC_CCB_TRANSMIT2_OUTPUT;
- 
 //
 //  BUFFER.FREE
 //
@@ -182,13 +173,6 @@ typedef struct _NT_DLC_TRANSMIT2_CCB_OUTPUT {
 //
 //  Internal NT DLC API data structure.
 //
-typedef struct _NT_DLC_BUFFER_FREE_PARMS {
-    IN USHORT               Reserved1;
-    OUT USHORT              cBuffersLeft;
-    IN USHORT               BufferCount;
-    IN USHORT               Reserved2;
-    IN LLC_TRANSMIT_DESCRIPTOR    DlcBuffer[1];
-} NT_DLC_BUFFER_FREE_PARMS, *PNT_DLC_BUFFER_FREE_PARMS;
 
 typedef struct _NT_DLC_BUFFER_FREE_ALLOCATION {
     IN USHORT               Reserved1;
@@ -197,11 +181,6 @@ typedef struct _NT_DLC_BUFFER_FREE_ALLOCATION {
     IN USHORT               Reserved2;
     IN LLC_TRANSMIT_DESCRIPTOR    DlcBuffer[MAX_TRANSMIT_SEGMENTS];
 } NT_DLC_BUFFER_FREE_ALLOCATION, *PNT_DLC_BUFFER_FREE_ALLOCATION;
-
-typedef struct _NT_DLC_BUFFER_FREE_OUTPUT {
-    IN USHORT               Reserved2;
-    OUT USHORT              cBuffersLeft;
-} NT_DLC_BUFFER_FREE_OUTPUT, *PNT_DLC_BUFFER_FREE_OUTPUT;
 
 //
 //  DLC_CONNECT_STATION
@@ -224,7 +203,6 @@ typedef struct _NT_DLC_CONNECT_STATION_PARMS {
 //  DlcCommand = 0x1d
 // (copied by DLC API)
 //
-#define     LLC_VALID_FLOW_CONTROL_BITS 0xc0
 
 //
 //  This is special DOS DLC extensions to generate 
@@ -253,22 +231,6 @@ typedef struct _NT_DLC_FLOW_CONTROL_PARMS {
 //
 //  Info classes for datalink Set/Query Information
 //
-enum _DLC_INFO_CLASS_TYPES {
-    DLC_INFO_CLASS_STATISTICS,          // get
-    DLC_INFO_CLASS_STATISTICS_RESET,    // get and reset
-    DLC_INFO_CLASS_DLC_TIMERS,          // get/set
-    DLC_INFO_CLASS_DIR_ADAPTER,         // get
-    DLC_INFO_CLASS_DLC_ADAPTER,         // get
-    DLC_INFO_CLASS_PERMANENT_ADDRESS,   // get
-    DLC_INFO_CLASS_LINK_STATION,        // set
-    DLC_INFO_CLASS_DIRECT_INFO,         // set
-    DLC_INFO_CLASS_GROUP,               // set
-    DLC_INFO_CLASS_RESET_FUNCTIONAL,    // set
-    DLC_INFO_CLASS_SET_GROUP,           // set / get 
-    DLC_INFO_CLASS_SET_FUNCTIONAL,      // set / get
-    DLC_INFO_CLASS_ADAPTER_LOG,         // get
-    DLC_INFO_CLASS_SET_MULTICAST        // set
-};
 #define     DLC_MAX_GROUPS  127         // max for group saps
 
 typedef struct _LinkStationInfoSet {
@@ -497,10 +459,6 @@ typedef struct _NT_DLC_RECEIVE_CANCEL_PARMS {
     PVOID   pCcb;
 } NT_DLC_RECEIVE_CANCEL_PARMS, *PNT_DLC_RECEIVE_CANCEL_PARMS;
 
-typedef struct _NT_DLC_COMMAND_CANCEL_PARMS {
-    PVOID   pCcb;
-} NT_DLC_COMMAND_CANCEL_PARMS, *PNT_DLC_COMMAND_CANCEL_PARMS;
-
 //
 //  TRANSMIT_DIR_FRAME
 //  TRANSMIT_I_FRAME
@@ -532,16 +490,6 @@ typedef struct _NT_DLC_TRANSMIT_ALLOCATION {
     IN LLC_TRANSMIT_DESCRIPTOR  XmitBuffer[MAX_TRANSMIT_SEGMENTS];
 } NT_DLC_TRANSMIT_ALLOCATION;
 
-typedef struct _NT_DLC_TRANSMIT_OUTPUT {
-    OUT UCHAR           FrameStatus; 
-} NT_DLC_TRANSMIT_OUTPUT, *PNT_DLC_TRANSMIT_OUTPUT;
-
-enum _XMIT_READ_OPTION {
-    DLC_CHAIN_XMIT_IN_LINK = 0,
-    DLC_DO_NOT_CHAIN_XMIT = 1,
-    DLC_CHAIN_XMIT_IN_SAP = 2
-};
-    
 //
 //  COMPLETE_COMMAND
 //
@@ -564,7 +512,6 @@ typedef struct _NT_DLC_COMPLETE_COMMAND_PARMS {
     IN USHORT   Reserved;
 } NT_DLC_COMPLETE_COMMAND_PARMS, *PNT_DLC_COMPLETE_COMMAND_PARMS;
 
-
 //
 //  There is a small READ_INPUT parameter structure, because we
 // do not want to copy all output parameters in every read request.
@@ -581,7 +528,6 @@ typedef struct _NT_DLC_READ_INPUT {
 //  This buffer is copied back to user memory, when read parameter table
 //  is separate from CCB- table.
 //
-typedef LLC_READ_PARMS LLC_READ_OUTPUT_PARMS, *PLLC_READ_OUTPUT_PARMS;
 
 //typedef struct _LLC_READ_OUTPUT_PARMS {
 //    IN USHORT           usStationId;
@@ -645,19 +591,11 @@ typedef struct _NT_DLC_READ_PARMS {
     } u;
 } NT_DLC_READ_PARMS, *PNT_DLC_READ_PARMS;
 
-typedef struct _LLC_IOCTL_BUFFERS {
-    USHORT  InputBufferSize;
-    USHORT  OutputBufferSize;
-} LLC_IOCTL_BUFFERS, *PLLC_IOCTL_BUFFERS;
-
 //
 //  This table is used by dlc driver and dlcapi dll modules.
 //  In the application level debug version of dlc we link all modules
 //  together and this table must be defined only once.  
 //
-
-extern LLC_IOCTL_BUFFERS aDlcIoBuffers[];
-
 
 //
 //  All NT DLC API parameters in one structure

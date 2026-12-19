@@ -56,9 +56,10 @@ mngrayc.c calls its own DrawStateW with a borrowed GDI context. Both
 keep the native resource lifetime in compat. WOW32 uses the control
 brush implementation directly. No new USER export is required.
 
-DIVERGENCE: thoputil.cxx owns the lead-byte table for the retained
-descriptor conversion. Its existing WOW entry initializes the table
-once and calls ConvertObjDescriptor in the same unit.
+T501 S12 uses the Windows SDK for standard driver, USER, WOW and
+network types. Keep the private CLIENTKEYBOARDTYPE layout, XP VDD
+stdcall and CCPU memory service declarations and XP version resources. Compat now converts
+clipboard descriptors using Win32 global memory and project WOW locks.
 
 ## Historical source records
 
@@ -2654,29 +2655,6 @@ The original NULL-transport NetServerEnum and buffer-conversion algorithms are
 retained. DBG body is excluded with #error; unrelated server APIs are omitted.
 Source: pinned OpenNT 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c.
 Evidence: docs/etc/evidence/m0-t478-s4-remote-rap.md.
-
-OPENNT-HOST-297 (T478 S38 candidate): select only original thoputil.cxx
-GetPtr16Description, GetReadPtr16, GetStringPtr16, ConvertObjDesc1632,
-ConvertObjDesc3216 and ConvertObjDescriptor at their original com/ole32 path.
-The historical OpenNT editions had identical selected bodies. T485 S14 N008
-updates this subset to pinned XP SP1, including ConvertObjDesc1632 output
-initialization; see docs/etc/evidence/t485-s1/n008.md for final provenance,
-nonerror diff and runtime7 targeted evidence. The provider is compiled
-as C; no C++ language/runtime, COM activation, OLE thunk manager or guest import.
-Original descriptors, conversion, failure/cleanup and DBCS scanning remain the
-owners. The NT selector view is the already selected ExpLdt; unavailable OLE16
-TouchPointer16 delegates directly to the existing WOWGetVDMPointer API;
-inline guest-base arithmetic delegates to the existing synchronous pointer
-mapping boundary. Only these substitutions and the finite declaration include
-are adaptations. Unsupported original Chicago/DBG branches reject with#error.
-The declaration facade preserves complete original THUNKINFO fields and SDK
-OBJECTDESCRIPTOR shape; opaque pointer-only classes are C forward declarations.
-The adapter retains original process lead-byte initialization. The complete
-outgoing boundary, rejected system OLETHK32 route, function hashes, tests and
-remaining limitations are in docs/etc/evidence/m0-t478-s38-clipboard-caret-investigation.md.
-Five real rejection cases, real product/guest forward/reverse conversion,
-caret and Full16/16 pass on the S38 package. Scope and retained original
-limitations are explicit in the evidence.
 
 OPENNT-HOST-298 (T478 S41): recover original public/sdk/inc/vddsvc.h for
 selected original VCDEX.DLL. It supplies only VDD declarations and pointer

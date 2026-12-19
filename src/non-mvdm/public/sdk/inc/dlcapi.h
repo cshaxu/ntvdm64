@@ -21,7 +21,6 @@ Revision History:
 #pragma once
 #endif
 
-
 //
 // DLC Command Codes
 //
@@ -29,11 +28,9 @@ Revision History:
 #define LLC_DIR_INTERRUPT               0x00
 #define LLC_DIR_OPEN_ADAPTER            0x03
 #define LLC_DIR_CLOSE_ADAPTER           0x04
-#define LLC_DIR_SET_MULTICAST_ADDRESS   0x05
 #define LLC_DIR_SET_GROUP_ADDRESS       0x06
 #define LLC_DIR_SET_FUNCTIONAL_ADDRESS  0x07
 #define LLC_DIR_READ_LOG                0x08
-#define LLC_TRANSMIT_FRAMES             0x09
 #define LLC_TRANSMIT_DIR_FRAME          0x0A
 #define LLC_TRANSMIT_I_FRAME            0x0B
 #define LLC_TRANSMIT_UI_FRAME           0x0D
@@ -64,11 +61,8 @@ Revision History:
 #define LLC_DIR_SET_EXCEPTION_FLAGS     0x2D
 #define LLC_BUFFER_CREATE               0x30
 #define LLC_READ                        0x31
-#define LLC_READ_CANCEL                 0x32
-#define LLC_DLC_SET_THRESHOLD           0x33
 #define LLC_DIR_CLOSE_DIRECT            0x34
 #define LLC_DIR_OPEN_DIRECT             0x35
-#define LLC_MAX_DLC_COMMAND             0x37
 
 //
 // forward definitions
@@ -217,8 +211,6 @@ struct _LLC_XMIT_BUFFER {
     UCHAR auchData[];               // optional header and transmitted data
 };
 
-#define LLC_XMIT_BUFFER_SIZE sizeof(LLC_XMIT_BUFFER)
-
 //
 // CCB parameter tables
 //
@@ -293,12 +285,6 @@ typedef struct {
     PUCHAR pGroupList;              // offset to the group list
 } LLC_DLC_MODIFY_PARMS, *PLLC_DLC_MODIFY_PARMS;
 
-#define LLC_XID_HANDLING_IN_APPLICATION 0x08
-#define LLC_XID_HANDLING_IN_DLC         0
-#define LLC_INDIVIDUAL_SAP              0x04
-#define LLC_GROUP_SAP                   0x02
-#define LLC_MEMBER_OF_GROUP_SAP         0x01
-
 typedef struct {
     USHORT usStationId;             // SAP or link station id
     USHORT usUserStatValue;         // reserved for user
@@ -338,9 +324,6 @@ typedef struct {
     PVOID pRemoteNodeAddress;       // pointer to the destination address
 } LLC_DLC_OPEN_STATION_PARMS, *PLLC_DLC_OPEN_STATION_PARMS;
 
-#define LLC_INCREASE_LINK_STATIONS  0
-#define LLC_DECREASE_LINK_STATIONS  0x80
-
 typedef struct {
     USHORT usStationId;             // ID of affected SAP
     UCHAR uchOption;                // increase of decrease indicator
@@ -362,9 +345,6 @@ typedef struct {
     ULONG TraceBufferSize;          // trace buffer size
     ULONG TraceFlags;               // various trace flags
 } LLC_TRACE_INITIALIZE_PARMS, *PLLC_TRACE_INITIALIZE_PARMS;
-
-#define LLC_DLC_RESET_STATISTICS    0x80
-#define LLC_DLC_READ_STATISTICS     0
 
 typedef struct {
     ULONG cTransmittedFrames;
@@ -465,12 +445,6 @@ typedef struct {
 } LLC_DIR_OPEN_ADAPTER_PARMS, *PLLC_DIR_OPEN_ADAPTER_PARMS;
 
 typedef struct {
-    UCHAR auchMulticastAddress[6];  // 48 bit multicast address
-} LLC_DIR_MULTICAST_ADDRESS, *PLLC_DIR_MULTICAST_ADDRESS;
-
-#define LLC_DIRECT_OPTIONS_ALL_MACS 0x1880
-
-typedef struct {
     USHORT Reserved[4];
     USHORT usOpenOptions;
     USHORT usEthernetType;
@@ -532,10 +506,6 @@ typedef union {
 
 } LLC_DIR_READ_LOG_BUFFER, *PLLC_DIR_READ_LOG_BUFFER;
 
-#define LLC_DIR_READ_LOG_ADAPTER    0
-#define LLC_DIR_READ_LOG_DIRECT     1
-#define LLC_DIR_READ_LOG_BOTH       2
-
 typedef struct {
     USHORT usTypeId;                    // 0=adapter, 1=direct, 2=both logs
     USHORT cbLogBuffer;                 // size of log buffer
@@ -549,9 +519,6 @@ typedef struct {
     ULONG ulPcErrorFlag;
     ULONG ulSystemActionFlag;
 } LLC_DIR_SET_EFLAG_PARMS, *PLLC_DIR_SET_EFLAG_PARMS;
-
-#define LLC_ADAPTER_ETHERNET    0x0010
-#define LLC_ADAPTER_TOKEN_RING  0x0040
 
 typedef struct {
     UCHAR auchPermanentAddress[6];  // permanent encoded address
@@ -572,14 +539,8 @@ typedef struct {
     USHORT usAdapterType;           // THIS BYTE IS NOT USED IN DOS DLC !!!
 } LLC_DIR_STATUS_PARMS, *PLLC_DIR_STATUS_PARMS;
 
-
-#define LLC_OPTION_READ_STATION 0
-#define LLC_OPTION_READ_SAP     1
 #define LLC_OPTION_READ_ALL     2
 
-#define LLC_EVENT_SYSTEM_ACTION         0x0040
-#define LLC_EVENT_NETWORK_STATUS        0x0020
-#define LLC_EVENT_CRITICAL_EXCEPTION    0x0010
 #define LLC_EVENT_STATUS_CHANGE         0x0008
 #define LLC_EVENT_RECEIVE_DATA          0x0004
 #define LLC_EVENT_TRANSMIT_COMPLETION   0x0002
@@ -591,17 +552,6 @@ typedef struct {
 // The returned status value may be an inclusive-OR of several flags
 //
 
-#define LLC_INDICATE_LINK_LOST              0x8000
-#define LLC_INDICATE_DM_DISC_RECEIVED       0x4000
-#define LLC_INDICATE_FRMR_RECEIVED          0x2000
-#define LLC_INDICATE_FRMR_SENT              0x1000
-#define LLC_INDICATE_RESET                  0x0800
-#define LLC_INDICATE_CONNECT_REQUEST        0x0400
-#define LLC_INDICATE_REMOTE_BUSY            0x0200
-#define LLC_INDICATE_REMOTE_READY           0x0100
-#define LLC_INDICATE_TI_TIMER_EXPIRED       0x0080
-#define LLC_INDICATE_DLC_COUNTER_OVERFLOW   0x0040
-#define LLC_INDICATE_ACCESS_PRTY_LOWERED    0x0020
 #define LLC_INDICATE_LOCAL_STATION_BUSY     0x0001
 
 typedef struct {
@@ -648,33 +598,17 @@ typedef struct {
 // CCB
 //
 
-typedef struct {
-    LLC_CCB Ccb;
-    LLC_READ_PARMS Parms;
-} LLC_READ_COMMAND, *PLLC_READ_COMMAND;
-
 //
 // New receive types for direct stations, these types are ignored if the direct
 // station was opened with a specific ethernet type
 //
 
-#define LLC_DIR_RCV_ALL_TR_FRAMES       0
-#define LLC_DIR_RCV_ALL_MAC_FRAMES      1
-#define LLC_DIR_RCV_ALL_8022_FRAMES     2
-#define LLC_DIR_RCV_ALL_FRAMES          4
-#define LLC_DIR_RCV_ALL_ETHERNET_TYPES  5
-
 #define LLC_CONTIGUOUS_MAC      0x80
 #define LLC_CONTIGUOUS_DATA     0x40
-#define LLC_NOT_CONTIGUOUS_DATA 0x00
 
 //
 // LLC_BREAK (0x20) is not supported by Windows/Nt
 //
-
-#define LLC_RCV_READ_INDIVIDUAL_FRAMES  0
-#define LLC_RCV_CHAIN_FRAMES_ON_LINK    1
-#define LLC_RCV_CHAIN_FRAMES_ON_SAP     2
 
 typedef struct {
     USHORT usStationId;             // SAP, link station or direct id
@@ -686,8 +620,6 @@ typedef struct {
     UCHAR uchRcvReadOption;         // defines if rcv frames are chained
 } LLC_RECEIVE_PARMS, *PLLC_RECEIVE_PARMS;
 
-#define LLC_CHAIN_XMIT_COMMANDS_ON_LINK 0
-#define LLC_COMPLETE_SINGLE_XMIT_FRAME  1
 #define LLC_CHAIN_XMIT_COMMANDS_ON_SAP  2
 
 typedef struct {
@@ -753,18 +685,6 @@ typedef struct {
 // LLC_TRANSMIT2_VAR_PARMS - this macro allocates space for variable length
 // descriptor array, eg: LLC_TRANSMIT2_VAR_PARMS(8) TransmitParms;
 //
-
-#define LLC_TRANSMIT2_VAR_PARMS(a)\
-struct {\
-    LLC_CCB Ccb;\
-    USHORT usStationId;\
-    USHORT usFrameType;\
-    UCHAR uchRemoteSap;\
-    UCHAR uchXmitReadOption;\
-    UCHAR uchReserved2[2];\
-    ULONG cXmitBufferCount;\
-    LLC_TRANSMIT_DESCRIPTOR XmitBuffer[(a)];\
-}
 
 //
 // LLC_PARMS - All CCB parameter tables can be referred to using this union
@@ -875,8 +795,6 @@ typedef enum _LLC_STATUS {
     LLC_STATUS_PENDING                      = 0xFF
 } LLC_STATUS;
 
-#define LLC_STATUS_MAX_ERROR 0xFF
-
 //
 // ACSLAN_STATUS - status codes which are returned from AcsLan
 //
@@ -904,17 +822,9 @@ AcsLan(
 
 LLC_STATUS
 APIENTRY
-GetAdapterNameFromNumber(
-    IN UINT AdapterNumber,
-    OUT LPTSTR pNdisName
-    );
-
-LLC_STATUS
-APIENTRY
 GetAdapterNumberFromName(
     IN LPTSTR pNdisName,
     OUT UINT *AdapterNumber
     );
-
 
 #endif // _DLCAPI_

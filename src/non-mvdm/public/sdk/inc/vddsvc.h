@@ -10,9 +10,7 @@ Abstract:
 
     Include file contains VDM services provided for installable VDDs.
 
-
 --*/
-
 
 /**
  * This file contains VDM services prototype defintions only; their
@@ -30,16 +28,10 @@ Abstract:
 #define _NT_VDD
 #endif
 
-
 /** Memory Accessing services **/
-
-#define GetVDMAddress(usSeg, usOff) (((ULONG)usSeg << 4) + (ULONG)usOff)
 
 #define GetVDMPointer(Address, Size, Mode) Sim32GetVDMPointer(\
 						Address, Size, Mode)
-
-#define FlushVDMPointer(Address, Size, Buffer, Mode) Sim32FlushVDMPointer(\
-					   Address, Size, Buffer, Mode)
 
 #define FreeVDMPointer(Address, Size, Buffer, Mode) Sim32FreeVDMPointer(\
 					   Address, Size, Buffer, Mode)
@@ -48,16 +40,10 @@ Abstract:
 
 #define ICA_MASTER 0
 #define ICA_SLAVE  1
-#define VDDSimulateInterrupt(ms, line, count) (call_ica_hw_interrupt)(\
-						   ms, line, 1)
-
 
 /** Register manipulation services **/
 
-
-
 /** Real function prototype declarations **/
-
 
 /** interrupt simulation functions **/
 
@@ -72,7 +58,6 @@ call_ica_hw_interrupt (
 
 /** memory address manipulation functions **/
 
-
 #define Sim32GetVDMPointer(address, size, mode) MGetVdmPointer(address,\
                                                                size, mode)
 #define Sim32FlushVDMPointer(addess, size, buffer, mode) TRUE
@@ -83,8 +68,6 @@ MGetVdmPointer(
  ULONG	 Size,
  UCHAR   ProtectedMode
 );
-
-
 
 /** Register manipulation functions **/
 
@@ -171,8 +154,5 @@ VOID    setIF(ULONG);
 VOID    setDF(ULONG);
 VOID    setOF(ULONG);
 VOID    setMSW(USHORT);
-
-
-
 
 /* end of VDDSVC.H */

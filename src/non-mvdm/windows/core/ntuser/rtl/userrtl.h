@@ -26,8 +26,6 @@ typedef struct _SECURITY_ATTRIBUTES *LPSECURITY_ATTRIBUTES;
     #define REBASE(p, elem) ((p)->elem)
     #define REBASEPWND(p, elem) ((PWND)REBASE(p, elem))
 
-
-
 /*
  * REBASE macros take kernel desktop addresses and convert them into
  * user addresses.
@@ -37,8 +35,6 @@ typedef struct _SECURITY_ATTRIBUTES *LPSECURITY_ATTRIBUTES;
  * REBASE only converts if the address is in kernel space.  Also works for NULL
  * REBASEPTR converts a random kernel address
  */
-
-
 
 // jcjc extern SHAREDINFO gSharedInfo;
 // jcjc extern HFONT ghFontSys;

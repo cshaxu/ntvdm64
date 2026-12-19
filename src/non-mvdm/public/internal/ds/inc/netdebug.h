@@ -113,15 +113,7 @@ Revision History:
 #include <debugfmt.h>           // Most FORMAT_ equates.
 #include <stdarg.h>
 
-
-
 // Nondebug version.
-
-
-
-
-#define DBGSTATIC static        // hidden function
-
 
 //
 // printf-style format strings for some possibly nonportable stuff...
@@ -131,12 +123,8 @@ Revision History:
 // Most FORMAT_ equates now reside in /nt/private/inc/debugfmt.h.
 //
 
-typedef LPSTR LPDEBUG_STRING;
-
 #define FORMAT_API_STATUS       "%lu"
 #define FORMAT_LPDEBUG_STRING   "%s"
-
-
 
 // NetpAssert: continue if Predicate is true; otherwise print debug message
 // (if possible) and hit a breakpoint (if possible).  Do nothing at all if
@@ -148,13 +136,8 @@ typedef LPSTR LPDEBUG_STRING;
 //     );
 //
 
-
-
 // Nondebug version.
 #define NetpAssert(Predicate)   /* no output; ignore arguments */
-
-
-
 
 // NetpBreakPoint: if this is a debug version of some sort, cause a breakpoint
 // somehow.  (This may just be an assertion failure in ANSI C.)  Do nothing at
@@ -166,23 +149,7 @@ typedef LPSTR LPDEBUG_STRING;
 //     );
 //
 
-
-
 // Nondebug version.
-#define NetpBreakPoint()          /* no effect. */
-
-
-
-
-
-#define NetpDbgDisplayDword(Tag,Value)        /* nothing */
-#define NetpDbgDisplayDwordHex(Tag,Value)     /* nothing */
-#define NetpDbgDisplayLong(Tag,Value)         /* nothing */
-#define NetpDbgDisplayString(Tag,Value)       /* nothing */
-#define NetpDbgDisplayTimestamp(Tag,Time)     /* nothing */
-#define NetpDbgDisplayTag(Tag)                /* nothing */
-#define NetpDbgDisplayTod(Tag,Tod)            /* nothing */
-
 
 //
 //  NetpKdPrint() & NetpDbgPrint() are net equivalents of
@@ -193,27 +160,18 @@ typedef LPSTR LPDEBUG_STRING;
 //  DbgPrint                    -   bad
 //
 
-
-
 //  Nondebug version.  Note that NetpKdPrint() eliminates all its
 //  arguments.
 
 #define NetpKdPrint(_x_)
 
-
-
 // NetpDbgHexDump: do a hex dump of some number of bytes to the debug
 // terminal or whatever.  This is a no-op in a nondebug build.
-
-
-#define NetpDbgHexDump(StartAddr,Length)     // no output; ignore arguments
-
 
 //
 // Define a number of bytes to dump for partial dumps.  Each line dumps
 // 16 bytes, so do an even number of lines.
 //
-#define REASONABLE_DUMP_SIZE  (6*16)
 
 // NetpDbgReasonable: pick a number for partial hex dumps.
 //
@@ -221,65 +179,11 @@ typedef LPSTR LPDEBUG_STRING;
 // NetpDbgReasonable(
 //     IN DWORD MaxSize
 //     );
-#define NetpDbgReasonable(MaxSize) \
-    /*lint -save -e506 */  /* don't complain about constant values here */ \
-    ( ((MaxSize) < REASONABLE_DUMP_SIZE) ? (MaxSize) : REASONABLE_DUMP_SIZE ) \
-    /*lint -restore */
-
 
 //
 // Generic log managment funtions.  Present in debug and free builds.
 // All logs are relative to %WINDIR%\\debug\\.  DebugLog will automatically
 // have a .LOG appended
 //
-
-VOID
-NetpInitializeLogFile(
-    VOID
-    );
-
-VOID
-NetpShutdownLogFile(
-    VOID
-    );
-
-HANDLE
-NetpOpenDebugFile(
-    IN LPWSTR DebugLog,
-    IN BOOLEAN ReopenFlag
-    );
-
-VOID
-NetpCloseDebugFile(
-    IN HANDLE LogHandle
-    );
-
-VOID
-NetpLogPrintRoutine(
-    IN HANDLE LogHandle,
-    IN LPSTR Format,
-    ...
-    );
-
-VOID
-NetpLogPrintRoutineVEx(
-    IN HANDLE LogHandle,
-    IN PDWORD OpenLogThreadId OPTIONAL,
-    IN LPSTR Format,
-    IN va_list arglist
-    );
-
-VOID
-NetpLogPrintRoutineV(
-    IN HANDLE LogHandle,
-    IN LPSTR Format,
-    IN va_list arglist
-    );
-
-VOID
-NetpResetLog(
-    IN HANDLE LogHandle
-    );
-
 
 #endif // ndef _NETDEBUG_

@@ -377,11 +377,12 @@ const profiles = {
     'wow-controlled-boundaries': {
         component: 'mvdm-host', testKind: 'unit',
         cases: [
+            { image: 'wow-boundary-descriptor', name: 'descriptor', marker: /PASS valid=26 negative=15 guest_free=3/ },
             { image: 'wow-boundary-clipboard', name: 'clipboard', args: ['--expect-fixed'],
                 marker: /cases=30 strict=1 failures=0/ },
             { image: 'wow-boundary-keyboard', name: 'keyboard', args: ['--controlled'], marker: /cases=7 failures=0/ }
         ],
-        frozenInputs: ['src/mvdm-host/wow32/wuclip.c', 'src/mvdm-host/wow32/wkbman.c'],
+        frozenInputs: ['src/compat/wow_ole_descriptor.c', 'src/mvdm-host/wow32/wuclip.c', 'src/mvdm-host/wow32/wkbman.c'],
         generatedInputs: ['selected-set-clipboard.inc', 'selected-keyboard.inc'],
         evidence: true
     },

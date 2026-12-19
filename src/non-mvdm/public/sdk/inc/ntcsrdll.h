@@ -35,17 +35,6 @@ extern "C" {
 NTSYSAPI
 NTSTATUS
 NTAPI
-CsrClientConnectToServer(
-    IN PWSTR ObjectDirectory,
-    IN ULONG ServertDllIndex,
-    IN PVOID ConnectionInformation,
-    IN OUT PULONG ConnectionInformationLength OPTIONAL,
-    OUT PBOOLEAN CalledFromServer OPTIONAL
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
 CsrClientCallServer(
     IN OUT PCSR_API_MSG m,
     IN OUT PCSR_CAPTURE_HEADER CaptureBuffer OPTIONAL,
@@ -80,60 +69,9 @@ CsrAllocateMessagePointer(
 NTSYSAPI
 NTSTATUS
 NTAPI
-CsrNewThread(
-    VOID
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
 CsrIdentifyAlertableThread(
     VOID
     );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
-CsrSetPriorityClass(
-    IN HANDLE ProcessHandle,
-    IN OUT PULONG PriorityClass
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
-CsrStartProfile(
-    VOID
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
-CsrStopProfile(
-    VOID
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
-CsrDumpProfile(
-    VOID
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
-CsrStopDumpProfile(
-    VOID
-    );
-
-NTSYSAPI
-HANDLE
-NTAPI
-CsrGetProcessId(
-    VOID
-    );
-
 
 #ifdef __cplusplus
 }

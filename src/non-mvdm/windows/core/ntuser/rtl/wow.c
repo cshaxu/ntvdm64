@@ -290,42 +290,6 @@ PWND _GetWindow(
 }
 
 /***************************************************************************\
-* _GetParent (API)
-*
-*
-*
-* History:
-* 11-12-90 darrinm      Ported.
-* 02-19-91 JimA         Added enum access check
-* 05-04-92 DarrinM      Removed enum access check and moved to USERRTL.DLL
-\***************************************************************************/
-
-PWND _GetParent(
-    PWND pwnd)
-{
-    /*
-     * For 1.03 compatibility reasons, we should return NULL
-     * for top level "tiled" windows and owner for other popups.
-     * pwndOwner is set to NULL in xxxCreateWindow for top level
-     * "tiled" windows.
-     */
-    if (!(TestwndTiled(pwnd))) {
-        if (TestwndChild(pwnd))
-            pwnd = REBASEPWND(pwnd, spwndParent);
-        else
-            pwnd = REBASEPWND(pwnd, spwndOwner);
-        return pwnd;
-    }
-
-    /*
-     * The window was not a child window; they may have been just testing
-     * if it was
-     */
-    return NULL;
-}
-
-
-/***************************************************************************\
 * GetSubMenu
 *
 * Return the handle of a popup menu.

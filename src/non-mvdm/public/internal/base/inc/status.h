@@ -54,14 +54,6 @@ Revision History:
 // protocols.
 //
 
-#define SRV_STATUS_FACILITY_CODE 0x00980000L
-#define SRV_SRV_STATUS                (0xC0000000L | SRV_STATUS_FACILITY_CODE)
-#define SRV_DOS_STATUS                (0xC0001000L | SRV_STATUS_FACILITY_CODE)
-#define SRV_SERVER_STATUS             (0xC0002000L | SRV_STATUS_FACILITY_CODE)
-#define SRV_HARDWARE_STATUS           (0xC0003000L | SRV_STATUS_FACILITY_CODE)
-#define SRV_WIN32_STATUS              (0xC000E000L | SRV_STATUS_FACILITY_CODE)
-#define SRV_OS2_STATUS                (0xC000F000L | SRV_STATUS_FACILITY_CODE)
-
 //++
 //
 // BOOLEAN
@@ -85,9 +77,6 @@ Revision History:
 //
 //--
 
-#define SrvIsSrvStatus(Status) \
-    ( ((Status) & 0x1FFF0000) == SRV_STATUS_FACILITY_CODE ? TRUE : FALSE )
-
 //++
 //
 // UCHAR
@@ -109,8 +98,6 @@ Revision History:
 //     UCHAR - the server error class of the status code.
 //
 //--
-
-#define SrvErrorClass(Status) ((UCHAR)( ((Status) & 0x0000F000) >> 12 ))
 
 //++
 //
@@ -141,37 +128,14 @@ Revision History:
 // internally only.
 //
 
-#define STATUS_ENDPOINT_CLOSED              (SRV_SRV_STATUS | 0x01)
-#define STATUS_DISCONNECTED                 (SRV_SRV_STATUS | 0x02)
-#define STATUS_SERVER_ALREADY_STARTED       (SRV_SRV_STATUS | 0x04)
-#define STATUS_SERVER_NOT_STARTED           (SRV_SRV_STATUS | 0x05)
-#define STATUS_OPLOCK_BREAK_UNDERWAY        (SRV_SRV_STATUS | 0x06)
-#define STATUS_NONEXISTENT_NET_NAME         (SRV_SRV_STATUS | 0x08)
-
 //
 // Error codes that exist in both the SMB protocol and OS/2 but not NT.
 // Note that all SMB DOS-class error codes are defined in OS/2.
 //
 
-#define STATUS_OS2_INVALID_FUNCTION   (SRV_DOS_STATUS | ERROR_INVALID_FUNCTION)
-#define STATUS_OS2_TOO_MANY_OPEN_FILES \
-                                   (SRV_DOS_STATUS | ERROR_TOO_MANY_OPEN_FILES)
-#define STATUS_OS2_INVALID_ACCESS     (SRV_DOS_STATUS | ERROR_INVALID_ACCESS)
-
 //
 // SMB SERVER-class error codes that lack an NT or OS/2 equivalent.
 //
-
-#define STATUS_INVALID_SMB            (SRV_SERVER_STATUS | SMB_ERR_ERROR)
-#define STATUS_SMB_BAD_NET_NAME       (SRV_SERVER_STATUS | SMB_ERR_BAD_NET_NAME)
-#define STATUS_SMB_BAD_TID            (SRV_SERVER_STATUS | SMB_ERR_BAD_TID)
-#define STATUS_SMB_BAD_UID            (SRV_SERVER_STATUS | SMB_ERR_BAD_UID)
-#define STATUS_SMB_TOO_MANY_UIDS      (SRV_SERVER_STATUS | SMB_ERR_TOO_MANY_UIDS)
-#define STATUS_SMB_USE_MPX            (SRV_SERVER_STATUS | SMB_ERR_USE_MPX)
-#define STATUS_SMB_USE_STANDARD       (SRV_SERVER_STATUS | SMB_ERR_USE_STANDARD)
-#define STATUS_SMB_CONTINUE_MPX       (SRV_SERVER_STATUS | SMB_ERR_CONTINUE_MPX)
-#define STATUS_SMB_BAD_COMMAND        (SRV_SERVER_STATUS | SMB_ERR_BAD_COMMAND)
-#define STATUS_SMB_NO_SUPPORT         (SRV_SERVER_STATUS | SMB_ERR_NO_SUPPORT_INTERNAL)
 
 // *** because SMB_ERR_NO_SUPPORT uses 16 bits, but we have only 12 bits
 //     available for error codes, it must be special-cased in the code.
@@ -180,40 +144,11 @@ Revision History:
 // SMB HARDWARE-class error codes that lack an NT or OS/2 equivalent.
 //
 
-#define STATUS_SMB_DATA               (SRV_HARDWARE_STATUS | SMB_ERR_DATA)
-
 //
 // OS/2 error codes that lack an NT or SMB equivalent.
 //
 
 #include <winerror.h>
-
-#define STATUS_OS2_INVALID_LEVEL \
-        (NTSTATUS)(SRV_OS2_STATUS | ERROR_INVALID_LEVEL)
-
-#define STATUS_OS2_EA_LIST_INCONSISTENT \
-        (NTSTATUS)(SRV_OS2_STATUS | ERROR_EA_LIST_INCONSISTENT)
-
-#define STATUS_OS2_NEGATIVE_SEEK \
-        (NTSTATUS)(SRV_OS2_STATUS | ERROR_NEGATIVE_SEEK)
-
-#define STATUS_OS2_NO_MORE_SIDS \
-        (NTSTATUS)(SRV_OS2_STATUS | ERROR_NO_MORE_SEARCH_HANDLES)
-
-#define STATUS_OS2_EAS_DIDNT_FIT \
-        (NTSTATUS)(SRV_OS2_STATUS | ERROR_EAS_DIDNT_FIT)
-
-#define STATUS_OS2_EA_ACCESS_DENIED \
-        (NTSTATUS)(SRV_OS2_STATUS | ERROR_EA_ACCESS_DENIED)
-
-#define STATUS_OS2_CANCEL_VIOLATION \
-        (NTSTATUS)(SRV_OS2_STATUS | ERROR_CANCEL_VIOLATION)
-
-#define STATUS_OS2_ATOMIC_LOCKS_NOT_SUPPORTED \
-        (NTSTATUS)(SRV_OS2_STATUS | ERROR_ATOMIC_LOCKS_NOT_SUPPORTED)
-
-#define STATUS_OS2_CANNOT_COPY \
-        (NTSTATUS)(SRV_OS2_STATUS | ERROR_CANNOT_COPY)
 
 #endif // ndef _STATUS_
 

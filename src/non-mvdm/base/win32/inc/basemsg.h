@@ -35,18 +35,6 @@ Revision History:
 // fields if prior to accepting the connection.
 //
 
-typedef struct _BASESRV_API_CONNECTINFO {
-    IN ULONG ExpectedVersion;
-    OUT HANDLE DefaultObjectDirectory;
-    OUT ULONG WindowsVersion;
-    OUT ULONG CurrentVersion;
-    OUT ULONG DebugFlags;
-    OUT WCHAR WindowsDirectory[ MAX_PATH ];
-    OUT WCHAR WindowsSystemDirectory[ MAX_PATH ];
-} BASESRV_API_CONNECTINFO, *PBASESRV_API_CONNECTINFO;
-
-#define BASESRV_VERSION 0x10000
-
 #endif
 
 //
@@ -118,18 +106,6 @@ typedef struct _BASE_NLS_CREATE_SECTION_MSG {
     UINT uiType;
     LCID Locale;
 } BASE_NLS_CREATE_SECTION_MSG, *PBASE_NLS_CREATE_SECTION_MSG;
-#define NLS_CREATE_SECTION_UNICODE 1
-#define NLS_CREATE_SECTION_LOCALE  2
-#define NLS_CREATE_SECTION_CTYPE   3
-#define NLS_CREATE_SECTION_SORTKEY 4
-#define NLS_CREATE_SECTION_SORTTBLS 5
-#define NLS_CREATE_SECTION_DEFAULT_OEMCP 6
-#define NLS_CREATE_SECTION_DEFAULT_ACP   7
-#define NLS_CREATE_SECTION_LANG_EXCEPT   8
-#define NLS_CREATE_SORT_SECTION 9
-#define NLS_CREATE_LANG_EXCEPTION_SECTION 10
-#define NLS_CREATE_CODEPAGE_SECTION 11
-#define NLS_CREATE_SECTION_GEO 12
 
 typedef struct _BASE_NLS_UPDATE_CACHE_COUNT_MSG {
   ULONG Reserved;
@@ -141,26 +117,10 @@ typedef struct _BASE_SHUTDOWNPARAM_MSG {
 } BASE_SHUTDOWNPARAM_MSG, *PBASE_SHUTDOWNPARAM_MSG;
 
 // NONE must be 0 due to RtlZeroMemory use.
-#define BASE_MSG_PATHTYPE_NONE             (0)
-#define BASE_MSG_PATHTYPE_FILE             (1)
-#define BASE_MSG_PATHTYPE_URL              (2)
-#define BASE_MSG_PATHTYPE_OVERRIDE         (3)
 
 // NONE must be 0 due to RtlZeroMemory use.
-#define BASE_MSG_FILETYPE_NONE             (0)
-#define BASE_MSG_FILETYPE_XML              (1)
-#define BASE_MSG_FILETYPE_PRECOMPILED_XML  (2)
 
 // NONE must be 0 due to RtlZeroMemory use.
-#define BASE_MSG_HANDLETYPE_NONE           (0)
-#define BASE_MSG_HANDLETYPE_PROCESS        (1)
-#define BASE_MSG_HANDLETYPE_CLIENT_PROCESS (2)
-#define BASE_MSG_HANDLETYPE_SECTION        (3)
-
-#define BASE_MSG_SXS_MANIFEST_PRESENT                                   (0x0001)
-#define BASE_MSG_SXS_POLICY_PRESENT                                     (0x0002)
-#define BASE_MSG_SXS_SYSTEM_DEFAULT_TEXTUAL_ASSEMBLY_IDENTITY_PRESENT   (0x0004)
-#define BASE_MSG_SXS_TEXTUAL_ASSEMBLY_IDENTITY_PRESENT                  (0x0008)
 
 typedef struct _BASE_MSG_SXS_STREAM {
     IN UCHAR          FileType;
@@ -172,7 +132,6 @@ typedef struct _BASE_MSG_SXS_STREAM {
     IN ULONGLONG      Offset; // big enough to hold file offsets in the future
     IN SIZE_T         Size;
 } BASE_MSG_SXS_STREAM, *PBASE_MSG_SXS_STREAM;
-typedef const BASE_MSG_SXS_STREAM* PCBASE_MSG_SXS_STREAM;
 
 typedef struct _BASE_SXS_CREATEPROCESS_MSG {
     IN ULONG               Flags;
@@ -180,7 +139,6 @@ typedef struct _BASE_SXS_CREATEPROCESS_MSG {
     IN BASE_MSG_SXS_STREAM Policy;
     IN UNICODE_STRING AssemblyDirectory;
 } BASE_SXS_CREATEPROCESS_MSG, *PBASE_SXS_CREATEPROCESS_MSG;
-typedef const BASE_SXS_CREATEPROCESS_MSG* PCBASE_SXS_CREATEPROCESS_MSG;
 
 typedef struct _BASE_CREATEPROCESS_MSG {
     HANDLE ProcessHandle;
@@ -381,7 +339,6 @@ typedef struct _BASE_SXS_CREATE_ACTIVATION_CONTEXT_MSG {
     //
     PVOID                  ActivationContextData;
 } BASE_SXS_CREATE_ACTIVATION_CONTEXT_MSG, *PBASE_SXS_CREATE_ACTIVATION_CONTEXT_MSG;
-typedef const BASE_SXS_CREATE_ACTIVATION_CONTEXT_MSG* PCBASE_SXS_CREATE_ACTIVATION_CONTEXT_MSG;
 
 #endif
 

@@ -61,4 +61,6 @@ foreach(pair IN ITEMS "clipboard|wow_clipboard_format_fixture.c" "keyboard|wow_k
     "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src/mvdm-host/inc")
   set_property(TARGET wow-boundary-${name}_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 endforeach()
-add_custom_target(wow-controlled-boundaries DEPENDS wow-boundary-clipboard wow-boundary-keyboard)
+fixture(wow-boundary-descriptor CL test/compat/wow_ole_descriptor_fixture.c)
+set_property(TARGET wow-boundary-descriptor_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX /O2)
+add_custom_target(wow-controlled-boundaries DEPENDS wow-boundary-clipboard wow-boundary-keyboard wow-boundary-descriptor)

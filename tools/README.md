@@ -99,6 +99,10 @@ x86 WOW controls, window ownership and the native bitmap thunk. Unscoped Large i
 `Full/wow-controls/result.json` records each executable's exit and SHA-256.
 `Full/wow-bitmap/binding-run.txt` records the GDI pixel checks. The bitmap
 failure case runs separately in the unit lane.
+The wow-ole-descriptors gate runs both registered formats on a private
+desktop. It checks conversion via the package-matched WOW32 map and
+Win16 rejection ownership without opening the user's clipboard.
+
 The wow-guest-controls gate runs CTLPROBE on a private desktop. It checks
 Win16 control messages, guest Edit memory, Undo/Redo and task retirement.
 Research-only fixture switches stay opt-in.

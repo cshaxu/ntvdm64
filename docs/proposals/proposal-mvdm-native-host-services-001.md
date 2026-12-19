@@ -59,15 +59,66 @@ service. Skip a change where a required historical owner has no equivalent.
 | S8 | Base client classifier and capture helpers | Matched launcher outcomes and private RPC payload ownership |
 | S9 | Redirector, NetAPI and RAP | Packed DOS offsets, sizes, translation and error results |
 | S10 | WOW bitmap and drawing primitives | DIB formats, pixels, palette, resources and DC lifetime |
-| S11 | WOW text and controls | DBCS, geometry, redraw, message order and guest state |
-| S12 | WOW clipboard OLE descriptor conversion | Real two-way guest round trip and failure ownership |
-| S13 | Remaining private declarations, generators and retained core | Clean dependency graph, per-provider disposition, Large |
+| S11 | WOW text and controls | DBCS, geometry, redraw, message order, guest state and a decision for each control below |
+| S12 | P2 headers, Windows SDK substitution, generators and retained core. P3 WOW clipboard OLE descriptors | Separate unused and SDK savings, ABI, consumers, guest round trip and failure ownership. One combined Large. |
 
-Prune newly orphaned declarations with each producer. Do not defer
-cleanup to S13 or move code solely to empty a directory. For each product
+Prune newly orphaned declarations with each producer. Do not
+move code solely to empty a directory. For each product
 change, verify results, side effects, lifetime and failure behavior and
 record both mirror and physical costs. Use normal delivery gates.
 
 Do not infer removability from a matching export or from absence in one
 map. No guest binary change, cross-repository build dependency or blanket
 authorization to replace private historical semantics.
+
+### S11 exit criteria for WOW controls
+
+Audit Button, Edit, ListBox and ComboBox separately, including their
+window procedures. For each family, identify the actual WOW callers and
+test direct USER32 reuse first. If it fails, evaluate the smallest Compat
+adapter under the decision rule above. Record the chosen path, the
+observed incompatibility for each rejected alternative and the specific
+Win16 behavior requiring any retained XP code. A DrawTextEx replacement
+alone does not complete this review.
+
+Verify representative Win16 interactions for each family. Check message
+and callback order, focus, destruction and guest state, plus selection,
+owner-draw, DBCS, layout and repaint where applicable. Remove superseded
+implementations and their unused declarations together.
+
+### S12 P2 exit criteria for headers and generators
+
+Review every remaining C1 header down to individual declarations. Use
+Windows SDK declarations wherever the required ABI and semantics match.
+Check widths, packing, offsets and calling conventions. Keep only the
+ordered XP subset needed by verified consumers. Remove unused types,
+structures, macros, prototypes and inactive branches even in headers
+that remain included. Preserve required guards and configuration choices.
+
+Complete two disjoint passes against the accepted S11 tree. First
+remove unused definitions and their orphaned dependencies. Then replace
+every remaining compatible declaration with its Windows SDK provider.
+Delete fully replaced headers and trim partially replaced headers to the
+required private subset. Check SDK declarations under different header
+names too. Repeat the dependency sweep after substitutions. A same-name
+match, a successful include or a syntax check alone cannot qualify a cut.
+
+For each group record the XP ranges, SDK version and provider, actual
+include resolution, affected profiles and consumers, and the reason for
+any retained declarations. Check macro values and side effects, version
+guards, type layout and calling convention, resource and assembler inputs,
+and the behavior of generated outputs. Use the decision rule above for
+any necessary Compat code. Do not duplicate SDK declarations in Compat.
+
+Report the baseline, post-pruning and post-SDK file, line and byte counts
+for C1 headers and all C1 sources. Account for new adapter costs and
+mirror changes separately. Count each source range once. Separate verified
+removals from conditional estimates and unresolved candidates. Recheck
+both CPU profiles and all affected x86 and x64 consumers before closure.
+
+Trace direct and indirect uses across supported profiles, tests, tools,
+resources and generated inputs. Remove obsolete generators, inputs and
+build rules. For each retained private declaration group or generator,
+name its consumer and explain why the SDK cannot supply its contract.
+Verify the dependency graph and release maps in Large. Report C1 header
+file and line counts before and after separately from mirror differences.

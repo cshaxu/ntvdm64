@@ -45,9 +45,6 @@ Revision History:
 //     PVOID - Pointer aligned to next 2-byte boundary.
 //
 
-#define ALIGN_SMB_WSTR( Pointer ) \
-        (PVOID)( ((ULONG_PTR)Pointer + 1) & ~1 )
-
 //
 // Macro to find the size of an SMB parameter block.  This macro takes
 // as input the type of a parameter block and a byte count.  It finds
@@ -57,9 +54,6 @@ Revision History:
 //
 // Note that this macro does NOT pad to a word or longword boundary.
 //
-
-#define SIZEOF_SMB_PARAMS(type,byteCount)   \
-            (USHORT)( (ULONG_PTR)&((type *)0)->Buffer[0] + (byteCount) )
 
 //
 // Macro to find the next location after an SMB parameter block.  This
@@ -84,21 +78,12 @@ Revision History:
 //     machines.
 //
 
-
-#define NEXT_LOCATION(base,type,byteCount)  \
-        (PVOID)( (ULONG_PTR)( (PUCHAR)( &((type *)(base))->Buffer[0] ) ) + \
-        (byteCount) )
-
-
 //
 // Macro to find the offset of a followon command to an and X command.
 // This offset is the number of bytes from the start of the SMB header
 // to where the followon command's parameters should start.
 //
 
-#define GET_ANDX_OFFSET(header,params,type,byteCount) \
-        (USHORT)( (PCHAR)(params) - (PCHAR)(header) + \
-          SIZEOF_SMB_PARAMS( type,(byteCount) ) )
 
 //
 // The following are macros to assist in converting OS/2 1.2 EAs to
@@ -133,11 +118,6 @@ Revision History:
 // The +1 is for the zero terminator on the name, the +3 is for padding.
 //
 
-#define SmbGetNtSizeOfFea( Fea )                                            \
-            (ULONG)(( FIELD_OFFSET(FILE_FULL_EA_INFORMATION, EaName[0]) +   \
-                      (Fea)->cbName + 1 + SmbGetUshort( &(Fea)->cbValue ) + \
-                      3 ) & ~3 )
-
 //++
 //
 // ULONG
@@ -166,10 +146,6 @@ Revision History:
 // The +1 is for the zero terminator on the name, the +3 is for padding.
 //
 
-#define SmbGetNtSizeOfGea( Gea )                                            \
-            (ULONG)(( FIELD_OFFSET(FILE_FULL_EA_INFORMATION, EaName[0]) +   \
-                      (Gea)->cbName + 1 + 3 ) & ~3 )
-
 //++
 //
 // ULONG
@@ -192,10 +168,6 @@ Revision History:
 //     ULONG - number of bytes requires for the FEA.
 //
 //--
-
-#define SmbGetOs2SizeOfNtFullEa( NtFullEa )                                        \
-            (ULONG)( sizeof(FEA) + (NtFullEa)->EaNameLength + 1 +               \
-                     (NtFullEa)->EaValueLength )
 
 //++
 //
@@ -224,9 +196,6 @@ Revision History:
 // The zero terminator on the name is accounted for by the szName[0]
 // field in the GEA definition.
 //
-
-#define SmbGetOs2SizeOfNtGetEa( NtGetEa )                                        \
-            (ULONG)( sizeof(GEA) + (NtGetEa)->EaNameLength )
 
 #endif // def _SMBMACRO_
 

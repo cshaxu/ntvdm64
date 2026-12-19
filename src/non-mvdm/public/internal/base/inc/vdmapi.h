@@ -28,7 +28,6 @@ Revision History:
 // path string in ansi, including directory, drive letter and file name.
 // I originally coded this with 13 for the path name, but DOS seems to be
 // able to handle one more, thus the 14.
-#define MAXIMUM_VDM_PATH_STRING     MAXIMUM_VDM_CURRENT_DIR+3+14
 
 // VDMState defines
 #define ASKING_FOR_FIRST_COMMAND   0x1   // Very First call.
@@ -76,7 +75,6 @@ typedef struct _VDMINFO {
     USHORT CurDrive;
     BOOLEAN fComingFromBat;
 } VDMINFO, *PVDMINFO;
-
 
 // for CmdBatNotification
 

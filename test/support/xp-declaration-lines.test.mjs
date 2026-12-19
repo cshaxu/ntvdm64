@@ -6,8 +6,6 @@ import test from 'node:test';
 // XP SP1 a2f6d7c93. Original line ranges identify the bytes immediately
 // preceding each declaration. C1 permits omissions above those ranges.
 const samples = [
-    ['src/non-mvdm/com/ole32/olethunk/olethk32/thoputil.cxx',
-        2588, 2605, 'a456fd0f576964e8193f31e34bb772fe1652ced57227239bb7f149b9db84cc28', 'SCODE ConvertObjDesc1632(THUNKINFO *pti,'],
     ['src/non-mvdm/windows/core/ntuser/client/clmsg.c',
         240, 251, '922f64314d2b8343e76a086b760836565898b122b0ec51e44c461b8f38d0fc9b', 'WORD'],
     ['src/non-mvdm/windows/core/ntuser/client/clmsg.c',

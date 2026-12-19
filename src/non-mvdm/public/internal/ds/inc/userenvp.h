@@ -8,15 +8,12 @@
 //
 //=============================================================================
 
-
 #ifndef _INC_USERENVP
 #define _INC_USERENVP
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-#define PI_LITELOAD     0x00000004      // Lite load of the profile (for system use only)
-#define PI_HIDEPROFILE  0x00000008      // Mark the profile as super hidden
 
 #ifndef _USERENV_NO_LINK_APIS_
 
@@ -52,7 +49,6 @@ CreateGroupW(
 #define CreateGroup  CreateGroupA
 #endif // !UNICODE
 
-
 //=============================================================================
 //
 // CreateGroupEx
@@ -69,28 +65,9 @@ CreateGroupW(
 //
 //=============================================================================
 
-USERENVAPI
-BOOL
-WINAPI
-CreateGroupExA(
-     IN LPCSTR  lpGroupName,
-     IN BOOL      bCommonGroup,
-     IN LPCSTR  lpResourceModuleName,
-     IN UINT      uResourceID);
-USERENVAPI
-BOOL
-WINAPI
-CreateGroupExW(
-     IN LPCWSTR  lpGroupName,
-     IN BOOL      bCommonGroup,
-     IN LPCWSTR  lpResourceModuleName,
-     IN UINT      uResourceID);
 #ifdef UNICODE
-#define CreateGroupEx  CreateGroupExW
 #else
-#define CreateGroupEx  CreateGroupExA
 #endif // !UNICODE
-
 
 //=============================================================================
 //
@@ -109,24 +86,9 @@ CreateGroupExW(
 //
 //=============================================================================
 
-USERENVAPI
-BOOL
-WINAPI
-DeleteGroupA(
-     IN LPCSTR lpGroupName,
-     IN BOOL    bCommonGroup);
-USERENVAPI
-BOOL
-WINAPI
-DeleteGroupW(
-     IN LPCWSTR lpGroupName,
-     IN BOOL    bCommonGroup);
 #ifdef UNICODE
-#define DeleteGroup  DeleteGroupW
 #else
-#define DeleteGroup  DeleteGroupA
 #endif // !UNICODE
-
 
 //=============================================================================
 //
@@ -206,7 +168,6 @@ AddItemW(
 #define AddItem  AddItemA
 #endif // !UNICODE
 
-
 //=============================================================================
 //
 // DeleteItem
@@ -238,28 +199,9 @@ AddItemW(
 //
 //=============================================================================
 
-USERENVAPI
-BOOL
-WINAPI
-DeleteItemA(
-     IN LPCSTR lpGroupName,
-     IN BOOL     bCommonGroup,
-     IN LPCSTR lpFileName,
-     IN BOOL     bDeleteGroup);
-USERENVAPI
-BOOL
-WINAPI
-DeleteItemW(
-     IN LPCWSTR lpGroupName,
-     IN BOOL     bCommonGroup,
-     IN LPCWSTR lpFileName,
-     IN BOOL     bDeleteGroup);
 #ifdef UNICODE
-#define DeleteItem  DeleteItemW
 #else
-#define DeleteItem  DeleteItemA
 #endif // !UNICODE
-
 
 //=============================================================================
 //
@@ -277,36 +219,9 @@ DeleteItemW(
 //
 //=============================================================================
 
-USERENVAPI
-BOOL
-WINAPI
-AddDesktopItemA(
-     IN BOOL    bCommonItem,
-     IN LPCSTR lpFileName,
-     IN LPCSTR lpCommandLine,
-     IN LPCSTR lpIconPath,
-     IN INT     iIconIndex,
-     IN LPCSTR lpWorkingDirectory,
-     IN WORD    wHotKey,
-     IN INT     iShowCmd);
-USERENVAPI
-BOOL
-WINAPI
-AddDesktopItemW(
-     IN BOOL    bCommonItem,
-     IN LPCWSTR lpFileName,
-     IN LPCWSTR lpCommandLine,
-     IN LPCWSTR lpIconPath,
-     IN INT     iIconIndex,
-     IN LPCWSTR lpWorkingDirectory,
-     IN WORD    wHotKey,
-     IN INT     iShowCmd);
 #ifdef UNICODE
-#define AddDesktopItem  AddDesktopItemW
 #else
-#define AddDesktopItem  AddDesktopItemA
 #endif // !UNICODE
-
 
 //=============================================================================
 //
@@ -324,24 +239,9 @@ AddDesktopItemW(
 //
 //=============================================================================
 
-USERENVAPI
-BOOL
-WINAPI
-DeleteDesktopItemA(
-     IN BOOL     bCommonItem,
-     IN LPCSTR lpFileName);
-USERENVAPI
-BOOL
-WINAPI
-DeleteDesktopItemW(
-     IN BOOL     bCommonItem,
-     IN LPCWSTR lpFileName);
 #ifdef UNICODE
-#define DeleteDesktopItem  DeleteDesktopItemW
 #else
-#define DeleteDesktopItem  DeleteDesktopItemA
 #endif // !UNICODE
-
 
 //=============================================================================
 //
@@ -409,38 +309,8 @@ DeleteDesktopItemW(
 
 #if(WINVER >= 0x0500)
 
-USERENVAPI
-BOOL
-WINAPI
-CreateLinkFileA(
-     IN INT csidl,
-     IN LPCSTR lpSubDirectory,
-     IN LPCSTR lpFileName,
-     IN LPCSTR lpCommandLine,
-     IN LPCSTR lpIconPath,
-     IN INT     iIconIndex,
-     IN LPCSTR lpWorkingDirectory,
-     IN WORD    wHotKey,
-     IN INT     iShowCmd,
-     IN LPCSTR lpDescription);
-USERENVAPI
-BOOL
-WINAPI
-CreateLinkFileW(
-     IN INT csidl,
-     IN LPCWSTR lpSubDirectory,
-     IN LPCWSTR lpFileName,
-     IN LPCWSTR lpCommandLine,
-     IN LPCWSTR lpIconPath,
-     IN INT     iIconIndex,
-     IN LPCWSTR lpWorkingDirectory,
-     IN WORD    wHotKey,
-     IN INT     iShowCmd,
-     IN LPCWSTR lpDescription);
 #ifdef UNICODE
-#define CreateLinkFile  CreateLinkFileW
 #else
-#define CreateLinkFile  CreateLinkFileA
 #endif // !UNICODE
 
 #endif /* WINVER >= 0x0500 */
@@ -474,42 +344,8 @@ CreateLinkFileW(
 
 #if(WINVER >= 0x0500)
 
-USERENVAPI
-BOOL
-WINAPI
-CreateLinkFileExA(
-     IN INT csidl,
-     IN LPCSTR lpSubDirectory,
-     IN LPCSTR lpFileName,
-     IN LPCSTR lpCommandLine,
-     IN LPCSTR lpIconPath,
-     IN INT      iIconIndex,
-     IN LPCSTR lpWorkingDirectory,
-     IN WORD     wHotKey,
-     IN INT      iShowCmd,
-     IN LPCSTR lpDescription,
-     IN LPCSTR lpResourceModuleName, 
-     IN UINT     uResourceID);
-USERENVAPI
-BOOL
-WINAPI
-CreateLinkFileExW(
-     IN INT csidl,
-     IN LPCWSTR lpSubDirectory,
-     IN LPCWSTR lpFileName,
-     IN LPCWSTR lpCommandLine,
-     IN LPCWSTR lpIconPath,
-     IN INT      iIconIndex,
-     IN LPCWSTR lpWorkingDirectory,
-     IN WORD     wHotKey,
-     IN INT      iShowCmd,
-     IN LPCWSTR lpDescription,
-     IN LPCWSTR lpResourceModuleName, 
-     IN UINT     uResourceID);
 #ifdef UNICODE
-#define CreateLinkFileEx  CreateLinkFileExW
 #else
-#define CreateLinkFileEx  CreateLinkFileExA
 #endif // !UNICODE
 
 #endif /* WINVER >= 0x0500 */
@@ -559,32 +395,13 @@ CreateLinkFileExW(
 
 #if(WINVER >= 0x0500)
 
-USERENVAPI
-BOOL
-WINAPI
-DeleteLinkFileA(
-     IN INT csidl,
-     IN LPCSTR lpSubDirectory,
-     IN LPCSTR lpFileName,
-     IN BOOL bDeleteSubDirectory);
-USERENVAPI
-BOOL
-WINAPI
-DeleteLinkFileW(
-     IN INT csidl,
-     IN LPCWSTR lpSubDirectory,
-     IN LPCWSTR lpFileName,
-     IN BOOL bDeleteSubDirectory);
 #ifdef UNICODE
-#define DeleteLinkFile  DeleteLinkFileW
 #else
-#define DeleteLinkFile  DeleteLinkFileA
 #endif // !UNICODE
 
 #endif /* WINVER >= 0x0500 */
 
 #endif // _USERENV_NO_LINK_APIS_
-
 
 //=============================================================================
 //
@@ -601,13 +418,6 @@ DeleteLinkFileW(
 //           FALSE if not.  Call GetLastError() for more details
 //
 //=============================================================================
-
-USERENVAPI
-BOOL
-WINAPI
-InitializeProfiles(
-     IN BOOL bGuiModeSetup);
-
 
 //*************************************************************
 //
@@ -628,13 +438,6 @@ InitializeProfiles(
 //
 //*************************************************************
 
-USERENVAPI
-BOOL 
-WINAPI 
-CopySystemProfile(
-    IN BOOL bCleanInstall);
-
-
 //=============================================================================
 //
 // DetermineProfilesLocation
@@ -648,16 +451,6 @@ CopySystemProfile(
 //           FALSE if not.  Call GetLastError() for more details
 //
 //=============================================================================
-
-#if(WINVER >= 0x0500)
-
-USERENVAPI
-BOOL
-WINAPI
-DetermineProfilesLocation(
-     BOOL bCleanInstall);
-
-#endif /* WINVER >= 0x0500 */
 
 //=============================================================================
 //
@@ -680,54 +473,12 @@ DetermineProfilesLocation(
 
 #if(WINVER >= 0x0500)
 
-USERENVAPI
-BOOL
-WINAPI
-CreateUserProfileA(
-     IN  PSID pSid,
-     IN  LPCSTR lpUserName,
-     IN  LPCSTR lpUserHive,
-     OUT LPSTR lpProfileDir,
-     IN  DWORD dwDirSize);
-USERENVAPI
-BOOL
-WINAPI
-CreateUserProfileW(
-     IN  PSID pSid,
-     IN  LPCWSTR lpUserName,
-     IN  LPCWSTR lpUserHive,
-     OUT LPWSTR lpProfileDir,
-     IN  DWORD dwDirSize);
 #ifdef UNICODE
-#define CreateUserProfile  CreateUserProfileW
 #else
-#define CreateUserProfile  CreateUserProfileA
 #endif // !UNICODE
 
-USERENVAPI
-BOOL
-WINAPI
-CreateUserProfileExA(
-     IN  PSID pSid,
-     IN  LPCSTR lpUserName,
-     IN  LPCSTR lpUserHive,
-     OUT LPSTR lpProfileDir,
-     IN  DWORD dwDirSize,
-     IN  BOOL bWin9xUpg);
-USERENVAPI
-BOOL
-WINAPI
-CreateUserProfileExW(
-     IN  PSID pSid,
-     IN  LPCWSTR lpUserName,
-     IN  LPCWSTR lpUserHive,
-     OUT LPWSTR lpProfileDir,
-     IN  DWORD dwDirSize,
-     IN  BOOL bWin9xUpg);
 #ifdef UNICODE
-#define CreateUserProfileEx  CreateUserProfileExW
 #else
-#define CreateUserProfileEx  CreateUserProfileExA
 #endif // !UNICODE
 
 #endif /* WINVER >= 0x0500 */
@@ -775,74 +526,13 @@ CreateUserProfileExW(
 // Flags for CopyProfileDirectory(Ex)
 //
 
-#define CPD_FORCECOPY            0x00000001  // Ignore time stamps and always copy the file
-#define CPD_IGNORECOPYERRORS     0x00000002  // Ignore errors and keep going
-#define CPD_IGNOREHIVE           0x00000004  // Don't copy registry hive
-#define CPD_WIN95HIVE            0x00000008  // Looking for Win 9x registry hive instead of NT registry hive
-#define CPD_COPYIFDIFFERENT      0x00000010  // If a file exists in both src and dest with different time stamps, always copy it.
-#define CPD_SYNCHRONIZE          0x00000020  // Make dest directory structure indentical to src directory structure (delete extra files and directories)
-#define CPD_SLOWCOPY             0x00000040  // Don't use multiple thread.  Copy one file at a time.
-#define CPD_SHOWSTATUS           0x00000080  // Show progress dialog
-#define CPD_CREATETITLE          0x00000100  // Change progress dialog title to Creating... rather than Copying...
-#define CPD_COPYHIVEONLY         0x00000200  // Only copy the hive, no other files
-#define CPD_USEDELREFTIME        0x00000400  // Use ftDelRefTime parameter in CopyProfileDirectoryEx
-#define CPD_USEEXCLUSIONLIST     0x00000800  // Use lpExclusionList parameter in CopyProfileDirectoryEx
-#define CPD_SYSTEMFILES          0x00001000  // Only copy files and directories with the system file attribute set
-#define CPD_DELDESTEXCLUSIONS    0x00002000  // If a directory that is excluded in the source already exists in the destination, delete it
-#define CPD_NONENCRYPTEDONLY     0x00004000  // Copy only non encrypted files
-#define CPD_IGNORESECURITY       0x00008000  // Ignore the ACLs etc. on the source files
-#define CPD_NOERRORUI            0x00010000  // Do not show the UI if error occurs
-#define CPD_SYSTEMDIRSONLY       0x00020000  // Only copy directories with the system file attribute set
-#define CPD_IGNOREENCRYPTEDFILES 0x00040000  // Ignore Encrypted files
-#define CPD_IGNORELONGFILENAMES  0x00080000  // Ignore files with long file names
-#define CPD_USETMPHIVEFILE       0x00100000  // user hive is still loaded
-
-
-USERENVAPI
-BOOL
-WINAPI
-CopyProfileDirectoryA(
-     IN  LPCSTR lpSourceDir,
-     IN  LPCSTR lpDestinationDir,
-     IN  DWORD dwFlags);
-USERENVAPI
-BOOL
-WINAPI
-CopyProfileDirectoryW(
-     IN  LPCWSTR lpSourceDir,
-     IN  LPCWSTR lpDestinationDir,
-     IN  DWORD dwFlags);
 #ifdef UNICODE
-#define CopyProfileDirectory  CopyProfileDirectoryW
 #else
-#define CopyProfileDirectory  CopyProfileDirectoryA
 #endif // !UNICODE
 
-
-USERENVAPI
-BOOL
-WINAPI
-CopyProfileDirectoryExA(
-     IN  LPCSTR lpSourceDir,
-     IN  LPCSTR lpDestinationDir,
-     IN  DWORD dwFlags,
-     IN  LPFILETIME ftDelRefTime,
-     IN  LPCSTR lpExclusionList);
-USERENVAPI
-BOOL
-WINAPI
-CopyProfileDirectoryExW(
-     IN  LPCWSTR lpSourceDir,
-     IN  LPCWSTR lpDestinationDir,
-     IN  DWORD dwFlags,
-     IN  LPFILETIME ftDelRefTime,
-     IN  LPCWSTR lpExclusionList);
 #ifdef UNICODE
-#define CopyProfileDirectoryEx  CopyProfileDirectoryExW
 #else
-#define CopyProfileDirectoryEx  CopyProfileDirectoryExA
 #endif // !UNICODE
-
 
 //=============================================================================
 //
@@ -856,15 +546,6 @@ CopyProfileDirectoryExW(
 //
 //=============================================================================
 
-#if(WINVER >= 0x0500)
-
-USERENVAPI
-BOOL
-WINAPI
-MigrateNT4ToNT5();
-
-#endif /* WINVER >= 0x0500 */
-
 //=============================================================================
 //
 // ResetUserSpecialFolderPaths
@@ -875,15 +556,6 @@ MigrateNT4ToNT5();
 //           FALSE if not.
 //
 //=============================================================================
-
-#if(WINVER >= 0x0500)
-
-USERENVAPI
-BOOL
-WINAPI
-ResetUserSpecialFolderPaths();
-
-#endif /* WINVER >= 0x0500 */
 
 //=============================================================================
 //
@@ -902,18 +574,9 @@ WINAPI
 GetSystemTempDirectoryA(
     OUT LPSTR lpDir,
     IN OUT LPDWORD lpcchSize);
-USERENVAPI
-BOOL
-WINAPI
-GetSystemTempDirectoryW(
-    OUT LPWSTR lpDir,
-    IN OUT LPDWORD lpcchSize);
 #ifdef UNICODE
-#define GetSystemTempDirectory  GetSystemTempDirectoryW
 #else
-#define GetSystemTempDirectory  GetSystemTempDirectoryA
 #endif // !UNICODE
-
 
 //=============================================================================
 //
@@ -938,33 +601,8 @@ GetSystemTempDirectoryW(
 
 #if(WINVER >= 0x0500)
 
-#define SP_FLAG_APPLY_MACHINE_POLICY    0x00000001
-#define SP_FLAG_APPLY_USER_POLICY       0x00000002
-
-USERENVAPI
-BOOL
-WINAPI
-ApplySystemPolicyA(
-    IN DWORD dwFlags,
-    IN HANDLE hToken,
-    IN HKEY hKeyCurrentUser,
-    IN LPCSTR lpUserName,
-    IN LPCSTR lpPolicyPath,
-    IN LPCSTR lpServerName);
-USERENVAPI
-BOOL
-WINAPI
-ApplySystemPolicyW(
-    IN DWORD dwFlags,
-    IN HANDLE hToken,
-    IN HKEY hKeyCurrentUser,
-    IN LPCWSTR lpUserName,
-    IN LPCWSTR lpPolicyPath,
-    IN LPCWSTR lpServerName);
 #ifdef UNICODE
-#define ApplySystemPolicy  ApplySystemPolicyW
 #else
-#define ApplySystemPolicy  ApplySystemPolicyA
 #endif // !UNICODE
 
 #endif /* WINVER >= 0x0500 */
@@ -976,31 +614,6 @@ ApplySystemPolicyW(
 // Data types and data structures for foreground policy refresh info.
 //
 //=============================================================================
-
-typedef enum _tagFgPolicyRefreshReason
-{
-    GP_ReasonUnknown = 0,
-    GP_ReasonFirstPolicy,
-    GP_ReasonCSERequiresSync,
-    GP_ReasonCSESyncError,
-    GP_ReasonSyncForced,
-    GP_ReasonSyncPolicy,
-    GP_ReasonNonCachedCredentials,
-    GP_ReasonSKU
-} FgPolicyRefreshReason;
-
-typedef enum _tagFgPolicyRefreshMode
-{
-    GP_ModeUnknown = 0,
-    GP_ModeSyncForeground,
-    GP_ModeAsyncForeground,
-} FgPolicyRefreshMode;
-
-typedef struct _tagFgPolicyRefreshInfo
-{
-    FgPolicyRefreshReason   reason;
-    FgPolicyRefreshMode     mode;
-} FgPolicyRefreshInfo, *LPFgPolicyRefreshInfo;
 
 //=============================================================================
 //
@@ -1015,12 +628,6 @@ typedef struct _tagFgPolicyRefreshInfo
 //
 //=============================================================================
 
-USERENVAPI
-DWORD
-WINAPI
-SetNextFgPolicyRefreshInfo( LPWSTR szUserSid,
-                            FgPolicyRefreshInfo info );
-
 //=============================================================================
 //
 // GetPreviousFgPolicyRefreshInfo
@@ -1033,12 +640,6 @@ SetNextFgPolicyRefreshInfo( LPWSTR szUserSid,
 // Returns:  WIN32 error code
 //
 //=============================================================================
-
-USERENVAPI
-DWORD
-WINAPI
-GetPreviousFgPolicyRefreshInfo( LPWSTR szUserSid,
-                                FgPolicyRefreshInfo* pInfo );
 
 //=============================================================================
 //
@@ -1053,12 +654,6 @@ GetPreviousFgPolicyRefreshInfo( LPWSTR szUserSid,
 //
 //=============================================================================
 
-USERENVAPI
-DWORD
-WINAPI
-GetNextFgPolicyRefreshInfo( LPWSTR szUserSid,
-                            FgPolicyRefreshInfo* pInfo );
-
 //=============================================================================
 //
 // ForceSyncFgPolicy
@@ -1071,11 +666,6 @@ GetNextFgPolicyRefreshInfo( LPWSTR szUserSid,
 //
 //=============================================================================
 
-USERENVAPI
-DWORD
-WINAPI
-ForceSyncFgPolicy( LPWSTR szUserSid );
-
 //=============================================================================
 //
 // WaitForUserPolicyForegroundProcessing
@@ -1086,11 +676,6 @@ ForceSyncFgPolicy( LPWSTR szUserSid );
 //
 //=============================================================================
 
-USERENVAPI
-DWORD
-WINAPI
-WaitForUserPolicyForegroundProcessing();
-
 //=============================================================================
 //
 // WaitForMachinePolicyForegroundProcessing
@@ -1100,11 +685,6 @@ WaitForUserPolicyForegroundProcessing();
 // Returns:  WIN32 error code
 //
 //=============================================================================
-
-USERENVAPI
-DWORD
-WINAPI
-WaitForMachinePolicyForegroundProcessing();
 
 //=============================================================================
 //
@@ -1120,12 +700,6 @@ WaitForMachinePolicyForegroundProcessing();
 //           FALSE otherwise
 //
 //=============================================================================
-
-USERENVAPI
-BOOL
-WINAPI
-IsSyncForegroundPolicyRefresh(  BOOL bMachine,
-                                HANDLE hToken );
 
 #endif /* WINVER >= 0x0500 */
 
@@ -1161,33 +735,11 @@ IsSyncForegroundPolicyRefresh(  BOOL bMachine,
 // Flags to the ApplyGroupPolicy() function
 //
 
-#define GP_MACHINE             0x00000001  // Process for machine (vs user)
-#define GP_BACKGROUND_REFRESH  0x00000002  // Use background thread
-#define GP_APPLY_DS_POLICY     0x00000004  // Apply policy from the DS also
-#define GP_ASYNC_FOREGROUND    0x00000008  // don't wait on network services
-
 //
 // Flags set by ApplyGroupPolicy() function (do not pass these in)
 //
 
-#define GP_BACKGROUND_THREAD          0x00010000  // Background thread processing
-#define GP_REGPOLICY_CPANEL           0x00020000  // Something changed in the CP settings
-#define GP_SLOW_LINK                  0x00040000  // Slow network connection
-#define GP_VERBOSE                    0x00080000  // Verbose output to eventlog
-#define GP_FORCED_REFRESH             0x00100000  // Forced Refresh
 // The 2 bit values were briefly used. 
-#define GP_PLANMODE                   0x00800000  // Planning mode flag
-
-USERENVAPI
-HANDLE
-WINAPI
-ApplyGroupPolicy(
-    IN DWORD dwFlags,
-    IN HANDLE hToken,
-    IN HANDLE hEvent,
-    IN HKEY hKeyRoot,
-    IN PFNSTATUSMESSAGECALLBACK pStatusCallback);
-
 
 //=============================================================================
 //
@@ -1211,23 +763,6 @@ ApplyGroupPolicy(
 //
 //=============================================================================
 
-USERENVAPI
-BOOL
-WINAPI
-GenerateRsopPolicy(
-    IN DWORD dwFlags,
-    IN BSTR bstrMachName,
-    IN BSTR bstrNewMachSOM,
-    IN SAFEARRAY *psaMachSecGroups,
-    IN BSTR bstrUserName,
-    IN BSTR bstrNewUserSOM,
-    IN SAFEARRAY *psaUserSecGroups,
-    IN BSTR bstrSite,
-    IN WCHAR *pwszNameSpace,
-    IN LPVOID pProgress,
-    IN LPVOID pMachGpoFilter,
-    IN LPVOID pUserGpoFilter);
-
 #endif /* WINVER >= 0x0500 */
 
 //=============================================================================
@@ -1241,16 +776,6 @@ GenerateRsopPolicy(
 //  Returns:    void
 //
 //=============================================================================
-
-#if(WINVER >= 0x0500)
-
-USERENVAPI
-void
-WINAPI
-ShutdownGPOProcessing(
-    IN BOOL bMachine);
-
-#endif /* WINVER >= 0x0500 */
 
 //=============================================================================
 //
@@ -1274,17 +799,6 @@ ShutdownGPOProcessing(
 //
 //=============================================================================
 
-#if(WINVER >= 0x0500)
-
-USERENVAPI
-DWORD
-WINAPI
-PingComputer(
-    IN ULONG ipaddr,
-    OUT ULONG *ulSpeed);
-
-#endif /* WINVER >= 0x0500 */
-
 //=============================================================================
 //
 //  InitializeUserProfile()
@@ -1296,15 +810,6 @@ PingComputer(
 //
 //=============================================================================
 
-#if(WINVER >= 0x0500)
-
-USERENVAPI
-void
-WINAPI
-InitializeUserProfile();
-
-#endif /* WINVER >= 0x0500 */
-
 //=============================================================================
 //
 //  EnterUserProfileLock()
@@ -1315,15 +820,6 @@ InitializeUserProfile();
 //
 //=============================================================================
 
-#if(WINVER >= 0x0500)
-
-USERENVAPI
-DWORD
-WINAPI
-EnterUserProfileLock(LPTSTR pSid);
-
-#endif /* WINVER >= 0x0500 */
-
 //=============================================================================
 //
 //  LeaveUserProfileLock()
@@ -1333,15 +829,6 @@ EnterUserProfileLock(LPTSTR pSid);
 //  Returns:    HRESULT
 //
 //=============================================================================
-
-#if(WINVER >= 0x0500)
-
-USERENVAPI
-DWORD
-WINAPI
-LeaveUserProfileLock(LPTSTR pSid);
-
-#endif /* WINVER >= 0x0500 */
 
 //*************************************************************************
 //
@@ -1365,15 +852,6 @@ LeaveUserProfileLock(LPTSTR pSid);
 //
 //*************************************************************************
 
-#if(WINVER >= 0x0500)
-
-USERENVAPI
-void
-WINAPI
-SecureUserProfiles(void);
-
-#endif /* WINVER >= 0x0500 */
-
 //*************************************************************************
 //
 // CheckAccessForPolicyGeneration()
@@ -1396,19 +874,6 @@ SecureUserProfiles(void);
 //        ERROR_SUCCESS on success. Appropriate error code otherwise
 //
 //*************************************************************************
-
-#if(WINVER >= 0x0500)
-
-USERENVAPI
-DWORD 
-WINAPI
-CheckAccessForPolicyGeneration( HANDLE hToken, 
-                                LPCWSTR szContainer,
-				LPWSTR  szDomain,
-                                BOOL    bLogging,
-                                BOOL*   pbAccessGranted);
-
-#endif /* WINVER >= 0x0500 */
 
 //*************************************************************************
 //
@@ -1497,24 +962,8 @@ GetUserAppDataPathW(
 
 #if(WINVER >= 0x0500)
 
-USERENVAPI
-BOOL
-WINAPI
-GetUserProfileDirFromSidA(
-    IN PSID pSid,
-    OUT LPSTR lpProfileDir,
-    IN OUT LPDWORD lpcchSize);
-USERENVAPI
-BOOL
-WINAPI
-GetUserProfileDirFromSidW(
-    IN PSID pSid,
-    OUT LPWSTR lpProfileDir,
-    IN OUT LPDWORD lpcchSize);
 #ifdef UNICODE
-#define GetUserProfileDirFromSid  GetUserProfileDirFromSidW
 #else
-#define GetUserProfileDirFromSid  GetUserProfileDirFromSidA
 #endif // !UNICODE
 
 #endif /* WINVER >= 0x0500 */

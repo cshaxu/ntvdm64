@@ -18,17 +18,6 @@
 
 // internal GDI/USER cursor structures and defines
 
-#define CURSORF_FROMRESOURCE    0x0001 // it was loaded from a resource
-#define CURSORF_GLOBAL          0x0002 // it never dies
-#define CURSORF_LRSHARED        0x0004 // its cached
-#define CURSORF_ACON            0x0008 // its animated
-#define CURSORF_WOWCLEANUP      0x0010 // marked for cleanup at wow task exit time
-#define CURSORF_ACONFRAME       0x0040 // its a frame of an acon
-#define CURSORF_SECRET          0x0080 // created internally - not exposed to apps
-#define CURSORF_LINKED          0x0100 // linked into a cache
-#define CURSORF_SYSTEM          0x0200 // it's a system cursor
-#define CURSORF_SHADOW          0x0400 // GDI created the shadow effect
-
 /*
  * The CURSINFO structure defines cursor elements that both GRE and USER care
  * about. This information is persistent for a particular object. Thus, when
@@ -42,8 +31,6 @@
  * serve for casting purpose in the USER code. Don't make changes to
  * these structure members without understanding all implications first.
  */
-#define CI_FIRST CURSORF_flags
-#define CI_COPYSTART xHotspot
 
 typedef struct _CURSINFO /* ci */
 {
@@ -75,7 +62,6 @@ typedef struct _POLYPATBLT
 } POLYPATBLT,*PPOLYPATBLT;
 
 #define PPB_BRUSH         0
-#define PPB_COLORREF      1
 
 WINGDIAPI
 BOOL

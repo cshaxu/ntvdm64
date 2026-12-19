@@ -27,26 +27,17 @@ Revision History:
 // "connect to XACTSRV" FSCTL to the server.
 //
 
-#define XS_SERVER_DEVICE_NAME_W  L"\\Device\\LanmanServer"
-
 //
 // The name of the LPC port XACTSRV creates and uses for communication
 // with the server.  This name is included in the connect FSCTL sent to
 // the server so that the server knows what port to connect to.
 //
 
-#define XS_PORT_NAME_W  L"\\XactSrvLpcPort"
 #define XS_PORT_NAME_A   "\\XactSrvLpcPort"
 
 //
 // The maximum size of a message that can be sent over the port.
 //
-
-#define XS_PORT_MAX_MESSAGE_LENGTH                                         \
-    ( sizeof(XACTSRV_REQUEST_MESSAGE) > sizeof(XACTSRV_REPLY_MESSAGE) ?    \
-         sizeof(XACTSRV_REQUEST_MESSAGE) : sizeof(XACTSRV_REPLY_MESSAGE) )
-
-#define XS_PORT_TIMEOUT_MILLISECS 5000
 
 //
 // The minimum gap before variable-length data is moved up in a response
@@ -74,7 +65,5 @@ Revision History:
 //
 // Parameter descriptor for unsupported APIs.
 //
-
-#define REMSmb_NetUnsupportedApi_P NULL
 
 #endif // ndef _XSCONST_

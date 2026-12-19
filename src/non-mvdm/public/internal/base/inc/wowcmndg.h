@@ -32,6 +32,4 @@
 // reason why it is not 0x40000000.
 //
 
-#define CD_WX86APP      0x04000000
-
 #endif      // ifndef _WOWCMNDG_H_

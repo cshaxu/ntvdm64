@@ -40,68 +40,6 @@ Revision History:
 // *******************************************************************
 //
 
-typedef struct _TRANSACTION {
-
-    DWORD BlockHeader[2];
-
-
-    LPVOID NonpagedHeader;
-
-    LPVOID Connection;
-    LPVOID Session;
-    LPVOID TreeConnect;
-
-    LIST_ENTRY ConnectionListEntry;
-
-    UNICODE_STRING TransactionName;
-
-    DWORD StartTime;
-    DWORD Timeout;
-    DWORD cMaxBufferSize;
-
-    LPWORD InSetup;
-    LPWORD OutSetup;
-    LPBYTE InParameters;
-    LPBYTE OutParameters;
-    LPBYTE InData;
-    LPBYTE OutData;
-
-    DWORD SetupCount;
-    DWORD MaxSetupCount;
-    DWORD ParameterCount;
-    DWORD TotalParameterCount;
-    DWORD MaxParameterCount;
-    DWORD DataCount;
-    DWORD TotalDataCount;
-    DWORD MaxDataCount;
-
-    WORD Category;
-    WORD Function;
-
-    BOOLEAN InputBufferCopied;
-    BOOLEAN OutputBufferCopied;
-
-    WORD Flags;
-
-    WORD Tid;
-    WORD Pid;
-    WORD Uid;
-    WORD OtherInfo;
-
-    HANDLE FileHandle;
-    PVOID FileObject;
-
-    DWORD ParameterDisplacement;
-    DWORD DataDisplacement;
-
-    BOOLEAN PipeRequest;
-    BOOLEAN RemoteApiRequest;
-
-    BOOLEAN Inserted;
-    BOOLEAN MultipieceIpxSend;
-
-} TRANSACTION, *PTRANSACTION, *LPTRANSACTION;
-
 //
 // The header included in all parameter structures passed to API handlers.
 // The actual parameter structure follows.
@@ -130,12 +68,6 @@ typedef struct _XS_PARAMETER_HEADER {
 //
 // Routine declaration for API processing routines.
 //
-
-typedef
-NTSTATUS
-(*PXACTSRV_API_HANDLER) (
-    API_HANDLER_PARAMETERS
-    );
 
 typedef
 NET_API_STATUS

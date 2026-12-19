@@ -44,7 +44,6 @@ Revision History:
 #define SMBDBG1 0
 #endif
 
-
 //
 // If __unaligned support is available, or if we're compiling for a
 // machine that handles unaligned accesses in hardware, then define
@@ -92,10 +91,8 @@ typedef unsigned long SMB_UNALIGNED *PSMB_ULONG;
 // Macros for renaming short and long SMB fields.
 //
 
-
 #define _USHORT( field ) USHORT field
 #define _ULONG( field ) ULONG field
-
 
 //
 // Force misalignment of the following structures
@@ -119,7 +116,6 @@ typedef unsigned long SMB_UNALIGNED *PSMB_ULONG;
 
 typedef enum _SMB_DIALECT {
 
-
     SmbDialectCairo,                // Cairo
 #ifdef INCLUDE_SMB_IFMODIFIED
     SmbDialectNtLanMan2,            // NT LAN Man for beyond Win2000
@@ -138,37 +134,15 @@ typedef enum _SMB_DIALECT {
 
 } SMB_DIALECT, *PSMB_DIALECT;
 
-#define FIRST_DIALECT SmbDialectCairo
-
 #ifdef INCLUDE_SMB_IFMODIFIED
-#define FIRST_DIALECT_EMULATED  SmbDialectNtLanMan2
 #else
-#define FIRST_DIALECT_EMULATED  SmbDialectNtLanMan
 #endif
-
-#define LAST_DIALECT SmbDialectIllegal
-#define IS_DOS_DIALECT(dialect)                                        \
-    ( (BOOLEAN)( (dialect) == SmbDialectDosLanMan21 ||                 \
-                 (dialect) == SmbDialectDosLanMan20 ||                 \
-                 (dialect) > SmbDialectLanMan10 ) )
-#define IS_OS2_DIALECT(dialect) ( (BOOLEAN)!IS_DOS_DIALECT(dialect) )
 
 #ifdef INCLUDE_SMB_IFMODIFIED
 
-#define IS_NT_DIALECT(dialect)  ( (dialect) == SmbDialectNtLanMan ||   \
-                                  (dialect) == SmbDialectNtLanMan2 ||  \
-                                  (dialect) == SmbDialectCairo )
-#define IS_POSTNT5_DIALECT(dialect)  ( (dialect) == SmbDialectNtLanMan2 )
-
 #else
 
-#define IS_NT_DIALECT(dialect)  ( (dialect) == SmbDialectNtLanMan ||   \
-                                  (dialect) == SmbDialectCairo )
 #endif
-
-
-#define DIALECT_HONORS_UID(dialect)     \
-    ( (BOOLEAN)(dialect <= SmbDialectDosLanMan20 ) )
 
 
 //
@@ -179,26 +153,6 @@ typedef enum _SMB_DIALECT {
 //     machine (TwoSeconds in lowest bits, etc.)
 //
 
-typedef union _SMB_DATE {
-    USHORT Ushort;
-    struct {
-        USHORT Day : 5;
-        USHORT Month : 4;
-        USHORT Year : 7;
-    } Struct;
-} SMB_DATE;
-typedef SMB_DATE SMB_UNALIGNED *PSMB_DATE;
-
-typedef union _SMB_TIME {
-    USHORT Ushort;
-    struct {
-        USHORT TwoSeconds : 5;
-        USHORT Minutes : 6;
-        USHORT Hours : 5;
-    } Struct;
-} SMB_TIME;
-typedef SMB_TIME SMB_UNALIGNED *PSMB_TIME;
-
 
 //
 // The SMB_FIND_BUFFER and SMB_FIND_BUFFER2 structures are used in the
@@ -206,37 +160,6 @@ typedef SMB_TIME SMB_UNALIGNED *PSMB_TIME;
 // specifications.  They are identical except for the EaSize field
 // in SMB_FIND_BUFFER2.
 //
-
-typedef struct _SMB_FIND_BUFFER {
-    SMB_DATE CreationDate;
-    SMB_TIME CreationTime;
-    SMB_DATE LastAccessDate;
-    SMB_TIME LastAccessTime;
-    SMB_DATE LastWriteDate;
-    SMB_TIME LastWriteTime;
-    _ULONG( DataSize );
-    _ULONG( AllocationSize );
-    _USHORT( Attributes );
-    UCHAR FileNameLength;
-    CHAR FileName[1];
-} SMB_FIND_BUFFER;
-typedef SMB_FIND_BUFFER SMB_UNALIGNED *PSMB_FIND_BUFFER;
-
-typedef struct _SMB_FIND_BUFFER2 {
-    SMB_DATE CreationDate;
-    SMB_TIME CreationTime;
-    SMB_DATE LastAccessDate;
-    SMB_TIME LastAccessTime;
-    SMB_DATE LastWriteDate;
-    SMB_TIME LastWriteTime;
-    _ULONG( DataSize );
-    _ULONG( AllocationSize );
-    _USHORT( Attributes );
-    _ULONG( EaSize );               // this field intentionally misaligned!
-    UCHAR FileNameLength;
-    CHAR FileName[1];
-} SMB_FIND_BUFFER2;
-typedef SMB_FIND_BUFFER2 SMB_UNALIGNED *PSMB_FIND_BUFFER2;
 
 
 //
@@ -248,18 +171,9 @@ typedef SMB_FIND_BUFFER2 SMB_UNALIGNED *PSMB_FIND_BUFFER2;
 // equivalent ofthe NT structure FILE_FULL_EA_INFORMATION.
 //
 
-typedef struct _FEA {
-    UCHAR fEA;
-    UCHAR cbName;
-    _USHORT( cbValue );
-} FEA;
-typedef FEA SMB_UNALIGNED *PFEA;
-
 //
 // The only legal bit in fEA is FEA_NEEDEA.
 //
-
-#define FEA_NEEDEA 0x80
 
 //
 // The FEALIST structure holds the names and values of multiple EAs
@@ -267,23 +181,11 @@ typedef FEA SMB_UNALIGNED *PFEA;
 // FILE_FULL_EA_INFORMATION structures.
 //
 
-typedef struct _FEALIST {
-    _ULONG( cbList );
-    FEA list[1];
-} FEALIST;
-typedef FEALIST SMB_UNALIGNED *PFEALIST;
-
 //
 // The GEA structure holds the name of a single EA.  It is used to
 // request the value of that EA in OS/2 API functions.  The NT
 // equivalent is FILE_GET_EA_INFORMATION.
 //
-
-typedef struct _GEA {
-    UCHAR cbName;
-    CHAR szName[1];
-} GEA;
-typedef GEA SMB_UNALIGNED *PGEA;
 
 //
 // The GEALIST structure holds the names of multiple EAs.  NT has no
@@ -291,72 +193,31 @@ typedef GEA SMB_UNALIGNED *PGEA;
 // structures.
 //
 
-typedef struct _GEALIST {
-    _ULONG( cbList );
-    GEA list[1];
-} GEALIST;
-typedef GEALIST SMB_UNALIGNED *PGEALIST;
-
 //
 // The EAOP structure holds EA information needed by API calls.  It has
 // no NT equivalent.
 //
-
-typedef struct _EAOP {
-    PGEALIST fpGEAList;
-    PFEALIST fpFEAList;
-    ULONG oError;
-} EAOP;
-typedef EAOP SMB_UNALIGNED *PEAOP;
 
 //
 // FSALLOCATE contains information about a disk returned by
 // SrvSmbQueryFsInfo.
 //
 
-typedef struct _FSALLOCATE {
-    _ULONG( idFileSystem );
-    _ULONG( cSectorUnit );
-    _ULONG( cUnit );
-    _ULONG( cUnitAvail );
-    _USHORT( cbSector );
-} FSALLOCATE, *PFSALLOCATE;     // *** NOT SMB_UNALIGNED!
-
 //
 // VOLUMELABEL contains information about a volume label returned by
 // SrvSmbQueryFsInformation.
 //
-
-typedef struct _VOLUMELABEL {
-    UCHAR cch;
-    CHAR szVolLabel[12];
-} VOLUMELABEL, *PVOLUMELABEL;   // *** NOT SMB_UNALIGNED!
 
 //
 // FSINFO holds information about a volume returned by
 // SrvSmbQueryFsInformation.
 //
 
-typedef struct _FSINFO {
-    _ULONG( ulVsn );
-    VOLUMELABEL vol;
-} FSINFO, *PFSINFO;             // *** NOT SMB_UNALIGNED!
-
 //
 // File types (returned by OpenAndX and Transact2_Open)
 // FileTypeIPC is a private definition for the NT redirector and
 // is not in the smb protocol.
 //
-
-typedef enum _FILE_TYPE {
-    FileTypeDisk = 0,
-    FileTypeByteModePipe = 1,
-    FileTypeMessageModePipe = 2,
-    FileTypePrinter = 3,
-    FileTypeCommDevice = 4,
-    FileTypeIPC = 0xFFFE,
-    FileTypeUnknown = 0xFFFF
-} FILE_TYPE;
 
 //
 // Turn structure packing back off

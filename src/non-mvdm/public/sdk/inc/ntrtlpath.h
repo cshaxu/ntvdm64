@@ -56,10 +56,6 @@ extern "C" {
 //
 // These are OUT Disposition values.
 //
-#define RTL_NT_PATH_NAME_TO_DOS_PATH_NAME_AMBIGUOUS   (0x00000001)
-#define RTL_NT_PATH_NAME_TO_DOS_PATH_NAME_UNC         (0x00000002)
-#define RTL_NT_PATH_NAME_TO_DOS_PATH_NAME_DRIVE       (0x00000003)
-#define RTL_NT_PATH_NAME_TO_DOS_PATH_NAME_ALREADY_DOS (0x00000004)
 
 RTL_PATH_API
 NTSTATUS
@@ -75,15 +71,6 @@ RtlNtPathNameToDosPathName(
 // If either Path or Element end in a path seperator, then so does the result.
 // The path seperator to put on the end is chosen from the existing ones.
 //
-#define RTL_APPEND_PATH_ELEMENT_ONLY_BACKSLASH_IS_SEPERATOR (0x00000001)
-RTL_PATH_API
-NTSTATUS
-NTAPI
-RtlAppendPathElement(
-    IN     ULONG                      Flags,
-    IN OUT PRTL_UNICODE_STRING_BUFFER Path,
-    PCUNICODE_STRING                  Element
-    );
 
 //
 // c:\foo => c:\
@@ -91,41 +78,6 @@ RtlAppendPathElement(
 // \ => empty
 // Trailing slashness is generally preserved.
 //
-RTL_PATH_API
-NTSTATUS
-NTAPI
-RtlGetLengthWithoutLastFullDosPathElement(
-    IN  ULONG            Flags,
-    IN  PCUNICODE_STRING Path,
-    OUT ULONG*           LengthOut
-    );
-
-RTL_PATH_API
-NTSTATUS
-NTAPI
-RtlGetLengthWithoutLastNtPathElement(
-    IN  ULONG            Flags,
-    IN  PCUNICODE_STRING Path,
-    OUT ULONG*           LengthOut
-    );
-
-RTL_PATH_API
-NTSTATUS
-NTAPI
-RtlGetLengthWithoutLastFullDosOrNtPathElement(
-    IN  ULONG            Flags,
-    IN  PCUNICODE_STRING Path,
-    OUT ULONG*           LengthOut
-    );
-
-RTL_PATH_API
-NTSTATUS
-NTAPI
-RtlGetLengthWithoutTrailingPathSeperators(
-    IN  ULONG            Flags,
-    IN  PCUNICODE_STRING Path,
-    OUT ULONG*           LengthOut
-    );
 
 //++
 //
@@ -212,19 +164,6 @@ RtlpApplyLengthFunction(
     NTSTATUS (NTAPI* LengthFunction)(ULONG, PCUNICODE_STRING, ULONG*)
     );
 
-#define RtlRemoveLastNtPathElement(Flags, Path) \
-    (RtlpApplyLengthFunction((Flags), sizeof(*Path), (Path), RtlGetLengthWithoutLastNtPathElement))
-
-#define RtlRemoveLastFullDosPathElement(Flags, Path) \
-    (RtlpApplyLengthFunction((Flags), sizeof(*Path), (Path), RtlGetLengthWithoutLastFullDosPathElement))
-
-#define RtlRemoveLastFullDosOrNtPathElement(Flags, Path) \
-    (RtlpApplyLengthFunction((Flags), sizeof(*Path), (Path), RtlGetLengthWithoutLastFullDosOrNtPathElement))
-
-#define RtlRemoveTrailingPathSeperators(Flags, Path) \
-    (RtlpApplyLengthFunction((Flags), sizeof(*Path), (Path), RtlGetLengthWithoutTrailingPathSeperators))
-
-
 //
 // Such small pieces of data are not worth exporting.
 // If you want any of this data in char form, just take the first char from the string.
@@ -251,8 +190,6 @@ static const UNICODE_STRING RtlDosPathSeperatorsString = { 2 * sizeof(WCHAR), 3 
 static const UNICODE_STRING RtlAlternateDosPathSeperatorString = { 1 * sizeof(WCHAR), 2 * sizeof(WCHAR), L"/" };
 #endif // defined(_MSC_VER) && (_MSC_VER >= 1100)
 #endif // defined(RTL_CONSTANT_STRING)
-#define RtlCanonicalDosPathSeperatorString RtlNtPathSeperatorString
-#define RtlPathSeperatorString             RtlNtPathSeperatorString
 #endif
 
 //++
@@ -273,21 +210,10 @@ static const UNICODE_STRING RtlAlternateDosPathSeperatorString = { 1 * sizeof(WC
 //     TRUE  if ch is \\ or /.
 //     FALSE otherwise.
 //--
-#define RTL_IS_DOS_PATH_SEPARATOR(ch_) ((ch_) == '\\' || ((ch_) == '/'))
-#define RTL_IS_DOS_PATH_SEPERATOR(ch_) RTL_IS_DOS_PATH_SEPARATOR(ch_)
-
-#if defined(__cplusplus) && defined(_MSC_VER) && _MSC_VER >= 1100 // VC5 for bool
-inline bool RtlIsDosPathSeparator(WCHAR ch) { return RTL_IS_DOS_PATH_SEPARATOR(ch); }
-inline bool RtlIsDosPathSeperator(WCHAR ch) { return RTL_IS_DOS_PATH_SEPARATOR(ch); }
-#endif
 
 //
 // compatibility
 //
-#define RTL_IS_PATH_SEPERATOR RTL_IS_DOS_PATH_SEPERATOR
-#define RTL_IS_PATH_SEPARATOR RTL_IS_DOS_PATH_SEPERATOR
-#define RtlIsPathSeparator    RtlIsDosPathSeparator
-#define RtlIsPathSeperator    RtlIsDosPathSeparator
 
 //++
 //
@@ -307,13 +233,6 @@ inline bool RtlIsDosPathSeperator(WCHAR ch) { return RTL_IS_DOS_PATH_SEPARATOR(c
 //     TRUE  if ch is \\.
 //     FALSE otherwise.
 //--
-#define RTL_IS_NT_PATH_SEPARATOR(ch_) ((ch_) == '\\')
-#define RTL_IS_NT_PATH_SEPERATOR(ch_) RTL_IS_NT_PATH_SEPARATOR(ch_)
-
-#if defined(__cplusplus) && defined(_MSC_VER) && _MSC_VER >= 1100 // VC5 for bool
-inline bool RtlIsNtPathSeparator(WCHAR ch) { return RTL_IS_NT_PATH_SEPARATOR(ch); }
-inline bool RtlIsNtPathSeperator(WCHAR ch) { return RTL_IS_NT_PATH_SEPARATOR(ch); }
-#endif
 
 #ifdef __cplusplus
 }       // extern "C"

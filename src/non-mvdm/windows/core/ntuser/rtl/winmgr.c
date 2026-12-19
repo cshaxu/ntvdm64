@@ -178,25 +178,6 @@ VOID GetRealClientRect(
 
 
 /***************************************************************************\
-* _GetLastActivePopup (API)
-*
-*
-*
-* History:
-* 11-27-90 darrinm      Ported from Win 3.0 sources.
-* 02-19-91 JimA         Added enum access check
-\***************************************************************************/
-PWND _GetLastActivePopup(
-    PWND pwnd)
-{
-    if (pwnd->spwndLastActive == NULL)
-        return pwnd;
-
-    return REBASEPWND(pwnd, spwndLastActive);
-}
-
-
-/***************************************************************************\
 * IsDescendant
 *
 * Internal version if IsChild that is a bit faster and ignores the WFCHILD

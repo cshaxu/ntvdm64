@@ -35,24 +35,16 @@ extern "C" {
 //
 
 #define PROCESS_TERMINATE         (0x0001)  // winnt
-#define PROCESS_CREATE_THREAD     (0x0002)  // winnt
-#define PROCESS_SET_SESSIONID     (0x0004)  // winnt
 #define PROCESS_VM_OPERATION      (0x0008)  // winnt
 #define PROCESS_VM_READ           (0x0010)  // winnt
 #define PROCESS_VM_WRITE          (0x0020)  // winnt
 // begin_ntddk begin_wdm begin_ntifs
 #define PROCESS_DUP_HANDLE        (0x0040)  // winnt
 // end_ntddk end_wdm end_ntifs
-#define PROCESS_CREATE_PROCESS    (0x0080)  // winnt
-#define PROCESS_SET_QUOTA         (0x0100)  // winnt
-#define PROCESS_SET_INFORMATION   (0x0200)  // winnt
 #define PROCESS_QUERY_INFORMATION (0x0400)  // winnt
-#define PROCESS_SET_PORT          (0x0800)
 #define PROCESS_SUSPEND_RESUME    (0x0800)  // winnt
 
 // begin_winnt begin_ntddk begin_wdm begin_ntifs
-#define PROCESS_ALL_ACCESS        (STANDARD_RIGHTS_REQUIRED | SYNCHRONIZE | \
-                                   0xFFF)
 // begin_nthal
 
 #if defined(_WIN64)
@@ -73,24 +65,15 @@ extern "C" {
 // Thread Specific Access Rights
 //
 
-#define THREAD_TERMINATE               (0x0001)  // winnt
 // end_ntddk end_wdm end_ntifs
 #define THREAD_SUSPEND_RESUME          (0x0002)  // winnt
-#define THREAD_ALERT                   (0x0004)
 #define THREAD_GET_CONTEXT             (0x0008)  // winnt
 #define THREAD_SET_CONTEXT             (0x0010)  // winnt
 // begin_ntddk begin_wdm begin_ntifs
-#define THREAD_SET_INFORMATION         (0x0020)  // winnt
 // end_ntddk end_wdm end_ntifs
 #define THREAD_QUERY_INFORMATION       (0x0040)  // winnt
 // begin_winnt
-#define THREAD_SET_THREAD_TOKEN        (0x0080)
-#define THREAD_IMPERSONATE             (0x0100)
-#define THREAD_DIRECT_IMPERSONATION    (0x0200)
 // begin_ntddk begin_wdm begin_ntifs
-
-#define THREAD_ALL_ACCESS         (STANDARD_RIGHTS_REQUIRED | SYNCHRONIZE | \
-                                   0x3FF)
 
 // end_ntddk end_wdm end_ntifs
 // end_winnt
@@ -100,14 +83,6 @@ extern "C" {
 //
 
 // begin_winnt
-#define JOB_OBJECT_ASSIGN_PROCESS           (0x0001)
-#define JOB_OBJECT_SET_ATTRIBUTES           (0x0002)
-#define JOB_OBJECT_QUERY                    (0x0004)
-#define JOB_OBJECT_TERMINATE                (0x0008)
-#define JOB_OBJECT_SET_SECURITY_ATTRIBUTES  (0x0010)
-#define JOB_OBJECT_ALL_ACCESS       (STANDARD_RIGHTS_REQUIRED | SYNCHRONIZE | \
-                                        0x1F )
-
 
 // end_winnt
 
@@ -115,15 +90,9 @@ extern "C" {
 // Process Environment Block
 //
 
-
 //
 // Handle tag bits for Peb Stdio File Handles
 //
-
-#define PEB_STDIO_HANDLE_NATIVE     0
-#define PEB_STDIO_HANDLE_SUBSYS     1
-#define PEB_STDIO_HANDLE_PM         2
-#define PEB_STDIO_HANDLE_RESERVED   3
 
 #define GDI_HANDLE_BUFFER_SIZE32  34
 #define GDI_HANDLE_BUFFER_SIZE64  60
@@ -133,18 +102,6 @@ extern "C" {
 #else
 #define GDI_HANDLE_BUFFER_SIZE      GDI_HANDLE_BUFFER_SIZE64
 #endif
-
-typedef ULONG GDI_HANDLE_BUFFER32[GDI_HANDLE_BUFFER_SIZE32];
-typedef ULONG GDI_HANDLE_BUFFER64[GDI_HANDLE_BUFFER_SIZE64];
-typedef ULONG GDI_HANDLE_BUFFER  [GDI_HANDLE_BUFFER_SIZE  ];
-
-#define FOREGROUND_BASE_PRIORITY  9
-#define NORMAL_BASE_PRIORITY      8
-
-typedef struct _PEB_FREE_BLOCK {
-    struct _PEB_FREE_BLOCK *Next;
-    ULONG Size;
-} PEB_FREE_BLOCK, *PPEB_FREE_BLOCK;
 
 // begin_ntddk begin_wdm begin_nthal begin_ntifs
 //
@@ -157,25 +114,9 @@ typedef CLIENT_ID *PCLIENT_ID;
 
 #if !defined(CLIENT_ID64_DEFINED)
 
-typedef struct _CLIENT_ID64 {
-    ULONGLONG  UniqueProcess;
-    ULONGLONG  UniqueThread;
-} CLIENT_ID64;
-
-typedef CLIENT_ID64 *PCLIENT_ID64;
-
 #define CLIENT_ID64_DEFINED
 
 #endif
-
-#define TLS_MINIMUM_AVAILABLE 64    // winnt
-#define TLS_EXPANSION_SLOTS   1024
-
-typedef
-VOID
-(NTAPI *PPS_POST_PROCESS_INIT_ROUTINE) (
-    VOID
-    );
 
 // begin_nthal begin_ntddk begin_ntifs
 //
@@ -200,12 +141,9 @@ VOID
 
 // begin_winnt
 
-typedef NT_TIB *PNT_TIB;
-
 //
 // 32 and 64 bit specific version for wow64 and the debugger
 //
-
 
 // end_nthal end_ntddk end_ntifs end_winnt
 
@@ -213,37 +151,15 @@ typedef NT_TIB *PNT_TIB;
 // Gdi command batching
 //
 
-#define GDI_BATCH_BUFFER_SIZE 310
-
-typedef struct _GDI_TEB_BATCH {
-    ULONG    Offset;
-    ULONG_PTR HDC;
-    ULONG    Buffer[GDI_BATCH_BUFFER_SIZE];
-} GDI_TEB_BATCH,*PGDI_TEB_BATCH;
-
-
 //
 // Wx86 thread state information
 //
-
-typedef struct _Wx86ThreadState {
-    PULONG  CallBx86Eip;
-    PVOID   DeallocationCpu;
-    BOOLEAN UseKnownWx86Dll;
-    char    OleStubInvoked;
-} WX86THREAD, *PWX86THREAD;
 
 //
 //  TEB - The thread environment block
 //
 
 #define STATIC_UNICODE_BUFFER_LENGTH 261
-#define WIN32_CLIENT_INFO_LENGTH 62
-
-#define WIN32_CLIENT_INFO_SPIN_COUNT 1
-
-typedef PVOID* PPVOID;
-
 
 // begin_winnt
 
@@ -253,11 +169,8 @@ typedef PVOID* PPVOID;
 
 // end_winnt
 
-
 #if defined(WX86)
-#define Wx86CurrentTib() ((PWX86TIB)NtCurrentTeb()->Vdm)
 #else
-#define Wx86CurrentTib() (NULL)
 #endif
 
 #if !defined(_X86_) && !defined(_IA64_)
@@ -268,85 +181,25 @@ typedef PVOID* PPVOID;
 // which is not included on risc.
 //
 
-
-typedef EXCEPTION_REGISTRATION_RECORD *PEXCEPTION_REGISTRATION_RECORD;
 #endif
 
-typedef struct _Wx86TIB {
-    ULONG Size;
-    ULONG InitialPc;
-    VOID * POINTER_32 StackBase;
-    VOID * POINTER_32 StackLimit;
-    VOID * POINTER_32 DeallocationStack;
-    ULONG LogFlags;
-    ULONG InitialSp;
-    UCHAR SimulationCount;
-    BOOLEAN InCpuSimulation;
-    BOOLEAN EmulateInitialPc;
-    BOOLEAN Initialized;
-    EXCEPTION_REGISTRATION_RECORD * POINTER_32 ExceptionList;
-    VOID * POINTER_32 CpuContext;
-    CONTEXT * POINTER_32 InitialExceptionContext;
-    VOID * POINTER_32 pCallersRIID;
-    VOID * POINTER_32 pCallersUnknown;
-    ULONG Flags;
-    VOID * POINTER_32 SelfRegDllName;
-    VOID * POINTER_32 SelfRegDllHandle;
-} WX86TIB, *PWX86TIB;
-
 #define EXCEPTION_CHAIN_END ((struct _EXCEPTION_REGISTRATION_RECORD * POINTER_32)-1)
-
-
 
 //
 // The version number of OS2
 //
 
-
 #define MAJOR_VERSION 30  // Cruiser uses 20 (not 20H)
 #define MINOR_VERSION 00
-#define OS2_VERSION (MAJOR_VERSION << 8 | MINOR_VERSION )
-
-
-typedef struct _INITIAL_TEB {
-    struct {
-        PVOID OldStackBase;
-        PVOID OldStackLimit;
-    } OldInitialTeb;
-    PVOID StackBase;
-    PVOID StackLimit;
-    PVOID StackAllocationBase;
-} INITIAL_TEB, *PINITIAL_TEB;
-
-#define PROCESS_PRIORITY_CLASS_UNKNOWN      0
-#define PROCESS_PRIORITY_CLASS_IDLE         1
-#define PROCESS_PRIORITY_CLASS_NORMAL       2
-#define PROCESS_PRIORITY_CLASS_HIGH         3
-#define PROCESS_PRIORITY_CLASS_REALTIME     4
-#define PROCESS_PRIORITY_CLASS_BELOW_NORMAL 5
-#define PROCESS_PRIORITY_CLASS_ABOVE_NORMAL 6
-
-typedef struct _PROCESS_PRIORITY_CLASS {
-    BOOLEAN Foreground;
-    UCHAR PriorityClass;
-} PROCESS_PRIORITY_CLASS, *PPROCESS_PRIORITY_CLASS;
-
-typedef struct _PROCESS_FOREGROUND_BACKGROUND {
-    BOOLEAN Foreground;
-} PROCESS_FOREGROUND_BACKGROUND, *PPROCESS_FOREGROUND_BACKGROUND;
-
 
 //
 // Define process debug flags
 //
-#define PROCESS_DEBUG_INHERIT 0x00000001
-
 
 // begin_ntddk begin_ntifs
 //
 // Process Information Classes
 //
-
 
 //
 // Thread Information Classes
@@ -354,28 +207,10 @@ typedef struct _PROCESS_FOREGROUND_BACKGROUND {
 
 // end_ntddk end_ntifs
 
-#define PROCESS_PRIORITY_SEPARATION_MASK    0x00000003
-#define PROCESS_PRIORITY_SEPARATION_MAX     0x00000002
-#define PROCESS_QUANTUM_VARIABLE_MASK       0x0000000c
-#define PROCESS_QUANTUM_VARIABLE_DEF        0x00000000
-#define PROCESS_QUANTUM_VARIABLE_VALUE      0x00000004
-#define PROCESS_QUANTUM_FIXED_VALUE         0x00000008
-#define PROCESS_QUANTUM_LONG_MASK           0x00000030
-#define PROCESS_QUANTUM_LONG_DEF            0x00000000
-#define PROCESS_QUANTUM_LONG_VALUE          0x00000010
-#define PROCESS_QUANTUM_SHORT_VALUE         0x00000020
-
-
-#define PROCESS_HARDERROR_ALIGNMENT_BIT 0x0004  // from winbase.h, but not tagged
-
 //
 // thread base priority ranges
 //
 // begin_winnt
-#define THREAD_BASE_PRIORITY_LOWRT  15  // value that gets a thread to LowRealtime-1
-#define THREAD_BASE_PRIORITY_MAX    2   // maximum thread base priority boost
-#define THREAD_BASE_PRIORITY_MIN    (-2)  // minimum thread base priority boost
-#define THREAD_BASE_PRIORITY_IDLE   (-15) // value that gets a thread to idle
 // end_winnt
 
 // begin_ntddk begin_ntifs
@@ -387,18 +222,11 @@ typedef struct _PROCESS_FOREGROUND_BACKGROUND {
 // PageFaultHistory Information
 //  NtQueryInformationProcess using ProcessWorkingSetWatch
 //
-typedef struct _PROCESS_WS_WATCH_INFORMATION {
-    PVOID FaultingPc;
-    PVOID FaultingVa;
-} PROCESS_WS_WATCH_INFORMATION, *PPROCESS_WS_WATCH_INFORMATION;
 
 //
 // Basic Process Information
 //  NtQueryInformationProcess using ProcessBasicInfo
 //
-
-typedef PROCESS_BASIC_INFORMATION *PPROCESS_BASIC_INFORMATION;
-
 
 //
 // Process Device Map information
@@ -418,52 +246,14 @@ typedef struct _PROCESS_DEVICEMAP_INFORMATION {
     };
 } PROCESS_DEVICEMAP_INFORMATION, *PPROCESS_DEVICEMAP_INFORMATION;
 
-typedef struct _PROCESS_DEVICEMAP_INFORMATION_EX {
-    union {
-        struct {
-            HANDLE DirectoryHandle;
-        } Set;
-        struct {
-            ULONG DriveMap;
-            UCHAR DriveType[ 32 ];
-        } Query;
-    };
-    ULONG Flags;    // specifies that the query type
-} PROCESS_DEVICEMAP_INFORMATION_EX, *PPROCESS_DEVICEMAP_INFORMATION_EX;
-
 //
 // PROCESS_DEVICEMAP_INFORMATION_EX flags
 //
-#define PROCESS_LUID_DOSDEVICES_ONLY 0x00000001
 
 //
 // Multi-User Session specific Process Information
 //  NtQueryInformationProcess using ProcessSessionInformation
 //
-
-typedef struct _PROCESS_SESSION_INFORMATION {
-    ULONG SessionId;
-} PROCESS_SESSION_INFORMATION, *PPROCESS_SESSION_INFORMATION;
-
-
-typedef struct _PROCESS_HANDLE_TRACING_ENABLE {
-    ULONG Flags;
-} PROCESS_HANDLE_TRACING_ENABLE, *PPROCESS_HANDLE_TRACING_ENABLE;
-
-#define PROCESS_HANDLE_TRACING_MAX_STACKS 16
-
-typedef struct _PROCESS_HANDLE_TRACING_ENTRY {
-    HANDLE Handle;
-    CLIENT_ID ClientId;
-    ULONG Type;
-    PVOID Stacks[PROCESS_HANDLE_TRACING_MAX_STACKS];
-} PROCESS_HANDLE_TRACING_ENTRY, *PPROCESS_HANDLE_TRACING_ENTRY;
-
-typedef struct _PROCESS_HANDLE_TRACING_QUERY {
-    HANDLE Handle;
-    ULONG  TotalTraces;
-    PROCESS_HANDLE_TRACING_ENTRY HandleTrace[1];
-} PROCESS_HANDLE_TRACING_QUERY, *PPROCESS_HANDLE_TRACING_QUERY;
 
 //
 // Process Quotas
@@ -474,8 +264,6 @@ typedef struct _PROCESS_HANDLE_TRACING_QUERY {
 
 // begin_winnt
 
-typedef QUOTA_LIMITS *PQUOTA_LIMITS;
-
 // end_winnt
 
 //
@@ -484,7 +272,6 @@ typedef QUOTA_LIMITS *PQUOTA_LIMITS;
 //
 
 // begin_winnt
-typedef IO_COUNTERS *PIO_COUNTERS;
 
 // end_winnt
 
@@ -493,54 +280,10 @@ typedef IO_COUNTERS *PIO_COUNTERS;
 //  NtQueryInformationProcess using ProcessVmCounters
 //
 
-typedef struct _VM_COUNTERS {
-    SIZE_T PeakVirtualSize;
-    SIZE_T VirtualSize;
-    ULONG PageFaultCount;
-    SIZE_T PeakWorkingSetSize;
-    SIZE_T WorkingSetSize;
-    SIZE_T QuotaPeakPagedPoolUsage;
-    SIZE_T QuotaPagedPoolUsage;
-    SIZE_T QuotaPeakNonPagedPoolUsage;
-    SIZE_T QuotaNonPagedPoolUsage;
-    SIZE_T PagefileUsage;
-    SIZE_T PeakPagefileUsage;
-} VM_COUNTERS;
-typedef VM_COUNTERS *PVM_COUNTERS;
-
-typedef struct _VM_COUNTERS_EX {
-    SIZE_T PeakVirtualSize;
-    SIZE_T VirtualSize;
-    ULONG PageFaultCount;
-    SIZE_T PeakWorkingSetSize;
-    SIZE_T WorkingSetSize;
-    SIZE_T QuotaPeakPagedPoolUsage;
-    SIZE_T QuotaPagedPoolUsage;
-    SIZE_T QuotaPeakNonPagedPoolUsage;
-    SIZE_T QuotaNonPagedPoolUsage;
-    SIZE_T PagefileUsage;
-    SIZE_T PeakPagefileUsage;
-    SIZE_T PrivateUsage;
-} VM_COUNTERS_EX;
-typedef VM_COUNTERS_EX *PVM_COUNTERS_EX;
-
 //
 // Process Pooled Quota Usage and Limits
 //  NtQueryInformationProcess using ProcessPooledUsageAndLimits
 //
-
-typedef struct _POOLED_USAGE_AND_LIMITS {
-    SIZE_T PeakPagedPoolUsage;
-    SIZE_T PagedPoolUsage;
-    SIZE_T PagedPoolLimit;
-    SIZE_T PeakNonPagedPoolUsage;
-    SIZE_T NonPagedPoolUsage;
-    SIZE_T NonPagedPoolLimit;
-    SIZE_T PeakPagefileUsage;
-    SIZE_T PagefileUsage;
-    SIZE_T PagefileLimit;
-} POOLED_USAGE_AND_LIMITS;
-typedef POOLED_USAGE_AND_LIMITS *PPOOLED_USAGE_AND_LIMITS;
 
 //
 // Process Security Context Information
@@ -549,42 +292,13 @@ typedef POOLED_USAGE_AND_LIMITS *PPOOLED_USAGE_AND_LIMITS;
 // to use this info level.
 //
 
-typedef struct _PROCESS_ACCESS_TOKEN {
-
-    //
-    // Handle to Primary token to assign to the process.
-    // TOKEN_ASSIGN_PRIMARY access to this token is needed.
-    //
-
-    HANDLE Token;
-
-    //
-    // Handle to the initial thread of the process.
-    // A process's access token can only be changed if the process has
-    // no threads or one thread.  If the process has no threads, this
-    // field must be set to NULL.  Otherwise, it must contain a handle
-    // open to the process's only thread.  THREAD_QUERY_INFORMATION access
-    // is needed via this handle.
-
-    HANDLE Thread;
-
-} PROCESS_ACCESS_TOKEN, *PPROCESS_ACCESS_TOKEN;
-
 //
 // Process/Thread System and User Time
 //  NtQueryInformationProcess using ProcessTimes
 //  NtQueryInformationThread using ThreadTimes
 //
 
-typedef struct _KERNEL_USER_TIMES {
-    LARGE_INTEGER CreateTime;
-    LARGE_INTEGER ExitTime;
-    LARGE_INTEGER KernelTime;
-    LARGE_INTEGER UserTime;
-} KERNEL_USER_TIMES;
-typedef KERNEL_USER_TIMES *PKERNEL_USER_TIMES;
 // end_ntddk end_ntifs
-
 
 //
 // Thread Information Structures
@@ -603,36 +317,10 @@ typedef struct _THREAD_BASIC_INFORMATION {
     KPRIORITY Priority;
     LONG BasePriority;
 } THREAD_BASIC_INFORMATION;
-typedef THREAD_BASIC_INFORMATION *PTHREAD_BASIC_INFORMATION;
 
 #if defined(_AMD64_) || defined(_IA64_)
 #include <pshpck16.h>
 #endif
-
-typedef struct _FIBER {
-
-    PVOID FiberData;
-
-    //
-    // Matches first three DWORDs of TEB
-    //
-
-    struct _EXCEPTION_REGISTRATION_RECORD *ExceptionList;
-    PVOID StackBase;
-    PVOID StackLimit;
-
-    //
-    // Used by base to free a thread's stack
-    //
-
-    PVOID DeallocationStack;
-
-    CONTEXT FiberContext;
-
-    PWX86TIB Wx86Tib;
-
-
-} FIBER, *PFIBER;
 
 #if defined(_AMD64_) || defined(_IA64_)
 #include <poppack.h>
@@ -643,53 +331,8 @@ typedef struct _FIBER {
 // Process Object APIs
 //
 
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtCreateProcess(
-    OUT PHANDLE ProcessHandle,
-    IN ACCESS_MASK DesiredAccess,
-    IN POBJECT_ATTRIBUTES ObjectAttributes OPTIONAL,
-    IN HANDLE ParentProcess,
-    IN BOOLEAN InheritObjectTable,
-    IN HANDLE SectionHandle OPTIONAL,
-    IN HANDLE DebugPort OPTIONAL,
-    IN HANDLE ExceptionPort OPTIONAL
-    );
-
-#define PROCESS_CREATE_FLAGS_BREAKAWAY               0x00000001
-#define PROCESS_CREATE_FLAGS_NO_DEBUG_INHERIT        0x00000002
-#define PROCESS_CREATE_FLAGS_INHERIT_HANDLES         0x00000004
-#define PROCESS_CREATE_FLAGS_OVERRIDE_ADDRESS_SPACE  0x00000008
-#define PROCESS_CREATE_FLAGS_LEGAL_MASK              0x0000000f
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtCreateProcessEx(
-    OUT PHANDLE ProcessHandle,
-    IN ACCESS_MASK DesiredAccess,
-    IN POBJECT_ATTRIBUTES ObjectAttributes OPTIONAL,
-    IN HANDLE ParentProcess,
-    IN ULONG Flags,
-    IN HANDLE SectionHandle OPTIONAL,
-    IN HANDLE DebugPort OPTIONAL,
-    IN HANDLE ExceptionPort OPTIONAL,
-    IN ULONG JobMemberLevel
-    );
-
 // begin_ntddk begin_ntifs
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtOpenProcess (
-    OUT PHANDLE ProcessHandle,
-    IN ACCESS_MASK DesiredAccess,
-    IN POBJECT_ATTRIBUTES ObjectAttributes,
-    IN PCLIENT_ID ClientId OPTIONAL
-    );
 // end_ntddk end_ntifs
-
 
 NTSYSCALLAPI
 NTSTATUS
@@ -698,7 +341,6 @@ NtTerminateProcess(
     IN HANDLE ProcessHandle OPTIONAL,
     IN NTSTATUS ExitStatus
     );
-
 
 #define NtCurrentProcess() ( (HANDLE)(LONG_PTR) -1 )  // ntddk wdm ntifs
 
@@ -720,40 +362,9 @@ NtQueryInformationProcess(
     );
 // end_ntddk end_ntifs
 
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtQueryPortInformationProcess(
-    VOID
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtSetInformationProcess(
-    IN HANDLE ProcessHandle,
-    IN PROCESSINFOCLASS ProcessInformationClass,
-    IN PVOID ProcessInformation,
-    IN ULONG ProcessInformationLength
-    );
-
 //
 // Thread Object APIs
 //
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtCreateThread(
-    OUT PHANDLE ThreadHandle,
-    IN ACCESS_MASK DesiredAccess,
-    IN POBJECT_ATTRIBUTES ObjectAttributes OPTIONAL,
-    IN HANDLE ProcessHandle,
-    OUT PCLIENT_ID ClientId,
-    IN PCONTEXT ThreadContext,
-    IN PINITIAL_TEB InitialTeb,
-    IN BOOLEAN CreateSuspended
-    );
 
 NTSYSCALLAPI
 NTSTATUS
@@ -765,31 +376,7 @@ NtOpenThread (
     IN PCLIENT_ID ClientId OPTIONAL
     );
 
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtTerminateThread(
-    IN HANDLE ThreadHandle OPTIONAL,
-    IN NTSTATUS ExitStatus
-    );
-
 #define NtCurrentThread() ( (HANDLE)(LONG_PTR) -2 )   // ntddk wdm ntifs
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtSuspendThread(
-    IN HANDLE ThreadHandle,
-    OUT PULONG PreviousSuspendCount OPTIONAL
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtResumeThread(
-    IN HANDLE ThreadHandle,
-    OUT PULONG PreviousSuspendCount OPTIONAL
-    );
 
 NTSYSCALLAPI
 NTSTATUS
@@ -805,23 +392,6 @@ NtResumeProcess (
     IN HANDLE ProcessHandle
     );
 
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtGetContextThread(
-    IN HANDLE ThreadHandle,
-    IN OUT PCONTEXT ThreadContext
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtSetContextThread(
-    IN HANDLE ThreadHandle,
-    IN PCONTEXT ThreadContext
-    );
-
 NTSTATUS
 NTAPI
 NtQueryInformationThread(
@@ -833,14 +403,6 @@ NtQueryInformationThread(
     );
 
 // begin_ntifs
-NTSTATUS
-NTAPI
-NtSetInformationThread(
-    IN HANDLE ThreadHandle,
-    IN THREADINFOCLASS ThreadInformationClass,
-    IN PVOID ThreadInformation,
-    IN ULONG ThreadInformationLength
-    );
 // end_ntifs
 
 NTSYSCALLAPI
@@ -850,136 +412,11 @@ NtAlertThread(
     IN HANDLE ThreadHandle
     );
 
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtAlertResumeThread(
-    IN HANDLE ThreadHandle,
-    OUT PULONG PreviousSuspendCount OPTIONAL
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtImpersonateThread(
-    IN HANDLE ServerThreadHandle,
-    IN HANDLE ClientThreadHandle,
-    IN PSECURITY_QUALITY_OF_SERVICE SecurityQos
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtTestAlert(
-    VOID
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtRegisterThreadTerminatePort(
-    IN HANDLE PortHandle
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtSetLdtEntries(
-    IN ULONG Selector0,
-    IN ULONG Entry0Low,
-    IN ULONG Entry0Hi,
-    IN ULONG Selector1,
-    IN ULONG Entry1Low,
-    IN ULONG Entry1High
-    );
-
-typedef
-VOID
-(*PPS_APC_ROUTINE) (
-    IN PVOID ApcArgument1,
-    IN PVOID ApcArgument2,
-    IN PVOID ApcArgument3
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtQueueApcThread(
-    IN HANDLE ThreadHandle,
-    IN PPS_APC_ROUTINE ApcRoutine,
-    IN PVOID ApcArgument1,
-    IN PVOID ApcArgument2,
-    IN PVOID ApcArgument3
-    );
-
 //
 // Job Object APIs
 //
 
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtCreateJobObject (
-    OUT PHANDLE JobHandle,
-    IN ACCESS_MASK DesiredAccess,
-    IN POBJECT_ATTRIBUTES ObjectAttributes OPTIONAL
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtOpenJobObject(
-    OUT PHANDLE JobHandle,
-    IN ACCESS_MASK DesiredAccess,
-    IN POBJECT_ATTRIBUTES ObjectAttributes
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtAssignProcessToJobObject(
-    IN HANDLE JobHandle,
-    IN HANDLE ProcessHandle
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtTerminateJobObject(
-    IN HANDLE JobHandle,
-    IN NTSTATUS ExitStatus
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtIsProcessInJob (
-    IN HANDLE ProcessHandle,
-    IN HANDLE JobHandle
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtCreateJobSet (
-    IN ULONG NumJob,
-    IN PJOB_SET_ARRAY UserJobSet,
-    IN ULONG Flags);
-
 // begin_winnt
-
-
-
-
-
-
-
-
-
-
-
-#define JOB_OBJECT_TERMINATE_AT_END_OF_JOB  0
-#define JOB_OBJECT_POST_AT_END_OF_JOB       1
 
 //
 // Completion Port Messages for job objects
@@ -987,102 +424,26 @@ NtCreateJobSet (
 // These values are returned via the lpNumberOfBytesTransferred parameter
 //
 
-#define JOB_OBJECT_MSG_END_OF_JOB_TIME          1
-#define JOB_OBJECT_MSG_END_OF_PROCESS_TIME      2
-#define JOB_OBJECT_MSG_ACTIVE_PROCESS_LIMIT     3
 #define JOB_OBJECT_MSG_ACTIVE_PROCESS_ZERO      4
 #define JOB_OBJECT_MSG_NEW_PROCESS              6
 #define JOB_OBJECT_MSG_EXIT_PROCESS             7
-#define JOB_OBJECT_MSG_ABNORMAL_EXIT_PROCESS    8
-#define JOB_OBJECT_MSG_PROCESS_MEMORY_LIMIT     9
-#define JOB_OBJECT_MSG_JOB_MEMORY_LIMIT         10
-
 
 //
 // Basic Limits
 //
-#define JOB_OBJECT_LIMIT_WORKINGSET                 0x00000001
-#define JOB_OBJECT_LIMIT_PROCESS_TIME               0x00000002
-#define JOB_OBJECT_LIMIT_JOB_TIME                   0x00000004
-#define JOB_OBJECT_LIMIT_ACTIVE_PROCESS             0x00000008
-#define JOB_OBJECT_LIMIT_AFFINITY                   0x00000010
-#define JOB_OBJECT_LIMIT_PRIORITY_CLASS             0x00000020
-#define JOB_OBJECT_LIMIT_PRESERVE_JOB_TIME          0x00000040
-#define JOB_OBJECT_LIMIT_SCHEDULING_CLASS           0x00000080
 
 //
 // Extended Limits
 //
-#define JOB_OBJECT_LIMIT_PROCESS_MEMORY             0x00000100
-#define JOB_OBJECT_LIMIT_JOB_MEMORY                 0x00000200
-#define JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION 0x00000400
-#define JOB_OBJECT_LIMIT_BREAKAWAY_OK               0x00000800
-#define JOB_OBJECT_LIMIT_SILENT_BREAKAWAY_OK        0x00001000
 #define JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE          0x00002000
-
-#define JOB_OBJECT_LIMIT_RESERVED2                  0x00004000
-#define JOB_OBJECT_LIMIT_RESERVED3                  0x00008000
-#define JOB_OBJECT_LIMIT_RESERVED4                  0x00010000
-#define JOB_OBJECT_LIMIT_RESERVED5                  0x00020000
-#define JOB_OBJECT_LIMIT_RESERVED6                  0x00040000
-
-
-#define JOB_OBJECT_LIMIT_VALID_FLAGS            0x0007ffff
-
-#define JOB_OBJECT_BASIC_LIMIT_VALID_FLAGS      0x000000ff
-#define JOB_OBJECT_EXTENDED_LIMIT_VALID_FLAGS   0x00003fff
-#define JOB_OBJECT_RESERVED_LIMIT_VALID_FLAGS   0x0007ffff
 
 //
 // UI restrictions for jobs
 //
 
-#define JOB_OBJECT_UILIMIT_NONE             0x00000000
-
-#define JOB_OBJECT_UILIMIT_HANDLES          0x00000001
-#define JOB_OBJECT_UILIMIT_READCLIPBOARD    0x00000002
-#define JOB_OBJECT_UILIMIT_WRITECLIPBOARD   0x00000004
-#define JOB_OBJECT_UILIMIT_SYSTEMPARAMETERS 0x00000008
-#define JOB_OBJECT_UILIMIT_DISPLAYSETTINGS  0x00000010
-#define JOB_OBJECT_UILIMIT_GLOBALATOMS      0x00000020
-#define JOB_OBJECT_UILIMIT_DESKTOP          0x00000040
-#define JOB_OBJECT_UILIMIT_EXITWINDOWS      0x00000080
-
-#define JOB_OBJECT_UILIMIT_ALL              0x000000FF
-
-#define JOB_OBJECT_UI_VALID_FLAGS           0x000000FF
-
-#define JOB_OBJECT_SECURITY_NO_ADMIN            0x00000001
-#define JOB_OBJECT_SECURITY_RESTRICTED_TOKEN    0x00000002
-#define JOB_OBJECT_SECURITY_ONLY_TOKEN          0x00000004
-#define JOB_OBJECT_SECURITY_FILTER_TOKENS       0x00000008
-
-#define JOB_OBJECT_SECURITY_VALID_FLAGS         0x0000000f
-
 //
 // end_winnt
 //
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtQueryInformationJobObject(
-    IN HANDLE JobHandle,
-    IN JOBOBJECTINFOCLASS JobObjectInformationClass,
-    OUT PVOID JobObjectInformation,
-    IN ULONG JobObjectInformationLength,
-    OUT PULONG ReturnLength OPTIONAL
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtSetInformationJobObject(
-    IN HANDLE JobHandle,
-    IN JOBOBJECTINFOCLASS JobObjectInformationClass,
-    IN PVOID JobObjectInformation,
-    IN ULONG JobObjectInformationLength
-    );
 
 #ifdef __cplusplus
 }

@@ -53,25 +53,9 @@ Revision History:
 #ifndef _NETLIBNT_
 #define _NETLIBNT_
 
-
 NET_API_STATUS
 NetpNtStatusToApiStatus(
     IN NTSTATUS NtStatus
     );
-
-NET_API_STATUS
-NetpRdrFsControlTree(
-    IN LPTSTR TreeName,
-    IN LPTSTR TransportName OPTIONAL,
-    IN ULONG ConnectionType,
-    IN DWORD FsControlCode,
-    IN LPVOID SecurityDescriptor OPTIONAL,
-    IN LPVOID InputBuffer OPTIONAL,
-    IN DWORD InputBufferSize,
-    OUT LPVOID OutputBuffer OPTIONAL,
-    IN DWORD OutputBufferSize,
-    IN BOOL NoPermissionRequired
-    );
-
 
 #endif // ndef _NETLIBNT_

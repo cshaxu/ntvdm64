@@ -18,7 +18,6 @@ Revision History:
 
 --*/
 
-
 // Shared wow vdm definition
 
 typedef struct tagSharedWowRecord *PSHAREDWOWRECORD;
@@ -50,11 +49,9 @@ typedef struct tagSharedWowRecord {
    // all the sequence number info that we are in need of is located in the console 
    // record itself
 
-
    // This is a unicode string representing windows station/desktop which is supported by this 
    // particular ntvdm
    UNICODE_STRING WowExecDesktopName;
-
 
    ULONG VDMState; // the state of this shared wow 
 
@@ -65,7 +62,6 @@ typedef struct tagSharedWowRecord {
 
    LUID WowAuthId; 
 
-   
    // this is what is so interesting about this particular setting
    // special id that uniquely identifies this wow in the context of this machine 
    // consists of [Time] + [SequenceNumber]
@@ -73,13 +69,11 @@ typedef struct tagSharedWowRecord {
    // size of this structure is variable and depends on the length of the desktop name as 
    // it is fitted together with this structure
 
-
    // sequence number
    ULONG SequenceNumber;
    ULONG ParentSequenceNumber;
 
 }  SHAREDWOWRECORD, *PSHAREDWOWRECORD;
-
 
 typedef struct _DOSRecord *PDOSRECORD;
 typedef struct _DOSRecord {
@@ -114,7 +108,6 @@ typedef struct _CONSOLERECORD {
     PDOSRECORD DOSRecord;           // Information for Tasks in this console
 } CONSOLERECORD, *PCONSOLERECORD;
 
-
 typedef struct _WOWRecord {
     ULONG      iTask;
     BOOL       fDispatched;            // Is Command Dispatched
@@ -148,7 +141,6 @@ typedef struct _BATRECORD {
 #define VDM_HAS_RETURNED_ERROR_CODE 4
 #define VDM_READY                   8
 
-
 VOID  BaseSrvVDMInit(VOID);
 ULONG BaseSrvCheckVDM(PCSR_API_MSG, PCSR_REPLY_STATUS);
 ULONG BaseSrvUpdateVDMEntry(PCSR_API_MSG, PCSR_REPLY_STATUS);
@@ -163,7 +155,6 @@ ULONG BaseSrvUpdateWOWEntry(PBASE_UPDATE_VDM_ENTRY_MSG);
 ULONG BaseSrvUpdateDOSEntry(PBASE_UPDATE_VDM_ENTRY_MSG);
 NTSTATUS BaseSrvExitWOWTask(PBASE_EXIT_VDM_MSG, HANDLE);
 NTSTATUS BaseSrvExitDOSTask(PBASE_EXIT_VDM_MSG);
-ULONG BaseSrvGetWOWRecord(ULONG,PWOWRECORD *);
 ULONG BaseSrvGetVDMExitCode(PCSR_API_MSG,PCSR_REPLY_STATUS);
 ULONG BaseSrvDupStandardHandles(HANDLE, PDOSRECORD);
 NTSTATUS BaseSrvGetConsoleRecord (HANDLE,PCONSOLERECORD *);

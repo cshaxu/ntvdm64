@@ -28,22 +28,15 @@ Revision History:
 // Server name. This should be the same name as entered in NET SERVE command.
 //
 
-#define XS_SERVER_NAME TEXT("SERVER")
-
 //
 // Workstation name. Same as in NET START REDIR command.
 //
-
-#define XS_WKSTA_NAME TEXT("WKSTA")
 
 //
 // Workstation user name.
 //
 
-#define XS_WKSTA_USERNAME TEXT("USER")
-
 //
 // List of drives on NT server. Each character should be a drive letter.
 //
 
-#define XS_ENUM_DRIVES TEXT("ABC")

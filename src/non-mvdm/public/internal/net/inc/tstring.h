@@ -75,14 +75,12 @@ Revision History:
 #ifndef _TSTRING_H_INCLUDED
 #define _TSTRING_H_INCLUDED
 
-
 #include <lmcons.h>     // NET_API_STATUS.
 // Don't complain about "unneeded" includes of these files:
 /*lint -efile(764,tstr.h,winerror.h) */
 /*lint -efile(766,tstr.h,winerror.h) */
 #include <tstr.h>       // tstring stuff, used in macros below.
 #include <winerror.h>   // NO_ERROR.
-
 
 //
 // Eventually, most uses of non-UNICODE strings should refer to the default
@@ -107,19 +105,9 @@ NetpCopyWStrToStrDBCS(
     IN  LPWSTR Src
     );
 
-
 ULONG
 NetpUnicodeToDBCSLen(
     IN  LPWSTR Src
     );
-
-
-#ifdef UNICODE
-
-#define NetpCopyStrToTStr(Dest,Src)  NetpCopyStrToWStr((Dest),(Src))
-#define NetpCopyTStrToStr(Dest,Src)  NetpCopyWStrToStr((LPSTR)(Dest),(LPWSTR)(Src))
-#define NetpCopyTStrToWStr(Dest,Src) (void) wcscpy((Dest),(Src))
-
-#endif // UNICODE
 
 #endif  // _TSTRING_H_INCLUDED

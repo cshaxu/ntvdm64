@@ -19,6 +19,7 @@
     "win31-midi": ["private-desktop", "wave-output", "midi-output"],
     "win95-wav": ["private-desktop", "wave-output"],
     "win95-midi": ["private-desktop", "wave-output", "midi-output"],
+    "wow-ole-descriptors": ["private-desktop"],
     "wow-guest-controls": ["private-desktop"],
     "wow-native-launch": ["private-desktop"],
     "wow-sol-options": ["private-desktop"],

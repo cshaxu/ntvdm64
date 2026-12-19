@@ -42,15 +42,6 @@ Revision History:
 // !!! Not yet.
 //
 
-
-#define BYTE_0_MASK 0xFF
-
-#define BYTE_0(Value) (UCHAR)(  (Value)        & BYTE_0_MASK)
-#define BYTE_1(Value) (UCHAR)( ((Value) >>  8) & BYTE_0_MASK)
-#define BYTE_2(Value) (UCHAR)( ((Value) >> 16) & BYTE_0_MASK)
-#define BYTE_3(Value) (UCHAR)( ((Value) >> 24) & BYTE_0_MASK)
-
-
 //++
 //
 // USHORT
@@ -73,9 +64,7 @@ Revision History:
 //
 //--
 
-
 #define SmbGetUshort(SrcAddress) *(PSMB_USHORT)(SrcAddress)
-
 
 //++
 //
@@ -99,10 +88,6 @@ Revision History:
 //     USHORT - the value retrieved.  The target must be aligned.
 //
 //--
-
-
-#define SmbGetAlignedUshort(SrcAddress) *(SrcAddress)
-
 
 //++
 //
@@ -131,10 +116,8 @@ Revision History:
 //
 //--
 
-
 #define SmbPutUshort(SrcAddress, Value) \
                             *(PSMB_USHORT)(SrcAddress) = (Value)
-
 
 //++
 //
@@ -164,10 +147,6 @@ Revision History:
 //
 //--
 
-
-#define SmbPutAlignedUshort(DestAddress,Value) *(DestAddress) = (Value)
-
-
 //++
 //
 // VOID
@@ -194,10 +173,8 @@ Revision History:
 //
 //--
 
-
 #define SmbMoveUshort(DestAddress, SrcAddress) \
         *(PSMB_USHORT)(DestAddress) = *(PSMB_USHORT)(SrcAddress)
-
 
 //++
 //
@@ -221,9 +198,7 @@ Revision History:
 //
 //--
 
-
 #define SmbGetUlong(SrcAddress) *(PSMB_ULONG)(SrcAddress)
-
 
 //++
 //
@@ -247,10 +222,6 @@ Revision History:
 //     ULONG - the value retrieved.  The target must be aligned.
 //
 //--
-
-
-#define SmbGetAlignedUlong(SrcAddress) *(SrcAddress)
-
 
 //++
 //
@@ -278,9 +249,7 @@ Revision History:
 //
 //--
 
-
 #define SmbPutUlong(SrcAddress, Value) *(PSMB_ULONG)(SrcAddress) = Value
-
 
 //++
 //
@@ -310,10 +279,6 @@ Revision History:
 //
 //--
 
-
-#define SmbPutAlignedUlong(DestAddress,Value) *(DestAddress) = (Value)
-
-
 //++
 //
 // VOID
@@ -340,10 +305,8 @@ Revision History:
 //
 //--
 
-
 #define SmbMoveUlong(DestAddress,SrcAddress) \
         *(PSMB_ULONG)(DestAddress) = *(PSMB_ULONG)(SrcAddress)
-
 
 //++
 //
@@ -372,10 +335,6 @@ Revision History:
 //     None.
 //
 //--
-
-
-#define SmbPutDate(DestAddress,Value) (DestAddress)->Ushort = (Value).Ushort
-
 
 //++
 //
@@ -409,11 +368,6 @@ Revision History:
 //
 //--
 
-
-#define SmbMoveDate(DestAddress,SrcAddress)     \
-            (DestAddress)->Ushort = (SrcAddress)->Ushort
-
-
 //++
 //
 // VOID
@@ -435,10 +389,6 @@ Revision History:
 //
 //--
 
-
-#define SmbZeroDate(Date) (Date)->Ushort = 0
-
-
 //++
 //
 // BOOLEAN
@@ -459,10 +409,6 @@ Revision History:
 //     BOOLEAN - TRUE if Date is zero, else FALSE.
 //
 //--
-
-
-#define SmbIsDateZero(Date) ( (Date)->Ushort == 0 )
-
 
 //++
 //
@@ -491,10 +437,6 @@ Revision History:
 //     None.
 //
 //--
-
-
-#define SmbPutTime(DestAddress,Value) (DestAddress)->Ushort = (Value).Ushort
-
 
 //++
 //
@@ -528,11 +470,6 @@ Revision History:
 //
 //--
 
-
-#define SmbMoveTime(DestAddress,SrcAddress) \
-                (DestAddress)->Ushort = (SrcAddress)->Ushort
-
-
 //++
 //
 // VOID
@@ -553,10 +490,6 @@ Revision History:
 //     None.
 //
 //--
-
-
-#define SmbZeroTime(Time) (Time)->Ushort = 0
-
 
 //++
 //
@@ -579,9 +512,5 @@ Revision History:
 //     BOOLEAN - TRUE if Time is zero, else FALSE.
 //
 //--
-
-
-#define SmbIsTimeZero(Time) ( (Time)->Ushort == 0 )
-
 
 #endif // def _SMBGTPT_

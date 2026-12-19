@@ -27,7 +27,6 @@
 #define VER_PRODUCTBUILD_QFE        1106
 
 #ifndef NO_RC_VERSION
-#define VER_PRODUCTRCVERSION        (257)
 #endif
 
 
@@ -46,14 +45,11 @@
 #define VER_PRODUCTVERSION_STRING   VER_PRODUCTVERSION_MAJORMINOR1(VER_PRODUCTMAJORVERSION, VER_PRODUCTMINORVERSION)
 
 #define VER_PRODUCTVERSION          VER_PRODUCTMAJORVERSION,VER_PRODUCTMINORVERSION,VER_PRODUCTBUILD,VER_PRODUCTBUILD_QFE
-#define VER_PRODUCTVERSION_W        (0x0501)
-#define VER_PRODUCTVERSION_DW       (0x05010000 | VER_PRODUCTBUILD)
 
 /*--------------------------------------------------------------*/
 /* this value is used by third party drivers build with the DDK */
 /* and internally, to avoid version number conflicts.           */
 /*--------------------------------------------------------------*/
-#define VER_DDK_PRODUCTVERSION       5,01
 #define VER_DDK_PRODUCTVERSION_STR  "5.01"
 
 #endif

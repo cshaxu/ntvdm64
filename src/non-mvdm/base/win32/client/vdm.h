@@ -18,7 +18,6 @@ Revision History:
 
 --*/
 
-
 BOOL
 BaseGetVdmConfigInfo(
     IN  LPCWSTR CommandLine,
@@ -73,31 +72,14 @@ BaseGetEnvNameType_U(
     DWORD   NameLength
 );
 
-
-#define MAX_VDM_NESTING 8
-
-#define DEFAULT_ENV_LENGTH 256
-
 #define MAX_VDM_CFG_LINE   256
-
-#define FULL_INFO_BUFFER_SIZE (sizeof(KEY_VALUE_FULL_INFORMATION) + MAX_VDM_CFG_LINE)
-
-
-#define WOW_ROOT \
-    L"\\Registry\\Machine\\System\\CurrentControlSet\\Control\\WOW"
 
 #define CMDLINE    L"cmdline"
 #define DOSSIZE    L"size"
 #define WOWCMDLINE L"wowcmdline"
 #define WOWSIZE    L"wowsize"
 
-#define CHECKDOSCONSOLE 0
-#define CHECKWOWCONSOLE 1
-#define ASSUMENOCONSOLE 2
-
-
 extern HANDLE	hVDM[];
-
 
 #define STD_ENV_NAME_COUNT	    5
 
@@ -117,7 +99,6 @@ extern HANDLE	hVDM[];
 
 #define ENV_NAME_TMP		L"TMP"
 #define ENV_NAME_TMP_LEN	3
-
 
 // ENV_NAME_TYPE
 #define ENV_NAME_TYPE_NO_PATH		1

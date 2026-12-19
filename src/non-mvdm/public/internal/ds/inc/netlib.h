@@ -103,9 +103,6 @@ Revision History:
 /*lint -efile(766,wchar.h) */
 #include <wchar.h>      // iswdigit().
 
-
-
-
 //
 // IN_RANGE(): Make sure SomeValue is between SomeMin and SomeMax.
 // Beware side-effects (SomeValue is evaluated twice).
@@ -118,38 +115,12 @@ Revision History:
 //     IN DWORD SomeMax
 //     );
 //
-#define IN_RANGE(SomeValue, SomeMin, SomeMax) \
-    ( ((SomeValue) >= (SomeMin)) && ((SomeValue) <= (SomeMax)) )
-
 
 //
 // SET_SERVICE_EXITCODE() sets the SomeApiStatus to NetCodeVariable
 // if it is within the NERR_BASE and NERR_MAX range.  Otherwise,
 // Win32CodeVariable is set.  This original code came from JohnRo.
 //
-#define SET_SERVICE_EXITCODE(SomeApiStatus, Win32CodeVariable, NetCodeVariable) \
-    {                                                                  \
-        if ((SomeApiStatus) == NERR_Success) {                         \
-            (Win32CodeVariable) = NO_ERROR;                            \
-            (NetCodeVariable) = NERR_Success;                          \
-        } else if (! IN_RANGE((SomeApiStatus), MIN_LANMAN_MESSAGE_ID, MAX_LANMAN_MESSAGE_ID)) { \
-            (Win32CodeVariable) = (DWORD) (SomeApiStatus);             \
-            (NetCodeVariable) = (DWORD) (SomeApiStatus);               \
-        } else {                                                       \
-            (Win32CodeVariable) = ERROR_SERVICE_SPECIFIC_ERROR;        \
-            (NetCodeVariable) = (DWORD) (SomeApiStatus);               \
-        }                                                              \
-    }
-
-
-VOID
-NetpAdjustPreferedMaximum (
-    IN DWORD PreferedMaximum,
-    IN DWORD EntrySize,
-    IN DWORD Overhead,
-    OUT LPDWORD BytesToAllocate OPTIONAL,
-    OUT LPDWORD EntriesToAllocate OPTIONAL
-    );
 
 // Portable memory move/copy routine:  This is intended to have exactly
 // the semantics of ANSI C's memcpy() routine, except that the byte count
@@ -161,10 +132,6 @@ NetpAdjustPreferedMaximum (
 //     IN LPBYTE Src,           // Source
 //     IN DWORD Size            // Byte count
 //     );
-
-
-#define NetpMoveMemory(Dest,Src,Size)                                   \
-                (void) memcpy( (Dest), (Src), (size_t) (Size) )
 
 BOOL
 NetpCopyStringToBuffer (
@@ -208,11 +175,6 @@ NetpMemoryFree(
 // Set the optional ParmError parameter
 //
 
-#define NetpSetParmError( _ParmNumValue ) \
-    if ( ParmError != NULL ) { \
-        *ParmError = (_ParmNumValue); \
-    }
-
 #define UNUSED(x)               { (void) (x); }
 
 //
@@ -225,27 +187,8 @@ NetpGetComputerName (
     IN  LPWSTR   *ComputerNamePtr);
 
 NET_API_STATUS
-NetpGetComputerNameEx (
-    IN  LPWSTR   *ComputerNamePtr,
-    IN  BOOL PhysicalNetbiosName
-    );
-
-NET_API_STATUS
 NetpGetDomainName (
     OUT LPWSTR *DomainNamePtr  // alloc and set ptr (free with NetApiBufferFree)
-    );
-
-NET_API_STATUS
-NetpGetDomainNameEx (
-    OUT LPWSTR *DomainNamePtr, // alloc and set ptr (free with NetApiBufferFree)
-    OUT PBOOLEAN IsWorkgroupName
-    );
-
-NET_API_STATUS
-NetpGetDomainNameExEx (
-    OUT LPWSTR *DomainNamePtr,
-    OUT LPWSTR *DnsDomainNamePtr OPTIONAL,
-    OUT PBOOLEAN IsWorkgroupName
     );
 
 #ifndef GUID_DEFINED
@@ -259,27 +202,6 @@ typedef struct  _GUID
     } GUID;
 
 #endif // !GUID_DEFINED
-
-NET_API_STATUS
-NetpGetDomainNameExExEx (
-    OUT LPTSTR *DomainNamePtr,
-    OUT LPTSTR *DnsDomainNamePtr OPTIONAL,
-    OUT LPTSTR *DnsForestNamePtr OPTIONAL,
-    OUT GUID **DomainGuidPtr OPTIONAL,
-    OUT PBOOLEAN IsWorkgroupName
-    );
-
-typedef enum _LOCAL_DOMAIN_TYPE {
-    LOCAL_DOMAIN_TYPE_ACCOUNTS,
-    LOCAL_DOMAIN_TYPE_BUILTIN,
-    LOCAL_DOMAIN_TYPE_PRIMARY
-} LOCAL_DOMAIN_TYPE, *PLOCAL_DOMAIN_TYPE, *LPLOCAL_DOMAIN_TYPE;
-
-NET_API_STATUS
-NetpGetLocalDomainId (
-    IN LOCAL_DOMAIN_TYPE TypeWanted,
-    OUT PSID *RetDomainId     // alloc and set ptr (free with LocalFree)
-    );
 
 //
 // NetService API helpers
@@ -313,106 +235,13 @@ NetpTranslateServiceName(
 // Mapping routines to map DosxxxMessage API's to FormatMessage
 //
 
-
-WORD
-DosGetMessage(
-    IN LPSTR * InsertionStrings,
-    IN WORD NumberofStrings,
-    OUT LPBYTE Buffer,
-    IN WORD BufferLength,
-    IN WORD MessageId,
-    IN LPWSTR FileName,
-    OUT PWORD pMessageLength
-    );
-
-DWORD
-NetpGetPrivilege(
-    IN  DWORD       numPrivileges,
-    IN  PULONG      pulPrivileges
-    );
-
-DWORD
-NetpReleasePrivilege(
-    VOID
-    );
-
-DWORD
-NetpWriteEventlog(
-    LPWSTR Source,
-    DWORD EventID,
-    DWORD EventType,
-    DWORD NumStrings,
-    LPWSTR *Strings,
-    DWORD DataLength,
-    LPVOID Data
-    );
-
-DWORD
-NetpRaiseAlert(
-    IN LPWSTR ServiceName,
-    IN DWORD alert_no,
-    IN LPWSTR *string_array
-    );
-
 //
 // Special flags to NetpEventlogWrite
 //
-
-#define NETP_LAST_MESSAGE_IS_NTSTATUS  0x80000000
-#define NETP_LAST_MESSAGE_IS_NETSTATUS 0x40000000
-#define NETP_ALLOW_DUPLICATE_EVENTS    0x20000000
-#define NETP_RAISE_ALERT_TOO           0x10000000
-#define NETP_STRING_COUNT_MASK         0x000FFFFF
-
-HANDLE
-NetpEventlogOpen (
-    IN LPWSTR Source,
-    IN ULONG DuplicateEventlogTimeout
-    );
-
-DWORD
-NetpEventlogWrite (
-    IN HANDLE NetpEventHandle,
-    IN DWORD EventId,
-    IN DWORD EventType,
-    IN LPBYTE RawDataBuffer OPTIONAL,
-    IN DWORD RawDataSize,
-    IN LPWSTR *StringArray,
-    IN DWORD StringCount
-    );
 
 //
 // extended version with re-arranged parameters + category, to be more
 // compatible with ReportEvent().
 //
-
-DWORD
-NetpEventlogWriteEx (
-    IN HANDLE NetpEventHandle,
-    IN DWORD EventType,
-    IN DWORD EventCategory,
-    IN DWORD EventId,
-    IN DWORD StringCount,
-    IN DWORD RawDataSize,
-    IN LPWSTR *StringArray,
-    IN LPVOID RawDataBuffer OPTIONAL
-    );
-
-VOID
-NetpEventlogClearList (
-    IN HANDLE NetpEventHandle
-    );
-
-VOID
-NetpEventlogSetTimeout (
-    IN HANDLE NetpEventHandle,
-    IN ULONG DuplicateEventlogTimeout
-    );
-
-VOID
-NetpEventlogClose (
-    IN HANDLE NetpEventHandle
-    );
-
 
 #endif // ndef _NETLIB_

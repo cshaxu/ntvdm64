@@ -30,8 +30,6 @@ Revision History:
 extern "C" {
 #endif
 
-#define CSR_API_PORT_NAME L"ApiPort"
-
 //
 // This structure is filled in by the client prior to connecting to the CSR
 // server.  The CSR server will fill in the OUT fields if prior to accepting
@@ -52,8 +50,6 @@ typedef struct _CSR_API_CONNECTINFO {
     OUT HANDLE ServerProcessId;
 } CSR_API_CONNECTINFO, *PCSR_API_CONNECTINFO;
 
-#define CSR_VERSION 0x10000
-
 //
 // Message format for messages sent from the client to the server
 //
@@ -72,11 +68,6 @@ typedef struct _CSR_THREADCONNECT_MSG {
     OUT ULONG RemoteViewDelta;
 } CSR_THREADCONNECT_MSG, *PCSR_THREADCONNECT_MSG;
 
-#define CSR_PROFILE_START       0x00000001
-#define CSR_PROFILE_STOP        0x00000002
-#define CSR_PROFILE_DUMP        0x00000003
-#define CSR_PROFILE_STOPDUMP    0x00000004
-
 typedef struct _CSR_PROFILE_CONTROL_MSG {
     IN ULONG ProfileControlFlag;
 } CSR_PROFILE_CONTROL_MSG, *PCSR_PROFILE_CONTROL_MSG;
@@ -84,11 +75,6 @@ typedef struct _CSR_PROFILE_CONTROL_MSG {
 typedef struct _CSR_IDENTIFY_ALERTABLE_MSG {
     IN CLIENT_ID ClientId;
 } CSR_IDENTIFY_ALERTABLE_MSG, *PCSR_IDENTIFY_ALERTABLE_MSG;
-
-#define CSR_NORMAL_PRIORITY_CLASS   0x00000010
-#define CSR_IDLE_PRIORITY_CLASS     0x00000020
-#define CSR_HIGH_PRIORITY_CLASS     0x00000040
-#define CSR_REALTIME_PRIORITY_CLASS 0x00000080
 
 typedef struct _CSR_SETPRIORITY_CLASS_MSG {
     IN HANDLE ProcessHandle;
@@ -134,28 +120,11 @@ typedef struct _CSR_API_MSG {
     };
 } CSR_API_MSG, *PCSR_API_MSG;
 
-#define WINSS_OBJECT_DIRECTORY_NAME     L"\\Windows"
-
-#define CSRSRV_SERVERDLL_INDEX          0
-#define CSRSRV_FIRST_API_NUMBER         0
-
 #define BASESRV_SERVERDLL_INDEX         1
 #define BASESRV_FIRST_API_NUMBER        0
 
-#define CONSRV_SERVERDLL_INDEX          2
-#define CONSRV_FIRST_API_NUMBER         512
-
-#define USERSRV_SERVERDLL_INDEX         3
-#define USERSRV_FIRST_API_NUMBER        1024
-
 #define CSR_MAKE_API_NUMBER( DllIndex, ApiIndex ) \
     (CSR_API_NUMBER)(((DllIndex) << 16) | (ApiIndex))
-
-#define CSR_APINUMBER_TO_SERVERDLLINDEX( ApiNumber ) \
-    ((ULONG)((ULONG)(ApiNumber) >> 16))
-
-#define CSR_APINUMBER_TO_APITABLEINDEX( ApiNumber ) \
-    ((ULONG)((USHORT)(ApiNumber)))
 
 #ifdef __cplusplus
 }

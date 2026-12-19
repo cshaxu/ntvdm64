@@ -66,24 +66,8 @@ extern "C" {
 
 // odd but correct use of RTL_STRING_IS_PUT_AT_SAFE instead of RTL_STRING_IS_GET_AT_SAFE,
 // we are reaching past the Length
-#define RTL_STRING_IS_NUL_TERMINATED(s)    (RTL_STRING_IS_PUT_AT_SAFE(s, RTL_STRING_GET_LENGTH_CHARS(s), 0) \
-                                           && RTL_STRING_GET_AT_UNSAFE(s, RTL_STRING_GET_LENGTH_CHARS(s)) == 0)
-
-#define RTL_STRING_NUL_TERMINATE(s)        ((VOID)(ASSERT(RTL_STRING_IS_PUT_AT_SAFE(s, RTL_STRING_GET_LENGTH_CHARS(s), 0)), \
-                                           ((s)->Buffer[RTL_STRING_GET_LENGTH_CHARS(s)] = 0)))
-
-#define RTL_NUL_TERMINATE_STRING(s)        (RTL_STRING_NUL_TERMINATE(s)) /* compatibility */
-
-#define RTL_STRING_MAKE_LENGTH_INCLUDE_TERMINAL_NUL(s) ((VOID)(ASSERT(RTL_STRING_IS_NUL_TERMINATED(s)), \
-                                                       ((s)->Length += sizeof((s)->Buffer[0]))))
-
-#define RTL_STRING_IS_EMPTY(s)             ((s)->Length == 0)
-
-#define RTL_STRING_GET_LAST_CHAR(s)        (RTL_STRING_GET_AT((s), RTL_STRING_GET_LENGTH_CHARS(s) - 1))
 
 #define RTL_STRING_GET_LENGTH_CHARS(s)     ((s)->Length / sizeof((s)->Buffer[0]))
-
-#define RTL_STRING_SET_LENGTH_CHARS_UNSAFE(s,n) ((s) = (((n) / sizeof(s)->Buffer[0])))
 
 #define RTL_STRING_GET_MAX_LENGTH_CHARS(s) ((s)->MaximumLength / sizeof((s)->Buffer[0]))
 
@@ -96,11 +80,9 @@ extern "C" {
 
 #define RTL_STRING_IS_GET_AT_SAFE(s,n)   ((n) < RTL_STRING_GET_LENGTH_CHARS(s))
 #define RTL_STRING_GET_AT_UNSAFE(s,n)    ((s)->Buffer[n])
-#define RTLP_STRING_GET_AT_SAFE(s,n)     (RTL_STRING_IS_GET_AT_SAFE(s,n) ? RTL_STRING_GET_AT_UNSAFE(s,n) : 0)
 
 #define RTL_STRING_IS_PUT_AT_SAFE(s,n,c) ((n) < RTL_STRING_GET_MAX_LENGTH_CHARS(s))
 #define RTL_STRING_PUT_AT_UNSAFE(s,n,c)  ((s)->Buffer[n] = (c))
-#define RTLP_STRING_PUT_AT_SAFE(s,n,c)   ((void)(RTL_STRING_IS_PUT_AT_SAFE(s,n,c) ? RTL_STRING_PUT_AT_UNSAFE(s,n,c) : 0))
 
 #if defined(RTL_STRING_RANGE_CHECKED)
 #define RTL_STRING_GET_AT(s,n)         (ASSERT(RTL_STRING_IS_GET_AT_SAFE(s,n)), \
@@ -137,8 +119,6 @@ typedef struct _RTL_BUFFER {
 
 #endif
 
-#define RTLP_BUFFER_IS_HEAP_ALLOCATED(b) ((b)->Buffer != (b)->StaticBuffer)
-
 //++
 //
 // NTSTATUS
@@ -163,25 +143,6 @@ typedef struct _RTL_BUFFER {
 //     STATUS_SUCCESS
 //
 //--
-#define RtlInitBuffer(Buff, StatBuff, StatSize) \
-    STATUS_SUCCESS;                             \
-    do {                                        \
-        (Buff)->Buffer       = (StatBuff);      \
-        (Buff)->Size         = (StatSize);      \
-        (Buff)->StaticBuffer = (StatBuff);      \
-        (Buff)->StaticSize   = (StatSize);      \
-    } while (0)
-
-#define RTL_ENSURE_BUFFER_SIZE_NO_COPY (0x00000001)
-
-RTL_BUFFER_API
-NTSTATUS
-NTAPI
-RtlpEnsureBufferSize(
-    IN ULONG           Flags,
-    IN OUT PRTL_BUFFER Buffer,
-    IN SIZE_T          NewSizeBytes
-    );
 
 //++
 //
@@ -209,11 +170,6 @@ RtlpEnsureBufferSize(
 //     STATUS_NO_MEMORY
 //
 //--
-#define RtlEnsureBufferSize(Flags, Buff, NewSizeBytes) \
-    (   ((Buff) != NULL && (NewSizeBytes) <= (Buff)->Size) \
-        ? STATUS_SUCCESS \
-        : RtlpEnsureBufferSize((Flags), (Buff), (NewSizeBytes)) \
-    )
 
 //++
 //
@@ -244,18 +200,6 @@ RtlpEnsureBufferSize(
 //     none, unconditional success
 //
 //--
-#define RtlFreeBuffer(Buff)                              \
-    do {                                                 \
-        if ((Buff) != NULL && (Buff)->Buffer != NULL) {  \
-            if (RTLP_BUFFER_IS_HEAP_ALLOCATED(Buff)) {   \
-                UNICODE_STRING UnicodeString;            \
-                UnicodeString.Buffer = (PWSTR)(PVOID)(Buff)->Buffer; \
-                RtlFreeUnicodeString(&UnicodeString);    \
-            }                                            \
-            (Buff)->Buffer = (Buff)->StaticBuffer;       \
-            (Buff)->Size = (Buff)->StaticSize;           \
-        }                                                \
-    } while (0)
 
 //
 // a preallocated buffer that is "tied" to a UNICODE_STRING
@@ -282,8 +226,6 @@ typedef struct _RTL_UNICODE_STRING_BUFFER {
 //   If Length is changed to ULONG or SIZE_T, this macro is still correct.
 //   If Buffer pointed to CHAR or "WIDER_CHAR" or something else, this macro is still correct.
 //
-#define MAX_UNICODE_STRING_MAXLENGTH  ((~((~(SIZE_T)0) << (RTL_FIELD_SIZE(UNICODE_STRING, Length) * CHAR_BIT))) & ~(sizeof(((PCUNICODE_STRING)0)->Buffer[0]) - 1))
-#define MAX_UNICODE_STRING_LENGTH     (MAX_UNICODE_STRING_MAXLENGTH - sizeof(((PCUNICODE_STRING)0)->Buffer[0]))
 
 //++
 //
@@ -315,27 +257,6 @@ typedef struct _RTL_UNICODE_STRING_BUFFER {
 //     STATUS_SUCCESS
 //
 //--
-#define RtlInitUnicodeStringBuffer(Buff, StatBuff, StatSize)      \
-    STATUS_SUCCESS;                                               \
-    do {                                                          \
-        SIZE_T TempStaticSize = (StatSize);                       \
-        PUCHAR TempStaticBuff = (StatBuff);                       \
-        NTSTATUS TempStatus;                                      \
-        TempStaticSize &= ~(sizeof((Buff)->String.Buffer[0]) - 1);  \
-        if (TempStaticSize > UNICODE_STRING_MAX_BYTES) {          \
-            TempStaticSize = UNICODE_STRING_MAX_BYTES;            \
-        }                                                         \
-        if (TempStaticSize < sizeof(WCHAR)) {                     \
-            TempStaticBuff = (Buff)->MinimumStaticBufferForTerminalNul; \
-            TempStaticSize = sizeof(WCHAR);                       \
-        }                                                         \
-        RtlInitBuffer(&(Buff)->ByteBuffer, TempStaticBuff, TempStaticSize); \
-        (Buff)->String.Buffer = (WCHAR*)TempStaticBuff;           \
-        if ((Buff)->String.Buffer != NULL)                        \
-            (Buff)->String.Buffer[0] = 0;                         \
-        (Buff)->String.Length = 0;                                \
-        (Buff)->String.MaximumLength = (RTL_STRING_LENGTH_TYPE)TempStaticSize;    \
-    } while (0)
 
 //++
 //
@@ -362,16 +283,6 @@ typedef struct _RTL_UNICODE_STRING_BUFFER {
 //     STATUS_SUCCESS       - hooray
 //
 //--
-#define RtlSyncStringToBuffer(x)                                            \
-    (                                                                       \
-      ( ASSERT((x)->String.Length < (x)->ByteBuffer.Size)                ), \
-      ( ASSERT((x)->String.MaximumLength >= (x)->String.Length)          ), \
-      ( ASSERT((x)->String.MaximumLength <= (x)->ByteBuffer.Size)        ), \
-      ( (x)->String.Buffer        = (PWSTR)(x)->ByteBuffer.Buffer        ), \
-      ( (x)->String.MaximumLength = (RTL_STRING_LENGTH_TYPE)((x)->ByteBuffer.Size) ), \
-      ( ASSERT(RTL_STRING_IS_NUL_TERMINATED(&(x)->String))               ), \
-      ( STATUS_SUCCESS                                                   )  \
-    )
 
 //++
 //
@@ -398,12 +309,6 @@ typedef struct _RTL_UNICODE_STRING_BUFFER {
 //     STATUS_SUCCESS       - hooray
 //
 //--
-#define RtlSyncBufferToString(Buff_)                                         \
-    (                                                                        \
-      ( (Buff_)->ByteBuffer.Buffer        = (Buff_)->String.Buffer        ), \
-      ( (Buff_)->ByteBuffer.Buffer.Size   = (Buff_)->String.MaximumLength ), \
-      ( STATUS_SUCCESS )                                                     \
-    )
 
 //++
 //
@@ -440,16 +345,6 @@ typedef struct _RTL_UNICODE_STRING_BUFFER {
 //     STATUS_NAME_TOO_LONG - (NewSizeChars + 1) * sizeof(WCHAR) > UNICODE_STRING_MAX_BYTES (USHORT)
 //
 //--
-#define RtlEnsureUnicodeStringBufferSizeBytes(Buff_, NewSizeBytes_)                            \
-    (     ( ((NewSizeBytes_) + sizeof((Buff_)->String.Buffer[0])) > UNICODE_STRING_MAX_BYTES ) \
-        ? STATUS_NAME_TOO_LONG                                                                 \
-        : !NT_SUCCESS(RtlEnsureBufferSize(0, &(Buff_)->ByteBuffer, ((NewSizeBytes_) + sizeof((Buff_)->String.Buffer[0])))) \
-        ? STATUS_NO_MEMORY                                                                      \
-        : (RtlSyncStringToBuffer(Buff_))                                                       \
-    )
-
-#define RtlEnsureUnicodeStringBufferSizeChars(Buff_, NewSizeChars_) \
-    (RtlEnsureUnicodeStringBufferSizeBytes((Buff_), (NewSizeChars_) * sizeof((Buff_)->String.Buffer[0])))
 
 //++
 //
@@ -474,33 +369,6 @@ typedef struct _RTL_UNICODE_STRING_BUFFER {
 //     STATUS_NAME_TOO_LONG (64K UNICODE_STRING length would be exceeded)
 //
 //--
-#define RtlAppendUnicodeStringBuffer(Dest, Source)                            \
-    ( ( ( (Dest)->String.Length + (Source)->Length + sizeof((Dest)->String.Buffer[0]) ) > UNICODE_STRING_MAX_BYTES ) \
-        ? STATUS_NAME_TOO_LONG                                                \
-        : (!NT_SUCCESS(                                                       \
-                RtlEnsureBufferSize(                                          \
-                    0,                                                        \
-                    &(Dest)->ByteBuffer,                                          \
-                    (Dest)->String.Length + (Source)->Length + sizeof((Dest)->String.Buffer[0]) ) ) \
-                ? STATUS_NO_MEMORY                                            \
-                : ( ( (Dest)->String.Buffer = (PWSTR)(Dest)->ByteBuffer.Buffer ), \
-                    ( RtlMoveMemory(                                          \
-                        (Dest)->String.Buffer + (Dest)->String.Length / sizeof((Dest)->String.Buffer[0]), \
-                        (Source)->Buffer,                                     \
-                        (Source)->Length) ),                                  \
-                    ( (Dest)->String.MaximumLength = (RTL_STRING_LENGTH_TYPE)((Dest)->String.Length + (Source)->Length + sizeof((Dest)->String.Buffer[0]))), \
-                    ( (Dest)->String.Length += (Source)->Length ),            \
-                    ( (Dest)->String.Buffer[(Dest)->String.Length / sizeof((Dest)->String.Buffer[0])] = 0 ), \
-                    ( STATUS_SUCCESS ) ) ) )
-
-RTL_UNICODE_STRING_BUFFER_API
-NTSTATUS
-NTAPI
-RtlMultiAppendUnicodeStringBuffer(
-    OUT PRTL_UNICODE_STRING_BUFFER  Destination,
-    IN  ULONG                       NumberOfSources,
-    IN  const UNICODE_STRING*       SourceArray
-    );
 
 //++
 //
@@ -527,17 +395,6 @@ RtlMultiAppendUnicodeStringBuffer(
 // A buffer that is all zeros (RtlZeroMemory) can be freed. You do not need to
 //   track if you inited it.
 //--
-#define RtlFreeUnicodeStringBuffer(Buff)      \
-    do {                                      \
-        if ((Buff) != NULL) {                 \
-            RtlFreeBuffer(&(Buff)->ByteBuffer);   \
-            (Buff)->String.Buffer = (PWSTR)(Buff)->ByteBuffer.StaticBuffer; \
-            if ((Buff)->String.Buffer != NULL) \
-                (Buff)->String.Buffer[0] = 0;  \
-            (Buff)->String.Length = 0;         \
-            (Buff)->String.MaximumLength = (RTL_STRING_LENGTH_TYPE)(Buff)->ByteBuffer.StaticSize; \
-        } \
-    } while (0)
 
 //++
 //
@@ -558,8 +415,6 @@ RtlMultiAppendUnicodeStringBuffer(
 //     STATUS_SUCCESS
 //     STATUS_NO_MEMORY
 //--
-#define RtlAssignUnicodeStringBuffer(Buff, Str) \
-    (((Buff)->String.Length = 0), (RtlAppendUnicodeStringBuffer((Buff), (Str))))
 
 //++
 //
@@ -599,79 +454,6 @@ RtlMultiAppendUnicodeStringBuffer(
 //     STATUS_SUCCESS
 //
 //--
-#define RtlTakeRemainingStaticBuffer(Buff, OutBuff, OutSize)  \
-    (((Buff)->Buffer != (Buff)->StaticBuffer)                 \
-    ? ( /* take the whole thing */                            \
-        ( *(OutBuff) = (Buff)->StaticBuffer ),                \
-        ( *(OutSize) = (Buff)->StaticSize   ),                \
-        /* leave the buffer with nothing */                   \
-        ( (Buff)->StaticBuffer = NULL       ),                \
-        ( (Buff)->StaticSize = 0            ),                \
-        ( STATUS_SUCCESS                    )                 \
-      )                                                       \
-    : ( /* only take what isn't being used */                 \
-        ( *(OutBuff) = &(Buff)->StaticBuffer[(Buff)->Size] ), \
-        ( *(OutSize) = ((Buff)->StaticSize - (Buff)->Size) ), \
-        /* leave the buffer with just what it is using */     \
-        ( (Buff)->StaticSize = (Buff)->Size                ), \
-        ( STATUS_SUCCESS                                   )  \
-      ))
-
-RTL_UNICODE_STRING_BUFFER_API
-NTSTATUS
-NTAPI
-RtlPrependStringToUnicodeStringBuffer(
-    IN     ULONG                      Flags,
-    IN OUT PRTL_UNICODE_STRING_BUFFER UnicodeStringBuffer,
-    IN     PCUNICODE_STRING           UnicodeString
-    );
-
-RTL_UNICODE_STRING_BUFFER_API
-NTSTATUS
-NTAPI
-RtlUnicodeStringBufferRight(
-    IN     ULONG                      Flags,
-    IN OUT PRTL_UNICODE_STRING_BUFFER Buffer,
-    IN     ULONG                      Length
-    );
-
-RTL_UNICODE_STRING_BUFFER_API
-NTSTATUS
-NTAPI
-RtlUnicodeStringBufferLeft(
-    IN     ULONG                      Flags,
-    IN OUT PRTL_UNICODE_STRING_BUFFER Buffer,
-    IN     ULONG                      Length
-    );
-
-RTL_UNICODE_STRING_BUFFER_API
-NTSTATUS
-NTAPI
-RtlUnicodeStringBufferMid(
-    IN     ULONG                      Flags,
-    IN OUT PRTL_UNICODE_STRING_BUFFER Buffer,
-    IN     ULONG                      Offset,
-    IN     ULONG                      Length
-    );
-
-RTL_UNICODE_STRING_BUFFER_API
-NTSTATUS
-NTAPI
-RtlInsertStringIntoUnicodeStringBuffer(
-    IN     ULONG                      Flags,
-    IN OUT PRTL_UNICODE_STRING_BUFFER UnicodeStringBuffer,
-    IN     ULONG                      Offset,
-    IN     PCUNICODE_STRING           InsertString
-    );
-
-RTL_BUFFER_API
-NTSTATUS
-NTAPI
-RtlBufferTakeValue(
-    IN     ULONG       Flags,
-    IN OUT PRTL_BUFFER DestinationBuffer,
-    IN OUT PRTL_BUFFER SourceBuffer
-    );
 
 //++
 //
@@ -684,43 +466,6 @@ RtlBufferTakeValue(
 //      );
 //
 //--
-#define RtlUnicodeStringBufferTakeValue(Status, Flags, DestinationBuffer, SourceBuffer) \
-    ( \
-      ((Flags) != 0) \
-    ? (*(Status) = STATUS_INVALID_PARAMETER) \
-    : (!NT_SUCCESS(*(Status) = RtlBufferTakeValue(0, &(DestinationBuffer)->ByteBuffer, &(SourceBuffer)->ByteBuffer))) \
-    ? (*(Status)) \
-    : (*(Status) = RtlSyncStringToBuffer(DestinationBuffer), RtlSyncStringToBuffer(SourceBuffer)) \
-    )
-
-RTL_BUFFER_API
-NTSTATUS
-NTAPI
-RtlValidateBuffer(
-    IN ULONG Flags,
-    IN CONST RTL_BUFFER* Buffer
-    );
-
-RTL_UNICODE_STRING_BUFFER_API
-NTSTATUS
-NTAPI
-RtlValidateUnicodeStringBuffer(
-    IN ULONG Flags,
-    IN CONST RTL_UNICODE_STRING_BUFFER* UnicodeStringBuffer
-    );
-
-#define RTL_FIND_AND_REPLACE_CHARACTER_IN_STRING_CASE_SENSITIVE (0x00000001)
-
-RTL_STRING_API
-NTSTATUS
-NTAPI
-RtlFindAndReplaceCharacterInString(
-    ULONG           Flags,
-    PVOID           Reserved,
-    PUNICODE_STRING String,
-    WCHAR           Find,
-    WCHAR           Replace
-    );
 
 #ifdef __cplusplus
 }       // extern "C"

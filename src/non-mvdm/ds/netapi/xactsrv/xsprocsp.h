@@ -61,10 +61,6 @@ Revision History:
 //
 // !!UNICODE!! - Descriptor strings are always Ascii. No conversion.
 
-#define XsAuxiliaryDescriptor( DataDescriptor, EndOfParameters ) \
-    (( strchr(( DataDescriptor ), REM_AUX_NUM ) != NULL ) \
-        ? (EndOfParameters) : NULL )
-
 //
 // BOOL
 // XsApiSuccess(
@@ -160,7 +156,6 @@ XsFillEnumBuffer (
          !STRICMP( ServiceName, SERVICE_LM20_WORKSTATION ) ? SERVICE_WORKSTATION : \
          ServiceName )
 
-
 //
 // DWORD
 // XsNativeBufferSize(
@@ -208,17 +203,9 @@ XsSetDataCount(
     (((DWORD)SmbGetUshort( &( Field )) < ( (DWORD)Min )) || \
      ((DWORD)SmbGetUshort( &( Field )) > ( (DWORD)Max )))
 
-VOID
-XsAnnounceServiceStatus( VOID );
-
 //
 // API bogus stub.
 //
-
-NTSTATUS
-XsNetUnsupportedApi (
-    API_HANDLER_PARAMETERS
-    );
 
 //
 //  Convert an NT style server info array into a packed
@@ -239,7 +226,6 @@ USHORT
     );
 
 extern XS_CONVERT_SERVER_ENUM_BUFFER_FUNCTION XsConvertServerEnumBuffer;
-
 
 //++
 //

@@ -12,16 +12,7 @@
 #include "w32w64.h"
 
 #pragma pack(1)
-typedef struct _NE_MODULE_SEG {
-    USHORT ns_sector;
-    USHORT ns_cbseg;
-    USHORT ns_flags;
-    USHORT ns_minalloc;
-    USHORT ns_handle;
-} NEMODULESEG;
-typedef struct _NE_MODULE_SEG UNALIGNED *PNEMODULESEG;
 #pragma pack()
-
 
 // Shared WOW32 prototypes called by USER32.
 typedef HLOCAL  (WINAPI *PFNLALLOC)(UINT dwFlags, UINT dwBytes, HANDLE hInstance);
@@ -77,7 +68,6 @@ typedef VOID    (WINAPI *PFNFILLWINDOW)(HWND hwndParent, HWND hwnd, HDC hdc, HAN
 
 // other prototypes
 typedef BOOL    (WINAPI *PFNWOWGLOBALFREEHOOK)(HGLOBAL hMem);
-
 
 /*
  * MEASUREITEMSTRUCT itemWidth tag telling wow the itemData is a flat pointer
@@ -187,7 +177,6 @@ typedef struct tagAPFNWOWHANDLERSIN
     PFNWOWTASK16SCHEDNOTIFY		pfnWowTask16SchedNotify;
 } PFNWOWHANDLERSIN, * APFNWOWHANDLERSIN;
 
-
 typedef struct tagAPFNWOWHANDLERSOUT
 {
     // Out'ees - passed from USER32 to WOW32 and called/used by WOW32
@@ -214,7 +203,6 @@ typedef struct tagAPFNWOWHANDLERSOUT
     PFNFILLWINDOW                       pfnFillWindow;
     INT *                               aiWowClass;
 } PFNWOWHANDLERSOUT, * APFNWOWHANDLERSOUT;
-
 
 //
 // The WW structure is embedded at the end of USER's WND structure.
@@ -261,7 +249,6 @@ typedef struct tagAPFNWOWHANDLERSOUT
 // table in WALIAS.C.
 //
 
-
 //
 // When including this from USER, VPWNDPROC is undefined
 //
@@ -300,7 +287,6 @@ typedef struct _WW { /* ww */
 } WW, *PWW, **PPWW;
 
 // this is tied to WFISINITIALIZED in ntuser\inc\user.h
-#define WINDOW_IS_INITIALIZED   0x80000000
 
 ULONG_PTR UserRegisterWowHandlers(APFNWOWHANDLERSIN apfnWowIn, APFNWOWHANDLERSOUT apfnWowOut);
 
@@ -329,4 +315,3 @@ BOOL YieldTask(VOID);
 
 #define DY_OLDYIELD     ((DWORD)-1)
 VOID DirectedYield(DWORD ThreadId);
-DWORD UserGetInt16State(void);

@@ -474,6 +474,18 @@ async function runGuestControls(gate) {
         ]);
     });
     if (Suite === 'Full') {
+        await gate('wow-ole-descriptors', async () => {
+            for (const format of ['49153', '49154']) {
+                for (const roundtrip of [false, true]) {
+                    await node(integration + 'verify-win16-shell-hook-probe.mjs', [
+                        ...sourceArgs, '--case', 'clipreject', '--clipboard-format', format,
+                        '--build-root', report('ole-' + format + (roundtrip ? '-roundtrip' : '-reject')),
+                        ...(roundtrip ? ['--ole-roundtrip', '--provider-build-root',
+                            path.join(build, '.ninja/msvc-x86-release/wow32')] : [])
+                    ]);
+                }
+            }
+        });
         await gate('wow-guest-controls', () => node(integration + 'verify-wow-guest-api.mjs', [
             ...sourceArgs, '--case', 'controls', '--output-root', report('wow-guest-controls')
         ]));

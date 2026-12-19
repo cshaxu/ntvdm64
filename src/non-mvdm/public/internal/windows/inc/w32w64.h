@@ -13,7 +13,6 @@
 #ifndef _W32W64_
 #define _W32W64_
 
-
 /*
  * Kernel32 includes this structure, but we don't want to use _ptr64 in it yet.
  * Kernel32 does not use any shared memory itself.
@@ -27,8 +26,6 @@
     typedef __int64                 KERNEL_INT_PTR;
     typedef unsigned __int64        KERNEL_ULONG_PTR;
     typedef __int64                 KERNEL_LONG_PTR;
-
-    #define KHANDLE_NULL            0
 
     #ifdef STRICT
     typedef void * KPTR_MODIFIER KHANDLE;
@@ -48,13 +45,9 @@
     typedef ULONG_PTR               KERNEL_ULONG_PTR;
     typedef LONG_PTR                KERNEL_LONG_PTR;
 
-    #define KHANDLE_NULL            NULL
-
     #define DECLARE_KHANDLE(name) typedef name K ## name
     typedef HANDLE KHANDLE;
 
 #endif
-
-
 
 #endif // _W32W64_

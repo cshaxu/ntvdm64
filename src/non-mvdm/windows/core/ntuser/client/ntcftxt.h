@@ -15,7 +15,6 @@
 #undef _UNICODE
 #include <tchar.h>
 #include "ntsend.h"
-extern WNDPROC mpPfnAddress[];
 
 BOOL GetClassInfo(
     HINSTANCE hmod OPTIONAL,
@@ -240,7 +239,6 @@ ATOM TEXT_FN(RegisterClassExWOW)(
 
         dwExpWinVer = GETEXPWINVER(lpWndClass->hInstance);
 
-
         /*
          * Check for valid style bits and strip if appropriate
          */
@@ -273,7 +271,6 @@ ATOM TEXT_FN(RegisterClassExWOW)(
         }
 
     } /* if (fnid !=0) */
-
 
     if (!InitClsMenuName(&cmn, lpWndClass->lpszMenuName, &strMenuName)) {
         return FALSE;
@@ -375,7 +372,6 @@ BOOL UnregisterClass(
                 strClassName.pstr,
                 hModule,
                 &cmn);
-
 
         /*
          * Check explicity for TRUE so we don't get a !FALSE when

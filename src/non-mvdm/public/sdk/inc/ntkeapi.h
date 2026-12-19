@@ -36,14 +36,10 @@ extern "C" {
 
 // begin_ntddk begin_wdm begin_ntifs begin_nthal
 
-#define LOW_PRIORITY 0              // Lowest thread priority level
 #define LOW_REALTIME_PRIORITY 16    // Lowest realtime priority level
-#define HIGH_PRIORITY 31            // Highest thread priority level
-#define MAXIMUM_PRIORITY 32         // Number of thread priority levels
 // begin_winnt
 #define MAXIMUM_WAIT_OBJECTS 64     // Maximum number of wait objects
 
-#define MAXIMUM_SUSPEND_COUNT MAXCHAR // Maximum times thread can be suspended
 // end_winnt
 
 //
@@ -67,9 +63,6 @@ typedef LONG KPRIORITY;
 //
 
 // begin_ntndis begin_winnt
-
-typedef ULONG_PTR KSPIN_LOCK;
-typedef KSPIN_LOCK *PKSPIN_LOCK;
 
 // end_ntndis end_winnt end_wdm
 
@@ -115,107 +108,20 @@ typedef enum _KSPIN_LOCK_QUEUE_NUMBER {
     LockQueueMaximumLock
 } KSPIN_LOCK_QUEUE_NUMBER, *PKSPIN_LOCK_QUEUE_NUMBER;
 
-typedef struct _KSPIN_LOCK_QUEUE {
-    struct _KSPIN_LOCK_QUEUE * volatile Next;
-    PKSPIN_LOCK volatile Lock;
-} KSPIN_LOCK_QUEUE, *PKSPIN_LOCK_QUEUE;
-
-typedef struct _KLOCK_QUEUE_HANDLE {
-    KSPIN_LOCK_QUEUE LockQueue;
-    KIRQL OldIrql;
-} KLOCK_QUEUE_HANDLE, *PKLOCK_QUEUE_HANDLE;
-
 // begin_wdm
 //
 // Interrupt routine (first level dispatch)
 //
 
-typedef
-VOID
-(*PKINTERRUPT_ROUTINE) (
-    VOID
-    );
-
 //
 // Profile source types
 //
-typedef enum _KPROFILE_SOURCE {
-    ProfileTime,
-    ProfileAlignmentFixup,
-    ProfileTotalIssues,
-    ProfilePipelineDry,
-    ProfileLoadInstructions,
-    ProfilePipelineFrozen,
-    ProfileBranchInstructions,
-    ProfileTotalNonissues,
-    ProfileDcacheMisses,
-    ProfileIcacheMisses,
-    ProfileCacheMisses,
-    ProfileBranchMispredictions,
-    ProfileStoreInstructions,
-    ProfileFpInstructions,
-    ProfileIntegerInstructions,
-    Profile2Issue,
-    Profile3Issue,
-    Profile4Issue,
-    ProfileSpecialInstructions,
-    ProfileTotalCycles,
-    ProfileIcacheIssues,
-    ProfileDcacheAccesses,
-    ProfileMemoryBarrierCycles,
-    ProfileLoadLinkedIssues,
-    ProfileMaximum
-} KPROFILE_SOURCE;
 
 // end_ntddk end_wdm end_ntifs end_nthal
 
 //
 // User mode callback return.
 //
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtCallbackReturn (
-    IN PVOID OutputBuffer OPTIONAL,
-    IN ULONG OutputLength,
-    IN NTSTATUS Status
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtQueryDebugFilterState (
-    IN ULONG ComponentId,
-    IN ULONG Level
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtSetDebugFilterState (
-    IN ULONG ComponentId,
-    IN ULONG Level,
-    IN BOOLEAN State
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
-NtW32Call (
-    IN ULONG ApiNumber,
-    IN PVOID InputBuffer,
-    IN ULONG InputLength,
-    OUT PVOID *OutputBuffer,
-    OUT PULONG OutputLength
-    );
-
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtYieldExecution (
-    VOID
-    );
 
 #ifdef __cplusplus
 }

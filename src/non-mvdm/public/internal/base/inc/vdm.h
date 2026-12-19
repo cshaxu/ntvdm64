@@ -21,8 +21,6 @@ Revision History:
 #ifndef _VDM_H_
 #define _VDM_H_
 
-
-
 typedef enum _VdmServiceClass {
     VdmStartExecution,         // is also defined in ntos\ke\i386\biosa.asm
     VdmQueueInterrupt,
@@ -40,9 +38,7 @@ typedef enum _VdmServiceClass {
     VdmPMCliControl
 } VDMSERVICECLASS, *PVDMSERVICECLASS;
 
-
 #if defined (_NTDEF_)
-
 
 NTSTATUS
 NtVdmControl(
@@ -59,7 +55,6 @@ typedef struct _VdmQueryDirInfo {
 } VDMQUERYDIRINFO, *PVDMQUERYDIRINFO;
 
 #endif
-
 
 /*
  *  The Vdm Virtual Ica
@@ -81,7 +76,6 @@ typedef struct _VdmVirtualIca{
         UCHAR     ica_ssr;      /* Slave Select Register                */
 } VDMVIRTUALICA, *PVDMVIRTUALICA;
 
-
 //
 // copied from softpc\base\system\ica.c
 //
@@ -89,20 +83,9 @@ typedef struct _VdmVirtualIca{
 #define ICA_SMM  0x0200
 #define ICA_SFNM 0x0100
 
-
 #if defined(i386)
-#define VDM_PM_IRETBOPSEG  0x147
-#define VDM_PM_IRETBOPOFF  0x6
-#define VDM_PM_IRETBOPSIZE 8
 #else
-#define VDM_PM_IRETBOPSEG  0xd3
-#define VDM_PM_IRETBOPOFF  0x0
-#define VDM_PM_IRETBOPSIZE 4
 #endif
-
-#define VDM_RM_IRETBOPSIZE 4
-
-
 
 // VDM state which was earlier in vdmtib->flags has been moved to
 // dos arena at following fixed address.
@@ -114,7 +97,6 @@ typedef struct _VdmVirtualIca{
 #define  FIXED_NTVDMSTATE_LINEAR    ((FIXED_NTVDMSTATE_SEGMENT << 4) + FIXED_NTVDMSTATE_OFFSET)
 #define  FIXED_NTVDMSTATE_SIZE      4
 /* XLATOFF */
-
 
 #if defined (i386)
   // defined on x86 only since on mips we must reference thru sas
@@ -157,17 +139,14 @@ typedef struct _VdmVirtualIca{
 
 #define INITIAL_VDM_TIB_FLAGS (VDM_USE_DBG_VDMEVENT | VDM_BREAK_DEBUGGER)
 
-
 //
 // bits defined in Eflags
 //
 #define EFLAGS_TF_MASK  0x00000100
 #define EFLAGS_IF_MASK  0x00000200
-#define EFLAGS_PL_MASK  0x00003000
 #define EFLAGS_NT_MASK  0x00004000
 #define EFLAGS_RF_MASK  0x00010000
 #define EFLAGS_VM_MASK  0x00020000
-#define EFLAGS_AC_MASK  0x00040000
 
 //
 // If the size of the structure is changed, ke\i386\instemul.asm must
@@ -261,8 +240,6 @@ typedef struct _VdmTraceInfo {
 
 #define VDMTI_TIMER_MODE    3
 #define VDMTI_TIMER_TICK    1
-#define VDMTI_TIMER_PERFCTR 2
-#define VDMTI_TIMER_STAT    3
 #define VDMTI_TIMER_PENTIUM 3
 
 //
@@ -271,7 +248,6 @@ typedef struct _VdmTraceInfo {
 #define VDMTR_KERNEL_OP_PM  1
 #define VDMTR_KERNEL_OP_V86 2
 #define VDMTR_KERNEL_HW_INT 3
-
 
 #if defined(_X86_)
 
@@ -286,18 +262,6 @@ typedef struct _VdmIcaUserData {
     PULONG                 pAddrIretBopTable;
     PHANDLE                phWowIdleEvent;
 }VDMICAUSERDATA, *PVDMICAUSERDATA;
-
-typedef struct _VdmDelayIntsServiceData {
-        ULONG       Delay;          /* Delay Time in usecs              */
-        ULONG       DelayIrqLine;   /* IRQ Number of ints delayed       */
-        HANDLE      hThread;        /* Thread Handle of CurrentMonitorTeb */
-}VDMDELAYINTSDATA, *PVDMDELAYINTSDATA;
-
-typedef struct _VDMSET_INT21_HANDLER_DATA {
-        ULONG       Selector;
-        ULONG       Offset;
-        BOOLEAN     Gate32;
-}VDMSET_INT21_HANDLER_DATA, *PVDMSET_INT21_HANDLER_DATA;
 
 typedef struct _VDMSET_LDT_ENTRIES_DATA {
         ULONG Selector0;
@@ -335,8 +299,6 @@ typedef struct _VDM_ADLIB_DATA {
 
 #define PM_CLI_CONTROL_DISABLE  0
 #define PM_CLI_CONTROL_ENABLE   1
-#define PM_CLI_CONTROL_CHECK    2
-#define PM_CLI_CONTROL_SET      3
 #define PM_CLI_CONTROL_CLEAR    4
 
 typedef struct _VDM_PM_CLI_DATA {
@@ -346,11 +308,6 @@ typedef struct _VDM_PM_CLI_DATA {
 //
 // Definitions for VdmInitialize
 //
-
-typedef struct _VDM_INITIALIZE_DATA {
-        PVOID           TrapcHandler;
-        PVDMICAUSERDATA IcaUserData;
-}VDM_INITIALIZE_DATA, *PVDM_INITIALIZE_DATA;
 
 #if defined (_NTDEF_)
 typedef enum _VdmEventClass {
@@ -388,7 +345,6 @@ typedef struct _Vdm_Printer_Info {
     ULONG  prt_Scratch;
 } VDM_PRINTER_INFO, *PVDM_PRINTER_INFO;
 
-
 typedef struct _VdmIoInfo {
     USHORT PortNumber;
     USHORT Size;
@@ -399,7 +355,6 @@ typedef struct _VdmFaultInfo{
     ULONG  FaultAddr;
     ULONG  RWMode;
 } VDMFAULTINFO, *PVDMFAULTINFO;
-
 
 typedef struct _VdmStringIoInfo {
     USHORT PortNumber;
@@ -413,12 +368,7 @@ typedef struct _VdmStringIoInfo {
 typedef ULONG VDMBOPINFO;
 typedef NTSTATUS VDMERRORINFO;
 
-
 typedef ULONG VDMINTACKINFO;
-#define VDMINTACK_RAEOIMASK  0x0000ffff
-#define VDMINTACK_SLAVE      0x00010000
-#define VDMINTACK_AEOI       0x00020000
-
 
 typedef struct _VdmEventInfo {
     ULONG Size;
@@ -433,7 +383,6 @@ typedef struct _VdmEventInfo {
         VDMINTACKINFO IntAckInfo;
     };
 } VDMEVENTINFO, *PVDMEVENTINFO;
-
 
 // Sudeepb 12-Mar-1993
 // Scratch areas are used from VDMTib to get user space while

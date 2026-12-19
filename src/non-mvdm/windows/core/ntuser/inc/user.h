@@ -119,7 +119,6 @@ DECLARE_KHANDLE(HIMC);
     #define UTCHAR UCHAR
 #endif // UINCODE
 
-
 /*
  * These types are needed before they are fully defined.
  */
@@ -144,8 +143,6 @@ typedef struct tagQ                 * KPTR_MODIFIER PQ;
 typedef struct tagTHREADINFO        * KPTR_MODIFIER PTHREADINFO;
 typedef struct tagPROCESSINFO       * KPTR_MODIFIER PPROCESSINFO;
 typedef struct tagWOWTHREADINFO     * PWOWTHREADINFO;
-typedef struct tagPERUSERDATA       * PPERUSERDATA;
-typedef struct tagPERUSERSERVERINFO * PPERUSERSERVERINFO;
 typedef struct tagTERMINAL          * PTERMINAL;
 typedef struct _CLIENTINFO          * PCLIENTINFO;
 typedef struct tagMENU              * KPTR_MODIFIER PMENU;
@@ -213,19 +210,9 @@ typedef struct tagSIZERECT {
     int cy;
 } SIZERECT, *PSIZERECT, *LPSIZERECT;
 
-typedef const SIZERECT * PCSIZERECT;
-typedef const SIZERECT * LPCSIZERECT;
-
-
-void RECTFromSIZERECT(PRECT prc, PCSIZERECT psrc);
-void SIZERECTFromRECT(PSIZERECT psrc, LPCRECT prc);
-
 /*
  * Use these macros to unpack things packed by MAKELPARAM.
  */
-
-#define LOSHORT(l)          ((short)LOWORD(l))
-#define HISHORT(l)          ((short)HIWORD(l))
 
 #ifndef GET_X_LPARAM
 #define GET_X_LPARAM(lp)    ((int)(short)LOWORD(lp))
@@ -245,12 +232,10 @@ void SIZERECTFromRECT(PSIZERECT psrc, LPCRECT prc);
 /* Used by xxxSleepTask */
 #define HEVENT_REMOVEME ((HANDLE)IntToPtr(0xFFFFFFFF))
 
-
 /*
  * Access to system metrics, colors, and brushes.
  */
 #define SYSMETBOOL(i)         ((gpsi->aiSysMet[SM_BOOLEANS] & (1 << (SM_##i - SM_STARTBOOLRANGE))) != 0)
-#define SYSMETBOOL2(index)    ((gpsi->aiSysMet[SM_BOOLEANS] & (1 << (index - SM_STARTBOOLRANGE))) != 0)
 #define SETSYSMETBOOL(i, val) SET_OR_CLEAR_FLAG(gpsi->aiSysMet[SM_BOOLEANS], 1 << (SM_##i - SM_STARTBOOLRANGE), val)
 #define SYSMET(i)             (gpsi->aiSysMet[SM_##i])
 #define SYSMETRTL(i)          (gpsi->aiSysMet[SM_##i])
@@ -273,18 +258,11 @@ void SIZERECTFromRECT(PSIZERECT psrc, LPCRECT prc);
 /*
  *  Chicago equates.
  */
-#define BI_CHECKBOX       0
-#define BI_RADIOBUTTON    1
-#define BI_3STATE         2
-
-#define NUM_BUTTON_TYPES  3
-#define NUM_BUTTON_STATES 4
 
 /*
  * Total number of strings used as button strings in MessageBoxes.
  */
 #define  MAX_MB_STRINGS    11
-
 
 /*
  * Rectangle macros.  Inlining these is both faster and smaller.
@@ -325,11 +303,7 @@ SetRectEmptyInl(LPRECT prc)
 #endif // UNICODE
 
 #ifdef UNICODE
-    #define BYTESTOCHARS(cb) ((cb) / sizeof(TCHAR))
-    #define CHARSTOBYTES(cch) ((cch) * sizeof(TCHAR))
 #else // UNICODE
-    #define BYTESTOCHARS(cb) (cb)
-    #define CHARSTOBYTES(cch) (cch)
 #endif // UNICODE
 
 /*
@@ -339,30 +313,12 @@ SetRectEmptyInl(LPRECT prc)
 #define DIALOGCLASS     MAKEINTATOM(0x8002)
 #define SWITCHWNDCLASS  MAKEINTATOM(0x8003)
 #define ICONTITLECLASS  MAKEINTATOM(0x8004)
-#define INFOCLASS       MAKEINTATOM(0x8005)
-#define TOOLTIPCLASS    MAKEINTATOM(0x8006)
-#define GHOSTCLASS      MAKEINTATOM(0x8007)
 #define MENUCLASS       MAKEINTATOM(0x8000)     /* Public Knowledge */
 
 //
 // System timer IDs
 //
-#define IDSYS_LAYER         0x0000FFF5L
-#define IDSYS_FADE          0x0000FFF6L
-#define IDSYS_WNDTRACKING   0x0000FFF7L
-#define IDSYS_FLASHWND      0x0000FFF8L
-#define IDSYS_MNAUTODISMISS 0x0000FFF9L
-#define IDSYS_MOUSEHOVER    0x0000FFFAL
-#define IDSYS_MNANIMATE     0x0000FFFBL
-#define IDSYS_MNDOWN        MFMWFP_DOWNARROW /* 0xFFFFFFFC */
-#define IDSYS_LBSEARCH      0x0000FFFCL
-#define IDSYS_MNUP          MFMWFP_UPARROW   /* 0xFFFFFFFD */
-#define IDSYS_STANIMATE     0x0000FFFDL
-#define IDSYS_MNSHOW        0x0000FFFEL
 #define IDSYS_SCROLL        0x0000FFFEL
-#define IDSYS_MNHIDE        0x0000FFFFL
-#define IDSYS_CARET         0x0000FFFFL
-
 
 /*
  * Special case string token codes.  These must be the same as in the resource
@@ -373,14 +329,6 @@ SetRectEmptyInl(LPRECT prc)
  * compatable with windows 2.0
  */
 #define CODEBIT             0x80
-#define BUTTONCODE          0x80
-#define EDITCODE            0x81
-#define STATICCODE          0x82
-#define LISTBOXCODE         0x83
-#define SCROLLBARCODE       0x84
-#define COMBOBOXCODE        0x85
-#define MDICLIENTCODE       0x86
-#define COMBOLISTBOXCODE    0x87
 
 /*
  * Internal window classes. These numbers serve as indices into the
@@ -397,35 +345,19 @@ SetRectEmptyInl(LPRECT prc)
 
 #define ICLS_MDICLIENT      6
 #define ICLS_COMBOLISTBOX   7
-#define ICLS_DDEMLEVENT     8
-#define ICLS_DDEMLMOTHER    9
-#define ICLS_DDEML16BIT     10
-#define ICLS_DDEMLCLIENTA   11
-#define ICLS_DDEMLCLIENTW   12
-#define ICLS_DDEMLSERVERA   13
-#define ICLS_DDEMLSERVERW   14
-#define ICLS_IME            15
 
 #define ICLS_CTL_MAX        16       // Number of public control classes
-
 
 #define ICLS_DESKTOP        16
 #define ICLS_DIALOG         17
 #define ICLS_MENU           18
 #define ICLS_SWITCH         19
 #define ICLS_ICONTITLE      20
-#define ICLS_TOOLTIP        21
-#define ICLS_GHOST          22
 #define ICLS_MAX            23  // Number of system classes
 
 /*
  * Directory name for windowstations and desktops
  */
-#define WINSTA_DIR  L"\\Windows\\WindowStations"
-#define WINSTA_SESSION_DIR  L"\\Sessions\\xxxxxxxxxxx\\Windows\\WindowStations"
-#define WINSTA_NAME L"Service-0x0000-0000$"
-#define MAX_SESSION_PATH   256
-#define SESSION_ROOT L"\\Sessions"
 
 /***************************************************************************\
 * Normal Stuff
@@ -439,28 +371,14 @@ SetRectEmptyInl(LPRECT prc)
  * on the client-side stack. Above this limit allocate virtual memory
  * for the data.
  */
-#define CALLBACKSTACKLIMIT  (KERNEL_PAGE_SIZE / 2)
 
 /*
  * Capture buffer definition for callbacks.
  */
-typedef struct _CAPTUREBUF {
-    DWORD cbCallback;
-    DWORD cbCapture;
-    DWORD cCapturedPointers;
-    PBYTE pbFree;
-    DWORD offPointers;
-    PVOID pvVirtualAddress;
-} CAPTUREBUF, *PCAPTUREBUF;
 
 /*
  * Callback return status
  */
-typedef struct _CALLBACKSTATUS {
-    KERNEL_ULONG_PTR retval;
-    DWORD cbOutput;
-    KERNEL_PVOID pOutput;
-} CALLBACKSTATUS, *PCALLBACKSTATUS;
 
 #define IS_PTR(p)       ((((ULONG_PTR)(p)) & ~MAXUSHORT) != 0)
 #define PTR_TO_ID(p)    ((USHORT)(((ULONG_PTR)(p)) & MAXUSHORT))
@@ -497,32 +415,14 @@ __inline BOOL IsEmptyString(PVOID p, ULONG bAnsi)
 {
     return (BOOL)!(bAnsi ? *(LPSTR)p : *(LPWSTR)p);
 }
-__inline void NullTerminateString(PVOID p, ULONG bAnsi)
-{
-    if (bAnsi) *(LPSTR)p = (CHAR)0; else *(LPWSTR)p = (WCHAR)0;
-}
 __inline UINT StringLength(PVOID p, ULONG bAnsi)
 {
     return (bAnsi ? strlen((LPSTR)p) : wcslen((LPWSTR)p));
 }
 
-typedef struct _CTLCOLOR {
-    COLORREF crText;
-    COLORREF crBack;
-    int iBkMode;
-} CTLCOLOR, *PCTLCOLOR;
-
-
 /*
  * This is used by the cool client side DrawIcon code
  */
-typedef struct _DRAWICONEXDATA {
-    HBITMAP hbmMask;
-    HBITMAP hbmColor;
-    int cx;
-    int cy;
-    HBITMAP hbmUserAlpha;
-} DRAWICONEXDATA;
 
 /*
  * Static items stored in the TEB
@@ -587,22 +487,7 @@ typedef struct _CLIENTINFO {
 #endif
 } CLIENTINFO, *PCLIENTINFO;
 
-
-#define CI_IN_SYNC_TRANSACTION 0x00000001
-#define CI_PROCESSING_QUEUE    0x00000002
 #define CI_16BIT               0x00000004
-#define CI_INITIALIZED         0x00000008
-#define CI_INTERTHREAD_HOOK    0x00000010
-#define CI_REGISTERCLASSES     0x00000020
-#define CI_INPUTCONTEXT_REINIT 0x00000040
-
-#ifdef CUAS_ENABLE
-#define CI_CUAS_COINIT_CALLED  0x00000080 /* CoInit is called for CUAS */
-#define CI_CUAS_TIM_ACTIVATED  0x00000100 /* Tim activate for CUAS */
-#define CI_CUAS_MSCTF_RUNNING  0x00000200 /* Msctf (hooks) is running in the thread */
-#define CI_CUAS_DISABLE        0x00000400 /* Disable CUAS on thread */
-#define CI_CUAS_AIMM12ACTIVATED  0x00000800
-#endif // CUAS_ENABLE
 
 //
 // THREAD_CODEPAGE()
@@ -629,17 +514,6 @@ typedef struct _CLIENTINFO {
 /*
  * Macros for IR_DBCSCHAR format to/from regular format.
  */
-#define MAKE_IR_DBCSCHAR(DbcsChar) \
-        (IS_DBCS_MESSAGE((DbcsChar)) ?                                     \
-            (MAKEWPARAM(MAKEWORD(HIBYTE((DbcsChar)),LOBYTE((DbcsChar))),0)) : \
-            ((WPARAM)((DbcsChar) & 0x00FF))                                   \
-        )
-
-#define MAKE_WPARAM_DBCSCHAR(DbcsChar) \
-        (IS_DBCS_MESSAGE((DbcsChar)) ?                                     \
-            (MAKEWPARAM(MAKEWORD(HIBYTE((DbcsChar)),LOBYTE((DbcsChar))),0)) : \
-            ((WPARAM)((DbcsChar) & 0x00FF))                                   \
-        )
 
 #define DBCS_CHARSIZE   (2)
 
@@ -653,45 +527,15 @@ typedef struct _CLIENTINFO {
 
 #ifdef CUAS_ENABLE
 
-#define _IS_CICERO_ENABLED()   (TEST_SRVIF(SRVIF_CTFIME_ENABLED))
 #ifdef _IMMCLI_
-    #define IS_CICERO_ENABLED() (gpsi && _IS_CICERO_ENABLED())
-    #define IS_CICERO_ENABLED_AND_NOT16BIT() \
-                                (IS_CICERO_ENABLED() && !(GetClientInfo()->dwTIFlags & TIF_16BIT))
 #else  // _IMMCLI_
-    #define IS_CICERO_ENABLED() _IS_CICERO_ENABLED()
-    #define IS_CICERO_ENABLED_AND_NOT16BIT() \
-                                (IS_CICERO_ENABLED() && !(PtiCurrent()->TIF_flags & TIF_16BIT))
 #endif // _IMMCLI_
 
 #endif // CUAS_ENABLE
 
-#define IS_DBCS_HKL()       (IS_ANY_DBCS_CODEPAGE(THREAD_CODEPAGE()))
-#define IS_DBCS_INPUT()     (IS_DBCS_ENABLED() || IS_DBCS_HKL())
-
 #ifndef IS_IME_KBDLAYOUT
 #define IS_IME_KBDLAYOUT(hkl) ((HIWORD((ULONG_PTR)(hkl)) & 0xf000) == 0xe000)
 #endif
-
-
-#define CP_JAPANESE     (932)
-#define CP_KOREAN       (949)
-#define CP_CHINESE_SIMP (936)
-#define CP_CHINESE_TRAD (950)
-
-#define IS_DBCS_CODEPAGE(wCodePage) \
-            ((wCodePage) == CP_JAPANESE || \
-             (wCodePage) == CP_KOREAN || \
-             (wCodePage) == CP_CHINESE_TRAD || \
-             (wCodePage) == CP_CHINESE_SIMP)
-
-#define IS_DBCS_CHARSET(charset) \
-            ((charset) == SHIFTJIS_CHARSET || \
-             (charset) == HANGEUL_CHARSET || \
-             (charset) == CHINESEBIG5_CHARSET || \
-             (charset) == GB2312_CHARSET)
-
-#define IS_JPN_1BYTE_KATAKANA(c)   ((c) >= 0xa1 && (c) <= 0xdf)
 
 /*
  * Dynamic layout switching
@@ -707,27 +551,13 @@ typedef struct tagKBDTABLE_MULT_INTERNAL {
     } files[KBDTABLE_MULTI_MAX];
 } KBDTABLE_MULTI_INTERNAL, *PKBDTABLE_MULTI_INTERNAL;
 
-#define IS_MIDEAST_ENABLED()   (TEST_SRVIF(SRVIF_MIDEAST))
-
 /*
  * Flags used for the WM_CLIENTSHUTDOWN wParam.
  */
-#define WMCS_EXIT             0x0001
-#define WMCS_QUERYEND         0x0002
-#define WMCS_SHUTDOWN         0x0004
-#define WMCS_CONTEXTLOGOFF    0x0008
-#define WMCS_ENDTASK          0x0010
-#define WMCS_CONSOLE          0x0020
-#define WMCS_NODLGIFHUNG      0x0040
-#define WMCS_NORETRY          0x0080
-#define WMCS_LOGOFF           ENDSESSION_LOGOFF  /* from winuser.w */
 
 /*
  * WM_CLIENTSHUTDOWN return value
  */
-#define WMCSR_ALLOWSHUTDOWN     1
-#define WMCSR_DONE              2
-#define WMCSR_CANCEL            3
 
 /*
  * We don't need 64-bit intermediate precision so we use this macro
@@ -737,25 +567,10 @@ typedef struct tagKBDTABLE_MULT_INTERNAL {
 
 typedef DWORD ICH, *LPICH;
 
-typedef struct _PROPSET {
-    KHANDLE hData;
-    ATOM atom;
-} PROPSET, *PPROPSET;
-
 /*
  * Internal menu flags stored in pMenu->fFlags.
  * High order bits are used for public MNS_ flags defined in winuser.w
  */
-#define MFISPOPUP               0x00000001
-#define MFMULTIROW              0x00000002
-#define MFUNDERLINE             0x00000004
-#define MFWINDOWDC              0x00000008  /* Window DC vs Client area DC when drawing*/
-#define MFINACTIVE              0x00000010
-#define MFRTL                   0x00000020
-#define MFDESKTOP               0x00000040 /* Set on the desktop menu AND its submenus */
-#define MFSYSMENU               0x00000080 /* Set on desktop menu but NOT on its submenus */
-#define MFAPPSYSMENU            0x00000100 /* Set on (sub)menu we return to the app via GetSystemMenu */
-#define MFREADONLY              0x00000200 /* Menu cannot be modified */
 #define MFLAST                  0x00000200
 
 #if (MNS_LAST <= MFLAST)
@@ -773,29 +588,11 @@ typedef struct tagEVENT_PACKET {
 
 // Window long offsets in mother window     (szDDEMLMOTHERCLASS)
 
-#define GWLP_INSTANCE_INFO  0       // PCL_INSTANCE_INFO
-
-
 // Window long offsets in client window     (szDDEMLCLIENTCLASS)
-
-#define GWLP_PCI            0
-#define GWL_CONVCONTEXT     GWLP_PCI + sizeof(PVOID)
-#define GWL_CONVSTATE       GWL_CONVCONTEXT + sizeof(CONVCONTEXT)   // See CLST_ flags
-#define GWLP_SHINST         GWL_CONVSTATE + sizeof(LONG)
-#define GWLP_CHINST         GWLP_SHINST + sizeof(HANDLE)
-
-#define CLST_CONNECTED              0
-#define CLST_SINGLE_INITIALIZING    1
-#define CLST_MULT_INITIALIZING      2
 
 // Window long offsets in server window     (szDDEMLSERVERCLASS)
 
-#define GWLP_PSI            0
-
 // Window long offsets in event window      (szDDEMLEVENTCLASS)
-
-#define GWLP_PSII           0
-
 
 /*
  * DrawFrame defines
@@ -823,10 +620,7 @@ typedef struct tagEVENT_PACKET {
 #define DF_ACTIVEBORDER     (COLOR_ACTIVEBORDER << 3)
 #define DF_INACTIVEBORDER   (COLOR_INACTIVEBORDER << 3)
 #define DF_APPWORKSPACE     (COLOR_APPWORKSPACE << 3)
-#define DF_3DSHADOW         (COLOR_3DSHADOW << 3)
-#define DF_3DFACE           (COLOR_3DFACE << 3)
 #define DF_GRAY             (COLOR_MAX << 3)
-
 
 /*
  * CreateWindowEx internal flags for dwExStyle
@@ -838,9 +632,6 @@ typedef struct tagEVENT_PACKET {
 /*
  * These flags are used in the internal version of NtUserFindWindowEx
  */
-#define FW_BOTH 0
-#define FW_16BIT 1
-#define FW_32BIT 2
 
 /*
  * Calculate the size of a field in a structure of type type.
@@ -852,13 +643,6 @@ typedef struct tagEVENT_PACKET {
 /*
  * Special types we've fabricated for special thunks.
  */
-typedef struct {
-    POINT point1;
-    POINT point2;
-    POINT point3;
-    POINT point4;
-    POINT point5;
-} POINT5, *LPPOINT5;
 
 typedef struct {
     DWORD dwRecipients;
@@ -902,7 +686,6 @@ typedef struct {
 #define FNID_MENU                   0x0000029C      // xxxMenuWindowProc;
 #define FNID_DESKTOP                0x0000029D      // xxxDesktopWndProc;
 #define FNID_DEFWINDOWPROC          0x0000029E      // xxxDefWindowProc;
-#define FNID_MESSAGEWND             0x0000029F      // xxxDefWindowProc;
 #define FNID_SWITCH                 0x000002A0      // xxxSwitchWndProc
 
 #define FNID_WNDPROCEND             0x000002A0      // see PatchThreadWindows
@@ -920,23 +703,7 @@ typedef struct {
 #define FNID_IME                    0x000002A9      // No server side proc
 #define FNID_CONTROLEND             0x000002A9
 
-#define FNID_HKINLPCWPEXSTRUCT      0x000002AA
-#define FNID_HKINLPCWPRETEXSTRUCT   0x000002AB
-#define FNID_DEFFRAMEPROC           0x000002AC      // No server side proc
-#define FNID_DEFMDICHILDPROC        0x000002AD      // No server side proc
-#define FNID_MB_DLGPROC             0x000002AE      // No server side proc
-#define FNID_MDIACTIVATEDLGPROC     0x000002AF      // No server side proc
-#define FNID_SENDMESSAGE            0x000002B0
-
-#define FNID_SENDMESSAGEFF          0x000002B1
-#define FNID_SENDMESSAGEEX          0x000002B2
 #define FNID_CALLWINDOWPROC         0x000002B3
-#define FNID_SENDMESSAGEBSM         0x000002B4
-#define FNID_TOOLTIP                0x000002B5
-#define FNID_GHOST                  0x000002B6
-
-#define FNID_SENDNOTIFYMESSAGE      0x000002B7
-#define FNID_SENDMESSAGECALLBACK    0x000002B8
 
 #define FNID_END                    0x000002B8
 
@@ -1016,19 +783,13 @@ typedef struct _PFNCLIENTWORKER {
     KPROC pfnImeWndProc;
 } PFNCLIENTWORKER, *PPFNCLIENTWORKER;
 
-
 #define FNID_TO_CLIENT_PFNA_CLIENT FNID_TO_CLIENT_PFNA_KERNEL
 #define FNID_TO_CLIENT_PFNW_CLIENT FNID_TO_CLIENT_PFNW_KERNEL
-#define FNID_TO_CLIENT_PFNWORKER(s) (*(((KERNEL_ULONG_PTR *)&gpsi->apfnClientWorker) + (s - FNID_CONTROLSTART)))
 
 #define MapKernelClientFnToClientFn(lpfnWndProc) (lpfnWndProc)
 
-
 #define FNID_TO_CLIENT_PFNA_KERNEL(s) (*(((KERNEL_ULONG_PTR * KPTR_MODIFIER)&gpsi->apfnClientA) + (s - FNID_START)))
 #define FNID_TO_CLIENT_PFNW_KERNEL(s) (*(((KERNEL_ULONG_PTR * KPTR_MODIFIER)&gpsi->apfnClientW) + (s - FNID_START)))
-
-#define FNID_TO_CLIENT_PFNA FNID_TO_CLIENT_PFNA_KERNEL
-#define FNID_TO_CLIENT_PFNW FNID_TO_CLIENT_PFNW_KERNEL
 
 /*
  * Object types
@@ -1040,26 +801,10 @@ typedef struct _PFNCLIENTWORKER {
 #define TYPE_WINDOW         1           // in order of use for C code lookups
 #define TYPE_MENU           2
 #define TYPE_CURSOR         3
-#define TYPE_SETWINDOWPOS   4
-#define TYPE_HOOK           5
-#define TYPE_CLIPDATA       6           // clipboard data
 #define TYPE_CALLPROC       7
 #define TYPE_ACCELTABLE     8
-#define TYPE_DDEACCESS      9
-#define TYPE_DDECONV        10
-#define TYPE_DDEXACT        11          // DDE transaction tracking info.
-#define TYPE_MONITOR        12
-#define TYPE_KBDLAYOUT      13          // Keyboard Layout handle (HKL) object.
-#define TYPE_KBDFILE        14          // Keyboard Layout file object.
-#define TYPE_WINEVENTHOOK   15          // WinEvent hook (EVENTHOOK)
-#define TYPE_TIMER          16
-#define TYPE_INPUTCONTEXT   17          // Input Context info structure
-#define TYPE_HIDDATA        18
-#define TYPE_DEVICEINFO     19
 
 #define TYPE_CTYPES         20          // Count of TYPEs; Must be LAST + 1
-
-#define TYPE_GENERIC        255         // used for generic handle validation
 
 /* OEM Bitmap Information Structure */
 typedef struct tagOEMBITMAPINFO
@@ -1076,116 +821,12 @@ typedef struct tagOEMBITMAPINFO
 // an inactive state bitmap should be at +2 from it's normal state bitmap
 // A small caption bitmap should be +2 from the normal bitmap
 
-#define DOBI_NORMAL         0
-#define DOBI_PUSHED         1
-#define DOBI_HOT            2
-#define DOBI_INACTIVE       3
-
-#define DOBI_CHECK      1   // checkbox/radio/3state button states
-#define DOBI_DOWN       2
-#define DOBI_CHECKDOWN  3
-
-#define DOBI_CAPON      0   // caption states
-#define DOBI_CAPOFF     1
-
 // shared bitmap mappings
-#define DOBI_3STATE         8   // offset from checkbox to 3state
-#define DOBI_MBAR OBI_CLOSE_MBAR    // offset to menu bar equivalent
 
-#define OBI_CLOSE            0      // caption close button
-#define OBI_CLOSE_D          1
-#define OBI_CLOSE_H          2
-#define OBI_CLOSE_I          3
-#define OBI_REDUCE           4      // caption minimize button
-#define OBI_REDUCE_D         5
-#define OBI_REDUCE_H         6
-#define OBI_REDUCE_I         7
-#define OBI_RESTORE          8      // caption restore button
-#define OBI_RESTORE_D        9
-#define OBI_RESTORE_H       10
-#define OBI_HELP            11
-#define OBI_HELP_D          12
-#define OBI_HELP_H          13
-#define OBI_ZOOM            14      // caption maximize button
-#define OBI_ZOOM_D          15
-#define OBI_ZOOM_H          16
-#define OBI_ZOOM_I          17
-#define OBI_CLOSE_MBAR      18      // menu bar close button
-#define OBI_CLOSE_MBAR_D    19
-#define OBI_CLOSE_MBAR_H    20
-#define OBI_CLOSE_MBAR_I    21
-#define OBI_REDUCE_MBAR     22      // menu bar minimize button
-#define OBI_REDUCE_MBAR_D   23
-#define OBI_REDUCE_MBAR_H   24
-#define OBI_REDUCE_MBAR_I   25
-#define OBI_RESTORE_MBAR    26      // menu bar restore button
-#define OBI_RESTORE_MBAR_D  27
-#define OBI_RESTORE_MBAR_H  28
-#define OBI_CAPCACHE1       29      // caption icon cache entry #1
-#define OBI_CAPCACHE1_I     30
-#define OBI_CAPCACHE2       31      // caption icon cache entry #2
-#define OBI_CAPCACHE2_I     32
-#define OBI_CAPCACHE3       33      // caption icon cache entry #3
-#define OBI_CAPCACHE3_I     34
-#define OBI_CAPCACHE4       35      // caption icon cache entry #4
-#define OBI_CAPCACHE4_I     36
-#define OBI_CAPCACHE5       37      // caption icon cache entry #5
-#define OBI_CAPCACHE5_I     38
-#define OBI_CAPBTNS         39      // caption buttons cache
-#define OBI_CAPBTNS_I       40
-#define OBI_CLOSE_PAL       41      // small caption close button
-#define OBI_CLOSE_PAL_D     42
-#define OBI_CLOSE_PAL_H     43
-#define OBI_CLOSE_PAL_I     44
-#define OBI_NCGRIP          45      // bottom/right size grip
-#define OBI_UPARROW         46      // up scroll arrow
-#define OBI_UPARROW_D       47
-#define OBI_UPARROW_H       48
-#define OBI_UPARROW_I       49
-#define OBI_DNARROW         50      // down scroll arrow
-#define OBI_DNARROW_D       51
-#define OBI_DNARROW_H       52
-#define OBI_DNARROW_I       53
-#define OBI_RGARROW         54      // right scroll arrow
-#define OBI_RGARROW_D       55
-#define OBI_RGARROW_H       56
-#define OBI_RGARROW_I       57
-#define OBI_LFARROW         58      // left scroll arrow
-#define OBI_LFARROW_D       59
-#define OBI_LFARROW_H       60
-#define OBI_LFARROW_I       61
-#define OBI_MENUARROW       62      // menu hierarchy arrow
-#define OBI_MENUCHECK       63      // menu check mark
-#define OBI_MENUBULLET      64      // menu bullet mark
-#define OBI_MENUARROWUP     65
-#define OBI_MENUARROWUP_H   66
-#define OBI_MENUARROWUP_I   67
-#define OBI_MENUARROWDOWN   68
-#define OBI_MENUARROWDOWN_H 69
-#define OBI_MENUARROWDOWN_I 70
 #define OBI_RADIOMASK       71      // radio button mask
 #define OBI_CHECK           72      // check box
-#define OBI_CHECK_C         73
-#define OBI_CHECK_D         74
-#define OBI_CHECK_CD        75
-#define OBI_CHECK_CDI       76
-#define OBI_RADIO           77      // radio button
-#define OBI_RADIO_C         78
-#define OBI_RADIO_D         79
-#define OBI_RADIO_CD        80
-#define OBI_RADIO_CDI       81
 #define OBI_3STATE          82      // 3-state button
-#define OBI_3STATE_C        83
-#define OBI_3STATE_D        84
-#define OBI_3STATE_CD       85
 #define OBI_3STATE_CDI      86
-#define OBI_POPUPFIRST      87      // System popupmenu bitmaps.
-#define OBI_CLOSE_POPUP     87
-#define OBI_RESTORE_POPUP   88
-#define OBI_ZOOM_POPUP      89
-#define OBI_REDUCE_POPUP    90
-#define OBI_NCGRIP_L        91
-#define OBI_MENUARROW_L     92
 #define OBI_COUNT           93      // bitmap count
 
 /*
@@ -1195,7 +836,6 @@ typedef struct tagOEMBITMAPINFO
  */
 
 #define NCHARS   256
-#define NCTRLS   0x20
 
 #define PUSIF_PALETTEDISPLAY            0x00000001  /* Is the display palettized? */
 #define PUSIF_SNAPTO                    0x00000002  /* Is SnapTo enabled? */
@@ -1206,11 +846,6 @@ typedef struct tagOEMBITMAPINFO
 #define PUSIF_UIEFFECTS                 0x80000000  /* Must match UPBOOLMask(SPI_GETUIEFFECTS) */
 
 #define TEST_PUSIF(f)               TEST_FLAG(gpsi->PUSIFlags, f)
-#define TEST_BOOL_PUSIF(f)          TEST_BOOL_FLAG(gpsi->PUSIFlags, f)
-#define SET_PUSIF(f)                SET_FLAG(gpsi->PUSIFlags, f)
-#define CLEAR_PUSIF(f)              CLEAR_FLAG(gpsi->PUSIFlags, f)
-#define SET_OR_CLEAR_PUSIF(f, fSet) SET_OR_CLEAR_FLAG(gpsi->PUSIFlags, f, fSet)
-#define TOGGLE_PUSIF(f)             TOGGLE_FLAG(gpsi->PUSIFlags, f)
 
 #define TEST_EffectPUSIF(f)  \
     ((gpsi->PUSIFlags & (f | PUSIF_UIEFFECTS)) == (f | PUSIF_UIEFFECTS))
@@ -1223,7 +858,6 @@ typedef struct tagOEMBITMAPINFO
 #define TEST_KbdCuesPUSIF (!gpsi->bKeyboardPref                         \
                         && !TEST_EffectInvertPUSIF(PUSIF_KEYBOARDCUES)  \
                         && !(GetAppCompatFlags2(VER40) & GACF2_KCOFF))
-
 
 typedef struct tagPERUSERSERVERINFO {
     /*
@@ -1311,24 +945,11 @@ typedef struct tagPERUSERSERVERINFO {
  * the last time the session updated it.
  */
 
-#define SYSTEM_RIT_EVENT_UPDATE_PERIOD  (60 * 1000)
-
-#define SRVIF_CHECKED                   0x0001
 //      SRVIF_WINEVENTHOOKS             0x0002  Obsoleted by FEVENTHOOKED
 #define SRVIF_DBCS                      0x0004
 #define SRVIF_IME                       0x0008
-#define SRVIF_MIDEAST                   0x0010
-#define SRVIF_HOOKED                    0x0020
-#ifdef CUAS_ENABLE
-#define SRVIF_CTFIME_ENABLED            0x0040
-#endif // CUAS_ENABLE
 
 #define TEST_SRVIF(f)                   TEST_FLAG(gpsi->wSRVIFlags, f)
-#define TEST_BOOL_SRVIF(f)              TEST_BOOL_FLAG(gpsi->wSRVIFlags, f)
-#define SET_SRVIF(f)                    SET_FLAG(gpsi->wSRVIFlags, f)
-#define CLEAR_SRVIF(f)                  CLEAR_FLAG(gpsi->wSRVIFlags, f)
-#define SET_OR_CLEAR_SRVIF(f, fSet)     SET_OR_CLEAR_FLAG(gpsi->wSRVIFlags, f, fSet)
-#define TOGGLE_SRVIF(f)                 TOGGLE_FLAG(gpsi->wSRVIFlags, f)
 
 typedef struct tagSERVERINFO {      // si
     WORD    wRIPFlags;              // RIPF_ flags
@@ -1399,7 +1020,6 @@ typedef struct tagSERVERINFO {      // si
      */
     PERUSERSERVERINFO;
 
-
     /*
      * We track the WinEvent hooks that are installed for events by their
      * event category.  This is strictly an implementation detail, and is
@@ -1408,7 +1028,6 @@ typedef struct tagSERVERINFO {      // si
     DWORD dwInstalledEventHooks;
 
 } SERVERINFO;
-
 
 /*
  * IS_BUTTON checks if the button is either our system button control or
@@ -1424,33 +1043,18 @@ typedef struct tagSERVERINFO {      // si
 #define REBASEALWAYS(p, elem) ((p)->elem)
 #endif
 #define IS_BUTTON(pwnd)  (gpsi->atomSysClass[ICLS_BUTTON] == ((PCLS)REBASEALWAYS(pwnd, pcls))->atomNVClassName)
-#define IS_EDIT(pwnd)    (gpsi->atomSysClass[ICLS_EDIT] == ((PCLS)REBASEALWAYS(pwnd, pcls))->atomNVClassName)
 
 /*
  * Event Categories
  * If you make any changes here, you must update the global variable geci,
  * and the define EVENTCATEGORY_ALL!
  */
-#define EVENTCATEGORY_SYSTEM_MENU           0x0001
-#define EVENTCATEGORY_CONSOLE               0x0002
-#define EVENTCATEGORY_FOCUS                 0x0004
-#define EVENTCATEGORY_NAMECHANGE            0x0008
-#define EVENTCATEGORY_VALUECHANGE           0x0010
-#define EVENTCATEGORY_STATECHANGE           0x0020
-#define EVENTCATEGORY_LOCATIONCHANGE        0x0040
-#define EVENTCATEGORY_OTHER                 0x8000
-#define EVENTCATEGORY_ALL                   0x807F
-DWORD CategoryMaskFromEvent(DWORD event);
-DWORD CategoryMaskFromEventRange(DWORD eventMin, DWORD eventMax);
 
 /*
  * Quick test for any Window Event Hooks.
  */
-#define FEVENTCATEGORYHOOKED(CategoryMask) (TEST_FLAG(gpsi->dwInstalledEventHooks, (CategoryMask)) ? TRUE : FALSE)
-#define FEVENTHOOKED(Event) FEVENTCATEGORYHOOKED(CategoryMaskFromEvent(Event))
 
 /* MessageBox String pointers from offset in the gpsi struct */
-#define GETGPSIMBPSTR(u) KPWSTR_TO_PWSTR(gpsi->MBStrings[(u)].szName)
 
 typedef struct _WNDMSG {
     UINT maxMsgs;
@@ -1470,25 +1074,9 @@ typedef struct tagSHAREDINFO {
     WNDMSG          DefWindowSpecMsgs;
 } SHAREDINFO, *PSHAREDINFO;
 
-typedef struct _USERCONNECT {
-    IN  ULONG ulVersion;
-    OUT ULONG ulCurrentVersion;
-    IN  DWORD dwDispatchCount;
-    OUT SHAREDINFO siClient;
-} USERCONNECT, *PUSERCONNECT;
-
-#define USER_MAJOR_VERSION  0x0005
-#define USER_MINOR_VERSION  0x0000
-
-#define USERCURRENTVERSION   MAKELONG(USER_MINOR_VERSION, USER_MAJOR_VERSION)
-
 /*
  * Options used for NtUserSetSysColors
  */
-#define SSCF_NOTIFY             0x00000001
-#define SSCF_FORCESOLIDCOLOR    0x00000002
-#define SSCF_SETMAGICCOLORS     0x00000004
-#define SSCF_16COLORS           0x00000008
 
 /*
  * Structure used for GetClipboardData, where we can have
@@ -1509,24 +1097,11 @@ typedef struct tagGETCLIPBDATA {
  * Structure used for SetClipboardData, where we can have
  * extra information passed to the kernel.
  */
-typedef struct tagSETCLIPBDATA {
-
-    BOOL fGlobalHandle;      // Indicates if handle is global.
-    BOOL fIncSerialNumber;   // Indicates if we should increment serial#
-
-} SETCLIPBDATA, *PSETCLIPBDATA;
 
 /*
  * HM Object definition control flags
  */
-#define OCF_THREADOWNED         0x01
 #define OCF_PROCESSOWNED        0x02
-#define OCF_MARKPROCESS         0x04
-#define OCF_USEPOOLQUOTA        0x08
-#define OCF_DESKTOPHEAP         0x10
-#define OCF_USEPOOLIFNODESKTOP  0x20
-#define OCF_SHAREDHEAP          0x40
-#define OCF_VARIABLESIZE        0
 
 /*
  * From HANDTABL.C
@@ -1534,13 +1109,6 @@ typedef struct tagSETCLIPBDATA {
 /*
  * Static information about each handle type.
  */
-typedef void (*FnDestroyUserObject)(void *);
-
-typedef struct tagHANDLETYPEINFO {
-    FnDestroyUserObject fnDestroy;
-    DWORD               dwAllocTag;
-    BYTE                bObjectCreateFlags;
-} HANDLETYPEINFO, *PHANDLETYPEINFO;
 
 /*
  * The following is the header of all objects managed in the handle list.
@@ -1579,11 +1147,6 @@ typedef struct _DESKHEAD {
 /*
  * This type is for HM casting only. Use THRDESKHEAD or PROCDESKHEAD instead.
  */
-typedef struct _DESKOBJHEAD {
-    HEAD;
-    KERNEL_PVOID pOwner;
-    DESKHEAD;
-} DESKOBJHEAD, *PDESKOBJHEAD;
 
 typedef struct _THRDESKHEAD {
     THROBJHEAD;
@@ -1595,14 +1158,7 @@ typedef struct _PROCDESKHEAD {
     DESKHEAD;
 } PROCDESKHEAD, *PPROCDESKHEAD;
 
-
-
 #define HANDLEF_DESTROY        0x01
-#define HANDLEF_INDESTROY      0x02
-#define HANDLEF_MARKED_OK      0x10
-#define HANDLEF_GRANTED        0x20
-#define HANDLEF_POOL           0x40     // for the mother desktop window
-#define HANDLEF_VALID          0x7F
 
 /*
  * The following is a handle table entry.
@@ -1619,7 +1175,6 @@ typedef struct _HANDLEENTRY {
     BYTE        bFlags;                 /* flags - like destroy flag */
     WORD        wUniq;                  /* uniqueness count */
 
-
 } HANDLEENTRY;
 
 /*
@@ -1630,63 +1185,32 @@ typedef struct _HANDLEENTRY {
  * Currently 64K handles can be created, w/16 bits of uniqueness.
  */
 #define HMINDEXBITS             0x0000FFFF      // bits where index is stored
-#define HMUNIQSHIFT             16              // bits to shift uniqueness
-#define HMUNIQBITS              0xFFFF          // valid uniqueness bits
-
-#ifdef _USERK_
-#define HMHandleFromIndex(i)    LongToHandle((LONG)(i) | ((LONG)gSharedInfo.aheList[i].wUniq << HMUNIQSHIFT))
-#define HMObjectFlags(p)        (gahti[HMObjectType(p)].bObjectCreateFlags)
-#endif
 
 #define HMIndexFromHandle(h)    ((ULONG)(((ULONG_PTR)(h)) & HMINDEXBITS))
 #define _HMPheFromObject(p)      (&gSharedInfo.aheList[HMIndexFromHandle((((PHEAD)p)->h))])
-#define _HMObjectFromHandle(h)  ((KERNEL_PVOID)(gSharedInfo.aheList[HMIndexFromHandle(h)].phead))
-#define HMUniqFromHandle(h)     ((WORD)((((ULONG_PTR)h) >> HMUNIQSHIFT) & HMUNIQBITS))
 #define HMObjectType(p)         (HMPheFromObject(p)->bType)
-
-#define HMIsMarkDestroy(p)      (HMPheFromObject(p)->bFlags & HANDLEF_DESTROY)
 
 /*
  * Validation, handle mapping, etc.
  */
-#define HMRevalidateHandle(h)       HMValidateHandleNoSecure(h, TYPE_GENERIC)
-
-#define HMRevalidateHandleNoRip(h)  HMValidateHandleNoRip(h, TYPE_GENERIC)
-#define RevalidateHmenu(hmenuX)     HMValidateHandleNoRip(hmenuX, TYPE_MENU)
 
 #define _PtoHq(p)       (KHANDLE_TO_HANDLE(((PHEAD)p)->h))
 #define _PtoH(p)        ((HANDLE)((p) == NULL ? NULL : _PtoHq(p)))
 #define _HW(pwnd)       ((HWND)_PtoH(pwnd))
-#define _HWCCX(ccxPwnd) ((HWND)_PtoH(ccxPwnd))
 #define _HWq(pwnd)      ((HWND)_PtoHq(pwnd))
 
-
 #define HMPheFromObject(p)      _HMPheFromObject(p)
-#define HMObjectFromHandle(h)   _HMObjectFromHandle(h)
-#define HMCatObjectFromHandle(h) _HMObjectFromHandle(h)
 #define PtoH(p)                 _PtoH(p)
 #define PtoHq(p)                _PtoHq(p)
 #define HW(pwnd)                _HW(pwnd)
-#define HWCCX(ccxPwnd)          _HW(ccxPwnd)
 #define HWq(pwnd)               _HWq(pwnd)
-
 
 /*
  * Inline functions / macros to access HM object head fields
  */
 #define _GETPTI(p)      (((PTHROBJHEAD)p)->pti)
-#define _GETPDESK(p)    (((PDESKOBJHEAD)p)->rpdesk)
-#define _GETPPI(p)      (((PPROCMARKHEAD)p)->ppi)
-
 
 #define GETPTI(p)       _GETPTI(p)
-#define GETPDESK(p)     _GETPDESK(p)
-#define GETPPI(p)       _GETPPI(p)
-
-
-#define GETPWNDPPI(p) (GETPTI(p)->ppi)
-#define GETPTIID(p)   (PsGetThreadId((p)->pEThread))
-
 
 /*
  * NOTE!: there is code in exitwin.c that assumes HMIsMarkDestroy is defined as
@@ -1695,15 +1219,11 @@ typedef struct _HANDLEENTRY {
 
 #define CPD_ANSI_TO_UNICODE     0x0001      /* CPD represents ansi to U transition */
 #define CPD_UNICODE_TO_ANSI     0x0002
-#define CPD_TRANSITION_TYPES    (CPD_ANSI_TO_UNICODE|CPD_UNICODE_TO_ANSI)
 
-#define CPD_CLASS               0x0010      /* Get CPD for a class */
 #define CPD_WND                 0x0020
 #define CPD_DIALOG              0x0040
-#define CPD_WNDTOCLS            0x0080
 
 #define CPDHANDLE_HI            ((ULONG_PTR)~HMINDEXBITS)
-#define MAKE_CPDHANDLE(h)       (HMIndexFromHandle(h) | CPDHANDLE_HI)
 #define ISCPDTAG(x)             (((ULONG_PTR)(x) & CPDHANDLE_HI) == CPDHANDLE_HI)
 
 /*
@@ -1723,7 +1243,6 @@ typedef struct _CALLPROCDATA {
 #define CFHREDRAW         0x0002
 #define CFKANJIWINDOW     0x0004
 #define CFDBLCLKS         0x0008
-#define CFSERVERSIDEPROC  0x0010    // documented as reserved in winuser.h
 #define CFOWNDC           0x0020
 #define CFCLASSDC         0x0040
 #define CFPARENTDC        0x0080
@@ -1732,8 +1251,6 @@ typedef struct _CALLPROCDATA {
 #define CFLVB             0x0104
 #define CFSAVEBITS        0x0108
 #define CFOEMCHARS        0x0140
-#define CFIME             0x0201
-#define CFDROPSHADOW      0x0202
 
 /*
  * Offset from the beginning of the CLS structure to the WNDCLASS section.
@@ -1823,16 +1340,11 @@ typedef struct tagCLS {
  * by the server (most system classes) from those registered by the client.
  * Note -- flags are a WORD in the class structure now.
  */
-#define CSF_SERVERSIDEPROC      0x0001
 #define CSF_ANSIPROC            0x0002
 #define CSF_WOWDEFERDESTROY     0x0004
-#define CSF_SYSTEMCLASS         0x0008
 #define CSF_WOWCLASS            0x0010  // extra words at end for wow info
-#define CSF_WOWEXTRA            0x0020
-#define CSF_CACHEDSMICON        0x0040
 #define CSF_WIN40COMPAT         0x0080
 #define CSF_VERSIONCLASS        0x0100
-#define CSF_VALID               (CSF_ANSIPROC | CSF_WIN40COMPAT | CSF_VERSIONCLASS)
 
 /*
  * SBDATA are the values for one scrollbar
@@ -1863,11 +1375,6 @@ typedef struct tagPROP {
     ATOM atomKey;
     WORD fs;
 } PROP, * KPTR_MODIFIER PPROP;
-
-#define PROPF_INTERNAL   0x0001
-#define PROPF_STRING     0x0002
-#define PROPF_NOPOOL     0x0004
-
 
 /*
  * Window Property List structure
@@ -1939,7 +1446,6 @@ typedef struct tagIMC {    /* hImc */
     KHWND                           hImeWnd;            // in use Ime Window
 } IMC, * KPTR_MODIFIER PIMC;
 
-
 /*
  * Hook structure.
  */
@@ -1968,13 +1474,6 @@ typedef struct tagHOOK {   /* hk */
 /*
  * Hook defines.
  */
-#define HF_GLOBAL          0x0001
-#define HF_ANSI            0x0002
-#define HF_NEEDHC_SKIP     0x0004
-#define HF_HUNG            0x0008      // Hook Proc hung don't call if system
-#define HF_HOOKFAULTED     0x0010      // Hook Proc faulted
-#define HF_NOPLAYBACKDELAY 0x0020      // Ignore requested delay
-#define HF_DESTROYED       0x0080      // Set by FreeHook
 
 /*
  * Macro to convert the WH_* index into a bit position for
@@ -1985,32 +1484,11 @@ typedef struct tagHOOK {   /* hk */
 /*
  * Flags for IsHooked().
  */
-#define WHF_MSGFILTER       WHF_FROM_WH(WH_MSGFILTER)
-#define WHF_JOURNALRECORD   WHF_FROM_WH(WH_JOURNALRECORD)
-#define WHF_JOURNALPLAYBACK WHF_FROM_WH(WH_JOURNALPLAYBACK)
-#define WHF_KEYBOARD        WHF_FROM_WH(WH_KEYBOARD)
-#define WHF_GETMESSAGE      WHF_FROM_WH(WH_GETMESSAGE)
-#define WHF_CALLWNDPROC     WHF_FROM_WH(WH_CALLWNDPROC)
-#define WHF_CALLWNDPROCRET  WHF_FROM_WH(WH_CALLWNDPROCRET)
-#define WHF_CBT             WHF_FROM_WH(WH_CBT)
-#define WHF_SYSMSGFILTER    WHF_FROM_WH(WH_SYSMSGFILTER)
-#define WHF_MOUSE           WHF_FROM_WH(WH_MOUSE)
-#define WHF_HARDWARE        WHF_FROM_WH(WH_HARDWARE)
-#define WHF_DEBUG           WHF_FROM_WH(WH_DEBUG)
-#define WHF_SHELL           WHF_FROM_WH(WH_SHELL)
 #define WHF_FOREGROUNDIDLE  WHF_FROM_WH(WH_FOREGROUNDIDLE)
 
 /*
  * Windowstation and desktop enum list structure.
  */
-typedef struct tagNAMELIST {
-    DWORD cb;
-    DWORD cNames;
-    WCHAR awchNames[1];
-} NAMELIST, *PNAMELIST;
-
-#define MONF_VISIBLE         0x01   // monitor is visible on desktop
-#define MONF_PALETTEDISPLAY  0x02   // monitor has palette
 
 #ifndef _USERSRV_
 
@@ -2112,11 +1590,6 @@ PMONITOR _MonitorFromRect(LPCRECT lprc, DWORD dwFlags);
 PMONITOR _MonitorFromWindow(PWND pwnd, DWORD dwFlags);
 #endif
 
-#define HDCBITS() gpDispInfo->hdcBits
-
-#define DTF_NEEDSPALETTECHANGED      0x00000001
-#define DTF_NEEDSREDRAW              0x00000002
-
 #define CWINHOOKS       (WH_MAX - WH_MIN + 1)
 
 /*
@@ -2154,11 +1627,6 @@ typedef struct tagDESKTOPINFO {
     int           cntMBox;                // ???
 } DESKTOPINFO;
 
-
-#define CURSOR_ALWAYSDESTROY    0
-#define CURSOR_CALLFROMCLIENT   1
-#define CURSOR_THREADCLEANUP    2
-
 typedef struct tagCURSOR_ACON {
     PROCMARKHEAD    head;
     PCURSOR         pcurNext;
@@ -2175,70 +1643,17 @@ typedef struct CURSOR_COMMON {
     DWORD            cy;
 } CURSOR_COMMON;
 
-typedef struct ACON_COMMON {
-    int            cpcur;              // Count of image frames
-    int            cicur;              // Count of steps in animation sequence
-    PCURSOR * KPTR_MODIFIER aspcur;    // Array of image frame pointers
-    DWORD * KPTR_MODIFIER aicur;       // Array of frame indices (seq-table)
-    JIF * KPTR_MODIFIER ajifRate;      // Array of time offsets
-    int            iicur;              // Current step in animation
-} ACON_COMMON;
-
 typedef struct tagCURSOR {
     CURSOR_ACON;                       // common cursor/acon elements -
                                        // See SetSystemImage()
     CURSOR_COMMON;
 } CURSOR;
 
-typedef struct tagACON {               // acon
-    CURSOR_ACON;                       // common cursor/acon elements -
-                                       // See SetSystemImage()
-    /*
-     * CURSORF_flags must be the first element to follow CURSOR_ACON. This
-     * way all members up to and including CURSORF_flags are the same in
-     * tagCURSOR and tagACON which is needed for SetSystemImage. See more
-     * comments for CI_FIRST in wingdi.w.
-     */
-    DWORD CURSORF_flags;               // same as CI_FIRST in CURSINFO
-
-    ACON_COMMON;
-} ACON, *PACON;
-
-#define PICON PCURSOR
-
-typedef struct tagCURSORDATA {
-    KLPWSTR  lpName;
-    KLPWSTR  lpModName;
-    WORD    rt;
-    WORD    dummy;
-
-    CURSOR_COMMON;
-
-    ACON_COMMON;
-} CURSORDATA, *PCURSORDATA;
-
-
-typedef struct tagCURSORFIND {
-
-    KHCURSOR hcur;
-    DWORD   rt;
-    DWORD   cx;
-    DWORD   cy;
-    DWORD   bpp;
-
-} CURSORFIND, *PCURSORFIND;
-
-#define MSGFLAG_MASK                0xFFFE0000
 #define MSGFLAG_WOW_RESERVED        0x00010000      // Used by WOW
-#define MSGFLAG_DDE_MID_THUNK       0x80000000      // DDE tracking thunk
-#define MSGFLAG_DDE_SPECIAL_SEND    0x40000000      // WOW bad DDE app hack
 #define MSGFLAG_SPECIAL_THUNK       0x10000000      // server->client thunk needs special handling
 
 #define WIDTHBYTES(i) \
     ((((i) + 31) & ~31) >> 3)
-
-#define BITMAPWIDTHSIZE(cx, cy, planes, bpp) \
-    (WIDTHBYTES((cx * bpp)) * (cy) * (planes))
 
 /*
  * Window Style and State Masks -
@@ -2274,7 +1689,6 @@ typedef struct tagCURSORFIND {
 #define WFVPRESENT              0x0002
 #define WFHPRESENT              0x0004
 #define WFCPRESENT              0x0008
-#define WFFRAMEPRESENTMASK      0x000F
 
 #define WFSENDSIZEMOVE          0x0010
 #define WFMSGBOX                0x0020  // used to maintain count of msg boxes on screen
@@ -2295,34 +1709,19 @@ typedef struct tagCURSORFIND {
  */
 #define WFDIALOGWINDOW          0x0201
 
-#define WFTITLESET              0x0202
 #define WFSERVERSIDEPROC        0x0204
 #define WFANSIPROC              0x0208
-#define WFBEINGACTIVATED        0x0210  // prevent recursion in xxxActivateThis Window
 #define WFHASPALETTE            0x0220
 #define WFPAINTNOTPROCESSED     0x0240  // WM_PAINT message not processed
-#define WFSYNCPAINTPENDING      0x0280
-#define WFGOTQUERYSUSPENDMSG    0x0301
-#define WFGOTSUSPENDMSG         0x0302
 #define WFTOGGLETOPMOST         0x0304  // Toggle the WS_EX_TOPMOST bit ChangeStates
 
 /*
  * DON'T MOVE REDRAWIFHUNGFLAGS WITHOUT ADJUSTING WFANYHUNGREDRAW
  */
-#define WFREDRAWIFHUNG          0x0308
-#define WFREDRAWFRAMEIFHUNG     0x0310
-#define WFANYHUNGREDRAW         0x0318
 
 #define WFANSICREATOR           0x0320
-#define WFREALLYMAXIMIZABLE     0x0340  // The window fills the work area or monitor when maximized
 #define WFDESTROYED             0x0380
-#define WFWMPAINTSENT           0x0401
-#define WFDONTVALIDATE          0x0402
-#define WFSTARTPAINT            0x0404
 #define WFOLDUI                 0x0408
-#define WFCEPRESENT             0x0410  // Client edge present
-#define WFBOTTOMMOST            0x0420  // Bottommost window
-#define WFFULLSCREEN            0x0440
 #define WFINDESTROY             0x0480
 
 /*
@@ -2332,21 +1731,8 @@ typedef struct tagCURSORFIND {
 #define WFWIN31COMPAT           0x0501  // Win 3.1 compatible window
 #define WFWIN40COMPAT           0x0502  // Win 4.0 compatible window
 #define WFWIN50COMPAT           0x0504  // Win 5.0 compatibile window
-#define WFWINCOMPATMASK         0x0507  // Compatibility flag mask
-
-#define WFMAXFAKEREGIONAL       0x0508  // Window has a fake region for maxing on 1 monitor
 
 // Active Accessibility (Window Event) state
-#define WFCLOSEBUTTONDOWN       0x0510
-#define WFZOOMBUTTONDOWN        0x0520
-#define WFREDUCEBUTTONDOWN      0x0540
-#define WFHELPBUTTONDOWN        0x0580
-#define WFLINEUPBUTTONDOWN      0x0601  // Line up/left scroll button down
-#define WFPAGEUPBUTTONDOWN      0x0602  // Page up/left scroll area down
-#define WFPAGEDNBUTTONDOWN      0x0604  // Page down/right scroll area down
-#define WFLINEDNBUTTONDOWN      0x0608  // Line down/right scroll area down
-#define WFSCROLLBUTTONDOWN      0x0610  // Any scroll button down?
-#define WFVERTSCROLLTRACK       0x0620  // Vertical or horizontal scroll track...
 
 #define WFALWAYSSENDNCPAINT     0x0640  // Always send WM_NCPAINT to children
 #define WFPIXIEHACK             0x0680  // Send (HRGN)1 to WM_NCPAINT (see PixieHack)
@@ -2354,14 +1740,6 @@ typedef struct tagCURSORFIND {
 /*
  * WFFULLSCREENBASE MUST HAVE LOWORD OF 0. See SetFullScreen macro.
  */
-#define WFFULLSCREENBASE        0x0700  // Fullscreen flags take up 0x0701
-#define WFFULLSCREENMASK        0x0707  // and 0x0702 and 0x0704
-#define WEFTRUNCATEDCAPTION     0x0708  // The caption text was truncated -> caption tootip
-
-#define WFNOANIMATE             0x0710  // ???
-#define WFSMQUERYDRAGICON       0x0720  // ??? Small icon comes from WM_QUERYDRAGICON
-#define WFSHELLHOOKWND          0x0740  // ???
-#define WFISINITIALIZED         0x0780  // Window is initialized -- checked by WoW32
 
 /*
  * Add more state flags here, up to 0x0780.
@@ -2378,30 +1756,15 @@ typedef struct tagCURSORFIND {
 #define WEFTOPMOST              0x0808  // WS_EX_TOPMOST
 #define WEFACCEPTFILES          0x0810  // WS_EX_ACCEPTFILES
 #define WEFTRANSPARENT          0x0820  // WS_EX_TRANSPARENT
-#define WEFMDICHILD             0x0840  // WS_EX_MDICHILD
-#define WEFTOOLWINDOW           0x0880  // WS_EX_TOOLWINDOW
-#define WEFWINDOWEDGE           0x0901  // WS_EX_WINDOWEDGE
-#define WEFCLIENTEDGE           0x0902  // WS_EX_CLIENTEDGE
 #define WEFEDGEMASK             0x0903  // WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE
-#define WEFCONTEXTHELP          0x0904  // WS_EX_CONTEXTHELP
-#define WEFGHOSTMAKEVISIBLE     0x0908  // WS_EXP_GHOSTMAKEVISIBLE
-
 
 // intl styles
 #define WEFRIGHT                0x0910  // WS_EX_RIGHT
 #define WEFRTLREADING           0x0920  // WS_EX_RTLREADING
-#define WEFLEFTSCROLL           0x0940  // WS_EX_LEFTSCROLLBAR
-
 
 #define WEFCONTROLPARENT        0x0A01  // WS_EX_CONTROLPARENT
-#define WEFSTATICEDGE           0x0A02  // WS_EX_STATICEDGE
-#define WEFAPPWINDOW            0x0A04  // WS_EX_APPWINDOW
-#define WEFLAYERED              0x0A08  // WS_EX_LAYERED
 
-#define WEFNOINHERITLAYOUT      0x0A10  // WS_EX_NOINHERITLAYOUT
-#define WEFLAYOUTVBHRESERVED    0x0A20  // WS_EX_LAYOUTVBHRESERVED
 #define WEFLAYOUTRTL            0x0A40  // WS_EX_LAYOUTRTL
-#define WEFLAYOUTBTTRESERVED    0x0A80  // WS_EX_LAYOUTBTTRESERVED
 
 /*
  * To delay adding a new state3 DWORD in the WW structure, we're using
@@ -2410,25 +1773,13 @@ typedef struct tagCURSORFIND {
  */
 #define WEFPUIFOCUSHIDDEN         0x0B80  // focus indicators hidden
 #define WEFPUIACCELHIDDEN         0x0B40  // keyboard acceleraors hidden
-#define WEFPREDIRECTED            0x0B20  // redirection bit
-#define WEFPCOMPOSITING           0x0B10  // compositing
-
 
 /*
  * Add more Window Extended Style flags here, up to 0x0B80.
  * Be sure to add the flag to the wFlags array in kd\userexts.c
  */
-#ifdef REDIRECTION
-#define WEFEXTREDIRECTED        0x0B01   // WS_EX_EXTREDIRECTED
-#endif // REDIRECTION
 
-#define WEFCOMPOSITED           0x0B02   // WS_EX_COMPOSITED
 #define WEFPUIACTIVE            0x0B04   // WS_EXP_UIACTIVE
-#define WEFNOACTIVATE           0x0B08   // WS_EX_NOACTIVATE
-
-#ifdef LAME_BUTTON
-#define WEFLAMEBUTTON           0x0980   // the window should display a lame button
-#endif // LAME_BUTTON
 
 /*
  * Window styles, from 0x0E00 to 0x0F80.
@@ -2470,99 +1821,31 @@ typedef struct tagCURSORFIND {
 // Buttons
 #define BFTYPEMASK              0x0C0F
 
-#define BFRIGHTBUTTON           0x0C20
-#define BFICON                  0x0C40
-#define BFBITMAP                0x0C80
-#define BFIMAGEMASK             0x0CC0
-
-#define BFLEFT                  0x0D01
-#define BFRIGHT                 0x0D02
-#define BFCENTER                0x0D03
-#define BFHORZMASK              0x0D03
-#define BFTOP                   0x0D04
-#define BFBOTTOM                0x0D08
-#define BFVCENTER               0x0D0C
-#define BFVERTMASK              0x0D0C
-#define BFALIGNMASK             0x0D0F
-
-#define BFPUSHLIKE              0x0D10
-#define BFMULTILINE             0x0D20
-#define BFNOTIFY                0x0D40
-#define BFFLAT                  0x0D80
-
-#define ISBSTEXTOROD(pwnd) (!TestWF(pwnd, BFBITMAP) && !TestWF(pwnd, BFICON))
-
 // Combos
-#define CBFSIMPLE               0x0C01
 #define CBFDROPDOWN             0x0C02
-#define CBFDROPDOWNLIST         0x0C03
-
-#define CBFEDITABLE             0x0C01
-#define CBFDROPPABLE            0x0C02
-#define CBFDROPTYPE             0x0C03
-
-#define CBFOWNERDRAWFIXED       0x0C10
-#define CBFOWNERDRAWVAR         0x0C20
-#define CBFOWNERDRAW            0x0C30
-
-#define CBFAUTOHSCROLL          0x0C40
-#define CBFOEMCONVERT           0x0C80
-#define CBFSORT                 0x0D01
-#define CBFHASSTRINGS           0x0D02
-#define CBFNOINTEGRALHEIGHT     0x0D04
-#define CBFDISABLENOSCROLL      0x0D08
-#define CBFBUTTONUPTRACK        0x0D10
-
-#define CBFUPPERCASE            0x0D20
-#define CBFLOWERCASE            0x0D40
 
 // Dialogs
-#define DFSYSMODAL              0x0C02
 #define DF3DLOOK                0x0C04
 #define DFNOFAILCREATE          0x0C10
-#define DFLOCALEDIT             0x0C20
 #define WFNOIDLEMSG             0x0D01
 #define DFCONTROL               0x0D04
 
 // Edits
 #define EFMULTILINE             0x0C04
-#define EFUPPERCASE             0x0C08
-#define EFLOWERCASE             0x0C10
 #define EFPASSWORD              0x0C20
-#define EFAUTOVSCROLL           0x0C40
-#define EFAUTOHSCROLL           0x0C80
-#define EFNOHIDESEL             0x0D01
-#define EFCOMBOBOX              0x0D02
-#define EFOEMCONVERT            0x0D04
 #define EFREADONLY              0x0D08
 #define EFWANTRETURN            0x0D10
 #define EFNUMBER                0x0D20
 
 // Scrollbars
-#define SBFSIZEBOXTOPLEFT       0x0C02
-#define SBFSIZEBOXBOTTOMRIGHT   0x0C04
-#define SBFSIZEBOX              0x0C08
-#define SBFSIZEGRIP             0x0C10
 
 // Statics
-#define SFTYPEMASK              0x0C1F
-#define SFREALSIZECONTROL       0x0C40
 #define SFNOPREFIX              0x0C80
-#define SFNOTIFY                0x0D01
-#define SFCENTERIMAGE           0x0D02
-#define SFRIGHTJUST             0x0D04
-#define SFREALSIZEIMAGE         0x0D08
-#define SFSUNKEN                0x0D10
-#define SFEDITCONTROL           0x0D20
-#define SFELLIPSISMASK          0x0DC0
-#define SFWIDELINESPACING       0x0C20
-
 
 /*
  *
  */
 #define SYS_ALTERNATE           0x2000
-#define SYS_PREVKEYSTATE        0x4000
 
 /*** AWESOME HACK ALERT!!!
  *
@@ -2584,7 +1867,6 @@ typedef struct tagCURSORFIND {
 #define ClrWF(hwnd, flag)    (*(((KPBYTE)(hwnd)) + STATEOFFSET + (int)HIBYTE(flag)) &= ~LOBYTE(flag))
 #define MaskWF(flag)         ((WORD)( (HIBYTE(flag) & 1) ? LOBYTE(flag) << 8 : LOBYTE(flag)))
 
-
 #define TestwndChild(hwnd)   (TestWF(hwnd, WFTYPEMASK) == LOBYTE(WFCHILD))
 #define TestwndIPopup(hwnd)  (TestWF(hwnd, WFTYPEMASK) == LOBYTE(WFICONICPOPUP))
 #define TestwndTiled(hwnd)   (TestWF(hwnd, WFTYPEMASK) == LOBYTE(WFTILED))
@@ -2595,30 +1877,13 @@ typedef struct tagCURSORFIND {
 #define GetChildParent(pwnd) (TestwndChild(pwnd) ? pwnd->spwndParent : (PWND)NULL)
 #define GetWindowCreator(pwnd) (TestwndChild(pwnd) ? pwnd->spwndParent : pwnd->spwndOwner)
 
-#define TestwndFrameOn(pwnd) (TestWF(pwnd, WFFRAMEON) && (GETPTI(pwnd)->pq == gpqForeground))
-
-#define GetFullScreen(pwnd)        (TestWF(pwnd, WFFULLSCREENMASK))
-#define SetFullScreen(pwnd, state) (ClrWF(pwnd, WFFULLSCREENMASK), \
-                                    SetWF(pwnd, WFFULLSCREENBASE | (state & WFFULLSCREENMASK)))
-
 //#define FTrueVis(pwnd)       (pwnd->fs & WF_TRUEVIS)
-#define FTrueVis(pwnd)       (_IsWindowVisible(pwnd))
-#define _IsWindowEnabled(pwnd) (TestWF(pwnd, WFDISABLED)  == 0)
-#define _IsIconic(pwnd)        (TestWF(pwnd, WFMINIMIZED) != 0)
-#define _IsZoomed(pwnd)        (TestWF(pwnd, WFMAXIMIZED) != 0)
-
-WORD VersionFromWindowFlag(PWND pwnd);
-
-#define SV_UNSET        0x0000
-#define SV_SET          0x0001
-#define SV_CLRFTRUEVIS  0x0002
 
 /*
  * System menu IDs
  */
 #define ID_SYSMENU              0x10
 #define ID_CLOSEMENU            0x20
-#define CHILDSYSMENU            ID_CLOSEMENU
 #define ID_DIALOGSYSMENU        0x30
 #define ID_HSCROLLMENU          0x40
 #define ID_VSCROLLMENU          0x50
@@ -2661,10 +1926,6 @@ typedef struct tagMENULIST {
 /*
  * Scroll menu arrow flags
  */
-#define MSA_OFF         0
-#define MSA_ON          1
-#define MSA_ATTOP       2
-#define MSA_ATBOTTOM    3
 
 /*
  * Menu Structure
@@ -2693,7 +1954,6 @@ typedef struct tagMENU {
     DWORD           dwArrowsOn:2;   // Scroll flags
 } MENU, * KPTR_MODIFIER PMENU;
 
-
 /*
  *  Items used for WinHelp and Context Sensitive help support
  */
@@ -2701,22 +1961,8 @@ typedef struct tagMENU {
 #define ID_HELPMENU            4
 
 // WINHELP4 invoked type
-enum {
-        TYPE_NORMAL,
-        TYPE_POPUP,
-        TYPE_TCARD
-};
-
-typedef struct tagDLGENUMDATA {
-    PWND    pwndDialog;
-    PWND    pwndControl;
-    POINT   ptCurHelp;
-} DLGENUMDATA, *PDLGENUMDATA;
 
 BOOL FIsParentDude(PWND pwnd);
-
-
-#define MNF_DONTSKIPSEPARATORS      0x0001
 
 /*
  * The following masks can be used along with the wDisableFlags field of SB
@@ -2767,20 +2013,13 @@ typedef struct tagSBTRACK {
  * How many times a thread can spin through get/peek message without idling
  * before the system puts the app in the background.
  */
-#define CSPINBACKGROUND 100
-
-#define CCHTITLEMAX     256
-
-#define SW_MDIRESTORE   0xCC    /* special xxxMinMaximize() command for MDI */
 
 /*
  * This is used by CreateWindow() - the 16 bit version of CW_USEDEFAULT,
  * that we still need to support.
  */
 #define CW2_USEDEFAULT          0x8000
-#define CW_FLAGS_DIFFHMOD       0x80000000
 #define CW_FLAGS_VERSIONCLASS   0x40000000
-
 
 /*
  * Menu commands
@@ -2793,34 +2032,13 @@ typedef struct tagSBTRACK {
 //#define MENUEXECUTE         TEXT('\r')      /* Return character */
 #define MENUSYSMENU         TEXT(' ')       /* Space character */
 #define MENUCHILDSYSMENU    TEXT('-')       /* Hyphen */
-#define LAMEBUTTONHOTKEY    TEXT('/')       /* Forward slash */
 
 #define MF_ALLSTATE         0x00FF
-#define MF_MAINMENU         0xFFFF
-#define MFMWFP_OFFMENU      0
-#define MFMWFP_MAINMENU     0x0000FFFF
 #define MFMWFP_NOITEM       0xFFFFFFFF
-#define MFMWFP_UPARROW      0xFFFFFFFD  /* Warning: Also used to define IDSYS_MNUP */
-#define MFMWFP_DOWNARROW    0xFFFFFFFC  /* Warning: Also used to define IDSYS_MNDOWN */
-#define MFMWFP_MINVALID     0xFFFFFFFC
-#define MFMWFP_ALTMENU      0xFFFFFFFB
-#define MFMWFP_FIRSTITEM    0
-
 
 /*
  * NOTE: SetMF() can only be used on single bit flags.
  */
-#define SetMF(pmenu, flag)    ((pmenu)->fFlags |=  (flag))
-#define ClearMF(pmenu, flag)  ((pmenu)->fFlags &= ~(flag))
-#define TestMF(pmenu, flag)   ((pmenu)->fFlags &   (flag))
-
-#define SetMFS(pitem, flag)   ((pitem)->fState |=  (flag))
-#define TestMFS(pitem, flag)  ((pitem)->fState &   (flag))
-#define ClearMFS(pitem, flag) ((pitem)->fState &= ~(flag))
-
-#define SetMFT(pitem, flag)   ((pitem)->fType |=  (flag))
-#define TestMFT(pitem, flag)  ((pitem)->fType &   (flag))
-#define ClearMFT(pitem, flag) ((pitem)->fType &= ~(flag))
 
 /*
  * Dialog structure (dlg). The window-words for the dialog structure must
@@ -2881,46 +2099,12 @@ typedef struct tagMDIWND {
     PMDI            pmdi;
 } MDIWND, * KPTR_MODIFIER PMDIWND;
 
-#define CST_DESKTOP                 (UINT)0x00000001
-#define CST_RIT                     (UINT)0x00000002
-#define CST_GHOST                   (UINT)0x00000003
-#define CST_POWER                   (UINT)0x00000004
-#define CST_LAST                    (UINT)0x00000004
-
 #define GWLP_MDIDATA        (FIELD_OFFSET(MDIWND, pmdi) - sizeof(WND))
 
-#define TIF_INCLEANUP               (UINT)0x00000001
 #define TIF_16BIT                   (UINT)0x00000002
-#define TIF_SYSTEMTHREAD            (UINT)0x00000004
-#define TIF_CSRSSTHREAD             (UINT)0x00000008
-#define TIF_TRACKRECTVISIBLE        (UINT)0x00000010
-#define TIF_ALLOWFOREGROUNDACTIVATE (UINT)0x00000020
-#define TIF_DONTATTACHQUEUE         (UINT)0x00000040
-#define TIF_DONTJOURNALATTACH       (UINT)0x00000080
-#define TIF_WOW64                   (UINT)0x00000100 /* Thread is in a emulated 32bit process */
-#define TIF_INACTIVATEAPPMSG        (UINT)0x00000200
-#define TIF_SPINNING                (UINT)0x00000400
-#define TIF_PALETTEAWARE            (UINT)0x00000800
 #define TIF_SHAREDWOW               (UINT)0x00001000
 #define TIF_FIRSTIDLE               (UINT)0x00002000
-#define TIF_WAITFORINPUTIDLE        (UINT)0x00004000
-#define TIF_MOVESIZETRACKING        (UINT)0x00008000
-#define TIF_VDMAPP                  (UINT)0x00010000
-#define TIF_DOSEMULATOR             (UINT)0x00020000
-#define TIF_GLOBALHOOKER            (UINT)0x00040000
-#define TIF_DELAYEDEVENT            (UINT)0x00080000
-#define TIF_MSGPOSCHANGED           (UINT)0x00100000
-#define TIF_IGNOREPLAYBACKDELAY     (UINT)0x00200000
-#define TIF_ALLOWOTHERACCOUNTHOOK   (UINT)0x00400000
 #define TIF_MEOW                    (UINT)0x00800000 /* Thread is associated with the MEOW VM */
-#define TIF_GUITHREADINITIALIZED    (UINT)0x01000000
-#define TIF_DISABLEIME              (UINT)0x02000000
-#define TIF_INGETTEXTLENGTH         (UINT)0x04000000
-#define TIF_ANSILENGTH              (UINT)0x08000000
-#define TIF_DISABLEHOOKS            (UINT)0x10000000
-#define TIF_RESTRICTED              (UINT)0x20000000
-#define TIF_QUITPOSTED              (UINT)0x40000000
-
 
 /*
  * Client Thread Information Structure.
@@ -2941,10 +2125,6 @@ typedef struct tagCLIENTTHREADINFO {
 #endif
 } CLIENTTHREADINFO;
 
-#define CTIF_SYSQUEUELOCKED         (UINT)0x00000001
-#define CTIF_INSENDMESSAGE          (UINT)0x00000002
-#define CTIF_INCALLBACKMESSAGE      (UINT)0x00000004
-
 /*
  * First check for a 0, 0 filter which means we want all input.
  * If inverted message range, filter is exclusive.
@@ -2955,18 +2135,11 @@ typedef struct tagCLIENTTHREADINFO {
          ? (((wMsg) <  (wMsgFilterMax)) || ((wMsg) >  (wMsgFilterMin)))    \
          : (((wMsg) >= (wMsgFilterMin)) && ((wMsg) <= (wMsgFilterMax)))))
 
-UINT    CalcWakeMask(UINT wMsgFilterMin, UINT wMsgFilterMax, UINT fsWakeMaskFilter);
-
 /*
  * GetInputBits
  * This function checks if the specified input (fsWakeMask) has arrived (fsChangeBits)
  *  or it's available (fsWakeBits)
  */
-__inline WORD GetInputBits (CLIENTTHREADINFO *pcti, WORD fsWakeMask, BOOL fAvailable)
-{
-    return (pcti->fsChangeBits  | (fAvailable ? pcti->fsWakeBits : 0)) & fsWakeMask;
-}
-
 
 typedef struct tagCARET {
     struct tagWND *spwnd;
@@ -2994,20 +2167,11 @@ typedef struct tagCARET {
 
 #define XPixFromXDU(x, cxChar)       MultDiv(x, cxChar, 4)
 #define YPixFromYDU(y, cyChar)       MultDiv(y, cyChar, 8)
-#define XDUFromXPix(x, cxChar)       MultDiv(x, 4, cxChar)
-#define YDUFromYPix(y, cyChar)       MultDiv(y, 8, cyChar)
-
 
 /*
  * Flags for the Q structure.
  */
-#define QF_UPDATEKEYSTATE         (UINT)0x00001 // Set as key events are received. See PostUpdateKeyStateEvent.
 
-#define QF_FMENUSTATUSBREAK       (UINT)0x00004 // Mouse button went up/down while ALT key was down == ignore ALT up.
-#define QF_FMENUSTATUS            (UINT)0x00008 // ALT key down - toggle menu status mode (enter or exit).
-#define QF_FF10STATUS             (UINT)0x00010 // Context menu key down. Treat us ALT if set on key up.
-#define QF_MOUSEMOVED             (UINT)0x00020 // Mouse has moved but no move posted yet. Coalescing & performance
-#define QF_ACTIVATIONCHANGE       (UINT)0x00040 // This flag is examined in the
                                                 // menu loop code so that we
                                                 // exit from menu mode if
                                                 // another window was activated
@@ -3016,27 +2180,16 @@ typedef struct tagCARET {
                                                 // whenever we activate a new
                                                 // window.
 
-#define QF_TABSWITCHING           (UINT)0x00080 // This bit is used as a
                                                 // safety check when alt-
                                                 // tabbing between apps.  It
                                                 // tells us when to expect
                                                 // a tab-switch in dwp.c.
 
-#define QF_KEYSTATERESET          (UINT)0x00100 // Used by xxxSwitchDesktop to overwrite the key state upon desktop activation
-#define QF_INDESTROY              (UINT)0x00200 // Debug only. To make sure we don't use a queue to be destroyed.
-#define QF_LOCKNOREMOVE           (UINT)0x00400 // An input message has been peeked but not removed. Must be removed next.
-#define QF_FOCUSNULLSINCEACTIVE   (UINT)0x00800 // Application set focus to NULL. Don't send focus messages on activation
 #define QF_DIALOGACTIVE           (UINT)0x04000 // To pass this info in key/char messages lparam's. Undocumented.
-#define QF_EVENTDEACTIVATEREMOVED (UINT)0x08000 //
-
-#define QF_CAPTURELOCKED             0x00100000 // Set by menu mode. Prevent capture changes.
-#define QF_ACTIVEWNDTRACKING         0x00200000 // Mouse has moved over a new window while in active wnd tracking mode
 
 /*
  * Constants for Round Frame balloons
  */
-#define RNDFRM_CORNER 10
-#define RNDFRM_BORDER 3
 
 /*
  * Constants for GetRealClientRect
@@ -3061,27 +2214,11 @@ typedef struct tagSBWND {
 //
 // Special regions
 //
-#define HRGN_NONE           ((HRGN)-1)
-#define HRGN_EMPTY          ((HRGN)0)
 #define HRGN_FULL           ((HRGN)1)
-#define HRGN_MONITOR        ((HRGN)2)
-#define HRGN_SPECIAL_LAST   HRGN_MONITOR
 
 /*
  * SendMsgTimeout client/server transition struct
  */
-typedef struct tagSNDMSGTIMEOUT {   /* smto */
-    UINT fuFlags;                       // how to send the message, SMTO_BLOCK, SMTO_ABORTIFHUNG
-    UINT uTimeout;                      // time-out duration
-    ULONG_PTR lSMTOReturn;              // return value TRUE or FALSE
-    ULONG_PTR lSMTOResult;              // result value for lpdwResult
-} SNDMSGTIMEOUT, *PSNDMSGTIMEOUT;
-
-typedef struct tagSNDMSGCALLBACK {
-    SENDASYNCPROC lpResultCallBack;
-    ULONG_PTR dwData;
-} SNDMSGCALLBACK, *PSNDMSGCALLBACK;
-
 
 #ifndef _USERK_
 #define USERTHREADCONNECT() (NtUserGetThreadState(UserThreadConnect))
@@ -3136,12 +2273,6 @@ typedef struct tagIMEUI {
 #endif // CUAS_ENABLE
 } IMEUI, *PIMEUI;
 
-typedef struct tagIMEWND {
-    WND wnd;
-    PIMEUI pimeui;
-} IMEWND, * KPTR_MODIFIER PIMEWND;
-
-
 /*
  * SysErrorBox is a 3.1 API that has no 32-bit equivalent.  It's
  * implemented for WOW in harderr.c.
@@ -3178,7 +2309,6 @@ typedef struct _MSGBOXDATA {            // mbd
     DWORD    dwTimeout;
 } MSGBOXDATA, *PMSGBOXDATA, *LPMSGBOXDATA;
 
-LPWSTR MB_GetString(UINT wBtn);
 int    SoftModalMessageBox(LPMSGBOXDATA lpmb);
 
 DWORD GetContextHelpId(PWND pwnd);
@@ -3187,11 +2317,9 @@ PITEM  MNLookUpItem(PMENU pMenu, UINT wCmd, BOOL fByPosition, PMENU *ppMenuItemI
 BOOL xxxMNCanClose(PWND pwnd);
 PMENU xxxGetSysMenuHandle(PWND pwnd);
 PWND    GetPrevPwnd(PWND pwndList, PWND pwndFind);
-BOOL   _RegisterServicesProcess(DWORD dwProcessId);
 
 #ifdef _USERK_
 #define RTLMENU PMENU
-#define RtlGetSubMenu(rtlMenu, nPos) _GetSubMenu(rtlMenu, nPos)
 #define xxxRtlSetMenuInfo xxxSetMenuInfo
 #define xxxRtlInsertMenuItem(rtlMenu, wIndex, fByPos, lpmii, pstrItem) \
             xxxInsertMenuItem(rtlMenu, wIndex, fByPos, lpmii, pstrItem)
@@ -3199,7 +2327,6 @@ BOOL   _RegisterServicesProcess(DWORD dwProcessId);
             xxxSetMenuItemInfo(rtlMenu, uId, FALSE, pmii, NULL)
 #else
 #define RTLMENU HMENU
-#define RtlGetSubMenu(rtlMenu, nPos) GetSubMenu(rtlMenu, nPos)
 #define xxxRtlSetMenuInfo NtUserThunkedMenuInfo
 #define xxxRtlSetMenuItemInfo(rtlMenu, uId, pmii) \
             NtUserThunkedMenuItemInfo(rtlMenu, uId, FALSE, FALSE, pmii, NULL)
@@ -3209,7 +2336,6 @@ RTLMENU xxxLoadSysMenu(UINT uMenuId, PWND pwnd);
 #else
 RTLMENU xxxLoadSysMenu(UINT uMenuId);
 #endif // LAME_BUTTON
-
 
 BOOL _FChildVisible(PWND pwnd);
 
@@ -3221,7 +2347,6 @@ BOOL _FChildVisible(PWND pwnd);
 //
 #define CH_ENGLISHPREFIX 0x1E
 #define CH_KANJIPREFIX   0x1F
-
 
 BOOL RtlWCSMessageWParamCharToMB(DWORD msg, WPARAM *pWParam);
 BOOL RtlMBMessageWParamCharToWCS(DWORD msg, WPARAM *pWParam);
@@ -3243,55 +2368,9 @@ typedef struct tagED *PED;
 *
 \***************************************************************************/
 
-
 /*
  * Hook thunks.
  */
-#ifdef REDIRECTION
-LRESULT CALLBACK fnHkINLPPOINT(DWORD nCode,
-        WPARAM wParam, LPPOINT lParam,
-        ULONG_PTR xParam, PROC xpfnProc);
-#endif // REDIRECTION
-
-LRESULT CALLBACK fnHkINLPRECT(DWORD nCode,
-        WPARAM wParam, LPRECT lParam,
-        ULONG_PTR xParam, PROC xpfnProc);
-LRESULT CALLBACK fnHkINDWORD(DWORD nCode,
-        WPARAM wParam, LPARAM lParam,
-        ULONG_PTR xParam, PROC xpfnProc, LPDWORD lpFlags);
-LRESULT CALLBACK fnHkINLPMSG(DWORD nCode,
-        WPARAM wParam, LPMSG lParam,
-        ULONG_PTR xParam, PROC xpfnProc, BOOL bAnsi, LPDWORD lpFlags);
-LRESULT CALLBACK fnHkOPTINLPEVENTMSG(DWORD nCode,
-        WPARAM wParam, LPEVENTMSGMSG lParam,
-        ULONG_PTR xParam, PROC xpfnProc);
-LRESULT CALLBACK fnHkINLPDEBUGHOOKSTRUCT(DWORD nCode,
-        WPARAM wParam, LPDEBUGHOOKINFO lParam,
-        ULONG_PTR xParam, PROC xpfnProc);
-LRESULT CALLBACK fnHkINLPMOUSEHOOKSTRUCTEX(DWORD nCode,
-        WPARAM wParam, LPMOUSEHOOKSTRUCTEX lParam,
-        ULONG_PTR xParam, PROC xpfnProc, LPDWORD lpFlags);
-LRESULT CALLBACK fnHkINLPKBDLLHOOKSTRUCT(DWORD nCode,
-        WPARAM wParam, LPKBDLLHOOKSTRUCT lParam,
-        ULONG_PTR xParam, PROC xpfnProc);
-LRESULT CALLBACK fnHkINLPMSLLHOOKSTRUCT(DWORD nCode,
-        WPARAM wParam, LPMSLLHOOKSTRUCT lParam,
-        ULONG_PTR xParam, PROC xpfnProc);
-LRESULT CALLBACK fnHkINLPCBTACTIVATESTRUCT(DWORD nCode,
-        WPARAM wParam, LPCBTACTIVATESTRUCT lParam,
-        ULONG_PTR xParam, PROC xpfnProc);
-LRESULT CALLBACK fnHkINLPCBTCSTRUCT(UINT msg,
-        WPARAM wParam, LPCBT_CREATEWND pcbt,
-        PROC xpfnProc, BOOL bAnsi);
-LRESULT CALLBACK fnHkINLPCBTMDICCSTRUCT(UINT msg,
-        WPARAM wParam, LPCBT_CREATEWND pcbt,
-        PROC xpfnProc, BOOL bAnsi);
-
-#ifdef REDIRECTION
-LRESULT CALLBACK fnHkINLPHTHOOKSTRUCT(DWORD nCode,
-        WPARAM wParam, LPHTHOOKSTRUCT lParam,
-        ULONG_PTR xParam, PROC xpfnProc);
-#endif // REDIRECTION
 
 /***************************************************************************\
 *
@@ -3299,17 +2378,12 @@ LRESULT CALLBACK fnHkINLPHTHOOKSTRUCT(DWORD nCode,
 *
 \***************************************************************************/
 
-extern HBRUSH   ghbrWhite;
-extern HBRUSH   ghbrBlack;
-
-
 ULONG_PTR GetCPD(KERNEL_PVOID pWndOrCls, DWORD options, ULONG_PTR dwData);
 
 BOOL TestWindowProcess(PWND pwnd);
 DWORD GetAppCompatFlags(PTHREADINFO pti);
 DWORD GetAppCompatFlags2(WORD wVer);
 PWND _GetDesktopWindow(VOID);
-PWND _GetMessageWindow(VOID);
 
 /***************************************************************************\
 *
@@ -3317,17 +2391,13 @@ PWND _GetMessageWindow(VOID);
 *
 \***************************************************************************/
 
-
 PVOID FASTCALL HMValidateHandle(HANDLE h, BYTE btype);
 PVOID FASTCALL HMValidateHandleNoRip(HANDLE h, BYTE btype);
-KERNEL_PVOID FASTCALL HMValidateHandleNoDesktop(HANDLE h, BYTE btype);
-PVOID FASTCALL HMValidateSharedHandle(HANDLE h, BYTE bType);
 
 PVOID FASTCALL HMValidateHandleNoSecure(HANDLE h, BYTE bType);
 
 ULONG_PTR MapClientNeuterToClientPfn(PCLS pcls, KERNEL_ULONG_PTR dw, BOOL bAnsi);
 ULONG_PTR MapServerToClientPfn(KERNEL_ULONG_PTR dw, BOOL bAnsi);
-
 
 int GetCharDimensions(HDC hDC, TEXTMETRICW *lpTextMetrics, LPINT lpcy);
 
@@ -3339,9 +2409,7 @@ void GetRealClientRect(PWND pwnd, LPRECT prc, UINT uFlags, PMONITOR pMonitor);
 #endif
 
 VOID  _GetWindowRect(PWND pwnd, LPRECT prc);
-PWND  _GetLastActivePopup(PWND pwnd);
 BOOL  _IsChild(PWND pwndParent, PWND pwnd);
-BOOL  _AdjustWindowRectEx(LPRECT lprc, DWORD style, BOOL fMenu, DWORD dwExStyle);
 BOOL  NeedsWindowEdge(DWORD dwStyle, DWORD dwExStyle, BOOL fNewApp);
 VOID  _ClientToScreen(PWND pwnd, PPOINT ppt);
 VOID  _ScreenToClient(PWND pwnd, PPOINT ppt);
@@ -3350,9 +2418,7 @@ BOOL  _IsWindowVisible(PWND pwnd);
 BOOL  _IsDescendant(PWND pwndParent, PWND pwndChild);
 BOOL  IsVisible(PWND pwnd);
 PWND  _GetWindow(PWND pwnd, UINT cmd);
-PWND  _GetParent(PWND pwnd);
 int   FindNCHit(PWND pwnd, LONG lPt);
-SHORT _GetKeyState(int vk);
 
 #define GRECT_CLIENT        0x0001
 #define GRECT_WINDOW        0x0002
@@ -3365,64 +2431,26 @@ SHORT _GetKeyState(int vk);
 
 void GetRect(PWND pwnd, LPRECT lprc, UINT uCoords);
 
-PPROP _FindProp(PWND pwnd, PCWSTR pszKey, BOOL fInternal);
-HANDLE _GetProp(PWND pwnd, PCWSTR pszKey, BOOL fInternal);
-BOOL _HasCaptionIcon(PWND pwnd);
 PWND GetTopLevelWindow(PWND pwnd);
 
-BOOL _SBGetParms(PWND pwnd, int code, PSBDATA pw, LPSCROLLINFO lpsi);
-
-PMENU _GetSubMenu(PMENU pMenu, int nPos);
-DWORD _GetMenuDefaultItem(PMENU pMenu, BOOL fByPosition, UINT uFlags);
 UINT _GetMenuState(PMENU pMenu, UINT wID, UINT dwFlags);
 
 BOOL APIENTRY CopyInflateRect(LPRECT prcDst, CONST RECT *prcSrc, int cx, int cy);
-BOOL APIENTRY CopyOffsetRect(LPRECT prcDst, CONST RECT *prcSrc, int cx, int cy);
 
 DWORD FindCharPosition(LPWSTR lpString, WCHAR ch);
 LPWSTR  TextAlloc(LPCWSTR lpsz);
 UINT  TextCopy(PLARGE_UNICODE_STRING pstr, LPWSTR lpstr, UINT size);
 DWORD wcsncpycch(LPWSTR pwsDest, LPCWSTR pwszSrc, DWORD cch);
 
-
 #define TextPointer(h) ((LPWSTR)h)
 
 BOOL DrawFrame(HDC hdc, LPRECT prect, int clFrame, int cmd);
 
-VOID MirrorClientRect(PWND pwnd, LPRECT lprc);
-VOID MirrorWindowRect(PWND pwnd, LPRECT lprc);
-
 #define DO_DROPFILE 0x454C4946L
-
-#define ISTS() (!!(USER_SHARED_DATA->SuiteMask & (1 << TerminalServer)))
 
 /*
  * Structure for DoConnect system call.
  */
-typedef struct _DOCONNECTDATA {
-    BOOL   fConsoleShadowFlag;
-    BOOL   fMouse;
-    BOOL   fINetClient;
-    BOOL   fInitialProgram;
-    BOOL   fHideTitleBar;
-    HANDLE IcaVideoChannel;
-    HANDLE IcaBeepChannel;
-    HANDLE IcaMouseChannel;
-    HANDLE IcaKeyboardChannel;
-    HANDLE IcaThinwireChannel;
-    HANDLE DisplayChangeEvent;
-    WCHAR  WinStationName[32];
-    WCHAR  ProtocolName[10];
-    WCHAR  AudioDriverName[10];
-    BOOL   fClientDoubleClickSupport;
-    BOOL   fEnableWindowsKey;
-    DWORD  drBitsPerPel;
-    DWORD  drPelsWidth;
-    DWORD  drPelsHeight;
-    DWORD  drDisplayFrequency;
-    USHORT drProtocolType;
-    CLIENTKEYBOARDTYPE  ClientKeyboardType;
-} DOCONNECTDATA, *PDOCONNECTDATA;
 
 /*
  * Structure for DoReconnect system call.
@@ -3470,20 +2498,7 @@ typedef struct _DONOTIFYDATA {
 /*
  * EndTask, ExitWindows, hung app, etc time outs
  */
-#define CMSSLEEP                250
-#define CMSHUNGAPPTIMEOUT       (5 * 1000)
-#define CMSHUNGTOKILLCOUNT       4
-#define CMSWAITTOKILLTIMEOUT    (CMSHUNGTOKILLCOUNT * CMSHUNGAPPTIMEOUT)
-#define CMSAPPSTARTINGTIMEOUT   (6 * CMSHUNGAPPTIMEOUT) /* Some setup apps are pretty slow. bug 195832 */
 #define CMS_QANIMATION          165
-#define CMS_FLASHWND            500
-#define CMS_MENUFADE            175
-#define CMS_SELECTIONFADE       350
-#define CMS_TOOLTIP             135
-#ifdef MOUSE_IP
-#define CMS_SONARTIMEOUT        1000    /* if it takes more than this, sonar will just bail out */
-#endif
-#define PROCESSTERMINATETIMEOUT (90 * 1000)
 
 /*
  * Message table definitions
@@ -3501,7 +2516,6 @@ extern CONST MSG_TABLE_ENTRY MessageTable[];
             (((msg) == WM_DEVICECHANGE) && ((wParam) & 0x8000))) :  \
         0)
 
-
 /*
  * Drag and Drop menus.
  * MNDragOver output info
@@ -3514,30 +2528,10 @@ typedef struct tagMNDRAGOVERINFO
     HWND hwndNotify;
 } MNDRAGOVERINFO, * PMNDRAGOVERINFO;
 
-#ifdef _USERK_
-typedef struct tagMOUSECURSOR {
-    BYTE bAccelTableLen;
-    BYTE bAccelTable[128];
-    BYTE bConstantTableLen;
-    BYTE bConstantTable[128];
-} MOUSECURSOR;
-#endif
-
-typedef struct tagINTERNALSETHIGHCONTRAST {
-    UINT    cbSize;
-    DWORD   dwFlags;
-    UNICODE_STRING usDefaultScheme;
-} INTERNALSETHIGHCONTRAST, *LPINTERNALSETHIGHCONTRAST;
-
-#define InMsgRange(msg, start, end) (((msg) >= (start)) && ((msg) <= (end)))
-
-
 /*
  * Enforce 64bit/32bit natural alignment
  * N.b. does not work for byte aligned objects.
  */
-
-#define NATURAL_ALIGNED_PTR(type, x)  ((type*)(((ULONG_PTR)(x) + PROBE_ALIGNMENT(type) - 1) & ~(PROBE_ALIGNMENT(type) - 1)))
 
 #define ARABIC_UI_LANGID()    (gpsi->UILangID == MAKELANGID(LANG_ARABIC, SUBLANG_DEFAULT))
 #define HEBREW_UI_LANGID()    (gpsi->UILangID == MAKELANGID(LANG_HEBREW, SUBLANG_DEFAULT))

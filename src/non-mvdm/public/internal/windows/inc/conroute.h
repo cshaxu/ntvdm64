@@ -30,18 +30,9 @@ Revision History:
 
 #define CONSOLE_HANDLE(HANDLE) (((ULONG_PTR)(HANDLE) & CONSOLE_HANDLE_MASK) == CONSOLE_HANDLE_SIGNATURE)
 
-
-#define CONSOLE_DETACHED_PROCESS -1
-#define CONSOLE_NEW_CONSOLE -2
-#define CONSOLE_CREATE_NO_WINDOW -3
-
 //
 // These strings are used to open console input or output.
 //
-
-#define CONSOLE_INPUT_STRING  ((PWCHAR)"C\0O\0N\0I\0N\0$\0\0")
-#define CONSOLE_OUTPUT_STRING ((PWCHAR)"C\0O\0N\0O\0U\0T\0$\0\0")
-#define CONSOLE_GENERIC       ((PWCHAR)"C\0O\0N\0\0")
 
 //
 // this string is used to call RegisterWindowMessage to get
@@ -50,56 +41,10 @@ Revision History:
 
 #define CONSOLE_PROGMAN_HANDLE_MESSAGE "ConsoleProgmanHandle"
 
-
 //
 // stream API definitions.  these API are only supposed to be used by
 // subsystems (i.e. OpenFile routes to OpenConsoleW).
 //
-
-HANDLE
-APIENTRY
-OpenConsoleW(
-    IN LPWSTR lpConsoleDevice,
-    IN DWORD dwDesiredAccess,
-    IN BOOL bInheritHandle,
-    IN DWORD dwShareMode
-    );
-
-HANDLE
-APIENTRY
-DuplicateConsoleHandle(
-    IN HANDLE hSourceHandle,
-    IN DWORD dwDesiredAccess,
-    IN BOOL bInheritHandle,
-    IN DWORD dwOptions
-    );
-
-BOOL
-APIENTRY
-GetConsoleHandleInformation(
-    IN HANDLE hObject,
-    OUT LPDWORD lpdwFlags
-    );
-
-BOOL
-APIENTRY
-SetConsoleHandleInformation(
-    IN HANDLE hObject,
-    IN DWORD dwMask,
-    IN DWORD dwFlags
-    );
-
-BOOL
-APIENTRY
-CloseConsoleHandle(
-    IN HANDLE hConsole
-    );
-
-BOOL
-APIENTRY
-VerifyConsoleIoHandle(
-    IN HANDLE hIoHandle
-    );
 
 HANDLE
 APIENTRY

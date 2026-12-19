@@ -8,10 +8,6 @@
 * Copyright (c) 1993-1998 Microsoft Corporation                            *
 \**************************************************************************/
 
-typedef DWORD (APIENTRY *LPFNWOWSHELLEXECCB) (LPSZ, WORD, LPSZ);
-typedef DWORD (APIENTRY *LPFNWOWSHELLEXECCB_NT4) (LPSZ, WORD);
-
-
 UINT APIENTRY DragQueryFileAorW(
    HDROP hDrop,
    UINT wFile,
