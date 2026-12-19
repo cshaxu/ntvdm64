@@ -21,11 +21,11 @@ for (let index = 0; index < argv.length; index++) {
         flags.add(flag);
     } else opts.push(arg, argv[++index]);
 }
-const { PackageRoot, Observer, BuildRoot, Case = 'hook', ClipboardFormat = '15', DebugObserver, ProviderBuildRoot,
+const { PackageRoot, Observer, BuildRoot, Case = 'hook', ClipboardFormat, DebugObserver, ProviderBuildRoot,
     OpticalDrive = '5', ExpectedOpticalFrames = '0', Node = process.execPath } = fixtureOptions(
     ['PackageRoot', 'Observer', 'BuildRoot'], ['Case', 'ClipboardFormat', 'DebugObserver', 'ProviderBuildRoot',
         'OpticalDrive', 'ExpectedOpticalFrames', 'CompilerEnvironment', 'Node'], opts);
-const kind = Case.toLowerCase(), clip = Number(ClipboardFormat), drive = Number(OpticalDrive);
+const kind = Case.toLowerCase(), clip = Number(ClipboardFormat ?? 15), drive = Number(OpticalDrive);
 const frames = Number(ExpectedOpticalFrames);
 const leave = flags.has('LeaveHookInstalled'), ole = flags.has('OleRoundtrip'), noMedia = flags.has('OpticalNoMedia');
 const cases = {
@@ -38,24 +38,35 @@ const cases = {
     vdd: ['S44BOP.COM', 's44_vdd_bop.asm'],
     optical: ['CDPROBE.COM', 'win16_optical_probe.asm']
 };
-assert(Object.hasOwn(cases, kind) || ['media', 'dosaudio'].includes(kind), 'Unknown case: ' + kind);
+assert(Object.hasOwn(cases, kind) || ['media', 'dosaudio', 'ole-descriptors'].includes(kind), 'Unknown case: ' + kind);
 assert([15, 3, 131, 49153, 49154].includes(clip), 'Unknown Clipboard format');
 assert(Number.isInteger(drive) && drive >= 0 && drive <= 25 && Number.isInteger(frames) && frames >= 0 && frames <= 0xffffffff,
     'Invalid optical drive/frame count');
 assert(!leave || kind === 'hook', 'LeaveHookInstalled requires hook case');
 assert(!ole || (kind === 'clipreject' && [49153, 49154].includes(clip)), 'OLE roundtrip requires descriptor clipreject');
-if (['media', 'dosaudio'].includes(kind)) {
+// One invocation owns fixed compiler inputs. Keep a fresh guest for each case.
+const built = new Set();
+if (kind === 'ole-descriptors') {
+    assert(ProviderBuildRoot && ClipboardFormat === undefined, 'Descriptor matrix owns both clipboard formats');
+    const batch = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
+    for (const format of [49153, 49154]) {
+        for (const roundtrip of [false, true]) {
+            const name = 'ole-' + format + (roundtrip ? '-roundtrip' : '-reject');
+            await run('clipreject', format, roundtrip, path.join(batch, name));
+        }
+    }
+} else if (['media', 'dosaudio'].includes(kind)) {
     const args = [path.join(repo, 'test/integration/verify-guest-audio-output.mjs'), '--package-root', PackageRoot,
         '--observer', Observer, '--build-root', BuildRoot, '--case', kind];
     if (DebugObserver) args.push('--debug-observer', DebugObserver);
     const result = spawnSync(Node, args, { stdio: 'inherit', windowsHide: true });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Guest audio check failed');
-} else await run();
+} else await run(kind, clip, ole, BuildRoot);
 
-async function run() {
+async function run(kind, clip, ole, destination) {
     const observer = fs.realpathSync(Observer), pkg = fs.realpathSync(PackageRoot);
-    const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
+    const root = freshEvidence('BuildRoot', ['--build-root', destination]);
     const out = name => path.join(root, name);
     const fixture = name => path.join(repo, 'test/integration/observation', name);
     const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/shell');
@@ -72,9 +83,12 @@ async function run() {
         })
     });
     const compile = async (label, arch, ...targets) => {
+        const key = JSON.stringify([arch, ...targets]);
+        if (built.has(key)) return;
         const result = await buildFixture([arch, ...targets], { stdout: out(label + '.out'), stderr: out(label + '.err') });
         fs.writeFileSync(out(label + '.exit'), result.exit + '\n');
         assert.equal(result.exit, 0, label + ' failed');
+        built.add(key);
     };
     const copy = (from, to) => fs.copyFileSync(from, to, fs.constants.COPYFILE_EXCL);
     const capture = (dir, from, to) => {
@@ -157,7 +171,7 @@ async function run() {
             const report = fs.readFileSync(out('observer.txt'), 'utf8');
             assert(result.exit === 0 && /^result=exited\r?$/m.test(report) && /^exit=0x00000000\r?$/mi.test(report),
                 'Guest launcher did not complete normally');
-            const message = verifyReport(out);
+            const message = verifyReport(out, kind, ole);
             fs.writeFileSync(out('result.txt'), 'PASS ' + message + '\n');
         }, { freshPackageIdentity: true, testFiles, nativePeers, retireOwnedUsers: true });
         fs.writeFileSync(out('exit.txt'), '0\n');
@@ -169,7 +183,7 @@ async function run() {
     }
 }
 
-function verifyReport(out) {
+function verifyReport(out, kind, ole) {
     if (kind === 'vdd') {
         const screen = fs.readFileSync(out('observer.txt.console.txt'), 'utf8');
         const trace = fs.readFileSync(out('vdd.txt'), 'utf8').trimEnd().split(/\r?\n/);

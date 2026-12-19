@@ -17,8 +17,10 @@ const builds = [];
 const preparationMs = Math.round(performance.now() - start);
 try {
     await buildUnitGroups([...native.targets, ...host.targets], output, builds);
-    await native.execute();
-    await host.execute();
+    // The build is complete. Each runner owns a separate output directory.
+    const results = await Promise.allSettled([native.execute(), host.execute()]);
+    const failures = results.filter(r => r.status === 'rejected').map(r => r.reason);
+    if (failures.length) throw new AggregateError(failures, 'Native or host unit failure');
 } finally {
     const combined = key => [...native.timings[key] ?? [], ...host.timings[key] ?? []];
     writeJson(path.join(output, 'timings.json'), {
