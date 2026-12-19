@@ -1,12 +1,13 @@
-# WOW window refresh and publication efficiency
+# M0 T503 closure
 
-Queued by owner direction after the SoftPC performance candidate. Only
-[Current](../states/CURRENT.md) can admit work. Use the [SOL measurements and
-replay archive](../etc/evidence/wow-window-refresh-prestudy.md) as the starting
-point. The target is lower redundant work across WOW applications, including
-small, proven simplifications with no perceptible latency improvement.
+[Results and decisions](../etc/evidence/t503-window-refresh.md), a6f3132b2, Large t503s1a.
+Package 9F2BDCF3-471D-4F34-9D1E-365F5ABAECE0. One window-info sample per capture and three steady
+allocations per attempt. The full callback boundary remains necessary.
+Neither capture-count target was met. No uniform latency gain was observed.
 
-## Ownership and baseline
+## Historical plan
+
+### Ownership and baseline
 
 Apply the [WOW minimum-diff review](../etc/operations/wow32-queue-minimal-diff-admission-governance.md)
 and [source policy](../etc/operations/policy/source-policy.md) at admission.
@@ -20,7 +21,7 @@ conversion in compat. Keep one execution owner and one existing binding and
 retirement model. No extra queue, timer, background sampler, global window
 registry, per-application exceptions or deferred repaint policy.
 
-## Work in dependency order
+### Work in dependency order
 
 Paths below are under `src/compat`. The identifiers preserve the eleven
 pre-study findings. They do not allocate active work.
@@ -39,7 +40,7 @@ pre-study findings. They do not allocate active work.
 | P10 | `wow_window_client_state_bindings.c`, `wow_window_client_capture_name_buffer`. Avoid reading unrelated titles at every publication. | Cover independent text changes, empty and long titles, replacement while borrowed and retirement. Keep allocation and release outside callback-free commits as required. |
 | P11 | `wow_user_object_bindings.c`, `refresh_graph`. Avoid repeated scans through `objects->last_handle` where existing live bindings suffice. | Compare equal live populations after different handle high-water marks. Include partially created and retiring windows. |
 
-## Verification and decision
+### Verification and decision
 
 1. Establish a fresh baseline. Split opening, first complete paint, stationary
    observation, close and parent recovery. Report first and subsequent opens

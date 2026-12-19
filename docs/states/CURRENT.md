@@ -2,30 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T503 S1** - WOW window refresh and publication efficiency.
+**Active: M0 T504 S1** - Mirror difference necessity and removal.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T503 S1, Ordinary. |
-| Admission And Approval | Owner delegated continuous execution and review. |
-| Candidate Proposal | [Refresh](../proposals/proposal-wow-window-refresh-001.md). |
-| Original Owner Request | Continue queued work with preserved host closure and all working features. |
-| Objective | Re-evaluate P1–P11, reduce duplicate captures, publication and allocation work. |
-| Non-goals | No new queue, window registry, timer, private protocol or mirror edits. |
-| Reference Baseline | 801d2add7, t502s1a. |
-| Files And ABI Surface | Compat window capture, page domain, USER bindings, fixtures, diagnostic projections. Preserve ABI. |
-| Applicable Rules | WOW minimum-diff governance, source policy, layer-selected delivery. |
-| Verification | Paired real SOL, WINMINE, callback and lifetime fixtures, scoped Large. |
-| Expected Markers | Correct controls, text, parent recovery, stale and destroyed identities rejected. |
-| Asset Needs | Existing WOW apps on isolated physical packages and private desktop. |
-| Reporting Requirements | Reconcile all findings, call counts, CPU, wall, allocation, high-water and source costs. |
-| Stop Conditions | Reject semantic regressions, changes to guest or mirror, moved complexity. |
-| Exit Criteria | Verified reductions with concrete evidence for retained work. |
-| Similar-Issue Sweep | Relations, class identity, titles, menu callbacks, teardown, idle publication. |
+| Identifier Mode | M0 T504 S1, Ordinary. |
+| Admission And Approval | Owner delegated continuous execution, review and delivery. |
+| Candidate Proposal | [Mirror review](../proposals/proposal-mirror-diff-necessity-001.md). |
+| Original Owner Request | Complete the queue, preserve host closure and all supported functions. |
+| Objective | Account for every effective mirror change and minimize proven production dependencies. |
+| Non-goals | No new host mirror differences, replacement interfaces, displaced costs or guest edits. |
+| Reference Baseline | a6f3132b2, t503s1a. |
+| Files And ABI Surface | C1, C2, template inputs, audit tools and associated build and test boundaries. Preserve ABI. |
+| Applicable Rules | Protected source approval, source policy, layered delivery, L1 through L5. |
+| Verification | Reproducible census, focused production-boundary cases and applicable Large. |
+| Expected Markers | Pinned sources, caller and necessity coverage, no unaccounted changes. |
+| Asset Needs | Existing approved sources and release fixtures. |
+| Reporting Requirements | Opening and closing points, lines, physical and conversion costs separately. |
+| Stop Conditions | Reject displaced edits and unsupported mirror changes. |
+| Exit Criteria | Reconciled inventory, minimized justified changes, regressions passed. |
+| Similar-Issue Sweep | ABI headers, generated inputs, WOW, device and adjacent adapter ownership. |
 
-[Measurements and decisions](../etc/evidence/t503-window-refresh.md).
+## T503 Closure Record
+
+[Closure](../history/m0-t503-closure.md).
 
 ## T502 Closure Record
 
@@ -159,6 +161,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol68, CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
+9F2BDCF3-471D-4F34-9D1E-365F5ABAECE0 ([T503 closure](../history/m0-t503-closure.md)).
+Previous T502 package was
 81475331-FA10-4FCB-862B-81B536C3C140 ([T502 closure](../history/m0-t502-closure.md)).
 Previous T501 package was
 F250E963-AB50-4AB7-A9D6-DABDB877EEF2 ([T501 closure](../history/m0-t501-closure.md)).

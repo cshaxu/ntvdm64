@@ -1,6 +1,6 @@
 # T503 WOW window publication review
 
-[Plan](../../proposals/proposal-wow-window-refresh-001.md) and
+[Plan](../../history/m0-t503-closure.md#historical-plan) and
 [pre-study](wow-window-refresh-prestudy.md). Admission af239b89d,
 release 801d2add7. SHA256 of the installed and released WOW32.DLL
 827C22083E28AC2DB8B784336859CEA4DA936238CA71A39C0A234C9CCD4E28A6.
