@@ -11,7 +11,7 @@ string(REGEX MATCH "extern unsigned char __stdcall W32DllInitialize[^;]*;" decla
 if(NOT declaration)
   message(FATAL_ERROR "Current entry-point BOOLEAN declaration changed")
 endif()
-set(preamble "${declaration}\nvoid __stdcall wow_registry_binding_shutdown(void);\nvoid __stdcall wow_bitmap_bindings_shutdown(void);\nint __stdcall DllMain(void *instance, unsigned long reason, void *reserved)\n{\n    int result;\n")
+set(preamble "${declaration}\nvoid __stdcall wow_registry_binding_shutdown(void);\nint __stdcall DllMain(void *instance, unsigned long reason, void *reserved)\n{\n    int result;\n")
 ntvdm_source_projection(wow-entry-abi.c "${bridge}" "    result = W32DllInitialize(instance, reason, reserved);" "" "${preamble}" TRUE)
 fixture(wow-entry-boolean CL test/wow32-dll/wow_dll_entry_boolean_fixture.c "${CMAKE_BINARY_DIR}/wow-entry-abi.c")
 set_property(TARGET wow-entry-boolean_objects PROPERTY COMPILE_OPTIONS /nologo /MT /W4)

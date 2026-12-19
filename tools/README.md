@@ -94,9 +94,11 @@ produce a resumable delivery receipt. No observer paths are needed.
 
 The host unit lane includes the XP subset matcher, pinned declaration
 checks and synthetic library boundary cases. Use the Medium selection
-`"library-boundary,wow-controls"` for real production build dependencies
-and the x86 WOW control fixtures. Unscoped Large includes both. The latter records
-each executable's exit and SHA-256 in `Full/wow-controls/result.json`.
+`"library-boundary,wow-controls,wow-bitmap"` for real production build dependencies,
+x86 WOW control fixtures and the native bitmap thunk. Unscoped Large includes all three.
+`Full/wow-controls/result.json` records each executable's exit and SHA-256.
+`Full/wow-bitmap/binding-run.txt` records the GDI pixel checks. The bitmap
+failure case runs separately in the unit lane.
 Research-only fixture switches stay opt-in.
 
 Check `build/delivery-ID/` for inputs, package, backup, times.txt, Full results

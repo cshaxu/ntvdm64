@@ -1,7 +1,7 @@
 #include "wow_bitmap_bindings.h"
 HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
 #include <stdio.h>
-static unsigned fail_at, locks, screen_acquired, screen_released;
+static unsigned fail_at, screen_acquired, screen_released;
 static unsigned conversions, conversion_errors;
 HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE module, LPCSTR name, LPBYTE bytes, DWORD count)
 {
@@ -10,12 +10,6 @@ HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE module, LPCSTR name, LPBYTE bytes, DWORD
     if (bytes && !wow_bitmap_current) ++conversion_errors;
     if (fail_at == 4) RaiseException(0xe0447001u, 0, 0, NULL);
     return (HBITMAP)7;
-}
-static BOOL WINAPI test_initialize(LPCRITICAL_SECTION lock, DWORD spin, DWORD flags)
-{
-    ++locks;
-    if (fail_at == 1) return FALSE;
-    return InitializeCriticalSectionEx(lock, spin, flags);
 }
 static HDC WINAPI test_get_dc(HWND window)
 {
@@ -35,7 +29,6 @@ static HDC WINAPI test_compatible_dc(HDC dc)
 {
     return fail_at == 3 ? NULL : CreateCompatibleDC(dc);
 }
-#define InitializeCriticalSectionEx test_initialize
 #define GetDC test_get_dc
 #define ReleaseDC test_release_dc
 #define CreateCompatibleDC test_compatible_dc
@@ -49,10 +42,7 @@ int __cdecl main(void)
     CHECK(wow_bitmap_bind_provider(WOWLoadBitmapA));
     CHECK(wow_bitmap_bind_provider(WOWLoadBitmapA));
     CHECK(!wow_bitmap_bindings_enter(NULL));
-    fail_at = 1;
-    CHECK(!wow_bitmap_bindings_enter(&failed) && !wow_bitmap_current);
-    fail_at = 0;
-    CHECK(wow_bitmap_bindings_enter(&outer) && locks == 2);
+    CHECK(wow_bitmap_bindings_enter(&outer));
     for (i = 2; i <= 3; ++i) {
         BYTE resource = 0;
         unsigned calls = conversions;
@@ -73,7 +63,7 @@ int __cdecl main(void)
     CHECK(!wow_bitmap_current && screen_acquired == screen_released);
     CHECK(!conversion_errors && conversions == 2);
     /* The original converter can unwind. Its caller must restore TLS and
-     * release the DC/critical-section even when no HBITMAP is returned. */
+     * release the DC even when no HBITMAP is returned. */
     {
         BYTE resource = 0;
         BOOL caught = FALSE;
@@ -92,9 +82,7 @@ int __cdecl main(void)
         CHECK(!wow_bitmap_current && screen_acquired == screen_released);
         CHECK(!conversion_errors && conversions == 4);
     }
-    wow_bitmap_bindings_shutdown();
-    wow_bitmap_bindings_shutdown();
-    printf("WOW_BITMAP_BINDING_FAILURE_OK locks=%u screen=%u/%u\n",
-        locks, screen_acquired, screen_released);
+    printf("WOW_BITMAP_BINDING_FAILURE_OK screen=%u/%u\n",
+        screen_acquired, screen_released);
     return 0;
 }

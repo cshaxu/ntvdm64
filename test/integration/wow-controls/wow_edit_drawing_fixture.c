@@ -1,26 +1,24 @@
 #include "edit-drawing/precomp.h"
 #include <stdio.h>
+#include <string.h>
 
-/* Supplemental original geometry/dispatch witness, not raster/guest proof.
+/* DrawFrame uses a capture boundary. DrawPushButton uses a real DC.
  * Original draw.c uses /Gz, as does the original EDIT provider. */
 HBRUSH ahbrSystem[COLOR_MAX], ghbrGray;
 int drawing_fixture_CXBORDER = 2, drawing_fixture_CYBORDER = 3;
 static POLYPATBLT captured[4];
 static DWORD operation;
-static HBRUSH filled;
 static unsigned calls, failures;
 static HDC expected_dc = (HDC)(ULONG_PTR)7;
-static BOOL poly_result;
 #define CHECK(x) do { if (!(x)) { ++failures; printf("FAIL line %d\n", __LINE__); } } while (0)
 
 BOOL WINAPI drawing_fixture_poly(HDC dc, DWORD rop, PPOLYPATBLT data,
     DWORD count, DWORD mode)
 {
-    CHECK(dc == expected_dc && (count == 4 || count == 1) && mode == PPB_BRUSH);
-    if (count == 1) filled = data[0].BrClr.hbr;
+    CHECK(dc == expected_dc && count == 4 && mode == PPB_BRUSH);
     if (count == 4) CopyMemory(captured, data, sizeof(captured));
     operation = rop; ++calls;
-    return poly_result; /* DrawFrame ignores it; XP ClientFrame returns it. */
+    return FALSE; /* DrawFrame reports success even when the blit fails. */
 }
 
 static void rectangle(unsigned index, int x, int y, int cx, int cy, HBRUSH brush)
@@ -33,114 +31,109 @@ static void rectangle(unsigned index, int x, int y, int cx, int cy, HBRUSH brush
 struct drawing_display drawing_display = {32};
 COLORREF drawing_colors[COLOR_MAX];
 
-static COLORREF background = 0x1234, foreground = 0x5678;
-static unsigned color_changes;
-COLORREF WINAPI drawing_back(HDC dc, COLORREF value)
-{
-    COLORREF old = background; (void)dc;
-    background = value; ++color_changes; return old;
-}
-COLORREF WINAPI drawing_fore(HDC dc, COLORREF value)
-{
-    COLORREF old = foreground; (void)dc;
-    foreground = value; ++color_changes; return old;
-}
+/* Exercise the original state selection with USER32 leaves on a real DIB.
+ * The expected border uses the native flags for each case. The expected
+ * interior uses a selected brush and PATCOPY independently of FillRect. */
 static void push_button_contract(void)
 {
-    RECT rect = {0, 0, 100, 40};
-    ahbrSystem[COLOR_3DFACE] = (HBRUSH)(ULONG_PTR)0x120;
-    ahbrSystem[COLOR_3DHILIGHT] = (HBRUSH)(ULONG_PTR)0x121;
-    drawing_colors[COLOR_3DHILIGHT] = RGB(230,230,230);
-    DrawPushButton(expected_dc, &rect, 0, BF_SOFT);
-    CHECK(operation == PATCOPY);
-    rectangle(0, 96, 3, 2, 34, ahbrSystem[COLOR_3DSHADOW]);
-    CHECK(filled == ahbrSystem[COLOR_3DFACE] && rect.left == 0);
-    DrawPushButton(expected_dc, &rect, DFCS_CHECKED, BF_ADJUST);
-    CHECK(rect.left == 4 && rect.right == 96 && rect.top == 6 && rect.bottom == 34);
-    CHECK(filled == ahbrSystem[COLOR_3DHILIGHT] && !color_changes);
-    drawing_display.BitCount = 4;
-    DrawPushButton(expected_dc, &rect, DFCS_CHECKED, 0);
-    CHECK(filled == ghbrGray && color_changes == 4);
-    CHECK(background == 0x1234 && foreground == 0x5678);
-    drawing_display.BitCount = 32;
-    drawing_colors[COLOR_3DHILIGHT] = RGB(255,255,255);
-    DrawPushButton(expected_dc, &rect, DFCS_CHECKED, 0);
-    CHECK(filled == ghbrGray && color_changes == 8);
-    CHECK(background == 0x1234 && foreground == 0x5678);
-    DrawPushButton(expected_dc, &rect, DFCS_PUSHED, 0);
-    CHECK(filled == ahbrSystem[COLOR_3DFACE]);
-}
-static void recovered_rectangle_contract(void)
-{
-    RECT rect = {1, 2, 11, 22};
+    static const struct {
+        UINT state, flags, depth, edge, style;
+        COLORREF highlight;
+        int fill;
+    } cases[] = {
+        {0, BF_SOFT, 32, EDGE_RAISED, BF_SOFT, 0, COLOR_3DFACE},
+        {DFCS_PUSHED, BF_FLAT, 32, EDGE_SUNKEN, BF_FLAT, 0, COLOR_3DFACE},
+        {DFCS_INACTIVE, BF_ADJUST, 32, EDGE_RAISED, 0, 0, COLOR_3DFACE},
+        {DFCS_CHECKED, BF_ADJUST, 32, EDGE_SUNKEN, 0, 0, COLOR_3DHILIGHT},
+        {DFCS_CHECKED, BF_SOFT, 32, EDGE_SUNKEN, BF_SOFT, RGB(255,255,255), -1},
+        {DFCS_CHECKED, 0, 4, EDGE_SUNKEN, 0, RGB(11,22,33), -1},
+        {DFCS_CHECKED | DFCS_PUSHED, BF_MONO | BF_FLAT | BF_ADJUST,
+            1, EDGE_SUNKEN, BF_MONO | BF_FLAT, RGB(23,45,67), -1}
+    };
+    enum { width = 64, height = 40 };
+    DWORD expected[width * height], *bits = NULL;
+    BITMAPINFO info = {0};
     HDC dc;
     HBITMAP bitmap, old;
-    unsigned before = calls;
-    ahbrSystem[COLOR_WINDOW] = (HBRUSH)(ULONG_PTR)0x140;
-    poly_result = TRUE;
-    CHECK(FillRect(expected_dc, &rect, (HBRUSH)(ULONG_PTR)(COLOR_WINDOW + 1)));
-    CHECK(calls == before + 1 && filled == ahbrSystem[COLOR_WINDOW]);
-    poly_result = FALSE;
-    CHECK(!FillRect(expected_dc, &rect, (HBRUSH)(ULONG_PTR)0x150));
-    CHECK(filled == (HBRUSH)(ULONG_PTR)0x150);
+    HBRUSH previous;
+    RECT input = {2, 2, 54, 34}, inner, actual;
+    POINT origin;
+    unsigned i;
+    DWORD objects;
+
+    if (!wow_edit_drawing_ready()) { CHECK(FALSE); return; }
+    ghbrGray = wow_edit_gray_brush;
+    ahbrSystem[COLOR_3DFACE] = wow_edit_system_brushes[COLOR_3DFACE];
+    ahbrSystem[COLOR_3DHILIGHT] = wow_edit_system_brushes[COLOR_3DHILIGHT];
+    drawing_colors[COLOR_3DFACE] = RGB(91,102,113);
+    objects = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
     dc = CreateCompatibleDC(NULL);
-    bitmap = CreateBitmap(2, 2, 1, 1, NULL);
-    CHECK(dc && bitmap);
-    if (dc && bitmap) {
-        old = (HBITMAP)SelectObject(dc, bitmap);
-        SetRect(&rect, 0, 0, 2, 2);
-        CHECK(PatBlt(dc, 0, 0, 2, 2, BLACKNESS));
-        CHECK(InvertRect(dc, &rect));
-        CHECK(GetPixel(dc, 0, 0) == RGB(255,255,255));
-        CHECK(InvertRect(dc, &rect));
-        CHECK(GetPixel(dc, 0, 0) == RGB(0,0,0));
-        SelectObject(dc, old);
+    CHECK(dc != NULL);
+    if (!dc) return;
+    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    info.bmiHeader.biWidth = width;
+    info.bmiHeader.biHeight = -height;
+    info.bmiHeader.biPlanes = 1;
+    info.bmiHeader.biBitCount = 32;
+    bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, (void **)&bits, NULL, 0);
+    CHECK(bitmap != NULL);
+    if (!bitmap) { DeleteDC(dc); return; }
+    old = SelectObject(dc, bitmap);
+    CHECK(old != NULL);
+    CHECK(SetViewportOrgEx(dc, 3, 1, NULL));
+    CHECK(SetBrushOrgEx(dc, 1, 2, NULL));
+    CHECK(IntersectClipRect(dc, 4, 0, 60, 37) != ERROR);
+    SetRect(&actual, 4, 0, 60, 37);
+    CHECK(GetClipBox(dc, &inner) == SIMPLEREGION && EqualRect(&inner, &actual));
+    for (i = 0; i < ARRAYSIZE(cases); ++i) {
+        int fill = cases[i].fill;
+        drawing_display.BitCount = cases[i].depth;
+        drawing_colors[COLOR_3DHILIGHT] = cases[i].highlight;
+        inner = actual = input;
+        CHECK(GdiFlush());
+        ZeroMemory(bits, sizeof(expected));
+        CHECK(DrawEdge(dc, &inner, cases[i].edge, BF_ADJUST | BF_RECT | cases[i].style));
+        CHECK(inner.left > input.left && inner.top > input.top && !IsRectEmpty(&inner));
+        SetBkColor(dc, cases[i].highlight);
+        SetTextColor(dc, drawing_colors[COLOR_3DFACE]);
+        previous = SelectObject(dc, fill < 0 ? ghbrGray : ahbrSystem[fill]);
+        CHECK(previous != NULL);
+        CHECK(PatBlt(dc, inner.left, inner.top, inner.right - inner.left,
+            inner.bottom - inner.top, PATCOPY));
+        CHECK(SelectObject(dc, previous) != NULL);
+        CHECK(GdiFlush());
+        CopyMemory(expected, bits, sizeof(expected));
+        ZeroMemory(bits, sizeof(expected));
+        SetBkColor(dc, 0x1234);
+        SetTextColor(dc, 0x5678);
+        DrawPushButton(dc, &actual, cases[i].state, cases[i].flags);
+        CHECK(GdiFlush());
+        CHECK(!memcmp(bits, expected, sizeof(expected)));
+        CHECK(EqualRect(&actual, (cases[i].flags & BF_ADJUST) ? &inner : &input));
+        CHECK(GetBkColor(dc) == 0x1234 && GetTextColor(dc) == 0x5678);
+        CHECK(GetCurrentObject(dc, OBJ_BRUSH) == previous);
+        CHECK(GetBrushOrgEx(dc, &origin) && origin.x == 1 && origin.y == 2);
     }
-    if (bitmap) DeleteObject(bitmap);
-    if (dc) DeleteDC(dc);
-}
-static void mapping_sign_contract(void)
-{
-    HDC dc = CreateCompatibleDC(NULL);
-    POINT sign = {0};
-    CHECK(dc != NULL);
-    if (!dc) return;
-    CHECK(GetSignFromMappingMode(dc, &sign));
-    CHECK(sign.x == 1 && sign.y == 1);
-    CHECK(SetMapMode(dc, MM_ANISOTROPIC) != 0);
-    CHECK(SetWindowExtEx(dc, 10, 10, NULL));
-    CHECK(SetViewportExtEx(dc, -20, 30, NULL));
-    CHECK(GetSignFromMappingMode(dc, &sign));
-    CHECK(sign.x == -1 && sign.y == 1);
-    CHECK(SetViewportExtEx(dc, 20, -30, NULL));
-    CHECK(GetSignFromMappingMode(dc, &sign));
-    CHECK(sign.x == 1 && sign.y == -1);
+    SetRect(&actual, 8, 8, 9, 9);
+    inner = actual;
+    DrawEdge(dc, &inner, EDGE_RAISED, BF_RECT | BF_ADJUST);
+    DrawPushButton(dc, &actual, 0, BF_ADJUST);
+    CHECK(EqualRect(&actual, &inner));
+    CHECK(SelectClipRgn(dc, NULL) == SIMPLEREGION);
+    CHECK(SetMapMode(dc, MM_ANISOTROPIC));
+    CHECK(SetWindowExtEx(dc, 1, 1, NULL));
+    CHECK(SetViewportExtEx(dc, -1, 1, NULL));
+    CHECK(SetViewportOrgEx(dc, width, 0, NULL));
+    CHECK(FillRect(dc, &input, (HBRUSH)(ULONG_PTR)(COLOR_WINDOW + 1)));
+    CHECK(GetPixel(dc, 20, 10) == GetSysColor(COLOR_WINDOW));
+    CHECK(InvertRect(dc, &input));
+    CHECK(GetPixel(dc, 20, 10) == (GetSysColor(COLOR_WINDOW) ^ 0xffffff));
+    CHECK(InvertRect(dc, &input));
+    CHECK(GetPixel(dc, 20, 10) == GetSysColor(COLOR_WINDOW));
+    CHECK(SelectObject(dc, old) == bitmap);
+    CHECK(DeleteObject(bitmap));
     CHECK(DeleteDC(dc));
-    CHECK(!GetSignFromMappingMode(NULL, &sign));
-}
-static void client_frame_contract(void)
-{
-    HDC dc = CreateCompatibleDC(NULL);
-    RECT rect = {10, 20, 110, 90};
-    HBRUSH brush = (HBRUSH)(ULONG_PTR)11;
-    unsigned before = calls;
-    CHECK(dc != NULL);
-    if (!dc) return;
-    expected_dc = dc;
-    poly_result = TRUE;
-    CHECK(ClientFrame(dc, &rect, brush, PATCOPY, 2, 3));
-    CHECK(calls == before + 1);
-    rectangle(0, 10, 20, 100, 3, brush);
-    rectangle(1, 10, 87, 100, 3, brush);
-    rectangle(2, 10, 23, 2, 64, brush);
-    rectangle(3, 108, 23, 2, 64, brush);
-    poly_result = FALSE;
-    CHECK(!ClientFrame(dc, &rect, brush, PATCOPY, 2, 3));
-    CHECK(calls == before + 2);
-    CHECK(!ClientFrame(NULL, &rect, brush, PATCOPY, 2, 3));
-    CHECK(calls == before + 2);
-    CHECK(DeleteDC(dc));
-    expected_dc = (HDC)(ULONG_PTR)7;
+    CHECK(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) == objects);
 }
 int __cdecl main(void)
 {
@@ -172,9 +165,6 @@ int __cdecl main(void)
     rectangle(0, 10, 20, 2, 67, ahbrSystem[COLOR_MENUBAR]);
     CHECK((DF_GRAY >> 3) == COLOR_MAX);
     push_button_contract();
-    recovered_rectangle_contract();
-    mapping_sign_contract();
-    client_frame_contract();
     printf("original_edit_drawing_failures=%u\n", failures);
     return failures != 0;
 }

@@ -1745,17 +1745,13 @@ cleanup. See the S40 USER evidence for source/test identities and limitations.
 
 ### S40 finite USER bitmap owner
 
-OPENNT-HOST-035 retains original `windows/core/ntuser/client/cldib.c`
-scaling code, replacing only its precompiled-header dependency with the
-consuming bitmap binding. Source SHA-256:
-`E16FB36805F44767B45B597510A6C08D1DBC47271783E5D1F8F09273C0F782FB`.
-It supplies clres.c's SmartStretchDIBits/ScaleDIB closure using public GDI
-and local allocation; it is not a USER server import. Original ChangeDibColors
-is also retained in clres.c, with original usercli.h stretch/color macros
-bound to public GDI/GetSysColor. The bitmap owners and bounded DC environment
-now enter the WOW32 link. Generic stretch/color-flag acceptance is
-not implied by the fixed-argument WOW bitmap regression.
-
+T501 S10 retires OPENNT-HOST-035. The only WOW bitmap data caller
+requests the source dimensions. Scaling, reverse conversion, optional
+color remapping and the internal icon scorer had no product consumer.
+CopyDibHdr copies only actual color entries with the header. There is no
+transparent-pixel or forced monochrome conversion consumer needing more.
+USER32 supplies FillRect and DrawEdge for DrawPushButton. DrawFrame
+retains the original border raster operations.
 
 OPENNT-HOST-033 selects original `windows/core/ntuser/client/clres.c`
 bitmap conversion functions and constants/old-header structure as a subset.

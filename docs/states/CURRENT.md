@@ -9,20 +9,20 @@
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S10, Ordinary. |
-| Admission And Approval | Owner admitted parallel P1 audit only. |
+| Admission And Approval | Owner requests exhaustive S10 cleanup, P2-P6. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Recheck pre-study and propose Windows reuse. |
+| Original Owner Request | Remove unused providers and close coverage gaps. |
 | Objective | Separate host drawing from Win16 resource semantics. |
-| Non-goals | No product edits, builds or control rewrite. |
+| Non-goals | No control rewrite or guest edits. |
 | Reference Baseline | c4d869573, t501s9p6a. |
 | Files And ABI Surface | WOW32 bitmap slot, C1 ntuser, Compat and fixtures. |
 | Applicable Rules | T501 limits and repository rules. |
-| Verification | Static callers, maps, package and receipt inspection. |
-| Expected Markers | [P1 findings and plan](../etc/evidence/t501-s10.md). |
+| Verification | t501s10p6b Large 41/41, 830 runs. Await owner review. |
+| Expected Markers | [P1-P6 evidence](../etc/evidence/t501-s10.md). |
 | Asset Needs | Existing S9 outputs. |
 | Reporting Requirements | XP differences and physical sizes. |
-| Stop Conditions | Await owner approval before implementation. |
-| Exit Criteria | Reviewed provider and retention decisions. |
+| Stop Conditions | Regression or T501 adaptation limit. |
+| Exit Criteria | All candidates disposed, layer-aware Large. |
 | Similar-Issue Sweep | Both CPUs, generated and test-only consumers. |
 
 ## S9 Closure Record

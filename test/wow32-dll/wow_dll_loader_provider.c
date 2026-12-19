@@ -1,7 +1,7 @@
 /* Controlled provider for the current return/cleanup bridge projection. */
 #include <windows.h>
 
-static HANDLE bitmap_event, registry_event;
+static HANDLE registry_event;
 
 static unsigned char __stdcall provider_result(unsigned long reason)
 {
@@ -22,11 +22,9 @@ __declspec(naked) BOOLEAN __stdcall W32DllInitialize(void *instance,
     }
 }
 
-__declspec(dllexport) void __stdcall test_set_events(HANDLE bitmap, HANDLE registry)
+__declspec(dllexport) void __stdcall test_set_event(HANDLE registry)
 {
-    bitmap_event = bitmap;
     registry_event = registry;
 }
 
-void __stdcall wow_bitmap_bindings_shutdown(void) { if (bitmap_event) SetEvent(bitmap_event); }
 void __stdcall wow_registry_binding_shutdown(void) { if (registry_event) SetEvent(registry_event); }

@@ -218,7 +218,7 @@ add_custom_target(original-string-boundaries DEPENDS "${CMAKE_BINARY_DIR}/bin/wo
 add_dependencies(original-string-boundaries original-large-string-unit)
 control_link(wow_mnemonic_drawing_fixture.exe "imm32.lib /OPT:REF" mnemonic_fixture mnemonic_body string_prefix mnemonic_default text_context navigation_native native_controls native_failure native_environment)
 add_custom_target(original-mnemonic-drawing-boundaries DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_mnemonic_drawing_fixture.exe")
-control_link(wow_button_drawing_fixture.exe "" push_fixture push_owner push_rect)
+control_link(wow_button_drawing_fixture.exe "" push_fixture push_owner push_rect state_drawing_brushes)
 add_custom_target(original-button-drawing-boundaries DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_button_drawing_fixture.exe")
 control_link(wow_button_resources_fixture.exe "" button_resources_fixture button_resources_body button_images)
 add_custom_target(original-button-resource-boundaries DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_button_resources_fixture.exe")

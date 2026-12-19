@@ -412,6 +412,9 @@ async function runIndependentControlGates(gate) {
             { stdout: report('library-boundary.txt') }));
         await gate('wow-controls', () => node('test/integration/observation/verify-wow-control-boundaries.mjs',
             ['--evidence-root', report('wow-controls')], { stdout: report('wow-controls.txt'), timeout: 900000 }));
+        await gate('wow-bitmap', () => node('test/support/unit/verify-native-contracts.mjs',
+            ['--suite', 'wow-bitmap', '--only', 'binding-run', '--output-root', report('wow-bitmap')],
+            { stdout: report('wow-bitmap.txt'), timeout: 420000 }));
     }
     await gate('native-monitor', () => node(integration + 'verify-native-monitor.mjs', [
         ...sourceArgs, '--log-prefix', 'ntmon', '--log-root', report('native-monitor'), '--mode', 'console',

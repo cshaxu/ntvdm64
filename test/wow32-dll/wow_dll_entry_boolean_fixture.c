@@ -23,7 +23,6 @@ __declspec(naked) BOOLEAN __stdcall W32DllInitialize(
     }
 }
 
-void __stdcall wow_bitmap_bindings_shutdown(void) { ++cleanups; }
 void __stdcall wow_registry_binding_shutdown(void) { ++cleanups; }
 
 int main(void)
@@ -36,12 +35,12 @@ int main(void)
     thread_false = DllMain(0,2,0);
     detach_false = DllMain(0,0,0);
     /* Process termination must not run explicit-unload provider cleanup. */
-    if (DllMain(0,0,(void *)1) != detach_false || cleanups != 2) return 5;
-    if (DllMain(0,3,0) != thread_false || cleanups != 2) return 6;
+    if (DllMain(0,0,(void *)1) != detach_false || cleanups != 1) return 5;
+    if (DllMain(0,3,0) != thread_false || cleanups != 1) return 6;
     printf("attach=%08lx false_attach=%08lx thread_false=%08lx detach_false=%08lx cleanups=%u\n",
            (unsigned long)attach,(unsigned long)attach_false,(unsigned long)thread_false,
            (unsigned long)detach_false,cleanups);
-    if (!attach || cleanups != 2) return 2;
+    if (!attach || cleanups != 1) return 2;
 #ifdef EXPECT_LEGACY_WIDE_RETURN
     if (attach_false != (int)UINT32_C(0xa55a0000) ||
         thread_false != (int)UINT32_C(0xa55a0000) ||

@@ -492,15 +492,12 @@ not yet been connected, so this is not a working WOW window provider.
 ## Bitmap environment binding (S40)
 
 ADAPTER-WOW-025 supplies the finite USER client environment for original
-opennt-host `clres.c`/`cldib.c`: per-invocation compatible DC and screen
-capabilities, original heap/macro shapes, and a shared recursive lock for
-the original scaling scratch arrays. A thread-local binding is pushed and
-restored at explicit enter/leave; no native pointer enters guest state.
-`wow_bitmap_bindings_shutdown` is terminal teardown after every call has
-returned, not a reset/restart API. Native isolated tests verify nested calls
-and zero retained GDI objects, including four-thread and initialization-failure
-tests. It is selected in the WOW32 provider graph; normal DLL detach calls
-terminal shutdown after original W32DllInitialize. Actual DLL unload testing,
+non-mvdm `clres.c`: per-invocation compatible DC and screen
+capabilities and the original heap/macro shapes. The one-bit template is
+local. Thread-local state is restored on return or unwind.
+Native isolated tests verify nested calls
+and zero retained GDI objects, including four-thread and DC failure
+tests. It is selected in the WOW32 provider graph; no bitmap teardown is needed. Actual DLL unload testing,
 full resource leases and guest/output-table integration remain required. It owns no DIB
 parser, color mapping or scaling algorithm. `wow_bitmap_load` retains the
 original four-argument bitmap output-slot ABI and supplies that environment

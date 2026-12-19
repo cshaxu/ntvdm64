@@ -33,11 +33,12 @@ export async function runSelectedFixtures(group = 'All', buildRoot = path.join(r
     for (const name of cases) {
         const output = path.join(root, name);
         const native = Object.hasOwn(contracts, name);
-        const entry = native ? 'verify-native-contracts.mjs' : 'verify-wow-task-lifecycle.mjs';
+        const entry = native ? 'test/support/unit/verify-native-contracts.mjs'
+            : 'test/integration/observation/verify-wow-task-lifecycle.mjs';
         const args = native ? [...contracts[name], '--output-root', output]
             : [...(overrides[name] ?? ['--case', name]), '--build-root', output];
         try {
-            const result = await runOwned(process.execPath, [path.join(repo, 'test/integration/observation', entry), ...args], {
+            const result = await runOwned(process.execPath, [path.join(repo, entry), ...args], {
                 stdout: output + '.stdout.txt', stderr: output + '.stderr.txt', timeout: 420000
             });
             assert.equal(result.exit, 0, 'Nonzero fixture exit: ' + name);

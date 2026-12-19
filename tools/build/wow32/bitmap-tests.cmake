@@ -10,9 +10,9 @@ wow_unit(bitmap_thunk_integration
 set_property(TARGET bitmap_thunk_integration PROPERTY EXCLUDE_FROM_ALL TRUE)
 set(resource_source "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clres.c")
 ntvdm_source_projection("bitmap-original-prefix.inc" "${resource_source}"
-  "#include \"precomp.h\"" "/***************************************************************************\\\n* SplFindResource" "" TRUE)
+  "#include \"precomp.h\"" "/***********************************************************************\\\n* WowGetModuleFileName" "" TRUE)
 ntvdm_source_projection("bitmap-original-screen.inc" "${resource_source}"
-  "HBITMAP Convert1BppToMonoBitmap(" "/***************************************************************************\\\n* LoadBitmapA" "" TRUE)
+  "HBITMAP Convert1BppToMonoBitmap(" "/***************************************************************************\\\n* LoadImageA" "" TRUE)
 ntvdm_source_projection("bitmap-original.c" "${resource_source}"
   "HBITMAP BitmapFromDIB(" ""
   "#include \"bitmap-original-prefix.inc\"\n#include \"bitmap-original-screen.inc\"\n" TRUE)
@@ -36,7 +36,7 @@ foreach(kind IN ITEMS binding binding_failure)
   set(providers bitmap_${kind})
   if(kind STREQUAL "binding")
     list(APPEND providers bitmap_thunk_integration bitmap_resource bitmap_resource_owner obj_compat_wow_bitmap_bindings_obj
-      obj_opennt-user_cldib_obj obj_adapter-win32_chartran_obj obj_compat_ntuser_rtl_compat_obj)
+      obj_adapter-win32_chartran_obj obj_compat_ntuser_rtl_compat_obj)
   endif()
   set(objects)
   foreach(provider IN LISTS providers)

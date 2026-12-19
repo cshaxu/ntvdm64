@@ -254,15 +254,7 @@ PTHREADINFO PtiCurrent(VOID);
 /*
  * Bitmap related macroes.
  */
-#define SetBestStretchMode(hdc, planes, bpp) \
-    SetStretchBltMode(hdc, (((planes) * (bpp)) == 1 ? BLACKONWHITE : COLORONCOLOR))
-
-#define BitmapSize(cx, cy, planes, bits) \
-        (BitmapWidth(cx, bits) * (cy) * (planes))
-
 #define BitmapWidth(cx, bpp)  (((((cx)*(bpp)) + 31) & ~31) >> 3)
-
-#define RGBX(rgb)  RGB(GetBValue(rgb), GetGValue(rgb), GetRValue(rgb))
 
 /*
  * Typedefs used for capturing string arguments to be passed
@@ -923,7 +915,6 @@ void ECUpdateFormat(PED ped, DWORD dwStyle, DWORD dwExStyle);
 
 #ifndef _USERK_
 int  LoadStringOrError(HANDLE, UINT, LPTSTR, int, WORD);
-int  RtlGetIdFromDirectory(PBYTE, BOOL, int, int, DWORD, PDWORD);
 BOOL RtlCaptureAnsiString(PIN_STRING, LPCSTR, BOOL);
 BOOL RtlCaptureLargeAnsiString(PLARGE_IN_STRING, LPCSTR, BOOL);
 LONG BroadcastSystemMessageWorker(DWORD dwFlags, LPDWORD lpdwRecipients, UINT uiMessage,
@@ -1144,8 +1135,6 @@ int InternalScrollWindowEx(HWND hwnd, int dx, int dy, CONST RECT *prcScroll,
         UINT dwFlags, DWORD dwTime);
 
 
-BOOL DrawDiagonal(HDC hdc, LPRECT lprc, HBRUSH hbrTL, HBRUSH hbrBR, UINT flags);
-BOOL FillTriangle(HDC hdc, LPRECT lprc, HBRUSH hbr, UINT flags);
 
 BOOL   _ClientFreeLibrary(HANDLE hmod);
 LPHLP  HFill(LPCSTR lpszHelp, DWORD ulCommand, ULONG_PTR ulData);
@@ -1669,21 +1658,6 @@ HICON ConvertDIBIcon(
     DWORD              cxNew,
     DWORD              cyNew,
     UINT               LR_flags);
-
-int SmartStretchDIBits(
-    HDC          hdc,
-    int          xD,
-    int          yD,
-    int          dxD,
-    int          dyD,
-    int          xS,
-    int          yS,
-    int          dxS,
-    int          dyS,
-    LPVOID       lpBits,
-    LPBITMAPINFO lpbi,
-    UINT         wUsage,
-    DWORD        rop);
 
 
 /*

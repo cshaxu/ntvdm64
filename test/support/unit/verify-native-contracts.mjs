@@ -176,9 +176,9 @@ const profiles = {
         generatedInputs: ['wow-entry-abi.c', 'wow-entry-provider.dll'],
         cases: [
             { image: 'wow-entry-boolean', name: 'run',
-                marker: /attach=00000001 false_attach=00000000 thread_false=00000000 detach_false=00000000 cleanups=2/ },
+                marker: /attach=00000001 false_attach=00000000 thread_false=00000000 detach_false=00000000 cleanups=1/ },
             { image: 'wow-entry-loader', name: 'loader', inputs: ['wow-entry-provider.dll'],
-                marker: /WOW_BRIDGE_OS_LOADER attach_false=failed attach_true=loaded unload=1 bitmap=1 registry=1 rounds=8/ }
+                marker: /WOW_BRIDGE_OS_LOADER attach_false=failed attach_true=loaded unload=1 registry=1 rounds=8/ }
         ]
     },
     'native-input-contracts': {
@@ -308,6 +308,8 @@ const profiles = {
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
         cases: [
             { image: 'bitmap-binding', name: 'binding-run', markers: [/WOW_BITMAP_BINDING_OK/,
+                /WOW_BITMAP_PADDED_ROWS_OK width=3 height=2 stride=12 pixels=6/,
+                /XP_RESOURCE_COLOR_OK rgb32=0 bitfields=3 explicit=7 minimum=1x1/,
                 /WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0/] },
             { image: 'bitmap-binding_failure', name: 'binding_failure-run', component: 'compat',
                 testKind: 'unit', unitTarget: 'bitmap-binding_failure.exe', marker: /WOW_BITMAP_BINDING_FAILURE_OK/ }

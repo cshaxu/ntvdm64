@@ -97,6 +97,6 @@ int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
     if (reason == 1 && !wow_native_extension_bind(&extension_provider)) return 0;
     if (reason == 1 && !wow_thunk_bind(&thunk_provider)) return 0;
     result = W32DllInitialize(instance, reason, reserved);
-    if (reason == 0 && reserved == 0) { wow_registry_binding_shutdown(); wow_bitmap_bindings_shutdown(); }
+    if (reason == 0 && reserved == 0) wow_registry_binding_shutdown();
     return result;
 }

@@ -33,21 +33,14 @@ BOOL WINAPI IsSysFontAndDefaultMode(HDC);
 #define UserGetTextMetricsW GetTextMetricsW
 #define UserGetTextColor GetTextColor
 #define UserExtTextOutW ExtTextOutW
-#define UserSetBkColor SetBkColor
 VOID WINAPI PSMTextOut(HDC, int, int, LPWSTR, int, DWORD);
 /* OPENNT-HOST-111: original arithmetic; native resources/scoped input only. */
-#define oemInfo (wow_edit_current->screen)
-#define SYSRGB(index) GetSysColor(COLOR_##index)
 #define SYSHBR(index) ahbrSystem[COLOR_##index]
 #define UserSetBkColor SetBkColor
 #define UserSetTextColor SetTextColor
 VOID WINAPI DrawPushButton(HDC, LPRECT, UINT, UINT);
-/* Public GDI leaves for the restored original drawing helpers. */
-#define UserSelectBrush(dc, brush) ((HBRUSH)SelectObject((dc), (brush)))
 #define UserGetViewportExtEx GetViewportExtEx
 #define UserGetWindowExtEx GetWindowExtEx
-#define ghbrWhite ((HBRUSH)GetStockObject(WHITE_BRUSH))
-#define ghbrBlack ((HBRUSH)GetStockObject(BLACK_BRUSH))
 /* XP client/usercli.h and rtl/userrtl.h text-provider ABI. */
 #include "wow_multibyte.h"
 #include "wow_control_resource_abi.h"
@@ -98,19 +91,4 @@ int WINAPI wow_original_DrawTextExW(HDC, LPWSTR, int, LPRECT, UINT, LPDRAWTEXTPA
 #define SYSRGBRTL(index) GetSysColor(COLOR_##index)
 #undef SYSHBRUSH
 #define SYSHBRUSH(index) wow_edit_system_brushes[index]
-#define UserSetGraphicsMode SetGraphicsMode
-/* XP windows/published/winuser.w:2998; private caption selector mask. */
-#define DFCS_CAPTIONALL 0x000F
 #endif
-
-/* XP drawing bodies retain their own names in source; avoid native DLL import collisions.
- * GDI aliases follow XP rtl/userrtl.h; menu bits follow winuser.w:3006-3007. */
-#define FillRect wow_original_FillRect
-#define InvertRect wow_original_InvertRect
-#define DrawEdge wow_original_DrawEdge
-#define UserPatBlt PatBlt
-#define UserSetBkMode SetBkMode
-#define UserCreateFontIndirectW CreateFontIndirectW
-#define UserSelectFont SelectObject
-#define DFCS_MENUARROWUP 0x0008
-#define DFCS_MENUARROWDOWN 0x0010

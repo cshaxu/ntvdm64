@@ -19,51 +19,52 @@ static DWORD WINAPI parallel_convert(void *start)
     for (i = 0; i < 50; ++i) {
         wow_bitmap_context context;
         HBITMAP bitmap;
+        BITMAP object;
+        resource.header.biWidth = 1 + (i + GetCurrentThreadId() / 4) % 31;
         if (wow_bitmap_current || !wow_bitmap_bindings_enter(&context)) return 3;
         if (wow_bitmap_current != &context) return 4;
         bitmap = wow_bitmap_load(NULL, NULL, (LPBYTE)&resource, sizeof(resource));
-        if (!bitmap || !DeleteObject(bitmap)) return 5;
+        if (!bitmap || GetObject(bitmap, sizeof(object), &object) != sizeof(object) ||
+            object.bmWidth != resource.header.biWidth || object.bmHeight != 1 ||
+            object.bmBitsPixel != 1 || !DeleteObject(bitmap)) return 5;
         wow_bitmap_bindings_leave(&context);
         if (wow_bitmap_current) return 6;
     }
     GdiFlush();
     return 0;
 }
-BOOL ScaleDIB(LPBITMAPINFOHEADER, LPVOID, LPBITMAPINFOHEADER, LPVOID);
-static int xp_scaling(void)
+static int padded_rows(void)
 {
-    struct { BITMAPINFOHEADER h; DWORD palette[256]; } src = {0}, dst = {0};
-    BYTE pixels[16], output[8] = {0};
-    void *unreadable;
-    unsigned i;
-    src.h.biSize = dst.h.biSize = sizeof(BITMAPINFOHEADER);
-    src.h.biWidth = src.h.biHeight = 4;
-    dst.h.biWidth = dst.h.biHeight = 2;
-    src.h.biPlanes = dst.h.biPlanes = 1;
-    src.h.biBitCount = 4;
-    dst.h.biBitCount = 8;
-    src.palette[1] = RGB(26, 26, 26);
-    memset(pixels, 0x11, sizeof(pixels));
-    CHECK(ScaleDIB(&src.h, pixels, &dst.h, output));
-    for (i = 0; i < 2; ++i)
-        CHECK(output[i * 4] == 43 && output[i * 4 + 1] == 43);
-    unreadable = VirtualAlloc(NULL, 4096, MEM_RESERVE | MEM_COMMIT, PAGE_NOACCESS);
-    CHECK(unreadable);
-    SetLastError(0x1234);
-    CHECK(!ScaleDIB(&src.h, unreadable, &dst.h, output));
-    CHECK(GetLastError() == 0x1234);
-    CHECK(VirtualFree(unreadable, 0, MEM_RELEASE));
-    puts("XP_DIB_SCALING_OK rounding=43 invalid-pixels=false last-error=preserved");
+    /* Bottom-up BGR triplets. Each row ends in three non-pixel bytes. */
+    struct { BITMAPINFOHEADER header; BYTE rows[2][12]; } source = {
+        {sizeof(BITMAPINFOHEADER), 3, 2, 1, 24, BI_RGB},
+        {{255,0,0, 0,255,0, 0,0,255, 0x11,0x22,0x33},
+         {0,0,255, 255,0,0, 0,255,0, 0x44,0x55,0x66}}
+    };
+    const COLORREF colors[] = {RGB(255,0,0), RGB(0,0,255), RGB(0,255,0)};
+    BITMAP object;
+    HBITMAP bitmap = wow_bitmap_load(NULL, NULL, (LPBYTE)&source, sizeof(source));
+    HDC dc;
+    HGDIOBJ previous;
+    int x;
+    CHECK(bitmap && GetObject(bitmap, sizeof(object), &object) == sizeof(object));
+    CHECK(object.bmWidth == 3 && object.bmHeight == 2);
+    dc = CreateCompatibleDC(NULL);
+    CHECK(dc);
+    previous = SelectObject(dc, bitmap);
+    CHECK(previous);
+    for (x = 0; x < 3; ++x) {
+        CHECK(GetPixel(dc, x, 0) == colors[x]);
+        CHECK(GetPixel(dc, x, 1) == colors[(x + 1) % 3]);
+    }
+    CHECK(SelectObject(dc, previous) == bitmap);
+    CHECK(DeleteDC(dc) && DeleteObject(bitmap));
+    puts("WOW_BITMAP_PADDED_ROWS_OK width=3 height=2 stride=12 pixels=6");
     return 0;
 }
 /* Exercise XP color-table/monochrome changes through the original bodies. */
 DWORD HowManyColors(UPBITMAPINFOHEADER, BOOL, LPBYTE *);
 LPBITMAPINFOHEADER CopyDibHdr(UPBITMAPINFOHEADER, LPSTR *, LPBOOL);
-VOID ChangeDibColors(LPBITMAPINFOHEADER, UINT);
-PVOID DIBFromBitmap(HBITMAP, HDC);
-#include "non-mvdm/windows/core/w32inc/newres.h"
-UINT GetResourceBpp(LPRESDIR, BOOL);
-int RtlGetIdFromDirectory(PBYTE, BOOL, int, int, DWORD, PDWORD);
 static BOOL reject_bitmap_header_allocation;
 
 HLOCAL WINAPI wow_fixture_bitmap_header_allocate(UINT flags, SIZE_T bytes)
@@ -116,7 +117,7 @@ static int xp_bitmap_header_forms(void)
         CHECK(copy && mono == info_cases[i].mono);
         CHECK(bits == (LPSTR)source.bytes + sizeof(source.info) + info_cases[i].colors * sizeof(DWORD));
         CHECK(!memcmp(copy, &source.info,
-            sizeof(source.info) + (max(2, info_cases[i].colors) + 1) * sizeof(DWORD)));
+            sizeof(source.info) + info_cases[i].colors * sizeof(DWORD)));
         CHECK(!memcmp(&source, &saved, sizeof(source)) && LocalFree(copy) == NULL);
         if (i == 2) {
             HDC dc = CreateCompatibleDC(NULL);
@@ -146,7 +147,7 @@ static int xp_bitmap_header_forms(void)
     copy = CopyDibHdr(&source.info, &bits, &mono);
     CHECK(copy && mono && bits == (LPSTR)source.bytes + sizeof(source.core) + 6);
     CHECK(copy->biWidth == 2 && copy->biHeight == 1 && copy->biSizeImage == 4);
-    CHECK(((DWORD *)(copy + 1))[1] == 0x00ffffff && ((DWORD *)(copy + 1))[2] == 0x80);
+    CHECK(((DWORD *)(copy + 1))[1] == 0x00ffffff && (BYTE)*bits == 0x80);
     CHECK(!memcmp(&source, &saved, sizeof(source)) && LocalFree(copy) == NULL);
     {
         HBITMAP bitmap = wow_bitmap_load(NULL, NULL, source.bytes, sizeof(source));
@@ -167,11 +168,13 @@ static int xp_bitmap_header_forms(void)
         copy = CopyDibHdr(&source.info, &bits, &mono);
         CHECK(copy && mono && bits == (LPSTR)source.old_cursor.pixels);
         CHECK(copy->biWidth == 2 && copy->biHeight == 2 && copy->biClrUsed == 2);
-        CHECK(((DWORD *)(copy + 1))[2] == 0x80);
+        CHECK(((DWORD *)(copy + 1))[0] == 0 && ((DWORD *)(copy + 1))[1] == 0xffffff);
+        CHECK((BYTE)*bits == 0x80);
         CHECK(!memcmp(&source, &saved, sizeof(source)) && LocalFree(copy) == NULL);
     }
     ZeroMemory(&source, sizeof(source));
     CHECK(!CopyDibHdr(&source.info, &bits, &mono));
+    CHECK(!wow_bitmap_load(NULL, NULL, source.bytes, sizeof(source)) && !wow_bitmap_current);
     GdiFlush();
     CHECK(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) == before);
     puts("XP_BITMAP_HEADER_FORMS info=6 core=1 old=2 invalid=1 allocation-failure=1 native-gdi=2");
@@ -180,25 +183,30 @@ static int xp_bitmap_header_forms(void)
 
 static int xp_resources(void)
 {
-    union { BITMAPINFOHEADER align; BYTE bytes[128]; } source = {0};
-    BITMAPINFOHEADER *header = &source.align, *copy;
+    SYSTEM_INFO system_info;
+    const SIZE_T size = sizeof(BITMAPINFOHEADER) + sizeof(DWORD);
+    LPBYTE pages;
+    BITMAPINFOHEADER *header, *copy;
+    HBITMAP bitmap;
     LPBYTE palette;
     LPSTR bits;
     BOOL mono;
-    wow_bitmap_context context;
-    struct { NEWHEADER header; RESDIR item[2]; } directory = {0};
-    DWORD size;
+    /* Exactly one 32-bit pixel and no palette before the inaccessible page. */
+    GetSystemInfo(&system_info);
+    pages = VirtualAlloc(NULL, 2 * system_info.dwPageSize, MEM_RESERVE, PAGE_NOACCESS);
+    CHECK(pages && VirtualAlloc(pages, system_info.dwPageSize, MEM_COMMIT, PAGE_READWRITE));
+    header = (BITMAPINFOHEADER *)(pages + system_info.dwPageSize - size);
     header->biSize = sizeof(*header);
     header->biWidth = header->biHeight = 1;
     header->biPlanes = 1; header->biBitCount = 32;
     CHECK(HowManyColors(header, FALSE, &palette) == 0);
-    CHECK(palette == source.bytes + sizeof(*header));
+    CHECK(palette == (LPBYTE)(header + 1));
     copy = CopyDibHdr(header, &bits, &mono);
-    CHECK(copy && !mono && bits == (LPSTR)(source.bytes + sizeof(*header)));
-    ChangeDibColors(copy, LR_MONOCHROME);
-    CHECK(copy->biBitCount == 1 && copy->biPlanes == 1 && copy->biCompression == BI_RGB);
-    CHECK(((DWORD *)(copy + 1))[0] == 0 && ((DWORD *)(copy + 1))[1] == 0xffffff);
+    CHECK(copy && !mono && bits == (LPSTR)(header + 1));
+    CHECK(copy->biBitCount == 32 && copy->biPlanes == 1 && copy->biCompression == BI_RGB);
     CHECK(LocalFree(copy) == NULL);
+    bitmap = wow_bitmap_load(NULL, NULL, (LPBYTE)header, (DWORD)size);
+    CHECK(bitmap && DeleteObject(bitmap) && !wow_bitmap_current);
     /* Old OLDCURSOR/OLDICON header: CopyDibHdr must retain the input bits
      * before redirecting its header variable to the local conversion header. */
     {
@@ -217,19 +225,8 @@ static int xp_resources(void)
     CHECK(HowManyColors(header, FALSE, &palette) == 3);
     header->biClrUsed = 7;
     CHECK(HowManyColors(header, FALSE, &palette) == 7);
-    directory.header.ResType = FT_ICON; directory.header.ResCount = 2;
-    directory.item[0].Icon.Width = directory.item[0].Icon.Height = 32;
-    directory.item[0].BitCount = 4; directory.item[0].idIcon = 10;
-    directory.item[1] = directory.item[0];
-    directory.item[1].BitCount = 32; directory.item[1].idIcon = 20;
-    directory.item[1].BytesInRes = 123;
-    CHECK(GetResourceBpp(&directory.item[1], TRUE) == 32);
-    CHECK(wow_bitmap_bindings_enter(&context));
-    context.server.BitCount = 32;
-    CHECK(RtlGetIdFromDirectory((PBYTE)&directory, TRUE, 32, 32, 0, &size) == 20 && size == 123);
-    CHECK(DIBFromBitmap((HBITMAP)(ULONG_PTR)1, context.dc) == NULL);
-    wow_bitmap_bindings_leave(&context);
-    puts("XP_RESOURCE_COLOR_ICON_OK rgb32=0 bitfields=3 mono=2 icon=20 invalid-bitmap=null");
+    CHECK(VirtualFree(pages, 0, MEM_RELEASE));
+    puts("XP_RESOURCE_COLOR_OK rgb32=0 bitfields=3 explicit=7 minimum=1x1");
     return 0;
 }
 int __cdecl main(void)
@@ -247,6 +244,7 @@ int __cdecl main(void)
     resource.colors[1] = 0xffffff; resource.bits = 0x80;
     CHECK(wow_bitmap_bind_provider(WOWLoadBitmapA));
     before = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
+    CHECK(padded_rows() == 0);
     CHECK(wow_bitmap_bindings_enter(&outer));
     for (i = 0; i < 2; ++i) {
         BOOL monochrome = FALSE;
@@ -305,11 +303,9 @@ int __cdecl main(void)
         SelectObject(dc, previous);
         CHECK(DeleteDC(dc) && DeleteObject(bitmap));
     }
-    CHECK(xp_scaling() == 0);
     CHECK(xp_resources() == 0);
     CHECK(xp_bitmap_header_forms() == 0);
     CHECK(wow_bitmap_thunk_integration() == 0);
-    wow_bitmap_bindings_shutdown();
     printf("WOW_BITMAP_BINDING_OK nested=30 parallel=4x50 named=2 missing=2 gdi-before=%lu gdi-after=%lu\n", before, after);
     return 0;
 }

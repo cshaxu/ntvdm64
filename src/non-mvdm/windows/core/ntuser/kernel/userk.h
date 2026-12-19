@@ -7307,16 +7307,5 @@ __inline VOID ThreadUnlockMenuNoModify (
     ThreadUnlock(ptl);
 }
 
-__inline int
-SetBestStretchMode(
-    HDC hdc,
-    UINT bpp,
-    BOOL fHT)
-{
-    return GreSetStretchBltMode(
-                   hdc,
-                   ((fHT) ?
-                       HALFTONE : ((bpp == 1) ? BLACKONWHITE : COLORONCOLOR)));
-}
 
 #endif  // !_USERK_

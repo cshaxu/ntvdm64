@@ -3703,7 +3703,6 @@ DWORD wcsncpycch(LPWSTR pwsDest, LPCWSTR pwszSrc, DWORD cch);
 
 BOOL DrawFrame(HDC hdc, LPRECT prect, int clFrame, int cmd);
 VOID DrawPushButton(HDC hdc, LPRECT lprc, UINT state, UINT flags);
-BOOL ClientFrame(HDC hDC, CONST RECT *pRect, HBRUSH hBrush, DWORD patOp, int cxBorder, int cyBorder);
 
 VOID MirrorClientRect(PWND pwnd, LPRECT lprc);
 VOID MirrorWindowRect(PWND pwnd, LPRECT lprc);

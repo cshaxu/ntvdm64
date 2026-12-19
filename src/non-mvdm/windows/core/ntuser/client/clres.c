@@ -17,11 +17,6 @@
  * Constants.
  */
 #define BPP01_MAXCOLORS     2
-#define BPP04_MAXCOLORS    16
-#define BPP08_MAXCOLORS   256
-#define ICON_DEFAULTDEPTH   8
-#define ICON_MAXWIDTH     256
-#define ICON_MAXHEIGHT    256
 
 #define RESCLR_BLACK      0x00000000
 #define RESCLR_WHITE      0x00FFFFFF
@@ -35,7 +30,6 @@ typedef struct {
  * Bitmap resource IDs
  */
 #define BMR_ICON    1
-#define BMR_BITMAP  2
 #define BMR_CURSOR  3
 
 typedef struct _OLDCURSOR {
@@ -59,63 +53,6 @@ typedef OLDCURSOR UNALIGNED *UPOLDCURSOR;
 
 #define RELEASEINITDC(hdc) \
     (gfSystemInitialized ? ReleaseDC(NULL, hdc) : DeleteDC(hdc))
-
-#define ISRIFFFORMAT(p) \
-    (((UNALIGNED RTAG *)(p))->ckID == FOURCC_RIFF)
-
-#define MR_FAILFOR40    0x01
-#define MR_MONOCHROME   0x02
-
-
-typedef struct tagMAPRES {
-    WORD idDisp;                // display driver ID
-    WORD idUser;                // USER ID
-    BYTE bFlags;                // Flags
-    BYTE bReserved;             // unused
-} MAPRES, *LPMAPRES, *PMAPRES;
-
-
-HBITMAP CopyBmp(HBITMAP hbmpOrg, int cxNew, int cyNew, UINT LR_flags);
-
-/***************************************************************************\
-* SplFindResource
-*
-* Check whether the hInstance passed is that of the present display driver;
-* if so, it will call the GetDriverResourceId() in the display to allow
-* it to map the given id/name to a new id/name.  Then it will call
-* FindResource9) in KERNEL.
-*
-* 13-Nov-1995 SanfordS  Added mapping for DEFAULT constants.
-\***************************************************************************/
-
-HANDLE SplFindResource(
-    HINSTANCE hmod,
-    LPCWSTR   lpName,
-    LPCWSTR   lpType)
-{
-    return FINDRESOURCEW(hmod, lpName, lpType);
-}
-
-/***************************************************************************\
-* SplFreeResource
-*
-* Really frees a resource that is shared (won't be touched again unless
-* LR_COPYFROMRESOURCE is used) or system.
-*
-* 13-Nov-1995 SanfordS  Added mapping for DEFAULT constants.
-\***************************************************************************/
-
-VOID SplFreeResource(
-    HANDLE    hRes,
-    HINSTANCE hmod,
-    UINT      lrFlags)
-{
-    if (!FREERESOURCE(hRes, hmod) &&
-        ((hmod == hmodUser) || (lrFlags & LR_SHARED))) {
-
-        FREERESOURCE(hRes, hmod);
-    }
-}
 
 /***********************************************************************\
 * WowGetModuleFileName
@@ -954,43 +891,8 @@ HBITMAP CreateScreenBitmap(
 {
     HDC     hdcScreen;
     HBITMAP hbm = NULL;
-    DWORD   dwCount;
 
-    static struct {
-        BITMAPINFOHEADER bi;
-        DWORD            ct[16];
-    } dib4Vga = {{sizeof(BITMAPINFOHEADER),
-                  0,
-                  0,
-                  1,
-                  4,
-                  BI_RGB,
-                  0,
-                  0,
-                  0,
-                  16,
-                  0
-                 },
-                 {0x00000000,
-                  0x00800000,
-                  0x00008000,
-                  0x00808000,
-                  0x00000080,
-                  0x00800080,
-                  0x00008080,
-                  0x00C0C0C0,
-                  0x00808080,
-                  0x00FF0000,
-                  0x0000FF00,
-                  0x00FFFF00,
-                  0x000000FF,
-                  0x00FF00FF,
-                  0x0000FFFF,
-                  0x00FFFFFF
-                 }
-                };
-
-    static struct {
+    struct {
         BITMAPINFOHEADER bi;
         DWORD            ct[2];
     } dib1Vga = {{sizeof(BITMAPINFOHEADER),
@@ -1044,73 +946,14 @@ HBITMAP CreateScreenBitmap(
 
         } else {
 
-            if (((planes == 0) || (planes == gpsi->Planes)) &&
-                ((bpp == 0) || (bpp == gpsi->BitsPixel))) {
-
                 hbm = CreateCompatibleBitmap(hdcScreen, cx, cy);
-
-            } else {
-
-                dib4Vga.bi.biBitCount = planes * bpp ? planes * bpp : gpsi->BitCount;
-
-                dib4Vga.bi.biWidth  = cx;
-                dib4Vga.bi.biHeight = cy;
-
-                hbm = CreateDIBitmap(hdcScreen,
-                                     (LPBITMAPINFOHEADER)&dib4Vga,
-                                     CBM_CREATEDIB,
-                                     NULL,
-                                     (LPBITMAPINFO)&dib4Vga,
-                                     DIB_RGB_COLORS);
-            }
         }
 
         RELEASEINITDC(hdcScreen);
     }
 
-    if (hbm && lpBits) {
-
-        BITMAP bm;
-
-        GetObject(hbm, sizeof(BITMAP), &bm);
-        dwCount = (DWORD)(UINT)(bm.bmWidthBytes * bm.bmPlanes) * (DWORD)(UINT)cy;
-        SetBitmapBits(hbm, dwCount, lpBits);
-    }
-
     return hbm;
 }
-/***************************************************************************\
-* LoadBitmapA (API)
-* LoadBitmapW (API)
-*
-* Loads a bitmap from client.  If hmod == NULL, loads a bitmap from the
-* system.
-*
-\***************************************************************************/
-
-
-FUNCLOG2(LOG_GENERAL, HBITMAP, WINAPI, LoadBitmapA, HINSTANCE, hmod, LPCSTR, lpName)
-HBITMAP WINAPI LoadBitmapA(
-    HINSTANCE hmod,
-    LPCSTR    lpName)
-{
-    LPWSTR  lpUniName;
-    HBITMAP hRet;
-
-    if (ID(lpName))
-        return LoadBmp(hmod, (LPCWSTR)lpName, 0, 0, 0);
-
-    if (!MBToWCS(lpName, -1, &lpUniName, -1, TRUE))
-        return NULL;
-
-    hRet = LoadBmp(hmod, lpUniName, 0, 0, 0);
-
-    UserLocalFree(lpUniName);
-
-    return hRet;
-}
-
-
 /***************************************************************************\
 * LoadImageA (API)
 * LoadImageW (API)
@@ -1151,171 +994,8 @@ HANDLE WINAPI LoadImageA(
     return hRet;
 }
 
-
-/***************************************************************************\
-* GetIconIdEx
-*
-* This one accepts width, height, and other flags.  Just not exported right
-* now.
-*
-\***************************************************************************/
-
-UINT GetIconIdEx(
-    HINSTANCE hmod,
-    HANDLE    hrsd,
-    LPCWSTR   lpszType,
-    DWORD     cxDesired,
-    DWORD     cyDesired,
-    UINT      LR_flags)
-{
-    int         idIcon = 0;
-    LPNEWHEADER lpnh;
-
-    if (lpnh = (LPNEWHEADER)LOCKRESOURCE(hrsd, hmod)) {
-
-        /*
-         * Do a sanity check on this data structure.  Otherwise we'll GP FAULT
-         * when extracting an icon from a corrupted area.  Fix for B#9290.
-         * SANKAR, 08/13/91
-         */
-        if ((lpnh->Reserved == 0) &&
-            ((lpnh->ResType == IMAGE_ICON) || (lpnh->ResType == IMAGE_CURSOR))) {
-
-            idIcon = LookupIconIdFromDirectoryEx((PBYTE)lpnh,
-                                                 (lpszType == RT_ICON),
-                                                 cxDesired,
-                                                 cyDesired,
-                                                 LR_flags);
-        }
-
-        UNLOCKRESOURCE(hrsd, hmod);
-    }
-
-    return idIcon;
-}
-
-/***************************************************************************\
-* LoadDib (Worker)
-*
-* This is the worker-routine for loading a resource and returning a handle
-* to the object as a dib.
-*
-\***************************************************************************/
-
-HANDLE LoadDIB(
-    HINSTANCE hmod,
-    LPCWSTR   lpName,
-    LPWSTR    type,
-    DWORD     cxDesired,
-    DWORD     cyDesired,
-    UINT      LR_flags)
-{
-    HANDLE  hDir;
-    UINT    idIcon;
-    LPWSTR  lpszGroupType;
-    HANDLE  hRes = NULL;
-
-    switch (PTR_TO_ID(type)) {
-
-    case PTR_TO_ID(RT_ICON):
-    case PTR_TO_ID(RT_CURSOR):
-
-        lpszGroupType = RT_GROUP_CURSOR + (type - RT_CURSOR);
-
-        /*
-         * For WOW support, OIC_ICON and OIC_SIZE need to be supported.
-         * Since these resources match other existing resources, we map
-         * them here so we produce results that emulates
-         * behavor as if we had the actual resources in USER.
-         *
-         * Note that obsolete mapping of lpName in LoadIcoCur prevents
-         * win4.0 apps from getting here.
-         */
-        if (hmod == hmodUser) {
-
-            switch ((ULONG_PTR)lpName) {
-            case OCR_SIZE:
-                lpName = (LPCWSTR)OCR_SIZEALL_DEFAULT;
-                break;
-
-            case OCR_ICON:
-                lpName = (LPCWSTR)OCR_ICON_DEFAULT;
-                break;
-            }
-        }
-        /*
-         * The resource is actually a directory which contains multiple
-         * individual image resources we must choose from.
-         * Locate the directory
-         */
-        if (hDir = SplFindResource(hmod, lpName, (LPCWSTR)lpszGroupType)) {
-
-            /*
-             * Load the directory.
-             */
-            if (hDir = LOADRESOURCE(hmod, hDir)) {
-
-                /*
-                 * Get the name of the best individual image.
-                 */
-                if (idIcon = GetIconIdEx(hmod,
-                                         hDir,
-                                         type,
-                                         cxDesired,
-                                         cyDesired,
-                                         LR_flags)) {
-
-                    /*
-                     * NOTE: Don't free the directory resource!!! - ChipA.
-                     * We can't call SplFindResource here, because idIcon
-                     * is internal to us and GetDriverResourceId()
-                     * doesn't know how to map it.
-                     */
-                    hRes = FINDRESOURCEW(hmod, MAKEINTRESOURCE(idIcon), type);
-                }
-
-                /*
-                 * BOGUS:
-                 * It would be very cool if we could loop through all the
-                 * items in the directory and free 'em too.  Free the ones
-                 * except for the one we're about to load, that is.
-                 *
-                 * Free directory resources TWICE so they get really freed.
-                 */
-                SplFreeResource(hDir, hmod, LR_flags);
-            }
-        } else {
-            /*
-             * Failed to load a regular icon\cursor.
-             * Try to load an animated icon/cursor with the same name
-             */
-            hRes = SplFindResource(hmod, lpName,
-                    PTR_TO_ID(type) == PTR_TO_ID(RT_CURSOR) ? RT_ANICURSOR : RT_ANIICON);
-        }
-        break;
-
-    case PTR_TO_ID(RT_BITMAP):
-        hRes = SplFindResource(hmod, lpName, RT_BITMAP);
-        break;
-
-    default:
-        RIPMSG0(RIP_WARNING, "LoadDIB: Invalid resource type");
-        break;
-    }
-
-    if (hRes)
-        hRes = LOADRESOURCE(hmod, hRes);
-
-    return hRes;
-}
-
 /***************************************************************************\
 * BitmapFromDIB
-*
-* Creates a bitmap-handle from a DIB-Spec.  This function supports the
-* LR_CREATEDIBSECTION flag, sets proper color depth, and stretches the
-* DIBs as requested.
-*
 \***************************************************************************/
 
 HBITMAP BitmapFromDIB(
@@ -1331,84 +1011,8 @@ HBITMAP BitmapFromDIB(
     HPALETTE     hpal)
 {
     HBITMAP hbmpNew = NULL;
-    BOOL    fStretch;
     BOOL    f1Bpp = FALSE;
 
-    RtlEnterCriticalSection(&gcsHdc);
-
-    if (cxNew == 0)
-        cxNew = cxOld;
-
-    if (cyNew == 0)
-        cyNew = cyOld;
-
-    fStretch = ((cxNew != cxOld) || (cyNew != cyOld));
-
-    /*
-     * If LR_flags indicate DIB-Section, then return that as the
-     * bitmap handle.
-     */
-    if (LR_flags & (LR_CREATEDIBSECTION | LR_CREATEREALDIB)) {
-
-        int   cxTemp;
-        int   cyTemp;
-        BOOL  fOldFormat;
-        LPVOID dwDummy;
-        DWORD dwTemp;
-
-#define lpbch ((LPBITMAPCOREHEADER)lpbi)
-
-        fOldFormat = ((WORD)lpbi->bmiHeader.biSize == sizeof(BITMAPCOREHEADER));
-
-        if (fOldFormat) {
-
-            cxTemp = lpbch->bcWidth;
-            cyTemp = lpbch->bcHeight;
-
-            lpbch->bcWidth  = (WORD)cxNew;
-            lpbch->bcHeight = (WORD)cyNew;
-
-        } else {
-
-            cxTemp = lpbi->bmiHeader.biWidth;
-            cyTemp = lpbi->bmiHeader.biHeight;
-            dwTemp = lpbi->bmiHeader.biCompression;
-
-            lpbi->bmiHeader.biWidth  = cxNew;
-            lpbi->bmiHeader.biHeight = cyNew;
-
-            if (dwTemp != BI_BITFIELDS)
-                lpbi->bmiHeader.biCompression = BI_RGB;
-        }
-
-        if (LR_flags & LR_CREATEREALDIB) {
-            hbmpNew = CreateDIBitmap(ghdcBits2,
-                                     (LPBITMAPINFOHEADER)lpbi,
-                                     CBM_CREATEDIB,
-                                     NULL,
-                                     lpbi,
-                                     DIB_RGB_COLORS);
-        } else {
-            hbmpNew = CreateDIBSection(ghdcBits2,
-                                       lpbi,
-                                       DIB_RGB_COLORS,
-                                       &dwDummy,
-                                       0,
-                                       0);
-        }
-
-        if (fOldFormat) {
-            lpbch->bcWidth  = (WORD)cxTemp;
-            lpbch->bcHeight = (WORD)cyTemp;
-        } else {
-            lpbi->bmiHeader.biWidth       = cxTemp;
-            lpbi->bmiHeader.biHeight      = cyTemp;
-            lpbi->bmiHeader.biCompression = dwTemp;
-        }
-#undef lpbch
-    }
-
-    if (hbmpNew == NULL) {
 
         hbmpNew = CreateScreenBitmap(cxNew,
                                      cyNew,
@@ -1416,11 +1020,9 @@ HBITMAP BitmapFromDIB(
                                      bBitsPixelNew,
                                      NULL,
                                      &f1Bpp);
-    }
 
     if (hbmpNew) {
 
-        int     nStretchMode;
         DWORD   rgbBk;
         DWORD   rgbText;
         HBITMAP hbmpT;
@@ -1433,43 +1035,8 @@ HBITMAP BitmapFromDIB(
          */
         hbmpT = SelectBitmap(ghdcBits2, hbmpNew);
 
-        /*
-         * Setup for stretching
-         */
-        if (fStretch) {
-            nStretchMode = SetBestStretchMode(ghdcBits2,
-                                              bPlanesNew,
-                                              bBitsPixelNew);
-        }
-
         rgbBk   = SetBkColor(ghdcBits2, RESCLR_WHITE);
         rgbText = SetTextColor(ghdcBits2, RESCLR_BLACK);
-
-        /*
-         * Realize the palette.
-         */
-        if (hpal) {
-
-            hpal = SelectPalette(ghdcBits2, hpal, FALSE);
-            RealizePalette(ghdcBits2);
-        }
-
-        if (fStretch) {
-
-            fFail = SmartStretchDIBits(ghdcBits2,
-                               0,
-                               0,
-                               cxNew,
-                               cyNew,
-                               0,
-                               0,
-                               cxOld,
-                               cyOld,
-                               lpBits,
-                               lpbi,
-                               DIB_RGB_COLORS,
-                               SRCCOPY) <= 0;
-        } else {
 
             fFail = SetDIBits(ghdcBits2,
                       hbmpNew,
@@ -1478,23 +1045,9 @@ HBITMAP BitmapFromDIB(
                       lpBits,
                       lpbi,
                       DIB_RGB_COLORS) <= 0;
-        }
 
-        /*
-         * Unrealize the palette
-         */
-        if (hpal) {
-            SelectPalette(ghdcBits2, hpal, TRUE);
-            RealizePalette(ghdcBits2);
-        }
-
-        /*
-         * Cleanup after stretching
-         */
         SetTextColor(ghdcBits2, rgbText);
         SetBkColor(ghdcBits2, rgbBk);
-        if (fStretch)
-            SetStretchBltMode(ghdcBits2, nStretchMode);
 
         SelectBitmap(ghdcBits2, hbmpT);
 
@@ -1520,7 +1073,6 @@ HBITMAP BitmapFromDIB(
     if (f1Bpp && hbmpNew)
         hbmpNew = Convert1BppToMonoBitmap(ghdcBits2, hbmpNew);
 
-    RtlLeaveCriticalSection(&gcsHdc);
     return hbmpNew;
 }
 
@@ -1597,126 +1149,6 @@ DWORD HowManyColors(
 }
 
 /***************************************************************************\
-* ChangeDibColors
-*
-* Given a DIB, processes LR_MONOCHROME, LR_LOADTRANSPARENT and
-* LR_LOADMAP3DCOLORS flags on the given header and colortable.
-*
-*
-\***************************************************************************/
-
-VOID ChangeDibColors(
-    IN LPBITMAPINFOHEADER lpbih,
-    IN UINT               LR_flags)
-{
-    LPDWORD lpColorTable;
-    DWORD  rgb;
-    UINT   iColor;
-    UINT   cColors;
-
-    cColors = HowManyColors(lpbih, FALSE, &(LPBYTE)lpColorTable);
-
-    /*
-     * NT Bug 366661: Don't check the color count here b/c we will do different
-     * things depending on what type of change we are performing.  For example,
-     * when loading hi-color/true-color icons, we always need to do the
-     * monochrome conversion in order to properly get an icon-mask.
-     */
-
-    /*
-     * LR_MONOCHROME is the only option that handles PM dibs.
-     */
-    if (LR_flags & LR_MONOCHROME) {
-        /*
-         * LR_MONOCHROME is the only option that handles PM dibs.
-         *
-         * DO THIS NO MATTER WHETHER WE HAVE A COLOR TABLE!  We need
-         * to do this for mono conversion and for > 8 BPP
-         * icons/cursors.  In CopyDibHdr, we already made a copy of
-         * the header big enough to hold 2 colors even on high-color+
-         * bpp images.
-         */
-        lpbih->biBitCount = lpbih->biPlanes = 1;
-        lpbih->biCompression = 0;
-        lpColorTable[0] = RESCLR_BLACK;
-        lpColorTable[1] = RESCLR_WHITE;
-    } else if (LR_flags & LR_LOADTRANSPARENT) {
-
-        LPBYTE pb;
-
-        /*
-         * No color table!  Do nothing.
-         */
-        if (cColors == 0) {
-            RIPMSG0(RIP_WARNING, "ChangeDibColors: DIB doesn't have a color table");
-            return;
-        }
-
-        pb = (LPBYTE)(lpColorTable + cColors);
-
-        /*
-         * Change the first pixel's color table entry to RGB_WINDOW
-         * Gosh, I love small-endian
-         */
-        if (lpbih->biCompression == 0)
-            iColor = (UINT)pb[0];
-        else
-            /*
-             * RLE bitmap, will start with cnt,clr  or  0,cnt,clr
-             */
-            iColor = (UINT)(pb[0] == 0 ? pb[2] : pb[1]);
-
-        switch (cColors) {
-        case BPP01_MAXCOLORS:
-            iColor &= 0x01;
-            break;
-
-        case BPP04_MAXCOLORS:
-            iColor &= 0x0F;
-            break;
-
-        case BPP08_MAXCOLORS:
-            iColor &= 0xFF;
-            break;
-        }
-
-        rgb = (LR_flags & LR_LOADMAP3DCOLORS ? SYSRGB(3DFACE) : SYSRGB(WINDOW));
-
-        lpColorTable[iColor] = RGBX(rgb);
-
-    } else  if (LR_flags & LR_LOADMAP3DCOLORS) {
-
-        /*
-         * Fix up the color table, mapping shades of grey to the current
-         * 3D colors.
-         */
-        for (iColor = 0; iColor < cColors; iColor++) {
-
-            switch (*lpColorTable & 0x00FFFFFF) {
-
-            case RGBX(RGB(223, 223, 223)):
-                rgb = SYSRGB(3DLIGHT);
-                goto ChangeColor;
-
-            case RGBX(RGB(192, 192, 192)):
-                rgb = SYSRGB(3DFACE);
-                goto ChangeColor;
-
-            case RGBX(RGB(128, 128, 128)):
-                rgb = SYSRGB(3DSHADOW);
-
-                /*
-                 * NOTE: byte-order is different in DIBs than in RGBs
-                 */
-ChangeColor:
-                *lpColorTable = RGBX(rgb);
-                break;
-            }
-            lpColorTable++;
-        }
-    }
-}
-/***************************************************************************\
 * TrulyMonochrome
 *
 * Checks to see if a DIB colro table is truly monochrome.  ie: the color
@@ -1729,20 +1161,6 @@ BOOL TrulyMonochrome(
     BOOL   fOldFormat)
 {
     #define lpRGB  ((UNALIGNED LONG *)lpColorTable)
-    #define lpRGBw ((UNALIGNED WORD *)lpColorTable)
-
-    if (fOldFormat) {
-
-        /*
-         * Honey - its triplets.
-         */
-        if (lpRGBw[0] == 0x0000)
-            return (lpRGBw[1] == 0xFF00) && (lpRGBw[2] == 0xFFFF);
-        else if (lpRGBw[0] == 0xFFFF)
-            return (lpRGBw[1] == 0x00FF) && (lpRGBw[2] == 0x0000);
-
-    } else {
-
         /*
          * Honey - its quadruplets!
          */
@@ -1750,10 +1168,8 @@ BOOL TrulyMonochrome(
             return (lpRGB[1] == RESCLR_WHITE);
         else if (lpRGB[0] == RESCLR_WHITE)
             return (lpRGB[1] == RESCLR_BLACK);
-    }
 
     #undef lpRGB
-    #undef lpRGBw
 
     return FALSE;
 }
@@ -1765,14 +1181,6 @@ BOOL TrulyMonochrome(
 *
 * Handles conversion of OLDICON, OLDCURSOR and BITMAPCOREHEADER
 * structures to BITMAPINFOHEADER headers.
-*
-* Note: fSingleHeightMasks is set for OLDICON and OLDCURSOR formats.
-*       This identifies that a monochrome AND/Color mask
-*       is NOT double height as it is in the newer formats.
-*
-* NOTE:  On the off chance that LR_LOADTRANSPARENT is used, we want to
-*     copy a DWORD of the bits.  Since DIB bits are DWORD aligned, we know
-*     at least a DWORD is there, even if the thing is a 1x1 mono bmp.
 *
 * The returned buffer is allocated in this function and needs to be
 * freed by the caller.
@@ -1788,7 +1196,6 @@ LPBITMAPINFOHEADER CopyDibHdr(
 
 #define upbch ((UPBITMAPCOREHEADER)upbih)
     DWORD              cColors;
-    DWORD              cMinColors;
     DWORD              i;
     LPBITMAPINFOHEADER lpbihNew;
     DWORD              cbAlloc;
@@ -1796,7 +1203,6 @@ LPBITMAPINFOHEADER CopyDibHdr(
     struct  {
         BITMAPINFOHEADER   bih;
         DWORD              rgb[256];
-        DWORD              dwBuffer;
     } Fake;
 
     switch (upbih->biSize) {
@@ -1834,7 +1240,6 @@ LPBITMAPINFOHEADER CopyDibHdr(
                           (lpColorTable[2] << 16);
         }
 
-        Fake.rgb[i] = *(DWORD UNALIGNED *)lpColorTable;  // For LR_LOADTRANSPARENT
         upbih       = (UPBITMAPINFOHEADER)&Fake;
         *lplpBits   = lpColorTable;
         break;
@@ -1864,7 +1269,6 @@ LPBITMAPINFOHEADER CopyDibHdr(
             Fake.rgb[1]              = RESCLR_WHITE;
             *lplpBits                = upOldIcoCur->abBitmap;
             upbih                    = (LPBITMAPINFOHEADER)&Fake;
-            Fake.rgb[2]              = *((LPDWORD)*lplpBits);  // For LR_LOADTRANSPARENT
 
         } else {
 
@@ -1880,25 +1284,7 @@ LPBITMAPINFOHEADER CopyDibHdr(
     *lpfMono = (cColors == BPP01_MAXCOLORS) &&
             TrulyMonochrome((LPBYTE)upbih + sizeof(BITMAPINFOHEADER), FALSE);
 
-    /*
-     * Note: We have to allocate at least 2 color entries so that we have
-     * room in the color table to define black and white for monochrome
-     * conversions.  See ChangeDibColors() and ConvertDIBIcon().
-     */
-    cMinColors = cColors >= 2 ? cColors : 2;
-
-    /*
-     * LR_LOADTRANSPARENT needs to examine the first pixel to determine the
-     * transparent color.  This routine splits the bitmap header away
-     * from the actual bitmap bits.  However, the routines that process the
-     * LR_LOADTRANSPARENT style expect the first pixel to immediately follow
-     * the bitmap header.  Above we copied the first pixel of the bitmap
-     * bits right after the color table.  Now we just need to make room for
-     * it in our buffer.
-     */
-    cMinColors++;
-
-    cbAlloc = sizeof(BITMAPINFOHEADER) + (cMinColors * sizeof(RGBQUAD));
+    cbAlloc = sizeof(BITMAPINFOHEADER) + (cColors * sizeof(RGBQUAD));
 
     if (lpbihNew = UserLocalAlloc(0, cbAlloc)) {
         RtlCopyMemory(lpbihNew, upbih, cbAlloc);
@@ -1915,17 +1301,6 @@ LPBITMAPINFOHEADER CopyDibHdr(
 *
 * This takes a BITMAPCOREHEADER, OLDICON, OLDCURSOR or BITMAPINFOHEADER DIB
 * specification and creates a physical object from it.
-* Handles Color fixups, DIB sections, color depth, and stretching options.
-*
-* Passes back: (if lplpbih is not NULL)
-*   lplpbih = copy of given header converted to BITMAPINFOHEADER form.
-*   lplpBits = pointer to next mask bits, or NULL if no second mask.
-*   Caller must free lplpbih returned.
-*
-* If lplpBits is not NULL and points to a non-NULL value, it supplies
-* the location of the DIB bits allowing the header to be from a different
-* location.
-*
 * 04-Oct-1995 SanfordS  Recreated.
 \***************************************************************************/
 
@@ -1938,7 +1313,7 @@ HBITMAP ConvertDIBBitmap(
     IN OUT OPTIONAL LPSTR           *lplpBits)
 {
     LPBITMAPINFOHEADER lpbihNew;
-    BOOL               fMono, fMonoGiven;
+    BOOL               fMono;
     BYTE               bPlanesDesired;
     BYTE               bppDesired;
     LPSTR              lpBits;
@@ -1953,102 +1328,15 @@ HBITMAP ConvertDIBBitmap(
         return NULL;
     }
 
-    /*
-     * When loading a DIB file, we may need to use a different
-     * bits pointer.  See RtlRes.c/RtlLoadObjectFromDIBFile.
-     */
-    if (lplpBits && *lplpBits) {
-        lpBits = *lplpBits;
-    }
-
-    fMonoGiven = fMono;
-
     if (!fMono) {
 
-        if (LR_flags & (LR_LOADTRANSPARENT | LR_LOADMAP3DCOLORS))
-            ChangeDibColors(lpbihNew, LR_flags & ~LR_MONOCHROME);
-
-        if (LR_flags & LR_CREATEREALDIB) {
-            bPlanesDesired = (BYTE) lpbihNew->biPlanes;
-            bppDesired = (BYTE) lpbihNew->biBitCount;
-        } else {
             bPlanesDesired = gpsi->Planes;
             bppDesired = gpsi->BitsPixel;
-        }
-
-        fMono = LR_flags & LR_MONOCHROME;
     }
 
     if (fMono) {
         bPlanesDesired =
         bppDesired     = 1;
-    }
-
-    /*
-     * HACK area
-     */
-    if (lplpbih != NULL) {
-
-        /*
-         * pass back the translated/copied header
-         */
-        *lplpbih = lpbihNew;
-
-        /*
-         * When loading icon/cursors on a system with multiple monitors
-         * with different color depths, always convert to VGA color.
-         *
-         * dwaynen - 1/12/2001
-         * Note: This used to also check the SM_SAMEDISPLAYFORMAT metric.  If
-         * the display formats (on a multi-mon system) were different, it
-         * would force the bpp to 4,  We have removed this code because we
-         * suspect that it isn't really needed.
-         * Refer to bug 258022.
-         *
-        if (!fMono && !SYSMET(SAMEDISPLAYFORMAT)) {
-            bPlanesDesired = 1;
-            bppDesired = 4;
-        }
-        */
-
-        /*
-         * Return a ponter to the bits following this set of bits
-         * if there are any there.
-         *
-         * Note that the header given with an ICON DIB always reflects
-         * twice the height of the icon desired but the COLOR bitmap
-         * (if there is one) will only be half that high.  We need to
-         * fixup cyDesired for monochrome icons so that the mask isnt
-         * stretched to half the height its supposed to be.  Color
-         * bitmaps, however, must have the header corrected to reflect
-         * the bits actual height which is half what the header said.
-         * The correction must later be backed out so that the returned
-         * header reflects the dimensions of the XOR mask that immediately
-         * follows the color mask.
-         */
-        if (fMonoGiven) {
-
-            *lplpBits = NULL;
-
-            if (cyDesired)
-                cyDesired <<= 1;    // mono icon bitmaps are double high.
-
-        } else {
-
-            UserAssert(!(lpbihNew->biHeight & 1));
-            lpbihNew->biHeight >>= 1;  // color icon headers are off by 2
-
-            /*
-             * Gross calculation!  We subtract the XOR part of the mask
-             * for this calculation so that we submit a double-high mask.
-             * The first half of this is garbage, but for icons its not
-             * used.  This may be a bug for cursor use of icons.
-             */
-            *lplpBits = lpBits +
-                    (BitmapWidth(lpbihNew->biWidth, lpbihNew->biBitCount) -
-                    BitmapWidth(lpbihNew->biWidth, 1)) *
-                    lpbihNew->biHeight;
-        }
     }
 
     if (cxDesired == 0)
@@ -2068,427 +1356,9 @@ HBITMAP ConvertDIBBitmap(
                             (LPBITMAPINFO)lpbihNew,
                             NULL);
 
-    if (lplpbih == NULL || hBmpRet == NULL) {
         UserLocalFree(lpbihNew);
-    } else if (!fMonoGiven) {
-        lpbihNew->biHeight <<= 1;   // restore header for next mask
-    }
 
     return hBmpRet;
-}
-
-/***************************************************************************\
-* MyAbs
-*
-* Calcules my weighted absolute value of the difference between 2 nums.
-* This of course normalizes values to >= zero.  But it can also "punish" the
-* returned value by a factor of two if valueHave < valueWant.  This is
-* because you get worse results trying to extrapolate from less info up then
-* interpolating from more info down.
-*
-\***************************************************************************/
-
-UINT MyAbs(
-    int valueHave,
-    int valueWant,
-    BOOL fPunish)
-{
-    int diff = (valueHave - valueWant);
-
-    if (diff < 0)
-        diff = (fPunish ? -2 : -1) * diff;
-
-    return (UINT)diff;
-}
-
-/***************************************************************************\
-* Magnitude
-*
-* Used by the color-delta calculations.  The reason is that num colors is
-* always a power of 2.  So we use the log 2 of the want vs. have values
-* to avoid having weirdly huge sets.
-*
-\***************************************************************************/
-
-UINT Magnitude(
-    int nValue)
-{
-    if (nValue < 4)
-        return 1;
-    else if (nValue < 8)
-        return 2;
-    else if (nValue < 16)
-        return 3;
-    else if (nValue < 256)
-        return 4;
-    else
-        return 8;
-}
-
-/***************************************************************************\
-* GetResourceBpp
-*
-* Extract the bpp for a icon/cursor resource.  Handle low and high-color
-* formats.
-*
-\***************************************************************************/
-UINT GetResourceBpp(LPRESDIR lprd, BOOL fIcon)
-{
-    UINT bpp = 0;
-
-    if (fIcon) {
-        if (lprd->Icon.ColorCount != 0) {
-            bpp = Magnitude(lprd->Icon.ColorCount);
-            TAGMSG2(DBGTAG_Icon, "GetResourceBpp: icon color count = %d, bpp = %d", lprd->Icon.ColorCount, bpp);
-        } else {
-            bpp = lprd->BitCount;
-            TAGMSG1(DBGTAG_Icon, "GetResourceBpp: icon bpp = %d", bpp);
-        }
-    } else {
-        /*
-         * NTRAID#NTBUG9-360375-2001/04/05-dwaynen  
-         * This seems really suspicious to me.
-         * Forcing bppNew to 1.
-         *    Cursors provide a hotspot where an icon provides bit-depth
-         *    information.  So we just set the bppNew to 1, since we don't
-         *    have any better ideas.  We just hope that there is only
-         *    one cursor candidate, otherwise our scoring logic is broken.
-         *    Also this is broken when we try to load a cursor resource
-         *    as an icon.  We won't match color depth properly!
-         */
-        bpp = 1;
-        TAGMSG1(DBGTAG_Icon, "GetResourceBpp: cursor bpp = %d", bpp);
-    }
-
-    /*
-     * Nothing has 0 bpp.
-     */
-    if(bpp == 0) {
-    	bpp = ICON_DEFAULTDEPTH;
-        TAGMSG1(DBGTAG_Icon, "GetResourceBpp: icon color depth unknown!  Assuming %d!", bpp);
-    }
-
-    return bpp;
-}
-
-/***************************************************************************\
-* MatchImage
-*
-* This function takes LPINTs for width & height in case of "real size".
-* For this option, we use dimensions of 1st icon in resdir as size to
-* load, instead of system metrics.
-*
-* Returns a number that measures how "far away" the given image is
-* from a desired one.  The value is 0 for an exact match.  Note that our
-* formula has the following properties:
-*     (1) Differences in width/height count much more than differences in
-*         color format.
-*     (2) Bigger images are better than smaller, since shrinking produces
-*         better results than stretching.
-*     (3) Color matching is done by the difference in bit depth.  No
-*         preference is given to having a candidate equally different
-*         above and below the target.
-*
-* The formula is the sum of the following terms:
-*     abs(bppCandidate - bppTarget)
-*     abs(cxCandidate - cxTarget), times 2 if the image is
-*         narrower than what we'd like.  This is because we will get a
-*         better result when consolidating more information into a smaller
-*         space, than when extrapolating from less information to more.
-*     abs(cxCandidate - cxTarget), times 2 if the image is
-*         shorter than what we'd like.  This is for the same reason as
-*         the width.
-*
-* Let's step through an example.  Suppose we want a 4bpp (16 color),
-* 32x32 image.  We would choose the various candidates in the following order:
-* 
-* Candidate     Score   Formula
-*
-* 32x32x4bpp  = 0       abs(32-32)*1 + abs(32-32)*1 + 2*abs(4-4)*1
-* 32x32x2bpp  = 4
-* 32x32x8bpp  = 8
-* 32x32x16bpp = 24
-* 48x48x4bpp  = 32
-* 48x48x2bpp  = 36
-* 48x48x8bpp  = 40
-* 32x32x32bpp = 56
-* 48x48x16bpp = 56      abs(48-32)*1 + abs(48-32)*1 + 2*abs(16-4)*1
-* 16x16x4bpp  = 64
-* 16x16x2bpp  = 68      abs(16-32)*2 + abs(16-32)*2 + 2*abs(2-4)*1
-* 16x16x8bpp  = 72
-* 48x48x32bpp = 88      abs(48-32)*1 + abs(48-32)*1 + 2*abs(32-4)*1
-* 16x16x16bpp = 88
-* 16x16x32bpp = 104
-*
-\***************************************************************************/
-
-UINT MatchImage(
-    LPRESDIR lprd,
-    LPINT    lpcxWant,
-    LPINT    lpcyWant,
-    UINT     bppWant,
-    BOOL     fIcon)
-{
-    UINT bppNew;
-    int  cxNew;
-    int  cyNew;
-    UINT score;
-
-    cxNew = lprd->Icon.Width;
-    cyNew = lprd->Icon.Height;
-	bppNew = GetResourceBpp(lprd, fIcon);
-
-    if (!fIcon) {
-        /*
-         * NTRAID#NTBUG9-360375-2001/04/05-dwaynen  
-         *
-         * This seems really suspicious to me.
-         * Cutting the height in half.
-         *    This is because cursors store a 2X height for legacy reasons.
-         *    Unfortunately, this code path can also be used to load an
-         *    icon resource AS a cursor.  Maybe we should only do this for
-         *    cursor resources.  But how to tell?
-         */
-        cyNew >>= 1;
-    }
-
-    /*
-     * 0 really means maximum size (256) or colors (256).
-     */
-    if (!cxNew) {
-        cxNew = ICON_MAXWIDTH;
-        TAGMSG1(DBGTAG_Icon, "MatchImage: icon width unknown!  Assuming %d!", cxNew);
-    }
-
-    if (!*lpcxWant) {
-        *lpcxWant = cxNew;
-    }
-
-    if (!cyNew) {
-        cyNew = ICON_MAXHEIGHT;
-        TAGMSG1(DBGTAG_Icon, "MatchImage: icon height unknown!  Assuming %d!", cyNew);
-    }
-
-    if (!*lpcyWant) {
-        *lpcyWant = cyNew;
-    }
-
-	/*
-     * Here are the rules for our "match" formula:
-     *      (1) A close size match is much preferable to a color match
-     *      (2) Bigger icons are better than smaller
-     *      (3) The smaller the difference in bit depths the better
-     */
-    score = 2*MyAbs(bppNew, bppWant, FALSE) +
-            MyAbs(cxNew, *lpcxWant, TRUE) +
-            MyAbs(cyNew, *lpcyWant, TRUE);
-
-    TAGMSG4(DBGTAG_Icon, "MatchImage: Candidate Summary: cx=%d, cy=%d, bpp=%d, score=%d", cxNew, cyNew, bppNew, score);
-
-    return score;
-}
-
-/***************************************************************************\
-* GetBestImage
-*
-* Among the different forms of images, choose the one that best matches the
-* color format & dimensions of the request.
-*
-* Here are the rules for our "match" formula:
-*      (1) A close size match is much preferable to a color match
-*      (2) Bigger icons are better than smaller
-*      (3) Closer bit depths are better
-*
-* Here are some additional rules:
-*      (4) A tie is broken by choosing the one with the largest bpp.
-*      (5) A further tie is broken by choosing the first in the resource.
-*      (6) If we find an identical match, we return immediately.
-*
-\***************************************************************************/
-
-UINT GetBestImage(
-    LPRESDIR lprd,
-    UINT     uCount,
-    int      cxDesired,
-    int      cyDesired,
-    UINT     bppDesired,
-    BOOL     fIcon)
-{
-    UINT i;
-    UINT iBest = 0;
-    UINT score;
-    UINT scoreBest = (UINT)-1;
-    UINT bppBest;
-    UINT bppCandidate;
-
-    TAGMSG0(DBGTAG_Icon, "GetBestImage: Icon dir has %d candidates.");
-    TAGMSG4(DBGTAG_Icon, "GetBestImage: Looking for cx=%d, cy=%d, bpp=%d, fIcon=%s", cxDesired, cyDesired, bppDesired, fIcon ? "TRUE" : "FALSE");
-
-    /*
-     * If the bpp was not specified, grab the primary monitor's color depth.
-     */
-    if (bppDesired == 0) {
-        bppDesired = (UINT)gpsi->BitCount;
-        TAGMSG1(DBGTAG_Icon, "GetBestImage: Using screen bpp=%d", bppDesired);
-    }
-
-    /*
-     * 10/18/2000 - dwaynen
-     *
-     * We no longer do the following, because we now pass along the
-     * actuall bpp, instead of a color count.  The old code (commented out
-     * below) used to crop the supported bpp to 8, and to convert the bpp
-     * into an actual color count.  We used to pass the color count because
-     * the resource format (see ICONDIR) stores the color count in a byte,
-     * and we would simply compare the desired colors against the available
-     * colors.  If an icon had 256 colors, it actually just stored a 0 in
-     * the ICONDIR::ColorCount field.  The problem is obvious, what about
-     * icons/cursors with more than 256 colors?
-     *
-     * Fortunately, the resource format also stores the bits-per-pixel (bpp).
-     * So, we now pass along the desired bpp, instead of the desired color
-     * count, to do our matching against.  
-     *
-     * Old code and comments below:
-     * --------
-     *
-     * Get desired number of colors in # value, not bits value.  Note that
-     * we do NOT allow you to have  16- or 32- or 24- bit color icons.
-     *
-     * the icon resources can be 16, 24, 32 bpp, but the restable only has
-     * a color count, so a HiColor icon would have a max value in the
-     * restable.  we treat a 0 in the color count as "max colors"
-     *
-     
-    if (bpp > 8)
-        bpp = 8;
-
-    bpp = 1 << bpp;
-    */
-
-    /*
-     * Loop through resource entries, saving the "closest" item so far.  Most
-     * of the real work is in MatchImage(), which uses a fabricated formula
-     * to give us the results that we desire.  Namely, an image as close in
-     * size to what we want preferring bigger over smaller, then an image
-     * with the right color format
-     */
-    for (i = 0; i < uCount; i++, lprd++) {
-        TAGMSG1(DBGTAG_Icon, "GetBestImage: Checking candidate %d...", i);
-        bppCandidate = GetResourceBpp(lprd, fIcon);
-
-        /*
-         * Get "matching" value.  How close are we to what we want?
-         */
-        score = MatchImage(lprd, &cxDesired, &cyDesired, bppDesired, fIcon);
-
-        TAGMSG0(DBGTAG_Icon, "---------------------------------------------");
-
-        if (score == 0) {
-            /*
-             * We've found an exact match!
-             */
-            TAGMSG1(DBGTAG_Icon, "GetBestImage: Found exact match: candidate=%d", i);
-            iBest = i;
-            break;
-        } else if (score < scoreBest) {
-            /*
-             * We've found a better match than the current alternative.
-             */
-            scoreBest = score;
-            iBest = i;
-            bppBest = bppCandidate;
-        } else if (score == scoreBest) {
-            /*
-             * Tie breaker: choose the higher color depth.  If that fails, choose first one.
-             */
-            if (bppBest < bppCandidate) {
-                iBest = i;
-                bppBest = bppCandidate;
-            }
-        }
-    }
-
-    TAGMSG2(DBGTAG_Icon, "GetBestImage: Using best match: candidate=%d, score=%d", iBest, scoreBest);
-    return iBest;
-}
-
-/***************************************************************************\
-* GetIcoCurWidth
-*
-* When zero is passed in for a dimension, calculates what size we should
-* really used.  Done in a couple o' places, so made it a FN().
-*
-\***************************************************************************/
-
-_inline DWORD GetIcoCurWidth(
-    DWORD cxOrg,
-    BOOL  fIcon,
-    UINT  lrFlags,
-    DWORD cxDes)
-{
-    if (cxOrg) {
-        return cxOrg;
-    } else if (lrFlags & LR_DEFAULTSIZE) {
-        return (fIcon ? SYSMET(CXICON) : SYSMET(CXCURSOR));
-    } else {
-        return cxDes;
-    }
-}
-
-/***************************************************************************\
-* GetIcoCurHeight
-*
-* Vertical counterpart to GetWidth().
-*
-\***************************************************************************/
-
-_inline DWORD GetIcoCurHeight(
-    DWORD cyOrg,
-    BOOL  fIcon,
-    UINT  lrFlags,
-    DWORD cyDes)
-{
-    if (cyOrg) {
-        return cyOrg;
-    } else if (lrFlags & LR_DEFAULTSIZE) {
-        return (fIcon ? SYSMET(CYICON) : SYSMET(CYCURSOR));
-    } else {
-        return cyDes;
-    }
-}
-
-/***************************************************************************\
-* GetIcoCurBpp
-*
-* Returns best match Bpp based on lr-flags.
-*
-\***************************************************************************/
-
-_inline DWORD GetIcoCurBpp(
-    UINT lrFlags)
-{
-    if (lrFlags & LR_MONOCHROME) {
-
-        return 1;
-
-    } else if (TEST_PUSIF(PUSIF_PALETTEDISPLAY) || (lrFlags & LR_VGACOLOR)) {
-        /*
-         * dwaynen - 1/12/2001
-         * Note: This used to also check the SM_SAMEDISPLAYFORMAT metric.  If
-         * the display formats (on a multi-mon system) were different, it
-         * would also return 4,  We have removed this code because we suspect
-         * that it isn't really needed.
-         * Refer to bug 258022.
-         *
-         * || !SYSMET(SAMEDISPLAYFORMAT)
-         *
-         */
-
-        return 4;
-    } else {
-        return 0;
-    }
 }
 
 /***************************************************************************\
@@ -2564,197 +1434,4 @@ HBITMAP WOWLoadBitmapA(
     }
 
     return hRet;
-}
-
-/***********************************************************************\
-* DIBFromBitmap()
-*
-*  Creates a memory block with DIB information from a physical bitmap tagged
-*  to a specific DC.
-*
-*  A DIB block consists of a BITMAPINFOHEADER + RGB colors + DIB bits.
-*
-* Returns: UserLocalAlloc pointer to DIB info.
-*
-* 03-Nov-1995 SanfordS  Created.
-\***********************************************************************/
-
-PVOID DIBFromBitmap(
-    HBITMAP hbmp,
-    HDC     hdc)
-{
-    BITMAP             bmp;
-    LPBITMAPINFOHEADER lpbi;
-    DWORD              cbBits;
-    DWORD              cbPalette;
-    DWORD              cbTotal;
-    WORD               cBits;
-
-    UserAssert(hbmp);
-    UserAssert(hdc);
-
-    if (GetObject(hbmp, sizeof(BITMAP), &bmp) == 0)
-        return NULL;
-
-    cBits = ((WORD)bmp.bmPlanes * (WORD)bmp.bmBitsPixel);
-
-TrySmallerDIB:
-
-    cbBits = (DWORD)WIDTHBYTES((WORD)bmp.bmWidth * cBits) * (DWORD)bmp.bmHeight;
-
-    cbPalette = 0;
-    if (cBits <= 8)
-        cbPalette = (1 << cBits) * sizeof(RGBQUAD);
-    else
-        cbPalette = 3 * sizeof(RGBQUAD);
-
-    cbTotal  = sizeof(BITMAPINFOHEADER) + cbPalette + cbBits;
-    lpbi = (LPBITMAPINFOHEADER)UserLocalAlloc(HEAP_ZERO_MEMORY, cbTotal);
-    if (lpbi == NULL) {
-
-        /*
-         * Try a smaller DIB, if we can.  We can't if the DIB is mono.
-         */
-        switch (cBits) {
-        case 4:
-            cBits = 1;
-            break;
-
-        case 8:
-            cBits = 4;
-            break;
-
-        case 16:
-            cBits = 8;
-            break;
-
-        case 24:
-            cBits = 16;
-            break;
-
-        case 32:
-            cBits = 24;
-            break;
-
-        default:
-            return NULL;   // 1 or wierd.
-        }
-
-        RIPMSG1(RIP_WARNING, "Not enough memory to create large color DIB, trying %d bpp.", cBits);
-        goto TrySmallerDIB;
-    }
-
-    RtlZeroMemory(lpbi, sizeof(BITMAPINFOHEADER));
-    lpbi->biSize        = sizeof(BITMAPINFOHEADER);
-    lpbi->biWidth       = bmp.bmWidth;
-    lpbi->biHeight      = bmp.bmHeight;
-    lpbi->biPlanes      = 1;
-    lpbi->biBitCount    = cBits;
-
-    /*
-     * Get old bitmap's DIB bits, using the current DC.
-     */
-    GetDIBits(hdc,
-              hbmp,
-              0,
-              lpbi->biHeight,
-              ((LPSTR)lpbi) + lpbi->biSize + cbPalette,
-              (LPBITMAPINFO)lpbi,
-              DIB_RGB_COLORS);
-
-    lpbi->biClrUsed   = cbPalette / sizeof(RGBQUAD);
-    lpbi->biSizeImage = cbBits;
-
-    return lpbi;
-}
-
-/***************************************************************************\
-* CopyBmp
-*
-* Creates a new bitmap and copies the given bitmap to the new one,
-* stretching and color-converting the bits if desired.
-*
-* 03-Nov-1995 SanfordS  Created.
-\***************************************************************************/
-
-HBITMAP CopyBmp(
-    HBITMAP hbmpOrg,
-    int     cxNew,
-    int     cyNew,
-    UINT    LR_flags)
-{
-    HBITMAP hbmNew = NULL;
-    LPBITMAPINFOHEADER pdib;
-
-    RtlEnterCriticalSection(&gcsHdc);
-
-    if (pdib = DIBFromBitmap(hbmpOrg, ghdcBits2)) {
-
-
-        hbmNew = ConvertDIBBitmap(pdib, cxNew, cyNew, LR_flags, NULL, NULL);
-
-        UserLocalFree(pdib);
-    }
-
-    RtlLeaveCriticalSection(&gcsHdc);
-
-    if ((LR_flags & LR_COPYDELETEORG) && hbmNew && (hbmNew != hbmpOrg))
-        DeleteObject(hbmpOrg);
-
-    return hbmNew;
-}
-/***************************************************************************\
-* RtlGetIdFromDirectory
-*
-* History:
-* 06-Apr-1991 ScottLu   Cleaned up, make work with client/server.
-* 16-Nov-1995 SanfordS  Now uses LookupIconIdFromDirectoryEx
-\***************************************************************************/
-
-int RtlGetIdFromDirectory(
-    PBYTE  presbits,
-    BOOL   fIcon,
-    int    cxDesired,
-    int    cyDesired,
-    DWORD  LR_flags,
-    PDWORD pdwResSize)
-{
-    LPNEWHEADER lpnh;
-    LPRESDIR    lprsd;
-    UINT        iImage;
-    UINT        cImage;
-    UINT        bpp;
-
-    /*
-     * Make sure this is pointing to valid resource bits.
-     */
-    if (presbits == NULL)
-        return 0;
-
-    lpnh = (LPNEWHEADER)presbits;
-
-    /*
-     * Fill in defaults.
-     */
-    cxDesired = GetIcoCurWidth(cxDesired, fIcon, LR_flags, 0);
-    cyDesired = GetIcoCurHeight(cyDesired, fIcon, LR_flags, 0);
-
-    bpp = GetIcoCurBpp(LR_flags);
-
-    /*
-     * We'll use the first image in the directory if we can't find one
-     * that's appropriate.
-     */
-    cImage = lpnh->ResCount;
-    lprsd  = (LPRESDIR)(lpnh + 1);
-
-    iImage = GetBestImage(lprsd, cImage, cxDesired, cyDesired, bpp, fIcon);
-
-    if (iImage == cImage)
-        iImage = 0;
-
-    if (pdwResSize != NULL)
-        *pdwResSize = (lprsd + iImage)->BytesInRes;
-
-    return ((LPRESDIR)(lprsd + iImage))->idIcon;
 }

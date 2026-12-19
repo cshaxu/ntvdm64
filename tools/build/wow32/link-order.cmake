@@ -32,7 +32,6 @@ set(wow_extra_order
   obj_opennt-user_control-view-wow_obj
   obj_opennt-user_hdata_obj
   obj_opennt-user_clres_obj
-  obj_opennt-user_cldib_obj
   obj_opennt-user_rtlinit_obj
   obj_opennt-user_ntstubs_obj
   obj_opennt-user_clmenu_obj
