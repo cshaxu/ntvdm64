@@ -48,7 +48,7 @@ exit /b %errorlevel%
 if not "%~3"=="profile" if not "%~3"=="dde" exit /b 2
 if not "%~5"=="" exit /b 2
 if exist "%DEST%\PROGMAN.INI\" exit /b 2
-call "%~dp0..\..\..\tools\build-fixtures.cmd" x86 win31-matrix
+call "%~dp0..\..\..\tools\build-fixtures.cmd" x86 win31-empty-%~3
 if errorlevel 1 exit /b 1
 call "%~dp0prepare-test-inputs.cmd" "%TASK%" "%ROOT%\build\.ninja\fixtures-x86\guest-probes\win31-matrix\%~3.exe" "%~3.exe"
 if errorlevel 1 exit /b 1

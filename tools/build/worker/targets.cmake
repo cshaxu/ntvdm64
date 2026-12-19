@@ -32,6 +32,10 @@ function(worker_unit output source flags)
   if(dependencies)
     set_property(SOURCE "${source}" APPEND PROPERTY OBJECT_DEPENDS "${dependencies}")
   endif()
+  worker_publish_object("${output}" "${unit}" "${source}")
+endfunction()
+
+function(worker_publish_object output unit source)
   worker_paths(destination "${output}")
   get_filename_component(directory "${destination}" DIRECTORY)
   file(MAKE_DIRECTORY "${directory}")
@@ -42,6 +46,16 @@ function(worker_unit output source flags)
     set_property(GLOBAL APPEND PROPERTY worker_manifest
       "{\"path\":\"${source}\",\"sha256\":\"@hash_${unit}@\",\"object\":\"${output}\"}")
   endif()
+endfunction()
+
+# Keep published object names for MAP and manifest consumers.
+function(worker_object_alias output original)
+  string(MAKE_C_IDENTIFIER "unit_${output}" unit)
+  string(MAKE_C_IDENTIFIER "unit_${original}" owner)
+  add_library(${unit} ALIAS ${owner})
+  get_target_property(source ${owner} SOURCES)
+  worker_cpu_dependency("${output}" "${original}")
+  worker_publish_object("${output}" "${unit}" "${source}")
 endfunction()
 
 # Follow the inputs whose compile flags vary with the selected worker.

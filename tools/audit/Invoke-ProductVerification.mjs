@@ -247,15 +247,19 @@ async function runStorageGates(gate) {
         }
         assert.equal(hashFile(path.join(release, entry.file)), entry.sha256.toUpperCase(), 'Stale addon image: ' + id);
     }
+    // Either gate can run alone. Share only this invocation's build result.
+    let coreBuild;
+    const buildCoreTests = () => coreBuild ??= batch('tools/build-addon.cmd', ['w9xcore-sys-tests'],
+        { stdout: report('w9xcore-sys-build.txt') });
     await gate('w9xcore-sys-version', async () => {
         verifyAddon('w9xcore-sys');
-        await batch('tools/build-addon.cmd', ['w9xcore-sys-tests'], { stdout: report('w9xcore-sys-version-build.txt') });
+        await buildCoreTests();
         await node(integration + 'private-drives/run-dos-version.mjs', ['--package-root', sourceRuntime,
             '--driver', path.join(release, 'w9xcore.sys'), '--output-root', report('w9xcore-sys-version')], { stdout: report('w9xcore-sys-version.txt') });
     });
     await gate('w9xcore-sys-xms', async () => {
         verifyAddon('w9xcore-sys');
-        await batch('tools/build-addon.cmd', ['w9xcore-sys-tests'], { stdout: report('w9xcore-sys-xms-build.txt') });
+        await buildCoreTests();
         await node(integration + 'private-drives/run-xms.mjs', ['--package-root', sourceRuntime,
             '--driver', path.join(release, 'w9xcore.sys'), '--output-root', report('w9xcore-sys-xms')], { stdout: report('w9xcore-sys-xms.txt') });
     });
@@ -447,9 +451,8 @@ async function runGuestControls(gate) {
         ]);
     });
     await gate('dos-vdd-devices', async () => {
-        await buildTest('x64', 'observation-tools');
         await node(integration + 'verify-dos-guest-state.mjs', [
-            '--package-root', sourceRuntime, '--observer', path.join(build, '.ninja/fixtures-x64/console-startup-observer.exe'),
+            '--package-root', sourceRuntime, ...observerArgs,
             '--suite', 'devices', '--output-root', report('dos-vdd-devices')
         ]);
     });

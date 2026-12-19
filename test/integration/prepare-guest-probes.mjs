@@ -27,7 +27,7 @@ function runCmd(script, args, name, timeout) {
 if (mode === 'wow-app') assert(['sol-gameplay', 'sol-options', 'write-lifecycle'].includes(Name), 'Unknown WOW probe: ' + Name);
 const arch = mode === 'win16' ? 'x86' : 'x64';
 const target = mode === 'win16' ? (probe === 'DISCOVER' ? 'win16-discovery' : 'win16-probes')
-    : (WindowsProbeImage ? 'win31-dosonly' : 'win31-matrix');
+    : (WindowsProbeImage ? 'win31-external' : 'win31-startup');
 const timeout = mode === 'win16' ? 300000 : 120000;
 const builder = mode === 'wow-app' ? 'test/integration/setup/build-wow-app-probe.cmd' : 'tools/build-fixtures.cmd';
 const inputs = mode === 'wow-app' ? [Name, out] : [arch, target];
@@ -42,8 +42,6 @@ if (mode === 'win16') {
     fs.copyFileSync(path.join(images, probe + '.lst'), path.join(out, Listing));
     if (probe === 'DISCOVER') fs.copyFileSync(path.join(cache, 'wow-discovery-peer.exe'), path.join(out, 'peer.exe'));
 } else if (mode === 'win31') {
-    const binder = await runCmd(builder, ['x64', 'win31-probe-paths'], 'path-binder', 120000);
-    assert.equal(binder.exit, 0, 'Win31 path binder build failed');
     const cache = path.join(repo, 'build/.ninja/fixtures-x64/guest-probes/win31-matrix');
     const windows = WindowsProbeImage ?? path.join(cache, 'W31CHECK.EXE');
     const copied = await runCmd('test/integration/setup/prepare-test-inputs.cmd', [out, windows, 'W31CHECK.EXE',

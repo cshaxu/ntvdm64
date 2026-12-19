@@ -16,12 +16,9 @@ const allLanes = [
     { name: 'test-support', script: 'test/support/unit/verify-test-support-units.mjs', report: 'result.json', args: [] },
     { name: 'ctest', script: 'test/support/unit/verify-unit-ctest.mjs', report: 'result.json', args: [] },
     { name: 'addon', script: 'test/addon/verify-units.mjs', report: 'result.json', args: [] },
-    { name: 'native-contracts', script: 'test/support/unit/verify-native-contracts.mjs', report: 'timings.json',
-        args: ['--suite', 'audited-units'] },
-    { name: 'host-objects', script: 'test/support/unit/verify-host-object-fixtures.mjs', report: 'timings.json',
-        args: ['--suite', 'audited-units'] },
-    { primary: 'native-contracts', name: 'cpu-native-' + otherCpu, script: 'test/support/unit/verify-native-contracts.mjs', report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu },
-    { primary: 'host-objects', name: 'cpu-host-' + otherCpu, script: 'test/support/unit/verify-host-object-fixtures.mjs', report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu }
+    { name: 'native-host', script: 'test/support/unit/verify-native-host.mjs', report: 'timings.json', args: ['--suite', 'audited-units'] },
+    { primary: 'native-host', name: 'cpu-worker-' + otherCpu, script: 'test/support/unit/verify-native-host.mjs',
+        report: 'timings.json', args: ['--suite', 'cpu-units'], cpuProfile: otherCpu }
 ];
 const lanes = allLanes.filter(lane => {
     if (lane.name === 'test-support') return scope === 'all';
@@ -116,11 +113,12 @@ async function runLane(lane) {
                 workerManifest = fs.readFileSync(path.join(repo, unitProductRoot('x86'), 'worker/unit-cpu-images.txt'), 'utf8');
             }
             plans.set(lane.name, otherCpuCases(report.selectedCases, workerManifest ?? '', otherCpu,
-                lane.name === 'host-objects' && includesOwner('mvdm-host')));
+                includesOwner('mvdm-host')));
         }
         cases.push(...report.cases.map(item => ({
-            lane: lane.name, cpuProfile: lane.name === 'ctest' ? 'shared' : lane.cpuProfile ?? cpuProfile,
-            ...(lane.name === 'host-objects' && item.suite === 'w9xfat-provider-unit' ? {images: ['W9XFAT.DLL']} : {}),
+            lane: lane.name === 'native-host' ? (item.profile ? 'native-contracts' : 'host-objects') : lane.name,
+            cpuProfile: lane.name === 'ctest' ? 'shared' : lane.cpuProfile ?? cpuProfile,
+            ...(item.suite === 'w9xfat-provider-unit' ? {images: ['W9XFAT.DLL']} : {}),
             ...item
         })));
         outsideSelection.push(...(report.outsideSelection ?? []).map(item => ({lane: lane.name, ...item})));
@@ -156,6 +154,7 @@ const errors = results.filter(result => result.status === 'rejected').map(result
 if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
 
 const laneOrder = new Map(lanes.map(({name}, index) => [name, index]));
+for (const name of ['native-contracts', 'host-objects']) laneOrder.set(name, laneOrder.get('native-host'));
 const compareLanes = (left, right) => laneOrder.get(left.lane) - laneOrder.get(right.lane);
 cases.sort(compareLanes);
 outsideSelection.sort(compareLanes);

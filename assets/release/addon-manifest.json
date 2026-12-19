@@ -447,7 +447,7 @@
     },
     {
       "path" : "tools/build/addon/w9xtimer/CMakeLists.txt",
-      "sha256" : "f8cf0cf203a93b3acfa7f1f9e3ceb3dda69d80634faa3d8127d23eddac1560a8"
+      "sha256" : "a58ce78be0fabdbe47f7530b7a3bd24106d1062593d7a1d2bae9a0b207b6089c"
     },
     {
       "path" : "tools/build/addon/w9xtimer/build.cmd",
@@ -470,7 +470,7 @@
     }
   ]
 ,
-"sha256":"B40E40768BEEB940CE0DD6C23DF25A2CE28CF508A629D08DD942695E18E2BCBA"}
+"sha256":"E77F1EAAE269D02AB48F31FD24E3C1A3EAF73DB64B4A64189E02CEF49DCBA07B"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"EE0133EA0AC8FE0CAC96C56A58442025EEBC68AD8FA11381D81416A8C828289A","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"ee0133ea0ac8fe0cac96c56a58442025eebc68ad8fa11381d81416a8c828289a"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"f4c22ee9aacc0f3cf0adfa174313c50d8be19324793959a535bf15cddb560d70"},{"path":"tools/build/BuildTree.cmake","sha256":"47275ae80521fb81c4c2050a9f8754747c0805ad47d48e516171dfac21d97d7c"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"afae5dd200005fe6067a5d6dfb3fa4821a7977a7ad56390c2de752862ebfe81a"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"012E88D04438AD3732229E01A27AD4222846B725CCFCC7758FB48385D67E78D1"}

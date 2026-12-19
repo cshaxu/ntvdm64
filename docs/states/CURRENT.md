@@ -25,7 +25,7 @@
 | Original Owner Request | Audit all repeated compilation and linking in build and test scripts and address excessive runtime. |
 | Similar-Issue Sweep | Host, addon, guest, helpers, unit, integration, generated inputs, archive and link stages. |
 
-[S3](../etc/evidence/t510-s3.md#s3-fifth-batch-fixture-objects). t510s3a Full 44/44. Unit replay 893/893.
+[S3](../etc/evidence/t510-s3.md#s3-sixth-batch-shared-requests). t510s3a Full 44/44. Unit replay 893/893.
 
 ## S2 Closure Record
 

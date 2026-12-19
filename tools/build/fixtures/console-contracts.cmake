@@ -20,7 +20,7 @@ if(NTVDM_ARCH STREQUAL "x86")
     src/lib-win32/pipe/pipe_transfer.c src/lib-win32/handle/duplicate.c
     src/ntvdm-exe/win32/console_client.c src/compat/console_graphics.c
     src/compat/console_bitmap.c src/compat/v7_pointer.c src/compat/console_grid.c
-    src/ntvdm-exe/session/session.c src/compat/host_context.c src/compat/guest_memory_lease.c)
+    @resource_session @resource_context @resource_lease)
   target_include_directories(console-input-batch_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
   set(worker_base "${NTVDM_REPO}/build/.ninja/msvc-x86-release/worker/worker-base.lib")
   set_property(TARGET console-input-batch_objects PROPERTY FIXTURE_LIBRARIES "${worker_base};user32.lib;gdi32.lib")
@@ -28,8 +28,7 @@ if(NTVDM_ARCH STREQUAL "x86")
 endif()
 if(NTVDM_ARCH STREQUAL "x64")
   fixture(ntvwm-modern-edit-mouse CL test/integration/native-console/ntvwm_modern_edit_mouse_test.c
-    src/ntvwm-exe/console_state.c src/compat/native_console_diagnostics.c
-    src/lib-win32/process-observation/console_members.c)
+    @window_state)
   set_property(TARGET ntvwm-modern-edit-mouse_objects PROPERTY COMPILE_OPTIONS /nologo /W4)
   set_property(TARGET ntvwm-modern-edit-mouse_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 endif()

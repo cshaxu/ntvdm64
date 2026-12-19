@@ -415,7 +415,7 @@ worker_link("frontend-base-service-test.exe" "/nologo /out:$out" "libcmt.lib lib
 worker_group("frontend-base-unit-fixtures" "frontend-base-channel-test.exe" "frontend-base-service-test.exe")
 worker_link("console-video-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/console_video.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj")
-worker_unit("obj/tests/keyboard_history_carrier.obj" "${NTVDM_REPO}/src/compat/mvdm_keyboard_history.c" "${profile_22}")
+worker_object_alias("obj/tests/keyboard_history_carrier.obj" "obj/adapter-softpc/mvdm_keyboard_history.obj")
 worker_unit("obj/tests/keyboard_origin.obj" "${NTVDM_REPO}/test/compat/keyboard_origin_test.c" "${profile_49}")
 worker_link("keyboard-origin-test.exe" "/nologo /out:$out" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/keyboard_origin.obj" "obj/tests/keyboard_history_carrier.obj")
@@ -579,9 +579,9 @@ worker_link("run16-broker-bootstrap-test.exe" "/nologo /subsystem:console /entry
   INPUTS "obj/tests/run16_broker_bootstrap.obj" "obj/lib-win32/process-image/application.obj" "obj/lib-win32/process-image/application_search.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "obj/run16/launch_options.obj" "obj/run16/frontend_scope.obj" "frontend-client.lib" "obj/run16/support.obj" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "compat-rtl-status.lib" "common-native-hook-context.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib")
 worker_unit("obj/basesrv/entry.obj" "${NTVDM_REPO}/src/ntsrv-exe/main.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/basesrv/stub.obj" "obj/basesrv/service_s.c" "${profile_49}" "obj/basesrv/service.h")
-worker_unit("obj/worker/stub.obj" "obj/basesrv/service_c.c" "${profile_49}" "obj/basesrv/service.h")
+worker_object_alias("obj/worker/stub.obj" "obj/run16/stub.obj")
 worker_unit("obj/monitor/main.obj" "${NTVDM_REPO}/src/ntmon-exe/main.c" "${profile_49}" "obj/basesrv/service.h")
-worker_unit("obj/monitor/stub.obj" "obj/basesrv/service_c.c" "${profile_49}" "obj/basesrv/service.h")
+worker_object_alias("obj/monitor/stub.obj" "obj/run16/stub.obj")
 worker_unit("obj/monitor/trace_view.obj" "${NTVDM_REPO}/src/ntmon-exe/trace_view.c" "${profile_49}")
 worker_unit("obj/tests/native_capture.obj" "${NTVDM_REPO}/test/compat/native_capture_test.c" "${profile_69}")
 worker_link("native-capture-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"

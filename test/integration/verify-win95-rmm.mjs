@@ -30,8 +30,7 @@ try {
         0, 'Win95 private desktop and audio environment unavailable');
     assert.equal(hashFile(original), originalHash, 'Unexpected original RMM.PDR');
     assert(!fs.existsSync(witness), 'Existing RMM witness');
-    assert.equal((await buildFixture(['x64', 'win31-matrix'], { stdout: log('witness-build.log') })).exit, 0, 'RMM witness build failed');
-    assert.equal((await buildFixture(['x64', 'win31-probe-paths'], { stdout: log('paths-build.log') })).exit, 0, 'Path binder failed');
+    assert.equal((await buildFixture(['x64', 'win95-rmm'], { stdout: log('witness-build.log') })).exit, 0, 'RMM witness build failed');
     fs.copyFileSync(path.join(baseline, 'guest-probes/win31-matrix/RMMCHECK.EXE'), image, fs.constants.COPYFILE_EXCL);
     assert.equal((await runOwned(path.join(baseline, 'win31-probe-paths.exe'), ['--fields', image, '@W31_RMM_PATH@', witness],
         { stdout: log('rmm-path.log') })).exit, 0, 'RMM guest path binding failed');

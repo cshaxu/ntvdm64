@@ -1067,31 +1067,8 @@ if (spc486) {
     };
 }
 const family = ['redirector-lifecycle', 'command-redirection', 'redirector-guest-copy', 'redirector-providers'];
-const { Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild, CpuPlan } = fixtureOptions(['Suite'],
-    ['OutputRoot', 'BuildRoot', 'Architecture', 'WorkerBuild', 'CpuPlan']);
-const requested = [...new Set(Suite.split(',').map(name =>
-    name === 'redirector-capacity' ? 'redirector-guest-copy' : name))];
-const cpuUnits = Suite === 'cpu-units';
-const auditedUnits = Suite === 'audited-units' || cpuUnits;
-assert(auditedUnits || Suite === 'all' || Suite === 'redirector-family' || requested.every(name => Object.hasOwn(profiles, name)),
-    'Unknown fixture suite: ' + Suite);
-assert(!Architecture || (requested.every(name => ['guest-memory', 'blocked-video-tick', 'thread-lifecycle'].includes(name)) &&
-    ['x86', 'x64'].includes(Architecture)), 'Architecture applies to guest-memory, blocked-video-tick or thread-lifecycle');
-assert(!WorkerBuild || requested.every(name => profiles[name]?.prebuilt || profiles[name]?.workerBuild),
-    'WorkerBuild applies to CCPU and command-redirection fixtures');
-const defaultRoot = Suite === 'pm-entry-contract' ? 'build/M0-T422/S2/pm-entry-contract'
-    : Suite === 'guest-memory' ? 'build/M0-T430/S6/lease' : undefined;
-assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), 'Expected a fresh output root');
 const component = (profile, item) => item.unitComponent ?? profile.unitComponent;
 const productGraph = (profile, arch) => profile.productGraph?.[arch] ?? (profile.worker ? 'worker' : undefined);
-assert.equal(cpuUnits, Boolean(CpuPlan), 'CPU replay requires the primary selection');
-const plan = cpuUnits ? JSON.parse(fs.readFileSync(CpuPlan, 'utf8')) : undefined;
-const names = auditedUnits ? Object.keys(plan ?? profiles)
-    : Suite === 'all' ? Object.keys(profiles) : Suite === 'redirector-family' ? family : requested;
-const destination = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
-const rows = [];
-const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
-const start = performance.now();
 const duration = tick => Math.round(performance.now() - tick);
 
 function hashes(files) {
@@ -1103,36 +1080,7 @@ function hashes(files) {
 function checkFrozen(files) {
     for (const file of files) assert.equal(hashFile(file.path), file.sha256, 'Input drift: ' + file.path);
 }
-const selections = names.flatMap(name => {
-    const entireProfile = profiles[name];
-    const cases = auditedUnits ? entireProfile.cases.filter(item => component(entireProfile, item) &&
-        includesOwner(component(entireProfile, item)) && (!plan || plan[name].includes(item.name ?? item.image))) : entireProfile.cases;
-    if (auditedUnits && !cases.length) return [];
-    const profile = {...entireProfile, cases};
-    const targets = cases.length === entireProfile.cases.length ? [profile.target ?? name]
-        : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
-    const arches = plan ? ['x86'] : Architecture ? [Architecture] : profile.arches ?? ['x86'];
-    return arches.map(arch => ({name, profile, targets, arch, separate: arches.length > 1,
-        frozen: hashes((profile.before ?? (() => []))(arch))}));
-});
-if (auditedUnits) {
-    timings.selectedCases = selections.flatMap(({name, profile, arch}) => profile.cases.map(item => ({
-        suite: name, case: item.name ?? item.image, component: component(profile, item), architecture: arch,
-        workerImage: productGraph(profile, arch) === 'worker' ? item.image : undefined
-    })));
-    assert(timings.selectedCases.length, 'No audited host units were selected');
-}
-if (Suite === 'audited-units') {
-    timings.outsideSelection = Object.entries(profiles).flatMap(([suite, profile]) => profile.cases
-        .filter(item => !component(profile, item))
-        .map(item => ({suite, case: item.name ?? item.image, kind: item.kind ?? profile.kind})));
-    assert(timings.outsideSelection.every(item => item.kind),
-        'Classify every case without a unit owner: ' + timings.outsideSelection
-            .filter(item => !item.kind).map(item => item.suite + '/' + item.case).join(', '));
-}
-timings.preparationMs = duration(start);
-
-async function runSuite({name, profile, arch, separate, frozen}, root) {
+async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBuild, timings, rows) {
     const out = separate ? path.join(root, arch) : root;
     if (out !== root) fs.mkdirSync(out);
     const product = productGraph(profile, arch);
@@ -1209,29 +1157,94 @@ async function runSuite({name, profile, arch, separate, frozen}, root) {
     rows.push(row);
     console.log('PASS ' + name + ' ' + arch);
 }
-try {
-    if (!WorkerBuild) await buildUnitGroups(selections.flatMap(({targets, profile, arch}) =>
-        targets.map(target => ({architecture: arch, graph: productGraph(profile, arch) ?? 'fixtures', target}))),
-        destination, timings.builds);
+
+export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild, plan }) {
+    const requested = [...new Set(Suite.split(',').map(name =>
+        name === 'redirector-capacity' ? 'redirector-guest-copy' : name))];
+    const cpuUnits = Suite === 'cpu-units';
+    const auditedUnits = Suite === 'audited-units' || cpuUnits;
+    assert(auditedUnits || Suite === 'all' || Suite === 'redirector-family' || requested.every(name => Object.hasOwn(profiles, name)),
+        'Unknown fixture suite: ' + Suite);
+    assert(!Architecture || (requested.every(name => ['guest-memory', 'blocked-video-tick', 'thread-lifecycle'].includes(name)) &&
+        ['x86', 'x64'].includes(Architecture)), 'Architecture applies to guest-memory, blocked-video-tick or thread-lifecycle');
+    assert(!WorkerBuild || requested.every(name => profiles[name]?.prebuilt || profiles[name]?.workerBuild),
+        'WorkerBuild applies to CCPU and command-redirection fixtures');
+    const defaultRoot = Suite === 'pm-entry-contract' ? 'build/M0-T422/S2/pm-entry-contract'
+        : Suite === 'guest-memory' ? 'build/M0-T430/S6/lease' : undefined;
+    assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), 'Expected a fresh output root');
+    assert.equal(cpuUnits, Boolean(plan), 'CPU replay requires the primary selection');
+    const names = auditedUnits ? plan ? Object.keys(plan).filter(name => Object.hasOwn(profiles, name)) : Object.keys(profiles)
+        : Suite === 'all' ? Object.keys(profiles) : Suite === 'redirector-family' ? family : requested;
+    const destination = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
+    const rows = [];
+    const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
+    const start = performance.now();
+    const selections = names.flatMap(name => {
+        const entireProfile = profiles[name];
+        const cases = auditedUnits ? entireProfile.cases.filter(item => component(entireProfile, item) &&
+            includesOwner(component(entireProfile, item)) && (!plan || plan[name].includes(item.name ?? item.image))) : entireProfile.cases;
+        if (auditedUnits && !cases.length) return [];
+        const profile = {...entireProfile, cases};
+        const targets = cases.length === entireProfile.cases.length ? [profile.target ?? name]
+            : cases.map(item => item.image + (plan || profile.worker ? '.exe' : ''));
+        const arches = plan ? ['x86'] : Architecture ? [Architecture] : profile.arches ?? ['x86'];
+        return arches.map(arch => ({name, profile, targets, arch, separate: arches.length > 1,
+            frozen: hashes((profile.before ?? (() => []))(arch))}));
+    });
     if (auditedUnits) {
-        const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'), 'utf8');
-        timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(ninja, unitCpuProfile()),
-            ninjaSha256: hashFile(path.join(repo, worker, 'build.ninja'))};
+        timings.selectedCases = selections.flatMap(({name, profile, arch}) => profile.cases.map(item => ({
+            suite: name, case: item.name ?? item.image, component: component(profile, item), architecture: arch,
+            workerImage: productGraph(profile, arch) === 'worker' ? item.image : undefined
+        })));
+        assert(timings.selectedCases.length, 'No audited host units were selected');
     }
-    for (const run of selections) {
-        const root = names.length > 1 ? path.join(destination, run.name) : destination;
-        if (root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
-        await runSuite(run, root);
+    if (Suite === 'audited-units') {
+        timings.outsideSelection = Object.entries(profiles).flatMap(([suite, profile]) => profile.cases
+            .filter(item => !component(profile, item))
+            .map(item => ({suite, case: item.name ?? item.image, kind: item.kind ?? profile.kind})));
+        assert(timings.outsideSelection.every(item => item.kind),
+            'Classify every case without a unit owner: ' + timings.outsideSelection
+                .filter(item => !item.kind).map(item => item.suite + '/' + item.case).join(', '));
     }
-    if (auditedUnits) {
-        const key = row => [row.suite, row.case, row.architecture, row.component].join('/');
-        const expected = timings.selectedCases.map(key);
-        assert.equal(new Set(expected).size, expected.length, 'Duplicate audited host unit registration');
-        assert.deepEqual(timings.cases.filter(row => row.passed).map(key), expected,
-            'Audited host unit receipts must match selection');
+    timings.preparationMs = duration(start);
+
+    const targets = selections.flatMap(({targets, profile, arch}) =>
+        targets.map(target => ({architecture: arch, graph: productGraph(profile, arch) ?? 'fixtures', target})));
+    return {targets, timings, execute};
+
+    async function execute(build) {
+        try {
+            if (!WorkerBuild && build) await build(targets, destination, timings.builds);
+            if (auditedUnits) {
+                const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'), 'utf8');
+                timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(ninja, unitCpuProfile()),
+                    ninjaSha256: hashFile(path.join(repo, worker, 'build.ninja'))};
+            }
+            for (const run of selections) {
+                const root = names.length > 1 ? path.join(destination, run.name) : destination;
+                if (root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
+                await runSuite(run, root, WorkerBuild, timings, rows);
+            }
+            if (auditedUnits) {
+                const key = row => [row.suite, row.case, row.architecture, row.component].join('/');
+                const expected = timings.selectedCases.map(key);
+                assert.equal(new Set(expected).size, expected.length, 'Duplicate audited host unit registration');
+                assert.deepEqual(timings.cases.filter(row => row.passed).map(key), expected,
+                    'Audited host unit receipts must match selection');
+            }
+        } finally {
+            writeJson(path.join(destination, 'timings.json'), {...timings, elapsedMs: duration(start)});
+        }
+        writeJson(path.join(destination, 'suite.json'), { passed: rows.map(({ suite, architecture, runs }) =>
+            ({ suite, architecture, nativeRuns: runs.length })) });
     }
-} finally {
-    writeJson(path.join(destination, 'timings.json'), {...timings, elapsedMs: duration(start)});
 }
-writeJson(path.join(destination, 'suite.json'), { passed: rows.map(({ suite, architecture, runs }) =>
-    ({ suite, architecture, nativeRuns: runs.length })) });
+
+if (import.meta.main) {
+    const options = fixtureOptions(['Suite'],
+    ['OutputRoot', 'BuildRoot', 'Architecture', 'WorkerBuild', 'CpuPlan']);
+    const plan = options.CpuPlan && JSON.parse(fs.readFileSync(options.CpuPlan, 'utf8'));
+    if (plan) assert(Object.keys(plan).every(name => Object.hasOwn(profiles, name)), 'Unknown CPU replay suite');
+    const job = prepareHost({...options, plan});
+    await job.execute(buildUnitGroups);
+}

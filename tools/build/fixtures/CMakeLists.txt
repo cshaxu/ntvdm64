@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.25)
+cmake_minimum_required(VERSION 3.27)
 set(NTVDM_BINARY_DIR "${CMAKE_BINARY_DIR}")
 include("${CMAKE_CURRENT_LIST_DIR}/../BuildTree.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
@@ -15,6 +15,14 @@ set(CMAKE_C_FLAGS "" CACHE STRING "Explicit fixture profile" FORCE)
 set(CMAKE_C_FLAGS_RELEASE "" CACHE STRING "Explicit fixture profile" FORCE)
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
+set(NTVDM_OLE_PROVIDER "" CACHE STRING "Exact WOW32 build directory")
+if(NTVDM_OLE_PROVIDER)
+  if(NOT NTVDM_ARCH STREQUAL "x86")
+    message(FATAL_ERROR "The WOW32 OLE peer requires x86")
+  endif()
+  include(win16-ole-peer.cmake)
+  return()
+endif()
 include("${CMAKE_CURRENT_LIST_DIR}/guest-probes.cmake")
 
 ntvdm_sas_projection(guest-memory-coordination.c)
@@ -37,8 +45,22 @@ function(fixture_objects name)
 endfunction()
 
 function(fixture name link_mode)
-  fixture_objects(${name} ${ARGN})
-  set(objects $<TARGET_OBJECTS:${name}_objects> ${${name}_extra_objects})
+  # Named OBJECT inputs keep their exact position in the custom link line.
+  set(sources)
+  set(shared)
+  foreach(input IN LISTS ARGN)
+    if(input MATCHES "^@(.+)$")
+      list(LENGTH sources index)
+      list(PREPEND shared "${index},$<TARGET_OBJECTS:${CMAKE_MATCH_1}_objects>")
+    else()
+      list(APPEND sources "${input}")
+    endif()
+  endforeach()
+  fixture_objects(${name} ${sources})
+  set(objects "$<TARGET_OBJECTS:${name}_objects>")
+  foreach(entry IN LISTS shared)
+    set(objects "$<LIST:INSERT,${objects},${entry}>")
+  endforeach()
   # Preserve each runner's original CL-driven or explicit LINK library policy.
   if(link_mode STREQUAL "CL")
     set(link "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${name}.exe")
@@ -68,10 +90,11 @@ set_property(TARGET native-hook-packet_objects PROPERTY COMPILE_OPTIONS /nologo 
 target_compile_definitions(native-hook-packet_objects PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)
 fixture(native-launch-codec CL test/common/codec/native_launch_test.c src/common/codec/native_launch.c)
 fixture(worker-io-connection CL test/worker-base/connection_test.c src/worker-base/connection.c)
-fixture(rtl-counted-oem CL test/compat/rtl_counted_oem_test.c src/compat/opennt_support_rtl.c)
+fixture_objects(rtl_input src/compat/opennt_support_rtl.c)
+fixture(rtl-counted-oem CL test/compat/rtl_counted_oem_test.c @rtl_input)
 set_property(TARGET rtl-counted-oem_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib advapi32.lib)
 fixture(monitor-printer CL test/compat/monitor_printer_test.c src/compat/mvdm_vdm_tib.c
-  src/compat/mvdm_monitor_printer.c src/compat/opennt_support_rtl.c)
+  src/compat/mvdm_monitor_printer.c @rtl_input)
 set_property(TARGET monitor-printer_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib advapi32.lib)
 fixture(audio-output-observer CL test/integration/audio-output/audio_output_observer.c)
 set_property(TARGET audio-output-observer_objects PROPERTY FIXTURE_LIBRARIES ole32.lib uuid.lib winmm.lib mmdevapi.lib)
@@ -183,18 +206,20 @@ set(memory_provider_sources src/compat/guest_memory_lease.c
   src/compat/host_context.c "${CMAKE_BINARY_DIR}/guest-memory-coordination.c"
   src/compat/guest_location.c)
 # These CL tests share one provider profile. DEM and location use C11.
-fixture_objects(memory_provider ${memory_provider_sources})
-set(guest_memory_lease_test_extra_objects $<TARGET_OBJECTS:memory_provider_objects>)
-set(guest_memory_coordination_test_extra_objects $<TARGET_OBJECTS:memory_provider_objects>)
+fixture_objects(memory_lease src/compat/guest_memory_lease.c)
+fixture_objects(memory_context src/compat/host_context.c)
+fixture_objects(memory_location src/compat/guest_location.c)
+fixture_objects(memory_coordination "${CMAKE_BINARY_DIR}/guest-memory-coordination.c")
+set(memory_provider @memory_lease @memory_context @memory_coordination @memory_location)
 set(memory_sources
   src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.c src/ntvdm-exe/session/session.c)
 fixture(base-console-handle-contract CL test/compat/base_console_handle_test.c
   src/compat/base_console_handle.c)
 set_property(TARGET base-console-handle-contract_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 fixture(guest_memory_lease_boundary_test CL test/compat/guest_memory_lease_boundary_test.c
-  src/compat/guest_memory_lease.c src/compat/guest_location.c)
-fixture(guest_memory_lease_test CL test/ntvdm-exe/session/guest_memory_lease_test.c ${memory_sources})
-fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c)
+  @memory_lease @memory_location)
+fixture(guest_memory_lease_test CL test/ntvdm-exe/session/guest_memory_lease_test.c ${memory_sources} ${memory_provider})
+fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c ${memory_provider})
 ntvdm_source_projection(dem-handle-io.inc "${NTVDM_REPO}/src/mvdm-host/dos/dem/demhndl.c"
   "VOID demRead (VOID)" "/* demChgFilePtr -" "" TRUE)
 fixture(dem_handle_io_test LINKDEFAULT test/mvdm-host/dos/dem/dem_handle_io_test.c ${memory_provider_sources})
@@ -316,16 +341,22 @@ add_custom_target(redirector-lifecycle DEPENDS redirector-lifecycle-test)
 
 set(resource_session src/compat/guest_memory_lease.c
   src/ntvdm-exe/session/session.c src/compat/host_context.c)
-fixture(package-layout-fixture LINK ${resource_session}
-  src/ntvdm-exe/package_layout.c src/compat/system_root.c test/ntvdm-exe/package_layout_fixture.c)
+fixture_objects(resource_root src/compat/system_root.c)
+fixture_objects(resource_context src/compat/host_context.c)
+fixture_objects(resource_environment src/compat/guest_environment.c)
+fixture_objects(resource_lease src/compat/guest_memory_lease.c)
+fixture_objects(resource_session src/ntvdm-exe/session/session.c)
+fixture(package-layout-fixture LINK @resource_lease @resource_session @resource_context
+  src/ntvdm-exe/package_layout.c @resource_root test/ntvdm-exe/package_layout_fixture.c)
 fixture(softpc-firmware-resource-fixture LINK src/compat/mvdm_firmware.c
   test/compat/softpc_firmware_resource_fixture.c)
-fixture(softpc-media-resource-fixture LINK src/compat/host_context.c
-  src/compat/mvdm_softpc_firmware.c src/compat/system_root.c src/compat/guest_environment.c
+fixture(softpc-media-resource-fixture LINK @resource_context
+  src/compat/mvdm_softpc_firmware.c @resource_root @resource_environment
   test/compat/softpc_media_resource_fixture.c)
-fixture(softpc-wow-boot-environment-fixture LINK src/compat/system_root.c
-  src/compat/guest_environment.c test/compat/softpc_wow_boot_environment_fixture.c)
-foreach(name IN ITEMS package-layout-fixture softpc-firmware-resource-fixture
+fixture(softpc-wow-boot-environment-fixture LINK @resource_root
+  @resource_environment test/compat/softpc_wow_boot_environment_fixture.c)
+foreach(name IN ITEMS resource_root resource_context resource_environment resource_lease resource_session
+    package-layout-fixture softpc-firmware-resource-fixture
     softpc-media-resource-fixture softpc-wow-boot-environment-fixture)
   target_include_directories(${name}_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
 endforeach()

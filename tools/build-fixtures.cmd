@@ -196,6 +196,7 @@ if "%TARGET%"=="wow-thunk-nls" set "SELECTED=1"
 if "%TARGET%"=="wow-thunk-nls" if not "%~1"=="x86" exit /b 2
 for %%I in (crt-contracts crt-missing crt-duplicate) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (crt-contracts crt-missing crt-duplicate) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+for %%I in (win31-startup win31-external win31-patinvert win95-rmm win31-empty-profile win31-empty-dde) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (win31-matrix win31-dosonly win95-guest-only interrupt-observer guest-api guest-profiles guest-forcedos guest-memory-transition guest-remote) do if "%TARGET%"=="%%I" set "SELECTED=1"
 rem W31CHECK and W31DOS are NASM flat binaries, independent of the host tool architecture.
 for %%I in (win95-guest-only interrupt-observer guest-api guest-profiles guest-forcedos guest-memory-transition guest-remote) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2

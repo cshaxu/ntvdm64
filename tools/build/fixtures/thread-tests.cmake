@@ -15,7 +15,7 @@ set_property(TARGET nt-thread-alert-fixture_objects PROPERTY FIXTURE_LIBRARIES n
 fixture(softpc-event-thread-shutdown-fixture LINK src/compat/mvdm_softpc_event_thread.c
   test/compat/softpc_event_thread_shutdown_fixture.c)
 set_property(TARGET softpc-event-thread-shutdown-fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
-fixture(thread-start-arguments CL src/compat/thread_start.c src/compat/host_context.c
+fixture(thread-start-arguments CL src/compat/thread_start.c @memory_context
   src/lib-win32/thread/thread.c test/compat/thread_start_test.c)
 set(thread-start-session-fixture_link_byproducts
   "${CMAKE_BINARY_DIR}/thread-start-session-fixture.lib"
@@ -59,6 +59,6 @@ fixture(physical-mapping-lifetime CL src/compat/host_context.c
 target_compile_definitions(physical-mapping-lifetime_objects PRIVATE
   calloc=mapping_test_calloc free=mapping_test_free)
 
-fixture(physical-mapping-contract CL src/compat/host_context.c
+fixture(physical-mapping-contract CL @memory_context
   src/compat/physical_mapping.c test/compat/physical_mapping_test.c)
 add_custom_target(physical-mapping-units DEPENDS physical-mapping-contract physical-mapping-lifetime)

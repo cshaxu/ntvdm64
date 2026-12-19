@@ -47,8 +47,9 @@ fixture(ntvwm-carrier-guard CL test/integration/native-console/ntvwm_carrier_gua
 fixture(ntvwm-carrier-order CL test/ntvwm-exe/ntvwm_carrier_order_test.c)
 target_include_directories(ntvwm-carrier-order_objects PRIVATE "${CMAKE_BINARY_DIR}")
 fixture(ntvwm-close-priority CL test/integration/native-console/ntvwm_close_priority_test.c src/worker-base/shutdown_close.c)
-fixture(ntvwm-console-state CL test/integration/native-console/ntvwm_console_state_test.c
-  src/ntvwm-exe/console_state.c ${window_diagnostics})
+fixture_objects(window_state src/ntvwm-exe/console_state.c ${window_diagnostics})
+set_property(TARGET window_state_objects PROPERTY COMPILE_OPTIONS /nologo /W4)
+fixture(ntvwm-console-state CL test/integration/native-console/ntvwm_console_state_test.c @window_state)
 fixture(ntvwm-palette-geometry CL test/integration/native-console/ntvwm_palette_geometry_test.c ${window_diagnostics})
 set(window_tests native-input-geometry native-window-sizing ntvwm-carrier-guard
   ntvwm-carrier-order ntvwm-close-priority ntvwm-console-state ntvwm-palette-geometry)

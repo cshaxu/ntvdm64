@@ -1,10 +1,11 @@
 # Retained public-host and actual font-provider contracts, x86 only.
 # Keep the runtime independently linkable and test binding with the Compat owner.
+fixture_objects(wow_runtime src/compat/wow_user_runtime.c)
 fixture(wow-session-binding CL test/compat/wow_user_session_binding_fixture.c
-  src/compat/wow_user_runtime.c src/compat/wow_user_session_binding.c src/compat/host_context.c)
+  @wow_runtime src/compat/wow_user_session_binding.c src/compat/host_context.c)
 fixture(wow-runtime-independent CL
-  test/compat/wow_user_runtime_fixture.c src/compat/wow_user_runtime.c)
-foreach(name IN ITEMS wow-session-binding wow-runtime-independent)
+  test/compat/wow_user_runtime_fixture.c @wow_runtime)
+foreach(name IN ITEMS wow_runtime wow-session-binding wow-runtime-independent)
   set_property(TARGET ${name}_objects PROPERTY INCLUDE_DIRECTORIES
     "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src")
 endforeach()

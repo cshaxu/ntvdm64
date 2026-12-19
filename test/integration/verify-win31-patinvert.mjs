@@ -41,8 +41,7 @@ const results = [];
 try {
     copy = await prepareGuestProbeCopy({ Version: '31', InstallSource, InstallRoot: install, OutputRoot: out,
         DriverImage: path.join(release, 'mltitask.386'), InstanceDriver: path.join(release, 'insignia.386') });
-    assert.equal((await buildFixture(['x64', 'win31-matrix'], { stdout: log('witness-build.log') })).exit, 0, 'Guest probe build failed');
-    assert.equal((await buildFixture(['x64', 'win31-probe-paths'], { stdout: log('paths-build.log') })).exit, 0, 'Path binder build failed');
+    assert.equal((await buildFixture(['x64', 'win31-patinvert'], { stdout: log('witness-build.log') })).exit, 0, 'Guest probe build failed');
     const cache = path.join(repo, 'build/.ninja/fixtures-x64');
     const probe = log('PATINV.EXE');
     const pixels = guest('PATCH/PIXELS.BIN');

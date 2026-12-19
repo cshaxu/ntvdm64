@@ -22,7 +22,7 @@ await prepareUnitBuilds(['x64', 'x86']);
 for (const [arch, script, target] of [
     ['x64', 'tools/build-addon.cmd', 'all'],
     ['x86', 'tools/build/addon/w9xlfn/build.cmd', 'w9xlfn-contract'],
-    ['x86', 'tools/build/addon/w9xtimer/build.cmd', 'w9xtimer-contract']
+    ['x86', 'tools/build/addon/w9xtimer/build.cmd', 'w9xtimer-counter-test']
 ]) {
     const build = await runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, script), [target])],

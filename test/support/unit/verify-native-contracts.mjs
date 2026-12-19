@@ -671,7 +671,7 @@ const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundarie
     : profile.cache === 'msvc-x86-release/wow32' ? 'wow32' : profile.worker ? 'worker' : 'fixtures';
 const duration = tick => Math.round(performance.now() - tick);
 
-async function runProfile(name, profile, destination, frozen, timings) {
+async function runProfile(name, profile, destination, frozen, timings, ObjectPath) {
     if (profile.testKind) writeJson(path.join(destination, 'classification.json'), {
         suite: name, cases: profile.cases.map(item => ({
             name: item.name ?? item.image, kind: item.testKind ?? profile.testKind
@@ -785,95 +785,106 @@ async function userDeclarations(out) {
 }
 
 const names = [...Object.keys(profiles), 'wow-user-declarations'];
-const { Suite, OutputRoot, Architecture, Only, CpuPlan, Object: ObjectPath } =
-    fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only', 'CpuPlan', 'Object']);
-assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-file-cache');
-const caseKind = (profile, item) => item.testKind ?? profile.testKind;
-const cpuUnits = Suite === 'cpu-units';
-assert.equal(cpuUnits, Boolean(CpuPlan), 'CPU replay requires the primary selection');
-const plan = cpuUnits ? JSON.parse(fs.readFileSync(CpuPlan, 'utf8')) : undefined;
-const auditedUnits = Suite === 'audited-units' || cpuUnits;
-assert(!auditedUnits || !Architecture && !Only, 'Audited units require the complete selected architecture matrix');
-const selected = Suite === 'all' ? names : auditedUnits
-    ? Object.keys(plan ?? profiles)
-    : Suite.split(',');
-assert(selected.every(name => names.includes(name)) && new Set(selected).size === selected.length, 'Choose suites from: ' + names.join(', '));
-assert(!Architecture || (selected.every(name => profiles[name]?.architectures?.includes(Architecture))), 'Architecture unsupported by suite');
-const only = Only?.split(',');
-if (only) {
-    const cases = selected.length === 1 && profiles[selected[0]]?.cases;
-    assert(cases && only.every(label => cases.some(item => (item.name ?? item.image) === label))
-        && new Set(only).size === only.length, 'Select unique case names from a single suite');
-}
-const output = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
-const start = performance.now();
-const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
-if (Suite === 'audited-units') {
-    timings.outsideSelection = Object.entries(profiles).flatMap(([profile, definition]) => definition.cases
-        .filter(item => caseKind(definition, item) !== 'unit')
-        .map(item => ({profile, case: item.name ?? item.image, kind: caseKind(definition, item)})));
-    assert(timings.outsideSelection.every(item => item.kind),
-        'Classify every non-unit case: ' + timings.outsideSelection
-            .filter(item => !item.kind).map(item => item.profile + '/' + item.case).join(', '));
-    timings.compileOnly = names.filter(name => !profiles[name] || !profiles[name].cases.length);
-}
-const runs = new Map();
-const targets = [];
-const selectedCases = [];
-for (const name of selected.filter(name => profiles[name])) {
-    const profile = { ...profiles[name] };
-    if (auditedUnits) {
-        profile.cases = profile.cases.filter(item => caseKind(profile, item) === 'unit' &&
-            includesOwner(item.component ?? profile.component) &&
-            (!plan || plan[name].includes(item.name ?? item.image)));
-        if (!profile.cases.length) continue;
-        if (plan) profile.architectures = ['x86'];
-        assert(profile.cases.every(item => item.component ?? profile.component), 'Unit has no component: ' + name);
+export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, Object: ObjectPath }) {
+    assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-file-cache');
+    const caseKind = (profile, item) => item.testKind ?? profile.testKind;
+    const cpuUnits = Suite === 'cpu-units';
+    assert.equal(cpuUnits, Boolean(plan), 'CPU replay requires the primary selection');
+    const auditedUnits = Suite === 'audited-units' || cpuUnits;
+    assert(!auditedUnits || !Architecture && !Only, 'Audited units require the complete selected architecture matrix');
+    const selected = Suite === 'all' ? names : auditedUnits
+        ? plan ? Object.keys(plan).filter(name => Object.hasOwn(profiles, name)) : Object.keys(profiles)
+        : Suite.split(',');
+    assert(selected.every(name => names.includes(name)) && new Set(selected).size === selected.length, 'Choose suites from: ' + names.join(', '));
+    assert(!Architecture || (selected.every(name => profiles[name]?.architectures?.includes(Architecture))), 'Architecture unsupported by suite');
+    const only = Only?.split(',');
+    if (only) {
+        const cases = selected.length === 1 && profiles[selected[0]]?.cases;
+        assert(cases && only.every(label => cases.some(item => (item.name ?? item.image) === label))
+            && new Set(only).size === only.length, 'Select unique case names from a single suite');
     }
-    if (Architecture) profile.architectures = [Architecture];
-    if (only) profile.cases = profile.cases.filter(item => only.includes(item.name ?? item.image));
-    runs.set(name, {profile, frozen: prebuildInputs(profile)});
-    const buildTargets = auditedUnits && profile.cases.length < profiles[name].cases.length
-        ? profile.cases.map(item => item.unitTarget ?? item.image)
-        : [profile.target ?? name];
-    for (const architecture of profile.architectures ?? ['x86']) {
-        for (const target of buildTargets)
-            targets.push({architecture, graph: buildGraph(profile), target});
+    const output = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
+    const start = performance.now();
+    const timings = { cpuProfile: unitCpuProfile(), builds: [], cases: [] };
+    if (Suite === 'audited-units') {
+        timings.outsideSelection = Object.entries(profiles).flatMap(([profile, definition]) => definition.cases
+            .filter(item => caseKind(definition, item) !== 'unit')
+            .map(item => ({profile, case: item.name ?? item.image, kind: caseKind(definition, item)})));
+        assert(timings.outsideSelection.every(item => item.kind),
+            'Classify every non-unit case: ' + timings.outsideSelection
+                .filter(item => !item.kind).map(item => item.profile + '/' + item.case).join(', '));
+        timings.compileOnly = names.filter(name => !profiles[name] || !profiles[name].cases.length);
+    }
+    const runs = new Map();
+    const targets = [];
+    const selectedCases = [];
+    for (const name of selected.filter(name => profiles[name])) {
+        const profile = { ...profiles[name] };
         if (auditedUnits) {
-            selectedCases.push(...profile.cases.map(item => ({profile: name, case: item.name ?? item.image,
-                architecture, workerImage: buildGraph(profile) === 'worker' ? item.image : undefined,
-                component: item.component ?? profile.component})));
+            profile.cases = profile.cases.filter(item => caseKind(profile, item) === 'unit' &&
+                includesOwner(item.component ?? profile.component) &&
+                (!plan || plan[name].includes(item.name ?? item.image)));
+            if (!profile.cases.length) continue;
+            if (plan) profile.architectures = ['x86'];
+            assert(profile.cases.every(item => item.component ?? profile.component), 'Unit has no component: ' + name);
         }
-    }
-}
-if (auditedUnits) {
-    assert(selectedCases.length, 'No audited native units were selected');
-    timings.selectedCases = selectedCases;
-}
-timings.preparationMs = duration(start);
-try {
-    await buildUnitGroups(targets, output, timings.builds);
-    for (const name of auditedUnits ? runs.keys() : selected) {
-        const destination = (auditedUnits ? runs.size : selected.length) > 1 ? path.join(output, name) : output;
-        if (destination !== output) fs.mkdirSync(destination);
-        if (name === 'wow-user-declarations') {
-            const begin = performance.now();
-            await userDeclarations(destination);
-            timings.declarationsMs = duration(begin);
-        } else {
-            const {profile, frozen} = runs.get(name);
-            await runProfile(name, profile, destination, frozen, timings);
+        if (Architecture) profile.architectures = [Architecture];
+        if (only) profile.cases = profile.cases.filter(item => only.includes(item.name ?? item.image));
+        runs.set(name, {profile, frozen: prebuildInputs(profile)});
+        const buildTargets = auditedUnits && profile.cases.length < profiles[name].cases.length
+            ? profile.cases.map(item => item.unitTarget ?? item.image)
+            : [profile.target ?? name];
+        for (const architecture of profile.architectures ?? ['x86']) {
+            for (const target of buildTargets)
+                targets.push({architecture, graph: buildGraph(profile), target});
+            if (auditedUnits) {
+                selectedCases.push(...profile.cases.map(item => ({profile: name, case: item.name ?? item.image,
+                    architecture, workerImage: buildGraph(profile) === 'worker' ? item.image : undefined,
+                    component: item.component ?? profile.component})));
+            }
         }
     }
     if (auditedUnits) {
-        const caseKey = row => [row.profile, row.case, row.architecture, row.component].join('/');
-        const expected = selectedCases.map(caseKey);
-        assert.equal(new Set(expected).size, expected.length, 'Duplicate audited native unit registration');
-        assert.deepEqual(timings.cases.filter(row => row.passed).map(caseKey), expected,
-            'Audited native unit receipts must match selection');
+        assert(cpuUnits || selectedCases.length, 'No audited native units were selected');
+        timings.selectedCases = selectedCases;
     }
-} finally {
-    writeJson(path.join(output, 'timings.json'), { ...timings, elapsedMs: duration(start) });
+    timings.preparationMs = duration(start);
+    return {targets, timings, execute};
+
+    async function execute(build) {
+        try {
+            if (build) await build(targets, output, timings.builds);
+            for (const name of auditedUnits ? runs.keys() : selected) {
+                const destination = (auditedUnits ? runs.size : selected.length) > 1 ? path.join(output, name) : output;
+                if (destination !== output) fs.mkdirSync(destination);
+                if (name === 'wow-user-declarations') {
+                    const begin = performance.now();
+                    await userDeclarations(destination);
+                    timings.declarationsMs = duration(begin);
+                } else {
+                    const {profile, frozen} = runs.get(name);
+                    await runProfile(name, profile, destination, frozen, timings, ObjectPath);
+                }
+            }
+            if (auditedUnits) {
+                const caseKey = row => [row.profile, row.case, row.architecture, row.component].join('/');
+                const expected = selectedCases.map(caseKey);
+                assert.equal(new Set(expected).size, expected.length, 'Duplicate audited native unit registration');
+                assert.deepEqual(timings.cases.filter(row => row.passed).map(caseKey), expected,
+                    'Audited native unit receipts must match selection');
+            }
+        } finally {
+            writeJson(path.join(output, 'timings.json'), { ...timings, elapsedMs: duration(start) });
+        }
+        if (auditedUnits) console.log('PASS ' + timings.cases.length + ' audited native unit runs; ' +
+            (timings.outsideSelection?.length ?? 0) + ' other cases listed in timings.json');
+    }
 }
-if (auditedUnits) console.log('PASS ' + timings.cases.length + ' audited native unit runs; ' +
-    (timings.outsideSelection?.length ?? 0) + ' other cases listed in timings.json');
+
+if (import.meta.main) {
+    const options = fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only', 'CpuPlan', 'Object']);
+    const plan = options.CpuPlan && JSON.parse(fs.readFileSync(options.CpuPlan, 'utf8'));
+    if (plan) assert(Object.keys(plan).every(name => Object.hasOwn(profiles, name)), 'Unknown CPU replay suite');
+    const job = prepareNative({...options, plan});
+    await job.execute(buildUnitGroups);
+}

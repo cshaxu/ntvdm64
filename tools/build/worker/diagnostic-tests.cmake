@@ -125,8 +125,8 @@ set(startup_objects)
 foreach(source IN ITEMS startup_hooks.c minhook/src/buffer.c minhook/src/trampoline.c minhook/src/hde/hde32.c)
   get_filename_component(stem "${source}" NAME_WE)
   set(object "diagnostics/startup-hook/${stem}.obj")
-  worker_unit("${object}" "${NTVDM_REPO}/src/lib-win32/process-hook/${source}"
-    "${profile_59}")
+  string(REPLACE ".c" ".obj" provider "${source}")
+  worker_object_alias("${object}" "obj/lib-win32/process-hook/${provider}")
   list(APPEND startup_objects "${object}")
 endforeach()
 foreach(spec IN ITEMS "win101-guard|win101_install_write_guard|win101_guard_entry"
