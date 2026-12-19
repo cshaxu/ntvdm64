@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { assertNoConflictingPackageBroker, readPackageIdentity, requirePrivateDesktop } from './observation/runtime-package.mjs';
+import { assertNoConflictingPackageBroker, readPackageIdentity, requirePrivateDesktop, runtimePackageUsers } from './observation/runtime-package.mjs';
 
 const workerCases = ['ntvwm-execution', 'ntvwm-public-startup', 'frontend-root-parent', 'admitted-vdm',
     'frontend-io-fault', 'worker-console-exit'];
@@ -44,13 +44,6 @@ assert.equal(new Set(manifest.map(row => row.PackageId)).size, 1, 'Require one p
 const prefix = buildOwnedPath(ReportPrefix);
 requirePrivateDesktop(observer, prefix + '-environment.txt');
 
-function packageUsers(directory) {
-    const result = spawnSync(observer, ['--package-users', directory], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
-    if (result.error) throw result.error;
-    assert.equal(result.status, 0, 'Package user observation failed');
-    return result.stdout.trim();
-}
-
 async function casePackage(name, image) {
     if (!workerOverrides.has(name) && !frontendFixtures.has(name) && !waits.has(name)) return binary;
     const targetRoot = prefix + '-' + name + '-package';
@@ -84,7 +77,7 @@ for (const name of selected) {
     const identity = readPackageIdentity(broker);
     assert(identity && readPackageIdentity(image) === identity, 'Fixture and broker identities differ');
     assertNoConflictingPackageBroker(observer, broker);
-    assert.equal(packageUsers(packageRoot), '', 'Existing package user; no test ownership');
+    assert.equal(runtimePackageUsers(observer, packageRoot), '', 'Existing package user; no test ownership');
 
     let service;
     let serviceExit;
@@ -118,7 +111,7 @@ for (const name of selected) {
             await serviceExit;
         }
         const end = Date.now() + 12000;
-        while (packageUsers(packageRoot)) {
+        while (runtimePackageUsers(observer, packageRoot)) {
             assert(Date.now() < end, 'Package processes still active: ' + name);
             await delay(250);
         }

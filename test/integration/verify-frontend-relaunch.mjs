@@ -24,10 +24,11 @@ const shell = path.join(process.env.WINDIR, 'System32/cmd.exe');
 const args = [shell, interactive ? root : binary, report, '/d'];
 const read = suffix => fs.readFileSync(report + suffix, 'utf8');
 if (cooked) {
+    env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
     env.PATH = binary + ';' + path.join(process.env.SystemRoot, 'System32');
     const input = [launcher + ' command', 'mem', 'exit', launcher + ' cmd /c ver', launcher + ' command',
         'mem', 'exit', 'exit /b 19', ''].join('\r');
-    args.push('/k', '--observe-console-input-text', input, '--observe-console-line-delay-ms', '2800',
+    args.push('/k', '--observe-console-input-text', input, '--observe-console-line-delay-ms', '1',
         '--observation-timeout-ms', '40000');
 } else {
     const batch = report.slice(0, report.length - path.extname(report).length) + '.cmd';
@@ -58,6 +59,13 @@ assert.equal(result.exit, 0, 'Observer failed: ' + Case);
 const observation = read('').split(/\r?\n/);
 assert(observation.includes('result=exited') && observation.includes('exit=0x00000013'), 'Outer CMD did not exit with 19');
 if (cooked) {
+    assert.match(read(''), /^milestone-input=1 milestone-waits=[1-9]/m);
+    for (const line of ['02', '04', '06']) {
+        const ver = line === '04';
+        const parts = read('.line-' + line + '.console.txt').split(ver ? ' cmd /c ver' : '>mem');
+        assert(parts.length > 1, 'Missing command echo at line ' + line);
+        assert.match(parts.at(-1), ver ? /Microsoft Windows/i : /bytes total conventional memory/i);
+    }
     assert.match(read('.line-03.console.txt'), /bytes total conventional memory/i);
     assert.match(read('.line-05.console.txt'), /Microsoft Windows/i);
     assert.match(read('.line-07.console.txt'), /bytes total conventional memory/i);
