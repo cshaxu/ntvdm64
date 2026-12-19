@@ -2,30 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T501 S13** — Final audit and cleanup.
+**Active: M0 T501 S14** - Host build performance.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S13, Ordinary. |
-| Admission And Approval | Owner approved P2–P5 cleanup. |
-| Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Remove all unused C1 and Compat symbols. |
-| Objective | Establish removals and retained owners. |
-| Non-goals | No ABI changes. |
-| Reference Baseline | 564ec41dd. |
-| Files And ABI Surface | C1, Compat, tests, tools and host policy. |
-| Applicable Rules | T501 native first, Windows 10 build 19045 minimum. |
-| Verification | From B Large, both CPU maps. |
-| Expected Markers | Consumers and exclusions. |
-| Asset Needs | S12 package and SDK. |
-| Reporting Requirements | Costs and evidence. |
-| Stop Conditions | Preserve production contracts. |
-| Exit Criteria | Disposition and verified cleanup. |
-| Similar-Issue Sweep | SDK, Edit, VDM, generators. |
+| Identifier Mode | M0 T501 S14, Ordinary. |
+| Admission And Approval | Owner accepted S13 and authorized parallel P1 audit and planning. |
+| Candidate Proposal | [Build performance](../proposals/proposal-mvdm-native-host-services-001.md). |
+| Original Owner Request | Audit the accepted build and propose detailed optimizations first. |
+| Objective | Reduce measured host build time with correct incremental rebuilds. |
+| Non-goals | No product, mirror, ABI, entry point or coverage changes. |
+| Reference Baseline | 0611139e2 and t501s13j. |
+| Files And ABI Surface | P1 reads tools/build, Ninja graphs, maps and receipts. Docs only. |
+| Applicable Rules | Layer selection, private caches, Windows 19045 minimum. |
+| Verification | P1 graph and receipt audit. Implementation requires matched trials and scoped Large. |
+| Expected Markers | Wall medians, spread, compiler and cache counts, equivalent outputs. |
+| Asset Needs | CMake and CTest 4.4.1, MSVC, Ninja, x64 and both x86 CPU profiles. |
+| Reporting Requirements | Separate measured facts, hypotheses, costs and rejected changes. |
+| Stop Conditions | Report before edits. Preserve shared cache and dependency correctness. |
+| Exit Criteria | P1 prioritized plan. S14 requires measured gains, equivalence and Large. |
+| Similar-Issue Sweep | Outer and inner generation, worker copies, other graphs, header fan-out. |
 
-P1–P5 [evidence](../etc/evidence/t501-s13.md). Large t501s13j passed 44/44. Awaiting owner acceptance before S14 build performance.
+P1 [audit](../etc/evidence/t501-s14.md) complete. Awaiting owner review before P2.
+
+## S13 Closure Record
+
+Owner accepted 0611139e2. [Evidence](../etc/evidence/t501-s13.md).
+Large t501s13j passed 826 runs and 44 gates. Dual release verified.
+C1 212/997, 209 files, 65864 lines. Compat 414 files, 41468 lines. C2 unchanged.
 
 ## S12 Closure Record
 
@@ -99,53 +105,8 @@ unchanged product, build, tests and release inputs. Mirror delta zero.
 
 [Final closure](../history/m0-t500-s23-closure.md).
 
-### S1 Closure Record
-
-[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
-
-### S2 Closure Record
-
-[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
-
-### S3 Closure Record
-
-[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
-
-### S4 Closure Record
-
-[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
-
-### S5 Closure Record
-
-[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
-
-### S6 Closure Record
-
-[Evidence](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
-
-### S7 Closure Record
-
-[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
-
-### S8 Closure Record
-
-[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
-
-### S9 Closure Record
-
-[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
-
-### S10 Closure Record
-
-[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
-
-### S11 Closure Record
-
-[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
-
-### S12 Closure Record
-
-[Evidence](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
+S1-S6 [audit](../etc/evidence/t500-audit.md) and [closure](../history/m0-t500-closure.md).
+S7-S12 [reopening](../etc/evidence/t500-reopened.md) and [closure](../history/m0-t500-s12-closure.md).
 
 ### S13 Closure Record
 
