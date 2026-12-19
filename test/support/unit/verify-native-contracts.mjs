@@ -520,7 +520,9 @@ const profiles = {
     'ccpu-fist64': {
         component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-fist64-test.exe',
         inOutput: true, timeout: 30000,
-        cases: [{ image: 'ccpu-fist64-test', markerOnStderr: true, marker: /FIST64 cases=16 failures=0/ }]
+        cases: [{ image: 'ccpu-fist64-test', markerOnStderr: true, markers: [
+            /FIST64 cases=16 failures=0/, /X87 flags=384 stores=4 failures=0/
+        ] }]
     },
     'ccpu-dma-transfer': {
         component: 'mvdm-host', testKind: 'unit', worker: true,

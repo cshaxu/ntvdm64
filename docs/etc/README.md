@@ -2,6 +2,8 @@
 
 [T510 S1 reduction audit](evidence/t510-s1.md) and [implementation order](operations/t510-reduction.md).
 
+[T510 S2 x87 status reads](evidence/t510-s2.md).
+
 [T509 evidence](evidence/t509-me-cpu.md).
 
 [T508 evidence](evidence/t508-dword.md).

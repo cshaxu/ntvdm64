@@ -2,13 +2,26 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T510 S1 is closed. T510 remains open.
+**No active M/T/S packet.** T510 S2 is closed. T510 remains open.
 
-## T510 S1 Closure Record
+## T510 S2 Closure Record
+
+[One x87 status sample per result](../etc/evidence/t510-s2.md).
+From C2 Large t510s2a passed 593 unit runs and 43 gates with dual
+publication. DOS EDIT and Win95/98/Me API receipts passed on the
+published CPU profile. Local x87 timings improved. No general
+application speedup established.
+
+[Next planned work](../etc/operations/t510-reduction.md) is S3 native
+EDIT. B and C1 remain 39575 and 54224 lines, C1 201/980 and C2
+2716/7158 XP points/lines. All 1746 guest files remain identical.
+The S2 exception has no reduction credit. S3 is not active.
+
+## S1 Closure Record
 
 Owner accepted the [audit and isolated observations](../etc/evidence/t510-s1.md).
 The [implementation order](../etc/operations/t510-reduction.md) reserves S2
-for separate work and starts native EDIT at S3. No production slice is active.
+for x87 work and starts native EDIT at S3.
 
 Baseline b48455a66 remains 39575 B and 54224 C1 physical lines. S1 changed
 no production or guest inputs. Net savings and mirror deltas are zero.
