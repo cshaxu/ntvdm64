@@ -2030,7 +2030,6 @@ typedef struct tagED *PED;
 ULONG_PTR GetCPD(KERNEL_PVOID pWndOrCls, DWORD options, ULONG_PTR dwData);
 
 BOOL TestWindowProcess(PWND pwnd);
-DWORD GetAppCompatFlags(PTHREADINFO pti);
 DWORD GetAppCompatFlags2(WORD wVer);
 PWND _GetDesktopWindow(VOID);
 

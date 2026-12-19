@@ -25,31 +25,6 @@ BOOL FChildVisible(
     return (_FChildVisible(pwnd));
 }
 
-
-
-
-/***************************************************************************\
-* GetAppCompatFlags
-*
-* Compatibility flags for < Win 3.1 apps running on 3.1
-*
-* History:
-* 01-Apr-1992 ScottLu   Created.
-* 04-May-1992 DarrinM   Moved to USERRTL.DLL.
-\***************************************************************************/
-
-
-FUNCLOG1(LOG_GENERAL, DWORD, DUMMYCALLINGTYPE, GetAppCompatFlags, PTHREADINFO, pti)
-DWORD GetAppCompatFlags(
-    PTHREADINFO pti)
-{
-    UNREFERENCED_PARAMETER(pti);
-
-    ConnectIfNecessary(0);
-
-    return GetClientInfo()->dwCompatFlags;
-}
-
 /***************************************************************************\
 * GetAppCompatFlags2
 *

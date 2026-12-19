@@ -3,37 +3,6 @@
 
 typedef mvdm_softpc_wow_window_observation window_observation;
 
-static void read_window_links(HWND window, wow_user_window_links *output)
-{
-    wow_user_window_links links = {0};
-    links.window = window;
-    /* Original WND fields are distinct: getset.c maps a top-level parent
-     * query to spwndOwner, but the stored spwndParent is still the desktop.
-     * GetParent therefore cannot produce this shared-view field. */
-    if (window != GetDesktopWindow()) {
-        links.next = GetWindow(window, GW_HWNDNEXT);
-        links.parent = GetAncestor(window, GA_PARENT);
-        links.owner = GetWindow(window, GW_OWNER);
-    }
-    links.child = GetWindow(window, GW_CHILD);
-    /* These are observations, not a native desktop lock. The composed
-     * transaction validates references/chains, not later external freshness. */
-    *output = links;
-}
-
-BOOL WINAPI wow_user_window_sample_links(HWND window, wow_user_window_links *output)
-{
-    WINDOWINFO before = {sizeof(before)};
-    DWORD saved = GetLastError();
-    if (!window || !output) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    if (!GetWindowInfo(window, &before)) return FALSE;
-    read_window_links(window, output);
-    SetLastError(saved);
-    return TRUE;
-}
-
 static ULONG position_roots(const WINDOWPOS *position, HWND *roots)
 {
     ULONG count = 0;
@@ -172,18 +141,21 @@ ULONG WINAPI wow_user_message_return_roots(UINT message, WPARAM wp, LPARAM lp,
 BOOL WINAPI wow_native_window_capture(HWND window, window_observation *row)
 {
     WINDOWINFO info = {sizeof(info)};
-    wow_user_window_links links;
     DWORD pid = 0, tid;
     int length;
     ZeroMemory(row, sizeof(*row));
     row->thread_id = GetWindowThreadProcessId(window, &row->process_id);
     if (!row->thread_id || !GetWindowInfo(window, &info)) return FALSE;
-    read_window_links(window, &links);
     row->links.window = (ULONG)(ULONG_PTR)window;
-    row->links.next = (ULONG)(ULONG_PTR)links.next;
-    row->links.parent = (ULONG)(ULONG_PTR)links.parent;
-    row->links.child = (ULONG)(ULONG_PTR)links.child;
-    row->links.owner = (ULONG)(ULONG_PTR)links.owner;
+    /* Original WND fields are distinct: getset.c maps a top-level parent
+     * query to spwndOwner, but the stored spwndParent is still the desktop.
+     * GetParent therefore cannot produce this shared-view field. */
+    if (window != GetDesktopWindow()) {
+        row->links.next = (ULONG)(ULONG_PTR)GetWindow(window, GW_HWNDNEXT);
+        row->links.parent = (ULONG)(ULONG_PTR)GetAncestor(window, GA_PARENT);
+        row->links.owner = (ULONG)(ULONG_PTR)GetWindow(window, GW_OWNER);
+    }
+    row->links.child = (ULONG)(ULONG_PTR)GetWindow(window, GW_CHILD);
     CopyMemory(row->window_rect, &info.rcWindow, sizeof(RECT));
     CopyMemory(row->client_rect, &info.rcClient, sizeof(RECT));
     row->style = info.dwStyle; row->exstyle = info.dwExStyle;

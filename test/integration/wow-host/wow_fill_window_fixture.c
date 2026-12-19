@@ -35,7 +35,6 @@ int wow_fill_window_fixture(void)
     HBRUSH red = NULL;
     HRGN empty = NULL;
     POINT origin;
-    HBRUSH fallback;
     RECT whole = {0, 0, 64, 64};
     int passed = 0;
 
@@ -58,14 +57,6 @@ int wow_fill_window_fixture(void)
     previous = (HBITMAP)SelectObject(dc, bitmap);
     FillRect(dc, &whole, (HBRUSH)GetStockObject(BLACK_BRUSH));
     SetBrushOrgEx(dc, 3, 7, NULL);
-    reply = red;
-    if (wow_edit_native_NtUserGetControlColor(parent, child, dc, WM_CTLCOLORSTATIC) != red ||
-        color_calls != 1 || color_receiver != parent || color_child != child) goto done;
-    reply = NULL;
-    fallback = wow_edit_native_NtUserGetControlColor(parent, child, dc, WM_CTLCOLORSTATIC);
-    if (!fallback || GetObjectType(fallback) != OBJ_BRUSH || color_calls != 2 ||
-        color_receiver != parent || color_child != child) goto done;
-    color_calls = 0;
     reply = red;
     if (!wow_edit_native_NtUserFillWindow(parent, child, dc,
             (HBRUSH)CTLCOLOR_STATIC) || color_calls != 1 ||

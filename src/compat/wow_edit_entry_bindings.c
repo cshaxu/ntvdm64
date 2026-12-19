@@ -78,18 +78,6 @@ BOOL WINAPI wow_control_capture_drawing_context(wow_edit_context *context)
     return capture_context(context, TRUE);
 }
 
-MONITORINFO *WINAPI wow_control_monitor(HWND window, DWORD flags)
-{
-    DWORD error = GetLastError();
-    MONITORINFO value = { sizeof(value) };
-    HMONITOR monitor = MonitorFromWindow(window, flags);
-    if (!wow_edit_current || !monitor || !GetMonitorInfoW(monitor, &value))
-        wow_user_native_call_failed("control-monitor", GetLastError());
-    wow_edit_current->monitor = value;
-    SetLastError(error);
-    return &wow_edit_current->monitor;
-}
-
 /* ADAPTER-WOW-058: original EDIT/combo/list entries, with the original /Gz ABI.
  * The editor's private A/W branch may call these while this outer entry
  * retains its scopes. External canonical dispatch uses the wrappers below.

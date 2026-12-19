@@ -623,14 +623,10 @@ Initially managed client-state attachment now retains the exact published
 generation before exposing PWND; failure leaves guest identity unchanged.
 Supplemental lifecycle assertions are unrun.
 
-ADAPTER-WOW-068 binds native NtUserGetControlColor (four x86 arguments)
-through the existing once-only USER export owner. Original GetControlBrush
-and xxxGetControlBrush now supply implicit-recipient selection; the native
-implicit service is no longer a product dependency. The explicit-parent
-color edge uses the existing exception-safe native-call handoff. No brush
-validation/fallback algorithm is duplicated. Full relationship lifetime
-and real control acceptance remain required before delivery.
-These are staged dependencies, not proof of runtime drawing restoration.
+The original EDIT client selects its color recipient in ECGetControlBrush.
+Same-thread delivery uses SendMessageWorker and cross-thread delivery uses
+wow_edit_default_control_color. FillWindow retains its scoped native call.
+T505 retires ADAPTER-WOW-068 and the unused standalone brush service.
 
 The staged native combo-destruction bridge is superseded by the approved
 OPENNT-HOST-096 collaboration group. EDIT's direct ComboBoxWndProcWorker call

@@ -41,8 +41,6 @@ LPWSTR ClassNameToVersion(LPCWSTR, LPWSTR, LPWSTR *, BOOL);
 #define NtUserGetClassInfo wow_class_client_query_native
 #undef GetClassInfo
 #define GetClassInfo wow_original_get_class_info
-#undef GetClassInfoEx
-#define GetClassInfoEx wow_original_get_class_info_ex
 #undef UnregisterClass
 #define UnregisterClass wow_original_unregister_class
 #define RegisterClassWOWA wow_original_register_class

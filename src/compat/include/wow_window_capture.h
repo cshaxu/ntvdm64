@@ -4,13 +4,6 @@
 #include <windows.h>
 #include "compat/include/wow_window_graph.h"
 
-/* Call-local public-USER relationship sample. No WW, task association or
- * native ownership is created. Identities remain native until publication;
- * the desktop must be translated by the existing guest-view owner. */
-typedef struct wow_user_window_links {
-    HWND window, next, parent, child, owner;
-} wow_user_window_links;
-BOOL WINAPI wow_user_window_sample_links(HWND, wow_user_window_links *);
 /* Native SDK message operands only; original WOW retains all conversion.
  * Caller supplies four slots. No window queries or guest allocation occur. */
 ULONG WINAPI wow_user_message_window_roots(UINT, WPARAM, LPARAM, HWND [4]);

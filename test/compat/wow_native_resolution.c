@@ -78,7 +78,7 @@ static BOOL WINAPI control_dimensions_ready(void)
 }
 static unsigned verify_control_isolation(void)
 {
-    static const char *names[] = {"EnterReaderModeHelper", "NtUserHideCursorNoCapture", "GdiGetCharDimensions", "QueryFontAssocStatus", "GetTextFaceAliasW", "GetCharWidthInfo", "PolyPatBlt", "NtUserSetSystemTimer", "NtUserKillSystemTimer", "NtUserGetCPD", "NtUserSetWindowState", "NtUserClearWindowState", "NtUserFillWindow", "NtUserGetControlColor", "NtUserDefSetText"};
+    static const char *names[] = {"EnterReaderModeHelper", "NtUserHideCursorNoCapture", "GdiGetCharDimensions", "QueryFontAssocStatus", "GetTextFaceAliasW", "GetCharWidthInfo", "PolyPatBlt", "NtUserSetSystemTimer", "NtUserKillSystemTimer", "NtUserGetCPD", "NtUserSetWindowState", "NtUserClearWindowState", "NtUserFillWindow", "NtUserDefSetText"};
     unsigned i, errors=0;
     BOOL caught=FALSE;
     for(i=0;i<ARRAYSIZE(names);i++) {
@@ -124,7 +124,7 @@ int main(int argc, char **argv)
         !LoadLibraryExW(L"user32.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32) ||
         !LoadLibraryExW(L"win32u.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32)) return 3;
     ready=strcmp(argv[1],"controls") ? dialog_create_ready : control_dimensions_ready;
-    expected=strcmp(argv[1],"controls") ? 6 : 18;
+    expected=strcmp(argv[1],"controls") ? 6 : 14;
     missing=strcmp(argv[2],"present") ? argv[2] : NULL;
     if (missing && !strcmp(missing,"module")) { missing=NULL; missing_module=TRUE; }
     if (missing_module) {

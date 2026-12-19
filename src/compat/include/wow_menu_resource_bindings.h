@@ -36,15 +36,12 @@ static __inline BOOL wow_user_unlock_resource(HANDLE resource, HANDLE module)
 }
 HANDLE WINAPI WOWFindResourceExWCover(HANDLE, LPCWSTR, LPCWSTR, WORD);
 int WCSToMBEx(WORD, LPCWSTR, int, LPSTR *, int, BOOL);
-HMENU WINAPI wow_user_load_menuA(HINSTANCE, LPCSTR);
 HMENU WINAPI wow_user_load_menuW(HINSTANCE, LPCWSTR);
 
 #define FINDRESOURCEEXA(module, name, type, language) \
     wow_user_find_resource(module, type, name, language)
 #ifdef WOW_ORIGINAL_MENU_CLIENT
-#define LoadMenuA wow_user_load_menuA
 #define LoadMenuW wow_user_load_menuW
-#define FINDRESOURCEA(module, name, type) wow_user_find_resource(module, type, name, 0)
 #define FINDRESOURCEW(module, name, type) WOWFindResourceExWCover(module, (LPCWSTR)(type), name, 0)
 #define LOADRESOURCE wow_user_load_resource
 #define LOCKRESOURCE wow_user_lock_resource

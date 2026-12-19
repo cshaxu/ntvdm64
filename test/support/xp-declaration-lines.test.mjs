@@ -41,7 +41,7 @@ test('XP whitespace around the memory header and USER queue boundaries', () => {
     assert.match(source('mvdm-host/softpc.new/host/src/nt_mem.c'),
         /    }\n\n(?:#line 252\n)?    \/\*\n     \* Initialise linked list with pointers/);
     const queue = source('non-mvdm/windows/core/ntuser/kernel/userk.h');
-    assert.match(queue, / \* QUEUE\.C\n \*\/\n(?:\n__inline DWORD GetAppCompatFlags2ForPti\(|__inline BOOL IsShellProcess\()/);
+    assert.match(queue, / \* QUEUE\.C\n \*\/\n\nVOID zzzShowStartGlass\(DWORD dwTimeout\);/);
 });
 
 test('XP CCPU 32-bit setters keep native defaults separately from debugger imports', () => {

@@ -21,7 +21,6 @@ typedef BOOL (WINAPI *kill_system_timer_fn)(HWND, UINT);
 typedef DWORD (WINAPI *get_cpd_fn)(HWND, DWORD, DWORD);
 typedef VOID (WINAPI *window_state_fn)(HWND, UINT);
 typedef BOOL (WINAPI *fill_window_fn)(HWND, HWND, HDC, HBRUSH);
-typedef HBRUSH (WINAPI *control_color_fn)(HWND, HWND, HDC, UINT);
 typedef BOOL (WINAPI *def_set_text_fn)(HWND, const wow_native_text_descriptor *);
 
 typedef VOID (WINAPI *hide_cursor_fn)(void);
@@ -41,7 +40,6 @@ typedef struct edit_native_exports {
     window_state_fn set_window_state;
     window_state_fn clear_window_state;
     fill_window_fn fill_window;
-    control_color_fn control_color;
     def_set_text_fn def_set_text;
 } edit_native_exports;
 
@@ -84,7 +82,6 @@ static BOOL CALLBACK resolve_exports(PINIT_ONCE once, PVOID parameter,
     candidate.clear_window_state = (window_state_fn)GetProcAddress(user,
         "NtUserClearWindowState");
     candidate.fill_window = (fill_window_fn)GetProcAddress(user, "NtUserFillWindow");
-    candidate.control_color = (control_color_fn)GetProcAddress(user, "NtUserGetControlColor");
     candidate.def_set_text = (def_set_text_fn)GetProcAddress(user, "NtUserDefSetText");
     /* Independent typed leaves share resolution, not availability. */
     if (!candidate.reader_mode) OutputDebugStringA("WOW native service unavailable: EnterReaderModeHelper\n");
@@ -100,7 +97,6 @@ static BOOL CALLBACK resolve_exports(PINIT_ONCE once, PVOID parameter,
     if (!candidate.set_window_state) OutputDebugStringA("WOW native service unavailable: NtUserSetWindowState\n");
     if (!candidate.clear_window_state) OutputDebugStringA("WOW native service unavailable: NtUserClearWindowState\n");
     if (!candidate.fill_window) OutputDebugStringA("WOW native service unavailable: NtUserFillWindow\n");
-    if (!candidate.control_color) OutputDebugStringA("WOW native service unavailable: NtUserGetControlColor\n");
     if (!candidate.def_set_text) OutputDebugStringA("WOW native service unavailable: NtUserDefSetText\n");
     exports = candidate;
     return TRUE;
@@ -136,7 +132,6 @@ BOOL WINAPI wow_control_native_ready(wow_control_native_service service)
     case WOW_CONTROL_SET_WINDOW_STATE: available = exports.set_window_state != NULL; break;
     case WOW_CONTROL_CLEAR_WINDOW_STATE: available = exports.clear_window_state != NULL; break;
     case WOW_CONTROL_FILL_WINDOW: available = exports.fill_window != NULL; break;
-    case WOW_CONTROL_CONTROL_COLOR: available = exports.control_color != NULL; break;
     default: available = exports.def_set_text != NULL; break;
     }
     if (!available) { SetLastError(ERROR_PROC_NOT_FOUND); return FALSE; }
@@ -236,15 +231,6 @@ BOOL WINAPI wow_edit_native_NtUserFillWindow(HWND brush_window, HWND paint_windo
 {
     if (!wow_control_native_ready(WOW_CONTROL_FILL_WINDOW)) return FALSE;
     return exports.fill_window(brush_window, paint_window, dc, brush);
-}
-
-/* ADAPTER-WOW-068: native brush validation/fallback; original code selects
- * the explicit recipient. The caller owns WOW callout permission. */
-HBRUSH WINAPI wow_edit_native_NtUserGetControlColor(HWND parent, HWND control,
-    HDC dc, UINT message)
-{
-    if (!wow_control_native_ready(WOW_CONTROL_CONTROL_COLOR)) return NULL;
-    return exports.control_color(parent, control, dc, message);
 }
 
 /* DIVERGENCE(ADAPTER-WIN32-056): OpenNT's GdiCleanCacheDC validates a private

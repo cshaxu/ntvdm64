@@ -15,7 +15,6 @@ SOURCES= \
     wow_bitmap_bindings.c \
     wow_callback_frame_lease.c \
     wow_class_client.c \
-    wow_control_brush.c \
     wow_control_fnid.c \
     wow_control_state.c \
     wow_default_window_bits.c \
@@ -30,7 +29,6 @@ SOURCES= \
     wow_task_event_binding.c \
     wow_task_profile_binding.c \
     wow_task_termination.c \
-    wow_task_parent.c \
     wow_user_borrow_scope.c \
     wow_user_message_bridge.c \
     wow_user_object_bindings.c \

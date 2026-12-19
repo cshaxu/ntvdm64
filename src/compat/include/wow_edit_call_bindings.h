@@ -2,19 +2,11 @@
 #define WOW_EDIT_CALL_BINDINGS_H
 #include <windows.h>
 #include "wow_control_fnid_provider.h"
-HBRUSH WINAPI wow_control_brush(HWND, HDC, UINT);
-HBRUSH WINAPI wow_edit_NtUserGetControlColor(HWND, HWND, HDC, UINT);
 struct _LARGE_STRING;
 BOOL WINAPI wow_edit_NtUserDefSetText(HWND, const struct _LARGE_STRING *);
 /* ADAPTER-WOW-061: original EDIT caller shape; existing native boundary
  * handles CTLCOLOR reentry. HWND/HDC/HBRUSH are already native identities. */
 BOOL WINAPI wow_edit_FillWindow(HWND, HWND, HDC, HBRUSH);
-/* XP usercli.h uses direct service aliases. Existing providers retain the
- * native-call and window-borrow boundaries; no obsolete client wrappers. */
-#define NtUserGetControlColor wow_edit_NtUserGetControlColor
-#define NtUserGetControlBrush wow_control_brush
-#define GetControlColor NtUserGetControlColor
-#define GetControlBrush NtUserGetControlBrush
 struct wow_task_client_info;
 /* Borrowed from the currently bound WOW task, valid within its EDIT scope. */
 const struct wow_task_client_info *WINAPI wow_edit_client_info(void);

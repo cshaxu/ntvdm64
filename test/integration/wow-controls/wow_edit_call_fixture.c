@@ -26,8 +26,6 @@ static BOOL reject_ready, reject_refresh;
 static BOOL reject_state;
 static unsigned text_calls;
 static BOOL reject_text_borrow;
-static unsigned color_native_calls;
-static BOOL color_nested, color_exception;
 /* Link the unchanged OPENNT-HOST-088 client.c selection as well. */
 void WINAPI SetWindowState(PWND, UINT);
 void WINAPI ClearWindowState(PWND, UINT);
@@ -248,63 +246,6 @@ static BOOL invoke(HWND brush)
     return wow_edit_FillWindow(brush, PAINT_WINDOW, PAINT_DC, PAINT_BRUSH);
 }
 
-HBRUSH WINAPI wow_edit_native_NtUserGetControlColor(HWND parent, HWND control,
-    HDC dc, UINT message)
-{
-    ++color_native_calls;
-    CHECK(parent == BRUSH_WINDOW && control == PAINT_WINDOW && dc == PAINT_DC);
-    CHECK(message == WM_CTLCOLORLISTBOX && depth > 0 && GetLastError() == 456);
-    if (color_nested && depth == 1) {
-        CHECK(wow_edit_NtUserGetControlColor(parent, control, dc, message) == PAINT_BRUSH);
-        CHECK(depth == 1 && GetLastError() == 705);
-    }
-    SetLastError(705);
-    if (color_exception) RaiseException(TEST_EXCEPTION, 0, 0, NULL);
-    return native_failure ? NULL : PAINT_BRUSH;
-}
-
-static HBRUSH invoke_color(void)
-{
-    SetLastError(456);
-    /* Link the selected original ntstubs control-color object, not a local
-     * replacement: its return/error shell must reach the scoped binding. */
-    return GetControlColor(BRUSH_WINDOW, PAINT_WINDOW,
-        PAINT_DC, WM_CTLCOLORLISTBOX);
-}
-
-static void check_color_calls(void)
-{
-    unsigned calls, exits;
-    BOOL caught = FALSE;
-    CHECK(invoke_color() == PAINT_BRUSH && receiver_seen == BRUSH_WINDOW);
-    CHECK(GetLastError() == 705 && depth == 0);
-    calls = color_native_calls;
-    exits = leaves;
-    reject_begin = TRUE;
-    CHECK(!invoke_color() && GetLastError() == 701);
-    CHECK(color_native_calls == calls && leaves == exits);
-    reject_begin = FALSE;
-    native_failure = TRUE;
-    CHECK(!invoke_color() && GetLastError() == 705 && depth == 0);
-    native_failure = FALSE;
-    reject_end = TRUE;
-    CHECK(!invoke_color() && GetLastError() == 703 && depth == 0);
-    reject_end = FALSE;
-    calls = color_native_calls;
-    exits = leaves;
-    color_nested = TRUE;
-    CHECK(invoke_color() == PAINT_BRUSH && GetLastError() == 705);
-    CHECK(color_native_calls == calls + 2 && leaves == exits + 2 && depth == 0);
-    color_nested = FALSE;
-    exits = leaves;
-    color_exception = TRUE;
-    __try { (void)invoke_color(); }
-    __except (GetExceptionCode() == TEST_EXCEPTION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
-    CHECK(caught && leaves == exits + 1 && depth == 0 && GetLastError() == 705);
-    color_exception = FALSE;
-}
-
 static BOOL WINAPI fixture_fnid(HWND window, WORD fnid)
 {
     if (window != (HWND)(ULONG_PTR)0x1234 || fnid != 0x123) return FALSE;
@@ -406,7 +347,6 @@ int main(void)
         caught = TRUE;
     }
     CHECK(caught);
-    check_color_calls();
     check_text_calls();
     /* Original usercli.h CBEDITEXTRA is six, not a single pointer word. */
     CHECK(wow_edit_control_extent(FNID_EDIT) == sizeof(WND) + 6);

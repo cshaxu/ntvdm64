@@ -347,24 +347,6 @@ HMENU CreateMenuFromResource(
 }
 
 /***************************************************************************\
-* SetMenu (API)
-*
-* Sets the menu for the hwnd.
-*
-* History:
-* 10-Mar-1996 ChrisWil  Created.
-\***************************************************************************/
-
-
-FUNCLOG2(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, SetMenu, HWND, hwnd, HMENU, hmenu)
-BOOL SetMenu(
-    HWND  hwnd,
-    HMENU hmenu)
-{
-    return NtUserSetMenu(hwnd, hmenu, TRUE);
-}
-
-/***************************************************************************\
 * LoadMenu (API)
 *
 * Loads the menu resource named by lpMenuName from the executable
@@ -407,20 +389,6 @@ HMENU CommonLoadMenu(
     }
 
     return (hMenu);
-}
-
-
-FUNCLOG2(LOG_GENERAL, HMENU, WINAPI, LoadMenuA, HINSTANCE, hmod, LPCSTR, lpName)
-HMENU WINAPI LoadMenuA(
-    HINSTANCE hmod,
-    LPCSTR lpName)
-{
-    HANDLE hRes;
-
-    if (hRes = FINDRESOURCEA(hmod, (LPSTR)lpName, (LPSTR)RT_MENU))
-        return CommonLoadMenu(hmod, hRes);
-    else
-        return NULL;
 }
 
 

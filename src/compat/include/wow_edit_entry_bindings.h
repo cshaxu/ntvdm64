@@ -28,7 +28,6 @@ typedef struct wow_edit_context {
     UINT dtScroll, ucWheelScrollLines;
     DWORD PUSIFlags;
     UINT uCaretWidth;
-    MONITORINFO monitor; /* Borrowed only until the next monitor query in this call. */
     ATOM atomSysClass[23]; /* XP ICLS view of the existing process class atoms. */
     /* Dialog-only inputs; ordinary EDIT capture leaves these unused. */
     BOOL fSnapTo;
@@ -46,7 +45,6 @@ extern int gcWheelDelta;
 BOOL WINAPI wow_edit_capture_context(wow_edit_context *);
 /* Display/system-font snapshot; preferences and class atoms have separate consumers. */
 BOOL WINAPI wow_control_capture_drawing_context(wow_edit_context *);
-MONITORINFO *WINAPI wow_control_monitor(HWND, DWORD);
 #ifdef WOW_ORIGINAL_EDIT_CLIENT
 #define gpsi wow_edit_current
 #endif

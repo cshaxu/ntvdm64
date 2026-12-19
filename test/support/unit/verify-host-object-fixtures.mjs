@@ -1026,16 +1026,15 @@ Object.assign(profiles, {
     'wow-callback-frame-abi': {
         unitComponent: 'wow32-dll',
         cases: [one('wow_callback_frame_abi_test', [
-            'WOW_STDCALL_TO_CDECL_WORKER_LEASE_ABI_OK',
-            'WOW_TASK_PARENT_TDB_OK acquire=6 release=5'
-        ], { source: 'test/wow32-dll/source/wow_worker_lease_abi_fixture.c' })],
-        after: ['src/wow32-dll/source/wow_task_parent.c', 'src/compat/wow_callback_frame_lease.c']
+            'WOW_CALLBACK_CONTROL_ABI stack_delta=0', 'WOW_CALLBACK_CONTROL inactive=0 active=7'
+        ], { source: 'test/compat/wow_callback_frame_lease_test.c' })],
+        after: ['src/compat/wow_callback_frame_lease.c', 'src/compat/include/wow_callback_frame_lease.h']
     },
     'wow-callback-frame': {
         arches: ['x86', 'x64'], unitComponent: 'compat',
-        cases: [one('wow_callback_frame_test', ['WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0'])],
+        cases: [one('wow_callback_frame_test', ['WOW_CALLBACK_CONTROL inactive=0 active=7'])],
         after: ['src/compat/wow_callback_frame_lease.c', 'test/compat/wow_callback_frame_lease_test.c',
-            'test/support/guest_memory_provider.h']
+            'src/compat/include/wow_callback_frame_lease.h']
     },
     'guest-memory': {
         arches: ['x86', 'x64'], cases: [

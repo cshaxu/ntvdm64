@@ -162,25 +162,3 @@ BOOL WINAPI wow_edit_FillWindow(HWND brush_window, HWND paint_window,
     }
     return restored ? result : FALSE;
 }
-
-HBRUSH WINAPI wow_edit_NtUserGetControlColor(HWND parent, HWND control,
-    HDC dc, UINT message)
-{
-    DWORD error = GetLastError();
-    wow_user_native_call call;
-    HBRUSH result = NULL;
-    BOOL restored = FALSE;
-    /* The original service receives its CTLCOLOR recipient explicitly.
-     * Do not substitute the child owner for cross-task handoff, or call
-     * SendMessage ourselves and recreate native brush validation policy. */
-    if (!wow_user_native_call_begin(&call, parent)) return NULL;
-    __try {
-        SetLastError(error);
-        result = wow_edit_native_NtUserGetControlColor(parent, control, dc, message);
-    } __finally {
-        error = GetLastError();
-        restored = wow_user_native_call_end(&call);
-        if (restored) SetLastError(error);
-    }
-    return restored ? result : NULL;
-}

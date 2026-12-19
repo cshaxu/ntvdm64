@@ -27,7 +27,7 @@ static void verify_native_relationships(void)
     HWND parent = CreateWindowExA(0, "STATIC", "parent", WS_POPUP,
         0, 0, 40, 40, NULL, NULL, NULL, NULL);
     HWND popup = NULL, first = NULL, second = NULL;
-    wow_user_window_links links, unchanged;
+    mvdm_softpc_wow_window_observation row;
     CHECK(parent != NULL);
     if (!parent) return;
     popup = CreateWindowExA(0, "STATIC", "owned", WS_POPUP,
@@ -39,34 +39,33 @@ static void verify_native_relationships(void)
     CHECK(popup && first && second);
     if (popup && first && second) {
         HWND roots[2] = {first, first};
-        CHECK(wow_user_window_sample_links(popup, &links));
-        CHECK(links.parent == GetDesktopWindow() && links.owner == parent);
-        CHECK(wow_user_window_sample_links(first, &links));
-        CHECK(links.parent == parent && !links.owner);
-        CHECK(links.next == GetWindow(first, GW_HWNDNEXT));
-        CHECK(wow_user_window_sample_links(parent, &links));
-        CHECK(links.child == GetWindow(parent, GW_CHILD));
+        CHECK(wow_native_window_capture(popup, &row));
+        CHECK((HWND)(ULONG_PTR)row.links.parent == GetDesktopWindow() && (HWND)(ULONG_PTR)row.links.owner == parent);
+        CHECK(wow_native_window_capture(first, &row));
+        CHECK((HWND)(ULONG_PTR)row.links.parent == parent && !row.links.owner);
+        CHECK((HWND)(ULONG_PTR)row.links.next == GetWindow(first, GW_HWNDNEXT));
+        CHECK(wow_native_window_capture(parent, &row));
+        CHECK((HWND)(ULONG_PTR)row.links.child == GetWindow(parent, GW_CHILD));
         CHECK(SetWindowPos(first, HWND_TOP, 0, 0, 0, 0,
             SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE));
-        CHECK(wow_user_window_sample_links(parent, &links));
-        CHECK(links.child == first);
-        CHECK(wow_user_window_sample_links(first, &links));
-        CHECK(links.next == second);
+        CHECK(wow_native_window_capture(parent, &row));
+        CHECK((HWND)(ULONG_PTR)row.links.child == first);
+        CHECK(wow_native_window_capture(first, &row));
+        CHECK((HWND)(ULONG_PTR)row.links.next == second);
         CHECK(SetParent(second, popup) == parent);
-        CHECK(wow_user_window_sample_links(second, &links));
-        CHECK(links.parent == popup && !links.owner);
-        CHECK(wow_user_window_sample_links(GetDesktopWindow(), &links));
-        CHECK(!links.parent && !links.owner && !links.next);
+        CHECK(wow_native_window_capture(second, &row));
+        CHECK((HWND)(ULONG_PTR)row.links.parent == popup && !row.links.owner);
+        CHECK(wow_native_window_capture(GetDesktopWindow(), &row));
+        CHECK(!row.links.parent && !row.links.owner && !row.links.next);
         /* Complete graph composition now belongs to the real page-domain
          * fixture, not a second unused production sampling implementation. */
         roots[1] = NULL;
         CHECK(!fixture_user_window_project_graph(roots, 2));
         CHECK(GetLastError() == ERROR_INVALID_WINDOW_HANDLE);
-        FillMemory(&links, sizeof(links), 0x5a);
-        unchanged = links;
-        CHECK(!wow_user_window_sample_links(NULL, &links));
-        CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-        CHECK(memcmp(&links, &unchanged, sizeof(links)) == 0);
+        FillMemory(&row, sizeof(row), 0x5a);
+        CHECK(!wow_native_window_capture(NULL, &row));
+        CHECK(!row.links.window && !row.links.next && !row.links.parent &&
+            !row.links.child && !row.links.owner);
     }
     if (second) CHECK(DestroyWindow(second));
     if (first) CHECK(DestroyWindow(first));

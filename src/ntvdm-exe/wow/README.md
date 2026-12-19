@@ -519,21 +519,11 @@ external-only and is not a production source or build input.
 
 ## Registered bindings
 
-The existing ADAPTER-WOW-001 lease binding also exposes an explicit protected
-resource-address form. It reuses the worker's original CCPU descriptor lookup
-and session lease, never the current PE/VM-dependent frame conversion. The
-caller must resolve/lock its original resource first and supply its full
-32-bit size. The 96 KiB and failure-cleanup fixture passes. WU32LoadBitmap now
-uses it around the original output call after original selector resolution;
-the extracted actual thunk passes ordering tests. This is not real Win16 or
-output-table registration acceptance; names remain under the original macros.
+ADAPTER-WOW-001 retired. CallBack16 uses GETFRAMEPTR and the original
+protected-mode resolver. No resource or task parent uses a copied frame lease.
 
-ADAPTER-WOW-024: the original WOW32 DLL uses the NT x86 `/Gz` default,
-not the standalone worker's `/Gd` default. Its three guest-memory/effective-
-address imports explicitly retain the worker's cdecl ABI, including the local
-fixed-width declaration in `wow_callback_frame_lease.c`. No pointer, mapping,
-ownership or cleanup behavior changes. The provider build restores STD_CALL,
-the original stdcall DLL initializer and the two private system import names.
+ADAPTER-WOW-024: WOW32 uses the NT x86 `/Gz` default. The callback control
+binding calls the worker's CPU routines with explicit `__cdecl` declarations.
 The B-owned `src/compat/include/wow-vdd/nt_vdd.h` declares the three worker
 file-handle imports with explicit cdecl; only wkfileio.c selects it. Both
 mirror files are unchanged by this move. DIV-294 records the original MVDM
@@ -548,7 +538,6 @@ the earlier `/Gd` mock stack experiment remains historical evidence only.
 | --- | --- | --- | --- | --- |
 | ADAPTER-WOW-012 | RegisterUserHungAppHandlers also establishes WOWPROCESSINFO and the WOWEXEC event used by InitTask/SleepTask. | Original process/task state and event references are absent from modern USER's NT4 registration surface. | S40 removed the unbound non-null-arguments success stub. Restore registration, scheduling and process release as one contract; this is not merely optional hung-app notification. | OpenNT `ntuser/kernel/{exitwin.c,queue.c,taskman.c}`; S40 USER evidence |
 | ADAPTER-WOW-022 | `WU32FillWindow` calls the private USER FillWindow output slot. | Modern USER32 has no exported FillWindow; original USER server PWND locks/GRE calls cannot be imported. | Public binding preserves parent-DC clipping, brush origin, same-process control-color callback and invalid-brush fallback. Native MM_TEXT pixel/cleanup tests pass; nondefault DC modes, callback destruction and real guest registration remain unaccepted. | `wow_private_user_compat.c`; original OpenNT `windows/core/ntuser/kernel/{paint.c,random.c}`; S40 USER evidence |
-| ADAPTER-WOW-001 | `wow32/wcall16.c` obtains temporary `VDMFRAME` and `CBVDMFRAME` aliases with `GETFRAMEPTR`, flushes a written callback frame, then frees both aliases before calling `host_simulate`. | The NT4 `FlatAddress` form exposes process pointers; a native pointer cannot cross the current session boundary or the recursive CPU call. The original `vpStack` is a packed 16:16 address, not a SAS-linear address. | `wow_callback_frame_lease` first calls the selected CCPU40 `mvdm_softpc_effective_address` contract, then enters only the `ntvdm/softpc` bounded guest-pointer seam. That owner reaches the existing session guest-memory mapping instance. The original source retains task/frame algorithm, stack transfer, CPU resume, result and failure semantics; the selected `CallBack16` fixed-frame points now acquire, commit/release and reacquire at those original points. | `include/wow_callback_frame_lease.h`; `wow_callback_frame_lease.c`; `../softpc/{include/mvdm_softpc_guest_memory.h,mvdm_softpc_guest_memory.c}`; original target `../../mvdm-host/wow32/wcall16.c` |
 | ADAPTER-WOW-002 | Retired F mapped-pointer completion in S14 P65. | WOW uses direct FlatAddress/IntelMemoryBase views; the selected CCPU overwrite notification has no compiled cache to invalidate. | The C-owned FLUSHVDMCODEPTR macro evaluates and converts its arguments and returns TRUE; original SIM32 paired scratch-video writeback remains unchanged. | `src/mvdm-host/wow32/wow32.h`; `docs/etc/evidence/historical-audits/mvdm-audit/t483-c-layer-dependencies/s14-p65-wow-flush-owner.json`; P64 original-provider counterexample |
 | ADAPTER-WOW-003 | `WU32RegisterClass`, `FindPWC`/`FindPWW` and `W32Win16WndProcEx` require NT4 USER private class/window words. | S40 native x86 probing found a readable -1 result with incompatible WW layout, rejected window-word setters, and no readable WC; low16 HWND validity separately passes one lifecycle test. | Historical `wow_window_projection` is absent from the current tree and is not a selected provider. Its sequential ID namespace and creation-time ordering cannot be adopted as completed recovery. The private-word binding and guest shared-object contract remain open in S40; no complete window/callback acceptance is claimed. | Original targets `../../mvdm/wow32/{wuclass.c,walias.c,wmdisp32.c}`; [current source/runtime evidence](../../../docs/etc/evidence/m0-t420-s40-wow-user-profile.md) |
 | ADAPTER-WOW-013 | `WU32NotifyWow(FUN_FINALUSERINIT)` needs the private default-window-procedure bitmap and build field. | Modern USER32 does not populate the NT4 private output table; the earlier two-message subset incorrectly suppressed normal USER16 default processing. | Retain the complete original non-FE_IME `server.c` message union and `client.c::WowGetDefWindowProcBits` output contract, with checked buffer capacity. No window/server policy is reimplemented. S40 x86 host fixture passes; registration and real UI remain unverified. See [source and verification evidence](../../../docs/etc/evidence/m0-t420-s40-wow-user-profile.md). | `include/wow_private_user_compat.h`; `wow_private_user_compat.c`; original consumers `../../mvdm/wow32/{wow32.c,wuman.c}` |

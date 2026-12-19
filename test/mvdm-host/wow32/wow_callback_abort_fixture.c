@@ -52,16 +52,6 @@ static int32_t pe_value=1,vm_value,cpl_value=3;
 static BOOL active=TRUE;
 static unsigned variant;
 static DWORD expected_callback,shared_change;
-/* The complete adapter TU also defines the separate resource-copy API.
- * The tested original CallBack16 uses its protected resolver, not that API.
- * Keep these three exact service edges fail-closed, never fake-successful. */
-int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address,uint32_t count,
-    uint32_t access,guest_memory_lease **lease,uint8_t **bytes)
-{(void)address;(void)count;(void)access;(void)lease;(void)bytes;ExitProcess(94);return 0;}
-int __cdecl mvdm_softpc_guest_memory_release(guest_memory_lease *lease,int commit)
-{(void)lease;(void)commit;ExitProcess(94);return 0;}
-int __cdecl mvdm_softpc_protected_address(uint16_t selector,uint32_t offset,uint32_t *address)
-{(void)selector;(void)offset;(void)address;ExitProcess(94);return 0;}
 USHORT __cdecl getCS(void) {return cs_value;}
 USHORT __cdecl getAX(void) {return 0;}
 USHORT __cdecl getBX(void) {return 0;}

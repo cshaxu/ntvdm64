@@ -26,7 +26,6 @@ set(wow_extra_order
   obj_opennt-user_clmenu_obj
   obj_opennt-user_clglobal_obj
   obj_opennt-user_control-text_obj
-  obj_wow32-dll_wow_control_brush_obj
   obj_wow32-dll_wow_control_state_obj
   obj_wow32-dll_wow_control_fnid_obj
   obj_compat_ntuser_rtl_compat_obj
@@ -40,7 +39,6 @@ set(wow_extra_order
   obj_opennt-user_default-messages_obj
   obj_opennt-user_control-draw_obj
   obj_opennt-user_control-text-rtl_obj
-  obj_opennt-user_control-client-draw_obj
   obj_opennt-user_cleanup_obj
   obj_opennt-user_class-remove_obj
   obj_opennt-user_class-register_obj
@@ -69,7 +67,6 @@ set(wow_extra_order
   obj_compat_wow_class_client_bindings_obj
   obj_compat_wow_task_profile_binding_obj
   obj_wow32-dll_wow_task_termination_obj
-  obj_wow32-dll_wow_task_parent_obj
   obj_compat_wow_user_message_bridge_obj
   obj_compat_wow_user_task_lifecycle_obj
   obj_compat_wow_task_start_notification_obj

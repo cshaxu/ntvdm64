@@ -324,7 +324,7 @@ function verifyWitnesses(has) {
             'Class projection did not commit the completed original registration or roll back failure');
     }
     if (selectedCase === 'menu-resource' &&
-        (!has(/^WOW_ORIGINAL_MENU_RESOURCE errors=0 resource_cases=16 parser_cases=8 invalid_repeats=64$/i) ||
+        (!has(/^WOW_ORIGINAL_MENU_RESOURCE errors=0 resource_cases=8 parser_cases=8 invalid_repeats=64$/i) ||
          !has(/^WOW_OWNER_DRAW_RESOURCE errors=0$/i) ||
          !has(/^WOW_ORIGINAL_MENU_THUNKS errors=0 cases=6 allocations=0$/i) ||
          !has(/^WOW_NATIVE_MENU_ENTRY_CCPU result=1$/i))) {

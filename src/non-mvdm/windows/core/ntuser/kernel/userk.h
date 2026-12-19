@@ -178,17 +178,6 @@ VOID zzzWakeInputIdle(PTHREADINFO pti);
  * QUEUE.C
  */
 
-__inline DWORD GetAppCompatFlags2ForPti(
-    PTHREADINFO pti,
-    WORD wVer)
-{
-    if (wVer < pti->dwExpWinVer) {
-        return 0;
-    }
-
-    return pti->dwCompatFlags2;
-}
-
 VOID zzzShowStartGlass(DWORD dwTimeout);
 
 VOID ClientDeliverUserApc(VOID);

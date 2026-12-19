@@ -429,3 +429,86 @@ Large from B t505s1b passed 826 unit runs and 44 gates,
 including Console-17 and Window-17. Dual publication verified.
 Product / addons / stage / publish / test in seconds: 47s / 26s / 8s / 6s / 675s.
 Package manifest SHA256 a927a8b5773e0af97a831af0d1a0e658206165c44c5c46261c3c0348c22d84b8.
+
+## P2 production consumers
+
+Starting 0a418d013. The live x86 map, all 209 WOW32 link inputs,
+preprocessor names, dispatch tables and source search identified paths
+kept alive by fixtures alone. A missing MAP entry by itself does not prove
+a routine dead. The selected code and its consumers were checked separately.
+
+* Retire PaintRect and the unused NtUserGetControlBrush adapter and its
+  color resolution. The name was still resolved at startup. The active
+  Edit owner is ECGetControlBrush, with same-thread message delivery and
+  foreign-thread default handling. The updated fixture projects that body
+  directly. Its 48 checks and the 24 resolver variants passed separately.
+  Keep FillWindow and the active dialog monitor.
+* Retire the unused TDB parent reader and its protected/linear leases.
+  Retain the actual CallBack16 protected pointer tests, control capture
+  and restore, guest memory for DPMI and the redirector, including
+  ordinals 148, 149 and 151. The WOW build no longer depends on the
+  guest memory access header. Compiler graph and five negative controls
+  passed. ABI test now exercises actual state restoration, inactive
+  no-op and seven active writes. x86 /Gz stack delta zero, x86 and x64
+  /Gd passed. Keep the header path included by the original WOW mirror.
+* Capture the five window links in the real observation directly.
+  No live consumer needed the extra output structure. Move the relationship,
+  stale handle, re-acquisition and process retirement checks to the actual
+  capture. The 15 capture cases and retirement passed in private runs.
+* Creation uses the wide menu loader and native SetMenu. Remove the
+  uncalled XP ANSI entry, its test projection and the unused SetMenu.
+  Keep named and ordinal resources, failure paths, parser and invalid
+  inputs. Remove unused client GetClassInfoEx, kernel compatibility
+  helpers and unused caches. Keep the original class path and the
+  selected client GetAppCompatFlags2 version and LastError checks.
+  Declaration checks passed 3/3. No deleted fixture contract is claimed
+  as coverage of a surviving API.
+
+B +11/-199, C1 +0/-276 and WOW32 +0/-117. Tests +171/-538,
+build +14/-39 and component notes +18/-45. No replacement provider.
+C1 drops client/draw.c (the separate rtl/draw.c stays). Working source
+excluding README metadata now B 411 files / 39571 lines / 1722290 bytes
+and C1 196 / 54228 / 1765217. C1 fixed score 201/982 → 201/980,
+lexical 2227/87470 → 2229/87657, omitted XP side 86488 → 86677.
+55 byte-identical, 89 deletion-only and 52 charged files. Both live
+coordinates and widths reconciled. C2 and guest identities unchanged
+from T504, including all exclusion records. No new data transport or
+synchronization. Disk size of the thirteen files remained 5842944.
+WOW32 virtual text 564193 → 563985, rdata 80848 → 80784, data unchanged.
+No observed user speedup attributed to linker-discarded routines.
+
+Same lexical convention as P1. Entries below give CC, brace depth and
+return/goto sites before and after. Zero denotes removal. The capture
+body absorbs one branch from the former helper.
+
+```text
+wow_callback_frame_lease.c wow_callback_frame_acquire_linear (6, 1, 3) (0, 0, 0)
+wow_callback_frame_lease.c wow_callback_frame_acquire_protected_vp (3, 1, 3) (0, 0, 0)
+wow_callback_frame_lease.c wow_callback_frame_release (11, 1, 2) (0, 0, 0)
+wow_edit_call_bindings.c wow_edit_NtUserGetControlColor (4, 2, 2) (0, 0, 0)
+wow_edit_entry_bindings.c wow_control_monitor (4, 2, 1) (0, 0, 0)
+wow_native_controls.c resolve_exports (19, 2, 2) (18, 2, 2)
+wow_native_controls.c wow_control_native_ready (19, 2, 4) (18, 2, 4)
+wow_native_controls.c wow_edit_native_NtUserGetControlColor (2, 1, 2) (0, 0, 0)
+wow_window_capture.c read_window_links (2, 2, 0) (0, 0, 0)
+wow_window_capture.c wow_user_window_sample_links (4, 2, 3) (0, 0, 0)
+wow_window_capture.c wow_native_window_capture (16, 2, 9) (17, 2, 9)
+clmenu.c SetMenu (1, 1, 1) (0, 0, 0)
+clmenu.c LoadMenuA (2, 1, 2) (0, 0, 0)
+draw.c PaintRect (8, 3, 3) (0, 0, 0)
+ntcftxt.h GetClassInfoEx (2, 2, 0) (0, 0, 0)
+winmgrc.c GetAppCompatFlags (1, 1, 1) (0, 0, 0)
+queue.c GetAppCompatFlags (2, 1, 1) (0, 0, 0)
+queue.c GetAppCompatFlags2 (1, 1, 1) (0, 0, 0)
+userk.h GetAppCompatFlags2ForPti (2, 2, 2) (0, 0, 0)
+wow_control_brush.c wow_control_brush_retain (3, 1, 0) (0, 0, 0)
+wow_control_brush.c xxxGetControlBrush (3, 1, 1) (0, 0, 0)
+wow_control_brush.c wow_control_brush (6, 3, 2) (0, 0, 0)
+wow_task_parent.c wow_task_parent (8, 2, 5) (0, 0, 0)
+deleted complexity 76
+```
+
+Large from B t505p2a passed 826 unit runs and 44 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 75s / 29s / 9s / 7s / 636s.
+Package manifest SHA256 26225e004c598d1ee881cf31dd861643af28ac6c14cafcc0609385c666bedee2.

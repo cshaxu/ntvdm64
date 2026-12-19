@@ -539,8 +539,8 @@ diffs correct UNION height, failed scratch selection and lock unwind (including
 a null statement at the original exit label inside the new try block). See
 the S3 ledger for scope, provenance and pending consumer/lifetime verification.
 
-OPENNT-HOST-114 recovers unchanged PaintRect, BitBltSysBmp and BltColor
-subsets at client/draw.c and client/mngrayc.c. OPENNT-HOST-115 adds original
+OPENNT-HOST-114 originally included PaintRect. T505 removes the unused
+client/draw.c subset. The historical selection also covered client/mngrayc.c. OPENNT-HOST-115 adds original
 PSMTextOut under an opt-in selector in rtl/drawtext.c, with registered
 terminator-capacity, per-call scratch and exception-cleanup correction.
 See the T447 S3 source ledger for hashes, dependency boundaries and pending
@@ -654,17 +654,8 @@ DIVERGENCE comment; no guest change. Boundary assertions and whole original
 EDIT selection/runtime acceptance remain unrun. This supersedes the blanket
 unchanged-body description for editec.c in OPENNT-HOST-073 only.
 
-OPENNT-HOST-102 admits the unchanged GetControlBrush client wrapper from
-windows/core/ntuser/client/ntstubs.c and xxxGetControlBrush from
-windows/core/ntuser/kernel/random.c in the pinned OpenNT revision below.
-P31 preserves the brush body in ../wow32-dll/source/wow_control_brush.c.
-Only subset selection/include environment changes: original null-DC check,
-popup-owner/parent/self selection and color-call ordering remain. The private
-facade retains exact WND allocations in the existing call borrow scope and
-translates the explicit color recipient to the existing native boundary.
-It neither imports USER server locking nor invents a second relation owner.
-Whole relationship/publication and real guest acceptance remain required;
-these staged imports do not claim completed control support. No guest change.
+T505 retires OPENNT-HOST-102. The active editor uses ECGetControlBrush in
+client/editec.c for recipient selection.
 
 OPENNT-HOST-101 retains the reached original inc/user.h EDIT/combo/list
 style and private-frame selectors plus tiled/popup classification macros.
@@ -703,13 +694,8 @@ types, including PDROPSTRUCT. These are declarations only; the admitted ten
 original control units own their implementations. No implicit C declaration,
 project replacement function or server runtime is introduced.
 
-OPENNT-HOST-098 retains client/ntstubs.c GetControlColor unchanged, selected
-as a separate control-color object beside the class-query and dialog-getset
-subsets. Original ntsend.h owns its return/error shell; the explicit parent
-service maps to the existing ADAPTER-WOW-068 scoped native call. Retail
-HANDLE_FIXUP=0/DBG=0 uses the original no-repair macro behavior for native GDI
-handles. No brush routing, validation or fallback policy is reimplemented.
-Implicit-recipient GetControlBrush is not covered by this admission.
+T505 retires the last OPENNT-HOST-098 control-color aliases. The native
+FillWindow import remains in use.
 
 OPENNT-HOST-092 wheel-state extension retains clglobal.c's original
 gcWheelDelta definition and explanatory comment, consumed by editml.c and
@@ -1650,7 +1636,9 @@ lifecycle acceptance are still open, not satisfied by host registration tests.
 
 ### S40 original class-menu resource client
 
-OPENNT-HOST-043 imports original CommonLoadMenu and LoadMenuA/W from
+OPENNT-HOST-043 initially imported CommonLoadMenu and LoadMenuA/W.
+T505 retains the original CommonLoadMenu and LoadMenuW used by the WOW
+entry table. The unused ANSI loader and SetMenu wrapper were removed from
 `windows/core/ntuser/client/clmenu.c` (SHA-256
 `DEE4BDB0C79E58993B25AB65C37EB71CC4CFC9A551A9A0E07B5A2F67EB8461CD`).
 OPENNT-HOST-044 restores WOWFindResourceExWCover in its existing clres.c owner

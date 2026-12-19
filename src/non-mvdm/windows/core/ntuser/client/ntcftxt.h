@@ -66,57 +66,6 @@ BOOL GetClassInfo(
     ENDCALL(BOOL);
 }
 
-BOOL GetClassInfoEx(
-    HINSTANCE hmod OPTIONAL,
-    LPCTSTR pszClassName,
-    LPWNDCLASSEX pwc)
-{
-    IN_STRING strClassName;
-    LPWSTR pszMenuName;
-
-    /*
-     * Make sure cleanup will work successfully
-     */
-    strClassName.fAllocated = FALSE;
-
-    BEGINCALL_CLASSV()
-
-        FIRSTCOPYLPTSTRID(&strClassName, lpClassNameVer);
-
-        retval = (DWORD)NtUserGetClassInfo(
-                hmod,
-                strClassName.pstr,
-                (LPWNDCLASSEXW)pwc,
-                &pszMenuName,
-                IS_ANSI);
-
-        if (retval) {
-
-            /*
-             * Update these pointers so they point to something real.
-             * pszMenuName is actually just the pointer the app originally
-             * passed to us.
-             */
-            pwc->lpszMenuName = (LPTSTR)pszMenuName;
-            pwc->lpszClassName = pszClassName;
-        }
-
-    ERRORTRAP(0);
-    CLEANUPLPTSTR(strClassName);
-    ENDCALL(BOOL);
-}
-
-/**************************************************************************\
-* MapVirtualKeyEx
-*
-* 21-Feb-1995 GregoryW    Created
-\**************************************************************************/
-
-#ifndef UNICODE
-static HKL  hMVKCachedHKL = 0;
-static UINT uMVKCachedCP  = 0;
-#endif
-
 /**************************************************************************\
 * StringDuplicate
 *

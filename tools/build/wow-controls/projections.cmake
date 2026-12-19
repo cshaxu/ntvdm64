@@ -33,6 +33,8 @@ control_slice(callproc "${message_client}" "ULONG_PTR GetCPD(" "" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/callproc-original.c"
   CONTENT "#include \"${NTVDM_REPO}/test/integration/wow-controls/dialog-getset/precomp.h\"\n#line ${callproc_line} \"${message_client}\"\n${callproc}" @ONLY)
 set(editor "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/editec.c")
+control_slice(edit_brush "${editor}" "HBRUSH ECGetControlBrush(" "UINT WINAPI QueryFontAssocStatus(void);" FALSE)
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/edit-brush.inc" CONTENT "${edit_brush}" @ONLY)
 control_slice(edit_alloc "${editor}" "    if (!*((KPULONG_PTR)(pwnd + 1))) {" "    /*" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/edit-allocate.inc" CONTENT "${edit_alloc}" @ONLY)
 set(dialog "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr.c")

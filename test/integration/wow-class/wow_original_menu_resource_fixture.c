@@ -7,7 +7,6 @@
 #define W32LockResource menu_resource_LockResource
 #define W32UnlockResource menu_resource_UnlockResource
 #define WOWFindResourceExWCover menu_resource_FindResourceExWCover
-#define wow_user_load_menuA menu_resource_LoadMenuA
 #define wow_user_load_menuW menu_resource_LoadMenuW
 #endif
 #include "wow_menu_resource_bindings.h"
@@ -144,7 +143,7 @@ static void parser_cases(void)
 
 int __cdecl main(int argc, char **argv)
 {
-    unsigned wide, named, failure;
+    unsigned named, failure;
     if (!wow_user_runtime_current()) {
         fprintf(stderr, "Resource menu fixture requires the bound CCPU harness\n");
         return 1;
@@ -185,30 +184,27 @@ int __cdecl main(int argc, char **argv)
         fprintf(stderr, "WOW_OWNER_DRAW_RESOURCE errors=%u\n", errors);
         return errors != 0;
     }
-    for (wide = 0; wide != 2; ++wide) {
-        for (named = 0; named != 2; ++named) {
-            for (failure = 0; failure != 4; ++failure) {
-                HMENU menu;
-                WCHAR text[16];
-                step = 0; fail_at = failure; string_name = named != 0;
-                menu = wide ? wow_user_load_menuW(module, named ? L"MENU" : MAKEINTRESOURCEW(7)) :
-                    wow_user_load_menuA(module, named ? "MENU" : MAKEINTRESOURCEA(7));
-                CHECK(step == (failure ? failure : 4));
-                if (failure) CHECK(menu == NULL);
-                else {
-                    CHECK(menu != NULL);
-                    if (menu) {
-                        CHECK(GetMenuItemCount(menu) == 1 && GetMenuItemID(menu, 0) == 23);
-                        CHECK(GetMenuStringW(menu, 0, text, 16, MF_BYPOSITION) == 4);
-                        CHECK(!lstrcmpW(text, L"Test"));
-                        CHECK(DestroyMenu(menu));
-                    }
+    for (named = 0; named != 2; ++named) {
+        for (failure = 0; failure != 4; ++failure) {
+            HMENU menu;
+            WCHAR text[16];
+            step = 0; fail_at = failure; string_name = named != 0;
+            menu = wow_user_load_menuW(module, named ? L"MENU" : MAKEINTRESOURCEW(7));
+            CHECK(step == (failure ? failure : 4));
+            if (failure) CHECK(menu == NULL);
+            else {
+                CHECK(menu != NULL);
+                if (menu) {
+                    CHECK(GetMenuItemCount(menu) == 1 && GetMenuItemID(menu, 0) == 23);
+                    CHECK(GetMenuStringW(menu, 0, text, 16, MF_BYPOSITION) == 4);
+                    CHECK(!lstrcmpW(text, L"Test"));
+                    CHECK(DestroyMenu(menu));
                 }
             }
         }
     }
     parser_cases();
-    fprintf(stderr, "WOW_ORIGINAL_MENU_RESOURCE errors=%u resource_cases=16 parser_cases=8 invalid_repeats=64\n", errors);
+    fprintf(stderr, "WOW_ORIGINAL_MENU_RESOURCE errors=%u resource_cases=8 parser_cases=8 invalid_repeats=64\n", errors);
     return errors != 0;
 }
 #ifdef WOW_RESOURCE_BOUND_FIXTURE
@@ -293,10 +289,8 @@ int __cdecl wow_original_menu_resource_fixture(void)
 /* Exact source-selected clients/Unicode cover, generated with provenance by
  * the native lifecycle source projections; no test-defined resource-loading algorithm. */
 #include "wow_bitmap_bindings.h"
-#define LoadMenuA wow_user_load_menuA
 #define LoadMenuW wow_user_load_menuW
 #define CommonLoadMenu menu_resource_CommonLoadMenu
-#define FINDRESOURCEA(module, name, type) W32FindResource(module, type, name, 0)
 #define FINDRESOURCEW(module, name, type) WOWFindResourceExWCover(module, (LPCWSTR)(type), name, 0)
 #define LOADRESOURCE W32LoadResource
 #define LOCKRESOURCE W32LockResource

@@ -22,7 +22,7 @@ file(MAKE_DIRECTORY "${logs}")
 set(controls present module EnterReaderModeHelper NtUserHideCursorNoCapture GdiGetCharDimensions
   QueryFontAssocStatus GetTextFaceAliasW GetCharWidthInfo
   PolyPatBlt NtUserSetSystemTimer NtUserKillSystemTimer NtUserGetCPD NtUserSetWindowState
-  NtUserClearWindowState NtUserFillWindow NtUserGetControlColor NtUserDefSetText)
+  NtUserClearWindowState NtUserFillWindow NtUserDefSetText)
 set(dialog present module NtUserCreateWindowEx NtUserZapActiveAndFocus NtUserSetThreadState
   NtUserSetDialogSystemMenu NtUserQueryWindow NtUserGetThreadState)
 set(count 0)

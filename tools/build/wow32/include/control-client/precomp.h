@@ -134,8 +134,7 @@ DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
 #endif
 BOOL APIENTRY DrawFrame(HDC, PRECT, int, int);
 BOOL APIENTRY CopyInflateRect(LPRECT, CONST RECT *, int, int);
-/* OPENNT-HOST-114/115 retain the original brush and mnemonic algorithms. */
-BOOL WINAPI PaintRect(HWND, HWND, HDC, HBRUSH, LPRECT);
+/* Original mnemonic drawing. */
 VOID WINAPI BltColor(HDC, HBRUSH, HDC, int, int, int, int, int, int, UINT);
 /* XP finite control inputs. Original algorithms remain in the client sources. */
 #include "wow_char_conversion_abi.h"
@@ -176,9 +175,6 @@ WORD DbcsCombine(HWND, WORD);
 #define ISREMOTESESSION() GetSystemMetrics(SM_REMOTESESSION)
 #define PUSIF_UIEFFECTS 0x80000000
 #define TEST_EffectPUSIF(f) ((gpsi->PUSIFlags & ((f) | PUSIF_UIEFFECTS)) == ((f) | PUSIF_UIEFFECTS))
-#define _MonitorFromWindow(window, flags) wow_control_monitor(HWq(window), flags)
-/* XP winmgr.c uses the ordinary control entry snapshot, not dialog state. */
-#define GetPrimaryMonitor() wow_control_monitor(NULL, MONITOR_DEFAULTTOPRIMARY)
 /* XP user.h:3824-3833, coordinate selectors and retained original owner. */
 #define GRECT_CLIENT        0x0001
 #define GRECT_WINDOW        0x0002

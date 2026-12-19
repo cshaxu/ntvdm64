@@ -13,8 +13,6 @@
 #define WOW_ORIGINAL_TASK_ORDER
 #include "wow_task_order_bindings.h"
 #include "wow_user_exception_filter.h"
-#define GetAppCompatFlags wow_kernel_GetAppCompatFlags
-#define GetAppCompatFlags2 wow_kernel_GetAppCompatFlags2
 #undef InitiateShutdown
 #include "userk.h"
 #include "wow_task_init_bindings.h"
@@ -143,40 +141,6 @@ BOOL SetAppImeCompatFlags(
     }
 
     return fSetup;
-}
-
-
-/***************************************************************************\
-* GetAppCompatFlags
-*
-* Compatibility flags for < Win 3.1 apps running on 3.1
-*
-* History:
-* 04-??-92 ScottLu      Created.
-* 05-04-92 DarrinM      Moved to USERRTL.DLL.
-\***************************************************************************/
-DWORD GetAppCompatFlags(
-    PTHREADINFO pti)
-{
-    // From GRE with pti = NULL
-    // We got to use PtiCurrentShared()
-    if (pti == NULL)
-        pti = PtiCurrentShared();
-
-    return pti->dwCompatFlags;
-}
-/***************************************************************************\
-* GetAppCompatFlags2
-*
-* Compatibility flags for < wVer apps
-*
-* History:
-* 07-01-98 MCostea      Created.
-\***************************************************************************/
-DWORD GetAppCompatFlags2(
-    WORD wVer)
-{
-    return GetAppCompatFlags2ForPti(PtiCurrentShared(), wVer);
 }
 
 

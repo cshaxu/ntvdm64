@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include "../../../src/compat/include/mvdm_softpc_wow_page_domain.h"
 typedef mvdm_softpc_wow_window_observation window_observation;
-typedef struct { HWND window,next,parent,child,owner; } wow_user_window_links;
 enum { NORMAL,ONCE,ALWAYS,COPY_FAIL,COMMIT_FAIL };
 static HWND parent,a,b;
 static unsigned selected_edge,mode,attempts,commit_calls,commits,injections,cases,errors;
@@ -83,20 +82,16 @@ static BOOL WINAPI query_info(HWND window, PWINDOWINFO info)
 #undef GetAncestor
 static void sample_contract(void)
 {
- wow_user_window_links links={0};
  window_observation row;
  HWND old=CreateWindowExA(0,"STATIC","sample",WS_CHILD,0,0,20,20,parent,NULL,GetModuleHandleA(NULL),NULL);
  check(old!=NULL,"sample-window");
  if(!old)return;
- infos=0;SetLastError(0x447a);
- check(wow_user_window_sample_links(old,&links)&&links.window==old&&links.parent==parent&&
-       GetLastError()==0x447a&&infos==1,"standalone-guard");
- check(!wow_user_window_sample_links(old,NULL)&&GetLastError()==ERROR_INVALID_PARAMETER,"null-output");
- check(!wow_user_window_sample_links(NULL,&links)&&GetLastError()==ERROR_INVALID_PARAMETER,"null-window");
- infos=0;check(wow_native_window_capture(old,&row)&&infos==1,"one-window-info");
- DestroyWindow(old);
- check(!wow_user_window_sample_links(old,&links)&&links.window==old,"dead-guard-no-write");
- check(!wow_native_window_capture(old,&row),"dead-capture");
+ infos=0;
+ check(wow_native_window_capture(old,&row)&&row.links.window==(ULONG)(ULONG_PTR)old&&
+       row.links.parent==(ULONG)(ULONG_PTR)parent&&infos==1,"one-window-info");
+ check(DestroyWindow(old),"sample-destroy");
+ infos=0;
+ check(!wow_native_window_capture(old,&row)&&!row.links.window&&!row.links.parent&&!infos,"dead-capture");
 }
 static void run(unsigned selected_mode)
 {

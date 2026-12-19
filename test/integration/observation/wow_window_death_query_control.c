@@ -1,5 +1,5 @@
 /* Native-only source-predicate diagnostic, not a product/window substitute.
- * Compare public logical life with queries used by capture_window/sample_links.
+ * Compare public logical life with queries used by wow_native_window_capture.
  * Only our own test windows are created/destroyed; no private USER is read. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>

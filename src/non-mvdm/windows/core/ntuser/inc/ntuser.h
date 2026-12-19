@@ -95,21 +95,6 @@ NtUserThunkedMenuItemInfo(
 
 
 W32KAPI
-HBRUSH
-NtUserGetControlBrush(
-    IN HWND hwnd,
-    IN HDC hdc,
-    IN UINT msg);
-
-W32KAPI
-HBRUSH
-NtUserGetControlColor(
-    IN HWND hwndParent,
-    IN HWND hwndCtl,
-    IN HDC hdc,
-    IN UINT msg);
-
-W32KAPI
 HWND
 NtUserGetForegroundWindow(
     VOID);
@@ -158,13 +143,6 @@ W32KAPI
 HWND
 NtUserSetFocus(
     IN HWND hwnd);
-
-W32KAPI
-BOOL
-NtUserSetMenu(
-    IN HWND  hwnd,
-    IN HMENU hmenu,
-    IN BOOL  fRedraw);
 
 W32KAPI
 BOOL

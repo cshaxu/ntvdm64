@@ -547,7 +547,6 @@ DWORD  Event(PEVENT_PACKET pep);
 \***************************************************************************/
 
 
-#define FINDRESOURCEA(hModule,lpName,lpType)         ((*(pfnFindResourceExA))(hModule, lpType, lpName, 0))
 #define FINDRESOURCEW(hModule,lpName,lpType)         ((*(pfnFindResourceExW))(hModule, lpType, lpName, 0))
 #define FINDRESOURCEEXA(hModule,lpName,lpType,wLang) ((*(pfnFindResourceExA))(hModule, lpType, lpName, wLang))
 #define LOADRESOURCE(hModule,hResInfo)               ((*(pfnLoadResource))(hModule, hResInfo))
@@ -923,16 +922,6 @@ PWND _GetChildControl(
 BOOL FChildVisible(
     HWND hwnd);
 
-/*
- * draw.c
- */
-BOOL PaintRect(
-    HWND hwndBrush,
-    HWND hwndPaint,
-    HDC hdc,
-    HBRUSH hbr,
-    LPRECT lprc);
-
 #define NtUserCreateMenu()   (HMENU)NtUserCallNoParam(SFI__CREATEMENU)
 #define NtUserDestroyCaret() (BOOL)NtUserCallNoParam(SFI_ZZZDESTROYCARET)
 #define NtUserEnableWindow(hwnd, bEnable) (BOOL)NtUserCallHwndParamLock((hwnd), (bEnable),SFI_XXXENABLEWINDOW)
@@ -947,8 +936,6 @@ BOOL PaintRect(
 
 #define CreateCaret         NtUserCreateCaret
 #define FillWindow          NtUserFillWindow
-#define GetControlBrush     NtUserGetControlBrush
-#define GetControlColor     NtUserGetControlColor
 #define GetDCEx             NtUserGetDCEx
 #define GetWindowPlacement  NtUserGetWindowPlacement
 #define RedrawWindow        NtUserRedrawWindow

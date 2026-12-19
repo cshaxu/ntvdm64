@@ -207,30 +207,17 @@ fixture(guest_location_test LINKDEFAULT
   test/mvdm-host/softpc.new/base/ccpu386/guest_location_test.c ${memory_provider_sources})
 target_compile_options(guest_location_test_objects PRIVATE /std:c11)
 add_custom_target(guest-location DEPENDS guest_location_test)
-fixture(wow_callback_frame_test LINKDEFAULT
-  test/compat/wow_callback_frame_lease_test.c ${memory_provider_sources}
+set(callback_control_sources test/compat/wow_callback_frame_lease_test.c
   src/compat/wow_callback_frame_lease.c)
+fixture(wow_callback_frame_test LINKDEFAULT ${callback_control_sources})
 target_compile_options(wow_callback_frame_test_objects PRIVATE /std:c11 /WX)
-target_include_directories(wow_callback_frame_test_objects PRIVATE
-  "${NTVDM_REPO}/src/wow32-dll/include" "${NTVDM_REPO}/src/compat/include"
-  "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc")
+target_include_directories(wow_callback_frame_test_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
 add_custom_target(wow-callback-frame DEPENDS wow_callback_frame_test)
 if(NTVDM_ARCH STREQUAL "x86")
-  ntvdm_source_projection(wow-callback-frame-address.h
-    "${NTVDM_REPO}/src/compat/wow_callback_frame_lease.c"
-    "extern int __cdecl mvdm_softpc_protected_address(" "extern unsigned short __cdecl getCS(void);"
-    "#include <stdint.h>\n" TRUE)
-  ntvdm_source_projection(wow-callback-frame-abi.c
-    "${NTVDM_REPO}/src/compat/wow_callback_frame_lease.c"
-    "int wow_callback_frame_acquire_linear(" ""
-    "#include \"compat/include/wow_callback_frame_lease.h\"\n#include \"wow-callback-frame-address.h\"\n#include <string.h>\n" TRUE)
-  fixture(wow_callback_frame_abi_test CL
-    test/wow32-dll/source/wow_worker_lease_abi_fixture.c
-    src/wow32-dll/source/wow_task_parent.c
-    "${CMAKE_BINARY_DIR}/wow-callback-frame-abi.c")
+  fixture(wow_callback_frame_abi_test CL ${callback_control_sources})
   target_compile_options(wow_callback_frame_abi_test_objects PRIVATE /Gz /std:c11 /WX)
-  target_include_directories(wow_callback_frame_abi_test_objects PRIVATE
-    "${NTVDM_REPO}/src/compat/include" "${CMAKE_BINARY_DIR}")
+  target_compile_definitions(wow_callback_frame_abi_test_objects PRIVATE CHECK_WOW_STACK)
+  target_include_directories(wow_callback_frame_abi_test_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
   add_custom_target(wow-callback-frame-abi DEPENDS wow_callback_frame_abi_test)
 endif()
 
