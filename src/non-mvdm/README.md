@@ -2,6 +2,13 @@
 
 ## Current subset
 
+T501 S10 retires the test-only XP executive probe and its fixture.
+Historical OPENNT-HOST-061 and OPENNT-HOST-144 no longer describe a
+production owner. In ntuser/client/clres.c the unreferenced module and
+accelerator helpers, public dialog wrappers and CreateIconFromResource
+are retired. USER32 supplies LoadImageA directly. Keep the private modal
+entry, resource callbacks and Win16 in-memory bitmap conversion.
+
 T501 S9 keeps the connected XP network subset. The
 [Redirector ledger](../../docs/etc/evidence/t501-s9.md) supersedes earlier
 NetLib, RAP and XactSrv file lists. The two OEM descriptor initializers
@@ -1433,7 +1440,7 @@ host utilities.
 
 ## Package admission and current package
 
-### S40 original read probe
+### S40 original read probe (retired in T501 S10)
 
 OPENNT-HOST-061 imports unchanged ProbeForRead from base/ntos/ex/probe.c,
 SHA-256 `0D1CAE414B609C624E6BDF04FA28EBD84FF38DBB9687A63D8BC9E840C2F2372B`.

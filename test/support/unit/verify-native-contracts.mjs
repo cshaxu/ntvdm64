@@ -24,8 +24,6 @@ const profiles = {
         controlUnit('compat', 'wow_window_client_message_fixture', /WOW_CONTROL_MESSAGE_BINDING failures=0/),
     'original-user-capture-boundary':
         controlUnit('non-mvdm', 'wow_user_capture_fixture', /WOW_USER_CAPTURE errors=0 real_tls=1 real_conversion=1/),
-    'original-read-probe-unit':
-        controlUnit('non-mvdm', 'wow_original_probe_test', /WOW_ORIGINAL_PROBE errors=0/),
     'edit-conversion-unit':
         controlUnit('compat', 'wow_edit_conversion_fixture', /conversion_transport_failures=0/),
     'edit-drawing-resource-boundary':

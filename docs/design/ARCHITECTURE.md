@@ -736,7 +736,8 @@ edition/provenance, signature and content identity where applicable—not a
 function spelling.
 
 An original OpenNT package outside `base/mvdm` is eligible for `non-mvdm`
-only when a complete-package audit proves all of the following. The audit may
+only after direct and Compat-backed Windows providers have been assessed
+and a complete-package audit proves all of the following. The audit may
 select only the required original slice; it never implies importing unrelated
 translation units from an otherwise accepted package:
 
@@ -772,7 +773,8 @@ same-shaped host boundary, modern host resource, return/error mapping, and
 task/worker cleanup. Normal operation, representative failure, and teardown
 are all parts of that one capability contract.
 
-The recovery order is fixed: restore a directly composable original owner;
+Choose external providers by the [modern Windows order](../rules/ARCHITECTURE.md#modern-windows-host-services).
+For MVDM and the retained XP subset, restore a directly composable original owner,
 then bind its historical host interface through the smallest source-shaped
 modern boundary; only then consider newly authored behavior. A mirror diff,
 overlay, or executable-local binding remains only when its original owner,
@@ -1343,8 +1345,8 @@ semantics.  A missing interface is recovered with original source evidence
 where available, rather than edited into an OpenNT mirror.
 
 `compat` is the sole narrow cross-process exception: it carries
-historical declaration shapes and a source-shaped RTL binding which is compiled
-separately into each consuming EXE.  It has no broker state, guest state,
+historical declaration shapes and conversions to modern Windows services
+compiled separately into each consuming image.  It has no broker state, guest state,
 cross-process identity, shared DLL or generic compatibility policy.
 
 `mvdm-tools` has no inbound production-runtime edge at all.
@@ -1423,6 +1425,6 @@ header or symbol dependencies.
 Historical B-to-C admissions are migration obligations. Reuse original
 inner-owned registration contracts where appropriate; do not hide a required
 outer implementation behind a callback or create a parallel state machine.
-When both sides of a binding belong to one non-MVDM service, keep them
+When both sides of a binding belong to one retained non-MVDM service, keep them
 together in its original source owner. Remove the artificial callback
 boundary under the [architecture rules](../rules/ARCHITECTURE.md).

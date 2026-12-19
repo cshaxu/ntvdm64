@@ -86,7 +86,6 @@ ATOM atomMDIActivateProp;
 CRITICAL_SECTION gcsLookaside;
 CRITICAL_SECTION gcsHdc;
 CRITICAL_SECTION gcsClipboard;
-CRITICAL_SECTION gcsAccelCache;
 
 
 HDC    ghdcBits2;
@@ -161,11 +160,6 @@ FARPROC gpfnOLEOleUninitialize;
 FARPROC gpfnOLERegisterDD;
 FARPROC gpfnOLERevokeDD;
 FARPROC gpfnOLEDoDD;
-
-/*
- * Accelerator table resources list.
- */
-PACCELCACHE gpac;
 
 /*
  * IME Window Handling.

@@ -100,9 +100,9 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/class-atoms.c"
 # template walker and modal entry, without reintroducing product partitions.
 set(template_source "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clres.c")
 control_slice(template_walk "${template_source}" "PBYTE SkipIDorString("
-  "/***************************************************************************\\\n* DialogBoxIndirectParamA (API)" FALSE)
+  "FUNCLOG6(LOG_GENERAL, INT_PTR, WINAPI, DialogBoxIndirectParamAorW," FALSE)
 control_slice(template_entry "${template_source}" "INT_PTR WINAPI DialogBoxIndirectParamAorW("
-  "/***************************************************************************\\\n* CreateDialogIndirectParamA (API)" FALSE)
+  "BOOL WINAPI _FreeResource(" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-template-original.c"
   CONTENT "#include \"control-client/precomp.h\"\n#line ${template_walk_line} \"${template_source}\"\n${template_walk}\n#line ${template_entry_line} \"${template_source}\"\n${template_entry}" @ONLY)
 

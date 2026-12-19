@@ -303,6 +303,15 @@ int __cdecl main(void)
         SelectObject(dc, previous);
         CHECK(DeleteDC(dc) && DeleteObject(bitmap));
     }
+    /* USER32 supplies the ANSI image entry selected by the WOW thunk table. */
+    CHECK(!LoadImageA(GetModuleHandle(NULL), "MISSING-S40-BITMAP", IMAGE_BITMAP, 0, 0, 0));
+    for (i = 0; i < 2; ++i) {
+        bitmap = LoadImageA(GetModuleHandle(NULL), i ? "S40BITMAP" : MAKEINTRESOURCEA(101),
+            IMAGE_BITMAP, 4, 2, LR_CREATEDIBSECTION);
+        CHECK(bitmap && GetObject(bitmap, sizeof(object), &object) == sizeof(object));
+        CHECK(object.bmWidth == 4 && object.bmHeight == 2 && object.bmBits);
+        CHECK(DeleteObject(bitmap));
+    }
     CHECK(xp_resources() == 0);
     CHECK(xp_bitmap_header_forms() == 0);
     CHECK(wow_bitmap_thunk_integration() == 0);

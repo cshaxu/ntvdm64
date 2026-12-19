@@ -9,8 +9,9 @@ under `src/mvdm-host`. `src/non-mvdm` retains
 the selected original non-MVDM sources at their original relative paths.
 Three colliding headers retain the previously selected, registered subsets;
 the unselected full variants remain available in Git history and provenance.
-`src/compat` contains shared project-owned historical ABI bindings and the
-owner-admitted original-subsystem adapters. The earlier private B-to-C exceptions were removed in S19/S20; required
+Use modern Windows directly where possible. `src/compat` translates XP
+caller contracts to modern Windows APIs under the
+[host service rules](../rules/CODING.md#host-service-selection). The earlier private B-to-C exceptions were removed in S19/S20; required
 C operations use the reviewed B-owned synchronous provider contracts.
 The target order is B compat, C1 non-mvdm, C2 mvdm-host: compat retains
 independent mechanisms and owns typed callback contracts for required C1/C2
@@ -288,9 +289,8 @@ Do not create a shared Win32 helper root. Place a Win32 binding in the one
 executable that owns its process-local resource. Original code remains in its
 mirror even when several EXEs link it; shared BaseSrv client and transport
 mechanisms belong to `common/base_srv`, and service policy remains in NTSRV.
-Only a named, same-shaped
-historical host ABI whose finite public-Win32/NTDLL binding is recorded may
-live in `compat`. The stateless shared product surface is
+Record the XP contract and the Win32 or NTDLL provider for each
+conversion in `compat`. The stateless shared product surface is
 limited to common's specifically admitted protocol/codec/transport/Console
 mechanisms; worker package/media configuration lives in
 `ntvdm-exe/package_layout.[ch]`. Common/protocol owns service IDL and copied

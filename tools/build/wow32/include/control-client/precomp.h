@@ -280,11 +280,8 @@ VOID WINAPI DrawPushButton(HDC, LPRECT, UINT, UINT);
 #undef DlgDirSelectComboBoxExA
 #define MapDialogRect wow_original_MapDialogRect
 #define DlgDirListA wow_original_DlgDirListA
-#define DlgDirListW wow_original_DlgDirListW
 #define DlgDirListComboBoxA wow_original_DlgDirListComboBoxA
-#define DlgDirListComboBoxW wow_original_DlgDirListComboBoxW
 #define DlgDirSelectExA wow_original_DlgDirSelectExA
-#define DlgDirSelectExW wow_original_DlgDirSelectExW
 #define DlgDirSelectComboBoxExA wow_original_DlgDirSelectComboBoxExA
 #define DlgDirSelectComboBoxExW wow_original_DlgDirSelectComboBoxExW
 #ifdef WOW_ORIGINAL_DIALOG_CLIENT

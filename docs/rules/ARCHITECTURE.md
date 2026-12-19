@@ -70,7 +70,30 @@ callback contracts supplied by the respective mirror. Original public DLL API
 calls are not converted to callbacks merely to make a dependency counter zero.
 Record their API, actual provider and named-image requirements separately.
 
-T501 S3 owner clarification. Where B contains displaced C1 service logic,
+### Modern Windows host services
+
+XP defines the observable contract at the MVDM caller. Select the provider
+for each host operation in this order, including previously admitted C1
+services and WOW controls.
+
+1. Use modern Windows directly when Win32, NTDLL or SDK facilities satisfy
+   the contract. Remove the displaced local provider and redundant wrappers.
+2. When conventions differ, use `src/compat` (B) to translate between that
+   contract and modern Windows. Windows still performs the service. A
+   signature or representation mismatch alone cannot justify retaining C1.
+3. Retain only the reachable XP subset in `src/non-mvdm` (C1) for required
+   behavior that neither route supplies. Identify the missing operation and
+   its production consumer. Apply the [coding review](CODING.md#host-service-selection)
+   before accepting a cost exception.
+
+This order governs host provider selection ahead of older recovery rules.
+It preserves guest and C2 ownership, including WOW execution and callbacks.
+Select one production path per operation. Never move a second implementation
+into Compat, a library or a product to reduce mirror counts.
+
+### Retained service boundaries
+
+T501 S3 owner clarification. Where B contains displaced retained C1 service logic,
 return that logic to its original C1 owner and call the C1 implementation
 directly there. Delete the corresponding B callback, table, registration
 and special interface together when they only served this split. Preserve
@@ -243,8 +266,9 @@ and shutdown in the complete producer/consumer chain before accepting a change.
 ## Original behavior and modern host responsibility — T447
 
 This owner-approved rule applies retrospectively to all T447 implementations,
-not only to new code. It does not admit a complete NT4 USER port or wholesale
-replacement of selected original WOW behavior by native controls.
+including existing code. Apply modern Windows host selection per control.
+Prove Win16 behavior before retiring a selected control algorithm. A
+complete NT4 USER port remains outside this boundary.
 
 - Original code owns the explicitly retained WOW conversion, scheduling and
   selected control, menu and dialog algorithms. Calling native drawing,
@@ -462,8 +486,8 @@ Both preserve their original relative paths and provenance.
    `non-mvdm` is the sole original non-MVDM OpenNT host-service mirror and
    location for separately admitted load-only OpenNT inputs. It contains every
    separately accepted original owner package, not only the
-   first Base VDM slice, and accepts only a required original slice after a complete package-boundary
-   audit proves: a
+   first Base VDM slice, and accepts only a required original slice after host-service selection and a complete
+   package-boundary audit prove a
    direct selected-MVDM caller; a retained original algorithm/state-machine
    benefit; a finite outgoing closure through public modern APIs, existing
    bounded adapters or a specifically admitted small adapter; and no need to
@@ -485,8 +509,8 @@ Both preserve their original relative paths and provenance.
    data inputs; it is neither a host-runtime library nor a machine executor.
    `ntvdm` stages an admitted immutable input through the selected backend
    binding. Executable `softpc.new/base/*` packages belong to `mvdm-host`.
-   The narrow `compat` island contains only named historical
-   host ABI bindings; it owns no product policy or MVDM state.
+   The `compat` layer owns named host ABI bindings and conversions to
+   modern Windows. It owns no product policy or MVDM state.
    For source-function BFS, zero-degree is all original definitions in
    `mvdm-host` plus their transitive resolved call closure while each physical
    original definition remains selected OpenNT `mvdm` source already mirrored
@@ -555,11 +579,11 @@ Both preserve their original relative paths and provenance.
     and OpenNT-4.5 MVDM baselines. Every target path has one selection;
     conflicts are decided at complete-package scope with provenance. Parallel
     edition roots and undocumented file-level hybrids are forbidden.
-17. Recovery order is mandatory: audit an applicable project-owned current or
-    quarantined owner candidate; directly composable original source; the
-    smallest same-shaped adapter/build seam; a registered external-code
-    intrusion; newly authored behavior only when no
-    usable source remains. A candidate may be selectively copied only after
+17. For MVDM and retained original services, audit current or quarantined
+    project-owned candidates first. Then use directly composable original
+    source, the smallest same-shaped adapter/build seam, or a registered
+    external-code intrusion, in that order. Author new behavior only when
+    no usable source remains. A candidate may be selectively copied only after
     per-file provenance, owner, dependency, behavior and test review; no whole
     component tree may be revived by default. Convenience and trace order do
     not justify skipping a rung.

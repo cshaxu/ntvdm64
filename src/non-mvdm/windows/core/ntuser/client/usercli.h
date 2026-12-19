@@ -1553,11 +1553,6 @@ int FindMnemChar(
 /*
  * clres.c
  */
-BOOL WowGetModuleFileName(
-    HMODULE hModule,
-    LPWSTR pwsz,
-    DWORD  cchMax);
-
 HICON WowServerLoadCreateCursorIcon(
     HANDLE hmod,
     LPTSTR lpModName,
@@ -2065,17 +2060,6 @@ typedef struct tagGETPROCINFO
  * Special value used by __ClientLoadOLE.
  */
 #define OLEWONTLOAD (HINSTANCE)IntToPtr(0xFFFFFFFF)
-
-/*
- * Accelerator table resources list.
- */
-typedef struct tagACCELCACHE
-{
-    struct tagACCELCACHE *pacNext;
-    UINT dwLockCount;
-    HACCEL hAccel;
-    PVOID pRes;
-} ACCELCACHE, *PACCELCACHE;
 
 
 /*

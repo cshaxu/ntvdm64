@@ -55,7 +55,6 @@ extern ATOM gatomReaderMode;
 extern CRITICAL_SECTION gcsLookaside;
 extern CRITICAL_SECTION gcsHdc;
 extern CRITICAL_SECTION gcsClipboard;
-extern CRITICAL_SECTION gcsAccelCache;
 
 
 extern HDC    ghdcBits2;
@@ -160,11 +159,6 @@ extern FARPROC gpfnOLEOleUninitialize;
 extern FARPROC gpfnOLERegisterDD;
 extern FARPROC gpfnOLERevokeDD;
 extern FARPROC gpfnOLEDoDD;
-
-/*
- * Accelerator table resources list.
- */
-extern PACCELCACHE gpac;
 
 /*
  * IME Window Handling.

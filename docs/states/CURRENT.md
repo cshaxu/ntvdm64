@@ -2,24 +2,24 @@
 
 ## Current Work
 
-**Active: M0 T501 S10** — WOW bitmap and drawing primitives.
+**Active: M0 T501 S10** — WOW drawing and host reuse.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S10, Ordinary. |
-| Admission And Approval | Owner requests exhaustive S10 cleanup, P2-P6. |
+| Admission And Approval | Owner approved P7-P11 within S10. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Remove unused providers and close coverage gaps. |
-| Objective | Separate host drawing from Win16 resource semantics. |
-| Non-goals | No control rewrite or guest edits. |
-| Reference Baseline | c4d869573, t501s9p6a. |
-| Files And ABI Surface | WOW32 bitmap slot, C1 ntuser, Compat and fixtures. |
+| Original Owner Request | Remove dead code, use Windows and Compat. |
+| Objective | Prune probes, images, Button/RAP, controls, headers. |
+| Non-goals | No guest edits or parallel providers. |
+| Reference Baseline | 6f1dd3d37, t501s10p6b. |
+| Files And ABI Surface | WOW32, VDMREDIR, C1, Compat and fixtures. |
 | Applicable Rules | T501 limits and repository rules. |
-| Verification | t501s10p6b Large 41/41, 830 runs. Await owner review. |
-| Expected Markers | [P1-P6 evidence](../etc/evidence/t501-s10.md). |
-| Asset Needs | Existing S9 outputs. |
+| Verification | P8 t501s10p8d Large 41/41. P9-P11 open. |
+| Expected Markers | [P1-P6 and host re-audit](../etc/evidence/t501-s10.md). |
+| Asset Needs | Existing S10 outputs. |
 | Reporting Requirements | XP differences and physical sizes. |
 | Stop Conditions | Regression or T501 adaptation limit. |
 | Exit Criteria | All candidates disposed, layer-aware Large. |

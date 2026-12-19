@@ -85,12 +85,8 @@ FALSE instead of retrying the unchanged node. Completed earlier cleanup is
 not rolled back. Menu/cursor/icon/accelerator native operations and ownership
 must be bound by their actual resource owners, not generic success callbacks.
 
-ADAPTER-WOW-046 supplies the exclusive process user-address ceiling from
-GetSystemInfo and maps original probe exceptions to native RtlRaiseStatus.
-Original ProbeForRead retains all range/alignment decisions. No VirtualQuery
-scan, payload copy or access-right success assertion is invented. A successful
-probe is not evidence that a later read is accessible; original SEH remains
-required around that read. This does not replace guest-memory leases.
+ADAPTER-WOW-046 was retired in T501 S10 with the test-only executive
+probe. The live getset.c read remains protected by its original SEH.
 
 ADAPTER-WOW-030 stores the enrolled logical class target only in the original
 CLS.lpfnWndProc field of the existing class entry; the former private target

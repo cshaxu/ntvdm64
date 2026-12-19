@@ -632,36 +632,6 @@ BOOL DlgDirListA(
 }
 
 
-FUNCLOG5(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, DlgDirListW, HWND, hwndDlg, LPWSTR, lpszPathSpecClient, int, idListBox, int, idStaticPath, UINT, attrib)
-BOOL DlgDirListW(
-    HWND hwndDlg,
-    LPWSTR lpszPathSpecClient,
-    int idListBox,
-    int idStaticPath,
-    UINT attrib)
-{
-    LPWSTR lpszPathSpec;
-    PWND pwndDlg;
-    TL tlpwndDlg;
-    BOOL fRet;
-
-    pwndDlg = ValidateHwnd(hwndDlg);
-
-    if (pwndDlg == NULL)
-        return FALSE;
-
-    lpszPathSpec = lpszPathSpecClient;
-
-    /*
-     * The last parameter is TRUE to indicate ListBox (not ComboBox)
-     */
-    ThreadLock(pwndDlg, &tlpwndDlg);
-    fRet = xxxDlgDirListHelper(pwndDlg, lpszPathSpec, (LPBYTE)lpszPathSpecClient,
-            idListBox, idStaticPath, attrib, TRUE);
-    ThreadUnlock(&tlpwndDlg);
-
-    return fRet;
-}
 
 
 /***************************************************************************\
@@ -798,15 +768,6 @@ BOOL DlgDirSelectExA(
 }
 
 
-FUNCLOG4(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, DlgDirSelectExW, HWND, hwndDlg, LPWSTR, lpszPathSpec, int, chCount, int, idListBox)
-BOOL DlgDirSelectExW(
-    HWND hwndDlg,
-    LPWSTR lpszPathSpec,
-    int chCount,
-    int idListBox)
-{
-    return DlgDirSelectHelper(lpszPathSpec, chCount, GetDlgItem(hwndDlg, idListBox));
-}
 
 
 /***************************************************************************\

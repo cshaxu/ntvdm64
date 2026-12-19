@@ -174,32 +174,3 @@ int DlgDirListComboBoxA(
 
     return fRet;
 }
-
-
-FUNCLOG5(LOG_GENERAL, int, DUMMYCALLINGTYPE, DlgDirListComboBoxW, HWND, hwndDlg, LPWSTR, lpszPathSpecClient, int, idComboBox, int, idStaticPath, UINT, attrib)
-int DlgDirListComboBoxW(
-    HWND hwndDlg,
-    LPWSTR lpszPathSpecClient,
-    int idComboBox,
-    int idStaticPath,
-    UINT attrib)
-{
-    LPWSTR lpszPathSpec;
-    PWND pwndDlg;
-    TL tlpwndDlg;
-    BOOL fRet;
-
-    pwndDlg = ValidateHwnd(hwndDlg);
-
-    if (pwndDlg == NULL)
-        return FALSE;
-
-    lpszPathSpec = lpszPathSpecClient;
-
-    ThreadLock(pwndDlg, &tlpwndDlg);
-    fRet = xxxDlgDirListHelper(pwndDlg, lpszPathSpec, (LPBYTE)lpszPathSpecClient,
-            idComboBox, idStaticPath, attrib, FALSE);
-    ThreadUnlock(&tlpwndDlg);
-
-    return fRet;
-}

@@ -138,18 +138,42 @@ protocol families; all ownership and mirror restrictions still apply to S8.
 firmware live under `src/mvdm-guest/`. The extracted printer carrier is named
 monitor-adapter material.
 
+## Host service selection
+
+Apply the [architecture order](ARCHITECTURE.md#modern-windows-host-services)
+to each production call chain before recovering original host code.
+
+- Trace the real consumer through build selection, generated bindings,
+  exports, callbacks and teardown. Test-only calls cannot justify production
+  code. Remove obsolete projections and body checks with the unused provider.
+  Keep behavioral coverage at the surviving boundary.
+- Prefer a direct import. For a mismatch, put the smallest translation in
+  `src/compat`. Preserve applicable widths, encodings, handle identity,
+  buffer layout, ownership, callback reentry, failure order and last error.
+  Verify the observable differences, including failure and cleanup. Keep B
+  independent of private C1/C2 headers and symbols.
+- Under T501, compare production adapter lines including required declarations,
+  setup and cleanup with the displaced local implementation of the same
+  service. Count shared costs once and exclude unrelated code and tests.
+  Up to 500 adapter lines inclusive, the limit is 100% of displaced lines.
+  Above 500 it is 50%. Ask the owner before exceeding the limit or proceeding
+  with an unknown denominator. Do not split a service to change the limit.
+- Report XP change points and changed lines separately from actual files,
+  lines and bytes before and after. Show Compat cost separately. A smaller
+  mirror alone cannot establish a smaller implementation.
+
 ## Source-first implementation
 
-- Attempt and record recovery in this order: directly composable original
-  source; smallest same-shaped adapter/build shim; registered adopted-code
-  intrusion; newly authored behavior as the last resort.
+- For MVDM and retained original services, recover directly composable original
+  source first, then the smallest same-shaped adapter/build shim, then a
+  registered adopted-code intrusion. Author new behavior only as a last resort.
 - Audit same-owner current and quarantined project code before authoring a new
   mechanic. Selectively reuse/copy only a per-file reviewed candidate that
   satisfies final component ownership, dependency direction and mirror rules;
   never bulk-copy an old component or revive a rejected semantic path.
 - Preserve original names, parameters, calling convention, structures, control
-  order and failure semantics. A modern API supplies a dependency; it does not
-  authorize bypassing an available original algorithm.
+  order and failure semantics for the selected original owner. Reassess each
+  external host dependency under host service selection.
 - Recover package edges before individual symbols. An external OpenNT package
   is not imported merely because a header or unresolved symbol mentions it:
   first audit its complete source/build boundary, select only its necessary
@@ -254,8 +278,8 @@ against their defect contract, not presented as performance optimizations.
   when it is the original owner of the logic.
 - A newly accepted non-MVDM OpenNT package keeps its original relative path
   below `non-mvdm`. Its private historical boundary, if one is needed,
-  belongs below the correspondingly named `adapter-opennt-host` subfamily;
-  neither root may be used as a generic helper collection.
+  uses a named conversion in `src/compat`.
+  Neither root may be used as a generic helper collection.
 - `mvdm-platform-abi` contains exact original declarations only.
 - `session` contains neutral per-instance mechanisms. `broker` contains only
   cross-process registration/queue/notification mechanics. `app` alone wires
