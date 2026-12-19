@@ -2,30 +2,11 @@
 
 ## Current Work
 
-**Active: M0 T508 S1** - Physical RAM DWORD access.
+**No active M/T/S packet.** T508 S1 is closed. T508 is closed. The queue is empty.
 
-## Active Packet
+## T508 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T508 S1, Ordinary. |
-| Admission And Approval | Owner explicitly approved the SoftPC 5fd3cba7 DWORD mirror exception and Large delivery. |
-| Candidate Proposal | [Plan](../proposals/proposal-physical-ram-dword-001.md). |
-| Original Owner Request | Match the three SoftPC hunks, add permanent regression and publish to main. |
-| Objective | Read or write ordinary same-page RAM once per physical DWORD. |
-| Non-goals | No x87, paging, video, other mirrors or protocol edits. |
-| Reference Baseline | dc0d49deb, [T502 study](../etc/evidence/t502-runtime.md). |
-| Files And ABI Surface | CCPU ccpusas4.c and registered BIOS access test, isolate the failing USER32 focus fixture via the shared private desktop configuration, codify scripted preparation and recover interrupted publications. No ABI changes. |
-| Applicable Rules | Source authorization, C2 difference accounting, CPU profiles and layered delivery. |
-| Verification | Compare upstream hunks, boundary and mapping tests on both CPUs, Large and dual publication. Shared delivery changes select all layers. |
-| Expected Markers | CCPU_BIOS_ACCESS failures=0, original split semantics preserved. |
-| Asset Needs | Existing approved sources and owned short runtime stages. |
-| Reporting Requirements | SoftPC identity, XP census, permanent test results and delivery receipt. |
-| Stop Conditions | Unexpected mirror growth or failed behavior. |
-| Exit Criteria | Verified package, review, commit and push. |
-| Similar-Issue Sweep | A20 mask, external mapping, unaligned, mixed pages and backing limits. |
-
-[T508 evidence](../etc/evidence/t508-dword.md).
+[Closure](../history/m0-t508-closure.md).
 
 ## T507 Closure Record
 
@@ -179,6 +160,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol68, CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
+8CB26AFE-8D53-428E-B499-81FA387E1B0E ([T508 closure](../history/m0-t508-closure.md)).
+Previous T507 package was
 E2EEFB09-95F8-4982-8A37-F03968ABC19A ([T507 closure](../history/m0-t507-closure.md)).
 Previous T506 package was
 BF6F9A15-EA62-47D2-8A70-E688DB0A1948 ([T506 closure](../history/m0-t506-closure.md)).
