@@ -15,7 +15,7 @@
 | Objective | Measure DOS and 95/98/Me, evaluate RAM, x87, fonts and MSVC scope in order. |
 | Non-goals | No new mirror differences, no guest or protocol change. |
 | Reference Baseline | 8c2a55ca0, t501s20b. |
-| Files And ABI Surface | Build profiles, private timing experiments, existing workload harnesses. |
+| Files And ABI Surface | Project-added font provider in nt_graph.c, its coverage and CCPU throughput setup. No ABI change. |
 | Applicable Rules | Source policy, preserved closure and layer-selected delivery. |
 | Verification | Both CPU profiles, paired CPU and wall times, semantic tests, applicable Large. |
 | Expected Markers | Correct workloads, reproducible gains or explicit rejection. |
@@ -24,6 +24,13 @@
 | Stop Conditions | Reject behavior changes and added C2 differences. |
 | Exit Criteria | All four decisions measured and resulting package verified. |
 | Similar-Issue Sweep | RAM boundaries, x87 status changes, both fonts and DPMI. |
+
+## T502 S1 results
+
+[Measured decisions](../etc/evidence/t502-runtime.md). P1 and P2 would
+grow the XP mirror and stay isolated. P3 changes only the existing project
+adapter, at constant mirror cost. P4 adds no compiler options. All profiles
+and private workloads passed after the test setup corrections.
 
 ## T501 Closure Record
 

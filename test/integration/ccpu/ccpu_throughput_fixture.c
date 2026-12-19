@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <windows.h>
 
+#include "compat/include/thread_lifecycle.h"
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 
@@ -68,7 +69,8 @@ int main(void)
     }
 
     session_initialize(&owner, 441u);
-    if (!session_activate(&owner) || !session_thread_bind(&owner) ||
+    if (!opennt_thread_initialize() || !session_activate(&owner) ||
+        !session_thread_bind(&owner) ||
         setup_global_data_ptr() == NULL)
         return 1;
     sas_init(UINT32_C(0x00200000));

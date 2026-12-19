@@ -2476,13 +2476,10 @@ static int original_text_video_copy(mvdm_softpc_text_video *copy)
     static const unsigned offsets[8] = {
         0, 0x4000, 0x8000, 0xc000, 0x2000, 0x6000, 0xa000, 0xe000
     };
-    int selected[2], height, bank;
-    unsigned glyph, scanline;
     if (!EGA_planes || get_display_disabled() || get_mode_change_required())
         return 0;
-    height = get_char_height();
-    selected[0] = get_prim_font_index();
-    selected[1] = get_sec_font_index();
+    const int height = get_char_height();
+    const int selected[] = { get_prim_font_index(), get_sec_font_index() };
     if (height <= 0 || height > FONT_MAX_HEIGHT) return 0;
     memset(copy, 0, sizeof(*copy));
     copy->font_height = (unsigned)height;
@@ -2496,11 +2493,14 @@ static int original_text_video_copy(mvdm_softpc_text_video *copy)
     copy->cursor_start1 = get_cursor_start1();
     copy->cursor_height1 = get_cursor_height1();
     copy->cursor_visible = is_cursor_visible();
-    for (bank = 0; bank < 2; ++bank)
-        for (glyph = 0; glyph < 256; ++glyph)
-            for (scanline = 0; scanline < (unsigned)height; ++scanline)
-                copy->fonts[bank][glyph][scanline] = EGA_planes[FONT_BASE_ADDR +
-                    4u * (offsets[selected[bank]] + FONT_MAX_HEIGHT * glyph + scanline)];
+    for (unsigned bank = 0; bank < 2; ++bank)
+        if (bank == 1 && selected[0] == selected[1])
+            memcpy(copy->fonts[1], copy->fonts[0], sizeof(copy->fonts[0]));
+        else
+            for (unsigned glyph = 0; glyph < 256; ++glyph)
+                for (unsigned scanline = 0; scanline < (unsigned)height; ++scanline)
+                    copy->fonts[bank][glyph][scanline] = EGA_planes[FONT_BASE_ADDR +
+                        4u * (offsets[selected[bank]] + FONT_MAX_HEIGHT * glyph + scanline)];
     return 1;
 }
 

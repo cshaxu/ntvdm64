@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T502 runtime experiments](evidence/t502-runtime.md).
+
 [WOW window refresh measurements, candidate patches and replay](evidence/wow-window-refresh-prestudy.md).
 
 [T501 S15 Compat necessity pre-study](evidence/t501-s15-prestudy.md).
