@@ -19,31 +19,42 @@ DWORD compat_product_path_a(LPCWSTR relative, LPSTR path, DWORD capacity)
     return ERROR_SUCCESS;
 }
 
-static unsigned clone_failure,clone_calls,clone_live;
-static BOOL clone_tracking;
-static void *clone_malloc(size_t bytes)
+static unsigned reload_failure,reload_calls,reload_live;
+static BOOL reload_tracking;
+static void *reload_malloc(size_t bytes)
 {
     void *value;
-    if(clone_tracking && ++clone_calls==clone_failure)return NULL;
-    value=malloc(bytes);if(clone_tracking && value)++clone_live;
+    if(reload_tracking && ++reload_calls==reload_failure)return NULL;
+    value=malloc(bytes);if(reload_tracking && value)++reload_live;
     return value;
 }
-static void *clone_calloc(size_t count,size_t bytes)
+static void *reload_calloc(size_t count,size_t bytes)
 {
     void *value;
-    if(clone_tracking && ++clone_calls==clone_failure)return NULL;
-    value=calloc(count,bytes);if(clone_tracking && value)++clone_live;
+    if(reload_tracking && ++reload_calls==reload_failure)return NULL;
+    value=calloc(count,bytes);if(reload_tracking && value)++reload_live;
     return value;
 }
-static void clone_free(void *value)
+static void reload_free(void *value)
 {
-    if(clone_tracking && value)--clone_live;
+    if(reload_tracking && value)--reload_live;
     free(value);
 }
-#define malloc clone_malloc
-#define calloc clone_calloc
-#define free clone_free
+static char *reload_strdup(const char *text)
+{
+    char *copy;
+    if(reload_tracking && ++reload_calls==reload_failure)return NULL;
+    copy=_strdup(text);if(reload_tracking && copy)++reload_live;
+    return copy;
+}
+#define ReplaceFileA(a,b,c,d,e,f) (reload_tracking ? (SetLastError(ERROR_CANCELLED),FALSE) : ReplaceFileA(a,b,c,d,e,f))
+#define _strdup reload_strdup
+#define malloc reload_malloc
+#define calloc reload_calloc
+#define free reload_free
 #include "../../src/compat/mvdm_shadow_registry.c"
+#undef ReplaceFileA
+#undef _strdup
 #undef malloc
 #undef calloc
 #undef free
@@ -55,49 +66,47 @@ static int require(LONG actual, LONG expected, LPCSTR label)
     return 1;
 }
 
-static int clone_failures(void)
+/* Exercise every allocation in reload, update and commit, then cancel at
+ * replacement. Neither the original file nor the published image may change. */
+static int reload_failures(HKEY key, const char *path)
 {
-    MVDM_SHADOW_OVERLAY_KEY keys[2]={0},saved_keys[2];
-    MVDM_SHADOW_OVERLAY_VALUE values[6]={0},saved_values[6];
-    BYTE data[6]={1,2,3,4,5,6};unsigned i,fail;
-    for(i=0;i<2;++i) {
-        keys[i].section=i ? "second" : "first";keys[i].created=TRUE;
-        keys[i].next=i ? NULL : &keys[1];keys[i].values=&values[i*3];
+    shadow_image saved=image;
+    MVDM_SHADOW_OVERLAY_VALUE *value=saved.keys ? saved.keys->values : NULL;
+    unsigned fail;
+    LONG status;
+    HANDLE file;
+    DWORD written;
+    static const char bad[]=";K:x\r\n";
+    if (!value || value->data_size!=4 || memcmp(value->data,"new",4)) return 90;
+    for(fail=1; ; ++fail) {
+        reload_failure=fail;
+        reload_calls=reload_live=0;
+        reload_tracking=TRUE;
+        status=ntvdm_shadow_reg_set_value_ex(key,"Old",0,REG_SZ,(const BYTE *)"bad",4);
+        reload_tracking=FALSE;
+        if(reload_live || image.contents!=saved.contents || image.size!=saved.size ||
+                image.base_size!=saved.base_size || image.keys!=saved.keys ||
+                image.keys->values!=value || value->data_size!=4 ||
+                memcmp(value->data,"new",4)) return 91;
+        if(status==ERROR_CANCELLED && reload_calls==fail-1 && fail>1) break;
+        if(status!=ERROR_NOT_ENOUGH_MEMORY || reload_calls<fail) return 92;
     }
-    for(i=0;i<6;++i) {
-        values[i].name="value";values[i].data=&data[i];values[i].data_size=1;
-        values[i].type=REG_BINARY;values[i].next=i%3==2 ? NULL : &values[i+1];
-    }
-    memcpy(saved_keys,keys,sizeof(keys));memcpy(saved_values,values,sizeof(values));
-    shadow_overlay_keys=keys;
-    for(fail=1;fail<=23;++fail) {
-        BOOL ok;MVDM_SHADOW_OVERLAY_KEY *copy;
-        clone_failure=fail;clone_calls=clone_live=0;clone_tracking=TRUE;
-        copy=shadow_clone_overlay_keys(&ok);
-        if(fail<=22) {
-            if(ok || copy || clone_calls!=fail || clone_live)return 90;
-        } else {
-            MVDM_SHADOW_OVERLAY_KEY *key=copy;
-            if(!ok || !copy || clone_calls!=22 || clone_live!=22)return 91;
-            for(i=0;i<2;++i,key=key->next) {
-                MVDM_SHADOW_OVERLAY_VALUE *value;unsigned j;
-                if(!key || key==&keys[i] || strcmp(key->section,keys[i].section))return 92;
-                value=key->values;
-                for(j=0;j<3;++j,value=value->next)
-                    if(!value || value==&values[i*3+j] || value->data==values[i*3+j].data ||
-                        value->data_size!=1 || *value->data!=data[i*3+j])return 93;
-                if(value)return 94;
-            }
-            if(key)return 95;
-            shadow_overlay_keys=copy;free_overlay_keys();shadow_overlay_keys=keys;
-            if(clone_live)return 96;
-        }
-        clone_tracking=FALSE;
-        if(shadow_overlay_keys!=keys || memcmp(keys,saved_keys,sizeof(keys)) ||
-            memcmp(values,saved_values,sizeof(values)))return 97;
-    }
-    shadow_overlay_keys=NULL;
-    puts("PASS clone 22 allocation failures and deep-copy success: original unchanged, zero live allocations");
+    /* Corrupt only the file this fixture created. Reload must leave both
+     * layers unchanged even when parsing fails after the first valid key. */
+    file=CreateFileA(path,GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
+    if(file==INVALID_HANDLE_VALUE || SetFilePointer(file,0,NULL,FILE_END)!=saved.size ||
+            !WriteFile(file,bad,sizeof(bad)-1,&written,NULL) || written!=sizeof(bad)-1)
+        return 93;
+    CloseHandle(file);
+    status=ntvdm_shadow_reg_set_value_ex(key,"Old",0,REG_SZ,(const BYTE *)"bad",4);
+    if(status!=ERROR_BAD_FORMAT || image.contents!=saved.contents ||
+            image.size!=saved.size || image.base_size!=saved.base_size ||
+            image.keys!=saved.keys) return 94;
+    file=CreateFileA(path,GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
+    if(file==INVALID_HANDLE_VALUE || SetFilePointer(file,saved.size,NULL,FILE_BEGIN)!=saved.size ||
+            !SetEndOfFile(file)) return 95;
+    CloseHandle(file);
+    printf("PASS image rollback across %u allocation failures, cancellation and malformed footer\n",fail-1);
     return 0;
 }
 
@@ -178,13 +187,13 @@ static int persistence_boundary(void)
     char *base,*output=NULL;DWORD length;
     size_t bytes=65535u-(sizeof(shadow_overlay_header)-1u)-2u;
     base=malloc(bytes+1);if(!base)return 110;
-    memset(base,';',bytes+1);shadow_contents=base;shadow_base_size=(DWORD)bytes;
+    memset(base,';',bytes+1);image.contents=base;image.base_size=(DWORD)bytes;
     if(!shadow_build_persisted(&output,&length) || length!=65535u || output[length] ||
         output[bytes]!='\r' || output[bytes+1]!='\n')return 111;
     free(output);output=NULL;
-    ++shadow_base_size;
+    ++image.base_size;
     if(shadow_build_persisted(&output,&length) || GetLastError()!=ERROR_FILE_TOO_LARGE)return 112;
-    free(base);shadow_contents=NULL;shadow_base_size=0;
+    free(base);image.contents=NULL;image.base_size=0;
     puts("PASS persisted no-newline separator and 65535-byte boundary");
     return 0;
 }
@@ -209,7 +218,7 @@ int main(int argc, char **argv)
     }
     { int error=native_boundaries();if(error)return error;
       error=persistence_boundary();if(error)return error;
-      error=clone_failures();if(error)return error; }
+    }
     if (compat_product_path_a(L"",path,sizeof(path))) return 2;
     /* CREATE_NEW is intentional: never replace an existing product overlay. */
     file=CreateFileA(path,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
@@ -235,6 +244,7 @@ int main(int argc, char **argv)
                 sizeof(record),&required),STATUS_UNSUCCESSFUL,"native partial unsupported")) return 87;
     }
     if (require(ntvdm_shadow_reg_set_value_ex(root,"Old",0,REG_SZ,(const BYTE *)"new",4),ERROR_SUCCESS,"override baseline")) return 53;
+    { int error=reload_failures(root,path);if(error)return error; }
     if (require(ntvdm_shadow_reg_set_value_ex(root,"Added",0,REG_SZ,(const BYTE *)"added",6),ERROR_SUCCESS,"add baseline value")) return 54;
     data_size=sizeof(value);
     if (require(ntvdm_shadow_reg_query_value_ex(root,"Old",NULL,&type,(BYTE *)value,&data_size),ERROR_SUCCESS,"query override") || strcmp(value,"new")) return 55;

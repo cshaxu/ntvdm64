@@ -66,8 +66,9 @@ DWORD ntcon_worker_prepend_keys_tagged(ntcon_worker_client *client,const INPUT_R
 
 static DWORD transfer(ntcon_worker_client *client,BOOL write,void *buffer,DWORD bytes)
 {
-    return common_pipe_transfer(client->pipe,client->peer,client->cancel,client->event,
+    DWORD error=common_pipe_transfer(client->pipe,client->peer,client->cancel,client->event,
         COMMON_PIPE_PEER_DEATH_FIRST,ERROR_PIPE_NOT_CONNECTED,write,buffer,bytes,bytes);
+    return error==ERROR_BROKEN_PIPE || error==ERROR_NO_DATA ? ERROR_PIPE_NOT_CONNECTED : error;
 }
 
 static DWORD reserve_reply_payload(ntcon_worker_client *client,console_io_reply *reply)
@@ -95,8 +96,6 @@ static DWORD ntcon_worker_send(ntcon_worker_client *client,console_io_request *r
     if(request->bytes && !payload)return ntcon_worker_client_fail(client,ERROR_INVALID_PARAMETER);
     error=transfer(client,TRUE,request,CONSOLE_IO_REQUEST_HEADER_BYTES);
     if(!error && request->bytes)error=transfer(client,TRUE,(void *)payload,request->bytes);
-    if(error==ERROR_BROKEN_PIPE || error==ERROR_NO_DATA)
-        error=ERROR_PIPE_NOT_CONNECTED;
     return ntcon_worker_client_fail(client,error);
 }
 
@@ -126,8 +125,6 @@ DWORD ntcon_worker_exchange(ntcon_worker_client *client,console_io_request *requ
         error=ERROR_INVALID_DATA;
     if(!error)error=reserve_reply_payload(client,reply);
     if(!error && reply->bytes)error=transfer(client,FALSE,console_io_reply_payload(reply),reply->bytes);
-    if(error==ERROR_BROKEN_PIPE || error==ERROR_NO_DATA)
-        error=ERROR_PIPE_NOT_CONNECTED;
     return ntcon_worker_client_fail(client,error);
 }
 

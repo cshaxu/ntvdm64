@@ -99,8 +99,7 @@ BOOL WINAPI GetConsoleKeyboardLayoutNameA(LPSTR name)
     EnterCriticalSection(&client->lock);
     ZeroMemory(&client->request,offsetof(console_io_request,data));
     client->request.operation=CONSOLE_IO_KEYBOARD_LAYOUT;
-    error=ntcon_worker_exchange(&client->channel,&client->request,&reply);
-    if (!error && !reply.result) error=reply.error ? reply.error : ERROR_GEN_FAILURE;
+    error=ntcon_worker_call(&client->channel,&client->request,&reply);
     if (!error && (reply.bytes!=KL_NAMELENGTH ||
         reply.data[KL_NAMELENGTH-1]!=0)) error=ERROR_INVALID_DATA;
     if (!error) memcpy(name,reply.data,KL_NAMELENGTH);
@@ -358,15 +357,6 @@ BOOL ntvdm_console_read_input_tagged(HANDLE input,INPUT_RECORD *records,uint64_t
     if (!ok) SetLastError(error);
     return ok;
 }
-BOOL WINAPI MvdmReadConsoleInputW(HANDLE input,PINPUT_RECORD records,DWORD length,LPDWORD read)
-{
-    return ntvdm_console_read_input_tagged(input,records,NULL,length,read,FALSE,NULL,0);
-}
-BOOL WINAPI MvdmPeekConsoleInputW(HANDLE input,PINPUT_RECORD records,DWORD length,LPDWORD read)
-{
-    return ntvdm_console_read_input_tagged(input,records,NULL,length,read,TRUE,NULL,0);
-}
-
 BOOL WINAPI MvdmGetCurrentConsoleFont(HANDLE output,BOOL maximum,PCONSOLE_FONT_INFO font)
 {
     compat_console_endpoint *client=compat_console_output_endpoint(output);

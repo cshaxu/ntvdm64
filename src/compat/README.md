@@ -145,16 +145,13 @@ private CSR/SCREEN_INFORMATION/ROW dependencies remain excluded. The real-pipe
 fixture proves shrink row selection, cursor clamp, expansion and unchanged
 caller-buffer geometry on a normal Console in the private desktop observer.
 
-The same T423 S2 channel now binds ReadConsoleInputW/PeekConsoleInputW to run16.
-Only explicit scalar key/mouse/window/menu/focus fields are copied; native
-union padding and handles are not serialized. The original worker-side
-ReadConsoleInputExW Alt+Enter stage, RDP normalization and guest dispatch
-remain selected. No reader prefetch queue is added. The original event loop
-uses its original two waits; a stable worker-local input notification represents
-the authenticated frontend's readiness. Returned BIOS/history keys go through
-the same channel to native WriteConsoleInputVDMW in run16, not a private queue.
-The source callers return at most 100 keys, within one bounded atomic message.
-Other native-handoff/remaining API checks are still required for S2 closure.
+NTCON reads the attached Console. NTVDM requests tagged PC input from
+the frontend. The same tagged reader handles non-consuming inspection
+and normal reads. Only explicit scalar key, mouse, window, menu and focus
+fields cross the transport. The original event loop waits on worker-local
+input readiness. BIOS and history keys return over that channel. The
+source callers return at most 100 keys in one bounded atomic message.
+
 Frontend teardown cancels synchronous reads and drains outstanding pipe I/O.
 
 | ID | Original purpose | Reason | Implementation | Files |

@@ -84,10 +84,6 @@ BOOL WINAPI MvdmReadConsoleOutputW(HANDLE,PCHAR_INFO,COORD,COORD,PSMALL_RECT);
 #define WriteConsoleOutputW MvdmWriteConsoleOutputW
 #define ReadConsoleOutputA MvdmReadConsoleOutputA
 #define ReadConsoleOutputW MvdmReadConsoleOutputW
-BOOL WINAPI MvdmReadConsoleInputW(HANDLE,PINPUT_RECORD,DWORD,LPDWORD);
-BOOL WINAPI MvdmPeekConsoleInputW(HANDLE,PINPUT_RECORD,DWORD,LPDWORD);
-#define ReadConsoleInputW MvdmReadConsoleInputW
-#define PeekConsoleInputW MvdmPeekConsoleInputW
 
 /* ADAPTER-WIN32-052: retain NT4 cell-grid resize semantics at the modern
  * Console boundary. Original callers and argument shapes are unchanged. */
@@ -173,16 +169,7 @@ BOOL WINAPI RegisterConsoleVDM(
     PVOID *lpVDMBuffer
     );
 
-#define CONSOLE_READ_NOREMOVE 0x0001
 #define CONSOLE_READ_NOWAIT   0x0002
-#define CONSOLE_READ_VALID    (CONSOLE_READ_NOREMOVE | CONSOLE_READ_NOWAIT)
-
-BOOL WINAPI ReadConsoleInputExW(
-    HANDLE hConsoleInput,
-    PINPUT_RECORD lpBuffer,
-    DWORD nLength,
-    LPDWORD lpNumberOfEventsRead,
-    USHORT wFlags);
 
 BOOL WINAPI WriteConsoleInputVDMW(
     HANDLE hConsoleInput,

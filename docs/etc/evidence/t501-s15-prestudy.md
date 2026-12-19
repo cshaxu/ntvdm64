@@ -332,3 +332,40 @@ Large from B t501s16a passed 826 unit runs and 44 gates,
 including Console-17 and Window-17. Dual publication verified.
 Product / addons / stage / publish / test in seconds: 261s / 28s / 9s / 6s / 714s.
 Package manifest SHA256 030401c6075e2c607942b732e586bdb81c6366fbfe4c426fbc17158e9dde2525.
+
+## S17 VM adapters
+
+B 413 / 40039 / 1745185 to 413 / 39776 / 1731714 on disk. C1 unchanged
+at 201 / 57461 / 1849034. No change to either XP tree or guest against
+f4f8ce6e3, so m16 still applies, C1 206 / 987 and C2 2707 / 7123.
+B drops 263 physical lines and about 260 excluding comments and blanks.
+Total 97237, minimum gap 43571. No other production additions.
+
+- Under the recursive registry provider lock and commit mutex, retain
+  the complete old image while parsing its replacement. Swap back on
+  failure. Parse before replacing the file. Keep the independent WOW
+  handle lease lock nonrecursive, index monotonic tokens with bsearch
+  and drain with the SRW condition variable. Enumeration retains overlay
+  precedence, value lengths and alias write order. The isolated x86
+  fixture passed 19 allocation failures, concurrent writers, malformed
+  footer and cancellation. A second check exercised absent, zero-length,
+  malformed and valid retry inputs.
+- Use direct SDK placeholder APIs and NTDLL device-name classification.
+  EMS split regions and physical aliases still require guest ownership.
+  Share DOS/NT root acquisition, retain separate spelling and per-VM
+  directory state, allocate only the returned working directory length.
+  Isolated paths, temp, files and provider checks passed. The last needed
+  host access outside the sandbox for the drive query.
+- Use the PC and tagged input readers in production and fixtures. The
+  local ReadConsoleInputExW fallback had no production caller. Normalize
+  pipe disconnects once. The queue, receipt and lifetime probe passed
+  seven groups. Keep the separate pending and committed VM text state
+  for rejected updates and incomplete video writes.
+
+DUMPBIN confirmed VirtualAlloc2, MapViewOfFile3, UnmapViewOfFile2 and
+RtlIsDosDeviceName_U in the delivered NTVDM import table.
+
+Large from B t501s17a passed 826 unit runs and 44 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 75s / 26s / 8s / 5s / 555s.
+Package manifest SHA256 5eb76f8b93f7359c2cc24fc52475150a0374536da149a83b69f9d4fec1fced72.

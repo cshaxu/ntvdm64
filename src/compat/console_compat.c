@@ -14,29 +14,6 @@
 #include "compat/include/console_io.h"
 typedef char keyboard_live_capacity_check[(MVDM_KEY_HISTORY_CAPACITY<=CONSOLE_IO_INPUT_LIVE_CAPACITY) ? 1 : -1];
 
-
-BOOL WINAPI ReadConsoleInputExW(HANDLE input, PINPUT_RECORD records, DWORD count,
-                                LPDWORD read, USHORT flags)
-{
-    DWORD available;
-    if ((flags & ~CONSOLE_READ_VALID) != 0u) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    if (count == 0u)
-        return (flags & CONSOLE_READ_NOREMOVE) != 0u ?
-            PeekConsoleInputW(input, records, count, read) :
-            ReadConsoleInputW(input, records, count, read);
-    if (!records || !read) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    *read = 0u;
-    if ((flags & (CONSOLE_READ_NOWAIT | CONSOLE_READ_NOREMOVE)) != 0u) {
-        if (!PeekConsoleInputW(input, records, 1u, &available)) return FALSE;
-        if (available == 0u) return TRUE;
-        if ((flags & CONSOLE_READ_NOREMOVE) != 0u) {
-            *read = available;
-            return TRUE;
-        }
-    }
-    return ReadConsoleInputW(input, records, count, read);
-}
-
 /* DIVERGENCE(MVDM-HOST-DIV-211): current Console/RDP may report a virtual
  * key or UTF-16 character without the PC Scan-1 byte that the original
  * SoftPC input worker passes to KeyMsgToKeyCode. Normalize only at that
@@ -173,7 +150,7 @@ BOOL ntvdm_console_read_pc_input(HANDLE input, PINPUT_RECORD records,
     /* Validate before consuming: every raw record can expand to eight keys.
      * One bounded batch, no hidden carry queue across DOS/native handoff. */
     if (!records || !read || capacity < NTVDM_PC_INPUT_RECORDS ||
-        (flags & CONSOLE_READ_NOREMOVE) != 0u || (flags & ~CONSOLE_READ_VALID) != 0u) {
+        (flags & ~CONSOLE_READ_NOWAIT) != 0u) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return FALSE;
     }
@@ -186,7 +163,7 @@ BOOL ntvdm_console_read_pc_input(HANDLE input, PINPUT_RECORD records,
     limit=min((DWORD)ARRAYSIZE(raw),mvdm_softpc_mouse_capacity(mvdm_softpc_mouse_current()));
     if (!limit) return TRUE;
     if(flags & CONSOLE_READ_NOWAIT) {
-        if(!PeekConsoleInputW(input,raw,1,&available))return FALSE;
+        if(!ntvdm_console_read_input_tagged(input,raw,NULL,1,&available,TRUE,NULL,0))return FALSE;
         if(!available)return TRUE;
     }
     if(!ntvdm_console_read_input_tagged(input,raw,raw_receipts,limit,&available,FALSE,

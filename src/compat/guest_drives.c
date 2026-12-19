@@ -63,11 +63,32 @@ void compat_guest_drives_close(compat_guest_drives *drives)
     HeapFree(GetProcessHeap(),0,drives);
 }
 
+static DWORD mapped_root(HANDLE file,DWORD volume,PWSTR *output)
+{
+    DWORD length;
+    PWSTR path=*output=buffer();
+    if(!path)return ERROR_NOT_ENOUGH_MEMORY;
+    length=GetFinalPathNameByHandleW(file,path,PATH_CAP,volume);
+    if(!length)return GetLastError();
+    if(length>=PATH_CAP)return ERROR_FILENAME_EXCED_RANGE;
+    /* Host consumers share DOS/UNC spelling. Keep the NT name for QueryDosDevice. */
+    if(volume==VOLUME_NAME_DOS){
+        if(!wcsncmp(path,L"\\\\?\\UNC\\",8))
+            memmove(path+2,path+8,(length-7)*sizeof(WCHAR));
+        else if(length>=7 && !wcsncmp(path,L"\\\\?\\",4) && letter(path[4])>=0 && path[5]==L':')
+            memmove(path,path+4,(length-3)*sizeof(WCHAR));
+        else return ERROR_NOT_SUPPORTED;
+        length=(DWORD)wcslen(path);
+    }
+    while(length>1 && path[length-1]==L'\\')path[--length]=0;
+    return ERROR_SUCCESS;
+}
+
 static DWORD target_path(PCWSTR input,PWSTR *output,PWSTR *native)
 {
     HANDLE file;
     BY_HANDLE_FILE_INFORMATION info;
-    DWORD length,error=0;
+    DWORD error;
     size_t size=wcslen(input);
     *output=NULL;*native=NULL;
     if(!((size>=3 && letter(input[0])>=0 && input[1]==L':' &&
@@ -80,33 +101,9 @@ static DWORD target_path(PCWSTR input,PWSTR *output,PWSTR *native)
     if(file==INVALID_HANDLE_VALUE)return GetLastError();
     if(!GetFileInformationByHandle(file,&info))error=GetLastError();
     else if(!(info.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY))error=ERROR_DIRECTORY;
-    else if(!(*output=buffer()))error=ERROR_NOT_ENOUGH_MEMORY;
     else {
-        length=GetFinalPathNameByHandleW(file,*output,PATH_CAP,VOLUME_NAME_DOS);
-        if(!length)error=GetLastError();
-        else if(length>=PATH_CAP)error=ERROR_FILENAME_EXCED_RANGE;
-        else {
-            /* Host consumers share ordinary DOS/UNC spelling. Device names
-             * are retained separately only for QueryDosDevice's NT contract. */
-            if(!wcsncmp(*output,L"\\\\?\\UNC\\",8))
-                memmove(*output+2,*output+8,(length-7)*sizeof(WCHAR));
-            else if(length>=7 && !wcsncmp(*output,L"\\\\?\\",4) &&
-                    letter((*output)[4])>=0 && (*output)[5]==L':')
-                memmove(*output,*output+4,(length-3)*sizeof(WCHAR));
-            else error=ERROR_NOT_SUPPORTED;
-            if(!error){
-                length=(DWORD)wcslen(*output);
-                while(length>1 && (*output)[length-1]==L'\\')(*output)[--length]=0;
-                *native=buffer();
-                if(!*native)error=ERROR_NOT_ENOUGH_MEMORY;
-                else {
-                    length=GetFinalPathNameByHandleW(file,*native,PATH_CAP,VOLUME_NAME_NT);
-                    if(!length)error=GetLastError();
-                    else if(length>=PATH_CAP)error=ERROR_FILENAME_EXCED_RANGE;
-                    else while(length>1 && (*native)[length-1]==L'\\')(*native)[--length]=0;
-                }
-            }
-        }
+        error=mapped_root(file,VOLUME_NAME_DOS,output);
+        if(!error)error=mapped_root(file,VOLUME_NAME_NT,native);
     }
     CloseHandle(file);
     return error;
@@ -359,11 +356,10 @@ DWORD compat_guest_drives_set_directory(compat_guest_drives *drives,PCWSTR input
 DWORD compat_guest_drives_get_directory(compat_guest_drives *drives,PWSTR *output)
 {
     if(!drives || !output)return ERROR_INVALID_PARAMETER;
-    *output=buffer();if(!*output)return ERROR_NOT_ENOUGH_MEMORY;
     EnterCriticalSection(&drives->lock);
-    wcscpy_s(*output,PATH_CAP,drives->cwd[drives->current]);
+    *output=copy_path(drives->cwd[drives->current]);
     LeaveCriticalSection(&drives->lock);
-    return 0;
+    return *output ? ERROR_SUCCESS : ERROR_NOT_ENOUGH_MEMORY;
 }
 
 DWORD compat_guest_drives_mask(compat_guest_drives *drives)

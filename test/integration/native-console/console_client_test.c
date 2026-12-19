@@ -42,6 +42,7 @@ static BOOL native_display(DWORD *mode) { return GetConsoleDisplayMode(mode); }
 static BOOL native_set_display(HANDLE h,DWORD flags,COORD *size)
 { return SetConsoleDisplayMode(h,flags,size); }
 #include "compat/include/conapi.h"
+#include "compat/include/console_input.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -683,9 +684,9 @@ int main(int argc,char **argv)
         CHECK(!native_cursor(frontend.input,&actual));expected_error=GetLastError();
         CHECK(!GetConsoleCursorInfo(frontend.input,&actual) && GetLastError()==expected_error);
         CHECK(!native_peek(local,&record,&count));expected_error=GetLastError();
-        CHECK(!PeekConsoleInputW(local,&record,1,&count) && GetLastError()==expected_error);
+        CHECK(!ntvdm_console_read_input_tagged(local,&record,NULL,1,&count,TRUE,NULL,0) && GetLastError()==expected_error);
         CHECK(!native_read_input(local,&record,&count));expected_error=GetLastError();
-        CHECK(!ReadConsoleInputW(local,&record,1,&count) && GetLastError()==expected_error);
+        CHECK(!ntvdm_console_read_input_tagged(local,&record,NULL,1,&count,FALSE,NULL,0) && GetLastError()==expected_error);
     }
     {
         HANDLE null_output=CreateFileW(L"NUL",GENERIC_READ|GENERIC_WRITE,
@@ -715,11 +716,11 @@ int main(int argc,char **argv)
         injected[3]=injected[1];injected[3].Event.MouseEvent.dwButtonState=0;
         injected[3].Event.MouseEvent.dwEventFlags=0;
         CHECK(WriteConsoleInputW(frontend.input,injected,4,&count) && count==4);
-        CHECK(PeekConsoleInputW(frontend.input,received,4,&count) && count==4);
+        CHECK(ntvdm_console_read_input_tagged(frontend.input,received,NULL,4,&count,TRUE,NULL,0) && count==4);
         CHECK(!memcmp(injected,received,sizeof(injected)));
-        CHECK(ReadConsoleInputW(frontend.input,received,4,&count) && count==4);
+        CHECK(ntvdm_console_read_input_tagged(frontend.input,received,NULL,4,&count,FALSE,NULL,0) && count==4);
         CHECK(!memcmp(injected,received,sizeof(injected)));
-        CHECK(PeekConsoleInputW(frontend.input,received,4,&count) && count==0);
+        CHECK(ntvdm_console_read_input_tagged(frontend.input,received,NULL,4,&count,TRUE,NULL,0) && count==0);
         {
             INPUT_RECORD returned[2],native_record;
             returned[0]=injected[0];returned[0].Event.KeyEvent.uChar.UnicodeChar=L'X';
@@ -776,13 +777,13 @@ int main(int argc,char **argv)
         injected[6].EventType=FOCUS_EVENT;
         injected[6].Event.FocusEvent.bSetFocus=TRUE;
         CHECK(WriteConsoleInputW(frontend.input,injected,7,&count) && count==7);
-        CHECK(PeekConsoleInputW(frontend.input,received,7,&count) && count==7);
+        CHECK(ntvdm_console_read_input_tagged(frontend.input,received,NULL,7,&count,TRUE,NULL,0) && count==7);
         CHECK(!memcmp(injected,received,sizeof(injected)));
         for (i=0;i<7;++i) {
-            CHECK(ReadConsoleInputW(frontend.input,received,1,&count) && count==1);
+            CHECK(ntvdm_console_read_input_tagged(frontend.input,received,NULL,1,&count,FALSE,NULL,0) && count==1);
             CHECK(!memcmp(&injected[i],received,sizeof(INPUT_RECORD)));
         }
-        CHECK(PeekConsoleInputW(frontend.input,received,7,&count) && count==0);
+        CHECK(ntvdm_console_read_input_tagged(frontend.input,received,NULL,7,&count,TRUE,NULL,0) && count==0);
         CHECK(frontend.sequence==before_sequence+9);
     }
     CHECK(SetConsoleTextAttribute(local,0x1f));
@@ -1093,7 +1094,7 @@ disconnected:
     }
     {
         INPUT_RECORD record;
-        CHECK(!ReadConsoleInputW(frontend.input,&record,1,&count) && GetLastError()==ERROR_PIPE_NOT_CONNECTED);
+        CHECK(!ntvdm_console_read_input_tagged(frontend.input,&record,NULL,1,&count,FALSE,NULL,0) && GetLastError()==ERROR_PIPE_NOT_CONNECTED);
         CHECK(!GetConsoleScreenBufferInfo(local,&info) && GetLastError()==ERROR_PIPE_NOT_CONNECTED);
         CHECK(!SetConsoleMode(frontend.input,ENABLE_MOUSE_INPUT) && GetLastError()==ERROR_PIPE_NOT_CONNECTED);
     }

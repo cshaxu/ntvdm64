@@ -5,6 +5,7 @@
 
 #include "common/base_srv/base_rpc_client.h"
 #include "conapi.h"
+#include "compat/include/console_input.h"
 #include "ntvdm-exe/session/session.h"
 #include "compat/include/mvdm_softpc_text_video.h"
 
@@ -38,7 +39,7 @@ static int verify_blocking_input(HANDLE input)
     supplied[1].Event.KeyEvent.wVirtualKeyCode = 'A';
     if (!FlushConsoleInputBuffer(input) ||
         !WriteConsoleInputW(input, supplied, 2u, &written) || written != 2u ||
-        !ReadConsoleInputExW(input, delivered, 2u, &read, 0u)) return 51;
+        !ntvdm_console_read_input_tagged(input, delivered, NULL, 2u, &read, FALSE, NULL, 0)) return 51;
     if (read != 2u || delivered[0].EventType != KEY_EVENT ||
         delivered[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
         delivered[1].EventType != KEY_EVENT ||
@@ -146,7 +147,7 @@ int main(void)
     SMALL_RECT text_rect = { 0, 0, 1, 0 };
     char text_result[2] = { 0, 0 };
     DWORD text_read = 0u;
-    INPUT_RECORD queued[2];
+    INPUT_RECORD queued[NTVDM_PC_INPUT_RECORDS];
     INPUT_RECORD tail = { 0 };
     INPUT_RECORD front = { 0 };
     INPUT_RECORD alt_down = { 0 };
@@ -197,7 +198,7 @@ int main(void)
             GetLastError()!=ERROR_CALL_NOT_IMPLEMENTED) return 44;
     }
 
-    if (ReadConsoleInputExW(INVALID_HANDLE_VALUE, NULL, 0u, &count, 0x8000u) ||
+    if (ntvdm_console_read_pc_input(INVALID_HANDLE_VALUE, queued, ARRAYSIZE(queued), &count, 0x8000u) ||
         GetLastError() != ERROR_INVALID_PARAMETER) return 1;
     if (VDMConsoleOperation(0xffffffffu, &state) ||
         GetLastError() != ERROR_CALL_NOT_IMPLEMENTED) return 2;
@@ -236,18 +237,15 @@ int main(void)
         !WriteConsoleInputVDMW(input, &front, 1u, &count) || count != 1u ||
         WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) !=
             WAIT_OBJECT_0 ||
-        !ReadConsoleInputExW(input, queued, 1u, &count,
-            CONSOLE_READ_NOWAIT | CONSOLE_READ_NOREMOVE) || count != 1u ||
+        !ntvdm_console_read_input_tagged(input, queued, NULL, 1u, &count, TRUE, NULL, 0) || count != 1u ||
         queued[0].Event.KeyEvent.uChar.UnicodeChar != L'F' ||
         WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) !=
             WAIT_OBJECT_0 ||
-        !ReadConsoleInputExW(input, queued, 1u, &count,
-            CONSOLE_READ_NOWAIT) || count != 1u ||
+        !ntvdm_console_read_input_tagged(input, queued, NULL, 1u, &count, FALSE, NULL, 0) || count != 1u ||
         queued[0].Event.KeyEvent.uChar.UnicodeChar != L'F' ||
         WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) !=
             WAIT_OBJECT_0 ||
-        !ReadConsoleInputExW(input, queued, 1u, &count,
-            CONSOLE_READ_NOWAIT) || count != 1u ||
+        !ntvdm_console_read_input_tagged(input, queued, NULL, 1u, &count, FALSE, NULL, 0) || count != 1u ||
         queued[0].Event.KeyEvent.uChar.UnicodeChar != L'T' ||
         WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) != WAIT_TIMEOUT) return 19;
     alt_down.EventType = KEY_EVENT;
@@ -263,20 +261,19 @@ int main(void)
     if (!WriteConsoleInputW(input, &alt_down, 1u, &count) || count != 1u ||
         !WriteConsoleInputW(input, &alt_up, 1u, &count) || count != 1u ||
         !WriteConsoleInputW(input, &key, 1u, &count) || count != 1u ||
-        !ReadConsoleInputExW(input, queued, 1u, &count,
-            CONSOLE_READ_NOWAIT | CONSOLE_READ_NOREMOVE) || count != 1u ||
+        !ntvdm_console_read_input_tagged(input, queued, NULL, 1u, &count, TRUE, NULL, 0) || count != 1u ||
         queued[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
         !queued[0].Event.KeyEvent.bKeyDown ||
-        !ReadConsoleInputExW(input, queued, 1u, &count,
-            CONSOLE_READ_NOWAIT) || count != 1u ||
+        WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) != WAIT_OBJECT_0 ||
+        !ntvdm_console_read_input_tagged(input, queued, NULL, 1u, &count, FALSE, NULL, 0) || count != 1u ||
         queued[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
         !queued[0].Event.KeyEvent.bKeyDown ||
-        !ReadConsoleInputExW(input, queued, 1u, &count,
-            CONSOLE_READ_NOWAIT) || count != 1u ||
+        WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) != WAIT_OBJECT_0 ||
+        !ntvdm_console_read_input_tagged(input, queued, NULL, 1u, &count, FALSE, NULL, 0) || count != 1u ||
         queued[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
         queued[0].Event.KeyEvent.bKeyDown ||
-        !ReadConsoleInputExW(input, queued, 1u, &count,
-            CONSOLE_READ_NOWAIT) || count != 1u ||
+        WaitForSingleObject(GetConsoleInputWaitHandle(), 0u) != WAIT_OBJECT_0 ||
+        !ntvdm_console_read_input_tagged(input, queued, NULL, 1u, &count, FALSE, NULL, 0) || count != 1u ||
         queued[0].Event.KeyEvent.uChar.UnicodeChar != L'K') return 20;
 
     SetLastError(ERROR_SUCCESS);

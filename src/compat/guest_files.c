@@ -2,6 +2,8 @@
 #include "include/guest_files.h"
 #include <wchar.h>
 
+NTSYSAPI ULONG NTAPI RtlIsDosDeviceName_U(PCWSTR);
+
 PWSTR compat_guest_file_name_to_wide(LPCSTR input,UINT page)
 {
     int count;PWSTR output;DWORD error;
@@ -210,12 +212,8 @@ HANDLE compat_guest_file_open(compat_guest_drives *context,
     HANDLE result;DWORD requested=access;
     if(!name){SetLastError(ERROR_INVALID_PARAMETER);return INVALID_HANDLE_VALUE;}
     if(context){
-        typedef ULONG (NTAPI *device_name_fn)(PCWSTR);
-        device_name_fn device_name=(device_name_fn)GetProcAddress(
-            GetModuleHandleW(L"ntdll.dll"),"RtlIsDosDeviceName_U");
         BOOL endpoint=!_wcsicmp(name,L"CONIN$") || !_wcsicmp(name,L"CONOUT$");
-        if(!device_name){SetLastError(ERROR_PROC_NOT_FOUND);return INVALID_HANDLE_VALUE;}
-        if(!endpoint && ((name[0]==L'\\' && name[1]==L'\\') || !device_name(name))){
+        if(!endpoint && ((name[0]==L'\\' && name[1]==L'\\') || !RtlIsDosDeviceName_U(name))){
             host=host_path(context,name);
             if(!host)return INVALID_HANDLE_VALUE;
             actual=host;
