@@ -5,6 +5,10 @@
 All sessions must preserve these boundaries for the
 [host delivery contract](EXECUTION.md#mandatory-host-delivery-entry).
 
+- The owning entry and its shared runners must provide all programmable
+  setup and teardown. Keep environment selection in the runner and
+  platform-specific execution in the fixture or observer. Reuse existing
+  configuration contracts across standalone and delivery runs.
 - `tools/build.cmd` owns the release build from `src/`, including both host
   architectures and addons. It must work without running the test suite.
 - `tools/test.cmd` owns compilation and execution of unit and integration

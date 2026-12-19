@@ -107,14 +107,24 @@ int __cdecl main(int argc, char **argv)
     WNDCLASSEXW cls = {sizeof(cls)};
     HWND parent;
     ATOM atom;
+    HDESK previous = GetThreadDesktop(GetCurrentThreadId()), desktop = NULL;
+    char name[64];
     actual_focus = argc == 2 && !strcmp(argv[1], "--actual-focus");
     if (argc > 1 && !actual_focus) return 2;
     printf("actual_focus=%u\n", actual_focus);
+    if (GetEnvironmentVariableA("MVDM_OBSERVER_PRIVATE_DESKTOP", NULL, 0)) {
+        sprintf_s(name, sizeof(name), "WowButtonFocus-%lu", GetCurrentProcessId());
+        desktop = CreateDesktopA(name, NULL, NULL, 0, GENERIC_ALL, NULL);
+        if (!desktop) return 2;
+        CHECK(SetThreadDesktop(desktop));
+        if (failures) goto cleanup;
+        puts("private_desktop=1");
+    }
     cls.hInstance = GetModuleHandleW(NULL);
     cls.lpfnWndProc = parent_proc;
     cls.lpszClassName = L"T447ButtonFocusService";
     atom = RegisterClassExW(&cls);
-    CHECK(atom != 0); if (!atom) return 1;
+    CHECK(atom != 0); if (!atom) goto restore;
     parent = CreateWindowExW(0,MAKEINTATOM(atom),L"",WS_OVERLAPPED,
         0,0,120,100,NULL,NULL,cls.hInstance,NULL);
     CHECK(parent != NULL);
@@ -132,6 +142,10 @@ int __cdecl main(int argc, char **argv)
         CHECK(DestroyWindow(parent));
     }
     CHECK(UnregisterClassW(MAKEINTATOM(atom),cls.hInstance));
+restore:
+    if (desktop) CHECK(SetThreadDesktop(previous));
+cleanup:
+    if (desktop) CHECK(CloseDesktop(desktop));
     printf("button_focus_service failures=%u\n",failures);
     return failures ? 1 : 0;
 }

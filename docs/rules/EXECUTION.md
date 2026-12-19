@@ -100,6 +100,15 @@ review file or run `build`, `publish`, `test` and finish with `full` under
 one run ID. Never assemble a parallel release from individual commands.
 The action `full` includes commit and push. The test level controls coverage.
 
+Every session must automate repeatable build and test steps in the owning
+repository scripts. This includes prerequisite checks, environment and
+desktop selection, fixture setup, execution, evidence and cleanup. If a
+step can be scripted, manual preparation and temporary patches to sources,
+binaries, scripts, installations or generated outputs are prohibited.
+Fix the shared entry, keep its checks permanent and verify through that
+entry. Report an unavailable prerequisite explicitly. Reserve manual
+steps for observations or decisions that genuinely require a person.
+
 | Level | Test step after publication |
 | --- | --- |
 | Small | Audited checkpoint for selected layers, including both CPU profiles. |

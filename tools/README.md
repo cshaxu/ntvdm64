@@ -6,6 +6,11 @@ add-on utilities and drivers are published once under assets/release, with
 source and output identity in addon-manifest.json. Vendored original tools
 are provenance-bound inputs, not project-generated release copies.
 
+Build and test preparation must follow the
+[shared execution rule](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
+Automate repeatable steps through the owning entry and its runners.
+Never rely on local patches or manual staging for scriptable steps.
+
 ## Layer options for agents
 
 Use [the execution rule](../docs/rules/EXECUTION.md#layer-selection).
@@ -110,6 +115,11 @@ Research-only fixture switches stay opt-in.
 Check `build/delivery-ID/` for inputs, package, backup, times.txt, Full results
 and synchronization. Publication verifies the host at O:\WINNT and assets/release.
 Addons go to assets/release only. A copy or test failure triggers rollback.
+If a run stopped after publication without a final receipt (including
+a change of inputs during testing), use `tools/delivery.cmd rollback RUN`.
+The script verifies the entire current publication and backup index before
+restoring the previous package under the delivery lock. A changed destination,
+missing backup or final receipt blocks recovery. Start a fresh run afterwards.
 For a Medium or Large test failure with verified rollback and retry.sha256,
 diagnose the cause, then use the original layer and delivery ID. For example
 

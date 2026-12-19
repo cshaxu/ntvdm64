@@ -44,6 +44,10 @@ these production entrypoints.
 
 Use the [three entrypoints](ARCHITECTURE.md#build-test-and-delivery-ownership)
 and the [execution levels](EXECUTION.md#mandatory-host-delivery-entry).
+Implement reproducible build and test fixes in the shared scripts.
+Do not require per-session preparation, local patches or edits to generated
+files. A test that requires an isolated environment must verify that the
+requested isolation took effect and fail if unavailable.
 Only test execution through `test.cmd`, documentation governance and reviewed
 evidence inventory/cleanup through `delivery.cmd` may invoke the existing
 Node.js verification tools transitively. Keep release compilation, staging,

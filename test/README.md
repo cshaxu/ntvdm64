@@ -3,6 +3,15 @@
 Tests are classified by what they establish, not the number of components or
 processes they touch. Auxiliary files are not extra test cases.
 
+## Scripted setup
+
+Follow the [execution rule](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
+Runners supply repeatable fixture setup and cleanup. The WOW controls
+runner sets the existing MVDM_OBSERVER_PRIVATE_DESKTOP flag for its
+children and checks the button focus probe's private_desktop=1 marker.
+The probe owns the Win32 desktop handle. No foreground desktop switch
+or manual focus preparation is required.
+
 ## Coverage and environment reuse
 
 T492 S8 audits every current test family and its live callers. Preserve a

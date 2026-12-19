@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T508 evidence](evidence/t508-dword.md).
+
 [T507 evidence](evidence/t507-system.md).
 
 [T506 evidence](evidence/t506-layers.md).

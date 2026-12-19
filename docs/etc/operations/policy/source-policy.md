@@ -708,3 +708,11 @@ XP blobs and SoftPC working source remain read-only comparison inputs. Normal
 production contracts, not artificially invalid test inputs, decide necessity.
 No permission to alter original guest images or another session's changes is
 implied. Shared defect fixes remain separately evidenced.
+
+## T508 physical RAM DWORD access
+
+The owner approved matching the three same-page RAM hunks in SoftPC
+5fd3cba7a63d1518b58b416fb7259f650793445a, src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c,
+in the corresponding C2 translation unit. Keep the existing XP origin,
+fallback, wrap mask and NT memory provider. No build or test dependency
+on a sibling checkout. No other external changes are authorized here.

@@ -2,9 +2,19 @@
  * No replacement paging, TLB, physical memory or BIOS implementation. */
 #include <stdio.h>
 #include <stdint.h>
+#include <string.h>
 #include <windows.h>
 #include "non-mvdm/public/sdk/inc/nt_vdd.h"
 #include "ntvdm-exe/session/session.h"
+#include "compat/include/physical_mapping_host.h"
+#include "insignia.h"
+#include "sas.h"
+extern void c_sas_connect_memory(IU32, IU32, SAS_MEM_TYPE);
+extern SAS_MEM_TYPE c_sas_memory_type(IU32);
+extern void c_sas_enable_20_bit_wrapping(void);
+extern uint8_t *c_GetPhyAdd(uint32_t);
+extern LONG VdmAddVirtualMemory(ULONG, ULONG, PULONG);
+extern LONG VdmRemoveVirtualMemory(ULONG);
 extern void sas_init(uint32_t), sas_term(void), c_cpu_init(void);
 extern void c_setPE(int), c_setPG(int), c_setVM(int), c_setCPL(uint32_t), c_setCR3(uint32_t);
 extern void c_setGDT_BASE_LIMIT(uint32_t, unsigned short);
@@ -72,6 +82,66 @@ static void check_debug_context(void)
         !memcmp(output + 1, disabled, sizeof(disabled)), "debug-disable", 4, 0, 0);
 }
 
+static void physical_dwords(void)
+{
+    const uint32_t value = 0x4123abfe;
+    SAS_MEM_TYPE top = c_sas_memory_type(0xff000);
+    uint8_t *ram = c_GetPhyAdd(0);
+    ULONG base = 0;
+    unsigned i, j;
+    LONG status;
+    uint8_t *pages;
+    uint16_t vector0 = phy_r16(0);
+    uint8_t vectors[4], reset[2];
+    memcpy(vectors, ram + 0x80, 4);
+    memcpy(reset, ram + 0xffffe, 2);
+
+    c_sas_connect_memory(0xff000, 0xfffff, SAS_RAM);
+    c_sas_enable_20_bit_wrapping();
+    phy_w32(0x100080, value);
+    check(phy_r32(0x80) == value && phy_r32(0x100080) == value, "dword-a20-alias", 4, 0, 0);
+    phy_w32(0xffffe, value);
+    check(phy_r16(0xffffe) == 0xabfe && phy_r16(0) == 0x4123 &&
+        phy_r32(0xffffe) == value, "dword-a20-split", 4, 0, 0);
+    c_sas_disable_20_bit_wrapping();
+    memcpy(ram, &vector0, 2);
+    memcpy(ram + 0x80, vectors, 4);
+    memcpy(ram + 0xffffe, reset, 2);
+    c_sas_connect_memory(0xff000, 0xfffff, top);
+
+    phy_w32(0x17ffe, 0x66778899);
+    c_sas_connect_memory(0x18000, 0x18fff, SAS_ROM);
+    phy_w32(0x17ffe, value);
+    check(phy_r32(0x17ffe) == 0x6677abfe, "dword-ram-rom", 4, 0, 0);
+    memset(ram + 0x18010, 0x55, 4);
+    phy_w32(0x18010, value);
+    check(phy_r32(0x18010) == 0x55555555, "dword-rom", 4, 0, 0);
+    c_sas_connect_memory(0x18000, 0x18fff, SAS_RAM);
+
+    /* Reverse two mapped pages so a single host copy across the guest
+     * boundary cannot accidentally pass. Check the backing bytes too. */
+    pages = VirtualAlloc(NULL, 8192, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    check(pages != NULL, "dword-allocate", 4, 0, 0);
+    if (!pages) return;
+    status = VdmAddVirtualMemory((ULONG)(uintptr_t)pages, 8192, &base);
+    check(status == 0, "dword-map", 4, 0, 0);
+    if (!status) {
+        VdmSetPhysRecStructs((ULONG)(uintptr_t)(pages + 4096), base, 4096);
+        VdmSetPhysRecStructs((ULONG)(uintptr_t)pages, base + 4096, 4096);
+        for (i = 4089; i <= 4096; ++i) {
+            uint32_t v = value + i;
+            phy_w32(base + i, v);
+            for (j = 0; j < 4; ++j)
+                check(pages[(i + j) ^ 4096] == (uint8_t)(v >> (8 * j)), "dword-bytes", 4, 0, i);
+            pages[i ^ 4096] ^= 1;
+            check(phy_r32(base + i) == (v ^ 1), "dword-read", 4, 0, i);
+        }
+        VdmSetPhysRecStructs((ULONG)(uintptr_t)pages, base, 8192);
+        check(!VdmRemoveVirtualMemory(base), "dword-unmap", 4, 0, 0);
+    }
+    VirtualFree(pages, 0, MEM_RELEASE);
+}
+
 int main(void)
 {
     session owner;
@@ -82,6 +152,7 @@ int main(void)
     check(VdmMapFlat(0x400, 1, VDM_V86) == NULL, "before-init", 0, 0, 0);
     sas_init(0x200000);
     if (!mvdm_softpc_guest_memory_begin(&owner)) return 3;
+    physical_dwords();
     /* Real SAS physical reads: capacity is exclusive and A20 is enabled. */
     c_sas_disable_20_bit_wrapping();
     phy_w32(0x1ffffc, 0x12345678);

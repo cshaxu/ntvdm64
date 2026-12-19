@@ -30,6 +30,7 @@ const sources = ['src/wow32-dll', 'src/non-mvdm/windows/core/ntuser', 'src/compa
     'test/non-mvdm/windows/core/ntuser',
     'test/non-mvdm/base/ntos/ex',
     'test/integration/wow-controls', 'test/integration/observation/wow_class_address_owner_probe.c',
+    'test/integration/observation/wow_button_focus_service_probe.c',
     'test/integration/observation/wow_style_notification_probe.c',
     'test/integration/observation/wow_cpd_class_normalization_probe.c',
     'test/support/wow_window_access_unreached.h', 'test/support/wow_control_entry_fixture_provider.h', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];
@@ -76,12 +77,15 @@ try {
         'wow_task_profile_fixture', 'wow_task_profile_existing_fixture', 'wow_edit_allocation_fixture', 'wow_edit_conversion_fixture',
         'wow_def_window_bits_fixture', 'wow_original_dde_free_fixture'
     ];
+    const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
     for (const name of cases) {
         const binary = path.join(defaultCache, 'bin', name + '.exe');
         const observed = await runOwned(binary, [], {
-            cwd: defaultCache, stdout: report(name + '.stdout.log'), stderr: report(name + '.stderr.log'), timeout: 30000,
+            env, cwd: defaultCache, stdout: report(name + '.stdout.log'), stderr: report(name + '.stderr.log'), timeout: 30000,
             onSpawn: pid => console.log(name + ' PID=' + pid + ' timeout_seconds=30')
         });
+        if (name === 'wow_button_focus_service_probe' && observed.exit === 0)
+            assert.match(fs.readFileSync(report(name + '.stdout.log'), 'utf8'), /^private_desktop=1$/m);
         results.push({ name, pid: observed.pid, exit: observed.exit, started: observed.started, sha256: hashFile(binary) });
         console.log(name + ' exit=' + observed.exit);
     }
