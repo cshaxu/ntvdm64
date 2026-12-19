@@ -122,16 +122,11 @@ DECLARE_KHANDLE(HIMC);
 /*
  * These types are needed before they are fully defined.
  */
-typedef struct tagWINDOWSTATION     * KPTR_MODIFIER PWINDOWSTATION;
-typedef struct _LOCKRECORD          * KPTR_MODIFIER PLR;
 typedef struct _TL                  * KPTR_MODIFIER PTL;
 typedef struct tagDESKTOP           * KPTR_MODIFIER PDESKTOP;
 typedef struct tagTDB               * KPTR_MODIFIER PTDB;
-typedef struct tagSVR_INSTANCE_INFO * PSVR_INSTANCE_INFO;
-typedef struct _MOVESIZEDATA        * PMOVESIZEDATA;
 typedef struct tagCURSOR            * KPTR_MODIFIER PCURSOR;
 typedef struct tagPOPUPMENU         * KPTR_MODIFIER PPOPUPMENU;
-typedef struct tagQMSG              * KPTR_MODIFIER PQMSG;
 typedef struct tagWND               * KPTR_MODIFIER PWND;
 typedef struct _ETHREAD             * PETHREAD;
 typedef struct tagDESKTOPINFO       * KPTR_MODIFIER PDESKTOPINFO;
@@ -143,7 +138,6 @@ typedef struct tagQ                 * KPTR_MODIFIER PQ;
 typedef struct tagTHREADINFO        * KPTR_MODIFIER PTHREADINFO;
 typedef struct tagPROCESSINFO       * KPTR_MODIFIER PPROCESSINFO;
 typedef struct tagWOWTHREADINFO     * PWOWTHREADINFO;
-typedef struct tagTERMINAL          * PTERMINAL;
 typedef struct _CLIENTINFO          * PCLIENTINFO;
 typedef struct tagMENU              * KPTR_MODIFIER PMENU;
 typedef struct tagHOOK              * KPTR_MODIFIER PHOOK;
@@ -680,7 +674,6 @@ typedef struct tagEVENT_PACKET {
 typedef LRESULT (APIENTRY * WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 typedef LRESULT (APIENTRY * WNDPROC_PWNDEX)(PWND, UINT, WPARAM, LPARAM, ULONG_PTR);
 typedef BOOL (APIENTRY * WNDENUMPROC_PWND)(PWND, LPARAM);
-typedef VOID (APIENTRY * TIMERPROC_PWND)(PWND, UINT, UINT_PTR, LPARAM);
 
 /*
  * Structure passed by client during process initialization that holds some

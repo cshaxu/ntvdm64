@@ -40,13 +40,6 @@ typedef VOID (*PFREE_FUNCTION)(PVOID Buffer);
 #define DOSDEVICE_DRIVE_CDROM 5
 #define DOSDEVICE_DRIVE_RAMDISK 6
 #include "wow_user_declarations.h"
-/* Finite original ntdef/ntexapi/ntnls declarations absent from the public
- * Win32 headers. Private NLS/process information is exposed only as opaque
- * pointers; fixed-width strings retain the original ABI layout. */
-typedef ULONG CLONG;
-
-
-
 /* Original ke.h:318-326 selected x86/x64 declaration and w32p.h:47-54.
  * Declaration-only prefix; no kernel table, ETHREAD access or provider. */
 typedef struct _ETHREAD *PETHREAD;
@@ -68,15 +61,6 @@ typedef struct _W32THREAD {
 /* Original ntddk.h:77,12498-12520; pointer-only object dependencies. */
 typedef struct _EPROCESS *PEPROCESS;
 
-/* Original public/ifskit/inc/ntifs.h:1410-1417; declaration only. */
-typedef struct _SECURITY_CLIENT_CONTEXT {
-    SECURITY_QUALITY_OF_SERVICE SecurityQos;
-    PACCESS_TOKEN ClientToken;
-    BOOLEAN DirectlyAccessClientToken;
-    BOOLEAN DirectAccessEffectiveOnly;
-    BOOLEAN ServerIsRemote;
-    TOKEN_CONTROL ClientTokenControl;
-    } SECURITY_CLIENT_CONTEXT, *PSECURITY_CLIENT_CONTEXT;
 /* Original event tag is pointer-only here;its kernel body is not imported. */
 typedef struct _KEVENT *PKEVENT;
 

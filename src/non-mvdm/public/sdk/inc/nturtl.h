@@ -241,26 +241,7 @@ RtlReAllocateHeap(
     IN SIZE_T Size
     );
 
-NTSYSAPI
-ULONG
-NTAPI
-RtlCreateTagHeap(
-    IN PVOID HeapHandle,
-    IN ULONG Flags,
-    IN PWSTR TagPrefix OPTIONAL,
-    IN PWSTR TagNames
-    );
-
 #define RTL_HEAP_MAKE_TAG HEAP_MAKE_TAG_FLAGS
-
-NTSYSAPI
-BOOLEAN
-NTAPI
-RtlValidateHeap(
-    IN PVOID HeapHandle,
-    IN ULONG Flags,
-    IN PVOID BaseAddress
-    );
 
 //
 //  Activation context management functions

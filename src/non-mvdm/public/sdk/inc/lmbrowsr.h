@@ -40,21 +40,6 @@ extern "C" {
 // Function Prototypes - BROWSER
 //
 
-NET_API_STATUS NET_API_FUNCTION
-I_BrowserServerEnum (
-    IN  LPCWSTR     servername OPTIONAL,
-    IN  LPCWSTR     transport OPTIONAL,
-    IN  LPCWSTR     clientname OPTIONAL,
-    IN  DWORD       level,
-    OUT LPBYTE      *bufptr,
-    IN  DWORD       prefmaxlen,
-    OUT LPDWORD     entriesread,
-    OUT LPDWORD     totalentries,
-    IN  DWORD       servertype,
-    IN  LPCWSTR     domain OPTIONAL,
-    IN OUT LPDWORD  resume_handle OPTIONAL
-    );
-
 WORD
 I_BrowserServerEnumForXactsrv(
     IN LPCWSTR TransportName OPTIONAL,

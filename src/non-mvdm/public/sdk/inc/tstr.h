@@ -92,8 +92,6 @@ Revision History:
 #define STRCPY(dest, src)   (LPTSTR)MAKE_STR_FUNCTION(wcscpy)((dest), (src))
 // STRLEN: Get character count of s.
 #define STRLEN(s)           (DWORD)MAKE_STR_FUNCTION(wcslen)(s)
-#define STRNCPY(dest, src, n) \
-            (LPTSTR)MAKE_STR_FUNCTION(wcsncpy)((dest), (src), (n))
 
 // these don't have formal parameters because we want to take the address of
 // the mapped function in certain cases.  Modify as appropriate.
@@ -123,8 +121,6 @@ Revision History:
 // STRLEN: Get character count of s.
 #define STRLEN(s)           (DWORD)MAKE_STR_FUNCTION(strlen)(s)
 #define STRCPY(dest, src)   (LPTSTR)MAKE_STR_FUNCTION(strcpy)((dest), (src))
-#define STRNCPY(dest, src, n) \
-            (LPTSTR)MAKE_STR_FUNCTION(strncpy)((dest), (src), (n))
 #define STRCHR(s1, c)       (LPTSTR)MAKE_STR_FUNCTION(strchr)((s1), (c))
 
 // these don't have formal parameters because we want to take the address of

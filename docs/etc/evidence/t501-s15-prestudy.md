@@ -457,3 +457,53 @@ Large from C1 t501s20a passed 607 unit runs and 43 gates,
 including Console-17 and Window-17. Dual publication verified.
 Product / addons / stage / publish / test in seconds: 304s / 26s / 8s / 6s / 667s.
 Package manifest SHA256 5ea2a6d65ca128382a3e50a06b4275cde01256a53b1240bdd5d088a448cb7ba9.
+
+### Final pass and reconciliation
+
+The first S20 scan identified 95 header lines across both trees. Remove
+71 C1 and 11 B lines of declarations plus attached comments and obsolete
+includes. Use SDK kbd.h alone. Keep DDE_DATA packing. Final graph20b
+replayed the S13 scan over 3474 external inputs, 7177 nodes and 12888
+tags. Of the 13 header lines still flagged, nine are compile-time size
+checks and four implement the SDK aliases for GetMessage and EnumProps
+(wumsg.c and wuser.c). The registry locked names are token-pasted.
+The five clmsg macros select message generation. No further independent
+cut established by this scan. This does not prove global minimality.
+
+B 411 / 39727 / 1729543 to 411 / 39708 / 1728620. C1 198 / 54811 /
+1780837 to 197 / 54601 / 1773477. C1 m20b remains 208 / 993. Against
+S13 that is four fewer points and four fewer lines. C2 2707 / 7123
+and all 1746 guest files unchanged. The following ledger uses physical
+lines, not a prediction of how many more may be removable.
+
+| Family | Baseline | Final | Reduction |
+|---|---:|---:|---:|
+| C1 public |16837|10454|6383|
+| C1 other USER headers |9286|6074|3212|
+| Edit |13971|13927|44|
+| Dialog |5884|5516|368|
+| B WOW objects |11536|11348|188|
+| C1 other USER |8741|8537|204|
+| C1 ds |5108|4111|997|
+| B other |27741|26225|1516|
+| C1 remainder |8228|8117|111|
+| Total |107332|94309|13023|
+
+Physical reduction 12.13 percent, 40643 short of 53666 remaining.
+Approximate net without comment and empty lines is 5390, of which 996
+are carriers. Even crediting these yields a gap of 48276. No credit
+for formatting, relocation, outer deletions or test code. NTVWM uses
+another call at equal cost, WOW32 lost two declarations, the build
+bindings shrank. No second editing engine, private USER clone, alternate
+VDM broker or generated replacement. Removing all remaining Edit,
+dialog and WOW object rows would still miss the physical target and
+would break the observed contracts. Retain those owners until an actual
+equivalent passes writable guest storage, undo, mnemonic, generation
+and nested callback checks. Continue with the performance queue under
+the owner's delegated closure instruction, recording the missed stretch
+target explicitly.
+
+Large from B t501s20b passed 826 unit runs and 44 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 300s / 25s / 8s / 5s / 706s.
+Package manifest SHA256 fee7ff0139bac7e1841e94fd72ee5cd13af49ccd0ee434c03ac89a3762d6fd3d.

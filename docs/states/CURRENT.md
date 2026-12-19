@@ -15,7 +15,7 @@
 | Objective | Simplify historical services and reconcile cumulative costs. |
 | Non-goals | No C2, ABI or coverage change. |
 | Reference Baseline | 0159adbc3, S13 census. |
-| Files And ABI Surface | C1 RAP, public headers, service fixture and final ledger. |
+| Files And ABI Surface | B and C1 headers, RAP, service fixture and final ledger. |
 | Applicable Rules | XP subset, minimum host, layer selection and net costs. |
 | Verification | Profiles, ABI, mirrors, Large from B. |
 | Expected Markers | Live consumers, green gates and verified publication. |

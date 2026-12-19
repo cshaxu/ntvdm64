@@ -57,7 +57,6 @@ Revision History:
 
 // These can be in any order:
 
-#include <align.h>      // ROUND_UP_POINTER(), ALIGN_WCHAR.
 #include <lmapibuf.h>   // NetApiBufferFree().
 #include <ntrtl.h>      // RtlUnicodeStringToOemString(), etc.
 #include <string.h>     // strlen().

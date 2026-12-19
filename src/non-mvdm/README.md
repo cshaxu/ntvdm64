@@ -68,7 +68,7 @@ keep the native resource lifetime in compat. WOW32 uses the control
 brush implementation directly. No new USER export is required.
 
 T501 S12 uses the Windows SDK for standard driver, USER, WOW and
-network types. Keep the private CLIENTKEYBOARDTYPE layout, XP VDD
+network types. S20 removed the last unused XP keyboard type. Keep XP VDD
 stdcall and CCPU memory service declarations and XP version resources. Compat now converts
 clipboard descriptors using Win32 global memory and project WOW locks.
 

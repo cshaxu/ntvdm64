@@ -62,29 +62,9 @@ Revision History:
 #define ROUND_UP_COUNT(Count,Pow2) \
         ( ((Count)+(Pow2)-1) & (~(((LONG)(Pow2))-1)) )
 
-// LPVOID
-// ROUND_UP_POINTER(
-//     IN LPVOID Ptr,
-//     IN DWORD Pow2
-//     );
-
-// If Ptr is not already aligned, then round it up until it is.
-#define ROUND_UP_POINTER(Ptr,Pow2) \
-        ( (LPVOID) ( (((ULONG_PTR)(Ptr))+(Pow2)-1) & (~(((LONG)(Pow2))-1)) ) )
-
-// Usage: myPtr = ROUND_UP_POINTER( unalignedPtr, ALIGN_LPVOID )
-
 #define ALIGN_DWORD             sizeof(DWORD)
-#define ALIGN_WCHAR             sizeof(WCHAR)
-
-//
-// For now, use a hardcoded constant. however, this should be visited again
-// and maybe changed to sizeof(QUAD).
-//
 
 #if defined(_X86_)
-
-#define ALIGN_WORST             8
 
 #else  // none of the above
 

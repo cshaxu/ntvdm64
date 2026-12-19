@@ -58,7 +58,6 @@ Revision History:
 
 // These may be included in any order:
 
-#include <align.h>      // ROUND_UP_POINTER(), ALIGN_WORST.
 #include <netlib.h>     // My prototypes, NetpMoveMemory().
 
 
