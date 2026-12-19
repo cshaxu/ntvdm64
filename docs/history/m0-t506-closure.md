@@ -1,13 +1,19 @@
-# A–F layer quality and architecture optimization
+# M0 T506 closure
 
-Queued by owner direction. Only [Current](../states/CURRENT.md) admits work.
+[Results and decisions](../etc/evidence/t506-layers.md), 9780bbe45, Large t506p2a.
+Package BF6F9A15-EA62-47D2-8A70-E688DB0A1948. Reconciled shared ownership and production dependency boundaries.
+
+## Historical plan
+
+
+
 Revisit the [prior horizontal review](../history/m0-t497-closure.md) after the
 component repairs. Use the [current architecture](../rules/ARCHITECTURE.md)
 and [source layout](../design/CODING.md) to refresh the inventory at admission.
 Review interactions across owners, including code compiled into another
 component. The whole-system candidate retains end-to-end workload acceptance.
 
-## Trace from products to providers
+### Trace from products to providers
 
 Build a dependency map from source calls, direct and transitive includes,
 forced headers, generated prerequisites, link inputs, registrations, public
@@ -25,7 +31,7 @@ runtime edges. Check both directions of every boundary after a repair.
 | B Compat | Keep necessary XP to modern Windows conversions and binding lifetimes here. Remove pass-through or repeated adaptations. Check typed callbacks and prevent upward dependencies. |
 | A Libraries | Recheck shared primitives, ownership and duplicate OS work across all consumers. Respect lib-nxvm protections and verify independent library builds. |
 
-## Rules and acceptance
+### Rules and acceptance
 
 Allow direct use of a permitted inner owner. Do not force calls through every
 intermediate layer. Keep distinct peers independent and apply the original

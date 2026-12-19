@@ -2,30 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T506 S1** - Layer quality and architecture.
+**Active: M0 T507 S1** - Whole-system architecture and performance.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T506 S1, Ordinary. |
+| Identifier Mode | M0 T507 S1, Ordinary. |
 | Admission And Approval | Owner delegated continuous execution, review and delivery. |
-| Candidate Proposal | [Plan](../proposals/proposal-layer-quality-architecture-001.md). |
+| Candidate Proposal | [Plan](../proposals/proposal-whole-system-architecture-performance-001.md). |
 | Original Owner Request | Complete the queue while retaining all supported functions and mirror closure. |
-| Objective | Trace actual A-F owners and eliminate unnecessary dependency edges and duplicated work. |
+| Objective | Measure supported end-to-end workloads, repair confirmed lifecycle and performance issues and verify changes. |
 | Non-goals | No growth in host mirror differences, new interfaces for tests or displaced costs. |
-| Reference Baseline | e5c32433d, t505p2a. |
-| Files And ABI Surface | Shared providers, headers, generated inputs, bindings, layer consumers and tests. Preserve public contracts. |
+| Reference Baseline | 9780bbe45, t506p2a. |
+| Files And ABI Surface | System workflows, all layers, delivery and test cost, shared component contracts. Preserve public contracts. |
 | Applicable Rules | Protected source approval, source policy, layered delivery, seven quality criteria. |
 | Verification | Targeted permanent regressions and applicable Large with release hash checks. |
 | Expected Markers | Preserved behavior with independent acceptance checks for repairs. |
 | Asset Needs | Existing approved sources and staged copies for integration. |
-| Reporting Requirements | Dependency map, before and after costs, affected users and ABI evidence. |
+| Reporting Requirements | Workload matrix, timing, resource and failure evidence, architectural disposition. |
 | Stop Conditions | Reject regressions, displaced edits or unauthorized changes. |
 | Exit Criteria | Reviewed evidence, repaired findings and verified delivery. |
 | Similar-Issue Sweep | Adjacent providers and consumers, lifetime, failure and test paths. |
 
-[T506 evidence](../etc/evidence/t506-layers.md).
+## T506 Closure Record
+
+[Closure](../history/m0-t506-closure.md).
 
 ## T505 Closure Record
 
@@ -171,6 +173,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol68, CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
+BF6F9A15-EA62-47D2-8A70-E688DB0A1948 ([T506 closure](../history/m0-t506-closure.md)).
+Previous T505 package was
 18D0D720-963B-4280-A2C0-DB648DEA86E0 ([T505 closure](../history/m0-t505-closure.md)).
 Previous T504 package was
 0D1B2A9C-B205-41FA-B650-7D063C9DB5A3 ([T504 closure](../history/m0-t504-closure.md)).

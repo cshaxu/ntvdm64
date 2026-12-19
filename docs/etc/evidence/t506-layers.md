@@ -1,6 +1,6 @@
 # T506 layer and architecture review
 
-[Scope](../../proposals/proposal-layer-quality-architecture-001.md).
+[Scope](../../history/m0-t506-closure.md#historical-plan).
 Starting revision 869d66b32 and [component results](t505-components.md).
 The three P1 edits stay at their existing owners. No change in protocol,
 image dependencies, waits on service completion, guest, SDK ownership,
