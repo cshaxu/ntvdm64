@@ -1,17 +1,16 @@
+add_library(compat-text-frame-input OBJECT "${CMAKE_SOURCE_DIR}/src/compat/native_console_text_frame.c")
+target_include_directories(compat-text-frame-input PUBLIC "${CMAKE_SOURCE_DIR}/src")
+target_compile_options(compat-text-frame-input PUBLIC /W4 /WX)
+target_compile_features(compat-text-frame-input PUBLIC c_std_11)
+
 add_executable(mvdm-vm-text-test vm_text_test.c
   "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_text.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/native_console_text_frame.c"
   "${CMAKE_SOURCE_DIR}/src/compat/console_video_buffer.c")
-target_include_directories(mvdm-vm-text-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
-target_compile_options(mvdm-vm-text-test PRIVATE /W4 /WX)
-target_compile_features(mvdm-vm-text-test PRIVATE c_std_11)
+target_link_libraries(mvdm-vm-text-test PRIVATE compat-text-frame-input)
 add_test(NAME mvdm-vm-text COMMAND mvdm-vm-text-test)
 
-add_executable(compat-native-console-text-frame-test native_console_text_frame_test.c
-  "${CMAKE_SOURCE_DIR}/src/compat/native_console_text_frame.c")
-target_include_directories(compat-native-console-text-frame-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
-target_compile_options(compat-native-console-text-frame-test PRIVATE /W4 /WX)
-target_compile_features(compat-native-console-text-frame-test PRIVATE c_std_11)
+add_executable(compat-native-console-text-frame-test native_console_text_frame_test.c)
+target_link_libraries(compat-native-console-text-frame-test PRIVATE compat-text-frame-input)
 add_test(NAME compat-native-console-text-frame COMMAND compat-native-console-text-frame-test)
 
 add_executable(compat-console-video-buffer-test console_video_buffer_test.c
