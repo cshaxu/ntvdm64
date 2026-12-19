@@ -2,31 +2,38 @@
 
 ## Current Work
 
-**Active: M0 T501 S11** — WOW text and controls.
+**Active: M0 T501 S12** — WOW clipboard OLE descriptors.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S11, Ordinary. |
-| Admission And Approval | Owner approved P2-P13, parallel implementation. |
+| Identifier Mode | M0 T501 S12, Ordinary. |
+| Admission And Approval | Owner accepted S11 and authorized S12 intake. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Remove proven cuts, verify remaining candidates. |
-| Objective | Use USER32 and CRT with minimal XP conversion. |
-| Non-goals | No guest edits or duplicate providers. |
-| Reference Baseline | 8738981f5, S10 below. |
-| Files And ABI Surface | WOW32 text, controls, Local16. |
-| Applicable Rules | T501, native first. |
-| Verification | Maps, guest probes, layer-aware Large. |
-| Expected Markers | P8-P13 review 13143 Edit lines at ebca764cc. |
-| Asset Needs | build/t501-s11-prestudy. |
+| Original Owner Request | Collect all pre-study results. |
+| Objective | Evaluate SDK conversion with project Win16 heap ownership. |
+| Non-goals | No C2 edits, S13 cuts or user clipboard writes. |
+| Reference Baseline | 7ac7afc1f. |
+| Files And ABI Surface | thoputil, wow32fn, private descriptor, WOW32 stdcall. |
+| Applicable Rules | T501 native first, size limits. |
+| Verification | Both profiles, guest and ownership probes, layered Large. |
+| Expected Markers | Both formats, flags 15, balanced locks, 32 exports. |
+| Asset Needs | build/t501-s12-prestudy. |
 | Reporting Requirements | XP diff and physical size. |
-| Stop Conditions | Guest mismatch or cost limit. |
-| Exit Criteria | Per-control decisions, interactions and Large. |
-| Similar-Issue Sweep | Edit, Button, ListBox, ComboBox. |
+| Stop Conditions | ABI, guest or cost mismatch. |
+| Exit Criteria | Real two-way conversion, rejection cleanup, dual release. |
+| Similar-Issue Sweep | DBCS, selector limits and delayed rendering. |
 
-P13 Large t501s11p13b from B passed 829 runs and 43 gates. Dual release verified. Awaiting acceptance.
-[S11 evidence](../etc/evidence/t501-s10.md#s11-text-and-controls).
+P1 review only. S10/S11 studies superseded by receipts. S12 inputs
+unchanged since 8738981f5 except WOW32 build graph. Requalify both
+profiles and CP936 first-NUL behavior. Rebase S13 after S12.
+
+## S11 Closure Record
+
+Owner accepted 7ac7afc1f. [Evidence, S11 text and controls](../etc/evidence/t501-s10.md).
+Large t501s11p13b passed 829 runs and 43 gates. Dual release verified.
+C1 187/1011, 245 files, 125398 lines, 3957655 bytes. C2 unchanged.
 
 ## S10 Closure Record
 
@@ -64,19 +71,11 @@ Large t501s5p6c passed 40 gates and 1102 runs. Earlier Win95 timeout unexplained
 
 ## S4 Closure Record
 
-Owner accepted f0e5f6dd2. [RTL evidence](../etc/evidence/t501-s4.md). Large t501s4p6b passed
-40 gates and 1102 unit cases. Dual publication verified. C1 decreased
-to 189 points / 1111 lines (-1 / -1), 330 files (-4), 172710 text
-lines (-2872) and 5542749 bytes (-93821). C2 unchanged. No subsequent product changes.
+Owner accepted f0e5f6dd2. [Evidence](../etc/evidence/t501-s4.md). Large t501s4p6b passed 40 gates, 1102 cases. Dual release verified. C1 189/1111, 330/172710/5542749.
 
 ## S3 Closure Record
 
-Owner accepted [the connected XP subset](../etc/evidence/t501-s3.md).
-Delivery 5e6741ec9 is synchronized. Large t501s3p5c passed 40 gates
-and 1101 unit cases, including both CPU profiles. Both publications
-verified. C1 now has 190 points / 1112 lines (−171 / −291), 334 files
-(−11), 175582 text lines (−17975) and 5636570 bytes (−415060).
-C2 unchanged. This documentation-only closure reuses the same receipt.
+Owner accepted 5e6741ec9. [Evidence](../etc/evidence/t501-s3.md). Large t501s3p5c passed 40 gates, 1101 cases. Dual release verified. C1 190/1112, 334/175582/5636570.
 
 ## S2 Closure Record
 
