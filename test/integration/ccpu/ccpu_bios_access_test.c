@@ -24,6 +24,7 @@ extern void disk_io(void);
 extern void c_setAH(unsigned char), c_setDL(unsigned char);
 extern unsigned short c_getCX(void), c_getDX(void);
 extern unsigned char c_getAH(void);
+extern void phy_w16(uint32_t, uint16_t);
 extern void phy_w32(uint32_t, uint32_t);
 extern unsigned char phy_r8(uint32_t);
 extern unsigned short phy_r16(uint32_t);
@@ -101,12 +102,18 @@ static void physical_words(void)
     ram[0x81] = 0xe1;
     ram[0x82] = 0x7b;
     check(phy_r16(0x100081) == 0x7be1, "word-a20-alias", 2, 0, 0);
+    phy_w16(0x100081, 0x9245);
+    check(ram[0x81] == 0x45 && ram[0x82] == 0x92, "word-a20-store", 2, 0, 0);
     phy_w32(0x100080, value);
+    check(!memcmp(ram + 0x80, &value, 4), "dword-a20-store", 4, 0, 0);
     check(phy_r32(0x80) == value && phy_r32(0x100080) == value, "dword-a20-alias", 4, 0, 0);
     phy_w32(0xffffe, value);
     check(phy_r16(0xffffe) == 0xabfe && phy_r16(0) == 0x4123 &&
         phy_r32(0xffffe) == value, "dword-a20-split", 4, 0, 0);
     c_sas_disable_20_bit_wrapping();
+    phy_w16(0x100081, 0x1794);
+    check(!memcmp(ram + 0x80, &value, 4) && ram[0x100081] == 0x94 &&
+        ram[0x100082] == 0x17, "word-a20-distinct", 2, 0, 0);
     memcpy(ram, &vector0, 2);
     memcpy(ram + 0x80, vectors, 4);
     memcpy(ram + 0xffffe, reset, 2);
@@ -118,14 +125,22 @@ static void physical_words(void)
     check(phy_r32(0x17ffe) == 0x6677abfe, "dword-ram-rom", 4, 0, 0);
     check(phy_r16(0x17fff) == 0x77ab, "word-ram-rom", 2, 0, 0);
     memset(ram + 0x18010, 0x55, 4);
+    phy_w16(0x18011, 0x7865);
     phy_w32(0x18010, value);
     check(phy_r32(0x18010) == 0x55555555, "dword-rom", 4, 0, 0);
     check(phy_r16(0x18011) == 0x5555, "word-rom", 2, 0, 0);
+    c_sas_connect_memory(0x18000, 0x18fff, SAS_INACCESSIBLE);
+    phy_w16(0x18011, 0x7654);
+    phy_w32(0x18010, value);
+    check(phy_r16(0x18011) == 0xffff && phy_r32(0x18010) == 0xffffffff &&
+        phy_r32(0x17ffe) == 0xffffabfe, "inaccessible-read", 4, 0, 0);
+    check(!memcmp(ram + 0x18010, "UUUU", 4), "protected-bytes", 4, 0, 0);
     c_sas_connect_memory(0x18000, 0x18fff, SAS_RAM);
 
     /* Reverse two mapped pages so a single host copy across the guest
-     * boundary cannot accidentally pass. Check the backing bytes too. */
-    pages = VirtualAlloc(NULL, 8192, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+     * boundary cannot accidentally pass. Keep a third, unmapped host
+     * page behind the first guest page to catch a misplaced write. */
+    pages = VirtualAlloc(NULL, 12288, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     check(pages != NULL, "dword-allocate", 4, 0, 0);
     if (!pages) return;
     status = VdmAddVirtualMemory((ULONG)(uintptr_t)pages, 8192, &base);
@@ -135,12 +150,19 @@ static void physical_words(void)
         VdmSetPhysRecStructs((ULONG)(uintptr_t)pages, base + 4096, 4096);
         for (i = 4089; i <= 4096; ++i) {
             uint32_t v = value + i;
+            memset(pages, 0x55, 12288);
             pages[i ^ 4096] = (uint8_t)v;
             pages[(i + 1) ^ 4096] = (uint8_t)(v >> 8);
             check(phy_r16(base + i) == (uint16_t)v, "word-read", 2, 0, i);
             pages[(i + 1) ^ 4096] ^= 1;
             check(phy_r16(base + i) == (uint16_t)(v ^ 0x100), "word-refresh", 2, 0, i);
+            phy_w16(base + i, 0x9234);
+            check(pages[i ^ 4096] == 0x34 && pages[(i + 1) ^ 4096] == 0x92 &&
+                pages[(i - 1) ^ 4096] == 0x55 && pages[(i + 2) ^ 4096] == 0x55 &&
+                pages[8192] == 0x55, "word-bytes", 2, 0, i);
             phy_w32(base + i, v);
+            check(pages[(i - 1) ^ 4096] == 0x55 && pages[(i + 4) ^ 4096] == 0x55 &&
+                pages[8192] == 0x55, "dword-neighbours", 4, 0, i);
             for (j = 0; j < 4; ++j)
                 check(pages[(i + j) ^ 4096] == (uint8_t)(v >> (8 * j)), "dword-bytes", 4, 0, i);
             pages[i ^ 4096] ^= 1;
@@ -172,6 +194,19 @@ int main(void)
     check(phy_r8(0x200000) == 0xfe, "physical-byte-outside", 1, 0, 0);
     check(phy_r32(0x1ffffe) == 0xfefe1234, "physical-dword-split", 4, 0, 0);
     check(phy_r16(0x1fffff) == 0xfefe, "physical-word-crosses-end", 2, 0, 0);
+    {
+        /* Model an odd SAS limit within the allocated final host page. */
+        uint8_t *tail = c_GetPhyAdd(0x1ffff8);
+        Length_of_M_area = 0x1ffffd;
+        memset(tail, 0x55, 8);
+        phy_w32(0x1ffff9, 0x12345678);
+        check(phy_r32(0x1ffff9) == 0x12345678 && phy_r16(0x1ffffb) == 0x1234,
+            "partial-last", 4, 0, 0);
+        phy_w16(0x1ffffc, 0xabcd);
+        check(phy_r16(0x1ffffc) == 0xfefe && phy_r32(0x1ffffa) == 0xfefe3456 &&
+            !memcmp(tail, "U\x78\x56\x34\x12UUU", 8), "partial-split", 4, 0, 0);
+        Length_of_M_area = 0x200000;
+    }
     /* Catch an old wrapped guard dereference, rather than killing the suite. */
     __try {
         check(phy_r8(0xffffffffu) == 0xfe, "physical-byte-overflow", 1, 0, 0);
@@ -182,6 +217,10 @@ int main(void)
     /* INT 13h AH=15 reads only a synthetic guest parameter block. */
     c_cpu_init(); c_setPG(0); c_setPE(0);
     check_debug_context();
+    c_sas_storedw(0x30001, 0x12345678);
+    c_sas_storew(0x30003, 0xabcd);
+    check(c_sas_w_at(0x30003) == 0xabcd && c_sas_dw_at(0x30001) == 0xabcd5678 &&
+        !memcmp(c_GetPhyAdd(0x30001), "\x78\x56\xcd\xab", 4), "unpaged-bytes", 4, 0, 0);
     phy_w32(0x104, 0x00008000); /* IVT 41 -> 0000:8000 */
     c_sas_storew(0x8000, 0x1235); c_sas_store(0x8002, 16);
     c_sas_store(0x800e, 63);
@@ -227,7 +266,7 @@ int main(void)
                 if (width == 1) c_sas_store(0x4000, 0x78);
                 else if (width == 2) c_sas_storew(0x4000, 0x5678);
                 else c_sas_storedw(0x4000, 0x12345678);
-                actual = phy_r32(0x30000);
+                memcpy(&actual, c_GetPhyAdd(0x30000), sizeof(actual));
                 check(actual == (allowed ? ((0xa1b2c3d4 & ~mask) | (0x12345678 & mask))
                     : 0xa1b2c3d4), "write", width, cpl, flags);
                 c_setPG(0);

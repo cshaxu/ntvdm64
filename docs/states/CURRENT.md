@@ -6,11 +6,17 @@
 
 ## T510 S3 Closure Record
 
+[P6 physical RAM](../etc/evidence/t510-s3.md#s3-p6-physical-ram).
+From C2 Large t510s3xor passed 548 unit cases and 43/43 gates on
+the first attempt. Both CPU profiles passed 234 BIOS access checks.
+Both destinations verified. C2 now 2718 points / 7170 lines.
+No B or C1 change and no reduction credit. S4 remains planned.
+
 [Build and test efficiency](../etc/evidence/t510-s3.md#s3-final-delivery).
 All-layer Large t510s3i passed 893 unit cases and 44/44 gates on the
 first attempt. Both destinations verified. Tests took 562 s. Independent
 host execution and OLE setup were consolidated. Guest execution remains
-the longest lane. S2 accounting is unchanged. No deferred delivery.
+the longest lane. Through P5 the S2 counts were unchanged. No deferred delivery.
 [Planned work](../etc/operations/t510-reduction.md) awaits admission.
 
 ## S2 Closure Record

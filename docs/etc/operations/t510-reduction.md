@@ -135,5 +135,11 @@ build trees for dirty comparisons. Repeat noisy cases. Reject changes
 that only move time outside the measured interval. Validate the same
 layer, target set and test identities. Include standalone, parallel and
 failure paths. Finish with the applicable delivery and Full. Report
-end-to-end timings separately from local wins. S3 stays open pending
-implementation and verification.
+end-to-end timings separately from local wins. P5 concluded with t510s3i.
+
+### P6. Physical RAM
+
+The owner reopened S3 for the [same-page RAM change](../evidence/t510-s3.md#s3-p6-physical-ram).
+Use the existing physical address provider, both CPU profiles and full
+integration coverage. Record the C2 cost without reduction credit.
+The S4 through S10 sequence and S1 denominator remain unchanged.
