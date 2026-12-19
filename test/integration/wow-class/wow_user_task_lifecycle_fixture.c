@@ -369,9 +369,10 @@ static void verify_control_callouts(wow_user_runtime_thread *binding,
         CHECK(wow_native_RedrawWindow(child, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW));
         CHECK(control_paints > paints && binding->exclusive_held);
         texts = control_texts;
-        CHECK(wow_native_SetDlgItemTextW(parent, 17, L"\x4e00\x4e8c"));
+        CHECK(wow_native_SendMessageW(GetDlgItem(parent, 17), WM_SETTEXT,
+            0, (LPARAM)L"\x4e00\x4e8c"));
         CHECK(control_texts == texts + 1 && binding->exclusive_held);
-        CHECK(!wow_native_SetDlgItemTextW(parent, 18, L"missing"));
+        CHECK(!GetDlgItem(parent, 18));
         CHECK(control_texts == texts + 1 && binding->exclusive_held);
         CHECK(wow_native_SetWindowContextHelpId(child, 0x4473));
         CHECK(GetWindowContextHelpId(child) == 0x4473 && binding->exclusive_held);

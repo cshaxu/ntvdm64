@@ -292,43 +292,12 @@ TryNextOne:
 }
 
 /***************************************************************************\
-* GetNextDlgTabItem
+* _GetNextDlgTabItem
 *
 * History:
 * 19-Feb-1991 JimA      Added access check
 \***************************************************************************/
 
-
-FUNCLOG3(LOG_GENERAL, HWND, WINAPI, GetNextDlgTabItem, HWND, hwndDlg, HWND, hwnd, BOOL, fPrev)
-HWND WINAPI GetNextDlgTabItem(
-    HWND hwndDlg,
-    HWND hwnd,
-    BOOL fPrev)
-{
-
-    PWND pwnd;
-    PWND pwndDlg;
-    PWND pwndNext;
-
-    pwndDlg = ValidateHwnd(hwndDlg);
-
-    if (pwndDlg == NULL)
-        return NULL;
-
-    if (hwnd != (HWND)0) {
-        pwnd = ValidateHwnd(hwnd);
-
-        if (pwnd == NULL)
-            return NULL;
-
-    } else {
-        pwnd = (PWND)NULL;
-    }
-
-    pwndNext = _GetNextDlgTabItem(pwndDlg, pwnd, fPrev);
-
-    return (HW(pwndNext));
-}
 
 PWND _GetNextDlgTabItem(
     PWND pwndDlg,
@@ -389,39 +358,6 @@ AllOver:
 *
 \***************************************************************************/
 
-
-FUNCLOG3(LOG_GENERAL, HWND, DUMMYCALLINGTYPE, GetNextDlgGroupItem, HWND, hwndDlg, HWND, hwndCtl, BOOL, bPrevious)
-HWND GetNextDlgGroupItem(
-    HWND hwndDlg,
-    HWND hwndCtl,
-    BOOL bPrevious)
-{
-    PWND pwndDlg;
-    PWND pwndCtl;
-    PWND pwndNext;
-
-    pwndDlg = ValidateHwnd(hwndDlg);
-
-    if (pwndDlg == NULL)
-        return 0;
-
-
-    if (hwndCtl != (HWND)0) {
-        pwndCtl = ValidateHwnd(hwndCtl);
-
-        if (pwndCtl == NULL)
-            return 0;
-    } else {
-        pwndCtl = (PWND)NULL;
-    }
-
-    if (pwndCtl == pwndDlg)
-        pwndCtl = pwndDlg;
-
-    pwndNext = _GetNextDlgGroupItem(pwndDlg, pwndCtl, bPrevious);
-
-    return (HW(pwndNext));
-}
 
 PWND _GetNextDlgGroupItem(
     PWND pwndDlg,

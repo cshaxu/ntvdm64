@@ -7,8 +7,6 @@
 #include "wow_edit_entry_bindings.h"
 PWND _GetNextDlgTabItem(PWND, PWND, BOOL);
 PWND _GetNextDlgGroupItem(PWND, PWND, BOOL);
-HWND WINAPI wow_original_GetNextDlgTabItem(HWND, HWND, BOOL);
-HWND WINAPI wow_original_GetNextDlgGroupItem(HWND, HWND, BOOL);
 PWND _GetDlgItem(PWND, int);
 PWND _FindDlgItem(PWND, DWORD);
 VOID xxxCheckDefPushButton(PWND, HWND, HWND);
@@ -62,6 +60,31 @@ static void child(PWND node, PWND parent)
     node->style = WS_CHILD | WS_VISIBLE | WS_TABSTOP;
     node->spwndParent = parent;
 }
+/* The public Win16 thunks call USER32. Exercise its real HWND validation
+ * separately from the retained private WND navigation graph. */
+static void verify_user_navigation(void)
+{
+    HWND parent = CreateWindowExW(0, L"STATIC", NULL, WS_POPUP,
+        0, 0, 32, 32, NULL, NULL, NULL, NULL);
+    HWND item, stale;
+    CHECK(parent != NULL);
+    if (!parent) return;
+    item = CreateWindowExW(0, L"BUTTON", NULL, WS_CHILD | WS_VISIBLE | WS_TABSTOP,
+        0, 0, 8, 8, parent, NULL, NULL, NULL);
+    stale = CreateWindowExW(0, L"STATIC", NULL, WS_CHILD,
+        0, 0, 8, 8, parent, NULL, NULL, NULL);
+    CHECK(item && stale);
+    if (item && stale) {
+        CHECK(DestroyWindow(stale));
+        CHECK(GetNextDlgTabItem(parent, NULL, FALSE) == item);
+        CHECK(!GetNextDlgTabItem(stale, item, FALSE));
+        CHECK(!GetNextDlgTabItem(parent, stale, FALSE));
+        CHECK(!GetNextDlgGroupItem(stale, item, FALSE));
+        CHECK(!GetNextDlgGroupItem(parent, stale, FALSE));
+    }
+    CHECK(DestroyWindow(parent));
+}
+
 static void verify_dialog_controls(void)
 {
     PWND nodes[] = {&root, &first, &container, &nested, &last};
@@ -85,12 +108,8 @@ static void verify_dialog_controls(void)
     CHECK(_GetDlgItem(&root, 3) == NULL);
     CHECK(_FindDlgItem(&root, 3) == NULL); /* Pre-4.0 direct-child contract. */
     SetWF(&root, WFWIN40COMPAT);
-    CHECK(wow_original_GetNextDlgTabItem(root.head.h, first.head.h, FALSE) == nested.head.h);
-    CHECK(wow_original_GetNextDlgTabItem(root.head.h, NULL, FALSE) == first.head.h);
-    CHECK(wow_original_GetNextDlgTabItem((HWND)99, first.head.h, FALSE) == NULL);
-    CHECK(wow_original_GetNextDlgTabItem(root.head.h, (HWND)99, FALSE) == NULL);
-    CHECK(wow_original_GetNextDlgGroupItem((HWND)99, first.head.h, FALSE) == NULL);
-    CHECK(wow_original_GetNextDlgGroupItem(root.head.h, (HWND)99, FALSE) == NULL);
+    CHECK(_GetNextDlgTabItem(&root, &first, FALSE) == &nested);
+    CHECK(_GetNextDlgTabItem(&root, NULL, FALSE) == &first);
     CHECK(_FindDlgItem(&root, 3) == &nested);
     CHECK(_FindDlgItem(&root, 999) == NULL);
     /* Production withdrawal keeps pinned WND storage and desktop parent,
@@ -190,6 +209,7 @@ int __cdecl main(void)
      * spinning or returning a fabricated fallback HWND. */
     first.style &= ~WS_TABSTOP; last.style &= ~WS_TABSTOP;
     CHECK(_GetNextDlgTabItem(&root, NULL, FALSE) == &first);
+    verify_user_navigation();
     verify_dialog_controls();
     verify_dialog_groups();
     client.dwCompatFlags = 0;

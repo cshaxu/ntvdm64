@@ -94,7 +94,6 @@ BOOL WINAPI wow_native_CallMsgFilterA(LPMSG message, int code);
 BOOL WINAPI wow_native_CallMsgFilterW(LPMSG message, int code);
 int WINAPI wow_native_GetWindowTextLengthA(HWND w);
 BOOL WINAPI wow_native_SetWindowTextA(HWND w, LPCSTR text);
-BOOL WINAPI wow_native_SetDlgItemTextW(HWND w, int id, LPCWSTR text);
 LRESULT WINAPI wow_native_SendMessageA(HWND w, UINT message, WPARAM wp, LPARAM lp);
 LRESULT WINAPI wow_native_SendMessageW(HWND w, UINT message, WPARAM wp, LPARAM lp);
 LRESULT WINAPI wow_native_SendMessageTimeoutA(HWND w, UINT message, WPARAM wp, LPARAM lp, UINT flags, UINT timeout, PDWORD_PTR value);
@@ -196,7 +195,6 @@ int WINAPI wow_native_EnumPropsA(HWND, PROPENUMPROCA);
 #define CallMsgFilterW wow_native_CallMsgFilterW
 #define GetWindowTextLengthA wow_native_GetWindowTextLengthA
 #define SetWindowTextA wow_native_SetWindowTextA
-#define SetDlgItemTextW wow_native_SetDlgItemTextW
 #define SendMessageA wow_native_SendMessageA
 #define SendMessageW wow_native_SendMessageW
 #define SendMessageTimeoutA wow_native_SendMessageTimeoutA

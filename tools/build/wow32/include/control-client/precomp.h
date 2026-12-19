@@ -251,29 +251,6 @@ int WINAPI wow_original_DialogBoxIndirectParamAorW(HINSTANCE, LPCDLGTEMPLATEW,
     HWND, DLGPROC, LPARAM, UINT);
 INT_PTR WINAPI InternalDialogBox(HANDLE, LPDLGTEMPLATE, HWND, DLGPROC, LPARAM, UINT);
 #endif
-#ifdef WOW_ORIGINAL_DIALOG_DEFAULT
-/* Retain original helper bodies without defining SDK dllimport symbols. */
-#undef GetDlgCtrlID
-#undef SetDlgItemInt
-#undef CheckDlgButton
-#undef GetDlgItemInt
-#undef CheckRadioButton
-#undef IsDlgButtonChecked
-#define GetDlgCtrlID wow_original_GetDlgCtrlID
-#define SetDlgItemInt wow_original_SetDlgItemInt
-#define CheckDlgButton wow_original_CheckDlgButton
-#define GetDlgItemInt wow_original_GetDlgItemInt
-#define CheckRadioButton wow_original_CheckRadioButton
-#define IsDlgButtonChecked wow_original_IsDlgButtonChecked
-/* Keep original public-shaped bodies distinct from both SDK imports and
- * the adapter that selects recovered versus untouched native dialogs. */
-#undef DefDlgProcA
-#undef DefDlgProcW
-#define DefDlgProcA wow_original_DefDlgProcA
-#define DefDlgProcW wow_original_DefDlgProcW
-LONG WINAPI wow_original_DefDlgProcA(HWND, UINT, WPARAM, LPARAM);
-LONG WINAPI wow_original_DefDlgProcW(HWND, UINT, WPARAM, LPARAM);
-#endif
 #ifdef WOW_ORIGINAL_DIALOG_END
 /* Compile the original implementation under its private body name. Calls
  * from other units must still enter wow_user_end_dialog's ownership scope. */
@@ -295,18 +272,10 @@ BOOL WINAPI wow_original_EndDialog(HWND, INT_PTR);
 BOOL WINAPI wow_original_IsDialogMessageA(HWND, LPMSG);
 BOOL WINAPI wow_original_IsDialogMessageW(HWND, LPMSG);
 #endif
-/* Retain the original navigation wrappers under private body symbols. No
- * external USER32 route is redirected by these source-definition aliases. */
 #ifdef WOW_ORIGINAL_DIALOG_MANAGER
 /* The retained CLS identity is the registration's immutable native atom.
  * Its pre-XP field is atomClassName; no versioned-class namespace is exposed. */
 #define IS_BUTTON(pwnd) (gpsi->atomSysClass[ICLS_BUTTON] == (pwnd)->pcls->atomClassName)
-#undef GetNextDlgTabItem
-#undef GetNextDlgGroupItem
-#define GetNextDlgTabItem wow_original_GetNextDlgTabItem
-#define GetNextDlgGroupItem wow_original_GetNextDlgGroupItem
-HWND WINAPI wow_original_GetNextDlgTabItem(HWND, HWND, BOOL);
-HWND WINAPI wow_original_GetNextDlgGroupItem(HWND, HWND, BOOL);
 #endif
 BOOL RtlMBMessageWParamCharToWCS(DWORD, WPARAM *);
 PWND GetParentDialog(PWND);

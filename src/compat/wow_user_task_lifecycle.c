@@ -1565,8 +1565,6 @@ WOW_NATIVE_MAPPED_CALL(BOOL, DlgDirSelectExA, (HWND w, LPSTR text, int count, in
     (native, text, count, id), FALSE, FALSE, GetDlgItem(native, id))
 WOW_NATIVE_MAPPED_CALL(BOOL, DlgDirSelectComboBoxExA, (HWND w, LPSTR text, int count, int id),
     (native, text, count, id), FALSE, FALSE, GetDlgItem(native, id))
-WOW_NATIVE_MAPPED_CALL(BOOL, SetDlgItemTextW, (HWND w, int id, LPCWSTR text),
-    (native, id, text), FALSE, FALSE, GetDlgItem(native, id))
 #define WOW_NATIVE_MESSAGE(name, params, args) \
     WOW_NATIVE_CALL_AFTER(LRESULT, name, params, args, 0, w, \
         wow_user_native_call_result(&call, message, wp, lp, result))

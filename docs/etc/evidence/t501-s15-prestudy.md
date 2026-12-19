@@ -398,3 +398,25 @@ Large from B t501s18a passed 826 unit runs and 44 gates,
 including Console-17 and Window-17. Dual publication verified.
 Product / addons / stage / publish / test in seconds: 87s / 26s / 8s / 6s / 578s.
 Package manifest SHA256 48eb09aa94f8124f42eda4ca2b591ca6c5ef6a2a80082fb582f087e1056fa0bc.
+
+## S19 dialog entry ownership
+
+B 411 / 39731 / 1729804 to 411 / 39727 / 1729543. C1 201 / 57210 /
+1841310 to 201 / 56860 / 1833605. Total 96587, minimum gap 42921.
+Approximate noncomment cuts B 4 and C1 226. No new production provider.
+Census m19 XP C1 210 / 1001 to 211 / 1002 (one comment title for
+_GetNextDlgTabItem). C2 2707 / 7123 unchanged. Guest unchanged.
+
+USER32 already handles public item helpers, tab and group selection and
+DefDlgProc. Drop parallel aliases and exercise real HWND validation and
+private WND navigation separately. Send text through the retained native
+callout and check missing control IDs. Preserve TellWOWThehDlg ordering,
+DWL_DLGPROC, per-control guest parameters, DS_LOCALEDIT, modal error
+unwind, owner focus and fDisabled/fEnd. A wholesale IsDialogMessageW
+substitution produced two clicks instead of one on a unique mnemonic
+and one instead of zero on duplicates in the S11 investigation.
+
+Large from B t501s19a passed 826 unit runs and 44 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 69s / 25s / 9s / 5s / 604s.
+Package manifest SHA256 4262ecd818e955e50a15dbf365509048970e01b0c3b2e96fcee8f2b4b5a73ba6.

@@ -13,7 +13,6 @@
 #include "precomp.h"
 #pragma hdrstop
 
-BOOL ValidateCallback(HANDLE h);
 
 CONST WCHAR szEDITCLASS[] = TEXT("Edit");
 
