@@ -148,6 +148,7 @@ int main(void)
     CHECK(batches==200 && reads==200 && peeks==200);
     printf("BATCH-MOUSE 1000 records / 200 reads; order, buttons, bounds PASS\n");
     CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT) && got==0);
+    CHECK(peeks==201 && reads==200);
     reset(1000);
     for(i=0;i<queued;++i) {
         console_mouse_input mouse={0};

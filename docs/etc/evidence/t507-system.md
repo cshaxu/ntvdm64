@@ -125,3 +125,195 @@ passed with 17234 ms milestone time. Under t507s1a the waits accounted
 for 2796 ms and the gate took 4820 ms plus 218 ms cleanup. The new
 assertions keep one small extra snapshot at a time. No test heap
 instrumentation. No product behavior or memory change claimed.
+
+Large from F t507s1a passed 104 unit runs and 43 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / stage / publish / test in seconds (addons reused) 19s / 8s / 6s / 582s.
+Package manifest SHA256 91facf8f21e2d1a131d0a1a6e352ddc161273efca7789f3dcef5a285b3f85fda.
+
+## Stage 2 workload review
+
+No production change accepted. Release A is t507s1a. Candidate B
+(t507s2a, private build, never published) replaces the extra remote
+PC input PEEK with a local check at NTCON. Feed echo abc7 and exit
+in 80x30 fixtures through the real launcher. ABBA orders on separate
+physical roots, same optimized release flags and observer per series.
+Require current prompt and echo acknowledgements, a separate abc7 line,
+exit 0 and clean retirement for each launch. Latency is observed text
+availability, including sampling and scheduling. Four-character burst
+is the space and abc, single is 7. Next prompt covers Enter and result.
+Exit tail starts with the exit echo. No pixel or physical keyboard
+claim. The resource run adds a 500 ms idle period and observes process
+identities independently, so do not combine its times with latency.
+Tiny samples, p95 equals maximum. Values are min / median / max.
+
+latency1 32 launches, observer SHA256 3A1D18CFFAFAC329B0C6C8598215546611A2DE6B509CFE96B1ABD0203199A687.
+
+| Group | n | firstConsolePromptMs | routeChangeMs | burst4Ms | singleMs | nextPromptMs | exitTailMs | run16Ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A-Console-CMD | 4 | 766/820.0/860 | 46/62.0/63 | 516/602.0/657 | 469/593.5/640 | 578/601.5/672 | 172/195.0/219 | 3781/4265.5/4297 |
+| A-Console-COMMAND | 4 | 766/851.5/1156 | 47/55.0/63 | 125/164.0/250 | 125/195.0/219 | 594/648.5/672 | 63/78.0/78 | 2453/2492.5/2734 |
+| A-Window-CMD | 4 | 812/867.0/922 | 78/94.0/94 | 172/195.5/234 | 172/187.5/203 | 172/203.0/219 | 187/195.0/204 | 2015/2211.0/2313 |
+| A-Window-COMMAND | 4 | 734/797.0/829 | 328/367.5/406 | 156/172.0/219 | 156/172.0/218 | 438/531.5/578 | 47/54.5/62 | 2313/2414.0/2563 |
+| B-Console-CMD | 4 | 812/836.0/922 | 47/54.5/63 | 594/640.5/688 | 640/656.5/703 | 563/633.0/782 | 187/195.5/204 | 4234/4289.0/4485 |
+| B-Console-COMMAND | 4 | 719/820.5/1188 | 46/47.0/78 | 125/195.5/390 | 125/195.5/297 | 578/641.0/687 | 62/70.5/78 | 2281/2500.0/3016 |
+| B-Window-CMD | 4 | 703/734.5/1046 | 78/101.5/110 | 172/195.5/219 | 187/195.0/312 | 188/188.0/219 | 188/211.0/266 | 1953/2211.0/2484 |
+| B-Window-COMMAND | 4 | 704/718.5/813 | 328/359.0/406 | 125/187.5/234 | 157/172.0/172 | 484/515.5/594 | 47/62.0/62 | 2329/2390.0/2500 |
+
+resources1 16 launches, observer SHA256 A6DC5AD62E75B2EECE22584A1E7445D526DEB5A681FF45F9D6803D42CE1BC1C3.
+
+| Group | n | workerIdleCpuMs | workerInputCpuMs | workerTotalCpuMs | workerPeakWSBytes | workerPeakCommitBytes | ntconIdleCpuMs | ntconInputCpuMs | ntconTotalCpuMs | ntconPeakWSBytes | ntconPeakCommitBytes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A-Console-CMD | 2 | 109.375/132.8125/156.25 | 140.625/164.0625/187.5 | 546.875/578.125/609.375 | 26722304/26722304.0/26722304 | 22781952/22784000.0/22786048 | 0/0.0/0 | 15.625/54.6875/93.75 | 140.625/164.0625/187.5 | 9015296/9023488.0/9031680 | 2977792/2981888.0/2985984 |
+| A-Console-COMMAND | 2 | 15.625/15.625/15.625 | 218.75/257.8125/296.875 | 578.125/640.625/703.125 | 13418496/15120384.0/16822272 | 31907840/31913984.0/31920128 | 0/0.0/0 | 0/7.8125/15.625 | 78.125/85.9375/93.75 | 14389248/14436352.0/14483456 | 8253440/8312832.0/8372224 |
+| A-Window-CMD | 2 | 62.5/93.75/125 | 62.5/78.125/93.75 | 343.75/359.375/375 | 26705920/26728448.0/26750976 | 22753280/22769664.0/22786048 | 187.5/218.75/250 | 31.25/46.875/62.5 | 375/437.5/500 | 36970496/36997120.0/37023744 | 9854976/9902080.0/9949184 |
+| A-Window-COMMAND | 2 | 31.25/31.25/31.25 | 343.75/382.8125/421.875 | 703.125/796.875/890.625 | 13586432/13649920.0/13713408 | 31997952/32008192.0/32018432 | 187.5/195.3125/203.125 | 31.25/39.0625/46.875 | 390.625/398.4375/406.25 | 36491264/36591616.0/36691968 | 9420800/9484288.0/9547776 |
+| B-Console-CMD | 2 | 31.25/54.6875/78.125 | 203.125/242.1875/281.25 | 484.375/515.625/546.875 | 26714112/26718208.0/26722304 | 22773760/22781952.0/22790144 | 0/0.0/0 | 46.875/54.6875/62.5 | 140.625/140.625/140.625 | 8937472/8962048.0/8986624 | 2895872/2930688.0/2965504 |
+| B-Console-COMMAND | 2 | 15.625/15.625/15.625 | 328.125/335.9375/343.75 | 687.5/726.5625/765.625 | 13533184/15202304.0/16871424 | 31899648/31934464.0/31969280 | 0/0.0/0 | 0/0.0/0 | 78.125/85.9375/93.75 | 14364672/14383104.0/14401536 | 8253440/8273920.0/8294400 |
+| B-Window-CMD | 2 | 46.875/54.6875/62.5 | 125/125.0/125 | 359.375/382.8125/406.25 | 26730496/26734592.0/26738688 | 22777856/22784000.0/22790144 | 203.125/210.9375/218.75 | 15.625/31.25/46.875 | 421.875/437.5/453.125 | 36814848/36947968.0/37081088 | 9932800/10012672.0/10092544 |
+| B-Window-COMMAND | 2 | 15.625/46.875/78.125 | 468.75/476.5625/484.375 | 765.625/851.5625/937.5 | 13578240/13592576.0/13606912 | 31866880/31909888.0/31952896 | 187.5/187.5/187.5 | 31.25/78.125/125 | 437.5/468.75/500 | 36741120/36771840.0/36802560 | 9527296/9654272.0/9781248 |
+
+The I/O path through nt_event.c, ntvdm_console_read_pc_input,
+ntvdm_console_read_input_tagged, ntcon_worker_exchange, frontend-base
+and NTCON console_channel.c uses returnable records. worker-base input
+watch handles notification separately. The native consumer delivers
+Console records to the hidden Console and samples it, it does not use
+the DOS five-record conversion. Both routes return frames through the
+frontend. Service authority and teardown stay as in stage 1.
+The slower native Console observation is present in A and B and
+does not identify which process accounts for the extra elapsed time.
+
+The measured reduction in exchanges did not deliver a consistent latency
+or CPU gain. All four burst medians increased. Native controls also
+varied. No causality claim. Reject the added complexity and extra
+empty-wake costs. Neither latency nor CPU figures support moving state
+between workers. No peak summation across processes.
+
+Candidate-only costs use T505 CC/depth/return or goto counts and PE file,
+text, rdata and data. Peak CC 179 to 180, touched production total
+including collect_console 235 to 238. No new heaps or threads. Private
+candidate results below precede the production trial.
+
+```text
+src/compat/console_compat.c -178
+ntvdm_console_read_pc_input (15, 4, 7) (12, 4, 5)
+src/compat/console_services.c 305
+ntvdm_console_read_input_tagged (31, 3, 3) (33, 4, 4)
+src/compat/include/conapi.h -10
+src/compat/include/console_input.h 400
+ntvdm_read_input_provider added (1, 1, 1)
+src/ntcon-exe/console_channel.c 296
+read_input (4, 2, 2) (6, 2, 3)
+src/ntcon-exe/console_frontend.c -46
+frontend_console_dispatch (179, 6, 8) (180, 6, 8)
+src/ntcon-exe/frontend_session.c -78
+test/integration/console-input-batch/console_input_batch_test.c 55
+main (84, 4, 1) (85, 4, 1)
+test/integration/console_input_contract_fixture.c 117
+test/integration/native-console/console_client_test.c 550
+main (251, 5, 4) (255, 5, 4)
+test/integration/ntcon/console_channel_lifetime_test.c 300
+Images 13 5843968 5843968
+ntcon.exe [425984, 195872, 210264, 7944] [425984, 195952, 210296, 7944]
+
+```
+
+## T507 candidate B, private study on 29bee1222
+
+Use nowait.diff. git apply --check succeeds. No tracked changes here. One existing READ instead of PEEK and READ for a nonempty PC input batch. No new opcode, IPC, object, cache, thread, change in wire layout or MVDM mirror. The existing internal tagged function's sixth argument now names a DWORD flag rather than a Boolean. Existing FALSE/TRUE values still designate consuming READ and explicit PEEK. The only new value on that local call is the existing CONSOLE_READ_NOWAIT (=2), not sent on the wire. PC input always asks for receipt storage. Shared static inline GetProcAddress resolution removes duplicate dynamic provider declarations, adds no exported API. The machine's SDK 22621 x86 Kernel32.lib had no import symbol for ReadConsoleInputExW.
+
+### Semantic review
+
+- Production src/mvdm-host/softpc.new/host/src/nt_event.c:420 calls the PC reader after WaitAny handling of suspension. Validate capacity and flags, leave queue untouched at zero mouse capacity, preserve one five-record batch and up to forty expanded transitions. Worker history appends zero records on an empty read, not one. nt_keyboard_history is reset by InitKeyHistory at startup and flush. Explicit PEEK callers remain non-consuming.
+- Local unbound NOWAIT uses ReadConsoleInputExW(...,2), never blocking ReadConsoleInputW after an observation that can go stale. Absent provider yields ERROR_CALL_NOT_IMPLEMENTED. Ordinary local blocking reads and explicit peeks keep their native APIs. A bare frontend dispatch with no owner->read_input or owner->enter uses the existing nonblocking provider for receipt-bearing READ as well. Zero-mode blocking native tests are unaffected.
+- Real frontend_io_channel has enter/leave and read_input. While holding the existing I/O lock, use frontend_session_read_owned(peek=TRUE,returnable=FALSE) for at most one visible record. Empty/failed observations leave live history and retirement markers alone. This deliberately reuses the simulated release logic for markers; a raw input_count check would be wrong. Only then reconcile the original live receipts once and consume. Actual output records, receipt reconciliation, PREPEND_KEYS and pending readiness reset remain with their original owners. No speculative input payload or lock is retained. The normal source-retirement PEEK may still temporarily clone ledgers as before.
+- VM frontend through mvdm_vm_executor.c registration, ntvdm-exe/softpc/mvdm_vm_io.c and compat/mvdm_vm_input.c:91 already consumes min(queued,capacity), with no OS input wait. Copied VM input and accepted prepends have zero receipts, mvdm_keyboard_history_live omits zeroes. Preserve rejection of live payload for this endpoint. Existing VM direct tests in mvdm_vm_executor_test.c. Not a real nested guest replay.
+- Failed final READ still reports the checked exchange/error path and terminal failure event once. The obsolete gap for detachment or a new input source between separate worker PEEK and READ goes away. A disconnect after frontend consumption before receipt delivery remains a terminal transport fault; no new exactly-once guarantee.
+- Wire v32, 112 + 120 + 60 = 292 bytes and one exchange, one ready acknowledgement and one direction lookup removed per nonempty PC batch. The controlled 1,000-input case saves 200 exchanges, 58,400 bytes. Empty readiness wakes still use one exchange and may now send the current live payload, 0 to 800 extra bytes and one bounded history scan. No end-to-end timing claim. No static code savings claimed; production 30 additions/18 deletions and test 22 additions/8 deletions. C1/C2 unchanged.
+
+### Cost by changed function
+
+cost.py counts physical lines and lexical if/case/for/while/do/?:/&&/|| tokens, comments/literals stripped. No callback added to the wire.
+
+| Source function | Lines | Tokens | Effect |
+| --- | --- | --- | --- |
+| ntvdm_console_read_pc_input | 47→43 | 14→11 | no remote duplicate probe |
+| ntvdm_read_input_provider | 0→4 | 0→0 | one static resolver shared by three sites |
+| ntvdm_console_read_input_tagged | 44→48 | 30→32 | native no-wait branch and unavailable API |
+| collect_console | 18→18 | 5→5 | uses the same provider |
+| read_input | 10→14 | 3→5 | guarded local one-record read before live folding |
+| frontend_console_dispatch | 434→433 | 178→179 | owner->enter absent no longer blocks receipt reads |
+
+### Private x86 verification
+
+MSVC compiled the changed units under this directory only. No production broker. Private desktop via Windows CreateDesktop. Existing credentials and global BaseSrv never used. Tests use controlled queue or isolated native consoles.
+
+- console-input-batch: absolute and relative 1,000 events, queue pressure, scanless expansion, key receipts and return PASS, 200 READ and 0 implicit PEEK, explicit PEEK still tested.
+- console-input-contract: local NOWAIT empty and existing native read PASS, exit 0.
+- console-channel-lifetime-test --private-desktop-full: exit 0, life.txt, 443→443 handles. Mode 1 round 0 now includes an empty READ omitting the live list before original receipt is returned and reread unchanged.
+- console-client-test --broken-pipe: final rebuilt fixture exit 0, client.log. Adds bare frontend, one sequence step for a nonempty batch, empty NOWAIT and disconnect. First mixed private link using existing worker test objects stopped at :382 before the read tests with a NULL mouse binding. Recompiling actual console_client.c and mvdm_softpc_mouse_context.c with the fixture resolved the mismatch. The identification of which old object caused it is unproven. No shared objects replaced. Require the normal layered build including all affected consumers after admission. Default idle-peer run not claimed.
+
+## T507 S1, phase 3 fixture reuse review
+
+Read-only inspection of checkout 6a0fe9f7f and existing builds. No product or fixture execution, no generated-tree edits. The earlier isolated observation belongs to build/t506-io-prestudy-b, not a delivery gate.
+
+### Confirmed cause of the private failure
+
+The old test-specific console_client.obj was indeed selected by the private linker. In build/t506-io-prestudy-b/link.py the alias substitution falls back to the existing worker object unless the corresponding private .c.obj exists. Only the changed files had initially been compiled. The command taken from build/.ninja/msvc-x86-release/worker/build.ninja uses obj/tests/console_client.obj, which is separate from obj/adapter-win32/console_client.obj used by the product. The fresh test saw a null owner.host_context.mouse and failed the service check at test/integration/native-console/console_client_test.c:381-382 before it exercised any READ.
+
+Actual COFF evidence from MSVC dumpbin /DISASM:NOBYTES on Dec 19, paths below relative to that worker cache. Hashes are SHA256 prefixes.
+
+| Input | Date | Digest | x86 offset |
+| --- | --- | --- | --- |
+| obj/tests/console_client.obj | Dec 15 | f21652d4e51c | writes mouse at session + 80h and console_client at +588h |
+| obj/adapter-win32/console_client.obj | Dec 19 | 346da9abc753 | +7Ch and +584h |
+| Private fresh console_client.c.obj | Dec 19 | fd605863693f | +7Ch and +584h |
+| obj/compat/mvdm_softpc_mouse_context.obj | Dec 16 | fb391d7ceb1f | reads context + 24h |
+| Private fresh mvdm_softpc_mouse_context.c.obj | Dec 19 | 7ef4f66443fe | reads context + 24h |
+
+Commit 7bd0e85fa (T500, Dec 16) removed a four-byte mvdm_command_guest_state pointer at src/compat/include/host_context.h:63. session.host_context starts at 58h in both writers. The stale writer and the fresh reader demonstrably disagree by four bytes. Rebuilding the reader did not change its access. No product layout change or extra runtime check is appropriate.
+
+### Real build ownership
+
+- tools/build/worker/units.cmake:560-569 creates the two test objects and links console-client-test.exe. tools/build/worker/targets.cmake:13-40 selects OBJECT libraries, and tools/build/ObjectAliases.cmake:12-51 batches aliases only by common consumers, copying only differing bytes. Here obj/tests/console_client_test.obj and obj/tests/console_client.obj share a single explicit Ninja output rule with both real CMake objects as prerequisites. Those two aliases each match their CMake objects. The product has its own source-profile alias. A stale optional target on disk is expected when nobody requested it.
+- Read the worker's binary .ninja_deps directly, without running Ninja. The old producer has 27 recorded headers including both session.h and host_context.h. The test has 38 including both. Both are newer than the Dec 15 objects, and the test source itself changed Dec 19. The product writer has 41 headers including both. The shared mouse reader has host_context.h. An ordinary explicit build of this fixture will invalidate the old objects. Do not infer freshness from the source alone, copy an object between profiles, or bypass the build graph.
+- The old optional console-client-test.exe (Dec 15, fc1097fa29fa) is absent from the Full manifest of test gates. It is selected by the dedicated standalone transport runner. Likewise console-input-contract.exe is a separate integration case. Its runner test/integration/observation/verify-console-contracts.mjs:44 requests console-contracts before execution.
+- Full uses tools/audit/Invoke-ProductVerification.mjs:619 → test/integration/observation/verify-console-input-batch.mjs:38 → buildFixture(x86, console-input-batch). The controlled fixture includes console_compat.c and console_legacy.c, and its own graph compiles console_services.c. Both source inclusions plus console_input.h and host_context.h are in fixtures-x86/.ninja_deps. It does not link the old test-specific worker alias. Worker-base.lib is an explicit file dependency. The Dec 19 04:42:16 executable is newer than console_services.c (04:36:32) and worker-base.lib. build/delivery-t506p2a/Full/console-input-batch/build.log records a valid cache hit and run.log includes the pressure and order witnesses. This does not prove the standalone transport fixture ran in Full.
+
+### Narrow correction and scope
+
+Two standalone consumers previously ran pre-existing executables without asking the graph to refresh them. test/integration/verify-frontend-transport-contracts.mjs recorded a hash, which only identifies the old file. test/integration/observation/verify-input-source-handoff.mjs compared before/after hashes but still did not prove the build inputs were current. Private selected.diff requests the selected targets through the existing buildUnitGroups before sampling the executable identities, coalescing repetitions and retaining alternate explicitly frozen caches. It also checks for input drift after transport runs. No unselected product matrix or test suite is requested.
+
+Static checks: git apply --check succeeded, node --check passed on both private scripts. All ten targets exist in the live Ninja descriptions: three x86 worker images, five x64 frontend images, one x64 worker image and one fixtures-x64 target. No test or desktop was started during this review. For acceptance use the registered worker transport, private desktop and handoff paths, including an unchanged second invocation only if tracing incremental cache behavior is required.
+
+Other external references: tools/build/fixtures/{console-contracts,private-drives,base-contracts}.cmake consume worker-base.lib, obj/bios/virtual.obj and the resources, classifier-path and config product aliases. These are file dependencies, not producers in the fixtures graph. A bare direct-only fixture build does not regenerate the external product. Normal layered delivery first builds product prerequisites, and verify-host-object-fixtures.mjs intentionally freezes its selected external inputs. No observed stale gate from those references. Do not start a second uncoordinated worker-cache writer inside a running Full lane or silently rebuild a frozen unit input. For standalone drive/console probes request the specific prerequisite from its owning graph first. No automatic change to these paths is included.
+
+## Stage 2 delivery
+
+The private trial was removed in full. Keep the existing PEEK followed
+by READ on available input. The new batch assertion verifies that an
+empty probe does not call READ. The real pipe fixture probes an empty
+queue without live data before returning the same receipt byte for byte.
+New checks raise main from 84 to 85 and run_case from 140 to 143 CC,
+depth 4/5 and return or goto counts 1/0 unchanged. One extra test-only
+PEEK with its reply, no additional product traffic or shared history.
+
+Both standalone scripts now request only their selected targets with
+the existing buildUnitGroups API. Existing external frozen caches stay
+read-only. Two JS import sites, one selection branch, two graph/target
+selectors plus one architecture choice, one postrun hash loop. No
+new module or protocol. Tests +29/-7, production +0/-0. The selected
+input list survives until the second hash check. Extra Ninja checks and
+MSVC environment preparation are deliberate. No test memory measurement.
+5/5 private transport contracts (channel lifetime, variable, normal,
+broken, close-hang) and 14/14 source handoff cases passed in transport1
+and source1. No launch timeout or cleanup gate was lowered.
+
+t507s2b uses F for NTCON and final client tests and retains the
+console-input-batch gate. All 13 image file and section sizes equal A.
+No B, C1 or C2 changes. C1 201/980 and C2 2706/7122.
+
+Large from F t507s2b passed 104 unit runs and 43 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 47s / 8s / 6s / 564s.
+Package manifest SHA256 c7b5ea155e0df774603c3696a5f4b08e5e617130e724544b6181dbd7c15e3dbc.

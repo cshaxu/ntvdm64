@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { buildUnitGroups } from '../../support/unit/unit-targets.mjs';
 import { freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
 const root = freshEvidence('LogRoot');
 const exe = path.join(repo, 'build/.ninja/msvc-x64-release/frontend/console-channel-lifetime-test.exe');
+await buildUnitGroups([{ architecture: 'x64', graph: 'frontend', target: path.basename(exe) }], root, []);
 const image = hashFile(exe);
 const owner = ['SOURCE_OWNER'];
 const cases = {

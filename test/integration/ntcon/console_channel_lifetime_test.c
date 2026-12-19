@@ -917,11 +917,17 @@ static void run_case(unsigned mode,unsigned round)
                 request.state.count=1;request.bytes=sizeof(live);request.data=(BYTE *)&live;
                 peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
                 CHECK(reply.result && !reply.state.count && !reply.bytes);
-                request.sequence=5;request.operation=CONSOLE_IO_PREPEND_KEYS;
+                /* An empty non-consuming probe cannot retire the live key. */
+                request.sequence=5;request.operation=CONSOLE_IO_PEEK_INPUT;
+                request.state.mode=0;request.bytes=0;
+                peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
+                CHECK(reply.result && reply.sequence==5 && !reply.state.count && !reply.bytes);
+                request.state.mode=CONSOLE_IO_INPUT_RETURNABLE;
+                request.sequence=6;request.operation=CONSOLE_IO_PREPEND_KEYS;
                 request.state.count=1;request.bytes=sizeof(received);request.data=(BYTE *)&received;
                 peer_request(&request);peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
                 CHECK(reply.result && reply.state.count==1);
-                request.sequence=6;request.operation=CONSOLE_IO_READ_INPUT;
+                request.sequence=7;request.operation=CONSOLE_IO_READ_INPUT;
                 request.state.count=1;request.state.mode=CONSOLE_IO_INPUT_RETURNABLE;
                 request.bytes=0;peer_request(&request);
                 peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
@@ -930,11 +936,11 @@ static void run_case(unsigned mode,unsigned round)
                 CHECK(!memcmp(&received,&original,sizeof(received)));
                 puts("PASS authenticated wire return preserves the exact key receipt");
             }
-            request.sequence=round ? 4 : 7;request.operation=CONSOLE_IO_WRITE;request.bytes=1;
+            request.sequence=round ? 4 : 8;request.operation=CONSOLE_IO_WRITE;request.bytes=1;
             request.data=(BYTE *)"!";
             peer_request(&request);
             peer_io(FALSE,&reply,CONSOLE_IO_REPLY_HEADER_BYTES);
-            CHECK(reply.result && reply.sequence==(round ? 4u : 7u) && reply.state.count==1 && !reply.bytes);
+            CHECK(reply.result && reply.sequence==(round ? 4u : 8u) && reply.state.count==1 && !reply.bytes);
             puts("PASS queued input is consumed and the following output completes on the real variable-record channel");
         }
     } else if(mode==2) {

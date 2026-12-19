@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { buildUnitGroups, unitProductRoot } from '../support/unit/unit-targets.mjs';
 import { requirePrivateDesktop } from './observation/runtime-package.mjs';
 
 const frontend = 'msvc-x64-release/frontend';
 const native = 'msvc-x64-release/worker';
-const worker = 'msvc-x86-release/worker';
+const worker = path.basename(unitProductRoot('x86')) + '/worker';
 const presentation = { name: 'ntvwm-presentation-test', family: native,
     pattern: /^NTVWM-PRESENTATION checks=[1-9]\d* failures=0\b/m };
 
@@ -79,8 +80,19 @@ const selected = available.filter(test => !only.size || only.has(test.name)).map
 }));
 fs.mkdirSync(logs);
 requirePrivateDesktop(observer, path.join(logs, 'environment.txt'));
-writeJson(path.join(logs, 'inputs.json'),
-    [...new Set([observer, ...selected.map(test => test.image)])].map(file => ({ path: file, sha256: hashFile(file) })));
+// Explicit alternate trees are caller-supplied frozen inputs. For the
+// working cache request only selected targets, including private test objects.
+if (builds === fs.realpathSync(path.join(repo, 'build/.ninja'))) {
+    const targets = selected.map(({family, name}) => ({
+        architecture: family === worker ? 'x86' : 'x64',
+        graph: family === 'fixtures-x64' ? 'fixtures' : path.basename(family),
+        target: family === 'fixtures-x64' ? name : name + '.exe'
+    }));
+    await buildUnitGroups(targets, logs, []);
+}
+const inputs = [...new Set([observer, ...selected.map(test => test.image)])]
+    .map(file => ({ path: file, sha256: hashFile(file) }));
+writeJson(path.join(logs, 'inputs.json'), inputs);
 
 const outcomes = [];
 for (const test of selected) {
@@ -114,5 +126,6 @@ for (const test of selected) {
         console.error('FAIL ' + name + ' ' + error.message);
     }
 }
+for (const input of inputs) assert.equal(hashFile(input.path), input.sha256, 'Input drift: ' + input.path);
 writeJson(path.join(logs, 'results.json'), outcomes);
 if (outcomes.some(test => test.result === 'fail')) process.exitCode = 1;
