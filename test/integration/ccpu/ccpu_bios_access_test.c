@@ -82,7 +82,7 @@ static void check_debug_context(void)
         !memcmp(output + 1, disabled, sizeof(disabled)), "debug-disable", 4, 0, 0);
 }
 
-static void physical_dwords(void)
+static void physical_words(void)
 {
     const uint32_t value = 0x4123abfe;
     SAS_MEM_TYPE top = c_sas_memory_type(0xff000);
@@ -98,6 +98,9 @@ static void physical_dwords(void)
 
     c_sas_connect_memory(0xff000, 0xfffff, SAS_RAM);
     c_sas_enable_20_bit_wrapping();
+    ram[0x81] = 0xe1;
+    ram[0x82] = 0x7b;
+    check(phy_r16(0x100081) == 0x7be1, "word-a20-alias", 2, 0, 0);
     phy_w32(0x100080, value);
     check(phy_r32(0x80) == value && phy_r32(0x100080) == value, "dword-a20-alias", 4, 0, 0);
     phy_w32(0xffffe, value);
@@ -113,9 +116,11 @@ static void physical_dwords(void)
     c_sas_connect_memory(0x18000, 0x18fff, SAS_ROM);
     phy_w32(0x17ffe, value);
     check(phy_r32(0x17ffe) == 0x6677abfe, "dword-ram-rom", 4, 0, 0);
+    check(phy_r16(0x17fff) == 0x77ab, "word-ram-rom", 2, 0, 0);
     memset(ram + 0x18010, 0x55, 4);
     phy_w32(0x18010, value);
     check(phy_r32(0x18010) == 0x55555555, "dword-rom", 4, 0, 0);
+    check(phy_r16(0x18011) == 0x5555, "word-rom", 2, 0, 0);
     c_sas_connect_memory(0x18000, 0x18fff, SAS_RAM);
 
     /* Reverse two mapped pages so a single host copy across the guest
@@ -130,6 +135,11 @@ static void physical_dwords(void)
         VdmSetPhysRecStructs((ULONG)(uintptr_t)pages, base + 4096, 4096);
         for (i = 4089; i <= 4096; ++i) {
             uint32_t v = value + i;
+            pages[i ^ 4096] = (uint8_t)v;
+            pages[(i + 1) ^ 4096] = (uint8_t)(v >> 8);
+            check(phy_r16(base + i) == (uint16_t)v, "word-read", 2, 0, i);
+            pages[(i + 1) ^ 4096] ^= 1;
+            check(phy_r16(base + i) == (uint16_t)(v ^ 0x100), "word-refresh", 2, 0, i);
             phy_w32(base + i, v);
             for (j = 0; j < 4; ++j)
                 check(pages[(i + j) ^ 4096] == (uint8_t)(v >> (8 * j)), "dword-bytes", 4, 0, i);
@@ -152,7 +162,7 @@ int main(void)
     check(VdmMapFlat(0x400, 1, VDM_V86) == NULL, "before-init", 0, 0, 0);
     sas_init(0x200000);
     if (!mvdm_softpc_guest_memory_begin(&owner)) return 3;
-    physical_dwords();
+    physical_words();
     /* Real SAS physical reads: capacity is exclusive and A20 is enabled. */
     c_sas_disable_20_bit_wrapping();
     phy_w32(0x1ffffc, 0x12345678);

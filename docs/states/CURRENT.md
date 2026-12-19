@@ -6,6 +6,12 @@
 
 ## T510 S2 Closure Record
 
+The owner reopened S2 for the [physical WORD read](../etc/evidence/t510-s2.md#approved-physical-word-read).
+Variant D shipped in t510s2b. From C2 Large passed 593 unit runs and
+43 gates. Both CPU profiles passed all 210 BIOS access checks. Both
+destinations verified. X12626 adds one C2 point and eight charged lines.
+WORD writes and DWORD handling remain unchanged.
+
 [One x87 status sample per result](../etc/evidence/t510-s2.md).
 From C2 Large t510s2a passed 593 unit runs and 43 gates with dual
 publication. DOS EDIT and Win95/98/Me API receipts passed on the
@@ -14,8 +20,8 @@ application speedup established.
 
 [Next planned work](../etc/operations/t510-reduction.md) is S3 native
 EDIT. B and C1 remain 39575 and 54224 lines, C1 201/980 and C2
-2716/7158 XP points/lines. All 1746 guest files remain identical.
-The S2 exception has no reduction credit. S3 is not active.
+2717/7166 XP points/lines. All 1746 guest files remain identical.
+The S2 exceptions have no reduction credit. S3 is not active.
 
 ## S1 Closure Record
 

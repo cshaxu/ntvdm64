@@ -25,7 +25,10 @@ removal, hidden build variants or deleting tests. Reconcile measured
 physical change and credited savings separately. Track the C1 mirror
 baseline of 201 points / 980 lines and C2 2709 / 7142 from
 [T508](../etc/evidence/t508-dword.md). Preserve guest inputs. The only
-approved additional C2 differences are the bounded S2 x87 changes below.
+approved additional C2 differences are the bounded S2 x87 changes below
+and one physical WORD read at XP ccpusas4.c line 615. The owner reopened
+S2 for [variant D](../etc/evidence/t510-s2.md#reopened-s2-physical-word-experiment).
+Keep the existing write, cross-page and device paths.
 Account for them separately from the Compat and non-MVDM reduction.
 
 ## Owner-approved order

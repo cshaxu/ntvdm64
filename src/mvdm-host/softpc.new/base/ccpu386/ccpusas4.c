@@ -587,7 +587,13 @@ phy_r16 IFN1(PHY_ADDR, addr)
 {
 	IU16 retVal;
 
-	retVal = (IU16)phyR(addr, sizeof(IU16), read_pointers.w_read, "word");
+	PHY_ADDR phys = addr & SasWrapMask;
+	if ((phys & 4095) != 4095 && phys + 1 < Length_of_M_area &&
+	    READ_SELF_MOD(phys) == SAS_RAM)
+		memcpy(&retVal, c_GetPhyAdd(phys), sizeof(retVal));
+	else
+		retVal = (IU16)phyR(addr, sizeof(IU16), read_pointers.w_read, "word");
+#line 616
 	sub_note_trace2(SAS_VERBOSE, "phy_r16 addr=%x, val=%x\n", addr, retVal);
 	return(retVal);
 }
