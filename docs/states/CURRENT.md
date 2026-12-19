@@ -2,30 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T501 S12** — SDK headers and WOW clipboard.
+**Active: M0 T501 S13** — Final audit and cleanup.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S12, Ordinary. |
-| Admission And Approval | Owner merged S13 into S12 P2, OLE P3, one Large. |
+| Identifier Mode | M0 T501 S13, Ordinary. |
+| Admission And Approval | Owner approved parallel P1 audit. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Remove unused symbols and use Windows SDK. |
-| Objective | Minimize C1 and preserve Win16 heap ownership. |
-| Non-goals | No C2 edits or user clipboard writes. |
-| Reference Baseline | 7ac7afc1f. |
-| Files And ABI Surface | C1 headers, generators, USER, WOW32 stdcall. |
-| Applicable Rules | T501 native first, size limits. |
-| Verification | Both profiles, guest and ownership probes, layered Large. |
-| Expected Markers | Both formats, flags 15, balanced locks, 32 exports. |
-| Asset Needs | build/t501-s12-prestudy. |
-| Reporting Requirements | XP diff and physical size. |
-| Stop Conditions | ABI, guest or cost mismatch. |
-| Exit Criteria | Real two-way conversion, rejection cleanup, dual release. |
-| Similar-Issue Sweep | DBCS, selector limits and delayed rendering. |
+| Original Owner Request | Audit residual cleanup and report. |
+| Objective | Establish removals and retained owners. |
+| Non-goals | No product edits in P1. |
+| Reference Baseline | 564ec41dd. |
+| Files And ABI Surface | C1, Compat, tools. |
+| Applicable Rules | T501 native first. |
+| Verification | Source, maps, receipts. |
+| Expected Markers | Consumers and exclusions. |
+| Asset Needs | S12 package and SDK. |
+| Reporting Requirements | Costs and evidence. |
+| Stop Conditions | Report before implementation. |
+| Exit Criteria | Disposition and verified cleanup. |
+| Similar-Issue Sweep | SDK, Edit, VDM, generators. |
 
-P2/P3 combined. [Evidence](../etc/evidence/t501-s12.md). Large t501s12p3e from B passed 830 runs and 44 gates. Dual release verified. Awaiting acceptance.
+P1 [audit](../etc/evidence/t501-s13.md) complete. Cleanup awaits owner review.
+
+## S12 Closure Record
+
+Owner accepted 564ec41dd. [SDK and OLE](../etc/evidence/t501-s12.md).
+Large t501s12p3e passed 830 runs and 44 gates. Dual release verified.
+C1 195/1039, 228 files, 76438 lines, 2395512 bytes. C2 unchanged.
 
 ## S11 Closure Record
 
