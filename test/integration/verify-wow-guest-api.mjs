@@ -35,7 +35,7 @@ function verifyControls(bytes, destination, lifetime) {
     writeJson(path.join(destination, 'records.json'), records);
     assert(records.every((row, index) => row.phase === index && row.errors === 0), 'Control phases failed');
     const last = records.at(-1);
-    assert(last.created === 13 && last.destroyed === 11 && last.leaving === 2 &&
+    assert(last.created === 14 && last.destroyed === 12 && last.leaving === 2 &&
         last.button === 1 && last.single === 1 && last.multi === 1 && last.list === 1 &&
         last.scroll === 1 && last.combos === 3 && last.drop === 2 && last.menus === 1 &&
         last.wordCalls && last.wordNested === last.wordCalls && (last.wordActions & 3) === 3,

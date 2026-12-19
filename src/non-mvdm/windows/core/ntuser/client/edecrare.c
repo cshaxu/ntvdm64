@@ -17,18 +17,7 @@
 
 extern LOOKASIDE EditLookaside;
 
-#define WS_EX_EDGEMASK (WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE)
-
-/*
- * Those two macros assume PED can be referred as "ped."
- */
 #define GetCharABCWidthsAorW    ((ped)->fAnsi ? GetCharABCWidthsA : GetCharABCWidthsW)
-#define GetCharWidthAorW        ((ped)->fAnsi ? GetCharWidthA : GetCharWidthW)
-
-#define umin(a, b)  ((unsigned)(a) < (unsigned)(b) ? (unsigned)(a) : (unsigned)(b))
-
-typedef BOOL (*PFNABCWIDTHS)(HDC, UINT, UINT, LPABC);
-typedef BOOL (*PFNCHARWIDTH)(HDC, UINT, UINT, LPINT);
 
 /***************************************************************************\
 *
@@ -78,7 +67,6 @@ void ECSetMargin(PED ped, UINT  wFlags, long lMarginValues, BOOL fRedraw)
 
     if (fUseFontInfo) {
         if (ped->rcFmt.right - ped->rcFmt.left < 2 * ped->aveCharWidth) {
-            RIPMSG0(RIP_WARNING, "ECSetMargin: rcFmt is too narrow for EC_USEFONTINFO");
 
             if (wFlags & EC_LEFTMARGIN)  /* Reset the left margin */ {
                 ped->rcFmt.left += wOldLeftMargin - ped->wLeftMargin;
@@ -543,7 +531,6 @@ BOOL   GetNegABCwidthInfo(
     int   iOverhang;
 
     if (!GetCharABCWidthsA(hdc, 0, CHAR_WIDTH_BUFFER_LENGTH-1, (LPABC)ped->charWidthBuffer)) {
-        RIPMSG0(RIP_WARNING, "GetNegABCwidthInfo: GetCharABCWidthsA Failed");
         return FALSE;
     }
 
@@ -726,7 +713,6 @@ void   ECSetFont(
          * This might fail when people uses network fonts (or bad fonts).
          */
         if (ped->aveCharWidth == 0) {
-            RIPMSG0(RIP_WARNING, "ECSetFont: GdiGetCharDimensions failed");
             if (hOldFont != NULL) {
                 SelectObject(hdc, hOldFont);
             }
@@ -1059,7 +1045,6 @@ VOID ECImmSetCompositionWindow( PED ped, LONG x, LONG y )
                 x = GET_X_LPARAM(dwPoint);
                 y = GET_Y_LPARAM(dwPoint);
 
-                RIPMSG2(RIP_WARNING, "ECImmSetCompositionWindow: fInReconversion (%d,%d)", x, y);
             }
             //
             // The window currently has the focus.
@@ -1141,7 +1126,6 @@ VOID ECInitInsert( PED ped, HKL hkl )
 {
     ped->fKorea = FALSE;
     ped->fInsertCompChr = FALSE;
-    ped->fNoMoveCaret = FALSE;
     ped->fResultProcess = FALSE;
 
     if ( fpImmIsIME(hkl) ) {
@@ -1248,7 +1232,6 @@ BOOL FAR PASCAL ECResultStrHandler(PED ped)
     LONG dwLen;
 
     ped->fInsertCompChr = FALSE;    // clear the state
-    ped->fNoMoveCaret = FALSE;
 
     if ((himc = fpImmGetContext(ped->hwnd)) == 0) {
         return FALSE;
@@ -1283,7 +1266,6 @@ BOOL FAR PASCAL ECResultStrHandler(PED ped)
     fpImmReleaseContext(ped->hwnd, himc);
 
     ped->fReplaceCompChr = FALSE;
-    ped->fNoMoveCaret = FALSE;
     ped->fResultProcess = FALSE;
 
     ECSetCaretHandler(ped);
@@ -1326,8 +1308,6 @@ ResultAtOnce:
         return lReturn;
     }
 
-    // Don't move this after CS_NOMOVECARET check.
-    // In case if skip the message, fNoMoveCaret should not be set.
     if ((lParam & CS_INSERTCHAR) && ped->fResultProcess) {
 
         // Now we're in result processing. GCS_RESULTSTR ends up
@@ -1628,8 +1608,6 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
         // CHECK VERSION of the structure
         //
         if (lParam && ((LPRECONVERTSTRING)lParam)->dwVersion != 0) {
-            RIPMSG1(RIP_WARNING, "EcImeRequestHandler: RECONVERTSTRING dwVersion is not expected.",
-                ((LPRECONVERTSTRING)lParam)->dwVersion);
             return 0L;
         }
 
@@ -1642,8 +1620,6 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
                 break;
             }
 
-            UserAssert(ped->cbChar == sizeof(BYTE) || ped->cbChar == sizeof(WCHAR));
-
             // This Edit Control has selection.
             if (lParam == 0) {
                 //
@@ -1655,16 +1631,13 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
 
             } else {
                 LPRECONVERTSTRING lpRCS = (LPRECONVERTSTRING)lParam;
-#if !defined(CUAS_ENABLE)
                 LPVOID lpSrc;
-#endif
                 LPVOID lpDest = (LPBYTE)lpRCS + sizeof(RECONVERTSTRING);
 
                 // check buffer size
                 // if the given buffer is smaller than actual needed size,
                 // shrink our size to fit the buffer
                 if ((INT)lpRCS->dwSize <= sizeof(RECONVERTSTRING) + cchLen * ped->cbChar) {
-                    RIPMSG0(RIP_WARNING, "EcImeRequest: ERR09");
                     cchLen = (lpRCS->dwSize - sizeof(RECONVERTSTRING)) / ped->cbChar - ped->cbChar;
                 }
 
@@ -1676,10 +1649,7 @@ LRESULT EcImeRequestHandler(PED ped, WPARAM dwSubMsg, LPARAM lParam)
                 lpRCS->dwTargetStrLen = cchLen; // StrLen means TCHAR count
 
                 lpSrc = ECLock(ped);
-                if (lpSrc == NULL) {
-                    RIPMSG0(RIP_WARNING, "EcImeRequestHandler: LOCALLOCK(ped) failed.");
-                } else
-                {
+                if (lpSrc != NULL) {
                     RtlCopyMemory(lpDest,
                                   (LPBYTE)lpSrc + ped->ichMinSel * ped->cbChar,
                                   cchLen * ped->cbChar);

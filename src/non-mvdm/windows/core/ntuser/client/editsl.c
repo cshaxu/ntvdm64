@@ -203,45 +203,14 @@ int SLIchToLeftXPos(
 
     pText = ECLock(ped);
 
-    if (ped->fAnsi) {
-        if (cchDiff >= 0) {
-
-            GetTextExtentPointA(hdc, (LPSTR)(pText + ped->ichScreenStart),
-                    cchDiff, &size);
-            textExtent =  size.cx;
-
-            /*
-             * In case of signed/unsigned overflow since the text extent may be
-             * greater than maxint. This happens with long single line edit
-             * controls. The rect we edit text in will never be greater than 30000
-             * pixels so we are ok if we just ignore them.
-             */
-            if (textExtent < 0 || textExtent > 31000)
-                textExtent = 30000;
-        } else {
-            GetTextExtentPointA(hdc,(LPSTR)(pText + ich), -cchDiff, &size);
-            textExtent = (-1) * size.cx;
-        }
-    } else {  //!fAnsi
-        if (cchDiff >= 0) {
-
-            GetTextExtentPointW(hdc, (LPWSTR)(pText + ped->ichScreenStart*sizeof(WCHAR)),
-                    cchDiff, &size);
-            textExtent =  size.cx;
-
-            /*
-             * In case of signed/unsigned overflow since the text extent may be
-             * greater than maxint. This happens with long single line edit
-             * controls. The rect we edit text in will never be greater than 30000
-             * pixels so we are ok if we just ignore them.
-             */
-            if (textExtent < 0 || textExtent > 31000)
-                textExtent = 30000;
-        } else {
-            GetTextExtentPointW(hdc,(LPWSTR)(pText + ich*sizeof(WCHAR)), -cchDiff, &size);
-            textExtent = (-1) * size.cx;
-        }
-    }
+    pText += (cchDiff < 0 ? ich : ped->ichScreenStart) * ped->cbChar;
+    if (ped->fAnsi)
+        GetTextExtentPointA(hdc, pText, abs(cchDiff), &size);
+    else
+        GetTextExtentPointW(hdc, (LPWSTR)pText, abs(cchDiff), &size);
+    textExtent = cchDiff < 0 ? -size.cx : size.cx;
+    if (cchDiff >= 0 && (textExtent < 0 || textExtent > 31000))
+        textExtent = 30000;
 
     ECUnlock(ped);
 
@@ -1087,45 +1056,22 @@ ICH PASCAL NEAR SLPasteText(
     HANDLE hData;
     LPSTR lpchClip;
     ICH cchAdded = 0;
-    ICH clipLength;
 
     if (!OpenClipboard(ped->hwnd))
         goto PasteExitNoCloseClip;
 
     if (!(hData = GetClipboardData(ped->fAnsi ? CF_TEXT : CF_UNICODETEXT)) ||
             (GlobalFlags(hData) == GMEM_INVALID_HANDLE)) {
-        RIPMSG1(RIP_WARNING, "SLPasteText(): couldn't get a valid handle(%x)", hData);
         goto PasteExit;
     }
 
     USERGLOBALLOCK(hData, lpchClip);
     if (lpchClip == NULL) {
-        RIPMSG1(RIP_WARNING, "SLPasteText(): USERGLOBALLOCK(%x) failed.", hData);
         goto PasteExit;
     }
 
-    if (ped->fAnsi) {
-        LPSTR lpchClip2 = lpchClip;
-
-        /*
-         * Find the first carrage return or line feed. Just add text to that point.
-         */
-        clipLength = (UINT)strlen(lpchClip);
-        for (cchAdded = 0; cchAdded < clipLength; cchAdded++)
-            if (*lpchClip2++ == 0x0D)
-                break;
-
-    } else { // !fAnsi
-        LPWSTR lpwstrClip2 = (LPWSTR)lpchClip;
-
-        /*
-         * Find the first carrage return or line feed. Just add text to that point.
-         */
-        clipLength = (UINT)wcslen((LPWSTR)lpchClip);
-        for (cchAdded = 0; cchAdded < clipLength; cchAdded++)
-            if (*lpwstrClip2++ == 0x0D)
-                break;
-    }
+    /* XP single-line paste stops at CR, not at a bare LF. */
+    cchAdded = ped->fAnsi ? strcspn(lpchClip, "\r") : wcscspn((LPWSTR)lpchClip, L"\r");
 
     /*
      * Insert the text (SLInsertText checks line length)
@@ -1526,7 +1472,6 @@ DropExtendedUIListBox:
                     // Reduce selection
                     newMaxSel = ped->ichCaret;
 
-                    UserAssert(newMinSel == ped->ichMinSel);
                 } else {
                     // Extend selection
                     newMinSel = ped->ichCaret;
@@ -1599,7 +1544,6 @@ DropExtendedUIListBox:
                     // Reduce selection
                     newMinSel = ped->ichCaret;
 
-                    UserAssert(newMaxSel == ped->ichMaxSel);
                 } else {
                     // Extend selection
                     newMaxSel = ped->ichCaret;
@@ -1704,7 +1648,6 @@ DropExtendedUIListBox:
             // Otherwise, delete the left character.
             //
             if (ped->ichMinSel == ped->ichMaxSel) {
-                UserAssert(!ped->fEatNextChar);
                 SLChar(ped, VK_BACK);
             } else
                 SendMessage(ped->hwnd, WM_CUT, 0, 0L);
@@ -2479,7 +2422,6 @@ LRESULT SLEditWndProc(
         break;
 
     case WM_MOUSEMOVE:
-        UserAssert(ped->fMouseDown);
         /*
          * FALL THRU
          */

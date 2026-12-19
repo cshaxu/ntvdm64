@@ -56,7 +56,7 @@ mov word [errors-data],%1
 jmp failed
 %%ok:
 %endmacro
-%macro create 4
+%macro create 4-5 0
 push ds
 push word %1-data
 push ds
@@ -68,7 +68,7 @@ push word 0
 push word 160
 push word 140
 push word [%4-data]
-push word 0
+push word %5
 push word [instance-data]
 push word 0
 push word 0
@@ -283,7 +283,7 @@ inc word [multi_ok-data]
 mov word [phase-data],3
 call checkpoint
 
-create list_name,0x40a10001,list,owner
+create list_name,0x40a10001,list,owner,1000
 send list,0x401,0,ds,alpha-data ; LB_ADDSTRING
 expect 0,0x41
 send list,0x401,0,ds,beta-data
@@ -299,6 +299,18 @@ expect 4,0x46
 mov si,buffer-data
 mov di,beta-data
 call equal_text
+; ES_COMBOBOX on a guest-created EDIT forwards keys to sibling 1000.
+send single,0x100,0x26,0,1     ; VK_UP without ES_COMBOBOX
+send list,0x409,0,0,0
+expect 1,0x351
+create edit_name,0x40810280,combo_1,owner
+send combo_1,0x100,0x26,0,1
+send list,0x409,0,0,0
+expect 0,0x352
+send combo_1,0x100,0x28,0,1
+send list,0x409,0,0,0
+expect 1,0x353
+destroy combo_1
 ; Original lboxctl2.c xxxLBoxCtlScroll, not a cosmetic scrollbar check.
 ; More rows than fit the 140px list, independent of host font metrics.
 %rep 24

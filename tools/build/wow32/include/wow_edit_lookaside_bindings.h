@@ -19,7 +19,6 @@ typedef struct _ZONE_HEADER {
 
 #include "wow_user_client_view_layout.h"
 #include <imm.h>
-#include <immdev.h>
 #pragma push_macro("PTHREADINFO")
 #define PTHREADINFO PWOW_CLIENT_THREADINFO
 #include "non-mvdm/windows/core/ntuser/client/usercli.h"

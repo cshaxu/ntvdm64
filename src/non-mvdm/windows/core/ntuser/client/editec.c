@@ -57,7 +57,6 @@ PSTR ECLock(
      * If this is the first lock of the text and the text is encoded
      * decode the text.
      */
-    //RIPMSG2(RIP_VERBOSE, "lock  : %d '%10s'\n", ped->iLockLevel, ptext);
     if (ped->iLockLevel == 1 && ped->fEncoded) {
         /*
          * rtlrundecode can't handle zero length strings
@@ -68,7 +67,6 @@ PSTR ECLock(
             string.Buffer = ptext;
 
             RtlRunDecodeUnicodeString(ped->seed, (PUNICODE_STRING)&string);
-            //RIPMSG1(RIP_VERBOSE, "Decoding: '%10s'\n", ptext);
         }
         ped->fEncoded = FALSE;
     }
@@ -88,14 +86,12 @@ void ECUnlock(
      * if we are removing the last lock on the text and the password
      * character is set then encode the text
      */
-    //RIPMSG1(RIP_VERBOSE, "unlock: %d '%10s'\n", ped->iLockLevel, ped->ptext);
     if (ped->charPasswordChar && ped->iLockLevel == 1 && ped->cch != 0) {
         UNICODE_STRING string;
         string.Length = string.MaximumLength = (USHORT)(ped->cch * ped->cbChar);
         string.Buffer = LOCALLOCK(ped->hText, ped->hInstance);
 
         RtlRunEncodeUnicodeString(&(ped->seed), &string);
-        //RIPMSG1(RIP_VERBOSE, "Encoding: '%10s'\n", ped->ptext);
         ped->fEncoded = TRUE;
         LOCALUNLOCK(ped->hText, ped->hInstance);
     }
@@ -287,8 +283,6 @@ BOOL ECSetIMEMenu(
     int nPrevLastItem;
     int nItemsAdded = 0;
 
-    UserAssert(IS_IME_ENABLED() && state.fIME);
-
     hKL = THREAD_HKL();
     if (!fpImmIsIME(hKL))
         return TRUE;
@@ -399,7 +393,6 @@ BOOL ECSetIMEMenu(
 
 void ECInOutReconversionMode(PED ped, BOOL fIn)
 {
-    UserAssert(fIn == TRUE || fIn == FALSE);
     if (fIn == ped->fInReconversion) {
         return;
     }
@@ -514,8 +507,6 @@ BOOL NEAR ECDoIMEMenuCommand(PED ped, int cmd, HWND hwnd)
 
                     ECUnlock(ped);
 
-                    UserAssert(fpSetCompositionStringAW != NULL);
-
                     ECInOutReconversionMode(ped, TRUE);
                     ECImmSetCompositionWindow(ped, 0, 0); // x and y will be overriden anyway
 
@@ -544,11 +535,9 @@ BOOL NEAR ECDoIMEMenuCommand(PED ped, int cmd, HWND hwnd)
 
     default:
         // should never reach here.
-        RIPMSG1(RIP_ERROR, "ECDoIMEMenuCommand: unknown command id %d; should never reach here.", cmd);
         return FALSE;
     }
 
-    UserAssert(hIMC != NULL);
     fpImmReleaseContext(hwnd, hIMC);
 
     return TRUE;
@@ -638,8 +627,6 @@ void  ECMenu(
             HMENU hmenuSub = GetSubMenu(hMenu, 0);
             int nItems = GetMenuItemCount(hmenuSub) - 1;
 
-            UserAssert(nItems >= 0);
-            UserAssert(GetMenuState(hmenuSub, nItems, MF_BYPOSITION) & MF_SEPARATOR);
             // remove needless separator
             UserVerify(NtUserDeleteMenu(hmenuSub, nItems, MF_BYPOSITION));
         }
@@ -1519,8 +1506,6 @@ void ECWord(
         PSTR pWordMaxSel;
         PSTR pPrevChar;
 
-        UserAssert(ped->cbChar == sizeof(CHAR));
-
         if (ped->lpfnNextWord) {
             NextWordCallBack(ped, ichStart, fLeft, pichMin, pichMax);
             return;
@@ -1696,8 +1681,6 @@ FastReturnA:
         BOOL charLocated = FALSE;
         BOOL spaceLocated = FALSE;
         PWSTR pwPrevChar;
-
-        UserAssert(ped->cbChar == sizeof(WCHAR));
 
         if (ped->lpfnNextWord) {
             NextWordCallBack(ped, ichStart, fLeft, pichMin, pichMax);
@@ -2627,7 +2610,6 @@ ICH ECCopy(
     }
 
     USERGLOBALLOCK(hData, lpchClip);
-    UserAssert(lpchClip);
     pchSel = ECLock(ped);
     pchSel = pchSel + (ped->ichMinSel * ped->cbChar);
 
@@ -3257,7 +3239,6 @@ LRESULT EditWndProc(
 
         if ( wParam ) {
 
-            PINPUTCONTEXT pInputContext;
             HIMC hImc;
 
             hImc = fpImmGetContext( hwnd );
@@ -3366,8 +3347,6 @@ LRESULT EditWndProc(
 
                 hImc = fpImmGetContext(hwnd);
                 if (hImc) {
-                    LPINPUTCONTEXT lpImc;
-
                     if (ped->wImeStatus & EIMES_CANCELCOMPSTRINFOCUS) {
                         // cancel when in-focus
                         fpImmNotifyIME(hImc, NI_COMPOSITIONSTR, CPS_CANCEL, 0);
@@ -3586,8 +3565,6 @@ HBRUSH ECGetControlBrush(
         pwndSend = pwndEdit;
     else
         pwndSend = REBASEPTR(pwndEdit, pwndSend);
-
-    UserAssert(pwndSend);
 
     if (PtiCurrent() != GETPTI(pwndSend)) {
         return (HBRUSH)wow_edit_default_control_color(pwndSend, message,

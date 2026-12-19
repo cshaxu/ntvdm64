@@ -63,17 +63,6 @@ typedef DWORD JIF, *PJIF;
 
 /* XP immstruc.h/immuser.h: shared pointer-only IME declarations. */
 typedef struct tagIMEINFOEX *PIMEINFOEX;
-/* XP windows/core/w32inc/immuser.h:81; pointer-only IME owner. */
-typedef struct tagIMEDPI *PIMEDPI;
-typedef enum _IMEINFOEXCLASS {
-    ImeInfoExKeyboardLayout,
-#if defined(CUAS_ENABLE)
-    ImeInfoExKeyboardLayoutWithCUAS,
-#endif
-    ImeInfoExImeWindow,
-    ImeInfoExImeFileName,
-} IMEINFOEXCLASS;
-
 #endif /* ADAPTER_MVDM_HOST_OUT_WIN32_WINUSERP_H */
 
 /* Only the selected USER kernel slices need these declaration dependencies.
@@ -222,18 +211,6 @@ typedef struct tagDESKRESTOREDATA *PDESKRESTOREDATA;
 #define HBMMENU_MBARLAST ((HBITMAP) 7)
 #define TPM_FIRSTANIBITPOS 10
 #define MFS_CACHEDBMP 0x20000000L
-/* Original XP immstruc.h and published imm.w/winuser.w declarations. */
-typedef enum _AIC_STATUS {
-    AIC_SUCCESS,
-    AIC_FOCUSCONTEXTCHANGED,
-    AIC_ERROR,
-} AIC_STATUS;
-typedef enum _UPDATEINPUTCONTEXTCLASS {
-    UpdateClientInputContext,
-    UpdateInUseImeWindow,
-} UPDATEINPUTCONTEXTCLASS;
-typedef struct _tagIMEHOTKEYOBJ *PIMEHOTKEYOBJ;
-typedef struct tagSOFTKBDDATA *PSOFTKBDDATA;
 typedef struct tagWSINFO WSINFO;
 #define SPI_STARTBOOLRANGE                  0x1000
 #define SPI_MAXBOOLRANGE                    0x1040

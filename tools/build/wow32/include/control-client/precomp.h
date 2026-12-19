@@ -24,7 +24,6 @@
 
 #include <windows.h>
 #include <imm.h>
-#include <immdev.h>
 #include <winternl.h>
 #include "wow_user_exception_filter.h"
 #pragma warning(push)

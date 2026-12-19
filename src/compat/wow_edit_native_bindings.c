@@ -31,23 +31,12 @@ BOOL WINAPI wow_edit_native_NtUserDefSetText(HWND window, const struct _LARGE_ST
 
 /* XP windows/core/ntuser/client/imectl.c:1549-1570. Original synchronous
  * soft-keyboard conversion callback; native public IMM is the provider. */
-BOOL WINAPI SyncSoftKbdState(
-    HIMC hImc,
-    LPARAM lParam)
+BOOL WINAPI SyncSoftKbdState(HIMC context, LPARAM enable)
 {
-    DWORD fdwConversion, fdwSentence, fdwNewConversion;
+    DWORD conversion, sentence, updated;
 
-    ImmGetConversionStatus(hImc, &fdwConversion, &fdwSentence);
-
-    if (lParam) {
-        fdwNewConversion = fdwConversion | IME_CMODE_SOFTKBD;
-    } else {
-        fdwNewConversion = fdwConversion & ~IME_CMODE_SOFTKBD;
-    }
-
-    if (fdwNewConversion != fdwConversion) {
-        ImmSetConversionStatus(hImc, fdwNewConversion, fdwSentence);
-    }
-
+    if (!ImmGetConversionStatus(context, &conversion, &sentence)) return TRUE;
+    updated = enable ? conversion | IME_CMODE_SOFTKBD : conversion & ~IME_CMODE_SOFTKBD;
+    if (updated != conversion) ImmSetConversionStatus(context, updated, sentence);
     return TRUE;
 }

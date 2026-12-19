@@ -1,9 +1,45 @@
 #include "compat/include/wow_native_controls.h"
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
 #include <stdio.h>
+#include <imm.h>
 
 static unsigned failures;
 #define CHECK(c) do { if (!(c)) { ++failures; printf("FAIL line=%d error=%lu\n", __LINE__, GetLastError()); } } while (0)
+
+/* Check the enumerator without changing the desktop's input method. */
+static DWORD conversion, written, writes;
+static BOOL readable;
+static BOOL WINAPI read_mode(HIMC context, DWORD *mode, DWORD *sentence)
+{
+    if (!readable) return FALSE;
+    *mode = conversion;
+    *sentence = 1234;
+    return TRUE;
+}
+static BOOL WINAPI write_mode(HIMC context, DWORD mode, DWORD sentence)
+{
+    CHECK(sentence == 1234);
+    ++writes;
+    written = mode;
+    return FALSE;
+}
+#define ImmGetConversionStatus read_mode
+#define ImmSetConversionStatus write_mode
+#include "edit-ime.inc"
+#undef ImmGetConversionStatus
+#undef ImmSetConversionStatus
+
+static void check_soft_keyboard(void)
+{
+    IMCENUMPROC sync = SyncSoftKbdState;
+    conversion = IME_CMODE_NATIVE;
+    CHECK(sync(NULL, TRUE) && !writes);
+    readable = TRUE;
+    CHECK(sync(NULL, FALSE) && !writes);
+    CHECK(sync(NULL, TRUE) && writes == 1 && written == (conversion | IME_CMODE_SOFTKBD));
+    conversion = written;
+    CHECK(sync(NULL, FALSE) && writes == 2 && written == IME_CMODE_NATIVE);
+}
 
 int wow_fill_window_fixture(void);
 
@@ -23,6 +59,7 @@ int main(void)
     const WCHAR title[] = L"native controls";
     wow_native_text_descriptor text = {sizeof(title) - sizeof(WCHAR),
         sizeof(title), (ULONG)(ULONG_PTR)title, 0};
+    check_soft_keyboard();
     CHECK(dc != NULL && bitmap != NULL);
     SetLastError(0x1234);
     CHECK(wow_control_native_ready(WOW_CONTROL_CHAR_DIMENSIONS) && GetLastError() == 0x1234);

@@ -484,7 +484,6 @@ typedef struct tagED {
 
     BOOL    fInsertCompChr  :1; /* means WM_IME_COMPOSITION:CS_INSERTCHAR will come */
     BOOL    fReplaceCompChr :1; /* means need to replace current composition str. */
-    BOOL    fNoMoveCaret    :1; /* means stick to current caret pos. */
     BOOL    fResultProcess  :1; /* means now processing result. */
     BOOL    fKorea          :1; /* for Korea */
     BOOL    fInReconversion :1; /* In reconversion mode */
@@ -2069,127 +2068,6 @@ BOOL EnterReaderModeHelper(HWND hwnd);
  */
 BOOL  UserIsFullWidth(DWORD dwCodePage,WCHAR wChar);
 
-
-// FE_IME   // fareast.c
-typedef struct {
-    BOOL (WINAPI* ImmWINNLSEnableIME)(HWND, BOOL);
-    BOOL (WINAPI* ImmWINNLSGetEnableStatus)(HWND);
-    LRESULT (WINAPI* ImmSendIMEMessageExW)(HWND, LPARAM);
-    LRESULT (WINAPI* ImmSendIMEMessageExA)(HWND, LPARAM);
-    BOOL (WINAPI* ImmIMPGetIMEW)(HWND, LPIMEPROW);
-    BOOL (WINAPI* ImmIMPGetIMEA)(HWND, LPIMEPROA);
-    BOOL (WINAPI* ImmIMPQueryIMEW)(LPIMEPROW);
-    BOOL (WINAPI* ImmIMPQueryIMEA)(LPIMEPROA);
-    BOOL (WINAPI* ImmIMPSetIMEW)(HWND, LPIMEPROW);
-    BOOL (WINAPI* ImmIMPSetIMEA)(HWND, LPIMEPROA);
-
-    HIMC (WINAPI* ImmAssociateContext)(HWND, HIMC);
-    LRESULT (WINAPI* ImmEscapeA)(HKL, HIMC, UINT, LPVOID);
-    LRESULT (WINAPI* ImmEscapeW)(HKL, HIMC, UINT, LPVOID);
-    LONG (WINAPI* ImmGetCompositionStringA)(HIMC, DWORD, LPVOID, DWORD);
-    LONG (WINAPI* ImmGetCompositionStringW)(HIMC, DWORD, LPVOID, DWORD);
-    BOOL (WINAPI* ImmGetCompositionWindow)(HIMC, LPCOMPOSITIONFORM);
-    HIMC (WINAPI* ImmGetContext)(HWND);
-    HWND (WINAPI* ImmGetDefaultIMEWnd)(HWND);
-    BOOL (WINAPI* ImmIsIME)(HKL);
-    BOOL (WINAPI* ImmReleaseContext)(HWND, HIMC);
-    BOOL (*ImmRegisterClient)(PSHAREDINFO, HINSTANCE);
-
-    BOOL (WINAPI* ImmGetCompositionFontW)(HIMC, LPLOGFONTW);
-    BOOL (WINAPI* ImmGetCompositionFontA)(HIMC, LPLOGFONTA);
-    BOOL (WINAPI* ImmSetCompositionFontW)(HIMC, LPLOGFONTW);
-    BOOL (WINAPI* ImmSetCompositionFontA)(HIMC, LPLOGFONTA);
-
-    BOOL (WINAPI* ImmSetCompositionWindow)(HIMC, LPCOMPOSITIONFORM);
-    BOOL (WINAPI* ImmNotifyIME)(HIMC, DWORD, DWORD, DWORD);
-    PINPUTCONTEXT (WINAPI* ImmLockIMC)(HIMC);
-    BOOL (WINAPI* ImmUnlockIMC)(HIMC);
-    BOOL (WINAPI* ImmLoadIME)(HKL);
-    BOOL (WINAPI* ImmSetOpenStatus)(HIMC, BOOL);
-    BOOL (WINAPI* ImmFreeLayout)(DWORD);
-    BOOL (WINAPI* ImmActivateLayout)(HKL);
-    BOOL (WINAPI* ImmGetCandidateWindow)(HIMC, DWORD, LPCANDIDATEFORM);
-    BOOL (WINAPI* ImmSetCandidateWindow)(HIMC, LPCANDIDATEFORM);
-    BOOL (WINAPI* ImmConfigureIMEW)(HKL, HWND, DWORD, LPVOID);
-    BOOL (WINAPI* ImmGetConversionStatus)(HIMC, LPDWORD, LPDWORD);
-    BOOL (WINAPI* ImmSetConversionStatus)(HIMC, DWORD, DWORD);
-    BOOL (WINAPI* ImmSetStatusWindowPos)(HIMC, LPPOINT);
-    BOOL (WINAPI* ImmGetImeInfoEx)(PIMEINFOEX, IMEINFOEXCLASS, PVOID);
-    PIMEDPI (WINAPI* ImmLockImeDpi)(HKL);
-    VOID (WINAPI* ImmUnlockImeDpi)(PIMEDPI);
-    BOOL (WINAPI* ImmGetOpenStatus)(HIMC);
-    BOOL (*ImmSetActiveContext)(HWND, HIMC, BOOL);
-    BOOL (*ImmTranslateMessage)(HWND, UINT, WPARAM, LPARAM);
-    BOOL (*ImmLoadLayout)(HKL, PIMEINFOEX);
-    DWORD (WINAPI* ImmProcessKey)(HWND, HKL, UINT, LPARAM, DWORD);
-    LRESULT (*ImmPutImeMenuItemsIntoMappedFile)(HIMC);
-    DWORD (WINAPI* ImmGetProperty)(HKL hKL, DWORD dwIndex);
-    BOOL (WINAPI* ImmSetCompositionStringA)(
-        HIMC hImc, DWORD dwIndex, LPCVOID lpComp, DWORD dwCompLen, LPCVOID lpRead, DWORD dwReadLen);
-    BOOL (WINAPI* ImmSetCompositionStringW)(
-        HIMC hImc, DWORD dwIndex, LPCVOID lpComp, DWORD dwCompLen, LPCVOID lpRead, DWORD dwReadLen);
-    BOOL (WINAPI* ImmEnumInputContext)(
-        DWORD idThread, IMCENUMPROC lpfn, LPARAM lParam);
-    LRESULT (WINAPI* ImmSystemHandler)(HIMC, WPARAM, LPARAM);
-
-} ImmApiEntries;
-
-extern ImmApiEntries gImmApiEntries;
-extern HMODULE ghImm32;
-VOID InitializeImmEntryTable(VOID);
-VOID GetImmFileName(PWSTR);
-VOID CliImmInitializeHotKeys(DWORD dwAction, HKL hkl);
-
-#define fpImmAssociateContext       gImmApiEntries.ImmAssociateContext
-#define fpImmEscapeA                gImmApiEntries.ImmEscapeA
-#define fpImmEscapeW                gImmApiEntries.ImmEscapeW
-#define fpImmGetContext             gImmApiEntries.ImmGetContext
-#define fpImmGetCompositionStringA  gImmApiEntries.ImmGetCompositionStringA
-#define fpImmGetCompositionStringW  gImmApiEntries.ImmGetCompositionStringW
-#define fpImmGetCompositionWindow   gImmApiEntries.ImmGetCompositionWindow
-#define fpImmGetDefaultIMEWnd       gImmApiEntries.ImmGetDefaultIMEWnd
-#define fpImmIsIME                  gImmApiEntries.ImmIsIME
-#define fpImmLockIMC                gImmApiEntries.ImmLockIMC
-#define fpImmReleaseContext         gImmApiEntries.ImmReleaseContext
-#define fpImmRegisterClient         gImmApiEntries.ImmRegisterClient
-#define fpImmGetCompositionFontW    gImmApiEntries.ImmGetCompositionFontW
-#define fpImmGetCompositionFontA    gImmApiEntries.ImmGetCompositionFontA
-#define fpImmSetCompositionFontW    gImmApiEntries.ImmSetCompositionFontW
-#define fpImmSetCompositionFontA    gImmApiEntries.ImmSetCompositionFontA
-#define fpImmSetCompositionFont     gImmApiEntries.ImmSetCompositionFont
-#define fpImmSetCompositionWindow   gImmApiEntries.ImmSetCompositionWindow
-#define fpImmNotifyIME              gImmApiEntries.ImmNotifyIME
-#define fpImmUnlockIMC              gImmApiEntries.ImmUnlockIMC
-#define fpImmLoadIME                gImmApiEntries.ImmLoadIME
-#define fpImmSetOpenStatus          gImmApiEntries.ImmSetOpenStatus
-#define fpImmFreeLayout             gImmApiEntries.ImmFreeLayout
-#define fpImmActivateLayout         gImmApiEntries.ImmActivateLayout
-#define fpImmGetCandidateWindow     gImmApiEntries.ImmGetCandidateWindow
-#define fpImmSetCandidateWindow     gImmApiEntries.ImmSetCandidateWindow
-#define fpImmConfigureIMEW          gImmApiEntries.ImmConfigureIMEW
-#define fpImmGetConversionStatus    gImmApiEntries.ImmGetConversionStatus
-#define fpImmSetConversionStatus    gImmApiEntries.ImmSetConversionStatus
-#define fpImmSetStatusWindowPos     gImmApiEntries.ImmSetStatusWindowPos
-#define fpImmGetImeInfoEx           gImmApiEntries.ImmGetImeInfoEx
-#define fpImmLockImeDpi             gImmApiEntries.ImmLockImeDpi
-#define fpImmUnlockImeDpi           gImmApiEntries.ImmUnlockImeDpi
-#define fpImmGetOpenStatus          gImmApiEntries.ImmGetOpenStatus
-#define fpImmSetActiveContext       gImmApiEntries.ImmSetActiveContext
-#define fpImmTranslateMessage       gImmApiEntries.ImmTranslateMessage
-#define fpImmLoadLayout             gImmApiEntries.ImmLoadLayout
-#define fpImmProcessKey             gImmApiEntries.ImmProcessKey
-#define fpImmPutImeMenuItemsIntoMappedFile gImmApiEntries.ImmPutImeMenuItemsIntoMappedFile
-#define fpImmGetProperty            gImmApiEntries.ImmGetProperty
-#define fpImmSetCompositionStringA  gImmApiEntries.ImmSetCompositionStringA
-#define fpImmSetCompositionStringW  gImmApiEntries.ImmSetCompositionStringW
-#define fpImmEnumInputContext       gImmApiEntries.ImmEnumInputContext
-#define fpImmSystemHandler          gImmApiEntries.ImmSystemHandler
-
-BOOL SyncSoftKbdState(HIMC hImc, LPARAM lParam); // imectl.c
-
-
-
-// end FE_IME
 
 /*
  * Rebasing functions for shared memory. Need to located after

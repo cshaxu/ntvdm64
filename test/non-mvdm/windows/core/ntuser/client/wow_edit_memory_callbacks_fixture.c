@@ -15,6 +15,54 @@ static unsigned native_word_calls, wow_word_calls;
 #define RESIZED ((HLOCAL)(ULONG_PTR)0x56783456)
 #define CHECK(x) do { if (!(x)) { ++failures; printf("FAIL line=%d\n", __LINE__); } } while (0)
 
+#define SLCalcXOffsetSpecial(p, dc, pos) (failures++, 0)
+#include "edit-caret.inc"
+#undef SLCalcXOffsetSpecial
+
+static void exercise_caret(void)
+{
+    ED edit = {0};
+    HDC dc = CreateCompatibleDC(NULL);
+    SIZE size;
+    edit.hInstance = INSTANCE;
+    edit.hText = MEMORY;
+    edit.ichScreenStart = 1;
+    edit.charOverhang = 2;
+    edit.rcFmt.left = 100;
+    for (int bytes = 1; bytes <= 2; ++bytes) {
+        edit.fAnsi = bytes == 1;
+        edit.cbChar = bytes;
+        memcpy(text, edit.fAnsi ? (const void *)"iW" : (const void *)L"iW", 2 * bytes);
+        CHECK(GetTextExtentPointW(dc, L"i", 1, &size));
+        CHECK(SLIchToLeftXPos(&edit, dc, 0) == 98 - size.cx);
+        CHECK(SLIchToLeftXPos(&edit, dc, 1) == 100);
+        CHECK(GetTextExtentPointW(dc, L"W", 1, &size));
+        CHECK(SLIchToLeftXPos(&edit, dc, 2) == 98 + size.cx);
+        CHECK(edit.iLockLevel == 0);
+    }
+    CHECK(DeleteDC(dc));
+}
+
+/* Exercise the production paste path without touching the host clipboard. */
+#undef USERGLOBALLOCK
+#undef USERGLOBALUNLOCK
+#define OpenClipboard(window) TRUE
+#define GetClipboardData(format) ((HANDLE)((format) == CF_TEXT ? (void *)"a\nb\rx" : (void *)L"a\nb\rx"))
+#define GlobalFlags(data) 0
+#define USERGLOBALLOCK(data, p) ((p) = (LPSTR)(data))
+#define USERGLOBALUNLOCK(data) ((void)0)
+#undef NtUserCloseClipboard
+#define NtUserCloseClipboard() ((void)0)
+#define SLInsertText(edit, p, length) (length)
+#include "edit-paste.inc"
+#undef OpenClipboard
+#undef GetClipboardData
+#undef GlobalFlags
+#undef USERGLOBALLOCK
+#undef USERGLOBALUNLOCK
+#undef NtUserCloseClipboard
+#undef SLInsertText
+
 static int CALLBACK native_word_break(LPSTR buffer, int start, int count, int action)
 {
     ++calls; ++native_word_calls;
@@ -201,6 +249,11 @@ int __cdecl main(void)
     exercise_original_macros();
     CHECK(calls == 16);
     exercise_dbcs();
+    exercise_caret();
+    ED paste = {0};
+    CHECK(SLPasteText(&paste) == 3);
+    paste.fAnsi = TRUE;
+    CHECK(SLPasteText(&paste) == 3);
     exercise_original_dialog_callbacks();
     printf("WOW_EDIT_ORIGINAL_MEMORY_MACROS failures=%u calls=%u\n", failures, calls);
     return failures ? 3 : 0;

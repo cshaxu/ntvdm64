@@ -2,14 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T501 S11** — WOW text and controls, awaiting acceptance.
+**Active: M0 T501 S11** — WOW text and controls.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S11, Ordinary. |
-| Admission And Approval | Owner approved P2-P7, parallel implementation. |
+| Admission And Approval | Owner approved P2-P13, parallel implementation. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
 | Original Owner Request | Remove proven cuts, verify remaining candidates. |
 | Objective | Use USER32 and CRT with minimal XP conversion. |
@@ -18,14 +18,14 @@
 | Files And ABI Surface | WOW32 text, controls, Local16. |
 | Applicable Rules | T501, native first. |
 | Verification | Maps, guest probes, layer-aware Large. |
-| Expected Markers | 30574 less 14710 leaves 15864 candidates. |
+| Expected Markers | P8-P13 review 13143 Edit lines at ebca764cc. |
 | Asset Needs | build/t501-s11-prestudy. |
 | Reporting Requirements | XP diff and physical size. |
 | Stop Conditions | Guest mismatch or cost limit. |
 | Exit Criteria | Per-control decisions, interactions and Large. |
 | Similar-Issue Sweep | Edit, Button, ListBox, ComboBox. |
 
-P7 Large t501s11p7a passed 608 unit runs and 42 gates. Dual release verified.
+P13 Large t501s11p13b from B passed 829 runs and 43 gates. Dual release verified. Awaiting acceptance.
 [S11 evidence](../etc/evidence/t501-s10.md#s11-text-and-controls).
 
 ## S10 Closure Record

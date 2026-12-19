@@ -707,11 +707,6 @@ typedef struct tagKBDTABLE_MULT_INTERNAL {
     } files[KBDTABLE_MULTI_MAX];
 } KBDTABLE_MULTI_INTERNAL, *PKBDTABLE_MULTI_INTERNAL;
 
-// IMM dynamic loading support
-#define IMM_MAGIC_CALLER_ID     (0x19650412)
-
-BOOL User32InitializeImmEntryTable(DWORD dwMagic);
-
 #define IS_MIDEAST_ENABLED()   (TEST_SRVIF(SRVIF_MIDEAST))
 
 /*

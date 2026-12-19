@@ -323,8 +323,6 @@ ICH MLLine(
 {
     ICH result;
 
-    UserAssert(lineNumber < ped->cLines);
-
     if (lineNumber >= ped->cLines)
         return (0);
 
@@ -336,7 +334,6 @@ ICH MLLine(
         return (ped->cch - ped->chLines[ped->cLines - 1]);
     } else {
         result = ped->chLines[lineNumber + 1] - ped->chLines[lineNumber];
-        RIPMSG1(RIP_VERBOSE, "MLLine result=%d\n", result);
 
         /*
          * Now check for CRLF or CRCRLF at end of line
@@ -604,8 +601,6 @@ ICH MLMouseToIch(
      */
     pLineStart = ECLock(ped) + ped->chLines[line] * ped->cbChar;
     cLineLength = MLLine(ped, line); /* Length is sans CRLF or CRCRLF */
-    RIPMSG3(RIP_VERBOSE, "MLLine(ped=%x, line=%d) returned %d\n", ped, line, cLineLength);
-    UserAssert((int)cLineLength >= 0);
 
         /*
          * xOffset will be a negative value for center and right justified lines.
@@ -1618,7 +1613,6 @@ void MLBuildchLines(
              */
             if (ichLineEnd < ped->cch && *(ptext + ichLineEnd) == 0x0A)
                 ichLineEnd++;
-            UserAssert(ichLineEnd <= ped->cch);
         } else {
             if (ichLineEnd < ped->cch && *(((LPWSTR)ptext) + ichLineEnd) == 0x0D)
                 ichLineEnd += (ichLineEnd + 1 == ped->cch) ? 1 : 2;
@@ -1628,9 +1622,7 @@ void MLBuildchLines(
              */
             if (ichLineEnd < ped->cch && *(((LPWSTR)ptext) + ichLineEnd) == 0x0A) {
                 ichLineEnd++;
-                RIPMSG0(RIP_VERBOSE, "Skip over CRCRLF\n");
             }
-            UserAssert(ichLineEnd <= ped->cch);
         }
 
         /*
@@ -1681,7 +1673,6 @@ void MLBuildchLines(
 
 
     if (iLine != ped->cLines) {
-        RIPMSG1(RIP_VERBOSE, "chLines[%d] is being cleared.\n", iLine);
         ped->cLines = iLine;
         ped->chLines[ped->cLines] = 0;
     }
@@ -1939,7 +1930,6 @@ void MLKeyDown(
                     // Reduce selection
                     newMaxSel = ped->ichCaret;
 
-                    UserAssert(newMinSel == ped->ichMinSel);
                 } else {
                     // Extend selection
                     newMinSel = ped->ichCaret;
@@ -1988,7 +1978,6 @@ void MLKeyDown(
                     // Reduce selection
                     newMinSel = ped->ichCaret;
 
-                    UserAssert(newMaxSel == ped->ichMaxSel);
                 } else {
                     // Extend selection
                     newMaxSel = ped->ichCaret;
@@ -2489,7 +2478,6 @@ ICH PASCAL NEAR MLPasteText(
 
     if (!(hData = GetClipboardData(ped->fAnsi ? CF_TEXT : CF_UNICODETEXT)) ||
             (GlobalFlags(hData) == GMEM_INVALID_HANDLE)) {
-        RIPMSG1(RIP_WARNING, "MLPasteText(): couldn't get a valid handle(%x)", hData);
         goto PasteExit;
     }
 
@@ -2500,7 +2488,6 @@ ICH PASCAL NEAR MLPasteText(
 
     USERGLOBALLOCK(hData, lpchClip);
     if (lpchClip == NULL) {
-        RIPMSG1(RIP_WARNING, "MLPasteText: USERGLOBALLOCK(%x) failed.", hData);
         goto PasteExit;
     }
 
@@ -3232,7 +3219,6 @@ LRESULT MLEditWndProc(
                     gpsi->ucWheelScrollLines);
 
             cLineScroll *= (gcWheelDelta / WHEEL_DELTA);
-            UserAssert(cLineScroll != 0);
             gcWheelDelta = gcWheelDelta % WHEEL_DELTA;
             MLScroll(ped, fVert, EM_LINESCROLL, cLineScroll, TRUE);
         }
@@ -3292,7 +3278,6 @@ LRESULT MLEditWndProc(
         break;
 
     case WM_MOUSEMOVE:
-        UserAssert(ped->fMouseDown);
 
         /*
          * FALL THROUGH
@@ -3675,9 +3660,6 @@ void MLDrawText(
     wCurLine = MLIchToLine(ped, ichStart);    // Starting line.
     wEndLine = MLIchToLine(ped, ichEnd);           // Ending line.
 
-    UserAssert(ped->chLines[wCurLine] <= ped->cch + 1);
-    UserAssert(ped->chLines[wEndLine] <= ped->cch + 1);
-
     if (fSelChange && (GetBkMode(hdc) != OPAQUE))
     {
         /*
@@ -3710,8 +3692,6 @@ void MLDrawText(
     if (ped->fAnsi && ped->fDBCS) {
         ichStart = ECAdjustIch( ped, pText, ichStart );
     }
-    UserAssert(ichStart <= ped->cch);
-    UserAssert(ichEnd <= ped->cch);
 
     while (ichStart <= ichEnd) {
         // xStPos:      The starting Position where the string must be drawn.
