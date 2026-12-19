@@ -143,3 +143,167 @@ The owner reopened S3 for the [same-page RAM change](../evidence/t510-s3.md#s3-p
 Use the existing physical address provider, both CPU profiles and full
 integration coverage. Record the C2 cost without reduction credit.
 The S4 through S10 sequence and S1 denominator remain unchanged.
+
+### P7. Shared test orchestration
+
+The owner reopened S3 after [P6](../evidence/t510-s3.md#s3-p6-physical-ram).
+The immediate deliverable is a plan. Keep the S4 to S10 order. The
+scope runs from one named case to delivery, retry and cleanup. Use
+the [existing execution rules](../../rules/EXECUTION.md) throughout.
+A proposed change to a rule takes effect with its tested implementation.
+Preserve P6, the product ABI, the guest media and the S1 denominator.
+
+#### What to align
+
+Read-only SoftPC reference ee9f5c6f. No reference checkout, build product
+or runtime may be required by this repository.
+
+| Reference | NTVDM64 application |
+| --- | --- |
+| tools/qualify.mjs and tools/coverage.mjs | Discover once per selected graph. Select, write the plan, run it and reconcile actual identities. Keep CTest JSON, tests-from-file and JUnit for CTest cases. |
+| CMakeLists.txt | Use labels for ownership, working directories for isolation, COST for priority, PROCESSORS for capacity and RESOURCE_LOCK for exclusive resources. Preserve supervisor, timeout, failure and cleanup contracts. |
+| S39, 4344b877, test/suite.c.in | Share homogeneous links. Each registered case starts its own process with an exact selector. |
+| S40, d299a1a7, tools/Clean-Build.mjs | Batch expensive checked listings where measured. NT already walks directories in Node. Check which metadata calls actually repeat before changing it. |
+| S41 qualification budget draft in the comparison working tree | Research only. One scheduling trial was interrupted. Keep release order, journal recovery and resource exclusions. Neither its timings nor its experimental slot reductions are NT acceptance evidence. |
+
+#### One contract from selection through cleanup
+
+Keep tools/delivery.cmd as transaction owner and tools/test.cmd as test
+entry. A standalone command selects the same case and calls the same
+implementation. Preserve public arguments, exit codes and evidence.
+Use CMake for target and test registration, Ninja for freshness, CTest
+for eligible case execution, and existing Node owners for package,
+supervisor, device and guest lifetimes. Keep CMD wrappers thin. Remove
+superseded loops and duplicated lists in the change that switches owners.
+Do not introduce another scheduler service, package manager or cache.
+
+1. **Select.** LayerScope.cmake supplies owners. Project the existing
+   CTest registrations, native and host profiles, addon cases and integration
+   gates to a run-local plan. Each producer owns its fields once. A case
+   key includes owner, suite, case, architecture, effective CPU variant
+   and input variant. Carry its executable, argument vector, fixture,
+   work root, expected outcome and resource claims separately. Bind the
+   final plan to the selected source, toolchain, package and input digests.
+   Never collapse distinct assertions because they share an EXE or source.
+2. **Prepare.** Validate names before setup. Determine unique prerequisites
+   per graph, architecture, options and generator inputs. Union targets
+   and hold one writer per mutable graph. Request shared immutable
+   artifacts once. A standalone case prepares missing prerequisites through
+   the same function. Invalidate on changed headers, generated inputs,
+   flags, provider map, compiler, layer, package or CPU selection.
+3. **Run.** Prefer one CTest queue for cases with equivalent lifetimes.
+   Keep standalone CTest trees independently usable. Across separate
+   invocations a CTest lock has no effect. Have the existing parent reserve
+   shared resources and split the total slot budget before launching
+   children. Include nested build jobs in that budget. Start long ready
+   tasks first within each eligible set. Never hold a slot while awaiting
+   another resource. Preserve the existing support check barrier, mandatory
+   prerequisite order, real RPC serialization and CPU replay dependency.
+4. **Reconcile.** Compare planned and executed keys with multiplicity,
+   actual inputs, architecture, owner, expected exits and assertion markers.
+   Reject missing, extra, duplicate, skipped or stale results even on exit
+   zero. Retain independent logs per case. Record results in stable plan
+   order. On failure join all started work before cleanup. Keep first
+   failure and environment classification. Resume only under the sealed
+   retry contract and reference every retained success.
+5. **Retire.** Only clean verified owned roots after exit. Preserve private
+   O:/tmp guest lifetimes and check for residue. A shared input may live
+   through its last reader. Never share writable Windows copies or a live
+   broker between cases. Keep destination checks, rollback journals and
+   hash verification on both sides of testing.
+
+| Entry | Required selection |
+| --- | --- |
+| Standalone | Exactly the named case or suite and its dependency closure. Retain negative controls. |
+| Small | All in-scope units once. Replay the profile-sensitive subset on the other CPU. |
+| Medium | Small plus exactly the requested valid integration gates. One union of prerequisites. |
+| Large | Small plus all in-scope integration gates. Keep required combined cases, explicit exclusions and the A/B library boundary rule. |
+| Retry | Same scope and frozen inputs. Reuse only permitted passed receipts. Never infer success from a cache hit. |
+
+#### Implementation order and acceptance
+
+The following are planned checkpoints. Deliver sequentially under S3.
+Drop a candidate when its controls fail or its cost just moves to another
+phase. Record the disposition and continue independent work.
+
+**P8. Make the cost and selection observable.** Start with
+Delivery.cmake, Test.cmake, verify-audited-unit-checkpoint.mjs and
+Invoke-ProductVerification.mjs. Correlate monotonic intervals to a single
+run origin. Capture owner, phase, prerequisite, process, requested and
+actual work, resource wait, active time and cleanup. Account separately
+for cold tools, VS sessions, CMake regeneration, Ninja checks, CL/cache,
+link, child startup, staging, hashing, assertions, evidence and Git.
+Report wall, aggregate work, critical path and unclassified time. Avoid
+a trace per file in the normal path. Start with offline P5/P6 receipts.
+Prove the report against overlapping intervals and failed runs.
+
+**P9. Unify planning and result checks.** Reuse the existing layer and CPU
+manifests, environment-requirements.json and fixture definitions. Compare
+selection-only output for all scopes, both primary CPUs, standalone,
+Medium subsets, Large and retries. Compare exact key sets and arguments
+with the old entry. Include invalid names, duplicate labels, aliases,
+zero selected CPU replays, missing provider and malformed JUnit.
+Identify overlapping assertions within and across test kinds. Remove
+one only after demonstrating identical inputs, assertions and lifecycle.
+Preserve independent direct and real guest coverage.
+
+**P10. Remove preparation overhead.** Audit graph setup and activation,
+bootstrap, target requests, profile discovery, generated slices, repeated
+manifest reads, command startup and full JSON rewrites. Reuse one VS
+environment per exact toolset and architecture in a run. Test compact
+progress records with durable completion and one final aggregation.
+Reuse reads only inside an immutable phase. Mutable environment checks,
+publication and cleanup must detect changes. Verify a cold standalone
+run, unchanged rerun, dirty leaf, changed tool or header, concurrent
+readers, rejected build, interruption and recovery.
+
+**P11. Shorten the measured guest path.** First replay the schedule offline.
+For each of the eleven gates in the [P7 timing audit](../evidence/t510-s3.md#s3-p7-schedule-audit),
+separate true predecessors from script order. Begin with preparation for
+patch relocation and the independent WOW inputs. Test earlier dispatch
+only after proving isolation. A private desktop requirement is a capability,
+not proof that clipboard, audio or foreground state is isolated. Classify
+desktop, keyboard, MIDI, waveform endpoint, broker, package, cache, drive,
+port and install root separately. Keep exclusive use until verified.
+Experiment with 1, 2, 4 and at most 8 total slots where hardware permits,
+stopping when cost rises or correctness changes. Never multiply eight
+slots by the number of runners. Check contention, failed preflight,
+timeout, cancellation, cleanup and actual guest exits. No shorter
+observation windows or relaxed idle assertions.
+
+**P12. Reduce compile, link and process costs.** Start with the worker
+test links downstream of ccpusas4.c and the 22 matching archive command
+pairs. Compare effective flags, response files, object order, generated
+headers, libraries, symbol visibility, entry point and maps. Group only
+same-owner, same-ABI, same-profile tests without incompatible stubs or
+initializers. Keep per-case process isolation. Verify selectors, missing
+and unknown arguments, symbol collisions, standalone targets, both CPU
+graphs and cold and dirty link counts. Preserve intentional differences
+and independent graph ownership. No shared cross-tree object store.
+
+**P13. Finish the transaction path.** Measure package extraction, guest
+copying, destination checks, release hashes, evidence size and cleanup.
+Check Clear-BuildOutput.mjs and DeliveryEvidence.mjs for repeated walks.
+Reuse validated data within one snapshot only. Test aliases, junctions,
+path replacement, changed bytes, rejected ownership, interrupted publication
+and recovery. Never remove the final independent checks or change INIs.
+Keep the current publication transaction. Consider overlapping independent
+work only when resource and rollback behavior are proven.
+
+**P14. Consolidate rules and close.** Update EXECUTION.md, CODING.md and
+tools/README.md alongside each accepted change. Finish by checking that
+each executable rule has one enforcement point, one documented owner
+and a negative test. Remove stale flags, duplicated policy and temporary
+measurement code. Audit all public entry paths for bypasses. Run an
+all-layer Large on the final package, retain the exact coverage diff,
+six review dimensions, longest outstanding costs and before/after stage
+table. Leave the next S unadmitted.
+
+Use the P5 measurement protocol for individual candidates. Require zero
+unexplained duplicate executions, no avoidable fresh-tree rebuilds on
+unchanged inputs and no coverage loss. Report actual command counts and
+distributions. Use historical successful controls first. Restrict repeated
+timing to the smallest discriminating path. Do not repeat entire passing
+deliveries solely for statistics. Record slower or noisy cases. Show the
+total observed wall time alongside any local gain. A reduction in summed
+work alone does not establish a faster delivery.
