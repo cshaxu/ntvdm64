@@ -11,6 +11,7 @@
 #include "native-membership-owner.inc"
 #include "native-release-io.inc"
 #include "native-end-io.inc"
+#include "native-consume-input.inc"
 #include "native-release-carrier.inc"
 
 static char calls[64];static unsigned used;
@@ -20,6 +21,10 @@ DWORD worker_base_io_checkpoint(DWORD reason,DWORD request,DWORD *decision)
 { (void)reason;(void)request;record('C');*decision=route;return checkpoint_error; }
 DWORD worker_base_input_watch_bind(worker_base_input_watch *watch,HANDLE source)
 { (void)watch;(void)source;record('B');return bind_error; }
+DWORD worker_base_input_watch_ack(worker_base_input_watch *watch)
+{ (void)watch;record('A');return 0; }
+DWORD ntvwm_presentation_input(ntvwm_presentation *p,HANDLE input,DWORD *accepted)
+{ (void)p;(void)input;*accepted=1;record('I');return 0; }
 DWORD ntvwm_presentation_end(ntvwm_presentation *p,const console_text_style *font)
 { (void)p;(void)font;record('E');return paint_error; }
 DWORD ntvwm_presentation_flush(ntvwm_presentation *p,const console_text_style *font)
@@ -59,6 +64,19 @@ int main(void)
             printf("FAIL case=%u result=%lu calls=%s\n",i,result,calls);return 2;
         }
     }
+    /* A queued input wake gets the lock before the presentation loop waits
+     * on the broker's auto-reset release. Its sole release must remain pending. */
+    state.io_release=CreateEventW(NULL,FALSE,TRUE,NULL);
+    state.quit=CreateEventW(NULL,TRUE,FALSE,NULL);
+    if(!state.io_release || !state.quit)return 4;
+    used=0;bind_error=0;state.users=1;state.io_released=FALSE;state.presenting=TRUE;
+    state.presentation=(ntvwm_presentation *)(ULONG_PTR)1;
+    if(consume_input(&state) || WaitForSingleObject(state.io_release,0)!=WAIT_OBJECT_0 ||
+        strcmp(calls,"IA"))return 5;
+    /* Once release commits, a stale input wake only unbinds. */
+    if(membership_release_io(&state) || consume_input(&state) || strcmp(calls,"IABPRB"))return 6;
+    CloseHandle(state.quit);CloseHandle(state.io_release);
+    puts("PASS input wake preserves pending auto-reset release and ignores retired route");
     used=0;calls[0]=0;state.guard=(ntvwm_console_guard *)(ULONG_PTR)1;
     if(ntvwm_release_console_carrier(&state)!=123 || state.guard || strcmp(calls,"SX"))return 3;
     CloseHandle(state.admission_ready);DeleteCriticalSection(&lock);

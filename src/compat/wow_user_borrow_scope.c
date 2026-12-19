@@ -51,7 +51,6 @@ typedef struct research_checked_graph {
     ULONG *root_index;
 } research_checked_graph;
 static __declspec(thread) research_checked_graph research_checked;
-ULONGLONG ResearchValidated[4]; /* attempts, accepted, fresh rows checked, stored */
 
 static void research_checked_clear(void)
 {
@@ -129,9 +128,7 @@ static BOOL research_checked_try(wow_window_words_binding *root)
             research_checked_clear();SetLastError(saved);return FALSE;
         }
     }
-    ++ResearchValidated[0];
     for(i=0;i<research_checked.count;++i) {
-        ++ResearchValidated[2];
         if(!mvdm_softpc_wow_page_domain_read_graph_fields(research_checked.views[i].backing,&fresh,keys)){
             research_checked_clear();SetLastError(saved);return FALSE;
         }
@@ -158,7 +155,7 @@ static BOOL research_checked_try(wow_window_words_binding *root)
     if(!wow_window_words_publish_client_graph(research_checked.count,research_checked.rows)) {
         research_checked_clear();SetLastError(saved);return FALSE;
     }
-    ++ResearchValidated[1];SetLastError(saved);return TRUE;
+    SetLastError(saved);return TRUE;
 }
 
 static unsigned graph_borrow_slot(ULONG backing);
@@ -184,7 +181,7 @@ static void research_checked_store(wow_window_client_graph_row **rows,
     if(ok) {
         research_checked.scope=research_graph_owner();research_checked.root=root;
         research_checked.count=count;research_checked.rows=*rows;research_checked.views=views;
-        *rows=NULL;++ResearchValidated[3];
+        *rows=NULL;
     } else HeapFree(GetProcessHeap(),0,views);
     SetLastError(saved);
 }
@@ -464,7 +461,6 @@ typedef struct graph_borrow_index {
     wow_client_graph_fields *views;
     ULONG (*keys)[4];
 } graph_borrow_index;
-extern ULONGLONG ResearchReuse[7];
 static unsigned graph_borrow_slot(ULONG backing)
 {
     return (backing >> 12u) % GRAPH_BORROW_INDEX_SIZE;
@@ -629,7 +625,6 @@ static BOOL borrow_window_relation_indexed(wow_window_words_binding *source,
             return TRUE;
         }
     }
-    ++ResearchReuse[4];
     if (!mvdm_softpc_wow_page_domain_read_graph_fields(destination, &view,relation_keys)) {
         error = GetLastError();
         if (!mvdm_softpc_wow_page_domain_release_window(destination))
@@ -709,7 +704,6 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
     }
     if(research_checked_try(root))return TRUE;
     __try {
-        ++ResearchReuse[6];
         index_cache.views=HeapAlloc(GetProcessHeap(),0,GRAPH_BORROW_INDEX_SIZE*(sizeof(*index_cache.views)+sizeof(*index_cache.keys)));
         if(!index_cache.views){SetLastError(ERROR_NOT_ENOUGH_MEMORY);__leave;}
         index_cache.keys=(ULONG (*)[4])(index_cache.views+GRAPH_BORROW_INDEX_SIZE);
@@ -744,8 +738,8 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
                 unsigned slot=graph_borrow_slot(backing);
                 wow_sampled_words *hit=index_cache.slot[slot];
                 if(hit && hit->backing==backing && hit->binding==binding && index_cache.validated[slot]) {
-                    view=index_cache.views[slot];CopyMemory(relation_keys,index_cache.keys[slot],sizeof(relation_keys));read=TRUE;++ResearchReuse[5];
-                } else {read=mvdm_softpc_wow_page_domain_read_graph_fields(backing,&view,relation_keys);++ResearchReuse[4];}
+                    view=index_cache.views[slot];CopyMemory(relation_keys,index_cache.keys[slot],sizeof(relation_keys));read=TRUE;
+                } else read=mvdm_softpc_wow_page_domain_read_graph_fields(backing,&view,relation_keys);
             }
             if (!read) {
                 error = GetLastError();

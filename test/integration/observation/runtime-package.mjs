@@ -69,9 +69,9 @@ export function assertNoConflictingPackageBroker(observer, broker) {
     assert(ownIdentity, 'Unreadable local broker identity');
     for (const {pid, image} of packageBrokers(observer)) {
         const identity = image ? readPackageIdentity(image) : null;
-        // A parallel stage can retire its broker and remove the image between
-        // enumeration and inspection. Require independent proof of PID exit.
-        if (!identity && image && !fs.existsSync(image) &&
+        // A parallel stage can retire before the image query or file read.
+        // An empty path alone does not prove the broker has exited.
+        if (!identity && (!image || !fs.existsSync(image)) &&
             !packageBrokers(observer).some(current => current.pid === pid)) continue;
         assert(identity && identity !== ownIdentity,
             'Existing live broker ' + pid + ' ' + image + '; no test ownership');

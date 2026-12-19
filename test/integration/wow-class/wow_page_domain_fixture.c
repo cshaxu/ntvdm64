@@ -4130,7 +4130,7 @@ static void verify_external_observation_churn(BOOL hold)
                     BORROW_CHECK(mvdm_softpc_wow_page_domain_update_window_observations(1,&view[target-1]));
                     fprintf(stderr,"PARTIAL_EXISTING_OBSERVATION retained=%lu omitted=%lu rollback=checked cross_cycle=1 lowword=1 generation=1 alias=1\n",count,count-1);
                     {
-                        extern ULONGLONG ResearchPartialWalk[4];
+                        extern ULONGLONG fixture_partial_edge_reads;
                         HWND nodes[128]; ULONG sizes[2]={32,128},si,n,j,k,total;
                         BORROW_CHECK(SetWindowPos(local,NULL,view[target-1].window_rect[0],20,
                             24,24,SWP_NOZORDER | SWP_NOACTIVATE));
@@ -4150,9 +4150,9 @@ static void verify_external_observation_churn(BOOL hold)
                                     rows[j].links.owner=j+1<n?(ULONG)(ULONG_PTR)nodes[j+1]:0;
                                 }
                                 if(j==n) {
-                                    before_reads=ResearchPartialWalk[1];
+                                    before_reads=fixture_partial_edge_reads;
                                     BORROW_CHECK(mvdm_softpc_wow_page_domain_update_window_observations(n,rows));
-                                    reads=ResearchPartialWalk[1]-before_reads;
+                                    reads=fixture_partial_edge_reads-before_reads;
                                     fprintf(stderr,"PARTIAL_CHAIN_SCALE n=%lu edge_reads=%llu\n",n,reads);
                                     BORROW_CHECK(reads<=12u*n+32u);
                                     bad=rows[n-1];bad.links.owner=rows[0].links.window;
@@ -4918,13 +4918,11 @@ static void verify_same_scope_graph_mutation(void)
                 BORROW_CHECK(wow_user_borrow_window_state(parent) == original);
             }
             if (GetEnvironmentVariableW(L"WOW_GRAPH_SCALAR_BENCH", NULL, 0)) {
-                extern ULONGLONG ResearchValidated[4], ResearchReuse[7];
                 LARGE_INTEGER frequency, start, end;
                 ULONG field = backing + offsetof(WND, rcWindow.left), value = c_sas_dw_at(field);
                 unsigned sample, n;
                 QueryPerformanceFrequency(&frequency);
                 for (sample = 0; sample < 9; ++sample) {
-                    ULONGLONG rows = ResearchValidated[2], builds = ResearchReuse[6], reads = ResearchReuse[4];
                     QueryPerformanceCounter(&start);
                     for (n = 0; n < 1000; ++n) {
                         c_sas_storedw(field, value ^ ((n + 1) & 1));
@@ -4932,9 +4930,7 @@ static void verify_same_scope_graph_mutation(void)
                         BORROW_CHECK(after == original && (ULONG)after->rcWindow.left == (value ^ ((n + 1) & 1)));
                     }
                     QueryPerformanceCounter(&end);
-                    fprintf(stderr, "graph_scalar sample=%u calls=1000 rows=%llu builds=%llu total_reads=%llu us=%.3f\n",
-                        sample, ResearchValidated[2]-rows, ResearchReuse[6]-builds,
-                        ResearchValidated[2]-rows + ResearchReuse[4]-reads,
+                    fprintf(stderr, "graph_scalar sample=%u calls=1000 us=%.3f\n", sample,
                         (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
                 }
                 c_sas_storedw(field, value);

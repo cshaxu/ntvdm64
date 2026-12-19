@@ -227,10 +227,10 @@ static DWORD consume_input(void *context)
 {
     native_membership *state=context;DWORD error=ERROR_SUCCESS,accepted=0;
     EnterCriticalSection(state->lock);
-    /* The lock serializes actual reads with final input return. A wake from
-     * a retired source is never permission to consume a newly routed queue. */
+    /* Only presentation_loop consumes the auto-reset release event. Until
+     * it takes this lock and ends presentation, reads belong to this route
+     * and final input return includes any keys still pending. */
     if(state->users && state->presenting && !state->io_released &&
-        WaitForSingleObject(state->io_release,0)==WAIT_TIMEOUT &&
         WaitForSingleObject(state->quit,0)==WAIT_TIMEOUT) {
         error=ntvwm_presentation_input(state->presentation,GetStdHandle(STD_INPUT_HANDLE),&accepted);
         if(!error)error=worker_base_input_watch_ack(state->input_watch);

@@ -82,6 +82,14 @@ Integration preparation scripts live in `test/integration/setup`. Native observe
 guest stimulus and runtime diagnostics live in `test/integration/observation`.
 Tool unit tests follow the tool tree in `test/tools` and tool integration tests live in `test/integration/tools`.
 
+For package identity, staging or broker ownership changes, run the focused
+regression with `node test/tools/build/Test-PackageIdentityTool.mjs --build-root build/package-id-check`
+using a fresh output directory, built native tools, the x64 console startup
+observer and `assets/release`. The test replays missing broker image paths
+with a retired PID, a still-listed PID and a failed second enumeration.
+It also starts a privately stamped broker and checks safe cleanup under
+`O:\tmp`. This standalone test runs outside the timed Full matrix.
+
 `integration/` owns entrypoints that actually start the selected product,
 exercise real RPC/worker/frontend/guest behavior and inspect its output or
 completion. Original guest binaries remain immutable. Independent test guests

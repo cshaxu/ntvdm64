@@ -10,29 +10,30 @@ this ceiling. Do not raise it or encode newer instructions as raw bytes.
 This applies to all guest families, including mouse and shared drivers.
 Host VDD DLLs and native installation utilities execute outside the guest.
 
-| Component | Sources and output | Build entry |
+| Component | Sources and output | tools/build-addon.cmd target |
 | --- | --- | --- |
-| krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
-| [w9xcore](win9x-drv/w9xcore/README.md) | W9XCORE.SYS and W9XCORE.386 | win9x-drv/w9xcore/build.cmd |
-| [w9xfat](win9x-drv/w9xfat/README.md) | W9XFAT.SYS and W9XFAT.DLL | win9x-drv/w9xfat/build.cmd |
-| [w9xlfn](win9x-drv/w9xlfn/README.md) | W9XLFN.386 and W9XLFN.DLL | win9x-drv/w9xlfn/build.cmd |
-| [w9xtimer](win9x-drv/w9xtimer/README.md) | W9XTIMER.386 and W9XTIMER.DLL | win9x-drv/w9xtimer/build.cmd |
-| sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
-| insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
-| mltitask-386 | mltitask.asm → mltitask.386 | tools/build-addon.cmd mltitask |
-| pehook16-exe | pehook16.asm → pehook16.exe (Win1.01 and 2.03 PE launch adapter) | tools/build-addon.cmd pehook16 |
-| grp | grp.c → GRP.EXE | tools-exe/grp/BUILD.CMD |
-| cab | cab.c → CAB.EXE (generic Cabinet list/extract/pack/repack) | tools/build-addon.cmd cab |
-| hash | hash.c → HASH.EXE | tools-exe/hash/BUILD.CMD |
-| [locale](tools-exe/locale/) | locale.c -> LOCALE.EXE (explicit locale query) | tools/build-addon.cmd locale |
-| [nlsset](tools-com/nlsset-com/) | nlsset.asm -> NLSSET.COM (DOS country and active codepage) | tools/build-addon.cmd nlsset |
-| ini | ini.c → INI.EXE | tools/build-addon.cmd ini |
-| lnk | lnk.c → LNK.EXE | tools-exe/lnk/BUILD.CMD |
-| mouse-drv | mouse.asm -> MOUSE.DRV (all supported Windows modes) | tools/build-addon.cmd mouse |
-| winpath | winpath.c → WINPATH.EXE | winpath-exe/build.cmd [output-exe] |
-| reg | reg.c → REG.EXE (offline SHCC/CREG pagination and batch updates) | tools/build-addon.cmd reg |
-| pif | pif.c → PIF.EXE | tools-exe/pif/BUILD.CMD |
-| szdd | szdd.c → SZDD.EXE | tools-exe/szdd/BUILD.CMD |
+| krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec |
+| [w9xcore](win9x-drv/w9xcore/README.md) | W9XCORE.SYS and W9XCORE.386 | w9xcore-sys, w9xcore |
+| [w9xfat](win9x-drv/w9xfat/README.md) | W9XFAT.SYS and W9XFAT.DLL | w9xfat-sys, w9xfat-dll |
+| [w9xlfn](win9x-drv/w9xlfn/README.md) | W9XLFN.386 and W9XLFN.DLL | w9xlfn, w9xlfn-vdd |
+| [w9xtimer](win9x-drv/w9xtimer/README.md) | W9XTIMER.386 and W9XTIMER.DLL | w9xtimer, w9xtimer-vdd |
+| sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon |
+| insignia-386 | insignia.asm → insignia.386 | insignia |
+| mltitask-386 | mltitask.asm → mltitask.386 | mltitask |
+| pehook16-exe | pehook16.asm → pehook16.exe (Win1.01 and 2.03 PE launch adapter) | pehook16 |
+| grp | grp.c → GRP.EXE | grp |
+| cab | cab.c → CAB.EXE (generic Cabinet list/extract/pack/repack) | cab |
+| hash | hash.c → HASH.EXE | hash |
+| [locale](tools-exe/locale/) | locale.c -> LOCALE.EXE (explicit locale query) | locale |
+| [nlsset](tools-com/nlsset-com/) | nlsset.asm -> NLSSET.COM (DOS country and active codepage) | nlsset |
+| ini | ini.c → INI.EXE | ini |
+| lnk | lnk.c → LNK.EXE | lnk |
+| mouse-drv | mouse.asm -> MOUSE.DRV (all supported Windows modes) | mouse |
+| winpath | winpath.c → WINPATH.EXE | winpath |
+| reg | reg.c → REG.EXE (offline SHCC/CREG pagination and batch updates) | reg |
+| pif | pif.c → PIF.EXE | pif |
+| szdd | szdd.c → SZDD.EXE | szdd |
+| [winlogo](tools-exe/winlogo/README.md) | WINLOGO.EXE | winlogo |
 
 The native tools are AMD64 standalone programs. All supported Windows setup
 packages use one independent NE mouse driver. W9XCORE.SYS, KRNLEXEC and SFTCON

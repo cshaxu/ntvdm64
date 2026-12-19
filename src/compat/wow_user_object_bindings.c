@@ -48,7 +48,6 @@ DWORD WINAPI wow_user_full_handle(wow_user_object_table *table, WORD handle)
 }
 
 static BOOL project_graph(const HWND *, ULONG, const HWND *, ULONG);
-ULONGLONG ResearchReuse[7]; /* acquisitions, identical graphs, rows, reused rows, lookups, hits, graph walks */
 
 extern int __cdecl mvdm_softpc_wow_page_domain_copy_process_window_view(
     ULONG,ULONG,mvdm_softpc_wow_window_observation*,ULONG*);
@@ -454,8 +453,6 @@ static BOOL project_graph_attempt(const HWND *roots, ULONG root_count,
         if (!at || at > count || memcmp(&previous[i], &rows[at - 1u], sizeof(*rows)))
             unchanged = FALSE;
     }
-    ++ResearchReuse[0]; ResearchReuse[2] += count;
-    if (unchanged) { ++ResearchReuse[1]; ResearchReuse[3] += count; }
     result = unchanged ? wow_window_words_project_current(count, rows) :
         wow_window_words_project_observed(count, rows);
 done:

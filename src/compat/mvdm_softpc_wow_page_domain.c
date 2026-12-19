@@ -2752,12 +2752,13 @@ done:
     return error == ERROR_SUCCESS;
 }
 
-ULONGLONG ResearchPartialWalk[4]; /* validations, examined edges, first visits, reused paths */
 static int partial_window_next(ULONG current, unsigned edge, ULONG count,
     const mvdm_softpc_wow_window_links *links,const ULONG *index,ULONG *next)
 {
     ULONG row=index[LOWORD(current)],backing=page_domain_window_lookup(current);
-    ++ResearchPartialWalk[1];
+#ifdef WOW_COUNT_PARTIAL_EDGE
+    WOW_COUNT_PARTIAL_EDGE();
+#endif
     if(!backing){SetLastError(ERROR_INVALID_STATE);return 0;}
     if(row && row<=count && links[row-1].window==current) {
         const mvdm_softpc_wow_window_links *v=&links[row-1];
@@ -2772,7 +2773,6 @@ static int partial_window_links_valid(ULONG count,
     const mvdm_softpc_wow_window_links *links, ULONG *index)
 {
     ULONG i,edge; BYTE *state=NULL; int result=0; DWORD error;
-    ++ResearchPartialWalk[0];
     for(i=0;i<count;++i) {
         WORD slot=LOWORD(links[i].window);
         if(!slot || slot==0xffffu || index[slot]){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
@@ -2792,8 +2792,9 @@ static int partial_window_links_valid(ULONG count,
             if(!partial_window_next(current,edge,count,links,index,&next))goto done;
             color=(state[LOWORD(current)]>>shift)&3;
             if(color==1){SetLastError(ERROR_INVALID_DATA);goto done;}
-            if(color==2){++ResearchPartialWalk[3];break;}
-            state[LOWORD(current)]|=(BYTE)(1u<<shift);++ResearchPartialWalk[2];current=next;
+            if(color==2)break;
+            state[LOWORD(current)]|=(BYTE)(1u<<shift);
+            current=next;
         }
         current=links[i].window;
         while(current && ((state[LOWORD(current)]>>shift)&3)==1) {

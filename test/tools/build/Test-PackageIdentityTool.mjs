@@ -2,11 +2,12 @@ import { cmake } from '../../support/cmake.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
+import childProcess, { spawn, spawnSync } from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
-import { invokeRuntimeCmd, packageBinaryRoot, readPackageIdentity, removePhysicalRuntimeStage,
+import { assertNoConflictingPackageBroker, invokeRuntimeCmd, packageBinaryRoot, readPackageIdentity, removePhysicalRuntimeStage,
     stagePhysicalRuntime } from '../../integration/observation/runtime-package.mjs';
 
 const { BuildRoot, Observer } = fixtureOptions(['BuildRoot'], ['Observer']);
@@ -64,6 +65,31 @@ assert.notEqual(native('--machine', 'arm64', invalid).status, 0);
 assert.notEqual(native('--machine', 'x86', path.join(out, 'missing.exe')).status, 0);
 assert.notEqual(native(zero, path.join(out, 'run16.exe')).status, 0);
 console.log('PASS native UUID, stamp/read, machine and malformed images');
+
+// Replay the observer wire output while keeping the real package ID reader.
+function checkBrokerSnapshots(...snapshots) {
+    const run = spawnSync;
+    try {
+        childProcess.spawnSync = (file, args, options) => {
+            if (file !== observer) return run(file, args, options);
+            assert.deepEqual(args, ['--package-brokers']);
+            assert(snapshots.length, 'Unexpected broker recheck');
+            const stdout = snapshots.shift();
+            return { status: stdout === null ? 1 : 0, stdout };
+        };
+        syncBuiltinESMExports();
+        assertNoConflictingPackageBroker(observer, path.join(assets, 'ntsrv.exe'));
+    } finally {
+        childProcess.spawnSync = run;
+        syncBuiltinESMExports();
+    }
+    assert.equal(snapshots.length, 0);
+}
+const unknownBroker = '10028\t\r\n';
+checkBrokerSnapshots(unknownBroker, '');
+assert.throws(() => checkBrokerSnapshots(unknownBroker, unknownBroker), /Existing live broker 10028/);
+assert.throws(() => checkBrokerSnapshots(unknownBroker, null), /Broker observation failed/);
+console.log('PASS unknown broker image requires independent evidence of retirement');
 
 const manifest = path.join(assets, 'release-manifest.json');
 const baseline = fs.readFileSync(manifest, 'utf8').replace(/^\uFEFF/, '');
