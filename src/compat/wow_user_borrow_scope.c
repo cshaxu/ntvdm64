@@ -37,7 +37,6 @@ typedef struct wow_sampled_words {
  * Changed identities/relations fall back to traversal; scalar changes refresh
  * the existing rows without rebuilding their topology. Scope changes
  * and new borrow records discard scratch before any pin can be released. */
-ULONGLONG ResearchKeyedView[4]; /* fresh tries, store copies, fresh store reads, key mismatches */
 typedef struct research_checked_row {
     ULONG backing;
     ULONG relation_keys[4];
@@ -73,10 +72,8 @@ static wow_user_borrow_scope *research_graph_owner(void)
     if(owner)while(owner->previous)owner=owner->previous;
     return owner;
 }
-ULONGLONG ResearchScopeGraph[3]; /* preserved enter, preserved leave, nested accepted reuse */
 
 
-ULONGLONG ResearchScopeAll[3]; /* all-root attempts, missing owned root, accepted */
 static BOOL research_cached_contains(wow_window_words_binding *binding)
 {
     ULONG h=(ULONG)((ULONG_PTR)binding>>4),n,i;
@@ -128,19 +125,18 @@ static BOOL research_checked_try(wow_window_words_binding *root)
     wow_client_graph_fields fresh;
     if(!research_checked.rows || research_checked.scope!=research_graph_owner() || research_checked.root!=root)return FALSE;
     if(!root){
-        ++ResearchScopeAll[0];
         if(!research_cached_covers_owned_roots()){
-            ++ResearchScopeAll[1];research_checked_clear();SetLastError(saved);return FALSE;
+            research_checked_clear();SetLastError(saved);return FALSE;
         }
     }
     ++ResearchValidated[0];
     for(i=0;i<research_checked.count;++i) {
-        ++ResearchValidated[2];++ResearchKeyedView[0];
+        ++ResearchValidated[2];
         if(!mvdm_softpc_wow_page_domain_read_graph_fields(research_checked.views[i].backing,&fresh,keys)){
             research_checked_clear();SetLastError(saved);return FALSE;
         }
         if(memcmp(keys,research_checked.views[i].relation_keys,sizeof(keys))){
-            ++ResearchKeyedView[3];research_checked_clear();SetLastError(saved);return FALSE;
+            research_checked_clear();SetLastError(saved);return FALSE;
         }
         if(wow_window_words_client_state_value(research_checked.rows[i].binding)!=research_checked.rows[i].state) {
             research_checked_clear();SetLastError(saved);return FALSE;
@@ -162,12 +158,10 @@ static BOOL research_checked_try(wow_window_words_binding *root)
     if(!wow_window_words_publish_client_graph(research_checked.count,research_checked.rows)) {
         research_checked_clear();SetLastError(saved);return FALSE;
     }
-    if(!root)++ResearchScopeAll[2];
-    ++ResearchValidated[1];if(current_scope!=research_checked.scope)++ResearchScopeGraph[2];SetLastError(saved);return TRUE;
+    ++ResearchValidated[1];SetLastError(saved);return TRUE;
 }
 
 static unsigned graph_borrow_slot(ULONG backing);
-ULONGLONG ResearchStore[2]; /* same-walk copies, collision fallback reads */
 static void research_checked_store(wow_window_client_graph_row **rows,
     ULONG count,wow_window_words_binding *root, research_checked_row **captured)
 {
@@ -240,7 +234,6 @@ BOOL WINAPI wow_user_borrow_enter(wow_user_borrow_scope *scope)
         if (p == scope) { SetLastError(ERROR_ALREADY_EXISTS); return FALSE; }
     }
     if(!current_scope)research_checked_clear();
-    else if(research_checked.rows)++ResearchScopeGraph[0];
     scope->previous = current_scope;
     scope->borrows = NULL;
     scope->callback_published = FALSE;
@@ -290,7 +283,6 @@ BOOL WINAPI wow_user_borrow_leave(wow_user_borrow_scope *scope)
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
     if(scope==research_checked.scope)research_checked_clear();
-    else if(research_checked.rows)++ResearchScopeGraph[1];
     if (scope->callback_published) {
         if (!mvdm_softpc_wow_page_domain_restore_callback(scope->saved_callback))
             wow_user_native_call_failed("restore-scoped-window-callback", ERROR_INVALID_STATE);
@@ -599,7 +591,6 @@ struct _WW *WINAPI wow_user_borrow_window(HWND window)
     return words;
 }
 
-ULONGLONG ResearchSourcePin[2]; /* scope-pin reuse, ordinary source pin */
 static BOOL borrow_window_relation_indexed(wow_window_words_binding *source,
     ULONG relation, wow_window_words_binding **target, graph_borrow_index *index, ULONG retained_source)
 {
@@ -613,8 +604,8 @@ static BOOL borrow_window_relation_indexed(wow_window_words_binding *source,
     }
     /* Only the graph loop supplies this exact generation after its scope
      * retained it. No callbacks or scope release occur across these edges. */
-    if(retained_source){backing=retained_source;++ResearchSourcePin[0];}
-    else {++ResearchSourcePin[1];if (!wow_window_words_pin_generation(source, &backing)) return FALSE;}
+    if (retained_source) backing = retained_source;
+    else if (!wow_window_words_pin_generation(source, &backing)) return FALSE;
     if (!backing) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
     result = mvdm_softpc_wow_page_domain_borrow_window_relation(backing, relation,
         &destination);
@@ -789,7 +780,6 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
             if(capture_ok) {
                 captured[i].backing=backing;captured[i].view=view;
                 CopyMemory(captured[i].relation_keys,relation_keys,sizeof(relation_keys));
-                ++ResearchStore[0];++ResearchKeyedView[1];
             }
             rows[i].state = wow_window_words_client_state_value(binding);
             graph_row_values(&rows[i], &view);

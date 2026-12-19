@@ -7,8 +7,7 @@
 
 typedef struct compat_wow_shared_clock {
     volatile uint32_t *page;
-    void *stop;
-    void *thread;
+    struct _TP_TIMER *timer;
 } compat_wow_shared_clock;
 
 /* Zero-initialized, caller-owned resource. Map page after allocate, before

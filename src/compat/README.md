@@ -246,7 +246,7 @@ with its sole C consumer in [cleanup.c](../non-mvdm/windows/core/ntuser/kernel/c
 Its original symbol, table values and type/flag definitions are unchanged.
 
 P24 extracts client/client.c into [wow_class_client.c](../wow32-dll/source/wow_class_client.c) (WOW32 binding owner), [wow_default_window_bits.c](../wow32-dll/source/wow_default_window_bits.c),
-`WOWDlgInit`/`GetEditDS`/`ReleaseEditDS` (now in [C dlgmgr.c](../non-mvdm/windows/core/ntuser/client/dlgmgr.c)), [wow_client_dispatch.c](../compat/wow_client_dispatch.c) and [wow_control_state.c](../wow32-dll/source/wow_control_state.c) (OpenNT client/client.c:2826, 2834). All eight
+`WOWDlgInit`/`GetEditDS`/`ReleaseEditDS` (now in [C dlgmgr.c](../non-mvdm/windows/core/ntuser/client/dlgmgr.c)) and [wow_control_state.c](../wow32-dll/source/wow_control_state.c) (OpenNT client/client.c:2826, 2834). The remaining
 OpenNT bodies retain their bindings and ABI; RegisterClassWOWA originates at OpenNT `windows/core/ntuser/client/client.c:2183`. Original ntcftxt.h still implements
 class registration. Provenance is recorded in each unit.
 

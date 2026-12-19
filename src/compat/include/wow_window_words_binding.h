@@ -175,9 +175,4 @@ void WINAPI wow_window_words_detach(HWND);
  * reference retains storage; collection retries only such pending owners. */
 BOOL WINAPI wow_window_words_terminal(HWND, wow_window_words_binding *);
 BOOL WINAPI wow_window_words_collect_retired(struct wow_user_object_table *);
-/* Tagged procedures require the registered WOW callback; native procedures
- * do not. FALSE means no dispatch occurred; result is untouched. Exceptions propagate after
- * releasing the borrowed WW. The original owner performs actual dispatch. */
-BOOL WINAPI wow_window_dispatch_bound(HWND, UINT, WPARAM, LPARAM, DWORD,
-    wow_window_callback, LONG *);
 #endif

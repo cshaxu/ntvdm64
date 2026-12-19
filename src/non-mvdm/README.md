@@ -682,7 +682,7 @@ OPENNT-HOST-100 retains original inc/user.h retail PtoH/PtoHq/HW/HWq
 expressions under a host-client-layout opt-in. These extract HEAD.h, with
 PtoH/HW preserving NULL behavior. The original control-call facade selects
 them after HEAD/WND and removes its local HWq replacement. Guest address
-translation and the separate DispatchClientMessage view are not consumers.
+translation does not consume them.
 
 OPENNT-HOST-099 retains client/usercli.h lines 1941--2141 as an unchanged
 combo/list declaration subset: selection/hilite constants, combo creation,
@@ -1720,17 +1720,9 @@ real guest callers remain unconnected and unaccepted.
 
 ### S40 original USER window dispatch owner
 
-OPENNT-HOST-038 retains client/client.c::DispatchClientMessage unchanged,
-from original windows/core/ntuser/client/client.c SHA-256
-`787EDA33785A87CE9E71202C97B5913E2857F7106FED5BB97103049B1D5E3472`.
-Other USER client entry points and the private precompiled environment are
-cropped. `wow_window_dispatch_bindings.h` supplies a synchronous HWND/WW/
-callback view in place of kernel PWND and global callback lookup. The original
-retail assertion remains non-evaluating. The original tagged-procedure branch
-and callback arguments/return remain byte-exact; no guest pointer decoding or
-message-thunk algorithm is duplicated. The function enters the formal WOW32
-x86 link and focused nested-call test. Real window lifetime, callback routing
-from the native window gateway and Win16 acceptance remain incomplete.
+T501 S16 retired the OPENNT-HOST-038 dispatch view. USER32 receives
+native calls. The immutable guest entry retains the exact WW and passes
+it to the registered WOW callback within the existing borrow scope.
 
 Original diagnostic line mappings are restored for the retained GetClassInfo,
 StringDuplicate and UnregisterClass bodies; see

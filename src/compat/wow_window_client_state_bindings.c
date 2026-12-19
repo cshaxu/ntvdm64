@@ -62,7 +62,7 @@ BOOL WINAPI wow_window_client_ensure_state(HWND window)
     if (wow_window_words_owns_client_state(binding,
             wow_window_words_client_state_value(binding))) {
         /* Canonical native EDIT/dialog entries do not pass through the WOW
-         * procedure branch that refreshes WW before DispatchClientMessage.
+         * procedure branch that refreshes WW before the guest callback.
          * Reuse that same update owner before each ordinary original entry;
          * existence alone does not make the creation-time WND view current.
          * Final destruction deliberately does not use ensure_state. */

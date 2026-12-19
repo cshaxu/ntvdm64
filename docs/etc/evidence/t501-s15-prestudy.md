@@ -291,3 +291,44 @@ Large from B t501s15b passed 826 unit runs and 44 gates,
 including Console-17 and Window-17. Dual publication verified.
 Product / addons / stage / publish / test in seconds: 112s / 30s / 10s / 8s / 816s.
 Package manifest SHA256 a809340f9f7ae9af31c732b52bda29ba3e0e00ac0c4b4798f92f35f5db556405.
+
+## S16 WOW objects and lifetime
+
+Physical B 414 / 40245 / 1755914 to 413 / 40039 / 1745185 (files,
+lines, bytes on disk). C1 203 / 60736 / 1944151 to 201 / 57461 /
+1849034. Total 97500. Physical gap 43834, before excluding comment
+and formatting changes. Approximate nonblank noncomment reduction
+161 B and 1534 C1. No added production provider elsewhere. Census m16
+has no unresolved rows. XP C1 212 / 997 to 206 / 987, C2 unchanged
+2707 / 7123, guest unchanged.
+
+- USER32 already calls native procedures. Remove the untyped test-only
+  entry and dispatch view. Keep WOW callback, binding, saved procedure
+  tag, guest alias, registered arguments, menu setup and unwind.
+  Test nested native calls through the real route and check that they
+  do not request the guest gate. Keep stale generation rejection.
+- Share the WND field decoder. Use the current class and window indexes
+  instead of sorting a second temporary class array or scanning every
+  borrowed record for pins. Retirement already requires the exact backing
+  to be observed. Retain publication checks, retired generations, nested
+  ownership and guest SAS access for non-owned addresses. A current HWND
+  alone cannot distinguish historical pins. The observation fixture
+  enforces no scratch allocation through normal, failure and SEH exits.
+  Remove write-only counters, keep measured graph traversal assertions.
+- Replace the dedicated clock thread and stop event with a Windows pool
+  timer. Protect tick order under overlapping callbacks and refresh the
+  multiplier too. Stop disarms and drains before guest unmap, release
+  after unmap. Standalone x86 clock test passed 21 checks. The isolated
+  clockfail.c substituted failed timer creation and verified disposal.
+- Trim kernel/userk.h, inc/user.h and client/usercli.h with their now
+  unused heap and CSR headers and Compat tags. USER preflight matched
+  73 x86 instruction listings excluding paths, line metadata and external
+  declaration ordering, with two obsolete test declarations removed on
+  both sides. Final dispatch and private-header syntax replay passed 15
+  cases. Preserve the task scheduler, 16-bit handles, callback words and
+  owner-draw data. Native queries do not supply these guest identities.
+
+Large from B t501s16a passed 826 unit runs and 44 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 261s / 28s / 9s / 6s / 714s.
+Package manifest SHA256 030401c6075e2c607942b732e586bdb81c6366fbfe4c426fbc17158e9dde2525.

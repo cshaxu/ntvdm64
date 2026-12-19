@@ -52,8 +52,6 @@ ULONGLONG ResearchReuse[7]; /* acquisitions, identical graphs, rows, reused rows
 
 extern int __cdecl mvdm_softpc_wow_page_domain_copy_process_window_view(
     ULONG,ULONG,mvdm_softpc_wow_window_observation*,ULONG*);
-ULONGLONG ResearchPartial[8]; /* commits, written rows, link/class/identity rejects, differences, attempts, failed commits */
-ULONGLONG ResearchLocal[5]; /* attempts, successes, local rows, captures, fallbacks */
 static BOOL research_local_contains(const mvdm_softpc_wow_window_observation *rows,
     ULONG count,HWND window)
 {
@@ -61,7 +59,6 @@ static BOOL research_local_contains(const mvdm_softpc_wow_window_observation *ro
     while(lo<hi){mid=lo+(hi-lo)/2;if(LOWORD(rows[mid].links.window)<LOWORD(full))lo=mid+1;else hi=mid;}
     return lo<count && rows[lo].links.window==full;
 }
-ULONGLONG ResearchRelations[4];
 static BOOL research_local_unchanged(const HWND *roots,ULONG root_count,
     HWND callback_window,const HWND *payload,ULONG payload_count)
 {
@@ -70,13 +67,11 @@ static BOOL research_local_unchanged(const HWND *roots,ULONG root_count,
     ULONG count=0,capacity,i,field_count=0; mvdm_softpc_wow_window_field_update *fields=NULL;
     DWORD saved=GetLastError();BOOL result=FALSE;
     HWND desktop=GetDesktopWindow();
-    ++ResearchLocal[0];
     /* Explicit desktop access retains the general acquisition path. */
     if(callback_window==desktop)goto done;
     if(!mvdm_softpc_wow_page_domain_copy_process_window_view(GetCurrentProcessId(),0,NULL,&count) || !count)goto done;
     capacity=count;rows=HeapAlloc(GetProcessHeap(),0,count*sizeof(*rows));if(!rows)goto done;
     if(!mvdm_softpc_wow_page_domain_copy_process_window_view(GetCurrentProcessId(),capacity,rows,&count))goto done;
-    ResearchLocal[2]+=count;
     fields=HeapAlloc(GetProcessHeap(),0,count*sizeof(*fields));if(!fields)goto done;
     for(i=1;i<root_count;++i)if(!research_local_contains(rows,count,roots[i]))goto done;
     for(i=0;i<payload_count;++i) {
@@ -87,19 +82,17 @@ static BOOL research_local_unchanged(const HWND *roots,ULONG root_count,
     }
     for(i=0;i<count;++i) {
         if(!rows[i].descriptor.atom || !rows[i].descriptor.name_bytes)goto done;
-        ++ResearchLocal[3];
         if(!wow_native_window_capture((HWND)(ULONG_PTR)rows[i].links.window,&fresh))goto done;
         /* Existing class constructor-only identity/name fields are retained
          * by the original commit path; all mutable fields still compare. */
         rows[i].descriptor.atom=fresh.descriptor.atom;
         rows[i].descriptor.name_bytes=fresh.descriptor.name_bytes;
         CopyMemory(rows[i].descriptor.name,fresh.descriptor.name,sizeof(fresh.descriptor.name));
-        if (memcmp(&rows[i].links,&fresh.links,sizeof(fresh.links))) {++ResearchPartial[2];relation_changed=TRUE;}
-        if (memcmp(&rows[i].descriptor,&fresh.descriptor,sizeof(fresh.descriptor))) {++ResearchPartial[3];goto done;}
-        if (rows[i].process_id!=fresh.process_id || rows[i].thread_id!=fresh.thread_id) {++ResearchPartial[4];goto done;}
+        if (memcmp(&rows[i].links,&fresh.links,sizeof(fresh.links))) relation_changed = TRUE;
+        if (memcmp(&rows[i].descriptor,&fresh.descriptor,sizeof(fresh.descriptor))) goto done;
+        if (rows[i].process_id!=fresh.process_id || rows[i].thread_id!=fresh.thread_id) goto done;
         if(memcmp(&rows[i],&fresh,sizeof(fresh))) {
             mvdm_softpc_wow_window_field_update *f=&fields[field_count++];
-            ++ResearchPartial[5];
             f->window=fresh.links.window;
             CopyMemory(f->window_rect,fresh.window_rect,sizeof(f->window_rect));
             CopyMemory(f->client_rect,fresh.client_rect,sizeof(f->client_rect));
@@ -111,18 +104,13 @@ static BOOL research_local_unchanged(const HWND *roots,ULONG root_count,
     /* Field-only changes do not invalidate identity or topology. Prepare
      * names and references before the atomic guest/host field publication. */
     if(relation_changed) {
-        ++ResearchRelations[0];
         result=wow_window_words_project_relation_changes(count,rows,field_count,fields);
-        if(result){++ResearchRelations[1];ResearchRelations[2]+=field_count;}else ++ResearchRelations[3];
     } else if(field_count) {
-        ++ResearchPartial[6];
         result=wow_window_words_project_field_changes(count,rows,field_count,fields);
-        if(result){++ResearchPartial[0];ResearchPartial[1]+=field_count;}else ++ResearchPartial[7];
     } else result=wow_window_words_project_current(count,rows);
 done:
     if(fields)HeapFree(GetProcessHeap(),0,fields);
     if(rows)HeapFree(GetProcessHeap(),0,rows);
-    if(result)++ResearchLocal[1];else ++ResearchLocal[4];
     SetLastError(saved);return result;
 }
 

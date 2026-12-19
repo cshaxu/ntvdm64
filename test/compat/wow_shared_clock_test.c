@@ -11,8 +11,7 @@ int main(void)
     compat_wow_shared_clock a = {0}, b = {0};
     unsigned checks = 0;
     uint32_t initial, stopped;
-    DWORD started, code;
-    HANDLE thread;
+    DWORD started;
     CHECK(!compat_wow_shared_clock_start(&a));
     compat_wow_shared_clock_stop(&a);
     compat_wow_shared_clock_dispose(&a);
@@ -23,35 +22,31 @@ int main(void)
     CHECK(a.page != b.page);
     CHECK(compat_wow_shared_clock_start(&a));
     CHECK(!compat_wow_shared_clock_start(&a));
-    CHECK(DuplicateHandle(GetCurrentProcess(), a.thread, GetCurrentProcess(),
-        &thread, SYNCHRONIZE | THREAD_QUERY_INFORMATION, FALSE, 0));
+    CHECK(a.timer && IsThreadpoolTimerSet(a.timer));
+    a.page[1] = 0;
     initial = a.page[0]; started = GetTickCount();
-    while (a.page[0] == initial && GetTickCount() - started < 2000u) Sleep(1);
+    while ((a.page[0] == initial || !a.page[1]) && GetTickCount() - started < 2000u) Sleep(1);
     CHECK(a.page[0] != initial && a.page[1] == 0x01000000u);
     compat_wow_shared_clock_stop(&a);
-    CHECK(WaitForSingleObject(thread, 0) == WAIT_OBJECT_0);
-    CHECK(GetExitCodeThread(thread, &code) && code == 0);
-    CloseHandle(thread);
-    CHECK(!a.thread && a.stop && a.page);
+    CHECK(a.timer && !IsThreadpoolTimerSet(a.timer) && a.page);
+    CHECK(!compat_wow_shared_clock_start(&a));
     stopped = a.page[0]; Sleep(30);
     CHECK(a.page[0] == stopped);
     compat_wow_shared_clock_stop(&a);
     /* The host page stays alive through the caller's guest-unmap phase. */
     CHECK(a.page[1] == 0x01000000u);
     compat_wow_shared_clock_dispose(&a);
-    CHECK(!a.page && !a.thread && !a.stop);
-    CHECK(b.page && !b.thread && !b.stop);
-    /* State after successful event creation but failed thread creation. */
-    b.stop = CreateEventA(NULL, TRUE, FALSE, NULL);
-    CHECK(b.stop != NULL);
+    CHECK(!a.page && !a.timer);
+    CHECK(b.page && !b.timer);
+    /* Failure before the timer is allocated leaves just the mapped page. */
     compat_wow_shared_clock_stop(&b);
-    CHECK(WaitForSingleObject(b.stop, 0) == WAIT_OBJECT_0 && b.page);
+    CHECK(b.page && !b.timer);
     compat_wow_shared_clock_dispose(&b);
-    CHECK(!b.page && !b.thread && !b.stop);
+    CHECK(!b.page && !b.timer);
     CHECK(compat_wow_shared_clock_allocate(&a));
     CHECK(compat_wow_shared_clock_start(&a));
     compat_wow_shared_clock_dispose(&a);
-    CHECK(!a.page && !a.thread && !a.stop);
+    CHECK(!a.page && !a.timer);
     printf("WOW_SHARED_CLOCK_PASS checks=%u\n", checks);
     return 0;
 }

@@ -325,7 +325,7 @@ static LRESULT call_previous_window_proc(WNDPROC procedure, HWND window,
     }
     __try {
         /* CallWindowProc's tagged-WOW branch deliberately passes NULL WW;
-         * it does not traverse wow_window_dispatch_bound. Preserve that
+         * it does not enter the bound window callback. Preserve that
          * original subclass contract while publishing a menu carried by
          * the message before the original callback converts its handle. */
         result = 0;

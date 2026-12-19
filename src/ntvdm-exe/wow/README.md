@@ -1,5 +1,10 @@
 # wow family
 
+T501 S16 supersedes historical DispatchClientMessage references below.
+USER32 dispatches native calls. Only typed guest entries enter the WOW
+callback with their retained window words. The untyped bridge is gone.
+
+
 Native cleanup composition derives temporary tree links from current
 GetAncestor(GA_PARENT) relationships before entering original WOWCleanup.
 Native-only intermediate nodes are contracted out; bound descendants still

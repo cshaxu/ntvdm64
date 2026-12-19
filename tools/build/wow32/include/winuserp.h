@@ -102,20 +102,8 @@ typedef enum _USERTHREADINFOCLASS {
     UserThreadUseActiveDesktop
 } USERTHREADINFOCLASS;
 
-/* Pointer-only original userk.h:4663/4679 DDE tags. */
-typedef struct tagDDECONV *PDDECONV;
-typedef struct tagXSTATE *PXSTATE;
-/* Original ntuser/inc/ddetrack.h:28-39, pointer-only dependency. */
-typedef struct tagINTDDEINFO *PINTDDEINFO;
 /* Original user.h:1165-1174 handle entry pointer. */
 typedef struct _HANDLEENTRY *PHE;
-/* Original userk.h:1853-1857 accelerator-table pointer. */
-typedef struct tagACCELTABLE *LPACCELTABLE;
-
-/* Original public/internal/windows/inc/winuserp.h:953-954. */
-#define SPI_UP_ACTIVEWINDOWTRACKING     0
-#define SPI_UP_COUNT                    1
-
 /* Original ntuser/inc/kbd.h:464-499; pointer-only keyboard table dependency. */
 typedef struct tagKbdLayer *PKBDTABLES;
 /* Original kbd.h:28-31 keyboard-event pointer. */

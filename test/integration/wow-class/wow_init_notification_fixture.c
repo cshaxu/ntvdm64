@@ -12,7 +12,6 @@
 #include "ntvdm-exe/session/session.h"
 #include <stdio.h>
 #include "wow_standard_class_provider.h"
-extern VOID WINAPI FreeLookasideEntry(PLOOKASIDE, PVOID);
 #include "wow_task_profile_bindings.h"
 #include "wow_cleanup_bindings.h"
 extern const wow_cleanup_provider wow_original_cleanup_provider;

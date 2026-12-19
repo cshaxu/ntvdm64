@@ -570,12 +570,6 @@ typedef struct tagSTATWND {
     PSTAT pstat;
 } STATWND, * KPTR_MODIFIER PSTATWND;
 
-typedef struct tagCURSORRESOURCE {
-    WORD xHotspot;
-    WORD yHotspot;
-    BITMAPINFOHEADER bih;
-} CURSORRESOURCE, *PCURSORRESOURCE;
-
 #define NextWordBoundary(p)     ((PBYTE)(p) + ((ULONG_PTR)(p) & 1))
 #define NextDWordBoundary(p)    ((PBYTE)(p) + ((ULONG_PTR)(-(LONG_PTR)(p)) & 3))
 
@@ -866,8 +860,6 @@ void ClearWindowState(PWND pwnd, UINT flags);
  * Worker routines called from both the window procs and
  * the callback thunks.
  */
-LRESULT DispatchClientMessage(PWND pwnd, UINT message, WPARAM wParam,
-        LPARAM lParam, ULONG_PTR pfn);
 LRESULT DefWindowProcWorker(PWND pwnd, UINT message, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
 LRESULT RealDefWindowProcWorker(PWND pwnd, UINT message, WPARAM wParam,
@@ -1016,40 +1008,6 @@ int FindMnemChar(
 
 HMENU CreateMenuFromResource(
     LPBYTE);
-
-/*
- * acons.c
- */
-
-typedef struct _FILEINFO {
-    LPBYTE  pFileMap;
-    LPBYTE  pFilePtr;
-    LPBYTE  pFileEnd;
-    LPCWSTR pszName;
-} FILEINFO, *PFILEINFO;
-
-DWORD GetIcoCurWidth(
-    DWORD cxOrg,
-    BOOL  fIcon,
-    UINT  LR_flags,
-    DWORD cxDesired);
-
-DWORD GetIcoCurHeight(
-    DWORD cyOrg,
-    BOOL  fIcon,
-    UINT  LR_flags,
-    DWORD cyDesired);
-
-DWORD GetIcoCurBpp(
-    UINT LR_flags);
-
-HANDLE RtlLoadObjectFromDIBFile(
-    LPCWSTR lpszName,
-    LPWSTR  type,
-    DWORD   cxDesired,
-    DWORD   cyDesired,
-    UINT    LR_flags);
-
 HBITMAP ConvertDIBBitmap(
     UPBITMAPINFOHEADER lpbih,
     DWORD              cxDesired,

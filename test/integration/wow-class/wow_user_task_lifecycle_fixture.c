@@ -4,7 +4,6 @@ enum { TEST_TYPE_CURSOR = 3, TEST_TYPE_ACCELTABLE = 8 };
 #include "wow_task_lifecycle_fixture_provider.h"
 #include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_standard_class_provider.h"
-extern VOID WINAPI FreeLookasideEntry(PLOOKASIDE, PVOID);
 #include "wow_task_profile_bindings.h"
 extern BOOL __cdecl ntvdm_dpmi_initialize(void);
 extern INT WINAPI GetStdClassNumber(LPSTR);

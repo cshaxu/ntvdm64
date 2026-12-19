@@ -234,17 +234,6 @@ typedef struct tagMBSTRING
 #define SYSRGBRTL(i)          (gpsi->argbSystem[COLOR_##i])
 #define SYSHBR(i)             KHBRUSH_TO_HBRUSH(gpsi->ahbrSystem[COLOR_##i])
 #define SYSHBRUSH(i)          KHBRUSH_TO_HBRUSH(gpsi->ahbrSystem[i])
-
-#ifdef _USERK_
-#endif
-
-/*
- * These cool constants can be used to specify rops.
- */
-#define DESTINATION (DWORD)0x00AA0000
-#define SOURCE      (DWORD)0x00CC0000
-#define PATTERN     (DWORD)0x00F00000
-
 /*
  *  Chicago equates.
  */
@@ -299,11 +288,7 @@ SetRectEmptyInl(LPRECT prc)
 /*
  * Internal window class names
  */
-#define DESKTOPCLASS    MAKEINTATOM(0x8001)
 #define DIALOGCLASS     MAKEINTATOM(0x8002)
-#define SWITCHWNDCLASS  MAKEINTATOM(0x8003)
-#define ICONTITLECLASS  MAKEINTATOM(0x8004)
-#define MENUCLASS       MAKEINTATOM(0x8000)     /* Public Knowledge */
 
 //
 // System timer IDs
@@ -328,21 +313,10 @@ SetRectEmptyInl(LPRECT prc)
  */
 #define ICLS_BUTTON         0
 #define ICLS_EDIT           1
-#define ICLS_STATIC         2
-#define ICLS_LISTBOX        3
-#define ICLS_SCROLLBAR      4
 #define ICLS_COMBOBOX       5       // End of special dlgmgr indices
 
-#define ICLS_MDICLIENT      6
 #define ICLS_COMBOLISTBOX   7
 
-#define ICLS_CTL_MAX        16       // Number of public control classes
-
-#define ICLS_DESKTOP        16
-#define ICLS_DIALOG         17
-#define ICLS_MENU           18
-#define ICLS_SWITCH         19
-#define ICLS_ICONTITLE      20
 #define ICLS_MAX            23  // Number of system classes
 
 /*
@@ -596,19 +570,7 @@ typedef struct tagEVENT_PACKET {
 #define DF_ROPMASK   (DF_PATCOPY | DF_PATINVERT)
 #define DF_HBRMASK   ~(DF_SHIFTMASK | DF_ROPMASK)
 
-#define DF_SCROLLBAR        (COLOR_SCROLLBAR << 3)
-#define DF_BACKGROUND       (COLOR_BACKGROUND << 3)
-#define DF_ACTIVECAPTION    (COLOR_ACTIVECAPTION << 3)
-#define DF_INACTIVECAPTION  (COLOR_INACTIVECAPTION << 3)
-#define DF_MENU             (COLOR_MENU << 3)
-#define DF_WINDOW           (COLOR_WINDOW << 3)
 #define DF_WINDOWFRAME      (COLOR_WINDOWFRAME << 3)
-#define DF_MENUTEXT         (COLOR_MENUTEXT << 3)
-#define DF_WINDOWTEXT       (COLOR_WINDOWTEXT << 3)
-#define DF_CAPTIONTEXT      (COLOR_CAPTIONTEXT << 3)
-#define DF_ACTIVEBORDER     (COLOR_ACTIVEBORDER << 3)
-#define DF_INACTIVEBORDER   (COLOR_INACTIVEBORDER << 3)
-#define DF_APPWORKSPACE     (COLOR_APPWORKSPACE << 3)
 #define DF_GRAY             (COLOR_MAX << 3)
 
 /*
@@ -1205,35 +1167,6 @@ typedef struct _CALLPROCDATA {
     WORD                         wType;
 } CALLPROCDATA;
 
-/*
- * Class styles
- */
-#define CFVREDRAW         0x0001
-#define CFHREDRAW         0x0002
-#define CFKANJIWINDOW     0x0004
-#define CFDBLCLKS         0x0008
-#define CFOWNDC           0x0020
-#define CFCLASSDC         0x0040
-#define CFPARENTDC        0x0080
-#define CFNOKEYCVT        0x0101
-#define CFNOCLOSE         0x0102
-#define CFLVB             0x0104
-#define CFSAVEBITS        0x0108
-#define CFOEMCHARS        0x0140
-
-/*
- * Offset from the beginning of the CLS structure to the WNDCLASS section.
- */
-#define CFOFFSET             (FIELD_OFFSET(CLS, style))
-
-#define TestCF(hwnd, flag)   (*((KPBYTE)((PWND)(hwnd))->pcls + CFOFFSET + HIBYTE(flag)) & LOBYTE(flag))
-#define SetCF(hwnd, flag)    (*((KPBYTE)((PWND)(hwnd))->pcls + CFOFFSET + HIBYTE(flag)) |= LOBYTE(flag))
-#define ClrCF(pcls, flag)    (*((KPBYTE)((PWND)(hwnd))->pcls + CFOFFSET + HIBYTE(flag)) &= ~LOBYTE(flag))
-
-#define TestCF2(pcls, flag)  (*((KPBYTE)(pcls) + CFOFFSET + (int)HIBYTE(flag)) & LOBYTE(flag))
-#define SetCF2(pcls, flag)   (*((KPBYTE)(pcls) + CFOFFSET + (int)HIBYTE(flag)) |= LOBYTE(flag))
-#define ClrCF2(pcls, flag)   (*((KPBYTE)(pcls) + CFOFFSET + (int)HIBYTE(flag)) &= ~LOBYTE(flag))
-
 #define PWCFromPCLS(pcls)  ((PWC)KPBYTE_TO_PBYTE((KPBYTE)(pcls) + sizeof(CLS) + (pcls)->cbclsExtra))
 
 /* Window class structure */
@@ -1403,43 +1336,6 @@ typedef struct tagWND {
 #endif // LAME_BUTTON
 } WND;
 
-#define NEEDSPAINT(pwnd)    (pwnd->hrgnUpdate != NULL || TestWF(pwnd, WFINTERNALPAINT))
-
-/*
- * Kernel side input context structure.
- */
-typedef struct tagIMC {    /* hImc */
-    THRDESKHEAD                     head;
-    struct tagIMC* KPTR_MODIFIER    pImcNext;
-    KERNEL_ULONG_PTR                dwClientImcData;    // Client side data
-    KHWND                           hImeWnd;            // in use Ime Window
-} IMC, * KPTR_MODIFIER PIMC;
-
-/*
- * Hook structure.
- */
-#undef HOOKBATCH
-typedef struct tagHOOK {   /* hk */
-    THRDESKHEAD     head;
-    PHOOK           phkNext;
-    int             iHook;              // WH_xxx hook type
-    KERNEL_ULONG_PTR offPfn;
-    UINT            flags;              // HF_xxx flags
-    int             ihmod;
-    PTHREADINFO     ptiHooked;          // Thread hooked.
-    PDESKTOP        rpdesk;             // Global hook pdesk. Only used when
-                                        //  hook is locked and owner is destroyed
-
-    BOOL            fLastHookHung : 1;  // for LL hook only
-
-#ifdef HOOKBATCH
-    DWORD           cEventMessages;     // Number of events in the cache
-    DWORD           iCurrentEvent;      // Current cache event
-    DWORD           CacheTimeOut;       // Timeout between keys
-    PEVENTMSG       aEventCache;        // The array of Events
-#endif // HOOKBATCH
-} HOOK;
-
 /*
  * Hook defines.
  */
@@ -1455,49 +1351,6 @@ typedef struct tagHOOK {   /* hk */
  */
 #define WHF_FOREGROUNDIDLE  WHF_FROM_WH(WH_FOREGROUNDIDLE)
 
-/*
- * Windowstation and desktop enum list structure.
- */
-
-#ifndef _USERSRV_
-
-#ifdef SUBPIXEL_MOUSE
-typedef LONG64 FIXPOINT;
-
-/*
- * Number of points in the arrays describing the acceleration curves.
- */
-#define SM_POINT_CNT 5
-
-#endif // SUBPIXEL_MOUSE
-
-/*
- * Monitor information structure.
- *
- *     This structure defines the attributes of a single monitor
- *     in a virtual display.
- */
-typedef struct tagMONITOR {
-    HEAD                        head;            // object handle stuff
-
-    PMONITOR                    pMonitorNext;    // next monitor in free or used list
-    DWORD                       dwMONFlags;      // flags
-    RECT                        rcMonitor;       // location of monitor in virtual screen coordinates
-    RECT                        rcWork;          // work area of monitor in virtual screen coordinates
-    KHRGN                       hrgnMonitor;     // monitor region in virtual screen coordinates
-    short                       cFullScreen;     // number of fullscreen apps on this monitor
-    short                       cWndStack;       // number of tiled top-level windows
-    KHANDLE                     hDev;            // hdev associated with this monitor
-
-#ifdef SUBPIXEL_MOUSE
-    FIXPOINT                    xTxf[SM_POINT_CNT], yTxf[SM_POINT_CNT];
-    /*
-     * SM_POINT_CNT - 1 because you need two points for one slope/yint value.
-     */
-    FIXPOINT                    slope[SM_POINT_CNT - 1], yint[SM_POINT_CNT - 1];
-#endif // SUBPIXEL_MOUSE
-} MONITOR;
-#endif
 
 /*
  * Display Information Structure.
@@ -1929,52 +1782,6 @@ typedef struct tagMENU {
 
 // WINHELP4 invoked type
 
-
-/*
- * The following masks can be used along with the wDisableFlags field of SB
- * to find if the Up/Left or Down/Right arrow or Both are disabled;
- * Now it is possible to selectively Enable/Disable just one or both the
- * arrows in a scroll bar control;
- */
-#define LTUPFLAG    0x0001  // Left/Up arrow disable flag.
-#define RTDNFLAG    0x0002  // Right/Down arrow disable flag.
-
-typedef struct tagSBCALC {
-    SBDATA;               /* this must be first -- we cast structure pointers */
-    int    pxTop;
-    int    pxBottom;
-    int    pxLeft;
-    int    pxRight;
-    int    cpxThumb;
-    int    pxUpArrow;
-    int    pxDownArrow;
-    int    pxStart;         /* Initial position of thumb */
-    int    pxThumbBottom;
-    int    pxThumbTop;
-    int    cpx;
-    int    pxMin;
-} SBCALC, *PSBCALC;
-
-typedef struct tagSBTRACK {
-    DWORD  fHitOld : 1;
-    DWORD  fTrackVert : 1;
-    DWORD  fCtlSB : 1;
-    DWORD  fTrackRecalc: 1;
-    PWND   spwndTrack;
-    PWND   spwndSB;
-    PWND   spwndSBNotify;
-    RECT   rcTrack;
-    VOID   (*xxxpfnSB)(PWND, UINT, WPARAM, LPARAM, PSBCALC);
-    UINT   cmdSB;
-    UINT_PTR hTimerSB;
-    int    dpxThumb;        /* Offset from mouse point to start of thumb box */
-    int    pxOld;           /* Previous position of thumb */
-    int    posOld;
-    int    posNew;
-    int    nBar;
-    PSBCALC pSBCalc;
-} SBTRACK, *PSBTRACK;
-
 /*
  * How many times a thread can spin through get/peek message without idling
  * before the system puts the app in the background.
@@ -2091,46 +1898,6 @@ typedef struct tagCLIENTTHREADINFO {
 #endif
 } CLIENTTHREADINFO;
 
-/*
- * First check for a 0, 0 filter which means we want all input.
- * If inverted message range, filter is exclusive.
- */
-#define CheckMsgFilter(wMsg, wMsgFilterMin, wMsgFilterMax)                 \
-    (   ((wMsgFilterMin) == 0 && (wMsgFilterMax) == 0xFFFFFFFF)            \
-     || (  ((wMsgFilterMin) > (wMsgFilterMax))                             \
-         ? (((wMsg) <  (wMsgFilterMax)) || ((wMsg) >  (wMsgFilterMin)))    \
-         : (((wMsg) >= (wMsgFilterMin)) && ((wMsg) <= (wMsgFilterMax)))))
-
-/*
- * GetInputBits
- * This function checks if the specified input (fsWakeMask) has arrived (fsChangeBits)
- *  or it's available (fsWakeBits)
- */
-
-typedef struct tagCARET {
-    struct tagWND *spwnd;
-    UINT    fVisible : 1;
-    UINT    fOn      : 1;
-    int     iHideLevel;
-    int     x;
-    int     y;
-    int     cy;
-    int     cx;
-    HBITMAP hBitmap;
-    UINT_PTR hTimer;
-    DWORD   tid;
-
-    /*
-     * The following values are used to track the equivelent client coordinates
-     * for caret positions in a window with a private DC.
-     * See Also: zzzSetCaretPos, _GetGUIThreadInfo
-     */
-    int     xOwnDc;
-    int     yOwnDc;
-    int     cxOwnDc;
-    int     cyOwnDc;
-} CARET, *PCARET;
-
 #define XPixFromXDU(x, cxChar)       MultDiv(x, cxChar, 4)
 #define YPixFromYDU(y, cyChar)       MultDiv(y, cyChar, 8)
 
@@ -2156,19 +1923,6 @@ typedef struct tagCARET {
 /*
  * Constants for Round Frame balloons
  */
-
-/*
- * Scroll bar info structure
- */
-typedef struct tagSBWND {
-    WND    wnd;
-    BOOL   fVert;
-#ifdef COLOR_HOTTRACKING
-    int    ht;
-#endif // COLOR_HOTTRACKING
-    UINT   wDisableFlags;       /* Indicates which arrow is disabled; */
-    SBCALC SBCalc;
-} SBWND, * KPTR_MODIFIER PSBWND;
 
 //
 // Special regions
@@ -2230,41 +1984,6 @@ typedef struct tagIMEUI {
     DWORD dwPrevToolbarStatus;  // Cicero for Hide or RestoreToolbar
 #endif // CUAS_ENABLE
 } IMEUI, *PIMEUI;
-
-/*
- * SysErrorBox is a 3.1 API that has no 32-bit equivalent.  It's
- * implemented for WOW in harderr.c.
- */
-#define MAX_SEB_STYLES  11  /* number of SEB_* values */
-
-/*
- * The next values should be in the same order
- * with the ones in IDOK and STR_OK lists
- */
-#define  SEB_OK         0  /* Button with "OK".     */
-#define  SEB_CANCEL     1  /* Button with "Cancel"  */
-#define  SEB_ABORT      2  /* Button with "&Abort"   */
-#define  SEB_RETRY      3  /* Button with "&Retry"   */
-#define  SEB_IGNORE     4  /* Button with "&Ignore"  */
-#define  SEB_YES        5  /* Button with "&Yes"     */
-#define  SEB_NO         6  /* Button with "&No"      */
-#define  SEB_CLOSE      7  /* Button with "&Close"   */
-
-#define  SEB_DEFBUTTON  0x8000  /* Mask to make this button default */
-
-typedef struct _MSGBOXDATA {            // mbd
-    MSGBOXPARAMS;                       // Must be 1st item in structure
-    PWND     pwndOwner;                 // Converted hwndOwner
-    WORD     wLanguageId;
-    INT    * pidButton;                 // Array of button IDs
-    LPWSTR * ppszButtonText;            // Array of button text strings
-    UINT     cButtons;                  // Number of buttons
-    UINT     DefButton;
-    UINT     CancelId;
-    DWORD    dwTimeout;
-} MSGBOXDATA, *PMSGBOXDATA, *LPMSGBOXDATA;
-
-int    SoftModalMessageBox(LPMSGBOXDATA lpmb);
 
 
 PMENU xxxGetSysMenuHandle(PWND pwnd);
@@ -2363,53 +2082,6 @@ DWORD wcsncpycch(LPWSTR pwsDest, LPCWSTR pwszSrc, DWORD cch);
 BOOL DrawFrame(HDC hdc, LPRECT prect, int clFrame, int cmd);
 
 #define DO_DROPFILE 0x454C4946L
-
-/*
- * Structure for DoConnect system call.
- */
-
-/*
- * Structure for DoReconnect system call.
- */
-
-#define DR_DISPLAY_DRIVER_NAME_LENGTH 9
-#define DR_PROTOCOL_NAME_LENGTH 9
-
-typedef struct _DORECONNECTDATA {
-    BOOL   fMouse;
-    BOOL   fINetClient;
-    WCHAR  WinStationName[32];
-    WCHAR   DisplayDriverName[DR_DISPLAY_DRIVER_NAME_LENGTH];
-    WCHAR   ProtocolName[DR_PROTOCOL_NAME_LENGTH];
-    WCHAR  AudioDriverName[9];
-    BOOL   fClientDoubleClickSupport;
-    BOOL   fEnableWindowsKey;
-    DWORD  drBitsPerPel;
-    DWORD  drPelsWidth;
-    DWORD  drPelsHeight;
-    DWORD  drDisplayFrequency;
-    USHORT drProtocolType;
-    BOOL   fChangeDisplaySettings;
-    CLIENTKEYBOARDTYPE  ClientKeyboardType;
-} DORECONNECTDATA, *PDORECONNECTDATA;
-
-typedef enum _NOTIFYEVENT {
-    Notify_Disconnect,
-    Notify_Reconnect,
-    Notify_PreReconnect,
-    Notify_SyncDisconnect,
-    Notify_DisableScrnSaver,
-    Notify_EnableScrnSaver,
-    Notify_StopReadInput,
-    Notify_PreReconnectDesktopSwitch,
-    Notify_HelpAssistantShadowStart,
-    Notify_HelpAssistantShadowFinish,
-    Notify_DisconnectPipe
-} NOTIFYEVENT, *PNOTIFYEVENT;
-
-typedef struct _DONOTIFYDATA {
-    NOTIFYEVENT NotifyEvent;
-} DONOTIFYDATA, *PDONOTIFYDATA;
 
 /*
  * EndTask, ExitWindows, hung app, etc time outs

@@ -161,6 +161,7 @@ int __cdecl main(void)
     HWND window;
     wow_class_words_binding *class_borrow;
     wow_window_words_binding *first, *second, *previous;
+    wow_window_dispatch_target target = {FIXTURE_GUEST_PROC, callback, TRUE};
     LONG result = 0;
     wow_user_borrow_scope outer, inner;
     DWORD *scoped_class;
@@ -432,8 +433,7 @@ int __cdecl main(void)
     shared_words[1] = 0x33445566;
     CHECK(wow_window_class_words_value(second)[1] == 0x33445566);
     wow_window_words_release(second);
-    CHECK(wow_window_dispatch_bound(window, WM_USER, 0, 0,
-        FIXTURE_GUEST_PROC, callback, &result));
+    CHECK(wow_window_dispatch_immutable(window, WM_USER, 0, 0, &target, &result));
     CHECK(result == 0x2468 && callbacks == 1);
     CHECK(!IsWindow(window) && !IsWindow(sibling));
     CHECK(wow_user_borrow_enter(&inner));

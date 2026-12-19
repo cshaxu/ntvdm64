@@ -64,8 +64,7 @@ graph_mark("${anchor}" "${anchor}\n${wrappers}" 1)
 set(commit "    result = unchanged ? wow_window_words_project_current(count, rows) :\n        wow_window_words_project_observed(count, rows);")
 graph_mark("${commit}" "    { LONGLONG started=graph_cost_begin();\n      __try {\n${commit}\n      }\n      __finally { graph_cost_end(4,started,count); }\n    }" 1)
 # A local publication can now commit changed fields without replacing links.
-# Both branches still prepare names for count local rows; changed worker-field
-# writes are counted separately by ResearchPartial.
+# Both branches prepare names for the local rows.
 foreach(local_commit IN ITEMS
     "result=wow_window_words_project_relation_changes(count,rows,field_count,fields);"
     "result=wow_window_words_project_current(count,rows);"

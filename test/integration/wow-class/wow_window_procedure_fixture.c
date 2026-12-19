@@ -278,7 +278,7 @@ static void native_callproc_contract(void)
     CHECK((WNDPROC)GetWindowLongW(hwnd, GWL_WNDPROC) == unicode_native);
     wow_window_words_detach(hwnd);
     /* A native callproc token must go through CallWindowProc, never the
-     * original DispatchClientMessage raw-procedure entry or a guest callback.
+     * guest dispatch entry.
      * Do not assume modern USER exposes NT4's FFFF token representation. */
     CHECK(CallWindowProcA(ansi_view, hwnd, WM_USER, 0, 0) == 84);
     CHECK(CallWindowProcA(ansi_view, hwnd, WM_SETTEXT, 0,
@@ -294,8 +294,8 @@ static void native_callproc_contract(void)
     CHECK(unchanged == (DWORD)ansi_view && !previous_guest);
     unchanged = wow_user_set_procedure(hwnd, FALSE, (DWORD)ansi_view, FALSE, &previous_guest);
     CHECK(unchanged == (WOW_WINDOW_PROC_TAG | 0x12340056u) && previous_guest);
-    CHECK(!wow_window_dispatch_bound(hwnd, WM_USER, 0, 0,
-        0xffff1234, callback, &result));
+    target.procedure = 0xffff1234;
+    CHECK(!wow_window_dispatch_immutable(hwnd, WM_USER, 0, 0, &target, &result));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER && result == 0x12345678);
     CHECK(calls == 0);
     wow_window_words_detach(hwnd);

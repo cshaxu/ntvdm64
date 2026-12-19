@@ -169,7 +169,6 @@ typedef struct research_menu_pass {
     research_menu_seen seen[512];
 } research_menu_pass;
 static __declspec(thread) research_menu_pass *research_menus;
-ULONGLONG ResearchMenuDedup[3];
 
 static BOOL publish_tree(wow_task_order_process *process,
     DWORD task, HMENU menu, BOOL registering, BOOL local_state)
@@ -180,12 +179,11 @@ static BOOL publish_tree(wow_task_order_process *process,
     ULONG i;
     DWORD error, saved = GetLastError();
     if (!process || !process->objects) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    ++ResearchMenuDedup[0];
     if(!registering && !task && research_menus && research_menus->process==process) {
         ULONG full=(ULONG)(ULONG_PTR)menu;
         research_menu_seen *seen=&research_menus->seen[(full^(full>>16))&511u];
         if(seen->menu==full && (!local_state || seen->local) && IsMenu(menu)) {
-            ++ResearchMenuDedup[1];SetLastError(saved);return TRUE;
+            SetLastError(saved);return TRUE;
         }
     }
     capture.process = process;
@@ -207,7 +205,7 @@ static BOOL publish_tree(wow_task_order_process *process,
         if(!registering && !task && research_menus && research_menus->process==process) {
             ULONG full=row->view.menu;
             research_menu_seen *seen=&research_menus->seen[(full^(full>>16))&511u];
-            seen->menu=full;seen->local=row->view.local_state;++ResearchMenuDedup[2];
+            seen->menu=full;seen->local=row->view.local_state;
         }
 
         if (!row->created) continue;

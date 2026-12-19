@@ -29,8 +29,6 @@
 /* XP public/sdk/inc/ntdef.h:632; native 64-bit time alias. */
 #define TIME LARGE_INTEGER
 #include "lib-win32/process-image/section_image_information.h"
-/* XP ntddk.h FAST_MUTEX tag: pointer-only prerequisite of WIN32HEAP. */
-typedef struct _FAST_MUTEX FAST_MUTEX, *PFAST_MUTEX;
 /* XP base/ntos/inc/ex.h:885-889; declaration only, no allocator. */
 typedef VOID (*PFREE_FUNCTION)(PVOID Buffer);
 
@@ -47,10 +45,6 @@ typedef VOID (*PFREE_FUNCTION)(PVOID Buffer);
  * pointers; fixed-width strings retain the original ABI layout. */
 typedef ULONG CLONG;
 
-/* Original ntddk.h:81,204,9260-9264. Types required by retained USER
- * declarations only; no kernel object or system-thread provider is imported. */
-typedef struct _OBJECT_TYPE *POBJECT_TYPE;
-/* XP base/ntos/inc/ntosdef.h:105-109 and ke.h:320. */
 
 
 /* Original ke.h:318-326 selected x86/x64 declaration and w32p.h:47-54.

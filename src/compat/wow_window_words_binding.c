@@ -1322,48 +1322,16 @@ BOOL WINAPI wow_window_words_prepare_exit(HWND window,
     return TRUE;
 }
 
-static BOOL dispatch_bound(HWND window, UINT message, WPARAM wp,
-    LPARAM lp, DWORD procedure, wow_window_callback callback, LONG *result,
-    BOOL immutable_guest)
+static BOOL dispatch_guest(HWND window, UINT message, WPARAM wp,
+    LPARAM lp, const wow_window_dispatch_target *target, LONG *result)
 {
     wow_window_words_binding *binding;
-    wow_window_dispatch_view view;
     wow_user_borrow_scope scope;
     wow_task_callback_scope task_scope;
     ULONG saved_callback[2];
     BOOL callback_published = FALSE;
-    if (!result || !procedure ||
-            (WOW_WINDOW_IS_GUEST_PROC(procedure) && !callback)) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
-    }
     binding = wow_window_words_acquire(window);
     if (!binding) return FALSE;
-    /* The untyped original dispatch helper cannot classify FFFF by guessing
-     * current HWND state. Only an explicitly typed immutable guest entry may
-     * carry that encoded selector; native CPDs use native USER APIs. */
-    if (!immutable_guest && HIWORD(procedure) == wow_window_access_current()->layout()->procedure_handle_tag) {
-        wow_window_words_release(binding);
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    view.window = window;
-    view.words = binding->words;
-    view.callback = callback;
-    /* Original client.c dispatches native procedures without entering WOW.
-     * Keep the window alive, but do not make a native callback wait for the
-     * guest CPU or publish a guest callback window it does not consume. */
-    if (!WOW_WINDOW_IS_GUEST_PROC(procedure)) {
-        __try {
-            if (!prepare_creation_menu(window, message, lp, binding)) return FALSE;
-            wow_window_note_native_procedure(window, (WNDPROC)procedure, FALSE);
-            *result = DispatchClientMessage(&view, message, wp, lp, procedure);
-        } __finally {
-            DWORD error = GetLastError();
-            wow_window_words_release(binding);
-            SetLastError(error);
-        }
-        return TRUE;
-    }
     if (!wow_task_callback_enter(&task_scope)) {
         DWORD error = GetLastError();
         wow_window_words_release(binding); SetLastError(error); return FALSE;
@@ -1376,8 +1344,7 @@ static BOOL dispatch_bound(HWND window, UINT message, WPARAM wp,
     __try {
         /* ADAPTER-WOW-076: ordinary guest windows need not have an original
          * host WND. Their existing published owner still has the exact full
-         * native identity. Normalize only this retained guest entry; native
-         * procedure pass-through above keeps its original input argument. */
+         * native identity. */
         if (binding->objects) {
             HWND full = wow_user_window_full_handle(binding->objects, LOWORD(window));
             if (!full || GetPropW(full, property_name) != binding) {
@@ -1385,7 +1352,6 @@ static BOOL dispatch_bound(HWND window, UINT message, WPARAM wp,
             }
             window = full;
         } else if (binding->client_state) window = wow_window_access_current()->window_handle(binding->client_state);
-        view.window = window;
         /* Resource conversion may enter the guest. Establish the same task
          * and alias scope as the callback before loading the class menu. */
         if (!prepare_creation_menu(window, message, lp, binding)) return FALSE;
@@ -1407,7 +1373,10 @@ static BOOL dispatch_bound(HWND window, UINT message, WPARAM wp,
             if (!wow_menu_native_refresh_window(window)) return FALSE;
             if (!wow_menu_native_refresh_message(message, wp, lp)) return FALSE;
         }
-        *result = DispatchClientMessage(&view, message, wp, lp, procedure);
+        /* USER32 dispatches native procedures. This entry always carries
+         * the saved guest procedure and its original PFNWOWWNDPROCEX. */
+        *result = target->callback(window, message, wp, lp,
+            target->procedure, binding->words);
     } __finally {
         DWORD error = GetLastError();
         if (callback_published &&
@@ -1422,12 +1391,6 @@ static BOOL dispatch_bound(HWND window, UINT message, WPARAM wp,
         SetLastError(error);
     }
     return TRUE;
-}
-
-BOOL WINAPI wow_window_dispatch_bound(HWND window, UINT message, WPARAM wp,
-    LPARAM lp, DWORD procedure, wow_window_callback callback, LONG *result)
-{
-    return dispatch_bound(window, message, wp, lp, procedure, callback, result, FALSE);
 }
 
 BOOL WINAPI wow_window_dispatch_immutable(HWND window, UINT message, WPARAM wp,
@@ -1448,8 +1411,7 @@ BOOL WINAPI wow_window_dispatch_immutable(HWND window, UINT message, WPARAM wp,
     window_trace(window, message, 0, "WindowEntry", error);
     SetLastError(error);
     __try {
-        dispatched = dispatch_bound(window,message,wp,lp,target->procedure,
-            target->callback,result,TRUE);
+        dispatched = dispatch_guest(window, message, wp, lp, target, result);
     } __finally {
         error = GetLastError();
         window_trace(window, message, *result,

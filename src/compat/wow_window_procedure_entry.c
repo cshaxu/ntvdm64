@@ -9,7 +9,7 @@
 
 /* ADAPTER-WOW-072. Original USER can dispatch a WNDPROC_WOW word directly
  * through pfnWowWndProcEx. Modern native USER cannot call that guest word.
- * Supply only the missing native ABI entry; original DispatchClientMessage,
+ * Supply only the missing native ABI entry; original
  * W32Win16WndProcEx and CallBack16 continue to perform actual WOW work.
  *
  * This cache is not another window-procedure registry. A descriptor never

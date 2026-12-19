@@ -36,20 +36,4 @@ typedef struct wow_cleanup_window {
     WNDPROC native_cleanup; /* Existing USER32 target, no guest resolver. */
 } wow_cleanup_window;
 
-/* One synchronous call view, never a guest WND, kernel pointer, persistent
- * registry or substitute for the window-owned original WW storage. The
- * caller keeps its window/WW alive across reentrant callbacks. */
-typedef struct wow_window_dispatch_view {
-    HWND window;
-    struct _WW *words;
-    wow_window_callback callback;
-} wow_window_dispatch_view;
-
-LRESULT WINAPI DispatchClientMessage(wow_window_dispatch_view *, UINT, WPARAM, LPARAM, ULONG_PTR);
-
-#ifdef WOW_ORIGINAL_CLIENT_DISPATCH
-typedef wow_window_dispatch_view *PWND;
-#define HW(pwnd) ((pwnd)->window)
-#define pfnWowWndProcEx (pwnd->callback)
-#endif
 #endif

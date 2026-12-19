@@ -1,6 +1,6 @@
 #include "wow_window_words_binding.h"
 #include "wow_lifecycle_access.h"
-#include "wow_window_dispatch_bindings.h"
+#include "wow_user_private_access.h"
 #include "../../support/wow_window_access_fixture_provider.h"
 #include "wow_task_order_bindings.h"
 #include <stdio.h>
@@ -13,14 +13,23 @@ static BOOL destroy_unicode;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr, \
     "FAIL line=%d error=%lu\n", __LINE__, GetLastError()); } } while (0)
 
-/* Deliberately deny guest entry. The actual original DispatchClientMessage
- * native branch must still execute; no real scheduler behavior is claimed. */
+/* Only the two typed guest probes can enter. Native calls, including
+ * nested calls from those probes, must never request callback entry. */
+static BOOL allow_guest;
+static unsigned raw_enters, raw_leaves;
 BOOL WINAPI wow_task_callback_enter(wow_task_callback_scope *scope)
 {
-    (void)scope; ++enters; SetLastError(ERROR_BUSY); return FALSE;
+    (void)scope;
+    if (allow_guest) { ++raw_enters; return TRUE; }
+    ++enters; SetLastError(ERROR_BUSY); return FALSE;
 }
 BOOL WINAPI wow_task_callback_leave(wow_task_callback_scope *scope)
-{ (void)scope; ++leaves; return TRUE; }
+{
+    (void)scope;
+    if (allow_guest) ++raw_leaves;
+    else ++leaves;
+    return TRUE;
+}
 static DWORD WINAPI guest_callback(HWND window, UINT message, UINT wp,
     LONG lp, DWORD procedure, PVOID words)
 {
@@ -40,13 +49,10 @@ static LRESULT CALLBACK native_callback(HWND window, UINT message,
     return 0x5678;
 }
 
-typedef struct raw_dispatch_context {
-    WW words;
-    HWND window;
-    DWORD expected_procedure;
-    unsigned guest_calls;
-} raw_dispatch_context;
-
+static WW *raw_words;
+static HWND raw_window;
+static DWORD raw_procedure;
+static unsigned guest_calls;
 static unsigned raw_native_calls;
 static LRESULT CALLBACK raw_native(HWND window, UINT message, WPARAM wp, LPARAM lp)
 {
@@ -58,41 +64,43 @@ static LRESULT CALLBACK raw_native(HWND window, UINT message, WPARAM wp, LPARAM 
 static DWORD WINAPI raw_guest(HWND window, UINT message, UINT wp, LONG lp,
     DWORD procedure, PVOID words)
 {
-    raw_dispatch_context *context = CONTAINING_RECORD(words, raw_dispatch_context, words);
-    WW nested_words = {0};
-    wow_window_dispatch_view nested = {window, &nested_words, NULL};
-    DWORD previous = context->words.state2;
-
-    CHECK(window == context->window && message == WM_USER + 7 && wp == 0x12344321u && lp == -17);
-    CHECK(procedure == context->expected_procedure);
-    CHECK((DWORD)DispatchClientMessage(&nested, message, wp, lp, (ULONG_PTR)raw_native) == 0x89abcdefu);
-    CHECK(context->words.state2 == previous);
-    ++context->words.state2;
-    ++context->guest_calls;
+    DWORD previous = raw_words->state2;
+    CHECK(window == raw_window && message == WM_USER + 7 && wp == 0x12344321u && lp == -17);
+    CHECK(procedure == raw_procedure && words == raw_words);
+    CHECK((DWORD)wow_user_call_window_procA(raw_native, window, message, wp, lp) == 0x89abcdefu);
+    CHECK(raw_words->state2 == previous);
+    ++raw_words->state2;
+    ++guest_calls;
     return 0x76543210u;
 }
 
 static void verify_raw_dispatch(HWND window)
 {
-    raw_dispatch_context context = {0};
-    wow_window_dispatch_view view = {window, &context.words, raw_guest};
+    wow_window_words_binding *binding = wow_window_words_acquire(window);
+    wow_window_dispatch_target target = {0, raw_guest, TRUE};
     static const DWORD procedures[] = {0xc1234567u, 0xf2304567u};
     unsigned i;
-
-    context.window = window;
-    context.words.style = 0x13572468u;
+    CHECK(binding != NULL);
+    if (!binding) return;
+    raw_window = window;
+    raw_words = wow_window_words_value(binding);
     CHECK(!WOW_WINDOW_IS_GUEST_PROC(0x81234567u));
-    CHECK((DWORD)DispatchClientMessage(&view, WM_USER + 7, 0x12344321u, -17,
-        (ULONG_PTR)raw_native) == 0x89abcdefu);
+    CHECK((DWORD)wow_user_call_window_procA(raw_native, window, WM_USER + 7,
+        0x12344321u, -17) == 0x89abcdefu);
+    allow_guest = TRUE;
     for (i = 0; i < ARRAYSIZE(procedures); ++i) {
-        context.expected_procedure = procedures[i];
-        CHECK((DWORD)DispatchClientMessage(&view, WM_USER + 7, 0x12344321u, -17,
-            procedures[i]) == 0x76543210u);
+        LONG result = 0;
+        raw_procedure = target.procedure = procedures[i];
+        CHECK(wow_window_dispatch_immutable(window, WM_USER + 7, 0x12344321u,
+            -17, &target, &result) && result == 0x76543210);
     }
-    CHECK(context.guest_calls == 2 && raw_native_calls == 3 && context.words.state2 == 2);
-    CHECK(context.words.style == 0x13572468u && view.words == &context.words && view.callback == raw_guest);
+    allow_guest = FALSE;
+    CHECK(raw_enters == 2 && raw_leaves == 2 && guest_calls == 2 && raw_native_calls == 3);
+    CHECK(raw_words->state2 == 2 && raw_words->style == (DWORD)GetWindowLongA(window, GWL_STYLE));
+    wow_window_words_release(binding);
+    raw_words = NULL;
     fprintf(stderr, "WOW_RAW_DISPATCH errors=%u guest=%u native=%u\n",
-        errors, context.guest_calls, raw_native_calls);
+        errors, guest_calls, raw_native_calls);
 }
 
 static LRESULT CALLBACK unicode_callback(HWND window, UINT message,
@@ -161,6 +169,7 @@ static void verify_callproc(void)
 int __cdecl main(void)
 {
     WW words = {0};
+    wow_window_dispatch_target guest = { WOW_WINDOW_PROC_TAG | 0x01234567u, guest_callback, TRUE };
     LONG result = 0;
     BOOL caught = FALSE;
     HWND window = CreateWindowExA(0, "STATIC", "", WS_POPUP,
@@ -168,16 +177,13 @@ int __cdecl main(void)
     if (!wow_window_access_bind(&wow_fixture_window_access_provider)) return 3;
     CHECK(window && wow_window_words_attach_target(window, &words, NULL, NULL));
     if (window) verify_raw_dispatch(window);
-    CHECK(wow_window_dispatch_bound(window, WM_APP, 7, 9,
-        (DWORD)(ULONG_PTR)native_callback, NULL, &result));
+    result = wow_user_call_window_procA(native_callback, window, WM_APP, 7, 9);
     CHECK(result == 0x5678 && native_calls == 1 && !enters && !leaves);
-    CHECK(!wow_window_dispatch_bound(window, WM_APP, 7, 9,
-        WOW_WINDOW_PROC_TAG | 0x01234567u, guest_callback, &result));
+    CHECK(!wow_window_dispatch_immutable(window, WM_APP, 7, 9, &guest, &result));
     CHECK(GetLastError() == ERROR_BUSY && enters == 1 && !leaves);
     raise_native = TRUE;
     __try {
-        (void)wow_window_dispatch_bound(window, WM_APP, 7, 9,
-            (DWORD)(ULONG_PTR)native_callback, NULL, &result);
+        (void)wow_user_call_window_procA(native_callback, window, WM_APP, 7, 9);
     } __except (GetExceptionCode() == 0xe0447003u ?
             EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
         caught = TRUE;

@@ -1,5 +1,10 @@
 # WOW32 DLL target component
 
+T501 S16 supersedes historical DispatchClientMessage references below.
+USER32 dispatches native calls. Only typed guest entries enter the WOW
+callback with their retained window words. The untyped bridge is gone.
+
+
 The original ntpsapi.h now owns the thread structure and service declarations.
 `../compat/include/ntpsapi_wow32.h` supplies only the ThreadBasicInformation ordinal
 omitted by the modern SDK enum. Original `nturtl.h` owns the per-thread

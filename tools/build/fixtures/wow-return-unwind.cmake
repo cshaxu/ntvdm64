@@ -1,12 +1,8 @@
 if(NOT NTVDM_ARCH STREQUAL "x86")
   return()
 endif()
-construction_read(page "${NTVDM_REPO}/src/compat/mvdm_softpc_wow_page_domain.c")
-construction_region(compare "${page}" "static int __cdecl compare_class_reference(" "int mvdm_softpc_wow_page_domain_collect_observed_classes(")
-string(REPLACE "int mvdm_softpc_wow_page_domain_collect_observed_classes(" "" compare "${compare}")
 ntvdm_function_body(copy "${NTVDM_REPO}/src/compat/mvdm_softpc_wow_page_domain.c" copy_current_window_view)
-set(bodies "${compare}
-${copy}
+set(bodies "${copy}
 ")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/class_copy_body.h" CONTENT "${bodies}" @ONLY)
 set(bodies "")

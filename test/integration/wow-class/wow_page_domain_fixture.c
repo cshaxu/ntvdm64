@@ -154,7 +154,6 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 #include "compat/include/wow_dialog_state_bindings.h"
 #define FreeLookasideEntry WINAPI FreeLookasideEntry
 /* Original USER client declarations inherit /Gz in the product. */
-#define DispatchClientMessage WINAPI DispatchClientMessage
 #define CreateMenuFromResource WINAPI CreateMenuFromResource
 /* The original USER declarations inherit /Gz in production. */
 #define FreeDDEData WINAPI FreeDDEData
@@ -164,7 +163,6 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 #undef GetWindowPlacement
 #undef FreeLookasideEntry
 #undef CreateMenuFromResource
-#undef DispatchClientMessage
 #include "wow_user_client_view_layout.h"
 #include "compat/include/wow_default_message_bindings.h"
 /* Fixture is /Gd; bind the actual product /Gz symbols without changing their ABI. */
@@ -1302,8 +1300,8 @@ static int verify_callback_scope(ULONG teb)
         BORROW_CHECK(held_words && held_backing);
         callback_backing = 0u;
         __try {
-            BORROW_CHECK(wow_window_dispatch_bound(window, WM_APP + 71 + mode,
-                0, 0, target.procedure, target.callback, &result));
+            BORROW_CHECK(wow_window_dispatch_immutable(window, WM_APP + 71 + mode,
+                0, 0, &target, &result));
             BORROW_CHECK(mode == 0 && result == 0x55aa);
         } __except (GetExceptionCode() == 0xe0420057u ?
                 EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {

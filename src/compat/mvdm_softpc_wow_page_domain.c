@@ -232,7 +232,6 @@ static mvdm_softpc_wow_window_borrow *window_index[WINDOW_INDEX_BUCKETS];
  * generations stay indexed until disposal and are filtered by currentness.
  * External rows never enter this list; no field snapshot is retained. */
 static mvdm_softpc_wow_window_borrow *research_local_windows;
-ULONGLONG ResearchLocalMetadataVisits;
 static void research_local_remove(mvdm_softpc_wow_window_borrow *borrow)
 {
     if (!borrow->local_previous) return;
@@ -1651,13 +1650,9 @@ int mvdm_softpc_wow_page_domain_handle_metadata(unsigned short index,
     return 1;
 }
 
-/* ADAPTER-WOW-088: known is call-local metadata under excluded guest execution,
- * not yet an owning reference. Unknown/cold storage keeps the exact lookup
- * and original allocation path; only a successful increment grants a pin. */
-static mvdm_softpc_wow_window_borrow *borrow_window_backing(ULONG backing,
-    mvdm_softpc_wow_window_borrow *known)
+static mvdm_softpc_wow_window_borrow *borrow_window_backing(ULONG backing)
 {
-    if (!known) known = window_borrow_find(backing);
+    mvdm_softpc_wow_window_borrow *known = window_borrow_find(backing);
     if (!known) {
         known = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*known));
         if (!known) return NULL;
@@ -1676,7 +1671,7 @@ unsigned long mvdm_softpc_wow_page_domain_borrow_window(unsigned long window)
     ULONG backing;
     if (!page_domain_menu_context() ||
             !(backing = page_domain_window_lookup(window))) return 0u;
-    return borrow_window_backing(backing, NULL) ? backing : 0u;
+    return borrow_window_backing(backing) ? backing : 0u;
 }
 
 /* The private transaction holds this exact record's pin. Public arbitrary
@@ -1917,7 +1912,7 @@ static int page_domain_replace_window_links(ULONG count,
     ULONG *owned_index = NULL;
     const ULONG *updated = validated_index;
     BYTE *withdrawn = NULL;
-    mvdm_softpc_wow_window_borrow *prepared = NULL, *borrow;
+    mvdm_softpc_wow_window_borrow *borrow;
     int result = 0;
     DWORD error, saved = GetLastError();
     if (!count || !links ||
@@ -1959,15 +1954,6 @@ static int page_domain_replace_window_links(ULONG count,
             SetLastError(ERROR_INVALID_STATE); goto done;
         }
         withdrawn[index] = 1;
-        /* Reserve retention before commit so retirement cannot allocate or
-         * decommit between edge replacement and handle withdrawal. */
-        if (!window_borrow_find(backing)) {
-            borrow = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*borrow));
-            if (!borrow) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
-            borrow->backing = backing;
-            borrow->next = prepared;
-            prepared = borrow;
-        }
     }
     if (owned_index) for (i = 0; i < count; ++i) {
         if (owned_index[LOWORD(links[i].window)]) {
@@ -2022,12 +2008,6 @@ static int page_domain_replace_window_links(ULONG count,
         }
     }
     /* Commit: no native queries, allocation, free or guest callback below. */
-    while ((borrow = prepared) != NULL) {
-        prepared = borrow->next;
-        borrow->next = window_borrows;
-        window_borrows = borrow;
-        window_index_insert(borrow);
-    }
     for (i = 0; i < count; ++i) {
         ULONG client = resolved[i * 5u] - domain.client_delta;
         for (j = 0; j < 4u; ++j)
@@ -2071,10 +2051,6 @@ static int page_domain_replace_window_links(ULONG count,
     result = 1;
 done:
     error = result ? saved : GetLastError();
-    while ((borrow = prepared) != NULL) {
-        prepared = borrow->next;
-        dispose_window_borrow(borrow);
-    }
     if (withdrawn) HeapFree(GetProcessHeap(), 0, withdrawn);
     if (owned_index) HeapFree(GetProcessHeap(), 0, owned_index);
     if (resolved) HeapFree(GetProcessHeap(), 0, resolved);
@@ -2411,28 +2387,19 @@ int mvdm_softpc_wow_page_domain_observe_window(unsigned long window,
     return 1;
 }
 
-static int copy_window_observation(ULONG backing,
-    const mvdm_softpc_wow_window_borrow *borrow,
-    mvdm_softpc_wow_window_observation *row,
-    const ULONG *classes, ULONG class_count, ULONG *relation_keys)
+static ULONG copy_window_fields(ULONG backing, wow_client_graph_fields *row,
+    ULONG *relation_keys)
 {
-    ULONG cls, targets[4], j, name;
+    ULONG targets[4], j;
     ULONG fields[MVDM_SOFTPC_WND_BYTES / sizeof(ULONG)];
-    ULONG class_fields[MVDM_SOFTPC_CLS_BYTES / sizeof(ULONG)];
-    int owned_class;
     ZeroMemory(row, sizeof(*row));
-    if (borrow) {
-        row->process_id = borrow->process_id;
-        row->thread_id = borrow->thread_id;
-        row->module = borrow->module;
-    }
     /* Caller pins this exact backing, or enumerates the committed domain
      * with guest execution excluded. Never re-resolve a retained HWND. */
     page_domain_copy_owned_ram(backing, fields, sizeof(fields));
     row->links.window = fields[MVDM_SOFTPC_WND_HEAD_HANDLE / 4u];
     for (j = 0; j < 4u; ++j) {
         ULONG server = fields[window_relation_offsets[j] / 4u];
-        if(relation_keys)relation_keys[j]=server;
+        if (relation_keys) relation_keys[j] = server;
         /* Preserve full historical identity, not a fresh slot lookup. */
         /* Known exact WND backing is this domain's allocated RAM. Retain
          * scalar SAS behavior for every arbitrary/non-owned address. */
@@ -2448,11 +2415,32 @@ static int copy_window_observation(ULONG backing,
     row->exstyle = fields[MVDM_SOFTPC_WND_EXSTYLE / 4u];
     if (page_domain_child_style(row->style))
         row->control_id = fields[MVDM_SOFTPC_WND_MENU_OR_ID / 4u];
-    cls = fields[MVDM_SOFTPC_WND_CLASS / 4u];
+    return fields[MVDM_SOFTPC_WND_CLASS / 4u];
+}
+
+static int copy_window_observation(ULONG backing,
+    const mvdm_softpc_wow_window_borrow *borrow,
+    mvdm_softpc_wow_window_observation *row)
+{
+    wow_client_graph_fields fields;
+    ULONG cls, j, name;
+    ULONG class_fields[MVDM_SOFTPC_CLS_BYTES / sizeof(ULONG)];
+    int owned_class;
+    ZeroMemory(row, sizeof(*row));
+    if (borrow) {
+        row->process_id = borrow->process_id;
+        row->thread_id = borrow->thread_id;
+        row->module = borrow->module;
+    }
+    cls = copy_window_fields(backing, &fields, NULL);
+    row->links = fields.links;
+    CopyMemory(row->window_rect, fields.window_rect, sizeof(row->window_rect));
+    CopyMemory(row->client_rect, fields.client_rect, sizeof(row->client_rect));
+    row->style = fields.style;
+    row->exstyle = fields.exstyle;
+    row->control_id = fields.control_id;
     if (!cls) return 1; /* Cold desktop has no observed descriptor yet. */
-    owned_class = classes ? bsearch(&cls, classes, class_count,
-        sizeof(*classes), compare_class_reference) != NULL :
-        page_domain_class_allocation(cls) != NULL;
+    owned_class = page_domain_class_allocation(cls) != NULL;
     cls -= domain.client_delta;
     if (owned_class) {
         page_domain_copy_owned_ram(cls, class_fields, sizeof(class_fields));
@@ -2502,7 +2490,7 @@ int mvdm_softpc_wow_page_domain_read_window_view(ULONG backing,
             !(borrow = window_borrow_find(backing)) || !borrow->references) {
         SetLastError(ERROR_INVALID_STATE); return 0;
     }
-    if (!copy_window_observation(backing, borrow, &value, NULL, 0, NULL)) return 0;
+    if (!copy_window_observation(backing, borrow, &value)) return 0;
     *row = value;
     SetLastError(saved);
     return 1;
@@ -2598,11 +2586,9 @@ static int __cdecl compare_window_menu_slot(const void *left, const void *right)
 static int copy_window_projection(ULONG backing,
     const mvdm_softpc_wow_window_borrow *borrow, ULONG index,
     mvdm_softpc_wow_window_observation *rows,
-    mvdm_softpc_wow_window_menu_observation *menus,
-    const ULONG *classes, ULONG class_count)
+    mvdm_softpc_wow_window_menu_observation *menus)
 {
-    if (!menus) return copy_window_observation(backing, borrow, &rows[index],
-        classes, class_count, NULL);
+    if (!menus) return copy_window_observation(backing, borrow, &rows[index]);
     /* ADAPTER-WOW-089: read this exact committed generation, not its CLS or
      * unrelated relations/name. Guest execution and publication are excluded
      * for the entire two-pass call, as for the full observation view. */
@@ -2616,11 +2602,9 @@ static int copy_current_window_view(ULONG capacity,
     mvdm_softpc_wow_window_observation *rows,
     mvdm_softpc_wow_window_menu_observation *menus, ULONG *count)
 {
-    ULONG i, needed = 0, copied = 0, class_count = 0, *classes = NULL;
-    mvdm_softpc_wow_class_allocation *allocation;
+    ULONG i, needed = 0, copied = 0;
     mvdm_softpc_wow_window_borrow *borrow;
-    DWORD error, saved = GetLastError();
-    int result = 0;
+    DWORD saved = GetLastError();
     if (!count || (capacity && !rows && !menus)) {
         SetLastError(ERROR_INVALID_PARAMETER); return 0;
     }
@@ -2632,51 +2616,24 @@ static int copy_current_window_view(ULONG capacity,
     *count = needed;
     if (!rows && !menus && !capacity) { SetLastError(saved); return 1; }
     if (capacity < needed) { SetLastError(ERROR_INSUFFICIENT_BUFFER); return 0; }
-    __try {
-        /* ADAPTER-WOW-092: membership is derived once for this full copy,
-         * while guest execution/class mutation is excluded. No descriptor
-         * is cached. Unavailable scratch retains the original linear lookup;
-         * menu-only and single readers acquire no new dependency. */
-        if (!menus) {
-            for (allocation = class_allocations; allocation; allocation = allocation->next) {
-                if (class_count == MAXDWORD / sizeof(*classes)) break;
-                ++class_count;
-            }
-            if (!allocation && class_count) {
-                classes = HeapAlloc(GetProcessHeap(), 0, class_count * sizeof(*classes));
-                if (classes) {
-                    for (i = 0, allocation = class_allocations; allocation;
-                            allocation = allocation->next)
-                        classes[i++] = allocation->client + domain.client_delta;
-                    qsort(classes, class_count, sizeof(*classes), compare_class_reference);
-                }
-            }
-        }
-        /* ADAPTER-WOW-085: every ordinary published WND was prepared with
-         * a lifetime record. Reuse it instead of searching for each slot.
-         * Preparation and pinned retired generations coexist here; only the
-         * slot's current backing is a published observation. */
-        if (!copy_window_projection(domain.guest_desktop_window,
-                window_borrow_find(domain.guest_desktop_window), copied++, rows, menus,
-                classes, class_count)) __leave;
-        for (borrow = window_borrows; borrow; borrow = borrow->next) {
-            if (!window_borrow_is_current(borrow)) continue;
-            if (copied >= needed) { SetLastError(ERROR_INVALID_STATE); __leave; }
-            if (!copy_window_projection(borrow->backing, borrow, copied++, rows, menus,
-                    classes, class_count)) __leave;
-        }
-        if (copied != needed) { SetLastError(ERROR_INVALID_STATE); __leave; }
-        /* Preserve ascending-slot row positions across a round trip,
-         * without a second persistent index. */
-        if (menus) qsort(menus, copied, sizeof(*menus), compare_window_menu_slot);
-        else qsort(rows, copied, sizeof(*rows), compare_window_observation_slot);
-        result = 1;
-    } __finally {
-        error = result ? saved : GetLastError();
-        if (classes) HeapFree(GetProcessHeap(), 0, classes);
-        SetLastError(error);
+    /* ADAPTER-WOW-085: every ordinary published WND was prepared with
+     * a lifetime record. Reuse it instead of searching for each slot.
+     * Preparation and pinned retired generations coexist here; only the
+     * slot's current backing is a published observation. */
+    if (!copy_window_projection(domain.guest_desktop_window,
+            window_borrow_find(domain.guest_desktop_window), copied++, rows, menus)) return 0;
+    for (borrow = window_borrows; borrow; borrow = borrow->next) {
+        if (!window_borrow_is_current(borrow)) continue;
+        if (copied >= needed) { SetLastError(ERROR_INVALID_STATE); return 0; }
+        if (!copy_window_projection(borrow->backing, borrow, copied++, rows, menus)) return 0;
     }
-    return result;
+    if (copied != needed) { SetLastError(ERROR_INVALID_STATE); return 0; }
+    /* Preserve ascending-slot row positions across a round trip,
+     * without a second persistent index. */
+    if (menus) qsort(menus, copied, sizeof(*menus), compare_window_menu_slot);
+    else qsort(rows, copied, sizeof(*rows), compare_window_observation_slot);
+    SetLastError(saved);
+    return 1;
 }
 
 /* Research candidate: copy only current observations belonging to one
@@ -2691,7 +2648,6 @@ int mvdm_softpc_wow_page_domain_copy_process_window_view(ULONG process,
     if(!page_domain_menu_context()){SetLastError(ERROR_INVALID_STATE);return 0;}
     for(borrow=process==GetCurrentProcessId()?research_local_windows:window_borrows;
             borrow;borrow=process==GetCurrentProcessId()?borrow->local_next:borrow->next) {
-        ++ResearchLocalMetadataVisits;
         if(borrow->process_id==process && window_borrow_is_current(borrow))++needed;
     }
     *count=needed;
@@ -2699,10 +2655,9 @@ int mvdm_softpc_wow_page_domain_copy_process_window_view(ULONG process,
     if(capacity<needed){SetLastError(ERROR_INSUFFICIENT_BUFFER);return 0;}
     for(borrow=process==GetCurrentProcessId()?research_local_windows:window_borrows;
             borrow;borrow=process==GetCurrentProcessId()?borrow->local_next:borrow->next) {
-        ++ResearchLocalMetadataVisits;
         if(borrow->process_id!=process || !window_borrow_is_current(borrow))continue;
         if(copied>=needed){SetLastError(ERROR_INVALID_STATE);return 0;}
-        if(!copy_window_observation(borrow->backing,borrow,&rows[copied++],NULL,0,NULL))return 0;
+        if(!copy_window_observation(borrow->backing,borrow,&rows[copied++]))return 0;
     }
     if(copied!=needed){SetLastError(ERROR_INVALID_STATE);return 0;}
     qsort(rows,copied,sizeof(*rows),compare_window_observation_slot);
@@ -2868,18 +2823,6 @@ static int project_window_observations(ULONG count,
     }
     if (!(complete ? compat_wow_window_graph_validate(count, links, present, domain.desktop_handle) :
             partial_window_links_valid(count, links, present))) goto done;
-    /* Borrowed association, not cleanup ownership. Only backing!=0 below
-     * means an actual acquired pin. Match the published full generation. */
-    if (complete) for (record = window_borrows; record; record = record->next) {
-        ULONG full, row, current;
-        if (record->retired) continue;
-        full = page_domain_read_owned_word(record->backing + MVDM_SOFTPC_WND_HEAD_HANDLE);
-        row = present[LOWORD(full)];
-        current = full == domain.desktop_handle ?
-            domain.guest_desktop_window : domain.guest_windows[LOWORD(full)];
-        if (row && !updates[row - 1u].record && links[row - 1u].window == full &&
-                record->backing == current) updates[row - 1u].record = record;
-    }
     for (i = 0; i < count; ++i) {
         const mvdm_softpc_wow_window_descriptor *descriptor = &rows[i].descriptor;
         page_domain_window_update *update = &updates[i];
@@ -2916,13 +2859,10 @@ static int project_window_observations(ULONG count,
             }
             existing = 0; /* Old backing stays published until commit. */
         }
-        if (!complete) update->record = window_borrow_find(existing);
         if (existing) {
-            mvdm_softpc_wow_window_borrow *pinned;
             SetLastError(ERROR_INVALID_STATE);
-            pinned = borrow_window_backing(existing, update->record);
-            if (!pinned) goto done;
-            update->record = pinned;
+            update->record = borrow_window_backing(existing);
+            if (!update->record) goto done;
             update->backing = existing;
             update->class_server = page_domain_read_owned_word(existing + MVDM_SOFTPC_WND_CLASS);
         }
@@ -3028,36 +2968,9 @@ static int copy_client_graph_fields(ULONG backing,
     const mvdm_softpc_wow_window_borrow *borrow,
     wow_client_graph_fields *row, ULONG *relation_keys)
 {
-    ULONG cls, targets[4], j;
-    ULONG fields[MVDM_SOFTPC_WND_BYTES / sizeof(ULONG)];
+    ULONG cls = copy_window_fields(backing, row, relation_keys);
     int owned;
-    ZeroMemory(row, sizeof(*row));
-    if (borrow) {
-        row->module = borrow->module;
-    }
-    /* Caller pins this exact backing, or enumerates the committed domain
-     * with guest execution excluded. Never re-resolve a retained HWND. */
-    page_domain_copy_owned_ram(backing, fields, sizeof(fields));
-    row->links.window = fields[MVDM_SOFTPC_WND_HEAD_HANDLE / 4u];
-    for (j = 0; j < 4u; ++j) {
-        ULONG server = fields[window_relation_offsets[j] / 4u];
-        if(relation_keys)relation_keys[j]=server;
-        /* Preserve full historical identity, not a fresh slot lookup. */
-        /* Known exact WND backing is this domain's allocated RAM. Retain
-         * scalar SAS behavior for every arbitrary/non-owned address. */
-        targets[j] = server ? (window_borrow_find(server - domain.client_delta) ?
-            page_domain_read_owned_word(server - domain.client_delta) :
-            mvdm_cpu_access_current()->read_dword(server - domain.client_delta)) : 0u;
-        row->window_rect[j] = (LONG)fields[MVDM_SOFTPC_WND_RECT / 4u + j];
-        row->client_rect[j] = (LONG)fields[MVDM_SOFTPC_WND_CLIENT_RECT / 4u + j];
-    }
-    row->links.next = targets[0]; row->links.parent = targets[1];
-    row->links.child = targets[2]; row->links.owner = targets[3];
-    row->style = fields[MVDM_SOFTPC_WND_STYLE / 4u];
-    row->exstyle = fields[MVDM_SOFTPC_WND_EXSTYLE / 4u];
-    if (page_domain_child_style(row->style))
-        row->control_id = fields[MVDM_SOFTPC_WND_MENU_OR_ID / 4u];
-    cls = fields[MVDM_SOFTPC_WND_CLASS / 4u];
+    row->module = borrow->module;
     if (!cls) return 1; /* Cold desktop has no observed descriptor yet. */
     owned = page_domain_class_allocation(cls) != NULL;
     cls -= domain.client_delta;
