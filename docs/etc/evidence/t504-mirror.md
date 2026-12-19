@@ -4,7 +4,7 @@ Baseline 898fd3a15, XP a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
 The [main register](t485-s1/s22-points.csv) and [live differences](t485-s1/s22-pending-decisions.csv)
 remain the only two registration tables. Local work files under build/t504
 use census-local IDs. Reconcile by full path and original start before
-using a permanent ID. Criteria are in the [plan](../../proposals/proposal-mirror-diff-necessity-001.md).
+using a permanent ID. Criteria are in the [plan](../../history/m0-t504-closure.md#historical-plan).
 
 ## Inventory and method
 

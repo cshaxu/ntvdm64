@@ -15,9 +15,8 @@ active-packet transition does not change any candidate's proposed scope.
 
 | Remaining stable order | Candidate implementation package | Proposal |
 | --- | --- | --- |
-| 1 | Component quality review and repair — apply seven quality criteria to every component and its tests, correct findings and verify each repair. | [Proposal](../proposals/proposal-component-quality-review-001.md) |
-| 2 | A–F layer quality and architecture optimization — review shared ownership, actual dependencies and duplicated work across components and layers. | [Proposal](../proposals/proposal-layer-quality-architecture-001.md) |
-| 3 | Whole-system architecture and performance optimization — lifecycle, end-to-end workloads, dependency and shared test review carried forward from the component and horizontal reviews. | [Proposal](../proposals/proposal-whole-system-architecture-performance-001.md) |
+| 1 | A–F layer quality and architecture optimization — review shared ownership, actual dependencies and duplicated work across components and layers. | [Proposal](../proposals/proposal-layer-quality-architecture-001.md) |
+| 2 | Whole-system architecture and performance optimization — lifecycle, end-to-end workloads, dependency and shared test review carried forward from the component and horizontal reviews. | [Proposal](../proposals/proposal-whole-system-architecture-performance-001.md) |
 
 ## Historical dispositions
 

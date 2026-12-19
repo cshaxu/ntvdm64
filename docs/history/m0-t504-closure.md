@@ -1,6 +1,12 @@
-# Mirror difference necessity and removal
+# M0 T504 closure
 
-Queued by owner direction. Only [Current](../states/CURRENT.md) admits work.
+[Results and decisions](../etc/evidence/t504-mirror.md), 5a4c5abc1, Large t504s1a.
+Package 0D1B2A9C-B205-41FA-B650-7D063C9DB5A3. Eight charged changes removed. The two synchronized registers retain all remaining differences.
+
+## Historical plan
+
+
+
 Use SoftPC revision `5afc8de023b7d9103b0b879c6347c1ecfc435791`,
 `docs/rules/CODING.md`, “XP production reachability”, as the review method.
 The criteria below are self-contained. No sibling checkout is required.
@@ -8,7 +14,7 @@ Follow local [source policy](../etc/operations/policy/source-policy.md),
 [protected-source approvals](../rules/CODING.md#explicit-approval-for-protected-source)
 and [mirror accounting](../rules/CODING.md#original-mirrors).
 
-## Reconstruct the complete inventory
+### Reconstruct the complete inventory
 
 Freeze admission revision, pinned upstream identities, supported builds and
 test registrations. Recompute differences from actual sources and reconcile
@@ -26,7 +32,7 @@ Trace both SPC386 and SPC486, width and configuration variants, dispatch
 tables, callbacks, exports and actual downstream consumers. A registration,
 linked symbol or direct test alone cannot prove production use.
 
-## Test necessity before minimality
+### Test necessity before minimality
 
 | Ground | Evidence required for a retained change or inseparable group |
 | --- | --- |
@@ -44,7 +50,7 @@ for admitting a new caller. Preserve reachable behavior and independent tests.
 Use existing host services or a minimal conversion at the true owner when
 needed. Do not transfer equivalent edits to a wrapper to reduce a count.
 
-## Completion
+### Completion
 
 Recheck the smallest implementation for each justified change. Minimize
 effective sites first and added plus deleted lines second. Fix in-scope

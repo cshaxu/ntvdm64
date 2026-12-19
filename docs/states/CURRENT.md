@@ -2,30 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T504 S1** - Mirror difference necessity and removal.
+**Active: M0 T505 S1** - Component quality review and repair.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T504 S1, Ordinary. |
+| Identifier Mode | M0 T505 S1, Ordinary. |
 | Admission And Approval | Owner delegated continuous execution, review and delivery. |
-| Candidate Proposal | [Mirror review](../proposals/proposal-mirror-diff-necessity-001.md). |
-| Original Owner Request | Complete the queue, preserve host closure and all supported functions. |
-| Objective | Account for every effective mirror change and minimize proven production dependencies. |
-| Non-goals | No new host mirror differences, replacement interfaces, displaced costs or guest edits. |
-| Reference Baseline | a6f3132b2, t503s1a. |
-| Files And ABI Surface | C1, C2, template inputs, audit tools and associated build and test boundaries. Preserve ABI. |
-| Applicable Rules | Protected source approval, source policy, layered delivery, L1 through L5. |
-| Verification | Reproducible census, focused production-boundary cases and applicable Large. |
-| Expected Markers | Pinned sources, caller and necessity coverage, no unaccounted changes. |
-| Asset Needs | Existing approved sources and release fixtures. |
-| Reporting Requirements | Opening and closing points, lines, physical and conversion costs separately. |
-| Stop Conditions | Reject displaced edits and unsupported mirror changes. |
-| Exit Criteria | Reconciled inventory, minimized justified changes, regressions passed. |
-| Similar-Issue Sweep | ABI headers, generated inputs, WOW, device and adjacent adapter ownership. |
+| Candidate Proposal | [Plan](../proposals/proposal-component-quality-review-001.md). |
+| Original Owner Request | Complete the queue while retaining all supported functions and mirror closure. |
+| Objective | Review current components against seven criteria and repair findings with independent regressions. |
+| Non-goals | No growth in host mirror differences, new interfaces for tests or displaced costs. |
+| Reference Baseline | 5a4c5abc1, t504s1a. |
+| Files And ABI Surface | All component and test owners, selected production images, adapters, build and diagnostic inputs. Preserve public contracts. |
+| Applicable Rules | Protected source approval, source policy, layered delivery, seven quality criteria. |
+| Verification | Targeted permanent regressions and applicable Large with release hash checks. |
+| Expected Markers | Preserved behavior with independent acceptance checks for repairs. |
+| Asset Needs | Existing approved sources and staged copies for integration. |
+| Reporting Requirements | Component matrix, production evidence, size and performance, test ownership and fixes. |
+| Stop Conditions | Reject regressions, displaced edits or unauthorized changes. |
+| Exit Criteria | Reviewed evidence, repaired findings and verified delivery. |
+| Similar-Issue Sweep | Adjacent providers and consumers, lifetime, failure and test paths. |
 
-[T504 evidence](../etc/evidence/t504-mirror.md).
+## T504 Closure Record
+
+[Closure](../history/m0-t504-closure.md).
 
 ## T503 Closure Record
 
@@ -163,6 +165,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol68, CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
+0D1B2A9C-B205-41FA-B650-7D063C9DB5A3 ([T504 closure](../history/m0-t504-closure.md)).
+Previous T503 package was
 9F2BDCF3-471D-4F34-9D1E-365F5ABAECE0 ([T503 closure](../history/m0-t503-closure.md)).
 Previous T502 package was
 81475331-FA10-4FCB-862B-81B536C3C140 ([T502 closure](../history/m0-t502-closure.md)).
