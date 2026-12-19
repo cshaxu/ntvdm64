@@ -3,8 +3,7 @@ if(NOT NTVDM_ARCH STREQUAL "x86")
 endif()
 foreach(pair IN ITEMS "Control|ccpu_control_probe.asm" "SignFlags|ccpu_sign_flag_probe.asm"
     "BitMemory|ccpu_bit_memory_probe.asm" "BiosDispatch|bios_dispatch_probe.asm"
-    "DummyInt|bios_dispatch_probe.asm" "SystemDevices|system_capability.asm"
-    "DiskReset|disks_capability.asm" "VideoInvalid|bios_dispatch_probe.asm"
+    "DummyInt|bios_dispatch_probe.asm" "VideoInvalid|bios_dispatch_probe.asm"
     "SlaveBios|slave_bios_vector_probe.asm" "RtcEntry|rtc_entry_probe.asm" "RtcAlarm|rtc_alarm_probe.asm")
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 name)
@@ -20,6 +19,9 @@ foreach(pair IN ITEMS "Control|ccpu_control_probe.asm" "SignFlags|ccpu_sign_flag
     guest_probe(cpu-integration "${name}-negative.COM" "${source}" ${flags} -DCPU_PROBE_NEGATIVE_ORACLE=1)
   endif()
 endforeach()
+# Positive probes already belong to the system and disk suites.
+guest_probe(cpu-integration SystemDevices-negative.COM system_capability.asm -DCPU_PROBE_NEGATIVE_ORACLE=1)
+guest_probe(cpu-integration DiskReset-negative.COM disks_capability.asm -DCPU_PROBE_NEGATIVE_ORACLE=1)
 guest_probe(cpu-integration Transfer.COM ccpu_transfer_probe.asm)
 guest_probe(cpu-integration Transfer-negative.COM ccpu_transfer_probe.asm -DCPU_TRANSFER_NEGATIVE=1)
 guest_probe(cpu-integration Alu.COM ccpu_alu_probe.asm)
@@ -27,7 +29,9 @@ guest_probe(cpu-integration CallReturn.COM ems_call_return_probe.asm)
 guest_probe(cpu-integration Mapping.COM ems_mapping_probe.asm)
 guest_probe(cpu-integration PICIRQ.COM pic_reset_eoi_guest.asm)
 get_property(outputs GLOBAL PROPERTY guest_cpu-integration)
-add_custom_target(cpu-guest-probes DEPENDS ${outputs})
+add_custom_target(cpu-guest-probes DEPENDS ${outputs}
+  "${CMAKE_BINARY_DIR}/guest-probes/system/SYSTST.COM"
+  "${CMAKE_BINARY_DIR}/guest-probes/disks/D28.COM")
 set(NTVDM_SERIAL_MASK "0" CACHE STRING "Expected COM1-COM9 bit mask")
 if(NOT NTVDM_SERIAL_MASK MATCHES "^(0|[1-9][0-9]?[0-9]?)$" OR NTVDM_SERIAL_MASK GREATER 511)
   message(FATAL_ERROR "Serial mask must be a decimal integer from 0 through 511")

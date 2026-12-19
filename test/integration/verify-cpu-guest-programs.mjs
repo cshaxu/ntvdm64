@@ -104,8 +104,10 @@ async function runCase(root, workload, negative, oracle) {
     const data = alu ? await aluData(root, oracle, negative) : [];
     if (alu) saveHashes(root, 'oracle-data-inputs', data);
     const variant = workload + (negative && !alu ? '-negative' : '');
+    const input = { SystemDevices: 'system/SYSTST.COM', DiskReset: 'disks/D28.COM' }[variant]
+        ?? 'cpu-integration/' + variant + '.COM';
     const program = path.join(root, 'EMSPROBE.COM');
-    fs.copyFileSync(path.join(native, 'guest-probes/cpu-integration', variant + '.COM'), program);
+    fs.copyFileSync(path.join(native, 'guest-probes', input), program);
     const inputs = snapshot([runner, path.join(sourceDir, source), program, observer, pifPreparation, environmentExe,
         path.join(sourceDir, 'logon-environment.mjs'), ...(alu ? [oracle] : [])]);
     saveHashes(root, 'inputs', inputs);
