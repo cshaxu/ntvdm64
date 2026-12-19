@@ -1,6 +1,6 @@
 # T505 component quality and repair
 
-[Plan](../../proposals/proposal-component-quality-review-001.md).
+[Plan](../../history/m0-t505-closure.md#historical-plan).
 Admission 2540ac912, product 5a4c5abc1. The individual reviews below
 start from each component's recorded T497 disposition. The common snapshots
 use 72d1a72f29 and e18f1bbd9 as well. The T505 working sample includes

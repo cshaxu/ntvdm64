@@ -1,13 +1,19 @@
-# Component quality review and repair
+# M0 T505 closure
 
-Queued by owner direction. Only [Current](../states/CURRENT.md) admits work.
+[Results and decisions](../etc/evidence/t505-components.md), e5c32433d, Large t505p2a.
+Package 18D0D720-963B-4280-A2C0-DB648DEA86E0. Reviewed component selection, production usage, tests and failure behavior.
+
+## Historical plan
+
+
+
 Repeat the [prior component pass](../history/m0-t497-s21-closure.md) against
 the actual admission revision. Apply the seven completion areas from SoftPC
 `5afc8de023b7d9103b0b879c6347c1ecfc435791`, `docs/rules/EXECUTION.md`,
 alongside this repository's [code review rules](../rules/CODING.md#six-areas-of-code-review).
 The checklist below needs no external checkout.
 
-## Scope
+### Scope
 
 Inventory tracked components, production configurations, tools, generated
 inputs and registered unit and integration tests. Map each to its real owner,
@@ -22,7 +28,7 @@ baseline, implement authorized repairs, test them and review the cumulative
 result. Separate production, tool and test effects. Record concrete evidence
 for unchanged areas and distinguish missing data from zero change.
 
-## Seven criteria for each component
+### Seven criteria for each component
 
 | Area | Audit, action and required evidence |
 | --- | --- |
@@ -34,7 +40,7 @@ for unchanged areas and distinguish missing data from zero change.
 | Source and test correspondence | Map behavior to registered tests and independent expectations. Repair gaps, stale tests, wrong ownership and missing failure or lifetime coverage. Preserve coverage when consolidating tests. |
 | Execution efficiency | Measure build and test phases separately from user performance. Remove unnecessary rebuilds, waits, repeated setup and cache misses. Audit isolation, failed attempts and safe concurrency. |
 
-## Completion
+### Completion
 
 Deliver a component-by-criterion matrix with findings, corrections, evidence
 and recheck outcomes. No component may disappear through directory filtering.
