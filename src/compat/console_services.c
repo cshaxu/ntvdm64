@@ -206,17 +206,19 @@ BOOL WINAPI MvdmClipCursor(const RECT *rect)
 /* Worker-local identities only. DuplicateHandle aliases retain their role;
  * closed/reused handle values cannot impersonate a Console endpoint. Neither
  * object owns a Windows Console, input queue or screen buffer. */
-DWORD ntvdm_console_handle_kind(HANDLE handle)
+static DWORD handle_kind(const compat_console_endpoint *client,HANDLE handle)
 {
-    typedef BOOL (WINAPI *COMPARE)(HANDLE,HANDLE);
-    compat_console_endpoint *client=current_endpoint();
-    COMPARE compare;
+    win32_handle_compare_fn compare;
     if(!client || !handle || handle==INVALID_HANDLE_VALUE)return 0;
     compare=win32_handle_compare_provider();
     if(!compare)return 0;
     if(client->input_identity && compare(handle,client->input_identity))return 1;
     if(client->output_identity && compare(handle,client->output_identity))return 2;
     return 0;
+}
+DWORD ntvdm_console_handle_kind(HANDLE handle)
+{
+    return handle_kind(current_endpoint(),handle);
 }
 static HANDLE open_endpoint(BOOL input,DWORD access,LPSECURITY_ATTRIBUTES security,DWORD disposition,DWORD flags,HANDLE template_file)
 {
@@ -269,32 +271,31 @@ BOOL ntvdm_console_text_palette(PALETTEENTRY colours[16])
     return valid;
 }
 
-static compat_console_endpoint *mode_client(HANDLE handle)
+static compat_console_endpoint *mode_client(HANDLE handle,DWORD *kind)
 {
     compat_console_endpoint *client=current_endpoint();
     DWORD mode;
+    *kind=handle_kind(client,handle);
     /* NUL is FILE_TYPE_CHAR too, but is not a Console. Preserve the native
      * error for non-Console handles instead of displaying their data remotely. */
-    return client && (ntvdm_console_handle_kind(handle) || GetConsoleMode(handle,&mode)) ?
-        client : NULL;
+    return client && (*kind || GetConsoleMode(handle,&mode)) ? client : NULL;
 }
 
 compat_console_endpoint *compat_console_output_endpoint(HANDLE output)
 {
     CONSOLE_SCREEN_BUFFER_INFO info;
-    compat_console_endpoint *client=mode_client(output);
+    DWORD kind;
+    compat_console_endpoint *client=mode_client(output,&kind);
     /* A CONIN$ handle also supports GetConsoleMode. It cannot authorize an
      * output operation on the frontend's unrelated CONOUT$ handle. */
-    return client && (ntvdm_console_handle_kind(output)==2 ||
-        (!ntvdm_console_handle_kind(output) && GetConsoleScreenBufferInfo(output,&info))) ? client : NULL;
+    return client && (kind ? kind==2 : GetConsoleScreenBufferInfo(output,&info)) ? client : NULL;
 }
 
 compat_console_endpoint *compat_console_input_endpoint(HANDLE input)
 {
-    DWORD count;
-    compat_console_endpoint *client=mode_client(input);
-    return client && (ntvdm_console_handle_kind(input)==1 ||
-        (!ntvdm_console_handle_kind(input) && GetNumberOfConsoleInputEvents(input,&count))) ? client : NULL;
+    DWORD count,kind;
+    compat_console_endpoint *client=mode_client(input,&kind);
+    return client && (kind ? kind==1 : GetNumberOfConsoleInputEvents(input,&count)) ? client : NULL;
 }
 
 static BOOL decode_input(const console_io_input *wire,INPUT_RECORD *record)
@@ -526,23 +527,26 @@ BOOL WINAPI MvdmGetConsoleCursorInfo(HANDLE output,PCONSOLE_CURSOR_INFO info)
 
 BOOL WINAPI MvdmGetConsoleMode(HANDLE handle,LPDWORD mode)
 {
-    compat_console_endpoint *client=mode_client(handle);
+    DWORD kind;
+    compat_console_endpoint *client=mode_client(handle,&kind);
     CONSOLE_SCREEN_BUFFER_INFO screen;
     console_io_state request={0},result={0};
     if (!client) return GetConsoleMode(handle,mode);
     if (!mode) { SetLastError(ERROR_INVALID_PARAMETER);return FALSE; }
-    request.input=ntvdm_console_handle_kind(handle) ? ntvdm_console_handle_kind(handle)==1 : !GetConsoleScreenBufferInfo(handle,&screen);
+    request.input=kind ? kind==1 : !GetConsoleScreenBufferInfo(handle,&screen);
     if (!state_operation(client,CONSOLE_IO_GET_MODE,&request,&result)) return FALSE;
     *mode=result.mode;return TRUE;
 }
 
 BOOL WINAPI MvdmSetConsoleMode(HANDLE handle,DWORD mode)
 {
-    compat_console_endpoint *client=mode_client(handle);
+    DWORD kind;
+    compat_console_endpoint *client=mode_client(handle,&kind);
     CONSOLE_SCREEN_BUFFER_INFO screen;
     console_io_state request={0};
     if (!client) return SetConsoleMode(handle,mode);
-    request.input=ntvdm_console_handle_kind(handle) ? ntvdm_console_handle_kind(handle)==1 : !GetConsoleScreenBufferInfo(handle,&screen);request.mode=mode;
+    request.input=kind ? kind==1 : !GetConsoleScreenBufferInfo(handle,&screen);
+    request.mode=mode;
     return state_operation(client,CONSOLE_IO_SET_MODE,&request,NULL);
 }
 

@@ -452,7 +452,7 @@ int main(int argc,char **argv)
             FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL),alias=NULL;
         HANDLE unrelated=CreateEventW(NULL,TRUE,FALSE,NULL);
         CONSOLE_SCREEN_BUFFER_INFO info;
-        DWORD mode,expected;
+        DWORD mode,expected,sequence;
         CHECK(input!=INVALID_HANDLE_VALUE && output!=INVALID_HANDLE_VALUE && unrelated);
         CHECK(ntvdm_console_handle_kind(input)==1 && ntvdm_console_handle_kind(output)==2);
         CHECK(!ntvdm_console_handle_kind(unrelated) && GetFileType(input)==FILE_TYPE_CHAR);
@@ -462,8 +462,16 @@ int main(int argc,char **argv)
         CHECK(!GetConsoleScreenBufferInfo(input,&info));
         CHECK(DuplicateHandle(GetCurrentProcess(),output,GetCurrentProcess(),&alias,0,FALSE,DUPLICATE_SAME_ACCESS));
         CHECK(CloseHandle(output) && ntvdm_console_handle_kind(alias)==2);
-        CHECK(GetConsoleMode(alias,&mode));
-        CHECK(!GetConsoleMode(unrelated,&mode));
+        CHECK(native_get_mode(frontend.output,&expected) && GetConsoleMode(alias,&mode) && mode==expected);
+        CHECK(SetConsoleMode(alias,mode));
+        sequence=frontend.sequence;
+        CHECK(compat_console_output_endpoint(alias)==owner.host_context.console_endpoint);
+        CHECK(!compat_console_input_endpoint(alias));
+        CHECK(!GetConsoleMode(unrelated,&mode) && frontend.sequence==sequence);
+        bound=NULL;
+        CHECK(!compat_console_output_endpoint(alias) && !GetConsoleMode(alias,&mode));
+        bound=&owner;
+        CHECK(GetConsoleMode(alias,&mode) && mode==expected && frontend.sequence==sequence+1);
         CHECK(CloseHandle(alias) && CloseHandle(input) && CloseHandle(unrelated));
         puts("PASS local Console identities, direction, duplicate/close and unrelated-handle rejection");
     }

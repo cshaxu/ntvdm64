@@ -25,6 +25,8 @@
 | Exit Criteria | Reviewed evidence, repaired findings and verified delivery. |
 | Similar-Issue Sweep | Adjacent providers and consumers, lifetime, failure and test paths. |
 
+[T506 evidence](../etc/evidence/t506-layers.md).
+
 ## T505 Closure Record
 
 [Closure](../history/m0-t505-closure.md).

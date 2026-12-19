@@ -35,7 +35,9 @@ typedef struct frontend_console {
     /* Copied caption metadata, not a SetConsoleTitle on the root Console. */
     void (*publish_title)(void *,const char *);
     DWORD (*handoff_title)(void *,char *,DWORD);
-    /* Copied input owned by frontend; callbacks hold the enter lock. */
+    /* Copied input owned by frontend; callbacks hold the enter lock.
+     * On success read_input fills a receipt for every returned record,
+     * including the peek prefix. Use zero for untagged records. */
     DWORD (*read_input)(void *,BOOL,BOOL,INPUT_RECORD *,uint64_t *,DWORD,DWORD *,const uint64_t *,DWORD);
     DWORD (*prepend_input)(void *,const INPUT_RECORD *,const uint64_t *,DWORD);
     DWORD (*read_text_configuration)(void *,DWORD,DWORD,console_io_reply *);

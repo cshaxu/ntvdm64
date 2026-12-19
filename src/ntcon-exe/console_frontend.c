@@ -449,7 +449,7 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
     case CONSOLE_IO_READ_INPUT:
     case CONSOLE_IO_PEEK_INPUT: {
         INPUT_RECORD records[CONSOLE_IO_INPUT_CAPACITY];
-        uint64_t receipts[CONSOLE_IO_INPUT_CAPACITY]={0};
+        uint64_t receipts[CONSOLE_IO_INPUT_CAPACITY];
         DWORD i;
         if(owner->read_input) {
             uint64_t live[CONSOLE_IO_INPUT_LIVE_CAPACITY];
@@ -468,9 +468,12 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
         } else ok=ReadConsoleInputW(owner->input,records,s->count,&count);
         if (ok) {
             for (i=0;i<count;i++) {
-                  console_io_input wire;
-                  if (!encode_input(&records[i],&wire)) { ok=FALSE;SetLastError(ERROR_INVALID_DATA);break; }
-                wire.receipt_low=(uint32_t)receipts[i];wire.receipt_high=(uint32_t)(receipts[i]>>32);
+                console_io_input wire;
+                if (!encode_input(&records[i],&wire)) { ok=FALSE;SetLastError(ERROR_INVALID_DATA);break; }
+                if(owner->read_input) {
+                    wire.receipt_low=(uint32_t)receipts[i];
+                    wire.receipt_high=(uint32_t)(receipts[i]>>32);
+                }
                 memcpy(reply->data+i*sizeof(wire),&wire,sizeof(wire));
             }
             if (ok) { reply->state.count=count;reply->bytes=count*sizeof(console_io_input); }

@@ -312,40 +312,28 @@ static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_f
         parent_wait = message.u.CheckVDM.WaitObjectForParent;
         if ((binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS) {
             result=frontend_capability ? OpenNtBaseClientRequestFrontend(frontend_capability) : ERROR_INVALID_STATE;
-            if (result && result!=ERROR_ALREADY_EXISTS) { CloseHandle(parent_wait);goto done; }
+            if (result && result!=ERROR_ALREADY_EXISTS) goto waited;
         }
-        if (binary==BINARY_TYPE_WIN16 || binary==BINARY_TYPE_SEPWOW) {
-            result=wait_wow_startup(parent_wait);
-            if (result || !wait_target) {
-                CloseHandle(parent_wait);
-                goto done;
-            }
-        }
-        {
-            result=run16_wait_direct_event(parent_wait);
-            if(!result) {
-                if(!BaseCheckForVDM(parent_wait,&result))result=GetLastError();
-            }
-        }
-        CloseHandle(parent_wait);
-        goto done;
     }
-    if (message.u.CheckVDM.VDMState != VDM_NOT_PRESENT)
+    else if (message.u.CheckVDM.VDMState == VDM_NOT_PRESENT)
+    {
+        /* PIF is a CheckVDM input subtype, not a distinct worker kind.
+         * Config/Update and Console creation consume the original base type. */
+        binary &= ~BINARY_SUBTYPE_MASK;
+        /* NTSRV owns exact sibling configuration, reservation, suspended creation,
+         * original Update, frontend admission, Resume and startup rollback. The
+         * launcher passes only the already-projected environment and show state. */
+        result=OpenNtBaseClientStartVdmWorker(unicode_environment.Buffer,
+            unicode_environment.Length/sizeof(WCHAR),
+            (startup.dwFlags & STARTF_USESHOWWINDOW) ? startup.wShowWindow : SW_SHOWDEFAULT,
+            frontend_capability,&worker.hProcess,&parent_wait);
+        if(result)goto done;
+    }
+    else
     {
         result = ERROR_INVALID_DATA;
         goto done;
     }
-    /* PIF is a CheckVDM input subtype, not a distinct worker kind.
-     * Config/Update and Console creation consume the original base type. */
-    binary &= ~BINARY_SUBTYPE_MASK;
-    /* NTSRV owns exact sibling configuration, reservation, suspended creation,
-     * original Update, frontend admission, Resume and startup rollback. The
-     * launcher passes only the already-projected environment and show state. */
-    result=OpenNtBaseClientStartVdmWorker(unicode_environment.Buffer,
-        unicode_environment.Length/sizeof(WCHAR),
-        (startup.dwFlags & STARTF_USESHOWWINDOW) ? startup.wShowWindow : SW_SHOWDEFAULT,
-        frontend_capability,&worker.hProcess,&parent_wait);
-    if(result)goto done;
     if (binary==BINARY_TYPE_WIN16 || binary==BINARY_TYPE_SEPWOW) {
         result=wait_wow_startup(parent_wait);
         if (result || !wait_target) goto waited;
@@ -354,9 +342,8 @@ static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_f
      * worker-exit branch. Both reach this service receipt; run16 never waits
      * on or queries the worker process as a substitute task completion. */
     result=run16_wait_direct_event(parent_wait);
-    if(!result) {
-        if(!BaseCheckForVDM(parent_wait,&result))result=GetLastError();
-    }
+    if (!result && !BaseCheckForVDM(parent_wait, &result))
+        result = GetLastError();
 waited:
     if (parent_wait && parent_wait != worker.hProcess)
         CloseHandle(parent_wait);

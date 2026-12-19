@@ -52,10 +52,20 @@ static void leave_screen(void *context)
 static DWORD relative_input(void *context,BOOL peek,BOOL returnable,INPUT_RECORD *records,uint64_t *receipts,DWORD capacity,DWORD *count,
     const uint64_t *live,DWORD live_count)
 {
-    (void)peek;(void)returnable;(void)receipts;(void)live;(void)live_count;
+    (void)peek;(void)returnable;(void)live;(void)live_count;
     if(!capacity)return ERROR_INSUFFICIENT_BUFFER;
+    receipts[0]=0;
     ZeroMemory(records,sizeof(*records));records->EventType=CONSOLE_INPUT_FRAME_MOUSE;
     memcpy(&records->Event,context,sizeof(console_frame_mouse_input));*count=1;return ERROR_SUCCESS;
+}
+static DWORD tagged_key(void *context,BOOL peek,BOOL returnable,INPUT_RECORD *records,uint64_t *receipts,DWORD capacity,DWORD *count,
+    const uint64_t *live,DWORD live_count)
+{
+    (void)live;(void)live_count;
+    if(!capacity || peek || !returnable)return ERROR_INVALID_PARAMETER;
+    records[0]=*(const INPUT_RECORD *)context;
+    receipts[0]=UINT64_C(0x123456789abcdef0);
+    *count=1;return ERROR_SUCCESS;
 }
 static void operation(frontend_console *owner,uint32_t op)
 {
@@ -278,6 +288,26 @@ int main(void)
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result &&
         reply.error==ERROR_INVALID_DATA && reply.state.count==0);
     {
+        INPUT_RECORD key={0};
+        console_io_input wire;
+        key.EventType=KEY_EVENT;key.Event.KeyEvent.bKeyDown=TRUE;
+        key.Event.KeyEvent.wRepeatCount=1;key.Event.KeyEvent.wVirtualKeyCode='K';
+        owner.read_input=tagged_key;owner.io_context=&key;
+        operation(&owner,CONSOLE_IO_READ_INPUT);request.state.count=1;
+        request.state.mode=CONSOLE_IO_INPUT_RETURNABLE;
+        CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
+        memcpy(&wire,reply.data,sizeof(wire));
+        CHECK(wire.receipt_low==0x9abcdef0u && wire.receipt_high==0x12345678u);
+        owner.read_input=NULL;owner.io_context=NULL;
+        CHECK(FlushConsoleInputBuffer(owner.input));
+        CHECK(WriteConsoleInputW(owner.input,&key,1,&count) && count==1);
+        operation(&owner,CONSOLE_IO_PEEK_INPUT);request.state.count=1;
+        CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
+        memcpy(&wire,reply.data,sizeof(wire));
+        CHECK(wire.type==KEY_EVENT && wire.virtual_key=='K' && !wire.receipt_low && !wire.receipt_high);
+        CHECK(FlushConsoleInputBuffer(owner.input));
+    }
+    {
         console_frame_mouse_input mouse={INT32_MIN,INT32_MAX,640,400,
             SHIFT_PRESSED|RIGHT_CTRL_PRESSED,3,CONSOLE_MOUSE_MOVE};
         console_io_input wire;
@@ -288,7 +318,7 @@ int main(void)
         memcpy(&wire,reply.data,sizeof(wire));
         CHECK(wire.type==CONSOLE_INPUT_FRAME_MOUSE && wire.x==INT32_MIN && wire.y==INT32_MAX &&
             wire.buttons==3 && wire.flags==CONSOLE_MOUSE_MOVE && wire.control==mouse.control &&
-            wire.menu==640 && wire.focus==400);
+            wire.menu==640 && wire.focus==400 && !wire.receipt_low && !wire.receipt_high);
         mouse.buttons=4;
         operation(&owner,CONSOLE_IO_PEEK_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_INVALID_DATA);
