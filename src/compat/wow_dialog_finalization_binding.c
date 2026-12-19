@@ -27,30 +27,7 @@ const wow_dialog_finalization_provider *WINAPI wow_dialog_finalization_current(v
 }
 
 enum dialog_operation { dialog_message, dialog_finalize, dialog_end,
-    dialog_map, dialog_dir_list, dialog_dir_combo_list,
-    dialog_dir_select, dialog_dir_combo_select };
-typedef struct dialog_api_args {
-    void *buffer;
-    int first, second;
-    UINT attributes;
-} dialog_api_args;
-
-static LRESULT original_api(HWND w, enum dialog_operation operation,
-    const dialog_api_args *args)
-{
-    switch (operation) {
-    case dialog_map: return wow_dialog_finalization_current()->map(w, args->buffer);
-    case dialog_dir_list: return wow_dialog_finalization_current()->list(w, args->buffer,
-        args->first, args->second, args->attributes);
-    case dialog_dir_combo_list: return wow_dialog_finalization_current()->combo_list(w,
-        args->buffer, args->first, args->second, args->attributes);
-    case dialog_dir_select: return wow_dialog_finalization_current()->select(w,
-        args->buffer, args->first, args->second);
-    case dialog_dir_combo_select: return wow_dialog_finalization_current()->combo_select(w,
-        args->buffer, args->first, args->second);
-    default: SetLastError(ERROR_INVALID_PARAMETER); return 0;
-    }
-}
+    dialog_map };
 
 static LRESULT dialog_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
     BOOL ansi, enum dialog_operation operation)
@@ -66,7 +43,7 @@ static LRESULT dialog_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
     BOOL finalize = operation == dialog_finalize;
     LRESULT result = 0;
     wow_dialog_context context = {0}, *previous = wow_dialog_current;
-    BOOL needs_context = operation >= dialog_map ||
+    BOOL needs_context = operation == dialog_map ||
         (operation == dialog_message && message != WM_NCDESTROY && message != 0x0070);
 
     if (!runtime || !runtime->thread || !runtime->thread->ptdb ||
@@ -116,9 +93,9 @@ static LRESULT dialog_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
         if (operation == dialog_message && !wow_user_borrow_set_callback(window)) __leave;
         state = wow_window_client_validate_hwnd(window);
         if (!state) __leave;
-        if (operation >= dialog_map) {
+        if (operation == dialog_map) {
             SetLastError(error);
-            result = original_api(window, operation, (const dialog_api_args *)wp);
+            result = wow_dialog_finalization_current()->map(window, (LPRECT)wp);
             __leave;
         }
         if (operation == dialog_end) {
@@ -158,11 +135,7 @@ BOOL WINAPI wow_dialog_finalize_bound(HWND window)
     return (BOOL)dialog_entry(window, 0x0070, 0, 0, FALSE, dialog_finalize);
 }
 
-/* Only retained original storage can be supplied to original directory and
- * dialog algorithms. Unowned native windows keep their native implementation,
- * just as EndDialog below; never reinterpret native PCBOX/PDLG memory. */
-static LRESULT dialog_api(HWND w, enum dialog_operation operation,
-    const dialog_api_args *args)
+BOOL WINAPI wow_user_map_dialog_rect(HWND w, LPRECT rect)
 {
     DWORD error = GetLastError();
     wow_window_words_binding *words = wow_window_words_acquire(w);
@@ -173,24 +146,13 @@ static LRESULT dialog_api(HWND w, enum dialog_operation operation,
     __try {
         SetLastError(error);
         if (recovered) {
-            result = dialog_entry(w, 0, (WPARAM)args, 0, TRUE, operation);
+            result = dialog_entry(w, 0, (WPARAM)rect, 0, TRUE, dialog_map);
             __leave;
         }
         if (!wow_user_native_call_begin(&call, w)) __leave;
         __try {
             SetLastError(error);
-            switch (operation) {
-            case dialog_map: result = MapDialogRect(w, args->buffer); break;
-            case dialog_dir_list: result = DlgDirListA(w, args->buffer,
-                args->first, args->second, args->attributes); break;
-            case dialog_dir_combo_list: result = DlgDirListComboBoxA(w,
-                args->buffer, args->first, args->second, args->attributes); break;
-            case dialog_dir_select: result = DlgDirSelectExA(w, args->buffer,
-                args->first, args->second); break;
-            case dialog_dir_combo_select: result = DlgDirSelectComboBoxExA(w,
-                args->buffer, args->first, args->second); break;
-            default: SetLastError(ERROR_INVALID_PARAMETER); break;
-            }
+            result = MapDialogRect(w, rect);
         } __finally {
             error = GetLastError();
             if (!wow_user_native_call_end(&call))
@@ -204,17 +166,6 @@ static LRESULT dialog_api(HWND w, enum dialog_operation operation,
     }
     return result;
 }
-
-BOOL WINAPI wow_user_map_dialog_rect(HWND w, LPRECT rect)
-{ dialog_api_args a = {rect,0,0,0}; return (BOOL)dialog_api(w,dialog_map,&a); }
-int WINAPI wow_user_dlg_dir_listA(HWND w, LPSTR path, int list, int text, UINT flags)
-{ dialog_api_args a = {path,list,text,flags}; return (int)dialog_api(w,dialog_dir_list,&a); }
-int WINAPI wow_user_dlg_dir_list_comboA(HWND w, LPSTR path, int list, int text, UINT flags)
-{ dialog_api_args a = {path,list,text,flags}; return (int)dialog_api(w,dialog_dir_combo_list,&a); }
-BOOL WINAPI wow_user_dlg_dir_selectA(HWND w, LPSTR out, int count, int list)
-{ dialog_api_args a = {out,count,list,0}; return (BOOL)dialog_api(w,dialog_dir_select,&a); }
-BOOL WINAPI wow_user_dlg_dir_select_comboA(HWND w, LPSTR out, int count, int list)
-{ dialog_api_args a = {out,count,list,0}; return (BOOL)dialog_api(w,dialog_dir_combo_select,&a); }
 
 LRESULT CALLBACK wow_dialog_window_procA(HWND window, UINT message,
     WPARAM wp, LPARAM lp)

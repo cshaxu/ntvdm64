@@ -24,8 +24,6 @@ static DWORD native_exstyle;
 static unsigned state_calls, state_refreshes;
 static BOOL reject_ready, reject_refresh;
 static BOOL reject_state;
-static unsigned reset_calls;
-static BOOL reject_reset;
 static unsigned text_calls;
 static BOOL reject_text_borrow;
 static unsigned color_native_calls;
@@ -72,18 +70,9 @@ static void check_text_calls(void)
 }
 #define TEST_EXCEPTION ((DWORD)0xE0424473)
 
-BOOL WINAPI wow_list_native_reset_double_click(void)
-{
-    ++reset_calls;
-    CHECK(depth == 0);
-    if (reject_reset) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
-    return TRUE;
-}
-
 BOOL WINAPI wow_control_native_ready(wow_control_native_service service)
 {
-    CHECK(service == WOW_CONTROL_SET_WINDOW_STATE || service == WOW_CONTROL_CLEAR_WINDOW_STATE ||
-        service == WOW_CONTROL_ALTER_WINDOW_STYLE);
+    CHECK(service == WOW_CONTROL_SET_WINDOW_STATE || service == WOW_CONTROL_CLEAR_WINDOW_STATE);
     if (reject_ready) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
     return TRUE;
 }
@@ -111,15 +100,6 @@ VOID WINAPI wow_edit_native_NtUserClearWindowState(HWND window, UINT flags)
         CHECK(flags == 0x0903);
         native_exstyle &= ~(WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE);
     }
-    SetLastError(706);
-}
-
-VOID WINAPI wow_edit_native_NtUserAlterWindowStyle(HWND window, DWORD mask,
-    DWORD flags)
-{
-    CHECK(window == state_window.head.h);
-    ++state_calls;
-    native_style = (native_style & ~mask) | (flags & mask);
     SetLastError(706);
 }
 
@@ -213,32 +193,7 @@ static void check_state_calls(void)
     CHECK(caught && state_calls == calls + 1 && state_window.style == 0);
     CHECK(native_style == WS_BORDER); /* Never claim the failed refresh worked. */
     reject_refresh = FALSE;
-    native_style = state_window.style = WS_BORDER | WS_VSCROLL;
-    calls = state_calls;
-    refreshes = state_refreshes;
-    wow_edit_alter_window_style(BRUSH_WINDOW, WS_VSCROLL, 0);
-    CHECK(native_style == WS_BORDER && state_window.style == native_style);
-    CHECK(state_calls == calls + 1 && state_refreshes == refreshes + 1);
-    CHECK(GetLastError() == 706);
-    wow_edit_alter_window_style(BRUSH_WINDOW, WS_VSCROLL | WS_HSCROLL, WS_HSCROLL);
-    CHECK(native_style == (WS_BORDER | WS_HSCROLL) && state_window.style == native_style);
-    CHECK(state_calls == calls + 2 && state_refreshes == refreshes + 2);
-    reject_ready = TRUE;
-    caught = FALSE;
-    __try { wow_edit_alter_window_style(BRUSH_WINDOW, WS_HSCROLL, 0); }
-    __except (GetExceptionCode() == TEST_EXCEPTION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
-    CHECK(caught && state_calls == calls + 2 && state_refreshes == refreshes + 2);
-    reject_ready = FALSE;
-    reject_refresh = TRUE;
-    caught = FALSE;
-    __try { wow_edit_alter_window_style(BRUSH_WINDOW, WS_HSCROLL, 0); }
-    __except (GetExceptionCode() == TEST_EXCEPTION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
-    CHECK(caught && native_style == WS_BORDER);
-    CHECK(state_window.style == (WS_BORDER | WS_HSCROLL));
-    CHECK(state_calls == calls + 3 && state_refreshes == refreshes + 3);
-    reject_refresh = FALSE;
+
 }
 
 wow_user_runtime_thread *WINAPI wow_user_runtime_current(void) { return &runtime; }
@@ -317,20 +272,6 @@ static HBRUSH invoke_color(void)
         PAINT_DC, WM_CTLCOLORLISTBOX);
 }
 
-static void check_reset_calls(void)
-{
-    BOOL caught = FALSE;
-    SetLastError(456);
-    wow_list_reset_double_click();
-    CHECK(reset_calls == 1 && GetLastError() == 456 && begins == 0 && leaves == 0);
-    reject_reset = TRUE;
-    __try { wow_list_reset_double_click(); }
-    __except (GetExceptionCode() == TEST_EXCEPTION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
-    CHECK(caught && reset_calls == 2 && begins == 0 && leaves == 0);
-    reject_reset = FALSE;
-}
-
 static void check_color_calls(void)
 {
     unsigned calls, exits;
@@ -389,7 +330,6 @@ int main(void)
     CHECK(wow_control_fnid_bind(fixture_fnid));
     CHECK(wow_control_set_fnid((HWND)(ULONG_PTR)0x1234, 0x123));
     CHECK(GetLastError() == 457);
-    check_reset_calls();
     SetLastError(456);
     CHECK(wow_control_extent_bind(wow_control_registered_extent));
     CHECK(wow_edit_control_extent(FNID_EDIT) == sizeof(WND) + 6);

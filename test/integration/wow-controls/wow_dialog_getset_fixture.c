@@ -18,8 +18,6 @@ static BOOL caller_ok = TRUE;
 static CALLPROCDATA cpd;
 static DWORD token, conversion, original_proc;
 static unsigned failures, conversions;
-static unsigned style_writes;
-static DWORD written_style;
 #define FIXTURE_WINDOW ((HWND)(ULONG_PTR)0x101)
 #define CHECK(c) do { if (!(c)) { ++failures; printf("FAIL line=%d\n", __LINE__); } } while (0)
 void fixture_check(BOOL condition, int line)
@@ -30,12 +28,6 @@ PCALLPROCDATA fixture_validate_cpd(HANDLE handle, BYTE type)
 {
     CHECK(type == TYPE_CALLPROC);
     return (ULONG_PTR)handle == 0xffff3456 ? &cpd : NULL;
-}
-LONG WINAPI wow_native_SetWindowLongA(HWND handle, int index, LONG data_value)
-{
-    CHECK(handle == FIXTURE_WINDOW && index == GWL_STYLE);
-    ++style_writes; written_style = data_value;
-    return 0x13572468;
 }
 BOOL fixture_same_process(PWND value)
 { CHECK(value == selected); return same_process; }
@@ -168,37 +160,6 @@ static void verify_original_edit_publication(void)
     CHECK(!edit->ped);
     selected = &window.wnd;
 }
-static void verify_preserved_listbox_guard(void)
-{
-    LBWND list = {0};
-    LBIV data = {0};
-    DWORD proposed = WS_VISIBLE | LBS_OWNERDRAWFIXED;
-    LONG previous;
-    list.wnd.fnid = FNID_LISTBOX;
-    list.wnd.head.h = FIXTURE_WINDOW;
-    list.wnd.style = LBS_HASSTRINGS;
-    list.pLBIV = &data;
-    selected = &list.wnd;
-    same_process = TRUE;
-    data.fInitialized = TRUE;
-    CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, GWL_STYLE, proposed, TRUE, &previous));
-    CHECK((DWORD)previous == 0x13572468);
-    CHECK(style_writes == 1 && written_style == (WS_VISIBLE | LBS_HASSTRINGS));
-    data.fInitialized = FALSE;
-    CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, GWL_STYLE, proposed, TRUE, &previous));
-    CHECK((DWORD)previous == 0x13572468);
-    CHECK(style_writes == 2 && written_style == proposed);
-    same_process = FALSE;
-    CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, GWL_STYLE, proposed, TRUE, &previous));
-    CHECK((DWORD)previous == 0x13572468);
-    CHECK(style_writes == 3 && written_style == (WS_VISIBLE | LBS_HASSTRINGS));
-    list.pLBIV = NULL;
-    CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, GWL_STYLE, proposed, TRUE, &previous));
-    CHECK((DWORD)previous == 0x13572468);
-    CHECK(style_writes == 4 && written_style == proposed);
-    same_process = TRUE;
-    selected = &window.wnd;
-}
 #include "../../support/wow_window_access_unreached.h"
 int main(void)
 {
@@ -311,10 +272,9 @@ int main(void)
     SetLastError(0x1234);
     CHECK(!wow_window_client_try_set_long(NULL, DWL_USER, 7, TRUE, &result));
     CHECK(result == 99 && GetLastError() == 0x1234);
-    verify_preserved_listbox_guard();
     verify_registered_extents();
     verify_original_edit_publication();
-    printf("dialog_getset_failures=%u conversions=%u style_writes=%u\n",
-        failures, conversions, style_writes);
+    printf("dialog_getset_failures=%u conversions=%u\n",
+        failures, conversions);
     return failures != 0;
 }

@@ -13,10 +13,6 @@
 #include "wow_shared_user_abi.h"
 #include "compat/include/wow_standard_class_provider.h"
 #include "../../support/wow_class_client_fixture_provider.h"
-#include "compat/include/wow_button_lifetime.h"
-extern PVOID WINAPI wow_original_button_data(struct tagWND *);
-extern VOID WINAPI wow_prepare_button_images(void);
-extern VOID WINAPI FreeLookasideEntry(PLOOKASIDE, PVOID);
 #include "compat/include/wow_task_profile_bindings.h"
 #include "compat/include/wow_cleanup_bindings.h"
 extern const wow_cleanup_provider wow_original_cleanup_provider;
@@ -160,19 +156,15 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 /* Original USER client declarations inherit /Gz in the product. */
 #define DispatchClientMessage WINAPI DispatchClientMessage
 #define CreateMenuFromResource WINAPI CreateMenuFromResource
-#define TabTextOut WINAPI TabTextOut
 /* The original USER declarations inherit /Gz in production. */
-#define UserLpkTabbedTextOut WINAPI UserLpkTabbedTextOut
 #define UserLpkPSMTextOut WINAPI UserLpkPSMTextOut
 #define FreeDDEData WINAPI FreeDDEData
 #include "wow_edit_lookaside_bindings.h"
 #undef FreeDDEData
 #undef UserLpkPSMTextOut
-#undef UserLpkTabbedTextOut
 /* Native HWND observations below use the public host API. */
 #undef GetWindowPlacement
 #undef FreeLookasideEntry
-#undef TabTextOut
 #undef CreateMenuFromResource
 #undef DispatchClientMessage
 #include "wow_user_client_view_layout.h"
@@ -210,30 +202,19 @@ static const wow_dialog_keyboard_provider fixture_dialog_keyboard_provider = {
 LONG WINAPI fixture_DefDlgProcWorker(struct tagWND *, UINT, WPARAM, LPARAM, DWORD);
 BOOL WINAPI fixture_EndDialog(HWND, int);
 BOOL WINAPI fixture_MapDialogRect(HWND, LPRECT);
-int WINAPI fixture_DlgDirListA(HWND, LPSTR, int, int, UINT);
-int WINAPI fixture_DlgDirListComboBoxA(HWND, LPSTR, int, int, UINT);
-BOOL WINAPI fixture_DlgDirSelectExA(HWND, LPSTR, int, int);
-BOOL WINAPI fixture_DlgDirSelectComboBoxExA(HWND, LPSTR, int, int);
 #pragma comment(linker, "/alternatename:_fixture_DefDlgProcWorker@20=_DefDlgProcWorker@20")
 #pragma comment(linker, "/alternatename:_fixture_EndDialog@8=_wow_original_EndDialog@8")
 #pragma comment(linker, "/alternatename:_fixture_MapDialogRect@8=_wow_original_MapDialogRect@8")
-#pragma comment(linker, "/alternatename:_fixture_DlgDirListA@20=_wow_original_DlgDirListA@20")
-#pragma comment(linker, "/alternatename:_fixture_DlgDirListComboBoxA@20=_wow_original_DlgDirListComboBoxA@20")
-#pragma comment(linker, "/alternatename:_fixture_DlgDirSelectExA@16=_wow_original_DlgDirSelectExA@16")
-#pragma comment(linker, "/alternatename:_fixture_DlgDirSelectComboBoxExA@16=_wow_original_DlgDirSelectComboBoxExA@16")
 BOOL WINAPI wow_original_dialog_owned(struct tagWND *);
 BOOL WINAPI wow_original_dialog_finalize(struct tagWND *, LONG (WINAPI *)(struct tagWND *, UINT, WPARAM, LPARAM, DWORD));
 BOOL WINAPI wow_original_dialog_set_pointer(struct tagWND *, struct _DLG *);
 static const wow_dialog_finalization_provider fixture_dialog_finalization_provider = {
     fixture_DefDlgProcWorker, fixture_EndDialog, fixture_MapDialogRect,
-    fixture_DlgDirListA, fixture_DlgDirListComboBoxA,
-    fixture_DlgDirSelectExA, fixture_DlgDirSelectComboBoxExA,
     wow_original_dialog_owned, wow_original_dialog_finalize, wow_original_dialog_set_pointer
 };
 #include "compat/include/wow_control_state_provider.h"
 #include "compat/include/wow_control_fnid_provider.h"
 #include "compat/include/wow_control_extent_bindings.h"
-#include "compat/include/wow_control_draw_state.h"
 BOOL WINAPI wow_edit_set_window_fnid(HWND, WORD);
 void WINAPI fixture_SetWindowState(struct tagWND *, UINT);
 void WINAPI fixture_ClearWindowState(struct tagWND *, UINT);
@@ -1561,14 +1542,61 @@ static int verify_class_registration(ULONG teb)
 }
 
 static unsigned native_chain_calls;
-static DWORD WINAPI combo_query_wrong_thread(void *parameter)
-{
-    COMBOBOXINFO info={sizeof(info)};
-    return !wow_control_get_combo_info((HWND)parameter,&info) &&
-        GetLastError()==ERROR_INVALID_THREAD_ID ? 0 : 1;
-}
 static HWND vetoed_native;
 static ATOM veto_native_atom;
+static void verify_directory_name(HWND control, BOOL combo)
+{
+    char directory[MAX_PATH], path[MAX_PATH], actual[MAX_PATH + 3];
+    char *leaf;
+    UINT dir = combo ? CB_DIR : LB_DIR;
+    UINT get = combo ? CB_GETLBTEXT : LB_GETTEXT;
+    UINT reset = combo ? CB_RESETCONTENT : LB_RESETCONTENT;
+    UINT count = combo ? CB_GETCOUNT : LB_GETCOUNT;
+    DWORD length = GetTempPathA(MAX_PATH, directory);
+    BOOL created = length && length < MAX_PATH &&
+        GetTempFileNameA(directory, "WOB", 0, path);
+    BORROW_CHECK(created);
+    if (!created) return;
+    __try {
+        /* GetTempFileName guarantees a short leaf. Never assume an 8.3
+         * alias exists on the test volume. */
+        leaf = strrchr(path, '\\') + 1;
+        BORROW_CHECK(SendMessageA(control, dir, 0, (LPARAM)path) == 0);
+        BORROW_CHECK(SendMessageA(control, count, 0, 0) == 1);
+        CharLowerBuffA(leaf, lstrlenA(leaf));
+        BORROW_CHECK(SendMessageA(control, get, 0, (LPARAM)actual) == lstrlenA(leaf) &&
+            !lstrcmpA(actual,leaf));
+        SendMessageA(control,reset,0,0);
+        {
+            char cwd[MAX_PATH], selected[MAX_PATH];
+            int id = GetDlgCtrlID(control);
+            HWND parent = GetParent(control);
+            DWORD n = GetCurrentDirectoryA(MAX_PATH, cwd);
+            BORROW_CHECK(n && n < MAX_PATH);
+            if (!n || n >= MAX_PATH) return;
+            __try {
+                char spec[MAX_PATH];
+                lstrcpyA(spec,path);
+                spec[lstrlenA(spec)-1]='?';
+                BORROW_CHECK(combo ? wow_native_DlgDirListComboBoxA(parent,spec,id,0,0)
+                    : wow_native_DlgDirListA(parent,spec,id,0,0));
+                BORROW_CHECK(SendMessageA(control,count,0,0) == 1);
+                BORROW_CHECK(SendMessageA(control,combo ? CB_SETCURSEL : LB_SETCURSEL,0,0)==0);
+                selected[0] = 0;
+                BORROW_CHECK(!(combo ? wow_native_DlgDirSelectComboBoxExA(parent,selected,MAX_PATH,id)
+                    : wow_native_DlgDirSelectExA(parent,selected,MAX_PATH,id)));
+                BORROW_CHECK(!lstrcmpA(selected,leaf));
+                SendMessageA(control,reset,0,0);
+            } __finally {
+                BORROW_CHECK(SetCurrentDirectoryA(cwd));
+            }
+        }
+        BORROW_CHECK(SendMessageA(control, count, 0, 0) == 0);
+    } __finally {
+        BORROW_CHECK(DeleteFileA(path));
+    }
+}
+
 static BOOL selected_native_control(HWND window)
 {
     DWORD saved=GetLastError();
@@ -2333,6 +2361,25 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
             wow_window_words_binding *child;
             unsigned i;
             HWND children[2] = {0};
+            BORROW_CHECK(wow_standard_class_describe("LISTBOX", &combo_class));
+            combo_request.lpszClass = "LISTBOX";
+            combo_request.hInstance = request.hInstance;
+            combo_request.style = WS_CHILD | LBS_SORT;
+            combo_request.hwndParent = window;
+            combo_request.hMenu = (HMENU)0x702;
+            combo_request.cx = combo_request.cy = 100;
+            combo = wow_window_create_boundA(&thread, combo_class.atom,
+                &combo_request, &words, NULL);
+            BORROW_CHECK(combo != NULL);
+            if (combo) {
+                LONG before = GetWindowLongA(combo,GWL_STYLE);
+                LONG mask = LBS_OWNERDRAWFIXED|LBS_OWNERDRAWVARIABLE|LBS_HASSTRINGS;
+                BORROW_CHECK(wow_user_set_window_longA(combo,GWL_STYLE,
+                    (before ^ mask) | WS_BORDER) == before);
+                BORROW_CHECK(GetWindowLongA(combo,GWL_STYLE) == (before | WS_BORDER));
+                verify_directory_name(combo, FALSE);
+                BORROW_CHECK(DestroyWindow(combo));
+            }
             BORROW_CHECK(wow_standard_class_describe("COMBOBOX", &combo_class));
             combo_request.lpszClass = "COMBOBOX";
             combo_request.hInstance = request.hInstance;
@@ -2349,20 +2396,10 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
                 BORROW_CHECK(entered);
                 if (entered) {
                     wow_window_words_binding *root = wow_window_words_acquire(combo);
-                    PCOMBOWND state = root ? (PCOMBOWND)
-                        wow_window_words_client_state_value(root) : NULL;
-                    BORROW_CHECK(state && state->pcbox &&
-                        state->pcbox->spwndEdit && state->pcbox->spwndList);
-                    if (state && state->pcbox) {
-                        COMBOBOXINFO info={sizeof(info)},unchanged;
-                        HANDLE other;DWORD code=1;WORD fnid=state->wnd.fnid;
-                        SetLastError(0x44730074);
-                        BORROW_CHECK(wow_control_get_combo_info(combo,&info) &&
-                            GetLastError()==0x44730074 && info.hwndCombo==combo &&
-                            EqualRect(&info.rcItem,&state->pcbox->editrc) &&
-                            EqualRect(&info.rcButton,&state->pcbox->buttonrc) &&
-                            info.hwndItem==state->pcbox->spwndEdit->head.h &&
-                            info.hwndList==state->pcbox->spwndList->head.h);
+                    COMBOBOXINFO info = {sizeof(info)};
+                    BORROW_CHECK(root && GetComboBoxInfo(combo,&info) &&
+                        info.hwndCombo==combo && IsWindow(info.hwndItem) && IsWindow(info.hwndList));
+                    if (info.hwndCombo == combo) {
                         {
                             COMBOBOXINFO via_message = { sizeof(via_message) };
                             BORROW_CHECK(SendMessageA(combo, CB_GETCOMBOBOXINFO, 0,
@@ -2380,37 +2417,23 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
                             BORROW_CHECK(SendMessageA(combo, CB_ADDSTRING, 0,
                                 (LPARAM)"alpha") >= 0);
                             SendMessageA(combo, CB_SETCURSEL, 0, 0);
-                            BORROW_CHECK(!wow_user_dlg_dir_select_comboA(window,
+                            BORROW_CHECK(!wow_native_DlgDirSelectComboBoxExA(window,
                                 selected, sizeof(selected), 0x701) &&
                                 !strcmp(selected, "alpha."));
                             SendMessageA(combo, CB_RESETCONTENT, 0, 0);
                             BORROW_CHECK(SendMessageA(combo, CB_ADDSTRING, 0,
                                 (LPARAM)"[folder]") >= 0);
                             SendMessageA(combo, CB_SETCURSEL, 0, 0);
-                            BORROW_CHECK(wow_user_dlg_dir_select_comboA(window,
+                            BORROW_CHECK(wow_native_DlgDirSelectComboBoxExA(window,
                                 selected, sizeof(selected), 0x701) &&
                                 !strcmp(selected, "folder\\"));
                             SendMessageA(combo, CB_RESETCONTENT, 0, 0);
                         }
-                        unchanged=info;info.cbSize=0;
-                        BORROW_CHECK(!wow_control_get_combo_info(combo,&info) &&
-                            GetLastError()==ERROR_INVALID_PARAMETER && !info.cbSize);
-                        info=unchanged;state->wnd.fnid|=FNID_CLEANEDUP_BIT;
-                        BORROW_CHECK(!wow_control_get_combo_info(combo,&info) &&
-                            GetLastError()==ERROR_INVALID_STATE &&
-                            !memcmp(&info,&unchanged,sizeof(info)));
-                        state->wnd.fnid=fnid;
-                        other=CreateThread(NULL,0,combo_query_wrong_thread,combo,0,NULL);
-                        BORROW_CHECK(other!=NULL);
-                        if(other){
-                            BORROW_CHECK(WaitForSingleObject(other,5000)==WAIT_OBJECT_0 &&
-                                GetExitCodeThread(other,&code) && !code);
-                            CloseHandle(other);
-                        }
-                        if (state->pcbox->spwndEdit)
-                            children[0] = (HWND)state->pcbox->spwndEdit->head.h;
-                        if (state->pcbox->spwndList)
-                            children[1] = (HWND)state->pcbox->spwndList->head.h;
+                        verify_directory_name(combo, TRUE);
+                        children[0] = info.hwndItem;
+                        children[1] = info.hwndList;
+                        info.cbSize=0;
+                        BORROW_CHECK(!GetComboBoxInfo(combo,&info) && !info.cbSize);
                     }
                     wow_window_words_release(root);
                     BORROW_CHECK(wow_task_callback_leave(&scope));
@@ -2438,7 +2461,6 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
                 veto_native_atom = (ATOM)GetClassLongA(children[1], GCW_ATOM);
                 {
                     const HWND controls[] = {combo, children[0], children[1]};
-                    const WORD fnids[] = {FNID_COMBOBOX, FNID_EDIT, FNID_LISTBOX};
                     wow_window_words_binding *retained[ARRAYSIZE(controls)] = {0};
                     PWND states[ARRAYSIZE(controls)] = {0};
                     unsigned end_before = borrow_errors;
@@ -2446,17 +2468,15 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
                         retained[i] = wow_window_words_acquire(controls[i]);
                         if (retained[i])
                             states[i] = wow_window_words_client_state_value(retained[i]);
-                        BORROW_CHECK(states[i] && GETFNID(states[i]) == fnids[i] &&
-                            !(states[i]->fnid & FNID_CLEANEDUP_BIT));
+                        BORROW_CHECK(retained[i] && (!states[i] || !(states[i]->fnid & FNID_CLEANEDUP_BIT)));
                     }
                     BORROW_CHECK(DestroyWindow(combo));
                     for (i = 0; i < ARRAYSIZE(controls); ++i) {
                         BORROW_CHECK(!IsWindow(controls[i]) &&
                             objects.entries[LOWORD(controls[i])].bType == TYPE_FREE);
-                        BORROW_CHECK(states[i] && states[i] ==
+                        BORROW_CHECK(states[i] ==
                             wow_window_words_client_state_value(retained[i]) &&
-                            GETFNID(states[i]) == fnids[i] &&
-                            (states[i]->fnid & FNID_CLEANEDUP_BIT));
+                            !wow_window_words_acquire(controls[i]));
                         wow_window_words_release(retained[i]);
                     }
                     fprintf(stderr, "WOW_NATIVE_CONTROL_TERMINAL errors=%u controls=3\n",
@@ -2598,6 +2618,13 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
         }
         fprintf(stderr, "WOW_TERMINAL_PREPARE_CCPU errors=%u dialog_suppressed=1 native_button=1 creation_denied=1 callback_denied=1\n",
             borrow_errors - before);
+    }
+    /* The next case measures allocations for one dialog. Reconcile the
+     * previous terminal windows first so their release is not counted as
+     * part of that independent dialog's create/destroy cycle. */
+    {
+        HWND desktop = GetDesktopWindow();
+        BORROW_CHECK(wow_user_window_project_graph(&desktop, 1));
     }
     verify_dialog_cache(teb, &objects);
     BORROW_CHECK(UnhookWindowsHookEx(terminal));
@@ -7140,10 +7167,8 @@ int main(int argc, char **argv)
             !wow_control_state_bind(&fixture_control_state_provider) ||
             !wow_control_fnid_bind(wow_edit_set_window_fnid) ||
             !wow_control_extent_bind(wow_control_registered_extent)) return 13;
-    wow_prepare_button_images();
     if (!wow_profile_bind(FastGetProfileIntW) ||
             !wow_class_client_bind(&wow_fixture_class_client_provider) ||
-            !wow_button_bind(wow_original_button_data, FreeLookasideEntry) ||
             !wow_cleanup_bind(&wow_original_cleanup_provider) ||
             !wow_native_text_bind(wow_original_text_capture) ||
             !wow_default_window_bind(wow_original_default_window_proc) ||

@@ -19,9 +19,8 @@
 #error Select the shared original control-client bindings explicitly
 #endif
 #ifdef WOW_ORIGINAL_DIALOG_CLIENT
-#define WOW_ORIGINAL_BUTTON_STATE
+#include "wow_button_focus.h"
 #endif
-#include "wow_button_lifetime.h"
 
 #include <windows.h>
 #include <imm.h>
@@ -65,11 +64,9 @@ VOID RtlInitLargeAnsiString(PLARGE_ANSI_STRING, LPCSTR, UINT);
 BOOL WINAPI _DefSetText(HWND, LPCWSTR, BOOL);
 #define NtUserDefSetText wow_edit_NtUserDefSetText
 #include "wow_edit_memory_bindings.h"
-#include "wow_edit_drawing_bindings.h"
-#include "wow_control_draw_state.h"
-/* Original list/button caller -> original effects, not host DrawState. */
+#include "wow_control_brushes.h"
 #undef DrawState
-#define DrawState wow_control_draw_state
+#define DrawState DrawStateW
 #include "wow_edit_native_bindings.h"
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
 #include "wow_dialog_state_bindings.h"
@@ -89,7 +86,6 @@ BOOL WINAPI _DefSetText(HWND, LPCWSTR, BOOL);
  * an alternate path into native USER private storage. */
 #define FCallerOk wow_window_client_owns_state
 DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
-DWORD WINAPI xxxSetWindowData(PWND, int, DWORD, BOOL);
 #endif
 #include "non-mvdm/windows/core/ntuser/client/usercli.h"
 /* XP usercli.h: shared x86 pointer-sized setter aliases. */
@@ -176,7 +172,6 @@ WORD DbcsCombine(HWND, WORD);
 /* XP ntuser/inc/user.h:467. */
 #define IS_PTR(p) ((((ULONG_PTR)(p)) & ~MAXUSHORT) != 0)
 #endif
-#define NtUserGetComboBoxInfo wow_control_get_combo_info
 #define NtUserTrackMouseEvent TrackMouseEvent
 #define INDEX_COMBOBOX 0
 #define INDEX_COMBOBOX_BUTTON 2
@@ -218,23 +213,6 @@ BOOL _FChildVisible(PWND pwnd);
         ((wow_native_DefWindowProcW(HWq(window), WM_QUERYUISTATE, 0, 0) & \
           ((flag) == WEFPUIFOCUSHIDDEN ? UISF_HIDEFOCUS : UISF_HIDEACCEL)) ? LOBYTE(flag) : 0) : \
         (*(((BYTE *)(window)) + STATEOFFSET + (int)HIBYTE(flag)) & LOBYTE(flag)))
-#ifdef WOW_ORIGINAL_BUTTON_CLIENT
-#include "wow_button_lifetime.h"
-/* Keep the Button atlas/lifetime separate from nested DrawState resources.
- * The helper implementation remains in its original mngrayc.c owner. */
-#undef oemInfo
-#define oemInfo (*wow_button_current_resources())
-#undef gpsi
-#define gpsi wow_button_current_context()
-#define MIRRORED_HDC(dc) ((GetLayout(dc) & LAYOUT_RTL) != 0)
-#define PTR_TO_ID(p) ((USHORT)(((ULONG_PTR)(p)) & MAXWORD))
-#define BitBltSysBmp wow_button_BitBltSysBmp
-#define NtUserBitBltSysBmp wow_button_atlas_blit
-#define NtUserGetIconSize wow_control_icon_size
-#define FreeLookasideEntry wow_button_free_state
-VOID WINAPI DrawPushButton(HDC, LPRECT, UINT, UINT);
-#endif
-
 /* XP w32err.h retail semantics: diagnostics do not evaluate their
  * formatting operands; RIPERR still sets the caller's Win32 error. */
 #ifndef TAGMSG0
@@ -274,16 +252,7 @@ VOID WINAPI DrawPushButton(HDC, LPRECT, UINT, UINT);
  * the task/borrow/context adapter through wow_user_private_access.h. */
 #include "wow_dialog_api_bindings.h"
 #undef MapDialogRect
-#undef DlgDirListA
-#undef DlgDirListComboBoxA
-#undef DlgDirSelectExA
-#undef DlgDirSelectComboBoxExA
 #define MapDialogRect wow_original_MapDialogRect
-#define DlgDirListA wow_original_DlgDirListA
-#define DlgDirListComboBoxA wow_original_DlgDirListComboBoxA
-#define DlgDirSelectExA wow_original_DlgDirSelectExA
-#define DlgDirSelectComboBoxExA wow_original_DlgDirSelectComboBoxExA
-#define DlgDirSelectComboBoxExW wow_original_DlgDirSelectComboBoxExW
 #ifdef WOW_ORIGINAL_DIALOG_CLIENT
 #include "wow_dialog_context_bindings.h"
 #include "wow_dialog_creation_binding.h"

@@ -31,7 +31,6 @@ static const wow_task_cleanup_provider cleanup_provider = {
 #include "compat/include/wow_class_client_bindings.h"
 static const wow_class_client_provider class_client_provider = {
     wow_original_register_class, wow_original_unregister_class, wow_original_get_class_info, xxxRegisterClassEx, GetClassPtr, _InnerGetClassPtr, wow_original_class_unregister_committed, sizeof(CLS), FNID_DIALOG, wow_original_class_initialize_identity };
-#include "compat/include/wow_button_lifetime.h"
 #include "compat/include/wow_task_profile_bindings.h"
 #include "compat/include/wow_native_text_descriptor.h"
 #include "compat/include/wow_bitmap_bindings.h"
@@ -50,12 +49,12 @@ static const wow_common_dialog_callbacks dialog_callbacks = {
 #include "compat/include/wow_edit_entry_bindings.h"
 #include "compat/include/wow_edit_conversion_bindings.h"
 static const wow_edit_conversion_provider edit_conversion_provider = { EditWndProcA, EditWndProcW, FNID_CALLWINDOWPROC, CPD_WND | CPD_ANSI_TO_UNICODE, CPD_WND | CPD_UNICODE_TO_ANSI };
-static const wow_control_entry_provider control_entry_provider = { EditWndProcA, EditWndProcW, ComboBoxWndProcA, ComboBoxWndProcW, ListBoxWndProcA, ListBoxWndProcW, ComboListBoxWndProcA, ComboListBoxWndProcW, ButtonWndProcA, ButtonWndProcW, xxxLBoxCaretBlinker, FNID_BUTTON, FNID_EDIT, FNID_COMBOBOX, FNID_LISTBOX, FNID_COMBOLISTBOX, ICLS_EDIT, ICLS_COMBOLISTBOX, wow_original_list_caret_ready, wow_original_combo_info, wow_original_finalize_control };
+static const wow_control_entry_provider control_entry_provider = { EditWndProcA, EditWndProcW, FNID_BUTTON, FNID_EDIT, FNID_COMBOBOX, FNID_LISTBOX, FNID_COMBOLISTBOX,  wow_original_finalize_control };
 #include "compat/include/wow_dialog_keyboard_provider.h"
 static const wow_dialog_keyboard_provider dialog_keyboard_provider = { wow_original_IsDialogMessageA, wow_original_IsDialogMessageW };
 #include "compat/include/wow_dialog_finalization_provider.h"
 #include "compat/include/wow_dialog_api_bindings.h"
-static const wow_dialog_finalization_provider dialog_finalization_provider = { DefDlgProcWorker, wow_original_EndDialog, wow_original_MapDialogRect, wow_original_DlgDirListA, wow_original_DlgDirListComboBoxA, wow_original_DlgDirSelectExA, wow_original_DlgDirSelectComboBoxExA, wow_original_dialog_owned, wow_original_dialog_finalize, wow_original_dialog_set_pointer };
+static const wow_dialog_finalization_provider dialog_finalization_provider = { DefDlgProcWorker, wow_original_EndDialog, wow_original_MapDialogRect, wow_original_dialog_owned, wow_original_dialog_finalize, wow_original_dialog_set_pointer };
 #include "compat/include/wow_dialog_creation_binding.h"
 static const wow_dialog_creation_provider dialog_creation_provider = { InternalCreateDialog, wow_original_DialogBoxIndirectParamAorW };
 #include "compat/include/wow_default_message_bindings.h"
@@ -86,8 +85,6 @@ int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
     if (reason == 1 && !wow_window_access_bind(&window_access_provider)) return 0;
     if (reason == 1 && !wow_task_lifecycle_bind(&task_lifecycle_provider)) return 0;
     if (reason == 1 && !wow_class_client_bind(&class_client_provider)) return 0;
-    if (reason == 1) wow_prepare_button_images();
-    if (reason == 1 && !wow_button_bind(wow_original_button_data, FreeLookasideEntry)) return 0;
     if (reason == 1 && !wow_native_text_bind(wow_original_text_capture)) return 0;
     if (reason == 1 && !wow_profile_bind(FastGetProfileIntW)) return 0;
     if (reason == 1 && !wow_bitmap_bind_provider(WOWLoadBitmapA)) return 0;

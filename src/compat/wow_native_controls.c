@@ -23,7 +23,6 @@ typedef UINT (WINAPI *system_timer_fn)(HWND, UINT, DWORD);
 typedef BOOL (WINAPI *kill_system_timer_fn)(HWND, UINT);
 typedef DWORD (WINAPI *get_cpd_fn)(HWND, DWORD, DWORD);
 typedef VOID (WINAPI *window_state_fn)(HWND, UINT);
-typedef VOID (WINAPI *alter_window_style_fn)(HWND, DWORD, DWORD);
 typedef BOOL (WINAPI *fill_window_fn)(HWND, HWND, HDC, HBRUSH);
 typedef HBRUSH (WINAPI *control_color_fn)(HWND, HWND, HDC, UINT);
 typedef BOOL (WINAPI *def_set_text_fn)(HWND, const wow_native_text_descriptor *);
@@ -47,7 +46,6 @@ typedef struct edit_native_exports {
     get_cpd_fn get_cpd;
     window_state_fn set_window_state;
     window_state_fn clear_window_state;
-    alter_window_style_fn alter_window_style;
     fill_window_fn fill_window;
     control_color_fn control_color;
     def_set_text_fn def_set_text;
@@ -94,8 +92,6 @@ static BOOL CALLBACK resolve_exports(PINIT_ONCE once, PVOID parameter,
         "NtUserSetWindowState");
     candidate.clear_window_state = (window_state_fn)GetProcAddress(user,
         "NtUserClearWindowState");
-    candidate.alter_window_style = (alter_window_style_fn)GetProcAddress(user,
-        "NtUserAlterWindowStyle");
     candidate.fill_window = (fill_window_fn)GetProcAddress(user, "NtUserFillWindow");
     candidate.control_color = (control_color_fn)GetProcAddress(user, "NtUserGetControlColor");
     candidate.def_set_text = (def_set_text_fn)GetProcAddress(user, "NtUserDefSetText");
@@ -115,7 +111,6 @@ static BOOL CALLBACK resolve_exports(PINIT_ONCE once, PVOID parameter,
     if (!candidate.get_cpd) OutputDebugStringA("WOW native service unavailable: NtUserGetCPD\n");
     if (!candidate.set_window_state) OutputDebugStringA("WOW native service unavailable: NtUserSetWindowState\n");
     if (!candidate.clear_window_state) OutputDebugStringA("WOW native service unavailable: NtUserClearWindowState\n");
-    if (!candidate.alter_window_style) OutputDebugStringA("WOW native service unavailable: NtUserAlterWindowStyle\n");
     if (!candidate.fill_window) OutputDebugStringA("WOW native service unavailable: NtUserFillWindow\n");
     if (!candidate.control_color) OutputDebugStringA("WOW native service unavailable: NtUserGetControlColor\n");
     if (!candidate.def_set_text) OutputDebugStringA("WOW native service unavailable: NtUserDefSetText\n");
@@ -161,7 +156,6 @@ BOOL WINAPI wow_control_native_ready(wow_control_native_service service)
     case WOW_CONTROL_GET_CPD: available = exports.get_cpd != NULL; break;
     case WOW_CONTROL_SET_WINDOW_STATE: available = exports.set_window_state != NULL; break;
     case WOW_CONTROL_CLEAR_WINDOW_STATE: available = exports.clear_window_state != NULL; break;
-    case WOW_CONTROL_ALTER_WINDOW_STYLE: available = exports.alter_window_style != NULL; break;
     case WOW_CONTROL_FILL_WINDOW: available = exports.fill_window != NULL; break;
     case WOW_CONTROL_CONTROL_COLOR: available = exports.control_color != NULL; break;
     default: available = exports.def_set_text != NULL; break;
@@ -256,14 +250,6 @@ VOID WINAPI wow_edit_native_NtUserClearWindowState(HWND window, UINT flags)
     if (!wow_control_native_ready(WOW_CONTROL_CLEAR_WINDOW_STATE))
         wow_user_native_call_failed("NtUserClearWindowState", GetLastError());
     exports.clear_window_state(window, flags);
-}
-
-VOID WINAPI wow_edit_native_NtUserAlterWindowStyle(HWND window, DWORD mask,
-    DWORD flags)
-{
-    if (!wow_control_native_ready(WOW_CONTROL_ALTER_WINDOW_STYLE))
-        wow_user_native_call_failed("NtUserAlterWindowStyle", GetLastError());
-    exports.alter_window_style(window, mask, flags);
 }
 
 BOOL WINAPI wow_edit_native_NtUserFillWindow(HWND brush_window, HWND paint_window,

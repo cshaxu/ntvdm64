@@ -69,12 +69,6 @@ static HLOCAL WINAPI local_free(HLOCAL value){release(value);return NULL;}
 #endif
 static void getrect16(DWORD vp,LPRECT output){(void)vp;(void)output;}
 static void putrect16(DWORD vp,LPRECT output){(void)vp;(void)output;}
-typedef struct {BOOL fUseTabStops;INT *iTabPixelPositions;INT cxChar;} LBIV,*PLBIV;
-static BOOL fail_free;
-static BOOL user_free(void *value){unsigned before=failures;if(fail_free)return FALSE;release(value);return before==failures;}
-#define UserLocalAlloc(flags,bytes) allocate(bytes)
-#define UserLocalFree user_free
-#define RIPERR0(a,b,c) ((void)0)
 #include "reverse_exact.h"
 static void check(BOOL value,const char *name){if(!value){++failures;printf("FAIL %s\n",name);}}
 static void reset(void){allocations=releases=bad_copy=live=native_calls=0;memset(heap,0,sizeof(heap));}
@@ -129,19 +123,16 @@ int main(void){
   }
  }
  {
-  LBIV list={TRUE,NULL,8};INT stops[2]={4,8};unsigned before;
-  reset();fail_allocate=FALSE;fail_free=FALSE;++scenarios;
-  check(LBSetTabStops(&list,2,stops),"native tabs normal allocation");
-  check(list.iTabPixelPositions && list.iTabPixelPositions[0]==2 && list.iTabPixelPositions[1]==8 && list.iTabPixelPositions[2]==16,"native tab conversion exact");
-  check(LBSetTabStops(&list,0,NULL) && !list.iTabPixelPositions && !live && releases==1,"LIST_TABS_RESET_CLEARS_OWNERSHIP");
-  before=failures;DestroyTabs(&list);check(failures==before && releases==1,"reset then original destruction releases once");
-  before=releases;check(LBSetTabStops(&list,0,NULL) && releases==before,"repeat reset acquires/releases nothing");
-  reset();check(LBSetTabStops(&list,2,stops),"native tabs reacquire");fail_free=TRUE;++scenarios;
-  /* XP clears the caller slot without interpreting HeapFree failure. */
-  check(LBSetTabStops(&list,0,NULL) && !list.iTabPixelPositions && live==1 && !releases,"LIST_TABS_RESET_CLEARS_SLOT_ON_FREE_FAILURE");
-  fail_free=FALSE;if(list.iTabPixelPositions)user_free(list.iTabPixelPositions);else if(live)user_free(heap);
-  reset();fail_allocate=TRUE;list.iTabPixelPositions=NULL;++scenarios;
-  check(!LBSetTabStops(&list,2,stops) && !list.iTabPixelPositions && !live,"native tabs allocation failure unchanged");
+  INT stops[2]={4,8};
+  HWND list=CreateWindowA("LISTBOX","",WS_POPUP|LBS_USETABSTOPS,0,0,80,40,NULL,NULL,NULL,NULL);
+  ++scenarios;
+  check(list && SendMessageA(list,LB_SETTABSTOPS,2,(LPARAM)stops),"native list tab stops");
+  ++scenarios;
+  check(SendMessageA(list,LB_SETTABSTOPS,0,0) &&
+        SendMessageA(list,LB_SETTABSTOPS,0,0),"native tab repeated reset");
+  ++scenarios;
+  check(SendMessageA(list,LB_SETTABSTOPS,2,(LPARAM)stops) &&
+        DestroyWindow(list) && !IsWindow(list),"native tab reacquire and destroy");
  }
  printf("REVERSE_CONSTRUCTION failures=%u scenarios=%u buffer=%u record=%u\n",failures,scenarios,(unsigned)sizeof(value.MsgBuffer),(unsigned)sizeof(value));
  return failures ? 1 : 0;

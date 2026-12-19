@@ -127,7 +127,7 @@ static void check_edit_context(void)
             !memcmp(&button.screen_rect, &full.screen_rect, sizeof(RECT)) &&
             !memcmp(&button.tmSysFont, &full.tmSysFont, sizeof(TEXTMETRICW)) &&
             button.cxSysFontChar == full.cxSysFontChar && button.cySysFontChar == full.cySysFontChar);
-        CHECK(!button.dtCaretBlink && !button.dtLBSearch && !button.PUSIFlags &&
+        CHECK(!button.dtScroll && !button.PUSIFlags &&
             !button.ucWheelScrollLines && !button.wMaxLeftOverlapChars && !button.wMaxRightOverlapChars);
         if (GetEnvironmentVariableW(L"WOW_CAPTURE_BENCH", NULL, 0)) {
             QueryPerformanceFrequency(&frequency);
@@ -145,9 +145,7 @@ static void check_edit_context(void)
     SetLastError(0x7319);
     CHECK(wow_edit_capture_context(&context));
     CHECK(GetLastError() == 0x7319 && wow_edit_current == outer);
-    CHECK(context.dtLBSearch == GetDoubleClickTime() * 4);
-    CHECK(context.dtScroll == context.dtLBSearch / 5);
-    CHECK(context.dtCaretBlink == GetCaretBlinkTime());
+    CHECK(context.dtScroll == GetDoubleClickTime() * 4 / 5);
     CHECK(SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0, &lines, 0) &&
         context.ucWheelScrollLines == lines);
     dc = CreateICW(L"DISPLAY", NULL, NULL, NULL);

@@ -32,13 +32,9 @@ set(message_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clmsg.
 control_slice(callproc "${message_client}" "ULONG_PTR GetCPD(" "" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/callproc-original.c"
   CONTENT "#include \"${NTVDM_REPO}/test/integration/wow-controls/dialog-getset/precomp.h\"\n#line ${callproc_line} \"${message_client}\"\n${callproc}" @ONLY)
-set(button "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/btnctl.c")
 control_slice(globals "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"
   "CRITICAL_SECTION gcsLookaside;" "HDC    ghdcBits2;" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/control-globals.c" CONTENT "#include <windows.h>\n#line ${globals_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c\"\n${globals}" @ONLY)
-control_slice(button_images "${button}" "/* Prepare button geometry once" "#pragma hdrstop" FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/button-images.c"
-  CONTENT "#include \"wow_button_resources.h\"\n#include \"wow_user_client_view_layout.h\"\n#line ${button_images_line} \"${button}\"\n${button_images}" @ONLY)
 set(dialog "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr.c")
 set(keyboard "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/keyboard-message-table.c"
@@ -74,7 +70,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-finalization-layout.c"
 
 # XP moved PSMTextOut and its default implementation to the client owner.
 control_slice(text_lpk_defaults "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"
-  "FPLPKTABBEDTEXTOUT fpLpkTabbedTextOut" "/*\n * These are the resource call procedure addresses." FALSE)
+  "FPLPKPSMTEXTOUT fpLpkPSMTextOut" "/*\n * These are the resource call procedure addresses." FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/text-lpk-defaults.c"
   CONTENT "#include \"control-drawing/precomp.h\"\n#line ${text_lpk_defaults_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c\"\n${text_lpk_defaults}" @ONLY)
 control_slice(mnemonic_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/drawtext.c"

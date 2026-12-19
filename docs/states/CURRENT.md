@@ -2,28 +2,17 @@
 
 ## Current Work
 
-**Active: M0 T501 S10** — WOW drawing and host reuse.
+**No active M/T/S packet.** T501 S10 is closed.
+T501 remains open.
 
-## Active Packet
+## S10 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T501 S10, Ordinary. |
-| Admission And Approval | Owner approved P7-P11 within S10. |
-| Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Remove dead code, use Windows and Compat. |
-| Objective | Prune probes, images, Button/RAP, controls, headers. |
-| Non-goals | No guest edits or parallel providers. |
-| Reference Baseline | 6f1dd3d37, t501s10p6b. |
-| Files And ABI Surface | WOW32, VDMREDIR, C1, Compat and fixtures. |
-| Applicable Rules | T501 limits and repository rules. |
-| Verification | P8 t501s10p8d Large 41/41. P9-P11 open. |
-| Expected Markers | [P1-P6 and host re-audit](../etc/evidence/t501-s10.md). |
-| Asset Needs | Existing S10 outputs. |
-| Reporting Requirements | XP differences and physical sizes. |
-| Stop Conditions | Regression or T501 adaptation limit. |
-| Exit Criteria | All candidates disposed, layer-aware Large. |
-| Similar-Issue Sweep | Both CPUs, generated and test-only consumers. |
+Owner approved P9-P11 delivery and closure. [S10 evidence](../etc/evidence/t501-s10.md).
+Large t501s10p11c from B passed 42/42 gates and 829 unit runs, including
+both CPU profiles. Both host sets and five manifests verified.
+C1 170/989, 247 files, 128943 lines, 4087665 bytes. C2 unchanged.
+USER32 owns Button, ComboBox and ListBox. Keep standalone Win16 Edit
+memory and callback semantics. S11 has not been admitted.
 
 ## S9 Closure Record
 

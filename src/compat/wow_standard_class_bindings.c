@@ -53,7 +53,7 @@ BOOL WINAPI wow_standard_classes_bind_cleanup(wow_cleanup_context *context)
     }
     shared.apfnClientA.pfnDefWindowProc = (PROC)DefWindowProcA;
     shared.apfnClientW.pfnDefWindowProc = (PROC)DefWindowProcW;
-    shared.apfnClientW.pfnButtonWndProc = (PROC)wow_control_client_procedure(provider->fnids[2], TRUE);
+    shared.apfnClientW.pfnButtonWndProc = restore;
     shared.apfnClientW.pfnStaticWndProc = restore;
     shared.apfnClientW.pfnListBoxWndProc = (PROC)wow_control_client_procedure(provider->fnids[5], TRUE);
     shared.apfnClientW.pfnComboBoxWndProc = (PROC)wow_control_client_procedure(provider->fnids[3], TRUE);

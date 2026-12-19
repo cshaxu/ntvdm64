@@ -579,21 +579,13 @@ DoKeyStuff:
              * #4358.
              */
             if (code & (DLGC_UNDEFPUSHBUTTON | DLGC_DEFPUSHBUTTON)) {
-                PBUTN pbutn;
                 BOOL fIsNTButton = IS_BUTTON(pwnd2);
-                wow_button_scope buttonScope;
-                if (fIsNTButton) wow_button_scope_enter(&buttonScope, pwnd2);
+                if (fIsNTButton) wow_button_focus_guard(hwnd2, TRUE);
                 __try {
-                if (fIsNTButton) {
-                    pbutn = ((PBUTNWND)pwnd2)->pbutn;
-                    BUTTONSTATE(pbutn) |= BST_DONTCLICK;
-                }
-                DlgSetFocus(hwnd2);
+                    DlgSetFocus(hwnd2);
                 } __finally {
-                    if (fIsNTButton) {
-                        BUTTONSTATE(pbutn) &= ~BST_DONTCLICK;
-                        wow_button_scope_leave(&buttonScope);
-                    }
+                    if (fIsNTButton && !TestWF(pwnd2, WFDESTROYED) && !(pwnd2->fnid & FNID_STATUS_BITS))
+                        wow_button_focus_guard(hwnd2, FALSE);
                 }
                 xxxCheckDefPushButton(pwndDlg, lpMsg->hwnd, hwnd2);
             } else if (code & DLGC_RADIOBUTTON) {

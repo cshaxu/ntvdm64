@@ -4197,8 +4197,7 @@ BOOL WINAPI wow_original_finalize_control(HWND window)
     const wow_control_entry_provider *provider;
     if (!state) return FALSE;
     fnid = GETFNID(state);
-    if (fnid != FNID_EDIT && fnid != FNID_COMBOBOX && fnid != FNID_LISTBOX &&
-            fnid != FNID_BUTTON) {
+    if (fnid != FNID_EDIT) {
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;
     }
@@ -4209,10 +4208,7 @@ BOOL WINAPI wow_original_finalize_control(HWND window)
     }
     if (!wow_window_client_prepare_graph(window)) return FALSE;
     provider = wow_control_original_provider();
-    if (fnid == FNID_EDIT) (void)provider->edit_w(window, 0x0070, 0, 0);
-    else if (fnid == FNID_COMBOBOX) (void)provider->combo_w(window, 0x0070, 0, 0);
-    else if (fnid == FNID_LISTBOX) (void)provider->list_w(window, 0x0070, 0, 0);
-    else (void)wow_button_invoke(window, 0x0070, 0, 0, provider->button_w);
+    (void)provider->edit_w(window, 0x0070, 0, 0);
     if (!(state->fnid & FNID_CLEANEDUP_BIT)) {
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;

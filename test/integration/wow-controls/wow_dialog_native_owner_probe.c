@@ -45,8 +45,6 @@ void fixture_check(BOOL condition, int line)
 { if (!condition) { ++failures; printf("FAIL original line=%d\n", line); } }
 DWORD fixture_control_size(WORD fnid)
 { (void)fnid; CHECK(FALSE); return 0; }
-DWORD WINAPI xxxSetWindowData(PWND w, int index, DWORD value, BOOL ansi)
-{ (void)w; (void)index; (void)value; (void)ansi; CHECK(FALSE); return 0; }
 LONG WINAPI wow_window_client_set_window_long(HWND w, int index, LONG value, BOOL ansi)
 { PWND state = wow_window_client_validate_hwnd(w); return state ? (LONG)xxxSetWindowLong(state, index, value, ansi) : 0; }
 static LONG_PTR read_a(HWND w, int index)

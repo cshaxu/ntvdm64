@@ -2,6 +2,13 @@
 
 ## Current subset
 
+T501 S10 P9-P11 use USER32 for Button, ComboBox, ComboLBox, ListBox,
+dialog directory APIs, tabbed text and DrawState. Removed the unused
+private control layouts, probing macros, RAP headers and public text
+wrappers. Win16 Edit still needs guest-backed memory and callbacks.
+WU32DrawTextEx still reaches the XP DrawTextExA worker. Historical
+inventories below describe earlier deliveries.
+
 T501 S10 retires the test-only XP executive probe and its fixture.
 Historical OPENNT-HOST-061 and OPENNT-HOST-144 no longer describe a
 production owner. In ntuser/client/clres.c the unreferenced module and
@@ -3128,3 +3135,11 @@ Restore byte-exact XP public/sdk/inc/ntkeapi.h, blob
 cb5ab0a2b3aa251d5b52d8f4f4100e5b79e2f005 from pinned SP1
 a2f6d7c93aa4f11efc51147566d5961c59a8ef89. Remove duplicate B declarations;
 no kernel algorithm imported. [Evidence](../../docs/etc/evidence/t485-s26/nt-header.md).
+
+### T501 S10 P9 local RAP conversion
+
+The selected XactSrv handlers still invoke Windows NetAPI and own status,
+enumeration, packing and cleanup. The private net rap.h retains the three
+required entry declarations. Remove the general ds/netapi/rap interpreter
+and its now unused Netlib time helpers. The selected x86 layouts are
+translated by [Compat](../compat/local_rap.c). No remote transport changes.

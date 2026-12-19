@@ -606,101 +606,6 @@ static void verify_counted_dialog_creation(void)
     fixture_creation_thread.dwCompatFlags = saved_compat;
 }
 
-static unsigned control_version_calls;
-static HANDLE control_version_module;
-static BOOL control_version_raise;
-static DWORD WINAPI control_module_version(HANDLE module)
-{
-    CHECK(module == control_version_module);
-    ++control_version_calls;
-    if (control_version_raise)
-        RaiseException(0xe0424473u, 0, 0, NULL);
-    return 0x1234030a;
-}
-
-static void verify_control_creation_inputs(void)
-{
-    wow_user_runtime_thread *runtime = wow_user_runtime_current();
-    wow_class_client_context client = {0}, *previous;
-    unsigned i;
-    CHECK(runtime != NULL);
-    if (!runtime) return;
-    previous = runtime->classes;
-    client.classes = &context;
-    client.thread = &fixture_creation_thread;
-    client.get_version = control_module_version;
-    runtime->classes = &client;
-    __try {
-        control_version_calls = 0;
-        control_version_module = instance;
-        control_version_raise = FALSE;
-        for (i = 0; i != 2; ++i) {
-            HWND window = wow_control_create_window_ex(0, MAKEINTATOM(atom),
-                NULL, WS_OVERLAPPEDWINDOW, 0, 0, 32, 32, NULL, NULL,
-                instance, (LPVOID)0x12345678, i ? CW_FLAGS_ANSI : 0);
-            wow_window_words_binding *borrow;
-            wow_window_creation_facts facts = {0};
-            CHECK(window != NULL);
-            CHECK(control_version_calls == i + 1);
-            if (!window) continue;
-            verify_creation_encoding(window, i != 0);
-            borrow = wow_window_words_acquire(window);
-            CHECK(borrow != NULL);
-            if (borrow) {
-                WW *words = wow_window_words_value(borrow);
-                CHECK(wow_window_words_creation_facts(borrow, &facts));
-                CHECK(facts.module_version == 0x030a);
-                CHECK(words->hMod16 == 0 && words->hModule == instance);
-                CHECK(DestroyWindow(window));
-                CHECK(wow_window_words_cleanup_value(borrow)->thread == NULL);
-                wow_window_words_release(borrow);
-            } else CHECK(DestroyWindow(window));
-        }
-        /* Query-only fault boundary: a null module must resolve to the
-         * current executable before any native creation/enrollment. The
-         * fixture class uses a synthetic module, so this does not claim
-         * native null-module class resolution or creation acceptance. */
-        control_version_module = GetModuleHandleW(NULL);
-        control_version_raise = TRUE;
-        {
-            BOOL caught = FALSE;
-            __try {
-                (void)wow_control_create_window_ex(0, MAKEINTATOM(atom), NULL,
-                    0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, 0);
-            } __except (GetExceptionCode() == 0xe0424473u ?
-                    EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
-                caught = TRUE;
-            }
-            CHECK(caught);
-            CHECK(control_version_calls == 3);
-            CHECK(wow_user_runtime_current() == runtime);
-            CHECK(runtime->classes == &client);
-        }
-        control_version_raise = FALSE;
-        control_version_module = instance;
-        CHECK(!wow_control_create_window_ex(WS_EX_MDICHILD, MAKEINTATOM(atom),
-            NULL, 0, 0, 0, 0, 0, NULL, NULL, instance, NULL, 0));
-        CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-        CHECK(!wow_control_create_window_ex(0, MAKEINTATOM(atom), TEXT("title"),
-            0, 0, 0, 0, 0, NULL, NULL, instance, NULL, 0));
-        CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-        CHECK(!wow_control_create_window_ex(0, TEXT("S40_NATIVE_CREATE_BINDING"),
-            NULL, 0, 0, 0, 0, 0, NULL, NULL, instance, NULL, 0));
-        CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-        CHECK(!wow_control_create_window_ex(0, MAKEINTATOM(atom), NULL,
-            0, 0, 0, 0, 0, NULL, NULL, instance, NULL, ~CW_FLAGS_ANSI));
-        CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-        client.get_version = NULL;
-        CHECK(!wow_control_create_window_ex(0, MAKEINTATOM(atom), NULL,
-            0, 0, 0, 0, 0, NULL, NULL, instance, NULL, 0));
-        CHECK(GetLastError() == ERROR_INVALID_STATE);
-        CHECK(control_version_calls == 3);
-    } __finally {
-        control_version_raise = FALSE;
-        runtime->classes = previous;
-    }
-}
-
 static void verify_dialog_enrollment_target(void)
 {
     WNDCLASSEXA native = {sizeof(native)};
@@ -1098,7 +1003,6 @@ int __cdecl main(void)
 #endif
     verify_mdi_creation();
     verify_counted_dialog_creation();
-    verify_control_creation_inputs();
     verify_dialog_enrollment_target();
     verify_sampled_generation_reuse();
     verify_class_token_identity();

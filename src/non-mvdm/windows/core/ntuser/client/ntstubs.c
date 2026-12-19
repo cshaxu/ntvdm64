@@ -178,32 +178,6 @@ LONG_PTR _SetWindowLongPtr(
 
     BEGINCALL()
 
-    /*
-     * If this is a listbox window and the listbox structure has
-     * already been initialized, don't allow the app to override the
-     * owner draw styles. We need to do this since Windows only
-     * used the styles in creating the structure, but we also use
-     * them to determine if strings need to be thunked.
-     *
-     */
-
-    if (nIndex == GWL_STYLE &&
-        GETFNID(pwnd) == FNID_LISTBOX &&
-        ((PLBWND)pwnd)->pLBIV != NULL &&
-        (!TestWindowProcess(pwnd) || ((PLBWND)pwnd)->pLBIV->fInitialized)) {
-
-
-        dwNewLong &= ~(LBS_OWNERDRAWFIXED |
-                       LBS_OWNERDRAWVARIABLE |
-                       LBS_HASSTRINGS);
-
-        dwNewLong |= pwnd->style & (LBS_OWNERDRAWFIXED |
-                                    LBS_OWNERDRAWVARIABLE |
-                                    LBS_HASSTRINGS);
-
-    }
-
-
         retval = (ULONG_PTR)NtUserSetWindowLongPtr(
                 hwnd,
                 nIndex,

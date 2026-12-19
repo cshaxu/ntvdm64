@@ -17,7 +17,6 @@ extern COLORREF drawing_colors[COLOR_MAX];
 #define SYSHBR(index) ahbrSystem[COLOR_##index]
 #define UserSetBkColor SetBkColor
 #define UserSetTextColor SetTextColor
-VOID WINAPI DrawPushButton(HDC, LPRECT, UINT, UINT);
 #undef SYSMETRTL
 #define SYSMETRTL(index) drawing_fixture_##index
 #undef SYSRGBRTL

@@ -59,7 +59,7 @@ static BOOL recovered_control_procedure(DWORD procedure)
     const wow_control_entry_provider *provider = wow_control_original_provider();
     const WORD controls[] = {
         provider->edit_fnid, provider->combo_fnid, provider->list_fnid,
-        provider->combo_list_fnid, provider->button_fnid
+        provider->combo_list_fnid
     };
     unsigned i;
     for (i = 0; i < ARRAYSIZE(controls); ++i)
@@ -141,6 +141,10 @@ static BOOL enroll_created_window(HWND window, const CREATESTRUCTA *request,
     }
     wow_window_words_begin_creation(*borrow, request->hMenu);
     if (!wow_window_words_publish_owner(window, *borrow, thread)) goto failed;
+    /* Native controls can be subclassed without ever calling the WOW thunk.
+     * Remember the attached class owner for PatchThreadWindows. */
+    if (native && *installed && !target.wow_encoded)
+        wow_window_note_native_procedure(window, (WNDPROC)GetClassLongA(window, GCL_WNDPROC), FALSE);
     if (*installed && GetWindowLongA(window, GWL_WNDPROC) != (LONG)*installed) {
         SetLastError(ERROR_SUCCESS);
         *previous = (WNDPROC)SetWindowLongA(window, GWL_WNDPROC,
@@ -567,6 +571,8 @@ static HWND create_bound(wow_task_order_thread *thread,
     else (void)wow_class_words_target(scope.class_words, &scope.target_snapshot);
     scope.target = (target || scope.target_snapshot.procedure) ? &scope.target_snapshot : NULL;
     if (recovered_control_procedure(scope.target_snapshot.procedure) ||
+            (wow_class_words_native_registration(scope.class_words) &&
+             wow_class_words_entry(scope.class_words)->fnid == wow_control_original_provider()->button_fnid) ||
             captured_module_version) {
         wow_user_runtime_thread *runtime = wow_user_runtime_current();
         wow_class_lookup_entry *entry = wow_class_words_entry(scope.class_words);
@@ -771,41 +777,6 @@ HWND WINAPI wow_user_create_window_ex(DWORD ex_style, LPCTSTR class_name,
     result = create_bound(binding->thread, atom, &request, words,
         NULL, FALSE, &module_version, NULL, FALSE);
     return result;
-}
-
-HWND WINAPI wow_control_create_window_ex(DWORD ex_style, LPCTSTR class_name,
-    LPCTSTR title, DWORD style, int x, int y, int width, int height,
-    HWND parent, HMENU menu, HANDLE instance, LPVOID parameter, DWORD flags)
-{
-    wow_user_runtime_thread *binding = wow_user_runtime_current();
-    DWORD version;
-    /* ADAPTER-WOW-067: original comboini.c owns the child creation policy.
-     * Its finite _CreateWindowEx shape needs no string conversion, WOW-word
-     * capture, legacy-style rewrite or MDI preparation from ntstubs.c.
-     * Reject new caller shapes, rather than silently skip those policies. */
-    if (!class_name || HIWORD((ULONG_PTR)class_name) || title ||
-            (flags & ~wow_window_access_current()->layout()->ansi_creation_flag) ||
-            (ex_style & ~(WS_EX_TOOLWINDOW | WS_EX_CLIENTEDGE | WS_EX_RIGHT |
-                WS_EX_RTLREADING | WS_EX_LEFTSCROLLBAR))) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return NULL;
-    }
-    if (!binding || !binding->thread || !binding->classes ||
-            !binding->classes->get_version) {
-        SetLastError(ERROR_INVALID_STATE);
-        return NULL;
-    }
-    /* Original ntstubs.c truncates GETEXPWINVER(hModule) to WORD before
-     * NtUserCreateWindowEx. Query once, before native creation can callback;
-     * never infer the version/creator encoding from parent or class state. */
-    /* Preserve usercli.h GETEXPWINVER's null-module substitution as well
-     * as its WORD result; this is a creator input, not a parent snapshot. */
-    version = (DWORD)(WORD)binding->classes->get_version(instance ? instance :
-        GetModuleHandleW(NULL));
-    if (flags & wow_window_access_current()->layout()->ansi_creation_flag) ex_style |= wow_window_access_current()->layout()->ansi_creator_style;
-    return wow_user_create_dialog_window_ex(ex_style,
-        (struct _LARGE_STRING *)class_name, NULL, style, x, y, width, height,
-        parent, menu, instance, parameter, version);
 }
 
 HWND WINAPI wow_user_create_dialog_window_ex(DWORD ex_style,

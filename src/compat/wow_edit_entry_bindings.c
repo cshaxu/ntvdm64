@@ -4,7 +4,7 @@
 #include "wow_edit_entry_bindings.h"
 #include "wow_window_access_provider.h"
 #include "wow_edit_native_bindings.h"
-#include "wow_edit_drawing_bindings.h"
+#include "wow_control_brushes.h"
 #include "wow_edit_lookaside_provider.h"
 #include "wow_user_registered_callbacks.h"
 #include "wow_user_task_lifecycle.h"
@@ -12,12 +12,10 @@
 #include "wow_task_profile_bindings.h"
 #include "wow_default_message_bindings.h"
 #include "wow_default_window_bindings.h"
-#include "wow_button_lifetime.h"
-#include "wow_standard_class_bindings.h"
 
 __declspec(thread) wow_edit_context *wow_edit_current;
 
-static BOOL capture_context(wow_edit_context *context, BOOL button)
+static BOOL capture_context(wow_edit_context *context, BOOL drawing_only)
 {
     DWORD error = GetLastError();
     wow_edit_context value = {0};
@@ -25,7 +23,6 @@ static BOOL capture_context(wow_edit_context *context, BOOL button)
     HGDIOBJ previous;
     BOOL measured = FALSE;
     int planes, bits;
-    BOOL combo_animation, list_smooth_scroll, ui_effects;
     if (!context) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     /* Original clinit.c initializes rcScreen from a DISPLAY IC, not work
      * area or SM_CXSCREEN. Both combo placement and dialog clipping consume
@@ -42,28 +39,14 @@ static BOOL capture_context(wow_edit_context *context, BOOL button)
         SetLastError(ERROR_INVALID_DATA); return FALSE;
     }
     value.screen.BitCount = (UINT)planes * (UINT)bits;
-    /* Button's original body and drawing callees consume display/font/class
+    /* Dialog drawing callees consume display/font/class
      * inputs, not EDIT overlap or list/combo timing/animation preferences.
      * Each reentrant control entry captures its own required inputs. */
-    if (!button) {
+    if (!drawing_only) {
         if (!SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0,
                 &value.ucWheelScrollLines, 0)) return FALSE;
-        /* Original sysmet.c derives dtScroll from dtLBSearch=4*dtDblClk.
-         * Do not substitute the unrelated menu delay or a fixed timer period. */
-        value.dtLBSearch = GetDoubleClickTime() * 4;
-        value.dtScroll = value.dtLBSearch / 5;
-        /* Original NtUserGetCaretBlinkTime returns the same preference read by
-         * the list's add-selection timer. Preserve the native value, including
-         * INFINITE; do not invent a fixed blink interval or alter system policy. */
-        if (!SystemParametersInfoW(SPI_GETCOMBOBOXANIMATION, 0, &combo_animation, 0) ||
-                !SystemParametersInfoW(SPI_GETLISTBOXSMOOTHSCROLLING, 0, &list_smooth_scroll, 0) ||
-                !SystemParametersInfoW(SPI_GETUIEFFECTS, 0, &ui_effects, 0)) return FALSE;
-        /* XP user.h PUSIF_COMBOBOXANIMATION / LISTBOXSMOOTHSCROLLING / UIEFFECTS. */
-        value.PUSIFlags = (combo_animation ? 0x00000004u : 0) |
-            (list_smooth_scroll ? 0x00000008u : 0) | (ui_effects ? 0x80000000u : 0);
+        value.dtScroll = GetDoubleClickTime() * 4 / 5;
         if (!SystemParametersInfoW(SPI_GETCARETWIDTH, 0, &value.uCaretWidth, 0)) return FALSE;
-        value.dtCaretBlink = GetCaretBlinkTime();
-        if (!value.dtCaretBlink) return FALSE;
         value.wMaxLeftOverlapChars = (int)wow_profile_int(4, L"LeftOverlapChars", 3);
         value.wMaxRightOverlapChars = (int)wow_profile_int(4, L"RightOverlapChars", 3);
     }
@@ -128,18 +111,6 @@ C_ASSERT(sizeof(LPARAM) == sizeof(LONG));
  * application message or a substitute for WM_NCDESTROY. */
 #define WOW_EDIT_WM_FINALDESTROY 0x0070
 
-static LRESULT CALLBACK list_caret_entry(HWND, UINT, WPARAM, LPARAM);
-
-/* Called only inside edit_entry's exact-WND/task/borrow scope. The inner
- * resource/private-state scope must unwind before those outer owners. */
-static LRESULT CALLBACK button_bodyA(HWND window, UINT message, WPARAM wp, LPARAM lp)
-{
-    return wow_button_invoke(window, message, wp, lp, wow_control_original_provider()->button_a);
-}
-static LRESULT CALLBACK button_bodyW(HWND window, UINT message, WPARAM wp, LPARAM lp)
-{
-    return wow_button_invoke(window, message, wp, lp, wow_control_original_provider()->button_w);
-}
 
 static LRESULT edit_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
     WNDPROC procedure, BOOL finalize)
@@ -152,7 +123,6 @@ static LRESULT edit_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
     wow_task_callback_scope task_scope;
     wow_user_borrow_scope borrow_scope;
     wow_edit_context context, *previous_context = wow_edit_current;
-    wow_default_context geometry_context, *previous_geometry = wow_default_current;
     BOOL cleanup;
     BOOL needs_context = !finalize && message != WM_NCDESTROY &&
         message != WOW_EDIT_WM_FINALDESTROY;
@@ -178,24 +148,7 @@ static LRESULT edit_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
             SetLastError(ERROR_INVALID_STATE);
             return 0;
         }
-        if (procedure == button_bodyA || procedure == button_bodyW) {
-            if (!wow_control_capture_drawing_context(&context)) return 0;
-        } else if (!wow_edit_capture_context(&context)) return 0;
-        /* Original lboxrare.c:xxxLBSize calls GetWindowBorders directly,
-         * not through DefWindowProcWorker. Its gclBorder must therefore be
-         * available for the whole original control invocation, including
-         * resize reentry. Capture before exposing either TLS snapshot. */
-        if (!wow_default_capture_context(&geometry_context, WM_NCHITTEST)) return 0;
-        /* Original comboini.c consumes process-initialized class atoms.
-         * Reuse the owner already populated before task admission, not
-         * class names, HWND inference or a second registration table. */
-        if (!wow_standard_classes_copy_client_atoms(&lifecycle->cleanup_shared,
-                context.atomSysClass, ARRAYSIZE(context.atomSysClass))) return 0;
-        if (!context.atomSysClass[control_provider->edit_class_index] ||
-                !context.atomSysClass[control_provider->combo_list_class_index]) {
-            SetLastError(ERROR_INVALID_STATE);
-            return 0;
-        }
+        if (!wow_edit_capture_context(&context)) return 0;
     }
     words = wow_window_words_acquire(window);
     if (!words) return 0;
@@ -229,12 +182,10 @@ static LRESULT edit_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
     __try {
         if (needs_context) {
             wow_edit_current = &context;
-            wow_default_current = &geometry_context;
         }
         SetLastError(entry_error);
         if (finalize) result = wow_control_finalize_window(window);
-        else if (procedure == list_caret_entry ? wow_window_client_refresh(window) :
-                wow_window_client_ensure_state(window)) {
+        else if (wow_window_client_ensure_state(window)) {
             if (wow_window_client_prepare_graph(window) &&
                     wow_user_borrow_set_callback(window)) {
                 SetLastError(entry_error);
@@ -244,7 +195,6 @@ static LRESULT edit_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
     } __finally {
         DWORD error = GetLastError();
         wow_edit_current = previous_context;
-        wow_default_current = previous_geometry;
         /* Release this entry's reference while its scopes are still live.
          * This is NOT terminal cleanup: the outer destruction owner must
          * complete original EDIT finalization before removing HWND identity.
@@ -269,64 +219,7 @@ LRESULT CALLBACK wow_edit_window_procW(HWND window, UINT message,
     return edit_entry(window, message, wp, lp, wow_control_original_provider()->edit_w, FALSE);
 }
 
-/* All three original collaboration controls require the same task, borrow,
- * input snapshot and finally-unwind owner. Do not bypass that boundary by
- * publishing the raw original WNDPROC in a class or cleanup record. */
-#define CONTROL_ENTRY(name, original) \
-    static LRESULT CALLBACK name(HWND window, UINT message, WPARAM wp, LPARAM lp) \
-    { return edit_entry(window, message, wp, lp, original, FALSE); }
-CONTROL_ENTRY(combo_entryA, wow_control_original_provider()->combo_a)
-CONTROL_ENTRY(combo_entryW, wow_control_original_provider()->combo_w)
-CONTROL_ENTRY(list_entryA, wow_control_original_provider()->list_a)
-CONTROL_ENTRY(list_entryW, wow_control_original_provider()->list_w)
-CONTROL_ENTRY(combo_list_entryA, wow_control_original_provider()->combo_list_a)
-CONTROL_ENTRY(combo_list_entryW, wow_control_original_provider()->combo_list_w)
-CONTROL_ENTRY(button_entryA, button_bodyA)
-CONTROL_ENTRY(button_entryW, button_bodyW)
-#undef CONTROL_ENTRY
-
-WNDPROC WINAPI wow_control_client_procedure(WORD fnid, BOOL unicode)
-{
-    const wow_control_entry_provider *provider = wow_control_original_provider();
-    if (fnid == provider->button_fnid) return unicode ? button_entryW : button_entryA;
-    if (fnid == provider->edit_fnid) return unicode ? wow_edit_window_procW : wow_edit_window_procA;
-    if (fnid == provider->combo_fnid) return unicode ? combo_entryW : combo_entryA;
-    if (fnid == provider->list_fnid) return unicode ? list_entryW : list_entryA;
-    if (fnid == provider->combo_list_fnid) return unicode ? combo_list_entryW : combo_list_entryA;
-    return NULL;
-}
-
 BOOL WINAPI wow_control_finalize_bound(HWND window)
 {
     return (BOOL)edit_entry(window, WOW_EDIT_WM_FINALDESTROY, 0, 0, NULL, TRUE);
-}
-
-static LRESULT CALLBACK list_caret_entry(HWND window, UINT message,
-    WPARAM id, LPARAM time)
-{
-    struct tagWND *state = wow_window_client_validate_hwnd(window);
-    /* A queued callback must not dereference a freed original LBIV after
-     * normal/final cleanup. Do not instantiate control state for a timer. */
-    if (!state || !wow_control_original_provider()->caret_ready(state)) return 0;
-    wow_control_original_provider()->caret(window, message, id, (DWORD)time);
-    return 0;
-}
-
-static VOID CALLBACK list_caret_timer(HWND window, UINT message,
-    UINT_PTR id, DWORD time)
-{
-    (void)edit_entry(window, message, id, (LPARAM)time, list_caret_entry, FALSE);
-}
-
-UINT_PTR WINAPI wow_control_set_timer(HWND window, UINT_PTR id, DWORD milliseconds,
-    TIMERPROC callback)
-{
-    /* ADAPTER-WOW-070: original ListBox timing and timer IDs are untouched.
-     * Its sole non-NULL callback enters the same scoped owner as its WNDPROC;
-     * no timer registry, guest timer or replacement blinking algorithm. */
-    if (!window || (callback && callback != wow_control_original_provider()->caret)) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return 0;
-    }
-    return SetTimer(window, id, milliseconds, callback ? list_caret_timer : NULL);
 }

@@ -1108,8 +1108,7 @@ BOOL WINAPI wow_window_words_terminal(HWND window, wow_window_words_binding *bin
         /* Original finalizers retain their own nested task/borrow scopes.
          * No acquired runtime/publication lock spans these callouts. The
          * outer task scope restores the native caller even if they raise. */
-        if ((finalize_fnid == wow_control_original_provider()->edit_fnid || finalize_fnid == wow_control_original_provider()->combo_fnid ||
-                finalize_fnid == wow_control_original_provider()->list_fnid || finalize_fnid == wow_control_original_provider()->button_fnid) &&
+        if (finalize_fnid == wow_control_original_provider()->edit_fnid &&
                 !wow_control_finalize_bound(window))
             wow_user_native_call_failed("finalize-original-control", GetLastError());
         if (finalize_fnid == wow_window_access_current()->layout()->dialog_fnid && !wow_dialog_finalize_bound(window))

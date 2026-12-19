@@ -20,8 +20,6 @@ struct wow_task_client_info;
 const struct wow_task_client_info *WINAPI wow_edit_client_info(void);
 VOID WINAPI wow_edit_set_window_state(HWND, UINT);
 VOID WINAPI wow_edit_clear_window_state(HWND, UINT);
-VOID WINAPI wow_edit_alter_window_style(HWND, DWORD, DWORD);
-VOID WINAPI wow_list_reset_double_click(void);
 struct tagWND;
 DWORD WINAPI wow_edit_window_thread_id(struct tagWND *);
 /* Required original registration input. An unsupported internal FNID is a
@@ -46,10 +44,7 @@ DWORD WINAPI wow_edit_control_extent(WORD);
 #define CBFNID wow_edit_control_extent
 #define GetClientInfo() wow_edit_client_info()
 #define FillWindow wow_edit_FillWindow
-#define _CreateWindowEx wow_control_create_window_ex
 #define SendMessageWorker wow_window_client_send_message
-/* ComboBoxWndProcWorker remains the original direct collaboration call.
- * EDIT and ComboBox must be selected together with the same retained WND. */
 /* Complete NtUser leaf family reached by the seven original EDIT units.
  * Pure DC/clipboard/beep services keep their public native implementation;
  * reentrant/mutating window operations use the existing scoped boundary.
@@ -103,7 +98,6 @@ C_ASSERT(SHOW_OPENWINDOW == SW_SHOWNORMAL);
 #define NtUserCallHwnd(window, service) service(window)
 #define SFI_ZAPACTIVEANDFOCUS wow_dialog_zap_active_and_focus
 #define SFI_SETDIALOGPOINTER wow_dialog_set_pointer_word
-#define SFI__RESETDBLCLK wow_list_reset_double_click
 #define EnterReaderModeHelper wow_native_EnterReaderModeHelper
 #define SFI_ZZZHIDECURSORNOCAPTURE wow_edit_native_HideCursorNoCapture
 #define NtUserCallNoParam(service) service()
@@ -116,11 +110,9 @@ C_ASSERT(SHOW_OPENWINDOW == SW_SHOWNORMAL);
 #define NtUserMessageBeep MessageBeep
 #define NtUserSetSystemTimer wow_edit_native_NtUserSetSystemTimer
 #define NtUserKillSystemTimer wow_edit_native_NtUserKillSystemTimer
-#define NtUserSetTimer wow_control_set_timer
 #define NtUserKillTimer KillTimer
 #define NtUserSetWindowFNID wow_control_set_fnid
 #define NtUserSetWindowLong wow_window_client_set_window_long
-#define NtUserAlterWindowStyle wow_edit_alter_window_style
 /* INITCONTROLLOOKASIDE's failure path is in usercli.h, not the .c callers. */
 #define NtUserDestroyWindow wow_native_DestroyWindow
 #undef CsSendMessage

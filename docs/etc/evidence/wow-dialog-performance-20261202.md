@@ -254,7 +254,7 @@ solution.
 ### Repetition mechanism and original-code boundary
 
 The retained original-style button path in
-[btnctl.c](../../../src/non-mvdm/windows/core/ntuser/client/btnctl.c)
+[btnctl.c](https://github.com/cshaxu/ntvdm64/blob/3782d89d293ea48a330cd2e3cbf0057e135b0ac0/src/non-mvdm/windows/core/ntuser/client/btnctl.c)
 handles WM_PAINT by BeginPaint, xxxBNPaint and EndPaint. The WOW thunk in
 [wuser.c](../../../src/mvdm-host/wow32/wuser.c) converts the Win16 arguments,
 calls BeginPaint and copies the paint structure back. Neither function body

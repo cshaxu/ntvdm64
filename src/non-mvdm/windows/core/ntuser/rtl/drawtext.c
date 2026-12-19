@@ -1529,32 +1529,6 @@ int AddEllipsisAndDrawLine(
 }
 
 
-/***************************************************************************\
-* IDrawTextEx
-*      This is the new DrawText API
-\***************************************************************************/
-
-/***************************************************************************\
-* IDrawTextEx
-*      This is the new DrawText API
-\***************************************************************************/
-
-int  DrawTextExW(
-   HDC               hdc,
-   LPWSTR            lpchText,
-   int               cchText,
-   LPRECT            lprc,
-   UINT              dwDTformat,
-   LPDRAWTEXTPARAMS  lpDTparams)
-{
-   /*
-    * The LPK requires a charset.  The Unicode entry point always passes a -1,
-    * but the ANSI entry point passes a more interesting value.  Both the
-    * 'W' version and 'A' version of DrawTextEx call this common worker routine.
-    */
-   return DrawTextExWorker(hdc, lpchText, cchText, lprc, dwDTformat, lpDTparams, -1);
-}
-
 int  DrawTextExWorker(
    HDC               hdc,
    LPWSTR            lpchText,

@@ -7,15 +7,6 @@ static unsigned mode,calls,frees,failures,checks;
 static SERVER_INFO_100 info0={500,L"ALPHA"};
 static SERVER_INFO_101 info1={500,L"BETA",6,1,SV_TYPE_SERVER,L"COMMENT"};
 static USE_INFO_1 useInfo={L"M:",L"\\\\HOST\\\x4e2d",L"K",1,2,3,4};
-ULONG NTAPI fixture_oem_size(PCUNICODE_STRING src)
-{
-    return 1+WideCharToMultiByte(932,0,src->Buffer,src->Length/sizeof(WCHAR),NULL,0,NULL,NULL);
-}
-NTSTATUS NTAPI fixture_oem_copy(PCHAR dest,ULONG capacity,PULONG written,PCWSTR src,ULONG size)
-{
-    *written=WideCharToMultiByte(932,0,src,size/sizeof(WCHAR),dest,capacity,NULL,NULL);
-    return *written?STATUS_SUCCESS:STATUS_BUFFER_TOO_SMALL;
-}
 NET_API_STATUS WINAPI fixture_use_enum(LPCWSTR server,DWORD level,LPBYTE *out,DWORD bytes,
     LPDWORD read,LPDWORD total,LPDWORD resume)
 {

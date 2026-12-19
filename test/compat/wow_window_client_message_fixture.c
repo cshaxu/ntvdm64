@@ -13,17 +13,6 @@ static unsigned borrows;
 static WND state;
 static BOOL valid_state, owns_state, has_binding;
 static unsigned original_gets, original_sets, owner_releases;
-DWORD WINAPI xxxSetWindowData(PWND, int, DWORD, BOOL);
-static unsigned style_calls;
-LONG WINAPI wow_native_SetWindowLongA(HWND window, int index, LONG value)
-{
-    if (window != state.head.h || index != GWL_STYLE || value != WS_VISIBLE ||
-            GetLastError() != 0x3456) ++failures;
-    ++style_calls;
-    state.head.h = NULL; /* Native reentry retires the retained projection. */
-    SetLastError(0x789a);
-    return (LONG)0xfedcba98;
-}
 #define CHECK(c) do { if (!(c)) { ++failures; printf("FAIL line=%d\n", __LINE__); } } while (0)
 wow_window_words_binding *WINAPI wow_user_borrow_client_state(HWND window, PWND view)
 {
@@ -118,22 +107,13 @@ int __cdecl main(void)
     output = 99;
     CHECK(wow_window_client_try_set_long(state.head.h, 12, 17, TRUE, &output));
     CHECK(!output && GetLastError() == ERROR_INVALID_INDEX && original_sets == 1);
-    reject_borrow = FALSE;
     for (i = 0; i < 2; ++i) {
-        state.head.h = (HWND)(ULONG_PTR)0x13579;
+        output = 99;
         SetLastError(0x3456);
-        CHECK(xxxSetWindowData(&state, GWL_STYLE, WS_VISIBLE, i != 0) == 0xfedcba98);
-        CHECK(GetLastError() == 0x789a && state.head.h == NULL);
+        CHECK(!wow_window_client_try_set_long(state.head.h, GWL_STYLE, WS_VISIBLE, i != 0, &output));
+        CHECK(!wow_window_client_try_set_long(state.head.h, GWL_EXSTYLE, 0, i != 0, &output));
+        CHECK(output == 99 && GetLastError() == 0x3456 && original_sets == 1);
     }
-    CHECK(xxxSetWindowData(NULL, GWL_STYLE, 0, TRUE) == 0);
-    CHECK(GetLastError() == ERROR_INVALID_WINDOW_HANDLE);
-    CHECK(xxxSetWindowData(&state, GWL_EXSTYLE, 0, TRUE) == 0);
-    CHECK(GetLastError() == ERROR_INVALID_INDEX && style_calls == 2);
-    state.head.h = (HWND)(ULONG_PTR)0x13579;
-    reject_borrow = TRUE;
-    SetLastError(0x3456);
-    CHECK(xxxSetWindowData(&state, GWL_STYLE, WS_VISIBLE, TRUE) == 0);
-    CHECK(GetLastError() == ERROR_INVALID_STATE && style_calls == 2);
     printf("WOW_CONTROL_MESSAGE_BINDING failures=%u\n", failures);
     return failures ? 3 : 0;
 }

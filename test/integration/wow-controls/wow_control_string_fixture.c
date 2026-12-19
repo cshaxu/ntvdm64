@@ -367,23 +367,6 @@ static void check_window_state(HWND window)
         CHECK((DWORD)GetWindowLongA(window,
             flags[index].index) == before);
     }
-    {
-        DWORD before = (DWORD)GetWindowLongA(window, GWL_STYLE);
-        wow_edit_native_NtUserAlterWindowStyle(window, WS_VSCROLL | WS_HSCROLL,
-            WS_VSCROLL);
-        CHECK((DWORD)GetWindowLongA(window, GWL_STYLE) ==
-            ((before & ~(WS_VSCROLL | WS_HSCROLL)) | WS_VSCROLL));
-        wow_edit_native_NtUserAlterWindowStyle(window, WS_VSCROLL, 0);
-        CHECK((DWORD)GetWindowLongA(window, GWL_STYLE) ==
-            (before & ~(WS_VSCROLL | WS_HSCROLL)));
-        wow_edit_native_NtUserAlterWindowStyle(window, WS_VSCROLL | WS_HSCROLL,
-            WS_HSCROLL);
-        CHECK((DWORD)GetWindowLongA(window, GWL_STYLE) ==
-            ((before & ~(WS_VSCROLL | WS_HSCROLL)) | WS_HSCROLL));
-        wow_edit_native_NtUserAlterWindowStyle(window, WS_VSCROLL | WS_HSCROLL,
-            before);
-        CHECK((DWORD)GetWindowLongA(window, GWL_STYLE) == before);
-    }
     CHECK(style_notifications == notifications);
 }
 

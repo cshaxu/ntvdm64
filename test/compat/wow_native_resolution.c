@@ -78,7 +78,7 @@ static BOOL WINAPI control_dimensions_ready(void)
 }
 static unsigned verify_control_isolation(void)
 {
-    static const char *names[] = {"EnterReaderModeHelper", "NtUserHideCursorNoCapture", "GdiGetCharDimensions", "QueryFontAssocStatus", "GdiGetCodePage", "GdiValidateHandle", "GetTextFaceAliasW", "GetCharWidthInfo", "SetLayoutWidth", "PolyPatBlt", "NtUserSetSystemTimer", "NtUserKillSystemTimer", "NtUserGetCPD", "NtUserSetWindowState", "NtUserClearWindowState", "NtUserAlterWindowStyle", "NtUserFillWindow", "NtUserGetControlColor", "NtUserDefSetText"};
+    static const char *names[] = {"EnterReaderModeHelper", "NtUserHideCursorNoCapture", "GdiGetCharDimensions", "QueryFontAssocStatus", "GdiGetCodePage", "GdiValidateHandle", "GetTextFaceAliasW", "GetCharWidthInfo", "SetLayoutWidth", "PolyPatBlt", "NtUserSetSystemTimer", "NtUserKillSystemTimer", "NtUserGetCPD", "NtUserSetWindowState", "NtUserClearWindowState", "NtUserFillWindow", "NtUserGetControlColor", "NtUserDefSetText"};
     unsigned i, errors=0;
     BOOL caught=FALSE;
     for(i=0;i<ARRAYSIZE(names);i++) {
@@ -89,7 +89,7 @@ static unsigned verify_control_isolation(void)
     }
     if(wow_control_native_ready((wow_control_native_service)-1) ||
        GetLastError()!=ERROR_INVALID_PARAMETER) ++errors;
-    if(wow_control_native_ready((wow_control_native_service)19) ||
+    if(wow_control_native_ready((wow_control_native_service)ARRAYSIZE(names)) ||
        GetLastError()!=ERROR_INVALID_PARAMETER) ++errors;
     if(!missing || strcmp(missing,"QueryFontAssocStatus")) {
         typedef UINT (WINAPI *font_fn)(void);
@@ -99,14 +99,12 @@ static unsigned verify_control_isolation(void)
     /* A VOID operation cannot report an absent service as ordinary success.
      * The real product failure boundary is replaced only to observe dispatch. */
     expect_fatal=missing && (!strcmp(missing,"NtUserHideCursorNoCapture") ||
-        !strcmp(missing,"NtUserSetWindowState") || !strcmp(missing,"NtUserClearWindowState") ||
-        !strcmp(missing,"NtUserAlterWindowStyle"));
+        !strcmp(missing,"NtUserSetWindowState") || !strcmp(missing,"NtUserClearWindowState"));
     if(expect_fatal) {
         __try {
             if(!strcmp(missing,"NtUserHideCursorNoCapture")) wow_edit_native_HideCursorNoCapture();
             else if(!strcmp(missing,"NtUserSetWindowState")) wow_edit_native_NtUserSetWindowState(NULL,0);
             else if(!strcmp(missing,"NtUserClearWindowState")) wow_edit_native_NtUserClearWindowState(NULL,0);
-            else wow_edit_native_NtUserAlterWindowStyle(NULL,0,0);
         } __except(GetExceptionCode()==MISSING_SERVICE_EXCEPTION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught=TRUE; }
         if(!caught || expected_fatals!=1) ++errors;
     }
@@ -126,7 +124,7 @@ int main(int argc, char **argv)
         !LoadLibraryExW(L"user32.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32) ||
         !LoadLibraryExW(L"win32u.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32)) return 3;
     ready=strcmp(argv[1],"controls") ? dialog_create_ready : control_dimensions_ready;
-    expected=strcmp(argv[1],"controls") ? 6 : 19;
+    expected=strcmp(argv[1],"controls") ? 6 : 18;
     missing=strcmp(argv[2],"present") ? argv[2] : NULL;
     if (missing && !strcmp(missing,"module")) { missing=NULL; missing_module=TRUE; }
     if (missing_module) {

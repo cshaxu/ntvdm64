@@ -1,5 +1,18 @@
 # shared compatibility bindings
 
+T501 S10 P10-P11 delegate list, combo and dialog directory operations
+to USER32. The directory message conversion in wow_edit_state_bindings.c
+keeps lowercase DOS names for string controls. The private window access
+path handles nonnegative indices. Native styles go to USER32, which
+enforces ListBox creation-time bits. Borrowed Button views still need
+creation and retirement tracking.
+
+T501 S10 P9 uses the USER32 Button procedure directly. The
+`include/wow_button_focus.h` conversion updates only the no-click bit
+across XP dialog focus changes, reading current state after callbacks.
+This retires the private button lifetime, bitmap atlas, icon measurement
+and DrawState adapters. See the [S10 ledger](../../docs/etc/evidence/t501-s10.md).
+
 T501 S3 removes the control brush, button image and drawing providers.
 The [ownership ledger](../../docs/etc/evidence/t501-s3.md) supersedes
 their historical registration notes. GDI handles, nested drawing
@@ -369,3 +382,14 @@ DWORD handle conversion and its lock/token/cleanup state. The binding stays
 linked once into WOW32 and directly imports the existing B shadow-registry
 provider in NTVDM. DLL composition retains explicit-unload cleanup timing;
 this does not move worker startup or shutdown policy into compat.
+
+### T501 S10 P9 x86 redirector layouts
+
+`local_rap.c` translates the selected USE, SERVER and SERVICE structures
+between the XP redirector and SDK NetAPI. It also supplies the fixed sizes
+and final pointer offsets used by XactSrv, including WKSTA. The original
+handler canonicalizes UseAdd to its level-one descriptor. The packed
+pointer fields then indicate which OEM strings follow the fixed area.
+The adapter uses Windows OEM conversion and imports no C1 headers.
+The independent tests exercise the product object and a CP932 build with
+controlled NetAPI responses.

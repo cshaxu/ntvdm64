@@ -2,7 +2,7 @@
 #define WOW_DEFAULT_WINDOW_BINDINGS_H
 #include <windows.h>
 #include "wow_default_message_bindings.h"
-#include "wow_edit_drawing_bindings.h"
+#include "wow_control_brushes.h"
 /* Finite per-invocation inputs, not a native SERVERINFO/OEMINFO overlay. */
 typedef struct wow_default_context {
     struct {

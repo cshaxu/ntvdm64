@@ -20,32 +20,6 @@ const wow_window_access_provider *WINAPI wow_window_access_current(void)
     return provider;
 }
 
-/* ADAPTER-WOW-063: only GWL_STYLE reaches this server-data continuation
- * through the selected client contract. Original _SetWindowLong retains
- * its ListBox guard. Modern USER owns real mutation and notifications,
- * including the explicitly approved pre-4.0 notification difference. */
-DWORD WINAPI xxxSetWindowData(struct tagWND * state, int index, DWORD value, BOOL ansi)
-{
-    HWND window;
-    DWORD error = GetLastError();
-    (void)ansi; /* Style bits carry no A/W text or procedure identity. */
-    if (!state) {
-        SetLastError(ERROR_INVALID_WINDOW_HANDLE);
-        return 0;
-    }
-    if (index != GWL_STYLE) {
-        SetLastError(ERROR_INVALID_INDEX);
-        return 0;
-    }
-    window = wow_window_access_current()->window_handle(state);
-    if (!wow_user_borrow_client_state(window, state)) return 0;
-    SetLastError(error);
-    /* Existing native boundary restores execution and publishes actual
-     * return state. A callback may change style or destroy this window;
-     * never overwrite that result with value or dereference state afterward. */
-    return (DWORD)wow_native_SetWindowLongA(window, index, (LONG)value);
-}
-
 LONG WINAPI wow_window_client_send_message(struct tagWND * state, UINT message,
     WPARAM wp, LPARAM lp, BOOL ansi)
 {
@@ -75,6 +49,7 @@ LONG WINAPI wow_window_client_set_window_long(HWND window, int index, LONG value
 {
     struct tagWND * state = wow_window_client_validate_hwnd(window);
     if (!state) return 0;
+    if (index < 0) { SetLastError(ERROR_INVALID_INDEX); return 0; }
     if (!provider) { SetLastError(ERROR_INVALID_STATE); return 0; }
     return (LONG)provider->set_long(state, index, (DWORD)value, ansi);
 }
@@ -121,13 +96,10 @@ BOOL WINAPI wow_window_client_try_set_long(HWND window, int index, LONG value,
 {
     DWORD error = GetLastError();
     struct tagWND * state;
-    if ((index < 0 && index != GWL_STYLE) || !previous) return FALSE;
+    if (index < 0 || !previous) return FALSE;
     state = wow_window_client_validate_hwnd(window);
     if (!state) return private_access_failed(window, previous, error);
-    /* The original client owns dialog procedure/CPD normalization and the
-     * initialized ListBox style guard; its server
-     * continuation owns result/user/extra-byte writes. Never store a second
-     * copy in native USER or treat original zero/error as unhandled. */
+    /* Leave negative indices to USER32. XP owns dialog and extra bytes. */
     if (!provider) { *previous = 0; SetLastError(ERROR_INVALID_STATE); return TRUE; }
     SetLastError(error);
     *previous = provider->set_client_long(window, index, value, ansi);

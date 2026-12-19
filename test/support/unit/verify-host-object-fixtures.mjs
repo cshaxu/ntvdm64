@@ -646,7 +646,7 @@ Object.assign(profiles, {
         cases: [one('server-enum-test', [/SERVER_ENUM checks=[1-9]\d* failures=0/], { copy: true, map: [
             mapOwner('XsNetServerEnum2', 'apisrv-test.obj'), mapOwner('XsNetServerEnum3', 'apisrv-test.obj'),
             mapOwner('XsNetUseEnum', 'apiuse-test.obj'), mapOwner('XsFillEnumBuffer', 'xssubs.obj'),
-            mapOwner('NetpUnicodeToDBCSLen', 'copystr-test.obj')
+            mapOwner('RapConvertSingleEntry', 'local-rap-test.obj')
         ] })]
     },
     'redirector-lifecycle': {
@@ -707,8 +707,8 @@ Object.assign(profiles, {
     },
     'wow-control-draw-resources': {
         arches: ['x86', 'x64'], unitComponent: 'compat',
-        cases: [one('wow-control-draw-resources', ['WOW_CONTROL_DRAW_SETUP dc_failures=2 bitmap_failure=1 handles_balanced=1'])],
-        after: ['src/compat/wow_control_draw_state.c', 'test/compat/wow_control_draw_state_test.c']
+        cases: [one('wow-control-draw-resources', ['WOW_CONTROL_DRAW_NATIVE state_preserved=1 handles_balanced=1'])],
+        after: ['src/compat/include/wow_button_focus.h', 'test/compat/wow_control_draw_state_test.c']
     },
     'clipboard-epoch': {
         arches: ['x86', 'x64'], unitComponent: 'mvdm-host',

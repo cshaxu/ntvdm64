@@ -113,14 +113,6 @@ static int api_entry(HWND window, void *buffer)
     return 37;
 }
 BOOL WINAPI fixture_wow_original_MapDialogRect(HWND w, LPRECT r) { return api_entry(w,r); }
-int WINAPI fixture_wow_original_DlgDirListA(HWND w, LPSTR p, int a, int b, UINT f)
-{ CHECK(a == 3 && b == 5 && f == 7); return api_entry(w,p); }
-int WINAPI fixture_wow_original_DlgDirListComboBoxA(HWND w, LPSTR p, int a, int b, UINT f)
-{ CHECK(a == 3 && b == 5 && f == 7); return api_entry(w,p); }
-BOOL WINAPI fixture_wow_original_DlgDirSelectExA(HWND w, LPSTR p, int a, int b)
-{ CHECK(a == 3 && b == 5); return api_entry(w,p); }
-BOOL WINAPI fixture_wow_original_DlgDirSelectComboBoxExA(HWND w, LPSTR p, int a, int b)
-{ CHECK(a == 3 && b == 5); return api_entry(w,p); }
 BOOL WINAPI wow_window_client_ensure_state(HWND window)
 { CHECK(window == WINDOW && tasks && borrows); ++ensures; return TRUE; }
 /* Entry-order double only; graph generation/lifetime is not modeled here. */
@@ -230,7 +222,7 @@ int main(void)
 {
     LONG result;
     BOOL caught = FALSE;
-    static const wow_dialog_finalization_provider provider = { fixture_DefDlgProcWorker, fixture_wow_original_EndDialog, fixture_wow_original_MapDialogRect, fixture_wow_original_DlgDirListA, fixture_wow_original_DlgDirListComboBoxA, fixture_wow_original_DlgDirSelectExA, fixture_wow_original_DlgDirSelectComboBoxExA, wow_original_dialog_owned, wow_original_dialog_finalize, wow_original_dialog_set_pointer };
+    static const wow_dialog_finalization_provider provider = { fixture_DefDlgProcWorker, fixture_wow_original_EndDialog, fixture_wow_original_MapDialogRect, wow_original_dialog_owned, wow_original_dialog_finalize, wow_original_dialog_set_pointer };
     CHECK(wow_dialog_finalization_bind(&provider));
     reset(); SetLastError(0x4473);
     CHECK(scoped_set_pointer(&data));
@@ -368,21 +360,16 @@ int main(void)
     reset();
     {
         RECT rect = {0};
-        char path[16] = "*.*";
         CHECK(wow_user_map_dialog_rect(WINDOW,&rect) == 37);
-        CHECK(wow_user_dlg_dir_listA(WINDOW,path,3,5,7) == 37);
-        CHECK(wow_user_dlg_dir_list_comboA(WINDOW,path,3,5,7) == 37);
-        CHECK(wow_user_dlg_dir_selectA(WINDOW,path,3,5) == 37);
-        CHECK(wow_user_dlg_dir_select_comboA(WINDOW,path,3,5) == 37);
-        CHECK(api_calls == 5 && GetLastError() == 0x4474);
+        CHECK(api_calls == 1 && GetLastError() == 0x4474);
         CHECK(!references && !tasks && !borrows && !wow_dialog_current);
         fail_context = TRUE;
         CHECK(!wow_user_map_dialog_rect(WINDOW,&rect));
-        CHECK(api_calls == 5 && GetLastError() == ERROR_NOT_READY);
+        CHECK(api_calls == 1 && GetLastError() == ERROR_NOT_READY);
         fail_context = FALSE; api_raise = TRUE; caught = FALSE;
         __try { (void)wow_user_map_dialog_rect(WINDOW,&rect); }
         __except(GetExceptionCode() == NATIVE_EXCEPTION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
-        CHECK(caught && api_calls == 6 && GetLastError() == 0x4474);
+        CHECK(caught && api_calls == 2 && GetLastError() == 0x4474);
         CHECK(!references && !tasks && !borrows && !wow_dialog_current);
     }
     {

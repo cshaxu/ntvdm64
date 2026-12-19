@@ -1566,9 +1566,16 @@ WOW_NATIVE_MAPPED_CALL(BOOL, SetWindowTextA, (HWND w, LPCSTR text),
     (native, text), FALSE, FALSE, NULL)
 WOW_NATIVE_MAPPED_CALL(BOOL, SetWindowTextW, (HWND w, LPCWSTR text),
     (native, text), FALSE, FALSE, NULL)
-/* lboxctl3.c supplies the dialog and item ID, but WM_SETTEXT calls the
- * selected child. Target that child for the existing execution handoff;
- * keep native USER's lookup, failure and text semantics unchanged. */
+/* Native directory calls enter the same HWND and task boundary as other
+ * USER calls. The list/combo class handles Win16 directory spelling. */
+WOW_NATIVE_MAPPED_CALL(int, DlgDirListA, (HWND w, LPSTR path, int id, int label, UINT attrs),
+    (native, path, id, label, attrs), 0, FALSE, GetDlgItem(native, id))
+WOW_NATIVE_MAPPED_CALL(int, DlgDirListComboBoxA, (HWND w, LPSTR path, int id, int label, UINT attrs),
+    (native, path, id, label, attrs), 0, FALSE, GetDlgItem(native, id))
+WOW_NATIVE_MAPPED_CALL(BOOL, DlgDirSelectExA, (HWND w, LPSTR text, int count, int id),
+    (native, text, count, id), FALSE, FALSE, GetDlgItem(native, id))
+WOW_NATIVE_MAPPED_CALL(BOOL, DlgDirSelectComboBoxExA, (HWND w, LPSTR text, int count, int id),
+    (native, text, count, id), FALSE, FALSE, GetDlgItem(native, id))
 WOW_NATIVE_MAPPED_CALL(BOOL, SetDlgItemTextW, (HWND w, int id, LPCWSTR text),
     (native, id, text), FALSE, FALSE, GetDlgItem(native, id))
 #define WOW_NATIVE_MESSAGE(name, params, args) \

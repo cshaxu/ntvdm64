@@ -40,7 +40,6 @@ typedef enum wow_control_native_service {
     WOW_CONTROL_GET_CPD,
     WOW_CONTROL_SET_WINDOW_STATE,
     WOW_CONTROL_CLEAR_WINDOW_STATE,
-    WOW_CONTROL_ALTER_WINDOW_STYLE,
     WOW_CONTROL_FILL_WINDOW,
     WOW_CONTROL_CONTROL_COLOR,
     WOW_CONTROL_DEF_SET_TEXT
@@ -62,7 +61,6 @@ BOOL WINAPI wow_edit_native_NtUserKillSystemTimer(HWND, UINT);
 DWORD WINAPI wow_edit_native_NtUserGetCPD(HWND, DWORD, DWORD);
 VOID WINAPI wow_edit_native_NtUserSetWindowState(HWND, UINT);
 VOID WINAPI wow_edit_native_NtUserClearWindowState(HWND, UINT);
-VOID WINAPI wow_edit_native_NtUserAlterWindowStyle(HWND, DWORD, DWORD);
 BOOL WINAPI wow_edit_native_NtUserFillWindow(HWND, HWND, HDC, HBRUSH);
 HBRUSH WINAPI wow_edit_native_NtUserGetControlColor(HWND, HWND, HDC, UINT);
 BOOL WINAPI wow_native_set_window_text(HWND, const wow_native_text_descriptor *);

@@ -1676,19 +1676,6 @@ NtUserGetScrollBarInfo(
     IN OUT PSCROLLBARINFO ptbi);
 
 W32KAPI
-BOOL
-NtUserGetComboBoxInfo(
-    IN HWND hwnd,
-    IN OUT PCOMBOBOXINFO pcbi
-    );
-
-W32KAPI
-DWORD
-NtUserGetListBoxInfo(
-    IN HWND hwnd
-    );
-
-W32KAPI
 HWND
 NtUserGetAncestor(
     IN HWND hwnd,
@@ -1783,17 +1770,6 @@ NtUserSBGetParms(
     IN PSBDATA pw,
     IN OUT LPSCROLLINFO lpsi);
 
-W32KAPI
-BOOL
-NtUserBitBltSysBmp(
-    IN HDC hdc,
-    IN int xDest,
-    IN int yDest,
-    IN int cxDest,
-    IN int cyDest,
-    IN int xSrc,
-    IN int ySrc,
-    IN DWORD dwRop);
 
 W32KAPI
 LRESULT

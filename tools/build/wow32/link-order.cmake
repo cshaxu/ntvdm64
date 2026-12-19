@@ -10,16 +10,6 @@ set(wow_extra_order
   obj_opennt-user_control-body-edmlonce_obj
   obj_opennt-user_control-body-edmlrare_obj
   obj_opennt-user_control-body-edslrare_obj
-  obj_opennt-user_control-body-combo_obj
-  obj_opennt-user_control-body-combodir_obj
-  obj_opennt-user_control-body-comboini_obj
-  obj_opennt-user_control-body-lb1_obj
-  obj_opennt-user_control-body-lboxctl1_obj
-  obj_opennt-user_control-body-lboxctl2_obj
-  obj_opennt-user_control-body-lboxctl3_obj
-  obj_opennt-user_control-body-lboxmult_obj
-  obj_opennt-user_control-body-lboxrare_obj
-  obj_opennt-user_control-body-lboxvar_obj
   obj_compat_wow_dialog_native_frame_obj
   obj_opennt-user_control-body-dlgbegin_obj
   obj_opennt-user_control-body-dlgend_obj
@@ -55,9 +45,6 @@ set(wow_extra_order
   obj_opennt-user_control-text-rtl_obj
   obj_opennt-user_control-text-extent_obj
   obj_opennt-user_control-client-draw_obj
-  obj_opennt-user_control-client-mngrayc_obj
-  obj_opennt-user_button-client_obj
-  obj_opennt-user_button-blit_obj
   obj_opennt-user_cleanup_obj
   obj_opennt-user_class-remove_obj
   obj_opennt-user_class-register_obj
@@ -105,13 +92,9 @@ set(wow_extra_order
   obj_compat_wow_dialog_context_bindings_obj
   obj_compat_wow_edit_call_bindings_obj
   obj_compat_wow_edit_conversion_bindings_obj
-  obj_compat_wow_control_draw_state_obj
-  obj_compat_wow_button_resources_obj
-  obj_compat_wow_button_lifetime_obj
   obj_compat_wow_edit_entry_bindings_obj
   obj_compat_wow_edit_lookaside_bindings_obj
   obj_compat_wow_edit_native_bindings_obj
-  obj_compat_wow_list_native_bindings_obj
   obj_compat_wow_edit_state_bindings_obj
   obj_wow32-dll_wow_control_extent_bindings_obj
   obj_compat_wow_edit_thread_bindings_obj
@@ -139,7 +122,6 @@ set(wow_extra_order
   obj_compat_wow_hook_native_binding_obj
   obj_compat_wow_fonts_obj
   obj_compat_wow_control_brushes_obj
-  obj_compat_wow_icon_size_obj
   obj_compat_wow_dialog_slots_obj
   obj_compat_wow_user_failure_obj
   obj_compat_wow_native_dialog_obj

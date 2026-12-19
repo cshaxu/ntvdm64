@@ -319,26 +319,13 @@ PWND xxxGotoNextMnem(
                      * Otherwise, it will notify parent twice!
                      * Fix for Bug #3024 -- SANKAR -- 09-22-89 --
                      */
-                    BOOL fIsNTButton;
-                    PBUTN pbutn;
-                    wow_button_scope buttonScope;
-
-                    fIsNTButton = IS_BUTTON(pwnd);
-                    if (fIsNTButton) wow_button_scope_enter(&buttonScope, pwnd);
+                    BOOL fIsNTButton = IS_BUTTON(pwnd);
+                    if (fIsNTButton) wow_button_focus_guard(hwnd, TRUE);
                     __try {
-                    if (fIsNTButton) {
-                      pbutn = ((PBUTNWND)pwnd)->pbutn;
-                      BUTTONSTATE(pbutn) |= BST_DONTCLICK;
-                    } else {
-                     RIPMSG0(RIP_WARNING, "xxxGotoNextMnem: fnid != FNID_BUTTON");
-                    }
-
-                    DlgSetFocus(hwnd);
+                        DlgSetFocus(hwnd);
                     } __finally {
-                        if (fIsNTButton) {
-                            BUTTONSTATE(pbutn) &= ~BST_DONTCLICK;
-                            wow_button_scope_leave(&buttonScope);
-                        }
+                        if (fIsNTButton && !TestWF(pwnd, WFDESTROYED) && !(pwnd->fnid & FNID_STATUS_BITS))
+                            wow_button_focus_guard(hwnd, FALSE);
                     }
                     if (TestWF(pwnd, WFDESTROYED) || (pwnd->fnid & FNID_STATUS_BITS)) {
                         ThreadUnlock(&tlpwnd);

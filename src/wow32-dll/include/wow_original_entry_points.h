@@ -5,7 +5,6 @@
 #include "wow_original_window_access.h"
 #include "wow_original_thunk.h"
 #include "compat/include/wow_hook_callback.h"
-#include "compat/include/wow_button_lifetime.h"
 #include "compat/include/wow_native_text_descriptor.h"
 #include "compat/include/wow_cleanup_bindings.h"
 #include "compat/include/wow_bitmap_bindings.h"
@@ -33,8 +32,6 @@ VOID WINAPI WowOriginalFreeTask(PVOID);
 ATOM WINAPI wow_original_register_class(WNDCLASSA *, DWORD *);
 BOOL WINAPI wow_original_unregister_class(LPCSTR, HINSTANCE);
 BOOL WINAPI wow_original_get_class_info(HINSTANCE, LPCSTR, WNDCLASSA *);
-PVOID WINAPI wow_original_button_data(struct tagWND *);
-VOID WINAPI wow_prepare_button_images(void);
 VOID WINAPI FreeLookasideEntry(PLOOKASIDE, PVOID);
 LONG WINAPI wow_original_default_window_proc(struct tagWND *, UINT, WPARAM, LPARAM, DWORD);
 HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
@@ -55,19 +52,8 @@ UINT WINAPI WowOriginalPrintSetupDialogProc(HWND, UINT, WPARAM, LPARAM);
 UINT WINAPI WowOriginalFindReplaceDialogProc(HWND, UINT, WPARAM, LPARAM);
 extern unsigned char __stdcall W32DllInitialize(void *, unsigned long, void *);
 HGLOBAL WINAPI ConvertObjDescriptor(HANDLE, UINT);
-LONG WINAPI ComboBoxWndProcA(HWND, UINT, WPARAM, LPARAM);
-LONG WINAPI ComboBoxWndProcW(HWND, UINT, WPARAM, LPARAM);
-LONG WINAPI ListBoxWndProcA(HWND, UINT, WPARAM, LPARAM);
-LONG WINAPI ListBoxWndProcW(HWND, UINT, WPARAM, LPARAM);
-LONG WINAPI ComboListBoxWndProcA(HWND, UINT, WPARAM, LPARAM);
-LONG WINAPI ComboListBoxWndProcW(HWND, UINT, WPARAM, LPARAM);
-LONG WINAPI ButtonWndProcA(HWND, UINT, WPARAM, LPARAM);
-LONG WINAPI ButtonWndProcW(HWND, UINT, WPARAM, LPARAM);
-VOID WINAPI xxxLBoxCaretBlinker(HWND, UINT, UINT_PTR, DWORD);
 LONG WINAPI EditWndProcA(HWND, UINT, WPARAM, LONG);
 LONG WINAPI EditWndProcW(HWND, UINT, WPARAM, LONG);
-BOOL WINAPI wow_original_list_caret_ready(struct tagWND *);
-BOOL WINAPI wow_original_combo_info(HWND, struct tagWND *, PCOMBOBOXINFO, BOOL *);
 BOOL WINAPI wow_original_finalize_control(HWND);
 BOOL WINAPI wow_original_IsDialogMessageA(HWND, LPMSG);
 BOOL WINAPI wow_original_IsDialogMessageW(HWND, LPMSG);

@@ -33,9 +33,6 @@ ${range_flag}
 " @ONLY)
 construction_read(structures "${owner}/wstruc.h")
 reverse_slice(bodies "${structures}" "#define STACKORHEAPALLOC" "#define PUTINTARRAY16")
-construction_read(user "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/inc/user.h")
-reverse_slice(body "${user}" "#define MultDiv(" "\n")
-string(APPEND bodies "\n\n${body}")
 foreach(pair IN ITEMS "wstruc.c|getintarray16" "wstruc.c|putintarray16"
     "wmsgem.c|ThunkEMMsg16" "wmsgem.c|UnThunkEMMsg16"
     "wmsglb.c|ThunkLBMsg16" "wmsglb.c|UnThunkLBMsg16")
@@ -45,12 +42,6 @@ foreach(pair IN ITEMS "wstruc.c|getintarray16" "wstruc.c|putintarray16"
   ntvdm_function_body(body "${owner}/${unit}" "${name}")
   string(APPEND bodies "\n\n${body}")
 endforeach()
-set(native "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/lboxrare.c")
-ntvdm_function_body(body "${native}" "LBSetTabStops")
-string(APPEND bodies "\n\n${body}")
-construction_read(native "${native}")
-reverse_slice(body "${native}" "        if (pLBIV->iTabPixelPositions != NULL) {" "        Unlock(&pLBIV->spwnd);")
-string(APPEND bodies "\n\nVOID DestroyTabs(PLBIV pLBIV){\n${body}\n}")
 construction_read(messages "${owner}/wmsg16.c")
 reverse_slice(body "${messages}" "    case WM_WINHELP:" "    case WM_NCCALCSIZE:")
 string(APPEND bodies "\n\nBOOL ThunkHelp(LPMSGPARAMEX lpmpex){LONG lParam=lpmpex->Parm16.WndProc.lParam;PLONG plParamNew=&lpmpex->lParam;switch(lpmpex->Parm16.WndProc.wMsg){\n${body}\n}return TRUE;}")

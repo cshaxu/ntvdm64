@@ -316,95 +316,8 @@ typedef struct _TL {
 } TL;
 #endif
 
-/***************************************************************************\
-*
-* Button Controls
-*
-\***************************************************************************/
-
-/*
- *  Note: The button data structures are now found in user.h because the
- *        kernel needs to handle a special case of SetWindowWord on index
- *        0L to change the state of the button.
- */
-
-#define BUTTONSTATE(pbutn)   (pbutn->buttonState)
-
-#define BST_CHECKMASK       0x0003
-#define BST_INCLICK         0x0010
-#define BST_CAPTURED        0x0020
-#define BST_MOUSE           0x0040
 #define BST_DONTCLICK       0x0080
-#define BST_INBMCLICK       0x0100
-
-#define PBF_PUSHABLE     0x0001
-#define PBF_DEFAULT      0x0002
-
-/*
- * BNDrawText codes
- */
-#define DBT_TEXT    0x0001
-#define DBT_FOCUS   0x0002
-
-
-/***************************************************************************\
-*
-* ComboBox
-*
-\***************************************************************************/
-
-/*
- * ID numbers (hMenu) for the child controls in the combo box
- */
 #define CBLISTBOXID 1000
-#define CBEDITID    1001
-#define CBBUTTONID  1002
-
-/*
- * For CBOX.c. BoxType field, we define the following combo box styles. These
- * numbers are the same as the CBS_ style codes as defined in windows.h.
- */
-#define SDROPPABLE      CBS_DROPDOWN
-#define SEDITABLE       CBS_SIMPLE
-
-
-#define SSIMPLE         SEDITABLE
-#define SDROPDOWNLIST   SDROPPABLE
-#define SDROPDOWN       (SDROPPABLE | SEDITABLE)
-
-
-/*
- * CBOX.OwnerDraw & LBIV.OwnerDraw types
- */
-#define OWNERDRAWFIXED 1
-#define OWNERDRAWVAR   2
-
-#define UPPERCASE   1
-#define LOWERCASE   2
-
-#define CaretCreate(plb)    ((plb)->fCaret = TRUE)
-
-/*
- * combo.h - Include file for combo boxes.
- */
-
-/*
- * This macro is used to isolate the combo box style bits.  Ie if it the combo
- * box is simple, atomic, dropdown, or a dropdown listbox.
- */
-#define COMBOBOXSTYLE(style)   ((LOBYTE(style)) & 3)
-
-#define IsComboVisible(pcbox) (!pcbox->fNoRedraw && IsVisible(pcbox->spwnd))
-
-/*
- * Note that I depend on the fact that these CBN_ defines are the same as
- * their listbox counterparts.  These defines are found in windows.h.
- * #define CBN_ERRSPACE  (-1)
- * #define CBN_SELCHANGE 1
- * #define CBN_DBLCLK    2
- */
-
-
 /***************************************************************************\
 *
 * Edit Control Types/Macros
@@ -709,88 +622,6 @@ typedef  STRIPINFO FAR *LPSTRIPINFO;
 
 /***************************************************************************\
 *
-* ListBox
-*
-\***************************************************************************/
-
-#define IsLBoxVisible(plb)  (plb->fRedraw && IsVisible(plb->spwnd))
-
-/*
- * Number of list box items we allocated whenever we grow the list box
- * structures.
- */
-#define CITEMSALLOC     32
-
-/* Return Values */
-#define EQ        0
-#define PREFIX    1
-#define LT        2
-#define GT        3
-
-#define         SINGLESEL       0
-#define         MULTIPLESEL     1
-#define         EXTENDEDSEL     2
-
-#define LBI_ADD     0x0004
-
-/*
- *  The various bits of wFileDetails field are used as mentioned below:
- *      0x0001    Should the file name be in upper case.
- *      0x0002    Should the file size be shown.
- *      0x0004    Date stamp of the file to be shown ?
- *      0x0008    Time stamp of the file to be shown ?
- *      0x0010    The dos attributes of the file ?
- *      0x0020    In DlgDirSelectEx(), along with file name
- *                all other details also will be returned
- *
- */
-
-#define LBUP_RELEASECAPTURE 0x0001
-#define LBUP_RESETSELECTION 0x0002
-#define LBUP_NOTIFY         0x0004
-#define LBUP_SUCCESS        0x0008
-#define LBUP_SELCHANGE      0x0010
-
-/*
- * rgpch is set up as follows:  First there are cMac 2 byte pointers to the
- * start of the strings in hStrings or if ownerdraw, it is 4 bytes of data
- * supplied by the app and hStrings is not used.  Then if multiselection
- * listboxes, there are cMac 1 byte selection state bytes (one for each item
- * in the list box).  If variable height owner draw, there will be cMac 1 byte
- * height bytes (once again, one for each item in the list box.).
- *
- * CHANGES DONE BY SANKAR:
- *      The selection byte in rgpch is divided into two nibbles. The lower
- * nibble is the selection state (1 => Selected; 0 => de-selected)
- * and higher nibble is the display state(1 => Hilited and 0 => de-hilited).
- * You must be wondering why on earth we should store this selection state and
- * the display state seperately.Well! The reason is as follows:
- *      While Ctrl+Dragging or Shift+Ctrl+Dragging, the user can adjust the
- * selection before the mouse button is up. If the user enlarges a range and
- * and before the button is up if he shrinks the range, then the old selection
- * state has to be preserved for the individual items that do not fall in the
- * range finally.
- *      Please note that the display state and the selection state for an item
- * will be the same except when the user is dragging his mouse. When the mouse
- * is dragged, only the display state is updated so that the range is hilited
- * or de-hilited) but the selection state is preserved. Only when the button
- * goes up, for all the individual items in the range, the selection state is
- * made the same as the display state.
- */
-
-typedef struct tagLBItem {
-    LONG offsz;
-    ULONG_PTR itemData;
-} LBItem, *lpLBItem;
-
-typedef struct tagLBODItem {
-    ULONG_PTR itemData;
-} LBODItem, *lpLBODItem;
-
-void LBEvent(PLBIV, UINT, int);
-
-/***************************************************************************\
-*
 * Static Controls
 *
 \***************************************************************************/
@@ -901,13 +732,6 @@ HLOCAL WINAPI DispatchLocalFree(
 #define UserLocalFlags(p)   0
 #define UserLocalHandle(p)  (HLOCAL)(p)
 
-LONG TabTextOut(HDC hdc, int x, int y, LPCWSTR lpstring, int nCount,
-        int nTabPositions, CONST INT *lpTabPositions, int iTabOrigin,
-        BOOL fDrawTheText, int iCharset);
-LONG UserLpkTabbedTextOut(HDC hdc, int x, int y, LPCWSTR lpstring,
-        int nCount, int nTabPositions, CONST INT *lpTabPositions,
-        int iTabOrigin, BOOL fDrawTheText, int cxCharWidth,
-        int cyCharHeight, int iCharset);
 void UserLpkPSMTextOut(HDC hdc, int xLeft, int yTop,
         LPWSTR lpsz, int cch, DWORD dwFlags);
 void PSMTextOut(HDC hdc, int xLeft, int yTop, LPWSTR lpsz, int cch, DWORD dwFlags);
@@ -1236,22 +1060,14 @@ LRESULT DispatchHookA(int dw, WPARAM wParam, LPARAM lParam, HOOKPROC pfn);
 /*
  * client.c
  */
-LRESULT APIENTRY ButtonWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ButtonWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY MenuWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY MenuWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY DesktopWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY DesktopWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY ScrollBarWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY ScrollBarWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ListBoxWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ListBoxWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY StaticWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY StaticWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ComboBoxWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ComboBoxWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ComboListBoxWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY ComboListBoxWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY MDIClientWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT APIENTRY MDIClientWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 INT_PTR APIENTRY MB_DlgProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -1292,15 +1108,7 @@ LRESULT DefWindowProcWorker(PWND pwnd, UINT message, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
 LRESULT RealDefWindowProcWorker(PWND pwnd, UINT message, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
-LRESULT ButtonWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
-        LPARAM lParam, DWORD fAnsi);
-LRESULT ListBoxWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
-        LPARAM lParam, DWORD fAnsi);
 LRESULT StaticWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
-        LPARAM lParam, DWORD fAnsi);
-LRESULT ComboBoxWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
-        LPARAM lParam, DWORD fAnsi);
-LRESULT ComboListBoxWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
 LRESULT MDIClientWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
@@ -1422,16 +1230,6 @@ DWORD _GetClassLong(
     BOOL bAnsi);
 
 #define _GetClassLongPtr    _GetClassLong
-
-/*
- * mngrayc.c
- */
-BOOL BitBltSysBmp(
-    HDC hdc,
-    int x,
-    int y,
-    UINT i);
-
 
 /*
  * clenum.c
@@ -1673,213 +1471,6 @@ HICON ConvertDIBIcon(
 
 #define MAX_RESOURCE_INDEX 32768
 
-
-/*
- * Parameter for xxxAlterHilite()
- */
-#define HILITEONLY      0x0001
-#define SELONLY         0x0002
-#define HILITEANDSEL    (HILITEONLY + SELONLY)
-
-#define HILITE     1
-
-// LATER IanJa: these vary by country!  For US they are VK_OEM_2 VK_OEM_5.
-//       Change lboxctl2.c MapVirtualKey to character - and fix the spelling?
-#define VERKEY_SLASH     0xBF   /* Vertual key for '/' character */
-#define VERKEY_BACKSLASH 0xDC   /* Vertual key for '\' character */
-
-/*
- * Procedures for combo boxes.
- */
-LONG  xxxCBCommandHandler(PCBOX, DWORD, HWND);
-LRESULT xxxCBMessageItemHandler(PCBOX, UINT, LPVOID);
-int   xxxCBDir(PCBOX, UINT, LPWSTR);
-VOID  xxxCBPaint(PCBOX, HDC);
-VOID  xxxCBCompleteEditWindow(PCBOX pcbox);
-BOOL  xxxCBHideListBoxWindow(PCBOX pcbox, BOOL fNotifyParent, BOOL fSelEndOK);
-VOID  xxxCBShowListBoxWindow(PCBOX pcbox, BOOL fTrack);
-void xxxCBPosition(PCBOX pcbox);
-
-/*
- * combo.h
- */
-
-/* Initialization code */
-long  CBNcCreateHandler(PCBOX, PWND);
-LRESULT xxxCBCreateHandler(PCBOX, PWND);
-void xxxCBCalcControlRects(PCBOX pcbox, LPRECT lprcList);
-
-/* Destruction code */
-VOID  xxxCBNcDestroyHandler(PWND, PCBOX);
-
-/* Generic often used routines */
-VOID  xxxCBNotifyParent(PCBOX, SHORT);
-VOID  xxxCBUpdateListBoxWindow(PCBOX, BOOL);
-
-
-/* Helpers' */
-VOID  xxxCBInternalUpdateEditWindow(PCBOX, HDC);
-VOID  xxxCBGetFocusHelper(PCBOX);
-VOID  xxxCBKillFocusHelper(PCBOX);
-VOID  xxxCBInvertStaticWindow(PCBOX,BOOL,HDC);
-VOID  xxxCBSetFontHandler(PCBOX, HANDLE, BOOL);
-VOID  xxxCBSizeHandler(PCBOX);
-LONG  xxxCBSetEditItemHeight(PCBOX pcbox, int editHeight);
-
-
-/*
- * String
- */
-
-INT xxxFindString(PLBIV, LPWSTR, INT, INT, BOOL);
-
-VOID  InitHStrings(PLBIV);
-
-int   xxxLBInsertItem(PLBIV, LPWSTR, int, UINT);
-
-/*
- * Selection
- */
-BOOL  ISelFromPt(PLBIV, POINT, LPDWORD);
-BOOL  IsSelected(PLBIV, INT, UINT);
-VOID LBSetCItemFullMax(PLBIV plb);
-
-VOID  xxxLBSelRange(PLBIV, INT, INT, BOOL);
-
-INT xxxLBSetCurSel(PLBIV, INT);
-
-INT LBoxGetSelItems(PLBIV, BOOL, INT, LPINT);
-
-LONG  xxxLBSetSel(PLBIV, BOOL, INT);
-
-VOID  xxxSetISelBase(PLBIV, INT);
-
-VOID  SetSelected(PLBIV, INT, BOOL, UINT);
-
-
-/*
- * Caret
- */
-void xxxLBSetCaret(PLBIV plb, BOOL fSetCaret);
-VOID  xxxCaretDestroy(PLBIV);
-
-/*
- * LBox
- */
-LONG  xxxLBCreate(PLBIV, PWND, LPCREATESTRUCT);
-VOID  xxxDestroyLBox(PLBIV, PWND);
-VOID  xxxLBoxDeleteItem(PLBIV, INT);
-
-VOID  xxxLBoxDoDeleteItems(PLBIV);
-VOID  xxxLBoxDrawItem(PLBIV, INT, UINT, UINT, LPRECT);
-
-
-/*
- * Scroll
- */
-INT   LBCalcVarITopScrollAmt(PLBIV, INT, INT);
-
-VOID  xxxLBoxCtlHScroll(PLBIV, INT, INT);
-
-VOID  xxxLBoxCtlHScrollMultiColumn(PLBIV, INT, INT);
-
-VOID  xxxLBoxCtlScroll(PLBIV, INT, INT);
-
-VOID  xxxLBShowHideScrollBars(PLBIV);
-
-/*
- * LBoxCtl
- */
-INT xxxLBoxCtlDelete(PLBIV, INT);
-
-VOID  xxxLBoxCtlCharInput(PLBIV, UINT, BOOL);
-VOID  xxxLBoxCtlKeyInput(PLBIV, UINT, UINT);
-VOID  xxxLBPaint(PLBIV, HDC, LPRECT);
-
-BOOL xxxLBInvalidateRect(PLBIV plb, LPRECT lprc, BOOL fErase);
-/*
- * Miscellaneous
- */
-VOID  xxxAlterHilite(PLBIV, INT, INT, BOOL, INT, BOOL);
-
-INT CItemInWindow(PLBIV, BOOL);
-
-VOID  xxxCheckRedraw(PLBIV, BOOL, INT);
-
-LPWSTR GetLpszItem(PLBIV, INT);
-
-VOID  xxxInsureVisible(PLBIV, INT, BOOL);
-
-VOID  xxxInvertLBItem(PLBIV, INT, BOOL);
-
-VOID  xxxLBBlockHilite(PLBIV, INT, BOOL);
-
-int   LBGetSetItemHeightHandler(PLBIV plb, UINT message, int item, UINT height);
-VOID  LBDropObjectHandler(PLBIV, PDROPSTRUCT);
-LONG_PTR LBGetItemData(PLBIV, INT);
-
-INT LBGetText(PLBIV, BOOL, BOOL, INT, LPWSTR);
-
-VOID  xxxLBSetFont(PLBIV, HANDLE, BOOL);
-int LBSetItemData(PLBIV, INT, LONG_PTR);
-
-BOOL  LBSetTabStops(PLBIV, INT, LPINT);
-
-VOID  xxxLBSize(PLBIV, INT, INT);
-INT LastFullVisible(PLBIV);
-
-INT xxxLbDir(PLBIV, UINT, LPWSTR);
-
-INT xxxLbInsertFile(PLBIV, LPWSTR);
-
-VOID  xxxNewITop(PLBIV, INT);
-VOID  xxxNewITopEx(PLBIV, INT, DWORD);
-
-VOID  xxxNotifyOwner(PLBIV, INT);
-
-VOID  xxxResetWorld(PLBIV, INT, INT, BOOL);
-
-VOID  xxxTrackMouse(PLBIV, UINT, POINT);
-BOOL  xxxDlgDirListHelper(PWND, LPWSTR, LPBYTE, int, int, UINT, BOOL);
-BOOL  DlgDirSelectHelper(LPWSTR pFileName, int cbFileName, HWND hwndListBox);
-BOOL xxxLBResetContent(PLBIV plb);
-VOID xxxLBSetRedraw(PLBIV plb, BOOL fRedraw);
-int xxxSetLBScrollParms(PLBIV plb, int nCtl);
-void xxxLBButtonUp(PLBIV plb, UINT uFlags);
-
-/*
- * Variable Height OwnerDraw Support Routines
- */
-INT CItemInWindowVarOwnerDraw(PLBIV, BOOL);
-
-INT LBPage(PLBIV, INT, BOOL);
-
-
-/*
- * Multicolumn listbox
- */
-VOID  LBCalcItemRowsAndColumns(PLBIV);
-
-/*
- * Both multicol and var height
- */
-BOOL  LBGetItemRect(PLBIV, INT, LPRECT);
-
-VOID  LBSetVariableHeightItemHeight(PLBIV, INT, INT);
-
-INT   LBGetVariableHeightItemHeight(PLBIV, INT);
-
-/*
- * No-data (lazy evaluation) listbox
- */
-INT  xxxLBSetCount(PLBIV, INT);
-
-UINT LBCalcAllocNeeded(PLBIV, INT);
-
-/*
- * Storage pre-allocation support for LB_INITSTORAGE
- */
-LONG xxxLBInitStorage(PLBIV plb, BOOL fAnsi, INT cItems, INT cb);
 
 /***************************************************************************\
 *

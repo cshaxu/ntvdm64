@@ -166,9 +166,6 @@ ULONG_PTR xxxSetWindowLongPtr(
      */
 
     /*
-     * CheckLock(pwnd);  The only case that leaves the critical section is
-     * where xxxSetWindowData is called, which does this.  Saves us some locks.
-     *
      *
      * Don't allow setting of words belonging to a system thread if the caller
      * is not a system thread. Same goes for winlogon.
@@ -258,9 +255,6 @@ ULONG_PTR xxxSetWindowLongPtr(
         }
     }
 
-    if (index < 0) {
-        return xxxSetWindowData(pwnd, index, dwData, bAnsi);
-    } else {
         if ((UINT)index + sizeof(ULONG_PTR) > (UINT)pwnd->cbwndExtra) {
             RIPERR3(ERROR_INVALID_INDEX,
                     RIP_WARNING,
@@ -276,7 +270,6 @@ SetData:
             *pudw = dwData;
             return dwOld;
         }
-    }
 }
 
 /***************************************************************************\

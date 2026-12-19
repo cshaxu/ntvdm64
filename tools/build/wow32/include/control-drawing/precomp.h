@@ -1,6 +1,6 @@
 #ifndef WOW_CONTROL_DRAWING_PRECOMP_H
 #define WOW_CONTROL_DRAWING_PRECOMP_H
-#include "wow_edit_drawing_bindings.h"
+#include "wow_control_brushes.h"
 #include "wow_edit_native_bindings.h"
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
 #include "non-mvdm/public/internal/windows/inc/wingdip.h"
@@ -15,7 +15,7 @@ typedef char wow_drawing_color_capacity[(sizeof(wow_edit_system_brushes) /
 #define ghbrGray wow_edit_gray_brush
 #define SYSMET(index) GetSystemMetrics(SM_##index)
 #define UserPolyPatBlt wow_edit_native_PolyPatBlt
-/* OPENNT-HOST-097: original TabTextOut and its font/mapping predicate. */
+/* OPENNT-HOST-097: original DrawTextExWorker font/mapping predicate. */
 #define gpsi wow_edit_current
 #define GdiGetCharDimensions wow_edit_native_GdiGetCharDimensions
 #define UserGetCharDimensionsW GdiGetCharDimensions
@@ -38,7 +38,6 @@ VOID WINAPI PSMTextOut(HDC, int, int, LPWSTR, int, DWORD);
 #define SYSHBR(index) ahbrSystem[COLOR_##index]
 #define UserSetBkColor SetBkColor
 #define UserSetTextColor SetTextColor
-VOID WINAPI DrawPushButton(HDC, LPRECT, UINT, UINT);
 #define UserGetViewportExtEx GetViewportExtEx
 #define UserGetWindowExtEx GetWindowExtEx
 /* XP client/usercli.h and rtl/userrtl.h text-provider ABI. */
@@ -76,12 +75,6 @@ VOID WINAPI DrawPushButton(HDC, LPRECT, UINT, UINT);
 #define FUNCLOG5(...)
 #define FUNCLOG6(...)
 #define FUNCLOGVOID6(...)
-/* Source-local original wrappers coexist with native USER import consumers. */
-#define DrawTextA wow_original_DrawTextA
-#define TabbedTextOutA wow_original_TabbedTextOutA
-#define GetTabbedTextExtentA wow_original_GetTabbedTextExtentA
-#define DrawTextExW wow_original_DrawTextExW
-int WINAPI wow_original_DrawTextExW(HDC, LPWSTR, int, LPRECT, UINT, LPDRAWTEXTPARAMS);
 #define GdiGetCodePage wow_edit_native_GdiGetCodePage
 #define GdiValidateHandle wow_edit_native_GdiValidateHandle
 /* XP rtl/draw.c retains its geometry; native USER/GDI own metrics/resources. */

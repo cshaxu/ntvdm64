@@ -441,8 +441,6 @@ void ECNcDestroyHandler(
     PWND pwnd,
     PED ped)
 {
-    PWND pwndParent;
-
     /*
      * ped could be NULL if WM_NCCREATE failed to create it...
      */
@@ -496,14 +494,7 @@ void ECNcDestroyHandler(
      */
     NtUserSetWindowFNID(HWq(pwnd), FNID_CLEANEDUP_BIT);
 
-    /*
-     * If we're part of a combo box, let it know we're gone
-     */
-    pwndParent = REBASEPWND(pwnd, spwndParent);
-    if (pwndParent && GETFNID(pwndParent) == FNID_COMBOBOX) {
-        ComboBoxWndProcWorker(pwndParent, WM_PARENTNOTIFY,
-                MAKELONG(WM_DESTROY, PTR_TO_ID(pwnd->spmenu)), (LPARAM)HWq(pwnd), FALSE);
-    }
+
 }
 
 /***************************************************************************\

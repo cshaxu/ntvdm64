@@ -1,75 +1,33 @@
 #include <windows.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include "compat/include/wow_control_draw_state.h"
-#include "compat/include/wow_edit_entry_bindings.h"
-
-__declspec(thread) wow_edit_context *wow_edit_current;
-HBRUSH wow_edit_gray_brush;
-static unsigned fail_dc, dc_calls;
-static BOOL fail_bitmap;
-
-BOOL WINAPI wow_edit_drawing_ready(void) { return TRUE; }
-BOOL WINAPI wow_button_resources_initialize(wow_button_resources *resources)
-{ (void)resources; return TRUE; }
-void WINAPI wow_button_resources_release(wow_button_resources *resources)
-{ (void)resources; }
-BOOL WINAPI wow_button_resources_blit(wow_button_resources *resources, HDC dc,
-    int x, int y, int width, int height, int source_x, int source_y, DWORD op)
-{
-    (void)resources; (void)dc; (void)x; (void)y; (void)width; (void)height;
-    (void)source_x; (void)source_y; (void)op;
-    abort();
-}
-
-static HDC WINAPI test_create_dc(HDC dc)
-{
-    if (++dc_calls == fail_dc) {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-        return NULL;
-    }
-    return CreateCompatibleDC(dc);
-}
-static HBITMAP WINAPI test_create_bitmap(int w, int h, UINT planes, UINT bits, const void *data)
-{
-    if (fail_bitmap) {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-        return NULL;
-    }
-    return CreateBitmap(w, h, planes, bits, data);
-}
-
-#define CreateCompatibleDC test_create_dc
-#define CreateBitmap test_create_bitmap
-#include "../../src/compat/wow_control_draw_state.c"
-#undef CreateBitmap
-#undef CreateCompatibleDC
+#include "wow_button_focus.h"
 
 int main(void)
 {
-    wow_edit_context edit = {0};
+    HWND button = CreateWindowExW(0, L"BUTTON", L"Test", WS_POPUP | BS_AUTORADIOBUTTON,
+                                 0, 0, 100, 24, NULL, NULL, GetModuleHandleW(NULL), NULL);
+    if (!button) return 1;
+    wow_button_focus_guard(button, TRUE);
+    if (SendMessageW(button, BM_GETSTATE, 0, 0) != 0x80) return 2;
+    SendMessageW(button, BM_SETCHECK, BST_CHECKED, 0);
+    wow_button_focus_guard(button, FALSE);
+    if (SendMessageW(button, BM_GETSTATE, 0, 0) != BST_CHECKED) return 3;
     HDC dc = CreateCompatibleDC(NULL);
-    DWORD baseline;
-    unsigned i;
-    if (!dc) return 1;
-    edit.screen.BitCount = 32;
-    wow_edit_current = &edit;
-    baseline = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
-    for (i = 0; i != 3; ++i) {
-        wow_control_draw_context context = {0};
-        dc_calls = 0;
-        fail_dc = i < 2 ? i + 1 : 0;
-        fail_bitmap = i == 2;
-        if (wow_control_draw_create(&context, i < 2 ? DST_BITMAP : DST_TEXT | DSS_DISABLED))
-            return 2;
-        wow_control_draw_release(&context);
-        if (GetLastError() != ERROR_NOT_ENOUGH_MEMORY || wow_control_draw_current)
-            return 2;
-        GdiFlush();
-        if (GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) != baseline) return 3;
+    HBITMAP image = CreateBitmap(100, 24, 1, 1, NULL);
+    if (!dc || !image) return 4;
+    HGDIOBJ previous = SelectObject(dc, image);
+    if (!previous || previous == HGDI_ERROR) return 5;
+    SendMessageW(button, WM_PRINTCLIENT, (WPARAM)dc, PRF_CLIENT);
+    GdiFlush();
+    DWORD baseline = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
+    for (int i = 0; i < 16; ++i) {
+        SendMessageW(button, BM_SETCHECK, i & 1, 0);
+        SendMessageW(button, WM_PRINTCLIENT, (WPARAM)dc, PRF_CLIENT);
     }
-    wow_edit_current = NULL;
-    if (!DeleteDC(dc)) return 4;
-    puts("WOW_CONTROL_DRAW_SETUP dc_failures=2 bitmap_failure=1 handles_balanced=1");
+    GdiFlush();
+    if (GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) != baseline) return 6;
+    if (SelectObject(dc, previous) != image || !DeleteObject(image) ||
+        !DeleteDC(dc) || !DestroyWindow(button)) return 7;
+    puts("WOW_CONTROL_DRAW_NATIVE state_preserved=1 handles_balanced=1");
     return 0;
 }

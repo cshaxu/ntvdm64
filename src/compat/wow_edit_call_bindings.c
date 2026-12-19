@@ -4,7 +4,6 @@
 #include "wow_edit_call_bindings.h"
 #include "wow_control_state_provider.h"
 #include "wow_edit_native_bindings.h"
-#include "wow_list_native_bindings.h"
 #include "wow_user_task_lifecycle.h"
 #include "wow_window_client_state_bindings.h"
 #include "wow_control_extent_bindings.h"
@@ -62,14 +61,6 @@ BOOL WINAPI wow_edit_NtUserDefSetText(HWND window, const struct _LARGE_STRING *t
     return result;
 }
 
-VOID WINAPI wow_list_reset_double_click(void)
-{
-    /* Original _ResetDblClk is VOID and changes only this GUI queue's
-     * double-click history. No application callout or copied WND update. */
-    if (!wow_list_native_reset_double_click())
-        wow_user_native_call_failed("list-reset-double-click", GetLastError());
-}
-
 static wow_control_extent_provider extent_provider;
 
 BOOL WINAPI wow_control_extent_bind(wow_control_extent_provider provider)
@@ -121,17 +112,6 @@ VOID WINAPI wow_edit_set_window_state(HWND window, UINT flags)
 VOID WINAPI wow_edit_clear_window_state(HWND window, UINT flags)
 {
     change_window_state(window, flags, FALSE);
-}
-
-VOID WINAPI wow_edit_alter_window_style(HWND window, DWORD mask, DWORD flags)
-{
-    /* Original lb1.c owns multicolumn/compatibility policy. This service
-     * mutates real style bits without the public setter's notifications. */
-    if (!wow_control_native_ready(WOW_CONTROL_ALTER_WINDOW_STYLE))
-        wow_user_native_call_failed("control-style-ready", GetLastError());
-    wow_edit_native_NtUserAlterWindowStyle(window, mask, flags);
-    if (!wow_window_client_refresh(window))
-        wow_user_native_call_failed("control-style-refresh", GetLastError());
 }
 
 const struct wow_task_client_info *WINAPI wow_edit_client_info(void)

@@ -95,7 +95,6 @@ HBRUSH ghbrWindowText;
 int    gcxGray;
 int    gcyGray;
 
-FPLPKTABBEDTEXTOUT fpLpkTabbedTextOut = UserLpkTabbedTextOut;
 FPLPKPSMTEXTOUT fpLpkPSMTextOut       = UserLpkPSMTextOut;
 FPLPKDRAWTEXTEX fpLpkDrawTextEx       = (FPLPKDRAWTEXTEX)NULL;
 PLPKEDITCALLOUT fpLpkEditControl      = (PLPKEDITCALLOUT)NULL;

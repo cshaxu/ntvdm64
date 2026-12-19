@@ -256,12 +256,11 @@ const profiles = {
         frozenInputs: ['src/non-mvdm/public/internal/windows/inc/wowuserp.h', 'src/mvdm-host/inc/wowcmpat.h',
             'tools/build/fixtures/wow-reverse-construction.cmake', 'src/mvdm-host/inc/wow.h',
             ...['walias.h', 'wstruc.h', 'wstruc.c', 'wmsgem.c', 'wmsglb.c', 'wmsg16.c'].map(file => 'src/mvdm-host/wow32/' + file),
-            'src/non-mvdm/windows/core/ntuser/inc/user.h', 'src/non-mvdm/windows/core/ntuser/client/lboxrare.c',
             'test/mvdm-host/wow32/wow_reverse_construction_fixture.c'],
         generatedInputs: ['reverse_types.h', 'reverse_exact.h', 'reverse_xp_contract.h'],
         cases: [{ image: 'wow-reverse-construction', name: 'body-candidate', copyAs: 'unit.exe',
             marker: /REVERSE_CONSTRUCTION failures=0 scenarios=21 buffer=\d+ record=\d+/ }],
-        note: 'Exact-source fixture with service doubles.'
+        note: 'Exact-source thunks plus native USER32 list tab lifecycle.'
     },
     'wow-resource-calls': {
         component: 'mvdm-host',

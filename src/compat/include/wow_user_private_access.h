@@ -134,10 +134,10 @@ int WINAPI wow_native_EnumPropsA(HWND, PROPENUMPROCA);
 #define SetWindowLongA wow_user_set_window_longA
 #define SetWindowWord wow_native_SetWindowWord
 #define MapDialogRect wow_user_map_dialog_rect
-#define DlgDirListA wow_user_dlg_dir_listA
-#define DlgDirListComboBoxA wow_user_dlg_dir_list_comboA
-#define DlgDirSelectExA wow_user_dlg_dir_selectA
-#define DlgDirSelectComboBoxExA wow_user_dlg_dir_select_comboA
+#define DlgDirListA wow_native_DlgDirListA
+#define DlgDirListComboBoxA wow_native_DlgDirListComboBoxA
+#define DlgDirSelectExA wow_native_DlgDirSelectExA
+#define DlgDirSelectComboBoxExA wow_native_DlgDirSelectComboBoxExA
 #define GetClassLongA wow_user_get_class_longA
 #define SetClassLongA wow_user_set_class_longA
 #define GetClassInfoA wow_user_get_class_infoA

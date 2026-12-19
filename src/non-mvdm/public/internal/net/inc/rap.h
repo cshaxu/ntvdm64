@@ -73,54 +73,7 @@ Revision History:
 
 #include <lmremutl.h>   // DESC_CHAR and LPDESC_CHAR typedefs.
 
-
-
-#include <ctype.h>      // isdigit().
-#include <string.h>     // strlen() (only needed for DESCLEN()).
-
-//
-// The descriptor strings are really ASCIIZ strings, and are not expected to
-// be translated into Unicode.  So, let's define a type for them just to
-// make this clearer.  (That'll also make it easier to change to Unicode later
-// if I'm wrong.  --JR)
-//
-
-//typedef CHAR DESC_CHAR;
-
-//
-// Net buffers contain 32-bit pointers.
-//
-
-#define NETPTR DWORD
-
-// DESCLEN(desc): return number of characters (not including null) in desc:
-#define DESCLEN(desc)                   strlen(desc)
-
-// DESC_CHAR_IS_DIGIT(descchar): return nonzero iff descchar is a digit.
-#define DESC_CHAR_IS_DIGIT(descchar)    isdigit(descchar)
-
-// DESC_DIGIT_TO_NUM(descchar): return integer value of descchar.
-#define DESC_DIGIT_TO_NUM(descchar) \
-    ( (DWORD) ( ((int)(descchar)) - ((int) '0') ) )
-
-//
-// Format strings for NetpDbgPrint use (see NetDebug.h).  Note that
-// FORMAT_LPDESC_CHAR will go away one of these days.
-//
-#define FORMAT_DESC_CHAR        "%c"
 #define FORMAT_LPDESC           "%s"
-#define FORMAT_LPDESC_CHAR      "%c"
-
-
-//typedef DESC_CHAR * LPDESC;
-
-//
-// MAX_DESC_SUBSTRING - the maximum number of consecutive characters in a
-// descriptor string which can describe a single field in a structure - for
-// example "B21" in "B21BWWWzWB9B".  So far, largest is "B120".
-//
-
-#define MAX_DESC_SUBSTRING  4
 
 //
 // Some routines need to know whether a given item is part of a request,
@@ -136,8 +89,6 @@ typedef enum _RAP_TRANSMISSION_MODE {
 typedef enum _RAP_CONVERSION_MODE {
     NativeToRap,                // native format to RAP
     RapToNative,                // RAP format to native
-    NativeToNative,             // native to native
-    RapToRap                    // RAP to RAP
 } RAP_CONVERSION_MODE, *LPRAP_CONVERSION_MODE;
 
 //
@@ -149,35 +100,6 @@ typedef enum _RAP_CONVERSION_MODE {
 //
 
 #define NO_POINTER_IN_STRUCTURE 0xFFFFFFFF
-
-#define NO_AUX_DATA 0xFFFFFFFF
-
-//
-// Helper subroutines and macros.
-//
-
-DWORD
-RapArrayLength(
-    IN LPDESC Descriptor,
-    IN OUT LPDESC * UpdatedDescriptorPtr,
-    IN RAP_TRANSMISSION_MODE TransmissionMode
-    );
-
-DWORD
-RapAsciiToDecimal (
-   IN OUT LPDESC *Number
-   );
-
-// RapCharSize(native): return character size (in bytes) for characters of a
-// given format.
-// 
-// DWORD
-// RapCharSize(Native)
-//     IN BOOL Native
-//     );
-//
-#define RapCharSize(Native) \
-    ( (DWORD) ( (Native) ? sizeof(TCHAR) : sizeof(CHAR) ) )
 
 NET_API_STATUS
 RapConvertSingleEntry (
@@ -194,110 +116,8 @@ RapConvertSingleEntry (
     IN RAP_CONVERSION_MODE ConversionMode
     );
 
-NET_API_STATUS
-RapConvertSingleEntryEx (
-    IN LPBYTE InStructure,
-    IN LPDESC InStructureDesc,
-    IN BOOL MeaninglessInputPointers,
-    IN LPBYTE OutBufferStart OPTIONAL,
-    OUT LPBYTE OutStructure OPTIONAL,
-    IN LPDESC OutStructureDesc,
-    IN BOOL SetOffsets,
-    IN OUT LPBYTE *StringLocation OPTIONAL,
-    IN OUT LPDWORD BytesRequired,
-    IN RAP_TRANSMISSION_MODE TransmissionMode,
-    IN RAP_CONVERSION_MODE ConversionMode,
-    IN UINT_PTR Bias
-    );
-
-//
-//
-// RapDescArrayLength(Descriptor) - return the array length if the descriptor
-// data has numeric characters, or return default length of 1.
-//
-// DWORD
-// RapDescArrayLength(
-//     IN OUT LPDESC Descriptor
-//     );
-//
-
-#define RapDescArrayLength( Descriptor ) \
-   ( ( DESC_CHAR_IS_DIGIT( *(Descriptor) )) ? RapAsciiToDecimal( &(Descriptor) ) : 1 )
-
-//
-// RapDescStringLength(Descriptor) - return the array length if the descriptor
-// data has numeric characters, or return default length of 0, which indicates
-// that there is no limit.
-//
-// DWORD
-// RapDescStringLength(
-//     IN OUT LPDESC Descriptor
-//     );
-
-#define RapDescStringLength( Descriptor ) \
-   ( ( DESC_CHAR_IS_DIGIT( *(Descriptor) )) ? RapAsciiToDecimal( &(Descriptor) ) : 0 )
-
-VOID
-RapExamineDescriptor (
-    IN LPDESC DescriptorString,
-    IN LPDWORD ParmNum OPTIONAL,
-    OUT LPDWORD StructureSize OPTIONAL,
-    OUT LPDWORD LastPointerOffset OPTIONAL,
-    OUT LPDWORD AuxDataCountOffset OPTIONAL,
-    OUT LPDESC * ParmNumDescriptor OPTIONAL,
-    OUT LPDWORD StructureAlignment OPTIONAL,
-    IN RAP_TRANSMISSION_MODE TransmissionMode,
-    IN BOOL Native
-    );
-
-DWORD
-RapGetFieldSize(
-    IN LPDESC TypePointer,
-    IN OUT LPDESC * TypePointerAddress,
-    IN RAP_TRANSMISSION_MODE TransmissionMode
-    );
-
-//
-// BOOL
-// RapIsPointer(
-//     IN CHAR DescChar
-//     );
-//
-
-#define RapIsPointer(c)         ( ((c) > 'Z') ? TRUE : FALSE )
-
-BOOL
-RapIsValidDescriptorSmb (
-    IN LPDESC Desc
-    );
-
 DWORD
 RapLastPointerOffset (
-    IN LPDESC Descriptor,
-    IN RAP_TRANSMISSION_MODE TransmissionMode,
-    IN BOOL Native
-    );
-
-// LPVOID
-// RapPossiblyAlignCount(
-//     IN DWORD Count,
-//     IN DWORD Pow2,
-//     IN BOOL Native
-//     );
-#define RapPossiblyAlignCount(count,pow2,native) \
-        ( (!(native)) ? (count) : (ROUND_UP_COUNT( (count), (pow2) )) )
-
-// LPVOID
-// RapPossiblyAlignPointer(
-//     IN LPVOID Ptr,
-//     IN DWORD Pow2,
-//     IN BOOL Native
-//     );
-#define RapPossiblyAlignPointer(ptr,pow2,native) \
-        ( (!(native)) ? (ptr) : (ROUND_UP_POINTER( (ptr), (pow2) )) )
-
-DWORD
-RapStructureAlignment (
     IN LPDESC Descriptor,
     IN RAP_TRANSMISSION_MODE TransmissionMode,
     IN BOOL Native
@@ -309,28 +129,5 @@ RapStructureSize (
     IN RAP_TRANSMISSION_MODE TransmissionMode,
     IN BOOL Native
     );
-
-DWORD
-RapTotalSize (
-    IN LPBYTE InStructure,
-    IN LPDESC InStructureDesc,
-    IN LPDESC OutStructureDesc,
-    IN BOOL MeaninglessInputPointers,
-    IN RAP_TRANSMISSION_MODE TransmissionMode,
-    IN RAP_CONVERSION_MODE ConversionMode
-    );
-
-//
-// RapValueWouldBeTruncated(n): return TRUE if n would lose bits when we try
-// to store it in 16 bits.
-//
-// BOOL
-// RapValueWouldBeTruncated(
-//     IN DWORD Value
-//     );
-//
-
-#define RapValueWouldBeTruncated(n)             \
-    ( ( (n) != (DWORD) (WORD) (n)) ? TRUE : FALSE )
 
 #endif // ndef _RAP_

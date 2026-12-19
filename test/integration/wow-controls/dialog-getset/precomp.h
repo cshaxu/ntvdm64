@@ -41,5 +41,4 @@ DWORD WINAPI _GetWindowLong(PWND, int, BOOL);
 DWORD WINAPI GetWindowData(PWND, int, BOOL);
 LONG WINAPI _SetWindowLong(HWND, int, LONG, BOOL);
 DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
-DWORD WINAPI xxxSetWindowData(PWND, int, DWORD, BOOL);
 #endif

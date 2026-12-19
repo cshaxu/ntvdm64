@@ -166,7 +166,7 @@ LRESULT WINAPI wow_native_SendMessageW(HWND window, UINT message, WPARAM wp, LPA
 static void setup(UINT code)
 {
     if (IsWindow(native_target)) CHECK(DestroyWindow(native_target));
-    native_target = CreateWindowExW(0, L"STATIC", L"focus lifetime identity",
+    native_target = CreateWindowExW(0, L"BUTTON", L"focus lifetime identity",
         0, 0, 0, 1, 1, HWND_MESSAGE, NULL, GetModuleHandleW(NULL), NULL);
     if (!native_target) ExitProcess(2);
     ZeroMemory(&dialog_storage, sizeof(dialog_storage)); ZeroMemory(&source, sizeof(source));
@@ -197,14 +197,8 @@ static BOOL key(UINT message, WPARAM keycode)
     input.message = message; input.wParam = keycode;
     return wow_original_IsDialogMessageW(dialog.head.h, &input);
 }
-static PVOID WINAPI fixture_button_data(struct tagWND *window)
-{
-    return ((PBUTNWND)window)->pbutn;
-}
-
 int __cdecl main(void)
 {
-    if (!wow_button_bind(fixture_button_data, FreeLookasideEntry)) return 3;
     unsigned root, kind;
     BOOL caught = FALSE;
     MSG ansi = {0};
@@ -239,7 +233,7 @@ int __cdecl main(void)
     setup(DLGC_RADIOBUTTON);
     CHECK(key(WM_KEYDOWN, VK_RIGHT) && focused == 1 && clicked == 1);
     setup(DLGC_BUTTON | DLGC_UNDEFPUSHBUTTON);
-    CHECK(key(WM_KEYDOWN, VK_RIGHT) && focused == 1 && styles == 1 && !button.buttonState);
+    CHECK(key(WM_KEYDOWN, VK_RIGHT) && focused == 1 && styles == 1 && !(GetWindowWord(native_target, 0) & BST_DONTCLICK));
     setup(0); raise_filter = TRUE;
     ansi.hwnd = source.head.h; ansi.message = WM_CHAR; ansi.wParam = 0x4241;
     __try { (void)wow_original_IsDialogMessageA(dialog.head.h, &ansi); }

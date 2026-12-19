@@ -20,8 +20,7 @@ static BOOL WINAPI unexpected_destroy(wow_cleanup_context *context,
 static void verify_recovered_targets(wow_class_lookup_context *classes)
 {
     static const WORD cases[] = {
-        FNID_EDIT, FNID_COMBOBOX, FNID_LISTBOX, FNID_COMBOLISTBOX, FNID_DIALOG,
-        FNID_BUTTON
+        FNID_EDIT, FNID_COMBOBOX, FNID_LISTBOX, FNID_COMBOLISTBOX, FNID_DIALOG
     };
     unsigned i;
     for (i = 0; i < ARRAYSIZE(cases); ++i) {
@@ -158,11 +157,7 @@ static void verify_original_cleanup(wow_class_lookup_context *classes)
         CHECK(wow_class_words_value(private_class)[0] == shadow_words[0]);
         CHECK(wow_standard_class_describe("BUTTON", &button));
         CHECK(wow_class_words_target(private_class, &restored_target));
-        /* cleanup.c selects by atom for both private and public classes.
-         * A private BUTTON shadow restores the same recovered W procedure,
-         * not a second native-control behavior owner. */
-        CHECK(restored_target.procedure ==
-            (DWORD)wow_control_client_procedure(FNID_BUTTON, TRUE));
+        CHECK(restored_target.procedure == (DWORD)button.native.lpfnWndProc);
         wow_class_words_release(private_class);
     }
     if (shadow_atom)
@@ -189,12 +184,6 @@ static void verify_original_cleanup(wow_class_lookup_context *classes)
                 0, 0, 16, 16, NULL, NULL, GetModuleHandleA(NULL), NULL);
             CHECK(window != NULL);
             if (window) {
-                /* This row checks immutable native-class forwarding on an
-                 * implicitly native-created control, not recovered BUTTON
-                 * behavior. Recovered cleanup targets are asserted above;
-                 * their real creation/retirement is covered by the CCPU
-                 * driver's original-control group. Never attach an original
-                 * private-state procedure to this native BUTTON state. */
                 wow_window_dispatch_target native_target = {
                     (DWORD)expected.native.lpfnWndProc, NULL
                 };

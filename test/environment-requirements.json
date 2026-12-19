@@ -24,6 +24,7 @@
     "unit-tests": [],
     "library-boundary": [],
     "wow-controls": ["private-desktop"],
+    "wow-window-borrow": ["private-desktop"],
     "wow-bitmap": ["private-desktop"],
     "console-input-batch": ["private-desktop"],
     "ntvdm-export-ordinals": [],
