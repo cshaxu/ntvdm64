@@ -1,11 +1,14 @@
-/* Real CCPU FLD/FISTP: four rounding modes, signed fractions and integers. */
+/* Guest arithmetic and x87 status handling under all four rounding modes. */
 #include <stdio.h>
 #include <string.h>
 #include <setjmp.h>
 #include <windows.h>
 #include <float.h>
 #include <xmmintrin.h>
+/* Count requests before the real dispatcher folds them into one pending bit. */
+#define DoNpxException counted_npx_exception
 #include "../../../src/mvdm-host/softpc.new/base/ccpu386/fpu.c"
+#undef DoNpxException
 #include <xt.h>
 #include <sas.h>
 #include "ntvdm-exe/session/session.h"
@@ -17,58 +20,95 @@ extern ISM32 c_setCS(IU16), c_setDS(IU16);
 static jmp_buf boundary;
 static int vector;
 extern IBOOL NpxIntrNeeded;
+extern void DoNpxException(void);
+static unsigned deliveries;
+
+void counted_npx_exception(void)
+{
+    ++deliveries;
+    DoNpxException();
+}
 
 /* Exercise the two private result paths without a product test export. */
-static unsigned check_status(int intel, unsigned mask, unsigned rounding)
+static int check_status(int intel, unsigned mask, unsigned rounding,
+                        unsigned bits, int pending, unsigned initial)
 {
+    /* Independent three-query reference. Overflow takes precedence when
+       the host already has both range flags set. */
+    unsigned before = _statusfp();
+    unsigned mxcsr = _mm_getcsr();
+    unsigned observed = (HostGetOverflowException() ? 8u : 0) |
+                        (HostGetUnderflowException() ? 16u : 0) |
+                        (HostGetPrecisionException() ? 32u : 0);
+    unsigned raised = (observed & 8) ? observed & ~16u : observed;
+    unsigned unmasked = raised & ~mask;
+    unsigned deliver = intel && (unmasked & (8 | 16));
+    unsigned expected = initial | raised | (unmasked ? 0x80 : 0);
+    if (raised & 32)
+        expected = (expected & ~0x200u) | (rounding == 2 ? 0x200 : 0);
+
     NpxControl = (IU16)mask;
     npxRounding = (IU16)(rounding << 10);
-    NpxStatus = 0;
-    NpxException = NpxIntrNeeded = FALSE;
+    NpxStatus = initial;
+    NpxException = pending;
+    NpxIntrNeeded = FALSE;
+    tag_or = 0x55;
+    deliveries = 0;
     if (intel) CheckOUPForIntel();
     else PostCheckOUP();
-    return NpxStatus | ((unsigned)!!NpxException << 16) |
-           ((unsigned)!!NpxIntrNeeded << 17);
+    unsigned control;
+    if (observed == bits && NpxStatus == expected &&
+        !!NpxException == (!deliver && (pending || unmasked)) &&
+        tag_or == (intel ? deliver : 0x55) && deliveries == deliver &&
+        !!NpxIntrNeeded == (deliver != 0) && _statusfp() == before &&
+        npxRounding == (rounding << 10) &&
+        !_controlfp_s(&control, 0, 0) && (control & _MCW_RC) == (rounding << 8) &&
+        _mm_getcsr() == mxcsr && (mxcsr & _MM_ROUND_MASK) == (rounding << 13))
+        return 0;
+    fprintf(stderr, "x87 intel=%d bits=%u mask=%u round=%u pending=%d initial=%x "
+            "status=%lx expected=%x tag=%x deliveries=%u\n",
+            intel, bits, mask, rounding, pending, initial, NpxStatus,
+            expected, tag_or, deliveries);
+    return 1;
 }
 
 static unsigned check_x87_results(void)
 {
-    static const unsigned sticky[] = {0, 8, 16, 32, 40, 48};
     static const double inputs[] = {1.0, 1e200, 1e-200, 1.0 / 3.0};
     static const unsigned stored[] = {0, 40, 48, 32};
-    unsigned saved = _mm_getcsr(), failures = 0;
+    unsigned saved = _mm_getcsr(), saved_control, control;
+    unsigned failures = 0, cases = 0;
+    if (_controlfp_s(&saved_control, 0, 0)) return 1;
     _clearfp();
-    for (unsigned i = 0; i < 6; ++i)
-    for (unsigned mask = 0; mask < 64; mask += 8)
-    for (unsigned rounding = 0; rounding < 4; ++rounding)
-    for (int intel = 0; intel < 2; ++intel) {
-        unsigned bits = sticky[i], pending = bits & ~mask;
-        unsigned expected = bits | ((bits & 32) && rounding == 2 ? 512 : 0) |
-            (pending ? 128 : 0) | (intel && (pending & 24) ? 1u << 17 :
-                                  pending ? 1u << 16 : 0);
-        _mm_setcsr((saved & ~63u) | 0x1f80 | bits);
-        unsigned before = _statusfp();
-        unsigned actual = check_status(intel, mask, rounding);
-        if (actual != expected || _statusfp() != before) {
-            fprintf(stderr, "x87 bits=%u mask=%u rounding=%u intel=%d actual=%x expected=%x\n",
-                    bits, mask, rounding, intel, actual, expected);
-            ++failures;
+    for (unsigned rounding = 0; rounding < 4; ++rounding) {
+        if (_controlfp_s(&control, rounding << 8, _MCW_RC)) ++failures;
+        unsigned base = (_mm_getcsr() & ~63u) | _MM_MASK_MASK;
+        for (unsigned bits = 0; bits < 64; bits += 8)
+        for (unsigned mask = 0; mask < 64; mask += 8)
+        for (int pending = 0; pending < 2; ++pending)
+        for (int seeded = 0; seeded < 2; ++seeded)
+        for (int intel = 0; intel < 2; ++intel) {
+            _mm_setcsr(base | bits);
+            /* Seed C3, C1, C0 and invalid to check preservation and C1 reset. */
+            failures += check_status(intel, mask, rounding, bits, pending,
+                                     seeded ? 0x4301 : 0);
+            ++cases;
         }
     }
+    if (_controlfp_s(&control, _RC_NEAR, _MCW_RC)) ++failures;
     for (unsigned i = 0; i < 4; ++i) {
         double value = inputs[i];
         float result;
         _clearfp();
         __asm { fld qword ptr [value] }
         __asm { fstp dword ptr [result] }
-        unsigned before = _statusfp();
-        if (check_status(0, 63, 0) != stored[i] ||
-            check_status(1, 63, 0) != stored[i] || _statusfp() != before)
-            ++failures;
+        for (int intel = 0; intel < 2; ++intel)
+            failures += check_status(intel, 63, 0, stored[i], 0, 0);
     }
     _clearfp();
+    if (_controlfp_s(&control, saved_control & _MCW_RC, _MCW_RC)) ++failures;
     _mm_setcsr(saved);
-    fprintf(stderr, "X87 flags=384 stores=4 failures=%u\n", failures);
+    fprintf(stderr, "X87 flags=%u stores=4 failures=%u\n", cases, failures);
     return failures;
 }
 BOOL host_exint_hook(IS32 number, IS32 error)
