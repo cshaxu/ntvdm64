@@ -35,7 +35,7 @@ Account for them separately from the Compat and non-MVDM reduction.
 
 The [S1 audit](../etc/evidence/t510-s1.md) is closed. The x87 exception
 occupies S2. The [remaining sequence](../etc/operations/t510-reduction.md)
-begins with native EDIT at S3. Preserve the S1 baseline and record each
+starts with build and test efficiency at S3, then native EDIT at S4. Preserve the S1 baseline and record each
 admission in [Current](../states/CURRENT.md).
 
 ## S1 architecture audit

@@ -4,6 +4,8 @@
 
 [T510 S2 x87 status reads](evidence/t510-s2.md).
 
+[T510 S3 build and test efficiency](evidence/t510-s3.md) and [command groups](evidence/t510-s3-groups.csv).
+
 [T509 evidence](evidence/t509-me-cpu.md).
 
 [T508 evidence](evidence/t508-dword.md).

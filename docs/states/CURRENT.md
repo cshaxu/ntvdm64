@@ -2,9 +2,32 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T510 S2 is closed. T510 remains open.
+**Active: M0 T510 S3** — Build and test efficiency audit.
 
-## T510 S2 Closure Record
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T510 S3, Ordinary Mode, main. |
+| Admission And Approval | Owner inserted S3 after S2 and deferred former S3–S9 to S4–S10. |
+| Candidate Proposal | [T510 reduction](../proposals/proposal-compat-non-mvdm-reduction-002.md) |
+| Objective | Identify repeated compiler, library and linker work across production and tests, measure its cost and separate avoidable repetition from required variants. |
+| Non-goals | No EDIT work, product changes, reduced test coverage or cache reset. |
+| Reference Baseline | 44677244e, S2 Large t510s2b. Keep the S1 accounting baseline. |
+| Files And ABI Surface | Inspect tools/build.cmd, tools/test.cmd, delivery runners, build graphs and logs. No ABI changes. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | Compare generated commands, selected build inputs, recorded timings and no-change plans. Run Verify-DocumentationGovernance.mjs and Test-DocumentationRelativeLinks.mjs under tools/governance. |
+| Expected Markers | Input and output identities, profiles, repeated edges, execution counts, timing and coverage gaps. |
+| Asset Needs | Existing repository, build tools, cached Ninja graphs and local receipts. No guest installation changes. |
+| Reporting Requirements | Separate graph duplication from actual work. Rank candidates with evidence and follow-up controls. |
+| Stop Conditions | Preserve incompatible compile options, CPU profiles, package identities and concurrent work. Record missing evidence. |
+| Exit Criteria | Review audit inventory and remaining gaps before implementation and applicable delivery. |
+| Original Owner Request | Audit all repeated compilation and linking in build and test scripts and address excessive runtime. |
+| Similar-Issue Sweep | Host, addon, guest, helpers, unit, integration, generated inputs, archive and link stages. |
+
+[S3 audit](../etc/evidence/t510-s3.md).
+
+## S2 Closure Record
 
 The owner reopened S2 for the [physical WORD read](../etc/evidence/t510-s2.md#approved-physical-word-read).
 Variant D shipped in t510s2b. From C2 Large passed 593 unit runs and
@@ -18,16 +41,16 @@ publication. DOS EDIT and Win95/98/Me API receipts passed on the
 published CPU profile. Local x87 timings improved. No general
 application speedup established.
 
-[Next planned work](../etc/operations/t510-reduction.md) is S3 native
+[Next planned work](../etc/operations/t510-reduction.md) is S4 native
 EDIT. B and C1 remain 39575 and 54224 lines, C1 201/980 and C2
 2717/7166 XP points/lines. All 1746 guest files remain identical.
-The S2 exceptions have no reduction credit. S3 is not active.
+The S2 exceptions have no reduction credit. S4 is not active.
 
 ## S1 Closure Record
 
 Owner accepted the [audit and isolated observations](../etc/evidence/t510-s1.md).
 The [implementation order](../etc/operations/t510-reduction.md) reserves S2
-for x87 work and starts native EDIT at S3.
+for x87 work and starts native EDIT at S4.
 
 Baseline b48455a66 remains 39575 B and 54224 C1 physical lines. S1 changed
 no production or guest inputs. Net savings and mirror deltas are zero.
