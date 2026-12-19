@@ -1,11 +1,14 @@
 /* Current product Get functions with controlled admission/transport failures.
  * Native handles, receipt take, wire preparation and cleanup are real. */
 #include <service_internal.h>
+#include <rpc.h>
 #include <rpcasync.h>
 #include <service.h>
 #include "lib-win32/handle/duplicate.h"
 #include "ntsrv-exe/transport/rpc_security.h"
 #include <assert.h>
+#include <stdlib.h>
+#include <string.h>
 static HANDLE sources[3],wait_source;
 static unsigned closed[3],allocations,duplicates,fail_alloc,fail_dup;
 static DWORD rpc_error;

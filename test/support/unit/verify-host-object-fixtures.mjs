@@ -644,7 +644,7 @@ Object.assign(profiles, {
     'redirector-server-enum': {
         worker: true, unitComponent: 'non-mvdm', target: 'server-enum-unit',
         cases: [one('server-enum-test', [/SERVER_ENUM checks=[1-9]\d* failures=0/], { copy: true, map: [
-            mapOwner('XsNetServerEnum2', 'apisrv-test.obj'), mapOwner('XsNetServerEnum3', 'apisrv-test.obj'),
+            mapOwner('XsNetServerEnum2', 'apisrv-test.obj'),
             mapOwner('XsNetUseEnum', 'apiuse-test.obj'), mapOwner('XsFillEnumBuffer', 'xssubs.obj'),
             mapOwner('RapConvertSingleEntry', 'local-rap-test.obj')
         ] })]
@@ -877,20 +877,6 @@ Object.assign(profiles, {
             source: 'test/compat/base_console_handle_test.c'
         })],
         after: ['src/compat/base_console_handle.c']
-    },
-    'base_sound_sentry_fixture': {
-        unitComponent: 'compat', arches: ['x86', 'x64'],
-        cases: [one('base_sound_sentry_fixture', ['PASS Compat translates'], {
-            source: 'test/compat/base_sound_sentry_test.c'
-        })],
-        after: ['src/compat/base_interactive.c']
-    },
-    'original_sound_sentry_fixture': {
-        unitComponent: 'non-mvdm', arches: ['x86', 'x64'],
-        cases: [one('original_sound_sentry_fixture', ['PASS original SoundSentry caller'], {
-            source: 'test/non-mvdm/windows/core/ntuser/server/sound_sentry_test.c'
-        })],
-        after: ['src/non-mvdm/windows/core/ntuser/server/exports.c']
     },
     'compat-worker-units': {
         worker: true, unitComponent: 'compat', cases: [

@@ -33,7 +33,6 @@ static VOID shadow_leave(VOID)
 }
 
 #define MVDM_SHADOW_KEY_MAGIC 0x53485247u
-#define MVDM_SHADOW_KEY_FILE 0u
 #define MVDM_SHADOW_KEY_SERIALCOMM 1u
 #define MVDM_SERIALCOMM_SUBKEY "HARDWARE\\DEVICEMAP\\SERIALCOMM"
 /* OpenNT public/sdk/inc/ntregapi.h:223-231 and :252-259.

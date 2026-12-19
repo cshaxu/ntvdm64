@@ -26,10 +26,6 @@
 #define VER_PRODUCTBUILD            /* NT */   2600
 #define VER_PRODUCTBUILD_QFE        1106
 
-#ifndef NO_RC_VERSION
-#endif
-
-
 #if defined(NASHVILLE)
 // IE components now use NT's VER_PRODUCTBUILD, but define other different major/minor version #'s
 #include <ieverp.h>
@@ -38,19 +34,11 @@
 #define VER_PRODUCTMAJORVERSION     5
 #define VER_PRODUCTMINORVERSION     1
 
-#define VER_PRODUCTBETA_STR         /* NT */     ""
-
 #define VER_PRODUCTVERSION_MAJORMINOR2(x,y) #x "." #y
 #define VER_PRODUCTVERSION_MAJORMINOR1(x,y) VER_PRODUCTVERSION_MAJORMINOR2(x, y)
 #define VER_PRODUCTVERSION_STRING   VER_PRODUCTVERSION_MAJORMINOR1(VER_PRODUCTMAJORVERSION, VER_PRODUCTMINORVERSION)
 
 #define VER_PRODUCTVERSION          VER_PRODUCTMAJORVERSION,VER_PRODUCTMINORVERSION,VER_PRODUCTBUILD,VER_PRODUCTBUILD_QFE
-
-/*--------------------------------------------------------------*/
-/* this value is used by third party drivers build with the DDK */
-/* and internally, to avoid version number conflicts.           */
-/*--------------------------------------------------------------*/
-#define VER_DDK_PRODUCTVERSION_STR  "5.01"
 
 #endif
 

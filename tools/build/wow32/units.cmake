@@ -125,7 +125,6 @@ wow_unit(obj_adapter-win32_chartran_obj "${NTVDM_REPO}/src/non-mvdm/windows/core
 wow_unit(obj_adapter-win32_random_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/random.c" "${cflags} /FI \"${NTVDM_REPO}/tools/build/wow32/include/wow_user_client_view_layout.h\" /FI \"${NTVDM_REPO}/src/compat/include/wow_user_exception_filter.h\"")
 # USER's native server-info declaration and WOW's guest address must not
 # resolve to each other when their original objects are in the same DLL.
-wow_unit(obj_adapter-win32_help_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/help.c" "${cflags} /Dgpsi=wow_user_gpsi /FI \"${NTVDM_REPO}/tools/build/wow32/include/wow_user_client_view_layout.h\" /FI \"${NTVDM_REPO}/src/compat/include/wow_window_client_state_bindings.h\" /FI \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/userrtl.h\"")
 wow_unit(obj_adapter-win32_crt_compat_obj "${NTVDM_REPO}/src/lib-win32/crt-compat/crt_compat.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
 wow_unit(obj_compat_wow_start_glass_obj "${NTVDM_REPO}/src/compat/wow_start_glass.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
 wow_unit(obj_compat_wow_hook_native_binding_obj "${NTVDM_REPO}/src/compat/wow_hook_native_binding.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
@@ -158,5 +157,3 @@ add_custom_target(user-log-messages DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/strid.r
 add_dependencies(obj_opennt-user_edit-menu_res user-log-messages)
 
 wow_unit(obj_opennt-user_window-procedure-map_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/getset.c" "${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT /DWOW_ORIGINAL_WINDOW_PROC_MAPPING /FI \"${NTVDM_REPO}/tools/build/wow32/include/control-client/precomp.h\"")
-
-wow_unit(obj_compat_wow_dialog_native_frame_obj "${NTVDM_REPO}/src/compat/wow_dialog_native_frame.c" "${compat_wow_cflags}")

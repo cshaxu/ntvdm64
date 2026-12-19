@@ -164,7 +164,7 @@ static void verify_terminal_schedule(wow_user_runtime_thread *main_binding)
     BORROW_CHECK(t.locked && t.finish_graph && t.graph_requested);
 #endif
     t.window=CreateWindowExW(0,L"STATIC",L"",0,0,0,1,1,NULL,NULL,GetModuleHandleW(NULL),NULL);
-    BORROW_CHECK(t.reached && t.release && t.attempting && t.window && wow_window_words_attach(t.window,&words));
+    BORROW_CHECK(t.reached && t.release && t.attempting && t.window && wow_window_words_attach_target(t.window,&words, NULL, NULL));
     t.words=wow_window_words_acquire(t.window);
     BORROW_CHECK(t.words && main_binding->thread &&
         wow_window_words_publish_owner(t.window,t.words,main_binding->thread));

@@ -1,6 +1,7 @@
 /* Original caller declaration against the standalone compatibility provider. */
 #include <nt.h>
 #include <vdm.h>
+enum { TEST_PM_CLI_CONTROL_CLEAR = 4 };
 #include <stdio.h>
 
 /* XP vdmtib.inc: offsets consumed by the original x86 WOW assembly. */
@@ -33,7 +34,7 @@ int main(void)
     {
         VDM_PM_CLI_DATA cli;
         for (cli.Control = PM_CLI_CONTROL_DISABLE;
-             cli.Control <= PM_CLI_CONTROL_CLEAR; ++cli.Control) {
+             cli.Control <= TEST_PM_CLI_CONTROL_CLEAR; ++cli.Control) {
             ULONG before = cli.Control;
             SetLastError(ERROR_ACCESS_DENIED);
             if (NtVdmControl(VdmPMCliControl, &cli) != STATUS_NOT_IMPLEMENTED ||

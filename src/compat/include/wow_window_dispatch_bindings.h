@@ -16,7 +16,6 @@ typedef struct wow_window_dispatch_target {
 /* XP WOW procedure words have both high bits set. */
 #define WOW_WINDOW_PROC_TAG 0xc0000000u
 #define WOW_WINDOW_IS_GUEST_PROC(word) (((DWORD)(word) & WOW_WINDOW_PROC_TAG) == WOW_WINDOW_PROC_TAG)
-#define WOW_WINDOW_SELECTOR_VIRTUAL_BIT 0x00040000u
 
 /* Live original WND fields consumed by cleanup. Stored with the window's WW
  * and callback binding, never as an independent cleanup snapshot. The USER

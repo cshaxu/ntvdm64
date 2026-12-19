@@ -8,7 +8,6 @@ typedef struct wow_default_context {
     struct {
         COLORREF argbSystem[WOW_EDIT_COLOR_COUNT];
         UINT uiShellMsg;
-        int gclBorder;
         UINT BitCount;
         HBRUSH hbrGray;
     } server;
@@ -16,7 +15,6 @@ typedef struct wow_default_context {
 extern __declspec(thread) wow_default_context *wow_default_current;
 BOOL WINAPI wow_default_capture_context(wow_default_context *, UINT);
 BOOL WINAPI wow_default_ensure_shell_message(HWND);
-int WINAPI GetWindowBorders(LONG, DWORD, BOOL, BOOL);
 #include "wow_default_window_provider.h"
 /* Ordinary host nonclient policy boundary. */
 int WINAPI wow_default_find_nc_hit(struct tagWND *, LONG);

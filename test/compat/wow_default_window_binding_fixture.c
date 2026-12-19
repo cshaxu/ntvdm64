@@ -166,18 +166,18 @@ int main(void)
         reject_borrow = FALSE;
     }
     {
-        wow_default_context control_geometry = {0};
-        /* Direct list geometry and a nested default worker use distinct
+        wow_default_context outer_context = {0};
+        /* The outer control and a nested default worker use distinct
          * snapshots. The nested worker must restore the control snapshot
          * on both normal return and an exception. This does not substitute
          * for the full original ListBox entry/resize acceptance. */
-        control_geometry.server.gclBorder = 19;
-        wow_default_current = &control_geometry;
+        outer_context.server.uiShellMsg = 19;
+        wow_default_current = &outer_context;
         fail_capture = FALSE;
         SetLastError(456);
         CHECK(wow_default_window_proc(&state, WM_HELP, 73, 91, 1) == 123);
-        CHECK(wow_default_current == &control_geometry &&
-            control_geometry.server.gclBorder == 19);
+        CHECK(wow_default_current == &outer_context &&
+            outer_context.server.uiShellMsg == 19);
         raise_in_reader = TRUE;
         caught = FALSE;
         __try {
@@ -187,8 +187,8 @@ int main(void)
             EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
             caught = TRUE;
         }
-        CHECK(caught && wow_default_current == &control_geometry &&
-            control_geometry.server.gclBorder == 19 && !locked);
+        CHECK(caught && wow_default_current == &outer_context &&
+            outer_context.server.uiShellMsg == 19 && !locked);
         wow_default_current = NULL;
     }
     /* Exact ECGetControlBrush boundary, not a general CTLCOLOR dispatch.

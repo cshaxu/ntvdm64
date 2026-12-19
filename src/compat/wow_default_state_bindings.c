@@ -13,11 +13,6 @@ BOOL WINAPI wow_default_capture_context(wow_default_context *context, UINT messa
     if (!wow_default_messages_ready()) return FALSE;
     ZeroMemory(context, sizeof(*context));
     context->server.uiShellMsg = wow_default_shell_message;
-    /* rare.c SPI_GETBORDER returns gpsi->gclBorder directly. Do not derive
-     * logical border units from modern padded frame pixel metrics. */
-    if (message == WM_NCHITTEST &&
-            !SystemParametersInfoW(SPI_GETBORDER, 0,
-                &context->server.gclBorder, 0)) return FALSE;
     if (message == WM_CTLCOLOR ||
             (message >= WM_CTLCOLORMSGBOX && message <= WM_CTLCOLORSTATIC)) {
         if (!wow_edit_drawing_ready()) return FALSE;

@@ -26,12 +26,8 @@ int __cdecl main(void)
     SetLastError(789);
     CHECK(wow_default_capture_context(&context, WM_CTLCOLORSCROLLBAR));
     CHECK(context.server.BitCount > 0 && GetLastError() == 789);
-    {
-        int border = -1;
-        CHECK(SystemParametersInfoW(SPI_GETBORDER, 0, &border, 0));
-        CHECK(wow_default_capture_context(&context, WM_NCHITTEST));
-        CHECK(context.server.gclBorder == border);
-    }
+    CHECK(wow_default_capture_context(&context, WM_NCHITTEST));
+    CHECK(context.server.BitCount == 0 && context.server.hbrGray == NULL);
     CHECK(!wow_default_ensure_shell_message(NULL));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
     wow_default_current = &context;

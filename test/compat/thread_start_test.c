@@ -9,18 +9,13 @@ static DWORD __cdecl unexpected_entry(LPVOID parameter)
     abort();
 }
 
-static VOID __cdecl unexpected_void_entry(VOID)
-{
-    abort();
-}
-
 static int invalid_entries_rejected(void)
 {
     if (opennt_create_cdecl_thread_named(NULL, 0, NULL, NULL, 0, NULL,
             "invalid-null") != NULL || GetLastError() != ERROR_INVALID_PARAMETER)
         return 0;
-    if (opennt_create_void_cdecl_thread_named(NULL, 0, unexpected_void_entry,
-            (LPVOID)1, 0, NULL, "invalid-void-parameter") != NULL ||
+    if (opennt_create_void_cdecl_parameter_thread_named(NULL, 0, NULL,
+            (LPVOID)1, 0, NULL, "invalid-null-void-entry") != NULL ||
             GetLastError() != ERROR_INVALID_PARAMETER)
         return 0;
     return 1;

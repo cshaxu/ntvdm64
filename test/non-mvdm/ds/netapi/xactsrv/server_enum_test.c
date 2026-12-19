@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
+static BOOL expect_domain;
 static unsigned mode,calls,frees,failures,checks;
 static SERVER_INFO_100 info0={500,L"ALPHA"};
 static SERVER_INFO_101 info1={500,L"BETA",6,1,SV_TYPE_SERVER,L"COMMENT"};
@@ -16,12 +17,10 @@ NET_API_STATUS WINAPI fixture_use_enum(LPCWSTR server,DWORD level,LPBYTE *out,DW
     *read=1;*total=mode?2:1;
     return mode?ERROR_MORE_DATA:NERR_Success;
 }
-NET_API_STATUS WINAPI fixture_server_enum_ex(LPCWSTR server,DWORD level,LPBYTE *out,DWORD bytes,
-    LPDWORD read,LPDWORD total,DWORD type,LPCWSTR domain,LPCWSTR first);
 NET_API_STATUS WINAPI fixture_server_enum(LPCWSTR server,DWORD level,LPBYTE *out,DWORD bytes,
     LPDWORD read,LPDWORD total,DWORD type,LPCWSTR domain,LPDWORD resume)
 {
-    (void)bytes;(void)type;(void)domain;
+    if(!bytes || type!=SV_TYPE_ALL || (expect_domain ? (!domain || wcscmp(domain,L"DOMAIN")) : domain!=NULL))++failures;
     ++calls;if(server || resume || (level!=100 && level!=101))++failures;
     *out=level==100?(LPBYTE)&info0:(LPBYTE)&info1;
     *read=mode==4?0:1;*total=mode==3?3:*read;
@@ -33,29 +32,22 @@ NET_API_STATUS WINAPI fixture_net_free(LPVOID p)
     if(p!=&info0 && p!=&info1 && p!=&useInfo)++failures;
     ++frees;return 0;
 }
-NET_API_STATUS WINAPI fixture_server_enum_ex(LPCWSTR server,DWORD level,LPBYTE *out,DWORD bytes,
-    LPDWORD read,LPDWORD total,DWORD type,LPCWSTR domain,LPCWSTR first)
-{
-    if(!first || wcscmp(first,L"ALPHA") || !domain || wcscmp(domain,L"DOMAIN"))++failures;
-    return fixture_server_enum(server,level,out,bytes,read,total,type,domain,NULL);
-}
 static void check(int good,const char *name)
 {++checks;if(!good)++failures;printf("%s %s\n",good?"PASS":"FAIL",name);}
-static void run(unsigned m,WORD level,WORD capacity,BOOL private_transport,BOOL extended)
+static void run(unsigned m,WORD level,WORD capacity,BOOL private_transport,BOOL with_domain)
 {
-    XS_PARAMETER_HEADER h={0};XS_NET_SERVER_ENUM_3 p={0};
+    XS_PARAMETER_HEADER h={0};XS_NET_SERVER_ENUM_2 p={0};
     BYTE buffer[1026];memset(buffer,0xa5,sizeof(buffer));
+    expect_domain=with_domain;
     mode=m;calls=frees=0;
     h.Converter=0xbeef;
     h.ClientTransportName=private_transport?L"private":NULL;
     SmbPutUshort(&p.Level,level);SmbPutUshort(&p.BufLen,capacity);
     SmbPutUlong(&p.Buffer,(ULONG)(ULONG_PTR)(buffer+1));
     SmbPutUlong(&p.ServerType,SV_TYPE_ALL);
-    if(extended){
+    if(with_domain)
         SmbPutUlong(&p.Domain,(ULONG)(ULONG_PTR)"DOMAIN");
-        SmbPutUlong(&p.FirstNameToReturn,(ULONG)(ULONG_PTR)"ALPHA");
-    }
-    NTSTATUS status=extended?XsNetServerEnum3(&h,&p,NULL,NULL):XsNetServerEnum2(&h,&p,NULL,NULL);
+    NTSTATUS status=XsNetServerEnum2(&h,&p,NULL,NULL);
     check(status==0,"original handler NTSTATUS completion");
     /* Failed replies have no data; the original handler leaves Converter unused. */
     if(m==1 || m==5 || level>1 || private_transport)check(h.Converter==0xbeef,"early-failure unused converter preserved");
@@ -106,10 +98,10 @@ static void use_enum(int gap,BOOL partial)
 int main(void)
 {
     use_enum(0,FALSE);use_enum(-1,FALSE);use_enum(128,FALSE);use_enum(0,TRUE);
-    for(BOOL extended=FALSE;extended<=TRUE;++extended){
-        run(0,0,1024,FALSE,extended);run(0,1,1024,FALSE,extended);run(1,0,1024,FALSE,extended);
-        run(0,2,1024,FALSE,extended);run(0,0,1,FALSE,extended);run(3,0,1024,FALSE,extended);
-        run(5,0,1024,FALSE,extended);run(4,0,1024,FALSE,extended);run(0,0,1024,TRUE,extended);
+    for(BOOL with_domain=FALSE;with_domain<=TRUE;++with_domain){
+        run(0,0,1024,FALSE,with_domain);run(0,1,1024,FALSE,with_domain);run(1,0,1024,FALSE,with_domain);
+        run(0,2,1024,FALSE,with_domain);run(0,0,1,FALSE,with_domain);run(3,0,1024,FALSE,with_domain);
+        run(5,0,1024,FALSE,with_domain);run(4,0,1024,FALSE,with_domain);run(0,0,1024,TRUE,with_domain);
     }
     printf("SERVER_ENUM checks=%u failures=%u\n",checks,failures);
     return failures?1:0;

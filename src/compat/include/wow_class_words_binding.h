@@ -43,9 +43,6 @@ typedef struct tagCLSMENUNAME CLSMENUNAME, *PCLSMENUNAME;
  * xxxRegisterClassEx then stores both client names before unlocking.
  * All context entries must originate from register/import_native;
  * do not mix raw lookup views with owned bindings. No raw words survive release. */
-ATOM WINAPI wow_class_words_register(wow_class_lookup_context *,
-    const WNDCLASSEXA *, const UNICODE_STRING *, const DWORD words[2],
-    const struct tagCLSMENUNAME *);
 /* Gateway class variant: native_class already names the native entrance;
  * target preserves original CLS.lpfnWndProc and its registered WOW callback.
  * No CPD resolution or guest selector conversion takes place here. */

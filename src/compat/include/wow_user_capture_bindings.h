@@ -4,10 +4,6 @@
 #include <string.h>
 
 struct _IN_STRING;
-struct _LARGE_IN_STRING;
-
-BOOL WINAPI RtlCaptureLargeAnsiString(struct _LARGE_IN_STRING *, LPCSTR, BOOL);
-
 /* Original ntpsapi.h constant. Reuse existing opennt_support_current_teb's
  * scratch descriptor; never read or overwrite the modern Windows TEB. */
 #ifndef STATIC_UNICODE_BUFFER_LENGTH
@@ -17,7 +13,6 @@ BOOL WINAPI RtlCaptureLargeAnsiString(struct _LARGE_IN_STRING *, LPCSTR, BOOL);
 #define MAXUSHORT 0xffff
 #endif
 /* XP w32wow64.h: x86 host, not BUILD_WOW6432. */
-#define KPWSTR_TO_PWSTR(p) (p)
 #ifndef KPVOID_TO_PVOID
 #define KPVOID_TO_PVOID(p) (p)
 #endif

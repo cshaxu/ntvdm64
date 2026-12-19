@@ -43,12 +43,10 @@ typedef struct _PAGED_LOOKASIDE_LIST *PPAGED_LOOKASIDE_LIST;
 #define RIPMSG1(level, text, arg) ((void)0)
 #undef gpsi
 #define gppiStarting (ppi->shared->ppiStarting)
-#define gfAllowForegroundActivate (ppi->shared->allowForegroundActivate)
 /* XP usergdi.h moved the quota pool entry out of userk.h. Keep the
  * existing non-raising, process-heap binding for task initialization. */
 #define UserAllocPoolWithQuota(bytes, tag) HeapAlloc(GetProcessHeap(),0,bytes)
 #define W32PF_APPSTARTING 0x00000040
-#define W32PF_WOW64 0x00000080
 #define W32PF_ALLOWFOREGROUNDACTIVATE 0x00000100
 #define W32PF_SHOWSTARTGLASSCALLED 0x00000400
 #define TIF_FIRSTIDLE WOW_TASK_TIF_FIRSTIDLE
@@ -64,7 +62,6 @@ typedef struct _PAGED_LOOKASIDE_LIST *PPAGED_LOOKASIDE_LIST;
 #define TAGMSG1(tag,text,arg) ((void)0)
 #define SET_PUDF(flag) (PpiCurrent()->shared->allowForegroundActivate = TRUE)
 /* Native USER owns the queue queried by the original input-state wrapper. */
-#define _GetQueueStatus GetQueueStatus
 /* This original USER kernel slice is Unicode even in the ANSI WOW client
  * build. Retain its TEXT literals without changing the original bodies. */
 #undef TEXT

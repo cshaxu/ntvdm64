@@ -113,19 +113,6 @@ SetVDMCurrentDirectories(
     IN CHAR   *lpszCurDir
 );
 
-ULONG
-APIENTRY
-GetVDMCurrentDirectories(
-    IN ULONG  cchCurDir,
-    IN CHAR   *lpszCurDir
-);
-
-VOID
-APIENTRY
-CmdBatNotification(
-    IN ULONG    fBeginEnd
-);
-
 NTSTATUS
 APIENTRY
 RegisterWowExec(

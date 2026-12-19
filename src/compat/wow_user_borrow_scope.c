@@ -660,12 +660,6 @@ static BOOL borrow_window_relation_indexed(wow_window_words_binding *source,
     return TRUE;
 }
 
-BOOL WINAPI wow_user_borrow_window_relation(wow_window_words_binding *source,
-    ULONG relation, wow_window_words_binding **target)
-{
-    return borrow_window_relation_indexed(source, relation, target, NULL, 0);
-}
-
 /* An empty open-addressed slot proves absence because this transaction's
  * index has no deletions. If the bounded table fills, retain linear fallback. */
 static BOOL research_row_find(wow_window_client_graph_row *rows, ULONG count,

@@ -40,7 +40,6 @@ Revision History:
 #define BINARY_TYPE_SEPWOW          0x40
 
 #define BINARY_SUBTYPE_MASK         0xF
-#define BINARY_TYPE_DOS_EXE         01
 #define BINARY_TYPE_DOS_PIF         03
 
 #define IS_SHARED_WOW_BINARY(VdmBinaryType) \

@@ -34,15 +34,8 @@ extern "C" {
 // Process Specific Access Rights
 //
 
-#define PROCESS_TERMINATE         (0x0001)  // winnt
-#define PROCESS_VM_OPERATION      (0x0008)  // winnt
-#define PROCESS_VM_READ           (0x0010)  // winnt
-#define PROCESS_VM_WRITE          (0x0020)  // winnt
 // begin_ntddk begin_wdm begin_ntifs
-#define PROCESS_DUP_HANDLE        (0x0040)  // winnt
 // end_ntddk end_wdm end_ntifs
-#define PROCESS_QUERY_INFORMATION (0x0400)  // winnt
-#define PROCESS_SUSPEND_RESUME    (0x0800)  // winnt
 
 // begin_winnt begin_ntddk begin_wdm begin_ntifs
 // begin_nthal
@@ -66,12 +59,8 @@ extern "C" {
 //
 
 // end_ntddk end_wdm end_ntifs
-#define THREAD_SUSPEND_RESUME          (0x0002)  // winnt
-#define THREAD_GET_CONTEXT             (0x0008)  // winnt
-#define THREAD_SET_CONTEXT             (0x0010)  // winnt
 // begin_ntddk begin_wdm begin_ntifs
 // end_ntddk end_wdm end_ntifs
-#define THREAD_QUERY_INFORMATION       (0x0040)  // winnt
 // begin_winnt
 // begin_ntddk begin_wdm begin_ntifs
 
@@ -183,7 +172,6 @@ typedef CLIENT_ID *PCLIENT_ID;
 
 #endif
 
-#define EXCEPTION_CHAIN_END ((struct _EXCEPTION_REGISTRATION_RECORD * POINTER_32)-1)
 
 //
 // The version number of OS2
@@ -378,19 +366,7 @@ NtOpenThread (
 
 #define NtCurrentThread() ( (HANDLE)(LONG_PTR) -2 )   // ntddk wdm ntifs
 
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtSuspendProcess (
-    IN HANDLE ProcessHandle
-    );
 
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtResumeProcess (
-    IN HANDLE ProcessHandle
-    );
 
 NTSTATUS
 NTAPI
@@ -424,9 +400,6 @@ NtAlertThread(
 // These values are returned via the lpNumberOfBytesTransferred parameter
 //
 
-#define JOB_OBJECT_MSG_ACTIVE_PROCESS_ZERO      4
-#define JOB_OBJECT_MSG_NEW_PROCESS              6
-#define JOB_OBJECT_MSG_EXIT_PROCESS             7
 
 //
 // Basic Limits
@@ -435,7 +408,6 @@ NtAlertThread(
 //
 // Extended Limits
 //
-#define JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE          0x00002000
 
 //
 // UI restrictions for jobs

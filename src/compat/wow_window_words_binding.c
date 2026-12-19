@@ -278,11 +278,6 @@ static BOOL own_window(HWND window)
     return GetWindowLongA(window, GWL_WNDPROC) != 0;
 }
 
-BOOL WINAPI wow_window_words_attach(HWND window, const struct _WW *words)
-{
-    return wow_window_words_attach_class(window, words, NULL);
-}
-
 wow_window_words_binding *WINAPI wow_window_words_allocate(void)
 {
     wow_window_words_binding *binding = HeapAlloc(GetProcessHeap(),
@@ -526,12 +521,6 @@ BOOL WINAPI wow_window_words_owns_client_state(wow_window_words_binding *binding
 void WINAPI wow_window_words_unlock_client_name(wow_window_words_binding *binding)
 {
     ReleaseSRWLockShared(&binding->name_lock);
-}
-
-BOOL WINAPI wow_window_words_attach_class(HWND window, const struct _WW *words,
-    wow_class_words_binding *class_words)
-{
-    return wow_window_words_attach_target(window, words, class_words, NULL);
 }
 
 BOOL WINAPI wow_window_words_attach_target(HWND window, const struct _WW *words,
@@ -1044,12 +1033,6 @@ void WINAPI wow_window_words_detach(HWND window)
     detach_matching(window, NULL);
 }
 
-BOOL WINAPI wow_window_words_detach_if(HWND window, wow_window_words_binding *expected)
-{
-    if (!expected) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    return detach_matching(window, expected);
-}
-
 /* Existing native-return contract: an enrolled owner cannot be abandoned
  * after irreversible native cleanup. Only published pending retirement may
  * return FALSE for the existing collector; no caller-specific fallback. */
@@ -1474,23 +1457,6 @@ BOOL WINAPI wow_window_dispatch_immutable(HWND window, UINT message, WPARAM wp,
         SetLastError(error);
     }
     return dispatched;
-}
-
-BOOL WINAPI wow_window_procedure_read(HWND window, DWORD *procedure)
-{
-    wow_window_words_binding *binding;
-    wow_window_dispatch_target target;
-    DWORD native, error;
-    if (!procedure) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    binding = wow_window_words_acquire(window);
-    if (!binding) return FALSE;
-    native = (DWORD)GetWindowLongA(window, GWL_WNDPROC);
-    error = GetLastError();
-    if (native) *procedure = wow_window_entry_guest_target((WNDPROC)native, &target) ?
-        target.procedure : native;
-    wow_window_words_release(binding);
-    SetLastError(error);
-    return native != 0;
 }
 
 static void cancel_native_adoption(HWND window, wow_window_words_binding *binding)

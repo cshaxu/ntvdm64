@@ -84,8 +84,6 @@ BOOL ValidateDialogPwnd(PWND w)
 VOID WINAPI TellWOWThehDlg(HWND w) { CHECK(w == native_root && !dead(&root.wnd)); }
 HANDLE WINAPI GetEditDS(void) { ++allocations; retire(ALLOCATE); return (HANDLE)0x1234; }
 VOID WINAPI ReleaseEditDS(HANDLE segment) { CHECK(segment == (HANDLE)0x1234); ++releases; }
-BOOL RealAdjustWindowRectEx(LPRECT r, DWORD style, BOOL menu, DWORD ex)
-{ (void)r; (void)style; CHECK(!menu); (void)ex; return TRUE; }
 void RepositionRect(PMONITOR monitor, LPRECT r, DWORD style, DWORD ex)
 { CHECK(monitor != NULL); (void)r; (void)style; (void)ex; }
 static MONITORINFO monitor_info = {sizeof(MONITORINFO), {0,0,1024,768}, {0,0,1024,768}, MONITORINFOF_PRIMARY};
@@ -123,10 +121,15 @@ HWND WINAPI wow_user_create_dialog_window_ex(DWORD ex, PLARGE_STRING cls,
     PLARGE_STRING title, DWORD style, int x, int y, int cx, int cy,
     HWND parent, HMENU menu, HANDLE instance, LPVOID parameter, DWORD ver)
 {
-    (void)cls; (void)title; (void)x; (void)y; (void)cx; (void)cy; (void)menu;
+    (void)cls; (void)title; (void)x; (void)y;
     (void)instance; (void)parameter; (void)ver;
     ++creates;
-    if (!parent) { root.wnd.style = style; root.wnd.ExStyle = ex; return native_root; }
+    if (!parent) {
+        CHECK(!menu && cx > 0 && cy > 0);
+        root.wnd.style = style;
+        root.wnd.ExStyle = ex;
+        return native_root;
+    }
     CHECK(parent == native_root && !dead(&root.wnd));
     child.style = style; child.ExStyle = ex; retire(CREATE_CHILD);
     return fail_child ? NULL : native_child;

@@ -20,29 +20,6 @@
 
 #include "usercall.h"
 
-#ifdef GENERIC_INPUT
-
-W32KAPI
-UINT
-NtUserGetRawInputBuffer(
-    OUT PRAWINPUT pData OPTIONAL,
-    IN PUINT pcbSize,
-#ifdef LATER
-    IN DWORD dwFlags,
-#endif
-    IN UINT cbSizeHeader);
-
-#endif // GENERIC_INPUT
-
-W32KAPI
-BOOL
-NtUserMoveWindow(
-    IN HWND hwnd,
-    IN int x,
-    IN int y,
-    IN int cx,
-    IN int cy,
-    IN BOOL fRepaint);
 
 #ifdef _WIN64
 #else
@@ -116,11 +93,6 @@ NtUserThunkedMenuItemInfo(
     IN LPMENUITEMINFOW lpmii,
     IN PUNICODE_STRING pstrItem OPTIONAL);
 
-W32KAPI
-BOOL
-NtUserThunkedMenuInfo(
-    IN HMENU hMenu,
-    IN LPCMENUINFO lpmi);
 
 W32KAPI
 HBRUSH
@@ -165,23 +137,7 @@ BOOL
 NtUserIsClipboardFormatAvailable(
     IN UINT nFormat);
 
-W32KAPI
-BOOL
-NtUserKillTimer(
-    IN HWND hwnd,
-    IN UINT_PTR nIDEvent);
 
-W32KAPI
-BOOL
-NtUserScrollWindowEx(
-    IN HWND hwnd,
-    IN int XAmount,
-    IN int YAmount,
-    IN CONST RECT *pRect OPTIONAL,
-    IN CONST RECT *pClipRect OPTIONAL,
-    IN HRGN hrgnUpdate,
-    OUT LPRECT prcUpdate OPTIONAL,
-    IN UINT flags);
 
 W32KAPI
 HWND
@@ -221,19 +177,7 @@ BOOL
 NtUserSetMenuFlagRtoL(
     IN HMENU hMenu);
 
-W32KAPI
-HWND
-NtUserSetParent(
-    IN HWND hwndChild,
-    IN HWND hwndNewParent);
 
-W32KAPI
-int
-NtUserSetScrollInfo(
-    IN HWND hwnd,
-    IN int nBar,
-    IN LPCSCROLLINFO pInfo,
-    IN BOOL fRedraw);
 
 W32KAPI
 LONG
@@ -360,12 +304,6 @@ NtUserSetWindowFNID(
     IN HWND hwnd,
     IN WORD fnid);
 
-W32KAPI
-VOID
-NtUserAlterWindowStyle(
-    IN HWND hwnd,
-    IN DWORD mask,
-    IN DWORD flags);
 
 W32KAPI
 VOID
@@ -397,11 +335,6 @@ NtUserCreateWindowEx(
     IN DWORD dwFlags,
     IN PACTIVATION_CONTEXT pActCtx);
 
-W32KAPI
-BOOL
-NtUserDragDetect(
-    IN HWND hwnd,
-    IN POINT pt);
 
 W32KAPI
 UINT_PTR
@@ -427,12 +360,6 @@ NtUserGetClassInfo(
     OUT LPWSTR *ppszMenuName,
     IN BOOL bAnsi);
 
-W32KAPI
-int
-NtUserGetClassName(
-    IN HWND hwnd,
-    IN BOOL bReal,
-    IN OUT PUNICODE_STRING pstrClassName);
 
 W32KAPI
 UINT
@@ -440,17 +367,7 @@ NtUserGetAtomName(
     IN ATOM atom,
     IN OUT PUNICODE_STRING pstrAtomName);
 
-W32KAPI
-int
-NtUserGetClipboardFormatName(
-    IN UINT format,
-    OUT LPWSTR lpszFormatName,
-    IN UINT chMax);
 
-W32KAPI
-BOOL
-NtUserGetKeyboardLayoutName(
-    IN OUT PUNICODE_STRING pstrKLID);
 
 W32KAPI
 ATOM
@@ -487,8 +404,5 @@ NtUserMessageCall(
     IN DWORD xpfnProc,
     IN BOOL bAnsi);
 
-W32KAPI
-NTSTATUS
-NtUserSoundSentry(VOID);
 
 #endif  // _NTUSER_

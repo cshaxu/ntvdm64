@@ -182,14 +182,7 @@ NetpMemoryFree(
 // configuration database.
 //
 
-NET_API_STATUS
-NetpGetComputerName (
-    IN  LPWSTR   *ComputerNamePtr);
 
-NET_API_STATUS
-NetpGetDomainName (
-    OUT LPWSTR *DomainNamePtr  // alloc and set ptr (free with NetApiBufferFree)
-    );
 
 #ifndef GUID_DEFINED
 #define GUID_DEFINED

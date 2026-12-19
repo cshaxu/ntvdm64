@@ -303,14 +303,6 @@ BOOL WINAPI wow_class_words_forget_native(wow_class_lookup_context *context)
     return TRUE;
 }
 
-ATOM WINAPI wow_class_words_register(wow_class_lookup_context *context,
-    const WNDCLASSEXA *native_class, const UNICODE_STRING *name,
-    const DWORD words[2], const struct tagCLSMENUNAME *menu)
-{
-    return wow_class_words_register_target(context, native_class, name,
-        words, menu, NULL);
-}
-
 static DWORD logical_class_procedure(wow_class_words_binding *binding)
 {
     DWORD procedure = (DWORD)binding->entry.lpfnWndProc;

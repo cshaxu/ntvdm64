@@ -691,12 +691,10 @@
 #define GLOBAL_SfQEventPending (*(IBOOL *)((IUH)Gdp + 3504 + 3))
 #define GLOBAL_LogicalBaseAddrForIO (*(IU8* *)((IUH)Gdp + 3508))
 #define GLOBAL_CurrentUniverse (*(IU32 *)((IUH)Gdp + 3512))
-#define SET_GLOBAL_CurrentUniverse(v) (GLOBAL_CurrentUniverse = (v)) 
 #define GLOBAL_TraceVector ((IU8 *)((IUH)Gdp + 3516))
 #define GLOBAL_TraceVectorSize (40001)
 #define GDP_SIZE 43517
 #define GDP_CHECKSUM 23234201
 extern IHP Gdp;
-#define GDP_PTR Gdp
 
 #endif /* _gdpvar_h */

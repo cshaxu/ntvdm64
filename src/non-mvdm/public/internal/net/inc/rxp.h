@@ -131,10 +131,6 @@ Revision History:
 //     IN NET_API_STATUS Status
 //     );
 //
-#define RxpFatalErrorCode( Status )             \
-    ( ( ((Status) != NERR_Success)              \
-     && ((Status) != ERROR_MORE_DATA) )         \
-    ? TRUE : FALSE )
 
 NET_API_STATUS
 RxpTransactSmb(

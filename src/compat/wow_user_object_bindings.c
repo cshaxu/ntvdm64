@@ -104,7 +104,7 @@ static BOOL research_local_unchanged(const HWND *roots,ULONG root_count,
             CopyMemory(f->window_rect,fresh.window_rect,sizeof(f->window_rect));
             CopyMemory(f->client_rect,fresh.client_rect,sizeof(f->client_rect));
             f->style=fresh.style;f->exstyle=fresh.exstyle;f->control_id=fresh.control_id;
-            f->module=fresh.module;f->context_help_id=fresh.context_help_id;
+            f->module=fresh.module;
             rows[i]=fresh;
         }
     }
@@ -472,11 +472,6 @@ static BOOL project_graph(const HWND *roots, ULONG root_count,
      * fallback or retry of a failed commit/identity/native operation. */
     SetLastError(saved);
     return project_graph_attempt(roots, root_count, payload, payload_count, NULL);
-}
-
-BOOL WINAPI wow_user_window_project_graph(const HWND *roots, ULONG root_count)
-{
-    return project_graph(roots, root_count, NULL, 0);
 }
 
 BOOL WINAPI wow_user_window_publish(wow_user_object_table *table, HWND window,

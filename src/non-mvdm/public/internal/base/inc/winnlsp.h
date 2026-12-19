@@ -25,7 +25,6 @@ extern "C" {
 //  Flags for DLL Code Page Translation Function.
 //
 
-#define LCMAP_IGNOREDBCS          0x80000000  // don't casemap DBCS characters
 
 //
 // LCType to represent the registry locale value
@@ -59,15 +58,12 @@ InvalidateNLSCache(void);
 //
 //  Names of Registry Value Entries.
 //
-#define NLS_VALUE_DEFAULT          L"Default"
 
 //  User Info
 
 //
 //  String constants for CreateSection/OpenSection name string.
 //
-#define NLS_SECTION_CPPREFIX       L"\\NLS\\NlsSectionCP"
-#define NLS_SECTION_LANGPREFIX     L"\\NLS\\NlsSectionLANG"
 
 //
 //  Unicode file names.
@@ -89,22 +85,6 @@ InvalidateNLSCache(void);
 //  continue to match the typedefs.
 //
 
-typedef ULONG
-(*PGET_NLS_SECTION_NAME)(
-    UINT Value,
-    UINT Base,
-    UINT Padding,
-    LPWSTR pwszPrefix,
-    LPWSTR pwszSecName,
-    UINT cchSecName);
-ULONG
-GetNlsSectionName(
-    UINT Value,
-    UINT Base,
-    UINT Padding,
-    LPWSTR pwszPrefix,
-    LPWSTR pwszSecName,
-    UINT cchSecName);
 
 WINBASEAPI BOOL WINAPI
 IsValidCodePage(

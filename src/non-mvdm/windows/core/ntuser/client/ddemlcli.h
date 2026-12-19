@@ -8,8 +8,6 @@
 * History:
 * 10-28-91 Sanfords     Created
 \***************************************************************************/
-#define DDEMLAlloc(cb)          LocalAlloc(LPTR, cb)
-#define DDEMLFree(p)            LocalFree(p);
 
 // general typedefs
 
@@ -120,7 +118,6 @@ typedef struct tagCL_INSTANCE_INFO {
 // DDEML API DdeKeepStringHandle
 // DDEML API DdeCmpStringHandles
 
-LATOM MakeInstSpecificAtom(LATOM la, HWND hwnd);
 
 // connect.c
 
@@ -149,7 +146,6 @@ LATOM MakeInstSpecificAtom(LATOM la, HWND hwnd);
 // DDEML API DdeUnaccessData
 // DDEML API DdeFreeDataHandle
 VOID FreeDDEData(HANDLE hDDE, BOOL fIgnorefRelease, BOOL fFreeTruelyGlobalObjects);
-HANDLE CopyDDEData(HANDLE hDDE, BOOL fExec);
 
 // callback.c
 

@@ -35,95 +35,6 @@ extern "C" {
 //
 
 // begin_ntddk begin_wdm begin_nthal
-//
-// Registry Specific Access Rights.
-//
-
-#define KEY_QUERY_VALUE         (0x0001)
-#define KEY_SET_VALUE           (0x0002)
-#define KEY_CREATE_SUB_KEY      (0x0004)
-#define KEY_ENUMERATE_SUB_KEYS  (0x0008)
-#define KEY_NOTIFY              (0x0010)
-#define KEY_WOW64_64KEY         (0x0100)
-
-#define KEY_READ                ((STANDARD_RIGHTS_READ       |\
-                                  KEY_QUERY_VALUE            |\
-                                  KEY_ENUMERATE_SUB_KEYS     |\
-                                  KEY_NOTIFY)                 \
-                                  &                           \
-                                 (~SYNCHRONIZE))
-
-#define KEY_WRITE               ((STANDARD_RIGHTS_WRITE      |\
-                                  KEY_SET_VALUE              |\
-                                  KEY_CREATE_SUB_KEY)         \
-                                  &                           \
-                                 (~SYNCHRONIZE))
-
-#define KEY_EXECUTE             ((KEY_READ)                   \
-                                  &                           \
-                                 (~SYNCHRONIZE))
-
-//
-// Open/Create Options
-//
-
-                                                    // when system is rebooted
-
-                                                    // when system is rebooted
-
-                                                    // symbolic link
-
-                                                    // special access rules
-                                                    // privilege required
-
-//
-// Key creation/open disposition
-//
-
-//
-// hive format to be used by Reg(Nt)SaveKeyEx
-//
-
-//
-// Key restore flags
-//
-
-// end_ntddk end_wdm end_nthal
-
-//
-// Notify filter values
-//
-
-//
-// end_winnt
-//
-
-// Boot condition flags (for NtInitializeRegistry)
-
-//
-// Values to indicate that a standard Boot has been accepted by the Service Controller.
-// The Boot information will be saved by NtInitializeRegistry to a registry ControlSet with an
-//
-//       ID = [Given Boot Condition Value] - REG_INIT_BOOT_ACCEPTED_BASE
-//
-
-//
-// registry limits for value name and key name
-//
-
-// begin_ntddk begin_wdm begin_nthal
-//
-// Key query structures
-//
-
-// end_wdm
-
-// begin_wdm
-
-//
-// Value entry query structures
-//
-
 typedef struct _KEY_VALUE_FULL_INFORMATION {
     ULONG   TitleIndex;
     ULONG   Type;
@@ -192,17 +103,6 @@ NtQueryValueKey(
     OUT PULONG ResultLength
     );
 
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtSetValueKey(
-    IN HANDLE KeyHandle,
-    IN PUNICODE_STRING ValueName,
-    IN ULONG TitleIndex OPTIONAL,
-    IN ULONG Type,
-    IN PVOID Data,
-    IN ULONG DataSize
-    );
 
 #ifdef __cplusplus
 }

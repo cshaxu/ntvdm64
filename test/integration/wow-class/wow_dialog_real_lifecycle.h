@@ -96,7 +96,7 @@ static void verify_real_dialog_lifecycle(wow_user_task_lifecycle *lifecycle)
     UNICODE_STRING name;WNDCLASSEXA cls={sizeof(cls)};DWORD words[2]={0};WW ww={0};
     wow_window_dispatch_target target={(DWORD)DefWindowProcA,NULL,FALSE};ATOM atom;
     CREATESTRUCTA request={0};wow_user_runtime_thread *runtime=wow_user_runtime_current();
-    callback_teb=(ULONG)mvdm_softpc_wow_page_domain_guest_teb();
+    callback_teb=(ULONG)fixture_page_guest_teb();
     dialog->style=WS_POPUP|DS_SETFONT;dialog->cdit=1;dialog->cx=100;dialog->cy=40;
     tail=(WORD *)(dialog+1);*tail++=0;*tail++=0;*tail++=0;*tail++=8;
     memcpy(tail,L"MS Shell Dlg",sizeof(L"MS Shell Dlg"));tail+=ARRAYSIZE(L"MS Shell Dlg");
@@ -112,7 +112,7 @@ static void verify_real_dialog_lifecycle(wow_user_task_lifecycle *lifecycle)
     BORROW_CHECK(window!=NULL);
     if(window){
         wow_window_words_binding *retained;
-        BORROW_CHECK(wow_window_words_attach(window,&ww));
+        BORROW_CHECK(wow_window_words_attach_target(window,&ww, NULL, NULL));
         retained=wow_window_words_acquire(window);
         BORROW_CHECK(retained && (!wow_window_words_client_state_value(retained) ||
             !GETFNID(wow_window_words_client_state_value(retained))));
@@ -197,7 +197,7 @@ static void verify_real_dialog_lifecycle(wow_user_task_lifecycle *lifecycle)
         void *allocation;
         real_dialog_veto_borrow=NULL;wow_dialog_failed_allocation=NULL;
         if(failure)real_dialog_veto=TRUE;else wow_dialog_fail_publication=1;
-        window=kind?wow_window_create_boundA(runtime->thread,atom,&request,&ww,NULL):
+        window=kind?fixture_window_create_boundA(runtime->thread,atom,&request,&ww,NULL):
             wow_user_server_create_dialog(GetModuleHandleA(NULL),dialog,sizeof(storage),NULL,
                 real_dialog_callback,0x4473,SCDLG_CLIENT|SCDLG_ANSI|SCDLG_NOREVALIDATE);
         real_dialog_veto=FALSE;wow_dialog_fail_publication=0;BORROW_CHECK(!window);

@@ -12,6 +12,7 @@
 #endif
 #include "wow_menu_resource_bindings.h"
 #include "wow_user_registration_state.h"
+#include "wow_registration_provider.h"
 #include "wow_private_user_compat.h"
 #include "wow_menu_native_bindings.h"
 #include "compat/include/wow_user_runtime.h"
@@ -212,9 +213,6 @@ int __cdecl main(int argc, char **argv)
 }
 #ifdef WOW_RESOURCE_BOUND_FIXTURE
 #undef main
-BOOL WINAPI ValidateMENUITEMINFO(LPMENUITEMINFOW, LPMENUITEMINFOW, DWORD);
-BOOL WINAPI ValidateMENUINFO(LPCMENUINFO, DWORD);
-
 /* These menus are native USER objects with no WOW owner. */
 #pragma push_macro("DestroyMenu")
 #undef DestroyMenu
@@ -261,36 +259,6 @@ static void menu_index_cases(void)
 }
 #pragma pop_macro("DestroyMenu")
 
-static void xp_menu_validation_cases(void)
-{
-    MENUITEMINFOW input = {0}, output = {0};
-    MENUINFO menu = {0};
-    input.cbSize = sizeof(input);
-    input.fMask = MIIM_TYPE;
-    input.fType = MFT_STRING;
-    input.dwTypeData = L"XP";
-    CHECK(ValidateMENUITEMINFO(&input, &output, 0));
-    CHECK((output.fMask & (MIIM_FTYPE | MIIM_STRING | MIIM_BITMAP)) ==
-        (MIIM_FTYPE | MIIM_STRING | MIIM_BITMAP));
-    CHECK(input.fMask == MIIM_TYPE);
-    input.cbSize = FIELD_OFFSET(MENUITEMINFOW, hbmpItem);
-    CHECK(ValidateMENUITEMINFO(&input, &output, 1));
-    CHECK(output.cbSize == sizeof(output) && output.hbmpItem == NULL);
-    input.cbSize = sizeof(input);
-    input.fMask = MIIM_TYPE | MIIM_STRING;
-    SetLastError(0);
-    CHECK(!ValidateMENUITEMINFO(&input, &output, 0));
-    CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-    input.fMask = MIIM_STATE; input.fState = 0x80000000;
-    CHECK(!ValidateMENUITEMINFO(&input, &output, 0));
-    menu.cbSize = sizeof(menu); menu.fMask = MIM_STYLE;
-    menu.dwStyle = MNS_CHECKORBMP;
-    CHECK(ValidateMENUINFO(&menu, 0));
-    menu.dwStyle = 1;
-    CHECK(!ValidateMENUINFO(&menu, 0));
-    CHECK(ValidateMENUINFO(&menu, 1));
-    CHECK(!ValidateMENUINFO(NULL, 0));
-}
 int __cdecl wow_original_menu_resource_fixture(void)
 {
     char *ordinary[] = {"resource-menu", NULL};
@@ -302,11 +270,10 @@ int __cdecl wow_original_menu_resource_fixture(void)
     input.pfnLoadResource = W32LoadResource;
     input.pfnLockResource = W32LockResource;
     input.pfnUnlockResource = W32UnlockResource;
-    wow_user_set_registered_callbacks(&input);
+    wow_registration_provider_current()->set_callbacks(&input);
     errors = step = fail_at = 0;
     owner_probe = string_name = FALSE;
     callbacks_active = TRUE;
-    xp_menu_validation_cases();
     menu_index_cases();
     __try {
         result = wow_original_menu_resource_main(1, ordinary);
@@ -314,7 +281,7 @@ int __cdecl wow_original_menu_resource_fixture(void)
         string_name = FALSE;
         if (wow_original_menu_resource_main(2, ownerdraw)) result = 1;
     } __finally {
-        wow_user_set_registered_callbacks(&saved);
+        wow_registration_provider_current()->set_callbacks(&saved);
         callbacks_active = FALSE;
     }
     return result;

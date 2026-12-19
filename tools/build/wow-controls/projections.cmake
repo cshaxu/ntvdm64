@@ -33,7 +33,7 @@ control_slice(callproc "${message_client}" "ULONG_PTR GetCPD(" "" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/callproc-original.c"
   CONTENT "#include \"${NTVDM_REPO}/test/integration/wow-controls/dialog-getset/precomp.h\"\n#line ${callproc_line} \"${message_client}\"\n${callproc}" @ONLY)
 control_slice(globals "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"
-  "CRITICAL_SECTION gcsLookaside;" "HDC    ghdcBits2;" FALSE)
+  "CRITICAL_SECTION gcsLookaside;" "PFNWOWTASK16SCHEDNOTIFY pfnWowTask16SchedNotify;" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/control-globals.c" CONTENT "#include <windows.h>\n#line ${globals_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c\"\n${globals}" @ONLY)
 set(dialog "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr.c")
 set(keyboard "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c")
@@ -92,7 +92,7 @@ set(template_source "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clres
 control_slice(template_walk "${template_source}" "PBYTE SkipIDorString("
   "FUNCLOG6(LOG_GENERAL, INT_PTR, WINAPI, DialogBoxIndirectParamAorW," FALSE)
 control_slice(template_entry "${template_source}" "INT_PTR WINAPI DialogBoxIndirectParamAorW("
-  "BOOL WINAPI _FreeResource(" FALSE)
+  "HBITMAP Convert1BppToMonoBitmap(" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-template-original.c"
   CONTENT "#include \"control-client/precomp.h\"\n#line ${template_walk_line} \"${template_source}\"\n${template_walk}\n#line ${template_entry_line} \"${template_source}\"\n${template_entry}" @ONLY)
 

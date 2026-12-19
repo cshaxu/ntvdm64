@@ -178,7 +178,6 @@ conditionalized in the following way:
 // the need for querying the remote adapter status to obtain the name.
 //
 
-#define SMBSERVER_LOCAL_ENDPOINT_NAME "*SMBSERVER      "
 
 //
 // SMB Command code definitions:
@@ -1037,8 +1036,6 @@ typedef struct _NT_SMB_HEADER {
 #define Added              0
 #define Removed            1
 #define Modified           2
-#define RenamedOldName     3
-#define RenamedNewName     4
 
 //
 // Lockrange for use with OS/2 DosFileLocks call
@@ -1247,7 +1244,6 @@ typedef struct _NT_SMB_HEADER {
 // If set, verify all writes.
 //
 
-#define SMB_VERIFY_WRITES
 
 //
 // Define file attribute bits as used in the SMB protocol.  The specific
@@ -1262,11 +1258,6 @@ typedef struct _NT_SMB_HEADER {
 // resource is being or has been connected to.
 //
 
-#define SHARE_TYPE_NAME_DISK "A:"
-#define SHARE_TYPE_NAME_PIPE "IPC"
-#define SHARE_TYPE_NAME_COMM "COMM"
-#define SHARE_TYPE_NAME_PRINT "LPT1:"
-#define SHARE_TYPE_NAME_WILD "?????"
 
 //
 // SMB Error codes:

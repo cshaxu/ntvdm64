@@ -1,4 +1,5 @@
 #include "wow_user_client_view_layout.h"
+enum { TEST_TYPE_CURSOR = 3, TEST_TYPE_ACCELTABLE = 8 };
 #include "../../support/wow_control_entry_fixture_provider.h"
 #include "wow_task_lifecycle_fixture_provider.h"
 #include "../../support/wow_class_client_fixture_provider.h"
@@ -220,7 +221,7 @@ static LRESULT reentrant_receive_body(HWND window, UINT message,
             BeginPaint(window, &paint);
             EndPaint(window, &paint);
             /* Exercise a nested public text call during synchronous paint. */
-            CHECK(wow_native_SetWindowTextW(window, L"\x4e2d\x6587"));
+            CHECK(wow_native_SendMessageW(window, WM_SETTEXT, 0, (LPARAM)L"\x4e2d\x6587"));
             CHECK(!binding->exclusive_held);
             return 0;
         }
@@ -350,8 +351,8 @@ static void verify_control_callouts(wow_user_runtime_thread *binding,
         0, 0, 16, 16, parent, (HMENU)(INT_PTR)17, cls->hInstance, NULL);
     CHECK(child != NULL);
     if (!child) { DestroyWindow(parent); return; }
-    CHECK(wow_window_words_attach(parent, &words));
-    CHECK(wow_window_words_attach(child, &words));
+    CHECK(wow_window_words_attach_target(parent, &words, NULL, NULL));
+    CHECK(wow_window_words_attach_target(child, &words, NULL, NULL));
     parent_words = wow_window_words_acquire(parent);
     child_words = wow_window_words_acquire(child);
     CHECK(parent_words && child_words);
@@ -500,7 +501,7 @@ static void verify_receive_callout(wow_user_runtime_thread *binding)
         DWORD_PTR returned = 0;
         /* Real production wrapper and native SendMessage, with a test-only
          * WND owner association. No guest projection/CCPU claim is made. */
-        CHECK(wow_window_words_attach(window, &words));
+        CHECK(wow_window_words_attach_target(window, &words, NULL, NULL));
         borrow = wow_window_words_acquire(window);
         CHECK(borrow != NULL);
         if (borrow) {
@@ -859,7 +860,7 @@ static DWORD WINAPI cross_receiver(void *parameter)
     test->window = CreateWindowExW(0, L"WOW_NATIVE_CROSS", L"", 0, 0, 0, 1, 1,
         HWND_MESSAGE, NULL, GetModuleHandleW(NULL), test);
     CHECK(test->window != NULL);
-    CHECK(wow_window_words_attach(test->window, &words));
+    CHECK(wow_window_words_attach_target(test->window, &words, NULL, NULL));
     borrow = wow_window_words_acquire(test->window);
     if (!borrow) ExitProcess(94);
     /* Native-only owner association, as in the same-thread production test. */
@@ -915,7 +916,7 @@ static void verify_cross_callout(session *owner, wow_user_runtime_thread *bindin
     test.sender_window = CreateWindowExW(0, cls.lpszClassName, L"", 0,
         0, 0, 1, 1, HWND_MESSAGE, NULL, cls.hInstance, &test);
     CHECK(test.sender_window != NULL);
-    CHECK(wow_window_words_attach(test.sender_window, &sender_words));
+    CHECK(wow_window_words_attach_target(test.sender_window, &sender_words, NULL, NULL));
     sender_borrow = wow_window_words_acquire(test.sender_window);
     if (!sender_borrow) ExitProcess(94);
     wow_window_words_cleanup_value(sender_borrow)->thread = binding->thread;
@@ -1262,9 +1263,9 @@ static void WINAPI destroy_cleanup_fixture_resource(
     (void)context;
     if (entry->bType == TYPE_MENU)
         destroyed = DestroyMenu((HMENU)resource->native);
-    else if (entry->bType == TYPE_CURSOR)
+    else if (entry->bType == TEST_TYPE_CURSOR)
         destroyed = DestroyCursor((HCURSOR)resource->native);
-    else if (entry->bType == TYPE_ACCELTABLE)
+    else if (entry->bType == TEST_TYPE_ACCELTABLE)
         destroyed = DestroyAcceleratorTable((HACCEL)resource->native);
     CHECK(destroyed);
     if (destroyed) {
@@ -1289,7 +1290,7 @@ static LRESULT CALLBACK cleanup_fixture_window_proc(HWND window, UINT message, W
 static void verify_original_cleanup_ownership(void)
 {
     static const BYTE types[] = {
-        TYPE_MENU, TYPE_CURSOR, TYPE_ACCELTABLE, TYPE_MENU, TYPE_MENU,
+        TYPE_MENU, TEST_TYPE_CURSOR, TEST_TYPE_ACCELTABLE, TYPE_MENU, TYPE_MENU,
         TYPE_MENU, TYPE_CALLPROC
     };
     wow_class_lookup_context classes = {0};
@@ -1326,7 +1327,7 @@ static void verify_original_cleanup_ownership(void)
     wc.hInstance = GetModuleHandleA(NULL);
     wc.lpszClassName = "S25_CLEANUP_OWNER";
     RtlInitUnicodeString(&name, L"S25_CLEANUP_OWNER");
-    atom = wow_class_words_register(&classes, &wc, &name, words, NULL);
+    atom = wow_class_words_register_target(&classes, &wc, &name, words, NULL, NULL);
     CHECK(atom != 0);
     if (!atom) return;
     classes.pclsPrivateList->hTaskWow = task.hTaskWow;
@@ -1389,9 +1390,9 @@ static void verify_original_cleanup_ownership(void)
         handles[i].phead = &resources[i];
         handles[i].pOwner = i == 3 ? &foreign_process : &process;
         if (types[i] == TYPE_MENU) resources[i].native = CreateMenu();
-        else if (types[i] == TYPE_CURSOR)
+        else if (types[i] == TEST_TYPE_CURSOR)
             resources[i].native = CreateCursor(wc.hInstance, 0, 0, 32, 32, and_mask, xor_mask);
-        else if (types[i] == TYPE_ACCELTABLE)
+        else if (types[i] == TEST_TYPE_ACCELTABLE)
             resources[i].native = CreateAcceleratorTableA(&accelerator, 1);
         CHECK(types[i] == TYPE_CALLPROC || resources[i].native);
     }

@@ -44,10 +44,8 @@ static HANDLE create_bound(LPSECURITY_ATTRIBUTES attributes, SIZE_T stack_bytes,
 {
     win32_thread_hooks hooks;
     if (!initialized) {
-        unsigned count = (entry.cdecl_entry != NULL) + (entry.winapi_entry != NULL) +
-            (entry.void_entry != NULL) + (entry.void_parameter_entry != NULL);
-        SetLastError(count != 1u || (entry.void_entry && parameter)
-            ? ERROR_INVALID_PARAMETER : ERROR_INVALID_STATE);
+        SetLastError(entry.cdecl_entry || entry.winapi_entry || entry.void_parameter_entry
+            ? ERROR_INVALID_STATE : ERROR_INVALID_PARAMETER);
         return NULL;
     }
     hooks.owner = compat_host_context_current();
@@ -74,16 +72,6 @@ HANDLE opennt_create_winapi_thread_named(LPSECURITY_ATTRIBUTES attributes,
 {
     win32_thread_entry entry = {0};
     entry.winapi_entry = start_routine;
-    return create_bound(attributes, stack_bytes, entry, parameter, flags,
-        thread_id, source_name);
-}
-
-HANDLE opennt_create_void_cdecl_thread_named(LPSECURITY_ATTRIBUTES attributes,
-    SIZE_T stack_bytes, OPENNT_VOID_CDECL_THREAD_START_ROUTINE start_routine, LPVOID parameter,
-    DWORD flags, LPDWORD thread_id, const char *source_name)
-{
-    win32_thread_entry entry = {0};
-    entry.void_entry = start_routine;
     return create_bound(attributes, stack_bytes, entry, parameter, flags,
         thread_id, source_name);
 }

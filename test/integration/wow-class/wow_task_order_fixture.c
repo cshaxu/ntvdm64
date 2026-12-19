@@ -6,6 +6,9 @@
 #include <stdio.h>
 #include <stdarg.h>
 
+#define WOW_TASK_SMF_RECEIVE 0x1000u
+#define WOW_TASK_SMF_SEND 0x2000u
+
 /* The linked SoftPC host owns a silent production printf. Emit fixture
  * evidence through the native output handle, not that product diagnostic. */
 static void fixture_print(const char *format, ...)
@@ -736,23 +739,6 @@ static void WINAPI init_cursor(wow_task_order_process *p,DWORD timeout)
     }
     ++v->cursor;
 }
-VOID WINAPI _AllowForegroundActivation(VOID);
-VOID WINAPI ClearWakeMask(VOID);
-BOOL WINAPI _GetInputState(VOID);
-static void native_input_state(void)
-{
-    MSG message;
-    DWORD status;
-    PeekMessageW(&message, NULL, 0, 0, PM_NOREMOVE);
-    GetQueueStatus(QS_ALLINPUT);
-    CHECK(PostThreadMessageW(GetCurrentThreadId(), WM_APP + 0x37, 17, 29));
-    CHECK(!_GetInputState());
-    status = GetQueueStatus(QS_POSTMESSAGE);
-    CHECK(!(LOWORD(status) & QS_POSTMESSAGE));
-    CHECK(HIWORD(status) & QS_POSTMESSAGE);
-    CHECK(PeekMessageW(&message, NULL, WM_APP + 0x37, WM_APP + 0x37, PM_REMOVE));
-    CHECK(message.wParam == 17 && message.lParam == 29);
-}
 static void initialization(void)
 {
     const wow_task_init_ops ops={init_journal,init_attach,init_cursor};
@@ -812,19 +798,6 @@ static void initialization(void)
         CHECK(!!(process.usi.dwFlags&STARTF_USESIZE)==(mode==1));
         if(mode==1) CHECK(process.usi.dwX==12 && process.usi.dwY==20 && process.usi.dwXSize==12 && process.usi.dwYSize==40);
         CHECK(!shared.allowForegroundActivate);
-        _AllowForegroundActivation();
-        CHECK(shared.allowForegroundActivate);
-        {
-            wow_task_order_queue queue = {0};
-            queue.fsWakeMask = 0xffff;
-            queue.fsChangeBits = 0x1234;
-            queue.fsWakeBits = 0x4321;
-            thread.pcti = &queue;
-            ClearWakeMask();
-            CHECK(queue.fsWakeMask == 0);
-            CHECK(queue.fsChangeBits == 0x1234 && queue.fsWakeBits == 0x4321);
-            thread.pcti = NULL;
-        }
         CHECK(thread.ptdb->nEvents==0 && shared.nEvents==0);
         /* Native queue/window cleanup is mocked above, so retirement here
          * proves only original TDB/name/event ownership, not USER teardown. */
@@ -839,18 +812,6 @@ static void initialization(void)
         CHECK(wow_user_runtime_unbind(&binding));
     }
 }
-
-/* Recovered queue.c parser: caller buffer is restored after length discovery. */
-ULONG WINAPI ParseReserved(WCHAR *, WCHAR *);
-static void reserved_parameters(void)
-{
-    WCHAR text[] = L"other=7 value=123 tail=4";
-    CHECK(ParseReserved(NULL,L"value=")==0);
-    CHECK(ParseReserved(text,L"absent=")==0);
-    CHECK(ParseReserved(text,L"value=")==123);
-    CHECK(!wcscmp(text,L"other=7 value=123 tail=4"));
-}
-
 
 int __cdecl main(void)
 {
@@ -879,9 +840,7 @@ int __cdecl main(void)
     native_synchronous_send(TRUE, FALSE);
     native_synchronous_send(TRUE, TRUE);
     registration();
-    native_input_state();
     initialization();
-    reserved_parameters();
     printf("WOW_ORIGINAL_TASK_ORDER errors=%u sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n",errors);
     return errors!=0;
 }

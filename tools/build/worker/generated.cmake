@@ -1,13 +1,5 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../OriginalVdmConfig.cmake")
 include(exports.cmake)
-# Native DLL export omitted from the current SDK import library.
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/netapi32-extra.def"
-  CONTENT "LIBRARY NETAPI32.DLL\nEXPORTS\n    NetServerEnumEx\n" @ONLY)
-add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/netapi32-extra.lib"
-  COMMAND "${NTVDM_LIB}" /nologo /machine:x86
-    "/def:${CMAKE_BINARY_DIR}/generated/netapi32-extra.def"
-    "/out:${CMAKE_BINARY_DIR}/netapi32-extra.lib"
-  DEPENDS "${CMAKE_BINARY_DIR}/generated/netapi32-extra.def" VERBATIM)
 set(base "${NTVDM_REPO}/src/mvdm-host/softpc.new/base")
 set(cvid_templates "${NTVDM_REPO}/src/mvdm-templates/new/cvidc")
 set(cvid_renderer "${NTVDM_REPO}/tools/mvdm-templates/render.cmake")

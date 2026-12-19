@@ -90,11 +90,6 @@ typedef enum _USERPROCESSINFOCLASS {
     UserProcessFlags
 } USERPROCESSINFOCLASS;
 
-WINUSERAPI
-NTSTATUS
-NtUserSoundSentry(
-    VOID
-    );
 
 WINUSERAPI
 NTSTATUS

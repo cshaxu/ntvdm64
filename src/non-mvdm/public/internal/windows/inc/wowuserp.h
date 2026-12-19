@@ -23,11 +23,9 @@ typedef UINT    (WINAPI *PFNLSIZE)(HLOCAL hMem, HANDLE hInstance);
 typedef HLOCAL  (WINAPI *PFNLFREE)(HLOCAL hMem, HANDLE hInstance);
 typedef WORD    (WINAPI *PFN16GALLOC)(UINT flags, DWORD cb);
 typedef VOID    (WINAPI *PFN16GFREE)(WORD h16Mem);
-typedef DWORD   (WINAPI *PFNGETMODFNAME)(HANDLE hModule, LPTSTR lpszPath, DWORD cchPath);
 typedef VOID    (WINAPI *PFNEMPTYCB)(VOID);
 typedef DWORD   (WINAPI *PFNGETEXPWINVER)(HANDLE hModule);
 typedef HANDLE  (WINAPI *PFNFINDA)(HANDLE hModule, LPCSTR lpName,  LPCSTR lpType,  WORD wLang);
-typedef HANDLE  (WINAPI *PFNFINDW)(HANDLE hModule, LPCWSTR lpName, LPCWSTR lpType, WORD wLang);
 typedef HANDLE  (WINAPI *PFNLOAD)(HANDLE hModule, HANDLE hResInfo);
 typedef BOOL    (WINAPI *PFNFREE)(HANDLE hResData, HANDLE hModule);
 typedef LPSTR   (WINAPI *PFNLOCK)(HANDLE hResData, HANDLE hModule);
@@ -225,7 +223,6 @@ typedef struct tagAPFNWOWHANDLERSOUT
 #define FNID_START                  0x0000029A
 #define FNID_END                    0x000002B8
 
-#define WOWCLASS_UNKNOWN    0   // here begin our "window handle" classes
 #define WOWCLASS_WIN16      1
 #define WOWCLASS_BUTTON     2
 #define WOWCLASS_COMBOBOX   3

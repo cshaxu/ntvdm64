@@ -28,7 +28,6 @@ DWORD WINAPI NtvdmAuthorizeExit(DWORD exit_code);
 VOID WINAPI W32ExitWowProcess(DWORD exit_code);
 BOOL WINAPI wow_user_get_messageA(LPMSG, HWND, UINT, UINT);
 BOOL WINAPI wow_user_peek_messageA(LPMSG, HWND, UINT, UINT, UINT);
-BOOL WINAPI wow_user_get_messageW(LPMSG, HWND, UINT, UINT);
 BOOL WINAPI wow_user_peek_messageW(LPMSG, HWND, UINT, UINT, UINT);
 BOOL WINAPI wow_user_wait_message(void);
 LRESULT WINAPI wow_native_CallNextHookEx(HHOOK, int, WPARAM, LPARAM);
@@ -37,7 +36,6 @@ BOOL WINAPI wow_native_EnterReaderModeHelper(HWND);
 BOOL WINAPI wow_native_SetWindowPos(HWND w, HWND after, int x, int y, int cx, int cy, UINT flags);
 BOOL WINAPI wow_native_MoveWindow(HWND w, int x, int y, int cx, int cy, BOOL paint);
 BOOL WINAPI wow_native_ShowWindow(HWND w, int show);
-BOOL WINAPI wow_native_AnimateWindow(HWND, DWORD, DWORD);
 VOID WINAPI wow_native_NotifyWinEvent(DWORD, HWND, LONG, LONG);
 BOOL WINAPI wow_native_EnableWindow(HWND w, BOOL enable);
 HWND WINAPI wow_native_SetActiveWindow(HWND w);
@@ -74,12 +72,8 @@ BOOL WINAPI wow_native_GetScrollRange(HWND, int, LPINT, LPINT);
 BOOL WINAPI wow_native_EnableScrollBar(HWND w, UINT bar, UINT arrows);
 /* Recovered EDIT native leaves share the existing callout/return owner. */
 HDC WINAPI wow_native_BeginPaint(HWND, LPPAINTSTRUCT);
-HDC WINAPI wow_native_GetDC(HWND);
-HDC WINAPI wow_native_GetWindowDC(HWND);
-HDC WINAPI wow_native_GetDCEx(HWND, HRGN, DWORD);
 HWND WINAPI wow_user_window_native_handle(HWND);
 BOOL WINAPI wow_native_EndPaint(HWND, const PAINTSTRUCT *);
-int WINAPI wow_native_SetScrollInfo(HWND, int, LPCSCROLLINFO, BOOL);
 BOOL WINAPI wow_native_CreateCaret(HWND, HBITMAP, int, int);
 BOOL WINAPI wow_native_DestroyCaret(void);
 BOOL WINAPI wow_native_SetCaretPos(int, int);
@@ -100,7 +94,6 @@ BOOL WINAPI wow_native_CallMsgFilterA(LPMSG message, int code);
 BOOL WINAPI wow_native_CallMsgFilterW(LPMSG message, int code);
 int WINAPI wow_native_GetWindowTextLengthA(HWND w);
 BOOL WINAPI wow_native_SetWindowTextA(HWND w, LPCSTR text);
-BOOL WINAPI wow_native_SetWindowTextW(HWND w, LPCWSTR text);
 BOOL WINAPI wow_native_SetDlgItemTextW(HWND w, int id, LPCWSTR text);
 LRESULT WINAPI wow_native_SendMessageA(HWND w, UINT message, WPARAM wp, LPARAM lp);
 LRESULT WINAPI wow_native_SendMessageW(HWND w, UINT message, WPARAM wp, LPARAM lp);
@@ -150,14 +143,12 @@ int WINAPI wow_native_EnumPropsA(HWND, PROPENUMPROCA);
 #define RegisterWowExec wow_user_register_wow_exec
 #define GetMessageA wow_user_get_messageA
 #define PeekMessageA wow_user_peek_messageA
-#define GetMessageW wow_user_get_messageW
 #define PeekMessageW wow_user_peek_messageW
 #define WaitMessage wow_user_wait_message
 #define BringWindowToTop wow_native_BringWindowToTop
 #define SetWindowPos wow_native_SetWindowPos
 #define MoveWindow wow_native_MoveWindow
 #define ShowWindow wow_native_ShowWindow
-#define AnimateWindow wow_native_AnimateWindow
 #define NotifyWinEvent wow_native_NotifyWinEvent
 #define EnableWindow wow_native_EnableWindow
 #define SetActiveWindow wow_native_SetActiveWindow
@@ -205,7 +196,6 @@ int WINAPI wow_native_EnumPropsA(HWND, PROPENUMPROCA);
 #define CallMsgFilterW wow_native_CallMsgFilterW
 #define GetWindowTextLengthA wow_native_GetWindowTextLengthA
 #define SetWindowTextA wow_native_SetWindowTextA
-#define SetWindowTextW wow_native_SetWindowTextW
 #define SetDlgItemTextW wow_native_SetDlgItemTextW
 #define SendMessageA wow_native_SendMessageA
 #define SendMessageW wow_native_SendMessageW

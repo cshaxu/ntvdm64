@@ -32,12 +32,9 @@ LONG WINAPI wow_registry_query_info_key(HKEY key, LPTSTR class_name,
     LPDWORD values, LPDWORD maximum_value_name_length,
     LPDWORD maximum_value_data_length, LPDWORD security_descriptor,
     PFILETIME last_write_time);
-LONG WINAPI wow_registry_enum_value(HKEY key, DWORD index, LPSTR value_name,
-    LPDWORD value_name_size, LPDWORD reserved, LPDWORD type, LPBYTE data,
-    LPDWORD data_size);
 VOID WINAPI wow_registry_binding_shutdown(VOID);
 
-/* This header is force-included only for the two selected original caller
+/* This header is force-included only for the selected original caller
  * bodies.  It comes after windows.h here, so a later original winreg.h
  * include is guarded and cannot replace these aliases. */
 #undef RegOpenKey
@@ -51,7 +48,6 @@ VOID WINAPI wow_registry_binding_shutdown(VOID);
 #undef RegEnumKey
 #undef RegOpenKeyEx
 #undef RegQueryInfoKey
-#undef RegEnumValue
 #define RegOpenKey wow_registry_open_key
 #define RegCreateKey wow_registry_create_key
 #define RegCloseKey wow_registry_close_key
@@ -63,6 +59,5 @@ VOID WINAPI wow_registry_binding_shutdown(VOID);
 #define RegEnumKey wow_registry_enum_key
 #define RegOpenKeyEx wow_registry_open_key_ex
 #define RegQueryInfoKey wow_registry_query_info_key
-#define RegEnumValue wow_registry_enum_value
 
 #endif

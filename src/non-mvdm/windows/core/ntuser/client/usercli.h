@@ -62,7 +62,6 @@ typedef LRESULT (APIENTRY *CFNSCSENDMESSAGE)(HWND, UINT, WPARAM, LPARAM,
 
 #define USERGLOBALLOCK(h, p)   p = GlobalLock((HANDLE)(h))
 #define UserGlobalReAlloc(pmem, cnt, flags) GlobalReAlloc(pmem,cnt,flags)
-#define UserGlobalSize(pmem)                GlobalSize(pmem)
 #define WOWGLOBALFREE(pmem)                 GlobalFree(pmem)
 
 /*
@@ -117,7 +116,6 @@ extern PFNWOWWNDPROCEX      pfnWowWndProcEx;
 
 #define RevalidateHwnd(hwnd)    ((PWND)HMValidateHandleNoSecure(hwnd, TYPE_WINDOW))
 
-#define VALIDATEHMENU(hmenu)        ((PMENU)HMValidateHandle(hmenu, TYPE_MENU))
 
 /*
  * REBASE macros take kernel desktop addresses and convert them into
@@ -229,11 +227,6 @@ typedef struct _IN_STRING {
     BOOL fAllocated;
 } IN_STRING, *PIN_STRING;
 
-typedef struct _LARGE_IN_STRING {
-    LARGE_UNICODE_STRING strCapture;
-    PLARGE_UNICODE_STRING pstr;
-    BOOL fAllocated;
-} LARGE_IN_STRING, *PLARGE_IN_STRING;
 
 /*
  * Lookaside definitions
@@ -278,7 +271,6 @@ typedef struct _TL {
 } TL;
 #endif
 
-#define BST_DONTCLICK       0x0080
 #define CBLISTBOXID 1000
 /***************************************************************************\
 *
@@ -600,9 +592,6 @@ DWORD  Event(PEVENT_PACKET pep);
 *
 \***************************************************************************/
 
-BOOL  APIENTRY _FreeResource(HANDLE hResData, HINSTANCE hModule);
-LPSTR APIENTRY _LockResource(HANDLE hResData, HINSTANCE hModule);
-BOOL  APIENTRY _UnlockResource(HANDLE hResData, HINSTANCE hModule);
 
 #define FINDRESOURCEA(hModule,lpName,lpType)         ((*(pfnFindResourceExA))(hModule, lpType, lpName, 0))
 #define FINDRESOURCEW(hModule,lpName,lpType)         ((*(pfnFindResourceExW))(hModule, lpType, lpName, 0))
@@ -621,34 +610,6 @@ BOOL  APIENTRY _UnlockResource(HANDLE hResData, HINSTANCE hModule);
 typedef BITMAPINFOHEADER UNALIGNED *UPBITMAPINFOHEADER;
 typedef BITMAPCOREHEADER UNALIGNED *UPBITMAPCOREHEADER;
 
-HLOCAL WINAPI DispatchLocalAlloc(
-    UINT uFlags,
-    UINT uBytes,
-    HANDLE hInstance);
-
-HLOCAL WINAPI DispatchLocalReAlloc(
-    HLOCAL hMem,
-    UINT uBytes,
-    UINT uFlags,
-    HANDLE hInstance,
-    PVOID* ppv);
-
-LPVOID WINAPI DispatchLocalLock(
-    HLOCAL hMem,
-    HANDLE hInstance);
-
-BOOL WINAPI DispatchLocalUnlock(
-    HLOCAL hMem,
-    HANDLE hInstance);
-
-UINT WINAPI DispatchLocalSize(
-    HLOCAL hMem,
-    HANDLE hInstance);
-
-HLOCAL WINAPI DispatchLocalFree(
-    HLOCAL hMem,
-    HANDLE hInstance);
-
 #define UserLocalAlloc(uFlag,uBytes) HeapAlloc(pUserHeap, uFlag, (uBytes))
 #define UserLocalReAlloc(p, uBytes, uFlags) HeapReAlloc(pUserHeap, uFlags, (LPSTR)(p), (uBytes))
 #define UserLocalFree(p)    HeapFree(pUserHeap, 0, (LPSTR)(p))
@@ -658,7 +619,6 @@ HLOCAL WINAPI DispatchLocalFree(
 
 #ifndef _USERK_
 BOOL RtlCaptureAnsiString(PIN_STRING, LPCSTR, BOOL);
-BOOL RtlCaptureLargeAnsiString(PLARGE_IN_STRING, LPCSTR, BOOL);
 #endif  // !_USERK_
 
 PWND FASTCALL ValidateHwnd(HWND hwnd);
@@ -862,7 +822,6 @@ LRESULT EditWndProc(PWND, UINT, WPARAM, LPARAM);
 \***************************************************************************/
 
 LPHLP  HFill(LPCSTR lpszHelp, DWORD ulCommand, ULONG_PTR ulData);
-BOOL SetVideoTimeout(DWORD dwVideoTimeout);
 
 DWORD _GetWindowLong(PWND pwnd, int index, BOOL bAnsi);
 #define _GetWindowLongPtr   _GetWindowLong
@@ -900,7 +859,6 @@ LRESULT APIENTRY EditWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 LRESULT APIENTRY EditWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT SendMessageWorker(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam, BOOL fAnsi);
 
-VOID GetActiveKeyboardName(LPWSTR lpszName);
 void SetWindowState(PWND pwnd, UINT flags);
 void ClearWindowState(PWND pwnd, UINT flags);
 
@@ -979,11 +937,6 @@ ATOM RegisterClassExWOWA(
     WORD fnid,
     DWORD dwFlags);
 
-ATOM RegisterClassExWOWW(
-    PWNDCLASSEXW lpWndClass,
-    LPDWORD pdwWOWstuff,
-    WORD fnid,
-    DWORD dwFlags);
 
 /*
  * dlgmgrc.c
@@ -1028,7 +981,6 @@ BOOL PaintRect(
     HBRUSH hbr,
     LPRECT lprc);
 
-#define NtUserReleaseDC(hwnd,hdc)  NtUserCallOneParam((ULONG_PTR)(hdc), SFI__RELEASEDC)
 #define NtUserCreateMenu()   (HMENU)NtUserCallNoParam(SFI__CREATEMENU)
 #define NtUserDestroyCaret() (BOOL)NtUserCallNoParam(SFI_ZZZDESTROYCARET)
 #define NtUserEnableWindow(hwnd, bEnable) (BOOL)NtUserCallHwndParamLock((hwnd), (bEnable),SFI_XXXENABLEWINDOW)
@@ -1170,15 +1122,10 @@ UINT        GetACPCharSet();
 \***************************************************************************/
 // cltxt.h
 
-#define MENUAPI_GET     1
 
 // clmenu.c
-BOOL ValidateMENUITEMINFO(LPMENUITEMINFOW lpmiiIn, LPMENUITEMINFOW lpmii, DWORD dwAPICode);
-BOOL ValidateMENUINFO(LPCMENUINFO lpmi, DWORD dwAPICode);
 
 // ntstubs.c
-BOOL ThunkedMenuItemInfo(HMENU hMenu, UINT  nPosition, BOOL fByPosition,
-                            BOOL fInsert, LPMENUITEMINFOW lpmii, BOOL fAnsi);
 
 // menuc.c
 
@@ -1213,7 +1160,6 @@ BOOL ThunkedMenuItemInfo(HMENU hMenu, UINT  nPosition, BOOL fByPosition,
 #define FIRST(pmdi)     (pmdi->idFirstChild)
 #define SCROLL(pmdi)    (pmdi->wScroll)
 
-int   MakeMenuItem(LPWSTR lpOut, PWND pwnd);
 
 /*
  * Drag and Drop menus.
@@ -1273,82 +1219,15 @@ BOOL EnterReaderModeHelper(HWND hwnd);
 /*
  * Server to Client.
  */
-#define GetCallBackDbcsInfo()          (&(GetClientInfo()->msgDbcsCB))
 
 /*
  * Macros for DBCS Messaging for Recieve side.
  */
-#define GET_DBCS_MESSAGE_IF_EXIST(_apiName,_pmsg,_wMsgFilterMin,_wMsgFilterMax,bRemoveMsg)  \
-                                                                                            \
-        if (GetCallBackDbcsInfo()->wParam) {                                                \
-            /*                                                                              \
-             * Check message filter... only WM_CHAR message will be pushed                  \
-             * into CLIENTINFO. Then if WM_CHAR is filtered out, we should                  \
-             * get message from queue...                                                    \
-             */                                                                             \
-            if ((!(_wMsgFilterMin) && !(_wMsgFilterMax)) ||                                 \
-                ((_wMsgFilterMin) <= WM_CHAR && (_wMsgFilterMax) >= WM_CHAR)) {             \
-                PKERNEL_MSG pmsgDbcs = GetCallBackDbcsInfo();                               \
-                /*                                                                          \
-                 * Get pushed message.                                                      \
-                 *                                                                          \
-                 * Backup current message. this backupped message will be used              \
-                 * when Apps peek (or get) message from thier WndProc.                      \
-                 * (see GetMessageA(), PeekMessageA()...)                                   \
-                 *                                                                          \
-                 * pmsg->hwnd    = pmsgDbcs->hwnd;                                          \
-                 * pmsg->message = pmsgDbcs->message;                                       \
-                 * pmsg->wParam  = pmsgDbcs->wParam;                                        \
-                 * pmsg->lParam  = pmsgDbcs->lParam;                                        \
-                 * pmsg->time    = pmsgDbcs->time;                                          \
-                 * pmsg->pt      = pmsgDbcs->pt;                                            \
-                 */                                                                         \
-                COPY_KERNELMSG_TO_MSG((_pmsg),pmsgDbcs);                                   \
-                /*                                                                          \
-                 * if we don't want to clear the cached data, just leave it there.          \
-                 */                                                                         \
-                if (bRemoveMsg) {                                                           \
-                    /*                                                                      \
-                     * Invalidate pushed message in CLIENTINFO.                             \
-                     */                                                                     \
-                    pmsgDbcs->wParam = 0;                                                   \
-                }                                                                           \
-                /*                                                                          \
-                 * Set return value to TRUE.                                                \
-                 */                                                                         \
-                retval = TRUE;                                                              \
-                /*                                                                          \
-                 * Exit function..                                                          \
-                 */                                                                         \
-                goto Exit ## _apiName;                                                      \
-            }                                                                               \
-        }
 
 /*
  * Macros for DBCS Messaging for Send side.
  */
 
-#define DISPATCH_DBCS_MESSAGE_IF_EXIST(_msg,_wParam,_bDbcs,_apiName)                            \
-        /*                                                                                      \
-         * Check we need to send trailing byte or not, if the wParam has Dbcs character         \
-         */                                                                                     \
-        if (IS_DBCS_ENABLED() && (_bDbcs) && (GetCallBackDbcsInfo()->wParam)) {                 \
-            PKERNEL_MSG pmsgDbcsCB = GetCallBackDbcsInfo();                                            \
-            /*                                                                                  \
-             * If an app didn't peek (or get) the trailing byte from within                     \
-             * WndProc, and then pass the DBCS TrailingByte to the ANSI WndProc here            \
-             * pmsgDbcsCB->wParam has DBCS TrailingByte here.. see above..                      \
-             */                                                                                 \
-            (_wParam) = KERNEL_WPARAM_TO_WPARAM(pmsgDbcsCB->wParam);                            \
-            /*                                                                                  \
-             * Invalidate cached message.                                                       \
-             */                                                                                 \
-            pmsgDbcsCB->wParam = 0;                                                             \
-            /*                                                                                  \
-             * Send it....                                                                      \
-             */                                                                                 \
-            goto _apiName ## Again;                                                             \
-        }
 
 /*
  * DBCS function defined in userrtl.lib (see ..\rtl\userrtl.h)
@@ -1391,12 +1270,10 @@ GetPrimaryMonitor(VOID)
  * UserApiHook functions
  */
 
-BOOL RealAdjustWindowRectEx(LPRECT lpRect, DWORD dwStyle, BOOL bMenu, DWORD dwExStyle);
 
 /*
  * Event logging stuff
  */
-BOOL GetCurrentProcessName(WCHAR *pszProcessName, int cch);
 
 #define MAX_ATOM_LEN    256
 LPWSTR ClassNameToVersion (LPCWSTR lpClassName, LPWSTR pClassVerName, LPWSTR* lpDllName,BOOL bIsANSI);

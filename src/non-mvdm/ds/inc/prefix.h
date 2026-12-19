@@ -45,17 +45,7 @@ Revision History:
 #define _PREFIX_H_INCLUDED_
 
 
-#define PREFIX_NETAPI       "NETAPI32: "
 #define PREFIX_NETLIB       "NETLIB: "
-#define PREFIX_NETLOGON     "NETLOGON: "
-#define PREFIX_NETRAP       "NETRAP: "
-#define PREFIX_PORTUAS      "PORTUAS: "
-#define PREFIX_REPL         "REPL: "
-#define PREFIX_REPL_CLIENT  "REPL-CLIENT: "
-#define PREFIX_REPL_MASTER  "REPL-MASTER: "
-#define PREFIX_SC           "SC: "
-#define PREFIX_SC_CLIENT    "SC-CLIENT: "
-#define PREFIX_WKSTA        "WKSTA: "
 #define PREFIX_XACTSRV      "XACTSRV: "
 
 

@@ -6,7 +6,6 @@
 #include "wow_edit_native_bindings.h"
 #include "wow_user_client_view_layout.h"
 BOOL RtlMBMessageWParamCharToWCS(DWORD, WPARAM *);
-BOOL RtlWCSMessageWParamCharToMB(DWORD, WPARAM *);
 USHORT WINAPI OpenNtUserThreadCodePage(VOID);
 #include "compat/include/wow_native_text_descriptor.h"
 void WINAPI wow_original_text_capture(wow_native_text_descriptor *, const LARGE_STRING *);
@@ -61,34 +60,6 @@ static void layout_codepage_contract(void)
     CHECK(OpenNtUserThreadCodePage() == native_expected);
     CHECK(GetLastError() == 0x447119);
 }
-DWORD RtlGetExpWinVer(HANDLE);
-static void expected_version_contract(void)
-{
-    BYTE *image = VirtualAlloc(NULL, 65536, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
-    PIMAGE_DOS_HEADER dos;
-    PIMAGE_NT_HEADERS nt;
-    DWORD previous;
-    CHECK(RtlGetExpWinVer(NULL) == 0x030a);
-    CHECK(RtlGetExpWinVer((HANDLE)(ULONG_PTR)0x1234) == 0x030a);
-    CHECK(image != NULL);
-    if (!image) return;
-    /* An aligned allocation with no PE header exercises XP's NULL-header path. */
-    CHECK(RtlGetExpWinVer(image) == 0x030a);
-    dos = (PIMAGE_DOS_HEADER)image;
-    dos->e_magic = IMAGE_DOS_SIGNATURE;
-    dos->e_lfanew = 0x80;
-    nt = (PIMAGE_NT_HEADERS)(image + dos->e_lfanew);
-    nt->Signature = IMAGE_NT_SIGNATURE;
-    nt->OptionalHeader.Magic = IMAGE_NT_OPTIONAL_HDR_MAGIC;
-    nt->OptionalHeader.MajorSubsystemVersion = 4;
-    nt->OptionalHeader.MinorSubsystemVersion = 10;
-    CHECK(RtlGetExpWinVer(image) == 0x040a);
-    nt->OptionalHeader.MajorSubsystemVersion = 1;
-    CHECK(RtlGetExpWinVer(image) == 0x030a);
-    CHECK(VirtualProtect(image, 65536, PAGE_NOACCESS, &previous));
-    CHECK(RtlGetExpWinVer(image) == 0x030a);
-    CHECK(VirtualFree(image, 0, MEM_RELEASE));
-}
 static void descriptor_contract(void)
 {
     LARGE_STRING original = {0};
@@ -125,16 +96,12 @@ static void message_character_contract(void)
         value = 0x4241;
         CHECK(RtlMBMessageWParamCharToWCS(messages[i], &value));
         CHECK(value == 0x00420041); /* Two characters, not only the low byte. */
-        CHECK(RtlWCSMessageWParamCharToMB(messages[i], &value));
-        CHECK(value == 0x4241); /* Original reverse path preserves both characters. */
         value = 'A';
         CHECK(RtlMBMessageWParamCharToWCS(messages[i], &value));
         CHECK(value == 'A');
     }
     value = 0xdeadbeef;
     CHECK(RtlMBMessageWParamCharToWCS(WM_USER, &value));
-    CHECK(value == 0xdeadbeef);
-    CHECK(RtlWCSMessageWParamCharToMB(WM_USER, &value));
     CHECK(value == 0xdeadbeef);
 }
 static void password_transform_boundary(void)
@@ -372,7 +339,6 @@ static void direct_edit_text_and_cpd(void)
 
 int main(void)
 {
-    expected_version_contract();
     password_transform_boundary();
     descriptor_contract();
     direct_edit_text_and_cpd();

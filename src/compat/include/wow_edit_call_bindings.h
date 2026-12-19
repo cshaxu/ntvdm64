@@ -51,7 +51,6 @@ DWORD WINAPI wow_edit_control_extent(WORD);
  * The original memory, layout and text algorithms remain untouched. */
 #define NtUserBeginPaint wow_native_BeginPaint
 #define NtUserEndPaint wow_native_EndPaint
-#define NtUserSetScrollInfo wow_native_SetScrollInfo
 #define NtUserCreateCaret wow_native_CreateCaret
 #define NtUserDestroyCaret wow_native_DestroyCaret
 #define NtUserSetCaretPos wow_native_SetCaretPos
@@ -65,9 +64,7 @@ DWORD WINAPI wow_edit_control_extent(WORD);
 /* Shared original control/dialog resource operations retain the existing
  * native-call execution/return owner; do not bypass it with SDK aliases. */
 #define NtUserEnableWindow wow_native_EnableWindow
-#define NtUserMoveWindow wow_native_MoveWindow
 #define NtUserSetWindowPos wow_native_SetWindowPos
-#define NtUserSetParent wow_native_SetParent
 #define NtUserSetActiveWindow wow_native_SetActiveWindow
 #undef NtUserSetForegroundWindow
 #define NtUserSetForegroundWindow wow_native_SetForegroundWindow
@@ -77,7 +74,6 @@ DWORD WINAPI wow_edit_control_extent(WORD);
 #define NtUserSetCursorPos wow_native_SetCursorPos
 #undef NtUserShowCursor
 #define NtUserShowCursor wow_native_ShowCursor
-#define NtUserDragDetect wow_native_DragDetect
 #define NtUserShowWindow wow_native_ShowWindow
 /* Original public winuser.h's Win1.x spelling is SW_SHOWNORMAL (both 1),
  * not a private dialog-show operation. Some SDK profiles omit the alias. */
@@ -85,23 +81,17 @@ DWORD WINAPI wow_edit_control_extent(WORD);
 #define SHOW_OPENWINDOW SW_SHOWNORMAL
 #endif
 C_ASSERT(SHOW_OPENWINDOW == SW_SHOWNORMAL);
-#define NtUserScrollWindowEx wow_native_ScrollWindowEx
 #define NtUserWaitMessage wow_user_wait_message
 #define NtUserSetThreadState wow_dialog_set_thread_state
 /* Bind the original symbolic operation, never its NT4 dispatch number. */
 #define SFI_XXXSETDIALOGSYSTEMMENU wow_dialog_set_system_menu
 #define NtUserCallHwndLock(window, service) service(window)
-/* XP enabled-popup service: native HWND query, then the existing retained
- * window validator. Never reinterpret a native HWND as a private PWND. */
-#define SFI_DWP_GETENABLEDPOPUP(window) \
-    wow_window_client_validate_window_no_rip(GetWindow((window), GW_ENABLEDPOPUP))
 #define NtUserCallHwnd(window, service) service(window)
 #define SFI_ZAPACTIVEANDFOCUS wow_dialog_zap_active_and_focus
 #define SFI_SETDIALOGPOINTER wow_dialog_set_pointer_word
 #define EnterReaderModeHelper wow_native_EnterReaderModeHelper
 #define SFI_ZZZHIDECURSORNOCAPTURE wow_edit_native_HideCursorNoCapture
 #define NtUserCallNoParam(service) service()
-#define NtUserReleaseDC ReleaseDC
 #define NtUserSetCursor wow_native_SetCursor
 #define NtUserSetCapture wow_native_SetCapture
 #define NtUserReleaseCapture wow_native_ReleaseCapture
@@ -110,7 +100,6 @@ C_ASSERT(SHOW_OPENWINDOW == SW_SHOWNORMAL);
 #define NtUserMessageBeep MessageBeep
 #define NtUserSetSystemTimer wow_edit_native_NtUserSetSystemTimer
 #define NtUserKillSystemTimer wow_edit_native_NtUserKillSystemTimer
-#define NtUserKillTimer KillTimer
 #define NtUserSetWindowFNID wow_control_set_fnid
 #define NtUserSetWindowLong wow_window_client_set_window_long
 /* INITCONTROLLOOKASIDE's failure path is in usercli.h, not the .c callers. */

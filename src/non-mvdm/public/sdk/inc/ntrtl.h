@@ -946,9 +946,6 @@ typedef RTL_GENERIC_TABLE *PRTL_GENERIC_TABLE;
 
 // begin_ntifs
 
-#define HEAP_NO_SERIALIZE               0x00000001      // winnt
-#define HEAP_GENERATE_EXCEPTIONS        0x00000004      // winnt
-#define HEAP_ZERO_MEMORY                0x00000008      // winnt
 
 #define HEAP_MAKE_TAG_FLAGS( b, o ) ((ULONG)((b) + ((o) << 18)))  // winnt
 
@@ -1006,15 +1003,6 @@ _ReturnAddress (
 
 // end_ntddk end_nthal end_ntifs end_ntndis
 
-NTSYSAPI
-USHORT
-NTAPI
-RtlCaptureStackBackTrace(
-   IN ULONG FramesToSkip,
-   IN ULONG FramesToCapture,
-   OUT PVOID *BackTrace,
-   OUT PULONG BackTraceHash
-   );
 
 //
 // Capture stack context
@@ -1058,12 +1046,6 @@ RtlCaptureStackBackTrace(
 //
 // end_ntddk end_wdm end_nthal
 
-NTSYSAPI
-NTSTATUS
-NTAPI
-RtlFormatCurrentUserKeyPath (
-    OUT PUNICODE_STRING CurrentUserKeyPath
-    );
 
 // begin_ntddk begin_wdm begin_nthal begin_ntifs
 
@@ -1174,10 +1156,8 @@ RtlUnicodeStringToInteger (
 //  String manipulation routines
 //
 
-#define NLS_MB_CODE_PAGE_TAG (*NlsMbCodePageTag)
 #define NLS_MB_OEM_CODE_PAGE_TAG (*NlsMbOemCodePageTag)
 
-extern BOOLEAN NLS_MB_CODE_PAGE_TAG;     // TRUE -> Multibyte CP, FALSE -> Singlebyte
 extern BOOLEAN NLS_MB_OEM_CODE_PAGE_TAG; // TRUE -> Multibyte CP, FALSE -> Singlebyte
 
 NTSYSAPI
@@ -1216,28 +1196,8 @@ RtlCreateUnicodeString(
 
 // end_ntifs
 
-NTSYSAPI
-BOOLEAN
-NTAPI
-RtlEqualDomainName(
-    IN PCUNICODE_STRING String1,
-    IN PCUNICODE_STRING String2
-    );
 
-NTSYSAPI
-BOOLEAN
-NTAPI
-RtlEqualComputerName(
-    IN PCUNICODE_STRING String1,
-    IN PCUNICODE_STRING String2
-    );
 
-NTSTATUS
-RtlDnsHostNameToComputerName(
-    OUT PUNICODE_STRING ComputerNameString,
-    IN PCUNICODE_STRING DnsHostNameString,
-    IN BOOLEAN AllocateComputerNameString
-    );
 
 // begin_ntddk begin_ntifs
 
@@ -1336,7 +1296,6 @@ RtlEqualUnicodeString(
     BOOLEAN CaseInSensitive
     );
 
-#define HASH_STRING_ALGORITHM_DEFAULT   (0)
 
 // end_ntddk end_wdm end_ntndis
 
@@ -1465,12 +1424,6 @@ RtlxUnicodeStringToOemSize(
 
 // end_ntddk end_wdm
 
-NTSYSAPI
-ULONG
-NTAPI
-RtlxOemStringToUnicodeSize(
-    PCOEM_STRING OemString
-    );
 //
 //  NTSYSAPI
 //  ULONG
@@ -1480,11 +1433,6 @@ RtlxOemStringToUnicodeSize(
 //      );
 //
 
-#define RtlOemStringToUnicodeSize(STRING) (                  \
-    NLS_MB_OEM_CODE_PAGE_TAG ?                               \
-    RtlxOemStringToUnicodeSize(STRING) :                     \
-    ((STRING)->Length + sizeof(ANSI_NULL)) * sizeof(WCHAR) \
-)
 
 //
 //  ULONG
@@ -1688,14 +1636,6 @@ RtlSetEnvironmentVariable(
     PUNICODE_STRING Value
     );
 
-NTSYSAPI
-NTSTATUS
-NTAPI
-RtlQueryEnvironmentVariable_U (
-    PVOID Environment,
-    PUNICODE_STRING Name,
-    PUNICODE_STRING Value
-    );
 
 
 // begin_ntifs
@@ -1723,7 +1663,6 @@ RtlQueryEnvironmentVariable_U (
 //  Compression package types and procedures.
 //
 
-#define COMPRESSION_FORMAT_DEFAULT       (0x0001)   // winnt
 
 //
 //  Compressed Data Information structure.  This structure is
@@ -1761,13 +1700,6 @@ typedef struct _RTL_DRIVE_LETTER_CURDIR {
 // Possible bit values for Flags field.
 //
 
-typedef struct _RTL_USER_PROCESS_INFORMATION {
-    ULONG Length;
-    HANDLE Process;
-    HANDLE Thread;
-    CLIENT_ID ClientId;
-    SECTION_IMAGE_INFORMATION ImageInformation;
-} RTL_USER_PROCESS_INFORMATION, *PRTL_USER_PROCESS_INFORMATION;
 
 NTSYSAPI
 PVOID
@@ -1847,43 +1779,15 @@ RtlZeroMemory) (
 
 #else
 
-#define RtlEqualMemory(Destination,Source,Length) (!memcmp((Destination),(Source),(Length)))
-#define RtlMoveMemory(Destination,Source,Length) memmove((Destination),(Source),(Length))
-#define RtlCopyMemory(Destination,Source,Length) memcpy((Destination),(Source),(Length))
-#define RtlFillMemory(Destination,Length,Fill) memset((Destination),(Fill),(Length))
 #define RtlZeroMemory(Destination,Length) memset((Destination),0,(Length))
 
 #endif
 
 // end_ntndis end_winnt
 
-#if defined(_M_AMD64)
-
-NTSYSAPI
-VOID
-NTAPI
-RtlCopyMemoryNonTemporal (
-   VOID UNALIGNED *Destination,
-   CONST VOID UNALIGNED *Source,
-   SIZE_T Length
-   );
-
-#else
-
-#define RtlCopyMemoryNonTemporal RtlCopyMemory
-
-#endif
 
 // end_ntddk end_wdm end_nthal
 
-NTSYSAPI
-SIZE_T
-NTAPI
-RtlCompareMemoryUlong (
-    PVOID Source,
-    SIZE_T Length,
-    ULONG Pattern
-    );
 
 NTSYSAPI
 VOID
@@ -1894,14 +1798,6 @@ RtlFillMemoryUlong (
    ULONG Pattern
    );
 
-NTSYSAPI
-VOID
-NTAPI
-RtlFillMemoryUlonglong (
-   PVOID Destination,
-   SIZE_T Length,
-   ULONGLONG Pattern
-   );
 
 // end_ntifs
 
@@ -1944,7 +1840,6 @@ DbgBreakPoint(
 
 // begin_wdm
 
-#define DBG_STATUS_CONTROL_C        1
 
 #define KdPrint(_x_)
 // end_wdm
@@ -1988,116 +1883,7 @@ DbgPrompt(
 // Large integer arithmetic routines.
 //
 
-//
-// Large integer add - 64-bits + 64-bits -> 64-bits
-//
-
 #if !defined(MIDL_PASS)
-
-DECLSPEC_DEPRECATED_DDK         // Use native __int64 math
-__inline
-LARGE_INTEGER
-NTAPI
-RtlLargeIntegerAdd (
-    LARGE_INTEGER Addend1,
-    LARGE_INTEGER Addend2
-    )
-{
-    LARGE_INTEGER Sum;
-
-    Sum.QuadPart = Addend1.QuadPart + Addend2.QuadPart;
-    return Sum;
-}
-
-//
-// Enlarged integer multiply - 32-bits * 32-bits -> 64-bits
-//
-
-//
-// Unsigned enlarged integer multiply - 32-bits * 32-bits -> 64-bits
-//
-
-//
-// Enlarged integer divide - 64-bits / 32-bits > 32-bits
-//
-
-//
-// Large integer negation - -(64-bits)
-//
-
-DECLSPEC_DEPRECATED_DDK         // Use native __int64 math
-__inline
-LARGE_INTEGER
-NTAPI
-RtlLargeIntegerNegate (
-    LARGE_INTEGER Subtrahend
-    )
-{
-    LARGE_INTEGER Difference;
-
-    Difference.QuadPart = -Subtrahend.QuadPart;
-    return Difference;
-}
-
-//
-// Large integer subtract - 64-bits - 64-bits -> 64-bits.
-//
-
-DECLSPEC_DEPRECATED_DDK         // Use native __int64 math
-__inline
-LARGE_INTEGER
-NTAPI
-RtlLargeIntegerSubtract (
-    LARGE_INTEGER Minuend,
-    LARGE_INTEGER Subtrahend
-    )
-{
-    LARGE_INTEGER Difference;
-
-    Difference.QuadPart = Minuend.QuadPart - Subtrahend.QuadPart;
-    return Difference;
-}
-
-//
-// Extended large integer magic divide - 64-bits / 32-bits -> 64-bits
-//
-
-#if defined(_AMD64_)
-
-DECLSPEC_DEPRECATED_DDK         // Use native __int64 math
-__inline
-LARGE_INTEGER
-NTAPI
-RtlExtendedMagicDivide (
-    LARGE_INTEGER Dividend,
-    LARGE_INTEGER MagicDivisor,
-    CCHAR ShiftCount
-    )
-{
-     LARGE_INTEGER Quotient;
-
-     Quotient.QuadPart = UnsignedMultiplyHigh((ULONG64)Dividend.QuadPart,
-                                              (ULONG64)MagicDivisor.QuadPart);
-
-     Quotient.QuadPart = (ULONG64)Quotient.QuadPart >> ShiftCount;
-     return Quotient;
-}
-
-#endif // defined(_AMD64_)
-
-#if defined(_X86_) || defined(_IA64_)
-
-DECLSPEC_DEPRECATED_DDK         // Use native __int64 math
-NTSYSAPI
-LARGE_INTEGER
-NTAPI
-RtlExtendedMagicDivide (
-    LARGE_INTEGER Dividend,
-    LARGE_INTEGER MagicDivisor,
-    CCHAR ShiftCount
-    );
-
-#endif // defined(_X86_) || defined(_IA64_)
 
 #if defined(_AMD64_) || defined(_IA64_)
 
@@ -2186,145 +1972,6 @@ RtlExtendedIntegerMultiply (
     );
 
 #endif // defined(_AMD64_) || defined(_IA64_)
-
-//
-// Large integer and - 64-bite & 64-bits -> 64-bits.
-//
-
-#if PRAGMA_DEPRECATED_DDK
-#pragma deprecated(RtlLargeIntegerAnd)      // Use native __int64 math
-#endif
-#define RtlLargeIntegerAnd(Result, Source, Mask) \
-    Result.QuadPart = Source.QuadPart & Mask.QuadPart
-
-//
-// Convert signed integer to large integer.
-//
-
-//
-// Convert unsigned integer to large integer.
-//
-
-//
-// Large integer shift routines.
-//
-
-DECLSPEC_DEPRECATED_DDK         // Use native __int64 math
-__inline
-LARGE_INTEGER
-NTAPI
-RtlLargeIntegerShiftLeft (
-    LARGE_INTEGER LargeInteger,
-    CCHAR ShiftCount
-    )
-{
-    LARGE_INTEGER Result;
-
-    Result.QuadPart = LargeInteger.QuadPart << ShiftCount;
-    return Result;
-}
-
-DECLSPEC_DEPRECATED_DDK         // Use native __int64 math
-__inline
-LARGE_INTEGER
-NTAPI
-RtlLargeIntegerShiftRight (
-    LARGE_INTEGER LargeInteger,
-    CCHAR ShiftCount
-    )
-{
-    LARGE_INTEGER Result;
-
-    Result.QuadPart = (ULONG64)LargeInteger.QuadPart >> ShiftCount;
-    return Result;
-}
-
-DECLSPEC_DEPRECATED_DDK         // Use native __int64 math
-__inline
-LARGE_INTEGER
-NTAPI
-RtlLargeIntegerArithmeticShift (
-    LARGE_INTEGER LargeInteger,
-    CCHAR ShiftCount
-    )
-{
-    LARGE_INTEGER Result;
-
-    Result.QuadPart = LargeInteger.QuadPart >> ShiftCount;
-    return Result;
-}
-
-//
-// Large integer comparison routines.
-//
-
-#if PRAGMA_DEPRECATED_DDK
-#pragma deprecated(RtlLargeIntegerGreaterThan)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerGreaterThanOrEqualTo)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerEqualTo)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerNotEqualTo)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerLessThan)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerLessThanOrEqualTo)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerGreaterThanZero)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerGreaterOrEqualToZero)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerEqualToZero)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerNotEqualToZero)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerLessThanZero)      // Use native __int64 math
-#pragma deprecated(RtlLargeIntegerLessOrEqualToZero)      // Use native __int64 math
-#endif
-
-#define RtlLargeIntegerGreaterThan(X,Y) (                              \
-    (((X).HighPart == (Y).HighPart) && ((X).LowPart > (Y).LowPart)) || \
-    ((X).HighPart > (Y).HighPart)                                      \
-)
-
-#define RtlLargeIntegerGreaterThanOrEqualTo(X,Y) (                      \
-    (((X).HighPart == (Y).HighPart) && ((X).LowPart >= (Y).LowPart)) || \
-    ((X).HighPart > (Y).HighPart)                                       \
-)
-
-#define RtlLargeIntegerEqualTo(X,Y) (                              \
-    !(((X).LowPart ^ (Y).LowPart) | ((X).HighPart ^ (Y).HighPart)) \
-)
-
-#define RtlLargeIntegerNotEqualTo(X,Y) (                          \
-    (((X).LowPart ^ (Y).LowPart) | ((X).HighPart ^ (Y).HighPart)) \
-)
-
-#define RtlLargeIntegerLessThan(X,Y) (                                 \
-    (((X).HighPart == (Y).HighPart) && ((X).LowPart < (Y).LowPart)) || \
-    ((X).HighPart < (Y).HighPart)                                      \
-)
-
-#define RtlLargeIntegerLessThanOrEqualTo(X,Y) (                         \
-    (((X).HighPart == (Y).HighPart) && ((X).LowPart <= (Y).LowPart)) || \
-    ((X).HighPart < (Y).HighPart)                                       \
-)
-
-#define RtlLargeIntegerGreaterThanZero(X) (       \
-    (((X).HighPart == 0) && ((X).LowPart > 0)) || \
-    ((X).HighPart > 0 )                           \
-)
-
-#define RtlLargeIntegerGreaterOrEqualToZero(X) ( \
-    (X).HighPart >= 0                            \
-)
-
-#define RtlLargeIntegerEqualToZero(X) ( \
-    !((X).LowPart | (X).HighPart)       \
-)
-
-#define RtlLargeIntegerNotEqualToZero(X) ( \
-    ((X).LowPart | (X).HighPart)           \
-)
-
-#define RtlLargeIntegerLessThanZero(X) ( \
-    ((X).HighPart < 0)                   \
-)
-
-#define RtlLargeIntegerLessOrEqualToZero(X) (           \
-    ((X).HighPart < 0) || !((X).LowPart | (X).HighPart) \
-)
 
 #endif // !defined(MIDL_PASS)
 
@@ -2624,7 +2271,6 @@ RtlTimeFieldsToTime (
 //
 //--
 
-#define RtlPointerToOffset(B,P)  ((ULONG)( ((PCHAR)(P)) - ((PCHAR)(B))  ))
 
 // end_ntifs
 
@@ -2815,19 +2461,6 @@ RtlConvertLongToLuid(
     return(TempLuid);
 }
 
-FORCEINLINE
-LUID
-NTAPI
-RtlConvertUlongToLuid(
-    ULONG Ulong
-    )
-{
-    LUID TempLuid;
-
-    TempLuid.LowPart = Ulong;
-    TempLuid.HighPart = 0;
-    return(TempLuid);
-}
 #endif
 
 // end_ntddk
@@ -3036,13 +2669,6 @@ unsigned __int64 __cdecl _byteswap_uint64(unsigned __int64);
 // Routine for converting from a volume device object to a DOS name.
 //
 
-NTSYSAPI
-NTSTATUS
-NTAPI
-RtlVolumeDeviceToDosName(
-    IN  PVOID           VolumeDeviceObject,
-    OUT PUNICODE_STRING DosName
-    );
 
 // end_ntifs end_ntddk
 
@@ -3071,13 +2697,11 @@ typedef LPOSVERSIONINFOA LPOSVERSIONINFO;
 // RtlVerifyVersionInfo() conditions
 //
 
-#define VER_AND                         6
 
 //
 // RtlVerifyVersionInfo() type mask bits
 //
 
-#define VER_SUITENAME                   0x0000040
 
 //
 // RtlVerifyVersionInfo() os product type values
@@ -3087,7 +2711,6 @@ typedef LPOSVERSIONINFOA LPOSVERSIONINFO;
 // dwPlatformId defines:
 //
 
-#define VER_PLATFORM_WIN32_WINDOWS      1
 
 //
 //
@@ -3196,7 +2819,6 @@ RtlInterlockedAndBitsDiscardReturn(
 // end_wdm end_ntddk end_ntifs
 
 #include "NtRtlStringAndBuffer.h"
-#include "NtRtlPath.h"
 
 //
 // Routines to manipulate boot status data.

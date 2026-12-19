@@ -105,10 +105,6 @@ Revision History:
 #define REM32_server_info_0             "Dz"
 #define REM16_server_info_1             "QB16BBDz"
 #define REM32_server_info_1             "DzDDDz"
-#define REM16_server_info_2             "QB16BBDzJJJWWzWWWWWWWB21BzWWWWWWWWWWWWWWWWWWWWWWz"
-#define REM32_server_info_2             "DzDDDzQQQDXQQQQQDDDQDzQQQQQQQQQQQQQQQQQQQQQQQ"
-#define REM16_server_info_3             "QB16BBDzJJJWWzWWWWWWWB21BzWWWWWWWWWWWWWWWWWWWWWWzDWz"
-#define REM32_server_info_3             "DzDDDzQQQDXQQQQQDDDQDzQQQQQQQQQQQQQQQQQQQQQQQQQQ"
 
 // Note: 16-bit ae_resaccess and ae_resaccess2 both get converted to
 // 32-bit ae_resaccess.
@@ -133,101 +129,6 @@ Revision History:
 #define REM32_use_info_0                "zQz"
 #define REM16_use_info_1                "B9BzzWWWW"
 #define REM32_use_info_1                "zQzzDDDD"
-
-#define REM16_printQ_0                  "B13"
-#ifndef UNICODE
-#define REM32_printQ_0                  REM16_printQ_0
-#else
-#define REM32_printQ_0                  "B26"
-#endif
-// Can't do set info of level 0.
-
-#define REM16_printQ_1                  "B13BWWWzzzzzWW"
-#ifndef UNICODE
-#define REM32_printQ_1                  REM16_printQ_1
-#else
-#define REM32_printQ_1                  "B26WWWWzzzzzWW"
-#endif
-
-#define REM16_printQ_2                  "B13BWWWzzzzzWN"
-#ifndef UNICODE
-#define REM32_printQ_2                  REM16_printQ_2
-#else
-#define REM32_printQ_2                  "B26WWWWzzzzzWN"
-#endif
-// Can't do set info of level 2.
-
-#define REM16_printQ_3                  "zWWWWzzzzWWzzl"
-
-#define REM16_printQ_4                  "zWWWWzzzzWNzzl"
-// Can't do set info of level 4.
-
-#define REM16_printQ_5                  "z"
-// Can't do set info of level 5.
-
-#define REM16_printQ_52                 "WzzzzzzzzWzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
-
-#define REM16_print_job_0               "W"
-// print_job_0 cannot be used with setinfo.
-
-#ifndef UNICODE
-#define REM32_print_job_1               "WB21BB16B10zWWzGDz"
-#else
-#define REM32_print_job_1               "WB42WB32B20zWWzGDz"
-#endif
-
-// print_job_2 cannot be used with setinfo.
-
-#define REM32_print_job_3               "WWzWWGDzzzzzzzzzzlz"
-
-#define REM16_print_dest_0              "B9"
-#ifndef UNICODE
-#define REM32_print_dest_0              REM16_print_dest_0
-#else
-#define REM32_print_dest_0              "B18"
-#endif
-// Can't do set info of level 0.
-
-#define REM16_print_dest_1              "B9B21WWzW"
-#ifndef UNICODE
-#define REM32_print_dest_1              REM16_print_dest_1
-#else
-#define REM32_print_dest_1              "B18B42WWzW"
-#endif
-// Can't do set info of level 1.
-
-#define REM16_print_dest_2              "z"
-// Can't do set info of level 2.
-
-#define REM16_print_dest_3              "zzzWWzzzWW"
-// Level 3 parmnums and field indexes are identical, so no equates here.
-
-#define REM16_configgetall_info         "B"
-#define REM16_configget_info            "B"
-#define REM16_configset_info_0          "zz"
-
-#define REM16_dc_name                   "B18"
-#ifndef UNICODE
-#define REM32_dc_name                   REM16_dc_name
-#else
-#define REM32_dc_name                   "B36"
-#endif
-
-//
-// The following definitions exist for DOS LANMAN--Windows 3.0
-// Normally, there is a const char far * servername
-// as the first parameter, but this will be ignored (sort of)
-//
-
-// The following strings are defined for RIPL APIs
-
-// LAN Manager 3.0 API strings go here
-
-// update support
-
-//
-// SamrOemChangePasswordUser2 api support
-//
 
 //====================================================================
 //

@@ -63,7 +63,7 @@ static void create_window(void)
     window = CreateWindowExA(0, "STATIC", "", 0, 0, 0, 16, 16,
         NULL, NULL, GetModuleHandleA(NULL), NULL);
     CHECK(window != NULL);
-    CHECK(wow_window_words_attach(window, &words));
+    CHECK(wow_window_words_attach_target(window, &words, NULL, NULL));
 }
 /* PostMessage's compatibility path directly calls SendMessage, then returns.
  * The common invocation owner must restore mode even without inner scopes. */

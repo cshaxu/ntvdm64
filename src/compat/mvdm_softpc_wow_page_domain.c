@@ -212,7 +212,7 @@ typedef struct mvdm_softpc_wow_window_borrow {
     struct mvdm_softpc_wow_window_borrow *hash_next;
     struct mvdm_softpc_wow_window_borrow *local_next, **local_previous;
     ULONG backing, references;
-    DWORD process_id, thread_id, module, context_help_id;
+    DWORD process_id, thread_id, module;
     int retired, retained_owner;
     /* Scratch for one non-reentrant collection under CPU ownership, reset
      * from current backing each time; never a persistent relationship cache. */
@@ -720,11 +720,6 @@ unsigned long mvdm_softpc_wow_page_domain_guest_shared_info(void)
     return domain.active ? domain.guest_shared_info : 0u;
 }
 
-unsigned long mvdm_softpc_wow_page_domain_guest_teb(void)
-{
-    return domain.active ? domain.guest_teb : 0u;
-}
-
 int mvdm_softpc_wow_page_domain_set_expected_windows_version(
     unsigned long version)
 {
@@ -859,7 +854,7 @@ static void page_domain_window_fields(ULONG guest_window, const WINDOWINFO *info
 {
     ULONG rectangles[8], styles[2] = {info->dwExStyle, info->dwStyle};
 
-    /* Original rtl/wow.c::_ClientToScreen and _GetClientRect consume a
+    /* Original rtl/wow.c::_GetClientRect consumes a
      * screen-relative WND.rcClient, not GetClientRect's zero-origin result.
      * GetWindowInfo supplies both rectangles in that original coordinate
      * space. No native pointer or native WND layout enters guest memory. */
@@ -879,7 +874,6 @@ static int page_domain_window_info(ULONG guest_window, const WINDOWINFO *info,
 {
     LONG control_id = 0;
     LONG module = 0;
-    DWORD context_help_id = 0;
     mvdm_softpc_wow_window_borrow *borrow = window_borrow_find(guest_window);
     /* Sample native state before the non-failing copied-field commit. */
     if (page_domain_child_style(info->dwStyle)) {
@@ -891,14 +885,12 @@ static int page_domain_window_info(ULONG guest_window, const WINDOWINFO *info,
         SetLastError(ERROR_SUCCESS);
         module = GetWindowLongA(window, GWL_HINSTANCE);
         if (!module && GetLastError() != ERROR_SUCCESS) return 0;
-        context_help_id = GetWindowContextHelpId(window);
     }
     page_domain_window_fields(guest_window, info, control_id);
     if (borrow) {
         borrow->module = (DWORD)module;
         mvdm_cpu_access_current()->store_dword(
             guest_window + MVDM_SOFTPC_WND_MODULE, (DWORD)module);
-        borrow->context_help_id = context_help_id;
     }
     return 1;
 }
@@ -1892,7 +1884,7 @@ typedef struct page_domain_window_update {
     ULONG class_style, window_extra;
     WINDOWINFO info;
     LONG control_id;
-    DWORD process_id, thread_id, module, context_help_id;
+    DWORD process_id, thread_id, module;
     int fresh;
 } page_domain_window_update;
 
@@ -2075,7 +2067,6 @@ static int page_domain_replace_window_links(ULONG count,
         borrow->module = update->module;
         mvdm_cpu_access_current()->store_dword(
             update->backing + MVDM_SOFTPC_WND_MODULE, update->module);
-        borrow->context_help_id = update->context_help_id;
     }
     result = 1;
 done:
@@ -2434,7 +2425,6 @@ static int copy_window_observation(ULONG backing,
         row->process_id = borrow->process_id;
         row->thread_id = borrow->thread_id;
         row->module = borrow->module;
-        row->context_help_id = borrow->context_help_id;
     }
     /* Caller pins this exact backing, or enumerates the committed domain
      * with guest execution excluded. Never re-resolve a retained HWND. */
@@ -2779,7 +2769,6 @@ int mvdm_softpc_wow_page_domain_update_window_fields(ULONG count,
         targets[i].record->module = rows[i].module;
         mvdm_cpu_access_current()->store_dword(
             targets[i].backing + MVDM_SOFTPC_WND_MODULE, rows[i].module);
-        targets[i].record->context_help_id = rows[i].context_help_id;
     }
 done:
     HeapFree(GetProcessHeap(), 0, targets);
@@ -2912,7 +2901,6 @@ static int project_window_observations(ULONG count,
         update->process_id = rows[i].process_id;
         update->thread_id = rows[i].thread_id;
         update->module = rows[i].module;
-        update->context_help_id = rows[i].context_help_id;
         update->class_style = descriptor->class_style;
         update->window_extra = descriptor->window_extra;
         existing = window == domain.desktop_handle ?
@@ -3013,16 +3001,6 @@ int mvdm_softpc_wow_page_domain_update_window_observations(ULONG count,
     const mvdm_softpc_wow_window_observation *rows)
 {
     return project_window_observations(count, rows, FALSE);
-}
-
-int mvdm_softpc_wow_page_domain_forget_observed_window(unsigned long window)
-{
-    ULONG backing;
-    if (!page_domain_menu_context() || !(backing = page_domain_window_lookup(window)))
-        return 0;
-    if (page_domain_window_observed(backing))
-        return mvdm_softpc_wow_page_domain_retire_handle(LOWORD(window), NULL);
-    return 0; /* Never withdraw a managed WW's publication on this path. */
 }
 
 int mvdm_softpc_wow_page_domain_collect_observed_windows(void)

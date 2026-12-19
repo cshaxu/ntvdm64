@@ -1,5 +1,6 @@
 /* Test host mechanics only. All VDM record policy is linked from srvvdm.c. */
 #include "basesrv.h"
+enum { TEST_BINARY_TYPE_DOS_EXE = 01 };
 #include <base_interactive.h>
 #include <nt.h>
 #include <ntlpcapi.h>
@@ -157,7 +158,6 @@ extern NTSTATUS (*UserTestTokenForInteractive)(HANDLE, PLUID);
 extern NTSTATUS (NTAPI *BaseSrvUserResolveDesktopForWow)(PUNICODE_STRING);
 extern BOOL (WINAPI *BaseSrvPostMessageA)(HWND,UINT,WPARAM,LPARAM);
 extern BOOL (WINAPI *BaseSrvGetWindowThreadProcessId)(HWND,LPDWORD);
-BOOL BaseUpdateVDMEntry(ULONG, HANDLE *, ULONG, ULONG);
 BOOL BaseCheckForVDM(HANDLE, LPDWORD);
 BOOL BaseCheckVDM(ULONG, PCWCH, PCWCH, PCWCH, ANSI_STRING *, PBASE_API_MSG, PULONG, DWORD, LPSTARTUPINFOW);
 extern PFNNOTIFYPROCESSCREATE UserNotifyProcessCreate;
@@ -1228,14 +1228,20 @@ int main(int argc, char **argv)
     CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetVDMCurDirs),sizeof(m.u.GetSetVDMCurDirs)) == 0);
     CHECK(m.u.GetSetVDMCurDirs.cchCurDirs == 0);
     CHECK(SetVDMCurrentDirectories(sizeof(dirs),dirs) && captures == 0);
-    CHECK(GetVDMCurrentDirectories(0,NULL) == sizeof(dirs) && captures == 0);
-    CHECK(record->lpszzCurDirs != NULL);
-    CHECK(GetVDMCurrentDirectories(sizeof(output),output) == sizeof(dirs));
-    CHECK(!memcmp(output,dirs,sizeof(dirs)) && captures == 0);
-    CHECK(GetVDMCurrentDirectories(sizeof(output),output) == 0 && captures == 0);
-    CmdBatNotification(CMD_BAT_OPERATION_STARTING);
+    ZeroMemory(&m,sizeof(m));
+    m.u.GetSetVDMCurDirs.ConsoleHandle = (HANDLE)1;
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_GET_DIRECTORIES,sizeof(m.u.GetSetVDMCurDirs)) == (ULONG)STATUS_INVALID_PARAMETER);
+    CHECK(m.u.GetSetVDMCurDirs.cchCurDirs == sizeof(dirs) && record->lpszzCurDirs != NULL);
+    m.u.GetSetVDMCurDirs.lpszzCurDirs = output;
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_GET_DIRECTORIES,sizeof(m.u.GetSetVDMCurDirs)) == 0);
+    CHECK(!memcmp(output,dirs,sizeof(dirs)) && captures == 0 && record->lpszzCurDirs == NULL);
+    ZeroMemory(&m,sizeof(m));
+    m.u.BatNotification.ConsoleHandle = (HANDLE)1;
+    m.u.BatNotification.fBeginEnd = CMD_BAT_OPERATION_STARTING;
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_BAT,sizeof(m.u.BatNotification)) == 0);
     CHECK(BaseSrvGetBatRecord((HANDLE)1) != NULL);
-    CmdBatNotification(CMD_BAT_OPERATION_TERMINATING);
+    m.u.BatNotification.fBeginEnd = CMD_BAT_OPERATION_TERMINATING;
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_BAT,sizeof(m.u.BatNotification)) == 0);
     CHECK(BaseSrvGetBatRecord((HANDLE)1) == NULL);
 
     /* Registration-only test: an owned message-only window, not guest UI. */
@@ -1252,8 +1258,10 @@ int main(int argc, char **argv)
     m.u.UpdateVDMEntry.BinaryType = BINARY_TYPE_DOS;
     m.u.UpdateVDMEntry.EntryIndex = UPDATE_VDM_PROCESS_HANDLE;
     m.u.UpdateVDMEntry.VDMProcessHandle = GetCurrentProcess();
-    parentWait = GetCurrentProcess();
-    CHECK(BaseUpdateVDMEntry(UPDATE_VDM_PROCESS_HANDLE,&parentWait,0,BINARY_TYPE_DOS));
+    CHECK(NT_SUCCESS(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,
+        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepUpdateVDMEntry),sizeof(m.u.UpdateVDMEntry))));
+    CHECK(NT_SUCCESS((NTSTATUS)m.ReturnValue));
+    parentWait = m.u.UpdateVDMEntry.WaitObjectForParent;
     CHECK(parentWait && WaitForSingleObject(parentWait,0) == WAIT_TIMEOUT);
     {
         DWORD taskExit=0xfeed;
@@ -1363,7 +1371,7 @@ int main(int argc, char **argv)
         launch.lpReserved=L"test reserved";
         launch.dwFlags=STARTF_USESTDHANDLES;
         ZeroMemory(&m,sizeof(m));
-        CHECK(BaseCheckVDM(BINARY_TYPE_DOS|BINARY_TYPE_DOS_EXE,dosApp,
+        CHECK(BaseCheckVDM(BINARY_TYPE_DOS|TEST_BINARY_TYPE_DOS_EXE,dosApp,
             dosCommand,workingDirectory,&env,&m,&task,0,&launch));
         CHECK(launchCalls==1 && captures==0 && m.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
         CHECK(BaseSrvGetConsoleRecord((HANDLE)1,&record)==0 && record!=NULL);
@@ -1402,7 +1410,6 @@ int main(int argc, char **argv)
         CHAR envBytes[]="PATH=O:\\winnt\0";
         ANSI_STRING env={sizeof(envBytes),sizeof(envBytes),envBytes};
         ULONG task=0;
-        HANDLE undo;
         LUID invalidOutput={0x12345678,0x12345678};
         PSHAREDWOWRECORD shared_wow;
         launch.lpDesktop=L"WinSta0\\Default";
@@ -1449,8 +1456,15 @@ int main(int argc, char **argv)
         CHECK(shared_wow->pWOWRecord->iTask==task);
         CHECK(shared_wow->WowAuthId.LowPart==scope.AuthenticationId.LowPart && shared_wow->WowAuthId.HighPart==scope.AuthenticationId.HighPart);
         CHECK(!strcmp(shared_wow->pWOWRecord->lpVDMInfo->AppName,wowAppA));
-        undo=(HANDLE)task;
-        CHECK(BaseUpdateVDMEntry(UPDATE_VDM_UNDO_CREATION,&undo,VDM_PARTIALLY_CREATED,BINARY_TYPE_WIN16));
+        ZeroMemory(&m,sizeof(m));
+        m.u.UpdateVDMEntry.ConsoleHandle=(HANDLE)-1;
+        m.u.UpdateVDMEntry.BinaryType=BINARY_TYPE_WIN16;
+        m.u.UpdateVDMEntry.EntryIndex=UPDATE_VDM_UNDO_CREATION;
+        m.u.UpdateVDMEntry.iTask=task;
+        m.u.UpdateVDMEntry.VDMCreationState=VDM_PARTIALLY_CREATED;
+        CHECK(NT_SUCCESS(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,
+            CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepUpdateVDMEntry),sizeof(m.u.UpdateVDMEntry))));
+        CHECK(NT_SUCCESS((NTSTATUS)m.ReturnValue));
         CHECK(BaseSrvFindSharedWowBySequence(0)==NULL && OpenNtBaseBindInteractiveScope(NULL)==&scope);
         shared_wow=NULL; /* Original XP undo freed the record and its auth scope. */
         puts("PASS: original shared-WOW admission rejects absent/wrong scope, accepts matching logon and undoes launch");
@@ -1472,7 +1486,16 @@ int main(int argc, char **argv)
             launch.lpDesktop=L"WinSta0\\Default";
             ZeroMemory(&m,sizeof(m));
             CHECK(BaseCheckVDM(types[i],app,app,workingDirectory,&env,&m,&task,0,&launch));
-            CHECK(BaseUpdateVDMEntry(UPDATE_VDM_PROCESS_HANDLE,&wait,task,types[i]));
+            ZeroMemory(&m,sizeof(m));
+            m.u.UpdateVDMEntry.ConsoleHandle=i || !task ? console : NULL;
+            m.u.UpdateVDMEntry.BinaryType=types[i];
+            m.u.UpdateVDMEntry.EntryIndex=UPDATE_VDM_PROCESS_HANDLE;
+            m.u.UpdateVDMEntry.VDMProcessHandle=wait;
+            m.u.UpdateVDMEntry.iTask=task;
+            CHECK(NT_SUCCESS(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,
+                CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepUpdateVDMEntry),sizeof(m.u.UpdateVDMEntry))));
+            CHECK(NT_SUCCESS((NTSTATUS)m.ReturnValue));
+            wait=m.u.UpdateVDMEntry.WaitObjectForParent;
             CHECK(WaitForSingleObject(wait,0)==WAIT_TIMEOUT);
             CHECK(NT_SUCCESS(BaseSrvUpdateVDMSequenceNumber(types[i],console,task,caller.ClientId.UniqueProcess)));
             CHECK(NT_SUCCESS(BaseSrvUpdateVDMSequenceNumber(types[i],console,task,caller.ClientId.UniqueProcess)));

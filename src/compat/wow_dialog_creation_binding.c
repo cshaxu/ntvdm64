@@ -25,7 +25,6 @@ typedef struct wow_dialog_call_scope {
     wow_user_borrow_scope borrow;
     wow_dialog_context context;
     wow_dialog_context *previous;
-    wow_default_context *previous_geometry;
 } wow_dialog_call_scope;
 
 /* Both recovered original call shapes reach InternalCreateDialog, whose
@@ -39,7 +38,6 @@ static BOOL wow_dialog_call_scope_enter(wow_dialog_call_scope *scope)
 
     ZeroMemory(scope, sizeof(*scope));
     scope->previous = wow_dialog_current;
-    scope->previous_geometry = wow_default_current;
     if (!runtime || !runtime->thread || !runtime->thread->ppi ||
             !runtime->thread->ppi->objects) {
         SetLastError(ERROR_INVALID_STATE);
@@ -65,7 +63,6 @@ static BOOL wow_dialog_call_scope_enter(wow_dialog_call_scope *scope)
         return FALSE;
     }
     wow_dialog_current = &scope->context;
-    wow_default_current = &scope->context.geometry;
     return TRUE;
 }
 
@@ -74,7 +71,6 @@ static VOID wow_dialog_call_scope_leave(wow_dialog_call_scope *scope)
     DWORD error = GetLastError();
 
     wow_dialog_current = scope->previous;
-    wow_default_current = scope->previous_geometry;
     wow_dialog_release_context(&scope->context);
     wow_user_borrow_leave_required(&scope->borrow);
     (void)wow_task_callback_leave(&scope->task);

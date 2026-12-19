@@ -1,4 +1,5 @@
 #include "../../support/wow_control_entry_fixture_provider.h"
+#include "wow_lifecycle_access.h"
 #include "wow_window_words_binding.h"
 #include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_user_borrow_scope.h"
@@ -85,8 +86,8 @@ static wow_class_lookup_entry *WINAPI register_capture(wow_class_register_contex
     DWORD initial[2] = {0};
     (void)fnid;
     (void)flags;
-    if (!wow_class_words_register(registration->classes, request, registration->name,
-            initial, registration->menu)) return NULL;
+    if (!wow_class_words_register_target(registration->classes, request, registration->name,
+            initial, registration->menu, NULL)) return NULL;
     return registration->classes->pclsPrivateList;
 }
 
@@ -111,7 +112,7 @@ static void verify_class_capture_ownership(void)
     request.lpszClassName = "S25_CLASS_CAPTURE";
     other_module = (HINSTANCE)(ULONG_PTR)0x23471234;
     classes.client_module = other_module;
-    CHECK(!wow_class_words_register(&classes, &request, &capture, NULL, NULL));
+    CHECK(!wow_class_words_register_target(&classes, &request, &capture, NULL, NULL, NULL));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER && !classes.pclsPrivateList);
     {
         wow_task_order_thread thread = {0};
@@ -199,7 +200,7 @@ int __cdecl main(void)
     instance = (HINSTANCE)0x23451234;
     wc.lpfnWndProc = native_proc; wc.hInstance = instance; wc.lpszClassName = name;
     RtlInitUnicodeString(&capture, L"S40_WINDOW_CLASS_LIFETIME");
-    atom = wow_class_words_register(&context, &wc, &capture, class_words, NULL);
+    atom = wow_class_words_register_target(&context, &wc, &capture, class_words, NULL, NULL);
     CHECK(atom != 0); if (!atom) return 3;
     window = CreateWindowExA(0, name, "", 0, 0, 0, 32, 32, NULL, NULL, instance, NULL);
     sibling = CreateWindowExA(0, name, "", 0, 0, 0, 32, 32, NULL, NULL, instance, NULL);
@@ -231,15 +232,15 @@ int __cdecl main(void)
             failed_menu.pusMenuName==(PUNICODE_STRING)3);
     }
     class_borrow = wow_class_words_acquire(&context, atom, instance);
-    CHECK(wow_window_words_attach_class(window, &words, class_borrow));
+    CHECK(wow_window_words_attach_target(window, &words, class_borrow, NULL));
     class_borrow = wow_class_words_acquire(&context, atom, instance);
-    CHECK(wow_window_words_attach_class(sibling, &words, class_borrow));
+    CHECK(wow_window_words_attach_target(sibling, &words, class_borrow, NULL));
     CHECK(context.pclsPrivateList->cWndReferenceCount == 2);
     CHECK(!wow_class_words_unregister(&context,atom,instance,&failed_menu));
     CHECK(GetLastError()==ERROR_CLASS_HAS_WINDOWS && failed_menu.pszClientAnsiMenuName==(LPSTR)1);
     /* Rejected publication must not consume the caller's class borrow. */
     class_borrow = wow_class_words_acquire(&context, atom, instance);
-    CHECK(!wow_window_words_attach_class(window, &words, class_borrow));
+    CHECK(!wow_window_words_attach_target(window, &words, class_borrow, NULL));
     CHECK(GetLastError() == ERROR_ALREADY_EXISTS);
     CHECK(context.pclsPrivateList->cWndReferenceCount == 2);
     CHECK(wow_class_words_value(class_borrow)[0] == class_words[0]);
@@ -270,7 +271,7 @@ int __cdecl main(void)
     CHECK(wow_user_borrow_client_state(window, (PWND)old_edit) == first);
     CHECK(wow_window_words_thread_id(first) == GetCurrentThreadId());
     previous = first;
-    CHECK(wow_window_words_detach_if(window, previous));
+    CHECK(fixture_window_words_detach_if(window, previous));
     CHECK(wow_window_words_client_state_value(previous) == (struct tagWND *)old_edit);
     CHECK(((PWND)old_edit)->dwUserData == 0x4f4c4445);
     CHECK(((PWND)old_edit)->head.h == window);
@@ -278,7 +279,7 @@ int __cdecl main(void)
     CHECK(GetLastError() == ERROR_INVALID_STATE);
     CHECK(context.pclsPrivateList->cWndReferenceCount == 1);
     class_borrow = wow_class_words_acquire(&context, atom, instance);
-    CHECK(wow_window_words_attach_class(window, &words, class_borrow));
+    CHECK(wow_window_words_attach_target(window, &words, class_borrow, NULL));
     first = wow_window_words_acquire(window);
     CHECK(first != previous);
     CHECK(wow_window_words_owns_client_state(previous, (PWND)old_edit));
@@ -371,7 +372,7 @@ int __cdecl main(void)
     /* Simulate stale creation rollback after replacement: old token cannot
      * remove the new association. The old token remains borrowed, so its
      * address cannot be recycled into the replacement (ABA). */
-    CHECK(!wow_window_words_detach_if(window, previous));
+    CHECK(!fixture_window_words_detach_if(window, previous));
     CHECK(context.pclsPrivateList->cWndReferenceCount == 2);
     second = wow_window_words_acquire(window);
     CHECK(second == first);

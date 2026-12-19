@@ -48,7 +48,6 @@ BOOL WINAPI wow_dialog_capture_context(wow_dialog_context *context, BOOL font)
         SetLastError(ERROR_INVALID_DATA); return FALSE;
     }
     if (font) {
-        if (!wow_default_capture_context(&value.geometry, WM_NCHITTEST)) return FALSE;
         if (!SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0))
             return FALSE;
         value.server.hMsgFont = CreateFontIndirectW(&metrics.lfMessageFont);

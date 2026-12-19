@@ -62,9 +62,7 @@ typedef PIFRECT FAR *LPPIFRECT;
  *  physical view.
  */
 
-#define PRG_DEFAULT             0
 
-#define PRGINIT_DEFAULT         0
 
 /*
  *  Real mode option flags.  NOTE: this field is a dword.  The low word
@@ -72,23 +70,13 @@ typedef PIFRECT FAR *LPPIFRECT;
  *  to specify "nice" but not required options.
  */
 
-#define ICONFILE_DEFAULT        TEXT("PIFMGR.DLL")
-#define ICONINDEX_DEFAULT       0
 
 // for DOJ compliance, PROPPRG moved to shlobj.w
 
-#define TSK_DEFAULT             (TSK_BACKGROUND)
-#define TSK_BACKGROUND          0x0002      // PfW386Flags & fBackground
 
-#define TSKINIT_DEFAULT         0
 
-#define TSKFGNDBOOST_DEFAULT    0           // fgnd boost                           /* ;Internal */
-#define TSKBGNDBOOST_DEFAULT    0           // bgnd boost                           /* ;Internal */
                                                                                     /* ;Internal */
-#define TSKFGND_OLD_DEFAULT     100         // normal fgnd setting                  /* ;Internal */
-#define TSKBGND_OLD_DEFAULT     50          // normal bgnd setting                  /* ;Internal */
                                                                                     /* ;Internal */
-#define TSKIDLESENS_DEFAULT     50          // % (min-max == 0-100)
 
 typedef struct PROPTSK {                    /* tsk */
     WORD    flTsk;                          // see TSK_ flags
@@ -102,12 +90,8 @@ typedef struct PROPTSK {                    /* tsk */
 typedef UNALIGNED PROPTSK *PPROPTSK;
 typedef UNALIGNED PROPTSK FAR *LPPROPTSK;
 
-#define VID_DEFAULT             (VID_TEXTEMULATE)
-#define VID_TEXTEMULATE         0x0001      // PfW386Flags2 & fVidTxtEmulate
 
-#define VIDINIT_DEFAULT         0
 
-#define VIDSCREENLINES_DEFAULT  0           // in # lines
 
 typedef struct PROPVID {                    /* vid */
     WORD    flVid;                          // see VID_ flags
@@ -120,34 +104,19 @@ typedef struct PROPVID {                    /* vid */
 typedef UNALIGNED PROPVID *PPROPVID;
 typedef UNALIGNED PROPVID FAR *LPPROPVID;
 
-#define MEM_DEFAULT             0
 
-#define MEMINIT_DEFAULT         0
 
-#define MEMLOW_DEFAULT          0           // in KB
 
-#define MEMEMS_DEFAULT          0           // in KB
 
-#define MEMXMS_DEFAULT          0           // in KB
 
-#define KBD_DEFAULT             (KBD_FASTPASTE)
-#define KBD_FASTPASTE           0x0001      // PfW386Flags & fINT16Paste
 
-#define KBDINIT_DEFAULT         0
 
-#define KBDALTDELAY_DEFAULT         5
 
-#define KBDALTPASTEDELAY_DEFAULT    25
 
-#define KBDPASTEDELAY_DEFAULT       3
 
-#define KBDPASTEFULLDELAY_DEFAULT   200
 
-#define KBDPASTETIMEOUT_DEFAULT     1000
 
-#define KBDPASTESKIP_DEFAULT        2
 
-#define KBDPASTECRSKIP_DEFAULT      10
 
 typedef struct PROPKBD {                    /* kbd */
     WORD    flKbd;                          // see KBD_ flags
@@ -170,10 +139,7 @@ typedef UNALIGNED PROPKBD FAR *LPPROPKBD;
  * property, except backwards.
  */
 
-#define MSE_DEFAULT             (MSE_WINDOWENABLE)
-#define MSE_WINDOWENABLE        0x0001      // ([NonWindowsApp]:MouseInDosBox)
 
-#define MSEINIT_DEFAULT         0           // default flags
 
 typedef struct PROPMSE {                    /* mse */
     WORD    flMse;                          // see MSE_ flags
@@ -183,10 +149,7 @@ typedef UNALIGNED PROPMSE *PPROPMSE;
 typedef UNALIGNED PROPMSE FAR *LPPROPMSE;
 
                                                                             /* ;Internal */
-#define SND_DEFAULT             (SND_SPEAKERENABLE)                         /* ;Internal */
-#define SND_SPEAKERENABLE       0x0001      //                              /* ;Internal */
                                                                             /* ;Internal */
-#define SNDINIT_DEFAULT         0                                           /* ;Internal */
                                                                             /* ;Internal */
 typedef struct PROPSND {                    /* snd */                       /* ;Internal */
     WORD    flSnd;                          // see SND_ flags               /* ;Internal */
@@ -197,13 +160,7 @@ typedef UNALIGNED PROPSND FAR *LPPROPSND;                                   /* ;
                                                                             /* ;Internal */
                                                                             /* ;Internal */
 
-#define FNT_DEFAULT             (FNT_BOTHFONTS | FNT_AUTOSIZE)
-#define FNT_RASTERFONTS         0x0004      // allow raster fonts in dialog
-#define FNT_TTFONTS             0x0008      // allow truetype fonts in dialog
-#define FNT_BOTHFONTS           (FNT_RASTERFONTS | FNT_TTFONTS)
-#define FNT_AUTOSIZE            0x0010      // enable auto-sizing
 
-#define FNTINIT_DEFAULT         0
 
 typedef struct PROPFNT {                    /* fnt */
     WORD    flFnt;                          // see FNT_ flags
@@ -219,11 +176,7 @@ typedef struct PROPFNT {                    /* fnt */
 typedef UNALIGNED PROPFNT *PPROPFNT;
 typedef UNALIGNED PROPFNT FAR *LPPROPFNT;
 
-#define WIN_DEFAULT             (WIN_SAVESETTINGS | WIN_TOOLBAR)
-#define WIN_SAVESETTINGS        0x0001      // save settings on exit (default)
-#define WIN_TOOLBAR             0x0002      // enable toolbar
 
-#define WININIT_DEFAULT         0
 
 typedef struct PROPWIN {                    /* win */
     WORD    flWin;                          // see WIN_ flags
@@ -246,13 +199,9 @@ typedef struct PROPWIN {                    /* win */
 typedef UNALIGNED PROPWIN *PPROPWIN;
 typedef UNALIGNED PROPWIN FAR *LPPROPWIN;
 
-#define ENV_DEFAULT             0
 
-#define ENVINIT_DEFAULT         0
 
-#define ENVSIZE_DEFAULT         0
 
-#define ENVDPMI_DEFAULT         0           // in KB (0 = Auto)
 
 typedef struct PROPENV {                    /* env */
     WORD    flEnv;                          // see ENV_ flags
@@ -296,10 +245,7 @@ typedef struct PROPNT31 {
 #define W386HDRSIG30     "WINDOWS 386 3.0"
 #define WNTHDRSIG31      "WINDOWS NT  3.1"
 #define WENHHDRSIG40     "WINDOWS VMM 4.0"  //
-#define WNTHDRSIG40      "WINDOWS NT  4.0"
 
-#define CONFIGHDRSIG40   "CONFIG  SYS 4.0"  //
-#define AUTOEXECHDRSIG40 "AUTOEXECBAT 4.0"  //
 
 typedef struct PIFEXTHDR {                  /* peh */
     CHAR    extsig[PIFEXTSIGSIZE];

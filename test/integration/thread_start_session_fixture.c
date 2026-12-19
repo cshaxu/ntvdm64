@@ -13,20 +13,16 @@ static DWORD __cdecl bound_worker(LPVOID parameter)
     return session_thread_current() == expected ? 0u : 1u;
 }
 
-static session *void_owner;
+static session *expected_owner;
 static LONG void_errors, released, terminal_releases;
 static DWORD WINAPI bound_winapi_worker(LPVOID parameter)
 {
     return bound_worker(parameter);
 }
-static VOID __cdecl bound_void_worker(VOID)
-{
-    if (session_thread_current() != void_owner) InterlockedIncrement(&void_errors);
-}
-
 static VOID __cdecl bound_parameter_worker(LPVOID parameter)
 {
-    if (session_thread_current() != parameter) InterlockedIncrement(&void_errors);
+    if (parameter != expected_owner || session_thread_current() != expected_owner)
+        InterlockedIncrement(&void_errors);
 }
 static DWORD WINAPI explicit_exit_worker(LPVOID parameter)
 {
@@ -40,7 +36,7 @@ static LONG cpu_releases, cpu_order_errors;
  * boundary. CPU allocation and list cleanup are exercised separately. */
 void __cdecl ccpu386exitthread(void)
 {
-    if (session_thread_current() != void_owner || released != 5 ||
+    if (session_thread_current() != expected_owner || released != 5 ||
             terminal_releases != released ||
             session_thread_is_finishing()) InterlockedIncrement(&cpu_order_errors);
     InterlockedIncrement(&cpu_releases);
@@ -131,9 +127,9 @@ int main(int argc, char **argv)
     if (!session_activate(&instance)) return 1;
     if (!session_register_thread_hook(&instance, bind_hook, unbind_hook, NULL)) return 5;
     if (!session_thread_bind(&instance)) return 1;
-    void_owner = &instance;
+    expected_owner = &instance;
     /* Current product has one registered WOW hook. Its bind rejection must
-     * fully roll back before each original ABI returns from its host thread.
+     * fully roll back before each original entry returns from its host thread.
      * No multi-hook hypothetical is promoted to a production failure. */
     reject_bind = 1;
     for (kind = 0; kind != 4; ++kind) {
@@ -143,8 +139,8 @@ int main(int argc, char **argv)
             &instance, 0u, NULL, NULL); break;
         case 1: thread = opennt_create_winapi_thread_named(NULL, 0u,
             bound_winapi_worker, &instance, 0u, NULL, "fixture-rejected-start"); break;
-        case 2: thread = opennt_create_void_cdecl_thread_named(NULL, 0u,
-            bound_void_worker, NULL, 0u, NULL, NULL); break;
+        case 2: thread = opennt_create_void_cdecl_parameter_thread_named(NULL, 0u,
+            bound_parameter_worker, &instance, 0u, NULL, "fixture-parameter"); break;
         default: thread = opennt_create_void_cdecl_parameter_thread(NULL, 0u,
             bound_parameter_worker, &instance, 0u, NULL); break;
         }
@@ -164,8 +160,8 @@ int main(int argc, char **argv)
             &instance, 0u, NULL, NULL); break;
         case 1: thread = opennt_create_winapi_thread_named(NULL, 0u,
             bound_winapi_worker, &instance, 0u, NULL, "fixture-winapi"); break;
-        case 2: thread = opennt_create_void_cdecl_thread_named(NULL, 0u,
-            bound_void_worker, NULL, 0u, NULL, NULL); break;
+        case 2: thread = opennt_create_void_cdecl_parameter_thread_named(NULL, 0u,
+            bound_parameter_worker, &instance, 0u, NULL, "fixture-parameter"); break;
         case 3: thread = opennt_create_void_cdecl_parameter_thread(NULL, 0u,
             bound_parameter_worker, &instance, 0u, NULL); break;
         default: thread = opennt_create_winapi_thread_named(NULL, 0u,

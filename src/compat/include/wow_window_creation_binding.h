@@ -4,19 +4,6 @@
 #include "wow_task_order_bindings.h"
 #include "wow_dialog_native_bindings.h"
 
-/* Native creation boundary after original client policy/conversion. words
- * is a complete WW, NOT the original 12-byte lpWOW input. The composition
- * owner initializes that view and serializes class metadata access. The
- * task's independent native terminal observer retires WW on message return;
- * the actual WND procedure may be immutable guest or native. No GUI lock may
- * remain held across this call's reentrant callbacks. A NULL target inherits
- * the retained class target when present, as original createw.c does. */
-/* The caller supplies the actual current USER thread and retains it while
- * its windows are published. Its original process owns the class roots. */
-HWND WINAPI wow_window_create_boundA(wow_task_order_thread *, ATOM,
-    const CREATESTRUCTA *, const struct _WW *, const wow_window_dispatch_target *);
-HWND WINAPI wow_window_create_boundW(wow_task_order_thread *, ATOM,
-    const CREATESTRUCTW *, const struct _WW *, const wow_window_dispatch_target *);
 /* XP PFNCSCREATEWINDOWEX has no legacy three-word input. The existing
  * gateway owns the complete WW and native creation/callback ordering. */
 HWND WINAPI wow_user_create_window_ex(DWORD, LPCTSTR, LPCTSTR, DWORD, int,

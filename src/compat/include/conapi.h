@@ -123,13 +123,9 @@ typedef struct _APPKEY {
  * required by the unchanged original SoftPC host callers. */
 #define CONSOLE_GRAPHICS_BUFFER 2
 #define SYSTEM_ROOT_CONSOLE_EVENT 3
-#define VDM_HIDE_WINDOW         1
 #define VDM_IS_ICONIC           2
 #define VDM_CLIENT_RECT         3
 #define VDM_CLIENT_TO_SCREEN    4
-#define VDM_SCREEN_TO_CLIENT    5
-#define VDM_IS_HIDDEN           6
-#define VDM_FULLSCREEN_NOPAINT  7
 #define CONSOLE_UNREGISTER_VDM  0
 #define CONSOLE_REGISTER_VDM    1
 #define CONSOLE_REGISTER_WOW    2

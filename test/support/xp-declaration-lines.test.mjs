@@ -17,9 +17,9 @@ const samples = [
     ['src/non-mvdm/windows/core/ntuser/kernel/queue.c',
         1105, 1113, '2be670b0254c685fec021cf11372b156ce7498a0727c3fb6823b003efda33017', 'NTSTATUS zzzInitTask('],
     ['src/non-mvdm/windows/core/ntuser/kernel/server.c',
-        2305, 2311, '3d25696851116eca4ed1492ed441daeff1b0c975ef787a410cb6e6bea46c5f32', 'BOOL IsDBCSEnabledSystem()'],
+        1045, 1059, '0d25821f5f04e6f88be9a33efd15ffc0b468d866e6d4bd6ec930035e37f91df0', 'VOID InitWindowMsgTable('],
     ['src/non-mvdm/windows/core/ntuser/kernel/server.c',
-        2922, 2929, '98dcde35ae9bd93b0623d28f2c5975bebc0fecfc50a8550456da72aefd83a1c6', 'BOOL TellGdiToGetReady();'],
+        1167, 1174, '76341743543484dc5454c5ece4b10a8f658a7611bd3183037aa6a9e96072109b', 'VOID InitMessageTables(VOID)'],
 ];
 
 test('XP declaration comments retain original bytes next to each declaration', () => {

@@ -1,4 +1,5 @@
 #include "wow_window_creation_binding.h"
+#include "wow_lifecycle_access.h"
 #include "../../support/wow_creation_owner_fixture.h"
 #include "wow_user_private_access.h"
 #include "wow_user_runtime.h"
@@ -28,7 +29,7 @@ static DWORD WINAPI callback(HWND w, UINT m, UINT wp, LONG lp, DWORD proc, PVOID
         mutate_during_create = FALSE;
         CHECK(proc == 0xd4500090);
         CHECK(set_guest_class(w, 0xd56000a0) == 0xd4500090);
-        nested_window = wow_window_create_boundA(wow_fixture_creation_owner(nested_context), nested_atom,
+        nested_window = fixture_window_create_boundA(wow_fixture_creation_owner(nested_context), nested_atom,
             nested_request, nested_words, NULL);
         CHECK(nested_window != NULL);
         if (nested_window)
@@ -89,8 +90,8 @@ int __cdecl main(void)
     create.hInstance = cls.hInstance; create.lpszClass = cls.lpszClassName;
     create.lpszName = ""; create.hwndParent = HWND_MESSAGE;
     create.cx = create.cy = 20;
-    first = wow_window_create_boundA(wow_fixture_creation_owner(&context), atom, &create, &ww, NULL);
-    second = wow_window_create_boundA(wow_fixture_creation_owner(&context), atom, &create, &ww, &override);
+    first = fixture_window_create_boundA(wow_fixture_creation_owner(&context), atom, &create, &ww, NULL);
+    second = fixture_window_create_boundA(wow_fixture_creation_owner(&context), atom, &create, &ww, &override);
     CHECK(first && second);
     if (first && second) {
         extern int __cdecl wow_typed_procedure_callers(HWND, HWND);
@@ -107,7 +108,7 @@ int __cdecl main(void)
         CHECK((DWORD)context.pclsPrivateList->lpfnWndProc == 0xd4500090);
         CHECK((DWORD)SendMessageA(first, WM_APP, 0, 0) == 0xd2300056);
         CHECK((DWORD)SendMessageA(second, WM_APP, 0, 0) == override.procedure);
-        third = wow_window_create_boundA(wow_fixture_creation_owner(&context), atom, &create, &ww, NULL);
+        third = fixture_window_create_boundA(wow_fixture_creation_owner(&context), atom, &create, &ww, NULL);
         CHECK(third != NULL);
         if (third) CHECK((DWORD)SendMessageA(third, WM_APP, 0, 0) == 0xd4500090);
         CHECK(set_guest_class(first, 0xffff1234) == 0xd4500090);
@@ -126,7 +127,7 @@ int __cdecl main(void)
         nested_context = &context; nested_atom = atom;
         nested_request = &create; nested_words = &ww;
         mutate_during_create = TRUE;
-        pending = wow_window_create_boundA(wow_fixture_creation_owner(&context), atom, &create, &ww, NULL);
+        pending = fixture_window_create_boundA(wow_fixture_creation_owner(&context), atom, &create, &ww, NULL);
         CHECK(pending && !mutate_during_create && nested_window);
         if (pending) CHECK((DWORD)SendMessageA(pending, WM_APP, 0, 0) == 0xd4500090);
         CHECK(wow_user_get_class_longA(second, GCL_WNDPROC) == 0xd56000a0);

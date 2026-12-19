@@ -75,28 +75,15 @@ Revision History:
 #include <ntpsapi.h>
 #include <ntlpcapi.h>
 #include <ntioapi.h>
-#include <ntiolog.h>
 #include <ntexapi.h>
 #include <ntregapi.h>
-#include <ntnls.h>
-#include <ntpnpapi.h>
 
-#include "mce.h"
 #pragma push_macro("NTSYSAPI")
 #undef NTSYSAPI
 #define NTSYSAPI
 #include <ntrtl.h>
 #include <nturtl.h>
 #pragma pop_macro("NTSYSAPI")
-
-#if defined(_AMD64_)
-
-#elif defined(_X86_)
-#include "nxi386.h"
-
-#else
-#error "no target defined"
-#endif // _AMD64_
 
 #if defined (_MSC_VER)
 #if _MSC_VER >= 1200

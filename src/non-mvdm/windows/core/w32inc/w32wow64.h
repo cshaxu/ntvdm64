@@ -20,14 +20,12 @@
  */
     typedef LRESULT                 KERNEL_LRESULT;
 
-    #define KERNEL_WPARAM_TO_WPARAM(w)       (w)
     #define KERNEL_LRESULT_TO_LRESULT(r)     (r)
     #define KERNEL_INT_PTR_TO_INT_PTR(i)     (i)
     #define KERNEL_ULONG_PTR_TO_ULONG_PTR(u) (u)
     #define KPBYTE_TO_PBYTE(p)               (p)
     #define KPRECT_TO_PRECT(p)               (p)
     #define KPVOID_TO_PVOID(p)               (p)
-    #define KPWSTR_TO_PWSTR(p)               (p)
     #define KHANDLE_TO_HANDLE(h)             (h)
     #define KHBRUSH_TO_HBRUSH(h)             (h)
     #define KHFONT_TO_HFONT(h)               (h)
@@ -54,8 +52,6 @@ typedef CHAR *              KPTR_MODIFIER   KLPSTR;
 typedef CHAR *              KPTR_MODIFIER   KPSTR;
 
     #define KERNEL_MSG              MSG
-    #define PKERNEL_MSG             PMSG
 
-    #define COPY_KERNELMSG_TO_MSG(pmsg, pkmsg) RtlCopyMemory(pmsg, pkmsg, sizeof(MSG))
 
 #endif // _W32WOW64_

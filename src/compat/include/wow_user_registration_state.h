@@ -3,7 +3,6 @@
 #include "wow_user_task_lifecycle.h"
 #include "wow_user_registered_callbacks.h"
 wow_user_task_lifecycle *WINAPI wow_user_registered_lifecycle(void);
-void WINAPI wow_user_set_registered_callbacks(struct tagAPFNWOWHANDLERSIN *input);
 /* Independent USER operations selected by the original registration ABI. */
 BOOL wow_user_ensure_registration_lifecycle(void);
 BOOL WINAPI registered_init_task(UINT, DWORD, DWORD, LPCSTR, LPCSTR, DWORD, DWORD, DWORD,

@@ -24,41 +24,6 @@
 #include "messages.h"
 
 
-#define BEGIN_CALLWINPROC(fInsideHook, lRet)                            \
-    PCLIENTTHREADINFO pcti = GetClientInfo()->pClientThreadInfo;        \
-    BOOL fCallBack = ((pcti!=NULL) &&                                   \
-             TEST_BOOL_FLAG(pcti->CTIF_flags, CTIF_INCALLBACKMESSAGE)); \
-    RTL_CALLER_ALLOCATED_ACTIVATION_CONTEXT_STACK_FRAME ActivationFrame \
-        = {                                                             \
-            sizeof(ActivationFrame),                                    \
-    RTL_CALLER_ALLOCATED_ACTIVATION_CONTEXT_STACK_FRAME_FORMAT_WHISTLER \
-        };                                                              \
-    fInsideHook = FALSE;                                                \
-                                                                        \
-    if (!fCallBack) {                                                   \
-        RtlActivateActivationContextUnsafeFast(                         \
-            &ActivationFrame,                                           \
-            pActCtx);                                                   \
-                                                                        \
-        fInsideHook = _BeginIfHookedUserApiHook();                      \
-    }                                                                   \
-                                                                        \
-    __try {                                                             \
-
-#define END_CALLWINPROC(fInsideHook)                                    \
-    } __finally {                                                       \
-        if (!fCallBack) {                                               \
-            if (fInsideHook) {                                          \
-                _EndUserApiHook();                                      \
-            }                                                           \
-            RtlDeactivateActivationContextUnsafeFast(                   \
-                &ActivationFrame);                                      \
-        }                                                               \
-    }
-
-
-
-
 /***************************************************************************\
 * GetMouseKeyState
 *

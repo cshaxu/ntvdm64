@@ -10,7 +10,6 @@ set(wow_extra_order
   obj_opennt-user_control-body-edmlonce_obj
   obj_opennt-user_control-body-edmlrare_obj
   obj_opennt-user_control-body-edslrare_obj
-  obj_compat_wow_dialog_native_frame_obj
   obj_opennt-user_control-body-dlgbegin_obj
   obj_opennt-user_control-body-dlgend_obj
   obj_opennt-user_control-body-dlgmgr_obj
@@ -114,7 +113,6 @@ set(wow_extra_order
   obj_compat_wow_user_registration_bridge_obj
   obj_adapter-win32_chartran_obj
   obj_adapter-win32_random_obj
-  obj_adapter-win32_help_obj
   obj_adapter-win32_crt_compat_obj
   obj_compat_wow_start_glass_obj
   obj_compat_wow_hook_native_binding_obj

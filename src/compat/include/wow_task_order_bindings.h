@@ -177,8 +177,6 @@ BOOL WINAPI xxxRegisterUserHungAppHandlers(wow_task_end_callback, HANDLE, wow_ta
 #define WOW_TASK_TIF_INCLEANUP 0x00000001u
 #define WOW_TASK_TIF_16BIT 0x00000002u
 #define WOW_TASK_TIF_FIRSTIDLE 0x00002000u
-#define WOW_TASK_SMF_RECEIVE 0x1000u
-#define WOW_TASK_SMF_SEND 0x2000u
 
 #ifdef WOW_ORIGINAL_TASK_ORDER
 #define W32GetCurrentProcess() (wow_user_runtime_current()->thread->ppi)

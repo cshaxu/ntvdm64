@@ -43,12 +43,6 @@ struct _WW *WINAPI wow_user_borrow_window(HWND);
 struct tagWND *WINAPI wow_user_borrow_window_state(HWND);
 /* Exact retained identity only; does not prepare fields or a relationship graph. */
 struct tagWND *WINAPI wow_user_borrow_window_identity(HWND);
-/* Retain the exact committed relationship target in this scope, including
- * historical generations. Success with NULL means no edge. The returned
- * binding is borrowed, not caller-owned; no enrollment or native refresh.
- * Relation ordering is next/parent/child/owner (0..3). */
-BOOL WINAPI wow_user_borrow_window_relation(wow_window_words_binding *, ULONG,
-    wow_window_words_binding **);
 /* Prepare and publish the full reachable host WND graph from committed exact
  * generations. All visited nodes remain retained until the outermost active
  * scope leaves, including targets introduced by a nested refresh.

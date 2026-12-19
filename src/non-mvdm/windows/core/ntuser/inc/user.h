@@ -182,7 +182,6 @@ typedef struct tagMONITOR           * KPTR_MODIFIER PMONITOR;
 /*
  * This name is used both in kernel\server.c and ntuser\server\exitwin.c
  */
-#define ICON_PROP_NAME  L"SysIC"
 
 /*
  * Define DbgPrint to be something bogus on free builds so we won't
@@ -203,12 +202,6 @@ typedef struct tagMBSTRING
  *
  * Hungarian is "src".
  */
-typedef struct tagSIZERECT {
-    int x;
-    int y;
-    int cx;
-    int cy;
-} SIZERECT, *PSIZERECT, *LPSIZERECT;
 
 /*
  * Use these macros to unpack things packed by MAKELPARAM.
@@ -235,8 +228,6 @@ typedef struct tagSIZERECT {
 /*
  * Access to system metrics, colors, and brushes.
  */
-#define SYSMETBOOL(i)         ((gpsi->aiSysMet[SM_BOOLEANS] & (1 << (SM_##i - SM_STARTBOOLRANGE))) != 0)
-#define SETSYSMETBOOL(i, val) SET_OR_CLEAR_FLAG(gpsi->aiSysMet[SM_BOOLEANS], 1 << (SM_##i - SM_STARTBOOLRANGE), val)
 #define SYSMET(i)             (gpsi->aiSysMet[SM_##i])
 #define SYSMETRTL(i)          (gpsi->aiSysMet[SM_##i])
 #define SYSRGB(i)             (gpsi->argbSystem[COLOR_##i])
@@ -245,7 +236,6 @@ typedef struct tagSIZERECT {
 #define SYSHBRUSH(i)          KHBRUSH_TO_HBRUSH(gpsi->ahbrSystem[i])
 
 #ifdef _USERK_
-    #define SYSMETFROMPROCESS(i)  gpsi->aiSysMet[SM_##i]
 #endif
 
 /*
@@ -509,7 +499,6 @@ typedef struct _CLIENTINFO {
 /*
  * Macros to determine this is DBCS message or not.
  */
-#define IS_DBCS_MESSAGE(DbcsChar) (((DWORD)(DbcsChar)) & 0x0000FF00)
 
 /*
  * Macros for IR_DBCSCHAR format to/from regular format.
@@ -644,11 +633,6 @@ typedef struct tagEVENT_PACKET {
  * Special types we've fabricated for special thunks.
  */
 
-typedef struct {
-    DWORD dwRecipients;
-    DWORD dwFlags;
-    BSMINFO;
-} BROADCASTSYSTEMMSGPARAMS, *LPBROADCASTSYSTEMMSGPARAMS;
 /*
  * Server side address constants. When we want to call a server side proc,
  * we pass an index indentifying the function, rather than the server side
@@ -800,9 +784,7 @@ typedef struct _PFNCLIENTWORKER {
 #define TYPE_FREE           0           // must be zero!
 #define TYPE_WINDOW         1           // in order of use for C code lookups
 #define TYPE_MENU           2
-#define TYPE_CURSOR         3
 #define TYPE_CALLPROC       7
-#define TYPE_ACCELTABLE     8
 
 #define TYPE_CTYPES         20          // Count of TYPEs; Must be LAST + 1
 
@@ -1082,16 +1064,6 @@ typedef struct tagSHAREDINFO {
  * Structure used for GetClipboardData, where we can have
  * extra information returned from the kernel.
  */
-typedef struct tagGETCLIPBDATA {
-
-    UINT   uFmtRet;          // Identifies returned format.
-    BOOL   fGlobalHandle;    // Indicates if handle is global.
-    union {
-        HANDLE hLocale;      // Locale (text-type formats only).
-        HANDLE hPalette;     // Palette (bitmap-type formats only).
-    };
-
-} GETCLIPBDATA, *PGETCLIPBDATA;
 
 /*
  * Structure used for SetClipboardData, where we can have
@@ -1187,8 +1159,6 @@ typedef struct _HANDLEENTRY {
 #define HMINDEXBITS             0x0000FFFF      // bits where index is stored
 
 #define HMIndexFromHandle(h)    ((ULONG)(((ULONG_PTR)(h)) & HMINDEXBITS))
-#define _HMPheFromObject(p)      (&gSharedInfo.aheList[HMIndexFromHandle((((PHEAD)p)->h))])
-#define HMObjectType(p)         (HMPheFromObject(p)->bType)
 
 /*
  * Validation, handle mapping, etc.
@@ -1199,7 +1169,6 @@ typedef struct _HANDLEENTRY {
 #define _HW(pwnd)       ((HWND)_PtoH(pwnd))
 #define _HWq(pwnd)      ((HWND)_PtoHq(pwnd))
 
-#define HMPheFromObject(p)      _HMPheFromObject(p)
 #define PtoH(p)                 _PtoH(p)
 #define PtoHq(p)                _PtoHq(p)
 #define HW(pwnd)                _HW(pwnd)
@@ -1650,7 +1619,6 @@ typedef struct tagCURSOR {
 } CURSOR;
 
 #define MSGFLAG_WOW_RESERVED        0x00010000      // Used by WOW
-#define MSGFLAG_SPECIAL_THUNK       0x10000000      // server->client thunk needs special handling
 
 #define WIDTHBYTES(i) \
     ((((i) + 31) & ~31) >> 3)
@@ -1840,7 +1808,6 @@ typedef struct tagCURSOR {
 // Scrollbars
 
 // Statics
-#define SFNOPREFIX              0x0C80
 
 /*
  *
@@ -1962,7 +1929,6 @@ typedef struct tagMENU {
 
 // WINHELP4 invoked type
 
-BOOL FIsParentDude(PWND pwnd);
 
 /*
  * The following masks can be used along with the wDisableFlags field of SB
@@ -2192,13 +2158,6 @@ typedef struct tagCARET {
  */
 
 /*
- * Constants for GetRealClientRect
- */
-#define GRC_SCROLLS     0x0001
-#define GRC_MINWNDS     0x0002
-#define GRC_FULLSCREEN  0x0004
-
-/*
  * Scroll bar info structure
  */
 typedef struct tagSBWND {
@@ -2214,7 +2173,6 @@ typedef struct tagSBWND {
 //
 // Special regions
 //
-#define HRGN_FULL           ((HRGN)1)
 
 /*
  * SendMsgTimeout client/server transition struct
@@ -2291,9 +2249,6 @@ typedef struct tagIMEUI {
 #define  SEB_YES        5  /* Button with "&Yes"     */
 #define  SEB_NO         6  /* Button with "&No"      */
 #define  SEB_CLOSE      7  /* Button with "&Close"   */
-#define  SEB_HELP       8  /* Button with "&Help"    */
-#define  SEB_TRYAGAIN   9  /* Button with "&Try Again"  */
-#define  SEB_CONTINUE   10 /* Button with "&Continue"   */
 
 #define  SEB_DEFBUTTON  0x8000  /* Mask to make this button default */
 
@@ -2311,30 +2266,14 @@ typedef struct _MSGBOXDATA {            // mbd
 
 int    SoftModalMessageBox(LPMSGBOXDATA lpmb);
 
-DWORD GetContextHelpId(PWND pwnd);
 
-PITEM  MNLookUpItem(PMENU pMenu, UINT wCmd, BOOL fByPosition, PMENU *ppMenuItemIsOn);
-BOOL xxxMNCanClose(PWND pwnd);
 PMENU xxxGetSysMenuHandle(PWND pwnd);
-PWND    GetPrevPwnd(PWND pwndList, PWND pwndFind);
 
 #ifdef _USERK_
-#define RTLMENU PMENU
-#define xxxRtlSetMenuInfo xxxSetMenuInfo
-#define xxxRtlInsertMenuItem(rtlMenu, wIndex, fByPos, lpmii, pstrItem) \
-            xxxInsertMenuItem(rtlMenu, wIndex, fByPos, lpmii, pstrItem)
-#define xxxRtlSetMenuItemInfo(rtlMenu, uId, pmii) \
-            xxxSetMenuItemInfo(rtlMenu, uId, FALSE, pmii, NULL)
 #else
-#define RTLMENU HMENU
-#define xxxRtlSetMenuInfo NtUserThunkedMenuInfo
-#define xxxRtlSetMenuItemInfo(rtlMenu, uId, pmii) \
-            NtUserThunkedMenuItemInfo(rtlMenu, uId, FALSE, FALSE, pmii, NULL)
 #endif
 #ifdef LAME_BUTTON
-RTLMENU xxxLoadSysMenu(UINT uMenuId, PWND pwnd);
 #else
-RTLMENU xxxLoadSysMenu(UINT uMenuId);
 #endif // LAME_BUTTON
 
 BOOL _FChildVisible(PWND pwnd);
@@ -2348,7 +2287,6 @@ BOOL _FChildVisible(PWND pwnd);
 #define CH_ENGLISHPREFIX 0x1E
 #define CH_KANJIPREFIX   0x1F
 
-BOOL RtlWCSMessageWParamCharToMB(DWORD msg, WPARAM *pWParam);
 BOOL RtlMBMessageWParamCharToWCS(DWORD msg, WPARAM *pWParam);
 
 VOID RtlInitLargeAnsiString(PLARGE_ANSI_STRING plstr, LPCSTR psz,
@@ -2356,7 +2294,6 @@ VOID RtlInitLargeAnsiString(PLARGE_ANSI_STRING plstr, LPCSTR psz,
 VOID RtlInitLargeUnicodeString(PLARGE_UNICODE_STRING plstr, LPCWSTR psz,
         UINT cchLimit);
 
-DWORD RtlGetExpWinVer(HANDLE hmod);
 
 typedef struct tagED *PED;
 
@@ -2391,7 +2328,6 @@ PWND _GetDesktopWindow(VOID);
 *
 \***************************************************************************/
 
-PVOID FASTCALL HMValidateHandle(HANDLE h, BYTE btype);
 PVOID FASTCALL HMValidateHandleNoRip(HANDLE h, BYTE btype);
 
 PVOID FASTCALL HMValidateHandleNoSecure(HANDLE h, BYTE bType);
@@ -2401,39 +2337,19 @@ ULONG_PTR MapServerToClientPfn(KERNEL_ULONG_PTR dw, BOOL bAnsi);
 
 int GetCharDimensions(HDC hDC, TEXTMETRICW *lpTextMetrics, LPINT lpcy);
 
-int   GetWindowBorders(LONG lStyle, DWORD dwExStyle, BOOL fWindow, BOOL fClient);
 VOID  _GetClientRect(PWND pwnd, LPRECT prc);
 
 #ifndef _USERSRV_
-void GetRealClientRect(PWND pwnd, LPRECT prc, UINT uFlags, PMONITOR pMonitor);
 #endif
 
-VOID  _GetWindowRect(PWND pwnd, LPRECT prc);
 BOOL  _IsChild(PWND pwndParent, PWND pwnd);
-BOOL  NeedsWindowEdge(DWORD dwStyle, DWORD dwExStyle, BOOL fNewApp);
-VOID  _ClientToScreen(PWND pwnd, PPOINT ppt);
-VOID  _ScreenToClient(PWND pwnd, PPOINT ppt);
-int   _MapWindowPoints(PWND pwndFrom, PWND pwndTo, LPPOINT lppt, DWORD cpt);
 BOOL  _IsWindowVisible(PWND pwnd);
 BOOL  _IsDescendant(PWND pwndParent, PWND pwndChild);
 BOOL  IsVisible(PWND pwnd);
-PWND  _GetWindow(PWND pwnd, UINT cmd);
 int   FindNCHit(PWND pwnd, LONG lPt);
-
-#define GRECT_CLIENT        0x0001
-#define GRECT_WINDOW        0x0002
-#define GRECT_RECTMASK      0x0003
-
-#define GRECT_CLIENTCOORDS  0x0010
-#define GRECT_WINDOWCOORDS  0x0020
-#define GRECT_PARENTCOORDS  0x0040
-#define GRECT_COORDMASK     0x0070
-
-void GetRect(PWND pwnd, LPRECT lprc, UINT uCoords);
 
 PWND GetTopLevelWindow(PWND pwnd);
 
-UINT _GetMenuState(PMENU pMenu, UINT wID, UINT dwFlags);
 
 BOOL APIENTRY CopyInflateRect(LPRECT prcDst, CONST RECT *prcSrc, int cx, int cy);
 
@@ -2520,13 +2436,6 @@ extern CONST MSG_TABLE_ENTRY MessageTable[];
  * Drag and Drop menus.
  * MNDragOver output info
  */
-typedef struct tagMNDRAGOVERINFO
-{
-    DWORD dwFlags;
-    HMENU hmenu;
-    UINT uItemIndex;
-    HWND hwndNotify;
-} MNDRAGOVERINFO, * PMNDRAGOVERINFO;
 
 /*
  * Enforce 64bit/32bit natural alignment

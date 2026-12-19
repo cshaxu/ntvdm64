@@ -78,7 +78,6 @@ BOOL WINAPI _DefSetText(HWND, LPCWSTR, BOOL);
 #define TestWindowProcess wow_window_client_owns_state
 #endif
 #ifdef WOW_ORIGINAL_PRIVATE_WORD_SETTER
-#include "wow_user_probe_bindings.h"
 /* The selected original server body can access only our retained local
  * behavior state. Resource snapshots and foreign/system windows are not
  * an alternate path into native USER private storage. */
@@ -188,10 +187,8 @@ WORD DbcsCombine(HWND, WORD);
 #define GRECT_WINDOWCOORDS  0x0020
 #define GRECT_PARENTCOORDS  0x0040
 #define GRECT_COORDMASK     0x0070
-void GetRect(PWND pwnd, LPRECT lprc, UINT uCoords);
 DWORD GetAppCompatFlags2(WORD);
 /* Original userrtl.h declaration, with the unchanged rtl/winmgr.c owner. */
-BOOL NeedsWindowEdge(DWORD, DWORD, BOOL);
 /* Original ntuser/inc/user.h declaration; rtl/winmgr.c owns the body. */
 BOOL _FChildVisible(PWND pwnd);
 

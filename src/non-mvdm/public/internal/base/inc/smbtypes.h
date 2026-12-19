@@ -104,48 +104,6 @@ typedef unsigned long SMB_UNALIGNED *PSMB_ULONG;
 
 
 //
-// The SMB_DIALECT type corresponds to the different SMB dialects
-// that the server can speak.  Associated with it is the DialectStrings[]
-// array that holds information about the ASCIIZ strings that are passed
-// in the Negotiate SMB.s
-//
-// These are listed in order from highest preference to lowest preference.
-// The assigned numbers correspond to the array SrvClientTypes[] in the
-// server module srvdata.c.
-//
-
-typedef enum _SMB_DIALECT {
-
-    SmbDialectCairo,                // Cairo
-#ifdef INCLUDE_SMB_IFMODIFIED
-    SmbDialectNtLanMan2,            // NT LAN Man for beyond Win2000
-#endif
-    SmbDialectNtLanMan,             // NT LAN Man
-    SmbDialectLanMan21,             // OS/2 Lanman 2.1
-    SmbDialectDosLanMan21,          // DOS Lanman 2.1
-    SmbDialectLanMan20,             // OS/2 1.2 LanMan 2.0
-    SmbDialectDosLanMan20,          // DOS LanMan 2.0
-    SmbDialectLanMan10,             // 1st version of full LanMan extensions
-    SmbDialectMsNet30,              // Larger subset of LanMan extensions
-    SmbDialectMsNet103,             // Limited subset of LanMan extensions
-    SmbDialectPcLan10,              // Alternate original protocol
-    SmbDialectPcNet10,              // Original protocol
-    SmbDialectIllegal,
-
-} SMB_DIALECT, *PSMB_DIALECT;
-
-#ifdef INCLUDE_SMB_IFMODIFIED
-#else
-#endif
-
-#ifdef INCLUDE_SMB_IFMODIFIED
-
-#else
-
-#endif
-
-
-//
 // Date and time structures that conform to MS-DOS standard used in
 // some SMBs.
 //

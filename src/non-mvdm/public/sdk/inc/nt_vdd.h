@@ -100,7 +100,6 @@ typedef struct _VDD_DMA_INFO {
 #define VDD_DMA_COUNT   0x02
 #define VDD_DMA_PAGE    0x04
 #define VDD_DMA_STATUS  0x08
-#define VDD_DMA_ALL VDD_DMA_ADDR | VDD_DMA_COUNT | VDD_DMA_PAGE | VDD_DMA_STATUS
 
 
 DWORD VDDRequestDMA (

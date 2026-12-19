@@ -20,7 +20,7 @@ static BOOL WINAPI unwind_unhook(HHOOK);
 #define wow_window_words_release unwind_release
 #define SetWindowsHookExA unwind_hook
 #define UnhookWindowsHookEx unwind_unhook
-#include "../../../src/compat/wow_window_creation_binding.c"
+#include "wow_window_creation_binding_access.c"
 #undef CreateWindowExA
 #undef wow_window_words_terminal
 #undef wow_window_words_release

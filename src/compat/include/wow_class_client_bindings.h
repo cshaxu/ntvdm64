@@ -37,7 +37,6 @@ typedef struct wow_class_client_provider {
 } wow_class_client_provider;
 BOOL WINAPI wow_class_client_bind(const wow_class_client_provider *);
 const wow_class_client_provider *WINAPI wow_class_client_provider_current(void);
-ATOM WINAPI wow_class_client_register(wow_class_client_context *, WNDCLASSA *, DWORD *);
 /* WU32RegisterClass's callback supplies an already encoded guest procedure,
  * not a native CPD candidate. Keep that origin through original registration. */
 ATOM WINAPI wow_class_client_register_guest(wow_class_client_context *, WNDCLASSA *, DWORD *);

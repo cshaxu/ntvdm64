@@ -33,7 +33,6 @@ Revision History:
 // the server so that the server knows what port to connect to.
 //
 
-#define XS_PORT_NAME_A   "\\XactSrvLpcPort"
 
 //
 // The maximum size of a message that can be sent over the port.

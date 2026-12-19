@@ -1,4 +1,5 @@
 #include "../../support/wow_control_entry_fixture_provider.h"
+#include "wow_lifecycle_access.h"
 #include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_class_client_bindings.h"
 #include "wow_task_init_bindings.h"
@@ -450,16 +451,16 @@ int __cdecl main(void)
     version_domains();
     version=0x030a;wc.style=0;wc.hInstance=module;thread.pClientInfo=&client_info;
     wc.lpfnWndProc=(WNDPROC)0xffff1234;
-    atom=wow_class_client_register(&context,&wc,words);
+    atom=fixture_class_client_register(&context,&wc,words);
     CHECK(atom && cpd_calls==0);
     if(atom) CHECK(wow_class_client_unregister(&context,wc.lpszClassName,module));
     context.resolve_callproc=resolve_cpd;
-    atom=wow_class_client_register(&context,&wc,words);
+    atom=fixture_class_client_register(&context,&wc,words);
     CHECK(atom && cpd_calls==1);
     if(atom) CHECK(wow_class_client_unregister(&context,wc.lpszClassName,module));
     CHECK(classes.pclsPrivateList==NULL && wow_class_client_current()==NULL);
     cpd_available=TRUE;
-    atom=wow_class_client_register(&context,&wc,words);
+    atom=fixture_class_client_register(&context,&wc,words);
     CHECK(atom && cpd_calls==2 && classes.pclsPrivateList->hTaskWow==0x4321);
     if(atom) {
         binding=wow_class_words_acquire(&classes,atom,module);

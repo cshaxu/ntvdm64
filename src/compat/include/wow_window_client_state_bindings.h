@@ -24,11 +24,6 @@ struct tagWND *WINAPI wow_window_client_validate_window(HWND);
 struct tagWND *WINAPI wow_window_client_revalidate_window(HWND);
 struct tagWND *WINAPI wow_window_client_validate_window_no_rip(HWND);
 struct tagWND *WINAPI wow_window_client_desktop(void);
-/* Original inheritance algorithm and its exact-generation scalar input.
- * Requires the existing borrow scope/graph. Invariant failures are fatal,
- * never disguised as a legitimate zero (no locally assigned help ID). */
-DWORD GetContextHelpId(struct tagWND *);
-DWORD WINAPI wow_window_client_context_help(struct tagWND *);
 #if defined(WOW_ORIGINAL_DEFAULT_WINDOW) || defined(WOW_ORIGINAL_EDIT_CLIENT) || defined(WOW_ORIGINAL_DIALOG_CLIENT)
 #define _GetDesktopWindow wow_window_client_desktop
 #endif

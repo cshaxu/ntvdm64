@@ -1,4 +1,5 @@
 #include "wow_window_words_binding.h"
+#include "wow_lifecycle_access.h"
 #include "wow_window_dispatch_bindings.h"
 #include "../../support/wow_window_access_fixture_provider.h"
 #include "wow_task_order_bindings.h"
@@ -132,7 +133,7 @@ static void verify_callproc(void)
     target.procedure = token;
     target.callback = guest_callback;
     CHECK(wow_window_words_attach_target(window, &words, NULL, &target));
-    CHECK(wow_window_procedure_read(window, &current) && current == token);
+    CHECK(fixture_window_procedure_read(window, &current) && current == token);
     binding = wow_window_words_acquire(window);
     CHECK(binding != NULL);
     if (binding) {
@@ -147,7 +148,7 @@ static void verify_callproc(void)
     CHECK(SendMessageA(window, WM_APP, 7, 9) == 0x5678);
     previous = (DWORD)SetWindowLongA(window, GWL_WNDPROC, (LONG)token);
     CHECK(previous == (DWORD)native_callback);
-    CHECK(wow_window_procedure_read(window, &current) && current == token);
+    CHECK(fixture_window_procedure_read(window, &current) && current == token);
     destroy_unicode = TRUE;
     CHECK(SendMessageA(window, WM_SETTEXT, 0,
         (LPARAM)"native CPD text") == 0x3141);
@@ -165,7 +166,7 @@ int __cdecl main(void)
     HWND window = CreateWindowExA(0, "STATIC", "", WS_POPUP,
         0, 0, 32, 32, NULL, NULL, GetModuleHandleA(NULL), NULL);
     if (!wow_window_access_bind(&wow_fixture_window_access_provider)) return 3;
-    CHECK(window && wow_window_words_attach(window, &words));
+    CHECK(window && wow_window_words_attach_target(window, &words, NULL, NULL));
     if (window) verify_raw_dispatch(window);
     CHECK(wow_window_dispatch_bound(window, WM_APP, 7, 9,
         (DWORD)(ULONG_PTR)native_callback, NULL, &result));

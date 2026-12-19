@@ -88,7 +88,6 @@ static void fixture_add(ULONG window,BOOL observed,BOOL local,BOOL alive)
     row->value.links.window=window;row->value.descriptor.atom=10;
     row->value.process_id=GetCurrentProcessId()+(local?0u:1u);
     row->value.thread_id=42;row->value.style=window^0x100u;
-    row->value.context_help_id=window^0x200u;
     row->value.descriptor.name_bytes=2;
     row->value.descriptor.name[0]='x';row->alive=alive;
     if(observed){

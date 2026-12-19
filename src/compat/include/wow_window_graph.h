@@ -24,7 +24,6 @@ typedef struct mvdm_softpc_wow_window_observation {
     long window_rect[4], client_rect[4];
     unsigned long style, exstyle, control_id;
     unsigned long process_id, thread_id, module;
-    unsigned long context_help_id; /* Native scalar, retained with this generation. */
 } mvdm_softpc_wow_window_observation;
 
 /* Only fields consumed by host client-graph publication. Class text and

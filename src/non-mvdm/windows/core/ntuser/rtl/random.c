@@ -12,68 +12,6 @@
 * 02-06-91 IanJa        HWND revalidation added (none required)
 \***************************************************************************/
 
-
-/***************************************************************************\
-* RtlGetExpWinVer
-*
-* Returns the expected windows version, in the same format as Win3.1's
-* GetExpWinVer(). This takes it out of the module header. As such, this
-* api cannot be called from the server context to get version info for
-* a client process - instead that information needs to be queried ahead
-* of time and passed with any client/server call.
-*
-* 03-14-92 ScottLu      Created.
-\***************************************************************************/
-
-DWORD RtlGetExpWinVer(
-    HANDLE hmod)
-{
-    PIMAGE_NT_HEADERS pnthdr;
-    DWORD dwMajor = 3;
-    DWORD dwMinor = 0xA;
-
-    /*
-     * If it doesn't look like a valid 32bit hmod, use the default
-     *  (i.e., assuming all 16bit hmods are 0x30a)
-     */
-    if ((hmod != NULL) && (LOWORD(HandleToUlong(hmod)) == 0)) {
-        try {
-            pnthdr = RtlImageNtHeader((PVOID)hmod);
-            // If for some reason we can't get the header information,
-            // just return the default
-            if(pnthdr == NULL) {
-                goto NO_HEADER;
-            }
-            dwMajor = pnthdr->OptionalHeader.MajorSubsystemVersion;
-            /*
-             * Still need this hack 'cuz the linker still puts
-             * version 1.00 in the header of some things.
-             */
-            if (dwMajor == 1) {
-                dwMajor = 0x3;
-            } else {
-                dwMinor = pnthdr->OptionalHeader.MinorSubsystemVersion;
-            }
-        } except (W32ExceptionHandler(FALSE, RIP_WARNING)) {
-            dwMajor = 3;        // just to be safe
-            dwMinor = 0xA;
-        }
-    }
-
-
-    /*
-     * Return this is a win3.1 compatible format:
-     *
-     * 0x030A == win3.1
-     * 0x0300 == win3.0
-     * 0x0200 == win2.0, etc.
-     */
-
-    // dwMajor and dwMinor are initialized where they're declared
-    NO_HEADER:
-    return (DWORD)MAKELONG(MAKEWORD((BYTE)dwMinor, (BYTE)dwMajor), 0);
-}
-
 /***************************************************************************\
 * FindCharPosition
 *

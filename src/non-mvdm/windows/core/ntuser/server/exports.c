@@ -13,23 +13,6 @@
 #pragma hdrstop
 
 /***************************************************************************\
-* _UserSoundSentry
-*
-* Private API for BASE to use for SoundSentry support.
-*
-* History:
-* 08-02-93 GregoryW         Created.
-\***************************************************************************/
-BOOL
-_UserSoundSentry(
-    UINT uVideoMode)
-{
-    UNREFERENCED_PARAMETER(uVideoMode);
-
-    return NT_SUCCESS(NtUserSoundSentry());
-}
-
-/***************************************************************************\
 * _UserTestTokenForInteractive
 *
 * Returns TRUE if the token passed represents an interactive user logged
@@ -102,4 +85,3 @@ _UserTestTokenForInteractive(
 
     return Status;
 }
-

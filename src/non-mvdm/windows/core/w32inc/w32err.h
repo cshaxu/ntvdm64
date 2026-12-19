@@ -27,17 +27,10 @@ Abstract:
 VOID UserSetLastError(DWORD dwErrCode);
 
 #define UserAssert(exp)
-#define UserAssertMsg0(exp, msg)
 
 #define UserVerify(exp)                                                 exp
 
-#define VALIDATIONFNNAME(sz)
-#define VALIDATIONFAIL(p) goto InvalidParameter;
 
-#define VALIDATIONERROR(ret) \
-InvalidParameter: \
-    UserSetLastError(ERROR_INVALID_PARAMETER); \
-    return ret;
 
 /***************************************************************************\
 * Tags
@@ -115,7 +108,6 @@ InvalidParameter: \
 #define RIP_WARNING                 0x20000000
 #define RIP_VERBOSE                 0x30000000
 
-#define RIP_NONAME                  0x01000000
 
 /* shift amount to make RIP_COMPBITS a 0-based index */
 
@@ -154,7 +146,6 @@ ULONG _W32ExceptionHandler(NTSTATUS ExceptionCode);
  * 1           0           1           0
  * 1           1           0           1
  */
-#define COPY_FLAG(fieldDst, fieldSrc, flag)     ((fieldDst) ^= ((fieldDst) ^ (fieldSrc)) & (flag))
 
 /*
  * Define SET_OR_CLEAR_FLAG to do the following logically:
@@ -167,17 +158,10 @@ ULONG _W32ExceptionHandler(NTSTATUS ExceptionCode);
  * + "-!!(fset)" sets all bits in the source field to 1 if setting,
  *    0 if clearing.
  */
-#define SET_OR_CLEAR_FLAG(field, flag, fset)    COPY_FLAG((field), -!!(fset), (flag))
 
 // RIP flags and macros
 
-#define RIPF_PROMPTONERROR              0x0001
-#define RIPF_PRINTONERROR               0x0010
-#define RIPF_PRINTONWARNING             0x0020
 
-#define RIPF_DEFAULT                    ((WORD)(RIPF_PROMPTONERROR   |  \
-                                                RIPF_PRINTONERROR    |  \
-                                                RIPF_PRINTONWARNING))
 
 /*
  * Provides zero'd memory so you don't have to create zero'd memory on the

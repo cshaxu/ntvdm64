@@ -60,7 +60,6 @@ Revision History:
 // server portions of the Base portion of the Windows subsystem
 //
 
-#define WIN32_SS_PIPE_FORMAT_STRING    "\\Device\\NamedPipe\\Win32Pipes.%08x.%08x"
 
 //
 // Macros for interoperability between 32bit and 64bit code.

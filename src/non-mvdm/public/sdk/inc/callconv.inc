@@ -6,19 +6,6 @@
 
 ;****************************Public Macro************************************
 ;
-;   ComposeInst Inst,p1,p2,p3,p4,p5,p6,p7,p8,p9
-;
-;       This macro simply concatenates all arguments into one string.
-;
-;
-;****************************************************************************
-
-ComposeInst macro   Inst,p1,p2,p3,p4,p5,p6,p7,p8,p9
-        &Inst   p1&p2&p3&p4&p5&p6&p7&p8&p9
-endm
-
-;****************************Public Macro************************************
-;
 ;   CountArg    cCount,ArgList
 ;
 ;       This macro count the number of arguments in the ArgList and returns
@@ -64,51 +51,6 @@ RevPush macro   ArgList,cCount
             index = index-1
         endm
 endm
-
-;****************************Public Macro************************************
-;
-;   The following sections contain calling-convention related macros for:
-;
-;   PUBLICP     Func,N
-;       to define a public label
-;
-;   EXTRNP      Func,N,Thunk
-;       to define a external near label
-;
-;   LABELP      Func,N
-;       to label an address as a routine entry point
-;
-;   stdPROC       Func,N,ArgList
-;       to declare a routine header
-;
-;   ProcName    Name,Func,N
-;       to rename a function Func to Name. Using it in conjunction with
-;       normal function declaration (with the new name) will solve an error
-;       caused by a long parameter list routine that exhausts page width.
-;
-;   stdRET        Func
-;       to return from Func routines (declared with stdPROC or ProcName.)
-;
-;   stdENDP     Func
-;       to declare the end of routine (declared with stdPROC or ProcName.)
-;
-;   endMod      Func
-;       to declare the end of module with an entry point at Func (declared
-;       with stdPROC or ProcName.)
-;
-;   stdCall     Func,ArgList
-;       to call to a routine--Func--with the arguments pushed on the stack
-;
-;   MovAddr     dest,Func,n
-;       to move the address of the routine--Func--into dest.
-;
-;   Note that for the standard calling convention all the function names,
-;   Func, are automatically converted to Func@N where N is the number of
-;   bytes (decimal) in the argument list.
-;
-;
-;****************************************************************************
-
 if      @Version GE 600
         option  nokeyword:<stdcall>
 endif
@@ -162,21 +104,6 @@ EXTRNTHUNK macro   Func,N
         ENDIF
 endm
 
-LABELP  macro   Func,N
-
-        ifb    <N>
-            Func&@0 label   near
-        else
-            LABELP2 Func,%(N*4)
-        endif
-endm
-
-LABELP2 macro   Func,N
-
-Func&@&N    label   near
-
-endm
-
 ProcName macro  Name,Func,N
 
         ifb <N>
@@ -205,39 +132,6 @@ cPublicProc macro Func,N,ArgList
         endif
 endm
 
-ProcNameF macro  Name,Func,N,M
-
-        cByte&Func  equ     M
-        cFCall&Func equ     N
-        Name        equ     <Func&@&N>
-
-endm
-
-stdPROCF  macro   Func,N,ArgList
-
-        if N gt 2
-            ProcNameF   Func,Func,%(N*4),%((N-2)*4)
-        else
-            ProcNameF   Func,Func,%(N*4),0
-        endif
-
-        Func        proc    ArgList
-endm
-
-cPublicFastCall macro Func,N,ArgList
-        align   dword
-        PUBLICP &@&Func,N
-        ifb <N>
-            stdPROCF &@&Func,0,<ArgList>
-        else
-            stdPROCF &@&Func,N,<ArgList>
-        endif
-endm
-
-fstRET  macro   Func
-        ret     cByte&@&Func
-endm
-
 stdRET  macro   Func
         ret     cByte&Func
 endm
@@ -248,22 +142,10 @@ cPublicFpo macro FpoLocals, FpoParams
 
 endm
 
-
-fstENDP macro   Func
-
-        &@&Func    endp
-endm
-
 stdENDP macro   Func
 
         Func    endp
 endm
-
-endMod  macro   Func
-
-        end     Func
-endm
-
 stdCallCall macro  Func,N
     IFDEF   __imp_&Func&@&N
         call    dword ptr [__imp_&Func&@&N]
@@ -280,24 +162,4 @@ stdCall macro   Func,ArgList
         Bytes = Bytes*4
 
         stdCallCall   Func,%(Bytes)
-endm
-
-fstCall macro   Func,ArgList
-        Local   Bytes
-
-        RevPush <ArgList>,Bytes
-        Bytes = Bytes*4
-
-        if Bytes eq 0
-            stdCallCall   &@&Func,%cFCall&@&Func
-        else
-            ; must have 2 register params
-            stdCallCall   &@&Func,%(Bytes+8)
-        endif
-endm
-
-
-MovAddr macro   dest,addr,n
-
-        ComposeInst <mov >,dest,<,offset FLAT:>,addr,<@>,n
 endm

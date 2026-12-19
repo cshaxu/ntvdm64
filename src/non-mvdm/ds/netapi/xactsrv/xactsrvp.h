@@ -53,15 +53,10 @@ Revision History:
 #include <nettypes.h>
 
 #include <smbtypes.h>
-#include <smbmacro.h>
 #include <smbgtpt.h>
 #include <smb.h>
-#include <smbtrans.h>
 
-#include <status.h>
-#include <srvfsctl.h>
 #include <lm.h>         // LM20_SERVICE_ equates, etc.
-#include <ntmsv1_0.h>
 
 #include <winsvc.h>     // SERVICE_ equates, etc.
 
@@ -78,7 +73,6 @@ Revision History:
 
 #include <XsDebug.h>
 #include <XsTypes.h>
-#include <XactSrv2.h>             // XsTypes.h must precede XactSrv.h
 #include <XsConst.h>              // XactSrv.h must precede XsConst.h
 #include <XsUnicod.h>
 #include <XsProcs.h>              // XsTypes.h must precede XsProcs.h.
@@ -90,6 +84,5 @@ Revision History:
 // !!! Temporary definitions for stubs.
 //
 
-#include <WkstaDef.h>
 
 #endif // ndef _XACTSRVP_

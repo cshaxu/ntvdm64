@@ -20,8 +20,8 @@ if(NOT inside_build OR NOT parent_lower STREQUAL actual_lower OR NOT IS_DIRECTOR
 endif()
 file(MAKE_DIRECTORY "${logs}")
 set(controls present module EnterReaderModeHelper NtUserHideCursorNoCapture GdiGetCharDimensions
-  QueryFontAssocStatus GdiGetCodePage GdiValidateHandle GetTextFaceAliasW GetCharWidthInfo
-  SetLayoutWidth PolyPatBlt NtUserSetSystemTimer NtUserKillSystemTimer NtUserGetCPD NtUserSetWindowState
+  QueryFontAssocStatus GetTextFaceAliasW GetCharWidthInfo
+  PolyPatBlt NtUserSetSystemTimer NtUserKillSystemTimer NtUserGetCPD NtUserSetWindowState
   NtUserClearWindowState NtUserFillWindow NtUserGetControlColor NtUserDefSetText)
 set(dialog present module NtUserCreateWindowEx NtUserZapActiveAndFocus NtUserSetThreadState
   NtUserSetDialogSystemMenu NtUserQueryWindow NtUserGetThreadState)

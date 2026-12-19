@@ -1,6 +1,7 @@
 /* Exercise Compat with a bounded CPU provider double. */
 #include <stdio.h>
 #include "compat/include/mvdm_cpu_access.h"
+enum { TEST_MVDM_CPU_ACCESS_USER = 0x2 };
 #include "compat/include/mvdm_softpc_effective_address.h"
 
 void mvdm_keyboard_reset_pending_irq(int pending);
@@ -49,7 +50,7 @@ static int xtrn2phy(ULONG address, unsigned char access, ULONG *physical)
 {
     ++translations;
     *physical = address;
-    return mapping_ok && !(supervisor_only && address >= 0x1000 && (access & MVDM_CPU_ACCESS_USER));
+    return mapping_ok && !(supervisor_only && address >= 0x1000 && (access & TEST_MVDM_CPU_ACCESS_USER));
 }
 
 static BOOL selector_outside_GDT_LDT(USHORT selector, ULONG *address)

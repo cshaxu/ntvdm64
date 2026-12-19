@@ -11,6 +11,7 @@
 #include <ios.h>
 #include <dma.h>
 #include <nt_vdd.h>
+enum { TEST_VDD_DMA_ALL = VDD_DMA_ADDR | VDD_DMA_COUNT | VDD_DMA_PAGE | VDD_DMA_STATUS };
 #include <nt_vddp.h>
 #ifndef MVDM_VDD_EXPECT_HANDLER_BYTES
 #define MVDM_VDD_EXPECT_HANDLER_BYTES 32
@@ -86,12 +87,12 @@ static void controls(void)
     memset(&dma_owned,0,sizeof(dma_owned));memset(dma_owned.guard,0x5a,sizeof(dma_owned.guard));
     for(i=0;i<8;++i){
         VDD_DMA_INFO returned;memset(&info,0,sizeof(info));info.addr=(WORD)(0x1230+i);info.count=(WORD)(0x3400+i);info.page=(WORD)(0x50+i);info.status=0x6a;
-        CHECK(VDDSetDMA(owner,(WORD)i,VDD_DMA_ALL,&info));CHECK(VDDQueryDMA(owner,(WORD)i,&returned));
+        CHECK(VDDSetDMA(owner,(WORD)i,TEST_VDD_DMA_ALL,&info));CHECK(VDDQueryDMA(owner,(WORD)i,&returned));
         CHECK(returned.addr==info.addr && returned.count==info.count && returned.page==info.page && returned.status==info.status);
     }
     for(i=0;i<sizeof(dma_owned.guard);++i)CHECK(dma_owned.guard[i]==0x5a);
     before=dma_access;SetLastError(0);CHECK(!VDDQueryDMA(owner,9,&info) && GetLastError()==ERROR_INVALID_ADDRESS);
-    CHECK(!VDDSetDMA(owner,0xffff,VDD_DMA_ALL,&info));CHECK(!VDDRequestDMA(owner,9,NULL,0));CHECK(dma_access==before);
+    CHECK(!VDDSetDMA(owner,0xffff,TEST_VDD_DMA_ALL,&info));CHECK(!VDDRequestDMA(owner,9,NULL,0));CHECK(dma_access==before);
 }
 static void deinstall_contract(void)
 {
@@ -122,7 +123,7 @@ static void dma_boundary(void)
     /* Query may copy guard bytes into info. Reset the write payload so that
      * an out-of-bounds Set cannot appear harmless by writing them back. */
     memset(&info,0,sizeof(info));info.addr=0x1234;info.count=0x5678;info.page=0x9a;info.status=0xbc;
-    before=dma_access;SetLastError(0);result=VDDSetDMA(owner,8,VDD_DMA_ALL,&info);
+    before=dma_access;SetLastError(0);result=VDDSetDMA(owner,8,TEST_VDD_DMA_ALL,&info);
     printf("VDD_DMA_BOUNDARY operation=set result=%lu accesses=%u guard_changed=%d\n",result,dma_access-before,memcmp(saved,dma_owned.guard,sizeof(saved))!=0);
     CHECK(result==FALSE && GetLastError()==ERROR_INVALID_ADDRESS);CHECK(dma_access==before);CHECK(memcmp(saved,dma_owned.guard,sizeof(saved))==0);
 }

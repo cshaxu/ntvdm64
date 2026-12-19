@@ -20,14 +20,10 @@ extern "C" {
 #endif
 
 // Device Name
-#define JOY_DD_DEVICE_NAME       "\\Device\\IBMJOY"
 
 // Device Parameters
-#define JOY_DD_NAXES             "NumberOfAxes"
 
-#define JOY_DD_DEVICE_ADDRESS    "DeviceAddress"
 
-#define JOY_DD_TWOSTICKS         "Two Joysticks"
 
 // Device I/O Port Address
 

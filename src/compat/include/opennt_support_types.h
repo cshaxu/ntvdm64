@@ -28,69 +28,12 @@
 #include <winternl.h>
 /* XP public/sdk/inc/ntdef.h:632; native 64-bit time alias. */
 #define TIME LARGE_INTEGER
-/* Original NT status pointer; winternl.h supplies NTSTATUS itself. */
-typedef NTSTATUS *PNTSTATUS;
 #include "lib-win32/process-image/section_image_information.h"
-/* Native SSPI status declaration, shared/sspi.h. */
-typedef LONG SECURITY_STATUS;
-/* XP pebteb.h frame identity; RTL declarations need only its pointer. */
-typedef struct _TEB_ACTIVE_FRAME *PTEB_ACTIVE_FRAME;
 /* XP ntddk.h FAST_MUTEX tag: pointer-only prerequisite of WIN32HEAP. */
 typedef struct _FAST_MUTEX FAST_MUTEX, *PFAST_MUTEX;
 /* XP base/ntos/inc/ex.h:885-889; declaration only, no allocator. */
 typedef VOID (*PFREE_FUNCTION)(PVOID Buffer);
 
-/* XP ntdef.h:1019; native declaration prerequisite. */
-typedef enum _TIMER_TYPE {
-    NotificationTimer,
-    SynchronizationTimer
-    } TIMER_TYPE;
-
-/* XP ntioapi.h:2979; native declaration prerequisite. */
-typedef enum _INTERFACE_TYPE {
-    InterfaceTypeUndefined = -1,
-    Internal,
-    Isa,
-    Eisa,
-    MicroChannel,
-    TurboChannel,
-    PCIBus,
-    VMEBus,
-    NuBus,
-    PCMCIABus,
-    CBus,
-    MPIBus,
-    MPSABus,
-    ProcessorInternal,
-    InternalPowerBus,
-    PNPISABus,
-    PNPBus,
-    MaximumInterfaceType
-}INTERFACE_TYPE, *PINTERFACE_TYPE;
-
-/* XP ntioapi.h:3038; native declaration prerequisite. */
-typedef enum _BUS_DATA_TYPE {
-    ConfigurationSpaceUndefined = -1,
-    Cmos,
-    EisaConfiguration,
-    Pos,
-    CbusConfiguration,
-    PCIConfiguration,
-    VMEConfiguration,
-    NuBusConfiguration,
-    PCMCIAConfiguration,
-    MPIConfiguration,
-    MPSAConfiguration,
-    PNPISAConfiguration,
-    SgiInternalConfiguration,
-    MaximumBusDataType
-} BUS_DATA_TYPE, *PBUS_DATA_TYPE;
-
-/* XP ntdef.h:761; native physical-address scalar ABI. */
-typedef LARGE_INTEGER PHYSICAL_ADDRESS, *PPHYSICAL_ADDRESS;
-
-/* XP public/sdk/inc/ntdef.h:1484; kernel interrupt-level scalar ABI. */
-typedef UCHAR KIRQL;
 
 /* XP ntpsapi.h and ntexapi.h process drive-map query. */
 #define ProcessDeviceMap ((PROCESSINFOCLASS)23)
@@ -102,23 +45,13 @@ typedef UCHAR KIRQL;
 /* Finite original ntdef/ntexapi/ntnls declarations absent from the public
  * Win32 headers. Private NLS/process information is exposed only as opaque
  * pointers; fixed-width strings retain the original ABI layout. */
-typedef enum _NT_PRODUCT_TYPE {
-    NtProductWinNt = 1,
-    NtProductLanManNt,
-    NtProductServer
-} NT_PRODUCT_TYPE, *PNT_PRODUCT_TYPE;
 typedef ULONG CLONG;
 
 /* Original ntddk.h:81,204,9260-9264. Types required by retained USER
  * declarations only; no kernel object or system-thread provider is imported. */
 typedef struct _OBJECT_TYPE *POBJECT_TYPE;
-/* XP ntconfig.h: opaque resource-list pointer used by ntpnpapi.h. */
-typedef struct _CM_RESOURCE_LIST *PCM_RESOURCE_LIST;
-typedef CCHAR KPROCESSOR_MODE;
 /* XP base/ntos/inc/ntosdef.h:105-109 and ke.h:320. */
 
-typedef struct _KWAIT_BLOCK *PKWAIT_BLOCK;
-typedef struct _HARDERROR_MSG *PHARDERROR_MSG;
 
 /* Original ke.h:318-326 selected x86/x64 declaration and w32p.h:47-54.
  * Declaration-only prefix; no kernel table, ETHREAD access or provider. */
@@ -140,15 +73,6 @@ typedef struct _W32THREAD {
 
 /* Original ntddk.h:77,12498-12520; pointer-only object dependencies. */
 typedef struct _EPROCESS *PEPROCESS;
-typedef struct _ACCESS_STATE *PACCESS_STATE;
-/* Original public/ifskit/inc/ntifs.h:17965-17971. */
-typedef enum _OB_OPEN_REASON {
-    ObCreateHandle,
-    ObOpenHandle,
-    ObDuplicateHandle,
-    ObInheritHandle,
-    ObMaxOpenReason
-} OB_OPEN_REASON;
 
 /* Original public/ifskit/inc/ntifs.h:1410-1417; declaration only. */
 typedef struct _SECURITY_CLIENT_CONTEXT {
@@ -188,31 +112,7 @@ typedef struct _W32PROCESS {
 /* Original ntddk.h:11204-11221; resource object remains opaque. */
 typedef struct _ERESOURCE *PERESOURCE;
 #include <nt_event_declarations.h>
-typedef
-VOID
-(*PKSTART_ROUTINE) (
-    IN PVOID StartContext
-    );
-typedef const STRING *PCSTRING;
-typedef USHORT RTL_ATOM, *PRTL_ATOM;
-typedef struct _CPTABLEINFO *PCPTABLEINFO;
-typedef struct _NLSTABLEINFO *PNLSTABLEINFO;
-typedef struct _RTL_USER_PROCESS_INFORMATION *PRTL_USER_PROCESS_INFORMATION;
-/* Original ntldr.h pointer-only dependency of RTL_DEBUG_INFORMATION. */
-typedef struct _RTL_PROCESS_MODULES *PRTL_PROCESS_MODULES;
 #define FASTCALL __fastcall
-typedef struct _STRING32 {
-    USHORT   Length;
-    USHORT   MaximumLength;
-    ULONG  Buffer;
-} STRING32;
-typedef STRING32 UNICODE_STRING32;
-typedef struct _STRING64 {
-    USHORT   Length;
-    USHORT   MaximumLength;
-    ULONGLONG  Buffer;
-} STRING64;
-typedef STRING64 UNICODE_STRING64;
 typedef short CSHORT;
 /* DIVERGENCE: Original DEM storage declarations require historical
  * devioctl.h and own GetDiskSpaceInformation as an unrelated BOOL helper.

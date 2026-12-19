@@ -74,12 +74,6 @@ static ATOM register_class(wow_class_client_context *context,
     return result;
 }
 
-ATOM WINAPI wow_class_client_register(wow_class_client_context *context,
-    WNDCLASSA *wc, DWORD *words)
-{
-    return register_class(context, wc, words, FALSE);
-}
-
 ATOM WINAPI wow_class_client_register_guest(wow_class_client_context *context,
     WNDCLASSA *wc, DWORD *words)
 {

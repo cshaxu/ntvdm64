@@ -30,7 +30,6 @@ BOOL BaseCheckForVDM(HANDLE, LPDWORD);
 #define CsrClientCallServer NtvdmBaseClientCallServer
 NTSTATUS NTAPI CsrClientCallServer(struct _CSR_API_MSG *, struct _CSR_CAPTURE_HEADER *, ULONG, ULONG);
 #include "base_capture.h"
-BOOL BaseUpdateVDMEntry(ULONG, HANDLE *, ULONG, ULONG);
 BOOL BaseCheckVDM(ULONG, PCWCH, PCWCH, PCWCH, ANSI_STRING *, struct _BASE_API_MSG *, PULONG, DWORD, LPSTARTUPINFOW);
 /* Original process shape is the finite support carrier, never the host PEB. */
 #define PPEB POPENNT_SUPPORT_PEB

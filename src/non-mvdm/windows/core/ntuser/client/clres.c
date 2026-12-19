@@ -216,45 +216,6 @@ INT_PTR WINAPI DialogBoxIndirectParamAorW(
 }
 
 /***************************************************************************\
-* _FreeResource   (API)
-* _LockResource   (API)
-* _UnlockResource (API)
-*
-* These are dummy routines that need to exist for the apfnResCallNative
-* array, which is used when calling the run-time libraries.
-*
-\***************************************************************************/
-
-BOOL WINAPI _FreeResource(
-    HANDLE    hResData,
-    HINSTANCE hModule)
-{
-    UNREFERENCED_PARAMETER(hResData);
-    UNREFERENCED_PARAMETER(hModule);
-
-    return FALSE;
-}
-
-LPSTR WINAPI _LockResource(
-    HANDLE    hResData,
-    HINSTANCE hModule)
-{
-    UNREFERENCED_PARAMETER(hModule);
-
-    return (LPSTR)(hResData);
-}
-
-BOOL WINAPI _UnlockResource(
-    HANDLE    hResData,
-    HINSTANCE hModule)
-{
-    UNREFERENCED_PARAMETER(hResData);
-    UNREFERENCED_PARAMETER(hModule);
-
-    return TRUE;
-}
-
-/***************************************************************************\
 * Convert1BppToMonoBitmap
 *
 * This routine converts a 1bpp bitmap to a true monochrome surface.  This

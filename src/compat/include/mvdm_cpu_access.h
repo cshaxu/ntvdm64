@@ -8,7 +8,6 @@
  * owns CPU state and mappings; B retains only process-lifetime function pointers.
  * Raw memory views are synchronous borrows on the CPU owner; they never
  * cross threads or outlive the existing mapping/host-context lifetime. */
-enum { MVDM_CPU_ACCESS_USER = 0x2, MVDM_CPU_ACCESS_V86 = 0x4 };
 
 typedef struct mvdm_cpu_access {
     void (__cdecl *capture_debug)(ULONG *, BOOL *);

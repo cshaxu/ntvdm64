@@ -63,7 +63,7 @@ static LPVOID WINAPI menu_fixture_heap_alloc(HANDLE heap, DWORD flags, SIZE_T by
 }
 #define HeapAlloc menu_fixture_heap_alloc
 #define mvdm_cpu_access_current wow_fixture_cpu_current
-#include "compat/mvdm_softpc_wow_page_domain.c"
+#include "mvdm_softpc_wow_page_domain_access.c"
 #undef mvdm_cpu_access_current
 #undef HeapAlloc
 unsigned __cdecl wow_fixture_window_free_attempts(void) { return free_attempts; }

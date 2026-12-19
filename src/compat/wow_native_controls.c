@@ -9,10 +9,7 @@
  *
  * The staged build selects these leaves; complete original creation/storage/
  * dispatch/retirement and grouped acceptance are still required for delivery. */
-typedef DWORD (WINAPI *layout_width_fn)(HDC, LONG, DWORD);
 typedef UINT (WINAPI *font_assoc_fn)(void);
-typedef DWORD (WINAPI *code_page_fn)(HDC);
-typedef BOOL (WINAPI *validate_gdi_fn)(HANDLE);
 typedef int (WINAPI *char_dimensions_fn)(HDC, TEXTMETRICW *, LPINT);
 typedef int (WINAPI *text_face_alias_fn)(HDC, int, LPWSTR);
 typedef BOOL (WINAPI *char_width_fn)(HDC, struct _CHWIDTHINFO *);
@@ -34,13 +31,10 @@ typedef struct edit_native_exports {
     hide_cursor_fn hide_cursor;
     reader_mode_fn reader_mode;
     char_dimensions_fn char_dimensions;
-    code_page_fn code_page;
     font_assoc_fn font_assoc;
-    validate_gdi_fn validate_gdi;
     text_face_alias_fn text_face_alias;
     char_width_fn char_width;
     poly_pat_blt_fn poly_pat_blt;
-    layout_width_fn layout_width;
     system_timer_fn system_timer;
     kill_system_timer_fn kill_system_timer;
     get_cpd_fn get_cpd;
@@ -75,13 +69,10 @@ static BOOL CALLBACK resolve_exports(PINIT_ONCE once, PVOID parameter,
     candidate.char_dimensions = (char_dimensions_fn)GetProcAddress(gdi,
         "GdiGetCharDimensions");
     candidate.font_assoc = (font_assoc_fn)GetProcAddress(gdi, "QueryFontAssocStatus");
-    candidate.code_page = (code_page_fn)GetProcAddress(gdi, "GdiGetCodePage");
-    candidate.validate_gdi = (validate_gdi_fn)GetProcAddress(gdi, "GdiValidateHandle");
     candidate.text_face_alias = (text_face_alias_fn)GetProcAddress(gdi,
         "GetTextFaceAliasW");
     candidate.char_width = (char_width_fn)GetProcAddress(gdi,
         "GetCharWidthInfo");
-    candidate.layout_width = (layout_width_fn)GetProcAddress(gdi, "SetLayoutWidth");
     candidate.poly_pat_blt = (poly_pat_blt_fn)GetProcAddress(gdi, "PolyPatBlt");
     candidate.system_timer = (system_timer_fn)GetProcAddress(user,
         "NtUserSetSystemTimer");
@@ -100,11 +91,8 @@ static BOOL CALLBACK resolve_exports(PINIT_ONCE once, PVOID parameter,
     if (!candidate.hide_cursor) OutputDebugStringA("WOW native service unavailable: NtUserHideCursorNoCapture\n");
     if (!candidate.char_dimensions) OutputDebugStringA("WOW native service unavailable: GdiGetCharDimensions\n");
     if (!candidate.font_assoc) OutputDebugStringA("WOW native service unavailable: QueryFontAssocStatus\n");
-    if (!candidate.code_page) OutputDebugStringA("WOW native service unavailable: GdiGetCodePage\n");
-    if (!candidate.validate_gdi) OutputDebugStringA("WOW native service unavailable: GdiValidateHandle\n");
     if (!candidate.text_face_alias) OutputDebugStringA("WOW native service unavailable: GetTextFaceAliasW\n");
     if (!candidate.char_width) OutputDebugStringA("WOW native service unavailable: GetCharWidthInfo\n");
-    if (!candidate.layout_width) OutputDebugStringA("WOW native service unavailable: SetLayoutWidth\n");
     if (!candidate.poly_pat_blt) OutputDebugStringA("WOW native service unavailable: PolyPatBlt\n");
     if (!candidate.system_timer) OutputDebugStringA("WOW native service unavailable: NtUserSetSystemTimer\n");
     if (!candidate.kill_system_timer) OutputDebugStringA("WOW native service unavailable: NtUserKillSystemTimer\n");
@@ -116,12 +104,6 @@ static BOOL CALLBACK resolve_exports(PINIT_ONCE once, PVOID parameter,
     if (!candidate.def_set_text) OutputDebugStringA("WOW native service unavailable: NtUserDefSetText\n");
     exports = candidate;
     return TRUE;
-}
-
-DWORD WINAPI wow_edit_native_SetLayoutWidth(HDC dc, LONG width, DWORD layout)
-{
-    if (!wow_control_native_ready(WOW_CONTROL_LAYOUT_WIDTH)) return GDI_ERROR;
-    return exports.layout_width(dc, width, layout);
 }
 
 BOOL WINAPI wow_native_set_window_text(HWND window,
@@ -145,11 +127,8 @@ BOOL WINAPI wow_control_native_ready(wow_control_native_service service)
     case WOW_CONTROL_HIDE_CURSOR: available = exports.hide_cursor != NULL; break;
     case WOW_CONTROL_CHAR_DIMENSIONS: available = exports.char_dimensions != NULL; break;
     case WOW_CONTROL_FONT_ASSOC: available = exports.font_assoc != NULL; break;
-    case WOW_CONTROL_CODE_PAGE: available = exports.code_page != NULL; break;
-    case WOW_CONTROL_VALIDATE_GDI: available = exports.validate_gdi != NULL; break;
     case WOW_CONTROL_TEXT_FACE_ALIAS: available = exports.text_face_alias != NULL; break;
     case WOW_CONTROL_CHAR_WIDTH: available = exports.char_width != NULL; break;
-    case WOW_CONTROL_LAYOUT_WIDTH: available = exports.layout_width != NULL; break;
     case WOW_CONTROL_POLY_PAT_BLT: available = exports.poly_pat_blt != NULL; break;
     case WOW_CONTROL_SYSTEM_TIMER: available = exports.system_timer != NULL; break;
     case WOW_CONTROL_KILL_SYSTEM_TIMER: available = exports.kill_system_timer != NULL; break;
@@ -277,18 +256,6 @@ BOOL GdiCleanCacheDC(HDC device_context)
 {
     UNREFERENCED_PARAMETER(device_context);
     return TRUE;
-}
-
-DWORD WINAPI wow_edit_native_GdiGetCodePage(HDC dc)
-{
-    if (!wow_control_native_ready(WOW_CONTROL_CODE_PAGE)) return 0;
-    return exports.code_page(dc);
-}
-
-BOOL WINAPI wow_edit_native_GdiValidateHandle(HANDLE object)
-{
-    if (!wow_control_native_ready(WOW_CONTROL_VALIDATE_GDI)) return FALSE;
-    return exports.validate_gdi(object);
 }
 
 UINT WINAPI wow_edit_native_QueryFontAssocStatus(void)

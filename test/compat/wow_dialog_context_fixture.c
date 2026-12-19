@@ -10,20 +10,11 @@ static wow_user_runtime runtime;
 static wow_user_task_lifecycle lifecycle;
 static wow_task_order_thread thread;
 static BOOL reject_metrics;
-static BOOL reject_geometry;
 static int failures;
 __declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *site, DWORD error)
 { printf("unexpected failure %s %lu\n", site, error); ExitProcess(99); }
 #define CHECK(c) do { if (!(c)) { ++failures; printf("FAIL line=%d\n", __LINE__); } } while (0)
 wow_user_runtime_thread *WINAPI wow_user_runtime_current(void) { return &current; }
-BOOL WINAPI wow_default_capture_context(wow_default_context *context, UINT message)
-{
-    CHECK(message == WM_NCHITTEST);
-    if (reject_geometry) { SetLastError(ERROR_NOT_READY); return FALSE; }
-    ZeroMemory(context, sizeof(*context));
-    context->server.gclBorder = 3;
-    return TRUE;
-}
 BOOL WINAPI wow_control_capture_drawing_context(wow_edit_context *context)
 {
     if (reject_metrics) { SetLastError(ERROR_NOT_READY); return FALSE; }
@@ -59,15 +50,10 @@ int __cdecl main(void)
     CHECK(!wow_dialog_capture_context(&context, TRUE));
     CHECK(GetLastError() == ERROR_NOT_READY && !memcmp(&context, &before, sizeof(context)));
     reject_metrics = FALSE;
-    reject_geometry = TRUE;
-    CHECK(!wow_dialog_capture_context(&context, TRUE));
-    CHECK(GetLastError() == ERROR_NOT_READY && !memcmp(&context, &before, sizeof(context)));
-    reject_geometry = FALSE;
     SetLastError(44763);
     CHECK(wow_dialog_capture_context(&context, TRUE));
     CHECK(GetLastError() == 44763);
     CHECK(context.server.atomSysClass[0] == 0x1234);
-    CHECK(context.geometry.server.gclBorder == 3);
     CHECK(context.server.cxSysFontChar == 8 && context.server.cySysFontChar == 16);
     CHECK(context.server.screen_rect.right == 1234 &&
         context.server.screen_rect.bottom == 987);

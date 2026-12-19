@@ -31,22 +31,8 @@ extern "C" {
 //
 //=============================================================================
 
-USERENVAPI
-BOOL
-WINAPI
-CreateGroupA(
-     IN LPCSTR lpGroupName,
-     IN BOOL    bCommonGroup);
-USERENVAPI
-BOOL
-WINAPI
-CreateGroupW(
-     IN LPCWSTR lpGroupName,
-     IN BOOL    bCommonGroup);
 #ifdef UNICODE
-#define CreateGroup  CreateGroupW
 #else
-#define CreateGroup  CreateGroupA
 #endif // !UNICODE
 
 //=============================================================================
@@ -136,36 +122,8 @@ CreateGroupW(
 //
 //=============================================================================
 
-USERENVAPI
-BOOL
-WINAPI
-AddItemA(
-     IN LPCSTR lpGroupName,
-     IN BOOL    bCommonGroup,
-     IN LPCSTR lpFileName,
-     IN LPCSTR lpCommandLine,
-     IN LPCSTR lpIconPath,
-     IN INT     iIconIndex,
-     IN LPCSTR lpWorkingDirectory,
-     IN WORD    wHotKey,
-     IN INT     iShowCmd);
-USERENVAPI
-BOOL
-WINAPI
-AddItemW(
-     IN LPCWSTR lpGroupName,
-     IN BOOL    bCommonGroup,
-     IN LPCWSTR lpFileName,
-     IN LPCWSTR lpCommandLine,
-     IN LPCWSTR lpIconPath,
-     IN INT     iIconIndex,
-     IN LPCWSTR lpWorkingDirectory,
-     IN WORD    wHotKey,
-     IN INT     iShowCmd);
 #ifdef UNICODE
-#define AddItem  AddItemW
 #else
-#define AddItem  AddItemA
 #endif // !UNICODE
 
 //=============================================================================
@@ -894,10 +852,6 @@ GetSystemTempDirectoryA(
 
 #if(WINVER >= 0x0500)
 
-USERENVAPI
-DWORD 
-WINAPI
-GetGroupPolicyNetworkName( LPWSTR szNetworkName, LPDWORD pdwByteCount );
 
 #endif /* WINVER >= 0x0500 */
 
@@ -920,22 +874,8 @@ GetGroupPolicyNetworkName( LPWSTR szNetworkName, LPDWORD pdwByteCount );
 
 #if(WINVER >= 0x0500)
 
-USERENVAPI
-DWORD 
-WINAPI
-GetUserAppDataPathA(
-    IN HANDLE hToken, 
-    OUT LPSTR lpFolderPath);
-USERENVAPI
-DWORD 
-WINAPI
-GetUserAppDataPathW(
-    IN HANDLE hToken, 
-    OUT LPWSTR lpFolderPath);
 #ifdef UNICODE
-#define GetUserAppDataPath  GetUserAppDataPathW
 #else
-#define GetUserAppDataPath  GetUserAppDataPathA
 #endif // !UNICODE
 
 #endif /* WINVER >= 0x0500 */

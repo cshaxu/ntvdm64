@@ -22,11 +22,6 @@ int __cdecl mvdm_softpc_wow_page_domain_activate_wow_context(void);
 /* Recognize the active descriptor view derived from this DOSX GDT. */
 int __cdecl mvdm_softpc_wow_page_domain_owns_gdt(unsigned long dosx_gdt);
 
-/* The remaining client-view addresses are exposed only to the worker's
- * original WOW32 provider and its narrow native object companion.  They are
- * guest-linear addresses, never host USER pointers. */
-unsigned long __cdecl mvdm_softpc_wow_page_domain_guest_teb(void);
-
 /* SoftPC's original host mouse boundary supplies the final guest virtual
  * coordinates before guest mouse processing. Publish only that already
  * transformed value into USER16's direct shared cursor field. */
@@ -52,12 +47,6 @@ int __cdecl mvdm_softpc_wow_page_domain_clear_client_desktop(void);
 int __cdecl mvdm_softpc_wow_page_domain_observe_window(unsigned long window,
     unsigned short atom, unsigned long class_style, unsigned long window_extra,
     const char *class_name, unsigned long name_bytes);
-
-/* Withdrawal and class collection have separate completion results. A failed
- * class free must not report an already-consumed window withdrawal/borrow as
- * retryable. After withdrawal and final borrow release, the caller must sweep;
- * failed class frees stay in the existing allocation list for a later sweep. */
-int __cdecl mvdm_softpc_wow_page_domain_forget_observed_window(unsigned long window);
 
 /* Reclaim only dead, unlinked query nodes. Live observations, managed nodes
  * and nodes still referenced by the published graph remain untouched. */

@@ -5,7 +5,6 @@
 struct wow_dialog_monitor_view;
 typedef struct wow_dialog_context {
     wow_edit_context server;
-    wow_default_context geometry; /* Original creator's GetWindowBorders input. */
     struct wow_dialog_monitor_view *monitors;
 } wow_dialog_context;
 extern __declspec(thread) wow_dialog_context *wow_dialog_current;

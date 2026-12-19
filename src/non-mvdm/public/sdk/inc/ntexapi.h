@@ -36,13 +36,6 @@ extern "C" {
 // Delay thread execution.
 //
 
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtDelayExecution (
-    IN BOOLEAN Alertable,
-    IN PLARGE_INTEGER DelayInterval
-    );
 
 //
 // Query and set system environment variables.
@@ -56,26 +49,9 @@ NtDelayExecution (
 // Boot entry management APIs.
 //
 
-typedef struct _FILE_PATH {
-    ULONG Version;
-    ULONG Length;
-    ULONG Type;
-    UCHAR FilePath[ANYSIZE_ARRAY];
-} FILE_PATH, *PFILE_PATH;
 
-#define WINDOWS_OS_OPTIONS_SIGNATURE "WINDOWS"
 
-#define BOOT_ENTRY_ATTRIBUTE_DEFAULT            0x00000002
 
-NTSYSCALLAPI
-NTSTATUS
-NTAPI
-NtTranslateFilePath (
-    IN PFILE_PATH InputFilePath,
-    IN ULONG OutputType,
-    OUT PFILE_PATH OutputFilePath,
-    IN OUT PULONG OutputFilePathLength
-    );
 
 
 // begin_ntifs begin_wdm begin_ntddk
@@ -83,8 +59,6 @@ NtTranslateFilePath (
 // Event Specific Access Rights.
 //
 
-#define EVENT_MODIFY_STATE      0x0002  // winnt
-#define EVENT_ALL_ACCESS (STANDARD_RIGHTS_REQUIRED|SYNCHRONIZE|0x3) // winnt
 
 // end_ntifs end_wdm end_ntddk
 
@@ -204,11 +178,7 @@ NtSetEvent (
 // Timer Specific Access Rights.
 //
 
-#define TIMER_QUERY_STATE       0x0001
-#define TIMER_MODIFY_STATE      0x0002
 
-#define TIMER_ALL_ACCESS (STANDARD_RIGHTS_REQUIRED|SYNCHRONIZE|\
-                          TIMER_QUERY_STATE|TIMER_MODIFY_STATE)
 
 // end_winnt
 //
@@ -340,283 +310,12 @@ NtQuerySystemInformation (
 // NtSystemDebugControl.
 //
 
-typedef enum _HARDERROR_RESPONSE {
-        ResponseReturnToCaller,
-        ResponseNotHandled,
-        ResponseAbort,
-        ResponseCancel,
-        ResponseIgnore,
-        ResponseNo,
-        ResponseOk,
-        ResponseRetry,
-        ResponseYes,
-        ResponseTryAgain,
-        ResponseContinue
-} HARDERROR_RESPONSE;
 
 #define HARDERROR_PARAMETERS_FLAGSPOS   4
 #define HARDERROR_FLAGS_DEFDESKTOPONLY  0x00020000
 
 #define MAXIMUM_HARDERROR_PARAMETERS    5
 
-typedef struct _HARDERROR_MSG {
-    PORT_MESSAGE h;
-    NTSTATUS Status;
-    LARGE_INTEGER ErrorTime;
-    ULONG ValidResponseOptions;
-    ULONG Response;
-    ULONG NumberOfParameters;
-    ULONG UnicodeStringParameterMask;
-    ULONG_PTR Parameters[MAXIMUM_HARDERROR_PARAMETERS];
-} HARDERROR_MSG, *PHARDERROR_MSG;
-
-// begin_wdm begin_ntddk begin_nthal begin_ntifs
-
-//
-// Defined processor features
-//
-
-typedef enum _ALTERNATIVE_ARCHITECTURE_TYPE {
-    StandardDesign,                 // None == 0 == standard design
-    NEC98x86,                       // NEC PC98xx series on X86
-    EndAlternatives                 // past end of known alternatives
-} ALTERNATIVE_ARCHITECTURE_TYPE;
-
-// correctly define these run-time definitions for non X86 machines
-
-#ifndef _X86_
-
-#ifndef IsNEC_98
-#define IsNEC_98 (FALSE)
-#endif
-
-#ifndef IsNotNEC_98
-#define IsNotNEC_98 (TRUE)
-#endif
-
-#ifndef SetNEC_98
-#define SetNEC_98
-#endif
-
-#ifndef SetNotNEC_98
-#define SetNotNEC_98
-#endif
-
-#endif
-
-#define PROCESSOR_FEATURE_MAX 64
-
-// end_wdm
-
-//
-// Define data shared between kernel and user mode.
-//
-// N.B. User mode has read only access to this data
-//
-
-//
-// Note: When adding a new field that's processor-architecture-specific (for example, bound with #if i386),
-// then place this field to be the last element in the KUSER_SHARED_DATA so that offsets into common
-// fields are the same for Wow6432 and Win64.
-//
-
-typedef struct _KUSER_SHARED_DATA {
-
-    //
-    // Current low 32-bit of tick count and tick count multiplier.
-    //
-    // N.B. The tick count is updated each time the clock ticks.
-    //
-
-    volatile ULONG TickCountLow;
-    ULONG TickCountMultiplier;
-
-    //
-    // Current 64-bit interrupt time in 100ns units.
-    //
-
-    volatile KSYSTEM_TIME InterruptTime;
-
-    //
-    // Current 64-bit system time in 100ns units.
-    //
-
-    volatile KSYSTEM_TIME SystemTime;
-
-    //
-    // Current 64-bit time zone bias.
-    //
-
-    volatile KSYSTEM_TIME TimeZoneBias;
-
-    //
-    // Support image magic number range for the host system.
-    //
-    // N.B. This is an inclusive range.
-    //
-
-    USHORT ImageNumberLow;
-    USHORT ImageNumberHigh;
-
-    //
-    // Copy of system root in Unicode
-    //
-
-    WCHAR NtSystemRoot[ 260 ];
-
-    //
-    // Maximum stack trace depth if tracing enabled.
-    //
-
-    ULONG MaxStackTraceDepth;
-
-    //
-    // Crypto Exponent
-    //
-
-    ULONG CryptoExponent;
-
-    //
-    // TimeZoneId
-    //
-
-    ULONG TimeZoneId;
-
-    ULONG Reserved2[ 8 ];
-
-    //
-    // product type
-    //
-
-    NT_PRODUCT_TYPE NtProductType;
-    BOOLEAN ProductTypeIsValid;
-
-    //
-    // NT Version. Note that each process sees a version from its PEB, but
-    // if the process is running with an altered view of the system version,
-    // the following two fields are used to correctly identify the version
-    //
-
-    ULONG NtMajorVersion;
-    ULONG NtMinorVersion;
-
-    //
-    // Processor Feature Bits
-    //
-
-    BOOLEAN ProcessorFeatures[PROCESSOR_FEATURE_MAX];
-
-    //
-    // Reserved fields - do not use
-    //
-    ULONG Reserved1;
-    ULONG Reserved3;
-
-    //
-    // Time slippage while in debugger
-    //
-
-    volatile ULONG TimeSlip;
-
-    //
-    // Alternative system architecture.  Example: NEC PC98xx on x86
-    //
-
-    ALTERNATIVE_ARCHITECTURE_TYPE AlternativeArchitecture;
-
-    //
-    // If the system is an evaluation unit, the following field contains the
-    // date and time that the evaluation unit expires. A value of 0 indicates
-    // that there is no expiration. A non-zero value is the UTC absolute time
-    // that the system expires.
-    //
-
-    LARGE_INTEGER SystemExpirationDate;
-
-    //
-    // Suite Support
-    //
-
-    ULONG SuiteMask;
-
-    //
-    // TRUE if a kernel debugger is connected/enabled
-    //
-
-    BOOLEAN KdDebuggerEnabled;
-
-    //
-    // Current console session Id. Always zero on non-TS systems
-    //
-    volatile ULONG ActiveConsoleId;
-
-    //
-    // Force-dismounts cause handles to become invalid. Rather than
-    // always probe handles, we maintain a serial number of
-    // dismounts that clients can use to see if they need to probe
-    // handles.
-    //
-
-    volatile ULONG DismountCount;
-
-    //
-    // This field indicates the status of the 64-bit COM+ package on the system.
-    // It indicates whether the Itermediate Language (IL) COM+ images need to
-    // use the 64-bit COM+ runtime or the 32-bit COM+ runtime.
-    //
-
-    ULONG ComPlusPackage;
-
-    //
-    // Time in tick count for system-wide last user input across all
-    // terminal sessions. For MP performance, it is not updated all
-    // the time (e.g. once a minute per session). It is used for idle
-    // detection.
-    //
-
-    ULONG LastSystemRITEventTickCount;
-
-    //
-    // Number of physical pages in the system.  This can dynamically
-    // change as physical memory can be added or removed from a running
-    // system.
-    //
-
-    ULONG NumberOfPhysicalPages;
-
-    //
-    // True if the system was booted in safe boot mode.
-    //
-
-    BOOLEAN SafeBootMode;
-
-        //
-        // The following field is used for Heap  and  CritSec Tracing
-        // The last bit is set for Critical Sec Collision tracing and
-        // second Last bit is for Heap Tracing
-        // Also the first 16 bits are used as counter.
-        //
-
-        ULONG TraceLogging;
-
-#if defined(i386)
-
-    //
-    // Depending on the processor, the code for fast system call
-    // will differ, the following buffer is filled with the appropriate
-    // code sequence and user mode code will branch through it.
-    //
-    // (32 bytes, using ULONGLONG for alignment).
-    //
-
-    ULONGLONG   Fill0;          // alignment
-    ULONGLONG   SystemCall[4];
-
-#endif
-
-} KUSER_SHARED_DATA, *PKUSER_SHARED_DATA;
-
-// end_ntddk end_nthal end_ntifs
 
 #define DOSDEVICE_DRIVE_REMOVABLE   2
 #define DOSDEVICE_DRIVE_FIXED       3
@@ -650,7 +349,6 @@ NtQueryDefaultLocale(
 // Routines for manipulating global atoms stored in kernel space
 //
 
-typedef USHORT RTL_ATOM, *PRTL_ATOM;
 
 #ifdef __cplusplus
 }

@@ -5,16 +5,12 @@
 #include "wow_control_message_abi.h"
 #include "wow_gdi_alias.h"
 
-
 /* The modern SDK may suppress OpenNT winuserp.h after windows.h.  These are
  * the original private indices consumed by retained WOW32 client code; their
  * storage requires the S40 window/class binding; these constants alone do
  * not make the modern USER private layouts compatible. */
 #ifndef GWL_WOWWORDS
 #define GWL_WOWWORDS (-1)
-#define GWL_WOWDWORD1 (-30)
-#define GWL_WOWDWORD2 (-31)
-#define GWL_WOWDWORD3 (-32)
 #define GCL_WOWWORDS (-27)
 #define GCL_WOWMENUNAME (-29)
 #include "wow_dialog_flags.h"

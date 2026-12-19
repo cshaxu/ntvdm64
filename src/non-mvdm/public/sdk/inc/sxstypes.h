@@ -95,7 +95,6 @@ inline bool operator >=(const ASSEMBLY_VERSION &av1, const ASSEMBLY_VERSION &av2
 //
 
 // begin_winnt
-#define ACTIVATION_CONTEXT_SECTION_WINDOW_CLASS_REDIRECTION     (3)
 // end_winnt
 
 //

@@ -83,69 +83,6 @@ BOOL RtlCaptureAnsiString(
     return TRUE;
 }
 
-/**************************************************************************\
-* RtlCaptureLargeAnsiString
-*
-* Captures a large ANSI string in the same manner as
-* RtlCaptureAnsiString.
-*
-* 03-22-95 JimA         Created.
-\**************************************************************************/
-
-BOOL RtlCaptureLargeAnsiString(
-    PLARGE_IN_STRING plstr,
-    LPCSTR psz,
-    BOOL fForceAlloc)
-{
-    int cchSrc;
-    UINT uLength;
-
-    plstr->fAllocated = FALSE;
-    plstr->strCapture.bAnsi = FALSE;
-    plstr->pstr = &plstr->strCapture;
-
-    if (psz) {
-        cchSrc = strlen(psz) + 1;
-
-        /*
-         * If the allocation is forced or if the string is
-         * too long to fit in the TEB, allocate a buffer.
-         * Otherwise, store the result in the TEB.
-         */
-        if (fForceAlloc || cchSrc > STATIC_UNICODE_BUFFER_LENGTH) {
-            plstr->strCapture.Buffer = RtlAllocateHeap(pUserHeap,
-                    0, cchSrc * sizeof(WCHAR));
-            if (plstr->strCapture.Buffer == NULL)
-                return FALSE;
-            plstr->fAllocated = TRUE;
-            plstr->strCapture.MaximumLength = cchSrc * sizeof(WCHAR);
-        } else {
-            plstr->strCapture.Buffer = NtCurrentTeb()->StaticUnicodeBuffer;
-            plstr->strCapture.MaximumLength =
-                    (UINT)(STATIC_UNICODE_BUFFER_LENGTH * sizeof(WCHAR));
-        }
-
-        /*
-         * Convert the string to Unicode
-         */
-        if (RtlMultiByteToUnicodeN(KPWSTR_TO_PWSTR(plstr->pstr->Buffer),
-                plstr->pstr->MaximumLength, &uLength,
-                (LPSTR)psz, cchSrc)) {
-            RIPMSG0(RIP_WARNING, "Unicode conversion failed");
-            if (plstr->fAllocated) {
-                RtlFreeHeap(pUserHeap, 0, KPWSTR_TO_PWSTR(plstr->strCapture.Buffer));
-                plstr->fAllocated = FALSE;
-            }
-            return FALSE;
-        }
-        plstr->pstr->Length = uLength - sizeof(WCHAR);
-    } else {
-        plstr->strCapture.Length = plstr->strCapture.MaximumLength = 0;
-        plstr->strCapture.Buffer = NULL;
-    }
-    return TRUE;
-}
-
 //++
 //
 // PVOID
@@ -348,5 +285,3 @@ void FreeLookasideEntry(
         UserLocalFree(pEntry);
     }
 }
-
-

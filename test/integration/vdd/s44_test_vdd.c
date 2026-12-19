@@ -4,6 +4,7 @@
 
 #include <windows.h>
 #include <nt_vdd.h>
+enum { TEST_VDD_DMA_ALL = VDD_DMA_ADDR | VDD_DMA_COUNT | VDD_DMA_PAGE | VDD_DMA_STATUS };
 
 static HANDLE s_module;
 static void trace(const char *marker);
@@ -134,7 +135,7 @@ BOOL WINAPI VDDInitialize(HANDLE module, DWORD reason, PCONTEXT context)
             return FALSE;
         s_irq_cycle = TRUE;
         if (!VDDQueryDMA(s_module, 0, &dma) ||
-            !VDDSetDMA(s_module, 0, VDD_DMA_ALL, &dma) ||
+            !VDDSetDMA(s_module, 0, TEST_VDD_DMA_ALL, &dma) ||
             VDDQueryDMA(s_module, 0xffffu, &dma) ||
             GetLastError() != ERROR_INVALID_ADDRESS)
             return FALSE;

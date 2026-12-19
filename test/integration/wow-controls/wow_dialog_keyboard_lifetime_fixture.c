@@ -3,6 +3,7 @@
 #define WOW_ORIGINAL_DIALOG_MANAGER
 #include "control-client/precomp.h"
 #include <stdio.h>
+enum { TEST_BST_DONTCLICK = 0x0080 };
 /* Native fixture-owned identity only; production focus/message services
  * below remain explicit doubles. */
 #undef CreateWindowExW
@@ -233,7 +234,7 @@ int __cdecl main(void)
     setup(DLGC_RADIOBUTTON);
     CHECK(key(WM_KEYDOWN, VK_RIGHT) && focused == 1 && clicked == 1);
     setup(DLGC_BUTTON | DLGC_UNDEFPUSHBUTTON);
-    CHECK(key(WM_KEYDOWN, VK_RIGHT) && focused == 1 && styles == 1 && !(GetWindowWord(native_target, 0) & BST_DONTCLICK));
+    CHECK(key(WM_KEYDOWN, VK_RIGHT) && focused == 1 && styles == 1 && !(GetWindowWord(native_target, 0) & TEST_BST_DONTCLICK));
     setup(0); raise_filter = TRUE;
     ansi.hwnd = source.head.h; ansi.message = WM_CHAR; ansi.wParam = 0x4241;
     __try { (void)wow_original_IsDialogMessageA(dialog.head.h, &ansi); }

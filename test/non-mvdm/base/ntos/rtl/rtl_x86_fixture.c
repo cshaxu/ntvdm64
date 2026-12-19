@@ -4,6 +4,9 @@
 #include <stdio.h>
 #include <wchar.h>
 
+/* Read the host environment independently of the production setter. */
+NTSYSAPI NTSTATUS NTAPI RtlQueryEnvironmentVariable_U(PVOID, PUNICODE_STRING, PUNICODE_STRING);
+
 static int expect(int condition, int code)
 {
     return condition ? 0 : code;
@@ -172,17 +175,15 @@ int main(void)
     NTSTATUS status;
     int result;
 
-    /* Original scalar conversions and fixed-width header layouts. */
-    if (RtlConvertLongToLuid(-1).HighPart != -1 ||
-        RtlConvertUlongToLuid(0xffffffffu).HighPart != 0) return 101;
-    if (sizeof(STRING32) != 8 || sizeof(STRING64) != 16) return 102;
+    if (RtlConvertLongToLuid(-1).HighPart != -1) return 101;
     {
-        UNICODE_STRING unicode;
+        WCHAR output[4];
+        UNICODE_STRING unicode = {0, sizeof(output), output};
         OEM_STRING oem;
-        RtlInitUnicodeString(&unicode, L"abc");
         RtlInitAnsiString(&oem, "abc");
-        if (RtlUnicodeStringToOemSize(&unicode) != 4 ||
-            RtlOemStringToUnicodeSize(&oem) != 8) return 103;
+        if (!NT_SUCCESS(RtlOemStringToUnicodeString(&unicode, &oem, FALSE)) ||
+            unicode.Length != 6 || wcscmp(output, L"abc") ||
+            RtlUnicodeStringToOemSize(&unicode) != 4) return 103;
     }
 
     /* Original list macros must preserve both directions and the removed node,

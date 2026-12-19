@@ -6,6 +6,9 @@ initial controls. Recheck the actual product graph at admission.
 
 ## Decision rule
 
+Apply the [minimum Windows host](../rules/ARCHITECTURE.md#minimum-windows-host)
+to all provider and SDK replacements, including generated bindings.
+
 Preserve original MVDM ownership of guest behavior. Prefer calling the
 host OS directly through the original ABI. If direct use fails, evaluate
 the smallest Compat adapter that preserves the required behavior.
@@ -61,6 +64,13 @@ service. Skip a change where a required historical owner has no equivalent.
 | S10 | WOW bitmap and drawing primitives | DIB formats, pixels, palette, resources and DC lifetime |
 | S11 | WOW text and controls | DBCS, geometry, redraw, message order, guest state and a decision for each control below |
 | S12 | P2 headers, Windows SDK substitution, generators and retained core. P3 WOW clipboard OLE descriptors | Separate unused and SDK savings, ABI, consumers, guest round trip and failure ownership. One combined Large. |
+| S13 | Final C1 and Compat symbol cleanup | Retained consumers, exclusions, both CPU maps and Large |
+| S14 | [Build performance after cleanup](#s14-build-performance-after-cleanup) | Measured build costs, correct invalidation, equivalent products and Large |
+| S15 | [Compat necessity audit](#s15-compat-necessity-audit) | Function and header ledger, consumers, replacement and net costs |
+| S16 | WOW objects and lifetime | Trace registration, aliases, task ownership, borrows, reentry and destruction. Remove duplicate state only with equivalent lifetime and callback evidence. |
+| S17 | MVDM host adapters | Verify memory mapping, registry, console and VM isolation against XP callers and native providers. Remove redundant translation and ownership. |
+| S18 | Remaining XP USER implementation | Revisit Edit and dialogs with Win16 movable memory, undo, DBCS, layout, focus and notification order preserved. Retain counterexamples from S11. |
+| S19 | Historical services and private headers | Trace RAP, NetAPI, VDM and NT declarations to their remaining consumers. Reuse supported SDK contracts, retire orphaned inputs and reconcile final physical and mirror counts. |
 
 Prune newly orphaned declarations with each producer. Do not
 move code solely to empty a directory. For each product
@@ -122,3 +132,70 @@ build rules. For each retained private declaration group or generator,
 name its consumer and explain why the SDK cannot supply its contract.
 Verify the dependency graph and release maps in Large. Report C1 header
 file and line counts before and after separately from mirror differences.
+
+### S14 build performance after cleanup
+
+After S13 is accepted, admit S14 before closing T501. Use the accepted
+S13 revision as the baseline. Reduce host build time without changing
+product behavior, mirror sources, dependency correctness or test coverage.
+Keep the existing build, test and delivery entry points.
+
+Use the S13 investigation as leads. The local
+`build/delivery-t501s13a/times.txt` recorded 411 seconds for product
+build before the addon step failed. That run was not a successful delivery.
+The x86 worker graph recorded 422 compilations and 422 object copies.
+Its dependency data linked 420 of those compilations to ntkeapi.h.
+The six-file S11/S12 sample showed less preprocessed text but no clear
+compile-time gain. Recheck on the accepted tree. Do not treat summed
+parallel durations, duplicate Ninja output paths or lifetime cache
+statistics as wall time, compiler invocations or per-run hit rates.
+
+1. Establish a reproducible baseline with CMake and CTest 4.4.1. Fix the
+   machine, toolchain, profiles, job count and workload. Measure no-op,
+   single-source and shared-header edits, then equivalent cold and warm
+   builds in isolated benchmark trees with private caches. Preserve the
+   shared build and cache. Separate configuration, compilation, object
+   copies, archives and linking from staging and test time.
+2. Trace repeated CMake generation through ConfigureProduct.cmake, outer
+   and nested Ninja graphs and manifest dependencies. Remove redundant
+   work while retaining regeneration for real changes to sources, tools,
+   flags, generated inputs and manifests.
+3. Audit worker/targets.cmake under tools/build. Prefer consuming native
+   object outputs directly where possible. Preserve archive membership,
+   input order, names required by consumers, maps and provenance. Check
+   other graphs for the same per-object copy pattern.
+4. Measure cache hits, misses and launcher overhead per run. Trace missed
+   reuse to concrete inputs. Check header changes and restoration against
+   fresh output. Never weaken invalidation or reuse stale SDK objects.
+5. Assess narrower forced includes by profile and evaluate precompiled
+   headers only where measured savings justify the complexity. A blanket
+   removal of forced nt.h failed in nt_com.c during pre-study. Preserve
+   ABI, macros, packing, include order and both CPU profiles.
+
+Repeat matched measurements and report medians, variation, actual
+compiler launches, unique outputs and critical-path costs. Verify that a
+no-op rebuild does no unnecessary work, edits rebuild the correct
+consumers and restored inputs produce equivalent outputs. Explain any
+binary differences. Keep only demonstrated improvements. Document rejected
+changes and residual costs. Apply [layer selection](../rules/EXECUTION.md#layer-selection)
+and complete Large through `tools/delivery.cmd` before closure.
+
+### S15 Compat necessity audit
+
+After S14, rebase the [independent inventory](../etc/evidence/t501-s15-prestudy.md)
+on the accepted source and maps. Review each Compat implementation,
+declaration and generator with its consumer. Identify who owns state,
+which XP behavior is missing, and why the real provider cannot be called
+directly. Check indirect, generated, assembly and test consumers.
+Separate unused code, redundant forwarding, representation translation
+and state that has no equivalent host owner. Record exact deletion ranges,
+replacement sites, net line costs across layers, mirror impact and
+behavioral gates. Resolve simple removals here and assign architectural
+changes to S16 through S19 without double counting.
+
+Across S15 through S19, explore reaching 25000 Compat and 40000 C1
+physical lines. These are research targets only. Preserve behavior,
+the minimum host, mirror constraints and the provider decision rule.
+Moving code, stripping comments or compacting formatting earns no credit.
+Measure both layers and any new consumer code at each stage. Use the
+applicable delivery gates and record why each retained service is needed.

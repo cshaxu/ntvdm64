@@ -39,7 +39,6 @@ Revision History:
 // progman's handle.
 //
 
-#define CONSOLE_PROGMAN_HANDLE_MESSAGE "ConsoleProgmanHandle"
 
 //
 // stream API definitions.  these API are only supposed to be used by

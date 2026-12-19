@@ -16,11 +16,6 @@
 #define    HUGE_T
 typedef    DWORD        VERSION        ;
 
-/* PRAGMAS */
-
-#define _LOADDS
-#define _EXPORT
-
 #define WF_PMODE        0x0001      /* from winkrnl.h */
 #define WF_CPU286       0x0002
 #define WF_CPU386       0x0004

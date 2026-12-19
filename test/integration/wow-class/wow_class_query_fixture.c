@@ -37,7 +37,7 @@ static void verify_original_class_words(void)
     RtlInitUnicodeString(&captured, wide_name);
     wc.lpfnWndProc = DefWindowProcA;
     wc.hInstance = GetModuleHandleA(NULL); wc.lpszClassName = name;
-    atom = wow_class_words_register(&context, &wc, &captured, words, NULL);
+    atom = wow_class_words_register_target(&context, &wc, &captured, words, NULL, NULL);
     CHECK(atom != 0);
     if (!atom) return;
     CHECK(!GetClassWOWWords(wc.hInstance, name));

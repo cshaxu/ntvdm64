@@ -145,37 +145,6 @@ SetData:
         }
 }
 
-/***************************************************************************\
-* MapClientToServerPfn
-*
-* Checks to see if a dword is a client wndproc stub to a server wndproc.
-* If it is, this returns the associated server side wndproc. If it isn't
-* this returns 0.
-*
-* 13-Jan-1992 ScottLu   Created.
-\***************************************************************************/
-
-ULONG_PTR MapClientToServerPfn(
-    ULONG_PTR dw)
-{
-    ULONG_PTR *pdw;
-    int   i;
-
-    pdw = (ULONG_PTR *)&gpsi->apfnClientW;
-    for (i = FNID_WNDPROCSTART; i <= FNID_WNDPROCEND; i++, pdw++) {
-        if (*pdw == dw)
-            return (ULONG_PTR)STOCID(i);
-    }
-
-    pdw = (ULONG_PTR *)&gpsi->apfnClientA;
-    for (i = FNID_WNDPROCSTART; i <= FNID_WNDPROCEND; i++, pdw++) {
-        if (*pdw == dw)
-            return (ULONG_PTR)STOCID(i);
-    }
-
-    return 0;
-}
-
 HWND WINAPI wow_original_window_handle(PWND window)
 {
     return window->head.h;

@@ -57,10 +57,7 @@
 /*
  * Object types exported from the kernel.
  */
-extern POBJECT_TYPE *ExWindowStationObjectType;
-extern POBJECT_TYPE *ExDesktopObjectType;
 extern POBJECT_TYPE *ExEventObjectType;
-extern POBJECT_TYPE *IoDriverObjectType;
 
 #ifndef DWORD_ALIGN
 #define DWORD_ALIGN(x) ((x+3)&~3)
@@ -421,27 +418,7 @@ SharedAlloc(ULONG cb)
 /*
  * Callback routines for loading resources from client.
  */
-HANDLE xxxClientLoadImage(
-    PUNICODE_STRING pstrName,
-    ATOM atomModName,
-    WORD wImageType,
-    int cxSize,
-    int cySize,
-    UINT LR_flags,
-    BOOL fWallpaper);
 
-HANDLE xxxClientCopyImage(
-    IN HANDLE          hImage,
-    IN UINT            uImageType,
-    IN int             cxDesired,
-    IN int             cyDesired,
-    IN UINT            LR_flags);
-
-PMENU xxxClientLoadMenu(
-    HANDLE hmod,
-    PUNICODE_STRING pstrName);
-
-int xxxClientAddFontResourceW(PUNICODE_STRING, DWORD, DESIGNVECTOR*);
 
 /*
  * Server-side routine for thread initialization.
@@ -472,7 +449,6 @@ typedef struct tagAAS {
 /*
  * Declaration for EnumWindows() callback function.
  */
-BOOL xxxActivateApp(PWND pwnd, AAS *paas);
 
 /*
  * General purpose helper macros
@@ -803,8 +779,6 @@ typedef struct tagWINDOWSTATION {
  * Configurable icon and cursor stuff
  */
 
-    #define SYSICO(name) (gasysico[OIC_##name##_DEFAULT - OIC_FIRST_DEFAULT].spcur)
-    #define SYSCUR(name) (gasyscur[OCR_##name##_DEFAULT - OCR_FIRST_DEFAULT].spcur)
 
 /*
  * Accelerator Table structure
@@ -1181,11 +1155,6 @@ typedef struct tagMENUSTATE {
 /*
  * Menu data to be passed to xxxRealDrawMenuItem from xxxDrawState
  */
-typedef struct {
-    PMENU pMenu;
-    PITEM pItem;
-} GRAYMENU;
-typedef GRAYMENU *PGRAYMENU;
 
 /*
  * These types are needed before they are fully defined.
@@ -1538,27 +1507,10 @@ typedef struct tagSMS {   /* sms */
 /*
  * InterSendMsgEx parameter used for SendMessageCallback and TimeOut
  */
-typedef struct tagINTERSENDMSGEX {   /* ism */
-    UINT   fuCall;                      // callback or timeout call
-
-    SENDASYNCPROC lpResultCallBack;     // function to receive the send message value
-    ULONG_PTR dwData;                    // Value to be passed back to the SendResult call back function
-    LRESULT lRet;                       // return value from the send message
-
-    UINT fuSend;                        // how to send the message, SMTO_BLOCK, SMTO_ABORTIFHUNG
-    UINT uTimeout;                      // time-out duration
-    PULONG_PTR lpdwResult;               // the return value for a syncornis call
-} INTRSENDMSGEX, *PINTRSENDMSGEX;
 
 /*
  * Event structure to handle broadcasts of notification messages.
  */
-typedef struct tagASYNCSENDMSG {
-    WPARAM  wParam;
-    LPARAM  lParam;
-    UINT    message;
-    HWND    hwnd;
-} ASYNCSENDMSG, *PASYNCSENDMSG;
 
 /*
  * HkCallHook() structure
@@ -1571,18 +1523,6 @@ typedef struct tagASYNCSENDMSG {
 /*
  * xxxBroadcastMessage parameter used for SendMessageCallback and TimeOut
  */
-typedef union tagBROADCASTMSG {   /* bcm */
-     struct {                               // for callback broadcast
-         SENDASYNCPROC lpResultCallBack;    // function to receive the send message value
-         ULONG_PTR dwData;                   // Value to be passed back to the SendResult call back function
-         BOOL bClientRequest;               // if a cliet or server callback request
-     } cb;
-     struct {                               // for timeout broadcast
-         UINT fuFlags;                      // timeout type flags
-         UINT uTimeout;                     // timeout length
-         PULONG_PTR lpdwResult;              // where to put the return value
-     } to;
-} BROADCASTMSG, *PBROADCASTMSG;
 
 /*
  * Internal hotkey structures and defines.
@@ -1612,9 +1552,6 @@ typedef struct tagHOTKEY {
 
 #define CH_HELPPREFIX   0x08
 
-#define xxxRedrawScreen() \
-        xxxInternalInvalidate(PtiCurrent()->rpdesk->pDeskInfo->spwnd, \
-        HRGN_FULL, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN)
 
 /*
  * Preallocated buffer for use during SetWindowPos to prevent memory
@@ -1642,41 +1579,7 @@ typedef struct tagHOTKEY {
 /*
  * ntinput.c
  */
-BOOL xxxInternalKeyEventDirect(
-    BYTE  bVk,
-    WORD  wScan,
-    DWORD dwFlags,
-    DWORD dwTime,
-    ULONG_PTR dwExtraInfo);
 
-UINT xxxSendInput(
-    UINT    nInputs,
-    LPINPUT pInputs);
-
-VOID xxxProcessKeyEvent(
-   PKE       pke,
-   ULONG_PTR ExtraInformation,
-   BOOL      bInjected);
-
-VOID xxxButtonEvent(
-    DWORD ButtonNumber,
-    POINT ptPointer,
-    BOOL  fBreak,
-    DWORD time,
-    ULONG_PTR ExtraInfo,
-    BOOL  bInjected,
-    BOOL  fDblClk);
-
-VOID xxxMoveEvent(
-    LONG         dx,
-    LONG         dy,
-    DWORD        dwFlags,
-    ULONG_PTR    dwExtraInfo,
-    DWORD        time,
-    BOOL         bInjected
-    );
-
-#define MOUSE_SENSITIVITY_DEFAULT 10
 
 typedef struct {
     DWORD dwVersion;
@@ -1699,11 +1602,6 @@ typedef struct {
  * note the variable is BYTE.
  */
 
-BOOL    xxxKELocaleProcs(PKE pke);
-BOOL    xxxKENLSProcs(PKE pke, ULONG_PTR dwExtraInformation);
-
-VOID    xxxKeyEvent(USHORT usVk, WORD wScanCode, DWORD time, ULONG_PTR ExtraInfo,
-                    BOOL bInjected);
 
 typedef BITMAPINFOHEADER *PBMPHEADER, *LPBMPHEADER;
 
@@ -1712,9 +1610,6 @@ typedef BITMAPINFOHEADER *PBMPHEADER, *LPBMPHEADER;
  * These are kept in user's global variable winOldAppHackoMaticFlags
  */
 
-void xxxSimpleDoSyncPaint(PWND pwnd);
-VOID xxxDoSyncPaint(PWND pwnd, DWORD flags);
-void xxxInternalDoSyncPaint(PWND pwnd, DWORD flags);
 
 /*
  * NOTE: the first 4 values must be as defined for backward compatibility
@@ -1731,11 +1626,6 @@ void xxxInternalDoSyncPaint(PWND pwnd, DWORD flags);
 #define DSP_NOCHECKPARENTS      0x0010  // Don't check parents for update region
 #define DSP_ALLCHILDREN         0x0020  // Enumerate all children.
 
-BOOL xxxDrawAnimatedRects(
-    PWND pwndClip,
-    int idAnimation,
-    LPRECT lprcStart,
-    LPRECT lprcEnd);
 
 typedef struct tagTIMER {           // tmr
     HEAD            head;
@@ -1856,28 +1746,14 @@ BOOL _SetWindowContextHelpId(
     PWND pwnd,
     DWORD dwContextId);
 
-void xxxSendHelpMessage(
-    PWND   pwnd,
-    int    iType,
-    int    iCtrlId,
-    HANDLE hItemHandle,
-    DWORD  dwContextId);
 
 int xxxRealizePalette(
     HDC hdc);
 
-VOID xxxFlushPalette(
-    PWND pwnd);
-
-VOID xxxBroadcastPaletteChanged(
-    PWND pwnd,
-    BOOL fForceDesktop);
 
 HCURSOR _CreateEmptyCursorObject(
     BOOL fPublic);
 
-DWORD xxxWaitForInputIdle(ULONG_PTR idProcess, DWORD dwMilliseconds,
-        BOOL fSharedWow);
 
 PWND ParentNeedsPaint(PWND pwnd);
 
@@ -1892,50 +1768,28 @@ BOOL _GetIMEShowStatus(VOID);
  */
 PWND FASTCALL   ValidateHwnd(HWND hwnd);
 
-BOOL    xxxActivateDebugger(UINT fsModifiers);
-
-LRESULT xxxInterSendMsgEx(PWND, UINT, WPARAM, LPARAM, PTHREADINFO, PTHREADINFO, PINTRSENDMSGEX );
-
-ULONG_PTR MapClientToServerPfn(ULONG_PTR dw);
-
-VOID xxxReceiveMessage(PTHREADINFO);
 
 PBWL     BuildHwndList(PWND pwnd, UINT flags, PTHREADINFO ptiOwner);
 VOID     FreeHwndList(PBWL pbwl);
 
-PWND     xxxMinMaximize(PWND pwnd, UINT cmd, DWORD dwFlags);
-void     xxxMinimizeHungWindow(PWND pwnd);
-VOID     xxxInitSendValidateMinMaxInfo(PWND pwnd, LPMINMAXINFO lpmmi);
-void     RegisterCDROMNotify(void);
-NTSTATUS xxxRegisterForDeviceClassNotifications();
-VOID     xxxUnregisterDeviceClassNotifications();
-BOOL     xxxInitInput(PTERMINAL);
-UINT     xxxHardErrorControl(DWORD, HANDLE, PDESKRESTOREDATA);
 
-BOOL     xxxInitWindowStation(PWINDOWSTATION);
 
-BOOL     xxxSetDeskPattern(PUNICODE_STRING pProfileUserName,LPWSTR lpPat, BOOL fCreation);
-BOOL     xxxSetDeskWallpaper(PUNICODE_STRING pProfileUserName,LPWSTR lpszFile);
 BOOL     CalcVisRgn(HRGN* hrgn, PWND pwndOrg, PWND pwndClip, DWORD flags);
 
-NTSTATUS xxxCreateThreadInfo(PETHREAD, BOOL);
 
 HANDLE  GetRemoteProcessId(void);
 void    HandleSystemThreadCreationFailure(BOOL bRemoteThread);
 void    xxxCreateSystemThreads(BOOL bRemoteThread);
 
-VOID     xxxDesktopThread(PTERMINAL pTerm);
 
 NTSTATUS zzzInitTask(UINT dwExpWinVer, DWORD dwAppCompatFlags, DWORD dwUserWOWCompatFlags,
                 PUNICODE_STRING pstrModName, PUNICODE_STRING pstrBaseFileName,
                 DWORD hTaskWow, DWORD dwHotkey, DWORD idTask,
                 DWORD dwX, DWORD dwY, DWORD dwXSize, DWORD dwYSize);
 VOID    DestroyTask(PPROCESSINFO ppi, PTHREADINFO ptiToRemove);
-BOOL    xxxSleepThread(UINT fsWakeMask, DWORD Timeout, BOOL fForegroundIdle);
 VOID    SetWakeBit(PTHREADINFO pti, UINT wWakeBit);
 VOID    WakeSomeone(PQ pq, UINT message, PQMSG pqmsg);
 VOID    ClearWakeBit(PTHREADINFO pti, UINT wWakeBit, BOOL fSysCheck);
-NTSTATUS xxxInitProcessInfo(PW32PROCESS);
 
 PTHREADINFO PtiFromThreadId(DWORD idThread);
 BOOL    zzzReattachThreads(BOOL fJournalAttach);
@@ -1943,27 +1797,13 @@ BOOL    zzzReattachThreads(BOOL fJournalAttach);
 VOID    zzzDestroyQueue(PQ pq, PTHREADINFO pti);
 
 VOID    DelQEntry(PMLIST pml, PQMSG pqmsg);
-VOID    xxxProcessEventMessage(PTHREADINFO ptiCurrent, PQMSG pqmsg);
-VOID    xxxProcessSetWindowPosEvent(PSMWP psmwpT);
-VOID    xxxProcessAsyncSendMessage(PASYNCSENDMSG pmsg);
 
-BOOL    xxxDoPaint(PWND pwndFilter, LPMSG lpMsg);
 
 BOOL    xxxGetCursorPos(LPPOINT lpPt);
-HWND    xxxWindowHitTest(PWND pwnd,  POINT pt, int *pipos, DWORD dwHitTestFlags);
-HWND    xxxWindowHitTest2(PWND pwnd, POINT pt, int *pipos, DWORD dwHitTestFlags);
 
-VOID    xxxDeactivate(PTHREADINFO pti, DWORD tidSetForeground);
-
-BOOL    xxxSetForegroundWindow2(PWND pwnd, PTHREADINFO ptiCurrent, DWORD fFlags);
-VOID    xxxSendFocusMessages(PTHREADINFO pti, PWND pwndReceive);
-
-BOOL    xxxActivateThisWindow(PWND pwnd, DWORD tidLoseForeground, DWORD fFlags);
-BOOL    xxxActivateWindow(PWND pwnd, UINT cmd);
 
 PWND    NextTopWindow(PTHREADINFO pti, PWND pwnd, PWND pwndSkip, DWORD flags);
 
-int     xxxMouseActivate(PTHREADINFO pti, PWND pwnd, UINT message, WPARAM wParam, LPPOINT lppt, int ht);
 
 BOOL    InternalSetProp(PWND pwnd, LPWSTR pszKey, HANDLE hData, DWORD dwFlags);
 HANDLE  InternalRemoveProp(PWND pwnd, LPWSTR pszKey, BOOL fInternal);
@@ -1971,35 +1811,23 @@ VOID    DeleteProperties(PWND pwnd);
 VOID    EnterCrit(VOID);
 VOID    LeaveCrit(VOID);
 
-BOOL    xxxDoHotKeyStuff(UINT vk, BOOL fBreak, DWORD fsReserveKeys);
 
 /*
  * Server.c
  */
-BOOL InitCreateUserCrit(VOID);
 
 /*
  * DRVSUP.C
  */
 
-VOID xxxUserResetDisplayDevice(VOID);
 
 /*
  * Object management and security
  */
 
-NTSTATUS xxxUserDuplicateObject(HANDLE SourceProcessHandle, HANDLE SourceHandle,
-        HANDLE TargetProcessHandle, PHANDLE TargetHandle, ACCESS_MASK DesiredAccess,
-        ULONG HandleAttributes, ULONG Options);
-HWINSTA xxxConnectService(PUNICODE_STRING, HDESK *);
-HDESK xxxResolveDesktop(HANDLE hProcess, PUNICODE_STRING pstrDesktop,
-    HWINSTA *phwinsta, BOOL fInherit, BOOL* pbShutDown);
 
 /* NEW CODE */
-NTSTATUS xxxResolveDesktopForWOW (
-    IN OUT PUNICODE_STRING pstrDesktop);
 
-WORD xxxClientWOWGetProcModule(WNDPROC_PWND pfn);
 DWORD xxxClientWOWTask16SchedNotify(DWORD NotifyParm,DWORD dwParam);
 
 PVOID _MapDesktopObject(HANDLE h);
@@ -2016,7 +1844,6 @@ PVOID _MapDesktopObject(HANDLE h);
  * Routines pilfered from kernel32
  */
 ATOM UserFindAtom(LPCWSTR lpAtom);
-UINT UserGetAtomName(ATOM atom, LPWSTR lpch, int cchMax);
 
 #define FindClassAtom(lpszClassName) \
     (IS_PTR(lpszClassName) ? UserFindAtom(lpszClassName) : PTR_TO_ID(lpszClassName))
@@ -2024,32 +1851,13 @@ UINT UserGetAtomName(ATOM atom, LPWSTR lpch, int cchMax);
 /*
  * Keyboard Layouts
  */
-HKL  xxxLoadKeyboardLayoutEx(PWINDOWSTATION, HANDLE, HKL, UINT,
-                             PKBDTABLE_MULTI_INTERNAL,
-                             LPCWSTR, UINT, UINT);
-HKL  xxxActivateKeyboardLayout(PWINDOWSTATION pwinsta, HKL hkl, UINT Flags, PWND pwnd);
-HKL  xxxInternalActivateKeyboardLayout(PKL pkl, UINT Flags, PWND pwnd);
 
-BOOL xxxUnloadKeyboardLayout(PWINDOWSTATION, HKL);
 HKL  _GetKeyboardLayout(DWORD idThread);
-VOID xxxFreeKeyboardLayouts(PWINDOWSTATION, BOOL bUnlock);
 
-DWORD xxxDragObject(PWND pwndParent, PWND xhwndFrom, UINT wFmt,
-        ULONG_PTR dwData, PCURSOR xpcur);
-BOOL xxxDragDetect(PWND pwnd, POINT pt);
-BOOL xxxIsDragging(PWND pwnd, POINT ptScreen, UINT uMsg);
-
-VOID xxxDrawMenuItem(HDC hdc, PMENU pMenu, PITEM pItem, DWORD dwFlags);
-BOOL xxxRealDrawMenuItem(HDC hdc, PGRAYMENU lpGray, int cx, int cy);
-VOID xxxDrawMenuBarUnderlines(PWND pwnd, BOOL fShow);
 
 /*
  * Menu macros
  */
-__inline BOOL ExitMenuLoop (PMENUSTATE pMenuState, PPOPUPMENU ppopupmenu)
-{
-    return  (!pMenuState->fInsideMenuLoop || ppopupmenu->fDestroyed);
-}
 
 /*
  * This definition for CM_MODE_TRANSITION must match the one in ntcon\inc\server.h
@@ -2058,7 +1866,6 @@ __inline BOOL ExitMenuLoop (PMENUSTATE pMenuState, PPOPUPMENU ppopupmenu)
 /*
  * xxxMNUpdateShownMenu flags
  */
-#define MNUS_DEFAULT      0x00000001
 
 /* This tells xxxMNItemSize that the bitamp size is not avilable */
 
@@ -2089,22 +1896,18 @@ __inline BOOL ExitMenuLoop (PMENUSTATE pMenuState, PPOPUPMENU ppopupmenu)
 /*
  * movesize.c
  */
-void xxxDrawDragRect(PMOVESIZEDATA pmsd, LPRECT lprc, UINT flags);
 
 /*
  * focusact.c
  */
-void xxxUpdateTray(PWND pwnd);
 
 //
 // mnchange.c
 //
-void xxxMNUpdateShownMenu(PPOPUPMENU ppopup, PITEM pItem, UINT uFlags);
 
 //
 // mnkey.c
 //
-UINT xxxMNFindChar(PMENU pMenu, UINT ch, INT idxC, INT *lpr);
 
 //
 // mndraw.c
@@ -2113,143 +1916,61 @@ UINT xxxMNFindChar(PMENU pMenu, UINT ch, INT idxC, INT *lpr);
 //
 // mnstate.c
 //
-PMENUSTATE xxxMNAllocMenuState(PTHREADINFO ptiCurrent, PTHREADINFO ptiNotify, PPOPUPMENU ppopupmenuRoot);
-void xxxMNEndMenuState(BOOL fFreePopup);
-PMENUSTATE xxxMNStartMenuState(PWND pwnd, DWORD cmd, LPARAM lParam);
-BOOL xxxUnlockMenuState (PMENUSTATE pMenuState);
 
 //
 // menu.c
 //
 
-VOID xxxMNDismiss(PMENUSTATE pMenuState);
-VOID xxxMNSetCapture(PPOPUPMENU ppopup);
-VOID xxxMNReleaseCapture(VOID);
-BOOL xxxMNSetTop(PPOPUPMENU ppopup, int iNewTop);
-LRESULT xxxMenuWindowProc(PWND, UINT, WPARAM, LPARAM);
-VOID xxxMNButtonUp(PPOPUPMENU ppopupMenu, PMENUSTATE pMenuState, UINT posItemHit, LPARAM lParam);
-VOID xxxMNButtonDown(PPOPUPMENU ppopupMenu, PMENUSTATE pMenuState, UINT posItemHit, BOOL fClick);
-PITEM xxxMNSelectItem(PPOPUPMENU ppopupMenu, PMENUSTATE pMenuState, UINT itemPos);
-BOOL xxxMNSwitchToAlternateMenu(PPOPUPMENU ppopupMenu);
-VOID xxxMNCancel(PMENUSTATE pMenuState, UINT uMsg, UINT cmd, LPARAM lParam);
-VOID xxxMNKeyDown(PPOPUPMENU ppopupMenu, PMENUSTATE pMenuState, UINT key);
-BOOL xxxMNDoubleClick(PMENUSTATE pMenuState, PPOPUPMENU ppopup, int idxItem);
-VOID xxxMNCloseHierarchy(PPOPUPMENU ppopupMenu, PMENUSTATE pMenuState);
-PWND xxxMNOpenHierarchy(PPOPUPMENU ppopupMenu, PMENUSTATE pMenuState);
-LONG_PTR xxxMNFindWindowFromPoint(PPOPUPMENU ppopupMenu, PUINT pIndex, POINTS screenPt);
-VOID xxxMNMouseMove(PPOPUPMENU ppopupMenu, PMENUSTATE pMenuState, POINTS screenPt);
-int xxxMNCompute(PMENU pMenu, PWND pwndNotify, DWORD yMenuTop,
-        DWORD xMenuLeft,DWORD cxMax, LPDWORD lpdwHeight);
-VOID xxxMNRecomputeBarIfNeeded(PWND pwndNotify, PMENU pMenu);
-VOID xxxMenuDraw(HDC hdc, PMENU pMenu);
-BOOL   xxxMNStartMenu(PPOPUPMENU ppopupMenu, int mn);
 
-PITEM xxxMNInvertItem(PPOPUPMENU ppopupmenu, PMENU pMenu,int itemNumber,PWND pwndNotify, BOOL fOn);
-
-VOID   xxxSendMenuSelect(PWND pwndNotify, PWND pwndMenu, PMENU pMenu, int idx);
-
-BOOL   xxxSetSystemMenu(PWND pwnd, PMENU pMenu);
 BOOL   xxxSetDialogSystemMenu(PWND pwnd);
 
-VOID xxxMNChar(PPOPUPMENU ppopupMenu, PMENUSTATE pMenuState, UINT character);
 
 /*
  * Menu entry points used by the rest of USER
  */
-VOID xxxMNKeyFilter(PPOPUPMENU ppopupMenu, PMENUSTATE pMenuState, UINT ch);
-int  xxxMenuBarCompute(PMENU pMenu, PWND pwndNotify, DWORD yMenuTop,
-        DWORD xMenuLeft, int cxMax);
-VOID xxxEndMenu(PMENUSTATE pMenuState);
-BOOL xxxCallHandleMenuMessages(PMENUSTATE pMenuState, PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam);
-BOOL xxxHandleMenuMessages(LPMSG lpmsg, PMENUSTATE pMenuState, PPOPUPMENU ppopupmenu);
-void xxxEndMenuLoop (PMENUSTATE pMenuState, PPOPUPMENU ppopupmenu);
-int  xxxMNLoop(PPOPUPMENU ppopupMenu, PMENUSTATE pMenuState, LPARAM lParam, BOOL fDblClk);
 VOID xxxSetSysMenu(PWND pwnd);
 PMENU xxxGetSysMenuHandle(PWND pwnd);
-PMENU xxxGetSysMenu(PWND pwnd, BOOL fSubMenu);
-PMENU MakeMenuRtoL(PMENU pMenu, BOOL bRtoL);
 
 /*
  * LPK callbacks
  */
-BOOL xxxClientExtTextOutW(HDC hdc, int x, int y, int flOpts, RECT *prcl,
-        LPCWSTR pwsz, UINT cwc, INT *pdx);
-BOOL xxxClientGetTextExtentPointW(HDC hdc, LPCWSTR lpstr, int cch, PSIZE psize);
 
 /*
  * Menu Drag and Drop
  */
-NTSTATUS xxxClientRegisterDragDrop (HWND hwnd);
-NTSTATUS xxxClientRevokeDragDrop (HWND hwnd);
-NTSTATUS xxxClientLoadOLE(VOID);
-void xxxMNSetGapState (ULONG_PTR uHitArea, UINT uIndex, UINT uFlags, BOOL fSet);
-BOOL xxxMNDragOver(POINT * ppt, PMNDRAGOVERINFO pmndoi);
-BOOL xxxMNDragLeave(VOID);
-void xxxMNUpdateDraggingInfo (PMENUSTATE pMenuState, ULONG_PTR uHitArea, UINT uIndex);
 
 /*
  * Scroll bar entry points
  */
-VOID xxxSBTrackInit(PWND pwnd, LPARAM lParam, int curArea, UINT uType);
 void CalcSBStuff(PWND pwnd, PSBCALC pSBCalc, BOOL fVert);
-BOOL xxxEnableScrollBar(PWND pwnd, UINT wSBflags, UINT wArrows);
 void DrawSize(PWND pwnd, HDC hdc, int cxFrame, int cyFrame);
-int xxxScrollWindowEx(PWND pwnd, int dx, int dy, LPRECT prcScroll,
-        LPRECT prcClip, HRGN hrgnUpdate, LPRECT prcUpdate, DWORD flags);
-void xxxDoScrollMenu(PWND pwndNotify, PWND pwndSB, BOOL fVert, LPARAM lParam);
 
 /*
  * ICONS.C
  */
-BOOL xxxInternalEnumWindow(PWND pwndNext, WNDENUMPROC_PWND lpfn, LPARAM lParam, UINT fEnumChildren);
 /*
  * GETSET.C
  */
 DWORD xxxSetWindowLong(PWND pwnd, int index, DWORD value, BOOL bAnsi);
-LONG  xxxSetWindowStyle(PWND pwnd, int gwl, DWORD styleNew);
 BOOL FCallerOk(PWND pwnd);
 
 int IntersectVisRect(HDC, int, int, int, int);  // Imported from GDI
-PCURSOR xxxGetWindowSmIcon(PWND pwnd, BOOL fDontSendMsg);
-VOID xxxDrawCaptionBar(PWND pwnd, HDC hdc, UINT fFlags);
-VOID xxxDrawScrollBar(PWND pwnd, HDC hdc, BOOL fVert);
-VOID xxxTrackBox(PWND, UINT, WPARAM, LPARAM, PSBCALC);
-VOID xxxTrackThumb(PWND, UINT, WPARAM, LPARAM, PSBCALC);
-VOID xxxEndScroll(PWND pwnd, BOOL fCancel);
-VOID xxxDrawWindowFrame(PWND pwnd, HDC hdc, UINT wFlags);
-BOOL xxxInternalPaintDesktop(PWND pwnd, HDC hdc, BOOL fPaint);
-VOID xxxSysCommand(PWND pwnd, DWORD cmd, LPARAM lParam);
-VOID xxxHandleNCMouseGuys(PWND pwnd, UINT message, int htArea, LPARAM lParam);
-void xxxCreateClassSmIcon(PCLS pcls);
-HICON xxxCreateWindowSmIcon(PWND pwnd, HICON hIconBig, BOOL fCopyFromRes);
 
-VOID xxxDWP_DoNCActivate(PWND pwnd, DWORD dwFlags, HRGN hrgnClip);
 
-VOID xxxDWP_ProcessVirtKey(UINT key);
-BOOL xxxDWP_EraseBkgnd(PWND pwnd, UINT msg, HDC hdc);
 VOID SetTiledRect(PWND pwnd, LPRECT lprc, PMONITOR pMonitor);
 VOID LinkWindow(PWND pwnd, PWND pwndInsert, PWND pwndParent);
 VOID UnlinkWindow(PWND pwndUnlink, PWND pwndParent);
-VOID xxxDW_DestroyOwnedWindows(PWND pwndParent);
-VOID xxxDW_SendDestroyMessages(PWND pwnd);
-VOID xxxFreeWindow(PWND pwnd, PTL ptlpwndFree);
-VOID xxxFW_DestroyAllChildren(PWND pwnd);
 
-VOID xxxHelpLoop(PWND pwnd);
 
-BOOL xxxSendEraseBkgnd(PWND pwnd, HDC hdcBeginPaint, HRGN hrgnUpdate);
-LONG xxxSetScrollBar(PWND pwnd, int code, LPSCROLLINFO lpsi, BOOL fRedraw);
 VOID IncPaintCount(PWND pwnd);
 VOID DecPaintCount(PWND pwnd);
 
 /*
  * METRICS.C
  */
-VOID xxxRecreateSmallIcons(PWND pwnd);
 
 VOID   TransferWakeBit(PTHREADINFO pti, UINT message);
 BOOL   SysHasKanji(VOID);
-LONG   xxxBroadcastMessage(PWND, UINT, WPARAM, LPARAM, UINT, PBROADCASTMSG );
 
 VOID   PostMove(PQ pq);
 
@@ -2259,11 +1980,6 @@ VOID   PostMove(PQ pq);
 /*                                                                          */
 /*==========================================================================*/
 
-LRESULT xxxTooltipWndProc(PWND, UINT, WPARAM, LPARAM);
-LRESULT xxxSwitchWndProc(PWND, UINT, WPARAM, LPARAM);
-LRESULT xxxDesktopWndProc(PWND, UINT, WPARAM, LPARAM);
-
-LRESULT xxxSBWndProc(PSBWND, UINT, WPARAM, LPARAM);
 
 UINT   GetWndSBDisableFlags(PWND, BOOL);
 
@@ -2272,7 +1988,6 @@ VOID zzzRegisterSystemThread (DWORD flags, DWORD reserved);
 void zzzCalcStartCursorHide(PW32PROCESS Process, DWORD timeAdd);
 BOOL FinalUserInit();
 
-BOOL xxxSystemParametersInfo(UINT wFlag, DWORD wParam, LPVOID lParam, UINT flags);
 
 PCLIP FindClipFormat(PWINDOWSTATION pwinsta, UINT format);
 BOOL InternalSetClipboardData(PWINDOWSTATION pwinsta, UINT format,
@@ -2285,41 +2000,18 @@ VOID BltColor(HDC, HBRUSH, HDC, int, int, int, int, int, int, UINT);
 VOID StoreMessage(LPMSG pmsg, PWND pwnd, UINT message, WPARAM wParam,
         LPARAM lParam, DWORD time);
 
-VOID xxxSendSizeMessage(PWND pwnd, UINT cmdSize);
 
-VOID xxxCheckFocus(PWND pwnd);
 VOID OffsetChildren(PWND pwnd, int dx, int dy, LPRECT prcHitTest);
 
-VOID xxxMoveSize(PWND pwnd, UINT cmdMove, DWORD wptStart);
-VOID xxxShowOwnedWindows(PWND pwndOwner, UINT cmdShow, HRGN hrgnHung);
-VOID xxxAdjustSize(PWND pwnd, LPINT lpcx, LPINT lpcy);
 
-VOID xxxNextWindow(PQ pq, DWORD wParam);
-VOID xxxOldNextWindow(UINT flags);
-VOID xxxCancelCoolSwitch(void);
-
-VOID xxxCancelTracking(VOID);
-VOID xxxCancelTrackingForThread(PTHREADINFO ptiCancel);
-VOID xxxCapture(PTHREADINFO pti, PWND pwnd, UINT code);
 UINT SystoChar(UINT message, LPARAM lParam);
 
 int   xxxCallHook(int, WPARAM, LPARAM, int);
-LRESULT xxxCallHook2(PHOOK, int, WPARAM, LPARAM, LPBOOL);
-BOOL  xxxCallMouseHook(UINT message, PMOUSEHOOKSTRUCTEX pmhs, BOOL fRemove);
-VOID  xxxCallJournalRecordHook(PQMSG pqmsg);
-DWORD xxxCallJournalPlaybackHook(PQMSG pqmsg);
 
-BOOL xxxSnapWindow(PWND pwnd);
 
 BOOL    DefSetText(PWND pwnd, PLARGE_STRING pstrText);
-VOID    xxxCalcClientRect(PWND pwnd, LPRECT lprc, BOOL fHungRedraw);
 VOID    xxxUpdateClientRect(PWND pwnd);
 
-BOOL xxxSetInternalWindowPos(PWND pwnd, UINT cmdShow, LPRECT lprcWin,
-            LPPOINT lpptMin);
-VOID xxxMetricsRecalc(UINT wFlags, int dx, int dy, int dyCaption, int dyMenu);
-
-VOID xxxBroadcastDisplaySettingsChange(PDESKTOP, BOOL);
 
 /*
  * This is for SPI_GET/SETUSERPREFERENCE.
@@ -2379,21 +2071,11 @@ typedef struct tagPROFILEVALUEINFO {
 #define TestUPBOOL(pdw, uSetting)   \
     (*UPBOOLPointer(pdw, uSetting) & UPBOOLMask(uSetting))
 
-#define SetUPBOOL(pdw, uSetting)    \
-    (*UPBOOLPointer(pdw, uSetting) |= UPBOOLMask(uSetting))
-
-#define ClearUPBOOL(pdw, uSetting)                              \
-{                                                               \
-    UserAssert(UPIsBOOLRange(uSetting));                        \
-    *UPBOOLPointer(pdw, uSetting) &= ~UPBOOLMask(uSetting);     \
-}
 
 /*
  * Use these macros ONLY if UPIsBOOLRange(SPI_GET ## uSetting) is TRUE
  */
 #define TestUP(uSetting)    TestUPBOOL(gpdwCPUserPreferencesMask, SPI_GET ## uSetting)
-#define SetUP(uSetting)     SetUPBOOL(gpdwCPUserPreferencesMask, SPI_GET ## uSetting)
-#define ClearUP(uSetting)   ClearUPBOOL(gpdwCPUserPreferencesMask, SPI_GET ## uSetting)
 
 #define IndexUP(uSetting) \
     (1 << (((uSetting) - SPI_STARTBOOLRANGE) / 2))
@@ -2415,9 +2097,6 @@ typedef struct tagPROFILEVALUEINFO {
  * propagates them to gpsi->PUSIFlags. Note that the SI_ value must match the
  * UPBOOLMask value for this to work fine.
  */
-#define PropagetUPBOOLTogpsi(uSetting) \
-    UserAssert((DWORD)(PUSIF_ ## uSetting) == (DWORD)UPBOOLMask(SPI_GET ## uSetting)); \
-    COPY_FLAG(gpsi->PUSIFlags, TestUP(## uSetting), PUSIF_ ## uSetting)
 
 /*
  * Test if a TS session is connected remotly or locally through the console
@@ -2427,13 +2106,10 @@ typedef struct tagPROFILEVALUEINFO {
 #ifdef IMM_PER_LOGON
 BOOL UpdatePerUserImmEnabling(VOID);
 #endif
-BOOL xxxUpdatePerUserSystemParameters(DWORD dwFlags);
 
 /*
  * Library management routines.
  */
-HANDLE xxxLoadHmodIndex(int iatom);
-VOID xxxDoSysExpunge(PTHREADINFO pti);
 
 VOID DestroyClass(PPCLS ppcls);
 
@@ -2503,11 +2179,9 @@ ExitWowCritSect(
 //
 ////////////////////////////////////////////////////////////////////////////
 
-BOOL  xxxFillWindow(PWND pwndBrush, PWND pwndPaint, HDC hdc, HBRUSH hbr);
 HBRUSH xxxGetControlBrush(PWND pwnd, HDC hdc, UINT msg);
 HBRUSH xxxGetControlColor(PWND pwndParent, PWND pwndCtl, HDC hdc, UINT message);
 BOOL  _KillSystemTimer(PWND pwnd, UINT_PTR nIDEvent);
-BOOL  xxxPaintRect(PWND, PWND, HDC, HBRUSH, LPRECT);
 
 ////////////////////////////////////////////////////////////////////////////
 //
@@ -2531,84 +2205,36 @@ PCLS InternalRegisterClassEx(
         );
 
 PCURSOR GetClassIcoCur(PWND pwnd, int index);
-PCURSOR xxxSetClassIcon(PWND pwnd, PCLS pcls, PCURSOR pCursor, int gcw);
-ULONG_PTR xxxSetClassData(PWND pwnd, int index, ULONG_PTR dwData, BOOL bAnsi);
 
 /*
  * CREATEW.C
  */
 
-#define xxxNVCreateWindowEx(dwStyle, pstrClass, pstrName, style,        \
-        x, y, cx, cy, pwndParent, pmenu, hModule, pCreateParams,        \
-        dwExpWinVerAndFlags)                                            \
-        xxxCreateWindowEx(dwStyle, pstrClass, pstrClass, pstrName,      \
-        style, x, y, cx, cy, pwndParent, pmenu, hModule, pCreateParams, \
-        dwExpWinVerAndFlags, NULL)
-
-PWND xxxCreateWindowEx(DWORD dwStyle, PLARGE_STRING pstrNVClass, PLARGE_STRING pstrClass,
-        PLARGE_STRING pstrName, DWORD style, int x, int y, int cx,
-        int cy, PWND pwndParent, PMENU pmenu, HANDLE hModule,
-        LPVOID pCreateParams, DWORD dwExpWinVerAndFlags, PACTIVATION_CONTEXT pActCtx);
-BOOL xxxDestroyWindow(PWND pwnd);
 
 /*
  * SENDMSG.C
  */
-LRESULT xxxSendMessageFF(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam, ULONG_PTR xParam);
-LONG xxxSendMessageBSM(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam,
-        LPBROADCASTSYSTEMMSGPARAMS pbsmParams);
-LRESULT xxxSendMessageEx(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam, ULONG_PTR xParam);
-LRESULT xxxSendMessage(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam);
-LRESULT xxxSendMessageTimeout(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam,
-        UINT fuFlags, UINT uTimeout, PLONG_PTR lpdwResult);
-BOOL xxxSendNotifyMessage(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam);
-BOOL xxxSendMessageCallback(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam,
-        SENDASYNCPROC lpResultCallBack, ULONG_PTR dwData, BOOL bClientReqest );
 BOOL _ReplyMessage(LRESULT lRet);
 
 /*
  * MN*.C
  */
-int xxxTranslateAccelerator(PWND pwnd, LPACCELTABLE pat, LPMSG lpMsg);
 BOOL  xxxSetMenu(PWND pwnd, PMENU pmenu, BOOL fRedraw);
-int   xxxMenuBarDraw(PWND pwnd, HDC hdc, int cxFrame, int cyFrame);
 BOOL  xxxDrawMenuBar(PWND pwnd);
 
-UINT xxxPaintMenuBar(PWND pwnd, HDC hdc, int iLeftOffset, int iRightOffset, int iTopOffset, DWORD dwFlags);
-UINT xxxCalcMenuBar(PWND pwnd, int iLeftOffset, int iRightOffset, int iTopOffset, LPCRECT prcWnd);
-
-BOOL xxxSetMenuItemInfo(PMENU pMenu, UINT nPos, BOOL fByPosition,
-    LPMENUITEMINFOW lpmii, PUNICODE_STRING pstrItem);
-BOOL xxxInsertMenuItem(PMENU pMenu, UINT wIndex, BOOL fByPosition,
-        LPMENUITEMINFOW lpmii, PUNICODE_STRING pstrItem);
-BOOL  xxxRemoveMenu(PMENU pMenu, UINT nPos, UINT dwFlags);
-BOOL  xxxDeleteMenu(PMENU pMenu, UINT nPos, UINT dwFlags);
-BOOL  xxxSetMenuInfo(PMENU pMenu, LPCMENUINFO lpmi);
-BOOL  xxxTrackPopupMenuEx(PMENU pmenu, UINT dwFlags, int x, int y,
-        PWND pwnd, CONST TPMPARAMS *pparams);
-int xxxMenuItemFromPoint(PWND pwnd, PMENU pMenu, POINT ptScreen);
-BOOL xxxGetMenuItemRect(PWND pwnd, PMENU pMenu, UINT uIndex, LPRECT lprcScreen);
-PMENU xxxLoadSysDesktopMenu (PMENU * ppmenu, UINT uMenuId);
 
 /*
  * SHOWWIN.C
  */
-BOOL xxxShowWindow(PWND pwnd, DWORD cmdShowAnimate);
 BOOL xxxShowOwnedPopups(PWND pwndOwner, BOOL fShow);
 
-BOOL xxxSetWindowRgn(PWND pwnd, HRGN hrgn, BOOL fRedraw);
 
 /*
  * SWP.C
  */
 
-BOOL xxxSetWindowPos(PWND pwnd, PWND pwndInsertAfter, int x, int y,
-        int cx, int cy, UINT flags);
 PSMWP _BeginDeferWindowPos(int cwndGuess);
-BOOL xxxEndDeferWindowPosEx(PSMWP psmwp, BOOL fAsync);
-BOOL xxxMoveWindow(PWND pwnd, int x, int y, int cx, int cy, BOOL fRedraw);
 PWND GetLastTopMostWindow(VOID);
-VOID xxxHandleWindowPosChanged(PWND pwnd, PWINDOWPOS ppos);
 VOID SetVisible(PWND pwnd, UINT flags);
 VOID ClrFTrueVis(PWND pwnd);
 
@@ -2621,44 +2247,23 @@ BOOL xxxUpdateWindows(PWND pwnd, HRGN hrgn);
  * DWP.C
  */
 LRESULT xxxDefWindowProc(PWND, UINT, WPARAM, LPARAM);
-LRESULT xxxRealDefWindowProc(PWND, UINT, WPARAM, LPARAM);
 PWND DWP_GetEnabledPopup(PWND pwndStart);
 
 /*
  * INPUT.C
  */
 
-BOOL xxxWaitMessage(VOID);
 
 VOID zzzWakeInputIdle(PTHREADINFO pti);
-BOOL xxxInternalGetMessage(LPMSG lpmsg, HWND hwnd, UINT wMsgFilterMin,
-        UINT wMsgFilterMax, UINT wRemoveMsg, BOOL fGetMessage);
 
-#define xxxPeekMessage(lpmsg, hwnd, wMsgMin, wMsgMax, wRemoveMsg) \
-    xxxInternalGetMessage(lpmsg, hwnd, wMsgMin, wMsgMax, wRemoveMsg, FALSE)
-#define xxxGetMessage(lpmsg, hwnd, wMsgMin, wMsgMax) \
-    xxxInternalGetMessage(lpmsg, hwnd, wMsgMin, wMsgMax, PM_REMOVE, TRUE)
 DWORD _GetMessagePos(VOID);
-LRESULT xxxDispatchMessage(LPMSG lpmsg);
 BOOL _PostQuitMessage(int nExitCode);
-BOOL xxxTranslateMessage(LPMSG pmsg, UINT flags);
-BOOL _GetInputState(VOID);
-DWORD _GetQueueStatus(UINT);
-typedef VOID (CALLBACK* MSGWAITCALLBACK)(DWORD DeviceType);
-DWORD xxxMsgWaitForMultipleObjects(DWORD nCount, PVOID *apObjects, MSGWAITCALLBACK pfnNonMsg, PKWAIT_BLOCK WaitBlockArray);
 
-VOID xxxRedrawHungWindow(PWND pwnd, HRGN hrgnFullDrag);
-VOID xxxRedrawHungWindowFrame(PWND pwnd, BOOL fActive);
-int xxxActiveWindowTracking(PWND pwnd, UINT uMsg, int iHitTest);
-VOID xxxHungAppDemon(PWND pwnd, UINT message, UINT_PTR nID, LPARAM lParam);
 
 /*
  * shadow.c
  */
 BOOL WindowHasShadow(PWND pwnd);
-BOOL xxxAddShadow(PWND pwnd);
-VOID xxxRemoveShadow(PWND pwnd);
-VOID xxxUpdateShadowZorder(PWND pwnd);
 
 /*
  * QUEUE.C
@@ -2675,13 +2280,9 @@ __inline DWORD GetAppCompatFlags2ForPti(
     return pti->dwCompatFlags2;
 }
 
-VOID ClearWakeMask(VOID);
-VOID _AllowForegroundActivation(VOID);
 
 ULONG GetTaskName(PTHREADINFO pti, PWSTR Buffer, ULONG BufferLength);
 VOID zzzShowStartGlass(DWORD dwTimeout);
-NTSTATUS xxxSetCsrssThreadDesktop(PDESKTOP pdesk, PDESKRESTOREDATA pdrdRestore);
-NTSTATUS xxxRestoreCsrssThreadDesktop(PDESKRESTOREDATA pdrdRestore);
 
 BOOL _GetProcessDefaultLayout(DWORD *pdwDefaultLayout);
 BOOL _SetProcessDefaultLayout(DWORD dwDefaultLayout);
@@ -2694,10 +2295,6 @@ VOID xxxSwitchToThisWindow(PWND pwnd, BOOL fAltTab);
 /*
  * TOUNICOD.C
  */
-int xxxToUnicodeEx(UINT wVirtKey, UINT wScanCode, CONST BYTE *lpKeyState,
-      LPWSTR pwszBuff, int cchBuff, UINT wFlags, HKL hkl);
-int xxxInternalToUnicode(UINT wVirtKey, UINT wScanCode, CONST IN PBYTE pfvk,
-      OUT PWCHAR awchChars, INT cChar, UINT uiTMFlags, OUT PDWORD pdwFlags, HKL hkl);
 
 /*
  * HOTKEYS.C
@@ -2706,38 +2303,24 @@ int xxxInternalToUnicode(UINT wVirtKey, UINT wScanCode, CONST IN PBYTE pfvk,
 /*
  * FOCUSACT.C
  */
-PWND xxxSetFocus(PWND pwnd);
 BOOL xxxStubSetForegroundWindow(PWND pwnd);
-BOOL xxxSetForegroundWindow(PWND pwnd, BOOL fFlash);
-PWND xxxSetActiveWindow(PWND pwnd);
 BOOL xxxAllowSetForegroundWindow(DWORD dwProcessId);
 BOOL _LockSetForegroundWindow(UINT uLockCode);
 
 /*
  * UPDATE.C
  */
-BOOL xxxInvalidateRect(PWND pwnd, LPRECT lprc, BOOL fErase);
-BOOL xxxValidateRect(PWND pwnd, LPRECT lprc);
-BOOL xxxInvalidateRgn(PWND pwnd, HRGN hrgn, BOOL fErase);
 BOOL xxxValidateRgn(PWND pwnd, HRGN hrgn);
 BOOL xxxUpdateWindow(PWND pwnd);
-BOOL xxxGetUpdateRect(PWND pwnd, LPRECT lprc, BOOL fErase);
-int  xxxGetUpdateRgn(PWND pwnd, HRGN hrgn, BOOL fErase);
 int  CalcWindowRgn(PWND pwnd, HRGN hrgn, BOOL fClient);
 VOID DeleteUpdateRgn(PWND pwnd);
-BOOL xxxRedrawWindow(PWND pwnd, LPRECT lprcUpdate, HRGN hrgnUpdate, DWORD flags);
 BOOL IntersectWithParents(PWND pwnd, LPRECT lprc);
-VOID xxxInternalInvalidate(PWND pwnd, HRGN hrgnUpdate, DWORD flags);
 
 /*
  * WINMGR.C
  */
 BOOL xxxEnableWindow(PWND pwnd, BOOL fEnable);
-int xxxGetWindowText(PWND pwnd, LPWSTR psz, int cchMax);
-PWND xxxSetParent(PWND pwnd, PWND pwndNewParent);
-BOOL xxxFlashWindow(PWND pwnd, DWORD dwFlags, DWORD dwTimeout);
 
-BOOL xxxSetWindowPlacement(PWND pwnd, PWINDOWPLACEMENT pwp);
 
 /*
  * DC.C
@@ -2752,20 +2335,16 @@ PWND WindowFromCacheDC(HDC hdc);
 /*
  * PAINT.C
  */
-HDC  xxxBeginPaint(PWND pwnd, PAINTSTRUCT *lpps);
-BOOL xxxEndPaint(PWND pwnd, PAINTSTRUCT *lpps);
 
 /*
  * CAPTURE.C
  */
-PWND xxxSetCapture(PWND pwnd);
 BOOL xxxReleaseCapture(VOID);
 
 /*
  * KEYBOARD.C
  */
 int _GetKeyboardType(int nTypeFlag);
-VOID RegisterPerUserKeyboardIndicators(PUNICODE_STRING pProfileUserName);
 
 /*
  * XLATE.C
@@ -2774,27 +2353,23 @@ VOID RegisterPerUserKeyboardIndicators(PUNICODE_STRING pProfileUserName);
 /*
  * TIMERS.C
  */
-VOID xxxSystemTimerProc(PWND pwnd, UINT msg, UINT_PTR id, LPARAM lParam);
 
 /*
  * CARET.C
  */
 BOOL zzzDestroyCaret(VOID);
-BOOL xxxCreateCaret(PWND, HBITMAP, int, int);
 BOOL _SetCaretBlinkTime(UINT);
 BOOL zzzSetCaretPos(int, int);
 
 /*
  * MSGBEEP.C
  */
-BOOL xxxOldMessageBeep(VOID);
 BOOL xxxMessageBeep(UINT wType);
 VOID PlayEventSound(UINT idSound);
 
 /*
  * WINWHERE.C
  */
-PWND xxxWindowFromPoint(POINT pt);
 
 /*
  * GETSET.C
@@ -2809,27 +2384,16 @@ DWORD xxxSetWindowLong(PWND pwnd, int index, DWORD value, BOOL bAnsi);
 /*
  * CLIPBRD.C
  */
-BOOL xxxOpenClipboard(PWND pwnd, LPBOOL lpfEmptyClient);
-BOOL xxxCloseClipboard(PWINDOWSTATION pwinsta);
 UINT _EnumClipboardFormats(UINT fmt);
-BOOL xxxEmptyClipboard(PWINDOWSTATION pwinsta);
-HANDLE xxxGetClipboardData(PWINDOWSTATION pwinsta, UINT fmt, PGETCLIPBDATA gcd);
-PWND xxxSetClipboardViewer(PWND pwndClipViewerNew);
-BOOL xxxChangeClipboardChain(PWND pwndRemove, PWND pwndNewNext);
 
 /*
  * miscutil.c
  */
 VOID SetDialogPointer(PWND pwnd, LONG_PTR lPtr);
 VOID ZapActiveAndFocus(VOID);
-BOOL xxxSetShellWindow(PWND pwnd, PWND pwndBkGnd);
 BOOL _SetProgmanWindow(PWND pwnd);
 BOOL _SetTaskmanWindow(PWND pwnd);
 
-VOID xxxSetTrayWindow(PDESKTOP pdesk, PWND pwnd, PMONITOR pMonitor);
-BOOL xxxAddFullScreen(PWND pwnd, PMONITOR pMonitor);
-BOOL xxxRemoveFullScreen(PWND pwnd, PMONITOR pMonitor);
-BOOL xxxCheckFullScreen(PWND pwnd, PSIZERECT psrc);
 
 // ----------------------------------------------------------------------------
 //
@@ -2845,21 +2409,14 @@ BOOL xxxCheckFullScreen(PWND pwnd, PSIZERECT psrc);
  * fullscr.c
  */
 
-BOOL xxxMakeWindowForegroundWithState(PWND, BYTE);
-LONG xxxUserChangeDisplaySettings(PUNICODE_STRING pstrDeviceName, LPDEVMODEW pDevMode,
-    HWND hwnd, PDESKTOP pdesk, DWORD dwFlags, PVOID lParam, MODE PreviousMode);
-BOOL xxxbFullscreenSwitch(BOOL bFullscreenSwitch, HWND hwnd);
 
 /*
  * SBAPI.C
  */
-BOOL xxxShowScrollBar(PWND, UINT, BOOL);
 
 /*
  * mngray.c
  */
-BOOL xxxDrawState(HDC hdcDraw, HBRUSH hbrFore,
-        LPARAM lData, int x, int y, int cx, int cy, UINT uFlags);
 
 /*
  * SCROLLW.C
@@ -2883,7 +2440,6 @@ VOID SpbCheckDce(PDCE pdce);
 /*
  * SYSMET.c
  */
-BOOL APIENTRY xxxSetSysColors(PUNICODE_STRING pProfileUserName,int count, PUINT pIndex, LPDWORD pClrVal, UINT uOptions);
 
 /*
  * ICONS.C
@@ -2911,43 +2467,21 @@ VOID    zzzHideCursorNoCapture(VOID);
  * DESKTOP.C
  */
 
-HDESK xxxCreateDesktop(
-        POBJECT_ATTRIBUTES,
-        KPROCESSOR_MODE,
-        PUNICODE_STRING,
-        LPDEVMODEW,
-        DWORD,
-        DWORD);
 
 /*
  * Flags for xxxSwitchDesktop().
  */
 
-BOOL xxxSwitchDesktop(PWINDOWSTATION pwinsta, PDESKTOP pdesk, DWORD dwFlags);
 HDESK xxxGetInputDesktop(VOID);
-BOOL xxxSetThreadDesktop(HDESK hdesk, PDESKTOP pdesk);
-HDESK xxxGetThreadDesktop(DWORD dwThread, HDESK hdeskConsole, KPROCESSOR_MODE AccessMode);
-BOOL xxxCloseDesktop(HDESK hdesk, KPROCESSOR_MODE AccessMode);
-VOID xxxRealizeDesktop(PWND pwnd);
 
 /*
  * WINSTA.C
  */
-HWINSTA xxxCreateWindowStation(POBJECT_ATTRIBUTES ObjA,
-    KPROCESSOR_MODE OwnershipMode,
-    DWORD amRequest,
-    HANDLE hKbdLayoutFile,
-    DWORD offTable,
-    PKBDTABLE_MULTI_INTERNAL pKbdTableMulti,
-    PCWSTR pwszKLID,
-    UINT uKbdInputLocale);
-NTSTATUS xxxSetProcessWindowStation(HWINSTA hwinsta, KPROCESSOR_MODE AccessMode);
 
 /*
  * HOOKS.C
  */
 BOOL zzzUnhookWindowsHook(int nFilterType, PROC pfnFilterProc);
-LRESULT xxxCallNextHookEx(int nCode, WPARAM wParam, LPARAM lParam);
 BOOL xxxLoadUserApiHook(VOID);
 
 /*
@@ -2957,15 +2491,11 @@ BOOL xxxLoadUserApiHook(VOID);
 /*
  * EXITWIN.C
  */
-LONG xxxClientShutdown(PWND pwnd, WPARAM wParam);
 
 /*
  * INIT.C
  */
 
-VOID xxxODI_ColorInit(PUNICODE_STRING pProfileUserName);
-VOID xxxUpdateSystemCursorsFromRegistry(PUNICODE_STRING pProfileUserName);
-VOID xxxUpdateSystemIconsFromRegistry(PUNICODE_STRING pProfileUserName);
 VOID RegisterLPK(DWORD dwLpkEntryPoints);
 
 VOID xxxLW_LoadFonts(BOOL bRemote);
@@ -2973,19 +2503,15 @@ VOID xxxLW_LoadFonts(BOOL bRemote);
 VOID _LoadCursorsAndIcons(VOID);
 
 VOID InitAnsiOem(PCHAR pOemToAnsi, PCHAR pAnsiToOem);
-int  xxxAddFontResourceW(LPWSTR lpFile, FLONG flags, DESIGNVECTOR *pdv);
 
 /*
  * ACCESS.C
  */
-VOID xxxUpdatePerUserAccessPackSettings(PUNICODE_STRING pProfileUserName);
 
 /*
  * inctlpan.c
  */
 
-BOOL xxxSetWindowNCMetrics(PUNICODE_STRING pProfileUserName,LPNONCLIENTMETRICS lpnc, BOOL fSizeChange, int clNewBorder);
-BOOL xxxSetNCFonts(PUNICODE_STRING pProfileUserName, LPNONCLIENTMETRICS lpnc);
 
 /*
  * rare.c
@@ -2994,9 +2520,7 @@ VOID SetMsgBox(PWND pwnd);
 
 BOOL _RegisterShellHookWindow(PWND pwnd);
 BOOL _DeregisterShellHookWindow(PWND pwnd);
-BOOL xxxSendMinRectMessages(PWND pwnd, RECT *lpRect);
 VOID _ResetDblClk(VOID);
-VOID xxxSimulateShiftF10(VOID);
 
 /*
  * DDETRACK STUFF
@@ -3043,11 +2567,6 @@ typedef struct tagXSTATE {
 
 // values for flags field
 
-BOOL xxxDDETrackSendHook(PWND pwndTo, DWORD message, WPARAM wParam, LPARAM lParam);
-DWORD xxxDDETrackPostHook(PUINT pmessage, PWND pwndTo, WPARAM wParam, LPARAM *plParam, BOOL fSent);
-
-VOID xxxDDETrackGetMessageHook(PMSG pmsg);
-VOID xxxDDETrackWindowDying(PWND pwnd, PDDECONV pDdeConv);
 
 typedef struct tagMONITORPOS
 {
@@ -3068,62 +2587,29 @@ typedef struct tagMONITORRECTS
 // on the monitors. When reconnecting back to local console, the snapshot
 // is used to restore windows positions for windows that still exist.
 
-VOID xxxDesktopRecalc(PMONITORRECTS pmrOld);
 
 BOOL _SetDoubleClickTime(UINT dtTime);
 BOOL _SwapMouseButton(BOOL fSwapButtons);
-VOID xxxDestroyThreadInfo(VOID);
 
-PMENU xxxGetSystemMenu(PWND pWnd, BOOL bRevert);
 PMENU _CreateMenu(VOID);
 PMENU _CreatePopupMenu(VOID);
-DWORD xxxEnableMenuItem(PMENU pMenu, UINT wIDEnableItem, UINT wEnable);
 
-DWORD  xxxSetClassLong(PWND pwnd, int index, DWORD value, BOOL bAnsi);
-#define xxxSetClassLongPtr  xxxSetClassLong
 ATOM   xxxRegisterClassEx(LPWNDCLASSVEREX pwc, PCLSMENUNAME pcmn,
         WORD fnid, DWORD dwFlags, LPDWORD pdwWOW);
-BOOL  xxxHiliteMenuItem(PWND pwnd, PMENU pmenu, UINT cmd, UINT flags);
 HANDLE xxxGetInputEvent(DWORD dwWakeMask);
 BOOL   _UnregisterClass(LPCWSTR lpszClassName, HANDLE hModule, PCLSMENUNAME pcmn);
 PWND   _WindowFromDC(HDC hdc);
-LRESULT xxxHkCallHook(PHOOK phk, int nCode, WPARAM wParam, LPARAM lParam);
 BOOL   _RegisterLogonProcess(DWORD dwProcessId, BOOL fSecure);
 
 LONG_PTR _SetMessageExtraInfo(LONG_PTR);
-VOID   xxxRemoveEvents(PQ pq, int nQueue, DWORD flags);
 
 /*
  * ntcb.h funtions.
  */
 
-BOOL xxxClientGetCharsetInfo(LCID lcid, PCHARSETINFO pcs);
-NTSTATUS xxxClientThreadSetup(VOID);
 
 VOID ClientDeliverUserApc(VOID);
 
-NTSTATUS xxxUserModeCallback (ULONG uApi, PVOID pIn, ULONG cbIn, PVOID pOut, ULONG cbOut);
-int xxxClientLoadStringW(UINT StrID, LPWSTR szText, int cch);
-
-int xxxDrawMenuBarTemp(
-    PWND pwnd,
-    HDC hdc,
-    LPRECT lprc,
-    PMENU pMenu,
-    HFONT hFont);
-
-BOOL xxxDrawCaptionTemp(
-    PWND pwnd,
-    HDC hdc,
-    LPRECT lprc,
-    HFONT hFont,
-    PCURSOR pcursor,
-    PUNICODE_STRING pstrText OPTIONAL,
-    UINT flags);
-
-WORD xxxTrackCaptionButton(
-    PWND pwnd,
-    UINT hit);
 
 BOOL HasForegroundActivateRight(HANDLE hPid);
 
@@ -3146,28 +2632,6 @@ __inline BOOL HasForegroundActivateRight(
      return FALSE;
 }
 
-void xxxUpdateThreadsWindows(
-    PTHREADINFO pti,
-    PWND pwnd,
-    HRGN hrgnFullDrag);
-
-NTSTATUS xxxQueryInformationThread(
-    IN HANDLE hThread,
-    IN USERTHREADINFOCLASS ThreadInfoClass,
-    OUT PVOID ThreadInformation,
-    IN ULONG ThreadInformationLength,
-    OUT PULONG ReturnLength OPTIONAL);
-
-NTSTATUS xxxSetInformationThread(
-    IN HANDLE hThread,
-    IN USERTHREADINFOCLASS ThreadInfoClass,
-    IN PVOID ThreadInformation,
-    IN ULONG ThreadInformationLength);
-
-NTSTATUS xxxConsoleControl(
-    IN CONSOLECONTROL ConsoleControl,
-    IN PVOID ConsoleInformation,
-    IN ULONG ConsoleInformationLength);
 
 /***************************************************************************\
 * String Table Defines
@@ -3184,7 +2648,6 @@ NTSTATUS xxxConsoleControl(
 *
 \***************************************************************************/
 
-#define OCR_APPSTARTING         32650
 
 /*
  * Win Event Hook struct
@@ -3222,21 +2685,12 @@ typedef struct tagNOTIFY {
     PTHREADINFO       ptiReceiver;         // Thread receiving event
 } NOTIFY, *PNOTIFY;
 
-VOID xxxWindowEvent(DWORD event, PWND pwnd, LONG idObject, LONG idChild, DWORD dwFlags);
 
 /*
  * Only use this one for bookkeeping gdwDeferWinEvent,
  * which may be required without leaving the critical section.
  */
 
-VOID xxxFlushDeferredWindowEvents();
-
-BOOL xxxClientCallWinEventProc(WINEVENTPROC pfn, PEVENTHOOK pEventHook, PNOTIFY pNotify);
-
-PEVENTHOOK xxxProcessNotifyWinEvent(PNOTIFY pNotify);
-BOOL xxxGetTitleBarInfo(PWND pwnd, PTITLEBARINFO ptbi);
-BOOL xxxGetScrollBarInfo(PWND pwnd, LONG idObject, PSCROLLBARINFO ptbi);
-BOOL xxxGetMenuBarInfo(PWND pwnd, long idObject, long idItem, PMENUBARINFO pmbi);
 
 /*
  * ACCF_ and PUDF_ flags share the same field. ACCF fields
@@ -3283,29 +2737,6 @@ extern PDISPLAYINFO        gpDispInfo;
  * tooltips/tracking prototypes from tooltips.c
  */
 
-typedef struct tagTOOLTIP {
-    DWORD dwFlags;
-    UINT uTID;
-    DWORD dwAnimStart;
-    int iyAnim;
-    LPWSTR pstr;
-} TOOLTIP;
-
-typedef struct tagTOOLTIPWND {
-    WND;
-
-    DWORD dwShowDelay;
-    DWORD dwHideDelay;
-    HDC hdcMem;
-    HBITMAP hbmMem;
-
-    TOOLTIP;  // this field must be last!
-} TOOLTIPWND, *PTOOLTIPWND;
-
-void xxxTrackMouseMove(PWND pwnd, int htEx, UINT message);
-BOOL xxxHotTrack(PWND pwnd, int htEx, BOOL fDraw);
-void xxxResetTooltip(PTOOLTIPWND pttwnd);
-void xxxCancelMouseMoveTracking (DWORD dwDTFlags, PWND pwndTrack, int htEx, DWORD dwDTCancel);
 
 /*
  * String range IDs.
@@ -3318,9 +2749,6 @@ void xxxCancelMouseMoveTracking (DWORD dwDTFlags, PWND pwndTrack, int htEx, DWOR
  * Sprite and Fade related functions and defines.
  */
 
-HANDLE xxxSetLayeredWindow(PWND pwnd, BOOL fRepaintBehind);
-
-VOID xxxCompositedPaint(PWND pwnd);
 
 typedef struct tagREDIRECT {
     HBITMAP hbm;
@@ -3330,21 +2758,10 @@ typedef struct tagREDIRECT {
 
 } REDIRECT, *PREDIRECT;
 
-BOOL xxxPrintWindow(PWND pwnd, HDC hdcBlt, UINT nFlags);
-void xxxTurnOffCompositing(PWND pwndStart, BOOL fChild);
 
 BOOL xxxRedrawTitle(
     PWND pwnd, UINT wFlags);
 
-DWORD GetContextHelpId(
-    PWND pwnd);
-
-HANDLE xxxClientCopyImage(
-    HANDLE hImage,
-    UINT type,
-    int cxNew,
-    int cyNew,
-    UINT flags);
 
 VOID _WOWCleanup(
     HANDLE hInstance,
@@ -3359,12 +2776,9 @@ VOID _WOWModuleUnload(HANDLE hModule);
 /*
  * See aFastRegMap[] in ntuser\kernel\profile.c
  */
-#define PMAP_DESKTOP            4
 #define PMAP_IMECOMPAT         31
-#define PMAP_IMM               32
 #define PMAP_LAST              43
 
-#define MAXPROFILEBUF 256
 
 #define POLICY_ONLY     0x0010
 /*
@@ -3372,10 +2786,7 @@ VOID _WOWModuleUnload(HANDLE hModule);
  * Else, we will try to read the remote policy always.
  */
 
-PUNICODE_STRING CreateProfileUserName(TL *ptl);
-void FreeProfileUserName(PUNICODE_STRING pProfileUserName,TL *ptl);
 HANDLE  OpenCacheKeyEx(PUNICODE_STRING pProfileUserName OPTIONAL, UINT idSection, ACCESS_MASK amRequest, PDWORD pdwPolicyFlags);
-BOOL    FastGetProfileDwordW(PUNICODE_STRING pProfileUserName OPTIONAL, UINT idSection, LPCWSTR lpKeyName, DWORD dwDefault, PDWORD pdwReturn, DWORD dwPolicyOnly);
 DWORD   FastGetProfileStringW(PUNICODE_STRING pProfileUserName OPTIONAL, UINT idSection, LPCWSTR lpKeyName, LPCWSTR lpDefault, LPWSTR lpReturnedString, DWORD nSize, DWORD dwPolicyOnly);
 BOOL    FastGetProfileIntW(PUNICODE_STRING pProfileUserName OPTIONAL, UINT idSection, LPCWSTR lpKeyName, UINT nDefault, PUINT puiReturn, DWORD dwPolicyOnly);
 
@@ -3464,19 +2875,6 @@ __inline DWORD UPDWORDValue(
 
 // multimon apis
 
-BOOL    xxxEnumDisplayMonitors(
-                HDC             hdc,
-                LPRECT          lprcClip,
-                MONITORENUMPROC lpfnEnum,
-                LPARAM          dwData,
-                BOOL            fInternal);
-
-BOOL    xxxClientMonitorEnumProc(
-                HMONITOR        hMonitor,
-                HDC             hdcMonitor,
-                LPRECT          lprc,
-                LPARAM          dwData,
-                MONITORENUMPROC xpfnProc);
 
 BOOL    GetHDevName(HMONITOR hMon, PWCHAR pName);
 
@@ -3528,15 +2926,6 @@ BOOL
 PrepareForLogoff(
     UINT uFlags);
 
-NTSTATUS
-xxxRemoteStopScreenUpdates(
-    BOOL fDisableGraphics);
-
-VOID xxxPushKeyEvent(
-    BYTE  bVk,
-    BYTE  bScan,
-    DWORD dwFlags,
-    DWORD dwExtraInfo);
 
 NTSTATUS
 RemoteThinwireStats(

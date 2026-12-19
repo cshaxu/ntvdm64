@@ -46,19 +46,11 @@ Revision History:
 #define FORMAT_CHAR             "%c"
 //#define FORMAT_LPDEBUG_STRING   "%s"
 #define FORMAT_DWORD            "%lu"
-#define FORMAT_HEX_DWORD        "0x%08lX"
-#define FORMAT_HEX_WORD         "0x%04X"
-#define FORMAT_HEX_ULONG        "0x%08lX"
-#define FORMAT_LONG             "%ld"
 #define FORMAT_LPSTR            "%s"
 #define FORMAT_LPVOID           "0x%08lX"
 #define FORMAT_LPWSTR           "%ws"
 //#define FORMAT_POINTER          "0x%08lX"
-#define FORMAT_RPC_STATUS       "0x%08lX"
-#define FORMAT_ULONG            "%lu"
 #define FORMAT_WCHAR            "%wc"
-#define FORMAT_WORD_ONLY        "%u"
-#define FORMAT_POINTER          "%p"
 
 #ifndef UNICODE
 #define FORMAT_LPTSTR           FORMAT_LPSTR

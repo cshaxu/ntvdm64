@@ -125,17 +125,6 @@ typedef struct _XS_NET_SERVER_ENUM_2 {
     LPSTR Domain;
 } XS_NET_SERVER_ENUM_2, *PXS_NET_SERVER_ENUM_2;
 
-typedef struct _XS_NET_SERVER_ENUM_3 {
-    WORD Level;
-    LPBYTE Buffer;
-    WORD BufLen;
-    WORD EntriesRead;
-    WORD TotalAvail;
-    DWORD ServerType;
-    LPSTR Domain;
-    LPSTR FirstNameToReturn;
-} XS_NET_SERVER_ENUM_3, *PXS_NET_SERVER_ENUM_3;
-
 //
 // Service APIs.
 //

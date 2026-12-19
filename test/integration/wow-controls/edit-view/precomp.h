@@ -11,8 +11,6 @@
 #define SendMessage SendMessageW
 /* Test-owned original WNDs have ordinary scoped parent pointers. */
 #define REBASEPWND(p, member) ((p)->member)
-/* Use the production declarations for restored, unreferenced helpers.
- * Only minimized dimensions and HWND lookup are owned by this fixture. */
 #undef SYSMET
 #define SYSMET(index) (SM_##index == SM_CXMINIMIZED ? view_fixture_CXMINIMIZED : \
     SM_##index == SM_CYMINIMIZED ? view_fixture_CYMINIMIZED : GetSystemMetrics(SM_##index))
@@ -22,12 +20,9 @@ PWND WINAPI view_fixture_validate(HWND);
 #define ValidateHwnd view_fixture_validate
 BOOL WINAPI _IsWindowVisible(PWND);
 VOID WINAPI _GetClientRect(PWND, LPRECT);
-VOID WINAPI _GetWindowRect(PWND, LPRECT);
 BOOL WINAPI _FChildVisible(PWND);
 BOOL WINAPI FChildVisible(HWND);
 BOOL WINAPI _IsChild(PWND, PWND);
-VOID WINAPI _ClientToScreen(PWND, PPOINT);
-VOID WINAPI _ScreenToClient(PWND, PPOINT);
 BOOL WINAPI IsVisible(PWND);
 PWND WINAPI GetTopLevelWindow(PWND);
 #endif

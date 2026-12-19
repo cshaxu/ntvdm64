@@ -65,6 +65,8 @@ softpc-activity-check.lib
 original-ccpu386.lib
 )
 get_target_property(page_flags unit_obj_compat_mvdm_softpc_wow_page_domain_obj COMPILE_FLAGS)
+worker_unit("obj/tests/lifecycle/page-real.obj"
+  "${NTVDM_REPO}/test/integration/wow-class/mvdm_softpc_wow_page_domain_access.c" "${page_flags}")
 foreach(leaf IN ITEMS publish_menu publish_menus retire_menu retire_menus publish_named_class
     retire_class release_class set_expected_windows_version exchange_client_context)
   string(APPEND page_flags " /Dmvdm_softpc_wow_page_domain_${leaf}=wow_fixture_real_page_${leaf}")
@@ -77,7 +79,7 @@ file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/lifecycle-inputs.txt" CONTENT "$<JOIN:
 worker_group(wow-lifecycle-inputs ${lifecycle_worker_inputs})
 set(inputs ${lifecycle_worker_inputs})
 list(REMOVE_ITEM inputs obj/tests/lifecycle/page-native.obj)
-list(APPEND inputs obj/compat/mvdm_softpc_wow_page_domain.obj)
+list(APPEND inputs obj/tests/lifecycle/page-real.obj)
 worker_paths(paths ${inputs})
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/lifecycle-real-inputs.txt" CONTENT "$<JOIN:${paths},\n>\n")
 worker_group(wow-lifecycle-real-inputs ${inputs})
@@ -85,7 +87,7 @@ get_target_property(dialog_flags unit_obj_compat_mvdm_softpc_wow_page_domain_obj
 worker_unit("obj/tests/lifecycle/dialog-page.obj"
   "${NTVDM_REPO}/test/integration/wow-class/wow_dialog_page_faults.c" "${dialog_flags}")
 set(dialog_inputs ${inputs})
-list(REMOVE_ITEM dialog_inputs obj/compat/mvdm_softpc_wow_page_domain.obj)
+list(REMOVE_ITEM dialog_inputs obj/tests/lifecycle/page-real.obj)
 list(APPEND dialog_inputs obj/tests/lifecycle/dialog-page.obj)
 worker_paths(dialog_paths ${dialog_inputs})
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/lifecycle-dialog-inputs.txt" CONTENT "$<JOIN:${dialog_paths},\n>\n")
@@ -93,7 +95,7 @@ worker_group(wow-lifecycle-dialog-inputs ${dialog_inputs})
 get_target_property(reclaim_flags unit_obj_compat_mvdm_softpc_wow_page_domain_obj COMPILE_FLAGS)
 worker_unit("obj/tests/lifecycle/page-reclaim.obj"
   "${NTVDM_REPO}/test/integration/wow-class/wow_page_domain_reclaim_fixture.c" "${reclaim_flags}")
-list(REMOVE_ITEM inputs obj/compat/mvdm_softpc_wow_page_domain.obj)
+list(REMOVE_ITEM inputs obj/tests/lifecycle/page-real.obj)
 list(APPEND inputs obj/tests/lifecycle/page-reclaim.obj)
 worker_paths(paths ${inputs})
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/lifecycle-reclaim-inputs.txt" CONTENT "$<JOIN:${paths},\n>\n")

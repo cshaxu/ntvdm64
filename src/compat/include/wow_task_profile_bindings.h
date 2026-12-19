@@ -10,19 +10,13 @@ BOOL WINAPI wow_profile_bind(wow_profile_int_provider);
 UINT WINAPI wow_profile_int(UINT, LPCWSTR, UINT);
 DWORD WINAPI FastGetProfileStringW(PUNICODE_STRING, UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD, DWORD);
 BOOL WINAPI FastGetProfileIntW(PUNICODE_STRING, UINT, LPCWSTR, UINT, PUINT, DWORD);
-BOOL WINAPI FastGetProfileDwordW(PUNICODE_STRING, UINT, LPCWSTR, DWORD, PDWORD, DWORD);
 /* XP userk.h:6933, machine IMM startup preference. */
-#define PMAP_IMM 32
 #ifdef WOW_ORIGINAL_PROFILE
 #define OpenCacheKeyEx wow_profile_open_key
 /* XP userk.h constants; this finite native boundary has no policy owner. */
 #define PMAP_LAST 43
-#define PMAP_DESKTOP 4
 #define gdwPolicyFlags 0
 #define POLICY_ONLY 0x0010
-#define UserReAllocPoolWithQuota(p, old, bytes, tag) HeapReAlloc(GetProcessHeap(),0,p,bytes)
-#define ZwEnumerateValueKey NtEnumerateValueKey
-#define ZwSetValueKey NtSetValueKey
 #define UserAllocPoolWithQuota(bytes, tag) HeapAlloc(GetProcessHeap(),0,bytes)
 #define UserFreePool(pointer) HeapFree(GetProcessHeap(),0,pointer)
 #define ZwQueryValueKey NtQueryValueKey

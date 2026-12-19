@@ -7,7 +7,6 @@
 #include "wow_user_object_bindings.h"
 #include "wow_task_order_bindings.h"
 #include "wow_edit_native_bindings.h"
-#include "compat/include/wow_page_domain.h"
 
 /* One host WND/class-extra allocation per existing HWND binding. Original
  * controls/dialogs own their interpretation and private-state lifecycle. */
@@ -213,36 +212,6 @@ struct tagWND * WINAPI wow_window_client_desktop(void)
      * identity through the same retained domain, not NT4 desktop memory. */
     if (!wow_edit_native_ensure_gui_thread()) return NULL;
     return wow_window_client_validate_window(GetDesktopWindow());
-}
-
-DWORD WINAPI wow_window_client_context_help(struct tagWND * state)
-{
-    DWORD saved = GetLastError(), result = 0;
-    wow_user_runtime_thread *runtime = wow_user_runtime_current();
-    wow_window_words_binding *binding;
-    mvdm_softpc_wow_window_observation view;
-    ULONG backing = 0;
-    BOOL held;
-    if (!runtime || !state)
-        wow_user_native_call_failed("context-help-owner", ERROR_INVALID_STATE);
-    held = runtime->exclusive_held;
-    if (!held && !wow_user_runtime_enter(runtime))
-        wow_user_native_call_failed("context-help-enter", GetLastError());
-    __try {
-        binding = wow_user_borrow_client_state(
-            wow_window_access_current()->window_handle(state), state);
-        if (!binding || !wow_window_words_pin_generation(binding, &backing) ||
-                !backing || !mvdm_softpc_wow_page_domain_read_window_view(backing, &view))
-            wow_user_native_call_failed("context-help-generation", ERROR_INVALID_STATE);
-        result = view.context_help_id;
-    } __finally {
-        if (backing && !mvdm_softpc_wow_page_domain_release_window(backing))
-            wow_user_native_call_failed("context-help-release", ERROR_INVALID_STATE);
-        if (!held && !wow_user_runtime_leave(runtime))
-            wow_user_native_call_failed("context-help-leave", GetLastError());
-        SetLastError(saved);
-    }
-    return result;
 }
 
 struct tagWND * WINAPI wow_window_client_validate_window_no_rip(HWND window)

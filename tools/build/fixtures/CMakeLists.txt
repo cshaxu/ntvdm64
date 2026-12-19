@@ -139,19 +139,7 @@ foreach(path IN ITEMS src/compat/include src/non-mvdm/public/sdk/inc
     src/non-mvdm/public/internal/base/inc)
   target_include_directories(vdm_control_fixture_objects PRIVATE "${NTVDM_REPO}/${path}")
 endforeach()
-fixture(base_sound_sentry_fixture CL src/compat/base_interactive.c test/compat/base_sound_sentry_test.c)
-target_compile_definitions(base_sound_sentry_fixture_objects PRIVATE
-  WINUSERAPI= SoundSentry=TestSoundSentry)
-set_property(TARGET base_sound_sentry_fixture_objects PROPERTY FIXTURE_LIBRARIES user32.lib advapi32.lib)
-fixture(original_sound_sentry_fixture CL src/non-mvdm/windows/core/ntuser/server/exports.c
-  test/non-mvdm/windows/core/ntuser/server/sound_sentry_test.c)
-target_include_directories(original_sound_sentry_fixture_objects PRIVATE
-  "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc")
-target_compile_options(original_sound_sentry_fixture_objects PRIVATE /we4013
-  "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
-set_property(TARGET original_sound_sentry_fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
-add_custom_target(system-fixtures DEPENDS ntioapi_native_fixture vdm_control_fixture
-  base_sound_sentry_fixture original_sound_sentry_fixture)
+add_custom_target(system-fixtures DEPENDS ntioapi_native_fixture vdm_control_fixture)
 if(NTVDM_ARCH STREQUAL "x86")
   fixture(dos_find_layout_fixture LINKDEFAULT test/mvdm-host/dos/dem/dos_find_layout_test.c)
   set_property(TARGET dos_find_layout_fixture_objects PROPERTY COMPILE_OPTIONS

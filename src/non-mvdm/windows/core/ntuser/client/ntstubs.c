@@ -19,14 +19,12 @@
 #endif
 #pragma hdrstop
 
-#define CLIENTSIDE 1
 
 #include <dbt.h>
 
 #include "ntsend.h"
 #include "cfgmgr32.h"
 
-extern BOOL GetRemoteKeyboardLayout(PWCHAR);
 
 
 #ifdef WOW_ORIGINAL_CLASS_QUERY

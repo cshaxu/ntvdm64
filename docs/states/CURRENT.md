@@ -9,23 +9,23 @@
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S13, Ordinary. |
-| Admission And Approval | Owner approved parallel P1 audit. |
+| Admission And Approval | Owner approved P2–P5 cleanup. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Audit residual cleanup and report. |
+| Original Owner Request | Remove all unused C1 and Compat symbols. |
 | Objective | Establish removals and retained owners. |
-| Non-goals | No product edits in P1. |
+| Non-goals | No ABI changes. |
 | Reference Baseline | 564ec41dd. |
-| Files And ABI Surface | C1, Compat, tools. |
-| Applicable Rules | T501 native first. |
-| Verification | Source, maps, receipts. |
+| Files And ABI Surface | C1, Compat, tests, tools and host policy. |
+| Applicable Rules | T501 native first, Windows 10 build 19045 minimum. |
+| Verification | From B Large, both CPU maps. |
 | Expected Markers | Consumers and exclusions. |
 | Asset Needs | S12 package and SDK. |
 | Reporting Requirements | Costs and evidence. |
-| Stop Conditions | Report before implementation. |
+| Stop Conditions | Preserve production contracts. |
 | Exit Criteria | Disposition and verified cleanup. |
 | Similar-Issue Sweep | SDK, Edit, VDM, generators. |
 
-P1 [audit](../etc/evidence/t501-s13.md) complete. Cleanup awaits owner review.
+P1–P5 [evidence](../etc/evidence/t501-s13.md). Large t501s13j passed 44/44. Awaiting owner acceptance before S14 build performance.
 
 ## S12 Closure Record
 

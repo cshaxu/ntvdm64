@@ -1,4 +1,5 @@
 #include "wow_user_client_view_layout.h"
+#include "wow_lifecycle_access.h"
 #include "wow_task_environment_fixture_provider.h"
 #include "ntvdm-exe/session/session.h"
 #include "wow_user_task_lifecycle.h"
@@ -59,7 +60,7 @@ static void verify_native_relationships(void)
         /* Complete graph composition now belongs to the real page-domain
          * fixture, not a second unused production sampling implementation. */
         roots[1] = NULL;
-        CHECK(!wow_user_window_project_graph(roots, 2));
+        CHECK(!fixture_user_window_project_graph(roots, 2));
         CHECK(GetLastError() == ERROR_INVALID_WINDOW_HANDLE);
         FillMemory(&links, sizeof(links), 0x5a);
         unchanged = links;

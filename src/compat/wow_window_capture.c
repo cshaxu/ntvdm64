@@ -185,9 +185,6 @@ BOOL WINAPI wow_native_window_capture(HWND window, window_observation *row)
     SetLastError(ERROR_SUCCESS);
     row->module = (DWORD)GetWindowLongA(window, GWL_HINSTANCE);
     if (!row->module && GetLastError() != ERROR_SUCCESS) return FALSE;
-    /* Public native property, not an NT4 private atom or inferred flag.
-     * Zero denotes no local ID; original help.c owns ancestor inheritance. */
-    row->context_help_id = GetWindowContextHelpId(window);
     /* Match original TestwndChild: WS_POPUP excludes the child-ID role.
      * A real ID zero is valid; a failed native query is not a zero ID that
      * may be committed and then copied into recovered WND.spmenu. */

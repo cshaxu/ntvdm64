@@ -67,14 +67,6 @@ LONG WINAPI ntvdm_shadow_reg_query_info_key(HKEY key, LPTSTR class_name,
     return ERROR_CALL_NOT_IMPLEMENTED;
 }
 
-LONG WINAPI ntvdm_shadow_reg_enum_value(HKEY key, DWORD index, LPSTR value_name,
-    LPDWORD value_name_size, LPDWORD reserved, LPDWORD type, LPBYTE data,
-    LPDWORD data_size)
-{
-    (void)key; (void)index; (void)value_name; (void)value_name_size; (void)reserved; (void)type; (void)data; (void)data_size;
-    return ERROR_CALL_NOT_IMPLEMENTED;
-}
-
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#x); return 1; } } while (0)
 
 #endif

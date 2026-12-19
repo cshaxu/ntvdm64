@@ -36,9 +36,7 @@ extern "C" {
 
 // begin_ntddk begin_wdm begin_ntifs begin_nthal
 
-#define LOW_REALTIME_PRIORITY 16    // Lowest realtime priority level
 // begin_winnt
-#define MAXIMUM_WAIT_OBJECTS 64     // Maximum number of wait objects
 
 // end_winnt
 
@@ -86,27 +84,7 @@ typedef LONG KPRIORITY;
 //      cleared noninterlocked.
 //
 
-#define LOCK_QUEUE_WAIT 1
-#define LOCK_QUEUE_OWNER 2
 
-typedef enum _KSPIN_LOCK_QUEUE_NUMBER {
-    LockQueueDispatcherLock,
-    LockQueueContextSwapLock,
-    LockQueuePfnLock,
-    LockQueueSystemSpaceLock,
-    LockQueueVacbLock,
-    LockQueueMasterLock,
-    LockQueueNonPagedPoolLock,
-    LockQueueIoCancelLock,
-    LockQueueWorkQueueLock,
-    LockQueueIoVpbLock,
-    LockQueueIoDatabaseLock,
-    LockQueueIoCompletionLock,
-    LockQueueNtfsStructLock,
-    LockQueueAfdWorkQueueLock,
-    LockQueueBcbLock,
-    LockQueueMaximumLock
-} KSPIN_LOCK_QUEUE_NUMBER, *PKSPIN_LOCK_QUEUE_NUMBER;
 
 // begin_wdm
 //

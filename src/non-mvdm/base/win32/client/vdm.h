@@ -28,14 +28,6 @@ BaseGetVdmConfigInfo(
     );
 
 BOOL
-BaseUpdateVDMEntry(
-    IN ULONG UpdateIndex,
-    IN OUT HANDLE *WaitHandle,
-    IN ULONG IndexInfo,
-    IN ULONG BinaryType
-    );
-
-BOOL
 BaseCheckVDM(
     IN	ULONG BinaryType,
     IN	PCWCH lpApplicationName,
@@ -78,8 +70,6 @@ BaseGetEnvNameType_U(
 #define DOSSIZE    L"size"
 #define WOWCMDLINE L"wowcmdline"
 #define WOWSIZE    L"wowsize"
-
-extern HANDLE	hVDM[];
 
 #define STD_ENV_NAME_COUNT	    5
 

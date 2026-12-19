@@ -59,7 +59,6 @@ Notes:
 
 #endif
 
-#define SDBAPI          STDAPICALLTYPE
 
 typedef WORD            TAG;
 
@@ -157,61 +156,6 @@ typedef struct tagHOOKAPI {
 
 ///////////////////////////////////////////////////////////////////////////////
 //
-// PATCH STRUCTURES
-//
-
-typedef struct _PATCHOP {
-
-    DWORD   dwOpcode;               // Opcode to be performed
-    DWORD   dwNextOpcode;           // Relative offset to next opcode
-    #pragma warning( disable : 4200 )
-    BYTE    data[];                 // Data for this operation type is dependent
-                                    // on the op-code.
-    #pragma warning( default : 4200 )
-
-} PATCHOP, *PPATCHOP;
-
-typedef struct _RELATIVE_MODULE_ADDRESS {
-
-    DWORD address;           // Relative address from beginning of loaded module
-    BYTE  reserved[3];       // Reserved for system use
-    WCHAR moduleName[32];    // Module name for this address.
-
-} RELATIVE_MODULE_ADDRESS, *PRELATIVE_MODULE_ADDRESS;
-
-typedef struct _PATCHWRITEDATA {
-
-    DWORD                   dwSizeData;     // Size of patch data in bytes
-    RELATIVE_MODULE_ADDRESS rva;            // Relative address where this patch data is
-                                            // to be applied.
-    #pragma warning( disable : 4200 )
-    BYTE                    data[];         // Patch data bytes.
-    #pragma warning( default : 4200 )
-
-} PATCHWRITEDATA, *PPATCHWRITEDATA;
-
-typedef struct _PATCHMATCHDATA {
-
-    DWORD                   dwSizeData;     // Size of matching data data in bytes
-    RELATIVE_MODULE_ADDRESS rva;            // Relative address where this patch data is
-                                            // to be verified.
-    #pragma warning( disable : 4200 )
-    BYTE                    data[];         // Matching data bytes.
-    #pragma warning( default : 4200 )
-
-} PATCHMATCHDATA, *PPATCHMATCHDATA;
-
-typedef enum _PATCHOPCODES {
-   
-    PEND = 0, // no more opcodes
-    PSAA,     // Set Activate Address, SETACTIVATEADDRESS
-    PWD,      // Patch Write Data, PATCHWRITEDATA
-    PNOP,     // No Operation
-    PMAT,     // Patch match the matching bytes but do not replace the bytes.
-
-} PATCHOPCODES;
-
-//
 // HEADER STRUCTURE
 //
                                             // change (like TAG size, etc.)
@@ -235,10 +179,6 @@ typedef struct _DB* PDB;
 // When set, it denotes entries that only have apphelp information.
 //
 
-typedef enum _PATH_TYPE {
-    DOS_PATH,
-    NT_PATH
-} PATH_TYPE;
 
 #define SDB_MAX_LAYERS  8
 #define SDB_MAX_EXES    4
@@ -275,16 +215,6 @@ typedef struct tagSDBQUERYRESULT {
 // Flags used by SDBDATABASEINFO.dwFlags
 //
 
-typedef struct tagSDBDATABASEINFO {
-    
-    DWORD    dwFlags;         // flags -- which struct members are valid (and
-                              // perhaps flags relevant to db content in the future
-    DWORD    dwVersionMajor;  // major version
-    DWORD    dwVersionMinor;  // minor version (time stamp)
-    LPTSTR   pszDescription;  // description, optional
-    GUID     guidDB;          // database id
-
-} SDBDATABASEINFO, *PSDBDATABASEINFO;
 
 ///////////////////////////////////////////////////////////////////////////////
 //
@@ -334,46 +264,17 @@ typedef struct tagSDBDATABASEINFO {
 // The flags could be OR'd with SDB_DATABASE_* bits
 //
 
-HSDB
-SDBAPI
-SdbInitDatabase(
-    IN DWORD dwFlags,
-    IN LPCTSTR pszDatabasePath
-    );
 
-VOID
-SDBAPI
-SdbReleaseDatabase(
-    IN HSDB hSDB
-    );
 
 //
 // Information - retrieval functions
 //
 
-BOOL
-SDBAPI
-SdbGetDatabaseInformationByName(
-    IN LPCTSTR pszDatabase,
-    OUT PSDBDATABASEINFO* ppdbInfo
-    );
 
 //
 // The function below exists only in user mode on win32 platform
 //
-BOOL
-SDBAPI
-SdbUnregisterDatabase(
-    IN GUID* pguidDB
-    );
 
-BOOL
-SDBAPI
-SdbGetDatabaseRegPath(
-    IN  GUID*  pguidDB,
-    OUT LPTSTR pszDatabasePath,
-    IN  DWORD  dwBufferSize      // size (in tchars) of the buffer
-    );
 
 /////////////////////////////////////////////////////////////////
 
@@ -408,21 +309,7 @@ EXTERN_C const GUID FAR GUID_SYSTEST_SDB;
 EXTERN_C const GUID FAR GUID_DRVMAIN_SDB;
 EXTERN_C const GUID FAR GUID_MSIMAIN_SDB;
 
-BOOL
-SDBAPI
-SdbRegisterDatabase(
-    IN LPCTSTR pszDatabasePath,
-    IN DWORD   dwDatabaseType
-    );
 
-DWORD
-SDBAPI
-SdbResolveDatabase(
-    IN  GUID*   pguidDB,            // pointer to the database guid to resolve
-    OUT LPDWORD lpdwDatabaseType,   // optional pointer to the database type
-    OUT LPTSTR  pszDatabasePath,    // optional pointer to the database path
-    IN  DWORD   dwBufferSize        // size of the buffer pszDatabasePath in tchars
-    );
 
 //
 // GUID manipulation apis - not platform dependent
@@ -432,38 +319,10 @@ SdbResolveDatabase(
 // open/create and close database.
 //
 
-PDB
-SDBAPI
-SdbOpenDatabase(
-    IN  LPCTSTR   pwszPath,
-    IN  PATH_TYPE eType
-    );
 
-BOOL
-SDBAPI
-SdbOpenLocalDatabase(
-    IN  HSDB    hSDB,
-    IN  LPCTSTR pwszLocalDatabase
-    );
 
-BOOL
-SDBAPI
-SdbCloseLocalDatabase(
-    IN  HSDB    hSDB
-    );
 
-PDB
-SDBAPI
-SdbCreateDatabase(
-    IN  LPCWSTR   pwszPath,
-    IN  PATH_TYPE eType
-    );
 
-void
-SDBAPI
-SdbCloseDatabase(
-    IN  PDB pdb
-    );
 
 //
 // Search the database looking for an entry for the specified exe.
@@ -473,18 +332,7 @@ SdbCloseDatabase(
 // Flags for SdbGetMatchingExe dwFlags
 //
 
-TAGREF
-SdbGetLayerTagReg(
-    IN  HSDB    hSDB,
-    IN  LPCTSTR szLayer
-    );
 
-LPTSTR
-SDBAPI
-SdbGetLayerName(
-    IN  HSDB   hSDB,
-    IN  TAGREF trLayer
-    );
 
 //
 // MSI-specific functionality
@@ -510,12 +358,6 @@ SdbGetLayerName(
 // DLL functions
 //
 
-BOOL
-SdbGetDllPath(
-    IN  HSDB   hSDB,
-    IN  TAGREF trDllRef,
-    OUT LPTSTR pwszBuffer
-    );
 
 //
 // PATCH functions
@@ -664,28 +506,7 @@ ApphelpShowDialog(
                                     // if it should run.
     );
 
-typedef enum tagAPPHELPINFORMATIONCLASS {
-    ApphelpFlags,
-    ApphelpExeName,
-    ApphelpAppName,
-    ApphelpVendorName,
-    ApphelpHtmlHelpID,
-    ApphelpProblemSeverity,
-    ApphelpLinkURL,
-    ApphelpLinkText,
-    ApphelpTitle,
-    ApphelpDetails,
-    ApphelpContact,
-    ApphelpHelpCenterURL,
-    ApphelpExeTagID,
-    ApphelpDatabaseGUID  // this is guid of a database containing the match
-} APPHELPINFORMATIONCLASS;
 
-PDB
-SDBAPI
-SdbOpenApphelpDetailsDatabase(
-    IN LPCWSTR pwsDetailsDatabasePath OPTIONAL
-    );
 
 //
 // WOW cmd line for flags interface
@@ -702,7 +523,6 @@ SdbOpenApphelpDetailsDatabase(
 // FLAGS for verifier shims (all flags default to FALSE)
 //
 
-#define AVRF_FLAG_NO_DEFAULT    0x00000001      // this shim should not be turned on by default
                                                 // be applied to an app
                                                 // a page to the options dialog
 
@@ -713,7 +533,6 @@ SdbOpenApphelpDetailsDatabase(
 //
 // magic number tells us if we're using the same shim interface
 //
-#define VERIFIER_SHIMS_MAGIC  'avfr'
 
 //
 // special callback, so a shim can be notified when it is activated or deactivated for a
@@ -723,9 +542,7 @@ SdbOpenApphelpDetailsDatabase(
 //
 // Where we store default verifier shim settings
 //
-#define AVRF_DEFAULT_SETTINGS_NAME_A  "{default}"
 
-#define ENUM_SHIMS_MAGIC  'enum'
 
 ////////////////////////////////////////////////////////////////////////////////////////////
 //
@@ -811,7 +628,6 @@ static const MATCHMODE MatchModeExclusive = { { MATCH_EXCLUSIVE, 0   } };
 // our reg key locations
 //
 
-#define POLICY_VALUE_APPHELP_LOG_A      "LogAppHelpEvents"
 
 //
 // our reg key locations

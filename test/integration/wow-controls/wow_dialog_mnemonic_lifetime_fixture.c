@@ -3,6 +3,7 @@
 #define WOW_ORIGINAL_DIALOG_MANAGER
 #include "control-client/precomp.h"
 #include <stdio.h>
+enum { TEST_BST_DONTCLICK = 0x0080 };
 #undef DestroyWindow
 
 /* Real USER32 button state with XP mnemonic and controlled callbacks. */
@@ -80,7 +81,7 @@ VOID DlgSetFocus(HWND window)
     CHECK(window == button.wnd.head.h);
     if (retired) return;
     ++focuses;
-    if (code & DLGC_BUTTON) CHECK(GetWindowWord(window, 0) & BST_DONTCLICK);
+    if (code & DLGC_BUTTON) CHECK(GetWindowWord(window, 0) & TEST_BST_DONTCLICK);
     if (destroy_focus) {
         destroy();
         if (code & DLGC_BUTTON) {

@@ -166,7 +166,7 @@ int __cdecl mvdm_softpc_wow_page_domain_copy_window_menu_view(
 typedef struct mvdm_softpc_wow_window_field_update {
     unsigned long window;
     long window_rect[4], client_rect[4];
-    unsigned long style, exstyle, control_id, module, context_help_id;
+    unsigned long style, exstyle, control_id, module;
 } mvdm_softpc_wow_window_field_update;
 int __cdecl mvdm_softpc_wow_page_domain_update_window_fields(
     unsigned long count, const mvdm_softpc_wow_window_field_update *rows);

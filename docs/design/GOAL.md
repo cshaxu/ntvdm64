@@ -8,7 +8,8 @@ WOW32 and VDMREDIR retain x86; original CCPU40 and guest contracts
 remain. This scoped profile supersedes older blanket x64 exclusion below
 only for the named native consumers, not general MVDM/native x64 recovery.
 
-Deliver a self-contained, non-invasive NTVDM CLI for modern Windows hosts.
+Deliver a self-contained, non-invasive NTVDM CLI for modern Windows hosts
+starting at the [minimum Windows host](../rules/ARCHITECTURE.md#minimum-windows-host).
 The current product package is x86 `run16.exe`, `ntsrv.exe` and `ntvdm.exe`;
 native x64 compilation is not a product or acceptance target. The run16 CLI
 launches admitted DOS `.com`, `.exe`, `.bat`

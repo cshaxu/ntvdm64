@@ -280,12 +280,6 @@ BOOL WINAPI wow_user_wait_message(void)
     return wow_user_task_lifecycle_wait_message(&wow_lifecycle);
 }
 
-BOOL WINAPI wow_user_get_messageW(LPMSG message, HWND window, UINT first, UINT last)
-{
-    return wow_user_task_lifecycle_messageW(&wow_lifecycle, message, window,
-        first, last, PM_REMOVE, TRUE);
-}
-
 BOOL WINAPI wow_user_peek_messageW(LPMSG message, HWND window, UINT first,
     UINT last, UINT flags)
 {
@@ -365,9 +359,4 @@ LRESULT WINAPI wow_user_call_window_procW(WNDPROC procedure, HWND window,
 wow_user_task_lifecycle *WINAPI wow_user_registered_lifecycle(void)
 {
     return &wow_lifecycle;
-}
-
-void WINAPI wow_user_set_registered_callbacks(struct tagAPFNWOWHANDLERSIN *input)
-{
-    wow_registration_provider_current()->set_callbacks(input);
 }

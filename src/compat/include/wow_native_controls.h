@@ -29,11 +29,8 @@ typedef enum wow_control_native_service {
     WOW_CONTROL_HIDE_CURSOR,
     WOW_CONTROL_CHAR_DIMENSIONS,
     WOW_CONTROL_FONT_ASSOC,
-    WOW_CONTROL_CODE_PAGE,
-    WOW_CONTROL_VALIDATE_GDI,
     WOW_CONTROL_TEXT_FACE_ALIAS,
     WOW_CONTROL_CHAR_WIDTH,
-    WOW_CONTROL_LAYOUT_WIDTH,
     WOW_CONTROL_POLY_PAT_BLT,
     WOW_CONTROL_SYSTEM_TIMER,
     WOW_CONTROL_KILL_SYSTEM_TIMER,
@@ -45,12 +42,9 @@ typedef enum wow_control_native_service {
     WOW_CONTROL_DEF_SET_TEXT
 } wow_control_native_service;
 BOOL WINAPI wow_control_native_ready(wow_control_native_service service);
-DWORD WINAPI wow_edit_native_SetLayoutWidth(HDC, LONG, DWORD);
 VOID WINAPI wow_edit_native_HideCursorNoCapture(void);
 BOOL WINAPI wow_edit_native_EnterReaderModeHelper(HWND);
 UINT WINAPI wow_edit_native_QueryFontAssocStatus(void);
-DWORD WINAPI wow_edit_native_GdiGetCodePage(HDC);
-BOOL WINAPI wow_edit_native_GdiValidateHandle(HANDLE);
 int WINAPI wow_edit_native_GdiGetCharDimensions(HDC, TEXTMETRICW *, LPINT);
 int WINAPI wow_edit_native_GetTextFaceAliasW(HDC, int, LPWSTR);
 BOOL WINAPI wow_edit_native_GetCharWidthInfo(HDC, struct _CHWIDTHINFO *);

@@ -21,7 +21,6 @@ static UINT expected_flags;
 static BOOL fail_context;
 static wow_dialog_context outer_context;
 __declspec(thread) wow_dialog_context *wow_dialog_current;
-__declspec(thread) wow_default_context *wow_default_current;
 #define EXCEPTION_CODE ((DWORD)0xe0447303)
 #define CHECK(c) do { if (!(c)) { ++errors; printf("FAIL line=%d\n", __LINE__); } } while (0)
 static INT_PTR CALLBACK procedure(HWND w, UINT m, WPARAM wp, LPARAM lp)
@@ -66,7 +65,6 @@ HWND WINAPI InternalCreateDialog(HANDLE module, LPDLGTEMPLATE data, DWORD bytes,
     CHECK(ready_calls && tasks == 1 && borrows == 1);
     CHECK(wow_dialog_current && wow_dialog_current->server.hMsgFont == (HFONT)(ULONG_PTR)0x123);
     CHECK(wow_dialog_current != &outer_context);
-    CHECK(wow_default_current == &wow_dialog_current->geometry);
     CHECK(module == (HANDLE)0x1235 && data == &resource && bytes == sizeof(resource));
     CHECK(owner == (HWND)0x2468 && proc == procedure && parameter == 0x76543210);
     CHECK(flags == expected_flags);
@@ -83,7 +81,6 @@ int WINAPI wow_original_DialogBoxIndirectParamAorW(HINSTANCE module,
     CHECK(wow_dialog_current &&
         wow_dialog_current->server.hMsgFont == (HFONT)(ULONG_PTR)0x123);
     CHECK(wow_dialog_current != &outer_context);
-    CHECK(wow_default_current == &wow_dialog_current->geometry);
     CHECK(module == (HINSTANCE)0x1235 && data == (LPCDLGTEMPLATEW)&resource);
     CHECK(owner == (HWND)0x2468 && proc == procedure && parameter == 0x76543210);
     CHECK(flags == expected_flags);
@@ -112,7 +109,6 @@ int main(void)
      * failure and SEH unwind, without releasing the caller's font. */
     outer_context.server.hMsgFont = (HFONT)(ULONG_PTR)0x456;
     wow_dialog_current = &outer_context;
-    wow_default_current = &outer_context.geometry;
     for (ansi = 0; ansi != 2; ++ansi) {
         expected_flags = SCDLG_CLIENT | SCDLG_16BIT | SCDLG_NOREVALIDATE |
             (ansi ? SCDLG_ANSI : 0);
@@ -155,9 +151,7 @@ int main(void)
     CHECK(calls == before && !tasks && !borrows);
     CHECK(wow_dialog_current == &outer_context);
     CHECK(outer_context.server.hMsgFont == (HFONT)(ULONG_PTR)0x456);
-    CHECK(wow_default_current == &outer_context.geometry);
     wow_dialog_current = NULL;
-    wow_default_current = NULL;
     printf("dialog-creation-entry failures=%u\n", errors);
     return errors ? 1 : 0;
 }

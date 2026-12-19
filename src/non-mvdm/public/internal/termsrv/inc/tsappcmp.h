@@ -60,35 +60,15 @@ static __inline BOOLEAN IsTerminalServer(void)
 }
 
 //Kernel32 API's
-typedef PWCHAR  (*PTERMSRVFORMATOBJECTNAME) (
-                     IN LPCWSTR SrcObjectName
-                    );
-extern PTERMSRVFORMATOBJECTNAME gpTermsrvFormatObjectName;
 
-typedef DWORD  (*PTERMSRVGETCOMPUTERNAME) (
-                     OUT LPWSTR lpBuffer,
-                     OUT LPDWORD nSize
-                    );
-extern PTERMSRVGETCOMPUTERNAME gpTermsrvGetComputerName;
 
-typedef NTSTATUS (*PTERMSRVBUILDINIFILENAME)(
-    OUT PUNICODE_STRING pFQName,
-    IN PUNICODE_STRING pBaseFileName
-    );
 
-extern PTERMSRVBUILDINIFILENAME gpTermsrvBuildIniFileName;
 
 typedef VOID (*PTERMSRVCORINIFILE)(
     PUNICODE_STRING pUserFullPath
     );
 
-typedef BOOL (*PTERMSRVBUILDSYSINIPATH) (
-    PUNICODE_STRING pIniPath,
-    PUNICODE_STRING pSysPath,
-    PUNICODE_STRING pUserPath
-    );
 
-extern PTERMSRVBUILDSYSINIPATH gpTermsrvBuildSysIniPath;
 
 // @@END_DDKSPLIT
 

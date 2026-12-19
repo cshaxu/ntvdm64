@@ -66,10 +66,5 @@ XsNetServerEnum2 (
     API_HANDLER_PARAMETERS
     );
 
-NTSTATUS
-XsNetServerEnum3 (
-    API_HANDLER_PARAMETERS
-    );
-
 #endif // ndef _XSPROCS_
 

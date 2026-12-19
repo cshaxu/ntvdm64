@@ -820,11 +820,5 @@ AcsLan(
     OUT PLLC_CCB* ppBadCcb
     );
 
-LLC_STATUS
-APIENTRY
-GetAdapterNumberFromName(
-    IN LPTSTR pNdisName,
-    OUT UINT *AdapterNumber
-    );
 
 #endif // _DLCAPI_

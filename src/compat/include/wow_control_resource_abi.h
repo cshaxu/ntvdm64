@@ -143,19 +143,8 @@
 #else
 /* OPENNT-HOST-117: original winuserp.h private button style. */
 #define BS_PUSHBOX          0x0000000AL
-#define BS_HORZMASK         0x00000300L
-#define BS_VERTMASK         0x00000C00L
 /* OPENNT-HOST-116: original winuserp.h private DrawState constants. */
-#define DST_TEXTMAX             0x0002
-#define DST_GLYPH               0x0005
 #define DST_TYPEMASK            0x0007
-#define DSS_DEFAULT             0x0040
-/* OPENNT-HOST-113: original winuserp.h resource-table constants. */
-#define DFC_CACHE               0xFFFF
-#define DFCS_INMENU             0x0040
-#define DFCS_INSMALL            0x0080
-#define DFCS_CACHEICON          0x0000
-#define DFCS_CACHEBUTTONS       0x0001
 #include <string.h>
 #include <wchar.h>
 int WCSToMBEx(WORD, LPCWSTR, int, LPSTR *, int, BOOL);
@@ -176,8 +165,6 @@ typedef struct {
     short cx;
     short cy;
 } DLGTEMPLATE2;
-typedef DLGTEMPLATE2 *LPDLGTEMPLATE2A;
-typedef DLGTEMPLATE2 *LPDLGTEMPLATE2W;
 typedef DLGTEMPLATE2 *LPDLGTEMPLATE2;
 typedef struct {
     DWORD dwHelpID;

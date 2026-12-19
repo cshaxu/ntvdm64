@@ -117,23 +117,15 @@ typedef struct _VdmVirtualIca{
 
 #define VDM_BREAK_EXCEPTIONS    0x00000008
 #define VDM_BREAK_DEBUGGER      0x00000010
-#define VDM_PROFILE             0x00000020
-#define VDM_ANALYZE_PROFILE     0x00000040
 #define VDM_TRACE_HISTORY       0x00000080
 
-#define VDM_32BIT_APP           0x00000100
 #define VDM_VIRTUAL_INTERRUPTS  0x00000200
-#define VDM_ON_MIPS             0x00000400
-#define VDM_EXEC                0x00000800
-#define VDM_RM                  0x00001000
 #define VDM_USE_DBG_VDMEVENT    0x00004000
 
 #define VDM_WOWBLOCKED          0x00100000
-#define VDM_IDLEACTIVITY        0x00200000
 #define VDM_TIMECHANGE          0x00400000
 #define VDM_WOWHUNGAPP          0x00800000
 
-#define VDM_PE_MASK             0x80000000
 
 /* XLATOFF */
 
@@ -245,9 +237,6 @@ typedef struct _VdmTraceInfo {
 //
 // Kernel trace entry types
 //
-#define VDMTR_KERNEL_OP_PM  1
-#define VDMTR_KERNEL_OP_V86 2
-#define VDMTR_KERNEL_HW_INT 3
 
 #if defined(_X86_)
 
@@ -299,7 +288,6 @@ typedef struct _VDM_ADLIB_DATA {
 
 #define PM_CLI_CONTROL_DISABLE  0
 #define PM_CLI_CONTROL_ENABLE   1
-#define PM_CLI_CONTROL_CLEAR    4
 
 typedef struct _VDM_PM_CLI_DATA {
         ULONG Control;
@@ -412,8 +400,6 @@ typedef struct _Vdm_Tib {
 //
 
 // System/processor supports fast emulation for IF instructions
-#define V86_VIRTUAL_INT_EXTENSIONS 0x00000001   // in v86 mode
-#define PM_VIRTUAL_INT_EXTENSIONS  0x00000002   // in protected mode (non-flat)
 
 #endif   // if defined _NTDEF_
 #endif

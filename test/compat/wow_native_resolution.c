@@ -78,7 +78,7 @@ static BOOL WINAPI control_dimensions_ready(void)
 }
 static unsigned verify_control_isolation(void)
 {
-    static const char *names[] = {"EnterReaderModeHelper", "NtUserHideCursorNoCapture", "GdiGetCharDimensions", "QueryFontAssocStatus", "GdiGetCodePage", "GdiValidateHandle", "GetTextFaceAliasW", "GetCharWidthInfo", "SetLayoutWidth", "PolyPatBlt", "NtUserSetSystemTimer", "NtUserKillSystemTimer", "NtUserGetCPD", "NtUserSetWindowState", "NtUserClearWindowState", "NtUserFillWindow", "NtUserGetControlColor", "NtUserDefSetText"};
+    static const char *names[] = {"EnterReaderModeHelper", "NtUserHideCursorNoCapture", "GdiGetCharDimensions", "QueryFontAssocStatus", "GetTextFaceAliasW", "GetCharWidthInfo", "PolyPatBlt", "NtUserSetSystemTimer", "NtUserKillSystemTimer", "NtUserGetCPD", "NtUserSetWindowState", "NtUserClearWindowState", "NtUserFillWindow", "NtUserGetControlColor", "NtUserDefSetText"};
     unsigned i, errors=0;
     BOOL caught=FALSE;
     for(i=0;i<ARRAYSIZE(names);i++) {

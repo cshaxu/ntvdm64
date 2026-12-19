@@ -35,17 +35,11 @@ BOOL WINAPI wow_window_words_pin_generation(wow_window_words_binding *, ULONG *)
  * publishes before the first callback, and detaches on creation rollback or
  * terminal destruction. Acquisitions survive detach; raw words do not survive
  * release. This does not replace native window lifetime or guest projection. */
-BOOL WINAPI wow_window_words_attach(HWND, const struct _WW *);
 /* Success transfers one already acquired class reference to this window;
  * failure leaves it with the caller. The caller selected the actual class
  * before creation, as original createw.c does; this API does not resolve it. */
-BOOL WINAPI wow_window_words_attach_class(HWND, const struct _WW *,
-    wow_class_words_binding *);
 BOOL WINAPI wow_window_words_attach_target(HWND, const struct _WW *,
     wow_class_words_binding *, const wow_window_dispatch_target *);
-/* Read actual native WND selection, decoding only our immutable guest entry.
- * The caller retains an enrolled view; no shadow-current target is selected. */
-BOOL WINAPI wow_window_procedure_read(HWND, DWORD *);
 BOOL WINAPI wow_window_class_target_read(HWND, wow_window_dispatch_target *);
 BOOL WINAPI wow_window_class_procedure_exchange(HWND, DWORD, BOOL guest,
     DWORD *, BOOL *previous_guest);
@@ -176,9 +170,6 @@ BOOL WINAPI wow_window_words_publish_owner(HWND, wow_window_words_binding *,
 DWORD *WINAPI wow_window_class_words_value(wow_window_words_binding *);
 void WINAPI wow_window_words_release(wow_window_words_binding *);
 void WINAPI wow_window_words_detach(HWND);
-/* Rollback only its own publication; expected must remain borrowed through
- * this call. A replaced property is untouched, even on the same HWND. */
-BOOL WINAPI wow_window_words_detach_if(HWND, wow_window_words_binding *);
 /* Terminal/veto paths consume the native property even if copied retirement
  * must wait for the original execution context. The existing object-table
  * reference retains storage; collection retries only such pending owners. */

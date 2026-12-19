@@ -143,6 +143,11 @@ monitor-adapter material.
 Apply the [architecture order](ARCHITECTURE.md#modern-windows-host-services)
 to each production call chain before recovering original host code.
 
+- Check availability on the [minimum Windows host](ARCHITECTURE.md#minimum-windows-host)
+  before introducing imports, SDK declarations or new API behavior.
+  Check both native and WOW64 consumers where applicable. Resolve optional
+  newer entry points at runtime and handle absence before calling them.
+  Header visibility and `_WIN32_WINNT=0x0A00` alone cannot establish availability.
 - Trace the real consumer through build selection, generated bindings,
   exports, callbacks and teardown. Test-only calls cannot justify production
   code. Remove obsolete projections and body checks with the unused provider.

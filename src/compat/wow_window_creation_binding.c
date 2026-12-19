@@ -681,26 +681,6 @@ static HWND create_bound(wow_task_order_thread *thread,
     return result;
 }
 
-HWND WINAPI wow_window_create_boundA(wow_task_order_thread *context,
-    ATOM atom, const CREATESTRUCTA *request, const struct _WW *words,
-    const wow_window_dispatch_target *target)
-{
-    return create_bound(context, atom, request, words, target, FALSE, NULL, NULL, FALSE);
-}
-
-HWND WINAPI wow_window_create_boundW(wow_task_order_thread *context,
-    ATOM atom, const CREATESTRUCTW *request, const struct _WW *words,
-    const wow_window_dispatch_target *target)
-{
-    CREATESTRUCTA carrier;
-    C_ASSERT(sizeof(CREATESTRUCTA) == sizeof(CREATESTRUCTW));
-    if (!request) { SetLastError(ERROR_INVALID_PARAMETER); return NULL; }
-    /* Public A/W structures differ only in string pointer types. Copy their
-     * representation, never convert or dereference strings in the shared scope. */
-    CopyMemory(&carrier, request, sizeof(carrier));
-    return create_bound(context, atom, &carrier, words, target, TRUE, NULL, NULL, FALSE);
-}
-
 HWND WINAPI wow_user_create_window_ex(DWORD ex_style, LPCTSTR class_name,
     LPCTSTR window_name, DWORD style, int x, int y, int width, int height,
     HWND parent, HMENU menu, HANDLE instance, LPVOID parameter, DWORD flags)

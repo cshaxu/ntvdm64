@@ -1338,8 +1338,6 @@ WOW_NATIVE_MAPPED_CALL(BOOL, MoveWindow,
     (native, x, y, cx, cy, paint), FALSE, FALSE, NULL)
 WOW_NATIVE_MAPPED_CALL(BOOL, ShowWindow, (HWND w, int show), (native, show),
     FALSE, FALSE, NULL)
-WOW_NATIVE_MAPPED_CALL(BOOL, AnimateWindow, (HWND w, DWORD time, DWORD flags),
-    (native, time, flags), FALSE, FALSE, NULL)
 
 VOID WINAPI wow_native_NotifyWinEvent(DWORD event, HWND window, LONG object, LONG child)
 {
@@ -1505,19 +1503,12 @@ WOW_NATIVE_MAPPED_CALL(BOOL, GetScrollRange,
     (native, bar, minimum, maximum), FALSE, FALSE, NULL)
 WOW_NATIVE_MAPPED_CALL(BOOL, EnableScrollBar, (HWND w, UINT bar, UINT arrows),
     (native, bar, arrows), FALSE, FALSE, NULL)
-/* DC acquisition and original EDIT calls share the existing native-call
+/* Paint and original EDIT calls share the existing native-call
  * owner; no returned HDC/HBITMAP/HCURSOR is a window identity. */
-WOW_NATIVE_MAPPED_CALL(HDC, GetDC, (HWND w), (native), NULL, TRUE, NULL)
-WOW_NATIVE_MAPPED_CALL(HDC, GetWindowDC, (HWND w), (native), NULL, TRUE, NULL)
-WOW_NATIVE_MAPPED_CALL(HDC, GetDCEx, (HWND w, HRGN region, DWORD flags),
-    (native, region, flags), NULL, TRUE, NULL)
 WOW_NATIVE_MAPPED_CALL(HDC, BeginPaint, (HWND w, LPPAINTSTRUCT paint),
     (native, paint), NULL, FALSE, NULL)
 WOW_NATIVE_MAPPED_CALL(BOOL, EndPaint, (HWND w, const PAINTSTRUCT *paint),
     (native, paint), FALSE, FALSE, NULL)
-WOW_NATIVE_MAPPED_CALL(int, SetScrollInfo,
-    (HWND w, int bar, LPCSCROLLINFO info, BOOL redraw),
-    (native, bar, info, redraw), 0, FALSE, NULL)
 WOW_NATIVE_MAPPED_CALL(BOOL, CreateCaret,
     (HWND w, HBITMAP bitmap, int width, int height),
     (native, bitmap, width, height), FALSE, FALSE, NULL)
@@ -1563,8 +1554,6 @@ WOW_NATIVE_CALL_TARGET(BOOL, CallMsgFilterW, (LPMSG message, int code),
 WOW_NATIVE_MAPPED_CALL(int, GetWindowTextLengthA, (HWND w), (native), 0,
     FALSE, NULL)
 WOW_NATIVE_MAPPED_CALL(BOOL, SetWindowTextA, (HWND w, LPCSTR text),
-    (native, text), FALSE, FALSE, NULL)
-WOW_NATIVE_MAPPED_CALL(BOOL, SetWindowTextW, (HWND w, LPCWSTR text),
     (native, text), FALSE, FALSE, NULL)
 /* Native directory calls enter the same HWND and task boundary as other
  * USER calls. The list/combo class handles Win16 directory spelling. */

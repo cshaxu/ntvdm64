@@ -70,9 +70,24 @@ callback contracts supplied by the respective mirror. Original public DLL API
 calls are not converted to callbacks merely to make a dependency counter zero.
 Record their API, actual provider and named-image requirements separately.
 
+### Minimum Windows host
+
+The minimum runtime target for the released host package is Windows 10
+22H2 x64 (build 19045), including its WOW64 environment for x86 components.
+Continue building with the Windows 11 SDK. The build SDK does not set the
+runtime minimum. Guest OS versions and build-machine requirements remain
+separate.
+
+Every required host service must work on this baseline. Prefer a single
+provider available across supported hosts. A newer optional API may be
+used only if its absence preserves the required behavior on the minimum
+host. Raising the minimum requires explicit owner approval.
+
 ### Modern Windows host services
 
-XP defines the observable contract at the MVDM caller. Select the provider
+XP defines the observable contract at the MVDM caller. Apply the
+[minimum host requirement](#minimum-windows-host) to every substitution.
+Select the provider
 for each host operation in this order, including previously admitted C1
 services and WOW controls.
 

@@ -37,7 +37,6 @@ WINGDIAPI int  WINAPI GetTextFaceAliasW(HDC hdc,int c,LPWSTR pwsz);
 HANDLE WINAPI SetObjectOwner( IN HGDIOBJ, IN HANDLE);
 // Mirroring APIs (RTL_MIRRORING)
 #if(WINVER >= 0x0500)
-WINGDIAPI DWORD WINAPI SetLayoutWidth(IN HDC, IN LONG, IN DWORD);
 #endif /* WINVER >= 0x0500 */
 
 #if (_WIN32_WINNT >= 0x0500)
@@ -54,7 +53,6 @@ WINGDIAPI DWORD WINAPI SetLayoutWidth(IN HDC, IN LONG, IN DWORD);
 #define DS_ENABLE_BLT 0
 #endif
 
-#define DS_MAGIC                'DrwS'
 
 #endif
 // Ansi version of CreateColorSpace
@@ -125,7 +123,6 @@ GetHFONT(
 
 BOOL           GdiValidateHandle(HANDLE hObj);
 int            GdiGetCharDimensions(HDC hdc,TEXTMETRICW *lptm,LPINT lpcy);
-DWORD          GdiGetCodePage(HDC hdc);
 
 // Driver-specific pixel format support in GDI
 

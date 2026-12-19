@@ -495,6 +495,16 @@ interpretation, confidence, and follow-up in etc/ or an appropriate history/
 record. A failed or unavailable check is evidence with a limitation; it is
 never a passing result.
 
+### Minimum host evidence
+
+When a change affects host dependencies, record the affected release
+images and check their imports and runtime API use against the
+[minimum Windows host](ARCHITECTURE.md#minimum-windows-host). Reuse
+existing evidence for unchanged layers. Exercise changed behavior and
+any fallback on the minimum host before claiming runtime verification
+there. If that host is unavailable, identify the untested paths and
+report static checks and newer-host results separately.
+
 ### Verification throughput
 
 Use one [six-area review](CODING.md#six-areas-of-code-review) for the

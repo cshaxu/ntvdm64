@@ -123,8 +123,6 @@ Revision History:
 // Most FORMAT_ equates now reside in /nt/private/inc/debugfmt.h.
 //
 
-#define FORMAT_API_STATUS       "%lu"
-#define FORMAT_LPDEBUG_STRING   "%s"
 
 // NetpAssert: continue if Predicate is true; otherwise print debug message
 // (if possible) and hit a breakpoint (if possible).  Do nothing at all if

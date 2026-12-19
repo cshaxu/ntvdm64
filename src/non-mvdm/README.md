@@ -3123,3 +3123,20 @@ enumeration, packing and cleanup. The private net rap.h retains the three
 required entry declarations. Remove the general ds/netapi/rap interpreter
 and its now unused Netlib time helpers. The selected x86 layouts are
 translated by [Compat](../compat/local_rap.c). No remote transport changes.
+
+### T501 S13 production symbol closure
+
+The [residual audit](../../docs/etc/evidence/t501-s13.md) supersedes the
+GetContextHelpId part of OPENNT-HOST-107, GetWindowBorders in
+OPENNT-HOST-091 and the Enum3 restoration in T485 S26 P5. The selected
+dialog creator uses USER32 AdjustWindowRectEx and still assigns help IDs.
+VDMREDIR calls XsNetServerEnum2. The unused Enum3 entry and its extra
+import library are retired together. Keep server registration, rollback
+and message numbering when pruning the unused VDM client wrappers.
+The source set follows the pinned XP subset rule. The audit records the
+removed units, generated selectors and surviving declaration owners.
+
+S13 also narrows callconv.inc, ks386.inc and vdmtib.inc to referenced
+assembly definitions. This supersedes the earlier byte-exact callconv
+entry. The residual audit lists the retired SxS, RTL path, SAM and MSV
+headers and the remaining consumers.

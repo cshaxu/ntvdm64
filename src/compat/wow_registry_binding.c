@@ -273,18 +273,6 @@ LONG WINAPI wow_registry_query_info_key(HKEY key, LPTSTR class_name,
     return status;
 }
 
-LONG WINAPI wow_registry_enum_value(HKEY key, DWORD index, LPSTR value_name,
-    LPDWORD value_name_size, LPDWORD reserved, LPDWORD type, LPBYTE data,
-    LPDWORD data_size)
-{
-    wow_registry_token *lease; HKEY parent=wow_registry_parent_key(key,&lease); LONG status=ERROR_INVALID_STATE;
-    if(!parent)return ERROR_INVALID_HANDLE;
-    __try {
-        status=ntvdm_shadow_reg_enum_value(parent,index,value_name,value_name_size,reserved,type,data,data_size);
-    } __finally { wow_registry_parent_key_release(lease); }
-    return status;
-}
-
 VOID WINAPI wow_registry_binding_shutdown(VOID)
 {
     wow_registry_token **retired;

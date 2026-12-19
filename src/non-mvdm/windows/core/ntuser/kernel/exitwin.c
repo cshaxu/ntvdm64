@@ -11,21 +11,6 @@
 #include "wow_task_order_bindings.h"
 #pragma hdrstop
 
-#define OPTIONMASK (EWX_SHUTDOWN | EWX_REBOOT | EWX_FORCE)
-
-/*
- * Globals local to this file only
- */
-PWINDOWSTATION  gpwinstaLogoff;
-DWORD           gdwLocks;
-DWORD           gdwShutdownFlags;
-HANDLE          gpidEndSession;
-
-#ifdef PRERELEASE
-DWORD gdwllParamCopy, gdwStatusCopy, gdwFlagsCopy;
-BOOL  gfNotifiedCopy;
-#endif // PRERELEASE
-
 #define gpwpiFirstWow (currentProcess->shared->pwpiFirstWow)
 #define PpiCurrent() (currentProcess)
 #define UserAllocPoolWithQuotaZInit(bytes, tag) HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, bytes)

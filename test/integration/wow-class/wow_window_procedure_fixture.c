@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "wow_lifecycle_access.h"
 #include <commctrl.h>
 #include "wow_window_words_binding.h"
 #include "wow_user_private_access.h"
@@ -267,7 +268,7 @@ static void native_callproc_contract(void)
     CHECK(ansi_view != NULL);
     /* Dialog/metadata-only enrollment is not a procedure owner. Its public
      * native procedure must remain visible and replaceable through USER. */
-    CHECK(wow_window_words_attach(hwnd, &words));
+    CHECK(wow_window_words_attach_target(hwnd, &words, NULL, NULL));
     CHECK((WNDPROC)wow_user_get_window_longA(hwnd, GWL_WNDPROC) == ansi_view);
     previous = (WNDPROC)wow_user_set_window_longA(hwnd, GWL_WNDPROC, (LONG)native);
     CHECK(previous == ansi_view);
@@ -286,7 +287,7 @@ static void native_callproc_contract(void)
      * cleanup/dispatch field. Raw CPD is still forbidden at direct dispatch. */
     target.procedure = (DWORD)ansi_view;
     CHECK(wow_window_words_attach_target(hwnd, &words, NULL, &target));
-    CHECK(wow_window_procedure_read(hwnd, &unchanged) && unchanged == (DWORD)ansi_view);
+    CHECK(fixture_window_procedure_read(hwnd, &unchanged) && unchanged == (DWORD)ansi_view);
     CHECK(SendMessageA(hwnd, WM_SETTEXT, 0,
         (LPARAM)"S40 conversion"));
     unchanged = wow_user_set_procedure(hwnd, FALSE, (WOW_WINDOW_PROC_TAG | 0x12340056u), TRUE, &previous_guest);
@@ -482,7 +483,7 @@ int __cdecl main(void)
         CHECK(wow_window_words_attach_target(windows[i], &words, NULL, &target));
         CHECK(SetWindowLongA(windows[i], GWL_WNDPROC, (LONG)saved_entry) != 0);
     }
-    CHECK(wow_window_procedure_read(windows[0], &value) && value == (WOW_WINDOW_PROC_TAG | 0x12340056u));
+    CHECK(fixture_window_procedure_read(windows[0], &value) && value == (WOW_WINDOW_PROC_TAG | 0x12340056u));
     CHECK(GetWindowLongA(windows[0], GWL_WNDPROC) == (LONG)saved_entry);
     CHECK(SetWindowSubclass(windows[0], overlay, 1, 0));
     host_top = GetWindowLongA(windows[0], GWL_WNDPROC);
@@ -520,7 +521,7 @@ int __cdecl main(void)
     dispatch_contract(windows[1]);
     activation_contract(saved_entry,&target);
     for (i = 0; i != 2; ++i) CHECK(DestroyWindow(windows[i]));
-    CHECK(!wow_window_procedure_read(windows[0], &value));
+    CHECK(!fixture_window_procedure_read(windows[0], &value));
     CHECK(wow_user_get_window_longA(windows[0], GWL_WNDPROC) == 0);
     windows[0] = CreateWindowExA(0, "STATIC", "", 0, 0, 0, 16, 16,
         NULL, NULL, GetModuleHandleA(NULL), NULL);
@@ -528,7 +529,7 @@ int __cdecl main(void)
     CHECK(SetWindowLongA(windows[0], GWL_WNDPROC, (LONG)saved_entry) != 0);
     CHECK(CallWindowProcA(saved_entry, windows[0], WM_CREATE, 0, 0) == -1);
     CHECK(GetLastError() == ERROR_NOT_FOUND);
-    CHECK(wow_window_words_attach(windows[0], &words));
+    CHECK(wow_window_words_attach_target(windows[0], &words, NULL, NULL));
     CHECK((DWORD)CallWindowProcA(saved_entry, windows[0], WM_USER, 0, 0) == target.procedure);
     previous = wow_user_set_procedure(windows[0], FALSE, (DWORD)native, FALSE, &previous_guest);
     CHECK(previous == target.procedure && previous_guest);

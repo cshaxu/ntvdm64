@@ -296,7 +296,7 @@ int __cdecl main(void)
     app.lpfnWndProc = DefWindowProcA;
     app.lpszClassName = "BUTTON";
     RtlInitUnicodeString(&app_name, L"BUTTON");
-    app_atom = wow_class_words_register(&classes, &app, &app_name, app_words, NULL);
+    app_atom = wow_class_words_register_target(&classes, &app, &app_name, app_words, NULL, NULL);
     CHECK(app_atom != 0);
     if (app_atom) {
         wow_class_words_binding *shadow = wow_class_words_acquire(&classes,
@@ -318,7 +318,7 @@ int __cdecl main(void)
     app.style = CS_GLOBALCLASS;
     app.lpszClassName = "S2_PUBLIC_CONTROL_STORAGE";
     RtlInitUnicodeString(&app_name, L"S2_PUBLIC_CONTROL_STORAGE");
-    app_atom = wow_class_words_register(&classes, &app, &app_name, app_words, NULL);
+    app_atom = wow_class_words_register_target(&classes, &app, &app_name, app_words, NULL, NULL);
     CHECK(app_atom != 0);
     CHECK(wow_class_words_forget_native(&classes));
     CHECK(classes.pclsPublicList && classes.pclsPublicList->atomClassName == app_atom &&

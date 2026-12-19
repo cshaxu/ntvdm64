@@ -1,4 +1,5 @@
 #include "wow_window_creation_binding.h"
+#include "wow_lifecycle_access.h"
 #include "wow_window_words_binding.h"
 #include "wow_window_access_provider.h"
 #include "../../support/wow_creation_owner_fixture.h"
@@ -99,7 +100,7 @@ static HWND create(unsigned identity)
     request.cx = request.cy = 32; request.style = WS_OVERLAPPEDWINDOW;
     /* Test-case identity is creation data, not the procedure's module. */
     request.lpCreateParams = (LPVOID)(ULONG_PTR)identity;
-    return wow_window_create_boundA(wow_fixture_creation_owner(&context), atom, &request, &words, &target);
+    return fixture_window_create_boundA(wow_fixture_creation_owner(&context), atom, &request, &words, &target);
 }
 static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
     DWORD procedure, PVOID raw_words)
@@ -254,7 +255,7 @@ static void verify_mdi_creation(void)
     request.cx = request.cy = 24;
     request.lpCreateParams = (PVOID)0x12345678;
     words.hMod16 = 6;
-    child = wow_window_create_boundA(wow_fixture_creation_owner(&context), atom, &request, &words, &target);
+    child = fixture_window_create_boundA(wow_fixture_creation_owner(&context), atom, &request, &words, &target);
     CHECK(child != NULL);
     if (child) {
         wow_window_words_binding *borrow = wow_window_words_acquire(child);
@@ -268,7 +269,7 @@ static void verify_mdi_creation(void)
     if (child) { CHECK(GetParent(child) == client); CHECK(DestroyWindow(child)); }
     CopyMemory(&wide, &request, sizeof(wide));
     wide.lpszClass = L"S40_NATIVE_CREATE_BINDING"; wide.lpszName = L"";
-    child = wow_window_create_boundW(wow_fixture_creation_owner(&context), atom, &wide, &words, &target);
+    child = fixture_window_create_boundW(wow_fixture_creation_owner(&context), atom, &wide, &words, &target);
     CHECK(child != NULL);
     if (child) verify_creation_encoding(child, FALSE);
     if (child) { CHECK(GetParent(child) == client); CHECK(DestroyWindow(child)); }
@@ -414,7 +415,7 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
                     instance, (LPVOID)0x12345677, 0x1234030a);
                 CHECK(extra[n] != NULL);
             }
-            CHECK(wow_user_window_project_graph(&window, 1));
+            CHECK(fixture_user_window_project_graph(&window, 1));
             CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count));
             rows = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*rows));
             CHECK(rows != NULL);
@@ -637,7 +638,7 @@ static void verify_dialog_enrollment_target(void)
         0, 0, 16, 16, NULL, NULL, module, NULL);
     CHECK(parent != NULL);
     if (!parent) goto done;
-    attached = wow_window_words_attach(parent, &words);
+    attached = wow_window_words_attach_target(parent, &words, NULL, NULL);
     CHECK(attached);
     if (!attached) goto done;
     child = CreateWindowExA(0, MAKEINTATOM(32770), "", WS_CHILD,
@@ -679,7 +680,7 @@ static void verify_dialog_enrollment_target(void)
         CHECK(runtime->exclusive_held == (BOOL)held);
         CHECK(enrollment.borrow != NULL);
         if (enrollment.borrow) {
-            CHECK(wow_window_procedure_read(child, &procedure));
+            CHECK(fixture_window_procedure_read(child, &procedure));
             fprintf(stderr, "WOW_IMPLICIT_DIALOG_TARGET held=%u initial=%08lx before=%08lx target=%08lx previous=%p unicode=%d\n",
                 held, native_procedure, before, procedure, enrollment.previous_native, unicode_before);
             /* Native implicit creation must not gain an original PDLG
@@ -742,10 +743,10 @@ static void verify_sampled_generation_reuse(void)
     CHECK(wow_user_borrow_window(window) == first);
     first_binding = wow_user_borrow_observed_binding(window);
     related = first_binding;
-    CHECK(first_binding && wow_user_borrow_window_relation(first_binding, 2, &related));
+    CHECK(first_binding && fixture_user_borrow_window_relation(first_binding, 2, &related));
     CHECK(related == NULL); /* Empty child is not a failed lookup. */
     related = first_binding;
-    CHECK(!wow_user_borrow_window_relation(first_binding, 4, &related));
+    CHECK(!fixture_user_borrow_window_relation(first_binding, 4, &related));
     CHECK(related == first_binding); /* Invalid edge leaves output intact. */
     if (!mvdm_softpc_wow_page_domain_retire_handle(LOWORD(window), NULL)) {
         CHECK(FALSE); goto done;
@@ -768,7 +769,7 @@ static void verify_sampled_generation_reuse(void)
     CHECK(wow_window_words_value(wow_user_borrow_observed_binding(window)) == next);
     CHECK(first && first->hMod16 == first_words.module16);
     related = first_binding;
-    CHECK(wow_user_borrow_window_relation(first_binding, 2, &related) && !related);
+    CHECK(fixture_user_borrow_window_relation(first_binding, 2, &related) && !related);
 done:
     if (published)
         CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(window), NULL));
@@ -817,7 +818,7 @@ static void verify_live_cpd_guest_origin(wow_class_client_context *client, DWORD
     collision_target = token;
     creation.hInstance = instance; creation.lpszClass = request.lpszClassName;
     creation.lpszName = ""; creation.style = WS_POPUP; creation.cx = creation.cy = 8;
-    window = wow_window_create_boundA(wow_fixture_creation_owner(&context),
+    window = fixture_window_create_boundA(wow_fixture_creation_owner(&context),
         atom, &creation, &window_words, NULL);
     CHECK(window != NULL);
     if (window) {
@@ -882,7 +883,7 @@ static void verify_class_token_identity(void)
     CHECK(snapshot.procedure==collision_target && snapshot.wow_encoded);
     creation.hInstance=instance;creation.lpszClass=request.lpszClassName;
     creation.lpszName="";creation.style=WS_POPUP;creation.cx=creation.cy=8;
-    window=wow_window_create_boundA(wow_fixture_creation_owner(&context),registered,&creation,&ww,NULL);
+    window=fixture_window_create_boundA(wow_fixture_creation_owner(&context),registered,&creation,&ww,NULL);
     CHECK(window);if(!window)goto done;
     CHECK((DWORD)SendMessageA(window,WM_APP,0,0)==collision_target);
     previous=wow_user_set_procedure(window,FALSE,token,FALSE,&previous_guest);
@@ -909,7 +910,7 @@ done:
     if(source_window){
         verify_live_cpd_guest_origin(&client, token);
         request.lpfnWndProc=(WNDPROC)token;
-        registered=wow_class_client_register(&client,&request,words);
+        registered=fixture_class_client_register(&client,&request,words);
         CHECK(registered);
         if(registered){
             class_binding=wow_class_words_acquire(&context,registered,instance);
