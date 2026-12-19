@@ -41,9 +41,7 @@ set(wow_extra_order
   obj_wow32-dll_wow_default_window_bits_obj
   obj_opennt-user_default-messages_obj
   obj_opennt-user_control-draw_obj
-  obj_opennt-user_control-text-client_obj
   obj_opennt-user_control-text-rtl_obj
-  obj_opennt-user_control-text-extent_obj
   obj_opennt-user_control-client-draw_obj
   obj_opennt-user_cleanup_obj
   obj_opennt-user_class-remove_obj

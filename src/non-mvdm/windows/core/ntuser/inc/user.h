@@ -3238,50 +3238,6 @@ VOID RtlInitLargeUnicodeString(PLARGE_UNICODE_STRING plstr, LPCWSTR psz,
 
 DWORD RtlGetExpWinVer(HANDLE hmod);
 
-/***************************************************************************\
-*
-* International multi-keyboard layout/font support
-*
-\***************************************************************************/
-
-#define DT_CHARSETDRAW  1
-#define DT_GETNEXTWORD  2
-
-typedef void (FAR *LPFNTEXTDRAW)(HDC, int, int, LPWSTR, int, DWORD);
-
-typedef  struct   {
-    RECT     rcFormat;          // Format rectangle.
-    int      cxTabLength;       // Tab length in pixels.
-    int      iXSign;
-    int      iYSign;
-    int      cyLineHeight;      // Height of a line based on DT_EXTERNALLEADING
-    int      cxMaxWidth;        // Width of the format rectangle.
-    int      cxMaxExtent;       // Width of the longest line drawn.
-    int      cxRightMargin;     // Right margin in pixels (with proper sign)
-    LPFNTEXTDRAW  lpfnTextDraw; // pointer to PSTextOut or PSMTextOut based
-                                // on DT_NOPREFIX flag.
-    int      cxOverhang;        // Character overhang.
-    BOOL     bCharsetDll;       // redirect to intl DLL, not textout
-    int      iCharset;          // ANSI charset value
-} DRAWTEXTDATA, *LPDRAWTEXTDATA;
-
-typedef void (*FPLPKPSMTEXTOUT)
-               (HDC, int, int, LPWSTR, int, DWORD);
-
-typedef int  (*FPLPKDRAWTEXTEX)
-               (HDC, int, int, LPCWSTR, int, BOOL, UINT, LPDRAWTEXTDATA, UINT, int);
-
-extern FPLPKPSMTEXTOUT    fpLpkPSMTextOut;
-extern FPLPKDRAWTEXTEX    fpLpkDrawTextEx;
-
-
-// The number of characters in the ellipsis string (string defined in rtl\drawtext.c).
-#define CCHELLIPSIS  3
-
-int DrawTextExWorker(HDC hdc, LPWSTR lpchText, int cchText, LPRECT lprc,
-                     UINT dwDTformat, LPDRAWTEXTPARAMS lpDTparams, int iCharset);
-
-
 typedef struct tagED *PED;
 
 /***************************************************************************\
@@ -3377,7 +3333,6 @@ PVOID FASTCALL HMValidateHandleNoSecure(HANDLE h, BYTE bType);
 ULONG_PTR MapClientNeuterToClientPfn(PCLS pcls, KERNEL_ULONG_PTR dw, BOOL bAnsi);
 ULONG_PTR MapServerToClientPfn(KERNEL_ULONG_PTR dw, BOOL bAnsi);
 
-BOOL IsSysFontAndDefaultMode(HDC hdc);
 
 int GetCharDimensions(HDC hDC, TEXTMETRICW *lpTextMetrics, LPINT lpcy);
 
@@ -3421,9 +3376,7 @@ BOOL _HasCaptionIcon(PWND pwnd);
 PWND GetTopLevelWindow(PWND pwnd);
 
 BOOL _SBGetParms(PWND pwnd, int code, PSBDATA pw, LPSCROLLINFO lpsi);
-BOOL PSMGetTextExtent(HDC hdc, LPCWSTR lpstr, int cch, PSIZE psize);
 
-LONG   GetPrefixCount(LPCWSTR lpstr, int cb, LPWSTR lpstrCopy, int cbCopy);
 PMENU _GetSubMenu(PMENU pMenu, int nPos);
 DWORD _GetMenuDefaultItem(PMENU pMenu, BOOL fByPosition, UINT uFlags);
 UINT _GetMenuState(PMENU pMenu, UINT wID, UINT dwFlags);

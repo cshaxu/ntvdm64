@@ -58,6 +58,11 @@ control_slice(lookup "${dialog}" "PWND _GetDlgItem(" "BOOL WINAPI wow_original_d
 control_slice(setter "${dialog}" "BOOL WINAPI wow_original_dialog_set_pointer(" "${layout_marker}" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-memory-original.c"
   CONTENT "#include \"wow_edit_memory_bindings.h\"\n${memory}" @ONLY)
+set(edit_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/editec.c")
+control_slice(locks "${edit_client}" "PSTR ECLock(" "UINT GetActualNegA(" FALSE)
+control_slice(dbcs "${edit_client}" "LPSTR ECAnsiNext(PED" "WORD DbcsCombine(" FALSE)
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/edit-memory-original.inc"
+  CONTENT "#line ${locks_line} \"${edit_client}\"\n${locks}\n#line ${dbcs_line} \"${edit_client}\"\n${dbcs}" @ONLY)
 control_slice(modal "${dialog}" "INT_PTR DialogBox2(" "void\nRepositionRect(" FALSE)
 control_slice(modal_foreground "${dialog}" "#define IsInForegroundQueue(hwnd)" "/***************************************************************************\\" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-modal-original.c"
@@ -67,25 +72,6 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-lookup-original.c"
   CONTENT "#include \"control-client/precomp.h\"\n${lookup}" @ONLY)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-finalization-layout.c"
   CONTENT "#include \"wow_user_client_view_layout.h\"\n${pointer}${setter}${layout}" @ONLY)
-
-# XP moved PSMTextOut and its default implementation to the client owner.
-control_slice(text_lpk_defaults "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"
-  "FPLPKPSMTEXTOUT fpLpkPSMTextOut" "/*\n * These are the resource call procedure addresses." FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/text-lpk-defaults.c"
-  CONTENT "#include \"control-drawing/precomp.h\"\n#line ${text_lpk_defaults_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c\"\n${text_lpk_defaults}" @ONLY)
-control_slice(mnemonic_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/drawtext.c"
-  "void PSMTextOut(" "" FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/mnemonic-client.c"
-  CONTENT "#include \"${NTVDM_REPO}/test/integration/wow-controls/mnemonic-drawing/precomp.h\"\n#line ${mnemonic_client_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/drawtext.c\"\n${mnemonic_client}" @ONLY)
-
-control_slice(prefix_body "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/drawtext.c"
-  "LONG GetPrefixCount(" "\n/***************************************************************************" FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/text-prefix.c"
-  CONTENT "#include \"control-drawing/precomp.h\"\n#line ${prefix_body_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/drawtext.c\"\n${prefix_body}" @ONLY)
-control_slice(mnemonic_default "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"
-  "FPLPKPSMTEXTOUT fpLpkPSMTextOut" "FPLPKDRAWTEXTEX" FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/mnemonic-default.c"
-  CONTENT "#include \"control-drawing/precomp.h\"\n#line ${mnemonic_default_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c\"\n${mnemonic_default}" @ONLY)
 
 set(class_binding "${NTVDM_REPO}/src/compat/wow_standard_class_bindings.c")
 control_slice(class_atoms "${class_binding}" "BOOL WINAPI wow_standard_classes_copy_client_atoms(" "static BOOL process_control(" FALSE)

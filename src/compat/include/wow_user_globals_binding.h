@@ -24,8 +24,6 @@ typedef BOOL (CALLBACK* INITUSERAPIHOOK)(DWORD dwCmd, void* pvParam);
 BOOL APIENTRY _FreeResource(HANDLE hResData, HINSTANCE hModule);
 LPSTR APIENTRY _LockResource(HANDLE hResData, HINSTANCE hModule);
 BOOL APIENTRY _UnlockResource(HANDLE hResData, HINSTANCE hModule);
-/* XP usercli.h:985-990, original LPK default providers. */
-VOID WINAPI UserLpkPSMTextOut(HDC, int, int, LPWSTR, int, DWORD);
 /* XP clinit.c native default callbacks; definitions retain original signatures. */
 HLOCAL WINAPI DispatchLocalAlloc(UINT, UINT, HANDLE);
 HLOCAL WINAPI DispatchLocalReAlloc(HLOCAL, UINT, UINT, HANDLE, PVOID *);

@@ -25,19 +25,13 @@
 | Exit Criteria | Per-control decisions, interactions and Large. |
 | Similar-Issue Sweep | Edit, Button, ListBox, ComboBox. |
 
-## S11 Progress
-
-[P2 onward](../etc/evidence/t501-s10.md#s11-text-and-controls) continues
-the same controls ledger. P2 reviewed eight C1 files.
+[S11 evidence](../etc/evidence/t501-s10.md#s11-text-and-controls).
 
 ## S10 Closure Record
 
 Owner approved P9-P11 delivery and closure. [S10 evidence](../etc/evidence/t501-s10.md).
-Large t501s10p11c from B passed 42/42 gates and 829 unit runs, including
-both CPU profiles. Both host sets and five manifests verified.
+Large t501s10p11c passed 42 gates and 829 runs.
 C1 170/989, 247 files, 128943 lines, 4087665 bytes. C2 unchanged.
-USER32 owns Button, ComboBox and ListBox. Keep standalone Win16 Edit
-memory and callback semantics.
 
 ## S9 Closure Record
 

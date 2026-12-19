@@ -4,6 +4,7 @@
 #include "wow_dialog_creation_binding.h"
 #include "wow_dialog_api_bindings.h"
 #include "compat/include/wow_hook_native_binding.h"
+int WINAPI wow_user_draw_text_ex(HDC, LPSTR, int, LPRECT, UINT, LPDRAWTEXTPARAMS);
 LONG WINAPI wow_user_get_window_longA(HWND, int);
 LONG WINAPI wow_user_set_window_longA(HWND, int, LONG);
 DWORD WINAPI wow_user_get_class_longA(HWND, int);
@@ -134,6 +135,7 @@ int WINAPI wow_native_EnumPropsA(HWND, PROPENUMPROCA);
 #define SetWindowLongA wow_user_set_window_longA
 #define SetWindowWord wow_native_SetWindowWord
 #define MapDialogRect wow_user_map_dialog_rect
+#define DrawTextExA wow_user_draw_text_ex
 #define DlgDirListA wow_native_DlgDirListA
 #define DlgDirListComboBoxA wow_native_DlgDirListComboBoxA
 #define DlgDirSelectExA wow_native_DlgDirSelectExA

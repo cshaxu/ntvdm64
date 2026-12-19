@@ -95,8 +95,6 @@ HBRUSH ghbrWindowText;
 int    gcxGray;
 int    gcyGray;
 
-FPLPKPSMTEXTOUT fpLpkPSMTextOut       = UserLpkPSMTextOut;
-FPLPKDRAWTEXTEX fpLpkDrawTextEx       = (FPLPKDRAWTEXTEX)NULL;
 
 /*
  * These are the resource call procedure addresses. If WOW is running,

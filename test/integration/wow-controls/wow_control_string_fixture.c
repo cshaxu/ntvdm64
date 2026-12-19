@@ -5,8 +5,6 @@
 #include <stdlib.h>
 #include "wow_edit_native_bindings.h"
 #include "wow_user_client_view_layout.h"
-LONG GetPrefixCount(LPCWSTR, int, LPWSTR, int);
-BOOL WINAPI PSMGetTextExtent(HDC, LPCWSTR, int, PSIZE);
 BOOL RtlMBMessageWParamCharToWCS(DWORD, WPARAM *);
 BOOL RtlWCSMessageWParamCharToMB(DWORD, WPARAM *);
 USHORT WINAPI OpenNtUserThreadCodePage(VOID);
@@ -167,66 +165,6 @@ static void password_transform_boundary(void)
     CHECK(seed != 0);
     RtlRunDecodeUnicodeString(seed, &string);
     CHECK(!memcmp(bytes, plain, sizeof(bytes)));
-}
-static void mnemonic_prefix_contract(void)
-{
-    WCHAR copy[32];
-    LONG result;
-    result = GetPrefixCount(L"&Open && Close", 14, copy, 31);
-    CHECK(LOWORD(result) == 0 && HIWORD(result) == 2);
-    CHECK(!wcscmp(copy, L"Open & Close"));
-    CHECK(GetPrefixCount(L"&Open && Close", 14, NULL, 0) == result);
-    result = GetPrefixCount(L"A&&B", 4, copy, 31);
-    CHECK(LOWORD(result) == 0xffff && HIWORD(result) == 1);
-    CHECK(!wcscmp(copy, L"A&B"));
-    result = GetPrefixCount(L"plain", 5, copy, 31);
-    CHECK(LOWORD(result) == 0xffff && HIWORD(result) == 0);
-    CHECK(!wcscmp(copy, L"plain"));
-    copy[0] = copy[1] = copy[2] = L'!';
-    result = GetPrefixCount(L"abc", 3, copy, 1);
-    CHECK(HIWORD(result) == 0 && copy[0] == L'a');
-    CHECK(copy[1] == 0 && copy[2] == L'!'); /* capacity excludes terminator */
-    copy[0] = copy[1] = L'!';
-    GetPrefixCount(L"abc", 3, copy, 0);
-    CHECK(copy[0] == 0 && copy[1] == L'!');
-    result = GetPrefixCount(L"&", 1, copy, 31);
-    CHECK(LOWORD(result) == 0 && HIWORD(result) == 1 && copy[0] == 0);
-}
-static void mnemonic_extent_contract(void)
-{
-    static const int lengths[] = {0, 1, 254, 255, 256, 1024};
-    WCHAR input[1026], expected[1026];
-    SIZE actual, native;
-    HDC dc = CreateCompatibleDC(NULL);
-    unsigned i, mode;
-    int j, count;
-    CHECK(dc != NULL);
-    if (!dc) return;
-    for (i = 0; i < ARRAYSIZE(lengths); ++i) {
-        for (mode = 0; mode < 3; ++mode) {
-            count = lengths[i];
-            for (j = 0; j < count; ++j) input[j] = expected[j] = L'W';
-            input[count] = expected[count] = 0;
-            if (mode && count) {
-                input[0] = L'&';
-                if (mode == 2 && count > 1) {
-                    input[1] = L'&'; expected[0] = L'&';
-                }
-                expected[count - 1] = 0;
-            }
-            CHECK(GetTextExtentPointW(dc, expected,
-                count - (mode && count ? 1 : 0), &native));
-            CHECK(PSMGetTextExtent(dc, input, count, &actual));
-            CHECK(actual.cx == native.cx && actual.cy == native.cy);
-        }
-    }
-    /* Original wrapper ignores GDI failure; it does not zero SIZE or
-     * synthesize ERROR_INVALID_PARAMETER. Match the real GDI output. */
-    actual.cx = actual.cy = native.cx = native.cy = 99;
-    GetTextExtentPointW(dc, L"x", -1, &native);
-    CHECK(PSMGetTextExtent(dc, L"x", -1, &actual));
-    CHECK(actual.cx == native.cx && actual.cy == native.cy);
-    CHECK(DeleteDC(dc));
 }
 #ifndef WM_SYSTIMER
 #define WM_SYSTIMER 0x0118
@@ -440,8 +378,6 @@ int main(void)
     direct_edit_text_and_cpd();
     layout_codepage_contract();
     message_character_contract();
-    mnemonic_prefix_contract();
-    mnemonic_extent_contract();
     if (!failures) puts("WOW_CONTROL_STRING_OK");
     return failures ? 1 : 0;
 }

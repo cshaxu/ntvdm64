@@ -1,4 +1,5 @@
-#include "wow_edit_state_bindings.h"
+#include "control-client/precomp.h"
+#include "edit-memory-original.inc"
 #include <stdio.h>
 
 /* Supplemental argument-boundary fixture. The real W32 callbacks and guest
@@ -51,6 +52,31 @@ static void exercise_original_macros(void)
     }
     CHECK(CALLWORDBREAKPROC(wow_proc, (LPSTR)text, 3, 6, WB_RIGHT) == 31);
     CHECK(native_word_calls == 1 && wow_word_calls == 1);
+}
+
+static void exercise_dbcs(void)
+{
+    ED edit = {0};
+    edit.hInstance = INSTANCE;
+    edit.hText = MEMORY;
+    edit.fAnsi = edit.fDBCS = TRUE;
+    edit.dbcsCodePage = 932;
+    reject = FALSE;
+    /* Index navigation can cross embedded NULs. A1 leads in CP936 only. */
+    text[2] = 0x81; text[3] = 0x40;
+    text[4] = 0xa1; text[5] = 0x40;
+    CHECK(ECNextIch(&edit, (LPSTR)text, 2) == 4);
+    CHECK(ECPrevIch(&edit, NULL, 4) == 2 && edit.iLockLevel == 0);
+    CHECK(ECPrevIch(&edit, (LPSTR)text, 6) == 5);
+    edit.dbcsCodePage = 936;
+    CHECK(ECPrevIch(&edit, (LPSTR)text, 6) == 4);
+    /* A truncated lead byte keeps XP's backward-step rule. */
+    CHECK(ECPrevIch(&edit, (LPSTR)text, 3) == 1);
+    text[3] = 0x81;
+    CHECK(ECPrevIch(&edit, (LPSTR)text, 4) == 2);
+    edit.fAnsi = FALSE;
+    CHECK(ECPrevIch(&edit, (LPSTR)text, 6) == 5);
+    CHECK(calls == 18);
 }
 
 /* The consumer above expands the original variable-name bindings. Below,
@@ -174,6 +200,7 @@ int __cdecl main(void)
     callbacks.pfnWowEditNextWord = wow_word_break;
     exercise_original_macros();
     CHECK(calls == 16);
+    exercise_dbcs();
     exercise_original_dialog_callbacks();
     printf("WOW_EDIT_ORIGINAL_MEMORY_MACROS failures=%u calls=%u\n", failures, calls);
     return failures ? 3 : 0;

@@ -43,9 +43,7 @@ wow_unit(obj_opennt-user_private-word-setter_obj "${NTVDM_REPO}/src/non-mvdm/win
 wow_unit(obj_wow32-dll_wow_default_window_bits_obj "${NTVDM_REPO}/src/wow32-dll/source/wow_default_window_bits.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT /FI \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h\" /I \"${NTVDM_REPO}/src\" /I \"${NTVDM_REPO}/src/compat/include\" /I \"${NTVDM_REPO}/src/mvdm-host/wow32\" /I \"${NTVDM_REPO}/src/mvdm-host/inc\" /I \"${NTVDM_REPO}/src/mvdm-host/softpc.new/base/inc\" /I \"${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/public/internal/base/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/public/internal/windows/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/public/internal/shell/inc\" ${control_user_flags}")
 wow_unit(obj_opennt-user_default-messages_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/server.c" "${cflags} ${control_user_flags}")
 wow_unit(obj_opennt-user_control-draw_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/draw.c" "/I \"${NTVDM_REPO}/tools/build/wow32/include/control-drawing\" ${cflags} ${control_user_flags} /FIprecomp.h")
-wow_unit(obj_opennt-user_control-text-client_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/drawtext.c" "/I \"${NTVDM_REPO}/tools/build/wow32/include/control-drawing\" ${cflags} ${control_user_flags}")
 wow_unit(obj_opennt-user_control-text-rtl_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/drawtext.c" "/I \"${NTVDM_REPO}/tools/build/wow32/include/control-drawing\" ${cflags} ${control_user_flags} /FIprecomp.h")
-wow_unit(obj_opennt-user_control-text-extent_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/text.c" "/I \"${NTVDM_REPO}/src/compat/include/text-measure\" ${cflags} ${control_user_flags} /FIprecomp.h")
 wow_unit(obj_opennt-user_control-client-draw_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/draw.c" "/I \"${NTVDM_REPO}/tools/build/wow32/include/control-client\" ${cflags} ${control_user_flags} /DWOW_ORIGINAL_EDIT_CLIENT")
 wow_unit(obj_opennt-user_cleanup_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/cleanup.c" "${cflags}")
 wow_unit(obj_opennt-user_class-remove_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/class.c" "${cflags} /DWOW_ORIGINAL_CLASS_REMOVAL /FI \"${NTVDM_REPO}/tools/build/wow32/include/wow_user_client_view_layout.h\"")
@@ -63,7 +61,6 @@ wow_unit(obj_opennt-user_csenda_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntu
 # These USER implementations are internal to WOW32. Suppress SDK exports
 # only for the compile instances that define the corresponding entrypoints.
 foreach(target IN ITEMS obj_opennt-user_csenda_obj obj_opennt-user_clres_obj
-    obj_opennt-user_control-text-client_obj
     obj_opennt-user_control-body-winmgrc_obj)
   target_compile_definitions(${target} PRIVATE WINUSERAPI=)
 endforeach()

@@ -157,11 +157,9 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 #define DispatchClientMessage WINAPI DispatchClientMessage
 #define CreateMenuFromResource WINAPI CreateMenuFromResource
 /* The original USER declarations inherit /Gz in production. */
-#define UserLpkPSMTextOut WINAPI UserLpkPSMTextOut
 #define FreeDDEData WINAPI FreeDDEData
 #include "wow_edit_lookaside_bindings.h"
 #undef FreeDDEData
-#undef UserLpkPSMTextOut
 /* Native HWND observations below use the public host API. */
 #undef GetWindowPlacement
 #undef FreeLookasideEntry

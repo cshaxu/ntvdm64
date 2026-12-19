@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "immutable_binding.h"
+#include "wow_draw_text.h"
 #include <winternl.h>
 #include "wow_edit_call_bindings.h"
 #include "wow_control_state_provider.h"
@@ -112,6 +113,12 @@ VOID WINAPI wow_edit_set_window_state(HWND window, UINT flags)
 VOID WINAPI wow_edit_clear_window_state(HWND window, UINT flags)
 {
     change_window_state(window, flags, FALSE);
+}
+
+int WINAPI wow_user_draw_text_ex(HDC dc, LPSTR text, int count, LPRECT rect,
+    UINT flags, LPDRAWTEXTPARAMS params)
+{
+    return wow_draw_text(wow_edit_client_info()->dwExpWinVer, dc, text, count, rect, flags, params);
 }
 
 const struct wow_task_client_info *WINAPI wow_edit_client_info(void)
