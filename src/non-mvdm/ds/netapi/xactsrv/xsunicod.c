@@ -62,109 +62,6 @@ Return Value:
 
 } // XsDupStrToWStr
 
-
-LPSTR
-XsDupWStrToStr(
-    IN LPWSTR Src
-    )
-
-/*++
-
-Routine Description:
-
-    This routine is a Unicode->ANSI equivalent of the run-time strdup
-    function.
-
-Arguments:
-
-    Src - A pointer to the source string.
-
-Return Value:
-
-    LPSTR - Pointer to the destination string if successful, NULL otherwise.
-        Memory must be freed with NetpMemoryFree.
-
---*/
-
-{
-
-    LPSTR dest = NULL;
-
-    if (( dest = NetpMemoryAllocate( NetpUnicodeToDBCSLen( Src ) + 1 )) == NULL ) {
-        return NULL;
-
-    }
-
-    NetpCopyWStrToStrDBCS( dest, Src );
-    return dest;
-
-} // XsDupWStrToStr
-
-#ifdef UNICODE
-
-
-VOID
-XsCopyTBufToBuf(
-    OUT LPBYTE Dest,
-    IN LPBYTE Src,
-    IN DWORD DestSize
-    )
-
-/*++
-
-Routine Description:
-
-    This routine is a Unicode->ANSI equivalent of the run-time memcpy
-    function.
-
-Arguments:
-
-    Dest - A pointer to the destination buffer.
-
-    Src - A pointer to the source buffer.
-
-    DestSize - The size, in bytes, of the destination buffer.
-
-Return Value:
-
-    none.
-
---*/
-
-{
-    DWORD finalDestSize;
-    NTSTATUS ntStatus;
-    DWORD srcSize;
-
-    if ( (Dest == NULL) || (Src == NULL) || (DestSize == 0) ) {
-
-        return;
-    }
-
-    srcSize = WCSSIZE( (LPWSTR) Src );
-    NetpAssert( srcSize > 0 );
-
-    ntStatus = RtlUnicodeToOemN(
-            (PCHAR) Dest,               // OEM string
-            (ULONG) DestSize,           // max bytes in OEM string
-            (PULONG) & finalDestSize,   // bytes in OEM string
-            (PWSTR) Src,                // UNICODE string
-            (ULONG) srcSize             // bytes in UNICODE string
-            );
-
-    if ( !NT_SUCCESS( ntStatus ) ) {
-        IF_DEBUG(ERRORS) {
-            NetpKdPrint(( PREFIX_XACTSRV
-                "XsCopyTBufToBuf: unexpected return code from "
-                "RtlUnicodeToOemN: " FORMAT_NTSTATUS ".\n",
-                ntStatus ));
-        }
-    }
-
-    return;
-
-} // XsCopyTBufToBuf
-
 
 
 
@@ -225,5 +122,3 @@ Return Value:
     }
 
 } // XsCopyBufToTBuf
-
-#endif // def UNICODE

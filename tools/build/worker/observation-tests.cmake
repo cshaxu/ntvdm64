@@ -174,14 +174,22 @@ worker_link("remote-computer-name-test.exe" "/nologo /OPT:REF /out:$out /map:$ou
 worker_group(redirector-remote-name "remote-computer-name-test.exe")
 
 get_target_property(enum_flags unit_obj_opennt_xactsrv_apisrv_obj COMPILE_FLAGS)
+get_target_property(copy_flags unit_obj_opennt_netlib_copystr_obj COMPILE_FLAGS)
+worker_unit("obj/tests/server-enum/copystr-test.obj"
+  "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/copystr.c"
+  "${copy_flags} /FI\"${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/enum_oem_binding.h\"")
 worker_unit("obj/tests/server-enum/apisrv-test.obj"
   "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apisrv.c"
+  "${enum_flags} /Gy /FI\"${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/server_enum_fixture_binding.h\"")
+worker_unit("obj/tests/server-enum/apiuse-test.obj"
+  "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apiuse.c"
   "${enum_flags} /Gy /FI\"${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/server_enum_fixture_binding.h\"")
 worker_unit("obj/tests/server-enum/enum-test.obj"
   "${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/server_enum_test.c" "${enum_flags} /Gy")
 worker_link("server-enum-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "netapi32.lib kernel32.lib ntdll.lib advapi32.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/tests/server-enum/enum-test.obj" "obj/tests/server-enum/apisrv-test.obj"
+  INPUTS "obj/tests/server-enum/apiuse-test.obj" "obj/tests/server-enum/enum-test.obj"
+    "obj/tests/server-enum/apisrv-test.obj" "obj/tests/server-enum/copystr-test.obj"
     "obj/compat/remote_rap.obj" "obj/compat/remote_browser.obj"
     "original-opennt-xactsrv.lib" "original-opennt-netlib.lib"
     "compat-rtl-status.lib" "common-opennt-compat.lib" "lib-crt-compat.lib")

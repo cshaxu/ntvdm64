@@ -85,7 +85,6 @@ Revision History:
 #include <XsProcsP.h>             // XsTypes.h, XsConst.h and XsUnicod.h
                                   // must precede XsProcsP.h.
 #include <XsDef16.h>
-#include <XsParm16.h>
 
 //
 // !!! Temporary definitions for stubs.

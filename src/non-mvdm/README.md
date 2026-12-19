@@ -2,6 +2,12 @@
 
 ## Current subset
 
+T501 S9 keeps the connected XP network subset. The
+[Redirector ledger](../../docs/etc/evidence/t501-s9.md) supersedes earlier
+NetLib, RAP and XactSrv file lists. The two OEM descriptor initializers
+in copystr.c bind to NTDLL RtlInitAnsiString using its native prototype.
+The unused allocation, MIDL and parameter-number providers are retired.
+
 T501 S8 retires the XP binary classifier and csrutil.c. The system
 classifies resolved images. Local scratch storage belongs to Compat.
 The [Base client review](../../docs/etc/evidence/t501-s8.md) supersedes

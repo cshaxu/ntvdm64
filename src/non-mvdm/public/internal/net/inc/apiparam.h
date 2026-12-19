@@ -481,32 +481,6 @@ typedef struct _XS_NET_MESSAGE_BUFFER_SEND {
     WORD BufLen;
 } XS_NET_MESSAGE_BUFFER_SEND, *PXS_NET_MESSAGE_BUFFER_SEND;
 
-typedef struct _XS_NET_MESSAGE_NAME_ADD {
-    LPSTR MessageName;
-    WORD FwdAction;
-} XS_NET_MESSAGE_NAME_ADD, *PXS_NET_MESSAGE_NAME_ADD;
-
-typedef struct _XS_NET_MESSAGE_NAME_DEL {
-    LPSTR MessageName;
-    WORD FwdAction;
-} XS_NET_MESSAGE_NAME_DEL, *PXS_NET_MESSAGE_NAME_DEL;
-
-typedef struct _XS_NET_MESSAGE_NAME_ENUM {
-    WORD Level;
-    LPBYTE Buffer;
-    WORD BufLen;
-    WORD EntriesRead;
-    WORD TotalAvail;
-} XS_NET_MESSAGE_NAME_ENUM, *PXS_NET_MESSAGE_NAME_ENUM;
-
-typedef struct _XS_NET_MESSAGE_NAME_GET_INFO {
-    LPSTR MessageName;
-    WORD Level;
-    LPBYTE Buffer;
-    WORD BufLen;
-    WORD TotalAvail;
-} XS_NET_MESSAGE_NAME_GET_INFO, *PXS_NET_MESSAGE_NAME_GET_INFO;
-
 //
 // NetBIOS APIs.
 //
@@ -816,13 +790,6 @@ typedef struct _XS_NET_SERVER_ENUM_3 {
     LPSTR FirstNameToReturn;
 } XS_NET_SERVER_ENUM_3, *PXS_NET_SERVER_ENUM_3;
 
-typedef struct _XS_NET_SERVER_GET_INFO {
-    WORD Level;
-    LPBYTE Buffer;
-    WORD BufLen;
-    WORD TotalAvail;
-} XS_NET_SERVER_GET_INFO, *PXS_NET_SERVER_GET_INFO;
-
 typedef struct _XS_NET_SERVER_PASSWORD_SET {
     LPSTR Requestor;
     LPBYTE Authenticator;
@@ -836,13 +803,6 @@ typedef struct _XS_NET_SERVER_REQ_CHALLENGE {
     BYTE Primary[8];
 } XS_NET_SERVER_REQ_CHALLENGE, *PXS_NET_SERVER_REQ_CHALLENGE;
 
-typedef struct _XS_NET_SERVER_SET_INFO {
-    WORD Level;
-    LPBYTE Buffer;
-    WORD BufLen;
-    WORD ParmNum;
-} XS_NET_SERVER_SET_INFO, *PXS_NET_SERVER_SET_INFO;
-
 //
 // Service APIs.
 //
@@ -854,29 +814,6 @@ typedef struct _XS_NET_SERVICE_CONTROL {
     LPBYTE Buffer;
     WORD BufLen;
 } XS_NET_SERVICE_CONTROL, *PXS_NET_SERVICE_CONTROL;
-
-typedef struct _XS_NET_SERVICE_ENUM {
-    WORD Level;
-    LPBYTE Buffer;
-    WORD BufLen;
-    WORD EntriesRead;
-    WORD TotalAvail;
-} XS_NET_SERVICE_ENUM, *PXS_NET_SERVICE_ENUM;
-
-typedef struct _XS_NET_SERVICE_GET_INFO {
-    LPSTR Service;
-    WORD Level;
-    LPBYTE Buffer;
-    WORD BufLen;
-    WORD TotalAvail;
-} XS_NET_SERVICE_GET_INFO, *PXS_NET_SERVICE_GET_INFO;
-
-typedef struct _XS_NET_SERVICE_INSTALL {
-    LPSTR Service;
-    LPBYTE FillSpace;
-    LPBYTE RcvBuffer;
-    BYTE RetBuffer[88];
-} XS_NET_SERVICE_INSTALL, *PXS_NET_SERVICE_INSTALL;
 
 //
 // Session APIs.
@@ -1125,13 +1062,6 @@ typedef struct _XS_NET_WKSTA_GET_INFO {
     WORD BufLen;
     WORD TotalAvail;
 } XS_NET_WKSTA_GET_INFO, *PXS_NET_WKSTA_GET_INFO;
-
-typedef struct _XS_NET_WKSTA_SET_INFO {
-    WORD Level;
-    LPBYTE Buffer;
-    WORD BufLen;
-    WORD ParmNum;
-} XS_NET_WKSTA_SET_INFO, *PXS_NET_WKSTA_SET_INFO;
 
 typedef struct _XS_NET_WKSTA_SET_UID {
     LPSTR UserName;

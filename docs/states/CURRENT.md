@@ -9,20 +9,20 @@
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T501 S9, Ordinary. |
-| Admission And Approval | Owner admitted parallel P1 audit only. |
+| Admission And Approval | Owner approved parallel P2-P6. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
 | Original Owner Request | Reuse Windows, minimize C1 and Compat. |
 | Objective | Separate provider calls from DOS conversion. |
-| Non-goals | No implementation, publication or live network. |
-| Reference Baseline | fb934d3d8. |
+| Non-goals | No live network or guest edits. |
+| Reference Baseline | 9b875a473. |
 | Files And ABI Surface | VDMREDIR, NetLib, RAP and XactSrv. |
 | Applicable Rules | T501 limits and repository rules. |
-| Verification | Source, link maps and documentation gate. |
-| Expected Markers | P1 plan. |
+| Verification | t501s9p6a Large passed. Owner review pending. |
+| Expected Markers | [P1-P6](../etc/evidence/t501-s9.md). |
 | Asset Needs | Existing S8 outputs. |
 | Reporting Requirements | Evidence and both size metrics. |
-| Stop Conditions | Await approval before P2. |
-| Exit Criteria | Per-service plan and tests. |
+| Stop Conditions | Regression or T501 limit. |
+| Exit Criteria | Tests, commit and push. |
 | Similar-Issue Sweep | Indirect users and both CPU profiles. |
 
 ## S8 Closure Record

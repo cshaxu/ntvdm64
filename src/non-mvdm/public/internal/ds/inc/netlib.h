@@ -166,21 +166,6 @@ NetpAdjustPreferedMaximum (
 #define NetpMoveMemory(Dest,Src,Size)                                   \
                 (void) memcpy( (Dest), (Src), (size_t) (Size) )
 
-
-DWORD
-NetpPackString(
-    IN OUT LPWSTR * string,     // pointer by reference: string to be copied.
-    IN LPBYTE dataend,          // pointer to end of fixed size data.
-    IN OUT LPWSTR * laststring  // pointer by reference: top of string data.
-    );
-
-//
-// This routine is like NetpPackString, except that it does not expect the
-// caller to assign the pointer of the source string to the variable in the
-// fixed size structure before the call.  It also takes a string character
-// count parameter instead of calling strlen on String.
-//
-
 BOOL
 NetpCopyStringToBuffer (
     IN LPWSTR String OPTIONAL,
@@ -188,77 +173,6 @@ NetpCopyStringToBuffer (
     IN LPBYTE FixedDataEnd,
     IN OUT LPWSTR *EndOfVariableData,
     OUT LPWSTR *VariableDataPointer
-    );
-
-//
-// This routine is like NetpCopyStringToBuffer except it copies any data
-// (not just strings), it does not put a zero byte at the end of the
-// data, and it allows the alignment of the resultant copied data to be
-// specified.
-//
-
-//
-// Declare a type for the difference between two pointers.
-//
-// This must be at least as long as a ptrdiff_t but we don't want to
-// add a dependency on <stddef.h> here.
-//
-
-typedef DWORD_PTR PTRDIFF_T;
-
-
-//
-// Declare a description of an enumeration buffer.
-//
-
-typedef struct _BUFFER_DESCRIPTOR {
-    LPBYTE Buffer;        // Pointer to the allocated buffer.
-    DWORD AllocSize;      // Current size of the allocated buffer.
-    DWORD AllocIncrement; // Amount to increment size by on each reallocate.
-
-    LPBYTE EndOfVariableData;// Pointer past last avaliable byte of string space
-    LPBYTE FixedDataEnd;  // Pointer past last used byte of fixed data space
-
-} BUFFER_DESCRIPTOR, *PBUFFER_DESCRIPTOR;
-
-//
-// This routine handles all the details of allocating and growing a
-// buffer returned from an enumeration function.  It takes the users
-// prefered maximum size into consideration.
-//
-
-#define NETP_ENUM_GUESS 16384 // Initial guess for enumeration buffer size
-
-NET_API_STATUS
-NetpAllocateEnumBuffer(
-    IN OUT PBUFFER_DESCRIPTOR BufferDescriptor,
-        // Caller must deallocate BD->Buffer using MIDL_user_free.
-
-    IN BOOL IsGet,
-    IN DWORD PrefMaxSize,
-    IN DWORD NeededSize,
-    IN VOID (*RelocationRoutine)( IN DWORD RelocationParameter,
-                                  IN OUT PBUFFER_DESCRIPTOR BufferDescriptor,
-                                  IN PTRDIFF_T Offset ),
-    IN DWORD RelocationParameter
-    );
-
-NET_API_STATUS
-NetpAllocateEnumBufferEx(
-    IN OUT PBUFFER_DESCRIPTOR BufferDescriptor,
-    IN BOOL IsGet,
-    IN DWORD PrefMaxSize,
-    IN DWORD NeededSize,
-    IN VOID (*RelocationRoutine)( IN DWORD RelocationParameter,
-                                  IN OUT PBUFFER_DESCRIPTOR BufferDescriptor,
-                                  IN PTRDIFF_T Offset ),
-    IN DWORD RelocationParameter,
-    IN DWORD IncrementalSize
-    );
-
-BOOL
-NetpIsServiceStarted(
-    IN LPWSTR ServiceName
     );
 
 //
@@ -272,22 +186,9 @@ NetpMemoryAllocate(
     IN DWORD Size
     );
 
-// Free memory at Address (must have been gotten from NetpMemoryAllocate or
-// NetpMemoryReallocate).  (Address may be NULL.)
-
 VOID
 NetpMemoryFree(
     IN LPVOID Address OPTIONAL
-    );
-
-// Reallocate block (now at OldAddress) to NewSize.  OldAddress may be NULL.
-// Contents of block are copied if necessary.  Returns NULL if unable to
-// allocate additional storage.
-
-LPVOID
-NetpMemoryReallocate(
-    IN LPVOID OldAddress OPTIONAL,
-    IN DWORD NewSize
     );
 
 //

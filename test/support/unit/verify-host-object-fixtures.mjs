@@ -645,7 +645,8 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'non-mvdm', target: 'server-enum-unit',
         cases: [one('server-enum-test', [/SERVER_ENUM checks=[1-9]\d* failures=0/], { copy: true, map: [
             mapOwner('XsNetServerEnum2', 'apisrv-test.obj'), mapOwner('XsNetServerEnum3', 'apisrv-test.obj'),
-            mapOwner('XsFillEnumBuffer', 'xssubs.obj')
+            mapOwner('XsNetUseEnum', 'apiuse-test.obj'), mapOwner('XsFillEnumBuffer', 'xssubs.obj'),
+            mapOwner('NetpUnicodeToDBCSLen', 'copystr-test.obj')
         ] })]
     },
     'redirector-lifecycle': {

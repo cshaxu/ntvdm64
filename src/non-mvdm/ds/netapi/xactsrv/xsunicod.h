@@ -27,32 +27,12 @@ Revision History:
 // !!UNICODE!! - Added these type-independent conversion routines.
 // These will probably last only as long as NetpDup isn't written.
 
-//
-// XsDupStrToTstr, XsDupTstrToStr - allocate memory and do a
-//                          NetpCopy. This memory is XACTSRV memory,
-//                          and can be freed with NetpMemoryFree.
-//
-
 LPWSTR
 XsDupStrToWStr(
     IN LPSTR Src
     );
 
-LPSTR
-XsDupWStrToStr(
-    IN LPWSTR Src
-    );
-
-
 #define XsDupStrToTStr( src ) ((LPTSTR)XsDupStrToWStr(( src )))
-#define XsDupTStrToStr( src ) (XsDupWStrToStr((LPWSTR)( src )))
-
-VOID
-XsCopyTBufToBuf(
-    OUT LPBYTE Dest,
-    IN LPBYTE Src,
-    IN DWORD DestSize
-    );
 
 VOID
 XsCopyBufToTBuf(
@@ -83,29 +63,6 @@ XsCopyBufToTBuf(
             status = NERR_NoRoom;                       \
             goto cleanup;                               \
         }                                               \
-    }
-
-//
-// VOID
-// XsConvertUnicodeTextParameter(
-//     OUT LPWSTR OutParam,
-//     IN LPSTR InParam
-// )
-//
-// Convert InParam parameter to Unicode, allocating memory, and return the
-// address in OutParam. Free with NetpMemoryFree.
-//
-
-#define XsConvertUnicodeTextParameter( OutParam, InParam ) \
-    if (( InParam ) == NULL ) {                            \
-        OutParam = NULL;                                   \
-    } else {                                               \
-        OutParam = XsDupStrToWStr( InParam );              \
-        if (( OutParam ) == NULL ) {                       \
-            Header->Status = (WORD)NERR_NoRoom;            \
-            status = NERR_NoRoom;                          \
-            goto cleanup;                                  \
-        }                                                  \
     }
 
 #endif // ndef _XSUNICOD_

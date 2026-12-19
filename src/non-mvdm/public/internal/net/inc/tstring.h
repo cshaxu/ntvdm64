@@ -122,37 +122,4 @@ NetpUnicodeToDBCSLen(
 
 #endif // UNICODE
 
-
-//
-// Define a set of allocate and copy functions.  These all return NULL if
-// unable to allocate memory.  The memory must be freed with NetApiBufferFree.
-//
-
-LPSTR
-NetpAllocStrFromWStr (
-    IN LPWSTR Src
-    );
-
-LPWSTR
-NetpAllocWStrFromStr (
-    IN LPSTR Src
-    );
-
-//
-// As of 03-Aug-1992, people are still arguing over whether there should
-// be an RtlInitOemString.  So I'm inventing NetpInitOemString in the
-// meantime.  --JR
-//
-
-#ifdef _NTDEF_   // POEM_STRING typedef visible?
-
-VOID
-NetpInitOemString(
-    OUT POEM_STRING DestinationString,
-    IN  PCSZ        SourceString
-    );
-
-#endif // _NTDEF_
-
-
 #endif  // _TSTRING_H_INCLUDED

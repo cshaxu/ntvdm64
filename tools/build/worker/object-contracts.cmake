@@ -51,7 +51,7 @@ add_custom_target(softpc-contracts DEPENDS ${softpc_contracts})
 # Link the actual product-selected packstr object, not a copied algorithm.
 worker_unit("obj/tests/netlib-packstr.obj" "${NTVDM_REPO}/test/non-mvdm/ds/netapi/netlib/packstr.c" "/nologo /MT /TC /c")
 worker_link("netlib-packstr.exe" "/nologo /out:$out" "kernel32.lib"
-  INPUTS "obj/tests/netlib-packstr.obj" "obj/opennt-netlib/packstr.obj" "obj/opennt-netlib/midluser.obj")
+  INPUTS "obj/tests/netlib-packstr.obj" "obj/opennt-netlib/packstr.obj")
 worker_group(netlib-packstr "netlib-packstr.exe")
 
 worker_unit("obj/tests/rap-conversion.obj" "${NTVDM_REPO}/test/non-mvdm/ds/netapi/rap/conversion.c"

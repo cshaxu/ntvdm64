@@ -27,47 +27,7 @@ Revision History:
 //
 
 NTSTATUS
-XsNetServerGetInfo (
-    API_HANDLER_PARAMETERS
-    );
-
-NTSTATUS
-XsNetServerSetInfo (
-    API_HANDLER_PARAMETERS
-    );
-
-NTSTATUS
-XsNetMessageNameEnum (
-    API_HANDLER_PARAMETERS
-    );
-
-NTSTATUS
-XsNetMessageNameGetInfo (
-    API_HANDLER_PARAMETERS
-    );
-
-NTSTATUS
-XsNetMessageNameAdd (
-    API_HANDLER_PARAMETERS
-    );
-
-NTSTATUS
-XsNetMessageNameDel (
-    API_HANDLER_PARAMETERS
-    );
-
-NTSTATUS
 XsNetMessageBufferSend (
-    API_HANDLER_PARAMETERS
-    );
-
-NTSTATUS
-XsNetServiceEnum (
-    API_HANDLER_PARAMETERS
-    );
-
-NTSTATUS
-XsNetServiceInstall (
     API_HANDLER_PARAMETERS
     );
 
@@ -78,11 +38,6 @@ XsNetServiceControl (
 
 NTSTATUS
 XsNetWkstaGetInfo (
-    API_HANDLER_PARAMETERS
-    );
-
-NTSTATUS
-XsNetWkstaSetInfo (
     API_HANDLER_PARAMETERS
     );
 
@@ -103,11 +58,6 @@ XsNetUseDel (
 
 NTSTATUS
 XsNetUseGetInfo (
-    API_HANDLER_PARAMETERS
-    );
-
-NTSTATUS
-XsNetServiceGetInfo (
     API_HANDLER_PARAMETERS
     );
 

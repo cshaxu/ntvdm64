@@ -130,53 +130,11 @@ XsCheckBufferSize (
     IN BOOL NativeFormat
     );
 
-//
-// XsDwordParamOutOfRange(
-//     IN DWORD Field,
-//     IN DWORD Min,
-//     IN DWORD Max
-//     )
-//
-// Check if parameter is out of range.
-//
-
-
-#define XsDwordParamOutOfRange( Field, Min, Max )   \
-    (((DWORD)SmbGetUlong( &( Field )) < ( Min )) || \
-     ((DWORD)SmbGetUlong( &( Field )) > ( Max )))
-
 // !!UNICODE!! - Validation on ASCII string - leave as LPSTR
 NET_API_STATUS
 XsValidateShareName(
     IN LPSTR ShareName
 );
-
-NET_API_STATUS
-XsConvertSetInfoBuffer(
-    IN LPBYTE InBuffer,
-    IN WORD BufferLength,
-    IN WORD ParmNum,
-    IN BOOL ConvertStrings,
-    IN BOOL MeaninglessInputPointers,
-    IN LPDESC InStructureDesc,
-    IN LPDESC OutStructureDesc,
-    IN LPDESC InSetInfoDesc,
-    IN LPDESC OutSetInfoDesc,
-    OUT LPBYTE * OutBuffer,
-    OUT LPDWORD OutBufferLength OPTIONAL
-    );
-
-//
-// BOOL
-// XsDigitToBool(
-//     IN BYTE b
-// )
-//
-// Returns false if the supplied digit is '0', true otherwise.
-//
-
-#define XsDigitToBool(b) \
-    (BOOL)((( b ) == '0' ) ? FALSE : TRUE )
 
 VOID
 XsFillEnumBuffer (
@@ -192,28 +150,6 @@ XsFillEnumBuffer (
     OUT LPDWORD EntriesFilled,
     OUT LPDWORD InvalidEntries OPTIONAL
     );
-
-LPBYTE
-XsFindParameters (
-    IN LPTRANSACTION Transaction
-    );
-
-//
-// DWORD
-// XsLevelFromParmNum(
-//     WORD Level,
-//     WORD ParmNum
-//     )
-//
-// Translate an old parmnum to an info level. If parmnum is PARMNUM_ALL,
-// this is just the old level, otherwise it is the old parmnum plus
-// PARMNUM_BASE_INFOLEVEL.
-//
-
-#define XsLevelFromParmNum( Level, ParmNum )                      \
-    ((( ParmNum ) == PARMNUM_ALL ) ? (DWORD)( Level )             \
-                                   : (DWORD)( ParmNum )           \
-                                         + PARMNUM_BASE_INFOLEVEL )
 
 //
 // Maps downlevel service names to nt service names
@@ -331,46 +267,6 @@ extern XS_CONVERT_SERVER_ENUM_BUFFER_FUNCTION XsConvertServerEnumBuffer;
 #define XsSmbGetPointer(SrcAddress) ((LPBYTE)(  ((__int64)SmbGetUlong((LPVOID)SrcAddress)) + (((__int64)SmbGetUlong( ( ((LPBYTE)SrcAddress) + 4 ) ) ) << 32) ))
 #else
 #define XsSmbGetPointer SmbGetUlong
-#endif
-
-
-//++
-//
-// VOID
-// XsSmbPutPointer (
-//     OUT PSMB_ULONG DestAddress,
-//     IN LPVOID Value
-//     )
-//
-// Routine Description:
-//
-//     This macro stores a POINTER value at the possibly misaligned
-//     destination address, avoiding alignment faults.
-//     This also takes into account the fact that 64-bit pointers are 8-bytes
-//
-// Arguments:
-//
-//     DestAddress - where to store ULONG value
-//
-//     Value - ULONG to store.  Value must be a constant or an aligned
-//         field.
-//
-// Return Value:
-//
-//     None.
-//
-//--
-#if defined (_WIN64)
-#define XsSmbPutPointer(DestAddress64,Value)                 \
-              {                                              \
-                    LPDWORD Source = (LPDWORD)(&Value);      \
-                    LPDWORD Dest = (LPDWORD)DestAddress64;   \
-                    SmbPutUlong( Dest, SmbGetUlong(Source) );             \
-                    SmbPutUlong( Dest+1, SmbGetUlong(Source+1) );         \
-              }
-
-#else
-#define XsSmbPutPointer(DEST,VAL) SmbPutUlong(DEST, (ULONG)VAL)
 #endif
 
 #endif // ndef _XSPROCSP_

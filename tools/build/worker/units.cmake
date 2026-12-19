@@ -123,16 +123,14 @@ worker_unit("obj/compat/mvdm_redirector_async.obj" "${NTVDM_REPO}/src/compat/mvd
 worker_unit("obj/compat/rtl_status.obj" "${NTVDM_REPO}/src/compat/rtl_status.c" "${profile_24}")
 worker_unit("obj/kernel-vdm/mvdm_monitor_printer.obj" "${NTVDM_REPO}/src/compat/mvdm_monitor_printer.c" "${profile_23}")
 worker_unit("obj/opennt-netlib/ntstatus.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/ntstatus.c" "${profile_30}")
-worker_unit("obj/opennt-netlib/copystr.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/copystr.c" "${profile_30}")
-worker_unit("obj/opennt-netlib/allocstr.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/allocstr.c" "${profile_31}")
-worker_unit("obj/opennt-netlib/initoem.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/initoem.c" "${profile_30}")
+# The two OEM_STRING initializers use the NTAPI prototype at compile time.
+worker_unit("obj/opennt-netlib/copystr.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/copystr.c" "${profile_30} /DNetpInitOemString=RtlInitAnsiString")
 worker_unit("obj/opennt-netlib/memalloc.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/memalloc.c" "${profile_30}")
 worker_unit("obj/opennt-netlib/time.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/time.c" "${profile_30}")
 worker_unit("obj/opennt-netlib/timezone.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/timezone.c" "${profile_30}")
 worker_unit("obj/opennt-netlib/xlatesvc.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/xlatesvc.c" "${profile_30}")
 worker_unit("obj/opennt-netlib/svcinfo.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/svcinfo.c" "${profile_30}")
 worker_unit("obj/opennt-netlib/packstr.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/packstr.c" "${profile_30}")
-worker_unit("obj/opennt-netlib/midluser.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/midluser.c" "${profile_30}")
 worker_unit("obj/opennt-xactsrv/apiwksta.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apiwksta.c" "${profile_32}")
 worker_unit("obj/opennt-xactsrv/apiuse.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apiuse.c" "${profile_32}")
 worker_unit("obj/opennt-xactsrv/apimsg.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apimsg.c" "${profile_32}")
@@ -145,8 +143,6 @@ worker_unit("obj/opennt-xactsrv/ascii.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi
 worker_unit("obj/opennt-xactsrv/pointer.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/rap/pointer.c" "${profile_32}")
 worker_unit("obj/opennt-xactsrv/convert.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/rap/convert.c" "${profile_32}")
 worker_unit("obj/opennt-xactsrv/xsunicod.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/xsunicod.c" "${profile_32}")
-worker_unit("obj/opennt-xactsrv/auxdata.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/rap/auxdata.c" "${profile_32}")
-worker_unit("obj/opennt-xactsrv/parmnum.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/rap/parmnum.c" "${profile_32}")
 worker_unit("obj/opennt-base-vdm/vdm.obj" "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c" "${profile_30} /DOPENNT_BASE_CLIENT_VDM_ENVIRONMENT")
 worker_unit("obj/opennt-base-client/client.obj" "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c" "${profile_33}")
 worker_archive("opennt-base-client.lib"
@@ -712,9 +708,9 @@ worker_archive("softpc-fixture-bindings.lib"
 worker_archive("vdmredir-dll-bindings.lib"
   "${vdmredir_dll_objects}" "obj/compat/mvdm_redirector_guest_copy.obj" "obj/compat/remote_browser.obj" "obj/compat/remote_rap.obj")
 worker_archive("original-opennt-netlib.lib"
-  "obj/opennt-netlib/ntstatus.obj" "obj/opennt-netlib/copystr.obj" "obj/opennt-netlib/allocstr.obj" "obj/opennt-netlib/initoem.obj" "obj/opennt-netlib/memalloc.obj" "obj/opennt-netlib/time.obj" "obj/opennt-netlib/timezone.obj" "obj/opennt-netlib/xlatesvc.obj" "obj/opennt-netlib/svcinfo.obj" "obj/opennt-netlib/packstr.obj" "obj/opennt-netlib/midluser.obj")
+  "obj/opennt-netlib/ntstatus.obj" "obj/opennt-netlib/copystr.obj" "obj/opennt-netlib/memalloc.obj" "obj/opennt-netlib/time.obj" "obj/opennt-netlib/timezone.obj" "obj/opennt-netlib/xlatesvc.obj" "obj/opennt-netlib/svcinfo.obj" "obj/opennt-netlib/packstr.obj")
 worker_archive("original-opennt-xactsrv.lib"
-  "obj/opennt-xactsrv/apiwksta.obj" "obj/opennt-xactsrv/apiuse.obj" "obj/opennt-xactsrv/apimsg.obj" "obj/opennt-xactsrv/apisvc.obj" "obj/opennt-xactsrv/apisrv.obj" "obj/opennt-xactsrv/xssubs.obj" "obj/opennt-xactsrv/strucsiz.obj" "obj/opennt-xactsrv/examine.obj" "obj/opennt-xactsrv/ascii.obj" "obj/opennt-xactsrv/pointer.obj" "obj/opennt-xactsrv/convert.obj" "obj/opennt-xactsrv/xsunicod.obj" "obj/opennt-xactsrv/auxdata.obj" "obj/opennt-xactsrv/parmnum.obj")
+  "obj/opennt-xactsrv/apiwksta.obj" "obj/opennt-xactsrv/apiuse.obj" "obj/opennt-xactsrv/apimsg.obj" "obj/opennt-xactsrv/apisvc.obj" "obj/opennt-xactsrv/apisrv.obj" "obj/opennt-xactsrv/xssubs.obj" "obj/opennt-xactsrv/strucsiz.obj" "obj/opennt-xactsrv/examine.obj" "obj/opennt-xactsrv/ascii.obj" "obj/opennt-xactsrv/pointer.obj" "obj/opennt-xactsrv/convert.obj" "obj/opennt-xactsrv/xsunicod.obj")
 worker_archive("original-opennt-base-vdm.lib"
   "obj/opennt-base-vdm/vdm.obj")
 worker_archive("compat-rtl-status.lib"

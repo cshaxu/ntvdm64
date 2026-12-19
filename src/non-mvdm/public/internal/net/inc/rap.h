@@ -150,12 +150,6 @@ typedef enum _RAP_CONVERSION_MODE {
 
 #define NO_POINTER_IN_STRUCTURE 0xFFFFFFFF
 
-//
-// The value returned by RapAuxDataCount when there is no
-// auxiliary data. This will be indicated by the lack of an auxiliary
-// data count character in the descriptor string.
-//
-
 #define NO_AUX_DATA 0xFFFFFFFF
 
 //
@@ -173,21 +167,6 @@ DWORD
 RapAsciiToDecimal (
    IN OUT LPDESC *Number
    );
-
-DWORD
-RapAuxDataCountOffset (
-    IN LPDESC Descriptor,
-    IN RAP_TRANSMISSION_MODE TransmissionMode,
-    IN BOOL Native
-    );
-
-DWORD
-RapAuxDataCount (
-    IN LPBYTE Buffer,
-    IN LPDESC Descriptor,
-    IN RAP_TRANSMISSION_MODE TransmissionMode,
-    IN BOOL Native
-    );
 
 // RapCharSize(native): return character size (in bytes) for characters of a
 // given format.
@@ -295,14 +274,6 @@ RapIsValidDescriptorSmb (
 DWORD
 RapLastPointerOffset (
     IN LPDESC Descriptor,
-    IN RAP_TRANSMISSION_MODE TransmissionMode,
-    IN BOOL Native
-    );
-
-LPDESC
-RapParmNumDescriptor(
-    IN LPDESC Descriptor,
-    IN DWORD ParmNum,
     IN RAP_TRANSMISSION_MODE TransmissionMode,
     IN BOOL Native
     );

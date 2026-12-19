@@ -68,11 +68,4 @@ NetpLocalTimeZoneOffset(
     VOID
     );
 
-
-NET_API_STATUS
-NetpSystemTimeToGmtTime(
-    IN LPSYSTEMTIME TimeStructure,
-    OUT LPDWORD GmtTime         // seconds since 1970 (GMT).
-    );
-
 #endif // _TIMELIB_
