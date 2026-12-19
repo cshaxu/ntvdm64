@@ -3,7 +3,7 @@
 Closed after S6 on main. No successor admitted. The [original proposal](m0-t500-proposal-host-addon-guest-coupling-001.md)
 led to the [dependency decisions](../etc/evidence/t500-audit.md) and
 [build and lookup inventory](../etc/evidence/t500-inventory.json).
-The [whole-system review](../proposals/proposal-whole-system-architecture-performance-001.md)
+The [whole-system review](../history/m0-t507-closure.md#historical-plan)
 can reuse these boundaries after checking for new producers and selection changes.
 
 ## Results

@@ -4,7 +4,7 @@ The [admitted proposal](../../history/m0-t500-proposal-host-addon-guest-coupling
 sets scope and acceptance. Only [Current](../../states/CURRENT.md) activates
 a stage. Main owns integration. Reuse matching evidence from
 [T499](../../history/m0-t499-closure.md). Supply the final dependency map to
-the [whole-system review](../../proposals/proposal-whole-system-architecture-performance-001.md).
+the [whole-system review](../../history/m0-t507-closure.md#historical-plan).
 
 [S14 B2 delivery](../../history/m0-t500-s14-closure.md) supersedes the S13 transport.
 [S15](../../history/m0-t500-s15-closure.md) removes the parallel payload registry

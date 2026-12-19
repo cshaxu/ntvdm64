@@ -1,6 +1,6 @@
 # T507 whole-system acceptance
 
-[Scope](../../proposals/proposal-whole-system-architecture-performance-001.md)
+[Scope](../../history/m0-t507-closure.md#historical-plan)
 and [layer evidence](t506-layers.md). Stage 1 starts from 6a0fe9f7f.
 The columns below count tracked files / text lines / bytes by owner, including
 documentation, assets and generated inputs when tracked. Use archive bytes

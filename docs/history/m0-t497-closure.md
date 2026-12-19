@@ -4,7 +4,7 @@ The owner closed T497 on 2026-12-15 after the component and horizontal
 passes. [Original plan](m0-t497-proposal-code-architecture-performance-001.md).
 The third group was not executed. All three proposed stages, shared test
 ownership, measurement and final acceptance moved to the independent
-[whole-system candidate](../proposals/proposal-whole-system-architecture-performance-001.md)
+[whole-system candidate](../history/m0-t507-closure.md#historical-plan)
 at the tail of the [queue](../states/QUEUE.md). No task number is reserved.
 
 ## Delivery

@@ -13,8 +13,7 @@ turn static audit closure into product/runtime completion. Every candidate
 proposal applies that rule before adding a mirror difference or adapter. The
 active-packet transition does not change any candidate's proposed scope.
 
-| Remaining stable order | Candidate implementation package | Proposal |
-| --- | --- | --- |
+No remaining candidates. See [Current](CURRENT.md) for the latest closure.
 
 ## Historical dispositions
 

@@ -6,7 +6,7 @@ the active scope. This historical plan is superseded by the
 [T497 closure](m0-t497-closure.md). Only groups one and two were delivered.
 Group three and its original stage labels below are historical planning
 references. Its unexecuted scope moved to the
-[queued proposal](../proposals/proposal-whole-system-architecture-performance-001.md).
+[queued proposal](../history/m0-t507-closure.md#historical-plan).
 
 ## Execution order
 

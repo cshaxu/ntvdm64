@@ -2,7 +2,7 @@
 
 Closed as T500 on main. See [Current](../states/CURRENT.md) and
 the [six-stage sequence](../etc/operations/t500-host-coupling.md).
-This review precedes the [whole-system review](../proposals/proposal-whole-system-architecture-performance-001.md).
+This review precedes the [whole-system review](../history/m0-t507-closure.md#historical-plan).
 Pass its findings to that review for reuse where the inputs still match.
 
 ## Objective

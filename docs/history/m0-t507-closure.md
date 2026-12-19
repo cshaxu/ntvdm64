@@ -1,10 +1,19 @@
-# Whole-system architecture and performance optimization
+# M0 T507 closure
 
-Queued by owner direction on 2026-12-15. No task or stage is active.
-Only [Current](../states/CURRENT.md) can admit this candidate.
+[Results and decisions](../etc/evidence/t507-system.md), 13c76d1ab, Large t507s3a.
+Package E2EEFB09-95F8-4982-8A37-F03968ABC19A. Reviewed whole workflows, including latency and resource lifetimes.
+
+## S1 Closure Record
+
+900de5a1b, 250dee311, 13c76d1ab. No production change accepted.
+
+## Historical plan
+
+
+Original proposal dated 2026-12-15, completed across all three stages in S1.
 This package carries forward the complete third group of the
 [archived plan](../history/m0-t497-proposal-code-architecture-performance-001.md#execution-order).
-The three rows below are a proposed order, without assigned identifiers.
+Rows are in execution order.
 
 Start from the [T497 handoff](../history/m0-t497-closure.md).
 Compare the original baseline recorded in the [component review](../history/m0-t497-s21-closure.md),
@@ -14,7 +23,7 @@ Map every eligible tracked src and test file, including shared test infrastructu
 to one owner. Recheck cross-component contracts and unresolved test timing,
 fixture contention and benchmark regressions. Preserve earlier failures.
 
-## Proposed order
+### Proposed order
 
 | Stage | End-to-end review and acceptance |
 |---|---|
@@ -22,7 +31,7 @@ fixture contention and benchmark regressions. Preserve earlier failures.
 | 2 | Trace the console round trip below, then graphics, audio, file I/O and WOW. Separate CPU cost, scheduling, copies and presentation. Optimize workloads, observers and real bottlenecks. |
 | 3 | Reconcile the complete dependency graph, shared test infrastructure and remaining candidates. Compare final behavior and cost with the original and per-stage baselines. Run final Large delivery and record limitations. |
 
-## Requirements for every stage
+### Requirements for every stage
 
 - Inventory the source and tests selected by the real build. Include tests
   outside matching directories. Map each production change to its unit and
@@ -43,7 +52,7 @@ fixture contention and benchmark regressions. Preserve earlier failures.
 Use the delivery rules in force at admission. The T497-only checkpoint
 exception does not transfer automatically. Run Full at each stage closure.
 
-## Self-review and reporting
+### Self-review and reporting
 
 Before delivery, review the final code against its baseline, real callers
 and ownership contracts. Report counts and effects for each category at
@@ -62,7 +71,7 @@ both batch and component level. Keep production and tests separate.
   image size, regressions and unmeasured effects. Count overlapping categories
   separately without adding them into a single score.
 
-## Measurement method and console workload
+### Measurement method and console workload
 
 1. Locate the actual NTCON, NTVDM and NTVWM build inputs. Trace a single
    input, a burst and the resulting display update. Start at console_channel.c,
@@ -91,7 +100,7 @@ both batch and component level. Keep production and tests separate.
    Reject added complexity without demonstrated benefit. Keep structural
    simplification and measured speedups distinct.
 
-## Boundaries
+### Boundaries
 
 Exclude src/mvdm-guest, src/mvdm-host, src/mvdm-templates,
 src/non-mvdm, src/addon, src/lib-nxvm and corresponding mirror, addon
