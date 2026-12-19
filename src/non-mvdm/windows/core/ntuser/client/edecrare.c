@@ -471,7 +471,6 @@ void ECNcDestroyHandler(
      */
     NtUserSetWindowFNID(HWq(pwnd), FNID_CLEANEDUP_BIT);
 
-
 }
 
 /***************************************************************************\

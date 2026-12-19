@@ -291,14 +291,6 @@ TryNextOne:
     return pwndRoot;
 }
 
-/***************************************************************************\
-* _GetNextDlgTabItem
-*
-* History:
-* 19-Feb-1991 JimA      Added access check
-\***************************************************************************/
-
-
 PWND _GetNextDlgTabItem(
     PWND pwndDlg,
     PWND pwnd,

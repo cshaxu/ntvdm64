@@ -3662,8 +3662,6 @@ int ECGetDBCSVector(PED ped, HDC hdc, BYTE CharSet)
     //     character set in hDC, so it will break anyway.
     //  b) ANSI applications are only supported on their native system locales:
     //     GetACPCharSet() is expected to return a FE code page.
-    //  c) ANSI Edit control requires a DBCS code page, which cannot be
-    //     initialized without a FE code page.
     //
     if (!ped->fAnsi) {
         FONTSIGNATURE fontSig;

@@ -2567,7 +2567,6 @@ GLOBAL VOID KbdResume(VOID)
 #endif	/* NTVDM */
 
 
-#line 3080
 #ifndef NTVDM
 #error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif

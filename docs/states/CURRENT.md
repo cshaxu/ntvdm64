@@ -25,6 +25,8 @@
 | Exit Criteria | Reconciled inventory, minimized justified changes, regressions passed. |
 | Similar-Issue Sweep | ABI headers, generated inputs, WOW, device and adjacent adapter ownership. |
 
+[T504 evidence](../etc/evidence/t504-mirror.md).
+
 ## T503 Closure Record
 
 [Closure](../history/m0-t503-closure.md).

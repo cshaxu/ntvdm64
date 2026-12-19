@@ -425,10 +425,7 @@ NTSTATUS zzzInitTask(
          * If we're journalling, all apps are sharing a queue, so we wouldn't
          * want to interrupt that - so only cause queue recalculation
          * if we aren't journalling.
-         * ptdb may be freed by DestroyTask during a callback, so defer WinEvent
-         * notifications until we don't need ptdb any more.
          */
-
         if (!FJOURNALRECORD() && !FJOURNALPLAYBACK())
             zzzReattachThreads(FALSE);
 
@@ -454,8 +451,6 @@ NTSTATUS zzzInitTask(
         ptdb->TDB_Flags = 0;
 
         InsertTask(ppi, ptdb);
-
-
 
         /*
          * Force this new task to be the active task (WOW will ensure the

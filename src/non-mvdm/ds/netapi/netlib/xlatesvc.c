@@ -43,7 +43,7 @@ Revision History:
 
 #include <lmsname.h>    // SERVICE_ and SERVICE_LM20_ equates.
 #include <lmsvc.h>      // LPSERVER_INFO_2, etc.
-#include <netlib.h>     // My prototypes.
+#include <netlib.h>     // My prototypes, NetpIsServiceLevelValid().
 #include <tstr.h>       // TCHAR_EOS.
 #include <winerror.h>   // NO_ERROR and ERROR_ equates.
 
