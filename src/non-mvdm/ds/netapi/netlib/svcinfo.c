@@ -43,12 +43,9 @@ Revision History:
 
 // These may be included in any order:
 
-#include <debuglib.h>           // IF_DEBUG().
 #include <lmerr.h>              // ERROR_ and NERR_ equates.
 #include <lmsvc.h>              // SERVICE_INFO_2, etc.
 #include <netlib.h>             // NetpSetOptionalArg().
-#include <netdebug.h>           // NetpKdPrint(()).
-#include <prefix.h>     // PREFIX_ equates.
 #include <remdef.h>             // REM16_, REM32_, REMSmb_ equates.
 #include <strucinf.h>           // My prototype.
 
@@ -146,7 +143,6 @@ NetpServiceStructureInfo (
             LocalDataDesc16,
             Both,   // transmission mode
             FALSE);  // not native
-        NetpAssert( NonnativeFixedSize > 0 );
         SetSizes( NonnativeFixedSize, 0 );
     }
 
@@ -154,23 +150,6 @@ NetpServiceStructureInfo (
     NetpSetOptionalArg( DataDesc32, LocalDataDesc32 );
     NetpSetOptionalArg( DataDescSmb, LocalDataDescSmb );
 
-    IF_DEBUG(STRUCINF) {
-        if (DataDesc16) {
-            NetpKdPrint(( PREFIX_NETLIB
-                    "NetpServiceStructureInfo: desc 16 is "
-                    FORMAT_LPDESC ".\n", *DataDesc16 ));
-        }
-        if (DataDesc32) {
-            NetpKdPrint(( PREFIX_NETLIB
-                    "NetpServiceStructureInfo: desc 32 is "
-                    FORMAT_LPDESC ".\n", *DataDesc32 ));
-        }
-        if (DataDescSmb) {
-            NetpKdPrint(( PREFIX_NETLIB
-                    "NetpServiceStructureInfo: desc Smb is "
-                    FORMAT_LPDESC ".\n", *DataDescSmb ));
-        }
-    }
 
     return (NERR_Success);
 

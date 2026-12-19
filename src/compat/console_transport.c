@@ -63,11 +63,6 @@ DWORD ntcon_worker_prepend_keys_tagged(ntcon_worker_client *client,const INPUT_R
     if(!error && reply->state.count>count)error=ntcon_worker_client_fail(client,ERROR_INVALID_DATA);
     return error;
 }
-DWORD ntcon_worker_prepend_keys(ntcon_worker_client *client,const INPUT_RECORD *records,
-    DWORD count,console_io_reply *reply)
-{
-    return ntcon_worker_prepend_keys_tagged(client,records,NULL,count,reply);
-}
 
 static DWORD transfer(ntcon_worker_client *client,BOOL write,void *buffer,DWORD bytes)
 {

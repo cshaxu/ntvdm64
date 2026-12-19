@@ -171,7 +171,7 @@ static BOOL refresh_graph(HWND callback_window, const HWND *payload, ULONG paylo
     return result;
 }
 
-static BOOL refresh_graph_owned(HWND callback_window, const HWND *payload,
+BOOL WINAPI wow_user_window_refresh_payload(HWND callback_window, const HWND *payload,
     ULONG count)
 {
     wow_user_runtime_thread *binding = wow_user_runtime_current();
@@ -196,14 +196,9 @@ static BOOL refresh_graph_owned(HWND callback_window, const HWND *payload,
 
 BOOL WINAPI wow_user_window_refresh_graph(HWND callback_window)
 {
-    return refresh_graph_owned(callback_window, NULL, 0);
+    return wow_user_window_refresh_payload(callback_window, NULL, 0);
 }
 
-BOOL WINAPI wow_user_window_refresh_payload(HWND callback_window,
-    const HWND *payload, ULONG count)
-{
-    return refresh_graph_owned(callback_window, payload, count);
-}
 
 typedef mvdm_softpc_wow_window_observation window_observation;
 

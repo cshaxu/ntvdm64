@@ -354,7 +354,7 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
     SetLastError(0x7654);
     CHECK(wow_window_client_refresh(window));
     CHECK(GetLastError() == 0x7654);
-    CHECK(!wow_window_client_capture_name(NULL, &unchanged, &length, &capacity));
+    CHECK(!wow_window_client_capture_name_buffer(NULL, NULL, 0, &unchanged, &length, &capacity));
     CHECK(!unchanged && length == 17 && capacity == 23);
 #ifndef WOW_NAME_BASELINE
     {

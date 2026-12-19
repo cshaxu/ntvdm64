@@ -1,16 +1,13 @@
 #include "wow_bitmap_bindings.h"
+#include "immutable_binding.h"
 
 __declspec(thread) wow_bitmap_context *wow_bitmap_current;
 static wow_bitmap_load_provider load_bitmap;
 
 BOOL WINAPI wow_bitmap_bind_provider(wow_bitmap_load_provider provider)
 {
-    if (!provider || (load_bitmap && load_bitmap != provider)) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
-    }
-    load_bitmap = provider;
-    return TRUE;
+    return compat_bind_once_with_conflict((PVOID volatile *)&load_bitmap,
+        (PVOID)provider, ERROR_INVALID_PARAMETER);
 }
 
 BOOL WINAPI wow_bitmap_bindings_enter(wow_bitmap_context *context)

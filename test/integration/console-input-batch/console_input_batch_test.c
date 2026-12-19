@@ -45,15 +45,12 @@ static BOOL batch_prepend_tagged(HANDLE h,PINPUT_RECORD records,const uint64_t *
     if(receipts)memcpy(returned_receipts,receipts,count*sizeof(*receipts));
     returned_count=count;returned_tagged=receipts!=NULL;*written=count;return TRUE;
 }
-static BOOL batch_prepend(HANDLE h,PINPUT_RECORD records,DWORD count,LPDWORD written)
-{ return batch_prepend_tagged(h,records,NULL,count,written); }
 #undef ReadConsoleInputW
 #undef PeekConsoleInputW
 #define ReadConsoleInputW batch_read
 #define PeekConsoleInputW batch_peek
 #define ntvdm_console_read_input_tagged batch_read_tagged
 #define ntvdm_console_prepend_keys_tagged batch_prepend_tagged
-#define ntvdm_console_prepend_keys batch_prepend
 #define mvdm_softpc_mouse_capacity batch_mouse_capacity
 #include "../../../src/compat/console_compat.c"
 #include "../../../src/compat/console_legacy.c"

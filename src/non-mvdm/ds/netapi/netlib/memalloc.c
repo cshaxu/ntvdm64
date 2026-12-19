@@ -59,10 +59,7 @@ Revision History:
 // These may be included in any order:
 
 #include <align.h>      // ROUND_UP_POINTER(), ALIGN_WORST.
-#include <debuglib.h>   // IF_DEBUG().
-#include <netdebug.h>   // NetpAssert(), NetpKdPrint(()), FORMAT_ equates.
 #include <netlib.h>     // My prototypes, NetpMoveMemory().
-#include <prefix.h>     // PREFIX_ equates.
 
 
 // Define memory alloc/realloc flags.  We are NOT using movable or zeroed
@@ -106,7 +103,6 @@ Return Value:
         NewAddress = (LPVOID) hMem;
     }
 
-    NetpAssert( ROUND_UP_POINTER( NewAddress, ALIGN_WORST) == NewAddress);
     return (NewAddress);
 
 } // NetpMemoryAllocate
@@ -136,12 +132,10 @@ Return Value:
 --*/
 
 {
-    NetpAssert( ROUND_UP_POINTER( Address, ALIGN_WORST) == Address);
 
     if (Address == NULL) {
         return;
     }
     if (LocalFree(Address) != NULL) {
-        NetpAssert(FALSE);
     }
 } // NetpMemoryFree

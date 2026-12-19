@@ -1,4 +1,5 @@
 #include "wow_edit_native_bindings.h"
+#include "immutable_binding.h"
 #include <imm.h>
 #include "wow_native_text_descriptor.h"
 
@@ -6,12 +7,8 @@ static wow_text_capture_provider text_capture;
 
 BOOL WINAPI wow_native_text_bind(wow_text_capture_provider capture)
 {
-    if (!capture || (text_capture && text_capture != capture)) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
-    }
-    text_capture = capture;
-    return TRUE;
+    return compat_bind_once_with_conflict((PVOID volatile *)&text_capture,
+        (PVOID)capture, ERROR_INVALID_PARAMETER);
 }
 
 void WINAPI wow_native_text_capture(wow_native_text_descriptor *target,

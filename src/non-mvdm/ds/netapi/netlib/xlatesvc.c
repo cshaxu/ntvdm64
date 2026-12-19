@@ -41,13 +41,10 @@ Revision History:
 
 // These may be included in any order:
 
-#include <debuglib.h>   // IF_DEBUG().
 #include <lmapibuf.h>   // NetApiBufferAllocate(), etc.
 #include <lmsname.h>    // SERVICE_ and SERVICE_LM20_ equates.
 #include <lmsvc.h>      // LPSERVER_INFO_2, etc.
-#include <netdebug.h>   // NetpKdPrint(()), FORMAT_ equates.
 #include <netlib.h>     // My prototypes, NetpIsServiceLevelValid().
-#include <prefix.h>     // PREFIX_ equates.
 #include <strucinf.h>   // NetpServiceStructureInfo().
 #include <tstr.h>       // TCHAR_EOS.
 #include <winerror.h>   // NO_ERROR and ERROR_ equates.
@@ -99,8 +96,6 @@ NetpTranslateNamesInServiceArray(
             & MaxSize,    // max entry size in bytes
             & FixedSize,  // need fixed entry size (in bytes)
             NULL );       // don't need StringSize
-    NetpAssert( ApiStatus == NO_ERROR );  // already checked Level.
-    NetpAssert( (FixedSize > 0) && (MaxSize > 0) );
 
     //
     // Allocate the new array.
@@ -111,7 +106,6 @@ NetpTranslateNamesInServiceArray(
     if (ApiStatus != NO_ERROR) {
         return (ApiStatus);
     }
-    NetpAssert( NewArrayBase != NULL );
 
     //
     // Set up things for the usual string copy scenario.
@@ -123,7 +117,6 @@ NetpTranslateNamesInServiceArray(
 
 #define COPY_OPTIONAL_STRING( OutField, InString ) \
     { \
-        NetpAssert( NewStruct != NULL); \
         if ( (InString) == NULL ) { \
             NewStruct->OutField = NULL; \
         } else { \
@@ -134,15 +127,12 @@ NetpTranslateNamesInServiceArray(
 #define COPY_REQUIRED_STRING( OutField, InString ) \
     { \
         BOOL CopyOK; \
-        NetpAssert( NewStruct != NULL); \
-        NetpAssert( InString != NULL); \
         CopyOK = NetpCopyStringToBuffer ( \
             InString, \
             STRLEN(InString), \
             NewFixedEnd, \
             & NewStringTop, \
             & NewStruct->OutField); \
-        NetpAssert(CopyOK); \
     }
 
     //
@@ -168,9 +158,7 @@ NetpTranslateNamesInServiceArray(
         if (ApiStatus != NO_ERROR) {
             goto Cleanup;
         }
-        NetpAssert( NewName != NULL );
         COPY_REQUIRED_STRING( svci2_name, NewName );
-        NetpAssert( (NewStruct->svci2_name) != NULL );
 
         if (Level > 0) {
             NewStruct->svci2_status = OldStruct->svci2_status;
@@ -207,7 +195,6 @@ Cleanup:
         if (NewArrayBase != NULL) {
             (VOID) NetApiBufferFree( NewArrayBase );
         }
-        NetpAssert( (*FinalArrayBase) == NULL );
     } else {
         *FinalArrayBase = NewArrayBase;
     }
@@ -346,11 +333,6 @@ Return Value:
 
 Done:
 
-    IF_DEBUG( XLATESVC ) {
-        NetpKdPrint(( PREFIX_NETLIB "NetpTranslateServiceName: "
-                " translated " FORMAT_LPTSTR " to " FORMAT_LPTSTR ".\n",
-                GivenServiceName, *TranslatedName ));
-    }
 
     return (NO_ERROR);
 

@@ -6,7 +6,7 @@
 #include "wow_edit_native_bindings.h"
 #include "wow_control_brushes.h"
 #include "wow_edit_lookaside_provider.h"
-#include "wow_user_registered_callbacks.h"
+#include "wow_registration_provider.h"
 #include "wow_user_task_lifecycle.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_task_profile_bindings.h"
@@ -135,7 +135,7 @@ static LRESULT edit_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
         SetLastError(ERROR_INVALID_STATE);
         return 0;
     }
-    if (!wow_user_edit_callbacks_ready() ||
+    if (!wow_registration_provider_current()->edit_callbacks_ready() ||
             !wow_edit_lookaside_ready() || !wow_edit_drawing_ready() ||
             !wow_default_messages_ready()) return 0;
     /* Final destruction reads no system metrics. Never make release of an
@@ -184,7 +184,7 @@ static LRESULT edit_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
             wow_edit_current = &context;
         }
         SetLastError(entry_error);
-        if (finalize) result = wow_control_finalize_window(window);
+        if (finalize) result = wow_control_original_provider()->finalize(window);
         else if (wow_window_client_ensure_state(window)) {
             if (wow_window_client_prepare_graph(window) &&
                     wow_user_borrow_set_callback(window)) {

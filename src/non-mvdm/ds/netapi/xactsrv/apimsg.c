@@ -65,12 +65,6 @@ Return Value:
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
-    IF_DEBUG(MESSAGE) {
-        NetpKdPrint(( "XsNetMessageBufferSend: header at %lx, params at %lx, "
-                      "recipient %s\n",
-                      Header, parameters,
-                      SmbGetUlong( &parameters->Recipient )));
-    }
 
     try {
         //
@@ -113,12 +107,6 @@ Return Value:
                      nativeBufLen
                      );
 
-        if ( !XsApiSuccess( status )) {
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "XsNetMessageBufferSend: NetMessageBufferSend "
-                              "failed: %X\n", status ));
-            }
-        }
 
 cleanup:
     ;

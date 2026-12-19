@@ -52,9 +52,7 @@ Revision History:
 
 #include <nettypes.h>
 
-#include <smbtypes.h>
 #include <smbgtpt.h>
-#include <smb.h>
 
 #include <lm.h>         // LM20_SERVICE_ equates, etc.
 
@@ -64,7 +62,6 @@ Revision History:
 #include <remdef.h>
 #include <remtypes.h>
 #include <netlib.h>
-#include <netdebug.h>
 #include <rap.h>
 
 //

@@ -19,7 +19,6 @@ Revision History:
 --*/
 
 #include "xactsrvp.h"
-#include <prefix.h>     // PREFIX_ equates.
 
 
 
@@ -102,7 +101,6 @@ Return Value:
 
         return;
     }
-    NetpAssert( destSize > 0 );
 
     ntStatus = RtlOemToUnicodeN(
             (PWSTR) Dest,               // UNICODE string
@@ -112,13 +110,5 @@ Return Value:
             (ULONG) SrcSize             // bytes in OEM string
             );
 
-    if ( !NT_SUCCESS( ntStatus ) ) {
-        IF_DEBUG(ERRORS) {
-            NetpKdPrint(( PREFIX_XACTSRV
-                "XsCopyBufToTBuf: unexpected return code from "
-                "RtlOemToUnicodeN: " FORMAT_NTSTATUS ".\n",
-                ntStatus ));
-        }
-    }
 
 } // XsCopyBufToTBuf

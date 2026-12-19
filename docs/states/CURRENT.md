@@ -2,30 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T501 S14** - Host build performance.
+**Active: M0 T501 S15** - Joint Compat and non-MVDM reduction.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S14, Ordinary. |
-| Admission And Approval | Owner accepted S13 and approved P2-P7 parallel implementation. |
-| Candidate Proposal | [Build performance](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Audit the accepted build and propose detailed optimizations first. |
-| Objective | Reduce measured host build time with correct incremental rebuilds. |
-| Non-goals | No product, mirror, ABI, entry point or coverage changes. |
-| Reference Baseline | 0611139e2 and t501s13j. |
-| Files And ABI Surface | Build scripts and evidence. No ABI changes. |
-| Applicable Rules | Layer selection, private caches, Windows 19045 minimum. |
-| Verification | P1 graph and receipt audit. Implementation requires matched trials and scoped Large. |
-| Expected Markers | Wall medians, spread, compiler and cache counts, equivalent outputs. |
-| Asset Needs | CMake and CTest 4.4.1, MSVC, Ninja, x64 and both x86 CPU profiles. |
-| Reporting Requirements | Separate measured facts, hypotheses, costs and rejected changes. |
-| Stop Conditions | Reject stale outputs. Preserve shared cache and dependency correctness. |
-| Exit Criteria | P1 prioritized plan. S14 requires measured gains, equivalence and Large. |
-| Similar-Issue Sweep | Outer and inner generation, worker copies, other graphs, header fan-out. |
+| Identifier Mode | M0 T501 S15, Ordinary. |
+| Admission And Approval | Owner authorized continuous execution and strict self-review. |
+| Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
+| Original Owner Request | Maximize real B+C1 cuts without shifting cost or changing C2. |
+| Objective | Audit providers, remove redundant adapters and adopt SDK declarations. |
+| Non-goals | No C2, ABI or coverage change. |
+| Reference Baseline | d546951ca, S13 census. |
+| Files And ABI Surface | B, C1 headers, direct callers and tests. |
+| Applicable Rules | XP subset, minimum host, layer selection and net costs. |
+| Verification | Profiles, ABI, mirrors, Large from B. |
+| Expected Markers | Live consumers, green gates and verified publication. |
+| Asset Needs | Existing toolchain and test installations. |
+| Reporting Requirements | Both sizes, mirror changes and distance to 53666. |
+| Stop Conditions | Reject unsupported deletions and semantic changes. |
+| Exit Criteria | [Ledger](../etc/evidence/t501-s15-prestudy.md), verified cuts and assigned residual owners. |
+| Similar-Issue Sweep | Both CPU profiles, indirect callers, generators and fixtures. |
 
-P1 [audit](../etc/evidence/t501-s14.md) complete. P2-P7 passed t501s14b Large from A, 1039 runs and 44 gates. Awaiting owner review.
+## S14 Closure Record
+
+[Evidence](../etc/evidence/t501-s14.md). d546951ca, Large t501s14b 1039/44.
+Owner delegated acceptance. Local gains only, cold regression unresolved.
 
 ## S13 Closure Record
 

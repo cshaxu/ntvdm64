@@ -21,61 +21,6 @@ Revision History:
 #ifndef _SMBTYPES_
 #define _SMBTYPES_
 
-//#include <nt.h>
-
-//
-// SMBDBG determines whether the get/put macros (in smbgtpt.h) are
-// instead defined as function calls.  (This is used to more reliably
-// find char/short/long mismatches.
-//
-
-#ifndef SMBDBG
-#define SMBDBG 0
-#endif
-
-//
-// SMBDBG1 determines whether the names of short and long fields in SMB
-// structures have an extra character appended.  This is used to ensure
-// that these fields are only accessed via the get/put macros.  SMBDBG1
-// must be disabled when SMBDBG is enabled.
-//
-
-#ifndef SMBDBG1
-#define SMBDBG1 0
-#endif
-
-//
-// If __unaligned support is available, or if we're compiling for a
-// machine that handles unaligned accesses in hardware, then define
-// SMB_USE_UNALIGNED as 1 (TRUE).  Otherwise, define it as 0 (FALSE).
-// If SMB_USE_UNALIGNED is FALSE, then the macros below use byte
-// accesses to build up word and longword accesses to unaligned fields.
-//
-// Currently, the machines we build for all have SMB_USE_UNALIGNED as
-// TRUE.  x86 supports unaligned accesses in hardware, while the MIPS
-// compiler supports the __unaligned keyword.
-//
-// Note that if SMB_USE_UNALIGNED is predefined, we use that definition.
-// Also, if SMB_NO_UNALIGNED is defined as TRUE, it forces
-// SMB_USE_ALIGNED off.  This allows us to force, for testing purposes,
-// use of byte accesses in the macros.
-//
-
-#ifndef SMB_NO_UNALIGNED
-#define SMB_NO_UNALIGNED 0
-#endif
-
-#ifndef SMB_USE_UNALIGNED
-#define SMB_USE_UNALIGNED 1
-#endif
-
-//
-// ntdef.h defines UNALIGNED as "__unaligned" or "", depending on
-// whether we're building for MIPS or x86, respectively.  Because we
-// want to be able to disable use of __unaligned, we define
-// SMB_UNALIGNED as "UNALIGNED" or "", depending on whether
-// SMB_USE_UNALIGNED is TRUE or FALSE, respectively.
-//
 
 #define SMB_UNALIGNED UNALIGNED
 
@@ -86,104 +31,6 @@ Revision History:
 
 typedef unsigned short SMB_UNALIGNED *PSMB_USHORT;
 typedef unsigned long SMB_UNALIGNED *PSMB_ULONG;
-
-//
-// Macros for renaming short and long SMB fields.
-//
-
-#define _USHORT( field ) USHORT field
-#define _ULONG( field ) ULONG field
-
-//
-// Force misalignment of the following structures
-//
-
-#ifndef NO_PACKING
-#include <packon.h>
-#endif // ndef NO_PACKING
-
-
-//
-// Date and time structures that conform to MS-DOS standard used in
-// some SMBs.
-//
-// !!! These structures are not portable--they depend on a little-endian
-//     machine (TwoSeconds in lowest bits, etc.)
-//
-
-
-//
-// The SMB_FIND_BUFFER and SMB_FIND_BUFFER2 structures are used in the
-// Transaction2 Find protocols to return files matching the requested
-// specifications.  They are identical except for the EaSize field
-// in SMB_FIND_BUFFER2.
-//
-
-
-//
-// The following structures are used in OS/2 1.2 for extended attributes
-// (EAs).  OS/2 2.0 uses the same structures as NT.  See the OS/2
-// Programmer's Reference, Volume 4, Chapter 4 for more information.
-//
-// The FEA structure holds a single EA's name and value and is the
-// equivalent ofthe NT structure FILE_FULL_EA_INFORMATION.
-//
-
-//
-// The only legal bit in fEA is FEA_NEEDEA.
-//
-
-//
-// The FEALIST structure holds the names and values of multiple EAs
-// NT has no direct equivalent but rather strings together
-// FILE_FULL_EA_INFORMATION structures.
-//
-
-//
-// The GEA structure holds the name of a single EA.  It is used to
-// request the value of that EA in OS/2 API functions.  The NT
-// equivalent is FILE_GET_EA_INFORMATION.
-//
-
-//
-// The GEALIST structure holds the names of multiple EAs.  NT has no
-// direct equivalent but rather strings together FILE_GET_EA_INFORMATION
-// structures.
-//
-
-//
-// The EAOP structure holds EA information needed by API calls.  It has
-// no NT equivalent.
-//
-
-//
-// FSALLOCATE contains information about a disk returned by
-// SrvSmbQueryFsInfo.
-//
-
-//
-// VOLUMELABEL contains information about a volume label returned by
-// SrvSmbQueryFsInformation.
-//
-
-//
-// FSINFO holds information about a volume returned by
-// SrvSmbQueryFsInformation.
-//
-
-//
-// File types (returned by OpenAndX and Transact2_Open)
-// FileTypeIPC is a private definition for the NT redirector and
-// is not in the smb protocol.
-//
-
-//
-// Turn structure packing back off
-//
-
-#ifndef NO_PACKING
-#include <packoff.h>
-#endif // ndef NO_PACKING
 
 #endif // def _SMBTYPES_
 

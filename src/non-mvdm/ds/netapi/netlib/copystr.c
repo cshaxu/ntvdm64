@@ -59,7 +59,6 @@ Revision History:
 
 #include <align.h>      // ROUND_UP_POINTER(), ALIGN_WCHAR.
 #include <lmapibuf.h>   // NetApiBufferFree().
-#include <netdebug.h>   // NetpAssert(), etc.
 #include <ntrtl.h>      // RtlUnicodeStringToOemString(), etc.
 #include <string.h>     // strlen().
 #include <tstring.h>    // Most of my prototypes.
@@ -98,10 +97,6 @@ Return Value:
     NTSTATUS NtStatus;
     UNICODE_STRING SrcUnicode;
 
-    NetpAssert( Dest != NULL );
-    NetpAssert( Src != NULL );
-    NetpAssert( ((LPVOID)Dest) != ((LPVOID)Src) );
-    NetpAssert( ROUND_UP_POINTER( Src, ALIGN_WCHAR ) == Src );
 
     *Dest = '\0';
 
@@ -126,7 +121,6 @@ Return Value:
         & SrcUnicode,           // input: struct
         (BOOLEAN) FALSE);       // don't allocate string.
 
-    NetpAssert( NT_SUCCESS(NtStatus) );
 
 } // NetpCopyWStrToStr
 
@@ -164,10 +158,6 @@ Return Value:
     NTSTATUS NtStatus;
     OEM_STRING SrcAnsi;
 
-    NetpAssert( Dest != NULL );
-    NetpAssert( Src != NULL );
-    NetpAssert( ((LPVOID)Dest) != ((LPVOID)Src) );
-    NetpAssert( ROUND_UP_POINTER( Dest, ALIGN_WCHAR ) == Dest );
 
     *Dest = L'\0';
 
@@ -188,7 +178,6 @@ Return Value:
         & SrcAnsi,              // input: struct
         (BOOLEAN) FALSE);       // don't allocate string.
 
-    NetpAssert( NT_SUCCESS(NtStatus) );
 
 } // NetpCopyStrToWStr
 
@@ -229,10 +218,6 @@ Return Value:
     LONG Index;
     ULONG DestLen = NetpUnicodeToDBCSLen( Src )+1;
 
-    NetpAssert( Dest != NULL );
-    NetpAssert( Src != NULL );
-    NetpAssert( ((LPVOID)Dest) != ((LPVOID)Src) );
-    NetpAssert( ROUND_UP_POINTER( Src, ALIGN_WCHAR ) == Src );
 
     NtStatus = RtlUnicodeToOemN(
         Dest,                             // Destination string
@@ -244,7 +229,6 @@ Return Value:
 
     Dest[Index] = '\0';
 
-    NetpAssert( NT_SUCCESS(NtStatus) );
 
 } // NetpCopyWStrToStr
 

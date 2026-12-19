@@ -314,7 +314,7 @@ static BOOL decode_input(const console_io_input *wire,INPUT_RECORD *record)
     return ntcon_worker_decode_input(wire,record);
 }
 
-static BOOL input_operation(HANDLE input,INPUT_RECORD *records,uint64_t *receipts,DWORD length,LPDWORD read,BOOL peek,
+BOOL ntvdm_console_read_input_tagged(HANDLE input,INPUT_RECORD *records,uint64_t *receipts,DWORD length,LPDWORD read,BOOL peek,
     const uint64_t *live,DWORD live_count)
 {
     compat_console_endpoint *client=compat_console_input_endpoint(input);
@@ -360,16 +360,11 @@ static BOOL input_operation(HANDLE input,INPUT_RECORD *records,uint64_t *receipt
 }
 BOOL WINAPI MvdmReadConsoleInputW(HANDLE input,PINPUT_RECORD records,DWORD length,LPDWORD read)
 {
-    return input_operation(input,records,NULL,length,read,FALSE,NULL,0);
+    return ntvdm_console_read_input_tagged(input,records,NULL,length,read,FALSE,NULL,0);
 }
 BOOL WINAPI MvdmPeekConsoleInputW(HANDLE input,PINPUT_RECORD records,DWORD length,LPDWORD read)
 {
-    return input_operation(input,records,NULL,length,read,TRUE,NULL,0);
-}
-BOOL ntvdm_console_read_input_tagged(HANDLE input,PINPUT_RECORD records,uint64_t *receipts,
-    DWORD length,LPDWORD read,BOOL peek,const uint64_t *live,DWORD live_count)
-{
-    return input_operation(input,records,receipts,length,read,peek,live,live_count);
+    return ntvdm_console_read_input_tagged(input,records,NULL,length,read,TRUE,NULL,0);
 }
 
 BOOL WINAPI MvdmGetCurrentConsoleFont(HANDLE output,BOOL maximum,PCONSOLE_FONT_INFO font)
@@ -794,10 +789,6 @@ BOOL ntvdm_console_prepend_keys_tagged(HANDLE input,PINPUT_RECORD records,const 
     LeaveCriticalSection(&client->lock);
     if (error) SetLastError(error);
     return ok;
-}
-BOOL ntvdm_console_prepend_keys(HANDLE input,PINPUT_RECORD records,DWORD length,LPDWORD written)
-{
-    return ntvdm_console_prepend_keys_tagged(input,records,NULL,length,written);
 }
 
 DWORD compat_console_send_video(compat_console_endpoint *client,

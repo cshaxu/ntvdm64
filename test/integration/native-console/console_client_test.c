@@ -725,9 +725,9 @@ int main(int argc,char **argv)
             returned[0]=injected[0];returned[0].Event.KeyEvent.uChar.UnicodeChar=L'X';
             returned[1]=injected[2];returned[1].Event.KeyEvent.uChar.UnicodeChar=L'X';
             CHECK(WriteConsoleInputW(frontend.input,injected,4,&count) && count==4);
-            CHECK(ntvdm_console_prepend_keys(frontend.input,returned,2,&count) && count==2);
+            CHECK(ntvdm_console_prepend_keys_tagged(frontend.input,returned,NULL,2,&count) && count==2);
             returned[0].Event.KeyEvent.uChar.UnicodeChar=L'Y';
-            CHECK(ntvdm_console_prepend_keys(frontend.input,returned,1,&count) && count==1);
+            CHECK(ntvdm_console_prepend_keys_tagged(frontend.input,returned,NULL,1,&count) && count==1);
             CHECK(native_read_input(frontend.input,&native_record,&count) && count==1 &&
                 !memcmp(&native_record,&returned[0],sizeof(native_record)));
             returned[0].Event.KeyEvent.uChar.UnicodeChar=L'X';
@@ -739,12 +739,12 @@ int main(int argc,char **argv)
                 CHECK(native_read_input(frontend.input,&native_record,&count) && count==1 &&
                     !memcmp(&native_record,&injected[i],sizeof(native_record)));
             }
-            CHECK(!ntvdm_console_prepend_keys(frontend.input,&injected[1],1,&count) &&
+            CHECK(!ntvdm_console_prepend_keys_tagged(frontend.input,&injected[1],NULL,1,&count) &&
                 GetLastError()==ERROR_INVALID_DATA && count==0);
-            CHECK(!ntvdm_console_prepend_keys(frontend.input,returned,CONSOLE_IO_INPUT_CAPACITY+1,&count) &&
+            CHECK(!ntvdm_console_prepend_keys_tagged(frontend.input,returned,NULL,CONSOLE_IO_INPUT_CAPACITY+1,&count) &&
                 GetLastError()==ERROR_INVALID_PARAMETER && count==0);
             CHECK(native_peek(frontend.input,&native_record,&count) && count==0);
-            CHECK(ntvdm_console_prepend_keys(frontend.input,NULL,0,&count) && count==0);
+            CHECK(ntvdm_console_prepend_keys_tagged(frontend.input,NULL,NULL,0,&count) && count==0);
         }
     }
     CHECK(SetConsoleCursorPosition(local,p));

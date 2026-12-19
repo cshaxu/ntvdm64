@@ -87,11 +87,6 @@ Return Value:
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
-    IF_DEBUG(WKSTA) {
-        NetpKdPrint(( "XsNetWkstaGetInfo: header at %lx, "
-                      "params at %lx, level %ld\n",
-                      Header, parameters, SmbGetUshort( &parameters->Level ) ));
-    }
 
     try {
         //
@@ -126,10 +121,6 @@ Return Value:
 
             if ( !XsApiSuccess ( status )) {
 
-                IF_DEBUG(API_ERRORS) {
-                    NetpKdPrint(( "XsWkstaGetInfo: WkstaGetInfo (level 100) "
-                                  "failed: %X\n", status));
-                }
 
                 Header->Status = (WORD) status;
                 goto cleanup;
@@ -147,10 +138,6 @@ Return Value:
 
             if ( !XsApiSuccess( status )) {
 
-                IF_DEBUG(API_ERRORS) {
-                    NetpKdPrint(( "XsWkstaGetInfo: WkstaGetInfo (level 101) "
-                                  "failed: %X\n", status));
-                }
 
                 Header->Status = (WORD) status;
                 goto cleanup;
@@ -164,10 +151,6 @@ Return Value:
 
             if ( !XsApiSuccess( status )) {
 
-                IF_DEBUG(API_ERRORS) {
-                    NetpKdPrint(( "XsWkstaGetInfo: WkstaGetInfo (level 502) "
-                                  "failed: %X\n", status));
-                }
 
                 Header->Status = (WORD) status;
                 goto cleanup;
@@ -249,9 +232,6 @@ Return Value:
                  FALSE  // not in native format
                  )) {
 
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "XsNetWkstaGetInfo: Buffer too small.\n" ));
-            }
             Header->Status = NERR_BufTooSmall;
             SmbPutUshort( &parameters->TotalAvail, (WORD)bytesRequired );
             goto cleanup;

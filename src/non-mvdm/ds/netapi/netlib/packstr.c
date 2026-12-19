@@ -47,8 +47,6 @@ Revision History:
 // These may be included in any order:
 
 #include <align.h>      // ROUND_UP_COUNT().
-#include <debuglib.h>   // IF_DEBUG().
-#include <netdebug.h>   // NetpKdPrint(), FORMAT_ equates.
 #include <netlib.h>     // My prototype.
 #include <tstring.h>    // STRCPY(), STRLEN(), STRNCPY().
 
@@ -117,17 +115,6 @@ Return Value:
 {
     DWORD BytesNeeded = (CharacterCount + 1) * sizeof(TCHAR);
 
-    IF_DEBUG(PACKSTR) {
-        NetpKdPrint(("NetpStringToBuffer: String at " FORMAT_LPVOID
-                ", CharacterCount=" FORMAT_DWORD
-                ",\n  FixedDataEnd at " FORMAT_LPVOID
-                ", *EndOfVariableData at " FORMAT_LPVOID
-                ",\n  VariableDataPointer at " FORMAT_LPVOID
-                ", BytesNeeded=" FORMAT_DWORD ".\n",
-                (LPVOID) String, CharacterCount, FixedDataEnd,
-                (LPVOID) *EndOfVariableData,
-                (LPVOID) VariableDataPointer, BytesNeeded));
-    }
 
     //
     // Determine if string will fit, allowing for a zero terminator.  If no,

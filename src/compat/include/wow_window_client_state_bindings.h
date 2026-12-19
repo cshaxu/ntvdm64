@@ -49,7 +49,6 @@ BOOL WINAPI wow_window_client_refresh(HWND);
 BOOL WINAPI wow_window_client_prepare_graph(HWND);
 /* Captures native stored Unicode name without sending WM_GETTEXT. Success
  * transfers a process-heap buffer; failure leaves all outputs untouched. */
-BOOL WINAPI wow_window_client_capture_name(HWND, WCHAR **, ULONG *, ULONG *);
 /* Short-lived capture: output aliases caller scratch when it fits, otherwise
  * transfers a heap buffer. The caller frees only output != scratch. Publication
  * must copy an aliased snapshot before retaining it. Outputs unchanged on failure. */

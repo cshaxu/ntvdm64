@@ -82,10 +82,6 @@ Return Value:
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
-    IF_DEBUG(SERVICE) {
-        NetpKdPrint(( "XsNetServiceControl: header at %lx, params at %lx\n",
-                      Header, parameters ));
-    }
 
     try {
             //
@@ -113,10 +109,6 @@ Return Value:
                          );
 
             if ( !XsApiSuccess( status )) {
-                IF_DEBUG(API_ERRORS) {
-                    NetpKdPrint(( "XsNetServiceControl: NetServiceControl failed: "
-                                  "%X\n", status ));
-                }
 
                 Header->Status = (WORD)status;
 
@@ -137,10 +129,6 @@ Return Value:
                                         );
 
             if ( !XsApiSuccess( status )) {
-                IF_DEBUG(API_ERRORS) {
-                    NetpKdPrint(( "XsNetServiceControl: NetpTranslateNamesInServiceArray failed: "
-                                  "%X\n", status ));
-                }
 
                 Header->Status = NERR_InternalError;
                 goto cleanup;
@@ -196,20 +184,11 @@ Return Value:
 
 
             if ( status != NERR_Success ) {
-                IF_DEBUG(ERRORS) {
-                    NetpKdPrint(( "XsNetServiceControl: RapConvertSingleEntry failed: "
-                                  "%X\n", status ));
-                }
 
                 Header->Status = NERR_InternalError;
                 goto cleanup;
             }
 
-            IF_DEBUG(SERVICE ) {
-                NetpKdPrint(( "32-bit data at %lx, 16-bit data at %lx, %ld BR\n",
-                              newOutBuffer, SmbGetUlong( &parameters->Buffer ),
-                              bytesRequired ));
-            }
 
             //
             // Determine return code based on the size of the buffer.
@@ -222,9 +201,6 @@ Return Value:
                      FALSE  // not in native format
                      )) {
 
-                IF_DEBUG(ERRORS) {
-                    NetpKdPrint(( "XsNetServiceControl: Buffer too small.\n" ));
-                }
                 Header->Status = NERR_BufTooSmall;
 
             }

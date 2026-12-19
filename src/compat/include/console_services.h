@@ -17,7 +17,6 @@ BOOL WINAPI MvdmSetConsoleTitleA(LPCSTR title);
 int ntvdm_console_window_query(DWORD query,LONG values[4]);
 BOOL ntvdm_console_text_palette(PALETTEENTRY colours[16]);
 
-BOOL ntvdm_console_prepend_keys(HANDLE,PINPUT_RECORD,DWORD,LPDWORD);
 BOOL ntvdm_console_prepend_keys_tagged(HANDLE,PINPUT_RECORD,const uint64_t *,DWORD,LPDWORD);
 
 #endif

@@ -387,7 +387,7 @@ static DWORD return_unused_input(ntvwm_presentation *client)
     while(!error && keys) {
         console_io_reply reply;
         DWORD count=min(keys,CONSOLE_IO_INPUT_CAPACITY),base=keys-count;
-        error=ntcon_worker_prepend_keys(&client->channel,records+base,count,&reply);
+        error=ntcon_worker_prepend_keys_tagged(&client->channel,records+base,NULL,count,&reply);
         if(!error && !reply.result)error=reply.error ? reply.error : ERROR_GEN_FAILURE;
         if(!error && reply.state.count!=count)error=ERROR_WRITE_FAULT;
         keys=base;

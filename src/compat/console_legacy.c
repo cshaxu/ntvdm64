@@ -232,7 +232,7 @@ BOOL WINAPI WriteConsoleInputVDMW(HANDLE input, PINPUT_RECORD records, DWORD cou
         for(i=0;i<count;++i)receipts[i]=mvdm_keyboard_history_receipt(&nt_keyboard_history,count-i);
         return ntvdm_console_prepend_keys_tagged(input,records,receipts,count,written);
     }
-    return ntvdm_console_prepend_keys(input,records,count,written);
+    return ntvdm_console_prepend_keys_tagged(input,records,NULL,count,written);
 }
 
 BOOL WINAPI VDMConsoleOperation(DWORD operation, LPVOID data)

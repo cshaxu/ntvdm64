@@ -348,7 +348,7 @@
     },
     {
       "path" : "src/non-mvdm/public/sdk/inc/ntrtl.h",
-      "sha256" : "3b1c225ab4b185b2ddf7a1dc1d513480ad42e57440de403e90f44c65e627f4c3"
+      "sha256" : "0a10268617dc78fd00c51348455f724cff4b79f3da43260a78bd0cec9c007cf4"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
@@ -383,7 +383,7 @@
     }
   ]
 ,
-"sha256":"A7A04FB4996AE850F3B8DA3B7CD895E1E533BC80A9554DF145A3066A4AA06E5B"}
+"sha256":"19A4FC17A78C1818CBEBF8CF60B55325097BEF6048889AB7F062D20DA825C053"}
 ,
 {
   "acceptance" : "candidate",

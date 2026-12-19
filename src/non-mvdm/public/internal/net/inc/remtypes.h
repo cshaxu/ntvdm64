@@ -117,60 +117,11 @@ Revision History:
 //
 
 //
-// The following is used in the MVDM driver to get various API support
-//
-
-#define REM_WORD_LINEAR         'a'     // Far linear pointer to word(s)
-
-//
 // The following is used while processing 32-bit APIs and 16-bit APIs with
 // different padding requirements or info levels with ignored fields.
 //
 
 #define REM_IGNORE              'Q'     // Ignore this field (16->32 or
                                         // 32->16 conversions).
-
-//
-// A dword version of the auxiliary structure count (for 32-bit data).
-//
-
-#define REM_AUX_NUM_DWORD       'A'     // 32-bit dword count of aux structures
-
-//
-// Sign extended dword - for 16->32 bit conversion where the 16-bit
-//      quantity may represent signed negative quantities which need
-//      to be extended over 32 bits.
-//
-
-#define REM_SIGNED_DWORD        'X'     // 32-bit signed dword(s)
-
-#define REM_SIGNED_DWORD_PTR    'x'     // Far pointer to signed dword(s)
-
-//
-// Truncatable asciz string - If a count is specified, the field only
-//     accepts strings up to the specified length.  In
-//     RapConvertSingleEntry, if a REM_ASCIZ_TRUNCATABLE is too long to
-//     fit in the destination field, the string will be truncated to fit.
-//     Use REM_ASCIZ for fields which cannot accept truncated strings.
-//
-
-#define REM_ASCIZ_TRUNCATABLE   'c'     // Far pointer to asciz comment
-                                        // Count signifies maximum length.
-
-// Time and date in seconds since 1970 (GMT).  In POSIX, this is usually
-// called "seconds since the epoch".
-
-#define REM_EPOCH_TIME_GMT      'G'     // 32-bit unsigned num of seconds.
-
-// Time and date in seconds since 1970 (local time zone).
-
-#define REM_EPOCH_TIME_LOCAL    'J'     // 32-bit unsigned num of seconds.
-
-//
-// Unsupported fields - for set info calls. A 'U' indicates that a parameter
-//     cannot be changed.
-//
-
-#define REM_UNSUPPORTED_FIELD   'U'     // Unsupported field
 
 #endif // ndef _REMTYPES_

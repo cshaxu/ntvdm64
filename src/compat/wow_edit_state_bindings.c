@@ -110,8 +110,3 @@ WNDPROC WINAPI wow_control_client_procedure(WORD fnid, BOOL unicode)
     if (fnid == provider->combo_list_fnid) return unicode ? combo_list_entryW : combo_list_entryA;
     return NULL;
 }
-
-BOOL WINAPI wow_control_finalize_window(HWND window)
-{
-    return wow_control_original_provider()->finalize(window);
-}

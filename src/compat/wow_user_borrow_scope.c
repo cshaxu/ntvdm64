@@ -379,7 +379,7 @@ static BOOL retain(PVOID binding, BOOL is_class)
     return TRUE;
 }
 
-static wow_window_words_binding *borrow_window(HWND window)
+wow_window_words_binding *WINAPI wow_user_borrow_enrolled_window(HWND window)
 {
     wow_window_words_binding *binding;
     if (!current_scope) { SetLastError(ERROR_INVALID_STATE); return NULL; }
@@ -387,10 +387,6 @@ static wow_window_words_binding *borrow_window(HWND window)
     return retain(binding, FALSE) ? binding : NULL;
 }
 
-wow_window_words_binding *WINAPI wow_user_borrow_enrolled_window(HWND window)
-{
-    return borrow_window(window);
-}
 
 BOOL WINAPI wow_user_borrow_set_callback(HWND window)
 {
@@ -404,7 +400,7 @@ BOOL WINAPI wow_user_borrow_set_callback(HWND window)
     /* Recovered control/dialog entries have already published their graph.
      * Keep the enrolled allocation/generation through callback restoration;
      * this is an actual entry, not a search of arbitrary outer borrows. */
-    if (!borrow_window(window)) return FALSE;
+    if (!wow_user_borrow_enrolled_window(window)) return FALSE;
     if (!mvdm_softpc_wow_page_domain_callback_window((ULONG)(ULONG_PTR)window,
             current_scope->saved_callback)) return FALSE;
     current_scope->callback_published = TRUE;
@@ -580,7 +576,7 @@ struct tagWND *WINAPI wow_user_borrow_window_identity(HWND window)
 
 struct _WW *WINAPI wow_user_borrow_window(HWND window)
 {
-    wow_window_words_binding *binding = borrow_window(window);
+    wow_window_words_binding *binding = wow_user_borrow_enrolled_window(window);
     mvdm_softpc_wow_window_words_view view;
     ULONG full, backing;
     struct _WW *words;
@@ -849,7 +845,7 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
 
 DWORD *WINAPI wow_user_borrow_window_class(HWND window)
 {
-    return wow_window_class_words_value(borrow_window(window));
+    return wow_window_class_words_value(wow_user_borrow_enrolled_window(window));
 }
 
 DWORD *WINAPI wow_user_borrow_class(wow_class_lookup_context *context,

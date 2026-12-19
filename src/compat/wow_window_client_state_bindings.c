@@ -52,11 +52,6 @@ BOOL WINAPI wow_window_client_capture_name_buffer(HWND window, WCHAR *scratch,
     }
 }
 
-BOOL WINAPI wow_window_client_capture_name(HWND window, WCHAR **text,
-    ULONG *length, ULONG *capacity)
-{
-    return wow_window_client_capture_name_buffer(window, NULL, 0, text, length, capacity);
-}
 
 BOOL WINAPI wow_window_client_ensure_state(HWND window)
 {
@@ -123,7 +118,7 @@ BOOL WINAPI wow_window_client_create_state(HWND window,
         SetLastError(ERROR_NOT_ENOUGH_MEMORY);
         return FALSE;
     }
-    if (!wow_window_client_capture_name(window, &name, &name_length, &name_capacity)) {
+    if (!wow_window_client_capture_name_buffer(window, NULL, 0, &name, &name_length, &name_capacity)) {
         DWORD failure = GetLastError();
         HeapFree(GetProcessHeap(), 0, state);
         SetLastError(failure); return FALSE;

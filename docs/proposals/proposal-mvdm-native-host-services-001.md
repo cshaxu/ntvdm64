@@ -66,11 +66,12 @@ service. Skip a change where a required historical owner has no equivalent.
 | S12 | P2 headers, Windows SDK substitution, generators and retained core. P3 WOW clipboard OLE descriptors | Separate unused and SDK savings, ABI, consumers, guest round trip and failure ownership. One combined Large. |
 | S13 | Final C1 and Compat symbol cleanup | Retained consumers, exclusions, both CPU maps and Large |
 | S14 | [Build performance after cleanup](#s14-build-performance-after-cleanup) | Measured build costs, correct invalidation, equivalent products and Large |
-| S15 | [Compat necessity audit](#s15-compat-necessity-audit) | Function and header ledger, consumers, replacement and net costs |
-| S16 | WOW objects and lifetime | Trace registration, aliases, task ownership, borrows, reentry and destruction. Remove duplicate state only with equivalent lifetime and callback evidence. |
-| S17 | MVDM host adapters | Verify memory mapping, registry, console and VM isolation against XP callers and native providers. Remove redundant translation and ownership. |
-| S18 | Remaining XP USER implementation | Revisit Edit and dialogs with Win16 movable memory, undo, DBCS, layout, focus and notification order preserved. Retain counterexamples from S11. |
-| S19 | Historical services and private headers | Trace RAP, NetAPI, VDM and NT declarations to their remaining consumers. Reuse supported SDK contracts, retire orphaned inputs and reconcile final physical and mirror counts. |
+| S15 | [Compat necessity audit](#s15-compat-necessity-audit) | Joint baseline, SDK substitutions and removal of redundant adapters |
+| S16 | [WOW objects and lifetime](#s16-wow-objects-and-lifetime) | Establish one owner per state and retire duplicate USER machinery |
+| S17 | [MVDM host adapters](#s17-mvdm-host-adapters) | Consolidate VM, registry, memory and console services |
+| S18 | [Win16 Edit](#s18-win16-edit) | Test native editing against direct memory writes, undo and callback order |
+| S19 | [Win16 dialogs](#s19-win16-dialogs) | Test native dialog management separately from Edit |
+| S20 | [Historical services and final accounting](#s20-historical-services-and-final-accounting) | RAP, NetAPI, VDM, remaining headers and joint reduction report |
 
 Prune newly orphaned declarations with each producer. Do not
 move code solely to empty a directory. For each product
@@ -180,6 +181,50 @@ binary differences. Keep only demonstrated improvements. Document rejected
 changes and residual costs. Apply [layer selection](../rules/EXECUTION.md#layer-selection)
 and complete Large through `tools/delivery.cmd` before closure.
 
+### Joint reduction target for S15 through S20
+
+Aim to halve the combined production text of B (Compat) and C1
+(non-MVDM). The [accepted S13 census](../etc/evidence/t501-s13.md)
+at 0611139e2 measured 41468 and 65864 physical lines respectively.
+The combined baseline is 107332. Target at least 53666 net lines removed
+and at most 53666 remaining after charging replacement costs. The planning
+split is 24666 B and 29000 C1. Only the combined result determines whether
+the target was reached. Reconcile any S14 changes separately at S15 entry.
+
+The following disjoint research budgets total 54000 potential net lines.
+They test feasibility. No row authorizes removal or establishes savings.
+
+| Baseline family | Lines | Net reduction sought | Lead review |
+|---|---:|---:|---|
+| C1 public tree, including private declarations | 16837 | 13000 | S15, reconcile S20 |
+| C1 ntuser headers outside Edit and dialogs | 9286 | 7000 | S16 through S19 |
+| C1 Edit and B WOW Edit | 13971 | 10000 | S18 |
+| C1 dialog manager and B WOW dialogs | 5884 | 4500 | S19 |
+| B WOW window, class, menu and object graph | 11536 | 6500 | S16 |
+| Remaining C1 ntuser | 8741 | 5000 | S16 through S19 |
+| C1 ds including XactSrv and Netlib | 5108 | 3000 | S20 |
+| All other B including WOW task services | 27741 | 5000 | S15 through S20 |
+| C1 Base, VDM and remaining inputs | 8228 | 0 | S20 |
+| Total | 107332 | 54000 | S20 |
+
+Freeze a file ledger before implementation. Use S13 text exclusions.
+Within C1 ntuser assign stems starting with ed, then dlg or dmmnem,
+then remaining headers, then other files. Within B assign WOW stems
+containing edit, then dialog, then window, class, borrow, menu, object
+or page_domain. Assign all other files to the remainder. These buckets
+only reproduce the estimate. Use actual consumers to decide ownership.
+
+For every S report B and C1 physical files, lines and bytes before and
+after, plus XP mirror point and line deltas for C1 and C2 separately.
+Count shared cuts once when their last consumer disappears. Charge new
+production code in other layers, generators and bindings to the service
+that needs it. B and C1 additions already appear in the census. Give no
+credit for moving code, hiding it in generated output, dropping comments
+or compressing formatting. Report measured savings separately from
+projections and blocked candidates. Reforecast the remaining gap after
+each S. Do not trade guest semantics, minimum host support, mirror rules,
+the per-service decision rule or test coverage for a line target.
+
 ### S15 Compat necessity audit
 
 After S14, rebase the [independent inventory](../etc/evidence/t501-s15-prestudy.md)
@@ -191,11 +236,70 @@ Separate unused code, redundant forwarding, representation translation
 and state that has no equivalent host owner. Record exact deletion ranges,
 replacement sites, net line costs across layers, mirror impact and
 behavioral gates. Resolve simple removals here and assign architectural
-changes to S16 through S19 without double counting.
+changes to S16 through S20 without double counting.
 
-Across S15 through S19, explore reaching 25000 Compat and 40000 C1
-physical lines. These are research targets only. Preserve behavior,
-the minimum host, mirror constraints and the provider decision rule.
-Moving code, stripping comments or compacting formatting earns no credit.
-Measure both layers and any new consumer code at each stage. Use the
-applicable delivery gates and record why each retained service is needed.
+Prioritize complete provider substitutions across both layers. For each
+state identify its creator, writers, readers, aliases and teardown path.
+Test SDK replacements for public-tree declarations against the S12
+criteria above. Begin with ntrtl.h, userenvp.h, shimdb.h and SMB headers.
+Verify types, packing, calling convention, include order and both CPU
+profiles. Preserve the nt_vdd.h counterexample. Review generated GDP
+offsets and SAS branches under the external carrier policy. Keep their
+conditional savings separate until provenance and all consumers pass.
+
+### S16 WOW objects and lifetime
+
+Trace WOW32 callers through C1 USER, B bindings and guest page reads.
+Test USER32 as the authority for current window, class and menu facts.
+Remove redundant caches and graph traversals where native queries suffice.
+Preserve guest-readable WND and CLS layouts, pinned historical identities,
+short handles, task scheduling and ownership through nested callbacks.
+Verify handle reuse, reentry, destruction, task exit and observation cost.
+Review thread-pool clock publication with drain before guest unmap.
+Delete orphaned USER declarations alongside the final consumer.
+
+### S17 MVDM host adapters
+
+Trace mapping, drive and directory isolation, native and WOW registry
+access, console transport and VM text ownership. Test the S15 enumeration
+and token projections against real callers. Preserve overlay ordering,
+buffer sizes, recursive provider operations and independent token leases.
+Check two VMs, raw memory access, console handoff, final output and
+disconnect. Keep only translations that the selected host cannot provide.
+
+### S18 Win16 Edit
+
+Reproduce the [S11 counterexamples](../etc/evidence/t501-s11-prestudy.md)
+before replacing XP behavior. Try USER32 first, then isolate the minimum
+Win16 movable-memory and undo adapter. Test whether native layout,
+painting, selection, scrolling and input can be reused independently.
+Require the X and Y direct-write cases to preserve distinct undo results
+without extra notifications. Check single and multiline controls, DBCS,
+word breaks, reentry, focus and teardown. Reject duplicate editing engines.
+If full substitution fails, record the smallest retained dependency chain
+and still remove independently proven helpers and bindings.
+
+### S19 Win16 dialogs
+
+Evaluate USER32 creation, modal loops, message navigation, focus,
+default buttons and teardown independently of the Edit outcome. Translate
+Win16 templates, handles, resources and callback arguments only where
+needed. Verify modal and modeless dialogs, nested callbacks, tab order,
+mnemonics, owner enablement, cancellation, failed creation and destruction
+with the accepted controls. Retire the corresponding C1 functions, B
+adapters and private declarations together.
+
+### S20 Historical services and final accounting
+
+Trace DOS RAP requests through XactSrv and Netlib to modern NetAPI.
+Replace native-service work where equivalent. Verify segmented pointers,
+descriptor packing, DBCS, partial buffers, enumeration and legacy errors.
+Recheck remaining VDM, NT and network headers, including the S15
+relative-path ABI case. Preserve BaseSrv and guest VDM responsibilities
+that have no modern provider. Repeat the orphan scan across both layers.
+
+Reconcile the ledger to the final tree and report the actual reduction
+percentage, remaining distance to 53666, retained services and concrete
+counterexamples. If the target is missed, present the gap and alternatives
+for owner review before closure. Apply the repository layer selection
+rules and run the applicable Large gates through `tools/delivery.cmd`.

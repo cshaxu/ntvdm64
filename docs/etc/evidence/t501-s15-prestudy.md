@@ -120,3 +120,174 @@ Check both profiles and link maps. Reconcile tests with exported names.
   path ABI conversion in base_classifier_path.c until a 12-byte caller
   record can safely consume the modern 16-byte result. No whole-file
   removal is verified by this study. Do not count review spans as cuts.
+
+## Second pass on 1650e86b5
+
+S14 was active. All 414 Compat hashes still match files.csv. Private
+projections only. Nothing was installed, committed, admitted or sent to
+the product harness. Paths below refer to the preimage in src/compat.
+The local directory above contains four additional unified diffs and
+deep-ledger.csv with every input hash, changed interval and net count.
+Each patch passed git apply --check --ignore-space-change separately.
+
+| Projection | Input lines | Projected lines | Net B cut | What disappears |
+|---|---:|---:|---:|---|
+| enum.diff | 1748 | 1636 | 112 | Separate read-only Win32 enumerator and repeated result copies |
+| lease.diff | 288 | 275 | 13 | Token lock bootstrap and handwritten binary search |
+| clock.diff | 74 | 71 | 3 | Dedicated thread, stop event and wait loop |
+| headers.diff GDP | 700 | 48 | 652 | Unreferenced generated access names only |
+| headers.diff SAS | 881 | 359 | 522 | Repeated selection scaffolding for 58 operations |
+
+New implementation proposals save 128 lines including the clock header.
+Together with the earlier 46 this makes 174. Separately, generated
+declarations could save 1174 subject to carrier review. Combined ceiling
+1348, taking 41468 to 40120. The projected clock test saves six additional
+test lines excluded from B. No C1 or C2 edits or changes to XP mirror
+diff counts. No whole-file deletion or binary size saving is claimed.
+
+### Registry ownership and verification
+
+- dpmi32/vxd.c 94 uses RegEnumValue for serial ports. The redirect in
+  include/wow_registry.h 20 and the composite query at
+  mvdm_shadow_registry.c 1554 reach the same locked entry. Removing
+  nonserial handling on the strength of the direct caller would break
+  metadata queries. Keep the recursive provider lock at 1669, the
+  provider's live key list, host snapshot, private overlay and tombstones.
+  Host registry calls alone would change guest visibility and persistence.
+- Replace mvdm_shadow_registry.c 790-900 and 1571-1659 with enum.inc at
+  the latter site. One ordered traversal handles serial, section, host
+  and appended overlay values. emit_value owns capacity and type output.
+  Preserve baseline replacement order, host shadowing, trace events,
+  the overlay-only 512-byte name limit and different malformed-row
+  indexing. NT enumeration at 663-735 retains its native record layout.
+  The candidate assumes distinct output parameters. Recheck aliased
+  buffers and short-write behavior before adopting it.
+- deep.py compiles private x86 probes against system_root.c. probe.inc
+  exercises 64 state combinations, ten indexes and ten buffer/handle
+  variants. enum0.txt and enum1.txt each contain 6400 identical rows,
+  SHA256 6dcd3afd3864b897af67afebd64a5cad6ab58c1739ee7a8dad5c8cb42d2d8608.
+  Counts were 352 success, 832 short buffer, 256 bad format, 1280 bad
+  handle and 3680 end of enumeration. Rows include size, type, name and
+  eight data bytes. This covers in-memory enumeration, not disk recovery.
+- include/wow_registry_binding.h 51-61 maps WOW callers to token APIs.
+  wow_registry_binding.c 11-32, 39-48 and the lookup/close sites at
+  50-92, 167-186 and 275-288 can use a static exclusive SRW lock,
+  SleepConditionVariableSRW and CRT bsearch. Publish appends monotonic
+  identities, so only exact search is needed. Unpublish under the table
+  lock and drain leases before provider close. Provider calls stay outside
+  that lock. Do not replace guest tokens with reusable parent pointers.
+  Do not substitute SRW for the separate recursive provider lock.
+- lease.py combined both registry changes in private x86 copies. The
+  unchanged lease --unit, shutdown and provider fixtures all returned
+  zero. lease.log records 4096 tokens, cross-key progress, close waits,
+  exception release, populated shutdown, 2000 concurrent reads and 32
+  writes. Recheck the actual /Gz DLL profile and WOW detach before merge.
+
+### Clock lifetime
+
+mvdm_softpc_wow_page_domain.c 613-627 owns mapping and starts publication
+after installing a guest read-only page. Lines 335 and 365 drain before
+unmapping and release afterwards. Keep that ordering and both guest words.
+Replace wow_shared_clock.c 6-14, 18, 29-33, 38-43 and 49 and
+include/wow_shared_clock.h 10-11 with a pool timer. Disarm and drain
+before unmap, close at dispose. Compare-exchange prevents a delayed
+overlapping callback from overwriting an intervening tick. The multiplier
+is constant. No new scheduler in guest code. This retains periodic work.
+
+clock.py compiled the adjusted test and provider using x86 /W4 /WX.
+clock.log reports 21 checks passed. The test replaces direct thread
+handle assertions with timer armed/disarmed and no-restart checks. It
+simulates the page-only state, not actual timer allocation failure.
+Pending S16 checks include teardown outside loader lock, pool contention,
+live WOW clock progress and controlled timer creation failure.
+
+### Generated carriers and limits
+
+The declaration proposal is conditional on accepting a reduced external
+carrier. See T411 S1 P01 and T485 S25 ordered audit entries 0489 and 0491.
+Preserve source provenance. Do not substitute the C-VID GDP header.
+It omits CurrentUniverse at 3512 and places TraceVector four bytes earlier.
+The GDP allocation and selected offsets stay unchanged. Remove only the
+652 macros within include/generated/x86/prod/gdpvar.h whose names have
+no outside lexical reference in src, test or tools excluding the separate
+C-VID definitions. For sas4gen.h keep 1-127 including the complete vector
+and group 128-881 once by CCPU, non-CCPU PROD and non-CCPU debug.
+
+headers.py reads existing Ninja dependencies and replays compiler flags
+with MSVC /EP into private memory. missing-nonprod.csv records 119 matches
+and two real failures when the third branch was missing. accessfn.c and
+cvidc_vector_binding_fixture.c lost 58 declarations each. nonccpu.csv
+records both corrected reruns. ledger.py merges those two with the
+unchanged CCPU arm in headers.csv. All 120 worker graph units and one
+fixtures-x86 unit matched after blank lines were excluded. This is
+preprocessor evidence only for the observed graphs. Before adopting,
+recheck all selected configurations including generated consumers,
+macro concatenation, carrier hash policy and the vector/layout tests.
+Keep both headers intact if exact carrier retention is required.
+
+## S15 joint reduction
+
+[Plan](../../proposals/proposal-mvdm-native-host-services-001.md).
+
+### Accounting
+
+The d546951ca Git archive reproduces the nine S13 line buckets exactly.
+B bytes in that archive are 28 below the older working copy census,
+with no physical line change. Exclude README files and count binary
+bytes only. Local file ledgers and scripts are in build/t501cut.
+
+| Layer | Files before / after | Lines before / after | Bytes before / after | XP points / lines before and after |
+|---|---|---|---|---|
+| B | 414 / 414 | 41468 / 40245 | 1802621 / 1755914 | outside mirror |
+| C1 | 209 / 203 | 65864 / 60736 | 2095475 / 1944151 | 212 / 997 |
+| C2 | unchanged | unchanged | unchanged | 2707 / 7123 |
+
+Census m15 measured 2988 inputs plus two metadata rows with zero unresolved.
+Guest unchanged. The working total of 100981 is 6351 physical lines lower.
+The distance to 53666 is at least 47315. A separate approximate C comment
+and blank-line filter gives 961 C1, 46 B service and 996 B carrier lines
+removed. These include preprocessor guards. Even crediting all 2003 would
+leave 51663 of the intended net cut. No credit for comment deletion or
+formatting. The only outer production call change in NTVWM is line-neutral.
+No production cost moved to tests, another component or generation.
+
+### Providers
+
+- Use the selected console transport and original edit finalizer and
+  registration provider at the existing scope. Use the existing graph
+  payload function as the owner of callback graph locking and unwind.
+  The enrolled window borrow owns the former private forwarding path.
+  Share atomic publication while retaining the prior conflict error.
+  Preserve buffer-based name capture. Lifecycle test extraction follows
+  the surviving function with the same enter and fault probes.
+- C1 public decreases from 16837 to 12152 and ds from 5108 to 4665.
+  Retire unreferenced RTL tree, RXACT and string declarations, unused
+  assembly and shim types, stale environment branches and orphan
+  includes. Keep the private environment declaration, TIME_FIELDS,
+  nt_vdd.h and ABI-sensitive guest structures. Drop unused SMB tags
+  and disabled diagnostics while preserving packed access operations,
+  RAP layout and service translation. Profile-specific syntax checks
+  covered 26 SPC486 and 18 SPC386 SMB consumers.
+- Keep the T411 GDP and SAS carrier provenance. Remove 652 unreferenced
+  GDP names without changing storage, selected offsets or C-VID.
+  Group repeated SAS guards, preserving all three routes and 58 operations.
+  The initial private preprocessor replay needed the PigReg header.
+  Of 235 graph comparisons 234 agreed during concurrent trimming.
+  The remaining DMA fixture matched on separate replay in both profiles.
+  This evidence is limited to the selected graphs.
+
+The pre-study assigns the individual provider and forwarding candidates.
+Review current USER facts versus guest lifetime in S16, enumeration and
+leases in S17, Edit and dialog ownership in S18 and S19, residual public
+types and RAP in S20. No projected saving counts before removal.
+
+### Delivery
+
+t501s15a stopped before publication when the lifecycle projection still
+named refresh_graph_owned. Updated its source selector to the surviving
+wow_user_window_refresh_payload implementation.
+
+Large from B t501s15b passed 826 unit runs and 44 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 112s / 30s / 10s / 8s / 816s.
+Package manifest SHA256 a809340f9f7ae9af31c732b52bda29ba3e0e00ac0c4b4798f92f35f5db556405.

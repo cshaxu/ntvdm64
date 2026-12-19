@@ -101,13 +101,6 @@ Return Value:
     status = ( remote == 0 ) ? NERR_Success
                              : XsValidateShareName( BaseAddress + remote );
 
-    IF_DEBUG(CONVERT) {
-
-        if ( !NT_SUCCESS(status) ) {
-            NetpKdPrint(( "XsNetUseEnumVerify: sharename too long: "
-                          "discarding entry\n" ));
-        }
-    }
 
     return status;
 }
@@ -147,10 +140,6 @@ Return Value:
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
-    IF_DEBUG(USE) {
-        NetpKdPrint(( "XsNetUseAdd: header at %lx, params at %lx, level %ld\n",
-                      Header, parameters, SmbGetUshort( &parameters->Level ) ));
-    }
 
     try {
         //
@@ -176,9 +165,6 @@ Return Value:
                  FALSE  // not in native format yet
                  )) {
 
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "XsNetUseAdd: Buffer too small.\n" ));
-            }
             Header->Status = NERR_BufTooSmall;
             goto cleanup;
         }
@@ -203,17 +189,10 @@ Return Value:
         buffer = NetpMemoryAllocate( bufferSize );
 
         if ( buffer == NULL ) {
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "XsNetUseAdd: failed to create buffer" ));
-            }
             Header->Status = NERR_NoRoom;
             goto cleanup;
         }
 
-        IF_DEBUG(USE) {
-            NetpKdPrint(( "XsNetUseAdd: buffer of %ld bytes at %lx\n",
-                          bufferSize, buffer ));
-        }
 
         //
         // Convert the buffer from 16-bit to 32-bit.
@@ -237,10 +216,6 @@ Return Value:
                      );
 
         if ( status != NERR_Success ) {
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "XsNetUseAdd: RapConvertSingleEntry failed: "
-                          "%X\n", status ));
-            }
 
             Header->Status = NERR_InternalError;
             goto cleanup;
@@ -271,9 +246,6 @@ Return Value:
                      );
 
         if ( !XsApiSuccess( status )) {
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "XsNetUseAdd: NetUseAdd failed: %X\n", status ));
-            }
             Header->Status = (WORD)status;
             goto cleanup;
         }
@@ -325,10 +297,6 @@ Return Value:
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
-    IF_DEBUG(USE) {
-        NetpKdPrint(( "XsNetUseDel: header at %lx, params at %lx, device %s\n",
-                      Header, parameters, SmbGetUlong( &parameters->UseName )));
-    }
 
     try {
         //
@@ -350,11 +318,6 @@ Return Value:
                      (DWORD)SmbGetUshort( &parameters->Force )
                      );
 
-        if ( !XsApiSuccess( status )) {
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "XsNetUseDel: NetUseDel failed: %X\n", status ));
-            }
-        }
 
         //
         // Nothing to return.
@@ -412,12 +375,6 @@ Return Value:
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
-    IF_DEBUG(USE) {
-        NetpKdPrint(( "XsNetUseEnum: header at %lx, params at %lx, level %ld, "
-                      "buf size %ld\n",
-                      Header, parameters, SmbGetUshort( &parameters->Level ),
-                      SmbGetUshort( &parameters->BufLen )));
-    }
 
     try {
         //
@@ -445,17 +402,10 @@ Return Value:
                      );
 
         if ( !XsApiSuccess( status )) {
-            IF_DEBUG(API_ERRORS) {
-                NetpKdPrint(( "XsNetUseEnum: NetUseEnum failed: %X\n", status ));
-            }
             Header->Status = (WORD)status;
             goto cleanup;
         }
 
-        IF_DEBUG(USE) {
-            NetpKdPrint(( "XsNetUseEnum: received %ld entries at %lx\n",
-                          entriesRead, outBuffer ));
-        }
 
         //
         // Use the requested level to determine the format of the
@@ -497,12 +447,6 @@ Return Value:
             &invalidEntries
             );
 
-        IF_DEBUG(USE) {
-            NetpKdPrint(( "32-bit data at %lx, 16-bit data at %lx, %ld BR,"
-                          " Entries %ld of %ld\n",
-                          outBuffer, SmbGetUlong( &parameters->Buffer ),
-                          bytesRequired, entriesFilled, totalEntries ));
-        }
 
         //
         // If all the entries could not be filled, return ERROR_MORE_DATA,
@@ -593,11 +537,6 @@ Return Value:
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
-    IF_DEBUG(USE) {
-        NetpKdPrint(( "XsNetUseGetInfo: header at %lx, "
-                      "params at %lx, level %ld\n",
-                      Header, parameters, SmbGetUshort( &parameters->Level ) ));
-    }
 
     try {
         //
@@ -621,10 +560,6 @@ Return Value:
                      );
 
         if ( !XsApiSuccess( status )) {
-            IF_DEBUG(API_ERRORS) {
-                NetpKdPrint(( "XsNetUseGetInfo: NetUseGetInfo failed: "
-                              "%X\n", status ));
-            }
             Header->Status = (WORD)status;
             goto cleanup;
 
@@ -677,20 +612,11 @@ Return Value:
                      );
 
         if ( status != NERR_Success ) {
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "XsNetUseGetInfo: RapConvertSingleEntry failed: "
-                          "%X\n", status ));
-            }
 
             Header->Status = NERR_InternalError;
             goto cleanup;
         }
 
-        IF_DEBUG(USE) {
-            NetpKdPrint(( "32-bit data at %lx, 16-bit data at %lx, %ld BR\n",
-                          outBuffer, SmbGetUlong( &parameters->Buffer ),
-                          bytesRequired ));
-        }
 
         //
         // Determine return code based on the size of the buffer.
@@ -702,16 +628,10 @@ Return Value:
                  FALSE      // not in native format
                  )) {
 
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "XsNetUseGetInfo: Buffer too small.\n" ));
-            }
             Header->Status = NERR_BufTooSmall;
 
         } else if ( bytesRequired > (DWORD)SmbGetUshort( &parameters-> BufLen )) {
 
-            IF_DEBUG(ERRORS) {
-                NetpKdPrint(( "NetUseGetInfo: More data available.\n" ));
-            }
             Header->Status = ERROR_MORE_DATA;
 
         } else {

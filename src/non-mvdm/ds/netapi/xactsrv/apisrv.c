@@ -77,12 +77,6 @@ Return Value:
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
-    IF_DEBUG(SERVER) {
-        NetpKdPrint(( "XsNetServerEnum2: header at %lx, params at %lx, "
-                      "level %ld, buf size %ld\n",
-                      Header, parameters, SmbGetUshort( &parameters->Level ),
-                      SmbGetUshort( &parameters->BufLen )));
-    }
 
     try {
         //
@@ -123,10 +117,6 @@ Return Value:
                             );
 
             if ( !XsApiSuccess( status ) ) {
-                IF_DEBUG(API_ERRORS) {
-                    NetpKdPrint(( "XsNetServerEnum2: NetServerEnum failed: %X\n",
-                                  status ));
-                }
                 Header->Status = (WORD)status;
                 goto cleanup;
             }
@@ -167,9 +157,6 @@ Return Value:
 
 
             if (!XsApiSuccess( Header->Status )) {
-                IF_DEBUG(API_ERRORS) {
-                    NetpKdPrint(( "XsNetServerEnum2: I_BrowserServerEnum failed: %d\n", Header->Status));
-                }
                 goto cleanup;
             }
         }
@@ -257,10 +244,6 @@ Return Value:
     DWORD bytesRequired = 0;
     PCHAR StructureDesc;
 
-    IF_DEBUG(SERVER) {
-        NetpKdPrint(( "XsConvertServerEnumBuffer: received %ld entries at %lx\n",
-                      EntriesRead, ServerEnumBuffer ));
-    }
 
     //
     // Use the requested level to determine the format of the
@@ -302,12 +285,6 @@ Return Value:
         &invalidEntries
         );
 
-    IF_DEBUG(SERVER) {
-        NetpKdPrint(( "32-bit data at %lx, 16-bit data at %lx, %ld BR,"
-                      " Entries %ld of %ld\n",
-                      ServerEnumBuffer, ClientBuffer ,
-                      bytesRequired, *EntriesFilled, *TotalEntries ));
-    }
 
     //
     // If there are any invalid entries, subtract this from the

@@ -61,8 +61,7 @@ LRESULT CALLBACK wow_edit_window_procW(HWND, UINT, WPARAM, LPARAM);
 WNDPROC WINAPI wow_control_client_procedure(WORD fnid, BOOL unicode);
 /* Terminal owner calls while HWND identity is still enrolled. Establishes
  * the same task/borrow permission as normal EDIT entry, then invokes the
- * canonical EDIT finalizer. */
+ * canonical EDIT/ComboBox/ListBox finalizer after application destruction
+ * dispatch and before retirement, never the application subclass. */
 BOOL WINAPI wow_control_finalize_bound(HWND);
-/* Internal scoped operation, declared without exposing private WND layout. */
-BOOL WINAPI wow_control_finalize_window(HWND);
 #endif
