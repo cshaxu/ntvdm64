@@ -1,6 +1,6 @@
 ; Independently authored NE acceptance witness; not replacement guest media.
 ; ABI/messages/ordinals: original wow16/inc/windows.h and user/user.def.
-; Tests the selected original Button, EDIT, ListBox and ComboBox consumers
+; Tests Button, EDIT, ListBox and ComboBox consumers
 ; through real USER16 thunks, plus native MENU resources and ordinary exit.
 bits 16
 org 0
@@ -112,6 +112,59 @@ expect 0,0x300+%1-data
 mov word [%1-data],0
 inc word [destroyed-data]
 %endmacro
+; Direct writes to guest Local16 storage must survive Undo and Redo.
+%macro check_edit_storage 1
+settext %1,edit_seed
+send %1,0x401,0,6,6
+send %1,0x102,8,0,1       ; WM_CHAR Backspace
+send %1,0x40d,0,0,0       ; EM_GETHANDLE
+%ifidni %1,single
+expect 0,0x191
+; Single-line has no public handle. Locate the test's own unique text
+; within this module's data segment and validate its movable allocation.
+mov ax,ds
+lsl dx,ax
+jnz failed
+sub dx,6
+mov si,data_end-data
+%%scan:
+cmp si,dx
+ja failed
+cmp word [si],'Ka'
+jne %%next
+cmp word [si+2],'zP'
+jne %%next
+cmp byte [si+4],'b'
+jne %%next
+test si,2
+jnz %%found
+%%next:
+inc si
+jmp %%scan
+%%found:
+mov [edit_addr-data],si
+push si
+api 1,11                  ; LocalHandle
+%endif
+require 0x192
+mov [edit_handle-data],ax
+push ax
+api 1,8                   ; LocalLock
+require 0x193
+%ifidni %1,single
+cmp ax,[edit_addr-data]
+jne failed
+%endif
+mov bx,ax
+mov byte [bx],'Z'
+push word [edit_handle-data]
+api 1,9                   ; LocalUnlock
+gettext %1,edit_short
+send %1,0x417,0,0,0       ; EM_UNDO
+gettext %1,edit_long
+send %1,0x417,0,0,0
+gettext %1,edit_short
+%endmacro
 align 16,db 0
 code:
 api 1,91                       ; InitTask, genuine USER16 task/DS
@@ -202,6 +255,7 @@ jnz failed
 push word [word_proc-data+2]
 push word [word_proc-data]
 api 1,52                       ; FreeProcInstance after removal
+check_edit_storage single
 inc word [single_ok-data]
 mov word [phase-data],2
 call checkpoint
@@ -224,6 +278,7 @@ expect 2,0x33
 send multi,0x40b,1,0,0
 expect 7,0x34
 gettext multi,three_lines
+check_edit_storage multi
 inc word [multi_ok-data]
 mov word [phase-data],3
 call checkpoint
@@ -270,8 +325,7 @@ inc word [scroll_ok-data]
 ; Keep the original single-selection/scrolling coverage above. A separate
 ; multi-selection, tabbed list checks the actual array input/output paths.
 destroy list
-; XP ListBox's Win16 English sorting calls the registered WOWlstrcmp16,
-; returning through immutable USER16 rather than a native sort replacement.
+; The sorted list must return the entries in ascending order.
 create list_name,0x40a10003,list,owner ; LBS_SORT
 send list,0x401,0,ds,beta-data
 expect 0,0x91
@@ -349,7 +403,7 @@ mov si,buffer-data
 mov di,beta-data
 call equal_text
 %if form > 1
-; Source combo.c owns fLBoxVisible and capture, queried through real USER16.
+; Check drop state and capture through USER16.
 send combo_%[form],0x417,0,0,0 ; CB_GETDROPPEDSTATE
 expect 0,0xa0+form
 send combo_%[form],0x40f,1,0,0 ; CB_SHOWDROPDOWN
@@ -367,7 +421,7 @@ push word [combo_%[form]-data]
 push ds
 push word client_rect-data
 api 2,33                      ; GetClientRect
-; comboini.c excludes the outer edge from buttonrc (PtInRect's right edge
+; Exclude the outer edge of the dropdown button (PtInRect's right edge
 ; is exclusive). Aim inside its metric-sized button, not width-2 on edge.
 push word 2                   ; SM_CXVSCROLL
 api 2,179                     ; GetSystemMetrics
@@ -388,8 +442,17 @@ jmp failed
 send combo_%[form],0x417,0,0,0
 expect 1,0xb0+form
 send combo_%[form],0x202,0,[click_y-data],[click_x-data]
-api 2,236
-expect 0,0xb4+form
+api 2,236                     ; USER32 transfers capture to the open ComboLBox
+require 0xb4+form
+push ax
+push ds
+push word buffer-data
+push word 32
+api 2,58
+expect 9,0x1a0+form
+mov si,buffer-data
+mov di,combo_list_name-data
+call equal_text
 send combo_%[form],0x417,0,0,0
 expect 1,0xb8+form              ; releasing the button does not dismiss list
 send combo_%[form],0x201,1,[click_y-data],[click_x-data]
@@ -475,6 +538,61 @@ destroy combo_1
 destroy list
 destroy multi
 destroy single
+
+; Use the same visible owner and button. Observe actual Win16 WM_DRAWITEM
+; notifications on both sides of the USER32 focus transition.
+push cs
+push word draw_item-code
+push word [instance-data]
+api 1,51                       ; MakeProcInstance
+mov [word_proc-data],ax
+mov [word_proc-data+2],dx
+or ax,dx
+require 0x1b0
+push word [owner-data]
+push word -4                  ; GWL_WNDPROC
+push word [word_proc-data+2]
+push word [word_proc-data]
+api 2,136                     ; SetWindowLong
+mov [saved_proc-data],ax
+mov [saved_proc-data+2],dx
+or ax,dx
+require 0x1b1
+send button,0x404,11,0,1      ; BM_SETSTYLE, BS_OWNERDRAW
+push word [button-data]
+push word 4
+api 2,42                      ; SW_SHOWNOACTIVATE
+push word [button-data]
+api 2,22                      ; SetFocus
+api 2,23                      ; GetFocus
+cmp ax,[button-data]
+jne failed
+send button,0x403,1,0,0       ; BM_SETSTATE, selected
+push word [button-data]
+api 2,124                     ; UpdateWindow
+mov ax,[draw_state-data]
+expect 1,0x1b2
+push word 0
+api 2,22
+api 2,23
+expect 0,0x1b3
+send button,0x403,0,0,0
+push word [button-data]
+api 2,124
+mov ax,[draw_state-data]
+expect 3,0x1b4
+push word [owner-data]
+push word -4
+push word [saved_proc-data+2]
+push word [saved_proc-data]
+api 2,136
+cmp dx,[word_proc-data+2]
+jne failed
+cmp ax,[word_proc-data]
+jne failed
+push word [word_proc-data+2]
+push word [word_proc-data]
+api 1,52                      ; FreeProcInstance after restoration
 destroy button
 destroy owner
 mov word [phase-data],7
@@ -521,6 +639,58 @@ mov ax,0x4c02
 int 0x21
 .ok:
 ret
+; FAR PASCAL WNDPROC(HWND, UINT, WPARAM, LPARAM).
+draw_item:
+push bp
+mov bp,sp
+push ds
+push es
+push si
+push di
+push bx
+mov ds,ax
+cmp word [bp+12],0x2b         ; WM_DRAWITEM
+jne .forward
+les di,[bp+6]                 ; DRAWITEMSTRUCT16
+cmp word [es:di],4            ; ODT_BUTTON
+jne .bad
+mov ax,[button-data]
+cmp [es:di+10],ax             ; hwndItem
+jne .bad
+cmp word [es:di+12],0         ; hDC
+je .bad
+test word [es:di+8],0x10      ; ODS_FOCUS
+jz .lost
+or word [draw_state-data],1
+jmp .handled
+.lost:
+cmp word [draw_state-data],1
+jne .handled
+or word [draw_state-data],2
+jmp .handled
+.bad:
+or word [errors-data],0x4000
+.handled:
+mov ax,1
+xor dx,dx
+jmp .return
+.forward:
+push word [saved_proc-data+2]
+push word [saved_proc-data]
+push word [bp+14]
+push word [bp+12]
+push word [bp+10]
+push word [bp+8]
+push word [bp+6]
+api 2,122                      ; CallWindowProc
+.return:
+pop bx
+pop di
+pop si
+pop es
+pop ds
+pop bp
+retf 10
 ; Win16 EDITWORDBREAKPROC: far text, int start, int count, int action.
 word_break:
 push bp
@@ -634,6 +804,13 @@ list_name: db 'LISTBOX',0
 combo_name: db 'COMBOBOX',0
 invalid_dir: db '?:\T447MAP.INVALID',0
 filename: db 'CTLPROBE.BIN',0
+edit_handle: dw 0
+edit_addr: dw 0
+draw_state: dw 0
+edit_seed: db 'KazPbX',0
+edit_short: db 'ZazPb',0
+edit_long: db 'ZazPbX',0
+combo_list_name: db 'ComboLBox',0
 empty: db 0
 alpha: db 'Alpha',0
 beta: db 'Beta',0

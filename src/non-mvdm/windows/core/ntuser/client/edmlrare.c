@@ -135,11 +135,6 @@ BOOL MLInsertCrCrLf(
          */
         ped->cch += dch;
 
-        /*
-         * So that the next time we do anything with the text, we can strip the
-         * CRCRLFs
-         */
-        ped->fStripCRCRLF = TRUE;
         return TRUE;
     }
 

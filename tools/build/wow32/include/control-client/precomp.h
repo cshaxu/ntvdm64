@@ -121,11 +121,8 @@ DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
 #define SYSRGB(index) GetSysColor(COLOR_##index)
 #define GdiGetCharDimensions wow_edit_native_GdiGetCharDimensions
 #define GetCharWidthInfo wow_edit_native_GetCharWidthInfo
-#define UserGetHFONT(dc) ((HFONT)GetCurrentObject((dc), OBJ_FONT))
-#define UserGetMapMode GetMapMode
 #define MM_HIGHEST_USER_ADDRESS wow_edit_native_highest_user_address()
 #define gHighestUserAddress ((ULONG_PTR)wow_edit_native_highest_user_address())
-#define UserPolyPatBlt wow_edit_native_PolyPatBlt
 /* Original C sources use the platform SEH spellings. Preserve their
  * exception bodies and unwind, never turn these into ordinary branches. */
 #ifndef try
@@ -224,8 +221,6 @@ BOOL _FChildVisible(PWND pwnd);
 #ifndef FUNCLOG3
 #define FUNCLOG3(...)
 #endif
-/* XP w32err.h:899, retail without PRERELEASE/USER_INSTRUMENTATION. */
-#define FRE_RIPMSG0(flags, text)
 #ifndef RIPMSG0
 #define FUNCLOG6(...)
 #define FUNCLOG4(...)

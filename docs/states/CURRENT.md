@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T501 S11** — WOW text and controls.
+**Active: M0 T501 S11** — WOW text and controls, awaiting acceptance.
 
 ## Active Packet
 
@@ -25,6 +25,7 @@
 | Exit Criteria | Per-control decisions, interactions and Large. |
 | Similar-Issue Sweep | Edit, Button, ListBox, ComboBox. |
 
+P7 Large t501s11p7a passed 608 unit runs and 42 gates. Dual release verified.
 [S11 evidence](../etc/evidence/t501-s10.md#s11-text-and-controls).
 
 ## S10 Closure Record

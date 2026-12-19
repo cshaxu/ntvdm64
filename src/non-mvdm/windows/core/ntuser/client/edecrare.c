@@ -800,19 +800,6 @@ void   ECSetFont(
             ped->charWidthBuffer = NULL;
         }
 
-        //
-        // if FullWidthChar : HalfWidthChar == 2 : 1....
-        //
-        // TextMetrics.tmMaxCharWidth = FullWidthChar width
-        // ped->aveCharWidth          = HalfWidthChar width
-        //
-        if (ped->fNonPropFont &&
-            ((ped->aveCharWidth * 2) == TextMetrics.tmMaxCharWidth)) {
-            ped->fNonPropDBCS = TRUE;
-        } else {
-            ped->fNonPropDBCS = FALSE;
-        }
-
     } else {
 
         //
@@ -911,7 +898,6 @@ void   ECSetFont(
         // some spacing.
         //
         ped->cxSysCharWidth = ped->aveCharWidth;
-        ped->cySysCharHeight= ped->lineHeight;
     } else if (hOldFont)
         SelectObject(hdc, hOldFont);
 

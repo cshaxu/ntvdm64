@@ -15,8 +15,6 @@ extern struct drawing_display { UINT BitCount; } drawing_display;
 extern COLORREF drawing_colors[COLOR_MAX];
 #define gpsi (&drawing_display)
 #define SYSHBR(index) ahbrSystem[COLOR_##index]
-#define UserSetBkColor SetBkColor
-#define UserSetTextColor SetTextColor
 #undef SYSMETRTL
 #define SYSMETRTL(index) drawing_fixture_##index
 #undef SYSRGBRTL

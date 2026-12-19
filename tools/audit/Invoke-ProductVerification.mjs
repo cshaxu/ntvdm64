@@ -474,6 +474,9 @@ async function runGuestControls(gate) {
         ]);
     });
     if (Suite === 'Full') {
+        await gate('wow-guest-controls', () => node(integration + 'verify-wow-guest-api.mjs', [
+            ...sourceArgs, '--case', 'controls', '--output-root', report('wow-guest-controls')
+        ]));
         await gate('wow-native-launch', () => node(integration + 'verify-win16-native-launch.mjs', [
             ...sourceArgs, '--build-root', report('wow-native-launch')
         ]));

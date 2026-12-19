@@ -17,25 +17,9 @@
 #define LINEBUMP 32
 
 /*
- * Code to catch bug #202678, please remove it get resolved.
- */
-#define CHECK_LINE_NUMBER(iLine, ped)                                                       \
-    if (((int)iLine < 0) || ((ICH)iLine >= ped->cLines)) {                                       \
-        FRE_RIPMSG0(RIP_ERROR, "Line # is < 0 or >= ped->cLines, Please check this out!");  \
-    }
-
-/*
  * Used for ML scroll updates
  */
 #define ML_REFRESH  0xffffffff
-
-__inline void MLSanityCheck(PED ped)
-{
-    UNREFERENCED_PARAMETER(ped);    // For free build
-
-    UserAssert(ped->cch >= ped->chLines[ped->cLines - 1]);
-}
-
 
 /***************************************************************************\
 *
@@ -424,7 +408,6 @@ int MLIchToLine(
         }
     }
 
-    CHECK_LINE_NUMBER(iLo, ped);
 
     return iLo;
 }
@@ -770,7 +753,6 @@ edUnlock:
     ECUnlock(ped);
 
     if (pline) {
-        CHECK_LINE_NUMBER(line, ped);
         *pline = line;
     }
     return cch;
@@ -1594,9 +1576,7 @@ void MLBuildchLines(
                         cch = CALLWORDBREAKPROC(*ped->lpfnNextWord, (LPSTR)ptext, ichLineEnd,
                                 ped->cch, WB_LEFT);
                     } else {
-                        ped->fCalcLines = TRUE;
                         ECWord(ped, ichLineEnd, TRUE, &cch, NULL);
-                        ped->fCalcLines = FALSE;
                     }
                     if (cch > ichLineStart) {
                         ichLineEnd = cch;
@@ -1728,7 +1708,6 @@ void MLBuildchLines(
         maxCchBreak = max(maxCchBreak, ichLineEnd);
         ECUnlock(ped);
         MLInsertchLine(ped, iLine, ped->cch, FALSE);
-        MLSanityCheck(ped);
     } else
 UnlockAndEndUp:
         ECUnlock(ped);
@@ -1744,7 +1723,6 @@ UpdateScroll:
     MLScroll(ped, FALSE, ML_REFRESH, 0, TRUE);
     MLScroll(ped, TRUE,  ML_REFRESH, 0, TRUE);
 
-    MLSanityCheck(ped);
 
     return;
 }
@@ -2282,7 +2260,6 @@ DeleteAnotherChar:
                     ped->iCaretLine--;
                 }
             }
-            CHECK_LINE_NUMBER(ped->iCaretLine, ped);
             ECUnlock(ped);
         }
 

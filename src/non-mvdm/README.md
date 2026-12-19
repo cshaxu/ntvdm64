@@ -6,8 +6,10 @@ T501 S10 P9-P11 use USER32 for Button, ComboBox, ComboLBox, ListBox,
 dialog directory APIs, tabbed text and DrawState. Removed the unused
 private control layouts, probing macros, RAP headers and public text
 wrappers. Win16 Edit still needs guest-backed memory and callbacks.
-WU32DrawTextEx still reaches the XP DrawTextExA worker. Historical
-inventories below describe earlier deliveries.
+T501 S11 routes WU32DrawTextEx to USER32 through the pre-4.0 word-wrap
+conversion in Compat. Only UserIsFullWidth remains in rtl/drawtext.c.
+Edit finalization uses its retained WND and the XP WM_FINALDESTROY path.
+Historical inventories below describe earlier deliveries.
 
 T501 S10 retires the test-only XP executive probe and its fixture.
 Historical OPENNT-HOST-061 and OPENNT-HOST-144 no longer describe a

@@ -3885,7 +3885,6 @@ BOOL WINAPI wow_original_finalize_control(HWND window)
     DWORD error = GetLastError();
     PWND state = wow_window_client_validate_hwnd(window);
     WORD fnid;
-    const wow_control_entry_provider *provider;
     if (!state) return FALSE;
     fnid = GETFNID(state);
     if (fnid != FNID_EDIT) {
@@ -3897,9 +3896,8 @@ BOOL WINAPI wow_original_finalize_control(HWND window)
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;
     }
-    if (!wow_window_client_prepare_graph(window)) return FALSE;
-    provider = wow_control_original_provider();
-    (void)provider->edit_w(window, 0x0070, 0, 0);
+    /* Retained WND only. Sibling links may already be gone at finalization. */
+    (void)EditWndProcWorker(state, WM_FINALDESTROY, 0, 0, FALSE);
     if (!(state->fnid & FNID_CLEANEDUP_BIT)) {
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;

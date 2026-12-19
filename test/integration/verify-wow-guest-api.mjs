@@ -23,7 +23,7 @@ function words(bytes, offset, names) {
 function marker(bytes, offset, expected) {
     assert.equal(bytes.toString('ascii', offset, offset + 4), expected, 'Invalid guest API report');
 }
-function verifyControls(bytes, destination) {
+function verifyControls(bytes, destination, lifetime) {
     assert.equal(bytes.length, 342, 'Incomplete controls report');
     const fields = ['phase', 'errors', 'created', 'button', 'single', 'multi', 'list', 'combos', 'menus', 'destroyed',
         'leaving', 'task', 'wordCalls', 'wordNested', 'wordActions', 'scroll', 'drop'];
@@ -35,8 +35,15 @@ function verifyControls(bytes, destination) {
     writeJson(path.join(destination, 'records.json'), records);
     assert(records.every((row, index) => row.phase === index && row.errors === 0), 'Control phases failed');
     const last = records.at(-1);
-    assert(last.list === 1 && last.scroll === 1 && last.combos === 3 && last.leaving === 2 && last.task,
+    assert(last.created === 13 && last.destroyed === 11 && last.leaving === 2 &&
+        last.button === 1 && last.single === 1 && last.multi === 1 && last.list === 1 &&
+        last.scroll === 1 && last.combos === 3 && last.drop === 2 && last.menus === 1 &&
+        last.wordCalls && last.wordNested === last.wordCalls && (last.wordActions & 3) === 3,
         'Controls behavior incomplete');
+    assert(last.task && records.every(row => row.task === last.task), 'Control task changed');
+    const task = last.task.toString(16).padStart(8, '0');
+    const retirement = new RegExp('^\\d+ TaskRetirement .*task=' + task + ' stage=complete status=0\\r?$', 'gim');
+    assert.equal([...lifetime.matchAll(retirement)].length, 1, 'Control task did not retire exactly once');
     return { records };
 }
 function verifyEmbedding(bytes, observation) {
@@ -69,13 +76,25 @@ for (const selected of Case === 'all' ? Object.keys(guests) : [Case]) {
         if (selected === 'embedding') assert(!fs.existsSync(path.join(binary, 'NTVDM.REG')), 'Expected no shadow registry');
         const tests = path.join(runtime, 'tests');
         const report = path.join(destination, 'observer.txt');
+        const trace = path.join(destination, 'lifetime.txt');
         const result = await runOwned(observer, [path.join(binary, 'run16.exe'), tests, report, '--wait',
             path.join(tests, name + '.EXE'), '--observation-timeout-ms', '30000'], {
             timeout: 45000, stdout: path.join(destination, 'observer.stdout'), stderr: path.join(destination, 'observer.stderr'),
             env: { ...process.env, TEMP: runtime, TMP: runtime,
+                ...(selected === 'controls' ? { MVDM_WOW_WINDOW_TRACE_PATH: trace } : {}),
                 PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'), MVDM_OBSERVER_PRIVATE_DESKTOP: '1' }
         });
         writeJson(path.join(destination, 'observer-process.json'), result);
+        let lifetime = '';
+        if (selected === 'controls' && result.exit === 0) {
+            // run16 can return before the Win16 task has retired its remaining children.
+            const deadline = Date.now() + 10000;
+            do {
+                if (fs.existsSync(trace)) lifetime = fs.readFileSync(trace, 'utf8');
+                if (/TaskRetirement .* (?:stage=complete |task=00000000 stage=)/.test(lifetime)) break;
+                await new Promise(resolve => setTimeout(resolve, 50));
+            } while (Date.now() < deadline);
+        }
         const binaryReport = path.join(destination, 'report.bin');
         fs.copyFileSync(path.join(tests, name + '.BIN'), binaryReport);
         const bytes = fs.readFileSync(binaryReport);
@@ -83,7 +102,7 @@ for (const selected of Case === 'all' ? Object.keys(guests) : [Case]) {
         if (!ExpectStall) assert(result.exit === 0 && observation.includes('result=exited') &&
             observation.includes('exit=0x00000000'), 'Guest failed ordinary exit');
         let row;
-        if (selected === 'controls') row = verifyControls(bytes, destination);
+        if (selected === 'controls') row = verifyControls(bytes, destination, lifetime);
         else if (selected === 'embedding') row = verifyEmbedding(bytes, observation);
         else {
             assert.equal(bytes.length, 12, 'Invalid guest API receipt length');
