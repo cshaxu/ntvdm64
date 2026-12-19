@@ -2,127 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T501 S20** - Joint Compat and non-MVDM reduction.
+**Active: M0 T502 S1** - SoftPC runtime performance transfer.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S20, Ordinary. |
-| Admission And Approval | Owner authorized continuous execution and strict self-review. |
-| Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Maximize real B+C1 cuts without shifting cost or changing C2. |
-| Objective | Simplify historical services and reconcile cumulative costs. |
-| Non-goals | No C2, ABI or coverage change. |
-| Reference Baseline | 0159adbc3, S13 census. |
-| Files And ABI Surface | B and C1 headers, RAP, service fixture and final ledger. |
-| Applicable Rules | XP subset, minimum host, layer selection and net costs. |
-| Verification | Profiles, ABI, mirrors, Large from B. |
-| Expected Markers | Live consumers, green gates and verified publication. |
-| Asset Needs | Existing toolchain and test installations. |
-| Reporting Requirements | Both sizes, mirror changes and distance to 53666. |
-| Stop Conditions | Reject unsupported deletions and semantic changes. |
-| Exit Criteria | [Ledger](../etc/evidence/t501-s15-prestudy.md), verified cuts and assigned residual owners. |
-| Similar-Issue Sweep | Both CPU profiles, indirect callers, generators and fixtures. |
+| Identifier Mode | M0 T502 S1, Ordinary. |
+| Admission And Approval | Owner delegated continuous execution and review. |
+| Candidate Proposal | [Runtime](../proposals/proposal-softpc-runtime-performance-001.md). |
+| Original Owner Request | Continue queued work without increasing MVDM host differences. |
+| Objective | Measure DOS and 95/98/Me, evaluate RAM, x87, fonts and MSVC scope in order. |
+| Non-goals | No new mirror differences, no guest or protocol change. |
+| Reference Baseline | 8c2a55ca0, t501s20b. |
+| Files And ABI Surface | Build profiles, private timing experiments, existing workload harnesses. |
+| Applicable Rules | Source policy, preserved closure and layer-selected delivery. |
+| Verification | Both CPU profiles, paired CPU and wall times, semantic tests, applicable Large. |
+| Expected Markers | Correct workloads, reproducible gains or explicit rejection. |
+| Asset Needs | Existing installed guests copied to short isolated roots. |
+| Reporting Requirements | Treatment, variance, costs, physical sizes and mirror deltas. |
+| Stop Conditions | Reject behavior changes and added C2 differences. |
+| Exit Criteria | All four decisions measured and resulting package verified. |
+| Similar-Issue Sweep | RAM boundaries, x87 status changes, both fonts and DPMI. |
 
-## S19 Closure Record
+## T501 Closure Record
 
-[Evidence](../etc/evidence/t501-s15-prestudy.md). 0159adbc3, Large t501s19a.
-
-## S18 Closure Record
-
-[Evidence](../etc/evidence/t501-s15-prestudy.md). 59992cbfa, Large t501s18a.
-
-## S17 Closure Record
-
-[Evidence](../etc/evidence/t501-s15-prestudy.md). ed2fa8aa7, Large t501s17a.
-
-## S16 Closure Record
-
-[Evidence](../etc/evidence/t501-s15-prestudy.md). f4f8ce6e3, Large t501s16a.
-
-## S15 Closure Record
-
-[Evidence](../etc/evidence/t501-s15-prestudy.md). b610be110, Large t501s15b.
-
-## S14 Closure Record
-
-[Evidence](../etc/evidence/t501-s14.md). d546951ca, Large t501s14b 1039/44.
-Owner delegated acceptance. Local gains only, cold regression unresolved.
-
-## S13 Closure Record
-
-Owner accepted 0611139e2. [Evidence](../etc/evidence/t501-s13.md).
-Large t501s13j passed 826 runs and 44 gates. Dual release verified.
-C1 212/997, 209 files, 65864 lines. Compat 414 files, 41468 lines. C2 unchanged.
-
-## S12 Closure Record
-
-Owner accepted 564ec41dd. [SDK and OLE](../etc/evidence/t501-s12.md).
-Large t501s12p3e passed 830 runs and 44 gates. Dual release verified.
-C1 195/1039, 228 files, 76438 lines, 2395512 bytes. C2 unchanged.
-
-## S11 Closure Record
-
-Owner accepted 7ac7afc1f. [Evidence, S11 text and controls](../etc/evidence/t501-s10.md).
-Large t501s11p13b passed 829 runs and 43 gates. Dual release verified.
-C1 187/1011, 245 files, 125398 lines, 3957655 bytes. C2 unchanged.
-
-## S10 Closure Record
-
-Owner approved P9-P11 delivery and closure. [S10 evidence](../etc/evidence/t501-s10.md).
-Large t501s10p11c passed 42 gates and 829 runs.
-C1 170/989, 247 files, 128943 lines, 4087665 bytes. C2 unchanged.
-
-## S9 Closure Record
-
-Owner accepted c4d869573. [Redirector evidence](../etc/evidence/t501-s9.md).
-Large t501s9p6a passed 39 gates and 609 runs. Dual release verified.
-C1 184/1084, 271 files, 152793 lines, 4784202 bytes. C2 unchanged.
-
-## S8 Closure Record
-
-Owner accepted 46bab731f and fb934d3d8. [Evidence](../etc/evidence/t501-s8.md).
-Large t501s8p6c passed 40 gates, 830 runs. Support 60 passed.
-C1 184/1084, 278 files, 158402 lines, 4936164 bytes. C2 unchanged.
-Earlier W9XFAT timeout unexplained.
-
-## S7 Closure Record
-
-Owner accepted b7968fbff. [Layer evidence](../etc/evidence/t501-s7.md).
-D/E/F passed 123/114/102 matching cases, support 58. No product change or Full.
-
-## S6 Closure Record
-
-Owner accepted e1be2a9e2. [Small receipt](../etc/evidence/t501-s6.md).
-Corrected output parent. t501s6p5b passed 1102 runs and dual publication.
-
-## S5 Closure Record
-
-Owner accepted 74d893246. [RTL and path evidence](../etc/evidence/t501-s5.md).
-Large t501s5p6c passed 40 gates and 1102 runs. Earlier Win95 timeout unexplained.
-
-## S4 Closure Record
-
-Owner accepted f0e5f6dd2. [Evidence](../etc/evidence/t501-s4.md). Large t501s4p6b passed 40 gates, 1102 cases. Dual release verified. C1 189/1111, 330/172710/5542749.
-
-## S3 Closure Record
-
-Owner accepted 5e6741ec9. [Evidence](../etc/evidence/t501-s3.md). Large t501s3p5c passed 40 gates, 1101 cases. Dual release verified. C1 190/1112, 334/175582/5636570.
-
-## S2 Closure Record
-
-[WinMM and 386 drivers](../etc/evidence/t501-s2.md) delivered at 76d2eca69.
-Large t501s2p4 passed 38 gates including 1087 unit cases. Both publications
-verified. Playback acceptance does not establish sample-exact timing or the
-faulting PC of the older SPC386 timeout. No pending S2 delivery.
-
-## S1 Closure Record
-
-Owner accepted the [audit and selection rules](../etc/evidence/t501-s1.md)
-including the two inclusive size limits. Documentation only. Reuse
-f7b31ed77 [Large](../etc/evidence/t500-s23.md#p19-verification) with
-unchanged product, build, tests and release inputs. Mirror delta zero.
+[Closure](../history/m0-t501-closure.md). Reduction documented below goal.
 
 ## T500 historical records
 
@@ -248,6 +153,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 APP_VERSION0.0.483, protocol68, CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current host package is
+F250E963-AB50-4AB7-A9D6-DABDB877EEF2 ([T501 closure](../history/m0-t501-closure.md)).
+Previous T500 package was
 920317B1-ADE1-4D3A-99C9-9FC5522CED4D ([S23 Large](../etc/evidence/t500-s23.md#p19-verification),
 1089 unit runs, Full 38/38, zero production files since Full).
 Historical T497 package was

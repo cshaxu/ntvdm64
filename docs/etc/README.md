@@ -1,5 +1,7 @@
 # Supporting Material
 
+[WOW window refresh measurements, candidate patches and replay](evidence/wow-window-refresh-prestudy.md).
+
 [T501 S15 Compat necessity pre-study](evidence/t501-s15-prestudy.md).
 
 [T501 S14 build performance audit](evidence/t501-s14.md).

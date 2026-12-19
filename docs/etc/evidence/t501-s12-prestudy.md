@@ -1,6 +1,6 @@
 # T501 S12 WOW clipboard descriptor pre-study
 
-Side study for the [native services proposal](../../proposals/proposal-mvdm-native-host-services-001.md).
+Side study for the [native services proposal](../../history/m0-t501-proposal-mvdm-native-host-services-001.md).
 S11 remains active. No product changes, delivery, RPC endpoint use, clipboard
 writes or guest launches. Anchor 8738981f5 with concurrent S11 work.
 Recheck current inputs before taking the change.

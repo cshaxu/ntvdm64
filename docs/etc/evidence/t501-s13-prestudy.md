@@ -1,6 +1,6 @@
 # T501 S13 C1 removal pre-study
 
-Originally planned for S13, now [S12 P2](../../proposals/proposal-mvdm-native-host-services-001.md#s12-p2-exit-criteria-for-headers-and-generators).
+Originally planned for S13, now [S12 P2](../../history/m0-t501-proposal-mvdm-native-host-services-001.md#s12-p2-exit-criteria-for-headers-and-generators).
 Side evidence only. S11 was active. No product edit, delivery or
 S13 admission. Snapshot taken while HEAD was 8738981f5 with S11 edits.
 The hashes in build/t501-s13-prestudy/review/inputs.csv identify the

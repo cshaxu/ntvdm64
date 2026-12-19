@@ -1,6 +1,6 @@
 # Restore MVDM behavior through modern Windows services
 
-Admitted as M0 T501 for audit and design. See [Current](../states/CURRENT.md).
+Closed in [T501](m0-t501-closure.md). Historical plan and criteria follow.
 The [audio investigation](../history/m0-t500-s18-closure.md) supplies
 initial controls. Recheck the actual product graph at admission.
 

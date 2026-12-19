@@ -1,6 +1,6 @@
 # T501 S10 WOW bitmaps and drawing, pre-admission review
 
-Review input for [T501](../../proposals/proposal-mvdm-native-host-services-001.md).
+Review input for [T501](../../history/m0-t501-proposal-mvdm-native-host-services-001.md).
 The bitmap item in [S5](t501-s5.md) predates the S7 insertion. S9 is
 active. This record makes no admission, delivery or runtime claim.
 

@@ -1,6 +1,6 @@
 # T501 S11 WOW text and controls, pre-admission review
 
-Input for the [S11 exit criteria](../../proposals/proposal-mvdm-native-host-services-001.md#s11-exit-criteria-for-wow-controls).
+Input for the [S11 exit criteria](../../history/m0-t501-proposal-mvdm-native-host-services-001.md#s11-exit-criteria-for-wow-controls).
 The older [S5](t501-s5.md) text item predates the S7 insertion. No
 admission, product edit, build, publication or new runtime pass here.
 Recheck the delta from c4d8695733b0a2498e7f0716d6fa73de766cb63c to

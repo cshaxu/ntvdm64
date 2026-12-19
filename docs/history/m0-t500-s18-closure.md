@@ -3,7 +3,7 @@
 Closed by owner direction as an isolated investigation on 06391dd8b.
 The owner introduced this audio question after the [S17 DOS tests](../etc/evidence/t500-s17.md).
 No audio candidate was adopted. No tracked source, test, build, ABI,
-guest or release input changed. The [new queued investigation](../proposals/proposal-mvdm-native-host-services-001.md)
+guest or release input changed. The [new queued investigation](../history/m0-t501-proposal-mvdm-native-host-services-001.md)
 starts with the original MVDM boundary.
 
 ## Results and limits

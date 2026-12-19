@@ -1,6 +1,6 @@
 # T501 S15 Compat necessity pre-study
 
-For the [proposed S15](../../proposals/proposal-mvdm-native-host-services-001.md#s15-compat-necessity-audit).
+For the [proposed S15](../../history/m0-t501-proposal-mvdm-native-host-services-001.md#s15-compat-necessity-audit).
 Side research during S13, HEAD f88af3dea plus uncommitted changes. No
 production edits, admission, publication or final acceptance. Recheck
 against the accepted S14 revision. All 414 input hashes matched the S13
@@ -227,7 +227,7 @@ Keep both headers intact if exact carrier retention is required.
 
 ## S15 joint reduction
 
-[Plan](../../proposals/proposal-mvdm-native-host-services-001.md).
+[Plan](../../history/m0-t501-proposal-mvdm-native-host-services-001.md).
 
 ### Accounting
 
