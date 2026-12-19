@@ -122,7 +122,7 @@ async function run() {
             const rva = parseInt(address,16) - parseInt(base,16);
             assert(Number.isInteger(rva) && rva >= 0 && rva <= 0xffffffff, 'Invalid product conversion RVA');
             await compile('native-compile', 'x86', 'win16-ole-peer', provider);
-            copy(path.join(cache, 'OLEHOST.DLL'), out('OLEHOST.DLL'));
+            copy(path.join(repo, 'build/.ninja/fixtures-x86-ole/guest-probes/shell/OLEHOST.DLL'), out('OLEHOST.DLL'));
             nativePeers.push(out('OLEHOST.DLL'));
             copy(map, out('provider.map'));
             recordInputs(out('native-inputs.csv'), [fixture('wow_ole_descriptor_roundtrip.c'), out('OLEHOST.DLL'), map, image]);

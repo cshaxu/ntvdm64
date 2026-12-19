@@ -3,6 +3,11 @@ cmake_minimum_required(VERSION 3.21)
 # Configure and build of a fixture graph form one operation. Different tests
 # may configure this graph with different compile-time probe options.
 file(LOCK "${FIXTURE_BUILD}/configure-build.lock" GUARD PROCESS TIMEOUT 180)
+# Keep the x86 fixture lock. Only the OLE peer graph depends on the
+# selected WOW32 map, which otherwise invalidates every shell probe.
+if(FIXTURE_TARGET STREQUAL "win16-ole-peer")
+  string(APPEND FIXTURE_BUILD "-ole")
+endif()
 if(NOT FIXTURE_TARGET STREQUAL "win31-profile")
   find_program(compiler cl REQUIRED)
 endif()

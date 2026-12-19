@@ -315,5 +315,106 @@ No B, C1 or C2 changes. C1 201/980 and C2 2706/7122.
 
 Large from F t507s2b passed 104 unit runs and 43 gates,
 including Console-17 and Window-17. Dual publication verified.
-Product / addons / stage / publish / test in seconds: 47s / 8s / 6s / 564s.
+Product / stage / publish / test in seconds (addons reused) 47s / 8s / 6s / 564s.
 Package manifest SHA256 c7b5ea155e0df774603c3696a5f4b08e5e617130e724544b6181dbd7c15e3dbc.
+
+## Stage 3 cross-check
+
+## T507 media, I/O and WOW evidence
+
+### Reproduction and limits
+
+Run python -B build/t507-media/extract.py from the repository root after each completed delivery. The default discovers delivery-t507* or append explicit delivery IDs (without the delivery- prefix) for any of stages 1, 2 or 3. Extraction reads existing evidence only. It writes attempts.csv, gates.csv, matrix.csv, bitmap.csv, ole.csv, images.csv, audio.csv and witnesses.json here. No rebuild, launch or test is hidden in extraction. Gate names are exact. Carried PassedIn records do not count as new observations. Missing files or gates do not mean zero elapsed. Review every attempt including interrupted runs, not only the latest report. Read matrix.csv alongside attempts.csv for first-attempt scope.
+
+Original source reference 40a633e0d, component boundary 72d1a72f29, horizontal e18f1bbd9 and admission 9780bbe45. The original source revision has no matched Full or media CPU receipt in the supplied comparable set. S1 P6 below is an early post-change observation. It is not a measurement of 40a633e0d. Sources are docs/etc/evidence/t497-s1-p6-result.json, t497-s21-p1-result.json, t497-s26-p1-result.json and build/delivery-*/Full/timings.json. T501 changed the audio backend, source subsets, tooling and test selection, T502 font gathering, T503 WOW identity refresh, T504 mirror audit, T505 component cleanup and T506 provider/build ownership. Different tests, input identities, build layers, wall-clock contention, profile and inclusion of unit tests prevent attributing whole-run differences to product speed. No driver or mirror implementation was audited or changed here.
+
+### Gate observations
+
+First-attempt wall time in seconds. F means failure. Dash means unavailable under that exact name. Last column is the median and observed min–max of six passing T503s1a, T504s1a, T505s1b, T505p2a, T506s1a and T506p2a runs. These different packages are useful for scheduling estimates only. Max is an observed tail, not a percentile estimate. Concurrent gates overlap. Do not sum them.
+
+| Workload | T497 S1 | S21 | S26 | T506 P2 | Recent n=6 median [range] |
+|---|---:|---:|---:|---:|---:|
+| DOS audio | 94.653 | 123.384 | 147.555 | 63.133 | 57.706 [47.833–63.133] |
+| Windows 3.1 desktop audio | 137.804 | 139.370 | 240.704 F | 129.417 | 119.556 [106.904–141.018] |
+| Windows 95 desktop audio | 409.118 F | 227.797 | 370.744 | 177.706 | 159.822 [148.213–177.706] |
+| DOS4GW NESticle | 21.824 | 21.747 | – | 28.667 | 27.342 [26.823–28.667] |
+| DOS redirector | 41.725 | 38.511 | 61.055 | 24.870 | 22.523 [20.058–28.913] |
+| Guest LFN | – | 29.572 | 36.206 | 24.706 | 20.642 [18.513–24.706] |
+| W9XFAT | – | – | – | 188.171 | 167.952 [156.402–188.171] |
+| WOW frontiers | 67.675 | 67.616 | 67.645 | 72.955 | 70.014 [69.320–72.955] |
+| WOW bitmap | – | – | – | 11.620 | 9.747 [8.460–11.620] |
+| WOW controls | – | – | – | 23.694 | 22.389 [15.396–48.861] |
+| WOW guest controls | – | – | – | 40.917 | 33.545 [31.724–41.011] |
+| WOW OLE descriptors | – | – | – | 190.168 | 154.326 [152.816–190.168] |
+| WOW native launch | 35.326 | 31.888 | 44.902 | 22.076 | 16.914 [15.967–22.076] |
+| WOW SOL options | 55.466 | 37.624 | 48.555 | 22.691 | 17.457 [16.923–22.691] |
+| WOW window borrow | – | – | – | 18.151 | 16.885 [12.383–27.746] |
+
+S1 first attempt passed 34/36, then 0/1, 2/2 and 1/1. S21 passed 37/37. S26 passed 32/34, 4/5 and 1/1. The first failed retirement and Win31 audio. The second still failed Win31 audio. Retain the later 229212 ms audio pass separately. T502 failed guest-lfn at environment guard, 42/43, then ran only that gate in the 47818 ms supplement. T506 P2 from C1 passed 43/43 in 672422 ms including unit-tests (213274 ms). package digest A7EA209DB11D592CCD93B7695133ACA34DFAF3441B52171F4FA7888FF3DE5D2A. The execution and publication wrappers are separate.
+
+### Endpoint evidence and ownership
+
+* Audio. T501 S2 settled on the single MVDM WinMM provider. CPU owns DMA progress and IRQ, audio completion wakes it, reset cancels pending output. A submitted header or IRQ cannot establish rendered sound. See docs/etc/evidence/t501-s2.md lines 40–62 and 271–316. The T506p2a DOS receipt has reset 170, version 2.01, one IRQ and one probe IRQ and rendered 500/1000 Hz. Each Windows desktop made one guest start and a fullscreen round trip, both WAV and MIDI reopened twice with eight MCI operations each. verify-guest-windows-audio.mjs:73–94 validates the audio output and ordered operation results. Phase 3 guest milliseconds and peak spectral ratios in audio.csv are distinct from host elapsed time.
+* Windows 3.1 WAV 1209/1263 and 0.999915/0.999888, MIDI 2801/2856 and 0.960420/0.858888. Windows 95 WAV 1947/1866 and 0.999915/0.999888, MIDI 2202/2593 and 0.960390/0.854811. T501 S2 Windows 95 WAV 2413/1855 and MIDI 2293/2700. Two rounds do not establish throughput, exact reproduction, host CPU or scheduling latency. Keep the independent output witness, no shorter dwell based on IRQ.
+* Graphics. ntvdm-exe/win32/console_client.c:138–140 attaches the publisher, compat/console_graphics.c:129 signals source work, compat/publication.c:121–163 owns events, pending payload and heap-copy lifetime. compat/console_services.c:797–815 bridges transmission. ntvwm-exe/presentation.c:194 offers a captured snapshot with distinct lifetime. Removing the deferred copy requires proof that the producer retains the source until handoff and final drain. NESticle graphics-result recorded three 640×400 frames with menu present, hidden and present again. This is an image transition witness, not frame rate. t502-runtime.md reports eight alternating 30000-call pairs for each profile. Equal font-bank wall medians decreased from 10.043 to 4.594 μs (386) and 10.105 to 5.251 μs (486). Distinct 486 CPU rose from 8.659 to 8.854 μs. Actual Window EDIT, four measured rounds per configuration after warmup, gave 386 worker wall median 3287 [3219–3538] to 3285 [3109–3306] ms, CPU 1398 to 1375. 486 wall 3330 [3212–3472] to 3221 [3127–3369], CPU 1516 to 1398. Overlap precludes a general speed claim.
+* File I/O. compat/guest_fs.c:369 retains the single wide path resolution and encodes the prefix for DBCS-safe offsets. Its 32768-WCHAR output allocation is 65536 bytes per reached call, no lifetime or concurrency evidence supports a global scratch buffer. T506p2a LFN COM and EXE had code page 437, phase 7 and exact enumeration bytes. W9XFAT DOS, missing, duplicate, combined negative and Win95 guest file checks passed. Do not generalize the 437 cases to multilingual validation. dos-redirector-netapi/timing.json reports 8654 ms preparation, 3797 body, 425 reset and 253 cleanup within 13132 ms, compared with 24870 ms outer. Neither is isolated file throughput. t502-runtime.md lines 117–145 reports two 486 pairs per system from staged process creation to successful LFNAPI receipt. Windows 95 baseline wall/CPU pairs 13280/9234 and 12785/8672, font 12718/8844 and 12545/8797. Windows 98 baseline 33957/28344 and 35029/29891, font 33764/28344 and 33998/28516. ME baseline 52058/45031 and 49431/43094, font 50043/43250 and 49654/42875. A 20 ms sampler and small samples do not establish file service regression.
+* WOW. T506p2a guest controls ended at phase 8, 14 created, 12 destroyed, two leaving, zero errors. Preserve native registration and nested calls, not just exit status. docs/etc/evidence/t503-window-refresh.md lines 87–110 records two fresh processes per variant in ABBA order, two opens each, 15-second observation and game-thread CPU. SOL first open wall/CPU 317.6/211.0 to 293.2/203.0 ms. Repeat 67.2/62.5 to 70.6/62.5, ranges 64.8–69.6 and 69.2–72.0. Repeat custom +4.0 ms and scores +2.3 ms, paint stabilization +24 and +31.5 ms. Intervals overlap. Preserve these possible regressions, 15.6 ms thread CPU granularity and sample count. T503 isolated requested allocation reductions (5468 and 245212 bytes to 5200) are separate from process memory.
+
+### Stage 3 recommendation
+
+1. Remove repeated OLE graph invalidation. The actual control lane in tools/audit/Invoke-ProductVerification.mjs:477–488 runs two clipboard formats times reject and roundtrip, with separate evidence, test processes, ownership and cleanup. verify-win16-shell-hook-probe.mjs:90–91 and 113–129 requests default shell probes then the OLE peer with an explicit WOW32 path. BuildFixtureGraph.cmake resets NTVDM_OLE_PROVIDER to empty on the next default call. The signature includes options and the cache digest. This changes graph identity even when no native inputs changed. On T506p2a the three serial configure + generate costs were 22.0, 17.9 and 18.1 s, including two no-work invocations. Across six recent runs 50.6/52.6/56.0/51.6/52.1/58.0 s, median 52.35 s. These are CMake-reported durations, not a promise of equal savings. Build lock, process launch, guest work and other lanes remain.
+2. ole.diff is a proposed test/build-only change (+6/-1, two files). Keep the same command, validation and existing configure-build.lock. Append -ole to the binary directory after acquiring the lock for just this target. Only the OLE DLL source path in the test changes. No production or mirror changes, calls, allocations, data copies or waits added to the product. One conditional CMake decision. No C functions change. Existing guest-probes/shell CLIPREJ remains in the default graph. A second cache costs disk and first configuration. No declarations of unconditional providers, no environment mutation, no bypass of Ninja. A standalone caller uses the same command, but must look for OLEHOST.DLL in fixtures-x86-ole. Verify both formats and both directions, checked original rejection, malformed input, exact image and map RVA, guest cleanup and hash records. Missing or mismatched providers must still fail. Warm repetitions must retain Ninja dependency checks and no forced default graph reset. Compare ole.csv to the old gate and track first-time configuration separately.
+3. WOW bitmap scheduling. unit-targets.mjs:46–53 begins timing before prepareUnitBuilds. fixture-process.mjs:68–90 prepares the MSVC environment per Node process. Across six passing runs the difference between inclusive group time and child wall was 7017–9734 ms, median 7899. Ninja's child was 740–1379 ms, fixture 216–335 ms. T506p2a no work, 9734/1041/246. The interval before child launch cannot be Ninja lock time for this target. It includes setup and possible process scheduling. Unit writers already finished per Invoke-ProductVerification.mjs:639–646. Do not skip the build based on presence or carry compiler environment into a guest to reduce this cost.
+4. Memory. No matched peak working set, private bytes, capture-to-display latency or per-gate CPU series in the inspected Full witnesses. T506p2a NTVDM 2350592 disk bytes, WOW32 873984, NTCON 425984, NTVWM 391680. images.csv records hashes and sizes against runtime manifests. No claim of reduced RSS. Keep stages and profile selection explicit. Retain the original nonzero failures and timing outliers. This evidence-only pass did not run the product or modify tracked files.
+
+
+### Final acceptance
+
+The media notes above record the pre-change diagnosis. The approved
+implementation isolates the peer under fixtures-x86-ole after acquiring
+the original x86 graph lock. Only the caller that consumes OLEHOST.DLL
+changes path. Separate cache and configuration stamps cost disk space
+and one cold configure. Retain all map, DLL, guest probe and toolchain
+dependencies. Shared graph dispatch requires selection from A. One
+additional CMake condition at module scope, no functions introduced.
+Test +1/-1, build +5/-0, no assembly changes. No relaxation of timeouts,
+guest behavior, independent probe contexts or release-hash checks.
+
+Gate elapsed in ms, OLE configure plus generate in seconds for all
+four probes including cold configuration. Gate times can overlap.
+
+| Delivery | Scope | Full ms | Cooked | Console | Window | WOW bitmap | OLE | OLE configuration s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| t506p2a | C1 | 672422 | 40797 | 67234 | 62842 | 11620 | 190168 | 58.0 |
+| t507s1a | F | 554167 | 4820 | 68344 | 55933 | 9983 | 149362 | 49.3 |
+| t507s2b | F | 538799 | 4620 | 67490 | 54950 | 9674 | 152859 | 50.4 |
+| t507s3a | A | 516414 | 4292 | 60116 | 57563 | 8198 | 132676 | 21.8 |
+
+Final graph audit using T506 native-source-graph on the 13 actual
+images matched every compiler owner set. Relative to the T506 P1 table
+only NTVDM changed from 526/525/531 compiler records/sources/project
+inputs to 525/524/530 after A20 removal. Within T507 no product changes,
+no new product edges, owners, call layers, copies, heap objects, waits,
+cleanup paths or shipped files. Total 8 test/build files +48/-20 across
+the three stages. No new runner or duplicated product path.
+
+B plus C1 ended at 93,799 physical lines compared with 107,332 at
+T501 S15 entry. The 13,533 reduction (12.61 percent) falls 40,133
+lines short of the stretch. No credit for code movement. The remaining
+XP obligations and rejections are recorded in [T501](t501-s15-prestudy.md),
+[component review](t505-components.md) and [layer review](t506-layers.md).
+C2 closure preserved. No unsupported performance extrapolation across
+hosts, CPU profiles or historical suites.
+
+Large from A t507s3a passed 1039 unit runs and 44 gates,
+including Console-17 and Window-17. Dual publication verified.
+Product / addons / stage / publish / test in seconds: 24s / 27s / 9s / 6s / 543s.
+Package manifest SHA256 184fa0a76e45f8d9891c6e02929ad201370d6c50a71799948b7c6b2851ced7c5.
+
+The four OLE runs retained all ten step logs and all verdicts. Only
+the first native peer needed configuration (20.5 s plus 1.3 s generation).
+The second peer and all ordinary probe configurations were reused. The
+observed gate delta vs stage 2 was -20.183 s. Different layer selection
+and concurrent work preclude attributing the entire Full difference
+to that change. Final thirteen-image file and principal section sizes
+match stage 1. Full gate time excludes preparation by delivery.cmd.
