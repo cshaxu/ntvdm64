@@ -2,28 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T501 S9** — Redirector, NetAPI and RAP.
+**Active: M0 T501 S10** — WOW bitmap and drawing primitives.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T501 S9, Ordinary. |
-| Admission And Approval | Owner approved parallel P2-P6. |
+| Identifier Mode | M0 T501 S10, Ordinary. |
+| Admission And Approval | Owner admitted parallel P1 audit only. |
 | Candidate Proposal | [Host services](../proposals/proposal-mvdm-native-host-services-001.md). |
-| Original Owner Request | Reuse Windows, minimize C1 and Compat. |
-| Objective | Separate provider calls from DOS conversion. |
-| Non-goals | No live network or guest edits. |
-| Reference Baseline | 9b875a473. |
-| Files And ABI Surface | VDMREDIR, NetLib, RAP and XactSrv. |
+| Original Owner Request | Recheck pre-study and propose Windows reuse. |
+| Objective | Separate host drawing from Win16 resource semantics. |
+| Non-goals | No product edits, builds or control rewrite. |
+| Reference Baseline | c4d869573, t501s9p6a. |
+| Files And ABI Surface | WOW32 bitmap slot, C1 ntuser, Compat and fixtures. |
 | Applicable Rules | T501 limits and repository rules. |
-| Verification | t501s9p6a Large passed. Owner review pending. |
-| Expected Markers | [P1-P6](../etc/evidence/t501-s9.md). |
-| Asset Needs | Existing S8 outputs. |
-| Reporting Requirements | Evidence and both size metrics. |
-| Stop Conditions | Regression or T501 limit. |
-| Exit Criteria | Tests, commit and push. |
-| Similar-Issue Sweep | Indirect users and both CPU profiles. |
+| Verification | Static callers, maps, package and receipt inspection. |
+| Expected Markers | [P1 findings and plan](../etc/evidence/t501-s10.md). |
+| Asset Needs | Existing S9 outputs. |
+| Reporting Requirements | XP differences and physical sizes. |
+| Stop Conditions | Await owner approval before implementation. |
+| Exit Criteria | Reviewed provider and retention decisions. |
+| Similar-Issue Sweep | Both CPUs, generated and test-only consumers. |
+
+## S9 Closure Record
+
+Owner accepted c4d869573. [Redirector evidence](../etc/evidence/t501-s9.md).
+Large t501s9p6a passed 39 gates and 609 runs. Dual release verified.
+C1 184/1084, 271 files, 152793 lines, 4784202 bytes. C2 unchanged.
 
 ## S8 Closure Record
 
@@ -39,23 +45,13 @@ D/E/F passed 123/114/102 matching cases, support 58. No product change or Full.
 
 ## S6 Closure Record
 
-Owner accepted [Retirement and Small receipt](../etc/evidence/t501-s6.md).
-e1be2a9e2, t501s6p5b passed 1102 unit runs with both publications verified.
-C1 now has 188 points / 1110 lines (-1 / -1), 279 files (-49),
-159400 lines (-11128) and 4961816 bytes (-531003). C2 unchanged.
-The original Small run rolled back on missing output parent, corrected
-in the Small entry point. Owner selected Small for S6.
+Owner accepted e1be2a9e2. [Small receipt](../etc/evidence/t501-s6.md).
+Corrected output parent. t501s6p5b passed 1102 runs and dual publication.
 
 ## S5 Closure Record
 
-Owner accepted 74d893246. [RTL and path evidence](../etc/evidence/t501-s5.md). Large t501s5p6c
-passed all 40 gates and 1102 unit runs. Dual publication verified.
-C1 remains at 189 points / 1111 lines, now 328 files (-2), 170528
-text lines (-2182), 5492819 bytes (-49930). C2 unchanged. Compat
-sources decreased by 25 lines. OEM output and private scratch handling
-remain. The initial Win95 private FAT desktop timeout was not explained.
-Both subsequent runs passed including real exit. This documentation-only
-closure reuses the final Large receipt without changing the package.
+Owner accepted 74d893246. [RTL and path evidence](../etc/evidence/t501-s5.md).
+Large t501s5p6c passed 40 gates and 1102 runs. Earlier Win95 timeout unexplained.
 
 ## S4 Closure Record
 
