@@ -959,7 +959,7 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/softpc.new/host/inc/host_cpu.h']
     },
     'base-client-lifetime': {
-        worker: true, unitComponent: 'non-mvdm', target: 'original-server-lifecycle-test.exe',
+        worker: true, unitComponent: 'ntsrv-exe', target: 'original-server-lifecycle-test.exe',
         cases: [one('original-server-lifecycle-test', [
             'PASS: GetNextVDMCommand wait failure releases capture',
             'PASS: original first-VDM, record/command/directory capacity'], {
@@ -973,7 +973,8 @@ Object.assign(profiles, {
                 return [];
             }
         })],
-        after: ['src/non-mvdm/base/win32/client/vdm.c', 'src/compat/base_capture.c']
+        after: ['src/non-mvdm/base/win32/client/vdm.c', 'src/compat/base_capture.c',
+            'src/ntsrv-exe/opennt/source/base_dispatch.c']
     },
     'system-classifier': {
         productGraph: { x86: 'worker', x64: 'launcher' }, arches: ['x86', 'x64'],

@@ -269,9 +269,29 @@ static BOOL command_negatives(void *payload,uint32_t bytes,const BASE_API_MSG *o
         !memcmp(&startup,&saved,sizeof(saved)) && id==0xabcdu;
 }
 
+/* Only this in-process client fixture receives raw XP CSR numbers. */
+static uint32_t fixture_operation(CSR_API_NUMBER number)
+{
+    switch (number) {
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM): return BROKER_VDM_CHECK;
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepUpdateVDMEntry): return BROKER_VDM_UPDATE;
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand): return BROKER_VDM_GET_NEXT;
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepExitVDM): return BROKER_VDM_EXIT;
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepIsFirstVDM): return BROKER_VDM_IS_FIRST;
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetVDMExitCode): return BROKER_VDM_EXIT_CODE;
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepSetReenterCount): return BROKER_VDM_REENTER;
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepSetVDMCurDirs): return BROKER_VDM_SET_DIRECTORIES;
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetVDMCurDirs): return BROKER_VDM_GET_DIRECTORIES;
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepBatNotification): return BROKER_VDM_BAT;
+    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepRegisterWowExec): return BROKER_VDM_WOWEXEC;
+    default: return 0;
+    }
+}
+
 NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, PCSR_CAPTURE_HEADER capture,
     CSR_API_NUMBER number, ULONG length)
 {
+    const uint32_t operation=fixture_operation(number);
     NTSTATUS result;
     STARTUPINFOA decoded;
     LPSTARTUPINFOA savedStartup=NULL;
@@ -281,26 +301,26 @@ NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, PCSR_CAPTURE_HEAD
     BASE_GET_NEXT_VDM_COMMAND_MSG savedGet;
     OPENNT_BASE_GET_COMMAND getCommand={0};
     unsigned char getRequest[112+16*BROKER_VDM_PAYLOAD_FIELDS];
-    if (deniedWait && number==CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand)) {
+    if (deniedWait && operation==BROKER_VDM_GET_NEXT) {
         if (!capture || captures!=1) return STATUS_INVALID_PARAMETER;
         ((PBASE_API_MSG)message)->u.GetNextVDMCommand.WaitObjectForVDM=deniedWait;
         return STATUS_SUCCESS;
     }
     message->CaptureBuffer=NULL; /* The decoder builds a server-local message. */
     if (!scalar_negatives()) return STATUS_INVALID_PARAMETER;
-    if (number==CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepUpdateVDMEntry)) {
+    if (operation==BROKER_VDM_UPDATE) {
         unsigned char update[48];
         if (!OpenNtBaseEncodeUpdateCommand((PBASE_API_MSG)message,3,1,update,sizeof(update),&payloadBytes) ||
             !OpenNtBaseDecodeUpdateCommand(update,payloadBytes,1,(PBASE_API_MSG)message,&requestId) || requestId!=3)
             return STATUS_INVALID_PARAMETER;
     }
-    if (number == CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM)) ++launchCalls;
-    if (enqueueGate && number == CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand)) {
+    if (operation==BROKER_VDM_CHECK) ++launchCalls;
+    if (enqueueGate && operation==BROKER_VDM_GET_NEXT) {
         PBASE_GET_NEXT_VDM_COMMAND_MSG request = &((PBASE_API_MSG)message)->u.GetNextVDMCommand;
         ++retryCalls;
         if (retryCalls == 2) retryExit = request->ExitCode;
     }
-    if (number == CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM)) {
+    if (operation==BROKER_VDM_CHECK) {
         PBASE_CHECKVDM_MSG request=&((PBASE_API_MSG)message)->u.CheckVDM;
         savedCheck=*request;
         if (!OpenNtBaseEncodeCheckCommand((PBASE_API_MSG)message,1,1,NULL,0,&payloadBytes)) return STATUS_INVALID_PARAMETER;
@@ -317,14 +337,14 @@ NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, PCSR_CAPTURE_HEAD
             *request=savedCheck; HeapFree(GetProcessHeap(),0,payload); return STATUS_INVALID_PARAMETER;
         }
     }
-    if (number == CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand)) {
+    if (operation==BROKER_VDM_GET_NEXT) {
         PBASE_GET_NEXT_VDM_COMMAND_MSG request=&((PBASE_API_MSG)message)->u.GetNextVDMCommand;
         savedGet=*request;
         if (!OpenNtBaseEncodeGetCommand((PBASE_API_MSG)message,2,1,getRequest,sizeof(getRequest),&payloadBytes)) return STATUS_INVALID_PARAMETER;
         if (OpenNtBasePrepareGetCommand(getRequest,payloadBytes,1,(PBASE_API_MSG)message,&getCommand)) return STATUS_NO_MEMORY;
     }
-    result = OpenNtBaseDispatchOperation(message,OpenNtBaseVdmOperation(number),length);
-    if (number==CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepUpdateVDMEntry)) {
+    result = OpenNtBaseDispatchOperation(message,operation,length);
+    if (operation==BROKER_VDM_UPDATE) {
         unsigned char wire[32];
         uint32_t size,cut;
         BASE_API_MSG original=*(PBASE_API_MSG)message,copy;
@@ -343,8 +363,8 @@ NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, PCSR_CAPTURE_HEAD
             return STATUS_INVALID_PARAMETER;
         *(PBASE_API_MSG)message=copy;
     }
-    if (!scalar_roundtrip((PBASE_API_MSG)message,OpenNtBaseVdmOperation(number))) result=STATUS_INVALID_PARAMETER;
-    if (number == CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand)) {
+    if (!scalar_roundtrip((PBASE_API_MSG)message,operation)) result=STATUS_INVALID_PARAMETER;
+    if (operation==BROKER_VDM_GET_NEXT) {
         PBASE_GET_NEXT_VDM_COMMAND_MSG response=&((PBASE_API_MSG)message)->u.GetNextVDMCommand;
         uint64_t direct;
         BOOL prepared=OpenNtBaseFinishGetCommand((PBASE_API_MSG)message,&getCommand);
@@ -360,7 +380,7 @@ NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, PCSR_CAPTURE_HEAD
             !OpenNtBaseApplyGetCommand(getCommand.reply,getCommand.reply_bytes,1,2,(PBASE_API_MSG)message,&direct)) result=STATUS_INVALID_PARAMETER;
         OpenNtBaseReleaseGetCommand(&getCommand);
     }
-    if (number == CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM)) {
+    if (operation==BROKER_VDM_CHECK) {
         PBASE_CHECKVDM_MSG request=&((PBASE_API_MSG)message)->u.CheckVDM;
         request->StartupInfo=savedStartup;
         request->CmdLine=savedCheck.CmdLine; request->AppName=savedCheck.AppName;
@@ -393,7 +413,7 @@ NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, PCSR_CAPTURE_HEAD
         }
         HeapFree(GetProcessHeap(),0,payload);
     }
-    if (enqueueGate && number == CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand) &&
+    if (enqueueGate && operation==BROKER_VDM_GET_NEXT &&
         ((PBASE_API_MSG)message)->u.GetNextVDMCommand.WaitObjectForVDM) SetEvent(enqueueGate);
     return result;
 }
@@ -417,7 +437,7 @@ static DWORD WINAPI enqueue_after_wait(LPVOID unused)
     message.u.CheckVDM.CmdLine = command;
     message.u.CheckVDM.CmdLen = sizeof(command);
     message.u.CheckVDM.StartupInfo = &startup;
-    enqueueStatus = OpenNtBaseDispatch((PCSR_API_MSG)&message,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM),sizeof(message.u.CheckVDM));
+    enqueueStatus = OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BROKER_VDM_CHECK,sizeof(message.u.CheckVDM));
     queuedParent = message.u.CheckVDM.WaitObjectForParent;
     if (OpenNtBaseBindProcessRegistry(NULL)!=&processRegistry) return 7;
     if (OpenNtBaseServerRequestThread()!=&localThread ||
@@ -1170,15 +1190,20 @@ int main(int argc, char **argv)
 
     ZeroMemory(&m,sizeof(m));
     {
-        CSR_API_NUMBER api=CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepIsFirstVDM);
+        const uint32_t api=BROKER_VDM_IS_FIRST;
+        uint32_t op;
         CHECK(OpenNtBaseBindServerRequestThread(NULL)==&thread);
-        CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,api,sizeof(m.u.IsFirstVDM))==STATUS_ACCESS_DENIED);
+        for(op=BROKER_VDM_CHECK;op<=BROKER_VDM_WOWEXEC;++op)
+            CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,op,0)==STATUS_ACCESS_DENIED);
+        CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,api,sizeof(m.u.IsFirstVDM))==STATUS_ACCESS_DENIED);
         CHECK(OpenNtBaseBindServerRequestThread(&thread)==NULL);
-        CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,api,sizeof(m.u.IsFirstVDM)-1)==STATUS_INVALID_PARAMETER);
-        CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,api,sizeof(m.u.IsFirstVDM)+1)==STATUS_INVALID_PARAMETER);
-        CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCreateProcess),0)==STATUS_INVALID_PARAMETER);
+        CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,api,sizeof(m.u.IsFirstVDM)-1)==STATUS_INVALID_PARAMETER);
+        CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,api,sizeof(m.u.IsFirstVDM)+1)==STATUS_INVALID_PARAMETER);
+        CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCreateProcess),0)==STATUS_INVALID_PARAMETER);
+        CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,0,0)==STATUS_INVALID_PARAMETER);
+        CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_WOWEXEC+1,0)==STATUS_INVALID_PARAMETER);
         m.h.ClientId.UniqueProcess=(HANDLE)0x1234;
-        CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,api,sizeof(m.u.IsFirstVDM))==0 && m.u.IsFirstVDM.FirstVDM);
+        CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,api,sizeof(m.u.IsFirstVDM))==0 && m.u.IsFirstVDM.FirstVDM);
         CHECK(m.h.ClientId.UniqueProcess==thread.ClientId.UniqueProcess);
         CHECK(m.h.ClientId.UniqueThread==thread.ClientId.UniqueThread);
         puts("PASS: production dispatch rejects unbound/short/long/unknown requests without consuming first-VDM state; trusted identity replaces input");
@@ -1192,7 +1217,7 @@ int main(int argc, char **argv)
     m.u.CheckVDM.CmdLine = command;
     m.u.CheckVDM.CmdLen = sizeof(command);
     m.u.CheckVDM.StartupInfo = &startup;
-    CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM),sizeof(m.u.CheckVDM)) == 0);
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_CHECK,sizeof(m.u.CheckVDM)) == 0);
     CHECK(m.u.CheckVDM.VDMState == VDM_NOT_PRESENT);
     CHECK(BaseSrvGetConsoleRecord((HANDLE)1,&record) == 0 && record != NULL);
     CHECK(record->DOSRecord->VDMState == VDM_TO_TAKE_A_COMMAND);
@@ -1202,16 +1227,16 @@ int main(int argc, char **argv)
     m.u.GetSetVDMCurDirs.ConsoleHandle = (HANDLE)1;
     m.u.GetSetVDMCurDirs.lpszzCurDirs = dirs;
     m.u.GetSetVDMCurDirs.cchCurDirs = sizeof(dirs);
-    CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepSetVDMCurDirs),sizeof(m.u.GetSetVDMCurDirs)) == 0);
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_SET_DIRECTORIES,sizeof(m.u.GetSetVDMCurDirs)) == 0);
     m.u.GetSetVDMCurDirs.lpszzCurDirs = output;
     m.u.GetSetVDMCurDirs.cchCurDirs = 1;
-    status = OpenNtBaseDispatch((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetVDMCurDirs),sizeof(m.u.GetSetVDMCurDirs));
+    status = OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_GET_DIRECTORIES,sizeof(m.u.GetSetVDMCurDirs));
     CHECK(status == (ULONG)STATUS_INVALID_PARAMETER);
     CHECK(m.u.GetSetVDMCurDirs.cchCurDirs == sizeof(dirs));
     CHECK(record->lpszzCurDirs != NULL);
-    CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetVDMCurDirs),sizeof(m.u.GetSetVDMCurDirs)) == 0);
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_GET_DIRECTORIES,sizeof(m.u.GetSetVDMCurDirs)) == 0);
     CHECK(!memcmp(output,dirs,sizeof(dirs)) && record->lpszzCurDirs == NULL);
-    CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetVDMCurDirs),sizeof(m.u.GetSetVDMCurDirs)) == 0);
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_GET_DIRECTORIES,sizeof(m.u.GetSetVDMCurDirs)) == 0);
     CHECK(m.u.GetSetVDMCurDirs.cchCurDirs == 0);
     CHECK(SetVDMCurrentDirectories(sizeof(dirs),dirs) && captures == 0);
     ZeroMemory(&m,sizeof(m));
@@ -1263,7 +1288,7 @@ int main(int argc, char **argv)
     m.u.GetNextVDMCommand.CmdLine = output;
     m.u.GetNextVDMCommand.CmdLen = 1;
     m.u.GetNextVDMCommand.StartupInfo = &startup;
-    CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand),sizeof(m.u.GetNextVDMCommand)) == (ULONG)STATUS_INVALID_PARAMETER);
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_GET_NEXT,sizeof(m.u.GetNextVDMCommand)) == (ULONG)STATUS_INVALID_PARAMETER);
     CHECK(m.u.GetNextVDMCommand.CmdLen == sizeof(command));
     CHECK(record->DOSRecord->VDMState == VDM_TO_TAKE_A_COMMAND);
     ZeroMemory(&clientInfo,sizeof(clientInfo));
@@ -1282,7 +1307,7 @@ int main(int argc, char **argv)
     ZeroMemory(&m,sizeof(m));
     m.u.GetNextVDMCommand.ConsoleHandle = (HANDLE)1;
     m.u.GetNextVDMCommand.ExitCode = 7;
-    CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand),sizeof(m.u.GetNextVDMCommand)) == 0);
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_GET_NEXT,sizeof(m.u.GetNextVDMCommand)) == 0);
     workerWait = m.u.GetNextVDMCommand.WaitObjectForVDM;
     CHECK(workerWait && WaitForSingleObject(workerWait,0) == WAIT_TIMEOUT);
     CHECK(WaitForSingleObject(parentWait,0) == WAIT_OBJECT_0);
@@ -1339,7 +1364,7 @@ int main(int argc, char **argv)
     m.u.GetNextVDMCommand.CmdLen = sizeof(output);
     m.u.GetNextVDMCommand.StartupInfo = &startup;
     /* XP requires an admitted shared-WOW record; absent is not an empty queue. */
-    CHECK(OpenNtBaseDispatch((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand),sizeof(m.u.GetNextVDMCommand)) == (ULONG)STATUS_NOT_FOUND);
+    CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_GET_NEXT,sizeof(m.u.GetNextVDMCommand)) == (ULONG)STATUS_NOT_FOUND);
     ZeroMemory(&clientInfo,sizeof(clientInfo));
     clientInfo.VDMState = ASKING_FOR_WOW_BINARY;
     clientInfo.CmdLine = output;

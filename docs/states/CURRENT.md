@@ -17,7 +17,7 @@
 | Reference Baseline | S11 P4 0144792a0, 55699 lines. [S12 measured subset](../etc/evidence/t510-s12.md). |
 | Files And ABI Surface | A-F and fixtures. Parallel B+C1 research only. |
 | Applicable Rules | Native first, XP semantics, layered delivery. |
-| Verification | Large from B. |
+| Verification | Large B passed. F dispatch Medium RPC and nesting. |
 | Expected Markers | Atomic commit, guest ACK and cancellation. |
 | Asset Needs | Existing SDK and fixtures. |
 | Reporting Requirements | Component costs and mirror deltas. |
@@ -25,7 +25,7 @@
 | Exit Criteria | Prove ownership, test and deliver. |
 | Similar-Issue Sweep | Check resources, imports and generated inputs. |
 
-S12 t510s12a Large passed. Continue A-F review. S13 paused.
+S12 t510s12a Large, t510s12b F Medium passed. S13 paused. Keep O: free space above 275 GiB.
 
 ## S11 Closure Record
 
