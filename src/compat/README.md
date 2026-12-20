@@ -7,11 +7,8 @@ path handles nonnegative indices. Native styles go to USER32, which
 enforces ListBox creation-time bits. Borrowed Button views still need
 creation and retirement tracking.
 
-T501 S10 P9 uses the USER32 Button procedure directly. The
-`include/wow_button_focus.h` conversion updates only the no-click bit
-across XP dialog focus changes, reading current state after callbacks.
-This retires the private button lifetime, bitmap atlas, icon measurement
-and DrawState adapters. See the [S10 ledger](../../docs/etc/evidence/t501-s10.md).
+USER32 supplies the Button procedure, bitmap and icon rendering, and DrawState.
+See the [S10 ledger](../../docs/etc/evidence/t501-s10.md).
 
 T501 S3 removes the control brush, button image and drawing providers.
 The [ownership ledger](../../docs/etc/evidence/t501-s3.md) supersedes
@@ -225,12 +222,23 @@ assignment, conflicting reassignment, cleanup and repeated cleanup through the
 production WOW32 operation; the boundary supplies only a controlled PWND.
 Actual WOW lifetime and Full guest tests remain separate delivery evidence.
 
-The original `_GetDlgItem` (OpenNT client/wow.c:251-265) and
-`SetDialogPointer` (kernel/miscutil.c:24-37), revision
-5c5b979ec08c17d3ca2eb70e8aad62d26515d01c, now reside in C's existing
-[dialog manager](../non-mvdm/windows/core/ntuser/client/dlgmgr.c).
-B retains the opaque HWND boundary and uses the existing synchronous dialog
-provider; it no longer owns these private-layout implementations.
+## Win16 dialogs
+
+[Dialog creation](wow_dialog_creation_binding.c) keeps WOW task and borrow
+scopes around native modal and modeless calls. [Window creation](wow_window_creation_binding.c)
+enrolls the root and children through the existing CBT path, restores guest
+module and creation data, and attaches the Win16 menu. Registered WOW callbacks
+announce the HWND when requested and allocate one shared segment on the first
+Win16 EDIT when `DS_LOCALEDIT` is clear. With that flag set, EDIT uses the
+guest module's data segment. The root binding releases any allocated segment
+at teardown.
+
+USER32 handles dialog navigation. The existing message-return observer
+applies `BM_SETDONTCLICK` to the radio button's no-click bit even if a
+subclass consumes the message. [Default processing](wow_dialog_finalization_binding.c)
+uses native dialog state and keeps the guest HWND binding alive across callbacks.
+
+## Other USER bindings
 
 [wow_input_membership.c](../compat/wow_input_membership.c) retains OpenNT kernel/input.c AddAttachment/Recalc2,
 revision 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c, by owner-approved P22
@@ -243,7 +251,7 @@ with its sole C consumer in [cleanup.c](../non-mvdm/windows/core/ntuser/kernel/c
 Its original symbol, table values and type/flag definitions are unchanged.
 
 P24 extracts client/client.c into [wow_class_client.c](../wow32-dll/source/wow_class_client.c) (WOW32 binding owner), [wow_default_window_bits.c](../wow32-dll/source/wow_default_window_bits.c),
-`WOWDlgInit`/`GetEditDS`/`ReleaseEditDS` (now in [C dlgmgr.c](../non-mvdm/windows/core/ntuser/client/dlgmgr.c)) and [wow_control_state.c](../wow32-dll/source/wow_control_state.c) (OpenNT client/client.c:2826, 2834). The remaining
+and [wow_control_state.c](../wow32-dll/source/wow_control_state.c) (OpenNT client/client.c:2826, 2834). The remaining
 OpenNT bodies retain their bindings and ABI; RegisterClassWOWA originates at OpenNT `windows/core/ntuser/client/client.c:2183`. Original ntcftxt.h still implements
 class registration. Provenance is recorded in each unit.
 

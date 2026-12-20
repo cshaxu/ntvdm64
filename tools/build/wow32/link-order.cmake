@@ -3,12 +3,6 @@ set(wow_extra_order
   obj_callpr32_obj
   obj_compat_wow_window_capture_obj
   obj_compat_wow_registry_binding_obj
-  obj_opennt-user_control-body-dlgbegin_obj
-  obj_opennt-user_control-body-dlgend_obj
-  obj_opennt-user_control-body-dlgmgr_obj
-  obj_opennt-user_control-body-dlgmgrc_obj
-  obj_opennt-user_control-body-dlgmgr2_obj
-  obj_opennt-user_control-body-dmmnem_obj
   obj_opennt-user_control-body-winmgrc_obj
   obj_opennt-user_control-view-winmgr_obj
   obj_opennt-user_control-view-wow_obj
@@ -65,16 +59,12 @@ set(wow_extra_order
   obj_compat_wow_input_group_lifetime_obj
   obj_compat_wow_dialog_creation_binding_obj
   obj_compat_wow_dialog_keyboard_binding_obj
-  obj_compat_wow_dialog_call_bindings_obj
   obj_compat_wow_dialog_procedure_bindings_obj
   obj_compat_wow_dialog_finalization_binding_obj
-  obj_compat_wow_dialog_native_bindings_obj
-  obj_compat_wow_dialog_state_bindings_obj
   obj_compat_wow_default_message_bindings_obj
   obj_compat_wow_default_native_bindings_obj
   obj_compat_wow_default_state_bindings_obj
   obj_compat_wow_default_window_bindings_obj
-  obj_compat_wow_dialog_context_bindings_obj
   obj_compat_wow_edit_call_bindings_obj
   obj_compat_wow_edit_storage_obj
   obj_compat_wow_edit_reconcile_obj
@@ -107,7 +97,6 @@ set(wow_extra_order
   obj_compat_wow_control_brushes_obj
   obj_compat_wow_dialog_slots_obj
   obj_compat_wow_user_failure_obj
-  obj_compat_wow_native_dialog_obj
   obj_compat_wow_native_controls_obj
   obj_compat_wow_profile_native_obj
   obj_compat_wow_task_event_binding_obj

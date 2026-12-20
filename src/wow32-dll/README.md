@@ -2,7 +2,7 @@
 
 T510 S4 uses the native USER32 EDIT class with a Win16 storage bridge.
 See [Native EDIT and Win16 storage](#native-edit-and-win16-storage).
-T501 S18 moved host dialog state to zeroed USER heap storage.
+For Win16 dialogs see [Native dialogs](#native-dialogs).
 
 T501 S16 supersedes historical DispatchClientMessage references below.
 USER32 dispatches native calls. Only typed guest entries enter the WOW
@@ -299,13 +299,13 @@ Direct production-owner diagnostics and real Win16 Hook/window callbacks are
 required alongside the complete affected cohort before publication.
 
 ADAPTER-WOW-076 canonicalizes the original signed16 HWND carrier at shared
-original-dialog/control entries and immutable guest entries using the exact
+dialog/control entries and immutable guest entries using the exact
 binding's retained identity. Ordinary guest windows without original host
 state use their existing published window
 owner's full identity instead; no original state is fabricated. Native
 property lookup validates the input first; strict graph/callback publication
 still consumes full generation identities and rejects stale full handles.
-This covers original EndDialog, dialog/default handling, dialog API callers
+This covers EndDialog, dialog/default handling, dialog API callers
 and saved control/guest procedure invocation. Native-procedure pass-through
 keeps its caller's original argument; only retained behavior entries normalize
 without changing original bodies, native fallback, original scheduling or
@@ -316,8 +316,7 @@ existing exact HWND binding. Original Find/Replace callback initialization
 registers its existing DIV335 wrapper; normal destruction consumes it, and
 neutralized task-terminal WM_DESTROY invokes it once under early resource
 cleanup permission, outside publication locks. It is not a second COMMDLGTD
-registry or a saved application-procedure fallback. Original resource/PDLG
-cleanup stays with its existing owner; no guest or mirror delta is added.
+registry or a saved application-procedure fallback.
 
 ADAPTER-WOW-072 selects the missing native x86 entry for an immutable original
 WOW procedure/callback pair in wow_window_procedure_entry.c. Core r3 builds;
@@ -359,14 +358,6 @@ guest execution. Core r3 retains failed test composition/observability rows
 and the native callback-policy finding; their coherent remediation is pending.
 Do not interpret historical r15/app results as evidence for these changed inputs.
 
-ADAPTER-WOW-063 dialog initialization now restores the actual native dialog
-procedure in finally, including exception propagation. Initial mutation
-failure returns without consuming the slot; any restoration failure uses
-the existing terminal adaptation boundary. The original creator and
-native slot authority are unchanged. The supplemental initialization fixture
-uses real A/W subjects with explicit setter/scheduler fault doubles; the
-separate native-owner probe retains actual USER calls. Neither is guest proof.
-
 ADAPTER-WOW-071 stages the native address-owner boundary required by original
 kernel/class.c::_RegisterClassEx and identity classification at class/WND
 replacement and CallWindowProc. A scoped native class registration/query
@@ -383,19 +374,6 @@ docs/etc/evidence/m0-t447-s3-control-source-audit.md (class-address-r1).
 This staged group has no new mirror/guest diff; integrated validation and
 coherent product delivery remain pending.
 
-S3 full-link closure selects OPENNT-HOST-079's original clres template/modal
-entry as a separate object; wow_title_modal invokes its private body name,
-not its own public redirect. Existing task/borrow/context ownership remains.
-The build also wires the two existing parent callout-transition exports and
-the native RTL size/DOS-name imports; no substitute implementation is added.
-These changes resolve full-link-r1's omissions; full-link-r2 now links both
-current worker and provider without force-multiple. ADAPTER-WOW-063 also
-routes MapDialogRect/four ANSI DlgDir APIs through existing task/borrow/context
-ownership to privately named original bodies. Unowned native windows retain
-native behavior; no native PCBOX/PDLG reinterpretation. r44 passes29 fixtures,
-including arguments/result/error/exception tests of the five recovered entries.
-Real WINMINE/SOL gameplay works but normal completion fails0x42b in
-current-apps-r1/r2. These candidates are not accepted or published.
 Failure-only r3 traces prove native class unregister succeeds with zero live
 windows but a retired WND still pins copied CLS. Its release now transfers
 storage to the existing parent collector instead of demanding immediate free;
@@ -413,14 +391,6 @@ getter is called only for nonnegative indices; its production selection
 rejects negative indices rather than importing unused GetWindowData. Public
 negative access stays in the existing facade. No dummy provider or inferred
 private flags are added.
-
-ADAPTER-WOW-063 additionally owns wow_dialog_procedure_bindings.c/.h:
-the approved actual-HWND procedure/result slots, scoped native notification
-dispatch and native terminal cleanup. Original PDLG retains behavior/resource
-roles; no native CPD layout, helper window, guest mutation or persistent
-procedure/encoding cache. Normal destruction and task exit retire native
-storage separately from original finalization. This staged integration still
-requires whole-product/lifecycle acceptance; native probes are supplemental.
 
 ADAPTER-WOW-063 original private-word setter composition: select the unchanged
 kernel/getset.c xxxSetWindowLong body in the production provider. FCallerOk
@@ -446,15 +416,6 @@ notifications, including the owner-approved pre-4.0 difference. No helper,
 message filter or additional mirror diff. CPD/private-precomp closure remains
 separate; fixture success is not full product acceptance.
 
-OPENNT-HOST-108 restores original direct/descendant dialog lookup,
-default-button transfer/removal and style/version-dependent rectangle
-arithmetic. The adapter adds no lookup/button policy: existing SendMessage
-handoff and retained graph serve original workers. Creation and modal entries
-now install/restore the existing default-geometry context along with their
-dialog inputs; ordinary cleanup does not acquire new geometry dependencies.
-The original bodies are staged for the complete control graph, not yet
-production-selected. Source matches are not runtime acceptance.
-
 ADAPTER-WOW-063 / OPENNT-HOST-107: original ComboBox help inheritance now
 has its original rtl/help.c owner. Only the private-property leaf changes:
 the existing page-domain generation stores the native context-help scalar
@@ -471,7 +432,7 @@ USER lock/borrow owner. The control precomp binds the two original names;
 RevalidateHwnd remains the original NoRip alias. The NT4 shared handle table,
 desktop mapping and CallbackWnd private storage are not imported/cast onto
 modern USER. This is identity/lifetime adaptation, not new control behavior.
-Private word/dialog access retains its separate owned-state validator.
+Private word access retains its separate owned-state validator.
 Source tracing and staged actual-domain assertions are in the S3 ledger;
 complete body/link/runtime acceptance remains pending.
 
@@ -480,17 +441,6 @@ the matching SDK definitions, not replacement font functions. Export
 availability is checked; vector and full-control acceptance remain unrun.
 See the S3 control-source ledger for exact source and binary identities.
 
-ADAPTER-WOW-063 dialog system-input closure: original dlgbegin/dlgmgr read
-the message font, screen/work rectangles, snap-to preference, system font
-dimensions and initialized dialog class atom. A per-entry dialog context
-obtains those native resources/preferences and restores nested TLS ownership.
-The temporary message font is only a source for original CreateDlgFont's
-clone and is released after creation returns or raises. Finalization and
-EndDialog require no new preference/font acquisition. Original parsing,
-font selection/cloning, positioning and cursor policy stay in original code.
-The context is a finite input projection, not another SERVERINFO owner.
-Whole dialog body/build selection and real lifecycle acceptance remain open.
-
 ADAPTER-WOW-063 declaration composition: wow_shared_user_abi.h is the sole
 guarded inclusion owner for original unguarded wowuserp.h used by cleanup
 and client-layout views. The original-layout THREADINFO pointer is scoped
@@ -498,17 +448,6 @@ as PWOW_CLIENT_THREADINFO during layout inclusion, not confused with the
 input-group adapter's PTHREADINFO. No structure fields or original ABI header
 are changed. This addresses the grouped boundary-build declaration failures;
 rebuild and runtime verification remain required.
-
-ADAPTER-WOW-063 class identity projection: recovered dlgmgr.c's superclass
-notification reads only CLS.atomClassName through WND.pcls. The existing
-class-registration binding now owns an original-layout, immutable identity
-view initialized at that same registration publication. WND attachment uses
-that view while its existing class reference retains it, including after
-unregister/detach. This is not a native CLS cast or another class registry;
-other CLS fields are not admitted inputs. Class-less observed HWNDs still
-require their separate graph-owned identity construction before selection.
-Original dlgmgr code remains unchanged. Lifetime assertions are staged,
-not runtime evidence.
 
 ADAPTER-WOW-069 sampled-borrow identity correction: cached observed WW must
 match the current page-domain backing generation, not HWND alone. An outer
@@ -581,15 +520,6 @@ Initially managed client-state attachment now retains the exact published
 generation before exposing PWND; failure leaves guest identity unchanged.
 Supplemental lifecycle assertions are unrun.
 
-ADAPTER-WOW-063 dialog finalization retains the original partial-creation
-case: VALIDATECLASSANDSIZE may set FNID_DIALOG before PDLG allocation fails.
-When both WFDIALOGWINDOW and PDLG are absent, the terminal binding applies
-xxxFreeWindow's final CLEANEDUP mark without allocating a new dialog/pool.
-Mismatched flag/pointer and already-deleted unclean states still fail. The
-fixture includes idempotent empty cleanup, no-pool and mismatch negatives;
-these are staged, not real original allocation-failure acceptance. No mirror
-or guest diff is added.
-
 ADAPTER-WOW-063's local scalar/name publication now prepares all enrolled
 bindings and name buffers before the existing page-domain graph commit.
 The same field writer serves individual refresh and group commit; original
@@ -643,8 +573,7 @@ The source/ABI evidence is in the S3 control ledger. Resolution is lazy and
 local to this leaf.
 Missing export/failure is returned, never represented as a successful no-op;
 the original-call binding now enforces that failure before continuing the
-unchanged ListBox branch. Symbolic NtUserCallNoParam dispatch binds this reset
-and the separately scoped dialog queue reset without old service numbers.
+unchanged ListBox branch.
 The staged provider graph now includes the leaf; original-body selection and
 runtime verification are still pending. Added mirror lines: zero. Acceptance
 remains grouped with ComboBox/ListBox recovery, including the shell tracking
@@ -693,13 +622,21 @@ The historical [source/ABI admission](../../docs/etc/evidence/m0-t447-s3-control
 documents ADAPTER-WOW-057. The remaining native USER/GDI leaves serve
 shared control and dialog callers.
 
-## Shared USER control and dialog bindings
+## Native dialogs
 
-The shared screen rectangle follows original clinit's DISPLAY IC
-DESKTOPHORZRES/DESKTOPVERTRES input. Combo placement and dialog clipping use
-the same invocation-owned record; the earlier dialog-only SM_CXSCREEN/
-SM_CYSCREEN sampling and separate rectangle were removed. The dimensions
-are host resource inputs, not an alternative window/desktop authority.
+WOW32 converts the Win16 template and preserves the guest procedure and
+initialization parameter. Compat passes the full control list to USER32
+through `CreateDialogIndirectParamA/W` or `DialogBoxIndirectParamA/W`.
+The existing creation observer enrolls the dialog and its controls before
+guest callbacks. Win16 menu resources and shared EDIT segments stay with
+the guest HWND binding.
+
+USER32 owns layout, fonts, default buttons, focus, modal dispatch and
+the procedure and result slots. Compat scopes `DefDlgProc`,
+`IsDialogMessage`, `MapDialogRect` and `EndDialog` to WOW execution.
+See [the Win16 bridge](../compat/README.md#win16-dialogs).
+
+## Shared USER control bindings
 
 ADAPTER-WOW-058 measures SYSTEM_FONT through GdiGetCharDimensions and
 captures display depth in the scoped drawing context.
@@ -757,121 +694,6 @@ to that same update owner on native return. External observations never enter
 this path; unenrolled local windows remain unenrolled. No second geometry
 sampling/enumeration is introduced. Module identity is read through native
 USER, not inferred from the current task. Group verification remains pending.
-This is a storage seam for the existing original createw/class-extra and
-miscutil/PDLG contracts; no new control algorithm or second cleanup scheduler
-is admitted. Complete creator/private-precomp wiring and grouped tests remain
-pending, so this does not admit a selectable partial implementation. The staged terminal
-edge now selects FNID_DIALOG before identity withdrawal and calls original
-DefDlgProcWorker with WM_FINALDESTROY under retained task/resource and HWND
-borrow scopes. It checks original pointer/flag cleanup, not the ambiguous
-zero return, and never allocates a PDLG merely to release it. Normal A/W entries
-now share those scopes and invoke the same original worker. FNID_DIALOG class
-imports select that entry; the WOW DefDlgProc adapter selects it only for an
-already recovered dialog, preserving untouched native ownership otherwise.
-The existing canonical-procedure matcher now recognizes both A/W dialog
-entries. The original module-cleanup
-table restores the recovered Unicode dialog entry rather than modern USER's
-unrelated dialog state. Standard-class fixtures cover initial targets,
-canonical matching and the retained original cleanup owner; they are unrun.
-Early exit now patches recovered dialogs to DefWindowProc, as original
-PatchThreadWindows does for the client-only FNID_DIALOG; final resource
-release stays after child destruction. The creation entry now calls original
-InternalCreateDialog; private-precomp and complete group link remain open.
-The staged control-client/precomp.h now composes the existing admitted
-layout, original callback-memory macros, native service and drawing bindings
-for that group. Dialog units also select the shared control-client binding
-profile, then override only their call-scoped system-input view. It contains
-no replacement control algorithm. This header is not yet selected by the
-production generator: remaining symbol/identity closure and whole-group
-verification still gate selection. Its presence is not a build/pass claim.
-Its dialog-state leaf validates that same retained class-extra capacity and
-calls unchanged SetDialogPointer. It owns no PDLG allocation, reference table,
-native USER pointer or alternate state transition. Original ValidateDialogPwnd
-and DefDlgProcWorker remain the allocation/cleanup policy owners.
-Positive-index getters/setters now select original _GetWindowLong and client
-_SetWindowLong for an already recovered dialog, preserving native ownership
-otherwise. A thin continuation connects the client to original
-xxxSetWindowLong on the same retained WND. Original zero/error returns cannot
-fall through to unrelated native dialog state. Native CPD and full group
-private-precomp/build wiring remain mandatory before this is selectable.
-The staged owns-state predicate reuses native same-process validation and
-requires the exact enrolled allocation, rejecting copied/sampled carriers.
-It preserves last-error for the original denial owner. It is only a local
-recovered-state boundary, not a general implementation of system/logon
-privileges. Original FCallerOk/TestWindowProcess build mapping remains pending;
-the supplemental state fixture is unrun.
-
-ADAPTER-WOW-062 stages the x86 native creation leaf for original dialogs.
-It also resolves the named zero-argument NtUserZapActiveAndFocus export for
-original EndDialog's queue reset. Current x86 USER's caller and win32u stub
-confirm the zero-argument ABI; no NT4 service selector or private address is
-used. The original operation is VOID; the binding's BOOL reports dependency
-resolution only. The staged native fixture checks cleared active/focus state,
-no activation/focus notifications and repeated clearing. It remains unrun;
-original EndDialog's private-precomp/call-boundary wiring is still required.
-The corresponding wow_dialog_call_bindings.c now stages the existing
-native-call begin/end scope around this VOID leaf, with finally-based unwind
-and existing fail-fast handling if entry, service resolution or restoration
-fails. The original caller cannot observe an ordinary FALSE after mutating
-dialog state, so failure is not silently ignored. Its supplemental scope
-fixture covers each failure and native exceptions; it is unrun. Private
-precomp mapping and full group selection remain pending.
-It accepts only an already resolved native class atom and original counted
-title. Original USER's14-slot call cannot be cast to current win32u's17-slot
-export. The adapter uses the inspected current native dialog call shape:
-class/original-version class are the same resolved atom, optional slots are
-zero, and native version uses its low word; full module facts remain with
-the original caller. Original ANSI-creator and Unicode-string encoding stay
-independent. No class lookup, activation-context resolver, direct private-code
-address or guessed native WOW pointer is introduced. This is not a generic
-CreateWindow replacement. The source-shaped dialog entry now surrounds this
-leaf with the existing class resolution, CBT enrollment, native-call scope
-and rollback. Explicit version facts do not require another version-query
-callback. Native-leaf and enrollment fixtures are staged, not run. It remains
-unselected/unverified pending the complete dialog owner and native/guest
-acceptance; existing creation consumers gain a pending link dependency.
-
-OPENNT-HOST-081 restores the original WOWDlgInit callback dispatcher alongside
-GetEditDS/ReleaseEditDS. ADAPTER-WOW-056 maps pfnInitDlgCallback and
-pfnWowSetFakeDialogClass to the existing registered input table. The staged
-creation entry now calls original InternalCreateDialog, which calls that
-dispatcher at its original point. The ADAPTER-WOW-052 native approximation
-(per-dialog property, CBT/return hooks, callback and rollback state) is removed,
-not retained as fallback. Roots and children use existing explicit creation
-enrollment. New original/private-precomp dependencies are not yet selected in
-the production graph. No second callback table or hardcoded initializer is
-introduced; full modal/default/creator group acceptance is still required.
-The WOW modal facade no longer substitutes native DialogBoxIndirectParamA/W:
-it passes complete flags through the style/task/borrow scopes to original
-clres.c. The existing provider redirect also binds EndDialog to the recovered
-state owner, with native ownership retained only for untouched native dialogs.
-The original dlgend.c is selected with WOW_ORIGINAL_DIALOG_END so its body
-defines wow_original_EndDialog, not the adapter's wow_user_end_dialog.
-Only that translation unit receives the override; other original callers
-still enter the task/borrow-scoped adapter. The production and supplemental
-generators share this selection. Complete product linking remains pending.
-Likewise only dlgmgr.c selects WOW_ORIGINAL_DIALOG_DEFAULT: its A/W public
-wrappers have private wow_original_DefDlgProcA/W names. They cannot define
-the native ownership adapter's wow_native_DefDlgProcA or a local SDK API.
-Production recovered dispatch retains its scoped DefDlgProcWorker call;
-untouched native dialogs retain the native service path. This is a name
-binding correction, not replacement default-dialog behavior.
-
-Dialog result and user writes retain the original xxxSetWindowLong path.
-The same finite call binding exposes the existing current task's client-info
-record to original GetAppVer. It does not use the module-version callback,
-WND compatibility bits or a cached process-wide version. Original xxxInitTask
-remains the sole initializer; a missing current-task record is an invariant
-failure, not a fabricated version. Supplemental call/macro fixtures remain
-unrun with the rest of this group.
-
-The shared state-call boundary keeps dlgmgr.c's temporary WFWIN40COMPAT
-color-selection bit in the retained original WND read by clmsg.c, not in
-modern USER private state. Original client.c guards and dialog set/call/clear
-ordering remain unchanged; native style mutations retain their separate
-resource path. The source ledger registers the finite correction and unrun
-no-native-call, restoration, last-error and missing-state assertions. No
-original mirror or guest change is required.
 
 ADAPTER-WOW-057/061 additionally bind original lb1.c NtUserAlterWindowStyle
 through the named x86 native HWND/mask/value leaf and required existing WND
@@ -881,47 +703,15 @@ records pinned native call-site/stack evidence. Native mutation/notification
 and mocked readiness/refresh failure assertions are staged, not run.
 
 The same original-control facade maps existing enable/move/position/parent/
-activation/scroll services to the common scoped native-call owner and modal
-WaitMessage to the existing task-aware wait. ShowWindow uses the same boundary:
+activation/scroll services to the common scoped native-call owner. ShowWindow uses the same boundary:
 original SHOW_OPENWINDOW is the public value1/SW_SHOWNORMAL alias, not a private
 operation. DC release stays with native GDI/USER. These are build bindings, not
 new control policies or proof that the full original group is selected.
 
-ADAPTER-WOW-062 binds original dialog NtUserSetThreadState through the named
-native two-argument queue operation. Original QF_DIALOGACTIVE activation and
-cleanup ordering remain in dlgmgr.c; native input remains the message-bit
-producer. No process-local queue cache or synthetic character-message flag is
-introduced. The S3 ledger records current native operand/stack evidence and
-the unrun argument/failure fixture; real input and cleanup remain acceptance
-requirements.
-
-ADAPTER-WOW-062 also stages the original dialog-system-menu outgoing edge.
-The unchanged creator's SFI symbol is a compile-time function binding, never
-a numeric NT4 operation passed to modern USER. The named one-HWND native
-service owns the actual menu resource; the existing native-call owner handles
-entry, return publication and unwind. Preserve its BOOL result and last error;
-missing service is an adaptation failure, not a successful no-op. No second
-menu cache, original desktop structure or guest change is introduced. The S3
-ledger records the native call/stub evidence; command contents, lazy mutation
-and actual menu lifetime still require the unified group acceptance.
-
-ADAPTER-WOW-061 completes the reached dialog public-service facade for native
-foreground activation, context-help IDs and cursor position/display count.
-These use the existing execution/publication owner, not new dialog policy or
-copied resource state. NtUserGetSystemMenu uses the existing menu identity and
-publication owner. Original foreground-queue predicates remain separately
-unresolved; binding SetForegroundWindow does not replace those conditions.
 Original ListBox NtUserDragDetect likewise uses scoped native DragDetect:
 the original user32.def exports these as the same operation. Keep the POINT
 unchanged and leave selection/button-up/WM_BEGINDRAG policy in lboxctl2.c;
 the adapter does not add an input loop or synthesize drag notifications.
-
-ADAPTER-WOW-063 binds original SFI_SETDIALOGPOINTER to the existing retained
-dialog-state owner. The original VOID call receives a checked UINT-to-PDLG
-boundary; a failed validation is terminal instead of being ignored. Both
-initial installation and final clearing reach unchanged SetDialogPointer,
-including its FNID/WFDIALOGWINDOW transitions. No old pointer is passed to
-modern USER and no duplicate dialog record is allocated.
 
 The same call boundary now covers original public UpdateWindow/RedrawWindow
 and Unicode SetWindowText/SetDlgItemText calls. The existing native-call
@@ -929,19 +719,7 @@ owner releases/restores execution permission and publishes return state;
 SetDlgItemText targets the child selected by its native item lookup, not the
 dialog's thread by assumption. The original-control facade explicitly selects
 the redirects, including the existing SendMessageW wrapper, without depending
-on the original WOW thunk build profile. No original
-paint, text, dialog or control algorithm changes. Supplemental real-HWND
-paint/text/nesting/failure checks in wow_user_task_lifecycle_fixture are staged,
-not run; original dialog-precomp selection remains an open group dependency.
-
-ADAPTER-WOW-051's message boundary now has a Unicode entrance for the
-recovered USER dialog island. Original dlgmgr.c:DialogBox2 uses Unicode
-PeekMessage/DispatchMessage; WOW thunks retain ANSI. One lifecycle_message
-body owns the unchanged publication, queue scans, yield and wait sequence;
-only native PeekMessageA/W selection differs. Registration-bridge W entries
-and scoped DispatchMessageW reuse the existing owner. No second queue,
-text codec or scheduler is introduced. Real-HWND WM_CHAR, PM_NOREMOVE,
-empty filter, WM_QUIT and invalid-output assertions are staged, not run.
+on the original WOW thunk build profile.
 
 ADAPTER-WOW-058 also captures the existing default geometry context before
 entering original controls. lboxrare.c:xxxLBSize calls original GetWindowBorders
@@ -950,10 +728,6 @@ was insufficient. Both snapshots are installed only after successful capture
 and restored together in finally. Destruction does not acquire new metrics.
 No original border arithmetic or native metric policy is replaced. Nested
 default-worker restoration checks are staged; full list resize is unverified.
-
-ADAPTER-WOW-056 preserves the dialog's GetEditDS and ReleaseEditDS
-calls in dlgmgr.c. These manage the dialog data segment independently
-of the lifetime of an individual native EDIT.
 
 ADAPTER-WOW-063 captures the class extra extent and A/W provenance in
 the existing window record. The binding owns one allocation from creation
@@ -998,18 +772,6 @@ are released on exceptional exits as well as ordinary failures. The existing
 native-creation runner has a separate `-CreationUnwind` fault row for outer
 scope/TLS/hook/borrow restoration; ordinary coverage retains the production
 object unchanged. Both staged rows still require grouped execution.
-
-ADAPTER-WOW-031/063 creation enrollment preserves the EDIT bridge and the
-recovered DIALOG procedure. Explicit creators carrying captured version/facts
-now establish their shared WND before the first application callback. This
-includes custom dialog classes: InternalCreateDialog validates that WND
-directly after creation, independently of whether the class procedure calls
-the default dialog handler. No PDLG is fabricated here; original
-ValidateDialogPwnd still owns promotion. Generic implicit creation without
-captured facts remains unresolved rather than inheriting parent provenance.
-The native creation fixture checks WND availability during WM_NCCREATE and
-retained A/W/version state after the counted creator returns; it remains
-unrun pending the dependency-group build.
 
 The staged S3 observed-WW reader consumes words, style, extended style and
 module from the same retained page-domain backing. Module is host metadata,

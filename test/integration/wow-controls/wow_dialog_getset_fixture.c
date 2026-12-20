@@ -6,17 +6,21 @@
 /* Links the three original get/set bodies and the actual access adapter.
  * CPD resolution, process authority and native style writes are explicit
  * doubles, not evidence of product service closure or guest acceptance. */
-static DIALOG window;
+static struct { WND wnd; LONG extra[3]; } window;
 /* Original mapper reads a host SERVERINFO, never a guest address token. */
 ULONG_PTR gHighestUserAddress = ~(ULONG_PTR)0;
 static PWND selected = &window.wnd;
-static DLG data;
+static HWND fixture_hwnd;
+static INT_PTR CALLBACK app_a(HWND w,UINT m,WPARAM a,LPARAM b)
+{ (void)w; (void)a; (void)b; return m == WM_APP ? 25 : FALSE; }
+static INT_PTR CALLBACK app_w(HWND w,UINT m,WPARAM a,LPARAM b)
+{ (void)w; (void)a; (void)b; return m == WM_APP ? 52 : FALSE; }
 static BOOL same_process;
 static BOOL caller_ok = TRUE;
 static CALLPROCDATA cpd;
 static DWORD token, conversion, original_proc;
 static unsigned failures, conversions;
-#define FIXTURE_WINDOW ((HWND)(ULONG_PTR)0x101)
+#define FIXTURE_WINDOW fixture_hwnd
 #define CHECK(c) do { if (!(c)) { ++failures; printf("FAIL line=%d\n", __LINE__); } } while (0)
 void fixture_check(BOOL condition, int line)
 { if (!condition) { ++failures; printf("FAIL original line=%d\n", line); } }
@@ -163,40 +167,32 @@ static void verify_original_edit_publication(void)
 int main(void)
 {
     if (!wow_window_access_bind(&access_provider)) return 3;
-    unsigned before;
+    DWORD resource[8] = {0};
+    DLGTEMPLATE *dlg = (DLGTEMPLATE *)resource;
+    LONG encoded;
     LONG result;
+    dlg->style = WS_POPUP; dlg->cx = 80; dlg->cy = 40;
+    fixture_hwnd = CreateDialogIndirectParamA(GetModuleHandleA(NULL), dlg, NULL, app_a, 0);
+    if (!fixture_hwnd) return 4;
     window.wnd.fnid = FNID_DIALOG;
     window.wnd.head.h = FIXTURE_WINDOW;
     window.wnd.cbwndExtra = DLGWINDOWEXTRA;
     SetWF(&window.wnd, WFDIALOGWINDOW);
-    window.pdlg = &data;
-    window.resultWP = -17;
-    window.unused = 0x2468;
+    window.extra[2] = 0x5566;
+    SetWindowLongA(FIXTURE_WINDOW, DWL_MSGRESULT, -17);
+    SetWindowLongA(FIXTURE_WINDOW, DWL_USER, 0x2468);
     same_process = TRUE;
-    data.lpfnDlg = (WNDPROC)(ULONG_PTR)0x12345678;
-    data.flags = DLGF_ANSI;
     CHECK(get(DWL_MSGRESULT, TRUE) == (DWORD)-17);
     CHECK(get(DWL_USER, FALSE) == 0x2468);
-    CHECK(get(DWL_DLGPROC, TRUE) == 0x12345678 && !conversions);
-    token = 0xffff1234;
-    CHECK(get(DWL_DLGPROC, FALSE) == token && conversions == 1);
-    CHECK(conversion == (CPD_DIALOG | CPD_UNICODE_TO_ANSI));
-    CHECK(original_proc == 0x12345678);
-    data.flags = 0;
-    CHECK(get(DWL_DLGPROC, FALSE) == 0x12345678 && conversions == 1);
-    CHECK(get(DWL_DLGPROC, TRUE) == token && conversions == 2);
-    CHECK(conversion == (CPD_DIALOG | CPD_ANSI_TO_UNICODE));
-    token = 0;
-    CHECK(get(DWL_DLGPROC, TRUE) == 0x12345678 && conversions == 3);
+    CHECK(get(DWL_DLGPROC, TRUE) == (DWORD)app_a && !conversions);
+    encoded = get(DWL_DLGPROC, FALSE);
+    CHECK(encoded && CallWindowProcW((WNDPROC)encoded, FIXTURE_WINDOW, WM_APP, 0, 0) == 25);
     same_process = FALSE;
-    SetLastError(0);
     CHECK(!get(DWL_DLGPROC, TRUE) && GetLastError() == ERROR_ACCESS_DENIED);
-    CHECK(conversions == 3);
     CHECK(get(DWL_MSGRESULT, TRUE) == (DWORD)-17);
     same_process = TRUE;
-    data.lpfnDlg = NULL;
-    before = conversions;
-    CHECK(!get(DWL_DLGPROC, TRUE) && conversions == before);
+    SetWindowLongA(FIXTURE_WINDOW, DWL_DLGPROC, 0);
+    CHECK(!get(DWL_DLGPROC, TRUE));
     SetLastError(0);
     CHECK(!get(DWL_DLGPROC + 1, TRUE));
     CHECK(GetLastError() == ERROR_PRIVATE_DIALOG_INDEX);
@@ -217,10 +213,10 @@ int main(void)
     SetLastError(0);
     CHECK(wow_window_client_try_get_long(FIXTURE_WINDOW, DWL_DLGPROC + 1, TRUE, &result));
     CHECK(!result && GetLastError() == ERROR_PRIVATE_DIALOG_INDEX);
-    window.resultWP = 0;
+    SetWindowLongA(FIXTURE_WINDOW, DWL_MSGRESULT, 0);
     CHECK(wow_window_client_try_get_long(FIXTURE_WINDOW, DWL_MSGRESULT, TRUE, &result));
     CHECK(!result);
-    window.resultWP = -17;
+    SetWindowLongA(FIXTURE_WINDOW, DWL_MSGRESULT, -17);
     result = 99;
     SetLastError(0x1234);
     CHECK(!wow_window_client_try_get_long(NULL, DWL_USER, TRUE, &result));
@@ -230,36 +226,31 @@ int main(void)
     ClrWF(&window.wnd, WFDIALOGWINDOW);
     window.wnd.fnid = 0; /* Ordinary recovered class-extra storage. */
     CHECK(wow_window_client_try_get_long(FIXTURE_WINDOW, DWL_USER, TRUE, &result));
-    CHECK(result == 0x2468 && GetLastError() == 0x1234);
+    CHECK(result == 0x5566 && GetLastError() == 0x1234);
     window.wnd.fnid = FNID_DIALOG;
     SetWF(&window.wnd, WFDIALOGWINDOW);
-    CHECK(window.resultWP == -17 && window.unused == 0x2468 && window.pdlg == &data);
+    CHECK(get(DWL_MSGRESULT, TRUE) == (DWORD)-17 && get(DWL_USER, TRUE) == 0x2468);
     CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_MSGRESULT, 81, TRUE, &result));
-    CHECK(result == -17 && window.resultWP == 81);
+    CHECK(result == -17 && GetWindowLongW(FIXTURE_WINDOW, DWL_MSGRESULT) == 81);
     CHECK(get(DWL_MSGRESULT, TRUE) == 81);
     CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_USER, 0x1357, TRUE, &result));
     CHECK(result == 0x2468 && get(DWL_USER, TRUE) == 0x1357);
     caller_ok = FALSE;
     CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_USER, 7, TRUE, &result));
-    CHECK(!result && window.unused == 0x1357 && GetLastError() == ERROR_INVALID_INDEX);
+    CHECK(!result && GetLastError() == ERROR_INVALID_INDEX && get(DWL_USER, TRUE) == 0x1357);
     caller_ok = TRUE;
-    data.lpfnDlg = (WNDPROC)(ULONG_PTR)0x12345678;
-    data.flags = DLGF_ANSI;
-    CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_DLGPROC, 0x23456789, TRUE, &result));
-    CHECK(result == 0x12345678 && (ULONG_PTR)data.lpfnDlg == 0x23456789);
-    token = 0xffff1234;
-    CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_DLGPROC, 0x3456789a, FALSE, &result));
-    CHECK((DWORD)result == token && !(data.flags & DLGF_ANSI));
-    CHECK(conversion == (CPD_DIALOG | CPD_UNICODE_TO_ANSI));
-    cpd.pfnClientPrevious = 0x456789ab;
-    cpd.wType = CPD_UNICODE_TO_ANSI;
-    CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_DLGPROC, (LONG)0xffff3456, FALSE, &result));
-    CHECK((ULONG_PTR)data.lpfnDlg == 0x456789ab && (data.flags & DLGF_ANSI));
+    CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_DLGPROC, (LONG)app_a, TRUE, &result));
+    CHECK(get(DWL_DLGPROC, TRUE) == (DWORD)app_a);
+    CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_DLGPROC, (LONG)app_w, FALSE, &result));
+    CHECK(result && CallWindowProcW((WNDPROC)result, FIXTURE_WINDOW, WM_APP, 0, 0) == 25);
+    CHECK(get(DWL_DLGPROC, FALSE) == (DWORD)app_w);
+    CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_DLGPROC, encoded, FALSE, &result));
+    CHECK(result == (LONG)app_w && get(DWL_DLGPROC, TRUE) == (DWORD)app_a);
     same_process = FALSE;
     CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_DLGPROC, 0, TRUE, &result));
     CHECK(!result && GetLastError() == ERROR_ACCESS_DENIED);
-    CHECK((ULONG_PTR)data.lpfnDlg == 0x456789ab);
     same_process = TRUE;
+    CHECK(get(DWL_DLGPROC, TRUE) == (DWORD)app_a);
     CHECK(wow_window_client_try_set_long(FIXTURE_WINDOW, DWL_DLGPROC + 1, 0, TRUE, &result));
     CHECK(!result && GetLastError() == ERROR_PRIVATE_DIALOG_INDEX);
     result = 99;
@@ -268,6 +259,7 @@ int main(void)
     CHECK(result == 99 && GetLastError() == 0x1234);
     verify_registered_extents();
     verify_original_edit_publication();
+    CHECK(DestroyWindow(fixture_hwnd));
     printf("dialog_getset_failures=%u conversions=%u\n",
         failures, conversions);
     return failures != 0;

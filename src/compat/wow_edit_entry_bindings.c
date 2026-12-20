@@ -3,6 +3,7 @@
 #include <winternl.h>
 #include "wow_edit_entry_bindings.h"
 #include "wow_window_access_provider.h"
+#include "wow_page_domain.h"
 #include "wow_edit_native_bindings.h"
 #include "wow_control_brushes.h"
 #include "wow_window_words_binding.h"
@@ -198,6 +199,7 @@ static LRESULT dispatch_edit(wow_window_words_binding *words, HWND w, UINT m,
     if (wide && !GetClassInfoW(NULL, L"Edit", &unicode)) return 0;
     if (!edit) {
         wow_window_creation_facts facts;
+        mvdm_softpc_wow_window_words_view view;
         if (!GetClassInfoA(NULL, "Edit", &ansi)) return 0;
         if (m != WM_NCCREATE)
             return wide ? CallWindowProcW(unicode.lpfnWndProc, w, m, a, b)
@@ -208,7 +210,10 @@ static LRESULT dispatch_edit(wow_window_words_binding *words, HWND w, UINT m,
         edit->ansi = ansi.lpfnWndProc;
         edit->window = w;
         edit->multiline = (GetWindowLongW(w, GWL_STYLE) & ES_MULTILINE) != 0;
-        if (!wow_edit_storage_init(&edit->store, ((CREATESTRUCTA *)b)->hInstance)) {
+        /* Native dialogs pass their real HINSTANCE to each child. Enrollment
+         * has already selected the Win16 module or shared dialog EDIT DS. */
+        wow_window_access_current()->capture_words(wow_window_words_value(words), &view);
+        if (!wow_edit_storage_init(&edit->store, (HANDLE)(ULONG_PTR)view.module)) {
             HeapFree(GetProcessHeap(), 0, edit);
             return FALSE;
         }

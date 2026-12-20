@@ -1570,27 +1570,7 @@ WOW_NATIVE_CALL_AFTER(LRESULT, SendMessageTimeoutA, (HWND w, UINT message, WPARA
     if (result && value) wow_user_native_call_result(&call, message, wp, lp, (LRESULT)*value))
 WOW_NATIVE_MESSAGE(DefWindowProcA, (HWND w, UINT message, WPARAM wp, LPARAM lp), (w, message, wp, lp))
 WOW_NATIVE_MESSAGE(DefWindowProcW, (HWND w, UINT message, WPARAM wp, LPARAM lp), (w, message, wp, lp))
-LRESULT WINAPI wow_native_DefDlgProcA(HWND w, UINT message, WPARAM wp, LPARAM lp)
-{
-    wow_user_native_call call;
-    LONG result;
-    BOOL restored;
-    DWORD error = GetLastError();
-    if (wow_dialog_default_message(w, message, wp, lp, &result)) return result;
-    /* Untouched native dialogs keep modern USER ownership. Recovered state
-     * must never fall through here after a handled zero/error result. */
-    if (!wow_user_native_call_begin(&call, w)) return 0;
-    SetLastError(error);
-    __try {
-        result = DefDlgProcA(w, message, wp, lp);
-        wow_user_native_call_result(&call, message, wp, lp, result);
-    } __finally {
-        error = GetLastError();
-        restored = wow_user_native_call_end(&call);
-        if (restored) SetLastError(error);
-    }
-    return restored ? result : 0;
-}
+WOW_NATIVE_MESSAGE(DefDlgProcA, (HWND w, UINT message, WPARAM wp, LPARAM lp), (w, message, wp, lp))
 WOW_NATIVE_MESSAGE(DefMDIChildProcA, (HWND w, UINT message, WPARAM wp, LPARAM lp), (w, message, wp, lp))
 WOW_NATIVE_MESSAGE(DefFrameProcA, (HWND w, HWND client, UINT message, WPARAM wp, LPARAM lp), (w, client, message, wp, lp))
 #undef WOW_NATIVE_MESSAGE

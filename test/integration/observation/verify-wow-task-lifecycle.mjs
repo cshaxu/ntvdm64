@@ -134,11 +134,11 @@ function verifyWitnesses(has) {
         // window/class/menu matrices. The actual registered lifetime gets its own
         // process so its legitimate process cleanup cannot perturb their baselines.
         if (realDialogLifecycleOnly) {
-            if (!has(/^WOW_REAL_DIALOG_SCOPE errors=0 callback_reject=1 capture_exception=1 exact_production_finally=1 cache_restored=1 context_restored=1 owner_restored=1$/i) ||
+            if (!has(/^WOW_REAL_DIALOG_SCOPE errors=0 callback_reject=1 dispatch_exception=1 exact_production_finally=1 cache_restored=1 entry_restored=1 owner_restored=1$/i) ||
                 !has(/^WOW_REAL_DIALOG_ROLLBACK errors=0 cases=4 physical_free=1 publications=2 vetoes=2 no_app_callback=1$/i) ||
                 !has(/^WOW_REAL_DIALOG_RESOURCE_OWNER errors=0 normal_consume=1 exit_invoke=1 conflict_rejected=1 reentrant_once=1$/i) ||
                 !has(/^WOW_NATIVE_DIALOG_RESOURCE_OWNER errors=0 no_original_fnid=1 resource_once=1$/i) ||
-                !has(/^WOW_REAL_DIALOG_LIFECYCLE errors=0 init=3 terminal=2 nested=1 exception_local=1 callback_cache=1 pdlg_retired=1 dying_callback_denied=1$/i) ||
+                !has(/^WOW_REAL_DIALOG_LIFECYCLE errors=0 init=3 terminal=2 nested=1 exception_local=1 callback_cache=1 dialog_retired=1 dying_callback_denied=1$/i) ||
                 !has(/^WOW_PAGE_DOMAIN_LIFECYCLE_OK$/i)) {
                 throw new Error('Real registered-owner dialog lifecycle/physical rollback contract failed');
             }
@@ -147,7 +147,7 @@ function verifyWitnesses(has) {
         if (!has(/^WOW_REAL_MODAL_NESTED_HOOK errors=0 outer=49 inner=52 owner=1$/i) ||
             !has(/^WOW_REAL_MODAL_VETO errors=0 failed=-1 callback=0 owner=1 retired=1$/i) ||
             !has(/^WOW_ORIGINAL_MODAL_CARRIERS errors=0 full=1 zero16=1 signed16=1 original_end=1$/i) ||
-            !has(/^WOW_ORIGINAL_MODAL_CCPU errors=0 modes=1 aw=2 returned=49 pdlg_retired=1$/i) ||
+            !has(/^WOW_ORIGINAL_MODAL_CCPU errors=0 modes=1 aw=2 returned=49 dialog_retired=1$/i) ||
             !has(/^WOW_ORIGINAL_MODAL_SCOPE real_ccpu=1 registered_owner=1 normal_cleanup=1$/i) ||
             !has(/^WOW_PAGE_DOMAIN_LIFECYCLE_OK$/i)) {
             throw new Error('Dedicated original modal manager/registered-owner lifecycle contract failed');

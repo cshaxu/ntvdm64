@@ -22,20 +22,16 @@ file(MAKE_DIRECTORY "${logs}")
 set(controls present module GdiGetCharDimensions
   GetTextFaceAliasW PolyPatBlt NtUserGetCPD NtUserSetWindowState
   NtUserClearWindowState NtUserFillWindow NtUserDefSetText)
-set(dialog present module NtUserCreateWindowEx NtUserZapActiveAndFocus NtUserSetThreadState
-  NtUserSetDialogSystemMenu NtUserQueryWindow NtUserGetThreadState)
 set(count 0)
-foreach(group IN ITEMS controls dialog)
-  foreach(symbol IN LISTS ${group})
-    set(prefix "${logs}/${group}-${symbol}")
-    execute_process(COMMAND "${executable}" "${group}" "${symbol}" TIMEOUT 30
-      RESULT_VARIABLE exit OUTPUT_FILE "${prefix}.txt" ERROR_FILE "${prefix}.err.txt")
-    file(WRITE "${prefix}.exit.txt" "${exit}\n")
-    if(NOT exit STREQUAL "0")
-      message(FATAL_ERROR "Resolver case failed: ${group}/${symbol} (${exit})")
-    endif()
-    math(EXPR count "${count}+1")
-  endforeach()
+foreach(symbol IN LISTS controls)
+  set(prefix "${logs}/controls-${symbol}")
+  execute_process(COMMAND "${executable}" "controls" "${symbol}" TIMEOUT 30
+    RESULT_VARIABLE exit OUTPUT_FILE "${prefix}.txt" ERROR_FILE "${prefix}.err.txt")
+  file(WRITE "${prefix}.exit.txt" "${exit}\n")
+  if(NOT exit STREQUAL "0")
+    message(FATAL_ERROR "Resolver case failed: controls/${symbol} (${exit})")
+  endif()
+  math(EXPR count "${count}+1")
 endforeach()
 file(SHA256 "${executable}" hash)
 file(WRITE "${logs}/result.json"

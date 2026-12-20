@@ -1,6 +1,7 @@
 #ifndef WOW_DIALOG_GETSET_FIXTURE_PRECOMP_H
 #define WOW_DIALOG_GETSET_FIXTURE_PRECOMP_H
 #include "wow_dialog_state_bindings.h"
+#include "wow_dialog_slots.h"
 #include "wow_user_client_view_layout.h"
 #include "wow_edit_state_bindings.h"
 #include "non-mvdm/windows/core/ntuser/inc/ntsend.h"

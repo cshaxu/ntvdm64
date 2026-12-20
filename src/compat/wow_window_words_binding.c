@@ -1,10 +1,12 @@
 #include <windows.h>
 #include <winternl.h>
 #include "wow_window_words_binding.h"
+#include "wow_button_focus.h"
 #include "wow_window_creation_binding.h"
 #include "wow_window_procedure_entry.h"
 #include "wow_window_client_state_bindings.h"
 #include "wow_dialog_state_bindings.h"
+#include "wow_dialog_creation_binding.h"
 #include "wow_dialog_procedure_bindings.h"
 #include "wow_edit_entry_bindings.h"
 #include "wow_window_access_provider.h"
@@ -54,6 +56,7 @@ struct wow_window_words_binding {
     /* ADAPTER-WOW-063: one retained original WND/class-extra allocation.
      * Original canonical owners release private data before its retirement. */
     struct wow_native_edit *edit;
+    HANDLE dialog_ds;
     struct tagWND *client_state;
     /* Original allocation provenance, not current HWND membership.
      * Resource-only projections must never gain this capability. */
@@ -609,6 +612,11 @@ wow_window_words_binding *WINAPI wow_window_words_acquire(HWND window)
     return acquire_window(window, NULL);
 }
 
+HANDLE *WINAPI wow_dialog_ds_slot(wow_window_words_binding *binding)
+{
+    return &binding->dialog_ds;
+}
+
 struct wow_native_edit **wow_edit_slot(wow_window_words_binding *binding)
 {
     return &binding->edit;
@@ -1065,7 +1073,6 @@ BOOL WINAPI wow_window_words_terminal(HWND window, wow_window_words_binding *bin
     BOOL task_started = FALSE, runtime_entered = FALSE, publication_held = FALSE;
     wow_task_callback_scope task;
     wow_user_runtime_thread *runtime = wow_user_runtime_current();
-    WORD finalize_fnid;
     BOOL needs_task;
     if (!binding) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     /* Completed retirement is monotonic, even after task cleanup closes. */
@@ -1091,8 +1098,8 @@ BOOL WINAPI wow_window_words_terminal(HWND window, wow_window_words_binding *bin
         publication_held = TRUE;
         /* ADAPTER-WOW-063: original createw.c marks WFDESTROYED before its
          * canonical-control finalizer, preserving private-word cleanup. */
-        finalize_fnid = binding->enrolled && binding->client_state ?
-            wow_window_access_current()->mark_destroyed(binding->client_state) : 0;
+        if (binding->enrolled && binding->client_state)
+            wow_window_access_current()->mark_destroyed(binding->client_state);
         ReleaseSRWLockExclusive(&publication_lock);
         publication_held = FALSE;
         if (runtime_entered) {
@@ -1106,8 +1113,11 @@ BOOL WINAPI wow_window_words_terminal(HWND window, wow_window_words_binding *bin
         if (binding->edit &&
                 !wow_control_finalize_bound(window))
             wow_user_native_call_failed("finalize-original-control", GetLastError());
-        if (finalize_fnid == wow_window_access_current()->layout()->dialog_fnid && !wow_dialog_finalize_bound(window))
-            wow_user_native_call_failed("finalize-original-dialog", GetLastError());
+        if (binding->dialog_ds) {
+            HANDLE ds = binding->dialog_ds;
+            binding->dialog_ds = NULL;
+            wow_dialog_release_ds(ds);
+        }
         if (runtime && !runtime->exclusive_held) {
             if (!wow_user_runtime_enter(runtime)) { retired = FALSE; __leave; }
             runtime_entered = TRUE;
@@ -1160,6 +1170,7 @@ LRESULT CALLBACK wow_window_terminal_observer(int code, WPARAM wp, LPARAM lp)
     HWND window = NULL;
     DWORD error = GetLastError();
     LRESULT result;
+    if (code >= 0 && message) wow_button_focus_message(message);
     /* Retain the exact generation before forwarding the hook chain. A later
      * hook can synchronously destroy/reuse the HWND; it must not make this
      * terminal edge act on the replacement generation. */

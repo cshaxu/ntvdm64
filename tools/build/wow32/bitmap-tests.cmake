@@ -9,12 +9,7 @@ wow_unit(bitmap_thunk_integration
   "${bitmap_flags} /I \"${CMAKE_BINARY_DIR}\"")
 set_property(TARGET bitmap_thunk_integration PROPERTY EXCLUDE_FROM_ALL TRUE)
 set(resource_source "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clres.c")
-ntvdm_source_projection("bitmap-original-prefix.inc" "${resource_source}"
-  "#include \"precomp.h\"" "/***************************************************************************\\\n* SkipIDorString" "" TRUE)
-ntvdm_source_projection("bitmap-original.c" "${resource_source}"
-  "HBITMAP Convert1BppToMonoBitmap(" ""
-  "#include \"bitmap-original-prefix.inc\"\n" TRUE)
-wow_unit(bitmap_resource_owner "${CMAKE_BINARY_DIR}/bitmap-original.c"
+wow_unit(bitmap_resource_owner "${resource_source}"
   "${resource_flags} /DWOW_BITMAP_FIXTURE_BINDINGS /FI \"${NTVDM_REPO}/test/integration/wow-bitmap/bitmap-native-fixture.h\"")
 set_property(TARGET bitmap_resource_owner PROPERTY EXCLUDE_FROM_ALL TRUE)
 add_library(bitmap_resource OBJECT EXCLUDE_FROM_ALL

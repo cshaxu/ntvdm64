@@ -20,5 +20,6 @@ BOOL WINAPI wow_edit_set_window_fnid(HWND hwnd, WORD fnid)
 
     /* Remember the control kind even when CallWindowProc bypasses its class. */
     pwnd->fnid |= fnid;
+    if (fnid == FNID_DIALOG) SetWF(pwnd, WFDIALOGWINDOW);
     return TRUE;
 }

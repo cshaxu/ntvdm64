@@ -469,7 +469,6 @@ ATOM RegisterClassExWOWA(
 
 
 /*
- * dlgmgrc.c
  */
 PWND _NextControl(
     PWND pwndDlg,
@@ -588,9 +587,6 @@ void        RepositionRect(PMONITOR pMonitor, LPRECT lprc, DWORD dwStyle, DWORD 
 BOOL        ValidateDialogPwnd(PWND pwnd);
 PMONITOR    GetDialogMonitor(HWND hwndOwner, DWORD dwFlags);
 
-HANDLE      GetEditDS(VOID);
-VOID        ReleaseEditDS(HANDLE h);
-VOID        TellWOWThehDlg(HWND hDlg);
 
 UINT        GetACPCharSet();
 

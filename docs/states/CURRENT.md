@@ -2,7 +2,13 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T510 S4 is closed. T510 remains open.
+**No active M/T/S packet.** T510 S5 is closed. T510 remains open.
+
+## S5 Closure Record
+
+[Evidence](../etc/evidence/t510-s5.md). Native dialog t510s5e passed
+714 units and 47 Full gates. Both releases verified. B+C1 75046,
+C1 154/727, C2 unchanged 2727/7191. Next S6 WOW state.
 
 ## S4 Closure Record
 

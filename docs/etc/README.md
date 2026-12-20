@@ -8,6 +8,8 @@
 
 [T510 S4 native EDIT](evidence/t510-s4.md).
 
+[T510 S5 native dialogs](evidence/t510-s5.md).
+
 [T509 evidence](evidence/t509-me-cpu.md).
 
 [T508 evidence](evidence/t508-dword.md).

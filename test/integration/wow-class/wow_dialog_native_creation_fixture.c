@@ -1,5 +1,3 @@
-#include "wow_dialog_native_bindings.h"
-#include "wow_dialog_context_bindings.h"
 #include "wow_user_task_lifecycle.h"
 #include "wow_edit_entry_bindings.h"
 #include "wow_edit_native_bindings.h"
@@ -70,9 +68,11 @@ static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator)
         CHECK(converted.buffer == (ULONG)(ULONG_PTR)title.Buffer);
         CHECK(converted.maximum_length_and_ansi ==
             (title.MaximumLength | 0x80000000u));
-        window = wow_dialog_native_create_window(ansi_creator ? WS_EX_ANSICREATOR : 0,
-            atom, guarded_title, WS_OVERLAPPED, 10, 10, 120, 80, NULL, NULL, module,
-            &parameter, 0x030a);
+        window = ansi_creator ?
+            CreateWindowExA(0, (LPCSTR)(ULONG_PTR)atom, narrow_text, WS_OVERLAPPED,
+                10, 10, 120, 80, NULL, NULL, module, &parameter) :
+            CreateWindowExW(0, (LPCWSTR)(ULONG_PTR)atom, L"AB", WS_OVERLAPPED,
+                10, 10, 120, 80, NULL, NULL, module, &parameter);
         CHECK(!memcmp(guarded_title, &title, sizeof(title)));
     } __finally {
         error = GetLastError();
@@ -88,19 +88,15 @@ static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator)
     CHECK((GetWindowLongW(window, GWL_EXSTYLE) & WS_EX_ANSICREATOR) == 0);
     CHECK(SendMessageW(window, WM_NOTIFYFORMAT, 0, NF_QUERY) ==
         (ansi_creator ? NFR_ANSI : NFR_UNICODE));
-    /* Worker-owned thread/hidden window only. The original queue reset
-     * clears both identities without the notifications of public setters. */
+    focus_notifications = 0;
     SetActiveWindow(window);
     SetFocus(window);
     CHECK(GetActiveWindow() == window && GetFocus() == window);
+    CHECK(focus_notifications > 0);
     focus_notifications = 0;
-    CHECK(wow_dialog_native_zap_active_and_focus());
-    CHECK(GetActiveWindow() == NULL && GetFocus() == NULL);
-    CHECK(focus_notifications == 0);
-    CHECK(wow_dialog_native_zap_active_and_focus());
-    CHECK(GetActiveWindow() == NULL && GetFocus() == NULL);
-    CHECK(focus_notifications == 0);
     CHECK(DestroyWindow(window));
+    CHECK(GetActiveWindow() != window && GetFocus() != window);
+    CHECK(focus_notifications == 0);
     CHECK(destroys == 1 && !IsWindow(window));
 }
 
@@ -151,10 +147,6 @@ int __cdecl wow_dialog_native_creation_fixture(void)
     registration.lpfnWndProc = window_proc;
     registration.hInstance = module;
     registration.lpszClassName = class_name;
-    if (!wow_dialog_native_ready(WOW_DIALOG_CREATE_WINDOW)) {
-        fprintf(stderr, "native_dialog_dependency_unavailable=%lu\n", GetLastError());
-        return 2;
-    }
     atom = RegisterClassExW(&registration);
     if (!atom) {
         fprintf(stderr, "native_dialog_registration_failed=%lu\n", GetLastError());
@@ -163,40 +155,6 @@ int __cdecl wow_dialog_native_creation_fixture(void)
     run_creation(atom, module, FALSE);
     run_creation(atom, module, TRUE);
     check_drawing_context();
-    if (GetEnvironmentVariableW(L"WOW_DIALOG_CAPTURE_BENCH", NULL, 0)) {
-        unsigned mode, sample, n;
-        LARGE_INTEGER frequency, start, end;
-        wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
-        wow_user_runtime_thread binding = {0};
-        wow_user_task_lifecycle lifecycle = {0};
-        wow_task_order_thread thread = {0};
-        /* Capture-only benchmark: controlled valid task/class-table inputs;
-         * all preference, display and font work uses the real providers. */
-        runtime.lifecycle = &lifecycle;
-        lifecycle.initialized = TRUE;
-        thread.ppi = &lifecycle.process;
-        CHECK(wow_user_runtime_bind(&binding, &runtime, &thread, NULL));
-        if (!binding.runtime) return 1;
-        QueryPerformanceFrequency(&frequency);
-        for (mode=0; mode<2; ++mode) for (sample=0; sample<9; ++sample) {
-            QueryPerformanceCounter(&start);
-            for (n=0; n<1000; ++n) {
-                wow_dialog_context context = {0};
-                CHECK(wow_dialog_capture_context(&context, mode));
-                wow_dialog_release_context(&context);
-            }
-            GdiFlush(); QueryPerformanceCounter(&end);
-            fprintf(stderr,"dialog_capture font=%u sample=%u calls=1000 us=%.3f\n",
-                mode,sample,(double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
-        }
-        CHECK(wow_user_runtime_unbind(&binding));
-    }
-
-
-    SetLastError(0);
-    CHECK(wow_dialog_native_create_window(0, 0, NULL, 0, 0, 0, 0, 0,
-        NULL, NULL, module, NULL, 0x030a) == NULL);
-    CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(UnregisterClassW((LPCWSTR)(ULONG_PTR)atom, module));
     fprintf(stderr, "native_dialog_creation_failures=%u\n", failures);
     return failures != 0;

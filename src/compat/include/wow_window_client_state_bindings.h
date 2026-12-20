@@ -21,7 +21,7 @@ struct tagWND *WINAPI wow_window_client_validate_window(HWND);
 struct tagWND *WINAPI wow_window_client_revalidate_window(HWND);
 struct tagWND *WINAPI wow_window_client_validate_window_no_rip(HWND);
 struct tagWND *WINAPI wow_window_client_desktop(void);
-#if defined(WOW_ORIGINAL_DEFAULT_WINDOW) || defined(WOW_ORIGINAL_EDIT_CLIENT) || defined(WOW_ORIGINAL_DIALOG_CLIENT)
+#if defined(WOW_ORIGINAL_DEFAULT_WINDOW) || defined(WOW_ORIGINAL_EDIT_CLIENT)
 #define _GetDesktopWindow wow_window_client_desktop
 #endif
 /* Local recovered-state domain only; rejects a copied/sampled WND as well

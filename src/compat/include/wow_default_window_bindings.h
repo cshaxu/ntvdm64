@@ -47,13 +47,10 @@ LONG WINAPI wow_default_CsSendMessage(HWND, UINT, WPARAM, LPARAM,
 #define CsSendMessage wow_default_CsSendMessage
 #define SendMessageWorker wow_window_client_send_message
 #define SendMessageW wow_native_SendMessageW
-#elif defined(WOW_ORIGINAL_EDIT_CLIENT) || defined(WOW_ORIGINAL_DIALOG_CLIENT)
+#elif defined(WOW_ORIGINAL_EDIT_CLIENT)
 #define DefWindowProcWorker wow_default_window_proc
 #endif
-#if defined(WOW_ORIGINAL_DEFAULT_WINDOW) || defined(WOW_ORIGINAL_EDIT_CLIENT) || defined(WOW_ORIGINAL_DIALOG_CLIENT)
+#if defined(WOW_ORIGINAL_DEFAULT_WINDOW) || defined(WOW_ORIGINAL_EDIT_CLIENT)
 #define FindNCHit wow_default_find_nc_hit
-#endif
-#ifdef WOW_ORIGINAL_DIALOG_CLIENT
-#include "wow_dialog_context_bindings.h"
 #endif
 #endif

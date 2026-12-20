@@ -22,6 +22,7 @@ BOOL WINAPI wow_window_words_consume_resource_destroy(HWND,
     wow_window_resource_destroy expected,BOOL invoke);
 /* Unpublished storage owns one reference only: no HWND property, class
  * association or cleanup membership. A scope may later enroll this identity. */
+HANDLE *WINAPI wow_dialog_ds_slot(wow_window_words_binding *);
 wow_window_words_binding *WINAPI wow_window_words_allocate(void);
 /* Existing page-domain generation owns the shared observed storage. Caller
  * holds its backing borrow and receives an additional host storage reference.

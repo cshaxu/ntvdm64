@@ -1,50 +1,33 @@
 #include <windows.h>
-#include "immutable_binding.h"
-#include <winternl.h>
-#include "wow_dialog_keyboard_provider.h"
 #include "wow_dialog_creation_binding.h"
-#include "wow_dialog_context_bindings.h"
-#include "wow_user_task_lifecycle.h"
-#include "wow_user_borrow_scope.h"
+#include "wow_user_native_call.h"
+#include "wow_user_object_bindings.h"
+#include "wow_user_failure.h"
 
-static const wow_dialog_keyboard_provider *keyboard_provider;
-BOOL WINAPI wow_dialog_keyboard_bind(const wow_dialog_keyboard_provider *provider)
-{
-    return compat_bind_once((PVOID volatile *)&keyboard_provider, provider);
-}
-
-/* OPENNT-HOST-119: original manager owns all keyboard behavior. This is
- * the common modeless/modal execution and retained-view boundary only. */
 static BOOL dialog_message(HWND window, LPMSG message, BOOL ansi)
 {
-    DWORD error = GetLastError();
+    wow_user_native_call call;
+    MSG native;
+    HWND target;
     BOOL result = FALSE;
-    wow_task_callback_scope task;
-    wow_user_borrow_scope borrow;
-    wow_dialog_context context = {0}, *previous = wow_dialog_current;
+    DWORD error = GetLastError();
     if (!message) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    if (!wow_task_callback_enter(&task)) return FALSE;
-    if (!wow_user_borrow_enter(&borrow)) {
-        error = GetLastError();
-        (void)wow_task_callback_leave(&task);
-        SetLastError(error);
-        return FALSE;
-    }
+    window = wow_user_window_native_handle(window);
+    native = *message;
+    target = native.hwnd = wow_user_window_native_handle(message->hwnd);
+    if (!window || (message->hwnd && !native.hwnd) ||
+            !wow_user_native_call_begin(&call, window)) return FALSE;
     __try {
-        if (!wow_dialog_capture_context(&context, FALSE)) __leave;
-        wow_dialog_current = &context;
         SetLastError(error);
-        if (!keyboard_provider) RaiseFailFastException(NULL, NULL, 0);
-        result = ansi ? keyboard_provider->ansi(window, message) :
-            keyboard_provider->unicode(window, message);
+        result = ansi ? IsDialogMessageA(window, &native) : IsDialogMessageW(window, &native);
     } __finally {
         error = GetLastError();
-        wow_dialog_current = previous;
-        wow_dialog_release_context(&context);
-        wow_user_borrow_leave_required(&borrow);
-        (void)wow_task_callback_leave(&task);
+        if (!wow_user_native_call_end(&call))
+            wow_user_native_call_failed("dialog-keyboard-return", GetLastError());
         SetLastError(error);
     }
+    if (native.hwnd == target) native.hwnd = message->hwnd;
+    *message = native;
     return result;
 }
 

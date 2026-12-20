@@ -22,6 +22,9 @@ typedef struct wow_user_task_lifecycle_callbacks {
     DWORD (WINAPI *get_version)(HANDLE);
     wow_window_callback callback;
     WORD (WINAPI *procedure_module)(DWORD);
+    WORD (WINAPI *allocate16)(UINT, DWORD);
+    VOID (WINAPI *free16)(WORD);
+    VOID (WINAPI *announce_dialog)(HWND);
 } wow_user_task_lifecycle_callbacks;
 
 /* ADAPTER-WOW-051: one provider-local carrier for the selected original

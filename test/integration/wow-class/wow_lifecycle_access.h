@@ -8,6 +8,8 @@ struct wow_window_dispatch_target;
 struct wow_class_client_context;
 struct wow_window_words_binding;
 struct _WW;
+HWND WINAPI fixture_window_create_versioned(struct wow_task_order_thread *, ATOM,
+    const CREATESTRUCTA *, const struct _WW *, BOOL, DWORD);
 BOOL WINAPI fixture_window_procedure_read(HWND, DWORD *);
 BOOL WINAPI fixture_window_words_detach_if(HWND, struct wow_window_words_binding *);
 HWND WINAPI fixture_window_create_boundW(struct wow_task_order_thread *, ATOM,

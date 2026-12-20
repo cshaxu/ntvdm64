@@ -5,19 +5,19 @@ The redirector requests one level-2 service record. Translate its Unicode
 name in the local view before the existing RAP conversion. Preserve the
 NetAPI allocation for the original release path.
 
-
-T501 S18 supersedes the historical dialog lookaside notes below. Dialog
-host structures use the existing zeroed USER heap allocation path.
-
-
 ## Current subset
+
+T510 S5 retires the private dialog manager, template parser, keyboard
+traversal and modal loop. USER32 owns the native dialog and its state.
+[Compat](../compat/README.md#win16-dialogs) uses the registered WOW callbacks
+directly for HWND notification and Win16 EDIT segment allocation and release.
+This supersedes the dialog source inventories in the historical records.
 
 T510 S4 supersedes the historical EDIT implementation notes below,
 including OPENNT-HOST-073. USER32 owns the EDIT window, drawing, scrolling,
 selection and undo. The seven EDIT translation units, shared wheel
 accumulator and integer profile reader have been retired. Compat bridges
 direct writes to the guest Local16 buffer and the Win16 word-break callback.
-The dialog manager still owns shared edit-segment allocation and teardown.
 
 T501 S10 P9-P11 use USER32 for Button, ComboBox, ComboLBox, ListBox,
 dialog directory APIs, tabbed text and DrawState. Removed the unused
@@ -25,15 +25,14 @@ private control layouts, probing macros, RAP headers and public text
 wrappers. Win16 Edit still needs guest-backed memory and callbacks.
 T501 S11 routes WU32DrawTextEx to USER32 through the pre-4.0 word-wrap
 conversion in Compat. Only UserIsFullWidth remains in rtl/drawtext.c.
-Edit finalization uses its retained WND and the XP WM_FINALDESTROY path.
 Historical inventories below describe earlier deliveries.
 
 T501 S10 retires the test-only XP executive probe and its fixture.
 Historical OPENNT-HOST-061 and OPENNT-HOST-144 no longer describe a
 production owner. In ntuser/client/clres.c the unreferenced module and
 accelerator helpers, public dialog wrappers and CreateIconFromResource
-are retired. USER32 supplies LoadImageA directly. Keep the private modal
-entry, resource callbacks and Win16 in-memory bitmap conversion.
+are retired. USER32 supplies LoadImageA directly. Keep the resource
+callbacks and Win16 in-memory bitmap conversion.
 
 T501 S9 keeps the connected XP network subset. The
 [Redirector ledger](../../docs/etc/evidence/t501-s9.md) supersedes earlier

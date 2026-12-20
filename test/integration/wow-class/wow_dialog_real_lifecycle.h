@@ -1,9 +1,8 @@
 /* Included only in the real-CCPU dedicated registered-owner process. */
 #include "compat/include/wow_task_cleanup_entry.h"
-#include "compat/include/wow_dialog_context_bindings.h"
 extern unsigned wow_dialog_fail_publication,wow_dialog_publication_failures;
 extern unsigned wow_dialog_fail_callback,wow_dialog_callback_rejections;
-extern unsigned wow_dialog_throw_capture,wow_dialog_capture_exceptions;
+extern unsigned wow_dialog_throw_dispatch,wow_dialog_dispatch_exceptions;
 extern void *wow_dialog_failed_allocation;
 static unsigned real_dialog_init,real_dialog_terminal,real_dialog_nested,real_dialog_exceptions;
 static BOOL real_dialog_veto;
@@ -70,7 +69,7 @@ static INT_PTR CALLBACK real_dialog_callback(HWND window,UINT message,WPARAM wp,
         PWND state=wow_window_words_client_state_value(retained);
         ++real_dialog_init;
         BORROW_CHECK(lp==0x4473 && GetDlgItem(window,100)!=NULL);
-        BORROW_CHECK(state && GETFNID(state)==FNID_DIALOG && TestWF(state,WFDIALOGWINDOW) && ((PDIALOG)state)->pdlg);
+        BORROW_CHECK(state && GETFNID(state)==FNID_DIALOG && TestWF(state,WFDIALOGWINDOW) && GetWindowLongPtrA(window,DWLP_DLGPROC));
         wow_window_words_release(retained);
     }
     if(message==WM_NCDESTROY)++real_dialog_terminal;
@@ -166,22 +165,21 @@ static void verify_real_dialog_lifecycle(wow_user_task_lifecycle *lifecycle)
     BORROW_CHECK(window && real_dialog_init==2);
     {
         BOOL caught=FALSE,held=runtime->exclusive_held;
-        wow_dialog_context *previous=wow_dialog_current;
         unsigned callbacks=real_dialog_nested;
         wow_dialog_fail_callback=1;
         BORROW_CHECK(wow_dialog_window_procA(window,WM_APP+110,0,0)==0 &&
             GetLastError()==ERROR_NOT_ENOUGH_MEMORY && wow_dialog_callback_rejections==1 &&
             real_dialog_nested==callbacks && IsWindow(window));
-        BORROW_CHECK(runtime->exclusive_held==held && wow_dialog_current==previous &&
+        BORROW_CHECK(runtime->exclusive_held==held && wow_user_runtime_current()==runtime &&
             c_sas_dw_at(callback_teb+0x6c)==0 && c_sas_dw_at(callback_teb+0x70)==0);
-        wow_dialog_throw_capture=1;
+        wow_dialog_throw_dispatch=1;
         __try{(void)wow_dialog_window_procA(window,WM_APP+110,0,0);}
         __except(GetExceptionCode()==0xe0420059 ? EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
-        BORROW_CHECK(caught && wow_dialog_capture_exceptions==1 && GetLastError()==0x44730012);
-        BORROW_CHECK(runtime->exclusive_held==held && wow_dialog_current==previous &&
+        BORROW_CHECK(caught && wow_dialog_dispatch_exceptions==1 && GetLastError()==0x44730012);
+        BORROW_CHECK(runtime->exclusive_held==held && wow_user_runtime_current()==runtime &&
             c_sas_dw_at(callback_teb+0x6c)==0 && c_sas_dw_at(callback_teb+0x70)==0 &&
             runtime->thread->ppi->pwpi->CSOwningThread==runtime->thread);
-        fprintf(stderr,"WOW_REAL_DIALOG_SCOPE errors=%u callback_reject=1 capture_exception=1 exact_production_finally=1 cache_restored=1 context_restored=1 owner_restored=1\n",borrow_errors-before);
+        fprintf(stderr,"WOW_REAL_DIALOG_SCOPE errors=%u callback_reject=1 dispatch_exception=1 exact_production_finally=1 cache_restored=1 entry_restored=1 owner_restored=1\n",borrow_errors-before);
     }
     SendMessageA(window,WM_APP+110,0,0);
     BORROW_CHECK(!IsWindow(window) && real_dialog_terminal==2 && real_dialog_nested==1 && real_dialog_exceptions==1);
@@ -216,12 +214,12 @@ static void verify_real_dialog_lifecycle(wow_user_task_lifecycle *lifecycle)
     if(window){
         wow_window_words_binding *retained=wow_window_words_acquire(window);
         PWND state=wow_window_words_client_state_value(retained);unsigned calls=real_dialog_terminal;
-        BORROW_CHECK(state && ((PDIALOG)state)->pdlg);
+        BORROW_CHECK(state && GetWindowLongPtrA(window,DWLP_DLGPROC));
         BORROW_CHECK(wow_window_words_bind_resource_destroy(window,real_resource_callback));
         BORROW_CHECK(wow_user_task_prepare_exit());
         BORROW_CHECK(!IsWindow(window) && calls==real_dialog_terminal && state &&
             (state->fnid&FNID_CLEANEDUP_BIT) && TestWF(state,WFDESTROYED) &&
-            !TestWF(state,WFDIALOGWINDOW) && ((PDIALOG)state)->pdlg==NULL);
+            !TestWF(state,WFDIALOGWINDOW));
         BORROW_CHECK(real_resource_calls==1 &&
             !wow_window_words_consume_resource_destroy(window,real_resource_callback,FALSE) &&
             real_resource_calls==1);
@@ -229,5 +227,5 @@ static void verify_real_dialog_lifecycle(wow_user_task_lifecycle *lifecycle)
     }
     fprintf(stderr,"WOW_REAL_DIALOG_RESOURCE_OWNER errors=%u normal_consume=1 exit_invoke=1 conflict_rejected=1 reentrant_once=1\n",borrow_errors-before);
     BORROW_CHECK(lifecycle==runtime->runtime->lifecycle);
-    fprintf(stderr,"WOW_REAL_DIALOG_LIFECYCLE errors=%u init=3 terminal=2 nested=1 exception_local=1 callback_cache=1 pdlg_retired=1 dying_callback_denied=1\n",borrow_errors-before);
+    fprintf(stderr,"WOW_REAL_DIALOG_LIFECYCLE errors=%u init=3 terminal=2 nested=1 exception_local=1 callback_cache=1 dialog_retired=1 dying_callback_denied=1\n",borrow_errors-before);
 }

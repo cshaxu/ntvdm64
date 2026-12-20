@@ -24,7 +24,6 @@ DWORD WINAPI wow_edit_control_extent(WORD);
 #include "wow_edit_state_bindings.h"
 #include "wow_user_private_access.h"
 #include "wow_default_window_bindings.h"
-#include "wow_dialog_native_bindings.h"
 #include "wow_dialog_state_bindings.h"
 #include "wow_edit_menu_bindings.h"
 #include "wow_window_client_state_bindings.h"
@@ -55,13 +54,9 @@ DWORD WINAPI wow_edit_control_extent(WORD);
 #endif
 C_ASSERT(SHOW_OPENWINDOW == SW_SHOWNORMAL);
 #define NtUserWaitMessage wow_user_wait_message
-#define NtUserSetThreadState wow_dialog_set_thread_state
 /* Bind the original symbolic operation, never its NT4 dispatch number. */
-#define SFI_XXXSETDIALOGSYSTEMMENU wow_dialog_set_system_menu
 #define NtUserCallHwndLock(window, service) service(window)
 #define NtUserCallHwnd(window, service) service(window)
-#define SFI_ZAPACTIVEANDFOCUS wow_dialog_zap_active_and_focus
-#define SFI_SETDIALOGPOINTER wow_dialog_set_pointer_word
 #define NtUserCallNoParam(service) service()
 #define NtUserSetCursor wow_native_SetCursor
 #define NtUserGetDC GetDC

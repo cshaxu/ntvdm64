@@ -3,21 +3,29 @@
 
 #include <windows.h>
 
-typedef struct wow_dialog_creation_provider {
-    HWND (WINAPI *create)(HANDLE, LPDLGTEMPLATE, DWORD, HWND, DLGPROC, LONG, UINT);
-    int (WINAPI *modal)(HINSTANCE, LPCDLGTEMPLATEW, HWND, DLGPROC, LPARAM, UINT);
-} wow_dialog_creation_provider;
-BOOL WINAPI wow_dialog_creation_bind(const wow_dialog_creation_provider *);
+HANDLE WINAPI wow_dialog_allocate_ds(void);
+VOID WINAPI wow_dialog_announce(HWND);
 
-/* ADAPTER-WOW-063: scoped entry to original InternalCreateDialog. Native
- * HWND creation uses the common explicit enrollment owner; no separate
- * dialog property, hook, parser or callback scheduler is retained. */
+/* Borrowed only while USER32 creates the dialog and its template children. */
+typedef struct wow_dialog_request {
+    HANDLE module;
+    LPCDLGTEMPLATE resource;
+    HWND owner;
+    DLGPROC procedure;
+    LPARAM parameter;
+    UINT flags;
+    BOOL modal;
+    INT_PTR result;
+    BOOL initialized;
+    HMENU menu;
+} wow_dialog_request;
+
+INT_PTR WINAPI wow_window_create_dialog(wow_dialog_request *);
+BOOL WINAPI wow_dialog_start_message(HWND, UINT);
+VOID WINAPI wow_dialog_release_ds(HANDLE);
+
 HWND WINAPI wow_user_server_create_dialog(HANDLE, LPDLGTEMPLATE, DWORD, HWND,
     DLGPROC, LONG, UINT);
-/* Modal creation reaches the same original InternalCreateDialog body through
- * clres.c.  Keep its callback/borrow/context lease identical to the
- * registered modeless entry; clres.c still owns template sizing, flags and
- * the modal loop. */
 int WINAPI wow_user_dialog_box_indirect_param(HINSTANCE, LPCDLGTEMPLATEW, HWND,
     DLGPROC, LPARAM, UINT);
 /* Original modal/modeless keyboard processing shares one scoped entry. */

@@ -54,19 +54,9 @@ ULONG_PTR xxxSetWindowLongPtr(
     if (GETFNID(pwnd) != 0) {
         if (TestWF(pwnd, WFDIALOGWINDOW)) {
             switch (index) {
-            case DWLP_MSGRESULT:
-#ifdef WOW_NATIVE_DIALOG_PROCEDURE_OWNER
-                 return wow_dialog_host_set(HW(pwnd), index, dwData, bAnsi);
-#else
-                 dwOld = (ULONG_PTR)((PDIALOG)(pwnd))->resultWP;
-                 ((PDIALOG)(pwnd))->resultWP = (LONG_PTR)dwData;
-                 return dwOld;
-#endif
-
             case DWLP_USER:
-                 dwOld = (ULONG_PTR)((PDIALOG)(pwnd))->unused;
-                 ((PDIALOG)(pwnd))->unused = (LONG_PTR)dwData;
-                 return dwOld;
+            case DWLP_MSGRESULT:
+                 return wow_dialog_host_set(HW(pwnd), index, dwData, bAnsi);
 
             default:
                 if (index >= 0 && index < DLGWINDOWEXTRA) {
@@ -286,6 +276,10 @@ WORD WINAPI wow_original_window_fnid(struct tagWND *state)
 WORD WINAPI wow_original_mark_window_destroyed(struct tagWND *state)
 {
     SetWF(state, WFDESTROYED);
+    if (TestWF(state, WFDIALOGWINDOW)) {
+        ClrWF(state, WFDIALOGWINDOW);
+        state->fnid |= FNID_CLEANEDUP_BIT;
+    }
     return GETFNID(state);
 }
 

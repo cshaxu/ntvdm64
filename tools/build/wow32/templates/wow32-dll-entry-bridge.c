@@ -46,13 +46,8 @@ static const wow_common_dialog_callbacks dialog_callbacks = {
 #include "compat/include/wow_menu_parser_bindings.h"
 #include "compat/include/wow_edit_entry_bindings.h"
 static const wow_control_entry_provider control_entry_provider = { FNID_BUTTON, FNID_EDIT, FNID_COMBOBOX, FNID_LISTBOX, FNID_COMBOLISTBOX };
-#include "compat/include/wow_dialog_keyboard_provider.h"
-static const wow_dialog_keyboard_provider dialog_keyboard_provider = { wow_original_IsDialogMessageA, wow_original_IsDialogMessageW };
-#include "compat/include/wow_dialog_finalization_provider.h"
 #include "compat/include/wow_dialog_api_bindings.h"
-static const wow_dialog_finalization_provider dialog_finalization_provider = { DefDlgProcWorker, wow_original_EndDialog, wow_original_MapDialogRect, wow_original_dialog_owned, wow_original_dialog_finalize, wow_original_dialog_set_pointer };
 #include "compat/include/wow_dialog_creation_binding.h"
-static const wow_dialog_creation_provider dialog_creation_provider = { InternalCreateDialog, wow_original_DialogBoxIndirectParamAorW };
 #include "compat/include/wow_default_message_bindings.h"
 static const wow_default_message_provider default_message_provider = { InitMessageTables, wow_default_message_copy, wow_default_message_reset };
 #include "compat/include/wow_control_state_provider.h"
@@ -64,9 +59,6 @@ int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
     int result;
     if (reason == 1 && !wow_menu_parser_bind(CreateMenuFromResource)) return 0;
     if (reason == 1 && !wow_control_entry_bind(&control_entry_provider)) return 0;
-    if (reason == 1 && !wow_dialog_keyboard_bind(&dialog_keyboard_provider)) return 0;
-    if (reason == 1 && !wow_dialog_finalization_bind(&dialog_finalization_provider)) return 0;
-    if (reason == 1 && !wow_dialog_creation_bind(&dialog_creation_provider)) return 0;
     if (reason == 1 && !wow_default_messages_bind(&default_message_provider)) return 0;
     if (reason == 1 && !wow_control_state_bind(&control_state_provider)) return 0;
     if (reason == 1 && !wow_control_fnid_bind(wow_edit_set_window_fnid)) return 0;

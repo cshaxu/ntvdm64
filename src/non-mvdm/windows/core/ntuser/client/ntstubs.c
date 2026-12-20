@@ -67,8 +67,6 @@ LONG_PTR _SetWindowLongPtr(
     BOOL bAnsi)
 {
     PWND pwnd;
-    LONG_PTR dwOldLong;
-    DWORD dwCPDType = 0;
 
     pwnd = ValidateHwnd(hwnd);
 
@@ -91,77 +89,7 @@ LONG_PTR _SetWindowLongPtr(
                 return 0;
             }
 
-#ifdef WOW_NATIVE_DIALOG_PROCEDURE_OWNER
             return wow_dialog_host_set(hwnd, nIndex, dwNewLong, bAnsi);
-#else
-            /*
-             * Get the old window proc address
-             */
-            dwOldLong = (LONG_PTR)PDLG(pwnd)->lpfnDlg;
-
-            /*
-             * We always store the actual address in the wndproc; We only
-             * give the CallProc handles to the application
-             */
-            UserAssert(!ISCPDTAG(dwOldLong));
-
-            /*
-             * May need to return a CallProc handle if there is an
-             * Ansi/Unicode tranistion
-             */
-
-            if (bAnsi != ((PDLG(pwnd)->flags & DLGF_ANSI) ? TRUE : FALSE)) {
-                dwCPDType |= bAnsi ? CPD_ANSI_TO_UNICODE : CPD_UNICODE_TO_ANSI;
-            }
-
-            /*
-             * If we detected a transition create a CallProc handle for
-             * this type of transition and this wndproc (dwOldLong)
-             */
-            if (dwCPDType) {
-                ULONG_PTR cpd;
-
-                cpd = GetCPD(pwnd, dwCPDType | CPD_DIALOG, dwOldLong);
-
-                if (cpd) {
-                    dwOldLong = cpd;
-                } else {
-                    RIPMSG0(RIP_WARNING, "SetWindowLong (DWL_DLGPROC) unable to alloc CPD returning handle\n");
-                }
-            }
-
-            /*
-             * Convert a possible CallProc Handle into a real address.
-             * The app may have kept the CallProc Handle from some
-             * previous mixed GetClassinfo or SetWindowLong.
-             *
-             * WARNING bAnsi is modified here to represent real type of
-             * proc rather than if SetWindowLongA or W was called
-             */
-            if (ISCPDTAG(dwNewLong)) {
-                PCALLPROCDATA pCPD;
-                if (pCPD = HMValidateHandleNoRip((HANDLE)dwNewLong, TYPE_CALLPROC)) {
-                    dwNewLong = KERNEL_ULONG_PTR_TO_ULONG_PTR(pCPD->pfnClientPrevious);
-                    bAnsi = pCPD->wType & CPD_UNICODE_TO_ANSI;
-                }
-            }
-
-            /*
-             * If an app 'unsubclasses' a server-side window proc we need to
-             * restore everything so SendMessage and friends know that it's
-             * a server-side proc again.  Need to check against client side
-             * stub addresses.
-             */
-            PDLG(pwnd)->lpfnDlg = (DLGPROC)dwNewLong;
-            if (bAnsi) {
-                PDLG(pwnd)->flags |= DLGF_ANSI;
-            } else {
-                PDLG(pwnd)->flags &= ~DLGF_ANSI;
-            }
-
-            return dwOldLong;
-
-#endif
         case DWLP_USER:
         case DWLP_MSGRESULT:
             break;

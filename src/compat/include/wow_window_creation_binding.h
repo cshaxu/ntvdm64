@@ -2,20 +2,11 @@
 #define WOW_WINDOW_CREATION_BINDING_H
 #include "wow_window_words_binding.h"
 #include "wow_task_order_bindings.h"
-#include "wow_dialog_native_bindings.h"
 
 /* XP PFNCSCREATEWINDOWEX has no legacy three-word input. The existing
  * gateway owns the complete WW and native creation/callback ordering. */
 HWND WINAPI wow_user_create_window_ex(DWORD, LPCTSTR, LPCTSTR, DWORD, int,
     int, int, int, HWND, HMENU, HANDLE, LPVOID, DWORD);
-/* Original dialog producer's NtUserCreateWindowEx shape. Strings are already
- * captured, class lookup uses the existing class owner, and explicit version
- * and creator flags are preserved through the existing enrollment scope.
- * The modern native service receives no original WOW-word pointer. */
-struct _LARGE_STRING;
-HWND WINAPI wow_user_create_dialog_window_ex(DWORD, struct _LARGE_STRING *,
-    struct _LARGE_STRING *, DWORD, int, int, int, int, HWND, HMENU, HANDLE, LPVOID,
-    DWORD);
 /* Per-window creation state, retained with WW rather than an explicit
  * CreateWindow call. Native internal creation has no such call scope.
  * The caller borrows the window/class through resource-loading reentry. */

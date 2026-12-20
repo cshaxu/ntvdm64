@@ -28,6 +28,9 @@ dd 0
 dw (shared_template-$$)/16,(shared_end-shared_template+15)/16,0x0030,0x8001,0,0
 dw (local_template-$$)/16,(local_end-local_template+15)/16,0x0030,0x8002,0,0
 dw (bad_template-$$)/16,(bad_end-bad_template+15)/16,0x0030,0x8003,0,0
+dw 0x8004,1                  ; RT_MENU
+dd 0
+dw (menu_template-$$)/16,(menu_end-menu_template+15)/16,0x0030,0x8004,0,0
 dw 0
 resident: db 8,'DLGPROBE'
 dw 0
@@ -403,6 +406,8 @@ api 2,91
 test ax,ax
 jz .bad
 mov [edit1-data],ax
+cmp ax,[bp+10]                 ; WM_INITDIALOG wParam is the first tab stop
+jne .bad_focus
 push ax
 push word -6
 api 2,133
@@ -432,6 +437,29 @@ jmp .text
 .local:
 cmp ax,[instance-data]
 jne .bad
+; Check both resources before the guest can alter the children.
+push word [dialog-data]
+api 2,157                      ; GetMenu
+test ax,ax
+jz .bad_menu
+push ax
+push word 0
+api 2,264                      ; GetMenuItemID
+cmp ax,71
+jne .bad_menu
+mov ax,[dialog-data]
+call get_font
+test ax,ax
+jz .bad_font
+mov [font-data],ax
+mov ax,[edit1-data]
+call get_font
+cmp ax,[font-data]
+jne .bad_font
+mov ax,[edit2-data]
+call get_font
+cmp ax,[font-data]
+jne .bad_font
 inc word [local_ok-data]
 .text:
 push word [edit1-data]
@@ -465,6 +493,15 @@ cmp ax,2
 jne .text_lines
 inc word [text_ok-data]
 ret
+.bad_focus:
+or word [errors-data],0x10
+jmp .bad
+.bad_font:
+or word [errors-data],0x20
+jmp .bad
+.bad_menu:
+or word [errors-data],0x40
+jmp .bad
 .text_length:
 or word [errors-data],0x0100
 jmp .bad
@@ -477,6 +514,14 @@ or [errors-data],ax
 or word [errors-data],0x0400
 .bad:
 or word [errors-data],0x2000
+ret
+get_font:
+push ax
+push word 0x31                 ; WM_GETFONT
+push word 0
+push word 0
+push word 0
+api 2,111
 ret
 code_end:
 dw calls
@@ -516,6 +561,7 @@ dialog: dw 0
 edit1: dw 0
 edit2: dw 0
 default_button: dw 0
+font: dw 0
 before_init: dw 0
 before_term: dw 0
 mode: dw 0
@@ -531,7 +577,17 @@ data_end:
 dd 0x80c80080+%1
 db 3
 dw 0,0,160,60
-db 0,0,'Original dialog DS',0
+%if %1 & 0x40
+db 0xff
+dw 4                           ; menu ordinal
+%else
+db 0
+%endif
+db 0,'Original dialog DS',0
+%if %1 & 0x40
+dw 9
+db 'Arial',0
+%endif
 dw 5,5,140,14,100
 dd 0x50810080
 db 0x81,'Single',0,0
@@ -553,11 +609,16 @@ template_body 0,0
 shared_end:
 align 16,db 0
 local_template:
-template_body 0x20,0
+template_body 0x60,0            ; DS_LOCALEDIT | DS_SETFONT
 local_end:
 align 16,db 0
 bad_template:
 template_body 0,1
 bad_end:
+align 16,db 0
+menu_template:
+dw 0,0,0x80,71                 ; standard menu, MF_END
+db '&Check',0
+menu_end:
 align 16,db 0
 image_end:

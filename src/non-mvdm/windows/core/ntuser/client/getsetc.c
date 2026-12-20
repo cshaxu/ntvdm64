@@ -54,49 +54,9 @@ ULONG_PTR _GetWindowLongPtr(
                     return 0;
                 }
 
-#ifdef WOW_NATIVE_DIALOG_PROCEDURE_OWNER
+            case DWLP_USER:
             case DWLP_MSGRESULT:
                 return wow_dialog_host_get(HW(pwnd), index, bAnsi);
-#else
-                dwProc = (ULONG_PTR)PDLG(pwnd)->lpfnDlg;
-
-                /*
-                 * If a proc exists check it to see if we need a translation
-                 */
-                if (dwProc) {
-
-                    /*
-                     * May need to return a CallProc handle if there is an
-                     * Ansi/Unicode transition
-                     */
-                    if (bAnsi != ((PDLG(pwnd)->flags & DLGF_ANSI) ? TRUE : FALSE)) {
-                        dwCPDType |= bAnsi ? CPD_ANSI_TO_UNICODE : CPD_UNICODE_TO_ANSI;
-                    }
-
-                    if (dwCPDType) {
-                        ULONG_PTR cpd;
-
-                        cpd = GetCPD(pwnd, dwCPDType | CPD_DIALOG, dwProc);
-
-                        if (cpd) {
-                            dwProc = cpd;
-                        } else {
-                            RIPMSG0(RIP_WARNING, "GetWindowLong unable to alloc CPD returning handle\n");
-                        }
-                    }
-                }
-
-                /*
-                 * return proc (or CPD handle)
-                 */
-                return dwProc;
-
-            case DWLP_MSGRESULT:
-                 return (ULONG_PTR)((PDIALOG)pwnd)->resultWP;
-#endif
-
-            case DWLP_USER:
-                 return (ULONG_PTR)((PDIALOG)pwnd)->unused;
 
             default:
                 if (index >= 0 && index < DLGWINDOWEXTRA) {

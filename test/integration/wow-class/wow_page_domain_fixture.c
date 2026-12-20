@@ -162,41 +162,12 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 #undef CreateMenuFromResource
 #include "wow_user_client_view_layout.h"
 #include "compat/include/wow_default_message_bindings.h"
-/* Fixture is /Gd; bind the actual product /Gz symbols without changing their ABI. */
-HWND WINAPI fixture_InternalCreateDialog(HANDLE, LPDLGTEMPLATE, DWORD, HWND, DLGPROC, LONG, UINT);
-int WINAPI wow_original_DialogBoxIndirectParamAorW(HINSTANCE, LPCDLGTEMPLATEW, HWND, DLGPROC, LPARAM, UINT);
-#pragma comment(linker, "/alternatename:_fixture_InternalCreateDialog@28=_InternalCreateDialog@28")
-static const wow_dialog_creation_provider fixture_dialog_creation_provider = {
-    fixture_InternalCreateDialog, wow_original_DialogBoxIndirectParamAorW
-};
 static const wow_default_message_provider fixture_default_message_provider = {
     InitMessageTables, wow_default_message_copy, wow_default_message_reset
 };
 #include "../../support/wow_control_entry_fixture_provider.h"
 #include "compat/include/wow_menu_parser_bindings.h"
 #include "wow_user_client_view_layout.h"
-#include "compat/include/wow_dialog_keyboard_provider.h"
-BOOL WINAPI fixture_IsDialogMessageA(HWND, LPMSG);
-BOOL WINAPI fixture_IsDialogMessageW(HWND, LPMSG);
-#pragma comment(linker, "/alternatename:_fixture_IsDialogMessageA@8=_wow_original_IsDialogMessageA@8")
-#pragma comment(linker, "/alternatename:_fixture_IsDialogMessageW@8=_wow_original_IsDialogMessageW@8")
-static const wow_dialog_keyboard_provider fixture_dialog_keyboard_provider = {
-    fixture_IsDialogMessageA, fixture_IsDialogMessageW
-};
-#include "compat/include/wow_dialog_finalization_provider.h"
-LONG WINAPI fixture_DefDlgProcWorker(struct tagWND *, UINT, WPARAM, LPARAM, DWORD);
-BOOL WINAPI fixture_EndDialog(HWND, int);
-BOOL WINAPI fixture_MapDialogRect(HWND, LPRECT);
-#pragma comment(linker, "/alternatename:_fixture_DefDlgProcWorker@20=_DefDlgProcWorker@20")
-#pragma comment(linker, "/alternatename:_fixture_EndDialog@8=_wow_original_EndDialog@8")
-#pragma comment(linker, "/alternatename:_fixture_MapDialogRect@8=_wow_original_MapDialogRect@8")
-BOOL WINAPI wow_original_dialog_owned(struct tagWND *);
-BOOL WINAPI wow_original_dialog_finalize(struct tagWND *, LONG (WINAPI *)(struct tagWND *, UINT, WPARAM, LPARAM, DWORD));
-BOOL WINAPI wow_original_dialog_set_pointer(struct tagWND *, struct _DLG *);
-static const wow_dialog_finalization_provider fixture_dialog_finalization_provider = {
-    fixture_DefDlgProcWorker, fixture_EndDialog, fixture_MapDialogRect,
-    wow_original_dialog_owned, wow_original_dialog_finalize, wow_original_dialog_set_pointer
-};
 #include "compat/include/wow_control_state_provider.h"
 #include "compat/include/wow_control_fnid_provider.h"
 #include "compat/include/wow_control_extent_bindings.h"
@@ -1974,8 +1945,6 @@ static LRESULT CALLBACK modal_veto_hook(int code, WPARAM wp, LPARAM lp)
 #endif
 static wow_window_words_binding *modal_retained;
 static unsigned modal_handle_form;
-int WINAPI wow_original_DialogBoxIndirectParamAorW(HINSTANCE, LPCDLGTEMPLATEW,
-    HWND, DLGPROC, LPARAM, UINT);
 static INT_PTR CALLBACK original_modal_witness(HWND window,UINT message,
     WPARAM wp,LPARAM lp)
 {
@@ -1987,7 +1956,7 @@ static INT_PTR CALLBACK original_modal_witness(HWND window,UINT message,
         modal_retained=wow_window_words_acquire(window);
         state=wow_window_words_client_state_value(modal_retained);
         BORROW_CHECK(state && GETFNID(state)==FNID_DIALOG &&
-            TestWF(state,WFDIALOGWINDOW) && ((PDIALOG)state)->pdlg);
+            TestWF(state,WFDIALOGWINDOW) && GetWindowLongPtrA(window,DWLP_DLGPROC));
         BORROW_CHECK(SetTimer(window,1,10,NULL)!=0);
         return TRUE;
     }
@@ -2239,7 +2208,7 @@ static void verify_original_modal_task(void)
         state=wow_window_words_client_state_value(modal_retained);
         BORROW_CHECK(state && (state->fnid&FNID_CLEANEDUP_BIT) &&
             TestWF(state,WFDESTROYED) && !TestWF(state,WFDIALOGWINDOW) &&
-            ((PDIALOG)state)->pdlg==NULL && !IsWindow(state->head.h));
+            !IsWindow(state->head.h));
         wow_window_words_release(modal_retained);modal_retained=NULL;
     }
 #endif
@@ -2249,7 +2218,7 @@ static void verify_original_modal_task(void)
     BORROW_CHECK(CloseHandle(wake));
 #ifndef WOW_REAL_DIALOG_LIFECYCLE_FIXTURE
     fprintf(stderr,"WOW_ORIGINAL_MODAL_CARRIERS errors=%u full=1 zero16=1 signed16=1 original_end=1\n",borrow_errors-before);
-    fprintf(stderr,"WOW_ORIGINAL_MODAL_CCPU errors=%u modes=1 aw=2 returned=49 pdlg_retired=1\n",
+    fprintf(stderr,"WOW_ORIGINAL_MODAL_CCPU errors=%u modes=1 aw=2 returned=49 dialog_retired=1\n",
         borrow_errors-before);
 #else
     (void)before;(void)encoding;(void)carrier;
@@ -7183,9 +7152,6 @@ int main(int argc, char **argv)
 #ifdef WOW_WINDOW_BORROW_FIXTURE
     if (!wow_menu_parser_bind(CreateMenuFromResource) ||
             !wow_control_entry_bind(&fixture_control_entry_provider) ||
-            !wow_dialog_keyboard_bind(&fixture_dialog_keyboard_provider) ||
-            !wow_dialog_finalization_bind(&fixture_dialog_finalization_provider) ||
-            !wow_dialog_creation_bind(&fixture_dialog_creation_provider) ||
             !wow_default_messages_bind(&fixture_default_message_provider) ||
             !wow_control_state_bind(&fixture_control_state_provider) ||
             !wow_control_fnid_bind(wow_edit_set_window_fnid) ||

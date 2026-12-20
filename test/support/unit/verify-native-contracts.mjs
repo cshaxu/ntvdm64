@@ -29,10 +29,6 @@ const profiles = {
         controlUnit('compat', 'wow_edit_storage_fixture', /WOW_EDIT_STORAGE failures=0/),
     'edit-drawing-resource-boundary':
         controlUnit('compat', 'wow_edit_drawing_resources_fixture', /edit-drawing-resources failures=0/),
-    'original-edit-memory-unit':
-        controlUnit('non-mvdm', 'wow_edit_memory_callbacks_fixture', /WOW_EDIT_ORIGINAL_MEMORY_MACROS failures=0/),
-    'dialog-template-boundary':
-        controlUnit('non-mvdm', 'wow_dialog_template_fixture', /dialog_template_failures=0/),
     'dialog-creation-entry-unit':
         controlUnit('compat', 'wow_dialog_creation_entry_fixture', /dialog-creation-entry failures=0/),
     'dialog-keyboard-boundary':
@@ -41,10 +37,6 @@ const profiles = {
         controlUnit('non-mvdm', 'wow_default_original_fixture', /original-default failures=0/),
     'wow-default-window-binding-fixture-unit':
         controlUnit('compat', 'wow_default_window_binding_fixture', /default_window_binding_failures=0/),
-    'wow-dialog-call-fixture-unit':
-        controlUnit('compat', 'wow_dialog_call_fixture', /dialog-call failures=0/),
-    'wow-dialog-context-fixture-unit':
-        controlUnit('compat', 'wow_dialog_context_fixture', /dialog_context_failures=0/),
     'control-fnid-boundary':
         controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_FNID errors=0/),
     'crt-runtime-unit': {

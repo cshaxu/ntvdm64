@@ -1,16 +1,14 @@
-/* Execute the complete production dialog scope, with only its capture leaf
- * able to raise. No uncaught native WNDPROC exception is forced through USER. */
-#include "wow_dialog_context_bindings.h"
-unsigned wow_dialog_throw_capture,wow_dialog_capture_exceptions;
-static BOOL WINAPI capture_fault(wow_dialog_context *context,BOOL font)
+/* Exercise production scope cleanup without raising through native USER32. */
+#include <windows.h>
+unsigned wow_dialog_throw_dispatch,wow_dialog_dispatch_exceptions;
+static LRESULT WINAPI dispatch_fault(HWND w, UINT m, WPARAM a, LPARAM b)
 {
-    BOOL result=wow_dialog_capture_context(context,font);
-    if(result && wow_dialog_throw_capture){
-        wow_dialog_throw_capture=0;++wow_dialog_capture_exceptions;
+    if(wow_dialog_throw_dispatch){
+        wow_dialog_throw_dispatch=0;++wow_dialog_dispatch_exceptions;
         SetLastError(0x44730012);RaiseException(0xe0420059,0,0,NULL);
     }
-    return result;
+    return DefDlgProcA(w,m,a,b);
 }
-#define wow_dialog_capture_context capture_fault
+#define DefDlgProcA dispatch_fault
 #include "compat/wow_dialog_finalization_binding.c"
-#undef wow_dialog_capture_context
+#undef DefDlgProcA

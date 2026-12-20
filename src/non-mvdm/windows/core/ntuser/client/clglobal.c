@@ -57,6 +57,9 @@ void WINAPI wow_original_registration_lifecycle(wow_user_task_lifecycle_callback
     callbacks->get_version = wow_input_handlers.pfnGetExpWinVer;
     callbacks->callback = wow_input_handlers.pfnWowWndProcEx;
     callbacks->procedure_module = wow_original_procedure_module;
+    callbacks->allocate16 = wow_input_handlers.pfn16GlobalAlloc;
+    callbacks->free16 = wow_input_handlers.pfn16GlobalFree;
+    callbacks->announce_dialog = wow_input_handlers.pfnWOWTellWOWThehDlg;
 }
 wow_window_callback WINAPI wow_original_registration_window_callback(void)
 {

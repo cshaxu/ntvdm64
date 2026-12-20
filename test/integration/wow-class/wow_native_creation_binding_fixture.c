@@ -333,6 +333,20 @@ static DWORD WINAPI name_reader_thread(void *parameter)
     }
 }
 
+static HWND create_versioned(BOOL ansi, BOOL by_atom, DWORD version)
+{
+    CREATESTRUCTA request = {0};
+    WW words = {0};
+    request.hInstance = instance;
+    request.lpszClass = by_atom ? (LPCSTR)(ULONG_PTR)atom :
+        ansi ? name : (LPCSTR)L"S40_NATIVE_CREATE_BINDING";
+    request.lpszName = ansi ? "AB\0XY" : (LPCSTR)L"AB\0XY";
+    request.style = WS_OVERLAPPEDWINDOW;
+    request.cx = request.cy = 32;
+    request.lpCreateParams = (LPVOID)0x12345677;
+    return fixture_window_create_versioned(wow_fixture_creation_owner(&context),
+        atom, &request, &words, !ansi, version);
+}
 static void name_concurrency_case(HWND window, wow_window_words_binding *binding)
 {
     name_reader_case test = {0};
@@ -411,9 +425,7 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
             ULONG count = 0, local = 0, owned = 0;
             mvdm_softpc_wow_window_observation *rows;
             if (mode) for (n = 0; n < ARRAYSIZE(extra); ++n) {
-                extra[n] = wow_user_create_dialog_window_ex(0, (PLARGE_STRING)(ULONG_PTR)atom,
-                    NULL, WS_OVERLAPPEDWINDOW, 0, 0, 32, 32, NULL, NULL,
-                    instance, (LPVOID)0x12345677, 0x1234030a);
+                extra[n] = create_versioned(FALSE, TRUE, 0x1234030a);
                 CHECK(extra[n] != NULL);
             }
             CHECK(fixture_user_window_project_graph(&window, 1));
@@ -548,35 +560,16 @@ static void verify_refreshed_child_id(HWND child, wow_window_words_binding *borr
     wow_user_borrow_leave_required(&scope);
 }
 
-static void verify_counted_dialog_creation(void)
+static void verify_versioned_creation(void)
 {
-    WCHAR class_text[] = L"S40_NATIVE_CREATE_BINDING";
-    /* Original ssend.c LARGECOPYSTRINGLPWSTRA captures Length/2 + 1
-     * characters, including the terminator supplied by RtlInitLargeUnicodeString.
-     * Trailing capacity may contain data, but the terminator is not optional. */
-    WCHAR title_text[] = {'A', 'B', 0, 'X', 'Y', 0};
     WCHAR actual[8];
-    LARGE_STRING class_name = {0}, title = {0};
     DWORD version = 0x1234030a;
     DWORD saved_compat = fixture_creation_thread.dwCompatFlags;
     unsigned i;
-    class_name.Buffer = class_text;
-    class_name.Length = sizeof(class_text) - sizeof(WCHAR);
-    class_name.MaximumLength = sizeof(class_text);
-    title.Buffer = title_text;
-    title.Length = 2 * sizeof(WCHAR);
-    title.MaximumLength = sizeof(title_text);
     fixture_creation_thread.dwCompatFlags = 0x1234;
-    /* Exercise the real enrollment, not just the native leaf. Both class
-     * forms use counted Unicode text with independent creator encoding.
-     * No get_version callback is installed: this original entry already
-     * receives the captured version and must not query it a second time. */
+    /* Native A/W creation by class and atom must preserve the captured version. */
     for (i = 0; i != 4; ++i) {
-        HWND window = wow_user_create_dialog_window_ex(
-            (i & 1) ? WS_EX_ANSICREATOR : 0,
-            (i & 2) ? (PLARGE_STRING)(ULONG_PTR)atom : &class_name,
-            &title, WS_OVERLAPPEDWINDOW, 0, 0, 32, 32, NULL, NULL,
-            instance, (LPVOID)0x12345677, version);
+        HWND window = create_versioned(i & 1, i & 2, version);
         wow_window_words_binding *borrow;
         wow_window_creation_facts facts = {0};
         CHECK(window != NULL);
@@ -585,7 +578,7 @@ static void verify_counted_dialog_creation(void)
         ZeroMemory(actual, sizeof(actual));
         {
             int length = GetWindowTextW(window, actual, ARRAYSIZE(actual));
-            fprintf(stderr, "WOW_COUNTED_TITLE case=%u length=%d text=%04x,%04x,%04x,%04x unicode=%d\n",
+            fprintf(stderr, "WOW_VERSIONED_TITLE case=%u length=%d text=%04x,%04x,%04x,%04x unicode=%d\n",
                 i, length, actual[0], actual[1], actual[2], actual[3], native_is_window_unicode(window));
             CHECK(length == 2);
         }
@@ -1029,7 +1022,7 @@ int __cdecl main(void)
     CHECK(!binding.exclusive_held);
 #endif
     verify_mdi_creation();
-    verify_counted_dialog_creation();
+    verify_versioned_creation();
     verify_dialog_enrollment_target();
     verify_sampled_generation_reuse();
     verify_class_token_identity();

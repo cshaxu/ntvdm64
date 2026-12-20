@@ -5,21 +5,12 @@
 #include "default-precomp.h"
 #else
 
-/* ADAPTER-WOW-058/063: composition point for the admitted original EDIT,
- * combo/list and dialog client group. No algorithm or native private layout
- * is supplied here. Not a standalone USER build environment.
- * Dialog translation units additionally define WOW_ORIGINAL_DIALOG_CLIENT
- * and WOW_ORIGINAL_DIALOG_MANAGER; the shared client bindings are required
- * for those units too. Production selection awaits the whole dependency
- * closure, not merely successful inclusion of this header. */
+/* Shared WOW control client bindings. */
 #if defined(WOW) || defined(DEBUG)
 #error Recovered native control clients require the Release host ABI
 #endif
 #ifndef WOW_ORIGINAL_EDIT_CLIENT
 #error Select the shared original control-client bindings explicitly
-#endif
-#ifdef WOW_ORIGINAL_DIALOG_CLIENT
-#include "wow_button_focus.h"
 #endif
 
 #include <windows.h>
@@ -61,7 +52,6 @@ C_ASSERT(sizeof(DLGITEMTEMPLATE2) == 24);
 VOID RtlInitLargeAnsiString(PLARGE_ANSI_STRING, LPCSTR, UINT);
 BOOL WINAPI _DefSetText(HWND, LPCWSTR, BOOL);
 #define NtUserDefSetText wow_edit_NtUserDefSetText
-#include "wow_edit_memory_bindings.h"
 #include "wow_control_brushes.h"
 #undef DrawState
 #define DrawState DrawStateW
@@ -69,7 +59,6 @@ BOOL WINAPI _DefSetText(HWND, LPCWSTR, BOOL);
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
 #include "wow_dialog_state_bindings.h"
 #include "wow_dialog_procedure_bindings.h"
-#define WOW_NATIVE_DIALOG_PROCEDURE_OWNER
 #include "wow_window_client_state_bindings.h"
 #if defined(WOW_ORIGINAL_PRIVATE_WORD_GETTER) || defined(WOW_ORIGINAL_DIALOG_GETSET)
 /* Selected callers validate and retain local original state before entering
@@ -110,9 +99,7 @@ DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
 #define SYSMET(index) GetSystemMetrics(SM_##index)
 #undef SYSMETRTL
 #define SYSMETRTL(index) SYSMET(index)
-#ifndef WOW_ORIGINAL_DIALOG_CLIENT
 #define rcScreen (wow_edit_current->screen_rect)
-#endif
 /* The geometry context deliberately captures border units, not colors.
  * Query the actual host palette, as the existing bitmap binding does;
  * never read the zero/unpopulated geometry snapshot as a color table. */
@@ -228,104 +215,6 @@ BOOL _FChildVisible(PWND pwnd);
 #define RIPMSG3(level, text, a, b, c) ((void)0)
 #endif
 
-/* Keep the dialog override last: its class/font/work-area inputs have the
- * dialog entry's lifetime, not the nested EDIT entry's context. */
-/* ADAPTER-WOW-063: original API-shaped bodies are not USER32 import thunks.
- * Internal A-to-W calls stay in the original group; MVDM public calls enter
- * the task/borrow/context adapter through wow_user_private_access.h. */
-#include "wow_dialog_api_bindings.h"
-#undef MapDialogRect
-#define MapDialogRect wow_original_MapDialogRect
-#ifdef WOW_ORIGINAL_DIALOG_CLIENT
-#include "wow_dialog_context_bindings.h"
-#include "wow_dialog_creation_binding.h"
-#ifdef WOW_ORIGINAL_DIALOG_TEMPLATE
-#undef DialogBoxIndirectParamAorW
-#define DialogBoxIndirectParamAorW wow_original_DialogBoxIndirectParamAorW
-int WINAPI wow_original_DialogBoxIndirectParamAorW(HINSTANCE, LPCDLGTEMPLATEW,
-    HWND, DLGPROC, LPARAM, UINT);
-INT_PTR WINAPI InternalDialogBox(HANDLE, LPDLGTEMPLATE, HWND, DLGPROC, LPARAM, UINT);
-#endif
-#ifdef WOW_ORIGINAL_DIALOG_END
-/* Compile the original implementation under its private body name. Calls
- * from other units must still enter wow_user_end_dialog's ownership scope. */
-#undef EndDialog
-#define EndDialog wow_original_EndDialog
-BOOL WINAPI wow_original_EndDialog(HWND, INT_PTR);
-#endif
-#ifdef WOW_ORIGINAL_DIALOG_KEYBOARD
-/* XP message policy uses the original table supplied by clmsg.c. */
-#define TESTSYNCONLYMESSAGE(msg, wParam) (((msg) < WM_USER) ? \
-    (MessageTable[msg].bSyncOnlyMessage || \
-     ((msg) == WM_DEVICECHANGE && ((wParam) & 0x8000))) : 0)
-#define MSGFLAG_WOW_RESERVED 0x00010000
-/* Define recovered bodies under private names, not SDK dllimport names. */
-#undef IsDialogMessageA
-#undef IsDialogMessageW
-#define IsDialogMessageA wow_original_IsDialogMessageA
-#define IsDialogMessageW wow_original_IsDialogMessageW
-BOOL WINAPI wow_original_IsDialogMessageA(HWND, LPMSG);
-BOOL WINAPI wow_original_IsDialogMessageW(HWND, LPMSG);
-#endif
-#ifdef WOW_ORIGINAL_DIALOG_MANAGER
-/* The retained CLS identity is the registration's immutable native atom.
- * Its pre-XP field is atomClassName; no versioned-class namespace is exposed. */
-#define IS_BUTTON(pwnd) (gpsi->atomSysClass[ICLS_BUTTON] == (pwnd)->pcls->atomClassName)
-#endif
-BOOL RtlMBMessageWParamCharToWCS(DWORD, WPARAM *);
-PWND GetParentDialog(PWND);
-PWND xxxGotoNextMnem(PWND, PWND, WCHAR);
-#undef CallMsgFilter
-#define CallMsgFilter wow_native_CallMsgFilterW
-/* Original 14-argument creator must enter the enrolled creation adapter,
- * never resolve directly to the modern 17-argument native service. */
-#define NtUserCreateWindowEx wow_user_create_dialog_window_ex
-/* XP's versioned client creator has no WOW-word argument. Both original
- * call shapes enter the same enrollment/creation owner. */
-#define VerNtUserCreateWindowEx wow_user_create_dialog_window_ex
-#define CW_FLAGS_VERSIONCLASS 0x40000000
-#ifndef CW2_USEDEFAULT
-#define CW2_USEDEFAULT 0x8000
-#endif
-#define KHFONT_TO_HFONT(h) ((HFONT)(h))
-#define MIRRORED_HWND(hwnd) ((GetWindowLongW(hwnd, GWL_EXSTYLE) & WS_EX_LAYOUTRTL) != 0)
-#define NtUserGetForegroundWindow GetForegroundWindow
-#define IS_IME_ENABLED() GetSystemMetrics(SM_IMMENABLED)
-#ifndef WFMSGBOX
-#define WFMSGBOX 0x0020
-#endif
-#define PUSIF_SNAPTO 0x00000002
-#undef TEST_PUSIF
-#define TEST_PUSIF(flag) ((gpsi->PUSIFlags & (flag)) != 0)
-#undef _MonitorFromWindow
-#define _MonitorFromWindow(window, flags) wow_dialog_monitor(MonitorFromWindow(HWq(window), flags))
-#define _MonitorFromPoint(point, flags) wow_dialog_monitor(MonitorFromPoint(point, flags))
-#define _MonitorFromRect(rect, flags) wow_dialog_monitor(MonitorFromRect(rect, flags))
-#undef GetPrimaryMonitor
-#define GetPrimaryMonitor wow_dialog_primary_monitor
-#undef ptCursor
-/* XP user.h keyboard-cue policy, supplied by the dialog's native snapshot. */
-#define PUSIF_KEYBOARDCUES 0x00000020
-#define GACF2_KCOFF 0x00000002
-#define TEST_KbdCuesPUSIF (!gpsi->bKeyboardPref && \
-    !(gpsi->PUSIFlags & PUSIF_KEYBOARDCUES) && \
-    (gpsi->PUSIFlags & PUSIF_UIEFFECTS) && \
-    !(GetAppCompatFlags2(VER40) & GACF2_KCOFF))
-/* Original wingdip.h exports, not a substitute font lookup algorithm. */
-#define GetTextFaceAliasW wow_edit_native_GetTextFaceAliasW
-#ifndef IS_ANY_DBCS_CHARSET
-#define IS_ANY_DBCS_CHARSET(c) ((c) == SHIFTJIS_CHARSET || (c) == HANGEUL_CHARSET || \
-    (c) == GB2312_CHARSET || (c) == CHINESEBIG5_CHARSET)
-#endif
-/* Symbolic operation selection: never pass old NT4 enum values to USER. */
-#define UserThreadStateIsForeground wow_dialog_current_foreground
-#define WindowIsForegroundThread wow_dialog_window_foreground
-#define NtUserGetThreadState(operation) operation()
-#define NtUserQueryWindow(window, operation) operation(window)
-#undef gpsi
-#undef oemInfo
-#define gpsi (&wow_dialog_current->server)
-#endif
 #include "wow_control_state_provider.h"
 #define SetWindowState wow_control_set_window_state
 #define ClearWindowState wow_control_clear_window_state
