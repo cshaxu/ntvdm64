@@ -39,7 +39,6 @@ const compat_command_services *compat_command_current_services(void)
 {
     static compat_command_services services;
     services.transform_environment=transform;
-    services.status_to_dos_error=RtlNtStatusToDosError;
     return &services;
 }
 /* Observe the real CPU-admission conversion before the owned launch delegate.

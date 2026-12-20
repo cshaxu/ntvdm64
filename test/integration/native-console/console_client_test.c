@@ -16,9 +16,9 @@ void DoMouseInterrupt(void) {}
 #include "compat/include/console_transport.h"
 #include "common/protocol/frontend_protocol.h"
 static BOOL native_write_cells(HANDLE output,const CHAR_INFO *buffer,COORD size,
-    COORD origin,PSMALL_RECT region) { return WriteConsoleOutputW(output,buffer,size,origin,region); }
+    COORD origin,PSMALL_RECT region) { return WriteConsoleOutputA(output,buffer,size,origin,region); }
 static BOOL native_read_cells(HANDLE output,PCHAR_INFO buffer,COORD size,
-    COORD origin,PSMALL_RECT region) { return ReadConsoleOutputW(output,buffer,size,origin,region); }
+    COORD origin,PSMALL_RECT region) { return ReadConsoleOutputA(output,buffer,size,origin,region); }
 static BOOL native_set_size(HANDLE output,COORD size) { return SetConsoleScreenBufferSize(output,size); }
 static BOOL native_write(HANDLE output,const char *text,DWORD *written)
 { return WriteConsoleA(output,text,1,written,NULL); }
@@ -261,6 +261,18 @@ static int variable_video_case(void)
     printf("PASS variable records: 307200B uses BEGIN+one payload; 1310720B uses BEGIN+two payload parts and one final reply\n");
     return 0;
 }
+/* Exercise protocol operations directly when COMMAND has no API wrapper. */
+static console_io_reply exchange_state(console_io_request request)
+{
+    compat_console_endpoint *endpoint=owner.host_context.console_endpoint;
+    console_io_reply reply;
+    EnterCriticalSection(&endpoint->lock);
+    CHECK(!ntcon_worker_exchange(&endpoint->channel,&request,&reply));
+    CHECK(!reply.bytes);
+    LeaveCriticalSection(&endpoint->lock);
+    return reply;
+}
+
 static void check_cell_transfers(HANDLE local,SHORT screen_width)
 {
     CHAR_INFO grid[12],readback[12];
@@ -268,17 +280,19 @@ static void check_cell_transfers(HANDLE local,SHORT screen_width)
     SMALL_RECT grid_rect={-1,3,1,4};
     int i;
     for (i=0;i<12;i++) {
-        grid[i].Char.UnicodeChar=(WCHAR)(0x2500+i);grid[i].Attributes=(WORD)(0x10+i);
+        grid[i].Char.UnicodeChar=(WCHAR)('A'+i);grid[i].Attributes=(WORD)(0x10+i);
     }
-    CHECK(WriteConsoleOutputW(local,grid,grid_size,grid_origin,&grid_rect));
+    CHECK(WriteConsoleOutputA(local,grid,grid_size,grid_origin,&grid_rect));
     CHECK(grid_rect.Left==0 && grid_rect.Right==1 && grid_rect.Top==3 && grid_rect.Bottom==4);
     memset(readback,0x55,sizeof(readback));
     grid_rect.Left=-1;
-    CHECK(ReadConsoleOutputW(local,readback,grid_size,grid_origin,&grid_rect));
+    CHECK(ReadConsoleOutputA(local,readback,grid_size,grid_origin,&grid_rect));
     CHECK(grid_rect.Left==0 && grid_rect.Right==1 && grid_rect.Top==3 && grid_rect.Bottom==4);
     CHECK(readback[5].Char.UnicodeChar==0x5555 && readback[9].Char.UnicodeChar==0x5555);
-    CHECK(!memcmp(&readback[6],&grid[6],2*sizeof(CHAR_INFO)) &&
-        !memcmp(&readback[10],&grid[10],2*sizeof(CHAR_INFO)));
+    for (i=6;i<12;i++) if(i%4>=2) {
+        CHECK(readback[i].Char.AsciiChar==grid[i].Char.AsciiChar &&
+            readback[i].Attributes==grid[i].Attributes);
+    }
     grid[0].Char.UnicodeChar='Z';grid[0].Attributes=0x3f;
     grid_size.X=1;grid_size.Y=1;grid_origin.X=0;grid_origin.Y=0;
     grid_rect.Left=0;grid_rect.Right=0;grid_rect.Top=5;grid_rect.Bottom=5;
@@ -294,18 +308,18 @@ static void check_cell_transfers(HANDLE local,SHORT screen_width)
         CHECK(large);
         for (i=0;i<5000;i++) { large[i].Char.UnicodeChar='T';large[i].Attributes=0x4e; }
         CHECK(native_write_cells(frontend.output,large,large_size,zero,&native_rect));
-        CHECK(WriteConsoleOutputW(local,large,large_size,zero,&large_rect));
+        CHECK(WriteConsoleOutputA(local,large,large_size,zero,&large_rect));
         CHECK(frontend.sequence==sequence+2 && large_rect.Left==0 &&
             large_rect.Top==6 && large_rect.Right==screen_width-1);
         CHECK(!memcmp(&large_rect,&native_rect,sizeof(native_rect)));
         memset(large,0x55,5000*sizeof(CHAR_INFO));large_rect.Right=4999;
-        CHECK(ReadConsoleOutputW(local,large,large_size,zero,&large_rect));
-        CHECK(large[0].Char.UnicodeChar=='T' && large[large_rect.Right].Attributes==0x4e &&
+        CHECK(ReadConsoleOutputA(local,large,large_size,zero,&large_rect));
+        CHECK(large[0].Char.AsciiChar=='T' && large[large_rect.Right].Attributes==0x4e &&
             large[large_rect.Right+1].Char.UnicodeChar==0x5555);
         large_rect.Left=4096;large_rect.Right=4999;native_rect=large_rect;
         CHECK(!native_read_cells(frontend.output,large,large_size,zero,&native_rect) &&
             GetLastError()==ERROR_INVALID_PARAMETER);
-        CHECK(!ReadConsoleOutputW(local,large,large_size,zero,&large_rect) &&
+        CHECK(!ReadConsoleOutputA(local,large,large_size,zero,&large_rect) &&
             GetLastError()==ERROR_INVALID_PARAMETER);
         CHECK(!memcmp(&large_rect,&native_rect,sizeof(native_rect)));
         HeapFree(GetProcessHeap(),0,large);
@@ -313,9 +327,29 @@ static void check_cell_transfers(HANDLE local,SHORT screen_width)
     /* A whole-width tile starting on the second source row is contiguous. */
     grid_size.X=4;grid_size.Y=3;grid_origin.Y=1;
     grid_rect.Left=0;grid_rect.Right=3;grid_rect.Top=3;grid_rect.Bottom=4;
-    CHECK(WriteConsoleOutputW(local,grid,grid_size,grid_origin,&grid_rect));
+    CHECK(WriteConsoleOutputA(local,grid,grid_size,grid_origin,&grid_rect));
     CHECK(native_read_cells(frontend.output,readback,grid_size,grid_origin,&grid_rect));
-    CHECK(!memcmp(readback+4,grid+4,8*sizeof(CHAR_INFO)));
+    for (i=4;i<12;i++)
+        CHECK(readback[i].Char.AsciiChar==grid[i].Char.AsciiChar &&
+            readback[i].Attributes==grid[i].Attributes);
+
+    /* NTVWM sends wide cells directly. Verify the actual pipe and frontend
+     * preserve non-ASCII glyphs and attributes without an ANSI conversion. */
+    {
+        compat_console_endpoint *endpoint=owner.host_context.console_endpoint;
+        console_io_request q={0};
+        console_io_reply reply;
+        for(i=0;i<12;i++)grid[i].Char.UnicodeChar=(WCHAR)(0x2500+i);
+        q.operation=CONSOLE_IO_WRITE_CELLS_W;
+        q.state.width=4;q.state.height=3;q.state.right=3;q.state.top=3;q.state.bottom=5;
+        q.data=(BYTE *)grid;q.bytes=sizeof(grid);
+        EnterCriticalSection(&endpoint->lock);
+        CHECK(!ntcon_worker_call(&endpoint->channel,&q,&reply));
+        q.operation=CONSOLE_IO_READ_CELLS_W;q.data=NULL;q.bytes=0;
+        CHECK(!ntcon_worker_call(&endpoint->channel,&q,&reply));
+        CHECK(reply.bytes==sizeof(grid) && !memcmp(reply.data,grid,sizeof(grid)));
+        LeaveCriticalSection(&endpoint->lock);
+    }
 }
 
 int main(int argc,char **argv)
@@ -324,8 +358,6 @@ int main(int argc,char **argv)
     CONSOLE_SCREEN_BUFFER_INFO info;
     CONSOLE_CURSOR_INFO cursor={20,FALSE},actual;
     COORD p={2,1};
-    SMALL_RECT rect={2,1,4,1};
-    CHAR_INFO fill;
     DWORD count;
     char cells[4]={0},untouched;
     WORD attributes[3];
@@ -464,12 +496,15 @@ int main(int argc,char **argv)
         CHECK(CloseHandle(output) && ntvdm_console_handle_kind(alias)==2);
         CHECK(native_get_mode(frontend.output,&expected) && GetConsoleMode(alias,&mode) && mode==expected);
         CHECK(SetConsoleMode(alias,mode));
+        CHECK(GetConsoleScreenBufferInfo(alias,&info));
         sequence=frontend.sequence;
-        CHECK(compat_console_output_endpoint(alias)==owner.host_context.console_endpoint);
-        CHECK(!compat_console_input_endpoint(alias));
+        {
+            INPUT_RECORD observed;
+            CHECK(!ntvdm_console_read_input_tagged(alias,&observed,NULL,1,&count,TRUE,NULL,0));
+        }
         CHECK(!GetConsoleMode(unrelated,&mode) && frontend.sequence==sequence);
         bound=NULL;
-        CHECK(!compat_console_output_endpoint(alias) && !GetConsoleMode(alias,&mode));
+        CHECK(!GetConsoleScreenBufferInfo(alias,&info) && !GetConsoleMode(alias,&mode));
         bound=&owner;
         CHECK(GetConsoleMode(alias,&mode) && mode==expected && frontend.sequence==sequence+1);
         CHECK(CloseHandle(alias) && CloseHandle(input) && CloseHandle(unrelated));
@@ -645,41 +680,34 @@ int main(int argc,char **argv)
         bound=&owner;
     }
     {
-        DWORD expected=0xdeadbeef,actual_mode=0xdeadbeef,error,sequence=frontend.sequence;
-        BOOL native_result,result;
-        COORD expected_size={-123,-456},actual_size;
+        DWORD expected,error,sequence=frontend.sequence;
+        BOOL native_result;
+        COORD expected_size;
+        console_io_request q={0};
+        console_io_reply reply;
+        q.operation=CONSOLE_IO_GET_DISPLAY_MODE;
         native_result=native_display(&expected);error=GetLastError();
-        result=GetConsoleDisplayMode(&actual_mode);
-        CHECK(result==native_result && actual_mode==expected);
-        if (!result) CHECK(GetLastError()==error);
+        reply=exchange_state(q);
+        CHECK(reply.result==(native_result!=FALSE));
+        CHECK(native_result ? reply.state.mode==expected : reply.error==error);
         CHECK(frontend.sequence==sequence+1);
-        native_result=native_set_display(frontend.output,CONSOLE_WINDOWED_MODE,&expected_size);error=GetLastError();
-        actual_size.X=-123;actual_size.Y=-456;
-        result=SetConsoleDisplayMode(local,CONSOLE_WINDOWED_MODE,&actual_size);
-        CHECK(result==native_result && !memcmp(&actual_size,&expected_size,sizeof(actual_size)));
-        if (!result) CHECK(GetLastError()==error);
+        q.operation=CONSOLE_IO_SET_DISPLAY_MODE;
+        q.state.mode=CONSOLE_WINDOWED_MODE;
+        native_result=native_set_display(frontend.output,q.state.mode,&expected_size);error=GetLastError();
+        reply=exchange_state(q);
+        CHECK(reply.result==(native_result!=FALSE));
+        CHECK(native_result ? reply.state.x==expected_size.X && reply.state.y==expected_size.Y :
+            reply.error==error);
         CHECK(frontend.sequence==sequence+2);
         {
             HANDLE saved_output=frontend.output;
             frontend.output=INVALID_HANDLE_VALUE;
-            expected_size.X=actual_size.X=-123;expected_size.Y=actual_size.Y=-456;
-            native_result=native_set_display(frontend.output,CONSOLE_WINDOWED_MODE,&expected_size);error=GetLastError();
-            result=SetConsoleDisplayMode(local,CONSOLE_WINDOWED_MODE,&actual_size);
-            CHECK(!native_result && !result && GetLastError()==error);
-            CHECK(!memcmp(&actual_size,&expected_size,sizeof(actual_size)));
+            native_result=native_set_display(frontend.output,q.state.mode,&expected_size);error=GetLastError();
+            reply=exchange_state(q);
+            CHECK(!native_result && !reply.result && reply.error==error);
             frontend.output=saved_output;
         }
-        CHECK(!GetConsoleDisplayMode(NULL) && GetLastError()==ERROR_INVALID_ACCESS);
-        CHECK(!SetConsoleDisplayMode(local,CONSOLE_WINDOWED_MODE,NULL) && GetLastError()==ERROR_INVALID_ACCESS);
         CHECK(frontend.sequence==sequence+3);
-        bound=NULL;
-        expected=actual_mode=0xdeadbeef;
-        native_result=native_display(&expected);error=GetLastError();
-        result=GetConsoleDisplayMode(&actual_mode);
-        CHECK(result==native_result && actual_mode==expected);
-        if (!result) CHECK(GetLastError()==error);
-        CHECK(frontend.sequence==sequence+3);
-        bound=&owner;
     }
     CHECK(stable_wait && WaitForSingleObject(stable_wait,0)==WAIT_TIMEOUT);
     CHECK(SetEvent(readiness) && WaitForSingleObject(stable_wait,5000)==WAIT_OBJECT_0);
@@ -794,7 +822,11 @@ int main(int argc,char **argv)
         CHECK(ntvdm_console_read_input_tagged(frontend.input,received,NULL,7,&count,TRUE,NULL,0) && count==0);
         CHECK(frontend.sequence==before_sequence+9);
     }
-    CHECK(SetConsoleTextAttribute(local,0x1f));
+    {
+        console_io_request q={0};
+        q.operation=CONSOLE_IO_ATTRIBUTE;q.state.attribute=0x1f;
+        CHECK(exchange_state(q).result);
+    }
     CHECK(WriteConsoleA(local,"ABC",3,&count,NULL) && count==3);
     CHECK(ReadConsoleOutputCharacterA(frontend.output,cells,3,p,&count) && !memcmp(cells,"ABC",3));
     CHECK(ReadConsoleOutputCharacterA(local,&untouched,1,p,&count) && untouched==' ');
@@ -820,9 +852,15 @@ int main(int argc,char **argv)
     }
     CHECK(FillConsoleOutputCharacterA(local,'#',3,p,&count) && count==3);
     CHECK(FillConsoleOutputAttribute(local,0x2e,3,p,&count) && count==3);
-    ZeroMemory(&fill,sizeof(fill));fill.Char.AsciiChar=' ';fill.Attributes=7;
     p.Y=2;
-    CHECK(ScrollConsoleScreenBufferA(local,&rect,NULL,p,&fill));
+    {
+        console_io_request q={0};
+        q.operation=CONSOLE_IO_SCROLL;
+        q.state.left=2;q.state.right=4;q.state.top=q.state.bottom=1;
+        q.state.x=p.X;q.state.y=p.Y;
+        q.state.character=' ';q.state.attribute=7;
+        CHECK(exchange_state(q).result);
+    }
     CHECK(ReadConsoleOutputCharacterA(frontend.output,cells,3,p,&count) && !memcmp(cells,"###",3));
     CHECK(ReadConsoleOutputAttribute(frontend.output,attributes,3,p,&count) &&
         attributes[0]==0x2e && attributes[1]==0x2e && attributes[2]==0x2e);
@@ -849,14 +887,14 @@ int main(int argc,char **argv)
             resize_cells[y*80+x].Char.UnicodeChar=(WCHAR)('A'+y);
             resize_cells[y*80+x].Attributes=(WORD)(x==79 ? 0x1e : 7);
         }
-        CHECK(WriteConsoleOutputW(local,resize_cells,full,zero,&rectangle));
+        CHECK(WriteConsoleOutputA(local,resize_cells,full,zero,&rectangle));
         CHECK(SetConsoleCursorPosition(local,cursor_position));
         CHECK(MvdmSetConsoleScreenBufferSize(local,cropped_size));
         CHECK(GetConsoleScreenBufferInfo(local,&info) && info.dwSize.X==40 && info.dwSize.Y==12 &&
             info.dwCursorPosition.X==0 && info.dwCursorPosition.Y==11);
         rectangle.Right=39;rectangle.Bottom=11;
-        CHECK(ReadConsoleOutputW(local,crop,cropped_size,zero,&rectangle));
-        for(y=0;y<12;y++) for(x=0;x<40;x++) CHECK(crop[y*40+x].Char.UnicodeChar=='A'+y+9);
+        CHECK(ReadConsoleOutputA(local,crop,cropped_size,zero,&rectangle));
+        for(y=0;y<12;y++) for(x=0;x<40;x++) CHECK(crop[y*40+x].Char.AsciiChar=='A'+y+9);
         CHECK(MvdmSetConsoleScreenBufferSize(local,full));
         bound=NULL;CHECK(GetConsoleScreenBufferInfo(local,&local_after));bound=&owner;
         CHECK(local_after.dwSize.X==local_before.dwSize.X && local_after.dwSize.Y==local_before.dwSize.Y);

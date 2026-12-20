@@ -11,29 +11,15 @@ enum {
     MVDM_COMMAND_SERVICE_EXECUTE = 2
 };
 
-/* Installed once before COMMAND runs. The product owns capture, borrowed
- * strings, release and native launch policy. This boundary owns no request,
- * session or guest mapping state. All signatures preserve
- * the existing COMMAND binding; strings remain borrowed until finish. */
+/* COMMAND supplies the original environment transform and CPU leases. */
 struct _STRING;
 typedef struct compat_command_services {
-    int (*capture_guest)(uint16_t, uint16_t, uint16_t, uint16_t, uint16_t, uint16_t, uint8_t);
-    int (*capture_host_command)(const char *, uint16_t, uint16_t, uint16_t, uint16_t, uint8_t);
-    /* Prepare on the CPU thread. The startup thread borrows handles until finish. */
-    const ULONG *(*prepare_launch)(void);
-    const char *(*command)(void);
-    const char *(*environment)(void);
-    int (*replace_command)(const char *);
-    int (*select_service)(unsigned int);
-    void (*finish)(void);
     /* Original COMMAND provider; synchronous, output released by RTL. */
     BOOL (*transform_environment)(char *, struct _STRING *);
     /* Capture borrows CCPU memory synchronously; no lease escapes the call. */
     int (*acquire_vm)(const mvdm_guest_location *, uint32_t, uint32_t, uint32_t,
         mvdm_guest_location_lease *);
     int (*release_location)(mvdm_guest_location_lease *, int);
-    /* Original RTL conversion, including its thread-status side effect. */
-    ULONG (NTAPI *status_to_dos_error)(LONG);
 } compat_command_services;
 
 BOOL compat_command_install(const compat_command_services *services);

@@ -261,7 +261,7 @@ done:
     for (i = 0; i < 3; ++i) if (domain.guest_menus[LOWORD(ids[i])])
         mvdm_cpu_access_current()->store_dword(domain.guest_menu_items[LOWORD(ids[i])] + 12, 0);
     for (i = 0; i < 3; ++i) if (domain.guest_menus[LOWORD(ids[i])])
-        (void)mvdm_softpc_wow_page_domain_retire_menu(ids[i]);
+        (void)fixture_page_retire_menu(ids[i]);
     page_domain_collect_menu_storage();
     if (ok) fprintf(stderr, "MENU_RETIRE_BATCH chain=1 full_identity=1 duplicate_rejected=1 local_block=1 cycle=1 optional=1 external_clear=1 freed_source=1 allocation_failure=3 partial_prefix=1 decommit_retry=1\n");
     return ok;

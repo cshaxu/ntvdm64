@@ -21,10 +21,6 @@ typedef struct compat_console_endpoint {
 } compat_console_endpoint;
 
 DWORD compat_console_window_modal(compat_console_endpoint *, BOOL acquire, DWORD count);
-compat_console_endpoint *compat_console_output_endpoint(HANDLE output);
-compat_console_endpoint *compat_console_input_endpoint(HANDLE input);
-DWORD compat_console_send_video(compat_console_endpoint *endpoint, const console_video_description *description,
-    const void *pixels);
 DWORD compat_console_send_video_copy(void *endpoint, const void *copy, SIZE_T bytes);
 
 #endif

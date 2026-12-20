@@ -9,6 +9,5 @@
 #include <ntlpcapi.h>
 #include <ntcsrsrv.h>
 #include "compat/include/base_server_native.h"
-NTSTATUS _UserTestTokenForInteractive(HANDLE, PLUID);
 BOOL BaseSrvDOSWorkerWaitPending(HANDLE ConsoleHandle, PBOOL ConsoleRecordExists);
 #endif

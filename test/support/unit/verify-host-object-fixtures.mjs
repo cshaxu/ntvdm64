@@ -20,13 +20,16 @@ const range = (first, last) => Array.from({ length: last - first + 1 }, (_, inde
 const bindings = [
     ['base-resource', 'resources', 'service', 'base_resource', 'BASE_RESOURCE errors=0 duplicates=1 closes=1'],
     ['base-classifier-path', 'classifier-path', 'launcher', 'base_classifier_path', /CLASSIFIER_PATH failures=0 layout=(12|24) cases=3/],
-    ['base-vdm-config', 'config', 'service', 'base_vdm_config', 'BASE_VDM_CONFIG failures=0']
+    ['base-vdm-config', 'config-command', 'service', 'base_vdm_config', 'BASE_VDM_CONFIG failures=0']
 ];
 const profiles = Object.fromEntries(bindings.map(([name, object, role, source, marker]) => [name, {
     unitComponent: 'compat', arches: ['x86', 'x64'], cases: [one(name, [marker])], before: arch => [
         'build/.ninja/msvc-' + arch + '-release/' + (arch === 'x86' ? 'worker' : role) +
             '/obj/opennt-base-bindings/' + object + '.obj',
-        'test/compat/' + source + '.c', 'src/compat/' + source + '.c', 'src/compat/include/' + source + '.h'
+        'test/compat/' + source + '.c',
+        ...(source === 'base_vdm_config'
+            ? ['src/non-mvdm/base/win32/client/vdm.c', 'src/compat/include/base_config.h']
+            : ['src/compat/' + source + '.c', 'src/compat/include/' + source + '.h'])
     ]
 }]));
 // The maintained fixture asserts correct decoding through the guest page tables.

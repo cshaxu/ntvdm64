@@ -8,17 +8,8 @@ extern BOOL cmdXformEnvironment(char *, struct _STRING *);
 BOOL ntvdm_command_initialize(void)
 {
     static const compat_command_services services = {
-        mvdm_command_native_child_capture_guest,
-        mvdm_command_native_child_capture_host_command,
-        mvdm_command_native_child_prepare_launch,
-        mvdm_command_native_child_command,
-        mvdm_command_native_child_environment,
-        mvdm_command_native_child_replace_command,
-        mvdm_command_native_child_select_command_service,
-        mvdm_command_native_child_finish,
         cmdXformEnvironment,
-        mvdm_guest_location_acquire_vm, mvdm_guest_location_release,
-        RtlNtStatusToDosError
+        mvdm_guest_location_acquire_vm, mvdm_guest_location_release
     };
     return compat_command_install(&services);
 }

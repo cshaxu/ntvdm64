@@ -173,93 +173,66 @@ LONG WINAPI wow_registry_close_key(HKEY key)
     return wow_registry_close_token(entry);
 }
 
-LONG WINAPI wow_registry_delete_key(HKEY key, LPCSTR subkey)
-{
-    wow_registry_token *lease; HKEY parent=wow_registry_parent_key(key,&lease); LONG status=ERROR_INVALID_STATE;
-    if(!parent)return ERROR_INVALID_HANDLE;
-    __try {
-        status=ntvdm_shadow_reg_delete_key(parent,subkey);
-    } __finally { wow_registry_parent_key_release(lease); }
-    return status;
-}
-
-LONG WINAPI wow_registry_set_value(HKEY key, LPCSTR subkey, DWORD type,
-    LPCSTR data, DWORD data_size)
-{
-    wow_registry_token *lease; HKEY parent=wow_registry_parent_key(key,&lease); LONG status=ERROR_INVALID_STATE;
-    if(!parent)return ERROR_INVALID_HANDLE;
-    __try {
-        status=ntvdm_shadow_reg_set_value(parent,subkey,type,data,data_size);
-    } __finally { wow_registry_parent_key_release(lease); }
-    return status;
-}
-
-LONG WINAPI wow_registry_set_value_ex(HKEY key, LPCSTR value, DWORD reserved,
-    DWORD type, const BYTE *data, DWORD data_size)
-{
-    wow_registry_token *lease; HKEY parent=wow_registry_parent_key(key,&lease); LONG status=ERROR_INVALID_STATE;
-    if(!parent)return ERROR_INVALID_HANDLE;
-    __try {
-        status=ntvdm_shadow_reg_set_value_ex(parent,value,reserved,type,data,data_size);
-    } __finally { wow_registry_parent_key_release(lease); }
-    return status;
-}
-
-LONG WINAPI wow_registry_query_value(HKEY key, LPCSTR subkey, LPSTR data,
-    PLONG data_size)
-{
-    wow_registry_token *lease; HKEY parent=wow_registry_parent_key(key,&lease); LONG status=ERROR_INVALID_STATE;
-    if(!parent)return ERROR_INVALID_HANDLE;
-    __try {
-        status=ntvdm_shadow_reg_query_value(parent,subkey,data,data_size);
-    } __finally { wow_registry_parent_key_release(lease); }
-    return status;
-}
-
-LONG WINAPI wow_registry_query_value_ex(HKEY key, LPCSTR value, LPDWORD reserved,
-    LPDWORD type, LPBYTE data, LPDWORD data_size)
-{
-    wow_registry_token *lease; HKEY parent=wow_registry_parent_key(key,&lease); LONG status=ERROR_INVALID_STATE;
-    if(!parent)return ERROR_INVALID_HANDLE;
-    __try {
-        status=ntvdm_shadow_reg_query_value_ex(parent,value,reserved,type,data,data_size);
-    } __finally { wow_registry_parent_key_release(lease); }
-    return status;
-}
-
-LONG WINAPI wow_registry_enum_key(HKEY key, DWORD index, LPSTR name,
-    DWORD name_size)
-{
-    wow_registry_token *lease; HKEY parent=wow_registry_parent_key(key,&lease); LONG status=ERROR_INVALID_STATE;
-    if(!parent)return ERROR_INVALID_HANDLE;
-    __try {
-        status=ntvdm_shadow_reg_enum_key(parent,index,name,name_size);
-    } __finally { wow_registry_parent_key_release(lease); }
-    return status;
-}
-
 LONG WINAPI wow_registry_open_key_ex(HKEY root, LPCSTR subkey, DWORD options,
     REGSAM access, PHKEY result)
 {
     return wow_registry_open(root,subkey,options,access,result,FALSE);
 }
 
-LONG WINAPI wow_registry_query_info_key(HKEY key, LPTSTR class_name,
+/* Ordinary operations borrow one token for the duration of a single call.
+ * Open and close above own the separate token creation and drain rules. */
+#define WOW_REGISTRY_CALL(operation, parameters, arguments) \
+LONG WINAPI wow_registry_##operation parameters \
+{ \
+    wow_registry_token *lease; \
+    HKEY parent=wow_registry_parent_key(key,&lease); \
+    LONG status=ERROR_INVALID_STATE; \
+    if(!parent)return ERROR_INVALID_HANDLE; \
+    __try { status=ntvdm_shadow_reg_##operation arguments; } \
+    __finally { wow_registry_parent_key_release(lease); } \
+    return status; \
+}
+
+WOW_REGISTRY_CALL(delete_key,
+    (HKEY key, LPCSTR subkey),
+    (parent,subkey))
+
+WOW_REGISTRY_CALL(set_value,
+    (HKEY key, LPCSTR subkey, DWORD type,
+    LPCSTR data, DWORD data_size),
+    (parent,subkey,type,data,data_size))
+
+WOW_REGISTRY_CALL(set_value_ex,
+    (HKEY key, LPCSTR value, DWORD reserved,
+    DWORD type, const BYTE *data, DWORD data_size),
+    (parent,value,reserved,type,data,data_size))
+
+WOW_REGISTRY_CALL(query_value,
+    (HKEY key, LPCSTR subkey, LPSTR data,
+    PLONG data_size),
+    (parent,subkey,data,data_size))
+
+WOW_REGISTRY_CALL(query_value_ex,
+    (HKEY key, LPCSTR value, LPDWORD reserved,
+    LPDWORD type, LPBYTE data, LPDWORD data_size),
+    (parent,value,reserved,type,data,data_size))
+
+WOW_REGISTRY_CALL(enum_key,
+    (HKEY key, DWORD index, LPSTR name,
+    DWORD name_size),
+    (parent,index,name,name_size))
+
+WOW_REGISTRY_CALL(query_info_key,
+    (HKEY key, LPTSTR class_name,
     LPDWORD class_length, LPDWORD reserved, LPDWORD subkeys,
     LPDWORD maximum_subkey_length, LPDWORD maximum_class_length,
     LPDWORD values, LPDWORD maximum_value_name_length,
     LPDWORD maximum_value_data_length, LPDWORD security_descriptor,
-    PFILETIME last_write_time)
-{
-    wow_registry_token *lease; HKEY parent=wow_registry_parent_key(key,&lease); LONG status=ERROR_INVALID_STATE;
-    if(!parent)return ERROR_INVALID_HANDLE;
-    __try {
-        status=ntvdm_shadow_reg_query_info_key(parent,class_name,class_length,reserved,subkeys,
+    PFILETIME last_write_time),
+    (parent,class_name,class_length,reserved,subkeys,
             maximum_subkey_length,maximum_class_length,values,maximum_value_name_length,
-            maximum_value_data_length,security_descriptor,last_write_time);
-    } __finally { wow_registry_parent_key_release(lease); }
-    return status;
-}
+            maximum_value_data_length,security_descriptor,last_write_time))
+#undef WOW_REGISTRY_CALL
 
 VOID WINAPI wow_registry_binding_shutdown(VOID)
 {

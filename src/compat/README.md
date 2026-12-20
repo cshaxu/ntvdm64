@@ -323,17 +323,17 @@ selects this directory. No C include, table or implementation is introduced into
 
 ## COMMAND service boundary
 
-`command_services.c` and `include/command_services.h` hold an immutable operation
-table installed before COMMAND execution. The source-shaped facades in
-`command_native_child.h` preserve the
-selected call signatures. Compat owns capture and child-local stream staging.
+`command_services.c` binds three original providers before COMMAND runs.
+They transform the environment and acquire and release guest memory leases.
+`command_native_child.h` exposes the capture and launch functions directly.
+Compat stages child-local streams and calls NTDLL for status conversion.
 The compat launch entry captures the effective handles and COMMAND service on
 the original thread. Worker control accepts the request before creating the
 child, and the request carries its own completion event. NTVDM retains native
 launch policy and session lifetime.
 The VM COMMAND preparation copies an already captured request and its
 streams before the guest-thread scope ends. It uses the linked original
-COMMAND environment transform and original RTL status conversion. The
+COMMAND environment transform. The
 worker executor owns admission and native launch. See the
 [S14 implementation receipt](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-c-layer-dependencies/s14-command-launch-preparation-owner.json).
 

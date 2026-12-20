@@ -47,11 +47,6 @@ COORD WINAPI MvdmGetConsoleFontSize(HANDLE,DWORD);
 #define GetCurrentConsoleFont MvdmGetCurrentConsoleFont
 #define GetConsoleFontSize MvdmGetConsoleFontSize
 
-BOOL WINAPI MvdmGetConsoleDisplayMode(LPDWORD);
-BOOL WINAPI MvdmSetConsoleDisplayMode(HANDLE,DWORD,PCOORD);
-#define GetConsoleDisplayMode MvdmGetConsoleDisplayMode
-#define SetConsoleDisplayMode MvdmSetConsoleDisplayMode
-
 /* T423-S2: original stream/screen callers retain their call shapes; the admitted
  * DOS frontend channel owns user presentation in run16, not the worker. */
 BOOL WINAPI MvdmWriteConsoleA(HANDLE,const VOID *,DWORD,LPDWORD,LPVOID);
@@ -61,8 +56,6 @@ BOOL WINAPI MvdmSetConsoleCursorPosition(HANDLE,COORD);
 BOOL WINAPI MvdmSetConsoleCursorInfo(HANDLE,const CONSOLE_CURSOR_INFO *);
 BOOL WINAPI MvdmFillConsoleOutputCharacterA(HANDLE,CHAR,DWORD,COORD,LPDWORD);
 BOOL WINAPI MvdmFillConsoleOutputAttribute(HANDLE,WORD,DWORD,COORD,LPDWORD);
-BOOL WINAPI MvdmScrollConsoleScreenBufferA(HANDLE,const SMALL_RECT *,const SMALL_RECT *,COORD,const CHAR_INFO *);
-BOOL WINAPI MvdmSetConsoleTextAttribute(HANDLE,WORD);
 #define GetConsoleScreenBufferInfo MvdmGetConsoleScreenBufferInfo
 #define SetConsoleCursorPosition MvdmSetConsoleCursorPosition
 #define SetConsoleCursorInfo MvdmSetConsoleCursorInfo
@@ -74,16 +67,10 @@ BOOL WINAPI MvdmSetConsoleMode(HANDLE,DWORD);
 #define SetConsoleMode MvdmSetConsoleMode
 #define FillConsoleOutputCharacterA MvdmFillConsoleOutputCharacterA
 #define FillConsoleOutputAttribute MvdmFillConsoleOutputAttribute
-#define ScrollConsoleScreenBufferA MvdmScrollConsoleScreenBufferA
-#define SetConsoleTextAttribute MvdmSetConsoleTextAttribute
 BOOL WINAPI MvdmWriteConsoleOutputA(HANDLE,const CHAR_INFO *,COORD,COORD,PSMALL_RECT);
-BOOL WINAPI MvdmWriteConsoleOutputW(HANDLE,const CHAR_INFO *,COORD,COORD,PSMALL_RECT);
 BOOL WINAPI MvdmReadConsoleOutputA(HANDLE,PCHAR_INFO,COORD,COORD,PSMALL_RECT);
-BOOL WINAPI MvdmReadConsoleOutputW(HANDLE,PCHAR_INFO,COORD,COORD,PSMALL_RECT);
 #define WriteConsoleOutputA MvdmWriteConsoleOutputA
-#define WriteConsoleOutputW MvdmWriteConsoleOutputW
 #define ReadConsoleOutputA MvdmReadConsoleOutputA
-#define ReadConsoleOutputW MvdmReadConsoleOutputW
 
 /* ADAPTER-WIN32-052: retain NT4 cell-grid resize semantics at the modern
  * Console boundary. Original callers and argument shapes are unchanged. */

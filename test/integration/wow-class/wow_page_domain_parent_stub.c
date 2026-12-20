@@ -18,37 +18,13 @@ int __cdecl mvdm_softpc_wow_page_domain_publish_menus(unsigned long count,
     return 0;
 #endif
 }
-unsigned long __cdecl mvdm_softpc_wow_page_domain_publish_menu(
-    unsigned long menu, unsigned long task, unsigned long count,
-    const mvdm_softpc_wow_menu_query_item *items)
-{
-    (void)task; (void)count; (void)items;
-#ifdef WOW_MENU_CLEANUP_FIXTURE
-    return menu ? 0x1000u + LOWORD(menu) : 0u;
-#else
-    (void)menu;
-    SetLastError(ERROR_INVALID_STATE);
-    return 0u;
-#endif
-}
-int __cdecl mvdm_softpc_wow_page_domain_retire_menu(unsigned long menu)
-{
-    (void)menu;
-#ifdef WOW_MENU_CLEANUP_FIXTURE
-    return !InterlockedExchange(&wow_menu_fixture_retire_fail, 0);
-#else
-    SetLastError(ERROR_INVALID_STATE);
-    return 0;
-#endif
-}
-
 int __cdecl mvdm_softpc_wow_page_domain_retire_menus(unsigned long count,
     mvdm_softpc_wow_menu_retirement *requests)
 {
 #ifdef WOW_MENU_CLEANUP_FIXTURE
     unsigned long i;
     for (i = 0; i < count; ++i) {
-        if (!mvdm_softpc_wow_page_domain_retire_menu(requests[i].menu)) return 0;
+        if (InterlockedExchange(&wow_menu_fixture_retire_fail, 0)) return 0;
         requests[i].retired = 1;
     }
     return 1;

@@ -400,7 +400,7 @@ static BOOL selection_contract(compat_guest_drives *owner)
     CHECK(!compat_guest_fs_raw_disk_allowed(2) && GetLastError()==ERROR_NOT_SUPPORTED);
     CHECK(!compat_guest_fs_raw_disk_allowed(26) && GetLastError()==ERROR_INVALID_DRIVE);
     test.error=ERROR_ACCESS_DENIED;
-    CHECK(compat_guest_fs_open(L"trusted-resource",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL,FALSE)==INVALID_HANDLE_VALUE);
+    CHECK(compat_fs_CreateFileW(L"trusted-resource",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL)==INVALID_HANDLE_VALUE);
     CHECK(selection_native_opens==0);
     puts("selector-not-ready-OOM-wrong-thread-errors-no-native-fallback-null-rejected=PASS");
     result=TRUE;

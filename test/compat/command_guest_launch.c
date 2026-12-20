@@ -9,7 +9,6 @@
 static unsigned checks, transforms, prepares;
 static BOOL fail_transform, bad_transform;
 static BOOL fail_oem;
-static unsigned mapped_statuses;
 static DWORD prepare_error;
 static char expected_command[32], expected_directory[32];
 static HANDLE expected_streams[3];
@@ -26,12 +25,6 @@ NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING output,
         "RtlOemStringToUnicodeString");
     CHECK(real != NULL);
     return real(output, input, allocate);
-}
-
-static ULONG NTAPI map_status(LONG status)
-{
-    ++mapped_statuses;
-    return RtlNtStatusToDosError(status);
 }
 
 /* This unit checks the composition boundary, not a replacement environment
@@ -56,7 +49,6 @@ const compat_command_services *compat_command_current_services(void)
 {
     static compat_command_services services;
     services.transform_environment = cmdXformEnvironment;
-    services.status_to_dos_error = map_status;
     return &services;
 }
 
@@ -83,13 +75,10 @@ int main(void)
     char command[] = "echo \x82", directory[] = "C:\\\x82";
     unsigned before;
     ANSI_STRING prepared_command = {0}, prepared_environment = {0};
-    /* This composition fixture links the native converter, not the product's
-     * original OpenNT status table. Exercise that binding explicitly. */
-    CHECK(RtlNtStatusToDosError((NTSTATUS)0xc0000022L)==ERROR_ACCESS_DENIED);
     fail_oem=TRUE;
     CHECK(ntvdm_command_prepare_text(command,NULL,&prepared_command,
         &prepared_environment)==ERROR_ACCESS_DENIED);
-    CHECK(mapped_statuses==1 && !prepared_command.Buffer && !prepared_environment.Buffer);
+    CHECK(!prepared_command.Buffer && !prepared_environment.Buffer);
     fail_oem=FALSE;
     CHECK(OemToCharA(command,expected_command));
     CHECK(OemToCharA(directory,expected_directory));

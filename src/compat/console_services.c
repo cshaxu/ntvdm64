@@ -281,7 +281,7 @@ static compat_console_endpoint *mode_client(HANDLE handle,DWORD *kind)
     return client && (*kind || GetConsoleMode(handle,&mode)) ? client : NULL;
 }
 
-compat_console_endpoint *compat_console_output_endpoint(HANDLE output)
+static compat_console_endpoint *compat_console_output_endpoint(HANDLE output)
 {
     CONSOLE_SCREEN_BUFFER_INFO info;
     DWORD kind;
@@ -291,7 +291,7 @@ compat_console_endpoint *compat_console_output_endpoint(HANDLE output)
     return client && (kind ? kind==2 : GetConsoleScreenBufferInfo(output,&info)) ? client : NULL;
 }
 
-compat_console_endpoint *compat_console_input_endpoint(HANDLE input)
+static compat_console_endpoint *compat_console_input_endpoint(HANDLE input)
 {
     DWORD count,kind;
     compat_console_endpoint *client=mode_client(input,&kind);
@@ -387,32 +387,6 @@ COORD WINAPI MvdmGetConsoleFontSize(HANDLE output,DWORD index)
         else { size.X=(SHORT)reply.x;size.Y=(SHORT)reply.y; }
     }
     return size;
-}
-
-BOOL WINAPI MvdmGetConsoleDisplayMode(LPDWORD mode)
-{
-    compat_console_endpoint *client=current_endpoint();
-    console_io_state request={0},reply={0};
-    if (!client) return GetConsoleDisplayMode(mode);
-    if (!mode) { SetLastError(ERROR_INVALID_ACCESS);return FALSE; }
-    if (!state_operation(client,CONSOLE_IO_GET_DISPLAY_MODE,&request,&reply)) return FALSE;
-    *mode=reply.mode;
-    return TRUE;
-}
-
-BOOL WINAPI MvdmSetConsoleDisplayMode(HANDLE output,DWORD flags,PCOORD size)
-{
-    compat_console_endpoint *client=compat_console_output_endpoint(output);
-    console_io_state request={0},reply={0};
-    if (!client) return SetConsoleDisplayMode(output,flags,size);
-    if (!size) { SetLastError(ERROR_INVALID_ACCESS);return FALSE; }
-    request.mode=flags;
-    if (!state_operation(client,CONSOLE_IO_SET_DISPLAY_MODE,&request,&reply)) return FALSE;
-    if (reply.x<SHRT_MIN || reply.x>SHRT_MAX || reply.y<SHRT_MIN || reply.y>SHRT_MAX) {
-        SetLastError(ERROR_INVALID_DATA);return FALSE;
-    }
-    size->X=(SHORT)reply.x;size->Y=(SHORT)reply.y;
-    return TRUE;
 }
 
 int ntvdm_console_window_query(DWORD query,LONG values[4])
@@ -563,32 +537,6 @@ BOOL WINAPI MvdmFillConsoleOutputAttribute(HANDLE output,WORD attribute,DWORD le
     *written=r.count;return ok;
 }
 
-BOOL WINAPI MvdmScrollConsoleScreenBufferA(HANDLE output,const SMALL_RECT *rect,
-    const SMALL_RECT *clip,COORD position,const CHAR_INFO *fill)
-{
-    compat_console_endpoint *client=compat_console_output_endpoint(output);
-    console_io_state s={0};
-    if (!client) return ScrollConsoleScreenBufferA(output,rect,clip,position,fill);
-    if (!rect || !fill) { SetLastError(ERROR_INVALID_PARAMETER);return FALSE; }
-    s.left=rect->Left;s.top=rect->Top;s.right=rect->Right;s.bottom=rect->Bottom;
-    if (clip) {
-        s.has_clip=1;s.clip_left=clip->Left;s.clip_top=clip->Top;
-        s.clip_right=clip->Right;s.clip_bottom=clip->Bottom;
-    }
-    s.x=position.X;s.y=position.Y;
-    s.character=(BYTE)fill->Char.AsciiChar;s.attribute=fill->Attributes;
-    return state_operation(client,CONSOLE_IO_SCROLL,&s,NULL);
-}
-
-BOOL WINAPI MvdmSetConsoleTextAttribute(HANDLE output,WORD attribute)
-{
-    compat_console_endpoint *client=compat_console_output_endpoint(output);
-    console_io_state s={0};
-    if (!client) return SetConsoleTextAttribute(output,attribute);
-    s.attribute=attribute;
-    return state_operation(client,CONSOLE_IO_ATTRIBUTE,&s,NULL);
-}
-
 BOOL WINAPI MvdmSetConsoleScreenBufferSize(HANDLE output,COORD size)
 {
     compat_console_endpoint *client=compat_console_output_endpoint(output);
@@ -613,7 +561,7 @@ BOOL WINAPI MvdmSetConsoleWindowInfo(HANDLE output,BOOL absolute,const SMALL_REC
  * CopyRectangle data before CSR. Here bounded row tiles replace the unavailable
  * capture transport; the frontend retains native screen clipping/code pages.
  * Whole 80x50 frames fit one tile; larger rectangles are not rejected. */
-static BOOL cells_operation(compat_console_endpoint *client,BOOL write,BOOL wide,CHAR_INFO *buffer,
+static BOOL cells_operation(compat_console_endpoint *client,BOOL write,CHAR_INFO *buffer,
     COORD size,COORD origin,PSMALL_RECT region)
 {
     console_io_reply reply;
@@ -627,8 +575,7 @@ static BOOL cells_operation(compat_console_endpoint *client,BOOL write,BOOL wide
     width=min((int)region->Right-region->Left+1,(int)size.X-origin.X);
     height=min((int)region->Bottom-region->Top+1,(int)size.Y-origin.Y);
     if (width<=0 || height<=0) { SetLastError(ERROR_INVALID_PARAMETER);return FALSE; }
-    operation=write ? (wide ? CONSOLE_IO_WRITE_CELLS_W : CONSOLE_IO_WRITE_CELLS_A) :
-        (wide ? CONSOLE_IO_READ_CELLS_W : CONSOLE_IO_READ_CELLS_A);
+    operation=write ? CONSOLE_IO_WRITE_CELLS_A : CONSOLE_IO_READ_CELLS_A;
     EnterCriticalSection(&client->lock);
     /* Clip once before tiling. Modern Console can return the unchanged request
      * rectangle for a wholly off-screen tile; unioning it would invent cells
@@ -731,30 +678,15 @@ BOOL WINAPI MvdmWriteConsoleOutputA(HANDLE output,const CHAR_INFO *buffer,COORD 
 {
     compat_console_endpoint *client=compat_console_output_endpoint(output);
     if (!client) return WriteConsoleOutputA(output,buffer,size,origin,region);
-    return cells_operation(client,TRUE,FALSE,(CHAR_INFO *)buffer,size,origin,region);
-}
-BOOL WINAPI MvdmWriteConsoleOutputW(HANDLE output,const CHAR_INFO *buffer,COORD size,
-    COORD origin,PSMALL_RECT region)
-{
-    compat_console_endpoint *client=compat_console_output_endpoint(output);
-    if (!client) return WriteConsoleOutputW(output,buffer,size,origin,region);
-    return cells_operation(client,TRUE,TRUE,(CHAR_INFO *)buffer,size,origin,region);
+    return cells_operation(client,TRUE,(CHAR_INFO *)buffer,size,origin,region);
 }
 BOOL WINAPI MvdmReadConsoleOutputA(HANDLE output,PCHAR_INFO buffer,COORD size,
     COORD origin,PSMALL_RECT region)
 {
     compat_console_endpoint *client=compat_console_output_endpoint(output);
     if (!client) return ReadConsoleOutputA(output,buffer,size,origin,region);
-    return cells_operation(client,FALSE,FALSE,buffer,size,origin,region);
+    return cells_operation(client,FALSE,buffer,size,origin,region);
 }
-BOOL WINAPI MvdmReadConsoleOutputW(HANDLE output,PCHAR_INFO buffer,COORD size,
-    COORD origin,PSMALL_RECT region)
-{
-    compat_console_endpoint *client=compat_console_output_endpoint(output);
-    if (!client) return ReadConsoleOutputW(output,buffer,size,origin,region);
-    return cells_operation(client,FALSE,TRUE,buffer,size,origin,region);
-}
-
 
 BOOL ntvdm_console_prepend_keys_tagged(HANDLE input,PINPUT_RECORD records,const uint64_t *receipts,DWORD length,LPDWORD written)
 {
@@ -785,7 +717,7 @@ BOOL ntvdm_console_prepend_keys_tagged(HANDLE input,PINPUT_RECORD records,const 
     return ok;
 }
 
-DWORD compat_console_send_video(compat_console_endpoint *client,
+static DWORD compat_console_send_video(compat_console_endpoint *client,
     const console_video_description *description,const void *pixels)
 {
     DWORD error;

@@ -1,61 +1,60 @@
-#include "compat/include/base_vdm_config.h"
-#include <stdio.h>
-#include <string.h>
+/* Exercise the production Base configuration body with independent inputs. */
+#include "compat/include/base_config.h"
+#include "non-mvdm/base/win32/inc/basevdm.h"
+#include <wchar.h>
 
 static unsigned failures;
 #define CHECK(x) do { if (!(x)) { ++failures; printf("line=%u\n", __LINE__); } } while (0)
-static BOOL read_dos(char *out, DWORD *size)
-{
-    DWORD reserve = 0;
-    BOOL result = OpenNtBaseGetVDMKeyword(CMDLINE, out, size, DOSSIZE, &reserve);
-    if (result) CHECK(reserve == 32UL * 1024 * 1024);
-    return result;
-}
+
 static DWORD WINAPI independent_thread(void *unused)
 {
-    OPENNT_BASE_VDM_CONFIG config;
-    char text[MAX_VDM_CFG_LINE];
-    DWORD size = sizeof(text);
+    UNICODE_STRING line = {0};
+    ULONG reserve = 0;
+    DWORD result;
     (void)unused;
-    if (read_dos(text, &size)) return 1;
-    if (!OpenNtBaseInitializeVdmConfig(&config, "child.exe", "kernel")) return 2;
-    if (OpenNtBaseBindVdmConfig(&config)) return 3;
-    if (!read_dos(text, &size) || strcmp(text, "child.exe")) return 4;
-    return OpenNtBaseBindVdmConfig(NULL) == &config ? 0 : 5;
+    if (!BaseGetVdmConfigInfo("child.exe", "kernel", 0, BINARY_TYPE_DOS, &line, &reserve))
+        return 1;
+    result = wcscmp(line.Buffer, L"\"child.exe\" -f") != 0;
+    RtlFreeUnicodeString(&line);
+    return result;
 }
+
 int main(void)
 {
-    static const char image[] = "O:\\package with spaces\\ntvdm.exe";
-    static const char wow[] = "O:\\package with spaces\\ntvdm.exe -a wowkernel";
-    OPENNT_BASE_VDM_CONFIG first, second, invalid;
-    char text[MAX_VDM_CFG_LINE], expected[MAX_VDM_CFG_LINE];
-    DWORD size, reserve, code;
+    static const char image[] = "package with spaces\\ntvdm.exe";
+    static const char kernel[] = "missing path\\krnl386";
+    UNICODE_STRING line = {0}, wow = {0};
+    ULONG reserve = 0;
+    char limit[MAX_VDM_CFG_LINE];
+    DWORD code;
     HANDLE thread;
-    size = sizeof(text);
-    CHECK(!read_dos(text, &size));
-    CHECK(!OpenNtBaseInitializeVdmConfig(&invalid, "bad\"path", "kernel"));
-    CHECK(!invalid.ImageLength);
-    CHECK(OpenNtBaseInitializeVdmConfig(&first, image, "wowkernel"));
-    CHECK(OpenNtBaseInitializeVdmConfig(&second, "second.exe", "kernel"));
-    CHECK(OpenNtBaseBindVdmConfig(&first) == NULL);
-    size = sizeof(image);
-    CHECK(read_dos(text, &size));
-    CHECK(!strcmp(text, image) && size == strlen(image));
-    CHECK(OpenNtBaseVdmImageEnd(text) == text + first.ImageLength);
-    CHECK(OpenNtBaseVdmImageEnd("different.exe") == NULL);
-    memset(text, 'x', sizeof(text)); memcpy(expected, text, sizeof(text));
-    size = sizeof(wow)-1; reserve = 0;
-    CHECK(!OpenNtBaseGetVDMKeyword(WOWCMDLINE, text, &size, WOWSIZE, &reserve));
-    CHECK(size == sizeof(wow)-1 && !reserve && !memcmp(text,expected,sizeof(text)));
-    size = sizeof(wow);
-    CHECK(OpenNtBaseGetVDMKeyword(WOWCMDLINE, text, &size, WOWSIZE, &reserve));
-    CHECK(!strcmp(text, wow) && size == sizeof(wow)-1 && reserve == 32UL*1024*1024);
-    memset(text, 'x', sizeof(text));
-    size = first.ImageLength;
-    CHECK(!read_dos(text, &size) && !memcmp(text, expected, sizeof(text)));
-    CHECK(OpenNtBaseBindVdmConfig(&second) == &first);
-    size = sizeof(text); CHECK(read_dos(text, &size) && !strcmp(text, "second.exe"));
-    CHECK(OpenNtBaseBindVdmConfig(&first) == &second);
+
+    CHECK(!BaseGetVdmConfigInfo("", kernel, 0, BINARY_TYPE_DOS, &line, &reserve));
+    CHECK(!BaseGetVdmConfigInfo(image, NULL, 0, BINARY_TYPE_WIN16, &line, &reserve));
+    CHECK(!BaseGetVdmConfigInfo(image, "bad\npath", 0, BINARY_TYPE_WIN16, &line, &reserve));
+    CHECK(!BaseGetVdmConfigInfo("bad\"path", kernel, 0, BINARY_TYPE_DOS, &line, &reserve));
+    CHECK(GetLastError() == ERROR_BAD_PATHNAME && !line.Buffer && !reserve);
+
+    /* Exactly 256 bytes including the original separator and final NUL. */
+    memset(limit, 'x', sizeof(limit));
+    limit[sizeof(limit) - 5] = 0;
+    CHECK(!BaseGetVdmConfigInfo(limit, "k", 0, BINARY_TYPE_DOS, &line, &reserve));
+    limit[sizeof(limit) - 6] = 0;
+    CHECK(BaseGetVdmConfigInfo(limit, "k", 0, BINARY_TYPE_DOS, &line, &reserve));
+    CHECK(reserve == 32UL * 1024 * 1024);
+    RtlFreeUnicodeString(&line);
+
+    CHECK(BaseGetVdmConfigInfo(image, kernel, MAXDWORD, BINARY_TYPE_DOS, &line, &reserve));
+    CHECK(BaseGetVdmConfigInfo(image, kernel, 0, BINARY_TYPE_SEPWOW, &wow, &reserve));
+    CHECK(wow.Buffer && !wcscmp(wow.Buffer,
+        L"\"package with spaces\\ntvdm.exe\" -f -ws -a missing path\\krnl386.exe"));
+    RtlFreeUnicodeString(&wow);
+    reserve = 1;
+    CHECK(BaseGetVdmConfigInfo(image, kernel, 0x12ab, BINARY_TYPE_SEPWOW, &wow, &reserve));
+    CHECK(wow.Buffer && !wcscmp(wow.Buffer,
+        L"\"package with spaces\\ntvdm.exe\" -f -i12ab -wsm -a missing path\\mekr386.exe"));
+    RtlFreeUnicodeString(&wow);
+
     thread = CreateThread(NULL, 0, independent_thread, NULL, 0, NULL);
     CHECK(thread != NULL);
     if (thread) {
@@ -63,9 +62,8 @@ int main(void)
         CHECK(GetExitCodeThread(thread, &code) && code == 0);
         CloseHandle(thread);
     }
-    size = sizeof(text); CHECK(read_dos(text, &size) && !strcmp(text, image));
-    CHECK(OpenNtBaseBindVdmConfig(NULL) == &first);
-    size = sizeof(text); CHECK(!read_dos(text, &size));
+    CHECK(line.Buffer && !wcscmp(line.Buffer, L"\"package with spaces\\ntvdm.exe\" -f -iffffffff"));
+    RtlFreeUnicodeString(&line);
     printf("BASE_VDM_CONFIG failures=%u\n", failures);
     return failures ? 1 : 0;
 }

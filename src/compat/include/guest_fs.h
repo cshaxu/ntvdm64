@@ -27,8 +27,6 @@ BOOL WINAPI compat_fs_GetBinaryTypeA(LPCSTR,LPDWORD);
 DWORD WINAPI compat_fs_SearchPathW(LPCWSTR,LPCWSTR,LPCWSTR,DWORD,LPWSTR,LPWSTR *);
 /* Installed before producers start; NULL restores the native provider. */
 void compat_guest_fs_open_provider(compat_guest_open_provider);
-HANDLE compat_guest_fs_open(LPCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,
-    DWORD,DWORD,HANDLE,BOOL dos_read_attributes);
 HANDLE WINAPI compat_fs_CreateFileW(LPCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,
     DWORD,DWORD,HANDLE);
 BOOL WINAPI compat_fs_DeleteFileW(LPCWSTR name);

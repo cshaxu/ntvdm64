@@ -19,15 +19,6 @@ Revision History:
 --*/
 
 BOOL
-BaseGetVdmConfigInfo(
-    IN  LPCWSTR CommandLine,
-    IN  ULONG  DosSeqId,
-    IN  ULONG  BinaryType,
-    IN  PUNICODE_STRING CmdLineString,
-    OUT PULONG VdmSize
-    );
-
-BOOL
 BaseCheckVDM(
     IN	ULONG BinaryType,
     IN	PCWCH lpApplicationName,

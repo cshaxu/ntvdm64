@@ -16,8 +16,6 @@ const requirements = {
         'MVDM_SOFTPC_SERVERINFO_CURSOR_X 0x304u', 'MVDM_SOFTPC_SERVERINFO_CURSOR_Y 0x308u',
         'static int page_domain_create_desktop_root(void)',
         'int mvdm_softpc_wow_page_domain_client_desktop_ready(void)',
-        'int mvdm_softpc_wow_page_domain_set_client_desktop',
-        'int mvdm_softpc_wow_page_domain_clear_client_desktop',
         'int mvdm_softpc_wow_page_domain_set_expected_windows_version',
         'int mvdm_softpc_wow_page_domain_publish_cursor',
         'ULONG guest_windows[MVDM_SOFTPC_HANDLE_ENTRY_COUNT];',
@@ -47,7 +45,7 @@ assert(setColors >= 0 && user.indexOf('mvdm_softpc_wow_page_domain_publish_syste
 const sources = fs.readdirSync(path.join(root, 'src'), { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile() && entry.name.toLowerCase().endsWith('.c'))
     .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
-const external = sources.filter(file => file !== domainFile &&
-    /mvdm_softpc_wow_page_domain_set_client_desktop\s*\(/i.test(read(file)));
+const external = sources.filter(file =>
+    /mvdm_softpc_wow_page_domain_(?:set|clear)_client_desktop\s*\(/i.test(read(file)));
 assert.deepEqual(external, [], 'Unexpected desktop producers');
 console.log('WOW32_CLIENT_VIEW_B1_OK');

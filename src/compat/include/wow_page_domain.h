@@ -214,9 +214,6 @@ int __cdecl mvdm_softpc_wow_page_domain_publish_menus(unsigned long count,
     const mvdm_softpc_wow_menu_observation *menus, unsigned long item_count,
     const mvdm_softpc_wow_menu_query_item *items);
 
-/* Refuses while required local WND/ITEM edges still reference MENU. External
- * observation edges may be cleared in the same retirement transaction. */
-int __cdecl mvdm_softpc_wow_page_domain_retire_menu(unsigned long menu);
 /* Caller selects native-dead or quiesced views. Optional external observations
  * may remain on BUSY/ENOMEM; required views report failure. Every retired flag
  * reports committed identity withdrawal, including a completed prefix on

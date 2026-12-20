@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include "include/guest_fs.h"
+#include "include/guest_oem.h"
 #include <wchar.h>
 #include <string.h>
 
@@ -162,63 +163,116 @@ void compat_guest_fs_open_provider(compat_guest_open_provider provider)
     open_provider=provider;
 }
 
-HANDLE compat_guest_fs_open(LPCWSTR name,DWORD access,DWORD sharing,
+NTSYSAPI ULONG NTAPI RtlIsDosDeviceName_U(PCWSTR);
+
+/* Both converted names and backing paths belong to the process heap. */
+static void release_file_name(PWSTR name,DWORD error)
+{
+    compat_guest_drives_free(name);
+    SetLastError(error);
+}
+
+static HANDLE open_file(LPCWSTR name,DWORD access,DWORD sharing,
     LPSECURITY_ATTRIBUTES security,DWORD disposition,DWORD flags,HANDLE template_file,
     BOOL dos_read_attributes)
 {
     compat_guest_drives *context;
+    compat_guest_open_provider provider=open_provider;
+    PWSTR host=NULL;PCWSTR actual=name;
+    HANDLE result;DWORD requested=access;
     if(!select_mapping(&context))return INVALID_HANDLE_VALUE;
-    return compat_guest_file_open(context,open_provider,name,access,sharing,security,
-        disposition,flags,template_file,dos_read_attributes);
+    if(!name){SetLastError(ERROR_INVALID_PARAMETER);return INVALID_HANDLE_VALUE;}
+    if(context){
+        BOOL endpoint=!_wcsicmp(name,L"CONIN$") || !_wcsicmp(name,L"CONOUT$");
+        if(!endpoint && ((name[0]==L'\\' && name[1]==L'\\') || !RtlIsDosDeviceName_U(name))){
+            host=compat_guest_host_path(context,name);
+            if(!host)return INVALID_HANDLE_VALUE;
+            actual=host;
+        }
+    }
+    /* Resolve exactly once. OEM's optional access retry targets the same file. */
+    if(!provider)provider=CreateFileW;
+    if(dos_read_attributes && access==GENERIC_READ)requested|=FILE_WRITE_ATTRIBUTES;
+    result=provider(actual,requested,sharing,security,disposition,flags,template_file);
+    if(result==INVALID_HANDLE_VALUE && requested!=access)
+        result=provider(actual,access,sharing,security,disposition,flags,template_file);
+    release_file_name(host,GetLastError());return result;
 }
 
 HANDLE WINAPI compat_fs_CreateFileW(LPCWSTR name,DWORD access,DWORD sharing,
     LPSECURITY_ATTRIBUTES security,DWORD disposition,DWORD flags,HANDLE template_file)
 {
-    return compat_guest_fs_open(name,access,sharing,security,disposition,flags,
+    return open_file(name,access,sharing,security,disposition,flags,
         template_file,FALSE);
+}
+
+/* Borrow the native input unchanged without a map. Otherwise resolve exactly
+ * once against the selected VM and release only the owned backing path. */
+static BOOL select_path(LPCWSTR *name,PWSTR *owned)
+{
+    compat_guest_drives *context;
+    if(!select_mapping(&context))return FALSE;
+    *owned=NULL;
+    if(!context)return TRUE;
+    *owned=compat_guest_host_path(context,*name);
+    *name=*owned;
+    return *owned!=NULL;
 }
 
 BOOL WINAPI compat_fs_DeleteFileW(LPCWSTR name)
 {
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return 0;
-    return context?compat_guest_file_delete(context,name):DeleteFileW(name);
+    PWSTR owned;BOOL result;
+    if(!select_path(&name,&owned))return FALSE;
+    result=DeleteFileW(name);
+    release_file_name(owned,GetLastError());return result;
 }
 
 DWORD WINAPI compat_fs_GetFileAttributesW(LPCWSTR name)
 {
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return INVALID_FILE_ATTRIBUTES;
-    return context?compat_guest_file_attributes_get(context,name):GetFileAttributesW(name);
+    PWSTR owned;DWORD result;
+    if(!select_path(&name,&owned))return INVALID_FILE_ATTRIBUTES;
+    result=GetFileAttributesW(name);
+    release_file_name(owned,GetLastError());return result;
 }
 
 BOOL WINAPI compat_fs_SetFileAttributesW(LPCWSTR name,DWORD attributes)
 {
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return 0;
-    return context?compat_guest_file_attributes_set(context,name,attributes):SetFileAttributesW(name,attributes);
+    PWSTR owned;BOOL result;
+    if(!select_path(&name,&owned))return FALSE;
+    result=SetFileAttributesW(name,attributes);
+    release_file_name(owned,GetLastError());return result;
 }
 
 BOOL WINAPI compat_fs_CreateDirectoryW(LPCWSTR name,LPSECURITY_ATTRIBUTES security)
 {
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return 0;
-    return context?compat_guest_directory_create(context,name,security):CreateDirectoryW(name,security);
+    PWSTR owned;BOOL result;
+    if(!select_path(&name,&owned))return FALSE;
+    result=CreateDirectoryW(name,security);
+    release_file_name(owned,GetLastError());return result;
 }
 
 BOOL WINAPI compat_fs_RemoveDirectoryW(LPCWSTR name)
 {
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return 0;
-    return context?compat_guest_directory_remove(context,name):RemoveDirectoryW(name);
+    PWSTR owned;BOOL result;
+    if(!select_path(&name,&owned))return FALSE;
+    result=RemoveDirectoryW(name);
+    release_file_name(owned,GetLastError());return result;
 }
 
 HANDLE WINAPI compat_fs_FindFirstFileW(LPCWSTR name,LPWIN32_FIND_DATAW data)
 {
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return INVALID_HANDLE_VALUE;
-    return context?compat_guest_file_find_first(context,name,data):FindFirstFileW(name,data);
+    PWSTR owned;HANDLE result;
+    if(!select_path(&name,&owned))return INVALID_HANDLE_VALUE;
+    result=FindFirstFileW(name,data);
+    release_file_name(owned,GetLastError());return result;
+}
+
+BOOL WINAPI compat_fs_GetBinaryTypeW(LPCWSTR name,LPDWORD type)
+{
+    PWSTR owned;BOOL result;
+    if(!select_path(&name,&owned))return FALSE;
+    result=GetBinaryTypeW(name,type);
+    release_file_name(owned,GetLastError());return result;
 }
 
 BOOL WINAPI compat_fs_MoveFileW(LPCWSTR source,LPCWSTR target)
@@ -269,22 +323,26 @@ BOOL WINAPI compat_fs_SetCurrentDirectoryW(LPCWSTR name)
 
 /* Win32 A filesystem entry points follow SetFileApisToANSI/OEM. Conversion is
  * separate from mapping; all resulting names enter the same W operation. */
+static PWSTR wide_name(LPCSTR input,UINT page)
+{
+    int count;PWSTR output;DWORD error;
+    if(!input){SetLastError(ERROR_INVALID_PARAMETER);return NULL;}
+    count=MultiByteToWideChar(page,0,input,-1,NULL,0);
+    if(!count)return NULL;
+    output=HeapAlloc(GetProcessHeap(),0,(SIZE_T)count*sizeof(WCHAR));
+    if(!output){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return NULL;}
+    if(!MultiByteToWideChar(page,0,input,-1,output,count)){
+        error=GetLastError();HeapFree(GetProcessHeap(),0,output);SetLastError(error);
+        return NULL;
+    }
+    return output;
+}
+
 static PWSTR file_name_to_wide(LPCSTR input)
 {
-    return compat_guest_file_name_to_wide(input,AreFileApisANSI()?CP_ACP:CP_OEMCP);
+    return wide_name(input,AreFileApisANSI()?CP_ACP:CP_OEMCP);
 }
 
-static void release_file_name(PWSTR name,DWORD error)
-{
-    HeapFree(GetProcessHeap(),0,name);SetLastError(error);
-}
-
-BOOL WINAPI compat_fs_GetBinaryTypeW(LPCWSTR name,LPDWORD type)
-{
-    compat_guest_drives *context;
-    if(!select_mapping(&context))return FALSE;
-    return context?compat_guest_binary_type(context,name,type):GetBinaryTypeW(name,type);
-}
 BOOL WINAPI compat_fs_GetBinaryTypeA(LPCSTR name,LPDWORD type)
 {
     PWSTR wide=file_name_to_wide(name);BOOL result;
@@ -293,12 +351,26 @@ BOOL WINAPI compat_fs_GetBinaryTypeA(LPCSTR name,LPDWORD type)
     release_file_name(wide,GetLastError());return result;
 }
 
-HANDLE WINAPI compat_fs_CreateFileA(LPCSTR name,DWORD access,DWORD sharing,LPSECURITY_ATTRIBUTES security,DWORD disposition,DWORD flags,HANDLE template_file)
+static HANDLE open_narrow(LPCSTR name,DWORD access,DWORD sharing,
+    LPSECURITY_ATTRIBUTES security,DWORD disposition,DWORD flags,HANDLE template_file,BOOL oem)
 {
-    PWSTR wide=file_name_to_wide(name);HANDLE result;
+    PWSTR wide=oem?wide_name(name,CP_OEMCP):file_name_to_wide(name);
+    HANDLE result;
     if(!wide)return INVALID_HANDLE_VALUE;
-    result=compat_fs_CreateFileW(wide,access,sharing,security,disposition,flags,template_file);
+    result=open_file(wide,access,sharing,security,disposition,flags,template_file,oem);
     release_file_name(wide,GetLastError());return result;
+}
+
+HANDLE WINAPI compat_fs_CreateFileA(LPCSTR name,DWORD access,DWORD sharing,
+    LPSECURITY_ATTRIBUTES security,DWORD disposition,DWORD flags,HANDLE template_file)
+{
+    return open_narrow(name,access,sharing,security,disposition,flags,template_file,FALSE);
+}
+
+HANDLE WINAPI compat_guest_file_create_oem(LPCSTR name,DWORD access,DWORD sharing,
+    LPSECURITY_ATTRIBUTES security,DWORD disposition,DWORD flags,HANDLE template_file)
+{
+    return open_narrow(name,access,sharing,security,disposition,flags,template_file,TRUE);
 }
 
 BOOL WINAPI compat_fs_DeleteFileA(LPCSTR name)
@@ -346,9 +418,9 @@ UINT WINAPI compat_fs_GetTempFileNameA(LPCSTR directory,LPCSTR prefix,
     if(!context)return GetTempFileNameA(directory,prefix,unique,output);
     page=AreFileApisANSI()?CP_ACP:CP_OEMCP;
     if(!output){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
-    wide_directory=compat_guest_file_name_to_wide(directory,page);
+    wide_directory=wide_name(directory,page);
     if(!wide_directory)return 0;
-    wide_prefix=compat_guest_file_name_to_wide(prefix,page);
+    wide_prefix=wide_name(prefix,page);
     if(!wide_prefix){error=GetLastError();goto done;}
     result=compat_guest_temp_name(context,wide_directory,wide_prefix,unique,generated);
     error=GetLastError();
@@ -356,7 +428,11 @@ UINT WINAPI compat_fs_GetTempFileNameA(LPCSTR directory,LPCSTR prefix,
     count=WideCharToMultiByte(page,0,generated,-1,encoded,MAX_PATH,NULL,NULL);
     if(!count){
         error=GetLastError();
-        if(!unique)compat_guest_file_delete(context,generated);
+        if(!unique){
+            PWSTR host=compat_guest_host_path(context,generated);
+            if(host)DeleteFileW(host);
+            compat_guest_drives_free(host);
+        }
         result=0;goto done;
     }
     CopyMemory(output,encoded,(SIZE_T)count);
@@ -378,7 +454,7 @@ static DWORD encoded_path(compat_guest_drives *context,UINT page,path_query quer
     int bytes,offset=0;
     if(part)*part=NULL;
     if(query!=path_current){
-        wide_input=compat_guest_file_name_to_wide(input,page);
+        wide_input=wide_name(input,page);
         if(!wide_input)return 0;
     }
     wide_output=HeapAlloc(GetProcessHeap(),0,32768*sizeof(WCHAR));
@@ -435,7 +511,7 @@ DWORD WINAPI compat_fs_GetCurrentDirectoryOem(DWORD capacity,LPSTR output)
 }
 BOOL WINAPI compat_fs_SetCurrentDirectoryOem(LPCSTR input)
 {
-    PWSTR wide=compat_guest_file_name_to_wide(input,CP_OEMCP);BOOL result;
+    PWSTR wide=wide_name(input,CP_OEMCP);BOOL result;
     if(!wide)return FALSE;
     result=compat_fs_SetCurrentDirectoryW(wide);
     release_file_name(wide,GetLastError());return result;

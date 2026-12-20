@@ -1,9 +1,8 @@
 #ifndef COMPAT_GUEST_FILES_H
 #define COMPAT_GUEST_FILES_H
 #include "guest_drives.h"
-/* Caller chooses ANSI/OEM explicitly; returned name uses the process heap. */
-PWSTR compat_guest_file_name_to_wide(PCSTR,UINT);
-BOOL compat_guest_binary_type(compat_guest_drives *,PCWSTR,LPDWORD);
+/* Resolved backing name. Release with compat_guest_drives_free. */
+PWSTR compat_guest_host_path(compat_guest_drives *,PCWSTR);
 
 /* Win32-style path result contracts. Returned strings always use guest drive
  * names, never host native backing paths. Required sizes include the NUL;
@@ -21,19 +20,9 @@ DWORD compat_guest_short_path(compat_guest_drives *,PCWSTR,PWSTR,DWORD);
  * Device dispatch and trusted internal package loading are separate callers. */
 typedef HANDLE (WINAPI *compat_guest_open_provider)(LPCWSTR,DWORD,DWORD,
     LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
-/* NULL context keeps native paths. Provider is invoked only after resolution;
- * device dispatch and the OEM access retry use the same selected path. */
-HANDLE compat_guest_file_open(compat_guest_drives *,compat_guest_open_provider,
-    PCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE,BOOL);
-BOOL compat_guest_file_delete(compat_guest_drives *,PCWSTR);
 UINT compat_guest_temp_name(compat_guest_drives *,PCWSTR,PCWSTR,UINT,PWSTR);
 /* Guest DOS cross-drive/same-name rules remain with its original caller. */
 BOOL compat_guest_file_move(compat_guest_drives *,PCWSTR,PCWSTR,DWORD);
-BOOL compat_guest_file_attributes_set(compat_guest_drives *,PCWSTR,DWORD);
-DWORD compat_guest_file_attributes_get(compat_guest_drives *,PCWSTR);
-BOOL compat_guest_directory_create(compat_guest_drives *,PCWSTR,LPSECURITY_ATTRIBUTES);
-BOOL compat_guest_directory_remove(compat_guest_drives *,PCWSTR);
-HANDLE compat_guest_file_find_first(compat_guest_drives *,PCWSTR,LPWIN32_FIND_DATAW);
 UINT compat_guest_drive_type(compat_guest_drives *,PCWSTR);
 BOOL compat_guest_drive_space(compat_guest_drives *,PCWSTR,LPDWORD,LPDWORD,LPDWORD,LPDWORD);
 BOOL compat_guest_volume_information(compat_guest_drives *,PCWSTR,LPWSTR,DWORD,

@@ -154,13 +154,9 @@ static DWORD WINAPI remove_registered_peer(LPVOID context)
     SetEvent(test->finished);
     return test->removed?0:1;
 }
-extern NTSTATUS (*UserTestTokenForInteractive)(HANDLE, PLUID);
 extern NTSTATUS (NTAPI *BaseSrvUserResolveDesktopForWow)(PUNICODE_STRING);
-extern BOOL (WINAPI *BaseSrvPostMessageA)(HWND,UINT,WPARAM,LPARAM);
-extern BOOL (WINAPI *BaseSrvGetWindowThreadProcessId)(HWND,LPDWORD);
 BOOL BaseCheckForVDM(HANDLE, LPDWORD);
 BOOL BaseCheckVDM(ULONG, PCWCH, PCWCH, PCWCH, ANSI_STRING *, PBASE_API_MSG, PULONG, DWORD, LPSTARTUPINFOW);
-extern PFNNOTIFYPROCESSCREATE UserNotifyProcessCreate;
 
 /* Count only the fixture's captures. The renamed functions are the real allocator. */
 PCSR_CAPTURE_HEADER NTAPI TestRealAllocateCaptureBuffer(ULONG,ULONG);
@@ -885,43 +881,33 @@ int main(int argc, char **argv)
     CHECK(!check_update_envelopes());
     CHECK(!get_request_envelope());
     {
-        OPENNT_BASE_VDM_CONFIG config;
+        const char image[]="O:\\package with spaces\\ntvdm.exe";
         UNICODE_STRING commandLine={0};
         ULONG reserve=0;
         WCHAR shortKernel[MAX_PATH];
         CHAR tooLong[MAX_VDM_CFG_LINE+1];
         memset(tooLong,'x',sizeof(tooLong)-1); tooLong[sizeof(tooLong)-1]=0;
-        CHECK(!OpenNtBaseInitializeVdmConfig(&config,tooLong,"kernel"));
-        CHECK(!OpenNtBaseInitializeVdmConfig(&config,"bad\"image","kernel"));
-        CHECK(!BaseGetVdmConfigInfo(NULL,0,BINARY_TYPE_DOS,&commandLine,&reserve));
+        CHECK(!BaseGetVdmConfigInfo(tooLong,"kernel",0,BINARY_TYPE_DOS,&commandLine,&reserve));
+        CHECK(GetLastError()==ERROR_BAD_PATHNAME && !commandLine.Buffer && !reserve);
+        CHECK(!BaseGetVdmConfigInfo("bad\"image","kernel",0,BINARY_TYPE_DOS,&commandLine,&reserve));
+        CHECK(!BaseGetVdmConfigInfo(NULL,"kernel",0,BINARY_TYPE_DOS,&commandLine,&reserve));
         CHECK(commandLine.Buffer==NULL);
-        CHECK(OpenNtBaseInitializeVdmConfig(&config,"O:\\package with spaces\\ntvdm.exe",
-            kernelBase));
-        CHECK(OpenNtBaseBindVdmConfig(&config)==NULL);
-        {
-            CHAR short_buffer[2]={'x',0};
-            DWORD capacity=sizeof(short_buffer), size=0xfeed;
-            CHECK(!OpenNtBaseGetVDMKeyword(CMDLINE,short_buffer,&capacity,DOSSIZE,&size));
-            CHECK(short_buffer[0]=='x' && capacity==sizeof(short_buffer) && size==0xfeed);
-            CHECK(!OpenNtBaseGetVDMKeyword(CMDLINE,short_buffer,&capacity,WOWSIZE,&size));
-        }
-        CHECK(BaseGetVdmConfigInfo(NULL,0,BINARY_TYPE_DOS,&commandLine,&reserve));
+        CHECK(BaseGetVdmConfigInfo(image,kernelBase,0,BINARY_TYPE_DOS,&commandLine,&reserve));
         CHECK(!wcscmp(commandLine.Buffer,L"\"O:\\package with spaces\\ntvdm.exe\" -f"));
         CHECK(reserve==32*1024*1024);
-        CHECK(HeapFree(GetProcessHeap(),0,commandLine.Buffer));
-        CHECK(BaseGetVdmConfigInfo(NULL,0x12ab,BINARY_TYPE_DOS,&commandLine,&reserve));
+        RtlFreeUnicodeString(&commandLine);
+        CHECK(BaseGetVdmConfigInfo(image,kernelBase,0x12ab,BINARY_TYPE_DOS,&commandLine,&reserve));
         CHECK(!wcscmp(commandLine.Buffer,L"\"O:\\package with spaces\\ntvdm.exe\" -f -i12ab"));
-        CHECK(HeapFree(GetProcessHeap(),0,commandLine.Buffer));
+        RtlFreeUnicodeString(&commandLine);
         CHECK(GetShortPathNameW(kernelExe,shortKernel,MAX_PATH)>0);
-        CHECK(BaseGetVdmConfigInfo(NULL,0,BINARY_TYPE_WIN16,&commandLine,&reserve));
+        CHECK(BaseGetVdmConfigInfo(image,kernelBase,0,BINARY_TYPE_WIN16,&commandLine,&reserve));
         CHECK(wcsstr(commandLine.Buffer,L"\" -f -w -a ")!=NULL);
         CHECK(!wcscmp(wcsstr(commandLine.Buffer,L" -a ")+4,shortKernel));
-        CHECK(HeapFree(GetProcessHeap(),0,commandLine.Buffer));
-        CHECK(BaseGetVdmConfigInfo(NULL,0x12ab,BINARY_TYPE_WIN16,&commandLine,&reserve));
+        RtlFreeUnicodeString(&commandLine);
+        CHECK(BaseGetVdmConfigInfo(image,kernelBase,0x12ab,BINARY_TYPE_WIN16,&commandLine,&reserve));
         CHECK(wcsstr(commandLine.Buffer,L" -i12ab")!=NULL);
         CHECK(wcsstr(commandLine.Buffer,L" -w")!=NULL);
-        CHECK(HeapFree(GetProcessHeap(),0,commandLine.Buffer));
-        CHECK(OpenNtBaseBindVdmConfig(NULL)==&config);
+        RtlFreeUnicodeString(&commandLine);
         puts("PASS: original DOS/WOW worker command construction, package path spaces, session ID and config rejection");
     }
     {
@@ -1434,12 +1420,9 @@ int main(int argc, char **argv)
             CHECK(!OpenThreadToken(GetCurrentThread(),TOKEN_QUERY,TRUE,&token) && GetLastError()==ERROR_NO_TOKEN);
             CHECK(!CsrRevertToSelf() && thread.ImpersonateCount==0);
         }
-        UserTestTokenForInteractive=_UserTestTokenForInteractive;
         BaseSrvUserResolveDesktopForWow=(NTSTATUS (NTAPI *)(PUNICODE_STRING))
             GetProcAddress(GetModuleHandleW(L"user32.dll"),"ResolveDesktopForWOW");
         CHECK(BaseSrvUserResolveDesktopForWow!=NULL);
-        BaseSrvPostMessageA=PostMessageA;
-        BaseSrvGetWindowThreadProcessId=(BOOL (WINAPI *)(HWND,LPDWORD))GetWindowThreadProcessId;
         ZeroMemory(&m,sizeof(m));
         CHECK(!BaseCheckVDM(BINARY_TYPE_WIN16,wowApp,L"WRITE.EXE",workingDirectory,&env,&m,&task,0,&launch));
         CHECK(GetLastError()==ERROR_ACCESS_DENIED && BaseSrvFindSharedWowBySequence(0)==NULL && captures==0);

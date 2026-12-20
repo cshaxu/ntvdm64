@@ -71,7 +71,7 @@ static int require(LONG actual, LONG expected, LPCSTR label)
 static int reload_failures(HKEY key, const char *path)
 {
     shadow_image saved=image;
-    MVDM_SHADOW_OVERLAY_VALUE *value=saved.keys ? saved.keys->values : NULL;
+    MVDM_SHADOW_VALUE *value=saved.keys ? saved.keys->values : NULL;
     unsigned fail;
     LONG status;
     HANDLE file;
@@ -152,14 +152,14 @@ static int native_boundaries(void)
         for(j=0;j<sizeof(result.bytes);++j)if(result.bytes[j]!=0xcc)return 103;
         /* The same snapshot must still publish the original ANSI bytes. */
         { BYTE data[16];DWORD bytes=sizeof(data),type;
-          if(ntvdm_shadow_reg_query_value_ex_readonly((HKEY)&key,"AB",NULL,&type,data,&bytes) ||
+          if(ntvdm_shadow_reg_query_value_ex((HKEY)&key,"AB",NULL,&type,data,&bytes) ||
               type!=c->type || bytes!=c->bytes || (bytes && memcmp(data,c->input,bytes)))return 104; }
     }
     /* Empty and odd-length counted names, no terminator in native output. */
     for(i=0;i<2;++i) {
         value.name=i ? "A" : "";value.type=REG_BINARY;value.data_size=0;
         memset(result.bytes,0xcc,sizeof(result.bytes));
-        if(native_host_value(&value,result.bytes,i ? 24 : 20,&required) ||
+        if(ntvdm_shadow_nt_enumerate_value_key((HANDLE)&key,0,1,result.bytes,i ? 24 : 20,&required) ||
             required!=(i ? 24u : 20u) || ((ULONG *)result.bytes)[4]!=i*2)return 105;
         for(j=20+i*2;j<sizeof(result.bytes);++j)if(result.bytes[j]!=0xcc)return 106;
     }
@@ -226,6 +226,8 @@ int main(int argc, char **argv)
     if (!WriteFile(file,baseline,sizeof(baseline)-1u,&written,NULL) || written!=sizeof(baseline)-1u) return 4;
     CloseHandle(file);
     if (!ntvdm_shadow_registry_initialize()) return 5;
+    if (ntvdm_shadow_reg_open_key(HKEY_LOCAL_MACHINE,"HARDWARE\\DEVICEMAP\\SERIALCOMM",
+        &root)!=ERROR_FILE_NOT_FOUND || root) return 112;
     if (require(ntvdm_shadow_reg_open_key(HKEY_CLASSES_ROOT,"Baseline",&root),ERROR_SUCCESS,"open baseline")) return 52;
     /* Native full-value ABI uses class 1; class 2 is partial information.
      * Check wire offsets independently of the provider's private C layout. */

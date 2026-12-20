@@ -1633,251 +1633,66 @@ BaseCheckVDM(
 
 BOOL
 BaseGetVdmConfigInfo(
-    IN  LPCWSTR CommandLine,
-    IN  ULONG   DosSeqId,
-    IN  ULONG   BinaryType,
+    IN  PCSTR Image,
+    IN  PCSTR KernelStem,
+    IN  ULONG DosSeqId,
+    IN  ULONG BinaryType,
     IN  PUNICODE_STRING CmdLineString,
     IN OUT PULONG VdmSize
     )
-/*++
-
-Routine Description:
-
-    This routine locates the VDM configuration information for Wow vdms in
-    the system configuration file.  It also reconstructs the commandline so
-    that we can start the VDM.  The new command line is composed from the
-    information in the configuration file + the old command line.
-
-Arguments:
-
-    CommandLine -- pointer to a string pointer that is used to pass the
-        command line string
-
-    DosSeqId - new console session id. This parameter is also valid for
-               shared wow as it is passed to ntvdm as -i parameter. Another
-               parameter to identify shared wow is passed to ntvdm as
-               '-ws' where 'w' stands for wow app, 's' stands for separate
-               In response to this 's' parameter ntvdm launches a
-               separate wow (one-time shot). By default, ntvdm starts a shared
-               wow.
-
-    VdmSize --entry:
-              If set to 1 construct command line for MEOW
-              return: the size in bytes of the VDM to be created
-
-    BinaryType - dos, sharedwow, sepwow
-
-
-Return Value:
-
-    TRUE -- VDM configuration information was available
-    FALSE -- VDM configuration information was not available
-
-Notes:
-
---*/
 {
     NTSTATUS Status;
-    BOOL bRet;
-    DWORD dw;
     ANSI_STRING AnsiString;
-    LPSTR NewCmdLine=NULL;
-    PCH   pSrc, pDst, pch;
-    ULONG Len;
-    char CmdLine[MAX_VDM_CFG_LINE];
-    BOOL bMeow =(1 == *VdmSize);
+    char NewCmdLine[MAX_PATH + MAX_VDM_CFG_LINE];
+    char session[sizeof(" -iffffffff")] = "";
+    BOOL bMeow = (1 == *VdmSize);
+    int used;
 
     CmdLineString->Buffer = NULL;
 
-    Len = MAX_VDM_CFG_LINE;
-
-
-    if (BinaryType == BINARY_TYPE_DOS) {
-        bRet = OpenNtBaseGetVDMKeyword(CMDLINE, CmdLine, &Len, DOSSIZE, VdmSize);
-        }
-    else {
-        bRet = OpenNtBaseGetVDMKeyword(WOWCMDLINE, CmdLine, &Len, WOWSIZE, VdmSize);
-        }
-
-    if (!bRet) {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+    // The package supplies both paths directly. Keep XP's configuration limit
+    // for the image, " -a " separator, kernel stem and terminating NUL.
+    if (!Image || !KernelStem || !*Image || !*KernelStem ||
+        strnlen(Image, MAX_VDM_CFG_LINE) + 4 + strnlen(KernelStem, MAX_VDM_CFG_LINE) >= MAX_VDM_CFG_LINE ||
+        strpbrk(Image, "\"\r\n") || strpbrk(KernelStem, "\"\r\n")) {
+        SetLastError(ERROR_BAD_PATHNAME);
         return FALSE;
-        }
+    }
 
-    //
-    // Allocate memory to replace the CommandLine
-    // extra space is needed for long->short name conversion,
-    // separate wow, and extension.
-    //
+    *VdmSize = 32L * 1024L * 1024L;
+    if (DosSeqId) sprintf_s(session, sizeof(session), " -i%lx", DosSeqId);
+    used = sprintf_s(NewCmdLine, sizeof(NewCmdLine), "\"%s\" -f%s", Image, session);
 
-    NewCmdLine = RtlAllocateHeap(RtlProcessHeap(),
-                                 MAKE_TAG( VDM_TAG ),
-                                 MAX_PATH + MAX_VDM_CFG_LINE
-                                 );
-    if (!NewCmdLine) {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-        return FALSE;
-        }
-
-
-    //
-    // Copy over the cmdline checking for special args
-    // and locating the beg of wowkernel
-    //
-    pSrc = CmdLine;
-    pDst = NewCmdLine;
-
-
-    //
-    // first token must be "\\%SystemRoot%\\system32\\ntvdm", search
-    // for the tail of the pathname to traverse possible long file name
-    // safely.
-    //
-    pch = OpenNtBaseVdmImageEnd(pSrc);
-    if (!pch) {
-        BaseSetLastNTError(STATUS_INVALID_PARAMETER);
-        return FALSE;
-        }
-
-    // mov pch to trailing space in "ntvdm "
-    while (*pch && *pch != ' ') {
-        pch++;
-        }
-
-    //
-    // copy first token (ntvdm path name), surrounded by quotes for
-    // possible long file name
-    //
-   *pDst++ = '\"';
-    while (pSrc < pch) {
-       *pDst++ = *pSrc++;
-       }
-    *pDst++ = '\"';
-
-
-    //
-    // Add -f arg, so ntvdm knows it wasn't invoked directly
-    //
-    *pDst++ = ' ';
-    *pDst++ = '-';
-    *pDst++ = 'f';
-
-    //
-    // Add DosSeqId for new console
-    //
-    if (DosSeqId) {
-        sprintf(pDst, " -i%lx", DosSeqId);
-        pDst += strlen(pDst);
-        }
-
-    //
-    // Copy over everything up to the " -a " (exclusive)
-    // CAVEAT: we assume -a is last
-    //
-    pch = strstr(pSrc, " -a ");
-    if (pch) {
-        while (pSrc < pch) {
-           *pDst++ = *pSrc++;
-           }
-        }
-    else {
-        while (*pSrc) {
-           *pDst++ = *pSrc++;
-           }
-        }
-
-    *pDst = '\0';
-
-
-    //
-    // for wow -a is mandatory to specify win16 krnl, and is expected
-    // to be the last cmdline parameter
-    //
-    if (BinaryType != BINARY_TYPE_DOS) { // shared wow, sep wow
+    if (BinaryType != BINARY_TYPE_DOS) {
         PCH pWowKernel;
-
-        if (!*pSrc) {
-            BaseSetLastNTError(STATUS_INVALID_PARAMETER);
-            return FALSE;
-            }
-
-        //
-        // Add -w to tell ntvdm its wow (mandatory)
-        //
-        *pDst++ = ' ';
-        *pDst++ = '-';
-        *pDst++ = 'w';
-
-        //
-        // identify that this wow is a separate wow by -ws
-        //
-
-        if (BINARY_TYPE_SEPWOW == BinaryType) {
-           *pDst++ = 's';
-        }
-
-        //
-        // identify that this wow is a MEOW process by -wsm
-        //
-
+        DWORD Len;
+        used += sprintf_s(NewCmdLine + used, sizeof(NewCmdLine) - used, " -w%s%s -a ",
+                          BinaryType == BINARY_TYPE_SEPWOW ? "s" : "", bMeow ? "m" : "");
+        pWowKernel = NewCmdLine + used;
+        Len = (DWORD)sizeof(NewCmdLine) - used - 1;
         if (bMeow) {
-            *pDst++ = 'm';
+            PCSTR slash = strrchr(KernelStem, '\\');
+            if (!slash) {
+                BaseSetLastNTError(STATUS_INVALID_PARAMETER);
+                return FALSE;
+            }
+            sprintf_s(pWowKernel, Len, "%.*smekr386.exe", (int)(slash + 1 - KernelStem), KernelStem);
+        } else {
+            sprintf_s(pWowKernel, Len, "%s.exe", KernelStem);
         }
-
-        //
-        // copy over the " -a WowKernelPathname" argument
-        // and locate beg of WowKernelPathname in destination
-        //
-        pWowKernel = pDst;
-        while (*pSrc) {
-           *pDst++ = *pSrc++;
-           }
-        pWowKernel += 4;      // find beg of WowKernelPathaname
-        while (*pWowKernel == ' ') {
-           pWowKernel++;
-           }
-
-        //
-        // If meow process, change krnl386 to mekr386
-        //
-        if (bMeow) {            
-            pch=strrchr(pWowKernel,'\\');
-            strcpy(pch+1,"mekr386.exe");            
-            }
-        else {
-
-            //
-            // Append file extension to destination
-            //
-            strcpy(pDst, ".exe");
-            }
-
-        //
-        // convert wowkernel to short name
-        //
-        Len = MAX_PATH + MAX_VDM_CFG_LINE - (ULONG)((ULONG_PTR)pWowKernel - (ULONG_PTR)NewCmdLine) -1;
-        dw = GetShortPathNameA(pWowKernel, pWowKernel, Len);
-        if (dw > Len) {
-            RtlFreeHeap(RtlProcessHeap(), 0, NewCmdLine);
-            return FALSE;
-            }
-        }
+        // XP retains the long name when no short name is available.
+        if (GetShortPathNameA(pWowKernel, pWowKernel, Len) > Len) return FALSE;
+    }
 
     RtlInitAnsiString(&AnsiString, NewCmdLine);
     Status = RtlAnsiStringToUnicodeString(CmdLineString, &AnsiString, TRUE);
     if (!NT_SUCCESS(Status)) {
         BaseSetLastNTError(Status);
-        RtlFreeHeap(RtlProcessHeap(), 0, NewCmdLine);
         CmdLineString->Buffer = NULL;
         return FALSE;
-        }
-
-    RtlFreeHeap(RtlProcessHeap(), 0, NewCmdLine);
+    }
     return TRUE;
 }
-
-
-
 
 
 BOOL

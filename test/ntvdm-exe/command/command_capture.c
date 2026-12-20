@@ -193,8 +193,6 @@ int main(int argc, char **argv)
     {
         const compat_command_services *bound = compat_command_current_services();
         compat_command_services replacement = *bound;
-        CHECK(bound->status_to_dos_error((LONG)0xC0000022) == ERROR_ACCESS_DENIED);
-        CHECK(bound->prepare_launch == mvdm_command_native_child_prepare_launch);
         CHECK(!compat_command_install(&replacement) && GetLastError() == ERROR_ALREADY_INITIALIZED);
         CHECK(compat_command_current_services() == bound);
     }
@@ -214,7 +212,7 @@ int main(int argc, char **argv)
         !strcmp(mvdm_command_native_child_directory(),"O:\\VA"));
     CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE));
     {
-        const ULONG *interactive = compat_command_current_services()->prepare_launch();
+        const ULONG *interactive = mvdm_command_native_child_prepare_launch();
         CHECK(interactive && !memcmp(interactive, handles, sizeof(handles)));
     }
     mvdm_command_native_child_finish();
@@ -223,7 +221,7 @@ int main(int argc, char **argv)
     CHECK(mvdm_command_native_child_directory() &&
         !strcmp(mvdm_command_native_child_directory(),"O:\\VB"));
     {
-        const ULONG *captured_handles=compat_command_current_services()->prepare_launch();
+        const ULONG *captured_handles=mvdm_command_native_child_prepare_launch();
         const char *tail=NULL;
         CHECK(captured_handles != NULL);
         CHECK(!mvdm_command_native_child_host_command());

@@ -5,7 +5,7 @@ file(MAKE_DIRECTORY "${oem_test_dir}")
 # Archive extraction keeps unrelated fixtures free of unused provider code.
 worker_archive("guest-filesystem-fixture-bindings.lib"
   "obj/compat/guest_drives.obj" "obj/compat/guest_files.obj"
-  "obj/compat/guest_oem.obj" "obj/compat/guest_fs.obj")
+  "obj/compat/guest_fs.obj")
 function(oem_projection output source start end include_end)
   set(source "${NTVDM_REPO}/${source}")
   file(READ "${source}" text)

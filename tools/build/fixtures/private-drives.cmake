@@ -37,7 +37,7 @@ else()
   target_compile_options(drive-paths PRIVATE /W4 /WX /O2)
   target_include_directories(drive-paths PRIVATE "${NTVDM_REPO}/src")
   drive(device-map-query device-map-query device-map-query "${compat}/guest_device_map.c")
-  drive(guest-paths guest-paths guest-paths "${compat}/guest_oem.c"
+  drive(guest-paths guest-paths guest-paths
     "${compat}/guest_nt_path.c" "${compat}/base_classifier_path.c")
   target_link_libraries(drive-device-map-query PRIVATE drive-paths)
   target_link_libraries(drive-paths PUBLIC ntdll)

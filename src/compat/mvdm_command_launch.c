@@ -31,7 +31,7 @@ static DWORD ansi_copy(const char *source, ANSI_STRING *output)
         RtlFreeUnicodeString(&unicode);
     }
     return NT_SUCCESS(status) ? ERROR_SUCCESS :
-        compat_command_current_services()->status_to_dos_error(status);
+        RtlNtStatusToDosError(status);
 }
 
 /* Extracted from OpenNT base/mvdm/dos/command/cmdexec.c, cmdCreateProcess.
@@ -69,7 +69,7 @@ static DWORD mapped_name_to_ansi(PCUNICODE_STRING input, PANSI_STRING output)
     DWORD error = ERROR_SUCCESS;
     int length;
     if (!NT_SUCCESS(status))
-        return compat_command_current_services()->status_to_dos_error(status);
+        return RtlNtStatusToDosError(status);
     roundtrip = HeapAlloc(GetProcessHeap(), 0, input->Length + sizeof(WCHAR));
     if (!roundtrip) error = ERROR_NOT_ENOUGH_MEMORY;
     else {
@@ -105,7 +105,7 @@ DWORD ntvdm_command_prepare_directory(const char *input, ANSI_STRING *output, AN
     oem.MaximumLength = (USHORT)(length + 1);
     status = RtlOemStringToUnicodeString(&unicode, &oem, TRUE);
     if (!NT_SUCCESS(status))
-        return compat_command_current_services()->status_to_dos_error(status);
+        return RtlNtStatusToDosError(status);
     /* Synchronous CPU admission selects the VM once. Capture both names
      * together. Several DOS directories can denote the same host path. */
     error = compat_guest_drives_resolve(context, unicode.Buffer, &guest, &host);
@@ -143,7 +143,7 @@ DWORD ntvdm_command_decode_oem(const char *text, PUNICODE_STRING output)
     input.MaximumLength = (USHORT)(length + 1u);
     status = RtlOemStringToUnicodeString(output, &input, TRUE);
     return NT_SUCCESS(status) ? ERROR_SUCCESS :
-        compat_command_current_services()->status_to_dos_error(status);
+        RtlNtStatusToDosError(status);
 }
 
 DWORD ntvdm_command_decode_path(const char *environment, PUNICODE_STRING output)

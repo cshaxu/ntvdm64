@@ -39,7 +39,7 @@ endif()
 
 # The original configuration body remains live source, not a reference-tree
 # artifact. Keep the same two bounded, column-zero function selections.
-if(NOT NTVDM_COMPONENT STREQUAL "monitor")
+if(NTVDM_COMPONENT STREQUAL "service")
   include("${CMAKE_CURRENT_LIST_DIR}/../OriginalVdmConfig.cmake")
 endif()
 

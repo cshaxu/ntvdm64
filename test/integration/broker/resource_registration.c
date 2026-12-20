@@ -13,7 +13,6 @@ static OPENNT_BASE_PROCESS_REGISTRY state;
 static CSR_PROCESS peer;
 static BOOL registered;
 static CRITICAL_SECTION dispatchLock;
-extern PFNNOTIFYPROCESSCREATE UserNotifyProcessCreate;
 
 DWORD test_registration_start(void)
 {

@@ -16,8 +16,6 @@ OPENNT_BASE_SERVICE *OpenNtBaseServiceStart(void)
     if(!BaseSrvUserResolveDesktopForWow) {
         HeapFree(GetProcessHeap(),0,service);SetLastError(ERROR_PROC_NOT_FOUND);return NULL;
     }
-    BaseSrvPostMessageA=PostMessageA;
-    BaseSrvGetWindowThreadProcessId=(BOOL (WINAPI *)(HWND,LPDWORD))GetWindowThreadProcessId;
     service->compare_handles=win32_handle_compare_provider();
     if(!service->compare_handles) {
         SetLastError(ERROR_CALL_NOT_IMPLEMENTED);HeapFree(GetProcessHeap(),0,service);return NULL;
@@ -51,17 +49,12 @@ OPENNT_BASE_SERVICE *OpenNtBaseServiceStart(void)
         CloseHandle(service->frontend_lifetime_changed);
         DeleteCriticalSection(&service->lock);HeapFree(GetProcessHeap(),0,service);return NULL;
     }
-    /* srvvdm.c normally resolves this private winsrv entry point lazily.  The
-     * standalone broker has no winsrv DLL, but the original CheckWOW body
-     * already accepts precisely this predicate.  Supply the existing adapter
-     * binding and keep its trusted local logon scope outside the wire format. */
     if (!OpenNtBaseInitializeInteractiveScope(&service->interactive)) {
         OpenNtBaseReservationsDestroy(service->reservations);
         OpenNtBaseDestroyProcessRegistry(&service->registry);
         CloseHandle(service->frontend_lifetime_changed);
         DeleteCriticalSection(&service->lock); HeapFree(GetProcessHeap(),0,service); return NULL;
     }
-    UserTestTokenForInteractive=_UserTestTokenForInteractive;
     BaseSrvVDMInit();
     return service;
 }

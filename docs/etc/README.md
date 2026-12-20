@@ -12,6 +12,7 @@
 [T510 S6 WOW state and bindings](evidence/t510-s6.md).
 [T510 S7 USER declarations and SDK](evidence/t510-s7.md).
 [T510 S8 Typed redirector conversion](evidence/t510-s8.md).
+[T510 S9 Remaining host services](evidence/t510-s9.md).
 
 [T509 evidence](evidence/t509-me-cpu.md).
 

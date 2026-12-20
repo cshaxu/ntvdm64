@@ -164,12 +164,13 @@ static int mapped_search_case(void)
     swprintf_s(ini,2048,L"%ls\\search.ini",cwd);
     if(!CreateDirectoryW(backing,NULL) || !WritePrivateProfileStringW(L"Drives",L"C",backing,ini))goto done;
     if(compat_guest_drives_open(ini,&context))goto done;
-    if(!compat_guest_directory_create(context,L"C:\\\x8868",NULL))goto done;
-    file=compat_guest_file_open(context,NULL,full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL,FALSE);
+    compat_guest_fs_bind(context);
+    if(!compat_fs_CreateDirectoryW(L"C:\\\x8868",NULL))goto done;
+    file=compat_fs_CreateFileW(full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
     if(file==INVALID_HANDLE_VALUE)goto done;
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
     if(compat_guest_drives_set_directory(context,L"C:\\\x8868"))goto done;
-    compat_guest_fs_bind(context);mapped_search=1;
+    mapped_search=1;
     n=(DWORD)WideCharToMultiByte(932,0,full_path,-1,expected,64,NULL,NULL);
     if(n!=12)goto done;
     for(cap=0;cap<=13;++cap){

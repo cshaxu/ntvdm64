@@ -42,9 +42,8 @@ Revision History:
 
 #include "basemsg.h"
 
-typedef BOOL (*PFNNOTIFYPROCESSCREATE)(DWORD,DWORD,DWORD,DWORD);
-extern PFNNOTIFYPROCESSCREATE UserNotifyProcessCreate;
 
+NTSTATUS _UserTestTokenForInteractive(HANDLE, PLUID);
 PVOID BaseSrvHeap;
 ULONG BaseSrvTag;
 

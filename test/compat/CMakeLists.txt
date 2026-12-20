@@ -91,7 +91,6 @@ add_test(NAME compat-guest-path-concurrency COMMAND "${CMAKE_COMMAND}"
 set_tests_properties(compat-guest-path-concurrency PROPERTIES TIMEOUT 45)
 
 add_executable(compat-guest-path-contracts guest_path_contracts_test.c
-  "${CMAKE_SOURCE_DIR}/src/compat/guest_oem.c"
   "${CMAKE_SOURCE_DIR}/src/compat/guest_nt_path.c"
   "${CMAKE_SOURCE_DIR}/src/compat/base_classifier_path.c")
 target_compile_options(compat-guest-path-contracts PRIVATE /W4 /WX)

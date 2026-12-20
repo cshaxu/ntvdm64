@@ -33,8 +33,6 @@ static VOID shadow_leave(VOID)
 }
 
 #define MVDM_SHADOW_KEY_MAGIC 0x53485247u
-#define MVDM_SHADOW_KEY_SERIALCOMM 1u
-#define MVDM_SERIALCOMM_SUBKEY "HARDWARE\\DEVICEMAP\\SERIALCOMM"
 /* OpenNT public/sdk/inc/ntregapi.h:223-231 and :252-259.
  * Native full-value output is five ULONG fields followed by UTF-16 name. */
 typedef struct shadow_key_value_full_information {
@@ -47,8 +45,6 @@ C_ASSERT(offsetof(shadow_key_value_full_information, Name) == 20);
 typedef struct _MVDM_SHADOW_KEY {
     DWORD magic;
     struct _MVDM_SHADOW_KEY *next;
-    DWORD source;
-    DWORD serial_ports;
     struct _MVDM_SHADOW_VALUE *host_values;
     char section[512];
 } MVDM_SHADOW_KEY;
@@ -59,26 +55,15 @@ typedef struct _MVDM_SHADOW_VALUE {
     DWORD type;
     BYTE *data;
     DWORD data_size;
+    BOOL deleted; /* Only the writable overlay can contain tombstones. */
 } MVDM_SHADOW_VALUE;
-
-/* S2 keeps the product layer in process only.  This is intentionally not a
- * second provider: it is merely the mutable top layer of NTVDM.REG's existing
- * view.  S3 owns durable serialization and atomic writing. */
-typedef struct _MVDM_SHADOW_OVERLAY_VALUE {
-    struct _MVDM_SHADOW_OVERLAY_VALUE *next;
-    char *name;
-    DWORD type;
-    BYTE *data;
-    DWORD data_size;
-    BOOL deleted;
-} MVDM_SHADOW_OVERLAY_VALUE;
 
 typedef struct _MVDM_SHADOW_OVERLAY_KEY {
     struct _MVDM_SHADOW_OVERLAY_KEY *next;
     char *section;
     BOOL created;
     BOOL deleted;
-    MVDM_SHADOW_OVERLAY_VALUE *values;
+    MVDM_SHADOW_VALUE *values;
 } MVDM_SHADOW_OVERLAY_KEY;
 
 typedef struct shadow_image {
@@ -97,10 +82,10 @@ static HANDLE shadow_commit_mutex;
  * this footer only records the parent-owned mutable layer and tombstones. */
 static const char shadow_overlay_header[]=";NTVDM64-OVERLAY-V1\r\n";
 
-static VOID free_host_values(MVDM_SHADOW_VALUE *value);
+static VOID free_values(MVDM_SHADOW_VALUE *value);
 static VOID discard_image(shadow_image *state);
 static MVDM_SHADOW_OVERLAY_KEY *overlay_key(LPCSTR section, BOOL add);
-static MVDM_SHADOW_OVERLAY_VALUE *overlay_value(MVDM_SHADOW_OVERLAY_KEY *key,
+static MVDM_SHADOW_VALUE *overlay_value(MVDM_SHADOW_OVERLAY_KEY *key,
     LPCSTR name, BOOL add);
 static LONG shadow_load_overlay_footer(VOID);
 
@@ -200,7 +185,7 @@ static VOID ntvdm_shadow_registry_shutdown_locked(VOID)
     while (shadow_keys) {
         MVDM_SHADOW_KEY *key=shadow_keys;
         shadow_keys=key->next;
-        free_host_values(key->host_values);
+        free_values(key->host_values);
         free(key);
     }
     discard_image(&image);
@@ -320,7 +305,7 @@ static BOOL admitted_host_section(LPCSTR section)
          section[sizeof(fax_prefix)-1u]=='\\');
 }
 
-static VOID free_host_values(MVDM_SHADOW_VALUE *value)
+static VOID free_values(MVDM_SHADOW_VALUE *value)
 {
     while (value) {
         MVDM_SHADOW_VALUE *next=value->next;
@@ -331,12 +316,10 @@ static VOID free_host_values(MVDM_SHADOW_VALUE *value)
     }
 }
 
-static MVDM_SHADOW_VALUE *host_value(const MVDM_SHADOW_KEY *key, LPCSTR name)
+static MVDM_SHADOW_VALUE *named_value(MVDM_SHADOW_VALUE *value, LPCSTR name)
 {
-    MVDM_SHADOW_VALUE *value;
-
-    if (!key || !name) return NULL;
-    for (value=key->host_values; value; value=value->next)
+    if (!name) return NULL;
+    for (; value; value=value->next)
         if (!_stricmp(value->name,name)) return value;
     return NULL;
 }
@@ -357,85 +340,29 @@ static LONG snapshot_host_values(MVDM_SHADOW_KEY *key)
     if (status!=ERROR_SUCCESS) { RegCloseKey(host_key); return status; }
     name=(char *)malloc((SIZE_T)maximum_name+2u);
     data=(BYTE *)malloc((SIZE_T)maximum_data+2u);
-    if (!name || !data) {
-        free(name); free(data); RegCloseKey(host_key); return ERROR_NOT_ENOUGH_MEMORY;
-    }
+    if (!name || !data) { status=ERROR_NOT_ENOUGH_MEMORY; goto done; }
     for (index=0; index<values; ++index) {
         DWORD name_size=maximum_name+1u, data_size=maximum_data+1u, type=0;
         MVDM_SHADOW_VALUE *value;
 
         status=RegEnumValueA(host_key,index,name,&name_size,NULL,&type,data,&data_size);
-        if (status==ERROR_NO_MORE_ITEMS) break;
-        if (status!=ERROR_SUCCESS) { free_host_values(key->host_values); key->host_values=NULL;
-            free(name); free(data); RegCloseKey(host_key); return status; }
+        if (status==ERROR_NO_MORE_ITEMS) { status=ERROR_SUCCESS; break; }
+        if (status!=ERROR_SUCCESS) break;
         value=(MVDM_SHADOW_VALUE *)calloc(1,sizeof(*value));
-        if (!value) { free_host_values(key->host_values); key->host_values=NULL;
-            free(name); free(data); RegCloseKey(host_key); return ERROR_NOT_ENOUGH_MEMORY; }
+        if (!value) { status=ERROR_NOT_ENOUGH_MEMORY; break; }
+        value->next=key->host_values; key->host_values=value;
         value->name=(char *)malloc((SIZE_T)name_size+1u);
         value->data=(BYTE *)malloc((SIZE_T)data_size+1u);
-        if (!value->name || !value->data) { free(value->name); free(value->data); free(value);
-            free_host_values(key->host_values); key->host_values=NULL;
-            free(name); free(data); RegCloseKey(host_key); return ERROR_NOT_ENOUGH_MEMORY; }
+        if (!value->name || !value->data) { status=ERROR_NOT_ENOUGH_MEMORY; break; }
         memcpy(value->name,name,name_size); value->name[name_size]='\0';
         memcpy(value->data,data,data_size); value->data[data_size]=0;
         value->type=type; value->data_size=data_size;
-        value->next=key->host_values; key->host_values=value;
     }
+done:
     free(name); free(data); RegCloseKey(host_key);
-    shadow_trace_section("HOST_SNAPSHOT_OK",key->section);
-    return ERROR_SUCCESS;
-}
-
-/* VCD asks for the historical SERIALCOMM value list.  Modern Windows still
- * exposes the corresponding public DOS-device namespace, whereas the
- * Registry itself is expressly outside this product's host boundary. */
-static DWORD serial_port_mask(VOID)
-{
-    char *names;
-    const char *name;
-    DWORD capacity=32768,length=0,mask=0;
-
-    names=(char *)malloc(capacity);
-    if (!names) return 0;
-    for (;;) {
-        length=QueryDosDeviceA(NULL,names,capacity);
-        if (length) break;
-        if (GetLastError()!=ERROR_INSUFFICIENT_BUFFER || capacity>=1048576u) {
-            free(names); return 0;
-        }
-        capacity*=2u;
-        free(names);
-        names=(char *)malloc(capacity);
-        if (!names) return 0;
-    }
-    for (name=names; *name; name+=lstrlenA(name)+1) {
-        const char *digits;
-        DWORD number=0;
-
-        if (_strnicmp(name,"COM",3)!=0) continue;
-        digits=name+3;
-        if (!*digits) continue;
-        while (*digits>='0' && *digits<='9') {
-            number=number*10u+(DWORD)(*digits-'0');
-            ++digits;
-        }
-        if (*digits==0 && number>=1u && number<=9u)
-            mask|=1u<<(number-1u);
-    }
-    free(names);
-    return mask;
-}
-
-static DWORD serial_port_at(DWORD mask, DWORD index)
-{
-    DWORD number;
-
-    for (number=1; number<=9u; ++number)
-        if (mask&(1u<<(number-1u))) {
-            if (index==0) return number;
-            --index;
-        }
-    return 0;
+    if (status==ERROR_SUCCESS) shadow_trace_section("HOST_SNAPSHOT_OK",key->section);
+    else { free_values(key->host_values); key->host_values=NULL; }
+    return status;
 }
 
 static int hex_digit(char character)
@@ -563,45 +490,39 @@ static NTSTATUS section_from_nt_name(PUNICODE_STRING name, char *section,
     return STATUS_SUCCESS;
 }
 
-static NTSTATUS native_host_value(const MVDM_SHADOW_VALUE *value, PVOID information,
+/* Baseline text omits its trailing NUL. A host snapshot is already counted
+ * and can include embedded NULs, binary data, and the unnamed value. */
+static NTSTATUS native_value(LPCSTR name, int name_bytes, DWORD type,
+    const BYTE *data, DWORD size, BOOL host, PVOID information,
     ULONG information_length, PULONG result_length)
 {
-    shadow_key_value_full_information * full=(shadow_key_value_full_information *)information;
-    int name_bytes,name_chars,data_chars=0;
-    ULONG required,data_offset,data_bytes;
-    BOOL text;
-
-    if (!value || !information || !result_length) return STATUS_INVALID_HANDLE;
-    name_bytes=lstrlenA(value->name);
-    name_chars=name_bytes ? MultiByteToWideChar(CP_ACP,0,value->name,name_bytes,NULL,0) : 0;
-    if (name_bytes && !name_chars) return STATUS_UNSUCCESSFUL;
-    text=value->type==REG_SZ || value->type==REG_EXPAND_SZ || value->type==REG_MULTI_SZ;
-    data_bytes=value->data_size;
-    if (text && data_bytes) {
-        if (data_bytes>MAXLONG) return STATUS_INVALID_PARAMETER;
-        data_chars=MultiByteToWideChar(CP_ACP,0,(LPCSTR)value->data,(int)data_bytes,NULL,0);
-        if (!data_chars) return STATUS_UNSUCCESSFUL;
-        data_bytes=(ULONG)data_chars*sizeof(WCHAR);
-    }
-    required=(ULONG)offsetof(shadow_key_value_full_information,Name)+
+    shadow_key_value_full_information *full=information;
+    int name_chars=name_bytes ? MultiByteToWideChar(CP_ACP,0,name,name_bytes,NULL,0) : 0;
+    int data_chars=0;
+    ULONG offset=(ULONG)offsetof(shadow_key_value_full_information,Name)+
         (ULONG)name_chars*sizeof(WCHAR);
-    required=(required+sizeof(ULONG)-1u)&~(sizeof(ULONG)-1u);
-    data_offset=required;
-    if (data_bytes>MAXDWORD-required) return STATUS_INVALID_PARAMETER;
-    required+=data_bytes;
-    *result_length=required;
-    if (information_length<required) return STATUS_BUFFER_TOO_SMALL;
+    ULONG bytes=size;
+    if (name_bytes && !name_chars) return STATUS_UNSUCCESSFUL;
+    if (size && (type==REG_SZ || type==REG_EXPAND_SZ || type==REG_MULTI_SZ)) {
+        if (size>MAXLONG) return STATUS_INVALID_PARAMETER;
+        data_chars=MultiByteToWideChar(CP_ACP,0,(LPCSTR)data,(int)size,NULL,0);
+        if (!data_chars) return STATUS_UNSUCCESSFUL;
+        bytes=(ULONG)data_chars*sizeof(WCHAR);
+    }
+    offset=(offset+sizeof(ULONG)-1u)&~(sizeof(ULONG)-1u);
+    if (bytes>MAXDWORD-offset) return STATUS_INVALID_PARAMETER;
+    *result_length=offset+bytes;
+    if ((!host && !name_chars) || information_length<*result_length) return STATUS_BUFFER_TOO_SMALL;
     full->TitleIndex=0;
-    full->Type=value->type;
+    full->Type=type;
     full->NameLength=(ULONG)name_chars*sizeof(WCHAR);
-    full->DataOffset=data_offset;
-    full->DataLength=data_bytes;
-    if (name_chars) MultiByteToWideChar(CP_ACP,0,value->name,name_bytes,full->Name,name_chars);
-    if (text && data_chars)
-        MultiByteToWideChar(CP_ACP,0,(LPCSTR)value->data,(int)value->data_size,
-            (PWSTR)((PBYTE)full+data_offset),data_chars);
-    else if (data_bytes) memcpy((PBYTE)full+data_offset,value->data,data_bytes);
-    shadow_trace("NT_ENUM_HOST_OK");
+    full->DataOffset=offset;
+    full->DataLength=bytes;
+    if (name_chars) MultiByteToWideChar(CP_ACP,0,name,name_bytes,full->Name,name_chars);
+    if (data_chars)
+        MultiByteToWideChar(CP_ACP,0,(LPCSTR)data,(int)size,(PWSTR)((PBYTE)full+offset),data_chars);
+    else if (bytes) memcpy((PBYTE)full+offset,data,bytes);
+    shadow_trace(host ? "NT_ENUM_HOST_OK" : "NT_ENUM_OK");
     return STATUS_SUCCESS;
 }
 
@@ -624,7 +545,7 @@ static NTSTATUS NTAPI ntvdm_shadow_nt_open_key_locked(PHANDLE result, ULONG desi
     status=snapshot_host_values(key);
     if (!find_section(section) && status!=ERROR_SUCCESS) {
         shadow_trace("NT_OPEN_ABSENT");
-        free_host_values(key->host_values);
+        free_values(key->host_values);
         free(key);
         return STATUS_OBJECT_NAME_NOT_FOUND;
     }
@@ -668,36 +589,13 @@ static NTSTATUS NTAPI ntvdm_shadow_nt_enumerate_value_key_locked(HANDLE handle, 
             DWORD type,length;
             LONG decoded_status=decode_value(raw,end,&type,&decoded,&length);
             if (decoded_status==ERROR_SUCCESS && current++==index) {
-                shadow_key_value_full_information * full=(shadow_key_value_full_information *)information;
-                int name_chars,data_chars;
-                ULONG required;
-
-                if (type!=REG_SZ) {
-                    free(decoded);
-                    shadow_trace("NT_ENUM_MALFORMED");
-                    return STATUS_UNSUCCESSFUL;
-                }
-                name_chars=MultiByteToWideChar(CP_ACP,0,name,(int)name_length,NULL,0);
-                data_chars=MultiByteToWideChar(CP_ACP,0,(LPCSTR)decoded,(int)(length-1u),NULL,0);
-                required=(ULONG)offsetof(shadow_key_value_full_information,Name)+
-                    (ULONG)name_chars*sizeof(WCHAR);
-                required=(required+sizeof(ULONG)-1u)&~(sizeof(ULONG)-1u);
-                required+=(ULONG)data_chars*sizeof(WCHAR);
-                *result_length=required;
-                if (name_chars==0 || information_length<required) {
-                    free(decoded); return STATUS_BUFFER_TOO_SMALL;
-                }
-                full->TitleIndex=0;
-                full->Type=REG_SZ;
-                full->NameLength=(ULONG)name_chars*sizeof(WCHAR);
-                full->DataOffset=required-(ULONG)data_chars*sizeof(WCHAR);
-                full->DataLength=(ULONG)data_chars*sizeof(WCHAR);
-                MultiByteToWideChar(CP_ACP,0,name,(int)name_length,full->Name,name_chars);
-                MultiByteToWideChar(CP_ACP,0,(LPCSTR)decoded,(int)(length-1u),
-                    (PWSTR)((PBYTE)full+full->DataOffset),data_chars);
+                NTSTATUS status=STATUS_UNSUCCESSFUL;
+                if (type==REG_SZ)
+                    status=native_value(name,(int)name_length,type,decoded,length-1u,
+                        FALSE,information,information_length,result_length);
+                else shadow_trace("NT_ENUM_MALFORMED");
                 free(decoded);
-                shadow_trace("NT_ENUM_OK");
-                return STATUS_SUCCESS;
+                return status;
             }
             if (decoded_status==ERROR_SUCCESS) free(decoded);
             else shadow_trace("NT_ENUM_MALFORMED");
@@ -710,7 +608,8 @@ static NTSTATUS NTAPI ntvdm_shadow_nt_enumerate_value_key_locked(HANDLE handle, 
             const char *raw,*end;
             if (find_value(key,host->name,&raw,&end)) continue;
             if (current++==index)
-                return native_host_value(host,information,information_length,result_length);
+                return native_value(host->name,lstrlenA(host->name),host->type,host->data,
+                    host->data_size,TRUE,information,information_length,result_length);
         }
     }
     shadow_trace("NT_ENUM_END");
@@ -724,49 +623,16 @@ static NTSTATUS NTAPI ntvdm_shadow_nt_close_locked(HANDLE handle)
     return status;
 }
 
-static LONG WINAPI ntvdm_shadow_reg_query_value_ex_readonly(HKEY handle, LPCSTR value,
-    LPDWORD reserved, LPDWORD type, LPBYTE data, LPDWORD data_size)
+static LONG read_value(DWORD kind, const BYTE *bytes, DWORD length,
+    LPDWORD type, LPBYTE data, LPDWORD size)
 {
-    MVDM_SHADOW_KEY *key=validate_key(handle);
-    const char *raw,*end;
-    BYTE *decoded;
-    DWORD decoded_type,length;
-    LONG status;
-
-    (void)reserved;
-    if (!key || !data_size) {
-        shadow_trace("QUERY_ABSENT");
-        if (key && value) shadow_trace_section("QUERY_ABSENT_SECTION",key->section);
-        return ERROR_FILE_NOT_FOUND;
-    }
-    if (!find_value(key,value,&raw,&end)) {
-        MVDM_SHADOW_VALUE *host=host_value(key,value);
-        if (!host) {
-            shadow_trace("QUERY_ABSENT");
-            shadow_trace_section("QUERY_ABSENT_SECTION",key->section);
-            return ERROR_FILE_NOT_FOUND;
-        }
-        if (type) *type=host->type;
-        if (!data || *data_size<host->data_size) {
-            *data_size=host->data_size;
-            return ERROR_MORE_DATA;
-        }
-        memcpy(data,host->data,host->data_size);
-        *data_size=host->data_size;
-        shadow_trace("QUERY_HOST_OK");
-        return ERROR_SUCCESS;
-    }
-    status=decode_value(raw,end,&decoded_type,&decoded,&length);
-    if (status!=ERROR_SUCCESS) {
-        shadow_trace("QUERY_MALFORMED");
-        return status;
-    }
-    if (type) *type=decoded_type;
-    if (!data || *data_size<length) { *data_size=length; free(decoded); return ERROR_MORE_DATA; }
-    memcpy(data,decoded,length);
-    *data_size=length;
-    free(decoded);
-    shadow_trace("QUERY_OK");
+    DWORD capacity;
+    if (type) *type=kind;
+    if (!size) return ERROR_MORE_DATA;
+    capacity=*size;
+    *size=length;
+    if (!data || capacity<length) return ERROR_MORE_DATA;
+    if (length) memcpy(data,bytes,length);
     return ERROR_SUCCESS;
 }
 
@@ -775,19 +641,10 @@ static LONG WINAPI ntvdm_shadow_reg_close_key_locked(HKEY handle)
     MVDM_SHADOW_KEY *key=validate_key(handle);
     if (!key) return ERROR_INVALID_HANDLE;
     unregister_key(key);
-    free_host_values(key->host_values);
+    free_values(key->host_values);
     free(key);
     shadow_trace("CLOSE");
     return ERROR_SUCCESS;
-}
-
-static VOID free_overlay_values(MVDM_SHADOW_OVERLAY_VALUE *value)
-{
-    while (value) {
-        MVDM_SHADOW_OVERLAY_VALUE *next=value->next;
-        free(value->name); free(value->data); free(value);
-        value=next;
-    }
 }
 
 static VOID discard_image(shadow_image *state)
@@ -795,7 +652,7 @@ static VOID discard_image(shadow_image *state)
     while (state->keys) {
         MVDM_SHADOW_OVERLAY_KEY *key=state->keys;
         state->keys=key->next;
-        free(key->section); free_overlay_values(key->values); free(key);
+        free(key->section); free_values(key->values); free(key);
     }
     free(state->contents);
     ZeroMemory(state,sizeof(*state));
@@ -816,16 +673,17 @@ static MVDM_SHADOW_OVERLAY_KEY *overlay_key(LPCSTR section, BOOL add)
     return key;
 }
 
-static MVDM_SHADOW_OVERLAY_VALUE *overlay_value(MVDM_SHADOW_OVERLAY_KEY *key,
+static MVDM_SHADOW_VALUE *overlay_value(MVDM_SHADOW_OVERLAY_KEY *key,
     LPCSTR name, BOOL add)
 {
-    MVDM_SHADOW_OVERLAY_VALUE *value;
-    for (value=key ? key->values : NULL; value; value=value->next)
-        if (!_stricmp(value->name,name ? name : "")) return value;
-    if (!add || !key) return NULL;
-    value=(MVDM_SHADOW_OVERLAY_VALUE *)calloc(1,sizeof(*value));
+    MVDM_SHADOW_VALUE *value;
+    if (!key) return NULL;
+    if (!name) name="";
+    value=named_value(key->values,name);
+    if (value || !add) return value;
+    value=(MVDM_SHADOW_VALUE *)calloc(1,sizeof(*value));
     if (!value) return NULL;
-    value->name=_strdup(name ? name : "");
+    value->name=_strdup(name);
     if (!value->name) { free(value); return NULL; }
     value->next=key->values; key->values=value;
     return value;
@@ -895,7 +753,7 @@ static LONG shadow_load_overlay_footer(VOID)
                 *decoded_data;
             DWORD part, section_bytes, name_bytes, data_bytes, type, data_characters;
             MVDM_SHADOW_OVERLAY_KEY *key;
-            MVDM_SHADOW_OVERLAY_VALUE *value;
+            MVDM_SHADOW_VALUE *value;
             for (part=0; part<5u; ++part) {
                 fields[part]=cursor;
                 cursor=(char *)memchr(cursor,':',(size_t)(line+length-cursor));
@@ -939,7 +797,7 @@ static BOOL shadow_build_persisted(char **output, DWORD *size)
         image.contents[image.base_size-1u]!='\n') total+=2u;
     total+=sizeof(shadow_overlay_header)-1u;
     for (key=image.keys; key; key=key->next) {
-        MVDM_SHADOW_OVERLAY_VALUE *value;
+        MVDM_SHADOW_VALUE *value;
         total+=6u+hex_length((DWORD)lstrlenA(key->section))+2u;
         for (value=key->values; value; value=value->next)
             total+=3u+1u+1u+8u+1u+hex_length((DWORD)lstrlenA(key->section))+1u+
@@ -955,7 +813,7 @@ static BOOL shadow_build_persisted(char **output, DWORD *size)
     } else { memcpy(cursor,default_header,sizeof(default_header)-1u); cursor+=sizeof(default_header)-1u; }
     memcpy(cursor,shadow_overlay_header,sizeof(shadow_overlay_header)-1u); cursor+=sizeof(shadow_overlay_header)-1u;
     for (key=image.keys; key; key=key->next) {
-        MVDM_SHADOW_OVERLAY_VALUE *value;
+        MVDM_SHADOW_VALUE *value;
         *cursor++=';'; *cursor++='K'; *cursor++=':'; *cursor++=key->created?'1':'0';
         *cursor++=key->deleted?'1':'0'; *cursor++=':';
         cursor=hex_append(cursor,(const BYTE *)key->section,(DWORD)lstrlenA(key->section));
@@ -1129,25 +987,17 @@ static LONG open_section(HKEY root, LPCSTR subkey, BOOL create, PHKEY result)
     status=section_from_root(root,subkey,section,sizeof(section));
     if (status!=ERROR_SUCCESS) return status;
     if (!section_admitted(section)) return ERROR_FILE_NOT_FOUND;
-    if (admitted_host_section(section)) {
-        MVDM_SHADOW_KEY probe;
-        memset(&probe,0,sizeof(probe)); lstrcpyA(probe.section,section);
-        host_exists=snapshot_host_values(&probe)==ERROR_SUCCESS;
-        free_host_values(probe.host_values);
-    }
-    if (!section_visible(section) && !host_exists) {
-        if (!create) return ERROR_FILE_NOT_FOUND;
-        overlay=overlay_key(section,TRUE);
-        if (!overlay) return ERROR_NOT_ENOUGH_MEMORY;
-        overlay->created=TRUE; overlay->deleted=FALSE;
-    }
     key=(MVDM_SHADOW_KEY *)calloc(1,sizeof(*key));
     if (!key) return ERROR_NOT_ENOUGH_MEMORY;
     lstrcpyA(key->section,section);
-    if (!_stricmp(section,"HKEY_LOCAL_MACHINE\\" MVDM_SERIALCOMM_SUBKEY)) {
-        key->source=MVDM_SHADOW_KEY_SERIALCOMM; key->serial_ports=serial_port_mask();
-    } else if (admitted_host_section(section)) {
-        (void)snapshot_host_values(key);
+    /* Probe and use one immutable snapshot. Only the overlay can be created. */
+    if (admitted_host_section(section))
+        host_exists=snapshot_host_values(key)==ERROR_SUCCESS;
+    if (!host_exists && !section_visible(section)) {
+        if (!create) { free(key); return ERROR_FILE_NOT_FOUND; }
+        overlay=overlay_key(section,TRUE);
+        if (!overlay) { free(key); return ERROR_NOT_ENOUGH_MEMORY; }
+        overlay->created=TRUE; overlay->deleted=FALSE;
     }
     register_key(key); *result=(HKEY)key;
     return ERROR_SUCCESS;
@@ -1184,14 +1034,28 @@ static LONG WINAPI ntvdm_shadow_reg_open_key_ex_locked(HKEY root, LPCSTR subkey,
     return open_section(root,subkey,FALSE,result);
 }
 
+static LONG write_overlay_value(const MVDM_SHADOW_KEY *key, LPCSTR name, DWORD type,
+    const BYTE *data, DWORD size)
+{
+    MVDM_SHADOW_OVERLAY_KEY *overlay=overlay_key(key->section,TRUE);
+    MVDM_SHADOW_VALUE *value=overlay_value(overlay,name,TRUE);
+    BYTE *copy;
+    if (!value) return ERROR_NOT_ENOUGH_MEMORY;
+    copy=size ? (BYTE *)malloc(size) : NULL;
+    if (size && !copy) return ERROR_NOT_ENOUGH_MEMORY;
+    if (size) memcpy(copy,data,size);
+    free(value->data);
+    value->data=copy; value->data_size=size; value->type=type;
+    value->deleted=FALSE; overlay->created=TRUE; overlay->deleted=FALSE;
+    return ERROR_SUCCESS;
+}
+
 static LONG WINAPI ntvdm_shadow_reg_set_value_locked(HKEY handle, LPCSTR subkey, DWORD type,
     LPCSTR data, DWORD data_size)
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
-    MVDM_SHADOW_OVERLAY_KEY *overlay;
-    MVDM_SHADOW_OVERLAY_VALUE *value;
     HKEY child;
-    LONG status;
+    LONG status,close_status;
     shadow_image prior;
     if ((!key && handle!=HKEY_CLASSES_ROOT) || type!=REG_SZ || !data) return ERROR_INVALID_PARAMETER;
     /* Legacy RegSetValue ignores cbData and stores the terminated string. */
@@ -1200,15 +1064,9 @@ static LONG WINAPI ntvdm_shadow_reg_set_value_locked(HKEY handle, LPCSTR subkey,
     if (status!=ERROR_SUCCESS) return status;
     status=open_section(handle,subkey,TRUE,&child);
     if (status!=ERROR_SUCCESS) return shadow_finish_mutation(prior,status);
-    key=validate_key(child);
-    overlay=overlay_key(key->section,TRUE);
-    value=overlay_value(overlay,"",TRUE);
-    if (!overlay || !value) { ntvdm_shadow_reg_close_key(child); return shadow_finish_mutation(prior,ERROR_NOT_ENOUGH_MEMORY); }
-    free(value->data); value->data=(BYTE *)malloc(data_size);
-    if (!value->data) { value->data_size=0; ntvdm_shadow_reg_close_key(child); return shadow_finish_mutation(prior,ERROR_NOT_ENOUGH_MEMORY); }
-    memcpy(value->data,data,data_size); value->data_size=data_size; value->type=type;
-    value->deleted=FALSE; overlay->created=TRUE; overlay->deleted=FALSE;
-    status=ntvdm_shadow_reg_close_key(child);
+    status=write_overlay_value(validate_key(child),"",type,(const BYTE *)data,data_size);
+    close_status=ntvdm_shadow_reg_close_key(child);
+    if (!status) status=close_status;
     return shadow_finish_mutation(prior,status);
 }
 
@@ -1216,24 +1074,14 @@ static LONG WINAPI ntvdm_shadow_reg_set_value_ex_locked(HKEY handle, LPCSTR name
     DWORD type, const BYTE *data, DWORD data_size)
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
-    MVDM_SHADOW_OVERLAY_KEY *overlay;
-    MVDM_SHADOW_OVERLAY_VALUE *value;
-    BYTE *copy;
     (void)reserved;
     shadow_image prior;
     LONG status;
     if (!key || (!data && data_size)) return ERROR_INVALID_PARAMETER;
     status=shadow_begin_mutation(&prior);
     if (status!=ERROR_SUCCESS) return status;
-    overlay=overlay_key(key->section,TRUE);
-    value=overlay_value(overlay,name ? name : "",TRUE);
-    if (!overlay || !value) return shadow_finish_mutation(prior,ERROR_NOT_ENOUGH_MEMORY);
-    copy=data_size ? (BYTE *)malloc(data_size) : NULL;
-    if (data_size && !copy) return shadow_finish_mutation(prior,ERROR_NOT_ENOUGH_MEMORY);
-    if (data_size) memcpy(copy,data,data_size);
-    free(value->data); value->data=copy; value->data_size=data_size; value->type=type;
-    value->deleted=FALSE; overlay->created=TRUE; overlay->deleted=FALSE;
-    return shadow_finish_mutation(prior,ERROR_SUCCESS);
+    status=write_overlay_value(key,name,type,data,data_size);
+    return shadow_finish_mutation(prior,status);
 }
 
 static LONG WINAPI ntvdm_shadow_reg_query_value_locked(HKEY handle, LPCSTR subkey, LPSTR data,
@@ -1253,20 +1101,33 @@ static LONG WINAPI ntvdm_shadow_reg_query_value_ex_locked(HKEY handle, LPCSTR va
     LPDWORD reserved, LPDWORD type, LPBYTE data, LPDWORD data_size)
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
-    MVDM_SHADOW_OVERLAY_VALUE *entry;
+    const MVDM_SHADOW_VALUE *entry;
+    const char *raw,*end;
+    DWORD kind,length;
+    BYTE *decoded;
+    LONG status;
+    (void)reserved;
     if (!key) return ERROR_INVALID_HANDLE;
     entry=overlay_value(overlay_key(key->section,FALSE),value,FALSE);
-    if (!entry)
-        return ntvdm_shadow_reg_query_value_ex_readonly(handle,value,reserved,type,data,data_size);
-    if (entry->deleted) return ERROR_FILE_NOT_FOUND;
-    if (type) *type=entry->type;
-    if (!data || !data_size || *data_size<entry->data_size) {
-        if (data_size) *data_size=entry->data_size;
-        return ERROR_MORE_DATA;
+    if (entry) return entry->deleted ? ERROR_FILE_NOT_FOUND :
+        read_value(entry->type,entry->data,entry->data_size,type,data,data_size);
+    if (data_size && find_value(key,value,&raw,&end)) {
+        status=decode_value(raw,end,&kind,&decoded,&length);
+        if (status!=ERROR_SUCCESS) { shadow_trace("QUERY_MALFORMED"); return status; }
+        status=read_value(kind,decoded,length,type,data,data_size);
+        free(decoded);
+        if (!status) shadow_trace("QUERY_OK");
+        return status;
     }
-    if (entry->data_size) memcpy(data,entry->data,entry->data_size);
-    *data_size=entry->data_size;
-    return ERROR_SUCCESS;
+    entry=named_value(key->host_values,value);
+    if (!data_size || !entry) {
+        shadow_trace("QUERY_ABSENT");
+        if (value || data_size) shadow_trace_section("QUERY_ABSENT_SECTION",key->section);
+        return ERROR_FILE_NOT_FOUND;
+    }
+    status=read_value(entry->type,entry->data,entry->data_size,type,data,data_size);
+    if (!status) shadow_trace("QUERY_HOST_OK");
+    return status;
 }
 
 static LONG WINAPI ntvdm_shadow_reg_delete_key_locked(HKEY handle, LPCSTR subkey)
@@ -1291,60 +1152,61 @@ static LONG WINAPI ntvdm_shadow_reg_delete_key_locked(HKEY handle, LPCSTR subkey
     overlay->deleted=TRUE; return shadow_finish_mutation(prior,ERROR_SUCCESS);
 }
 
+/* A section can name a descendant. Return its immediate child only once,
+ * in baseline-first order, before considering newly created overlay keys. */
+static BOOL baseline_child(LPCSTR parent, const char *line, char *section,
+    LPCSTR *child, DWORD *length)
+{
+    size_t n;
+    if (line[0]!='[') return FALSE;
+    n=(size_t)(line_end(line)-line);
+    if (n<=2 || n-2>=sizeof(((MVDM_SHADOW_KEY *)0)->section)) return FALSE;
+    memcpy(section,line+1,n-2);
+    section[n-2]=0;
+    return section_is_child(parent,section,child,length);
+}
+
+static BOOL earlier_child(LPCSTR parent, LPCSTR child, DWORD length,
+    const char *limit, const MVDM_SHADOW_OVERLAY_KEY *stop)
+{
+    char section[512];
+    const char *line,*old;
+    DWORD n;
+    for (line=image.contents; line && line<limit; line=next_line(line))
+        if (baseline_child(parent,line,section,&old,&n) && n==length &&
+            !_strnicmp(old,child,n)) return TRUE;
+    if (stop) {
+        const MVDM_SHADOW_OVERLAY_KEY *key;
+        for (key=image.keys; key!=stop; key=key->next)
+            if (!key->deleted && section_is_child(parent,key->section,&old,&n) &&
+                n==length && !_strnicmp(old,child,n)) return TRUE;
+    }
+    return FALSE;
+}
+
 static LONG WINAPI ntvdm_shadow_reg_enum_key_locked(HKEY handle, DWORD index, LPSTR name,
     DWORD name_size)
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
-    /* Original embedding enumeration uses the predefined classes root. */
-    LPCSTR parent_section=key ? key->section :
+    LPCSTR parent=key ? key->section :
         (handle==HKEY_CLASSES_ROOT && shadow_initialized ? "HKEY_CLASSES_ROOT" : NULL);
-    const char *line; MVDM_SHADOW_OVERLAY_KEY *overlay; DWORD current=0;
-    if (!parent_section || !name || !name_size) return ERROR_INVALID_HANDLE;
-    for (line=image.contents; line && line<image.contents+image.size; line=next_line(line)) {
-        const char *child; DWORD length; const char *end=line_end(line);
-        if (line[0]!='[' || end<=line+2) continue;
-        { char section[512]; DWORD section_length=(DWORD)(end-line-2);
-          if (section_length>=sizeof(section)) continue;
-          memcpy(section,line+1,section_length); section[section_length]=0;
-          const char *prior;
-          BOOL duplicate=FALSE;
-          if (!section_is_child(parent_section,section,&child,&length) || !section_visible(section)) continue;
-          for (prior=image.contents; prior<line; prior=next_line(prior)) {
-              const char *old_child; DWORD old_length; const char *prior_end=line_end(prior);
-              if (prior[0]=='[' && prior_end>prior+2) { char old[512]; DWORD n=(DWORD)(prior_end-prior-2);
-                  if (n<sizeof(old)) { memcpy(old,prior+1,n); old[n]=0;
-                      if (section_is_child(parent_section,old,&old_child,&old_length) &&
-                          old_length==length && !_strnicmp(old_child,child,length)) { duplicate=TRUE; break; }
-                  }
-              }
-          }
-          if (duplicate) continue;
-          if (current++==index) { if (length+1u>name_size) return ERROR_MORE_DATA; memcpy(name,child,length); name[length]=0; return ERROR_SUCCESS; }
-        }
-    }
-    for (overlay=image.keys; overlay; overlay=overlay->next) {
-        const char *child; DWORD length; DWORD prior=0; const char *scan;
-        if (overlay->deleted || !section_is_child(parent_section,overlay->section,&child,&length)) continue;
-        for (scan=image.contents; scan && scan<image.contents+image.size; scan=next_line(scan)) {
-            const char *old_child; DWORD old_length; const char *end=line_end(scan);
-            if (scan[0]=='[' && end>scan+2) { char old[512]; DWORD n=(DWORD)(end-scan-2);
-                if (n<sizeof(old)) { memcpy(old,scan+1,n); old[n]=0;
-                    if (section_is_child(parent_section,old,&old_child,&old_length) && old_length==length && !_strnicmp(old_child,child,length)) { prior=1; break; } }
-            }
-        }
-        if (!prior) {
-            MVDM_SHADOW_OVERLAY_KEY *earlier;
-            for (earlier=image.keys; earlier!=overlay; earlier=earlier->next) {
-                const char *old_child; DWORD old_length;
-                if (!earlier->deleted && section_is_child(parent_section,earlier->section,
-                    &old_child,&old_length) && old_length==length &&
-                    !_strnicmp(old_child,child,length)) { prior=1; break; }
-            }
-        }
-        if (prior) continue;
-        if (current++==index) { if (length+1u>name_size) return ERROR_MORE_DATA; memcpy(name,child,length); name[length]=0; return ERROR_SUCCESS; }
-    }
+    const char *line,*child;
+    MVDM_SHADOW_OVERLAY_KEY *overlay;
+    char section[512];
+    DWORD length;
+    if (!parent || !name || !name_size) return ERROR_INVALID_HANDLE;
+    for (line=image.contents; line && line<image.contents+image.size; line=next_line(line))
+        if (baseline_child(parent,line,section,&child,&length) && section_visible(section) &&
+            !earlier_child(parent,child,length,line,NULL) && index--==0) goto found;
+    for (overlay=image.keys; overlay; overlay=overlay->next)
+        if (!overlay->deleted && section_is_child(parent,overlay->section,&child,&length) &&
+            !earlier_child(parent,child,length,line,overlay) && index--==0) goto found;
     return ERROR_NO_MORE_ITEMS;
+found:
+    if (length>=name_size) return ERROR_MORE_DATA;
+    memcpy(name,child,length);
+    name[length]=0;
+    return ERROR_SUCCESS;
 }
 
 static LONG WINAPI ntvdm_shadow_reg_query_info_key_locked(HKEY handle, LPTSTR class_name,
@@ -1410,7 +1272,7 @@ static LONG WINAPI ntvdm_shadow_reg_enum_value_locked(HKEY handle, DWORD index, 
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
     MVDM_SHADOW_OVERLAY_KEY *overlay;
-    MVDM_SHADOW_OVERLAY_VALUE *value;
+    MVDM_SHADOW_VALUE *value;
     MVDM_SHADOW_VALUE *host;
     const char *line,*raw,*end;
     LONG status;
@@ -1418,17 +1280,6 @@ static LONG WINAPI ntvdm_shadow_reg_enum_value_locked(HKEY handle, DWORD index, 
     (void)reserved;
     if (!key || !value_name_size) return ERROR_INVALID_HANDLE;
     overlay=overlay_key(key->section,FALSE);
-    if (!overlay && key->source==MVDM_SHADOW_KEY_SERIALCOMM) {
-        char port[5];
-        DWORD length, number=serial_port_at(key->serial_ports,index);
-        if (!number) return ERROR_NO_MORE_ITEMS;
-        wsprintfA(port,"COM%lu",number);
-        length=lstrlenA(port);
-        status=emit_value(port,length,REG_SZ,(BYTE *)port,length+1,
-            value_name,value_name_size,type,data,data_size);
-        if (!status) shadow_trace("SERIAL_ENUM_OK");
-        return status;
-    }
     /* Keep baseline order. Replacements occupy the original position,
      * tombstones remove it, and overlay-only values follow host values. */
     for (line=find_section(key->section); line && line<image.contents+image.size &&
@@ -1470,7 +1321,7 @@ static LONG WINAPI ntvdm_shadow_reg_enum_value_locked(HKEY handle, DWORD index, 
         return status;
     }
     for (value=overlay ? overlay->values : NULL; value; value=value->next) {
-        if (value->deleted || find_value(key,value->name,&raw,&end) || host_value(key,value->name)) continue;
+        if (value->deleted || find_value(key,value->name,&raw,&end) || named_value(key->host_values,value->name)) continue;
         if (index--==0) goto emit_overlay;
     }
     return ERROR_NO_MORE_ITEMS;

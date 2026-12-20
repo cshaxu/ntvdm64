@@ -625,8 +625,6 @@ DWORD OpenNtBaseServiceStartVdmWorker(OPENNT_BASE_CONNECTION *connection,DWORD p
     HANDLE *worker,HANDLE *parent,DWORD *receipt)
 {
     WCHAR image[MAX_PATH];CHAR ansi[MAX_PATH],kernel[MAX_PATH];
-    OPENNT_BASE_VDM_CONFIG config;
-    const OPENNT_BASE_VDM_CONFIG *previous;
     UNICODE_STRING command={0};ULONG size=0;
     STARTUPINFOW startup={sizeof(startup)};
     service_vdm_admission admission={0};uint64_t reservation=0;
@@ -656,13 +654,8 @@ DWORD OpenNtBaseServiceStartVdmWorker(OPENNT_BASE_CONNECTION *connection,DWORD p
     if(!error)error=compat_product_path_a(L"system32\\ntvdm.exe",ansi,sizeof(ansi));
     if(!error)error=compat_product_path_a(L"system32\\krnl386",kernel,sizeof(kernel));
     if(error)goto done;
-    if(!OpenNtBaseInitializeVdmConfig(&config,ansi,kernel))
-        {error=ERROR_BAD_PATHNAME;goto done;}
-    previous=OpenNtBaseBindVdmConfig(&config);
-    if(!BaseGetVdmConfigInfo(image,connection->task,
-        admission.binary,&command,&size))error=GetLastError();
-    (void)OpenNtBaseBindVdmConfig(previous);
-    if(error)goto done;
+    if(!BaseGetVdmConfigInfo(ansi,kernel,connection->task,
+        admission.binary,&command,&size)){error=GetLastError();goto done;}
     if(show!=SW_SHOWDEFAULT) {
         startup.dwFlags=STARTF_USESHOWWINDOW;
         startup.wShowWindow=(WORD)show;

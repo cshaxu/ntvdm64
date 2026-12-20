@@ -56,7 +56,6 @@ Revision History:
 
 
 BOOL fIsFirstVDM = TRUE;
-PFNNOTIFYPROCESSCREATE UserNotifyProcessCreate = NULL;
 PCONSOLERECORD DOSHead = NULL;      // Head Of DOS tasks with a valid Console
 PBATRECORD     BatRecordHead = NULL;
 
@@ -105,39 +104,8 @@ RtlEnterCriticalSection(&BaseSrvWOWCriticalSection)
 #define LEAVE_WOW_CRITICAL() \
 RtlLeaveCriticalSection(&BaseSrvWOWCriticalSection)
 
-
-/////////////////////////////////////////////////////////////////////////////////////////
-//
-// Dynamic linking to system and import api stuff
-//
-//
-
-
-typedef BOOL (WINAPI *POSTMESSAGEPROC)(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam);
-POSTMESSAGEPROC BaseSrvPostMessageA;
-
-typedef BOOL (WINAPI *GETWINDOWTHREADPROCESSIDPROC)(HWND hWnd, LPDWORD lpdwProcessId);
-GETWINDOWTHREADPROCESSIDPROC BaseSrvGetWindowThreadProcessId;
-
-typedef NTSTATUS (*USERTESTTOKENFORINTERACTIVE)(HANDLE Token, PLUID pluidCaller);
-USERTESTTOKENFORINTERACTIVE UserTestTokenForInteractive = NULL;
-
 typedef NTSTATUS (NTAPI *USERRESOLVEDESKTOPFORWOW)(PUNICODE_STRING);
 USERRESOLVEDESKTOPFORWOW BaseSrvUserResolveDesktopForWow = NULL;
-
-
-typedef struct tagBaseSrvApiImportRecord {
-   PCHAR  pszProcedureName;
-   PVOID  *ppProcAddress;
-}  BASESRVAPIIMPORTRECORD, *PBASESRVAPIIMPORTRECORD;
-
-typedef struct tagBaseSrvModuleImportRecord {
-   PWCHAR pwszModuleName;
-   PBASESRVAPIIMPORTRECORD pApiImportRecord;
-   UINT nApiImportRecordCount;
-   HANDLE ModuleHandle;
-}  BASESRVMODULEIMPORTRECORD, *PBASESRVMODULEIMPORTRECORD;
-
 
 // prototypes
 
@@ -185,132 +153,6 @@ PWOWRECORD
 BaseSrvAllocateWOWRecord(
    PSHAREDWOWRECORDHEAD pSharedWowRecordHead
    );
-
-
-
-//////////////////////////////////////////////////////////////////////////////////////////////////
-//
-// Api import definitions
-//
-//
-
-
-WCHAR wszUser32ModName[] = L"user32";
-WCHAR wszWinSrvModName[] = L"winsrv";
-
-BASESRVAPIIMPORTRECORD rgUser32ApiImport[] = {
-     { "PostMessageA",                  (PVOID*)&BaseSrvPostMessageA }
-   , { "GetWindowThreadProcessId",      (PVOID*)&BaseSrvGetWindowThreadProcessId }
-   , { "ResolveDesktopForWOW",          (PVOID*)&BaseSrvUserResolveDesktopForWow }
-};
-
-BASESRVAPIIMPORTRECORD rgWinsrvApiImport[] = {
-     { "_UserTestTokenForInteractive",  (PVOID*)&UserTestTokenForInteractive }
-};
-
-
-BASESRVMODULEIMPORTRECORD rgBaseSrvModuleImport[] = {
-   { wszUser32ModName, rgUser32ApiImport, sizeof(rgUser32ApiImport) / sizeof(rgUser32ApiImport[0]), NULL },
-   { wszWinSrvModName, rgWinsrvApiImport, sizeof(rgWinsrvApiImport) / sizeof(rgWinsrvApiImport[0]), NULL }
-};
-
-
-// import all the necessary apis at once
-// This procedure should execute just once and then the appropriate components just
-// hang around
-// call this with
-// Status = BaseSrvImportApis(rgBaseSrvModuleImport,
-//                            sizeof(rgBaseSrvModuleImport)/sizeof(rgBaseSrvModuleImport[0]))
-//
-
-NTSTATUS
-BaseSrvImportApis(
-   PBASESRVMODULEIMPORTRECORD pModuleImport,
-   UINT nModules
-   )
-{
-   NTSTATUS Status;
-   UINT uModule, uProcedure;
-   PBASESRVAPIIMPORTRECORD pApiImport;
-   STRING ProcedureName; // procedure name or module name
-   UNICODE_STRING ModuleName;
-   HANDLE ModuleHandle;
-
-
-   for (uModule = 0; uModule < nModules; ++uModule, ++pModuleImport) {
-
-      // see if we can load this particular dll
-      RtlInitUnicodeString(&ModuleName, pModuleImport->pwszModuleName);
-      Status = LdrLoadDll(NULL,
-                          NULL,
-                          &ModuleName,         // module name string
-                          &ModuleHandle);
-
-      if (!NT_SUCCESS(Status)) {
-
-         // we may have linked to a few dlls at this point - we have to unlink from all of those
-         // by unloading the dll which is really a useless exersise.
-         // so just abandon and return -- BUGBUG - cleanup later
-         KdPrint(("BaseSrvImportApis: Failed to load %ls\n",
-                  pModuleImport->pwszModuleName));
-         goto ErrorCleanup;
-      }
-
-      pModuleImport->ModuleHandle = ModuleHandle;
-
-      pApiImport = pModuleImport->pApiImportRecord;
-
-      for (uProcedure = 0, pApiImport = pModuleImport->pApiImportRecord;
-           uProcedure < pModuleImport->nApiImportRecordCount;
-           ++uProcedure, ++pApiImport) {
-
-         RtlInitString(&ProcedureName, pApiImport->pszProcedureName);
-         Status = LdrGetProcedureAddress(ModuleHandle,
-                                         &ProcedureName,      // procedure name string
-                                         0,
-                                         pApiImport->ppProcAddress);
-
-         if (!NT_SUCCESS(Status)) {
-            // we have failed to get this procedure - something is wrong
-            // perform a cleanup
-            KdPrint(("BaseSrvImportApis: Failed to link %s from %ls\n",
-                     pApiImport->pszProcedureName,
-                     pModuleImport->pwszModuleName));
-            goto ErrorCleanup;
-         }
-      }
-   }
-
-
-
-   return (STATUS_SUCCESS);
-
-ErrorCleanup:
-
-      // here we engage into a messy cleanup procedure by returning things back to the way
-      // they were before we have started
-
-   for (; uModule > 0; --uModule, --pModuleImport) {
-
-      // reset all the apis
-      for (uProcedure = 0, pApiImport = pModuleImport->pApiImportRecord;
-           uProcedure < pModuleImport->nApiImportRecordCount;
-           ++uProcedure, ++pApiImport) {
-
-         *pApiImport->ppProcAddress = NULL;
-
-      }
-
-      if (NULL != pModuleImport->ModuleHandle) {
-         LdrUnloadDll(pModuleImport->ModuleHandle);
-         pModuleImport->ModuleHandle = NULL;
-      }
-   }
-
-   return (Status);
-
-}
-
 
 //////////////////////////////////////////////////////////////////////////////
 //
@@ -1305,28 +1147,12 @@ BaseSrvRegisterWowExec(
     )
 {
     PBASE_REGISTER_WOWEXEC_MSG b = (PBASE_REGISTER_WOWEXEC_MSG)&m->u.ApiMessageData;
-    UNICODE_STRING ModuleNameString_U;
-    PVOID ModuleHandle;
-    STRING ProcedureNameString;
     NTSTATUS Status;
     PCSR_PROCESS Process;
     PSHAREDWOWRECORD pSharedWow;
 
     Status = ENTER_WOW_CRITICAL();
     ASSERT( NT_SUCCESS( Status ) );
-
-    //
-    // Do a run-time link to PostMessageA and GetWindowThreadProcessId
-    // which we'll use to post messages to WowExec.
-    //
-
-    if (NULL == BaseSrvPostMessageA) {
-       // this is an impossible event as all the imports are inited at once
-       KdPrint(("BaseSrvRegisterWowExec: Api PostMessage is not available to BaseSrv\n"));
-       ASSERT(FALSE);
-       Status = STATUS_INVALID_PARAMETER;
-       goto Cleanup;
-    }
 
     Status = BaseSrvFindSharedWowRecordByConsoleHandle(&gWowHead,
                                                        b->ConsoleHandle,
@@ -1363,7 +1189,7 @@ BaseSrvRegisterWowExec(
     pSharedWow->hwndWowExec = b->hwndWowExec;
 
     // rettrieve thread and process id of the calling process
-    pSharedWow->dwWowExecThreadId = BaseSrvGetWindowThreadProcessId(
+    pSharedWow->dwWowExecThreadId = GetWindowThreadProcessId(
                                           pSharedWow->hwndWowExec,
                                           &pSharedWow->dwWowExecProcessId);
     //
@@ -1562,18 +1388,6 @@ BaseSrvFindSharedWow(
    BOOLEAN fRevertToSelf;
    NTSTATUS Status;
 
-   // the first time out, we have not dyna-linked NtUserResolveDesktopForWow, so
-   // as an optimization, check to see if the list of shared wows is empty
-   // see if we need to dyna-link
-   if (NULL == BaseSrvUserResolveDesktopForWow) {
-      Status = BaseSrvImportApis(rgBaseSrvModuleImport,
-                                 sizeof(rgBaseSrvModuleImport)/sizeof(rgBaseSrvModuleImport[0]));
-      if (!NT_SUCCESS(Status)) {
-         KdPrint(("BaseSrvFindSharedWow: Failed to dyna-link apis\n"));
-         return Status;
-      }
-   }
-
    if (b->DesktopLen == 0) {
       return STATUS_INVALID_PARAMETER;
    }
@@ -1766,15 +1580,6 @@ BaseSrvCheckWOW( //////////////////////////////////// NEW IMP
 
          BaseSrvAddWOWRecord (pSharedWow, pWOWRecord);
 
-         // let User know we have been started
-
-         if (NULL != UserNotifyProcessCreate) {
-            (*UserNotifyProcessCreate)(pWOWRecord->iTask,
-                                       (DWORD)((ULONG_PTR)CSR_SERVER_QUERYCLIENTTHREAD()->ClientId.UniqueThread),
-                                       (DWORD)((ULONG_PTR)TargetHandle),
-                                       0x04);
-         }
-
          // see if the wowexec window exists and is valid
 
          if (NULL != pSharedWow->hwndWowExec) {
@@ -1786,7 +1591,7 @@ BaseSrvCheckWOW( //////////////////////////////////// NEW IMP
 
             // BUGBUG -- debug code here -- not really needed
 
-            dwThreadId = BaseSrvGetWindowThreadProcessId(pSharedWow->hwndWowExec,
+            dwThreadId = GetWindowThreadProcessId(pSharedWow->hwndWowExec,
                                                          &dwProcessId);
 
             if (dwThreadId) {
@@ -1813,7 +1618,7 @@ BaseSrvCheckWOW( //////////////////////////////////// NEW IMP
                  */
 
 
-                BaseSrvPostMessageA((HWND)pSharedWow->hwndWowExec,
+                PostMessageA((HWND)pSharedWow->hwndWowExec,
                                     WM_WOWEXECSTARTAPP,
                                     0,
                                     0);
@@ -1896,17 +1701,6 @@ BaseSrvCheckWOW( //////////////////////////////////// NEW IMP
        // store the Authentication Id of the client which identifies who
        // is allowed to run wow apps in the default ntvdm-wow process.
        //
-
-       //
-       // if needed, do a run-time link to UserTestTokenForInteractive,
-       // which is used to verify the client luid.
-       //
-
-       // this dynalink is performed automatically using our all-out api
-       // see above for dynalink source
-
-       ASSERT (NULL != UserTestTokenForInteractive);
-
 
        ASSERT (NULL != DesktopName.Buffer); // yes, it should be valid
 
@@ -2064,7 +1858,7 @@ OkToRunInSharedWOW(
     // currently logged on interactive user.
     //
 
-    Status = (*UserTestTokenForInteractive)(Token, pAuthenticationId);
+    Status = _UserTestTokenForInteractive(Token, pAuthenticationId);
 
     if (!NT_SUCCESS(Status)) {
         if (IsClientSystem(Token)) {
@@ -2086,7 +1880,7 @@ OkToRunInSharedWOW(
                 CsrRevertToSelf();
 
                 if (NT_SUCCESS(Status)) {
-                    Status = (*UserTestTokenForInteractive)(ImpersonationToken,
+                    Status = _UserTestTokenForInteractive(ImpersonationToken,
                                                             pAuthenticationId);
                     NtClose(ImpersonationToken);
                 } else {
@@ -2512,12 +2306,6 @@ BaseSrvUpdateWOWEntry(          // BUGBUG -- fixme
                 pWOWRecord->hWaitForParent = Handle;
                 pWOWRecord->hWaitForParentServer = TargetHandle;
                 b->WaitObjectForParent = TargetHandle;
-                if (UserNotifyProcessCreate != NULL) {
-                    (*UserNotifyProcessCreate)(pWOWRecord->iTask,
-                                (DWORD)((ULONG_PTR)CSR_SERVER_QUERYCLIENTTHREAD()->ClientId.UniqueThread),
-                                (DWORD)((ULONG_PTR)TargetHandle),
-                                 0x04);
-                    }                
                 }
             break;
 
