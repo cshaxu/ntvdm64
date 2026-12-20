@@ -15,7 +15,7 @@
 | Objective | Audit A-F ownership on the production path. |
 | Non-goals | No replacement deployment, ABI change or C2 growth. |
 | Reference Baseline | S11 P4 0144792a0, 55699 lines. [S12 measured subset](../etc/evidence/t510-s12.md). |
-| Files And ABI Surface | A-F and fixtures. Parallel B+C1 research only. |
+| Files And ABI Surface | A-F and fixtures. Three groups research one shared B+C1 candidate in isolation. |
 | Applicable Rules | Native first, XP semantics, layered delivery. |
 | Verification | Large B passed. F dispatch Medium RPC and nesting. |
 | Expected Markers | Atomic commit, guest ACK and cancellation. |

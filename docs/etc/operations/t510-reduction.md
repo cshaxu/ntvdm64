@@ -33,8 +33,12 @@ surface preparation and repaint in NTCON. Review VM channel dispatch,
 guest acknowledgement, cancellation and lifetime. Keep the existing
 thread and process boundaries and justify each changed dependency.
 Verify real consumers, per-component costs and Large before closure.
-Preserve P4 as the size denominator. Resume the empty build only after
-the production boundary has passed.
+Preserve P4 as the size denominator. During S12 the owner authorized
+parallel research on one shared empty build. The launcher, guest and
+WOW groups contribute to the same implementation and ABI. Use separate
+object directories per architecture, count the shared source once and
+check cross-group consumers together. Keep production delivery on the
+working B+C1 until the replacement qualifies. S13 remains paused.
 
 ## First-principles reconstruction after S11 P4
 
