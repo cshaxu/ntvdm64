@@ -1,6 +1,7 @@
 /* Real DSP command/DMA/completion code; external sinks are deterministic. */
 #include <stdio.h>
 #include <windows.h>
+#include "compat/include/sb_pcm.h"
 #include <insignia.h>
 #include <host_def.h>
 #include <xt.h>
@@ -35,7 +36,7 @@ static MMRESULT WINAPI observe_wave_volume(HWAVEOUT device, DWORD volume)
 static DMA_ADAPT dma;
 static SHORT output[65536];
 extern void SbGetDMAPosition(void);
-extern ULONG DspNumberDmaQueries;
+extern ULONG DspNumberDmaQueries, DspVirtualInc, DspVirtualIncx;
 extern BOOL bExitDMAThread;
 extern ULONG PreviousWaveOutPos;
 static unsigned hold,expected_rate,fail_close;
@@ -228,8 +229,48 @@ static void start(WORD address,int reverse)
     DspWrite(0x40);DspWrite(0xa6);
     DspWrite(0x14);DspWrite(36);DspWrite(0);
 }
+/* Use a two-slot ring to force wrap, backpressure and out-of-order returns. */
+static MMRESULT WINAPI accept_pcm(HWAVEOUT device, LPWAVEHDR header, UINT size)
+{
+    header->dwFlags=WHDR_INQUEUE;
+    return MMSYSERR_NOERROR;
+}
+static MMRESULT WINAPI reject_pcm(HWAVEOUT device, LPWAVEHDR header, UINT size)
+{
+    return MMSYSERR_NOMEM;
+}
+static int pcm_returns(void)
+{
+    sb_pcm_queue q;
+    WAVEHDR headers[2]={0};
+    SHORT data[2][3];
+    BYTE samples[]={0,128,255};
+    ULONG n;
+    headers[0].lpData=(LPSTR)data[0];headers[1].lpData=(LPSTR)data[1];
+    sb_pcm_reset(&q,headers,2);
+    if(sb_pcm_write(&q,NULL,reject_pcm,samples,3,65535,&n)!=MMSYSERR_NOMEM ||
+       n || !sb_pcm_ready(&q,0))return 133;
+    if(sb_pcm_write(&q,NULL,accept_pcm,samples,3,65535,&n) || n!=3 ||
+       data[0][0]!=-32768 || data[0][1] || data[0][2]!=32512)return 134;
+    if(!sb_pcm_ready(&q,3) || sb_pcm_ready(&q,3))return 135;
+    if(sb_pcm_write(&q,NULL,accept_pcm,samples,1,0,&n) || n!=1 || data[1][0])return 136;
+    headers[1].dwFlags=WHDR_DONE;
+    sb_pcm_progress(&q);
+    if(sb_pcm_write(&q,NULL,accept_pcm,samples,2,0,&n) || n || sb_pcm_ready(&q,4))return 137;
+    headers[0].dwFlags=WHDR_DONE;
+    sb_pcm_progress(&q);
+    if(!sb_pcm_ready(&q,0))return 138;
+    if(sb_pcm_write(&q,NULL,accept_pcm,samples,2,0,&n) || n!=2 ||
+       headers[0].dwBufferLength!=4 || sb_pcm_ready(&q,1) || !sb_pcm_ready(&q,2))return 139;
+    sb_pcm_reset(&q,headers,2);
+    if(!sb_pcm_ready(&q,0))return 140;
+    return 0;
+}
+
 int main(void)
 {
+    int pcm_result=pcm_returns();
+    if(pcm_result)return pcm_result;
     session owner;unsigned pg,reverse,k,i,cases=0;
     const WORD starts[]={0x0ff8,0xfff8,7};
     OpenProc=wave_open;
@@ -604,6 +645,29 @@ int main(void)
         TableMunger(0); TableMunger(0);
         if(sas_PR8(0x80000)!=0x20 || sas_PR8(reverse?0x8ffff:0x80001)!=0xc5 ||
            pDcp->current_address[1][0]!=(BYTE)(direction*2))return 64;
+    }
+    /* XP saves the initial step even when late queries slow the live one. */
+    {
+        static const struct {unsigned frames,queries,step;} cases[]={
+            {512,0,32},{1024,1,256},{1025,1025,5},{4096,1,512},{4096,16,256}
+        };
+        for(i=0;i<sizeof(cases)/sizeof(cases[0]);++i) {
+            unsigned frames=cases[i].frames;
+            StopDspTransfer(TRUE);
+            pDcp->current_count[1][0]=0xff;pDcp->current_count[1][1]=0x3f;
+            pDcp->current_address[1][0]=0;pDcp->current_address[1][1]=0x40;
+            pDcp->mode[1].all=0;
+            DspNumberDmaQueries=cases[i].queries;
+            DspWrite(0x40);DspWrite(0xa6);
+            DspWrite(0x14);DspWrite((BYTE)(frames-1));DspWrite((BYTE)((frames-1)>>8));
+            if(!pending || DspNumberDmaQueries || DspVirtualInc!=cases[i].step)return 130;
+            if(DspVirtualIncx!=cases[i].step)return 131;
+            if(frames==4096) {
+                for(k=0;k<frames/cases[i].step;++k)SbGetDMAPosition();
+                if(DspVirtualInc!=2 || DspVirtualIncx!=cases[i].step)return 132;
+            }
+            complete();
+        }
     }
     /* Invalid or masked DMA must not arm the position path. */
     for(i=0;i<3;i++) {

@@ -26,6 +26,7 @@
 #include "sas.h"
 #include "quick_ev.h"
 #include CpuH
+#include "compat/include/sb_pcm.h"
 
 #line 27
 /*****************************************************************************
@@ -142,8 +143,7 @@ DSP_MODE DspMode;
 
 static IU8 DspTransferBuffer[65536];
 static IU32 DspTransferSize, DspTransferQueued;
-static ULONG queuedHeaders, oldestHeader, queuedBytes;
-static BOOL awaitHeader;
+static sb_pcm_queue DspPcm;
 static MMRESULT DspTransferStatus;
 static IBOOL DspSpeakerEnabled = TRUE;
 
@@ -541,7 +541,8 @@ static IU16 DmaDelta(IU8 mode, IU32 count)
 }
 
 VOID AutoInitEoiHook(int IrqLine, int CallCount);
-BOOL WriteBurst(ULONG);
+static void DspSetVirtualIncrement(LONG leftToPlay);
+static void DspQueueWaveBlock(LONG leftToPlay);
 IU16 MixerGetVoiceGain(void);
 static void CALLBACK WaveDone(HWAVEOUT device, UINT message, DWORD_PTR context,
                               DWORD_PTR header, DWORD_PTR reserved)
@@ -550,7 +551,7 @@ static void CALLBACK WaveDone(HWAVEOUT device, UINT message, DWORD_PTR context,
     if (message == WOM_DONE) cpu_interrupt(CPU_SIGIO_EVENT, 0);
 }
 
-static void DspCancelTransfer(void)
+static void DspEndTransfer(void)
 {
     DspTransferSize = DspTransferQueued = 0;
     SbAnswerDMAPosition = bWriteBurstStarted = FALSE;
@@ -558,10 +559,7 @@ static void DspCancelTransfer(void)
 static MMRESULT ClearWave(void)
 {
     MMRESULT rc = HWaveOut ? ResetProc(HWaveOut) : MMSYSERR_NOERROR;
-    if (!rc) {
-        queuedHeaders = queuedBytes = 0;
-        awaitHeader = FALSE;
-    }
+    if (!rc) sb_pcm_reset(&DspPcm, WaveHdrs, DspBufferTotalBursts);
     return rc;
 }
 
@@ -582,7 +580,7 @@ static MMRESULT DspCloseOutput(void)
 void StopDspTransfer(IBOOL reset)
 {
     ExitAutoMode();
-    DspCancelTransfer();
+    DspEndTransfer();
     host_DelayHwInterrupt(SbInterrupt, 0, 0xfffffffful);
     ica_clear_int(ICA_MASTER, SbInterrupt);
     DspTransferStatus = reset ? DspCloseOutput() : ClearWave();
@@ -615,62 +613,48 @@ IU16 DspVoiceGain(void)
     return DspSpeakerEnabled ? MixerGetVoiceGain() : 0;
 }
 
-void DspServiceTransfer(void)
+static void DspCompleteBlock(void)
 {
-    ULONG gain;
-    if (DspTransferStatus || bDspPaused) return;
-    /* Several WOM_DONE events may share one CPU wake. */
-    while (queuedHeaders && (WaveHdrs[oldestHeader].dwFlags & WHDR_DONE)) {
-        awaitHeader = FALSE;
-        queuedBytes -= WaveHdrs[oldestHeader].dwBufferLength;
-        oldestHeader = (oldestHeader + 1) % DspBufferTotalBursts;
-        --queuedHeaders;
-    }
-    if (!DspTransferSize) return;
-    gain = DspVoiceGain();
-    while (DspTransferQueued < DspTransferSize && queuedHeaders < DspBufferTotalBursts) {
-        ULONG i, count = DspTransferSize - DspTransferQueued;
-        SHORT *data;
-        DspNextRead = (DspNextRead + 1) % DspBufferTotalBursts;
-        if (!queuedHeaders) oldestHeader = DspNextRead;
-        data = (SHORT *)WaveHdrs[DspNextRead].lpData;
-        if (count > BurstSize) count = BurstSize;
-        /* Split a short auto block so its first return can wake the CPU. */
-        if (DspMode == Auto && DspTransferSize <= BurstSize && !DspTransferQueued)
-            count = (count + 1) / 2;
-        /* Guest counts are U8 samples. Preserve fractional mixer gain at the sink. */
-        for (i = 0; i < count; ++i)
-            data[i] = (SHORT)(((int)DspTransferBuffer[DspTransferQueued+i] - 128)
-                              * 256 * (int)gain / 65535);
-        if (!WriteBurst(count * sizeof(SHORT))) {
-            DspTransferStatus = MMSYSERR_ERROR;
-            return;
-        }
-        ++queuedHeaders;
-        queuedBytes += count * sizeof(SHORT);
-        DspTransferQueued += count;
-        bWriteBurstStarted = TRUE;
-    }
-    if (DspTransferQueued != DspTransferSize) return;
-    if (queuedHeaders) {
-        /* Reserve three 80 ms intervals for late guest EOI and service.
-         * Single and final blocks must drain. */
-        ULONG lead = WaveFormat.wf.nAvgBytesPerSec * 240 / 1000;
-        if (DspMode != Auto || bExitAuto) return;
-        if (DspTransferSize <= BurstSize)
-            lead = (DspTransferSize / 2) * sizeof(SHORT);
-        /* One refill IRQ per return cycle. EOI alone cannot rearm it. */
-        if (awaitHeader || queuedBytes > lead) return;
-        awaitHeader = TRUE;
-    }
     if (DspMode == Single) bHighSpeedMode = FALSE;
     if (DspMode == Auto && bExitAuto) ExitAutoMode();
     DmaInfo.count = (IU16)(StartingDmaCount - DspTransferSize);
     DmaInfo.addr = StartingDmaAddr + DmaDelta(DmaInfo.mode, DspTransferSize);
     SetDMACountAddr(&DmaInfo);
     if (DmaInfo.count == 0xffff) SetDMAStatus(&DmaInfo, TRUE, TRUE);
-    if (!bDspPaused) GenerateInterrupt(0);
-    DspCancelTransfer();
+    GenerateInterrupt(0);
+    DspEndTransfer();
+}
+
+static void DspArmCompletion(void)
+{
+    ULONG lead = 0;
+    if (DspMode == Auto && !bExitAuto) {
+        /* Reserve three 80 ms service intervals, less for split short blocks. */
+        lead = DspTransferSize <= BurstSize ? DspTransferSize / 2 :
+            WaveFormat.wf.nSamplesPerSec * 240 / 1000;
+    }
+    if (sb_pcm_ready(&DspPcm, lead)) DspCompleteBlock();
+}
+
+void DspServiceTransfer(void)
+{
+    IU16 gain;
+    if (DspTransferStatus || bDspPaused) return;
+    sb_pcm_progress(&DspPcm);
+    if (!DspTransferSize) return;
+    gain = DspVoiceGain();
+    while (DspTransferQueued < DspTransferSize) {
+        ULONG accepted, count = DspTransferSize - DspTransferQueued;
+        if (count > BurstSize) count = BurstSize;
+        if (DspMode == Auto && DspTransferSize <= BurstSize && !DspTransferQueued)
+            count = (count + 1) / 2;
+        DspTransferStatus = sb_pcm_write(&DspPcm, HWaveOut, WriteProc,
+            DspTransferBuffer + DspTransferQueued, count, gain, &accepted);
+        if (!accepted) return;
+        DspTransferQueued += accepted;
+        bWriteBurstStarted = TRUE;
+    }
+    DspArmCompletion();
 }
 
 static void StartDspTransfer(DSP_MODE mode)
@@ -680,7 +664,7 @@ static void StartDspTransfer(DSP_MODE mode)
         return;
     if (!bDspActive) bExitAuto = FALSE;
     if (mode == Single) ExitAutoMode();
-    DspCancelTransfer();
+    DspEndTransfer();
     status = DspPrepareOutput();
     if (status == MMSYSERR_NOERROR && DspMode != Auto) {
         status = ClearWave();
@@ -1551,20 +1535,7 @@ Return Value:
         address += DmaDelta(DmaInfo.mode, 1);
     }
 
-    if (DspNumberDmaQueries == 0) {
-        DspVirtualInc = DspTransferSize >> 4;
-    } else {
-        DspVirtualInc = DspTransferSize / DspNumberDmaQueries;
-        if (DspTransferSize > 0x400) {
-            if (DspVirtualInc < 5) DspVirtualInc = 5;
-            else if (DspVirtualInc > 0x200) DspVirtualInc = 0x200;
-        } else if (DspVirtualInc > DspTransferSize / 4) {
-            DspVirtualInc = DspTransferSize / 4;
-        }
-    }
-
-    dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
-    DspNumberDmaQueries = 0;
+    DspSetVirtualIncrement(DspTransferSize);
     DspServiceTransfer();
 #line 1469
 }
@@ -1623,7 +1594,7 @@ Return Value:
     ULONG position;
 
     /* Halt auto DMA, but play out data already accepted from the guest. */
-    if (DspMode != Auto && HWaveOut && queuedHeaders && !DspTransferStatus)
+    if (DspMode != Auto && HWaveOut && DspPcm.count && !DspTransferStatus)
         DspTransferStatus = PauseProc(HWaveOut);
     bDspPaused = TRUE;
 
@@ -2429,7 +2400,7 @@ Return Value:
 
 {
     ULONG i;
-    ULONG size;
+#line 2373
     LONG leftToPlay;
     USHORT dmaVirtualStart;       // what the app thinks the addr is for this transfer
     ULONG dmaSize;                // the size of the DMA memory-1
@@ -2468,6 +2439,13 @@ Return Value:
         NextWaveOutPos = 0;
     }
 
+    DspSetVirtualIncrement(leftToPlay);
+    DspQueueWaveBlock(leftToPlay);
+}
+
+static void DspSetVirtualIncrement(LONG leftToPlay)
+{
+#line 2411
     //
     // Compute virtual incr between dma queries.  It is based on the number of queries
     // made by app while playing previous SBBlocksize samples.
@@ -2509,6 +2487,13 @@ Return Value:
     dprintf3(("NoQ = %x, Inc = %x\n", DspNumberDmaQueries, DspVirtualInc));
     DspNumberDmaQueries = 0;            // Reset number queries for current block.
 
+
+}
+
+static void DspQueueWaveBlock(LONG leftToPlay)
+{
+    ULONG size;
+#line 2452
     //
     // Now we are ready to queue samples to mm drivers.
     //

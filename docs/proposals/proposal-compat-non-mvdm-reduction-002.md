@@ -41,6 +41,10 @@ The owner authorized S3 P16 to correct WinMM refill and completion in
 the Sound Blaster host mirror, including startup continuity in Full.
 This is a correctness exception with no reduction credit.
 
+The owner reopened S3 for P17-P22, limited to the Sound Blaster
+DSP, its WinMM output boundary and tests. Retain WinMM. Prioritize
+correctness, then XP fidelity and then read-only SoftPC alignment.
+
 ## Owner-approved order
 
 The [S1 audit](../etc/evidence/t510-s1.md) is closed. The x87 exception

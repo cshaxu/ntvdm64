@@ -6,6 +6,11 @@
 
 ## T510 S3 Closure Record
 
+[Sound Blaster convergence](../etc/evidence/t510-s3.md#s3-p17-through-p22-sound-blaster-convergence)
+
+P17-P22 retain WinMM and reuse XP DMA arithmetic. Dual publication,
+909 unit runs and 47 Full gates passed. S4 remains unadmitted.
+
 [WinMM DMA continuity](../etc/evidence/t510-s3.md#s3-p16-winmm-dma-continuity)
 P16 adds six C2 points and 28 lines. Dual release, all layers, 909 units,
 Full 46/47 plus unchanged Me retry. Two further 98 and two Me starts

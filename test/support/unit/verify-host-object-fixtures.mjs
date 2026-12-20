@@ -351,7 +351,7 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'mvdm-host',
         cases: [one('sound-dma-physical', ['PASS 12 real DSP/CCPU transfers; SIGIO backpressure'],
             { source: 'test/integration/audio/sound_dma_physical_fixture.c' })],
-        after: [host + 'nt_sbdsp.c', host + 'stubs.c', 'test/integration/audio/sound_dma_boundary.h']
+        after: [host + 'nt_sbdsp.c', host + 'stubs.c', 'src/compat/sb_pcm.c', 'src/compat/include/sb_pcm.h', 'test/integration/audio/sound_dma_boundary.h']
     },
     'pit2-gate': {
         worker: true, unitComponent: 'mvdm-host',

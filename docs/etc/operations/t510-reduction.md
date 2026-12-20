@@ -325,3 +325,13 @@ completion from WinMM header return. Compare worker playback against
 the original startup WAV on private Win95, Win98 and Me installations.
 Require physical DMA tests, envelope controls, all layers and Full.
 Keep the backend, IRQ ownership and guest byte counts unchanged.
+
+### S3 P17 through P22 Sound Blaster convergence
+
+One integrated delivery. P17 compare DMA increment and original state.
+P18 unify completion and audit EOI ownership. P19 isolate the WinMM
+buffer contract. P20 align service and completion arming. P21 measure
+position and wake feasibility before changing reserve. P22 verify
+against XP and SoftPC, both CPU profiles and all-layer Large. Prefer
+correct behavior, minimal XP differences and then shared code shape,
+in that order. Reject speculative runtime branches and extra workers.
