@@ -13,7 +13,12 @@ turn static audit closure into product/runtime completion. Every candidate
 proposal applies that rule before adding a mirror difference or adapter. The
 active-packet transition does not change any candidate's proposed scope.
 
-No remaining candidates. See [Current](CURRENT.md) for the latest closure.
+| Remaining stable order | Candidate implementation package | Proposal |
+| --- | --- | --- |
+| 1 | WOW window refresh and publication efficiency | [Proposal](../proposals/proposal-wow-window-refresh-002.md) |
+| 2 | Mirror difference necessity and removal | [Proposal](../proposals/proposal-mirror-diff-necessity-002.md) |
+| 3 | A–F layer quality and architecture optimization | [Proposal](../proposals/proposal-layer-quality-architecture-002.md) |
+| 4 | Whole-system architecture and performance optimization — final quality governance | [Proposal](../proposals/proposal-whole-system-architecture-performance-002.md) |
 
 ## Historical dispositions
 
