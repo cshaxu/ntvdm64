@@ -3,8 +3,7 @@
 #include <winternl.h>
 #include "wow_window_access_provider.h"
 #include "wow_window_client_state_bindings.h"
-#include "wow_user_private_access.h"
-#include "wow_user_borrow_scope.h"
+#include "wow_window_words_binding.h"
 
 /* ADAPTER-WOW-063: common private receive edge, not a control-specific
  * storage policy. Original kernel/getset.c owns validation and old values. */
@@ -18,30 +17,6 @@ BOOL WINAPI wow_window_access_bind(const wow_window_access_provider *value)
 const wow_window_access_provider *WINAPI wow_window_access_current(void)
 {
     return provider;
-}
-
-LONG WINAPI wow_window_client_send_message(struct tagWND * state, UINT message,
-    WPARAM wp, LPARAM lp, BOOL ansi)
-{
-    HWND window;
-    /* clmsg.c SendMessageWorker consumes struct tagWND *, but its message payload is
-     * already in the public native A/W contract. Never pass this struct tagWND * to
-     * USER or recreate the NT4 private Hook/FNID fast dispatch table.
-     * The existing native boundary restores WOW execution and publishes
-     * required return state, including after reentrant window destruction. */
-    if (!state) {
-        SetLastError(ERROR_INVALID_WINDOW_HANDLE);
-        return 0;
-    }
-    window = wow_window_access_current()->window_handle(state);
-    /* Retain this exact allocation in the caller's existing scope before
-     * native dispatch can destroy/rebind its HWND. Parent/control pointers
-     * cached by original code are not themselves an extra storage borrow.
-     * Never resolve a replacement allocation solely from the numeric HWND. */
-    if (!wow_user_borrow_client_state(window, state)) return 0;
-    return (LONG)(ansi ?
-        wow_native_SendMessageA(window, message, wp, lp) :
-        wow_native_SendMessageW(window, message, wp, lp));
 }
 
 LONG WINAPI wow_window_client_set_window_long(HWND window, int index, LONG value,

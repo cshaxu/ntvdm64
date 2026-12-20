@@ -1,11 +1,10 @@
-#include "../../support/wow_control_entry_fixture_provider.h"
+#include "wow_user_client_view_layout.h"
 #include "wow_lifecycle_access.h"
 #include "wow_window_words_binding.h"
 #include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_user_private_access.h"
 #include "wow32_provider_private.h"
-#include "wow_user_client_view_layout.h"
 #include "wow_window_client_state_bindings.h"
 #include "non-mvdm/windows/core/ntuser/rtl/userrtl.h"
 #include <stdio.h>
@@ -54,8 +53,8 @@ static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
     if (((PWND)edit_payload)->pcls)
         CHECK(((PWND)edit_payload)->pcls->atomClassName == atom);
     CHECK(REBASEALWAYS((PWND)edit_payload, pcls) == ((PWND)edit_payload)->pcls);
-    CHECK(REBASEPWND((PWND)edit_payload, spwndOwner) == NULL);
-    CHECK(REBASE((PWND)edit_payload, spwndParent) == NULL);
+    CHECK(((PWND)edit_payload)->spwndOwner == NULL);
+    CHECK(((PWND)edit_payload)->spwndParent == NULL);
     CHECK(REBASEPTR((PWND)edit_payload, shared_words) == shared_words);
     /* Native HWNDs and registration are gone, but original dispatch still
      * holds this window, which in turn retains the shared class words. */
@@ -170,8 +169,7 @@ int __cdecl main(void)
     CLSMENUNAME failed_menu={(LPSTR)1,(LPWSTR)2,(PUNICODE_STRING)3};
     DWORD *old_edit, *rejected_edit;
     wow_window_words_binding *unpublished;
-    if (!wow_control_entry_bind(&fixture_control_entry_provider) ||
-            !wow_window_access_bind(&wow_fixture_window_access_provider) ||
+    if (!wow_window_access_bind(&wow_fixture_window_access_provider) ||
             !wow_class_client_bind(&wow_fixture_class_client_provider)) return 3;
     verify_class_capture_ownership();
     old_edit = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(WND));
@@ -191,9 +189,6 @@ int __cdecl main(void)
     CHECK(GetLastError() == ERROR_INVALID_STATE);
     CHECK(wow_window_words_client_state_value(unpublished) == NULL);
     CHECK(!wow_window_words_owns_client_state(unpublished, (PWND)rejected_edit));
-    CHECK(!wow_window_words_prepare_resource_state(unpublished, GetDesktopWindow()));
-    CHECK(GetLastError() == ERROR_INVALID_STATE);
-    CHECK(wow_window_words_client_state_value(unpublished) == NULL);
     wow_window_words_release(unpublished);
     CHECK(((PWND)rejected_edit)->dwUserData == 0x52454a45);
     CHECK(wow_user_borrow_window(NULL) == NULL);
@@ -309,60 +304,15 @@ int __cdecl main(void)
     CHECK(SetWindowTextA(window, "replacement binding name"));
     CHECK(wow_window_words_refresh(window, first));
     /* The same live HWND now has a different binding generation. A stale
-     * refresh must not overwrite the retained old name or the replacement. */
+     * refresh must not overwrite the replacement. */
     CHECK(!wow_window_words_refresh(window, previous));
     CHECK(GetLastError() == ERROR_INVALID_WINDOW_HANDLE);
     {
-        wow_window_client_graph_row graph[2] = {0};
-        PWND old_state = (PWND)old_edit, new_state = (PWND)edit_payload;
-        ULONG row, edge;
-        graph[0].binding = previous; graph[0].state = old_state;
-        graph[1].binding = first; graph[1].state = new_state;
-        for (row = 0; row < 2; ++row) {
-            graph[row].window = graph[row].state->head.h;
-            graph[row].info.cbSize = sizeof(WINDOWINFO);
-            graph[row].info.rcWindow = graph[row].state->rcWindow;
-            graph[row].info.rcClient = graph[row].state->rcClient;
-            graph[row].info.dwStyle = graph[row].state->style;
-            graph[row].info.dwExStyle = graph[row].state->ExStyle;
-            graph[row].module = (DWORD)(ULONG_PTR)graph[row].state->hModule;
-            for (edge = 0; edge < 4; ++edge) graph[row].target[edge] = MAXDWORD;
-        }
-        graph[0].target[2] = 1; graph[1].target[1] = 0;
-        SetLastError(0x5678);
-        CHECK(wow_window_words_publish_client_graph(2, graph));
-        CHECK(GetLastError() == 0x5678);
-        CHECK(old_state->spwndChild == new_state && new_state->spwndParent == old_state);
-        /* A later invalid row must reject the whole transaction, including
-         * an otherwise valid scalar/link change in its first row. */
-        graph[0].target[2] = MAXDWORD;
-        graph[0].info.rcClient.left += 99;
-        graph[1].target[1] = 2;
-        CHECK(!wow_window_words_publish_client_graph(2, graph));
-        CHECK(GetLastError() == ERROR_INVALID_STATE);
-        CHECK(old_state->spwndChild == new_state && new_state->spwndParent == old_state);
-        CHECK(old_state->rcClient.left == graph[0].info.rcClient.left - 99);
-        graph[0].info.rcClient.left -= 99;
-        graph[1].target[1] = MAXDWORD;
-        CHECK(wow_window_words_publish_client_graph(2, graph));
-        CHECK(!old_state->spwndChild && !new_state->spwndParent);
-    }
-    {
-        PWND old_name = wow_window_words_lock_client_name(previous);
-        CHECK(old_name == (PWND)old_edit);
-        if (old_name) {
-            CHECK(lstrcmpW(old_name->strName.Buffer, L"old binding name") == 0);
-            wow_window_words_unlock_client_name(previous);
-        }
-        {
-            PWND new_name = wow_window_words_lock_client_name(first);
-            CHECK(new_name == (PWND)edit_payload);
-            if (new_name) {
-                CHECK(lstrcmpW(new_name->strName.Buffer,
-                    L"replacement binding name") == 0);
-                wow_window_words_unlock_client_name(first);
-            }
-        }
+        WCHAR text[64];
+        CHECK(wow_window_words_client_state_value(previous) == (PWND)old_edit);
+        CHECK(wow_window_words_client_state_value(first) == (PWND)edit_payload);
+        CHECK(InternalGetWindowText(window, text, ARRAYSIZE(text)) > 0 &&
+            !lstrcmpW(text, L"replacement binding name"));
     }
     CHECK(!wow_window_words_attach_client_state(first, (struct tagWND *)rejected_edit));
     CHECK(GetLastError() == ERROR_ALREADY_EXISTS);
@@ -448,15 +398,8 @@ int __cdecl main(void)
     CHECK(wow_window_words_client_state_value(first) == (struct tagWND *)edit_payload);
     CHECK(((PWND)edit_payload)->dwUserData == 0x45444954);
     CHECK(((PWND)edit_payload)->head.h == window);
-    {
-        PWND retained = wow_window_words_lock_client_name(first);
-        CHECK(retained == (PWND)edit_payload);
-        if (retained) {
-            CHECK(lstrcmpW(retained->strName.Buffer,
-                L"replacement binding name") == 0);
-            wow_window_words_unlock_client_name(first);
-        }
-    }
+    CHECK(wow_window_words_client_state_value(first) == (PWND)edit_payload);
+
     wow_window_words_release(first);
     CHECK(scoped_class[1] == 0x77889900);
     CHECK(wow_user_borrow_leave(&outer));

@@ -120,7 +120,7 @@ of S9 C1 lines. Check generated inputs and supported profiles first.
    for WINUSERAPI suppression on the client object. Keep the units
    supplying the remaining helpers. The [ANSI client, lines 32–107](https://github.com/cshaxu/ntvdm64/blob/c4d8695733b0a2498e7f0716d6fa73de766cb63c/src/non-mvdm/windows/core/ntuser/client/drawtext.c#L32)
    uses the DC code page, explicit byte counts, a temporary wide buffer
-   and bounded DT_MODIFYSTRING copy-back. The [worker, lines 1811–1821](../../../src/non-mvdm/windows/core/ntuser/rtl/drawtext.c)
+   and bounded DT_MODIFYSTRING copy-back. The worker, lines 1811–1821 (`../../../src/non-mvdm/windows/core/ntuser/rtl/drawtext.c`)
    counts WCHARs, not source bytes. Verify a DBCS string whose byte
    and character counts differ, font versus system code page, null and
    present params, truncation, wrapping, ampersands, margins, tab length,

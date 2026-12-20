@@ -52,55 +52,10 @@
 #ifndef WM_UAHINIT
 #define WM_UAHINIT                      0x031B
 #endif
-/* Original table storage is opaque to B; only original-layout providers
- * and their original consumers may dereference it. */
-struct tagSHAREDINFO;
-extern struct tagSHAREDINFO wow_default_message_state;
-extern UINT wow_default_shell_message;
-VOID WINAPI wow_default_message_reset(VOID);
-WORD WINAPI wow_default_message_copy(PBYTE, WORD);
+
 extern const WORD gawDefWindowMsgs[], gawDefWindowSpecMsgs[];
-extern const WORD gawEditWndProc[];
-extern const WORD gawButtonWndProc[];
-extern const WORD gawListboxWndProc[], gawComboWndProc[];
-VOID WINAPI InitMessageTables(VOID);
-VOID WINAPI InitWindowMsgTable(PBYTE *, PUINT, const WORD *);
-WORD WINAPI WowGetDefWindowProcBits(PBYTE, WORD);
-typedef VOID (WINAPI *wow_default_message_initializer)(VOID);
-typedef WORD (WINAPI *wow_default_message_merger)(PBYTE, WORD);
 typedef struct wow_default_message_provider {
-    wow_default_message_initializer initialize;
-    wow_default_message_merger merge;
-    wow_default_message_initializer reset;
+    const WORD *messages[2];
 } wow_default_message_provider;
 BOOL WINAPI wow_default_messages_bind(const wow_default_message_provider *);
-WORD WINAPI wow_default_messages_merge(PBYTE, WORD);
-BOOL WINAPI wow_default_messages_ready(void);
-
-#ifdef WOW_ORIGINAL_MESSAGE_TABLES
-#include "wow_user_client_view_layout.h"
-/* Original winuserp.h menu message values, not native syscall numbers. */
-#define MN_FIRST                        0x01E0
-#define MN_SETHMENU                     (MN_FIRST + 0)
-#define MN_SIZEWINDOW                   (MN_FIRST + 2)
-#define MN_OPENHIERARCHY                (MN_FIRST + 3)
-#define MN_CLOSEHIERARCHY               (MN_FIRST + 4)
-#define MN_SELECTITEM                   (MN_FIRST + 5)
-#define MN_CANCELMENUS                  (MN_FIRST + 6)
-#define MN_SELECTFIRSTVALIDITEM         (MN_FIRST + 7)
-#define MN_FINDMENUWINDOWFROMPOINT      (MN_FIRST + 11)
-#define MN_SHOWPOPUPWINDOW              (MN_FIRST + 12)
-#define MN_BUTTONDOWN                   (MN_FIRST + 13)
-#define MN_MOUSEMOVE                    (MN_FIRST + 14)
-#define MN_BUTTONUP                     (MN_FIRST + 15)
-#define MN_SETTIMERTOOPENHIERARCHY      (MN_FIRST + 16)
-#define MN_DBLCLK                       (MN_FIRST + 17)
-/* XP windows/published/winuser.w:2135-2137. */
-#define MN_ACTIVATEPOPUP                (MN_FIRST + 18)
-#define MN_ENDMENU                      (MN_FIRST + 19)
-#define MN_DODRAGDROP                   (MN_FIRST + 20)
-#define gSharedInfo wow_default_message_state
-#define SharedAlloc(bytes) HeapAlloc(GetProcessHeap(), HEAP_GENERATE_EXCEPTIONS | HEAP_ZERO_MEMORY, (bytes))
-#define TRACE_INIT(args) ((void)0)
-#endif
 #endif

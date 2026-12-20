@@ -9,9 +9,6 @@ struct _WW;
 struct tagWND;
 struct wow_user_object_table;
 typedef struct wow_window_words_binding wow_window_words_binding;
-/* Each retained window borrow keeps replaced text alive until its last reader. */
-VOID WINAPI wow_window_words_retain_name_reader(wow_window_words_binding *);
-VOID WINAPI wow_window_words_release_name_reader(wow_window_words_binding *);
 /* Trusted resource-only WM_DESTROY owner, not an application procedure.
  * Registration/consumption is same-GUI-thread and exact-generation scoped. */
 typedef UINT (WINAPI *wow_window_resource_destroy)(HWND,UINT,WPARAM,LPARAM);
@@ -90,35 +87,13 @@ BOOL WINAPI wow_window_words_attach_client_state(wow_window_words_binding *,
     struct tagWND *);
 /* Borrowed until the caller releases its existing window reference. */
 struct tagWND *WINAPI wow_window_words_client_state_value(wow_window_words_binding *);
-/* Original behavior-state capability, distinct from a resource projection
- * and live membership. It survives retirement of this exact allocation. */
+/* Existing WND identity is distinct from live HWND membership
+ * and survives retirement of this exact allocation. */
 BOOL WINAPI wow_window_words_owns_client_state(wow_window_words_binding *,
     struct tagWND *);
-/* Build a resource-only WND from its retained committed generation. Caller
- * holds the execution owner and supplies its observed desktop identity.
- * No native resampling, enrollment, or behavior-state capability is granted.
- * Relations are not published here. Later original-state promotion preserves
- * the allocation address; successful attach consumes its temporary input. */
-BOOL WINAPI wow_window_words_prepare_resource_state(wow_window_words_binding *, HWND);
-/* Call-local prepared graph, never a persistent registry. All bindings and
- * relationship targets must be retained in the active borrow scope. Indices
- * are next/parent/child/owner; MAXDWORD denotes an absent edge. */
-typedef struct wow_window_client_graph_row {
-    wow_window_words_binding *binding;
-    struct tagWND *state;
-    HWND window;
-    ULONG target[4];
-    WINDOWINFO info;
-    DWORD control_id, module;
-    ATOM class_atom;
-} wow_window_client_graph_row;
-/* Caller holds the existing USER execution owner. Validate all rows before
- * modifying any WND; publication has no native calls or allocation. */
-BOOL WINAPI wow_window_words_publish_client_graph(ULONG,
-    const wow_window_client_graph_row *);
 struct mvdm_softpc_wow_window_field_update;
 struct mvdm_softpc_wow_window_observation;
-/* Execution owner held. Prepare names for all local observations before
+/* Execution owner held. Validate local bindings before
  * publishing only changed existing identities. Changes are ordered as rows
  * and identify the full observation to commit by their window field.
  * A zero change count retains complete local submission. Omitted identities
@@ -129,16 +104,10 @@ BOOL WINAPI wow_window_words_project_relation_changes(ULONG,
 
 /* Execution owner held; observed identities and relations are unchanged.
  * The sorted field rows are a subset of the local observation rows. Prepare
- * names before committing changed guest fields and existing host state. */
+ * references before committing changed guest fields and existing host state. */
 BOOL WINAPI wow_window_words_project_field_changes(ULONG,
     const struct mvdm_softpc_wow_window_observation *, ULONG,
     const struct mvdm_softpc_wow_window_field_update *);
-/* Retained binding required. Protects only synchronous strName readers;
- * never call USER, refresh, application code or release the binding while
- * held. NULL acquires no lock. Original GETTEXT/LENGTH consumer wiring is
- * required before selecting those bodies; a window borrow alone is not enough. */
-struct tagWND *WINAPI wow_window_words_lock_client_name(wow_window_words_binding *);
-void WINAPI wow_window_words_unlock_client_name(wow_window_words_binding *);
 /* CBT has identified a new window. Existing-window promotion must not
  * accidentally replay class-menu creation on a later sizing message. */
 void WINAPI wow_window_words_begin_creation(wow_window_words_binding *, HMENU);
@@ -150,7 +119,7 @@ BOOL WINAPI wow_window_words_refresh(HWND, wow_window_words_binding *);
  * control carriers reuse this sample instead of a second query. */
 BOOL WINAPI wow_window_words_refresh_info(HWND, wow_window_words_binding *,
     WINDOWINFO *, DWORD *);
-/* Prepare all enrolled local scalar/name observations before committing the
+/* Prepare all enrolled local observations before committing the
  * existing page-domain graph. Caller holds the existing USER execution owner.
  * This is transaction scratch, not a new registry or host relationship owner. */
 struct mvdm_softpc_wow_window_observation;

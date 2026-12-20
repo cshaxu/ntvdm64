@@ -129,23 +129,6 @@ int __cdecl mvdm_softpc_wow_page_domain_read_window_words_view(unsigned long bac
 int __cdecl mvdm_softpc_wow_page_domain_collect_observed_classes(void);
 
 
-/* Read an exact retained generation, including after logical retirement.
- * Requires an outstanding borrow and the existing execution owner. Returned
- * links are historical identities, not permission to resolve reused HWNDs.
- * Failure leaves output unchanged. No native observation is performed. */
-int __cdecl mvdm_softpc_wow_page_domain_read_window_view(unsigned long backing,
-    mvdm_softpc_wow_window_observation *row);
-/* Same exact-generation and execution-owner requirements as read_window_view.
- * Read only graph-publication fields, plus the four raw relation backing keys.
- * Class text is neither consumed nor validated. Failure leaves row unchanged. */
-int __cdecl mvdm_softpc_wow_page_domain_read_graph_fields(unsigned long backing,
-    wow_client_graph_fields *row, unsigned long *relation_keys);
-/* Pin a relationship's exact target allocation under the same execution
- * owner. relation: 0 next, 1 parent, 2 child, 3 owner. Success with target=0
- * means no edge; nonzero target owns one release_window reference. Failure
- * leaves output unchanged. The source must already have an active borrow. */
-int __cdecl mvdm_softpc_wow_page_domain_borrow_window_relation(
-    unsigned long backing, unsigned long relation, unsigned long *target);
 int __cdecl mvdm_softpc_wow_page_domain_copy_window_view(
     unsigned long capacity, mvdm_softpc_wow_window_observation *rows,
     unsigned long *count);

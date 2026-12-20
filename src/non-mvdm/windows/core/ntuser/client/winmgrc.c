@@ -12,19 +12,6 @@
 #include "precomp.h"
 #pragma hdrstop
 
-BOOL FChildVisible(
-    HWND hwnd)
-{
-    PWND pwnd;
-
-    pwnd = ValidateHwnd(hwnd);
-
-    if (pwnd == NULL)
-        return 0;
-
-    return (_FChildVisible(pwnd));
-}
-
 /***************************************************************************\
 * GetAppCompatFlags2
 *
@@ -48,64 +35,4 @@ DWORD GetAppCompatFlags2(
         return 0;
     }
     return GetClientInfo()->dwCompatFlags2;
-}
-
-/**************************************************************************\
-* IsWindowUnicode
-*
-* 25-Feb-1992 IanJa     Created
-\**************************************************************************/
-
-BOOL IsWindowUnicode(
-    IN HWND hwnd)
-{
-    PWND pwnd;
-
-
-    if ((pwnd = ValidateHwnd(hwnd)) == NULL)
-        return FALSE;
-
-    return !TestWF(pwnd, WFANSIPROC);
-}
-
-/***************************************************************************\
-* IsWindowInDestroy (API)
-*
-* Checks whether the current window is in the process of being destroyed.
-*
-* History:
-* 02-Jan-2001 Mohamed   Wrote.
-\***************************************************************************/
-
-FUNCLOG1(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, IsWindowInDestroy, HWND, hwnd)
-BOOL IsWindowInDestroy(IN HWND hwnd)
-{
-    PWND pwnd;
-    
-    pwnd = ValidateHwnd(hwnd);
-    if (pwnd == NULL) {
-        return FALSE;
-    }
-    return TestWF(pwnd, WFINDESTROY);
-}
-
-/***************************************************************************\
-* IsServerSideWindow (API)
-*
-* Checks whether the current window is marked as having a server side WndProc.
-*
-* History:
-* 13-Jun-2001 Mohamed   Created.
-\***************************************************************************/
-
-FUNCLOG1(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, IsServerSideWindow, HWND, hwnd)
-BOOL IsServerSideWindow(IN HWND hwnd)
-{
-    PWND pwnd;
-    
-    pwnd = ValidateHwnd(hwnd);
-    if (pwnd == NULL) {
-        return FALSE;
-    }
-    return TestWF(pwnd, WFSERVERSIDEPROC);
 }

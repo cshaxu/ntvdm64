@@ -7,6 +7,15 @@ NetAPI allocation for the original release path.
 
 ## Current subset
 
+T510 S6 keeps the XP `gawDefWindowMsgs` and `gawDefWindowSpecMsgs` lists
+in [server.c](windows/core/ntuser/kernel/server.c) for Win16 USER.
+Compat converts their union directly to the guest bitmap. USER32 supplies
+native default processing. The XP client default worker, control tables
+and related RTL drawing and text helpers have no remaining production
+caller. The private getter in [getsetc.c](windows/core/ntuser/client/getsetc.c)
+serves nonnegative offsets only. Historical records below retain the
+provenance of earlier source selections.
+
 T510 S5 retires the private dialog manager, template parser, keyboard
 traversal and modal loop. USER32 owns the native dialog and its state.
 [Compat](../compat/README.md#win16-dialogs) uses the registered WOW callbacks
@@ -24,7 +33,7 @@ dialog directory APIs, tabbed text and DrawState. Removed the unused
 private control layouts, probing macros, RAP headers and public text
 wrappers. Win16 Edit still needs guest-backed memory and callbacks.
 T501 S11 routes WU32DrawTextEx to USER32 through the pre-4.0 word-wrap
-conversion in Compat. Only UserIsFullWidth remains in rtl/drawtext.c.
+conversion in Compat. T510 S6 retires the final rtl/drawtext.c helper.
 Historical inventories below describe earlier deliveries.
 
 T501 S10 retires the test-only XP executive probe and its fixture.
@@ -66,11 +75,6 @@ See the [subset ledger](../../docs/etc/evidence/t501-s3.md) for the
 current pin, file identities, retirements and measured local changes.
 Both CPU profiles, x86 and x64 consumers, generators, fixture inputs
 and resource-only files count as uses.
-
-DIVERGENCE: USER btnctl.c projects its private bitmap layout at attach.
-mngrayc.c calls its own DrawStateW with a borrowed GDI context. Both
-keep the native resource lifetime in compat. WOW32 uses the control
-brush implementation directly. No new USER export is required.
 
 T501 S12 uses the Windows SDK for standard driver, USER, WOW and
 network types. S20 removed the last unused XP keyboard type. Keep XP VDD
@@ -1824,7 +1828,7 @@ except registered true subsets and minimal same-shaped adaptations required
 by a selected formal runtime.
 The source selection, rejected OpenNT-4.5 `vdm.c` candidate and initial
 interface dispositions are recorded in
-[`m0-t291-s5-p2-basesrv-source-package-audit-001.md`](../../docs/etc/evidence/m0-t291-s5-p2-basesrv-source-package-audit-001.md)
+`m0-t291-s5-p2-basesrv-source-package-audit-001.md`
 and the shared MVDM/OpenNT host trackers.
 
 `base/ntos/rtl/environ.c` is the selected D11 RTL slice. It is directly
@@ -1862,7 +1866,7 @@ complete, byte-identical status-conversion unit directly reached by original
 not admit NetAPI services, RAP transport, NetBIOS, CSRSS, or a network
 provider. Its identical three-source provenance and bounded disposition are
 recorded in
-[`m0-t324-s1-original-redirector-owner-binding-baseline-001.md`](../../docs/etc/evidence/m0-t324-s1-original-redirector-owner-binding-baseline-001.md).
+`m0-t324-s1-original-redirector-owner-binding-baseline-001.md`.
 
 `ds/netapi/netlib/copystr.c` is the third selected NetLib slice.  It is the
 complete, byte-identical OpenNT and OpenNT-4.5 conversion unit directly

@@ -188,7 +188,7 @@ BOOL WINAPI wow_class_words_match_native(wow_class_lookup_context *context,
         recovered = wow_control_client_procedure(entry->fnid, unicode);
         if (recovered) {
             candidate = recovered;
-        } else if (entry->fnid == wow_class_client_provider_current()->dialog_fnid) {
+        } else if (entry->fnid == wow_class_client_provider_current()->fnids[WOW_WC_DIALOG]) {
             candidate = unicode ? wow_dialog_window_procW : wow_dialog_window_procA;
         } else if (unicode) {
             if (!GetClassInfoExW(NULL, MAKEINTATOM(entry->atomClassName), &native)) continue;
@@ -198,7 +198,7 @@ BOOL WINAPI wow_class_words_match_native(wow_class_lookup_context *context,
         if (found && found != entry->fnid) { found = 0; break; }
         found = entry->fnid;
         target = wow_control_client_procedure(entry->fnid, FALSE);
-        if (!target) target = entry->fnid == wow_class_client_provider_current()->dialog_fnid ? wow_dialog_window_procA :
+        if (!target) target = entry->fnid == wow_class_client_provider_current()->fnids[WOW_WC_DIALOG] ? wow_dialog_window_procA :
             binding->original_native_procedure;
     }
     if (found) { *fnid = found; *canonical = target; }
@@ -262,7 +262,7 @@ BOOL WINAPI wow_class_words_import_native(wow_class_lookup_context *context,
     if (wow_control_client_procedure(fnid, FALSE)) {
         binding->entry.lpfnWndProc = wow_control_client_procedure(fnid, FALSE);
     }
-    if (fnid == wow_class_client_provider_current()->dialog_fnid) {
+    if (fnid == wow_class_client_provider_current()->fnids[WOW_WC_DIALOG]) {
         binding->entry.lpfnWndProc = wow_dialog_window_procA;
     }
     /* Original clinit.c RW_RegisterControls registers CS_GLOBALCLASS;

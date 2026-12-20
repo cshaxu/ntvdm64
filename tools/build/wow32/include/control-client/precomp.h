@@ -1,9 +1,6 @@
 #ifndef WOW_CONTROL_CLIENT_PRECOMP_H
 #define WOW_CONTROL_CLIENT_PRECOMP_H
 
-#ifdef WOW_ORIGINAL_DEFAULT_WINDOW
-#include "default-precomp.h"
-#else
 
 /* Shared WOW control client bindings. */
 #if defined(WOW) || defined(DEBUG)
@@ -37,7 +34,6 @@
 #define CH_ENGLISHPREFIX 0x1E /* XP user.h English mnemonic prefix. */
 #define MENUSYSMENU TEXT(' ') /* Original user.h system-menu mnemonic. */
 #include "wow_task_init_bindings.h"
-#define CI_16BIT WOW_TASK_CI_16BIT
 #define TIF_16BIT WOW_TASK_TIF_16BIT
 #ifndef VER40
 #define VER40 0x0400
@@ -48,14 +44,9 @@
 C_ASSERT(sizeof(DLGTEMPLATE2) == 26);
 C_ASSERT(sizeof(DLGITEMTEMPLATE2) == 24);
 #include "wow_edit_call_bindings.h"
-/* OPENNT-HOST-118: original construction, bounded native storage service. */
-VOID RtlInitLargeAnsiString(PLARGE_ANSI_STRING, LPCSTR, UINT);
-BOOL WINAPI _DefSetText(HWND, LPCWSTR, BOOL);
-#define NtUserDefSetText wow_edit_NtUserDefSetText
-#include "wow_control_brushes.h"
 #undef DrawState
 #define DrawState DrawStateW
-#include "wow_edit_native_bindings.h"
+#include "wow_native_environment.h"
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
 #include "wow_dialog_state_bindings.h"
 #include "wow_dialog_procedure_bindings.h"
@@ -80,33 +71,22 @@ DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
 #define _SetWindowLongPtr _SetWindowLong
 #endif
 
-/* General validation and modal identity checks have different data needs.
- * RevalidateHwnd preserves NoRip error behavior without preparing a graph. */
 #define ValidateHwnd wow_window_client_validate_window
-#define ValidateHwndNoRip wow_window_client_validate_window_no_rip
-#define RevalidateHwnd(hwnd) wow_window_client_revalidate_window(hwnd)
 #define ConnectIfNecessary(...) do { \
     if (!wow_edit_native_ensure_gui_thread()) return 0; \
 } while (0)
 
 /* Resource/metric leaves match the existing original drawing cohort.
  * Retained client procedures own geometry and painting decisions. */
-#define ahbrSystem wow_edit_system_brushes
 /* Original user.h SYSHBR expression, using the existing brush owner. */
-#define SYSHBR(index) ahbrSystem[COLOR_##index]
-#define ghbrGray wow_edit_gray_brush
 #define ghFontSys ((HFONT)GetStockObject(SYSTEM_FONT))
 #define SYSMET(index) GetSystemMetrics(SM_##index)
 #undef SYSMETRTL
 #define SYSMETRTL(index) SYSMET(index)
-#define rcScreen (wow_edit_current->screen_rect)
 /* The geometry context deliberately captures border units, not colors.
  * Query the actual host palette, as the existing bitmap binding does;
  * never read the zero/unpopulated geometry snapshot as a color table. */
 #define SYSRGB(index) GetSysColor(COLOR_##index)
-#define GdiGetCharDimensions wow_edit_native_GdiGetCharDimensions
-#define MM_HIGHEST_USER_ADDRESS wow_edit_native_highest_user_address()
-#define gHighestUserAddress ((ULONG_PTR)wow_edit_native_highest_user_address())
 /* Original C sources use the platform SEH spellings. Preserve their
  * exception bodies and unwind, never turn these into ordinary branches. */
 #ifndef try
@@ -118,13 +98,9 @@ DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
 #ifndef finally
 #define finally __finally
 #endif
-BOOL APIENTRY DrawFrame(HDC, PRECT, int, int);
-BOOL APIENTRY CopyInflateRect(LPRECT, CONST RECT *, int, int);
 /* Original mnemonic drawing. */
 VOID WINAPI BltColor(HDC, HBRUSH, HDC, int, int, int, int, int, int, UINT);
 /* XP finite control inputs. Original algorithms remain in the client sources. */
-#include "wow_char_conversion_abi.h"
-#define THREAD_CODEPAGE() OpenNtUserThreadCodePage()
 #define IS_DBCS_ENABLED() GetSystemMetrics(SM_DBCSENABLED)
 WORD DbcsCombine(HWND, WORD);
 #define CrackCombinedDbcsLB(c) ((BYTE)(c))
@@ -215,21 +191,9 @@ BOOL _FChildVisible(PWND pwnd);
 #define RIPMSG3(level, text, a, b, c) ((void)0)
 #endif
 
-#include "wow_control_state_provider.h"
-#define SetWindowState wow_control_set_window_state
-#define ClearWindowState wow_control_clear_window_state
-#endif /* !WOW_ORIGINAL_DEFAULT_WINDOW */
 
 #undef GETAPPVER
 #define GETAPPVER() wow_edit_client_info()->dwExpWinVer
 #undef IS_IME_ENABLED
 #define IS_IME_ENABLED() GetSystemMetrics(SM_IMMENABLED)
-#endif
-
-/* The original procedure mapper consumes the original SERVERINFO tables,
- * not the EDIT/control drawing context selected above. */
-#ifdef WOW_ORIGINAL_WINDOW_PROC_MAPPING
-#undef gpsi
-extern PSERVERINFO wow_user_gpsi;
-#define gpsi wow_user_gpsi
 #endif

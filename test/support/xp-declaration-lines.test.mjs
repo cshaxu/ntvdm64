@@ -6,20 +6,14 @@ import test from 'node:test';
 // XP SP1 a2f6d7c93. Original line ranges identify the bytes immediately
 // preceding each declaration. C1 permits omissions above those ranges.
 const samples = [
-    ['src/non-mvdm/windows/core/ntuser/client/clmsg.c',
-        240, 251, '922f64314d2b8343e76a086b760836565898b122b0ec51e44c461b8f38d0fc9b', 'WORD'],
-    ['src/non-mvdm/windows/core/ntuser/client/clmsg.c',
-        1262, 1270, '65f1f28acd6bc030cdae70fed13ccb75e42d235675c8ad71f49d033c75d6bf3c', 'LRESULT DefWindowProcWorker('],
-    ['src/non-mvdm/windows/core/ntuser/client/winmgrc.c',
-        2107, 2115, '374e4cc67de226713183fee1683fc409f4817b9438695159a80391189264a1be', 'FUNCLOG1(LOG_GENERAL, BOOL, DUMMYCALLINGTYPE, IsWindowInDestroy, HWND, hwnd)'],
+    ['src/non-mvdm/windows/core/ntuser/kernel/server.c',
+        590, 593, '11dfdaa3d80d376091630e1d76821d0aebc7e1c7d9a6b2a5bdc7db487ac9bf41', 'CONST WORD gawDefWindowMsgs[] = {'],
+    ['src/non-mvdm/windows/core/ntuser/kernel/server.c',
+        644, 648, '245b298ddf3c7339a3e31ec49c0e6c012e465246c783bad8984d058d23bd186d', 'CONST WORD gawDefWindowSpecMsgs[] = {'],
     ['src/non-mvdm/windows/core/ntuser/kernel/queue.c',
         1047, 1056, '8cf5f18720e453a7ddb66a966aef89d73908daddd19121c3927e06f3a61aa2d1', 'VOID SetAppStarting('],
     ['src/non-mvdm/windows/core/ntuser/kernel/queue.c',
         1105, 1113, '2be670b0254c685fec021cf11372b156ce7498a0727c3fb6823b003efda33017', 'NTSTATUS zzzInitTask('],
-    ['src/non-mvdm/windows/core/ntuser/kernel/server.c',
-        1045, 1059, '0d25821f5f04e6f88be9a33efd15ffc0b468d866e6d4bd6ec930035e37f91df0', 'VOID InitWindowMsgTable('],
-    ['src/non-mvdm/windows/core/ntuser/kernel/server.c',
-        1167, 1174, '76341743543484dc5454c5ece4b10a8f658a7611bd3183037aa6a9e96072109b', 'VOID InitMessageTables(VOID)'],
 ];
 
 test('XP declaration comments retain original bytes next to each declaration', () => {

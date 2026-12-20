@@ -2,7 +2,13 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T510 S5 is closed. T510 remains open.
+**No active M/T/S packet.** T510 S6 is closed. T510 remains open.
+
+## S6 Closure Record
+
+[Evidence](../etc/evidence/t510-s6.md). From B Large t510s6b passed 709 units and 47 Full gates.
+Standalone init2 passed. Both releases verified. B+C1 70446,
+C1 141/640, C2 2727/7191. Next S7 USER and SDK.
 
 ## S5 Closure Record
 

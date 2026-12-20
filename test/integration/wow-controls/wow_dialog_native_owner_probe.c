@@ -47,7 +47,6 @@ int __cdecl main(void)
     CHECK(wow_edit_native_ensure_gui_thread());
     CHECK(IsGUIThread(FALSE) && GetLastError() == 6447);
     CHECK(wow_edit_native_ensure_gui_thread() && GetLastError() == 6447);
-    CHECK(wow_edit_native_highest_user_address() != NULL && GetLastError() == 6447);
     dialog->style = WS_POPUP;
     dialog->cx = 80; dialog->cy = 40;
     for (i = 0; i != 64; ++i) {

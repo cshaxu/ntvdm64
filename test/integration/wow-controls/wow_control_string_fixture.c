@@ -3,107 +3,29 @@
 #include <wchar.h>
 #include <string.h>
 #include <stdlib.h>
-#include "wow_edit_native_bindings.h"
+#include "wow_multibyte.h"
 #include "wow_user_client_view_layout.h"
-BOOL RtlMBMessageWParamCharToWCS(DWORD, WPARAM *);
-USHORT WINAPI OpenNtUserThreadCodePage(VOID);
-#include "compat/include/wow_native_text_descriptor.h"
-void WINAPI wow_original_text_capture(wow_native_text_descriptor *, const LARGE_STRING *);
 static int failures;
 #define CHECK(x) do { if (!(x)) { printf("FAIL line %d: %s\n", __LINE__, #x); ++failures; } } while (0)
-/* Compile the real provider with only native discovery calls substituted.
- * Verify locale extraction from ordinary and variant layout-file names. */
-static unsigned layout_case, charset_calls;
-static BOOL WINAPI fixture_layout_name(LPWSTR name)
+static void resource_names(void)
 {
-    SetLastError(ERROR_ACCESS_DENIED);
-    if (layout_case == 2) return FALSE;
-    wcscpy(name, layout_case == 1 ? L"00010419" : L"00000409");
-    return TRUE;
-}
-static BOOL WINAPI fixture_charset(DWORD *source, LPCHARSETINFO result, DWORD flags)
-{
-    ++charset_calls;
-    CHECK(flags == TCI_SRCLOCALE);
-    CHECK((ULONG_PTR)source == (layout_case == 1 ? 0x0419 : 0x0409));
-    SetLastError(ERROR_INVALID_PARAMETER);
-    if (layout_case == 3) return FALSE;
-    ZeroMemory(result, sizeof(*result));
-    result->ciACP = layout_case == 1 ? 1251 : layout_case == 4 ? 0x10000 : 1252;
-    return TRUE;
-}
-#define GetKeyboardLayoutNameW fixture_layout_name
-#define TranslateCharsetInfo fixture_charset
-#define OpenNtUserThreadCodePage fixture_thread_codepage
-#include "thread-codepage-original.inc"
-#undef GetKeyboardLayoutNameW
-#undef TranslateCharsetInfo
-#undef OpenNtUserThreadCodePage
-static void layout_codepage_contract(void)
-{
-    static const USHORT expected[] = {1252, 1251, CP_ACP, CP_ACP, CP_ACP};
-    WCHAR name[KL_NAMELENGTH];
-    CHARSETINFO charset;
-    USHORT native_expected = CP_ACP;
-    for (layout_case = 0; layout_case < ARRAYSIZE(expected); ++layout_case) {
-        charset_calls = 0;
-        SetLastError(0x447119);
-        CHECK(fixture_thread_codepage() == expected[layout_case]);
-        CHECK(GetLastError() == 0x447119);
-        CHECK(charset_calls == (layout_case == 2 ? 0u : 1u));
+    static const char name[] = "AB\0XY";
+    LPWSTR wide = NULL;
+    LPSTR ansi = NULL;
+    CHECK(MBToWCS(name, -1, &wide, -1, TRUE) == 3);
+    if (wide) {
+        CHECK(!wcscmp(wide, L"AB"));
+        CHECK(WCSToMB(wide, -1, &ansi, -1, TRUE) == 3);
+        if (ansi) {
+            CHECK(!strcmp(ansi, name));
+            CHECK(!LocalFree(ansi));
+        }
+        CHECK(!LocalFree(wide));
     }
-    if (GetKeyboardLayoutNameW(name) &&
-        TranslateCharsetInfo((DWORD *)(ULONG_PTR)wcstoul(name + 4, NULL, 16),
-            &charset, TCI_SRCLOCALE) && charset.ciACP <= 0xffffu)
-        native_expected = (USHORT)charset.ciACP;
-    SetLastError(0x447119);
-    CHECK(OpenNtUserThreadCodePage() == native_expected);
-    CHECK(GetLastError() == 0x447119);
+    CHECK(!MBToWCS(NULL, -1, &wide, -1, TRUE));
+    CHECK(!WCSToMB(NULL, -1, &ansi, -1, TRUE));
 }
-static void descriptor_contract(void)
-{
-    LARGE_STRING original = {0};
-    wow_native_text_descriptor native;
-    WCHAR text[] = L"bounded";
-    unsigned ansi;
-    CHECK(!wow_native_text_bind(NULL));
-    CHECK(wow_native_text_bind(wow_original_text_capture));
-    for (ansi = 0; ansi < 2; ++ansi) {
-        original.Length = 4;
-        original.MaximumLength = 0x7fffffff;
-        original.bAnsi = ansi;
-        original.Buffer = text;
-        memset(&native, 0xa5, sizeof(native));
-        SetLastError(0x447120);
-        wow_native_text_capture(&native, &original);
-        CHECK(native.length == 4 && native.buffer == (ULONG)(ULONG_PTR)text);
-        CHECK(native.buffer_upper == 0);
-        CHECK(native.maximum_length_and_ansi == (0x7fffffffu | (ansi << 31)));
-        CHECK(GetLastError() == 0x447120 && original.Length == 4);
-    }
-    CHECK(wow_native_text_bind(wow_original_text_capture));
-}
-static void message_character_contract(void)
-{
-    static const UINT messages[] = { WM_CHAR, WM_CHARTOITEM,
-        EM_SETPASSWORDCHAR, WM_DEADCHAR, WM_SYSCHAR, WM_SYSDEADCHAR, WM_MENUCHAR };
-    unsigned i;
-    WPARAM value;
-    SetLastError(0x447119);
-    (void)OpenNtUserThreadCodePage();
-    CHECK(GetLastError() == 0x447119);
-    for (i = 0; i < ARRAYSIZE(messages); ++i) {
-        value = 0x4241;
-        CHECK(RtlMBMessageWParamCharToWCS(messages[i], &value));
-        CHECK(value == 0x00420041); /* Two characters, not only the low byte. */
-        value = 'A';
-        CHECK(RtlMBMessageWParamCharToWCS(messages[i], &value));
-        CHECK(value == 'A');
-    }
-    value = 0xdeadbeef;
-    CHECK(RtlMBMessageWParamCharToWCS(WM_USER, &value));
-    CHECK(value == 0xdeadbeef);
-}
+
 static void password_transform_boundary(void)
 {
     /* Original sertl.c fixed-seed byte vector, including odd byte lengths.
@@ -133,182 +55,10 @@ static void password_transform_boundary(void)
     RtlRunDecodeUnicodeString(seed, &string);
     CHECK(!memcmp(bytes, plain, sizeof(bytes)));
 }
-static UINT ansi_calls, wide_calls, replacement_calls, set_text_messages;
-static UINT style_notifications;
-static LRESULT CALLBACK ansi_target(HWND window, UINT message, WPARAM wp, LPARAM lp)
-{
-    (void)window; (void)wp;
-    if (message == WM_APP + 17)
-        return wp == 73 && lp == 91 ? 202 : 0;
-    if (message == WM_SETTEXT) {
-        ++ansi_calls;
-        return lp && !strcmp((LPCSTR)lp, "edit conversion") ? 102 : 0;
-    }
-    return 0;
-}
-
-static LRESULT CALLBACK wide_target(HWND window, UINT message, WPARAM wp, LPARAM lp)
-{
-    (void)window; (void)wp;
-    if (message == WM_APP + 17)
-        return wp == 73 && lp == 91 ? 201 : 0;
-    if (message == WM_SETTEXT) {
-        ++wide_calls;
-        return lp && !wcscmp((LPCWSTR)lp, L"edit conversion") ? 101 : 0;
-    }
-    return 0;
-}
-
-static LRESULT CALLBACK replacement_target(HWND window, UINT message,
-    WPARAM wp, LPARAM lp)
-{
-    ++replacement_calls;
-    return DefWindowProcA(window, message, wp, lp);
-}
-
-static void check_stored_text(HWND window)
-{
-    LARGE_STRING text = {0};
-    WCHAR wide[] = {L'A', 0x4e2d, 0, L'X', 0};
-    CHAR narrow[] = { 'A', 'B', 0, 'X', 0 };
-    WCHAR result[8];
-    UINT before = set_text_messages;
-    text.Length = 4;
-    text.MaximumLength = 3 * sizeof(WCHAR);
-    text.Buffer = wide;
-    CHECK(wow_edit_native_NtUserDefSetText(window, &text));
-    CHECK(GetWindowTextW(window, result, 8) == 2 &&
-        result[0] == L'A' && result[1] == 0x4e2d && !result[2]);
-    text.Length = 2;
-    text.MaximumLength = 3;
-    text.bAnsi = TRUE;
-    text.Buffer = narrow;
-    CHECK(wow_edit_native_NtUserDefSetText(window, &text));
-    CHECK(GetWindowTextW(window, result, 8) == 2 &&
-        !wcscmp(result, L"AB"));
-    CHECK(wow_edit_native_NtUserDefSetText(window, NULL));
-    CHECK(GetWindowTextW(window, result, 8) == 0 && !result[0]);
-    CHECK(set_text_messages == before);
-    CHECK(!wow_edit_native_NtUserDefSetText(NULL, &text));
-}
-
-static void check_saved_cpd(HWND peer, HINSTANCE instance, LPCWSTR class_name)
-{
-    HWND source = CreateWindowExW(0, class_name, L"", 0,
-        0, 0, 8, 8, NULL, NULL, instance, NULL);
-    DWORD to_wide, to_ansi;
-    LONG previous;
-    UINT before;
-    CHECK(source != NULL);
-    if (!source) return;
-    to_wide = wow_edit_native_NtUserGetCPD(source, CPD_WND | CPD_ANSI_TO_UNICODE, (DWORD)wide_target);
-    to_ansi = wow_edit_native_NtUserGetCPD(source, CPD_WND | CPD_UNICODE_TO_ANSI, (DWORD)ansi_target);
-    CHECK(to_wide && to_ansi);
-    /* Original class-owned CPDs keep their destination, not the current
-     * HWND procedure. Both public entry points describe INPUT encoding;
-     * the token describes TARGET encoding (clmsg.c / kernel/server.c). */
-    SetLastError(0);
-    previous = SetWindowLongA(source, GWL_WNDPROC, (LONG)replacement_target);
-    CHECK(previous != 0);
-    if (previous && to_wide && to_ansi) {
-        before = replacement_calls;
-        CHECK(CallWindowProcA((WNDPROC)to_wide,
-            source, WM_SETTEXT, 0, (LPARAM)"edit conversion") == 101);
-        CHECK(CallWindowProcW((WNDPROC)to_wide,
-            source, WM_SETTEXT, 0, (LPARAM)L"edit conversion") == 101);
-        CHECK(CallWindowProcA((WNDPROC)to_ansi,
-            source, WM_SETTEXT, 0, (LPARAM)"edit conversion") == 102);
-        CHECK(CallWindowProcW((WNDPROC)to_ansi,
-            source, WM_SETTEXT, 0, (LPARAM)L"edit conversion") == 102);
-        CHECK(replacement_calls == before);
-        CHECK(SetWindowLongA(source, GWL_WNDPROC,
-            previous) == (LONG)replacement_target);
-    }
-    CHECK(DestroyWindow(source));
-    /* Keep peer and its class alive. Never invoke a stale HWND or test a
-     * token after class destruction. Non-string messages pass unchanged. */
-    if (to_wide && to_ansi) {
-        CHECK(CallWindowProcA((WNDPROC)to_wide,
-            peer, WM_SETTEXT, 0, (LPARAM)"edit conversion") == 101);
-        CHECK(CallWindowProcW((WNDPROC)to_ansi,
-            peer, WM_SETTEXT, 0, (LPARAM)L"edit conversion") == 102);
-        CHECK(CallWindowProcW((WNDPROC)to_wide,
-            peer, WM_APP + 17, 73, 91) == 201);
-        CHECK(CallWindowProcA((WNDPROC)to_ansi,
-            peer, WM_APP + 17, 73, 91) == 202);
-    }
-}
-
-static void check_window_state(HWND window)
-{
-    /* Original user.h flag encoding, independently traced through the
-     * installed native EDIT callers; no native WND address is used. */
-    static const struct { UINT flag; DWORD style; int index; } flags[] = {
-        {0x0e80, WS_BORDER, GWL_STYLE}, {0x0e10, WS_HSCROLL, GWL_STYLE},
-        {0x0d08, ES_READONLY, GWL_STYLE}, {0x0c20, ES_PASSWORD, GWL_STYLE},
-        {0x0d02, CBS_HASSTRINGS, GWL_STYLE},
-        {0x0eb0, WS_BORDER | WS_VSCROLL | WS_HSCROLL, GWL_STYLE},
-        {0x0903, WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE, GWL_EXSTYLE}
-    };
-    UINT index, notifications = style_notifications;
-    for (index = 0; index < ARRAYSIZE(flags); ++index) {
-        DWORD before = (DWORD)GetWindowLongA(window, flags[index].index);
-        wow_edit_native_NtUserSetWindowState(window, flags[index].flag);
-        CHECK((DWORD)GetWindowLongA(window, flags[index].index) ==
-            (before | flags[index].style));
-        wow_edit_native_NtUserClearWindowState(window, flags[index].flag);
-        CHECK((DWORD)GetWindowLongA(window, flags[index].index) ==
-            (before & ~flags[index].style));
-        if (before & flags[index].style) {
-            UINT byte_index = HIBYTE(flags[index].flag) -
-                (flags[index].index == GWL_STYLE ? 12 : 8);
-            UINT restore = (flags[index].flag & 0xff00) |
-                ((before >> (8 * byte_index)) & LOBYTE(flags[index].flag));
-            wow_edit_native_NtUserSetWindowState(window, restore);
-        }
-        CHECK((DWORD)GetWindowLongA(window,
-            flags[index].index) == before);
-    }
-    CHECK(style_notifications == notifications);
-}
-
-
-static LRESULT CALLBACK direct_edit_proc(HWND window, UINT message,
-    WPARAM wp, LPARAM lp)
-{
-    if (message == WM_SETTEXT) ++set_text_messages;
-    if (message == WM_STYLECHANGING || message == WM_STYLECHANGED)
-        ++style_notifications;
-    return DefWindowProcW(window, message, wp, lp);
-}
-
-static void direct_edit_text_and_cpd(void)
-{
-    WNDCLASSW registration = {0};
-    HWND window;
-    registration.hInstance = GetModuleHandleW(NULL);
-    registration.lpfnWndProc = direct_edit_proc;
-    registration.lpszClassName = L"Ntvdm.Edit.TextAndCpd";
-    CHECK(RegisterClassW(&registration));
-    window = CreateWindowExW(0, registration.lpszClassName, L"", 0,
-        0, 0, 8, 8, NULL, NULL, registration.hInstance, NULL);
-    CHECK(window != NULL);
-    if (window) {
-        check_stored_text(window);
-        check_saved_cpd(window, registration.hInstance, registration.lpszClassName);
-        check_window_state(window);
-        CHECK(DestroyWindow(window));
-    }
-    CHECK(UnregisterClassW(registration.lpszClassName, registration.hInstance));
-}
-
 int main(void)
 {
     password_transform_boundary();
-    descriptor_contract();
-    direct_edit_text_and_cpd();
-    layout_codepage_contract();
-    message_character_contract();
+    resource_names();
     if (!failures) puts("WOW_CONTROL_STRING_OK");
     return failures ? 1 : 0;
 }

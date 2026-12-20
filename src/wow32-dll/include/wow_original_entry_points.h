@@ -5,7 +5,6 @@
 #include "wow_original_window_access.h"
 #include "wow_original_thunk.h"
 #include "compat/include/wow_hook_callback.h"
-#include "compat/include/wow_native_text_descriptor.h"
 #include "compat/include/wow_cleanup_bindings.h"
 #include "compat/include/wow_bitmap_bindings.h"
 #include "compat/include/wow_registry_binding.h"
@@ -32,9 +31,7 @@ VOID WINAPI WowOriginalFreeTask(PVOID);
 ATOM WINAPI wow_original_register_class(WNDCLASSA *, DWORD *);
 BOOL WINAPI wow_original_unregister_class(LPCSTR, HINSTANCE);
 BOOL WINAPI wow_original_get_class_info(HINSTANCE, LPCSTR, WNDCLASSA *);
-LONG WINAPI wow_original_default_window_proc(struct tagWND *, UINT, WPARAM, LPARAM, DWORD);
 HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
-void WINAPI wow_original_text_capture(wow_native_text_descriptor *, const struct _LARGE_STRING *);
 INT WINAPI GetStdClassNumber(LPSTR);
 LPCSTR WINAPI wow_original_class_name(UINT);
 ATOM WINAPI wow_original_class_atom(UINT);
@@ -51,8 +48,5 @@ UINT WINAPI WowOriginalPrintSetupDialogProc(HWND, UINT, WPARAM, LPARAM);
 UINT WINAPI WowOriginalFindReplaceDialogProc(HWND, UINT, WPARAM, LPARAM);
 extern unsigned char __stdcall W32DllInitialize(void *, unsigned long, void *);
 HGLOBAL WINAPI ConvertObjDescriptor(HANDLE, UINT);
-void WINAPI SetWindowState(struct tagWND *, UINT);
-void WINAPI ClearWindowState(struct tagWND *, UINT);
-void WINAPI wow_original_change_compat_state(struct tagWND *, BOOL);
 extern const wow_cleanup_provider wow_original_cleanup_provider;
 #endif

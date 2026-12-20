@@ -26,7 +26,7 @@ int main(void)
         WM_NCXBUTTONUP, WM_UNICHAR, WM_QUERYUISTATE, WM_UAHINIT };
     const WORD absent[] = { WM_NULL, WM_CREATE, WM_DESTROY, WM_USER };
 
-    static const wow_default_message_provider provider = { InitMessageTables, wow_default_message_copy, wow_default_message_reset };
+    static const wow_default_message_provider provider = { { gawDefWindowMsgs, gawDefWindowSpecMsgs } };
     if (!wow_default_messages_bind(&provider)) return 9;
     memset(storage, 0xa5, sizeof(storage));
     if (wow_private_user_get_def_window_proc_bits(NULL, 101) != 0) return 1;
@@ -36,6 +36,14 @@ int main(void)
     memset(bits, 0, 101);
     max_message = wow_private_user_get_def_window_proc_bits(bits, 101);
     if (max_message != WM_UAHINIT) return 4;
+    /* Check the complete USER16 bitmap including unset bits and padding. */
+    for (index = 0; index < 101 * 8; ++index) {
+        const WORD *p;
+        for (p = gawDefWindowMsgs; *p && *p != index; ++p) {}
+        if (!*p)
+            for (p = gawDefWindowSpecMsgs; *p && *p != index; ++p) {}
+        if (!!*p != !!(bits[index / 8] & (1u << (index % 8)))) return 12;
+    }
     for (index = 0; index < ARRAYSIZE(required); ++index)
         if (!(bits[required[index] >> 3] & (1u << (required[index] & 7))))
             return 5;

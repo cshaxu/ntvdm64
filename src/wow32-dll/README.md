@@ -1,5 +1,10 @@
 # WOW32 DLL target component
 
+T510 S6 delegates native default processing to USER32. See
+[Shared USER control bindings](#shared-user-control-bindings) for the
+remaining WOW state and message bitmap. This supersedes historical
+control, drawing and default-window recovery notes below.
+
 T510 S4 uses the native USER32 EDIT class with a Win16 storage bridge.
 See [Native EDIT and Win16 storage](#native-edit-and-win16-storage).
 For Win16 dialogs see [Native dialogs](#native-dialogs).
@@ -380,41 +385,9 @@ storage to the existing parent collector instead of demanding immediate free;
 class lookup removal/native ownership and original cleanup remain unchanged.
 Whole-product and retained-reader reclamation revalidation is pending.
 
-ADAPTER-WOW-063 private-word composition now selects original client
-_SetWindowLong and RTL _GetWindowLong alongside xxxSetWindowLong. Their
-production callers retain local original storage; TestWindowProcess uses
-the existing exact-allocation ownership predicate, not a sampled PID or
-foreign resource view. Original ntsend call macros are reused. This graph
-addition compiles in production-cohort r5 but is not yet product-linked.
-Source/export audit proves the internal
-getter is called only for nonnegative indices; its production selection
-rejects negative indices rather than importing unused GetWindowData. Public
-negative access stays in the existing facade. No dummy provider or inferred
-private flags are added.
-
-ADAPTER-WOW-063 original private-word setter composition: select the unchanged
-kernel/getset.c xxxSetWindowLong body in the production provider. FCallerOk
-is bound only in this finite translation unit to the existing retained local
-state ownership check, not to a guessed NT4 system/logon privilege. Original
-CBFNID control extents, private-index guards, old values and writes remain
-original; the existing xxxSetWindowData continuation owns approved GWL_STYLE
-host mutation. This does not implement incoming CPD normalization or complete
-the separate client/RTL getset selection. No new mirror or guest difference.
-
-ADAPTER-WOW-058/063 production composition corrections: the shared original
-control precompile boundary includes limits.h, as pinned OpenNT client/precomp.h
-does, for ListBox signed bounds. The timer entry includes the existing retained
-WND layout explicitly before inspecting fnid. These are declaration dependencies,
-not new state, algorithms, native-private casts or original mirror changes.
-
-ADAPTER-WOW-063 style service: the reached xxxSetWindowData edge accepts
-GWL_STYLE only, after original client validation and xxxSetWindowLong private
-access checks. Retain its exact PWND allocation before the existing native
-SetWindowLongA callout/return boundary; do not assign the requested value into
-the projection after callbacks. Native USER owns the resulting style and
-notifications, including the owner-approved pre-4.0 difference. No helper,
-message filter or additional mirror diff. CPD/private-precomp closure remains
-separate; fixture success is not full product acceptance.
+ADAPTER-WOW-063 originally selected the client and RTL private-word
+paths alongside the kernel setter. The surviving private getter accepts
+only nonnegative offsets. See [Shared USER control bindings](#shared-user-control-bindings).
 
 ADAPTER-WOW-063 / OPENNT-HOST-107: original ComboBox help inheritance now
 has its original rtl/help.c owner. Only the private-property leaf changes:
@@ -547,13 +520,8 @@ The ADAPTER-WOW-022 registration callback uses the ADAPTER-WOW-061 scoped
 FillWindow call to installed NtUserFillWindow. The host handles clipping,
 brush origin and CTLCOLOR. This preserves the void output-table ABI.
 
-ADAPTER-WOW-013's copied default-window message arrays and hand-written merge
-are removed. OPENNT-HOST-094 now supplies original WowGetDefWindowProcBits;
-the existing output-table slot keeps its ABI and only validates the buffer,
-initializes the original tables and establishes the zeroed-buffer precondition.
-The provider Ninja graph selects a distinct original client.c object. This
-is staged S3 recovery, not a published change. The retained bitmap fixture
-also checks repeated publication and untouched trailing bytes.
+T510 S6 supersedes the ADAPTER-WOW-013 and OPENNT-HOST-094 bitmap
+providers. The registered output-table slot retains its original ABI.
 
 ADAPTER-WOW-066 pins original combo/list private messages in the shared
 wow_control_message_abi.h declaration carrier. Original wmsgcb.c/wcntl32.c
@@ -585,7 +553,7 @@ an OpenNT mirror root: the selected 77 original WOW32 C bodies, `wow32.def`,
 Original USER support bodies remain in their original `src/non-mvdm/`
 paths.
 
-`source/` contains the 21 finite bindings selected by the formal WOW32 link.
+`source/` contains the bindings selected by the formal WOW32 link.
 They live with the late-loaded DLL because they service original WOW32 and
 original USER calls in that DLL address space.  `include/` contains their
 target-local declarations.
@@ -638,110 +606,25 @@ See [the Win16 bridge](../compat/README.md#win16-dialogs).
 
 ## Shared USER control bindings
 
-ADAPTER-WOW-058 measures SYSTEM_FONT through GdiGetCharDimensions and
-captures display depth in the scoped drawing context.
+The WOW output table registers the default-window bitmap callback for
+Win16 USER. The DLL supplies two constant message lists from
+[server.c](../non-mvdm/windows/core/ntuser/kernel/server.c).
+[Compat](../compat/wow_private_user_compat.c) checks the destination
+size before writing, merges both lists into the guest buffer and leaves
+trailing bytes untouched. No per-control tables or shell hook atom
+are needed for this operation.
 
-ADAPTER-WOW-051's existing scoped native-message mechanism now also supplies
-SendMessageW and DefWindowProcW. Original control A/W selection must not be
-forced through an ANSI-only boundary. The same macro retains execution owner,
-native result publication, error and unwind handling; no second message
-dispatcher is added. Private PWND worker callers still require their separate
-argument/layout audit and are not globally aliased to these public HWND APIs.
+[Private window access](../compat/wow_user_private_access.c) handles
+the guest procedure and borrowed WOW words. USER32 handles native
+style and other public negative indices. Nonnegative accesses retain
+the class extra-byte and dialog storage checks. The guest window
+projection and its relationship checks remain live through callbacks.
+The duplicate client caption buffer, its lock and the client WND
+relationship graph retired with the private default-window worker.
 
-ADAPTER-WOW-064 supplies the unavailable NtUserInitBrushes environment for
-the unchanged OPENNT-HOST-077 DrawFrame. The original kernel/init.c
-LW_BrushInit monochrome8x8 pattern is retained through public GDI bitmap/brush
-creation; system brushes are borrowed from native GetSysColorBrush, border
-metrics from GetSystemMetrics, and drawing uses ADAPTER-WOW-057 PolyPatBlt.
-The original server-wide initializer cannot be imported without display/server
-ownership and the installed win32u lacks its export. This finite process-life
-resource binding has no renderer, guest data, system mutation or mirror-body
-diff. Initialization publishes only a complete brush set, deletes its temporary
-bitmap, and retains the one gray brush until process exit.
-
-The private TEB exposes its existing stable scratch buffer to the original
-large-string capture body. It makes no assumption about the native Windows
-TEB layout. Current delivery evidence is indexed by the active mirror-diff
-audit register.
-
-ADAPTER-WOW-063 retains one original WND plus the captured class extra
-allocation in the existing HWND binding.
-Its control-state call seam now joins original SetWindowState/ClearWindowState
-to the audited native leaves and refreshes that same retained view on return.
-The void original contract cannot report an adapter failure: failed readiness
-or refresh uses the existing invariant-failure boundary, never silent stale
-success. No additional style message or independent flag mutation is added.
-
-The window owner retains and frees that one allocation.
-The existing terminal owner sets original WFDESTROYED on retained host state
-before canonical resource finalization, matching createw.c's final-release
-precondition. This does not yet prove the earlier child/WM_NCDESTROY timing;
-that ordering remains part of the full lifecycle acceptance.
-The state is host-only and must never replace the 176-byte guest projection.
-Existing callback-entry WW refresh now updates the retained client WND's
-geometry/style/module from the same native sample and publication lock.
-The separate client refresh helper delegates there, retaining no duplicate
-field-copy policy. Private flags, FNID and control pointers remain untouched.
-The same projection retains numeric GWL_ID for child windows in original
-WND.spmenu. A child ID is not a menu pointer or a translated handle. Initial
-creation and later refresh both read it; a transition out of child style
-clears the former numeric value rather than treating it as a MENU address.
-Real top-level MENU pointer projection remains a separate unfinished edge.
-Canonical entries refresh the existing state through that owner. Final
-destruction consumes it without requiring a new native geometry query.
-The existing committed graph refresh now feeds its same-process observations
-to that same update owner on native return. External observations never enter
-this path; unenrolled local windows remain unenrolled. No second geometry
-sampling/enumeration is introduced. Module identity is read through native
-USER, not inferred from the current task. Group verification remains pending.
-
-ADAPTER-WOW-057/061 additionally bind original lb1.c NtUserAlterWindowStyle
-through the named x86 native HWND/mask/value leaf and required existing WND
-refresh. Original list code retains its multicolumn/version mask policy;
-there is no SetWindowLong fallback or added style notification. The S3 ledger
-records pinned native call-site/stack evidence. Native mutation/notification
-and mocked readiness/refresh failure assertions are staged, not run.
-
-The same original-control facade maps existing enable/move/position/parent/
-activation/scroll services to the common scoped native-call owner. ShowWindow uses the same boundary:
-original SHOW_OPENWINDOW is the public value1/SW_SHOWNORMAL alias, not a private
-operation. DC release stays with native GDI/USER. These are build bindings, not
-new control policies or proof that the full original group is selected.
-
-Original ListBox NtUserDragDetect likewise uses scoped native DragDetect:
-the original user32.def exports these as the same operation. Keep the POINT
-unchanged and leave selection/button-up/WM_BEGINDRAG policy in lboxctl2.c;
-the adapter does not add an input loop or synthesize drag notifications.
-
-The same call boundary now covers original public UpdateWindow/RedrawWindow
-and Unicode SetWindowText/SetDlgItemText calls. The existing native-call
-owner releases/restores execution permission and publishes return state;
-SetDlgItemText targets the child selected by its native item lookup, not the
-dialog's thread by assumption. The original-control facade explicitly selects
-the redirects, including the existing SendMessageW wrapper, without depending
-on the original WOW thunk build profile.
-
-ADAPTER-WOW-058 also captures the existing default geometry context before
-entering original controls. lboxrare.c:xxxLBSize calls original GetWindowBorders
-directly, outside DefWindowProcWorker; a default-message-only TLS snapshot
-was insufficient. Both snapshots are installed only after successful capture
-and restored together in finally. Destruction does not acquire new metrics.
-No original border arithmetic or native metric policy is replaced. Nested
-default-worker restoration checks are staged; full list resize is unverified.
-
-ADAPTER-WOW-063 captures the class extra extent and A/W provenance in
-the existing window record. The binding owns one allocation from creation
-through last-reference release. The client WND refresh is implemented in
-`wow_window_client_state_bindings.c`.
-
-The same ADAPTER-WOW-063 owner captures native stored window names through
-the SDK-declared InternalGetWindowText, not application WM_GETTEXT. The
-original clmsg.c name readers require retained Unicode length/buffer state;
-modern USER does not expose its WND allocation, and importing its server
-heap is excluded. Creation/refresh/free now pair that buffer with the retained
-WND. A per-binding short read lock protects replacement; it must never span
-application/native callouts. The default-window worker holds the lock
-only for synchronous stored-name reads.
+USER32 supplies native control procedures, text and drawing. T510 S6
+removes the former private brush, rectangle, character conversion and
+state providers. Native callouts retain their WOW execution scope.
 
 `src/compat/wow_user_runtime.c` owns the single USER TLS binding and lock,
 compiled once into NTVDM. WOW32 imports those parent operations rather than

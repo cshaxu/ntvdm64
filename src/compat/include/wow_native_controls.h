@@ -1,43 +1,5 @@
 #ifndef WOW_NATIVE_CONTROLS_H
 #define WOW_NATIVE_CONTROLS_H
 #include <windows.h>
-#include <stddef.h>
-
-/* Native GDI accepts these records opaquely; their original field layouts
- * remain declared and checked by the calling component. */
-struct _POLYPATBLT;
-
-/* OPENNT-HOST-118: inspected x86 USER counted-input layout, not NT4
- * LARGE_STRING. Borrowed text remains live only through the native call. */
-typedef struct wow_native_text_descriptor {
-    ULONG length;
-    ULONG maximum_length_and_ansi;
-    ULONG buffer;
-    ULONG buffer_upper;
-} wow_native_text_descriptor;
-C_ASSERT(sizeof(void *) == 4);
-C_ASSERT(sizeof(wow_native_text_descriptor) == 16);
-C_ASSERT(offsetof(wow_native_text_descriptor, buffer) == 8);
-C_ASSERT(offsetof(wow_native_text_descriptor, buffer_upper) == 12);
-
-/* ADAPTER-WOW-057. Callers retain the existing task/native-call scopes. */
-typedef enum wow_control_native_service {
-    WOW_CONTROL_CHAR_DIMENSIONS,
-    WOW_CONTROL_TEXT_FACE_ALIAS,
-    WOW_CONTROL_POLY_PAT_BLT,
-    WOW_CONTROL_GET_CPD,
-    WOW_CONTROL_SET_WINDOW_STATE,
-    WOW_CONTROL_CLEAR_WINDOW_STATE,
-    WOW_CONTROL_FILL_WINDOW,
-    WOW_CONTROL_DEF_SET_TEXT
-} wow_control_native_service;
-BOOL WINAPI wow_control_native_ready(wow_control_native_service service);
-int WINAPI wow_edit_native_GdiGetCharDimensions(HDC, TEXTMETRICW *, LPINT);
-int WINAPI wow_edit_native_GetTextFaceAliasW(HDC, int, LPWSTR);
-BOOL WINAPI wow_edit_native_PolyPatBlt(HDC, DWORD, struct _POLYPATBLT *, DWORD, DWORD);
-DWORD WINAPI wow_edit_native_NtUserGetCPD(HWND, DWORD, DWORD);
-VOID WINAPI wow_edit_native_NtUserSetWindowState(HWND, UINT);
-VOID WINAPI wow_edit_native_NtUserClearWindowState(HWND, UINT);
 BOOL WINAPI wow_edit_native_NtUserFillWindow(HWND, HWND, HDC, HBRUSH);
-BOOL WINAPI wow_native_set_window_text(HWND, const wow_native_text_descriptor *);
 #endif

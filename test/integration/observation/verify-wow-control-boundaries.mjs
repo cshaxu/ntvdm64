@@ -33,7 +33,7 @@ const sources = ['src/wow32-dll', 'src/non-mvdm/windows/core/ntuser', 'src/compa
     'test/integration/observation/wow_button_focus_service_probe.c',
     'test/integration/observation/wow_style_notification_probe.c',
     'test/integration/observation/wow_cpd_class_normalization_probe.c',
-    'test/support/wow_window_access_unreached.h', 'test/support/wow_control_entry_fixture_provider.h', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];
+    'test/support/wow_window_access_unreached.h', 'test/support/wow_class_client_fixture_provider.h', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];
 
 function gitFiles(flags) {
     return execFileSync('git.exe', ['-C', repo, 'ls-files', '-z', ...flags, '--', ...sources], {
@@ -65,14 +65,13 @@ try {
 
     const cases = selected.length ? selected : [
         'wow_dialog_getset_fixture',
-        'wow_default_messages_fixture', 'wow_default_state_fixture',
+        'wow_default_messages_fixture',
         'wow_edit_call_fixture', 'wow_edit_storage_fixture',
-        'wow_default_window_binding_fixture', 'wow_default_native_fixture',
         'wow_dialog_creation_entry_fixture',
         'wow_dialog_keyboard_entry_fixture',
-        'wow_control_string_fixture', 'wow_text_measure_failure_fixture', 'wow_mnemonic_drawing_fixture', 'wow_default_original_fixture',
-        'wow_button_drawing_fixture', 'wow_control_draw_state_fixture',
-        'wow_edit_view_fixture', 'wow_button_focus_service_probe', 'wow_dialog_native_owner_probe',
+        'wow_control_string_fixture', 'wow_text_measure_failure_fixture', 'wow_mnemonic_drawing_fixture',
+        'wow_control_draw_state_fixture',
+        'wow_button_focus_service_probe', 'wow_dialog_native_owner_probe',
         'wow_control_fnid_fixture', 'wow_native_controls_fixture',
         'wow_task_profile_fixture', 'wow_task_profile_existing_fixture',
         'wow_def_window_bits_fixture', 'wow_original_dde_free_fixture'

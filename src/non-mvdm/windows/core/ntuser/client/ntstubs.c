@@ -9,7 +9,7 @@
 * 03-19-95 JimA             Created.
 \**************************************************************************/
 
-#if defined(WOW_ORIGINAL_CONTROL_TEXT) || defined(WOW_ORIGINAL_DIALOG_GETSET)
+#ifdef WOW_ORIGINAL_DIALOG_GETSET
 #include "precomp.h"
 #else
 #define WOW_ORIGINAL_CLASS_QUERY
@@ -114,34 +114,3 @@ LONG_PTR _SetWindowLongPtr(
     ENDCALL(LONG_PTR);
 }
 #endif
-
-
-#ifdef WOW_ORIGINAL_CONTROL_TEXT
-BOOL _DefSetText(
-    HWND hwnd,
-    LPCWSTR lpszText,
-    BOOL bAnsi)
-{
-    LARGE_STRING str;
-
-    BEGINCALL()
-
-        if (lpszText) {
-            if (bAnsi)
-                RtlInitLargeAnsiString((PLARGE_ANSI_STRING)&str,
-                        (LPSTR)lpszText, (UINT)-1);
-            else
-                RtlInitLargeUnicodeString((PLARGE_UNICODE_STRING)&str,
-                        lpszText, (UINT)-1);
-        }
-
-        retval = (DWORD)NtUserDefSetText(
-                hwnd,
-                lpszText ? &str : NULL);
-
-    ERRORTRAP(0);
-    ENDCALL(BOOL);
-}
-#endif
-
-

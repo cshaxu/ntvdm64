@@ -39,17 +39,8 @@ struct _WW *WINAPI wow_user_borrow_window(HWND);
 /* General original WND identity, not permission to use private control words.
  * Callback pair first, then current committed handle generation, including
  * original short-handle uniqueness forms. Requires USER execution ownership.
- * Retains the complete reachable graph; never samples native HWND state. */
+ * Resolves the retained identity, without rebuilding guest relationships. */
 struct tagWND *WINAPI wow_user_borrow_window_state(HWND);
-/* Exact retained identity only; does not prepare fields or a relationship graph. */
-struct tagWND *WINAPI wow_user_borrow_window_identity(HWND);
-/* Prepare and publish the full reachable host WND graph from committed exact
- * generations. All visited nodes remain retained until the outermost active
- * scope leaves, including targets introduced by a nested refresh.
- * Caller owns USER execution and supplies the observed desktop identity.
- * NULL root refreshes all suspended original roots in one transaction;
- * without an active scope/original state that form is a successful no-op. */
-BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *, HWND);
 DWORD *WINAPI wow_user_borrow_window_class(HWND);
 DWORD *WINAPI wow_user_borrow_class(wow_class_lookup_context *, ATOM, HANDLE);
 DWORD *WINAPI wow_user_borrow_named_class(HINSTANCE, const UNICODE_STRING *);

@@ -298,7 +298,7 @@ static void verify_mdi_creation(void)
     CHECK(DestroyWindow(frame));
 }
 typedef struct name_reader_case {
-    wow_window_words_binding *binding;
+    HWND window;
     HANDLE short_seen, long_seen;
     volatile LONG stop, reads, errors;
 } name_reader_case;
@@ -307,24 +307,11 @@ static DWORD WINAPI name_reader_thread(void *parameter)
 {
     name_reader_case *test = parameter;
     for (;;) {
-        PWND state = wow_window_words_lock_client_name(test->binding);
-        BOOL valid = state != NULL;
-        ULONG chars = 0;
-        if (state) {
-            ULONG i;
-            WCHAR expected;
-            chars = state->strName.Length / sizeof(WCHAR);
-            expected = chars == 300 ? L'X' : L'Y';
-            valid = (chars == 300 || chars == 600) && !state->strName.bAnsi &&
-                state->strName.Buffer &&
-                state->strName.MaximumLength >= (chars + 1) * sizeof(WCHAR);
-            if (valid) {
-                for (i = 0; i < chars; ++i)
-                    if (state->strName.Buffer[i] != expected) valid = FALSE;
-                if (state->strName.Buffer[chars] != 0) valid = FALSE;
-            }
-            wow_window_words_unlock_client_name(test->binding);
-        }
+        WCHAR text[601];
+        ULONG i, chars = InternalGetWindowText(test->window, text, ARRAYSIZE(text));
+        WCHAR expected = chars == 300 ? L'X' : L'Y';
+        BOOL valid = (chars == 300 || chars == 600) && !text[chars];
+        for (i = 0; valid && i < chars; ++i) if (text[i] != expected) valid = FALSE;
         if (!valid) InterlockedIncrement(&test->errors);
         InterlockedIncrement(&test->reads);
         if (valid) SetEvent(chars == 300 ? test->short_seen : test->long_seen);
@@ -352,10 +339,8 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
     name_reader_case test = {0};
     WCHAR short_name[301], long_name[601];
     HANDLE thread;
-    PWND name_state;
+    WCHAR text[601];
     unsigned i, before = name_messages;
-    WCHAR *unchanged = NULL;
-    ULONG length = 17, capacity = 23;
     wow_user_borrow_scope scope;
     if (!wow_user_borrow_enter(&scope)) {
         CHECK(FALSE);
@@ -367,93 +352,22 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
     long_name[600] = 0;
     CHECK(SetWindowTextW(window, short_name));
     SetLastError(0x7654);
-    CHECK(wow_window_client_refresh(window));
+    CHECK(wow_window_words_refresh(window, binding));
     CHECK(GetLastError() == 0x7654);
-    CHECK(!wow_window_client_capture_name_buffer(NULL, NULL, 0, &unchanged, &length, &capacity));
-    CHECK(!unchanged && length == 17 && capacity == 23);
-#ifndef WOW_NAME_BASELINE
     {
-        WCHAR scratch[256], input[601], *captured;
+        WCHAR input[601];
         const unsigned sizes[] = {0, 1, 254, 255, 256, 600};
         unsigned k, j;
         for (k = 0; k < ARRAYSIZE(sizes); ++k) {
             for (j = 0; j < sizes[k]; ++j) input[j] = L'Q';
             input[sizes[k]] = 0;
             CHECK(SetWindowTextW(window, input));
-            captured = NULL;
-            SetLastError(0x7654);
-            CHECK(wow_window_client_capture_name_buffer(window, scratch, ARRAYSIZE(scratch),
-                &captured, &length, &capacity));
-            CHECK(GetLastError() == 0x7654 && length == sizes[k] * sizeof(WCHAR));
-            CHECK(captured && !wcscmp(captured, input));
-            CHECK((captured == scratch) == (sizes[k] < 255));
-            if (captured && captured != scratch) HeapFree(GetProcessHeap(), 0, captured);
-        }
-        captured = NULL; length = 17; capacity = 23;
-        CHECK(!wow_window_client_capture_name_buffer(NULL, scratch, ARRAYSIZE(scratch), &captured, &length, &capacity));
-        CHECK(!captured && length == 17 && capacity == 23);
-    }
-#endif
-    if (GetEnvironmentVariableW(L"WOW_NAME_CAPTURE_BENCH", NULL, 0)) {
-        LARGE_INTEGER frequency, start, end;
-        unsigned mode, sample, n;
-        QueryPerformanceFrequency(&frequency);
-        for (mode = 0; mode < 4; ++mode) {
-            const WCHAR *value = mode == 1 ? short_name : mode == 2 ? long_name : L"caption";
-            CHECK(SetWindowTextW(window, value));
             CHECK(wow_window_words_refresh(window, binding));
-            for (sample = 0; sample < 9; ++sample) {
-                QueryPerformanceCounter(&start);
-                for (n = 0; n < 1000; ++n) {
-                    if (mode == 3) CHECK(SetWindowTextW(window, n & 1 ? L"caption" : L"changed"));
-                    CHECK(wow_window_words_refresh(window, binding));
-                }
-                QueryPerformanceCounter(&end);
-                fprintf(stderr, "name_capture mode=%u sample=%u calls=1000 us=%.3f\n", mode, sample,
-                    (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
-            }
+            CHECK(InternalGetWindowText(window, text, ARRAYSIZE(text)) == sizes[k] && !wcscmp(text, input));
         }
-    }
-    if (GetEnvironmentVariableW(L"WOW_NAME_TRANSACTION_BENCH", NULL, 0)) {
-        HWND extra[31] = {0};
-        LARGE_INTEGER frequency, start, end;
-        unsigned mode, sample, n;
-        CHECK(SetWindowTextW(window, L"caption"));
-        CHECK(wow_window_words_refresh(window, binding));
-        QueryPerformanceFrequency(&frequency);
-        for (mode = 0; mode < 2; ++mode) {
-            ULONG count = 0, local = 0, owned = 0;
-            mvdm_softpc_wow_window_observation *rows;
-            if (mode) for (n = 0; n < ARRAYSIZE(extra); ++n) {
-                extra[n] = create_versioned(FALSE, TRUE, 0x1234030a);
-                CHECK(extra[n] != NULL);
-            }
-            CHECK(fixture_user_window_project_graph(&window, 1));
-            CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count));
-            rows = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*rows));
-            CHECK(rows != NULL);
-            if (!rows) break;
-            CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, rows, &count));
-            for (n = 0; n < count; ++n) if (rows[n].process_id == GetCurrentProcessId()) {
-                wow_window_words_binding *held = wow_window_words_acquire((HWND)(ULONG_PTR)rows[n].links.window);
-                ++local;
-                if (held && wow_window_words_client_state_value(held)) ++owned;
-                wow_window_words_release(held);
-            }
-            for (sample = 0; sample < 9; ++sample) {
-                QueryPerformanceCounter(&start);
-                for (n = 0; n < 1000; ++n) CHECK(wow_window_words_project_current(count, rows));
-                QueryPerformanceCounter(&end);
-                fprintf(stderr, "name_transaction mode=%u sample=%u calls=1000 rows=%lu local=%lu names=%lu us=%.3f\n",
-                    mode, sample, count, local, owned,
-                    (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
-            }
-            HeapFree(GetProcessHeap(), 0, rows);
-        }
-        for (n = 0; n < ARRAYSIZE(extra); ++n) if (extra[n]) CHECK(DestroyWindow(extra[n]));
     }
     CHECK(SetWindowTextW(window, short_name));
-    CHECK(wow_window_client_refresh(window));
+    CHECK(wow_window_words_refresh(window, binding));
     {
         mvdm_softpc_wow_window_observation row;
         WW *words = wow_window_words_value(binding);
@@ -470,16 +384,15 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
             /* Text is independent of the observed fields. */
             CHECK(SetWindowTextW(window, long_name));
             CHECK(wow_window_words_project_current(1, &row));
-            CHECK(state->strName.Length == 600 * sizeof(WCHAR) &&
-                !lstrcmpW(state->strName.Buffer, long_name));
+            CHECK(InternalGetWindowText(window, text, ARRAYSIZE(text)) == 600 && !lstrcmpW(text, long_name));
             CHECK(SetWindowTextW(window, L""));
             CHECK(wow_window_words_project_current(1, &row));
-            CHECK(!state->strName.Length);
+            CHECK(!InternalGetWindowText(window, text, ARRAYSIZE(text)));
             CHECK(SetWindowTextW(window, short_name));
             CHECK(wow_window_words_project_current(1, &row));
         } else CHECK(FALSE);
     }
-    test.binding = binding; /* Caller's reference outlives the joined reader. */
+    test.window = window;
     test.short_seen = CreateEventW(NULL, TRUE, FALSE, NULL);
     test.long_seen = CreateEventW(NULL, TRUE, FALSE, NULL);
     CHECK(test.short_seen && test.long_seen);
@@ -489,11 +402,11 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
     if (!thread) goto close_events;
     CHECK(WaitForSingleObject(test.short_seen, 10000) == WAIT_OBJECT_0);
     CHECK(SetWindowTextW(window, long_name));
-    CHECK(wow_window_client_refresh(window));
+    CHECK(wow_window_words_refresh(window, binding));
     CHECK(WaitForSingleObject(test.long_seen, 10000) == WAIT_OBJECT_0);
     for (i = 0; i < 100; ++i) {
         CHECK(SetWindowTextW(window, i & 1 ? short_name : long_name));
-        CHECK(wow_window_client_refresh(window));
+        CHECK(wow_window_words_refresh(window, binding));
     }
     InterlockedExchange(&test.stop, 1);
     /* Never return stack storage or release its binding with a live reader. */
@@ -501,13 +414,10 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
     CHECK(test.reads >= 2 && test.errors == 0);
     CloseHandle(thread);
     CHECK(SetWindowTextW(window, L""));
-    CHECK(wow_window_client_refresh(window));
-    name_state = wow_window_words_lock_client_name(binding);
-    CHECK(name_state && !name_state->strName.Length && name_state->strName.Buffer &&
-        !name_state->strName.Buffer[0]);
-    if (name_state) wow_window_words_unlock_client_name(binding);
+    CHECK(wow_window_words_refresh(window, binding));
+    CHECK(!InternalGetWindowText(window, text, ARRAYSIZE(text)));
     CHECK(SetWindowTextW(window, long_name));
-    CHECK(wow_window_client_refresh(window));
+    CHECK(wow_window_words_refresh(window, binding));
     CHECK(name_messages == before);
 close_events:
     if (test.short_seen) CloseHandle(test.short_seen);
@@ -517,7 +427,7 @@ close_events:
 static void verify_refreshed_child_id(HWND child, wow_window_words_binding *borrow)
 {
     static const DWORD ids[] = { 0xfe01, 0, 0xfffffe02 };
-    PWND state, parent_state;
+    PWND state;
     HWND parent = GetParent(child);
     LONG saved_id = GetWindowLongA(child, GWL_ID);
     unsigned i;
@@ -538,8 +448,7 @@ static void verify_refreshed_child_id(HWND child, wow_window_words_binding *borr
         return;
     }
     CHECK(state->cbwndExtra == (int)GetClassLongA(child, GCL_CBWNDEXTRA));
-    CHECK(wow_window_access_current()->state_extent(state) == sizeof(*state) + (SIZE_T)state->cbwndExtra);
-    parent_state = state->spwndParent;
+    CHECK(HeapSize(GetProcessHeap(), 0, state) >= sizeof(*state) + (SIZE_T)state->cbwndExtra);
     for (i = 0; i < ARRAYSIZE(ids); ++i) {
         WINDOWINFO info = {sizeof(info)};
         DWORD sampled = 0;
@@ -549,8 +458,7 @@ static void verify_refreshed_child_id(HWND child, wow_window_words_binding *borr
         CHECK(wow_window_client_ensure_state(child));
         CHECK(wow_window_words_refresh_info(child, borrow, &info, &sampled));
         CHECK((DWORD)(ULONG_PTR)state->spmenu == ids[i] && sampled == ids[i]);
-        CHECK(GetParent(child) == parent && state->head.h == child &&
-            state->spwndParent == parent_state);
+        CHECK(GetParent(child) == parent && state->head.h == child);
         CHECK(wow_window_words_client_state_value(borrow) == state);
     }
     SetLastError(ERROR_SUCCESS);
@@ -606,13 +514,6 @@ static void verify_versioned_creation(void)
             CHECK(wow_window_words_cleanup_value(borrow)->thread == NULL);
             CHECK(state && TestWF(state, WFDESTROYED) && !state->fnid);
             CHECK(wow_window_words_acquire(window) == NULL);
-            if (!i) {
-                PWND held_name = wow_window_words_lock_client_name(borrow);
-                CHECK(held_name && held_name->strName.Buffer && held_name->strName.Length == 1200 &&
-                    held_name->strName.Buffer[0] == L'Y' && held_name->strName.Buffer[599] == L'Y' &&
-                    held_name->strName.Buffer[600] == 0);
-                if (held_name) wow_window_words_unlock_client_name(borrow);
-            }
             if (backing) {
                 /* Retirement removes identity, not storage still borrowed by
                  * an original control's retained relationship generation. */
@@ -741,7 +642,7 @@ static void verify_sampled_generation_reuse(void)
     mvdm_softpc_wow_window_words_view first_words = {0};
     mvdm_softpc_wow_window_words_view next_words = {0};
     WW *first, *next;
-    wow_window_words_binding *first_binding, *related;
+    wow_window_words_binding *first_binding;
     wow_user_borrow_scope outer, inner;
     BOOL published = FALSE, entered = FALSE;
     first_words.module16 = 0x2222; next_words.module16 = 0x4444;
@@ -761,12 +662,7 @@ static void verify_sampled_generation_reuse(void)
     CHECK(first && first->hMod16 == first_words.module16);
     CHECK(wow_user_borrow_window(window) == first);
     first_binding = wow_user_borrow_observed_binding(window);
-    related = first_binding;
-    CHECK(first_binding && fixture_user_borrow_window_relation(first_binding, 2, &related));
-    CHECK(related == NULL); /* Empty child is not a failed lookup. */
-    related = first_binding;
-    CHECK(!fixture_user_borrow_window_relation(first_binding, 4, &related));
-    CHECK(related == first_binding); /* Invalid edge leaves output intact. */
+    CHECK(first_binding && wow_window_words_value(first_binding) == first);
     if (!mvdm_softpc_wow_page_domain_retire_handle(LOWORD(window), NULL)) {
         CHECK(FALSE); goto done;
     }
@@ -787,8 +683,7 @@ static void verify_sampled_generation_reuse(void)
     CHECK(next && next != first && next->hMod16 == next_words.module16);
     CHECK(wow_window_words_value(wow_user_borrow_observed_binding(window)) == next);
     CHECK(first && first->hMod16 == first_words.module16);
-    related = first_binding;
-    CHECK(fixture_user_borrow_window_relation(first_binding, 2, &related) && !related);
+    CHECK(wow_window_words_value(first_binding) == first);
 done:
     if (published)
         CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(window), NULL));

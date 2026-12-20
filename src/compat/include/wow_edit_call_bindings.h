@@ -2,37 +2,31 @@
 #define WOW_EDIT_CALL_BINDINGS_H
 #include <windows.h>
 #include "wow_control_fnid_provider.h"
-struct _LARGE_STRING;
-BOOL WINAPI wow_edit_NtUserDefSetText(HWND, const struct _LARGE_STRING *);
 /* ADAPTER-WOW-061: original EDIT caller shape; existing native boundary
  * handles CTLCOLOR reentry. HWND/HDC/HBRUSH are already native identities. */
 BOOL WINAPI wow_edit_FillWindow(HWND, HWND, HDC, HBRUSH);
 struct wow_task_client_info;
 /* Borrowed from the currently bound WOW task, valid within its EDIT scope. */
 const struct wow_task_client_info *WINAPI wow_edit_client_info(void);
-VOID WINAPI wow_edit_set_window_state(HWND, UINT);
-VOID WINAPI wow_edit_clear_window_state(HWND, UINT);
 /* Required original registration input. An unsupported internal FNID is a
  * binding invariant failure, never a zero size that bypasses validation. */
 DWORD WINAPI wow_edit_control_extent(WORD);
-#if defined(WOW_ORIGINAL_CONTROL_STATE_CALLS) || defined(WOW_ORIGINAL_EDIT_CLIENT)
+#if defined(WOW_ORIGINAL_EDIT_CLIENT)
 #include "wow_user_client_view_layout.h"
 #endif
 #ifdef WOW_ORIGINAL_EDIT_CLIENT
 #include "wow_edit_entry_bindings.h"
-#include "wow_edit_native_bindings.h"
+#include "wow_native_controls.h"
 #include "wow_edit_state_bindings.h"
 #include "wow_user_private_access.h"
-#include "wow_default_window_bindings.h"
+#include "wow_default_message_bindings.h"
 #include "wow_dialog_state_bindings.h"
 #include "wow_edit_menu_bindings.h"
 #include "wow_window_client_state_bindings.h"
 #include "wow_window_creation_binding.h"
-#define gSharedInfo wow_default_message_state
 #define CBFNID wow_edit_control_extent
 #define GetClientInfo() wow_edit_client_info()
 #define FillWindow wow_edit_FillWindow
-#define SendMessageWorker wow_window_client_send_message
 /* Shared original control/dialog resource operations retain the existing
  * native-call execution/return owner; do not bypass it with SDK aliases. */
 #define NtUserEnableWindow wow_native_EnableWindow

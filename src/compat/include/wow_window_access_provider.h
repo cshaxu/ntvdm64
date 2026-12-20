@@ -8,22 +8,17 @@ struct mvdm_softpc_wow_window_words_view;
 
 struct tagCLS;
 struct _LARGE_STRING;
-struct mvdm_softpc_wow_window_observation;
 typedef struct wow_window_layout {
-    SIZE_T state_bytes, words_bytes, class_bytes;
+    SIZE_T state_bytes, words_bytes;
     DWORD ansi_creation_flag, ansi_creator_style;
     WORD procedure_handle_tag, dialog_fnid;
 } wow_window_layout;
-/* Call-local creation input; name transfers only with the existing successful
- * attachment. No second owner or persistent copy of original window state. */
 typedef struct wow_window_state_initialization {
     HWND window;
     WINDOWINFO info;
     int class_extra_bytes;
     DWORD module_version, compatibility_flags, control_id;
     BOOL ansi_creator;
-    WCHAR *name;
-    ULONG name_length, name_capacity;
     const struct _WW *words;
 } wow_window_state_initialization;
 
@@ -44,16 +39,9 @@ typedef struct wow_window_access_provider {
         struct mvdm_softpc_wow_window_words_view *);
     VOID (WINAPI *initialize_state)(struct tagWND *,
         const wow_window_state_initialization *);
-    SIZE_T (WINAPI *state_extent)(const struct tagWND *);
-    WCHAR *(WINAPI *promote_state)(struct tagWND *, struct tagWND *, struct tagCLS *);
-    VOID (WINAPI *initialize_resource)(struct tagWND *, struct tagCLS *,
-        const struct mvdm_softpc_wow_window_observation *, HWND);
-    WCHAR *(WINAPI *refresh_state)(struct tagWND *, struct _WW *,
-        const WINDOWINFO *, DWORD, DWORD, WCHAR *, ULONG, ULONG);
-    VOID (WINAPI *publish_links)(struct tagWND *, struct tagCLS *, ATOM,
-        struct tagWND *, struct tagWND *, struct tagWND *, struct tagWND *);
-    WCHAR *(WINAPI *state_name)(struct tagWND *);
-    BOOL (WINAPI *name_equal)(struct tagWND *, const WCHAR *, ULONG);
+    VOID (WINAPI *bind_class)(struct tagWND *, struct tagCLS *);
+    VOID (WINAPI *refresh_state)(struct tagWND *, struct _WW *,
+        const WINDOWINFO *, DWORD, DWORD);
     WORD (WINAPI *state_fnid)(struct tagWND *);
     WORD (WINAPI *mark_destroyed)(struct tagWND *);
     BOOL (WINAPI *creation_class_name)(const struct _LARGE_STRING *,

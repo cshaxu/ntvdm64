@@ -4,28 +4,18 @@ set(wow_extra_order
   obj_compat_wow_window_capture_obj
   obj_compat_wow_registry_binding_obj
   obj_opennt-user_control-body-winmgrc_obj
-  obj_opennt-user_control-view-winmgr_obj
-  obj_opennt-user_control-view-wow_obj
   obj_opennt-user_hdata_obj
   obj_opennt-user_clres_obj
   obj_opennt-user_rtlinit_obj
   obj_opennt-user_ntstubs_obj
   obj_opennt-user_clmenu_obj
   obj_opennt-user_clglobal_obj
-  obj_opennt-user_control-text_obj
-  obj_wow32-dll_wow_control_state_obj
   obj_wow32-dll_wow_control_fnid_obj
   obj_compat_ntuser_rtl_compat_obj
-  obj_compat_wow-control-rect_obj
-  obj_opennt-user_default-client_obj
   obj_opennt-user_private-word-reader_obj
-  obj_opennt-user_window-procedure-map_obj
   obj_opennt-user_private-word-client_obj
   obj_opennt-user_private-word-setter_obj
-  obj_wow32-dll_wow_default_window_bits_obj
   obj_opennt-user_default-messages_obj
-  obj_opennt-user_control-draw_obj
-  obj_opennt-user_control-text-rtl_obj
   obj_opennt-user_cleanup_obj
   obj_opennt-user_class-remove_obj
   obj_opennt-user_class-register_obj
@@ -61,15 +51,10 @@ set(wow_extra_order
   obj_compat_wow_dialog_keyboard_binding_obj
   obj_compat_wow_dialog_procedure_bindings_obj
   obj_compat_wow_dialog_finalization_binding_obj
-  obj_compat_wow_default_message_bindings_obj
-  obj_compat_wow_default_native_bindings_obj
-  obj_compat_wow_default_state_bindings_obj
-  obj_compat_wow_default_window_bindings_obj
   obj_compat_wow_edit_call_bindings_obj
   obj_compat_wow_edit_storage_obj
   obj_compat_wow_edit_reconcile_obj
   obj_compat_wow_edit_entry_bindings_obj
-  obj_compat_wow_edit_native_bindings_obj
   obj_compat_wow_edit_state_bindings_obj
   obj_wow32-dll_wow_control_extent_bindings_obj
   obj_compat_wow_window_client_access_bindings_obj
@@ -88,13 +73,10 @@ set(wow_extra_order
   obj_compat_wow_clipboard_epoch_obj
   obj_compat_wow_standard_class_bindings_obj
   obj_compat_wow_user_registration_bridge_obj
-  obj_adapter-win32_chartran_obj
-  obj_adapter-win32_random_obj
   obj_adapter-win32_crt_compat_obj
   obj_compat_wow_start_glass_obj
   obj_compat_wow_hook_native_binding_obj
   obj_compat_wow_fonts_obj
-  obj_compat_wow_control_brushes_obj
   obj_compat_wow_dialog_slots_obj
   obj_compat_wow_user_failure_obj
   obj_compat_wow_native_controls_obj

@@ -175,14 +175,14 @@ provider callback or MVDM change is not justified by this audit.
 
 [btnctl.c, line 1232](https://github.com/cshaxu/ntvdm64/blob/9b875a4736bed03a93fad178241386e227ec3ce3/src/non-mvdm/windows/core/ntuser/client/btnctl.c#L1232)
 uses DrawFrame and DrawPushButton. At 1339 it already calls DrawEdge.
-The [push helper, line 636](../../../src/non-mvdm/windows/core/ntuser/rtl/draw.c)
+The push helper, line 636 (`../../../src/non-mvdm/windows/core/ntuser/rtl/draw.c`)
 requests BF_ADJUST internally on a local RECT, chooses raised/sunken,
 selects a checked dither brush based on color depth and highlight,
 restores both colors and only then optionally updates the caller RECT.
 Keep that owner. DrawFrame also serves editml.c:1976 and editsl.c:2305.
 
 * Try native FillRect first, then DrawEdge. Remove corresponding XP
-  definitions and [production aliases, line 108](../../../tools/build/wow32/include/control-drawing/precomp.h)
+  definitions and production aliases, line 108 (`../../../tools/build/wow32/include/control-drawing/precomp.h`)
   together to avoid import collisions. Check every unit sharing the forced
   header. Recheck DrawDiagonalLine, DrawDiagonal and FillTriangle after
   retiring private DrawEdge. Preserve client/draw.c and DrawFrame.
@@ -190,7 +190,7 @@ Keep that owner. DrawFrame also serves editml.c:1976 and editsl.c:2305.
   disposition separate. No blanket substitution of DrawFrameControl.
 * tools/build/wow-controls/units.cmake:97–99 builds rtl/draw.c again with
   test/integration/wow-controls/edit-drawing/precomp.h:22–29.
-  [push_button_contract, line 48](../../../test/integration/wow-controls/wow_edit_drawing_fixture.c)
+  push_button_contract, line 48 (`../../../test/integration/wow-controls/wow_edit_drawing_fixture.c`)
   uses synthetic handles and exact PolyPatBlt captures. Do not pass those
   handles to USER32. Keep deterministic assertions on edge flags, caller
   rectangle, dither choice and color restoration with test-owned leaves.

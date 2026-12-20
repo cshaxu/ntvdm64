@@ -35,7 +35,7 @@ static __inline BOOL wow_user_unlock_resource(HANDLE resource, HANDLE module)
         UnlockResource(resource);
 }
 HANDLE WINAPI WOWFindResourceExWCover(HANDLE, LPCWSTR, LPCWSTR, WORD);
-int WCSToMBEx(WORD, LPCWSTR, int, LPSTR *, int, BOOL);
+#include "compat/include/wow_multibyte.h"
 HMENU WINAPI wow_user_load_menuW(HINSTANCE, LPCWSTR);
 
 #define FINDRESOURCEEXA(module, name, type, language) \

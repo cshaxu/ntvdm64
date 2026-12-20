@@ -31,7 +31,7 @@ if(NTVDM_ARCH STREQUAL "x86")
   set_property(TARGET wow-print-provider_objects PROPERTY FIXTURE_LIBRARIES gdi32.lib)
 endif()
 fixture(wow-cursor-resource-route LINK test/compat/wow_cursor_resource_route_fixture.c
-  src/compat/wow_private_user_compat.c src/compat/wow_default_message_bindings.c)
+  src/compat/wow_private_user_compat.c)
 set_property(TARGET wow-cursor-resource-route_objects PROPERTY INCLUDE_DIRECTORIES
   "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src")
 target_compile_definitions(wow-cursor-resource-route_objects PRIVATE _USER32_ UNICODE _UNICODE
@@ -64,7 +64,7 @@ if(NTVDM_ARCH STREQUAL "x86")
   endforeach()
   set_property(TARGET wow-cursor-call_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
   fixture(wow-cursor-resource LINK test/integration/wow_cursor_resource_fixture.c
-    src/compat/wow_private_user_compat.c src/compat/wow_default_message_bindings.c)
+    src/compat/wow_private_user_compat.c)
   set_property(TARGET wow-cursor-resource_objects PROPERTY INCLUDE_DIRECTORIES
     "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src")
   target_compile_options(wow-cursor-resource_objects PRIVATE /WX)

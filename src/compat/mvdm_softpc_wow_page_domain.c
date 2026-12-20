@@ -2388,19 +2388,16 @@ int mvdm_softpc_wow_page_domain_observe_window(unsigned long window,
     return 1;
 }
 
-static ULONG copy_window_fields(ULONG backing, wow_client_graph_fields *row,
-    ULONG *relation_keys)
+static ULONG copy_window_fields(ULONG backing, mvdm_softpc_wow_window_observation *row)
 {
     ULONG targets[4], j;
     ULONG fields[MVDM_SOFTPC_WND_BYTES / sizeof(ULONG)];
-    ZeroMemory(row, sizeof(*row));
     /* Caller pins this exact backing, or enumerates the committed domain
      * with guest execution excluded. Never re-resolve a retained HWND. */
     page_domain_copy_owned_ram(backing, fields, sizeof(fields));
     row->links.window = fields[MVDM_SOFTPC_WND_HEAD_HANDLE / 4u];
     for (j = 0; j < 4u; ++j) {
         ULONG server = fields[window_relation_offsets[j] / 4u];
-        if (relation_keys) relation_keys[j] = server;
         /* Preserve full historical identity, not a fresh slot lookup. */
         /* Known exact WND backing is this domain's allocated RAM. Retain
          * scalar SAS behavior for every arbitrary/non-owned address. */
@@ -2423,7 +2420,6 @@ static int copy_window_observation(ULONG backing,
     const mvdm_softpc_wow_window_borrow *borrow,
     mvdm_softpc_wow_window_observation *row)
 {
-    wow_client_graph_fields fields;
     ULONG cls, j, name;
     ULONG class_fields[MVDM_SOFTPC_CLS_BYTES / sizeof(ULONG)];
     int owned_class;
@@ -2433,13 +2429,7 @@ static int copy_window_observation(ULONG backing,
         row->thread_id = borrow->thread_id;
         row->module = borrow->module;
     }
-    cls = copy_window_fields(backing, &fields, NULL);
-    row->links = fields.links;
-    CopyMemory(row->window_rect, fields.window_rect, sizeof(row->window_rect));
-    CopyMemory(row->client_rect, fields.client_rect, sizeof(row->client_rect));
-    row->style = fields.style;
-    row->exstyle = fields.exstyle;
-    row->control_id = fields.control_id;
+    cls = copy_window_fields(backing, row);
     if (!cls) return 1; /* Cold desktop has no observed descriptor yet. */
     owned_class = page_domain_class_allocation(cls) != NULL;
     cls -= domain.client_delta;
@@ -2480,23 +2470,6 @@ static int copy_window_observation(ULONG backing,
     return 1;
 }
 
-int mvdm_softpc_wow_page_domain_read_window_view(ULONG backing,
-    mvdm_softpc_wow_window_observation *row)
-{
-    mvdm_softpc_wow_window_borrow *borrow;
-    mvdm_softpc_wow_window_observation value;
-    DWORD saved = GetLastError();
-    if (!row) { SetLastError(ERROR_INVALID_PARAMETER); return 0; }
-    if (!page_domain_menu_context() ||
-            !(borrow = window_borrow_find(backing)) || !borrow->references) {
-        SetLastError(ERROR_INVALID_STATE); return 0;
-    }
-    if (!copy_window_observation(backing, borrow, &value)) return 0;
-    *row = value;
-    SetLastError(saved);
-    return 1;
-}
-
 int mvdm_softpc_wow_page_domain_borrow_callback_window(ULONG window, ULONG *backing)
 {
     ULONG client, pinned;
@@ -2527,45 +2500,6 @@ int mvdm_softpc_wow_page_domain_borrow_callback_window(ULONG window, ULONG *back
         if (!pinned) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return 0; }
     }
     *backing = client;
-    SetLastError(saved);
-    return 1;
-}
-
-int mvdm_softpc_wow_page_domain_borrow_window_relation(ULONG backing,
-    ULONG relation, ULONG *target)
-{
-    mvdm_softpc_wow_window_borrow *source, *destination;
-    ULONG server, client, pinned;
-    DWORD saved = GetLastError();
-    if (!target || relation >= 4u) {
-        SetLastError(ERROR_INVALID_PARAMETER); return 0;
-    }
-    if (!page_domain_menu_context() ||
-            !(source = window_borrow_find(backing)) || !source->references) {
-        SetLastError(ERROR_INVALID_STATE); return 0;
-    }
-    server = page_domain_read_owned_word(backing + window_relation_offsets[relation]);
-    if (!server) { *target = 0; SetLastError(saved); return 1; }
-    client = server - domain.client_delta;
-    destination = window_borrow_find(client);
-    if (destination) {
-        /* Incoming published links can retain a withdrawn generation. Do
-         * not resolve its handle slot, which may already name a replacement. */
-        if (destination->references == 0xffffffffu) {
-            SetLastError(ERROR_ARITHMETIC_OVERFLOW); return 0;
-        }
-        ++destination->references;
-    } else {
-        ULONG handle = mvdm_cpu_access_current()->read_dword(client + MVDM_SOFTPC_WND_HEAD_HANDLE);
-        /* Cold live nodes (notably the desktop) may not yet have a borrow
-         * record. Validate the full live identity and allocation together. */
-        if (page_domain_window_lookup(handle) != client) {
-            SetLastError(ERROR_INVALID_STATE); return 0;
-        }
-        pinned = mvdm_softpc_wow_page_domain_borrow_window(handle);
-        if (!pinned) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return 0; }
-    }
-    *target = client;
     SetLastError(saved);
     return 1;
 }
@@ -2984,34 +2918,4 @@ int mvdm_softpc_wow_page_domain_collect_observed_windows(void)
     if (!mvdm_softpc_wow_page_domain_collect_observed_classes()) return 0;
     SetLastError(saved);
     return 1;
-}
-
-static int copy_client_graph_fields(ULONG backing,
-    const mvdm_softpc_wow_window_borrow *borrow,
-    wow_client_graph_fields *row, ULONG *relation_keys)
-{
-    ULONG cls = copy_window_fields(backing, row, relation_keys);
-    int owned;
-    row->module = borrow->module;
-    if (!cls) return 1; /* Cold desktop has no observed descriptor yet. */
-    owned = page_domain_class_allocation(cls) != NULL;
-    cls -= domain.client_delta;
-    row->class_atom = (WORD)(owned ?
-        page_domain_read_owned_word(cls + MVDM_SOFTPC_CLS_ATOM) :
-        mvdm_cpu_access_current()->read_dword(cls + MVDM_SOFTPC_CLS_ATOM));
-    return 1;
-}
-
-int mvdm_softpc_wow_page_domain_read_graph_fields(ULONG backing,
-    wow_client_graph_fields *row,ULONG *keys)
-{
-    mvdm_softpc_wow_window_borrow *borrow;
-    wow_client_graph_fields value;
-    DWORD saved=GetLastError();
-    if(!row || !keys){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
-    if(!page_domain_menu_context() || !(borrow=window_borrow_find(backing)) || !borrow->references){
-        SetLastError(ERROR_INVALID_STATE);return 0;
-    }
-    if(!copy_client_graph_fields(backing,borrow,&value,keys))return 0;
-    *row=value;SetLastError(saved);return 1;
 }

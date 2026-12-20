@@ -7,7 +7,6 @@
 #include "wow_user_runtime.h"
 #include "wow_class_client_bindings.h"
 #include "../../support/wow_class_client_fixture_provider.h"
-#include "../../support/wow_control_entry_fixture_provider.h"
 #include "wow_user_object_bindings.h"
 #include <stdio.h>
 #pragma comment(lib, "comctl32.lib")
@@ -464,8 +463,7 @@ int __cdecl main(void)
      * inactive-task branch. Scheduling/guest instructions have separate
      * CCPU coverage. No ownership or dispatch function is success-stubbed. */
     if (!wow_window_access_bind(&wow_fixture_window_access_provider) ||
-            !wow_class_client_bind(&wow_fixture_class_client_provider) ||
-            !wow_control_entry_bind(&fixture_control_entry_provider)) return 3;
+            !wow_class_client_bind(&wow_fixture_class_client_provider)) return 3;
     client.classes = &classes; client.callback = callback; client.thread = &thread;
     process.classes = &classes; process.objects = &objects; thread.ppi = &process;
     CHECK(wow_user_runtime_bind(&runtime_thread, &runtime, &thread, &client));

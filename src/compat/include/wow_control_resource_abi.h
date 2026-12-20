@@ -121,11 +121,7 @@
 #define DST_TYPEMASK            0x0007
 #include <string.h>
 #include <wchar.h>
-int WCSToMBEx(WORD, LPCWSTR, int, LPSTR *, int, BOOL);
 #include "wow_multibyte.h"
-#define WCSToMB(pUnicodeString, cbUnicodeChar, ppAnsiString, nAnsiChar,\
-bAllocateMem)\
-WCSToMBEx(0, pUnicodeString, cbUnicodeChar, ppAnsiString, nAnsiChar, bAllocateMem)
 #include <pshpack2.h>
 typedef struct {
     WORD wDlgVer;

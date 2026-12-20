@@ -176,12 +176,6 @@ NtUserWaitMessage(
     VOID);
 
 W32KAPI
-BOOL
-NtUserDefSetText(
-    IN HWND hwnd,
-    IN PLARGE_STRING Text OPTIONAL);
-
-W32KAPI
 NTSTATUS
 NtUserTestForInteractiveUser(
     IN PLUID pluidCaller);
@@ -223,13 +217,6 @@ NtUserCreateWindowEx(
     IN DWORD dwFlags,
     IN PACTIVATION_CONTEXT pActCtx);
 
-
-W32KAPI
-ULONG_PTR
-NtUserGetCPD(
-    IN HWND hwnd,
-    IN DWORD options,
-    IN ULONG_PTR dwData);
 
 W32KAPI
 BOOL

@@ -7,6 +7,7 @@
 #include <stddef.h>
 
 #include "wow_standard_class_provider.h"
+#include "wow_class_client_bindings.h"
 
 static const wow_standard_class_provider *provider;
 
@@ -20,33 +21,25 @@ static const BYTE class_indices[] = {
     0, 0, 0, 5, 1, 3, 6, 4, 2, 16, 17, 20, 18, 19, 7
 };
 
-BOOL WINAPI wow_standard_classes_copy_client_atoms(const wow_cleanup_shared *source,
-    ATOM *output, UINT count)
+static BOOL process_control(unsigned index)
 {
-    if (!source || !output || count != 23u) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    CopyMemory(output, source->atomSysClass, sizeof(source->atomSysClass));
-    return TRUE;
-}
-
-static BOOL process_control(WORD fnid)
-{
-    return fnid != provider->fnids[9] && fnid != provider->fnids[12] &&
-        fnid != provider->fnids[13] && fnid != provider->fnids[11];
+    return index != WOW_WC_DESKTOP && index != WOW_WC_MENU &&
+        index != WOW_WC_SWITCH && index != WOW_WC_ICON;
 }
 
 BOOL WINAPI wow_standard_classes_bind_cleanup(wow_cleanup_context *context)
 {
     wow_cleanup_shared shared = {0};
+    const WORD *fnids;
     PROC restore = (PROC)wow_class_call_original_native;
     unsigned i;
     if (!context || !context->shared || !provider) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
-    for (i = 2; i < ARRAYSIZE(provider->fnids); ++i) {
+    fnids = wow_class_client_provider_current()->fnids;
+    for (i = WOW_WC_BUTTON; i < WOW_WC_COUNT; ++i) {
         wow_standard_class_view view;
-        if (!process_control(provider->fnids[i])) continue;
+        if (!process_control(i)) continue;
         if (!wow_standard_class_describe(provider->name(i), &view))
             return FALSE;
         shared.atomSysClass[class_indices[i]] = view.atom;
@@ -55,13 +48,13 @@ BOOL WINAPI wow_standard_classes_bind_cleanup(wow_cleanup_context *context)
     shared.apfnClientW.pfnDefWindowProc = (PROC)DefWindowProcW;
     shared.apfnClientW.pfnButtonWndProc = restore;
     shared.apfnClientW.pfnStaticWndProc = restore;
-    shared.apfnClientW.pfnListBoxWndProc = (PROC)wow_control_client_procedure(provider->fnids[5], TRUE);
-    shared.apfnClientW.pfnComboBoxWndProc = (PROC)wow_control_client_procedure(provider->fnids[3], TRUE);
+    shared.apfnClientW.pfnListBoxWndProc = (PROC)wow_control_client_procedure(fnids[WOW_WC_LIST], TRUE);
+    shared.apfnClientW.pfnComboBoxWndProc = (PROC)wow_control_client_procedure(fnids[WOW_WC_COMBO], TRUE);
     /* Recovered dialog state must keep its canonical original owner after
      * a guest module unload; modern USER has no corresponding PDLG. */
     shared.apfnClientW.pfnDialogWndProc = (PROC)wow_dialog_window_procW;
     shared.apfnClientW.pfnMDIClientWndProc = restore;
-    shared.apfnClientW.pfnComboListBoxProc = (PROC)wow_control_client_procedure(provider->fnids[14], TRUE);
+    shared.apfnClientW.pfnComboListBoxProc = (PROC)wow_control_client_procedure(fnids[WOW_WC_COMBO_LIST], TRUE);
     /* XP init.c:2546-2566, same original ICLS order and null DDE/IME slots.
      * Native USER owns desktop/menu/switch/icon-title/tooltip/ghost windows;
      * none is a published WOW process-control class in this binding. */
@@ -92,7 +85,7 @@ BOOL WINAPI wow_standard_class_describe(LPCSTR name,
     }
     if (!provider) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
     index = provider->classify((LPSTR)name);
-    if (index <= 1 || (UINT)index >= ARRAYSIZE(provider->fnids)) {
+    if (index <= 1 || (UINT)index >= WOW_WC_COUNT) {
         SetLastError(ERROR_CLASS_DOES_NOT_EXIST); return FALSE;
     }
     class_name = provider->name((UINT)index);
@@ -113,7 +106,7 @@ BOOL WINAPI wow_standard_class_describe(LPCSTR name,
         SetLastError(ERROR_INVALID_DATA); return FALSE;
     }
     result.atom = atom;
-    result.fnid = provider->fnids[index];
+    result.fnid = wow_class_client_provider_current()->fnids[index];
     *output = result;
     return TRUE;
 }
@@ -146,13 +139,13 @@ BOOL WINAPI wow_standard_classes_prepare(wow_class_lookup_context *classes,
             classes->pclsPublicList || classes->system_classes) {
         SetLastError(ERROR_INVALID_STATE); return FALSE;
     }
-    for (i = 2; i < ARRAYSIZE(provider->fnids); ++i) {
+    for (i = WOW_WC_BUTTON; i < WOW_WC_COUNT; ++i) {
         wow_standard_class_view view;
         UNICODE_STRING name = {0};
         BOOL imported;
         /* These four are original LW_RegisterWindows desktop/menu/switch/
          * icon-title classes, not this process-control registration group. */
-        if (!process_control(provider->fnids[i])) continue;
+        if (!process_control(i)) continue;
         if (!wow_standard_class_describe(provider->name(i), &view))
             goto fail;
         if (!provider->capture_name(provider->name(i), &name))

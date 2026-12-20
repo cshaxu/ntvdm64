@@ -11,9 +11,8 @@ static const wow_task_lifecycle_provider task_lifecycle_provider = {
     xxxUserYield, DestroyTask };
 #include "wow_window_access_provider.h"
 C_ASSERT(sizeof(WW) % __alignof(CLS) == 0);
-#include "wow32-dll/include/wow_window_name_view.h"
 static const wow_window_access_provider window_access_provider = {
-    xxxSetWindowLong, _GetWindowLong, _SetWindowLong, wow_user_load_menuW, wow_original_window_handle, FNID_DEFWINDOWPROC, wow_original_restore_window_words, wow_original_window_layout, wow_original_capture_window_words, wow_original_initialize_window_state, wow_original_window_state_extent, wow_original_promote_window_state, wow_original_initialize_resource_window, wow_original_refresh_window_state, wow_original_publish_window_links, wow_original_window_name, wow_window_name_equal, wow_original_window_fnid, wow_original_mark_window_destroyed, wow_original_creation_class_name };
+    xxxSetWindowLong, _GetWindowLong, _SetWindowLong, wow_user_load_menuW, wow_original_window_handle, FNID_DEFWINDOWPROC, wow_original_restore_window_words, wow_original_window_layout, wow_original_capture_window_words, wow_original_initialize_window_state, wow_original_bind_window_class, wow_original_refresh_window_state, wow_original_window_fnid, wow_original_mark_window_destroyed, wow_original_creation_class_name };
 #include "wow_registration_provider.h"
 static const wow_registration_provider registration_provider = { FreeDDEData, GetClassWOWWords, wow_original_registration_exchange, wow_original_registered_callbacks, wow_original_set_registered_callbacks, wow_original_edit_callbacks_ready, wow_original_registration_lifecycle, wow_original_registration_window_callback };
 #include "wow_task_cleanup_entry.h"
@@ -30,13 +29,13 @@ static const wow_task_cleanup_provider cleanup_provider = {
     wow_original_task_cleanup_uninitialized, wow_original_task_retire_async, WowOriginalFreeTask };
 #include "compat/include/wow_class_client_bindings.h"
 static const wow_class_client_provider class_client_provider = {
-    wow_original_register_class, wow_original_unregister_class, wow_original_get_class_info, xxxRegisterClassEx, GetClassPtr, _InnerGetClassPtr, wow_original_class_unregister_committed, sizeof(CLS), FNID_DIALOG, wow_original_class_initialize_identity };
-#include "compat/include/wow_native_text_descriptor.h"
+    wow_original_register_class, wow_original_unregister_class, wow_original_get_class_info, xxxRegisterClassEx, GetClassPtr, _InnerGetClassPtr, wow_original_class_unregister_committed, sizeof(CLS),
+    { 0, 0, FNID_BUTTON, FNID_COMBOBOX, FNID_EDIT, FNID_LISTBOX, FNID_MDICLIENT, FNID_SCROLLBAR, FNID_STATIC, FNID_DESKTOP, FNID_DIALOG, FNID_ICONTITLE, FNID_MENU, FNID_SWITCH, FNID_COMBOLISTBOX },
+    wow_original_class_initialize_identity };
 #include "compat/include/wow_bitmap_bindings.h"
 #include "compat/include/wow_cleanup_bindings.h"
-#include "compat/include/wow_default_window_provider.h"
 static const wow_standard_class_provider class_provider = {
-    GetStdClassNumber, wow_original_class_name, wow_original_class_atom, wow_original_class_capture, { 0, 0, FNID_BUTTON, FNID_COMBOBOX, FNID_EDIT, FNID_LISTBOX, FNID_MDICLIENT, FNID_SCROLLBAR, FNID_STATIC, FNID_DESKTOP, FNID_DIALOG, FNID_ICONTITLE, FNID_MENU, FNID_SWITCH, FNID_COMBOLISTBOX } };
+    GetStdClassNumber, wow_original_class_name, wow_original_class_atom, wow_original_class_capture };
 static const wow_task_state_callbacks task_callbacks = {
     wow_original_idle_registered, wow_original_separate_launch, WK32ForegroundIdleHook };
 static const wow_hook_callbacks hook_callbacks = {
@@ -44,23 +43,17 @@ static const wow_hook_callbacks hook_callbacks = {
 static const wow_common_dialog_callbacks dialog_callbacks = {
     WowOriginalDialogProc, WowOriginalPrintSetupDialogProc, WowOriginalFindReplaceDialogProc };
 #include "compat/include/wow_menu_parser_bindings.h"
-#include "compat/include/wow_edit_entry_bindings.h"
-static const wow_control_entry_provider control_entry_provider = { FNID_BUTTON, FNID_EDIT, FNID_COMBOBOX, FNID_LISTBOX, FNID_COMBOLISTBOX };
 #include "compat/include/wow_dialog_api_bindings.h"
 #include "compat/include/wow_dialog_creation_binding.h"
 #include "compat/include/wow_default_message_bindings.h"
-static const wow_default_message_provider default_message_provider = { InitMessageTables, wow_default_message_copy, wow_default_message_reset };
-#include "compat/include/wow_control_state_provider.h"
-static const wow_control_state_providers control_state_provider = { SetWindowState, ClearWindowState, WFWIN40COMPAT, wow_original_change_compat_state };
+static const wow_default_message_provider default_message_provider = { { gawDefWindowMsgs, gawDefWindowSpecMsgs } };
 #include "compat/include/wow_control_fnid_provider.h"
 #include "compat/include/wow_control_extent_bindings.h"
 int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
 {
     int result;
     if (reason == 1 && !wow_menu_parser_bind(CreateMenuFromResource)) return 0;
-    if (reason == 1 && !wow_control_entry_bind(&control_entry_provider)) return 0;
     if (reason == 1 && !wow_default_messages_bind(&default_message_provider)) return 0;
-    if (reason == 1 && !wow_control_state_bind(&control_state_provider)) return 0;
     if (reason == 1 && !wow_control_fnid_bind(wow_edit_set_window_fnid)) return 0;
     if (reason == 1 && !wow_control_extent_bind(wow_control_registered_extent)) return 0;
     if (reason == 1 && !wow_common_dialog_bind(&dialog_callbacks)) return 0;
@@ -71,10 +64,8 @@ int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
     if (reason == 1 && !wow_window_access_bind(&window_access_provider)) return 0;
     if (reason == 1 && !wow_task_lifecycle_bind(&task_lifecycle_provider)) return 0;
     if (reason == 1 && !wow_class_client_bind(&class_client_provider)) return 0;
-    if (reason == 1 && !wow_native_text_bind(wow_original_text_capture)) return 0;
     if (reason == 1 && !wow_bitmap_bind_provider(WOWLoadBitmapA)) return 0;
     if (reason == 1 && !wow_cleanup_bind(&wow_original_cleanup_provider)) return 0;
-    if (reason == 1 && !wow_default_window_bind(wow_original_default_window_proc)) return 0;
     if (reason == 1 && !wow_task_cleanup_bind(&cleanup_provider)) return 0;
     if (reason == 1 && !wow_native_extension_bind(&extension_provider)) return 0;
     if (reason == 1 && !wow_thunk_bind(&thunk_provider)) return 0;

@@ -1,7 +1,4 @@
 #include "wow_user_task_lifecycle.h"
-#include "wow_edit_entry_bindings.h"
-#include "wow_edit_native_bindings.h"
-#include "wow_native_text_descriptor.h"
 #include "wow_user_client_view_layout.h"
 #include <stdio.h>
 #include <string.h>
@@ -36,49 +33,16 @@ static LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wp, LPARAM
 static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator)
 {
     CHAR narrow_text[] = { 'A', 'B', 0, 'X', 'Y', 0 };
-    LARGE_STRING title = {0};
-    LARGE_STRING *guarded_title;
-    wow_native_text_descriptor converted;
-    SYSTEM_INFO system;
-    BYTE *pages;
-    DWORD old_protection, error;
     WCHAR observed[32] = {0};
     HWND window;
     int parameter = 42;
     nc_creates = creates = destroys = 0; seen_window = NULL;
     expected_parameter = &parameter;
-    RtlInitLargeAnsiString((PLARGE_ANSI_STRING)&title, narrow_text, (UINT)-1);
-    CHECK(title.Length == 2 && title.MaximumLength == 3 && title.bAnsi);
-    GetSystemInfo(&system);
-    pages = VirtualAlloc(NULL, system.dwPageSize * 2, MEM_RESERVE | MEM_COMMIT,
-        PAGE_READWRITE);
-    CHECK(pages != NULL);
-    if (!pages) return;
-    if (!VirtualProtect(pages + system.dwPageSize, system.dwPageSize,
-            PAGE_NOACCESS, &old_protection)) {
-        CHECK(FALSE);
-        VirtualFree(pages, 0, MEM_RELEASE);
-        return;
-    }
-    guarded_title = (LARGE_STRING *)(pages + system.dwPageSize - sizeof(title));
-    *guarded_title = title;
-    __try {
-        wow_native_text_capture(&converted, guarded_title);
-        CHECK(converted.length == title.Length && converted.buffer_upper == 0);
-        CHECK(converted.buffer == (ULONG)(ULONG_PTR)title.Buffer);
-        CHECK(converted.maximum_length_and_ansi ==
-            (title.MaximumLength | 0x80000000u));
-        window = ansi_creator ?
+    window = ansi_creator ?
             CreateWindowExA(0, (LPCSTR)(ULONG_PTR)atom, narrow_text, WS_OVERLAPPED,
                 10, 10, 120, 80, NULL, NULL, module, &parameter) :
             CreateWindowExW(0, (LPCWSTR)(ULONG_PTR)atom, L"AB", WS_OVERLAPPED,
                 10, 10, 120, 80, NULL, NULL, module, &parameter);
-        CHECK(!memcmp(guarded_title, &title, sizeof(title)));
-    } __finally {
-        error = GetLastError();
-        CHECK(VirtualFree(pages, 0, MEM_RELEASE));
-        SetLastError(error);
-    }
     CHECK(window != NULL);
     if (!window) return;
     CHECK(window == seen_window && nc_creates == 1 && creates == 1);
@@ -100,45 +64,6 @@ static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator)
     CHECK(destroys == 1 && !IsWindow(window));
 }
 
-static void check_drawing_context(void)
-{
-    wow_edit_context context = {0};
-    wow_edit_context *outer = wow_edit_current;
-    TEXTMETRICW metrics = {0};
-    HDC dc;
-    HGDIOBJ font;
-    int height = 0;
-
-    CHECK(!wow_control_capture_drawing_context(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
-    SetLastError(0x7319);
-    CHECK(wow_control_capture_drawing_context(&context));
-    CHECK(GetLastError() == 0x7319 && wow_edit_current == outer);
-    CHECK(!context.PUSIFlags && !context.fSnapTo && !context.bKeyboardPref);
-    dc = CreateICW(L"DISPLAY", NULL, NULL, NULL);
-    CHECK(dc != NULL);
-    if (dc) {
-        CHECK(!context.screen_rect.left && !context.screen_rect.top &&
-            context.screen_rect.right == GetDeviceCaps(dc, DESKTOPHORZRES) &&
-            context.screen_rect.bottom == GetDeviceCaps(dc, DESKTOPVERTRES));
-        CHECK(context.screen.BitCount == (UINT)GetDeviceCaps(dc, PLANES) *
-            (UINT)GetDeviceCaps(dc, BITSPIXEL));
-        CHECK(DeleteDC(dc));
-    }
-    dc = CreateCompatibleDC(NULL);
-    CHECK(dc != NULL);
-    if (!dc) return;
-    font = SelectObject(dc, GetStockObject(SYSTEM_FONT));
-    CHECK(font && font != HGDI_ERROR);
-    if (font && font != HGDI_ERROR) {
-        int width = wow_edit_native_GdiGetCharDimensions(dc, &metrics, &height);
-        CHECK(width > 0 && context.cxSysFontChar == width &&
-            context.cySysFontChar == height &&
-            !memcmp(&context.tmSysFont, &metrics, sizeof(metrics)));
-        SelectObject(dc, font);
-    }
-    CHECK(DeleteDC(dc));
-}
-
 int __cdecl wow_dialog_native_creation_fixture(void)
 {
     HINSTANCE module = GetModuleHandleW(NULL);
@@ -154,7 +79,6 @@ int __cdecl wow_dialog_native_creation_fixture(void)
     }
     run_creation(atom, module, FALSE);
     run_creation(atom, module, TRUE);
-    check_drawing_context();
     CHECK(UnregisterClassW((LPCWSTR)(ULONG_PTR)atom, module));
     fprintf(stderr, "native_dialog_creation_failures=%u\n", failures);
     return failures != 0;

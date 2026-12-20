@@ -61,10 +61,10 @@ LRESULT CALLBACK wow_window_class_creation_proc(HWND window, UINT message,
  * procedures. Enrollment must preserve all recovered control families. */
 static BOOL recovered_control_procedure(DWORD procedure)
 {
-    const wow_control_entry_provider *provider = wow_control_original_provider();
+    const WORD *fnids = wow_class_client_provider_current()->fnids;
     const WORD controls[] = {
-        provider->edit_fnid, provider->combo_fnid, provider->list_fnid,
-        provider->combo_list_fnid
+        fnids[WOW_WC_EDIT], fnids[WOW_WC_COMBO], fnids[WOW_WC_LIST],
+        fnids[WOW_WC_COMBO_LIST]
     };
     unsigned i;
     for (i = 0; i < ARRAYSIZE(controls); ++i)
@@ -541,7 +541,7 @@ static BOOL claim_dialog_child(creation_scope *root, HWND window, CREATESTRUCTA 
             child.target = &child.target_snapshot;
         if (LOWORD(cs->hInstance) && !(root->request->style & DS_LOCALEDIT) &&
                 wow_class_words_entry(child.class_words)->fnid ==
-                    wow_control_original_provider()->edit_fnid) {
+                    wow_class_client_provider_current()->fnids[WOW_WC_EDIT]) {
             HANDLE *slot = wow_dialog_ds_slot(root->borrow);
             if (!*slot) {
                 HANDLE segment = wow_dialog_allocate_ds();
@@ -653,7 +653,7 @@ static HWND create_bound(wow_task_order_thread *thread,
     scope.target = (target || scope.target_snapshot.procedure) ? &scope.target_snapshot : NULL;
     if (recovered_control_procedure(scope.target_snapshot.procedure) ||
             (wow_class_words_native_registration(scope.class_words) &&
-             wow_class_words_entry(scope.class_words)->fnid == wow_control_original_provider()->button_fnid) ||
+             wow_class_words_entry(scope.class_words)->fnid == wow_class_client_provider_current()->fnids[WOW_WC_BUTTON]) ||
             captured_module_version) {
         wow_user_runtime_thread *runtime = wow_user_runtime_current();
         wow_class_lookup_entry *entry = wow_class_words_entry(scope.class_words);

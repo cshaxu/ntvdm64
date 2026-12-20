@@ -4,6 +4,5 @@
 #include "wow_bitmap_bindings.h"
 #ifndef WOW_BITMAP_FIXTURE_BINDINGS
 #include "wow_menu_resource_bindings.h"
-#define WCSToMB(text, count, output, capacity, allocate) \
-    WCSToMBEx(0, text, count, output, capacity, allocate)
+#include "compat/include/wow_multibyte.h"
 #endif

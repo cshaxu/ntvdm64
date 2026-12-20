@@ -31,7 +31,6 @@ Abstract:
 
 /* EnumDisplayDevices */
 
-WINGDIAPI int  WINAPI GetTextFaceAliasW(HDC hdc,int c,LPWSTR pwsz);
 /* DC_MANUFACTURER is DC_ICC_MANUFACTURER in 16 bit PRINT.H */
 /* DC_MODEL is DC_ICC_MODEL in 16 bit PRINT.H               */
 HANDLE WINAPI SetObjectOwner( IN HGDIOBJ, IN HANDLE);
@@ -122,7 +121,6 @@ GetHFONT(
     HDC);
 
 BOOL           GdiValidateHandle(HANDLE hObj);
-int            GdiGetCharDimensions(HDC hdc,TEXTMETRICW *lptm,LPINT lpcy);
 
 // Driver-specific pixel format support in GDI
 

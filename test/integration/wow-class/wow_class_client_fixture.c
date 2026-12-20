@@ -1,4 +1,4 @@
-#include "../../support/wow_control_entry_fixture_provider.h"
+#include "wow_user_client_view_layout.h"
 #include "wow_lifecycle_access.h"
 #include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_class_client_bindings.h"
@@ -395,8 +395,7 @@ static void verify_class_module_selection(void)
 int __cdecl main(void)
 {
     verify_local_defaults();
-    if (!wow_control_entry_bind(&fixture_control_entry_provider) ||
-            !wow_window_access_bind(&wow_fixture_window_access_provider) ||
+    if (!wow_window_access_bind(&wow_fixture_window_access_provider) ||
             !wow_class_client_bind(&wow_fixture_class_client_provider)) return 3;
     wow_class_lookup_context classes = {0};
     wow_task_client_info client_info={0,0x030a};

@@ -135,18 +135,13 @@ SetData:
         }
 }
 
+#include "compat/include/wow_page_domain.h"
+
 HWND WINAPI wow_original_window_handle(PWND window)
 {
     return window->head.h;
 }
 
-VOID WINAPI wow_original_change_compat_state(PWND window, BOOL set)
-{
-    if (set) SetWF(window, WFWIN40COMPAT);
-    else ClrWF(window, WFWIN40COMPAT);
-}
-
-#include "compat/include/wow_page_domain.h"
 VOID WINAPI wow_original_restore_window_words(struct _WW *words,
     const mvdm_softpc_wow_window_words_view *view)
 {
@@ -167,7 +162,7 @@ VOID WINAPI wow_original_restore_window_words(struct _WW *words,
 const wow_window_layout *WINAPI wow_original_window_layout(void)
 {
     static const wow_window_layout layout = {
-        sizeof(WND), sizeof(WW), sizeof(CLS),
+        sizeof(WND), sizeof(WW),
         CW_FLAGS_ANSI, WS_EX_ANSICREATOR, WNDPROC_HANDLE, FNID_DIALOG
     };
     return &layout;
@@ -185,51 +180,14 @@ VOID WINAPI wow_original_capture_window_words(const struct _WW *words,
     view->fnid = words->fnid;
 }
 
-SIZE_T WINAPI wow_original_window_state_extent(const struct tagWND *state)
+VOID WINAPI wow_original_bind_window_class(struct tagWND *state, struct tagCLS *identity)
 {
-    return sizeof(WND) + (SIZE_T)state->cbwndExtra;
-}
-
-WCHAR *WINAPI wow_original_promote_window_state(struct tagWND *destination,
-    struct tagWND *source, struct tagCLS *identity)
-{
-    WCHAR *previous = NULL;
-    source->pcls = identity;
-    if (destination) {
-        PWND next = destination->spwndNext, prev = destination->spwndPrev;
-        PWND parent = destination->spwndParent;
-        PWND child = destination->spwndChild, owner = destination->spwndOwner;
-        previous = destination->strName.Buffer;
-        CopyMemory(destination, source, wow_original_window_state_extent(source));
-        destination->head.pSelf = (PBYTE)destination;
-        destination->spwndNext = next; destination->spwndPrev = prev;
-        destination->spwndParent = parent;
-        destination->spwndChild = child; destination->spwndOwner = owner;
-    }
-    return previous;
-}
-
-VOID WINAPI wow_original_initialize_resource_window(struct tagWND *state,
-    struct tagCLS *identity, const mvdm_softpc_wow_window_observation *view,
-    HWND desktop)
-{
-    state->head.h = (HWND)(ULONG_PTR)view->links.window;
-    state->head.pSelf = (PBYTE)state;
-    CopyMemory(&state->rcWindow, view->window_rect, sizeof(RECT));
-    CopyMemory(&state->rcClient, view->client_rect, sizeof(RECT));
-    state->style = view->style; state->ExStyle = view->exstyle;
-    state->hModule = (HANDLE)(ULONG_PTR)view->module;
-    if (TestwndChild(state)) state->spmenu = (PMENU)(ULONG_PTR)view->control_id;
-    if (state->head.h == desktop) state->fnid = FNID_DESKTOP;
-    identity->atomClassName = view->descriptor.atom;
     state->pcls = identity;
 }
 
-WCHAR *WINAPI wow_original_refresh_window_state(struct tagWND *state,
-    struct _WW *words, const WINDOWINFO *info, DWORD control_id, DWORD module,
-    WCHAR *name, ULONG name_length, ULONG name_capacity)
+VOID WINAPI wow_original_refresh_window_state(struct tagWND *state,
+    struct _WW *words, const WINDOWINFO *info, DWORD control_id, DWORD module)
 {
-    WCHAR *previous = NULL;
     BOOL child = (info->dwStyle & (WS_CHILD | WS_POPUP)) == WS_CHILD;
     words->style = info->dwStyle;
     words->ExStyle = info->dwExStyle;
@@ -239,33 +197,11 @@ WCHAR *WINAPI wow_original_refresh_window_state(struct tagWND *state,
         words->state2 = state->state2;
         state->hMod16 = words->hMod16;
         words->fnid = state->fnid;
-        if (name) {
-            previous = state->strName.Buffer;
-            state->strName.Buffer = name;
-            state->strName.Length = name_length;
-            state->strName.MaximumLength = name_capacity;
-            state->strName.bAnsi = FALSE;
-        }
         if (child || TestwndChild(state)) state->spmenu = (PMENU)(ULONG_PTR)control_id;
         state->rcWindow = info->rcWindow; state->rcClient = info->rcClient;
         state->style = info->dwStyle; state->ExStyle = info->dwExStyle;
         state->hModule = words->hModule;
     }
-    return previous;
-}
-
-VOID WINAPI wow_original_publish_window_links(struct tagWND *state,
-    struct tagCLS *resource_identity, ATOM atom, struct tagWND *next,
-    struct tagWND *parent, struct tagWND *child, struct tagWND *owner)
-{
-    if (resource_identity) resource_identity->atomClassName = atom;
-    state->spwndNext = next; state->spwndParent = parent;
-    state->spwndChild = child; state->spwndOwner = owner;
-}
-
-WCHAR *WINAPI wow_original_window_name(struct tagWND *state)
-{
-    return state->strName.Buffer;
 }
 
 WORD WINAPI wow_original_window_fnid(struct tagWND *state)
@@ -303,9 +239,6 @@ BOOL WINAPI wow_original_creation_class_name(const struct _LARGE_STRING *source,
 VOID WINAPI wow_original_initialize_window_state(struct tagWND *state,
     const wow_window_state_initialization *input)
 {
-    state->strName.Buffer = input->name;
-    state->strName.Length = input->name_length;
-    state->strName.MaximumLength = input->name_capacity;
     state->head.h = input->window;
     state->head.pSelf = (PBYTE)state;
     state->cbwndExtra = input->class_extra_bytes;

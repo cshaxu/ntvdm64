@@ -22,10 +22,10 @@ WOW use NTDLL through the existing declarations. See the
 
 T447 S3 (ADAPTER-WIN32-042) exposes the original `WOWGetVDMPointer` ABI
 through `include/wow_user_declarations.h`. WOW32 provides the function.
-The control/resource and character conversion declarations live in
-`include/wow_control_resource_abi.h` and `include/wow_char_conversion_abi.h`
-(OPENNT-HOST-105). These bindings preserve original layouts and calling
-conventions from OpenNT revision 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c.
+The control/resource declarations in `include/wow_control_resource_abi.h`
+preserve original layouts and calling conventions from OpenNT revision
+5c5b979ec08c17d3ca2eb70e8aad62d26515d01c. T510 S6 retires the unused
+character conversion ABI from OPENNT-HOST-105.
 
 The worker RTL adapter owns its surrogate process and thread state. Its PEB
 keeps the lock used by OEMUNI. No environment snapshot lives here.
@@ -250,14 +250,16 @@ lines39-59,revision 5c5b979ec08c17d3ca2eb70e8aad62d26515d01c, now resides
 with its sole C consumer in [cleanup.c](../non-mvdm/windows/core/ntuser/kernel/cleanup.c).
 Its original symbol, table values and type/flag definitions are unchanged.
 
-P24 extracts client/client.c into [wow_class_client.c](../wow32-dll/source/wow_class_client.c) (WOW32 binding owner), [wow_default_window_bits.c](../wow32-dll/source/wow_default_window_bits.c),
-and [wow_control_state.c](../wow32-dll/source/wow_control_state.c) (OpenNT client/client.c:2826, 2834). The remaining
-OpenNT bodies retain their bindings and ABI; RegisterClassWOWA originates at OpenNT `windows/core/ntuser/client/client.c:2183`. Original ntcftxt.h still implements
-class registration. Provenance is recorded in each unit.
+The [class registration owner](../wow32-dll/source/wow_class_client.c)
+retains RegisterClassWOWA from OpenNT `windows/core/ntuser/client/client.c:2183`.
+T510 S6 retires the P24 default-window and state extracts, the P27
+rectangle helper and the private brush and caption providers.
 
-P27 preserves the original OpenNT CopyInflateRect implementation in
-[wow_control_rect.c](wow_control_rect.c) for the WOW controls. The remaining
-public rectangle operations used by the product come from USER32.
+[Window access](wow_user_private_access.c) resolves GWL_WNDPROC and
+GWL_WOWWORDS through the WOW binding and delegates other negative reads
+to USER32. [Default message conversion](wow_private_user_compat.c) fills
+the Win16 USER bitmap from two immutable lists registered by the DLL.
+The borrowed guest window graph remains independent of native drawing.
 
 ## Registry compatibility ownership (T483 S12)
 

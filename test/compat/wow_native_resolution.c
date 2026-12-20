@@ -2,14 +2,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-/* Exercise the real resolvers with one deliberately missing export. System
+/* Exercise the real resolver with one deliberately missing export. System
  * loader, InitOnce and all other symbol resolutions remain native. */
 static const char *missing;
 static BOOL missing_module;
 static unsigned module_queries, symbol_queries;
-static BOOL expect_fatal;
-static unsigned expected_fatals;
-#define MISSING_SERVICE_EXCEPTION ((DWORD)0xe042a012)
 static HMODULE WINAPI test_module(LPCWSTR name)
 {
     ++module_queries;
@@ -30,61 +27,6 @@ static FARPROC WINAPI test_symbol(HMODULE module, LPCSTR name)
 #include CONTROLS_SOURCE
 #undef GetModuleHandleW
 #undef GetProcAddress
-__declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *name, DWORD error)
-{
-    if (expect_fatal && missing && !strcmp(name, missing) && error==ERROR_PROC_NOT_FOUND) {
-        ++expected_fatals; RaiseException(MISSING_SERVICE_EXCEPTION,0,0,NULL);
-    }
-    fprintf(stderr, "unexpected fatal %s %lu\n", name, error);
-    ExitProcess(2);
-}
-static BOOL WINAPI control_dimensions_ready(void)
-{
-    return wow_control_native_ready(WOW_CONTROL_CHAR_DIMENSIONS);
-}
-static unsigned verify_control_isolation(void)
-{
-    static const char *names[] = {"GdiGetCharDimensions", "GetTextFaceAliasW", "PolyPatBlt", "NtUserGetCPD", "NtUserSetWindowState", "NtUserClearWindowState", "NtUserFillWindow", "NtUserDefSetText"};
-    unsigned i, errors=0;
-    BOOL caught=FALSE;
-    for(i=0;i<ARRAYSIZE(names);i++) {
-        BOOL expected=!missing || strcmp(missing,names[i])!=0;
-        SetLastError(1234);
-        if(wow_control_native_ready((wow_control_native_service)i)!=expected ||
-           GetLastError()!=(expected ? 1234 : ERROR_PROC_NOT_FOUND)) ++errors;
-    }
-    if(wow_control_native_ready((wow_control_native_service)-1) ||
-       GetLastError()!=ERROR_INVALID_PARAMETER) ++errors;
-    if(wow_control_native_ready((wow_control_native_service)ARRAYSIZE(names)) ||
-       GetLastError()!=ERROR_INVALID_PARAMETER) ++errors;
-    /* Exercise a retained native operation while another export is absent. */
-    {
-        HDC dc = CreateCompatibleDC(NULL);
-        if(!dc) return errors + 1;
-        if(missing && !strcmp(missing,"GdiGetCharDimensions")) {
-            WCHAR face[LF_FACESIZE];
-            if(wow_edit_native_GetTextFaceAliasW(dc, ARRAYSIZE(face), face)<=0) ++errors;
-        } else {
-            TEXTMETRICW metrics;
-            int height;
-            if(wow_edit_native_GdiGetCharDimensions(dc, &metrics, &height)<=0 ||
-               height!=metrics.tmHeight) ++errors;
-        }
-        DeleteDC(dc);
-    }
-    /* A VOID operation cannot report an absent service as ordinary success.
-     * The real product failure boundary is replaced only to observe dispatch. */
-    expect_fatal=missing && (
-        !strcmp(missing,"NtUserSetWindowState") || !strcmp(missing,"NtUserClearWindowState"));
-    if(expect_fatal) {
-        __try {
-            if(!strcmp(missing,"NtUserSetWindowState")) wow_edit_native_NtUserSetWindowState(NULL,0);
-            else if(!strcmp(missing,"NtUserClearWindowState")) wow_edit_native_NtUserClearWindowState(NULL,0);
-        } __except(GetExceptionCode()==MISSING_SERVICE_EXCEPTION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught=TRUE; }
-        if(!caught || expected_fatals!=1) ++errors;
-    }
-    return errors;
-}
 int main(int argc, char **argv)
 {
     unsigned i, sample, errors=0, calls=10000;
@@ -97,33 +39,30 @@ int main(int argc, char **argv)
     if (!LoadLibraryExW(L"gdi32.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32) ||
         !LoadLibraryExW(L"user32.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32) ||
         !LoadLibraryExW(L"win32u.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32)) return 3;
-    expected=WOW_CONTROL_DEF_SET_TEXT + 1;
+    expected=1;
     missing=strcmp(argv[2],"present") ? argv[2] : NULL;
     if (missing && !strcmp(missing,"module")) { missing=NULL; missing_module=TRUE; }
     if (missing_module) {
         SetLastError(1234);
-        if (control_dimensions_ready() || GetLastError()!=ERROR_MOD_NOT_FOUND || symbol_queries) ++errors;
+        if (fill_window_ready() || GetLastError()!=ERROR_MOD_NOT_FOUND || symbol_queries) ++errors;
         missing_module=FALSE;
     }
-    expected_result=!missing || strcmp(missing,"GdiGetCharDimensions")!=0;
+    expected_result=!missing || strcmp(missing,"NtUserFillWindow")!=0;
     QueryPerformanceFrequency(&frequency);
     for(sample=0;sample<9;sample++) {
         unsigned before=symbol_queries;
         QueryPerformanceCounter(&start);
         for(i=0;i<calls;i++) {
             BOOL result;
-            SetLastError(1234); result=control_dimensions_ready();
+            SetLastError(1234); result=fill_window_ready();
             if (result!=expected_result || GetLastError()!=(expected_result ? 1234 : ERROR_PROC_NOT_FOUND)) ++errors;
         }
         QueryPerformanceCounter(&end);
         printf("resolver family=%s missing=%s sample=%u calls=%u symbols=%u us=%.3f errors=%u\n",argv[1],argv[2],sample,calls,symbol_queries-before,1e6*(end.QuadPart-start.QuadPart)/frequency.QuadPart,errors);
     }
-#ifdef EXPECT_RETRY
-    if(symbol_queries!=expected*(missing ? 9*calls : 1)) ++errors;
-#else
     if(symbol_queries!=expected) ++errors;
-#endif
-    errors+=verify_control_isolation();
+    if(missing && (wow_edit_native_NtUserFillWindow(NULL,NULL,NULL,NULL) ||
+                    GetLastError()!=ERROR_PROC_NOT_FOUND)) ++errors;
     printf("resolver_done symbols=%u modules=%u errors=%u\n",symbol_queries,module_queries,errors);
     return errors ? 1 : 0;
 }

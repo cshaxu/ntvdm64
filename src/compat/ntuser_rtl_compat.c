@@ -1,35 +1,37 @@
-/*
- * Finite modern bindings for the selected original USER chartran.c slice.
- * Allocation remains compatible with the reached WOW32 LocalFree ownership.
- */
+#include "include/wow_multibyte.h"
 
-#include "include/wow_char_conversion_abi.h"
-#include <stdlib.h>
-
-/* XP kernel/kbdlyout.c:869-881,978-985 and inc/ntcb.h:5288-5296:
- * use the layout file's language, not the input language in LOWORD(HKL).
- * Native USER supplies the active KLID; GDI supplies its charset information.
- * Do not cache across layout changes or read private CLIENTINFO storage. */
-USHORT WINAPI OpenNtUserThreadCodePage(VOID)
+/* Bitmap, cursor and menu names use the system ANSI code page, independent
+ * of the keyboard layout. Size the allocation including the terminator. */
+int WINAPI MBToWCS(LPCSTR text, int count, LPWSTR *output, int capacity, BOOL allocate)
 {
-    DWORD error = GetLastError();
-    DWORD page = CP_ACP;
-    WCHAR layout[KL_NAMELENGTH];
-    CHARSETINFO charset;
-    if (GetKeyboardLayoutNameW(layout) &&
-        TranslateCharsetInfo((DWORD *)(ULONG_PTR)wcstoul(layout + 4, NULL, 16),
-            &charset, TCI_SRCLOCALE) && charset.ciACP <= 0xffffu)
-        page = charset.ciACP;
-    SetLastError(error);
-    return (USHORT)page;
+    int size;
+    LPWSTR name;
+    if (!text || count != -1 || capacity != -1 || !allocate) return 0;
+    size = MultiByteToWideChar(CP_ACP, 0, text, -1, NULL, 0);
+    if (!size) return 0;
+    name = LocalAlloc(LMEM_FIXED, size * sizeof(WCHAR));
+    if (!name) return 0;
+    if (!MultiByteToWideChar(CP_ACP, 0, text, -1, name, size)) {
+        LocalFree(name);
+        return 0;
+    }
+    *output = name;
+    return size;
 }
 
-PVOID WINAPI OpenNtUserRtlAllocMem(SIZE_T bytes)
+int WINAPI WCSToMB(LPCWSTR text, int count, LPSTR *output, int capacity, BOOL allocate)
 {
-    return LocalAlloc(LMEM_FIXED, bytes);
-}
-
-VOID WINAPI OpenNtUserRtlFreeMem(PVOID value)
-{
-    if (value != NULL) (void)LocalFree((HLOCAL)value);
+    int size;
+    LPSTR name;
+    if (!text || count != -1 || capacity != -1 || !allocate) return 0;
+    size = WideCharToMultiByte(CP_ACP, 0, text, -1, NULL, 0, NULL, NULL);
+    if (!size) return 0;
+    name = LocalAlloc(LMEM_FIXED, size);
+    if (!name) return 0;
+    if (!WideCharToMultiByte(CP_ACP, 0, text, -1, name, size, NULL, NULL)) {
+        LocalFree(name);
+        return 0;
+    }
+    *output = name;
+    return size;
 }

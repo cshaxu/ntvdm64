@@ -1,10 +1,8 @@
 #include "wow_edit_call_bindings.h"
 #include "wow_native_controls.h"
 #include "wow_control_extent_bindings.h"
-#include "wow_control_state_provider.h"
 #include "wow_user_task_lifecycle.h"
 #include "wow_user_client_view_layout.h"
-#include "wow_user_borrow_scope.h"
 #include <stdio.h>
 
 /* Link the actual FillWindow adapter with these transport doubles. This
@@ -18,182 +16,13 @@ static wow_user_runtime_thread runtime;
 static wow_task_order_thread task;
 static wow_task_order_entry task_entry;
 static wow_task_client_info client;
-static WND state_window;
-static DWORD native_style;
-static DWORD native_exstyle;
-static unsigned state_calls, state_refreshes;
-static BOOL reject_ready, reject_refresh;
-static BOOL reject_state;
-static unsigned text_calls;
-static BOOL reject_text_borrow;
-/* Link the unchanged OPENNT-HOST-088 client.c selection as well. */
-void WINAPI SetWindowState(PWND, UINT);
-void WINAPI ClearWindowState(PWND, UINT);
 #define CHECK(x) do { if (!(x)) { \
     printf("FAIL line %d: %s\n", __LINE__, #x); ++failures; } } while (0)
 #define BRUSH_WINDOW ((HWND)(ULONG_PTR)0x101)
 #define PAINT_WINDOW ((HWND)(ULONG_PTR)0x202)
 #define PAINT_DC ((HDC)(ULONG_PTR)0x303)
 #define PAINT_BRUSH ((HBRUSH)(ULONG_PTR)6)
-wow_window_words_binding *WINAPI wow_user_borrow_client_state(HWND window, PWND state)
-{
-    CHECK(window == state_window.head.h && state == &state_window);
-    return reject_text_borrow ? NULL : (wow_window_words_binding *)&state_window;
-}
-BOOL WINAPI wow_edit_native_NtUserDefSetText(HWND window, const LARGE_STRING *text)
-{
-    CHECK(window == state_window.head.h && depth > 0 && !text);
-    CHECK(GetLastError() == 456);
-    ++text_calls;
-    SetLastError(705);
-    return !native_failure;
-}
-static void check_text_calls(void)
-{
-    unsigned before;
-    state_window.head.h = BRUSH_WINDOW;
-    SetLastError(456);
-    CHECK(wow_edit_NtUserDefSetText(BRUSH_WINDOW, NULL));
-    CHECK(text_calls == 1 && GetLastError() == 705 && !depth);
-    native_failure = TRUE;
-    SetLastError(456);
-    CHECK(!wow_edit_NtUserDefSetText(BRUSH_WINDOW, NULL));
-    CHECK(text_calls == 2 && GetLastError() == 705 && !depth);
-    native_failure = FALSE;
-    before = begins;
-    reject_text_borrow = TRUE;
-    CHECK(!wow_edit_NtUserDefSetText(BRUSH_WINDOW, NULL));
-    CHECK(begins == before && text_calls == 2);
-    reject_text_borrow = FALSE;
-}
 #define TEST_EXCEPTION ((DWORD)0xE0424473)
-
-BOOL WINAPI wow_control_native_ready(wow_control_native_service service)
-{
-    CHECK(service == WOW_CONTROL_SET_WINDOW_STATE || service == WOW_CONTROL_CLEAR_WINDOW_STATE);
-    if (reject_ready) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
-    return TRUE;
-}
-
-VOID WINAPI wow_edit_native_NtUserSetWindowState(HWND window, UINT flags)
-{
-    CHECK(window == state_window.head.h);
-    ++state_calls;
-    if (HIBYTE(flags) >= 12)
-        native_style |= (DWORD)LOBYTE(flags) << (8 * (HIBYTE(flags) - 12));
-    else {
-        CHECK(flags == 0x0903);
-        native_exstyle |= WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE;
-    }
-    SetLastError(706);
-}
-
-VOID WINAPI wow_edit_native_NtUserClearWindowState(HWND window, UINT flags)
-{
-    CHECK(window == state_window.head.h);
-    ++state_calls;
-    if (HIBYTE(flags) >= 12)
-        native_style &= ~((DWORD)LOBYTE(flags) << (8 * (HIBYTE(flags) - 12)));
-    else {
-        CHECK(flags == 0x0903);
-        native_exstyle &= ~(WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE);
-    }
-    SetLastError(706);
-}
-
-BOOL WINAPI wow_window_client_refresh(HWND window)
-{
-    CHECK(window == state_window.head.h && GetLastError() == 706);
-    ++state_refreshes;
-    if (reject_refresh) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
-    state_window.style = native_style;
-    state_window.ExStyle = native_exstyle;
-    return TRUE;
-}
-
-PWND WINAPI wow_window_client_validate_hwnd(HWND window)
-{
-    CHECK(window == state_window.head.h);
-    if (reject_state) { SetLastError(ERROR_INVALID_STATE); return NULL; }
-    return &state_window;
-}
-
-static void check_state_calls(void)
-{
-    static const UINT flags[] = {0x0e80, 0x0e10, 0x0d08, 0x0c20, 0x0d02, 0x0eb0};
-    unsigned i, calls, refreshes;
-    BOOL caught;
-    state_window.head.h = BRUSH_WINDOW;
-    /* Original dialog's temporary color-compatibility flag is owned by the
-     * retained WND, not the modern USER state services. Unavailable native
-     * exports or refresh must therefore be irrelevant to this operation. */
-    calls = state_calls;
-    refreshes = state_refreshes;
-    reject_ready = reject_refresh = TRUE;
-    SetLastError(456);
-    SetWindowState(&state_window, WFWIN40COMPAT);
-    CHECK(TestWF(&state_window, WFWIN40COMPAT) == LOBYTE(WFWIN40COMPAT));
-    CHECK(GetLastError() == 456 && native_style == 0);
-    SetWindowState(&state_window, WFWIN40COMPAT);
-    ClearWindowState(&state_window, WFWIN40COMPAT);
-    ClearWindowState(&state_window, WFWIN40COMPAT);
-    CHECK(!TestWF(&state_window, WFWIN40COMPAT));
-    CHECK(state_calls == calls && state_refreshes == refreshes);
-    CHECK(GetLastError() == 456 && native_style == 0);
-    reject_state = TRUE;
-    caught = FALSE;
-    __try { SetWindowState(&state_window, WFWIN40COMPAT); }
-    __except (GetExceptionCode() == TEST_EXCEPTION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
-    CHECK(caught && !TestWF(&state_window, WFWIN40COMPAT));
-    CHECK(state_calls == calls && state_refreshes == refreshes);
-    reject_state = reject_ready = reject_refresh = FALSE;
-    for (i = 0; i < ARRAYSIZE(flags); ++i) {
-        calls = state_calls;
-        refreshes = state_refreshes;
-        SetWindowState(&state_window, flags[i]);
-        CHECK(TestWF(&state_window, flags[i]) == LOBYTE(flags[i]));
-        CHECK(state_calls == calls + 1 && state_refreshes == refreshes + 1);
-        CHECK(GetLastError() == 706);
-        SetLastError(456);
-        SetWindowState(&state_window, flags[i]);
-        CHECK(state_calls == calls + 1 && state_refreshes == refreshes + 1);
-        CHECK(GetLastError() == 456); /* Original guard: no native call. */
-        ClearWindowState(&state_window, flags[i]);
-        CHECK(!TestWF(&state_window, flags[i]));
-        CHECK(state_calls == calls + 2 && state_refreshes == refreshes + 2);
-        SetLastError(456);
-        ClearWindowState(&state_window, flags[i]);
-        CHECK(state_calls == calls + 2 && state_refreshes == refreshes + 2);
-        CHECK(GetLastError() == 456);
-    }
-    native_exstyle = state_window.ExStyle = WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE |
-        WS_EX_CONTROLPARENT;
-    calls = state_calls;
-    refreshes = state_refreshes;
-    ClearWindowState(&state_window, WEFEDGEMASK);
-    CHECK(native_exstyle == WS_EX_CONTROLPARENT && state_window.ExStyle == native_exstyle);
-    CHECK(state_calls == calls + 1 && state_refreshes == refreshes + 1);
-    CHECK(state_window.style == 0 && native_style == 0);
-    calls = state_calls;
-    reject_ready = TRUE;
-    caught = FALSE;
-    __try { SetWindowState(&state_window, flags[0]); }
-    __except (GetExceptionCode() == TEST_EXCEPTION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
-    CHECK(caught && state_calls == calls && native_style == 0);
-    reject_ready = FALSE;
-    reject_refresh = TRUE;
-    caught = FALSE;
-    __try { SetWindowState(&state_window, flags[0]); }
-    __except (GetExceptionCode() == TEST_EXCEPTION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
-    CHECK(caught && state_calls == calls + 1 && state_window.style == 0);
-    CHECK(native_style == WS_BORDER); /* Never claim the failed refresh worked. */
-    reject_refresh = FALSE;
-
-}
-
 wow_user_runtime_thread *WINAPI wow_user_runtime_current(void) { return &runtime; }
 __declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *stage, DWORD error)
 {
@@ -253,21 +82,10 @@ static BOOL WINAPI fixture_fnid(HWND window, WORD fnid)
     return TRUE;
 }
 
-static void WINAPI fixture_change_private(struct tagWND *window, BOOL set)
-{
-    if (set) SetWF(window, WFWIN40COMPAT);
-    else ClrWF(window, WFWIN40COMPAT);
-}
-
 int main(void)
 {
     unsigned old_begins, old_leaves, old_calls;
     BOOL caught = FALSE;
-    static const wow_control_state_providers provider = { SetWindowState, ClearWindowState,
-        WFWIN40COMPAT, fixture_change_private };
-    CHECK(wow_control_state_bind(&provider));
-    wow_control_set_window_state(&state_window, WFWIN40COMPAT);
-    wow_control_clear_window_state(&state_window, WFWIN40COMPAT);
     CHECK(wow_control_fnid_bind(fixture_fnid));
     CHECK(wow_control_set_fnid((HWND)(ULONG_PTR)0x1234, 0x123));
     CHECK(GetLastError() == 457);
@@ -281,7 +99,6 @@ int main(void)
             EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
     CHECK(caught);
     caught = FALSE;
-    check_state_calls();
     runtime.thread = &task;
     task.ptdb = &task_entry;
     task.pClientInfo = &client;
@@ -292,12 +109,6 @@ int main(void)
     CHECK(wow_edit_client_info()->dwExpWinVer == 0x12340400);
     client.dwExpWinVer = 0x5678030a;
     CHECK(wow_edit_client_info()->dwExpWinVer == 0x5678030a);
-    task.TIF_flags |= WOW_TASK_TIF_16BIT;
-    SetLastError(456);
-    CHECK(wow_edit_client_info()->CI_flags == WOW_TASK_CI_16BIT);
-    CHECK(GetLastError() == 456);
-    task.TIF_flags &= ~WOW_TASK_TIF_16BIT;
-    CHECK(wow_edit_client_info()->CI_flags == 0);
     CHECK(wow_edit_client_info()->dwExpWinVer == 0x5678030a);
     CHECK(invoke(BRUSH_WINDOW));
     CHECK(receiver_seen == BRUSH_WINDOW && GetLastError() == 705);
@@ -347,7 +158,6 @@ int main(void)
         caught = TRUE;
     }
     CHECK(caught);
-    check_text_calls();
     /* Original usercli.h CBEDITEXTRA is six, not a single pointer word. */
     CHECK(wow_edit_control_extent(FNID_EDIT) == sizeof(WND) + 6);
     printf("edit_call_failures=%d\n", failures);

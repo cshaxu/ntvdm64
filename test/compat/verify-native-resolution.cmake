@@ -19,9 +19,7 @@ if(NOT inside_build OR NOT parent_lower STREQUAL actual_lower OR NOT IS_DIRECTOR
   message(FATAL_ERROR "Select a fresh log directory below build")
 endif()
 file(MAKE_DIRECTORY "${logs}")
-set(controls present module GdiGetCharDimensions
-  GetTextFaceAliasW PolyPatBlt NtUserGetCPD NtUserSetWindowState
-  NtUserClearWindowState NtUserFillWindow NtUserDefSetText)
+set(controls present module NtUserFillWindow)
 set(count 0)
 foreach(symbol IN LISTS controls)
   set(prefix "${logs}/controls-${symbol}")

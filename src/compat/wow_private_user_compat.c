@@ -8,14 +8,31 @@
 #include <string.h>
 
 
-/* Original client.c owns the bitmap merge. The boundary retains the existing
- * invalid-span contract and supplies the zeroed buffer required by USER16. */
-WORD WINAPI wow_private_user_get_def_window_proc_bits(PBYTE bits,
-    WORD byte_count)
+static const wow_default_message_provider *defaults;
+
+BOOL WINAPI wow_default_messages_bind(const wow_default_message_provider *provider)
 {
-    if (!bits) return 0;
-    if (!wow_default_messages_ready()) return 0;
-    return wow_default_messages_merge(bits, byte_count);
+    return compat_bind_once((PVOID volatile *)&defaults, provider);
+}
+
+/* USER16 needs the union of both lists. Size the bitmap before touching
+ * guest memory, preserving short-buffer failure and any trailing bytes. */
+WORD WINAPI wow_private_user_get_def_window_proc_bits(PBYTE bits, WORD byte_count)
+{
+    WORD maximum = 0;
+    const WORD *message;
+    UINT i;
+
+    if (!bits || !defaults) return 0;
+    for (i = 0; i < ARRAYSIZE(defaults->messages); ++i)
+        for (message = defaults->messages[i]; *message; ++message)
+            if (*message > maximum) maximum = *message;
+    if (byte_count <= maximum / 8) return 0;
+    ZeroMemory(bits, maximum / 8 + 1);
+    for (i = 0; i < ARRAYSIZE(defaults->messages); ++i)
+        for (message = defaults->messages[i]; *message; ++message)
+            bits[*message / 8] |= (BYTE)(1u << (*message & 7));
+    return maximum;
 }
 
 HCURSOR WINAPI wow_private_user_load_create_cursor_icon(HANDLE module,

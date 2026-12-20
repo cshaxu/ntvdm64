@@ -295,6 +295,5 @@ int __cdecl wow_original_menu_resource_fixture(void)
 #define LOADRESOURCE W32LoadResource
 #define LOCKRESOURCE W32LockResource
 #define UNLOCKRESOURCE W32UnlockResource
-#define WCSToMB(text, count, output, capacity, allocate) WCSToMBEx(0, text, count, output, capacity, allocate)
 #include "original-menu-resource-inputs.inc"
 #endif

@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <winternl.h>
 #include "wow_edit_entry_bindings.h"
+#include "wow_class_client_bindings.h"
 #include "wow_control_resource_abi.h"
 
 /* The Win16 directory messages require lowercase DOS names. Ordinary strings
@@ -103,10 +104,10 @@ NATIVE_CONTROL(combo_list_entry, L"ComboLBox", FALSE)
 
 WNDPROC WINAPI wow_control_client_procedure(WORD fnid, BOOL unicode)
 {
-    const wow_control_entry_provider *provider = wow_control_original_provider();
-    if (fnid == provider->edit_fnid) return unicode ? wow_edit_window_procW : wow_edit_window_procA;
-    if (fnid == provider->combo_fnid) return unicode ? combo_entryW : combo_entryA;
-    if (fnid == provider->list_fnid) return unicode ? list_entryW : list_entryA;
-    if (fnid == provider->combo_list_fnid) return unicode ? combo_list_entryW : combo_list_entryA;
+    const WORD *fnids = wow_class_client_provider_current()->fnids;
+    if (fnid == fnids[WOW_WC_EDIT]) return unicode ? wow_edit_window_procW : wow_edit_window_procA;
+    if (fnid == fnids[WOW_WC_COMBO]) return unicode ? combo_entryW : combo_entryA;
+    if (fnid == fnids[WOW_WC_LIST]) return unicode ? list_entryW : list_entryA;
+    if (fnid == fnids[WOW_WC_COMBO_LIST]) return unicode ? combo_list_entryW : combo_list_entryA;
     return NULL;
 }

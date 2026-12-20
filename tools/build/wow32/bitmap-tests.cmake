@@ -29,7 +29,7 @@ foreach(kind IN ITEMS binding binding_failure)
   set(providers bitmap_${kind})
   if(kind STREQUAL "binding")
     list(APPEND providers bitmap_thunk_integration bitmap_resource bitmap_resource_owner obj_compat_wow_bitmap_bindings_obj
-      obj_adapter-win32_chartran_obj obj_compat_ntuser_rtl_compat_obj)
+      obj_compat_ntuser_rtl_compat_obj)
   endif()
   set(objects)
   foreach(provider IN LISTS providers)

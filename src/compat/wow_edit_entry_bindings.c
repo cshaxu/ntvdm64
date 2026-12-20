@@ -1,11 +1,9 @@
 #include <windows.h>
-#include "immutable_binding.h"
+#include "wow_class_client_bindings.h"
 #include <winternl.h>
 #include "wow_edit_entry_bindings.h"
 #include "wow_window_access_provider.h"
 #include "wow_page_domain.h"
-#include "wow_edit_native_bindings.h"
-#include "wow_control_brushes.h"
 #include "wow_window_words_binding.h"
 #include "wow_edit_storage.h"
 #include "wow_edit_reconcile.h"
@@ -14,63 +12,7 @@
 #include "wow_user_task_lifecycle.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_default_message_bindings.h"
-#include "wow_default_window_bindings.h"
 
-__declspec(thread) wow_edit_context *wow_edit_current;
-
-BOOL WINAPI wow_control_capture_drawing_context(wow_edit_context *context)
-{
-    DWORD error = GetLastError();
-    wow_edit_context value = {0};
-    HDC dc;
-    HGDIOBJ previous;
-    BOOL measured = FALSE;
-    int planes, bits;
-    if (!context) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    /* Original clinit.c initializes rcScreen from a DISPLAY IC, not work
-     * area or SM_CXSCREEN. Both combo placement and dialog clipping consume
-     * this one scoped input; keep its coordinate contract unchanged. */
-    dc = CreateICW(L"DISPLAY", NULL, NULL, NULL);
-    if (!dc) return FALSE;
-    value.screen_rect.right = GetDeviceCaps(dc, DESKTOPHORZRES);
-    value.screen_rect.bottom = GetDeviceCaps(dc, DESKTOPVERTRES);
-    planes = GetDeviceCaps(dc, PLANES);
-    bits = GetDeviceCaps(dc, BITSPIXEL);
-    DeleteDC(dc);
-    if (value.screen_rect.right <= 0 || value.screen_rect.bottom <= 0 ||
-            planes <= 0 || bits <= 0 || (UINT)planes > MAXDWORD / (UINT)bits) {
-        SetLastError(ERROR_INVALID_DATA); return FALSE;
-    }
-    value.screen.BitCount = (UINT)planes * (UINT)bits;
-    /* Original init.c measures SYSTEM_FONT on its bits DC through
-     * GetCharDimensions. Reuse the audited GDI implementation, including
-     * its average-width rounding, not tmAveCharWidth or dialog base units. */
-    dc = CreateCompatibleDC(NULL);
-    if (!dc) return FALSE;
-    previous = SelectObject(dc, GetStockObject(SYSTEM_FONT));
-    if (previous && previous != HGDI_ERROR) {
-        value.cxSysFontChar = wow_edit_native_GdiGetCharDimensions(dc,
-            &value.tmSysFont, &value.cySysFontChar);
-        measured = value.cxSysFontChar > 0 && value.cySysFontChar > 0;
-        SelectObject(dc, previous);
-    }
-    DeleteDC(dc);
-    if (!measured) { SetLastError(ERROR_INVALID_DATA); return FALSE; }
-    *context = value;
-    SetLastError(error);
-    return TRUE;
-}
-
-static const wow_control_entry_provider *control_provider;
-BOOL WINAPI wow_control_entry_bind(const wow_control_entry_provider *provider)
-{
-    return compat_bind_once((PVOID volatile *)&control_provider, provider);
-}
-const wow_control_entry_provider *WINAPI wow_control_original_provider(void)
-{
-    if (!control_provider) RaiseFailFastException(NULL, NULL, 0);
-    return control_provider;
-}
 C_ASSERT(sizeof(LPARAM) == sizeof(LONG));
 
 /* USER32 owns the window, undo, selection, layout and drawing. The one
@@ -220,7 +162,7 @@ static LRESULT dispatch_edit(wow_window_words_binding *words, HWND w, UINT m,
         edit->store.password = (GetWindowLongW(w, GWL_STYLE) & ES_PASSWORD) != 0;
         *slot = edit;
         if (!wow_window_access_current()->state_fnid(wow_window_words_client_state_value(words)))
-            wow_control_set_fnid(w, wow_control_original_provider()->edit_fnid);
+            wow_control_set_fnid(w, wow_class_client_provider_current()->fnids[WOW_WC_EDIT]);
     }
     current_edit = edit;
     ++edit->depth;

@@ -9,6 +9,7 @@
 [T510 S4 native EDIT](evidence/t510-s4.md).
 
 [T510 S5 native dialogs](evidence/t510-s5.md).
+[T510 S6 WOW state and bindings](evidence/t510-s6.md).
 
 [T509 evidence](evidence/t509-me-cpu.md).
 

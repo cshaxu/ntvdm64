@@ -1139,12 +1139,6 @@ typedef struct _HANDLEENTRY {
  *      (HMPheFromObject(p)->bFlags & HANDLEF_DESTROY)
  */
 
-#define CPD_ANSI_TO_UNICODE     0x0001      /* CPD represents ansi to U transition */
-#define CPD_UNICODE_TO_ANSI     0x0002
-
-#define CPD_WND                 0x0020
-#define CPD_DIALOG              0x0040
-
 #define CPDHANDLE_HI            ((ULONG_PTR)~HMINDEXBITS)
 #define ISCPDTAG(x)             (((ULONG_PTR)(x) & CPDHANDLE_HI) == CPDHANDLE_HI)
 
@@ -1997,12 +1991,7 @@ BOOL _FChildVisible(PWND pwnd);
 #define CH_ENGLISHPREFIX 0x1E
 #define CH_KANJIPREFIX   0x1F
 
-BOOL RtlMBMessageWParamCharToWCS(DWORD msg, WPARAM *pWParam);
 
-VOID RtlInitLargeAnsiString(PLARGE_ANSI_STRING plstr, LPCSTR psz,
-        UINT cchLimit);
-VOID RtlInitLargeUnicodeString(PLARGE_UNICODE_STRING plstr, LPCWSTR psz,
-        UINT cchLimit);
 
 
 /***************************************************************************\
@@ -2022,8 +2011,6 @@ VOID RtlInitLargeUnicodeString(PLARGE_UNICODE_STRING plstr, LPCWSTR psz,
 * Definitions for client/server-specific data referenced by rtl routines.
 *
 \***************************************************************************/
-
-ULONG_PTR GetCPD(KERNEL_PVOID pWndOrCls, DWORD options, ULONG_PTR dwData);
 
 BOOL TestWindowProcess(PWND pwnd);
 DWORD GetAppCompatFlags2(WORD wVer);
@@ -2058,16 +2045,11 @@ int   FindNCHit(PWND pwnd, LONG lPt);
 PWND GetTopLevelWindow(PWND pwnd);
 
 
-BOOL APIENTRY CopyInflateRect(LPRECT prcDst, CONST RECT *prcSrc, int cx, int cy);
 
-DWORD FindCharPosition(LPWSTR lpString, WCHAR ch);
 LPWSTR  TextAlloc(LPCWSTR lpsz);
-UINT  TextCopy(PLARGE_UNICODE_STRING pstr, LPWSTR lpstr, UINT size);
-DWORD wcsncpycch(LPWSTR pwsDest, LPCWSTR pwszSrc, DWORD cch);
 
 #define TextPointer(h) ((LPWSTR)h)
 
-BOOL DrawFrame(HDC hdc, LPRECT prect, int clFrame, int cmd);
 
 #define DO_DROPFILE 0x454C4946L
 

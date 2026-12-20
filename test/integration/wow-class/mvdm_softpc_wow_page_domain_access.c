@@ -12,3 +12,21 @@ unsigned long __cdecl fixture_page_guest_teb(void)
 {
     return domain.active ? domain.guest_teb : 0u;
 }
+
+/* Observe the committed or pinned generation without publishing a worker API. */
+int __cdecl fixture_read_window_view(ULONG backing,
+    mvdm_softpc_wow_window_observation *row)
+{
+    mvdm_softpc_wow_window_borrow *borrow;
+    mvdm_softpc_wow_window_observation value;
+    DWORD saved = GetLastError();
+    if (!row) { SetLastError(ERROR_INVALID_PARAMETER); return 0; }
+    if (!page_domain_menu_context() ||
+            !(borrow = window_borrow_find(backing)) || !borrow->references) {
+        SetLastError(ERROR_INVALID_STATE); return 0;
+    }
+    if (!copy_window_observation(backing, borrow, &value)) return 0;
+    *row = value;
+    SetLastError(saved);
+    return 1;
+}

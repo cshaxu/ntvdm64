@@ -1,6 +1,5 @@
 #include "wow_user_client_view_layout.h"
 enum { TEST_TYPE_CURSOR = 3, TEST_TYPE_ACCELTABLE = 8 };
-#include "../../support/wow_control_entry_fixture_provider.h"
 #include "wow_task_lifecycle_fixture_provider.h"
 #include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_standard_class_provider.h"
@@ -10,7 +9,7 @@ extern LPCSTR WINAPI wow_original_class_name(UINT);
 extern ATOM WINAPI wow_original_class_atom(UINT);
 extern BOOL WINAPI wow_original_class_capture(LPCSTR, PUNICODE_STRING);
 static const wow_standard_class_provider class_provider = {
-    GetStdClassNumber, wow_original_class_name, wow_original_class_atom, wow_original_class_capture, { 0, 0, FNID_BUTTON, FNID_COMBOBOX, FNID_EDIT, FNID_LISTBOX, FNID_MDICLIENT, FNID_SCROLLBAR, FNID_STATIC, FNID_DESKTOP, FNID_DIALOG, FNID_ICONTITLE, FNID_MENU, FNID_SWITCH, FNID_COMBOLISTBOX } };
+    GetStdClassNumber, wow_original_class_name, wow_original_class_atom, wow_original_class_capture };
 #include "wow_cleanup_bindings.h"
 #include "wow_shared_user_abi.h"
 #include "non-mvdm/windows/core/ntuser/inc/user.h"
@@ -1433,8 +1432,7 @@ static void verify_original_cleanup_ownership(void)
 
 int __cdecl main(int argc,char **argv)
 {
-    if (!wow_control_entry_bind(&fixture_control_entry_provider) ||
-            !wow_window_access_bind(&wow_fixture_window_access_provider) ||
+    if (!wow_window_access_bind(&wow_fixture_window_access_provider) ||
             !wow_class_client_bind(&wow_fixture_class_client_provider)) return 3;
     session owner;
     wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;

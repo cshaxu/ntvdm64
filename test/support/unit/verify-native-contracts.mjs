@@ -21,22 +21,14 @@ function controlUnit(component, binary, marker) {
 const profiles = {
     'original-dde-data-boundary':
         controlUnit('non-mvdm', 'wow_original_dde_free_fixture', /WOW_ORIGINAL_DDE_FREE_OK/),
-    'window-access-boundary':
-        controlUnit('compat', 'wow_window_client_message_fixture', /WOW_CONTROL_MESSAGE_BINDING failures=0/),
     'original-user-capture-boundary':
         controlUnit('non-mvdm', 'wow_user_capture_fixture', /WOW_USER_CAPTURE errors=0 real_tls=1 real_conversion=1/),
     'edit-storage-unit':
         controlUnit('compat', 'wow_edit_storage_fixture', /WOW_EDIT_STORAGE failures=0/),
-    'edit-drawing-resource-boundary':
-        controlUnit('compat', 'wow_edit_drawing_resources_fixture', /edit-drawing-resources failures=0/),
     'dialog-creation-entry-unit':
         controlUnit('compat', 'wow_dialog_creation_entry_fixture', /dialog-creation-entry failures=0/),
     'dialog-keyboard-boundary':
         controlUnit('compat', 'wow_dialog_keyboard_entry_fixture', /dialog-keyboard-entry failures=0/),
-    'wow-default-original-fixture-unit':
-        controlUnit('non-mvdm', 'wow_default_original_fixture', /original-default failures=0/),
-    'wow-default-window-binding-fixture-unit':
-        controlUnit('compat', 'wow_default_window_binding_fixture', /default_window_binding_failures=0/),
     'control-fnid-boundary':
         controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_FNID errors=0/),
     'crt-runtime-unit': {
@@ -72,12 +64,6 @@ const profiles = {
         component: 'mvdm-host', testKind: 'unit', cache: 'msvc-x86-release/wow32',
         cases: [{ image: 'wow-generic-thunk-unit', name: 'argument-order-and-stack',
             marker: /^errors=0\r?$/m }]
-    },
-    'original-large-string-unit': {
-        component: 'non-mvdm', testKind: 'unit',
-        cache: 'msvc-x86-release/call-boundaries-native',
-        cases: [{ image: 'bin/wow_original_large_string_test', name: 'bounded-string',
-            copyAs: 'large-string.exe', marker: /WOW_ORIGINAL_LARGE_STRING_OK/ }]
     },
     'vjoy-gameport': {
         component: 'mvdm-host', worker: true, testKind: 'unit', cases: [

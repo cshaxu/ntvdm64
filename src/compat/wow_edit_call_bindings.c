@@ -3,29 +3,9 @@
 #include "wow_draw_text.h"
 #include <winternl.h>
 #include "wow_edit_call_bindings.h"
-#include "wow_control_state_provider.h"
-#include "wow_edit_native_bindings.h"
+#include "wow_native_controls.h"
 #include "wow_user_task_lifecycle.h"
-#include "wow_window_client_state_bindings.h"
 #include "wow_control_extent_bindings.h"
-#include "wow_user_borrow_scope.h"
-
-static const wow_control_state_providers *state_provider;
-
-BOOL WINAPI wow_control_state_bind(const wow_control_state_providers *provider)
-{
-    return compat_bind_once((PVOID volatile *)&state_provider, provider);
-}
-void WINAPI wow_control_set_window_state(struct tagWND *window, UINT flags)
-{
-    if (!state_provider) RaiseFailFastException(NULL, NULL, 0);
-    state_provider->set(window, flags);
-}
-void WINAPI wow_control_clear_window_state(struct tagWND *window, UINT flags)
-{
-    if (!state_provider) RaiseFailFastException(NULL, NULL, 0);
-    state_provider->clear(window, flags);
-}
 
 static wow_control_fnid_provider fnid_provider;
 
@@ -40,27 +20,6 @@ BOOL WINAPI wow_control_set_fnid(HWND window, WORD fnid)
     return fnid_provider(window, fnid);
 }
 
-BOOL WINAPI wow_edit_NtUserDefSetText(HWND window, const struct _LARGE_STRING *text)
-{
-    DWORD error = GetLastError();
-    wow_user_native_call call;
-    struct tagWND *state = wow_window_client_validate_hwnd(window);
-    BOOL result = FALSE;
-    if (!state || !wow_user_borrow_client_state(window, state)) return FALSE;
-    if (!wow_user_native_call_begin(&call, window)) return FALSE;
-    __try {
-        SetLastError(error);
-        result = wow_edit_native_NtUserDefSetText(window, text);
-    } __finally {
-        error = GetLastError();
-        /* The native store may already have succeeded. Never report an
-         * ordinary failure then resume with stale retained window text. */
-        if (!wow_user_native_call_end(&call))
-            wow_user_native_call_failed("control-text-return", GetLastError());
-        SetLastError(error);
-    }
-    return result;
-}
 
 static wow_control_extent_provider extent_provider;
 
@@ -80,41 +39,6 @@ DWORD WINAPI wow_edit_control_extent(WORD fnid)
     return extent;
 }
 
-static VOID change_window_state(HWND window, UINT flags, BOOL set)
-{
-    /* dlgmgr.c temporarily changes this behavior-private bit around its
-     * original DefWindowProcWorker color selection. It is not a modern
-     * USER flag: retain it in the same original WND that clmsg.c reads.
-     * No native mutation or observation refresh belongs to this operation. */
-    if (!state_provider) RaiseFailFastException(NULL, NULL, 0);
-    if (flags == state_provider->private_flag) {
-        struct tagWND *state = wow_window_client_validate_hwnd(window);
-        if (!state)
-            wow_user_native_call_failed("control-private-state", GetLastError());
-        state_provider->change_private(state, set);
-        return;
-    }
-    /* Original client.c owns TestWF/no-op policy. The audited native leaves
-     * mutate USER bits without SetWindowLong's application notifications.
-     * Publish the result through the existing WND owner before EDIT resumes. */
-    if (!wow_control_native_ready(set ? WOW_CONTROL_SET_WINDOW_STATE : WOW_CONTROL_CLEAR_WINDOW_STATE))
-        wow_user_native_call_failed("control-state-ready", GetLastError());
-    if (set) wow_edit_native_NtUserSetWindowState(window, flags);
-    else wow_edit_native_NtUserClearWindowState(window, flags);
-    if (!wow_window_client_refresh(window))
-        wow_user_native_call_failed("control-state-refresh", GetLastError());
-}
-
-VOID WINAPI wow_edit_set_window_state(HWND window, UINT flags)
-{
-    change_window_state(window, flags, TRUE);
-}
-
-VOID WINAPI wow_edit_clear_window_state(HWND window, UINT flags)
-{
-    change_window_state(window, flags, FALSE);
-}
-
 int WINAPI wow_user_draw_text_ex(HDC dc, LPSTR text, int count, LPRECT rect,
     UINT flags, LPDRAWTEXTPARAMS params)
 {
@@ -130,12 +54,6 @@ const struct wow_task_client_info *WINAPI wow_edit_client_info(void)
     if (!binding || !binding->thread || !binding->thread->ptdb ||
             !binding->thread->pClientInfo)
         wow_user_native_call_failed("edit-client-info", ERROR_INVALID_STATE);
-    /* ADAPTER-WOW-061: original queue.c::xxxInitTask owns TIF_16BIT.
-     * Expose its current identity in the original EDIT clipboard guard;
-     * do not read modern TEB private flags or infer it from
-     * host executable bitness. This view has no independent flag writers. */
-    binding->thread->pClientInfo->CI_flags =
-        (binding->thread->TIF_flags & WOW_TASK_TIF_16BIT) ? WOW_TASK_CI_16BIT : 0;
     return binding->thread->pClientInfo;
 }
 

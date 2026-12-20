@@ -393,8 +393,6 @@ MESSAGEPROTO(CBGETEDITSEL);
  */
 LRESULT SendMessageWorker(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam, BOOL fAnsi);
 
-void SetWindowState(PWND pwnd, UINT flags);
-void ClearWindowState(PWND pwnd, UINT flags);
 
 /*
  * Worker routines called from both the window procs and
@@ -419,10 +417,6 @@ LONG _SetWindowLong(
 
 #define _SetWindowLongPtr   _SetWindowLong
 
-BOOL _DefSetText(
-    HWND hwnd,
-    LPCWSTR pstr,
-    BOOL bAnsi);
 
 HWND VerNtUserCreateWindowEx(
     IN DWORD dwExStyle,

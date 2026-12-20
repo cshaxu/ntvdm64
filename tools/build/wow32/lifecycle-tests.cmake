@@ -78,7 +78,7 @@ list(REMOVE_ITEM lifecycle_provider "$<TARGET_OBJECTS:original_wkfileio>" "$<TAR
 list(APPEND lifecycle_provider "$<TARGET_OBJECTS:lifecycle_wkfileio>")
 # Compile the same owners with private accessors only in lifecycle fixtures.
 foreach(owner IN ITEMS wow_window_creation_binding wow_window_words_binding
-    wow_user_object_bindings wow_user_borrow_scope wow_class_client_bindings)
+    wow_user_object_bindings wow_class_client_bindings)
   get_target_property(flags obj_compat_${owner}_obj COMPILE_FLAGS)
   wow_unit(lifecycle_${owner} "${NTVDM_REPO}/test/integration/wow-class/${owner}_access.c" "${flags}")
   set_property(TARGET lifecycle_${owner} PROPERTY EXCLUDE_FROM_ALL TRUE)

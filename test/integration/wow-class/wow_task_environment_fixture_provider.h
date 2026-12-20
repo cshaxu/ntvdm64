@@ -2,7 +2,6 @@
 #define WOW_TASK_ENVIRONMENT_FIXTURE_PROVIDER_H
 #include "wow_task_lifecycle_fixture_provider.h"
 #include "../../support/wow_class_client_fixture_provider.h"
-#include "../../support/wow_control_entry_fixture_provider.h"
 #include "compat/include/wow_standard_class_provider.h"
 #include "compat/include/wow_cleanup_bindings.h"
 #include "compat/include/wow_task_cleanup_entry.h"
@@ -23,7 +22,7 @@ static BOOL wow_fixture_bind_task_environment(void)
 {
     static const wow_standard_class_provider classes = {
         GetStdClassNumber, wow_original_class_name, wow_original_class_atom,
-        wow_original_class_capture, { 0, 0, FNID_BUTTON, FNID_COMBOBOX, FNID_EDIT, FNID_LISTBOX, FNID_MDICLIENT, FNID_SCROLLBAR, FNID_STATIC, FNID_DESKTOP, FNID_DIALOG, FNID_ICONTITLE, FNID_MENU, FNID_SWITCH, FNID_COMBOLISTBOX } };
+        wow_original_class_capture };
     static const wow_task_cleanup_provider cleanup = {
         wow_original_task_cleanup_uninitialized, wow_original_task_retire_async,
         WowOriginalFreeTask };
@@ -31,7 +30,6 @@ static BOOL wow_fixture_bind_task_environment(void)
         wow_original_idle_registered, wow_original_separate_launch,
         WK32ForegroundIdleHook };
     return ntvdm_dpmi_initialize() &&
-        wow_control_entry_bind(&fixture_control_entry_provider) &&
         wow_task_lifecycle_bind(&wow_fixture_task_lifecycle_provider) &&
         wow_window_access_bind(&wow_fixture_window_access_provider) &&
         wow_class_client_bind(&wow_fixture_class_client_provider) &&

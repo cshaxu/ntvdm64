@@ -22,6 +22,13 @@ typedef struct wow_class_client_context {
 VOID WINAPI wow_original_class_initialize_identity(struct tagCLS *, ATOM);
 BOOL WINAPI wow_original_class_unregister_committed(LPCWSTR, HANDLE,
     PCLSMENUNAME, wow_class_remove_context *);
+/* WALIAS class order. The assembly supplies the XP FNID values. */
+enum {
+    WOW_WC_BUTTON = 2, WOW_WC_COMBO, WOW_WC_EDIT, WOW_WC_LIST,
+    WOW_WC_MDI, WOW_WC_SCROLL, WOW_WC_STATIC, WOW_WC_DESKTOP,
+    WOW_WC_DIALOG, WOW_WC_ICON, WOW_WC_MENU, WOW_WC_SWITCH,
+    WOW_WC_COMBO_LIST, WOW_WC_COUNT
+};
 typedef struct wow_class_client_provider {
     ATOM (WINAPI *register_class)(WNDCLASSA *, DWORD *);
     BOOL (WINAPI *unregister_class)(LPCSTR, HINSTANCE);
@@ -32,7 +39,7 @@ typedef struct wow_class_client_provider {
     wow_class_lookup_entry **(WINAPI *inner_get_class_ptr)(ATOM, wow_class_lookup_entry **, HANDLE);
     BOOL (WINAPI *unregister_class_internal)(LPCWSTR, HANDLE, PCLSMENUNAME, wow_class_remove_context *);
     SIZE_T identity_bytes;
-    WORD dialog_fnid;
+    WORD fnids[WOW_WC_COUNT];
     VOID (WINAPI *initialize_identity)(struct tagCLS *, ATOM);
 } wow_class_client_provider;
 BOOL WINAPI wow_class_client_bind(const wow_class_client_provider *);

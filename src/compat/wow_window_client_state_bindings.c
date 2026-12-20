@@ -6,52 +6,10 @@
 #include "compat/include/wow_user_runtime.h"
 #include "wow_user_object_bindings.h"
 #include "wow_task_order_bindings.h"
-#include "wow_edit_native_bindings.h"
 
 /* One host WND/class-extra allocation per existing HWND binding. Original
  * controls/dialogs own their interpretation and private-state lifecycle. */
 C_ASSERT(sizeof(void *) == 4);
-
-BOOL WINAPI wow_window_client_capture_name_buffer(HWND window, WCHAR *scratch,
-    ULONG scratch_chars, WCHAR **text, ULONG *length, ULONG *capacity)
-{
-    DWORD saved = GetLastError(), error;
-    ULONG chars = scratch ? scratch_chars : 256;
-    WCHAR *buffer;
-    int copied;
-    if (!text || !length || !capacity || (scratch && (chars < 2 || chars > 0x3fffffffUL))) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    for (;;) {
-        buffer = scratch && chars == scratch_chars ? scratch :
-            HeapAlloc(GetProcessHeap(), 0, chars * sizeof(WCHAR));
-        if (!buffer) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
-        SetLastError(ERROR_SUCCESS);
-        copied = InternalGetWindowText(window, buffer, (int)chars);
-        error = GetLastError();
-        if (copied < 0 || (ULONG)copied >= chars ||
-                (!copied && error != ERROR_SUCCESS) || !IsWindow(window)) {
-            if (buffer != scratch) HeapFree(GetProcessHeap(), 0, buffer);
-            SetLastError(error ? error : ERROR_INVALID_WINDOW_HANDLE);
-            return FALSE;
-        }
-        if ((ULONG)copied < chars - 1) {
-            buffer[copied] = L'\0';
-            *text = buffer;
-            *length = (ULONG)copied * sizeof(WCHAR);
-            *capacity = chars * sizeof(WCHAR);
-            SetLastError(saved); return TRUE;
-        }
-        if (buffer != scratch) HeapFree(GetProcessHeap(), 0, buffer);
-        /* LARGE_UNICODE_STRING.MaximumLength has 31 bits. A full buffer is
-         * retried, never accepted as a silently truncated stored name. */
-        if (chars > 0x3fffffffUL / 2) {
-            SetLastError(ERROR_ARITHMETIC_OVERFLOW); return FALSE;
-        }
-        chars *= 2;
-    }
-}
-
 
 BOOL WINAPI wow_window_client_ensure_state(HWND window)
 {
@@ -59,8 +17,7 @@ BOOL WINAPI wow_window_client_ensure_state(HWND window)
     wow_window_words_binding *binding = wow_user_borrow_enrolled_window(window);
     wow_window_creation_facts facts;
     if (!binding) return FALSE;
-    if (wow_window_words_owns_client_state(binding,
-            wow_window_words_client_state_value(binding))) {
+    if (wow_window_words_client_state_value(binding)) {
         /* Canonical native EDIT/dialog entries do not pass through the WOW
          * procedure branch that refreshes WW before the guest callback.
          * Reuse that same update owner before each ordinary original entry;
@@ -85,8 +42,6 @@ BOOL WINAPI wow_window_client_create_state(HWND window,
     WINDOWINFO info;
     BOOL ansi_creator;
     DWORD control_id = 0;
-    ULONG name_length, name_capacity;
-    WCHAR *name;
     SIZE_T allocation_bytes;
     if (class_extra_bytes < 0) {
         SetLastError(ERROR_INVALID_PARAMETER);
@@ -94,8 +49,7 @@ BOOL WINAPI wow_window_client_create_state(HWND window,
     }
     binding = wow_user_borrow_enrolled_window(window);
     if (!binding) return FALSE;
-    if (wow_window_words_owns_client_state(binding,
-            wow_window_words_client_state_value(binding))) {
+    if (wow_window_words_client_state_value(binding)) {
         SetLastError(ERROR_ALREADY_EXISTS);
         return FALSE;
     }
@@ -118,11 +72,6 @@ BOOL WINAPI wow_window_client_create_state(HWND window,
         SetLastError(ERROR_NOT_ENOUGH_MEMORY);
         return FALSE;
     }
-    if (!wow_window_client_capture_name_buffer(window, NULL, 0, &name, &name_length, &name_capacity)) {
-        DWORD failure = GetLastError();
-        HeapFree(GetProcessHeap(), 0, state);
-        SetLastError(failure); return FALSE;
-    }
     input.window = window;
     input.info = info;
     input.class_extra_bytes = class_extra_bytes;
@@ -130,14 +79,10 @@ BOOL WINAPI wow_window_client_create_state(HWND window,
     input.compatibility_flags = compatibility_flags;
     input.control_id = control_id;
     input.ansi_creator = ansi_creator;
-    input.name = name;
-    input.name_length = name_length;
-    input.name_capacity = name_capacity;
     input.words = wow_window_words_value(binding);
     provider->initialize_state(state, &input);
     if (!wow_window_words_attach_client_state(binding, state)) {
         error = GetLastError();
-        HeapFree(GetProcessHeap(), 0, name);
         HeapFree(GetProcessHeap(), 0, state);
         SetLastError(error);
         return FALSE;
@@ -153,7 +98,7 @@ struct tagWND * WINAPI wow_window_client_validate_hwnd(HWND window)
     struct tagWND * state;
     if (!binding) return NULL;
     state = wow_window_words_client_state_value(binding);
-    if (!wow_window_words_owns_client_state(binding, state)) {
+    if (!state) {
         SetLastError(ERROR_INVALID_STATE);
         return NULL;
     }
@@ -161,7 +106,7 @@ struct tagWND * WINAPI wow_window_client_validate_hwnd(HWND window)
     return state;
 }
 
-static struct tagWND *validate_window(HWND window, BOOL identity_only)
+struct tagWND *WINAPI wow_window_client_validate_window(HWND window)
 {
     DWORD saved = GetLastError(), error;
     wow_user_runtime_thread *runtime = wow_user_runtime_current();
@@ -174,8 +119,7 @@ static struct tagWND *validate_window(HWND window, BOOL identity_only)
         /* client/wow.c callback-first identity, then rtl/wow.c handle
          * validation, over the existing retained projection rather than
          * NT4's unavailable shared USER table/desktop address mapping. */
-        state = identity_only ? wow_user_borrow_window_identity(window) :
-            wow_user_borrow_window_state(window);
+        state = wow_user_borrow_window_state(window);
     } __finally {
         error = state ? saved : GetLastError();
         if (!held && !wow_user_runtime_leave(runtime))
@@ -183,57 +127,6 @@ static struct tagWND *validate_window(HWND window, BOOL identity_only)
         SetLastError(error);
     }
     return state;
-}
-
-struct tagWND * WINAPI wow_window_client_validate_window(HWND window)
-{
-    return validate_window(window, FALSE);
-}
-
-struct tagWND * WINAPI wow_window_client_revalidate_window(HWND window)
-{
-    DWORD saved = GetLastError();
-    struct tagWND *state = validate_window(window, TRUE);
-    /* The modal continuation asks whether its retained window still exists;
-     * data consumers own graph preparation. Preserve NoRip error behavior. */
-    if (!state && GetLastError() == ERROR_INVALID_WINDOW_HANDLE)
-        SetLastError(saved);
-    return state;
-}
-
-struct tagWND * WINAPI wow_window_client_desktop(void)
-{
-    /* client/wow.c returns the current desktop WND. Resolve its public
-     * identity through the same retained domain, not NT4 desktop memory. */
-    if (!wow_edit_native_ensure_gui_thread()) return NULL;
-    return wow_window_client_validate_window(GetDesktopWindow());
-}
-
-struct tagWND * WINAPI wow_window_client_validate_window_no_rip(HWND window)
-{
-    DWORD saved = GetLastError();
-    struct tagWND * state = wow_window_client_validate_window(window);
-    /* The original NoRip omits HMValidateHandle's invalid-handle RIPERR.
-     * Do not disguise a failed adapter allocation/owner invariant as that
-     * ordinary invalid-handle result. Both names share the same resolver. */
-    if (!state && GetLastError() == ERROR_INVALID_WINDOW_HANDLE)
-        SetLastError(saved);
-    return state;
-}
-
-BOOL WINAPI wow_window_client_refresh(HWND window)
-{
-    DWORD error = GetLastError();
-    wow_window_words_binding *binding = wow_user_borrow_enrolled_window(window);
-    if (!binding) return FALSE;
-    if (!wow_window_words_owns_client_state(binding,
-            wow_window_words_client_state_value(binding))) {
-        SetLastError(ERROR_INVALID_STATE);
-        return FALSE;
-    }
-    if (!wow_window_words_refresh(window, binding)) return FALSE;
-    SetLastError(error);
-    return TRUE;
 }
 
 BOOL WINAPI wow_window_client_owns_state(struct tagWND * state)
@@ -255,27 +148,4 @@ BOOL WINAPI wow_window_client_owns_state(struct tagWND * state)
      * privilege checks; those objects cannot enter this local owner. */
     SetLastError(error);
     return owned;
-}
-
-BOOL WINAPI wow_window_client_prepare_graph(HWND window)
-{
-    DWORD saved = GetLastError(), error;
-    wow_user_runtime_thread *runtime = wow_user_runtime_current();
-    wow_window_words_binding *binding;
-    BOOL held, result = FALSE;
-    if (!runtime) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
-    held = runtime->exclusive_held;
-    if (!held && !wow_user_runtime_enter(runtime)) return FALSE;
-    __try {
-        binding = wow_user_borrow_enrolled_window(window);
-        if (!binding) __leave;
-        if (!wow_user_window_refresh_graph(window)) __leave;
-        result = wow_user_borrow_client_graph(binding, GetDesktopWindow());
-    } __finally {
-        error = result ? saved : GetLastError();
-        if (!held && !wow_user_runtime_leave(runtime))
-            wow_user_native_call_failed("release-original-graph-entry", GetLastError());
-        SetLastError(error);
-    }
-    return result;
 }

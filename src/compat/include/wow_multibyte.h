@@ -1,7 +1,8 @@
 #ifndef WOW_MULTIBYTE_H
 #define WOW_MULTIBYTE_H
-/* Original USER chartran.c, defaulting to CP_ACP. */
-int MBToWCSEx(WORD, LPCSTR, int, LPWSTR *, int, BOOL);
-#define MBToWCS(text, count, output, capacity, allocate) \
-    MBToWCSEx(0, text, count, output, capacity, allocate)
+#include <windows.h>
+
+/* Resource names only. The original callers release successful results with LocalFree. */
+int WINAPI MBToWCS(LPCSTR, int, LPWSTR *, int, BOOL);
+int WINAPI WCSToMB(LPCWSTR, int, LPSTR *, int, BOOL);
 #endif

@@ -7,15 +7,11 @@
  * These callbacks must not invent task selection or compatibility policy. */
 typedef struct wow_task_client_info {
     DWORD dwTIFlags, dwExpWinVer, dwCompatFlags, dwCompatFlags2;
-    /* Read-only projection for retained client consumers, refreshed from
-     * the bound task on access. Not a native TEB CLIENTINFO layout. */
-    DWORD CI_flags;
     /* Inactive guest CLIENTINFO callback projection only. While executing,
      * the guest TEB is authoritative; the existing callback borrow, never
      * this scalar snapshot, owns the pointed-to generation. */
     ULONG guest_callback[2];
 } wow_task_client_info;
-#define WOW_TASK_CI_16BIT 0x00000004u
 /* XP windows/published/winuser.w:407,435,440,450; original WOW mask. */
 #define GACF2_GIVEUPFOREGROUND 0x00000040
 #define GACF2_DDENOSYNC 0x00040000
