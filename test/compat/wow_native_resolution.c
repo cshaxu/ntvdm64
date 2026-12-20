@@ -78,7 +78,7 @@ static BOOL WINAPI control_dimensions_ready(void)
 }
 static unsigned verify_control_isolation(void)
 {
-    static const char *names[] = {"EnterReaderModeHelper", "NtUserHideCursorNoCapture", "GdiGetCharDimensions", "QueryFontAssocStatus", "GetTextFaceAliasW", "GetCharWidthInfo", "PolyPatBlt", "NtUserSetSystemTimer", "NtUserKillSystemTimer", "NtUserGetCPD", "NtUserSetWindowState", "NtUserClearWindowState", "NtUserFillWindow", "NtUserDefSetText"};
+    static const char *names[] = {"GdiGetCharDimensions", "GetTextFaceAliasW", "PolyPatBlt", "NtUserGetCPD", "NtUserSetWindowState", "NtUserClearWindowState", "NtUserFillWindow", "NtUserDefSetText"};
     unsigned i, errors=0;
     BOOL caught=FALSE;
     for(i=0;i<ARRAYSIZE(names);i++) {
@@ -91,19 +91,28 @@ static unsigned verify_control_isolation(void)
        GetLastError()!=ERROR_INVALID_PARAMETER) ++errors;
     if(wow_control_native_ready((wow_control_native_service)ARRAYSIZE(names)) ||
        GetLastError()!=ERROR_INVALID_PARAMETER) ++errors;
-    if(!missing || strcmp(missing,"QueryFontAssocStatus")) {
-        typedef UINT (WINAPI *font_fn)(void);
-        font_fn get=(font_fn)GetProcAddress(GetModuleHandleW(L"gdi32.dll"),"QueryFontAssocStatus");
-        if(wow_edit_native_QueryFontAssocStatus()!=get()) ++errors;
+    /* Exercise a retained native operation while another export is absent. */
+    {
+        HDC dc = CreateCompatibleDC(NULL);
+        if(!dc) return errors + 1;
+        if(missing && !strcmp(missing,"GdiGetCharDimensions")) {
+            WCHAR face[LF_FACESIZE];
+            if(wow_edit_native_GetTextFaceAliasW(dc, ARRAYSIZE(face), face)<=0) ++errors;
+        } else {
+            TEXTMETRICW metrics;
+            int height;
+            if(wow_edit_native_GdiGetCharDimensions(dc, &metrics, &height)<=0 ||
+               height!=metrics.tmHeight) ++errors;
+        }
+        DeleteDC(dc);
     }
     /* A VOID operation cannot report an absent service as ordinary success.
      * The real product failure boundary is replaced only to observe dispatch. */
-    expect_fatal=missing && (!strcmp(missing,"NtUserHideCursorNoCapture") ||
+    expect_fatal=missing && (
         !strcmp(missing,"NtUserSetWindowState") || !strcmp(missing,"NtUserClearWindowState"));
     if(expect_fatal) {
         __try {
-            if(!strcmp(missing,"NtUserHideCursorNoCapture")) wow_edit_native_HideCursorNoCapture();
-            else if(!strcmp(missing,"NtUserSetWindowState")) wow_edit_native_NtUserSetWindowState(NULL,0);
+            if(!strcmp(missing,"NtUserSetWindowState")) wow_edit_native_NtUserSetWindowState(NULL,0);
             else if(!strcmp(missing,"NtUserClearWindowState")) wow_edit_native_NtUserClearWindowState(NULL,0);
         } __except(GetExceptionCode()==MISSING_SERVICE_EXCEPTION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught=TRUE; }
         if(!caught || expected_fatals!=1) ++errors;
@@ -124,7 +133,7 @@ int main(int argc, char **argv)
         !LoadLibraryExW(L"user32.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32) ||
         !LoadLibraryExW(L"win32u.dll", NULL, LOAD_LIBRARY_SEARCH_SYSTEM32)) return 3;
     ready=strcmp(argv[1],"controls") ? dialog_create_ready : control_dimensions_ready;
-    expected=strcmp(argv[1],"controls") ? 6 : 14;
+    expected=strcmp(argv[1],"controls") ? 6 : WOW_CONTROL_DEF_SET_TEXT + 1;
     missing=strcmp(argv[2],"present") ? argv[2] : NULL;
     if (missing && !strcmp(missing,"module")) { missing=NULL; missing_module=TRUE; }
     if (missing_module) {

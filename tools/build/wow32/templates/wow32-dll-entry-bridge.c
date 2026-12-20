@@ -31,7 +31,6 @@ static const wow_task_cleanup_provider cleanup_provider = {
 #include "compat/include/wow_class_client_bindings.h"
 static const wow_class_client_provider class_client_provider = {
     wow_original_register_class, wow_original_unregister_class, wow_original_get_class_info, xxxRegisterClassEx, GetClassPtr, _InnerGetClassPtr, wow_original_class_unregister_committed, sizeof(CLS), FNID_DIALOG, wow_original_class_initialize_identity };
-#include "compat/include/wow_task_profile_bindings.h"
 #include "compat/include/wow_native_text_descriptor.h"
 #include "compat/include/wow_bitmap_bindings.h"
 #include "compat/include/wow_cleanup_bindings.h"
@@ -46,9 +45,7 @@ static const wow_common_dialog_callbacks dialog_callbacks = {
     WowOriginalDialogProc, WowOriginalPrintSetupDialogProc, WowOriginalFindReplaceDialogProc };
 #include "compat/include/wow_menu_parser_bindings.h"
 #include "compat/include/wow_edit_entry_bindings.h"
-#include "compat/include/wow_edit_conversion_bindings.h"
-static const wow_edit_conversion_provider edit_conversion_provider = { EditWndProcA, EditWndProcW, FNID_CALLWINDOWPROC, CPD_WND | CPD_ANSI_TO_UNICODE, CPD_WND | CPD_UNICODE_TO_ANSI };
-static const wow_control_entry_provider control_entry_provider = { EditWndProcA, EditWndProcW, FNID_BUTTON, FNID_EDIT, FNID_COMBOBOX, FNID_LISTBOX, FNID_COMBOLISTBOX,  wow_original_finalize_control };
+static const wow_control_entry_provider control_entry_provider = { FNID_BUTTON, FNID_EDIT, FNID_COMBOBOX, FNID_LISTBOX, FNID_COMBOLISTBOX };
 #include "compat/include/wow_dialog_keyboard_provider.h"
 static const wow_dialog_keyboard_provider dialog_keyboard_provider = { wow_original_IsDialogMessageA, wow_original_IsDialogMessageW };
 #include "compat/include/wow_dialog_finalization_provider.h"
@@ -67,7 +64,6 @@ int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
     int result;
     if (reason == 1 && !wow_menu_parser_bind(CreateMenuFromResource)) return 0;
     if (reason == 1 && !wow_control_entry_bind(&control_entry_provider)) return 0;
-    if (reason == 1 && !wow_edit_conversion_bind(&edit_conversion_provider)) return 0;
     if (reason == 1 && !wow_dialog_keyboard_bind(&dialog_keyboard_provider)) return 0;
     if (reason == 1 && !wow_dialog_finalization_bind(&dialog_finalization_provider)) return 0;
     if (reason == 1 && !wow_dialog_creation_bind(&dialog_creation_provider)) return 0;
@@ -84,7 +80,6 @@ int __stdcall DllMain(void *instance, unsigned long reason, void *reserved)
     if (reason == 1 && !wow_task_lifecycle_bind(&task_lifecycle_provider)) return 0;
     if (reason == 1 && !wow_class_client_bind(&class_client_provider)) return 0;
     if (reason == 1 && !wow_native_text_bind(wow_original_text_capture)) return 0;
-    if (reason == 1 && !wow_profile_bind(FastGetProfileIntW)) return 0;
     if (reason == 1 && !wow_bitmap_bind_provider(WOWLoadBitmapA)) return 0;
     if (reason == 1 && !wow_cleanup_bind(&wow_original_cleanup_provider)) return 0;
     if (reason == 1 && !wow_default_window_bind(wow_original_default_window_proc)) return 0;

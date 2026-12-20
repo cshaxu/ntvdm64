@@ -19,15 +19,6 @@
 #include "precomp.h"
 #pragma hdrstop
 
-/*
- * Amount wheel has been scrolled in a control less than WHEEL_DELTA. Each
- * control resets this variable to 0 in WM_KILLFOCUS, and verifies it is
- * 0 in WM_SETFOCUS.
- * CONSIDER: Should be per-queue rather than per client?
- */
-int gcWheelDelta;
-
-
 PSERVERINFO gpsi;
 BOOL gfSystemInitialized;       // System has been initialized
 
@@ -37,6 +28,7 @@ PFNWOWTASK16SCHEDNOTIFY pfnWowTask16SchedNotify;
 HMODULE ghmodUserApiHook;
 
 #include "wow_registration_provider.h"
+#include "wow_edit_storage.h"
 #include "wow_user_registration_state.h"
 #include "wow_private_user_compat.h"
 #include "wow_bitmap_bindings.h"
@@ -70,17 +62,23 @@ wow_window_callback WINAPI wow_original_registration_window_callback(void)
 {
     return wow_input_handlers.pfnWowWndProcEx;
 }
-BOOL WINAPI wow_original_edit_callbacks_ready(void)
+BOOL WINAPI wow_original_edit_callbacks_ready(wow_edit_callbacks *edit)
 {
     const PFNWOWHANDLERSIN *callbacks = wow_original_registered_callbacks();
     if (!callbacks->pfnLocalAlloc || !callbacks->pfnLocalReAlloc ||
             !callbacks->pfnLocalLock || !callbacks->pfnLocalUnlock ||
             !callbacks->pfnLocalSize || !callbacks->pfnLocalFree ||
-            !callbacks->pfnWowEditNextWord || !callbacks->pfnEmptyCB ||
-            !callbacks->pfnGetExpWinVer) {
+            !callbacks->pfnWowEditNextWord) {
         SetLastError(ERROR_INVALID_STATE);
         return FALSE;
     }
+    edit->alloc = callbacks->pfnLocalAlloc;
+    edit->resize = callbacks->pfnLocalReAlloc;
+    edit->lock = callbacks->pfnLocalLock;
+    edit->unlock = callbacks->pfnLocalUnlock;
+    edit->size = callbacks->pfnLocalSize;
+    edit->release = callbacks->pfnLocalFree;
+    edit->next_word = callbacks->pfnWowEditNextWord;
     return TRUE;
 }
 /* Indexed by this USER cohort's FNID values, not the WOW producer's version. */

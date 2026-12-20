@@ -53,6 +53,7 @@ struct wow_window_words_binding {
     ULONG generation_backing; /* Weak identity; the generation owns us. */
     /* ADAPTER-WOW-063: one retained original WND/class-extra allocation.
      * Original canonical owners release private data before its retirement. */
+    struct wow_native_edit *edit;
     struct tagWND *client_state;
     /* Original allocation provenance, not current HWND membership.
      * Resource-only projections must never gain this capability. */
@@ -608,6 +609,11 @@ wow_window_words_binding *WINAPI wow_window_words_acquire(HWND window)
     return acquire_window(window, NULL);
 }
 
+struct wow_native_edit **wow_edit_slot(wow_window_words_binding *binding)
+{
+    return &binding->edit;
+}
+
 struct _WW *WINAPI wow_window_words_value(wow_window_words_binding *binding)
 {
     return binding ? binding->words : NULL;
@@ -1097,7 +1103,7 @@ BOOL WINAPI wow_window_words_terminal(HWND window, wow_window_words_binding *bin
         /* Original finalizers retain their own nested task/borrow scopes.
          * No acquired runtime/publication lock spans these callouts. The
          * outer task scope restores the native caller even if they raise. */
-        if (finalize_fnid == wow_control_original_provider()->edit_fnid &&
+        if (binding->edit &&
                 !wow_control_finalize_bound(window))
             wow_user_native_call_failed("finalize-original-control", GetLastError());
         if (finalize_fnid == wow_window_access_current()->layout()->dialog_fnid && !wow_dialog_finalize_bound(window))
@@ -1417,6 +1423,10 @@ BOOL WINAPI wow_window_dispatch_immutable(HWND window, UINT message, WPARAM wp,
      * Shared original dispatch, task, borrow, graph and error scopes stay
      * at the existing owner. Terminal observation belongs to the thread's
      * separate native-message owner in the replacement cohort. */
+    if (message == WM_COMMAND && wow_edit_notify(wp, lp)) {
+        *result = 0;
+        return TRUE;
+    }
     window_trace(window, message, 0, "WindowEntry", error);
     SetLastError(error);
     __try {

@@ -66,7 +66,7 @@ try {
     const cases = selected.length ? selected : [
         'wow_dialog_getset_fixture', 'wow_dialog_creator_lifetime_fixture',
         'wow_dialog_lifetime_fixture', 'wow_default_messages_fixture', 'wow_default_state_fixture', 'wow_dialog_call_fixture',
-        'wow_edit_call_fixture', 'wow_edit_memory_callbacks_fixture', 'wow_control_brush_fixture',
+        'wow_edit_call_fixture', 'wow_edit_memory_callbacks_fixture', 'wow_edit_storage_fixture',
         'wow_default_window_binding_fixture', 'wow_default_native_fixture', 'wow_dialog_context_fixture',
         'wow_dialog_creation_entry_fixture', 'wow_dialog_finalization_fixture', 'wow_dialog_end_original_fixture',
         'wow_dialog_keyboard_entry_fixture', 'wow_dialog_mnemonic_lifetime_fixture', 'wow_dialog_keyboard_lifetime_fixture',
@@ -74,7 +74,7 @@ try {
         'wow_button_drawing_fixture', 'wow_control_draw_state_fixture', 'wow_dialog_navigation_fixture',
         'wow_edit_view_fixture', 'wow_button_focus_service_probe', 'wow_dialog_native_owner_probe',
         'wow_control_fnid_fixture', 'wow_native_controls_fixture', 'wow_dialog_initialization_fixture', 'wow_dialog_template_fixture',
-        'wow_task_profile_fixture', 'wow_task_profile_existing_fixture', 'wow_edit_allocation_fixture', 'wow_edit_conversion_fixture',
+        'wow_task_profile_fixture', 'wow_task_profile_existing_fixture',
         'wow_def_window_bits_fixture', 'wow_original_dde_free_fixture'
     ];
     const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };

@@ -1,0 +1,78 @@
+#include "wow_edit_reconcile.h"
+#include <stdio.h>
+#include <string.h>
+
+/* Exercise the native undo record separately from the guest handle ABI. */
+enum operation { insert, erase, replace, untouched, scroll };
+
+static int check_record(HWND window, WNDPROC proc, BOOL multiline, enum operation op)
+{
+    char before[256] = "Alpha", after[256] = {0}, actual[256];
+    LRESULT first, selection;
+    int failures = 0;
+#define CHECK(x) do { if (!(x)) { ++failures; \
+    printf("reconcile multi=%d op=%d line=%d %s\n", multiline, op, __LINE__, #x); } } while (0)
+#define EDIT(m, a, b) CallWindowProcA(proc, window, m, (WPARAM)(a), (LPARAM)(b))
+    if (op == scroll) {
+        for (int i = 0; i < 20; ++i) strcat_s(before, sizeof before, "\r\nrow");
+    }
+    CHECK(EDIT(WM_SETTEXT, 0, before));
+    EDIT(EM_SETSEL, strlen(before), strlen(before));
+    if (op == replace) {
+        EDIT(EM_SETSEL, 2, 4);
+        EDIT(EM_REPLACESEL, TRUE, "J");
+    } else if (op != untouched) {
+        EDIT(WM_CHAR, op == erase ? VK_BACK : 'X', 1);
+    }
+    if (op != insert) EDIT(EM_SETSEL, 1, 3);
+    EDIT(EM_SETMODIFY, FALSE, 0);
+    if (op == scroll) EDIT(EM_LINESCROLL, 0, 6);
+    first = EDIT(EM_GETFIRSTVISIBLELINE, 0, 0);
+    selection = EDIT(EM_GETSEL, 0, 0);
+    CHECK(op != scroll || first > 0);
+    CHECK(EDIT(WM_GETTEXT, sizeof after, after) > 0);
+    /* Change a byte outside the undo span in both expected states. */
+    before[0] = after[0] = 'Z';
+    CHECK(wow_edit_reconcile(window, proc, after, (UINT)strlen(after), multiline));
+    CHECK(EDIT(WM_GETTEXT, sizeof actual, actual) && !strcmp(actual, after));
+    CHECK(EDIT(EM_GETSEL, 0, 0) == selection);
+    CHECK(!EDIT(EM_GETMODIFY, 0, 0));
+    if (multiline) CHECK(EDIT(EM_GETFIRSTVISIBLELINE, 0, 0) == first);
+    if (op == untouched) {
+        CHECK(!EDIT(EM_CANUNDO, 0, 0));
+    } else {
+        /* Further typing must join the insertion that preceded the import. */
+        if (op == insert) {
+            EDIT(WM_CHAR, 'Y', 1);
+            strcat_s(after, sizeof after, "Y");
+        }
+        CHECK(EDIT(EM_UNDO, 0, 0));
+        CHECK(EDIT(WM_GETTEXT, sizeof actual, actual) && !strcmp(actual, before));
+        CHECK(EDIT(EM_UNDO, 0, 0));
+        CHECK(EDIT(WM_GETTEXT, sizeof actual, actual) && !strcmp(actual, after));
+    }
+#undef EDIT
+#undef CHECK
+    return failures;
+}
+
+int wow_edit_reconcile_fixture(void)
+{
+    WNDCLASSA cls;
+    HWND parent;
+    int failures = 0;
+    if (!GetClassInfoA(NULL, "EDIT", &cls)) return 1;
+    parent = CreateWindowExA(0, "STATIC", "", WS_POPUP, 0, 0, 300, 300, NULL, NULL, NULL, NULL);
+    if (!parent) return 1;
+    for (BOOL multi = FALSE; multi <= TRUE; ++multi) {
+        DWORD style = multi ? ES_MULTILINE | ES_AUTOVSCROLL : ES_AUTOHSCROLL;
+        HWND window = CreateWindowExA(0, "EDIT", "", WS_CHILD | WS_VISIBLE | style,
+            0, 0, 150, 80, parent, NULL, NULL, NULL);
+        if (!window) { ++failures; break; }
+        for (int op = insert; op <= (multi ? scroll : untouched); ++op)
+            failures += check_record(window, cls.lpfnWndProc, multi, (enum operation)op);
+        if (!DestroyWindow(window)) ++failures;
+    }
+    if (!DestroyWindow(parent)) ++failures;
+    return failures;
+}

@@ -13,7 +13,6 @@
 #include "wow_shared_user_abi.h"
 #include "compat/include/wow_standard_class_provider.h"
 #include "../../support/wow_class_client_fixture_provider.h"
-#include "compat/include/wow_task_profile_bindings.h"
 #include "compat/include/wow_cleanup_bindings.h"
 extern const wow_cleanup_provider wow_original_cleanup_provider;
 #include "compat/include/wow_native_text_descriptor.h"
@@ -175,12 +174,7 @@ static const wow_default_message_provider fixture_default_message_provider = {
 };
 #include "../../support/wow_control_entry_fixture_provider.h"
 #include "compat/include/wow_menu_parser_bindings.h"
-#include "compat/include/wow_edit_conversion_bindings.h"
 #include "wow_user_client_view_layout.h"
-static const wow_edit_conversion_provider fixture_edit_conversion_provider = {
-    fixture_EditWndProcA, fixture_EditWndProcW, FNID_CALLWINDOWPROC,
-    CPD_WND | CPD_ANSI_TO_UNICODE, CPD_WND | CPD_UNICODE_TO_ANSI
-};
 #include "compat/include/wow_dialog_keyboard_provider.h"
 BOOL WINAPI fixture_IsDialogMessageA(HWND, LPMSG);
 BOOL WINAPI fixture_IsDialogMessageW(HWND, LPMSG);
@@ -7189,7 +7183,6 @@ int main(int argc, char **argv)
 #ifdef WOW_WINDOW_BORROW_FIXTURE
     if (!wow_menu_parser_bind(CreateMenuFromResource) ||
             !wow_control_entry_bind(&fixture_control_entry_provider) ||
-            !wow_edit_conversion_bind(&fixture_edit_conversion_provider) ||
             !wow_dialog_keyboard_bind(&fixture_dialog_keyboard_provider) ||
             !wow_dialog_finalization_bind(&fixture_dialog_finalization_provider) ||
             !wow_dialog_creation_bind(&fixture_dialog_creation_provider) ||
@@ -7197,8 +7190,7 @@ int main(int argc, char **argv)
             !wow_control_state_bind(&fixture_control_state_provider) ||
             !wow_control_fnid_bind(wow_edit_set_window_fnid) ||
             !wow_control_extent_bind(wow_control_registered_extent)) return 13;
-    if (!wow_profile_bind(FastGetProfileIntW) ||
-            !wow_class_client_bind(&wow_fixture_class_client_provider) ||
+    if (!wow_class_client_bind(&wow_fixture_class_client_provider) ||
             !wow_cleanup_bind(&wow_original_cleanup_provider) ||
             !wow_native_text_bind(wow_original_text_capture) ||
             !wow_default_window_bind(wow_original_default_window_proc) ||

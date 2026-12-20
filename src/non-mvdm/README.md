@@ -6,12 +6,18 @@ name in the local view before the existing RAP conversion. Preserve the
 NetAPI allocation for the original release path.
 
 
-T501 S18 supersedes the historical Edit and dialog lookaside notes below.
-Their host structures use the existing zeroed USER heap allocation path.
-The guest Local16 text buffer and undo records retain their XP owners.
+T501 S18 supersedes the historical dialog lookaside notes below. Dialog
+host structures use the existing zeroed USER heap allocation path.
 
 
 ## Current subset
+
+T510 S4 supersedes the historical EDIT implementation notes below,
+including OPENNT-HOST-073. USER32 owns the EDIT window, drawing, scrolling,
+selection and undo. The seven EDIT translation units, shared wheel
+accumulator and integer profile reader have been retired. Compat bridges
+direct writes to the guest Local16 buffer and the Win16 word-break callback.
+The dialog manager still owns shared edit-segment allocation and teardown.
 
 T501 S10 P9-P11 use USER32 for Button, ComboBox, ComboLBox, ListBox,
 dialog directory APIs, tabbed text and DrawState. Removed the unused
@@ -697,11 +703,8 @@ project replacement function or server runtime is introduced.
 T505 retires the last OPENNT-HOST-098 control-color aliases. The native
 FillWindow import remains in use.
 
-OPENNT-HOST-092 wheel-state extension retains clglobal.c's original
-gcWheelDelta definition and explanatory comment, consumed by editml.c and
-lb1.c. The existing clglobal object supplies exactly one process-wide owner;
-the adapter declares it extern rather than adding TLS or a per-control copy.
-Original focus resets and scroll accumulation bodies remain unchanged.
+T510 S4 retires the OPENNT-HOST-092 wheel-state extension. USER32 owns
+wheel accumulation for both EDIT and ListBox.
 
 OPENNT-HOST-074 declaration extension retains original inc/user.h ICLS_EDIT
 (1) and ICLS_COMBOLISTBOX (12) for comboini.c's two internal creation calls.
@@ -1591,21 +1594,11 @@ OPENNT-HOST-055 retains byte-identical FastGetProfileStringW from original
 kernel/profile.c, SHA-256
 `8ECBB58954ECA0FECE4AB180BB56A3953B8B4408400D3C7AA01D50B62CAAA531`.
 Only the unavailable include/registry/pool boundary is bound by ADAPTER-WOW-042.
-The selected PMAP_COMPAT machine key uses read-only native access; other
-sections, impersonation and full profile mapping were not imported by S2. Default,
-query-buffer allocation, truncation and returned-length policy stay original.
-T447 S3 extends this same subset with byte-identical FastGetProfileIntW
-(profile.c lines 548--582, same source hash) for EDIT's two overlap preferences.
-ADAPTER-WOW-042 additionally opens only PMAP_DESKTOP=5 read-only through the
-current process user's Control Panel/Desktop key. PMAP_COMPAT remains the
-unchanged machine key, and task compatibility lookup still rejects other IDs.
-ADAPTER-WOW-058 supplies scoped EDIT system inputs, not a SERVERINFO overlay:
-SYSTEM_FONT metrics through the already admitted GdiGetCharDimensions,
-SPI_GETWHEELSCROLLLINES, and original sysmet.c's GetDoubleClickTime()*4/5
-scroll interval. init.c supplies overlap defaults3; original ntuserk.h names
-are LeftOverlapChars/RightOverlapChars, not the C field names. No global
-profile cache, impersonation, kernel initialization or new editor is imported.
-The complete dependency-group build/runtime acceptance remains outstanding.
+T510 S4 retains only the section used by kernel/queue.c. PMAP_IMECOMPAT
+(31) opens the native machine IME Compatibility key for read access.
+Default, query-buffer allocation, truncation and returned-length policy
+stay original. The former EDIT preferences and their DLL registration
+are gone.
 OPENNT-HOST-056: T483 P212 restores ordinary registry constants, structures and API declarations. Only SDK duplicate KEY_SET_INFORMATION_CLASS / KEY_VALUE_ENTRY and three syscall import decorators remain omitted; all original service signatures are restored; original C++ exclusion errors and logical lines are retained. The original header replaces the copied compat registry declarations. See R2057-R2058 and the P212 receipt.
 
 ### S40 original ANSI class client composition

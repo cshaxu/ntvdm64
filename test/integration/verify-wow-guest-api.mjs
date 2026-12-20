@@ -24,15 +24,18 @@ function marker(bytes, offset, expected) {
     assert.equal(bytes.toString('ascii', offset, offset + 4), expected, 'Invalid guest API report');
 }
 function verifyControls(bytes, destination, lifetime) {
-    assert.equal(bytes.length, 342, 'Incomplete controls report');
+    assert.equal(bytes.length % 38, 0, 'Truncated control checkpoint');
     const fields = ['phase', 'errors', 'created', 'button', 'single', 'multi', 'list', 'combos', 'menus', 'destroyed',
         'leaving', 'task', 'wordCalls', 'wordNested', 'wordActions', 'scroll', 'drop'];
-    const records = Array.from({ length: 9 }, (_, index) => {
+    const records = Array.from({ length: bytes.length / 38 }, (_, index) => {
         const offset = index * 38;
         marker(bytes, offset, 'CTL1');
         return words(bytes, offset + 4, fields);
     });
     writeJson(path.join(destination, 'records.json'), records);
+    const failed = records.find(row => row.errors !== 0);
+    if (failed) assert.fail(`Control error 0x${failed.errors.toString(16)} after phase ${failed.phase}`);
+    assert.equal(records.length, 9, 'Incomplete controls report');
     assert(records.every((row, index) => row.phase === index && row.errors === 0), 'Control phases failed');
     const last = records.at(-1);
     assert(last.created === 14 && last.destroyed === 12 && last.leaving === 2 &&

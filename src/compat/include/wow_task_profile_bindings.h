@@ -5,12 +5,7 @@
 #include <stddef.h>
 #include "wow_profile_native.h"
 #include <wchar.h>
-typedef BOOL (WINAPI *wow_profile_int_provider)(PUNICODE_STRING, UINT, LPCWSTR, UINT, PUINT, DWORD);
-BOOL WINAPI wow_profile_bind(wow_profile_int_provider);
-UINT WINAPI wow_profile_int(UINT, LPCWSTR, UINT);
 DWORD WINAPI FastGetProfileStringW(PUNICODE_STRING, UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD, DWORD);
-BOOL WINAPI FastGetProfileIntW(PUNICODE_STRING, UINT, LPCWSTR, UINT, PUINT, DWORD);
-/* XP userk.h:6933, machine IMM startup preference. */
 #ifdef WOW_ORIGINAL_PROFILE
 #define OpenCacheKeyEx wow_profile_open_key
 /* XP userk.h constants; this finite native boundary has no policy owner. */

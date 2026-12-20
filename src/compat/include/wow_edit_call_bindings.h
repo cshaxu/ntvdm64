@@ -12,8 +12,6 @@ struct wow_task_client_info;
 const struct wow_task_client_info *WINAPI wow_edit_client_info(void);
 VOID WINAPI wow_edit_set_window_state(HWND, UINT);
 VOID WINAPI wow_edit_clear_window_state(HWND, UINT);
-struct tagWND;
-DWORD WINAPI wow_edit_window_thread_id(struct tagWND *);
 /* Required original registration input. An unsupported internal FNID is a
  * binding invariant failure, never a zero size that bypasses validation. */
 DWORD WINAPI wow_edit_control_extent(WORD);
@@ -24,7 +22,6 @@ DWORD WINAPI wow_edit_control_extent(WORD);
 #include "wow_edit_entry_bindings.h"
 #include "wow_edit_native_bindings.h"
 #include "wow_edit_state_bindings.h"
-#include "wow_edit_conversion_bindings.h"
 #include "wow_user_private_access.h"
 #include "wow_default_window_bindings.h"
 #include "wow_dialog_native_bindings.h"
@@ -37,22 +34,6 @@ DWORD WINAPI wow_edit_control_extent(WORD);
 #define GetClientInfo() wow_edit_client_info()
 #define FillWindow wow_edit_FillWindow
 #define SendMessageWorker wow_window_client_send_message
-/* Complete NtUser leaf family reached by the seven original EDIT units.
- * Pure DC/clipboard/beep services keep their public native implementation;
- * reentrant/mutating window operations use the existing scoped boundary.
- * The original memory, layout and text algorithms remain untouched. */
-#define NtUserBeginPaint wow_native_BeginPaint
-#define NtUserEndPaint wow_native_EndPaint
-#define NtUserCreateCaret wow_native_CreateCaret
-#define NtUserDestroyCaret wow_native_DestroyCaret
-#define NtUserSetCaretPos wow_native_SetCaretPos
-/* Read-only thread caret query; no dispatch or HWND mutation. */
-#define NtUserGetCaretPos GetCaretPos
-#define NtUserEmptyClipboard EmptyClipboard
-#define NtUserCloseClipboard CloseClipboard
-#define NtUserHideCaret wow_native_HideCaret
-#define NtUserShowCaret wow_native_ShowCaret
-#define NtUserInvalidateRect wow_native_InvalidateRect
 /* Shared original control/dialog resource operations retain the existing
  * native-call execution/return owner; do not bypass it with SDK aliases. */
 #define NtUserEnableWindow wow_native_EnableWindow
@@ -81,27 +62,12 @@ C_ASSERT(SHOW_OPENWINDOW == SW_SHOWNORMAL);
 #define NtUserCallHwnd(window, service) service(window)
 #define SFI_ZAPACTIVEANDFOCUS wow_dialog_zap_active_and_focus
 #define SFI_SETDIALOGPOINTER wow_dialog_set_pointer_word
-#define EnterReaderModeHelper wow_native_EnterReaderModeHelper
-#define SFI_ZZZHIDECURSORNOCAPTURE wow_edit_native_HideCursorNoCapture
 #define NtUserCallNoParam(service) service()
 #define NtUserSetCursor wow_native_SetCursor
-#define NtUserSetCapture wow_native_SetCapture
-#define NtUserReleaseCapture wow_native_ReleaseCapture
 #define NtUserGetDC GetDC
-#define NtUserScrollDC ScrollDC
 #define NtUserMessageBeep MessageBeep
-#define NtUserSetSystemTimer wow_edit_native_NtUserSetSystemTimer
-#define NtUserKillSystemTimer wow_edit_native_NtUserKillSystemTimer
 #define NtUserSetWindowFNID wow_control_set_fnid
 #define NtUserSetWindowLong wow_window_client_set_window_long
 #define NtUserDestroyWindow wow_native_DestroyWindow
-#undef CsSendMessage
-#define CsSendMessage wow_edit_CsSendMessage
-/* The seven original EDIT units use these only for ECGetControlBrush's
- * equality comparison. Do not expose this as a general THREADINFO provider. */
-#undef PtiCurrent
-#undef GETPTI
-#define PtiCurrent() GetCurrentThreadId()
-#define GETPTI(window) wow_edit_window_thread_id(window)
 #endif
 #endif

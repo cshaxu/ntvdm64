@@ -133,11 +133,8 @@ static void password_transform_boundary(void)
     RtlRunDecodeUnicodeString(seed, &string);
     CHECK(!memcmp(bytes, plain, sizeof(bytes)));
 }
-#ifndef WM_SYSTIMER
-#define WM_SYSTIMER 0x0118
-#endif
 static UINT ansi_calls, wide_calls, replacement_calls, set_text_messages;
-static UINT style_notifications, ordinary_ticks, system_ticks;
+static UINT style_notifications;
 static LRESULT CALLBACK ansi_target(HWND window, UINT message, WPARAM wp, LPARAM lp)
 {
     (void)window; (void)wp;
@@ -275,17 +272,6 @@ static void check_window_state(HWND window)
     CHECK(style_notifications == notifications);
 }
 
-static void pump(DWORD duration)
-{
-    ULONGLONG end = GetTickCount64() + duration;
-    MSG message;
-    do {
-        while (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE))
-            DispatchMessageA(&message);
-        if (GetTickCount64() >= end) break;
-        MsgWaitForMultipleObjectsEx(0, NULL, 10, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
-    } while (TRUE);
-}
 
 static LRESULT CALLBACK direct_edit_proc(HWND window, UINT message,
     WPARAM wp, LPARAM lp)
@@ -293,27 +279,7 @@ static LRESULT CALLBACK direct_edit_proc(HWND window, UINT message,
     if (message == WM_SETTEXT) ++set_text_messages;
     if (message == WM_STYLECHANGING || message == WM_STYLECHANGED)
         ++style_notifications;
-    if (message == WM_TIMER && wp == 73) { ++ordinary_ticks; return 0; }
-    if (message == WM_SYSTIMER && wp == 73) { ++system_ticks; return 0; }
     return DefWindowProcW(window, message, wp, lp);
-}
-
-static void direct_edit_timers(HWND window)
-{
-    UINT before;
-    CHECK(!wow_edit_native_NtUserSetSystemTimer(window, 73, 10, direct_edit_proc));
-    CHECK(GetLastError() == ERROR_NOT_SUPPORTED);
-    CHECK(SetTimer(window, 73, 10, NULL) == 73);
-    CHECK(wow_edit_native_NtUserSetSystemTimer(window, 73, 10, NULL) == 73);
-    pump(300);
-    CHECK(ordinary_ticks > 0 && system_ticks > 0);
-    CHECK(wow_edit_native_NtUserKillSystemTimer(window, 73));
-    pump(50); /* Drain any notification already queued at cancellation. */
-    system_ticks = 0;
-    before = ordinary_ticks;
-    pump(150);
-    CHECK(!system_ticks && ordinary_ticks > before);
-    CHECK(KillTimer(window, 73));
 }
 
 static void direct_edit_text_and_cpd(void)
@@ -331,7 +297,6 @@ static void direct_edit_text_and_cpd(void)
         check_stored_text(window);
         check_saved_cpd(window, registration.hInstance, registration.lpszClassName);
         check_window_state(window);
-        direct_edit_timers(window);
         CHECK(DestroyWindow(window));
     }
     CHECK(UnregisterClassW(registration.lpszClassName, registration.hInstance));

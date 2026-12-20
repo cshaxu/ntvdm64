@@ -1,9 +1,8 @@
 # WOW32 DLL target component
 
-T501 S18 supersedes the historical Edit and dialog lookaside notes below.
-Their host structures use the existing zeroed USER heap allocation path.
-The guest Local16 text buffer and undo records retain their XP owners.
-
+T510 S4 uses the native USER32 EDIT class with a Win16 storage bridge.
+See [Native EDIT and Win16 storage](#native-edit-and-win16-storage).
+T501 S18 moved host dialog state to zeroed USER heap storage.
 
 T501 S16 supersedes historical DispatchClientMessage references below.
 USER32 dispatches native calls. Only typed guest entries enter the WOW
@@ -476,10 +475,6 @@ Private word/dialog access retains its separate owned-state validator.
 Source tracing and staged actual-domain assertions are in the S3 ledger;
 complete body/link/runtime acceptance remains pending.
 
-ADAPTER-WOW-057 control composition also exposes the original NTDLL
-RtlRunEncodeUnicodeString/RtlRunDecodeUnicodeString ABI to unchanged
-ECLock/ECUnlock. EDIT retains seed, lock nesting and text-state ownership;
-the existing NTDLL import/alias generator supplies only the two @8 imports.
 The shared control precomp restores original windowsx.h font macros using
 the matching SDK definitions, not replacement font functions. Export
 availability is checked; vector and full-control acceptance remain unrun.
@@ -524,22 +519,8 @@ The existing page-domain identity and scoped references are the only owners;
 no second registry or mirror change is required. Deterministic nested-reuse
 acceptance remains required before delivery.
 
-ADAPTER-WOW-063 / OPENNT-HOST-103: the admitted EDIT default-color edge
-uses wow_edit_default_control_color, preserving original recipient/thread
-selection. Exact recipient/source borrow retention precedes native entry;
-only absent creation facts (ERROR_NOT_FOUND), not lookup failures, permit
-the approved WM_CTLCOLORSTATIC host default. Native input receives source
-HWND, never original PWND. The existing native-call owner restores execution
-and publishes return state. No callback is sent to the parent application.
-Tests remain staged; this does not establish original EDIT build selection.
-
-ADAPTER-WOW-068 now uses OPENNT-HOST-102 for implicit control-brush recipient
-selection. The same unit retains the recipient and calls the explicit
-color service with both HWNDs in one exception-safe borrow scope.
-Original selection/validation remain in the mirror. Native implicit brush
-resolution is removed from the product; reference-only tests may inspect it.
-This staged chain still requires group2 relationship lifetime and group6
-real-control acceptance; no new runtime pass or publication is asserted.
+T505 retired ADAPTER-WOW-068 and the standalone implicit brush service.
+USER32 handles EDIT control colors on the native window.
 
 ADAPTER-WOW-063 uses host nonclient hit testing for ordinary host frames while
 retaining the original default and direct ListBox call paths. It does not claim
@@ -557,7 +538,7 @@ observed WNDs or establish full relationship publication. Supplemental
 argument/retention-rejection assertions remain unrun.
 
 ADAPTER-WOW-070 binds the original ListBox ordinary timer family to native
-SetTimer/KillTimer, separate from EDIT's system timers. NULL callbacks preserve
+SetTimer/KillTimer. NULL callbacks preserve
 WM_TIMER delivery; the only admitted non-NULL original callback is
 xxxLBoxCaretBlinker. Its native trampoline enters the existing scoped control
 owner, refreshes (never creates) retained state and requires an initialized,
@@ -566,33 +547,10 @@ custom timer loop or replacement caret drawing is added. Callback registration,
 queued-after-destruction, nested callback and real list selection acceptance
 remain required and unrun; this source binding is not runtime proof.
 
-ADAPTER-WOW-058/067 internal-creation input closure: the shared control-call
-snapshot copies atomSysClass from the existing initialized lifecycle cleanup
-table. It validates the same process owner and the original EDIT/ComboListBox
-slots before original control entry; there is no name-based re-resolution or
-additional class registration. The original-client facade now maps
-_CreateWindowEx to the bounded existing wow_control_create_window_ex input
-binding. Generic implicit native creation still lacks captured creator facts;
-this change covers the two explicit original comboini.c calls only.
-
-ADAPTER-WOW-058 collaboration-entry extension uses one scoped entry owner
-for the original ComboBox, ListBox and ComboListBox A/W procedures as well as
-EDIT. wow_control_client_procedure selects only this admitted FNID set; class
-publication, native-target matching, creation preservation, task-exit patching
-and original module-cleanup restoration all consume it. Native HWND/class
-identity remains borrowed; recovered control state never returns to a native
-control procedure during class restoration. Original EDIT's cleanup-specific
-DefWindowProc restoration remains unchanged. The group is not yet link-complete
-or tested; no new release capability is asserted.
-
-ADAPTER-WOW-059 finalizer extension: the existing scoped terminal owner now
-selects original EDIT, ComboBox or ListBox cleanup from the initialized WND
-FNID before identity withdrawal. The shared entry is named
-wow_control_finalize_bound/window; no parallel cleanup algorithm is added.
-Original combo/list WM_FINALDESTROY handles child notification, lookaside
-release and CLEANEDUP marking. ComboListBox initializes FNID_LISTBOX through
-the same original worker. Body/private-precomp selection and grouped lifecycle
-acceptance remain pending; the supplemental selector double is unrun.
+The ADAPTER-WOW-058 control provider supplies the canonical class identifiers
+for Button, Edit, ComboBox, ListBox and ComboListBox. The existing creation
+and class records select the appropriate procedure and retain the owning
+window identity. The provider holds no editor procedure or finalizer.
 
 ADAPTER-WOW-069 stages host-storage retention on the existing page-domain WND
 generation record. A single-assignment host-only pointer/disposer follows
@@ -623,22 +581,6 @@ Initially managed client-state attachment now retains the exact published
 generation before exposing PWND; failure leaves guest identity unchanged.
 Supplemental lifecycle assertions are unrun.
 
-The original EDIT client selects its color recipient in ECGetControlBrush.
-Same-thread delivery uses SendMessageWorker and cross-thread delivery uses
-wow_edit_default_control_color. FillWindow retains its scoped native call.
-T505 retires ADAPTER-WOW-068 and the unused standalone brush service.
-
-The staged native combo-destruction bridge is superseded by the approved
-OPENNT-HOST-096 collaboration group. EDIT's direct ComboBoxWndProcWorker call
-is no longer macro-redirected to CallWindowProcA on modern USER. The bridge
-and its now-unused standard-target lookup are removed, not kept as fallback.
-Original edecrare.c/lboxrare.c notifications and combo.c's state transition
-remain unchanged. Complete original control dispatch, retained relationships,
-terminal cleanup and group link/guest acceptance are still required before
-publication. The removed bridge's mock tests are not evidence for that group;
-normal destruction, partial creation rollback, subclass bypass, owner-draw
-reentry and task-exit retirement remain mandatory acceptance cases.
-
 ADAPTER-WOW-063 dialog finalization retains the original partial-creation
 case: VALIDATECLASSANDSIZE may set FNID_DIALOG before PDLG allocation fails.
 When both WFDIALOGWINDOW and PDLG are absent, the terminal binding applies
@@ -654,10 +596,6 @@ The same field writer serves individual refresh and group commit; original
 private flags/FNID/control data remain untouched. Publication-lock validation
 precedes guest-view commit; prepared swaps add no fallible post-commit query.
 Scratch references/buffers are released outside that lock on return/exception.
-This staged correction does not complete host relationship/cached-PWND lifetime
-integration. Failure assertions are staged in wow_edit_state_fixture; full
-CCPU commit/rollback and lifecycle acceptance remain required and unrun.
-No additional mirror or guest diff is introduced.
 
 ADAPTER-WOW-067 adds the finite original comboini.c child-creation boundary
 to the existing creation owner. Both original calls have atom classes, null
@@ -675,15 +613,9 @@ omitting those policies. The general WOW creation entry is unchanged.
 No mirror diff is needed. This is staged binding preparation; original combo
 compile-environment selection and full grouped acceptance remain pending.
 
-ADAPTER-WOW-022's autonomous FillWindow implementation is removed. The WOW
-registration callback now uses the same ADAPTER-WOW-061 scoped FillWindow
-edge as recovered EDIT, forwarding to the admitted native operation without
-duplicate clipping, brush-origin or CTLCOLOR policy. Its void output-table
-ABI stays unchanged. Existing standalone pixel/identity witnesses now call
-the native leaf explicitly; they have no WOW task and do not establish the
-registered callback's ownership contract. The scoped call fixture and real
-guest registration path remain mandatory grouped acceptance. No tests or
-new release have run for this staged change.
+The ADAPTER-WOW-022 registration callback uses the ADAPTER-WOW-061 scoped
+FillWindow call to installed NtUserFillWindow. The host handles clipping,
+brush origin and CTLCOLOR. This preserves the void output-table ABI.
 
 ADAPTER-WOW-013's copied default-window message arrays and hand-written merge
 are removed. OPENNT-HOST-094 now supplies original WowGetDefWindowProcBits;
@@ -708,7 +640,7 @@ branch reaches kernel/rare.c _ResetDblClk, which clears the current queue's
 double-click time. The installed named NtUserResetDblClk export supplies this
 operation without reading private state or using an NT4 service number.
 The source/ABI evidence is in the S3 control ledger. Resolution is lazy and
-local to this leaf, so EDIT does not acquire an unrelated readiness gate.
+local to this leaf.
 Missing export/failure is returned, never represented as a successful no-op;
 the original-call binding now enforces that failure before continuing the
 unchanged ListBox branch. Symbolic NtUserCallNoParam dispatch binds this reset
@@ -729,29 +661,48 @@ They live with the late-loaded DLL because they service original WOW32 and
 original USER calls in that DLL address space.  `include/` contains their
 target-local declarations.
 
-## Pending original EDIT integration
+## Native EDIT and Win16 storage
 
-OPENNT-HOST-092 now selects original clglobal.c's complete gabThunkMessage
-constant table. Original EditWndProcWorker still owns its A/W and WM_USER
-guards; no new conversion-message classifier is introduced. The source table
-is identical after line-ending normalization and the current Release branches
-contain1024 entries. The original EDIT bodies themselves remain unselected.
+T510 S4 retires the seven XP EDIT bodies and the ADAPTER-WOW-060 conversion
+provider. USER32 owns editing, selection, layout, drawing, input methods,
+context menus and undo on the existing HWND. The adapter calls the original
+native A/W class procedures within the current WOW task and window borrow.
+Native windows managed by other owners retain their own procedures.
 
-Its shared screen rectangle now follows original clinit's DISPLAY IC
+- `src/compat/wow_edit_entry_bindings.c` binds the Win16 state to the
+  existing window words. It publishes edited bytes before forwarding
+  EN_UPDATE and EN_CHANGE, honors the pre-4.0 EM_REPLACESEL rule and
+  routes marked word-break callbacks through W32EditNextWord.
+- `src/compat/wow_edit_storage.c` uses the registered Local16 callbacks.
+  Single-line text still occupies guest storage. Multiline EM_GETHANDLE
+  and EM_SETHANDLE expose or adopt that guest handle. The password path
+  uses NTDLL RtlRunEncodeUnicodeString and RtlRunDecodeUnicodeString on
+  the stored byte count. No guest lock spans a native editing call.
+- `src/compat/wow_edit_reconcile.c` imports in-place guest writes. Where
+  WM_SETTEXT would lose undo, the adapter reconstructs the one affected
+  span with native undo and replacement messages. It restores selection,
+  the modified flag and the first visible multiline row. The entry scope
+  suppresses synthetic change and scroll notifications during import.
+
+Nested destruction detaches the slot before freeing the guest allocation.
+Active calls keep the detached host record until they unwind. The same
+retirement path handles creation failure and task cleanup. The six-byte
+private EDIT extent still governs application access to class extra bytes.
+
+The historical [source/ABI admission](../../docs/etc/evidence/m0-t447-s3-control-source-audit.md#adapter-wow-057-edit-native-dependency-binding-admission)
+documents ADAPTER-WOW-057. The remaining native USER/GDI leaves serve
+shared control and dialog callers.
+
+## Shared USER control and dialog bindings
+
+The shared screen rectangle follows original clinit's DISPLAY IC
 DESKTOPHORZRES/DESKTOPVERTRES input. Combo placement and dialog clipping use
 the same invocation-owned record; the earlier dialog-only SM_CXSCREEN/
 SM_CYSCREEN sampling and separate rectangle were removed. The dimensions
 are host resource inputs, not an alternative window/desktop authority.
 
-ADAPTER-WOW-058 stages the finite system-input context read by original EDIT:
-SYSTEM_FONT dimensions, wheel line count, original double-click-derived drag
-scroll interval and the two desktop overlap values. Original
-FastGetProfileIntW owns parsing/default behavior; ADAPTER-WOW-042 admits only
-the additional read-only desktop key. Existing task compatibility lookup
-remains restricted to PMAP_COMPAT. Entry TLS is restored on normal/exceptional
-return and destruction adds no new font/profile acquisition dependency.
-Original body selection, callout-refresh acceptance and grouped runtime
-verification remain pending; this does not expose native SERVERINFO storage.
+ADAPTER-WOW-058 measures SYSTEM_FONT through GdiGetCharDimensions and
+captures display depth in the scoped drawing context.
 
 ADAPTER-WOW-051's existing scoped native-message mechanism now also supplies
 SendMessageW and DefWindowProcW. Original control A/W selection must not be
@@ -759,14 +710,6 @@ forced through an ANSI-only boundary. The same macro retains execution owner,
 native result publication, error and unwind handling; no second message
 dispatcher is added. Private PWND worker callers still require their separate
 argument/layout audit and are not globally aliased to these public HWND APIs.
-The same native-call macro now supplies the original EDIT paint, scroll-info,
-caret, cursor and invalidation leaves. ADAPTER-WOW-061 maps their original
-NtUser names only in the recovered EDIT compile environment; no general
-redirect is installed for all WOW thunks. BeginPaint can synchronously erase
-or paint the frame, and SetScrollInfo(SB_CTL) calls the control procedure.
-The existing CCPU mutation group now asserts those callbacks see no held USER
-domain, preserves the native return/error, checks paint/caret lifecycle and
-reads committed geometry afterwards. These additions remain unrun.
 
 ADAPTER-WOW-064 supplies the unavailable NtUserInitBrushes environment for
 the unchanged OPENNT-HOST-077 DrawFrame. The original kernel/init.c
@@ -777,53 +720,27 @@ The original server-wide initializer cannot be imported without display/server
 ownership and the installed win32u lacks its export. This finite process-life
 resource binding has no renderer, guest data, system mutation or mirror-body
 diff. Initialization publishes only a complete brush set, deletes its temporary
-bitmap, and retains the one gray brush until process exit like the control
-lookaside lock. Failures are returned before entering the original editor.
-Build/runtime acceptance remains pending with the complete control group.
+bitmap, and retains the one gray brush until process exit.
 
-ADAPTER-WOW-063 dialog creation, modal and default/finalization entries now
-require the same OPENNT-HOST-074 lookaside-lock initialization as EDIT before
-calling original control code. Original clinit.c initialized gcsLookaside
-before either control family; original dlgmgr.c still owns DialogLookaside.
-Initialization failure returns before task/borrow acquisition or allocation.
-Original editec.c owns EditLookaside and dlgmgr.c owns DialogLookaside; the
-adapter's duplicate EditLookaside definition has been removed. The standalone
-allocator fixture uses its own private pool rather than supplying a production
-control global. The adapter owns only the shared host lock initialization.
-No second lock, pool or allocator is introduced. Entry failure/order fixtures
-are staged but unrun; complete group selection and acceptance remain pending.
-P235 supersedes the earlier split: the product now compiles original rtlinit.c
-once for ordinary/large string capture and lookaside allocation. The private
-TEB exposes its existing stable scratch buffer to the original large-capture
-body; no native Windows TEB layout is assumed. Maintained capture and allocator
-fixtures link this same original translation unit. Current delivery evidence
-is indexed by the active mirror-diff audit register.
+The private TEB exposes its existing stable scratch buffer to the original
+large-string capture body. It makes no assumption about the native Windows
+TEB layout. Current delivery evidence is indexed by the active mirror-diff
+audit register.
 
-The EDIT-private menu compile seam binds original hmodUser to the existing
-WOW32 DllInitialize module handle, where OPENNT-HOST-087's menu is linked.
-It selects the original Unicode menu loader and existing menu publication,
-focus and SendMessage scopes. The shared menu owner now carries the Ex
-tracking argument list as well, preserving TPM_RETURNCMD's numeric return.
-No ECMenu command/enablement/position/cleanup logic is rewritten. The binding
-fixture is supplemental and unrun; full original EDIT selection and real
-popup/guest validation remain pending.
-
-ADAPTER-WOW-063 generalizes the staged EDIT-only retained carrier to one
-original WND plus class-extra allocation in the existing HWND binding.
+ADAPTER-WOW-063 retains one original WND plus the captured class extra
+allocation in the existing HWND binding.
 Its control-state call seam now joins original SetWindowState/ClearWindowState
 to the audited native leaves and refreshes that same retained view on return.
 The void original contract cannot report an adapter failure: failed readiness
 or refresh uses the existing invariant-failure boundary, never silent stale
 success. No additional style message or independent flag mutation is added.
 
-The window owner retains and frees that one allocation; EDIT and dialog
-views are casts, never separately registered identities. Canonical FNID,
-not the mere presence of storage, selects EDIT terminal/early-exit cleanup.
+The window owner retains and frees that one allocation.
 The existing terminal owner sets original WFDESTROYED on retained host state
 before canonical resource finalization, matching createw.c's final-release
 precondition. This does not yet prove the earlier child/WM_NCDESTROY timing;
 that ordering remains part of the full lifecycle acceptance.
-The state is host-only and must never replace the176-byte guest projection.
+The state is host-only and must never replace the 176-byte guest projection.
 Existing callback-entry WW refresh now updates the retained client WND's
 geometry/style/module from the same native sample and publication lock.
 The separate client refresh helper delegates there, retaining no duplicate
@@ -833,11 +750,8 @@ WND.spmenu. A child ID is not a menu pointer or a translated handle. Initial
 creation and later refresh both read it; a transition out of child style
 clears the former numeric value rather than treating it as a MENU address.
 Real top-level MENU pointer projection remains a separate unfinished edge.
-Ordinary canonical native EDIT/dialog entries refresh an existing state via
-that owner as well: they bypass DispatchClientMessage's WOW-procedure branch.
-Final destruction still consumes retained state without requiring a new
-native geometry query. The state fixture covers repeated entry after resize
-and style changes without replacing private control data; it remains unrun.
+Canonical entries refresh the existing state through that owner. Final
+destruction consumes it without requiring a new native geometry query.
 The existing committed graph refresh now feeds its same-process observations
 to that same update owner on native return. External observations never enter
 this path; unenrolled local windows remain unenrolled. No second geometry
@@ -855,7 +769,7 @@ now share those scopes and invoke the same original worker. FNID_DIALOG class
 imports select that entry; the WOW DefDlgProc adapter selects it only for an
 already recovered dialog, preserving untouched native ownership otherwise.
 The existing canonical-procedure matcher now recognizes both A/W dialog
-entries, just as it recognizes recovered EDIT. The original module-cleanup
+entries. The original module-cleanup
 table restores the recovered Unicode dialog entry rather than modern USER's
 unrelated dialog state. Standard-class fixtures cover initial targets,
 canonical matching and the retained original cleanup owner; they are unrun.
@@ -942,30 +856,14 @@ the native ownership adapter's wow_native_DefDlgProcA or a local SDK API.
 Production recovered dispatch retains its scoped DefDlgProcWorker call;
 untouched native dialogs retain the native service path. This is a name
 binding correction, not replacement default-dialog behavior.
-EDIT private pointer publication and dialog result/user writes now share the
-same original xxxSetWindowLong receive edge. The autonomous EDIT pointer
-assignment is removed; the original live-pointer overwrite restriction and
-destruction exception are retained, with supplemental unrun source cases.
 
-ADAPTER-WOW-061 binds original EDIT FillWindow to installed NtUserFillWindow,
-using the existing native-call ownership boundary for the brush-window
-CTLCOLOR callback. Original client/ntstubs.c and kernel/paint.c establish
-the four-argument call, null-DC rejection, parent fallback, clipping, brush
-origin and control-color semantics; current x86 USER calls the same four-slot
-service. No private painting algorithm or USER server is copied. The ninth
-native leaf extends ADAPTER-WOW-057; its scoped consumer remains unselected
-and unverified pending the complete EDIT group.
+Dialog result and user writes retain the original xxxSetWindowLong path.
 The same finite call binding exposes the existing current task's client-info
 record to original GetAppVer. It does not use the module-version callback,
 WND compatibility bits or a cached process-wide version. Original xxxInitTask
 remains the sole initializer; a missing current-task record is an invariant
 failure, not a fabricated version. Supplemental call/macro fixtures remain
 unrun with the rest of this group.
-
-ADAPTER-WOW-061's former native ComboBoxWndProcWorker notification substitute
-has been removed: recovered EDIT, combo and list use the original direct
-collaboration calls and retained PCBOX/LBIV. No native-PCBOX overlay or second
-notification policy remains. This source integration is still unverified.
 
 The shared state-call boundary keeps dlgmgr.c's temporary WFWIN40COMPAT
 color-selection bit in the retained original WND read by clmsg.c, not in
@@ -1053,83 +951,23 @@ and restored together in finally. Destruction does not acquire new metrics.
 No original border arithmetic or native metric policy is replaced. Nested
 default-worker restoration checks are staged; full list resize is unverified.
 
-`wow_edit_native_bindings.c` and its header are the unselected ADAPTER-WOW-057
-dependency group for the original EDIT consumer. They resolve nine installed
-USER/GDI services without replacing editing, timer or A/W conversion policy.
-Their [source/ABI admission](../../docs/etc/evidence/m0-t447-s3-control-source-audit.md#adapter-wow-057-edit-native-dependency-binding-admission)
-records the original owners, private dependency boundary and zero mirror-diff
-budget. `wow_edit_native_fixture.c` is supplemental native boundary test source,
-not guest acceptance. These files are not yet built, tested or selected by the
-production graph; the original editor's full lifetime group is still pending.
-`wow_edit_memory_bindings.h` uses the existing registration table's const
-view for the original callback names. OPENNT-HOST-071 stages original
-GetEditDS/ReleaseEditDS in client.c without an additional allocation policy.
-The production generator now selects that subset with WOWDlgInit as a distinct
-dialog-memory object. The supplemental memory-callback fixture now calls all
-three actual retained bodies, including failed allocation/initialization and
-ReleaseEditDS's original LOWORD conversion. These assertions are unrun; real
-guest and dialog lifetime acceptance remains required before delivery.
-`wow_edit_entry_bindings.c` (ADAPTER-WOW-058) retains existing window words
-and task/borrow scopes around the unchanged original A/W entries. It has no
-control-state registry or message converter. Its terminal resource permission
-is limited to current-task windows in the existing early-resource phase.
-This source is likewise unselected and unverified; entry wiring does not
-establish completed original EDIT storage or final-destroy integration.
-ADAPTER-WOW-059 (`wow_edit_state_bindings.c`) exposes only the existing
-scope-retained EDITWND and its offset-zero PED word to original control code.
-Original OPENNT-HOST-076 owns the FNID transition; the binding does not repeat
-its policy. No native USER private bytes or guest projection receives PED.
-Creation/refresh and terminal integration remain pending, so this is not yet
-a production-selected state provider. Its supplemental fixture is unrun.
-The shared ADAPTER-WOW-063 allocation reserves WND plus the captured class extra
-extent (at least EDITWND for pre-validation safety), matching original
-createw.c rather than claiming more cbwndExtra than physically allocated.
-The same binding owns the single allocation and last-reference release;
-no separate extra-byte heap or dialog identity is added. Creation, validation
-and refresh now live in wow_window_client_state_bindings.c; this EDIT unit
-retains only its PED publication and canonical finalizer.
+ADAPTER-WOW-056 preserves the dialog's GetEditDS and ReleaseEditDS
+calls in dlgmgr.c. These manage the dialog data segment independently
+of the lifetime of an individual native EDIT.
+
+ADAPTER-WOW-063 captures the class extra extent and A/W provenance in
+the existing window record. The binding owns one allocation from creation
+through last-reference release. The client WND refresh is implemented in
+`wow_window_client_state_bindings.c`.
+
 The same ADAPTER-WOW-063 owner captures native stored window names through
 the SDK-declared InternalGetWindowText, not application WM_GETTEXT. The
 original clmsg.c name readers require retained Unicode length/buffer state;
 modern USER does not expose its WND allocation, and importing its server
 heap is excluded. Creation/refresh/free now pair that buffer with the retained
 WND. A per-binding short read lock protects replacement; it must never span
-application/native callouts. Original default-worker name-reader wiring is
-still pending and cannot use the raw buffer without that lock. Supplemental
-long/empty/error/no-callback fixture cases are staged, not run. No guest or
-original algorithm changes are introduced by this storage binding.
-ADAPTER-WOW-061 also binds the two original EDIT SendMessageWorker calls
-through wow_window_client_access_bindings.c. It converts only PWND to HWND
-and selects the existing scoped native A/W send. Original ECGetControlBrush
-still chooses same-thread send versus default-brush handling. Native USER
-retains Hook delivery/conversion under the approved message-transport contract;
-the unavailable NT4 private fast-dispatch tables are not reconstructed. The
-default-worker algorithm is not replaced by this binding. Its argument/return
-fixture is staged and unrun; original EDIT selection remains group-pending.
-Its terminal adapter retains the scoped EDITWND, uses original FNID cleanup
-status rather than PED nullness, and invokes the canonical original entry
-through the task-scoped wrapper before HWND retirement. It frees no editor
-memory itself and supplies no late-cleanup fallback. Original xxxFreeWindow
-final-control dispatch is the source contract; importing the full USER server
-is excluded. Terminal-owner wiring and grouped verification remain pending.
-ADAPTER-WOW-060 (`wow_edit_conversion_bindings.c`) binds only original
-EDIT's CsSendMessage/FNID_CALLWINDOWPROC conversion branch. Native USER owns
-the CPD and A/W message conversion; the existing scoped CallWindowProc bridge
-and recovered EDIT entries retain execution/lifetime boundaries. No string
-converter, temporary window procedure replacement or message rewrite is added.
-This source remains unselected pending the complete EDIT group.
-Canonical EDIT selection reuses the existing class record and original FNID,
-not another class-name table. GetClassInfo and original WALIAS caching consume
-the same logical target as creation. Native registration remains borrowed;
-the original native procedure is retained only as registration metadata, not
-as a competing recovered EDIT implementation. This source wiring is pending
-the same full build/creation/state/retirement acceptance group.
-Explicit product creation retains module version, task compatibility and
-class extra-byte size in the existing window record, alongside actual A/W
-provenance. An application subclass's later first call into original EDIT
-uses those captured facts to establish its carrier; it does not query the
-current task or invoke a delayed guest version callback. Missing provenance
-fails explicitly. Internal/template producer wiring remains pending.
+application/native callouts. The default-window worker holds the lock
+only for synchronous stored-name reads.
 
 `src/compat/wow_user_runtime.c` owns the single USER TLS binding and lock,
 compiled once into NTVDM. WOW32 imports those parent operations rather than
@@ -1161,9 +999,8 @@ native-creation runner has a separate `-CreationUnwind` fault row for outer
 scope/TLS/hook/borrow restoration; ordinary coverage retains the production
 object unchanged. Both staged rows still require grouped execution.
 
-ADAPTER-WOW-031/063 creation enrollment preserves both recovered EDIT and
-DIALOG procedure targets instead of replacing DIALOG with the native class
-procedure. All explicit original creators carrying captured version/facts
+ADAPTER-WOW-031/063 creation enrollment preserves the EDIT bridge and the
+recovered DIALOG procedure. Explicit creators carrying captured version/facts
 now establish their shared WND before the first application callback. This
 includes custom dialog classes: InternalCreateDialog validates that WND
 directly after creation, independently of whether the class procedure calls

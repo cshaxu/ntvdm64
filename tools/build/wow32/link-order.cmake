@@ -3,13 +3,6 @@ set(wow_extra_order
   obj_callpr32_obj
   obj_compat_wow_window_capture_obj
   obj_compat_wow_registry_binding_obj
-  obj_opennt-user_control-body-editec_obj
-  obj_opennt-user_control-body-edecrare_obj
-  obj_opennt-user_control-body-editsl_obj
-  obj_opennt-user_control-body-editml_obj
-  obj_opennt-user_control-body-edmlonce_obj
-  obj_opennt-user_control-body-edmlrare_obj
-  obj_opennt-user_control-body-edslrare_obj
   obj_opennt-user_control-body-dlgbegin_obj
   obj_opennt-user_control-body-dlgend_obj
   obj_opennt-user_control-body-dlgmgr_obj
@@ -65,7 +58,6 @@ set(wow_extra_order
   obj_compat_wow_cleanup_bindings_obj
   obj_compat_wow_user_borrow_scope_obj
   obj_compat_wow_class_client_bindings_obj
-  obj_compat_wow_task_profile_binding_obj
   obj_wow32-dll_wow_task_termination_obj
   obj_compat_wow_user_message_bridge_obj
   obj_compat_wow_user_task_lifecycle_obj
@@ -84,12 +76,12 @@ set(wow_extra_order
   obj_compat_wow_default_window_bindings_obj
   obj_compat_wow_dialog_context_bindings_obj
   obj_compat_wow_edit_call_bindings_obj
-  obj_compat_wow_edit_conversion_bindings_obj
+  obj_compat_wow_edit_storage_obj
+  obj_compat_wow_edit_reconcile_obj
   obj_compat_wow_edit_entry_bindings_obj
   obj_compat_wow_edit_native_bindings_obj
   obj_compat_wow_edit_state_bindings_obj
   obj_wow32-dll_wow_control_extent_bindings_obj
-  obj_compat_wow_edit_thread_bindings_obj
   obj_compat_wow_window_client_access_bindings_obj
   obj_compat_wow_window_client_state_bindings_obj
   obj_compat_wow_hook_callback_obj

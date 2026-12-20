@@ -12,7 +12,6 @@
 #include "ntvdm-exe/session/session.h"
 #include <stdio.h>
 #include "wow_standard_class_provider.h"
-#include "wow_task_profile_bindings.h"
 #include "wow_cleanup_bindings.h"
 extern const wow_cleanup_provider wow_original_cleanup_provider;
 extern INT WINAPI GetStdClassNumber(LPSTR);
@@ -121,7 +120,6 @@ int __cdecl main(void)
     CHECK(wow_window_access_bind(&wow_fixture_window_access_provider));
     CHECK(wow_task_lifecycle_bind(&wow_fixture_task_lifecycle_provider));
     CHECK(ntvdm_dpmi_initialize());
-    CHECK(wow_profile_bind(FastGetProfileIntW));
     CHECK(wow_cleanup_bind(&wow_original_cleanup_provider));
     CHECK(wow_registration_bind(&registration_provider));
     CHECK(wow_standard_class_bind(&class_provider));

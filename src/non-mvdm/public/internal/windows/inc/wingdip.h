@@ -144,20 +144,6 @@ int            GdiGetCharDimensions(HDC hdc,TEXTMETRICW *lptm,LPINT lpcy);
 
 // file path separator for Add/RemoveFontResourceA/W
 
-typedef struct  _CHWIDTHINFO
-{
-    LONG    lMaxNegA;
-    LONG    lMaxNegC;
-    LONG    lMinWidthD;
-} CHWIDTHINFO,  *PCHWIDTHINFO;
-
-BOOL
-APIENTRY
-GetCharWidthInfo(
-    HDC            hdc,
-    PCHWIDTHINFO   pChWidthInfo
-);
-
 /**************************************************************************\
 *
 *   tmdiff struc, contains the fields that are possibly different

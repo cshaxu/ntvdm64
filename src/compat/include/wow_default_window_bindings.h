@@ -23,9 +23,6 @@ int WINAPI wow_default_find_nc_hit(struct tagWND *, LONG);
  * This worker retains that exact allocation, never reselects it by HWND.
  * Only synchronous stored-name reads take the per-binding name lock. */
 LONG WINAPI wow_default_window_proc(struct tagWND *, UINT, WPARAM, LPARAM, DWORD);
-/* ECGetControlBrush different-thread default entry only: lp is a retained
- * source PWND, unlike public CTLCOLOR's HWND. Never use for general dispatch. */
-LONG WINAPI wow_edit_default_control_color(struct tagWND *, UINT, WPARAM, LPARAM, DWORD);
 /* Original clmsg.c service shape. Accept only its zero-extra default-window
  * operation; native USER owns service execution, not this adapter. */
 LONG WINAPI wow_default_CsSendMessage(HWND, UINT, WPARAM, LPARAM,

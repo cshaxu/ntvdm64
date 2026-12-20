@@ -522,8 +522,6 @@ typedef struct tagKBDTABLE_MULT_INTERNAL {
  */
 #define MultDiv(x, y, z)        (((INT)(x) * (INT)(y) + (INT)(z) / 2) / (INT)(z))
 
-typedef DWORD ICH, *LPICH;
-
 /*
  * Internal menu flags stored in pMenu->fFlags.
  * High order bits are used for public MNS_ flags defined in winuser.w
@@ -2006,8 +2004,6 @@ VOID RtlInitLargeAnsiString(PLARGE_ANSI_STRING plstr, LPCSTR psz,
 VOID RtlInitLargeUnicodeString(PLARGE_UNICODE_STRING plstr, LPCWSTR psz,
         UINT cchLimit);
 
-
-typedef struct tagED *PED;
 
 /***************************************************************************\
 *

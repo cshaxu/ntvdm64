@@ -4,7 +4,6 @@ enum { TEST_TYPE_CURSOR = 3, TEST_TYPE_ACCELTABLE = 8 };
 #include "wow_task_lifecycle_fixture_provider.h"
 #include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_standard_class_provider.h"
-#include "wow_task_profile_bindings.h"
 extern BOOL __cdecl ntvdm_dpmi_initialize(void);
 extern INT WINAPI GetStdClassNumber(LPSTR);
 extern LPCSTR WINAPI wow_original_class_name(UINT);
@@ -1460,7 +1459,6 @@ int __cdecl main(int argc,char **argv)
     }
     CHECK(wowexec != NULL);
     CHECK(ntvdm_dpmi_initialize());
-    CHECK(wow_profile_bind(FastGetProfileIntW));
     CHECK(wow_standard_class_bind(&class_provider));
     CHECK(wow_cleanup_bind(&wow_original_cleanup_provider));
     CHECK(wow_cleanup_provider_current() == &wow_original_cleanup_provider);

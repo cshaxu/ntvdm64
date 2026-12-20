@@ -2,80 +2,49 @@
 #include <stddef.h>
 #include "include/wow_user_failure.h"
 
-/* ADAPTER-WOW-057: the original editor remains the algorithm owner. These
- * private services are owned by the installed USER/GDI, not reimplemented
- * from kernel source. Exact source/PE ABI evidence and the grouped acceptance
- * contract are recorded in m0-t447-s3-control-source-audit.md.
- *
- * The staged build selects these leaves; complete original creation/storage/
- * dispatch/retirement and grouped acceptance are still required for delivery. */
-typedef UINT (WINAPI *font_assoc_fn)(void);
+/* ADAPTER-WOW-057. Native USER and GDI leaves shared by WOW controls. */
 typedef int (WINAPI *char_dimensions_fn)(HDC, TEXTMETRICW *, LPINT);
 typedef int (WINAPI *text_face_alias_fn)(HDC, int, LPWSTR);
-typedef BOOL (WINAPI *char_width_fn)(HDC, struct _CHWIDTHINFO *);
 typedef BOOL (WINAPI *poly_pat_blt_fn)(HDC, DWORD, struct _POLYPATBLT *, DWORD, DWORD);
-/* Current x86 NtUserSetSystemTimer has THREE arguments, unlike NT4's four.
- * Never cast the installed entry to the original four-argument declaration. */
-typedef UINT (WINAPI *system_timer_fn)(HWND, UINT, DWORD);
-typedef BOOL (WINAPI *kill_system_timer_fn)(HWND, UINT);
 typedef DWORD (WINAPI *get_cpd_fn)(HWND, DWORD, DWORD);
 typedef VOID (WINAPI *window_state_fn)(HWND, UINT);
 typedef BOOL (WINAPI *fill_window_fn)(HWND, HWND, HDC, HBRUSH);
 typedef BOOL (WINAPI *def_set_text_fn)(HWND, const wow_native_text_descriptor *);
 
-typedef VOID (WINAPI *hide_cursor_fn)(void);
-typedef BOOL (WINAPI *reader_mode_fn)(HWND);
-
-typedef struct edit_native_exports {
-    hide_cursor_fn hide_cursor;
-    reader_mode_fn reader_mode;
+typedef struct control_native_exports {
     char_dimensions_fn char_dimensions;
-    font_assoc_fn font_assoc;
     text_face_alias_fn text_face_alias;
-    char_width_fn char_width;
     poly_pat_blt_fn poly_pat_blt;
-    system_timer_fn system_timer;
-    kill_system_timer_fn kill_system_timer;
     get_cpd_fn get_cpd;
     window_state_fn set_window_state;
     window_state_fn clear_window_state;
     fill_window_fn fill_window;
     def_set_text_fn def_set_text;
-} edit_native_exports;
+} control_native_exports;
 
 C_ASSERT(sizeof(void *) == 4);
 
 static INIT_ONCE exports_once = INIT_ONCE_STATIC_INIT;
-static edit_native_exports exports;
+static control_native_exports exports;
 
 static BOOL CALLBACK resolve_exports(PINIT_ONCE once, PVOID parameter,
     PVOID *context)
 {
-    edit_native_exports candidate = {0};
+    control_native_exports candidate = {0};
     HMODULE gdi = GetModuleHandleW(L"gdi32.dll");
     HMODULE user = GetModuleHandleW(L"win32u.dll");
-    HMODULE client = GetModuleHandleW(L"user32.dll");
     (void)once; (void)parameter; (void)context;
     /* WOW32 imports GDI/USER. Borrow their loaded system dependencies;
      * never search CWD/PATH or load an alternate DLL on export failure. */
-    if (!gdi || !user || !client) {
+    if (!gdi || !user) {
         SetLastError(ERROR_MOD_NOT_FOUND);
         return FALSE;
     }
-    candidate.reader_mode = (reader_mode_fn)GetProcAddress(client, "EnterReaderModeHelper");
-    candidate.hide_cursor = (hide_cursor_fn)GetProcAddress(user, "NtUserHideCursorNoCapture");
     candidate.char_dimensions = (char_dimensions_fn)GetProcAddress(gdi,
         "GdiGetCharDimensions");
-    candidate.font_assoc = (font_assoc_fn)GetProcAddress(gdi, "QueryFontAssocStatus");
     candidate.text_face_alias = (text_face_alias_fn)GetProcAddress(gdi,
         "GetTextFaceAliasW");
-    candidate.char_width = (char_width_fn)GetProcAddress(gdi,
-        "GetCharWidthInfo");
     candidate.poly_pat_blt = (poly_pat_blt_fn)GetProcAddress(gdi, "PolyPatBlt");
-    candidate.system_timer = (system_timer_fn)GetProcAddress(user,
-        "NtUserSetSystemTimer");
-    candidate.kill_system_timer = (kill_system_timer_fn)GetProcAddress(user,
-        "NtUserKillSystemTimer");
     candidate.get_cpd = (get_cpd_fn)GetProcAddress(user, "NtUserGetCPD");
     candidate.set_window_state = (window_state_fn)GetProcAddress(user,
         "NtUserSetWindowState");
@@ -84,15 +53,9 @@ static BOOL CALLBACK resolve_exports(PINIT_ONCE once, PVOID parameter,
     candidate.fill_window = (fill_window_fn)GetProcAddress(user, "NtUserFillWindow");
     candidate.def_set_text = (def_set_text_fn)GetProcAddress(user, "NtUserDefSetText");
     /* Independent typed leaves share resolution, not availability. */
-    if (!candidate.reader_mode) OutputDebugStringA("WOW native service unavailable: EnterReaderModeHelper\n");
-    if (!candidate.hide_cursor) OutputDebugStringA("WOW native service unavailable: NtUserHideCursorNoCapture\n");
     if (!candidate.char_dimensions) OutputDebugStringA("WOW native service unavailable: GdiGetCharDimensions\n");
-    if (!candidate.font_assoc) OutputDebugStringA("WOW native service unavailable: QueryFontAssocStatus\n");
     if (!candidate.text_face_alias) OutputDebugStringA("WOW native service unavailable: GetTextFaceAliasW\n");
-    if (!candidate.char_width) OutputDebugStringA("WOW native service unavailable: GetCharWidthInfo\n");
     if (!candidate.poly_pat_blt) OutputDebugStringA("WOW native service unavailable: PolyPatBlt\n");
-    if (!candidate.system_timer) OutputDebugStringA("WOW native service unavailable: NtUserSetSystemTimer\n");
-    if (!candidate.kill_system_timer) OutputDebugStringA("WOW native service unavailable: NtUserKillSystemTimer\n");
     if (!candidate.get_cpd) OutputDebugStringA("WOW native service unavailable: NtUserGetCPD\n");
     if (!candidate.set_window_state) OutputDebugStringA("WOW native service unavailable: NtUserSetWindowState\n");
     if (!candidate.clear_window_state) OutputDebugStringA("WOW native service unavailable: NtUserClearWindowState\n");
@@ -113,21 +76,15 @@ BOOL WINAPI wow_control_native_ready(wow_control_native_service service)
 {
     BOOL available;
     DWORD error = GetLastError();
-    if (service < WOW_CONTROL_READER_MODE || service > WOW_CONTROL_DEF_SET_TEXT) {
+    if (service < WOW_CONTROL_CHAR_DIMENSIONS || service > WOW_CONTROL_DEF_SET_TEXT) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
     if (!InitOnceExecuteOnce(&exports_once, resolve_exports, NULL, NULL))
         return FALSE;
     switch (service) {
-    case WOW_CONTROL_READER_MODE: available = exports.reader_mode != NULL; break;
-    case WOW_CONTROL_HIDE_CURSOR: available = exports.hide_cursor != NULL; break;
     case WOW_CONTROL_CHAR_DIMENSIONS: available = exports.char_dimensions != NULL; break;
-    case WOW_CONTROL_FONT_ASSOC: available = exports.font_assoc != NULL; break;
     case WOW_CONTROL_TEXT_FACE_ALIAS: available = exports.text_face_alias != NULL; break;
-    case WOW_CONTROL_CHAR_WIDTH: available = exports.char_width != NULL; break;
     case WOW_CONTROL_POLY_PAT_BLT: available = exports.poly_pat_blt != NULL; break;
-    case WOW_CONTROL_SYSTEM_TIMER: available = exports.system_timer != NULL; break;
-    case WOW_CONTROL_KILL_SYSTEM_TIMER: available = exports.kill_system_timer != NULL; break;
     case WOW_CONTROL_GET_CPD: available = exports.get_cpd != NULL; break;
     case WOW_CONTROL_SET_WINDOW_STATE: available = exports.set_window_state != NULL; break;
     case WOW_CONTROL_CLEAR_WINDOW_STATE: available = exports.clear_window_state != NULL; break;
@@ -150,12 +107,6 @@ int WINAPI wow_edit_native_GetTextFaceAliasW(HDC dc, int count, LPWSTR face)
 {
     if (!wow_control_native_ready(WOW_CONTROL_TEXT_FACE_ALIAS)) return 0;
     return exports.text_face_alias(dc, count, face);
-}
-
-BOOL WINAPI wow_edit_native_GetCharWidthInfo(HDC dc, struct _CHWIDTHINFO * widths)
-{
-    if (!wow_control_native_ready(WOW_CONTROL_CHAR_WIDTH)) return FALSE;
-    return exports.char_width(dc, widths);
 }
 
 BOOL WINAPI wow_edit_native_PolyPatBlt(HDC dc, DWORD operation,
@@ -186,23 +137,6 @@ BOOL WINAPI wow_edit_native_PolyPatBlt(HDC dc, DWORD operation,
     result=exports.poly_pat_blt(dc,operation,(struct _POLYPATBLT*)converted,count,mode);
     error=GetLastError();if(converted!=local)HeapFree(GetProcessHeap(),0,converted);
     SetLastError(error);return result;
-}
-
-UINT WINAPI wow_edit_native_NtUserSetSystemTimer(HWND window, UINT id,
-    DWORD interval, WNDPROC callback)
-{
-    if (callback) {
-        SetLastError(ERROR_NOT_SUPPORTED);
-        return 0;
-    }
-    if (!wow_control_native_ready(WOW_CONTROL_SYSTEM_TIMER)) return 0;
-    return exports.system_timer(window, id, interval);
-}
-
-BOOL WINAPI wow_edit_native_NtUserKillSystemTimer(HWND window, UINT id)
-{
-    if (!wow_control_native_ready(WOW_CONTROL_KILL_SYSTEM_TIMER)) return FALSE;
-    return exports.kill_system_timer(window, id);
 }
 
 DWORD WINAPI wow_edit_native_NtUserGetCPD(HWND window, DWORD options,
@@ -242,23 +176,4 @@ BOOL GdiCleanCacheDC(HDC device_context)
 {
     UNREFERENCED_PARAMETER(device_context);
     return TRUE;
-}
-
-UINT WINAPI wow_edit_native_QueryFontAssocStatus(void)
-{
-    if (!wow_control_native_ready(WOW_CONTROL_FONT_ASSOC)) return 0;
-    return exports.font_assoc();
-}
-
-VOID WINAPI wow_edit_native_HideCursorNoCapture(void)
-{
-    if (!wow_control_native_ready(WOW_CONTROL_HIDE_CURSOR))
-        wow_user_native_call_failed("NtUserHideCursorNoCapture", GetLastError());
-    exports.hide_cursor();
-}
-
-BOOL WINAPI wow_edit_native_EnterReaderModeHelper(HWND window)
-{
-    if (!wow_control_native_ready(WOW_CONTROL_READER_MODE)) return FALSE;
-    return exports.reader_mode(window);
 }

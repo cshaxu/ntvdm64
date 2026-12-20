@@ -1,6 +1,5 @@
 #include "wow_edit_native_bindings.h"
 #include "immutable_binding.h"
-#include <imm.h>
 #include "wow_native_text_descriptor.h"
 
 static wow_text_capture_provider text_capture;
@@ -24,16 +23,4 @@ BOOL WINAPI wow_edit_native_NtUserDefSetText(HWND window, const struct _LARGE_ST
     if (!wow_control_native_ready(WOW_CONTROL_DEF_SET_TEXT)) return FALSE;
     if (text) wow_native_text_capture(&native_text, text);
     return wow_native_set_window_text(window, text ? &native_text : NULL);
-}
-
-/* XP windows/core/ntuser/client/imectl.c:1549-1570. Original synchronous
- * soft-keyboard conversion callback; native public IMM is the provider. */
-BOOL WINAPI SyncSoftKbdState(HIMC context, LPARAM enable)
-{
-    DWORD conversion, sentence, updated;
-
-    if (!ImmGetConversionStatus(context, &conversion, &sentence)) return TRUE;
-    updated = enable ? conversion | IME_CMODE_SOFTKBD : conversion & ~IME_CMODE_SOFTKBD;
-    if (updated != conversion) ImmSetConversionStatus(context, updated, sentence);
-    return TRUE;
 }

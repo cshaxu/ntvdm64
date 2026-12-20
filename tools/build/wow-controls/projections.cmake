@@ -32,11 +32,6 @@ set(message_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clmsg.
 control_slice(callproc "${message_client}" "ULONG_PTR GetCPD(" "" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/callproc-original.c"
   CONTENT "#include \"${NTVDM_REPO}/test/integration/wow-controls/dialog-getset/precomp.h\"\n#line ${callproc_line} \"${message_client}\"\n${callproc}" @ONLY)
-set(editor "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/editec.c")
-control_slice(edit_brush "${editor}" "HBRUSH ECGetControlBrush(" "UINT WINAPI QueryFontAssocStatus(void);" FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/edit-brush.inc" CONTENT "${edit_brush}" @ONLY)
-control_slice(edit_alloc "${editor}" "    if (!*((KPULONG_PTR)(pwnd + 1))) {" "    /*" FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/edit-allocate.inc" CONTENT "${edit_alloc}" @ONLY)
 set(dialog "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr.c")
 set(keyboard "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/keyboard-message-table.c"
@@ -60,19 +55,6 @@ control_slice(lookup "${dialog}" "PWND _GetDlgItem(" "BOOL WINAPI wow_original_d
 control_slice(setter "${dialog}" "BOOL WINAPI wow_original_dialog_set_pointer(" "${layout_marker}" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-memory-original.c"
   CONTENT "#include \"wow_edit_memory_bindings.h\"\n${memory}" @ONLY)
-set(edit_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/editec.c")
-control_slice(locks "${edit_client}" "PSTR ECLock(" "UINT GetActualNegA(" FALSE)
-control_slice(dbcs "${edit_client}" "LPSTR ECAnsiNext(PED" "WORD DbcsCombine(" FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/edit-memory-original.inc"
-  CONTENT "#line ${locks_line} \"${edit_client}\"\n${locks}\n#line ${dbcs_line} \"${edit_client}\"\n${dbcs}" @ONLY)
-set(single_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/editsl.c")
-control_slice(caret "${single_client}" "int SLIchToLeftXPos(" "/***************************************************************************\\" FALSE)
-control_slice(paste "${single_client}" "ICH PASCAL NEAR SLPasteText(" "/***************************************************************************\\" FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/edit-paste.inc" CONTENT "${paste}" @ONLY)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/edit-caret.inc" CONTENT "${caret}" @ONLY)
-set(ime_client "${NTVDM_REPO}/src/compat/wow_edit_native_bindings.c")
-control_slice(ime_sync "${ime_client}" "BOOL WINAPI SyncSoftKbdState(" "" FALSE)
-file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/edit-ime.inc" CONTENT "${ime_sync}" @ONLY)
 control_slice(modal "${dialog}" "INT_PTR DialogBox2(" "void\nRepositionRect(" FALSE)
 control_slice(modal_foreground "${dialog}" "#define IsInForegroundQueue(hwnd)" "/***************************************************************************\\" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-modal-original.c"

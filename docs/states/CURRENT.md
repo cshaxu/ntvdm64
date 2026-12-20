@@ -2,64 +2,32 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T510 S3 is closed. T510 remains open.
+**No active M/T/S packet.** T510 S4 is closed. T510 remains open.
 
-## T510 S3 Closure Record
+## S4 Closure Record
 
-[Sound Blaster convergence](../etc/evidence/t510-s3.md#s3-p17-through-p22-sound-blaster-convergence)
+[Native EDIT](../etc/evidence/t510-s4.md). From B Large t510s4e passed
+718 units and 47 Full gates. Both publications verified. B and C1
+total 80229 physical lines. C1 180/925, C2 unchanged 2727/7191.
+Next [native dialog](../etc/operations/t510-reduction.md).
 
-P17-P22 retain WinMM and reuse XP DMA arithmetic. Dual publication,
-909 unit runs and 47 Full gates passed. S4 remains unadmitted.
+## S3 Closure Record
 
-[WinMM DMA continuity](../etc/evidence/t510-s3.md#s3-p16-winmm-dma-continuity)
-P16 adds six C2 points and 28 lines. Dual release, all layers, 909 units,
-Full 46/47 plus unchanged Me retry. Two further 98 and two Me starts
-passed. Initial Me tail delay remains unexplained. S4 remains unadmitted.
+[Sound Blaster convergence](../etc/evidence/t510-s3.md)
 
-[One-tick display cadence](../etc/evidence/t510-s3.md#s3-p15-display-cadence)
-P15 adds one C2 point, two lines, with no reduction credit. C2 Large
-548 units and 43 gates including same-package retry. Startup audio on
-both cadence settings led to the P16 correction above.
-
-[Final orchestration](../etc/evidence/t510-s3.md#s3-p11-to-p14-final-orchestration).
-All-layer Large t510s3close passed 908 units and 44/44 gates on the
-first attempt. Both destinations verified. From product start through
-test completion 435 s, against 514 s at P10. No mirror change.
-[Planned work](../etc/operations/t510-reduction.md) awaits admission.
-
-[P6 RAM](../etc/evidence/t510-s3.md#s3-p6-physical-ram) C2 548 units and 43 gates and
-[P5](../etc/evidence/t510-s3.md#s3-final-delivery) all 893 units and 44 gates passed.
-No deferred delivery. S4 stays planned.
+P17-P22 retained WinMM and reused XP DMA arithmetic. Dual publication,
+909 unit runs and 47 Full gates passed. Earlier P5-P16 measurements
+and disposition are in the same S3 record.
 
 ## S2 Closure Record
 
-The owner reopened S2 for the [physical WORD read](../etc/evidence/t510-s2.md#approved-physical-word-read).
-Variant D shipped in t510s2b. From C2 Large passed 593 unit runs and
-43 gates. Both CPU profiles passed all 210 BIOS access checks. Both
-destinations verified. X12626 adds one C2 point and eight charged lines.
-WORD writes and DWORD handling remain unchanged.
-
-[One x87 status sample per result](../etc/evidence/t510-s2.md).
-From C2 Large t510s2a passed 593 unit runs and 43 gates with dual
-publication. DOS EDIT and Win95/98/Me API receipts passed on the
-published CPU profile. Local x87 timings improved. No general
-application speedup established.
-
-[Next planned work](../etc/operations/t510-reduction.md) is S4 native
-EDIT. B and C1 remain 39575 and 54224 lines, C1 201/980 and C2
-2717/7166 XP points/lines. All 1746 guest files remain identical.
-The S2 exceptions have no reduction credit. S4 is not active.
+[Physical WORD and x87](../etc/evidence/t510-s2.md). Both profiles
+passed. From C2 Large delivered t510s2b. No B or C1 credit.
 
 ## S1 Closure Record
 
-Owner accepted the [audit and isolated observations](../etc/evidence/t510-s1.md).
-The [implementation order](../etc/operations/t510-reduction.md) reserves S2
-for x87 work and starts native EDIT at S4.
-
-Baseline b48455a66 remains 39575 B and 54224 C1 physical lines. S1 changed
-no production or guest inputs. Net savings and mirror deltas are zero.
-The x86 EDIT and dialog experiments cover native behavior only. Win16
-integration and the projected reductions remain unverified.
+[Audit](../etc/evidence/t510-s1.md). Baseline b48455a66 remains
+39575 B and 54224 C1 physical lines.
 
 ## T509 Closure Record
 

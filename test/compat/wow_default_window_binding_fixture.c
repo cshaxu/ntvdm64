@@ -20,8 +20,7 @@ static WND state, replacement;
 static int lookups, locked, calls, failures;
 static BOOL mismatch, raise_in_reader;
 static BOOL nest_next, fail_capture;
-static DWORD facts_error;
-static BOOL reject_borrow, reject_source, native_raises;
+static BOOL reject_borrow, native_raises;
 static int native_calls;
 static wow_default_context *nesting_parent;
 BOOL WINAPI wow_default_capture_context(wow_default_context *context, UINT message)
@@ -40,37 +39,19 @@ wow_window_words_binding *WINAPI wow_user_borrow_client_state(HWND window, PWND 
     CHECK((window == state.head.h && expected == &state) ||
         (window == replacement.head.h && expected == &replacement));
     ++lookups;
-    if (reject_borrow || (reject_source && expected == &replacement)) {
+    if (reject_borrow) {
         SetLastError(ERROR_INVALID_STATE); return NULL;
     }
     SetLastError(111);
     return (wow_window_words_binding *)expected;
 }
-BOOL WINAPI wow_window_words_creation_facts(wow_window_words_binding *binding,
-    wow_window_creation_facts *facts)
-{
-    CHECK(binding == (wow_window_words_binding *)&state);
-    if (facts_error) { SetLastError(facts_error); return FALSE; }
-    ZeroMemory(facts, sizeof(*facts));
-    return TRUE;
-}
 LONG WINAPI wow_default_CsSendMessage(HWND window, UINT message, WPARAM wp,
     LPARAM lp, DWORD extra, DWORD function, BOOL ansi)
 {
-    if (message != WM_CTLCOLORSTATIC) {
-        CHECK(window == state.head.h && wp == 73 && lp == 91 && extra == 0 &&
-            function == FNID_DEFWINDOWPROC && ansi == 1);
-        CHECK(GetLastError() == 456);
-        ++native_calls;
-        if (native_raises) RaiseException(0xe0447004, 0, 0, NULL);
-        return 124;
-    }
-    CHECK(window == state.head.h && message == WM_CTLCOLORSTATIC && wp == 73);
-    CHECK(lp == (LPARAM)replacement.head.h && extra == 0 &&
+    CHECK(window == state.head.h && wp == 73 && lp == 91 && extra == 0 &&
         function == FNID_DEFWINDOWPROC && ansi == 1);
     CHECK(GetLastError() == 456);
     ++native_calls;
-    SetLastError(790);
     if (native_raises) RaiseException(0xe0447004, 0, 0, NULL);
     return 124;
 }
@@ -191,47 +172,7 @@ int main(void)
             outer_context.server.uiShellMsg == 19 && !locked);
         wow_default_current = NULL;
     }
-    /* Exact ECGetControlBrush boundary, not a general CTLCOLOR dispatch.
-     * Known facts keep the original worker; only absent facts use native. */
     raise_in_reader = FALSE;
-    replacement.head.h = (HWND)(ULONG_PTR)0x5678;
-    SetLastError(456);
-    CHECK(wow_edit_default_control_color(&state, WM_CTLCOLORSTATIC, 73, 91, 1) == 123);
-    CHECK(GetLastError() == 789 && !native_calls);
-    facts_error = ERROR_NOT_FOUND;
-    SetLastError(456);
-    CHECK(wow_edit_default_control_color(&state, WM_CTLCOLOREDIT, 73, 91, 1) == 123);
-    CHECK(!native_calls);
-    SetLastError(456);
-    CHECK(wow_edit_default_control_color(&state, WM_CTLCOLORSTATIC, 73,
-        (LPARAM)&replacement, 1) == 124);
-    CHECK(native_calls == 1 && GetLastError() == 790);
-    reject_borrow = TRUE;
-    CHECK(!wow_edit_default_control_color(&state, WM_CTLCOLORSTATIC, 73,
-        (LPARAM)&replacement, 1));
-    CHECK(native_calls == 1 && GetLastError() == ERROR_INVALID_STATE);
-    reject_borrow = FALSE;
-    reject_source = TRUE;
-    CHECK(!wow_edit_default_control_color(&state, WM_CTLCOLORSTATIC, 73,
-        (LPARAM)&replacement, 1));
-    CHECK(native_calls == 1 && GetLastError() == ERROR_INVALID_STATE);
-    reject_source = FALSE;
-    facts_error = ERROR_INVALID_DATA;
-    CHECK(!wow_edit_default_control_color(&state, WM_CTLCOLORSTATIC, 73,
-        (LPARAM)&replacement, 1));
-    CHECK(native_calls == 1 && GetLastError() == ERROR_INVALID_DATA);
-    facts_error = ERROR_NOT_FOUND;
-    native_raises = TRUE;
-    caught = FALSE;
-    __try {
-        SetLastError(456);
-        (void)wow_edit_default_control_color(&state, WM_CTLCOLORSTATIC, 73,
-            (LPARAM)&replacement, 1);
-    } __except (GetExceptionCode() == 0xe0447004 ?
-        EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
-        caught = TRUE;
-    }
-    CHECK(caught && native_calls == 2 && !wow_default_current);
     /* XP controls must use the native UI-state/IME owner. No name lock,
      * original default callback or surviving snapshot on return/exception. */
     {

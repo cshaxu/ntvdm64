@@ -52,23 +52,6 @@ NtUserGetWOWClass(
 
 W32KAPI
 BOOL
-NtUserCloseClipboard(
-    VOID);
-
-W32KAPI
-BOOL
-NtUserEmptyClipboard(
-    VOID);
-
-W32KAPI
-BOOL
-NtUserDeleteMenu(
-    IN HMENU hmenu,
-    IN UINT nPosition,
-    IN UINT dwFlags);
-
-W32KAPI
-BOOL
 NtUserDestroyMenu(
     IN HMENU hmenu);
 
@@ -105,33 +88,11 @@ NtUserGetSystemMenu(
     IN HWND hwnd,
     IN BOOL bRevert);
 
-W32KAPI
-BOOL
-NtUserHideCaret(
-    IN HWND hwnd);
-
-W32KAPI
-BOOL
-NtUserInvalidateRect(
-    IN HWND hwnd,
-    IN CONST RECT *prect OPTIONAL,
-    IN BOOL bErase);
-
-W32KAPI
-BOOL
-NtUserIsClipboardFormatAvailable(
-    IN UINT nFormat);
-
 
 
 W32KAPI
 HWND
 NtUserSetActiveWindow(
-    IN HWND hwnd);
-
-W32KAPI
-HWND
-NtUserSetCapture(
     IN HWND hwnd);
 
 W32KAPI
@@ -179,11 +140,6 @@ NtUserSetWindowLongPtr(
 
 W32KAPI
 BOOL
-NtUserShowCaret(
-    IN HWND hwnd);
-
-W32KAPI
-BOOL
 NtUserShowWindow(
     IN HWND hwnd,
     IN int nCmdShow);
@@ -193,36 +149,6 @@ BOOL
 NtUserTrackMouseEvent(
     IN OUT LPTRACKMOUSEEVENT lpTME
     );
-
-W32KAPI
-BOOL
-NtUserTrackPopupMenuEx(
-    IN HMENU hMenu,
-    IN UINT uFlags,
-    IN int x,
-    IN int y,
-    IN HWND hwnd,
-    IN CONST TPMPARAMS *pparamst OPTIONAL);
-
-W32KAPI
-HDC
-NtUserBeginPaint(
-    IN HWND hwnd,
-    OUT LPPAINTSTRUCT lpPaint);
-
-W32KAPI
-BOOL
-NtUserCreateCaret(
-    IN HWND hwnd,
-    IN HBITMAP hBitmap,
-    IN int nWidth,
-    IN int nHeight);
-
-W32KAPI
-BOOL
-NtUserEndPaint(
-    IN HWND hwnd,
-    IN CONST PAINTSTRUCT *lpPaint);
 
 W32KAPI
 HDC
@@ -246,24 +172,8 @@ NtUserRedrawWindow(
 
 W32KAPI
 BOOL
-NtUserScrollDC(
-    IN HDC hDC,
-    IN int dx,
-    IN int dy,
-    IN CONST RECT *lprcScroll OPTIONAL,
-    IN CONST RECT *lprcClip OPTIONAL,
-    IN HRGN hrgnUpdate,
-    OUT LPRECT lprcUpdate OPTIONAL);
-
-W32KAPI
-BOOL
 NtUserWaitMessage(
     VOID);
-
-W32KAPI
-BOOL
-NtUserGetCaretPos(
-    OUT LPPOINT lpPoint);
 
 W32KAPI
 BOOL
@@ -313,14 +223,6 @@ NtUserCreateWindowEx(
     IN DWORD dwFlags,
     IN PACTIVATION_CONTEXT pActCtx);
 
-
-W32KAPI
-UINT_PTR
-NtUserSetSystemTimer(
-    IN HWND hwnd,
-    IN UINT_PTR nIDEvent,
-    IN DWORD dwElapse,
-    IN WNDPROC pTimerFunc);
 
 W32KAPI
 ULONG_PTR

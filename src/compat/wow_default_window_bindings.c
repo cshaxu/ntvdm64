@@ -15,40 +15,6 @@ BOOL WINAPI wow_default_window_bind(wow_default_window_provider provider)
 }
 __declspec(thread) wow_default_context *wow_default_current;
 
-LONG WINAPI wow_edit_default_control_color(struct tagWND * state, UINT message,
-    WPARAM wp, LPARAM lp, DWORD ansi)
-{
-    wow_window_words_binding *binding;
-    wow_window_creation_facts facts;
-    struct tagWND * source;
-    DWORD error = GetLastError();
-    HWND recipient, control;
-    if (message != WM_CTLCOLORSTATIC)
-        return wow_default_window_proc(state, message, wp, lp, ansi);
-    if (!state) {
-        SetLastError(ERROR_INVALID_WINDOW_HANDLE); return 0;
-    }
-    binding = wow_user_borrow_client_state(wow_window_access_current()->window_handle(state), state);
-    if (!binding) return 0;
-    if (wow_window_words_creation_facts(binding, &facts)) {
-        SetLastError(error);
-        return wow_default_window_proc(state, message, wp, lp, ansi);
-    }
-    if (GetLastError() != ERROR_NOT_FOUND) return 0;
-    /* Original ECGetControlBrush passes struct tagWND * here, not the public HWND.
-     * Retain both exact allocations and capture handles before reentry. */
-    source = (struct tagWND *)lp;
-    if (!source) {
-        SetLastError(ERROR_INVALID_WINDOW_HANDLE); return 0;
-    }
-    if (!wow_user_borrow_client_state(wow_window_access_current()->window_handle(source), source)) return 0;
-    recipient = wow_window_access_current()->window_handle(state);
-    control = wow_window_access_current()->window_handle(source);
-    SetLastError(error);
-    return wow_default_CsSendMessage(recipient, message, wp, (LPARAM)control,
-        0, wow_window_access_current()->default_function, ansi);
-}
-
 static LONG invoke_default(wow_window_words_binding *binding, struct tagWND * state, UINT message,
     WPARAM wp, LPARAM lp, DWORD ansi)
 {

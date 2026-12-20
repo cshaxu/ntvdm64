@@ -118,7 +118,6 @@ DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
  * never read the zero/unpopulated geometry snapshot as a color table. */
 #define SYSRGB(index) GetSysColor(COLOR_##index)
 #define GdiGetCharDimensions wow_edit_native_GdiGetCharDimensions
-#define GetCharWidthInfo wow_edit_native_GetCharWidthInfo
 #define MM_HIGHEST_USER_ADDRESS wow_edit_native_highest_user_address()
 #define gHighestUserAddress ((ULONG_PTR)wow_edit_native_highest_user_address())
 /* Original C sources use the platform SEH spellings. Preserve their
@@ -332,44 +331,10 @@ PWND xxxGotoNextMnem(PWND, PWND, WCHAR);
 #define ClearWindowState wow_control_clear_window_state
 #endif /* !WOW_ORIGINAL_DEFAULT_WINDOW */
 
-/* XP EDIT calls existing native IMM operations synchronously. */
-#define NULL_HIMC ((HIMC)0)
-#define THREAD_HKL() GetKeyboardLayout(0)
 #undef GETAPPVER
 #define GETAPPVER() wow_edit_client_info()->dwExpWinVer
-#define ES_FMTMASK 0x0003L
-#define FAREAST_CHARSET_BITS (FS_JISJAPAN | FS_CHINESESIMP | FS_WANSUNG | FS_CHINESETRAD)
-UINT GetACPCharSet(void);
-#define QueryFontAssocStatus wow_edit_native_QueryFontAssocStatus
-#define fpImmAssociateContext ImmAssociateContext
-#define fpImmEscapeA ImmEscapeA
-#define fpImmEscapeW ImmEscapeW
-#define fpImmGetCompositionStringA ImmGetCompositionStringA
-#define fpImmGetCompositionStringW ImmGetCompositionStringW
-#define fpImmGetCompositionWindow ImmGetCompositionWindow
-#define fpImmGetContext ImmGetContext
-#define fpImmIsIME ImmIsIME
-#define fpImmNotifyIME ImmNotifyIME
-#define fpImmReleaseContext ImmReleaseContext
-#define fpImmSetCompositionFontW ImmSetCompositionFontW
-#define fpImmSetCompositionWindow ImmSetCompositionWindow
-
-/* Public IMM provider operations used by the original XP EDIT body. */
-#define fpImmEnumInputContext ImmEnumInputContext
-#define fpImmGetConversionStatus ImmGetConversionStatus
-#define fpImmGetOpenStatus ImmGetOpenStatus
-#define fpImmGetProperty ImmGetProperty
-#define fpImmSetCompositionStringA ImmSetCompositionStringA
-#define fpImmSetCompositionStringW ImmSetCompositionStringW
-#define fpImmSetOpenStatus ImmSetOpenStatus
-BOOL WINAPI SyncSoftKbdState(HIMC, LPARAM);
-#define GACF2_NO_INIT_ECFLAGS_ON_SETFOCUS 0x00020000
-#define VER50 0x0500
-#define UserVerify(f) ((void)(f))
 #undef IS_IME_ENABLED
 #define IS_IME_ENABLED() GetSystemMetrics(SM_IMMENABLED)
-#define RTL_UI() (GetUserDefaultUILanguage() == MAKELANGID(LANG_ARABIC, SUBLANG_DEFAULT) || \
-    GetUserDefaultUILanguage() == MAKELANGID(LANG_HEBREW, SUBLANG_DEFAULT))
 #endif
 
 /* The original procedure mapper consumes the original SERVERINFO tables,

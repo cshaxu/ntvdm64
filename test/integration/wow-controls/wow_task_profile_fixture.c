@@ -9,12 +9,12 @@ typedef char full_data_offset[(offsetof(KEY_VALUE_FULL_INFORMATION,Name)==20) ? 
 typedef char partial_data_offset[(offsetof(KEY_VALUE_PARTIAL_INFORMATION,Data)==12) ? 1 : -1];
 #define CHECK(x) do { if(!(x)){++errors;printf("FAIL line=%d error=%lu\n",__LINE__,GetLastError());} } while(0)
 #ifdef WOW_PROFILE_EXISTING_KEY
-/* Test-only opening boundary. Product binding still opens PMAP_COMPAT.
+/* Test-only opening boundary. Product binding opens PMAP_IMECOMPAT.
  * Existing OS metadata permits real successful queries without registry writes. */
 HANDLE WINAPI wow_profile_open_key(PUNICODE_STRING user,UINT section,ACCESS_MASK access,PDWORD policy)
 {
     HKEY key=NULL;
-    CHECK(!user && section==10 && access==KEY_READ);
+    CHECK(!user && section==31 && access==KEY_READ);
     if(policy){DWORD requested=*policy;*policy=0;if(requested)return NULL;}
     if(RegOpenKeyExW(HKEY_LOCAL_MACHINE,
         L"Software\\Microsoft\\Windows NT\\CurrentVersion",0,
@@ -26,7 +26,7 @@ int __cdecl main(void)
     WCHAR expected[256],output[256];
     struct { WCHAR before; WCHAR data[2]; WCHAR after; } guarded;
     DWORD bytes=sizeof(expected),type=0,before,after,result;
-    HKEY key=(HKEY)wow_profile_open_key(NULL,10,KEY_READ,NULL);
+    HKEY key=(HKEY)wow_profile_open_key(NULL,31,KEY_READ,NULL);
     unsigned i;
     UNICODE_STRING native_name;
     HANDLE native_key=NULL;
@@ -59,30 +59,22 @@ int __cdecl main(void)
     CHECK(expected[bytes/sizeof(WCHAR)-1]==0);
     if(errors){RegCloseKey(key);return 1;}
     bytes=sizeof(output);
-    CHECK(RegQueryValueExW(key,L"CurrentBuildNumber",NULL,&type,(BYTE *)output,&bytes)==ERROR_SUCCESS);
-    if (errors || type!=REG_SZ || bytes<4 || bytes>sizeof(output) || output[bytes/sizeof(WCHAR)-1]) {
-        RegCloseKey(key);return 1;
-    }
-    CHECK(wow_profile_bind(FastGetProfileIntW));
-    CHECK(wow_profile_int(10,L"CurrentBuildNumber",0xffffffffu)==(UINT)_wtoi(output));
-    CHECK(wow_profile_int(10,L"S40_41865857_MISSING_VALUE",357)==357);
-    bytes=sizeof(output);
     CHECK(RegQueryValueExW(key,L"S40_41865857_MISSING_VALUE",NULL,NULL,(BYTE *)output,&bytes)==ERROR_FILE_NOT_FOUND);
     RegCloseKey(key);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     for(i=0;i<32;++i) {
-        result=FastGetProfileStringW(NULL,10,L"ProductName",L"",output,256,0);
+        result=FastGetProfileStringW(NULL,31,L"ProductName",L"",output,256,0);
         CHECK(result==wcslen(expected)+1 && !memcmp(output,expected,result*sizeof(WCHAR)));
         guarded.before=0x5a5a;guarded.after=0x6b6b;guarded.data[0]=guarded.data[1]=L'?';
-        CHECK(FastGetProfileStringW(NULL,10,L"ProductName",L"",guarded.data,2,0)==result);
+        CHECK(FastGetProfileStringW(NULL,31,L"ProductName",L"",guarded.data,2,0)==result);
         CHECK(guarded.data[0]==expected[0] && guarded.data[1]==0 && guarded.before==0x5a5a && guarded.after==0x6b6b);
         guarded.data[0]=guarded.data[1]=L'?';
-        CHECK(FastGetProfileStringW(NULL,10,L"ProductName",L"",guarded.data,1,0)==result);
+        CHECK(FastGetProfileStringW(NULL,31,L"ProductName",L"",guarded.data,1,0)==result);
         CHECK(!guarded.data[0] && guarded.data[1]==L'?' && guarded.before==0x5a5a && guarded.after==0x6b6b);
-        CHECK(FastGetProfileStringW(NULL,10,L"S40_41865857_MISSING_VALUE",L"safe",output,256,0)==5);
+        CHECK(FastGetProfileStringW(NULL,31,L"S40_41865857_MISSING_VALUE",L"safe",output,256,0)==5);
         CHECK(!memcmp(output,L"safe",5*sizeof(WCHAR)));
         output[0]=L'?';
-        CHECK(!FastGetProfileStringW(NULL,10,L"S40_41865857_MISSING_VALUE",NULL,output,256,0) && output[0]==L'?');
+        CHECK(!FastGetProfileStringW(NULL,31,L"S40_41865857_MISSING_VALUE",NULL,output,256,0) && output[0]==L'?');
     }
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && after==before);
     printf("WOW_PROFILE_EXISTING errors=%u repeats=32 success=1 truncation=2 missing=2\n",errors);
@@ -91,19 +83,9 @@ int __cdecl main(void)
 #else
 static void policy_only(void)
 {
-    UINT number=321;
     WCHAR output[2]={L'?',0};
-    CHECK(!FastGetProfileIntW(NULL,10,L"Missing",7,&number,0x0010));
-    CHECK(number==321);
-    CHECK(!FastGetProfileStringW(NULL,10,L"Missing",L"x",output,2,0x0010));
+    CHECK(!FastGetProfileStringW(NULL,31,L"Missing",L"x",output,2,0x0010));
     CHECK(output[0]==L'?');
-}
-static BOOL WINAPI other_profile(PUNICODE_STRING user, UINT section, LPCWSTR key,
-    UINT fallback, PUINT value, DWORD policy)
-{
-    (void)user; (void)section; (void)key; (void)policy;
-    *value = fallback + 1;
-    return TRUE;
 }
 int __cdecl main(void)
 {
@@ -111,30 +93,28 @@ int __cdecl main(void)
     DWORD before,after;unsigned i;
     HKEY key=NULL;
     LONG status;
-    CHECK(!wow_profile_bind(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
-    CHECK(wow_profile_bind(FastGetProfileIntW));
-    CHECK(wow_profile_bind(FastGetProfileIntW));
-    CHECK(!wow_profile_bind(other_profile) && GetLastError() == ERROR_INVALID_PARAMETER);
-    CHECK(wow_profile_int(10, L"S40_PROFILE_MISSING", 123) == 123);
     status=RegOpenKeyExW(HKEY_LOCAL_MACHINE,
-        L"Software\\Microsoft\\Windows NT\\CurrentVersion\\Compatibility",
+        L"Software\\Microsoft\\Windows NT\\CurrentVersion\\IME Compatibility",
         0,KEY_READ|KEY_WOW64_64KEY,&key);
-    /* Read-only native absence precondition, never delete a key to force it. */
+    /* The key can exist. Only the test's value must be absent. */
+    if (status==ERROR_SUCCESS) {
+        status=RegQueryValueExW(key,L"S40_PROFILE_MISSING",NULL,NULL,NULL,NULL);
+        RegCloseKey(key);
+    }
     CHECK(status==ERROR_FILE_NOT_FOUND || status==ERROR_PATH_NOT_FOUND);
-    if(key)RegCloseKey(key);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     policy_only();
     for(i=0;i<32;++i) {
         output[0]=L'?';
-        CHECK(FastGetProfileStringW(NULL,10,L"S40_PROFILE_MISSING",L"",output,80,0)==1 && !output[0]);
-        CHECK(FastGetProfileStringW(NULL,10,L"S40_PROFILE_MISSING",L"safe",output,80,0)==5 && !memcmp(output,L"safe",5*sizeof(WCHAR)));
+        CHECK(FastGetProfileStringW(NULL,31,L"S40_PROFILE_MISSING",L"",output,80,0)==1 && !output[0]);
+        CHECK(FastGetProfileStringW(NULL,31,L"S40_PROFILE_MISSING",L"safe",output,80,0)==5 && !memcmp(output,L"safe",5*sizeof(WCHAR)));
         output[0]=L'?';
-        CHECK(FastGetProfileStringW(NULL,10,L"S40_PROFILE_MISSING",NULL,output,80,0)==0 && output[0]==L'?');
+        CHECK(FastGetProfileStringW(NULL,31,L"S40_PROFILE_MISSING",NULL,output,80,0)==0 && output[0]==L'?');
     }
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after));
     printf("profile_handles before=%lu after=%lu\n",before,after);
     CHECK(after==before);
-    printf("WOW_TASK_PROFILE errors=%u native_absence=1 repeats=32 invalid_bindings=2\n",errors);
+    printf("WOW_TASK_PROFILE errors=%u native_absence=1 repeats=32\n",errors);
     return errors!=0;
 }
 #endif

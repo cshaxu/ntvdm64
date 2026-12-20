@@ -92,7 +92,7 @@ push word %2-data
 api 2,37
 ; Win16 SetWindowText returns VOID. Read back rather than asserting AX.
 %endmacro
-%macro gettext 2
+%macro gettext 2-3 0x90
 push word [%1-data]
 push ds
 push word buffer-data
@@ -100,7 +100,8 @@ push word 32
 api 2,36
 mov si,buffer-data
 mov di,%2-data
-call equal_text
+mov bx,%3
+call compare_text
 %endmacro
 %macro destroy 1
 push word [%1-data]
@@ -112,11 +113,20 @@ expect 0,0x300+%1-data
 mov word [%1-data],0
 inc word [destroyed-data]
 %endmacro
+%macro check_multi_selection 2
+send multi,0x400,0,0,0
+expect %1,0x194
+mov ax,dx
+expect %2,0x195
+%endmacro
 ; Direct writes to guest Local16 storage must survive Undo and Redo.
-%macro check_edit_storage 1
-settext %1,edit_seed
+%macro check_edit_storage 4
+settext %1,%2
 send %1,0x401,0,6,6
 send %1,0x102,8,0,1       ; WM_CHAR Backspace
+%ifidni %1,multi
+send multi,0x401,0,3,1    ; Unrelated selection must survive the byte write.
+%endif
 send %1,0x40d,0,0,0       ; EM_GETHANDLE
 %ifidni %1,single
 expect 0,0x191
@@ -159,11 +169,24 @@ mov bx,ax
 mov byte [bx],'Z'
 push word [edit_handle-data]
 api 1,9                   ; LocalUnlock
-gettext %1,edit_short
+gettext %1,edit_short,%4
+%ifidni %1,multi
+check_multi_selection 1,3
+send multi,0x408,0,0,0    ; EM_GETMODIFY
+require 0x196
+send multi,0x416,0,0,0    ; EM_CANUNDO
+require 0x197
+%endif
 send %1,0x417,0,0,0       ; EM_UNDO
-gettext %1,edit_long
+gettext %1,%3,%4+1
+%ifidni %1,multi
+check_multi_selection 5,6
+%endif
 send %1,0x417,0,0,0
-gettext %1,edit_short
+gettext %1,edit_short,%4+2
+%ifidni %1,multi
+check_multi_selection 5,5
+%endif
 %endmacro
 align 16,db 0
 code:
@@ -255,7 +278,9 @@ jnz failed
 push word [word_proc-data+2]
 push word [word_proc-data]
 api 1,52                       ; FreeProcInstance after removal
-check_edit_storage single
+; Text failures identify byte mutation (+0), undo (+1) or redo (+2).
+check_edit_storage single,edit_seed,edit_long,0x1b0
+check_edit_storage single,edit_y,edit_long_y,0x1c0
 inc word [single_ok-data]
 mov word [phase-data],2
 call checkpoint
@@ -278,7 +303,69 @@ expect 2,0x33
 send multi,0x40b,1,0,0
 expect 7,0x34
 gettext multi,three_lines
-check_edit_storage multi
+; Identical guest text after Backspace, distinct deleted characters.
+check_edit_storage multi,edit_seed,edit_long,0x1d0
+check_edit_storage multi,edit_y,edit_long_y,0x1e0
+; Undo left ZazPb with the caret at 5. A Local16 write followed by a
+; selection query must not deliver synthetic notifications to the parent.
+call watch_owner
+push word [edit_handle-data]
+api 1,8
+require 0x1f0
+mov bx,ax
+mov byte [bx],'Q'
+push word [edit_handle-data]
+api 1,9
+check_multi_selection 5,5
+mov ax,[edit_updates-data]
+or ax,[edit_changes-data]
+expect 0,0x1f1
+send multi,0x102,'!',0,1        ; Real WM_CHAR delivers EN_CHANGE synchronously.
+mov ax,[edit_changes-data]
+expect 1,0x1f2
+call unwatch_owner
+; Replace the current handle with our own movable Local16 allocation.
+push word 0x42
+push word 128
+api 1,5                         ; LocalAlloc
+require 0x198
+mov [edit_handle-data],ax
+push ax
+api 1,8
+require 0x199
+mov bx,ax
+mov word [bx],'Hi'
+push word [edit_handle-data]
+api 1,9
+send multi,0x40d,0,0,0
+require 0x19a
+push ax
+api 1,7                         ; LocalFree previous text
+expect 0,0x19b
+send multi,0x40c,[edit_handle-data],0,0 ; EM_SETHANDLE
+gettext multi,hi,0x1a1
+check_multi_selection 0,0
+send multi,0x408,0,0,0
+expect 0,0x19c
+send multi,0x401,0,2,2
+send multi,0x412,1,ds,long_text-data
+; Verify growth before EM_GETHANDLE could trigger another synchronization.
+push word [edit_handle-data]
+api 1,10                        ; LocalSize
+cmp ax,259
+jb failed
+push word [edit_handle-data]
+api 1,8
+require 0x19d
+mov bx,ax
+mov ax,[bx]
+expect 'Hi',0x19e
+mov ax,[bx+256]
+expect 'QQ',0x19f
+push word [edit_handle-data]
+api 1,9
+send multi,0x40d,0,0,0
+expect [edit_handle-data],0x1a0
 inc word [multi_ok-data]
 mov word [phase-data],3
 call checkpoint
@@ -553,23 +640,7 @@ destroy single
 
 ; Use the same visible owner and button. Observe actual Win16 WM_DRAWITEM
 ; notifications on both sides of the USER32 focus transition.
-push cs
-push word draw_item-code
-push word [instance-data]
-api 1,51                       ; MakeProcInstance
-mov [word_proc-data],ax
-mov [word_proc-data+2],dx
-or ax,dx
-require 0x1b0
-push word [owner-data]
-push word -4                  ; GWL_WNDPROC
-push word [word_proc-data+2]
-push word [word_proc-data]
-api 2,136                     ; SetWindowLong
-mov [saved_proc-data],ax
-mov [saved_proc-data+2],dx
-or ax,dx
-require 0x1b1
+call watch_owner
 send button,0x404,11,0,1      ; BM_SETSTYLE, BS_OWNERDRAW
 push word [button-data]
 push word 4
@@ -593,18 +664,7 @@ push word [button-data]
 api 2,124
 mov ax,[draw_state-data]
 expect 3,0x1b4
-push word [owner-data]
-push word -4
-push word [saved_proc-data+2]
-push word [saved_proc-data]
-api 2,136
-cmp dx,[word_proc-data+2]
-jne failed
-cmp ax,[word_proc-data]
-jne failed
-push word [word_proc-data+2]
-push word [word_proc-data]
-api 1,52                      ; FreeProcInstance after restoration
+call unwatch_owner
 destroy button
 destroy owner
 mov word [phase-data],7
@@ -629,15 +689,17 @@ api 1,81
 mov ax,0x4c01
 int 0x21
 equal_text:
+mov bx,0x90
+compare_text:
 lodsb
 cmp al,[di]
 jne .bad
 inc di
 test al,al
-jnz equal_text
+jnz compare_text
 ret
 .bad:
-mov word [errors-data],0x90
+mov [errors-data],bx
 jmp failed
 checkpoint:
 push word [file-data]
@@ -651,8 +713,41 @@ mov ax,0x4c02
 int 0x21
 .ok:
 ret
+watch_owner:
+push cs
+push word owner_proc-code
+push word [instance-data]
+api 1,51                       ; MakeProcInstance
+mov [word_proc-data],ax
+mov [word_proc-data+2],dx
+or ax,dx
+require 0x1f3
+push word [owner-data]
+push word -4                  ; GWL_WNDPROC
+push word [word_proc-data+2]
+push word [word_proc-data]
+api 2,136                     ; SetWindowLong
+mov [saved_proc-data],ax
+mov [saved_proc-data+2],dx
+or ax,dx
+require 0x1f4
+ret
+unwatch_owner:
+push word [owner-data]
+push word -4
+push word [saved_proc-data+2]
+push word [saved_proc-data]
+api 2,136
+cmp dx,[word_proc-data+2]
+jne failed
+cmp ax,[word_proc-data]
+jne failed
+push word [word_proc-data+2]
+push word [word_proc-data]
+api 1,52                      ; FreeProcInstance after restoration
+ret
 ; FAR PASCAL WNDPROC(HWND, UINT, WPARAM, LPARAM).
-draw_item:
+owner_proc:
 push bp
 mov bp,sp
 push ds
@@ -661,6 +756,44 @@ push si
 push di
 push bx
 mov ds,ax
+cmp word [bp+12],0x111        ; WM_COMMAND, Win16 lParam = MAKELONG(hwnd, code)
+jne .draw
+mov ax,[multi-data]
+test ax,ax
+jz .forward
+cmp [bp+6],ax
+jne .forward
+cmp word [bp+8],0x400          ; EN_UPDATE
+jne .change
+inc word [edit_updates-data]
+jmp .forward
+.change:
+cmp word [bp+8],0x300          ; EN_CHANGE
+jne .forward
+inc word [edit_changes-data]
+; Inspect the retained block inside the notification, before WM_CHAR
+; returns and without sending another message that might refresh it.
+push word [edit_handle-data]
+api 1,8
+test ax,ax
+jz .stale
+mov bx,ax
+cmp word [bx],'Qa'
+jne .unlock_stale
+cmp word [bx+2],'zP'
+jne .unlock_stale
+cmp word [bx+4],'b!'
+je .unlock
+.unlock_stale:
+mov word [errors-data],0x1f5
+.unlock:
+push word [edit_handle-data]
+api 1,9
+jmp .forward
+.stale:
+mov word [errors-data],0x1f6
+jmp .forward
+.draw:
 cmp word [bp+12],0x2b         ; WM_DRAWITEM
 jne .forward
 les di,[bp+6]                 ; DRAWITEMSTRUCT16
@@ -818,10 +951,17 @@ invalid_dir: db '?:\T447MAP.INVALID',0
 filename: db 'CTLPROBE.BIN',0
 edit_handle: dw 0
 edit_addr: dw 0
+edit_updates: dw 0
+edit_changes: dw 0
 draw_state: dw 0
 edit_seed: db 'KazPbX',0
 edit_short: db 'ZazPb',0
 edit_long: db 'ZazPbX',0
+edit_y: db 'KazPbY',0
+edit_long_y: db 'ZazPbY',0
+hi: db 'Hi',0
+long_text: times 256 db 'Q'
+db 0
 combo_list_name: db 'ComboLBox',0
 empty: db 0
 alpha: db 'Alpha',0

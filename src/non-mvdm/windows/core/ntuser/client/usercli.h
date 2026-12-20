@@ -241,272 +241,6 @@ typedef struct _TL {
 /* Window extra bytes - we need at least this much space for compatibility */
 #define CBEDITEXTRA 6
 
-/*
- * NOTE: Text handle is sized as multiple of this constant
- *       (should be power of 2).
- */
-#define CCHALLOCEXTRA   0x20
-
-/* Maximum width in pixels for a line/rectangle */
-
-#define MAXPIXELWIDTH   30000
-
-#define MAXCLIPENDPOS   32764
-
-/* Limit multiline edit controls to at most 1024 characters on a single line.
- * We will force a wrap if the user exceeds this limit.
- */
-
-#define MAXLINELENGTH   1024
-
-/*
- * Allow an initial maximum of 30000 characters in all edit controls since
- * some apps will run into unsigned problems otherwise.  If apps know about
- * the 64K limit, they can set the limit themselves.
- */
-#define MAXTEXT         30000
-
-/*
- * Key modifiers which have been pressed.  Code in KeyDownHandler and
- * CharHandler depend on these exact values.
- */
-#define NONEDOWN   0 /* Neither shift nor control down */
-#define CTRLDOWN   1 /* Control key only down */
-#define SHFTDOWN   2 /* Shift key only down */
-#define SHCTDOWN   3 /* Shift and control keys down = CTRLDOWN + SHFTDOWN */
-#define NOMODIFY   4 /* Neither shift nor control down */
-
-#define CALLWORDBREAKPROC(proc, pText, iStart, cch, iAction)                \
-    (IsWOWProc(proc) ?                                                      \
-        (* pfnWowEditNextWord)(pText, iStart, cch, iAction, PtrToUlong(proc)) :  \
-        (* proc)(pText, iStart, cch, iAction))
-
-/*
- * Types of undo supported in this ped
- */
-#define UNDO_NONE   0  /* We can't undo the last operation. */
-#define UNDO_INSERT 1  /* We can undo the user's insertion of characters */
-#define UNDO_DELETE 2  /* We can undo the user's deletion of characters */
-
-typedef struct tagUNDO {
-    UINT    undoType;          /* Current type of undo we support */
-    PBYTE   hDeletedText;      /* Pointer to text which has been deleted (for
-                                  undo) -- note, the memory is allocated as fixed
-                                */
-    ICH     ichDeleted;        /* Starting index from which text was deleted */
-    ICH     cchDeleted;        /* Count of deleted characters in buffer */
-    ICH     ichInsStart;       /* Starting index from which text was
-                                  inserted */
-    ICH     ichInsEnd;         /* Ending index of inserted text */
-} UNDO, *PUNDO;
-
-#define Pundo(ped)             ((PUNDO)&(ped)->undoType)
-
-/*
- * Length of the buffer for ASCII character width caching: for characters
- * 0x00 to 0xff (field charWidthBuffer in PED structure below).
- * As the upper half of the cache was not used by almost anyone and fixing
- * it's usage required a lot of conversion, we decided to get rid of it
- * MCostea #174031
- */
-#define CHAR_WIDTH_BUFFER_LENGTH 128
-
-typedef struct tagED {
-    HANDLE  hText;             /* Block of text we are editing */
-    ICH     cchAlloc;          /* Number of chars we have allocated for hText
-                                */
-    ICH     cchTextMax;        /* Max number bytes allowed in edit control
-                                */
-    ICH     cch;               /* Current number of bytes of actual text
-                                */
-    ICH     cLines;            /* Number of lines of text */
-
-    ICH     ichMinSel;         /* Selection extent.  MinSel is first selected
-                                  char */
-    ICH     ichMaxSel;         /* MaxSel is first unselected character */
-    ICH     ichCaret;          /* Caret location. Caret is on left side of
-                                  char */
-    ICH     iCaretLine;        /* The line the caret is on. So that if word
-                                * wrapping, we can tell if the caret is at end
-                                * of a line of at beginning of next line...
-                                */
-    ICH     ichScreenStart;    /* Index of left most character displayed on
-                                * screen for sl ec and index of top most line
-                                * for multiline edit controls
-                                */
-    ICH     ichLinesOnScreen;  /* Number of lines we can display on screen */
-    UINT    xOffset;           /* x (horizontal) scroll position in pixels
-                                * (for multiline text horizontal scroll bar)
-                                */
-    UINT    charPasswordChar;  /* If non null, display this character instead
-                                * of the real text. So that we can implement
-                                * hidden text fields.
-                                */
-    int     cPasswordCharWidth;/* Width of password char */
-
-    HWND    hwnd;              /* Window for this edit control */
-    PWND    pwnd;              /* Pointer to window */
-    RECT    rcFmt;             /* Client rectangle */
-    HWND    hwndParent;        /* Parent of this edit control window */
-
-                               /* These vars allow us to automatically scroll
-                                * when the user holds the mouse at the bottom
-                                * of the multiline edit control window.
-                                */
-    POINT   ptPrevMouse;       /* Previous point for the mouse for system
-                                * timer.
-                                */
-    UINT    prevKeys;          /* Previous key state for the mouse */
-
-    UINT     fSingle       : 1; /* Single line edit control? (or multiline) */
-    UINT     fMouseDown    : 1; /* Is mouse button down? when moving mouse */
-    UINT     fFocus        : 1; /* Does ec have the focus ? */
-    UINT     fDirty        : 1; /* Modify flag for the edit control */
-    UINT     fDisabled     : 1; /* Window disabled? */
-    UINT     fNonPropFont  : 1; /* Fixed width font? */
-    UINT     fBorder       : 1; /* Draw a border? */
-    UINT     fAutoVScroll  : 1; /* Automatically scroll vertically */
-    UINT     fAutoHScroll  : 1; /* Automatically scroll horizontally */
-    UINT     fNoHideSel    : 1; /* Hide sel when we lose focus? */
-    UINT     fDBCS         : 1; /* Are we using DBCS font set for editing? */
-    UINT     fWrap         : 1; /* Do int  wrapping? */
-    UINT     fEatNextChar  : 1; /* Hack for ALT-NUMPAD stuff with combo boxes.
-                                * If numlock is up, we want to eat the next
-                                * character generated by the keyboard driver
-                                * if user enter num pad ascii value...
-                                */
-    UINT     fInDialogBox  : 1; /* True if the ml edit control is in a dialog
-                                * box and we have to specially treat TABS and
-                                * ENTER
-                                */
-    UINT     fReadOnly     : 1; /* Is this a read only edit control? Only
-                                * allow scrolling, selecting and copying.
-                                */
-    UINT     fCaretHidden  : 1; /* This indicates whether the caret is
-                                * currently hidden because the width or height
-                                * of the edit control is too small to show it.
-                                */
-    UINT     fTrueType     : 1; /* Is the current font TrueType? */
-    UINT     fAnsi         : 1; /* is the edit control Ansi or unicode */
-    UINT     fWin31Compat  : 1; /* TRUE if created by Windows 3.1 app */
-    UINT     f40Compat     : 1; /* TRUE if created by Windows 4.0 app */
-    UINT     fFlatBorder   : 1; /* Do we have to draw this baby ourself? */
-    UINT     fSawRButtonDown : 1;
-    UINT     fInitialized  : 1; /* If any more bits are needed, then   */
-
-    BOOL    fInsertCompChr  :1; /* means WM_IME_COMPOSITION:CS_INSERTCHAR will come */
-    BOOL    fReplaceCompChr :1; /* means need to replace current composition str. */
-    BOOL    fResultProcess  :1; /* means now processing result. */
-    BOOL    fKorea          :1; /* for Korea */
-    BOOL    fInReconversion :1; /* In reconversion mode */
-
-    WORD    wImeStatus;        /* current IME status */
-
-    WORD    cbChar;            /* count of bytes in the char size (1 or 2 if unicode) */
-    LPICH   chLines;           /* index of the start of each line */
-
-    UINT    format;            /* Left, center, or right justify multiline
-                                * text.
-                                */
-    EDITWORDBREAKPROCA lpfnNextWord;  /* use CALLWORDBREAKPROC macro to call */
-
-                               /* Next word function */
-    int     maxPixelWidth;     /* WASICH Width (in pixels) of longest line */
-
-    UNDO;                      /* Undo buffer */
-
-    HANDLE  hFont;             /* Handle to the font for this edit control.
-                                  Null if system font.
-                                */
-    int     aveCharWidth;      /* Ave width of a character in the hFont */
-    int     lineHeight;        /* Height of a line in the hFont */
-    int     charOverhang;      /* Overhang associated with the hFont */
-    int     cxSysCharWidth;    /* System font ave width */
-    HWND    listboxHwnd;       /* ListBox hwnd. Non null if we are a combo
-                                  box */
-    LPINT   pTabStops;         /* Points to an array of tab stops; First
-                                * element contains the number of elements in
-                                * the array
-                                */
-    LPINT   charWidthBuffer;
-    BYTE    charSet;           /* Character set for currently selected font
-                                * needed for all versions
-                                */
-    UINT    wMaxNegA;          /* The biggest negative A width, */
-    UINT    wMaxNegAcharPos;   /* and how many characters it can span accross */
-    UINT    wMaxNegC;          /* The biggest negative C width, */
-    UINT    wMaxNegCcharPos;   /* and how many characters it can span accross */
-    UINT    wLeftMargin;       /* Left margin width in pixels. */
-    UINT    wRightMargin;      /* Right margin width in pixels. */
-
-    ICH     ichStartMinSel;
-    ICH     ichStartMaxSel;
-
-    HANDLE  hInstance;         /* for WOW */
-    UCHAR   seed;              /* used to encode and decode password text */
-    BOOLEAN fEncoded;          /* is the text currently encoded */
-    int     iLockLevel;        /* number of times the text has been locked */
-
-    UINT    dbcsCodePage;      /* Font-derived ANSI code page */
-    HIMC    hImcPrev;          /* place to save hImc if we disable IME */
-    POINT   ptScreenBounding;   /* top left corner of edit window in screen */
-} ED, *PED, **PPED;
-
-typedef struct tagEDITWND {
-    WND wnd;
-    PED ped;
-} EDITWND, * KPTR_MODIFIER PEDITWND;
-
-#ifdef FAREAST_CHARSET_BITS
-#error FAREAST_CHARSET_BITS should not be defined
-#endif
-#define FAREAST_CHARSET_BITS   (FS_JISJAPAN | FS_CHINESESIMP | FS_WANSUNG | FS_CHINESETRAD)
-
-// Language pack specific context menu IDs
-
-#define ID_CNTX_RTL         0x00008000L
-#define ID_CNTX_DISPLAYCTRL 0x00008001L
-#define ID_CNTX_INSERTCTRL  0x00008013L
-#define ID_CNTX_ZWJ         0x00008002L
-#define ID_CNTX_ZWNJ        0x00008003L
-#define ID_CNTX_LRM         0x00008004L
-#define ID_CNTX_RLM         0x00008005L
-#define ID_CNTX_LRE         0x00008006L
-#define ID_CNTX_RLE         0x00008007L
-#define ID_CNTX_LRO         0x00008008L
-#define ID_CNTX_RLO         0x00008009L
-#define ID_CNTX_PDF         0x0000800AL
-#define ID_CNTX_NADS        0x0000800BL
-#define ID_CNTX_NODS        0x0000800CL
-#define ID_CNTX_ASS         0x0000800DL
-#define ID_CNTX_ISS         0x0000800EL
-#define ID_CNTX_AAFS        0x0000800FL
-#define ID_CNTX_IAFS        0x00008010L
-#define ID_CNTX_RS          0x00008011L
-#define ID_CNTX_US          0x00008012L
-
-/*
- * The following structure is used to store a selection block; In Multiline
- * edit controls, "StPos" and "EndPos" fields contain the Starting and Ending
- * lines of the block. In Single line edit controls, "StPos" and "EndPos"
- * contain the Starting and Ending character positions of the block;
- */
-typedef struct tagBLOCK {
-    ICH StPos;
-    ICH EndPos;
-}  BLOCK, *LPBLOCK;
-
-/*  The following structure is used to store complete information about a
- *  a strip of text.
- */
-typedef  struct {
-    LPSTR   lpString;
-    ICH     ichString;
-    ICH     nCount;
-    int     XStartPos;
-}  STRIPINFO;
-typedef  STRIPINFO FAR *LPSTRIPINFO;
-
 /***************************************************************************\
 *
 * Static Controls
@@ -577,151 +311,9 @@ BOOL RtlCaptureAnsiString(PIN_STRING, LPCSTR, BOOL);
 PWND FASTCALL ValidateHwnd(HWND hwnd);
 PWND FASTCALL ValidateHwndNoRip(HWND hwnd);
 
-PSTR ECLock(PED ped);
-void ECUnlock(PED ped);
-BOOL ECNcCreate(PED, PWND, LPCREATESTRUCT);
-void ECInvalidateClient(PED ped, BOOL fErase);
-BOOL ECCreate(PED ped, LONG windowStyle);
-void ECWord(PED, ICH, BOOL, ICH*, ICH*);
-void ECNcDestroyHandler(PWND, PED);
-BOOL ECSetText(PED, LPSTR);
-void ECSetPasswordChar(PED, UINT);
-ICH  ECCchInWidth(PED, HDC, LPSTR, ICH, int, BOOL);
-void ECEmptyUndo(PUNDO);
-void ECSaveUndo(PUNDO pundoFrom, PUNDO pundoTo, BOOL fClear);
-BOOL ECInsertText(PED, LPSTR, ICH*);
-ICH  ECDeleteText(PED);
-void ECResetTextInfo(PED ped);
-void ECNotifyParent(PED, int);
-void ECSetEditClip(PED, HDC, BOOL);
-HDC  ECGetEditDC(PED, BOOL);
-void ECReleaseEditDC(PED, HDC, BOOL);
-ICH  ECGetText(PED, ICH, LPSTR, BOOL);
-void ECSetFont(PED, HFONT, BOOL);
-void ECSetMargin(PED, UINT, long, BOOL);
-ICH  ECCopy(PED);
-BOOL ECCalcChangeSelection(PED, ICH, ICH, LPBLOCK, LPBLOCK);
-void ECFindXORblks(LPBLOCK, LPBLOCK, LPBLOCK, LPBLOCK);
-BOOL ECIsCharNumeric(PED ped, DWORD keyPress);
-
-/*
- * Combine two DBCS WM_CHAR messages to
- * a single WORD value.
- */
-WORD DbcsCombine(HWND, WORD);
-#define CrackCombinedDbcsLB(c)  ((BYTE)(c))
-#define CrackCombinedDbcsTB(c)  ((c) >> 8)
-
-ICH  ECAdjustIch(PED, LPSTR, ICH);
-ICH  ECAdjustIchNext(PED, LPSTR, ICH);
-int  ECGetDBCSVector(PED, HDC, BYTE);
-BOOL ECIsDBCSLeadByte(PED, BYTE);
-LPSTR ECAnsiNext(PED, LPSTR);
-LPSTR ECAnsiPrev(PED, LPSTR, LPSTR);
-ICH  ECPrevIch(PED, LPSTR, ICH);
-ICH  ECNextIch(PED, LPSTR, ICH);
-
-void ECEnableDisableIME( PED ped );
-void ECImmSetCompositionFont( PED ped );
-void ECImmSetCompositionWindow( PED ped, LONG, LONG );
-void  ECSetCaretHandler(PED ped);
-void  ECInitInsert(PED ped, HKL hkl);
-LRESULT ECImeComposition(PED ped, WPARAM wParam, LPARAM lParam);
-LRESULT EcImeRequestHandler(PED, WPARAM, LPARAM);  // NT 5.0
-BOOL HanjaKeyHandler(PED ped);  // Korean Support
-
-void ECInOutReconversionMode(PED ped, BOOL fIn);
-
-// ECTabTheTextOut draw codes
-#define ECT_CALC        0
-#define ECT_NORMAL      1
-#define ECT_SELECTED    2
-
-#define ECGetCaretWidth() (gpsi->uCaretWidth)
-
-UINT ECTabTheTextOut(HDC, int, int, int, int,
-                     LPSTR, int, ICH, PED, int, BOOL, LPSTRIPINFO);
-HBRUSH ECGetControlBrush(PED, HDC, LONG);
-HBRUSH ECGetBrush(PED ped, HDC hdc);
-int  ECGetModKeys(int);
-void ECSize( PED, LPRECT, BOOL);
-
-ICH  MLInsertText(PED, LPSTR, ICH, BOOL);
-ICH  MLDeleteText(PED);
-BOOL MLEnsureCaretVisible(PED);
-void MLDrawText(PED, HDC, ICH, ICH, BOOL);
-void MLDrawLine(PED, HDC, int, ICH, int, BOOL);
-void MLPaintABlock(PED, HDC, int, int);
-int  GetBlkEndLine(int, int, BOOL FAR *, int, int);
-void MLBuildchLines(PED, ICH, int, BOOL, PLONG, PLONG);
-void MLShiftchLines(PED, ICH, int);
-BOOL MLInsertchLine(PED, ICH, ICH, BOOL);
-void MLSetCaretPosition(PED,HDC);
-void MLIchToXYPos(PED, HDC, ICH, BOOL, LPPOINT);
-int  MLIchToLine(PED, ICH);
-void MLRepaintChangedSelection(PED, HDC, ICH, ICH);
-void MLMouseMotion(PED, UINT, UINT, LPPOINT);
-ICH  MLLine(PED, ICH);
-void MLStripCrCrLf(PED);
-int  MLCalcXOffset(PED, HDC, int);
-BOOL MLUndo(PED);
-LRESULT MLEditWndProc(HWND, PED, UINT, WPARAM, LPARAM);
-void MLChar(PED, DWORD, int);
-void MLKeyDown(PED, UINT, int);
-ICH  MLPasteText(PED);
-void MLSetSelection(PED, BOOL, ICH, ICH);
-LONG MLCreate(PED, LPCREATESTRUCT);
-BOOL MLInsertCrCrLf(PED);
-void MLSetHandle(PED, HANDLE);
-LONG MLGetLine(PED, ICH, ICH, LPSTR);
-ICH  MLLineIndex(PED, ICH);
-void MLSize(PED, BOOL);
-void MLChangeSelection(PED, HDC, ICH, ICH);
-void MLSetRectHandler(PED, LPRECT);
-BOOL MLExpandTabs(PED);
-BOOL MLSetTabStops(PED, int, LPINT);
-LONG MLScroll(PED, BOOL, int, int, BOOL);
-int  MLThumbPosFromPed(PED, BOOL);
-void MLUpdateiCaretLine(PED ped);
-ICH  MLLineLength(PED, ICH);
-void MLReplaceSel(PED, LPSTR);
-
-void SLReplaceSel(PED, LPSTR);
-BOOL SLUndo(PED);
-void SLSetCaretPosition(PED, HDC);
-int  SLIchToLeftXPos(PED, HDC, ICH);
-void SLChangeSelection(PED, HDC, ICH, ICH);
-void SLDrawText(PED, HDC, ICH);
-void SLDrawLine(PED, HDC, int, int, ICH, int, BOOL);
-int  SLGetBlkEnd(PED, ICH, ICH, BOOL FAR *);
-BOOL SLScrollText(PED, HDC);
-void SLSetSelection(PED,ICH, ICH);
-ICH  SLInsertText(PED, LPSTR, ICH);
-ICH  SLPasteText(PED);
-void SLChar(PED, DWORD);
-void SLKeyDown(PED, DWORD, int);
-ICH  SLMouseToIch(PED, HDC, LPPOINT);
-void SLMouseMotion(PED, UINT, UINT, LPPOINT);
-LONG SLCreate(PED, LPCREATESTRUCT);
-void SLPaint(PED, HDC);
-void SLSetFocus(PED);
-void SLKillFocus(PED, HWND);
-LRESULT SLEditWndProc(HWND, PED, UINT, WPARAM, LPARAM);
-LRESULT EditWndProc(PWND, UINT, WPARAM, LPARAM);
-
 #define GETAPPVER() GetClientInfo()->dwExpWinVer
 #define THREAD_HKL()      (KHKL_TO_HKL(GetClientInfo()->hKL))
 #define CLIENTTHREADINFO(pci)   (CLIENTTHREADINFO *)KPVOID_TO_PVOID((pci)->pClientThreadInfo)
-
-#define ISDELIMETERA(ch) ((ch == ' ') || (ch == '\t'))
-#define ISDELIMETERW(ch) ((ch == L' ') || (ch == L'\t'))
-
-#define AWCOMPARECHAR(ped,pbyte,awchar) (ped->fAnsi ? (*(PUCHAR)(pbyte) == (UCHAR)(awchar)) : (*(LPWSTR)(pbyte) == (WCHAR)(awchar)))
-
-/* Menu that comes up when you press the right mouse button on an edit
- * control
- */
-#define ID_EC_PROPERTY_MENU      1
 
 #define IDD_MDI_ACTIVATE         9
 
@@ -732,15 +324,6 @@ LRESULT EditWndProc(PWND, UINT, WPARAM, LPARAM);
 #define STR_ERROR                        0x00000002L
 #define STR_MOREWINDOWS                  0x0000000DL
 #define STR_NOMEMBITMAP                  0x0000000EL
-
-/*
- * IME specific context menu string
- */
-#define STR_IMEOPEN                 700
-#define STR_IMECLOSE                701
-#define STR_SOFTKBDOPEN             702
-#define STR_SOFTKBDCLOSE            703
-#define STR_RECONVERTSTRING         705
 
 /*
  * Shutdown logging strings.
@@ -808,8 +391,6 @@ MESSAGEPROTO(CBGETEDITSEL);
 /*
  * client.c
  */
-LRESULT APIENTRY EditWndProcA(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-LRESULT APIENTRY EditWndProcW(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 LRESULT SendMessageWorker(PWND pwnd, UINT message, WPARAM wParam, LPARAM lParam, BOOL fAnsi);
 
 void SetWindowState(PWND pwnd, UINT flags);
@@ -822,8 +403,6 @@ void ClearWindowState(PWND pwnd, UINT flags);
 LRESULT DefWindowProcWorker(PWND pwnd, UINT message, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
 LRESULT RealDefWindowProcWorker(PWND pwnd, UINT message, WPARAM wParam,
-        LPARAM lParam, DWORD fAnsi);
-LRESULT EditWndProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
 LRESULT DefDlgProcWorker(PWND pwnd, UINT msg, WPARAM wParam,
         LPARAM lParam, DWORD fAnsi);
@@ -923,18 +502,13 @@ BOOL FChildVisible(
     HWND hwnd);
 
 #define NtUserCreateMenu()   (HMENU)NtUserCallNoParam(SFI__CREATEMENU)
-#define NtUserDestroyCaret() (BOOL)NtUserCallNoParam(SFI_ZZZDESTROYCARET)
 #define NtUserEnableWindow(hwnd, bEnable) (BOOL)NtUserCallHwndParamLock((hwnd), (bEnable),SFI_XXXENABLEWINDOW)
-#define NtUserKillSystemTimer(hwnd,nIDEvent)  (BOOL)NtUserCallHwndParam((hwnd), (nIDEvent), SFI__KILLSYSTEMTIMER)
 #define NtUserMessageBeep(wType)  (BOOL)NtUserCallOneParam((wType), SFI_XXXMESSAGEBEEP)
 #define NtUserSetWindowContextHelpId(hwnd,id) (BOOL)NtUserCallHwndParam((hwnd), (id), SFI__SETWINDOWCONTEXTHELPID)
-#define NtUserReleaseCapture()  (BOOL)NtUserCallNoParam(SFI_XXXRELEASECAPTURE)
-#define NtUserSetCaretPos(X,Y)  (BOOL)NtUserCallTwoParam((DWORD)(X), (DWORD)(Y), SFI_ZZZSETCARETPOS)
 #define NtUserSetCursorPos(X, Y)  (BOOL)NtUserCallTwoParam((X), (Y), SFI_ZZZSETCURSORPOS)
 #define NtUserSetForegroundWindow(hwnd)  (BOOL)NtUserCallHwndLock((hwnd), SFI_XXXSTUBSETFOREGROUNDWINDOW)
 #define NtUserShowCursor(bShow)   (int)NtUserCallOneParam((bShow), SFI_ZZZSHOWCURSOR)
 
-#define CreateCaret         NtUserCreateCaret
 #define FillWindow          NtUserFillWindow
 #define GetDCEx             NtUserGetDCEx
 #define GetWindowPlacement  NtUserGetWindowPlacement
@@ -1096,13 +670,6 @@ UINT        GetACPCharSet();
 
 #else
 #endif
-
-/*
- * Reader mode support
- */
-
-BOOL EnterReaderModeHelper(HWND hwnd);
-
 #include "ddemlcli.h"
 #include "globals.h"
 #include "cscall.h"

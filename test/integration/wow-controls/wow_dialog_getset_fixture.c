@@ -100,22 +100,23 @@ static DWORD get(int index, BOOL ansi)
 static void verify_original_edit_publication(void)
 {
     struct {
-        EDITWND edit;
+        WND wnd;
         BYTE extra[CBEDITEXTRA + sizeof(DWORD)];
     } storage = {0};
-    EDITWND *edit = &storage.edit;
+    WND *edit = &storage.wnd;
+    DWORD *slot = (DWORD *)storage.extra;
     DWORD application_word;
-    edit->wnd.fnid = FNID_EDIT;
-    edit->wnd.cbwndExtra = CBEDITEXTRA + sizeof(DWORD);
-    selected = &edit->wnd;
+    edit->fnid = FNID_EDIT;
+    edit->cbwndExtra = CBEDITEXTRA + sizeof(DWORD);
+    selected = edit;
     CHECK(!wow_window_client_set_window_long(FIXTURE_WINDOW, 0, 0x12345678, FALSE));
-    CHECK((DWORD)edit->ped == 0x12345678);
+    CHECK(*slot == 0x12345678);
     SetLastError(0);
     CHECK(!wow_window_client_set_window_long(FIXTURE_WINDOW, 0, 0x23456789, TRUE));
-    CHECK(GetLastError() == ERROR_INVALID_INDEX && (DWORD)edit->ped == 0x12345678);
+    CHECK(GetLastError() == ERROR_INVALID_INDEX && *slot == 0x12345678);
     CHECK(!wow_window_client_set_window_long(FIXTURE_WINDOW, 1, 0, FALSE));
-    CHECK(GetLastError() == ERROR_INVALID_INDEX && (DWORD)edit->ped == 0x12345678);
-    /* Canonical EDIT private bytes are six, even though PED occupies four.
+    CHECK(GetLastError() == ERROR_INVALID_INDEX && *slot == 0x12345678);
+    /* Canonical EDIT private bytes are six, even though the first slot occupies four.
      * A superclass may append public application data beyond that boundary. */
     SetLastError(0);
     CHECK(!wow_window_client_set_window_long(FIXTURE_WINDOW, 4, 0xabcdef12, TRUE));
@@ -126,36 +127,36 @@ static void verify_original_edit_publication(void)
     SetLastError(0x2468);
     CHECK(!wow_window_client_set_window_long(FIXTURE_WINDOW, CBEDITEXTRA, 0x12345678, TRUE));
     CHECK(GetLastError() == 0x2468);
-    CopyMemory(&application_word, (BYTE *)(&edit->wnd + 1) +
+    CopyMemory(&application_word, (BYTE *)(edit + 1) +
         CBEDITEXTRA, sizeof(application_word));
     CHECK(application_word == 0x12345678);
-    CHECK(_GetWindowLong(&edit->wnd, CBEDITEXTRA, TRUE) == 0x12345678);
-    CHECK(!_GetWindowLong(&edit->wnd, 4, TRUE));
+    CHECK(_GetWindowLong(edit, CBEDITEXTRA, TRUE) == 0x12345678);
+    CHECK(!_GetWindowLong(edit, 4, TRUE));
     CHECK(GetLastError() == ERROR_INVALID_INDEX);
-    CHECK(!_GetWindowLong(&edit->wnd, 5, TRUE));
+    CHECK(!_GetWindowLong(edit, 5, TRUE));
     CHECK(GetLastError() == ERROR_INVALID_INDEX);
     caller_ok = FALSE;
-    SetWF(&edit->wnd, WFDESTROYED);
+    SetWF(edit, WFDESTROYED);
     CHECK(!wow_window_client_set_window_long(FIXTURE_WINDOW, 0, 0, FALSE));
-    CHECK((DWORD)edit->ped == 0x12345678);
+    CHECK(*slot == 0x12345678);
     caller_ok = TRUE;
     CHECK(wow_window_client_set_window_long(FIXTURE_WINDOW, 0, 0, FALSE) == 0x12345678);
-    CHECK(edit->ped == NULL);
-    /* Original EDIT index zero exposes the first PED word only to its own
+    CHECK(*slot == 0);
+    /* Original EDIT index zero exposes the first private word only to its own
      * process; a foreign caller receives the slot address, not its content. */
     application_word = 0x87654321;
-    ClrWF(&edit->wnd, WFDESTROYED);
+    ClrWF(edit, WFDESTROYED);
     CHECK(!wow_window_client_set_window_long(FIXTURE_WINDOW, 0,
         (LONG)(ULONG_PTR)&application_word, FALSE));
     same_process = TRUE;
-    CHECK(_GetWindowLong(&edit->wnd, 0, FALSE) == application_word);
+    CHECK(_GetWindowLong(edit, 0, FALSE) == application_word);
     same_process = FALSE;
-    CHECK(_GetWindowLong(&edit->wnd, 0, FALSE) == (DWORD)(ULONG_PTR)(&edit->wnd + 1));
+    CHECK(_GetWindowLong(edit, 0, FALSE) == (DWORD)(ULONG_PTR)(edit + 1));
     same_process = TRUE;
-    SetWF(&edit->wnd, WFDESTROYED);
+    SetWF(edit, WFDESTROYED);
     CHECK(wow_window_client_set_window_long(FIXTURE_WINDOW, 0, 0, FALSE) ==
         (LONG)(ULONG_PTR)&application_word);
-    CHECK(!edit->ped);
+    CHECK(!*slot);
     selected = &window.wnd;
 }
 #include "../../support/wow_window_access_unreached.h"

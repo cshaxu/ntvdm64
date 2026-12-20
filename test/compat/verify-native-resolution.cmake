@@ -19,9 +19,8 @@ if(NOT inside_build OR NOT parent_lower STREQUAL actual_lower OR NOT IS_DIRECTOR
   message(FATAL_ERROR "Select a fresh log directory below build")
 endif()
 file(MAKE_DIRECTORY "${logs}")
-set(controls present module EnterReaderModeHelper NtUserHideCursorNoCapture GdiGetCharDimensions
-  QueryFontAssocStatus GetTextFaceAliasW GetCharWidthInfo
-  PolyPatBlt NtUserSetSystemTimer NtUserKillSystemTimer NtUserGetCPD NtUserSetWindowState
+set(controls present module GdiGetCharDimensions
+  GetTextFaceAliasW PolyPatBlt NtUserGetCPD NtUserSetWindowState
   NtUserClearWindowState NtUserFillWindow NtUserDefSetText)
 set(dialog present module NtUserCreateWindowEx NtUserZapActiveAndFocus NtUserSetThreadState
   NtUserSetDialogSystemMenu NtUserQueryWindow NtUserGetThreadState)

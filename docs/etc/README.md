@@ -6,6 +6,8 @@
 
 [T510 S3 build and test efficiency](evidence/t510-s3.md) and [command groups](evidence/t510-s3-groups.csv).
 
+[T510 S4 native EDIT](evidence/t510-s4.md).
+
 [T509 evidence](evidence/t509-me-cpu.md).
 
 [T508 evidence](evidence/t508-dword.md).

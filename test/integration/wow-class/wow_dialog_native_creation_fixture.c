@@ -104,50 +104,20 @@ static void run_creation(ATOM atom, HINSTANCE module, BOOL ansi_creator)
     CHECK(destroys == 1 && !IsWindow(window));
 }
 
-static void check_edit_context(void)
+static void check_drawing_context(void)
 {
     wow_edit_context context = {0};
     wow_edit_context *outer = wow_edit_current;
     TEXTMETRICW metrics = {0};
-    UINT lines = 0;
     HDC dc;
     HGDIOBJ font;
     int height = 0;
 
-    {
-        wow_edit_context button = {0}, full = {0};
-        unsigned sample, mode, n;
-        LARGE_INTEGER frequency, start, end;
-        CHECK(!wow_control_capture_drawing_context(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
-        CHECK(wow_edit_capture_context(&full));
-        SetLastError(0x7319);
-        CHECK(wow_control_capture_drawing_context(&button));
-        CHECK(GetLastError() == 0x7319 && wow_edit_current == outer);
-        CHECK(button.BitCount == full.BitCount &&
-            !memcmp(&button.screen_rect, &full.screen_rect, sizeof(RECT)) &&
-            !memcmp(&button.tmSysFont, &full.tmSysFont, sizeof(TEXTMETRICW)) &&
-            button.cxSysFontChar == full.cxSysFontChar && button.cySysFontChar == full.cySysFontChar);
-        CHECK(!button.dtScroll && !button.PUSIFlags &&
-            !button.ucWheelScrollLines && !button.wMaxLeftOverlapChars && !button.wMaxRightOverlapChars);
-        if (GetEnvironmentVariableW(L"WOW_CAPTURE_BENCH", NULL, 0)) {
-            QueryPerformanceFrequency(&frequency);
-            for (sample = 0; sample < 9; ++sample) for (mode = 0; mode < 2; ++mode) {
-                QueryPerformanceCounter(&start);
-                for (n = 0; n < 1000; ++n)
-                    CHECK(mode ? wow_control_capture_drawing_context(&button) : wow_edit_capture_context(&full));
-                GdiFlush(); QueryPerformanceCounter(&end);
-                fprintf(stderr, "capture mode=%u sample=%u calls=1000 us=%.3f\n", mode, sample,
-                    (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
-            }
-        }
-    }
-    CHECK(!wow_edit_capture_context(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
+    CHECK(!wow_control_capture_drawing_context(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
     SetLastError(0x7319);
-    CHECK(wow_edit_capture_context(&context));
+    CHECK(wow_control_capture_drawing_context(&context));
     CHECK(GetLastError() == 0x7319 && wow_edit_current == outer);
-    CHECK(context.dtScroll == GetDoubleClickTime() * 4 / 5);
-    CHECK(SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0, &lines, 0) &&
-        context.ucWheelScrollLines == lines);
+    CHECK(!context.PUSIFlags && !context.fSnapTo && !context.bKeyboardPref);
     dc = CreateICW(L"DISPLAY", NULL, NULL, NULL);
     CHECK(dc != NULL);
     if (dc) {
@@ -192,7 +162,7 @@ int __cdecl wow_dialog_native_creation_fixture(void)
     }
     run_creation(atom, module, FALSE);
     run_creation(atom, module, TRUE);
-    check_edit_context();
+    check_drawing_context();
     if (GetEnvironmentVariableW(L"WOW_DIALOG_CAPTURE_BENCH", NULL, 0)) {
         unsigned mode, sample, n;
         LARGE_INTEGER frequency, start, end;
