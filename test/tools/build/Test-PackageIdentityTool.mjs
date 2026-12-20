@@ -1,4 +1,5 @@
 import { cmake } from '../../support/cmake.mjs';
+import { packageComponents } from '../../support/package-manifest.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +11,8 @@ import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../
 import { assertNoConflictingPackageBroker, invokeRuntimeCmd, packageBinaryRoot, readPackageIdentity, removePhysicalRuntimeStage,
     stagePhysicalRuntime } from '../../integration/observation/runtime-package.mjs';
 
-const { BuildRoot, Observer } = fixtureOptions(['BuildRoot'], ['Observer']);
+const { BuildRoot, Observer, Scope } = fixtureOptions(['BuildRoot'], ['Observer', 'Scope']);
+assert(!Scope || Scope === 'delivery');
 const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
 const assets = path.join(repo, 'assets/release');
@@ -134,6 +136,46 @@ const markerName = '.ntvdm64-test-stage.json';
 fs.mkdirSync(system, { recursive: true });
 for (const row of rows) fs.copyFileSync(path.join(assets, row.Name), path.join(system, row.Name));
 fs.copyFileSync(manifest, path.join(pkg, manifestName));
+// Physical runtime fixtures may use subsets. The publish gate must require all 13.
+const x64 = new Set(['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvwm.exe', 'ntmon.exe', 'nthook64.dll']);
+for (const { Name, Machine } of rows) {
+    const pe = fs.readFileSync(path.join(system, Name));
+    assert.equal(Machine, x64.has(Name) ? 0x8664 : 0x14c, Name);
+    assert.equal(pe.readUInt16LE(pe.readUInt32LE(60) + 4), Machine, Name);
+}
+const installed = path.join(out, 'installed');
+fs.cpSync(pkg, installed, { recursive: true });
+for (const name of [manifestName, 'release-manifest.json'])
+    fs.copyFileSync(manifest, path.join(installed, 'system32', name));
+fs.cpSync(assets, path.join(out, 'addons'), { recursive: true });
+fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(path.join(assets, 'addon-manifest.json')));
+function delivery(failure) {
+    fs.writeFileSync(path.join(out, 'built.txt'), hashFile(path.join(pkg, manifestName)));
+    const result = spawnSync(cmake, ['-Dout=' + out.replaceAll('\\', '/'), '-Dimages=' + packageComponents.join(';'),
+        '-P', path.join(repo, 'test/tools/build/verify-delivery-package.cmake')], { encoding: 'utf8', windowsHide: true });
+    if (result.error) throw result.error;
+    if (!failure) return assert.equal(result.status, 0, result.stderr);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, failure);
+}
+delivery();
+const wow = path.join(system, 'WOW32.DLL');
+fs.unlinkSync(wow);
+delivery(/WOW32[.]DLL/);
+fs.copyFileSync(path.join(system, 'nthook32.dll'), wow);
+delivery(/Hash mismatch/);
+fs.copyFileSync(path.join(assets, 'WOW32.DLL'), wow);
+writeJson(path.join(pkg, manifestName), rows.filter(row => row.Name !== 'VJOY.DLL'));
+delivery(/Invalid product manifest/);
+fs.copyFileSync(manifest, path.join(pkg, manifestName));
+fs.appendFileSync(path.join(installed, 'system32/ntsrv.exe'), 'changed');
+delivery(/Hash mismatch/);
+console.log('PASS complete delivery, missing image, wrong image, partial manifest and destination mismatch');
+if (Scope === 'delivery') {
+    writeJson(path.join(out, 'result.json'), { passed: true, scope: Scope, images: rows.length,
+        malformedManifests: Object.keys(invalidManifests), deliveryRejections: ['missing', 'wrong', 'subset', 'destination'] });
+    process.exit(0);
+}
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
 function withStage(source, options, check) {
     const stage = stagePhysicalRuntime(source, options);

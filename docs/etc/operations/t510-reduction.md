@@ -18,7 +18,7 @@ priority lists. Only [Current](../../states/CURRENT.md) admits work.
 | S10 | Final review | Reconcile the full physical census, net savings, mirror changes, closure and applicable delivery evidence. Explain remaining costs and the gap to the target. |
 | S11 | [XP USER16](../evidence/t510-s11.md) | P4 closed on main after removing WND and CLS projections. Large t510s11g passed at 55699 lines. |
 | S12 | [Empty B+C1 build](../evidence/t510-s12.md) | Closed on t510s12c Large. Production ownership and one shared research subset verified separately. |
-| S13 | First boot | Run the real launcher, broker and worker through DOS startup, command execution, exit and second launch. |
+| S13 | First boot | Move completeness checks to delivery, check selected peers at runtime and verify DOS output, receipts, reuse and cleanup. |
 | S14 | VM and device services | Recover the required DOS, V86, file, registry, redirector, device and multimedia behavior from native services. |
 | S15 | WOW execution | Start the original XP USER16 and run real Win16 programs with native USER/GDI, callbacks, task switching and cleanup. |
 | S16 | Contract closure | Resolve remaining tests and application failures including non-happy paths. Prove the absence of legacy dependencies. |
@@ -39,6 +39,14 @@ WOW groups contribute to the same implementation and ABI. Use separate
 object directories per architecture, count the shared source once and
 check cross-group consumers together. Keep production delivery on the
 working B+C1 until the replacement qualifies. S13 retests the shared subset against the final S12 release.
+
+The owner approved a separate production change during S13. Delivery
+continues to require all 13 images. Scope capture uses the caller's own
+identity and actual launches and loads check the selected image. Exercise
+missing and mixed unused WOW32, rejected selected components and the
+unchanged default guest startup files. Record the authorized source overlay
+on the pinned S12 tree and account for its cost separately. Do not stage a
+partial package for release.
 
 ## First-principles reconstruction after S11 P4
 

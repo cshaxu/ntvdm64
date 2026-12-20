@@ -1,5 +1,4 @@
-/* Runs from a disposable staged fixture directory. The harness stamps the
- * executable and ten component copies, then exercises missing/mixed identities. */
+/* Capture the caller's scope or validate one selected dependency. */
 #include <windows.h>
 #include <stdio.h>
 #include <wchar.h>
@@ -13,6 +12,10 @@ int wmain(int argc,WCHAR **argv)
     WCHAR endpoint[128];
     DWORD error = ERROR_SUCCESS;
     if (argc != 2 && argc != 3) return 2;
+    if (argc == 3 && !_wcsicmp(argv[1],L"check")) {
+        wprintf(L"image-error=%lu\n",broker_package_check_image(argv[2]));
+        return 0;
+    }
     if (argc == 3) {
         HMODULE module = LoadLibraryW(argv[2]);
         scope_test_fn capture;

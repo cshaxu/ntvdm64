@@ -1,4 +1,5 @@
 #include "worker_spawn.h"
+#include "common/base_srv/scope.h"
 #include "lib-win32/process-launch/attributes.h"
 #include "lib-win32/process-launch/process.h"
 
@@ -16,6 +17,8 @@ DWORD broker_worker_start_admitted(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     *worker=NULL;
     if(!connection || !reservation || !image || !*image || !command || !options ||
         options->cb!=sizeof(*options))return ERROR_INVALID_PARAMETER;
+    error=broker_package_check_image(image);
+    if(error)return error;
     job=CreateJobObjectW(NULL,NULL);if(!job)return GetLastError();
     limits.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
     if(!SetInformationJobObject(job,JobObjectExtendedLimitInformation,&limits,sizeof(limits)))

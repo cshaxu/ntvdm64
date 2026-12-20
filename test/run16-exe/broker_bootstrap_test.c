@@ -5,6 +5,7 @@
 #include <stdlib.h>
 static DWORD replies[4], calls, creates, waits, terminal;
 static DWORD create_error, wait_error;
+static DWORD image_error, image_checks;
 static BOOL child_exited, process_closed, thread_closed;
 static ULONGLONG clock_ms;
 static unsigned checks;
@@ -51,6 +52,7 @@ static BOOL WINAPI test_exit(HANDLE handle, LPDWORD code)
 { CHECK(handle==(HANDLE)1 && child_exited && !process_closed); *code=terminal; return TRUE; }
 
 #define NtvdmBaseConnectExecution test_connect
+#define broker_package_check_image test_package_check_image
 #define GetTickCount64 test_clock
 #define CreateProcessW test_create
 #define CloseHandle test_close
@@ -63,10 +65,17 @@ static BOOL WINAPI test_exit(HANDLE handle, LPDWORD code)
 
 DWORD compat_product_path_w(PCWSTR relative, PWSTR out, DWORD capacity)
 { (void)relative; CHECK(capacity >= 12); wcscpy_s(out,capacity,L"ntsrv.exe"); return 0; }
+DWORD test_package_check_image(PCWSTR image)
+{
+    CHECK(!creates && !wcscmp(image,L"ntsrv.exe"));
+    ++image_checks;
+    return image_error;
+}
 static void reset(DWORD first, DWORD second, DWORD third, DWORD rest)
 {
     replies[0]=first; replies[1]=second; replies[2]=third; replies[3]=rest;
     calls=creates=waits=terminal=create_error=wait_error=0;
+    image_error=image_checks=0;
     child_exited=process_closed=thread_closed=FALSE;
     clock_ms=0;
 }
@@ -75,6 +84,11 @@ int wmain(void)
     reset(RPC_S_SERVER_UNAVAILABLE,RPC_S_NO_INTERFACES,0,0);
     CHECK(connect_broker()==0);
     CHECK(calls==3 && creates==1 && process_closed && thread_closed && waits==2);
+    CHECK(image_checks==1);
+    reset(RPC_S_SERVER_UNAVAILABLE,0,0,0);
+    image_error=ERROR_REVISION_MISMATCH;
+    CHECK(connect_broker()==ERROR_REVISION_MISMATCH);
+    CHECK(calls==1 && image_checks==1 && !creates && !waits);
     reset(RPC_S_NO_INTERFACES,0,0,0);
     CHECK(connect_broker()==RPC_S_NO_INTERFACES);
     CHECK(calls==1 && !creates && !process_closed && !thread_closed && !waits);
@@ -112,6 +126,7 @@ int wmain(void)
     CHECK(clock_ms==5000 && creates==1 && process_closed && thread_closed && calls==100 && waits==100);
     reset(0,0,0,0);
     CHECK(connect_broker()==0 && calls==1 && !creates && !waits && !process_closed && !thread_closed);
+    CHECK(!image_checks);
     printf("PASS %u launcher bootstrap assertions\n",checks);
     return 0;
 }

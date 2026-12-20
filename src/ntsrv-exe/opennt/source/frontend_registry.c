@@ -5,6 +5,7 @@
  * lock; original task owners and direct frontend/backend I/O remain separate. */
 #include <service_internal.h>
 #include "common/protocol/frontend_protocol.h"
+#include "common/base_srv/scope.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include "compat/include/system_root.h"
 
@@ -678,6 +679,8 @@ DWORD OpenNtBaseServiceStartFrontend(OPENNT_BASE_CONNECTION *caller,DWORD pid,
         PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,TRUE,0)){error=GetLastError();goto done;}
     CloseHandle(verified);verified=NULL;
     error=compat_product_path_w(L"system32\\ntcon.exe",image,ARRAYSIZE(image));
+    if(error)goto done;
+    error=broker_package_check_image(image);
     if(error)goto done;
     notification=CreateEventW(&security,TRUE,FALSE,NULL);
     retire=CreateEventW(&security,TRUE,FALSE,NULL);

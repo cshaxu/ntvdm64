@@ -386,9 +386,15 @@ root is the parent of that loaded EXE directory. Each caller uses its own
 loaded image; CWD, PATH, argv and inherited
 environment text are not root authorities. Internal executables, media and
 the exact WOW32/VDMREDIR provider names use their declared package-relative
-locations. Missing local providers do not fall back to user search. This is
-not a new RPC authentication or package-identity policy; service acceptance
-and protocol versions remain unchanged.
+locations. Missing local providers do not fall back to user search.
+
+Delivery verifies the complete set of 13 images, their architectures,
+package identity and hashes. At runtime each RPC participant reads its
+own nonzero package ID. The session, logon and package still select
+the endpoint. Check a selected project peer before starting or loading
+it. An unused sibling cannot block an unrelated request. DOS startup
+therefore does not require WOW32. A guest request that loads VDMREDIR
+must still resolve the matching provider. The broker protocol is unchanged.
 
 Real Windows directory calls retain host meaning. Common's bounded ANSI
 projection serves run16's Win16 task record and NTVDM's initial WOW guest

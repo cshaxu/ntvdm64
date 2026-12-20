@@ -70,8 +70,7 @@ async function identity() {
     const source = fs.realpathSync(options.Fixture);
     const moduleSource = options.ScopeDll && fs.realpathSync(options.ScopeDll);
     const tool = path.join(repo, 'build/.ninja/build-tools/ntvdm-package-id.exe');
-    const names = ['identity-test.exe', 'run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe',
-        'ntmon.exe', 'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll', 'nthook64.dll', 'NTVDMD.DLL'];
+    const names = ['identity-test.exe', 'ntvdm.exe', 'WOW32.DLL'];
     return useProcesses(out, async launch => {
         const endpoints = [], roots = [];
         async function invoke(name, image, args) {
@@ -98,12 +97,22 @@ async function identity() {
         assert.notEqual(endpoints[0], endpoints[1], 'Distinct packages share an endpoint');
         const [first, second] = roots;
         const participant = path.join(first, 'ntvdm.exe'), fixture = path.join(first, names[0]);
+        const check = (name, file) => invoke(name, fixture, ['check', file]);
+        assert.equal(await check('accept-worker', participant), 'image-error=0');
+        const wow = path.join(first, 'WOW32.DLL');
+        fs.copyFileSync(path.join(second, 'WOW32.DLL'), wow);
+        assert.equal(await invoke('unused-mixed', fixture, ['accept']), endpoints[0]);
+        assert.equal(await check('reject-selected-wow', wow), 'image-error=1306');
+        fs.unlinkSync(wow);
+        assert.equal(await invoke('unused-missing', fixture, ['accept']), endpoints[0]);
+        assert.match(await check('reject-selected-missing', wow), /^image-error=(2|126)$/);
         fs.copyFileSync(path.join(second, 'ntvdm.exe'), participant);
-        await invoke('reject-mixed', fixture, ['reject']);
-        if (moduleSource) assert.match(await invoke('reject-mixed-module', source,
-            ['reject', path.join(first, 'identity-provider.dll')]), /^identity-error=1306\r?$/m);
+        assert.equal(await check('reject-mixed', participant), 'image-error=1306');
+        if (moduleSource) assert.equal(await invoke('independent-module', source,
+            ['accept', path.join(first, 'identity-provider.dll')]), endpoints[0]);
         fs.copyFileSync(source, participant);
-        await invoke('reject-missing-resource', fixture, ['reject']);
+        assert.equal(await check('reject-missing-resource', participant), 'image-error=1306');
+        assert.match(await invoke('reject-unstamped-self', participant, ['reject']), /^identity-error=13$/);
         return { endpoints, moduleScope: Boolean(moduleSource), mixedRejected: true, missingRejected: true };
     });
 }
@@ -250,6 +259,30 @@ async function lifecycle() {
                     return { name, exit: Number.parseInt(exit[1], 16), console: text(report + '.console.txt') };
                 };
             }
+            // Only change the disposable, freshly stamped stage. Restore each
+            // member before the manifest is verified, even on a failed launch.
+            async function withPeer(name, replacement, operation) {
+                const file = path.join(binary, name), saved = file + '.saved';
+                fs.renameSync(file, saved);
+                try {
+                    if (replacement) {
+                        const source = path.join(packageBinaryRoot(options.PackageRoot), name);
+                        assert.notEqual(readPackageIdentity(source), readPackageIdentity(saved));
+                        fs.copyFileSync(source, file, fs.constants.COPYFILE_EXCL);
+                    }
+                    await operation();
+                } finally {
+                    if (fs.existsSync(file)) fs.unlinkSync(file);
+                    fs.renameSync(saved, file);
+                }
+            }
+            if (fault === 'worker') {
+                await withPeer('ntsrv.exe', true, async () => {
+                    const rejected = await observe('wrong-broker', 'MEM.EXE')();
+                    assert.equal(rejected.exit, 1306, 'Mixed broker must fail before bootstrap');
+                    assert.deepEqual(rows(), []);
+                });
+            }
             const pins = [];
             async function pin(row, name) {
                 const handle = await pinTestProcess(observer, row.pid, row.image, path.join(out, name + '.handle'),
@@ -259,8 +292,14 @@ async function lifecycle() {
             }
             try {
                 const concurrent = await withTestInputEvent(observer, async gate => {
-                    const first = observe('first', 'COMMAND.COM', gate);
-                    const [firstWorker] = await workers(1, ['first']);
+                    let first, firstWorker;
+                    const start = async () => {
+                        first = observe('first', 'COMMAND.COM', gate);
+                        [firstWorker] = await workers(1, ['first']);
+                    };
+                    if (fault === 'worker' || fault === 'broker')
+                        await withPeer('WOW32.DLL', fault === 'broker', start);
+                    else await start();
                     const initial = rows();
                     const firstLauncher = findPackageProcess(initial, binary, 'run16.exe');
                     const firstFrontend = findPackageProcess(initial, binary, 'ntcon.exe');

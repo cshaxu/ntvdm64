@@ -59,7 +59,8 @@ worker_original_sources(debugger_sources "${NTVDM_REPO}/src/mvdm-host/dbg/source
 foreach(name IN LISTS debugger_sources)
   get_filename_component(stem "${name}" NAME_WE)
   set(object "obj/mvdm-debugger/${stem}.obj")
-  worker_unit("${object}" "${NTVDM_REPO}/src/mvdm-host/dbg/${name}" "${profile_1}")
+  worker_unit("${object}" "${NTVDM_REPO}/src/mvdm-host/dbg/${name}"
+    "${profile_1} /FI\"${NTVDM_REPO}/src/compat/include/mvdm_package_load.h\"")
   list(APPEND debugger_objects "${object}")
 endforeach()
 worker_unit("obj/adapter-softpc/mvdm_vm_binding.obj" "${NTVDM_REPO}/src/compat/mvdm_vm_binding.c" "${profile_22}")

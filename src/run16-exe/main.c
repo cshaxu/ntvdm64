@@ -9,6 +9,7 @@
 #include <vdmapi.h>
 #include "compat/include/base_client.h"
 #include "common/base_srv/base_rpc_client.h"
+#include "common/base_srv/scope.h"
 #include "frontend_scope.h"
 #include "launch_options.h"
 #include "image_classification.h"
@@ -150,6 +151,8 @@ static DWORD connect_broker(void)
         if (!spawned)
         {
             initial_connect_error=error;
+            error=broker_package_check_image(broker);
+            if (error) goto done;
             if (CreateProcessW(broker, NULL, NULL, NULL, FALSE, CREATE_NO_WINDOW,
                 NULL, NULL, &startup, &child))
             {

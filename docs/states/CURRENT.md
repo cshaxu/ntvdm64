@@ -2,34 +2,39 @@
 
 ## Current Work
 
-**Active: M0 T510 S13** - Isolated first DOS boot.
+**Active: M0 T510 S14** - VM and device services.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S13, Ordinary, main. |
+| Identifier Mode | M0 T510 S14, Ordinary, main. |
 | Admission And Approval | Owner approved after S12. |
 | Original Owner Request | Joint B+C1 rebuild from zero. |
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [plan](../etc/operations/t510-reduction.md). |
-| Objective | Run DOS twice with clean exit. |
-| Non-goals | No deployment, wire or C2 edits. |
+| Objective | Recover file, registry, V86 and device behavior. |
+| Non-goals | No rebuild deployment, wire or C2 edits. |
 | Reference Baseline | [S12](../etc/evidence/t510-s12.md) e3da99b1f, B+C1 55707. |
 | Files And ABI Surface | Isolated B+C1 with real D/F. |
 | Applicable Rules | Native first, XP ABI, no outer growth. |
-| Verification | Both CPUs, imports, binding, output and receipts. |
-| Expected Markers | Exit code, clean reuse. |
+| Verification | Paths, shadow writes, REDIR, media, V86 and guest variants. |
+| Expected Markers | Correct data, errors and cleanup. |
 | Asset Needs | SDK, XP guest, short paths. |
 | Reporting Requirements | All lines, mirror deltas and gaps. |
 | Stop Conditions | No stubs or fallback. Keep 275 GiB free. |
-| Exit Criteria | Exclusive and shared DOS cleanup. |
+| Exit Criteria | Guest contracts on both CPUs. |
 | Similar-Issue Sweep | Delay loads, ownership, cancellation. |
+
+## S13 Closure Record
+
+[DOS](../etc/evidence/t510-s13.md) both CPUs. Production
+t510s13b passed 47 gates after retry. Isolated B+C1 11264 lines.
 
 ## S12 Closure Record
 
 [Production and research](../etc/evidence/t510-s12.md) closed separately.
 Large t510s12c passed 93 units and 46 gates. C1 169/733, C2 2723/7173.
-Guest boot pending.
+
 
 ## S11 Closure Record
 
@@ -39,7 +44,7 @@ C1 169/733, C2 2723/7173.
 ## S10 Closure Record
 
 [Review](../etc/evidence/t510-s10.md) completed. Large t510s9b passed.
-The global build residual gate remains open for T closure.
+Build residual gate open.
 
 ## S9 Closure Record
 
