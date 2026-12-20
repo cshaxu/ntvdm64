@@ -46,7 +46,7 @@ export function fixturePlan(wants, guestCommand) {
     if (wants('wow-guest-controls')) x86.push('guest-api');
     if (wants('guest-audio', 'guest-lfn', 'modern-edit-return', 'ntvdmd-live',
         'wow-ole-descriptors', 'wow-native-launch', 'keyb-tsr-exit')) x64.push('logon-environment');
-    if (wants('guest-audio', ...['31', '95'].flatMap(v => ['desktop-audio', 'audio', 'wav', 'midi']
+    if (wants('guest-audio', 'win95-startup-audio', 'win98-startup-audio', 'winme-startup-audio', ...['31', '95'].flatMap(v => ['desktop-audio', 'audio', 'wav', 'midi']
         .map(kind => 'win' + v + '-' + kind)))) x64.push('audio-output-observer');
     if (wants('mixed-batch-hooks')) {
         x86.push('mixed-batch-cui');

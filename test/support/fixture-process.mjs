@@ -151,6 +151,7 @@ export async function prepareBuildEnvironments(architectures) {
 
 // A consumer may reuse only the matching files from this delivery's completed build.
 const shared = new Map([
+    ['x64/guest-tree-copy', ['../build-tools/guest-tree-copy.exe']],
     ['x64/logon-environment', ['logon-environment.exe']],
     ['x64/audio-output-observer', ['audio-output-observer.exe']],
     ['x86/guest-api', ['guest-probes/api/CTLPROBE.EXE']],

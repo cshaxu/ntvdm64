@@ -434,3 +434,14 @@ For installed Win95 launch configuration, run `node test/integration/tools/setup
 Use `test/integration/observation/verify-wow-task-lifecycle.mjs` with Node and a fresh `--build-root` to run a named native WOW lifecycle case. The `verify-wow-selected-fixtures.mjs` runner selects the Alias, Subclass, Create, Bitmap, Lock, Input, Class and Cleanup groups. These fixtures verify native and CCPU contracts. Real guest acceptance runs through the integration suite.
 
 Use `node test/integration/observation/build-wow-diagnostic.mjs --kind all --output-root build/wow-diagnostics` to build all WOW diagnostic providers against the current cached WOW32. Use an individual kind to select one provider. The command records distinct diagnostic and normal DLL hashes.
+
+### Win9x startup audio
+
+Full runs win95-startup-audio, win98-startup-audio and winme-startup-audio
+serially on fresh private copies of O:/W95C, O:/W98C and O:/WMEC.
+Each expects the C:/WINDOWS installation and its original enabled startup WAV.
+The worker loopback records first-channel RMS every 10 ms. Compare the
+audible span within 120 ms of the source WAV and require a 20-segment cosine
+similarity of at least 0.95. Reject any interior bin below 5 percent of
+both neighboring 100 ms medians. This measures gross interruptions and
+truncation, with no claim of sample accuracy or normal guest shutdown.

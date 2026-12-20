@@ -37,6 +37,10 @@ The owner approved S3 P15 for a one-line graphics cadence change subject
 to local Win95 and Me evidence. Charge the C2 increase without reduction
 credit. Preserve the CPU, timer, mode-change delay and input path.
 
+The owner authorized S3 P16 to correct WinMM refill and completion in
+the Sound Blaster host mirror, including startup continuity in Full.
+This is a correctness exception with no reduction credit.
+
 ## Owner-approved order
 
 The [S1 audit](../etc/evidence/t510-s1.md) is closed. The x87 exception

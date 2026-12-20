@@ -59,7 +59,7 @@ HANDLE          DspWavePlayed;
 
 UINT            WaveOutDevice;          // device identifier for open and close devices
 HWAVEOUT        HWaveOut = NULL;        // the current open wave output device
-PCMWAVEFORMAT   WaveFormat = { { WAVE_FORMAT_PCM, 1, 0, 0, 1}, 8};
+PCMWAVEFORMAT   WaveFormat = { { WAVE_FORMAT_PCM, 1, 0, 0, sizeof(SHORT)}, 16};
 DWORD           TimeConstant = 0xA6;    // one byte format
 DWORD           SBBlockSize = 0x7ff;    // Block size set by apps, always size of transfer-1
 
@@ -142,7 +142,8 @@ DSP_MODE DspMode;
 
 static IU8 DspTransferBuffer[65536];
 static IU32 DspTransferSize, DspTransferQueued;
-static ULONG queuedHeaders, oldestHeader;
+static ULONG queuedHeaders, oldestHeader, queuedBytes;
+static BOOL awaitHeader;
 static MMRESULT DspTransferStatus;
 static IBOOL DspSpeakerEnabled = TRUE;
 
@@ -357,7 +358,7 @@ Return Value:
     //
 
     DspBuffer = (UCHAR *) VirtualAlloc(NULL,
-                                       BlockSize,
+                                       BlockSize * sizeof(SHORT),
                                        MEM_RESERVE | MEM_COMMIT,
                                        PAGE_READWRITE);
     if (DspBuffer == NULL) {
@@ -401,12 +402,12 @@ Return Value:
 
     pDataInit = DspBuffer;
     for (i = 0; i < DspBufferTotalBursts; i++) {
-        WaveHdrs[i].dwBufferLength = BurstSize;
+        WaveHdrs[i].dwBufferLength = BurstSize * sizeof(SHORT);
         WaveHdrs[i].lpData =  pDataInit;
         WaveHdrs[i].dwFlags = 0;        // Must be zero to call PrepareHeader
         WaveHdrs[i].dwLoops = 0;
         WaveHdrs[i].dwUser  = 0;
-        pDataInit = (BYTE *) ((ULONG)pDataInit + BurstSize);
+        pDataInit += BurstSize * sizeof(SHORT);
     }
 
     DspBufferSize = BlockSize;
@@ -557,7 +558,10 @@ static void DspCancelTransfer(void)
 static MMRESULT ClearWave(void)
 {
     MMRESULT rc = HWaveOut ? ResetProc(HWaveOut) : MMSYSERR_NOERROR;
-    if (!rc) queuedHeaders = 0;
+    if (!rc) {
+        queuedHeaders = queuedBytes = 0;
+        awaitHeader = FALSE;
+    }
     return rc;
 }
 
@@ -617,6 +621,8 @@ void DspServiceTransfer(void)
     if (DspTransferStatus || bDspPaused) return;
     /* Several WOM_DONE events may share one CPU wake. */
     while (queuedHeaders && (WaveHdrs[oldestHeader].dwFlags & WHDR_DONE)) {
+        awaitHeader = FALSE;
+        queuedBytes -= WaveHdrs[oldestHeader].dwBufferLength;
         oldestHeader = (oldestHeader + 1) % DspBufferTotalBursts;
         --queuedHeaders;
     }
@@ -624,27 +630,39 @@ void DspServiceTransfer(void)
     gain = DspVoiceGain();
     while (DspTransferQueued < DspTransferSize && queuedHeaders < DspBufferTotalBursts) {
         ULONG i, count = DspTransferSize - DspTransferQueued;
-        UCHAR *data;
+        SHORT *data;
         DspNextRead = (DspNextRead + 1) % DspBufferTotalBursts;
         if (!queuedHeaders) oldestHeader = DspNextRead;
-        data = (UCHAR *)WaveHdrs[DspNextRead].lpData;
+        data = (SHORT *)WaveHdrs[DspNextRead].lpData;
         if (count > BurstSize) count = BurstSize;
-        /* Leave one burst playing during the auto-init IRQ and EOI. */
+        /* Split a short auto block so its first return can wake the CPU. */
         if (DspMode == Auto && DspTransferSize <= BurstSize && !DspTransferQueued)
             count = (count + 1) / 2;
+        /* Guest counts are U8 samples. Preserve fractional mixer gain at the sink. */
         for (i = 0; i < count; ++i)
-            data[i] = (UCHAR)(128 + ((int)DspTransferBuffer[DspTransferQueued+i] - 128)
-                              * (int)gain / 65535);
-        if (!WriteBurst(count)) {
+            data[i] = (SHORT)(((int)DspTransferBuffer[DspTransferQueued+i] - 128)
+                              * 256 * (int)gain / 65535);
+        if (!WriteBurst(count * sizeof(SHORT))) {
             DspTransferStatus = MMSYSERR_ERROR;
             return;
         }
         ++queuedHeaders;
+        queuedBytes += count * sizeof(SHORT);
         DspTransferQueued += count;
         bWriteBurstStarted = TRUE;
     }
-    if (queuedHeaders && !(DspMode == Auto && !bExitAuto &&
-                           queuedHeaders == 1 && DspTransferSize > 1)) return;
+    if (DspTransferQueued != DspTransferSize) return;
+    if (queuedHeaders) {
+        /* Reserve three 80 ms intervals for late guest EOI and service.
+         * Single and final blocks must drain. */
+        ULONG lead = WaveFormat.wf.nAvgBytesPerSec * 240 / 1000;
+        if (DspMode != Auto || bExitAuto) return;
+        if (DspTransferSize <= BurstSize)
+            lead = (DspTransferSize / 2) * sizeof(SHORT);
+        /* One refill IRQ per return cycle. EOI alone cannot rearm it. */
+        if (awaitHeader || queuedBytes > lead) return;
+        awaitHeader = TRUE;
+    }
     if (DspMode == Single) bHighSpeedMode = FALSE;
     if (DspMode == Auto && bExitAuto) ExitAutoMode();
     DmaInfo.count = (IU16)(StartingDmaCount - DspTransferSize);
@@ -673,10 +691,6 @@ static void StartDspTransfer(DSP_MODE mode)
     if (status != MMSYSERR_NOERROR) {
         StopDspTransfer(TRUE);
         DspTransferStatus = status;
-        return;
-    }
-    if (bDspPaused && DspMode == Auto && RestartProc(HWaveOut)) {
-        StopDspTransfer(TRUE);
         return;
     }
     bDspActive = TRUE;
@@ -1608,7 +1622,9 @@ Return Value:
 {
     ULONG position;
 
-    if (HWaveOut && queuedHeaders && !DspTransferStatus) DspTransferStatus = PauseProc(HWaveOut);
+    /* Halt auto DMA, but play out data already accepted from the guest. */
+    if (DspMode != Auto && HWaveOut && queuedHeaders && !DspTransferStatus)
+        DspTransferStatus = PauseProc(HWaveOut);
     bDspPaused = TRUE;
 
     if (DspMode == Single && SbAnswerDMAPosition) {
@@ -1647,7 +1663,7 @@ Return Value:
 --*/
 
 {
-    if (HWaveOut && bDspPaused && !DspTransferStatus)
+    if (DspMode != Auto && HWaveOut && bDspPaused && !DspTransferStatus)
         DspTransferStatus = RestartProc(HWaveOut);
     bDspPaused = FALSE;
     DspServiceTransfer();
@@ -1901,7 +1917,7 @@ Return Value:
 
     format = WaveFormat;
     format.wf.nSamplesPerSec = sampleRate;
-    format.wf.nAvgBytesPerSec = sampleRate;
+    format.wf.nAvgBytesPerSec = sampleRate * sizeof(SHORT);
 
     return (MMSYSERR_NOERROR == OpenProc(NULL, (UINT)WaveOutDevice,
                                          (LPWAVEFORMATEX) &format,
@@ -1979,7 +1995,7 @@ Return Value:
             if (sampleRate != WaveFormat.wf.nSamplesPerSec) {
                 dprintf2(("Setting %d samples per second", sampleRate));
                 WaveFormat.wf.nSamplesPerSec = sampleRate;
-                WaveFormat.wf.nAvgBytesPerSec = sampleRate;
+                WaveFormat.wf.nAvgBytesPerSec = sampleRate * sizeof(SHORT);
                 TimeConstant = 0xFFFF;
                 return (TRUE);
             }
@@ -2556,7 +2572,7 @@ Return Value:
     dprintf3(("Prepare Headers"));
 
     for (i = 0; i < DspBufferTotalBursts; i++) {
-        WaveHdrs[i].dwBufferLength = BurstSize;
+        WaveHdrs[i].dwBufferLength = BurstSize * sizeof(SHORT);
         PrepareHeaderProc(HWaveOut, &WaveHdrs[i], sizeof(WAVEHDR));
     }
 }

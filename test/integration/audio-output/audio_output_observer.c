@@ -109,6 +109,46 @@ static double sample(const BYTE *p, WORD bits, BOOL floating)
     return 0;
 }
 
+/* Same process-only loopback as the tone witness. Keep a 10 ms RMS
+ * envelope, never the samples. End after one second of trailing quiet. */
+static HRESULT startup_levels(IAudioCaptureClient *capture, WAVEFORMATEX *format, BOOL floating)
+{
+    ULONGLONG end=GetTickCount64()+160000;
+    UINT32 frames, packet, n=0, quiet=0;
+    DWORD flags;
+    BYTE *data;
+    double energy=0;
+    BOOL active=FALSE;
+    while(GetTickCount64()<end) {
+        HRESULT hr=IAudioCaptureClient_GetNextPacketSize(capture,&packet);
+        if(FAILED(hr)) return hr;
+        if(!packet) { Sleep(4); continue; }
+        hr=IAudioCaptureClient_GetBuffer(capture,&data,&frames,&flags,NULL,NULL);
+        if(FAILED(hr)) return hr;
+        if(active && (flags&AUDCLNT_BUFFERFLAGS_DATA_DISCONTINUITY)) {
+            IAudioCaptureClient_ReleaseBuffer(capture,frames);
+            return E_FAIL;
+        }
+        for(UINT32 i=0;i<frames;i++) {
+            double value=(flags&AUDCLNT_BUFFERFLAGS_SILENT)?0:
+                sample(data+i*format->nBlockAlign,format->wBitsPerSample,floating);
+            energy+=value*value;
+            if(++n==format->nSamplesPerSec/100) {
+                double rms=sqrt(energy/n);
+                printf("rms %.8f\n",rms);
+                if(rms>0.0005) { active=TRUE; quiet=0; }
+                else if(active) ++quiet;
+                n=0;
+                energy=0;
+            }
+        }
+        hr=IAudioCaptureClient_ReleaseBuffer(capture,frames);
+        if(FAILED(hr)) return hr;
+        if(quiet>=100) return S_OK;
+    }
+    return HRESULT_FROM_WIN32(ERROR_TIMEOUT);
+}
+
 int wmain(int argc, wchar_t **argv)
 {
     IMMDeviceEnumerator *enumerator=NULL;
@@ -134,8 +174,9 @@ int wmain(int argc, wchar_t **argv)
     int result=1;
     DWORD pid;
     BOOL control;
-    if(argc!=3) return 2;
-    control=!wcscmp(argv[2],L"--midi-control");
+    BOOL startup=argc==4 && !wcscmp(argv[3],L"--startup");
+    if(argc!=3 && !startup) return 2;
+    control=!startup && !wcscmp(argv[2],L"--midi-control");
     if(control) pid=GetCurrentProcessId();
     else {
         wchar_t *end;
@@ -190,6 +231,11 @@ int wmain(int argc, wchar_t **argv)
     fprintf(ready,"ready rate=%lu channels=%u bits=%u\n",
             format->nSamplesPerSec,format->nChannels,format->wBitsPerSample);
     fclose(ready); ready=NULL;
+    if(startup) {
+        hr=startup_levels(capture,format,floating);
+        result=FAILED(hr);
+        goto done;
+    }
     /* Optional native control uses the same messages as midi_tones.asm. It
      * calibrates the observer/synth contract, never substitutes for guest MCI. */
     if(control) {

@@ -317,3 +317,11 @@ blocked and streaming tests. Require an improvement in distinct observed
 outline positions per second in both systems and orders. Do not apply
 the SoftPC latency or FPS estimates to this project. Recheck the mirror
 charge against XP and require C2 Large before closing the exception.
+
+### S3 P16 WinMM startup continuity
+
+Use the old package as a negative control. Separate guest transfer
+completion from WinMM header return. Compare worker playback against
+the original startup WAV on private Win95, Win98 and Me installations.
+Require physical DMA tests, envelope controls, all layers and Full.
+Keep the backend, IRQ ownership and guest byte counts unchanged.

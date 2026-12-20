@@ -151,6 +151,10 @@ async function prepareDelivery() {
             if (receipt) inputs[arch + '/' + target] = receipt;
         }
     }));
+    if (wants('win95-startup-audio', 'win98-startup-audio', 'winme-startup-audio')) {
+        const copy = await buildFixture(['x64', 'guest-tree-copy'], {stdout: report('prepare-guest-tree-copy.txt')});
+        inputs['x64/guest-tree-copy'] = fixtureReceipt('x64', 'guest-tree-copy', copy);
+    }
     writeJson(report('fixtures.json'), inputs);
     runner.fixtures = JSON.stringify(inputs);
     if (controls.length) await buildTest('x86', 'win101-control-fixtures', worker);
@@ -680,6 +684,14 @@ try {
         // Relocation reads immutable install files and uses only its own output.
         await join([runRelocation(setupGate), checkedLanes(),
             rpc.then(() => join([runSetupGates(setupGate, group, runtime), controls()]))]);
+        // Keep startup playback off the other audio and compiler lanes.
+        for (const [version, root] of [['95', path.dirname(Win95InstallRoot)],
+            ['98', path.dirname(defaultGuestInstallRoots['98'])], ['me', 'O:/WMEC']]) {
+            const name = 'win' + version + '-startup-audio';
+            await setupGate(name, () => node(integration + 'verify-startup-audio.mjs', [
+                ...sourceArgs, '--install-root', root, '--output-root', report(name)
+            ], {timeout: 480000}));
+        }
         assert.deepEqual(verifiedPackageManifest(runtime), controlInputs, 'Parallel control stage changed');
         assert.deepEqual(verifyPackage(sourceRuntime), manifest, 'Published runtime changed');
         schedule.verify(timings);

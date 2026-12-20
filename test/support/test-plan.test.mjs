@@ -6,6 +6,18 @@ import { passedGates } from '../../tools/audit/retry-gates.mjs';
 import { checkReplay, planCases } from './unit/case-plan.mjs';
 import { ctestPlan, reconcileCTest } from './unit/ctest-plan.mjs';
 
+import {compareStartup, verifyStartup} from '../integration/audio-output/startup-levels.mjs';
+
+test('startup gate accepts gain, rejects gaps, early cutoff, silence and a different contour', () => {
+    const track = Array.from({length: 400}, (_, i) => i < 200 ? 0.4 : 0.03);
+    const check = bins => verifyStartup(compareStartup(track, bins));
+    check([0, ...track.map(v => v / 4), 0]);
+    assert.throws(() => check(track.with(45, 0)), /dropouts/);
+    assert.throws(() => check(track.slice(0, -15)), /duration/);
+    assert.throws(() => check(track.toReversed()), /envelope/);
+    assert.throws(() => check([0]), /No startup/);
+});
+
 const manifest = JSON.parse(fs.readFileSync(new URL('../environment-requirements.json', import.meta.url)));
 const plan = (only, suite = 'Full', skip = false, library = true) =>
     gatePlan(manifest, suite, only, skip, library);
@@ -13,7 +25,8 @@ const pass = Gate => ({ Gate, Status: 'passed', Passed: true });
 
 test('delivery default, subsets and explicit alternatives share one gate vocabulary', () => {
     const all = plan().planned;
-    assert.equal(all.size, 44);
+    assert.equal(all.size, 47);
+    for (const v of ['95', '98', 'me']) assert(all.has('win' + v + '-startup-audio'));
     assert(all.has('win95-desktop-audio') && !all.has('win95-audio'));
     assert.deepEqual([...plan('console-17,Win95-Audio').planned], ['Console-17', 'win95-audio', 'unit-tests']);
     assert.deepEqual([...plan('RPC', 'Control').planned], ['rpc', 'unit-tests']);

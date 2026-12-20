@@ -33,7 +33,7 @@ static MMRESULT WINAPI observe_wave_volume(HWAVEOUT device, DWORD volume)
     return MMSYSERR_NOERROR;
 }
 static DMA_ADAPT dma;
-static BYTE output[65536];
+static SHORT output[65536];
 extern void SbGetDMAPosition(void);
 extern ULONG DspNumberDmaQueries;
 extern BOOL bExitDMAThread;
@@ -79,7 +79,8 @@ static WaveCallback done;
 static MMRESULT WINAPI wave_open(LPHWAVEOUT out,UINT id,LPCWAVEFORMATEX format,
                                  DWORD callback,DWORD arg,DWORD flags)
 {
-    if (!format->nSamplesPerSec || format->wBitsPerSample != 8 ||
+    if (!format->nSamplesPerSec || format->wBitsPerSample != 16 || format->nBlockAlign != sizeof(SHORT) ||
+        format->nAvgBytesPerSec != format->nSamplesPerSec * sizeof(SHORT) ||
         format->nChannels != 1) return WAVERR_BADFORMAT;
     if (flags == WAVE_FORMAT_QUERY) return MMSYSERR_NOERROR;
     if (opened || !callback || flags != CALLBACK_FUNCTION) return MMSYSERR_ERROR;
@@ -92,7 +93,7 @@ static MMRESULT WINAPI wave_open(LPHWAVEOUT out,UINT id,LPCWAVEFORMATEX format,
 }
 static MMRESULT WINAPI wave_prepare(HWAVEOUT device, LPWAVEHDR h, UINT size)
 {
-    if (h->dwBufferLength != 512) overflow=1;
+    if (h->dwBufferLength != 512 * sizeof(SHORT)) overflow=1;
     if (fail_prepare) { fail_prepare=0; return MMSYSERR_ERROR; }
     h->dwFlags |= WHDR_PREPARED;
     return MMSYSERR_NOERROR;
@@ -106,7 +107,9 @@ static MMRESULT WINAPI wave_unprepare(HWAVEOUT device, LPWAVEHDR h, UINT size)
 static MMRESULT WINAPI wave_write(HWAVEOUT device, LPWAVEHDR h, UINT size)
 {
     if (!opened || !(h->dwFlags & WHDR_PREPARED) || (h->dwFlags & WHDR_INQUEUE)
-        || pending >= 24 || written+h->dwBufferLength > sizeof(output)) {
+        || pending >= 24 || h->dwBufferLength % sizeof(SHORT) ||
+        h->dwBufferLength > 512 * sizeof(SHORT) ||
+        written+h->dwBufferLength / sizeof(SHORT) > 65536) {
         overflow=1;
         return MMSYSERR_ERROR;
     }
@@ -114,7 +117,7 @@ static MMRESULT WINAPI wave_write(HWAVEOUT device, LPWAVEHDR h, UINT size)
     h->dwFlags = WHDR_PREPARED | WHDR_INQUEUE;
     queue[pending++] = h;
     memcpy(output+written,h->lpData,h->dwBufferLength);
-    written += h->dwBufferLength;
+    written += h->dwBufferLength / sizeof(SHORT);
     return MMSYSERR_NOERROR;
 }
 static void release_header(void)
@@ -214,8 +217,8 @@ static void complete(void)
     if (!hold) while (pending) release_header();
     host_sigio_event();
 }
-static BYTE scaled(BYTE value)
-{ return (BYTE)(128 + ((int)value-128)*(int)DspVoiceGain()/65535); }
+static SHORT scaled(BYTE value)
+{ return (SHORT)(((int)value-128)*256*(int)DspVoiceGain()/65535); }
 static void start(WORD address,int reverse)
 {
     pDcp->current_address[1][0]=(BYTE)address;
@@ -302,7 +305,7 @@ int main(void)
             for(i=0;i<37;i++){sas_PW8(0x80000|address,(BYTE)(i+1));address=(WORD)(address+(reverse?-1:1));}
             memset(output,0xcc,sizeof(output));start(starts[k],reverse);
             if(pg && *c_GetLinAdd(0x80000|starts[k])!=0xee)return 3;
-            if(written!=37 || output[37]!=0xcc || !pending || interrupts!=prior)return 4;
+            if(written!=37 || output[37]!=(SHORT)0xcccc || !pending || interrupts!=prior)return 4;
             for(i=0;i<37;i++)if(output[i]!=scaled((BYTE)(i+1)))return 5;
             complete();
             if(interrupts!=prior+1 || pending || SbAnswerDMAPosition || bWriteBurstStarted)return 6;
@@ -332,7 +335,7 @@ int main(void)
     if(pending || opened || eoi)return 9;
     DspWrite(0xd3);
     start(0x4000,0);
-    if (DspVoiceGain() || output[0]!=128) return 40;
+    if (DspVoiceGain() || output[0]!=0) return 40;
     DspWrite(0xd1);
     complete();
     start(0x4000,0);complete();
@@ -466,6 +469,54 @@ int main(void)
             if(!opened || !pending || overflow)return 36;
             complete();
         }
+    }
+    /* Three unequal headers per DMA block. The first IRQ must allow
+       refill before any callback. EOI cannot rearm without a return. */
+    {
+        unsigned prior=interrupts;
+        StopDspTransfer(TRUE);
+        MixerSetMasterVolume(14);MixerSetVoiceVolume(6);
+        pDcp->current_count[1][0]=0xff;pDcp->current_count[1][1]=0x3f;
+        pDcp->current_address[1][0]=0;pDcp->current_address[1][1]=0x40;
+        pDcp->mode[1].all=0;
+        sas_PW8(0x84000,129);
+        DspWrite(0x40);DspWrite(0xd3);
+        DspWrite(0x48);DspWrite(0x5f);DspWrite(5);DspWrite(0x1c);
+        if(!eoi || pending!=3 || written!=1376 || interrupts!=prior+1)return 115;
+        if(output[0]<=0 || output[0]>=256 || output[0]!=scaled(129))return 116;
+        eoi(eoi_irq,1);
+        if(pending!=6 || written!=2752 || interrupts!=prior+1)return 117;
+        host_sigio_event();
+        if(interrupts!=prior+1)return 118;
+        release_header();host_sigio_event();host_sigio_event();
+        if(interrupts!=prior+2 || pending!=5)return 119;
+        eoi(eoi_irq,1);host_sigio_event();
+        if(pending!=8 || written!=4128 || interrupts!=prior+2)return 120;
+        release_header();host_sigio_event();
+        if(interrupts!=prior+3 || pending!=7)return 121;
+        DspWrite(0xda);eoi(eoi_irq,1);
+        if(!eoi || written!=5504 || interrupts!=prior+3)return 122;
+        complete();
+        if(eoi || pending || interrupts!=prior+4)return 123;
+
+        /* One 3072-frame block at 11 kHz exceeds the time budget. */
+        StopDspTransfer(TRUE);
+        DspWrite(0x40);DspWrite(0xa6);
+        DspWrite(0x48);DspWrite(0xff);DspWrite(11);DspWrite(0x1c);
+        if(pending!=6 || interrupts!=prior+4)return 124;
+        release_header();host_sigio_event();
+        if(pending!=5 || interrupts!=prior+5)return 125;
+
+        /* Halt DMA after EOI. Already submitted audio must keep playing,
+           but the returns cannot signal another IRQ until continue. */
+        eoi(eoi_irq,1);
+        if(pending!=11 || interrupts!=prior+5)return 126;
+        DspWrite(0xd0);
+        if(paused || pending!=11)return 127;
+        complete();
+        if(pending || interrupts!=prior+5)return 128;
+        DspWrite(0xd4);host_sigio_event();
+        if(interrupts!=prior+6 || pending)return 129;
     }
     /* One EOI owner per IRQ, including repeat and cancellation. */
     StopDspTransfer(TRUE);

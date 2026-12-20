@@ -6,11 +6,15 @@
 
 ## T510 S3 Closure Record
 
+[WinMM DMA continuity](../etc/evidence/t510-s3.md#s3-p16-winmm-dma-continuity)
+P16 adds six C2 points and 28 lines. Dual release, all layers, 909 units,
+Full 46/47 plus unchanged Me retry. Two further 98 and two Me starts
+passed. Initial Me tail delay remains unexplained. S4 remains unadmitted.
+
 [One-tick display cadence](../etc/evidence/t510-s3.md#s3-p15-display-cadence)
 P15 adds one C2 point, two lines, with no reduction credit. C2 Large
-548 units and 43 gates including same-package retry. Owner-reported
-startup audio discontinuities reproduced on both settings and remain
-open separately. S4 remains unadmitted.
+548 units and 43 gates including same-package retry. Startup audio on
+both cadence settings led to the P16 correction above.
 
 [Final orchestration](../etc/evidence/t510-s3.md#s3-p11-to-p14-final-orchestration).
 All-layer Large t510s3close passed 908 units and 44/44 gates on the
