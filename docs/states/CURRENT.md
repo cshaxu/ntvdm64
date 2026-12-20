@@ -2,28 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T510 S15** - WOW execution.
+**Active: M0 T510 S16** - Contract closure.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S15, Ordinary, main. |
-| Admission And Approval | Owner authorized automatic entry after S14. |
+| Identifier Mode | M0 T510 S16, Ordinary, main. |
+| Admission And Approval | Owner authorized continuous execution of the remaining stages. |
 | Original Owner Request | Joint B+C1 rebuild from zero. |
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [plan](../etc/operations/t510-reduction.md). |
-| Objective | Run real Win16 applications with XP USER16 and native USER/GDI. |
+| Objective | Close remaining application and failure contracts and prove dependency closure. |
 | Non-goals | No rebuild deployment, wire or C2 edits. |
 | Reference Baseline | [S12](../etc/evidence/t510-s12.md) e3da99b1f, B+C1 55707. |
-| Files And ABI Surface | Isolated B+C1 with real D/F. |
+| Files And ABI Surface | Isolated B+C1 from S15 with real C2 and outer consumers. |
 | Applicable Rules | Native first, XP ABI, no outer growth. |
-| Verification | Startup, callbacks, controls, resources, DDE, menus, aliases and task switching. |
-| Expected Markers | Actual window state, event handling and cleanup. |
+| Verification | Exercise remaining success, error and lifetime cases. Audit maps, inputs and loaded modules. |
+| Expected Markers | Original guest results, matching receipts, negative cases and clean retirement. |
 | Asset Needs | SDK, XP guest, short paths. |
 | Reporting Requirements | All lines, mirror deltas and gaps. |
 | Stop Conditions | No stubs or fallback. Keep 275 GiB free. |
-| Exit Criteria | Real WOW execution and measured contracts on both CPUs. |
-| Similar-Issue Sweep | Reentry, destruction, waiters and callback lifetime. |
+| Exit Criteria | Account for all required contracts on both CPUs and prove no legacy fallback. |
+| Similar-Issue Sweep | Reentry, resource limits, pending sends, cancellation and shutdown. |
+
+## S15 Closure Record
+
+[Win16](../etc/evidence/t510-s15.md) ran WINMINE, SOL and WRITE,
+callbacks, external peers and DDE on isolated candidates. The final
+12001 lines include all binding costs. Production remains unchanged.
 
 ## S14 Closure Record
 
