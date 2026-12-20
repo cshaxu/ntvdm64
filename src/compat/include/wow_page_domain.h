@@ -1,15 +1,11 @@
 #ifndef COMMON_WOW_PAGE_DOMAIN_H
 #define COMMON_WOW_PAGE_DOMAIN_H
 
-#include "compat/include/wow_window_graph.h"
-
 /* Call-local XP WW values; no pointer or independent object ownership. */
 typedef struct mvdm_softpc_wow_window_words_view {
     unsigned long state, state2, exstyle, style, module;
     unsigned short module16, fnid;
 } mvdm_softpc_wow_window_words_view;
-
-
 
 int __cdecl mvdm_softpc_wow_page_domain_active(void);
 
@@ -31,27 +27,11 @@ void __cdecl mvdm_debug_task_retire(unsigned long thread_id, int rollback);
 
 int __cdecl mvdm_softpc_wow_page_domain_client_desktop_ready(void);
 
-
-/* Publish/retire one worker-owned original-layout WND projection. `window`
- * is a host-only HWND identity used solely to sample public geometry before
- * the call returns; the guest record contains only client/server linear
- * addresses and fixed-width original fields. This does not associate, hook
- * or own the native HWND. The caller owns projection lifetime: managed
- * associations retire at their destruction boundary; sampled unowned views
- * may be withdrawn without destroying the native window. */
-/* Managed publication is per WND, independent of class provenance. An
- * existing observation may be adopted only for the same full native identity;
- * zero class_server preserves its CLS, as native-window subclassing requires.
- * Keep its WND backing/links; supplied creator WOW words replace observation
- * values. NULL words retain existing words (or zero for a new view).
- * Duplicate management is an error. Observation retirement cannot remove a
- * managed WND even when its class remains an observed native-class view. */
-int __cdecl mvdm_softpc_wow_page_domain_publish_handle(unsigned short index,
-    unsigned short uniqueness, unsigned char type, unsigned char flags,
-    unsigned long window, unsigned long class_server,
+/* One host generation per full HWND. Observation never takes cleanup
+ * ownership. Publishing adopts the same generation for a managed HWND. */
+int __cdecl mvdm_softpc_wow_page_domain_refresh_window(unsigned long window);
+int __cdecl mvdm_softpc_wow_page_domain_publish_handle(unsigned long window,
     const mvdm_softpc_wow_window_words_view *words);
-/* Roll back only a managed adoption that retained its observed native CLS.
- * Caller supplies its pinned exact generation; observation/words remain live. */
 int __cdecl mvdm_softpc_wow_page_domain_cancel_native_adoption(unsigned long,
     unsigned long);
 /* Non-NULL retained_backing transfers the unpublished allocation to the
@@ -65,25 +45,7 @@ int __cdecl mvdm_softpc_wow_page_domain_retire_handle(unsigned short index,
  * until its final release; it is not a native pointer or another handle ID. */
 unsigned long __cdecl mvdm_softpc_wow_page_domain_borrow_window(unsigned long window);
 unsigned long __cdecl mvdm_softpc_wow_page_domain_window_handle(unsigned short index);
-/* Copy HANDLEENTRY's type/flags/uniqueness DWORD, not phead/pOwner. This is
- * the shared query domain, including observations, not task-cleanup ownership. */
-int __cdecl mvdm_softpc_wow_page_domain_handle_metadata(unsigned short index,
-    unsigned long *metadata);
-
 int __cdecl mvdm_softpc_wow_page_domain_release_window(unsigned long backing);
-/* Scope teardown only: consume the pin now, defer physical release until the
- * caller drains collect_retired_windows before its next callout. Caller starts
- * collection_needed at zero; a last retired pin sets it to one. No flag is
- * cleared here and failed release leaves it unchanged. Ordinary release above
- * retains immediate reclamation; this creates no persistent deferred queue. */
-int __cdecl mvdm_softpc_wow_page_domain_release_window_deferred(unsigned long,
-    int *collection_needed);
-
-/* Valid release consumes its reference even if physical decommit fails.
- * The existing domain list then owns pending reclamation; caller must not
- * retry the consumed reference. Collection reports outstanding free failures. */
-int __cdecl mvdm_softpc_wow_page_domain_collect_retired_windows(void);
-
 int __cdecl mvdm_softpc_wow_page_domain_release_retained_window(unsigned long backing);
 /* ADAPTER-WOW-069: one host-only storage owner per existing WND generation.
  * Success transfers storage to the generation; failure transfers nothing.
@@ -111,41 +73,6 @@ int __cdecl mvdm_softpc_wow_page_domain_read_window_identity(unsigned long backi
 int __cdecl mvdm_softpc_wow_page_domain_read_window_words_view(unsigned long backing,
     mvdm_softpc_wow_window_words_view *view);
 
-
-int __cdecl mvdm_softpc_wow_page_domain_collect_observed_classes(void);
-
-
-int __cdecl mvdm_softpc_wow_page_domain_copy_window_view(
-    unsigned long capacity, mvdm_softpc_wow_window_observation *rows,
-    unsigned long *count);
-/* Update existing generations only. Rows are ordered by increasing handle
- * slot; duplicate slots are rejected. The execution owner excludes readers
- * throughout validation and commit. No native sampling, relationship update,
- * class change, new identity, or withdrawal occurs here. Callers determine the
- * affected objects and capture their fields before this boundary. */
-typedef struct mvdm_softpc_wow_window_field_update {
-    unsigned long window;
-    long window_rect[4], client_rect[4];
-    unsigned long style, exstyle, control_id, module;
-} mvdm_softpc_wow_window_field_update;
-int __cdecl mvdm_softpc_wow_page_domain_update_window_fields(
-    unsigned long count, const mvdm_softpc_wow_window_field_update *rows);
-/* Caller supplies one structurally consistent observation view, including
- * every affected record, with guest entry excluded. This is not an atomic
- * native desktop snapshot. Resolve full identities before changing guest memory.
- * NULL links are explicit; an unknown identity is never silently omitted.
- * This copies relationships, not native tree policy. In particular parent
- * and child links need not be symmetric during original window creation. */
-int __cdecl mvdm_softpc_wow_page_domain_project_window_graph(
-    unsigned long count, const mvdm_softpc_wow_window_observation *rows);
-/* Atomically update fields and links of existing full identities. Omitted
- * observations remain published. Every target resolves to a staged or retained
- * exact identity; new/replaced identities require complete acquisition. */
-int __cdecl mvdm_softpc_wow_page_domain_update_window_observations(
-    unsigned long count, const mvdm_softpc_wow_window_observation *rows);
-
-
-
 int __cdecl mvdm_softpc_wow_page_domain_callback_window(unsigned long window,
     unsigned long saved[2]);
 int __cdecl mvdm_softpc_wow_page_domain_restore_callback(const unsigned long saved[2]);
@@ -154,23 +81,5 @@ int __cdecl mvdm_softpc_wow_page_domain_restore_callback(const unsigned long sav
  * failure leaves output untouched. Caller owns the active execution domain. */
 int __cdecl mvdm_softpc_wow_page_domain_borrow_callback_window(
     unsigned long window, unsigned long *backing);
-/* A selected original CLS is represented in the same worker client/server
- * address space. The returned value is its server-form address; zero means
- * publication did not occur. Fields are fixed-width original values; the
- * counted ANSI name includes its NUL and is copied synchronously. Its host
- * pointer is never retained or published to guest memory. */
-unsigned long __cdecl mvdm_softpc_wow_page_domain_publish_named_class(
-    unsigned short atom, unsigned short fnid, unsigned long flags, unsigned long wow0,
-    unsigned long wow1, unsigned long task, unsigned long style,
-    unsigned long procedure, unsigned long window_extra,
-    unsigned long module, const char *class_name, unsigned long name_bytes);
-/* Reject a CLS still referenced by a published WND. Owners of unpublished
- * retained WND borrows must also retain the class until their final release;
- * this carrier does not replace the existing native class-reference owner. */
-int __cdecl mvdm_softpc_wow_page_domain_retire_class(unsigned long server);
-/* Native registration has ended: transfer copied storage to the existing
- * collector. Published WND associations still reject release; retired
- * borrowers keep the bytes until their final release. No new WND may use it. */
-int __cdecl mvdm_softpc_wow_page_domain_release_class(unsigned long server);
 
 #endif

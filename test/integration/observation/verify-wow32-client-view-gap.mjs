@@ -43,12 +43,11 @@ export function verifyClientView(root) {
     const read = file => fs.readFileSync(path.join(root, file), 'utf8');
     const requirements = {
         [domainFile]: [
-            '#define MVDM_SOFTPC_HANDLE_ENTRY_BYTES 16u', '#define MVDM_SOFTPC_HANDLE_ENTRY_COUNT 0x10000u',
-            'MVDM_SOFTPC_TEB_DESKTOP_INFO 0x5cu', 'MVDM_SOFTPC_TEB_CLIENT_DELTA 0x60u',
-            'static int page_domain_create_desktop_root(void)',
+            'MVDM_SOFTPC_TEB_SELF 0x18u', 'MVDM_SOFTPC_TEB_EXPECTED_WINDOWS_VERSION 0x50u',
             'int mvdm_softpc_wow_page_domain_client_desktop_ready(void)',
             'int mvdm_softpc_wow_page_domain_set_expected_windows_version',
-            'ULONG guest_windows[MVDM_SOFTPC_HANDLE_ENTRY_COUNT];'
+            'window_record *slots[65536];', 'p->token = MAKELONG(slot, ++domain.sequence)',
+            'mvdm_softpc_wow_page_domain_borrow_window', 'mvdm_softpc_wow_page_domain_release_window'
         ],
         'src/mvdm-guest/wow16/user/init.c': ['NotifyWow(NW_FINALUSERINIT, (LPBYTE)&UserInit16)'],
         'src/mvdm-host/wow32/wuman.c': ['case NW_FINALUSERINIT:', 'pfinit16->lpDWPBits'],
@@ -63,6 +62,8 @@ export function verifyClientView(root) {
         const source = read(file);
         for (const marker of markers) assert(source.includes(marker), file + ' missing ' + marker);
     }
+    assert.doesNotMatch(read(domainFile), /MVDM_SOFTPC_HANDLE_ENTRY_BYTES|guest_windows\[|page_domain_create_desktop_root/,
+        'XP USER uses thunks and host identities, not copied NT4 window records');
     const sources = fs.readdirSync(path.join(root, 'src'), { recursive: true, withFileTypes: true })
         .filter(entry => entry.isFile() && entry.name.toLowerCase().endsWith('.c'))
         .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));

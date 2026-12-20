@@ -30,10 +30,9 @@ character conversion ABI from OPENNT-HOST-105.
 The worker RTL adapter owns its surrogate process and thread state. Its PEB
 keeps the lock used by OEMUNI. No environment snapshot lives here.
 
-WOW copied-window graph validation lives in `wow_window_graph.c` with its
-relation type in `include/wow_window_graph.h`. It owns only structural checks
-and temporary traversal storage. Its caller retains guest publication,
-CCPU admission and transaction lifetime; no CPU/session callback enters B.
+USER32 owns the live window tree. The page domain retains exact HWND
+generations across callbacks. The installed USER16 thunks need no guest
+WND or CLS copy. See [the profile evidence](../../docs/etc/evidence/t510-s11.md).
 
 WOW runtime binding and locks live in `wow_user_runtime.c` and
 `include/wow_user_runtime.h`. The carrier stores opaque owner identities,
@@ -259,7 +258,7 @@ rectangle helper and the private brush and caption providers.
 GWL_WOWWORDS through the WOW binding and delegates other negative reads
 to USER32. [Default message conversion](wow_private_user_compat.c) fills
 the Win16 USER bitmap from two immutable lists registered by the DLL.
-The borrowed guest window graph remains independent of native drawing.
+Host window borrows remain independent of native drawing.
 
 ## Registry compatibility ownership (T483 S12)
 

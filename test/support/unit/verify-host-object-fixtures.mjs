@@ -827,14 +827,11 @@ Object.assign(profiles, {
             one('wow-shared-clock-test', [/WOW_SHARED_CLOCK_PASS checks=[1-9]\d*/], {
                 source: 'test/compat/wow_shared_clock_test.c'
             }),
-            one('wow-window-graph-test', [/WOW_WINDOW_GRAPH checks=[1-9]\d* errors=0/], {
-                source: 'test/compat/wow_window_graph_test.c'
-            }),
             one('base-dispatch-test', ['PASS eight same-thread BASE callbacks'], {
                 source: 'test/compat/base_dispatch_test.c'
             })
         ],
-        after: ['src/compat/wow_shared_clock.c', 'src/compat/wow_window_graph.c', 'src/compat/base_dispatch.c']
+        after: ['src/compat/wow_shared_clock.c', 'src/compat/base_dispatch.c']
     },
     'softpc-firmware-resource-fixture': {
         unitComponent: 'compat', arches: ['x86', 'x64'],

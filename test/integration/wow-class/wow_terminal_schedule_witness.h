@@ -116,9 +116,6 @@ static void verify_terminal_schedule(wow_user_runtime_thread *main_binding)
     unsigned before=borrow_errors;
     unsigned ownership_before=borrow_errors;
     BOOL graph_ok;
-    mvdm_softpc_wow_window_observation *snapshot = NULL;
-    ULONG snapshot_count = 0, copied_count = 0, snapshot_index;
-    BOOL root_found = FALSE;
 #ifdef WOW_CALLBACK_GRAPH_OVERLAP
 #ifndef WOW_HOOK_GRAPH_OVERLAP
     wow_task_callback_scope callback;
@@ -169,7 +166,7 @@ static void verify_terminal_schedule(wow_user_runtime_thread *main_binding)
     BORROW_CHECK(t.words && main_binding->thread &&
         wow_window_words_publish_owner(t.window,t.words,main_binding->thread));
     BORROW_CHECK(!main_binding->exclusive_held && wow_user_runtime_enter(main_binding));
-    BORROW_CHECK(wow_user_window_refresh_graph(NULL));
+    BORROW_CHECK(wow_user_window_refresh_payload(NULL,NULL,0));
     BORROW_CHECK(mvdm_softpc_wow_page_domain_window_handle(LOWORD(t.window)) == (ULONG)(ULONG_PTR)t.window);
     terminal_schedule_active=&t;
     worker=CreateThread(NULL,0,terminal_schedule_worker,&t,0,NULL);
@@ -178,11 +175,6 @@ static void verify_terminal_schedule(wow_user_runtime_thread *main_binding)
     BORROW_CHECK(wait==WAIT_OBJECT_0);
     BORROW_CHECK(main_binding->exclusive_held && t.runtime->owner_thread_id==GetCurrentThreadId());
     BORROW_CHECK(t.first_phase==1 && t.mutation_unheld==0);
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &snapshot_count));
-    BORROW_CHECK(snapshot_count > 0);
-    if (snapshot_count)
-        snapshot = HeapAlloc(GetProcessHeap(), 0, snapshot_count * sizeof(*snapshot));
-    BORROW_CHECK(snapshot != NULL);
     /* In the ordinary path release the resource thread before refreshing;
      * the hook path keeps its gate until callback admission to avoid blocking
      * that admission on the resource thread's test-only pause. */
@@ -190,24 +182,13 @@ static void verify_terminal_schedule(wow_user_runtime_thread *main_binding)
     BORROW_CHECK(SetEvent(t.release));
     BORROW_CHECK(WaitForSingleObject(t.attempting,10000)==WAIT_OBJECT_0);
 #endif
-    if (snapshot) {
-        copied_count = snapshot_count;
-        BOOL copied = mvdm_softpc_wow_page_domain_copy_window_view(
-            snapshot_count, snapshot, &copied_count);
-        BORROW_CHECK(copied && copied_count == snapshot_count);
-        if (copied && copied_count <= snapshot_count)
-            for (snapshot_index = 0; snapshot_index < copied_count; ++snapshot_index)
-                if (snapshot[snapshot_index].links.window == (ULONG)(ULONG_PTR)t.window)
-                    root_found = TRUE;
-        HeapFree(GetProcessHeap(), 0, snapshot);
-    }
-    BORROW_CHECK(root_found);
-    BORROW_CHECK(wow_user_window_refresh_graph(NULL));
+    BORROW_CHECK(mvdm_softpc_wow_page_domain_window_handle(LOWORD(t.window)) == (ULONG)t.window);
+    BORROW_CHECK(wow_user_window_refresh_payload(NULL,NULL,0));
     BORROW_CHECK(main_binding->exclusive_held && t.mutation_held==0 &&
         t.mutation_unheld==0 &&
         mvdm_softpc_wow_page_domain_window_handle(LOWORD(t.window)) ==
             (ULONG)(ULONG_PTR)t.window);
-    fprintf(stderr,"WOW_TERMINAL_GRAPH_BEFORE_RETIRE errors=%u root_live=1 no_mutation=1 count_copy=1\n",
+    fprintf(stderr,"WOW_TERMINAL_GRAPH_BEFORE_RETIRE errors=%u root_live=1 no_mutation=1\n",
         borrow_errors-before);
     BORROW_CHECK(wow_user_runtime_leave(main_binding));
 #ifdef WOW_CALLBACK_GRAPH_OVERLAP
@@ -267,7 +248,7 @@ static void verify_terminal_schedule(wow_user_runtime_thread *main_binding)
             BOOL caught=FALSE;
             if (held) BORROW_CHECK(wow_user_runtime_enter(main_binding));
             InterlockedExchange(&t.graph_raise,1);
-            __try { (void)wow_user_window_refresh_graph(NULL); }
+            __try { (void)wow_user_window_refresh_payload(NULL,NULL,0); }
             __except(GetExceptionCode()==0xe0473111u ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught=TRUE; }
             BORROW_CHECK(caught && main_binding->exclusive_held==(BOOL)held);
             if (held) BORROW_CHECK(wow_user_runtime_leave(main_binding));
@@ -287,7 +268,7 @@ static void verify_terminal_schedule(wow_user_runtime_thread *main_binding)
     BORROW_CHECK(mvdm_softpc_wow_page_domain_window_handle(LOWORD(t.window)) == 0);
 #endif
     BORROW_CHECK(wow_user_runtime_enter(main_binding));
-    BORROW_CHECK(wow_user_window_refresh_graph(NULL));
+    BORROW_CHECK(wow_user_window_refresh_payload(NULL,NULL,0));
     BORROW_CHECK(wow_user_runtime_leave(main_binding));
     BORROW_CHECK(t.mutation_held==2 && t.mutation_unheld==0);
     fprintf(stderr,"WOW_TERMINAL_SCHEDULE errors=%u first_phase=%ld held=%u unheld=%u retired=%u resource_thread=1\n",

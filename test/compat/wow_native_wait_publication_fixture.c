@@ -38,8 +38,6 @@ static BOOL service(unsigned stage)
 }
 static BOOL publish_call_windows(const wow_user_native_call *call)
 { (void)call; return service(1); }
-static BOOL wow_user_window_refresh_graph(HWND window)
-{ (void)window; return service(2); }
 static BOOL wow_menu_client_retire_destroyed(model_ppi *owner)
 { CHECK(owner == &fixture_ppi); return service(3); }
 static __declspec(noreturn) void wow_user_native_call_failed(
@@ -76,7 +74,7 @@ int main(void)
     CHECK(GetLastError() == 0x447093ffu);
     reset(TRUE, TRUE);
     publish_scheduled_return(&fixture_binding);
-    CHECK(seen == 12u && calls == 2 && !fixture_task.wait_publication_pending);
+    CHECK(seen == 8u && calls == 1 && !fixture_task.wait_publication_pending);
     CHECK(!fixture_task.menu_terminal_pending);
     CHECK(GetLastError() == 0x447093ffu);
     after = calls;
@@ -86,20 +84,20 @@ int main(void)
     CHECK(publish_guest_return(&fixture_binding, &call));
     CHECK(seen == 10u && calls == 2 && !fixture_task.wait_publication_pending);
     CHECK(!fixture_task.menu_terminal_pending);
-    for (stage = 2; stage <= 3; ++stage) {
+    for (stage = 1; stage <= 3; stage += 2) {
         reset(TRUE, TRUE); fail_stage = stage;
-        CHECK(!publish_guest_return(&fixture_binding, NULL));
+        CHECK(!publish_guest_return(&fixture_binding, stage == 1 ? &call : NULL));
         CHECK(fixture_task.wait_publication_pending && fixture_task.menu_terminal_pending);
         CHECK(GetLastError() == 0x44709300u + stage);
         reset(TRUE, TRUE); throw_stage = stage; caught = FALSE;
-        __try { (void)publish_guest_return(&fixture_binding, NULL); }
+        __try { (void)publish_guest_return(&fixture_binding, stage == 1 ? &call : NULL); }
         __except(GetExceptionCode() == 0xe0447393u ?
                 EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
             caught = TRUE;
         }
         CHECK(caught && fixture_task.wait_publication_pending && fixture_task.menu_terminal_pending && !fatal_calls);
     }
-    reset(TRUE, TRUE); fail_stage = 2; caught = FALSE;
+    reset(TRUE, TRUE); fail_stage = 3; caught = FALSE;
     __try { publish_scheduled_return(&fixture_binding); }
     __except(GetExceptionCode() == 0xe0447394u ?
             EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {

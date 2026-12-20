@@ -99,23 +99,6 @@ const profiles = {
         cases: [{ image: 'module-alias', name: 'run', copyAs: 'fixture.exe',
             marker: /^WOW_MODULE_ALIAS_BOUNDS_AND_LIFETIME_OK\r\n$/ }]
     },
-    'wow-capture-contracts': {
-        component: 'compat', testKind: 'host-integration',
-        evidence: true, inOutput: true, timeout: 30000,
-        frozenInputs: ['src/compat/wow_user_object_bindings.c', 'src/compat/wow_window_capture.c',
-            observation + 'wow_native_capture_reacquire_fixture.c', observation + 'wow_native_chain_capture_fixture.c'],
-        generatedInputs: ['chain_exact_body.h', 'capture_exact_body.h'],
-        cases: [
-            { image: 'wow-capture-chain', name: 'chain', markers: [
-                ...[0, 1, 2].map(edge => new RegExp('^edge=' + edge +
-                    ' same-pid=1 valid-native-interleave=1 mixed-rejected=1 error=13 live-accepted=1\\r?$', 'm')),
-                /NATIVE_CHAIN_CONTROL errors=0 production-cause-proven=0/
-            ] },
-            { image: 'wow-capture-reacquire', name: 'reacquire',
-                marker: /CAPTURE_REACQUIRE cases=15 errors=0 production-cause-proven=0/ }
-        ],
-        note: 'Native capture controls on an isolated desktop.'
-    },
     'wow-callback-abort-ccpu': {
         testKind: 'host-integration',
         worker: true, evidence: true, inOutput: true, timeout: 180000,
@@ -219,15 +202,6 @@ const profiles = {
                 marker: /PASS selected CallBack16/,
                 counts: [[/ORIGINAL_CALLBACK_FRAME phase=/g, 4], [/CALLBACK_ABORT_OK name=/g, 11]] }
         ]
-    },
-    'wow-capture-required-root': {
-        component: 'compat', testKind: 'unit',
-        evidence: true, inOutput: true, timeout: 30000,
-        frozenInputs: ['src/compat/wow_user_object_bindings.c', 'src/compat/wow_window_capture.c',
-            'test/compat/wow_required_root_capture_fixture.c'],
-        generatedInputs: ['required_root_capture_body.h'],
-        cases: [{ image: 'wow-capture-required-root', name: 'body', copyAs: 'unit.exe', requireX86: true,
-            marker: /REQUIRED_ROOT_CAPTURE errors=0 / }]
     },
     'wow-reverse-construction': {
         component: 'mvdm-host', testKind: 'unit',
@@ -335,13 +309,6 @@ const profiles = {
             .map(suffix => observation + 'wow_callback_cost_' + suffix),
         cases: [{ image: 'wow-callback-cost-unit', name: 'fixture', copyAs: 'fixture.exe', args: ['--control'],
             marker: /CALLBACK_COST_UNIT errors=0 nested=1 exact_result_error=1 rejection=1 exception=1 untracked=1 readonly=1 overflow=1 negative_states=9 negative_identities=3 handles=([0-9]+)\/\1 phase_tls=1/ }]
-    },
-    'wow-page-cost-unit': {
-        testKind: 'diagnostic-control',
-        evidence: true, inOutput: true, timeout: 15000,
-        frozenInputs: ['fixture.c', 'data.h', 'probe.h', 'instrument.h'].map(suffix => observation + 'wow_page_cost_' + suffix),
-        cases: [{ image: 'wow-page-cost-unit', name: 'fixture', copyAs: 'ntvdm.exe', args: ['--control'],
-            marker: /PASS nested inclusive counters, LastError, real read-only snapshot and five rejected diagnostic identities\/states/ }]
     },
     'wow-accelerator': {
         component: 'mvdm-host', testKind: 'unit',
@@ -590,14 +557,6 @@ const profiles = {
             ...['wsock32.dll', 'ws2_32.dll'].map(file => path.join(process.env.SystemRoot || 'C:/Windows', 'SysWOW64', file))],
         evidence: true, timeout: 20000
     },
-    'wow-owned-read': {
-        component: 'compat', testKind: 'unit',
-        cases: [{ image: 'wow-owned-read', name: 'body', copyAs: 'unit.exe', args: ['--fast'], requireX86: true,
-            marker: /OWNED_VIEW_READ errors=0 selected=fast /i }],
-        frozenInputs: ['src/compat/mvdm_softpc_wow_page_domain.c', 'test/compat/wow_owned_view_read_fixture.c'],
-        generatedInputs: ['owned_view_read_body.h'],
-        evidence: true, inOutput: true, timeout: 30000
-    },
     'wow-file-cache': {
         component: 'mvdm-host', testKind: 'unit',
         cache: 'msvc-x86-release/wow32',
@@ -610,16 +569,14 @@ const profiles = {
     'wow-return-unwind': {
         component: 'compat', testKind: 'unit',
         cases: [
-            { image: 'wow-unwind-class_copy', name: 'ClassCopy', copyAs: 'class-copy.exe',
-                requireX86: true, marker: /CLASS_COPY_BODY_UNWIND errors=0 / },
             { image: 'wow-unwind-native_wait_publication', name: 'NativeWaitPublication',
                 copyAs: 'native-wait-publication.exe', requireX86: true,
                 marker: /NATIVE_WAIT_PUBLICATION_BODY errors=0 / }
         ],
         frozenInputs: ['src/compat/mvdm_softpc_wow_page_domain.c', 'src/compat/wow_user_task_lifecycle.c',
-            'test/compat/wow_class_copy_unwind_fixture.c', 'test/compat/wow_native_wait_publication_fixture.c',
+            'test/compat/wow_native_wait_publication_fixture.c',
             'tools/build/fixtures/wow-return-unwind.cmake'],
-        generatedInputs: ['class_copy_body.h', 'native_wait_publication_body.h'],
+        generatedInputs: ['native_wait_publication_body.h'],
         note: 'Exact source-body controls with lower-service stand-ins.',
         evidence: true, inOutput: true, timeout: 30000
     },

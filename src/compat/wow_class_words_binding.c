@@ -8,7 +8,6 @@
 #include "wow_standard_class_bindings.h"
 #include "wow_edit_entry_bindings.h"
 #include "wow_dialog_state_bindings.h"
-#include "compat/include/wow_page_domain.h"
 
 #include <stdio.h>
 
@@ -126,37 +125,6 @@ wow_class_lookup_entry *WINAPI wow_class_words_entry(wow_class_words_binding *bi
     return binding ? &binding->entry : NULL;
 }
 
-BOOL WINAPI wow_class_words_publish_guest(wow_class_lookup_entry *entry,
-    const WNDCLASSEXA *native_class)
-{
-    wow_class_words_binding *binding = (wow_class_words_binding *)entry;
-    ANSI_STRING name = {0};
-    DWORD procedure;
-    if (!entry || !native_class || !entry->atomClassName) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    if (entry->guest_server) {
-        SetLastError(ERROR_ALREADY_EXISTS); return FALSE;
-    }
-    /* Preserve original InternalRegisterClassEx's captured-name conversion.
-     * Native callback/CPD identities are not guest addresses. USER16's class
-     * procedure queries use the retained host thunks, not this sparse field. */
-    procedure = (DWORD)entry->lpfnWndProc;
-    if (!binding->procedure_is_guest)
-        procedure = 0;
-    if (RtlUnicodeStringToAnsiString(&name, &binding->name, TRUE) < 0) {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE;
-    }
-    entry->guest_server = mvdm_softpc_wow_page_domain_publish_named_class(
-        entry->atomClassName, entry->fnid, entry->flags,
-        entry->adwWOW[0], entry->adwWOW[1], entry->hTaskWow,
-        native_class->style, procedure, (DWORD)native_class->cbWndExtra,
-        0u, name.Buffer, (ULONG)name.Length + 1u);
-    RtlFreeAnsiString(&name);
-    if (!entry->guest_server) SetLastError(ERROR_INVALID_STATE);
-    return entry->guest_server != 0;
-}
-
 BOOL WINAPI wow_class_words_native_registration(wow_class_words_binding *binding)
 {
     return binding && binding->native_registration_borrowed;
@@ -268,10 +236,6 @@ BOOL WINAPI wow_class_words_forget_native(wow_class_lookup_context *context)
             link = &entry->next;
             continue;
         }
-        if (entry->guest_server && mvdm_softpc_wow_page_domain_active() &&
-                !mvdm_softpc_wow_page_domain_retire_class(entry->guest_server))
-            return FALSE;
-        entry->guest_server = 0;
         /* The worker owns this metadata, not USER's standard registration.
          * Public UnregisterClass remains exclusively in explicit removal. */
         detach(link);
@@ -484,30 +448,6 @@ BOOL WINAPI wow_class_words_destroy_native(wow_class_lookup_entry **link,
     }
     if (!UnregisterClassA(MAKEINTATOM(binding->entry.atomClassName), module)) return FALSE;
     error = GetLastError();
-    if (binding->entry.guest_server &&
-            !mvdm_softpc_wow_page_domain_release_class(binding->entry.guest_server)) {
-        /* Default-off evidence at the failed release, not a retry or waiver. */
-        char path[MAX_PATH], line[192];
-        DWORD path_length = GetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH",
-            path, sizeof(path));
-        if (path_length != 0 && path_length < sizeof(path)) {
-            DWORD written;
-            HANDLE file = CreateFileA(path, FILE_APPEND_DATA,
-                FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, 0, NULL);
-            if (file != INVALID_HANDLE_VALUE) {
-                int bytes = sprintf_s(line, sizeof(line),
-                    "%lu ClassRetirement atom=%04X server=%08lX live=%lu refs=%ld native-unregistered=1\r\n",
-                    GetCurrentProcessId(), binding->entry.atomClassName,
-                    binding->entry.guest_server, binding->entry.cWndReferenceCount,
-                    binding->references);
-                if (bytes > 0) (void)WriteFile(file, line, (DWORD)bytes, &written, NULL);
-                CloseHandle(file);
-            }
-        }
-        wow_user_native_call_failed("release-class-after-native-unregister",
-            ERROR_INVALID_STATE);
-    }
-    binding->entry.guest_server = 0u;
     binding->entry.lpszClientAnsiMenuName = NULL;
     binding->entry.lpszClientUnicodeMenuName = NULL;
     detach(link);

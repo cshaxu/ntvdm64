@@ -19,9 +19,6 @@ typedef struct wow_class_lookup_entry {
     LPSTR lpszClientAnsiMenuName;
     LPWSTR lpszClientUnicodeMenuName;
     DWORD adwWOW[2];
-    /* Server-form address of the worker's fixed-width original CLS
-     * projection. This is a guest numeric value, never a native CLS alias. */
-    ULONG guest_server;
 } wow_class_lookup_entry;
 
 typedef struct wow_class_lookup_context {

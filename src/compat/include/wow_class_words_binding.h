@@ -14,16 +14,10 @@ wow_class_lookup_entry *WINAPI wow_class_words_entry(wow_class_words_binding *);
 BOOL WINAPI wow_class_words_native_registration(wow_class_words_binding *);
 /* Match the actually called target under the USER lock, not its HWND class. */
 WORD WINAPI wow_class_words_match_native(wow_class_lookup_context *, WNDPROC);
-/* Project a completed owned entry once. The caller retains the class and
- * serializes its domain. Native procedures/modules stay host-local; named
- * guest CLS storage is retired with this same registration. */
-BOOL WINAPI wow_class_words_publish_guest(wow_class_lookup_entry *,
-    const WNDCLASSEXA *);
 /* Bottom native release for an already selected, locked class link. Cleanup
  * must not repeat ordinary GetClassPtr, which excludes deferred classes.
  * TRUE in the last argument means the caller has accounted for client menu
- * names before release. Native rejection preserves the link and metadata;
- * failure to release required storage after native success is terminal. */
+ * names before release. Native rejection preserves the link and metadata. */
 BOOL WINAPI wow_class_words_destroy_native(wow_class_lookup_entry **,
     HINSTANCE, BOOL);
 /* Original windows/core/ntuser/inc/user.h declaration. The captured Unicode

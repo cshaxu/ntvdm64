@@ -65,12 +65,8 @@ HWND WINAPI wow_user_window_public_handle(HWND);
  * already committed original shared-window observation.  Both require exact
  * full native identity; neither may truncate or allocate a new alias. */
 HWND WINAPI wow_user_window_public_guest_handle(HWND);
-/* Existing execution owner calls this before guest callbacks and after
- * native mutations. Includes live unlinked creation/terminal windows from
- * the managed table; does not acquire execution or native USER ownership. */
-BOOL WINAPI wow_user_window_refresh_graph(HWND);
-/* Typed callback payload identities, sampled in the same graph transaction.
- * Caller excludes insertion-order constants and non-window union members. */
+/* Sample only the receiver and typed HWND operands under the existing
+ * execution lock. Exclude insertion constants and non-window members. */
 BOOL WINAPI wow_user_window_refresh_payload(HWND, const HWND *, ULONG);
 BOOL WINAPI wow_user_window_refresh_message(HWND, UINT, WPARAM, LPARAM);
 #endif

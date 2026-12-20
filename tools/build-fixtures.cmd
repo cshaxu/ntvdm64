@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 if not "%~4"=="" exit /b 2
-if not "%~2"=="guest-remote" if not "%~2"=="win31-profile" if not "%~2"=="wow-startup-failure" if not "%~2"=="wow-shell-exception" if not "%~2"=="wow-common-return" if not "%~2"=="win101-control-fixtures" if not "%~2"=="ccpu-header-selection" if not "%~2"=="wow-message-transaction" if not "%~2"=="wow-attach-failure" if not "%~2"=="wow-missing-init" if not "%~2"=="wow-callback-abort" if not "%~2"=="media-owner" if not "%~2"=="command-redirection" if not "%~2"=="crt-contracts" if not "%~2"=="crt-missing" if not "%~2"=="crt-duplicate" if not "%~2"=="wow-page-cost" if not "%~2"=="serial-discovery" if not "%~2"=="win16-message" if not "%~2"=="win16-message-guest" if not "%~2"=="win16-print" if not "%~2"=="win16-ole-peer" if not "%~2"=="wow-callback-cost" if not "%~2"=="wow-graph-cost" if not "%~3"=="" exit /b 2
+if not "%~2"=="guest-remote" if not "%~2"=="win31-profile" if not "%~2"=="wow-startup-failure" if not "%~2"=="wow-shell-exception" if not "%~2"=="wow-common-return" if not "%~2"=="win101-control-fixtures" if not "%~2"=="ccpu-header-selection" if not "%~2"=="wow-message-transaction" if not "%~2"=="wow-attach-failure" if not "%~2"=="wow-missing-init" if not "%~2"=="wow-callback-abort" if not "%~2"=="media-owner" if not "%~2"=="command-redirection" if not "%~2"=="crt-contracts" if not "%~2"=="crt-missing" if not "%~2"=="crt-duplicate" if not "%~2"=="serial-discovery" if not "%~2"=="win16-message" if not "%~2"=="win16-message-guest" if not "%~2"=="win16-print" if not "%~2"=="win16-ole-peer" if not "%~2"=="wow-callback-cost" if not "%~3"=="" exit /b 2
 set "SERIAL_OPTION="
 set "REMOTE_OPTION=-DNTVDM_REMOTE_ENUM_STATUS=0"
 if "%~2"=="win31-profile" if "%~3"=="" exit /b 2
@@ -112,12 +112,6 @@ if "%TARGET%"=="wow-print-provider" set "SELECTED=1"
 if "%TARGET%"=="wow-print-provider" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-parameter-map" set "SELECTED=1"
 if "%TARGET%"=="wow-parameter-map" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="wow-owned-read" set "SELECTED=1"
-if "%TARGET%"=="wow-owned-read" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="wow-capture-required-root" set "SELECTED=1"
-if "%TARGET%"=="wow-capture-required-root" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="wow-capture-contracts" set "SELECTED=1"
-if "%TARGET%"=="wow-capture-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-message-construction" set "SELECTED=1"
 if "%TARGET%"=="wow-message-construction" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-dde" set "SELECTED=1"
@@ -202,10 +196,6 @@ rem W31CHECK and W31DOS are NASM flat binaries, independent of the host tool arc
 for %%I in (win95-guest-only interrupt-observer guest-api guest-profiles guest-forcedos guest-memory-transition guest-remote) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 for %%I in (wow-sol-gameplay wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (wow-sol-gameplay wow-sol-options wow-write-lifecycle) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="wow-page-cost-unit" set "SELECTED=1"
-if "%TARGET%"=="wow-page-cost-unit" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="wow-page-cost" set "SELECTED=1"
-if "%TARGET%"=="wow-page-cost" if not "%~1"=="x86" exit /b 2
 for %%I in (wow-multi-dialog wow-observer-probes) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (wow-multi-dialog wow-observer-probes) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="ccpu-alu-oracle" set "SELECTED=1"
@@ -253,8 +243,8 @@ if "%TARGET%"=="wow-edit-contracts" set "SELECTED=1"
 if "%TARGET%"=="wow-edit-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-clipboard-probes" set "SELECTED=1"
 if "%TARGET%"=="wow-clipboard-probes" if not "%~1"=="x86" exit /b 2
-for %%I in (wow-callback-cost wow-callback-cost-unit wow-graph-cost wow-graph-cost-unit) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (wow-callback-cost wow-callback-cost-unit wow-graph-cost wow-graph-cost-unit) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+for %%I in (wow-callback-cost wow-callback-cost-unit) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (wow-callback-cost wow-callback-cost-unit) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 for %%I in (win16-shell-probes win16-ole-peer) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (win16-shell-probes win16-ole-peer) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="win16-print" set "SELECTED=1"
@@ -412,7 +402,6 @@ if "%TARGET%"=="wow-module-alias" goto wowcallback
 if "%TARGET%"=="wow-dispatch-exception" goto wowcallback
 if "%TARGET%"=="wow-bitmap" goto wowcallback
 if "%TARGET%"=="wow-callback-cost" goto wowcallback
-if "%TARGET%"=="wow-graph-cost" goto wowcallback
 for %%I in (wow-callback-abort wow-attach-failure wow-missing-init wow-message-transaction wow-window-sizing wow-startup-failure wow-shell-exception wow-common-return) do if "%TARGET%"=="%%I" goto wowcallback
 for %%I in (crt-contracts crt-missing crt-duplicate) do if "%TARGET%"=="%%I" goto wowcallback
 if "%TARGET%"=="pic-bios-contracts" goto worker
@@ -426,8 +415,6 @@ if "%TARGET%"=="frontend-library" goto worker
 if "%TARGET%"=="worker-diagnostics" goto worker
 if "%TARGET%"=="dos-identity-observer" goto worker
 if "%TARGET%"=="vm-continuation-observer" goto worker
-if "%TARGET%"=="wow-page-cost" if not "%~3"=="" goto worker_existing
-if "%TARGET%"=="wow-page-cost" goto worker
 if "%TARGET%"=="native-vt-verifier" goto vtverifier
 if "%TARGET%"=="guest-tree-copy" goto guest_tree_copy
 if "%TARGET%"=="version-negatives" goto nativediagnostics
@@ -524,7 +511,6 @@ if not exist "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32\CMakeCache.txt" (
 set "LIFECYCLE_INPUTS=wow-lifecycle-inputs"
 for %%I in (wow-lifecycle-window-procedure wow-lifecycle-window-borrow wow-lifecycle-graph-snapshot wow-lifecycle-standard-class wow-lifecycle-class-procedure wow-lifecycle-native-creation wow-lifecycle-creation-unwind wow-lifecycle-window-reclaim wow-lifecycle-menu-resource wow-lifecycle-original-modal wow-lifecycle-initial-publication wow-lifecycle-dialog-lifecycle wow-lifecycle-terminal-schedule wow-lifecycle-callback-graph wow-lifecycle-hook-graph) do if "%TARGET%"=="%%I" set "LIFECYCLE_INPUTS=wow-lifecycle-real-inputs"
 for %%I in (wow-lifecycle-dialog-lifecycle wow-lifecycle-terminal-schedule wow-lifecycle-callback-graph wow-lifecycle-hook-graph) do if "%TARGET%"=="%%I" set "LIFECYCLE_INPUTS=wow-lifecycle-dialog-inputs"
-if "%TARGET%"=="wow-lifecycle-window-reclaim" set "LIFECYCLE_INPUTS=wow-lifecycle-reclaim-inputs"
 if "%TARGET%"=="wow-lifecycle-process-retirement" set "LIFECYCLE_INPUTS=wow-lifecycle-retirement-inputs"
 if "%TARGET%"=="wow-lifecycle-init-notification" set "LIFECYCLE_INPUTS=wow-lifecycle-startup-inputs"
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\worker" --target %LIFECYCLE_INPUTS%

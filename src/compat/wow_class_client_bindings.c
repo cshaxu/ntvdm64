@@ -2,7 +2,6 @@
 #include "immutable_binding.h"
 #include "wow_window_words_binding.h"
 #include "wow_window_creation_binding.h"
-#include "compat/include/wow_page_domain.h"
 #include "wow_user_native_call.h"
 
 WORD WINAPI wow_class_client_procedure_module(DWORD procedure, BOOL guest)
@@ -160,7 +159,6 @@ typedef struct class_publication {
     wow_class_client_context *client;
     PUNICODE_STRING name;
     PCLSMENUNAME menu;
-    wow_class_lookup_entry *entry;
 } class_publication;
 
 static wow_class_lookup_entry *WINAPI publish_native(wow_class_register_context *context,
@@ -195,28 +193,7 @@ static wow_class_lookup_entry *WINAPI publish_native(wow_class_register_context 
     }
     entry->fnid = fnid;
     entry->flags = flags;
-    publication->entry = entry;
     return entry;
-}
-
-static BOOL publish_completed_class(class_publication *publication,
-    const WNDCLASSEXA *native_class)
-{
-    wow_class_lookup_entry *entry = publication->entry;
-    wow_class_lookup_context *classes = publication->client->classes;
-    /* InternalRegisterClassEx returns before the original xxxRegisterClassEx
-     * copies WC and chooses hTaskWow. Project only the completed original
-     * result, not the zero-initialized allocation returned by publish_native. */
-    if (!wow_class_words_publish_guest(entry, native_class)) {
-        wow_class_lookup_entry **link = (native_class->style & CS_GLOBALCLASS) ?
-            &classes->pclsPublicList : &classes->pclsPrivateList;
-
-        (void)wow_class_words_destroy_native(link, native_class->hInstance,
-            TRUE);
-        SetLastError(ERROR_INVALID_STATE);
-        return FALSE;
-    }
-    return TRUE;
 }
 
 /* XP NtUserGetAtomName shares USER's atom namespace with clipboard format
@@ -246,7 +223,6 @@ ATOM WINAPI wow_class_client_publish(WNDCLASSEXA *wc, PUNICODE_STRING name,
 {
     class_publication publication = {0};
     wow_class_register_context context;
-    ATOM atom;
     /* Native USER owns registration/activation-context handling. Preserve
      * the caller's non-versioned WNDCLASS name; retained lookup uses the XP
      * client's resolved name and the returned native atom. */
@@ -258,9 +234,8 @@ ATOM WINAPI wow_class_client_publish(WNDCLASSEXA *wc, PUNICODE_STRING name,
     publication.client=current; publication.name=version_name; publication.menu=menu;
     context.thread=current->thread; context.register_class=publish_native;
     context.binding=&publication;
-    atom = wow_class_client_provider_current()->register_class_ex(wc,menu,fnid,flags,words,&context);
-    if (atom && !publish_completed_class(&publication, wc)) return 0;
-    return atom;
+    return wow_class_client_provider_current()->register_class_ex(wc, menu, fnid,
+        flags, words, &context);
 }
 
 BOOL WINAPI wow_class_client_remove(PUNICODE_STRING name, HINSTANCE module,

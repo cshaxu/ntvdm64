@@ -541,11 +541,6 @@ BOOL WINAPI wow_user_task_lifecycle_init(wow_user_task_lifecycle *owner,
     /* Original InitTask initializes CLIENTINFO before acquiring execution.
      * Its handoff publishes this task's guest view; do not overwrite another
      * task's still-current TEB during preparation or a rejected init. */
-    /* Prepared native controls share their original class owner just like
-     * registered WOW classes. Publish before any admitted task can create a
-     * WND, under the existing exclusive runtime lock and active page domain.
-     * Never manufacture an observed per-window class for a managed control. */
-    if (!wow_standard_classes_publish(&owner->classes)) goto done;
     task->input_plan = wow_input_group_prepare(&owner->input);
     if (!task->input_plan) goto done;
     __try {
@@ -1058,7 +1053,7 @@ static BOOL publish_guest_return(wow_user_runtime_thread *binding,
     const wow_user_native_call *call)
 {
     wow_user_task_lifecycle_thread *task = current_task(binding->runtime->lifecycle);
-    BOOL published = (call ? publish_call_windows(call) : wow_user_window_refresh_graph(NULL)) &&
+    BOOL published = (!call || publish_call_windows(call)) &&
         collect_terminal_menus(binding, call);
     /* An ordinary native return may have already discharged a prior wait.
      * Do not clear on partial failure or unwind. This is a call-boundary
@@ -1671,20 +1666,9 @@ static BOOL destroy_terminal_windows(wow_user_task_lifecycle *owner,
         __finally { wow_window_words_release(borrow); }
         if (!destroyed) return FALSE;
     }
-    /* Terminal DestroyWindow deliberately does not publish a return view of
-     * the destroyed HWND. Reconcile surviving relationships once the whole
-     * destruction pass has finished, while the task is still bound, so a
-     * stale desktop/owner edge cannot pin its retired WND and CLS forever. */
-    if (!wow_user_window_refresh_graph(NULL)) return FALSE;
     if (!wow_user_runtime_enter(binding)) return FALSE;
     __try {
         prepared = wow_window_words_collect_retired(owner->objects);
-        /* The final native-window borrower was released after DestroyWindow's
-         * return publication. Drain its now-unreferenced observed CLS too;
-         * there may be no later callback scope on this exiting thread. */
-        if (mvdm_softpc_wow_page_domain_active() &&
-                !mvdm_softpc_wow_page_domain_collect_observed_classes())
-            prepared = FALSE;
     }
     __finally {
         if (!wow_user_runtime_leave(binding))

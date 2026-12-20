@@ -88,13 +88,11 @@ BOOL WINAPI wow_user_borrow_enter(wow_user_borrow_scope *scope)
     return TRUE;
 }
 
-static void release_binding(PVOID binding, BOOL is_class, int *collection_needed)
+static void release_binding(PVOID binding, BOOL is_class)
 {
     if (is_class == WOW_BORROW_SAMPLED) {
         wow_sampled_words *sample = binding;
-        if (collection_needed)
-            (void)mvdm_softpc_wow_page_domain_release_window_deferred(sample->backing, collection_needed);
-        else (void)mvdm_softpc_wow_page_domain_release_window(sample->backing);
+        (void)mvdm_softpc_wow_page_domain_release_window(sample->backing);
         wow_window_words_release(sample->binding);
         HeapFree(GetProcessHeap(), 0, sample);
     }
@@ -116,7 +114,6 @@ BOOL WINAPI wow_user_borrow_leave(wow_user_borrow_scope *scope)
     wow_user_borrow *p;
     wow_user_runtime_thread *runtime;
     BOOL reclaimed = TRUE;
-    int collection_needed = 0;
     DWORD error = GetLastError();
     if (!scope || current_scope != scope) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
@@ -129,26 +126,16 @@ BOOL WINAPI wow_user_borrow_leave(wow_user_borrow_scope *scope)
     current_scope = scope->previous;
     while ((p = scope->borrows) != NULL) {
         scope->borrows = p->next;
-        if (p->generation && !mvdm_softpc_wow_page_domain_release_window_deferred(p->generation, &collection_needed))
+        if (p->generation && !mvdm_softpc_wow_page_domain_release_window(p->generation))
             wow_user_native_call_failed("release-scoped-window-generation", ERROR_INVALID_STATE);
-        release_binding(p->binding, p->is_class, &collection_needed);
+        release_binding(p->binding, p->is_class);
         HeapFree(GetProcessHeap(), 0, p);
     }
     scope->previous = NULL;
     scope->classes = NULL;
-    /* Alias releases above are host-only. Drain once before the
-     * terminal collector can enter original cleanup or call native USER. */
-    if (collection_needed && !mvdm_softpc_wow_page_domain_collect_retired_windows())
-        reclaimed = FALSE;
     runtime = wow_user_runtime_current();
     if (runtime && runtime->thread && runtime->thread->ppi &&
             !wow_window_words_collect_retired(runtime->thread->ppi->objects))
-        reclaimed = FALSE;
-    /* Do not rescan or mutate native window relationships here. Drain
-     * retired WND allocations and their now-unreferenced sampled CLS after
-     * releasing this scope's aliases; the existing collector owns both. */
-    if (mvdm_softpc_wow_page_domain_active() &&
-            !mvdm_softpc_wow_page_domain_collect_observed_classes())
         reclaimed = FALSE;
     if (!reclaimed) {
         SetLastError(ERROR_INVALID_STATE);
@@ -181,20 +168,20 @@ static BOOL retain(PVOID binding, BOOL is_class)
         if (p->binding == binding && p->is_class == is_class) {
             BOOL pinned = pin_generation(p);
             DWORD error = GetLastError();
-            release_binding(binding, is_class, NULL);
+            release_binding(binding, is_class);
             SetLastError(error);
             return pinned;
         }
     }
     p = HeapAlloc(GetProcessHeap(), 0, sizeof(*p));
     if (!p) {
-        release_binding(binding, is_class, NULL);
+        release_binding(binding, is_class);
         SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE;
     }
     p->binding = binding; p->is_class = is_class; p->generation = 0;
     if (!pin_generation(p)) {
         DWORD error = GetLastError();
-        release_binding(binding, is_class, NULL);
+        release_binding(binding, is_class);
         HeapFree(GetProcessHeap(), 0, p);
         SetLastError(error); return FALSE;
     }
@@ -220,7 +207,7 @@ BOOL WINAPI wow_user_borrow_set_callback(HWND window)
     if (current_scope->callback_published) {
         SetLastError(ERROR_ALREADY_EXISTS); return FALSE;
     }
-    /* Recovered control/dialog entries have already published their graph.
+    /* Recovered control/dialog entries have already published their receiver.
      * Keep the enrolled allocation/generation through callback restoration;
      * this is an actual entry, not a search of arbitrary outer borrows. */
     if (!wow_user_borrow_enrolled_window(window)) return FALSE;
@@ -318,14 +305,14 @@ static wow_window_words_binding *retain_window_generation(HWND window, ULONG bac
         sample->backing = backing;
         sample->binding = wow_window_words_acquire_generation(sample->backing);
         if (!sample->binding) {
-            release_binding(sample, WOW_BORROW_SAMPLED, NULL); return NULL;
+            release_binding(sample, WOW_BORROW_SAMPLED); return NULL;
         }
         if (!mvdm_softpc_wow_page_domain_read_window_identity(sample->backing,
                 &process_id, &thread_id) ||
                 (wow_window_words_thread_id(sample->binding) ?
                     wow_window_words_thread_id(sample->binding) != thread_id :
                     !wow_window_words_set_observed_thread_id(sample->binding, thread_id))) {
-            release_binding(sample, WOW_BORROW_SAMPLED, NULL);
+            release_binding(sample, WOW_BORROW_SAMPLED);
             SetLastError(ERROR_INVALID_STATE); return NULL;
         }
         if (!retain(sample, WOW_BORROW_SAMPLED)) return NULL;

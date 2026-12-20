@@ -3,215 +3,65 @@
 #include <winternl.h>
 #include "wow_user_object_bindings.h"
 #include "wow_cleanup_bindings.h"
-#include <dde.h>
 #include "wow_window_dispatch_bindings.h"
-#include "wow_class_lookup_bindings.h"
 #include "compat/include/wow_user_runtime.h"
 #include "wow_task_order_bindings.h"
 #include "wow_window_words_binding.h"
 #include "compat/include/wow_page_domain.h"
 #include "compat/include/wow_window_access_provider.h"
 
-/* Original query reads shared publication, never the cleanup ownership table.
- * One copied metadata row suffices; no native pointer, table-sized copy or
- * additional handle registry is required. The original body cannot reenter. */
-typedef wow_cleanup_handle *PHE;
-static const struct { ULONG cHandleEntries; } original_handle_limits = {0x10000u};
-static __declspec(thread) PHE original_shared_entry;
-#define gpsi (&original_handle_limits)
-#define WowSharedHandleEntry(index) (original_shared_entry)
-#define HMIndexFromHandle(handle) ((DWORD)(WORD)(handle))
-#define TYPE_WINDOW (wow_cleanup_provider_current()->window_type)
-#include "compat/include/wow_full_user_handle.h"
-#undef TYPE_WINDOW
-#undef HMIndexFromHandle
-#undef WowSharedHandleEntry
-#undef gpsi
-
 DWORD WINAPI wow_user_full_handle(wow_user_object_table *table, WORD handle)
 {
-    PHE previous;
-    wow_cleanup_handle entry = {0};
-    DWORD result, metadata;
+    DWORD full;
     if (!table) { SetLastError(ERROR_INVALID_PARAMETER); return 0; }
-    if (!mvdm_softpc_wow_page_domain_handle_metadata(handle, &metadata)) {
-        SetLastError(ERROR_INVALID_STATE); return 0;
-    }
-    entry.bType = (BYTE)metadata;
-    entry.bFlags = (BYTE)(metadata >> 8);
-    entry.wUniq = HIWORD(metadata);
-    previous = original_shared_entry;
-    original_shared_entry = &entry;
-    result = GetFullUserHandle(handle);
-    original_shared_entry = previous;
-    return result;
+    full = mvdm_softpc_wow_page_domain_window_handle(handle);
+    /* GetFullUserHandle passes a dead DDE peer through unchanged. */
+    return full ? full : handle;
 }
 
-static BOOL project_graph(const HWND *, ULONG, const HWND *, ULONG);
-
-extern int __cdecl mvdm_softpc_wow_page_domain_copy_process_window_view(
-    ULONG,ULONG,mvdm_softpc_wow_window_observation*,ULONG*);
-static BOOL research_local_contains(const mvdm_softpc_wow_window_observation *rows,
-    ULONG count,HWND window)
+static BOOL observe(HWND window)
 {
-    ULONG lo=0,hi=count,mid,full=(ULONG)(ULONG_PTR)window;
-    while(lo<hi){mid=lo+(hi-lo)/2;if(LOWORD(rows[mid].links.window)<LOWORD(full))lo=mid+1;else hi=mid;}
-    return lo<count && rows[lo].links.window==full;
-}
-static BOOL research_local_unchanged(const HWND *roots,ULONG root_count,
-    HWND callback_window,const HWND *payload,ULONG payload_count)
-{
-    mvdm_softpc_wow_window_observation *rows=NULL,fresh;
-    BOOL relation_changed=FALSE;
-    ULONG count=0,capacity,i,field_count=0; mvdm_softpc_wow_window_field_update *fields=NULL;
-    DWORD saved=GetLastError();BOOL result=FALSE;
-    HWND desktop=GetDesktopWindow();
-    /* Explicit desktop access retains the general acquisition path. */
-    if(callback_window==desktop)goto done;
-    if(!mvdm_softpc_wow_page_domain_copy_process_window_view(GetCurrentProcessId(),0,NULL,&count) || !count)goto done;
-    capacity = count;
-    rows = HeapAlloc(GetProcessHeap(), 0, capacity * (sizeof(*rows) + sizeof(*fields)));
-    if (!rows) goto done;
-    fields = (mvdm_softpc_wow_window_field_update *)(rows + capacity);
-    if (!mvdm_softpc_wow_page_domain_copy_process_window_view(
-            GetCurrentProcessId(), capacity, rows, &count)) goto done;
-    /* The callback precedes the slot-ordered owner roots. Match the rest
-     * in a single pass, including the generation bits of every HWND. */
-    if (callback_window && !research_local_contains(rows, count, callback_window)) goto done;
-    {
-        ULONG at = 0;
-        for (i = callback_window ? 2u : 1u; i < root_count; ++i) {
-            while (at < count && LOWORD(rows[at].links.window) < LOWORD(roots[i])) ++at;
-            if (at == count || rows[at].links.window != (ULONG)(ULONG_PTR)roots[i]) goto done;
-            ++at;
-        }
+    if (!window) return TRUE;
+    if (wow_user_window_is_short_handle(window)) {
+        window = wow_user_window_native_handle(window);
+        if (!window) return FALSE;
     }
-    for(i=0;i<payload_count;++i) {
-        HWND window;
-        if(!payload[i])continue;
-        window=wow_user_window_native_handle(payload[i]);
-        if(!window || window==desktop || !research_local_contains(rows,count,window))goto done;
-    }
-    for(i=0;i<count;++i) {
-        if(!rows[i].descriptor.atom || !rows[i].descriptor.name_bytes)goto done;
-        if(!wow_native_window_capture((HWND)(ULONG_PTR)rows[i].links.window,&fresh))goto done;
-        /* Existing class constructor-only identity/name fields are retained
-         * by the original commit path; all mutable fields still compare. */
-        rows[i].descriptor.atom=fresh.descriptor.atom;
-        rows[i].descriptor.name_bytes=fresh.descriptor.name_bytes;
-        CopyMemory(rows[i].descriptor.name,fresh.descriptor.name,sizeof(fresh.descriptor.name));
-        if (memcmp(&rows[i].links,&fresh.links,sizeof(fresh.links))) relation_changed = TRUE;
-        if (memcmp(&rows[i].descriptor,&fresh.descriptor,sizeof(fresh.descriptor))) goto done;
-        if (rows[i].process_id!=fresh.process_id || rows[i].thread_id!=fresh.thread_id) goto done;
-        if(memcmp(&rows[i],&fresh,sizeof(fresh))) {
-            mvdm_softpc_wow_window_field_update *f=&fields[field_count++];
-            f->window=fresh.links.window;
-            CopyMemory(f->window_rect,fresh.window_rect,sizeof(f->window_rect));
-            CopyMemory(f->client_rect,fresh.client_rect,sizeof(f->client_rect));
-            f->style=fresh.style;f->exstyle=fresh.exstyle;f->control_id=fresh.control_id;
-            f->module=fresh.module;
-            rows[i]=fresh;
-        }
-    }
-    /* Field-only changes do not invalidate identity or topology. Prepare
-     * names and references before the atomic guest/host field publication. */
-    if(relation_changed) {
-        result=wow_window_words_project_relation_changes(count,rows,field_count,fields);
-    } else if(field_count) {
-        result=wow_window_words_project_field_changes(count,rows,field_count,fields);
-    } else result=wow_window_words_project_current(count,rows);
-done:
-    if(rows)HeapFree(GetProcessHeap(),0,rows);
-    SetLastError(saved);return result;
+    return mvdm_softpc_wow_page_domain_refresh_window(HandleToULong(window));
 }
 
-static BOOL refresh_graph(HWND callback_window, const HWND *payload, ULONG payload_count)
-{
-    wow_user_runtime_thread *binding;
-    wow_user_object_table *objects;
-    HWND local_roots[32], *roots = local_roots, desktop;
-    ULONG count = 0, i;
-    BOOL result;
-    DWORD error, saved = GetLastError();
-    if (payload_count && !payload) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    /* Native-only callers outside a guest page domain have no copied view.
-     * An active domain, however, must have its real process owner. */
-    if (!mvdm_softpc_wow_page_domain_active()) return TRUE;
-    binding = wow_user_runtime_current();
-    if (!binding || !binding->thread || !binding->thread->ppi ||
-            !(objects = binding->thread->ppi->objects) ||
-            objects->last_handle >= 0x10000u) {
-        SetLastError(ERROR_INVALID_STATE); return FALSE;
-    }
-    if (!wow_window_words_collect_retired(objects)) return FALSE;
-    desktop = GetDesktopWindow();
-    roots[count++] = desktop;
-    if (callback_window && callback_window != desktop)
-        roots[count++] = callback_window;
-    /* createw.c links the window after WM_NCCREATE, and unlinks it before
-     * WM_NCDESTROY. Preserve those native intermediate states rather than
-     * inventing an incoming parent edge just to make the window reachable. */
-    for (i = 1; i <= objects->last_handle; ++i) {
-        HWND window;
-        /* A retired high handle (including a menu) can leave long holes.
-         * Skip only wholly empty blocks of the existing native HWND table. */
-        HWND *slot = &objects->windows[i];
-        if (i + 7u <= objects->last_handle &&
-                !((ULONG_PTR)slot[0] | (ULONG_PTR)slot[1] | (ULONG_PTR)slot[2] | (ULONG_PTR)slot[3] |
-                  (ULONG_PTR)slot[4] | (ULONG_PTR)slot[5] | (ULONG_PTR)slot[6] | (ULONG_PTR)slot[7])) {
-            i += 7u;
-            continue;
-        }
-        window = *slot;
-        if (!window || window == desktop || window == callback_window ||
-                objects->entries[i].bType != wow_cleanup_provider_current()->window_type) continue;
-        if (count == ARRAYSIZE(local_roots)) {
-            roots = HeapAlloc(GetProcessHeap(), 0, (objects->last_handle + 3u) * sizeof(*roots));
-            if (!roots) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
-            CopyMemory(roots, local_roots, sizeof(local_roots));
-        }
-        roots[count++] = window;
-    }
-    result = research_local_unchanged(roots,count,callback_window,payload,payload_count) ||
-        project_graph(roots, count, payload, payload_count);
-    error = result ? saved : GetLastError();
-    if (roots != local_roots) HeapFree(GetProcessHeap(), 0, roots);
-    SetLastError(error);
-    return result;
-}
-
-BOOL WINAPI wow_user_window_refresh_payload(HWND callback_window, const HWND *payload,
-    ULONG count)
+BOOL WINAPI wow_user_window_refresh_payload(HWND window, const HWND *payload, ULONG count)
 {
     wow_user_runtime_thread *binding = wow_user_runtime_current();
-    BOOL held, result;
-    DWORD error;
-    /* An inactive domain has no shared graph; the existing publisher owns
-     * validation of an active domain without a bound task. */
-    if (!mvdm_softpc_wow_page_domain_active() || !binding)
-        return refresh_graph(callback_window, payload, count);
+    DWORD error, saved = GetLastError();
+    BOOL held, result = FALSE;
+    ULONG i;
+    if (count && !payload) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
+    if (!mvdm_softpc_wow_page_domain_active()) return TRUE;
+    if (!binding || !binding->thread || !binding->thread->ppi || !binding->thread->ppi->objects) {
+        SetLastError(ERROR_INVALID_STATE); return FALSE;
+    }
     held = binding->exclusive_held;
     if (!held && !wow_user_runtime_enter(binding)) return FALSE;
     __try {
-        result = refresh_graph(callback_window, payload, count);
+        result = wow_window_words_collect_retired(binding->thread->ppi->objects) && observe(window);
+        /* Typed message operands may contain pseudo handles or a dead DDE
+         * peer. Only live native identities can be returned as aliases. */
+        for (i = 0; result && i < count; ++i) {
+            HWND h = payload[i];
+            if (h == window || !h) continue;
+            /* Never admit a short alias as a new generation. */
+            if (wow_user_window_is_short_handle(h))
+                h = (HWND)(ULONG_PTR)mvdm_softpc_wow_page_domain_window_handle(LOWORD(h));
+            if (h && !observe(h) && IsWindow(h)) result = FALSE;
+        }
     } __finally {
-        error = GetLastError();
+        error = result ? saved : GetLastError();
         if (!held && !wow_user_runtime_leave(binding))
-            wow_user_native_call_failed("release-window-graph-owner", GetLastError());
+            wow_user_native_call_failed("release-window-owner", GetLastError());
         SetLastError(error);
     }
     return result;
 }
-
-BOOL WINAPI wow_user_window_refresh_graph(HWND callback_window)
-{
-    return wow_user_window_refresh_payload(callback_window, NULL, 0);
-}
-
-
-typedef mvdm_softpc_wow_window_observation window_observation;
 
 HWND WINAPI wow_user_window_native_handle(HWND window)
 {
@@ -294,7 +144,7 @@ HWND WINAPI wow_user_window_public_guest_handle(HWND window)
             !binding->thread->ppi->objects) return NULL;
     if (!window) return NULL;
     /* A public USER result can name another process's window.  The existing
-     * graph transaction is the sole shared-view publisher: refresh this typed
+     * typed observation records its current identity: refresh this typed
      * result before lookup, then accept only its precise committed generation.
      * This reuses original-style observed HWND identity, rather than either
      * fabricating an alias or truncating the host's native value. */
@@ -318,166 +168,6 @@ BOOL WINAPI wow_user_window_refresh_message(HWND window, UINT message,
     }
     return wow_user_window_refresh_payload(window, roots, count);
 }
-
-static BOOL project_graph_attempt(const HWND *roots, ULONG root_count,
-    const HWND *payload, ULONG payload_count, BOOL *capture_raced)
-{
-    window_observation *rows = NULL, *previous = NULL, captured;
-    ULONG previous_count = 0; BOOL unchanged = FALSE;
-    ULONG *index = NULL, count = 0, capacity = 0, i, used;
-    BOOL result = FALSE;
-    DWORD error, pid = GetCurrentProcessId(), saved = GetLastError();
-    if (capture_raced) *capture_raced = FALSE;
-    if (!roots || !root_count || root_count >= 0x10000u) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    for (i = 0; i < root_count; ++i) if (!roots[i]) {
-        SetLastError(ERROR_INVALID_WINDOW_HANDLE); return FALSE;
-    }
-    if (!mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count)) return FALSE;
-    capacity = count;
-    rows = HeapAlloc(GetProcessHeap(), 0, (count ? count : 1u) * sizeof(*rows));
-    index = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 0x10000u * sizeof(*index));
-    if (!rows || !index) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
-    if (!mvdm_softpc_wow_page_domain_copy_window_view(capacity, rows, &count)) goto done;
-    previous_count = count;
-    if (count) {
-        previous = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*previous));
-        if (!previous) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
-        CopyMemory(previous, rows, count * sizeof(*previous));
-    }
-    /* ADAPTER-WOW-094: these exact full identities are captured again below
-     * before any validation/publication. Do not first capture a value that
-     * will be overwritten. Reuse transaction scratch, not a retained cache. */
-    for (i = 0; i < root_count; ++i)
-        index[LOWORD(roots[i])] = (ULONG)(ULONG_PTR)roots[i];
-    for (i = used = 0; i < count; ++i) {
-        HWND window = (HWND)(ULONG_PTR)rows[i].links.window;
-        if (index[LOWORD(window)] == (ULONG)(ULONG_PTR)window) {
-            rows[used++] = rows[i];
-            continue; /* Mandatory ordered capture below must still succeed. */
-        }
-        /* ADAPTER-WOW-082: route E already permits retained external
-         * observations. This isn't another native desktop lock/freshness
-         * gate. Local state stays synchronous; explicit roots/payloads below
-         * still capture even when an external row is already represented. */
-        if (rows[i].process_id && rows[i].process_id != pid &&
-                rows[i].descriptor.atom) {
-            if (!IsWindow(window)) continue;
-        } else if (wow_native_window_capture(window, &captured)) rows[i] = captured;
-        else if (!IsWindow(window)) {
-            /* Withdraw expired observations with their incoming links. This
-             * includes local native controls without a WW cleanup owner. */
-            continue;
-        } else if (rows[i].process_id == pid) {
-            goto done; /* Live local state must not fall back to old fields. */
-        } else if (!rows[i].descriptor.atom) goto done; /* Cold desktop. */
-        rows[used] = rows[i];
-        ++used;
-    }
-    count = used;
-    /* Full-identity marks must never be consumed as observation offsets. */
-    ZeroMemory(index, 0x10000u * sizeof(*index));
-    for (i = 0; i < count; ++i)
-        index[LOWORD(rows[i].links.window)] = i + 1u;
-    for (i = 0; i < root_count; ++i) {
-        if (!wow_native_window_capture(roots[i], &captured) ||
-                !wow_native_window_observation_put(&rows, &count, &capacity, index, &captured)) goto done;
-    }
-    /* Typed secondary identities can be unlinked or disappear during a
-     * native call. Sample live full identities in this same transaction;
-     * never revive dead values or bind their low words to new generations.
-     * Unlike a required receiver, a dead payload remains a numeric value
-     * for the original converter and guest to interpret. */
-    for (i = 0; i < payload_count; ++i) {
-        HWND window;
-        if (!payload[i]) continue;
-        window = wow_user_window_native_handle(payload[i]);
-        if (!window) goto done;
-        if (wow_native_window_capture(window, &captured)) {
-            if (!wow_native_window_observation_put(&rows, &count, &capacity, index, &captured)) goto done;
-        } else if (IsWindow(window)) goto done;
-    }
-    for (i = 0; i < count; ++i) {
-        unsigned edge;
-        for (edge = 0; edge < 4u; ++edge) {
-            ULONG target = *wow_native_window_observation_edge(&rows[i], edge), found;
-            if (!target) continue;
-            found = index[LOWORD(target)];
-            if (found && rows[found - 1u].links.window == target) continue;
-            if (wow_native_window_capture((HWND)(ULONG_PTR)target, &captured)) {
-                if (!wow_native_window_observation_put(&rows, &count, &capacity, index, &captured)) goto done;
-            } else {
-                /* A vanished external endpoint is unavailable, not an alias
-                 * for a reused slot. No native hierarchy is mutated here. */
-                if (IsWindow((HWND)(ULONG_PTR)target)) {
-                    DWORD owner = 0;
-                    GetWindowThreadProcessId((HWND)(ULONG_PTR)target, &owner);
-                    if (owner == pid) goto done;
-                }
-                *wow_native_window_observation_edge(&rows[i], edge) = 0;
-            }
-        }
-    }
-    /* A replacement generation may have displaced an earlier observation
-     * during closure. Only observation edges may retain that old identity. */
-    for (i = 0; i < count; ++i) {
-        unsigned edge;
-        for (edge = 0; edge < 4u; ++edge) {
-            ULONG *target = wow_native_window_observation_edge(&rows[i], edge), found;
-            if (!*target) continue;
-            found = index[LOWORD(*target)];
-            if (found && rows[found - 1u].links.window == *target) continue;
-            if (rows[i].process_id == pid) { SetLastError(ERROR_INVALID_STATE); goto done; }
-            *target = 0;
-        }
-    }
-    if (!wow_native_window_normalize_chains(rows, count, index, capture_raced)) goto done;
-    /* Prepare local names/references before the existing graph commit.
-     * No fallible per-window refresh may follow that irreversible commit. */
-    /* Compare against the view acquired in THIS transaction. No retained
-     * HWND cache, callout, guest execution or dropped native capture. Exact
-     * full identities and every copied descriptor/field must match. */
-    unchanged = previous_count == count && count != 0;
-    for (i = 0; unchanged && i < previous_count; ++i) {
-        ULONG at = index[LOWORD(previous[i].links.window)];
-        if(!previous[i].descriptor.atom || !previous[i].descriptor.name_bytes) {unchanged=FALSE;break;}
-        /* Existing CLS identity/name is preserved by project_window_graph;
-         * those descriptor fields only construct a NEW class. Compare all
-         * fields actually written for this already-published full identity. */
-        if (at && at <= count && previous[i].links.window == rows[at-1u].links.window) {
-            previous[i].descriptor.atom = rows[at-1u].descriptor.atom;
-            previous[i].descriptor.name_bytes = rows[at-1u].descriptor.name_bytes;
-            CopyMemory(previous[i].descriptor.name,rows[at-1u].descriptor.name,sizeof(previous[i].descriptor.name));
-        }
-        if (!at || at > count || memcmp(&previous[i], &rows[at - 1u], sizeof(*rows)))
-            unchanged = FALSE;
-    }
-    result = unchanged ? wow_window_words_project_current(count, rows) :
-        wow_window_words_project_observed(count, rows);
-done:
-    error = result ? saved : GetLastError();
-    if (previous) HeapFree(GetProcessHeap(), 0, previous);
-    if (index) HeapFree(GetProcessHeap(), 0, index);
-    if (rows) HeapFree(GetProcessHeap(), 0, rows);
-    SetLastError(error);
-    return result;
-}
-
-static BOOL project_graph(const HWND *roots, ULONG root_count,
-    const HWND *payload, ULONG payload_count)
-{
-    BOOL capture_raced = FALSE;
-    DWORD saved = GetLastError();
-    if (project_graph_attempt(roots, root_count, payload, payload_count, &capture_raced))
-        return TRUE;
-    if (!capture_raced) return FALSE;
-    /* ADAPTER-WOW-102: one fresh, fully validated acquisition, never a stale
-     * fallback or retry of a failed commit/identity/native operation. */
-    SetLastError(saved);
-    return project_graph_attempt(roots, root_count, payload, payload_count, NULL);
-}
-
 BOOL WINAPI wow_user_window_publish(wow_user_object_table *table, HWND window,
     struct wow_cleanup_window *object, struct wow_task_order_thread *thread)
 {
@@ -496,9 +186,7 @@ BOOL WINAPI wow_user_window_publish(wow_user_object_table *table, HWND window,
     entry->bType=wow_cleanup_provider_current()->window_type;
     if (object->words)
         wow_window_access_current()->capture_words(object->words, &words);
-    if (!mvdm_softpc_wow_page_domain_publish_handle(index, entry->wUniq,
-            entry->bType, entry->bFlags, (unsigned long)(ULONG_PTR)window,
-            object->pcls ? object->pcls->guest_server : 0u,
+    if (!mvdm_softpc_wow_page_domain_publish_handle(HandleToULong(window),
             object->words ? &words : NULL)) {
         ZeroMemory(entry,sizeof(*entry));
         SetLastError(ERROR_INVALID_STATE); return FALSE;

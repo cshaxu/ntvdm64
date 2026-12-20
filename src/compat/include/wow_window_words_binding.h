@@ -32,7 +32,7 @@ BOOL WINAPI wow_window_words_pin_generation(wow_window_words_binding *, ULONG *)
 /* Native storage only. The caller initializes the complete original WW,
  * publishes before the first callback, and detaches on creation rollback or
  * terminal destruction. Acquisitions survive detach; raw words do not survive
- * release. This does not replace native window lifetime or guest projection. */
+ * release. USER32 owns the native window lifetime. */
 /* Success transfers one already acquired class reference to this window;
  * failure leaves it with the caller. The caller selected the actual class
  * before creation, as original createw.c does; this API does not resolve it. */
@@ -91,23 +91,6 @@ struct tagWND *WINAPI wow_window_words_client_state_value(wow_window_words_bindi
  * and survives retirement of this exact allocation. */
 BOOL WINAPI wow_window_words_owns_client_state(wow_window_words_binding *,
     struct tagWND *);
-struct mvdm_softpc_wow_window_field_update;
-struct mvdm_softpc_wow_window_observation;
-/* Execution owner held. Validate local bindings before
- * publishing only changed existing identities. Changes are ordered as rows
- * and identify the full observation to commit by their window field.
- * A zero change count retains complete local submission. Omitted identities
- * keep their backing, fields and links. */
-BOOL WINAPI wow_window_words_project_relation_changes(ULONG,
-    const struct mvdm_softpc_wow_window_observation *, ULONG,
-    const struct mvdm_softpc_wow_window_field_update *);
-
-/* Execution owner held; observed identities and relations are unchanged.
- * The sorted field rows are a subset of the local observation rows. Prepare
- * references before committing changed guest fields and existing host state. */
-BOOL WINAPI wow_window_words_project_field_changes(ULONG,
-    const struct mvdm_softpc_wow_window_observation *, ULONG,
-    const struct mvdm_softpc_wow_window_field_update *);
 /* CBT has identified a new window. Existing-window promotion must not
  * accidentally replay class-menu creation on a later sizing message. */
 void WINAPI wow_window_words_begin_creation(wow_window_words_binding *, HMENU);
@@ -119,17 +102,6 @@ BOOL WINAPI wow_window_words_refresh(HWND, wow_window_words_binding *);
  * control carriers reuse this sample instead of a second query. */
 BOOL WINAPI wow_window_words_refresh_info(HWND, wow_window_words_binding *,
     WINDOWINFO *, DWORD *);
-/* Prepare all enrolled local observations before committing the
- * existing page-domain graph. Caller holds the existing USER execution owner.
- * This is transaction scratch, not a new registry or host relationship owner. */
-struct mvdm_softpc_wow_window_observation;
-
-BOOL WINAPI wow_window_words_project_observed(ULONG,
-    const struct mvdm_softpc_wow_window_observation *);
-/* Refresh existing local client state without replacing page-domain topology.
- * Caller holds the same USER execution owner as project_observed. */
-BOOL WINAPI wow_window_words_project_current(ULONG,
-    const struct mvdm_softpc_wow_window_observation *);
 /* Retained cleanup fields. Before original cleanup, the owner projects the
  * actual native selection and typed guest identity; this is not a dispatch
  * authority. Caller retains its window borrow and serialized membership. */

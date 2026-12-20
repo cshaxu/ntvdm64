@@ -11,14 +11,8 @@
 #define main wow_mine_gameplay_not_run
 #include "wow_mine_gameplay_probe.c"
 #undef main
-#ifdef T447_PAGE_COST_PROFILE
-#include "wow_page_cost_probe.h"
-#endif
 #ifdef T447_CALLBACK_COST
 #include "wow_callback_cost_probe.h"
-#ifdef T447_PAGE_COST_PROFILE
-#error Separate callback and page instrumentation
-#endif
 #endif
 
 int main(int argc, char **argv)
@@ -35,10 +29,6 @@ int main(int argc, char **argv)
     DWORD callback_rva;
     if(argc!=6 || !(callback_rva=strtoul(argv[5],NULL,16)))return 64;
     argc=5;
-#endif
-#ifdef T447_PAGE_COST_PROFILE
-    if (argc != 6 || !(page_cost_rva = strtoul(argv[5], NULL, 16))) return 64;
-    argc = 5;
 #endif
     if (argc != 5 || !(owner_pid = strtoul(argv[1], NULL, 10))) return 64;
     inherited = !strcmp(argv[2], "-");
@@ -85,9 +75,6 @@ int main(int argc, char **argv)
         ZeroMemory(&observer_cost,sizeof(observer_cost));
 #endif
         QueryPerformanceFrequency(&frequency);
-#ifdef T447_PAGE_COST_PROFILE
-        if (!page_cost_snapshot("before", operation)) return 74;
-#endif
         QueryPerformanceCounter(&start);
         if (!click(WM_RBUTTONDOWN, WM_RBUTTONUP, MK_RBUTTON)) return 69;
 #ifdef T447_OBSERVER_COST
@@ -97,9 +84,6 @@ int main(int argc, char **argv)
         QueryPerformanceCounter(&stop);
 #ifdef T447_OBSERVER_COST
         cost=observer_cost;
-#endif
-#ifdef T447_PAGE_COST_PROFILE
-        if (!page_cost_snapshot("after", operation)) return 75;
 #endif
         current = region_hash(mine, 12, 54, 14, 14);
         if (!current || current == previous) return 70;
@@ -145,9 +129,6 @@ int main(int argc, char **argv)
     if (IsWindow(mine)) return 73;
     puts("PASS twelve actual board changes, initial board restored, normal window close");
     CloseHandle(process);
-#ifdef T447_PAGE_COST_PROFILE
-    CloseHandle(page_cost_process);
-#endif
     if (!inherited) CloseDesktop(desk);
     return 0;
 }

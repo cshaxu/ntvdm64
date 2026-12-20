@@ -16,7 +16,7 @@ priority lists. Only [Current](../../states/CURRENT.md) admits work.
 | S8 | RAP and network conversion | Test direct typed output for eight layouts. Retain guest offsets, encoding, partial results and errors. Remove the generic converter once no caller depends on it. |
 | S9 | Remaining host services | Review BaseSrv startup, COMMAND, Console, shadow registry, guest paths and VM ownership. Preserve VDM protocol and failure semantics. |
 | S10 | Final review | Reconcile the full physical census, net savings, mirror changes, closure and applicable delivery evidence. Explain remaining costs and the gap to the target. |
-| S11 | [XP USER16](../evidence/t510-s11.md) | Stop at P3. The released product stays the behavioral baseline. The P4 drafts are outside the product. |
+| S11 | [XP USER16](../evidence/t510-s11.md) | P4 closed on main after removing WND and CLS projections. Large t510s11g passed at 55699 lines. |
 | S12 | Empty B+C1 build | Start a measured candidate with no legacy B/C1 objects, include paths or generated carry-over. Reconstruct the minimum actual build boundary. |
 | S13 | First boot | Run the real launcher, broker and worker through DOS startup, command execution, exit and second launch. |
 | S14 | VM and device services | Recover the required DOS, V86, file, registry, redirector, device and multimedia behavior from native services. |
@@ -24,11 +24,11 @@ priority lists. Only [Current](../../states/CURRENT.md) admits work.
 | S16 | Contract closure | Resolve remaining tests and application failures including non-happy paths. Prove the absence of legacy dependencies. |
 | S17 | Minimum and release | Remove every remaining optional unit, remeasure the working set and deliver only the accepted implementation. |
 
-## First-principles reconstruction after S11 P3
+## First-principles reconstruction after S11 P4
 
 The old S12 through S15 incremental sequence is superseded. Start with
 empty implementations, not a list of files presumed necessary. Treat the
-released P3 source as reference only. Keep its working build and releases
+released P4 source as reference only. Keep its working build and releases
 available until the candidate passes. Do not link it as a fallback.
 
 1. Use an isolated source and build root. Keep the existing delivery tools,

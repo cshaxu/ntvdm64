@@ -142,7 +142,6 @@ function(configure_wow_cost_link target root)
   set_property(TARGET ${target} APPEND PROPERTY LINK_DEPENDS "${CMAKE_BINARY_DIR}/wow32-x86.def")
 endfunction()
 include(callback-cost.cmake)
-include(graph-cost.cmake)
 include(crt-tests.cmake)
 
 include(diagnostic-provider.cmake)

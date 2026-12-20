@@ -9,12 +9,12 @@
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T510 S12, Ordinary, main. |
-| Admission And Approval | Owner froze S11 P3. Rebuild from actual needs. |
-| Original Owner Request | B+C1 below 20000 lines without shifting cost. |
+| Admission And Approval | Owner approved isolated S12 experiments alongside S11 P4. P4 is now closed on main. |
+| Original Owner Request | B+C1 at most 5000 lines. Other components must stay level or shrink. |
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [plan](../etc/operations/t510-reduction.md). |
 | Objective | Build from empty B+C1 and classify missing contracts. |
 | Non-goals | No release change, guest edit or C2 growth. |
-| Reference Baseline | S11 P3 below. |
+| Reference Baseline | S11 P4 below. |
 | Files And ABI Surface | B+C1 and build inputs, both widths. |
 | Applicable Rules | Native first, XP semantics, layered delivery. |
 | Verification | Isolated build, link and include provenance. |
@@ -27,8 +27,8 @@
 
 ## S11 Closure Record
 
-[P3](../etc/evidence/t510-s11.md) Large t510s11c passed. B+C1 58379,
-C1 169/733, C2 2723/7173. P4 excluded.
+[P4](../etc/evidence/t510-s11.md) Large t510s11g passed. B+C1 55699,
+C1 169/733, C2 2723/7173. S12 must account for this baseline.
 
 ## S10 Closure Record
 

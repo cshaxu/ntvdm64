@@ -62,30 +62,8 @@ typedef LRESULT (APIENTRY *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 WOW_VIEW_ASSERT(wow_view_x86, sizeof(void *) == 4);
 WOW_VIEW_ASSERT(wow_view_proc_head_size, sizeof(PROCOBJHEAD) == 12);
 WOW_VIEW_ASSERT(wow_view_wnd_size, sizeof(WND) == 160);
-WOW_VIEW_ASSERT(wow_view_desktop_info_size, sizeof(DESKTOPINFO) == 108);
-WOW_VIEW_ASSERT(wow_view_cls_size, sizeof(CLS) == 92);
-WOW_VIEW_ASSERT(wow_view_cls_atom, offsetof(CLS, atomClassName) == 4);
-WOW_VIEW_ASSERT(wow_view_cls_atom_nv, offsetof(CLS, atomNVClassName) == 6);
-WOW_VIEW_ASSERT(wow_view_cls_fnid, offsetof(CLS, fnid) == 8);
-WOW_VIEW_ASSERT(wow_view_cls_task, offsetof(CLS, hTaskWow) == 20);
-WOW_VIEW_ASSERT(wow_view_cls_flags, offsetof(CLS, CSF_flags) == 22);
-WOW_VIEW_ASSERT(wow_view_cls_task_width, sizeof(((CLS *)0)->hTaskWow) == 2);
-WOW_VIEW_ASSERT(wow_view_cls_flags_width, sizeof(((CLS *)0)->CSF_flags) == 2);
 WOW_VIEW_ASSERT(wow_view_wc_size, sizeof(WC) == 8);
-WOW_VIEW_ASSERT(wow_view_cls_style, offsetof(CLS, style) == 48);
-WOW_VIEW_ASSERT(wow_view_cls_procedure, offsetof(CLS, lpfnWndProc) == 52);
-WOW_VIEW_ASSERT(wow_view_cls_extra, offsetof(CLS, cbclsExtra) == 56);
-WOW_VIEW_ASSERT(wow_view_cls_window_extra, offsetof(CLS, cbwndExtra) == 60);
-WOW_VIEW_ASSERT(wow_view_cls_window_count,
-    offsetof(CLS, cWndReferenceCount) == 44);
-WOW_VIEW_ASSERT(wow_view_cls_module, offsetof(CLS, hModule) == 64);
-WOW_VIEW_ASSERT(wow_view_cls_ansi_name, offsetof(CLS, lpszAnsiClassName) == 84);
 WOW_VIEW_ASSERT(wow_view_head_handle, offsetof(HEAD, h) == 0);
-WOW_VIEW_ASSERT(wow_view_self, offsetof(WND, head.pSelf) == 16);
-WOW_VIEW_ASSERT(wow_view_next, offsetof(WND, spwndNext) == 44);
-WOW_VIEW_ASSERT(wow_view_parent, offsetof(WND, spwndParent) == 52);
-WOW_VIEW_ASSERT(wow_view_child, offsetof(WND, spwndChild) == 56);
-WOW_VIEW_ASSERT(wow_view_owner, offsetof(WND, spwndOwner) == 60);
 WOW_VIEW_ASSERT(wow_view_window_rect, offsetof(WND, rcWindow) == 64);
 WOW_VIEW_ASSERT(wow_view_client_rect, offsetof(WND, rcClient) == 80);
 WOW_VIEW_ASSERT(wow_view_class, offsetof(WND, pcls) == 100);
@@ -93,10 +71,8 @@ WOW_VIEW_ASSERT(wow_view_menu, offsetof(WND, spmenu) == 120);
 WOW_VIEW_ASSERT(wow_view_fnid, offsetof(WND, fnid) == 42);
 WOW_VIEW_ASSERT(wow_view_exstyle, offsetof(WND, ExStyle) == 28);
 WOW_VIEW_ASSERT(wow_view_style, offsetof(WND, style) == 32);
-WOW_VIEW_ASSERT(wow_view_desktop_window, offsetof(DESKTOPINFO, spwnd) == 8);
 WOW_VIEW_ASSERT(wow_view_ww_size, sizeof(WW) == 24);
 WOW_VIEW_ASSERT(wow_view_ww_state, offsetof(WND, state) == sizeof(THRDESKHEAD));
-WOW_VIEW_ASSERT(wow_view_prev, offsetof(WND, spwndPrev) == 48);
 #undef WOW_VIEW_ASSERT
 
 #endif

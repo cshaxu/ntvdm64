@@ -18,14 +18,12 @@ int mvdm_softpc_wow_page_domain_callback_window(unsigned long window,unsigned lo
     }
     return wow_dialog_real_callback_window(window,saved);
 }
-int mvdm_softpc_wow_page_domain_publish_handle(unsigned short index,
-    unsigned short uniqueness,unsigned char type,unsigned char flags,
-    unsigned long window,unsigned long cls,const unsigned long words[3])
+int mvdm_softpc_wow_page_domain_publish_handle(ULONG window, const mvdm_softpc_wow_window_words_view *words)
 {
-    if(wow_dialog_fail_publication && type==1){
+    if(wow_dialog_fail_publication){
         wow_dialog_fail_publication=0;++wow_dialog_publication_failures;
         wow_dialog_failed_allocation=GetPropW((HWND)(ULONG_PTR)window,L"NTVDM.WOW.WindowWords");
         SetLastError(ERROR_NOT_ENOUGH_MEMORY);return 0;
     }
-    return wow_dialog_real_publish_handle(index,uniqueness,type,flags,window,cls,words);
+    return wow_dialog_real_publish_handle(window,words);
 }

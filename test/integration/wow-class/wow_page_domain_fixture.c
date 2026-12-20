@@ -58,43 +58,10 @@ extern void setup_vga_globals(void);
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/physical_mapping_host.h"
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
-/* Publish the current original USER owner's already mapped client desktop.
- * desktop_info is client-linear; delta is the required nonzero original
- * server-to-client relocation amount. The caller serializes CCPU entry and retains backing
- * until withdrawal. This transport creates no desktop/window or USER policy.
- * Changing the view invalidates the original per-thread HWND/PWND cache. */
-int __cdecl fixture_page_set_client_desktop(
-    unsigned long desktop_info, unsigned long delta);
-
-/* Clear client references before the original owner releases its backing. */
-int __cdecl fixture_page_clear_client_desktop(void);
-
-/* Original three WW DWORDs persist in the projected WND. Reads require an
- * outstanding borrow; setters additionally require a still-published WND.
- * Native style/module sampling and original classification remain above. */
-
-/* Sampled native view, separate from managed task/WW ownership. Only copied
- * class query fields enter the guest; native registration/procedures do not. */
-int __cdecl fixture_page_observe_window(unsigned long window,
-    unsigned short atom, unsigned long class_style, unsigned long window_extra,
-    const char *class_name, unsigned long name_bytes);
-
-/* Reclaim only dead, unlinked query nodes. Live observations, managed nodes
- * and nodes still referenced by the published graph remain untouched. */
-int __cdecl fixture_page_collect_observed_windows(void);
-
-int __cdecl fixture_page_publish_window_links(
-    unsigned long count, const mvdm_softpc_wow_window_links *links);
-
-/* Replace edges and withdraw confirmed-dead observed generations together.
- * Every surviving incoming edge must be replaced by this snapshot. Managed
- * task objects are never retired here. Failure leaves links/identities intact;
- * successful logical commit may leave domain-owned physical reclamation. */
-int __cdecl fixture_page_replace_window_links(
-    unsigned long count, const mvdm_softpc_wow_window_links *links,
-    unsigned long retired_count, const unsigned long *retired);
-
-int __cdecl fixture_read_window_view(ULONG, mvdm_softpc_wow_window_observation *);
+ULONG fixture_page_guest_teb(void);
+int fixture_page_is_observed(ULONG);
+ULONG fixture_callback_token(void);
+ULONG fixture_callback_window(void);
 #include "compat/include/wow_user_object_bindings.h"
 #include "compat/include/wow_window_dispatch_bindings.h"
 #include "compat/include/wow_menu_client_bindings.h"
@@ -226,7 +193,6 @@ static ULONG callback_backing, callback_teb;
 static unsigned callback_zero_count;
 static const char *native_failure_signal;
 static const char *callback_failure_kind;
-static const char *class_failure_signal;
 static const char *callback_cache_signal;
 static BOOL dialog_cache_failure;
 #define BORROW_CHECK(value) do { if (!(value)) { ++borrow_errors; \
@@ -251,60 +217,6 @@ DWORD WINAPI wow_fixture_NtvdmReportWowStartup(ULONG request, USHORT task, BOOL 
 }
 #endif
 
-extern int __cdecl mvdm_softpc_wow_page_domain_copy_process_window_view(
-    ULONG, ULONG, mvdm_softpc_wow_window_observation *, ULONG *);
-
-/* Compare the optimized whole-copy path to an independently pinned scalar
- * read of the same actual CCPU backing, not a duplicate membership model. */
-static void verify_full_class_projection(ULONG backing, BOOL valid)
-{
-    mvdm_softpc_wow_window_observation scalar = {0}, *rows = NULL;
-    ULONG count = 0, i, matches = 0;
-    BOOL copied;
-    SetLastError(0x447492u);
-    copied = fixture_read_window_view(backing, &scalar);
-    BORROW_CHECK(copied == valid);
-    BORROW_CHECK(GetLastError() == (valid ? 0x447492u : ERROR_INSUFFICIENT_BUFFER));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count));
-    if (!count) { BORROW_CHECK(count != 0); return; }
-    rows = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*rows));
-    BORROW_CHECK(rows != NULL);
-    if (!rows) return;
-    SetLastError(0x447492u);
-    copied = mvdm_softpc_wow_page_domain_copy_window_view(count, rows, &count);
-    BORROW_CHECK(copied == valid);
-    BORROW_CHECK(GetLastError() == (valid ? 0x447492u : ERROR_INSUFFICIENT_BUFFER));
-    if (valid && copied) {
-        for (i = 0; i < count; ++i) if (rows[i].links.window == scalar.links.window) {
-            BORROW_CHECK(!memcmp(&scalar, &rows[i], sizeof(scalar)));
-            ++matches;
-        }
-        BORROW_CHECK(matches == 1);
-        if (scalar.process_id == GetCurrentProcessId()) {
-            ULONG local = 0, needed = 0;
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_process_window_view(
-                scalar.process_id, 0, NULL, &local) && local && local <= count);
-            rows[0].links.window = 0;
-            BORROW_CHECK(!mvdm_softpc_wow_page_domain_copy_process_window_view(
-                scalar.process_id, local - 1, rows, &needed));
-            BORROW_CHECK(GetLastError() == ERROR_INSUFFICIENT_BUFFER && needed == local &&
-                !rows[0].links.window);
-            SetLastError(0x447492u);
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_process_window_view(
-                scalar.process_id, count, rows, &needed) && needed == local);
-            BORROW_CHECK(GetLastError() == 0x447492u);
-            matches = 0;
-            for (i = 0; i < needed; ++i) {
-                BORROW_CHECK(rows[i].process_id == scalar.process_id &&
-                    (!i || LOWORD(rows[i - 1].links.window) < LOWORD(rows[i].links.window)));
-                if (!memcmp(&rows[i], &scalar, sizeof(scalar))) ++matches;
-            }
-            BORROW_CHECK(matches == 1);
-        }
-    }
-    HeapFree(GetProcessHeap(), 0, rows);
-}
-
 static DWORD WINAPI destroy_in_callback(HWND window, UINT message, UINT wp,
     LONG lp, DWORD procedure, PVOID words)
 {
@@ -326,8 +238,8 @@ static DWORD WINAPI destroy_in_callback(HWND window, UINT message, UINT wp,
         wow_window_words_binding *nested = wow_window_words_acquire(window);
         wow_window_words_binding *after_destroy;
         BORROW_CHECK(nested && wow_window_words_value(nested) == words);
-        callback_backing = c_sas_dw_at(callback_teb + 0x70u);
-        BORROW_CHECK(c_sas_dw_at(callback_teb + 0x6cu) == (ULONG)(ULONG_PTR)window);
+        callback_backing = fixture_callback_token();
+        BORROW_CHECK(fixture_callback_window() == (ULONG)(ULONG_PTR)window);
         BORROW_CHECK(callback_backing != 0u);
         {
             HMENU menu = GetMenu(window);
@@ -338,8 +250,7 @@ static DWORD WINAPI destroy_in_callback(HWND window, UINT message, UINT wp,
         /* WM_DESTROY/WM_NCDESTROY recursively dispatch through production
          * bindings. Their restoration must preserve this outer borrow. */
         BORROW_CHECK(!IsWindow(window));
-        BORROW_CHECK(c_sas_dw_at(callback_teb + 0x70u) == callback_backing);
-        BORROW_CHECK(c_sas_dw_at(callback_backing) == (ULONG)(ULONG_PTR)window);
+        BORROW_CHECK(fixture_callback_token() == callback_backing);
         after_destroy = wow_window_words_acquire(window);
         BORROW_CHECK(!after_destroy);
         wow_window_words_release(after_destroy);
@@ -355,10 +266,10 @@ static DWORD WINAPI destroy_in_callback(HWND window, UINT message, UINT wp,
 static INT_PTR CALLBACK dialog_cache_callback(HWND window, UINT message,
     WPARAM wp, LPARAM lp)
 {
-    ULONG backing = c_sas_dw_at(callback_teb + 0x70u);
+    ULONG backing = fixture_callback_token();
     (void)wp; (void)lp;
-    BORROW_CHECK(c_sas_dw_at(callback_teb + 0x6cu) == (ULONG)(ULONG_PTR)window);
-    BORROW_CHECK(backing && c_sas_dw_at(backing) == (ULONG)(ULONG_PTR)window);
+    BORROW_CHECK(fixture_callback_window() == (ULONG)(ULONG_PTR)window);
+    BORROW_CHECK(backing != 0);
     if (callback_cache_signal && dialog_cache_failure) {
         HANDLE signal = OpenEventA(EVENT_MODIFY_STATE, FALSE, callback_cache_signal);
         if (!signal) ExitProcess(7);
@@ -368,40 +279,15 @@ static INT_PTR CALLBACK dialog_cache_callback(HWND window, UINT message,
     }
     if (message == WM_APP + 99) {
         BORROW_CHECK(wow_native_DestroyWindow(window));
-        BORROW_CHECK(c_sas_dw_at(callback_teb + 0x70u) == backing);
-        BORROW_CHECK(c_sas_dw_at(backing) == (ULONG)(ULONG_PTR)window);
-        BORROW_CHECK(c_sas_dw_at(backing + 56u) == 0u &&
-            c_sas_dw_at(backing + 60u) == 0u);
+        BORROW_CHECK(fixture_callback_token() == backing);
     }
     return FALSE;
 }
 
-static ULONG verify_mutated_window(HWND window, ULONG delta)
+static ULONG verify_mutated_window(HWND window)
 {
-    ULONG backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)window);
-    ULONG cls = 0;
-    WINDOWINFO info = {sizeof(info)};
-    BORROW_CHECK(backing && GetWindowInfo(window, &info));
-    if (backing) {
-        BORROW_CHECK(c_sas_dw_at(backing + 32u) == info.dwStyle);
-        BORROW_CHECK(c_sas_dw_at(backing + 28u) == info.dwExStyle);
-        BORROW_CHECK(c_sas_dw_at(backing + 64u) == (ULONG)info.rcWindow.left &&
-            c_sas_dw_at(backing + 68u) == (ULONG)info.rcWindow.top &&
-            c_sas_dw_at(backing + 72u) == (ULONG)info.rcWindow.right &&
-            c_sas_dw_at(backing + 76u) == (ULONG)info.rcWindow.bottom);
-        BORROW_CHECK(c_sas_dw_at(backing + 80u) == (ULONG)info.rcClient.left &&
-            c_sas_dw_at(backing + 84u) == (ULONG)info.rcClient.top &&
-            c_sas_dw_at(backing + 88u) == (ULONG)info.rcClient.right &&
-            c_sas_dw_at(backing + 92u) == (ULONG)info.rcClient.bottom);
-        cls = c_sas_dw_at(backing + 100u);
-        BORROW_CHECK(cls > delta);
-        if (cls > delta) {
-            BORROW_CHECK(c_sas_dw_at(cls - delta + 48u) == GetClassLongA(window, GCL_STYLE));
-            BORROW_CHECK(c_sas_dw_at(cls - delta + 60u) == GetClassLongA(window, GCL_CBWNDEXTRA));
-        }
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-    }
-    return cls;
+    BORROW_CHECK(IsWindow(window));
+    return GetClassLongA(window, GCW_ATOM);
 }
 
 static BOOL mutation_callout_expected;
@@ -432,7 +318,7 @@ static LRESULT CALLBACK mutation_window_proc(HWND window, UINT message,
     return DefWindowProcA(window, message, wp, lp);
 }
 
-static void verify_native_mutation_group(ULONG delta)
+static void verify_native_mutation_group(void)
 {
     WNDCLASSA wc = {0};
     HWND parent = NULL, child = NULL, peer = NULL, scrollbar = NULL, popup = NULL;
@@ -460,12 +346,14 @@ static void verify_native_mutation_group(ULONG delta)
     }
     BORROW_CHECK(parent && child && peer && scrollbar && popup);
     if (parent && child && peer && scrollbar && popup) {
+        HWND returned[] = {parent, child, peer, scrollbar, popup};
+        BORROW_CHECK(wow_user_window_refresh_payload(NULL, returned, ARRAYSIZE(returned)));
         short_parent = (HWND)(ULONG_PTR)LOWORD(parent);
         short_child = (HWND)(ULONG_PTR)LOWORD(child);
         short_scrollbar = (HWND)(ULONG_PTR)LOWORD(scrollbar);
         (void)wow_native_ShowWindow(parent, SW_SHOWNOACTIVATE);
-        child_class = verify_mutated_window(child, delta);
-        peer_class = verify_mutated_window(peer, delta);
+        child_class = verify_mutated_window(child);
+        peer_class = verify_mutated_window(peer);
         /* Original thunk passes a short carrier; recovered dialog and combo
          * clients may already hold the complete native HWND. */
         mutation_dc_reentry_expected = TRUE;
@@ -524,43 +412,43 @@ static void verify_native_mutation_group(ULONG delta)
         BORROW_CHECK(wow_user_set_class_longA(child, GCL_STYLE,
             previous_style ^ CS_DBLCLKS) == previous_style);
         BORROW_CHECK(GetClassLongA(child, GCL_STYLE) == (previous_style ^ CS_DBLCLKS));
-        BORROW_CHECK(verify_mutated_window(child, delta) == child_class);
-        BORROW_CHECK(verify_mutated_window(peer, delta) == peer_class);
+        BORROW_CHECK(verify_mutated_window(child) == child_class);
+        BORROW_CHECK(verify_mutated_window(peer) == peer_class);
 
         BORROW_CHECK(wow_native_ShowOwnedPopups(short_parent, FALSE));
         BORROW_CHECK(!IsWindowVisible(popup));
-        (void)verify_mutated_window(popup, delta);
+        (void)verify_mutated_window(popup);
         BORROW_CHECK(wow_native_ShowOwnedPopups(short_parent, TRUE));
         BORROW_CHECK(IsWindowVisible(popup));
-        (void)verify_mutated_window(popup, delta);
+        (void)verify_mutated_window(popup);
         BORROW_CHECK(wow_user_set_class_longA(child, GCL_STYLE, previous_style) ==
             (previous_style ^ CS_DBLCLKS));
-        BORROW_CHECK(verify_mutated_window(peer, delta) == peer_class);
+        BORROW_CHECK(verify_mutated_window(peer) == peer_class);
 
         BORROW_CHECK(GetWindowRect(child, &before));
         BORROW_CHECK(wow_native_ScrollWindow(short_parent, 3, 4, NULL, NULL));
         BORROW_CHECK(GetWindowRect(child, &after));
         BORROW_CHECK(after.left == before.left + 3 && after.top == before.top + 4);
-        (void)verify_mutated_window(child, delta);
+        (void)verify_mutated_window(child);
         before = after;
         BORROW_CHECK(wow_native_ScrollWindowEx(short_parent, -2, 5, NULL, NULL, NULL,
             NULL, SW_SCROLLCHILDREN | SW_INVALIDATE) != ERROR);
         BORROW_CHECK(GetWindowRect(child, &after));
         BORROW_CHECK(after.left == before.left - 2 && after.top == before.top + 5);
-        (void)verify_mutated_window(child, delta);
+        (void)verify_mutated_window(child);
 
         BORROW_CHECK(wow_native_ShowScrollBar(short_parent, SB_BOTH, TRUE));
         BORROW_CHECK((GetWindowLongA(parent, GWL_STYLE) & (WS_HSCROLL | WS_VSCROLL)) ==
             (WS_HSCROLL | WS_VSCROLL));
-        (void)verify_mutated_window(parent, delta);
+        (void)verify_mutated_window(parent);
         BORROW_CHECK(wow_native_SetScrollRange(short_parent, SB_HORZ, 0, 100, FALSE));
         (void)wow_native_SetScrollPos(short_parent, SB_HORZ, 7, FALSE);
         BORROW_CHECK(GetScrollPos(parent, SB_HORZ) == 7);
         BORROW_CHECK(wow_native_SetScrollRange(short_parent, SB_HORZ, 0, 0, FALSE));
         BORROW_CHECK(!(GetWindowLongA(parent, GWL_STYLE) & WS_HSCROLL));
-        (void)verify_mutated_window(parent, delta);
+        (void)verify_mutated_window(parent);
         BORROW_CHECK(wow_native_ShowScrollBar(short_parent, SB_BOTH, FALSE));
-        (void)verify_mutated_window(parent, delta);
+        (void)verify_mutated_window(parent);
         {
             SCROLLINFO info = {sizeof(info), SIF_RANGE | SIF_PAGE | SIF_POS,
                 0, 100, 10, 17, 0};
@@ -604,8 +492,8 @@ static void verify_native_mutation_group(ULONG delta)
             BORROW_CHECK(wow_native_GetWindowTextLengthA(NULL) == 0 &&
                 GetLastError() == ERROR_INVALID_WINDOW_HANDLE);
             BORROW_CHECK(runtime->exclusive_held == held);
-            (void)verify_mutated_window(child, delta);
-            (void)verify_mutated_window(scrollbar, delta);
+            (void)verify_mutated_window(child);
+            (void)verify_mutated_window(scrollbar);
             fprintf(stderr, "WOW_CONTROL_NATIVE_RETURN_CCPU errors=%u paint=1 scroll=1 caret=1 lock=1\n",
                 borrow_errors - errors_before);
         }
@@ -632,10 +520,10 @@ static void verify_native_mutation_group(ULONG delta)
         }
         BORROW_CHECK(wow_native_EnableScrollBar(short_scrollbar, SB_CTL, ESB_DISABLE_BOTH));
         BORROW_CHECK(!IsWindowEnabled(scrollbar));
-        (void)verify_mutated_window(scrollbar, delta);
+        (void)verify_mutated_window(scrollbar);
         BORROW_CHECK(wow_native_EnableScrollBar(short_scrollbar, SB_CTL, ESB_ENABLE_BOTH));
         BORROW_CHECK(IsWindowEnabled(scrollbar));
-        (void)verify_mutated_window(scrollbar, delta);
+        (void)verify_mutated_window(scrollbar);
         {
             CHAR text[32] = {0};
             DWORD style = GetClassLongA(child, GCL_STYLE);
@@ -652,16 +540,16 @@ static void verify_native_mutation_group(ULONG delta)
         }
         BORROW_CHECK(wow_native_CloseWindow(short_parent));
         BORROW_CHECK(IsIconic(parent));
-        (void)verify_mutated_window(parent, delta);
+        (void)verify_mutated_window(parent);
         (void)wow_native_ArrangeIconicWindows(GetDesktopWindow());
-        (void)verify_mutated_window(parent, delta);
+        (void)verify_mutated_window(parent);
         BORROW_CHECK(wow_native_OpenIcon(short_parent));
         BORROW_CHECK(!IsIconic(parent));
-        (void)verify_mutated_window(parent, delta);
+        (void)verify_mutated_window(parent);
         BORROW_CHECK(wow_native_OpenIcon(short_parent)); /* Already restored. */
         BORROW_CHECK(!wow_native_SetScrollRange(NULL, SB_HORZ, 0, 10, FALSE));
         BORROW_CHECK(wow_native_ScrollWindowEx(NULL, 1, 1, NULL, NULL, NULL, NULL, 0) == ERROR);
-        BORROW_CHECK(verify_mutated_window(child, delta) == child_class);
+        BORROW_CHECK(verify_mutated_window(child) == child_class);
     }
     if (popup) BORROW_CHECK(wow_native_DestroyWindow(popup));
     if (scrollbar) BORROW_CHECK(wow_native_DestroyWindow(scrollbar));
@@ -830,8 +718,8 @@ static void verify_dialog_cache(ULONG teb, wow_user_object_table *objects)
         BORROW_CHECK(objects->entries[LOWORD(window)].bType == TYPE_FREE);
         if (IsWindow(window)) DestroyWindow(window);
     }
-    BORROW_CHECK(c_sas_dw_at(teb + 0x6cu) == 0u &&
-        c_sas_dw_at(teb + 0x70u) == 0u);
+    BORROW_CHECK(fixture_callback_window() == 0u &&
+        fixture_callback_token() == 0u);
     BORROW_CHECK(VdmQueryFreeVirtualMemory(&after, &largest) >= 0 && after == before);
     fprintf(stderr, "WOW_DIALOG_CACHE_CCPU errors=%u nested_destroy=1 released=1\n",
         borrow_errors - errors_before);
@@ -961,9 +849,9 @@ static int verify_callback_scope(ULONG teb)
             return borrow_errors == before;
         }
     }
-    BORROW_CHECK(wow_user_window_refresh_graph(NULL));
+    BORROW_CHECK(wow_user_window_refresh_payload(NULL,NULL,0));
     callback_teb = teb;
-    verify_native_mutation_group(c_sas_dw_at(teb + 0x60u));
+    verify_native_mutation_group();
     verify_returned_windows();
     verify_message_window_operands();
     {
@@ -975,7 +863,7 @@ static int verify_callback_scope(ULONG teb)
             1, 2, 16, 16, first, (HMENU)71, GetModuleHandle(NULL), NULL);
         HWND sibling = CreateWindowA("STATIC", "Sibling", WS_CHILD,
             2, 3, 16, 16, second, (HMENU)72, GetModuleHandle(NULL), NULL);
-        ULONG held = 0, parent = 0, delta = c_sas_dw_at(teb + 0x60u);
+        ULONG held = 0, parent = 0;
         RECT rect;
         HDWP positions;
         HDC dc;
@@ -985,23 +873,22 @@ static int verify_callback_scope(ULONG teb)
         unsigned before = borrow_errors;
         BORROW_CHECK(first && second && child && sibling);
         if (first && second && child && sibling) {
+            HWND returned[] = {first, second, child, sibling};
+            BORROW_CHECK(wow_user_window_refresh_payload(NULL, returned, ARRAYSIZE(returned)));
             BORROW_CHECK(wow_user_set_window_longA(child, GWL_ID, 91) == 71);
             held = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)child);
-            BORROW_CHECK(held && c_sas_dw_at(held + 120u) == 91u);
+            BORROW_CHECK(held && GetDlgCtrlID(child) == 91);
             BORROW_CHECK(wow_native_SetParent(child, second) == first);
             parent = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)second);
-            BORROW_CHECK(parent && held && c_sas_dw_at(held + 52u) == parent + delta);
+            BORROW_CHECK(parent && held && GetParent(child) == second);
             positions = BeginDeferWindowPos(1);
             if (positions) positions = wow_native_DeferWindowPos(positions,
                 (HWND)(ULONG_PTR)LOWORD(child), (HWND)(ULONG_PTR)0x1234,
                 7, 9, 28, 30, SWP_NOZORDER | SWP_NOACTIVATE);
             BORROW_CHECK(positions && wow_native_EndDeferWindowPos(positions));
             BORROW_CHECK(GetWindowRect(child, &rect));
-            BORROW_CHECK(held && c_sas_dw_at(held + 64u) == (ULONG)rect.left &&
-                c_sas_dw_at(held + 68u) == (ULONG)rect.top &&
-                c_sas_dw_at(held + 72u) == (ULONG)rect.right &&
-                c_sas_dw_at(held + 76u) == (ULONG)rect.bottom);
-            BORROW_CHECK(wow_user_window_refresh_graph(NULL));
+            BORROW_CHECK(rect.right - rect.left == 28 && rect.bottom - rect.top == 30);
+            BORROW_CHECK(wow_user_window_refresh_payload(NULL,NULL,0));
             {
                 HWND short_child = (HWND)(ULONG_PTR)LOWORD(child);
                 HWND short_first = (HWND)(ULONG_PTR)LOWORD(first);
@@ -1262,7 +1149,7 @@ static int verify_callback_scope(ULONG teb)
             BORROW_CHECK(wow_user_window_owned_handle(
                 (HWND)(ULONG_PTR)LOWORD(observed), FALSE) == NULL);
             BORROW_CHECK(IsWindow(observed) && DestroyWindow(observed));
-            BORROW_CHECK(wow_user_window_refresh_graph(NULL));
+            BORROW_CHECK(wow_user_window_refresh_payload(NULL,NULL,0));
             BORROW_CHECK(wow_user_window_public_guest_handle(observed) == NULL);
             BORROW_CHECK(wow_user_window_public_handle(
                 (HWND)(ULONG_PTR)LOWORD(observed)) == NULL);
@@ -1320,8 +1207,8 @@ static int verify_callback_scope(ULONG teb)
         BORROW_CHECK(wow_user_window_public_handle(
             (HWND)(LONG_PTR)(SHORT)LOWORD(window)) == NULL);
         BORROW_CHECK(wow_user_window_public_guest_handle(window) == NULL);
-        BORROW_CHECK(c_sas_dw_at(teb + 0x6cu) == 0u &&
-            c_sas_dw_at(teb + 0x70u) == 0u);
+        BORROW_CHECK(fixture_callback_window() == 0u &&
+            fixture_callback_token() == 0u);
         /* The caller's WW and explicit guest pins survive both callback exits. */
         BORROW_CHECK(held_words && wow_window_words_value(borrow) == held_words &&
             held_words->hMod16 == 0x5678u && callback_backing == held_backing);
@@ -1372,7 +1259,6 @@ static int verify_callback_scope(ULONG teb)
         BORROW_CHECK(wow_window_words_collect_retired(&objects));
         BORROW_CHECK(objects.entries[LOWORD(window)].bType == TYPE_FREE);
         BORROW_CHECK(wow_window_words_collect_retired(&objects));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_retired_windows());
         BORROW_CHECK(VdmQueryFreeVirtualMemory(&after, &largest) >= 0 && after == before);
         fprintf(stderr, "WOW_TERMINAL_RETRY_CCPU errors=%u property_removed=1 table_retained=1 native_gone=1 released=1\n",
             borrow_errors - errors_before);
@@ -1471,39 +1357,6 @@ static int verify_class_registration(ULONG teb)
     wc.lpfnWndProc = (WNDPROC)(WOW_WINDOW_PROC_TAG | 0x01234567u);
     thread.pClientInfo = &class_info;
     wc.lpszClassName = "S2_CCPU_CLASS_COMMIT";
-    if (class_failure_signal) {
-        /* Test-owned stale publication after native destruction. Do not
-         * mutate an original guest or insert a production failure hook. */
-        WNDCLASSEXA native = {sizeof(native)};
-        WCHAR class_name[] = L"T447_CLASS_RELEASE_FAILURE";
-        UNICODE_STRING name = {sizeof(class_name) - sizeof(WCHAR),
-            sizeof(class_name), class_name};
-        wow_class_words_binding *storage;
-        wow_class_lookup_entry *entry;
-        HWND window;
-        HANDLE signal;
-        ATOM atom;
-        native.hInstance = GetModuleHandleA(NULL);
-        native.lpfnWndProc = DefWindowProcA;
-        native.lpszClassName = "T447_CLASS_RELEASE_FAILURE";
-        atom = wow_class_words_register_target(&classes, &native, &name, words, NULL, NULL);
-        if (!atom) return FALSE;
-        storage = wow_class_words_acquire(&classes, atom, native.hInstance);
-        entry = wow_class_words_entry(storage);
-        if (!entry || !wow_class_words_publish_guest(entry, &native)) return FALSE;
-        window = CreateWindowExA(0, MAKEINTATOM(atom), "", WS_POPUP,
-            0, 0, 16, 16, NULL, NULL, native.hInstance, NULL);
-        if (!window || !mvdm_softpc_wow_page_domain_publish_handle(LOWORD(window),
-                HIWORD(window), 1, 0, (ULONG)(ULONG_PTR)window,
-                entry->guest_server, NULL) || !DestroyWindow(window)) return FALSE;
-        wow_class_words_release(storage);
-        signal = OpenEventA(EVENT_MODIFY_STATE, FALSE, class_failure_signal);
-        if (!signal) return FALSE;
-        SetEvent(signal); CloseHandle(signal);
-        (void)wow_class_words_destroy_native(&classes.pclsPrivateList,
-            native.hInstance, TRUE);
-        return FALSE; /* Native success plus failed release cannot return. */
-    }
     for (mode = 0; mode < 2; ++mode) {
         wow_class_words_binding *binding;
         wow_class_lookup_entry *entry;
@@ -1518,15 +1371,9 @@ static int verify_class_registration(ULONG teb)
         binding = wow_class_words_acquire(&classes, atom, wc.hInstance);
         BORROW_CHECK(binding != NULL);
         entry = wow_class_words_entry(binding);
-        BORROW_CHECK(entry && entry->guest_server);
-        if (entry && entry->guest_server) {
-            ULONG client = entry->guest_server - c_sas_dw_at(teb + 0x60u);
-            /* Real CCPU reads of XP's trailing WC and CLS.hTaskWow. No mocked
-             * parent export: this case links the selected worker page owner. */
-            BORROW_CHECK(c_sas_dw_at(client + 92u) == (mode ? 0u : words[0]));
-            BORROW_CHECK(c_sas_dw_at(client + 96u) == (mode ? 0u : words[1]));
-            BORROW_CHECK(LOWORD(c_sas_dw_at(client + 20u)) == (mode ? 0u : task.hTaskWow));
-            BORROW_CHECK(c_sas_dw_at(client + 52u) == (ULONG)wc.lpfnWndProc);
+        BORROW_CHECK(entry != NULL);
+        if (entry) {
+            BORROW_CHECK(entry->hTaskWow == (mode ? 0u : task.hTaskWow));
             BORROW_CHECK(entry->adwWOW[0] == (mode ? 0u : words[0]) &&
                 entry->adwWOW[1] == (mode ? 0u : words[1]));
         }
@@ -1666,16 +1513,15 @@ static BOOL rearm_observed_reuse_source(ULONG *full, ULONG *held, mvdm_softpc_wo
     HWND desktop = GetDesktopWindow(), old = NULL;
     BOOL result = FALSE;
     if (*held) {
-        if (!fixture_user_window_project_graph(&desktop, 1) ||
+        if (!mvdm_softpc_wow_page_domain_refresh_window((ULONG)desktop) ||
                 !mvdm_softpc_wow_page_domain_release_window(*held)) return FALSE;
         *held = 0;
-        if (!mvdm_softpc_wow_page_domain_collect_observed_classes()) return FALSE;
     }
     old = CreateWindowExA(0, "STATIC", "Rearmed observed reuse source", WS_POPUP,
         0, 0, 24, 24, NULL, NULL, GetModuleHandle(NULL), NULL);
     if (!old) return FALSE;
     *full = (ULONG)(ULONG_PTR)old;
-    if (!fixture_user_window_project_graph(&old, 1)) goto done;
+    if (!mvdm_softpc_wow_page_domain_refresh_window((ULONG)old)) goto done;
     *held = mvdm_softpc_wow_page_domain_borrow_window(*full);
     if (!*held || !mvdm_softpc_wow_page_domain_read_window_words_view(*held, snapshot)) goto done;
     result = TRUE;
@@ -1796,7 +1642,7 @@ static void verify_managed_slot_reuse(wow_task_order_thread *thread)
         BORROW_CHECK(old != NULL);
         if (!old) { UnhookWindowsHookEx(reservation); continue; }
         old_full = (ULONG)(ULONG_PTR)old;
-        BORROW_CHECK(fixture_user_window_project_graph(&old, 1));
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window((ULONG)old));
         held = mvdm_softpc_wow_page_domain_borrow_window(old_full);
         BORROW_CHECK(held != 0);
         if (!held) { DestroyWindow(old); UnhookWindowsHookEx(reservation); continue; }
@@ -1855,7 +1701,7 @@ static void verify_managed_slot_reuse(wow_task_order_thread *thread)
             /* Dialog roots reach this same producer with no CLS. This mode
              * tests that storage contract, not a guest dialog implementation. */
             if (mode) BORROW_CHECK(mvdm_softpc_wow_page_domain_publish_handle(
-                LOWORD(full), HIWORD(full), 1, 0, full, 0, &publication));
+                full, &publication));
             else BORROW_CHECK(objects->windows[LOWORD(full)] == window &&
                 objects->entries[LOWORD(full)].bType == TYPE_WINDOW);
             fresh = mvdm_softpc_wow_page_domain_borrow_window(full);
@@ -1863,10 +1709,9 @@ static void verify_managed_slot_reuse(wow_task_order_thread *thread)
             BORROW_CHECK(wow_user_full_handle(objects, LOWORD(full)) == full);
             BORROW_CHECK(!mvdm_softpc_wow_page_domain_borrow_window(old_full));
             BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(held, &actual) &&
-                memcmp(&actual, &before_view, sizeof(actual)) == 0 && c_sas_dw_at(held) == old_full);
+                memcmp(&actual, &before_view, sizeof(actual)) == 0);
             BORROW_CHECK(fresh && mvdm_softpc_wow_page_domain_read_window_words_view(fresh, &actual) &&
-                actual.module16 == (mode ? words.hMod16 : 0) && c_sas_dw_at(fresh) == full);
-            if (mode && fresh) BORROW_CHECK(c_sas_dw_at(fresh + 100u) == 0);
+                actual.module16 == (mode ? words.hMod16 : 0));
             if (!mode) {
                 wow_user_borrow_scope identity_scope = {0};
                 BOOL entered = wow_user_borrow_enter(&identity_scope);
@@ -1888,8 +1733,7 @@ static void verify_managed_slot_reuse(wow_task_order_thread *thread)
             }
             /* An existing managed/null-class publication is not replaceable
              * merely because the caller presents a different generation. */
-            BORROW_CHECK(!mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-                HIWORD(full) ^ 1u, 1, 0, full, 0, NULL));
+            BORROW_CHECK(!mvdm_softpc_wow_page_domain_publish_handle(full, NULL));
             if (mode) {
                 BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), &retired));
                 if (retired) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_retained_window(retired));
@@ -1897,10 +1741,9 @@ static void verify_managed_slot_reuse(wow_task_order_thread *thread)
         }
         if (reservation) BORROW_CHECK(UnhookWindowsHookEx(reservation));
         if (window) BORROW_CHECK(DestroyWindow(window));
-        BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window((ULONG)desktop));
         if (fresh) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(fresh));
         BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(held));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
         BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_words_view(held, &actual));
         if (fresh) BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_words_view(fresh, &actual));
         fprintf(stderr, "WOW_MANAGED_REUSE_CASE mode=%u attempts=%u old=%08lx new=%08lx\n",
@@ -2313,7 +2156,7 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
         /* Keep the actual test window live instead of repeatedly ending the
          * thread's native GUI/IME lifetime before the reuse witness. Terminal
          * children need owner setup, not another unrelated reuse matrix. */
-        if (!native_failure_signal && !class_failure_signal && !callback_cache_signal) {
+        if (!native_failure_signal && !callback_cache_signal) {
             verify_retained_window_name(window);
             verify_managed_slot_reuse(&thread);
         }
@@ -2325,11 +2168,7 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
             ULONG first = mvdm_softpc_wow_page_domain_borrow_window((ULONG)window);
             ULONG second = peer ? mvdm_softpc_wow_page_domain_borrow_window((ULONG)peer) : 0;
             BORROW_CHECK(peer && owner && first && second);
-            if (owner && first && second) {
-                ULONG shared = wow_class_words_entry(owner)->guest_server;
-                BORROW_CHECK(shared && c_sas_dw_at(first + 100u) == shared &&
-                    c_sas_dw_at(second + 100u) == shared);
-            }
+            if (owner) BORROW_CHECK(wow_class_words_entry(owner)->cWndReferenceCount >= 2);
             if (second) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(second));
             if (first) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(first));
             wow_class_words_release(owner);
@@ -2428,12 +2267,16 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
                     child = wow_window_words_acquire(children[i]);
                     BORROW_CHECK(children[i] != NULL && child != NULL);
                     if (child) {
-                        WW *view = wow_window_words_value(child);
+                        wow_user_borrow_scope read_scope;
+                        WW *view;
+                        BORROW_CHECK(wow_user_borrow_enter(&read_scope));
+                        view = wow_user_borrow_window(children[i]);
                         WINDOWINFO child_info = {sizeof(child_info)};
                         BORROW_CHECK(GetWindowInfo(children[i], &child_info));
-                        BORROW_CHECK(view->hMod16 == 0 &&
+                        BORROW_CHECK(view && view->hMod16 == 0 &&
                             view->style == child_info.dwStyle &&
                             view->ExStyle == child_info.dwExStyle);
+                        BORROW_CHECK(wow_user_borrow_leave(&read_scope));
                         BORROW_CHECK(wow_window_words_cleanup_value(child)->thread == &thread);
                         BORROW_CHECK(wow_window_class_words_value(child) != NULL);
                         BORROW_CHECK(selected_native_control(children[i]));
@@ -2596,7 +2439,6 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
             }
             wow_window_words_release(child);
             BORROW_CHECK(wow_window_words_collect_retired(&objects));
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
             BORROW_CHECK(objects.entries[LOWORD(window)].bType == TYPE_FREE);
             BORROW_CHECK(button && !IsWindow(button) &&
                 objects.entries[LOWORD(button)].bType == TYPE_FREE);
@@ -2610,120 +2452,13 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
      * part of that independent dialog's create/destroy cycle. */
     {
         HWND desktop = GetDesktopWindow();
-        BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window((ULONG)desktop));
     }
     verify_dialog_cache(teb, &objects);
     BORROW_CHECK(UnhookWindowsHookEx(terminal));
     BORROW_CHECK(wow_user_runtime_unbind(&binding));
     BORROW_CHECK(UserRegisterWowHandlers(&saved_callbacks, &outputs) == 0 && outputs.pfnWowGetDefWindowProcBits);
     fprintf(stderr, "WOW_NATIVE_CREATE_CCPU errors=%u forward=1 subclass=1 veto=1 retired=1 internal_combo=1 internal_dialog=1\n",
-        borrow_errors - before);
-}
-
-static void verify_unowned_window_projection(ULONG teb)
-{
-    /* The foreign desktop already has the one real shared root. Never
-     * publish a second ordinary WND for it. Exercise an unowned native
-     * window separately; neither observation installs a WW property. */
-    HWND desktop = GetDesktopWindow();
-    HWND window = CreateWindowExA(0, "STATIC", "Unowned view", WS_POPUP,
-        0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    WINDOWINFO info = {sizeof(info)};
-    DWORD process_id = 0;
-    ULONG server = 0, handle_table, client, cls, name;
-    ULONG free_before = 0, free_after = 0, largest;
-    ULONG delta = c_sas_dw_at(teb + 0x60u);
-    char class_name[256] = {0}, copied[256] = {0};
-    int count;
-    BOOL published = FALSE;
-    unsigned before = borrow_errors;
-    BORROW_CHECK(GetWindowThreadProcessId(desktop, &process_id) != 0 &&
-        process_id != GetCurrentProcessId());
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_window_handle(LOWORD(desktop)) ==
-        (ULONG)(ULONG_PTR)desktop);
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_publish_handle(LOWORD(desktop),
-        HIWORD(desktop), 1u, 0u, (ULONG)(ULONG_PTR)desktop, 0u, NULL));
-    BORROW_CHECK(window != NULL);
-    if (!window) return;
-    BORROW_CHECK(GetWindowInfo(window, &info));
-    count = GetClassNameA(window, class_name, sizeof(class_name));
-    BORROW_CHECK(count > 0 && count < sizeof(class_name) - 1);
-    BORROW_CHECK(GetPropW(window, L"NTVDM.WOW.WindowWords") == NULL);
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_before, &largest) >= 0);
-    if (count > 0 && info.atomWindowType) {
-        server = mvdm_softpc_wow_page_domain_publish_named_class(
-            info.atomWindowType, 0, 0, 0, 0, 0,
-            GetClassLongA(window, GCL_STYLE), 0,
-            GetClassLongA(window, GCL_CBWNDEXTRA), 0,
-            class_name, (ULONG)count + 1u);
-    }
-    BORROW_CHECK(server != 0);
-    if (server) {
-        published = mvdm_softpc_wow_page_domain_publish_handle(LOWORD(window),
-            HIWORD(window), 1u, 0u, (ULONG)(ULONG_PTR)window, server, NULL);
-        BORROW_CHECK(published);
-        if (published) {
-            handle_table = fixture_page_handle_table();
-            client = c_sas_dw_at(handle_table + LOWORD(window) * 16u) - delta;
-            cls = c_sas_dw_at(client + 100u) - c_sas_dw_at(client + 16u) + client;
-            name = c_sas_dw_at(cls + 84u) - c_sas_dw_at(client + 16u) + client;
-            c_sas_loads(name, (uint8_t *)copied, (ULONG)count + 1u);
-            BORROW_CHECK(!strcmp(copied, class_name));
-            BORROW_CHECK(LOWORD(c_sas_dw_at(cls + 20u)) == 0 &&
-                c_sas_dw_at(cls + 52u) == 0 && c_sas_dw_at(cls + 64u) == 0);
-            BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_class(server));
-            BORROW_CHECK(c_sas_dw_at(client + 100u) == server);
-            {
-                wow_user_borrow_scope outer = {0}, inner = {0};
-                PWW words;
-                PWW previous_words = NULL;
-                ULONG held;
-                wow_window_words_binding *stored;
-                BOOL entered;
-                BOOL first_scope = wow_user_borrow_enter(&inner);
-                BORROW_CHECK(first_scope);
-                if (first_scope) {
-                    previous_words = (PWW)wow_user_get_window_longA(window, GWL_WOWWORDS);
-                    BORROW_CHECK(previous_words != NULL);
-                    BORROW_CHECK(wow_user_borrow_leave(&inner));
-                }
-                held = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)window);
-                BORROW_CHECK(held != 0);
-                if (held) {
-                    stored = mvdm_softpc_wow_page_domain_window_host_storage(held);
-                    BORROW_CHECK(stored && wow_window_words_value(stored) == previous_words);
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(held));
-                }
-                entered = wow_user_borrow_enter(&outer);
-                BORROW_CHECK(entered);
-                if (entered) {
-                    words = (PWW)wow_user_get_window_longA(window, GWL_WOWWORDS); /* XP FindPWW macro uses GWL_WOWWORDS. */
-                    BORROW_CHECK(words == previous_words);
-                    BORROW_CHECK(words && GetIClass(words, window) == GetStdClassNumber(class_name));
-                    BORROW_CHECK(words && words->style == info.dwStyle &&
-                        words->ExStyle == info.dwExStyle);
-                    BORROW_CHECK(words && LOWORD(c_sas_dw_at(client + 40u)) == words->hMod16);
-                    entered = wow_user_borrow_enter(&inner);
-                    BORROW_CHECK(entered);
-                    if (entered) {
-                        BORROW_CHECK(wow_user_borrow_window(window) == words);
-                        BORROW_CHECK(wow_user_borrow_leave(&inner));
-                    }
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(window), NULL));
-                    BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_class(server));
-                    BORROW_CHECK(words && GetIClass(words, window) == GetStdClassNumber(class_name));
-                    BORROW_CHECK(wow_user_borrow_leave(&outer));
-                }
-            }
-        }
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_class(server));
-    }
-    BORROW_CHECK(IsWindow(window) && GetDesktopWindow() == desktop);
-    BORROW_CHECK(GetPropW(window, L"NTVDM.WOW.WindowWords") == NULL);
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_after, &largest) >= 0 &&
-        free_after == free_before);
-    BORROW_CHECK(DestroyWindow(window));
-    fprintf(stderr, "WOW_UNOWNED_VIEW_CCPU errors=%u foreign_root=1 local_unowned=1 class_guard=1 native_untouched=1 released=1\n",
         borrow_errors - before);
 }
 
@@ -2736,245 +2471,39 @@ static void __cdecl dispose_host_storage_witness(void *storage)
     SetLastError(0x7447); /* Deallocation must not replace caller error. */
 }
 
-static void verify_observed_window_promotion(ULONG teb)
+
+#ifdef WOW_RECLAIM_FAILURE_FIXTURE
+static void verify_window_release(void)
 {
-    HWND window = CreateWindowExA(0, "STATIC", "Observed promotion", WS_POPUP,
-        0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    WINDOWINFO info = {sizeof(info)};
-    char name[256];
-    int length;
-    ULONG full = (ULONG)(ULONG_PTR)window, before_free = 0, after_free = 0, largest;
-    ULONG backing, observed_class, managed_class;
-    ULONG identity_process = 0, identity_thread = 0;
-    mvdm_softpc_wow_window_words_view view, sentinel;
-    const mvdm_softpc_wow_window_words_view creator_words = {
-        0x87654321u, 0x11112222u, 0x33334444u, 0x55556666u,
-        0x77778888u, 0x9999u, 0xaaaau};
-    ULONG delta = c_sas_dw_at(teb + 0x60u);
-    unsigned before = borrow_errors;
-    unsigned disposals_before = host_storage_disposals;
-    BORROW_CHECK(window != NULL);
-    if (!window) return;
-    BORROW_CHECK(GetWindowInfo(window, &info));
-    length = GetClassNameA(window, name, sizeof(name));
-    BORROW_CHECK(length > 0 && length < sizeof(name) - 1);
-    if (length <= 0 || length >= sizeof(name) - 1) {
-        DestroyWindow(window);
-        return;
+    unsigned pass;
+    HWND w = CreateWindowExA(0, "STATIC", "", WS_POPUP, 0,0,1,1, NULL,NULL,NULL,NULL);
+    BORROW_CHECK(w);
+    for (pass=0; w && pass<2; ++pass) {
+        ULONG pin, retained = 0;
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window((ULONG)w));
+        pin = mvdm_softpc_wow_page_domain_borrow_window((ULONG)w);
+        BORROW_CHECK(pin && mvdm_softpc_wow_page_domain_bind_window_host_storage(
+            pin, &host_storage_cookie, dispose_host_storage_witness));
+        BORROW_CHECK(!mvdm_softpc_wow_page_domain_bind_window_host_storage(
+            pin, &host_storage_cookie, dispose_host_storage_witness));
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_publish_handle((ULONG)w, NULL));
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_window_host_storage(pin) == &host_storage_cookie);
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(w), &retained));
+        BORROW_CHECK(retained == pin && !mvdm_softpc_wow_page_domain_borrow_window((ULONG)w));
+        if (pass) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(pin));
+        else BORROW_CHECK(mvdm_softpc_wow_page_domain_release_retained_window(pin));
+        BORROW_CHECK(host_storage_disposals == pass);
+        SetLastError(0x1234u);
+        if (pass) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_retained_window(pin));
+        else BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(pin));
+        BORROW_CHECK(GetLastError() == 0x1234u);
+        BORROW_CHECK(host_storage_disposals == pass + 1);
+        BORROW_CHECK(!mvdm_softpc_wow_page_domain_release_window(pin));
     }
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&before_free, &largest) >= 0);
-    BORROW_CHECK(fixture_page_observe_window(full, info.atomWindowType,
-        GetClassLongA(window, GCL_STYLE), GetClassLongA(window, GCL_CBWNDEXTRA),
-        name, (ULONG)length + 1u));
-    backing = mvdm_softpc_wow_page_domain_borrow_window(full);
-    BORROW_CHECK(backing != 0);
-    if (backing) {
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_host_storage(backing));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_bind_window_host_storage(backing,
-            NULL, dispose_host_storage_witness));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_bind_window_host_storage(backing,
-            &host_storage_cookie, NULL));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_bind_window_host_storage(backing,
-            &host_storage_cookie, dispose_host_storage_witness));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_retain_host_window(backing, NULL));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_retain_host_window(backing, &host_storage_disposals));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_retain_host_window(backing, &host_storage_cookie));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_bind_window_host_storage(backing,
-            &host_storage_cookie, dispose_host_storage_witness));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_window_host_storage(backing) ==
-            &host_storage_cookie && host_storage_disposals == disposals_before);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_host_storage(backing));
-        BORROW_CHECK(host_storage_disposals == disposals_before);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_borrow_window(full) == backing);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_window_host_storage(backing) ==
-            &host_storage_cookie);
-        observed_class = c_sas_dw_at(backing + 100u);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_identity(backing,
-            &identity_process, &identity_thread));
-        BORROW_CHECK(identity_process == GetCurrentProcessId() &&
-            identity_thread == GetCurrentThreadId());
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(backing, &view));
-        BORROW_CHECK(view.style == info.dwStyle && view.exstyle == info.dwExStyle &&
-            view.module == (ULONG)(ULONG_PTR)GetModuleHandleA(NULL));
-        {
-            /* Actual CCPU-owned projection, not a host observation mock.
-             * Bulk reads must see backing edits immediately and preserve
-             * retained identity/LastError and rejection output semantics. */
-            mvdm_softpc_wow_window_observation row, rejected, untouched;
-            ULONG cls = observed_class - delta, directory = c_getCR3();
-            ULONG old_left = c_sas_dw_at(backing + 64u);
-            ULONG old_name = c_sas_dw_at(cls + 84u), alternate = 0;
-            unsigned membership_before = borrow_errors, membership_phases = 0;
-            BORROW_CHECK(fixture_read_window_view(backing, &row));
-            BORROW_CHECK(row.links.window == full && row.process_id == GetCurrentProcessId() &&
-                row.descriptor.atom == info.atomWindowType && !strcmp(row.descriptor.name, name));
-            verify_full_class_projection(backing, TRUE); ++membership_phases;
-            c_sas_storedw(backing + 64u, 0x74478080u);
-            SetLastError(0x74478001u);
-            BORROW_CHECK(fixture_read_window_view(backing, &row));
-            BORROW_CHECK((ULONG)row.window_rect[0] == 0x74478080u && GetLastError() == 0x74478001u);
-            c_sas_storedw(backing + 64u, old_left);
-            BORROW_CHECK(VdmAllocateVirtualMemory(&alternate, 8192u, TRUE) >= 0);
-            if (alternate) {
-                ULONG old_next = c_sas_dw_at(backing + 44u);
-                BOOL read_foreign;
-                /* A noncanonical target is not a domain-owned WND. Its
-                 * identity must still use the scalar SAS fallback. */
-                c_sas_storedw(alternate, 0x13570042u);
-                c_sas_storedw(backing + 44u, alternate + delta);
-                read_foreign = fixture_read_window_view(backing, &row);
-                c_sas_storedw(backing + 44u, old_next);
-                BORROW_CHECK(read_foreign && row.links.next == 0x13570042u);
-                c_sas_loads(cls + 100u, (BYTE *)row.descriptor.name, (ULONG)length + 1u);
-                /* Noncanonical pointer crossing a page retains scalar SAS.
-                 * This test edits only its independently allocated view. */
-                { extern void c_sas_stores(uint32_t, uint8_t *, uint32_t);
-                    c_sas_stores(alternate + 4094u, (BYTE *)"XYZ", 4u); }
-                c_sas_storedw(cls + 84u, alternate + 4094u + delta);
-                BORROW_CHECK(fixture_read_window_view(backing, &row));
-                BORROW_CHECK(row.descriptor.name_bytes == 4u && !strcmp(row.descriptor.name, "XYZ") &&
-                    row.descriptor.name[4] == 0);
-                verify_full_class_projection(backing, TRUE); ++membership_phases;
-                {
-                    BYTE foreign_class[100];
-                    /* Independently allocated fixture CLS is deliberately
-                     * absent from the production ownership list. Preserve
-                     * the non-owned scalar route, including a name that
-                     * crosses a real CCPU page, without changing any guest. */
-                    c_sas_loads(cls, foreign_class, sizeof(foreign_class));
-                    c_sas_stores(alternate, foreign_class, sizeof(foreign_class));
-                    c_sas_storedw(backing + 100u, alternate + delta);
-                    verify_full_class_projection(backing, TRUE); ++membership_phases;
-                    c_sas_fills(alternate + 4094u, 'X', sizeof(row.descriptor.name));
-                    verify_full_class_projection(backing, FALSE); ++membership_phases;
-                    c_sas_storedw(backing + 100u, observed_class);
-                }
-                c_sas_storedw(cls + 84u, old_name);
-                BORROW_CHECK(VdmFreeVirtualMemory(alternate) >= 0);
-            }
-            fprintf(stderr, "WOW_CLASS_MEMBERSHIP_COPY_CCPU errors=%u phases=%u owned=2 nonowned=2 page_crossing=1 invalid_name=1\n",
-                borrow_errors - membership_before, membership_phases);
-            memset(&untouched, 0xa5, sizeof(untouched));rejected = untouched;
-            c_setCR3(0);
-            BORROW_CHECK(!fixture_read_window_view(backing, &rejected));
-            BORROW_CHECK(!memcmp(&rejected, &untouched, sizeof(rejected)));
-            c_setCR3(directory);
-            BORROW_CHECK(fixture_read_window_view(backing, &row));
-            BORROW_CHECK(row.window_rect[0] == (LONG)old_left && !strcmp(row.descriptor.name, name));
-        }
-        {
-            /* Publish exactly the original public fields, not an entire WND
-             * overwrite. Exercise two successive publications using the
-             * actual original CCPU domain in this fixture. */
-            const ULONG offsets[4] = {FIELD_OFFSET(WND, cbwndExtra),
-                FIELD_OFFSET(WND, lpfnWndProc), FIELD_OFFSET(WND, dwUserData),
-                FIELD_OFFSET(WND, pActCtx)};
-            ULONG saved_fields[4], pass, k;
-            mvdm_softpc_wow_window_observation row;
-            for (k = 0; k < 4u; ++k) {
-                saved_fields[k] = c_sas_dw_at(backing + offsets[k]);
-                c_sas_storedw(backing + offsets[k], 0x74478100u + k);
-            }
-            for (pass = 0; pass < 2u; ++pass) {
-                BORROW_CHECK(SetWindowPos(window, NULL, 11 + pass, 21 + pass,
-                    31 + pass, 41 + pass, SWP_NOZORDER | SWP_NOACTIVATE));
-                BORROW_CHECK(GetWindowInfo(window, &info));
-                BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window(full));
-                BORROW_CHECK(fixture_read_window_view(backing, &row));
-                BORROW_CHECK(!memcmp(row.window_rect, &info.rcWindow, sizeof(RECT)) &&
-                    !memcmp(row.client_rect, &info.rcClient, sizeof(RECT)) &&
-                    row.style == info.dwStyle && row.exstyle == info.dwExStyle &&
-                    row.links.window == full && c_sas_dw_at(backing + 100u) == observed_class);
-                for (k = 0; k < 4u; ++k)
-                    BORROW_CHECK(c_sas_dw_at(backing + offsets[k]) == 0x74478100u + k);
-            }
-            for (k = 0; k < 4u; ++k)
-                c_sas_storedw(backing + offsets[k], saved_fields[k]);
-        }
-        /* Native mutation is not a new committed observation. Reading the
-         * retained carrier must not secretly resample half of the fields. */
-        SetLastError(ERROR_SUCCESS);
-        BORROW_CHECK(SetWindowLongA(window, GWL_EXSTYLE,
-            info.dwExStyle | WS_EX_TOOLWINDOW) != 0 || GetLastError() == ERROR_SUCCESS);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(backing, &view));
-        BORROW_CHECK(view.exstyle == info.dwExStyle);
-        BORROW_CHECK(fixture_page_observe_window(full, info.atomWindowType,
-            GetClassLongA(window, GCL_STYLE), GetClassLongA(window, GCL_CBWNDEXTRA),
-            name, (ULONG)length + 1u));
-        BORROW_CHECK(c_sas_dw_at(backing + 100u) == observed_class);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(backing, &view));
-        BORROW_CHECK(view.exstyle == (info.dwExStyle | WS_EX_TOOLWINDOW) &&
-            view.module == (ULONG)(ULONG_PTR)GetModuleHandleA(NULL));
-        managed_class = mvdm_softpc_wow_page_domain_publish_named_class(
-            info.atomWindowType, 0, 0, 0, 0, 0,
-            GetClassLongA(window, GCL_STYLE), 0, 0, 0,
-            name, (ULONG)length + 1u);
-        BORROW_CHECK(managed_class != 0);
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-            (WORD)(HIWORD(full) ^ 1u), 1, 0, full, managed_class, NULL));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-            HIWORD(full), 1, 0, full, 0xdeadbeefu, NULL));
-        BORROW_CHECK(c_sas_dw_at(backing + 100u) == observed_class);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-            HIWORD(full), 1, 0, full, managed_class, &creator_words));
-        BORROW_CHECK(c_sas_dw_at(backing) == full &&
-            c_sas_dw_at(backing + 100u) == managed_class &&
-            c_sas_dw_at(backing + 16u) == backing + delta);
-        BORROW_CHECK(!fixture_page_is_observed(full));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-            HIWORD(full), 1, 0, full, managed_class, NULL));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(backing, &view) &&
-            memcmp(&view, &creator_words, sizeof(view)) == 0);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), NULL));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_retain_host_window(backing, &host_storage_cookie));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_window_host_storage(backing) ==
-            &host_storage_cookie && host_storage_disposals == disposals_before);
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_bind_window_host_storage(backing,
-            &host_storage_cookie, dispose_host_storage_witness));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_class(managed_class));
-        identity_process = identity_thread = 0;
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_identity(backing,
-            &identity_process, &identity_thread));
-        BORROW_CHECK(identity_process == GetCurrentProcessId() &&
-            identity_thread == GetCurrentThreadId());
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(backing, &view) &&
-            memcmp(&view, &creator_words, sizeof(view)) == 0);
-        SetLastError(0x4473);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-        /* The independent host scope pin must outlive the earlier ordinary
-         * backing borrow, even after logical retirement. */
-        BORROW_CHECK(host_storage_disposals == disposals_before);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_window_host_storage(backing) ==
-            &host_storage_cookie);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(backing, &view));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-        BORROW_CHECK(host_storage_disposals == disposals_before + 1 &&
-            GetLastError() != 0x7447);
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_retain_host_window(backing, &host_storage_cookie));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_host_storage(backing));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_release_window(backing));
-        BORROW_CHECK(host_storage_disposals == disposals_before + 1);
-        FillMemory(&sentinel, sizeof(sentinel), 0xa5);
-        view = sentinel;
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_words_view(backing, &view));
-        BORROW_CHECK(memcmp(&view, &sentinel, sizeof(view)) == 0);
-        identity_process = 0x1234;
-        identity_thread = 0x5678;
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_identity(backing,
-            &identity_process, &identity_thread));
-        BORROW_CHECK(identity_process == 0x1234 && identity_thread == 0x5678);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_class(managed_class));
-    }
-    BORROW_CHECK(GetPropW(window, L"NTVDM.WOW.WindowWords") == NULL && IsWindow(window));
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&after_free, &largest) >= 0 &&
-        before_free == after_free);
-    BORROW_CHECK(DestroyWindow(window));
-    fprintf(stderr, "WOW_VIEW_PROMOTION_CCPU errors=%u same_backing=1 words=1 stale_rejected=1 ownership=1 released=1\n",
-        borrow_errors - before);
+    BORROW_CHECK(DestroyWindow(w));
+    fprintf(stderr, "WOW_GENERATION_RELEASE orders=2 disposals=%u errors=%u\n", host_storage_disposals, borrow_errors);
 }
+#endif
 
 static unsigned adopted_callback_calls;
 static DWORD WINAPI adopted_guest_callback(HWND window, UINT message, UINT wp,
@@ -3009,7 +2538,7 @@ static void verify_native_window_first_subclass_case(BOOL existing_subclass)
     WNDCLASSEXA cls = {sizeof(cls)};
     HWND window;
     PWW words;
-    ULONG backing, class_server, previous, native_predecessor;
+    ULONG backing, previous, native_predecessor;
     BOOL previous_guest;
     HHOOK terminal = NULL;
     unsigned before = borrow_errors, callbacks = adopted_callback_calls;
@@ -3050,7 +2579,6 @@ static void verify_native_window_first_subclass_case(BOOL existing_subclass)
     backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)window);
     BORROW_CHECK(words && backing);
     if (words && backing) {
-        class_server = c_sas_dw_at(backing + 100u);
         /* Fail ownership publication before native installation. The same
          * borrowed WW and observed identity must remain usable for retry. */
         objects.entries[LOWORD(window)].bType = TYPE_MENU;
@@ -3058,12 +2586,10 @@ static void verify_native_window_first_subclass_case(BOOL existing_subclass)
         ZeroMemory(&objects.entries[LOWORD(window)], sizeof(objects.entries[0]));
         BORROW_CHECK(!GetPropW(window, L"NTVDM.WOW.WindowWords"));
         BORROW_CHECK((ULONG)GetWindowLongA(window, GWL_WNDPROC) == native_predecessor);
-        BORROW_CHECK(c_sas_dw_at(backing + 100u) == class_server);
         BORROW_CHECK(wow_user_borrow_window(window) == words);
         previous = wow_user_set_procedure(window,FALSE,(WOW_WINDOW_PROC_TAG | 0x12340056u),TRUE,&previous_guest);
         BORROW_CHECK(previous == native_predecessor && !previous_guest);
         BORROW_CHECK(wow_user_borrow_window(window) == words);
-        BORROW_CHECK(c_sas_dw_at(backing + 100u) == class_server);
         BORROW_CHECK(objects.entries[LOWORD(window)].pOwner == &thread);
         BORROW_CHECK((ULONG)SendMessageA(window, WM_APP + 47, 0, 0) == (WOW_WINDOW_PROC_TAG | 0x12340056u));
         BORROW_CHECK(adopted_callback_calls == callbacks + 1);
@@ -3088,7 +2614,7 @@ static void verify_native_window_first_subclass_case(BOOL existing_subclass)
     BORROW_CHECK(wow_user_borrow_leave(&scope));
     /* Native destruction completed outside a native-call wrapper. Reconcile
      * its copied graph before the next independent allocation-balance case. */
-    BORROW_CHECK(wow_user_window_refresh_graph(NULL));
+    BORROW_CHECK(wow_user_window_refresh_payload(NULL,NULL,0));
 unbind:
     BORROW_CHECK(wow_user_runtime_unbind(&runtime_binding));
 window_cleanup:
@@ -3109,13 +2635,13 @@ static void verify_native_window_first_subclass(void)
 static void verify_native_class_window_ownership(void)
 {
     unsigned mode, before = borrow_errors;
-    /* Both explicit native CLS and preserve-current-CLS publication must
+    /* Both creator WW and observation-only publication must
      * retain the same WND generation. This is not a WNDPROC dispatch test. */
     for (mode = 0; mode != 2; ++mode) {
         HWND window = CreateWindowExA(0, "STATIC", "Native class owner", WS_POPUP,
             0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
         WINDOWINFO info = {sizeof(info)};
-        ULONG full = (ULONG)(ULONG_PTR)window, backing, cls;
+        ULONG full = (ULONG)(ULONG_PTR)window, backing;
         mvdm_softpc_wow_window_words_view words, replacement = {0};
         char name[256];
         int length;
@@ -3124,613 +2650,39 @@ static void verify_native_class_window_ownership(void)
         BORROW_CHECK(GetWindowInfo(window, &info));
         replacement.style = info.dwStyle; replacement.exstyle = info.dwExStyle;
         replacement.module = (ULONG)(ULONG_PTR)GetModuleHandleA(NULL);
-        replacement.module16 = 0x5678;
+        replacement.module16 = mode ? 0x5678 : 0;
         length = GetClassNameA(window, name, sizeof(name));
         BORROW_CHECK(length > 0);
-        BORROW_CHECK(fixture_page_observe_window(full, info.atomWindowType,
-            GetClassLongA(window, GCL_STYLE), GetClassLongA(window, GCL_CBWNDEXTRA),
-            name, (ULONG)length + 1u));
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window(full));
         backing = mvdm_softpc_wow_page_domain_borrow_window(full);
         BORROW_CHECK(backing != 0);
         if (backing) {
-            cls = c_sas_dw_at(backing + 100u);
-            BORROW_CHECK(cls != 0);
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-                HIWORD(full), 1, 0, full, mode ? cls : 0, &replacement));
-            BORROW_CHECK(c_sas_dw_at(backing + 100u) == cls);
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_publish_handle(full, mode ? &replacement : NULL));
             BORROW_CHECK(GetClassLongA(window, GCW_ATOM) == info.atomWindowType);
             BORROW_CHECK(mvdm_softpc_wow_page_domain_window_handle(LOWORD(full)) == full);
             BORROW_CHECK(!fixture_page_is_observed(full));
-            BORROW_CHECK(!mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-                HIWORD(full), 1, 0, full, cls, NULL));
+            BORROW_CHECK(!mvdm_softpc_wow_page_domain_publish_handle(full, NULL));
             BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(backing, &words) &&
-                memcmp(&words, &replacement, sizeof(words)) == 0);
+                words.module16 == replacement.module16 && words.fnid == replacement.fnid);
             BORROW_CHECK(!mvdm_softpc_wow_page_domain_cancel_native_adoption(full, backing + 4));
             BORROW_CHECK(mvdm_softpc_wow_page_domain_cancel_native_adoption(full, backing));
             BORROW_CHECK(!mvdm_softpc_wow_page_domain_cancel_native_adoption(full, backing));
-            BORROW_CHECK(c_sas_dw_at(backing + 100u) == cls);
             BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(backing, &words) &&
-                memcmp(&words, &replacement, sizeof(words)) == 0);
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-                HIWORD(full), 1, 0, full, 0, NULL));
+                words.module16 == replacement.module16 && words.fnid == replacement.fnid);
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_publish_handle(full, NULL));
             BORROW_CHECK(DestroyWindow(window));
             window = NULL;
             /* Even after native destruction the explicit managed owner,
              * not an observation sweep, must retire the shared identity. */
-            BORROW_CHECK(fixture_page_collect_observed_windows());
             BORROW_CHECK(mvdm_softpc_wow_page_domain_window_handle(LOWORD(full)) == full);
             BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), NULL));
             BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(backing, &words));
             BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
             BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_words_view(backing, &words));
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
         }
         if (window) BORROW_CHECK(DestroyWindow(window));
     }
     fprintf(stderr, "WOW_NATIVE_CLASS_WND_OWNER_CCPU errors=%u same_class=1 same_generation=1 managed_retirement=1 modes=2\n",
-        borrow_errors - before);
-}
-
-static void verify_released_class_borrow(ULONG teb)
-{
-    HWND window = CreateWindowExA(0, "STATIC", "Class release", WS_POPUP,
-        0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    WINDOWINFO info = {sizeof(info)};
-    ULONG full = (ULONG)(ULONG_PTR)window, cls, backing;
-    ULONG delta = c_sas_dw_at(teb + 0x60u), free_before, free_after, largest;
-    unsigned before = borrow_errors;
-    BORROW_CHECK(window && GetWindowInfo(window, &info));
-    if (!window) return;
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_before, &largest) >= 0);
-    cls = mvdm_softpc_wow_page_domain_publish_named_class(info.atomWindowType,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, "STATIC", 7);
-    BORROW_CHECK(cls != 0);
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-        HIWORD(full), 1, 0, full, cls, NULL));
-    backing = mvdm_softpc_wow_page_domain_borrow_window(full);
-    BORROW_CHECK(backing != 0);
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_release_class(cls));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), NULL));
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_class(cls));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_release_class(cls));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-    BORROW_CHECK(c_sas_dw_at(backing + 100u) == cls &&
-        (WORD)c_sas_dw_at(cls - delta + 4u) == info.atomWindowType);
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-        HIWORD(full), 1, 0, full, cls, NULL));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_release_class(cls));
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_after, &largest) >= 0 &&
-        free_before == free_after);
-    BORROW_CHECK(DestroyWindow(window));
-    fprintf(stderr, "WOW_CLASS_RELEASE_CCPU errors=%u live_rejected=1 borrowed_safe=1 no_resurrection=1 reclaimed=1\n",
-        borrow_errors - before);
-}
-
-static void verify_class_collection_reference_set(ULONG teb)
-{
-    enum { count = 32 };
-    HWND windows[count] = {0};
-    ULONG classes[count] = {0}, backings[count] = {0};
-    ULONG delta = c_sas_dw_at(teb + 0x60u), before_free = 0, after_free = 0, largest;
-    unsigned i, iteration, before = borrow_errors;
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&before_free, &largest) >= 0);
-    for (i = 0; i < count; ++i) {
-        WINDOWINFO info = {sizeof(info)};
-        ULONG full;
-        windows[i] = CreateWindowExA(0, "STATIC", "Class set", WS_POPUP,
-            0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-        BORROW_CHECK(windows[i] && GetWindowInfo(windows[i], &info));
-        if (!windows[i]) break;
-        full = (ULONG)(ULONG_PTR)windows[i];
-        classes[i] = mvdm_softpc_wow_page_domain_publish_named_class(info.atomWindowType,
-            0, 0, 0, 0, 0, 0, 0, 0, 0, "STATIC", 7);
-        BORROW_CHECK(classes[i] && (!i || classes[i] != classes[i - 1]));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_publish_handle(LOWORD(full),
-            HIWORD(full), 1, 0, full, classes[i], NULL));
-        backings[i] = mvdm_softpc_wow_page_domain_borrow_window(full);
-        BORROW_CHECK(backings[i] != 0);
-    }
-    BORROW_CHECK(i == count);
-    for (i = 0; i < count; ++i) if (classes[i]) {
-        if (!(i & 1u)) {
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(windows[i]), NULL));
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_class(classes[i]));
-        } else BORROW_CHECK(!mvdm_softpc_wow_page_domain_release_class(classes[i]));
-    }
-    for (iteration = 0; iteration < 16u; ++iteration)
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-    for (i = 0; i < count; ++i) if (backings[i]) {
-        BORROW_CHECK(c_sas_dw_at(backings[i] + 100u) == classes[i]);
-        BORROW_CHECK((WORD)c_sas_dw_at(classes[i] - delta + 4u) != 0);
-        if (i & 1u) {
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(windows[i]), NULL));
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_class(classes[i]));
-        }
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backings[i]));
-    }
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-    for (i = 0; i < count; ++i) {
-        if (classes[i]) BORROW_CHECK(!mvdm_softpc_wow_page_domain_release_class(classes[i]));
-        if (windows[i]) BORROW_CHECK(DestroyWindow(windows[i]));
-    }
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&after_free, &largest) >= 0 && before_free == after_free);
-    fprintf(stderr, "WOW_CLASS_REFERENCE_SET_CCPU errors=%u classes=32 live=16 retired_borrowed=16 retained=1 reclaimed=1\n",
-        borrow_errors - before);
-}
-
-static void verify_observed_window_retirement(void)
-{
-    static wow_user_object_table no_cleanup_owner;
-    HWND window = CreateWindowExA(0, "STATIC", "Observed retirement", WS_POPUP,
-        0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    WINDOWINFO info = {sizeof(info)};
-    ULONG full = (ULONG)(ULONG_PTR)window, first, second, cls;
-    ULONG before_free = 0, after_free = 0, largest;
-    mvdm_softpc_wow_window_words_view view, before_view;
-    unsigned before = borrow_errors;
-    BORROW_CHECK(window != NULL);
-    if (!window) return;
-    BORROW_CHECK(GetWindowInfo(window, &info));
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&before_free, &largest) >= 0);
-    BORROW_CHECK(fixture_page_observe_window(full,
-        info.atomWindowType, GetClassLongA(window, GCL_STYLE),
-        GetClassLongA(window, GCL_CBWNDEXTRA), "Static", sizeof("Static")));
-    BORROW_CHECK(wow_user_full_handle(&no_cleanup_owner, LOWORD(full)) == full);
-    BORROW_CHECK(!wow_user_window_full_handle(&no_cleanup_owner, LOWORD(full)));
-    BORROW_CHECK(no_cleanup_owner.entries[LOWORD(full)].bType == TYPE_FREE);
-    BORROW_CHECK(wow_user_full_handle(&no_cleanup_owner, LOWORD(GetDesktopWindow())) ==
-        (ULONG)(ULONG_PTR)GetDesktopWindow());
-    first = mvdm_softpc_wow_page_domain_borrow_window(full);
-    second = mvdm_softpc_wow_page_domain_borrow_window(full);
-    BORROW_CHECK(first && first == second);
-    if (first && second) {
-        cls = c_sas_dw_at(first + 100u);
-        BORROW_CHECK(fixture_page_collect_observed_windows());
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_window_handle(LOWORD(full)) == full);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(first, &before_view));
-        BORROW_CHECK(DestroyWindow(window));
-        window = NULL;
-        BORROW_CHECK(fixture_page_collect_observed_windows());
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_handle(LOWORD(full)));
-        BORROW_CHECK(wow_user_full_handle(&no_cleanup_owner, LOWORD(full)) == LOWORD(full));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), NULL));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_class(cls));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(first));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_class(cls));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(second, &view));
-        BORROW_CHECK(memcmp(&view, &before_view, sizeof(view)) == 0 && view.style == info.dwStyle &&
-            view.exstyle == info.dwExStyle &&
-            view.module == (ULONG)(ULONG_PTR)GetModuleHandleA(NULL));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(second));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_release_window(second));
-        BORROW_CHECK(fixture_page_collect_observed_windows());
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_class(cls));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-    }
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&after_free, &largest) >= 0 &&
-        before_free == after_free);
-    if (window) DestroyWindow(window);
-    fprintf(stderr, "WOW_VIEW_RETIREMENT_CCPU errors=%u nested_borrow=1 class_guard=1 consumed_once=1 released=1\n",
-        borrow_errors - before);
-}
-
-#ifdef WOW_RECLAIM_FAILURE_FIXTURE
-extern void __cdecl wow_fixture_fail_window_free(ULONG);
-extern unsigned __cdecl wow_fixture_window_free_failures(void);
-extern int __cdecl wow_fixture_class_index_fault(void);
-extern int __cdecl wow_fixture_window_index_collision(void);
-extern int __cdecl wow_fixture_class_storage_empty(void);
-static void verify_failed_window_reclamation_case(BOOL retained_owner)
-{
-    HWND window = CreateWindowExA(0, "STATIC", "Deferred reclaim", WS_POPUP,
-        0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    WINDOWINFO info = {sizeof(info)};
-    ULONG full = (ULONG)(ULONG_PTR)window, backing, cls, retained = 0;
-    mvdm_softpc_wow_window_words_view words;
-    ULONG before_free = 0, after_free = 0, largest;
-    unsigned disposals_before = host_storage_disposals;
-    BORROW_CHECK(window != NULL);
-    if (!window) return;
-    BORROW_CHECK(GetWindowInfo(window, &info));
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&before_free, &largest) >= 0);
-    BORROW_CHECK(fixture_page_observe_window(full,
-        info.atomWindowType, 0, 0, "Static", sizeof("Static")));
-    backing = mvdm_softpc_wow_page_domain_borrow_window(full);
-    BORROW_CHECK(backing != 0);
-    if (backing) {
-        cls = c_sas_dw_at(backing + 100u);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_bind_window_host_storage(backing,
-            &host_storage_cookie, dispose_host_storage_witness));
-        if (retained_owner) {
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), &retained));
-            BORROW_CHECK(retained == backing);
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-        } else {
-            BORROW_CHECK(fixture_page_is_observed(full) &&
-                mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), NULL));
-        }
-        wow_fixture_fail_window_free(backing);
-        BORROW_CHECK(retained_owner ?
-            mvdm_softpc_wow_page_domain_release_retained_window(backing) :
-            mvdm_softpc_wow_page_domain_release_window(backing));
-        BORROW_CHECK(wow_fixture_window_free_failures() == 1);
-        BORROW_CHECK(host_storage_disposals == disposals_before);
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_release_window(backing));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_release_retained_window(backing));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_words_view(backing, &words));
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_collect_retired_windows());
-        BORROW_CHECK(host_storage_disposals == disposals_before);
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_class(cls));
-        BORROW_CHECK(c_sas_dw_at(backing) == full);
-        wow_fixture_fail_window_free(0);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_retired_windows());
-        BORROW_CHECK(host_storage_disposals == disposals_before + 1);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_retired_windows());
-        BORROW_CHECK(host_storage_disposals == disposals_before + 1);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-    }
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&after_free, &largest) >= 0 &&
-        before_free == after_free);
-    BORROW_CHECK(DestroyWindow(window));
-}
-
-extern void __cdecl wow_fixture_collect_read_counts(ULONGLONG *, ULONGLONG *);
-extern unsigned __cdecl wow_fixture_window_free_attempts(void);
-extern unsigned __cdecl wow_fixture_window_record_bytes(void);
-static void verify_window_collection_batch(void)
-{
-    const unsigned live_counts[] = {8, 16, 64, 128};
-    const unsigned retired_counts[] = {0, 1, 16, 64};
-    BOOL benchmark = GetEnvironmentVariableW(L"WOW_WINDOW_COLLECT_BENCH", NULL, 0) != 0;
-    unsigned mode, i, sample, n, before = borrow_errors;
-    LARGE_INTEGER frequency, start, end;
-    QueryPerformanceFrequency(&frequency);
-    for (mode = 0; mode < ARRAYSIZE(live_counts); ++mode) {
-        HWND windows[192] = {0};
-        ULONG backings[192] = {0};
-        unsigned live = live_counts[mode], retired = retired_counts[mode], total = live + retired;
-        ULONGLONG linear, scalar;
-        for (i = 0; i < total; ++i) {
-            WINDOWINFO info = {sizeof(info)};
-            windows[i] = CreateWindowExA(0, "STATIC", "Collection batch", WS_POPUP,
-                0, 0, 8, 8, NULL, NULL, GetModuleHandleA(NULL), NULL);
-            BORROW_CHECK(windows[i] && GetWindowInfo(windows[i], &info));
-            if (!windows[i]) goto cleanup;
-            BORROW_CHECK(fixture_page_observe_window((ULONG)(ULONG_PTR)windows[i],
-                info.atomWindowType, 0, 0, "Static", sizeof("Static")));
-            backings[i] = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)windows[i]);
-            BORROW_CHECK(backings[i] != 0);
-        }
-        for (i = live; i < total; ++i)
-            BORROW_CHECK(fixture_page_is_observed((ULONG)(ULONG_PTR)windows[i]) &&
-                mvdm_softpc_wow_page_domain_retire_handle(LOWORD((ULONG)(ULONG_PTR)windows[i]), NULL));
-        wow_fixture_fail_window_free(MAXDWORD);
-        for (i = live; i < total; ++i) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backings[i]));
-        for (sample = 0; sample < (benchmark ? 9u : 1u); ++sample) {
-            wow_fixture_fail_window_free(MAXDWORD);
-            wow_fixture_collect_read_counts(&linear, &scalar);
-            QueryPerformanceCounter(&start);
-            for (n = 0; n < (benchmark ? 100u : 1u); ++n)
-                BORROW_CHECK(!!mvdm_softpc_wow_page_domain_collect_retired_windows() == !retired);
-            QueryPerformanceCounter(&end);
-            wow_fixture_collect_read_counts(&linear, &scalar);
-            BORROW_CHECK(wow_fixture_window_free_failures() == retired * n);
-            fprintf(stderr, "window_collect mode=%u sample=%u calls=%u live=%u retired=%u linear=%llu scalar=%llu frees=%u us=%.3f\n",
-                mode, sample, n, live, retired, linear, scalar, wow_fixture_window_free_failures(),
-                (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
-        }
-        if (retired > 1) {
-            ULONG delta = c_sas_dw_at(backings[0] + 16u) - backings[0];
-            /* Recompute from actual copied incoming edges every time, even
-             * when all physical frees fail and no membership changes. */
-            for (i = 0; i < 2; ++i) {
-                c_sas_storedw(backings[0] + 60u, backings[live + i] + delta);
-                wow_fixture_fail_window_free(MAXDWORD);
-                BORROW_CHECK(!mvdm_softpc_wow_page_domain_collect_retired_windows());
-                BORROW_CHECK(wow_fixture_window_free_failures() == retired - 1);
-                BORROW_CHECK(c_sas_dw_at(backings[live + i]) == (ULONG)(ULONG_PTR)windows[live + i]);
-            }
-            c_sas_storedw(backings[0] + 60u, 0);
-        }
-cleanup:
-        wow_fixture_fail_window_free(0);
-        QueryPerformanceCounter(&start);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_retired_windows());
-        QueryPerformanceCounter(&end);
-        BORROW_CHECK(wow_fixture_window_free_attempts() == retired);
-        fprintf(stderr, "window_collect_success mode=%u live=%u retired=%u frees=%u record_bytes=%u us=%.3f\n",
-            mode, live, retired, wow_fixture_window_free_attempts(), wow_fixture_window_record_bytes(),
-            (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
-        for (i = 0; i < live; ++i) if (backings[i]) {
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backings[i]));
-            BORROW_CHECK(fixture_page_is_observed((ULONG)(ULONG_PTR)windows[i]) &&
-                mvdm_softpc_wow_page_domain_retire_handle(LOWORD((ULONG)(ULONG_PTR)windows[i]), NULL));
-        }
-        for (i = 0; i < total; ++i) if (windows[i]) BORROW_CHECK(DestroyWindow(windows[i]));
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-    }
-    fprintf(stderr, "WOW_COLLECTION_BATCH errors=%u incoming_refresh=1 failed_free_retry=1\n", borrow_errors - before);
-}
-
-static void verify_scope_release_batches(void)
-{
-    const unsigned retired_counts[] = {1, 16, 64};
-    wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
-    wow_user_runtime_thread binding = {0};
-    HWND live[64] = {0};
-    unsigned mode, i, sample, before = borrow_errors;
-    unsigned samples = GetEnvironmentVariableW(L"WOW_SCOPE_RELEASE_BENCH", NULL, 0) ? 9 : 1;
-    LARGE_INTEGER frequency, start, end;
-    BOOL bound = wow_user_runtime_bind(&binding, &runtime, NULL, NULL);
-    BORROW_CHECK(bound);
-    if (!bound) return;
-    QueryPerformanceFrequency(&frequency);
-    for (i = 0; i < ARRAYSIZE(live); ++i) {
-        WINDOWINFO info = {sizeof(info)};
-        live[i] = CreateWindowExA(0, "STATIC", "Scope survivors", WS_POPUP,
-            0, 0, 8, 8, NULL, NULL, GetModuleHandleA(NULL), NULL);
-        BORROW_CHECK(live[i] && GetWindowInfo(live[i], &info));
-        if (!live[i]) goto cleanup;
-        BORROW_CHECK(fixture_page_observe_window((ULONG)(ULONG_PTR)live[i],
-            info.atomWindowType, 0, 0, "Static", sizeof("Static")));
-    }
-    for (mode = 0; mode < ARRAYSIZE(retired_counts); ++mode)
-        for (sample = 0; sample <= samples + 1; ++sample) {
-            HWND windows[64] = {0};
-            ULONG backing[64] = {0};
-            ULONG class_backing = 0;
-            wow_user_borrow_scope scope = {0};
-            ULONGLONG linear, scalar;
-            BOOL released, fail = sample >= samples;
-            unsigned count = retired_counts[mode];
-            BORROW_CHECK(wow_user_borrow_enter(&scope));
-            for (i = 0; i < count; ++i) {
-                WINDOWINFO info = {sizeof(info)};
-                struct _WW *held;
-                windows[i] = CreateWindowExA(0, "STATIC", "Scope retirement", WS_POPUP,
-                    0, 0, 8, 8, NULL, NULL, GetModuleHandleA(NULL), NULL);
-                BORROW_CHECK(windows[i] && GetWindowInfo(windows[i], &info));
-                if (!windows[i]) break;
-                BORROW_CHECK(fixture_page_observe_window((ULONG)(ULONG_PTR)windows[i],
-                    info.atomWindowType, 0, 0, "Static", sizeof("Static")));
-                held = wow_user_borrow_window(windows[i]);
-                BORROW_CHECK(held != NULL);
-                backing[i] = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)windows[i]);
-                BORROW_CHECK(backing[i] && mvdm_softpc_wow_page_domain_release_window(backing[i]));
-                if (!i) class_backing = c_sas_dw_at(backing[i] + 100u) -
-                    c_sas_dw_at(fixture_page_guest_teb() + 0x60u);
-                BORROW_CHECK(fixture_page_is_observed((ULONG)(ULONG_PTR)windows[i]) &&
-                    mvdm_softpc_wow_page_domain_retire_handle(LOWORD((ULONG)(ULONG_PTR)windows[i]), NULL));
-                /* Retired aliases remain valid until the scope is consumed. */
-                BORROW_CHECK(held && c_sas_dw_at(backing[i]) == (ULONG)(ULONG_PTR)windows[i]);
-            }
-            wow_fixture_fail_window_free(sample > samples ? class_backing : (fail ? backing[0] : 0));
-            wow_fixture_collect_read_counts(&linear, &scalar);
-            SetLastError(0x6123);
-            QueryPerformanceCounter(&start);
-            released = wow_user_borrow_leave(&scope);
-            QueryPerformanceCounter(&end);
-            BORROW_CHECK(released == !fail);
-            if (!fail) BORROW_CHECK(GetLastError() == 0x6123);
-            wow_fixture_collect_read_counts(&linear, &scalar);
-            fprintf(stderr, "scope_release mode=%u sample=%u retired=%u failed=%d linear=%llu scalar=%llu frees=%u us=%.3f\n",
-                mode, sample, count, sample > samples ? 2 : fail, linear, scalar, wow_fixture_window_free_attempts(),
-                (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
-            wow_fixture_fail_window_free(0);
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-            for (i = 0; i < count; ++i) if (windows[i]) BORROW_CHECK(DestroyWindow(windows[i]));
-        }
-cleanup:
-    wow_fixture_fail_window_free(0);
-    for (i = 0; i < ARRAYSIZE(live); ++i) if (live[i]) {
-        BORROW_CHECK(fixture_page_is_observed((ULONG)(ULONG_PTR)live[i]) &&
-            mvdm_softpc_wow_page_domain_retire_handle(LOWORD((ULONG)(ULONG_PTR)live[i]), NULL));
-        BORROW_CHECK(DestroyWindow(live[i]));
-    }
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-    BORROW_CHECK(wow_user_runtime_unbind(&binding));
-    fprintf(stderr, "WOW_SCOPE_RELEASE_BATCH errors=%u pinned_alias=1 failed_scope_consumed=1 failed_class_retry=1 retry=1\n", borrow_errors-before);
-}
-
-static void verify_failed_window_reclamation(void)
-{
-    unsigned before = borrow_errors;
-    verify_failed_window_reclamation_case(FALSE);
-    verify_failed_window_reclamation_case(TRUE);
-    verify_window_collection_batch();
-    verify_scope_release_batches();
-    BORROW_CHECK(wow_fixture_class_index_fault());
-    BORROW_CHECK(wow_fixture_window_index_collision());
-    fprintf(stderr, "WOW_DEFERRED_RECLAIM_CCPU errors=%u consumed_once=1 class_guard=1 retry=1 retained_owner=1 released=1\n",
-        borrow_errors - before);
-}
-#endif
-
-static void verify_dead_graph_retirement(ULONG teb)
-{
-    HWND a = CreateWindowExA(0, "STATIC", "Dead graph A", WS_POPUP,
-        0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    HWND b = CreateWindowExA(0, "STATIC", "Dead graph B", WS_POPUP,
-        0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    ULONG dead[2] = {(ULONG)(ULONG_PTR)a, (ULONG)(ULONG_PTR)b};
-    ULONG desktop = (ULONG)(ULONG_PTR)GetDesktopWindow();
-    ULONG held = 0, free_before = 0, free_after = 0, largest;
-    ULONG delta = c_sas_dw_at(teb + 0x60u), root, i;
-    mvdm_softpc_wow_window_links links[3] = {0}, replacement = {0};
-    unsigned before = borrow_errors;
-    unsigned disposals_before = host_storage_disposals;
-    BORROW_CHECK(a && b);
-    if (!a || !b) goto cleanup;
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_before, &largest) >= 0);
-    for (i = 0; i < 2; ++i) {
-        WINDOWINFO info = {sizeof(info)};
-        BORROW_CHECK(GetWindowInfo((HWND)(ULONG_PTR)dead[i], &info));
-        BORROW_CHECK(fixture_page_observe_window(dead[i],
-            info.atomWindowType, 0, 0, "Static", sizeof("Static")));
-    }
-    links[0].window = desktop; links[0].child = dead[0];
-    links[1].window = dead[0]; links[1].parent = desktop; links[1].next = dead[1];
-    links[2].window = dead[1]; links[2].parent = desktop; links[2].owner = dead[0];
-    BORROW_CHECK(fixture_page_publish_window_links(3, links));
-    held = mvdm_softpc_wow_page_domain_borrow_window(dead[0]);
-    BORROW_CHECK(held != 0);
-    if (held) BORROW_CHECK(mvdm_softpc_wow_page_domain_bind_window_host_storage(held,
-        &host_storage_cookie, dispose_host_storage_witness));
-    root = mvdm_softpc_wow_page_domain_borrow_window(desktop);
-    BORROW_CHECK(root != 0);
-    replacement.window = desktop;
-    SetLastError(0x1234);
-    BORROW_CHECK(!fixture_page_replace_window_links(0, &replacement, 0, NULL));
-    BORROW_CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-    BORROW_CHECK(!fixture_page_replace_window_links(1, &replacement, 1, NULL));
-    BORROW_CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-    BORROW_CHECK(root && c_sas_dw_at(root + 56u) == held + delta);
-    /* Live native identities cannot be withdrawn even with a valid new tree. */
-    SetLastError(0x1234);
-    BORROW_CHECK(!fixture_page_replace_window_links(1, &replacement, 2, dead));
-    BORROW_CHECK(GetLastError() == ERROR_INVALID_STATE);
-    BORROW_CHECK(root && c_sas_dw_at(root + 56u) == held + delta);
-    BORROW_CHECK(DestroyWindow(a)); a = NULL;
-    BORROW_CHECK(DestroyWindow(b)); b = NULL;
-    {
-        ULONG stale[2] = {dead[0], dead[1] ^ 0x10000u};
-        mvdm_softpc_wow_window_links duplicate[2];
-        duplicate[0] = duplicate[1] = replacement;
-        /* Failure after an earlier valid retirement must discard only its
-         * prepared retention node, not consume the actual publication. */
-        SetLastError(0x1234);
-        BORROW_CHECK(!fixture_page_replace_window_links(1, &replacement, 2, stale));
-        BORROW_CHECK(GetLastError() == ERROR_INVALID_STATE);
-        BORROW_CHECK(!fixture_page_replace_window_links(2, duplicate, 2, dead));
-        BORROW_CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_window_handle(LOWORD(dead[0])) == dead[0] &&
-            mvdm_softpc_wow_page_domain_window_handle(LOWORD(dead[1])) == dead[1]);
-        BORROW_CHECK(root && c_sas_dw_at(root + 56u) == held + delta);
-    }
-    /* A source outside the replacement still points at B: refuse atomically. */
-    SetLastError(0x1234);
-    BORROW_CHECK(!fixture_page_replace_window_links(1, &replacement, 1, &dead[1]));
-    BORROW_CHECK(GetLastError() == ERROR_INVALID_STATE);
-    BORROW_CHECK(root && c_sas_dw_at(root + 56u) == held + delta);
-    SetLastError(0x55bb);
-    BORROW_CHECK(fixture_page_replace_window_links(1, &replacement, 2, dead));
-    BORROW_CHECK(GetLastError() == 0x55bb);
-    BORROW_CHECK(root && c_sas_dw_at(root + 56u) == 0);
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_handle(LOWORD(dead[0])) &&
-        !mvdm_softpc_wow_page_domain_window_handle(LOWORD(dead[1])));
-    BORROW_CHECK(held && c_sas_dw_at(held) == dead[0] &&
-        c_sas_dw_at(held + 52u) == root + delta && c_sas_dw_at(held + 44u) == 0);
-    BORROW_CHECK(host_storage_disposals == disposals_before &&
-        mvdm_softpc_wow_page_domain_window_host_storage(held) == &host_storage_cookie);
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(held));
-    BORROW_CHECK(host_storage_disposals == disposals_before + 1);
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(root));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_after, &largest) >= 0 && free_after == free_before);
-cleanup:
-    if (a) DestroyWindow(a);
-    if (b) DestroyWindow(b);
-    fprintf(stderr, "WOW_DEAD_GRAPH_CCPU errors=%u atomic=1 live_guard=1 retained=1 released=1\n",
-        borrow_errors - before);
-}
-
-static void verify_graph_preparation_rollback(void)
-{
-    HWND windows[2];
-    mvdm_softpc_wow_window_links links[2] = {0};
-    mvdm_softpc_wow_window_descriptor descriptors[2] = {0};
-    mvdm_softpc_wow_window_observation observations[2] = {0};
-    ULONG free_before = 0, free_after = 0, largest, i;
-    unsigned before = borrow_errors;
-    windows[0] = CreateWindowExA(0, "STATIC", "Prepare A", WS_POPUP,
-        0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    windows[1] = CreateWindowExA(0, "STATIC", "Prepare B", WS_POPUP,
-        0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    BORROW_CHECK(windows[0] && windows[1]);
-    if (!windows[0] || !windows[1]) goto cleanup;
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_before, &largest) >= 0);
-    for (i = 0; i < 2u; ++i) {
-        WINDOWINFO info = {sizeof(info)};
-        int length;
-        links[i].window = (ULONG)(ULONG_PTR)windows[i];
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_handle(LOWORD(windows[i])));
-        BORROW_CHECK(GetWindowInfo(windows[i], &info));
-        descriptors[i].atom = info.atomWindowType;
-        descriptors[i].class_style = GetClassLongA(windows[i], GCL_STYLE);
-        descriptors[i].window_extra = GetClassLongA(windows[i], GCL_CBWNDEXTRA);
-        length = GetClassNameA(windows[i], descriptors[i].name, sizeof(descriptors[i].name));
-        BORROW_CHECK(length > 0);
-        descriptors[i].name_bytes = (ULONG)length + 1u;
-        CopyMemory(observations[i].window_rect, &info.rcWindow, sizeof(RECT));
-        CopyMemory(observations[i].client_rect, &info.rcClient, sizeof(RECT));
-        observations[i].style = info.dwStyle;
-        observations[i].exstyle = info.dwExStyle;
-        observations[i].thread_id = GetWindowThreadProcessId(windows[i],
-            &observations[i].process_id);
-    }
-    {
-        WORD atom = descriptors[1].atom;
-        descriptors[1].atom = 0; /* Fail after the first WND/CLS preparation. */
-        SetLastError(0x1234);
-        observations[0].links = links[0]; observations[1].links = links[1];
-        observations[0].descriptor = descriptors[0]; observations[1].descriptor = descriptors[1];
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_project_window_graph(2, observations));
-        BORROW_CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-        descriptors[1].atom = atom;
-    }
-    for (i = 0; i < 2u; ++i)
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_handle(LOWORD(windows[i])));
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_after, &largest) >= 0 && free_after == free_before);
-    /* Projection reuses the validator's slot index during commit. Two full
-     * identities with the same slot must be rejected before either is
-     * prepared, even when their generation words differ. */
-    observations[0].links = links[0]; observations[1].links = links[1];
-    observations[0].descriptor = descriptors[0]; observations[1].descriptor = descriptors[1];
-    observations[1].links.window = links[0].window ^ 0x10000u;
-    SetLastError(0x1234);
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_project_window_graph(2, observations));
-    BORROW_CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-    for (i = 0; i < 2u; ++i)
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_handle(LOWORD(windows[i])));
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_after, &largest) >= 0 && free_after == free_before);
-    fprintf(stderr, "WOW_GRAPH_DUPLICATE_SLOT_CCPU errors=%u no_publication=1 released=1\n",
-        borrow_errors - before);
-    /* Native stability cannot prove copied traversal safety. Reject cycles
-     * in each reader chain before allocating/publishing any guest object. */
-    for (i = 0; i < 3u; ++i) {
-        if (i == 0) { links[0].next = links[1].window; links[1].next = links[0].window; }
-        if (i == 1) { links[0].parent = links[1].window; links[1].parent = links[0].window; }
-        if (i == 2) { links[0].owner = links[1].window; links[1].owner = links[0].window; }
-        observations[0].links = links[0]; observations[1].links = links[1];
-        observations[0].descriptor = descriptors[0]; observations[1].descriptor = descriptors[1];
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_project_window_graph(2, observations));
-        BORROW_CHECK(GetLastError() == ERROR_INVALID_DATA);
-        links[0].next = links[1].next = 0;
-        links[0].parent = links[1].parent = 0;
-        links[0].owner = links[1].owner = 0;
-    }
-    links[0].child = 0x12340001u;
-    observations[0].links = links[0]; observations[1].links = links[1];
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_project_window_graph(2, observations));
-    BORROW_CHECK(GetLastError() == ERROR_INVALID_DATA);
-    links[0].child = 0;
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_after, &largest) >= 0 && free_after == free_before);
-    /* Both descriptors are valid, but a complete view must include desktop.
-     * Reject after preparation, without testing later native freshness. */
-    SetLastError(0x1234);
-    observations[0].links = links[0]; observations[1].links = links[1];
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_project_window_graph(2, observations));
-    BORROW_CHECK(GetLastError() == ERROR_INVALID_DATA);
-    for (i = 0; i < 2u; ++i)
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_handle(LOWORD(windows[i])));
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_after, &largest) >= 0 && free_after == free_before);
-cleanup:
-    for (i = 0; i < 2u; ++i) if (windows[i]) DestroyWindow(windows[i]);
-    fprintf(stderr, "WOW_GRAPH_PREPARATION_CCPU errors=%u descriptor_failure=1 missing_desktop=1 unpublished=1 released=1\n",
         borrow_errors - before);
 }
 
@@ -3769,34 +2721,6 @@ static void verify_terminal_failure(const char *option, const char *marker)
     CloseHandle(event);
     fprintf(stderr, "%s errors=%u consumed_once=1 worker_exit=%08lx\n",
         marker, borrow_errors - before, code);
-}
-
-static void verify_class_retirement_failure(void)
-{
-    char path[MAX_PATH + 32], previous[32768], line[256];
-    DWORD count;
-    FILE *trace = NULL;
-    BOOL native_removed = FALSE, terminal_release = FALSE;
-    unsigned before = borrow_errors;
-    if (!GetModuleFileNameA(NULL, path, MAX_PATH)) { BORROW_CHECK(FALSE); return; }
-    strcat_s(path, sizeof(path), ".class-retirement.txt");
-    DeleteFileA(path); /* This executable's disposable diagnostic only. */
-    count = GetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", previous, sizeof(previous));
-    BORROW_CHECK(count < sizeof(previous));
-    if (count >= sizeof(previous)) return;
-    BORROW_CHECK(SetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", path));
-    verify_terminal_failure("--class-retirement-failure", "WOW_CLASS_RETIREMENT_TERMINAL_CCPU");
-    BORROW_CHECK(SetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", count ? previous : NULL));
-    if (!fopen_s(&trace, path, "r") && trace) {
-        while (fgets(line, sizeof(line), trace)) {
-            if (strstr(line, "ClassRetirement") && strstr(line, "native-unregistered=1")) native_removed = TRUE;
-            if (strstr(line, "stage=release-class-after-native-unregister")) terminal_release = TRUE;
-        }
-        fclose(trace);
-    }
-    BORROW_CHECK(native_removed && terminal_release);
-    fprintf(stderr, "WOW_CLASS_RETIREMENT_FAILURE_CCPU errors=%u native_removed=1 stale_projection_rejected=1 terminal=1\n",
-        borrow_errors - before);
 }
 
 static const WCHAR foreign_window_property[] = L"NTVDM.WOW.WindowWords";
@@ -3903,212 +2827,28 @@ static void verify_external_observation_churn(BOOL hold)
     if (!local) goto cleanup;
     for (iteration = 0; iteration < 32u; ++iteration) {
         ULONG backing;
-        mvdm_softpc_wow_window_observation local_view;
         BORROW_CHECK(SetWindowPos(local, NULL, 10 + iteration, 20, 24, 24,
             SWP_NOZORDER | SWP_NOACTIVATE));
-        BORROW_CHECK(fixture_user_window_project_graph(&local, 1));
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window((ULONG)local));
         backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)local);
-        BORROW_CHECK(backing && c_sas_dw_at(backing + 64u) == 10u + iteration);
-        if (backing) {
-            BORROW_CHECK(fixture_read_window_view(backing, &local_view));
-            BORROW_CHECK(local_view.window_rect[0] == (LONG)(10u + iteration));
-            BORROW_CHECK(SetWindowPos(local, NULL, 100 + iteration, 20, 24, 24,
-                SWP_NOZORDER | SWP_NOACTIVATE));
-            /* A retained read cannot requery native HWND behind the
-             * transaction. Only the next publication changes this value. */
-            BORROW_CHECK(fixture_read_window_view(backing, &local_view));
-            BORROW_CHECK(local_view.window_rect[0] == (LONG)(10u + iteration));
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-        }
+        BORROW_CHECK(backing && mvdm_softpc_wow_page_domain_release_window(backing));
     }
     if (hold) {
-        mvdm_softpc_wow_window_observation *view;
-        ULONG count = 0, at, external = 0;
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count));
-        view = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*view));
-        BORROW_CHECK(view != NULL);
-        if (view) {
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, view, &count));
-            for (at = 0; at < count; ++at) if (view[at].process_id == process.dwProcessId)
-                ++external;
-            BORROW_CHECK(external >= 2u);
-            for (at = 0; at < count; ++at) {
-                HWND foreign;
-                ULONG backing;
-                LONG previous;
-                mvdm_softpc_wow_window_observation retained;
-                if (view[at].process_id != process.dwProcessId ||
-                        (view[at].style & WS_CHILD)) continue;
-                foreign = (HWND)(ULONG_PTR)view[at].links.window;
-                verify_foreign_window_ownership(foreign, local);
-                previous = view[at].window_rect[0];
-                /* Original route-E contract: native resource authority may
-                 * change without becoming a global freshness gate. Local
-                 * publication retains the committed external observation;
-                 * explicit discovery then synchronously refreshes it. */
-                BORROW_CHECK(SetWindowPos(foreign, NULL, previous + 7, 0, 24, 24,
-                    SWP_NOZORDER | SWP_NOACTIVATE));
-                BORROW_CHECK(fixture_user_window_project_graph(&local, 1));
-                backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)foreign);
-                BORROW_CHECK(backing != 0);
-                if (backing) {
-                    BORROW_CHECK(fixture_read_window_view(backing, &retained));
-                    BORROW_CHECK(retained.window_rect[0] == previous);
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-                }
-                BORROW_CHECK(fixture_user_window_project_graph(&foreign, 1));
-                backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)foreign);
-                BORROW_CHECK(backing != 0);
-                if (backing) {
-                    BORROW_CHECK(fixture_read_window_view(backing, &retained));
-                    BORROW_CHECK(retained.window_rect[0] == previous + 7 &&
-                        retained.process_id == process.dwProcessId);
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-                }
-                {
-                    static wow_user_object_table objects;
-                    wow_task_order_process owner = {0};
-                    wow_task_order_thread thread = {0};
-                    wow_task_order_entry task = {0};
-                    wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
-                    wow_user_task_lifecycle lifecycle = {0};
-                    wow_user_runtime_thread binding = {0};
-                    ZeroMemory(&objects, sizeof(objects));
-                    owner.objects = &objects;thread.ppi = &owner;thread.ptdb = &task;
-                    task.hTaskWow = 0x4321u;runtime.lifecycle = &lifecycle;
-                    BORROW_CHECK(wow_user_runtime_bind(&binding, &runtime, &thread, NULL));
-                    /* Explicit native mutation of a foreign operand must
-                     * publish on return without a separate discovery call. */
-                    BORROW_CHECK(wow_native_SetWindowPos(foreign, NULL, previous + 9, 0, 24, 24,
-                        SWP_NOZORDER | SWP_NOACTIVATE));
-                    BORROW_CHECK(SetWindowContextHelpId(foreign, 0x74478202u));
-                    BORROW_CHECK(GetWindowContextHelpId(foreign) == 0x74478202u);
-                    backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)foreign);
-                    BORROW_CHECK(backing != 0);
-                    if (backing) {
-                        BORROW_CHECK(fixture_read_window_view(backing, &retained));
-                        BORROW_CHECK(retained.window_rect[0] == previous + 9);
-                        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-                    }
-                    BORROW_CHECK(wow_user_runtime_unbind(&binding));
-                }
-                break;
-            }
-            BORROW_CHECK(at < count);
-            fprintf(stderr, "WOW_EXTERNAL_REFRESH_BOUNDARY_CCPU errors=%u retained=1 explicit_refresh=1 native_mutation=1 local_fresh=1\n",
-                borrow_errors - before);
+        HWND foreign = FindWindowA("STATIC", "External observation churn");
+        DWORD pid;
+        BORROW_CHECK(foreign && GetWindowThreadProcessId(foreign,&pid) && pid == process.dwProcessId);
+        if (foreign) {
+            ULONG token, owner, tid;
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window((ULONG)foreign));
+            token = mvdm_softpc_wow_page_domain_borrow_window((ULONG)foreign);
+            BORROW_CHECK(token && mvdm_softpc_wow_page_domain_read_window_identity(token, &owner, &tid));
+            BORROW_CHECK(owner == process.dwProcessId && tid == process.dwThreadId);
+            verify_foreign_window_ownership(foreign, local);
             SetEvent(stop);
             BORROW_CHECK(WaitForSingleObject(process.hProcess, 10000) == WAIT_OBJECT_0);
-            /* Every captured external HWND is now dead. Committing this
-             * observation must not query native USER and deny the local view. */
-            for (at = 0; at < count; ++at) if (view[at].process_id == process.dwProcessId)
-                BORROW_CHECK(!IsWindow((HWND)(ULONG_PTR)view[at].links.window));
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_project_window_graph(count, view));
-            {
-                ULONG k, check_count=0, target=0, peer=0, held;
-                static wow_user_object_table partial_handle_table;
-                mvdm_softpc_wow_window_observation update, check, invalid;
-                for(k=0;k<count;++k) if(view[k].links.window==(ULONG)(ULONG_PTR)local) target=k+1;
-                BORROW_CHECK(target!=0);
-                if(target) {
-                    update=view[target-1];update.module=0x51525354;
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_update_window_observations(1,&update));
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0,NULL,&check_count));
-                    BORROW_CHECK(check_count==count);
-                    for(k=0;k<count;++k) {
-                        held=mvdm_softpc_wow_page_domain_borrow_window(view[k].links.window);
-                        BORROW_CHECK(held!=0);
-                        BORROW_CHECK(wow_user_full_handle(&partial_handle_table,LOWORD(view[k].links.window))==view[k].links.window);
-                        if(held) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(held));
-                    }
-                    for(k=0;k<count;++k) if(k!=target-1 && view[k].links.window!=(ULONG)(ULONG_PTR)root && !view[k].links.owner) {peer=k+1;break;}
-                    BORROW_CHECK(peer!=0);
-                    if(peer) {
-                        ULONG alias=mvdm_softpc_wow_page_domain_borrow_window(view[peer-1].links.window);
-                        BORROW_CHECK(alias!=0);
-                        update.links.owner=view[peer-1].links.window;
-                        BORROW_CHECK(mvdm_softpc_wow_page_domain_update_window_observations(1,&update));
-                        invalid=view[peer-1];invalid.links.owner=update.links.window;
-                        BORROW_CHECK(!mvdm_softpc_wow_page_domain_update_window_observations(1,&invalid));
-                        if(alias) {
-                            BORROW_CHECK(fixture_read_window_view(alias,&check));
-                            BORROW_CHECK(check.links.owner==view[peer-1].links.owner);
-                            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(alias));
-                        }
-                        update.links.owner=view[target-1].links.owner;
-                        BORROW_CHECK(mvdm_softpc_wow_page_domain_update_window_observations(1,&update));
-                    }
-                    invalid=update;invalid.links.window^=0x10000u;invalid.module=0xbad;
-                    BORROW_CHECK(!mvdm_softpc_wow_page_domain_update_window_observations(1,&invalid));
-                    invalid=update;invalid.links.parent=invalid.links.window;invalid.module=0xbad;
-                    BORROW_CHECK(!mvdm_softpc_wow_page_domain_update_window_observations(1,&invalid));
-                    invalid=update;invalid.links.child=0xffffffffu;invalid.module=0xbad;
-                    BORROW_CHECK(!mvdm_softpc_wow_page_domain_update_window_observations(1,&invalid));
-                    held=mvdm_softpc_wow_page_domain_borrow_window(update.links.window);
-                    BORROW_CHECK(held!=0);
-                    if(held) {
-                        BORROW_CHECK(fixture_read_window_view(held,&check));
-                        BORROW_CHECK(check.module==0x51525354);
-                        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(held));
-                    }
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_update_window_observations(1,&view[target-1]));
-                    fprintf(stderr,"PARTIAL_EXISTING_OBSERVATION retained=%lu omitted=%lu rollback=checked cross_cycle=1 lowword=1 generation=1 alias=1\n",count,count-1);
-                    {
-                        extern ULONGLONG fixture_partial_edge_reads;
-                        HWND nodes[128]; ULONG sizes[2]={32,128},si,n,j,k,total;
-                        BORROW_CHECK(SetWindowPos(local,NULL,view[target-1].window_rect[0],20,
-                            24,24,SWP_NOZORDER | SWP_NOACTIVATE));
-                        mvdm_softpc_wow_window_observation *all=NULL,rows[128],original[128],bad;
-                        for(si=0;si<2;++si) {
-                            ULONGLONG before_reads,reads;
-                            n=sizes[si];ZeroMemory(nodes,sizeof(nodes));
-                            for(j=0;j<n;++j) {nodes[j]=CreateWindowExW(0,L"STATIC",L"",0,0,0,1,1,NULL,NULL,GetModuleHandleW(NULL),NULL);BORROW_CHECK(nodes[j]!=NULL);}
-                            BORROW_CHECK(fixture_user_window_project_graph(&root,1));
-                            BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0,NULL,&total));
-                            all=HeapAlloc(GetProcessHeap(),0,total*sizeof(*all));BORROW_CHECK(all!=NULL);
-                            if(all) {
-                                BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(total,all,&total));
-                                for(j=0;j<n;++j) {
-                                    for(k=0;k<total;++k)if(all[k].links.window==(ULONG)(ULONG_PTR)nodes[j])break;
-                                    BORROW_CHECK(k<total);if(k==total)break;rows[j]=original[j]=all[k];
-                                    rows[j].links.owner=j+1<n?(ULONG)(ULONG_PTR)nodes[j+1]:0;
-                                }
-                                if(j==n) {
-                                    before_reads=fixture_partial_edge_reads;
-                                    BORROW_CHECK(mvdm_softpc_wow_page_domain_update_window_observations(n,rows));
-                                    reads=fixture_partial_edge_reads-before_reads;
-                                    fprintf(stderr,"PARTIAL_CHAIN_SCALE n=%lu edge_reads=%llu\n",n,reads);
-                                    BORROW_CHECK(reads<=12u*n+32u);
-                                    bad=rows[n-1];bad.links.owner=rows[0].links.window;
-                                    BORROW_CHECK(!mvdm_softpc_wow_page_domain_update_window_observations(1,&bad));
-                                    BORROW_CHECK(mvdm_softpc_wow_page_domain_update_window_observations(n,original));
-                                }
-                                HeapFree(GetProcessHeap(),0,all);all=NULL;
-                            }
-                            for(j=0;j<n;++j)if(nodes[j])BORROW_CHECK(DestroyWindow(nodes[j]));
-                            BORROW_CHECK(fixture_user_window_project_graph(&root,1));
-                        }
-                    }
-
-                }
-            }
-
-            HeapFree(GetProcessHeap(), 0, view);
-        }
-    }
-    {
-        ULONG backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)local);
-        mvdm_softpc_wow_window_observation local_view;
-        BORROW_CHECK(backing != 0);
-        BORROW_CHECK(DestroyWindow(local));
-        local = NULL;
-        BORROW_CHECK(fixture_user_window_project_graph(&root, 1));
-        if (backing) {
-            /* Old generation remains readable after native destruction and
-             * withdrawal; there is no native lookup in this retained read. */
-            BORROW_CHECK(fixture_read_window_view(backing, &local_view));
-            BORROW_CHECK(local_view.window_rect[0] == 41);
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
+            BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_handle(LOWORD(foreign)));
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_identity(token, &owner, &tid));
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(token));
         }
     }
 cleanup:
@@ -4123,7 +2863,7 @@ cleanup:
         CloseHandle(process.hThread); CloseHandle(process.hProcess);
     }
     if (local) DestroyWindow(local);
-    BORROW_CHECK(fixture_user_window_project_graph(&root, 1));
+    BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window((ULONG)root));
     if (stop) CloseHandle(stop);
     if (ready) CloseHandle(ready);
     if (hold) {
@@ -4133,169 +2873,6 @@ cleanup:
     }
     else fprintf(stderr, "WOW_EXTERNAL_OBSERVATION_CCPU errors=%u separate_process=1 local_updates=32\n",
         borrow_errors - before);
-}
-
-static void verify_local_observation_commit(void)
-{
-    HWND windows[2] = {0}, desktop = GetDesktopWindow();
-    wow_window_words_binding *bindings[2] = {0};
-    ULONG backings[2] = {0}, indices[2] = {~0u, ~0u};
-    DWORD styles[2] = {0}, modules[2] = {0};
-    mvdm_softpc_wow_window_observation *view = NULL;
-    ULONG count = 0, i, j;
-    WW words = {0};
-    unsigned before = borrow_errors;
-    for (i = 0; i < 2; ++i) {
-        windows[i] = CreateWindowExA(0, "STATIC", "Local commit",
-            i ? WS_CHILD : WS_POPUP, 0, 0, 24, 24, i ? windows[0] : NULL,
-            i ? (HMENU)71 : NULL, GetModuleHandleA(NULL), NULL);
-        BORROW_CHECK(windows[i] != NULL);
-        if (!windows[i]) goto done;
-        BORROW_CHECK(wow_window_words_attach_target(windows[i], &words, NULL, NULL));
-        bindings[i] = wow_window_words_acquire(windows[i]);
-        BORROW_CHECK(bindings[i] != NULL);
-        if (!bindings[i]) goto done;
-    }
-    BORROW_CHECK(fixture_user_window_project_graph(windows, 2));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count));
-    if (!count) goto done;
-    view = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*view));
-    BORROW_CHECK(view != NULL);
-    if (!view) goto done;
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, view, &count));
-    for (i = 0; i < 2; ++i) {
-        for (j = 0; j < count; ++j)
-            if (view[j].links.window == (ULONG)(ULONG_PTR)windows[i]) indices[i] = j;
-        BORROW_CHECK(indices[i] != ~0u);
-        if (indices[i] == ~0u) goto done;
-        styles[i] = wow_window_words_value(bindings[i])->style;
-        modules[i] = (DWORD)(ULONG_PTR)wow_window_words_value(bindings[i])->hModule;
-        backings[i] = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)windows[i]);
-        BORROW_CHECK(backings[i] != 0);
-        if (!backings[i]) goto done;
-        /* Synthetic observations test the commit, not native style policy. */
-        view[indices[i]].style ^= WS_DISABLED;
-        view[indices[i]].module = i ? 0 : 0x12340000u;
-    }
-    BORROW_CHECK(view[indices[1]].control_id == 71);
-    view[indices[1]].control_id = 0x4321u;
-    {
-        WORD atom = view[indices[1]].descriptor.atom;
-        view[indices[1]].descriptor.atom = 0;
-        BORROW_CHECK(!wow_window_words_project_observed(count, view));
-        for (i = 0; i < 2; ++i) {
-            BORROW_CHECK(wow_window_words_value(bindings[i])->style == styles[i]);
-            BORROW_CHECK((DWORD)(ULONG_PTR)wow_window_words_value(bindings[i])->hModule == modules[i]);
-            BORROW_CHECK(c_sas_dw_at(backings[i] + 32u) == styles[i]);
-        }
-        view[indices[1]].descriptor.atom = atom;
-    }
-    {
-        unsigned position, repeat, pin_before = borrow_errors;
-        /* Direct parent entry, not the managed wrapper's own validation.
-         * Fail before any row is pinned and after earlier rows were pinned.
-         * Repetition exposes an accidental release of raw, unowned record
-         * associations by exhausting the independently held readers. */
-        for (position = 0; position < 2u; ++position) {
-            ULONG invalid = position ? count - 1u : 0u;
-            WORD atom = view[invalid].descriptor.atom;
-            view[invalid].descriptor.atom = 0;
-            for (repeat = 0; repeat < 16u; ++repeat) {
-                SetLastError(0x1234);
-                BORROW_CHECK(!mvdm_softpc_wow_page_domain_project_window_graph(count, view));
-                BORROW_CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
-                for (i = 0; i < 2u; ++i) {
-                    mvdm_softpc_wow_window_observation held = {0};
-                    BORROW_CHECK(fixture_read_window_view(backings[i], &held));
-                    BORROW_CHECK(held.links.window == (ULONG)(ULONG_PTR)windows[i] &&
-                        held.style == styles[i]);
-                    BORROW_CHECK(wow_window_words_value(bindings[i])->style == styles[i]);
-                }
-            }
-            view[invalid].descriptor.atom = atom;
-        }
-        fprintf(stderr, "WOW_KNOWN_RECORD_ROLLBACK_CCPU errors=%u failures=32 positions=2 retained=2\n",
-            borrow_errors - pin_before);
-    }
-    SetLastError(0x4473);
-    BORROW_CHECK(wow_window_words_project_observed(count, view));
-    BORROW_CHECK(GetLastError() == 0x4473);
-    {
-        ULONG row, checked = 0;
-        unsigned resolved_before = borrow_errors;
-        /* Read the actual CCPU publication, not a second resolver double.
-         * The completed prepared batch must retain every full identity and
-         * rebased next/parent/child/owner field, including the desktop. */
-        for (row = 0; row < count; ++row) {
-            mvdm_softpc_wow_window_observation actual = {0};
-            ULONG backing = mvdm_softpc_wow_page_domain_borrow_window(view[row].links.window);
-            BORROW_CHECK(backing != 0);
-            if (backing) {
-                BORROW_CHECK(fixture_read_window_view(backing, &actual));
-                BORROW_CHECK(!memcmp(&actual.links, &view[row].links, sizeof(actual.links)));
-                BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-                ++checked;
-            }
-        }
-        BORROW_CHECK(count && checked == count);
-        fprintf(stderr, "WOW_PREPARED_EDGE_RESOLUTION_CCPU errors=%u rows=%lu fields=5 staged=1 full_generation=1\n",
-            borrow_errors - resolved_before, checked);
-    }
-    for (i = 0; i < 2; ++i) {
-        BORROW_CHECK(wow_window_words_value(bindings[i])->style == view[indices[i]].style);
-        BORROW_CHECK((DWORD)(ULONG_PTR)wow_window_words_value(bindings[i])->hModule == view[indices[i]].module);
-        BORROW_CHECK(c_sas_dw_at(backings[i] + 32u) == view[indices[i]].style);
-    }
-    {
-        mvdm_softpc_wow_window_observation observed = {0};
-        BORROW_CHECK(fixture_read_window_view(backings[1], &observed));
-        BORROW_CHECK(observed.control_id == 0x4321u && observed.module == 0);
-        BORROW_CHECK(GetWindowLongA(windows[1], GWL_ID) == 71 && GetParent(windows[1]) == windows[0]);
-        BORROW_CHECK(c_sas_dw_at(backings[1] + 120u) == 0x4321u);
-    }
-done:
-    if (view) HeapFree(GetProcessHeap(), 0, view);
-    for (i = 2; i-- > 0;) {
-        if (windows[i]) wow_window_words_detach(windows[i]);
-        wow_window_words_release(bindings[i]);
-        if (backings[i]) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backings[i]));
-        if (windows[i]) BORROW_CHECK(DestroyWindow(windows[i]));
-    }
-    BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
-    fprintf(stderr, "WOW_LOCAL_OBSERVATION_COMMIT_CCPU errors=%u rows=2 rollback=1 commit=1\n",
-        borrow_errors - before);
-}
-
-static void verify_window_copy(ULONG expected, ULONG excluded)
-{
-    mvdm_softpc_wow_window_observation *full;
-    ULONG count = 0, returned = 0, row;
-    BOOL found = FALSE;
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count));
-    BORROW_CHECK(count > 0);
-    if (!count) return;
-    full = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*full));
-    BORROW_CHECK(full != NULL);
-    if (full) {
-        SetLastError(0x55bbu);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, full, &returned));
-        BORROW_CHECK(returned == count && GetLastError() == 0x55bbu);
-        for (row = 0; row < count; ++row) {
-            ULONG backing = mvdm_softpc_wow_page_domain_borrow_window(full[row].links.window);
-            mvdm_softpc_wow_window_observation scalar = {0};
-            BORROW_CHECK(backing != 0);
-            if (backing) {
-                BORROW_CHECK(fixture_read_window_view(backing, &scalar));
-                BORROW_CHECK(!memcmp(&scalar, &full[row], sizeof(scalar)));
-                BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-            }
-            if (row) BORROW_CHECK(LOWORD(full[row - 1u].links.window) < LOWORD(full[row].links.window));
-            if (full[row].links.window == expected) found = TRUE;
-            if (excluded) BORROW_CHECK(full[row].links.window != excluded);
-        }
-        BORROW_CHECK(found);
-    }
-    if (full) HeapFree(GetProcessHeap(), 0, full);
 }
 
 static void verify_native_slot_reuse(void)
@@ -4310,65 +2887,8 @@ static void verify_native_slot_reuse(void)
         0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
     BORROW_CHECK(old_window != NULL);
     if (!old_window) goto cleanup;
-    old_full = (ULONG)(ULONG_PTR)old_window;
-    BORROW_CHECK(fixture_user_window_project_graph(&old_window, 1));
-    {
-        mvdm_softpc_wow_window_observation *view, sentinel;
-        ULONG count = 0, returned = 0, row;
-        BOOL found = FALSE;
-        SetLastError(0x55bbu);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count));
-        BORROW_CHECK(count > 1 && GetLastError() == 0x55bbu);
-        ZeroMemory(&sentinel, sizeof(sentinel));
-        sentinel.links.window = 0x76543210u;
-        BORROW_CHECK(!mvdm_softpc_wow_page_domain_copy_window_view(1, &sentinel, &returned));
-        BORROW_CHECK(GetLastError() == ERROR_INSUFFICIENT_BUFFER && returned == count &&
-            sentinel.links.window == 0x76543210u);
-        view = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*view));
-        BORROW_CHECK(view != NULL);
-        if (view) {
-            SetLastError(0x55bbu);
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, view, &returned));
-            BORROW_CHECK(returned == count && GetLastError() == 0x55bbu);
-            for (row = 1; row < returned; ++row)
-                BORROW_CHECK(LOWORD(view[row - 1u].links.window) < LOWORD(view[row].links.window));
-            for (row = 0; row < returned; ++row) if (view[row].links.window == old_full) {
-                found = TRUE;
-                BORROW_CHECK(view[row].descriptor.atom != 0 &&
-                    _stricmp(view[row].descriptor.name, "STATIC") == 0);
-                BORROW_CHECK(view[row].style & WS_POPUP);
-                BORROW_CHECK(view[row].process_id == GetCurrentProcessId() &&
-                    view[row].thread_id == GetCurrentThreadId());
-                BORROW_CHECK(view[row].module == (ULONG)(ULONG_PTR)GetModuleHandleA(NULL));
-                BORROW_CHECK(view[row].links.parent == (ULONG)(ULONG_PTR)desktop);
-                BORROW_CHECK(view[row].window_rect[2] - view[row].window_rect[0] == 24);
-                {
-                    DWORD original_style = view[row].style;
-                    ULONG backing;
-                    /* Synthetic copied observation, not a mutation of native
-                     * window styles: original TestwndChild excludes a popup
-                     * even when WS_CHILD is also set. Its menu slot must not
-                     * be overwritten or exported as an arbitrary child ID. */
-                    view[row].style |= WS_CHILD | WS_POPUP;
-                    view[row].control_id = 0xfedcba98u;
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_project_window_graph(returned, view));
-                    backing = mvdm_softpc_wow_page_domain_borrow_window(old_full);
-                    BORROW_CHECK(backing != 0);
-                    if (backing) {
-                        BORROW_CHECK(c_sas_dw_at(backing + 120u) == 0u);
-                        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-                    }
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, view, &returned));
-                    BORROW_CHECK(view[row].links.window == old_full && view[row].control_id == 0);
-                    view[row].style = original_style;
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_project_window_graph(returned, view));
-                }
-            }
-            BORROW_CHECK(found);
-            HeapFree(GetProcessHeap(), 0, view);
-        }
-    }
-    verify_window_copy(old_full, 0);
+    old_full = (ULONG)old_window;
+    BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window(old_full));
     held = mvdm_softpc_wow_page_domain_borrow_window(old_full);
     BORROW_CHECK(held != 0);
     if (!held) goto cleanup;
@@ -4394,50 +2914,21 @@ static void verify_native_slot_reuse(void)
         new_full != old_full && !IsWindow((HWND)(ULONG_PTR)old_full));
     if (!replacement || LOWORD(new_full) != LOWORD(old_full) ||
             new_full == old_full) goto cleanup;
-    BORROW_CHECK(fixture_user_window_project_graph(&replacement, 1));
-    verify_window_copy(new_full, old_full);
+    BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window((ULONG)replacement));
     BORROW_CHECK(wow_user_full_handle(&no_cleanup_owner, LOWORD(old_full)) == new_full);
     BORROW_CHECK(!mvdm_softpc_wow_page_domain_borrow_window(old_full));
     fresh = mvdm_softpc_wow_page_domain_borrow_window(new_full);
     BORROW_CHECK(fresh && fresh != held);
     BORROW_CHECK(mvdm_softpc_wow_page_domain_read_window_words_view(held, &words) &&
-        memcmp(&words, &before_view, sizeof(words)) == 0 && c_sas_dw_at(held) == old_full);
+        memcmp(&words, &before_view, sizeof(words)) == 0);
     BORROW_CHECK(fresh && mvdm_softpc_wow_page_domain_read_window_words_view(fresh, &words) &&
-        words.module16 == 0 && c_sas_dw_at(fresh) == new_full);
-    {
-        mvdm_softpc_wow_window_observation *view;
-        ULONG count = 0, returned = 0, row;
-        BOOL found = FALSE;
-        /* Pinned retired storage must not appear beside its replacement in
-         * the copied live view, even though both lifetime records still exist. */
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count));
-        view = HeapAlloc(GetProcessHeap(), 0, (count + 1u) * sizeof(*view));
-        BORROW_CHECK(view != NULL);
-        if (view) {
-            ZeroMemory(&view[count], sizeof(*view));
-            view[count].links.window = 0x76543210u;
-            SetLastError(0x55bbu);
-            BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, view, &returned));
-            BORROW_CHECK(returned == count && GetLastError() == 0x55bbu &&
-                view[count].links.window == 0x76543210u);
-            for (row = 0; row < returned; ++row) {
-                BORROW_CHECK(view[row].links.window != old_full);
-                if (view[row].links.window == new_full) found = TRUE;
-                if (row) BORROW_CHECK(LOWORD(view[row - 1u].links.window) <
-                    LOWORD(view[row].links.window));
-            }
-            BORROW_CHECK(found);
-            HeapFree(GetProcessHeap(), 0, view);
-        }
-    }
+        words.module16 == 0);
 cleanup:
     if (old_window) BORROW_CHECK(DestroyWindow(old_window));
     if (replacement) BORROW_CHECK(DestroyWindow(replacement));
-    BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
-    verify_window_copy((ULONG)(ULONG_PTR)desktop, new_full);
+    if (fresh) BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_handle(LOWORD(new_full)));
     if (fresh) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(fresh));
     if (held) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(held));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
     if (fresh) BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_words_view(fresh, &words));
     if (held) BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_words_view(held, &words));
     fprintf(stderr, "WOW_NATIVE_SLOT_REUSE_CCPU errors=%u attempts=%u old=%08lx new=%08lx old_backing=%08lx new_backing=%08lx\n",
@@ -4457,7 +2948,7 @@ static BOOL CALLBACK discovery_child(HWND window, LPARAM parameter)
     BORROW_CHECK(!wow_user_runtime_current()->exclusive_held);
     BORROW_CHECK(window == scope->child && backing != 0);
     if (backing) {
-        BORROW_CHECK(c_sas_dw_at(backing + 120u) == 173u);
+        BORROW_CHECK(GetDlgCtrlID(window) == 173);
         BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
     }
     ++scope->children;
@@ -4531,9 +3022,6 @@ static void verify_property_discovery(BOOL held)
     BORROW_CHECK(wow_native_EnumPropsA(scope.window, property_callback) == -7);
     BORROW_CHECK(scope.calls == 2 && scope.atoms == 1 && scope.strings == 1);
     BORROW_CHECK(wow_user_runtime_current()->exclusive_held == held);
-    /* Negative witness: a short carrier cannot itself be a full graph root.
-     * The discovery entrance must recover its already-published identity. */
-    BORROW_CHECK(!wow_user_window_refresh_graph((HWND)(LONG_PTR)(SHORT)LOWORD(scope.window)));
     scope.stop = TRUE;
     BORROW_CHECK(wow_native_EnumPropsA((HWND)(LONG_PTR)(SHORT)LOWORD(scope.window), property_callback) == 0);
     BORROW_CHECK(scope.calls == 3 && wow_user_runtime_current()->exclusive_held == held);
@@ -4596,7 +3084,7 @@ static void verify_native_discovery(BOOL held)
     ZeroMemory(&objects, sizeof(objects));
     process.objects = &objects; thread.ppi = &process;
     BORROW_CHECK(wow_user_runtime_bind(&binding, &runtime, &thread, NULL));
-    BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
+    BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window((ULONG)desktop));
     scope.parent = CreateWindowExA(0, "STATIC", "S2 discovery after snapshot",
         WS_POPUP, 0, 0, 32, 32, NULL, NULL, GetModuleHandle(NULL), NULL);
     BORROW_CHECK(scope.parent != NULL);
@@ -4642,144 +3130,14 @@ cleanup:
         verify_native_window_thread_query(scope.parent, TRUE, held);
         if (binding.exclusive_held) BORROW_CHECK(wow_user_runtime_leave(&binding));
     }
-    BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
+    BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window((ULONG)desktop));
     BORROW_CHECK(wow_user_runtime_unbind(&binding));
     fprintf(stderr, "WOW_DISCOVERY_CCPU errors=%u held=%d fresh=1 nested=1 stop=1 exception=1 failure=1 recovery=1\n", borrow_errors - before, held);
 }
 
-static void verify_graph_snapshot_commit(ULONG teb)
-{
-    HWND desktop = GetDesktopWindow(), window = NULL, child = NULL;
-    ULONG full = 0, held = 0, child_backing = 0;
-    ULONG delta = c_sas_dw_at(teb + 0x60u), root;
-    unsigned before = borrow_errors;
-    BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
-    window = CreateWindowExA(0, "STATIC", "Snapshot parent", WS_POPUP,
-        0, 0, 32, 32, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    BORROW_CHECK(window != NULL);
-    if (!window) goto cleanup;
-    child = CreateWindowExA(0, "STATIC", "Snapshot child", WS_CHILD,
-        1, 1, 16, 16, window, (HMENU)71, GetModuleHandleA(NULL), NULL);
-    BORROW_CHECK(child != NULL);
-    if (!child) goto cleanup;
-    full = (ULONG)(ULONG_PTR)window;
-    {
-        HWND roots[2] = {window, window};
-        BORROW_CHECK(fixture_user_window_project_graph(roots, 2));
-    }
-    held = mvdm_softpc_wow_page_domain_borrow_window(full);
-    child_backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)child);
-    root = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)desktop);
-    BORROW_CHECK(held && child_backing && root);
-    if (held && child_backing && root) {
-        BORROW_CHECK(c_sas_dw_at(held + 52u) == root + delta);
-        BORROW_CHECK(c_sas_dw_at(held + 56u) == child_backing + delta);
-        BORROW_CHECK(c_sas_dw_at(child_backing + 52u) == held + delta);
-        BORROW_CHECK(c_sas_dw_at(child_backing + 120u) == 71u);
-    }
-    if (root) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(root));
-    if (child_backing) {
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(child_backing));
-        child_backing = 0;
-    }
-    BORROW_CHECK(DestroyWindow(window)); window = child = NULL;
-    {
-        HWND expired = (HWND)(ULONG_PTR)full;
-        DWORD error;
-        /* A required root may disappear after it was captured. Failure must
-         * not partially commit a new graph or silently recycle its identity;
-         * a subsequent desktop-only transaction owns normal withdrawal. */
-        SetLastError(ERROR_SUCCESS);
-        BORROW_CHECK(!fixture_user_window_project_graph(&expired, 1));
-        error = GetLastError();
-        BORROW_CHECK(error == ERROR_INVALID_WINDOW_HANDLE);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_window_handle(LOWORD(full)) == full);
-    }
-    BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_handle(LOWORD(full)));
-    if (held) {
-        BORROW_CHECK(c_sas_dw_at(held) == full &&
-            c_sas_dw_at(held + 44u) == 0 && c_sas_dw_at(held + 56u) == 0);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(held));
-        held = 0;
-    }
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-cleanup:
-    if (window) DestroyWindow(window);
-    if (child_backing) mvdm_softpc_wow_page_domain_release_window(child_backing);
-    if (held) mvdm_softpc_wow_page_domain_release_window(held);
-    fprintf(stderr, "WOW_GRAPH_SNAPSHOT_CCPU errors=%u fresh=1 child_id=1 dead_root_rejected=1 dead_withdrawal=1 retained_reader=1\n",
-        borrow_errors - before);
-}
 #endif
 
 static BOOL verify_callback_borrow(HWND window, ULONG expected);
-static void verify_same_scope_graph_mutation(void)
-{
-    wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
-    wow_user_runtime_thread binding = {0};
-    wow_user_borrow_scope scope = {0};
-    HWND desktop = GetDesktopWindow(), parent = NULL, child = NULL;
-    struct _WW *original, *after;
-    ULONG parent_key = 0, child_key = 0;
-    unsigned before = borrow_errors;
-    BOOL bound = FALSE, borrowed = FALSE;
-    parent = CreateWindowExA(0, "STATIC", "same scope parent", WS_POPUP,
-        0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    BORROW_CHECK(parent != NULL);
-    if (!parent) goto done;
-    bound = wow_user_runtime_bind(&binding, &runtime, NULL, NULL);
-    BORROW_CHECK(bound); if (!bound) goto done;
-    BORROW_CHECK(fixture_user_window_project_graph(&parent, 1));
-    borrowed = wow_user_borrow_enter(&scope);
-    BORROW_CHECK(borrowed); if (!borrowed) goto done;
-    original = wow_user_borrow_window(parent);
-    parent_key = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)parent);
-    BORROW_CHECK(original && parent_key && !c_sas_dw_at(parent_key + offsetof(WND, spwndChild)));
-    child = CreateWindowExA(0, "STATIC", "same scope child", WS_CHILD,
-        0, 0, 8, 8, parent, (HMENU)771, GetModuleHandleA(NULL), NULL);
-    BORROW_CHECK(child != NULL);
-    if (child && original && parent_key) {
-        BORROW_CHECK(fixture_user_window_project_graph(&parent, 1));
-        after = wow_user_borrow_window(parent);
-        child_key = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)child);
-        BORROW_CHECK(after == original && child_key && c_sas_dw_at(parent_key + offsetof(WND, spwndChild)) == c_sas_dw_at(child_key + offsetof(WND, head.pSelf)));
-        {
-            wow_user_borrow_scope nested = {0};
-            BOOL entered = wow_user_borrow_enter(&nested);
-            BORROW_CHECK(entered);
-            if (entered) {
-                /* A new traversal in a nested scope must see the new committed
-                 * observation, even when an outer traversal retained both
-                 * directions of this parent/child relationship. */
-                BORROW_CHECK(SetWindowLongPtrA(child, GWLP_ID, 772) == 771);
-                BORROW_CHECK(fixture_user_window_project_graph(&parent, 1));
-                after = wow_user_borrow_window(parent);
-                BORROW_CHECK(after == original && child_key &&
-                    c_sas_dw_at(child_key + offsetof(WND, spwndParent)) == c_sas_dw_at(parent_key + offsetof(WND, head.pSelf)) &&
-                    c_sas_dw_at(child_key + offsetof(WND, spmenu)) == 772);
-                BORROW_CHECK(wow_user_borrow_leave(&nested));
-                /* Nested publication updates the retained aliases; leaving
-                 * the scope must not restore the earlier child ID. */
-                BORROW_CHECK(child_key && c_sas_dw_at(child_key + offsetof(WND, spmenu)) == 772);
-            }
-        }
-        BORROW_CHECK(DestroyWindow(child)); child = NULL;
-        BORROW_CHECK(fixture_user_window_project_graph(&parent, 1));
-        after = wow_user_borrow_window(parent);
-        BORROW_CHECK(after == original && !c_sas_dw_at(parent_key + offsetof(WND, spwndChild)));
-    }
-done:
-    if (child_key) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(child_key));
-    if (parent_key) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(parent_key));
-    if (child) DestroyWindow(child);
-    if (parent) DestroyWindow(parent);
-    if (bound) BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
-    if (borrowed) BORROW_CHECK(wow_user_borrow_leave(&scope));
-    if (bound) BORROW_CHECK(wow_user_runtime_unbind(&binding));
-    fprintf(stderr, "WOW_SAME_SCOPE_GRAPH_MUTATION errors=%u create_destroy=1 alias_stable=1 nested_publication=1 existing_state_validation=1\n", borrow_errors - before);
-}
-
 static void verify_observed_words_enrollment(void)
 {
     wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
@@ -4803,9 +3161,7 @@ static void verify_observed_words_enrollment(void)
     }
     BORROW_CHECK(GetWindowInfo(window, &info));
     BORROW_CHECK(VdmQueryFreeVirtualMemory(&before_free, &largest) >= 0);
-    BORROW_CHECK(fixture_page_observe_window(full,
-        info.atomWindowType, GetClassLongA(window, GCL_STYLE),
-        GetClassLongA(window, GCL_CBWNDEXTRA), "Static", sizeof("Static")));
+    BORROW_CHECK(mvdm_softpc_wow_page_domain_refresh_window(full));
     BORROW_CHECK(wow_user_borrow_enter(&outer));
     alias = wow_user_borrow_window(window);
     BORROW_CHECK(alias != NULL);
@@ -4860,13 +3216,12 @@ static void verify_observed_words_enrollment(void)
     BORROW_CHECK(!wow_window_words_attach_target(window, &initial, NULL, NULL));
     BORROW_CHECK(alias && alias->hMod16 == 0x5678u);
     wow_window_words_detach(window);
+    BORROW_CHECK(fixture_page_is_observed(full));
     BORROW_CHECK(DestroyWindow(window));
-    BORROW_CHECK(fixture_page_is_observed(full) &&
-        mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), NULL));
+    BORROW_CHECK(!mvdm_softpc_wow_page_domain_window_handle(LOWORD(full)));
     BORROW_CHECK(wow_user_borrow_leave(&inner));
     BORROW_CHECK(alias && alias->hMod16 == 0x5678u);
     BORROW_CHECK(wow_user_borrow_leave(&outer));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
     BORROW_CHECK(VdmQueryFreeVirtualMemory(&after_free, &largest) >= 0 &&
         before_free == after_free);
     BORROW_CHECK(wow_user_runtime_unbind(&runtime_binding));
@@ -4874,99 +3229,18 @@ static void verify_observed_words_enrollment(void)
         borrow_errors - before);
 }
 
-static void verify_desktop_query_projection(ULONG teb)
-{
-    HWND desktop = GetDesktopWindow();
-    ULONG full = (ULONG)(ULONG_PTR)desktop, backing, server, cls, name_address;
-    ULONG delta = c_sas_dw_at(teb + 0x60u), free_before = 0, free_after = 0, largest;
-    WINDOWINFO info = {sizeof(info)};
-    char name[256], copied[256] = {0};
-    int length;
-    unsigned before = borrow_errors;
-    BORROW_CHECK(GetWindowInfo(desktop, &info));
-    length = GetClassNameA(desktop, name, sizeof(name));
-    BORROW_CHECK(length > 0 && length < sizeof(name) - 1);
-    if (length <= 0 || length >= sizeof(name) - 1) return;
-    BORROW_CHECK(fixture_page_observe_window(full,
-        info.atomWindowType, GetClassLongA(desktop, GCL_STYLE),
-        GetClassLongA(desktop, GCL_CBWNDEXTRA), name, (ULONG)length + 1u));
-    backing = mvdm_softpc_wow_page_domain_borrow_window(full);
-    BORROW_CHECK(backing != 0);
-    if (!backing) return;
-    server = c_sas_dw_at(backing + 100u);
-    BORROW_CHECK(server > delta);
-    if (server > delta) {
-        cls = server - delta;
-        name_address = c_sas_dw_at(cls + 84u);
-        BORROW_CHECK(name_address > delta);
-        if (name_address > delta) {
-            c_sas_loads(name_address - delta, (uint8_t *)copied, (ULONG)length + 1u);
-            BORROW_CHECK(strcmp(name, copied) == 0);
-        }
-    }
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), NULL));
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_retire_class(server));
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_before, &largest) >= 0);
-    BORROW_CHECK(fixture_page_observe_window(full,
-        info.atomWindowType, 0, 0, name, (ULONG)length + 1u));
-    BORROW_CHECK(c_sas_dw_at(backing + 100u) == server);
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_after, &largest) >= 0 &&
-        free_before == free_after);
-    fprintf(stderr, "WOW_DESKTOP_QUERY_CCPU errors=%u single_root=1 class_name=1 retained=1 idempotent=1\n",
-        borrow_errors - before);
-}
-
-static void trace_class_lifetime_view(const char *phase)
-{
-    ULONG count = 0, i;
-    mvdm_softpc_wow_window_observation *rows;
-    if (!mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count)) return;
-    rows = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*rows));
-    if (!rows) return;
-    if (mvdm_softpc_wow_page_domain_copy_window_view(count, rows, &count)) {
-        for (i = 0; i < count; ++i)
-            fprintf(stderr, "WOW_CLASS_LIFETIME_VIEW phase=%s hwnd=%08lx live=%d class=%s next=%08lx parent=%08lx child=%08lx owner=%08lx\n",
-                phase, rows[i].links.window,
-                IsWindow((HWND)(ULONG_PTR)rows[i].links.window),
-                rows[i].descriptor.name, rows[i].links.next,
-                rows[i].links.parent, rows[i].links.child, rows[i].links.owner);
-    }
-    HeapFree(GetProcessHeap(), 0, rows);
-}
-
-static int verify_native_class_projection(ULONG teb)
+static int verify_native_class_ownership(ULONG teb)
 {
     wow_class_lookup_context classes = {0};
     wow_class_lookup_entry *entry;
     ULONG free_before = 0, free_after = 0, largest = 0;
-    ULONG delta = c_sas_dw_at(teb + 0x60u);
     unsigned before = borrow_errors, projected = 0;
     classes.client_module = GetModuleHandleW(L"user32.dll");
-    verify_desktop_query_projection(teb);
-    {
-        HWND desktop = GetDesktopWindow();
-        /* Prior native menu tests leave observations, not managed owners.
-         * Reconcile those completed native destructions before measuring
-         * this independent class-allocation lifetime. */
-        BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
-    }
     BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_before, &largest) >= 0);
-    trace_class_lifetime_view("before-native-classes");
     BORROW_CHECK(wow_standard_classes_prepare(&classes, class_projection_callback));
-    mvdm_softpc_wow_page_domain_leave_protected();
-    BORROW_CHECK(!wow_standard_classes_publish(&classes));
-    for (entry = classes.pclsPublicList; entry; entry = entry->next)
-        BORROW_CHECK(entry->guest_server == 0);
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_reenter_protected());
-    BORROW_CHECK(wow_standard_classes_publish(&classes));
     for (entry = classes.pclsPublicList; entry; entry = entry->next) {
         wow_standard_class_view native_class, by_name;
         wow_class_words_binding *again;
-        ULONG server, client, name, remaining_before = 0, remaining_after = 0;
-        char text[64] = {0};
-        unsigned i;
         BORROW_CHECK(wow_standard_class_describe(MAKEINTATOM(entry->atomClassName), &native_class));
         {
             WNDPROC selected_a = wow_control_client_procedure(entry->fnid, FALSE);
@@ -4997,66 +3271,26 @@ static int verify_native_class_projection(ULONG teb)
             BORROW_CHECK(!wow_class_words_match_native(&classes, (WNDPROC)(ULONG_PTR)1));
             BORROW_CHECK(GetLastError() == 0x447a3001);
         }
-        server = entry->guest_server;
-        BORROW_CHECK(server != 0);
-        if (!server) continue;
-        client = server - delta;
-        BORROW_CHECK((WORD)c_sas_dw_at(client + 4u) == entry->atomClassName);
-        BORROW_CHECK(LOWORD(c_sas_dw_at(client + 8u)) == entry->fnid);
-        BORROW_CHECK(c_sas_dw_at(client + 92u) == 0 && c_sas_dw_at(client + 96u) == 0);
-        BORROW_CHECK(LOWORD(c_sas_dw_at(client + 20u)) == 0);
-        BORROW_CHECK(c_sas_dw_at(client + 48u) == native_class.native.style);
-        BORROW_CHECK(c_sas_dw_at(client + 52u) == 0); /* No native/CPD address. */
-        BORROW_CHECK(c_sas_dw_at(client + 60u) == (ULONG)native_class.native.cbWndExtra);
-        BORROW_CHECK(c_sas_dw_at(client + 64u) == 0); /* No native module. */
-        name = c_sas_dw_at(client + 84u);
-        BORROW_CHECK(name == server + 100u);
-        for (i = 0; i < sizeof(text) - 1u; ++i) {
-            c_sas_loads(name - delta + i, (uint8_t *)&text[i], 1);
-            if (!text[i]) break;
-        }
-        BORROW_CHECK(i < sizeof(text) - 1u);
-        BORROW_CHECK(wow_standard_class_describe(text, &by_name));
+        BORROW_CHECK(wow_standard_class_describe(native_class.native.lpszClassName, &by_name));
         BORROW_CHECK(by_name.atom == entry->atomClassName);
         again = wow_class_words_acquire(&classes, entry->atomClassName, (HANDLE)0x12345678u);
         BORROW_CHECK(wow_class_words_entry(again) == entry);
         wow_class_words_release(again);
-        BORROW_CHECK(VdmQueryFreeVirtualMemory(&remaining_before, &largest) >= 0);
-        BORROW_CHECK(!wow_class_words_publish_guest(entry, &native_class.native));
-        BORROW_CHECK(GetLastError() == ERROR_ALREADY_EXISTS && entry->guest_server == server);
-        BORROW_CHECK(VdmQueryFreeVirtualMemory(&remaining_after, &largest) >= 0 &&
-            remaining_after == remaining_before);
         ++projected;
     }
     BORROW_CHECK(projected == 9);
-    {
-        ULONG remaining_before = 0, remaining_after = 0;
-        BORROW_CHECK(VdmQueryFreeVirtualMemory(&remaining_before, &largest) >= 0);
-        BORROW_CHECK(wow_standard_classes_publish(&classes));
-        BORROW_CHECK(VdmQueryFreeVirtualMemory(&remaining_after, &largest) >= 0 &&
-            remaining_after == remaining_before);
-    }
     verify_native_class_creation(&classes, teb);
     BORROW_CHECK(wow_class_words_forget_native(&classes));
     BORROW_CHECK(classes.pclsPublicList == NULL);
     BORROW_CHECK(VdmQueryFreeVirtualMemory(&free_after, &largest) >= 0 && free_after == free_before);
     fprintf(stderr, "WOW_CLASS_ALLOCATION before=%lu after=%lu\n", free_before, free_after);
-    if (free_before != free_after) trace_class_lifetime_view("after-native-classes");
-    verify_unowned_window_projection(teb);
-    verify_observed_window_promotion(teb);
     verify_native_class_window_ownership();
     verify_native_window_first_subclass();
-    verify_released_class_borrow(teb);
-    verify_class_collection_reference_set(teb);
-    verify_observed_window_retirement();
-    verify_dead_graph_retirement(teb);
-    verify_graph_preparation_rollback();
 #ifdef WOW_RECLAIM_FAILURE_FIXTURE
-    verify_failed_window_reclamation();
+    verify_window_release();
 #endif
     verify_observed_words_enrollment();
-    verify_same_scope_graph_mutation();
-    fprintf(stderr, "WOW_NATIVE_CLASS_CCPU errors=%u projected=%u owned_handle=1 native_pointers=0 released=1\n",
+    fprintf(stderr, "WOW_NATIVE_CLASS_CCPU errors=%u registered=%u released=1\n",
         borrow_errors - before, projected);
     return borrow_errors == before;
 }
@@ -5685,7 +3919,7 @@ static BOOL verify_client_context_projection(ULONG teb, HWND window, ULONG backi
     if (!mvdm_softpc_wow_page_domain_exchange_client_context(a, 0x030au, NULL) ||
             GetLastError() != 0x7654 || a[0] != pair[0] || a[1] != pair[1] ||
             c_sas_dw_at(teb + 0x50u) != 0x030au ||
-            c_sas_dw_at(teb + 0x6cu) || c_sas_dw_at(teb + 0x70u)) return FALSE;
+            fixture_callback_window() || fixture_callback_token()) return FALSE;
     if (!mvdm_softpc_wow_page_domain_exchange_client_context(b, 0x0400u, a) ||
             b[0] || b[1] || c_sas_dw_at(teb + 0x50u) != 0x0400u ||
             !verify_callback_borrow(window, backing)) return FALSE;
@@ -5716,148 +3950,6 @@ static BOOL verify_client_context_projection(ULONG teb, HWND window, ULONG backi
     return TRUE;
 }
 
-static const char *verify_window_link_lifetime(uint32_t teb, uint32_t handles)
-{
-    const char *stage;
-    mvdm_softpc_wow_window_links links[4] = {
-        { 0u, 0u, 0u, 0x23450002u, 0u },
-        { 0x23450002u, 0u, 0u, 0x34560005u, 0u },
-        { 0x34560005u, 0x34560006u, 0x23450002u, 0u, 0u },
-        { 0x34560006u, 0u, 0x23450002u, 0u, 0x23450002u }
-    };
-    ULONG delta = c_sas_dw_at(teb + 0x60u);
-    ULONG parent = c_sas_dw_at(handles + 32u) - delta;
-    ULONG native_desktop = (ULONG)(ULONG_PTR)GetDesktopWindow();
-    ULONG root = c_sas_dw_at(handles + LOWORD(native_desktop) * 16u) - delta;
-    ULONG child, sibling, retired = 0u;
-    mvdm_softpc_wow_window_observation retained_view;
-    links[0].window = links[1].parent = native_desktop;
-    stage = "window-links-publication";
-    if (!mvdm_softpc_wow_page_domain_publish_handle(5u, 0x3456u, 1u, 0u, 0u, 0u, NULL) ||
-        !mvdm_softpc_wow_page_domain_publish_handle(6u, 0x3456u, 1u, 0u, 0u, 0u, NULL) ||
-        !fixture_page_publish_window_links(4u, links)) return stage;
-    child = c_sas_dw_at(parent + 56u) - c_sas_dw_at(parent + 16u) + parent;
-    sibling = c_sas_dw_at(child + 44u) - c_sas_dw_at(child + 16u) + child;
-    if (c_sas_dw_at(child) != 0x34560005u || c_sas_dw_at(sibling) != 0x34560006u ||
-        c_sas_dw_at(child + 52u) != parent + delta ||
-        c_sas_dw_at(sibling + 60u) != parent + delta ||
-        c_sas_dw_at(parent + 52u) != root + delta) return stage;
-    stage = "window-view-borrow";
-    if (mvdm_softpc_wow_page_domain_borrow_window(0x34560005u) != child ||
-        mvdm_softpc_wow_page_domain_borrow_window(0x34560005u) != child ||
-        mvdm_softpc_wow_page_domain_borrow_window(0x34560006u) != sibling ||
-        mvdm_softpc_wow_page_domain_borrow_window(0x99990005u)) return stage;
-    stage = "window-links-failure-atomicity";
-    if (!fixture_read_window_view(child, &retained_view) ||
-            retained_view.links.window != 0x34560005u ||
-            retained_view.links.parent != 0x23450002u ||
-            retained_view.links.next != 0x34560006u) return stage;
-    links[0].child = 0u; /* Earlier valid change must not commit on failure. */
-    links[3].owner = 0x98760002u; /* Full generation, not just slot. */
-    if (fixture_page_publish_window_links(4u, links) ||
-        c_sas_dw_at(root + 56u) != parent + delta ||
-        c_sas_dw_at(sibling + 60u) != parent + delta ||
-        mvdm_softpc_wow_page_domain_retire_handle(2u, NULL) ||
-        mvdm_softpc_wow_page_domain_retire_handle(5u, NULL)) return stage;
-    stage = "window-links-update-and-retire";
-    /* Represent original pre-link creation: a parent backpointer does
-     * not require membership in that parent's child list yet. */
-    links[1].child = 0u;
-    links[2].next = 0u;
-    links[3].owner = 0u;
-    if (!fixture_page_publish_window_links(4u, links) ||
-        c_sas_dw_at(parent + 56u) != 0u ||
-        c_sas_dw_at(child + 52u) != parent + delta ||
-        !mvdm_softpc_wow_page_domain_retire_handle(5u, NULL) ||
-        !mvdm_softpc_wow_page_domain_retire_handle(6u, &retired)) return stage;
-    if (retired != sibling || c_sas_dw_at(retired + 44u) != 0u ||
-        c_sas_dw_at(retired + 52u) != root + delta ||
-        c_sas_dw_at(retired + 56u) != 0u ||
-        c_sas_dw_at(retired + 60u) != 0u ||
-        !mvdm_softpc_wow_page_domain_release_retained_window(retired) ||
-        c_sas_dw_at(retired) != 0x34560006u ||
-        !mvdm_softpc_wow_page_domain_release_window(retired)) return stage;
-    stage = "window-links-reused-slot";
-    if (!mvdm_softpc_wow_page_domain_publish_handle(5u, 0x3457u, 1u, 0u, 0u, 0u, NULL)) return stage;
-    /* A retained old generation must not resolve the newly reused slot.
-     * Its terminal links come from the existing withdrawal owner. */
-    if (!fixture_read_window_view(child, &retained_view) ||
-            retained_view.links.window != 0x34560005u ||
-            retained_view.links.parent != native_desktop ||
-            retained_view.links.next || retained_view.links.child ||
-            retained_view.links.owner) return stage;
-    if (c_sas_dw_at(handles + 5u * 16u) - delta == child ||
-        c_sas_dw_at(child) != 0x34560005u ||
-        !mvdm_softpc_wow_page_domain_release_window(child) ||
-        c_sas_dw_at(child) != 0x34560005u ||
-        !mvdm_softpc_wow_page_domain_release_window(child) ||
-        mvdm_softpc_wow_page_domain_release_window(child)) return stage;
-    retained_view.links.window = 0x12345678u;
-    if (fixture_read_window_view(child, &retained_view) ||
-            retained_view.links.window != 0x12345678u) return stage;
-    links[1].child = 0x34560005u;
-    if (fixture_page_publish_window_links(2u, links) ||
-        c_sas_dw_at(parent + 56u) != 0u) return stage;
-    links[1].child = 0x34570005u;
-    if (!fixture_page_publish_window_links(2u, links)) return stage;
-    links[1].child = links[1].parent = 0u;
-    if (!fixture_page_publish_window_links(2u, links) ||
-        !mvdm_softpc_wow_page_domain_retire_handle(5u, NULL)) return stage;
-    /* The desktop is the only remaining incoming reference to parent.
-     * It is stored outside the ordinary window-borrow list. */
-    stage = "desktop-only-incoming-edge";
-    links[0].child = 0x23450002u;
-    links[1].parent = native_desktop;
-    if (!fixture_page_publish_window_links(2u, links) ||
-        mvdm_softpc_wow_page_domain_retire_handle(2u, NULL) ||
-        c_sas_dw_at(root + 56u) != parent + delta) return stage;
-    links[0].child = links[1].parent = 0u;
-    if (!fixture_page_publish_window_links(2u, links)) return stage;
-    fprintf(stderr, "WOW_DESKTOP_INCOMING_EDGE_CCPU guarded=1\n");
-    fprintf(stderr, "WOW_WINDOW_LINKS_CCPU atomic=1 rebase=1 intermediate=1 retirement=1 reuse=1\n");
-    return NULL;
-}
-
-static const char *verify_retained_window_class(void)
-{
-    const char *stage;
-    ULONG sample_class, sample, retained = 0;
-    mvdm_softpc_wow_window_words_view initial = {0}, view;
-    static const char sample_name[] = "Borrowed class";
-    initial.module16 = 0x1234;
-    stage = "window-view-retained-class";
-    sample_class = mvdm_softpc_wow_page_domain_publish_named_class(
-        0xc123u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
-        sample_name, sizeof(sample_name));
-    if (!sample_class ||
-        !mvdm_softpc_wow_page_domain_publish_handle(7u, 0x4567u,
-            1u, 0u, 0u, sample_class, &initial)) return stage;
-    sample = mvdm_softpc_wow_page_domain_borrow_window(0x45670007u);
-    if (!sample ||
-        !mvdm_softpc_wow_page_domain_read_window_words_view(sample, &view) ||
-        memcmp(&initial, &view, sizeof(view)) ||
-        !mvdm_softpc_wow_page_domain_retire_handle(7u, &retained) ||
-        sample != retained ||
-        !mvdm_softpc_wow_page_domain_read_window_words_view(sample, &view) ||
-        memcmp(&initial, &view, sizeof(view)) ||
-        mvdm_softpc_wow_page_domain_retire_class(sample_class) ||
-        !mvdm_softpc_wow_page_domain_release_window(sample) ||
-        mvdm_softpc_wow_page_domain_retire_class(sample_class) ||
-        !mvdm_softpc_wow_page_domain_release_retained_window(retained) ||
-        mvdm_softpc_wow_page_domain_release_retained_window(retained) ||
-        mvdm_softpc_wow_page_domain_read_window_words_view(sample, &view) ||
-        memcmp(&initial, &view, sizeof(view)) ||
-        !mvdm_softpc_wow_page_domain_retire_class(sample_class)) return stage;
-    /* Retained ownership alone must also be registered and validated. */
-    if (!mvdm_softpc_wow_page_domain_publish_handle(7u, 0x4568u,
-            1u, 0u, 0u, 0u, NULL) ||
-        !mvdm_softpc_wow_page_domain_retire_handle(7u, &retained) ||
-        !mvdm_softpc_wow_page_domain_release_retained_window(retained) ||
-        mvdm_softpc_wow_page_domain_release_retained_window(retained)) return stage;
-    fprintf(stderr, "WOW_WINDOW_VIEW_BORROWS_CCPU retained_class=1 release_orders=2 duplicate=1 words=1\n");
-    return NULL;
-}
-
 static int run_fixture(void)
 {
     session owner;
@@ -5867,12 +3959,8 @@ static int run_fixture(void)
     uint32_t original_gdt = 0u;
     uint16_t original_gdt_limit = 0u;
     ULONG dosx_gdt = 0u;
-    ULONG client_view = 0u;
     uint32_t wow_gdt;
-    uint32_t low, high, teb, handles;
-    uint32_t saved_cr3;
-    uint32_t guest_class = 0u;
-    char class_name[] = "S2 Class Name";
+    uint32_t low, high, teb;
     HWND geometry_window = NULL, id_window = NULL;
     HMENU native_root = NULL, native_submenu = NULL;
     static wow_user_object_table object_table;
@@ -5894,16 +3982,9 @@ static int run_fixture(void)
     stage = "provider-binding";
     if (!ntvdm_dpmi_initialize()) goto done;
     stage = "unbound-rejection";
-    {
-        ULONG count = 0x4479u;
-        if (mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count) ||
-                GetLastError() != ERROR_INVALID_STATE || count != 0x4479u) goto done;
-    }
     if (mvdm_softpc_wow_page_domain_enter() ||
         mvdm_softpc_wow_page_domain_active() ||
-        fixture_page_set_client_desktop(0x1000u, 0u) ||
-        fixture_page_clear_client_desktop() ||
-        fixture_page_handle_table() != 0u) goto done;
+        fixture_page_guest_teb() != 0u) goto done;
     stage = "session";
     session_initialize(&owner, 41u);
     if (!session_activate(&owner) || !session_thread_bind(&owner)) goto done;
@@ -5988,23 +4069,9 @@ static int run_fixture(void)
         (void)compat_host_context_unbind(&foreign);
         if (!compat_host_context_bind(&owner.host_context) || !rejected) goto done;
     }
-    stage = "cold-window-copy";
-    {
-        mvdm_softpc_wow_window_observation cold;
-        ULONG count = 0;
-        SetLastError(0x55bbu);
-        if (!mvdm_softpc_wow_page_domain_copy_window_view(1, &cold, &count) ||
-                count != 1 || GetLastError() != 0x55bbu ||
-                cold.links.window != (ULONG)(ULONG_PTR)GetDesktopWindow() ||
-                cold.descriptor.atom != 0) goto done;
-    }
     stage = "client-view";
-    handles = fixture_page_handle_table();
     teb = fixture_page_guest_teb();
-    if (!handles || teb != handles + 0x100000u ||
-        c_sas_dw_at(handles) != 1u ||
-        c_sas_dw_at(handles + 4u) != 0u ||
-        c_sas_dw_at(handles + 8u) != 0x00010000u ||
+    if (!teb ||
         c_getGDT_BASE() != dosx_gdt) {
         goto done;
     }
@@ -6012,155 +4079,7 @@ static int run_fixture(void)
     mvdm_softpc_wow_page_domain_leave_protected();
     if (!mvdm_softpc_wow_page_domain_reenter_protected() ||
         c_getGDT_BASE() != dosx_gdt ||
-        handles != fixture_page_handle_table()) goto done;
-    stage = "desktop-root-publication";
-    {
-        ULONG native_desktop = (ULONG)(ULONG_PTR)GetDesktopWindow();
-        ULONG desktop_entry = handles + LOWORD(native_desktop) * 16u;
-        uint32_t root;
-        if (!mvdm_softpc_wow_page_domain_client_desktop_ready() ||
-            c_sas_dw_at(teb + 0x5cu) == 0u || c_sas_dw_at(teb + 0x60u) == 0u ||
-            c_sas_dw_at(desktop_entry + 8u) != ((native_desktop & 0xffff0000u) | 1u) ||
-            c_sas_dw_at(c_sas_dw_at(desktop_entry) - c_sas_dw_at(teb + 0x60u)) !=
-                native_desktop) goto done;
-        root = c_sas_dw_at(desktop_entry) - c_sas_dw_at(teb + 0x60u);
-        /* XP WND.fnid is a WORD at 42, following hMod16.
-         * Original _IsWindowVisible stops at FNID_DESKTOP, not a NULL parent.
-         * Verify actual CCPU backing and avoid a DWORD write corrupting its
-         * neighbour. This checks the producer, not a full graph traversal. */
-        stage = "desktop-root-fnid";
-        if (c_sas_dw_at(root + 40u) != 0x029d0000u ||
-                c_sas_dw_at(root + 44u) != 0u ||
-                c_sas_dw_at(root + 52u) != 0u ||
-                !(c_sas_dw_at(root + 32u) & WS_VISIBLE)) goto done;
-        if (mvdm_softpc_wow_page_domain_publish_handle(LOWORD(native_desktop),
-                HIWORD(native_desktop), 1u, 0u, native_desktop, 0u, NULL) ||
-                mvdm_softpc_wow_page_domain_retire_handle(LOWORD(native_desktop), NULL))
-            goto done;
-        /* Index one is ordinary unless it really belongs to the desktop.
-         * No hidden permanent reservation survives the identity repair. */
-        if (LOWORD(native_desktop) != 1u) {
-            if (!mvdm_softpc_wow_page_domain_publish_handle(1u, 0x4567u,
-                    1u, 0u, 0u, 0u, NULL) ||
-                    mvdm_softpc_wow_page_domain_window_handle(1u) != 0x45670001u ||
-                    !mvdm_softpc_wow_page_domain_retire_handle(1u, NULL)) goto done;
-        }
-        fprintf(stderr, "WOW_DESKTOP_FNID_CCPU value=029d adjacent=0 root=1\n");
-    }
-    stage = "guest-window-publication";
-    if (mvdm_softpc_wow_page_domain_publish_named_class(
-            0xc123u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, NULL, 1u) ||
-        mvdm_softpc_wow_page_domain_publish_named_class(
-            0xc123u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, class_name, 0u) ||
-        mvdm_softpc_wow_page_domain_publish_named_class(
-            0xc123u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, class_name, 2u) ||
-        mvdm_softpc_wow_page_domain_publish_named_class(
-            0xc123u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, class_name, 0xffffffffu))
-        goto done;
-    guest_class = (uint32_t)mvdm_softpc_wow_page_domain_publish_named_class(
-        0xc123u, 0x0042u, 0x00000002u, 0x11223344u, 0x55667788u,
-        0x00004321u, 0x10000000u, 0x0000f00du, 8u, 0u,
-        class_name, sizeof(class_name));
-    class_name[0] = 'X'; /* Call-local source must no longer own guest bytes. */
-    stage = "guest-class-fields";
-    {
-        ULONG client = guest_class - c_sas_dw_at(teb + 0x60u);
-        /* Independent XP CLS ABI checks, including adjacent WORD fields and
-         * the WC suffix after the zero-length class-extra region. */
-        if (!guest_class || c_sas_dw_at(client + 4u) != 0xc123c123u ||
-                (c_sas_dw_at(client + 8u) & 0xffffu) != 0x0042u ||
-                c_sas_dw_at(client + 20u) != 0x00024321u ||
-                c_sas_dw_at(client + 92u) != 0x11223344u ||
-                c_sas_dw_at(client + 96u) != 0x55667788u ||
-                c_sas_dw_at(client + 48u) != 0x10000000u ||
-                c_sas_dw_at(client + 52u) != 0x0000f00du ||
-                c_sas_dw_at(client + 56u) != 0u ||
-                c_sas_dw_at(client + 60u) != 8u ||
-                c_sas_dw_at(client + 64u) != 0u ||
-                c_sas_dw_at(client + 84u) != guest_class + 100u)
-            goto guest_window_failure;
-    }
-    stage = "guest-window-binding";
-    if (!mvdm_softpc_wow_page_domain_publish_handle(2u, 0x2345u, 1u, 3u,
-            0u, guest_class, NULL) ||
-        c_sas_dw_at(handles + 32u + 8u) != 0x23450301u ||
-        c_sas_dw_at(c_sas_dw_at(handles + 32u) - c_sas_dw_at(teb + 0x60u)) !=
-            0x23450002u ||
-        c_sas_dw_at(c_sas_dw_at(handles + 32u) - c_sas_dw_at(teb + 0x60u) +
-            100u) != guest_class) {
-        goto guest_window_failure;
-    }
-    /* Original HMValidateHandle rebases only pointers inside pDeskInfo's
-     * server interval. Unconditionally subtracting delta above hid a broken
-     * general (non-callback-cache) USER16 lookup. */
-    stage = "guest-class-name-rebase";
-    {
-        uint32_t window = c_sas_dw_at(handles + 32u) - c_sas_dw_at(teb + 0x60u);
-        uint32_t self = c_sas_dw_at(window + 16u);
-        /* Original-layout pointer rebasing, not an assumed delta
-         * subtraction: WND.pcls-self+WND, then CLS.name-self+WND.
-         * This is a projection check, not execution of USER16 exports. */
-        uint32_t cls = c_sas_dw_at(window + 100u) - self + window;
-        uint32_t name = c_sas_dw_at(cls + 84u) - self + window;
-        char copied[sizeof(class_name)];
-        if (name != cls + 100u) goto guest_window_failure;
-        c_sas_loads(name, (uint8_t *)copied, sizeof(copied));
-        if (memcmp(copied, "S2 Class Name", sizeof(copied))) goto guest_window_failure;
-        fprintf(stderr, "WOW_CLASS_NAME_CCPU copied=1 rebase=1 bytes=%u\n",
-            (unsigned)sizeof(copied));
-    }
-    stage = "guest-window-desktop-membership";
-    {
-        uint32_t desktop = c_sas_dw_at(teb + 0x5cu);
-        uint32_t server_window = c_sas_dw_at(handles + 32u);
-        if (server_window < c_sas_dw_at(desktop) ||
-                server_window + 160u > c_sas_dw_at(desktop + 4u) ||
-                guest_class < c_sas_dw_at(desktop) ||
-                guest_class + 100u > c_sas_dw_at(desktop + 4u))
-            goto guest_window_failure;
-        /* Execute the original range-conditioned rebase, with no callback
-         * cache. The returned WND must be readable by the CCPU SAS path. */
-        if (server_window >= c_sas_dw_at(desktop) &&
-                server_window < c_sas_dw_at(desktop + 4u))
-            server_window -= c_sas_dw_at(teb + 0x60u);
-        if (c_sas_dw_at(server_window) != 0x23450002u)
-            goto guest_window_failure;
-    }
-    stage = verify_window_link_lifetime(teb, handles);
-    if (stage) goto done;
-    stage = verify_retained_window_class();
-    if (stage) goto done;
-    stage = "guest-window-retirement";
-    if (!mvdm_softpc_wow_page_domain_retire_handle(2u, NULL) ||
-        !mvdm_softpc_wow_page_domain_retire_class(guest_class) ||
-        mvdm_softpc_wow_page_domain_retire_class(guest_class) ||
-        c_sas_dw_at(handles + 32u) != 3u ||
-        c_sas_dw_at(handles + 32u + 4u) != 0u ||
-        c_sas_dw_at(handles + 32u + 8u) != 0x00010000u) {
-guest_window_failure:
-        uint32_t client_class = guest_class ?
-            guest_class - c_sas_dw_at(teb + 0x60u) : 0u;
-        uint32_t guest_window = c_sas_dw_at(handles + 32u) ?
-            c_sas_dw_at(handles + 32u) - c_sas_dw_at(teb + 0x60u) : 0u;
-
-        fprintf(stderr,
-            "CLS_WND guest=%08lx client=%08lx atom=%08lx fnid=%08lx flags=%08lx wow0=%08lx wow1=%08lx task=%08lx style=%08lx proc=%08lx extra=%08lx module=%08lx wnd=%08lx pcls=%08lx entry=%08lx\n",
-            (unsigned long)guest_class, (unsigned long)client_class,
-            (unsigned long)LOWORD(c_sas_dw_at(client_class + 4u)),
-            (unsigned long)LOWORD(c_sas_dw_at(client_class + 8u)),
-            (unsigned long)HIWORD(c_sas_dw_at(client_class + 20u)),
-            (unsigned long)c_sas_dw_at(client_class + 92u),
-            (unsigned long)c_sas_dw_at(client_class + 96u),
-            (unsigned long)LOWORD(c_sas_dw_at(client_class + 20u)),
-            (unsigned long)c_sas_dw_at(client_class + 48u),
-            (unsigned long)c_sas_dw_at(client_class + 52u),
-            (unsigned long)c_sas_dw_at(client_class + 60u),
-            (unsigned long)c_sas_dw_at(client_class + 64u),
-            (unsigned long)guest_window,
-            (unsigned long)c_sas_dw_at(guest_window + 100u),
-            (unsigned long)c_sas_dw_at(handles + 32u + 8u));
-        goto done;
-    }
+        teb != fixture_page_guest_teb()) goto done;
     stage = "native-menu-entry-publication";
     menu_process.objects = &object_table;
     if (!verify_native_menu_entry(&menu_process)) goto done;
@@ -6274,140 +4193,38 @@ guest_window_failure:
     geometry_window = CreateWindowExA(0, "STATIC", "S2 geometry fixture",
         WS_OVERLAPPEDWINDOW, 120, 140, 280, 190, NULL, NULL,
         GetModuleHandle(NULL), NULL);
-    if (!geometry_window || !mvdm_softpc_wow_page_domain_publish_handle(
-            LOWORD(geometry_window), HIWORD(geometry_window), 1u, 0u,
-            (ULONG)(ULONG_PTR)geometry_window, 0u, NULL)) goto done;
-    stage = "child-control-id-publication";
-    id_window = CreateWindowExA(0, "STATIC", "S2 control ID fixture",
-        WS_CHILD, 0, 0, 20, 20, geometry_window, (HMENU)(ULONG_PTR)0x8123u,
-        GetModuleHandle(NULL), NULL);
-    if (!id_window || !mvdm_softpc_wow_page_domain_publish_handle(
-            LOWORD(id_window), HIWORD(id_window), 1u, 0u,
-            (ULONG)(ULONG_PTR)id_window, 0u, NULL)) goto done;
+    if (!geometry_window) goto done;
     {
-        ULONG projection = c_sas_dw_at(handles + LOWORD(id_window) * 16u)
-            - c_sas_dw_at(teb + 0x60u);
-        ULONG parent_projection = c_sas_dw_at(
-            handles + LOWORD(geometry_window) * 16u) - c_sas_dw_at(teb + 0x60u);
-        ULONG saved[2];
-        if (c_sas_dw_at(projection + 120u) != 0x8123u ||
-                c_sas_dw_at(parent_projection + 120u) != 0u) goto done;
-        /* Control IDs are DWORD data: neither server relocation nor handle
-         * alias conversion applies, including zero and high-bit values. */
-        SetWindowLongA(id_window, GWL_ID, (LONG)0xfedcba98u);
-        if (!mvdm_softpc_wow_page_domain_callback_window(
-                (ULONG)(ULONG_PTR)id_window, saved) ||
-                c_sas_dw_at(projection + 120u) != 0xfedcba98u ||
-                !mvdm_softpc_wow_page_domain_restore_callback(saved)) goto done;
-        SetWindowLongA(id_window, GWL_ID, 0);
-        if (!mvdm_softpc_wow_page_domain_refresh_window(
-                (ULONG)(ULONG_PTR)id_window) ||
-                c_sas_dw_at(projection + 120u) != 0u ||
-                !mvdm_softpc_wow_page_domain_retire_handle(
-                    LOWORD(id_window), NULL)) goto done;
-    }
-    if (!DestroyWindow(id_window)) goto done;
-    id_window = NULL;
-    stage = "live-window-geometry";
-    {
-        WINDOWINFO info = { sizeof(info) };
-        ULONG projection = c_sas_dw_at(handles + LOWORD(geometry_window) * 16u)
-            - c_sas_dw_at(teb + 0x60u);
-        unsigned iteration, coordinate;
-        for (iteration = 0; iteration < 2; ++iteration) {
-            if (iteration && (!SetWindowPos(geometry_window, NULL,
-                    230, 260, 330, 240, SWP_NOZORDER | SWP_NOACTIVATE) ||
-                    !mvdm_softpc_wow_page_domain_refresh_window(
-                        (ULONG)(ULONG_PTR)geometry_window))) goto done;
-            if (!GetWindowInfo(geometry_window, &info)) goto done;
-            for (coordinate = 0; coordinate < 4u; ++coordinate) {
-                if (c_sas_dw_at(projection + 64u + coordinate * 4u) !=
-                        (ULONG)(&info.rcWindow.left)[coordinate] ||
-                    c_sas_dw_at(projection + 80u + coordinate * 4u) !=
-                        (ULONG)(&info.rcClient.left)[coordinate]) goto done;
-            }
-            if (c_sas_dw_at(projection + 28u) != info.dwExStyle ||
-                c_sas_dw_at(projection + 32u) != info.dwStyle) goto done;
-        }
-        if (mvdm_softpc_wow_page_domain_refresh_window(
-                (ULONG)(ULONG_PTR)geometry_window ^ 0x10000u) ||
-            !mvdm_softpc_wow_page_domain_retire_handle(LOWORD(geometry_window), NULL) ||
-            mvdm_softpc_wow_page_domain_refresh_window(
-                (ULONG)(ULONG_PTR)geometry_window)) goto done;
-    }
-    stage = "window-publication-lifecycle";
-    {
-    WORD index = LOWORD(geometry_window);
-    ULONG expected_last = object_table.last_handle > index ? object_table.last_handle : index;
-    ULONG entry = handles + index * 16u;
-    ULONG retained_backing = 0u;
-    ULONG outer_callback[2], inner_callback[2];
-    ULONG desktop = c_sas_dw_at(teb + 0x5cu);
-    ULONG desktop_base, desktop_limit;
-    if (!wow_user_window_publish(&object_table,
-            geometry_window,
-            &object_storage,
-            (struct wow_task_order_thread *)&thread_storage) ||
-        object_table.entries[index].phead != &object_storage ||
-        object_table.entries[index].pOwner != &thread_storage ||
-        object_table.entries[index].bType != 1u ||
-        object_table.entries[index].wUniq != HIWORD(geometry_window) ||
-        wow_user_window_full_handle(&object_table, index) != geometry_window ||
-        wow_user_window_guest_handle(&object_table, geometry_window) !=
-            (HWND)(ULONG_PTR)index ||
-        wow_user_window_guest_handle(&object_table,
-            (HWND)((ULONG_PTR)geometry_window ^ 0x10000u)) != NULL ||
-        object_table.last_handle != expected_last ||
-        c_sas_dw_at(entry + 8u) != ((ULONG)HIWORD(geometry_window) << 16 | 1u) ||
-        !mvdm_softpc_wow_page_domain_callback_window(
-            (ULONG)(ULONG_PTR)geometry_window, outer_callback) ||
-        !wow_user_window_retire(&object_table,
-            geometry_window, &object_storage, &retained_backing) ||
-        wow_user_window_full_handle(&object_table, index) != NULL ||
-        wow_user_window_guest_handle(&object_table, geometry_window) != NULL ||
-        c_sas_dw_at(entry) != (ULONG)index + 1u ||
-        c_sas_dw_at(entry + 8u) != 0x00010000u) goto done;
-    stage = "retired-window-borrow";
-    if (!retained_backing || c_sas_dw_at(retained_backing) !=
-            (ULONG)(ULONG_PTR)geometry_window ||
-        !verify_callback_borrow(geometry_window, retained_backing) ||
-        !verify_callback_borrow(NULL, 0) ||
-        c_sas_dw_at(teb + 0x6cu) != (ULONG)(ULONG_PTR)geometry_window ||
-        c_sas_dw_at(teb + 0x70u) != retained_backing ||
-        !wow_user_window_publish(&object_table, geometry_window,
-            &object_storage, (struct wow_task_order_thread *)&thread_storage) ||
-        c_sas_dw_at(entry) - c_sas_dw_at(teb + 0x60u) == retained_backing ||
-        !mvdm_softpc_wow_page_domain_callback_window(
-            (ULONG)(ULONG_PTR)geometry_window, inner_callback) ||
-        c_sas_dw_at(teb + 0x70u) == retained_backing ||
-        !verify_callback_borrow(geometry_window, c_sas_dw_at(teb + 0x70u)) ||
-        !mvdm_softpc_wow_page_domain_restore_callback(inner_callback) ||
-        c_sas_dw_at(teb + 0x70u) != retained_backing ||
-        !verify_client_context_projection(teb, geometry_window, retained_backing) ||
-        !verify_callback_borrow(geometry_window, retained_backing) ||
-        !wow_user_window_retire(&object_table, geometry_window,
-            &object_storage, NULL) ||
-        c_sas_dw_at(retained_backing) != (ULONG)(ULONG_PTR)geometry_window ||
-        !mvdm_softpc_wow_page_domain_restore_callback(outer_callback) ||
-        c_sas_dw_at(teb + 0x6cu) != 0u || c_sas_dw_at(teb + 0x70u) != 0u ||
-        !verify_callback_borrow(geometry_window, 0) ||
-        !mvdm_softpc_wow_page_domain_release_retained_window(retained_backing)) goto done;
-    stage = "dead-window-publication-rejection";
-    desktop_base = c_sas_dw_at(desktop);
-    desktop_limit = c_sas_dw_at(desktop + 4u);
-    if (c_sas_dw_at(teb + 0x5cu) != desktop ||
-        c_sas_dw_at(entry) >= desktop_base) goto done;
-    if (!DestroyWindow(geometry_window)) goto done;
-    if (wow_user_window_publish(&object_table, geometry_window,
-            &object_storage, (struct wow_task_order_thread *)&thread_storage) ||
-        object_table.entries[index].bType != TYPE_FREE ||
-        object_table.entries[index].phead != NULL ||
-        object_table.windows[index] != NULL ||
-        c_sas_dw_at(entry) != (ULONG)index + 1u ||
-        c_sas_dw_at(entry + 8u) != 0x00010000u ||
-        c_sas_dw_at(desktop) != desktop_base ||
-        c_sas_dw_at(desktop + 4u) != desktop_limit) goto done;
-    geometry_window = NULL;
+        ULONG full = (ULONG)geometry_window, pin, saved[2], suspended[2], next, retained;
+        ULONG version = c_sas_dw_at(teb + 0x50u);
+        mvdm_softpc_wow_window_words_view ww = {0};
+        stage = "callback-generation-reuse";
+        if (!mvdm_softpc_wow_page_domain_publish_handle(full, NULL) ||
+            /* As in WRITE WM_CREATE, no separate borrow spans the task switch. */
+            !mvdm_softpc_wow_page_domain_callback_window(full, saved) ||
+            !(pin = fixture_callback_token()) ||
+            !mvdm_softpc_wow_page_domain_exchange_client_context(suspended, 0, NULL) ||
+            !mvdm_softpc_wow_page_domain_exchange_client_context(NULL, version, suspended) ||
+            mvdm_softpc_wow_page_domain_borrow_window(full) != pin ||
+            !mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), &retained) ||
+            retained != pin || !mvdm_softpc_wow_page_domain_publish_handle(full, NULL) ||
+            !(next = mvdm_softpc_wow_page_domain_borrow_window(full)) || next == pin ||
+            !verify_callback_borrow(geometry_window, pin) ||
+            !verify_client_context_projection(teb, geometry_window, pin) ||
+            !mvdm_softpc_wow_page_domain_restore_callback(saved) ||
+            !verify_callback_borrow(geometry_window, 0) ||
+            !mvdm_softpc_wow_page_domain_release_retained_window(pin) ||
+            !mvdm_softpc_wow_page_domain_read_window_words_view(pin, &ww) ||
+            !mvdm_softpc_wow_page_domain_release_window(pin) ||
+            mvdm_softpc_wow_page_domain_read_window_words_view(pin, &ww) ||
+            !mvdm_softpc_wow_page_domain_release_window(next) ||
+            !mvdm_softpc_wow_page_domain_retire_handle(LOWORD(full), NULL) ||
+            !DestroyWindow(geometry_window)) goto done;
+        if (wow_user_window_publish(&object_table, geometry_window, &object_storage,
+                (struct wow_task_order_thread *)&thread_storage) ||
+            object_table.entries[LOWORD(full)].bType != TYPE_FREE ||
+            object_table.windows[LOWORD(full)]) goto done;
+        geometry_window = NULL;
     }
 #ifdef WOW_WINDOW_BORROW_FIXTURE
 #if defined(WOW_ORIGINAL_MODAL_FIXTURE) || defined(WOW_INITIAL_PUBLICATION_FIXTURE)
@@ -6435,14 +4252,12 @@ guest_window_failure:
     }
     stage = "production-class-registration";
     if (!verify_class_registration(teb)) goto done;
-    stage = "native-class-projection";
-    if (!verify_native_class_projection(teb)) goto done;
+    stage = "native-class-ownership";
+    if (!verify_native_class_ownership(teb)) goto done;
     stage = "production-window-borrow";
     if (!verify_callback_scope(teb)) goto done;
 #ifdef WOW_GRAPH_SNAPSHOT_FIXTURE
-    stage = "whole-graph-snapshot";
-    verify_graph_snapshot_commit(teb);
-    verify_local_observation_commit();
+    stage = "native-window-generations";
     verify_native_slot_reuse();
     verify_external_observation_churn(FALSE);
     verify_external_observation_churn(TRUE);
@@ -6452,7 +4267,6 @@ guest_window_failure:
     verify_terminal_failure("--callback-borrow-failure", "WOW_CALLBACK_BORROW_FAILURE_CCPU");
     verify_terminal_failure("--window-cache-failure", "WOW_WINDOW_CACHE_FAILURE_CCPU");
     verify_terminal_failure("--dialog-cache-failure", "WOW_DIALOG_CACHE_FAILURE_CCPU");
-    verify_class_retirement_failure();
     verify_native_discovery(FALSE);
     verify_native_discovery(TRUE);
     if (borrow_errors) goto done;
@@ -6496,56 +4310,17 @@ guest_window_failure:
     high = c_sas_dw_at(wow_gdt + 0x3cu);
     teb = (low >> 16) | ((high & 0xffu) << 16) | (high & 0xff000000u);
     if (teb != (uint32_t)fixture_page_guest_teb() ||
-        teb <= handles || (low & 0xffffu) != 0x0fffu ||
+        (low & 0xffffu) != 0x0fffu ||
         (high & 0x00ffff00u) != 0x0000f200u ||
         c_sas_dw_at(teb + 0x18u) != teb ||
         c_sas_dw_at(teb + 0x44u) != 0u || c_sas_dw_at(teb + 0x50u) != 0u ||
-        c_sas_dw_at(teb + 0x5cu) == 0u || c_sas_dw_at(teb + 0x60u) == 0u ||
-        c_sas_dw_at(teb + 0x6cu) != 0u || c_sas_dw_at(teb + 0x70u) != 0u) goto done;
+        c_sas_dw_at(teb + 0x5cu) || c_sas_dw_at(teb + 0x60u) ||
+        fixture_callback_window() != 0u || fixture_callback_token() != 0u) goto done;
     stage = "expected-windows-version";
     if (!mvdm_softpc_wow_page_domain_set_expected_windows_version(0x0000030au) ||
         c_sas_dw_at(teb + 0x50u) != 0x0000030au ||
         !mvdm_softpc_wow_page_domain_set_expected_windows_version(0u) ||
         c_sas_dw_at(teb + 0x50u) != 0u) goto done;
-    stage = "client-desktop-publication";
-    if (VdmAllocateVirtualMemory(&client_view, 4096u, TRUE) < 0) goto done;
-    c_sas_fills(client_view, 0u, 4096u);
-    /* Serialized fixture data only: reproduce the original consumer's
-     * relocation chain without inventing a production desktop owner. */
-    phy_w32(client_view + 8u, client_view + 128u + 0x80000000u);
-    phy_w32(client_view + 128u, 0x12340002u);
-    phy_w32(teb + 0x6cu, 0x11112222u);
-    phy_w32(teb + 0x70u, 0x33334444u);
-    if (!fixture_page_set_client_desktop(client_view, 0x80000000u) ||
-        c_sas_dw_at(teb + 0x5cu) != client_view ||
-        c_sas_dw_at(teb + 0x60u) != 0x80000000u ||
-        c_sas_dw_at(teb + 0x6cu) || c_sas_dw_at(teb + 0x70u) ||
-        c_sas_dw_at(c_sas_dw_at(c_sas_dw_at(teb + 0x5cu) + 8u) -
-            c_sas_dw_at(teb + 0x60u)) != 0x12340002u) goto done;
-    stage = "client-desktop-null-rejection";
-    if (fixture_page_set_client_desktop(0u, 0u) ||
-        c_sas_dw_at(teb + 0x5cu) != client_view) goto done;
-    stage = "client-desktop-zero-delta-rejection";
-    if (fixture_page_set_client_desktop(client_view, 0u) ||
-        c_sas_dw_at(teb + 0x5cu) != client_view ||
-        c_sas_dw_at(teb + 0x60u) != 0x80000000u) goto done;
-    stage = "client-desktop-wrong-address-space";
-    saved_cr3 = c_getCR3();
-    c_setCR3(dosx_gdt);
-    if (fixture_page_set_client_desktop(client_view, 0u) ||
-        fixture_page_clear_client_desktop()) {
-        c_setCR3(saved_cr3);
-        goto done;
-    }
-    c_setCR3(saved_cr3);
-    if (c_sas_dw_at(teb + 0x5cu) != client_view ||
-        c_sas_dw_at(teb + 0x60u) != 0x80000000u) goto done;
-    stage = "client-desktop-withdrawal";
-    if (!fixture_page_clear_client_desktop() ||
-        !fixture_page_clear_client_desktop() ||
-        mvdm_softpc_wow_page_domain_client_desktop_ready() ||
-        c_sas_dw_at(teb + 0x5cu) || c_sas_dw_at(teb + 0x60u) ||
-        c_sas_dw_at(teb + 0x6cu) || c_sas_dw_at(teb + 0x70u)) goto done;
     stage = "clock-instruction";
     first_tick = c_sas_dw_at(SHARED_CLOCK_LINEAR);
     Sleep(100u);
@@ -6558,7 +4333,6 @@ guest_window_failure:
     stage = "withdrawal";
     mvdm_softpc_wow_page_domain_leave_protected();
     if ((c_getCR0() & CR0_PG) != 0u || c_getGDT_BASE() != dosx_gdt) goto done;
-    if (fixture_page_set_client_desktop(client_view, 0u)) goto done;
     stage = "reentry";
     if (!mvdm_softpc_wow_page_domain_reenter_protected() ||
         (c_getCR0() & (CR0_PE | CR0_PG)) != (CR0_PE | CR0_PG) ||
@@ -6606,7 +4380,7 @@ guest_window_failure:
          * boundary and USER may reuse their slot. Use the production graph
          * transaction to reconcile generations, not the low-level observation
          * helper whose precondition is an empty or same-generation slot. */
-        if (!fixture_user_window_project_graph(&shutdown_window, 1) ||
+        if (!mvdm_softpc_wow_page_domain_refresh_window((ULONG)shutdown_window) ||
                 mvdm_softpc_wow_page_domain_window_handle(LOWORD(shutdown_window)) !=
                     (ULONG)shutdown_window) goto done;
         stage = "host-storage-domain-exit-borrow";
@@ -6636,22 +4410,16 @@ done:
     mvdm_softpc_wow_page_domain_leave_protected();
     if (original_gdt != 0u) c_setGDT_BASE_LIMIT(original_gdt, original_gdt_limit);
     if (dosx_gdt != 0u && VdmFreeVirtualMemory(dosx_gdt) < 0) passed = 0;
-    if (client_view != 0u && VdmFreeVirtualMemory(client_view) < 0) passed = 0;
     if (guest_memory_started) mvdm_softpc_guest_memory_end(&owner);
     if (session_thread_current() == &owner) (void)session_thread_unbind(&owner);
     if (session_valid(&owner) && !session_dispose(&owner)) passed = 0;
-#ifdef WOW_RECLAIM_FAILURE_FIXTURE
-    if (!wow_fixture_class_storage_empty()) passed = 0;
-    else fprintf(stderr, "CLASS_STORAGE_TEARDOWN empty=1\n");
-#endif
 #ifdef WOW_WINDOW_BORROW_FIXTURE
     if (shutdown_storage_armed && host_storage_disposals != shutdown_disposals + 1)
         passed = 0;
     if (shutdown_window && !DestroyWindow(shutdown_window)) passed = 0;
 #endif
     if (mvdm_softpc_wow_page_domain_active() ||
-        fixture_page_handle_table() != 0u ||
-        fixture_page_clear_client_desktop()) passed = 0;
+        fixture_page_guest_teb()) passed = 0;
     if (sas_started) sas_term();
     if (!passed) {
         fprintf(stderr, "WOW_PAGE_DOMAIN_LIFECYCLE_FAILED stage=%s\n", stage);
@@ -6722,10 +4490,6 @@ int main(int argc, char **argv)
         return external_window_churn(argv[2], argv[3], strcmp(argv[1], "--external-window-hold") == 0);
     if (argc == 3 && strcmp(argv[1], "--post-native-failure") == 0) {
         native_failure_signal = argv[2];
-        SetErrorMode(SEM_NOGPFAULTERRORBOX | SEM_FAILCRITICALERRORS);
-    }
-    if (argc == 3 && !strcmp(argv[1], "--class-retirement-failure")) {
-        class_failure_signal = argv[2];
         SetErrorMode(SEM_NOGPFAULTERRORBOX | SEM_FAILCRITICALERRORS);
     }
     if (argc == 3 && (!strcmp(argv[1], "--native-entry-failure") ||

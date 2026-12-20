@@ -14,7 +14,7 @@ static BOOL publish_discovery(HWND window)
     HWND full;
     BOOL held, result = FALSE;
     DWORD error = ERROR_SUCCESS;
-    if (!binding) return wow_user_window_refresh_graph(window);
+    if (!binding) return wow_user_window_refresh_payload(window, NULL, 0);
     held = binding->exclusive_held;
     if (!held && !wow_user_runtime_enter(binding)) return FALSE;
     __try {
@@ -28,7 +28,7 @@ static BOOL publish_discovery(HWND window)
             error = GetLastError(); __leave;
         }
         window = full;
-        result = wow_user_window_refresh_graph(window);
+        result = wow_user_window_refresh_payload(window, NULL, 0);
         error = GetLastError();
     } __finally {
         if (!held && !wow_user_runtime_leave(binding)) {

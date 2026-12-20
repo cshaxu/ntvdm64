@@ -108,7 +108,7 @@ function verifyWitnesses(has) {
     if (terminalSchedule) {
         requireMarker(/^WOW_TERMINAL_SCHEDULE errors=0 first_phase=1 held=2 unheld=0 retired=1 resource_thread=1$/i,
             'Published window retirement lock witness failed');
-        requireMarker(/^WOW_TERMINAL_GRAPH_BEFORE_RETIRE errors=0 root_live=1 no_mutation=1 count_copy=1$/i,
+        requireMarker(/^WOW_TERMINAL_GRAPH_BEFORE_RETIRE errors=0 root_live=1 no_mutation=1$/i,
             'Graph refresh overlapped terminal mutation');
         requireMarker(/^WOW_GRAPH_OWNER_RESTORE errors=0 success=2 failure=2 held=2 unheld=2$/i,
             'Graph owner restoration witness failed');
@@ -170,7 +170,6 @@ function verifyWitnesses(has) {
     }
     if (selectedCase === 'graph-snapshot' &&
         (!has(/^WOW_EXTERNAL_OBSERVATION_CCPU errors=0 separate_process=1 local_updates=32$/i) ||
-         !has(/^WOW_EXTERNAL_REFRESH_BOUNDARY_CCPU errors=0 retained=1 explicit_refresh=1 native_mutation=1 local_fresh=1$/i) ||
          !has(/^WOW_EXTERNAL_CAPTURE_CCPU errors=0 dead_native=1 committed_observation=1$/i) ||
          !has(/^WOW_POST_NATIVE_FAILURE_CCPU errors=0 consumed_once=1 worker_exit=c0000420$/i))) {
         throw new Error('External churn or post-native consumed-message failure boundary was not verified');
@@ -182,22 +181,10 @@ function verifyWitnesses(has) {
             'Native resource-only execution scope was not preserved independently of InitTask');
     }
     if (selectedCase === 'graph-snapshot') {
-        requireMarker(/^WOW_GRAPH_SNAPSHOT_CCPU errors=0 fresh=1 child_id=1 dead_root_rejected=1 dead_withdrawal=1 retained_reader=1$/i,
-            'Whole snapshot failed fresh publication, relation copying or retained-reader retirement');
         requireMarker(/^WOW_NATIVE_SLOT_REUSE_CCPU errors=0 attempts=[1-9][0-9]* old=[0-9a-f]{8} new=[0-9a-f]{8} old_backing=[0-9a-f]{8} new_backing=[0-9a-f]{8}$/i,
             'Real native handle-slot reuse and retained-generation isolation were not verified');
     }
     if (selectedCase === 'graph-snapshot') {
-        requireMarker(/^WOW_CLASS_MEMBERSHIP_COPY_CCPU errors=0 phases=4 owned=2 nonowned=2 page_crossing=1 invalid_name=1$/i,
-            'Full-copy class membership changed scalar descriptor, lifetime or failure behavior');
-        if (!has(/^WOW_PREPARED_EDGE_RESOLUTION_CCPU errors=0 rows=[1-9][0-9]* fields=5 staged=1 full_generation=1$/i) ||
-            !has(/^WOW_WINDOW_LINKS_CCPU atomic=1 rebase=1 intermediate=1 retirement=1 reuse=1$/i)) {
-            throw new Error('Prepared full-view edge publication or legacy lookup fallback lost full-generation/atomic/rebase/retirement semantics');
-        }
-        requireMarker(/^WOW_KNOWN_RECORD_ROLLBACK_CCPU errors=0 failures=32 positions=2 retained=2$/i,
-            'Known-record association consumed unowned pins or failed atomic partial-batch rollback');
-        requireMarker(/^WOW_CLASS_RETIREMENT_FAILURE_CCPU errors=0 native_removed=1 stale_projection_rejected=1 terminal=1$/i,
-            'Irreversible native class removal did not reject stale projection as terminal');
         for (const marker of ['WOW_NATIVE_ENTRY_FAILURE_CCPU', 'WOW_CALLBACK_OWNER_FAILURE_CCPU', 'WOW_CALLBACK_BORROW_FAILURE_CCPU',
                 'WOW_WINDOW_CACHE_FAILURE_CCPU', 'WOW_DIALOG_CACHE_FAILURE_CCPU']) {
             if (!has(new RegExp(String.raw`^${marker} errors=0 consumed_once=1 worker_exit=c0000420$`, 'i'))) {
@@ -252,14 +239,7 @@ function verifyWitnesses(has) {
             'Native mutation group failed numeric class, scrolling, frame or iconic publication');
     }
     if (selectedCase === 'window-reclaim') {
-        requireMarker(/^WINDOW_INDEX_COLLISION exact=3 middle_remove=1 address_reuse=1 empty=1$/i,
-            'Window record collision, exact identity or address reuse was not verified');
-        requireMarker(/^CLASS_STORAGE_TEARDOWN empty=1$/i,
-            'Class ownership or derived index survived domain teardown');
-        requireMarker(/^CLASS_INDEX_FAULT collisions=3 failure_retained=1 freed_missing=1 reused_address=[01]$/i,
-            'Class retirement failure, collision traversal or address reuse was not verified');
-        requireMarker(/^WOW_DEFERRED_RECLAIM_CCPU errors=0 consumed_once=1 class_guard=1 retry=1 retained_owner=1 released=1$/i,
-            'Failed physical release lost its reclamation owner or consumed a reference twice');
+        requireMarker(/^WOW_GENERATION_RELEASE orders=2 disposals=2 errors=0$/i, 'Retired storage ownership failed');
     }
     if (selectedCase === 'process-retirement') {
         requireMarker(/^WOW_PROCESS_RETIREMENT errors=0 /i,
@@ -314,7 +294,7 @@ function verifyWitnesses(has) {
             'Actual original WU32 get/set callers did not preserve typed guest procedure identity');
     }
     if (selectedCase === 'class-query') {
-        requireMarker(/^WOW_CLASS_COMMIT errors=0 publications=3 rollback=1 original_task=1$/i,
+        requireMarker(/^WOW_CLASS_COMMIT errors=0 original_task=1$/i,
             'Class projection did not commit the completed original registration or roll back failure');
     }
     if (selectedCase === 'menu-resource' &&
@@ -345,42 +325,16 @@ function verifyWitnesses(has) {
             'Native-class enrollment lost forwarding, subclass chain, internal controls or creation rollback');
         requireMarker(/^WOW_TERMINAL_PREPARE_CCPU errors=0 dialog_suppressed=1 native_button=1 creation_denied=1 callback_denied=1$/i,
             'Terminal preparation failed native control cleanup or guest-entry suppression');
-        requireMarker(/^WOW_UNOWNED_VIEW_CCPU errors=0 foreign_root=1 local_unowned=1 class_guard=1 native_untouched=1 released=1$/i,
-            'Unowned shared view changed native ownership or left a dangling class/allocation');
-        requireMarker(/^WOW_VIEW_PROMOTION_CCPU errors=0 same_backing=1 words=1 stale_rejected=1 ownership=1 released=1$/i,
-            'Observed-to-managed projection lost identity, retained words or ownership separation');
-        requireMarker(/^WOW_VIEW_RETIREMENT_CCPU errors=0 nested_borrow=1 class_guard=1 consumed_once=1 released=1$/i,
-            'Observed retirement lost nested backing/class lifetime or consumed a release twice');
         requireMarker(/^WOW_TERMINAL_RETRY_CCPU errors=0 property_removed=1 table_retained=1 native_gone=1 released=1$/i,
             'Terminal failure lost its table-owned cleanup obligation after native destruction');
     }
-    if (['window-borrow', 'graph-snapshot'].includes(selectedCase)) {
-        requireMarker(/^WOW_GRAPH_DUPLICATE_SLOT_CCPU errors=0 no_publication=1 released=1$/i,
-            'Duplicate graph slot was not rejected without publication and allocation leaks');
-    }
     if (selectedCase === 'window-borrow') {
-        requireMarker(/^WOW_GRAPH_PREPARATION_CCPU errors=0 descriptor_failure=1 missing_desktop=1 unpublished=1 released=1$/i,
-            'Graph preparation exposed a partial window or lost rollback ownership');
-        requireMarker(/^WOW_DEAD_GRAPH_CCPU errors=0 atomic=1 live_guard=1 retained=1 released=1$/i,
-            'Dead graph replacement partially changed surviving edges or lost retained backing');
-        requireMarker(/^WOW_SAME_SCOPE_GRAPH_MUTATION errors=0 create_destroy=1 alias_stable=1 nested_publication=1 existing_state_validation=1$/i,
-            'Same-scope graph refresh lost a created or destroyed child');
         requireMarker(/^WOW_VIEW_WORDS_CCPU errors=0 same_alias=1 creator_words=1 duplicate_safe=1 nested_retirement=1$/i,
             'Observed WW enrollment replaced a live alias or lost creation/retirement state');
-        requireMarker(/^WOW_DESKTOP_QUERY_CCPU errors=0 single_root=1 class_name=1 retained=1 idempotent=1$/i,
-            'Desktop query projection duplicated its root or lost its retained class/name');
         requireMarker(/^WOW_DIALOG_CACHE_CCPU errors=0 nested_destroy=1 released=1$/i,
             'Dialog provider did not preserve real CCPU callback backing across nested destruction');
-        requireMarker(/^WOW_WINDOW_LINKS_CCPU atomic=1 rebase=1 intermediate=1 retirement=1 reuse=1$/i,
-            'Window relationship transport lost atomicity, identity or retirement protection');
-        requireMarker(/^WOW_WINDOW_VIEW_BORROWS_CCPU retained_class=1 release_orders=2 duplicate=1 words=1$/i,
-            'Shared window borrow lost retained class/words or released storage prematurely');
-        requireMarker(/^WOW_NATIVE_CLASS_CCPU errors=0 projected=9 owned_handle=1 native_pointers=0 released=1$/i,
+        requireMarker(/^WOW_NATIVE_CLASS_CCPU errors=0 registered=9 released=1$/i,
             'Native class shared projection leaked native identities, duplicated storage or failed release');
-        requireMarker(/^WOW_CLASS_RELEASE_CCPU errors=0 live_rejected=1 borrowed_safe=1 no_resurrection=1 reclaimed=1$/i,
-            'Released copied class lost retained readers, allowed resurrection or leaked backing');
-        requireMarker(/^WOW_CLASS_REFERENCE_SET_CCPU errors=0 classes=32 live=16 retired_borrowed=16 retained=1 reclaimed=1$/i,
-            'Class collection lost its mixed live/retired reference-set or final reclamation proof');
         requireMarker(/^WOW_CLASS_COMMIT_CCPU errors=0 cases=2 original_words=1 original_task=1 released=1$/i,
             'Completed original class registration did not reach real CCPU memory and release it');
     }

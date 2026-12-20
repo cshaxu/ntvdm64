@@ -10,9 +10,6 @@
 #include <string.h>
 
 static unsigned errors, queries;
-extern DWORD wow_class_fixture_words[2], wow_class_fixture_task;
-extern unsigned wow_class_fixture_publications;
-extern BOOL wow_class_fixture_publication_fail;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr, "FAIL line=%d error=%lu\n", __LINE__, GetLastError()); } } while (0)
 static DWORD WINAPI version(HANDLE module) { (void)module; return 0x030a; }
 static DWORD WINAPI unexpected(HWND w, UINT m, UINT p, LONG l, DWORD f, PVOID v)
@@ -112,9 +109,8 @@ int __cdecl main(void)
     original.cbWndExtra = 18;
     atom = wow_class_client_register_guest(&context, &original, words);
     CHECK(atom != 0);
-    CHECK(wow_class_fixture_publications == 1);
-    CHECK(wow_class_fixture_words[0] == words[0] && wow_class_fixture_words[1] == words[1]);
-    CHECK(wow_class_fixture_task == task.hTaskWow);
+    CHECK(classes.pclsPrivateList->adwWOW[0] == words[0] && classes.pclsPrivateList->adwWOW[1] == words[1]);
+    CHECK(classes.pclsPrivateList->hTaskWow == task.hTaskWow);
     CHECK(GetClassInfoA(module, original.lpszClassName, &native_view));
     CHECK(native_view.lpfnWndProc == wow_window_class_creation_proc);
     CHECK(native_view.lpszMenuName == NULL);
@@ -165,21 +161,12 @@ int __cdecl main(void)
     CHECK(output.lpfnWndProc == native_view.lpfnWndProc && output.style == native_view.style);
     CHECK(wow_class_client_unregister(&context, original.lpszClassName, module));
     CHECK(classes.pclsPrivateList == NULL);
-    /* Projection failure occurs after the original field copy, but must
-     * withdraw the native registration before the original client frees its
-     * menu names. A subsequent registration must not find a stale class. */
-    wow_class_fixture_publication_fail = TRUE;
-    CHECK(!wow_class_client_register_guest(&context, &original, words));
-    CHECK(classes.pclsPrivateList == NULL);
-    CHECK(!GetClassInfoA(module, original.lpszClassName, &output));
-    CHECK(wow_class_fixture_publications == 2);
-    wow_class_fixture_publication_fail = FALSE;
     /* Original xxxRegisterClassEx, not mere existence of ptdb, decides whether
      * the class belongs to a WOW task. Do not retain the old duplicate rule. */
     thread.TIF_flags = 0;
     CHECK(wow_class_client_register_guest(&context, &original, words));
-    CHECK(wow_class_fixture_task == 0 && wow_class_fixture_publications == 3);
-    CHECK(wow_class_fixture_words[0] == 0 && wow_class_fixture_words[1] == 0);
+    CHECK(classes.pclsPrivateList->hTaskWow == 0);
+    CHECK(classes.pclsPrivateList->adwWOW[0] == 0 && classes.pclsPrivateList->adwWOW[1] == 0);
     CHECK(wow_class_client_unregister(&context, original.lpszClassName, module));
     CHECK(classes.pclsPrivateList == NULL);
     external.hInstance = GetModuleHandleA(NULL);
@@ -197,6 +184,6 @@ int __cdecl main(void)
     CHECK(output.lpfnWndProc == native_view.lpfnWndProc);
     verify_original_class_words();
     fprintf(stderr, "WOW_CLASS_QUERY errors=%u queries=%u logical=1 native=1\n", errors, queries);
-    fprintf(stderr, "WOW_CLASS_COMMIT errors=%u publications=%u rollback=1 original_task=1\n", errors, wow_class_fixture_publications);
+    fprintf(stderr, "WOW_CLASS_COMMIT errors=%u original_task=1\n", errors);
     return errors ? 1 : 0;
 }

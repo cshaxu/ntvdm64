@@ -9,86 +9,13 @@
 #include <string.h>
 
 static unsigned errors;
-/* Explicit shared-row mock: this case tests the original conversion algorithm,
- * not CCPU memory. The page-domain fixture checks actual published rows. */
 static ULONG shared_metadata;
-static BOOL fail_shared_read;
-int __cdecl mvdm_softpc_wow_page_domain_handle_metadata(WORD index, ULONG *value)
+ULONG __cdecl mvdm_softpc_wow_page_domain_window_handle(WORD index)
 {
-    if (fail_shared_read || !value) return 0;
-    *value = index == 2 ? shared_metadata : 0;
-    return 1;
+    return index == 2 ? shared_metadata : 0;
 }
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr, "FAIL line=%d error=%lu\n", __LINE__, GetLastError()); } } while (0)
 static void WINAPI end_task(void) {}
-
-static void verify_native_relationships(void)
-{
-    HWND parent = CreateWindowExA(0, "STATIC", "parent", WS_POPUP,
-        0, 0, 40, 40, NULL, NULL, NULL, NULL);
-    HWND popup = NULL, first = NULL, second = NULL;
-    mvdm_softpc_wow_window_observation row;
-    CHECK(parent != NULL);
-    if (!parent) return;
-    popup = CreateWindowExA(0, "STATIC", "owned", WS_POPUP,
-        0, 0, 20, 20, parent, NULL, NULL, NULL);
-    first = CreateWindowExA(0, "STATIC", "first", WS_CHILD,
-        0, 0, 10, 10, parent, NULL, NULL, NULL);
-    second = CreateWindowExA(0, "STATIC", "second", WS_CHILD,
-        0, 0, 10, 10, parent, NULL, NULL, NULL);
-    CHECK(popup && first && second);
-    if (popup && first && second) {
-        HWND roots[2] = {first, first};
-        CHECK(wow_native_window_capture(popup, &row));
-        CHECK((HWND)(ULONG_PTR)row.links.parent == GetDesktopWindow() && (HWND)(ULONG_PTR)row.links.owner == parent);
-        CHECK(wow_native_window_capture(first, &row));
-        CHECK((HWND)(ULONG_PTR)row.links.parent == parent && !row.links.owner);
-        CHECK((HWND)(ULONG_PTR)row.links.next == GetWindow(first, GW_HWNDNEXT));
-        CHECK(wow_native_window_capture(parent, &row));
-        CHECK((HWND)(ULONG_PTR)row.links.child == GetWindow(parent, GW_CHILD));
-        CHECK(SetWindowPos(first, HWND_TOP, 0, 0, 0, 0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE));
-        CHECK(wow_native_window_capture(parent, &row));
-        CHECK((HWND)(ULONG_PTR)row.links.child == first);
-        CHECK(wow_native_window_capture(first, &row));
-        CHECK((HWND)(ULONG_PTR)row.links.next == second);
-        CHECK(SetParent(second, popup) == parent);
-        CHECK(wow_native_window_capture(second, &row));
-        CHECK((HWND)(ULONG_PTR)row.links.parent == popup && !row.links.owner);
-        CHECK(wow_native_window_capture(GetDesktopWindow(), &row));
-        CHECK(!row.links.parent && !row.links.owner && !row.links.next);
-        /* Complete graph composition now belongs to the real page-domain
-         * fixture, not a second unused production sampling implementation. */
-        roots[1] = NULL;
-        CHECK(!fixture_user_window_project_graph(roots, 2));
-        CHECK(GetLastError() == ERROR_INVALID_WINDOW_HANDLE);
-        FillMemory(&row, sizeof(row), 0x5a);
-        CHECK(!wow_native_window_capture(NULL, &row));
-        CHECK(!row.links.window && !row.links.next && !row.links.parent &&
-            !row.links.child && !row.links.owner);
-    }
-    if (second) CHECK(DestroyWindow(second));
-    if (first) CHECK(DestroyWindow(first));
-    if (popup) CHECK(DestroyWindow(popup));
-    CHECK(DestroyWindow(parent));
-}
-
-static void verify_isolated_relationships(void)
-{
-    HDESK previous = GetThreadDesktop(GetCurrentThreadId()), desktop;
-    WCHAR name[80];
-    wsprintfW(name, L"T447Graph-%lu-%lu", GetCurrentProcessId(), GetCurrentThreadId());
-    desktop = CreateDesktopW(name, NULL, NULL, 0, GENERIC_ALL, NULL);
-    CHECK(desktop != NULL);
-    if (!desktop) return;
-    if (SetThreadDesktop(desktop)) {
-        verify_native_relationships();
-        CHECK(SetThreadDesktop(previous));
-    } else {
-        CHECK(FALSE);
-    }
-    CHECK(CloseDesktop(desktop));
-}
 
 /* Original walias.c's private, x86 table ABI. Change only this fixture's
  * process-local descriptor while initialization is unpublished. This makes
@@ -149,7 +76,6 @@ int __cdecl main(void)
     HANDLE event = CreateEventW(NULL, FALSE, FALSE, NULL), duplicate;
     DWORD flags;
     WNDCLASSEXA control = {sizeof(control)};
-    verify_isolated_relationships();
     CHECK(wow_fixture_bind_task_environment());
     CHECK(event != NULL);
     session_initialize(&owner, 44702u);
@@ -165,18 +91,12 @@ int __cdecl main(void)
     CHECK(wow_user_full_handle(lifecycle.objects, 0) == 0);
     CHECK(wow_user_full_handle(lifecycle.objects, 0xffff) == 0xffff);
     CHECK(wow_user_full_handle(lifecycle.objects, 2) == 2);
-    shared_metadata = 0x45670000u | TYPE_WINDOW;
+    shared_metadata = 0x45670002u;
     CHECK(wow_user_full_handle(lifecycle.objects, 2) == 0x45670002u);
     CHECK(!wow_user_window_full_handle(lifecycle.objects, 2));
     CHECK(lifecycle.objects->entries[2].bType == TYPE_FREE);
-    shared_metadata = 0x45670000u | TYPE_MENU;
-    CHECK(wow_user_full_handle(lifecycle.objects, 2) == 2);
     shared_metadata = 0;
     CHECK(wow_user_full_handle(lifecycle.objects, 2) == 2);
-    fail_shared_read = TRUE;
-    CHECK(wow_user_full_handle(lifecycle.objects, 2) == 0 &&
-        GetLastError() == ERROR_INVALID_STATE);
-    fail_shared_read = FALSE;
     public_classes = lifecycle.classes.pclsPublicList;
     for (entry = public_classes; entry; entry = entry->next) {
         CHECK(entry->fnid && !entry->hTaskWow);

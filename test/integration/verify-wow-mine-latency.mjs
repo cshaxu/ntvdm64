@@ -12,23 +12,19 @@ import { withTestInputEvent } from './observation/test-input-event.mjs';
 const switches = new Set();
 const args = process.argv.slice(2).filter(arg => {
     const key = arg.toLowerCase().replaceAll('-', '');
-    if (!arg.startsWith('-') || !['observercost', 'callbackworkload', 'installed', 'graphcost'].includes(key)) return true;
+    if (!arg.startsWith('-') || !['observercost', 'callbackworkload', 'installed'].includes(key)) return true;
     assert(!switches.has(key), 'Repeated option: ' + arg);
     switches.add(key);
     return false;
 });
-const { PackageRoot, Observer, CompilerDriver, BuildRoot, WorkerMap, WowMap, HostWordSymbol, PageCostRva, CallbackCostRva } =
+const { PackageRoot, Observer, CompilerDriver, BuildRoot, WorkerMap, WowMap, HostWordSymbol, CallbackCostRva } =
     fixtureOptions(['PackageRoot', 'Observer', 'CompilerDriver', 'BuildRoot', 'WorkerMap', 'WowMap'],
-        ['HostWordSymbol', 'PageCostRva', 'CallbackCostRva'], args);
+        ['HostWordSymbol', 'CallbackCostRva'], args);
 const installed = switches.has('installed');
-const graph = switches.has('graphcost');
 const measureObserver = switches.has('observercost');
 const callbackWorkload = switches.has('callbackworkload') || Boolean(CallbackCostRva);
 const validRva = value => /^[0-9a-f]{1,8}$/i.test(value) && parseInt(value, 16) > 0;
-assert(!graph || PageCostRva, 'Graph diagnostic requires PageCostRva');
-assert(!(measureObserver && PageCostRva), 'Separate observer and target instrumentation');
-assert(!PageCostRva || validRva(PageCostRva), 'Diagnostic page-cost RVA must be nonzero hexadecimal');
-assert(!CallbackCostRva || (!PageCostRva && validRva(CallbackCostRva)), 'Callback diagnostic requires one nonzero RVA and no page instrumentation');
+assert(!CallbackCostRva || (validRva(CallbackCostRva)), 'Callback diagnostic requires one nonzero RVA');
 const root = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
 const at = name => path.join(root, name);
 const observer = fs.realpathSync(Observer);
@@ -38,8 +34,7 @@ assert(!installed || pkg.toLowerCase() === 'o:\\winnt', 'Installed scope mismatc
 const fixture = name => path.join(repo, 'test/integration/observation', name);
 const inputs = [fileURLToPath(import.meta.url), observer, fs.realpathSync(CompilerDriver),
     fixture('wow_mine_latency_probe.c'), fixture('wow_mine_gameplay_probe.c'), fixture('wow_native_pc_sample.c'),
-    fixture('logon_environment.c'), path.join(repo, 'tools/build/fixtures/wow-latency.cmake'),
-    path.join(repo, 'tools/build/fixtures/graph-probe.cmake')];
+    fixture('logon_environment.c'), path.join(repo, 'tools/build/fixtures/wow-latency.cmake')];
 
 try {
     for (const [name, requested] of [['ntvdm.exe', WorkerMap], ['WOW32.DLL', WowMap]]) {
@@ -49,15 +44,14 @@ try {
         fs.copyFileSync(map, at(name + '.map'), fs.constants.COPYFILE_EXCL);
         inputs.push(image, map);
     }
-    if (PageCostRva) inputs.push(fixture('wow_page_cost_data.h'), fixture('wow_page_cost_probe.h'));
     if (measureObserver) inputs.push(fixture('wow_observer_cost.h'));
     if (CallbackCostRva) inputs.push(fixture('wow_callback_cost_data.h'), fixture('wow_callback_cost_probe.h'));
     const word = hostWordRva();
     await compile('compile', ['x86', 'wow-latency-probes']);
     const arch = process.arch === 'ia32' ? 'x86' : 'x64';
     await compile('compile-environment', [arch, 'logon-environment']);
-    const mask = Number(Boolean(PageCostRva)) + 2 * Number(measureObserver) +
-        4 * Number(Boolean(CallbackCostRva)) + 8 * Number(callbackWorkload) + 16 * Number(graph);
+    const mask = 2 * Number(measureObserver) +
+        4 * Number(Boolean(CallbackCostRva)) + 8 * Number(callbackWorkload);
     const cache = path.join(repo, 'build/.ninja/fixtures-x86');
     const latency = path.join(cache, 'wow-latency-' + mask + '.exe');
     const sampler = path.join(cache, 'wow-native-sample.exe');
@@ -138,7 +132,7 @@ async function observe({ name, stage, bin, logon, latency, sampler, word }) {
         await withTestInputEvent(observer, async gate => {
             const desktop = name === 'private' ? 'NTVDMConsoleTest-' + observed.pid : '-';
             const game = start('game', latency, [worker, desktop, prefix, gate.name,
-                ...[PageCostRva, CallbackCostRva].filter(Boolean)], 45000);
+                ...[CallbackCostRva].filter(Boolean)], 45000);
             let ready;
             const boardDeadline = Date.now() + 20000;
             while (!ready && !game.ended && Date.now() < boardDeadline) {

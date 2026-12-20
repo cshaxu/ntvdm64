@@ -45,7 +45,7 @@ struct wow_window_words_binding {
     wow_class_words_binding *class_words;
     wow_cleanup_window cleanup;
     wow_user_object_table *objects;
-    ULONG retired_guest_backing;
+    ULONG retired_backing;
     ULONG generation_backing; /* Weak identity; the generation owns us. */
     /* ADAPTER-WOW-063: one retained original WND/class-extra allocation.
      * Original canonical owners release private data before its retirement. */
@@ -221,7 +221,7 @@ static void __cdecl release_generation_storage(void *storage)
     /* Quiesced domain destruction can run after USER/process teardown.
      * Never call into the retired guest domain from host storage release. */
     binding->generation_backing = 0;
-    binding->retired_guest_backing = 0;
+    binding->retired_backing = 0;
     wow_window_words_release(binding);
 }
 
@@ -254,13 +254,13 @@ static void release_reciprocal_generation_owner(wow_window_words_binding *bindin
 {
     ULONG backing;
     DWORD error = GetLastError();
-    if (!binding || !binding->generation_backing || !binding->retired_guest_backing)
+    if (!binding || !binding->generation_backing || !binding->retired_backing)
         return;
     /* Called outside publication_lock, while property/table/caller references
      * still retain binding. A generation owning us cannot also be retained
      * until our final release: that would form a permanent reference cycle. */
-    backing = binding->retired_guest_backing;
-    binding->retired_guest_backing = 0;
+    backing = binding->retired_backing;
+    binding->retired_backing = 0;
     if (!mvdm_softpc_wow_page_domain_release_retained_window(backing))
         wow_user_native_call_failed("release-generation-owner", ERROR_INVALID_STATE);
     SetLastError(error);
@@ -301,10 +301,10 @@ BOOL WINAPI wow_window_words_attach_client_state(wow_window_words_binding *bindi
     else if (GetPropW(wow_window_access_current()->window_handle(state), property_name) != binding)
         error = ERROR_INVALID_WINDOW_HANDLE;
     else {
-        /* ADAPTER-WOW-069: managed windows publish their guest identity
+        /* ADAPTER-WOW-069: managed windows register their HWND
          * before constructing client WND. Transfer a separate host reference
          * to that exact generation before exposing the retained window pointer.
-         * Property-only native bindings have no graph publication to retain. */
+         * Property-only native bindings have no registered generation to retain. */
         if (binding->objects) {
             backing = mvdm_softpc_wow_page_domain_borrow_window(
                 (ULONG)wow_window_access_current()->window_handle(state));
@@ -417,7 +417,7 @@ BOOL WINAPI wow_window_words_attach_target(HWND window, const struct _WW *words,
         binding->cleanup.words = binding->words;
         binding->cleanup.lpfnWndProc = target ? (WNDPROC)target->procedure : NULL;
         binding->objects = NULL;
-        binding->retired_guest_backing = 0u;
+        binding->retired_backing = 0u;
         wow_class_words_window_association(class_words, TRUE);
     }
     ReleaseSRWLockExclusive(&publication_lock);
@@ -427,24 +427,16 @@ BOOL WINAPI wow_window_words_attach_target(HWND window, const struct _WW *words,
     return attached;
 }
 
-static wow_window_words_binding *acquire_window(HWND window, struct tagWND **state)
+wow_window_words_binding *WINAPI wow_window_words_acquire(HWND window)
 {
     wow_window_words_binding *binding;
     if (!own_window(window)) return NULL;
     AcquireSRWLockShared(&publication_lock);
     binding = (wow_window_words_binding *)GetPropW(window, property_name);
-    if (binding) {
-        InterlockedIncrement(&binding->references);
-        if (state) *state = binding->client_state;
-    }
+    if (binding) InterlockedIncrement(&binding->references);
     ReleaseSRWLockShared(&publication_lock);
     if (!binding) SetLastError(ERROR_NOT_FOUND);
     return binding;
-}
-
-wow_window_words_binding *WINAPI wow_window_words_acquire(HWND window)
-{
-    return acquire_window(window, NULL);
 }
 
 HANDLE *WINAPI wow_dialog_ds_slot(wow_window_words_binding *binding)
@@ -561,110 +553,6 @@ BOOL WINAPI wow_window_words_refresh_info(HWND window,
     return TRUE;
 }
 
-typedef enum window_projection_mode {
-    WINDOW_PROJECTION_LOCAL,
-    WINDOW_PROJECTION_GRAPH,
-    WINDOW_PROJECTION_RELATIONS
-} window_projection_mode;
-
-static BOOL project_client_observations(ULONG count,
-    const mvdm_softpc_wow_window_observation *rows, window_projection_mode mode,
-    ULONG field_count, const mvdm_softpc_wow_window_field_update *fields)
-{
-    typedef struct local_update {
-        wow_window_words_binding *binding;
-        struct tagWND * state;
-        const mvdm_softpc_wow_window_observation *observation;
-    } local_update;
-    local_update *updates;
-    DWORD pid = GetCurrentProcessId(), saved = GetLastError();
-    ULONG i, local_count = 0, at = 0;
-    BOOL result = FALSE, locked = FALSE;
-    if (!rows || !count || count >= 0x10000u) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    for (i = 0; i < count; ++i) if (rows[i].process_id == pid) ++local_count;
-    updates = local_count ? HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
-        local_count * sizeof(*updates)) : NULL;
-    if (local_count && !updates) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
-    __try {
-        for (i = 0; i < count; ++i) {
-            HWND window = (HWND)(ULONG_PTR)rows[i].links.window;
-            local_update *update;
-            if (rows[i].process_id != pid) continue;
-            update = &updates[at++];
-            update->observation = &rows[i];
-            update->binding = acquire_window(window, &update->state);
-            if (!update->binding) {
-                if (GetLastError() != ERROR_NOT_FOUND) goto done;
-                continue; /* Native observation, not a new enrollment. */
-            }
-        }
-        /* Existing execution ownership excludes original callbacks. Hold
-         * property publication stable through the page-domain commit, then
-         * perform only prepared local swaps. The page-domain path has no
-         * guest/native callout. Release references outside this lock. */
-        AcquireSRWLockExclusive(&publication_lock);
-        locked = TRUE;
-        for (i = 0; i < local_count; ++i) {
-            if (GetPropW((HWND)(ULONG_PTR)updates[i].observation->links.window, property_name) !=
-                    updates[i].binding ||
-                    (updates[i].binding &&
-                     (updates[i].binding->terminal_pending ||
-                      updates[i].binding->client_state != updates[i].state))) {
-                SetLastError(ERROR_INVALID_STATE); goto done;
-            }
-        }
-        if (mode == WINDOW_PROJECTION_GRAPH && !mvdm_softpc_wow_page_domain_project_window_graph(count, rows)) goto done;
-        if (mode == WINDOW_PROJECTION_RELATIONS) {
-            mvdm_softpc_wow_window_observation *changed=NULL;
-            ULONG selected=0;
-            BOOL committed;
-            if (!field_count) {
-                if (!mvdm_softpc_wow_page_domain_update_window_observations(count, rows)) goto done;
-            } else {
-                changed=HeapAlloc(GetProcessHeap(),0,field_count*sizeof(*changed));
-                if(!changed){SetLastError(ERROR_NOT_ENOUGH_MEMORY);goto done;}
-                /* The precheck emits selected identities in observation order.
-                 * A linear merge retains all changed fields, not just links. */
-                for(i=0;i<count && selected<field_count;++i)
-                    if(rows[i].links.window==fields[selected].window)
-                        changed[selected++]=rows[i];
-                if(selected!=field_count) {
-                    HeapFree(GetProcessHeap(),0,changed);SetLastError(ERROR_INVALID_DATA);goto done;
-                }
-                committed=mvdm_softpc_wow_page_domain_update_window_observations(selected,changed);
-                {DWORD error=GetLastError();HeapFree(GetProcessHeap(),0,changed);SetLastError(error);}
-                if(!committed)goto done;
-            }
-        }
-        if (field_count && mode != WINDOW_PROJECTION_RELATIONS && !mvdm_softpc_wow_page_domain_update_window_fields(field_count, fields)) goto done;
-        for (i = 0; i < local_count; ++i) if (updates[i].binding) {
-            const mvdm_softpc_wow_window_observation *row = updates[i].observation;
-            WINDOWINFO info = {sizeof(info)};
-            CopyMemory(&info.rcWindow, row->window_rect, sizeof(RECT));
-            CopyMemory(&info.rcClient, row->client_rect, sizeof(RECT));
-            info.dwStyle = row->style;
-            info.dwExStyle = row->exstyle;
-            wow_window_access_current()->refresh_state(updates[i].state, updates[i].binding->words,
-                &info, (info.dwStyle & (WS_CHILD | WS_POPUP)) == WS_CHILD ?
-                    row->control_id : 0, row->module);
-        }
-        result = TRUE;
-done:
-        if (result) SetLastError(saved);
-    } __finally {
-        DWORD error = GetLastError();
-        if (locked) ReleaseSRWLockExclusive(&publication_lock);
-        for (i = 0; i < local_count; ++i) {
-            wow_window_words_release(updates[i].binding);
-        }
-        if (updates) HeapFree(GetProcessHeap(), 0, updates);
-        SetLastError(error);
-    }
-    return result;
-}
-
 wow_cleanup_window *WINAPI wow_window_words_cleanup_value(wow_window_words_binding *binding)
 {
     return binding ? &binding->cleanup : NULL;
@@ -698,10 +586,10 @@ void WINAPI wow_window_words_release(wow_window_words_binding *binding)
         /* Like HMMarkObjectDestroy/ThreadUnlock, the final existing native
          * borrow owns physical WND release. A terminated worker has already
          * discarded its entire guest address space. */
-        if (binding->retired_guest_backing &&
+        if (binding->retired_backing &&
                 mvdm_softpc_wow_page_domain_active())
             (void)mvdm_softpc_wow_page_domain_release_retained_window(
-                binding->retired_guest_backing);
+                binding->retired_backing);
         wow_class_words_release(binding->class_words);
         /* Host carrier only; no guest-capable work belongs in final release. */
         if (binding->client_state) {
@@ -758,7 +646,7 @@ static BOOL detach_matching(HWND window, wow_window_words_binding *expected)
     }
     table_reference = binding->objects != NULL;
     if (binding->objects && !wow_user_window_retire(binding->objects, window,
-            &binding->cleanup, &binding->retired_guest_backing)) {
+            &binding->cleanup, &binding->retired_backing)) {
         ReleaseSRWLockExclusive(&publication_lock);
         return FALSE;
     }
@@ -810,7 +698,7 @@ BOOL WINAPI wow_window_words_terminal(HWND window, wow_window_words_binding *bin
     retired = !binding->enrolled && !binding->terminal_pending;
     /* Pure property metadata has no CCPU allocation or original resource. */
     needs_task = binding->objects || binding->generation_backing ||
-        binding->retired_guest_backing || binding->client_state || binding->class_words;
+        binding->retired_backing || binding->client_state || binding->class_words;
     ReleaseSRWLockShared(&publication_lock);
     if (retired) return TRUE;
     retired = TRUE;
@@ -859,7 +747,7 @@ BOOL WINAPI wow_window_words_terminal(HWND window, wow_window_words_binding *bin
         table_reference = binding->objects != NULL;
         if (table_reference)
             retired = wow_user_window_retire(binding->objects, window,
-                &binding->cleanup, &binding->retired_guest_backing);
+                &binding->cleanup, &binding->retired_backing);
         if (binding->enrolled) {
             if (GetPropW(window, property_name) == binding)
                 RemovePropW(window, property_name);
@@ -1098,14 +986,9 @@ static BOOL dispatch_guest(HWND window, UINT message, WPARAM wp,
         /* Resource conversion may enter the guest. Establish the same task
          * and alias scope as the callback before loading the class menu. */
         if (!prepare_creation_menu(window, message, lp, binding)) return FALSE;
-        /* Active projection includes the receiver as a mandatory root and
-         * publishes WW/WND before the callback. Recheck its identity after
-         * menu conversion, which may have reentered the guest. */
-        if (!binding->objects || !mvdm_softpc_wow_page_domain_active()) {
-            if (!wow_window_words_refresh(window, binding)) return FALSE;
-        } else if (GetPropW(window, property_name) != binding) {
-            SetLastError(ERROR_INVALID_WINDOW_HANDLE); return FALSE;
-        }
+        /* Menu conversion can reenter USER. Refresh the exact receiver's
+         * WW and client state before invoking the saved procedure. */
+        if (!wow_window_words_refresh(window, binding)) return FALSE;
         if (binding->objects) {
             if (!wow_user_window_refresh_message(window, message, wp, lp)) return FALSE;
             if (!mvdm_softpc_wow_page_domain_callback_window(
@@ -1121,9 +1004,7 @@ static BOOL dispatch_guest(HWND window, UINT message, WPARAM wp,
         if (callback_published &&
                 !mvdm_softpc_wow_page_domain_restore_callback(saved_callback))
             wow_user_native_call_failed("restore-window-callback-cache", ERROR_INVALID_STATE);
-        /* Release this WND owner while the alias/task scope is still live.
-         * Its final retained backing can then be reclaimed by scope leave,
-         * including the sampled CLS it kept alive during nested destruction. */
+        /* Release the receiver before leaving its alias and task scopes. */
         wow_window_words_release(binding);
         wow_user_borrow_leave_required(&scope);
         (void)wow_task_callback_leave(&task_scope);
@@ -1144,7 +1025,7 @@ BOOL WINAPI wow_window_dispatch_immutable(HWND window, UINT message, WPARAM wp,
     /* This target is an immutable native entry's original guest identity,
      * not a value inferred from the HWND's newest procedure. A saved previous
      * entry must remain callable after native/guest subclass replacement.
-     * Shared original dispatch, task, borrow, graph and error scopes stay
+     * Shared original dispatch, task, borrow and error scopes stay
      * at the existing owner. Terminal observation belongs to the thread's
      * separate native-message owner in the replacement cohort. */
     if (message == WM_COMMAND && wow_edit_notify(wp, lp)) {
@@ -1292,29 +1173,4 @@ static VOID window_trace(HWND window, UINT message, LONG result,
         (unsigned long)GetCurrentThreadId(), (unsigned long)error);
     if (bytes) (void)WriteFile(file, line, bytes, &written, NULL);
     CloseHandle(file);
-}
-
-BOOL WINAPI wow_window_words_project_observed(ULONG count,
-    const mvdm_softpc_wow_window_observation *rows) {
-    return project_client_observations(count, rows, WINDOW_PROJECTION_GRAPH, 0, NULL);
-}
-BOOL WINAPI wow_window_words_project_current(ULONG count,
-    const mvdm_softpc_wow_window_observation *rows) {
-    return project_client_observations(count, rows, WINDOW_PROJECTION_LOCAL, 0, NULL);
-}
-
-BOOL WINAPI wow_window_words_project_field_changes(ULONG count,
-    const mvdm_softpc_wow_window_observation *rows, ULONG field_count,
-    const mvdm_softpc_wow_window_field_update *fields)
-{
-    return project_client_observations(count, rows, WINDOW_PROJECTION_LOCAL, field_count, fields);
-}
-
-
-
-BOOL WINAPI wow_window_words_project_relation_changes(ULONG count,
-    const mvdm_softpc_wow_window_observation *rows, ULONG changed_count,
-    const mvdm_softpc_wow_window_field_update *changes)
-{
-    return project_client_observations(count, rows, WINDOW_PROJECTION_RELATIONS, changed_count, changes);
 }

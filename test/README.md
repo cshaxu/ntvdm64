@@ -340,8 +340,8 @@ Select a target by suite name or use `--suite redirector-family` for the lifecyc
 Use `node test/integration/observation/build-win95-probe.mjs --kind all --output-root build/win95-probes`
 to build and check Win95 diagnostic images. Select loader, menu, dos_restart or bootlogo for one probe.
 
-Use `node test/integration/verify-wow-diagnostic-cost.mjs <page|graph|callback> --build-root build/wow-cost --observer <observer>`
-for the instrumented WOW cost tests. Page and graph accept `--build-only`. Graph and callback compare installed images against the release manifest.
+Use `node test/integration/verify-wow-diagnostic-cost.mjs callback --build-root build/wow-cost --observer <observer>`
+for the instrumented WOW callback workload. It checks installed images against the release manifest.
 Select an independent installed package for that comparison with `--installed-package-root`.
 Use `test/integration/verify-wow-paired-callback-cost.mjs` for the fixed ABBA callback run.
 

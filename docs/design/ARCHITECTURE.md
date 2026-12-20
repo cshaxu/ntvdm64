@@ -132,31 +132,19 @@ the separate shared clock, protected-mode state and original scheduling.
 See the [XP binary and query evidence](../etc/evidence/t510-s11.md).
 Do not infer support for a PMODE32 USER binary from this profile.
 
-The T447 host implementation still uses copied NT4-layout records for
-window identities, callback generations and class bindings. USER32 owns
-menu contents and relationships. WOW tracks created menu handles and their
-creator tasks for cleanup. External menus do not become task-owned.
-Modern USER owns native objects. WOW32 captures observations at serviced
-execution boundaries and commits structurally valid views with guest
-execution excluded. The copied layout itself has no established XP guest
-reader. Remove fields as their remaining host dependencies are eliminated.
+USER32 owns window and menu relationships, contents and geometry. Sample
+the full HWND returned by a serviced call and its typed message operands.
+No desktop traversal, periodic publisher or copied guest WND/CLS is needed.
+Only managed objects carry task cleanup ownership. An external short alias
+does not transfer that ownership.
 
-External existence, relationships, geometry/style and menu data may lag until
-a later boundary, without a millisecond freshness guarantee. Failure to
-refresh an external observation must not veto an unrelated local callback.
-Required worker creation, destruction, callback objects and native mutations
-remain synchronous; observed storage does not imply external process ownership.
-Full native identity does not pin HWND lifetime. Actual native operations
-continue to use native USER; old copied fields do not authorize native access.
-
-The page-domain is the sole retained view owner. Transaction scratch is not
-a second registry, and no periodic publisher, CPU read interception or new
-scheduler is admitted. Window and menu preparation must preserve old valid
-publication on failure. After an irreversible native operation, failure to
-restore execution ownership or publish required local state is a terminal
-worker adaptation failure, not a normal false result or a reason to replay
-the operation. See the [complete design](../etc/operations/t447-wow-execution-plan.md#approved-e-observation-view-repair-group);
-[Current](../states/CURRENT.md) owns implementation and delivery status.
+The worker page domain keeps a host record for each observed HWND slot.
+Retirement immediately removes it from lookup. Existing callback and object
+borrows can retain the exact generation across destruction, slot reuse and
+task switches. Private WOW words, original control state and class bindings
+stay with their existing host owners. Refresh live fields at consumption.
+A failed execution handoff after native mutation is terminal. The operation
+must never be replayed. [Current](../states/CURRENT.md) records delivery.
 
 ## Base RPC client split — T445 S7
 

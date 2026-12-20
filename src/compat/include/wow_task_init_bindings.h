@@ -7,9 +7,7 @@
  * These callbacks must not invent task selection or compatibility policy. */
 typedef struct wow_task_client_info {
     DWORD dwTIFlags, dwExpWinVer, dwCompatFlags, dwCompatFlags2;
-    /* Inactive guest CLIENTINFO callback projection only. While executing,
-     * the guest TEB is authoritative; the existing callback borrow, never
-     * this scalar snapshot, owns the pointed-to generation. */
+    /* Suspended callback identity. The dispatch scope owns the receiver. */
     ULONG guest_callback[2];
 } wow_task_client_info;
 /* XP windows/published/winuser.w:407,435,440,450; original WOW mask. */

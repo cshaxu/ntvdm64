@@ -7,28 +7,18 @@ import { readObservationCsv, recordInputs } from './observation/performance-evid
 
 const [kind, ...arguments_] = process.argv.slice(2);
 const profiles = {
-    page: { source: 'mvdm_softpc_wow_page_domain.c', image: 'ntvdm.exe', symbol: '_T447ProfileData', build: 'worker',
-        nativeInputs: ['wow_page_cost_instrument.h', 'wow_page_cost_data.h', 'wow_page_cost_probe.h'] },
-    graph: { source: 'wow_user_object_bindings.c', image: 'WOW32.DLL', symbol: '_T447ProfileData', build: 'wow32',
-        nativeInputs: ['wow_graph_cost_instrument.h', 'wow_graph_cost_fixture.c', 'wow_page_cost_data.h', 'wow_page_cost_probe.h',
-            'wow_native_pc_sample.c'] },
     callback: { source: 'wow_window_words_binding.c', image: 'WOW32.DLL', symbol: '_T447CallbackCosts', build: 'wow32',
         nativeInputs: ['wow_callback_cost_fixture.c', 'wow_callback_cost_data.h', 'wow_callback_cost_instrument.h',
             'wow_callback_cost_dispatch.h', 'wow_callback_cost_probe.h', 'wow_observer_cost.h'] }
 };
-assert(Object.hasOwn(profiles, kind), 'Expected page, graph, or callback');
+assert(Object.hasOwn(profiles, kind), 'Expected callback');
 const profile = profiles[kind];
-const page = kind === 'page';
-const graph = kind === 'graph';
-const callback = kind === 'callback';
-const buildOnly = arguments_.some(arg => /^--?build-?only$/i.test(arg));
-assert(!callback || !buildOnly, 'Callback comparison requires a real workload');
 const cache = path.join(repo, 'build/.ninja/msvc-x86-release');
 const release = path.join(repo, 'assets/release');
 const { BuildRoot, Observer, WorkerBuildRoot = path.join(cache, 'worker'), ProviderBuildRoot = path.join(cache, 'wow32'),
     CompilerDriver = path.join(ProviderBuildRoot, 'msvc-x86.cmd'), ImageRoot = release, InstalledPackageRoot = 'O:/winnt' } =
     fixtureOptions(['BuildRoot', 'Observer'], ['WorkerBuildRoot', 'ProviderBuildRoot', 'CompilerDriver', 'ImageRoot', 'InstalledPackageRoot'],
-        arguments_.filter(arg => !/^--?build-?only$/i.test(arg)));
+        arguments_);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const observer = fs.realpathSync(Observer);
 const compiler = fs.realpathSync(CompilerDriver);
@@ -40,7 +30,7 @@ const at = name => path.join(out, name);
 const obs = name => path.join(repo, 'test/integration/observation', name);
 const fixtureRoot = path.join(repo, 'build/.ninja/fixtures-x86');
 const latency = path.join(here, 'verify-wow-mine-latency.mjs');
-const target = path.join(page ? worker : provider, 'diagnostics', kind + '-cost');
+const target = path.join(provider, 'diagnostics', kind + '-cost');
 const diagnostic = [];
 const baseline = [];
 const inputs = [fileURLToPath(import.meta.url), observer, compiler, latency,
@@ -52,7 +42,7 @@ const inputs = [fileURLToPath(import.meta.url), observer, compiler, latency,
 
 try {
     if (images.toLowerCase() !== release.toLowerCase()) {
-        assert(callback && buildOwnedPath(images).toLowerCase() === images.toLowerCase(), 'Only coherent build-owned callback images are allowed');
+        assert(buildOwnedPath(images).toLowerCase() === images.toLowerCase(), 'Only coherent build-owned callback images are allowed');
     }
     const published = manifest(release);
     const selected = images === release ? published : manifest(images);
@@ -65,58 +55,44 @@ try {
             'Selected binary and MAP do not match the sealed build input: ' + name);
     }
     for (const row of published) checkImage(release, row);
-    if (callback) for (const row of selected) checkImage(images, row);
-    if (graph || callback) {
+    for (const row of selected) checkImage(images, row);
+    {
         const installed = path.join(fs.realpathSync(InstalledPackageRoot), 'system32');
         for (const row of published) checkImage(installed, row);
     }
-    const libraryRoot = page ? worker : provider;
+    const libraryRoot = provider;
     baseline.push(path.join(libraryRoot, 'build.ninja'));
     inputs.push(...fs.readdirSync(libraryRoot).filter(file => /\.lib$/i.test(file)).map(file => path.join(libraryRoot, file)));
-    if (!page) inputs.push(path.join(provider, 'wow32-x86.def'), path.join(repo, 'tools/build/wow32/CMakeLists.txt'));
-    if (callback) baseline.push(path.join(provider, 'CMakeCache.txt'));
-    if (callback) inputs.push(obs('verify-native-contracts.mjs'), obs('summarize-wow-callback-cost.mjs'),
+    inputs.push(path.join(provider, 'wow32-x86.def'), path.join(repo, 'tools/build/wow32/CMakeLists.txt'));
+    baseline.push(path.join(provider, 'CMakeCache.txt'));
+    inputs.push(path.join(repo,'test/support/unit/verify-native-contracts.mjs'), obs('summarize-wow-callback-cost.mjs'),
         obs('performance-evidence.mjs'), path.join(repo, 'test/support/wow-callback-correlation.mjs'),
         path.join(repo, 'test/support/wow-callback-correlation.test.mjs'));
     recordInputs(at('inputs.csv'), [...new Set(inputs)]);
 
     await build('build', ['x86', 'wow-' + kind + '-cost', libraryRoot], 300000);
-    if (page) collectPage();
-    else await collectProvider();
+    await collectProvider();
     const rva = mapRva();
-    const metadata = page ? { rva, symbol: profile.symbol, originalBodiesChanged: false, productionOutputsChanged: false,
-        durations: 'Inclusive nested counters', observer: 'Read-only stable sequence snapshots' }
-        : graph ? { rva, kinds: ['capture', 'normalize', 'project', 'refresh', 'commit', 'unused'],
-            inclusive: true, sourceReversal: true, productionChanged: false }
-            : { symbol: profile.symbol, version: 2, rva, capacity: 64, callbacksPerRun: 30, flagPairs: 12, revealPairs: 3,
+    const metadata = { symbol: profile.symbol, version: 2, rva, capacity: 64, callbacksPerRun: 30, flagPairs: 12, revealPairs: 3,
                 originalStatementsChanged: false, phaseMarkersReversible: true, productionOutputsChanged: false,
                 limits: 'Inclusive callback wall time with one QPC tick ordering uncertainty' };
     writeJson(at('diagnostic.json'), metadata);
     recordInputs(at('diagnostic-inputs.csv'), [...diagnostic, latency]);
     if (baseline.length) recordInputs(at('object-inputs.csv'), [...new Set(baseline)]);
 
-    if (graph) {
-        await build('unit-build', ['x86', 'wow-graph-cost-unit'], 180000);
-        await owned('unit', path.join(fixtureRoot, 'wow-graph-cost-unit.exe'), [], 30000);
-    }
-    if (callback) {
-        await node('unit', obs('verify-native-contracts.mjs'), ['--suite', 'wow-callback-cost-unit', '--output-root', at('unit')], 180000);
+    {
+        await node('unit', path.join(repo,'test/support/unit/verify-native-contracts.mjs'), ['--suite', 'wow-callback-cost-unit', '--output-root', at('unit')], 180000);
         await node('parser', path.join(repo, 'test/support/wow-callback-correlation.test.mjs'), [], 30000);
     }
 
-    if (!buildOnly) {
+    {
         await prepare('prepare-baseline', 'media');
-        await measure('baseline', 'media', callback ? ['--observer-cost', '--callback-workload'] : []);
+        await measure('baseline', 'media', ['--observer-cost', '--callback-workload']);
         await prepare('prepare-measurement', 'instrumented', at(profile.image));
-        if (page) await node('ems', path.join(here, 'verify-cpu-guest-programs.mjs'), [
-            '--workload', 'Mapping', '--package-root', at('instrumented/WINNT'),
-            '--observer', observer, '--build-root', at('ems')
-        ], 180000);
         const value = rva.toString(16).toUpperCase();
-        const flags = callback ? ['--observer-cost', '--callback-cost-rva', value] : ['--page-cost-rva', value];
-        if (graph) flags.push('--graph-cost');
+        const flags = ['--observer-cost', '--callback-cost-rva', value];
         await measure('measurement', 'instrumented', flags);
-        if (callback) await node('summary', obs('summarize-wow-callback-cost.mjs'), ['--build-root', out], 60000);
+        await node('summary', obs('summarize-wow-callback-cost.mjs'), ['--build-root', out], 60000);
     }
 
     for (const file of ['inputs.csv', 'diagnostic-inputs.csv', ...(baseline.length ? ['object-inputs.csv'] : [])]) {
@@ -124,12 +100,12 @@ try {
             assert.equal(hashFile(row.Path), row.Hash, 'Frozen diagnostic input changed: ' + row.Path);
         }
     }
-    const result = buildOnly ? { nativeBuildPassed: true, guestRuntimeExecuted: false, productionChanged: false, published: false, rva }
-        : { namedGroupPassed: true, productionChanged: false, published: false, interpretationPending: true,
-            ...(callback ? { sourceStatementsUnchanged: true, phaseMarkersReversible: true, guestChanged: false, callbackPairs: 45 } : {}) };
+    const result = { namedGroupPassed: true, productionChanged: false, published: false,
+        interpretationPending: true, sourceStatementsUnchanged: true,
+        phaseMarkersReversible: true, guestChanged: false, callbackPairs: 45 };
     writeJson(at('result.json'), result);
     fs.writeFileSync(at('exit.txt'), '0\n');
-    console.log('PASS WOW ' + kind + ' cost ' + (buildOnly ? 'build controls' : 'diagnostic workload'));
+    console.log('PASS WOW ' + kind + ' cost diagnostic workload');
 } catch (error) {
     fs.writeFileSync(at('failure.txt'), error.stack + '\n');
     fs.writeFileSync(at('exit.txt'), '1\n');
@@ -161,40 +137,19 @@ function copied(name, from = path.join(target, name)) {
     return file;
 }
 
-function collectPage() {
-    for (const name of ['page-domain-profile.c', 'page-domain-profile.obj', 'ntvdm.exe', 'ntvdm.exe.map',
-        'ntvdm.lib', 'members.txt', 'inputs.txt']) copied(name);
-    const members = lines(at('members.txt'));
-    assert(!members.includes('obj/compat/mvdm_softpc_wow_page_domain.obj') &&
-        members.filter(name => name === 'diagnostics/page-cost/page-domain-profile.obj').length === 1,
-        'Page diagnostic member substitution mismatch');
-    baseline.push(...lines(at('inputs.txt')).filter(name => /\.(obj|res)$/i.test(name)).map(name => path.resolve(worker, name)));
-    baseline.push(path.join(worker, 'generated/ntvdm-wow32-provider.def'), path.join(worker, 'obj/dpmi/dpmiint.obj'),
-        path.join(repo, 'tools/build/native/verify-vdm-tib.cmake'));
-}
-
 async function collectProvider() {
     for (const name of [kind + '-profile.c', 'WOW32.DLL', 'WOW32.DLL.map']) copied(name);
-    if (graph) copied('wow_page_cost_probe.h');
     const object = fs.readFileSync(path.join(target, kind + '-object.txt'), 'utf8').trim();
     copied(kind + '-profile.obj', object);
     const members = lines(path.join(target, 'objects.txt'));
     assert(!members.some(name => name.includes('obj_compat_' + profile.source.replace('.c', '_obj'))) &&
         members.filter(name => name === object).length === 1, 'Provider diagnostic object substitution mismatch');
     baseline.push(...members.filter(name => name !== object).map(name => path.resolve(provider, name)));
-    if (!graph) return;
-    await owned('dependencies', 'ninja.exe',
-        ['-C', provider, '-t', 'deps', path.relative(provider, object).replaceAll('\\', '/')], 30000);
-    fs.copyFileSync(at('dependencies.stdout.txt'), at('original-deps.txt'));
-    for (const line of lines(at('original-deps.txt'))) {
-        const file = /^\s+([a-z]:[/\\].*)$/i.exec(line)?.[1];
-        if (file && fs.existsSync(file)) baseline.push(file);
-    }
 }
 
 function mapRva() {
     const map = fs.readFileSync(at(profile.image + '.map'), 'utf8');
-    const excluded = page ? 'softpc-bindings:mvdm_softpc_wow_page_domain.obj' : profile.source.replace('.c', '.obj');
+    const excluded = profile.source.replace('.c', '.obj');
     assert(!map.toLowerCase().includes(excluded.toLowerCase()), 'Original object linked alongside diagnostic');
     const image = /Preferred load address is ([0-9a-f]+)/i.exec(map)?.[1];
     const addresses = [...map.matchAll(new RegExp('^\\s+[0-9a-f]{4}:[0-9a-f]{8}\\s+' + profile.symbol +
@@ -215,7 +170,7 @@ async function measure(name, folder, flags) {
     const pkg = at(folder + '/WINNT');
     await node(name, latency, ['--package-root', pkg, '--observer', observer, '--compiler-driver', compiler,
         '--build-root', at(name), '--worker-map', path.join(pkg, 'system32/ntvdm.exe.map'),
-        '--wow-map', path.join(pkg, 'system32/WOW32.DLL.map'), ...flags], page ? 300000 : 360000);
+        '--wow-map', path.join(pkg, 'system32/WOW32.DLL.map'), ...flags], 360000);
 }
 
 function node(name, script, args, timeout) {

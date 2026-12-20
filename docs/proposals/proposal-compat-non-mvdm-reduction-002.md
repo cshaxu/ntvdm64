@@ -19,12 +19,13 @@ shortfall explicitly. No change to the prior cleanup obligation.
 
 ## Reconstruction from S12
 
-The owner stopped incremental removal at S11 P3. Start the
-[empty implementation sequence](../etc/operations/t510-reduction.md#first-principles-reconstruction-after-s11-p3)
-from actual consumers. The P3 implementation is reference material only
+The owner reopened S11 P4 for native USER window identity and authorized separate S12 experiments without shared delivery. Start the
+[empty implementation sequence](../etc/operations/t510-reduction.md#first-principles-reconstruction-after-s11-p4)
+from actual consumers. The P4 implementation is reference material only
 for this experiment. The last accepted package remains in service until
 a replacement has met the same functional and delivery requirements.
-At 58379 physical lines the remaining reduction to 19999 is 38380.
+S12 starts at 55699 physical lines. The owner set a maximum of 5000
+lines for B+C1. Other components must stay level or shrink.
 
 ## Original baseline and target
 

@@ -19,5 +19,4 @@ HWND WINAPI fixture_window_create_boundA(struct wow_task_order_thread *, ATOM,
 int __cdecl fixture_page_is_observed(unsigned long window);
 unsigned long __cdecl fixture_page_handle_table(void);
 unsigned long __cdecl fixture_page_guest_teb(void);
-BOOL WINAPI fixture_user_window_project_graph(const HWND *, ULONG);
 #endif

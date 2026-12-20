@@ -32,18 +32,12 @@ wow_user_runtime_thread *WINAPI wow_user_runtime_current(void)
 {
     return &runtime;
 }
-BOOL WINAPI wow_user_window_refresh_graph(HWND window)
-{
-    (void)window;
-    CHECK(task_depth == borrow_depth && borrow_depth);
-    return !deny_graph;
-}
-/* This fixture checks owner/unwind order only; production operand selection
- * and graph publication are checked by the separate real CCPU fixture. */
 BOOL WINAPI wow_user_window_refresh_payload(HWND window, const HWND *roots, ULONG count)
 {
     CHECK(!count || roots != NULL);
-    return wow_user_window_refresh_graph(window);
+    (void)window;
+    CHECK(task_depth == borrow_depth && borrow_depth);
+    return !deny_graph;
 }
 ULONG WINAPI wow_user_message_window_roots(UINT message, WPARAM wp, LPARAM lp, HWND roots[4])
 {

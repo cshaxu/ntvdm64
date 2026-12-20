@@ -369,27 +369,26 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
     CHECK(SetWindowTextW(window, short_name));
     CHECK(wow_window_words_refresh(window, binding));
     {
-        mvdm_softpc_wow_window_observation row;
         WW *words = wow_window_words_value(binding);
         PWND state = wow_window_words_client_state_value(binding);
-        if (words && state && wow_native_window_capture(window, &row)) {
+        if (words && state) {
             /* Keep the native row fixed and disturb only the destinations. */
             words->state ^= 1u;
             words->state2 ^= 1u;
             words->fnid ^= 1u;
             state->hMod16 ^= 1u;
-            CHECK(wow_window_words_project_current(1, &row));
+            CHECK(wow_window_words_refresh(window, binding));
             CHECK(words->state == state->state && words->state2 == state->state2);
             CHECK(words->fnid == state->fnid && state->hMod16 == words->hMod16);
             /* Text is independent of the observed fields. */
             CHECK(SetWindowTextW(window, long_name));
-            CHECK(wow_window_words_project_current(1, &row));
+            CHECK(wow_window_words_refresh(window, binding));
             CHECK(InternalGetWindowText(window, text, ARRAYSIZE(text)) == 600 && !lstrcmpW(text, long_name));
             CHECK(SetWindowTextW(window, L""));
-            CHECK(wow_window_words_project_current(1, &row));
+            CHECK(wow_window_words_refresh(window, binding));
             CHECK(!InternalGetWindowText(window, text, ARRAYSIZE(text)));
             CHECK(SetWindowTextW(window, short_name));
-            CHECK(wow_window_words_project_current(1, &row));
+            CHECK(wow_window_words_refresh(window, binding));
         } else CHECK(FALSE);
     }
     test.window = window;
@@ -651,8 +650,7 @@ static void verify_sampled_generation_reuse(void)
     /* Deterministic page-domain retirement/republication of one real HWND.
      * This models handle reuse at the cache boundary, not Windows allocator
      * reuse or guest execution. Both generations use the real CCPU owner. */
-    published = mvdm_softpc_wow_page_domain_publish_handle(LOWORD(window),
-        HIWORD(window), TYPE_WINDOW, 0, (ULONG)window, 0, &first_words);
+    published = mvdm_softpc_wow_page_domain_publish_handle((ULONG)window, &first_words);
     CHECK(published);
     if (!published) goto done;
     entered = wow_user_borrow_enter(&outer);
@@ -667,8 +665,7 @@ static void verify_sampled_generation_reuse(void)
         CHECK(FALSE); goto done;
     }
     published = FALSE;
-    published = mvdm_softpc_wow_page_domain_publish_handle(LOWORD(window),
-        HIWORD(window), TYPE_WINDOW, 0, (ULONG)window, 0, &next_words);
+    published = mvdm_softpc_wow_page_domain_publish_handle((ULONG)window, &next_words);
     CHECK(published);
     if (!published) goto done;
     if (wow_user_borrow_enter(&inner)) {
@@ -873,7 +870,6 @@ int __cdecl main(void)
         wow_class_words_binding *registered = wow_class_words_acquire(
             &context, atom, instance);
         CHECK(registered != NULL);
-        CHECK(wow_class_words_publish_guest(wow_class_words_entry(registered), &cls));
         wow_class_words_release(registered);
     }
     veto_hook = SetWindowsHookExA(WH_CBT, reject_hook, NULL, GetCurrentThreadId());

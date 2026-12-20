@@ -22,9 +22,4 @@ int __cdecl mvdm_softpc_wow_page_domain_activate_wow_context(void);
 /* Recognize the active descriptor view derived from this DOSX GDT. */
 int __cdecl mvdm_softpc_wow_page_domain_owns_gdt(unsigned long dosx_gdt);
 
-/* Sample live native geometry/styles and numeric child control IDs before
- * returning to guest code. Top-level menu graph publication is separate.
- * Reject retired/reused identities; retain the existing guest allocation. */
-int __cdecl mvdm_softpc_wow_page_domain_refresh_window(unsigned long window);
-
 #endif

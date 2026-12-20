@@ -105,7 +105,6 @@ worker_unit("obj/compat/guest_memory_lease.obj" "${NTVDM_REPO}/src/compat/guest_
 worker_unit("obj/compat/wow_user_runtime.obj" "${NTVDM_REPO}/src/compat/wow_user_runtime.c" "${profile_24}")
 worker_unit("obj/compat/mvdm_softpc_observation.obj" "${NTVDM_REPO}/src/compat/mvdm_softpc_observation.c" "${profile_24}")
 worker_unit("obj/compat/wow_shared_clock.obj" "${NTVDM_REPO}/src/compat/wow_shared_clock.c" "${profile_24}")
-worker_unit("obj/compat/wow_window_graph.obj" "${NTVDM_REPO}/src/compat/wow_window_graph.c" "${profile_24}")
 worker_unit("obj/compat/physical_mapping.obj" "${NTVDM_REPO}/src/compat/physical_mapping.c" "${profile_24} /GL")
 worker_unit("obj/compat/mvdm_firmware.obj" "${NTVDM_REPO}/src/compat/mvdm_firmware.c" "${profile_22}")
 worker_unit("obj/compat/wow_start_glass.obj" "${NTVDM_REPO}/src/compat/wow_start_glass.c" "${profile_22}")
@@ -591,10 +590,7 @@ worker_link("session-lifecycle-test.exe" "/nologo /out:$out" "libcmt.lib libvcru
 worker_unit("obj/tests/wow_shared_clock.obj" "${NTVDM_REPO}/test/compat/wow_shared_clock_test.c" "${profile_24}")
 worker_link("wow-shared-clock-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/wow_shared_clock.obj" "obj/compat/wow_shared_clock.obj")
-worker_unit("obj/tests/wow_window_graph.obj" "${NTVDM_REPO}/test/compat/wow_window_graph_test.c" "${profile_24}")
-worker_link("wow-window-graph-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/wow_window_graph.obj" "obj/compat/wow_window_graph.obj")
-worker_group("wow-compat-worker-contracts" "wow-shared-clock-test.exe" "wow-window-graph-test.exe" "base-dispatch-test.exe")
+worker_group("wow-compat-worker-contracts" "wow-shared-clock-test.exe" "base-dispatch-test.exe")
 worker_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/integration/monitor_rpc_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("monitor-rpc-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/monitor_rpc_test.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
@@ -704,7 +700,7 @@ worker_archive("compat-rtl-status.lib"
 worker_archive("worker-shell.lib"
   "obj/worker/package_layout.obj")
 worker_archive("session.lib"
-  "obj/ntvdm/session/session.obj" "obj/compat/host_context.obj" "obj/compat/wow_worker_state.obj" "obj/compat/guest_memory_lease.obj" "obj/compat/wow_user_runtime.obj" "obj/compat/mvdm_softpc_observation.obj" "obj/compat/wow_shared_clock.obj" "obj/compat/wow_window_graph.obj")
+  "obj/ntvdm/session/session.obj" "obj/compat/host_context.obj" "obj/compat/wow_worker_state.obj" "obj/compat/guest_memory_lease.obj" "obj/compat/wow_user_runtime.obj" "obj/compat/mvdm_softpc_observation.obj" "obj/compat/wow_shared_clock.obj")
 worker_archive("wow-worker-bindings.lib"
   "obj/adapter-wow-worker/wow_gdi_alias.obj" "obj/adapter-wow-worker/wow_user_session_binding.obj")
 worker_link("rtl-x86-fixture.exe" "/nologo /out:$out /map:$out.map" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
