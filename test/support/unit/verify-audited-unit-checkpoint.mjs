@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { buildRunnerOptions, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { unitComponentCoverage } from './unit-component-coverage.mjs';
 import { otherCpuCases, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
 
@@ -34,7 +34,7 @@ const addonImages = !includesOwner("addon") ? [] : [...addonManifest.drivers, ..
 const trackedPaths = execFileSync('git', ['ls-files', '-z', '--cached', '--', 'src/'],
     {cwd: repo, encoding: 'utf8'}).split('\0');
 assert(trackedPaths.some(file => file.startsWith('src/')), 'No tracked production sources discovered');
-const preparationMs = Math.round(performance.now() - start);
+let preparationMs = Math.round(performance.now() - start);
 
 function save() {
     const components = new Map();
@@ -72,11 +72,11 @@ function save() {
 
 const plans = new Map();
 let workerManifest;
-async function runLane(lane) {
+async function runLane(lane, runner) {
     const status = stage.find(item => item.name === lane.name);
     const root = path.join(out, lane.name);
     const executable = process.execPath;
-    const args = [path.join(repo, lane.script), ...lane.args, '--output-root', root];
+    const args = [...(runner?.args ?? []), path.join(repo, lane.script), ...lane.args, '--output-root', root];
     if (lane.primary) {
         const plan = plans.get(lane.primary);
         if (!Object.keys(plan).length) {
@@ -94,7 +94,7 @@ async function runLane(lane) {
     try {
         const processResult = await runOwned(executable, args, {
             stdout: root + '.stdout', stderr: root + '.stderr', timeout: 600000,
-            env: {...process.env, NTVDM_UNIT_CPU_PROFILE: lane.cpuProfile ?? cpuProfile},
+            env: {...process.env, ...runner?.env, NTVDM_UNIT_CPU_PROFILE: lane.cpuProfile ?? cpuProfile},
             onSpawn: pid => writeJson(root + '.owner.json', {pid, executable, args, cwd: repo})
         });
         assert.equal(processResult.exit, 0, 'Unit checkpoint lane failed: ' + lane.name);
@@ -146,9 +146,12 @@ const [support, ctest, addon, ...hostLanes] = allLanes;
 // The support runner reads JS only. Keep one writer per host graph and
 // start the independent addon graph alongside CTest after support passes.
 if (lanes.includes(support)) await runLane(support);
+const setupStart = performance.now();
+const runner = await buildRunnerOptions();
+preparationMs += Math.round(performance.now() - setupStart);
 const results = await Promise.allSettled([
-    lanes.includes(addon) && runLane(addon),
-    (async () => { for (const lane of [ctest, ...hostLanes]) if (lanes.includes(lane)) await runLane(lane); })()
+    lanes.includes(addon) && runLane(addon, runner),
+    (async () => { for (const lane of [ctest, ...hostLanes]) if (lanes.includes(lane)) await runLane(lane, runner); })()
 ]);
 const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
 if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));

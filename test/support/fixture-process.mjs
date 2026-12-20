@@ -1,4 +1,5 @@
 import { execFile, spawn, spawnSync } from 'node:child_process';
+import { deflateRawSync, inflateRawSync } from 'node:zlib';
 import { promisify } from 'node:util';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -62,14 +63,60 @@ export function cmdLine(script, args) {
     return ['"', [script, ...args].map(quote).join(' '), '"'].join('');
 }
 
-// Keep the toolchain in the calling test process. Only builds receive it.
+// Only build commands receive active compiler variables. Supervised Node
+// children consume the run-local delta before loading their entry point.
 // cmd /u preserves non-ASCII paths. Never put the environment in receipts.
 const toolchains = new Map();
-export async function buildEnvironment(arch) {
-    if (arch !== 'x86' && arch !== 'x64') throw Error('Invalid MSVC architecture');
-    const setup = process.env.NTVDM_VSDEVCMD ||
+const inherited = process.env.NTVDM_TEST_TOOLCHAINS;
+delete process.env.NTVDM_TEST_TOOLCHAINS;
+
+function setupScript() {
+    return process.env.NTVDM_VSDEVCMD ||
         'C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat';
-    const key = arch + ':' + setup;
+}
+
+function setupKey(setup = setupScript()) {
+    const { PATH, INCLUDE, LIB, LIBPATH, VCToolsInstallDir, WindowsSdkDir, NTVDM_CMAKE_BIN } = process.env;
+    return createHash('sha256').update(JSON.stringify([path.resolve(setup).toLowerCase(), fs.statSync(setup).mtimeMs,
+        PATH, INCLUDE, LIB, LIBPATH, VCToolsInstallDir, WindowsSdkDir, NTVDM_CMAKE_BIN])).digest('hex');
+}
+
+if (inherited) {
+    const { key, changes } = JSON.parse(inflateRawSync(Buffer.from(inherited, 'base64')).toString());
+    if (key === setupKey()) {
+        for (const [arch, delta] of changes) {
+            const env = { ...process.env };
+            for (const [name, value] of delta) {
+                if (value === null) delete env[name];
+                else env[name] = value;
+            }
+            if (env.VSCMD_ARG_TGT_ARCH !== arch || env.VSCMD_ARG_HOST_ARCH !== 'x64' ||
+                path.relative(env.NTVDM_ACTIVE_VS, path.resolve(setupScript()))) throw Error('Invalid inherited MSVC selection');
+            toolchains.set(arch + ':' + key, Promise.resolve(env));
+        }
+    }
+}
+
+export async function buildRunnerOptions() {
+    const architectures = ['x86', 'x64'];
+    await prepareBuildEnvironments(architectures);
+    const changes = [];
+    for (const arch of architectures) {
+        const env = await buildEnvironment(arch);
+        const delta = Object.entries(env).filter(([name, value]) => process.env[name] !== value);
+        const keys = new Set(Object.keys(env).map(name => name.toUpperCase()));
+        for (const name of Object.keys(process.env)) {
+            if (!keys.has(name.toUpperCase())) delta.push([name, null]);
+        }
+        changes.push([arch, delta]);
+    }
+    const data = deflateRawSync(JSON.stringify({ key: setupKey(), changes })).toString('base64');
+    return { args: ['--import', import.meta.url], env: { NTVDM_TEST_TOOLCHAINS: data } };
+}
+
+export async function buildEnvironment(arch, setup = setupScript()) {
+    if (arch !== 'x86' && arch !== 'x64') throw Error('Invalid MSVC architecture');
+    const key = arch + ':' + setupKey(setup);
     if (!toolchains.has(key)) {
         const script = path.join(repo, 'tools/build/msvc.cmd');
         const command = 'call ' + cmdLine(script, [arch, setup]).slice(1, -1) + ' >nul && set';
@@ -91,10 +138,9 @@ export async function buildEnvironment(arch) {
     return toolchains.get(key);
 }
 
-// A developer environment is process-local. Prepare the two independent
-// environments together without running two writers on any Ninja tree.
+// Only initialize toolchains concurrently. Graph writers still run in order.
 export async function prepareBuildEnvironments(architectures) {
-    const results = await Promise.allSettled([...new Set(architectures)].map(buildEnvironment));
+    const results = await Promise.allSettled([...new Set(architectures)].map(arch => buildEnvironment(arch)));
     const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
     if (errors.length) throw new AggregateError(errors, 'MSVC setup failed');
 }
@@ -109,6 +155,13 @@ export async function runOwned(file, args, {
     stdin, stdout, stderr, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn
 }) {
     signal?.throwIfAborted();
+    // Pass the inactive handoff through nested test runners only. Keep
+    // explicit environments, native observers and guest processes untouched.
+    if (inherited && file === process.execPath && env === process.env && args[0]?.endsWith('.mjs') &&
+        path.resolve(args[0]).startsWith(path.join(repo, 'test') + path.sep)) {
+        args = ['--import', import.meta.url, ...args];
+        env = { ...env, NTVDM_TEST_TOOLCHAINS: inherited };
+    }
     const started = new Date().toISOString();
     const flags = overwrite ? 'w' : 'wx';
     const output = fs.openSync(stdout, flags);

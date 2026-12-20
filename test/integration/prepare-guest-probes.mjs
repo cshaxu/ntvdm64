@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { buildEnvironment, cmdLine, fixtureOptions, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 
 const mode = process.argv[2];
 assert(['win16', 'win31', 'wow-app'].includes(mode), 'Expected win16, win31 or wow-app');
@@ -18,20 +18,20 @@ if (mode === 'win16') {
     assert(names.includes(probe), 'Unknown Win16 probe: ' + Name);
     assert(/^[A-Za-z0-9_-]+\.lst$/i.test(Listing), 'Expected a listing filename');
 }
-function runCmd(script, args, name, timeout) {
+function runCmd(script, args, name, timeout, env) {
     return runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, script), args)], {
         stdout: path.join(out, name + '.txt'), stderr: path.join(out, name + '.stderr.txt'),
-        timeout, windowsVerbatimArguments: true
+        env, timeout, windowsVerbatimArguments: true
     });
 }
 if (mode === 'wow-app') assert(['sol-gameplay', 'sol-options', 'write-lifecycle'].includes(Name), 'Unknown WOW probe: ' + Name);
-const arch = mode === 'win16' ? 'x86' : 'x64';
+const arch = mode === 'win31' ? 'x64' : 'x86';
 const target = mode === 'win16' ? (probe === 'DISCOVER' ? 'win16-discovery' : 'win16-probes')
     : (WindowsProbeImage ? 'win31-external' : 'win31-startup');
 const timeout = mode === 'win16' ? 300000 : 120000;
 const builder = mode === 'wow-app' ? 'test/integration/setup/build-wow-app-probe.cmd' : 'tools/build-fixtures.cmd';
 const inputs = mode === 'wow-app' ? [Name, out] : [arch, target];
-const result = await runCmd(builder, inputs, mode === 'wow-app' ? 'compile' : 'assemble', timeout);
+const result = await runCmd(builder, inputs, mode === 'wow-app' ? 'compile' : 'assemble', timeout, await buildEnvironment(arch));
 writeJson(path.join(out, 'producer.json'), { ...result, command: builder, arguments: inputs, timeout });
 fs.writeFileSync(path.join(out, mode === 'win16' ? 'producer.exit' : 'producer.exit.txt'), String(result.exit) + '\n');
 assert.equal(result.exit, 0, 'Guest probe producer failed');

@@ -97,6 +97,13 @@ adds the requested gates. Integration requires a matching published run.
 Standalone test commands are for investigation. Use `delivery.cmd test` to
 produce a resumable delivery receipt. No observer paths are needed.
 
+Small prepares the x86 and x64 build environments in the unit checkpoint.
+Medium and Large use the verification process for that preparation and
+the shared fixture prerequisites. Test runners inherit compressed changes
+through a Node preload. Only build subprocesses receive the active
+compiler environment. Keep private guest environments separate. Start a
+new run after changing the toolset. See [MSVC reuse](../docs/etc/evidence/t510-s3.md#p8-share-msvc-activation-within-a-test-run).
+
 The host unit lane includes the XP subset matcher, pinned declaration
 checks and synthetic library boundary cases. Use the Medium selection
 `"library-boundary,wow-controls,wow-window-borrow,wow-bitmap"` for real production build dependencies,

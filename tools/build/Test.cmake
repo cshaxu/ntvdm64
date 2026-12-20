@@ -38,29 +38,11 @@ if(EXISTS "${out}/retry-source.txt")
   list(APPEND selection --previous-report "${out}/${attempt}/Full/timings.json")
 endif()
 set(x64 "${cache}/msvc-x64-release")
-set(worker "${cache}/msvc-x86-release/worker")
 set(obs "${cache}/fixtures-x64")
 if(NOT EXISTS "${out}/published.txt" OR EXISTS "${out}/failed.txt")
   message(FATAL_ERROR "Publish the matching delivery first")
 endif()
-# Build the guest input copier outside the individual 10-second copy deadlines.
-execute_process(COMMAND tools/build/bootstrap.cmd COMMAND_ERROR_IS_FATAL ANY)
-if(NOT EXISTS "${cache}/build-tools/prepare-test-inputs.cmd")
-  message(FATAL_ERROR "Guest input copier missing")
-endif()
-set(ENV{NTVDM_TEST_INPUTS_READY} 1)
-execute_process(COMMAND tools/build-fixtures.cmd x64 observation-tools COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND tools/build-fixtures.cmd x86 win101-control-fixtures "${worker}" COMMAND_ERROR_IS_FATAL ANY)
-execute_process(COMMAND tools/build-fixtures.cmd x64 monitor-rpc-test.exe COMMAND_ERROR_IS_FATAL ANY)
-foreach(name IN ITEMS console-startup-observer worker-window-snapshot terminal-observer)
-  if(NOT EXISTS "${obs}/${name}.exe")
-    message(FATAL_ERROR "Missing observer ${name}")
-  endif()
-endforeach()
-foreach(name IN ITEMS frontend-request-client-test.exe broker-frontend-bootstrap-test.exe native-gui-startup-probe.exe)
-  file(COPY "${worker}/${name}" DESTINATION "${out}/cache")
-endforeach()
-execute_process(COMMAND node tools/audit/Invoke-ProductVerification.mjs --suite Full ${selection}
+execute_process(COMMAND node tools/audit/Invoke-ProductVerification.mjs --suite Full --prepare-delivery 1 ${selection}
   --runtime-root "${out}/package" --build-cache "${out}/cache" --log-root "${out}/Full"
   --observer "${obs}/console-startup-observer.exe" --window-observer "${obs}/worker-window-snapshot.exe"
   --terminal-observer "${obs}/terminal-observer.exe" --monitor-rpc "${x64}/monitor/monitor-rpc-test.exe"

@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { buildEnvironment, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
 const defaultCache = path.join(repo, 'build/.ninja/msvc-x86-release/call-boundaries-native');
 const {
     EvidenceRoot, RepositoryRoot = repo, BuildRoot = defaultCache, StyleNotificationResearch = '0',
     DialogNativeOwnerResearch = '0', ClassAddressResearch = '0',
-    VsDevCmd = 'C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/Tools/VsDevCmd.bat'
+    VsDevCmd = process.env.NTVDM_VSDEVCMD ?? 'C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/Tools/VsDevCmd.bat'
 } = fixtureOptions(['EvidenceRoot'], [
     'RepositoryRoot', 'BuildRoot', 'StyleNotificationResearch', 'DialogNativeOwnerResearch', 'ClassAddressResearch', 'VsDevCmd'
 ]);
@@ -53,7 +53,7 @@ try {
         '/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'tools/build-fixtures.cmd'), ['x86', buildTarget])
     ], {
         stdout: report('build.log'), timeout: 900000, windowsVerbatimArguments: true,
-        env: { ...process.env, NTVDM_VSDEVCMD: toolchain }
+        env: { ...await buildEnvironment('x86', toolchain), NTVDM_VSDEVCMD: toolchain }
     });
     assert.equal(build.exit, 0, 'Native WOW control build failed');
     const deleted = new Set(gitFiles(['-d']));

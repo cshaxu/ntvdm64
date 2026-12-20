@@ -6,14 +6,14 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { buildEnvironment, buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
+import { buildEnvironment, buildFixture, buildRunnerOptions, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
 import { defaultGuestInstallRoots } from '../../test/integration/prepare-guest-probe-copy.mjs';
 
 const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoot'], [
-    'Suite', 'Win30InstallRoot', 'Win31InstallRoot', 'Win95InstallRoot', 'Win95ProbeRoot', 'OnlyGates',
+    'Suite', 'PrepareDelivery', 'Win30InstallRoot', 'Win31InstallRoot', 'Win95InstallRoot', 'Win95ProbeRoot', 'OnlyGates',
     'GuestFixture', 'XpGuestMedia', 'Dos4gwFixtureRoot', 'Dos4gwPif', 'WindowObserver', 'TerminalObserver',
     'NativeHook64', 'NativeWorker', 'NativeFrontend', 'NativeMonitor', 'NativeLauncher', 'NativeService',
     'MonitorRpc', 'Node', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests', 'PreviousReport'
@@ -24,7 +24,7 @@ const { Suite = 'Full', Win30InstallRoot = defaultGuestInstallRoots['30'], Win31
     Dos4gwPif = 'O:/WINNT/DOS4GW.PIF', WindowObserver, TerminalObserver, NativeHook64 } = options;
 assert(['Full', 'Product', 'Control'].includes(Suite), 'Invalid verification suite');
 assert(['Observed', 'Paced'].includes(InputPolicy), 'Invalid input policy');
-for (const opt of ['XpGuestMedia', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests']) assert(options[opt] === undefined || /^[01]$/.test(options[opt]), opt + ' expects 0 or 1');
+for (const opt of ['PrepareDelivery', 'XpGuestMedia', 'FullDeadlines', 'WindowOwnedConsole', 'SkipUnitTests']) assert(options[opt] === undefined || /^[01]$/.test(options[opt]), opt + ' expects 0 or 1');
 const skipUnits = options.SkipUnitTests === '1';
 assert(!skipUnits || Suite === 'Full', 'Skipping units requires the Full integration suite');
 const xp = options.XpGuestMedia ?? '0';
@@ -43,7 +43,6 @@ const start = performance.now();
 const ms = since => Math.round(performance.now() - since);
 const sourceRuntime = fs.realpathSync(options.RuntimeRoot);
 const cache = fs.realpathSync(options.BuildCache);
-const observer = fs.realpathSync(options.Observer);
 const log = freshEvidence('LogRoot', ['--log-root', options.LogRoot]);
 const report = name => path.join(log, name);
 const commands = report('commands');
@@ -96,12 +95,16 @@ async function batch(relative, args, options = {}) {
 }
 
 function node(relative, args, options) {
-    return run(nodeExe, [path.join(repo, relative), ...args], { ...options, supervise: true });
+    const command = [path.join(repo, relative), ...args];
+    // Controlled guest environments have a different PATH and must stay isolated.
+    if (runner && !options?.env) return run(nodeExe, [...runner.args, ...command],
+        { ...options, env: { ...process.env, ...runner.env }, supervise: true });
+    return run(nodeExe, command, { ...options, supervise: true });
 }
 
-async function buildTest(arch, target) {
+async function buildTest(arch, target, ...args) {
     const output = path.join(commands, String(++commandIndex).padStart(3, '0') + '-build-' + target + '-' + arch + '.txt');
-    const result = await buildFixture([arch, target], { stdout: output });
+    const result = await buildFixture([arch, target, ...args], { stdout: output });
     assert.equal(result.exit, 0, 'Fixture build failed: ' + output);
 }
 
@@ -117,6 +120,24 @@ async function preflight(requirements, file) {
     assert.equal(status.exit, 0, 'Environment observer failed: ' + report(file));
 }
 
+async function prepareDelivery() {
+    assert.equal(insideBuild(cache), path.join(path.dirname(log), 'cache'), 'Require the delivery cache beside its log');
+    const runner = await buildRunnerOptions();
+    const worker = path.join(build, '.ninja/msvc-x86-release/worker');
+    await batch('tools/build/bootstrap.cmd', [], { env: await buildEnvironment('x64') });
+    assert(fs.existsSync(path.join(build, '.ninja/build-tools/prepare-test-inputs.cmd')), 'Guest input copier missing');
+    process.env.NTVDM_TEST_INPUTS_READY = '1';
+    await buildTest('x64', 'observation-tools');
+    await buildTest('x86', 'win101-control-fixtures', worker);
+    await buildTest('x64', 'monitor-rpc-test.exe');
+    for (const file of [options.Observer, WindowObserver, TerminalObserver]) assert(fs.existsSync(file), 'Missing observer ' + file);
+    for (const name of ['frontend-request-client-test.exe', 'broker-frontend-bootstrap-test.exe', 'native-gui-startup-probe.exe'])
+        fs.copyFileSync(path.join(worker, name), path.join(cache, name));
+    return runner;
+}
+
+const runner = options.PrepareDelivery === '1' ? await prepareDelivery() : null;
+const observer = fs.realpathSync(options.Observer);
 let guestFixture = options.GuestFixture;
 const fixtureBuilds = [];
 if (needGuest && !guestFixture) {
