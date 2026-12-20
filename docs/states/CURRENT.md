@@ -2,31 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T510 S14** - VM and device services.
+**Active: M0 T510 S15** - WOW execution.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S14, Ordinary, main. |
-| Admission And Approval | Owner approved after S12. |
+| Identifier Mode | M0 T510 S15, Ordinary, main. |
+| Admission And Approval | Owner authorized automatic entry after S14. |
 | Original Owner Request | Joint B+C1 rebuild from zero. |
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [plan](../etc/operations/t510-reduction.md). |
-| Objective | Recover file, registry, V86 and device behavior. |
+| Objective | Run real Win16 applications with XP USER16 and native USER/GDI. |
 | Non-goals | No rebuild deployment, wire or C2 edits. |
 | Reference Baseline | [S12](../etc/evidence/t510-s12.md) e3da99b1f, B+C1 55707. |
 | Files And ABI Surface | Isolated B+C1 with real D/F. |
 | Applicable Rules | Native first, XP ABI, no outer growth. |
-| Verification | Paths, shadow writes, REDIR, media, V86 and guest variants. |
-| Expected Markers | Correct data, errors and cleanup. |
+| Verification | Startup, callbacks, controls, resources, DDE, menus, aliases and task switching. |
+| Expected Markers | Actual window state, event handling and cleanup. |
 | Asset Needs | SDK, XP guest, short paths. |
 | Reporting Requirements | All lines, mirror deltas and gaps. |
 | Stop Conditions | No stubs or fallback. Keep 275 GiB free. |
-| Exit Criteria | Guest contracts on both CPUs. |
-| Similar-Issue Sweep | Delay loads, ownership, cancellation. |
+| Exit Criteria | Real WOW execution and measured contracts on both CPUs. |
+| Similar-Issue Sweep | Reentry, destruction, waiters and callback lifetime. |
 
-[S14 progress](../etc/evidence/t510-s14.md) through P8 covers isolated
-DOS and desktop runs. S14 remains active. Production is unchanged.
+## S14 Closure Record
+
+[S14](../etc/evidence/t510-s14.md) passed 27 DOS and 64 V86 cases per
+CPU. Isolated B+C1 11536 lines. Production is unchanged.
 
 ## S13 Closure Record
 
