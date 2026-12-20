@@ -16,6 +16,7 @@
 [T510 S10 Final reduction review](evidence/t510-s10.md).
 [T510 S11 XP USER16 consumer audit](evidence/t510-s11.md).
 [T510 S12 reconstruction inventory](evidence/t510-s12.md).
+[T510 S13 release baseline](evidence/t510-s13.md).
 
 [T509 evidence](evidence/t509-me-cpu.md).
 

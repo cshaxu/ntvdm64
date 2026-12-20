@@ -14,7 +14,7 @@
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [plan](../etc/operations/t510-reduction.md). |
 | Objective | Run DOS twice with clean exit. |
 | Non-goals | No deployment, wire or C2 edits. |
-| Reference Baseline | [S12](../etc/evidence/t510-s12.md) 55707, subset 1907, P4 55699. |
+| Reference Baseline | [S12](../etc/evidence/t510-s12.md) e3da99b1f, B+C1 55707. |
 | Files And ABI Surface | Isolated B+C1 with real D/F. |
 | Applicable Rules | Native first, XP ABI, no outer growth. |
 | Verification | Both CPUs, imports, binding, output and receipts. |

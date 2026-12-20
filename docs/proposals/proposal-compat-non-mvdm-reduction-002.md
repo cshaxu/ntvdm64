@@ -23,9 +23,10 @@ The owner reopened S11 P4 for native USER window identity and authorized separat
 from actual consumers. The P4 implementation is reference material only
 for this experiment. The last accepted package remains in service until
 a replacement has met the same functional and delivery requirements.
-S12 starts at 55699 physical lines. The owner set a maximum of 5000
+S12 began at 55699 physical lines. Its final release e3da99b1f is the
+sole reconstruction baseline at 55707 lines. The owner set a maximum of 5000
 lines for B+C1. Other components must stay level or shrink individually
-against 0144792a0. The [first isolated slice](../etc/evidence/t510-s12.md)
+against that release. The [first isolated slice](../etc/evidence/t510-s12.md)
 records both the demonstrated subset and the remaining requirements.
 
 ## Original baseline and target

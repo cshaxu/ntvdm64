@@ -27,18 +27,18 @@ priority lists. Only [Current](../../states/CURRENT.md) admits work.
 ## Reopened S12 closure
 
 Keep the [original inventory](../evidence/t510-s12.md) as historical
-evidence. Suspend S13. First refactor the working production path.
+evidence. S13 was suspended during the production refactor.
 Consolidate frame preview and commit in the existing receiver, with
 surface preparation and repaint in NTCON. Review VM channel dispatch,
 guest acknowledgement, cancellation and lifetime. Keep the existing
 thread and process boundaries and justify each changed dependency.
 Verify real consumers, per-component costs and Large before closure.
-Preserve P4 as the size denominator. During S12 the owner authorized
+P4 measures the historical S12 refactor only. During S12 the owner authorized
 parallel research on one shared empty build. The launcher, guest and
 WOW groups contribute to the same implementation and ABI. Use separate
 object directories per architecture, count the shared source once and
 check cross-group consumers together. Keep production delivery on the
-working B+C1 until the replacement qualifies. S13 resumes with the joint subset after production acceptance.
+working B+C1 until the replacement qualifies. S13 retests the shared subset against the final S12 release.
 
 ## First-principles reconstruction after S11 P4
 
@@ -48,9 +48,12 @@ released P4 source as reference only. Keep its working build and releases
 available until the candidate passes. Do not link it as a fallback.
 
 For S12 through S17 the owner set a stretch goal of **at most 5000
-physical lines combined**. Start at 0144792a0 (B 32050 and C1 23649).
-Recover at least 50699 lines for the goal. Each other component must
-stay level or shrink relative to P4. Compare individually, without
+physical lines combined**. Rebuild exclusively from the S12 release
+e3da99b1fd24a5a84a0e17d44633c996519bf298 (B 32058 and C1 23649).
+Recover at least 50707 lines for the goal. Regenerate all objects,
+libraries and generated inputs from that snapshot with the joint B+C1
+replacement. Earlier probes and overlays cannot count toward acceptance.
+Each other component must stay level or shrink relative to S12. Compare individually, without
 offsetting one component's growth against another's savings. Include
 generated equivalents and supporting implementation. Keep C2 and guest
 closure intact. Do not claim a release reduction for an isolated subset.
