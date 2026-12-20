@@ -48,7 +48,11 @@ export function buildOwnedPath(destination) {
 }
 
 export function hashFile(file) {
-    return createHash('sha256').update(fs.readFileSync(file)).digest('hex').toUpperCase();
+    return hashBytes(fs.readFileSync(file));
+}
+
+export function hashBytes(bytes) {
+    return createHash('sha256').update(bytes).digest('hex').toUpperCase();
 }
 
 export function writeJson(file, data) {

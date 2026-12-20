@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from '../../integration/observation/guest-archive.mjs';
 import { buildUnitGroups, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { assertWowMessageWitness, wowMessageSources } from '../wow-message-witness.mjs';
@@ -1218,9 +1218,9 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
         try {
             if (!WorkerBuild && build) await build(targets, destination, timings.builds);
             if (auditedUnits) {
-                const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'), 'utf8');
-                timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(ninja, unitCpuProfile()),
-                    ninjaSha256: hashFile(path.join(repo, worker, 'build.ninja'))};
+                const ninja = fs.readFileSync(path.join(repo, worker, 'build.ninja'));
+                timings.cpuInputs = {worker, flags: verifyCpuCompileProfile(ninja.toString(), unitCpuProfile()),
+                    ninjaSha256: hashBytes(ninja)};
             }
             for (const run of selections) {
                 const root = names.length > 1 ? path.join(destination, run.name) : destination;

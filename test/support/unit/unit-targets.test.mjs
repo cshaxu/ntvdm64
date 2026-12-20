@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {otherCpuCases, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile} from './unit-targets.mjs';
+import {currentUnitGraph, otherCpuCases, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile} from './unit-targets.mjs';
 
 test('CPU default is SPC486; explicit SPC386 keeps a separate worker tree', () => {
     const previous = process.env.NTVDM_UNIT_CPU_PROFILE;
@@ -42,4 +42,17 @@ test('CPU replay follows x86 worker input changes and preserves fixed NPX varian
         {...plan, 'ccpu-spc486': ['ccpu-spc486']});
     assert.deepEqual(otherCpuCases([], manifest, 'spc486', false), {});
     assert.throws(() => otherCpuCases(selected, '', 'spc386', true), /Unclassified/);
+});
+
+test('warm unit graphs require the pinned CMake, ccache and matching parent CPU', () => {
+    const cache = ['CMAKE_CACHE_MAJOR_VERSION:INTERNAL=4', 'CMAKE_CACHE_MINOR_VERSION:INTERNAL=4',
+        'CMAKE_CACHE_PATCH_VERSION:INTERNAL=1', 'NTVDM_USE_CCACHE:UNINITIALIZED=ON'].join('\r\n');
+    const parent = 'SPC486:BOOL=ON\r\n';
+    assert(currentUnitGraph(cache, parent, 'spc486'));
+    assert(currentUnitGraph(cache, 'SPC486:BOOL=OFF', 'spc386'));
+    assert(currentUnitGraph(cache));
+    assert(!currentUnitGraph(cache, parent, 'spc386'));
+    assert(!currentUnitGraph(cache, '', 'spc486'));
+    for (const stale of ['', cache.replace('=1', '=10'), cache.replace('=ON', '=OFF'),
+        cache.replace('MINOR', 'OTHER')]) assert(!currentUnitGraph(stale));
 });

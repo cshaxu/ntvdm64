@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { x87Cases } from './ccpu-x87-cases.mjs';
 import { buildUnitGroups, unitCpuProfile, unitProductRoot } from './unit-targets.mjs';
 
@@ -665,9 +665,6 @@ const profiles = {
 };
 
 const snapshot = files => Object.fromEntries(files.map(file => [file, hashFile(file)]));
-const prebuildInputs = profile => profile.evidence
-    ? snapshot([fileURLToPath(import.meta.url), ...(profile.frozenInputs ?? []).map(file => path.join(repo, file))])
-    : {};
 const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundaries-native' ? 'controls'
     : profile.cache === 'msvc-x86-release/wow32' ? 'wow32' : profile.worker ? 'worker' : 'fixtures';
 const duration = tick => Math.round(performance.now() - tick);
@@ -713,11 +710,11 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             const builtImage = path.join(cache, verify.image + '.exe');
             const image = verify.copyAs ? path.join(out, verify.copyAs) : builtImage;
             if (verify.copyAs) fs.copyFileSync(builtImage, image, fs.constants.COPYFILE_EXCL);
+            const bytes = (verify.requireX86 || profile.evidence) && fs.readFileSync(image);
             if (verify.requireX86) {
-                const bytes = fs.readFileSync(image);
                 assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), 0x14c, 'Expected a Win32 x86 fixture');
             }
-            if (profile.evidence) writeJson(path.join(out, label + '.identity.json'), snapshot([image]));
+            if (profile.evidence) writeJson(path.join(out, label + '.identity.json'), { [image]: hashBytes(bytes) });
             const args = [
                 ...(verify.args ?? []),
                 ...(verify.inputs ?? []).map(file => path.join(cache, file)),
@@ -798,6 +795,14 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, Obj
         : Suite.split(',');
     assert(selected.every(name => names.includes(name)) && new Set(selected).size === selected.length, 'Choose suites from: ' + names.join(', '));
     assert(!Architecture || (selected.every(name => profiles[name]?.architectures?.includes(Architecture))), 'Architecture unsupported by suite');
+    const frozenInputs = new Map();
+    function prebuildInputs(profile) {
+        if (!profile.evidence) return {};
+        const files = [fileURLToPath(import.meta.url), ...(profile.frozenInputs ?? []).map(file => path.join(repo, file))];
+        for (const file of files)
+            if (!frozenInputs.has(file)) frozenInputs.set(file, hashFile(file));
+        return Object.fromEntries(files.map(file => [file, frozenInputs.get(file)]));
+    }
     const only = Only?.split(',');
     if (only) {
         const cases = selected.length === 1 && profiles[selected[0]]?.cases;

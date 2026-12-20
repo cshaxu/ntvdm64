@@ -1,3 +1,4 @@
+import { buildUnitTargets } from '../../test/support/unit/unit-targets.mjs';
 import { gatePlan, dispatch } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { buildEnvironment, buildFixture, buildRunnerOptions, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
+import { buildEnvironment, buildFixture, buildRunnerOptions, cmdLine, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
@@ -101,9 +102,7 @@ async function run(file, args, { env, stdout, timeout = 300000, windowsVerbatimA
 
 async function batch(relative, args, options = {}) {
     if (relative === 'tools/build-addon.cmd' || relative === 'test/integration/setup/prepare-test-inputs.cmd')
-        options = { ...options, env: await buildEnvironment('x64') };
-    if (relative === 'test/support/unit/build-unit-targets.cmd')
-        options = { ...options, env: await buildEnvironment(args[0]) };
+        options = { ...options, env: { ...await buildEnvironment('x64'), ...options.env } };
     return run(cmd, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, relative), args)], { ...options, windowsVerbatimArguments: true });
 }
 
@@ -176,7 +175,8 @@ if (needMonitor || needVersions) {
         inputPairs.push(path.join(versionBuild, 'diagnostics/version-' + variant, 'ntsrv.exe'), 'version-negative-' + variant + '.exe');
     }
     const inputRoot = report('control-inputs');
-    await batch('test/integration/setup/prepare-test-inputs.cmd', [inputRoot, ...inputPairs]);
+    await batch('test/integration/setup/prepare-test-inputs.cmd', [inputRoot, ...inputPairs],
+        runner ? { env: { NTVDM_TEST_INPUTS_READY: '1' } } : {});
     stageOptions.testFiles = inputPairs.filter((_value, index) => index % 2 === 1).map(name => path.join(inputRoot, name));
     stageOptions.bindTestIdentity = true;
     stageOptions.replaceTestFiles = true;
@@ -227,7 +227,7 @@ function verifyPackage(root) {
         const bytes = fs.readFileSync(file);
         const machine = name === 'nthook64.dll' || native.has(name) ? 0x8664 : 0x14c;
         assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), machine, 'Wrong runtime machine: ' + name);
-        return { Name: name, Sha256: hashFile(file), Machine: machine };
+        return { Name: name, Sha256: hashBytes(bytes), Machine: machine };
     });
 }
 
@@ -460,9 +460,8 @@ async function runIndependentControlGates(gate) {
     ]));
     await gate('ntvdmd-live', async () => {
         const fixture = 'ntvdm-export-live-vdd.dll';
-        await batch('test/support/unit/build-unit-targets.cmd', ['x86', 'worker', fixture], {
-            stdout: report('ntvdmd-live-build.txt')
-        });
+        const buildResult = await buildUnitTargets('x86', 'worker', [fixture], report('ntvdmd-live-build'));
+        assert.equal(buildResult.exit, 0, 'Live VDD build failed');
         await node(integration + 'verify-ntvdm-export-live.mjs', [...sourceArgs,
             '--vdd-binary', path.join(build, '.ninja/msvc-x86-release/worker', fixture),
             '--build-root', report('ntvdmd-live')]);

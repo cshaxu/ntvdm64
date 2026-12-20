@@ -9,7 +9,7 @@
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T510 S3, Ordinary Mode, main. |
-| Admission And Approval | Owner reopened S3 for SoftPC-aligned orchestration. [P9 plans and results](../etc/evidence/t510-s3.md#s3-p9-test-plans). Next P10 preparation. |
+| Admission And Approval | Owner reopened S3 for SoftPC-aligned orchestration. [P10 all-layer baseline](../etc/evidence/t510-s3.md#s3-p10-preparation-and-all-layer-baseline). P11 next. |
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
 | Objective | [P7 plan](../etc/operations/t510-reduction.md#p7-shared-test-orchestration). Reduce wall time and repeated work from standalone through Large. |
 | Non-goals | Product changes, dropped coverage and external dependencies. |
