@@ -51,12 +51,6 @@ ULONG WINAPI wow_user_message_window_roots(UINT message, WPARAM wp, LPARAM lp, H
     CHECK(task_depth == borrow_depth && borrow_depth);
     return 0;
 }
-BOOL WINAPI wow_menu_native_refresh_message(UINT message, WPARAM wp, LPARAM lp)
-{
-    (void)message; (void)wp; (void)lp;
-    CHECK(task_depth == borrow_depth && borrow_depth);
-    return TRUE;
-}
 BOOL WINAPI wow_window_creation_enroll_internal(wow_task_order_thread *thread,
     HWND window, const CREATESTRUCTA *request, wow_window_creation_enrollment *scope)
 {

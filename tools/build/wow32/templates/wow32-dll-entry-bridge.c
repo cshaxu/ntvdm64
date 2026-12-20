@@ -12,7 +12,7 @@ static const wow_task_lifecycle_provider task_lifecycle_provider = {
 #include "wow_window_access_provider.h"
 C_ASSERT(sizeof(WW) % __alignof(CLS) == 0);
 static const wow_window_access_provider window_access_provider = {
-    xxxSetWindowLong, _GetWindowLong, _SetWindowLong, wow_user_load_menuW, wow_original_window_handle, FNID_DEFWINDOWPROC, wow_original_restore_window_words, wow_original_window_layout, wow_original_capture_window_words, wow_original_initialize_window_state, wow_original_bind_window_class, wow_original_refresh_window_state, wow_original_window_fnid, wow_original_mark_window_destroyed };
+    xxxSetWindowLong, _GetWindowLong, _SetWindowLong, wow_user_load_menuW, wow_original_window_handle, FNID_DEFWINDOWPROC, wow_original_restore_window_words, wow_original_window_layout, wow_original_capture_window_words, wow_original_initialize_window_state, wow_original_refresh_window_state, wow_original_window_fnid, wow_original_mark_window_destroyed };
 #include "wow_registration_provider.h"
 static const wow_registration_provider registration_provider = { FreeDDEData, GetClassWOWWords, wow_original_registration_exchange, wow_original_registered_callbacks, wow_original_set_registered_callbacks, wow_original_edit_callbacks_ready, wow_original_registration_lifecycle, wow_original_registration_window_callback };
 #include "wow_task_cleanup_entry.h"
@@ -29,9 +29,8 @@ static const wow_task_cleanup_provider cleanup_provider = {
     wow_original_task_cleanup_uninitialized, wow_original_task_retire_async, WowOriginalFreeTask };
 #include "compat/include/wow_class_client_bindings.h"
 static const wow_class_client_provider class_client_provider = {
-    wow_original_register_class, wow_original_unregister_class, wow_original_get_class_info, xxxRegisterClassEx, GetClassPtr, _InnerGetClassPtr, wow_original_class_unregister_committed, sizeof(CLS),
-    { 0, 0, FNID_BUTTON, FNID_COMBOBOX, FNID_EDIT, FNID_LISTBOX, FNID_MDICLIENT, FNID_SCROLLBAR, FNID_STATIC, FNID_DESKTOP, FNID_DIALOG, FNID_ICONTITLE, FNID_MENU, FNID_SWITCH, FNID_COMBOLISTBOX },
-    wow_original_class_initialize_identity };
+    wow_original_register_class, wow_original_unregister_class, wow_original_get_class_info, xxxRegisterClassEx, GetClassPtr, _InnerGetClassPtr, wow_original_class_unregister_committed,
+    { 0, 0, FNID_BUTTON, FNID_COMBOBOX, FNID_EDIT, FNID_LISTBOX, FNID_MDICLIENT, FNID_SCROLLBAR, FNID_STATIC, FNID_DESKTOP, FNID_DIALOG, FNID_ICONTITLE, FNID_MENU, FNID_SWITCH, FNID_COMBOLISTBOX } };
 #include "compat/include/wow_bitmap_bindings.h"
 #include "compat/include/wow_cleanup_bindings.h"
 static const wow_standard_class_provider class_provider = {

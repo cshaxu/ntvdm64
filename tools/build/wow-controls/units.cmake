@@ -3,10 +3,6 @@ set(control_flags "/nologo /TC /MT /O2 /W4 /Gz /DSTD_CALL /DUNICODE /D_UNICODE /
 control_unit(control_fnid_fixture "${NTVDM_REPO}/test/wow32-dll/source/wow_control_fnid_fixture.c" "")
 control_unit(control_fnid_owner "${NTVDM_REPO}/src/wow32-dll/source/wow_control_fnid.c" "")
 control_unit(default_messages_fixture "${NTVDM_REPO}/test/non-mvdm/windows/core/ntuser/kernel/wow_default_messages_fixture.c" "")
-control_unit(profile_fixture "${NTVDM_REPO}/test/integration/wow-controls/wow_task_profile_fixture.c" "")
-control_unit(profile_existing_fixture "${NTVDM_REPO}/test/integration/wow-controls/wow_task_profile_fixture.c" "/DWOW_PROFILE_EXISTING_KEY")
-control_unit(profile_owner "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/profile.c" "")
-control_unit(profile_native "${NTVDM_REPO}/src/compat/wow_profile_native.c" "")
 control_unit(capture_fixture "${NTVDM_REPO}/test/non-mvdm/windows/core/ntuser/client/wow_user_capture_fixture.c" "")
 control_unit(capture_owner "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/rtlinit.c" "/Gy")
 control_unit(capture_tls "${NTVDM_REPO}/src/compat/opennt_support_rtl.c" "/Gy")
@@ -91,9 +87,6 @@ add_custom_target(wow-def-window-bits-unit DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_
 add_custom_target(original-default-bits-boundary DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_def_window_bits_fixture.exe")
 control_link(wow_original_dde_free_fixture.exe "" dde_data_fixture dde_data_owner)
 add_custom_target(original-dde-data-boundary DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_original_dde_free_fixture.exe")
-control_link(wow_task_profile_fixture.exe "advapi32.lib ntdll.lib" profile_fixture profile_owner profile_native)
-control_link(wow_task_profile_existing_fixture.exe "advapi32.lib ntdll.lib" profile_existing_fixture profile_owner)
-add_custom_target(original-profile-boundary DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_task_profile_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_task_profile_existing_fixture.exe")
 control_link(wow_dialog_native_owner_probe.exe "" dialog_native_owner_probe dialog_procedure_adapter dialog_slots native_environment)
 add_custom_target(dialog-native-owner-research DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_dialog_native_owner_probe.exe")
 add_custom_target(original-control-bodies DEPENDS "$<TARGET_OBJECTS:control_original_winmgrc>")
@@ -101,4 +94,4 @@ control_link(wow_control_fnid_fixture.exe "" control_fnid_fixture control_fnid_o
 add_custom_target(control-fnid-boundary DEPENDS "${CMAKE_BINARY_DIR}/bin/wow_control_fnid_fixture.exe")
 # Optional native research targets remain independently buildable; do not
 # build their six artifacts for the 42-case default regression runner.
-add_custom_target(wow-controls DEPENDS edit-storage-unit original-control-bodies "${CMAKE_BINARY_DIR}/bin/wow_default_messages_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_user_capture_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_dialog_getset_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_edit_call_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_dialog_creation_entry_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_dialog_keyboard_entry_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_native_controls_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_control_string_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_text_measure_failure_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_mnemonic_drawing_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_control_draw_state_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_button_focus_service_probe.exe" "${CMAKE_BINARY_DIR}/bin/wow_def_window_bits_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_original_dde_free_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_task_profile_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_task_profile_existing_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_dialog_native_owner_probe.exe" "${CMAKE_BINARY_DIR}/bin/wow_control_fnid_fixture.exe")
+add_custom_target(wow-controls DEPENDS edit-storage-unit original-control-bodies "${CMAKE_BINARY_DIR}/bin/wow_default_messages_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_user_capture_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_dialog_getset_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_edit_call_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_dialog_creation_entry_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_dialog_keyboard_entry_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_native_controls_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_control_string_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_text_measure_failure_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_mnemonic_drawing_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_control_draw_state_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_button_focus_service_probe.exe" "${CMAKE_BINARY_DIR}/bin/wow_def_window_bits_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_original_dde_free_fixture.exe" "${CMAKE_BINARY_DIR}/bin/wow_dialog_native_owner_probe.exe" "${CMAKE_BINARY_DIR}/bin/wow_control_fnid_fixture.exe")

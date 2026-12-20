@@ -21,7 +21,6 @@ set(wow_extra_order
   obj_opennt-user_class-register_obj
   obj_opennt-user_taskman_obj
   obj_wow32-dll_wow_input_membership_obj
-  obj_opennt-user_profile_obj
   obj_opennt-user_queue_obj
   obj_opennt-user_exitwin_obj
   obj_opennt-user_class-client_obj
@@ -80,7 +79,6 @@ set(wow_extra_order
   obj_compat_wow_dialog_slots_obj
   obj_compat_wow_user_failure_obj
   obj_compat_wow_native_controls_obj
-  obj_compat_wow_profile_native_obj
   obj_compat_wow_task_event_binding_obj
   obj_compat_wow_native_environment_obj
   obj_wow32-system-import-abi-aliases_obj

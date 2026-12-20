@@ -18,169 +18,6 @@
 #include "wow_task_init_bindings.h"
 #pragma hdrstop
 
-VOID SetAppStarting(PPROCESSINFO ppi);
-
-#define QUERY_VALUE_BUFFER 80
-
-/*
- * Install hack.
- *
- * We have a hack inherited from Chicago that allows the shell to
- * clean up registry information after a setup program runs. A
- * setup program is defined as an app with one of a list of names. -- FritzS
- */
-
-PUNICODE_STRING gpastrSetupExe;    // These are initialized in the routine
-int giSetupExe;                    // CreateSetupNameArray in setup.c
-
-
-/***************************************************************************\
-* SetAppImeCompatFlags - NOTE pstrModName->Buffer must be zero terminated.
-*
-*
-* History:
-* 07-17-97 DaveHart Split from SetAppCompatFlags -- misleadingly it also
-*                   returns a BOOL indicating whether the filename is
-*                   recognized as a setup program. Used by SetAppCompatFlags
-*                   for 32-bit apps and zzzInitTask for 16-bit ones.
-\***************************************************************************/
-BOOL SetAppImeCompatFlags(
-    PTHREADINFO pti,
-    PUNICODE_STRING pstrModName,
-    PUNICODE_STRING pstrBaseFileName)
-{
-    DWORD dwImeFlags = 0;
-    WCHAR szHex[QUERY_VALUE_BUFFER];
-    WORD wPrimaryLangID;
-    LCID lcid;
-    int iSetup;
-    BOOL fSetup = FALSE;
-    int iAppName;
-    int cAppNames;
-    PUNICODE_STRING rgpstrAppNames[2];
-    UNICODE_STRING strHex;
-
-    /*
-     * Because can't access pClientInfo of another process
-     */
-    UserAssert(pti->ppi == PpiCurrent());
-
-    /*
-     * Because it is used as a zero-terminated profile key name.
-     */
-    UserAssert(pstrModName->Buffer[pstrModName->Length / sizeof(WCHAR)] == 0);
-
-    if (FastGetProfileStringW(
-                NULL,
-                PMAP_IMECOMPAT,
-                pstrModName->Buffer,
-                NULL,
-                szHex,
-                ARRAY_SIZE(szHex),
-                0)) {
-
-        /*
-         * Found some flags. Attempt to convert the hex string
-         * into numeric value. Specify base 0, so
-         * RtlUnicodeStringToInteger will handle the 0x format.
-         */
-        RtlInitUnicodeString(&strHex, szHex);
-        RtlUnicodeStringToInteger(&strHex, 0, (PULONG)&dwImeFlags);
-    }
-
-    /*
-     * If current layout is not IME layout, we don't need to get
-     * compatible flags for IME. But now, we don't have any scheme
-     * to get this flags when the keyboard layout is switched. Then
-     * we get it here, even this flags are not nessesary for non-IME
-     * keyboard layouts.
-     */
-    ZwQueryDefaultLocale(FALSE, &lcid);
-    wPrimaryLangID = PRIMARYLANGID(lcid);
-
-    if ((wPrimaryLangID == LANG_KOREAN || wPrimaryLangID == LANG_JAPANESE) &&
-            (LOWORD(pti->dwExpWinVer) <= VER31)) {
-        /*
-         * IME compatibility flags are needed even if it's a 32 bit app.
-         */
-        pti->ppi->dwImeCompatFlags = dwImeFlags;
-    } else {
-        pti->ppi->dwImeCompatFlags = dwImeFlags & (IMECOMPAT_NOFINALIZECOMPSTR | IMECOMPAT_HYDRACLIENT);
-        if (dwImeFlags & IMECOMPAT_NOFINALIZECOMPSTR) {
-            RIPMSG1(RIP_WARNING, "IMECOMPAT_NOFINALIZECOMPSTR is set to ppi=%#p", pti->ppi);
-        }
-        if (dwImeFlags & IMECOMPAT_HYDRACLIENT) {
-            RIPMSG1(RIP_WARNING, "IMECOMPAT_HYDRACLIENT is set to ppi=%#p", pti->ppi);
-        }
-    }
-
-
-    if (gpastrSetupExe == NULL) {
-        return fSetup;
-    }
-
-    rgpstrAppNames[0] = pstrModName;
-    cAppNames = 1;
-    if (pstrBaseFileName) {
-        rgpstrAppNames[1] = pstrBaseFileName;
-        cAppNames = 2;
-    }
-
-    for (iAppName = 0;
-         iAppName < cAppNames && !fSetup;
-         iAppName++) {
-
-        iSetup = 0;
-        while (iSetup < giSetupExe) {
-            if (RtlCompareUnicodeString(rgpstrAppNames[iAppName], &(gpastrSetupExe[iSetup]), TRUE) == 0) {
-                fSetup = TRUE;
-                break;
-            }
-            iSetup++;
-        }
-    }
-
-    return fSetup;
-}
-
-
-/***************************************************************************\
-* SetAppStarting
-*
-* Add a process to the starting list and mark it as such. The process will
-* remain in the list until it activates a window, our timer goes off or the
-* process goes away, whichever happens first.
-*
-* History:
-* 08/26/97 GerardoB     Created
-\***************************************************************************/
-VOID SetAppStarting(
-    PPROCESSINFO ppi)
-{
-    static UINT_PTR guAppStartingId = 0;
-
-    /*
-     * This ppi had better not be in the list already, or we will be creating
-     * a loop (as seen in stress).
-     */
-    UserAssert((ppi->W32PF_Flags & W32PF_APPSTARTING) == 0);
-
-    /*
-     * If we add this to the gppiStartingList without this bit set, we will
-     * skip removing it from the list in DestroyProcessInfo(), but continue
-     * to free it in FreeW32Process called by W32pProcessCallout.
-     */
-    UserAssert((ppi->W32PF_Flags & W32PF_PROCESSCONNECTED));
-
-    ppi->W32PF_Flags |= W32PF_APPSTARTING;
-    ppi->ppiNext = gppiStarting;
-    gppiStarting = ppi;
-    /*
-     * Some system processes are initialized before the RIT has setup the master
-     * timer, so check for it.
-     */
-}
-
 /***************************************************************************\
 * zzzInitTask -- called by WOW startup for each app
 *
@@ -207,7 +44,6 @@ NTSTATUS zzzInitTask(
     PTHREADINFO ptiCurrent;
     PTDB ptdb;
     PPROCESSINFO ppi;
-    PWOWTHREADINFO pwti;
 
     ptiCurrent = PtiCurrent();
     ppi = ptiCurrent->ppi;
@@ -239,52 +75,6 @@ NTSTATUS zzzInitTask(
         return STATUS_OBJECT_NAME_INVALID;
 
     /*
-     * An app is starting!
-     */
-    if (!(ppi->W32PF_Flags & W32PF_APPSTARTING)) {
-        SetAppStarting(ppi);
-    }
-
-    /*
-     * We never want to use the ShowWindow defaulting mechanism for WOW
-     * apps. If STARTF_USESHOWWINDOW was set in the client-side
-     * STARTUPINFO structure, WOW has already picked it up and used
-     * it for the first (command-line) app.
-     */
-    ppi->usi.dwFlags &= ~STARTF_USESHOWWINDOW;
-
-    /*
-     * If WOW passed us a hotkey for this app, save it for CreateWindow's use.
-     */
-    if (dwHotkey != 0) {
-        ppi->dwHotkey = dwHotkey;
-    }
-
-    /*
-     * If WOW passed us a non-default window position use it, otherwise clear it.
-     */
-    ppi->usi.cb = sizeof(ppi->usi);
-
-    if (dwX == CW_USEDEFAULT || dwX == CW2_USEDEFAULT) {
-        ppi->usi.dwFlags &= ~STARTF_USEPOSITION;
-    } else {
-        ppi->usi.dwFlags |= STARTF_USEPOSITION;
-        ppi->usi.dwX = dwX;
-        ppi->usi.dwY = dwY;
-    }
-
-    /*
-     * If WOW passed us a non-default window size use it, otherwise clear it.
-     */
-    if (dwXSize == CW_USEDEFAULT || dwXSize == CW2_USEDEFAULT) {
-        ppi->usi.dwFlags &= ~STARTF_USESIZE;
-    } else {
-        ppi->usi.dwFlags |= STARTF_USESIZE;
-        ppi->usi.dwXSize = dwXSize;
-        ppi->usi.dwYSize = dwYSize;
-    }
-
-    /*
      * Alloc and Link in new task into the task list
      */
 
@@ -314,27 +104,6 @@ NTSTATUS zzzInitTask(
      */
     ptiCurrent->dwExpWinVer = dwExpWinVer;
     ptiCurrent->pClientInfo->dwExpWinVer = dwExpWinVer;
-
-    /*
-     * We haven't captured pstrBaseFileName's buffer, we
-     * may fault touching it in SetAppImeCompatFlags. If
-     * so the IME flags have been set already and we
-     * can safely assume it's not a setup app.
-     */
-
-    try {
-        if (SetAppImeCompatFlags(ptiCurrent, ptiCurrent->pstrAppName,
-                             pstrBaseFileName)) {
-            /*
-             * Flag task as a setup app.
-             */
-            ptdb->TDB_Flags = TDBF_SETUP;
-            ppi->W32PF_Flags |= W32PF_SETUPAPP;
-        }
-    } except (W32ExceptionHandler(FALSE, RIP_WARNING)) {
-    }
-
-
     /*
      * Set the flags to say this is a TIF_MEOW
      * queues!
@@ -352,35 +121,8 @@ NTSTATUS zzzInitTask(
     }
 
     if(hTaskWow & HTW_IS16BIT) {
-
-       /* jarbats
-        * Set the flags to say this is a 16-bit thread - before attaching
-        * queues!
-        */
-
-       /*
-        * If this task is running in the shared WOW VDM, we handle
-        * WaitForInputIdle a little differently than separate WOW
-        * VDMs. This is because CreateProcess returns a real process
-        * handle when you start a separate WOW VDM, so the "normal"
-        * WaitForInputIdle works. For the shared WOW VDM, CreateProcess
-        * returns an event handle.
-        */
-        ptdb->pwti = NULL;
         if (idTask) {
             ptiCurrent->TIF_flags |= TIF_SHAREDWOW;
-
-            /*
-             * Look for a matching thread in the WOW thread info list.
-             */
-            if (idTask != (DWORD)-1) {
-                for (pwti = gpwtiFirst; pwti != NULL; pwti = pwti->pwtiNext) {
-                     if (pwti->idTask == idTask) {
-                         ptdb->pwti = pwti;
-                         break;
-                     }
-                }
-            }
         }
         ptiCurrent->pClientInfo->dwTIFlags |= ptiCurrent->TIF_flags;
 
@@ -412,7 +154,6 @@ NTSTATUS zzzInitTask(
         ptdb->nEvents = 0;
         ptdb->pti = ptiCurrent;
         ptdb->ptdbNext = NULL;
-        ptdb->TDB_Flags = 0;
 
         InsertTask(ppi, ptdb);
 

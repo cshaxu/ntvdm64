@@ -2,28 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T510 S11** - Reopened for the joint B and C1 size target.
+**Active: M0 T510 S12** - Empty B+C1 build.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S11, Ordinary, main. |
-| Admission And Approval | Owner reopened T510. Start with WOW and USER. |
-| Original Owner Request | Bring compat plus non-mvdm below 20000 lines without material growth in other components. |
-| Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [sequence](../etc/operations/t510-reduction.md). |
-| Objective | Trace duplicate USER state and prove native ownership before deletion. |
-| Non-goals | No guest changes, C2 growth or displaced complexity. |
-| Reference Baseline | 08e1f317e, 60482 lines. Keep b48455a66 for history. |
-| Files And ABI Surface | WOW B and C1, tests, wiring and evidence. Preserve guest ABI. |
-| Applicable Rules | Modern Windows first, adapter limits, XP subset, layered delivery. |
-| Verification | Census, ownership, reentry, HWND reuse, menu, teardown, Large for code. |
-| Expected Markers | Same guest reads and errors. One owner per state. |
-| Asset Needs | Existing fixtures and owned stages. |
-| Reporting Requirements | Per-component sizes, mirror delta, measured savings and blockers. |
-| Stop Conditions | Reject regressions, moved logic or material growth. |
-| Exit Criteria | Verify each removal and justify remaining state with consumers. |
-| Similar-Issue Sweep | Inspect batch and single-object paths and callback lifetimes. |
+| Identifier Mode | M0 T510 S12, Ordinary, main. |
+| Admission And Approval | Owner froze S11 P3. Rebuild from actual needs. |
+| Original Owner Request | B+C1 below 20000 lines without shifting cost. |
+| Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [plan](../etc/operations/t510-reduction.md). |
+| Objective | Build from empty B+C1 and classify missing contracts. |
+| Non-goals | No release change, guest edit or C2 growth. |
+| Reference Baseline | S11 P3 below. |
+| Files And ABI Surface | B+C1 and build inputs, both widths. |
+| Applicable Rules | Native first, XP semantics, layered delivery. |
+| Verification | Isolated build, link and include provenance. |
+| Expected Markers | Caller and decision per dependency. |
+| Asset Needs | Existing SDK and fixtures. |
+| Reporting Requirements | Component costs and mirror deltas. |
+| Stop Conditions | Reject fallback and stubs. |
+| Exit Criteria | Reproducible baseline and first native subset. |
+| Similar-Issue Sweep | Check resources, imports and generated inputs. |
+
+## S11 Closure Record
+
+[P3](../etc/evidence/t510-s11.md) Large t510s11c passed. B+C1 58379,
+C1 169/733, C2 2723/7173. P4 excluded.
 
 ## S10 Closure Record
 

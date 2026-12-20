@@ -33,7 +33,6 @@
 #include "compat/include/mvdm_softpc_mouse_guest.h"
 extern void mouse_pointer_route_changed(int); /* DIVERGENCE(MVDM-HOST-DIV-906): mouse state owner. */
 static BOOL mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS *,MOUSE_VECTOR *);
-#include "compat/include/mvdm_softpc_wow_page_domain.h"
 #line 33
 
 
@@ -604,8 +603,6 @@ GetNextMouseEvent();
    ScaleToWindowedVirtualCoordinates(&mcs->position.x,&mcs->position.y,counter);
    }
 }
-(void)mvdm_softpc_wow_page_domain_publish_cursor((long)mcs->position.x,
-                                                 (long)mcs->position.y);
 #line 583
 
 //

@@ -32,41 +32,10 @@ void     HMDestroyUnlockedObject(PHE phe);
     #define BEGINATOMICCHECK()
     #define ENDATOMICCHECK()
 
-/*
- * Pseudo Event stuff. (fManualReset := TRUE, fInitState := FALSE)
- */
-
-#define PSEUDO_EVENT_ON     ((HANDLE)IntToPtr( 0xFFFFFFFF ))
-#define PSEUDO_EVENT_OFF    ((HANDLE)IntToPtr( 0x00000000 ))
-
-#define CLOSE_PSEUDO_EVENT(phE)                                 \
-    CheckCritIn();                                              \
-    if (*(phE) == PSEUDO_EVENT_ON) *(phE) = PSEUDO_EVENT_OFF;   \
-    else if (*(phE) != PSEUDO_EVENT_OFF) {                      \
-        KeSetEvent(*(phE), EVENT_INCREMENT, FALSE);             \
-        ObDereferenceObject(*(phE));                            \
-        *(phE) = PSEUDO_EVENT_OFF;                              \
-    }
-
 #define POLL_EVENT_CNT 5
 
 #define IEV_TASK    3
 #define IEV_WOWEXEC 4
-
-/*
- * Task Data Block structure.
- */
-
-#define TDBF_SETUP 1
-
-/*
- * Hack message for shell to tell them a setup app is exiting.
- * This message is defined in \nt\private\shell\inc, but I really
- * don't want to introduce that dependency in the build. DavidDS
- * has put a check in that file to make sure that the value does not
- * change and refers to this usage. FritzS
- */
-#define DTM_SETUPAPPRAN (WM_USER+90)
 
 typedef struct tagSMS {   /* sms */
     PSMS            psmsNext;          // link in global psmsList
@@ -178,8 +147,5 @@ VOID _WOWCleanup(
     DWORD hTaskWow);
 
 VOID _WOWModuleUnload(HANDLE hModule);
-
-#define PMAP_IMECOMPAT         31
-DWORD   FastGetProfileStringW(PUNICODE_STRING pProfileUserName OPTIONAL, UINT idSection, LPCWSTR lpKeyName, LPCWSTR lpDefault, LPWSTR lpReturnedString, DWORD nSize, DWORD dwPolicyOnly);
 
 #endif  // !_USERK_

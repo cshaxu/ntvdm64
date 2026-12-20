@@ -25,9 +25,7 @@ typedef struct wow_task_order_entry {
     int nPriority;
     int nEvents;
     struct wow_task_order_thread *pti;
-    struct wow_task_order_waiter *pwti;
     DWORD hTaskWow;
-    WORD TDB_Flags;
 } wow_task_order_entry;
 typedef struct wow_task_order_state {
     wow_task_order_entry *ptdbHead;
@@ -42,32 +40,16 @@ typedef struct wow_task_order_state {
     wow_task_end_callback lpfnWowExitTask;
     struct wow_task_order_state *pwpiNext;
 } wow_task_order_state;
-typedef struct wow_task_order_waiter {
-    struct wow_task_order_waiter *pwtiNext;
-    HANDLE pIdleEvent;
-    DWORD idTask;
-} wow_task_order_waiter;
 typedef struct wow_task_order_shared {
     int nEvents;
-    wow_task_order_waiter *pwtiFirst;
     wow_task_order_state *pwpiFirstWow;
-    struct wow_task_order_process *ppiStarting;
     BOOL allowForegroundActivate;
 } wow_task_order_shared;
-/* Original USERSTARTUPINFO field layout, not native STARTUPINFO. */
-typedef struct wow_task_startup {
-    DWORD cb, dwX, dwY, dwXSize, dwYSize, dwFlags;
-    WORD wShowWindow, cbReserved2;
-} wow_task_startup;
 struct wow_task_init_ops;
 typedef struct wow_task_order_process {
     wow_task_order_state *pwpi;
     wow_task_order_shared *shared; /* Same domain for all participating views. */
     DWORD W32PF_Flags;
-    struct wow_task_order_process *ppiNext;
-    wow_task_startup usi;
-    DWORD dwHotkey, dwCompatFlags, dwImeCompatFlags;
-    UNICODE_STRING imagePathName;
     const struct wow_task_init_ops *init;
     PVOID init_context;
     struct wow_class_lookup_context *classes; /* Same original USER process. */
@@ -189,8 +171,6 @@ typedef wow_task_order_process *PPROCESSINFO;
 typedef wow_task_order_process *PW32PROCESS;
 typedef wow_task_order_thread *PTHREADINFO;
 typedef wow_task_order_message *PSMS;
-typedef wow_task_order_waiter *PWOWTHREADINFO;
-#define gpwtiFirst (ppi->shared->pwtiFirst)
 #define TIF_16BIT WOW_TASK_TIF_16BIT
 #define TIF_SHAREDWOW 0x00001000
 #define W32PF_WAKEWOWEXEC 0x00010000

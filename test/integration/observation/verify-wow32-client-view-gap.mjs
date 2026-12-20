@@ -1,51 +1,79 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions } from '../../support/fixture-process.mjs';
+import { fileURLToPath } from 'node:url';
+import { fixtureOptions, hashBytes } from '../../support/fixture-process.mjs';
 
-const { RepositoryRoot } = fixtureOptions(['RepositoryRoot']);
-const root = path.resolve(RepositoryRoot);
-const domainFile = 'src/compat/mvdm_softpc_wow_page_domain.c';
-const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const domain = read(domainFile);
-const requirements = {
-    [domainFile]: [
-        '#define MVDM_SOFTPC_HANDLE_ENTRY_BYTES 16u', '#define MVDM_SOFTPC_HANDLE_ENTRY_COUNT 0x10000u',
-        'MVDM_SOFTPC_TEB_DESKTOP_INFO 0x5cu', 'MVDM_SOFTPC_TEB_CLIENT_DELTA 0x60u',
-        'MVDM_SOFTPC_SERVERINFO_METRICS 0x170u', 'MVDM_SOFTPC_SERVERINFO_COLORS 0x2a0u',
-        'MVDM_SOFTPC_SERVERINFO_CURSOR_X 0x304u', 'MVDM_SOFTPC_SERVERINFO_CURSOR_Y 0x308u',
-        'static int page_domain_create_desktop_root(void)',
-        'int mvdm_softpc_wow_page_domain_client_desktop_ready(void)',
-        'int mvdm_softpc_wow_page_domain_set_expected_windows_version',
-        'int mvdm_softpc_wow_page_domain_publish_cursor',
-        'ULONG guest_windows[MVDM_SOFTPC_HANDLE_ENTRY_COUNT];',
-        'mvdm_softpc_wow_page_domain_publish_system_color'
-    ],
-    'src/mvdm-host/wow32/wuman.c': ['*lpT = (BYTE *)gpsi;', 'mvdm_softpc_wow_page_domain_guest_csr_flag()'],
-    'src/mvdm-host/wow32/wow32.c': ['gpsi = UserRegisterWowHandlers(&pfnIn, &pfnOut);'],
-    'src/compat/wow_user_registration_bridge.c': ['shared = (DWORD)mvdm_softpc_wow_page_domain_guest_shared_info();',
-        'mvdm_softpc_wow_page_domain_client_desktop_ready()', 'return shared;'],
-    'src/non-mvdm/windows/core/ntuser/client/clglobal.c': ['output->pfnGetFullUserHandle = registered_full_handle;'],
-    'src/compat/wow_user_object_bindings.c': ['wow_user_window_full_handle']
-};
-for (const [file, markers] of Object.entries(requirements)) {
-    const source = file === domainFile ? domain : read(file);
-    for (const marker of markers) assert(source.includes(marker), file + ' missing ' + marker);
+export function verifyUserProfile(RepositoryRoot, GuestUser) {
+    const profile = JSON.parse(fs.readFileSync(path.join(RepositoryRoot, 'docs/etc/evidence/t485-s1/n023-user-guest-exports.json'), 'utf8'));
+    const bytes = fs.readFileSync(GuestUser);
+    assert.equal(hashBytes(bytes), profile.sha256.toUpperCase(), 'Unexpected XP USER.EXE identity');
+    assert.deepEqual(profile.exports.map(entry => entry.ordinal), [32, 46, 58, 157, 263]);
+    for (const field of profile.exports) {
+        const { fileOffset, hex, offset, jumpTarget, targetHex, ordinal } = field;
+        assert(Number.isInteger(fileOffset) && fileOffset >= 0 && /^(?:[\da-f]{2})+$/i.test(hex), 'Invalid profile field: ' + field.name);
+        assert.equal(bytes.subarray(fileOffset, fileOffset + hex.length / 2).toString('hex').toLowerCase(),
+            hex.toLowerCase(), 'XP USER export differs: ' + field.name);
+        checkThunk(bytes, fileOffset, ordinal, fileOffset - offset + jumpTarget, targetHex);
+    }
+    // Additional offsets belong to this exact, hash-verified XP image.
+    for (const [ordinal, fileOffset] of [[17, 0x572b], [179, 0x50dc], [180, 0x57ff]])
+        checkThunk(bytes, fileOffset, ordinal);
+    return profile;
 }
-const mouse = read('src/mvdm-host/softpc.new/host/src/nt_mouse.c');
-const scale = mouse.indexOf('ScaleToWindowedVirtualCoordinates(&mcs->position.x,');
-const cursor = mouse.indexOf('mvdm_softpc_wow_page_domain_publish_cursor', scale + 1);
-assert(scale >= 0 && cursor > scale && mouse.indexOf('AssembleCallMask', cursor + 1) > cursor,
-    'Shared cursor must publish after scaling and before dispatch');
-const user = read('src/mvdm-host/wow32/wuser.c');
-const setColors = user.indexOf('SetSysColors(');
-assert(setColors >= 0 && user.indexOf('mvdm_softpc_wow_page_domain_publish_system_color', setColors + 1) > setColors,
-    'SetSysColors must publish shared color data');
 
-const sources = fs.readdirSync(path.join(root, 'src'), { recursive: true, withFileTypes: true })
-    .filter(entry => entry.isFile() && entry.name.toLowerCase().endsWith('.c'))
-    .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
-const external = sources.filter(file =>
-    /mvdm_softpc_wow_page_domain_(?:set|clear)_client_desktop\s*\(/i.test(read(file)));
-assert.deepEqual(external, [], 'Unexpected desktop producers');
-console.log('WOW32_CLIENT_VIEW_B1_OK');
+function checkThunk(bytes, entry, ordinal, expected, targetHex) {
+    // USER.EXE wrapper restores DX/BP then jumps to the WOW16Call stub.
+    const branch = bytes.subarray(entry, entry + 48).indexOf(Buffer.from([0x5a, 0x5d, 0xe9]));
+    assert(branch >= 0, 'No thunk jump for USER @' + ordinal);
+    const next = entry + branch + 5;
+    const target = next + bytes.readInt16LE(next - 2);
+    if (targetHex) {
+        assert.equal(target, expected);
+        assert.equal(bytes.subarray(target, target + targetHex.length / 2).toString('hex'), targetHex);
+    }
+    // push argument size, push zero, push USER ordinal, far call.
+    assert.equal(bytes[target], 0x6a);
+    assert.deepEqual(bytes.subarray(target + 2, target + 9),
+        Buffer.from([0x68, 0, 0, 0x68, ordinal & 255, ordinal >> 8, 0x9a]));
+}
+
+export function verifyClientView(root) {
+    const domainFile = 'src/compat/mvdm_softpc_wow_page_domain.c';
+    const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+    const requirements = {
+        [domainFile]: [
+            '#define MVDM_SOFTPC_HANDLE_ENTRY_BYTES 16u', '#define MVDM_SOFTPC_HANDLE_ENTRY_COUNT 0x10000u',
+            'MVDM_SOFTPC_TEB_DESKTOP_INFO 0x5cu', 'MVDM_SOFTPC_TEB_CLIENT_DELTA 0x60u',
+            'static int page_domain_create_desktop_root(void)',
+            'int mvdm_softpc_wow_page_domain_client_desktop_ready(void)',
+            'int mvdm_softpc_wow_page_domain_set_expected_windows_version',
+            'ULONG guest_windows[MVDM_SOFTPC_HANDLE_ENTRY_COUNT];'
+        ],
+        'src/mvdm-guest/wow16/user/init.c': ['NotifyWow(NW_FINALUSERINIT, (LPBYTE)&UserInit16)'],
+        'src/mvdm-host/wow32/wuman.c': ['case NW_FINALUSERINIT:', 'pfinit16->lpDWPBits'],
+        'src/mvdm-host/wow32/wusercli.c': ['GetCursorPos( &t1 )', 'GetSysColor( INT32(parg16->f1) )',
+            'GetSystemMetrics(sm)'],
+        'src/compat/wow_user_registration_bridge.c': ['mvdm_softpc_wow_page_domain_client_desktop_ready()',
+            'provider->exchange(input, output);'],
+        'src/non-mvdm/windows/core/ntuser/client/clglobal.c': ['output->pfnGetFullUserHandle = registered_full_handle;'],
+        'src/compat/wow_user_object_bindings.c': ['wow_user_window_full_handle']
+    };
+    for (const [file, markers] of Object.entries(requirements)) {
+        const source = read(file);
+        for (const marker of markers) assert(source.includes(marker), file + ' missing ' + marker);
+    }
+    const sources = fs.readdirSync(path.join(root, 'src'), { recursive: true, withFileTypes: true })
+        .filter(entry => entry.isFile() && entry.name.toLowerCase().endsWith('.c'))
+        .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+    const external = sources.filter(file =>
+        /mvdm_softpc_wow_page_domain_(?:set|clear)_client_desktop\s*\(/i.test(read(file)));
+    assert.deepEqual(external, [], 'Unexpected desktop producers');
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    const { RepositoryRoot, GuestUser } = fixtureOptions(['RepositoryRoot'], ['GuestUser']);
+    verifyClientView(path.resolve(RepositoryRoot));
+    if (GuestUser) verifyUserProfile(RepositoryRoot, GuestUser);
+    console.log('WOW32_CLIENT_VIEW_B1_OK');
+}

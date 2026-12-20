@@ -819,20 +819,10 @@ done:
     if(window)CHECK(DestroyWindow(window));
     wow_class_words_release(class_binding);
     if(registered)CHECK(wow_class_client_unregister(&client,request.lpszClassName,instance));
-    /* Native CPD registration exercises original normalization, not just
-     * the native service directly. Keep the source owner alive throughout. */
     if(source_window){
         verify_live_cpd_guest_origin(&client, token);
-        request.lpfnWndProc=(WNDPROC)token;
-        registered=fixture_class_client_register(&client,&request,words);
-        CHECK(registered);
-        if(registered){
-            class_binding=wow_class_words_acquire(&context,registered,instance);
-            CHECK(class_binding && wow_class_words_target(class_binding,&snapshot));
-            CHECK(snapshot.procedure==(DWORD)collision_native && !snapshot.wow_encoded);
-            wow_class_words_release(class_binding);
-            CHECK(wow_class_client_unregister(&client,request.lpszClassName,instance));
-        }
+        CHECK(wow_native_class_resolve_procedure(token,&resolved) &&
+            resolved==(DWORD)collision_native);
         CHECK(DestroyWindow(source_window));
     }
     if(client_selected)runtime->classes=previous_client;

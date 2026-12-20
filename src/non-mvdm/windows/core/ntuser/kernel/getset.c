@@ -180,11 +180,6 @@ VOID WINAPI wow_original_capture_window_words(const struct _WW *words,
     view->fnid = words->fnid;
 }
 
-VOID WINAPI wow_original_bind_window_class(struct tagWND *state, struct tagCLS *identity)
-{
-    state->pcls = identity;
-}
-
 VOID WINAPI wow_original_refresh_window_state(struct tagWND *state,
     struct _WW *words, const WINDOWINFO *info, DWORD control_id, DWORD module)
 {

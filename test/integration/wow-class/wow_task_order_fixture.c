@@ -37,15 +37,6 @@ static void directed_yield(DWORD id, wow_task_order_thread *thread)
     xxxDirectedYield(id);
     CHECK(wow_user_runtime_unbind(&binding));
 }
-static BOOL is_invalid_handle(HANDLE handle)
-{
-    DWORD flags;
-    __try {
-        return !GetHandleInformation(handle, &flags) && GetLastError() == ERROR_INVALID_HANDLE;
-    } __except (GetExceptionCode() == (DWORD)0xc0000008 ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
-        return TRUE;
-    }
-}
 static void order(wow_task_order_state *state, wow_task_order_entry **expected, unsigned count)
 {
     wow_task_order_entry *p=state->ptdbHead;
@@ -150,31 +141,17 @@ static __declspec(thread) wow_task_order_thread *seen_previous,*seen_next;
 static void destruction(void)
 {
     unsigned mode;
-    for(mode=0;mode!=7;++mode) {
+    for(mode=0;mode!=5;++mode) {
         wow_task_order_shared shared={0};
         wow_task_order_state state={0};
         wow_task_order_process process={&state,&shared};
         wow_task_order_entry successor={0};
         wow_task_order_thread next={0},victim={0};
-        wow_task_order_waiter sentinel={0};
         wow_task_order_entry *owned;
-        wow_task_order_waiter *waiter;
-        HANDLE observer=NULL,retained=NULL;
         owned=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*owned));
-        waiter=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*waiter));
-        CHECK(owned && waiter);
-        if(!owned || !waiter) ExitProcess(99);
-        observer=CreateEventW(NULL,FALSE,FALSE,NULL);
-        CHECK(!is_invalid_handle(observer));
-        CHECK(DuplicateHandle(GetCurrentProcess(),observer,GetCurrentProcess(),
-            &retained,0,FALSE,DUPLICATE_SAME_ACCESS));
-        waiter->pIdleEvent=retained;sentinel.pwtiNext=waiter;
-        if(mode>=5) {
-            CHECK(CloseHandle(retained));
-            waiter->pIdleEvent=(mode==5 ? (HANDLE)-1 : NULL);
-        }
-        shared.pwtiFirst=&sentinel;
-        owned->nEvents=3;owned->pwti=waiter;owned->pti=&victim;
+        CHECK(owned!=NULL);
+        if (!owned) ExitProcess(99);
+        owned->nEvents=3;owned->pti=&victim;
         victim.ppi=&process;victim.ptdb=owned;victim.host=&test_ops;
         next.ppi=&process;next.ptdb=&successor;successor.pti=&next;
         successor.nEvents=(mode==2 ? 0 : 1);
@@ -187,8 +164,7 @@ static void destruction(void)
         if(mode==4) {
             /* Native thread without TDB can still be the active owner. */
             victim.ptdb=NULL;state.ptdbHead=&successor;shared.nEvents=1;
-            CloseHandle(retained);HeapFree(GetProcessHeap(),0,waiter);
-            HeapFree(GetProcessHeap(),0,owned);shared.pwtiFirst=NULL;
+            HeapFree(GetProcessHeap(),0,owned);
         }
         seen_previous=NULL;
         DestroyTask(&process,&victim);
@@ -196,18 +172,13 @@ static void destruction(void)
         CHECK(victim.ptdb == NULL);
         CHECK(state.ptdbHead==(mode==3 ? NULL : &successor));
         CHECK(shared.nEvents==(mode==3 ? 0 : successor.nEvents));
-        if(mode!=4) {
-            CHECK(shared.pwtiFirst==&sentinel && sentinel.pwtiNext==NULL);
-            CHECK(WaitForSingleObject(observer,0)==(mode>=5 ? WAIT_TIMEOUT : WAIT_OBJECT_0));
-            if(mode<5) CHECK(is_invalid_handle(retained));
-        }
         if(mode==0) CHECK(state.ptiScheduled==&next && state.nTaskLock==2 && state.CSLockCount==0);
         else CHECK(state.ptiScheduled==NULL && state.nTaskLock==0 &&
             state.CSOwningThread==NULL && state.CSLockCount==-1);
         CHECK(WaitForSingleObject(next.pEventQueueServer,0)==
             ((mode==1 || mode>=4) ? WAIT_OBJECT_0 : WAIT_TIMEOUT));
         CHECK(WaitForSingleObject(state.pEventWowExec,0)==(mode==2 ? WAIT_OBJECT_0 : WAIT_TIMEOUT));
-        CHECK(CloseHandle(observer));CHECK(CloseHandle(next.pEventQueueServer));
+        CHECK(CloseHandle(next.pEventQueueServer));
         CHECK(CloseHandle(state.pEventWowExec));
     }
 }
@@ -755,23 +726,16 @@ static void initialization(void)
         DWORD version=(mode==2 ? 0x0400 : 0x030a);
         DWORD task_id=(mode==1 ? 42 : mode==2 ? (DWORD)-1 : 0);
         DWORD position=mode==1 ? 12 : (DWORD)CW_USEDEFAULT;
-        wow_task_order_waiter *waiter=NULL;
         CHECK(xxxRegisterUserHungAppHandlers(end_task,event,&process));
         test.thread=&thread;test.journal=(mode==3 ? 1 : mode==4 ? 2 : 0);
         process.init=&ops;process.init_context=&test;
-        process.usi.dwFlags=STARTF_USESHOWWINDOW|STARTF_USEPOSITION|STARTF_USESIZE;
         thread.ppi=&process;thread.pClientInfo=&client;thread.host=&test_ops;seen_next=NULL;
         CHECK(wow_user_runtime_bind(&binding,&runtime,&thread,NULL));
-        if(mode==1) {
-            waiter=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*waiter));
-            CHECK(waiter!=NULL);if(!waiter)ExitProcess(99);
-            waiter->idTask=42;shared.pwtiFirst=waiter;
-        }
         if(mode==5) {
             WCHAR *invalid=VirtualAlloc(NULL,4096,MEM_RESERVE|MEM_COMMIT,PAGE_NOACCESS);
             CHECK(invalid!=NULL);name.Buffer=invalid;
             CHECK(zzzInitTask(version,0x200u,0xffffffffu,&name,NULL,0x80001234,7,0,position,20,position,40)==(NTSTATUS)0xc0000033);
-            CHECK(thread.pstrAppName==NULL && thread.ptdb==NULL && shared.ppiStarting==NULL);
+            CHECK(thread.pstrAppName==NULL && thread.ptdb==NULL);
             CHECK(!test.attached && !test.cursor);
             CHECK(VirtualFree(invalid,0,MEM_RELEASE));name.Buffer=L"APP.EXE";
         }
@@ -782,7 +746,7 @@ static void initialization(void)
         CHECK(thread.pstrAppName->Buffer[name.Length/sizeof(WCHAR)]==0);
         CHECK(thread.TIF_flags & WOW_TASK_TIF_16BIT);
         CHECK(!memcmp(thread.pstrAppName->Buffer,name.Buffer,name.Length));
-        CHECK(thread.ptdb->hTaskWow==0x1234 && thread.ptdb->pwti==waiter);
+        CHECK(thread.ptdb->hTaskWow==0x1234);
         CHECK(!!(thread.TIF_flags&0x1000)==!!task_id);
         CHECK(thread.dwExpWinVer==version && client.dwExpWinVer==version);
         CHECK(thread.dwCompatFlags==0x200u);
@@ -791,11 +755,6 @@ static void initialization(void)
         CHECK(client.dwCompatFlags2==thread.dwCompatFlags2);
         CHECK(test.cursor==2);
         CHECK(test.attached==(test.journal ? 0u : 1u));
-        CHECK(shared.ppiStarting==&process && process.dwHotkey==7);
-        CHECK(!(process.usi.dwFlags&STARTF_USESHOWWINDOW));
-        CHECK(!!(process.usi.dwFlags&STARTF_USEPOSITION)==(mode==1));
-        CHECK(!!(process.usi.dwFlags&STARTF_USESIZE)==(mode==1));
-        if(mode==1) CHECK(process.usi.dwX==12 && process.usi.dwY==20 && process.usi.dwXSize==12 && process.usi.dwYSize==40);
         CHECK(!shared.allowForegroundActivate);
         CHECK(thread.ptdb->nEvents==0 && shared.nEvents==0);
         /* Native queue/window cleanup is mocked above, so retirement here
@@ -803,7 +762,7 @@ static void initialization(void)
         seen_previous=NULL;
         DestroyTask(&process,&thread);thread.ptdb=NULL;
         CHECK(seen_previous==&thread && !seen_next);
-        CHECK(!process.pwpi->ptdbHead && shared.pwtiFirst==NULL);
+        CHECK(!process.pwpi->ptdbHead);
         CHECK(HeapFree(GetProcessHeap(),0,thread.pstrAppName));
         CHECK(CloseHandle(process.pwpi->pEventWowExec));
         CHECK(HeapFree(GetProcessHeap(),0,process.pwpi));
@@ -839,6 +798,6 @@ int __cdecl main(void)
     native_synchronous_send(TRUE, TRUE);
     registration();
     initialization();
-    printf("WOW_ORIGINAL_TASK_ORDER errors=%u sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=6\n",errors);
+    printf("WOW_ORIGINAL_TASK_ORDER errors=%u sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=5 waits=4 directed=6 registration=6 init=6\n",errors);
     return errors!=0;
 }

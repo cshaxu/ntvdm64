@@ -17,7 +17,6 @@
 #include "wow_class_client_bindings.h"
 #include "wow_user_object_bindings.h"
 #include "wow_task_order_bindings.h"
-#include "wow_menu_native_bindings.h"
 #include "compat/include/wow_page_domain.h"
 
 #include <stdio.h>
@@ -329,12 +328,7 @@ BOOL WINAPI wow_window_words_attach_client_state(wow_window_words_binding *bindi
                 }
             }
         } else attached = TRUE;
-        if (attached) {
-            /* Registration's immutable identity view shares the class ref
-             * already held by this binding, not native USER's CLS layout. */
-            wow_window_access_current()->bind_class(state, wow_class_words_client_identity(binding->class_words));
-            binding->client_state = state;
-        }
+        if (attached) binding->client_state = state;
     }
     ReleaseSRWLockExclusive(&publication_lock);
     /* Do not reclaim generation-owned storage under publication_lock.
@@ -1117,13 +1111,6 @@ static BOOL dispatch_guest(HWND window, UINT message, WPARAM wp,
             if (!mvdm_softpc_wow_page_domain_callback_window(
                     (unsigned long)(ULONG_PTR)window, saved_callback)) return FALSE;
             callback_published = TRUE;
-            /* Native creation/SetMenu installs the menu before calling the
-             * client (original createw.c/mnapi.c ordering). USER16 GetMenu
-             * reads WND/MENU directly inside that callback, so publishing
-             * only after the native API returns is too late. A failed view
-             * refresh must not dispatch this callback with stale fields. */
-            if (!wow_menu_native_refresh_window(window)) return FALSE;
-            if (!wow_menu_native_refresh_message(message, wp, lp)) return FALSE;
         }
         /* USER32 dispatches native procedures. This entry always carries
          * the saved guest procedure and its original PFNWOWWNDPROCEX. */

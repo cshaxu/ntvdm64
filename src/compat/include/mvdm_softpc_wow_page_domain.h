@@ -22,11 +22,6 @@ int __cdecl mvdm_softpc_wow_page_domain_activate_wow_context(void);
 /* Recognize the active descriptor view derived from this DOSX GDT. */
 int __cdecl mvdm_softpc_wow_page_domain_owns_gdt(unsigned long dosx_gdt);
 
-/* SoftPC's original host mouse boundary supplies the final guest virtual
- * coordinates before guest mouse processing. Publish only that already
- * transformed value into USER16's direct shared cursor field. */
-int __cdecl mvdm_softpc_wow_page_domain_publish_cursor(long x, long y);
-
 /* Sample live native geometry/styles and numeric child control IDs before
  * returning to guest code. Top-level menu graph publication is separate.
  * Reject retired/reused identities; retain the existing guest allocation. */

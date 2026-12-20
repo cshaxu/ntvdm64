@@ -211,6 +211,35 @@ mov [file-data],ax
 call checkpoint
 create button_name,0x80000000,owner,null_window
 create button_name,0x40010002,button,owner
+; Query the only child through the installed USER.EXE before any other
+; controls exist. Cover both interpreted and direct WOW query thunks.
+push word [button-data]
+api 2,46                       ; GetParent
+expect [owner-data],0x501
+push word [owner-data]
+push word 5                    ; GW_CHILD
+api 2,262                      ; GetWindow
+expect [button-data],0x502
+push word [owner-data]
+push word [button-data]
+api 2,48                       ; IsChild
+require 0x503
+push word [button-data]
+push word [owner-data]
+api 2,48
+expect 0,0x504
+push word [button-data]
+push word 0
+api 2,34                       ; EnableWindow(FALSE)
+push word [button-data]
+api 2,35                       ; IsWindowEnabled
+expect 0,0x505
+push word [button-data]
+push word 1
+api 2,34                       ; EnableWindow(TRUE)
+push word [button-data]
+api 2,35
+require 0x506
 send button,0x401,1,0,0         ; BM_SETCHECK
 send button,0x400,0,0,0         ; BM_GETCHECK
 expect 1,0x11
@@ -592,6 +621,17 @@ push word [owner-data]
 push word [menu-data]
 api 2,158                      ; SetMenu
 require 0x75
+push word [owner-data]
+api 2,157                      ; GetMenu
+expect [menu-data],0x507
+push word [menu-data]
+push word 0
+api 2,159                      ; GetSubMenu
+expect [popup-data],0x508
+push word [popup-data]
+push word 0
+api 2,264                      ; GetMenuItemID
+expect 71,0x509
 push word [menu-data]
 api 2,263                      ; GetMenuItemCount
 expect 1,0x76
@@ -610,6 +650,9 @@ push word [owner-data]
 push word 0
 api 2,158                      ; Detach menu before independent retirement.
 require 0x79
+push word [owner-data]
+api 2,157
+expect 0,0x50a
 push word [menu-data]
 push word 0
 push word 0x400                ; RemoveMenu(MF_BYPOSITION), preserves child

@@ -11,9 +11,6 @@
  * before production publication. Mutation must affect dispatch's actual target.
  * An object release operation owns native failure reporting and table updates.
  * The table always has at least one slot (which may be TYPE_FREE). */
-typedef struct wow_cleanup_desktop_info {
-    wow_cleanup_window *spwnd;
-} wow_cleanup_desktop_info;
 typedef struct wow_cleanup_process_object {
     DWORD hTaskWow;
 } wow_cleanup_process_object;

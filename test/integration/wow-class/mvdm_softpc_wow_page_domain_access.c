@@ -8,6 +8,11 @@ int __cdecl fixture_page_is_observed(unsigned long window)
     return backing && page_domain_window_observed(backing);
 }
 
+unsigned long __cdecl fixture_page_handle_table(void)
+{
+    return domain.active ? domain.guest_handle_table : 0u;
+}
+
 unsigned long __cdecl fixture_page_guest_teb(void)
 {
     return domain.active ? domain.guest_teb : 0u;
@@ -21,7 +26,7 @@ int __cdecl fixture_read_window_view(ULONG backing,
     mvdm_softpc_wow_window_observation value;
     DWORD saved = GetLastError();
     if (!row) { SetLastError(ERROR_INVALID_PARAMETER); return 0; }
-    if (!page_domain_menu_context() ||
+    if (!page_domain_user_context() ||
             !(borrow = window_borrow_find(backing)) || !borrow->references) {
         SetLastError(ERROR_INVALID_STATE); return 0;
     }
@@ -41,7 +46,7 @@ int fixture_page_collect_observed_windows(void)
 {
     ULONG index;
     DWORD saved = GetLastError();
-    if (!page_domain_menu_context()) return 0;
+    if (!page_domain_user_context()) return 0;
     for (index = 1u; index < MVDM_SOFTPC_HANDLE_ENTRY_COUNT - 1u; ++index) {
         ULONG backing = domain.guest_windows[index], window;
         if (!backing) continue;
@@ -64,7 +69,7 @@ int fixture_page_observe_window(unsigned long window,
     ULONG server, existing;
     WORD index = LOWORD(window);
     mvdm_softpc_wow_class_allocation *allocation;
-    if (!page_domain_menu_context() || !index || index == 0xffffu)
+    if (!page_domain_user_context() || !index || index == 0xffffu)
         return 0;
     existing = window == domain.desktop_handle ?
         domain.guest_desktop_window : domain.guest_windows[index];
@@ -96,14 +101,6 @@ int fixture_page_observe_window(unsigned long window,
     return 1;
 }
 
-unsigned long fixture_page_publish_menu(ULONG menu, ULONG task,
-    ULONG count, const mvdm_softpc_wow_menu_query_item *items)
-{
-    mvdm_softpc_wow_menu_observation row = {menu, task, 0, count, 1};
-    return mvdm_softpc_wow_page_domain_publish_menus(1, &row, count, items) ?
-        page_domain_menu_lookup(menu) + domain.client_delta : 0;
-}
-
 int fixture_page_replace_window_links(ULONG count,
     const mvdm_softpc_wow_window_links *links, ULONG retired_count,
     const ULONG *retired)
@@ -116,12 +113,6 @@ int fixture_page_publish_window_links(ULONG count,
     const mvdm_softpc_wow_window_links *links)
 {
     return fixture_page_replace_window_links(count, links, 0, NULL);
-}
-
-int fixture_page_retire_menu(unsigned long menu)
-{
-    mvdm_softpc_wow_menu_retirement request = {menu, 0, 0};
-    return mvdm_softpc_wow_page_domain_retire_menus(1, &request);
 }
 
 int fixture_page_set_client_desktop(

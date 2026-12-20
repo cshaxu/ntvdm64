@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { verifyClientView, verifyUserProfile } from './observation/verify-wow32-client-view-gap.mjs';
 
 const guests = { kerning: 'KERNTEST', palette: 'PALTEST', embedding: 'EMBTEST', controls: 'CTLPROBE' };
 const { Case, PackageRoot, OutputRoot, Observer, ExpectStall } = fixtureOptions(
@@ -76,6 +77,11 @@ for (const selected of Case === 'all' ? Object.keys(guests) : [Case]) {
     const name = guests[selected];
     const image = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/api', name + '.EXE');
     await withPhysicalRuntimeStage(packageRoot, observer, async (runtime, binary) => {
+        let user;
+        if (selected === 'controls') {
+            verifyClientView(repo);
+            user = verifyUserProfile(repo, path.join(binary, 'USER.EXE')).sha256;
+        }
         if (selected === 'embedding') assert(!fs.existsSync(path.join(binary, 'NTVDM.REG')), 'Expected no shadow registry');
         const tests = path.join(runtime, 'tests');
         const report = path.join(destination, 'observer.txt');
@@ -114,7 +120,7 @@ for (const selected of Case === 'all' ? Object.keys(guests) : [Case]) {
             assert(row.errors === 0 && row.count && row.returned === row.count && row.requested === row.count + 3,
                 'Guest API output failed');
         }
-        writeJson(path.join(destination, 'result.json'), { ...row, package: packageHash,
+        writeJson(path.join(destination, 'result.json'), { ...row, user, package: packageHash,
             wow: hashFile(path.join(binary, 'WOW32.DLL')), worker: hashFile(path.join(binary, 'ntvdm.exe')), pass: true });
     }, { freshPackageIdentity: true, testFiles: [image], retireOwnedUsers: true });
     console.log('PASS WOW guest API ' + selected);

@@ -11,10 +11,6 @@ typedef struct wow_class_words_binding wow_class_words_binding;
 BOOL WINAPI wow_native_class_resolve_procedure(DWORD, DWORD *);
 /* Same borrowed lifetime as class words; no new lookup or copied entry. */
 wow_class_lookup_entry *WINAPI wow_class_words_entry(wow_class_words_binding *);
-struct tagCLS;
-/* Immutable original-layout atom projection, retained by this class binding.
- * Only atomClassName is an admitted consumer; no native private CLS access. */
-struct tagCLS *WINAPI wow_class_words_client_identity(wow_class_words_binding *);
 BOOL WINAPI wow_class_words_native_registration(wow_class_words_binding *);
 /* Match the actually called target under the USER lock, not its HWND class. */
 WORD WINAPI wow_class_words_match_native(wow_class_lookup_context *, WNDPROC);

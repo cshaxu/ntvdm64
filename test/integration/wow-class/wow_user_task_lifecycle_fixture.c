@@ -1374,22 +1374,19 @@ static void verify_original_cleanup_ownership(void)
     CHECK((WNDPROC)GetWindowLongPtrA(window, GWLP_WNDPROC) == cleanup_fixture_window_proc);
     CHECK(SendMessageA(window, WM_APP + 17, 0, 0) == 0x187);
     {
-        wow_cleanup_window root = {0};
-        wow_cleanup_desktop_info info = {&root};
-        wow_input_desktop desk = {0};
-        desk.pDeskInfo = &info;
-        thread.rpdesk = &desk;
-        root.spwndChild = &window_view;
         window_view.thread = &thread;
         window_view.pcls = classes.pclsPrivateList;
+        foreign_view.pcls = window_view.pcls;
+        foreign_view.thread = &foreign_thread;
+        foreign_view.lpfnWndProc = cleanup_fixture_window_proc;
         window_view.lpfnWndProc = cleanup_fixture_window_proc;
         classes.pclsPrivateList->cWndReferenceCount = 1;
         wow_cleanup_provider_current()->module_unload((HANDLE)(ULONG_PTR)HIWORD(wc.hInstance), &context);
         CHECK(!context.object_release_failed && window_view.lpfnWndProc == DefWindowProcA);
+        CHECK(foreign_view.lpfnWndProc == cleanup_fixture_window_proc);
         CHECK(classes.pclsPrivateList && classes.pclsPrivateList->cWndReferenceCount == 1);
         CHECK(classes.pclsPrivateList && (classes.pclsPrivateList->flags & CSF_WOWDEFERDESTROY));
         if (classes.pclsPrivateList) classes.pclsPrivateList->cWndReferenceCount = 0;
-        thread.rpdesk = NULL;
     }
     CHECK((WNDPROC)GetWindowLongPtrA(window, GWLP_WNDPROC) == DefWindowProcA);
     CHECK(IsWindow(window) && classes.pclsPrivateList);
@@ -1438,7 +1435,6 @@ int __cdecl main(int argc,char **argv)
     wow_user_task_lifecycle lifecycle = {0};
     wow_user_task_lifecycle_callbacks callbacks = {0};
     wow_cleanup_window stale_window = {0};
-    wow_task_order_waiter idle_waiter = {0};
     HWND native_window;
     MSG message;
     HANDLE wowexec = CreateEventW(NULL, FALSE, FALSE, NULL);
@@ -1505,7 +1501,7 @@ int __cdecl main(int argc,char **argv)
          * leave precisely the first two standard classes published. */
         wow_task_class_fail_at = 3;
         CHECK(!wow_user_task_lifecycle_init(&lifecycle, 0x0400, 0, 0, "APP.EXE", NULL, 0x80000000u | (0x1234), 0, 0, 0, 0, 1, 1));
-        CHECK(!binding.thread && !binding.exclusive_held && !lifecycle.threads);
+        CHECK(!binding.thread && !binding.exclusive_held && lifecycle.desktop.PtiList.Flink == &lifecycle.desktop.PtiList);
         CHECK(wow_user_idle_hook_for_current() == NULL);
         for (entry = lifecycle.classes.pclsPublicList; entry; entry = entry->next)
             if (entry->guest_server) ++published;
@@ -1522,7 +1518,7 @@ int __cdecl main(int argc,char **argv)
                 "APP.EXE", NULL, 0x80000000u | (0x1234), 0, 0, 0, 0, 1, 1));
             CHECK(GetLastError() == ERROR_ACCESS_DENIED);
             CHECK(!wow_init_hooks_live && !binding.thread &&
-                !binding.exclusive_held && !lifecycle.threads);
+                !binding.exclusive_held && lifecycle.desktop.PtiList.Flink == &lifecycle.desktop.PtiList);
             CHECK(!lifecycle.process.pwpi->ptdbHead);
         }
         wow_init_hook_fail = 0;
@@ -1534,7 +1530,7 @@ int __cdecl main(int argc,char **argv)
             CHECK(GetLastError() == (failure == 1 ?
                 ERROR_INVALID_NAME : ERROR_NOT_ENOUGH_MEMORY));
             CHECK(wow_init_alloc_calls == failure && !wow_init_name_live);
-            CHECK(!binding.thread && !binding.exclusive_held && !lifecycle.threads);
+            CHECK(!binding.thread && !binding.exclusive_held && lifecycle.desktop.PtiList.Flink == &lifecycle.desktop.PtiList);
             CHECK(!lifecycle.process.pwpi->ptdbHead);
             CHECK(!wow_init_hooks_live);
         }
@@ -1606,22 +1602,12 @@ int __cdecl main(int argc,char **argv)
     }
 #endif
     CHECK(wow_user_runtime_current() == &binding && binding.thread != NULL);
-    /* Original shared WOWEXEC has no per-task WaitForInputIdle record.
-     * It must survive idle notification and lose FIRSTIDLE. A real waiter
-     * uses the same callback and must receive its event. */
-    CHECK(binding.thread->ptdb->pwti == NULL);
     CHECK(wow_user_runtime_enter(&binding));
     binding.thread->host->wake_input_idle(binding.thread);
     CHECK(!(binding.thread->TIF_flags & WOW_TASK_TIF_FIRSTIDLE));
-    idle_waiter.pIdleEvent = CreateEventW(NULL, TRUE, FALSE, NULL);
-    CHECK(idle_waiter.pIdleEvent != NULL);
-    binding.thread->ptdb->pwti = &idle_waiter;
     binding.thread->TIF_flags |= WOW_TASK_TIF_FIRSTIDLE;
     binding.thread->host->wake_input_idle(binding.thread);
-    CHECK(WaitForSingleObject(idle_waiter.pIdleEvent, 0) == WAIT_OBJECT_0);
     CHECK(!(binding.thread->TIF_flags & WOW_TASK_TIF_FIRSTIDLE));
-    binding.thread->ptdb->pwti = NULL;
-    CloseHandle(idle_waiter.pIdleEvent);
     CHECK(wow_user_runtime_leave(&binding));
     {
         HANDLE event = CreateEventW(NULL, TRUE, FALSE, NULL);
@@ -1728,7 +1714,7 @@ int __cdecl main(int argc,char **argv)
     if (native_window) {
         WORD index = LOWORD(native_window);
         wow_cleanup_handle *entry = &lifecycle.objects->entries[index];
-        struct wow_user_task_lifecycle_thread *task = lifecycle.threads;
+        LIST_ENTRY *task = lifecycle.desktop.PtiList.Blink;
         struct wow_task_order_thread *thread = binding.thread;
         stale_window.thread = thread;
         entry->phead = &stale_window;
@@ -1743,7 +1729,7 @@ int __cdecl main(int argc,char **argv)
         CHECK(GetLastError() == ERROR_BUSY);
         CHECK(IsWindow(native_window));
         CHECK(wow_user_runtime_current() == &binding);
-        CHECK(binding.thread == thread && lifecycle.threads == task);
+        CHECK(binding.thread == thread && lifecycle.desktop.PtiList.Blink == task);
         CHECK(entry->pOwner == thread && thread->ptdb != NULL);
         CHECK(!binding.exclusive_held && lifecycle.cleanup.thread == NULL);
         CHECK(WaitForSingleObject(thread->pEventQueueServer, 0) != WAIT_FAILED);
@@ -1751,12 +1737,12 @@ int __cdecl main(int argc,char **argv)
         CHECK(!wow_user_task_lifecycle_exit(&lifecycle,
             (HANDLE)(ULONG_PTR)0x1234, 0x1234));
         CHECK(GetLastError() == ERROR_INVALID_WINDOW_HANDLE);
-        CHECK(lifecycle.threads == task && binding.thread == thread);
+        CHECK(lifecycle.desktop.PtiList.Blink == task && binding.thread == thread);
         CHECK(!binding.exclusive_held && lifecycle.cleanup.thread == NULL);
         CHECK(!wow_user_task_lifecycle_unbind(&binding));
         CHECK(GetLastError() == ERROR_BUSY);
         CHECK(wow_user_runtime_current() == &binding && binding.thread == thread);
-        if (lifecycle.threads == task && binding.thread == thread) {
+        if (lifecycle.desktop.PtiList.Blink == task && binding.thread == thread) {
             CHECK(thread->ptdb != NULL && entry->pOwner == thread);
             CHECK(WaitForSingleObject(thread->pEventQueueServer, 0) != WAIT_FAILED);
         }
@@ -1765,7 +1751,6 @@ int __cdecl main(int argc,char **argv)
     }
 #ifdef WOW_MENU_CLEANUP_FIXTURE
     {
-        extern LONG wow_menu_fixture_retire_fail;
         HMENU selected = CreateMenu(), other = CreateMenu();
         CHECK(selected && other);
         CHECK(wow_user_runtime_enter(&binding));
@@ -1775,15 +1760,10 @@ int __cdecl main(int argc,char **argv)
         CHECK(wow_user_task_lifecycle_exit(&lifecycle, (HANDLE)(ULONG_PTR)0x1234,
             0x1234));
         CHECK(IsMenu(selected) && IsMenu(other));
-        wow_menu_fixture_retire_fail = 1;
-        CHECK(!wow_user_task_lifecycle_unbind(&binding));
-        CHECK(lifecycle.cleanup.object_release_failed);
-        CHECK(!binding.exclusive_held && binding.thread != NULL);
-        CHECK(!IsMenu(selected) && IsMenu(other));
-        CHECK(lifecycle.objects->entries[LOWORD(selected)].bType == TYPE_MENU);
         CHECK(wow_user_task_lifecycle_exit(&lifecycle, NULL,
             0x1234));
         CHECK(!lifecycle.cleanup.object_release_failed);
+        CHECK(!IsMenu(selected));
         CHECK(lifecycle.objects->entries[LOWORD(selected)].bType == TYPE_FREE);
         CHECK(IsMenu(other) && lifecycle.objects->entries[LOWORD(other)].bType == TYPE_MENU);
         CHECK(wow_user_runtime_enter(&binding));
@@ -1796,13 +1776,13 @@ int __cdecl main(int argc,char **argv)
 #endif
     CHECK(wow_user_task_lifecycle_exit(&lifecycle, (HANDLE)(ULONG_PTR)0x1234,
         0x1234));
-    CHECK(binding.thread != NULL && lifecycle.threads != NULL);
+    CHECK(binding.thread != NULL && lifecycle.desktop.PtiList.Flink != &lifecycle.desktop.PtiList);
     CHECK(wow_user_task_lifecycle_exit(&lifecycle, (HANDLE)(ULONG_PTR)0x1234,
         0));
     CHECK(binding.thread != NULL && binding.classes != NULL);
     CHECK(!binding.exclusive_held);
     CHECK(wow_user_task_lifecycle_unbind(&binding));
-    CHECK(binding.thread == NULL && lifecycle.threads == NULL);
+    CHECK(binding.thread == NULL && lifecycle.desktop.PtiList.Flink == &lifecycle.desktop.PtiList);
     CHECK(wow_user_idle_hook_for_current() == NULL);
 #ifdef WOW_INIT_ROLLBACK_FIXTURE
     CHECK(!wow_init_name_live && wow_init_name_releases == 2);

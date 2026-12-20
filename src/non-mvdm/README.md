@@ -1593,24 +1593,11 @@ USER queue/server is imported. Six initialization fixtures use real heap/TDB
 and process registration, but controlled profile/input/cursor observers;
 they do not prove those native services or a real Win16 task initialized.
 
-OPENNT-HOST-054 corrects one original host defect in SetAppCompatFlags:
-FastGetProfileStringW consumes a WCHAR count but the caller passed the byte
-size of WCHAR szHex[80]. Pass sizeof(szHex)/sizeof(szHex[0]) instead. Original
-profile.c multiplies this count by sizeof(WCHAR), then copies the resulting
-string, so the previous 160-character promise exceeded the 80-WCHAR array.
-A guarded red test reproduces the wrong requested count without writing out
-of bounds; corrected capacity and long-value tests pass. No guest is changed,
-and this does not establish a cause for any historical WRITE failure.
+T510 S11 retires OPENNT-HOST-054/055. The XP IME profile read produced
+flags that no remaining consumer used. The setup-name list had no production
+population. Remove the producer, registry bridge and its private tests.
+Task startup and class cleanup continue to use the live task and handle lists.
 
-OPENNT-HOST-055 retains byte-identical FastGetProfileStringW from original
-kernel/profile.c, SHA-256
-`8ECBB58954ECA0FECE4AB180BB56A3953B8B4408400D3C7AA01D50B62CAAA531`.
-Only the unavailable include/registry/pool boundary is bound by ADAPTER-WOW-042.
-T510 S4 retains only the section used by kernel/queue.c. PMAP_IMECOMPAT
-(31) opens the native machine IME Compatibility key for read access.
-Default, query-buffer allocation, truncation and returned-length policy
-stay original. The former EDIT preferences and their DLL registration
-are gone.
 OPENNT-HOST-056: T483 P212 restores ordinary registry constants, structures and API declarations. Only SDK duplicate KEY_SET_INFORMATION_CLASS / KEY_VALUE_ENTRY and three syscall import decorators remain omitted; all original service signatures are restored; original C++ exclusion errors and logical lines are retained. The original header replaces the copied compat registry declarations. See R2057-R2058 and the P212 receipt.
 
 ### S40 original ANSI class client composition

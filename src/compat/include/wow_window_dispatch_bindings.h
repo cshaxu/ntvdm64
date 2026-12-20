@@ -23,7 +23,6 @@ typedef struct wow_window_dispatch_target {
  * during cleanup, not a persistent USER tree. Native HWND lifetime is
  * still external. Borrowers retain the containing window/class storage. */
 typedef struct wow_cleanup_window {
-    struct wow_cleanup_window *spwndChild, *spwndNext;
     struct wow_class_lookup_entry *pcls;
     struct wow_task_order_thread *thread;
     WNDPROC lpfnWndProc;

@@ -155,7 +155,7 @@ function verifyWitnesses(has) {
         return;
     }
     if (selectedCase === 'class-client') {
-        requireMarker(/^WOW_CLASS_CLIENT errors=0 version_calls=[0-9]+ version_domains=5 server_owner=1 cpd=[0-9]+$/i,
+        requireMarker(/^WOW_CLASS_CLIENT errors=0 version_calls=[0-9]+ version_domains=5 server_owner=1 guest_selector=FFFF$/i,
             'Class-client assertions completed without the actual captured marker');
     }
     if (selectedCase === 'class-lifetime') {
@@ -184,8 +184,6 @@ function verifyWitnesses(has) {
     if (selectedCase === 'graph-snapshot') {
         requireMarker(/^WOW_GRAPH_SNAPSHOT_CCPU errors=0 fresh=1 child_id=1 dead_root_rejected=1 dead_withdrawal=1 retained_reader=1$/i,
             'Whole snapshot failed fresh publication, relation copying or retained-reader retirement');
-        requireMarker(/^WOW_MENU_DEAD_ENROLLMENT_CCPU errors=0 error=1400 controlled=1$/i,
-            'Controlled dead menu-window enrollment did not preserve its error');
         requireMarker(/^WOW_NATIVE_SLOT_REUSE_CCPU errors=0 attempts=[1-9][0-9]* old=[0-9a-f]{8} new=[0-9a-f]{8} old_backing=[0-9a-f]{8} new_backing=[0-9a-f]{8}$/i,
             'Real native handle-slot reuse and retained-generation isolation were not verified');
     }
@@ -196,8 +194,6 @@ function verifyWitnesses(has) {
             !has(/^WOW_WINDOW_LINKS_CCPU atomic=1 rebase=1 intermediate=1 retirement=1 reuse=1$/i)) {
             throw new Error('Prepared full-view edge publication or legacy lookup fallback lost full-generation/atomic/rebase/retirement semantics');
         }
-        requireMarker(/^WOW_MENU_PROJECTION_CCPU errors=0 phases=3 fields=3 capacity=1 retired=1$/i,
-            'Typed menu projection failed full-view equivalence, capacity refusal or retained/reused generation isolation');
         requireMarker(/^WOW_KNOWN_RECORD_ROLLBACK_CCPU errors=0 failures=32 positions=2 retained=2$/i,
             'Known-record association consumed unowned pins or failed atomic partial-batch rollback');
         requireMarker(/^WOW_CLASS_RETIREMENT_FAILURE_CCPU errors=0 native_removed=1 stale_projection_rejected=1 terminal=1$/i,
@@ -264,8 +260,6 @@ function verifyWitnesses(has) {
             'Class retirement failure, collision traversal or address reuse was not verified');
         requireMarker(/^WOW_DEFERRED_RECLAIM_CCPU errors=0 consumed_once=1 class_guard=1 retry=1 retained_owner=1 released=1$/i,
             'Failed physical release lost its reclamation owner or consumed a reference twice');
-        requireMarker(/^WOW_MENU_DEFERRED_RECLAIM_CCPU errors=0 atomic_update=1 logical_retirement=1 retry=1 released=1$/i,
-            'Menu publication/retirement lost deferred physical storage or failed atomicity');
     }
     if (selectedCase === 'process-retirement') {
         requireMarker(/^WOW_PROCESS_RETIREMENT errors=0 /i,
@@ -332,19 +326,19 @@ function verifyWitnesses(has) {
     }
     if (selectedCase === 'window-borrow') {
         requireMarker(/^WOW_RESOURCE_MENU_CCPU registered=1 nested=1 rollback=1$/i,
-            'Original menu parser did not register and publish its tree or retire failed creation');
-        requireMarker(/^WOW_MENU_MESSAGE_CCPU borrowed=1 detached=1 terminal=1 invalid_passthrough=1$/i,
-            'Message-carried menu publication lost detached views or changed invalid/terminal dispatch');
-        requireMarker(/^WOW_SYSTEM_MENU_CCPU borrowed=1 observer_preserved=1 revert_retired=1$/i,
+            'Original menu parser did not register its native tree or retire failed creation');
+        requireMarker(/^WOW_MENU_EXTERNAL_ALIAS_CCPU unowned=1 short=1 recursive=1$/i,
+            'External native menus lost short handle identity, recursive lookup or non-ownership');
+        requireMarker(/^WOW_SYSTEM_MENU_CCPU unowned=1 owner_preserved=1 revert_retired=1$/i,
             'System-menu observation invented creator ownership or failed native revert retirement');
-        requireMarker(/^WOW_MENU_TRACKING_CCPU cancelled=1 reentered=1 unlocked=1 mutation_published=1 detached_published=1$/i,
+        requireMarker(/^WOW_MENU_TRACKING_CCPU cancelled=1 reentered=1 unlocked=1 mutation_visible=1 detached_visible=1$/i,
             'Cancelled native popup tracking lost callback mutation or inherited-lock restoration');
         requireMarker(/^WOW_MENU_NATIVE_RETURN_CCPU default_close=1 dispatch_close=1 retired=1 lock_restored=1$/i,
-            'Native default processing or dispatch returned with a stale destroyed-menu view');
+            'Native default processing or dispatch returned with a stale destroyed-menu handle');
         requireMarker(/^WOW_MENU_CREATION_ROLLBACK_CCPU result=1 modes=2$/i,
-            'Implicit failed creation did not retire menu views and restore both caller lock states');
+            'Implicit failed creation did not retire menu handles and restore both caller lock states');
         requireMarker(/^WOW_ORIGINAL_MENU_ENTRY_CCPU create=1 popup=1 registered=1$/i,
-            'Original WOW menu creation thunks bypassed task-associated publication');
+            'Original WOW menu creation thunks bypassed task-associated registration');
         requireMarker(/^WOW_MENU_OBSERVATION_CCPU unowned=1 cleanup_skips=1 native_survives=1 released=1$/i,
             'Menu observation acquired native destruction ownership or leaked its view');
         requireMarker(/^WOW_NATIVE_CREATE_CCPU errors=0 forward=1 subclass=1 veto=1 retired=1 internal_combo=1 internal_dialog=1$/i,

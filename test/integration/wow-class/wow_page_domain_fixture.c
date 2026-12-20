@@ -94,13 +94,6 @@ int __cdecl fixture_page_replace_window_links(
     unsigned long count, const mvdm_softpc_wow_window_links *links,
     unsigned long retired_count, const unsigned long *retired);
 
-unsigned long __cdecl fixture_page_publish_menu(
-    unsigned long menu, unsigned long task, unsigned long count,
-    const mvdm_softpc_wow_menu_query_item *items);
-/* Refuses while required local WND/ITEM edges still reference MENU. External
- * observation edges may be cleared in the same retirement transaction. */
-int __cdecl fixture_page_retire_menu(unsigned long menu);
-
 int __cdecl fixture_read_window_view(ULONG, mvdm_softpc_wow_window_observation *);
 #include "compat/include/wow_user_object_bindings.h"
 #include "compat/include/wow_window_dispatch_bindings.h"
@@ -337,11 +330,9 @@ static DWORD WINAPI destroy_in_callback(HWND window, UINT message, UINT wp,
         BORROW_CHECK(c_sas_dw_at(callback_teb + 0x6cu) == (ULONG)(ULONG_PTR)window);
         BORROW_CHECK(callback_backing != 0u);
         {
-            ULONG menu = c_sas_dw_at(callback_backing + 120u);
-            ULONG delta = c_sas_dw_at(callback_teb + 0x60u);
-            BORROW_CHECK(menu && c_sas_dw_at(menu - delta) ==
-                (ULONG)(ULONG_PTR)GetMenu(window));
-            BORROW_CHECK(menu && c_sas_dw_at(menu - delta + 32u) == 1u);
+            HMENU menu = GetMenu(window);
+            BORROW_CHECK(menu && GetMenuItemCount(menu) == 1 &&
+                GetMenuItemID(menu, 0) == 17u);
         }
         BORROW_CHECK(wow_native_DestroyWindow(window));
         /* WM_DESTROY/WM_NCDESTROY recursively dispatch through production
@@ -1323,7 +1314,6 @@ static int verify_callback_scope(ULONG teb)
         BORROW_CHECK(caught == (mode != 0));
         BORROW_CHECK(!IsWindow(window));
         BORROW_CHECK(!IsMenu(menu));
-        BORROW_CHECK(wow_menu_native_refresh_menu(NULL));
         BORROW_CHECK(objects.entries[LOWORD(window)].bType == TYPE_FREE);
         BORROW_CHECK(wow_user_window_public_handle(
             (HWND)(ULONG_PTR)LOWORD(window)) == NULL);
@@ -2031,7 +2021,7 @@ static void verify_original_modal_task(void)
     inputs.pfn16GlobalAlloc=W32GlobalAlloc16;inputs.pfn16GlobalFree=W32GlobalFree16;
     inputs.pfnEmptyCB=W32EmptyClipboard;inputs.pfnWowEditNextWord=W32EditNextWord;
     inputs.pfnWowWndProcEx=destroy_in_callback;
-    BORROW_CHECK(UserRegisterWowHandlers(&inputs,&outputs)!=0);
+    BORROW_CHECK(UserRegisterWowHandlers(&inputs,&outputs) == 0 && outputs.pfnWowGetDefWindowProcBits);
     BORROW_CHECK(outputs.pfnRegisterUserHungAppHandlers(modal_task_ended,wake));
     lifecycle=runtime.lifecycle;
     BORROW_CHECK(lifecycle && lifecycle->initialized);
@@ -2074,7 +2064,7 @@ static void verify_original_modal_task(void)
             wb = wow_window_words_acquire(window);
             BORROW_CHECK(wb && wow_window_words_publish_owner(window, wb, binding.thread));
             wow_window_words_release(wb);
-            BORROW_CHECK(wow_menu_native_refresh_window(window));
+            BORROW_CHECK(GetMenu(window) == old_menu);
             BORROW_CHECK(wow_user_native_call_begin(&outer, NULL));
             if (!mode) BORROW_CHECK(wow_native_DestroyWindow(window));
             else if (mode == 1) (void)wow_native_DefWindowProcA(window, WM_CLOSE, 0, 0);
@@ -2086,10 +2076,9 @@ static void verify_original_modal_task(void)
             BORROW_CHECK(!IsWindow(window) && !IsMenu(old_menu));
             /* Identity retirement must complete before a suspended outer
              * call returns. Slot reuse need not be forced by the OS allocator. */
-            BORROW_CHECK(!wow_menu_client_full_handle(binding.thread->ppi->objects, old_menu));
+            BORROW_CHECK(binding.thread->ppi->objects->entries[LOWORD(old_menu)].bType == TYPE_FREE);
             fresh = CreateMenu();
-            BORROW_CHECK(fresh && wow_menu_native_refresh_menu(fresh));
-            BORROW_CHECK(wow_menu_client_full_handle(binding.thread->ppi->objects, fresh) == fresh);
+            BORROW_CHECK(fresh && !wow_menu_client_full_handle(binding.thread->ppi->objects, fresh));
             if (fresh) BORROW_CHECK(wow_menu_native_DestroyMenu(fresh));
             BORROW_CHECK(wow_user_native_call_end(&outer));
         }
@@ -2281,9 +2270,7 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
     callbacks.pfnWowEditNextWord = W32EditNextWord;
     {
         ULONG_PTR registered = UserRegisterWowHandlers(&callbacks, &outputs);
-        BORROW_CHECK(registered && registered == mvdm_softpc_wow_page_domain_guest_shared_info());
-        BORROW_CHECK(c_sas_dw_at((ULONG)registered) == registered + 4096u);
-        fprintf(stderr, "WOW_REGISTERED_SHARED guest=%08lx\n", (ULONG)registered);
+        BORROW_CHECK(!registered && outputs.pfnWowGetDefWindowProcBits);
     }
     native_owner.process.classes = classes;
     native_owner.process.objects = &objects;
@@ -2304,7 +2291,7 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
     class_client.get_version = W32GetExpWinVer;
     if (!wow_user_runtime_bind(&binding, &runtime, &thread, &class_client)) {
         BORROW_CHECK(FALSE);
-        BORROW_CHECK(UserRegisterWowHandlers(&saved_callbacks, &outputs) != 0);
+        BORROW_CHECK(UserRegisterWowHandlers(&saved_callbacks, &outputs) == 0 && outputs.pfnWowGetDefWindowProcBits);
         return;
     }
     terminal = SetWindowsHookExA(WH_CALLWNDPROCRET,
@@ -2312,7 +2299,7 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
     BORROW_CHECK(terminal != NULL);
     if (!terminal) {
         BORROW_CHECK(wow_user_runtime_unbind(&binding));
-        BORROW_CHECK(UserRegisterWowHandlers(&saved_callbacks,&outputs) != 0);
+        BORROW_CHECK(UserRegisterWowHandlers(&saved_callbacks,&outputs) == 0 && outputs.pfnWowGetDefWindowProcBits);
         return;
     }
     BORROW_CHECK(wow_standard_class_describe("BUTTON", &native_class));
@@ -2628,7 +2615,7 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
     verify_dialog_cache(teb, &objects);
     BORROW_CHECK(UnhookWindowsHookEx(terminal));
     BORROW_CHECK(wow_user_runtime_unbind(&binding));
-    BORROW_CHECK(UserRegisterWowHandlers(&saved_callbacks, &outputs) != 0);
+    BORROW_CHECK(UserRegisterWowHandlers(&saved_callbacks, &outputs) == 0 && outputs.pfnWowGetDefWindowProcBits);
     fprintf(stderr, "WOW_NATIVE_CREATE_CCPU errors=%u forward=1 subclass=1 veto=1 retired=1 internal_combo=1 internal_dialog=1\n",
         borrow_errors - before);
 }
@@ -2676,7 +2663,7 @@ static void verify_unowned_window_projection(ULONG teb)
             HIWORD(window), 1u, 0u, (ULONG)(ULONG_PTR)window, server, NULL);
         BORROW_CHECK(published);
         if (published) {
-            handle_table = c_sas_dw_at(mvdm_softpc_wow_page_domain_guest_shared_info() + 4u);
+            handle_table = fixture_page_handle_table();
             client = c_sas_dw_at(handle_table + LOWORD(window) * 16u) - delta;
             cls = c_sas_dw_at(client + 100u) - c_sas_dw_at(client + 16u) + client;
             name = c_sas_dw_at(cls + 84u) - c_sas_dw_at(client + 16u) + client;
@@ -3335,7 +3322,6 @@ static void verify_observed_window_retirement(void)
 extern void __cdecl wow_fixture_fail_window_free(ULONG);
 extern unsigned __cdecl wow_fixture_window_free_failures(void);
 extern int __cdecl wow_fixture_class_index_fault(void);
-extern int __cdecl wow_fixture_menu_retirement_batch(void);
 extern int __cdecl wow_fixture_window_index_collision(void);
 extern int __cdecl wow_fixture_class_storage_empty(void);
 static void verify_failed_window_reclamation_case(BOOL retained_owner)
@@ -3558,40 +3544,8 @@ static void verify_failed_window_reclamation(void)
     verify_window_collection_batch();
     verify_scope_release_batches();
     BORROW_CHECK(wow_fixture_class_index_fault());
-    BORROW_CHECK(wow_fixture_menu_retirement_batch());
     BORROW_CHECK(wow_fixture_window_index_collision());
     fprintf(stderr, "WOW_DEFERRED_RECLAIM_CCPU errors=%u consumed_once=1 class_guard=1 retry=1 retained_owner=1 released=1\n",
-        borrow_errors - before);
-}
-
-static void verify_failed_menu_reclamation(ULONG delta)
-{
-    mvdm_softpc_wow_menu_query_item item = {0, 0, 71, 0};
-    ULONG server, client, old_items, metadata, before_free, after_free, largest;
-    unsigned before = borrow_errors;
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&before_free, &largest) >= 0);
-    server = fixture_page_publish_menu(0x45670003u, 0x4321u, 1, &item);
-    BORROW_CHECK(server != 0);
-    if (!server) return;
-    client = server - delta;
-    old_items = c_sas_dw_at(client + 52u) - delta;
-    wow_fixture_fail_window_free(old_items);
-    item.id = 72;
-    BORROW_CHECK(fixture_page_publish_menu(0x45670003u, 0x4321u, 1, &item) == server);
-    BORROW_CHECK(wow_fixture_window_free_failures() == 1 && c_sas_dw_at(old_items + 8u) == 71);
-    BORROW_CHECK(c_sas_dw_at(c_sas_dw_at(client + 52u) - delta + 8u) == 72);
-    wow_fixture_fail_window_free(0);
-    BORROW_CHECK(fixture_page_publish_menu(0x45670003u, 0x4321u, 1, &item) == server);
-    wow_fixture_fail_window_free(client);
-    BORROW_CHECK(fixture_page_retire_menu(0x45670003u));
-    BORROW_CHECK(wow_fixture_window_free_failures() == 1 && c_sas_dw_at(client) == 0x45670003u);
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_handle_metadata(3, &metadata) && !(metadata & 0xffu));
-    BORROW_CHECK(!fixture_page_retire_menu(0x45670003u));
-    wow_fixture_fail_window_free(0);
-    BORROW_CHECK(fixture_page_publish_menu(0x98760003u, 0x4321u, 0, NULL));
-    BORROW_CHECK(fixture_page_retire_menu(0x98760003u));
-    BORROW_CHECK(VdmQueryFreeVirtualMemory(&after_free, &largest) >= 0 && before_free == after_free);
-    fprintf(stderr, "WOW_MENU_DEFERRED_RECLAIM_CCPU errors=%u atomic_update=1 logical_retirement=1 retry=1 released=1\n",
         borrow_errors - before);
 }
 #endif
@@ -4312,43 +4266,20 @@ done:
         borrow_errors - before);
 }
 
-static int verify_menu_projection(ULONG expected, ULONG excluded)
+static void verify_window_copy(ULONG expected, ULONG excluded)
 {
-    mvdm_softpc_wow_window_observation *full = NULL;
-    mvdm_softpc_wow_window_menu_observation *menus = NULL, sentinel = {0};
-    ULONG count = 0, menu_count = 0, returned = 0, row;
-    unsigned before = borrow_errors;
+    mvdm_softpc_wow_window_observation *full;
+    ULONG count = 0, returned = 0, row;
     BOOL found = FALSE;
-    BORROW_CHECK(sizeof(sentinel) == 12u);
     BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count));
-    SetLastError(0x55bbu);
-    BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_menu_view(0, NULL, &menu_count));
-    BORROW_CHECK(count == menu_count && count > 0 && GetLastError() == 0x55bbu);
-    if (!count || count != menu_count) return 0;
-    sentinel.window = 0x76543210u;
-    sentinel.style = 0x12345678u; sentinel.process_id = 0x23456789u;
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_copy_window_menu_view(0, &sentinel, &returned));
-    BORROW_CHECK(GetLastError() == ERROR_INSUFFICIENT_BUFFER && returned == count);
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_copy_window_menu_view(count - 1u, &sentinel, &returned));
-    BORROW_CHECK(GetLastError() == ERROR_INSUFFICIENT_BUFFER && returned == count &&
-        sentinel.window == 0x76543210u && sentinel.style == 0x12345678u &&
-        sentinel.process_id == 0x23456789u);
-    returned = 0x4479u;
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_copy_window_menu_view(1, NULL, &returned));
-    BORROW_CHECK(GetLastError() == ERROR_INVALID_PARAMETER && returned == 0x4479u);
-    BORROW_CHECK(!mvdm_softpc_wow_page_domain_copy_window_menu_view(0, NULL, NULL));
-    BORROW_CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
+    BORROW_CHECK(count > 0);
+    if (!count) return;
     full = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*full));
-    menus = HeapAlloc(GetProcessHeap(), 0, (count + 1u) * sizeof(*menus));
-    BORROW_CHECK(full && menus);
-    if (full && menus) {
-        menus[count] = sentinel;
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, full, &returned));
-        BORROW_CHECK(returned == count);
+    BORROW_CHECK(full != NULL);
+    if (full) {
         SetLastError(0x55bbu);
-        BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_menu_view(count, menus, &returned));
-        BORROW_CHECK(returned == count && GetLastError() == 0x55bbu &&
-            !memcmp(&menus[count], &sentinel, sizeof(sentinel)));
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, full, &returned));
+        BORROW_CHECK(returned == count && GetLastError() == 0x55bbu);
         for (row = 0; row < count; ++row) {
             ULONG backing = mvdm_softpc_wow_page_domain_borrow_window(full[row].links.window);
             mvdm_softpc_wow_window_observation scalar = {0};
@@ -4358,18 +4289,13 @@ static int verify_menu_projection(ULONG expected, ULONG excluded)
                 BORROW_CHECK(!memcmp(&scalar, &full[row], sizeof(scalar)));
                 BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
             }
-            BORROW_CHECK(menus[row].window == full[row].links.window &&
-                menus[row].style == full[row].style &&
-                menus[row].process_id == full[row].process_id);
-            if (row) BORROW_CHECK(LOWORD(menus[row - 1u].window) < LOWORD(menus[row].window));
-            if (menus[row].window == expected) found = TRUE;
-            if (excluded) BORROW_CHECK(menus[row].window != excluded);
+            if (row) BORROW_CHECK(LOWORD(full[row - 1u].links.window) < LOWORD(full[row].links.window));
+            if (full[row].links.window == expected) found = TRUE;
+            if (excluded) BORROW_CHECK(full[row].links.window != excluded);
         }
         BORROW_CHECK(found);
     }
-    if (menus) HeapFree(GetProcessHeap(), 0, menus);
     if (full) HeapFree(GetProcessHeap(), 0, full);
-    return borrow_errors == before;
 }
 
 static void verify_native_slot_reuse(void)
@@ -4378,7 +4304,7 @@ static void verify_native_slot_reuse(void)
     HWND old_window = NULL, replacement = NULL, desktop = GetDesktopWindow();
     ULONG old_full = 0, new_full = 0, held = 0, fresh = 0;
     mvdm_softpc_wow_window_words_view words, before_view;
-    unsigned attempts = 0, before = borrow_errors, menu_phases = 0;
+    unsigned attempts = 0, before = borrow_errors;
     ULONGLONG started;
     old_window = CreateWindowExA(0, "STATIC", "Reuse old", WS_POPUP,
         0, 0, 24, 24, NULL, NULL, GetModuleHandleA(NULL), NULL);
@@ -4432,7 +4358,6 @@ static void verify_native_slot_reuse(void)
                         BORROW_CHECK(c_sas_dw_at(backing + 120u) == 0u);
                         BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
                     }
-                    BORROW_CHECK(mvdm_softpc_wow_page_domain_window_menu(old_full, 0));
                     BORROW_CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, view, &returned));
                     BORROW_CHECK(view[row].links.window == old_full && view[row].control_id == 0);
                     view[row].style = original_style;
@@ -4443,7 +4368,7 @@ static void verify_native_slot_reuse(void)
             HeapFree(GetProcessHeap(), 0, view);
         }
     }
-    menu_phases += verify_menu_projection(old_full, 0);
+    verify_window_copy(old_full, 0);
     held = mvdm_softpc_wow_page_domain_borrow_window(old_full);
     BORROW_CHECK(held != 0);
     if (!held) goto cleanup;
@@ -4470,7 +4395,7 @@ static void verify_native_slot_reuse(void)
     if (!replacement || LOWORD(new_full) != LOWORD(old_full) ||
             new_full == old_full) goto cleanup;
     BORROW_CHECK(fixture_user_window_project_graph(&replacement, 1));
-    menu_phases += verify_menu_projection(new_full, old_full);
+    verify_window_copy(new_full, old_full);
     BORROW_CHECK(wow_user_full_handle(&no_cleanup_owner, LOWORD(old_full)) == new_full);
     BORROW_CHECK(!mvdm_softpc_wow_page_domain_borrow_window(old_full));
     fresh = mvdm_softpc_wow_page_domain_borrow_window(new_full);
@@ -4509,7 +4434,7 @@ cleanup:
     if (old_window) BORROW_CHECK(DestroyWindow(old_window));
     if (replacement) BORROW_CHECK(DestroyWindow(replacement));
     BORROW_CHECK(fixture_user_window_project_graph(&desktop, 1));
-    menu_phases += verify_menu_projection((ULONG)(ULONG_PTR)desktop, new_full);
+    verify_window_copy((ULONG)(ULONG_PTR)desktop, new_full);
     if (fresh) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(fresh));
     if (held) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(held));
     BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
@@ -4517,8 +4442,6 @@ cleanup:
     if (held) BORROW_CHECK(!mvdm_softpc_wow_page_domain_read_window_words_view(held, &words));
     fprintf(stderr, "WOW_NATIVE_SLOT_REUSE_CCPU errors=%u attempts=%u old=%08lx new=%08lx old_backing=%08lx new_backing=%08lx\n",
         borrow_errors - before, attempts, old_full, new_full, held, fresh);
-    fprintf(stderr, "WOW_MENU_PROJECTION_CCPU errors=%u phases=%u fields=3 capacity=1 retired=1\n",
-        borrow_errors - before, menu_phases);
 }
 
 typedef struct discovery_fixture {
@@ -4787,37 +4710,6 @@ cleanup:
     if (held) mvdm_softpc_wow_page_domain_release_window(held);
     fprintf(stderr, "WOW_GRAPH_SNAPSHOT_CCPU errors=%u fresh=1 child_id=1 dead_root_rejected=1 dead_withdrawal=1 retained_reader=1\n",
         borrow_errors - before);
-}
-
-/* The menu refresh has its own local-window validation after graph refresh.
- * Construct only the enrollment needed to exercise that failure boundary;
- * do not imply that production can naturally retain this stale entry. */
-static void verify_menu_refresh_dead_enrollment(void)
-{
-    static wow_user_object_table objects;
-    wow_task_order_process process = {0};
-    HWND window = CreateWindowExA(0, "STATIC", "menu validation", WS_POPUP,
-        0, 0, 16, 16, NULL, NULL, GetModuleHandleA(NULL), NULL);
-    ULONG slot;
-    DWORD error;
-    unsigned before = borrow_errors;
-    BORROW_CHECK(window != NULL);
-    if (!window) return;
-    slot = LOWORD((ULONG_PTR)window);
-    process.objects = &objects;
-    objects.last_handle = slot;
-    objects.entries[slot].bType = TYPE_WINDOW;
-    objects.windows[slot] = window;
-    BORROW_CHECK(DestroyWindow(window));
-    SetLastError(ERROR_SUCCESS);
-    BORROW_CHECK(!wow_menu_client_refresh_all(&process));
-    error = GetLastError();
-    BORROW_CHECK(error == ERROR_INVALID_WINDOW_HANDLE);
-    objects.entries[slot].bType = TYPE_FREE;
-    objects.windows[slot] = NULL;
-    objects.last_handle = 0;
-    fprintf(stderr, "WOW_MENU_DEAD_ENROLLMENT_CCPU errors=%u error=%lu controlled=1\n",
-        borrow_errors - before, error);
 }
 #endif
 
@@ -5161,7 +5053,6 @@ static int verify_native_class_projection(ULONG teb)
     verify_graph_preparation_rollback();
 #ifdef WOW_RECLAIM_FAILURE_FIXTURE
     verify_failed_window_reclamation();
-    verify_failed_menu_reclamation(c_sas_dw_at(teb + 0x60u));
 #endif
     verify_observed_words_enrollment();
     verify_same_scope_graph_mutation();
@@ -5191,14 +5082,14 @@ static BOOL retire_menu_fixture_window(wow_user_object_table *objects,
 
 #ifdef WOW_WINDOW_BORROW_FIXTURE
 static HWND rejected_menu_window;
-static BOOL rejected_menu_published;
+static HMENU rejected_menu;
 
 static LRESULT CALLBACK reject_menu_creation(HWND window, UINT message,
     WPARAM wp, LPARAM lp)
 {
     if (message == WM_CREATE) {
         rejected_menu_window = window;
-        rejected_menu_published = wow_menu_native_refresh_window(window);
+        rejected_menu = GetMenu(window);
         return -1;
     }
     return DefWindowProcA(window, message, wp, lp);
@@ -5237,10 +5128,10 @@ static BOOL verify_menu_creation_rollback(wow_user_runtime_thread *binding)
         if (!menu) goto cleanup;
         request.hMenu = menu;
         rejected_menu_window = NULL;
-        rejected_menu_published = FALSE;
+        rejected_menu = NULL;
         if (mode && !wow_user_runtime_enter(binding)) goto cleanup;
         window = fixture_window_create_boundA(binding->thread, atom, &request, &words, NULL);
-        if (window || !rejected_menu_window || !rejected_menu_published ||
+        if (window || !rejected_menu_window || rejected_menu != menu ||
                 IsWindow(rejected_menu_window) || IsMenu(menu) ||
                 process->objects->entries[LOWORD(rejected_menu_window)].bType != TYPE_FREE ||
                 process->objects->entries[LOWORD(menu)].bType != TYPE_FREE ||
@@ -5274,12 +5165,10 @@ static LRESULT CALLBACK menu_callout_window(HWND window, UINT message,
         ++menu_tracking_callbacks;
         if (binding && binding->exclusive_held) ++menu_locked_callouts;
         /* Native tracking reenters before any user interaction. Mutate the
-         * menu, then cancel synchronously; FALSE must not skip publication. */
+         * menu, then cancel synchronously. The changes must persist. */
         if (wow_menu_native_CheckMenuItem((HMENU)wp, 71u, MF_UNCHECKED) == (DWORD)-1)
             ++menu_locked_callouts;
-        /* Native code can change a different, detached menu without going
-         * through any WOW mutation wrapper. Only the common return boundary
-         * can make that change visible to USER16's local queries. */
+        /* The callback can also change an unrelated detached native menu. */
         if (CheckMenuItem(menu_tracking_other, 99u, MF_CHECKED) == (DWORD)-1)
             ++menu_locked_callouts;
         if (!EndMenu()) ++menu_locked_callouts;
@@ -5297,10 +5186,6 @@ static int __cdecl compare_menu_low_word(const void *left, const void *right)
     WORD a = LOWORD(*(const HMENU *)left), b = LOWORD(*(const HMENU *)right);
     return (a > b) - (a < b);
 }
-#ifdef WOW_MENU_RETIRE_MEASURE
-extern void __cdecl wow_fixture_collect_read_counts(ULONGLONG *, ULONGLONG *);
-extern ULONG __cdecl wow_fixture_menu_native_queries(void);
-#endif
 static BOOL verify_menu_retirement_cost(wow_task_order_process *process)
 {
     const unsigned counts[] = {1, 8, 16, 32};
@@ -5312,43 +5197,40 @@ static BOOL verify_menu_retirement_cost(wow_task_order_process *process)
     QueryPerformanceFrequency(&frequency);
     for (i = 0; i < ARRAYSIZE(survivors); ++i) {
         survivors[i] = CreatePopupMenu();
-        if (!survivors[i] || !wow_menu_client_publish_local_tree(process, survivors[i])) goto done;
+        if (!survivors[i] || !wow_menu_client_register_created(process, 0x4321u, survivors[i])) goto done;
     }
     for (mode = 0; mode < ARRAYSIZE(counts); ++mode) for (sample = 0; sample < samples; ++sample) {
-        ULONGLONG linear = 0, scalar = 0;
-        ULONG native_queries = 0, table_limit;
+        ULONG table_limit;
         result = FALSE;
         count = counts[mode];
-        for (i = 0; i < count; ++i) if (!(menus[i] = CreatePopupMenu())) goto done;
+        for (i = 0; i < count; ++i) {
+            menus[i] = CreatePopupMenu();
+            if (!menus[i] || !wow_menu_client_register_created(process, 0x4321u, menus[i])) goto done;
+        }
         qsort(menus, count, sizeof(*menus), compare_menu_low_word);
         /* Reverse table order forces the old repeated-pass dependency path.
          * Wide mode has one parent; the other modes form a native chain. */
         for (i = 1; i < count; ++i)
             if (!AppendMenuA(menus[mode == 3 ? count - 1 : i], MF_POPUP,
                     (UINT_PTR)menus[i-1], "Retirement")) goto done;
-        if (!wow_menu_client_publish_local_tree(process, menus[count-1]) ||
-                !DestroyMenu(menus[count-1])) goto done;
+        if (!DestroyMenu(menus[count-1])) goto done;
         table_limit = process->objects->last_handle;
-#ifdef WOW_MENU_RETIRE_MEASURE
-        wow_fixture_collect_read_counts(&linear, &scalar);
-        (void)wow_fixture_menu_native_queries();
-#endif
         QueryPerformanceCounter(&start);
         result = wow_menu_client_retire_destroyed(process);
         QueryPerformanceCounter(&end);
-#ifdef WOW_MENU_RETIRE_MEASURE
-        wow_fixture_collect_read_counts(&linear, &scalar);
-        native_queries = wow_fixture_menu_native_queries();
-#endif
         if (!result) goto done;
         for (i = 0; i < count; ++i) {
-            if (process->objects->entries[LOWORD(menus[i])].bType != TYPE_FREE) {
+            if (IsMenu(menus[i]) || process->objects->entries[LOWORD(menus[i])].bType != TYPE_FREE) {
                 result = FALSE; goto done;
             }
             menus[i] = NULL;
         }
-        fprintf(stderr, "menu_retirement mode=%u sample=%u count=%u wide=%u table=%lu native=%lu linear=%llu scalar=%llu us=%.3f\n",
-            mode, sample, count, mode == 3, table_limit, native_queries, linear, scalar,
+        for (i = 0; i < ARRAYSIZE(survivors); ++i)
+            if (!IsMenu(survivors[i]) || wow_menu_client_full_handle(process->objects, survivors[i]) != survivors[i]) {
+                result = FALSE; goto done;
+            }
+        fprintf(stderr, "menu_retirement mode=%u sample=%u count=%u wide=%u table=%lu us=%.3f\n",
+            mode, sample, count, mode == 3, table_limit,
             (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
     }
     result = TRUE;
@@ -5360,8 +5242,13 @@ done:
     return result;
 }
 
-static BOOL verify_native_menu_entry(wow_task_order_process *process,
-    ULONG handles, ULONG delta)
+static BOOL menu_checked(HMENU menu, UINT id)
+{
+    UINT state = GetMenuState(menu, id, MF_BYCOMMAND);
+    return state != (UINT)-1 && (state & MF_CHECKED) != 0;
+}
+
+static BOOL verify_native_menu_entry(wow_task_order_process *process)
 {
     wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
     wow_user_task_lifecycle native_owner = {0};
@@ -5374,7 +5261,6 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
     wow_cleanup_window window_record = {0};
     WNDCLASSA window_class = {0};
     BOOL published = FALSE;
-    ULONG root_client, child_client, items;
     BOOL result = FALSE;
     const char *step = "bind";
     thread.ppi = process;
@@ -5512,13 +5398,8 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
                 *(DWORD *)process->objects->entries[LOWORD(root)].phead != task.hTaskWow ||
                 *(DWORD *)process->objects->entries[LOWORD(child)].phead != task.hTaskWow)
             goto cleanup;
-        root_client = c_sas_dw_at(handles + LOWORD(root) * 16u) - delta;
-        child_client = c_sas_dw_at(handles + LOWORD(child) * 16u) - delta;
-        items = c_sas_dw_at(root_client + 52u) - delta;
-        if (c_sas_dw_at(root_client + 32u) != 1u ||
-                c_sas_dw_at(items + 12u) != child_client + delta ||
-                c_sas_dw_at(child_client + 32u) != 1u)
-            goto cleanup;
+        if (GetMenuItemCount(root) != 1 || GetMenuItemCount(child) != 1 ||
+                GetMenuItemID(child, 0) != 31u) goto cleanup;
         if (!wow_menu_native_DestroyMenu(root) || IsMenu(child) ||
                 process->objects->entries[LOWORD(root)].bType != TYPE_FREE ||
                 process->objects->entries[LOWORD(child)].bType != TYPE_FREE)
@@ -5558,41 +5439,24 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
         fprintf(stderr, "WOW_RESOURCE_MENU_CCPU registered=1 nested=1 rollback=1\n");
     }
     {
-        UINT messages[] = { WM_INITMENU, WM_INITMENUPOPUP,
-            WM_MENUSELECT, WM_MENUCHAR };
-        unsigned n;
-        step = "message-carried-borrowed-menu";
-        /* Deliberately not created through the WOW wrapper and not attached
-         * to a window: the message is the first observation of this tree. */
+        HMENU short_root;
+        step = "unowned-native-menu-alias";
         root = CreatePopupMenu();
         child = CreatePopupMenu();
         if (!root || !child || !AppendMenuA(child, MF_STRING, 61, "Native") ||
-                !AppendMenuA(root, MF_POPUP, (UINT_PTR)child, "Popup"))
+                !AppendMenuA(root, MF_POPUP, (UINT_PTR)child, "Popup")) goto cleanup;
+        short_root = (HMENU)(LONG_PTR)(SHORT)LOWORD(root);
+        alias = (HMENU)(LONG_PTR)(SHORT)LOWORD(child);
+        if (wow_menu_native_CheckMenuItem(alias, 61u, MF_CHECKED) == (DWORD)-1 ||
+                !menu_checked(child, 61u) ||
+                !wow_menu_native_AppendMenuA(short_root, MF_STRING, 62u, "Native sibling") ||
+                GetSubMenu(root, 0) != child || GetMenuItemID(root, 1) != 62u ||
+                process->objects->entries[LOWORD(root)].bType != TYPE_FREE ||
+                process->objects->entries[LOWORD(child)].bType != TYPE_FREE ||
+                !wow_menu_native_DestroyMenu(short_root) || IsMenu(child) || IsMenu(root))
             goto cleanup;
-        for (n = 0; n < ARRAYSIZE(messages); ++n) {
-            BOOL in_wp = messages[n] == WM_INITMENU || messages[n] == WM_INITMENUPOPUP;
-            SetLastError(0x1234);
-            if (!wow_menu_native_refresh_message(messages[n],
-                    in_wp ? (WPARAM)root : MAKEWPARAM(0, MF_POPUP),
-                    in_wp ? 0 : (LPARAM)root) || GetLastError() != 0x1234 ||
-                    process->objects->entries[LOWORD(root)].bType != TYPE_MENU ||
-                    process->objects->entries[LOWORD(root)].pOwner ||
-                    process->objects->entries[LOWORD(child)].pOwner)
-                goto cleanup;
-            root_client = c_sas_dw_at(handles + LOWORD(root) * 16u) - delta;
-            child_client = c_sas_dw_at(handles + LOWORD(child) * 16u) - delta;
-            items = c_sas_dw_at(root_client + 52u) - delta;
-            if (c_sas_dw_at(items + 12u) != child_client + delta ||
-                    c_sas_dw_at(child_client + 32u) != 1u) goto cleanup;
-        }
-        SetLastError(0x4321);
-        if (!wow_menu_native_refresh_message(WM_MENUSELECT, MAKEWPARAM(0, 0xffff), 0) ||
-                GetLastError() != 0x4321 ||
-                !wow_menu_native_refresh_message(WM_INITMENU, (WPARAM)0x12340001, 0) ||
-                GetLastError() != 0x4321 ||
-                !wow_menu_native_DestroyMenu(root) || IsMenu(child)) goto cleanup;
         root = child = NULL;
-        fprintf(stderr, "WOW_MENU_MESSAGE_CCPU borrowed=1 detached=1 terminal=1 invalid_passthrough=1\n");
+        fprintf(stderr, "WOW_MENU_EXTERNAL_ALIAS_CCPU unowned=1 short=1 recursive=1\n");
     }
     step = "create";
     root = wow_menu_native_CreateMenu();
@@ -5604,13 +5468,12 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
     if (!wow_menu_native_AppendMenuA(alias, MF_STRING, 71u, "Leaf") ||
             !wow_menu_native_AppendMenuA(root, MF_POPUP, (UINT_PTR)alias, "Root"))
         goto cleanup;
-    root_client = c_sas_dw_at(handles + LOWORD(root) * 16u) - delta;
-    child_client = c_sas_dw_at(handles + LOWORD(child) * 16u) - delta;
-    items = c_sas_dw_at(root_client + 52u) - delta;
-    step = "published-tree-and-check";
-    if (c_sas_dw_at(root_client + 32u) != 1u ||
-            c_sas_dw_at(items + 12u) != child_client + delta ||
-            wow_menu_native_CheckMenuItem(alias, 71u, MF_CHECKED) == (DWORD)-1)
+    step = "native-tree-and-check";
+    if (GetMenuItemCount(root) != 1 || GetSubMenu(root, 0) != child ||
+            wow_menu_client_full_handle(process->objects,
+                (HMENU)(ULONG_PTR)MAKELONG(LOWORD(child), HIWORD(child) == 1 ? 2 : 1)) ||
+            wow_menu_native_CheckMenuItem(alias, 71u, MF_CHECKED) == (DWORD)-1 ||
+            !menu_checked(child, 71u))
         goto cleanup;
     step = "set-menu-callout";
     window_class.lpfnWndProc = menu_callout_window;
@@ -5648,8 +5511,7 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
             wow_menu_native_GetMenu((HWND)(ULONG_PTR)LOWORD(window)) != root ||
             !binding.exclusive_held ||
             !menu_callouts || menu_locked_callouts ||
-            c_sas_dw_at(c_sas_dw_at(handles + LOWORD(window) * 16u) - delta + 120u)
-                != root_client + delta) goto cleanup;
+            GetMenu(window) != root) goto cleanup;
     step = "draw-menu-callout";
     if (!wow_menu_native_DrawMenuBar((HWND)(ULONG_PTR)LOWORD(window)) || !binding.exclusive_held ||
             menu_locked_callouts) goto cleanup;
@@ -5663,21 +5525,20 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
     {
         HMENU system_menu = wow_menu_native_GetSystemMenu((HWND)(ULONG_PTR)LOWORD(window), FALSE);
         if (!system_menu || !binding.exclusive_held ||
-                process->objects->entries[LOWORD(system_menu)].bType != TYPE_MENU ||
-                process->objects->entries[LOWORD(system_menu)].pOwner)
+                process->objects->entries[LOWORD(system_menu)].bType != TYPE_FREE)
             goto cleanup;
         /* Querying a second time from another task is not proof that this
          * task allocated the private native copy. Revert remains USER-owned. */
         task.hTaskWow = 0x9876u;
         if (wow_menu_native_GetSystemMenu((HWND)(ULONG_PTR)LOWORD(window), FALSE) != system_menu ||
-                process->objects->entries[LOWORD(system_menu)].pOwner)
+                process->objects->entries[LOWORD(system_menu)].bType != TYPE_FREE)
             goto cleanup;
         task.hTaskWow = 0x4321u;
         if (wow_menu_native_GetSystemMenu((HWND)(ULONG_PTR)LOWORD(window), TRUE) != NULL ||
                 !binding.exclusive_held || IsMenu(system_menu) ||
                 process->objects->entries[LOWORD(system_menu)].bType != TYPE_FREE)
             goto cleanup;
-        fprintf(stderr, "WOW_SYSTEM_MENU_CCPU borrowed=1 observer_preserved=1 revert_retired=1\n");
+        fprintf(stderr, "WOW_SYSTEM_MENU_CCPU unowned=1 owner_preserved=1 revert_retired=1\n");
     }
     step = "popup-tracking-cancelled-mutation";
     menu_tracking_other = wow_menu_native_CreatePopupMenu();
@@ -5691,29 +5552,15 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
         cancel_menu_tracking = FALSE;
         if (tracked || menu_tracking_callbacks != 1 || menu_locked_callouts ||
                 !binding.exclusive_held) goto cleanup;
-        items = c_sas_dw_at(child_client + 52u) - delta;
-        if (c_sas_dw_at(items + 4u) & MF_CHECKED) goto cleanup;
-        {
-            /* Standard menu queries consume native USER state. An unrelated
-             * detached menu does not require eager copied ITEM publication. */
-            if (!(GetMenuState(menu_tracking_other, 99u, MF_BYCOMMAND) & MF_CHECKED))
-                goto cleanup;
-        }
+        if (GetMenuState(child, 71u, MF_BYCOMMAND) & MF_CHECKED ||
+                !menu_checked(menu_tracking_other, 99u)) goto cleanup;
         if (!wow_menu_native_DestroyMenu(menu_tracking_other)) goto cleanup;
         menu_tracking_other = NULL;
-        fprintf(stderr, "WOW_MENU_TRACKING_CCPU cancelled=1 reentered=1 unlocked=1 mutation_published=1 detached_published=1\n");
+        fprintf(stderr, "WOW_MENU_TRACKING_CCPU cancelled=1 reentered=1 unlocked=1 mutation_visible=1 detached_visible=1\n");
     }
     step = "post-tracking-window-menu";
-    {
-        ULONG wnd = c_sas_dw_at(handles + LOWORD(window) * 16u) - delta;
-        ULONG query = c_sas_dw_at(wnd + 120u);
-        /* USER16 _GetMenu@4 uses REBASEPTR, not an unconditional delta
-         * subtraction. Compare before dereference so a bad projection
-         * fails here rather than faulting the fixture's CCPU data access. */
-        if (query > 0x7ffeffffu) query = query - c_sas_dw_at(wnd + 16u) + wnd;
-        if (query != root_client || c_sas_dw_at(query) != (ULONG)(ULONG_PTR)root)
-            goto cleanup;
-    }
+    if (wow_menu_native_GetMenu(short_window) != root || GetSubMenu(root, 0) != child)
+        goto cleanup;
     /* Mutation wrappers must also preserve an inherited lock on success
      * and a native lookup failure, without changing task ownership. */
     step = "post-tracking-mutation-lock";
@@ -5725,15 +5572,14 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
             !binding.exclusive_held) goto cleanup;
     step = "post-tracking-detach";
     if (!wow_menu_native_SetMenu((HWND)(ULONG_PTR)LOWORD(window), NULL) || !binding.exclusive_held ||
-            !wow_user_runtime_leave(&binding)) goto cleanup;
+            GetMenu(window) || !wow_user_runtime_leave(&binding)) goto cleanup;
     step = "post-tracking-retirement";
     if (!retire_menu_fixture_window(process->objects, window, &window_record))
         goto cleanup;
     published = FALSE;
     if (!wow_native_DestroyWindow(window)) goto cleanup;
     window = NULL;
-    items = c_sas_dw_at(child_client + 52u) - delta;
-    step = "delete-submenu-publication-before-retirement";
+    step = "delete-submenu-retirement";
     {
         HMENU nested = wow_menu_native_CreatePopupMenu();
         if (!nested) goto cleanup;
@@ -5743,15 +5589,14 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
         }
         if (!wow_menu_native_DeleteMenu(child, 1u, MF_BYPOSITION) || IsMenu(nested) ||
                 process->objects->entries[LOWORD(nested)].bType != TYPE_FREE ||
-                c_sas_dw_at(child_client + 32u) != 1u) goto cleanup;
-        items = c_sas_dw_at(child_client + 52u) - delta;
+                GetMenuItemCount(child) != 1) goto cleanup;
     }
     step = "remove-and-destroy";
-    if (!(c_sas_dw_at(items + 4u) & MF_CHECKED) ||
+    if (!menu_checked(child, 71u) ||
             wow_menu_native_CheckMenuItem(alias, 999u, MF_CHECKED) != (DWORD)-1 ||
-            !(c_sas_dw_at(items + 4u) & MF_CHECKED) ||
+            !menu_checked(child, 71u) ||
             !wow_menu_native_RemoveMenu(root, 0u, MF_BYPOSITION) ||
-            c_sas_dw_at(root_client + 32u) != 0u || !IsMenu(child) ||
+            GetMenuItemCount(root) != 0 || !IsMenu(child) ||
             !wow_menu_native_DestroyMenu(root)) goto cleanup;
     root = NULL;
     if (!wow_menu_native_DestroyMenu(alias) || IsMenu(child) ||
@@ -5770,8 +5615,8 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
                 window_class.hInstance, NULL);
             if (!window) goto cleanup;
             published = wow_user_window_publish(process->objects, window, &window_record, &thread);
-            if (!published || !wow_menu_native_refresh_window(window) ||
-                    !wow_menu_native_refresh_window((HWND)(ULONG_PTR)LOWORD(window))) goto cleanup;
+            if (!published || wow_menu_native_GetMenu(window) != root ||
+                    wow_menu_native_GetMenu((HWND)(ULONG_PTR)LOWORD(window)) != root) goto cleanup;
             terminal_menu_objects = process->objects;
             terminal_menu_window = &window_record;
             terminal_menu_failed = FALSE;
@@ -5869,28 +5714,6 @@ static BOOL verify_client_context_projection(ULONG teb, HWND window, ULONG backi
             !verify_callback_borrow(window, backing)) return FALSE;
     fprintf(stderr, "WOW_CLIENT_CONTEXT_CCPU versions=2 suspended=1 retired=1 alias=1 rejected=2 shared=unchanged errors=0\n");
     return TRUE;
-}
-
-static const char *verify_menu_external_edge(uint32_t teb, uint32_t handles)
-{
-    const char *stage;
-    mvdm_softpc_wow_menu_observation rows[2] = {
-        {0x98760004u, 0u, 0u, 0u, 1u},
-        {0x98760003u, 0u, 0u, 1u, 0u}
-    };
-    mvdm_softpc_wow_menu_query_item item = {0u, 0u, 4u, 0x98760004u};
-    ULONG parent, child, items, delta = c_sas_dw_at(teb + 0x60u);
-    stage = "guest-menu-external-edge-withdrawal";
-    if (!mvdm_softpc_wow_page_domain_publish_menus(2, rows, 1, &item)) return stage;
-    parent = c_sas_dw_at(handles + 3u * 16u) - delta;
-    child = c_sas_dw_at(handles + 4u * 16u);
-    items = c_sas_dw_at(parent + 52u) - delta;
-    if (c_sas_dw_at(items + 12u) != child ||
-            !fixture_page_retire_menu(0x98760004u) ||
-            c_sas_dw_at(items + 12u) != 0u ||
-            !fixture_page_retire_menu(0x98760003u)) return stage;
-    fprintf(stderr, "WOW_MENU_EXTERNAL_EDGE_CCPU external_unlink=1 local_guard=1\n");
-    return NULL;
 }
 
 static const char *verify_window_link_lifetime(uint32_t teb, uint32_t handles)
@@ -6035,122 +5858,6 @@ static const char *verify_retained_window_class(void)
     return NULL;
 }
 
-static const char *verify_menu_graph_lifetime(uint32_t teb, uint32_t handles)
-{
-    const char *stage;
-    mvdm_softpc_wow_menu_query_item leaf = { 0u, MF_CHECKED, 7u, 0u };
-    mvdm_softpc_wow_menu_query_item entries[2] = {
-        { 0u, 0u, 4u, 0x45670004u }, { MF_SEPARATOR, MF_DISABLED, 8u, 0u }
-    };
-    ULONG child_menu, root_menu, root_client, item_array, window_client;
-    ULONG delta = c_sas_dw_at(teb + 0x60u);
-    stage = "guest-menu-graph-publication";
-    child_menu = fixture_page_publish_menu(0x45670004u,
-        0x4321u, 1u, &leaf);
-    root_menu = fixture_page_publish_menu(0x45670003u,
-        0x4321u, 2u, entries);
-    if (!child_menu || !root_menu) return stage;
-    root_client = root_menu - delta;
-    item_array = c_sas_dw_at(root_client + 52u) - delta;
-    window_client = c_sas_dw_at(handles + 32u) - delta;
-    stage = "guest-menu-unchanged-publication";
-    if (fixture_page_publish_menu(0x45670003u,
-            0x4321u, 2u, entries) != root_menu ||
-            c_sas_dw_at(root_client + 52u) != item_array + delta) return stage;
-    if (!child_menu || !root_menu || c_sas_dw_at(root_client) != 0x45670003u ||
-            c_sas_dw_at(root_client + 16u) != root_menu ||
-            c_sas_dw_at(root_client + 8u) != 0x4321u ||
-            c_sas_dw_at(root_client + 32u) != 2u ||
-            c_sas_dw_at(item_array + 12u) != child_menu ||
-            c_sas_dw_at(item_array + 76u) != MF_SEPARATOR ||
-            c_sas_dw_at(item_array + 80u) != MF_DISABLED ||
-            c_sas_dw_at(handles + 48u) != root_menu ||
-            c_sas_dw_at(handles + 56u) != 0x45670002u ||
-            !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x45670003u) ||
-            c_sas_dw_at(window_client + 120u) != root_menu) return stage;
-    stage = "guest-menu-incoming-reference-retention";
-    {
-        ULONG original_style = c_sas_dw_at(window_client + 32u);
-        /* Synthetic carrier WND, not a live guest window: preserve the
-         * original TestwndChild distinction for a nonempty menu edge. */
-        c_sas_storedw(window_client + 32u,
-            original_style | WS_CHILD | WS_POPUP);
-        stage = "guest-menu-mixed-style-reference-retention";
-        if (!mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x45670003u) ||
-                fixture_page_retire_menu(0x45670003u) ||
-                GetLastError() != ERROR_BUSY ||
-                c_sas_dw_at(window_client + 120u) != root_menu ||
-                !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0u) ||
-                c_sas_dw_at(window_client + 120u) != 0u ||
-                !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x45670003u))
-            return stage;
-        c_sas_storedw(window_client + 32u, original_style);
-    }
-    stage = "guest-menu-incoming-reference-retention";
-    if (fixture_page_retire_menu(0x45670003u) ||
-            GetLastError() != ERROR_BUSY ||
-            fixture_page_retire_menu(0x45670004u) ||
-            GetLastError() != ERROR_BUSY ||
-            c_sas_dw_at(handles + 48u) != root_menu ||
-            c_sas_dw_at(root_client + 32u) != 2u ||
-            c_sas_dw_at(item_array + 12u) != child_menu ||
-            c_sas_dw_at(window_client + 120u) != root_menu) return stage;
-    stage = "guest-menu-rejection-preserves-graph";
-    entries[0].submenu = 0x98760004u; /* stale identity, same slot */
-    if (fixture_page_publish_menu(0x45670003u, 0x4321u, 2u, entries) ||
-            fixture_page_publish_menu(0x45670003u, 1u, 0u, NULL) ||
-            fixture_page_publish_menu(0x98760003u, 0x4321u, 0u, NULL) ||
-            fixture_page_publish_menu(0x23450002u, 0x4321u, 0u, NULL) ||
-            mvdm_softpc_wow_page_domain_publish_handle(3u, 0x4567u, 1u, 0u, 0u, 0u, NULL) ||
-            fixture_page_publish_menu(0x45670003u, 0x4321u, 0x4000000u, entries) ||
-            mvdm_softpc_wow_page_domain_window_menu(0x98760002u, 0x45670003u) ||
-            mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0x98760003u) ||
-            c_sas_dw_at(root_client + 32u) != 2u ||
-            c_sas_dw_at(root_client + 52u) != item_array + delta ||
-            c_sas_dw_at(item_array + 12u) != child_menu) return stage;
-    entries[0].submenu = 0x45670003u;
-    if (fixture_page_publish_menu(0x45670003u,
-            0x4321u, 2u, entries) ||
-            c_sas_dw_at(item_array + 12u) != child_menu) return stage;
-    {
-        mvdm_softpc_wow_menu_observation trees[2] = {
-            {0x45670004u, 0x4321u, 0u, 1u}, {0x45670003u, 0x4321u, 1u, 1u}
-        };
-        mvdm_softpc_wow_menu_query_item batch[2] = {
-            {0u, MF_DISABLED, 17u, 0u}, {0u, 0u, 4u, 0x98760004u}
-        };
-        ULONG child_items = c_sas_dw_at(child_menu - delta + 52u) - delta;
-        stage = "guest-menu-whole-tree-rollback";
-        if (mvdm_softpc_wow_page_domain_publish_menus(2, trees, 2, batch) ||
-                c_sas_dw_at(child_items + 8u) != 7u ||
-                c_sas_dw_at(root_client + 52u) != item_array + delta) return stage;
-        batch[1].submenu = 0x45670004u;
-        stage = "guest-menu-whole-tree-commit";
-        if (!mvdm_softpc_wow_page_domain_publish_menus(2, trees, 2, batch)) return stage;
-        child_items = c_sas_dw_at(child_menu - delta + 52u) - delta;
-        item_array = c_sas_dw_at(root_client + 52u) - delta;
-        if (c_sas_dw_at(child_items + 8u) != 17u ||
-                c_sas_dw_at(item_array + 12u) != child_menu) return stage;
-    }
-    stage = "guest-menu-update-and-detach";
-    /* Detached submenu remains independently published, as RemoveMenu
-     * requires. This fixture checks carrier lifetime, not native policy. */
-    if (fixture_page_publish_menu(0x45670003u, 0x4321u, 0u, NULL)
-                != root_menu || c_sas_dw_at(root_client + 32u) != 0u ||
-            c_sas_dw_at(root_client + 52u) != 0u ||
-            c_sas_dw_at(child_menu - delta) != 0x45670004u ||
-            !mvdm_softpc_wow_page_domain_window_menu(0x23450002u, 0u) ||
-            c_sas_dw_at(window_client + 120u) != 0u ||
-            !fixture_page_retire_menu(0x45670003u) ||
-            !fixture_page_retire_menu(0x45670004u)) return stage;
-    stage = "guest-menu-slot-reuse";
-    if (!fixture_page_publish_menu(0x98760003u, 0x4321u, 0u, NULL) ||
-            fixture_page_retire_menu(0x45670003u) ||
-            !fixture_page_retire_menu(0x98760003u) ||
-            c_sas_dw_at(handles + 56u) != 0x00010000u) return stage;
-    return NULL;
-}
-
 static int run_fixture(void)
 {
     session owner;
@@ -6161,11 +5868,8 @@ static int run_fixture(void)
     uint16_t original_gdt_limit = 0u;
     ULONG dosx_gdt = 0u;
     ULONG client_view = 0u;
-    uint32_t shared = 0u;
     uint32_t wow_gdt;
     uint32_t low, high, teb, handles;
-    uint32_t csr_flag;
-    uint32_t server_info;
     uint32_t saved_cr3;
     uint32_t guest_class = 0u;
     char class_name[] = "S2 Class Name";
@@ -6192,22 +5896,17 @@ static int run_fixture(void)
     stage = "unbound-rejection";
     {
         ULONG count = 0x4479u;
-        if (mvdm_softpc_wow_page_domain_copy_window_menu_view(0, NULL, &count) ||
+        if (mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count) ||
                 GetLastError() != ERROR_INVALID_STATE || count != 0x4479u) goto done;
     }
     if (mvdm_softpc_wow_page_domain_enter() ||
         mvdm_softpc_wow_page_domain_active() ||
         fixture_page_set_client_desktop(0x1000u, 0u) ||
         fixture_page_clear_client_desktop() ||
-        mvdm_softpc_wow_page_domain_guest_shared_info() != 0u) goto done;
+        fixture_page_handle_table() != 0u) goto done;
     stage = "session";
     session_initialize(&owner, 41u);
     if (!session_activate(&owner) || !session_thread_bind(&owner)) goto done;
-    /* The immutable USER16 profile addresses a 64K-entry, 16-byte shared
-     * handle table.  Two MiB was sufficient for S41's header-only carrier,
-     * but cannot hold that original table alongside CCPU page structures and
-     * the test's physical mapping.  Eight MiB remains a small VDM while
-     * exercising the actual source-shaped allocation path. */
     sas_init(0x00800000u);
     sas_started = 1;
     c_cpu_init();
@@ -6292,58 +5991,28 @@ static int run_fixture(void)
     stage = "cold-window-copy";
     {
         mvdm_softpc_wow_window_observation cold;
-        mvdm_softpc_wow_window_menu_observation menu;
         ULONG count = 0;
         SetLastError(0x55bbu);
         if (!mvdm_softpc_wow_page_domain_copy_window_view(1, &cold, &count) ||
                 count != 1 || GetLastError() != 0x55bbu ||
                 cold.links.window != (ULONG)(ULONG_PTR)GetDesktopWindow() ||
                 cold.descriptor.atom != 0) goto done;
-        SetLastError(0x55bbu);
-        if (!mvdm_softpc_wow_page_domain_copy_window_menu_view(1, &menu, &count) ||
-                count != 1 || GetLastError() != 0x55bbu ||
-                menu.window != cold.links.window || menu.style != cold.style ||
-                menu.process_id != cold.process_id) goto done;
     }
     stage = "client-view";
-    shared = (uint32_t)mvdm_softpc_wow_page_domain_guest_shared_info();
-    teb = (uint32_t)fixture_page_guest_teb();
-    handles = c_sas_dw_at(shared + 4u);
-    server_info = c_sas_dw_at(shared);
-    if (shared == 0u || teb == 0u || shared >= c_sas_memory_size() ||
-        server_info != shared + 4096u ||
-        handles != shared + 8192u ||
-        c_sas_dw_at(server_info + 4u) != 0x10000u ||
-        c_sas_dw_at(server_info + 0x170u) !=
-            (uint32_t)GetSystemMetrics(SM_CXSCREEN) ||
-        c_sas_dw_at(server_info + 0x2a0u + COLOR_WINDOW * 4u) !=
-            (uint32_t)GetSysColor(COLOR_WINDOW) ||
+    handles = fixture_page_handle_table();
+    teb = fixture_page_guest_teb();
+    if (!handles || teb != handles + 0x100000u ||
         c_sas_dw_at(handles) != 1u ||
         c_sas_dw_at(handles + 4u) != 0u ||
         c_sas_dw_at(handles + 8u) != 0x00010000u ||
         c_getGDT_BASE() != dosx_gdt) {
-        fprintf(stderr, "WOW_PAGE_DOMAIN_CLIENT_VIEW shared=%08lx sas=%08lx dosx=%08lx psi=%08lx ahe=%08lx first=%08lx second=%08lx\n",
-            (unsigned long)shared, (unsigned long)c_sas_memory_size(),
-            (unsigned long)dosx_gdt,
-            (unsigned long)c_sas_dw_at(shared),
-            (unsigned long)c_sas_dw_at(shared + 4u),
-            0ul, 0ul);
         goto done;
     }
-    stage = "system-colour-publication";
-    if (!mvdm_softpc_wow_page_domain_publish_system_color(COLOR_WINDOW,
-            0x00112233u) ||
-        c_sas_dw_at(server_info + 0x2a0u + COLOR_WINDOW * 4u) !=
-            0x00112233u ||
-        mvdm_softpc_wow_page_domain_publish_system_color(25u,
-            0x00445566u) ||
-        c_sas_dw_at(server_info + 0x2a0u + COLOR_WINDOW * 4u) !=
-            0x00112233u) goto done;
     stage = "unselected-reentry";
     mvdm_softpc_wow_page_domain_leave_protected();
     if (!mvdm_softpc_wow_page_domain_reenter_protected() ||
         c_getGDT_BASE() != dosx_gdt ||
-        shared != mvdm_softpc_wow_page_domain_guest_shared_info()) goto done;
+        handles != fixture_page_handle_table()) goto done;
     stage = "desktop-root-publication";
     {
         ULONG native_desktop = (ULONG)(ULONG_PTR)GetDesktopWindow();
@@ -6457,13 +6126,9 @@ static int run_fixture(void)
         if (c_sas_dw_at(server_window) != 0x23450002u)
             goto guest_window_failure;
     }
-    stage = verify_menu_external_edge(teb, handles);
-    if (stage) goto done;
     stage = verify_window_link_lifetime(teb, handles);
     if (stage) goto done;
     stage = verify_retained_window_class();
-    if (stage) goto done;
-    stage = verify_menu_graph_lifetime(teb, handles);
     if (stage) goto done;
     stage = "guest-window-retirement";
     if (!mvdm_softpc_wow_page_domain_retire_handle(2u, NULL) ||
@@ -6498,9 +6163,8 @@ guest_window_failure:
     }
     stage = "native-menu-entry-publication";
     menu_process.objects = &object_table;
-    if (!verify_native_menu_entry(&menu_process, handles,
-            c_sas_dw_at(teb + 0x60u))) goto done;
-    stage = "native-menu-graph-enrollment";
+    if (!verify_native_menu_entry(&menu_process)) goto done;
+    stage = "native-menu-enrollment";
     native_root = CreateMenu();
     native_submenu = CreatePopupMenu();
     if (!native_root || !native_submenu ||
@@ -6508,32 +6172,23 @@ guest_window_failure:
             !wow_menu_client_register_created(&menu_process, 0x4321u, native_submenu) ||
             !AppendMenuA(native_submenu, MF_STRING | MF_CHECKED, 71u, "Leaf") ||
             !AppendMenuA(native_root, MF_POPUP, (UINT_PTR)native_submenu, "Root") ||
-            !wow_menu_client_publish_tree(&menu_process, native_root))
+            GetSubMenu(native_root, 0) != native_submenu)
         goto done;
     {
-        ULONG delta = c_sas_dw_at(teb + 0x60u);
-        ULONG root_client = c_sas_dw_at(handles + LOWORD(native_root) * 16u) - delta;
-        ULONG sub_client = c_sas_dw_at(handles + LOWORD(native_submenu) * 16u) - delta;
-        ULONG sub_items = c_sas_dw_at(sub_client + 52u) - delta;
         if (object_table.entries[LOWORD(native_root)].bType != TYPE_MENU ||
                 object_table.entries[LOWORD(native_root)].pOwner != &menu_process ||
-                c_sas_dw_at(root_client + 32u) != 1u ||
-                c_sas_dw_at(sub_client + 32u) != 1u ||
-                c_sas_dw_at(sub_items + 8u) != 71u ||
-                !(c_sas_dw_at(sub_items + 4u) & MF_CHECKED) ||
+                GetMenuItemCount(native_root) != 1 || GetMenuItemCount(native_submenu) != 1 ||
+                GetMenuItemID(native_submenu, 0) != 71u || !menu_checked(native_submenu, 71u) ||
                 wow_menu_client_full_handle(&object_table,
                     (HMENU)(LONG_PTR)(SHORT)LOWORD(native_submenu)) != native_submenu)
             goto done;
         stage = "native-menu-mutation";
         if (CheckMenuItem(native_submenu, 71u, MF_BYCOMMAND | MF_UNCHECKED) == (DWORD)-1 ||
-                !wow_menu_client_publish_tree(&menu_process, native_root))
-            goto done;
-        sub_items = c_sas_dw_at(sub_client + 52u) - delta;
-        if ((c_sas_dw_at(sub_items + 4u) & MF_CHECKED) ||
-                c_sas_dw_at(sub_client + 8u) != 0x4321u) goto done;
+                (GetMenuState(native_submenu, 71u, MF_BYCOMMAND) & MF_CHECKED) ||
+                !object_table.entries[LOWORD(native_submenu)].phead ||
+                *(DWORD *)object_table.entries[LOWORD(native_submenu)].phead != 0x4321u) goto done;
         stage = "native-menu-remove-retains-submenu";
         if (!RemoveMenu(native_root, 0, MF_BYPOSITION) ||
-                !wow_menu_client_publish_tree(&menu_process, native_root) ||
                 !wow_menu_client_destroy_object(&menu_process,
                     &object_table.entries[LOWORD(native_root)])) goto done;
         native_root = NULL;
@@ -6549,7 +6204,6 @@ guest_window_failure:
                 !wow_menu_client_register_created(&menu_process, 0x4321u, native_root) ||
                 !wow_menu_client_register_created(&menu_process, 0x4321u, native_submenu) ||
                 !AppendMenuA(native_root, MF_POPUP, (UINT_PTR)native_submenu, "Sub") ||
-                !wow_menu_client_publish_tree(&menu_process, native_root) ||
                 !wow_menu_client_destroy_object(&menu_process,
                     &object_table.entries[LOWORD(native_root)])) goto done;
         native_root = NULL;
@@ -6564,7 +6218,6 @@ guest_window_failure:
         wow_task_order_thread thread = {0};
         wow_task_order_entry task = {0};
         wow_input_desktop desktop = {0};
-        wow_cleanup_desktop_info deskinfo = {0};
         wow_cleanup_shared cleanup_shared = {0};
         wow_cleanup_context cleanup = {0};
         menu_process.classes = &classes;
@@ -6572,7 +6225,6 @@ guest_window_failure:
         thread.ptdb = &task;
         task.hTaskWow = 0x4321u;
         thread.rpdesk = &desktop;
-        desktop.pDeskInfo = &deskinfo;
         cleanup.thread = &thread;
         cleanup.shared = &cleanup_shared;
         cleanup.destroy_object = wow_menu_client_cleanup;
@@ -6588,9 +6240,8 @@ guest_window_failure:
         if (!native_root || !native_submenu ||
                 !wow_menu_client_register_created(&menu_process, 0x4321u, native_root) ||
                 !wow_menu_client_register_created(&menu_process, 0x9876u, native_submenu) ||
-                !wow_menu_client_publish_tree(&menu_process, native_submenu) ||
-                wow_menu_client_forget_borrowed(&menu_process) ||
-                GetLastError() != ERROR_BUSY ||
+                wow_menu_client_register_created(&menu_process, 0x9876u, native_root) ||
+                GetLastError() != ERROR_ALREADY_EXISTS ||
                 !wow_user_cleanup_bound((HANDLE)0x4321u, 0x4321u, &cleanup) ||
                 !IsMenu(native_root) || !IsMenu(native_submenu) ||
                 !wow_user_cleanup_bound(NULL, 0x4321u, &cleanup) ||
@@ -6609,18 +6260,12 @@ guest_window_failure:
         native_submenu = CreatePopupMenu();
         if (!native_root || !native_submenu ||
                 !AppendMenuA(native_root, MF_POPUP, (UINT_PTR)native_submenu, "Native") ||
-                !wow_menu_client_publish_tree(&menu_process, native_root) ||
-                object_table.entries[LOWORD(native_root)].pOwner ||
-                object_table.entries[LOWORD(native_submenu)].pOwner ||
-                wow_menu_client_register_created(&menu_process, 0x4321u, native_root) ||
-                GetLastError() != ERROR_ALREADY_EXISTS ||
+                GetSubMenu(native_root, 0) != native_submenu ||
                 !wow_user_cleanup_bound(NULL, 0x4321u, &cleanup) ||
-                !IsMenu(native_root) || !IsMenu(native_submenu) ||
-                !wow_menu_client_forget_borrowed(&menu_process) ||
                 object_table.entries[LOWORD(native_root)].bType != TYPE_FREE ||
                 object_table.entries[LOWORD(native_submenu)].bType != TYPE_FREE ||
                 !IsMenu(native_root) || !IsMenu(native_submenu) ||
-                !DestroyMenu(native_root)) goto done;
+                !DestroyMenu(native_root) || IsMenu(native_submenu)) goto done;
         native_root = native_submenu = NULL;
         fprintf(stderr, "WOW_MENU_OBSERVATION_CCPU unowned=1 cleanup_skips=1 native_survives=1 released=1\n");
         menu_process.classes = NULL;
@@ -6646,7 +6291,6 @@ guest_window_failure:
             handles + LOWORD(geometry_window) * 16u) - c_sas_dw_at(teb + 0x60u);
         ULONG saved[2];
         if (c_sas_dw_at(projection + 120u) != 0x8123u ||
-                mvdm_softpc_wow_page_domain_window_menu((ULONG)(ULONG_PTR)id_window, 0u) ||
                 c_sas_dw_at(parent_projection + 120u) != 0u) goto done;
         /* Control IDs are DWORD data: neither server relocation nor handle
          * alias conversion applies, including zero and high-bit values. */
@@ -6798,7 +6442,6 @@ guest_window_failure:
 #ifdef WOW_GRAPH_SNAPSHOT_FIXTURE
     stage = "whole-graph-snapshot";
     verify_graph_snapshot_commit(teb);
-    verify_menu_refresh_dead_enrollment();
     verify_local_observation_commit();
     verify_native_slot_reuse();
     verify_external_observation_churn(FALSE);
@@ -6864,18 +6507,6 @@ guest_window_failure:
         c_sas_dw_at(teb + 0x50u) != 0x0000030au ||
         !mvdm_softpc_wow_page_domain_set_expected_windows_version(0u) ||
         c_sas_dw_at(teb + 0x50u) != 0u) goto done;
-    stage = "shared-cursor-publication";
-    if (!mvdm_softpc_wow_page_domain_publish_cursor(319, 199) ||
-        c_sas_dw_at(server_info + 0x304u) != 319u ||
-        c_sas_dw_at(server_info + 0x308u) != 199u) goto done;
-    stage = "call-server-flag";
-    csr_flag = (uint32_t)mvdm_softpc_wow_page_domain_guest_csr_flag();
-    if (csr_flag != teb + 4096u || c_sas_dw_at(csr_flag) != 0u ||
-        !xtrn2phy(csr_flag, PG_U | PG_W, &second_physical)) goto done;
-    phy_w32(second_physical, 1u);
-    if (c_sas_dw_at(csr_flag) != 1u) goto done;
-    phy_w32(second_physical, 0u);
-    if (c_sas_dw_at(csr_flag) != 0u) goto done;
     stage = "client-desktop-publication";
     if (VdmAllocateVirtualMemory(&client_view, 4096u, TRUE) < 0) goto done;
     c_sas_fills(client_view, 0u, 4096u);
@@ -6927,10 +6558,7 @@ guest_window_failure:
     stage = "withdrawal";
     mvdm_softpc_wow_page_domain_leave_protected();
     if ((c_getCR0() & CR0_PG) != 0u || c_getGDT_BASE() != dosx_gdt) goto done;
-    if (fixture_page_set_client_desktop(client_view, 0u) ||
-        mvdm_softpc_wow_page_domain_publish_cursor(1, 1) ||
-        mvdm_softpc_wow_page_domain_publish_system_color(COLOR_WINDOW,
-            0x00778899u)) goto done;
+    if (fixture_page_set_client_desktop(client_view, 0u)) goto done;
     stage = "reentry";
     if (!mvdm_softpc_wow_page_domain_reenter_protected() ||
         (c_getCR0() & (CR0_PE | CR0_PG)) != (CR0_PE | CR0_PG) ||
@@ -7022,9 +6650,8 @@ done:
     if (shutdown_window && !DestroyWindow(shutdown_window)) passed = 0;
 #endif
     if (mvdm_softpc_wow_page_domain_active() ||
-        mvdm_softpc_wow_page_domain_guest_shared_info() != 0u ||
-        fixture_page_clear_client_desktop() ||
-        mvdm_softpc_wow_page_domain_guest_csr_flag() != 0u) passed = 0;
+        fixture_page_handle_table() != 0u ||
+        fixture_page_clear_client_desktop()) passed = 0;
     if (sas_started) sas_term();
     if (!passed) {
         fprintf(stderr, "WOW_PAGE_DOMAIN_LIFECYCLE_FAILED stage=%s\n", stage);

@@ -98,7 +98,6 @@ BOOL WINAPI registered_init_task(UINT version, DWORD compat_flags, DWORD user_fl
 ULONG_PTR WINAPI UserRegisterWowHandlers(struct tagAPFNWOWHANDLERSIN *input,
     struct tagAPFNWOWHANDLERSOUT *output)
 {
-    DWORD shared;
     if (!input || !output) {
         SetLastError(ERROR_INVALID_PARAMETER);
         wow_user_registration_trace("UserRegisterWowHandlers", 0);
@@ -109,14 +108,14 @@ ULONG_PTR WINAPI UserRegisterWowHandlers(struct tagAPFNWOWHANDLERSIN *input,
         SetLastError(ERROR_INVALID_STATE);
         return 0;
     }
-    shared = (DWORD)mvdm_softpc_wow_page_domain_guest_shared_info();
-    if (!shared || !mvdm_softpc_wow_page_domain_client_desktop_ready()) {
+    if (!mvdm_softpc_wow_page_domain_client_desktop_ready()) {
         SetLastError(ERROR_INVALID_STATE);
         wow_user_registration_trace("UserRegisterWowHandlers", 0);
         return 0;
     }
 
     provider->exchange(input, output);
-    wow_user_registration_trace("UserRegisterWowHandlers", shared);
-    return shared;
+    /* XP USER16 uses WOW thunks. There is no PMODE32 gpsi to return. */
+    wow_user_registration_trace("UserRegisterWowHandlers", TRUE);
+    return 0;
 }

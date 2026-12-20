@@ -17,6 +17,15 @@ Keep the guest and C2 closure, behavior and existing regression scope.
 Measure physical lines and earned reductions separately. Report any
 shortfall explicitly. No change to the prior cleanup obligation.
 
+## Reconstruction from S12
+
+The owner stopped incremental removal at S11 P3. Start the
+[empty implementation sequence](../etc/operations/t510-reduction.md#first-principles-reconstruction-after-s11-p3)
+from actual consumers. The P3 implementation is reference material only
+for this experiment. The last accepted package remains in service until
+a replacement has met the same functional and delivery requirements.
+At 58379 physical lines the remaining reduction to 19999 is 38380.
+
 ## Original baseline and target
 
 [T501](../history/m0-t501-closure.md) reduced the physical total from

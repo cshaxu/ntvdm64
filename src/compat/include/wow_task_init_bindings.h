@@ -24,7 +24,6 @@ typedef struct wow_task_init_ops {
 } wow_task_init_ops;
 NTSTATUS WINAPI zzzInitTask(UINT, DWORD, DWORD, PUNICODE_STRING, PUNICODE_STRING, DWORD, DWORD, DWORD,
     DWORD, DWORD, DWORD, DWORD);
-void WINAPI SetAppStarting(wow_task_order_process *);
 void WINAPI zzzShowStartGlass(DWORD);
 
 #ifdef WOW_ORIGINAL_TASK_ORDER
@@ -34,32 +33,20 @@ typedef wow_task_order_entry TDB;
 #ifndef ARRAY_SIZE
 #define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
 #endif
-#define RIPMSG1(level, text, arg) ((void)0)
 #undef gpsi
-#define gppiStarting (ppi->shared->ppiStarting)
 /* XP usergdi.h moved the quota pool entry out of userk.h. Keep the
  * existing non-raising, process-heap binding for task initialization. */
 #define UserAllocPoolWithQuota(bytes, tag) HeapAlloc(GetProcessHeap(),0,bytes)
-#define W32PF_APPSTARTING 0x00000040
 #define W32PF_ALLOWFOREGROUNDACTIVATE 0x00000100
 #define W32PF_SHOWSTARTGLASSCALLED 0x00000400
 #define TIF_FIRSTIDLE WOW_TASK_TIF_FIRSTIDLE
-#define CW2_USEDEFAULT 0x8000
 #define VER31 0x030a
 #define HTW_IS16BIT 0x80000000u
 #define HTW_ISMEOW 0x40000000u
-#define W32PF_SETUPAPP 0x01000000u
-#define IMECOMPAT_NOFINALIZECOMPSTR 0x00400000u
-#define IMECOMPAT_HYDRACLIENT 0x00800000u
-#define ZwQueryDefaultLocale NtQueryDefaultLocale
 #define TAGMSG0(tag,text) ((void)0)
 #define TAGMSG1(tag,text,arg) ((void)0)
 #define SET_PUDF(flag) (PpiCurrent()->shared->allowForegroundActivate = TRUE)
 /* Native USER owns the queue queried by the original input-state wrapper. */
-/* This original USER kernel slice is Unicode even in the ANSI WOW client
- * build. Retain its TEXT literals without changing the original bodies. */
-#undef TEXT
-#define TEXT(value) L##value
 #ifndef STATUS_OBJECT_NAME_INVALID
 #define STATUS_OBJECT_NAME_INVALID ((NTSTATUS)0xC0000033)
 #endif

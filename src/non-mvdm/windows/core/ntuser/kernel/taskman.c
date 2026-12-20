@@ -147,32 +147,6 @@ VOID DestroyTask(
 
     if (ptdbToRemove != NULL) {
 
-        if (ptdbToRemove->TDB_Flags & TDBF_SETUP) {
-              /*
-               * This means that the WoW app was a setup app (checked in SetAppCompatFlags).
-               * If so, the shell needs to be notified so it can clean up potential problems
-               * caused by bad calls to DDE, etc.   FritzS
-               */
-            HWND shell = GetShellWindow();
-            if (shell) {
-                PostMessageW(shell, DTM_SETUPAPPRAN, 0, 0);
-            }
-        }
-        /*
-         * Remove the WOW per thread info
-         */
-        if (ptdbToRemove->pwti) {
-            PWOWTHREADINFO *ppwti = &gpwtiFirst;
-            while (*ppwti != ptdbToRemove->pwti && (*ppwti)->pwtiNext != NULL) {
-                ppwti = &((*ppwti)->pwtiNext);
-            }
-            if (*ppwti == ptdbToRemove->pwti) {
-                 *ppwti = ptdbToRemove->pwti->pwtiNext;
-            }
-            CLOSE_PSEUDO_EVENT(&ptdbToRemove->pwti->pIdleEvent);
-            UserFreePool(ptdbToRemove->pwti);
-        }
-
         (ppi->shared)->nEvents -= ptdbToRemove->nEvents;
 
         /*

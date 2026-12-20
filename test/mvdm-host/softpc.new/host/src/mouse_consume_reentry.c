@@ -11,7 +11,7 @@ typedef struct { MOUSE_VECTOR position; unsigned short button_status; } MOUSE_CU
 static struct { unsigned button_l,button_r; } os_pointer_data;
 static int bSuspendMouseInterrupts,bMseEoiPending,bPointerInSamePlace=1;
 static unsigned MseIntLazyCount;
-static int locked,queued,route,consumed,published,scheduled;
+static int locked,queued,route,consumed,assembled,scheduled;
 static void check(int ok){if(!ok){puts("FAIL mouse consume lifecycle");exit(1);}}
 static void host_ica_lock(void){check(!locked);locked=1;}
 static void host_ica_unlock(void){check(locked);locked=0;}
@@ -22,8 +22,7 @@ static int mvdm_softpc_mouse_apply(MOUSE_CURSOR_STATUS*c,MOUSE_VECTOR*v){
 }
 static void GetNextMouseEvent(void){consume();}
 static void ScaleToWindowedVirtualCoordinates(short*x,short*y,MOUSE_VECTOR*v){(void)x;(void)y;(void)v;}
-static int mvdm_softpc_wow_page_domain_publish_cursor(long x,long y){(void)x;(void)y;++published;return 0;}
-static void AssembleCallMask(MOUSE_CALL_MASK*m){*m=4;}
+static void AssembleCallMask(MOUSE_CALL_MASK*m){++assembled;*m=4;}
 static int MoreMouseEvents(void){return queued!=0;}
 static void host_DelayHwInterrupt(int line,int count,unsigned delay){check(locked&&line==9&&count==1&&delay==10000);++scheduled;}
 static void HostIdleNoActivity(void){}
@@ -32,18 +31,18 @@ void verify_mouse_consume(void){
  int r;
  for(r=0;r!=2;++r){
   MOUSE_CURSOR_STATUS cursor={{12,34},0};MOUSE_VECTOR delta={0,0};MOUSE_CALL_MASK mask=31;
-  route=r;queued=1;consumed=published=scheduled=0;MseIntLazyCount=0;bMseEoiPending=0;
+  route=r;queued=1;consumed=assembled=scheduled=0;MseIntLazyCount=0;bMseEoiPending=0;
   os_pointer_data.button_l=1;os_pointer_data.button_r=1;
   SuspendMouseInterrupts();
   /* IRQ already accepted before Suspend; repeated service must not consume. */
   host_os_mouse_pointer(&cursor,&mask,&delta);
   host_os_mouse_pointer(&cursor,&mask,&delta);
-  check(!locked&&bSuspendMouseInterrupts&&queued==1&&!consumed&&!published);
+  check(!locked&&bSuspendMouseInterrupts&&queued==1&&!consumed&&!assembled);
   check(cursor.button_status==3&&mask==0&&cursor.position.x==12&&cursor.position.y==34&&!delta.x&&!delta.y);
   ResumeMouseInterrupts();
   check(!locked&&!bSuspendMouseInterrupts&&scheduled==1&&bMseEoiPending&&queued==1);
   host_os_mouse_pointer(&cursor,&mask,&delta);
-  check(!queued&&consumed==1&&published==1&&mask==4&&cursor.button_status==2&&!locked);
+  check(!queued&&consumed==1&&assembled==1&&mask==4&&cursor.button_status==2&&!locked);
   /* Existing pending IRQ must not be scheduled a second time. */
   queued=1;SuspendMouseInterrupts();ResumeMouseInterrupts();check(scheduled==1);
   queued=0;bMseEoiPending=0;SuspendMouseInterrupts();ResumeMouseInterrupts();check(scheduled==1);

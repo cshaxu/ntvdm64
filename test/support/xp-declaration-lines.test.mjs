@@ -11,8 +11,6 @@ const samples = [
     ['src/non-mvdm/windows/core/ntuser/kernel/server.c',
         644, 648, '245b298ddf3c7339a3e31ec49c0e6c012e465246c783bad8984d058d23bd186d', 'CONST WORD gawDefWindowSpecMsgs[] = {'],
     ['src/non-mvdm/windows/core/ntuser/kernel/queue.c',
-        1047, 1056, '8cf5f18720e453a7ddb66a966aef89d73908daddd19121c3927e06f3a61aa2d1', 'VOID SetAppStarting('],
-    ['src/non-mvdm/windows/core/ntuser/kernel/queue.c',
         1105, 1113, '2be670b0254c685fec021cf11372b156ce7498a0727c3fb6823b003efda33017', 'NTSTATUS zzzInitTask('],
 ];
 

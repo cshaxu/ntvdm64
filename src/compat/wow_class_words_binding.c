@@ -61,7 +61,6 @@ BOOLEAN NTAPI RtlEqualUnicodeString(const UNICODE_STRING *,
  * graph, USER server or task policy is introduced. */
 struct wow_class_words_binding {
     wow_class_lookup_entry entry; /* Must remain first. */
-    struct tagCLS *client_identity; /* Immutable atom-only original dialog input. */
     /* Storage lifetime: registration plus borrowers (including window aliases).
      * Not original CLS.cWndReferenceCount; cleanup must not infer live windows
      * or task ownership from this number. */
@@ -84,14 +83,12 @@ static wow_class_words_binding *prepare(const UNICODE_STRING *name,
         SetLastError(ERROR_INVALID_PARAMETER); return NULL;
     }
     binding = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
-        sizeof(*binding) + wow_class_client_provider_current()->identity_bytes + name->Length);
+        sizeof(*binding) + name->Length);
     if (!binding) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return NULL; }
-    binding->client_identity = (struct tagCLS *)(binding + 1);
     binding->references = 1;
     binding->entry.adwWOW[0] = words[0];
     binding->entry.adwWOW[1] = words[1];
-    binding->name.Buffer = (WCHAR *)((BYTE *)binding->client_identity +
-        wow_class_client_provider_current()->identity_bytes);
+    binding->name.Buffer = (WCHAR *)(binding + 1);
     binding->name.Length = binding->name.MaximumLength = name->Length;
     CopyMemory(binding->name.Buffer, name->Buffer, name->Length);
     return binding;
@@ -101,7 +98,6 @@ static void publish(wow_class_lookup_entry **list,
     wow_class_words_binding *binding, ATOM atom, HANDLE module)
 {
     binding->entry.atomClassName = atom;
-    wow_class_client_provider_current()->initialize_identity(binding->client_identity, atom);
     binding->entry.hModule = module;
     /* Original class.c registration's head insertion; list selection belongs
      * to the registration owner, not the mutable CS_GLOBALCLASS style. */
@@ -128,11 +124,6 @@ DWORD *WINAPI wow_class_words_value(wow_class_words_binding *binding)
 wow_class_lookup_entry *WINAPI wow_class_words_entry(wow_class_words_binding *binding)
 {
     return binding ? &binding->entry : NULL;
-}
-
-struct tagCLS *WINAPI wow_class_words_client_identity(wow_class_words_binding *binding)
-{
-    return binding ? binding->client_identity : NULL;
 }
 
 BOOL WINAPI wow_class_words_publish_guest(wow_class_lookup_entry *entry,

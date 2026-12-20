@@ -5,7 +5,6 @@ struct tagWND;
 struct _WW;
 struct mvdm_softpc_wow_window_words_view;
 
-struct tagCLS;
 typedef struct wow_window_layout {
     SIZE_T state_bytes, words_bytes;
     DWORD ansi_creation_flag, ansi_creator_style;
@@ -37,7 +36,6 @@ typedef struct wow_window_access_provider {
         struct mvdm_softpc_wow_window_words_view *);
     VOID (WINAPI *initialize_state)(struct tagWND *,
         const wow_window_state_initialization *);
-    VOID (WINAPI *bind_class)(struct tagWND *, struct tagCLS *);
     VOID (WINAPI *refresh_state)(struct tagWND *, struct _WW *,
         const WINDOWINFO *, DWORD, DWORD);
     WORD (WINAPI *state_fnid)(struct tagWND *);

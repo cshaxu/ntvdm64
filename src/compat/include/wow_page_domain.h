@@ -13,10 +13,6 @@ typedef struct mvdm_softpc_wow_window_words_view {
 
 int __cdecl mvdm_softpc_wow_page_domain_active(void);
 
-/* W32Init stores this guest-linear SHAREDINFO address in WOW32 gpsi via
- * UserRegisterWowHandlers. The native client uses wow_user_gpsi. */
-unsigned long __cdecl mvdm_softpc_wow_page_domain_guest_shared_info(void);
-
 /* Original task initialization publishes the expected Windows version in the
  * current guest TEB before USER16 can take a version-sensitive branch. */
 int __cdecl mvdm_softpc_wow_page_domain_set_expected_windows_version(
@@ -33,16 +29,6 @@ int __cdecl mvdm_debug_task_register(unsigned long thread_id);
 int __cdecl mvdm_debug_task_exchange(unsigned long previous, unsigned long next);
 void __cdecl mvdm_debug_task_retire(unsigned long thread_id, int rollback);
 
-/* Original USER's SetSysColor updates SERVERINFO.argbSystem after its public
- * SetSysColors call succeeds. This worker-local carrier only publishes that
- * accepted fixed-width value; it owns neither a host brush nor colour policy. */
-int __cdecl mvdm_softpc_wow_page_domain_publish_system_color(
-    unsigned long index, unsigned long rgb);
-/* Original USER16 per-worker call-server flag, initially zero. */
-unsigned long __cdecl mvdm_softpc_wow_page_domain_guest_csr_flag(void);
-/* The worker's source-shaped desktop root is published as one client/server
- * relation before USER16 can observe SHAREDINFO.  It contains no host pointer
- * and does not own ordinary native window creation. */
 int __cdecl mvdm_softpc_wow_page_domain_client_desktop_ready(void);
 
 
@@ -132,15 +118,6 @@ int __cdecl mvdm_softpc_wow_page_domain_collect_observed_classes(void);
 int __cdecl mvdm_softpc_wow_page_domain_copy_window_view(
     unsigned long capacity, mvdm_softpc_wow_window_observation *rows,
     unsigned long *count);
-/* Menu attachment refresh consumes only these committed numeric fields.
- * Same current-generation, sizing/order/LastError rules as the full view;
- * no class/relationship parsing, native sampling or new retained state. */
-typedef struct mvdm_softpc_wow_window_menu_observation {
-    unsigned long window, style, process_id;
-} mvdm_softpc_wow_window_menu_observation;
-int __cdecl mvdm_softpc_wow_page_domain_copy_window_menu_view(
-    unsigned long capacity, mvdm_softpc_wow_window_menu_observation *rows,
-    unsigned long *count);
 /* Update existing generations only. Rows are ordered by increasing handle
  * slot; duplicate slots are rejected. The execution owner excludes readers
  * throughout validation and commit. No native sampling, relationship update,
@@ -195,37 +172,5 @@ int __cdecl mvdm_softpc_wow_page_domain_retire_class(unsigned long server);
  * collector. Published WND associations still reject release; retired
  * borrowers keep the bytes until their final release. No new WND may use it. */
 int __cdecl mvdm_softpc_wow_page_domain_release_class(unsigned long server);
-
-/* Copied query fields consumed by USER16's unchanged local menu walkers.
- * This is not a native MENU/ITEM layout. Submenu values are full identities,
- * resolved to already published guest objects here; never host pointers.
- * The USER owner serializes graph updates with CCPU entry and must complete
- * every affected node/attachment/retirement before resuming guest execution.
- * Native menu policy, graph discovery and task cleanup remain with that owner. */
-typedef struct mvdm_softpc_wow_menu_query_item {
-    unsigned long type, state, id, submenu;
-} mvdm_softpc_wow_menu_query_item;
-typedef struct mvdm_softpc_wow_menu_observation {
-    unsigned long menu, task, first_item, item_count;
-    unsigned long local_state; /* Required local state, independent of creator ownership. */
-} mvdm_softpc_wow_menu_observation;
-/* Complete child-before-parent trees, copied in one non-reentrant commit. */
-int __cdecl mvdm_softpc_wow_page_domain_publish_menus(unsigned long count,
-    const mvdm_softpc_wow_menu_observation *menus, unsigned long item_count,
-    const mvdm_softpc_wow_menu_query_item *items);
-
-/* Caller selects native-dead or quiesced views. Optional external observations
- * may remain on BUSY/ENOMEM; required views report failure. Every retired flag
- * reports committed identity withdrawal, including a completed prefix on
- * failure. No native/guest callout may occur during this synchronous batch. */
-typedef struct mvdm_softpc_wow_menu_retirement {
-    unsigned long menu;
-    int optional, retired;
-} mvdm_softpc_wow_menu_retirement;
-int __cdecl mvdm_softpc_wow_page_domain_retire_menus(unsigned long count,
-    mvdm_softpc_wow_menu_retirement *requests);
-
-int __cdecl mvdm_softpc_wow_page_domain_window_menu(unsigned long window,
-    unsigned long menu);
 
 #endif

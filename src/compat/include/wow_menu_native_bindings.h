@@ -23,9 +23,7 @@ BOOL WINAPI wow_menu_native_SetMenu(HWND, HMENU);
 BOOL WINAPI wow_menu_native_DrawMenuBar(HWND);
 BOOL WINAPI wow_menu_native_TrackPopupMenu(HMENU, UINT, int, int, int, HWND, const RECT *);
 BOOL WINAPI wow_menu_native_TrackPopupMenuEx(HMENU, UINT, int, int, HWND, LPTPMPARAMS);
-BOOL WINAPI wow_menu_native_refresh_window(HWND);
-BOOL WINAPI wow_menu_native_refresh_menu(HMENU);
-BOOL WINAPI wow_menu_native_refresh_message(UINT, WPARAM, LPARAM);
+BOOL WINAPI wow_menu_native_retire_destroyed(void);
 
 /* Selected only at original WOW/menu-client compile boundaries. The owned
  * implementation includes this header without redirects and calls USER32. */

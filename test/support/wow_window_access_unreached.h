@@ -17,8 +17,6 @@ static VOID WINAPI unexpected_capture_words(const struct _WW * a0, struct mvdm_s
 
 static VOID WINAPI unexpected_initialize_state(struct tagWND * a0, const wow_window_state_initialization * a1)
 {(void)a0; (void)a1; ++failures;}
-static VOID WINAPI unexpected_bind_class(struct tagWND *w, struct tagCLS *c)
-{ (void)w; (void)c; ++failures; }
 static VOID WINAPI unexpected_refresh_state(struct tagWND *w, struct _WW *ww, const WINDOWINFO *i, DWORD id, DWORD module)
 { (void)w; (void)ww; (void)i; (void)id; (void)module; ++failures; }
 
@@ -31,6 +29,6 @@ static WORD WINAPI unexpected_mark_destroyed(struct tagWND * a0)
 static const wow_window_access_provider access_provider = {
     xxxSetWindowLong, _GetWindowLong, _SetWindowLong, unexpected_menu,
     fixture_window_handle, FNID_DEFWINDOWPROC, unexpected_restore_words,
-    unexpected_layout, unexpected_capture_words, unexpected_initialize_state, unexpected_bind_class, unexpected_refresh_state, unexpected_state_fnid, unexpected_mark_destroyed
+    unexpected_layout, unexpected_capture_words, unexpected_initialize_state, unexpected_refresh_state, unexpected_state_fnid, unexpected_mark_destroyed
 };
 #endif

@@ -56,7 +56,6 @@ static void list_remove(LIST_ENTRY *entry)
 }
 
 typedef struct wow_user_task_lifecycle_thread {
-    struct wow_user_task_lifecycle_thread *next;
     wow_user_task_lifecycle *owner;
     wow_task_order_thread thread;
     wow_task_order_queue client_queue;
@@ -199,14 +198,7 @@ static void WINAPI wake_input_idle(wow_task_order_thread *thread)
 {
     if (!thread || !thread->ptdb)
         lifecycle_failure("wake-input-idle", ERROR_INVALID_STATE);
-    /* input.c::WakeInputIdle: the selected taskman shared-WOW caller clears
-     * FIRSTIDLE even when no WaitForInputIdle record exists (WOWEXEC). The
-     * absence of a waiter is normal, not a reason to terminate the thread.
-     * A present record retains this binding's existing native-event owner. */
     thread->TIF_flags &= ~WOW_TASK_TIF_FIRSTIDLE;
-    if (thread->ptdb->pwti && (!thread->ptdb->pwti->pIdleEvent ||
-            !SetEvent(thread->ptdb->pwti->pIdleEvent)))
-        lifecycle_failure("wake-input-idle", ERROR_INVALID_STATE);
 }
 
 static void WINAPI receive(wow_task_order_thread *thread)
@@ -274,12 +266,15 @@ static NTSTATUS WINAPI wait_for_task_or_message(wow_task_order_thread *thread,
 static wow_task_order_thread *WINAPI find_thread(wow_task_order_thread *thread,
     DWORD id)
 {
-    wow_user_task_lifecycle_thread *task;
+    LIST_ENTRY *head, *node;
     wow_user_task_lifecycle *owner;
     if (!thread || !(owner = ((wow_user_task_lifecycle_thread *)
             thread->host_context)->owner)) return NULL;
-    for (task = owner->threads; task; task = task->next) {
-        if (task->thread.native_thread_id == id) return &task->thread;
+    head = &owner->desktop.PtiList;
+    for (node = head->Blink; node != head; node = node->Blink) {
+        wow_task_order_thread *candidate = CONTAINING_RECORD(node,
+            wow_task_order_thread, PtiLink);
+        if (candidate->native_thread_id == id) return candidate;
     }
     return NULL;
 }
@@ -404,7 +399,6 @@ BOOL WINAPI wow_user_task_lifecycle_initialize(wow_user_task_lifecycle *owner,
     owner->process.objects = owner->objects;
     list_initialize(&owner->desktop.PtiList);
     wow_input_group_initialize(&owner->input, &owner->desktop);
-    owner->desktop.pDeskInfo = &owner->cleanup_desktop;
     /* Original task cleanup replaces a departed task's client WOW procedure
      * with USER's client DefWindowProc.  Public USER32 is the native owner of
      * that exact fallback procedure in this standalone boundary. */
@@ -528,10 +522,7 @@ BOOL WINAPI wow_user_task_lifecycle_init(wow_user_task_lifecycle *owner,
     task->classes.callback = owner->callbacks.callback;
     task->classes.procedure_module = owner->callbacks.procedure_module;
     task->classes.thread = &task->thread;
-    task->classes.resolve_callproc = NULL;
     list_insert_tail(&owner->desktop.PtiList, &task->thread.PtiLink);
-    task->next = owner->threads;
-    owner->threads = task;
     if (!wow_user_runtime_set_context(binding, &task->thread, &task->classes)) goto done;
     /* Native WND/CLS slots may contain a real native subclass, not our fixed
      * gateway. Observe terminal return independently before admitting any
@@ -580,12 +571,9 @@ done:
     for (i = 0; i < 2; ++i)
         if (wide[i]) HeapFree(GetProcessHeap(), 0, wide[i]);
     if (task) {
-        wow_user_task_lifecycle_thread **link = &owner->threads;
         if (task->idle_observer) UnhookWindowsHookEx(task->idle_observer);
         if (task->creation_hook) UnhookWindowsHookEx(task->creation_hook);
         if (task->terminal_observer) UnhookWindowsHookEx(task->terminal_observer);
-        while (*link && *link != task) link = &(*link)->next;
-        if (*link) *link = task->next;
         if (task->thread.PtiLink.Flink) list_remove(&task->thread.PtiLink);
         if (binding->thread == &task->thread)
             (void)wow_user_runtime_set_context(binding, NULL, NULL);
@@ -1021,17 +1009,6 @@ void WINAPI wow_user_native_call_result(wow_user_native_call *call,
 {
     call->returned_count = wow_user_message_return_roots(message, wp, lp,
         result, call->returned_payload);
-    /* wmsg16.c returns a previous menu, or NEXTMENU's output pair. Copy
-     * identities now, not native structure pointers across task handoff. */
-    if (message == WM_MDISETMENU) call->returned_menu = (HMENU)result;
-    else if (message == WM_NEXTMENU && lp)
-        call->returned_menu = ((const MDINEXTMENU *)lp)->hmenuNext;
-    else if (message == WM_DRAWITEM && lp && ((const DRAWITEMSTRUCT *)lp)->CtlType == ODT_MENU)
-        call->returned_menu = (HMENU)((const DRAWITEMSTRUCT *)lp)->hwndItem;
-    else if (message == WM_DELETEITEM && lp && ((const DELETEITEMSTRUCT *)lp)->CtlType == ODT_MENU)
-        call->returned_menu = (HMENU)((const DELETEITEMSTRUCT *)lp)->hwndItem;
-    else if (message == WM_COMPAREITEM && lp && ((const COMPAREITEMSTRUCT *)lp)->CtlType == ODT_MENU)
-        call->returned_menu = (HMENU)((const COMPAREITEMSTRUCT *)lp)->hwndItem;
 }
 
 static BOOL publish_call_windows(const wow_user_native_call *call)
@@ -1042,9 +1019,7 @@ static BOOL publish_call_windows(const wow_user_native_call *call)
     CopyMemory(roots, call->returned_payload, count * sizeof(*roots));
     roots[count++] = call->returned_window;
     roots[count++] = call->target_window;
-    return wow_user_window_refresh_payload(NULL, roots, count) &&
-        (!call->returned_menu || !IsMenu(call->returned_menu) ||
-            wow_menu_native_refresh_menu(call->returned_menu));
+    return wow_user_window_refresh_payload(NULL, roots, count);
 }
 
 /* Native identity retirement is independent of menu content publication. */
@@ -1294,7 +1269,7 @@ type WINAPI wow_native_##name params \
     __finally { \
         error = GetLastError(); \
         restored = wow_user_native_call_end_no_publication(&call); \
-        if (restored && result && !wow_menu_native_refresh_menu(NULL)) \
+        if (restored && result && !wow_menu_native_retire_destroyed()) \
             wow_user_native_call_failed("retire-destroyed-window-menus", GetLastError()); \
         if (restored) SetLastError(error); \
     } \
@@ -1532,8 +1507,8 @@ WOW_NATIVE_CALL_TARGET(LRESULT, DispatchMessageA, (const MSG *message), (message
 static BOOL retire_task(wow_user_task_lifecycle *owner, DWORD task_id,
     HANDLE instance)
 {
-    wow_user_task_lifecycle_thread **link;
-    wow_user_task_lifecycle_thread *task;
+    LIST_ENTRY *head, *node;
+    wow_user_task_lifecycle_thread *task = NULL;
     wow_user_runtime_thread *binding = wow_user_runtime_current();
     BOOL result = FALSE;
     ULONG index;
@@ -1541,8 +1516,14 @@ static BOOL retire_task(wow_user_task_lifecycle *owner, DWORD task_id,
             !wow_user_runtime_enter(binding)) {
         SetLastError(ERROR_INVALID_STATE); return FALSE;
     }
-    for (link = &owner->threads; (task = *link) != NULL; link = &task->next) {
-        if (task->thread.ptdb && task->thread.ptdb->hTaskWow == task_id) break;
+    head = &owner->desktop.PtiList;
+    for (node = head->Blink; node != head; node = node->Blink) {
+        wow_task_order_thread *candidate = CONTAINING_RECORD(node,
+            wow_task_order_thread, PtiLink);
+        if (candidate->ptdb && candidate->ptdb->hTaskWow == task_id) {
+            task = candidate->host_context;
+            break;
+        }
     }
     if (!task) {
         (void)wow_user_runtime_leave(binding);
@@ -1588,7 +1569,6 @@ static BOOL retire_task(wow_user_task_lifecycle *owner, DWORD task_id,
          * immediately before removing the original task under this lock. */
         task->thread.execution = NULL;
         wow_input_group_retire(&owner->input, &task->thread);
-        *link = task->next;
         task_provider->destroy(&owner->process, &task->thread);
         if (binding->thread == &task->thread)
             (void)wow_user_runtime_set_context(binding, NULL, NULL);
@@ -1764,15 +1744,17 @@ BOOL WINAPI wow_user_task_lifecycle_unbind(wow_user_runtime_thread *binding)
 BOOL WINAPI wow_user_task_lifecycle_dispose(wow_user_task_lifecycle *owner)
 {
     wow_class_lookup_entry *entry;
+    ULONG i;
     if (!owner || !owner->initialized || !owner->runtime ||
             owner->runtime->lifecycle != owner) {
         SetLastError(ERROR_INVALID_STATE); return FALSE;
     }
-    if (owner->threads || owner->runtime->owner_thread_id || owner->input.links) {
+    if (owner->desktop.PtiList.Flink != &owner->desktop.PtiList ||
+            owner->runtime->owner_thread_id || owner->input.links) {
         SetLastError(ERROR_BUSY); return FALSE;
     }
     /* Refuse application classes/live control associations before releasing
-     * any borrowed menu or class storage. A rejected last-owner detach must
+     * class storage. A rejected last-owner detach must
      * retain the standard classes needed by a subsequent cleanup retry. */
     if (owner->classes.pclsPrivateList || owner->classes.system_classes) {
         SetLastError(ERROR_BUSY); return FALSE;
@@ -1786,7 +1768,11 @@ BOOL WINAPI wow_user_task_lifecycle_dispose(wow_user_task_lifecycle *owner)
     /* Original DestroyProcessInfo runs after thread/object cleanup. This
      * owner releases only its finite carrier, never live USER objects or a
      * class registration. Their original cleanup remains the prerequisite. */
-    if (!wow_menu_client_forget_borrowed(&owner->process)) return FALSE;
+    for (i = 0; i <= owner->objects->last_handle; ++i) {
+        if (owner->objects->entries[i].bType != wow_cleanup_provider_current()->free_type) {
+            SetLastError(ERROR_BUSY); return FALSE;
+        }
+    }
     if (!wow_class_words_forget_native(&owner->classes)) return FALSE;
     if (owner->classes.pclsPrivateList || owner->classes.pclsPublicList ||
             owner->classes.system_classes) {

@@ -1,7 +1,7 @@
 if(NOT NTVDM_ARCH STREQUAL "x86")
   return()
 endif()
-ntvdm_function_body(copy "${NTVDM_REPO}/src/compat/mvdm_softpc_wow_page_domain.c" copy_current_window_view)
+ntvdm_function_body(copy "${NTVDM_REPO}/src/compat/mvdm_softpc_wow_page_domain.c" mvdm_softpc_wow_page_domain_copy_window_view)
 set(bodies "${copy}
 ")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/class_copy_body.h" CONTENT "${bodies}" @ONLY)

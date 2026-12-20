@@ -4,7 +4,6 @@
 #include "wow_window_creation_binding.h"
 #include "compat/include/wow_page_domain.h"
 #include "wow_user_native_call.h"
-#include <stdio.h>
 
 WORD WINAPI wow_class_client_procedure_module(DWORD procedure, BOOL guest)
 {
@@ -40,10 +39,7 @@ const wow_class_client_provider *WINAPI wow_class_client_provider_current(void)
     if (!class_client_provider) RaiseFailFastException(NULL, NULL, 0);
     return class_client_provider;
 }
-extern unsigned short __cdecl getCS(void);
-extern unsigned short __cdecl getIP(void);
 static __declspec(thread) wow_class_client_context *current;
-static __declspec(thread) BOOL current_guest_registration;
 
 wow_class_client_context *WINAPI wow_class_client_current(void) { return current; }
 
@@ -56,31 +52,19 @@ static BOOL valid(wow_class_client_context *context)
     return FALSE;
 }
 
-static ATOM register_class(wow_class_client_context *context,
-    WNDCLASSA *wc, DWORD *words, BOOL guest)
-{
-    wow_class_client_context *previous;
-    BOOL previous_guest;
-    ATOM result;
-    if (!valid(context) || !wc || !words) return 0;
-    previous = current; current = context;
-    previous_guest = current_guest_registration;
-    current_guest_registration = guest;
-    __try { result = wow_class_client_provider_current()->register_class(wc, words); }
-    __finally {
-        current_guest_registration = previous_guest;
-        current = previous;
-    }
-    return result;
-}
-
 ATOM WINAPI wow_class_client_register_guest(wow_class_client_context *context,
     WNDCLASSA *wc, DWORD *words)
 {
+    wow_class_client_context *previous = current;
+    ATOM result;
     if (!wc || !WOW_WINDOW_IS_GUEST_PROC((DWORD)wc->lpfnWndProc)) {
         SetLastError(ERROR_INVALID_PARAMETER); return 0;
     }
-    return register_class(context, wc, words, TRUE);
+    if (!valid(context) || !words) return 0;
+    current = context;
+    __try { result = wow_class_client_provider_current()->register_class(wc, words); }
+    __finally { current = previous; }
+    return result;
 }
 
 BOOL WINAPI wow_class_client_unregister(wow_class_client_context *context,
@@ -177,56 +161,7 @@ typedef struct class_publication {
     PUNICODE_STRING name;
     PCLSMENUNAME menu;
     wow_class_lookup_entry *entry;
-    wow_class_callproc native_callproc;
-    BOOL normalization_failed;
 } class_publication;
-
-/* A default-off witness for the original WU32RegisterClass hand-off.  It
- * records the already-encoded procedure and the exact value passed
- * to the native class publication; it is not part of class selection or
- * lifetime. */
-static void trace_publication(LPCSTR name, DWORD procedure, DWORD tagged,
-    HINSTANCE instance)
-{
-    char path[MAX_PATH], line[256];
-    HANDLE file;
-    DWORD written, path_length;
-    int bytes;
-
-    path_length = GetEnvironmentVariableA("MVDM_WOW_CLASS_PUBLICATION_TRACE_PATH",
-        path, sizeof(path));
-    if (path_length == 0 || path_length >= sizeof(path)) return;
-    file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
-        FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return;
-    bytes = sprintf_s(line, sizeof(line),
-        "%lu ClassPublication name=%.128s procedure=%08lX tagged=%08lX instance=%p cpu=%04X:%04X\\r\\n",
-        (unsigned long)GetCurrentProcessId(), name ? name : "<null>",
-        (unsigned long)procedure, (unsigned long)tagged,
-        instance,
-        (unsigned)getCS(), (unsigned)getIP());
-    if (bytes > 0) (void)WriteFile(file, line, (DWORD)bytes, &written, NULL);
-    CloseHandle(file);
-}
-
-static wow_class_callproc *WINAPI resolve_callproc(wow_class_register_context *context,
-    HANDLE handle)
-{
-    class_publication *publication = context->binding;
-    DWORD procedure;
-    /* Original WU32RegisterClass encoded a known guest target. Its FFFF
-     * selector pattern is not permission to validate it as a native token. */
-    if (current_guest_registration) return NULL;
-    if (publication->client->resolve_callproc)
-        return publication->client->resolve_callproc(handle);
-    if (!wow_native_class_resolve_procedure((DWORD)handle, &procedure)) {
-        publication->normalization_failed = TRUE;
-        return NULL;
-    }
-    if (procedure == (DWORD)handle) return NULL;
-    publication->native_callproc.pfnClientPrevious = procedure;
-    return &publication->native_callproc;
-}
 
 static wow_class_lookup_entry *WINAPI publish_native(wow_class_register_context *context,
     WNDCLASSEXA *wc, WORD fnid, DWORD flags)
@@ -238,19 +173,12 @@ static wow_class_lookup_entry *WINAPI publish_native(wow_class_register_context 
     DWORD initial[2] = {0,0};
     ATOM atom;
     wow_class_lookup_entry *entry;
-    /* Preserve wuclass.c's exact 16-bit procedure encoding.  The original
-     * USER client dispatches WNDPROC_WOW through pfnWowWndProcEx; without the
-     * tag a valid guest far address is mistaken for a native host function. */
-    /* WU32RegisterClass has already encoded both the WOW tag and the
-     * virtual high selector bit. Encoding again corrupts low selectors. */
-    if (publication->normalization_failed) return NULL;
+    /* WU32RegisterClass already tagged this guest address. Even a high
+     * selector of FFFF here is not a native CallProc token. */
     target.procedure = (DWORD)wc->lpfnWndProc;
-    target.wow_encoded = current_guest_registration;
-    trace_publication(wc->lpszClassName, (DWORD)wc->lpfnWndProc,
-        target.procedure, wc->hInstance);
+    target.wow_encoded = TRUE;
     target.callback = publication->client->callback;
     native_class.lpfnWndProc = wow_window_class_creation_proc;
-    if (!native_class.lpfnWndProc) return NULL;
     /* Native USER cannot load resources from a packed WOW module. Original
      * client names remain owned by the class; creation must load through
      * the recovered resource client, not native automatic menu loading. */
@@ -329,7 +257,7 @@ ATOM WINAPI wow_class_client_publish(WNDCLASSEXA *wc, PUNICODE_STRING name,
     }
     publication.client=current; publication.name=version_name; publication.menu=menu;
     context.thread=current->thread; context.register_class=publish_native;
-    context.resolve_callproc=resolve_callproc; context.binding=&publication;
+    context.binding=&publication;
     atom = wow_class_client_provider_current()->register_class_ex(wc,menu,fnid,flags,words,&context);
     if (atom && !publish_completed_class(&publication, wc)) return 0;
     return atom;

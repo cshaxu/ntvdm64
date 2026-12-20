@@ -13,13 +13,8 @@ typedef struct wow_class_client_context {
     DWORD (WINAPI *get_version)(HANDLE);
     wow_window_callback callback;
     wow_task_order_thread *thread;
-    /* Optional scoped provider override. NULL uses the native class owner. */
-    wow_class_callproc *(WINAPI *resolve_callproc)(HANDLE);
     WORD (WINAPI *procedure_module)(DWORD);
 } wow_class_client_context;
-/* Original-layout storage uses the existing registration allocation and
- * borrow lifetime. No private CLS layout or menu descriptor enters B. */
-VOID WINAPI wow_original_class_initialize_identity(struct tagCLS *, ATOM);
 BOOL WINAPI wow_original_class_unregister_committed(LPCWSTR, HANDLE,
     PCLSMENUNAME, wow_class_remove_context *);
 /* WALIAS class order. The assembly supplies the XP FNID values. */
@@ -38,9 +33,7 @@ typedef struct wow_class_client_provider {
     wow_class_lookup_entry **(WINAPI *get_class_ptr)(ATOM, wow_class_lookup_context *, HANDLE);
     wow_class_lookup_entry **(WINAPI *inner_get_class_ptr)(ATOM, wow_class_lookup_entry **, HANDLE);
     BOOL (WINAPI *unregister_class_internal)(LPCWSTR, HANDLE, PCLSMENUNAME, wow_class_remove_context *);
-    SIZE_T identity_bytes;
     WORD fnids[WOW_WC_COUNT];
-    VOID (WINAPI *initialize_identity)(struct tagCLS *, ATOM);
 } wow_class_client_provider;
 BOOL WINAPI wow_class_client_bind(const wow_class_client_provider *);
 const wow_class_client_provider *WINAPI wow_class_client_provider_current(void);

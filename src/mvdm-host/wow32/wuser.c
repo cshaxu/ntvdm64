@@ -16,8 +16,6 @@
 
 #include "precomp.h"
 #pragma hdrstop
-#include "compat/include/wow_page_domain.h"
-#line 19
 
 
 MODNAME(wuser.c);
@@ -2046,15 +2044,6 @@ ULONG FASTCALL WU32SetSysColors(PVDMFRAME pFrame)
 #endif
 
     }
-    else {
-        INT index;
-
-        for (index = 0; index < INT32(parg16->f1); ++index) {
-            (void)mvdm_softpc_wow_page_domain_publish_system_color(
-                (unsigned long)p2[index], (unsigned long)p3[index]);
-        }
-    }
-#line 2047
 
     FREEDWORDARRAY16(p3);
     STACKORHEAPFREE(p2, BufElements);

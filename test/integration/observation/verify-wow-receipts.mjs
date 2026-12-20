@@ -1,20 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, hashFile, repo } from '../../support/fixture-process.mjs';
+import { fixtureOptions, repo } from '../../support/fixture-process.mjs';
+import { verifyUserProfile } from './verify-wow32-client-view-gap.mjs';
 
 const { Suite, GuestUser, RepositoryRoot = repo, Snapshot } = fixtureOptions(['Suite'], ['GuestUser', 'RepositoryRoot', 'Snapshot']);
 if (Suite === 'user-profile') {
-    const profile = JSON.parse(fs.readFileSync(path.join(RepositoryRoot, 'docs/etc/evidence/t485-s1/n023-user-guest-exports.json'), 'utf8'));
-    assert.equal(hashFile(GuestUser), profile.sha256.toUpperCase(), 'Unexpected XP USER.EXE identity');
-    const bytes = fs.readFileSync(GuestUser);
-    assert(profile.exports.length, 'Empty XP USER export profile');
-    for (const field of profile.exports) {
-        const { fileOffset, hex } = field;
-        assert(Number.isInteger(fileOffset) && fileOffset >= 0 && /^(?:[\da-f]{2})+$/i.test(hex), 'Invalid profile field: ' + field.name);
-        assert.equal(bytes.subarray(fileOffset, fileOffset + hex.length / 2).toString('hex').toLowerCase(),
-            hex.toLowerCase(), 'XP USER export differs: ' + field.name);
-    }
+    const profile = verifyUserProfile(RepositoryRoot, GuestUser);
     console.log(JSON.stringify({ result: 'XP_USER_EXPORT_PROFILE_OK', guestHash: profile.sha256, exports: profile.exports.length }));
 } else {
     assert.equal(Suite, 'write-frontier', 'Unknown WOW receipt suite');

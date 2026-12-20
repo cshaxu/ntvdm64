@@ -49,9 +49,7 @@ static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
         (struct tagWND *)edit_payload);
     CHECK(((PWND)edit_payload)->dwUserData == 0x45444954);
     CHECK(((PWND)edit_payload)->head.h == window);
-    CHECK(((PWND)edit_payload)->pcls != NULL);
-    if (((PWND)edit_payload)->pcls)
-        CHECK(((PWND)edit_payload)->pcls->atomClassName == atom);
+    CHECK(((PWND)edit_payload)->pcls == NULL);
     CHECK(((PWND)edit_payload)->spwndOwner == NULL);
     CHECK(((PWND)edit_payload)->spwndParent == NULL);
     /* Native HWNDs and registration are gone, but original dispatch still
@@ -60,14 +58,6 @@ static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
     shared_words[1] = 0x77889900;
     wow_window_words_release(borrow);
     return 0x2468;
-}
-
-static wow_class_callproc *WINAPI reject_callproc(wow_class_register_context *context, HANDLE handle)
-{
-    (void)context;
-    (void)handle;
-    CHECK(FALSE);
-    return NULL;
 }
 
 typedef struct fixture_registration {
@@ -114,7 +104,7 @@ static void verify_class_capture_ownership(void)
     {
         wow_task_order_thread thread = {0};
         fixture_registration registration = {&classes, &capture, &menu};
-        wow_class_register_context server = {&thread, register_capture, reject_callproc, &registration};
+        wow_class_register_context server = {&thread, register_capture, &registration};
         thread.TIF_flags = WOW_TASK_TIF_16BIT;
         atom = xxxRegisterClassEx(&request, &menu, 0, CSF_ANSIPROC, words, &server);
     }
@@ -295,10 +285,8 @@ int __cdecl main(void)
     CHECK(!wow_window_words_attach_client_state(first, NULL));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(wow_window_words_attach_client_state(first, (struct tagWND *)edit_payload));
-    CHECK(((PWND)edit_payload)->pcls == ((PWND)old_edit)->pcls);
-    CHECK(((PWND)edit_payload)->pcls != NULL);
-    if (((PWND)edit_payload)->pcls)
-        CHECK(((PWND)edit_payload)->pcls->atomClassName == atom);
+    CHECK(wow_window_class_words_value(previous) == wow_window_class_words_value(first));
+    CHECK(((PWND)edit_payload)->pcls == NULL);
     CHECK(SetWindowTextA(window, "replacement binding name"));
     CHECK(wow_window_words_refresh(window, first));
     /* The same live HWND now has a different binding generation. A stale

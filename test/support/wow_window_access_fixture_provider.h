@@ -15,6 +15,6 @@ HMENU WINAPI wow_user_load_menuW(HINSTANCE, LPCWSTR);
 static const wow_window_access_provider wow_fixture_window_access_provider = {
     xxxSetWindowLong, fixture_GetWindowLong, fixture_SetWindowLong, wow_user_load_menuW,
     wow_original_window_handle, FNID_DEFWINDOWPROC,
-    wow_original_restore_window_words, wow_original_window_layout, wow_original_capture_window_words, wow_original_initialize_window_state, wow_original_bind_window_class, wow_original_refresh_window_state, wow_original_window_fnid, wow_original_mark_window_destroyed
+    wow_original_restore_window_words, wow_original_window_layout, wow_original_capture_window_words, wow_original_initialize_window_state, wow_original_refresh_window_state, wow_original_window_fnid, wow_original_mark_window_destroyed
 };
 #endif

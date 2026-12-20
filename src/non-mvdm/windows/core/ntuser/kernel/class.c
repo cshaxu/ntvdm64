@@ -14,92 +14,7 @@
 
 #pragma hdrstop
 #ifdef WOW_ORIGINAL_CLASS_REGISTRATION
-/*
- * These arrays are used by Get/SetClassWord/Long.
- *
- * INDEX_OFFSET must refer to the first entry of afClassDWord[]
- */
-#define INDEX_OFFSET GCLP_HICONSM
-CONST BYTE afClassDWord[-INDEX_OFFSET] = {
-    FIELD_SIZE(CLS, spicnSm),          // GCL_HICONSM       (-34)
-    0,
-    FIELD_SIZE(CLS, atomNVClassName),  // GCW_ATOM          (-32)
-    0,
-    0,
-    0,
-    0,
-    0,
-    FIELD_SIZE(CLS, style),            // GCL_STYLE         (-26)
-    0,
-    FIELD_SIZE(CLS, lpfnWndProc),      // GCL_WNDPROC       (-24)
-    0,
-    0,
-    0,
-    FIELD_SIZE(CLS, cbclsExtra),       // GCL_CBCLSEXTRA    (-20)
-    0,
-    FIELD_SIZE(CLS, cbwndExtra),       // GCL_CBWNDEXTRA    (-18)
-    0,
-    FIELD_SIZE(CLS, hModule),          // GCL_HMODULE       (-16)
-    0,
-    FIELD_SIZE(CLS, spicn),            // GCL_HICON         (-14)
-    0,
-    FIELD_SIZE(CLS, spcur),            // GCL_HCURSOR       (-12)
-    0,
-    FIELD_SIZE(CLS, hbrBackground),    // GCL_HBRBACKGROUND (-10)
-    0,
-    FIELD_SIZE(CLS, lpszMenuName),     // GCL_HMENUNAME      (-8)
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-};
-
-CONST BYTE aiClassOffset[-INDEX_OFFSET] = {
-    FIELD_OFFSET(CLS, spicnSm),         // GCL_HICONSM
-    0,
-    FIELD_OFFSET(CLS, atomNVClassName),   // GCW_ATOM
-    0,
-    0,
-    0,
-    0,
-    0,
-    FIELD_OFFSET(CLS, style),           // GCL_STYLE
-    0,
-    FIELD_OFFSET(CLS, lpfnWndProc),     // GCL_WNDPROC
-    0,
-    0,
-    0,
-    FIELD_OFFSET(CLS, cbclsExtra),      // GCL_CBCLSEXTRA
-    0,
-    FIELD_OFFSET(CLS, cbwndExtra),      // GCL_CBWNDEXTRA
-    0,
-    FIELD_OFFSET(CLS, hModule),         // GCL_HMODULE
-    0,
-    FIELD_OFFSET(CLS, spicn),           // GCL_HICON
-    0,
-    FIELD_OFFSET(CLS, spcur),           // GCL_HCURSOR
-    0,
-    FIELD_OFFSET(CLS, hbrBackground),   // GCL_HBRBACKGROUND
-    0,
-    FIELD_OFFSET(CLS, lpszMenuName),    // GCL_MENUNAME
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-};
-
 #include "wow_class_client_bindings.h"
-VOID WINAPI wow_original_class_initialize_identity(struct tagCLS *identity, ATOM atom)
-{
-    identity->atomClassName = atom;
-    identity->atomNVClassName = atom;
-}
 BOOL WINAPI wow_original_class_unregister_committed(LPCWSTR name, HANDLE module,
     PCLSMENUNAME menu, wow_class_remove_context *context)
 {
@@ -134,18 +49,6 @@ ATOM xxxRegisterClassEx(
      * NOTE -- lpszClassName and lpszMenuName in the wndclass may be client-side
      *         pointers. Use of those fields must be protected in try blocks.
      */
-
-    /*
-     * Convert a possible CallProc Handle into a real address. They may
-     * have kept the CallProc Handle from some previous mixed GetClassinfo
-     * or SetWindowLong.
-     */
-    if (ISCPDTAG(cczpwc->lpfnWndProc)) {
-        PCALLPROCDATA pCPD;
-        if (pCPD = HMValidateHandleNoRip((HANDLE)cczpwc->lpfnWndProc, TYPE_CALLPROC)) {
-            cczpwc->lpfnWndProc = (WNDPROC)pCPD->pfnClientPrevious;
-        }
-    }
 
     pcls = InternalRegisterClassEx(cczpwc, fnid, dwFlags | ((ptiCurrent->TIF_flags & TIF_16BIT)? CSF_WOWCLASS : 0));
     if (pcls != NULL) {

@@ -16,7 +16,7 @@ static struct { ULONG desktop_handle, guest_desktop_window, client_delta;
 static mvdm_softpc_wow_window_borrow *window_borrows;
 static unsigned errors, allocations, frees, mode;
 #define CHECK(x) do {if(!(x)){++errors;fprintf(stderr,"FAIL %d error=%lu\n",__LINE__,GetLastError());}}while(0)
-static int page_domain_menu_context(void){return 1;}
+static int page_domain_user_context(void){return 1;}
 static mvdm_softpc_wow_window_borrow *window_borrow_find(ULONG backing)
 {
     mvdm_softpc_wow_window_borrow *borrow;
@@ -26,24 +26,19 @@ static mvdm_softpc_wow_window_borrow *window_borrow_find(ULONG backing)
 }
 static int window_borrow_is_current(const mvdm_softpc_wow_window_borrow *borrow)
 {return borrow!=NULL;}
-static int copy_window_projection(ULONG backing,
-    const mvdm_softpc_wow_window_borrow *borrow,ULONG index,
-    mvdm_softpc_wow_window_observation *rows,
-    mvdm_softpc_wow_window_menu_observation *menus)
+static int copy_window_observation(ULONG backing,
+    const mvdm_softpc_wow_window_borrow *borrow,
+    mvdm_softpc_wow_window_observation *row)
 {
     (void)borrow;
     if(mode==1){SetLastError(0x44729301);return 0;}
     if(mode==2){SetLastError(0x44729302);RaiseException(0xe0447293,0,0,NULL);}
-    if(menus){menus[index].window=backing;menus[index].style=0;menus[index].process_id=1;}
-    else {ZeroMemory(&rows[index],sizeof(rows[index]));rows[index].links.window=backing;}
+    ZeroMemory(row,sizeof(*row));row->links.window=backing;
     return 1;
 }
 static int __cdecl compare_window_observation_slot(const void *a,const void *b)
 {ULONG x=((const mvdm_softpc_wow_window_observation *)a)->links.window;
  ULONG y=((const mvdm_softpc_wow_window_observation *)b)->links.window;return(x>y)-(x<y);}
-static int __cdecl compare_window_menu_slot(const void *a,const void *b)
-{ULONG x=((const mvdm_softpc_wow_window_menu_observation *)a)->window;
- ULONG y=((const mvdm_softpc_wow_window_menu_observation *)b)->window;return(x>y)-(x<y);}
 #define HeapAlloc(...) (++allocations, NULL)
 #define HeapFree(...) (++frees, FALSE)
 #include "class_copy_body.h"
@@ -53,7 +48,6 @@ int main(void)
 {
     mvdm_softpc_wow_window_borrow borrow={NULL,2};
     mvdm_softpc_wow_window_observation rows[2];
-    mvdm_softpc_wow_window_menu_observation menus[2];
     ULONG count=0;
     unsigned pass;
     BOOL result,caught;
@@ -62,7 +56,7 @@ int main(void)
     for(pass=0;pass<3;++pass){
         mode=pass;caught=FALSE;result=FALSE;allocations=frees=0;
         SetLastError(0x44729303);
-        __try{result=copy_current_window_view(2,rows,NULL,&count);}
+        __try{result=mvdm_softpc_wow_page_domain_copy_window_view(2,rows,&count);}
         __except(GetExceptionCode()==0xe0447293?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
         CHECK(count==2 && !allocations && !frees);
         CHECK(caught==(mode==2) && result==(mode==0));
@@ -70,13 +64,11 @@ int main(void)
     }
     mode=0;allocations=frees=0;
     SetLastError(0x44729303);
-    CHECK(copy_current_window_view(2,rows,NULL,&count));
+    CHECK(mvdm_softpc_wow_page_domain_copy_window_view(2,rows,&count));
     CHECK(!allocations && !frees && GetLastError()==0x44729303);
-    CHECK(copy_current_window_view(2,NULL,menus,&count));
-    CHECK(!allocations && !frees && count==2);
     window_borrows=NULL;domain.guest_windows[2]=0;
-    CHECK(copy_current_window_view(2,rows,NULL,&count) && count==1);
+    CHECK(mvdm_softpc_wow_page_domain_copy_window_view(2,rows,&count) && count==1);
     CHECK(!allocations && !frees);
-    printf("CLASS_COPY_BODY_UNWIND errors=%u normal=1 bool_failure=1 exception=1 no_scratch=1 menu=1 cold=1\n",errors);
+    printf("CLASS_COPY_BODY_UNWIND errors=%u normal=1 bool_failure=1 exception=1 no_scratch=1 cold=1\n",errors);
     return errors!=0;
 }

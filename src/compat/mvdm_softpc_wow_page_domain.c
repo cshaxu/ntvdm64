@@ -28,37 +28,15 @@
 #define MVDM_SOFTPC_TEB_CLIENT_DELTA 0x60u
 #define MVDM_SOFTPC_TEB_CACHED_HWND 0x6cu
 #define MVDM_SOFTPC_TEB_CACHED_WND 0x70u
-#define MVDM_SOFTPC_SHAREDINFO_SERVERINFO 0u
-#define MVDM_SOFTPC_SHAREDINFO_HANDLE_TABLE 4u
-#define MVDM_SOFTPC_SERVERINFO_HANDLE_COUNT 4u
-/* These offsets and bounds are read from the pinned PMODE32 USER.EXE
- * consumer, then cross-checked against original USER's SERVERINFO.  They are
- * not modern USER structure offsets. */
-#define MVDM_SOFTPC_SERVERINFO_METRICS 0x170u
-#define MVDM_SOFTPC_SERVERINFO_METRIC_COUNT 76u
-#define MVDM_SOFTPC_SERVERINFO_COLORS 0x2a0u
-#define MVDM_SOFTPC_SERVERINFO_COLOR_COUNT 25u
-#define MVDM_SOFTPC_SERVERINFO_CURSOR_X 0x304u
-#define MVDM_SOFTPC_SERVERINFO_CURSOR_Y 0x308u
-/* USER16's immutable PMODE32 profile consumes the checked/debug HANDLEENTRY
- * layout: phead, pOwner, bType, bFlags, wUniq, debug tail.  Do not use the
- * host compiler's HANDLEENTRY size here. */
+/* Internal identity slots for retained WOW objects. */
 #define MVDM_SOFTPC_HANDLE_ENTRY_BYTES 16u
 #define MVDM_SOFTPC_HANDLE_ENTRY_COUNT 0x10000u
 #define MVDM_SOFTPC_HANDLE_TABLE_BYTES \
     (MVDM_SOFTPC_HANDLE_ENTRY_BYTES * MVDM_SOFTPC_HANDLE_ENTRY_COUNT)
-#define MVDM_SOFTPC_CLIENT_PREFIX_BYTES (2u * MVDM_SOFTPC_PAGE_BYTES)
 /* Fixed x86 layouts are asserted against the selected original USER source by
  * wow_user_client_view_layout.h.  This worker carrier writes only the fields
  * immutable USER16 directly consumes before it can enter an ordinary thunk. */
 #define MVDM_SOFTPC_WND_BYTES 160u
-#define MVDM_SOFTPC_MENU_BYTES 88u
-#define MVDM_SOFTPC_MENU_ITEM_BYTES 76u
-#define MVDM_SOFTPC_MENU_TASK 8u
-#define MVDM_SOFTPC_MENU_SELF 16u
-#define MVDM_SOFTPC_MENU_CAPACITY 28u
-#define MVDM_SOFTPC_MENU_COUNT 32u
-#define MVDM_SOFTPC_MENU_ITEMS 52u
 #define MVDM_SOFTPC_DESKTOP_INFO_BYTES 108u
 #define MVDM_SOFTPC_CLIENT_OBJECT_BYTES MVDM_SOFTPC_PAGE_BYTES
 /* Original USER16 REBASEPTR tests against 0x7ffeffff before subtracting
@@ -118,11 +96,8 @@ typedef struct mvdm_softpc_wow_page_domain {
     compat_wow_shared_clock clock;
     ULONG directory;
     ULONG client_allocation;
-    ULONG guest_shared_info;
-    ULONG guest_server_info;
     ULONG guest_handle_table;
     ULONG guest_teb;
-    ULONG guest_csr_flag;
     ULONG guest_client_objects;
     ULONG guest_client_objects_limit;
     ULONG guest_desktop_info;
@@ -130,9 +105,6 @@ typedef struct mvdm_softpc_wow_page_domain {
     ULONG desktop_handle;
     ULONG client_delta;
     ULONG guest_windows[MVDM_SOFTPC_HANDLE_ENTRY_COUNT];
-    ULONG guest_menus[MVDM_SOFTPC_HANDLE_ENTRY_COUNT];
-    ULONG guest_menu_items[MVDM_SOFTPC_HANDLE_ENTRY_COUNT];
-    BYTE local_menu_state[MVDM_SOFTPC_HANDLE_ENTRY_COUNT];
     ULONG wow_gdt;
     ULONG dosx_gdt;
     USHORT dosx_gdt_limit;
@@ -173,34 +145,6 @@ static mvdm_softpc_wow_class_allocation **class_index_link(
     mvdm_softpc_wow_class_allocation **link = &class_index[class_bucket(allocation->client)];
     while (*link && *link != allocation) link = &(*link)->hash_next;
     return link;
-}
-
-/* Failed physical frees after an atomic menu commit are lifetime obligations,
- * not published menu identities or an alternate observation cache. */
-typedef struct page_domain_retired_storage {
-    struct page_domain_retired_storage *next;
-    ULONG address;
-} page_domain_retired_storage;
-static page_domain_retired_storage *retired_menu_storage;
-
-static void page_domain_collect_menu_storage(void)
-{
-    page_domain_retired_storage **link = &retired_menu_storage, *record;
-    while ((record = *link) != NULL) {
-        if (record->address && mvdm_cpu_access_current()->free_virtual_memory(record->address) < 0) {
-            link = &record->next;
-            continue;
-        }
-        *link = record->next;
-        HeapFree(GetProcessHeap(), 0, record);
-    }
-}
-
-static void page_domain_defer_menu_storage(page_domain_retired_storage *record)
-{
-    if (!record) return;
-    record->next = retired_menu_storage;
-    retired_menu_storage = record;
 }
 
 /* Live observation metadata, synchronous borrows and deferred retired
@@ -299,13 +243,7 @@ static void page_domain_withdraw_window(WORD index, ULONG guest_window,
     mvdm_softpc_wow_window_borrow *borrow, int retained_owner);
 
 static int page_domain_client_desktop(ULONG desktop_info, ULONG delta);
-static int page_domain_menu_context(void);
-
-static ULONG page_domain_round_page(ULONG bytes)
-{
-    return (bytes + MVDM_SOFTPC_PAGE_BYTES - 1u) &
-        ~(MVDM_SOFTPC_PAGE_BYTES - 1u);
-}
+static int page_domain_user_context(void);
 
 /* Default-off lifecycle evidence for the finite S41 binding.  The existing
  * scalar observer performs no I/O unless its report-path environment variable
@@ -322,27 +260,14 @@ static void page_domain_dispose(void *context)
     mvdm_softpc_wow_page_domain *value = context;
     mvdm_softpc_wow_class_allocation *class_allocation;
     mvdm_softpc_wow_window_borrow *borrow;
-    page_domain_retired_storage *storage;
     unsigned index;
 
     mvdm_softpc_wow_page_domain_leave_protected();
-    page_domain_collect_menu_storage();
-    while ((storage = retired_menu_storage) != NULL) {
-        retired_menu_storage = storage->next;
-        HeapFree(GetProcessHeap(), 0, storage); /* VDM allocation domain tears down next. */
-    }
     compat_wow_shared_clock_stop(&value->clock);
     /* The provider normally retires every original-layout object itself.
      * Worker teardown is the exceptional backstop: no outstanding client
      * object may survive this worker's VDM allocation domain. */
     for (index = 0u; index < MVDM_SOFTPC_HANDLE_ENTRY_COUNT; ++index) {
-        if (value->guest_menus[index] != 0u) {
-            ULONG items = value->guest_menu_items[index];
-            if (items) (void)mvdm_cpu_access_current()->free_virtual_memory(items);
-            (void)mvdm_cpu_access_current()->free_virtual_memory(value->guest_menus[index]);
-            value->guest_menus[index] = 0u;
-            value->guest_menu_items[index] = 0u;
-        }
         if (value->guest_windows[index] != 0u) {
             (void)mvdm_cpu_access_current()->free_virtual_memory(value->guest_windows[index]);
             value->guest_windows[index] = 0u;
@@ -388,70 +313,22 @@ static void page_domain_store_descriptor(ULONG gdt, ULONG selector,
 static int page_domain_create_client_view(void)
 {
     ULONG address = 0u;
-    ULONG handle_table;
-    ULONG teb;
     ULONG client_bytes;
     ULONG index;
     NTSTATUS status;
 
-    handle_table = MVDM_SOFTPC_CLIENT_PREFIX_BYTES;
-    teb = page_domain_round_page(handle_table + MVDM_SOFTPC_HANDLE_TABLE_BYTES);
-    client_bytes = teb + MVDM_SOFTPC_TEB_BYTES + MVDM_SOFTPC_PAGE_BYTES +
+    client_bytes = MVDM_SOFTPC_HANDLE_TABLE_BYTES + MVDM_SOFTPC_TEB_BYTES +
         MVDM_SOFTPC_CLIENT_OBJECT_BYTES;
-    if (client_bytes < teb) return 0;
     status = mvdm_cpu_access_current()->allocate_virtual_memory(&address, client_bytes, TRUE);
     if (status < 0) return 0;
     domain.client_allocation = address;
-    domain.guest_shared_info = address;
-    domain.guest_server_info = address + MVDM_SOFTPC_PAGE_BYTES;
-    domain.guest_handle_table = address + handle_table;
-    domain.guest_teb = address + teb;
-    /* WU32NotifyWow's original zero-initialized CallCsrFlag is shared only
-     * with USER16's TEST/CLEARCALLSERVERCONDITION macros. Its writable byte
-     * needs guest backing, not the WOW32 DLL's native static address. */
-    domain.guest_csr_flag = domain.guest_teb + MVDM_SOFTPC_TEB_BYTES;
-    domain.guest_client_objects = domain.guest_csr_flag + MVDM_SOFTPC_PAGE_BYTES;
+    domain.guest_handle_table = address;
+    domain.guest_teb = address + MVDM_SOFTPC_HANDLE_TABLE_BYTES;
+    domain.guest_client_objects = domain.guest_teb + MVDM_SOFTPC_TEB_BYTES;
     domain.guest_client_objects_limit = domain.guest_client_objects +
         MVDM_SOFTPC_CLIENT_OBJECT_BYTES;
     mvdm_cpu_access_current()->fill_bytes(address, 0u, client_bytes);
 
-    /* SHAREDINFO and SERVERINFO use the source-pinned USER16 offsets.  The
-     * initial free-table sentinel follows original handtabl.c; no native
-     * phead/pOwner pointer is ever copied into guest memory. */
-    mvdm_cpu_access_current()->store_dword(domain.guest_shared_info + MVDM_SOFTPC_SHAREDINFO_SERVERINFO,
-        domain.guest_server_info);
-    mvdm_cpu_access_current()->store_dword(domain.guest_shared_info + MVDM_SOFTPC_SHAREDINFO_HANDLE_TABLE,
-        domain.guest_handle_table);
-    mvdm_cpu_access_current()->store_dword(domain.guest_server_info + MVDM_SOFTPC_SERVERINFO_HANDLE_COUNT,
-        MVDM_SOFTPC_HANDLE_ENTRY_COUNT);
-    /* The original server owns this read-only shared snapshot.  In the
-     * standalone worker the public system queries are its finite host edge:
-     * publish every complete scalar before USER16 receives SHAREDINFO, not
-     * lazily during an unrelated thunk. */
-    for (index = 0u; index < MVDM_SOFTPC_SERVERINFO_METRIC_COUNT; ++index) {
-        mvdm_cpu_access_current()->store_dword(domain.guest_server_info +
-            MVDM_SOFTPC_SERVERINFO_METRICS + index * sizeof(ULONG),
-            (ULONG)GetSystemMetrics((int)index));
-    }
-    for (index = 0u; index < MVDM_SOFTPC_SERVERINFO_COLOR_COUNT; ++index) {
-        mvdm_cpu_access_current()->store_dword(domain.guest_server_info +
-            MVDM_SOFTPC_SERVERINFO_COLORS + index * sizeof(ULONG),
-            (ULONG)GetSysColor((int)index));
-    }
-    {
-        POINT cursor;
-
-        /* A noninteractive worker need not have a public cursor.  This is a
-         * snapshot field, not a prerequisite for constructing the complete
-         * original shared view; zero remains the initialized no-position
-         * value when the public query is unavailable. */
-        if (GetCursorPos(&cursor)) {
-            mvdm_cpu_access_current()->store_dword(domain.guest_server_info +
-                MVDM_SOFTPC_SERVERINFO_CURSOR_X, (ULONG)cursor.x);
-            mvdm_cpu_access_current()->store_dword(domain.guest_server_info +
-                MVDM_SOFTPC_SERVERINFO_CURSOR_Y, (ULONG)cursor.y);
-        }
-    }
     for (index = 0u; index < MVDM_SOFTPC_HANDLE_ENTRY_COUNT; ++index) {
         ULONG entry = domain.guest_handle_table +
             index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;
@@ -714,11 +591,6 @@ int mvdm_softpc_wow_page_domain_activate_wow_context(void)
     return 1;
 }
 
-unsigned long mvdm_softpc_wow_page_domain_guest_shared_info(void)
-{
-    return domain.active ? domain.guest_shared_info : 0u;
-}
-
 int mvdm_softpc_wow_page_domain_set_expected_windows_version(
     unsigned long version)
 {
@@ -731,45 +603,6 @@ int mvdm_softpc_wow_page_domain_set_expected_windows_version(
     mvdm_cpu_access_current()->store_dword(domain.guest_teb + MVDM_SOFTPC_TEB_EXPECTED_WINDOWS_VERSION,
         (ULONG)version);
     return 1;
-}
-
-int mvdm_softpc_wow_page_domain_publish_cursor(long x, long y)
-{
-    /* cursor.c::InternalSetCursorPos publishes its already bounded input
-     * position before it produces mouse work.  The standalone worker has no
-     * NT USER input thread, but SoftPC's host_os_mouse_pointer has already
-     * performed the corresponding Console-to-guest transformation.  Do not
-     * sample a host pointer here: its coordinate system is not the guest
-     * virtual screen contract. */
-    if (!domain.active || domain.owner != compat_host_context_current() ||
-        !(mvdm_cpu_access_current()->cr0() & MVDM_SOFTPC_CR0_PG) || mvdm_cpu_access_current()->cr3() != domain.directory)
-        return 0;
-    mvdm_cpu_access_current()->store_dword(domain.guest_server_info +
-        MVDM_SOFTPC_SERVERINFO_CURSOR_X, (ULONG)x);
-    mvdm_cpu_access_current()->store_dword(domain.guest_server_info +
-        MVDM_SOFTPC_SERVERINFO_CURSOR_Y, (ULONG)y);
-    return 1;
-}
-
-int mvdm_softpc_wow_page_domain_publish_system_color(unsigned long index,
-    unsigned long rgb)
-{
-    /* sysmet.c::SetSysColor publishes exactly one accepted colour into
-     * gpsi->argbSystem[icol]. The public call remains the original WOW32
-     * authority for success/failure; this carrier only mirrors its completed
-     * worker-local result into the direct USER16 view. */
-    if (!domain.active || domain.owner != compat_host_context_current() ||
-        index >= MVDM_SOFTPC_SERVERINFO_COLOR_COUNT ||
-        !(mvdm_cpu_access_current()->cr0() & MVDM_SOFTPC_CR0_PG) || mvdm_cpu_access_current()->cr3() != domain.directory)
-        return 0;
-    mvdm_cpu_access_current()->store_dword(domain.guest_server_info +
-        MVDM_SOFTPC_SERVERINFO_COLORS + index * sizeof(ULONG), (ULONG)rgb);
-    return 1;
-}
-
-unsigned long mvdm_softpc_wow_page_domain_guest_csr_flag(void)
-{
-    return domain.active ? domain.guest_csr_flag : 0u;
 }
 
 int mvdm_softpc_wow_page_domain_client_desktop_ready(void)
@@ -946,7 +779,7 @@ int mvdm_softpc_wow_page_domain_exchange_client_context(
 {
     ULONG previous[2], next[2] = {0, 0};
     DWORD saved = GetLastError();
-    if (!page_domain_menu_context()) {
+    if (!page_domain_user_context()) {
         SetLastError(ERROR_INVALID_STATE); return 0;
     }
     if (next_callback) CopyMemory(next, next_callback, sizeof(next));
@@ -1076,7 +909,6 @@ static int page_domain_publish_handle(unsigned short index,
             !domain.client_delta || domain.owner != compat_host_context_current() ||
             !(mvdm_cpu_access_current()->cr0() & MVDM_SOFTPC_CR0_PG) || mvdm_cpu_access_current()->cr3() != domain.directory)
         return 0;
-    if (domain.guest_menus[index] != 0u) return 0;
     next_class = page_domain_class_allocation(class_server);
     if (next_class && next_class->released) return 0;
     /* A native lookup failure must not publish a successful empty WND.
@@ -1170,409 +1002,11 @@ int mvdm_softpc_wow_page_domain_cancel_native_adoption(ULONG window, ULONG backi
     return 1;
 }
 
-/* The public USER owner supplies a complete copied node. No native API or
- * guest callback runs between validation and publication. Original MENU and
- * ITEM offsets are asserted by wow_user_client_view_layout.h; unused server
- * drawing/locking fields are not synthesized. The unchanged USER16 query
- * routines consume head.h/pSelf, cItems/rgItems and the first four ITEM words. */
-static int page_domain_menu_context(void)
+static int page_domain_user_context(void)
 {
     return domain.active && domain.client_delta &&
         domain.owner == compat_host_context_current() &&
         (mvdm_cpu_access_current()->cr0() & MVDM_SOFTPC_CR0_PG) && mvdm_cpu_access_current()->cr3() == domain.directory;
-}
-
-static ULONG page_domain_menu_lookup(ULONG menu)
-{
-    WORD index = LOWORD(menu);
-    ULONG client;
-    if (!index || index == LOWORD(domain.desktop_handle) || index == 0xffffu) return 0u;
-    client = domain.guest_menus[index];
-    return client && mvdm_cpu_access_current()->read_dword(client) == menu ? client : 0u;
-}
-
-typedef struct page_domain_menu_prepared {
-    ULONG client, storage;
-    page_domain_retired_storage *fresh_client, *fresh_items, *old_items;
-    int changed;
-} page_domain_menu_prepared;
-
-static BOOL page_domain_prepare_menu_storage(ULONG bytes,
-    page_domain_retired_storage **output)
-{
-    page_domain_retired_storage *record = HeapAlloc(GetProcessHeap(),
-        HEAP_ZERO_MEMORY, sizeof(*record));
-    if (!record) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
-    *output = record;
-    if (mvdm_cpu_access_current()->allocate_virtual_memory(&record->address, bytes, TRUE) < 0) {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE;
-    }
-    if (bytes > 0xffffffffu - domain.client_delta ||
-            record->address > 0xffffffffu - domain.client_delta - bytes) {
-        SetLastError(ERROR_ARITHMETIC_OVERFLOW); return FALSE;
-    }
-    mvdm_cpu_access_current()->fill_bytes(record->address, 0u, bytes);
-    return TRUE;
-}
-
-static ULONG page_domain_menu_batch_lookup(ULONG **index, WORD slot)
-{
-    ULONG *page = index[slot >> 8];
-    return page ? page[slot & 255u] : 0u;
-}
-
-int mvdm_softpc_wow_page_domain_publish_menus(ULONG count,
-    const mvdm_softpc_wow_menu_observation *menus, ULONG item_count,
-    const mvdm_softpc_wow_menu_query_item *items)
-{
-    page_domain_menu_prepared *prepared = NULL;
-    ULONG **index = NULL, i, j;
-    DWORD error, saved = GetLastError();
-    int result = 0;
-    if (!page_domain_menu_context()) { SetLastError(ERROR_INVALID_STATE); return 0; }
-    if (!count || count >= 0x10000u || !menus || (item_count && !items) ||
-            item_count > 0xffffffffu / MVDM_SOFTPC_MENU_ITEM_BYTES) {
-        SetLastError(ERROR_INVALID_PARAMETER); return 0;
-    }
-    prepared = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, count * sizeof(*prepared));
-    index = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 256u * sizeof(*index));
-    if (!prepared || !index) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
-    for (i = 0; i < count; ++i) {
-        const mvdm_softpc_wow_menu_observation *row = &menus[i];
-        page_domain_menu_prepared *value = &prepared[i];
-        WORD slot = LOWORD(row->menu);
-        if (!slot || slot == LOWORD(domain.desktop_handle) || slot == 0xffffu ||
-                page_domain_menu_batch_lookup(index, slot) || domain.guest_windows[slot] ||
-                row->local_state > 1u ||
-                row->first_item > item_count || row->item_count > item_count - row->first_item) {
-            SetLastError(ERROR_INVALID_PARAMETER); goto done;
-        }
-        if (!index[slot >> 8]) {
-            index[slot >> 8] = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
-                256u * sizeof(ULONG));
-            if (!index[slot >> 8]) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
-        }
-        index[slot >> 8][slot & 255u] = i + 1u;
-        value->client = domain.guest_menus[slot];
-        value->storage = domain.guest_menu_items[slot];
-        if (value->client && (page_domain_read_owned_word(value->client) != row->menu ||
-                page_domain_read_owned_word(value->client + MVDM_SOFTPC_MENU_TASK) != row->task)) {
-            SetLastError(ERROR_INVALID_MENU_HANDLE); goto done;
-        }
-        if (!value->client) {
-            if (!page_domain_prepare_menu_storage(MVDM_SOFTPC_MENU_BYTES,
-                    &value->fresh_client)) goto done;
-            value->client = value->fresh_client->address;
-        }
-    }
-    for (i = 0; i < count; ++i) {
-        const mvdm_softpc_wow_menu_observation *row = &menus[i];
-        page_domain_menu_prepared *value = &prepared[i];
-        value->changed = value->fresh_client ||
-            page_domain_read_owned_word(value->client + MVDM_SOFTPC_MENU_COUNT) != row->item_count;
-        /* First resolve the entire row, even if its contents are unchanged. */
-        for (j = 0; j < row->item_count; ++j) {
-            const mvdm_softpc_wow_menu_query_item *item = &items[row->first_item + j];
-            ULONG submenu = 0, child = page_domain_menu_batch_lookup(index, LOWORD(item->submenu));
-            if (item->submenu) {
-                if (child) {
-                    if (child > i || menus[child - 1u].menu != item->submenu) {
-                        SetLastError(ERROR_INVALID_DATA); goto done;
-                    }
-                    submenu = prepared[child - 1u].client;
-                } else submenu = page_domain_menu_lookup(item->submenu);
-                if (!submenu) { SetLastError(ERROR_INVALID_MENU_HANDLE); goto done; }
-                submenu += domain.client_delta;
-            }
-            if (!value->changed) {
-                ULONG old = value->storage + j * MVDM_SOFTPC_MENU_ITEM_BYTES;
-                /* Original allocation is page-rounded. Only its first
-                 * page is unconditionally known here: do not infer later
-                 * allocation extent from a guest-writable item count. */
-                if(value->storage && j * MVDM_SOFTPC_MENU_ITEM_BYTES <= MVDM_SOFTPC_PAGE_BYTES-16u) {
-                    ULONG prior[4];
-                    page_domain_copy_owned_ram(old,prior,sizeof(prior));
-                    if(prior[0]!=item->type || prior[1]!=item->state || prior[2]!=item->id || prior[3]!=submenu)value->changed=1;
-                } else {
-                if (!value->storage || mvdm_cpu_access_current()->read_dword(old) != item->type ||
-                        mvdm_cpu_access_current()->read_dword(old + 4u) != item->state ||
-                        mvdm_cpu_access_current()->read_dword(old + 8u) != item->id ||
-                        mvdm_cpu_access_current()->read_dword(old + 12u) != submenu) value->changed = 1;
-                }
-            }
-        }
-        if (!value->changed) continue;
-        if (value->storage) {
-            value->old_items = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
-                sizeof(*value->old_items));
-            if (!value->old_items) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
-            value->old_items->address = value->storage;
-        }
-        value->storage = 0;
-        if (row->item_count) {
-            if (!page_domain_prepare_menu_storage(row->item_count * MVDM_SOFTPC_MENU_ITEM_BYTES,
-                    &value->fresh_items)) goto done;
-            value->storage = value->fresh_items->address;
-        }
-        for (j = 0; j < row->item_count; ++j) {
-            const mvdm_softpc_wow_menu_query_item *item = &items[row->first_item + j];
-            ULONG at = value->storage + j * MVDM_SOFTPC_MENU_ITEM_BYTES;
-            ULONG child = page_domain_menu_batch_lookup(index, LOWORD(item->submenu));
-            ULONG submenu = item->submenu ? (child ? prepared[child - 1u].client :
-                page_domain_menu_lookup(item->submenu)) + domain.client_delta : 0;
-            mvdm_cpu_access_current()->store_dword(at, item->type); mvdm_cpu_access_current()->store_dword(at + 4u, item->state);
-            mvdm_cpu_access_current()->store_dword(at + 8u, item->id); mvdm_cpu_access_current()->store_dword(at + 12u, submenu);
-        }
-    }
-    /* No allocation, USER call, guest entry or fallible release below here. */
-    for (i = 0; i < count; ++i) {
-        const mvdm_softpc_wow_menu_observation *row = &menus[i];
-        page_domain_menu_prepared *value = &prepared[i];
-        ULONG entry, slot = LOWORD(row->menu);
-        if (row->local_state) domain.local_menu_state[slot] = 1;
-        if (!value->changed) continue;
-        if (value->fresh_client) {
-            mvdm_cpu_access_current()->store_dword(value->client, row->menu);
-            mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_SELF, value->client + domain.client_delta);
-            mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_TASK, row->task);
-        }
-        if (value->storage) page_domain_include_object(value->storage + domain.client_delta,
-            row->item_count * MVDM_SOFTPC_MENU_ITEM_BYTES);
-        page_domain_include_object(value->client + domain.client_delta, MVDM_SOFTPC_MENU_BYTES);
-        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_ITEMS,
-            value->storage ? value->storage + domain.client_delta : 0u);
-        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_CAPACITY, row->item_count);
-        mvdm_cpu_access_current()->store_dword(value->client + MVDM_SOFTPC_MENU_COUNT, row->item_count);
-        entry = domain.guest_handle_table + slot * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;
-        mvdm_cpu_access_current()->store_dword(entry, value->client + domain.client_delta);
-        mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);
-        mvdm_cpu_access_current()->store_dword(entry + 8u, (row->menu & 0xffff0000u) | 2u);
-        domain.guest_menus[slot] = value->client;
-        domain.guest_menu_items[slot] = value->storage;
-    }
-    result = 1;
-done:
-    error = result ? saved : GetLastError();
-    if (prepared) for (i = 0; i < count; ++i) {
-        page_domain_menu_prepared *value = &prepared[i];
-        if (result) {
-            page_domain_defer_menu_storage(value->old_items);
-            if (value->fresh_client) HeapFree(GetProcessHeap(), 0, value->fresh_client);
-            if (value->fresh_items) HeapFree(GetProcessHeap(), 0, value->fresh_items);
-        } else {
-            page_domain_defer_menu_storage(value->fresh_client);
-            page_domain_defer_menu_storage(value->fresh_items);
-            if (value->old_items) HeapFree(GetProcessHeap(), 0, value->old_items);
-        }
-    }
-    page_domain_collect_menu_storage();
-    if (index) {
-        for (i = 0; i < 256u; ++i)
-            if (index[i]) HeapFree(GetProcessHeap(), 0, index[i]);
-        HeapFree(GetProcessHeap(), 0, index);
-    }
-    if (prepared) HeapFree(GetProcessHeap(), 0, prepared);
-    SetLastError(error);
-    return result;
-}
-
-static int prepare_menu_retirement(ULONG menu, ULONG client,
-    page_domain_retired_storage **old_client, page_domain_retired_storage **old_items)
-{
-    ULONG storage = domain.guest_menu_items[LOWORD(menu)];
-    *old_client = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(**old_client));
-    *old_items = storage ? HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(**old_items)) : NULL;
-    if (!*old_client || (storage && !*old_items)) {
-        if (*old_client) HeapFree(GetProcessHeap(), 0, *old_client);
-        if (*old_items) HeapFree(GetProcessHeap(), 0, *old_items);
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY); return 0;
-    }
-    (*old_client)->address = client;
-    if (storage) (*old_items)->address = storage;
-    return 1;
-}
-
-static void withdraw_menu_identity(ULONG menu)
-{
-    ULONG entry = domain.guest_handle_table + (ULONG)LOWORD(menu) * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;
-    mvdm_cpu_access_current()->store_dword(entry, (ULONG)LOWORD(menu) + 1u);
-    mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);
-    mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);
-    domain.guest_menus[LOWORD(menu)] = 0u;
-    domain.guest_menu_items[LOWORD(menu)] = 0u;
-    domain.local_menu_state[LOWORD(menu)] = 0;
-}
-
-/* A transaction-local dependency graph, never a retained freshness cache. */
-typedef struct menu_retirement_node {
-    ULONG server, request, dependencies, outgoing, external;
-    int blocked, retired;
-} menu_retirement_node;
-typedef struct menu_retirement_edge {
-    ULONG source, target, address, next;
-} menu_retirement_edge;
-
-static int __cdecl compare_retirement_node(const void *left, const void *right)
-{
-    ULONG a = ((const menu_retirement_node *)left)->server;
-    ULONG b = ((const menu_retirement_node *)right)->server;
-    return (a > b) - (a < b);
-}
-static ULONG retirement_node_index(const menu_retirement_node *nodes, ULONG count, ULONG server)
-{
-    ULONG first = 0, last = count;
-    if (!server) return MAXDWORD;
-    while (first < last) {
-        ULONG middle = first + (last - first) / 2;
-        if (nodes[middle].server < server) first = middle + 1;
-        else last = middle;
-    }
-    return first < count && nodes[first].server == server ? first : MAXDWORD;
-}
-static int append_retirement_edge(menu_retirement_edge **edges, ULONG *count,
-    ULONG *capacity, ULONG source, ULONG target, ULONG address, ULONG *head)
-{
-    menu_retirement_edge *grown;
-    ULONG next;
-    if (*count == *capacity) {
-        if (*capacity > MAXDWORD / 2u / sizeof(**edges)) {
-            SetLastError(ERROR_ARITHMETIC_OVERFLOW); return 0;
-        }
-        next = *capacity ? *capacity * 2u : 16u;
-        grown = *edges ? HeapReAlloc(GetProcessHeap(), 0, *edges, next * sizeof(**edges)) :
-            HeapAlloc(GetProcessHeap(), 0, next * sizeof(**edges));
-        if (!grown) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return 0; }
-        *edges = grown; *capacity = next;
-    }
-    (*edges)[*count].source = source;
-    (*edges)[*count].target = target;
-    (*edges)[*count].address = address;
-    (*edges)[*count].next = *head;
-    *head = (*count)++;
-    return 1;
-}
-static void release_or_defer_menu_storage(page_domain_retired_storage *record)
-{
-    if (!record) return;
-    if (mvdm_cpu_access_current()->free_virtual_memory(record->address) < 0)
-        page_domain_defer_menu_storage(record);
-    else HeapFree(GetProcessHeap(), 0, record);
-}
-
-int mvdm_softpc_wow_page_domain_retire_menus(unsigned long count,
-    mvdm_softpc_wow_menu_retirement *requests)
-{
-    menu_retirement_node *nodes = NULL;
-    menu_retirement_edge *edges = NULL;
-    ULONG *queue = NULL, edge_count = 0, edge_capacity = 0, first = 0, last = 0;
-    ULONG i, j, source, target, client, address, edge;
-    DWORD saved = GetLastError(), error = ERROR_SUCCESS, process_id = GetCurrentProcessId();
-    int result = 0;
-    if (!count) return 1;
-    if (!requests || count >= MVDM_SOFTPC_HANDLE_ENTRY_COUNT) {
-        SetLastError(ERROR_INVALID_PARAMETER); return 0;
-    }
-    for (i = 0; i < count; ++i) requests[i].retired = 0;
-    if (!page_domain_menu_context()) { SetLastError(ERROR_INVALID_STATE); return 0; }
-    nodes = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, count * sizeof(*nodes));
-    queue = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*queue));
-    if (!nodes || !queue) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
-    for (i = 0; i < count; ++i) {
-        client = page_domain_menu_lookup(requests[i].menu);
-        if (!client) { SetLastError(ERROR_INVALID_MENU_HANDLE); goto done; }
-        nodes[i].server = client + domain.client_delta;
-        nodes[i].request = i;
-        nodes[i].outgoing = nodes[i].external = MAXDWORD;
-    }
-    qsort(nodes, count, sizeof(*nodes), compare_retirement_node);
-    for (i = 1; i < count; ++i) if (nodes[i-1].server == nodes[i].server) {
-        SetLastError(ERROR_INVALID_PARAMETER); goto done;
-    }
-    /* Inspect every relevant copied edge once. Native lifetime/task policy is
-     * already decided by the caller; required local edges cannot be severed. */
-    for (i = 1; i < MVDM_SOFTPC_HANDLE_ENTRY_COUNT; ++i) {
-        ULONG window = domain.guest_windows[i], menu = domain.guest_menus[i];
-        ULONG items = domain.guest_menu_items[i], item_count;
-        if (window && !page_domain_child_style(mvdm_cpu_access_current()->read_dword(window + MVDM_SOFTPC_WND_STYLE))) {
-            address = window + MVDM_SOFTPC_WND_MENU_OR_ID;
-            target = retirement_node_index(nodes, count, mvdm_cpu_access_current()->read_dword(address));
-            if (target != MAXDWORD) {
-                mvdm_softpc_wow_window_borrow *record = window_borrow_find(window);
-                if (!record || !record->process_id || record->process_id == process_id)
-                    nodes[target].blocked = 1;
-                else if (!append_retirement_edge(&edges, &edge_count, &edge_capacity,
-                        MAXDWORD, target, address, &nodes[target].external)) goto done;
-            }
-        }
-        if (!menu || !items) continue;
-        source = retirement_node_index(nodes, count, menu + domain.client_delta);
-        item_count = mvdm_cpu_access_current()->read_dword(menu + MVDM_SOFTPC_MENU_COUNT);
-        for (j = 0; j < item_count; ++j) {
-            address = items + j * MVDM_SOFTPC_MENU_ITEM_BYTES + 12u;
-            target = retirement_node_index(nodes, count, mvdm_cpu_access_current()->read_dword(address));
-            if (target == MAXDWORD) continue;
-            if (domain.local_menu_state[i]) {
-                if (source == MAXDWORD) nodes[target].blocked = 1;
-                else {
-                    if (!append_retirement_edge(&edges, &edge_count, &edge_capacity,
-                            source, target, 0, &nodes[source].outgoing)) goto done;
-                    ++nodes[target].dependencies;
-                }
-            } else if (!append_retirement_edge(&edges, &edge_count, &edge_capacity,
-                    source, target, address, &nodes[target].external)) goto done;
-        }
-    }
-    for (i = 0; i < count; ++i)
-        if (!nodes[i].blocked && !nodes[i].dependencies) queue[last++] = i;
-    /* Retry old obligations once. Newly retired records are tried once each,
-     * retaining only failures, not every successful MENU until batch end. */
-    page_domain_collect_menu_storage();
-    while (first < last) {
-        menu_retirement_node *node = &nodes[queue[first++]];
-        mvdm_softpc_wow_menu_retirement *request = &requests[node->request];
-        page_domain_retired_storage *old_client, *old_items;
-        if (!prepare_menu_retirement(request->menu, node->server - domain.client_delta,
-                &old_client, &old_items)) {
-            if (request->optional && GetLastError() == ERROR_NOT_ENOUGH_MEMORY) continue;
-            goto done;
-        }
-        for (edge = node->external; edge != MAXDWORD; edge = edges[edge].next)
-            if (edges[edge].source == MAXDWORD || !nodes[edges[edge].source].retired)
-                mvdm_cpu_access_current()->store_dword(edges[edge].address, 0);
-        withdraw_menu_identity(request->menu);
-        node->retired = request->retired = 1;
-        release_or_defer_menu_storage(old_client);
-        release_or_defer_menu_storage(old_items);
-        for (edge = node->outgoing; edge != MAXDWORD; edge = edges[edge].next) {
-            target = edges[edge].target;
-            if (!--nodes[target].dependencies && !nodes[target].blocked) queue[last++] = target;
-        }
-    }
-    for (i = 0; i < count; ++i) if (!requests[i].retired && !requests[i].optional) {
-        SetLastError(ERROR_BUSY); goto done;
-    }
-    result = 1;
-done:
-    error = GetLastError();
-    if (edges) HeapFree(GetProcessHeap(), 0, edges);
-    if (queue) HeapFree(GetProcessHeap(), 0, queue);
-    if (nodes) HeapFree(GetProcessHeap(), 0, nodes);
-    SetLastError(result ? saved : error);
-    return result;
-}
-
-int mvdm_softpc_wow_page_domain_window_menu(unsigned long window,
-    unsigned long menu)
-{
-    ULONG client, menu_client = 0u;
-    if (!page_domain_menu_context() || !LOWORD(window) ||
-            !(client = domain.guest_windows[LOWORD(window)]) ||
-            page_domain_read_owned_word(client) != window ||
-            page_domain_child_style(page_domain_read_owned_word(client + MVDM_SOFTPC_WND_STYLE))) return 0;
-    if (menu && !(menu_client = page_domain_menu_lookup(menu))) return 0;
-    mvdm_cpu_access_current()->store_dword(client + MVDM_SOFTPC_WND_MENU_OR_ID,
-        menu_client ? menu_client + domain.client_delta : 0u);
-    return 1;
 }
 
 static ULONG page_domain_window_lookup(ULONG window)
@@ -1606,7 +1040,7 @@ static int window_borrow_is_current(const mvdm_softpc_wow_window_borrow *borrow)
 unsigned long mvdm_softpc_wow_page_domain_window_handle(unsigned short index)
 {
     ULONG backing;
-    if (!page_domain_menu_context() || !index || index == 0xffffu) return 0u;
+    if (!page_domain_user_context() || !index || index == 0xffffu) return 0u;
     if (index == LOWORD(domain.desktop_handle)) return domain.desktop_handle;
     if (!(backing = domain.guest_windows[index])) return 0u;
     return page_domain_read_owned_word(backing + MVDM_SOFTPC_WND_HEAD_HANDLE);
@@ -1615,7 +1049,7 @@ unsigned long mvdm_softpc_wow_page_domain_window_handle(unsigned short index)
 int mvdm_softpc_wow_page_domain_handle_metadata(unsigned short index,
     unsigned long *metadata)
 {
-    if (!page_domain_menu_context() || !metadata) return 0;
+    if (!page_domain_user_context() || !metadata) return 0;
     *metadata = page_domain_read_owned_word(domain.guest_handle_table +
         (ULONG)index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES + 8u);
     return 1;
@@ -1640,7 +1074,7 @@ static mvdm_softpc_wow_window_borrow *borrow_window_backing(ULONG backing)
 unsigned long mvdm_softpc_wow_page_domain_borrow_window(unsigned long window)
 {
     ULONG backing;
-    if (!page_domain_menu_context() ||
+    if (!page_domain_user_context() ||
             !(backing = page_domain_window_lookup(window))) return 0u;
     return borrow_window_backing(backing) ? backing : 0u;
 }
@@ -1677,7 +1111,7 @@ static int release_window_record(mvdm_softpc_wow_window_borrow *borrow,
 static int release_window_backing(ULONG backing, int retained_owner, int *collection_needed)
 {
     mvdm_softpc_wow_window_borrow *borrow;
-    if (!page_domain_menu_context() || !backing ||
+    if (!page_domain_user_context() || !backing ||
             !(borrow = window_borrow_find(backing))) return 0;
     return release_window_record(borrow, retained_owner, collection_needed);
 }
@@ -1700,7 +1134,7 @@ int mvdm_softpc_wow_page_domain_collect_retired_windows(void)
     mvdm_softpc_wow_window_borrow **link, **single = NULL, *borrow;
     ULONG candidates = 0;
     int complete = 1;
-    if (!page_domain_menu_context()) return 0;
+    if (!page_domain_user_context()) return 0;
     for (link = &window_borrows; (borrow = *link) != NULL; link = &borrow->next) {
         if (!borrow->retired) continue;
         borrow->collector_referenced = 0;
@@ -1764,7 +1198,7 @@ int mvdm_softpc_wow_page_domain_bind_window_host_storage(unsigned long backing,
     void *storage, mvdm_softpc_wow_host_window_dispose dispose)
 {
     mvdm_softpc_wow_window_borrow *borrow;
-    if (!page_domain_menu_context() || !storage || !dispose ||
+    if (!page_domain_user_context() || !storage || !dispose ||
             !(borrow = window_borrow_find(backing)) || !borrow->references ||
             borrow->retired || borrow->host_storage) return 0;
     borrow->host_storage = storage;
@@ -1775,7 +1209,7 @@ int mvdm_softpc_wow_page_domain_bind_window_host_storage(unsigned long backing,
 int mvdm_softpc_wow_page_domain_retain_host_window(unsigned long backing, void *storage)
 {
     mvdm_softpc_wow_window_borrow *borrow;
-    if (!page_domain_menu_context() || !storage ||
+    if (!page_domain_user_context() || !storage ||
             !(borrow = window_borrow_find(backing)) ||
             borrow->host_storage != storage || borrow->references == 0xffffffffu)
         return 0;
@@ -1786,7 +1220,7 @@ int mvdm_softpc_wow_page_domain_retain_host_window(unsigned long backing, void *
 void *mvdm_softpc_wow_page_domain_window_host_storage(unsigned long backing)
 {
     mvdm_softpc_wow_window_borrow *borrow;
-    if (!page_domain_menu_context() ||
+    if (!page_domain_user_context() ||
             !(borrow = window_borrow_find(backing)) || !borrow->references)
         return NULL;
     return borrow->host_storage;
@@ -1796,7 +1230,7 @@ int mvdm_softpc_wow_page_domain_read_window_identity(unsigned long backing,
     unsigned long *process_id, unsigned long *thread_id)
 {
     mvdm_softpc_wow_window_borrow *borrow;
-    if (!page_domain_menu_context() || !process_id || !thread_id ||
+    if (!page_domain_user_context() || !process_id || !thread_id ||
             !(borrow = window_borrow_find(backing)) || !borrow->references ||
             !borrow->process_id || !borrow->thread_id) return 0;
     *process_id = borrow->process_id;
@@ -1831,7 +1265,7 @@ int mvdm_softpc_wow_page_domain_read_window_words_view(unsigned long backing,
     mvdm_softpc_wow_window_borrow *borrow;
     mvdm_softpc_wow_window_words_view value;
     ULONG fields[6];
-    if (!page_domain_menu_context() || !view ||
+    if (!page_domain_user_context() || !view ||
             !(borrow = window_borrow_find(backing)) || !borrow->references) return 0;
     page_domain_copy_owned_ram(backing + MVDM_SOFTPC_WND_WW,
         fields, sizeof(fields));
@@ -1873,7 +1307,7 @@ static int page_domain_replace_window_links(ULONG count,
             (retired_count && !retired)) {
         SetLastError(ERROR_INVALID_PARAMETER); return 0;
     }
-    if (!page_domain_menu_context()) {
+    if (!page_domain_user_context()) {
         SetLastError(ERROR_INVALID_STATE); return 0;
     }
     /* Snapshot addresses in call-local storage. No guest callback/native
@@ -2048,11 +1482,6 @@ static void page_domain_withdraw_window(WORD index, ULONG guest_window,
             domain.guest_desktop_window + domain.client_delta);
         mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_CHILD, 0u);
         mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_OWNER, 0u);
-        /* Original createw.c releases the non-child menu association before
-         * destroying that menu. A retained callback WND must not retain the
-         * copied edge after this terminal unlink either. Child IDs are data. */
-        if (!page_domain_child_style(mvdm_cpu_access_current()->read_dword(guest_window + MVDM_SOFTPC_WND_STYLE)))
-            mvdm_cpu_access_current()->store_dword(guest_window + MVDM_SOFTPC_WND_MENU_OR_ID, 0u);
     }
     entry = domain.guest_handle_table +
         (ULONG)index * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;
@@ -2238,7 +1667,7 @@ int mvdm_softpc_wow_page_domain_collect_observed_classes(void)
     ULONG count = 0, server;
     DWORD error;
     int result = 0;
-    if (!page_domain_menu_context()) return 0;
+    if (!page_domain_user_context()) return 0;
     if (!mvdm_softpc_wow_page_domain_collect_retired_windows()) return 0;
     for (allocation = class_allocations; allocation; allocation = allocation->next)
         if (allocation->observed || allocation->released) break;
@@ -2282,7 +1711,7 @@ int mvdm_softpc_wow_page_domain_release_class(unsigned long server)
 {
     mvdm_softpc_wow_class_allocation *allocation;
     mvdm_softpc_wow_window_borrow *borrow;
-    if (!page_domain_menu_context() ||
+    if (!page_domain_user_context() ||
             !(allocation = page_domain_class_allocation(server))) return 0;
     /* A native registration and a copied reader have distinct lifetimes.
      * Never hide a still-published association; only withdrawn generations
@@ -2388,7 +1817,7 @@ int mvdm_softpc_wow_page_domain_borrow_callback_window(ULONG window, ULONG *back
     mvdm_softpc_wow_window_borrow *borrow;
     DWORD saved = GetLastError();
     if (!backing) { SetLastError(ERROR_INVALID_PARAMETER); return 0; }
-    if (!page_domain_menu_context()) { SetLastError(ERROR_INVALID_STATE); return 0; }
+    if (!page_domain_user_context()) { SetLastError(ERROR_INVALID_STATE); return 0; }
     if (!window || mvdm_cpu_access_current()->read_dword(domain.guest_teb + MVDM_SOFTPC_TEB_CACHED_HWND) != window) {
         *backing = 0; SetLastError(saved); return 1;
     }
@@ -2423,62 +1852,38 @@ static int __cdecl compare_window_observation_slot(const void *left, const void 
     return (a > b) - (a < b);
 }
 
-static int __cdecl compare_window_menu_slot(const void *left, const void *right)
-{
-    WORD a = LOWORD(((const mvdm_softpc_wow_window_menu_observation *)left)->window);
-    WORD b = LOWORD(((const mvdm_softpc_wow_window_menu_observation *)right)->window);
-    return (a > b) - (a < b);
-}
-
-static int copy_window_projection(ULONG backing,
-    const mvdm_softpc_wow_window_borrow *borrow, ULONG index,
-    mvdm_softpc_wow_window_observation *rows,
-    mvdm_softpc_wow_window_menu_observation *menus)
-{
-    if (!menus) return copy_window_observation(backing, borrow, &rows[index]);
-    /* ADAPTER-WOW-089: read this exact committed generation, not its CLS or
-     * unrelated relations/name. Guest execution and publication are excluded
-     * for the entire two-pass call, as for the full observation view. */
-    menus[index].window = page_domain_read_owned_word(backing + MVDM_SOFTPC_WND_HEAD_HANDLE);
-    menus[index].style = page_domain_read_owned_word(backing + MVDM_SOFTPC_WND_STYLE);
-    menus[index].process_id = borrow ? borrow->process_id : 0u;
-    return 1;
-}
-
-static int copy_current_window_view(ULONG capacity,
-    mvdm_softpc_wow_window_observation *rows,
-    mvdm_softpc_wow_window_menu_observation *menus, ULONG *count)
+int mvdm_softpc_wow_page_domain_copy_window_view(ULONG capacity,
+    mvdm_softpc_wow_window_observation *rows, ULONG *count)
 {
     ULONG i, needed = 0, copied = 0;
     mvdm_softpc_wow_window_borrow *borrow;
     DWORD saved = GetLastError();
-    if (!count || (capacity && !rows && !menus)) {
+    if (!count || (capacity && !rows)) {
         SetLastError(ERROR_INVALID_PARAMETER); return 0;
     }
-    if (!page_domain_menu_context()) {
+    if (!page_domain_user_context()) {
         SetLastError(ERROR_INVALID_STATE); return 0;
     }
     for (i = 1; i < MVDM_SOFTPC_HANDLE_ENTRY_COUNT - 1u; ++i)
         if (i == LOWORD(domain.desktop_handle) || domain.guest_windows[i]) ++needed;
     *count = needed;
-    if (!rows && !menus && !capacity) { SetLastError(saved); return 1; }
+    if (!rows && !capacity) { SetLastError(saved); return 1; }
     if (capacity < needed) { SetLastError(ERROR_INSUFFICIENT_BUFFER); return 0; }
     /* ADAPTER-WOW-085: every ordinary published WND was prepared with
      * a lifetime record. Reuse it instead of searching for each slot.
      * Preparation and pinned retired generations coexist here; only the
      * slot's current backing is a published observation. */
-    if (!copy_window_projection(domain.guest_desktop_window,
-            window_borrow_find(domain.guest_desktop_window), copied++, rows, menus)) return 0;
+    if (!copy_window_observation(domain.guest_desktop_window,
+            window_borrow_find(domain.guest_desktop_window), &rows[copied++])) return 0;
     for (borrow = window_borrows; borrow; borrow = borrow->next) {
         if (!window_borrow_is_current(borrow)) continue;
         if (copied >= needed) { SetLastError(ERROR_INVALID_STATE); return 0; }
-        if (!copy_window_projection(borrow->backing, borrow, copied++, rows, menus)) return 0;
+        if (!copy_window_observation(borrow->backing, borrow, &rows[copied++])) return 0;
     }
     if (copied != needed) { SetLastError(ERROR_INVALID_STATE); return 0; }
     /* Preserve ascending-slot row positions across a round trip,
      * without a second persistent index. */
-    if (menus) qsort(menus, copied, sizeof(*menus), compare_window_menu_slot);
-    else qsort(rows, copied, sizeof(*rows), compare_window_observation_slot);
+    qsort(rows, copied, sizeof(*rows), compare_window_observation_slot);
     SetLastError(saved);
     return 1;
 }
@@ -2498,7 +1903,7 @@ int mvdm_softpc_wow_page_domain_copy_process_window_view(ULONG process,
     if (!process || !count || (capacity && !rows)) {
         SetLastError(ERROR_INVALID_PARAMETER); return 0;
     }
-    if (!page_domain_menu_context()) { SetLastError(ERROR_INVALID_STATE); return 0; }
+    if (!page_domain_user_context()) { SetLastError(ERROR_INVALID_STATE); return 0; }
     first = local ? research_local_windows : window_borrows;
     for (borrow = first; borrow; borrow = local ? borrow->local_next : borrow->next) {
         ULONG slot;
@@ -2531,18 +1936,6 @@ int mvdm_softpc_wow_page_domain_copy_process_window_view(ULONG process,
     return 1;
 }
 
-int mvdm_softpc_wow_page_domain_copy_window_view(ULONG capacity,
-    mvdm_softpc_wow_window_observation *rows, ULONG *count)
-{
-    return copy_current_window_view(capacity, rows, NULL, count);
-}
-
-int mvdm_softpc_wow_page_domain_copy_window_menu_view(ULONG capacity,
-    mvdm_softpc_wow_window_menu_observation *rows, ULONG *count)
-{
-    return copy_current_window_view(capacity, NULL, rows, count);
-}
-
 /* Commit a captured observation view. Native observation belongs to WOW32;
  * a concurrent external mutation cannot invalidate this structural commit. */
 int mvdm_softpc_wow_page_domain_update_window_fields(ULONG count,
@@ -2558,7 +1951,7 @@ int mvdm_softpc_wow_page_domain_update_window_fields(ULONG count,
     if (!count || !rows || count >= MVDM_SOFTPC_HANDLE_ENTRY_COUNT) {
         SetLastError(ERROR_INVALID_PARAMETER); return 0;
     }
-    if (!page_domain_menu_context()) {
+    if (!page_domain_user_context()) {
         SetLastError(ERROR_INVALID_STATE); return 0;
     }
     targets = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*targets));
@@ -2668,7 +2061,7 @@ static int project_window_observations(ULONG count,
             count >= MVDM_SOFTPC_HANDLE_ENTRY_COUNT) {
         SetLastError(ERROR_INVALID_PARAMETER); return 0;
     }
-    if (!page_domain_menu_context()) {
+    if (!page_domain_user_context()) {
         SetLastError(ERROR_INVALID_STATE); return 0;
     }
     /* ADAPTER-WOW-105: only records already present can be withdrawn.

@@ -8,14 +8,6 @@
 wow_class_client_context *WINAPI wow_class_client_current(void);
 /* Match XP WNDPROC_WOW: both tag bits identify an encoded guest procedure. */
 #define FIXTURE_GUEST_PROC (WOW_WINDOW_PROC_TAG | 0x12340020u)
-static BOOL cpd_available;
-static unsigned cpd_calls;
-static wow_class_callproc cpd={FIXTURE_GUEST_PROC};
-static wow_class_callproc *WINAPI resolve_cpd(HANDLE handle)
-{
-    ++cpd_calls;
-    return handle==(HANDLE)0xffff1234 && cpd_available ? &cpd : NULL;
-}
 static unsigned errors, version_calls;
 static DWORD version = 0x030a;
 static BOOL raise_version;
@@ -270,7 +262,6 @@ typedef struct class_server_capture {
     WNDPROC procedure;
     DWORD flags;
     BOOL reject;
-    unsigned resolutions;
 } class_server_capture;
 
 static wow_class_lookup_entry *WINAPI capture_server_class(
@@ -281,15 +272,6 @@ static wow_class_lookup_entry *WINAPI capture_server_class(
     capture->procedure = request->lpfnWndProc;
     capture->flags = flags;
     return capture->reject ? NULL : &capture->entry;
-}
-
-static wow_class_callproc *WINAPI reject_server_callproc(
-    wow_class_register_context *context, HANDLE handle)
-{
-    class_server_capture *capture = context->binding;
-    CHECK(handle == (HANDLE)0xffff1234);
-    ++capture->resolutions;
-    return NULL;
 }
 
 static void verify_server_class_registration(void)
@@ -304,7 +286,7 @@ static void verify_server_class_registration(void)
     wow_task_order_thread thread = {0};
     wow_task_order_entry task = {0};
     wow_class_register_context context = {
-        &thread, capture_server_class, reject_server_callproc, &capture
+        &thread, capture_server_class, &capture
     };
     WNDCLASSEXA request = {sizeof(request)};
     CLSMENUNAME menu = {"client-menu", L"client-menu", NULL};
@@ -333,10 +315,10 @@ static void verify_server_class_registration(void)
     capture.reject = TRUE;
     request.lpfnWndProc = (WNDPROC)0xffff1234;
     CHECK(!xxxRegisterClassEx(&request, &menu, FNID_DIALOG, CSF_ANSIPROC, words, &context));
-    CHECK(capture.resolutions == 1 && capture.procedure == (WNDPROC)0xffff1234 &&
+    CHECK(capture.procedure == (WNDPROC)0xffff1234 &&
         request.lpfnWndProc == capture.procedure);
-    fprintf(stderr, "WOW_CLASS_SERVER_PROJECTION cases=%u invalid_cpd=%u errors=%u\n",
-        (unsigned)ARRAYSIZE(cases), capture.resolutions, errors);
+    fprintf(stderr, "WOW_CLASS_SERVER_PROJECTION cases=%u errors=%u\n",
+        (unsigned)ARRAYSIZE(cases), errors);
 }
 
 static void verify_class_module_selection(void)
@@ -450,28 +432,22 @@ int __cdecl main(void)
     version_domains();
     version=0x030a;wc.style=0;wc.hInstance=module;thread.pClientInfo=&client_info;
     wc.lpfnWndProc=(WNDPROC)0xffff1234;
-    atom=fixture_class_client_register(&context,&wc,words);
-    CHECK(atom && cpd_calls==0);
-    if(atom) CHECK(wow_class_client_unregister(&context,wc.lpszClassName,module));
-    context.resolve_callproc=resolve_cpd;
-    atom=fixture_class_client_register(&context,&wc,words);
-    CHECK(atom && cpd_calls==1);
-    if(atom) CHECK(wow_class_client_unregister(&context,wc.lpszClassName,module));
-    CHECK(classes.pclsPrivateList==NULL && wow_class_client_current()==NULL);
-    cpd_available=TRUE;
-    atom=fixture_class_client_register(&context,&wc,words);
-    CHECK(atom && cpd_calls==2 && classes.pclsPrivateList->hTaskWow==0x4321);
+    /* 0xffff is a legal high selector in an encoded WOW procedure. */
+    atom=wow_class_client_register_guest(&context,&wc,words);
+    CHECK(atom && classes.pclsPrivateList->hTaskWow==0x4321);
     if(atom) {
         binding=wow_class_words_acquire(&classes,atom,module);
-        CHECK(wow_class_words_target(binding,&target) && target.procedure==cpd.pfnClientPrevious);
+        CHECK(wow_class_words_target(binding,&target) && target.wow_encoded &&
+            target.procedure==(DWORD)wc.lpfnWndProc);
         wow_class_words_release(binding);
         CHECK(wow_class_client_unregister(&context,wc.lpszClassName,module));
     }
+    CHECK(classes.pclsPrivateList==NULL && wow_class_client_current()==NULL);
     procedure_encoding();
     class_version_resolution();
     xp_class_limits();
     verify_server_class_registration();
     verify_class_module_selection();
-    fprintf(stderr,"WOW_CLASS_CLIENT errors=%u version_calls=%u version_domains=5 server_owner=1 cpd=%u\n",errors,version_calls,cpd_calls);
+    fprintf(stderr,"WOW_CLASS_CLIENT errors=%u version_calls=%u version_domains=5 server_owner=1 guest_selector=FFFF\n",errors,version_calls);
     return errors != 0;
 }

@@ -1,40 +1,6 @@
 #include <windows.h>
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
 
-/* Only the menu-cleanup case replaces storage. It tests the original task
- * selector and native destruction, not CCPU publication; the real combined
- * native-menu/page-domain fixture covers that separate boundary. */
-LONG wow_menu_fixture_retire_fail;
-int __cdecl mvdm_softpc_wow_page_domain_publish_menus(unsigned long count,
-    const mvdm_softpc_wow_menu_observation *menus, unsigned long item_count,
-    const mvdm_softpc_wow_menu_query_item *items)
-{
-    (void)item_count; (void)items;
-#ifdef WOW_MENU_CLEANUP_FIXTURE
-    return count && menus;
-#else
-    (void)count; (void)menus;
-    SetLastError(ERROR_INVALID_STATE);
-    return 0;
-#endif
-}
-int __cdecl mvdm_softpc_wow_page_domain_retire_menus(unsigned long count,
-    mvdm_softpc_wow_menu_retirement *requests)
-{
-#ifdef WOW_MENU_CLEANUP_FIXTURE
-    unsigned long i;
-    for (i = 0; i < count; ++i) {
-        if (InterlockedExchange(&wow_menu_fixture_retire_fail, 0)) return 0;
-        requests[i].retired = 1;
-    }
-    return 1;
-#else
-    extern int __cdecl wow_fixture_real_page_retire_menus(unsigned long,
-        mvdm_softpc_wow_menu_retirement *);
-    return wow_fixture_real_page_retire_menus(count, requests);
-#endif
-}
-
 #ifdef WOW_CLASS_CLIENT_FIXTURE
 DWORD wow_class_fixture_words[2], wow_class_fixture_task;
 unsigned wow_class_fixture_publications;

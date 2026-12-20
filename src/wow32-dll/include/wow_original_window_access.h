@@ -9,7 +9,6 @@ VOID WINAPI wow_original_restore_window_words(struct _WW *, const struct mvdm_so
 const wow_window_layout *WINAPI wow_original_window_layout(void);
 VOID WINAPI wow_original_capture_window_words(const struct _WW *, struct mvdm_softpc_wow_window_words_view *);
 VOID WINAPI wow_original_initialize_window_state(struct tagWND *, const wow_window_state_initialization *);
-VOID WINAPI wow_original_bind_window_class(struct tagWND *, struct tagCLS *);
 VOID WINAPI wow_original_refresh_window_state(struct tagWND *, struct _WW *, const WINDOWINFO *, DWORD, DWORD);
 WORD WINAPI wow_original_window_fnid(struct tagWND *);
 WORD WINAPI wow_original_mark_window_destroyed(struct tagWND *);

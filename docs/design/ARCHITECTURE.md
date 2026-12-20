@@ -125,12 +125,21 @@ native-layout reader or additional semantic waiver follows from this design.
 
 ## WOW copied USER observation boundary — T447
 
-Owner-approved route E retains immutable USER16 readers and original WOW
-conversion/scheduling. Modern USER owns native objects; the existing worker
-page-domain owns their copied NT4-layout backing and reader lifetimes.
-WOW32 captures observations at serviced execution boundaries and commits
-structurally valid views with guest execution excluded. This is not native
-desktop-heap mapping or a claim of one atomic native-desktop snapshot.
+For the installed XP USER16 profile, USER queries call WOW thunks.
+Registration exchanges callbacks and returns zero for the unused gpsi.
+No guest SHAREDINFO, SERVERINFO or call-server flag is published. Preserve
+the separate shared clock, protected-mode state and original scheduling.
+See the [XP binary and query evidence](../etc/evidence/t510-s11.md).
+Do not infer support for a PMODE32 USER binary from this profile.
+
+The T447 host implementation still uses copied NT4-layout records for
+window identities, callback generations and class bindings. USER32 owns
+menu contents and relationships. WOW tracks created menu handles and their
+creator tasks for cleanup. External menus do not become task-owned.
+Modern USER owns native objects. WOW32 captures observations at serviced
+execution boundaries and commits structurally valid views with guest
+execution excluded. The copied layout itself has no established XP guest
+reader. Remove fields as their remaining host dependencies are eliminated.
 
 External existence, relationships, geometry/style and menu data may lag until
 a later boundary, without a millisecond freshness guarantee. Failure to

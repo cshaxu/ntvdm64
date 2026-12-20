@@ -16,16 +16,51 @@ priority lists. Only [Current](../../states/CURRENT.md) admits work.
 | S8 | RAP and network conversion | Test direct typed output for eight layouts. Retain guest offsets, encoding, partial results and errors. Remove the generic converter once no caller depends on it. |
 | S9 | Remaining host services | Review BaseSrv startup, COMMAND, Console, shadow registry, guest paths and VM ownership. Preserve VDM protocol and failure semantics. |
 | S10 | Final review | Reconcile the full physical census, net savings, mirror changes, closure and applicable delivery evidence. Explain remaining costs and the gap to the target. |
-| S11 | WOW and USER ownership | Trace window and menu snapshots, task, handle and callback lifetimes. Remove duplicate owners proven redundant against native USER32. |
-| S12 | C1 declarations | Recompute surviving SDK, internal and generated readers after S11. Verify ABI and packing on both widths. |
-| S13 | BaseSrv, VM and launch | Reconcile protocol records, task completion and adapter ownership. Preserve live VDM operations. |
-| S14 | Console, files, registry, network and devices | Remove redundant conversions using native providers while preserving isolation, guest layouts and failure semantics. |
-| S15 | Reconciliation | Recheck every component, mirror and delivery input. Report the remaining gap and any unresolved closure gate. |
+| S11 | [XP USER16](../evidence/t510-s11.md) | Stop at P3. The released product stays the behavioral baseline. The P4 drafts are outside the product. |
+| S12 | Empty B+C1 build | Start a measured candidate with no legacy B/C1 objects, include paths or generated carry-over. Reconstruct the minimum actual build boundary. |
+| S13 | First boot | Run the real launcher, broker and worker through DOS startup, command execution, exit and second launch. |
+| S14 | VM and device services | Recover the required DOS, V86, file, registry, redirector, device and multimedia behavior from native services. |
+| S15 | WOW execution | Start the original XP USER16 and run real Win16 programs with native USER/GDI, callbacks, task switching and cleanup. |
+| S16 | Contract closure | Resolve remaining tests and application failures including non-happy paths. Prove the absence of legacy dependencies. |
+| S17 | Minimum and release | Remove every remaining optional unit, remeasure the working set and deliver only the accepted implementation. |
 
-Remove control consumers before evaluating their private infrastructure.
-RAP has no dependency on the USER chain. Keep it after that chain so
-the USER observations and field audit stay together. Do not add estimates
-for full replacements to the incremental alternatives they supersede.
+## First-principles reconstruction after S11 P3
+
+The old S12 through S15 incremental sequence is superseded. Start with
+empty implementations, not a list of files presumed necessary. Treat the
+released P3 source as reference only. Keep its working build and releases
+available until the candidate passes. Do not link it as a fallback.
+
+1. Use an isolated source and build root. Keep the existing delivery tools,
+   CPU variants and public product entries. Begin with the actual C2 and
+   outer consumers. Enumerate includes, definitions, calling conventions,
+   imports, dynamic entry points, resources and link failures by consumer.
+   An empty build is expected to fail. Save and classify each dependency.
+   Prefer SDK declarations and native imports. No dummy returns, unresolved
+   imports or borrowed private headers to obtain a green link.
+2. Charge every new block to a consuming operation. Keep only proven
+   missing XP semantics in C1 and necessary conversions in B. One owner
+   for each piece of mutable state. Preserve the existing mirror, guest
+   and isolation boundaries. No growth by shifting work into outer
+   components, generators, build flags, tests or runtime dependencies.
+3. Record each working milestone independently. S13 must show real exit
+   status and cleanup, including exclusive and shared execution. S14
+   includes short and long paths, shadow writes, errors and guest variants.
+   S15 includes exact callback generation across destruction and reentry,
+   external aliases, control state, resources, DDE and menus. Reuse the
+   staged XP binary evidence. Do not assume the NT4 desktop graph.
+4. Treat a missing operation as a gap even when an application happens
+   to start. Exercise required success and error paths with existing tests.
+   Replace representation-only checks with observable contract checks,
+   preserving the failures they cover. Verify the normal and delayed
+   import sets, emitted link maps, build dependencies and loaded modules.
+5. For S17 report the smallest candidate demonstrated to pass, with
+   marginal costs and retained consumers. Count all physical production
+   code and charge any new supporting implementation wherever located.
+   A passing size is an upper bound on the minimum. A failure after a
+   deletion proves only that the tested implementation needed it. Keep
+   the target below 20000 and disclose any shortfall. Require full
+   layered Large, both releases, hashes and repository synchronization.
 
 Retain the [baseline and accounting](../../proposals/proposal-compat-non-mvdm-reduction-002.md).
 Charge replacement cost across layers and apply per-service limits. Report

@@ -13,8 +13,6 @@
 
 
 #include "precomp.h"
-#include "compat/include/wow_page_domain.h"
-#line 16
 #pragma hdrstop
 
 MODNAME(wuman.c);
@@ -138,7 +136,7 @@ ULONG FASTCALL WU32NotifyWow(PVDMFRAME pFrame)
                 if (pfinit16->lpCsrFlag) {
                     BYTE **lpT;
                     GETVDMPTR(pfinit16->lpCsrFlag, sizeof(DWORD), lpT);
-                    *lpT = (LPSTR)mvdm_softpc_wow_page_domain_guest_csr_flag(); /* DIVERGENCE(MVDM-HOST-DIV-300): guest byte. */
+                    *lpT = (LPSTR)&CallCsrFlag;
                     FLUSHVDMCODEPTR((ULONG)pfinit16->lpCsrFlag, sizeof(DWORD), lpT);
                     FREEVDMPTR(lpT);
                 }

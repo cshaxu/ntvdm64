@@ -73,7 +73,6 @@ try {
         'wow_control_draw_state_fixture',
         'wow_button_focus_service_probe', 'wow_dialog_native_owner_probe',
         'wow_control_fnid_fixture', 'wow_native_controls_fixture',
-        'wow_task_profile_fixture', 'wow_task_profile_existing_fixture',
         'wow_def_window_bits_fixture', 'wow_original_dde_free_fixture'
     ];
     const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };

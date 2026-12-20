@@ -6,7 +6,6 @@
 #include "include/wow_window_creation_binding.h"
 #include "include/wow_user_object_bindings.h"
 #include "include/wow_user_borrow_scope.h"
-#include "include/wow_menu_native_bindings.h"
 #include "include/wow_edit_call_bindings.h"
 #include "wow_registration_provider.h"
 #include <stdio.h>
@@ -318,11 +317,9 @@ LRESULT WINAPI wow_user_call_window_procA(WNDPROC procedure, HWND window,
     __try {
         /* CallWindowProc's tagged-WOW branch deliberately passes NULL WW;
          * it does not enter the bound window callback. Preserve that
-         * original subclass contract while publishing a menu carried by
-         * the message before the original callback converts its handle. */
+         * original subclass contract. */
         result = 0;
-        if (wow_user_window_refresh_message(window, message, wp, lp) &&
-                wow_menu_native_refresh_message(message, wp, lp))
+        if (wow_user_window_refresh_message(window, message, wp, lp))
             result = wow_registration_provider_current()->window_callback()(window, message, wp, lp,
                 (DWORD)(ULONG_PTR)procedure, NULL);
     } __finally {

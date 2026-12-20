@@ -192,13 +192,13 @@ int __cdecl main(void)
     CHECK(duplicate != event && GetHandleInformation(duplicate, &flags));
     CHECK(wow_user_task_lifecycle_init(&lifecycle, 0x0400, 0, 0, "RETIRE.EXE", NULL, 0x80000000u | (0x1234), 0, 0, 0, 0, 1, 1));
     CHECK(!wow_user_task_lifecycle_dispose(&lifecycle));
-    CHECK(GetLastError() == ERROR_BUSY && lifecycle.threads != NULL);
+    CHECK(GetLastError() == ERROR_BUSY && lifecycle.desktop.PtiList.Flink != &lifecycle.desktop.PtiList);
 
     /* A live object must not disappear with the table. No native object is
      * invented here: this sentinel tests the last-owner refusal separately
      * from original task cleanup, already exercised by retirement below. */
     CHECK(wow_user_task_lifecycle_unbind(wow_user_runtime_current()));
-    CHECK(lifecycle.threads == NULL);
+    CHECK(lifecycle.desktop.PtiList.Flink == &lifecycle.desktop.PtiList);
     lifecycle.objects->last_handle = 2;
     lifecycle.objects->entries[2].bType = TYPE_MENU;
     CHECK(!wow_user_session_detach(&registration));

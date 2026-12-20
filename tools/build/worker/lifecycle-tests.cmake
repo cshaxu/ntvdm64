@@ -67,7 +67,7 @@ original-ccpu386.lib
 get_target_property(page_flags unit_obj_compat_mvdm_softpc_wow_page_domain_obj COMPILE_FLAGS)
 worker_unit("obj/tests/lifecycle/page-real.obj"
   "${NTVDM_REPO}/test/integration/wow-class/mvdm_softpc_wow_page_domain_access.c" "${page_flags}")
-foreach(leaf IN ITEMS publish_menus retire_menus publish_named_class
+foreach(leaf IN ITEMS publish_named_class
     retire_class release_class set_expected_windows_version exchange_client_context)
   string(APPEND page_flags " /Dmvdm_softpc_wow_page_domain_${leaf}=wow_fixture_real_page_${leaf}")
 endforeach()
@@ -105,7 +105,7 @@ foreach(kind IN ITEMS retirement startup)
   if(kind STREQUAL "retirement")
     set(leaves handle_metadata)
   else()
-    set(leaves client_desktop_ready guest_shared_info)
+    set(leaves client_desktop_ready)
   endif()
   foreach(leaf IN LISTS leaves)
     string(APPEND flags " /Dmvdm_softpc_wow_page_domain_${leaf}=wow_fixture_real_page_${leaf}")

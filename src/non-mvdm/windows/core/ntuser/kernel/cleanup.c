@@ -71,7 +71,7 @@ static const struct { BYTE bObjectCreateFlags; } gahti[TYPE_CTYPES] = {
 /***************************************************************************\
 * PseudoDestroyClassWindows
 *
-* Walk the window tree from hwndParent looking for windows
+* Walk the enrolled handle table looking for windows
 * of class wndClass.  If one is found, destroy it.
 *
 *
@@ -82,17 +82,18 @@ static const struct { BYTE bObjectCreateFlags; } gahti[TYPE_CTYPES] = {
 * 25-Mar-1994 JohnC from win 3.1
 \***************************************************************************/
 
-VOID PseudoDestroyClassWindows(PWND pwndParent, PCLS pcls, wow_cleanup_context *context)
+static VOID PseudoDestroyClassWindows(PCLS pcls, wow_cleanup_context *context)
 {
     PWND pwnd;
     PTHREADINFO pti;
+    ULONG index;
 
     pti = PtiCurrent();
+    for (index = 0; index <= giheLast; ++index) {
+        PHE entry = &gSharedInfo.aheList[index];
+        if (entry->bType != TYPE_WINDOW) continue;
+        pwnd = (PWND)entry->phead;
 
-    /*
-     * Recursively walk the window list and zombie any windows of this class
-     */
-    for (pwnd = pwndParent->spwndChild; pwnd != NULL; pwnd = pwnd->spwndNext) {
 
         /*
          * If this window belongs to this class then zombie it
@@ -114,13 +115,6 @@ VOID PseudoDestroyClassWindows(PWND pwndParent, PCLS pcls, wow_cleanup_context *
                 wow_cleanup_set_window_procedure(context, pwnd, (WNDPROC_PWND)gpsi->apfnClientA.pfnDefWindowProc);
             }
         }
-
-        /*
-         * Recurse downward to look for any children that might be
-         * of this class.
-         */
-        if (pwnd->spwndChild != NULL)
-            PseudoDestroyClassWindows(pwnd, pcls, context);
     }
 }
 
@@ -197,7 +191,7 @@ VOID _WOWModuleUnload(HANDLE hModule, wow_cleanup_context *context) {
                     /*
                      * Zap all the windows around that belong to this class.
                      */
-                    PseudoDestroyClassWindows(PtiCurrent()->rpdesk->pDeskInfo->spwnd, *ppcls, context);
+                    PseudoDestroyClassWindows(*ppcls, context);
 
                     /*
                      * Win 3.1 does not distinguish between Dll's and Exe's

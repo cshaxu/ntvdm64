@@ -48,7 +48,7 @@ static void c_sas_loads(ULONG address, BYTE *output, ULONG bytes)
     ++fallback_reads;
     CopyMemory(output, checked_address(address, bytes), bytes);
 }
-static int page_domain_menu_context(void) { return context_active; }
+static int page_domain_user_context(void) { return context_active; }
 static void store(ULONG address, ULONG value)
 {
     CopyMemory(checked_address(address, sizeof(value)), &value, sizeof(value));

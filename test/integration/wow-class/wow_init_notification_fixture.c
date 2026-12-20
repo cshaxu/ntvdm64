@@ -39,11 +39,9 @@ static BOOL raise_notification, retire_notification;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr, \
     "FAIL line=%d error=%lu\n", __LINE__, GetLastError()); } } while (0)
 
-static unsigned long guest_shared;
-unsigned long __cdecl mvdm_softpc_wow_page_domain_guest_shared_info(void)
-{ return guest_shared; }
+static int desktop_ready;
 int __cdecl mvdm_softpc_wow_page_domain_client_desktop_ready(void)
-{ return 1; }
+{ return desktop_ready; }
 static BOOL initialize_task(void)
 {
     return output.pfnInitTask(0x0400, 0, 0, "APP.EXE", NULL, 0x80001234u, 0, 0x5678,
@@ -123,8 +121,8 @@ int __cdecl main(void)
     input.pfnGetProcModule16 = abi_module;
     CHECK(!UserRegisterWowHandlers(&input, &output));
     CHECK(output.pfnWowGetDefWindowProcBits == NULL);
-    guest_shared = 0x210000;
-    CHECK(UserRegisterWowHandlers(&input, &output) == guest_shared);
+    desktop_ready = 1;
+    CHECK(UserRegisterWowHandlers(&input, &output) == 0);
     CHECK(output.pfnWowGetDefWindowProcBits != NULL);
     CHECK(output.dwBldInfo == 0x05010000UL);
     CHECK(output.aiWowClass[FNID_SCROLLBAR-FNID_START] == WOWCLASS_SCROLLBAR);
@@ -183,7 +181,7 @@ int __cdecl main(void)
     CHECK(output.pfnWOWCleanup((HANDLE)0x1234, 0x1234));
     CHECK(binding.thread != NULL); /* Committed case retains normal retirement. */
     CHECK(wow_user_task_lifecycle_unbind(&binding));
-    CHECK(lifecycle->threads == NULL);
+    CHECK(lifecycle->desktop.PtiList.Flink == &lifecycle->desktop.PtiList);
 
     CHECK(wow_user_runtime_bind(&binding, &runtime, NULL, NULL));
     notifications = fail_count = 0; raise_notification = TRUE;
@@ -199,7 +197,7 @@ int __cdecl main(void)
     CHECK(wow_user_runtime_bind(&binding, &runtime, NULL, NULL));
     retire_notification = TRUE;
     CHECK(!initialize_task() && GetLastError() == ERROR_OPERATION_ABORTED);
-    CHECK(!wow_user_runtime_current() && !lifecycle->threads);
+    CHECK(!wow_user_runtime_current() && lifecycle->desktop.PtiList.Flink == &lifecycle->desktop.PtiList);
     CHECK(ticket_binds == 2);
     retire_notification = FALSE;
     CHECK(wow_user_runtime_bind(&binding, &runtime, NULL, NULL));

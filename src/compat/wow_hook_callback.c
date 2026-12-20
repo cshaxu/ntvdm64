@@ -7,7 +7,6 @@
 #include "wow_user_object_bindings.h"
 #include "wow_window_creation_binding.h"
 #include "compat/include/wow_user_runtime.h"
-#include "wow_menu_native_bindings.h"
 
 /* Original wowhooks.c owns hook identity, conversion, guest-stack allocation
  * and dispatch. Protect that whole interval, not just its final CallBack16.
@@ -126,18 +125,6 @@ LONG WINAPI WU32StdHookProc(INT code, LONG wp, LONG lp, INT index)
         root_count = hook_window_roots(active, hook_type, code, wp, lp, roots);
         if (!wow_user_window_refresh_payload(creation ? (HWND)wp : NULL,
                 roots, root_count)) __leave;
-        if (active && code >= 0 && lp) {
-            if (hook_type == WH_CALLWNDPROC) {
-                const CWPSTRUCT *message = (const CWPSTRUCT *)lp;
-                if (!wow_menu_native_refresh_message(message->message,
-                        message->wParam, message->lParam)) __leave;
-            } else if (hook_type == WH_GETMESSAGE || hook_type == WH_MSGFILTER ||
-                    hook_type == WH_SYSMSGFILTER) {
-                const MSG *message = (const MSG *)lp;
-                if (!wow_menu_native_refresh_message(message->message,
-                        message->wParam, message->lParam)) __leave;
-            }
-        }
         result = callbacks->invoke(code, wp, lp, index);
         completed = TRUE;
     } __finally {

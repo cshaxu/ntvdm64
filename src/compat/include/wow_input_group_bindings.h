@@ -13,7 +13,6 @@ typedef struct wow_input_desktop {
     LIST_ENTRY PtiList;
     wow_input_attachment *attachments;
     void (WINAPI *destroy_queue)(wow_task_order_queue *, wow_task_order_thread *);
-    struct wow_cleanup_desktop_info *pDeskInfo;
 } wow_input_desktop;
 void WINAPI zzzAddAttachment(wow_task_order_thread *, wow_task_order_queue *, LPBOOL);
 void WINAPI zzzRecalc2(wow_task_order_queue *, wow_task_order_thread *);

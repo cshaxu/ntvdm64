@@ -41,10 +41,8 @@ typedef struct wow_user_task_lifecycle {
     wow_class_lookup_context classes;
     wow_user_object_table *objects;
     wow_cleanup_shared cleanup_shared;
-    wow_cleanup_desktop_info cleanup_desktop;
     wow_cleanup_context cleanup;
     wow_user_task_lifecycle_callbacks callbacks;
-    struct wow_user_task_lifecycle_thread *threads;
     BOOL initialized;
     BOOL registered;
 } wow_user_task_lifecycle;

@@ -122,5 +122,3 @@
 #pragma comment(linker, "/alternatename:__imp__NtvdmGetWindowsDirectoryW=__imp_NtvdmGetWindowsDirectoryW")
 #pragma comment(linker, "/alternatename:_NtvdmGetSystemDirectoryW=NtvdmGetSystemDirectoryW")
 #pragma comment(linker, "/alternatename:__imp__NtvdmGetSystemDirectoryW=__imp_NtvdmGetSystemDirectoryW")
-#pragma comment(linker, "/alternatename:_mvdm_softpc_wow_page_domain_publish_system_color=mvdm_softpc_wow_page_domain_publish_system_color")
-#pragma comment(linker, "/alternatename:__imp__mvdm_softpc_wow_page_domain_publish_system_color=__imp_mvdm_softpc_wow_page_domain_publish_system_color")

@@ -28,7 +28,6 @@ wow_unit(obj_opennt-user_class-remove_obj "${NTVDM_REPO}/src/non-mvdm/windows/co
 wow_unit(obj_opennt-user_class-register_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/class.c" "${cflags} /DWOW_ORIGINAL_CLASS_REGISTRATION /FI \"${NTVDM_REPO}/tools/build/wow32/include/wow_user_client_view_layout.h\"")
 wow_unit(obj_opennt-user_taskman_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/taskman.c" "${cflags}")
 wow_unit(obj_wow32-dll_wow_input_membership_obj "${NTVDM_REPO}/src/compat/wow_input_membership.c" "${compat_wow_cflags}")
-wow_unit(obj_opennt-user_profile_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/profile.c" "${cflags}")
 wow_unit(obj_opennt-user_queue_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/queue.c" "${cflags}")
 wow_unit(obj_opennt-user_exitwin_obj "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/kernel/exitwin.c" "${cflags}")
 # Preserve original client and kernel table namespaces in this combined DLL.
@@ -96,7 +95,6 @@ wow_unit(obj_compat_wow_fonts_obj "${NTVDM_REPO}/src/compat/wow_fonts.c" "/nolog
 wow_unit(obj_compat_wow_dialog_slots_obj "${NTVDM_REPO}/src/compat/wow_dialog_slots.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
 wow_unit(obj_compat_wow_user_failure_obj "${NTVDM_REPO}/src/compat/wow_user_failure.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
 wow_unit(obj_compat_wow_native_controls_obj "${NTVDM_REPO}/src/compat/wow_native_controls.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
-wow_unit(obj_compat_wow_profile_native_obj "${NTVDM_REPO}/src/compat/wow_profile_native.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
 wow_unit(obj_compat_wow_task_event_binding_obj "${NTVDM_REPO}/src/compat/wow_task_event_binding.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
 wow_unit(obj_compat_wow_native_environment_obj "${NTVDM_REPO}/src/compat/wow_native_environment.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT")
 wow_unit(obj_wow32-system-import-abi-aliases_obj "${CMAKE_BINARY_DIR}/wow32-system-import-abi-aliases.c" "${adapter_cflags}")

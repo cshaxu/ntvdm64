@@ -15,7 +15,6 @@ typedef struct wow_user_native_call {
     HWND returned_window;
     HWND returned_payload[4];
     ULONG returned_count;
-    HMENU returned_menu;
 } wow_user_native_call;
 BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *, HWND);
 /* Nonblocking synchronous native dispatch (Peek/Enum/CallNextHook).
