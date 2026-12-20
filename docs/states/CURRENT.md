@@ -2,30 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T510 S10** - Final review complete. T closure blocked
-by the global build residual gate. [Final census and disposition](../etc/evidence/t510-s10.md).
-Large t510s9b passed at 0def30159. No later production changes.
+**Active: M0 T510 S11** - Reopened for the joint B and C1 size target.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S10, Ordinary, main. |
-| Admission And Approval | Owner authorized continuous T510 execution. |
-| Original Owner Request | Remove duplicate engines. Keep necessary XP state and conversion. |
+| Identifier Mode | M0 T510 S11, Ordinary, main. |
+| Admission And Approval | Owner reopened T510. Start with WOW and USER. |
+| Original Owner Request | Bring compat plus non-mvdm below 20000 lines without material growth in other components. |
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [sequence](../etc/operations/t510-reduction.md). |
-| Objective | Reconcile the fixed census, credit, residuals and closure. |
-| Non-goals | No C2, guest or unrelated changes. No displaced complexity. |
-| Reference Baseline | 0def30159. Fixed baseline b48455a66. |
-| Files And ABI Surface | B and C1, build, tests and evidence. Preserve guest ABI. |
-| Applicable Rules | Native Windows, adapter limits, XP subset, layered delivery. |
-| Verification | Verify input identity and reuse t510s9b. Check governance and cleanup. |
-| Expected Markers | Guest reports and failures checked. |
-| Asset Needs | Existing fixtures and private stages. |
-| Reporting Requirements | Net sizes, mirror counts, evidence. |
-| Stop Conditions | Reject regressions or excess cost. |
-| Exit Criteria | Prove retirement or document blockers after safe cuts. Large for product. |
-| Similar-Issue Sweep | Check callers, nested callbacks and cleanup. |
+| Objective | Trace duplicate USER state and prove native ownership before deletion. |
+| Non-goals | No guest changes, C2 growth or displaced complexity. |
+| Reference Baseline | 08e1f317e, 60482 lines. Keep b48455a66 for history. |
+| Files And ABI Surface | WOW B and C1, tests, wiring and evidence. Preserve guest ABI. |
+| Applicable Rules | Modern Windows first, adapter limits, XP subset, layered delivery. |
+| Verification | Census, ownership, reentry, HWND reuse, menu, teardown, Large for code. |
+| Expected Markers | Same guest reads and errors. One owner per state. |
+| Asset Needs | Existing fixtures and owned stages. |
+| Reporting Requirements | Per-component sizes, mirror delta, measured savings and blockers. |
+| Stop Conditions | Reject regressions, moved logic or material growth. |
+| Exit Criteria | Verify each removal and justify remaining state with consumers. |
+| Similar-Issue Sweep | Inspect batch and single-object paths and callback lifetimes. |
+
+## S10 Closure Record
+
+[Review](../etc/evidence/t510-s10.md) completed. Large t510s9b passed.
+The global build residual gate remains open for T closure.
 
 ## S9 Closure Record
 

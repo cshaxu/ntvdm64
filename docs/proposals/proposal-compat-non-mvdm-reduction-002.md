@@ -1,6 +1,23 @@
 # T510 Simplify Compat and non-MVDM, second attempt
 
-## Baseline and target
+## Reopened target from S11
+
+The owner reopened T510 after the [S10 review](../etc/evidence/t510-s10.md).
+Bring the combined physical total below 20000 lines without material
+growth in any other component. At 08e1f317e this requires at least
+40483 more lines removed from 60482. Keep the original S1 denominator
+for historical comparisons. The earlier half-size goal is superseded.
+
+Use the [component baseline](../etc/operations/t510-reduction.md#s11-component-baseline).
+Report gross increases for each component separately. Review every
+increase against its call sites. Small necessary wiring counts against
+savings. Reject moved implementations, generated substitutes, compressed
+formatting, comment-only savings or shifting obligations into tests.
+Keep the guest and C2 closure, behavior and existing regression scope.
+Measure physical lines and earned reductions separately. Report any
+shortfall explicitly. No change to the prior cleanup obligation.
+
+## Original baseline and target
 
 [T501](../history/m0-t501-closure.md) reduced the physical total from
 107332 to 94309. Its [ledger](../etc/evidence/t501-s15-prestudy.md)
@@ -17,7 +34,7 @@ splitlines and count binary files as zero lines. Report bytes separately.
 | C1, src/non-mvdm | 196 | 54224 | 1765132 | 1765132 |
 | Combined | 607 | 93799 | 3487276 | 3487304 |
 
-The second attempt targets at least 46900 net lines removed and at most
+The original second attempt targeted at least 46900 net lines removed and at most
 46899 remaining across both layers. Keep the denominator fixed. Charge
 all new replacement code once, including adapters, out-of-layer additions
 and generated equivalents. Give no credit for moves, reformatting, comment

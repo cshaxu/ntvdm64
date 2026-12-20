@@ -16,6 +16,11 @@ priority lists. Only [Current](../../states/CURRENT.md) admits work.
 | S8 | RAP and network conversion | Test direct typed output for eight layouts. Retain guest offsets, encoding, partial results and errors. Remove the generic converter once no caller depends on it. |
 | S9 | Remaining host services | Review BaseSrv startup, COMMAND, Console, shadow registry, guest paths and VM ownership. Preserve VDM protocol and failure semantics. |
 | S10 | Final review | Reconcile the full physical census, net savings, mirror changes, closure and applicable delivery evidence. Explain remaining costs and the gap to the target. |
+| S11 | WOW and USER ownership | Trace window and menu snapshots, task, handle and callback lifetimes. Remove duplicate owners proven redundant against native USER32. |
+| S12 | C1 declarations | Recompute surviving SDK, internal and generated readers after S11. Verify ABI and packing on both widths. |
+| S13 | BaseSrv, VM and launch | Reconcile protocol records, task completion and adapter ownership. Preserve live VDM operations. |
+| S14 | Console, files, registry, network and devices | Remove redundant conversions using native providers while preserving isolation, guest layouts and failure semantics. |
+| S15 | Reconciliation | Recheck every component, mirror and delivery input. Report the remaining gap and any unresolved closure gate. |
 
 Remove control consumers before evaluating their private infrastructure.
 RAP has no dependency on the USER chain. Keep it after that chain so
@@ -335,3 +340,48 @@ position and wake feasibility before changing reserve. P22 verify
 against XP and SoftPC, both CPU profiles and all-layer Large. Prefer
 correct behavior, minimal XP differences and then shared code shape,
 in that order. Reject speculative runtime branches and extra workers.
+
+## S11 component baseline
+
+Git tree 08e1f317e. Group tracked blobs by first directory under src.
+Exclude README names case-insensitively. Count bytes before decoding.
+Use bytes.splitlines() for text and zero lines for blobs containing NUL.
+This size inventory differs from the mirror population, which includes
+README inputs where applicable. Track new directories from zero.
+Compare each stage with both its parent and this baseline. Include
+outside-source wiring and generated equivalents in the cost review.
+
+| Directory under src | Files | Lines | Bytes |
+| --- | ---: | ---: | ---: |
+| addon | 84 | 17578 | 496424 |
+| common | 61 | 4605 | 211357 |
+| compat | 381 | 36271 | 1561888 |
+| frontend-base | 4 | 398 | 18265 |
+| lib-nxvm | 82 | 5922 | 326522 |
+| lib-win32 | 71 | 4448 | 186596 |
+| mvdm-guest | 1742 | 780545 | 26946902 |
+| mvdm-host | 1038 | 411373 | 10511813 |
+| mvdm-templates | 74 | 254829 | 12255530 |
+| non-mvdm | 150 | 24211 | 839247 |
+| ntcon-exe | 23 | 5029 | 244187 |
+| nthook-dll | 7 | 387 | 18486 |
+| ntmon-exe | 3 | 666 | 33750 |
+| ntsrv-exe | 22 | 9312 | 480446 |
+| ntvdm-exe | 38 | 3318 | 132056 |
+| ntvdmd-dll | 2 | 46 | 2545 |
+| ntvwm-exe | 9 | 2025 | 98624 |
+| run16-exe | 11 | 951 | 43922 |
+| vdmredir-dll | 2 | 31 | 1054 |
+| vjoy-dll | 1 | 9 | 619 |
+| worker-base | 7 | 434 | 20661 |
+| wow32-dll | 10 | 327 | 13090 |
+
+WOW and USER account for 18365 lines of B and 6856 of C1 by primary
+file responsibility, including w32inc and excluding public headers.
+Even removing all 25221 would leave 35261. Review non-USER costs in
+parallel with the size budget. Do not forecast the entire family as
+removable. In S11 start at wow_window_words_binding.c graph projection,
+wow_user_object_bindings.c window views and wow_menu_client_bindings.c
+menu views. Check whether each needs its own copy and lifetime against
+mvdm_softpc_wow_page_domain.c. Test native destruction during callbacks,
+pinned reads, handle reuse and partial failure before withdrawing state.
