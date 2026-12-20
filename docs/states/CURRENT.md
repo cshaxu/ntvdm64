@@ -6,6 +6,12 @@
 
 ## T510 S3 Closure Record
 
+[One-tick display cadence](../etc/evidence/t510-s3.md#s3-p15-display-cadence)
+P15 adds one C2 point, two lines, with no reduction credit. C2 Large
+548 units and 43 gates including same-package retry. Owner-reported
+startup audio discontinuities reproduced on both settings and remain
+open separately. S4 remains unadmitted.
+
 [Final orchestration](../etc/evidence/t510-s3.md#s3-p11-to-p14-final-orchestration).
 All-layer Large t510s3close passed 908 units and 44/44 gates on the
 first attempt. Both destinations verified. From product start through

@@ -307,3 +307,13 @@ timing to the smallest discriminating path. Do not repeat entire passing
 deliveries solely for statistics. Record slower or noisy cases. Show the
 total observed wall time alongside any local gain. A reduction in summed
 work alone does not establish a faster delivery.
+
+### S3 P15 display cadence
+
+Compare the same x86 SPC486 worker with a one- or two-tick video flush.
+Use isolated Win95 and Me installations, opposite run orders, a moving
+outline and a solid fill control. Keep independent mode, palette, cursor,
+blocked and streaming tests. Require an improvement in distinct observed
+outline positions per second in both systems and orders. Do not apply
+the SoftPC latency or FPS estimates to this project. Recheck the mirror
+charge against XP and require C2 Large before closing the exception.

@@ -33,6 +33,10 @@ to extend that exception to same-page RAM WORD stores and share the
 predicate across both widths. Keep cross-page and device dispatch.
 Account for them separately from the Compat and non-MVDM reduction.
 
+The owner approved S3 P15 for a one-line graphics cadence change subject
+to local Win95 and Me evidence. Charge the C2 increase without reduction
+credit. Preserve the CPU, timer, mode-change delay and input path.
+
 ## Owner-approved order
 
 The [S1 audit](../etc/evidence/t510-s1.md) is closed. The x87 exception

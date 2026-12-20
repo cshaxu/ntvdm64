@@ -472,7 +472,7 @@ GLOBAL COLOURTAB monoColours =
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::: Useful Constants */
 
 #define MOUSE_DELAY 2
-#define TICKS_PER_FLUSH 2       /* PC ticks per screen flush     */
+#define TICKS_PER_FLUSH 1       /* PC ticks per screen flush     */
 
 /*:::::::::::::::::::::::::::::::::::::::::: Not supporting v7vga mode, yet */
 

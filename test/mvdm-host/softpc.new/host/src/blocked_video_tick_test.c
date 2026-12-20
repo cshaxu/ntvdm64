@@ -82,24 +82,24 @@ int main(void)
     unsigned case_index;
     video_adapter=(int)(INT_PTR)configured_adapter(C_GFX_ADAPTER);
     CHECK(video_adapter==VGA);
-    presentation_updated=TRUE;CursorResizeNeeded=1;flush_count=TICKS_PER_FLUSH-1;
+    presentation_updated=TRUE;CursorResizeNeeded=1;
     CntrlHandlerState=CNTRL_VDMBLOCKED;
     nt_graphics_tick();
     CHECK(!routes && !paints && !frames && !shapes && !errors);
-    CHECK(presentation_updated && CursorResizeNeeded && flush_count==TICKS_PER_FLUSH-1);
+    CHECK(presentation_updated && CursorResizeNeeded && !flush_count);
     changing=1;mode_change_now=1;nt_graphics_tick();
     CHECK(changing && mode_change_now==1 && !modes && !routes);
     changing=mode_change_now=0;
     CntrlHandlerState=0;nt_graphics_tick();
     CHECK(routes==1 && paints==1 && frames==1 && shapes==1 && !presentation_updated && !errors);
-    sc.ScreenState=STREAM_IO;CntrlHandlerState=CNTRL_VDMBLOCKED;flush_count=1;
-    nt_graphics_tick();CHECK(!configs && !streams && flush_count==1 && routes==1);
+    sc.ScreenState=STREAM_IO;CntrlHandlerState=CNTRL_VDMBLOCKED;
+    nt_graphics_tick();CHECK(!configs && !streams && !flush_count && routes==1);
     CntrlHandlerState=0;nt_graphics_tick();CHECK(configs==1 && streams==1 && flush_count==0);
     /* Independent shell-count bits do not suspend rendering. */
-    sc.ScreenState=0;CntrlHandlerState=3;flush_count=1;nt_graphics_tick();CHECK(frames==2);
+    sc.ScreenState=0;CntrlHandlerState=3;nt_graphics_tick();CHECK(frames==2);
     /* A real failure on an owned channel is still reported, never hidden. */
-    send_error=ERROR_NOT_READY;flush_count=1;nt_graphics_tick();CHECK(errors==1 && frames==3);
-    send_error=ERROR_BROKEN_PIPE;flush_count=1;nt_graphics_tick();CHECK(errors==2 && frames==4);
+    send_error=ERROR_NOT_READY;nt_graphics_tick();CHECK(errors==1 && frames==3);
+    send_error=ERROR_BROKEN_PIPE;nt_graphics_tick();CHECK(errors==2 && frames==4);
     /* Original handoff's final paint precedes setting the blocked bit. */
     send_error=0;CntrlHandlerState=0;presentation_updated=TRUE;publish_text_update();
     CHECK(frames==5 && !presentation_updated && errors==2);
@@ -111,9 +111,16 @@ int main(void)
     for (video_adapter=MDA; video_adapter<=CGA; ++video_adapter) {
         flush_count=0;paints=frames=0;
         nt_graphics_tick();
-        CHECK(!paints && !frames && presentation_updated && flush_count==1);
-        nt_graphics_tick();
         CHECK(paints==1 && !frames && presentation_updated && !flush_count);
+    }
+    /* Consecutive eligible EGA and VGA ticks each service fresh damage. */
+    for (case_index=0;case_index<2;++case_index) {
+        video_adapter=case_index ? VGA : EGA;
+        presentation_updated=FALSE;
+        paints=frames=0;
+        nt_graphics_tick();
+        nt_graphics_tick();
+        CHECK(paints==2 && frames==2 && !flush_count);
     }
     /* The original scheduler latches the delay, applies once while pending,
      * and resumes ordinary paint on the next complete flush interval. */
@@ -125,10 +132,10 @@ int main(void)
     for(case_index=1;case_index<EGA_TICK_DELAY;++case_index)nt_graphics_tick();
     CHECK(modes==1 && pending_at_apply && !changing && !paints && !frames);
     palette_pending=1;CursorResizeNeeded=1;
-    for(case_index=0;case_index<TICKS_PER_FLUSH;++case_index)nt_graphics_tick();
+    nt_graphics_tick();
     CHECK(palette_changes==1 && !CursorResizeNeeded && paints==1 && frames==1 && modes==1);
     palette_pending=0;ConsoleNoUpdates=TRUE;paints=frames=0;presentation_updated=TRUE;
-    for(case_index=0;case_index<TICKS_PER_FLUSH;++case_index)nt_graphics_tick();
+    nt_graphics_tick();
     CHECK(!paints && frames==1);
     /* Fullscreen graphics must execute original repaint/gates, not merely
      * notify a publisher holding the previous DIB. Only software text needs a frame send. */
@@ -147,7 +154,7 @@ int main(void)
     }
     CHECK(rearms==1);
     /* A clean flush must not send another copy of the previous text. */
-    ConsoleNoUpdates=TRUE;flush_count=TICKS_PER_FLUSH-1;
+    ConsoleNoUpdates=TRUE;
     frames=0;nt_graphics_tick();CHECK(!frames && !presentation_updated);
     ConsoleNoUpdates=FALSE;
     sc.ScreenState=FULLSCREEN;

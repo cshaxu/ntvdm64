@@ -7267,3 +7267,4 @@ X12624,src/mvdm-host/softpc.new/base/ccpu386/fpu.c,replace,4861,4833,1,1,approve
 X12625,src/mvdm-host/softpc.new/base/ccpu386/fpu.c,replace,4870,4842,1,1,approved-retain,T510 S2. CheckOUPForIntel samples MSVC sticky flags once per result. Owner-approved SoftPC c3adc79f exception. See ../t510-s2.md.
 X12626,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,replace,615,597,1,6,approved-retain,Use the common predicate for physical WORD reads and retain the original fallback.
 X12627,src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,insert,855,849,0,5,approved-retain,Same-page RAM WORD store only. Preserve checkAccess and the original device and split dispatch.
+X12628,src/mvdm-host/softpc.new/host/src/nt_graph.c,replace,615,475,1,1,approved-retain,One eligible graphics tick per flush. Paired Win95 and Me outline captures and shared adapter controls in t510-s3.md P15.
