@@ -29,6 +29,11 @@ binary COFF parsing and linked MAP inspection for storage, ownership,
 overlap and startup binding. Production and instrumented links share it.
 Build CMD entrypoints do not require Node.js. Generated runtime staging CMDs
 use `native/package-manifest.cmake` for strict manifest validation.
+For a disposable runtime, `refresh-package.cmd` runs the parser in
+`native/refresh-package.cmake`. Both SHA-256 passes run inside CMake.
+One multi-image stamp follows successful preflight. Discard the stage on
+failure. A failed batch can leave partially stamped images without a
+completion manifest.
 
 Product verification supervises ordinary Node guest-runner commands with
 the [MIT-licensed headless-run v2.0.0 x64](https://github.com/mnaoumov/headless-run/releases/tag/v2.0.0).

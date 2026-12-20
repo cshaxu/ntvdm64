@@ -180,6 +180,25 @@ assert(fs.existsSync(path.join(pkg, manifestName)));
 fs.copyFileSync(manifest, path.join(pkg, manifestName));
 console.log('PASS physical copy and refresh, resource identity, provenance and all-input preflight');
 
+// The last file matches its declared hash but cannot accept a PE resource.
+// This fails after the earlier images have changed, unlike the preflight case.
+const partial = path.join(out, 'partial refresh');
+fs.mkdirSync(partial);
+const broken = rows.map(row => ({ ...row }));
+for (const row of broken) fs.copyFileSync(path.join(system, row.Name), path.join(partial, row.Name));
+const last = path.join(partial, broken.at(-1).Name);
+fs.writeFileSync(last, 'not a PE image');
+broken.at(-1).Sha256 = hashFile(last);
+writeJson(path.join(partial, manifestName), broken);
+const interrupted = invokeRuntimeCmd('build/.ninja/build-tools/refresh-package.cmd', [partial]);
+assert.notEqual(interrupted.status, 0);
+assert.match(interrupted.stderr, /Package identity write failed/);
+assert.notEqual(readPackageIdentity(path.join(partial, broken[0].Name)), idBytes(broken[0].PackageId));
+assert(!fs.existsSync(path.join(partial, manifestName)));
+assert(!fs.existsSync(path.join(partial, 'package-identity.pending')));
+assertSource();
+console.log('PASS incomplete batch stamp invalidates the manifest and leaves source intact');
+
 for (const name of ['builds', 'logs', 'logs2', 'empty']) fs.mkdirSync(path.join(pkg, name));
 const hidden = path.join(pkg, 'hidden.txt');
 fs.writeFileSync(hidden, 'hidden input');
