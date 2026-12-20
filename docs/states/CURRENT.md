@@ -2,7 +2,30 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T510 S9 is closed. T510 remains open.
+**Active: M0 T510 S10** - Final review complete. T closure blocked
+by the global build residual gate. [Final census and disposition](../etc/evidence/t510-s10.md).
+Large t510s9b passed at 0def30159. No later production changes.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T510 S10, Ordinary, main. |
+| Admission And Approval | Owner authorized continuous T510 execution. |
+| Original Owner Request | Remove duplicate engines. Keep necessary XP state and conversion. |
+| Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [sequence](../etc/operations/t510-reduction.md). |
+| Objective | Reconcile the fixed census, credit, residuals and closure. |
+| Non-goals | No C2, guest or unrelated changes. No displaced complexity. |
+| Reference Baseline | 0def30159. Fixed baseline b48455a66. |
+| Files And ABI Surface | B and C1, build, tests and evidence. Preserve guest ABI. |
+| Applicable Rules | Native Windows, adapter limits, XP subset, layered delivery. |
+| Verification | Verify input identity and reuse t510s9b. Check governance and cleanup. |
+| Expected Markers | Guest reports and failures checked. |
+| Asset Needs | Existing fixtures and private stages. |
+| Reporting Requirements | Net sizes, mirror counts, evidence. |
+| Stop Conditions | Reject regressions or excess cost. |
+| Exit Criteria | Prove retirement or document blockers after safe cuts. Large for product. |
+| Similar-Issue Sweep | Check callers, nested callbacks and cleanup. |
 
 ## S9 Closure Record
 
