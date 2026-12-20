@@ -164,6 +164,13 @@ or recompilation of original Microsoft guests; apply the
 
 ## Engineering tools
 
+Run `node tools/audit/DeliveryTiming.mjs build/delivery-ID` for an offline
+JSON breakdown of recorded steps, gate overlap and unit lanes. A compact
+archive with receipts at its root also works. Read each attempt separately.
+Retained passes do not add elapsed work. Missing Full wall time stays null.
+The lane model follows the P5/P6 barrier order. This report never approves
+a delivery or selects cases. See [P8](../docs/etc/evidence/t510-s3.md#s3-p8-delivery-timing).
+
 `test/tools/build-win95-editor.cmd output destination features [welcome-title-hex]`
 uses the same native editor-controller graph as Win31. Features are a quoted
 semicolon-separated list selected by the integration runner; the optional

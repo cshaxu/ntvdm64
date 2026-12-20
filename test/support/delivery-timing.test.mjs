@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { deliveryTiming, gateTiming, summarize, unitTiming } from '../../tools/audit/DeliveryTiming.mjs';
+
+const gate = (Gate, StartMs, ElapsedMs, CleanupMs = 0) =>
+    ({ Gate, StartMs, ElapsedMs, CleanupMs, Passed: true });
+
+test('gate work includes cleanup and counts each wall interval once', () => {
+    const result = gateTiming({ ElapsedMs: 18, Gates: [
+        gate('c', 9, 3), gate('a', 2, 6, 1), gate('b', 5, 4, 2), gate('d', 6, 1), gate('e', 14, 0)
+    ] });
+    assert.deepEqual(result.byConcurrencyMs, { 0: 8, 1: 4, 2: 5, 3: 1 });
+    assert.deepEqual(result.soloMs, { a: 3, c: 1 });
+    assert.equal(result.workMs, 17);
+    assert.equal(result.cleanupMs, 3);
+    assert.equal(result.coveredMs, 10);
+    assert.equal(result.overlapMs, 7);
+    assert.equal(result.lastOverlapMs, 11);
+});
+
+test('incomplete retries keep failures and exclude earlier attempts', () => {
+    const result = gateTiming([{ ...gate('old', 100, 50), PassedIn: 'prior' },
+        { ...gate('current', 3, 4, 1), Passed: false }]);
+    assert.equal(result.wallMs, null);
+    assert.equal(result.lastEndMs, 8);
+    assert.deepEqual(result.retained, ['old']);
+    assert.deepEqual(result.failed, ['current']);
+    assert.equal(result.executed, 1);
+    assert.equal(result.workMs, 5);
+});
+
+test('invalid intervals and duplicate identities cannot inflate a report', () => {
+    assert.throws(() => gateTiming([gate('a', 0, -1)]), /Invalid timing/);
+    assert.throws(() => gateTiming([gate('a', 0, 1), gate('a', 3, 1)]), /repeated/);
+    assert.throws(() => gateTiming({ ElapsedMs: 1, Gates: [gate('a', 0, 4)] }), /outside/);
+});
+
+test('delivery gaps and failed steps remain distinct from repeated work', () => {
+    const result = deliveryTiming('test 10 3s exit=1\r\ntest 20 4s exit=0\n');
+    assert.equal(result.spanSeconds, 14);
+    assert.equal(result.gapSeconds, 7);
+    assert.equal(result.stepSeconds, 7);
+    assert.equal(result.steps[0].exit, '1');
+    assert.throws(() => deliveryTiming('test 10 3s exit=1\ntest 12 1s exit=0'), /Overlapping/);
+});
+
+test('unit model separates concurrent branches and rejects missing cases', () => {
+    const suites = ['test-support', 'addon', 'ctest', 'native-host'].map((name, i) =>
+        ({ name, runs: 1, elapsedMs: i + 4, buildMs: 1, preparationMs: 1, executionMs: i + 1 }));
+    const checkpoint = { passed: true, elapsedMs: 18, suites, cases: suites.map(() => ({ elapsedMs: 2 })) };
+    const result = unitTiming(checkpoint);
+    assert.deepEqual(result.model, { support: 4, addon: 5, host: 13, chainMs: 17, residualMs: 1 });
+    assert.equal(result.laneResidualMs, 4);
+    assert.equal(result.caseWorkMs, 8);
+    suites[0].name = 'unknown';
+    assert.equal(unitTiming(checkpoint).model, undefined);
+    checkpoint.cases.pop();
+    assert.throws(() => unitTiming(checkpoint), /count mismatch/);
+    assert.equal(unitTiming({ ...checkpoint, passed: false }).passed, false);
+});
+
+test('a previous checkpoint cannot add work to a retry or a different layer', () => {
+    const checkpoint = { fromLayer: 'all', suites: [], cases: [], elapsedMs: 123, passed: false };
+    assert.equal(summarize(null, null, checkpoint).units.wallMs, 123);
+    const retry = { FromLayer: 'C2', ElapsedMs: 1, Gates: [] };
+    assert.throws(() => summarize(null, retry, checkpoint), /layer mismatch/);
+    retry.Gates.push({ Gate: 'unit-tests', PassedIn: 'prior' });
+    assert.equal(summarize(null, retry, checkpoint).units, null);
+});
