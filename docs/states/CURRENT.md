@@ -2,30 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T510 S12** - Layer ownership.
+**Active: M0 T510 S13** - Isolated first DOS boot.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S12, Ordinary, main. |
-| Admission And Approval | Owner reopened S12. S13 paused. |
-| Original Owner Request | Fix layer ownership before shrinking B+C1. |
+| Identifier Mode | M0 T510 S13, Ordinary, main. |
+| Admission And Approval | Owner authorized automatic S13 after production S12. |
+| Original Owner Request | Rebuild B+C1 jointly from zero and prove DOS execution. |
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [plan](../etc/operations/t510-reduction.md). |
-| Objective | Audit A-F ownership on the production path. |
-| Non-goals | No replacement deployment, ABI change or C2 growth. |
-| Reference Baseline | S11 P4 0144792a0, 55699 lines. [S12 measured subset](../etc/evidence/t510-s12.md). |
-| Files And ABI Surface | A-F and fixtures. Three groups research one shared B+C1 candidate in isolation. |
-| Applicable Rules | Native first, XP semantics, layered delivery. |
-| Verification | Large B passed. F dispatch Medium RPC and nesting. |
-| Expected Markers | Atomic commit, guest ACK and cancellation. |
-| Asset Needs | Existing SDK and fixtures. |
-| Reporting Requirements | Component costs and mirror deltas. |
-| Stop Conditions | Reject fallback and stubs. |
-| Exit Criteria | Prove ownership, test and deliver. |
-| Similar-Issue Sweep | Check resources, imports and generated inputs. |
+| Objective | Launch a real DOS task, exit, release and launch again. |
+| Non-goals | No research deployment, protocol change or new C2 diff. |
+| Reference Baseline | [S12](../etc/evidence/t510-s12.md) production 55707, joint subset 1907. P4 size denominator 55699. |
+| Files And ABI Surface | Isolated B+C1, current D payloads and actual F consumers. |
+| Applicable Rules | Native first, XP semantics, no growth in outer components. |
+| Verification | Trace imports, server binding, real guest output and receipts on both profiles. |
+| Expected Markers | Correct exit code, no stale binding, second session succeeds. |
+| Asset Needs | Existing SDK, XP guest and short test paths. |
+| Reporting Requirements | Charge all supporting lines, report mirror deltas and untested surfaces. |
+| Stop Conditions | Reject stubs, borrowed providers, production fallback or disk below 275 GiB. |
+| Exit Criteria | Prove exclusive and shared DOS paths with cleanup. |
+| Similar-Issue Sweep | Check delayed imports, concurrent ownership and cancellation. |
 
-S12 t510s12a Large, t510s12b F Medium passed. S13 paused. Keep O: free space above 275 GiB.
+## S12 Closure Record
+
+[Production and research](../etc/evidence/t510-s12.md) closed separately.
+Large t510s12c passed 93 units and 46 gates. C1 169/733, C2 2723/7173.
+The isolated run16 link alone does not establish guest execution.
 
 ## S11 Closure Record
 
