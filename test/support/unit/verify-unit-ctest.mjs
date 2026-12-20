@@ -1,3 +1,4 @@
+import { ctestPlan, reconcileCTest } from './ctest-plan.mjs';
 import { includesOwner, scope } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -45,29 +46,13 @@ async function run(architecture, phase, execute) {
     try {
         const result = await execute(prefix);
         phases.push({architecture, phase, elapsedMs: Math.round(performance.now() - begin), ...result});
+        if (result.exit !== 0) record();
         return result.exit;
     } catch (error) {
         phases.push({architecture, phase, elapsedMs: Math.round(performance.now() - begin), error: error.message});
-        throw error;
-    } finally {
         record();
+        throw error;
     }
-}
-
-// Read CTest's own JUnit receipt, preserving the separate raw report.
-function readCases(file, architecture, registrations) {
-    const xml = fs.readFileSync(file, 'utf8');
-    const rows = [...xml.matchAll(/<testcase name="([^"]+)"[^>]* time="([0-9.]+)" status="([^"]+)">([\s\S]*?)<\/testcase>/g)];
-    const declared = /<testsuite\s[^>]*\btests="(\d+)"/.exec(xml);
-    assert(declared && Number(declared[1]) === rows.length && rows.length === registrations.size,
-        'Incomplete CTest timing receipt');
-    assert.equal(new Set(rows.map(row => row[1])).size, rows.length, 'Duplicate CTest case name');
-    return rows.map(([, name, seconds, status, body]) => {
-        const component = registrations.get(name);
-        assert(component, 'Unexpected CTest case: ' + name);
-        return {architecture, component, name, elapsedMs: Math.round(Number(seconds) * 1000),
-            passed: status === 'run' && !/^\s*<(?:failure|error|skipped)\b/m.test(body)};
-    });
 }
 
 async function invoke(architecture, phase, args) {
@@ -88,28 +73,16 @@ for (const architecture of architectures) {
     ];
     assert.equal(await invoke(architecture, 'discover', [...selection, '--show-only=json-v1']), 0, 'CTest discovery failed');
     const listing = JSON.parse(fs.readFileSync(path.join(output, architecture + '-discover.stdout'), 'utf8'));
-    const {files, nodes} = listing.backtraceGraph;
-    const registrations = new Map(listing.tests.map(({name, backtrace}) => {
-        const source = files[nodes[backtrace].file];
-        const [root, component] = path.relative(repo, source).split(path.sep);
-        assert(root === 'test' && component && fs.existsSync(path.join(repo, 'src', component)),
-            'CTest case without a production component: ' + name);
-        return [name, component];
-    }));
-    assert(registrations.size && registrations.size === listing.tests.length, 'Missing or duplicate CTest registrations');
-
-    if (scope !== 'all') {
-        for (const [name, component] of registrations) {
-            if (!includesOwner(component)) registrations.delete(name);
-        }
-        const list = path.join(output, architecture + '-selected.txt');
-        fs.writeFileSync(list, [...registrations.keys()].join('\n') + '\n');
-        selection.push('--tests-from-file', list);
-    }
+    const { tests, registrations } = ctestPlan(listing, includesOwner);
+    const list = path.join(output, architecture + '-selected.txt');
+    fs.writeFileSync(list, [...registrations.keys()].join('\n') + '\n');
+    selection.push('--tests-from-file', list);
+    writeJson(path.join(output, architecture + '-plan.json'), tests.map(({ name, command }) =>
+        ({ name, component: registrations.get(name), command })));
     const receipt = path.join(output, architecture + '.xml');
     const result = await invoke(architecture, 'test', [...selection,
         '--output-on-failure', '--no-tests=error', '--parallel', Jobs, '--output-junit', receipt]);
-    cases.push(...readCases(receipt, architecture, registrations));
+    cases.push(...reconcileCTest(fs.readFileSync(receipt, 'utf8'), architecture, registrations));
     record();
     assert.equal(result, 0, 'CTest unit cases failed: ' + architecture);
     assert(cases.every(row => row.passed), 'CTest contains a skipped or failed unit case');

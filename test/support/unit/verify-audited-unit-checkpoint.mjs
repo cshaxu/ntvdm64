@@ -1,3 +1,4 @@
+import { checkReplay } from './case-plan.mjs';
 import { includesOwner, scope } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -29,14 +30,29 @@ const sum = (items, value) => items.reduce((total, item) => total + value(item),
 const stage = lanes.map(({name}) => ({name, status: 'not-run'}));
 const cases = [];
 const outsideSelection = [];
-const addonManifest = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon-manifest.json'), 'utf8'));
-const addonImages = !includesOwner("addon") ? [] : [...addonManifest.drivers, ...addonManifest.utilities].map(image => image.file);
+const addonImages = new Map();
+if (includesOwner('addon')) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon-manifest.json'), 'utf8'));
+    for (const { file } of [...manifest.drivers, ...manifest.utilities])
+        addonImages.set(file.toLowerCase(), { image: file, units: [] });
+}
 const trackedPaths = execFileSync('git', ['ls-files', '-z', '--cached', '--', 'src/'],
     {cwd: repo, encoding: 'utf8'}).split('\0');
 assert(trackedPaths.some(file => file.startsWith('src/')), 'No tracked production sources discovered');
 let preparationMs = Math.round(performance.now() - start);
 
-function save() {
+function save(final = false) {
+    const receipt = path.join(out, 'checkpoint.json');
+    const progress = {
+        scope: 'audited-unit-checkpoint', fromLayer: scope,
+        cpuProfile, cpuProfiles: [cpuProfile, otherCpu], suites: stage,
+        passed: false, elapsedMs: Math.round(performance.now() - start)
+    };
+    if (!final && !stage.some(lane => lane.status === 'failed')) {
+        writeJson(receipt, progress);
+        return;
+    }
+    for (const row of addonImages.values()) row.units.length = 0;
     const components = new Map();
     for (const item of cases) {
         const component = components.get(item.component) ??
@@ -44,29 +60,26 @@ function save() {
         ++component[item.architecture];
         component.aggregateCaseMs += item.elapsedMs;
         components.set(item.component, component);
+        if (!item.images) continue;
+        for (const name of new Set(item.images.map(image => image.toLowerCase())))
+            addonImages.get(name)?.units.push(item.case ?? item.name);
     }
-    const addonCoverage = addonImages.map(image => ({
-        image,
-        units: cases.filter(item => item.images?.some(name => name.toLowerCase() === image.toLowerCase()))
-            .map(item => item.case ?? item.name)
-    }));
+    const addonCoverage = [...addonImages.values()];
     const uncoveredAddons = addonCoverage.filter(row => !row.units.length).map(row => row.image);
     const componentCoverage = unitComponentCoverage(trackedPaths, cases, includesOwner);
     const checkpoint = {
-        scope: 'audited-unit-checkpoint', fromLayer: scope,
-        cpuProfile, cpuProfiles: [cpuProfile, otherCpu],
+        ...progress,
         passed: stage.every(lane => lane.status === 'passed') && !uncoveredAddons.length &&
             !componentCoverage.uncovered.length && !componentCoverage.unknown.length,
         addonCoverage, uncoveredAddons,
         componentCoverage,
-        suites: stage, cases, outsideSelection, components: [...components.values()],
+        cases, outsideSelection, components: [...components.values()],
         slowestCases: [...cases].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 10),
         preparationMs: preparationMs + sum(stage, lane => lane.preparationMs ?? 0),
         buildMs: sum(stage, lane => lane.buildMs ?? 0),
-        executionMs: sum(stage, lane => lane.executionMs ?? 0),
-        elapsedMs: Math.round(performance.now() - start)
+        executionMs: sum(stage, lane => lane.executionMs ?? 0)
     };
-    writeJson(path.join(out, 'checkpoint.json'), checkpoint);
+    writeJson(receipt, checkpoint);
     return checkpoint;
 }
 
@@ -104,10 +117,7 @@ async function runLane(lane, runner) {
             architectures.includes(item.architecture) && Number.isFinite(item.elapsedMs)),
         'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
         if (lane.primary) {
-            const labels = rows => rows.map(item => [item.suite ?? item.profile, item.case]);
-            assert.deepEqual(labels(report.cases), Object.entries(plans.get(lane.primary))
-                .flatMap(([name, entries]) => entries.map(label => [name, label])));
-            assert(report.cases.every(item => item.architecture === 'x86'));
+            checkReplay(plans.get(lane.primary), report.cases);
         } else if (report.selectedCases && hostLanes.some(next => next.primary === lane.name)) {
             if (!workerManifest && report.selectedCases.some(item => item.workerImage && item.architecture === 'x86')) {
                 workerManifest = fs.readFileSync(path.join(repo, unitProductRoot('x86'), 'worker/unit-cpu-images.txt'), 'utf8');
@@ -161,7 +171,7 @@ for (const name of ['native-contracts', 'host-objects']) laneOrder.set(name, lan
 const compareLanes = (left, right) => laneOrder.get(left.lane) - laneOrder.get(right.lane);
 cases.sort(compareLanes);
 outsideSelection.sort(compareLanes);
-const {uncoveredAddons, componentCoverage} = save();
+const {uncoveredAddons, componentCoverage} = save(true);
 assert(!uncoveredAddons.length, 'Released addon images without a default unit witness: ' + uncoveredAddons.join(', '));
 assert(!componentCoverage.unknown.length, 'Unit executions named unknown component owners: ' + componentCoverage.unknown.join(', '));
 assert(!componentCoverage.uncovered.length, 'Production components without a default unit witness: ' + componentCoverage.uncovered.join(', '));

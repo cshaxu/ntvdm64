@@ -1,5 +1,19 @@
 {
   "schema": 1,
+  "suites": {
+    "shared": ["unit-tests", "console-input-batch", "ntvdm-export-ordinals"],
+    "Product": ["guest-media", "wow-frontiers", "Console-17", "Window-17"],
+    "Control": [
+      "rpc", "native-monitor", "ntvdmd-live", "dos-install-drivers", "dos-redirector-netapi",
+      "dos-vdd-devices", "native-gui", "version-negatives", "strict-dir", "modern-edit-return",
+      "cooked-return", "rapid-relaunch", "interactive-relaunch", "session-isolation",
+      "retirement-wiring", "keyb-tsr-exit", "nested-window-handoff", "dos4gw-nesticle"
+    ],
+    "targetedOnly": [
+      "win31-enhanced", "win95", "win31-audio", "win95-audio",
+      "win31-wav", "win31-midi", "win95-wav", "win95-midi"
+    ]
+  },
   "gates": {
     "guest-media": [],
     "win30-enhanced": ["private-desktop"],

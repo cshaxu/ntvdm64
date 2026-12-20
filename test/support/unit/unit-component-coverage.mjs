@@ -9,28 +9,32 @@ const packageProviders = new Map([
 export function unitComponentCoverage(trackedPaths, cases, include = () => true) {
     const owners = new Set(trackedPaths.map(file => file.split('/'))
         .filter(parts => parts[0] === 'src' && parts.length > 2).map(parts => parts[1]));
+    const direct = new Map(), witnesses = new Map(), unknown = new Set();
+    for (const item of cases) {
+        const {component, architecture, lane} = item;
+        if (component === 'tools' && architecture === 'host' && lane === 'test-support') continue;
+        if (component !== 'test-support' && !owners.has(component)) unknown.add(component);
+        if (item.passed !== true || (architecture !== 'x86' && architecture !== 'x64')) continue;
+        direct.set(component, (direct.get(component) ?? 0) + 1);
+        if (component !== 'mvdm-host' || architecture !== 'x86') continue;
+        for (const [name, provider] of packageProviders) {
+            if (item.case === provider.case && lane === provider.lane &&
+                (provider.profile ? item.profile === provider.profile : item.suite === provider.suite))
+                witnesses.set(name, (witnesses.get(name) ?? 0) + 1);
+        }
+    }
     const coverage = [...owners].filter(name => include(name) &&
         (!packageProviders.has(name) || include('mvdm-host'))).sort().map(name => {
         if (name === 'mvdm-guest') {
             return {name, kind: 'external-guest', runs: 0};
         }
         const provider = packageProviders.get(name);
-        if (provider) {
-            const runs = cases.filter(item => item.passed === true &&
-                item.component === 'mvdm-host' && item.architecture === 'x86' &&
-                Object.entries(provider).every(([key, value]) => item[key] === value)).length;
-            return {name, kind: 'provider', owner: 'mvdm-host', witness: provider, runs};
-        }
-        const runs = cases.filter(item => item.passed === true && item.component === name &&
-            (item.architecture === 'x86' || item.architecture === 'x64')).length;
-        return {name, kind: 'direct', runs};
+        if (provider) return {name, kind: 'provider', owner: 'mvdm-host', witness: provider, runs: witnesses.get(name) ?? 0};
+        return {name, kind: 'direct', runs: direct.get(name) ?? 0};
     });
     return {
         coverage,
         uncovered: coverage.filter(row => row.kind !== 'external-guest' && !row.runs).map(row => row.name),
-        unknown: [...new Set(cases
-            .filter(item => !(item.component === 'tools' && item.architecture === 'host' && item.lane === 'test-support'))
-            .map(item => item.component)
-            .filter(name => name !== 'test-support' && !owners.has(name)))].sort()
+        unknown: [...unknown].sort()
     };
 }

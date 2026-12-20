@@ -1,3 +1,4 @@
+import { gatePlan, dispatch } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
 import { includesOwner, scope } from '../../test/support/unit/layers.mjs';
@@ -30,15 +31,10 @@ assert(!skipUnits || Suite === 'Full', 'Skipping units requires the Full integra
 const xp = options.XpGuestMedia ?? '0';
 const fullDeadlines = options.FullDeadlines ?? '0';
 const windowOwned = options.WindowOwnedConsole ?? '0';
-const selected = options.OnlyGates?.split(',').map(name => name.toLowerCase());
 const baselineRoots = options.WowBaselineRoots?.split(';');
-const requirementsByGate = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json'), 'utf8')).gates;
-const expectedGates = new Map(Object.keys(requirementsByGate).map(name => [name.toLowerCase(), name]));
-assert(!selected || selected.length && new Set(selected).size === selected.length &&
-    selected.every(name => expectedGates.has(name)), 'Unknown or repeated test gate');
-const wants = (...names) => !selected || names.some(name => selected.includes(name));
-const needGuest = Suite !== 'Control' && wants('console-17', 'window-17', 'mixed-batch-hooks');
-const needVersions = Suite !== 'Product' && wants('version-negatives');
+const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json'), 'utf8'));
+const requirementsByGate = manifest.gates;
+const { requested, planned } = gatePlan(manifest, Suite, options.OnlyGates, skipUnits, includesOwner('compat'));
 const start = performance.now();
 const ms = since => Math.round(performance.now() - since);
 const sourceRuntime = fs.realpathSync(options.RuntimeRoot);
@@ -62,7 +58,24 @@ const nodeExe = whereApplication(Node);
 const build = fs.realpathSync(path.join(repo, 'build'));
 const release = path.join(repo, 'assets/release');
 const capabilities = new Map([['private-desktop', 1], ['input-desktop', 2], ['clipboard', 4], ['wave-output', 8], ['midi-output', 16]]);
-const timings = [];
+const contract = { Suite, InputPolicy, WindowOwnedConsole: windowOwned === '1',
+    RequestedGates: requested,
+    FromLayer: scope, UnitsOmitted: skipUnits,
+    PackageSha256: hashFile(path.join(sourceRuntime, 'product-system32-manifest.json')) };
+const prior = options.PreviousReport;
+const previous = prior && { Attempt: path.basename(path.dirname(path.dirname(prior))), Sha256: hashFile(prior) };
+const retained = prior ? passedGates(JSON.parse(text(prior)), contract, previous.Attempt) : new Map();
+const timings = [...retained.values()];
+const schedule = dispatch(planned, retained);
+const { wants } = schedule;
+const needGuest = wants('Console-17', 'Window-17', 'mixed-batch-hooks');
+const needVersions = wants('version-negatives');
+const needMonitor = wants('rpc', 'native-gui', 'session-isolation');
+const controls = [];
+if (wants('rpc')) controls.push('frontend-request-client-test.exe', 'broker-frontend-bootstrap-test.exe');
+if (wants('native-gui')) controls.push('native-gui-startup-probe.exe');
+writeJson(report('plan.json'), { ...contract, Planned: [...planned], Retained: [...retained.keys()],
+    Scheduled: [...planned].filter(name => wants(name)) });
 
 function insideBuild(file) {
     const resolved = fs.realpathSync(file);
@@ -128,10 +141,10 @@ async function prepareDelivery() {
     assert(fs.existsSync(path.join(build, '.ninja/build-tools/prepare-test-inputs.cmd')), 'Guest input copier missing');
     process.env.NTVDM_TEST_INPUTS_READY = '1';
     await buildTest('x64', 'observation-tools');
-    await buildTest('x86', 'win101-control-fixtures', worker);
-    await buildTest('x64', 'monitor-rpc-test.exe');
+    if (controls.length) await buildTest('x86', 'win101-control-fixtures', worker);
+    if (needMonitor) await buildTest('x64', 'monitor-rpc-test.exe');
     for (const file of [options.Observer, WindowObserver, TerminalObserver]) assert(fs.existsSync(file), 'Missing observer ' + file);
-    for (const name of ['frontend-request-client-test.exe', 'broker-frontend-bootstrap-test.exe', 'native-gui-startup-probe.exe'])
+    for (const name of controls)
         fs.copyFileSync(path.join(worker, name), path.join(cache, name));
     return runner;
 }
@@ -151,13 +164,10 @@ if (fixtureFailures.length) throw new AggregateError(fixtureFailures, fixtureFai
 
 if (needGuest) assert(guestFixture, 'Selected gate requires guest fixture');
 if (Suite !== 'Control' && wants('wow-frontiers')) assert(WindowObserver, 'WOW requires Window observer');
-const monitorRpc = options.MonitorRpc && insideBuild(options.MonitorRpc);
+const monitorRpc = needMonitor && options.MonitorRpc && insideBuild(options.MonitorRpc);
 const stageOptions = { freshPackageIdentity: true, retireOwnedUsers: true };
-if (Suite !== 'Product' && wants('rpc', 'native-gui', 'version-negatives', 'session-isolation')) {
-    const fixtures = [];
-    if (wants('rpc')) fixtures.push('frontend-request-client-test.exe', 'broker-frontend-bootstrap-test.exe');
-    if (wants('rpc', 'native-gui', 'session-isolation')) fixtures.push('monitor-rpc-test.exe');
-    if (wants('native-gui')) fixtures.push('native-gui-startup-probe.exe');
+if (needMonitor || needVersions) {
+    const fixtures = needMonitor ? [...controls, 'monitor-rpc-test.exe'] : controls;
     const versionBuild = process.env.OPENNT_BROKER_PRODUCT_BUILD ?? path.join(build, '.ninja/msvc-x64-release/service');
     const inputPairs = fixtures.flatMap(name => [
         name === 'monitor-rpc-test.exe' && monitorRpc ? monitorRpc : path.join(cache, name), name
@@ -249,7 +259,7 @@ async function join(tasks) {
 }
 
 async function runDesktopGates(gate, failures) {
-    const desktopCases = [...installRoots].filter(([name]) => selected || !['win31-enhanced', 'win95'].includes(name));
+    const desktopCases = [...installRoots].filter(([name]) => wants(name));
     await failures(desktopCases, ([name, root]) => gate(name, () => node(integration + 'verify-guest-desktop-startup.mjs', [
         ...sourceArgs, '--case', name, '--install-source', root, '--output-root', report(name),
         '--dos-fullscreen-roundtrip', name === 'win31-standard' ? '0' : '1',
@@ -335,7 +345,7 @@ async function runAudioGates(gate, failures) {
         const failures = results.filter(result => result.status === 'rejected').map(result => result.reason);
         if (failures.length) throw new AggregateError(failures, failures.map(error => error.message).join('\n'));
     });
-    const audioKinds = selected ? ['desktop', 'both', 'wav', 'midi'] : ['desktop'];
+    const audioKinds = ['desktop', 'both', 'wav', 'midi'];
     await failures(['31', '95'].flatMap(version => audioKinds.map(kind => [version, kind])), ([version, kind]) => {
         const name = 'win' + version + '-' + (kind === 'desktop' ? 'desktop-audio' : kind === 'both' ? 'audio' : kind);
         return gate(name, () => node(integration + 'verify-guest-windows-audio.mjs', [
@@ -411,7 +421,7 @@ function controlledEnvironment(binary) {
 }
 
 async function runIsolatedProductGates(gate) {
-    if (Suite === 'Control' || !wants('wow-frontiers', 'console-17', 'window-17')) return;
+    if (Suite === 'Control' || !wants('wow-frontiers', 'Console-17', 'Window-17')) return;
     await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
         const rows = recordIsolatedInputs(runtime, 'product-lane-manifest.json');
         const stage = {root: runtime, source: sourceRuntime};
@@ -525,7 +535,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
     await gate('version-negatives', () => node('test/integration/tools/audit/Verify-ProductVersions.mjs', [
         '--build-root', report('version-negative'), '--log-root', report('version-negative/logs'), '--runtime', runtime
     ], { env }));
-    if (!TerminalObserver && (!selected || selected.includes('strict-dir'))) throw Error('Control gate requires the retained Terminal observer');
+    if (!TerminalObserver && wants('strict-dir')) throw Error('Control gate requires the retained Terminal observer');
     await gate('strict-dir', () => run(TerminalObserver, ['80', '30', report('strict-dir.txt'), '--s34-full-dir'], {
         env: { ...env, TEST_RUNTIME_ROOT: runtime, MVDM_TEST_DIRECT_CMD: '1', MVDM_TEST_S34_REPEAT_DIR: '1' }
     }));
@@ -560,13 +570,6 @@ async function runControlGates(gate, runtime, binary, controlled) {
     ], { env }));
 }
 
-const contract = { Suite, InputPolicy, WindowOwnedConsole: windowOwned === '1',
-    RequestedGates: selected?.map(name => expectedGates.get(name)) ?? [],
-    FromLayer: scope, UnitsOmitted: skipUnits,
-    PackageSha256: hashFile(path.join(sourceRuntime, 'product-system32-manifest.json')) };
-const prior = options.PreviousReport;
-const previous = prior && { Attempt: path.basename(path.dirname(path.dirname(prior))), Sha256: hashFile(prior) };
-const retained = prior ? passedGates(JSON.parse(text(prior)), contract, previous.Attempt) : new Map();
 const preparationMs = ms(start);
 try {
     const manifest = verifyPackage(sourceRuntime);
@@ -577,13 +580,7 @@ try {
         const controlled = controlledEnvironment(binary);
 
         async function gate(name, perform, gateStage = stage) {
-            if (name !== 'unit-tests' && selected && !selected.includes(name.toLowerCase())) return;
-            if (retained.has(name)) {
-                console.log('REUSE ' + name);
-                timings.push(retained.get(name));
-                retained.delete(name);
-                return;
-            }
+            if (!schedule.start(name)) return;
             console.log('RUN ' + name);
             const requirements = [...requirementsByGate[name]];
             const root = installRoots.get(name);
@@ -670,13 +667,12 @@ try {
         await join([rpc.then(() => join([runSetupGates(setupGate, group, runtime), controls()])), checkedLanes()]);
         assert.deepEqual(verifiedPackageManifest(runtime), controlInputs, 'Parallel control stage changed');
         assert.deepEqual(verifyPackage(sourceRuntime), manifest, 'Published runtime changed');
-        assert.equal(retained.size, 0, 'Previously passed gate missing from current suite');
-        assert(!selected || selected.every(name => timings.some(row => row.Gate === expectedGates.get(name))), 'Requested gates are outside the selected suite');
-        console.log('PASS ' + (selected ? 'targeted gates only (not complete ' + Suite + ')' :
+        schedule.verify(timings);
+        console.log('PASS ' + (requested.length ? 'targeted gates only (not complete ' + Suite + ')' :
             skipUnits ? 'Full integration gates, units omitted' : Suite + ' selected gates') +
             '; identical ' + manifest.length + '-file package');
     }, stageOptions);
 } finally {
     writeJson(report('timings.json'), { ...contract, Previous: previous, ElapsedMs: ms(start),
-        PreparationMs: preparationMs, Gates: [...timings, ...retained.values()] });
+        PreparationMs: preparationMs, Gates: timings });
 }

@@ -1,3 +1,4 @@
+import { planCases } from './case-plan.mjs';
 import { includesOwner } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -1206,6 +1207,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
             'Classify every case without a unit owner: ' + timings.outsideSelection
                 .filter(item => !item.kind).map(item => item.suite + '/' + item.case).join(', '));
     }
+    const reconcile = auditedUnits && planCases(timings.selectedCases);
     timings.preparationMs = duration(start);
 
     const targets = selections.flatMap(({targets, profile, arch}) =>
@@ -1225,13 +1227,7 @@ export function prepareHost({ Suite, OutputRoot, Architecture, BuildRoot, Worker
                 if (root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
                 await runSuite(run, root, WorkerBuild, timings, rows);
             }
-            if (auditedUnits) {
-                const key = row => [row.suite, row.case, row.architecture, row.component].join('/');
-                const expected = timings.selectedCases.map(key);
-                assert.equal(new Set(expected).size, expected.length, 'Duplicate audited host unit registration');
-                assert.deepEqual(timings.cases.filter(row => row.passed).map(key), expected,
-                    'Audited host unit receipts must match selection');
-            }
+            if (reconcile) reconcile(timings.cases);
         } finally {
             writeJson(path.join(destination, 'timings.json'), {...timings, elapsedMs: duration(start)});
         }

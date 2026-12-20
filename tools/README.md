@@ -135,6 +135,12 @@ tools\delivery.cmd from-B retry example
 tools\delivery.cmd from-B full example build\example.review large
 ```
 
+Full/plan.json lists planned, retained and scheduled gates before fixture
+preparation. These lists describe membership, not execution order.
+Use Full/timings.json for actual completion. The unit checkpoint records
+progress while active and reports coverage on completion. Each CTest
+architecture saves its selected commands and uses the matching name list.
+
 Retry accepts no gate list. It republishes the same package, retains
 attempt-N/Full and the original backup, and executes failed and unreached
 gates including the unit checkpoint if needed. Full/timings.json references

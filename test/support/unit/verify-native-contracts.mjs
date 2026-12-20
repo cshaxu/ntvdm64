@@ -1,3 +1,4 @@
+import { planCases } from './case-plan.mjs';
 import { includesOwner } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -848,6 +849,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, Obj
         assert(cpuUnits || selectedCases.length, 'No audited native units were selected');
         timings.selectedCases = selectedCases;
     }
+    const reconcile = auditedUnits && planCases(timings.selectedCases);
     timings.preparationMs = duration(start);
     return {targets, timings, execute};
 
@@ -866,13 +868,7 @@ export function prepareNative({ Suite, OutputRoot, Architecture, Only, plan, Obj
                     await runProfile(name, profile, destination, frozen, timings, ObjectPath);
                 }
             }
-            if (auditedUnits) {
-                const caseKey = row => [row.profile, row.case, row.architecture, row.component].join('/');
-                const expected = selectedCases.map(caseKey);
-                assert.equal(new Set(expected).size, expected.length, 'Duplicate audited native unit registration');
-                assert.deepEqual(timings.cases.filter(row => row.passed).map(caseKey), expected,
-                    'Audited native unit receipts must match selection');
-            }
+            if (reconcile) reconcile(timings.cases);
         } finally {
             writeJson(path.join(output, 'timings.json'), { ...timings, elapsedMs: duration(start) });
         }

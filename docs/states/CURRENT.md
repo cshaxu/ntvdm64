@@ -9,7 +9,7 @@
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T510 S3, Ordinary Mode, main. |
-| Admission And Approval | Owner reopened S3 for SoftPC-aligned test architecture. [P8 timing](../etc/evidence/t510-s3.md#s3-p8-delivery-timing) and [MSVC reuse](../etc/evidence/t510-s3.md#p8-share-msvc-activation-within-a-test-run). |
+| Admission And Approval | Owner reopened S3 for SoftPC-aligned orchestration. [P9 plans and results](../etc/evidence/t510-s3.md#s3-p9-test-plans). Next P10 preparation. |
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
 | Objective | [P7 plan](../etc/operations/t510-reduction.md#p7-shared-test-orchestration). Reduce wall time and repeated work from standalone through Large. |
 | Non-goals | Product changes, dropped coverage and external dependencies. |

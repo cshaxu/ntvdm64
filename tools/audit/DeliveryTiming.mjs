@@ -69,7 +69,7 @@ export function gateTiming(report) {
 
 export function unitTiming(checkpoint) {
     const { suites, cases, passed, fromLayer, elapsedMs } = checkpoint;
-    const result = { fromLayer, passed, wallMs: duration(elapsedMs), cases: cases.length, suites };
+    const result = { fromLayer, passed, wallMs: duration(elapsedMs), cases: cases?.length ?? null, suites };
     if (!passed) return result;
     assert.equal(sum(suites, 'runs'), cases.length, 'Unit case count mismatch');
     result.caseWorkMs = sum(cases, 'elapsedMs');

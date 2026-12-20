@@ -1,3 +1,4 @@
+import { checkReplay } from './case-plan.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +14,7 @@ const output = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const plan = CpuPlan && JSON.parse(fs.readFileSync(CpuPlan, 'utf8'));
 const native = prepareNative({Suite, OutputRoot: path.join(output, 'native'), plan});
 const host = prepareHost({Suite, OutputRoot: path.join(output, 'host'), plan});
+if (plan) checkReplay(plan, [...native.timings.selectedCases, ...host.timings.selectedCases]);
 const builds = [];
 const preparationMs = Math.round(performance.now() - start);
 try {
