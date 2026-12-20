@@ -25,6 +25,9 @@
 | Exit Criteria | Guest contracts on both CPUs. |
 | Similar-Issue Sweep | Delay loads, ownership, cancellation. |
 
+[S14 progress](../etc/evidence/t510-s14.md) through P8 covers isolated
+DOS and desktop runs. S14 remains active. Production is unchanged.
+
 ## S13 Closure Record
 
 [DOS](../etc/evidence/t510-s13.md) both CPUs. Production
