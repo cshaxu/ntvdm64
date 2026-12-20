@@ -9,14 +9,6 @@
  * identities cross the pipe.  Local payload pointers below are explicitly
  * process-local staging only.  Peers are authenticated by BaseSrv attachment. */
 #define CONSOLE_IO_VERSION 32u
-/* One-hop worker -> launcher stream routing, not an authorization token.
- * Versioned name; three low bits designate worker-local interactive endpoints.
- * File/pipe handles remain actual inherited resources. Consume before launch. */
-#define CONSOLE_COMMAND_STREAMS_ENV "NTVDM_COMMAND_STREAMS_V1"
-#define CONSOLE_COMMAND_CWD "NTVDM_COMMAND_CWD_V1"
-#define CONSOLE_COMMAND_CWD_W L"NTVDM_COMMAND_CWD_V1"
-#define CONSOLE_COMMAND_STREAMS_ENTRY "NTVDM_COMMAND_STREAMS_V1="
-#define CONSOLE_COMMAND_STREAMS_WENTRY L"NTVDM_COMMAND_STREAMS_V1="
 /* Every record carries exactly `bytes` payload bytes after its fixed wire
  * header.  `data` is a process-local borrowed/owned pointer and never crosses
  * the pipe.  The hard maximum bounds allocation and malformed-peer recovery;

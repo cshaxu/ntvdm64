@@ -13,7 +13,7 @@
 #include "launch_options.h"
 #include "image_classification.h"
 #include "lib-win32/process-image/application.h"
-#include "compat/include/console_io.h"
+#include "common/protocol/command_environment.h"
 #include "compat/include/system_root.h"
 #include "compat/include/guest_environment.h"
 #include "lib-win32/process-image/application_search.h"

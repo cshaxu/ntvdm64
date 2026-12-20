@@ -12,6 +12,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/codec/native_launch.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include "ntvdm-exe/frontend/vm_frontend.h"
+#include "compat/include/mvdm_vm_io.h"
 #include "common/base_srv/scope.h"
 #include "common/rpc/management.h"
 #include "common/protocol/management.h"
@@ -279,18 +280,21 @@ static DWORD instance_rpc_close_first(common_frontend_key keys[2])
         WaitForSingleObject(shutdown,0)!=WAIT_TIMEOUT || WaitForSingleObject(console,0)!=WAIT_TIMEOUT)return ERROR_INVALID_DATA;
     return ERROR_SUCCESS;
 }
+struct mvdm_vm_io { mvdm_vm_input input; };
 typedef struct vm_host_fixture {
     ntvdm_vm_host *host;
-    HANDLE input;
+    mvdm_vm_io io;
     common_frontend_location first,second;
     DTASKMGR_KEY first_row;
 } vm_host_fixture;
-static DWORD vm_dispatch(void *context,const ntvdm_vm_cancel *cancel,const console_io_request *request,
-    console_io_reply *reply,frontend_base_result *result)
-{(void)context;(void)cancel;(void)request;(void)reply;(void)result;return ERROR_NOT_SUPPORTED;}
-static DWORD vm_pending(void *context,BOOL *pending)
-{(void)context;*pending=FALSE;return ERROR_SUCCESS;}
-static void vm_finish(void *context){(void)context;}
+HANDLE mvdm_vm_io_ready(mvdm_vm_io *io){return io->input.ready;}
+mvdm_vm_input *mvdm_vm_io_input(mvdm_vm_io *io){return &io->input;}
+DWORD mvdm_vm_io_dispatch(mvdm_vm_io *io,const HANDLE cancel[4],
+    const console_io_request *request,console_io_reply *reply)
+{(void)io;(void)cancel;(void)request;(void)reply;return ERROR_NOT_SUPPORTED;}
+DWORD mvdm_vm_input_pending(mvdm_vm_input *input,BOOL *pending)
+{*pending=input->count!=0;return ERROR_SUCCESS;}
+void mvdm_vm_io_finish(mvdm_vm_io *io){(void)io;}
 static DWORD vm_snapshot(vm_host_fixture *fixture,BOOL first_present)
 {
     broker_rpc_scope scope;common_rpc_management client={0};
@@ -320,17 +324,16 @@ done:
 }
 static DWORD vm_host_begin(vm_host_fixture *fixture)
 {
-    const ntvdm_vm_io io={vm_dispatch,vm_pending,vm_finish};
     HANDLE origins[2]={0},contexts[2]={0};
     DWORD error,i;
     typedef BOOL (WINAPI *COMPARE_OBJECTS)(HANDLE,HANDLE);
     COMPARE_OBJECTS compare=(COMPARE_OBJECTS)GetProcAddress(GetModuleHandleW(L"kernelbase.dll"),"CompareObjectHandles");
     if(!compare)return ERROR_CALL_NOT_IMPLEMENTED;
-    fixture->input=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(!fixture->input)return GetLastError();
+    fixture->io.input.ready=CreateEventW(NULL,TRUE,FALSE,NULL);
+    if(!fixture->io.input.ready)return GetLastError();
     error=ntvdm_vm_host_create(&fixture->host);
-    if(!error)error=ntvdm_vm_host_register(fixture->host,10,fixture->input,&io,NULL,&fixture->first);
-    if(!error)error=ntvdm_vm_host_register(fixture->host,0x10000000bULL,fixture->input,&io,NULL,&fixture->second);
+    if(!error)error=ntvdm_vm_host_register(fixture->host,10,&fixture->io,&fixture->first);
+    if(!error)error=ntvdm_vm_host_register(fixture->host,0x10000000bULL,&fixture->io,&fixture->second);
     if(!error)error=ntvdm_vm_host_launch_context(fixture->host,&fixture->first,&origins[0],&contexts[0]);
     if(!error)error=ntvdm_vm_host_launch_context(fixture->host,&fixture->second,&origins[1],&contexts[1]);
     if(!error && compare(contexts[0],contexts[1]))error=ERROR_INVALID_DATA;
@@ -340,12 +343,11 @@ static DWORD vm_host_begin(vm_host_fixture *fixture)
 }
 static DWORD vm_host_retire_first(vm_host_fixture *fixture)
 {
-    const ntvdm_vm_io io={vm_dispatch,vm_pending,vm_finish};
     common_frontend_location replacement;
     HANDLE origin=NULL;
     DWORD error=ntvdm_vm_host_retire(fixture->host,&fixture->first);
     if(!error && ntvdm_vm_host_origin(fixture->host,&fixture->first,&origin)!=ERROR_NOT_FOUND)error=ERROR_INVALID_DATA;
-    if(!error)error=ntvdm_vm_host_register(fixture->host,10,fixture->input,&io,NULL,&replacement);
+    if(!error)error=ntvdm_vm_host_register(fixture->host,10,&fixture->io,&replacement);
     if(!error && replacement.incarnation==fixture->first.incarnation)error=ERROR_INVALID_DATA;
     if(!error)error=ntvdm_vm_host_retire(fixture->host,&replacement);
     if(!error)error=ntvdm_vm_host_origin(fixture->host,&fixture->second,&origin);
@@ -395,7 +397,7 @@ static int result_worker(void)
             ExitProcess(error ? error : close_error);
         }
     }
-    if(vm.input)CloseHandle(vm.input);
+    if(vm.io.input.ready)CloseHandle(vm.io.input.ready);
     for(index=0;index<4;++index)if(instance_events[index])CloseHandle(instance_events[index]);
     if(target.hProcess) {
         if(WaitForSingleObject(target.hProcess,0)!=WAIT_OBJECT_0) {

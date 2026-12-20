@@ -58,7 +58,7 @@ static VOID CALLBACK execute(PTP_CALLBACK_INSTANCE instance, void *context)
         status == WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
     if (!completion.error)
         completion.error = ntvdm_vm_host_register(owner->host,
-            job->input_job.vm, mvdm_vm_io_ready(job->io), &mvdm_vm_io_operations, job->io, &location);
+            job->input_job.vm, job->io, &location);
     if (!completion.error)
         completion.error = mvdm_vm_command_execute(job->continuation, job->launch,
             owner->host, &location, &exit_code);

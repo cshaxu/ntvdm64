@@ -24,8 +24,30 @@ Direct frontend/backend pipes carry user I/O and its protocol requests/replies,
 including input reads and presentation acknowledgements. NTSRV exclusively owns
 cross-component task admission, association, handoff and lifecycle control.
 There are no lateral component control RPCs. Endpoint retirement cannot become
-host/backend process exit. Actual implementation progress remains in Current;
-NTVDM VM adapters remain S3 scope, not an implied S2 implementation.
+host/backend process exit.
+
+### T510 S12 production boundaries
+
+D declares one-hop launch environment names. Stream routing and the
+working directory belong to process launch. Neither requires a video
+record or a live frontend. B declares the low-level copied I/O values
+consumed directly by Console services, VM operations and the pipe client.
+The archive name common-console does not create a dependency from B to D.
+
+On the channel thread, E invokes the selected F dispatch callback. NTVDM
+checks the channel identity, passes its borrowed VM provider directly to
+B and stamps the reply. Its stop, worker, retirement and broker handles
+cancel guest waits. Retire and join before releasing the provider. The
+existing VM continuation waits for guest acknowledgement outside the ICA
+lock. Only the matching acknowledgement can commit VM application state.
+Input readiness has a separate lifetime and purpose.
+
+The shared B frame receiver owns chunk validation, staging, serials and
+storage. Under its session lock NTCON borrows a preview, prepares the
+surface and signals the renderer before committing. The renderer acquires
+the same lock. Preparation failure preserves the old frame. Projection
+failure after commit is terminal for the channel. No preview is retained
+across mutation or passed to another thread.
 
 ## Frontend connection base — T477 S1
 
@@ -33,9 +55,8 @@ The delivered frontend extraction places reusable channel and service mechanics
 in `frontend-base`. NTCON supplies its native Console/Window and
 operation-dispatch adapter; it retains screen transactions, input receipts and
 restoration. NTSRV remains association, handoff and retirement authority.
-Each base instance owns at most one active worker channel. The protocol and
-backend client remain in their existing common owners, with pipe primitives
-in lib-win32. Common never depends on executable-private code or worker-base.
+Each base instance owns at most one active worker channel. Pipe primitives
+live in lib-win32. Common never depends on executable-private code or worker-base.
 
 NTVDM directly composes frontend-base alongside its worker-base backend role.
 Its VM registry owns frontend identity and adapter lifetime. NTSRV owns

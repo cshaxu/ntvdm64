@@ -6,7 +6,7 @@
 
 int main(void)
 {
-    frontend_video video={0};
+    frontend_video video={0},view;
     console_video_description description={0},configuration={0};
     struct {
         console_text_style style;
@@ -36,9 +36,12 @@ int main(void)
     REQUIRE(!frontend_video_begin(&video,2,&description));
     REQUIRE(frontend_video_commit_pending(&video)==ERROR_INVALID_STATE);
     REQUIRE(!frontend_video_stage_data(&video,2,0,&payload,1));
+    REQUIRE(!frontend_video_preview(&video,&view) && view.pending && view.pixels==previous);
     REQUIRE(frontend_video_commit_pending(&video)==ERROR_INVALID_STATE);
     REQUIRE(video.pixels==previous && video.published_serial==1);
     REQUIRE(!frontend_video_stage_data(&video,2,1,(BYTE *)&payload+1,description.bytes-1));
+    REQUIRE(frontend_video_preview(&video,&view) && !view.pending && !view.pending_validated);
+    REQUIRE(view.pixels==video.pending && view.published_serial==2 && view.pixels[sizeof(payload.style)]=='C');
     REQUIRE(video.pending_validated && video.pixels==previous && video.published_serial==1);
     REQUIRE(video.pixels[sizeof(payload.style)]=='A');
     frontend_video_abort_pending(&video);
@@ -67,6 +70,8 @@ int main(void)
     REQUIRE(!frontend_video_begin(&video,5,&configuration));
     payload.style.font_height=8;
     REQUIRE(!frontend_video_stage_data(&video,5,0,&payload.style,sizeof(payload.style)));
+    REQUIRE(frontend_video_preview(&video,&view) && view.configuration_serial==5 && !view.pending);
+    REQUIRE(view.pixels==previous && view.configuration.style.font_height==8 && view.configuration.palette[7]==0x00123456);
     REQUIRE(!video.configuration_serial && video.pixels==previous && video.pending_validated);
     REQUIRE(!frontend_video_commit_pending(&video));
     REQUIRE(video.configuration_serial==5 && video.configuration.style.font_height==8);

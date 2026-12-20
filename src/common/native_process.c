@@ -7,7 +7,7 @@
 #include "common/native_process.h"
 #include "lib-win32/process-launch/attributes.h"
 #include "lib-win32/process-launch/process.h"
-#include "compat/include/console_io.h"
+#include "common/protocol/command_environment.h"
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
@@ -46,7 +46,7 @@ static DWORD environment_copy(PCWSTR source,DWORD characters,HANDLE *capabilitie
     return ERROR_SUCCESS;
 }
 
-static DWORD native_launch_start(BYTE *payload,DWORD bytes,PROCESS_INFORMATION *process,BOOL suspended)
+DWORD run16_native_launch_start_suspended(BYTE *payload,DWORD bytes,PROCESS_INFORMATION *process)
 {
     run16_native_launch_packet header;
     WCHAR *strings[4],*environment=NULL;
@@ -89,7 +89,7 @@ static DWORD native_launch_start(BYTE *payload,DWORD bytes,PROCESS_INFORMATION *
     if(error)goto done;
     startup.lpAttributeList=attributes.list;
     if(!win32_process_create(*strings[0] ? strings[0] : NULL,strings[1],NULL,NULL,used!=0,
-        CREATE_UNICODE_ENVIRONMENT|EXTENDED_STARTUPINFO_PRESENT|(suspended ? CREATE_SUSPENDED : 0),
+        CREATE_UNICODE_ENVIRONMENT|EXTENDED_STARTUPINFO_PRESENT|CREATE_SUSPENDED,
         environment,strings[2],&startup.StartupInfo,process)) error=GetLastError();
 done:
     win32_process_attributes_destroy(&attributes);
@@ -97,7 +97,3 @@ done:
     for(i=0;i<used;++i) CloseHandle(unique[i]);
     return error;
 }
-DWORD run16_native_launch_start_suspended(BYTE *payload,DWORD bytes,PROCESS_INFORMATION *process)
-{ return native_launch_start(payload,bytes,process,TRUE); }
-DWORD run16_native_launch_start(BYTE *payload,DWORD bytes,PROCESS_INFORMATION *process)
-{ return native_launch_start(payload,bytes,process,FALSE); }

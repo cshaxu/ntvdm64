@@ -39,7 +39,12 @@ static BOOL producer(const char *exe,HANDLE out,int index,int split)
     start.environment=GetEnvironmentStringsW();if(!start.environment)return FALSE;
     start.standard[0]=GetStdHandle(STD_INPUT_HANDLE);start.standard[1]=start.standard[2]=out;
     error=run16_native_launch_pack(&start,&payload,&bytes);
-    if(!error)error=run16_native_launch_start(payload,bytes,&pi);
+    if(!error)error=run16_native_launch_start_suspended(payload,bytes,&pi);
+    if(!error && ResumeThread(pi.hThread)==(DWORD)-1) {
+        error=GetLastError();
+        TerminateProcess(pi.hProcess,error);
+        CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
+    }
     FreeEnvironmentStringsW((LPWCH)start.environment);
     if(payload)HeapFree(GetProcessHeap(),0,payload);
     if(error){SetLastError(error);return FALSE;}

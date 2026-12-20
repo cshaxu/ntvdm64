@@ -5,7 +5,7 @@
 #include "ntvdm-exe/command/include/command_launch.h"
 #include "compat/include/mvdm_command_native_child.h"
 #include "common/native-hook/context.h"
-#include "compat/include/console_io.h"
+#include "common/protocol/command_environment.h"
 #include "compat/include/command_services.h"
 #include "common/native-hook/installer.h"
 #include "command-child-abort.inc"

@@ -1090,21 +1090,8 @@ static DWORD publish_video(frontend_session *frontend,const void *owner,
     if(!video)return ERROR_INVALID_PARAMETER;
     error=frontend_session_enter(frontend,owner);
     if(error)return error;
-    candidate=*video;
-    staged=video->pending && video->pending_validated;
+    staged=frontend_video_preview(video,&candidate);
     configuration_only=staged && video->pending_description.kind==CONSOLE_VIDEO_TEXT_CONFIGURATION;
-    if(staged) {
-        candidate.pending=NULL;
-        if(configuration_only) {
-            memcpy(&candidate.configuration.style,video->pending,sizeof(candidate.configuration.style));
-            memcpy(candidate.configuration.palette,video->pending_description.palette,sizeof(candidate.configuration.palette));
-            candidate.configuration_serial=video->pending_serial;
-        } else {
-            candidate.pixels=video->pending;
-            candidate.description=video->pending_description;
-            candidate.published_serial=video->pending_serial;
-        }
-    }
     if(!candidate.pending && (candidate.configuration_serial>candidate.published_serial ||
         (candidate.pixels && candidate.description.kind==CONSOLE_VIDEO_TEXT_FRAME))) {
         if(candidate.configuration_serial>candidate.published_serial)copy=candidate.configuration;

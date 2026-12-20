@@ -30,17 +30,12 @@ families and their selected shared mechanisms are production-wired; the
 S7 evidence records the runtime/publication gate. NTSRV's service-private
 source separation belongs to S8, not to this neutral library.
 
-Common is the carrier of both admitted protocol families and their applicable
-shared client/transport mechanisms: NTSRV control uses RPC; direct
-NTCON-worker I/O uses named pipes. Their underlying transport differs, not
-their common source ownership. They do not depend on or relay through each
-other. Endpoint authentication policy, execution, rendering and lifecycle
-authority stay with their executable owner. Worker-base may depend on common;
-common cannot depend on worker-base or executable-private implementations.
-
-`protocol/` owns copied cross-component declarations, shared version identity,
-service IDL/ACF and frontend I/O formats. Generated RPC outputs stay in build/.
-It has no implementation or local client instance state.
+Common owns the NTSRV RPC contracts and the process launch protocol.
+`protocol/command_environment.h` defines the one-hop stream mask and
+working-directory names used by NTVDM, run16 and native launch.
+The launcher does not need the Console pipe ABI to use them.
+Worker-base can depend on common. Common has no dependency on either
+role library or any executable-private implementation.
 
 `codec/native_launch` owns the existing bounded packet pack/unpack algorithm,
 including lengths and borrowed string views. It does not create processes,
@@ -60,9 +55,9 @@ atomic key-return encoding. It retains borrowed pipe/peer/cancel handles and
 owns only its local operation event. Callers keep their locks across exchanges
 and frame transactions. Activation is one attempt; backend retries, binding,
 guest execution, renderer state and lifecycle decisions remain caller-owned.
-It depends only on common protocol/pipe mechanics and Win32, not worker-base.
-Common-console.lib is the sole selected provider, shared by NTVDM/NTVWM and
-their fixtures; private worker archives do not embed another copy.
+Its low-level records live in compat/include/console_io.h and its pipe
+primitives in lib-win32. The common-console.lib archive packages this B
+implementation. Both worker products use it.
 
 `lib-win32/rpc/local_binding` owns the identical project-added BaseClient/NTMON
 ncalrpc binding/auth-parameter/rollback mechanism. It takes explicit output

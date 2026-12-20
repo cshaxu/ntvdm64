@@ -102,25 +102,38 @@ DWORD frontend_video_stage_data(frontend_video *video, uint32_t serial,
     return ERROR_SUCCESS;
 }
 
-DWORD frontend_video_commit_pending(frontend_video *video)
+/* Preview and commit use the same transition. Leave the displaced
+ * allocation in pending so only the owner needs to dispose of it. */
+static void apply_pending(frontend_video *video)
 {
-    if(!video || !video->pending_validated)
-        return ERROR_INVALID_STATE;
     if(video->pending_description.kind==CONSOLE_VIDEO_TEXT_CONFIGURATION) {
         memcpy(&video->configuration.style,video->pending,sizeof(console_text_style));
         memcpy(video->configuration.palette,video->pending_description.palette,
             sizeof(video->configuration.palette));
         video->configuration_serial=video->pending_serial;
-        frontend_video_abort_pending(video);
-        return ERROR_SUCCESS;
+    } else {
+        BYTE *old=video->pixels;
+        video->pixels=video->pending;
+        video->pending=old;
+        video->description=video->pending_description;
+        video->published_serial=video->pending_serial;
     }
-    /* No allocation or external call can fail after validation. The owner
-     * holds its publication lock and has prepared every dependent resource. */
-    if (video->pixels) HeapFree(GetProcessHeap(), 0, video->pixels);
-    video->pixels = video->pending;
-    video->description = video->pending_description;
-    video->published_serial = video->pending_serial;
-    video->pending = NULL;
+}
+
+BOOL frontend_video_preview(const frontend_video *video,frontend_video *view)
+{
+    *view=*video;
+    if(!view->pending_validated)return FALSE;
+    apply_pending(view);
+    view->pending=NULL;
+    view->pending_validated=FALSE;
+    return TRUE;
+}
+
+DWORD frontend_video_commit_pending(frontend_video *video)
+{
+    if(!video || !video->pending_validated)return ERROR_INVALID_STATE;
+    apply_pending(video);
     frontend_video_abort_pending(video);
     return ERROR_SUCCESS;
 }

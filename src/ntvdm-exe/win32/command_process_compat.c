@@ -5,7 +5,7 @@
 #include "lib-win32/process-launch/attributes.h"
 #include "vdmapi.h"
 #include "console_client.h"
-#include "compat/include/console_io.h"
+#include "common/protocol/command_environment.h"
 #include "compat/include/command_services.h"
 #include "compat/include/system_root.h"
 #include "common/native-hook/installer.h"

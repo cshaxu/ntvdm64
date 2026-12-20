@@ -1,4 +1,4 @@
-#include "mvdm_vm_io.h"
+#include "compat/include/mvdm_vm_io.h"
 #include "mvdm_vm_executor.h"
 #include "compat/include/mvdm_vm_text.h"
 #include "compat/include/mvdm_vm_notification.h"
@@ -233,11 +233,8 @@ static DWORD WINAPI apply_from_channel(void *argument)
     request.operation = context->implicit ? CONSOLE_IO_CURSOR_POSITION : CONSOLE_IO_PUBLICATION_END;
     if (context->implicit) request.state.x = 1;
     if (context->final_operation.operation) request = context->final_operation;
-    ntvdm_vm_cancel cancel = {context->cancellation[0], context->cancellation[1],
-        context->cancellation[2], context->cancellation[3]};
-    frontend_base_result result = {0};
-    context->error = mvdm_vm_io_operations.dispatch(context->io, &cancel, &request, &reply, &result);
-    CHECK(result.reply && !result.terminal_error);
+    /* The registry fixture verifies the channel reply and non-terminal status. */
+    context->error = mvdm_vm_io_dispatch(context->io, context->cancellation, &request, &reply);
     if (!context->error) context->error = reply.error;
     CHECK((reply.result != 0) == !context->error && !reply.bytes);
     return 0;
@@ -250,7 +247,7 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     mvdm_vm_io *a, *b;
     KEY_EVENT_RECORD key = {0};
     console_io_request q = {0}; console_io_reply r = {0};
-    frontend_base_result result = {0}; ntvdm_vm_cancel cancel = {0};
+    HANDLE cancel[4] = {0};
     BYTE data[CONSOLE_IO_TILE_BYTES]; BOOL pending;
     unsigned i; char title[] = "VM A";
     CHECK(!ntvdm_vm_text_create(&frame, sizeof(frame), &text));
@@ -258,51 +255,51 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     CHECK(!mvdm_vm_io_create(text, continuation, "VM B", &b));
     title[3] = 'Z'; r.data = data;
     q.operation = CONSOLE_IO_GET_HANDOFF_TITLE_A;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(r.result && r.bytes == 5 && !strcmp((char *)data, "VM A"));
     q.operation = CONSOLE_IO_PUBLISH_TITLE_A; q.data = (BYTE *)title; q.bytes = sizeof(title);
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result) && r.result);
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r) && r.result);
     title[3] = 'Y';
     --q.bytes; /* Missing terminator must not replace the copied title. */
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(!r.result && r.error == ERROR_INVALID_PARAMETER);
     q.operation = CONSOLE_IO_GET_HANDOFF_TITLE_A; q.data = NULL; q.bytes = 0;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(r.result && !strcmp((char *)data, "VM Z"));
-    CHECK(!mvdm_vm_io_operations.dispatch(b, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(b, cancel, &q, &r));
     CHECK(r.result && !strcmp((char *)data, "VM B"));
     {
         char full_title[300];
         memset(full_title, 'L', sizeof(full_title) - 1); full_title[299] = 0;
         q.operation = CONSOLE_IO_SET_TITLE_A; q.data = (BYTE *)full_title; q.bytes = sizeof(full_title);
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result) && r.result);
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r) && r.result);
         q.operation = CONSOLE_IO_PUBLISH_TITLE_A; q.data = (BYTE *)"Caption"; q.bytes = 8;
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result) && r.result);
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r) && r.result);
         q.operation = CONSOLE_IO_GET_TITLE_A; q.data = NULL; q.bytes = 0; q.state.count = sizeof(data);
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && r.state.count == 299 && r.bytes == 300 && !strcmp((char *)data, full_title));
-        CHECK(!mvdm_vm_io_operations.dispatch(b, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(b, cancel, &q, &r));
         CHECK(r.result && !strcmp((char *)data, "VM B"));
         q.state.count = 4;
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && !r.state.count && r.bytes == 1 && !data[0]);
         q.state.count = 0;
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && !r.bytes && !r.state.count);
         q.operation = CONSOLE_IO_SET_TITLE_A; q.data = (BYTE *)full_title; q.bytes = 299;
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(!r.result && r.error == ERROR_INVALID_PARAMETER);
         q.operation = CONSOLE_IO_GET_TITLE_A; q.data = NULL; q.bytes = 0; q.state.count = sizeof(data);
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && r.state.count == 299 && !strcmp((char *)data, full_title));
         q.operation = CONSOLE_IO_SET_TITLE_A; q.data = (BYTE *)""; q.bytes = 1;
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result) && r.result);
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r) && r.result);
         q.operation = CONSOLE_IO_GET_TITLE_A; q.data = NULL; q.bytes = 0;
         memset(data, 0x7e, sizeof(data));
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && !r.state.count && !r.bytes && data[0] == 0x7e);
         q.operation = CONSOLE_IO_GET_HANDOFF_TITLE_A; q.state.count = 0;
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && !strcmp((char *)data, "Caption"));
     }
     CHECK(WaitForSingleObject(mvdm_vm_io_ready(a), 0) == WAIT_TIMEOUT);
@@ -310,30 +307,30 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     key.wVirtualScanCode = 0x1e; key.uChar.UnicodeChar = 'a';
     CHECK(!mvdm_vm_input_keys(mvdm_vm_io_input(a), &key, 1));
     CHECK(WaitForSingleObject(mvdm_vm_io_ready(a), 0) == WAIT_OBJECT_0);
-    CHECK(!mvdm_vm_io_operations.input_pending(b, &pending) && !pending);
+    CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(b), &pending) && !pending);
     q.operation = CONSOLE_IO_PEEK_INPUT; q.state.count = 1;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(r.result && r.bytes == sizeof(console_io_input));
     CHECK(((console_io_input *)data)->character == 'a');
-    CHECK(!mvdm_vm_io_operations.input_pending(a, &pending) && pending);
+    CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(a), &pending) && pending);
     q.operation = CONSOLE_IO_READ_INPUT; q.state.mode = CONSOLE_IO_INPUT_RETURNABLE + 1;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(!r.result && r.error == ERROR_INVALID_PARAMETER);
-    CHECK(!mvdm_vm_io_operations.input_pending(a, &pending) && pending);
+    CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(a), &pending) && pending);
     q.state.mode = CONSOLE_IO_INPUT_RETURNABLE;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(r.result && r.state.count == 1 && !r.error);
     CHECK(!((console_io_input *)data)->receipt_low && !((console_io_input *)data)->receipt_high);
     q.state.mode = 0;
     CHECK(WaitForSingleObject(mvdm_vm_io_ready(a), 0) == WAIT_TIMEOUT);
     for (i = 0; i < CONSOLE_IO_INPUT_CAPACITY; ++i) CHECK(!mvdm_vm_input_keys(mvdm_vm_io_input(a), &key, 1));
     CHECK(mvdm_vm_input_keys(mvdm_vm_io_input(a), &key, 1) == ERROR_NOT_ENOUGH_MEMORY);
-    mvdm_vm_io_operations.finish(a);
-    CHECK(!mvdm_vm_io_operations.input_pending(a, &pending) && pending);
+    mvdm_vm_io_finish(a);
+    CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(a), &pending) && pending);
     q.state.count = CONSOLE_IO_INPUT_CAPACITY;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(r.result && r.state.count == CONSOLE_IO_INPUT_CAPACITY);
-    CHECK(!mvdm_vm_io_operations.input_pending(a, &pending) && !pending);
+    CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(a), &pending) && !pending);
     {
         console_io_input returned[2] = {0};
         returned[0].type = returned[1].type = KEY_EVENT;
@@ -343,13 +340,13 @@ static void provider_tests(mvdm_vm_continuation *continuation)
         q.operation = CONSOLE_IO_PREPEND_KEYS; q.state.count = 2;
         q.data = (BYTE *)returned; q.bytes = sizeof(returned);
         returned[1].receipt_low = 1;
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(!r.result && r.error == ERROR_INVALID_DATA);
         returned[1].receipt_low = 0;
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && r.state.count == 2);
         q.operation = CONSOLE_IO_READ_INPUT; q.state.count = 3; q.data = NULL; q.bytes = 0;
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && r.state.count == 3);
         CHECK(((console_io_input *)data)[0].character == 'x' &&
             ((console_io_input *)data)[1].character == 'y' &&
@@ -359,9 +356,9 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     {
         MOUSE_EVENT_RECORD mouse = {{4, 9}, FROM_LEFT_1ST_BUTTON_PRESSED, SHIFT_PRESSED, 0};
         CHECK(!mvdm_vm_input_mouse(mvdm_vm_io_input(a), &mouse));
-        CHECK(!mvdm_vm_io_operations.input_pending(b, &pending) && !pending);
+        CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(b), &pending) && !pending);
         q.operation = CONSOLE_IO_READ_INPUT; q.state.count = 1; q.state.mode = 0;
-        CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && r.state.count == 1);
         CHECK(((console_io_input *)data)->type == MOUSE_EVENT &&
             ((console_io_input *)data)->x == 4 && ((console_io_input *)data)->y == 9 &&
@@ -372,13 +369,13 @@ static void provider_tests(mvdm_vm_continuation *continuation)
             q.operation = CONSOLE_IO_PREPEND_KEYS; q.state.count = 1;
             q.data = (BYTE *)&returned; q.bytes = sizeof(returned);
             returned.x = -1;
-            CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+            CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
             CHECK(!r.result && r.error == ERROR_INVALID_DATA);
             returned.x = 4;
-            CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+            CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
             CHECK(r.result && r.state.count == 1);
             q.operation = CONSOLE_IO_READ_INPUT; q.data = NULL; q.bytes = 0;
-            CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+            CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
             CHECK(r.result && r.state.count == 1 && !memcmp(data, &returned, sizeof(returned)));
         }
         mouse.dwMousePosition.X = -1;
@@ -387,20 +384,20 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     }
     q.operation = CONSOLE_IO_SET_MODE; q.state.input = 1;
     q.state.mode = ENABLE_EXTENDED_FLAGS | ENABLE_MOUSE_INPUT | ENABLE_WINDOW_INPUT;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result) && r.result);
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r) && r.result);
     q.operation = CONSOLE_IO_GET_MODE;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result) && r.result);
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r) && r.result);
     CHECK(r.state.mode == q.state.mode);
     q.operation = CONSOLE_IO_SET_MODE; q.state.mode = ENABLE_LINE_INPUT;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(!r.result && r.error == ERROR_NOT_SUPPORTED);
     q.operation = CONSOLE_IO_GET_MODE; q.state.input = 0;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result) && r.result && !r.state.mode);
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r) && r.result && !r.state.mode);
     q.operation = CONSOLE_IO_SET_MODE; q.state.mode = ENABLE_PROCESSED_OUTPUT;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(!r.result && r.error == ERROR_NOT_SUPPORTED);
     q.state.mode = 0;
-    CHECK(!mvdm_vm_io_operations.dispatch(a, &cancel, &q, &r, &result) && r.result);
+    CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r) && r.result);
     /* A failed readiness reset is not a successful input transfer. Keep the
      * original FIFO intact so retirement cannot silently lose these keys.
      * Inject only this provider's reset failure; all handles remain valid. */
@@ -408,11 +405,11 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     vm_io_reset_failure = mvdm_vm_io_ready(b);
     ZeroMemory(&q, sizeof(q));
     q.operation = CONSOLE_IO_READ_INPUT; q.state.count = 1;
-    CHECK(!mvdm_vm_io_operations.dispatch(b, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(b, cancel, &q, &r));
     CHECK(!r.result && r.error == ERROR_INVALID_HANDLE && !r.bytes);
-    CHECK(!mvdm_vm_io_operations.input_pending(b, &pending) && pending);
+    CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(b), &pending) && pending);
     q.operation = CONSOLE_IO_PEEK_INPUT;
-    CHECK(!mvdm_vm_io_operations.dispatch(b, &cancel, &q, &r, &result));
+    CHECK(!mvdm_vm_io_dispatch(b, cancel, &q, &r));
     CHECK(r.result && r.state.count == 1 &&
         ((console_io_input *)data)->character == 'a');
     vm_io_reset_failure = NULL;
@@ -420,9 +417,9 @@ static void provider_tests(mvdm_vm_continuation *continuation)
         console_io_input returned;
         uint64_t generation = mvdm_vm_continuation_generation(continuation);
         CHECK(mvdm_vm_input_return(mvdm_vm_io_input(b), 1, generation + 1) == ERROR_NOT_FOUND);
-        CHECK(!mvdm_vm_io_operations.input_pending(b, &pending) && pending);
+        CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(b), &pending) && pending);
         CHECK(!mvdm_vm_input_return(mvdm_vm_io_input(b), 1, generation));
-        CHECK(!mvdm_vm_io_operations.input_pending(b, &pending) && !pending);
+        CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(b), &pending) && !pending);
         CHECK(!mvdm_vm_input_return(mvdm_vm_io_input(b), 1, generation)); /* No duplicate. */
         mvdm_vm_io_destroy(b);
         host_ica_lock();
@@ -518,7 +515,7 @@ static void application_tests(uint64_t token, mvdm_vm_continuation *request)
         CHECK(!ntvdm_vm_text_dispatch(context.text, &operation, &reply));
         operation.operation = CONSOLE_IO_PUBLICATION_ABORT;
         CHECK(!ntvdm_vm_text_dispatch(context.text, &operation, &reply));
-        mvdm_vm_io_operations.finish(context.io);
+        mvdm_vm_io_finish(context.io);
         mvdm_vm_io_destroy(context.io);
         ntvdm_vm_text_destroy(context.text);
         CloseHandle(thread);
@@ -735,10 +732,10 @@ static BOOL executor_hold_retirement;
 static DWORD executor_register_error;
 static void *executor_input[3]; /* Borrow only while the fixture holds execution. */
 DWORD ntvdm_vm_host_register(ntvdm_vm_host *host, uint64_t vm,
-    HANDLE input, const ntvdm_vm_io *io, void *context, common_frontend_location *location)
+    mvdm_vm_io *io, common_frontend_location *location)
 {
-    CHECK(host == (ntvdm_vm_host *)1 && input && context);
-    CHECK(io == &mvdm_vm_io_operations);
+    CHECK(host == (ntvdm_vm_host *)1 && io && mvdm_vm_io_ready(io));
+    CHECK(mvdm_vm_io_ready(io) == mvdm_vm_io_input(io)->ready);
     CHECK(vm > 0 && vm < 3);
     if (executor_register_error) {
         if (executor_register_error == ERROR_BROKEN_PIPE) {
@@ -747,7 +744,7 @@ DWORD ntvdm_vm_host_register(ntvdm_vm_host *host, uint64_t vm,
         }
         return executor_register_error;
     }
-    executor_input[vm] = context;
+    executor_input[vm] = io;
     location->vm = vm; location->incarnation = vm;
     return 0;
 }
@@ -790,7 +787,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
     mvdm_vm_bridge_result bridge;
     console_io_input received[4];
     console_io_request q = {0}; console_io_reply r = {0};
-    frontend_base_result result = {0}; ntvdm_vm_cancel cancel = {0};
+    HANDLE cancel[4] = {0};
     BOOL pending;
     unsigned i;
     mvdm_vm_bridge_bop(11, 0, 28, 1, 1, &bridge);
@@ -801,8 +798,8 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
     CHECK(bridge.status == ERROR_INVALID_FUNCTION);
     mvdm_vm_bridge_bop(16, 0, 32, 1, 0, &bridge);
     CHECK(bridge.status == ERROR_ACCESS_DENIED);
-    CHECK(!mvdm_vm_io_operations.input_pending(executor_input[1], &pending) && !pending);
-    CHECK(!mvdm_vm_io_operations.input_pending(executor_input[2], &pending) && !pending);
+    CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(executor_input[1]), &pending) && !pending);
+    CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(executor_input[2]), &pending) && !pending);
     r.data = (uint8_t *)received;
     {
         uint32_t mouse[7] = {(uint32_t)token, (uint32_t)(token >> 32), 3, 1, 4, 9, 3};
@@ -813,22 +810,22 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         CHECK(!bridge.status);
         memset(guest_memory, 0xff, sizeof(guest_memory));
         q.operation = CONSOLE_IO_READ_INPUT; q.state.count = 2;
-        CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
         CHECK(r.result && r.state.count == 1 && received[0].type == MOUSE_EVENT);
         CHECK(received[0].x == 4 && received[0].y == 9 && received[0].buttons == 1 &&
             received[0].control == SHIFT_PRESSED && received[0].flags == 0);
-        CHECK(!mvdm_vm_io_operations.input_pending(executor_input[2], &pending) && !pending);
+        CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(executor_input[2]), &pending) && !pending);
         mouse[6] = 0x7f; /* BIOS modifiers and all three lock toggles. */
         memcpy(guest_memory, mouse, sizeof(mouse));
         CHECK(!mvdm_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
-        CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
         CHECK(r.result && r.state.count == 1 && received[0].control ==
             (SHIFT_PRESSED | LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED |
              CAPSLOCK_ON | NUMLOCK_ON | SCROLLLOCK_ON));
         mouse[6] = 0x0c007c; /* Right Ctrl/Alt, three locks, no left side. */
         memcpy(guest_memory, mouse, sizeof(mouse));
         CHECK(!mvdm_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
-        CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
         CHECK(r.result && r.state.count == 1 && received[0].control ==
             (RIGHT_CTRL_PRESSED | RIGHT_ALT_PRESSED | CAPSLOCK_ON | NUMLOCK_ON | SCROLLLOCK_ON));
         mouse[0] ^= 0x80000000;
@@ -852,7 +849,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         }
         bios[4] = 0; memcpy(guest_memory, bios, sizeof(bios));
         CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NO_UNICODE_TRANSLATION);
-        CHECK(!mvdm_vm_io_operations.input_pending(executor_input[1], &pending) && !pending);
+        CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(executor_input[1]), &pending) && !pending);
         bios[4] = 0x1e61; memcpy(guest_memory, bios, sizeof(bios));
         mvdm_vm_bridge_bop(11, 0, 28, 1, 1, &bridge);
         CHECK(!bridge.status);
@@ -864,7 +861,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         CHECK(!mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
         CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
         memset(guest_memory, 0xff, sizeof(guest_memory));
-        CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
         CHECK(r.result && r.state.count == 2);
         CHECK(received[0].key_down == 1 && received[0].repeat == 1);
         CHECK(received[0].virtual_key == 'A' && received[0].scan == 0x1e);
@@ -873,7 +870,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         CHECK(received[1].virtual_key == 'A' && received[1].scan == 0x1e);
         CHECK(received[1].control == (LEFT_CTRL_PRESSED | RIGHT_ALT_PRESSED |
             CAPSLOCK_ON | NUMLOCK_ON | SCROLLLOCK_ON));
-        CHECK(!mvdm_vm_io_operations.input_pending(executor_input[1], &pending) && !pending);
+        CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(executor_input[1]), &pending) && !pending);
         /* The E0 prefix is part of physical identity, even when BIOS
          * translation produces the same native scan for both keys. */
         bios[3] = 1; bios[4] = 0x1e61; bios[5] = bios[6] = 0;
@@ -888,7 +885,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         bios[2] = 0x1e; memcpy(guest_memory, bios, sizeof(bios));
         CHECK(!mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
         q.state.count = 4;
-        CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
         CHECK(r.result && r.state.count == 4);
         CHECK(received[0].key_down && !received[0].control);
         CHECK(received[1].key_down && received[1].control == ENHANCED_KEY);
@@ -899,7 +896,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         bios[2] = 0; bios[3] = 2; bios[4] = 'a';
         memcpy(guest_memory, bios, sizeof(bios));
         CHECK(!mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
-        CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
+        CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
         CHECK(r.result && r.state.count == 2);
         CHECK(received[0].key_down && !received[1].key_down);
         CHECK(received[0].character == 'a' && received[1].character == 'a');
@@ -926,7 +923,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
                 bios[3] = 0; bios[5] = modifiers[i][2]; bios[6] = modifiers[i][3];
                 memcpy(guest_memory, bios, sizeof(bios));
                 CHECK(!mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
-                CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
+                CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
                 CHECK(r.result && r.state.count == 2);
                 CHECK(received[0].key_down && received[0].virtual_key == modifiers[i][1]);
                 CHECK(received[0].scan == (modifiers[i][0] & 127) && !received[0].character);
@@ -949,7 +946,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
             memcpy(guest_memory, bios, sizeof(bios));
             CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
             q.state.count = 1;
-            CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
+            CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
             CHECK(r.result && r.state.count == 1 && received[0].virtual_key == 'B');
             bios[2] = 0; bios[3] = 2; bios[4] = 'a';
             memcpy(guest_memory, bios, sizeof(bios));
@@ -962,16 +959,16 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
             memcpy(guest_memory, bios, sizeof(bios));
             CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_ENOUGH_MEMORY);
             for (i = 0; i < CONSOLE_IO_INPUT_CAPACITY; ++i) {
-                CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
+                CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
                 CHECK(r.result && r.state.count == 1);
                 CHECK(received[0].virtual_key == (uint32_t)(i + 1 == CONSOLE_IO_INPUT_CAPACITY ? 'A' : 'B'));
             }
             CHECK(!mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
             CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
-            CHECK(!mvdm_vm_io_operations.dispatch(executor_input[1], &cancel, &q, &r, &result));
+            CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
             CHECK(r.result && r.state.count == 1 && !received[0].key_down);
             CHECK(received[0].virtual_key == 'A' && !received[0].character);
-            CHECK(!mvdm_vm_io_operations.input_pending(executor_input[1], &pending) && !pending);
+            CHECK(!mvdm_vm_input_pending(mvdm_vm_io_input(executor_input[1]), &pending) && !pending);
         }
     }
     mvdm_softpc_exit_rundown = NULL;

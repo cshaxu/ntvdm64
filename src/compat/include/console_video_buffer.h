@@ -20,6 +20,9 @@ DWORD frontend_video_data(frontend_video *, uint32_t, uint32_t,
 /* Receive/validate without replacing committed storage. Complete staging is
  * committed only after the owning frontend has prepared its logical grid. */
 DWORD frontend_video_stage_data(frontend_video *,uint32_t,uint32_t,const void *,uint32_t);
+/* Borrow a separate read-only view under the owner lock until mutation.
+ * TRUE selects a validated pending frame. Never dispose the borrowed view. */
+BOOL frontend_video_preview(const frontend_video *,frontend_video *);
 DWORD frontend_video_commit_pending(frontend_video *);
 void frontend_video_abort_pending(frontend_video *);
 DWORD frontend_video_text(frontend_video *, uint32_t);

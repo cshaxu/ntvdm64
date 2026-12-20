@@ -17,12 +17,24 @@ priority lists. Only [Current](../../states/CURRENT.md) admits work.
 | S9 | Remaining host services | Review BaseSrv startup, COMMAND, Console, shadow registry, guest paths and VM ownership. Preserve VDM protocol and failure semantics. |
 | S10 | Final review | Reconcile the full physical census, net savings, mirror changes, closure and applicable delivery evidence. Explain remaining costs and the gap to the target. |
 | S11 | [XP USER16](../evidence/t510-s11.md) | P4 closed on main after removing WND and CLS projections. Large t510s11g passed at 55699 lines. |
-| S12 | [Empty B+C1 build](../evidence/t510-s12.md) | Measure the first native subset with no legacy B/C1 objects, include paths or generated carry-over. Account for every blocked consumer. |
+| S12 | [Empty B+C1 build](../evidence/t510-s12.md) | Inventory complete. Reopened for production layer ownership before resuming the isolated reconstruction. |
 | S13 | First boot | Run the real launcher, broker and worker through DOS startup, command execution, exit and second launch. |
 | S14 | VM and device services | Recover the required DOS, V86, file, registry, redirector, device and multimedia behavior from native services. |
 | S15 | WOW execution | Start the original XP USER16 and run real Win16 programs with native USER/GDI, callbacks, task switching and cleanup. |
 | S16 | Contract closure | Resolve remaining tests and application failures including non-happy paths. Prove the absence of legacy dependencies. |
 | S17 | Minimum and release | Remove every remaining optional unit, remeasure the working set and deliver only the accepted implementation. |
+
+## Reopened S12
+
+Keep the [original inventory](../evidence/t510-s12.md) as historical
+evidence. Suspend S13. First refactor the working production path.
+Consolidate frame preview and commit in the existing receiver, with
+surface preparation and repaint in NTCON. Review VM channel dispatch,
+guest acknowledgement, cancellation and lifetime. Keep the existing
+thread and process boundaries and justify each changed dependency.
+Verify real consumers, per-component costs and Large before closure.
+Preserve P4 as the size denominator. Resume the empty build only after
+the production boundary has passed.
 
 ## First-principles reconstruction after S11 P4
 

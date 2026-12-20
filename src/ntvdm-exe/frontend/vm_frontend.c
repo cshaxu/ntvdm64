@@ -1,4 +1,5 @@
 #include "vm_frontend.h"
+#include "compat/include/mvdm_vm_io.h"
 #include "frontend-base/service.h"
 #include "common/base_srv/frontend_client.h"
 #include "common/base_srv/base_rpc_client.h"
@@ -10,8 +11,7 @@ typedef struct vm_frontend {
     common_frontend_key key;
     HANDLE notification,retire,changed,broker,input_ready,invalidated;
     frontend_base_service *service;
-    ntvdm_vm_io io;
-    void *context;
+    mvdm_vm_io *io;
     BOOL closing,busy;
     DWORD close_error,wire_generation,sequence;
 } vm_frontend;
@@ -65,13 +65,15 @@ static DWORD dispatch(void *context,const frontend_base_cancel *channel_cancel,c
     console_io_reply *reply,frontend_base_result *result)
 {
     vm_frontend *entry=context;
-    const ntvdm_vm_cancel cancel={channel_cancel->stop,channel_cancel->worker,
+    /* Guest ACK waits must also unblock on VM retirement and broker loss. */
+    const HANDLE cancel[4]={channel_cancel->stop,channel_cancel->worker,
         entry->invalidated,entry->broker};
     DWORD error=frontend_base_check_request(request,entry->wire_generation,entry->sequence);
     if(error)return error;
     entry->sequence=request->sequence;
     if(WaitForSingleObject(entry->invalidated,0)==WAIT_OBJECT_0)return ERROR_OPERATION_ABORTED;
-    error=entry->io.dispatch(entry->context,&cancel,request,reply,result);
+    (void)result; /* Use the channel's ordinary reply, including operation failures. */
+    error=mvdm_vm_io_dispatch(entry->io,cancel,request,reply);
     /* Wire identity belongs to this authenticated channel, not guest/provider
      * state. The provider owns operation data and result only. */
     reply->version=CONSOLE_IO_VERSION;reply->generation=entry->wire_generation;
@@ -81,12 +83,12 @@ static DWORD dispatch(void *context,const frontend_base_cancel *channel_cancel,c
 static DWORD input_pending(void *context,BOOL *pending)
 {
     vm_frontend *entry=context;
-    return entry->io.input_pending(entry->context,pending);
+    return mvdm_vm_input_pending(mvdm_vm_io_input(entry->io),pending);
 }
 static void finish(void *context)
 {
     vm_frontend *entry=context;
-    entry->io.finish(entry->context);
+    mvdm_vm_io_finish(entry->io);
 }
 static DWORD channel_start(void *context,DWORD id,HANDLE worker,void **output)
 {
@@ -135,16 +137,17 @@ DWORD ntvdm_vm_host_create(ntvdm_vm_host **output)
 }
 
 DWORD ntvdm_vm_host_register(ntvdm_vm_host *registry,uint64_t vm,
-    HANDLE input_ready,const ntvdm_vm_io *io,void *context,common_frontend_location *identity)
+    mvdm_vm_io *io,common_frontend_location *identity)
 {
     vm_frontend *entry;
+    HANDLE input_ready;
     DWORD error;
     const frontend_base_service_ops ops={retirement,prepare,request,channel_start,
         channel_stop,channel_thread,disconnected,fault};
     if(!identity)return ERROR_INVALID_PARAMETER;
     ZeroMemory(identity,sizeof(*identity));
-    if(!registry || !input_ready || input_ready==INVALID_HANDLE_VALUE || !io ||
-        !io->dispatch || !io->input_pending || !io->finish)return ERROR_INVALID_PARAMETER;
+    if(!registry || !io || !(input_ready=mvdm_vm_io_ready(io)) ||
+        input_ready==INVALID_HANDLE_VALUE)return ERROR_INVALID_PARAMETER;
     entry=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*entry));
     if(!entry)return ERROR_NOT_ENOUGH_MEMORY;
     entry->invalidated=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -154,7 +157,7 @@ DWORD ntvdm_vm_host_register(ntvdm_vm_host *registry,uint64_t vm,
     if(incarnation!=UINT64_MAX)entry->location.incarnation=++incarnation;
     ReleaseSRWLockExclusive(&incarnation_lock);
     if(!entry->location.incarnation){free_entry(entry);return ERROR_ARITHMETIC_OVERFLOW;}
-    entry->io=*io;entry->context=context;entry->input_ready=input_ready;
+    entry->io=io;entry->input_ready=input_ready;
     AcquireSRWLockExclusive(&registry->lock);
     if(registry->closing)error=ERROR_OPERATION_ABORTED;
     else {

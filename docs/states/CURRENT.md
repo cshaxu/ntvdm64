@@ -2,32 +2,30 @@
 
 ## Current Work
 
-**Active: M0 T510 S13** - Isolated DOS boot.
+**Active: M0 T510 S12** - Layer ownership.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S13, Ordinary, main. |
-| Admission And Approval | Owner requested S13 after S12. |
-| Original Owner Request | B+C1 at most 5000 lines. Other components must stay level or shrink. |
+| Identifier Mode | M0 T510 S12, Ordinary, main. |
+| Admission And Approval | Owner reopened S12. S13 paused. |
+| Original Owner Request | Fix layer ownership before shrinking B+C1. |
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [plan](../etc/operations/t510-reduction.md). |
-| Objective | Real launcher, broker, worker and DOS command. |
-| Non-goals | No release change, guest edit or C2 growth. |
+| Objective | Audit A-F ownership on the production path. |
+| Non-goals | No replacement deployment, ABI change or C2 growth. |
 | Reference Baseline | S11 P4 0144792a0, 55699 lines. [S12 measured subset](../etc/evidence/t510-s12.md). |
-| Files And ABI Surface | Isolated B+C1, both widths. Review outer seams first. |
+| Files And ABI Surface | A-F and fixtures. Parallel B+C1 research only. |
 | Applicable Rules | Native first, XP semantics, layered delivery. |
-| Verification | Check imports, modules, exit and cleanup. |
-| Expected Markers | DOS result and second launch. |
+| Verification | Large from B. |
+| Expected Markers | Atomic commit, guest ACK and cancellation. |
 | Asset Needs | Existing SDK and fixtures. |
 | Reporting Requirements | Component costs and mirror deltas. |
 | Stop Conditions | Reject fallback and stubs. |
-| Exit Criteria | Shared and exclusive DOS runs and cleanup. |
+| Exit Criteria | Prove ownership, test and deliver. |
 | Similar-Issue Sweep | Check resources, imports and generated inputs. |
 
-## S12 Closure Record
-
-[Inventory](../etc/evidence/t510-s12.md) 619 lines, preview 635. No release change.
+S12 t510s12a Large passed. Continue A-F review. S13 paused.
 
 ## S11 Closure Record
 

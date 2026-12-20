@@ -1,7 +1,7 @@
 #ifndef MVDM_VM_EXECUTOR_H
 #define MVDM_VM_EXECUTOR_H
 #include "mvdm_vm_execute.h"
-#include "mvdm_vm_io.h"
+#include "compat/include/mvdm_vm_io.h"
 
 typedef struct mvdm_vm_executor mvdm_vm_executor;
 /* Worker owns the executor and borrowed host. Create before CPU entry; close

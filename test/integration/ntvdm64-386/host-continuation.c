@@ -1,4 +1,4 @@
-#include "mvdm_vm_io.h"
+#include "compat/include/mvdm_vm_io.h"
 #include "compat/include/mvdm_softpc_mouse_bridge.h"
 #include "mvdm_vm_executor.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
