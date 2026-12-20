@@ -42,6 +42,7 @@ Revision History:
 #include <stdlib.h>
 #include <windef.h>
 #include <winbase.h>
+#include <winnls.h>
 #include <string.h>
 //!!UNICODE!! - Include tstring.h TSTR type-independent functions
 #include <tstring.h>
@@ -62,13 +63,12 @@ Revision History:
 #include <remdef.h>
 #include <remtypes.h>
 #include <netlib.h>
-#include <rap.h>
+#include "local_rap.h"
 
 //
 // Xactsrv's own include files
 //
 
-#include <XsDebug.h>
 #include <XsTypes.h>
 #include <XsConst.h>              // XactSrv.h must precede XsConst.h
 #include <XsUnicod.h>

@@ -1,33 +1,25 @@
-/* The x86 redirector requests these XP RAP layouts only. Windows NetAPI
- * owns the native objects. The packed wire fields need unaligned access. */
+/* Windows supplies the native rows. Only the x86 redirector wire format
+ * belongs here. Strings are OEM bytes and references are DWORD offsets. */
 #include <windows.h>
 #include <lm.h>
 #include <lmsvc.h>
 #include <string.h>
+#include "include/local_rap.h"
 
-/* Bind only the selected cdecl x86 ABI without importing private C1 headers. */
 C_ASSERT(sizeof(void *) == 4);
-enum
-{
-    NativeToRap,
-    RapToNative
-};
 #pragma pack(push, 1)
-typedef struct
-{
+typedef struct {
     char local[9];
     BYTE pad;
     DWORD remote, password;
     WORD status, type, refs, uses;
 } USE_RAP;
-typedef struct
-{
+typedef struct {
     char name[16];
     BYTE major, minor;
     DWORD type, comment;
 } SERVER_RAP;
-typedef struct
-{
+typedef struct {
     char name[16];
     WORD status;
     DWORD code;
@@ -36,175 +28,192 @@ typedef struct
 } SERVICE_RAP;
 #pragma pack(pop)
 
-typedef struct
-{
-    const char *wire, *native;
-    DWORD size, nativeSize, last;
-} LAYOUT;
-enum
-{
-    Use0,
-    Use1,
-    Server0,
-    Server1
-};
-static const LAYOUT layouts[] = {
-    {"B9Bz", "zQz", offsetof(USE_RAP, password), sizeof(USE_INFO_0), offsetof(USE_RAP, remote)},
-    {"B9BzzWWWW", "zQzzDDDD", sizeof(USE_RAP), sizeof(USE_INFO_1), offsetof(USE_RAP, password)},
-    {"QB16", "Dz", 16, sizeof(SERVER_INFO_100), MAXDWORD},
-    {"QB16BBDz", "DzDDDz", sizeof(SERVER_RAP), sizeof(SERVER_INFO_101), offsetof(SERVER_RAP, comment)},
-    {"B16WDWB64QQ", "zDDDzDz", sizeof(SERVICE_RAP), sizeof(SERVICE_INFO_2), MAXDWORD},
-    /* Wksta responses are filled in place by XsNetWkstaGetInfo. */
-    {"QWDzzzzQBBQQDWDWWWWWWWWWWWWWWWWWWWzzW", NULL, 82, 0, 76},
-    {"QWDzzzzQBBQQDWDWWWWWWWWWWWWWWWWWWWzzWzzW", NULL, 92, 0, 86},
-    {"QzzzQBBzz", NULL, 22, 0, 18}};
-
-static const LAYOUT *lookup(const char *desc, BOOL native)
-{
-    for (size_t i = 0; i < ARRAYSIZE(layouts); ++i)
-    {
-        const char *name = native ? layouts[i].native : layouts[i].wire;
-        if (name && strcmp(desc, name) == 0) return layouts + i;
-    }
-    return NULL;
-}
-
-DWORD RapStructureSize(char *desc, int transmission, BOOL native)
-{
-    const LAYOUT *layout = lookup(desc, native);
-    (void)transmission;
-    return layout ? (native ? layout->nativeSize : layout->size) : 0;
-}
-
-DWORD RapLastPointerOffset(char *desc, int transmission, BOOL native)
-{
-    const LAYOUT *layout = lookup(desc, native);
-    (void)transmission;
-    return layout ? layout->last : MAXDWORD;
-}
+C_ASSERT(sizeof(USE_RAP) == RAP_USE_1_SIZE);
+C_ASSERT(sizeof(SERVICE_RAP) == RAP_SERVICE_2_SIZE);
 
 static BOOL fixed(char *dest, int capacity, LPCWSTR value)
 {
     int bytes = value ? WideCharToMultiByte(CP_OEMCP, 0, value, -1, NULL, 0, NULL, NULL) : 0;
     if (bytes > capacity) return FALSE;
-    if (dest)
-    {
+    if (dest) {
         memset(dest, 0, capacity);
         if (bytes) WideCharToMultiByte(CP_OEMCP, 0, value, -1, dest, bytes, NULL, NULL);
     }
     return TRUE;
 }
 
-/* Strings grow backwards. XP counts all strings even after space runs
- * out and returns a null offset for each field that did not fit. */
-static DWORD pack(LPCWSTR value, BYTE *base, BYTE *limit, BYTE **end, DWORD *required)
+typedef struct {
+    BYTE *base;
+    DWORD used, end, required;
+} RAP_OUTPUT;
+
+/* Count missing strings too. Their offsets stay zero. */
+static DWORD pack(RAP_OUTPUT *out, LPCWSTR value)
 {
     if (!value) return 0;
     int bytes = WideCharToMultiByte(CP_OEMCP, 0, value, -1, NULL, 0, NULL, NULL);
-    *required += bytes;
-    if (!limit || *end - limit < bytes) return 0;
-    *end -= bytes;
-    WideCharToMultiByte(CP_OEMCP, 0, value, -1, (char *)*end, bytes, NULL, NULL);
-    return (DWORD)(*end - base);
+    out->required += bytes;
+    if (!bytes || out->used + bytes > out->end) return 0;
+    out->end -= bytes;
+    WideCharToMultiByte(CP_OEMCP, 0, value, -1, (char *)out->base + out->end, bytes, NULL, NULL);
+    return out->end;
 }
 
-static LPWSTR unpack(const char *value, BYTE *limit, BYTE **end, DWORD *required)
+/* XP compacts only when the last variable field is present and the gap
+ * exceeds 100. The redirector subtracts Converter from the original offsets. */
+static WORD compact(RAP_OUTPUT *out, WORD capacity, DWORD last)
 {
-    if (!value) return NULL;
-    /* XP reserves one WCHAR per input byte, including the terminator. */
-    DWORD bytes = (DWORD)(strlen(value) + 1) * sizeof(WCHAR);
-    *required += bytes;
-    if (!limit || *end - limit < (LONG)bytes) return NULL;
-    *end -= bytes;
-    MultiByteToWideChar(CP_OEMCP, 0, value, -1, (LPWSTR)*end, bytes / sizeof(WCHAR));
-    return (LPWSTR)*end;
+    if (last <= out->used + 100) return 0;
+    memmove(out->base + out->used, out->base + last, capacity - last);
+    return (WORD)(last - out->used);
 }
 
-DWORD RapConvertSingleEntry(BYTE *input, char *from, BOOL packed, BYTE *base, BYTE *output, char *to,
-                            BOOL offsets, BYTE **end, DWORD *required, int transmission, int mode)
+static BOOL share_name(const char *name)
 {
-    const LAYOUT *layout = lookup(from, mode == NativeToRap);
-    if (!input || !layout || !layout->native || (mode != NativeToRap && mode != RapToNative) ||
-        strcmp(to, mode == NativeToRap ? layout->wire : layout->native) ||
-        (mode == RapToNative && (layout != &layouts[Use1] || !packed || offsets)) ||
-        (mode == NativeToRap && (packed || !offsets)))
-        return ERROR_INVALID_PARAMETER;
-    (void)transmission;
-    DWORD size = mode == NativeToRap ? layout->size : layout->nativeSize;
-    *required += size;
-    BYTE *limit = output && *end - output >= (LONG)size ? output + size : NULL;
-    if (!limit) output = NULL;
+    if (name[0] != '\\' || name[1] != '\\') return FALSE;
+    const char *end = strchr(name + 2, '\\');
+    if (!end || end == name + 2 || end - (name + 2) > MAX_PATH) return FALSE;
+    return end[1] && !strchr(end + 1, '\\') && strlen(end + 1) <= MAX_PATH;
+}
 
-    if (mode == RapToNative)
-    {
-        const USE_RAP *u = (const USE_RAP *)input;
-        USE_INFO_1 *out = (USE_INFO_1 *)output;
-        const char *tail = (const char *)(u + 1);
-        const char *remote = u->remote ? tail : NULL;
-        if (remote) tail += strlen(remote) + 1;
-        LPWSTR local = unpack(u->local, limit, end, required);
-        LPWSTR share = unpack(remote, limit, end, required);
-        LPWSTR password = unpack(u->password ? tail : NULL, limit, end, required);
-        if (out)
-        {
-            out->ui1_local = local;
-            out->ui1_remote = share;
-            out->ui1_password = password;
-            out->ui1_status = u->status;
-            out->ui1_asg_type = u->type;
-            out->ui1_refcount = u->refs;
-            out->ui1_usecount = u->uses;
+static DWORD use_size(DWORD level)
+{
+    return level ? sizeof(USE_RAP) : offsetof(USE_RAP, password);
+}
+
+static BOOL put_use(RAP_OUTPUT *out, DWORD level, const void *entry, BOOL validate, DWORD *last)
+{
+    USE_RAP *row = (USE_RAP *)(out->base + out->used);
+    const USE_INFO_0 *u0 = entry;
+    const USE_INFO_1 *u1 = entry;
+    out->used += use_size(level);
+    out->required += use_size(level);
+    if (out->used > out->end) row = NULL;
+    if (!fixed((char *)row, 9, level ? u1->ui1_local : u0->ui0_local)) return FALSE;
+    *last = pack(out, level ? u1->ui1_remote : u0->ui0_remote);
+    if (row) row->remote = *last;
+    if (validate && *last && !share_name((const char *)out->base + *last)) return FALSE;
+    if (level) {
+        *last = pack(out, u1->ui1_password);
+        if (row) {
+            row->password = *last;
+            row->status = (WORD)u1->ui1_status;
+            row->type = (WORD)u1->ui1_asg_type;
+            row->refs = (WORD)u1->ui1_refcount;
+            row->uses = (WORD)u1->ui1_usecount;
         }
     }
-    else if (layout == &layouts[Use0] || layout == &layouts[Use1])
-    {
-        const USE_INFO_1 *u = (const USE_INFO_1 *)input;
-        USE_RAP *out = (USE_RAP *)output;
-        if (!fixed((char *)output, 9, u->ui1_local)) return ERROR_INVALID_PARAMETER;
-        DWORD remote = pack(u->ui1_remote, base, limit, end, required);
-        if (out) out->remote = remote;
-        if (layout == &layouts[Use1])
-        {
-            DWORD password = pack(u->ui1_password, base, limit, end, required);
-            if (out)
-            {
-                out->password = password;
-                out->status = (WORD)u->ui1_status;
-                out->type = (WORD)u->ui1_asg_type;
-                out->refs = (WORD)u->ui1_refcount;
-                out->uses = (WORD)u->ui1_usecount;
-            }
+    return TRUE;
+}
+
+WORD __cdecl rap_use_get(DWORD level, const void *entry, BYTE *buffer, WORD capacity,
+                 WORD *available, WORD *converter)
+{
+    RAP_OUTPUT out = {buffer, 0, capacity, 0};
+    DWORD last;
+    if (!entry || !put_use(&out, level, entry, FALSE, &last)) return NERR_InternalError;
+    *available = (WORD)out.required;
+    if (capacity < out.used) return NERR_BufTooSmall;
+    *converter = 0;
+    if (capacity < out.required) return ERROR_MORE_DATA;
+    *converter = compact(&out, capacity, last);
+    return NERR_Success;
+}
+
+WORD __cdecl rap_use_enum(DWORD level, const void *rows, DWORD read, DWORD total, BYTE *buffer,
+                  WORD capacity, WORD *entries, WORD *available, WORD *converter)
+{
+    RAP_OUTPUT out = {buffer, 0, capacity, 0};
+    DWORD stride = level ? sizeof(USE_INFO_1) : sizeof(USE_INFO_0);
+    DWORD count = 0, last = 0;
+    for (DWORD i = 0; i < read && capacity >= stride && out.used + use_size(level) <= out.end; ++i) {
+        RAP_OUTPUT next = out;
+        DWORD offset;
+        if (!put_use(&next, level, (const BYTE *)rows + stride * i, TRUE, &offset)) {
+            --total;
+            continue;
         }
+        last = offset;
+        out = next;
+        ++count;
     }
-    else if (layout == &layouts[Server0] || layout == &layouts[Server1])
-    {
-        const SERVER_INFO_101 *s = (const SERVER_INFO_101 *)input;
-        SERVER_RAP *out = (SERVER_RAP *)output;
-        if (!fixed((char *)output, 16, s->sv101_name)) return ERROR_INVALID_PARAMETER;
-        if (layout == &layouts[Server1])
-        {
-            DWORD comment = pack(s->sv101_comment, base, limit, end, required);
-            if (out)
-            {
-                out->major = (BYTE)s->sv101_version_major;
-                out->minor = (BYTE)s->sv101_version_minor;
-                out->type = s->sv101_type;
-                out->comment = comment;
-            }
+    *entries = (WORD)count;
+    *available = (WORD)total;
+    *converter = count < total ? 0 : compact(&out, capacity, last);
+    return count < total ? ERROR_MORE_DATA : NERR_Success;
+}
+
+WORD __cdecl rap_server_enum(DWORD level, const void *rows, DWORD read, DWORD total, BYTE *buffer,
+                     WORD capacity, WORD *entries, WORD *available, WORD *converter)
+{
+    RAP_OUTPUT out = {buffer, 0, capacity, 0};
+    DWORD size = level ? sizeof(SERVER_RAP) : offsetof(SERVER_RAP, major);
+    DWORD count = 0, last = 0;
+    for (DWORD i = 0; i < read && out.used + size <= out.end; ++i) {
+        SERVER_RAP *row = (SERVER_RAP *)(buffer + out.used);
+        const SERVER_INFO_101 *s = level ? (const SERVER_INFO_101 *)rows + i : NULL;
+        LPCWSTR name = level ? s->sv101_name : ((const SERVER_INFO_100 *)rows)[i].sv100_name;
+        if (!fixed(row->name, sizeof(row->name), name)) {
+            --total;
+            continue;
         }
-    }
-    else
-    {
-        const SERVICE_INFO_2 *s = (const SERVICE_INFO_2 *)input;
-        SERVICE_RAP *out = (SERVICE_RAP *)output;
-        if (!fixed((char *)output, 16, s->svci2_name)) return ERROR_INVALID_PARAMETER;
-        if (out)
-        {
-            out->status = (WORD)s->svci2_status;
-            out->code = s->svci2_code;
-            out->pid = (WORD)s->svci2_pid;
+        out.used += size;
+        out.required += size;
+        if (level) {
+            row->major = (BYTE)s->sv101_version_major;
+            row->minor = (BYTE)s->sv101_version_minor;
+            row->type = s->sv101_type;
+            row->comment = last = pack(&out, s->sv101_comment);
         }
-        if (!fixed(out ? out->text : NULL, 64, s->svci2_text)) return ERROR_INVALID_PARAMETER;
+        ++count;
     }
-    return NO_ERROR;
+    *entries = (WORD)count;
+    *available = (WORD)total;
+    *converter = compact(&out, capacity, last);
+    return count < total || out.required > capacity ? ERROR_MORE_DATA : NERR_Success;
+}
+
+WORD __cdecl rap_service(const SERVICE_INFO_2 *info, BYTE *buffer, WORD capacity)
+{
+    SERVICE_RAP *row = (SERVICE_RAP *)buffer;
+    if (capacity < sizeof(*row)) return NERR_BufTooSmall;
+    if (!fixed(row->name, sizeof(row->name), info->svci2_name) ||
+        !fixed(row->text, sizeof(row->text), info->svci2_text)) return NERR_InternalError;
+    row->status = (WORD)info->svci2_status;
+    row->code = info->svci2_code;
+    row->pid = (WORD)info->svci2_pid;
+    return NERR_Success;
+}
+
+/* A packed USE_ADD stores presence flags, not dereferenceable pointers.
+ * The caller reserves a WCHAR per input byte after USE_INFO_1. */
+static LPWSTR unpack(const char **cursor, const char *end, LPWSTR *dest)
+{
+    const char *nul = memchr(*cursor, 0, end - *cursor);
+    if (!nul) return NULL;
+    int bytes = (int)(nul + 1 - *cursor);
+    LPWSTR value = *dest;
+    int chars = MultiByteToWideChar(CP_OEMCP, 0, *cursor, bytes, value, bytes);
+    if (!chars) return NULL;
+    *cursor = nul + 1;
+    *dest += chars;
+    return value;
+}
+
+WORD __cdecl rap_decode_use(const BYTE *buffer, WORD capacity, USE_INFO_1 *out)
+{
+    const USE_RAP *u = (const USE_RAP *)buffer;
+    const char *cursor = u->local, *end = (const char *)buffer + capacity;
+    LPWSTR dest = (LPWSTR)(out + 1);
+    out->ui1_local = unpack(&cursor, u->local + sizeof(u->local), &dest);
+    cursor = (const char *)(u + 1);
+    out->ui1_remote = u->remote ? unpack(&cursor, end, &dest) : NULL;
+    out->ui1_password = u->password ? unpack(&cursor, end, &dest) : NULL;
+    if (!out->ui1_local || (u->remote && !out->ui1_remote) || (u->password && !out->ui1_password))
+        return NERR_InternalError;
+    out->ui1_status = u->status;
+    out->ui1_asg_type = u->type;
+    out->ui1_refcount = u->refs;
+    out->ui1_usecount = u->uses;
+    return NERR_Success;
 }

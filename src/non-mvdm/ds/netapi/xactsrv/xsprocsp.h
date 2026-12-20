@@ -47,19 +47,12 @@ Revision History:
 // Copy string to location, put the offset of location from OffsetBegin
 // in Pointer, and update location to point past string.
 //
-// !!UNICODE!! - Changed strcpy to NetpCopyTStrToStr. Fix WKSTA.H to use this!
-
 #define XsAddVarString( StringLocation, String, Pointer, OffsetBegin ) \
-    NetpCopyWStrToStrDBCS((StringLocation), (String));                 \
+    WideCharToMultiByte(CP_OEMCP, 0, (String), -1, (LPSTR)(StringLocation), \
+                        XsOemSize(String), NULL, NULL);                \
     SmbPutUlong((LPDWORD)(Pointer),                                    \
         (ULONG)((LPBYTE)(StringLocation)-(LPBYTE)(OffsetBegin)));      \
     StringLocation += (strlen((LPSTR)StringLocation) + 1)
-
-//
-// XsAuxiliaryDescriptor - return second argument if 'N' character is present
-//     in first argument (an LPDESC), or NULL otherwise.
-//
-// !!UNICODE!! - Descriptor strings are always Ascii. No conversion.
 
 //
 // BOOL
@@ -110,43 +103,6 @@ Revision History:
 #define XsBoolToDigit(b) \
     ( (BYTE) ( (BOOL)(b) ? '0' : '1' ) )
 
-DWORD
-XsBytesForConvertedStructure (
-    IN LPBYTE InStructure,
-    IN LPDESC InStructureDesc,
-    IN LPDESC OutStructureDesc,
-    IN RAP_CONVERSION_MODE Mode,
-    IN BOOL MeaninglessInputPointers
-    );
-
-BOOL
-XsCheckBufferSize (
-    IN WORD BufferLength,
-    IN LPDESC Descriptor,
-    IN BOOL NativeFormat
-    );
-
-// !!UNICODE!! - Validation on ASCII string - leave as LPSTR
-NET_API_STATUS
-XsValidateShareName(
-    IN LPSTR ShareName
-);
-
-VOID
-XsFillEnumBuffer (
-    IN LPBYTE InBuffer,
-    IN DWORD NumberOfEntries,
-    IN LPDESC InStructureDesc,
-    IN OUT LPBYTE OutBuffer,
-    IN LPBYTE OutBufferStart,
-    IN DWORD OutBufferLength,
-    IN LPDESC OutStructureDesc,
-    IN PXACTSRV_ENUM_VERIFY_FUNCTION VerifyFunction OPTIONAL,
-    OUT LPDWORD BytesRequired,
-    OUT LPDWORD EntriesFilled,
-    OUT LPDWORD InvalidEntries OPTIONAL
-    );
-
 //
 // Maps downlevel service names to nt service names
 //
@@ -169,23 +125,6 @@ XsFillEnumBuffer (
 #define XsNativeBufferSize( Size ) \
     ( (( XS_BUFFER_SCALE * (DWORD)( Size )) + 1) & (~1) )
 
-WORD
-XsPackReturnData (
-    IN LPVOID Buffer,
-    IN WORD BufferLength,
-    IN LPDESC Descriptor,
-    IN DWORD EntriesRead
-    );
-
-VOID
-XsSetDataCount(
-    IN OUT LPWORD DataCount,
-    IN LPDESC Descriptor,
-    IN WORD Converter,
-    IN DWORD EntriesRead,
-    IN WORD ReturnStatus
-    );
-
 //
 // XsWordParamOutOfRange(
 //     IN WORD Field,
@@ -202,30 +141,6 @@ XsSetDataCount(
 #define XsWordParamOutOfRange( Field, Min, Max )            \
     (((DWORD)SmbGetUshort( &( Field )) < ( (DWORD)Min )) || \
      ((DWORD)SmbGetUshort( &( Field )) > ( (DWORD)Max )))
-
-//
-// API bogus stub.
-//
-
-//
-//  Convert an NT style server info array into a packed
-//  RAP server info array
-//
-
-typedef
-USHORT
-(XS_CONVERT_SERVER_ENUM_BUFFER_FUNCTION)(
-    IN LPVOID ServerEnumBuffer,
-    IN DWORD EntriesRead,
-    IN OUT PDWORD TotalEntries,
-    IN USHORT Level,
-    OUT LPBYTE ClientBuffer,
-    IN USHORT BufferLength,
-    OUT PDWORD EntriesFilled,
-    OUT PUSHORT Converter
-    );
-
-extern XS_CONVERT_SERVER_ENUM_BUFFER_FUNCTION XsConvertServerEnumBuffer;
 
 //++
 //

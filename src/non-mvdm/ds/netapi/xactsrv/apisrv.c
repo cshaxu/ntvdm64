@@ -25,19 +25,6 @@ Revision History:
 --*/
 
 #include "XactSrvP.h"
-#include <lmbrowsr.h>       // Definition of I_BrowserServerEnum
-
-
-//
-// Declaration of descriptor strings.
-//
-
-STATIC const LPDESC Desc16_server_info_0 = REM16_server_info_0;
-STATIC const LPDESC Desc32_server_info_0 = REM32_server_info_0;
-STATIC const LPDESC Desc16_server_info_1 = REM16_server_info_1;
-STATIC const LPDESC Desc32_server_info_1 = REM32_server_info_1;
-
-
 NTSTATUS
 XsNetServerEnum2 (
     API_HANDLER_PARAMETERS
@@ -70,10 +57,6 @@ Return Value:
     LPVOID outBuffer= NULL;
     DWORD entriesRead;
     DWORD totalEntries;
-    LPTSTR clientTransportName = NULL;
-    LPTSTR clientName = NULL;
-
-    DWORD entriesFilled = 0;                    // Conversion variables
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
@@ -94,16 +77,7 @@ Return Value:
             (LPSTR)XsSmbGetPointer( &parameters->Domain )
             );
 
-        clientTransportName = Header->ClientTransportName;
-
-        clientName = Header->ClientMachineName;
-
-        //
-        // Get the actual server information from the local 32-bit call. The
-        // native level is 100 or 101.
-        //
-
-        if (clientTransportName == NULL) {
+        if (Header->ClientTransportName == NULL) {
             status = NetServerEnum(
                             NULL,
                             100 + (DWORD)SmbGetUshort( &parameters->Level ),
@@ -121,56 +95,13 @@ Return Value:
                 goto cleanup;
             }
 
-            Header->Status = XsConvertServerEnumBuffer(
-                                  outBuffer,
-                                  entriesRead,
-                                  &totalEntries,
-                                  SmbGetUshort( &parameters->Level ),
-                                  (LPVOID)XsSmbGetPointer( &parameters->Buffer ),
-                                  SmbGetUshort( &parameters->BufLen ),
-                                  &entriesFilled,
-                                  &Header->Converter);
-
+            Header->Status = rap_server_enum(
+                parameters->Level, outBuffer, entriesRead, totalEntries,
+                parameters->Buffer, parameters->BufLen, &parameters->EntriesRead,
+                &parameters->TotalAvail, &Header->Converter );
         } else {
-
-            Header->Status = I_BrowserServerEnumForXactsrv(
-                     clientTransportName,
-                     clientName,
-
-                     100 + SmbGetUshort( &parameters->Level ),
-                     SmbGetUshort( &parameters->Level ),
-
-                     (PVOID)XsSmbGetPointer( &parameters->Buffer ),
-                     SmbGetUshort( &parameters->BufLen ),
-                     XsNativeBufferSize( SmbGetUshort( &parameters->BufLen ) ),
-
-                     &entriesFilled,
-                     &totalEntries,
-
-                     SmbGetUlong( &parameters->ServerType ),
-                     nativeDomain,
-                     NULL,
-
-                     &Header->Converter
-
-                     );
-
-
-            if (!XsApiSuccess( Header->Status )) {
-                goto cleanup;
-            }
+            Header->Status = ERROR_CALL_NOT_IMPLEMENTED;
         }
-
-        if ( entriesFilled == 0 ) {
-            SmbPutUshort( &parameters->BufLen, 0 );
-        }
-
-        //
-        // Set up the response parameters.
-        //
-
-        SmbPutUshort( &parameters->EntriesRead, (WORD)entriesFilled );
-        SmbPutUshort( &parameters->TotalAvail, (WORD)totalEntries );
 
 cleanup:
     ;
@@ -181,140 +112,17 @@ cleanup:
     if ( outBuffer != NULL ) {
         NetApiBufferFree( outBuffer );
     }
-    NetpMemoryFree( nativeDomain );
+    LocalFree( nativeDomain );
 
-    //
-    // Determine return buffer size.
-    //
-
-    XsSetDataCount(
-        &parameters->BufLen,
-        SmbGetUshort( &parameters->Level ) == 0 ?
-                    Desc16_server_info_0 :
-                    Desc16_server_info_1,
-        Header->Converter,
-        entriesFilled,
-        Header->Status
-        );
+    if ((Header->Status != NERR_Success && Header->Status != ERROR_MORE_DATA)
+            || !parameters->EntriesRead) {
+        parameters->BufLen = 0;
+    } else if (!parameters->Level) {
+        parameters->BufLen = (WORD)(parameters->EntriesRead * 16);
+    } else {
+        parameters->BufLen -= Header->Converter;
+    }
 
     return STATUS_SUCCESS;
 
 } // XsNetServerEnum2
-
-
-USHORT
-XsConvertServerEnumBuffer(
-    IN LPVOID ServerEnumBuffer,
-    IN DWORD EntriesRead,
-    IN OUT PDWORD TotalEntries,
-    IN USHORT Level,
-    IN LPBYTE ClientBuffer,
-    IN USHORT BufferLength,
-    OUT PDWORD EntriesFilled,
-    OUT PUSHORT Converter
-    )
-/*++
-
-Routine Description:
-
-    This routine converts an NT server info array into a down level RAP
-    server info buffer.
-
-Arguments:
-
-    IN LPVOID ServerEnumBuffer - Buffer with NT server info.
-    IN DWORD EntriesRead -       Number of entries in buffer.
-    IN OUT PDWORD TotalEntries - Total Number of entries.
-    IN USHORT Level - Downlevel information Level (0 or 1).
-    IN LPBYTE ClientBuffer - Pointer to 16 bit client side buffer.
-    IN USHORT BufferLength - Size of client buffer.
-    OUT PDWORD EntriesFilled - Number of entries converted into client buffer.
-    OUT PUSHORT Converter - Converter used by client side to convert back.
-
-Return Value:
-
-    USHORT - NERR_Success or reason for failure (16 bit DOS error).
-
---*/
-
-{
-    USHORT status = NERR_Success;
-    DWORD invalidEntries;
-    LPDESC nativeStructureDesc;
-    DWORD bytesRequired = 0;
-    PCHAR StructureDesc;
-
-
-    //
-    // Use the requested level to determine the format of the
-    // data structure.
-    //
-
-    switch ( Level ) {
-
-    case 0:
-
-        StructureDesc = Desc16_server_info_0;
-        nativeStructureDesc = Desc32_server_info_0;
-        break;
-
-    case 1:
-
-        StructureDesc = Desc16_server_info_1;
-        nativeStructureDesc = Desc32_server_info_1;
-        break;
-
-    }
-
-    //
-    // Do the actual conversion from the 32-bit structures to 16-bit
-    // structures.
-    //
-
-    XsFillEnumBuffer(
-        ServerEnumBuffer,
-        EntriesRead,
-        nativeStructureDesc,
-        ClientBuffer,
-        ClientBuffer,
-        BufferLength,
-        StructureDesc,
-        NULL,  // verify function
-        &bytesRequired,
-        EntriesFilled,
-        &invalidEntries
-        );
-
-
-    //
-    // If there are any invalid entries, subtract this from the
-    // number of total entries to avoid the case where the client
-    // keeps bugging us for more data.
-    //
-
-    if ( invalidEntries > 0) {
-        (*TotalEntries) -= invalidEntries;
-    }
-
-    //
-    // If all the entries could not be filled, return ERROR_MORE_DATA,
-    // The data needs to be packed so that we don't send too much
-    // useless data.
-    //
-
-    if ( (*EntriesFilled < *TotalEntries) ||
-         (bytesRequired > BufferLength) ) {
-
-        status = ERROR_MORE_DATA;
-    }
-
-    *Converter = XsPackReturnData(
-                            ClientBuffer,
-                            BufferLength,
-                            StructureDesc,
-                            *EntriesFilled
-                            );
-
-
-    return status;
-}   //  XsConvertServerEnumBuffer

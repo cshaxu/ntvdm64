@@ -53,15 +53,10 @@ add_custom_target(softpc-contracts DEPENDS ${softpc_contracts})
 worker_unit("obj/tests/netlib-packstr.obj" "${NTVDM_REPO}/test/non-mvdm/ds/netapi/netlib/packstr.c" "${profile_32}")
 worker_link("netlib-packstr.exe" "/nologo /out:$out" "kernel32.lib ntdll.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/netlib-packstr.obj" "obj/opennt-xactsrv/apisvc.obj"
-  "obj/opennt-xactsrv/xssubs.obj" "obj/opennt-xactsrv/xsunicod.obj"
+  "obj/opennt-xactsrv/xsunicod.obj"
   "obj/opennt-netlib/xlatesvc.obj" "obj/opennt-netlib/copystr.obj"
-  "obj/opennt-netlib/memalloc.obj" "obj/compat/local_rap.obj")
+  "obj/compat/local_rap.obj")
 worker_group(netlib-packstr "netlib-packstr.exe")
-
-worker_unit("obj/tests/rap-conversion.obj" "${NTVDM_REPO}/test/non-mvdm/ds/netapi/rap/conversion.c"
-  "/nologo /MT /TC /W4 /DUNICODE /D_UNICODE /I\"${NTVDM_REPO}/src/non-mvdm/public/internal/net/inc\"")
-worker_link("rap-conversion-test.exe" "/nologo /out:$out"
-  "kernel32.lib" INPUTS "obj/tests/rap-conversion.obj" "obj/compat/local_rap.obj")
 
 # Preserve both rejected kernel-i386 boundaries and their original diagnostics.
 set(modesw_source "${NTVDM_REPO}/src/mvdm-host/dpmi32/modesw.c")

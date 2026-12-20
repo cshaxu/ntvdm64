@@ -37,10 +37,6 @@ Revision History:
 // Declaration of descriptor strings.
 //
 
-STATIC const LPDESC Desc16_service_info_2 = REM16_service_info_2;
-STATIC const LPDESC Desc32_service_info_2 = REM32_service_info_2;
-
-
 NTSTATUS
 XsNetServiceControl (
     API_HANDLER_PARAMETERS
@@ -73,8 +69,6 @@ Return Value:
     LPVOID newOutBuffer = &translated;
     LPSERVICE_INFO_2 serviceInfo2;
 
-    LPBYTE stringLocation = NULL;           // Conversion variables
-    DWORD bytesRequired = 0;
     DWORD installState;
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
@@ -156,51 +150,8 @@ Return Value:
 
                 XACTSRV_CONVERT_SVC_EXITCODE(newOutBuffer);
             }
-            //
-            // Convert the structure returned by the 32-bit call to a 16-bit
-            // structure. The last possible location for variable data is
-            // calculated from buffer location and length.
-            //
 
-            stringLocation = (LPBYTE)( XsSmbGetPointer( &parameters->Buffer )
-                                          + SmbGetUshort( &parameters->BufLen ) );
-
-            status = RapConvertSingleEntry(
-                         newOutBuffer,
-                         Desc32_service_info_2,
-                         FALSE,
-                         (LPBYTE)XsSmbGetPointer( &parameters->Buffer ),
-                         (LPBYTE)XsSmbGetPointer( &parameters->Buffer ),
-                         Desc16_service_info_2,
-                         TRUE,
-                         &stringLocation,
-                         &bytesRequired,
-                         Response,
-                         NativeToRap
-                         );
-
-
-            if ( status != NERR_Success ) {
-
-                Header->Status = NERR_InternalError;
-                goto cleanup;
-            }
-
-
-            //
-            // Determine return code based on the size of the buffer.
-            // SERVICE_INFO_x structures have no variable data to pack.
-            //
-
-            if ( !XsCheckBufferSize(
-                     SmbGetUshort( &parameters->BufLen ),
-                     Desc16_service_info_2,
-                     FALSE  // not in native format
-                     )) {
-
-                Header->Status = NERR_BufTooSmall;
-
-            }
+        Header->Status = rap_service( &translated, parameters->Buffer, parameters->BufLen );
 
 cleanup:
         ;
@@ -208,20 +159,10 @@ cleanup:
             Header->Status = (WORD)RtlNtStatusToDosError( GetExceptionCode() );
         }
 
-        NetpMemoryFree( nativeService );
+        LocalFree( nativeService );
         NetApiBufferFree( outBuffer );
 
-        //
-        // Determine return buffer size.
-        //
-
-        XsSetDataCount(
-            &parameters->BufLen,
-            Desc16_service_info_2,
-            Header->Converter,
-            1,
-            Header->Status
-            );
+    parameters->BufLen = Header->Status == NERR_Success ? RAP_SERVICE_2_SIZE : 0;
 
         return STATUS_SUCCESS;
 

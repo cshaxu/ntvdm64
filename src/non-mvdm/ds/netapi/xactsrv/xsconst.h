@@ -23,30 +23,6 @@ Revision History:
 #define _XSCONST_
 
 //
-// The server device name.  XACTSRV will open this name to send the
-// "connect to XACTSRV" FSCTL to the server.
-//
-
-//
-// The name of the LPC port XACTSRV creates and uses for communication
-// with the server.  This name is included in the connect FSCTL sent to
-// the server so that the server knows what port to connect to.
-//
-
-
-//
-// The maximum size of a message that can be sent over the port.
-//
-
-//
-// The minimum gap before variable-length data is moved up in a response
-// data buffer.  If the variable-length data is moved, the converted word
-// is set appropriately.
-//
-
-#define MAXIMUM_ALLOWABLE_DATA_GAP 100
-
-//
 // A scaling function for approximating the maximum required buffer size
 // for native Enumeration calls. This value should preferably be 3, because
 // at least a factor of 2 is required to convert all 16-bit client words to

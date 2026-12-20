@@ -1,23 +1,23 @@
-/* Exercise the x86 product RAP boundary without live network operations. */
-#include <windows.h>
-#include <lm.h>
-#include <lmsvc.h>
-#include <rap.h>
+/* Drive the real XactSrv handlers with deterministic NetAPI results. */
+#include "conversion_fixture_binding.h"
 #include <remdef.h>
+#include <remtypes.h>
+#include <lmsvc.h>
 #include <stdio.h>
 #include <string.h>
+#include <wchar.h>
 
-static unsigned checks, failures;
-#define CHECK(x)                                                                                             \
-    do                                                                                                       \
-    {                                                                                                        \
-        ++checks;                                                                                            \
-        if (!(x))                                                                                            \
-        {                                                                                                    \
-            ++failures;                                                                                      \
-            printf("FAIL line %u: %s\n", (unsigned)__LINE__, #x);                                            \
-        }                                                                                                    \
-    } while (0)
+static unsigned checks, failures, calls, frees;
+#define CHECK(x) do { ++checks; if (!(x)) { ++failures; \
+    printf("FAIL line %u: %s\n", (unsigned)__LINE__, #x); } } while (0)
+
+static USE_INFO_0 use0 = {L"X:", L"\\\\srv\\\x4e2d"};
+static USE_INFO_1 use1 = {L"X:", L"\\\\srv\\\x4e2d", NULL, 0x10002, 0xffffffff, 3, 7};
+static SERVICE_INFO_2 service = {L"ABC", 0x10003, 0x12345678, 0x20007, L"text", 0, NULL};
+static WKSTA_INFO_100 wk100 = {500, L"HOST", L"GROUP", 6, 1};
+static WKSTA_INFO_101 wk101 = {500, L"HOST", L"GROUP", 6, 1, NULL};
+static WKSTA_INFO_502 wk502;
+static unsigned fields;
 
 static DWORD offset(const BYTE *value)
 {
@@ -26,104 +26,210 @@ static DWORD offset(const BYTE *value)
     return result;
 }
 
-static void use_roundtrip(void)
+NET_API_STATUS WINAPI fixture_net_free(LPVOID p)
 {
-    USE_INFO_1 use = {L"X:", L"\\\\srv\\\x4e2d", NULL, 0x10002, 0xffffffff, 3, 7}, native;
-    BYTE storage[129], *wire = storage + 1, *end;
-    char expected[64];
-    DWORD bytes =
-        WideCharToMultiByte(CP_OEMCP, 0, use.ui1_remote, -1, expected, sizeof(expected), NULL, NULL);
-    DWORD required = 0;
-    WCHAR buffer[128];
-    CHECK(bytes > 0);
-    CHECK(RapStructureSize(REM16_use_info_1, Response, FALSE) == 26);
-    CHECK(RapStructureSize(REM32_use_info_1, Response, TRUE) == sizeof(use));
-    CHECK(RapLastPointerOffset(REM16_use_info_1, Response, FALSE) == 14);
-    for (DWORD capacity = 25 + bytes; capacity <= 26 + bytes; ++capacity)
-    {
-        end = wire + capacity;
-        required = 0;
-        memset(storage, 0xa5, sizeof(storage));
-        CHECK(!RapConvertSingleEntry((BYTE *)&use, REM32_use_info_1, FALSE, wire, wire, REM16_use_info_1,
-                                     TRUE, &end, &required, Response, NativeToRap));
-        CHECK(storage[0] == 0xa5 && wire[capacity] == 0xa5);
-        CHECK(required == 26 + bytes && !strcmp((char *)wire, "X:") && wire[8] == 0);
-        CHECK(offset(wire + 14) == 0 && offset(wire + 18) == 0xffff0002 && offset(wire + 22) == 0x00070003);
-        if (capacity < required)
-            CHECK(!offset(wire + 10) && end == wire + capacity);
-        else
-            CHECK(offset(wire + 10) == 26 && end == wire + 26 && !memcmp(end, expected, bytes));
-    }
-
-    DWORD needed = 0;
-    CHECK(!RapConvertSingleEntry(wire, REM16_use_info_1, TRUE, NULL, NULL, REM32_use_info_1, FALSE, NULL,
-                                 &needed, Response, RapToNative));
-    CHECK(needed == sizeof(native) + (bytes + 3) * sizeof(WCHAR));
-    required = 0;
-    end = (BYTE *)buffer + needed;
-    CHECK(!RapConvertSingleEntry(wire, REM16_use_info_1, TRUE, (BYTE *)buffer, (BYTE *)buffer,
-                                 REM32_use_info_1, FALSE, &end, &required, Response, RapToNative));
-    memcpy(&native, buffer, sizeof(native));
-    WCHAR share[64];
-    CHECK(MultiByteToWideChar(CP_OEMCP, 0, expected, -1, share, ARRAYSIZE(share)) > 0);
-    CHECK(required == needed && end == (BYTE *)buffer + sizeof(native));
-    CHECK(!wcscmp(native.ui1_local, L"X:") && !wcscmp(native.ui1_remote, share) && !native.ui1_password);
-    CHECK(native.ui1_asg_type == 0xffff && native.ui1_status == 2 && native.ui1_refcount == 3 &&
-          native.ui1_usecount == 7);
+    CHECK(p == &use0 || p == &use1 || p == &service || p == &wk100 || p == &wk101 || p == &wk502);
+    ++frees;
+    return 0;
 }
 
-/* XsNetUseAdd canonicalizes the descriptor. The packed pointer fields
- * indicate presence only, and null fields consume no string bytes. */
+NET_API_STATUS WINAPI fixture_use_get(LPCWSTR server, LPCWSTR name, DWORD level, LPBYTE *out)
+{
+    CHECK(!server && !wcscmp(name, L"X:") && level <= 1);
+    ++calls;
+    *out = level ? (LPBYTE)&use1 : (LPBYTE)&use0;
+    return 0;
+}
+
+NET_API_STATUS WINAPI fixture_use_add(LPCWSTR server, DWORD level, LPBYTE data, LPDWORD error)
+{
+    USE_INFO_1 *p = (USE_INFO_1 *)data;
+    ++calls;
+    CHECK(!server && level == 1 && !error);
+    if (fields == 4) {
+        CHECK(!wcscmp(p->ui1_local, L"X:") && !wcscmp(p->ui1_remote, use1.ui1_remote));
+        CHECK(!p->ui1_password && p->ui1_status == 2 && p->ui1_asg_type == MAXDWORD);
+        CHECK(p->ui1_refcount == 3 && p->ui1_usecount == 7);
+    } else {
+        CHECK(p->ui1_local && !*p->ui1_local);
+        CHECK(fields & 1 ? p->ui1_remote && !wcscmp(p->ui1_remote, L"A") : !p->ui1_remote);
+        CHECK(fields & 2 ? p->ui1_password && !wcscmp(p->ui1_password, L"B") : !p->ui1_password);
+    }
+    return 0;
+}
+
+static void add(BYTE *wire, WORD capacity, WORD status)
+{
+    XS_PARAMETER_HEADER h = {0};
+    XS_NET_USE_ADD p = {0};
+    char descriptor[] = REM16_use_info_1;
+    if (!offset(wire + 14)) descriptor[4] = REM_NULL_PTR;
+    calls = 0;
+    p.Level = 1;
+    p.Buffer = wire;
+    p.BufLen = capacity;
+    CHECK(!XsNetUseAdd(&h, &p, descriptor, NULL));
+    CHECK(h.Status == status && calls == (status == 0));
+}
+
+static void use_roundtrip(WORD level)
+{
+    /* The fixture selects CP932 in the same conversion object as enumeration. */
+    static const char remote[] = "\\\\srv\\\x92\x86";
+    BYTE storage[64], *wire = storage + 1;
+    WORD fixed = level ? 26 : 14, needed = (WORD)(fixed + sizeof(remote));
+    for (WORD capacity = needed - 1; capacity <= needed; ++capacity) {
+        XS_PARAMETER_HEADER h = {0};
+        XS_NET_USE_GET_INFO p = {0};
+        p.UseName = "X:";
+        p.Level = level;
+        p.Buffer = wire;
+        p.BufLen = capacity;
+        calls = frees = 0;
+        memset(storage, 0xa5, sizeof(storage));
+        CHECK(!XsNetUseGetInfo(&h, &p, level ? REM16_use_info_1 : REM16_use_info_0, NULL));
+        CHECK(calls == 1 && frees == 1 && !h.Converter);
+        CHECK(h.Status == (capacity < needed ? ERROR_MORE_DATA : 0));
+        CHECK(p.TotalAvail == needed && p.BufLen == capacity);
+        CHECK(storage[0] == 0xa5 && wire[capacity] == 0xa5);
+        CHECK(!memcmp(wire, "X:", 3) && wire[8] == 0);
+        if (level) {
+            CHECK(!offset(wire + 14) && offset(wire + 18) == 0xffff0002);
+            CHECK(offset(wire + 22) == 0x00070003);
+        }
+        if (capacity < needed) CHECK(!offset(wire + 10));
+        else CHECK(offset(wire + 10) == fixed && !memcmp(wire + fixed, remote, sizeof(remote)));
+    }
+    if (level) {
+        fields = 4;
+        add(wire, 25, NERR_BufTooSmall);
+        add(wire, needed - 1, NERR_InternalError);
+        add(wire, needed, 0);
+    }
+}
+
 static void use_optional_fields(void)
 {
-    for (unsigned mask = 0; mask < 4; ++mask)
-    {
-        BYTE wire[32] = {0};
-        WCHAR buffer[64];
-        BYTE *end = (BYTE *)(buffer + ARRAYSIZE(buffer));
-        DWORD required = 0;
-        USE_INFO_1 native;
-        wire[10] = mask & 1;
-        wire[14] = mask & 2;
-        if (wire[10]) memcpy(wire + 26, "A", 2);
-        if (wire[14]) memcpy(wire + (wire[10] ? 28 : 26), "B", 2);
-        CHECK(!RapConvertSingleEntry(wire, REM16_use_info_1, TRUE, (BYTE *)buffer, (BYTE *)buffer,
-                                     REM32_use_info_1, FALSE, &end, &required, Response, RapToNative));
-        memcpy(&native, buffer, sizeof(native));
-        CHECK(native.ui1_local && !native.ui1_local[0]);
-        CHECK(wire[10] ? native.ui1_remote && !wcscmp(native.ui1_remote, L"A") : !native.ui1_remote);
-        CHECK(wire[14] ? native.ui1_password && !wcscmp(native.ui1_password, L"B") : !native.ui1_password);
+    /* Packed offsets indicate presence. Absent fields consume no bytes. */
+    for (fields = 0; fields < 4; ++fields) {
+        BYTE wire[30] = {0};
+        WORD size = 26;
+        wire[10] = fields & 1;
+        wire[14] = fields & 2;
+        if (wire[10]) { memcpy(wire + size, "A", 2); size += 2; }
+        if (wire[14]) { memcpy(wire + size, "B", 2); size += 2; }
+        add(wire, size, 0);
     }
+}
+
+NET_API_STATUS WINAPI fixture_service_control(LPCWSTR server, LPCWSTR name, DWORD op, DWORD arg, LPBYTE *out)
+{
+    ++calls;
+    CHECK(!server && !wcscmp(name, L"ABC") && op == 1 && arg == 2);
+    *out = (LPBYTE)&service;
+    return 0;
+}
+
+static void service_control(void)
+{
+    const WORD capacity = 100;
+    BYTE storage[102], *wire = storage + 1;
+    XS_PARAMETER_HEADER h = {0};
+    XS_NET_SERVICE_CONTROL p = {0};
+    memset(storage, 0xa5, sizeof(storage));
+    p.Service = "ABC";
+    p.OpCode = 0x101;
+    p.Arg = 0x202;
+    p.Buffer = wire;
+    p.BufLen = capacity;
+    calls = frees = 0;
+    CHECK(!XsNetServiceControl(&h, &p, REM16_service_info_2, NULL));
+    CHECK(calls == 1 && frees == 1 && !h.Status);
+    CHECK(storage[0] == 0xa5 && wire[capacity] == 0xa5);
+    CHECK(p.BufLen == 88 && wire[88] == 0xa5);
+    CHECK(!memcmp(wire, "ABC", 4) && !memcmp(wire + 24, "text", 5));
+    CHECK(wire[16] == 3 && offset(wire + 18) == service.svci2_code && wire[22] == 7);
+}
+
+NET_API_STATUS WINAPI fixture_wksta_get(LPCWSTR server, DWORD level, LPBYTE *out)
+{
+    ++calls;
+    CHECK(!server && (level == 100 || level == 101 || level == 502));
+    *out = level == 100 ? (LPBYTE)&wk100 : level == 101 ? (LPBYTE)&wk101 : (LPBYTE)&wk502;
+    return 0;
+}
+
+static void workstation(WORD level, WORD fixed, WORD last)
+{
+    BYTE storage[512], *wire = storage + 1;
+    WORD needed = 0;
+    for (int step = 0; step < 3; ++step) {
+        XS_PARAMETER_HEADER h = {0};
+        XS_NET_WKSTA_GET_INFO p = {0};
+        WORD capacity = step == 0 ? fixed - 1 : step == 1 ? needed - 1 : needed;
+        if (capacity > sizeof(storage) - 2) { CHECK(FALSE); return; }
+        p.Level = level;
+        p.Buffer = wire;
+        p.BufLen = capacity;
+        calls = frees = 0;
+        memset(storage, 0xa5, sizeof(storage));
+        CHECK(!XsNetWkstaGetInfo(&h, &p, level == 10 ? REMSmb_wksta_info_10 :
+              level ? REMSmb_wksta_info_1 : REMSmb_wksta_info_0, NULL));
+        CHECK(calls == (level == 10 ? 1u : 2u) && frees == calls);
+        CHECK(storage[0] == 0xa5 && wire[capacity] == 0xa5);
+        if (!step) {
+            needed = p.TotalAvail;
+            CHECK(h.Status == NERR_BufTooSmall && !p.BufLen && needed > fixed);
+            continue;
+        }
+        CHECK(h.Status == (step == 1 ? ERROR_MORE_DATA : 0));
+        CHECK(!h.Converter && p.BufLen == capacity && p.TotalAvail == needed);
+        CHECK(!memcmp(wire + (level == 10 ? 12 : 22), "\6\1", 2));
+        if (step == 2) {
+            DWORD computer = offset(wire + (level == 10 ? 0 : 10));
+            DWORD group = offset(wire + (level == 10 ? 8 : 18));
+            DWORD tail = offset(wire + last);
+            CHECK(computer >= fixed && computer <= (DWORD)needed - 5 && !memcmp(wire + computer, "HOST", 5));
+            CHECK(group == computer + 5 && group <= (DWORD)needed - 6 && !memcmp(wire + group, "GROUP", 6));
+            /* XP XsBoolToDigit emits '1' for the zeroed opportunistic-locking flag. */
+            CHECK(tail >= fixed && tail < needed && (level == 0 ? wire[tail] == '1' : !wire[tail]));
+            CHECK(offset(wire + (level == 0 ? 6 : level == 1 ? 82 : 0)) == fixed);
+        }
+    }
+}
+
+static unsigned messages;
+NET_API_STATUS WINAPI fixture_send(LPCWSTR server, LPCWSTR to, LPCWSTR from, LPBYTE data, DWORD size)
+{
+    const WCHAR expected[] = {0x4e2d, 0, L'A'};
+    ++messages;
+    CHECK(!server && !from && !wcscmp(to, L"HOST"));
+    CHECK(size == sizeof(expected) && !memcmp(data, expected, sizeof(expected)));
+    return ERROR_ACCESS_DENIED;
+}
+
+static void message_length(void)
+{
+    BYTE data[] = {0x92, 0x86, 0, 'A'};
+    XS_PARAMETER_HEADER h = {0};
+    XS_NET_MESSAGE_BUFFER_SEND p = {"HOST", data, sizeof(data)};
+    CHECK(!XsNetMessageBufferSend(&h, &p, NULL, NULL));
+    CHECK(messages == 1 && h.Status == ERROR_ACCESS_DENIED);
+    p.BufLen = 0;
+    CHECK(!XsNetMessageBufferSend(&h, &p, NULL, NULL));
+    CHECK(messages == 1 && h.Status == NERR_NoRoom);
 }
 
 int main(void)
 {
-    BYTE data[100], *end = data + sizeof(data);
-    DWORD required = 0;
-    SERVICE_INFO_2 svc = {L"ABC", 0x10003, 0x12345678, 0x20007, L"text", 0, NULL};
-    use_roundtrip();
+    message_length();
+    use_roundtrip(0);
+    use_roundtrip(1);
     use_optional_fields();
-    CHECK(RapStructureSize(REM16_wksta_info_0, Response, FALSE) == 82);
-    CHECK(RapStructureSize(REM16_wksta_info_1, Response, FALSE) == 92);
-    CHECK(RapStructureSize(REM16_wksta_info_10, Response, FALSE) == 22);
-    CHECK(RapLastPointerOffset(REM16_wksta_info_0, Response, FALSE) == 76);
-    CHECK(RapLastPointerOffset(REM16_wksta_info_1, Response, FALSE) == 86);
-    CHECK(RapLastPointerOffset(REM16_wksta_info_10, Response, FALSE) == 18);
-    CHECK(RapLastPointerOffset(REM16_service_info_2, Response, FALSE) == NO_POINTER_IN_STRUCTURE);
-    CHECK(RapStructureSize(REM32_use_info_0, Response, TRUE) == sizeof(USE_INFO_0));
-    CHECK(RapStructureSize(REM16_use_info_0, Response, FALSE) == 14);
-    CHECK(!RapConvertSingleEntry((BYTE *)&svc, REM32_service_info_2, FALSE, data, data, REM16_service_info_2,
-                                 TRUE, &end, &required, Response, NativeToRap));
-    CHECK(required == 88 && !strcmp((char *)data, "ABC") && !strcmp((char *)data + 24, "text"));
-    CHECK(data[16] == 3 && offset(data + 18) == svc.svci2_code && data[22] == 7);
-    svc.svci2_name = L"0123456789abcdef";
-    CHECK(RapConvertSingleEntry((BYTE *)&svc, REM32_service_info_2, FALSE, data, data, REM16_service_info_2,
-                                TRUE, &end, &required, Response, NativeToRap) == ERROR_INVALID_PARAMETER);
-    CHECK(RapConvertSingleEntry(NULL, REM32_service_info_2, FALSE, NULL, NULL, REM16_service_info_2, TRUE,
-                                NULL, &required, Response, NativeToRap) == ERROR_INVALID_PARAMETER);
-    CHECK(RapConvertSingleEntry(data, REM32_service_info_2, FALSE, NULL, NULL, REM16_service_info_2, TRUE,
-                                NULL, &required, Response,
-                                (RAP_CONVERSION_MODE)99) == ERROR_INVALID_PARAMETER);
+    service_control();
+    workstation(0, 82, 76);
+    workstation(1, 92, 86);
+    workstation(10, 22, 18);
     printf("RAP product objects: %u checks, %u failures\n", checks, failures);
     return failures != 0;
 }

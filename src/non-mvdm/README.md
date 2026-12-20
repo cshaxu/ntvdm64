@@ -1,11 +1,13 @@
 # non-mvdm original OpenNT sources
 
-T501 S20 supersedes the historical Netlib packstr and service-array notes.
-The redirector requests one level-2 service record. Translate its Unicode
-name in the local view before the existing RAP conversion. Preserve the
-NetAPI allocation for the original release path.
-
 ## Current subset
+
+T510 S8 supersedes the historic XACTSRV conversion notes. XP entry
+points call Windows NetAPI. The redirector consumes only USE 0/1,
+SERVER 0/1, SERVICE 2 and WKSTA 0/1/10. Keep WKSTA field synthesis and
+the XP service-name translation. Use the typed OEM packers in Compat
+for the other five layouts. No generic descriptor interpreter or
+private Browser transport. Preserve partial results and guest offsets.
 
 T510 S7 supersedes the older generated message and pool tag notes.
 The remaining USER consumers use neither generated table. Remove the

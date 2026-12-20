@@ -27,14 +27,10 @@ Revision History:
 
 #include "XactSrvP.h"
 
-//
-// Declaration of descriptor strings.
-//
-
-STATIC const LPDESC Desc16_wksta_info_0 = REM16_wksta_info_0;
-STATIC const LPDESC Desc16_wksta_info_1 = REM16_wksta_info_1;
-STATIC const LPDESC Desc16_wksta_info_10 = REM16_wksta_info_10;
-
+static int XsOemSize(LPCWSTR value)
+{
+    return WideCharToMultiByte(CP_OEMCP, 0, value, -1, NULL, 0, NULL, NULL);
+}
 //
 // The size of the heuristics is actually 55 chars but we add one
 // for padding.
@@ -75,6 +71,7 @@ Return Value:
     LPWKSTA_INFO_502 wksta_502 = NULL;
 
     LPBYTE stringLocation = NULL;           // Conversion variables
+    DWORD fixedSize;
     DWORD bytesRequired = 0;
     BOOL varWrite;
     LPWKSTA_16_INFO_1 entry1;
@@ -160,55 +157,23 @@ Return Value:
 
         }
 
-        //
-        // Calculate the amount of space required to hold the fixed and
-        // variable data. Since this is the only place where we get one
-        // case for each valid level, we will also get the source structure
-        // descriptor here.
-        //
-
-        switch ( level ) {
-
-        case 0:
-
-            StructureDesc = Desc16_wksta_info_0;
-            bytesRequired = sizeof( WKSTA_16_INFO_0 )
-                                + NetpUnicodeToDBCSLen( lanroot )
-                                + NetpUnicodeToDBCSLen( wksta_101->wki101_computername )
-                                + NetpUnicodeToDBCSLen( DEF16_wk_username )
-                                + NetpUnicodeToDBCSLen( wksta_101->wki101_langroup )
-                                + NetpUnicodeToDBCSLen( DEF16_wk_logon_server )
-                                + SIZE_HEURISTICS
-                                + 6;  // for terminating nulls
-            break;
-
-        case 1:
-
-            StructureDesc = Desc16_wksta_info_1;
-            bytesRequired = sizeof( WKSTA_16_INFO_1 )
-                                + NetpUnicodeToDBCSLen( lanroot )
-                                + NetpUnicodeToDBCSLen( wksta_101->wki101_computername )
-                                + NetpUnicodeToDBCSLen( DEF16_wk_username )
-                                + NetpUnicodeToDBCSLen( wksta_101->wki101_langroup )
-                                + NetpUnicodeToDBCSLen( DEF16_wk_logon_server )
-                                + SIZE_HEURISTICS
-                                + NetpUnicodeToDBCSLen( DEF16_wk_logon_domain )
-                                + NetpUnicodeToDBCSLen( DEF16_wk_oth_domains )
-                                + 8;  // for terminating nulls
-
-            break;
-
-        case 10:
-
-            StructureDesc = Desc16_wksta_info_10;
-            bytesRequired = sizeof( WKSTA_16_INFO_10 )
-                                + NetpUnicodeToDBCSLen( DEF16_wk_username )
-                                + NetpUnicodeToDBCSLen( DEF16_wk_logon_domain )
-                                + NetpUnicodeToDBCSLen( wksta_100->wki100_computername )
-                                + NetpUnicodeToDBCSLen( wksta_100->wki100_langroup )
-                                + NetpUnicodeToDBCSLen( DEF16_wk_oth_domains )
-                                + 5;  // for terminating nulls
-            break;
+        // Include the terminator for each string and the original heuristics padding.
+        if (level == 10) {
+            fixedSize = sizeof( WKSTA_16_INFO_10 );
+            bytesRequired = fixedSize + XsOemSize( wksta_100->wki100_computername )
+                                    + XsOemSize( wksta_100->wki100_langroup );
+        } else {
+            fixedSize = level ? sizeof( WKSTA_16_INFO_1 ) : sizeof( WKSTA_16_INFO_0 );
+            bytesRequired = fixedSize + XsOemSize( lanroot )
+                                    + XsOemSize( wksta_101->wki101_computername )
+                                    + XsOemSize( wksta_101->wki101_langroup )
+                                    + XsOemSize( DEF16_wk_logon_server )
+                                    + SIZE_HEURISTICS + 1;
+        }
+        bytesRequired += XsOemSize( DEF16_wk_username );
+        if (level != 0) {
+            bytesRequired += XsOemSize( DEF16_wk_logon_domain )
+                           + XsOemSize( DEF16_wk_oth_domains );
         }
 
         //
@@ -220,17 +185,13 @@ Return Value:
                          >= bytesRequired ) ? TRUE : FALSE;
 
         stringLocation = (LPBYTE)( XsSmbGetPointer( &parameters->Buffer )
-                             + RapStructureSize( StructureDesc, Response, FALSE ));
+                             + fixedSize );
 
         //
         // Return NERR_BufTooSmall if fixed structure will not fit.
         //
 
-        if ( !XsCheckBufferSize(
-                 SmbGetUshort( &parameters->BufLen ),
-                 StructureDesc,
-                 FALSE  // not in native format
-                 )) {
+        if ( SmbGetUshort( &parameters->BufLen ) < fixedSize ) {
 
             Header->Status = NERR_BufTooSmall;
             SmbPutUshort( &parameters->TotalAvail, (WORD)bytesRequired );
@@ -555,17 +516,9 @@ cleanup:
         NetApiBufferFree( wksta_502 );
     }
 
-    //
-    // Determine return buffer size.
-    //
-
-    XsSetDataCount(
-        &parameters->BufLen,
-        StructureDesc,
-        Header->Converter,
-        1,
-        Header->Status
-        );
+    if ( Header->Status != NERR_Success && Header->Status != ERROR_MORE_DATA ) {
+        parameters->BufLen = 0;
+    }
 
     return STATUS_SUCCESS;
 

@@ -183,20 +183,34 @@ worker_unit("obj/tests/server-enum/apiuse-test.obj"
   "${enum_flags} /Gy /FI\"${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/server_enum_fixture_binding.h\"")
 worker_unit("obj/tests/server-enum/enum-test.obj"
   "${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/server_enum_test.c" "${enum_flags} /Gy")
-worker_link("server-enum-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
-  "netapi32.lib kernel32.lib ntdll.lib advapi32.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/tests/server-enum/apiuse-test.obj" "obj/tests/server-enum/enum-test.obj"
-    "obj/tests/server-enum/apisrv-test.obj" "obj/tests/server-enum/local-rap-test.obj"
-    "obj/compat/remote_rap.obj" "obj/compat/remote_browser.obj"
+set(rap_fixture_libs
+    "obj/tests/server-enum/local-rap-test.obj" "obj/compat/remote_rap.obj"
     "original-opennt-xactsrv.lib" "original-opennt-netlib.lib"
     "compat-rtl-status.lib" "common-opennt-compat.lib" "lib-crt-compat.lib")
+set(rap_system_libs "netapi32.lib kernel32.lib ntdll.lib advapi32.lib legacy_stdio_definitions.lib")
+worker_link("server-enum-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
+  "${rap_system_libs}" INPUTS "obj/tests/server-enum/apiuse-test.obj"
+    "obj/tests/server-enum/enum-test.obj" "obj/tests/server-enum/apisrv-test.obj" ${rap_fixture_libs})
+
+set(rap_sources "${NTVDM_REPO}/test/non-mvdm/ds/netapi/rap")
+set(rap_handlers "")
+foreach(api IN ITEMS apiuse apiwksta apisvc apimsg)
+  worker_unit("obj/tests/rap/${api}.obj"
+    "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/${api}.c"
+    "${enum_flags} /Gy /FI\"${rap_sources}/conversion_fixture_binding.h\"")
+  list(APPEND rap_handlers "obj/tests/rap/${api}.obj")
+endforeach()
+worker_unit("obj/tests/rap-conversion.obj" "${rap_sources}/conversion.c" "${enum_flags} /Gy")
+worker_link("rap-conversion-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
+  "${rap_system_libs}" INPUTS "obj/tests/rap-conversion.obj" ${rap_handlers} ${rap_fixture_libs})
+
 worker_unit("obj/tests/server-enum/remote-provider-test.obj"
   "${NTVDM_REPO}/test/compat/redirector_remote_unavailable_test.c"
   "/nologo /MT /O2 /Gy /I\"${NTVDM_REPO}/src\"")
 worker_link("remote-provider-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "netapi32.lib kernel32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/server-enum/remote-provider-test.obj"
-    "obj/compat/remote_rap.obj" "obj/compat/remote_browser.obj")
+    "obj/compat/remote_rap.obj")
 worker_group(redirector-server-enum "server-enum-test.exe" "remote-provider-test.exe")
 worker_group(server-enum-unit "server-enum-test.exe")
 worker_group(remote-provider-unit "remote-provider-test.exe")

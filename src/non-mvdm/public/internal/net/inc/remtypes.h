@@ -68,10 +68,6 @@ Revision History:
 // For internal use, the count following a REM_ASCIZ may specify the maximum
 // string length.  On the network no count may be present.
 //
-// In RapConvertSingleEntry, attempting to copy a REM_ASCIZ into a buffer too
-// small to hold it will result in an error.  Use REM_ASCIZ_TRUNCATABLE
-// for strings which can be truncated.
-//
 #define REM_ASCIZ               'z'     // Far pointer to asciz string
 
 #define REM_BYTE_PTR            'b'     // Far pointer to byte(s)

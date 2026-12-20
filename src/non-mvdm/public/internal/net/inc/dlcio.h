@@ -21,58 +21,6 @@ Revision History:
 
 --*/
 
-/*
-    The commands in alphanumeric order (just saved here)
-
-LLC_BUFFER_CREATE                            0x0025
-LLC_BUFFER_FREE                              0x0027
-LLC_BUFFER_GET                               0x0026
-LLC_DIR_CLOSE_ADAPTER                        0x0004
-LLC_DIR_CLOSE_DIRECT                         0x0034
-LLC_DIR_INITIALIZE                           0x0020
-LLC_DIR_INTERRUPT                            0x0000
-LLC_DIR_OPEN_ADAPTER                         0x0003
-LLC_DIR_OPEN_DIRECT                          0x0035
-LLC_DIR_READ_LOG                             0x0008
-LLC_DIR_SET_EXCEPTION_FLAGS                  0x002D
-LLC_DIR_SET_FUNCTIONAL_ADDRESS               0x0007
-LLC_DIR_SET_GROUP_ADDRESS                    0x0006
-LLC_DIR_STATUS                               0x0021
-LLC_DIR_TIMER_CANCEL                         0x0023
-LLC_DIR_TIMER_CANCEL_GROUP                   0x002C
-LLC_DIR_TIMER_SET                            0x0022
-LLC_DLC_CLOSE_SAP                            0x0016
-LLC_DLC_CLOSE_STATION                        0x001A
-LLC_DLC_CONNECT_STATION                      0x001B
-LLC_DLC_FLOW_CONTROL                         0x001D
-LLC_DLC_MODIFY                               0x001C
-LLC_DLC_OPEN_SAP                             0x0015
-LLC_DLC_OPEN_STATION                         0x0019
-LLC_DLC_REALLOCATE_STATIONS                  0x0017
-LLC_DLC_RESET                                0x0014
-LLC_DLC_SET_THRESHOLD                        0x0033
-LLC_DLC_STATISTICS                           0x001E
-LLC_READ                                     0x0031
-LLC_READ_CANCEL                              0x0032
-LLC_RECEIVE                                  0x0028
-LLC_RECEIVE_CANCEL                           0x0029
-LLC_RECEIVE_MODIFY                           0x002A
-LLC_TRANSMIT_DIR_FRAME                       0x000A
-LLC_TRANSMIT_FRAMES                          0x0009
-LLC_TRANSMIT_I_FRAME                         0x000B
-LLC_TRANSMIT_TEST_CMD                        0x0011
-LLC_TRANSMIT_UI_FRAME                        0x000D
-LLC_TRANSMIT_XID_CMD                         0x000E
-LLC_TRANSMIT_XID_RESP_FINAL                  0x000F
-LLC_TRANSMIT_XID_RESP_NOT_FINAL              0x0010
-
-*/
-
-//
-//  Change this version number whenever the driver-acslan api has
-//  been changed or both modules must be changed.
-//
-
 //
 //  Defines the maximum number of buffer segments used in a transmit.
 //  Max IBM token-ring frame may consist about 72 buffers ((18 * 4) * 256),
@@ -144,7 +92,6 @@ typedef struct _NT_DLC_CCB_OUTPUT {
     OUT PVOID       pCcbAddress;    // 
 } NT_DLC_CCB_OUTPUT, *PNT_DLC_CCB_OUTPUT;
 
-#define     LLC_SET_LOCAL_BUSY_BUFFER   0x20
 #define     LLC_DOS_DLC_FLOW_CONTROL    0x1f
 
 //

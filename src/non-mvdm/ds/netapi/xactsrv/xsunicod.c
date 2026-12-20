@@ -41,74 +41,18 @@ Arguments:
 Return Value:
 
     LPWSTR - Pointer to the destination string if successful, NULL otherwise.
-        Memory must be freed with NetpMemoryFree.
+        Memory must be freed with LocalFree.
 
 --*/
 
 {
 
-    LPWSTR dest = NULL;
-
-    if (( dest = NetpMemoryAllocate(sizeof(WCHAR) * ( strlen( Src ) + 1 )))
-           == NULL ) {
-
+    int length = (int)strlen( Src ) + 1;
+    LPWSTR dest = LocalAlloc( LMEM_FIXED, sizeof(WCHAR) * length );
+    if (dest && !MultiByteToWideChar(CP_OEMCP, 0, Src, -1, dest, length)) {
+        LocalFree( dest );
         return NULL;
-
     }
-
-    NetpCopyStrToWStr( dest, Src );
     return dest;
 
 } // XsDupStrToWStr
-
-
-
-
-VOID
-XsCopyBufToTBuf(
-    OUT LPBYTE Dest,
-    IN LPBYTE Src,
-    IN DWORD SrcSize
-    )
-
-/*++
-
-Routine Description:
-
-    This routine is a ANSI->Unicode equivalent of the run-time memcpy
-    function.
-
-Arguments:
-
-    Dest - A pointer to the destination buffer.
-
-    Src - A pointer to the source buffer.
-
-    SrcSize - The size, in bytes, of the source buffer.
-
-Return Value:
-
-    none.
-
---*/
-
-{
-    DWORD finalDestSize;
-    DWORD destSize = SrcSize * sizeof(WCHAR);   // max byte count for dest.
-    NTSTATUS ntStatus;
-
-    if ( (Dest == NULL) || (Src == NULL) || (SrcSize == 0) ) {
-
-        return;
-    }
-
-    ntStatus = RtlOemToUnicodeN(
-            (PWSTR) Dest,               // UNICODE string
-            (ULONG) destSize,           // max bytes in UNICODE buffer
-            (PULONG) & finalDestSize,   // final bytes in UNICODE buffer
-            (PCHAR) Src,                // OEM string
-            (ULONG) SrcSize             // bytes in OEM string
-            );
-
-
-} // XsCopyBufToTBuf

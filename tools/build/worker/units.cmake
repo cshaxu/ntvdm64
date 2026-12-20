@@ -114,7 +114,6 @@ worker_unit("obj/adapter-softpc/mvdm_keyboard_history.obj" "${NTVDM_REPO}/src/co
 worker_unit("obj/adapter-softpc/mvdm_softpc_event_thread.obj" "${NTVDM_REPO}/src/compat/mvdm_softpc_event_thread.c" "${profile_22}")
 worker_unit("obj/compat/mvdm_softpc_worker_exit.obj" "${NTVDM_REPO}/src/compat/mvdm_softpc_worker_exit.c" "${profile_22}")
 worker_unit("obj/compat/mvdm_redirector_guest_copy.obj" "${NTVDM_REPO}/src/compat/mvdm_redirector_guest_copy.c" "${profile_27}")
-worker_unit("obj/compat/remote_browser.obj" "${NTVDM_REPO}/src/compat/remote_browser.c" "${profile_22}")
 worker_unit("obj/compat/local_rap.obj" "${NTVDM_REPO}/src/compat/local_rap.c" "${profile_22} /DUNICODE /D_UNICODE")
 worker_unit("obj/compat/remote_rap.obj" "${NTVDM_REPO}/src/compat/remote_rap.c" "${profile_22}")
 worker_unit("obj/adapter-redir/mvdm_redirector_worker_copy.obj" "${NTVDM_REPO}/src/ntvdm-exe/redir/mvdm_redirector_worker_copy.c" "${profile_19}")
@@ -124,14 +123,12 @@ worker_unit("obj/kernel-vdm/mvdm_monitor_printer.obj" "${NTVDM_REPO}/src/compat/
 worker_unit("obj/opennt-netlib/ntstatus.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/ntstatus.c" "${profile_30}")
 # The two OEM_STRING initializers use the NTAPI prototype at compile time.
 worker_unit("obj/opennt-netlib/copystr.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/copystr.c" "${profile_30} /DNetpInitOemString=RtlInitAnsiString")
-worker_unit("obj/opennt-netlib/memalloc.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/memalloc.c" "${profile_30}")
 worker_unit("obj/opennt-netlib/xlatesvc.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/xlatesvc.c" "${profile_32}")
 worker_unit("obj/opennt-xactsrv/apiwksta.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apiwksta.c" "${profile_32}")
 worker_unit("obj/opennt-xactsrv/apiuse.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apiuse.c" "${profile_32}")
 worker_unit("obj/opennt-xactsrv/apimsg.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apimsg.c" "${profile_32}")
 worker_unit("obj/opennt-xactsrv/apisvc.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apisvc.c" "${profile_32}")
 worker_unit("obj/opennt-xactsrv/apisrv.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apisrv.c" "${profile_32}")
-worker_unit("obj/opennt-xactsrv/xssubs.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/xssubs.c" "${profile_32}")
 worker_unit("obj/opennt-xactsrv/xsunicod.obj" "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/xsunicod.c" "${profile_32}")
 worker_unit("obj/opennt-base-vdm/vdm.obj" "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c" "${profile_30} /DOPENNT_BASE_CLIENT_VDM_ENVIRONMENT")
 worker_unit("obj/opennt-base-client/client.obj" "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c" "${profile_33}")
@@ -697,11 +694,11 @@ worker_archive("softpc-fixture-bindings.lib"
   "obj/compat/guest_nt_path.obj"
   "obj/adapter-softpc/mvdm_vm_binding.obj" "obj/adapter-softpc/mvdm_dpmi_binding.obj" "obj/adapter-softpc/mvdm_softpc_firmware.obj" "obj/adapter-softpc/mvdm_softpc_guest_memory.obj" "obj/adapter-softpc/mvdm_vm_notification.obj" "obj/adapter-softpc/mvdm_vm_bridge.obj" "obj/adapter-softpc/mvdm_vm_wake.obj" "obj/adapter-softpc/mvdm_vm_continuation.obj" "obj/adapter-softpc/mvdm_vm_guest_io.obj" "obj/adapter-softpc/mvdm_vm_input.obj" "obj/adapter-softpc/mvdm_vm_input_bop.obj" "obj/adapter-softpc/mvdm_vm_execute.obj" "obj/adapter-softpc/mvdm_vm_io.obj" "obj/adapter-softpc/mvdm_vm_executor.obj" "obj/adapter-softpc/mvdm_vm_ingress.obj" "obj/adapter-softpc/ntvdm_dos_observer.obj" "obj/adapter-softpc/mvdm_softpc_text_video.obj" "obj/adapter-softpc/mvdm_keyboard_reset.obj" "obj/adapter-softpc/mvdm_softpc_mouse_input.obj" "obj/adapter-softpc/mvdm_softpc_mouse_bridge.obj" "obj/adapter-softpc/mvdm_softpc_mouse_guest.obj" "obj/adapter-softpc/v7_pointer_binding.obj" "obj/adapter-softpc/mvdm_softpc_descriptor_fields.obj" "obj/compat/mvdm_softpc_mouse_context.obj" "obj/compat/mvdm_softpc_wow_page_domain.obj" "obj/adapter-softpc/mvdm_shadow_registry.obj" "obj/compat/pif_path.obj" "obj/compat/guest_location.obj" "obj/compat/dpmi_services.obj" "obj/compat/mvdm_cpu_access.obj" "obj/compat/mvdm_vm_command_entry.obj" "obj/compat/mvdm_vm_application.obj" "obj/compat/mvdm_vm_io.obj" "obj/compat/mvdm_vm_capture.obj" "obj/compat/mvdm_softpc_termination.obj" "obj/compat/wow_hard_error.obj" "obj/compat/physical_mapping.obj" "obj/compat/mvdm_firmware.obj" "obj/compat/wow_start_glass.obj" "obj/adapter-softpc/mvdm_softpc_ccpu_wait.obj" "obj/compat/softpc_xt_storage.obj" "obj/adapter-softpc/mvdm_keyboard_history.obj" "obj/adapter-softpc/mvdm_softpc_event_thread.obj" "obj/compat/mvdm_softpc_worker_exit.obj")
 worker_archive("vdmredir-dll-bindings.lib"
-  "${vdmredir_dll_objects}" "obj/compat/mvdm_redirector_guest_copy.obj" "obj/compat/remote_browser.obj" "obj/compat/remote_rap.obj" "obj/compat/local_rap.obj")
+  "${vdmredir_dll_objects}" "obj/compat/mvdm_redirector_guest_copy.obj" "obj/compat/remote_rap.obj" "obj/compat/local_rap.obj")
 worker_archive("original-opennt-netlib.lib"
-  "obj/opennt-netlib/ntstatus.obj" "obj/opennt-netlib/copystr.obj" "obj/opennt-netlib/memalloc.obj" "obj/opennt-netlib/xlatesvc.obj")
+  "obj/opennt-netlib/ntstatus.obj" "obj/opennt-netlib/copystr.obj" "obj/opennt-netlib/xlatesvc.obj")
 worker_archive("original-opennt-xactsrv.lib"
-  "obj/opennt-xactsrv/apiwksta.obj" "obj/opennt-xactsrv/apiuse.obj" "obj/opennt-xactsrv/apimsg.obj" "obj/opennt-xactsrv/apisvc.obj" "obj/opennt-xactsrv/apisrv.obj" "obj/opennt-xactsrv/xssubs.obj" "obj/opennt-xactsrv/xsunicod.obj")
+  "obj/opennt-xactsrv/apiwksta.obj" "obj/opennt-xactsrv/apiuse.obj" "obj/opennt-xactsrv/apimsg.obj" "obj/opennt-xactsrv/apisvc.obj" "obj/opennt-xactsrv/apisrv.obj" "obj/opennt-xactsrv/xsunicod.obj")
 worker_archive("original-opennt-base-vdm.lib"
   "obj/opennt-base-vdm/vdm.obj")
 worker_archive("compat-rtl-status.lib"

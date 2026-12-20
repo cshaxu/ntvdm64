@@ -26,58 +26,6 @@ Revision History:
 #include <packon.h>                     // Pack structures.
 
 //
-// Access permission APIs.
-//
-
-//
-// Account APIs.
-//
-
-//
-// Alerter APIs.
-//
-
-//
-// Auditing APIs.
-//
-
-//
-// Character device APIs.
-//
-
-//
-// Configuration APIs.
-//
-
-//
-// Connection API.
-//
-
-//
-// Domain APIs.
-//
-
-//
-// Error logging APIs.
-//
-
-//
-// File APIs.
-//
-
-//
-// Group APIs.
-//
-
-//
-// Handle APIs.
-//
-
-//
-// Mailslot APIs.
-//
-
-//
 // Message APIs.
 //
 
@@ -86,30 +34,6 @@ typedef struct _XS_NET_MESSAGE_BUFFER_SEND {
     LPBYTE Buffer;
     WORD BufLen;
 } XS_NET_MESSAGE_BUFFER_SEND, *PXS_NET_MESSAGE_BUFFER_SEND;
-
-//
-// NetBIOS APIs.
-//
-
-//
-// Path APIs.
-//
-
-//
-// Print Destination APIs.
-//
-
-//
-// Print job APIs.
-//
-
-//
-// Printer Queue APIs.
-//
-
-//
-// Remote APIs.
-//
 
 //
 // Server APIs.
@@ -136,18 +60,6 @@ typedef struct _XS_NET_SERVICE_CONTROL {
     LPBYTE Buffer;
     WORD BufLen;
 } XS_NET_SERVICE_CONTROL, *PXS_NET_SERVICE_CONTROL;
-
-//
-// Session APIs.
-//
-
-//
-// Share APIs.
-//
-
-//
-// Statistics APIs.
-//
 
 //
 // Use APIs.
@@ -179,10 +91,6 @@ typedef struct _XS_NET_USE_GET_INFO {
     WORD BufLen;
     WORD TotalAvail;
 } XS_NET_USE_GET_INFO, *PXS_NET_USE_GET_INFO;
-
-//
-// User APIs.
-//
 
 //
 // Workstation APIs.

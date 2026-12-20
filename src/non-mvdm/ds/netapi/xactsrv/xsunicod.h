@@ -32,14 +32,6 @@ XsDupStrToWStr(
     IN LPSTR Src
     );
 
-#define XsDupStrToTStr( src ) ((LPTSTR)XsDupStrToWStr(( src )))
-
-VOID
-XsCopyBufToTBuf(
-    OUT LPBYTE Dest,
-    IN LPBYTE Src,
-    IN DWORD SrcSize
-    );
 
 
 //
@@ -50,14 +42,14 @@ XsCopyBufToTBuf(
 // )
 //
 // Convert InParam parameter to Unicode, allocating memory, and return the
-// address in OutParam. Free with NetpMemoryFree.
+// address in OutParam. Free with LocalFree.
 //
 
 #define XsConvertTextParameter( OutParam, InParam )     \
     if (( InParam ) == NULL ) {                         \
         OutParam = NULL;                                \
     } else {                                            \
-        OutParam = XsDupStrToTStr( InParam );           \
+        OutParam = XsDupStrToWStr( InParam );           \
         if (( OutParam ) == NULL ) {                    \
             Header->Status = (WORD)NERR_NoRoom;         \
             status = NERR_NoRoom;                       \

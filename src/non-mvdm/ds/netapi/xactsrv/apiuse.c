@@ -26,86 +26,6 @@ Revision History:
 --*/
 
 #include "XactSrvP.h"
-
-//
-// Declaration of descriptor strings.
-//
-
-STATIC const LPDESC Desc16_use_info_0 = REM16_use_info_0;
-STATIC const LPDESC Desc32_use_info_0 = REM32_use_info_0;
-STATIC const LPDESC Desc16_use_info_1 = REM16_use_info_1;
-STATIC const LPDESC Desc32_use_info_1 = REM32_use_info_1;
-
-
-STATIC NET_API_STATUS
-XsNetUseEnumVerify (
-    IN NET_API_STATUS ConvertStatus,
-    IN PBYTE ConvertedEntry,
-    IN PBYTE BaseAddress
-    )
-
-/*++
-
-Routine Description:
-
-
-    This function is called by XsFillEnumBuffer after each entry is
-    converted, in order to determine whether the entry should be retained
-    in the enum buffer or discarded.
-
-
-    The use_info_x structures contain sharenames in a field with the format
-    \\computername\sharename.  XACTSRV must not return information about
-    shares or computers with names longer than are allowed under LanMan 2.0.
-    RapConvertSingleEntry can only insure that the entire field does not
-    exceed the specified length; it cannot verify the lengths of individual
-    components of a sharename.  So this function is called by
-    XsFillEnumBuffer after each call to RapConvertSingleEntry in order to
-    check whether the converted entry satisfies this additional constraint.
-
-
-Arguments:
-
-    ConvertStatus - The return code from RapConvertSingleEntry.
-
-    ConvertedEntry - The converted entry created by RapConvertSingleEntry.
-
-    BaseAddress - A pointer to the base used to calculate offsets.
-
-Return Value:
-
-    NTSTATUS - STATUS_INVALID_PARAMETER if the entry should be retained, or
-        an error code if the entry should be discarded.
-
---*/
-
-{
-    NTSTATUS status;
-    DWORD remote;
-    PUSE_16_INFO_0 use = (PUSE_16_INFO_0)ConvertedEntry;
-
-    //
-    // If RapConvertSingleEntry failed, discard the entry.
-    //
-
-    if ( ConvertStatus != NERR_Success ) {
-        return ERROR_INVALID_PARAMETER;
-    }
-
-    //
-    // If the sharename is too long, discard the entry.
-    //
-
-    remote = (DWORD)SmbGetUlong( &use->ui0_remote );
-
-    status = ( remote == 0 ) ? NERR_Success
-                             : XsValidateShareName( BaseAddress + remote );
-
-
-    return status;
-}
-
-
 NTSTATUS
 XsNetUseAdd (
     API_HANDLER_PARAMETERS
@@ -134,9 +54,7 @@ Return Value:
     PXS_NET_USE_ADD parameters = Parameters;
     LPVOID buffer = NULL;                   // Native parameters
 
-    LPBYTE stringLocation = NULL;           // Conversion variables
-    DWORD bytesRequired = 0;
-    DWORD bufferSize;
+    WORD capacity;
 
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
@@ -152,69 +70,19 @@ Return Value:
             goto cleanup;
         }
 
-        StructureDesc = Desc16_use_info_1;
-
-        //
-        // Figure out if there is enough room in the buffer for all the
-        // data required. If not, return NERR_BufTooSmall.
-        //
-
-        if ( !XsCheckBufferSize(
-                 SmbGetUshort( &parameters->BufLen ),
-                 StructureDesc,
-                 FALSE  // not in native format yet
-                 )) {
-
+        capacity = SmbGetUshort( &parameters->BufLen );
+        if ( capacity < RAP_USE_1_SIZE ) {
             Header->Status = NERR_BufTooSmall;
             goto cleanup;
         }
 
-        //
-        // Find out how big a buffer we need to allocate to hold the native
-        // 32-bit version of the input data structure.
-        //
-
-        bufferSize = XsBytesForConvertedStructure(
-                         (LPBYTE)XsSmbGetPointer( &parameters->Buffer ),
-                         StructureDesc,
-                         Desc32_use_info_1,
-                         RapToNative,
-                         TRUE
-                         );
-
-        //
-        // Allocate enough memory to hold the converted native buffer.
-        //
-
-        buffer = NetpMemoryAllocate( bufferSize );
-
+        buffer = LocalAlloc( LMEM_FIXED, sizeof(USE_INFO_1) + capacity * sizeof(WCHAR) );
         if ( buffer == NULL ) {
             Header->Status = NERR_NoRoom;
             goto cleanup;
         }
 
-
-        //
-        // Convert the buffer from 16-bit to 32-bit.
-        //
-
-        stringLocation = (LPBYTE)buffer + bufferSize;
-        bytesRequired = 0;
-
-        status = RapConvertSingleEntry(
-                     (LPBYTE)XsSmbGetPointer( &parameters->Buffer ),
-                     StructureDesc,
-                     TRUE,
-                     buffer,
-                     buffer,
-                     Desc32_use_info_1,
-                     FALSE,
-                     &stringLocation,
-                     &bytesRequired,
-                     Response,
-                     RapToNative
-                     );
-
+        status = rap_decode_use( parameters->Buffer, capacity, buffer );
         if ( status != NERR_Success ) {
 
             Header->Status = NERR_InternalError;
@@ -260,7 +128,7 @@ cleanup:
         Header->Status = (WORD)RtlNtStatusToDosError( GetExceptionCode() );
     }
 
-    NetpMemoryFree( buffer );
+    LocalFree( buffer );
 
     return STATUS_SUCCESS;
 
@@ -331,7 +199,7 @@ cleanup:
         Header->Status = (WORD)RtlNtStatusToDosError( GetExceptionCode() );
     }
 
-    NetpMemoryFree( nativeUseName );
+    LocalFree( nativeUseName );
 
     return STATUS_SUCCESS;
 
@@ -368,11 +236,6 @@ Return Value:
     DWORD entriesRead;
     DWORD totalEntries;
 
-    DWORD entriesFilled = 0;                    // Conversion variables
-    DWORD invalidEntries = 0;
-    DWORD bytesRequired;
-    LPDESC nativeStructureDesc;
-
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
 
@@ -406,76 +269,10 @@ Return Value:
             goto cleanup;
         }
 
-
-        //
-        // Use the requested level to determine the format of the
-        // data structure.
-        //
-
-        switch ( SmbGetUshort( &parameters->Level ) ) {
-
-        case 0:
-
-            nativeStructureDesc = Desc32_use_info_0;
-            StructureDesc = Desc16_use_info_0;
-            break;
-
-        case 1:
-
-            nativeStructureDesc = Desc32_use_info_1;
-            StructureDesc = Desc16_use_info_1;
-            break;
-
-        }
-
-        //
-        // Do the actual conversion from the 32-bit structures to 16-bit
-        // structures.
-        //
-
-        XsFillEnumBuffer(
-            outBuffer,
-            entriesRead,
-            nativeStructureDesc,
-            (LPVOID)XsSmbGetPointer( &parameters->Buffer ),
-            (LPVOID)XsSmbGetPointer( &parameters->Buffer ),
-            SmbGetUshort( &parameters->BufLen ),
-            StructureDesc,
-            &XsNetUseEnumVerify,
-            &bytesRequired,
-            &entriesFilled,
-            &invalidEntries
-            );
-
-
-        //
-        // If all the entries could not be filled, return ERROR_MORE_DATA,
-        // and return the buffer as is. Otherwise, the data needs to be
-        // packed so that we don't send too much useless data.
-        //
-
-        if (( entriesFilled + invalidEntries ) < totalEntries ) {
-
-            Header->Status = ERROR_MORE_DATA;
-
-        } else {
-
-            Header->Converter = XsPackReturnData(
-                                    (LPVOID)XsSmbGetPointer( &parameters->Buffer ),
-                                    SmbGetUshort( &parameters->BufLen ),
-                                    StructureDesc,
-                                    entriesFilled
-                                    );
-
-        }
-
-        //
-        // Set up the response parameters.
-        //
-
-        SmbPutUshort( &parameters->EntriesRead, (WORD)entriesFilled );
-        SmbPutUshort( &parameters->TotalAvail,
-                          (WORD)( totalEntries - invalidEntries ));
+        Header->Status = rap_use_enum(
+            parameters->Level, outBuffer, entriesRead, totalEntries,
+            parameters->Buffer, parameters->BufLen, &parameters->EntriesRead,
+            &parameters->TotalAvail, &Header->Converter );
 
 cleanup:
     ;
@@ -485,17 +282,8 @@ cleanup:
 
     NetApiBufferFree( outBuffer );
 
-    //
-    // Determine return buffer size.
-    //
-
-    XsSetDataCount(
-        &parameters->BufLen,
-        StructureDesc,
-        Header->Converter,
-        entriesFilled,
-        Header->Status
-        );
+    parameters->BufLen = (Header->Status == NERR_Success || Header->Status == ERROR_MORE_DATA)
+                       ? (WORD)(parameters->BufLen - Header->Converter) : 0;
 
     return STATUS_SUCCESS;
 
@@ -531,17 +319,15 @@ Return Value:
     LPTSTR nativeUseName = NULL;            // Native parameters
     LPVOID outBuffer = NULL;
 
-    LPBYTE stringLocation = NULL;           // Conversion variables
-    DWORD bytesRequired = 0;
-    LPDESC nativeStructureDesc;
-
     API_HANDLER_PARAMETERS_REFERENCE;       // Avoid warnings
 
 
     try {
-        //
-        // Translate parameters, check for errors.
-        //
+
+        if ( XsWordParamOutOfRange( parameters->Level, 0, 1 )) {
+            Header->Status = ERROR_INVALID_LEVEL;
+            goto cleanup;
+        }
 
         XsConvertTextParameter(
             nativeUseName,
@@ -565,94 +351,9 @@ Return Value:
 
         }
 
-        //
-        // Use the requested level to determine the format of the 32-bit
-        // structure we got back from NetUseGetInfo.  The format of the
-        // 16-bit structure is stored in the transaction block, and we
-        // got a pointer to it as a parameter.
-        //
-
-        switch ( SmbGetUshort( &parameters->Level ) ) {
-
-        case 0:
-
-            nativeStructureDesc = Desc32_use_info_0;
-            StructureDesc = Desc16_use_info_0;
-            break;
-
-        case 1:
-
-            nativeStructureDesc = Desc32_use_info_1;
-            StructureDesc = Desc16_use_info_1;
-            break;
-
-        }
-
-        //
-        // Convert the structure returned by the 32-bit call to a 16-bit
-        // structure. The last possible location for variable data is
-        // calculated from buffer location and length.
-        //
-
-        stringLocation = (LPBYTE)( XsSmbGetPointer( &parameters->Buffer )
-                                      + SmbGetUshort( &parameters->BufLen ) );
-
-        status = RapConvertSingleEntry(
-                     outBuffer,
-                     nativeStructureDesc,
-                     FALSE,
-                     (LPBYTE)XsSmbGetPointer( &parameters->Buffer ),
-                     (LPBYTE)XsSmbGetPointer( &parameters->Buffer ),
-                     StructureDesc,
-                     TRUE,
-                     &stringLocation,
-                     &bytesRequired,
-                     Response,
-                     NativeToRap
-                     );
-
-        if ( status != NERR_Success ) {
-
-            Header->Status = NERR_InternalError;
-            goto cleanup;
-        }
-
-
-        //
-        // Determine return code based on the size of the buffer.
-        //
-
-        if ( !XsCheckBufferSize(
-                 SmbGetUshort( &parameters->BufLen ),
-                 StructureDesc,
-                 FALSE      // not in native format
-                 )) {
-
-            Header->Status = NERR_BufTooSmall;
-
-        } else if ( bytesRequired > (DWORD)SmbGetUshort( &parameters-> BufLen )) {
-
-            Header->Status = ERROR_MORE_DATA;
-
-        } else {
-
-            //
-            // Pack the response data.
-            //
-
-            Header->Converter = XsPackReturnData(
-                                    (LPVOID)XsSmbGetPointer( &parameters->Buffer ),
-                                    SmbGetUshort( &parameters->BufLen ),
-                                    StructureDesc,
-                                    1
-                                    );
-        }
-
-        //
-        // Set up the response parameters.
-        //
-
-        SmbPutUshort( &parameters->TotalAvail, (WORD)bytesRequired );
+        Header->Status = rap_use_get(
+            parameters->Level, outBuffer, parameters->Buffer, parameters->BufLen,
+            &parameters->TotalAvail, &Header->Converter );
 
 cleanup:
     ;
@@ -661,18 +362,10 @@ cleanup:
     }
 
     NetApiBufferFree( outBuffer );
+    LocalFree( nativeUseName );
 
-    //
-    // Determine return buffer size.
-    //
-
-    XsSetDataCount(
-        &parameters->BufLen,
-        StructureDesc,
-        Header->Converter,
-        1,
-        Header->Status
-        );
+    parameters->BufLen = (Header->Status == NERR_Success || Header->Status == ERROR_MORE_DATA)
+                       ? (WORD)(parameters->BufLen - Header->Converter) : 0;
 
     return STATUS_SUCCESS;
 

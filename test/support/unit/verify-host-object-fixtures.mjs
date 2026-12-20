@@ -339,7 +339,7 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'compat',
         cases: [one('remote-provider-test', ['PASS actual RAP provider objects: expected status and unchanged outputs'],
             { source: 'test/compat/redirector_remote_unavailable_test.c' })],
-        after: ['src/compat/remote_rap.c', 'src/compat/remote_browser.c']
+        after: ['src/compat/remote_rap.c']
     },
     'ems-rollback': {
         worker: true, unitComponent: 'mvdm-host', artifacts: ['ems.inc'],
@@ -646,8 +646,8 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'non-mvdm', target: 'server-enum-unit',
         cases: [one('server-enum-test', [/SERVER_ENUM checks=[1-9]\d* failures=0/], { copy: true, map: [
             mapOwner('XsNetServerEnum2', 'apisrv-test.obj'),
-            mapOwner('XsNetUseEnum', 'apiuse-test.obj'), mapOwner('XsFillEnumBuffer', 'xssubs.obj'),
-            mapOwner('RapConvertSingleEntry', 'local-rap-test.obj')
+            mapOwner('XsNetUseEnum', 'apiuse-test.obj'), mapOwner('rap_use_enum', 'local-rap-test.obj'),
+            mapOwner('rap_server_enum', 'local-rap-test.obj')
         ] })]
     },
     'redirector-lifecycle': {

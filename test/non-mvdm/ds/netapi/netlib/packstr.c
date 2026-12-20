@@ -1,5 +1,6 @@
 /* Exercise the product service handler and RAP packing without calling SCM. */
 #include "xactsrvp.h"
+#include <remdef.h>
 
 static SERVICE_INFO_2 reply;
 static DWORD service_status;

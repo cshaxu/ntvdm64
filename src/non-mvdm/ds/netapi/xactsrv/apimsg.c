@@ -23,15 +23,6 @@ Revision History:
 
 #include "XactSrvP.h"
 
-//
-// Declaration of descriptor strings.
-//
-
-STATIC const LPDESC Desc16_msg_info_0 = REM16_msg_info_0;
-STATIC const LPDESC Desc32_msg_info_0 = REM32_msg_info_0;
-STATIC const LPDESC Desc16_msg_info_1 = REM16_msg_info_1;
-STATIC const LPDESC Desc32_msg_info_1 = REM32_msg_info_1;
-
 
 NTSTATUS
 XsNetMessageBufferSend (
@@ -84,19 +75,16 @@ Return Value:
 
         nativeBufLen = SmbGetUshort( &parameters->BufLen ) * sizeof(WCHAR);
 
-        if (( nativeBuffer = NetpMemoryAllocate( nativeBufLen )) == NULL ) {
-
+        if ( !nativeBufLen || (nativeBuffer = LocalAlloc( LMEM_FIXED, nativeBufLen )) == NULL ) {
             status = NERR_NoRoom;
             goto cleanup;
-
-        } else {
-
-            XsCopyBufToTBuf(
-                (LPBYTE)nativeBuffer,
-                (LPBYTE)XsSmbGetPointer( &parameters->Buffer ),
-                (DWORD)SmbGetUshort( &parameters->BufLen )
-                );
-
+        }
+        nativeBufLen = MultiByteToWideChar( CP_OEMCP, 0, (LPCSTR)parameters->Buffer,
+                                            parameters->BufLen, (LPWSTR)nativeBuffer,
+                                            parameters->BufLen ) * sizeof(WCHAR);
+        if ( !nativeBufLen ) {
+            status = GetLastError();
+            goto cleanup;
         }
 
         status = NetMessageBufferSend(
@@ -114,11 +102,9 @@ cleanup:
         status = (WORD)RtlNtStatusToDosError( GetExceptionCode() );
     }
 
-    NetpMemoryFree( nativeRecipient );
+    LocalFree( nativeRecipient );
 
-#ifdef UNICODE
-    NetpMemoryFree( nativeBuffer );
-#endif // def UNICODE
+    LocalFree( nativeBuffer );
 
     //
     // Nothing to return.

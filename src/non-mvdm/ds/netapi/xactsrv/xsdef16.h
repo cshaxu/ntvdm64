@@ -38,12 +38,6 @@ Revision History:
 // Pointers are actually Dword offsets (64-bit compat)
 #define LPSTR_16_REMOTE DWORD
 
-typedef struct _USE_16_INFO_0 {
-    BYTE ui0_local[LM20_DEVLEN + 1];
-    BYTE ui0_pad1;
-    LPSTR_16_REMOTE ui0_remote;
-} USE_16_INFO_0, *PUSE_16_INFO_0;
-
 typedef struct _WKSTA_16_INFO_0 {
     WORD  wki0_reserved_1;
     DWORD wki0_reserved_2;
