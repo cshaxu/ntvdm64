@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, prepareBuildEnvironments, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
 import { recordInputs, writeObservationCsv } from './observation/performance-evidence.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, verifiedPackageManifest,
@@ -101,6 +101,7 @@ async function run(kind, clip, ole, destination) {
         assert(token.exit === 0 && integrity === 'S-1-16-8192', 'Require desktop-capable medium token');
         const runner = fileURLToPath(import.meta.url);
         writeJson(out('runner-context.json'), { pid: process.pid, host: process.execPath, integrity, script_sha256: hashFile(runner) });
+        if (!built.size) await prepareBuildEnvironments(['x86', 'x64']);
         await compile('assemble', 'x86', 'win16-shell-probes');
         await compile('environment-build', 'x64', 'logon-environment');
         const nasm = await own('assembler', 'where.exe', ['nasm.exe'], 10000);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { buildEnvironment, cmdLine, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { buildEnvironment, cmdLine, prepareBuildEnvironments, repo, runOwned, writeJson } from '../fixture-process.mjs';
 
 export function unitCpuProfile() {
     const profile = process.env.NTVDM_UNIT_CPU_PROFILE ?? 'spc486';
@@ -28,14 +28,6 @@ export async function buildUnitTargets(architecture, graph, targets, prefix) {
     });
 }
 
-// A developer environment is process-local. Prepare the two independent
-// environments together without running two writers on any Ninja tree.
-export async function prepareUnitBuilds(architectures) {
-    const results = await Promise.allSettled([...new Set(architectures)].map(buildEnvironment));
-    const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
-    if (errors.length) throw new AggregateError(errors, 'MSVC setup failed');
-}
-
 export async function buildUnitGroups(selections, output, receipts) {
     const groups = new Map();
     for (const {architecture, graph, target} of selections) {
@@ -44,7 +36,7 @@ export async function buildUnitGroups(selections, output, receipts) {
         groups.get(key).targets.add(target);
     }
     let started = performance.now();
-    await prepareUnitBuilds([...groups.values()].map(group => group.architecture));
+    await prepareBuildEnvironments([...groups.values()].map(group => group.architecture));
     for (const [key, {architecture, graph, targets}] of groups) {
         const result = await buildUnitTargets(architecture, graph, [...targets], path.join(output, key + '-build'));
         receipts.push({architecture, graph, targets: [...targets],

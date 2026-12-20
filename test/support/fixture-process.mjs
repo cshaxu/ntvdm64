@@ -91,6 +91,14 @@ export async function buildEnvironment(arch) {
     return toolchains.get(key);
 }
 
+// A developer environment is process-local. Prepare the two independent
+// environments together without running two writers on any Ninja tree.
+export async function prepareBuildEnvironments(architectures) {
+    const results = await Promise.allSettled([...new Set(architectures)].map(buildEnvironment));
+    const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
+    if (errors.length) throw new AggregateError(errors, 'MSVC setup failed');
+}
+
 export async function buildFixture(args, options) {
     return runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'tools/build-fixtures.cmd'), args)],

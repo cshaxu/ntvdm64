@@ -2,8 +2,8 @@ import { includesOwner, scope } from './layers.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../fixture-process.mjs';
-import { buildUnitTargets, prepareUnitBuilds, unitProductRoot } from './unit-targets.mjs';
+import { fixtureOptions, freshEvidence, prepareBuildEnvironments, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { buildUnitTargets, unitProductRoot } from './unit-targets.mjs';
 import { ctest } from '../cmake.mjs';
 
 const started = performance.now();
@@ -13,7 +13,7 @@ const output = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const architectures = ['x86', 'x64'];
 const phases = [];
 const cases = [];
-await prepareUnitBuilds(architectures);
+await prepareBuildEnvironments(architectures);
 const preparationMs = Math.round(performance.now() - started);
 const phaseMs = phase => phases.filter(row => row.phase === phase).reduce((sum, row) => sum + row.elapsedMs, 0);
 

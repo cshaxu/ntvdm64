@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildEnvironment, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson }
+import { buildEnvironment, cmdLine, fixtureOptions, freshEvidence, hashFile, prepareBuildEnvironments, repo, runOwned, writeJson }
     from '../support/fixture-process.mjs';
 import { buildMachine, runMachine } from '../integration/addon/machine.mjs';
-import { prepareUnitBuilds } from '../support/unit/unit-targets.mjs';
 
 const start = performance.now();
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
@@ -18,7 +17,7 @@ assert(fs.existsSync(machineArchive),
     'Provide the pinned Unicorn test SDK at ' + machineArchive + ' or set NTVDM_UNIT_UNICORN_ARCHIVE');
 const preparationMs = Math.round(performance.now() - start);
 const buildStart = performance.now();
-await prepareUnitBuilds(['x64', 'x86']);
+await prepareBuildEnvironments(['x64', 'x86']);
 for (const [arch, script, target] of [
     ['x64', 'tools/build-addon.cmd', 'all'],
     ['x86', 'tools/build/addon/w9xlfn/build.cmd', 'w9xlfn-contract'],
