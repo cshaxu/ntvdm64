@@ -17,7 +17,7 @@ priority lists. Only [Current](../../states/CURRENT.md) admits work.
 | S9 | Remaining host services | Review BaseSrv startup, COMMAND, Console, shadow registry, guest paths and VM ownership. Preserve VDM protocol and failure semantics. |
 | S10 | Final review | Reconcile the full physical census, net savings, mirror changes, closure and applicable delivery evidence. Explain remaining costs and the gap to the target. |
 | S11 | [XP USER16](../evidence/t510-s11.md) | P4 closed on main after removing WND and CLS projections. Large t510s11g passed at 55699 lines. |
-| S12 | Empty B+C1 build | Start a measured candidate with no legacy B/C1 objects, include paths or generated carry-over. Reconstruct the minimum actual build boundary. |
+| S12 | [Empty B+C1 build](../evidence/t510-s12.md) | Measure the first native subset with no legacy B/C1 objects, include paths or generated carry-over. Account for every blocked consumer. |
 | S13 | First boot | Run the real launcher, broker and worker through DOS startup, command execution, exit and second launch. |
 | S14 | VM and device services | Recover the required DOS, V86, file, registry, redirector, device and multimedia behavior from native services. |
 | S15 | WOW execution | Start the original XP USER16 and run real Win16 programs with native USER/GDI, callbacks, task switching and cleanup. |
@@ -30,6 +30,14 @@ The old S12 through S15 incremental sequence is superseded. Start with
 empty implementations, not a list of files presumed necessary. Treat the
 released P4 source as reference only. Keep its working build and releases
 available until the candidate passes. Do not link it as a fallback.
+
+For S12 through S17 the owner set a stretch goal of **at most 5000
+physical lines combined**. Start at 0144792a0 (B 32050 and C1 23649).
+Recover at least 50699 lines for the goal. Each other component must
+stay level or shrink relative to P4. Compare individually, without
+offsetting one component's growth against another's savings. Include
+generated equivalents and supporting implementation. Keep C2 and guest
+closure intact. Do not claim a release reduction for an isolated subset.
 
 1. Use an isolated source and build root. Keep the existing delivery tools,
    CPU variants and public product entries. Begin with the actual C2 and
@@ -59,7 +67,7 @@ available until the candidate passes. Do not link it as a fallback.
    code and charge any new supporting implementation wherever located.
    A passing size is an upper bound on the minimum. A failure after a
    deletion proves only that the tested implementation needed it. Keep
-   the target below 20000 and disclose any shortfall. Require full
+   combined limit of 5000 and disclose any shortfall. Require full
    layered Large, both releases, hashes and repository synchronization.
 
 Retain the [baseline and accounting](../../proposals/proposal-compat-non-mvdm-reduction-002.md).

@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T510 S12** - Empty B+C1 build.
+**Active: M0 T510 S12** - Verify the isolated B+C1 build.
 
 ## Active Packet
 
@@ -14,7 +14,7 @@
 | Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [plan](../etc/operations/t510-reduction.md). |
 | Objective | Build from empty B+C1 and classify missing contracts. |
 | Non-goals | No release change, guest edit or C2 growth. |
-| Reference Baseline | S11 P4 below. |
+| Reference Baseline | S11 P4 0144792a0, 55699 lines. [S12 measured subset](../etc/evidence/t510-s12.md). |
 | Files And ABI Surface | B+C1 and build inputs, both widths. |
 | Applicable Rules | Native first, XP semantics, layered delivery. |
 | Verification | Isolated build, link and include provenance. |
@@ -24,6 +24,8 @@
 | Stop Conditions | Reject fallback and stubs. |
 | Exit Criteria | Reproducible baseline and first native subset. |
 | Similar-Issue Sweep | Check resources, imports and generated inputs. |
+
+S12 isolated 619 lines. Next recover launcher and receipt contracts.
 
 ## S11 Closure Record
 

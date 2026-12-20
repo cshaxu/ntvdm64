@@ -3,10 +3,9 @@
 ## Reopened target from S11
 
 The owner reopened T510 after the [S10 review](../etc/evidence/t510-s10.md).
-Bring the combined physical total below 20000 lines without material
-growth in any other component. At 08e1f317e this requires at least
-40483 more lines removed from 60482. Keep the original S1 denominator
-for historical comparisons. The earlier half-size goal is superseded.
+S11 targeted fewer than 20000 lines from 60482 at 08e1f317e.
+The S12 target below supersedes this historical goal. Keep the original
+S1 denominator for historical comparisons.
 
 Use the [component baseline](../etc/operations/t510-reduction.md#s11-component-baseline).
 Report gross increases for each component separately. Review every
@@ -25,7 +24,9 @@ from actual consumers. The P4 implementation is reference material only
 for this experiment. The last accepted package remains in service until
 a replacement has met the same functional and delivery requirements.
 S12 starts at 55699 physical lines. The owner set a maximum of 5000
-lines for B+C1. Other components must stay level or shrink.
+lines for B+C1. Other components must stay level or shrink individually
+against 0144792a0. The [first isolated slice](../etc/evidence/t510-s12.md)
+records both the demonstrated subset and the remaining requirements.
 
 ## Original baseline and target
 
