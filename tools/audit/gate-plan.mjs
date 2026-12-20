@@ -37,3 +37,20 @@ export function dispatch(planned, retained) {
         }
     };
 }
+
+// Only fixed delivery inputs. Parameterized graphs retain their own builds.
+export function fixturePlan(wants, guestCommand) {
+    const x86 = [], x64 = ['observation-tools'];
+    if (guestCommand) x86.push('guest-command');
+    if (wants('guest-audio', 'wow-ole-descriptors')) x86.push('win16-shell-probes');
+    if (wants('wow-guest-controls')) x86.push('guest-api');
+    if (wants('guest-audio', 'guest-lfn', 'modern-edit-return', 'ntvdmd-live',
+        'wow-ole-descriptors', 'wow-native-launch', 'keyb-tsr-exit')) x64.push('logon-environment');
+    if (wants('guest-audio', ...['31', '95'].flatMap(v => ['desktop-audio', 'audio', 'wav', 'midi']
+        .map(kind => 'win' + v + '-' + kind)))) x64.push('audio-output-observer');
+    if (wants('mixed-batch-hooks')) {
+        x86.push('mixed-batch-cui');
+        x64.push('mixed-batch-cui');
+    }
+    return {x86, x64};
+}

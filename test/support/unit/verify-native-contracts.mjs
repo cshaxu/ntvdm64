@@ -484,10 +484,10 @@ const profiles = {
         worker: true, inOutput: true, timeout: 10000
     },
     'ccpu-shared-xp-sas-disk': {
-        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-bios-access-test.exe',
+        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-memory-suite.exe',
         inOutput: true, evidence: true, timeout: 30000,
         frozenInputs: ['base/ccpu386/ccpusas4.c', 'base/disks/diskbios.c', 'host/src/sim32.c'].map(file => 'src/mvdm-host/softpc.new/' + file),
-        cases: [{ image: 'ccpu-bios-access-test', markerOnStderr: true, marker: /CCPU_BIOS_ACCESS cases=\d+ failures=0/ }]
+        cases: [{ name: 'ccpu-bios-access-test', image: 'ccpu-memory-suite', args: ['bios-access'], markerOnStderr: true, marker: /CCPU_BIOS_ACCESS cases=\d+ failures=0/ }]
     },
     'ccpu-shared-xp-video': {
         component: 'mvdm-host', testKind: 'unit', worker: true, target: 'cvidc-vector-binding-fixture.exe',
@@ -538,9 +538,9 @@ const profiles = {
         cases: [{ image: 'ccpu-option-rom', markerOnStderr: true, marker: /OPTION_ROM_ENTRY cs=c000 caller_restored=1 stack_restored=1/ }]
     },
     'ccpu-conditional-transfer': {
-        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-high-linear-page-test.exe',
+        component: 'mvdm-host', testKind: 'unit', worker: true, target: 'ccpu-memory-suite.exe',
         inOutput: true, timeout: 30000,
-        cases: [{ image: 'ccpu-high-linear-page-test', markers: [
+        cases: [{ name: 'ccpu-high-linear-page-test', image: 'ccpu-memory-suite', args: ['high-linear-page'], markers: [
             /CCPU_CONDITIONAL_TRANSFER_MATRIX cases=13824 failures=0 legacy_high_ip16_included=1/,
             /CCPU_HIGH_LINEAR_PAGE_BOUNDARY_OK/
         ] }]

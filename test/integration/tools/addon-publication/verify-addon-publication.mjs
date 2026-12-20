@@ -47,6 +47,8 @@ for (const file of prior.drivers) copy(path.join(release, file.file), path.join(
 for (const alias of aliases) fs.writeFileSync(path.join(output, alias), 'superseded test image', { flag: 'wx' });
 
 // Replay the generated publisher using a disposable copy of the build receipts.
+const verifier = path.join(build, 'verify-inputs.cmake');
+copy(path.join(cache, 'verify-inputs.cmake'), verifier);
 const publisher = path.join(build, 'publish-addons.cmd');
 const recipe = fs.readFileSync(path.join(cache, 'publish-addons.cmd'), 'utf8');
 const selected = [...recipe.matchAll(/^call :(driver|utility) ([a-z0-9-]+) ([a-z0-9_.-]+)/gim)];
@@ -56,7 +58,7 @@ for (const [, kind, name, file] of selected) {
     fs.mkdirSync(dir);
     const files = kind === 'driver'
         ? [file, 'source-inputs.json', 'build.inputs.json', 'build.sha256', 'release-candidate.json', 'release-entry.json']
-        : [file, 'verify-inputs.cmd', 'release-utility.json'];
+        : [file, 'release-utility.json'];
     for (const leaf of files) copy(path.join(cache, name, leaf), path.join(dir, leaf));
 }
 const localRecipe = recipe.replace(/^set "build=[^"\r\n]+"\r?$/m, () => 'set "build=' + build + '"\r');
@@ -117,10 +119,15 @@ for (const row of current.utilities) {
 }
 
 const before = snapshot(output);
-const verifier = path.join(build, 'reg/verify-inputs.cmd');
 const verifierBytes = fs.readFileSync(verifier);
 const testInput = path.join(root, 'input-under-test.h');
-const substituted = verifierBytes.toString('utf8').replace(path.join(repo, 'src/addon/common/file-helpers.h'), () => testInput);
+const checks = [...verifierBytes.toString('utf8').matchAll(/^check_input\(\[==\[(.*)\]==\] ([0-9a-f]{64})\)$/gm)];
+const expected = new Map(current.utilities.flatMap(row => row.sources.map(input =>
+    [path.join(repo, input.path).replaceAll('\\', '/'), input.sha256.toLowerCase()])));
+assert.equal(checks.length, expected.size);
+assert.deepEqual(new Map(checks.map(([, file, hash]) => [file, hash])), expected);
+const substituted = verifierBytes.toString('utf8').replace(
+    path.join(repo, 'src/addon/common/file-helpers.h').replaceAll('\\', '/'), () => testInput.replaceAll('\\', '/'));
 assert.notEqual(substituted, verifierBytes.toString('utf8'), 'Generated source closure lacked the expected shared header');
 try {
     fs.writeFileSync(verifier, substituted);

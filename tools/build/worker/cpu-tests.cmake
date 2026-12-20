@@ -151,11 +151,9 @@ worker_group(cpu-contracts "ccpu-neg64.exe" "obj/tests/ccpu-leaf.obj"
 
 worker_unit("obj/tests/ccpu-dma-transfer.obj"
   "${NTVDM_REPO}/test/integration/ccpu/dma_transfer_fixture.c" "${profile_1}")
-get_target_property(dma_test_inputs image_ccpu_bios_access_test_exe WORKER_LINK_INPUTS)
-list(REMOVE_ITEM dma_test_inputs "obj/tests/ccpu_bios_access_test.obj")
 worker_link("ccpu-dma-transfer.exe" "/nologo /force:multiple /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib ole32.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/ccpu-dma-transfer.obj" ${dma_test_inputs})
+  INPUTS "obj/tests/ccpu-dma-transfer.obj" ${ccpu_memory_inputs})
 worker_group(ccpu-dma-transfer "ccpu-dma-transfer.exe")
 
 # Reuse original CPU setup, but keep ROM acceptance separate from the optional
@@ -163,9 +161,7 @@ worker_group(ccpu-dma-transfer "ccpu-dma-transfer.exe")
 worker_unit("obj/tests/ccpu-option-rom.obj"
   "${NTVDM_REPO}/test/integration/ccpu/ccpu_bounded_execution_fixture.c"
   "${profile_1} /DCCPU_OPTION_ROM")
-get_target_property(rom_test_inputs image_ccpu_high_linear_page_test_exe WORKER_LINK_INPUTS)
-list(REMOVE_ITEM rom_test_inputs "obj/tests/ccpu_bounded_execution_fixture.obj")
 worker_link("ccpu-option-rom.exe" "/nologo /force:multiple /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib ole32.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/ccpu-option-rom.obj" ${rom_test_inputs})
+  INPUTS "obj/tests/ccpu-option-rom.obj" ${ccpu_memory_inputs})
 worker_group(ccpu-option-rom "ccpu-option-rom.exe")

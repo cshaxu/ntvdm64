@@ -104,6 +104,22 @@ through a Node preload. Only build subprocesses receive the active
 compiler environment. Keep private guest environments separate. Start a
 new run after changing the toolset. See [MSVC reuse](../docs/etc/evidence/t510-s3.md#p8-share-msvc-activation-within-a-test-run).
 
+The delivery runner groups fixed guest prerequisites by architecture
+using gate-plan.mjs. See Full/prepare-x86.owner.json, Full/prepare-x64.owner.json
+and Full/fixtures.json. A consumer log with a reused field points to the
+producer process. The child checks all selected file hashes before reuse.
+Standalone verification still builds its own inputs.
+
+Run the CCPU memory suites with
+`node test/support/unit/verify-native-contracts.mjs --suite ccpu-shared-xp-sas-disk,ccpu-conditional-transfer --output-root build/memory-check`
+using a fresh output root. Each case starts ccpu-memory-suite.exe with
+either bios-access or high-linear-page. The callback gate checks the
+shared link map. The ROM entry stays separate.
+
+Addon publication uses one generated verify-inputs.cmake to check each
+distinct utility input before the existing transaction. Keep the full
+per-utility lists in the manifest. A changed or missing input stops publication.
+
 The host unit lane includes the XP subset matcher, pinned declaration
 checks and synthetic library boundary cases. Use the Medium selection
 `"library-boundary,wow-controls,wow-window-borrow,wow-bitmap"` for real production build dependencies,

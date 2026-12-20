@@ -541,6 +541,14 @@ and host lanes after support checks. Serialize each mutable graph, publication,
 guest, exclusive device and desktop resource. Join outstanding work on failure
 before cleanup. A timeout or interrupted lane supplies no success evidence.
 
+Use the outstanding gate set for fixed fixture selection. Prepare each
+architecture once per delivery and bind reuse to the successful producer
+and its output hashes. Recheck before consumption. Keep standalone and
+parameterized builds independent. Relocation may overlap the RPC witness
+because it uses read-only inputs and private outputs without a broker.
+Keep live broker users behind that witness. A private desktop alone does
+not isolate audio, clipboard or input.
+
 Record each required group's contract, prerequisite/input hashes, isolation,
 actual elapsed time and coverage before changing its schedule. Reuse validated
 dependency-selected build caches; do not recompile unrelated closures merely

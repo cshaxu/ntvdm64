@@ -1,5 +1,5 @@
 import { buildUnitTargets } from '../../test/support/unit/unit-targets.mjs';
-import { gatePlan, dispatch } from './gate-plan.mjs';
+import { gatePlan, dispatch, fixturePlan } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
 import { includesOwner, scope } from '../../test/support/unit/layers.mjs';
@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { buildEnvironment, buildFixture, buildRunnerOptions, cmdLine, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
+import { buildEnvironment, buildFixture, buildRunnerOptions, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
@@ -110,7 +110,8 @@ function node(relative, args, options) {
     const command = [path.join(repo, relative), ...args];
     // Controlled guest environments have a different PATH and must stay isolated.
     if (runner && !options?.env) return run(nodeExe, [...runner.args, ...command],
-        { ...options, env: { ...process.env, ...runner.env }, supervise: true });
+        { ...options, env: { ...process.env, ...runner.env,
+            NTVDM_TEST_FIXTURES: relative.startsWith('test/integration/') ? runner.fixtures : undefined }, supervise: true });
     return run(nodeExe, command, { ...options, supervise: true });
 }
 
@@ -139,7 +140,19 @@ async function prepareDelivery() {
     await batch('tools/build/bootstrap.cmd', [], { env: await buildEnvironment('x64') });
     assert(fs.existsSync(path.join(build, '.ninja/build-tools/prepare-test-inputs.cmd')), 'Guest input copier missing');
     process.env.NTVDM_TEST_INPUTS_READY = '1';
-    await buildTest('x64', 'observation-tools');
+    const inputs = {};
+    const groups = fixturePlan(wants, needGuest && !options.GuestFixture);
+    await join(Object.entries(groups).map(async ([arch, targets]) => {
+        if (!targets.length) return;
+        const result = await buildUnitTargets(arch, 'fixtures', targets, report('prepare-' + arch));
+        assert.equal(result.exit, 0, 'Guest fixture preparation failed: ' + arch);
+        for (const target of targets) {
+            const receipt = fixtureReceipt(arch, target, result);
+            if (receipt) inputs[arch + '/' + target] = receipt;
+        }
+    }));
+    writeJson(report('fixtures.json'), inputs);
+    runner.fixtures = JSON.stringify(inputs);
     if (controls.length) await buildTest('x86', 'win101-control-fixtures', worker);
     if (needMonitor) await buildTest('x64', 'monitor-rpc-test.exe');
     for (const file of [options.Observer, WindowObserver, TerminalObserver]) assert(fs.existsSync(file), 'Missing observer ' + file);
@@ -153,7 +166,7 @@ const observer = fs.realpathSync(options.Observer);
 let guestFixture = options.GuestFixture;
 const fixtureBuilds = [];
 if (needGuest && !guestFixture) {
-    fixtureBuilds.push(buildTest('x86', 'guest-command'));
+    if (!runner) fixtureBuilds.push(buildTest('x86', 'guest-command'));
     guestFixture = path.join(build, '.ninja/fixtures-x86/guest-probes/command/G7.COM');
 }
 if (needVersions) fixtureBuilds.push(buildTest('x64', 'version-negatives'));
@@ -468,6 +481,19 @@ async function runIndependentControlGates(gate) {
     });
 }
 
+async function runRelocation(gate) {
+    if (Suite === 'Full') await gate('patch-relocation', async () => {
+        const cases = [
+            ['link', []],
+            ['ini', ['--grp', path.join(Win31InstallRoot, 'MAIN.GRP')]],
+            ['multisz', ['--system', path.join(Win95InstallRoot, 'SYSTEM.DAT')]]
+        ];
+        for (const [kind, args] of cases) await node(integration + 'tools/win-path/verify-relocation.mjs', [
+            kind, '--bin', release, '--out', report('relocate-' + kind), ...args
+        ]);
+    });
+}
+
 async function runGuestControls(gate) {
     if (Suite === 'Product') return;
     await gate('dos-install-drivers', () => node(integration + 'verify-sftcon.mjs', [
@@ -486,19 +512,8 @@ async function runGuestControls(gate) {
             '--suite', 'devices', '--output-root', report('dos-vdd-devices')
         ]);
     });
-    if (Suite === 'Full') await gate('patch-relocation', async () => {
-        const cases = [
-            ['link', []],
-            ['ini', ['--grp', path.join(Win31InstallRoot, 'MAIN.GRP')]],
-            ['multisz', ['--system', path.join(Win95InstallRoot, 'SYSTEM.DAT')]]
-        ];
-        for (const [kind, args] of cases) await node(integration + 'tools/win-path/verify-relocation.mjs', [
-            kind, '--bin', release, '--out', report('relocate-' + kind), ...args
-        ]);
-    });
     if (Suite === 'Full') await gate('mixed-batch-hooks', async () => {
-        await buildTest('x86', 'native-payload-probes');
-        await buildTest('x64', 'native-payload-probes');
+        if (!runner) await join(['x86', 'x64'].map(arch => buildTest(arch, 'native-payload-probes')));
         await node(integration + 'verify-mixed-batch.mjs', [
             ...observerArgs, '--runtime-root', sourceRuntime, '--guest-fixture', guestFixture,
             '--probe32', path.join(build, '.ninja/fixtures-x86/mixed-batch-cui.exe'),
@@ -538,11 +553,10 @@ async function runControlGates(gate, runtime, binary, controlled) {
     await gate('strict-dir', () => run(TerminalObserver, ['80', '30', report('strict-dir.txt'), '--s34-full-dir'], {
         env: { ...env, TEST_RUNTIME_ROOT: runtime, MVDM_TEST_DIRECT_CMD: '1', MVDM_TEST_S34_REPEAT_DIR: '1' }
     }));
-    // The runner builds the logon-environment reader. It independently
-    // restricts the observer's PATH to its private package and System32.
+    // Restrict the observer's PATH to its private package and System32.
     await gate('modern-edit-return', () => node(integration + 'verify-command-native-edit-return.mjs', [
         ...sourceArgs, '--report-path', report('modern-edit.txt'), '--logon-environment', '1'
-    ], { env: { ...env, PATH: process.env.PATH } }));
+    ], { env: { ...env, PATH: process.env.PATH, NTVDM_TEST_FIXTURES: runner?.fixtures } }));
     for (const [name, output] of [['cooked-return', 'cooked-return.txt'], ['rapid-relaunch', 'rapid.txt'], ['interactive-relaunch', 'interactive.txt']]) {
         await gate(name, () => node(integration + 'verify-frontend-relaunch.mjs', ['--case', name, ...boundArgs, '--report-path', report(output)], { env }));
     }
@@ -663,7 +677,9 @@ try {
             ...observerArgs, '--package-root', binary, '--report-prefix', report('rpc'),
             '--cases', 'client,bootstrap,startup-rejections,native-worker-failure,native-completed-worker-loss,monitor-rpc'
         ], { env: controlled }));
-        await join([rpc.then(() => join([runSetupGates(setupGate, group, runtime), controls()])), checkedLanes()]);
+        // Relocation reads immutable install files and uses only its own output.
+        await join([runRelocation(setupGate), checkedLanes(),
+            rpc.then(() => join([runSetupGates(setupGate, group, runtime), controls()]))]);
         assert.deepEqual(verifiedPackageManifest(runtime), controlInputs, 'Parallel control stage changed');
         assert.deepEqual(verifyPackage(sourceRuntime), manifest, 'Published runtime changed');
         schedule.verify(timings);

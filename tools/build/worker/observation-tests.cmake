@@ -18,8 +18,6 @@ worker_link("command-initialization-fixture.exe" "/nologo /out:$out /map:$out.ma
   "kernel32.lib" INPUTS "obj/tests/command_initialization_fixture.obj"
   "obj/command/cmd.obj" "obj/command/cmddata.obj")
 add_custom_target(command-initialization DEPENDS "${CMAKE_BINARY_DIR}/command-initialization-fixture.exe")
-get_target_property(host_fixture image_ccpu_bios_access_test_exe WORKER_LINK_INPUTS)
-list(REMOVE_ITEM host_fixture "obj/tests/ccpu_bios_access_test.obj")
 ntvdm_source_projection(ems.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_emm.c"
   "int host_initialise_EM(short size)" "long host_allocate_storage(int no_bytes)" "" TRUE)
 worker_unit("obj/tests/ems-rollback.obj"
@@ -35,7 +33,7 @@ worker_unit("obj/tests/sound_dma_production.obj"
 worker_link("sound-dma-physical.exe" "/nologo /OPT:REF /force:multiple /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib ole32.lib"
   INPUTS "obj/tests/sound_dma_physical_fixture.obj" "obj/tests/sound_dma_production.obj"
-    "obj/host/stubs.obj" ${host_fixture})
+    "obj/host/stubs.obj" ${ccpu_memory_inputs})
 add_custom_target(sound-dma-physical DEPENDS "${CMAKE_BINARY_DIR}/sound-dma-physical.exe")
 worker_unit("obj/tests/sound_midi_fixture.obj"
   "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/sound_midi_fixture.c" "${profile_1} /Gy /I\"${NTVDM_REPO}/src\"")
@@ -59,7 +57,7 @@ worker_unit("obj/tests/dem_directory_reset_test.obj"
 worker_link("dem-directory-reset-test.exe"
   "/nologo /OPT:REF /force:multiple /alternatename:_call_ica_hw_interrupt@12=_mvdm_public_ica_interrupt@12 /out:$out /map:$out.map"
   "kernel32.lib ntdll.lib user32.lib gdi32.lib advapi32.lib rpcrt4.lib shell32.lib ole32.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/tests/dem_directory_reset_test.obj" ${host_fixture})
+  INPUTS "obj/tests/dem_directory_reset_test.obj" ${ccpu_memory_inputs})
 
 set(redirector_profile "/nologo /TC /c /MT /W4 /DNTVDM /DCPU_40_STYLE /DCCPU /DWIN_32 /DVDMREDIR_DLL /I\"${NTVDM_REPO}/src\" /I\"${NTVDM_REPO}/src/compat/include\" /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\" /FI\"${NTVDM_REPO}/test/compat/redirector_oem_fixture_binding.h\"")
 set(redirector_fixture)
@@ -93,10 +91,10 @@ worker_link("redirector-netapi-provider-test.exe"
   "obj/tests/redirector/providers.obj" "obj/tests/redirector/async.obj"
   "obj/mvdm-debugger/register_exports.obj"
   "obj/tests/redirector/vrnetapi.obj" "obj/tests/redirector/vrnmpipe.obj"
-  "original-mvdm-redir.lib" ${host_fixture} "obj/compat/local_rap.obj"
+  "original-mvdm-redir.lib" ${ccpu_memory_inputs} "obj/compat/local_rap.obj"
   "original-opennt-netlib.lib" "original-opennt-xactsrv.lib")
 add_custom_target(redirector-providers DEPENDS "${CMAKE_BINARY_DIR}/redirector-netapi-provider-test.exe")
-set(console_fixture ${host_fixture})
+set(console_fixture ${ccpu_memory_inputs})
 list(REMOVE_ITEM console_fixture "obj/tests/ccpu_bounded_execution_fixture_seams.obj")
 string(REPLACE " legacy_stdio_definitions.lib" "" console_system "${redirector_system}")
 worker_unit("obj/tests/console_input_contract_fixture.obj"
@@ -130,7 +128,7 @@ worker_unit("obj/tests/callback/wcall16.obj" "${NTVDM_REPO}/src/mvdm-host/wow32/
 list(APPEND callback_objects "obj/tests/callback/wcall16.obj")
 worker_unit("obj/tests/callback/lease.obj" "${NTVDM_REPO}/src/compat/wow_callback_frame_lease.c" "${callback_profile}")
 list(APPEND callback_objects "obj/tests/callback/lease.obj")
-set(callback_providers ${host_fixture})
+set(callback_providers ${ccpu_memory_inputs})
 set(callback_aliases)
 foreach(symbol IN ITEMS getCS getIP getSS getSP getAX getBX getBP getSI getDI setSP setIP setSS)
   string(APPEND callback_aliases " /alternatename:_${symbol}=_c_${symbol}")
@@ -141,7 +139,7 @@ worker_link("original-callback-ccpu.exe" "/nologo /OPT:REF /force:multiple /alte
   "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib ole32.lib"
   INPUTS ${callback_objects} ${callback_providers})
 add_custom_target(ccpu-callback DEPENDS "${CMAKE_BINARY_DIR}/original-callback-ccpu.exe"
-  "${CMAKE_BINARY_DIR}/ccpu-high-linear-page-test.exe")
+  "${CMAKE_BINARY_DIR}/ccpu-memory-suite.exe")
 add_custom_target(command-launch DEPENDS "${CMAKE_BINARY_DIR}/ntvdm-command-launch-test.exe")
 
 worker_group(dem-directory-reset "dem-directory-reset-test.exe")

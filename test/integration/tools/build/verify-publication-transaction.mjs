@@ -119,7 +119,9 @@ function publish(args, code) {
     fs.mkdirSync(path.join(transaction, 'old'), {recursive: true});
     fs.mkdirSync(path.join(transaction, 'new'));
     write(path.join(transaction, 'journal.txt'),
-        destination + '\nFIRST.EXE ' + hash('original') + ' ' + hash('candidate') + '\n');
+        destination + '\nFIRST.EXE ' + hash('original') + ' ' + hash('candidate') + '\n' +
+        'SECOND.EXE ' + hash('same') + ' ' + hash('same') + '\n');
+    write(path.join(destination, 'SECOND.EXE'), 'same');
     write(path.join(transaction, 'armed'), '');
     write(path.join(transaction, 'old', 'FIRST.EXE'), 'original');
     write(path.join(destination, 'FIRST.EXE'), 'second writer');
@@ -131,6 +133,7 @@ function publish(args, code) {
     publish(recover, 0);
     assert.equal(read(path.join(destination, 'FIRST.EXE')), 'original');
     assert.equal(read(path.join(destination, 'preserved-writer.exe')), 'second writer');
+    assert.equal(read(path.join(destination, 'SECOND.EXE')), 'same');
     assert(!fs.existsSync(transaction));
     console.log('PASS interrupted journal recovery preserves both the backup and the second writer');
 }

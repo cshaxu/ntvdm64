@@ -58,6 +58,13 @@ configured layout and build dependencies before running gates. WOW requires
 `worker-window-snapshot.exe`. Never substitute `window-inspector.exe`.
 Resolve [layer scope](EXECUTION.md#layer-selection) before selecting
 fixture targets, including individual cases of mixed-owner groups.
+
+Share a test image only with compatible objects, ordered providers, ABI,
+compiler options and initialization. Require an explicit case selector and
+reject missing or unexpected arguments. Start a fresh process per logical
+case and preserve its name, assertions, map checks and CPU classification.
+Deduplicate immutable publication inputs within one phase. Keep independent
+destination checks. Rollback must distinguish unchanged rows from moved files.
 Integration filters must leave the in-scope unit checkpoint intact. Propagate
 nonzero exits, reject missing prerequisites, isolate run outputs and verify
 receipts against the selected package. Treat review lists as literal data.

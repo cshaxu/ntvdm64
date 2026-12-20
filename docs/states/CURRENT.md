@@ -2,28 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T510 S3** — Test orchestration, reopened after P6.
+**No active M/T/S packet.** T510 S3 is closed. T510 remains open.
 
-## Active Packet
+## T510 S3 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T510 S3, Ordinary Mode, main. |
-| Admission And Approval | Owner reopened S3 for SoftPC-aligned orchestration. [P10 all-layer baseline](../etc/evidence/t510-s3.md#s3-p10-preparation-and-all-layer-baseline). P11 next. |
-| Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
-| Objective | [P7 plan](../etc/operations/t510-reduction.md#p7-shared-test-orchestration). Reduce wall time and repeated work from standalone through Large. |
-| Non-goals | Product changes, dropped coverage and external dependencies. |
-| Reference Baseline | bbf0a32a9. Preserve P6 and S1 accounting. |
-| Files And ABI Surface | Test and delivery rules, tools and fixtures. No product ABI. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documents](../rules/DOCUMENT.md). |
-| Verification | Reconcile plans, inputs and results. Measure cold, warm and dirty separately. |
-| Expected Markers | Unique cases, actual commands, wall time, resource waits. |
-| Asset Needs | Existing isolated fixtures and published packages. |
-| Reporting Requirements | Comparable samples, exclusions, failures and residual costs. |
-| Stop Conditions | Lost identity, weaker checks or unsafe overlap. |
-| Exit Criteria | Verified simplifications and all-layer Large. |
-| Original Owner Request | Align orchestration, rules, concurrency and reuse with SoftPC. |
-| Similar-Issue Sweep | Standalone, Small, Medium, Large, retry and cleanup. |
+[Final orchestration](../etc/evidence/t510-s3.md#s3-p11-to-p14-final-orchestration).
+All-layer Large t510s3close passed 908 units and 44/44 gates on the
+first attempt. Both destinations verified. From product start through
+test completion 435 s, against 514 s at P10. No mirror change.
+[Planned work](../etc/operations/t510-reduction.md) awaits admission.
 
 [P6 RAM](../etc/evidence/t510-s3.md#s3-p6-physical-ram) C2 548 units and 43 gates and
 [P5](../etc/evidence/t510-s3.md#s3-final-delivery) all 893 units and 44 gates passed.

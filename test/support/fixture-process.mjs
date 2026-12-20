@@ -149,7 +149,41 @@ export async function prepareBuildEnvironments(architectures) {
     if (errors.length) throw new AggregateError(errors, 'MSVC setup failed');
 }
 
+// A consumer may reuse only the matching files from this delivery's completed build.
+const shared = new Map([
+    ['x64/logon-environment', ['logon-environment.exe']],
+    ['x64/audio-output-observer', ['audio-output-observer.exe']],
+    ['x86/guest-api', ['guest-probes/api/CTLPROBE.EXE']],
+    ['x86/win16-shell-probes', ['MEDPROBE.EXE', 'SBAUDIO.COM', 'CLIPREJ-49153.EXE',
+        'CLIPREJ-49154.EXE', 'CLIPREJ-49153-ole.EXE', 'CLIPREJ-49154-ole.EXE'].map(name => 'guest-probes/shell/' + name)]
+]);
+
+export function fixtureReceipt(arch, target, result) {
+    const files = shared.get(arch + '/' + target);
+    if (!files) return;
+    if (result.exit !== 0) throw Error('Failed fixture graph: ' + arch);
+    const root = path.join(repo, 'build/.ninja/fixtures-' + arch);
+    return { ...result, hashes: files.map(file => hashFile(path.join(root, file))) };
+}
+
+export function verifyFixtureReceipt(key, prior, current) {
+    if (JSON.stringify(current.hashes) !== JSON.stringify(prior.hashes))
+        throw Error('Prepared fixture changed: ' + key);
+    return { ...prior, reused: key };
+}
+
+const prepared = JSON.parse(process.env.NTVDM_TEST_FIXTURES ?? '{}');
+delete process.env.NTVDM_TEST_FIXTURES;
+
 export async function buildFixture(args, options) {
+    const key = args.join('/');
+    const prior = args.length === 2 && shared.has(key) && prepared[key];
+    if (prior) {
+        const current = fixtureReceipt(args[0], args[1], prior);
+        const receipt = verifyFixtureReceipt(key, prior, current);
+        fs.writeFileSync(options.stdout, JSON.stringify(receipt) + '\n', { flag: 'wx' });
+        return receipt;
+    }
     return runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'tools/build-fixtures.cmd'), args)],
         { env: await buildEnvironment(args[0]), ...options, windowsVerbatimArguments: true, timeout: 300000 });

@@ -26,12 +26,13 @@ async function run(name, expected, target, args = []) {
 async function verifyCallback() {
     await run('build', 0, 'ccpu-callback');
     const fixtureNames = ['original-callback-ccpu', 'ccpu-high-linear-page-test'];
-    const map = path.join(worker, fixtureNames[1] + '.exe.map');
+    const map = path.join(worker, 'ccpu-memory-suite.exe.map');
     assert.match(fs.readFileSync(map, 'utf8'), /^.*_CALLF\s+[^\r\n]*original-ccpu386:call\.obj/m,
         'Selected original CALLF owner not found');
     for (const name of fixtureNames) {
-        const image = path.join(worker, name + '.exe');
-        const receipt = await runOwned(image, [], { stdout: log(name, 'stdout'), stderr: log(name, 'stderr'), timeout: 30000,
+        const memory = name === fixtureNames[1];
+        const image = path.join(worker, (memory ? 'ccpu-memory-suite' : name) + '.exe');
+        const receipt = await runOwned(image, memory ? ['high-linear-page'] : [], { stdout: log(name, 'stdout'), stderr: log(name, 'stderr'), timeout: 30000,
             env: { ...process.env, CCPU_CALLF_CHECK: '1' } });
         cases.push({ case: name, ...receipt, sha256: hashFile(image) });
         assert.equal(receipt.exit, 0, name + ' failed');
