@@ -24,8 +24,6 @@ static void verify_recovered_targets(wow_class_lookup_context *classes)
     };
     unsigned i;
     for (i = 0; i < ARRAYSIZE(cases); ++i) {
-        WORD fnid = 0;
-        WNDPROC canonical = NULL;
         WNDPROC ansi = cases[i] == FNID_DIALOG ? wow_dialog_window_procA :
             wow_control_client_procedure(cases[i], FALSE);
         WNDPROC wide = cases[i] == FNID_DIALOG ? wow_dialog_window_procW :
@@ -39,26 +37,11 @@ static void verify_recovered_targets(wow_class_lookup_context *classes)
                 wow_control_client_procedure(FNID_COMBOLISTBOX, FALSE)) {
             CHECK(wow_control_client_procedure(FNID_LISTBOX, TRUE) ==
                 wow_control_client_procedure(FNID_COMBOLISTBOX, TRUE));
-            CHECK(!wow_class_words_match_native(classes, ansi, FALSE,
-                &fnid, &canonical));
-            CHECK(!wow_class_words_match_native(classes, wide, TRUE,
-                &fnid, &canonical));
-            CHECK(fnid == 0 && canonical == NULL && GetLastError() == 0x2468);
-            continue;
+            CHECK(!wow_class_words_match_native(classes, ansi));
+        } else {
+            CHECK(wow_class_words_match_native(classes, ansi) == cases[i]);
         }
-        CHECK(wow_class_words_match_native(classes, ansi, FALSE,
-            &fnid, &canonical));
-        CHECK(fnid == cases[i] && canonical == ansi);
-        CHECK(GetLastError() == 0x2468);
-        fnid = 0; canonical = NULL;
-        CHECK(wow_class_words_match_native(classes, wide, TRUE,
-            &fnid, &canonical));
-        CHECK(fnid == cases[i] && canonical == ansi);
-        CHECK(GetLastError() == 0x2468);
-        fnid = 0; canonical = NULL;
-        CHECK(!wow_class_words_match_native(classes, wide, FALSE,
-            &fnid, &canonical));
-        CHECK(fnid == 0 && canonical == NULL);
+        CHECK(!wow_class_words_match_native(classes, wide));
         CHECK(GetLastError() == 0x2468);
     }
 }

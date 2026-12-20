@@ -14,42 +14,18 @@
 #include <imm.h>
 #include <winternl.h>
 #include "wow_user_exception_filter.h"
-#pragma warning(push)
-#include "wow_user_client_view_layout.h"
-/* OpenNT user.h:67, retained caller prerequisite. */
-#ifndef ARRAY_SIZE
-#define ARRAY_SIZE(a) (sizeof(a) / sizeof((a)[0]))
-#endif
-#pragma warning(pop)
+#include "wow_client_user_env.h"
 #define PTHREADINFO PWOW_CLIENT_THREADINFO
-/* Only this native control composition consumes MONITORINFO snapshots.
- * Preserve XP's private PMONITOR declaration in the shared layout header. */
-#define PMONITOR MONITORINFO *
-#include <limits.h> /* Original client/precomp.h: ListBox signed bounds. */
-/* Original client/precomp.h includes windowsx.h. Its SelectFont/DeleteFont
- * macros call the public GDI object API; do not declare substitute functions. */
-#include <windowsx.h>
-/* OPENNT-HOST-110: original user.h prefix contract, no parser here. */
-#define CH_PREFIX TEXT('&')
-#define CH_ENGLISHPREFIX 0x1E /* XP user.h English mnemonic prefix. */
-#define MENUSYSMENU TEXT(' ') /* Original user.h system-menu mnemonic. */
 #include "wow_task_init_bindings.h"
 #define TIF_16BIT WOW_TASK_TIF_16BIT
 #ifndef VER40
 #define VER40 0x0400
 #endif
 #include "compat/include/wow_control_resource_abi.h"
-/* Resource sizes include original two-byte packing; the packing header
- * must restore the surrounding ABI before any owned state is declared. */
-C_ASSERT(sizeof(DLGTEMPLATE2) == 26);
-C_ASSERT(sizeof(DLGITEMTEMPLATE2) == 24);
+#include "non-mvdm/public/internal/windows/inc/wingdip.h"
 #include "wow_edit_call_bindings.h"
-#undef DrawState
-#define DrawState DrawStateW
 #include "wow_native_environment.h"
-#include "non-mvdm/windows/core/w32inc/w32gdip.h"
-#include "wow_dialog_state_bindings.h"
-#include "wow_dialog_procedure_bindings.h"
+#include "wow_dialog_slots.h"
 #include "wow_window_client_state_bindings.h"
 #if defined(WOW_ORIGINAL_PRIVATE_WORD_GETTER) || defined(WOW_ORIGINAL_DIALOG_GETSET)
 /* Selected callers validate and retain local original state before entering
@@ -76,17 +52,6 @@ DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
     if (!wow_edit_native_ensure_gui_thread()) return 0; \
 } while (0)
 
-/* Resource/metric leaves match the existing original drawing cohort.
- * Retained client procedures own geometry and painting decisions. */
-/* Original user.h SYSHBR expression, using the existing brush owner. */
-#define ghFontSys ((HFONT)GetStockObject(SYSTEM_FONT))
-#define SYSMET(index) GetSystemMetrics(SM_##index)
-#undef SYSMETRTL
-#define SYSMETRTL(index) SYSMET(index)
-/* The geometry context deliberately captures border units, not colors.
- * Query the actual host palette, as the existing bitmap binding does;
- * never read the zero/unpopulated geometry snapshot as a color table. */
-#define SYSRGB(index) GetSysColor(COLOR_##index)
 /* Original C sources use the platform SEH spellings. Preserve their
  * exception bodies and unwind, never turn these into ordinary branches. */
 #ifndef try
@@ -98,25 +63,10 @@ DWORD WINAPI xxxSetWindowLong(PWND, int, DWORD, BOOL);
 #ifndef finally
 #define finally __finally
 #endif
-/* Original mnemonic drawing. */
-VOID WINAPI BltColor(HDC, HBRUSH, HDC, int, int, int, int, int, int, UINT);
-/* XP finite control inputs. Original algorithms remain in the client sources. */
-#define IS_DBCS_ENABLED() GetSystemMetrics(SM_DBCSENABLED)
-WORD DbcsCombine(HWND, WORD);
-#define CrackCombinedDbcsLB(c) ((BYTE)(c))
-#define CrackCombinedDbcsTB(c) ((c) >> 8)
-#define KPRECT_TO_PRECT(p) (p)
 /* Original w32inc/w32wow64.h non-WOW64 pointer conversion. */
 #define KPVOID_TO_PVOID(p) (p)
-#define KHANDLE_TO_HANDLE(h) ((HANDLE)(h))
-#define KHWND_TO_HWND(h) ((HWND)(h))
-#define KERNEL_LRESULT_TO_LRESULT(v) ((LRESULT)(v))
-#define KERNEL_INT_PTR_TO_INT_PTR(v) ((INT_PTR)(v))
 #ifndef CW_FLAGS_ANSI
 #define CW_FLAGS_ANSI 0x00000001
-#endif
-#ifndef PTR_TO_ID
-#define PTR_TO_ID(p) ((USHORT)(((ULONG_PTR)(p)) & MAXWORD))
 #endif
 #ifndef MAXUSHORT
 #define MAXUSHORT MAXWORD
@@ -125,47 +75,9 @@ WORD DbcsCombine(HWND, WORD);
 /* XP ntuser/inc/user.h:467. */
 #define IS_PTR(p) ((((ULONG_PTR)(p)) & ~MAXUSHORT) != 0)
 #endif
-#define NtUserTrackMouseEvent TrackMouseEvent
-#define INDEX_COMBOBOX 0
-#define INDEX_COMBOBOX_BUTTON 2
-#define CMS_QANIMATION 165
-#define GACF2_ANIMATIONOFF 0x00000001
-#define PUSIF_COMBOBOXANIMATION 0x00000004
-#define PUSIF_LISTBOXSMOOTHSCROLLING 0x00000008
-#define GACF_NOSMOOTHSCROLLING 0x40000000
-/* XP remote-session preference, queried from the native USER owner. */
-#define ISREMOTESESSION() GetSystemMetrics(SM_REMOTESESSION)
-#define PUSIF_UIEFFECTS 0x80000000
-#define TEST_EffectPUSIF(f) ((gpsi->PUSIFlags & ((f) | PUSIF_UIEFFECTS)) == ((f) | PUSIF_UIEFFECTS))
-/* XP user.h:3824-3833, coordinate selectors and retained original owner. */
-#define GRECT_CLIENT        0x0001
-#define GRECT_WINDOW        0x0002
-#define GRECT_RECTMASK      0x0003
-#define GRECT_CLIENTCOORDS  0x0010
-#define GRECT_WINDOWCOORDS  0x0020
-#define GRECT_PARENTCOORDS  0x0040
-#define GRECT_COORDMASK     0x0070
 DWORD GetAppCompatFlags2(WORD);
-/* Original userrtl.h declaration, with the unchanged rtl/winmgr.c owner. */
-/* Original ntuser/inc/user.h declaration; rtl/winmgr.c owns the body. */
-BOOL _FChildVisible(PWND pwnd);
-
-/* XP private UI flags are owned by native USER, not our retained NT4 WND.
- * Query its existing state through the same synchronous callout boundary. */
-#define WEFLAYOUTRTL 0x0A40 /* Original XP WS_EX_LAYOUTRTL state bit. */
-#define WEFPUIFOCUSHIDDEN 0x0B80
-#define WEFPUIACCELHIDDEN 0x0B40
-#undef TestWF
-#define TestWF(window, flag) \
-    ((flag) == WEFPUIFOCUSHIDDEN || (flag) == WEFPUIACCELHIDDEN ? \
-        ((wow_native_DefWindowProcW(HWq(window), WM_QUERYUISTATE, 0, 0) & \
-          ((flag) == WEFPUIFOCUSHIDDEN ? UISF_HIDEFOCUS : UISF_HIDEACCEL)) ? LOBYTE(flag) : 0) : \
-        (*(((BYTE *)(window)) + STATEOFFSET + (int)HIBYTE(flag)) & LOBYTE(flag)))
 /* XP w32err.h retail semantics: diagnostics do not evaluate their
  * formatting operands; RIPERR still sets the caller's Win32 error. */
-#ifndef TAGMSG0
-#define TAGMSG0(...) ((void)0)
-#endif
 #ifndef FUNCLOG2
 #define FUNCLOG2(...)
 #endif
@@ -176,24 +88,11 @@ BOOL _FChildVisible(PWND pwnd);
 #define FUNCLOG3(...)
 #endif
 #ifndef RIPMSG0
-#define FUNCLOG6(...)
-#define FUNCLOG4(...)
-#define FUNCLOG5(...)
 #define RIPMSG0(level, text) ((void)0)
 #endif
 #ifndef RIPMSG1
 #define RIPMSG1(level, text, a) ((void)0)
 #endif
-#ifndef RIPMSG2
-#define RIPMSG2(level, text, a, b) ((void)0)
-#endif
-#ifndef RIPMSG3
-#define RIPMSG3(level, text, a, b, c) ((void)0)
-#endif
-
-
 #undef GETAPPVER
 #define GETAPPVER() wow_edit_client_info()->dwExpWinVer
-#undef IS_IME_ENABLED
-#define IS_IME_ENABLED() GetSystemMetrics(SM_IMMENABLED)
 #endif

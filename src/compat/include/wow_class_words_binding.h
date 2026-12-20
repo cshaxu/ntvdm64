@@ -17,8 +17,7 @@ struct tagCLS;
 struct tagCLS *WINAPI wow_class_words_client_identity(wow_class_words_binding *);
 BOOL WINAPI wow_class_words_native_registration(wow_class_words_binding *);
 /* Match the actually called target under the USER lock, not its HWND class. */
-BOOL WINAPI wow_class_words_match_native(wow_class_lookup_context *, WNDPROC,
-    BOOL, WORD *, WNDPROC *);
+WORD WINAPI wow_class_words_match_native(wow_class_lookup_context *, WNDPROC);
 /* Project a completed owned entry once. The caller retains the class and
  * serializes its domain. Native procedures/modules stay host-local; named
  * guest CLS storage is retired with this same registration. */

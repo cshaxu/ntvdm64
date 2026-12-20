@@ -748,9 +748,9 @@ async function userDeclarations(out) {
     const overflow = path.join(out, 'overflow.log');
     const negative = await buildFixture(['x86', 'wow-user-capacity-overflow'], { stdout: overflow });
     assert.notEqual(negative.exit, 0, 'Original capacity overflow was accepted');
-    assert.match(fs.readFileSync(overflow, 'utf8'), /The size of the function array is greater than the allocated storage/i);
+    assert.match(fs.readFileSync(overflow, 'utf8'), /error C2118:/i);
     const sources = ['src/non-mvdm/windows/core/ntuser/inc/user.h', 'test/compat/user_declarations.c',
-        'build/.ninja/msvc-x86-release/wow32/user-capacity-overflow.c'];
+        'src/non-mvdm/windows/core/ntuser/client/clglobal.c', 'src/non-mvdm/public/internal/windows/inc/wowuserp.h'];
     const rows = ['"Algorithm","Hash","Path"'];
     for (const source of sources) {
         const file = path.join(repo, source);

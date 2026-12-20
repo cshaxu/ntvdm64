@@ -87,7 +87,7 @@ for that DLL. For instance, the real debugger service is in the selected
 | `ds/netapi/netlib/midluser.c` | VDMREDIR archive input. The MIDL allocation definitions are absent from the release map. `packstr.c` retains source calls, and the `netlib-packstr` fixture explicitly links this object. | Preserve the fixture's allocation path. Verify whether a production-only input can be dropped without changing the fixture graph. |
 | `ds/netapi/rap/auxdata.c` | VDMREDIR archive input. Its two `RapAuxDataCount*` definitions are absent. The source call sites sit in `XsFillAuxEnumBuffer`, which is also absent, although other `xssubs.c` functions are reached. | Verify separately selected auxiliary enumeration paths before concluding that the archive member is dispensable. |
 
-- [XP listmung and four metadata inputs](../../../tools/build/wow32/message-table.cmake)
+- XP listmung and four metadata inputs (`../../../tools/build/wow32/message-table.cmake`)
   generate headers for production WOW32. The generator does not contribute
   its own code to WOW32. Keep it in the build-time category.
 - `largeint.asm` and `movemem.asm` still enter the RTL x86 fixture but were

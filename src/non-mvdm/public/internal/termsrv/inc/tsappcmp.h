@@ -68,21 +68,5 @@ typedef VOID (*PTERMSRVCORINIFILE)(
     PUNICODE_STRING pUserFullPath
     );
 
-
-
-// @@END_DDKSPLIT
-
-#ifdef __cplusplus
-extern "C" {
-#endif
-
-WINBASEAPI
-BOOL
-WINAPI
-SetTermsrvAppInstallMode( BOOL bState );
-#ifdef __cplusplus
-}
-#endif
-
 #endif
 

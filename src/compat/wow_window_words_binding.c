@@ -991,16 +991,13 @@ BOOL WINAPI wow_window_words_collect_retired(wow_user_object_table *objects)
     return complete;
 }
 
-void WINAPI wow_window_note_native_procedure(HWND window, WNDPROC procedure,
-    BOOL unicode)
+void WINAPI wow_window_note_native_procedure(HWND window, WNDPROC procedure)
 {
     DWORD error = GetLastError();
     wow_user_runtime_thread *runtime = wow_user_runtime_current();
     wow_window_words_binding *binding;
     BOOL held;
-    BOOL matched = FALSE;
-    WORD fnid;
-    WNDPROC canonical;
+    WORD fnid = 0;
     if (!runtime || !runtime->thread) return;
     binding = wow_window_words_acquire(window);
     if (!binding) { SetLastError(error); return; }
@@ -1008,26 +1005,19 @@ void WINAPI wow_window_note_native_procedure(HWND window, WNDPROC procedure,
     if (!held && !wow_user_runtime_enter(runtime))
         wow_user_native_call_failed("record-native-cleanup-owner", GetLastError());
     if (runtime->thread->ppi)
-        matched = wow_class_words_match_native(runtime->thread->ppi->classes,
-            procedure, unicode, &fnid, &canonical);
+        fnid = wow_class_words_match_native(runtime->thread->ppi->classes, procedure);
     /* GetClassInfo's process lookup need not identify the native class
      * attached to this HWND. For an imported native registration, compare
      * the procedure actually being called with this window's class target,
      * not with a name or the current process-wide lookup winner. Logical
      * application classes are excluded; cross-class standard calls above
      * still select the called standard target, as PatchThreadWindows needs. */
-    if (!matched && wow_class_words_native_registration(binding->class_words)) {
-        WNDPROC actual = (WNDPROC)(unicode ? GetClassLongW(window, GCL_WNDPROC) :
-            GetClassLongA(window, GCL_WNDPROC));
-        if (actual && actual == procedure) {
-            canonical = (WNDPROC)GetClassLongA(window, GCL_WNDPROC);
-            fnid = wow_class_words_entry(binding->class_words)->fnid;
-            matched = canonical != NULL && fnid != 0;
-        }
-    }
-    if (matched) {
+    if (!fnid && procedure && wow_class_words_native_registration(binding->class_words) &&
+            procedure == (WNDPROC)GetClassLongA(window, GCL_WNDPROC))
+        fnid = wow_class_words_entry(binding->class_words)->fnid;
+    if (fnid) {
         binding->cleanup.fnid = fnid;
-        binding->cleanup.native_cleanup = canonical;
+        binding->cleanup.native_cleanup = procedure;
     }
     if (!held && !wow_user_runtime_leave(runtime))
         wow_user_native_call_failed("release-native-cleanup-owner", GetLastError());

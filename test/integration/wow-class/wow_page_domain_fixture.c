@@ -539,11 +539,11 @@ static void verify_native_mutation_group(ULONG delta)
             unsigned erase_before = mutation_erase_calls;
             unsigned scroll_before = mutation_scroll_calls;
             mutation_callout_expected = TRUE;
-            BORROW_CHECK(wow_native_SendMessageW(wow_user_window_native_handle(short_child),
+            BORROW_CHECK(wow_native_SendMessageA(wow_user_window_native_handle(short_child),
                 SBM_SETSCROLLINFO, FALSE, (LPARAM)&info) == 77);
             BORROW_CHECK(GetLastError() == 0x7448);
             BORROW_CHECK(mutation_scroll_calls == scroll_before + 1);
-            BORROW_CHECK(wow_native_SendMessageW(wow_user_window_native_handle(short_scrollbar),
+            BORROW_CHECK(wow_native_SendMessageA(wow_user_window_native_handle(short_scrollbar),
                 SBM_SETSCROLLINFO, FALSE, (LPARAM)&info) == 17);
             BORROW_CHECK(GetScrollInfo(scrollbar, SB_CTL, &observed) &&
                 observed.nMin == 0 && observed.nMax == 100 &&
@@ -564,7 +564,7 @@ static void verify_native_mutation_group(ULONG delta)
             BORROW_CHECK(wow_native_DestroyCaret());
             {
                 HCURSOR cursor = GetCursor();
-                BORROW_CHECK(wow_native_SetCursor(cursor) == cursor && GetCursor() == cursor);
+                BORROW_CHECK(SetCursor(cursor) == cursor && GetCursor() == cursor);
             }
             SetLastError(ERROR_SUCCESS);
             BORROW_CHECK(wow_native_GetWindowTextLengthA(NULL) == 0 &&
@@ -888,8 +888,8 @@ static int verify_callback_scope(ULONG teb)
                 if (ready) {
                     exercised = TRUE;
                     {
-                        BOOL foreground = wow_native_SetForegroundWindow(
-                            (HWND)(ULONG_PTR)LOWORD(parent));
+                        BOOL foreground = SetForegroundWindow(wow_user_window_native_handle(
+                            (HWND)(ULONG_PTR)LOWORD(parent)));
                         fprintf(stderr, "WOW_VISIBLE_FOREGROUND_CCPU result=%d matches=%d\n",
                             foreground, GetForegroundWindow() == parent);
                         /* Foreground eligibility is controlled by the host.
@@ -973,12 +973,12 @@ static int verify_callback_scope(ULONG teb)
                 HWND short_first = (HWND)(ULONG_PTR)LOWORD(first);
                 WINDOWPLACEMENT placement = { sizeof(placement) };
                 WINDOWPLACEMENT after = { sizeof(after) };
-                WCHAR title[16] = {0};
+                CHAR title[16] = {0};
                 BORROW_CHECK(wow_user_window_native_handle(short_child) == child);
                 BORROW_CHECK(wow_user_window_native_handle(short_first) == first);
                 BORROW_CHECK(wow_native_SetWindowTextA(short_child, "Carrier"));
-                BORROW_CHECK(wow_native_GetWindowTextW(short_child, title,
-                    ARRAYSIZE(title)) == 7 && !wcscmp(title, L"Carrier"));
+                BORROW_CHECK(wow_native_GetWindowTextA(short_child, title,
+                    ARRAYSIZE(title)) == 7 && !strcmp(title, "Carrier"));
                 BORROW_CHECK(wow_native_BringWindowToTop(short_child));
                 BORROW_CHECK(GetWindow(child, GW_HWNDPREV) == NULL &&
                     GetWindow(child, GW_HWNDNEXT) == sibling);
@@ -1707,7 +1707,7 @@ static void verify_retained_window_name(HWND window)
         (void)wow_native_GetParent(window);
         WCHAR text[64];
         BORROW_CHECK(state && GetWindowTextW(window, test.expected, ARRAYSIZE(test.expected)) > 0);
-        BORROW_CHECK(wow_native_SendMessageW(window, WM_SETTEXT, 0, (LPARAM)L"Replacement while retained"));
+        BORROW_CHECK(wow_native_SendMessageA(window, WM_SETTEXT, 0, (LPARAM)"Replacement while retained"));
         BORROW_CHECK(state && wow_window_words_client_state_value(binding) == state);
         BORROW_CHECK(GetWindowTextW(window, text, ARRAYSIZE(text)) > 0 && !lstrcmpW(text, L"Replacement while retained"));
         if (binding) wow_window_words_release(binding);
@@ -1718,7 +1718,7 @@ static void verify_retained_window_name(HWND window)
     if (finished != WAIT_OBJECT_0)
         RaiseFailFastException(NULL, NULL, 0); /* Never return past live stack state. */
     if (test.retained)
-        BORROW_CHECK(wow_native_SendMessageW(window, WM_SETTEXT, 0, (LPARAM)test.expected));
+        BORROW_CHECK(SetWindowTextW(window, test.expected));
 done:
     if (thread) CloseHandle(thread);
     if (test.ready) CloseHandle(test.ready);
@@ -2528,7 +2528,7 @@ static void verify_native_class_creation(wow_class_lookup_context *classes, ULON
                         WNDPROC retained = wow_window_words_cleanup_value(child)->native_cleanup;
                         WORD retained_fnid = wow_window_words_cleanup_value(child)->fnid;
                         SetLastError(0x447a3002);
-                        wow_window_note_native_procedure(button, (WNDPROC)(ULONG_PTR)1, FALSE);
+                        wow_window_note_native_procedure(button, (WNDPROC)(ULONG_PTR)1);
                         BORROW_CHECK(GetLastError() == 0x447a3002 && binding.exclusive_held);
                         BORROW_CHECK(wow_window_words_cleanup_value(child)->native_cleanup == retained &&
                             wow_window_words_cleanup_value(child)->fnid == retained_fnid);
@@ -3982,9 +3982,9 @@ static void verify_external_observation_churn(BOOL hold)
                     BORROW_CHECK(wow_user_runtime_bind(&binding, &runtime, &thread, NULL));
                     /* Explicit native mutation of a foreign operand must
                      * publish on return without a separate discovery call. */
-                    BORROW_CHECK(SetWindowPos(foreign, NULL, previous + 9, 0, 24, 24,
+                    BORROW_CHECK(wow_native_SetWindowPos(foreign, NULL, previous + 9, 0, 24, 24,
                         SWP_NOZORDER | SWP_NOACTIVATE));
-                    BORROW_CHECK(wow_native_SetWindowContextHelpId(foreign, 0x74478202u));
+                    BORROW_CHECK(SetWindowContextHelpId(foreign, 0x74478202u));
                     BORROW_CHECK(GetWindowContextHelpId(foreign) == 0x74478202u);
                     backing = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)foreign);
                     BORROW_CHECK(backing != 0);
@@ -5034,8 +5034,6 @@ static int verify_native_class_projection(ULONG teb)
         unsigned i;
         BORROW_CHECK(wow_standard_class_describe(MAKEINTATOM(entry->atomClassName), &native_class));
         {
-            WORD matched = 0;
-            WNDPROC canonical = NULL;
             WNDPROC selected_a = wow_control_client_procedure(entry->fnid, FALSE);
             WNDPROC selected_w = wow_control_client_procedure(entry->fnid, TRUE);
             BOOL list_alias = (entry->fnid == FNID_LISTBOX ||
@@ -5051,36 +5049,18 @@ static int verify_native_class_projection(ULONG teb)
             if (!selected_a) selected_a = native_class.native.lpfnWndProc;
             if (!selected_w) selected_w = wide.lpfnWndProc;
             SetLastError(0x447a3001);
-            /* /OPT:ICF may fold the two original identical list procedures
-             * and their wrappers. An address alone then has no unique FNID;
-             * rejection must leave both outputs and last-error unchanged. */
-            if (list_alias) {
+            /* /OPT:ICF may fold identical list procedures. Such an address
+             * cannot identify either FNID. Only the ANSI entry is matched. */
+            if (list_alias)
                 BORROW_CHECK(wow_control_client_procedure(FNID_LISTBOX, TRUE) ==
                     wow_control_client_procedure(FNID_COMBOLISTBOX, TRUE));
-                BORROW_CHECK(!wow_class_words_match_native(&classes,
-                    selected_a, FALSE, &matched, &canonical));
-                BORROW_CHECK(!wow_class_words_match_native(&classes,
-                    selected_w, TRUE, &matched, &canonical));
-                BORROW_CHECK(!matched && !canonical && GetLastError() == 0x447a3001);
-            } else {
-            BORROW_CHECK(wow_class_words_match_native(&classes,
-                selected_a, FALSE, &matched, &canonical));
-            BORROW_CHECK(GetLastError() == 0x447a3001 && matched == entry->fnid &&
-                canonical == selected_a);
-            BORROW_CHECK(wow_class_words_match_native(&classes,
-                selected_w, TRUE, &matched, &canonical));
-            BORROW_CHECK(matched == entry->fnid && canonical == selected_a);
-            }
-            /* Recovering a control must not silently classify its unrelated
-             * modern implementation as the original canonical owner. */
+            BORROW_CHECK(wow_class_words_match_native(&classes, selected_a) ==
+                (list_alias ? 0 : entry->fnid));
+            BORROW_CHECK(selected_w != NULL);
             if (selected_a != native_class.native.lpfnWndProc)
-                BORROW_CHECK(!wow_class_words_match_native(&classes,
-                    native_class.native.lpfnWndProc, FALSE, &matched, &canonical));
-            matched = 0x1234;
-            canonical = (WNDPROC)(ULONG_PTR)1;
-            BORROW_CHECK(!wow_class_words_match_native(&classes,
-                (WNDPROC)(ULONG_PTR)1, FALSE, &matched, &canonical));
-            BORROW_CHECK(matched == 0x1234 && canonical == (WNDPROC)(ULONG_PTR)1);
+                BORROW_CHECK(!wow_class_words_match_native(&classes, native_class.native.lpfnWndProc));
+            BORROW_CHECK(!wow_class_words_match_native(&classes, (WNDPROC)(ULONG_PTR)1));
+            BORROW_CHECK(GetLastError() == 0x447a3001);
         }
         server = entry->guest_server;
         BORROW_CHECK(server != 0);

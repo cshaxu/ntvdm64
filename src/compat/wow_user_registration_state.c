@@ -276,15 +276,8 @@ BOOL WINAPI wow_user_wait_message(void)
     return wow_user_task_lifecycle_wait_message(&wow_lifecycle);
 }
 
-BOOL WINAPI wow_user_peek_messageW(LPMSG message, HWND window, UINT first,
-    UINT last, UINT flags)
-{
-    return wow_user_task_lifecycle_messageW(&wow_lifecycle, message, window,
-        first, last, flags, FALSE);
-}
-
-static LRESULT call_previous_window_proc(WNDPROC procedure, HWND window,
-    UINT message, WPARAM wp, LPARAM lp, BOOL unicode)
+LRESULT WINAPI wow_user_call_window_procA(WNDPROC procedure, HWND window,
+    UINT message, WPARAM wp, LPARAM lp)
 {
     wow_user_borrow_scope scope;
     wow_task_callback_scope task_scope;
@@ -300,12 +293,11 @@ static LRESULT call_previous_window_proc(WNDPROC procedure, HWND window,
         wow_user_native_call call;
         BOOL restored;
         DWORD error = GetLastError();
-        wow_window_note_native_procedure(window, procedure, unicode);
+        wow_window_note_native_procedure(window, procedure);
         if (!wow_user_native_call_begin(&call, window)) return 0;
         SetLastError(error);
         __try {
-            result = unicode ? CallWindowProcW(procedure, window, message, wp, lp) :
-                CallWindowProcA(procedure, window, message, wp, lp);
+            result = CallWindowProcA(procedure, window, message, wp, lp);
             wow_user_native_call_result(&call, message, wp, lp, result);
         } __finally {
             error = GetLastError();
@@ -338,18 +330,6 @@ static LRESULT call_previous_window_proc(WNDPROC procedure, HWND window,
         (void)wow_task_callback_leave(&task_scope);
     }
     return result;
-}
-
-LRESULT WINAPI wow_user_call_window_procA(WNDPROC procedure, HWND window,
-    UINT message, WPARAM wp, LPARAM lp)
-{
-    return call_previous_window_proc(procedure, window, message, wp, lp, FALSE);
-}
-
-LRESULT WINAPI wow_user_call_window_procW(WNDPROC procedure, HWND window,
-    UINT message, WPARAM wp, LPARAM lp)
-{
-    return call_previous_window_proc(procedure, window, message, wp, lp, TRUE);
 }
 
 wow_user_task_lifecycle *WINAPI wow_user_registered_lifecycle(void)

@@ -23,16 +23,13 @@ typedef struct _ACTIVATION_CONTEXT *PACTIVATION_CONTEXT;
 /* XP windows/published/winuser.w:466-478. The public SDK omits these
  * original private version predicates used by USER creation and dialogs. */
 #define VERMAX          0x9900
-#define VER51           0x0501
 #define VER50           0x0500
 #define VER40           0x0400
 #define VER31           0x030A
 #define VER30           0x0300
-#define Is510Compat(dwExpWinVer)  (LOWORD(dwExpWinVer) >= VER51)
 #define Is500Compat(dwExpWinVer)  (LOWORD(dwExpWinVer) >= VER50)
 #define Is400Compat(dwExpWinVer)  (LOWORD(dwExpWinVer) >= VER40)
 #define Is310Compat(dwExpWinVer)  (LOWORD(dwExpWinVer) >= VER31)
-#define Is300Compat(dwExpWinVer)  (LOWORD(dwExpWinVer) >= VER30)
 
 /* XP SP1 private USER flags used by WOW32 drawing and menu thunks. */
 #define WF_DIALOG_WINDOW 0x00010000
@@ -43,82 +40,22 @@ typedef struct _ACTIVATION_CONTEXT *PACTIVATION_CONTEXT;
 /* XP public/internal/windows/inc/winuserp.h:255,499-521; selected
  * non-REDIRECTION source profile. These are constants, not host storage. */
 #define GWLP_WOWWORDS (-1)
-/* XP public/internal/windows/inc/winuserp.h:765, save-bits request flag. */
-#define SWP_CREATESPB       0x4000
-#define WS_EX_VALID50 (WS_EX_VALID40 | WS_EX_LAYERED | WS_EX_NOINHERITLAYOUT | WS_EX_LAYOUTRTL | WS_EX_NOACTIVATE)
-#define WS_EX_VALID51 (WS_EX_VALID50 | WS_EX_COMPOSITED)
-#define WS_EX_ALLVALID WS_EX_VALID51
 #define MFT_NONSTRING       0x00000904L
 /* XP public/internal/windows/inc/winuserp.h:985; user.h verifies the
  * private menu flags do not overlap the public MNS range. */
 #define MNS_LAST            0x04000000
 /* XP winuserp.h:1255-1261 and 2289, shared declaration prerequisites. */
-#define COLOR_3DALTFACE         25
 #define COLOR_ENDCOLORS         WOW_GDI_SYSTEM_COLOR_END
 #define COLOR_MAX               (COLOR_ENDCOLORS+1)
-typedef DWORD JIF, *PJIF;
 
-/* Reuse the original cursor declaration; no duplicate CURSINFO layout. */
-#include "non-mvdm/windows/core/w32inc/w32gdip.h"
-
-/* XP immstruc.h/immuser.h: shared pointer-only IME declarations. */
-typedef struct tagIMEINFOEX *PIMEINFOEX;
 #endif /* ADAPTER_MVDM_HOST_OUT_WIN32_WINUSERP_H */
 
 /* Only the selected USER kernel slices need these declaration dependencies.
  * Ordinary WOW/FAX clients retain their original private header owners. */
 #if (defined(WOW_ORIGINAL_TASK_ORDER) || defined(WOW_ORIGINAL_CLEANUP)) && !defined(WOW_USER_KERNEL_DECLARATIONS)
 #define WOW_USER_KERNEL_DECLARATIONS
-/* Original winuserp.h:1521. Declaration-only dependency of userk.h
- * cursor prototypes; no private USER implementation is imported. */
-
-/* XP windows/core/w32inc/winuserk.h:31-42,161-175 declaration enums. */
-typedef enum _CONSOLECONTROL {
-    ConsoleDesktopConsoleThread,     // 0
-    ConsoleClassAtom,                // 1
-    ConsolePermanentFont,            // 2
-    ConsoleSetVDMCursorBounds,       // 3
-    ConsoleNotifyConsoleApplication, // 4
-    ConsolePublicPalette,            // 5
-    ConsoleWindowStationProcess,     // 6
-    ConsoleRegisterConsoleIME,       // 7
-    ConsoleFullscreenSwitch,         // 8
-    ConsoleSetCaretInfo              // 9
-} CONSOLECONTROL;
-
-typedef enum _USERTHREADINFOCLASS {
-    UserThreadShutdownInformation,
-    UserThreadFlags,
-    UserThreadTaskName,
-    UserThreadWOWInformation,
-    UserThreadHungStatus,
-    UserThreadInitiateShutdown,
-    UserThreadEndShutdown,
-    UserThreadUseDesktop,
-    UserThreadPolled,           // obsolete
-    UserThreadKeyboardState,    // obsolete
-    UserThreadCsrApiPort,
-    UserThreadResyncKeyState,   // obsolete
-    UserThreadUseActiveDesktop
-} USERTHREADINFOCLASS;
-
 /* Original user.h:1165-1174 handle entry pointer. */
 typedef struct _HANDLEENTRY *PHE;
-/* Original ntuser/inc/kbd.h:464-499; pointer-only keyboard table dependency. */
-typedef struct tagKbdLayer *PKBDTABLES;
-/* Original kbd.h:28-31 keyboard-event pointer. */
-typedef struct tagKE *PKE;
-/* OpenNT user.h:765,1543-1555,2268-2270; opaque legacy kernel
- * declarations retained until that header's own XP migration. */
-DECLARE_HANDLE(HQ);
-typedef struct tagPHYSICAL_DEV_INFO *PPHYSICAL_DEV_INFO;
-#define CVKKEYSTATE                 256
-#define CBKEYSTATE                  (CVKKEYSTATE >> 2)
-#define CBKEYSTATERECENTDOWN        (CVKKEYSTATE >> 3)
-/* Original winddi.h:80 and gre.h:151 declaration dependencies. */
-DECLARE_HANDLE(HDEV);
-typedef PERESOURCE PDEVICE_LOCK;
-
 /* Original ntuser/inc/user.h:59. Pointer-only USER declaration dependency;
  * no window layout or window-manager implementation is imported. */
 typedef struct tagWND               *PWND;
@@ -130,10 +67,6 @@ typedef struct tagHOOK *PHOOK;
 /* Pointer-only original USER class and scrollbar-info tags. */
 typedef struct tagCLS *PCLS;
 typedef struct tagSBINFO *PSBINFO;
-/* Original user.h:2048/2374 and userk.h:1729 pointer dependencies. */
-typedef struct tagSBCALC *PSBCALC;
-typedef struct tagSBWND *PSBWND;
-typedef struct tagDESKWND *PDESKWND;
 /* Original user.h:767 callback declaration. */
 typedef LRESULT (APIENTRY *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 /* Original user.h:769 enumeration callback. */
@@ -146,20 +79,12 @@ typedef struct tagSMS *PSMS;
 typedef struct tagQ *PQ;
 #endif
 
-/* Original w32p.h:47-55, pointer-only thread declaration. */
-typedef struct _W32THREAD *PW32THREAD;
 /* XP windows/core/w32inc/w32p.h:72-83. Retained kernel declaration,
  * not client/usercli.h's dummy TL and not an instantiated kernel lock. */
 typedef struct _TL {
     struct _TL    *next;
     PVOID          pobj;
     PFREE_FUNCTION pfnFree;
-#if DBG
-    ULONG          uTLCount;
-    PW32THREAD     pW32Thread;
-    PVOID          pfnCaller;
-    struct _TL    *ptl;
-#endif
 } TL, * KPTR_MODIFIER PTL;
 /* XP public/ddk/inc/ntddk.h:13627. */
 #define EVENT_INCREMENT 1
@@ -171,44 +96,6 @@ typedef enum _MODE {
     MaximumMode
 } MODE;
 
-/* XP wmidata.h:3746-3758; complete by-value device identifier. */
-typedef struct _KEYBOARD_ID_EX {
-    ULONG Type;
-    ULONG Subtype;
-} KEYBOARD_ID_EX, *PKEYBOARD_ID_EX;
-/* XP windows/core/w32inc/winuserk.h:91-94. */
-typedef struct _CONSOLE_CARET_INFO {
-    HWND hwnd;
-    RECT rc;
-} CONSOLE_CARET_INFO, *PCONSOLE_CARET_INFO;
-/* XP windows/core/w32inc/winuserk.h:138, pointer-only desktop restoration. */
-typedef struct tagDESKRESTOREDATA *PDESKRESTOREDATA;
-/* XP windows/published/winuser.w:5978,6078,8091. */
-#define HBMMENU_MBARLAST ((HBITMAP) 7)
-#define TPM_FIRSTANIBITPOS 10
-#define MFS_CACHEDBMP 0x20000000L
-typedef struct tagWSINFO WSINFO;
-#define SPI_STARTBOOLRANGE                  0x1000
-#define SPI_MAXBOOLRANGE                    0x1040
-#define SPI_BOOLRANGECOUNT ((SPI_MAXBOOLRANGE - SPI_STARTBOOLRANGE) / 2)
-#define SPI_BOOLMASKDWORDSIZE (((SPI_BOOLRANGECOUNT - 1) / 32) + 1)
-#define SPI_STARTDWORDRANGE                 0x2000
-#define SPI_MAXDWORDRANGE                   0x2014
-#define SPI_DWORDRANGECOUNT ((SPI_MAXDWORDRANGE - SPI_STARTDWORDRANGE) / 2)
-#define GACF2_GIVEUPFOREGROUND    0x00000040  // In W2k, we have changed foreground semantics to stop
-#define DCX_INVALID 0x00000800L
-#define DCX_REDIRECTED 0x00004000L
-/* XP winuserk.h:177-179 and winuser.w:10537-10542. */
-typedef enum _USERPROCESSINFOCLASS {
-    UserProcessFlags
-} USERPROCESSINFOCLASS;
-typedef struct tagPOWERSTATEPARAMS {
-    POWER_ACTION        SystemAction;
-    SYSTEM_POWER_STATE  MinSystemState;
-    ULONG               Flags;
-    BOOL                FullScreenMode;
-} POWERSTATEPARAMS, *PPOWERSTATEPARAMS;
-/* XP w32err.h retail diagnostic contract. */
 /* Original w32err.h retail diagnostics, when not supplied by the caller. */
 #ifndef UserAssert
 #define UserAssert(exp)

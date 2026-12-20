@@ -17,7 +17,6 @@
 #include <user.h>
 
     #define PtiCurrent()  (gptiCurrent)
-    #define PtiCurrentShared() ((PTHREADINFO)(W32GetCurrentThread()))
 
 /*
  * Macros to get address of current thread and process information.
@@ -32,16 +31,6 @@ void     HMDestroyUnlockedObject(PHE phe);
     #define CheckCritIn()
     #define BEGINATOMICCHECK()
     #define ENDATOMICCHECK()
-
-
-/*
- * Define tags. To add tags, add them to ntuser\kernel\ptag.lst
- */
-#define DEFINE_POOLTAG(value, index) value
-
-#define DECLARE_POOLTAG(name, value, index)
-
-#include "ptag.h"
 
 /*
  * Pseudo Event stuff. (fManualReset := TRUE, fInitState := FALSE)

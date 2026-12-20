@@ -30,6 +30,5 @@ int WINAPI wow_user_dialog_box_indirect_param(HINSTANCE, LPCDLGTEMPLATEW, HWND,
     DLGPROC, LPARAM, UINT);
 /* Original modal/modeless keyboard processing shares one scoped entry. */
 BOOL WINAPI wow_dialog_messageA(HWND, LPMSG);
-BOOL WINAPI wow_dialog_messageW(HWND, LPMSG);
 
 #endif

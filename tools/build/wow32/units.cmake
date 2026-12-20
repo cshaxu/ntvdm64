@@ -1,7 +1,10 @@
 # Explicit non-manifest composition; original WOW sources are read live.
 wow_unit(obj_compat_wow_ole_descriptor_obj "${NTVDM_REPO}/src/compat/wow_ole_descriptor.c" "/nologo /TC /c /MT /W4 /Gz /showIncludes")
-wow_unit(obj_callpr32_obj "${NTVDM_REPO}/src/mvdm-host/wow32/i386/callpr32.asm" "/DDBG=0 /I \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\"")
-set_property(SOURCE "${NTVDM_REPO}/src/mvdm-host/wow32/i386/callpr32.asm" APPEND PROPERTY OBJECT_DEPENDS "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/callconv.inc")
+find_file(wow_callconv CallConv.Inc PATHS ENV INCLUDE NO_DEFAULT_PATH NO_CACHE REQUIRED)
+get_filename_component(wow_sdk_um "${wow_callconv}" DIRECTORY)
+wow_unit(obj_callpr32_obj "${NTVDM_REPO}/src/mvdm-host/wow32/i386/callpr32.asm" "/DDBG=0")
+target_include_directories(obj_callpr32_obj PRIVATE "${wow_sdk_um}")
+set_property(SOURCE "${NTVDM_REPO}/src/mvdm-host/wow32/i386/callpr32.asm" APPEND PROPERTY OBJECT_DEPENDS "${wow_callconv}")
 wow_unit(obj_compat_wow_window_capture_obj "${NTVDM_REPO}/src/compat/wow_window_capture.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT /I \"${NTVDM_REPO}/src\"")
 wow_unit(obj_compat_wow_registry_binding_obj "${NTVDM_REPO}/src/compat/wow_registry_binding.c" "/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT /I \"${NTVDM_REPO}/src\"")
 set(wow_thunk_macro_boundary "${NTVDM_REPO}/test/mvdm-host/wow32/wow_thunk_macro_boundary.c")

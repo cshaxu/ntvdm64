@@ -171,39 +171,24 @@ BOOL WINAPI wow_class_words_native_registration(wow_class_words_binding *binding
     return binding && binding->native_registration_borrowed;
 }
 
-BOOL WINAPI wow_class_words_match_native(wow_class_lookup_context *context,
-    WNDPROC procedure, BOOL unicode, WORD *fnid, WNDPROC *canonical)
+WORD WINAPI wow_class_words_match_native(wow_class_lookup_context *context,
+    WNDPROC procedure)
 {
     wow_class_lookup_entry *entry;
-    DWORD error = GetLastError();
     WORD found = 0;
-    WNDPROC target = NULL;
-    if (!context || !procedure || !fnid || !canonical) return FALSE;
+    if (!context || !procedure) return 0;
     for (entry = context->pclsPublicList; entry; entry = entry->next) {
         wow_class_words_binding *binding = (wow_class_words_binding *)entry;
-        WNDPROC candidate, recovered;
-        WNDCLASSEXW native = {sizeof(native)};
+        WNDPROC candidate;
         if (!binding->native_registration_borrowed || !entry->fnid) continue;
-        candidate = binding->original_native_procedure;
-        recovered = wow_control_client_procedure(entry->fnid, unicode);
-        if (recovered) {
-            candidate = recovered;
-        } else if (entry->fnid == wow_class_client_provider_current()->fnids[WOW_WC_DIALOG]) {
-            candidate = unicode ? wow_dialog_window_procW : wow_dialog_window_procA;
-        } else if (unicode) {
-            if (!GetClassInfoExW(NULL, MAKEINTATOM(entry->atomClassName), &native)) continue;
-            candidate = native.lpfnWndProc;
-        }
+        candidate = wow_control_client_procedure(entry->fnid, FALSE);
+        if (!candidate) candidate = entry->fnid == wow_class_client_provider_current()->fnids[WOW_WC_DIALOG] ?
+            wow_dialog_window_procA : binding->original_native_procedure;
         if (candidate != procedure) continue;
-        if (found && found != entry->fnid) { found = 0; break; }
+        if (found && found != entry->fnid) return 0;
         found = entry->fnid;
-        target = wow_control_client_procedure(entry->fnid, FALSE);
-        if (!target) target = entry->fnid == wow_class_client_provider_current()->fnids[WOW_WC_DIALOG] ? wow_dialog_window_procA :
-            binding->original_native_procedure;
     }
-    if (found) { *fnid = found; *canonical = target; }
-    SetLastError(error);
-    return found != 0;
+    return found;
 }
 
 void WINAPI wow_class_words_release(wow_class_words_binding *binding)
@@ -325,7 +310,7 @@ LRESULT CALLBACK wow_class_call_original_native(HWND window, UINT message,
         if (!binding || !binding->original_native_procedure) {
             SetLastError(ERROR_INVALID_STATE); __leave;
         }
-        wow_window_note_native_procedure(window, binding->original_native_procedure, FALSE);
+        wow_window_note_native_procedure(window, binding->original_native_procedure);
         result = CallWindowProcA(binding->original_native_procedure,
             window, message, wp, lp);
     } __finally {

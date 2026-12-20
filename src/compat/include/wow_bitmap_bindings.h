@@ -2,6 +2,7 @@
 #define WOW_BITMAP_BINDINGS_H
 #include <windows.h>
 #include <assert.h>
+#include <windowsx.h>
 
 #define UserLocalAlloc(flags, bytes) LocalAlloc(flags, bytes)
 #define UserLocalFree(p) LocalFree((HLOCAL)(p))
@@ -25,7 +26,6 @@ void WINAPI wow_bitmap_bindings_leave(wow_bitmap_context *context);
 
 #define ghdcBits2 (wow_bitmap_current->dc)
 #define gpsi (&wow_bitmap_current->server)
-#define SelectBitmap(hdc, bitmap) ((HBITMAP)SelectObject(hdc, bitmap))
 #define RIPMSG0(level, message) ((void)0)
 #define RIPMSG1(flags, format, value)
 #define CBM_CREATEDIB 0x02L

@@ -277,15 +277,6 @@ RtlIntegerToChar (
 NTSYSAPI
 NTSTATUS
 NTAPI
-RtlIntegerToUnicodeString (
-    ULONG Value,
-    ULONG Base,
-    PUNICODE_STRING String
-    );
-
-NTSYSAPI
-NTSTATUS
-NTAPI
 RtlUnicodeStringToInteger (
     PCUNICODE_STRING String,
     ULONG Base,

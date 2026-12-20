@@ -743,7 +743,7 @@ static BOOL sleep_message_task(wow_user_task_lifecycle *owner, BOOL publish)
 }
 
 static BOOL peek_message_published(LPMSG message, HWND window, UINT first,
-    UINT last, UINT flags, BOOL unicode, BOOL *available)
+    UINT last, UINT flags, BOOL *available)
 {
     wow_user_native_call call;
     BOOL restored;
@@ -753,8 +753,7 @@ static BOOL peek_message_published(LPMSG message, HWND window, UINT first,
     if (!wow_user_native_call_begin_inline(&call)) return FALSE;
     SetLastError(error);
     __try {
-        *available = unicode ? PeekMessageW(message, window, first, last, flags) :
-            PeekMessageA(message, window, first, last, flags);
+        *available = PeekMessageA(message, window, first, last, flags);
         if (*available) call.returned_count =
             wow_user_queue_window_roots(message, call.returned_payload);
     }
@@ -766,9 +765,8 @@ static BOOL peek_message_published(LPMSG message, HWND window, UINT first,
     return restored;
 }
 
-static BOOL lifecycle_message(wow_user_task_lifecycle *owner,
-    LPMSG message, HWND window, UINT first, UINT last, UINT flags, BOOL get,
-    BOOL unicode)
+BOOL WINAPI wow_user_task_lifecycle_message(wow_user_task_lifecycle *owner,
+    LPMSG message, HWND window, UINT first, UINT last, UINT flags, BOOL get)
 {
     UINT early = (QS_POSTMESSAGE | QS_HOTKEY | QS_INPUT | QS_PAINT |
         QS_SENDMESSAGE) << 16;
@@ -785,34 +783,19 @@ static BOOL lifecycle_message(wow_user_task_lifecycle *owner,
         /* Suppress native WOW yielding: this process owns the admitted
          * original taskman state, not modern USER's historical WOW state. */
         if (!peek_message_published(message, window, first, last,
-                (flags & PM_REMOVE) | PM_NOYIELD | early, unicode, &available))
+                (flags & PM_REMOVE) | PM_NOYIELD | early, &available))
             return get ? -1 : FALSE;
         if (available)
             return get ? message->message != WM_QUIT : TRUE;
         if (!(flags & PM_NOYIELD) && !wow_user_task_lifecycle_yield(owner))
             return get ? -1 : FALSE;
         if (!peek_message_published(message, window, first, last,
-                flags | PM_NOYIELD, unicode, &available)) return get ? -1 : FALSE;
+                flags | PM_NOYIELD, &available)) return get ? -1 : FALSE;
         if (available)
             return get ? message->message != WM_QUIT : TRUE;
         if (!get) return FALSE;
         if (!sleep_message_task(owner, FALSE)) return -1;
     }
-}
-
-/* Original WOW thunks use ANSI; the recovered USER dialog/control island
- * is Unicode. Both retain exactly the same scheduler/publication sequence.
- * Encoding belongs to native queue retrieval, not a second message codec. */
-BOOL WINAPI wow_user_task_lifecycle_message(wow_user_task_lifecycle *owner,
-    LPMSG message, HWND window, UINT first, UINT last, UINT flags, BOOL get)
-{
-    return lifecycle_message(owner, message, window, first, last, flags, get, FALSE);
-}
-
-BOOL WINAPI wow_user_task_lifecycle_messageW(wow_user_task_lifecycle *owner,
-    LPMSG message, HWND window, UINT first, UINT last, UINT flags, BOOL get)
-{
-    return lifecycle_message(owner, message, window, first, last, flags, get, TRUE);
 }
 
 BOOL WINAPI wow_user_task_lifecycle_wait_message(wow_user_task_lifecycle *owner)
@@ -1333,34 +1316,10 @@ WOW_NATIVE_MAPPED_CALL(BOOL, MoveWindow,
 WOW_NATIVE_MAPPED_CALL(BOOL, ShowWindow, (HWND w, int show), (native, show),
     FALSE, FALSE, NULL)
 
-VOID WINAPI wow_native_NotifyWinEvent(DWORD event, HWND window, LONG object, LONG child)
-{
-    wow_user_native_call call;
-    HWND native;
-    DWORD error = GetLastError();
-    if (!native_window_argument(window, TRUE, &native) ||
-            !wow_user_native_call_begin(&call, native))
-        wow_user_native_call_failed("notify-win-event-entry", GetLastError());
-    SetLastError(error);
-    __try { NotifyWinEvent(event, native, object, child); }
-    __finally {
-        error = GetLastError();
-        if (!wow_user_native_call_end(&call))
-            wow_user_native_call_failed("notify-win-event-return", GetLastError());
-        SetLastError(error);
-    }
-}
-
 WOW_NATIVE_MAPPED_CALL(BOOL, EnableWindow, (HWND w, BOOL enable),
     (native, enable), FALSE, FALSE, NULL)
 WOW_NATIVE_MAPPED_CALL(HWND, SetActiveWindow, (HWND w), (native), NULL, TRUE,
     result)
-WOW_NATIVE_MAPPED_CALL(BOOL, SetForegroundWindow, (HWND w), (native), FALSE,
-    FALSE, NULL)
-WOW_NATIVE_MAPPED_CALL(BOOL, SetWindowContextHelpId, (HWND w, DWORD id),
-    (native, id), FALSE, FALSE, NULL)
-WOW_NATIVE_CALL_TARGET(BOOL, SetCursorPos, (int x, int y), (x, y), FALSE, NULL)
-WOW_NATIVE_CALL_TARGET(int, ShowCursor, (BOOL show), (show), 0, NULL)
 /* Original ListBox keeps selection/WM_BEGINDRAG policy. Native USER owns
  * capture and the modal input wait; callbacks use this shared boundary. */
 WOW_NATIVE_MAPPED_CALL(BOOL, DragDetect, (HWND w, POINT point),
@@ -1530,20 +1489,12 @@ WOW_NATIVE_MAPPED_CALL(BOOL, UpdateWindow, (HWND w), (native), FALSE, FALSE,
 WOW_NATIVE_MAPPED_CALL(BOOL, RedrawWindow,
     (HWND w, const RECT *area, HRGN region, UINT flags),
     (native, area, region, flags), FALSE, TRUE, NULL)
-WOW_NATIVE_CALL_TARGET(HCURSOR, SetCursor, (HCURSOR cursor), (cursor), NULL, NULL)
 WOW_NATIVE_MAPPED_CALL(DWORD, SetClassLongA, (HWND w, int index, LONG value),
     (native, index, value), 0, FALSE, NULL)
 WOW_NATIVE_MAPPED_CALL(int, GetWindowTextA, (HWND w, LPSTR text, int count),
     (native, text, count), 0, FALSE, NULL)
-/* Original mnemonic lookup requests Unicode text and may reenter a control.
- * Dialog message filters likewise execute application Hooks. Both use the
- * existing native-call ownership/return boundary, not direct USER calls. */
-WOW_NATIVE_MAPPED_CALL(int, GetWindowTextW, (HWND w, LPWSTR text, int count),
-    (native, text, count), 0, FALSE, NULL)
 /* ADAPTER-WOW-103: preserve the original ANSI entry, not an A-to-W rewrite. */
 WOW_NATIVE_CALL_TARGET(BOOL, CallMsgFilterA, (LPMSG message, int code),
-    (message, code), FALSE, message ? message->hwnd : NULL)
-WOW_NATIVE_CALL_TARGET(BOOL, CallMsgFilterW, (LPMSG message, int code),
     (message, code), FALSE, message ? message->hwnd : NULL)
 WOW_NATIVE_MAPPED_CALL(int, GetWindowTextLengthA, (HWND w), (native), 0,
     FALSE, NULL)
@@ -1563,19 +1514,14 @@ WOW_NATIVE_MAPPED_CALL(BOOL, DlgDirSelectComboBoxExA, (HWND w, LPSTR text, int c
     WOW_NATIVE_CALL_AFTER(LRESULT, name, params, args, 0, w, \
         wow_user_native_call_result(&call, message, wp, lp, result))
 WOW_NATIVE_MESSAGE(SendMessageA, (HWND w, UINT message, WPARAM wp, LPARAM lp), (w, message, wp, lp))
-/* Recovered original controls select A/W themselves. The Unicode branch
- * needs the same execution-return owner, not an ANSI conversion detour. */
-WOW_NATIVE_MESSAGE(SendMessageW, (HWND w, UINT message, WPARAM wp, LPARAM lp), (w, message, wp, lp))
 WOW_NATIVE_CALL_AFTER(LRESULT, SendMessageTimeoutA, (HWND w, UINT message, WPARAM wp, LPARAM lp, UINT flags, UINT timeout, PDWORD_PTR value), (w, message, wp, lp, flags, timeout, value), 0, w,
     if (result && value) wow_user_native_call_result(&call, message, wp, lp, (LRESULT)*value))
 WOW_NATIVE_MESSAGE(DefWindowProcA, (HWND w, UINT message, WPARAM wp, LPARAM lp), (w, message, wp, lp))
-WOW_NATIVE_MESSAGE(DefWindowProcW, (HWND w, UINT message, WPARAM wp, LPARAM lp), (w, message, wp, lp))
 WOW_NATIVE_MESSAGE(DefDlgProcA, (HWND w, UINT message, WPARAM wp, LPARAM lp), (w, message, wp, lp))
 WOW_NATIVE_MESSAGE(DefMDIChildProcA, (HWND w, UINT message, WPARAM wp, LPARAM lp), (w, message, wp, lp))
 WOW_NATIVE_MESSAGE(DefFrameProcA, (HWND w, HWND client, UINT message, WPARAM wp, LPARAM lp), (w, client, message, wp, lp))
 #undef WOW_NATIVE_MESSAGE
 WOW_NATIVE_CALL_TARGET(LRESULT, DispatchMessageA, (const MSG *message), (message), 0, message ? message->hwnd : NULL)
-WOW_NATIVE_CALL_TARGET(LRESULT, DispatchMessageW, (const MSG *message), (message), 0, message ? message->hwnd : NULL)
 #undef WOW_NATIVE_CALL
 #undef WOW_NATIVE_MAPPED_CALL
 #undef WOW_NATIVE_MAPPED_DESTROY_WINDOW

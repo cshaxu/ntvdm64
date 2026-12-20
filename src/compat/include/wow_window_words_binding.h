@@ -48,7 +48,7 @@ BOOL WINAPI wow_window_dispatch_immutable(HWND, UINT, WPARAM, LPARAM,
 /* First guest subclass of an observed same-process native window. Caller
  * has already distinguished native CPD from encoded guest identity. */
 BOOL WINAPI wow_window_procedure_adopt_native(HWND, DWORD, DWORD *);
-void WINAPI wow_window_note_native_procedure(HWND, WNDPROC, BOOL);
+void WINAPI wow_window_note_native_procedure(HWND, WNDPROC);
 /* Per-task-thread post-dispatch terminal boundary, independent of which
  * native subclass owns the real WND slot. Installed before task creation. */
 LRESULT CALLBACK wow_window_terminal_observer(int, WPARAM, LPARAM);

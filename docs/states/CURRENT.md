@@ -2,7 +2,12 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T510 S6 is closed. T510 remains open.
+**No active M/T/S packet.** T510 S7 is closed. T510 remains open.
+
+## S7 Closure Record
+
+[Evidence](../etc/evidence/t510-s7.md). From B Large t510s7e passed 709 units and 47 Full gates.
+Both releases verified. B+C1 64261, C1 125/610, C2 2727/7191. Next S8 RAP.
 
 ## S6 Closure Record
 

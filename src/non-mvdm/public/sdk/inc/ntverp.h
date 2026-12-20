@@ -26,11 +26,6 @@
 #define VER_PRODUCTBUILD            /* NT */   2600
 #define VER_PRODUCTBUILD_QFE        1106
 
-#if defined(NASHVILLE)
-// IE components now use NT's VER_PRODUCTBUILD, but define other different major/minor version #'s
-#include <ieverp.h>
-#else
-
 #define VER_PRODUCTMAJORVERSION     5
 #define VER_PRODUCTMINORVERSION     1
 
@@ -40,17 +35,8 @@
 
 #define VER_PRODUCTVERSION          VER_PRODUCTMAJORVERSION,VER_PRODUCTMINORVERSION,VER_PRODUCTBUILD,VER_PRODUCTBUILD_QFE
 
-#endif
 
-#if     (VER_PRODUCTBUILD < 10)
-#define VER_BPAD "000"
-#elif   (VER_PRODUCTBUILD < 100)
-#define VER_BPAD "00"
-#elif   (VER_PRODUCTBUILD < 1000)
-#define VER_BPAD "0"
-#else
 #define VER_BPAD
-#endif
 
 #define VER_PRODUCTVERSION_STR2(x,y) VER_PRODUCTVERSION_STRING "." VER_BPAD #x "." #y
 #define VER_PRODUCTVERSION_STR1(x,y) VER_PRODUCTVERSION_STR2(x, y)
@@ -85,6 +71,4 @@
 
 #define VER_COMPANYNAME_STR         "Microsoft Corporation"
 #define VER_PRODUCTNAME_STR         "Microsoft\256 Windows\256 Operating System"
-#define VER_LEGALTRADEMARKS_STR     \
-"Microsoft\256 is a registered trademark of Microsoft Corporation. Windows\256 is a registered trademark of Microsoft Corporation."
 // @@END_DDKSPLIT

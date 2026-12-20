@@ -21,13 +21,10 @@ EXPORTS
     RtlLeaveCriticalSection
     RtlMultiByteToUnicodeN
     RtlUnicodeStringToAnsiString
-    RtlUnicodeToMultiByteSize
     RtlIsNameLegalDOS8Dot3
     RtlRunEncodeUnicodeString
     RtlRunDecodeUnicodeString
     NlsAnsiCodePage DATA
     RtlUnicodeToMultiByteN
     RtlUnicodeStringToInteger
-    RtlIntegerToUnicodeString
-    RtlRaiseStatus
     DbgBreakPoint

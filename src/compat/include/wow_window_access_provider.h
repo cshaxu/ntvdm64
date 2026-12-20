@@ -2,12 +2,10 @@
 #define WOW_WINDOW_ACCESS_PROVIDER_H
 #include <windows.h>
 struct tagWND;
-struct _UNICODE_STRING;
 struct _WW;
 struct mvdm_softpc_wow_window_words_view;
 
 struct tagCLS;
-struct _LARGE_STRING;
 typedef struct wow_window_layout {
     SIZE_T state_bytes, words_bytes;
     DWORD ansi_creation_flag, ansi_creator_style;
@@ -44,8 +42,6 @@ typedef struct wow_window_access_provider {
         const WINDOWINFO *, DWORD, DWORD);
     WORD (WINAPI *state_fnid)(struct tagWND *);
     WORD (WINAPI *mark_destroyed)(struct tagWND *);
-    BOOL (WINAPI *creation_class_name)(const struct _LARGE_STRING *,
-        struct _UNICODE_STRING *);
 } wow_window_access_provider;
 
 BOOL WINAPI wow_window_access_bind(const wow_window_access_provider *);

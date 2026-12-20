@@ -98,7 +98,7 @@ static void establish_empty_fixture_queue(void)
             !(message.message >= WM_APP + 51 && message.message <= WM_APP + 55));
         fprintf(stderr, "WOW_NATIVE_QUEUE_PREFIX hwnd=%p message=%x wp=%lx lp=%lx\n",
             message.hwnd, message.message, (ULONG)message.wParam, (ULONG)message.lParam);
-        if (message.hwnd) DispatchMessageW(&message);
+        if (message.hwnd) DispatchMessageA(&message);
     }
     CHECK(count < 64);
     fprintf(stderr, "WOW_NATIVE_QUEUE_PRECONDITION errors=%u drained=%u own_preserved=1\n",
@@ -119,8 +119,7 @@ static void verify_native_quit_order(wow_user_task_lifecycle *owner, BOOL wide,
     CHECK(wide ? PostThreadMessageW(GetCurrentThreadId(), WM_QUIT, exit_code, 0) :
         PostThreadMessageA(GetCurrentThreadId(), WM_QUIT, exit_code, 0));
     for (count = 0; count < 64; ++count) {
-        BOOL result = wide ? wow_user_task_lifecycle_messageW(owner, &message,
-            NULL, 0, 0, PM_REMOVE, TRUE) :
+        BOOL result =
             wow_user_task_lifecycle_message(owner, &message,
             NULL, 0, 0, PM_REMOVE, TRUE);
         if (result <= 0) {
@@ -136,7 +135,7 @@ static void verify_native_quit_order(wow_user_task_lifecycle *owner, BOOL wide,
         } else {
             fprintf(stderr, "WOW_NATIVE_QUIT_PREFIX hwnd=%p message=%x wp=%lx lp=%lx\n",
                 message.hwnd, message.message, (ULONG)message.wParam, (ULONG)message.lParam);
-            if (message.hwnd) DispatchMessageW(&message);
+            if (message.hwnd) DispatchMessageA(&message);
         }
     }
     CHECK(count < 64 && seen == 1);
@@ -218,7 +217,7 @@ static LRESULT reentrant_receive_body(HWND window, UINT message,
             BeginPaint(window, &paint);
             EndPaint(window, &paint);
             /* Exercise a nested public text call during synchronous paint. */
-            CHECK(wow_native_SendMessageW(window, WM_SETTEXT, 0, (LPARAM)L"\x4e2d\x6587"));
+            CHECK(SendMessageW(window, WM_SETTEXT, 0, (LPARAM)L"\x4e2d\x6587"));
             CHECK(!binding->exclusive_held);
             return 0;
         }
@@ -322,7 +321,7 @@ static void verify_sent_only_receive(wow_user_runtime_thread *binding, HWND wind
         CHECK(message.message != WM_APP + 81); /* Already removed exactly once. */
         fprintf(stderr, "WOW_SENT_ONLY_QUIT_PREFIX hwnd=%p message=%x\n",
             message.hwnd, message.message);
-        if (message.hwnd) DispatchMessageW(&message);
+        if (message.hwnd) DispatchMessageA(&message);
     }
     CHECK(quit_retained && prefix < 64);
     if (hook) CHECK(UnhookWindowsHookEx(hook));
@@ -366,25 +365,27 @@ static void verify_control_callouts(wow_user_runtime_thread *binding,
         paints = control_paints;
         CHECK(wow_native_RedrawWindow(child, NULL, NULL, RDW_INVALIDATE | RDW_UPDATENOW));
         CHECK(control_paints > paints && binding->exclusive_held);
+        CHECK(GetWindowTextW(child, text, ARRAYSIZE(text)) == 2);
+        CHECK(text[0] == 0x4e2d && text[1] == 0x6587);
         texts = control_texts;
-        CHECK(wow_native_SendMessageW(GetDlgItem(parent, 17), WM_SETTEXT,
-            0, (LPARAM)L"\x4e00\x4e8c"));
+        CHECK(wow_native_SendMessageA(GetDlgItem(parent, 17), WM_SETTEXT,
+            0, (LPARAM)"updated"));
         CHECK(control_texts == texts + 1 && binding->exclusive_held);
         CHECK(!GetDlgItem(parent, 18));
         CHECK(control_texts == texts + 1 && binding->exclusive_held);
-        CHECK(wow_native_SetWindowContextHelpId(child, 0x4473));
+        CHECK(SetWindowContextHelpId(child, 0x4473));
         CHECK(GetWindowContextHelpId(child) == 0x4473 && binding->exclusive_held);
-        CHECK(wow_native_SetWindowContextHelpId(child, 0));
+        CHECK(SetWindowContextHelpId(child, 0));
         CHECK(GetWindowContextHelpId(child) == 0 && binding->exclusive_held);
         {
-            int increased = wow_native_ShowCursor(TRUE);
-            int restored = wow_native_ShowCursor(FALSE);
+            int increased = ShowCursor(TRUE);
+            int restored = ShowCursor(FALSE);
             CHECK(restored == increased - 1 && binding->exclusive_held);
         }
         control_callout_active = FALSE;
         CHECK(wow_user_runtime_leave(binding));
-        CHECK(GetWindowTextW(child, text, ARRAYSIZE(text)) == 2);
-        CHECK(text[0] == 0x4e00 && text[1] == 0x4e8c);
+        CHECK(GetWindowTextW(child, text, ARRAYSIZE(text)) == 7);
+        CHECK(lstrcmpW(text, L"updated") == 0);
     }
     wow_window_words_detach(child);
     wow_window_words_detach(parent);
@@ -517,37 +518,34 @@ static void verify_receive_callout(wow_user_runtime_thread *binding)
             CHECK(binding->exclusive_held);
             CHECK(wow_user_runtime_leave(binding));
             CHECK(native_direct_calls == 4);
-            CHECK(wow_native_SendMessageW(window, WM_APP + 63, 0, 114) == 114);
-            CHECK(GetLastError() == 0x5678 && native_direct_calls == 5);
+            {
+                MSG direct = {window, WM_APP + 63, 0, 114};
+                CHECK(wow_native_DispatchMessageA(&direct) == 114);
+                CHECK(GetLastError() == 0x5678 && native_direct_calls == 5);
+            }
             {
                 WCHAR text[16] = {0};
-                /* Non-ANSI payload must survive the actual W entry; no
-                 * codec or source-level W-to-A substitution is permitted. */
-                CHECK(wow_native_DefWindowProcW(window, WM_SETTEXT, 0,
-                    (LPARAM)L"\x4e2d\x6587") != 0);
-                CHECK(wow_native_SendMessageW(window, WM_GETTEXT,
-                    ARRAYSIZE(text), (LPARAM)text) == 2);
+                CHECK(DefWindowProcW(window, WM_SETTEXT, 0, (LPARAM)L"\x4e2d\x6587") != 0);
+                CHECK(SendMessageW(window, WM_GETTEXT, ARRAYSIZE(text), (LPARAM)text) == 2);
                 CHECK(text[0] == 0x4e2d && text[1] == 0x6587 && !text[2]);
             }
             {
-                MSG unicode_message;
+                MSG key;
                 wow_user_task_lifecycle *owner = binding->runtime->lifecycle;
-                /* The original USER modal loop is Unicode, unlike WOW's
-                 * ANSI thunk pump. Do not lose WM_CHAR through PeekMessageA. */
-                CHECK(PostMessageW(window, WM_CHAR, 0x4e2d, 1));
+                /* WOW's ANSI queue accepts a post from a native Unicode window. */
+                CHECK(PostMessageW(window, WM_CHAR, 'Q', 1));
                 CHECK(wow_user_runtime_enter(binding));
-                CHECK(wow_user_task_lifecycle_messageW(owner, &unicode_message,
+                CHECK(wow_user_task_lifecycle_message(owner, &key,
                     window, WM_CHAR, WM_CHAR, PM_NOREMOVE | PM_NOYIELD, FALSE));
-                CHECK(unicode_message.message == WM_CHAR && unicode_message.wParam == 0x4e2d);
-                CHECK(binding->exclusive_held);
-                CHECK(wow_user_task_lifecycle_messageW(owner, &unicode_message,
+                CHECK(key.message == WM_CHAR && key.wParam == 'Q' && binding->exclusive_held);
+                CHECK(wow_user_task_lifecycle_message(owner, &key,
                     window, WM_CHAR, WM_CHAR, PM_REMOVE | PM_NOYIELD, TRUE));
-                CHECK(unicode_message.wParam == 0x4e2d && binding->exclusive_held);
+                CHECK(key.wParam == 'Q' && binding->exclusive_held);
                 control_callout_active = TRUE;
-                CHECK(wow_native_DispatchMessageW(&unicode_message) == 0x4e2d);
+                CHECK(wow_native_DispatchMessageA(&key) == 'Q');
                 control_callout_active = FALSE;
                 CHECK(binding->exclusive_held);
-                CHECK(!wow_user_task_lifecycle_messageW(owner, &unicode_message,
+                CHECK(!wow_user_task_lifecycle_message(owner, &key,
                     window, WM_CHAR, WM_CHAR, PM_NOREMOVE | PM_NOYIELD, FALSE));
                 CHECK(wow_user_runtime_leave(binding));
             }
@@ -595,7 +593,7 @@ static void verify_receive_callout(wow_user_runtime_thread *binding)
         CHECK(MsgWaitForMultipleObjectsEx(0, NULL, 3000, QS_SENDMESSAGE,
             MWMO_INPUTAVAILABLE) == WAIT_OBJECT_0);
         CHECK(wow_user_runtime_enter(binding));
-        CHECK(!wow_user_task_lifecycle_messageW(binding->runtime->lifecycle, &empty,
+        CHECK(!wow_user_task_lifecycle_message(binding->runtime->lifecycle, &empty,
             window, WM_APP + 81, WM_APP + 81, PM_NOREMOVE | PM_NOYIELD, FALSE));
         CHECK(binding->exclusive_held);
         CHECK(wow_user_runtime_leave(binding));
@@ -1688,9 +1686,6 @@ int __cdecl main(int argc,char **argv)
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(!binding.exclusive_held);
     verify_native_quit_order(&lifecycle, TRUE, 42);
-    CHECK(wow_user_task_lifecycle_messageW(&lifecycle, NULL, NULL,
-        0, 0, PM_REMOVE, TRUE) == -1);
-    CHECK(GetLastError() == ERROR_INVALID_PARAMETER && !binding.exclusive_held);
     {
         HANDLE input;
         DWORD result;

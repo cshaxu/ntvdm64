@@ -14,27 +14,15 @@
 #ifndef _GLOBALS_
 #define _GLOBALS_
 
-// Debug globals
-
-extern CONST ALWAYSZERO gZero;
-
 extern PSERVERINFO gpsi;
-extern SHAREDINFO gSharedInfo;
 
 extern HMODULE hmodUser;            // USER.DLL's hmodule
-extern ULONG_PTR gHighestUserAddress;
 
 extern BOOL gfSystemInitialized;    // System has been initialized
 
 extern PVOID pUserHeap;
 
-extern CONST CFNSCSENDMESSAGE gapfnScSendMessage[];
-
-extern CONST WCHAR szNull[];
-
-
 extern HDC    ghdcBits2;
-extern HFONT  ghFontSys;
 
 extern PFNWOWTASK16SCHEDNOTIFY pfnWowTask16SchedNotify;
 

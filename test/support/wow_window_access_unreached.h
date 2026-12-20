@@ -28,12 +28,9 @@ static WORD WINAPI unexpected_state_fnid(struct tagWND * a0)
 static WORD WINAPI unexpected_mark_destroyed(struct tagWND * a0)
 {(void)a0; ++failures; return 0;}
 
-static BOOL WINAPI unexpected_creation_class_name(const struct _LARGE_STRING * a0, struct _UNICODE_STRING * a1)
-{(void)a0; (void)a1; ++failures; return 0;}
-
 static const wow_window_access_provider access_provider = {
     xxxSetWindowLong, _GetWindowLong, _SetWindowLong, unexpected_menu,
     fixture_window_handle, FNID_DEFWINDOWPROC, unexpected_restore_words,
-    unexpected_layout, unexpected_capture_words, unexpected_initialize_state, unexpected_bind_class, unexpected_refresh_state, unexpected_state_fnid, unexpected_mark_destroyed, unexpected_creation_class_name
+    unexpected_layout, unexpected_capture_words, unexpected_initialize_state, unexpected_bind_class, unexpected_refresh_state, unexpected_state_fnid, unexpected_mark_destroyed
 };
 #endif

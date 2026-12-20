@@ -4,6 +4,7 @@
 #include "wow_dialog_slots.h"
 #include "wow_user_client_view_layout.h"
 #include "wow_edit_state_bindings.h"
+#include "non-mvdm/public/internal/windows/inc/wingdip.h"
 #include "non-mvdm/windows/core/ntuser/inc/ntsend.h"
 
 /* Actual original layouts; only unavailable transports are test doubles.

@@ -24,12 +24,6 @@ typedef ULONG_PTR *KPULONG_PTR;
 /* Existing WOW help payload is declared by wow32_provider_private.h. */
 typedef struct _WOW32_HLP *LPHLP;
 typedef WCHAR *KLPWSTR;
-/* XP user.h:702 opaque keyboard-table declaration; no table storage. */
-typedef struct tagKBDTABLE_MULT_INTERNAL *PKBDTABLE_MULTI_INTERNAL;
-/* XP windows/published/winuser.w:12626-12629. */
-typedef struct tagMSGMASK { BYTE *rgb; DWORD cb; } MSGMASK, *PMSGMASK;
-typedef struct tagDESKTOP *PDESKTOP;
-typedef struct tagTHREADINFO *PWOW_CLIENT_THREADINFO;
 typedef struct tagQ *PWOW_CLIENT_QUEUE;
 typedef struct tagCLS *PCLS;
 typedef struct tagSBINFO *PSBINFO;
@@ -39,7 +33,6 @@ typedef LRESULT (APIENTRY *WNDPROC_PWND)(PWND, UINT, WPARAM, LPARAM);
 #pragma warning(push)
 #pragma warning(disable:4201)
 #include "wow_shared_user_abi.h"
-#include "wow_user_globals_binding.h"
 /* The original-layout opaque pointer is not the cleanup/input adapter's
  * PTHREADINFO typedef. Restrict this spelling to the retained layout body. */
 #pragma push_macro("PTHREADINFO")

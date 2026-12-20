@@ -149,7 +149,7 @@ static BOOL enroll_created_window(HWND window, const CREATESTRUCTA *request,
     /* Native controls can be subclassed without ever calling the WOW thunk.
      * Remember the attached class owner for PatchThreadWindows. */
     if (native && *installed && !target.wow_encoded)
-        wow_window_note_native_procedure(window, (WNDPROC)GetClassLongA(window, GCL_WNDPROC), FALSE);
+        wow_window_note_native_procedure(window, (WNDPROC)GetClassLongA(window, GCL_WNDPROC));
     if (*installed && GetWindowLongA(window, GWL_WNDPROC) != (LONG)*installed) {
         SetLastError(ERROR_SUCCESS);
         *previous = (WNDPROC)SetWindowLongA(window, GWL_WNDPROC,

@@ -52,10 +52,8 @@ static DWORD WINAPI callback(HWND window, UINT message, UINT wp, LONG lp,
     CHECK(((PWND)edit_payload)->pcls != NULL);
     if (((PWND)edit_payload)->pcls)
         CHECK(((PWND)edit_payload)->pcls->atomClassName == atom);
-    CHECK(REBASEALWAYS((PWND)edit_payload, pcls) == ((PWND)edit_payload)->pcls);
     CHECK(((PWND)edit_payload)->spwndOwner == NULL);
     CHECK(((PWND)edit_payload)->spwndParent == NULL);
-    CHECK(REBASEPTR((PWND)edit_payload, shared_words) == shared_words);
     /* Native HWNDs and registration are gone, but original dispatch still
      * holds this window, which in turn retains the shared class words. */
     CHECK(shared_words[0] == 0x12345678 && shared_words[1] == 0x33445566);

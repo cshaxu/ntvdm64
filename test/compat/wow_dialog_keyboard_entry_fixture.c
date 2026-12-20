@@ -90,11 +90,11 @@ static void exercise(BOOL modal, BOOL automatic, BOOL duplicate)
         CHECK(IsDialogMessageW(window, &msg));
         CHECK(!calls);
     } else {
-        CHECK(!wow_dialog_messageW(window, NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
+        CHECK(!wow_dialog_messageA(window, NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
         busy = TRUE;
         CHECK(!wow_dialog_messageA(window, &msg) && GetLastError() == ERROR_BUSY);
         busy = FALSE;
-        CHECK(automatic ? wow_dialog_messageA(window, &msg) : wow_dialog_messageW(window, &msg));
+        CHECK(wow_dialog_messageA(window, &msg));
         CHECK(calls == 1);
     }
     CHECK(!depth && filters == 1);

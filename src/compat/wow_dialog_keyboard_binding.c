@@ -4,7 +4,7 @@
 #include "wow_user_object_bindings.h"
 #include "wow_user_failure.h"
 
-static BOOL dialog_message(HWND window, LPMSG message, BOOL ansi)
+BOOL WINAPI wow_dialog_messageA(HWND window, LPMSG message)
 {
     wow_user_native_call call;
     MSG native;
@@ -19,7 +19,7 @@ static BOOL dialog_message(HWND window, LPMSG message, BOOL ansi)
             !wow_user_native_call_begin(&call, window)) return FALSE;
     __try {
         SetLastError(error);
-        result = ansi ? IsDialogMessageA(window, &native) : IsDialogMessageW(window, &native);
+        result = IsDialogMessageA(window, &native);
     } __finally {
         error = GetLastError();
         if (!wow_user_native_call_end(&call))
@@ -29,14 +29,4 @@ static BOOL dialog_message(HWND window, LPMSG message, BOOL ansi)
     if (native.hwnd == target) native.hwnd = message->hwnd;
     *message = native;
     return result;
-}
-
-BOOL WINAPI wow_dialog_messageA(HWND window, LPMSG message)
-{
-    return dialog_message(window, message, TRUE);
-}
-
-BOOL WINAPI wow_dialog_messageW(HWND window, LPMSG message)
-{
-    return dialog_message(window, message, FALSE);
 }

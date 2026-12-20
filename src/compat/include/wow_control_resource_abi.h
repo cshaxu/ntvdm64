@@ -115,47 +115,7 @@
 #define STR_UNKNOWN                 709
 #define STR_YES                     805
 #else
-/* OPENNT-HOST-117: original winuserp.h private button style. */
-#define BS_PUSHBOX          0x0000000AL
-/* OPENNT-HOST-116: original winuserp.h private DrawState constants. */
-#define DST_TYPEMASK            0x0007
-#include <string.h>
-#include <wchar.h>
-#include "wow_multibyte.h"
-#include <pshpack2.h>
-typedef struct {
-    WORD wDlgVer;
-    WORD wSignature;
-    DWORD dwHelpID;
-    DWORD dwExStyle;
-    DWORD style;
-    WORD cDlgItems;
-    short x;
-    short y;
-    short cx;
-    short cy;
-} DLGTEMPLATE2;
-typedef DLGTEMPLATE2 *LPDLGTEMPLATE2;
-typedef struct {
-    DWORD dwHelpID;
-    DWORD dwExStyle;
-    DWORD style;
-    short x;
-    short y;
-    short cx;
-    short cy;
-    DWORD dwID;
-} DLGITEMTEMPLATE2;
-#include <poppack.h>
-
-#define ES_FMTMASK          0x0003L
-#define ES_COMBOBOX         0x0200L
 #define DDL_NOFILES         0x1000
-#define WM_LBTRACKPOINT                 0x0131
-#define WM_BEGINDRAG                    0x022C
-#define SW_SCROLLWINDOW     0x8000  /* Called from ScrollWindow() */
-#define DS_VALID40          0x3FFFL
-#define DS_COMMONDIALOG     0x4000L
 #include "wow_dialog_flags.h"
 #endif /* RC_INVOKED */
 #endif

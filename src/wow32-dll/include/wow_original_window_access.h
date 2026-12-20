@@ -13,5 +13,4 @@ VOID WINAPI wow_original_bind_window_class(struct tagWND *, struct tagCLS *);
 VOID WINAPI wow_original_refresh_window_state(struct tagWND *, struct _WW *, const WINDOWINFO *, DWORD, DWORD);
 WORD WINAPI wow_original_window_fnid(struct tagWND *);
 WORD WINAPI wow_original_mark_window_destroyed(struct tagWND *);
-BOOL WINAPI wow_original_creation_class_name(const struct _LARGE_STRING *, struct _UNICODE_STRING *);
 #endif

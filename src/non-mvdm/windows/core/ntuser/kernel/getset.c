@@ -219,23 +219,6 @@ WORD WINAPI wow_original_mark_window_destroyed(struct tagWND *state)
     return GETFNID(state);
 }
 
-BOOL WINAPI wow_original_creation_class_name(const struct _LARGE_STRING *source,
-    UNICODE_STRING *name)
-{
-    if (!HIWORD((ULONG_PTR)source)) {
-        name->Buffer = (PWSTR)source;
-        name->Length = name->MaximumLength = 0;
-        return TRUE;
-    }
-    if (source->bAnsi || (source->Length & 1) || source->Length > 0xffffu ||
-            source->Length > source->MaximumLength || !source->Buffer) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    name->Buffer = source->Buffer;
-    name->Length = name->MaximumLength = (USHORT)source->Length;
-    return TRUE;
-}
-
 VOID WINAPI wow_original_initialize_window_state(struct tagWND *state,
     const wow_window_state_initialization *input)
 {

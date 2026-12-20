@@ -7,6 +7,13 @@ NetAPI allocation for the original release path.
 
 ## Current subset
 
+T510 S7 supersedes the older generated message and pool tag notes.
+The remaining USER consumers use neither generated table. Remove the
+generation inputs and listmung from both build graphs. The WOW call
+thunk uses the Windows SDK CallConv.Inc with explicit build dependency.
+Retain guest packing, selected resource version 2600 and the VDD
+register calling conventions required by the surviving readers.
+
 T510 S6 keeps the XP `gawDefWindowMsgs` and `gawDefWindowSpecMsgs` lists
 in [server.c](windows/core/ntuser/kernel/server.c) for Win16 USER.
 Compat converts their union directly to the guest bitmap. USER32 supplies

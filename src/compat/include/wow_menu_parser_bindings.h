@@ -50,13 +50,6 @@ typedef struct {
     InsertMenuItemW(menu, item, position, info)
 /* XP clmenu validation declarations; menu/GDI handles stay native. */
 #define FUNCLOG2(a, b, c, d, e, f, g, h)
-#define UserAssert(condition) ((void)0)
-#define MFT_NONSTRING 0x00000904L
-#ifndef MAXUSHORT
-#define MAXUSHORT 0xffff
-#endif
-#define IS_PTR(p) ((((ULONG_PTR)(p)) & ~MAXUSHORT) != 0)
-#define GdiValidateHandle(handle) (GetObjectType(handle) != 0)
 #define NtUserSetMenuFlagRtoL wow_menu_native_SetMenuFlagRtoL
 #define RIPERR1(error, level, format, value) SetLastError(error)
 #define RIPMSG0(level, message) ((void)0)

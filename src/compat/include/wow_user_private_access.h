@@ -21,27 +21,20 @@ BOOL WINAPI wow_user_get_class_infoA(HINSTANCE, LPCSTR, LPWNDCLASSA);
 BOOL WINAPI wow_user_unregister_classA(LPCSTR, HINSTANCE);
 DWORD WINAPI wow_native_GetWindowThreadProcessId(HWND, LPDWORD);
 LRESULT WINAPI wow_user_call_window_procA(WNDPROC, HWND, UINT, WPARAM, LPARAM);
-LRESULT WINAPI wow_user_call_window_procW(WNDPROC, HWND, UINT, WPARAM, LPARAM);
 LONG WINAPI wow_user_register_wow_exec(HANDLE);
 #include "wow_startup_exit.h"
 DWORD WINAPI NtvdmAuthorizeExit(DWORD exit_code);
 VOID WINAPI W32ExitWowProcess(DWORD exit_code);
 BOOL WINAPI wow_user_get_messageA(LPMSG, HWND, UINT, UINT);
 BOOL WINAPI wow_user_peek_messageA(LPMSG, HWND, UINT, UINT, UINT);
-BOOL WINAPI wow_user_peek_messageW(LPMSG, HWND, UINT, UINT, UINT);
 BOOL WINAPI wow_user_wait_message(void);
 LRESULT WINAPI wow_native_CallNextHookEx(HHOOK, int, WPARAM, LPARAM);
 BOOL WINAPI wow_native_BringWindowToTop(HWND w);
 BOOL WINAPI wow_native_SetWindowPos(HWND w, HWND after, int x, int y, int cx, int cy, UINT flags);
 BOOL WINAPI wow_native_MoveWindow(HWND w, int x, int y, int cx, int cy, BOOL paint);
 BOOL WINAPI wow_native_ShowWindow(HWND w, int show);
-VOID WINAPI wow_native_NotifyWinEvent(DWORD, HWND, LONG, LONG);
 BOOL WINAPI wow_native_EnableWindow(HWND w, BOOL enable);
 HWND WINAPI wow_native_SetActiveWindow(HWND w);
-BOOL WINAPI wow_native_SetForegroundWindow(HWND);
-BOOL WINAPI wow_native_SetWindowContextHelpId(HWND, DWORD);
-BOOL WINAPI wow_native_SetCursorPos(int, int);
-int WINAPI wow_native_ShowCursor(BOOL);
 BOOL WINAPI wow_native_DragDetect(HWND, POINT);
 BOOL WINAPI wow_native_FlashWindow(HWND, BOOL);
 HWND WINAPI wow_native_GetParent(HWND);
@@ -84,26 +77,20 @@ BOOL WINAPI wow_native_GetUpdateRect(HWND, LPRECT, BOOL);
 int WINAPI wow_native_GetUpdateRgn(HWND, HRGN, BOOL);
 BOOL WINAPI wow_native_UpdateWindow(HWND);
 BOOL WINAPI wow_native_RedrawWindow(HWND, const RECT *, HRGN, UINT);
-HCURSOR WINAPI wow_native_SetCursor(HCURSOR);
 DWORD WINAPI wow_native_SetClassLongA(HWND w, int index, LONG value);
 int WINAPI wow_native_GetWindowTextA(HWND w, LPSTR text, int count);
-int WINAPI wow_native_GetWindowTextW(HWND w, LPWSTR text, int count);
 /* ADAPTER-WOW-103: original WUMSG is ANSI; controls also use Unicode. */
 BOOL WINAPI wow_native_CallMsgFilterA(LPMSG message, int code);
-BOOL WINAPI wow_native_CallMsgFilterW(LPMSG message, int code);
 int WINAPI wow_native_GetWindowTextLengthA(HWND w);
 BOOL WINAPI wow_native_SetWindowTextA(HWND w, LPCSTR text);
 LRESULT WINAPI wow_native_SendMessageA(HWND w, UINT message, WPARAM wp, LPARAM lp);
-LRESULT WINAPI wow_native_SendMessageW(HWND w, UINT message, WPARAM wp, LPARAM lp);
 LRESULT WINAPI wow_native_SendMessageTimeoutA(HWND w, UINT message, WPARAM wp, LPARAM lp, UINT flags, UINT timeout, PDWORD_PTR value);
 LRESULT WINAPI wow_native_DefWindowProcA(HWND, UINT, WPARAM, LPARAM);
-LRESULT WINAPI wow_native_DefWindowProcW(HWND, UINT, WPARAM, LPARAM);
 LRESULT WINAPI wow_native_DefDlgProcA(HWND, UINT, WPARAM, LPARAM);
 BOOL WINAPI wow_user_end_dialog(HWND, INT_PTR);
 LRESULT WINAPI wow_native_DefMDIChildProcA(HWND, UINT, WPARAM, LPARAM);
 LRESULT WINAPI wow_native_DefFrameProcA(HWND, HWND, UINT, WPARAM, LPARAM);
 LRESULT WINAPI wow_native_DispatchMessageA(const MSG *);
-LRESULT WINAPI wow_native_DispatchMessageW(const MSG *);
 HWND WINAPI wow_native_FindWindowA(LPCSTR, LPCSTR);
 HWND WINAPI wow_native_ChildWindowFromPoint(HWND, POINT);
 HWND WINAPI wow_native_WindowFromPoint(POINT);
@@ -120,7 +107,7 @@ BOOL WINAPI wow_native_EnumThreadWindows(DWORD, WNDENUMPROC, LPARAM);
 int WINAPI wow_native_EnumPropsA(HWND, PROPENUMPROCA);
 /* Include only after SDK declarations in the selected original provider.
  * The implementation itself must call native USER without these mappings. */
-#if defined(WOW_ORIGINAL_THUNK_BUILD) || defined(WOW_ORIGINAL_EDIT_CLIENT)
+#ifdef WOW_ORIGINAL_THUNK_BUILD
 #include "wow_menu_native_bindings.h"
 #define GetWindowLongA wow_user_get_window_longA
 #define SetWindowLongA wow_user_set_window_longA
@@ -137,17 +124,14 @@ int WINAPI wow_native_EnumPropsA(HWND, PROPENUMPROCA);
 #define UnregisterClassA wow_user_unregister_classA
 #define GetWindowThreadProcessId wow_native_GetWindowThreadProcessId
 #define CallWindowProcA wow_user_call_window_procA
-#define CallWindowProcW wow_user_call_window_procW
 #define RegisterWowExec wow_user_register_wow_exec
 #define GetMessageA wow_user_get_messageA
 #define PeekMessageA wow_user_peek_messageA
-#define PeekMessageW wow_user_peek_messageW
 #define WaitMessage wow_user_wait_message
 #define BringWindowToTop wow_native_BringWindowToTop
 #define SetWindowPos wow_native_SetWindowPos
 #define MoveWindow wow_native_MoveWindow
 #define ShowWindow wow_native_ShowWindow
-#define NotifyWinEvent wow_native_NotifyWinEvent
 #define EnableWindow wow_native_EnableWindow
 #define SetActiveWindow wow_native_SetActiveWindow
 #define SetFocus wow_native_SetFocus
@@ -177,10 +161,8 @@ int WINAPI wow_native_EnumPropsA(HWND, PROPENUMPROCA);
 #define GetUpdateRect wow_native_GetUpdateRect
 #define GetUpdateRgn wow_native_GetUpdateRgn
 #define DragDetect wow_native_DragDetect
-#if defined(WOW_ORIGINAL_THUNK_BUILD)
 #define FlashWindow wow_native_FlashWindow
 #define GetParent wow_native_GetParent
-#endif
 #define CreateCaret wow_native_CreateCaret
 #define DestroyCaret wow_native_DestroyCaret
 #define SetCaretPos wow_native_SetCaretPos
@@ -189,13 +171,10 @@ int WINAPI wow_native_EnumPropsA(HWND, PROPENUMPROCA);
 #define UpdateWindow wow_native_UpdateWindow
 #define RedrawWindow wow_native_RedrawWindow
 #define GetWindowTextA wow_native_GetWindowTextA
-#define GetWindowTextW wow_native_GetWindowTextW
 #define CallMsgFilterA wow_native_CallMsgFilterA
-#define CallMsgFilterW wow_native_CallMsgFilterW
 #define GetWindowTextLengthA wow_native_GetWindowTextLengthA
 #define SetWindowTextA wow_native_SetWindowTextA
 #define SendMessageA wow_native_SendMessageA
-#define SendMessageW wow_native_SendMessageW
 #define SendMessageTimeoutA wow_native_SendMessageTimeoutA
 #define CallNextHookEx wow_native_CallNextHookEx
 #define SetWindowsHookExA wow_native_SetWindowsHookExA
@@ -204,11 +183,9 @@ int WINAPI wow_native_EnumPropsA(HWND, PROPENUMPROCA);
 #define DialogBoxIndirectParamAorW wow_user_dialog_box_indirect_param
 #define EndDialog wow_user_end_dialog
 #define IsDialogMessageA wow_dialog_messageA
-#define IsDialogMessageW wow_dialog_messageW
 #define DefMDIChildProcA wow_native_DefMDIChildProcA
 #define DefFrameProcA wow_native_DefFrameProcA
 #define DispatchMessageA wow_native_DispatchMessageA
-#define DispatchMessageW wow_native_DispatchMessageW
 #define FindWindowA wow_native_FindWindowA
 #define ChildWindowFromPoint wow_native_ChildWindowFromPoint
 #define WindowFromPoint wow_native_WindowFromPoint
