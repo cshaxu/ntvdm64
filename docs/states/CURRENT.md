@@ -2,28 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T510 S16** - Contract closure.
+**No active M/T/S packet.** T510 remains open between stages.
+The owner paused before S17. No S17 admission.
 
-## Active Packet
+## S16 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T510 S16, Ordinary, main. |
-| Admission And Approval | Owner authorized continuous execution of the remaining stages. |
-| Original Owner Request | Joint B+C1 rebuild from zero. |
-| Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md), [plan](../etc/operations/t510-reduction.md). |
-| Objective | Close remaining application and failure contracts and prove dependency closure. |
-| Non-goals | No rebuild deployment, wire or C2 edits. |
-| Reference Baseline | [S12](../etc/evidence/t510-s12.md) e3da99b1f, B+C1 55707. |
-| Files And ABI Surface | Isolated B+C1 from S15 with real C2 and outer consumers. |
-| Applicable Rules | Native first, XP ABI, no outer growth. |
-| Verification | Exercise remaining success, error and lifetime cases. Audit maps, inputs and loaded modules. |
-| Expected Markers | Original guest results, matching receipts, negative cases and clean retirement. |
-| Asset Needs | SDK, XP guest, short paths. |
-| Reporting Requirements | All lines, mirror deltas and gaps. |
-| Stop Conditions | No stubs or fallback. Keep 275 GiB free. |
-| Exit Criteria | Account for all required contracts on both CPUs and prove no legacy fallback. |
-| Similar-Issue Sweep | Reentry, resource limits, pending sends, cancellation and shutdown. |
+[Isolated contract checks](../etc/evidence/t510-s16.md) closed on
+s16reg3 with 12606 physical B+C1 lines. Production remains at
+t510s13b. No reconstructed package has been deployed.
 
 ## S15 Closure Record
 

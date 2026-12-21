@@ -111,6 +111,7 @@ mov word [drawing-data],1
 mov word [remaining-data],0xffff
 api 10                        ; USER.GetTickCount
 mov [started-data],ax
+mov word [progress-data],0
 .draw:
 push word [dc-data]
 push word 10
@@ -123,6 +124,13 @@ api 13                        ; GetTickCount
 sub ax,[started-data]
 cmp ax,1000
 jae .end_page
+; Bound consecutive iterations with no clock progress, not guest speed.
+cmp ax,[progress-data]
+je .unchanged
+mov [progress-data],ax
+mov word [remaining-data],0xffff
+jmp .draw
+.unchanged:
 dec word [remaining-data]
 jnz .draw
 inc word [errors-data]
@@ -264,6 +272,7 @@ proc: dd 0
 dc: dw 0
 remaining: dw 0
 started: dw 0
+progress: dw 0
 drawing: dw 0
 docinfo: dw 10,docname-data,0,normal_output-data,0
 docname: db 'T447 independent Win16 callback witness',0
