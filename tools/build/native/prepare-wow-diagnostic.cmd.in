@@ -62,7 +62,11 @@ if defined worker copy /b "%worker%\ntvdm.exe.map" "%output%\WINNT\system32\ntvd
 if errorlevel 1 goto fail
 if defined wow copy /b "%wow%\wow32.dll.map" "%output%\WINNT\system32\wow32.dll.map" >nul
 if errorlevel 1 goto fail
-if not defined diagnostic goto done
+if not defined diagnostic (
+  rem Only the unmodified release can carry its verified manifest into a fresh runtime stage.
+  copy /b /y "%images%\release-manifest.json" "%output%\WINNT\product-system32-manifest.json" >nul || goto fail
+  goto done
+)
 copy /b /y "%diagnostic%" "%output%\WINNT\system32\%name%" >nul || goto fail
 copy /b /y "%diagnostic%.map" "%output%\WINNT\system32\%name%.map" >nul || goto fail
 rem Only stamp the owned diagnostic copy; preserve its raw build output.

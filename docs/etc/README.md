@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T511 S2 release measurements](evidence/t511-s2.md).
+
 [T511 S1 WOW window cost audit](evidence/t511-s1.md).
 
 [T510 S1 reduction audit](evidence/t510-s1.md) and [implementation order](operations/t510-reduction.md).

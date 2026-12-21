@@ -2,32 +2,38 @@
 
 ## Current Work
 
-**Active: M0 T511 S1** - WOW window refresh and resource review.
+**Active: M0 T511 S3** - Reduce window identity to validated handle lookup.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T511 S1 P1, Ordinary, main. |
-| Admission And Approval | Owner directed a parallel audit and plan before implementation. |
-| Original Owner Request | Compare T503 measurements with rebuilt WOW. Identify repeated window work and avoidable resource costs. |
-| Candidate Proposal | [WOW window refresh](../proposals/proposal-wow-window-refresh-002.md). |
-| Objective | Trace live callers and costs and propose measurable reductions with correctness gates. |
-| Non-goals | No production or ABI edits, inherited numerical targets or new runtime instrumentation. |
-| Reference Baseline | ac26724e8, t510s19b, [T503 measurements](../etc/evidence/t503-window-refresh.md). |
-| Files And ABI Surface | WOW32, USER, Compat and related fixtures read only. |
-| Applicable Rules | Source policy, provider selection, mirrored code and measurement rules. |
-| Verification | Check historical evidence against current symbols, production calls and test coverage. Documentation gate and git diff --check. |
-| Expected Markers | Retired costs separated from current operations, ranked hypotheses and tests. |
-| Asset Needs | Local history and existing evidence. |
-| Reporting Requirements | Distinguish measurements, static bounds and unverified impact. |
-| Stop Conditions | Report recommendations before production changes. |
-| Exit Criteria | Owner review of findings and proposed measurements. |
-| Similar-Issue Sweep | Dispatch, nested callbacks, controls, allocations, identity and retirement. |
+| Identifier Mode | M0 T511 S3 P1, Ordinary, main. |
+| Admission And Approval | Owner approved S2 through S7 in order with automatic admission. |
+| Original Owner Request | Minimize repeated WOW work and state, improve time and space complexity. |
+| Candidate Proposal | [WOW refresh](../proposals/proposal-wow-window-refresh-002.md) and [approved audit](../etc/evidence/t511-s1.md). |
+| Objective | Reduce window identity to validated handle lookup. |
+| Non-goals | No new window graph, periodic refresh or C2 changes. |
+| Reference Baseline | Released t510s19b and subsequent verified T511 receipts. |
+| Files And ABI Surface | Compat, related build and test contracts. Preserve guest ABI. |
+| Applicable Rules | Source policy, provider selection, measurement and layered delivery. |
+| Verification | Focused integration and scoped delivery, final Large. |
+| Expected Markers | Real guest behavior, bounded resource use and verified cleanup. |
+| Asset Needs | Installed Win16 guests and released host. |
+| Reporting Requirements | Separate timings, counted operations, bounds and limitations. |
+| Stop Conditions | Investigate failed probes and protect unrelated changes. |
+| Exit Criteria | Record receipts and findings before advancing. |
+| Similar-Issue Sweep | Callbacks, controls, aliases, scheduling and teardown. |
 
-P1 [parallel audit and measurement plan](../etc/evidence/t511-s1.md)
-completed for owner review. The old whole-window publisher is absent.
-No product changes or new performance runs. S1 remains open.
+All production closures require Large.
+
+## S2 Closure Record
+
+[T511 S2 results](../etc/evidence/t511-s2.md). Release baseline and isolated replay passed.
+
+## S1 Closure Record
+
+[T511 S1 results](../etc/evidence/t511-s1.md). Owner accepted the audit at 83849e6d9.
 
 ## T510 Closure Record
 
