@@ -4,6 +4,8 @@
 
 **No active M/T/S packet.** T513 S6 is closed.
 T513 remains open. Owner requested a pause before S7. No S7 admission.
+The [component and driver audit sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence)
+reserves S7–S38 for individual reviews and S39 for reconciliation.
 
 ## S6 Closure Record
 

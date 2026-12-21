@@ -16,3 +16,68 @@ The earlier pass reviewed shared ownership and production dependency boundaries 
 Keep the [T506 closure](../history/m0-t506-closure.md) and
 [measurements](../etc/evidence/t506-layers.md) as historical context.
 Previous plans, decisions and thresholds do not define this review.
+
+## Remaining T513 sequence
+
+After [S6](../etc/evidence/t513-s6.md) the owner requested one S per
+top-level host component in [dependency order](../rules/ARCHITECTURE.md#production-component-dependency-layers),
+excluding lib-nxvm, then one per add-on driver. These are planned slots.
+[Current](../states/CURRENT.md) alone admits work. Remain paused before S7.
+Within a layer the order below implies no dependency between peers.
+
+| S | Layer | Owner | Focus |
+| --- | --- | --- | --- |
+| S7 | A | lib-win32 | Generic Windows services, handles, cancellation and actual callers |
+| S8 | B | compat | Necessity of each conversion, lifetime and callback against modern APIs |
+| S9 | C1 | non-mvdm | Original XP providers, ordered subset and remaining B overlap |
+| S10 | C2 | mvdm-host | Original call chains, adaptation ledger, CPU variants and VDD implementations including VCDEX |
+| S11 | D | common | Protocol ownership, transport, repeated validation and resource release |
+| S12 | E | frontend-base | Frontend instance state, handoff, cancellation and last reader |
+| S13 | E | worker-base | Shared worker control, input, publication and shutdown |
+| S14 | F | ntcon-exe | Console and Window adapters, capture, presentation and restoration |
+| S15 | F | nthook-dll | Both native widths, launch interception and shared classification |
+| S16 | F | ntmon-exe | Snapshot-only state, display and management requests |
+| S17 | F | ntsrv-exe | Binding authority, re-entry, completion, snapshots and retirement |
+| S18 | F | ntvdm-exe | Host composition, VM ownership and DOS/WOW teardown |
+| S19 | F | ntvdmd-dll | Debugger image assembly, exports and C2 provider |
+| S20 | F | ntvwm-exe | Native targets, hidden Console, publication and final I/O |
+| S21 | F | run16-exe | Launch selection, service handoff and result lifetime |
+| S22 | F | vdmredir-dll | Redirector image, network conversion and cleanup |
+| S23 | F | vjoy-dll | Joystick image assembly, exports and C2 provider |
+| S24 | F | wow32-dll | Thunks, native USER/GDI resource ownership and ABI |
+
+Use the [add-on inventory](../../src/addon/README.md) and release manifest.
+Include the PE launch adapter in the driver tree. Review each paired image
+separately and close the shared contract with the second review. Shared
+includes follow their consumers. Installation utilities, guest source,
+templates and build tools are outside this component list.
+
+| S | Add-on image | Focus |
+| --- | --- | --- |
+| S25 | MOUSE.DRV | Shared Windows modes, mouse callbacks and disable |
+| S26 | PEHOOK16.EXE | Windows 1.x/2.x launch adapter and return |
+| S27 | SFTCON.SYS | DOS file table assumptions and installation |
+| S28 | KRNLEXEC.SYS | Kernel launch contract and restoration |
+| S29 | INSIGNIA.386 | Guest services and host boundary |
+| S30 | MLTITASK.386 | VM creation, switching and destruction |
+| S31 | W9XCORE.SYS | Real-mode services and resident state |
+| S32 | W9XCORE.386 | Protected-mode services and SYS handoff |
+| S33 | W9XFAT.SYS | Guest disk requests and error handling |
+| S34 | W9XFAT.DLL | Host disk mapping and SYS contract |
+| S35 | W9XLFN.386 | Guest long names, code pages and DOS callbacks |
+| S36 | W9XLFN.DLL | Unicode paths, mapped roots and guest contract |
+| S37 | W9XTIMER.386 | Guest timer delivery and VM lifetime |
+| S38 | W9XTIMER.DLL | Host timing, cancellation and guest contract |
+
+For each S, trace actual callers to providers and final release. Check
+production inputs, header and link edges, runtime contracts, redundant
+state and repeated work against [S1](../etc/evidence/t513-s1.md) and the
+latest accepted tree. Record concrete keep, remove or repair decisions,
+evidence, remaining uncertainty and the applicable verification scope.
+Count whole-project costs and C1/C2 differences separately for changes.
+Preserve the guest 386 ceiling and add-on boundary. A review does not
+authorize protected edits or require a production change.
+
+S39 reconciles the final graph, unresolved edges, paired driver contracts,
+size and mirror deltas, measured performance and regression evidence for
+owner acceptance. Reuse matching evidence without claiming unmeasured gains.
