@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T511 S5 avoid redundant EDIT text copies and short heap requests](evidence/t511-s5.md).
+
 [T511 S4 use stack views for WOW callbacks](evidence/t511-s4.md).
 
 [T511 S3 window identity](evidence/t511-s3.md).

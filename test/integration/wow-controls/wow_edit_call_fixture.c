@@ -57,10 +57,25 @@ static void storage(HWND root,DWORD style){
    changes=0;CHECK(SendMessageA(w,EM_GETSEL,0,0)==0x50005);CHECK(!changes);
    SendMessageA(w,WM_CHAR,'!',1);CHECK(changes==1);
    buf=LocalLock(handle);CHECK(!strcmp(buf,"QazPb!"));LocalUnlock(handle);
+   char scratch[edit_scratch];
+   UINT length;
+   CHECK(native_bytes(e,&length,scratch,sizeof scratch,0)==scratch&&length==6);
+   char *large=native_bytes(e,&length,scratch,sizeof scratch+1,0);
+   CHECK(large&&large!=scratch&&length==6&&HeapFree(GetProcessHeap(),0,large));
+   /* A parent can change the guest block between two native notifications. */
+   current_edit=e;
+   CHECK(!wow_edit_notify(MAKEWPARAM(0,EN_UPDATE),(LPARAM)w));
+   buf=LocalLock(handle);CHECK(!strcmp(buf,"QazPb!"));buf[0]='Z';LocalUnlock(handle);
+   CHECK(!wow_edit_notify(MAKEWPARAM(0,EN_CHANGE),(LPARAM)w));
+   buf=LocalLock(handle);CHECK(!strcmp(buf,"QazPb!"));LocalUnlock(handle);
+   current_edit=NULL;
    HLOCAL other=LocalAlloc(LHND,128);buf=LocalLock(other);strcpy(buf,"Hi");LocalUnlock(other);
    LocalFree(handle);SendMessageA(w,EM_SETHANDLE,(UINT)other,0);CHECK(GetWindowTextA(w,text,48)==2&&!strcmp(text,"Hi"));CHECK(!SendMessageA(w,EM_GETSEL,0,0));CHECK(!SendMessageA(w,EM_GETMODIFY,0,0));
    SendMessageA(w,EM_SETSEL,2,2);char longtext[257];memset(longtext,'Q',256);longtext[256]=0;
    SendMessageA(w,EM_REPLACESEL,TRUE,(LPARAM)longtext);CHECK(LocalSize(other)>=259);
+   char out[259];CHECK(GetWindowTextA(w,out,sizeof out)==258&&!strcmp(out+2,longtext));
+   buf=LocalLock(other);buf[257]='Z';LocalUnlock(other);
+   CHECK(GetWindowTextA(w,out,sizeof out)==258&&out[257]=='Z');
  }
  DestroyWindow(w);
 }

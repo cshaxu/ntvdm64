@@ -71,9 +71,16 @@ static struct State *active(void){return &state;}
 
 static void expect_bytes(wow_edit_storage *store, const char *bytes, UINT length)
 {
-    char copy[259];
-    CHECK(length < sizeof copy && wow_edit_storage_read(store, copy, length) &&
-          !memcmp(copy, bytes, length) && !copy[length]);
+    char copy[518];
+    BOOL same = FALSE;
+    CHECK(length < sizeof copy / 2 && wow_edit_storage_read(store, copy, length, &same) &&
+          !same && !memcmp(copy, bytes, length) && !copy[length]);
+    char *native = store->seed ? copy + length + 1 : copy;
+    memcpy(native, bytes, length);
+    same = TRUE;
+    CHECK(wow_edit_storage_read(store, copy, length, &same) && same);
+    native[length - 1] ^= 1;
+    CHECK(wow_edit_storage_read(store, copy, length, &same) && !same && !memcmp(copy, bytes, length));
     CHECK(!locks && store->length == length);
 }
 

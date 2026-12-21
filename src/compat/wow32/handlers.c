@@ -266,7 +266,7 @@ static int CALLBACK edit_word(LPSTR text,int start,int count,int action)
 NTSYSAPI VOID NTAPI RtlRunEncodeUnicodeString(PUCHAR, PUNICODE_STRING);
 NTSYSAPI VOID NTAPI RtlRunDecodeUnicodeString(UCHAR, PUNICODE_STRING);
 
-enum { edit_extra = 32 }; /* XP CCHALLOCEXTRA for ANSI edits */
+enum { edit_scratch = 128, edit_extra = 32 }; /* XP CCHALLOCEXTRA for ANSI edits */
 
 BOOL wow_edit_storage_init(wow_edit_storage *store, HANDLE instance)
 {
@@ -319,7 +319,9 @@ BOOL wow_edit_storage_adopt(wow_edit_storage *store, HANDLE text)
     return TRUE;
 }
 
-static BOOL wow_edit_storage_read(wow_edit_storage *store, char *copy, UINT length)
+/* With matching byte counts, compare the native snapshot in place.
+ * Only encrypted text needs a separate decoded span. */
+static BOOL wow_edit_storage_read(wow_edit_storage *store, char *copy, UINT length, BOOL *same)
 {
     if (!store->text || length != store->length || length > store->capacity)
         return FALSE;
@@ -327,11 +329,14 @@ static BOOL wow_edit_storage_read(wow_edit_storage *store, char *copy, UINT leng
         const char *bytes = active()->callbacks.pfnLocalLock(store->text, store->instance);
         if (!bytes)
             return FALSE;
-        memcpy(copy, bytes, length);
+        if (!store->seed)
+            *same = *same && !memcmp(copy, bytes, length);
+        if (store->seed || !*same) memcpy(copy, bytes, length);
         active()->callbacks.pfnLocalUnlock(store->text, store->instance);
         if (store->seed) {
             UNICODE_STRING span = { (USHORT)length, (USHORT)length, (PWSTR)copy };
             RtlRunDecodeUnicodeString(store->seed, &span);
+            *same = *same && !memcmp(copy + length + 1, copy, length);
         }
     }
     copy[length] = 0;
@@ -441,11 +446,13 @@ BOOL WINAPI wow_edit_reconcile(HWND window, WNDPROC native_a, LPCSTR guest,
 }
 
 #undef edit
-static char *native_bytes(wow_native_edit *edit, UINT *length, UINT extra)
+static char *native_bytes(wow_native_edit *edit, UINT *length, char *scratch, UINT minimum, UINT extra)
 {
-    UINT size = (UINT)CallWindowProcA(edit->ansi, edit->window, WM_GETTEXTLENGTH, 0, 0) + 1;
-    char *text = HeapAlloc(GetProcessHeap(), 0, (SIZE_T)size + extra);
-    if (text) *length = (UINT)CallWindowProcA(edit->ansi, edit->window, WM_GETTEXT, size, (LPARAM)(text + extra));
+    UINT size = length ? (UINT)CallWindowProcA(edit->ansi, edit->window, WM_GETTEXTLENGTH, 0, 0) + 1 : 0;
+    SIZE_T required = (SIZE_T)size + extra;
+    if (required < minimum) required = minimum;
+    char *text = required <= edit_scratch ? scratch : HeapAlloc(GetProcessHeap(), 0, required);
+    if (text && length) *length = (UINT)CallWindowProcA(edit->ansi, edit->window, WM_GETTEXT, size, (LPARAM)(text + extra));
     return text;
 }
 
@@ -454,9 +461,10 @@ static BOOL import_text(wow_native_edit *, BOOL);
 static BOOL publish_edit(wow_native_edit *edit)
 {
     UINT length;
-    char *bytes = native_bytes(edit, &length, 0);
+    char scratch[edit_scratch];
+    char *bytes = native_bytes(edit, &length, scratch, 0, 0);
     BOOL ok = bytes && wow_edit_storage_write(&edit->store, bytes, length);
-    if (bytes) HeapFree(GetProcessHeap(), 0, bytes);
+    if (bytes && bytes != scratch) HeapFree(GetProcessHeap(), 0, bytes);
     ++edit->published;
     if (!ok && edit->store.text) {
         /* A native allocation may succeed after the Win16 heap is full.
@@ -489,20 +497,22 @@ static BOOL import_text(wow_native_edit *edit, BOOL adopted)
     UINT bytes = edit->store.length, length = 0;
     BOOL ok = FALSE;
     edit->importing = TRUE;
-    char *guest = NULL;
+    char scratch[edit_scratch], *guest = NULL;
+    UINT extra = edit->store.seed ? bytes + 1 : 0;
     __try {
-        /* One snapshot for both strings. Never lock Local16 across USER calls. */
-        guest = adopted ? HeapAlloc(GetProcessHeap(), 0, bytes + 1)
-                        : native_bytes(edit, &length, bytes + 1);
-        if (!guest || !wow_edit_storage_read(&edit->store, guest, bytes)) __leave;
+        /* Never lock Local16 across USER calls. Recheck the snapshot layout on return. */
+        guest = native_bytes(edit, adopted ? NULL : &length, scratch, bytes + 1, extra);
+        BOOL same = !adopted && length == bytes;
+        if (!guest || !!extra != !!edit->store.seed ||
+            !wow_edit_storage_read(&edit->store, guest, bytes, &same)) __leave;
         if (adopted)
             ok = (BOOL)CallWindowProcA(edit->ansi, edit->window, WM_SETTEXT, 0, (LPARAM)guest);
         else
-            ok = (length == bytes && !memcmp(guest + bytes + 1, guest, bytes)) ||
+            ok = same ||
                  wow_edit_reconcile(edit->window, edit->ansi, guest, bytes, edit->multiline);
     } __finally {
         edit->importing = FALSE;
-        if (guest) HeapFree(GetProcessHeap(), 0, guest);
+        if (guest && guest != scratch) HeapFree(GetProcessHeap(), 0, guest);
     }
     return ok && edit->store.text;
 }

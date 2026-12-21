@@ -2,17 +2,17 @@
 
 ## Current Work
 
-**Active: M0 T511 S5** - Reduce native EDIT synchronization and temporary storage.
+**Active: M0 T511 S6** - Reduce repeated class and yield work without changing dispatch semantics.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T511 S5 P1, Ordinary, main. |
+| Identifier Mode | M0 T511 S6 P1, Ordinary, main. |
 | Admission And Approval | Owner approved S2 through S7 in order with automatic admission. |
 | Original Owner Request | Minimize repeated WOW work and state, improve time and space complexity. |
 | Candidate Proposal | [WOW refresh](../proposals/proposal-wow-window-refresh-002.md) and [approved audit](../etc/evidence/t511-s1.md). |
-| Objective | Reduce native EDIT synchronization and temporary storage. |
+| Objective | Reduce repeated class and yield work without changing dispatch semantics. |
 | Non-goals | No new window graph, periodic refresh or C2 changes. |
 | Reference Baseline | Released t510s19b and subsequent verified T511 receipts. |
 | Files And ABI Surface | Compat, related build and test contracts. Preserve guest ABI. |
@@ -26,6 +26,10 @@
 | Similar-Issue Sweep | Callbacks, controls, aliases, scheduling and teardown. |
 
 All production closures require Large.
+
+## S5 Closure Record
+
+[T511 S5 results](../etc/evidence/t511-s5.md). Native EDIT synchronization.
 
 ## S4 Closure Record
 
