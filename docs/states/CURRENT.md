@@ -9,7 +9,7 @@ Latest completed work is [S7](../etc/evidence/t511-s7.md).
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T511 S8 P3, Ordinary, main. |
+| Identifier Mode | M0 T511 S8 P4-P6, Ordinary, main. |
 | Admission And Approval | Owner requests parallel investigation and a proposal after attribution. |
 | Original Owner Request | Explain the higher SOL first-open median in S7 and split elapsed time by stage. |
 | Candidate Proposal | [WOW refresh](../proposals/proposal-wow-window-refresh-002.md). |
@@ -28,7 +28,11 @@ Latest completed work is [S7](../etc/evidence/t511-s7.md).
 
 [S8 attribution](../etc/evidence/t511-s8.md) completed on both releases.
 The early command overlaps startup GDI reads. The S7 version delta did
-not reproduce. Await review of the measurement and optimization proposal.
+not reproduce. Owner approved P4 settled timing, P5 diagnostic pixel cost
+and P6 evaluation of semantics-preserving options with zero mirror delta.
+Use separate instrumentation and unmodified release timings.
+P4–P6 measured 6044 pixel calls in six diagnostic runs and checked
+the released package independently. Retain native GDI. Await owner review.
 
 ## S7 Closure Record
 

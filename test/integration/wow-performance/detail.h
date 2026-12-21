@@ -8,11 +8,40 @@ static BOOL disabled, created, first_button;
 static void timeline_event(const char *, HWND, DWORD);
 static void sample_worker_pc(DWORD,DWORD,const char *);
 static void detail_wait(void);
+/* Require quiescence on both sides of a posted wakeup on the actual game thread. */
+static void detail_settled(HWND main,DWORD pid,DWORD thread)
+{
+    HANDLE ui=OpenThread(THREAD_QUERY_LIMITED_INFORMATION,FALSE,thread);
+    ULONGLONG previous,current,wake=0,end=GetTickCount64()+10000;
+    unsigned quiet=0;
+    BOOL posted=FALSE;
+    if (!ui || GetProcessIdOfThread(ui)!=pid || !QueryThreadCycleTime(ui,&previous)) ExitProcess(99);
+    do {
+        detail_wait();
+        if (!QueryThreadCycleTime(ui,&current)) ExitProcess(99);
+        quiet=current==previous ? quiet+1 : 0;
+        previous=current;
+        if (quiet<3) continue;
+        if (GetWindowThreadProcessId(main,NULL)!=thread) ExitProcess(99);
+        if (!posted) {
+            wake=current;
+            if (!PostMessageW(main,WM_NULL,0,0)) ExitProcess(99);
+            posted=TRUE;
+        } else if (current>wake) {
+            CloseHandle(ui);
+            timeline_event("main_settled",main,pid);
+            printf("SETTLED wake_cycles=%llu idle_cycles=%llu\n",wake,current);
+            return;
+        }
+    } while (GetTickCount64()<end);
+    ExitProcess(99);
+}
 static void detail_before(HWND main,DWORD pid,DWORD thread)
 {
     static BOOL initial=TRUE;
     if (!initial) return;
     initial=FALSE;
+    if (!strcmp(opening,"settled")) detail_settled(main,pid,thread);
     /* Vary arrival independently of guest behavior. Samples are diagnostic only. */
     if (!strcmp(opening,"delay")) Sleep(600);
     if (!strcmp(opening,"pre")) {

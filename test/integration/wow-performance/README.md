@@ -31,13 +31,50 @@ Use QPC differences from dialog_command to dialog_found, ok_found,
 dialog_visible and dialog_responsive. Discovery means first observation,
 not creation or completion of paint. Exit 98 indicates a control count mismatch.
 
+Use `--case sol --rounds 2 --opening settled` for a separate first-open
+measurement. After main_responsive, the probe observes the SOL window
+thread's cycle counter across three unchanged polling intervals, posts
+WM_NULL, then requires renewed execution and three more unchanged intervals
+before marking main_settled. Exit 99 means observation failed or timed out
+(10 s). Only the first command waits. Report response to main_settled and
+main_settled to command separately from command to visible. Keep post as
+the early-input comparison. This measures a pause in execution on the
+specific thread. Descheduling or unrelated waits can mimic idle. It cannot
+prove message retrieval, completed paint or a particular instruction.
+
+Pixel timing requires a paired release build and a fresh diagnostic output.
+From the repository root in CMD, using the detail observer built above:
+
+```cmd
+tools\build-fixtures.cmd x86 wow-pixel-cost
+set "cache=build\.ninja\msvc-x86-release"
+test\integration\setup\prepare-wow-diagnostic.cmd build\pixel-run assets\release "%cache%\worker" "%cache%\wow32" "%cache%\wow32\diagnostics\pixel-cost\WOW32.DLL" isolated
+node test/integration/wow-performance/verify.mjs --package-root build/pixel-run/WINNT --build-root build/wow-performance --case sol --rounds 2 --opening settled --tag cost --pixels
+```
+
+Use `post` with a new tag for the early-input case. The optional sixth
+preparation argument `isolated` stamps all diagnostic copies together
+under a new identity after verifying their inputs.
+The runner checks the preparation receipt and map, compares the staged
+DLL hash with its source and verifies its broker identity. This mode keeps
+the preparation identity. The shared stage rejects conflicting brokers,
+so run serially with no live broker of that identity. It records
+diagnostic.json and requires nonempty pixels.bin via WOW_PIXEL_FILE.
+The runner summarizes the binary records in pixel-cost.json after
+worker retirement. Each dcSamples entry encodes the DC, object type,
+whether WindowFromDC matched the SOL window, selected memory bitmap
+and DIB flag at DC transitions. Alias time is part of argument time.
+Stale counts test the prediction that the latest SetPixel result at
+the same DC and coordinates still holds. Other drawing is unobserved.
+No release manifest or acceptance timing is produced by this mode.
+
 Replay on a coherent staged package with SOL.EXE and WINMINE.EXE:
 
 ```cmd
 node test/integration/wow-performance/verify.mjs --package-root build/t485-s27/p21/runtime --build-root build/wow-performance --tag first
 ```
 
-The three-case replay requires an unlocked interactive desktop. Use --case sol, --case custom, or --case scores for a single private-desktop run. Add --visible to run the single case on the interactive desktop. The default observer is build/.ninja/fixtures-x64/console-startup-observer.exe, and --observer selects a compatible build. The runner uses the common runtime stage, manifest and cleanup functions. Each case owns a distinct worker with a fresh package identity. No shared installation or guest binary is modified.
+The three-case replay requires an unlocked interactive desktop. Use --case sol, --case custom, or --case scores for a single private-desktop run. Add --visible to run the single case on the interactive desktop. The default observer is build/.ninja/fixtures-x64/console-startup-observer.exe, and --observer selects a compatible build. The runner uses the common runtime stage, manifest and cleanup functions. Each release case owns a distinct worker with a fresh package identity. No shared installation or guest binary is modified.
 
 Flows are SOL Options (13 controls), WINMINE Custom (8 controls), WINMINE Best Scores (12 controls). Source selects real menu items and real dialogs. Preserve output manifest, trace, probe/observer results and frames. Inspect frames for complete controls, Custom OK text/values and SOL clipping; successful process exit does not replace paint acceptance. New Tag is required on retries. Output and compiled probe stay under BuildRoot, not test/.
 

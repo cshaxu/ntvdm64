@@ -3,20 +3,23 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, fixtureOptions, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { readPackageIdentity, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { pixelCosts } from './pixel-cost.mjs';
 
 const switches = new Set();
 const args = process.argv.slice(2).filter(arg => {
     const key = arg.toLowerCase();
-    if (!['--visible', '-visible', '--no-capture', '-nocapture'].includes(key)) return true;
+    if (!['--visible', '-visible', '--no-capture', '-nocapture', '--pixels'].includes(key)) return true;
     switches.add(key.replaceAll('-', ''));
     return false;
 });
 const { Case, Tag = Case ? 'first' : 'acceptance', Rounds = '1', PackageRoot, BuildRoot, Opening,
     Observer = path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe') } =
     fixtureOptions(['PackageRoot', 'BuildRoot'], ['Case', 'Tag', 'Rounds', 'Observer', 'Opening'], args);
-if (Opening) assert(Case === 'sol' && !switches.size && ['post','delay','sample','pre'].includes(Opening));
+const pixels = switches.delete('pixels');
+if (pixels) assert(['post','settled'].includes(Opening), 'Pixel diagnostics require post or settled');
+if (Opening) assert(Case === 'sol' && !switches.size && ['post','settled','delay','sample','pre'].includes(Opening));
 const cases = ['sol', 'custom', 'scores'];
 assert(!Case || cases.includes(Case), 'Select sol, custom, or scores');
 assert(/^[a-z0-9_-]+$/i.test(Tag), 'Expected a single safe tag');
@@ -26,6 +29,13 @@ assert.equal(buildOwnedPath(root).toLowerCase(), root.toLowerCase(), 'Performanc
 const observer = fs.realpathSync(Observer);
 const timeline = fs.realpathSync(path.join(root, 'timeline-probe.exe'));
 const packageRoot = fs.realpathSync(PackageRoot);
+if (pixels) {
+    buildOwnedPath(packageRoot);
+    assert.equal(fs.readFileSync(path.join(packageRoot, '../prepared.txt'), 'utf8').trim(),
+        'CMD diagnostic inputs prepared; not a published package.');
+    assert(!fs.existsSync(path.join(packageRoot, 'product-system32-manifest.json')), 'Expected diagnostic package');
+    assert(fs.statSync(path.join(packageRoot, 'system32/WOW32.DLL.map')).size > 0);
+}
 const visible = !Case || switches.has('visible');
 assert(visible || Number(Rounds) <= 12, 'Private timeline supports up to 12 rounds');
 const chosen = Case ? [Case] : cases;
@@ -45,8 +55,10 @@ for (const [index, item] of chosen.entries()) {
         assert.equal(checked.status, 0, 'Performance environment preflight failed');
         fs.mkdirSync(at('frames'));
         await withPhysicalRuntimeStage(packageRoot, observer, (stage, bin) => replay(item, at, stage, bin), {
-            freshPackageIdentity: true, retireOwnedUsers: true
+            freshPackageIdentity: !pixels, retireOwnedUsers: true
         });
+        if (pixels) writeJson(at('pixel-cost.json'),
+            pixelCosts(fs.readFileSync(at('pixels.bin')),fs.readFileSync(at('probe.txt'),'utf8')));
     } catch (failure) {
         error = failure;
         fs.writeFileSync(at('error.txt'), (error.stack ?? String(error)) + '\n');
@@ -60,7 +72,14 @@ for (const [index, item] of chosen.entries()) {
 
 async function replay(item, at, stage, bin) {
     fs.writeFileSync(at('runtime.txt'), stage + '\n');
-    saveRuntimeManifest(stage, at('manifest.json'));
+    if (pixels) {
+        const wow = path.join(bin, 'WOW32.DLL');
+        const identity = readPackageIdentity(wow);
+        assert(identity && identity === readPackageIdentity(path.join(bin, 'ntsrv.exe')), 'Diagnostic identity mismatch');
+        const sha256 = hashFile(wow);
+        assert.equal(sha256, hashFile(path.join(packageRoot, 'system32/WOW32.DLL')));
+        writeJson(at('diagnostic.json'), { packageRoot, identity, sha256, Opening });
+    } else saveRuntimeManifest(stage, at('manifest.json'));
     const env = Object.fromEntries(Object.entries(process.env).filter(([name]) =>
         !/^(?:PATH|TEMP|TMP|RESEARCH_.*_RVA|RESEARCH_VISIBLE|RESEARCH_NO_CAPTURE|MVDM_OBSERVER_PRIVATE_DESKTOP|MVDM_WOW_WINDOW_TRACE_PATH|MVDM_WOW_DIALOG_PROCEDURE_TRACE_PATH|MVDM_WOW_DIALOG_CREATE_TRACE_PATH|MVDM_WOW_CALLPROC_TRACE_PATH|MVDM_SOL_SAMPLE_PC)$/i.test(name)));
     Object.assign(env, {
@@ -69,7 +88,8 @@ async function replay(item, at, stage, bin) {
         MVDM_WOW_SOL_DIALOG_WAIT_MS: '30000', RESEARCH_GEOMETRY: '1', MVDM_SOL_PROFILE_CLOCK: '1',
         RESEARCH_CASE: item, RESEARCH_ROUNDS: Rounds, RESEARCH_FRAMES: at('frames'), RESEARCH_TRACE: at('trace.txt')
     });
-    delete env.RESEARCH_OPENING;
+    for (const key of Object.keys(env)) if (/^(RESEARCH_OPENING|WOW_PIXEL_FILE)$/i.test(key)) delete env[key];
+    if (pixels) env.WOW_PIXEL_FILE = at('pixels.bin');
     if (Opening) {
         env.RESEARCH_OPENING = Opening;
         if (Opening === 'sample' || Opening === 'pre') env.MVDM_SOL_SAMPLE_PC = '1';
@@ -77,6 +97,7 @@ async function replay(item, at, stage, bin) {
     if (switches.has('nocapture')) env.RESEARCH_NO_CAPTURE = '1';
     if (!visible) {
         await probe([stage, at('probe.txt')]);
+        if (pixels) assert(fs.statSync(at('pixels.bin')).size > 0, 'Empty pixel trace');
         return;
     }
     env.RESEARCH_VISIBLE = '1';
@@ -115,7 +136,11 @@ async function replay(item, at, stage, bin) {
         const receipt = await runOwned(timeline, command, { env, cwd: root, stdout: at('probe.stdout'), timeout: 180000 });
         fs.writeFileSync(at('probe-exit.txt'), String(receipt.exit) + '\n');
         assert.equal(receipt.exit, 0, 'Timeline probe failed');
-        if (Opening) assert.equal(fs.readFileSync(at('probe.txt'), 'utf8').split('OPENING children=13').length - 1,
-            Number(Rounds), 'Opening requires the detail build and complete SOL controls');
+        if (Opening) {
+            const log = fs.readFileSync(at('probe.txt'), 'utf8');
+            assert.equal(log.split('OPENING children=13').length - 1,
+                Number(Rounds), 'Opening requires the detail build and complete SOL controls');
+            assert.equal(log.split('TIMELINE phase=main_settled ').length - 1, Number(Opening === 'settled'));
+        }
     }
 }

@@ -2,7 +2,9 @@
 setlocal EnableExtensions DisableDelayedExpansion
 rem output, released images, optional paired worker/WOW builds and diagnostic image
 if "%~2"=="" exit /b 2
-if not "%~6"=="" exit /b 2
+if not "%~7"=="" exit /b 2
+if not "%~6"=="" if not "%~6"=="isolated" exit /b 2
+if "%~6"=="isolated" if "%~5"=="" exit /b 2
 if not "%~3"=="" if "%~4"=="" exit /b 2
 if "%~3"=="" if not "%~4"=="" exit /b 2
 if "%~4"=="" if not "%~5"=="" exit /b 2
@@ -70,8 +72,18 @@ if not defined diagnostic (
 copy /b /y "%diagnostic%" "%output%\WINNT\system32\%name%" >nul || goto fail
 copy /b /y "%diagnostic%.map" "%output%\WINNT\system32\%name%.map" >nul || goto fail
 rem Only stamp the owned diagnostic copy; preserve its raw build output.
+if "%~6"=="isolated" goto isolated
 "%identity%" "%uuid%" "%output%\WINNT\system32\%name%"
 if errorlevel 1 goto fail
+goto done
+:isolated
+rem Keep the real installed broker separate. No release manifest for a diagnostic build.
+set "uuid="
+for /f "delims=" %%I in ('"%identity%" --new') do set "uuid=%%I"
+if not defined uuid goto fail
+for /f "usebackq tokens=1" %%A in ("%output%\images.rows") do (
+ "%identity%" "%uuid%" "%output%\WINNT\system32\%%A" || goto fail
+)
 :done
 del /q "%output%\images.rows" "%output%\input.hash"
 >"%output%\prepared.txt" echo CMD diagnostic inputs prepared; not a published package.

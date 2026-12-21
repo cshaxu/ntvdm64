@@ -243,8 +243,8 @@ if "%TARGET%"=="wow-edit-contracts" set "SELECTED=1"
 if "%TARGET%"=="wow-edit-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-clipboard-probes" set "SELECTED=1"
 if "%TARGET%"=="wow-clipboard-probes" if not "%~1"=="x86" exit /b 2
-for %%I in (wow-callback-cost wow-callback-cost-unit) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (wow-callback-cost wow-callback-cost-unit) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+for %%I in (wow-callback-cost wow-callback-cost-unit wow-pixel-cost) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (wow-callback-cost wow-callback-cost-unit wow-pixel-cost) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 for %%I in (win16-shell-probes win16-ole-peer) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (win16-shell-probes win16-ole-peer) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="win16-print" set "SELECTED=1"
@@ -402,6 +402,7 @@ if "%TARGET%"=="wow-module-alias" goto wowcallback
 if "%TARGET%"=="wow-dispatch-exception" goto wowcallback
 if "%TARGET%"=="wow-bitmap" goto wowcallback
 if "%TARGET%"=="wow-callback-cost" goto wowcallback
+if "%TARGET%"=="wow-pixel-cost" goto wowcallback
 for %%I in (wow-callback-abort wow-attach-failure wow-missing-init wow-message-transaction wow-window-sizing wow-startup-failure wow-shell-exception wow-common-return) do if "%TARGET%"=="%%I" goto wowcallback
 for %%I in (crt-contracts crt-missing crt-duplicate) do if "%TARGET%"=="%%I" goto wowcallback
 if "%TARGET%"=="pic-bios-contracts" goto worker

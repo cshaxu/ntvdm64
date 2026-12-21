@@ -164,6 +164,7 @@ include(startup-failure.cmake)
 include(common-return.cmake)
 include(window-sizing.cmake)
 include(callback-cost.cmake)
+include(pixel-cost.cmake)
 
 include(dispatch-tests.cmake)
 include(module-alias-test.cmake)
