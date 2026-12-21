@@ -15,8 +15,8 @@ int main(void)
     mvdm_guest_location location = {0};
     unsigned checks = 0, i;
 
-    CHECK(!mvdm_guest_location_from_far_value(NULL, 0x89ab0123u));
-    CHECK(mvdm_guest_location_from_far_value(&location, 0x89ab0123u));
+    CHECK(!mvdm_guest_location_set_real_mode(NULL, 0x89abu, 0x0123u));
+    CHECK(mvdm_guest_location_set_real_mode(&location, 0x89abu, 0x0123u));
     CHECK(location.valid && location.segment == 0x89abu && location.offset == 0x0123u);
     CHECK(mvdm_guest_location_set_real_mode(&location, 0u, UINT16_MAX));
     CHECK(location.valid && location.segment == 0u && location.offset == UINT16_MAX);

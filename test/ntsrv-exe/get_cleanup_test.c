@@ -71,6 +71,7 @@ static DWORD service_wait_resolve(OPENNT_BASE_CONNECTION *c,DWORD gen,HANDLE rec
 #define OpenNtBaseServiceGet actual_service_get
 #define OpenNtBaseDispatchOperation test_dispatch
 #define CloseHandle tracked_close
+#include "dispatch.inc"
 #include "service.inc"
 #undef CloseHandle
 #undef OpenNtBaseDispatchOperation

@@ -6,9 +6,8 @@
 typedef struct {
     PCSR_THREAD thread;
     Reg *registry;
-    const OPENNT_BASE_RESOURCE_BINDING *resources;
+    OPENNT_BASE_RESOURCE_SCOPE *resources;
     const OPENNT_BASE_INTERACTIVE_SCOPE *interactive;
-    const void *message;
 } server_context;
 extern __declspec(thread) server_context request;
 PCSR_PROCESS server_process(HANDLE);

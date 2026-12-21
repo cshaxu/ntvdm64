@@ -2,28 +2,31 @@
 
 ## Current Work
 
-**Active: M0 T510 S17** - Cross-component consolidation audit.
+**Active: M0 T510 S17** - Cross-component consolidation.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S17 P1, Ordinary, main. |
-| Admission And Approval | Owner closed S16 and admitted parallel audit. Plan first. |
+| Identifier Mode | M0 T510 S17 P8, Ordinary, main. |
+| Admission And Approval | Owner approved P2-P8, parallel implementation and Large. |
 | Original Owner Request | Cross-component consolidation and further reduction. |
 | Candidate Proposal | [S17](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
 | Objective | Reduce total code. B+C1 stretch 5000. |
-| Non-goals | No P1 production edits, C2, guest or wire changes. |
+| Non-goals | No transfers for credit, C2, guest or wire changes. |
 | Reference Baseline | 278619899 and S12 e3da99b1f. |
 | Files And ABI Surface | A-F. Preserve ABI and dependency direction. |
 | Applicable Rules | Count all costs once. No credit for moves. |
-| Verification | [Plan](../etc/evidence/t510-s17.md). P1 docs only. |
+| Verification | [Plan](../etc/evidence/t510-s17.md). P7 deep audit, P8 Large. |
 | Expected Markers | Same behavior and failures. |
 | Asset Needs | Existing packages and fixtures. |
 | Reporting Requirements | Per component, project, B+C1 and mirrors. |
 | Stop Conditions | No project growth. Keep 275 GiB free. |
 | Exit Criteria | After implementation, both CPUs, layered Large, dual release and sync. |
 | Similar-Issue Sweep | All five proposal areas. |
+
+P2-P8 delivered in t510s17c. Large 47/47 and dual hashes passed.
+B+C1 13052, src -275 vs S16. Stretch target missed by 8052.
 
 ## S16 Closure Record
 

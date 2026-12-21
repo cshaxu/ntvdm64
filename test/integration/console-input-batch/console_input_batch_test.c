@@ -298,7 +298,7 @@ int main(void)
         returned_count==2 && returned_receipts[0]==1000 && returned_receipts[1]==1001);
     /* A shortened original return contains the newest selected entries,
      * still ordered oldest-first in the emitted subset. */
-    CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,1002));
+    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){1002},1));
     mvdm_keyboard_history_select_begin(&nt_keyboard_history);
     mvdm_keyboard_history_select(&nt_keyboard_history,1);mvdm_keyboard_history_select(&nt_keyboard_history,2);
     mvdm_keyboard_history_select(&nt_keyboard_history,3);
@@ -306,9 +306,9 @@ int main(void)
         returned_receipts[0]==1001 && returned_receipts[1]==1002);
     memset(&nt_keyboard_history,0,sizeof(nt_keyboard_history));returned_tagged=TRUE;
     CHECK(WriteConsoleInputVDMW(input,out,2,&got) && got==2 && !returned_tagged);
-    CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,3001));
-    CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,0));
-    CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,3003));
+    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){3001},1));
+    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){0},1));
+    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){3003},1));
     reset(1);queue[0].EventType=MOUSE_EVENT;use_receipts=FALSE;
     CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT));
     CHECK(got==1 && sent_live_count==2 && sent_live[0]==3001 && sent_live[1]==3003);

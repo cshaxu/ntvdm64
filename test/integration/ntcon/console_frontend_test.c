@@ -67,6 +67,17 @@ static DWORD tagged_key(void *context,BOOL peek,BOOL returnable,INPUT_RECORD *re
     receipts[0]=UINT64_C(0x123456789abcdef0);
     *count=1;return ERROR_SUCCESS;
 }
+static DWORD returned_keys(void *context,const INPUT_RECORD *records,const uint64_t *receipts,DWORD count)
+{
+    ++*(DWORD *)context;
+    if(count!=2 || receipts[0]!=UINT64_C(0x123456789abcdef0) || receipts[1] ||
+       records[0].EventType!=KEY_EVENT || records[0].Event.KeyEvent.wVirtualKeyCode!='K' ||
+       records[1].EventType!=KEY_EVENT)return ERROR_INVALID_DATA;
+    const KEY_EVENT_RECORD *k=&records[1].Event.KeyEvent;
+    return k->bKeyDown==TRUE && k->wRepeatCount==65535 && k->wVirtualKeyCode==65535 &&
+        k->wVirtualScanCode==65535 && k->uChar.UnicodeChar==65535 && k->dwControlKeyState==MAXDWORD
+        ? ERROR_SUCCESS : ERROR_INVALID_DATA;
+}
 static void operation(frontend_console *owner,uint32_t op)
 {
     ZeroMemory(&request,sizeof(request));
@@ -298,6 +309,23 @@ int main(void)
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
         CHECK(wire.receipt_low==0x9abcdef0u && wire.receipt_high==0x12345678u);
+        DWORD calls=0;
+        owner.prepend_input=returned_keys;owner.io_context=&calls;
+        console_io_input batch[]={wire,{KEY_EVENT,0,MAXDWORD,65535,65535,65535,65535,1}};
+        uint32_t *fields[]={&batch[1].repeat,&batch[1].virtual_key,&batch[1].scan,
+            &batch[1].character,&batch[1].key_down};
+        for(size_t j=0;j<=ARRAYSIZE(fields);++j){
+            operation(&owner,CONSOLE_IO_PREPEND_KEYS);
+            request.state.count=2;request.bytes=sizeof(batch);
+            if(j<ARRAYSIZE(fields))++*fields[j];
+            memcpy(request.data,batch,sizeof(batch));
+            CHECK(!frontend_console_dispatch(&owner,&request,&reply));
+            if(j<ARRAYSIZE(fields)){
+                CHECK(!calls && !reply.result && reply.error==ERROR_INVALID_DATA && !reply.state.count);
+                --*fields[j];
+            }else CHECK(calls==1 && reply.result && reply.state.count==2);
+        }
+        owner.prepend_input=NULL;
         owner.read_input=NULL;owner.io_context=NULL;
         CHECK(FlushConsoleInputBuffer(owner.input));
         CHECK(WriteConsoleInputW(owner.input,&key,1,&count) && count==1);

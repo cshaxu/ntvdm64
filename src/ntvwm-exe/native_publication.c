@@ -1,4 +1,4 @@
-#include "compat/include/native_console_publication.h"
+#include "ntvwm-exe/native_console_publication.h"
 #include "compat/include/native_console_diagnostics.h"
 #include <stdio.h>
 void ntvwm_trace_error(const char *stage,DWORD op,DWORD error)
@@ -21,9 +21,7 @@ DWORD ntvwm_presentation_exchange(ntvwm_presentation *c,console_io_request *q,co
 DWORD ntvwm_presentation_text(ntvwm_presentation *c,const console_video_description *d,const void *data,SIZE_T n)
 {
     if(!c || !d || d->kind!=CONSOLE_VIDEO_TEXT_FRAME || n!=d->bytes)return ERROR_INVALID_PARAMETER;
-    EnterCriticalSection(&c->lock);
-    DWORD e=ntcon_worker_video(&c->channel,d,data);
-    LeaveCriticalSection(&c->lock);return e;
+    return ntcon_worker_video(&c->channel,d,data);
 }
 static DWORD send_state(ntvwm_presentation *c,DWORD op,console_io_state state,const void *data,DWORD bytes)
 {

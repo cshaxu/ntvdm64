@@ -84,7 +84,7 @@ family_unit("obj/tests/frontend_session_arguments.obj" "${NTVDM_REPO}/test/ntcon
 family_image("frontend-session-arguments-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_session_arguments.obj" "obj/frontend/session_arguments.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/frontend_window_library.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_library_test.c" "${native_flags} /std:c11 /we4013 /I \"${NTVDM_REPO}/src/ntcon-exe\" /I \"${CMAKE_BINARY_DIR}/frontend-font\" /O2" "obj/basesrv/service.h")
-family_unit("obj/compat/native_console_text_frame.obj" "${NTVDM_REPO}/src/compat/private/native_text.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
+family_unit("obj/compat/native_console_text_frame.obj" "${NTVDM_REPO}/src/ntvwm-exe/native_text.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_image("frontend-window-library-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_window_library.obj" "frontend-window.lib" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "obj/compat/native_console_text_frame.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/frontend_window_controller.obj" "${NTVDM_REPO}/test/integration/ntcon/frontend_window_controller_test.c" "${native_flags} /std:c11 /we4013 /I \"${NTVDM_REPO}/src/ntcon-exe\" /I \"${CMAKE_BINARY_DIR}/frontend-font\" /O2" "obj/basesrv/service.h")
@@ -123,7 +123,7 @@ add_custom_target(product ALL DEPENDS "${CMAKE_BINARY_DIR}/ntcon.exe")
 # VT fidelity uses the same current frontend objects as the product.
 set(vt_objects)
 foreach(source IN ITEMS test/integration/native-console/native_vt_fidelity_test.c
-    src/ntvwm-exe/console_state.c src/compat/private/native_publication.c
+    src/ntvwm-exe/console_state.c src/ntvwm-exe/native_publication.c
     src/common/native_process.c src/lib-win32/process-launch/attributes.c
     src/lib-win32/process-launch/process.c)
   get_filename_component(stem "${source}" NAME_WE)

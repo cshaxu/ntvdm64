@@ -3,6 +3,7 @@
 #include "console_frontend.h"
 #include "frontend-base/channel.h"
 #include "compat/include/console_grid.h"
+#include "compat/include/console_services.h"
 #include <limits.h>
 #include <stddef.h>
 #include <string.h>
@@ -10,6 +11,7 @@ static BOOL encode_input(const INPUT_RECORD *record,console_io_input *wire)
 {
     ZeroMemory(wire,sizeof(*wire));wire->type=record->EventType;
     switch (record->EventType) {
+    case KEY_EVENT:*wire=console_encode_key(&record->Event.KeyEvent);break;
     case CONSOLE_INPUT_FRAME_MOUSE: {
         console_frame_mouse_input mouse;
         memcpy(&mouse,&record->Event,sizeof(mouse));
@@ -19,13 +21,6 @@ static BOOL encode_input(const INPUT_RECORD *record,console_io_input *wire)
         wire->menu=mouse.width;wire->focus=mouse.height;
         break;
     }
-    case KEY_EVENT:
-        wire->key_down=record->Event.KeyEvent.bKeyDown!=FALSE;
-        wire->repeat=record->Event.KeyEvent.wRepeatCount;
-        wire->virtual_key=record->Event.KeyEvent.wVirtualKeyCode;
-        wire->scan=record->Event.KeyEvent.wVirtualScanCode;
-        wire->character=record->Event.KeyEvent.uChar.UnicodeChar;
-        wire->control=record->Event.KeyEvent.dwControlKeyState;break;
     case MOUSE_EVENT:
         wire->x=record->Event.MouseEvent.dwMousePosition.X;
         wire->y=record->Event.MouseEvent.dwMousePosition.Y;
@@ -422,17 +417,10 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
         for (i=0;i<s->count;i++) {
             console_io_input wire;
             memcpy(&wire,console_io_request_payload(request)+i*sizeof(wire),sizeof(wire));
-            if (wire.type!=KEY_EVENT || wire.key_down>1 || wire.repeat>UINT16_MAX ||
-                wire.virtual_key>UINT16_MAX || wire.scan>UINT16_MAX || wire.character>UINT16_MAX) {
+            if (wire.type!=KEY_EVENT || !console_decode_key(&wire,&records[i].Event.KeyEvent)) {
                 SetLastError(ERROR_INVALID_DATA);break;
             }
             records[i].EventType=KEY_EVENT;
-            records[i].Event.KeyEvent.bKeyDown=wire.key_down;
-            records[i].Event.KeyEvent.wRepeatCount=(WORD)wire.repeat;
-            records[i].Event.KeyEvent.wVirtualKeyCode=(WORD)wire.virtual_key;
-            records[i].Event.KeyEvent.wVirtualScanCode=(WORD)wire.scan;
-            records[i].Event.KeyEvent.uChar.UnicodeChar=(WCHAR)wire.character;
-            records[i].Event.KeyEvent.dwControlKeyState=wire.control;
             receipts[i]=(uint64_t)wire.receipt_low|((uint64_t)wire.receipt_high<<32);
         }
         /* Validate the whole original return batch before front insertion.

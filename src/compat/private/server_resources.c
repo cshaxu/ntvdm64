@@ -2,9 +2,8 @@
 __declspec(thread) server_context request;
 #define BIND(t,name,field) t OpenNtBaseBind##name(t value){t old=request.field;request.field=value;return old;}
 BIND(PCSR_THREAD,ServerRequestThread,thread)
-BIND(const void *,ServerRequestMessage,message)
 BIND(Reg *,ProcessRegistry,registry)
-BIND(const OPENNT_BASE_RESOURCE_BINDING *,Resources,resources)
+BIND(OPENNT_BASE_RESOURCE_SCOPE *,Resources,resources)
 BIND(const OPENNT_BASE_INTERACTIVE_SCOPE *,InteractiveScope,interactive)
 PCSR_THREAD OpenNtBaseServerRequestThread(void){return request.thread;}
 BOOL OpenNtBaseInitializeInteractiveScope(OPENNT_BASE_INTERACTIVE_SCOPE *s)
@@ -18,10 +17,9 @@ static BOOL retain(HANDLE h,HANDLE *out)
 {
     return DuplicateHandle(GetCurrentProcess(),h,GetCurrentProcess(),out,0,FALSE,DUPLICATE_SAME_ACCESS);
 }
-const OPENNT_BASE_PROCESS_PROVIDER BaseProcessProvider={retain};
-BOOL OpenNtBaseInitializeProcessRegistry(Reg *r,const OPENNT_BASE_PROCESS_PROVIDER *p)
+BOOL OpenNtBaseInitializeProcessRegistry(Reg *r)
 {
-    r->provider=p;r->next=0;InitializeListHead(&r->list);
+    r->next=0;InitializeListHead(&r->list);
     return InitializeCriticalSectionEx(&r->lock,0,0);
 }
 BOOL OpenNtBaseProcessRegistryIsEmpty(Reg *r)
@@ -49,7 +47,7 @@ BOOL OpenNtBaseRegisterProcess(Reg *r,PCSR_PROCESS p,HANDLE h)
     EnterCriticalSection(&r->lock);
     if(lookup(r,pid))SetLastError(ERROR_ALREADY_EXISTS);
     else if(r->next==MAXDWORD)SetLastError(ERROR_ARITHMETIC_OVERFLOW);
-    else if(r->provider->retain(h,&p->ProcessHandle)){
+    else if(retain(h,&p->ProcessHandle)){
         p->ClientId.UniqueProcess=ULongToHandle(pid);p->SequenceNumber=++r->next;
         InsertTailList(&r->list,&p->link);ok=TRUE;
     }
@@ -71,7 +69,7 @@ BOOL OpenNtBaseRetainRegisteredProcess(Reg *r,DWORD pid,DWORD generation,HANDLE 
     if(!p)SetLastError(ERROR_NOT_FOUND);
     else if(generation!=p->SequenceNumber)SetLastError(ERROR_ACCESS_DENIED);
     else if(WaitForSingleObject(p->ProcessHandle,0)!=WAIT_TIMEOUT)SetLastError(ERROR_PROCESS_ABORTED);
-    else ok=r->provider->retain(p->ProcessHandle,out);
+    else ok=retain(p->ProcessHandle,out);
     LeaveCriticalSection(&r->lock);return ok;
 }
 typedef struct {LIST_ENTRY link;DWORD role,id;HANDLE object;} receipt;
@@ -130,9 +128,9 @@ void broker_vdm_receipts_drain(table *t)
         CloseHandle(e->object);free(e);
     }
 }
-void OpenNtBaseInitializeResourceScope(OPENNT_BASE_RESOURCE_SCOPE *s,HANDLE owner,table *t,DWORD g,DWORD role,DWORD *next)
+void OpenNtBaseInitializeResourceScope(OPENNT_BASE_RESOURCE_SCOPE *s,table *t,DWORD g,DWORD role,DWORD *next)
 {
-    *s=(OPENNT_BASE_RESOURCE_SCOPE){.binding={s},.owner=owner,.streams=t,.generation=g,.role=role,.next=next};
+    *s=(OPENNT_BASE_RESOURCE_SCOPE){.streams=t,.generation=g,.role=role,.next=next};
 }
 NTSTATUS OpenNtBaseDeliverScopedWait(OPENNT_BASE_RESOURCE_SCOPE *s,HANDLE h,uint32_t *out)
 {
@@ -141,7 +139,7 @@ NTSTATUS OpenNtBaseDeliverScopedWait(OPENNT_BASE_RESOURCE_SCOPE *s,HANDLE h,uint
 }
 NTSTATUS server_redirect(PVDMINFO v,BOOL resident)
 {
-    OPENNT_BASE_RESOURCE_SCOPE *s=request.resources->scope;
+    OPENNT_BASE_RESOURCE_SCOPE *s=request.resources;
     OPENNT_BASE_RECEIPT_ROUTE target=resident?s->resident:s->reservation;
     HANDLE old[]={v->StdIn,v->StdOut,v->StdErr},sent[3]={0};
     if(!(old[0] || old[1] || old[2]))return STATUS_SUCCESS;

@@ -98,23 +98,29 @@ DWORD worker_base_publication_signal(Publisher *p)
     if(p->active && !p->failure && p->capture && !p->dirty){p->dirty=TRUE;signal_change(p);}
     DWORD error=p->failure;LeaveCriticalSection(&p->lock);return error;
 }
-DWORD worker_base_publication_offer(Publisher *p,const void *data,SIZE_T n,BOOL *deferred)
+DWORD worker_base_publication_submit(Publisher *p,void *data,SIZE_T n,BOOL owned)
 {
-    if(!p || !data || !n || !deferred)return ERROR_INVALID_PARAMETER;
-    EnterCriticalSection(&p->lock);DWORD error=p->failure;
-    *deferred=FALSE;
-    if(!error && p->active){
-        void *copy=HeapAlloc(GetProcessHeap(),0,n);
-        if(!copy)error=ERROR_OUTOFMEMORY;
-        else{
-            if(p->pending)HeapFree(GetProcessHeap(),0,p->pending);
-            p->pending=memcpy(copy,data,n);p->bytes=n;*deferred=TRUE;signal_change(p);
+    DWORD error=ERROR_INVALID_PARAMETER;
+    void *packet=owned?data:NULL;
+    if(p && data && n){
+        EnterCriticalSection(&p->lock);
+        error=p->failure;
+        BOOL queue=p->active;
+        if(!error && queue){
+            if(!owned){
+                packet=HeapAlloc(GetProcessHeap(),0,n);
+                if(packet)memcpy(packet,data,n);
+                else error=ERROR_OUTOFMEMORY;
+            }
+            if(packet){
+                void *old=p->pending;
+                p->pending=packet;p->bytes=n;packet=old;
+                signal_change(p);
+            }
         }
+        LeaveCriticalSection(&p->lock);
+        if(!error && !queue)error=p->send(p->ctx,data,n);
     }
-    LeaveCriticalSection(&p->lock);return error;
-}
-DWORD worker_base_publication_commit(Publisher *p,const void *data,SIZE_T n)
-{
-    if(!p || !data || !n)return ERROR_INVALID_PARAMETER;
-    return p->failure?p->failure:p->send(p->ctx,data,n);
+    if(packet)HeapFree(GetProcessHeap(),0,packet);
+    return error;
 }

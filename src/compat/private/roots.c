@@ -10,11 +10,21 @@ DWORD common_guest_environment_root(PCSTR src,DWORD bytes,PCSTR root,PSTR *out,D
     size_t n,used=0,i=0;
     if (!out || !size) return ERROR_INVALID_PARAMETER;
     *out=NULL; *size=0;
-    if (!src || !root || !*root || !bytes || src[bytes-1]) return ERROR_INVALID_PARAMETER;
+    if (!src || !bytes || src[bytes-1]) return ERROR_INVALID_PARAMETER;
+    char absolute[MAX_PATH],short_root[MAX_PATH];
+    if(!root){
+        DWORD err=compat_system_root_a(absolute,sizeof(absolute));
+        if(err)return err;
+        DWORD len=GetShortPathNameA(absolute,short_root,sizeof(short_root));
+        if(!len)return GetLastError();
+        if(len>=sizeof(short_root))return ERROR_FILENAME_EXCED_RANGE;
+        root=short_root;
+    }
+    if(!*root)return ERROR_INVALID_PARAMETER;
     n=strlen(root);
     if(n==3 && root[1]==':' && root[2]=='\\') --n;
-    if((size_t)bytes+n+sizeof(tag)+1>MAXDWORD) return ERROR_BUFFER_OVERFLOW;
-    char *p=HeapAlloc(GetProcessHeap(),0,(size_t)bytes+n+sizeof(tag)+1);
+    if(n>MAXDWORD-sizeof(tag)-2 || bytes>MAXDWORD-n-sizeof(tag)-2) return ERROR_BUFFER_OVERFLOW;
+    char *p=HeapAlloc(GetProcessHeap(),0,(size_t)bytes+n+sizeof(tag)+2);
     if(!p)return ERROR_NOT_ENOUGH_MEMORY;
     while(i<bytes && src[i]) {
         size_t entry=strlen(src+i)+1;
@@ -26,6 +36,8 @@ DWORD common_guest_environment_root(PCSTR src,DWORD bytes,PCSTR root,PSTR *out,D
     }
     memcpy(p+used,tag,sizeof(tag)-1);used+=sizeof(tag)-1;
     memcpy(p+used,root,n);used+=n;p[used++]=0;p[used++]=0;
+    /* ANSI_STRING.MaximumLength must also fit the spare terminator. */
+    if(used>=MAXWORD){HeapFree(GetProcessHeap(),0,p);return ERROR_BUFFER_OVERFLOW;}
     *out=p;*size=(DWORD)used;return 0;
 }
 

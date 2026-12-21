@@ -1,6 +1,17 @@
 #pragma once
 #include <windows.h>
 #include "console_io.h"
+static inline console_io_input console_encode_key(const KEY_EVENT_RECORD *k)
+{
+    return (console_io_input){KEY_EVENT,0,k->dwControlKeyState,k->wRepeatCount,k->wVirtualKeyCode,
+        k->wVirtualScanCode,k->uChar.UnicodeChar,!!k->bKeyDown};
+}
+static inline BOOL console_decode_key(const console_io_input *w,KEY_EVENT_RECORD *k)
+{
+    if(w->key_down>1 || w->repeat>65535 || w->virtual_key>65535 || w->scan>65535 || w->character>65535)return FALSE;
+    *k=(KEY_EVENT_RECORD){w->key_down,(WORD)w->repeat,(WORD)w->virtual_key,(WORD)w->scan,{(WORD)w->character},w->control};
+    return TRUE;
+}
 typedef struct {
     HANDLE pipe,peer,event,failure_event,cancel;
     DWORD generation,sequence,failure,video_serial;

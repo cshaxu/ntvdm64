@@ -1,7 +1,7 @@
 #include "ntvwm-exe/presentation.h"
 #include "ntvwm-exe/console_state.h"
 #include "compat/include/console_video_buffer.h"
-#include "compat/include/console_services.h"
+#include "ntvwm-exe/native_console_publication.h"
 #include <stdio.h>
 #include <stddef.h>
 #include <string.h>
@@ -77,7 +77,7 @@ static DWORD WINAPI peer(void *context)
         if(state->mode==0) {
             /* This case calls the generic barrier explicitly below; the
              * sequence-specific final barrier belongs to presentation_end. */
-            static const DWORD expected[]={CONSOLE_IO_BARRIER,CONSOLE_IO_VIDEO_BEGIN,
+            static const DWORD expected[]={CONSOLE_IO_READ_INPUT,CONSOLE_IO_VIDEO_BEGIN,
                 CONSOLE_IO_VIDEO_DATA,CONSOLE_IO_BARRIER};
             if(sequence>ARRAYSIZE(expected) || request.operation!=expected[sequence-1])
                 return ERROR_INVALID_FUNCTION;
@@ -86,7 +86,7 @@ static DWORD WINAPI peer(void *context)
         /* The sender must never acquire the frontend implicitly. */
         if(request.operation==38)return ERROR_INVALID_FUNCTION; /* Retired activation. */
         if(state->mode==0 || (state->mode==6 && sequence<=5)) {
-            if(sequence==1)error=ERROR_NOT_READY;
+            if(sequence==1 && request.operation==CONSOLE_IO_READ_INPUT)error=ERROR_NOT_READY;
             else if(request.operation==CONSOLE_IO_VIDEO_BEGIN) {
                 console_video_description description;
                 if(request.bytes!=sizeof(description))return ERROR_INVALID_DATA;
@@ -291,12 +291,17 @@ static void run_case(unsigned mode)
         &process,SYNCHRONIZE,FALSE,0));
     CHECK(ntvwm_presentation_open(client,process,stop,17,&endpoint)==0);
     if(!endpoint)goto done;
-    if(mode==17 || mode==18) {
-        request.operation=mode==17 ? CONSOLE_IO_KEYBOARD_LAYOUT : CONSOLE_IO_BARRIER;
-        error=ntvwm_presentation_call(endpoint,&request,&reply);
-        CHECK(error==(mode==17 ? ERROR_SUCCESS : ERROR_INVALID_DATA));
+    DWORD rejected_count=0;
+    if(mode==17) {
+        request.operation=CONSOLE_IO_KEYBOARD_LAYOUT;
+        error=ntvwm_presentation_exchange(endpoint,&request,&reply);
+        CHECK(!error);
         if(!error)CHECK(reply.bytes==KL_NAMELENGTH && !memcmp(reply.data,"00000409",KL_NAMELENGTH));
-        if(mode==18)CHECK(ntvwm_presentation_call(endpoint,&request,&reply)==ERROR_INVALID_DATA);
+        goto done;
+    }
+    if(mode==18) {
+        CHECK(ntvwm_presentation_input(endpoint,process,&rejected_count)==ERROR_INVALID_DATA && !rejected_count);
+        CHECK(ntvwm_presentation_input(endpoint,process,&rejected_count)==ERROR_INVALID_DATA && !rejected_count);
         goto done;
     }
     if(mode==7 || mode==8 || mode==19) {
@@ -349,7 +354,7 @@ static void run_case(unsigned mode)
         if(buffer!=INVALID_HANDLE_VALUE) {
             CHECK(GetConsoleScreenBufferInfo(buffer,&before));
             CHECK(WriteConsoleOutputCharacterW(buffer,L"Z",1,origin,&count) && count==1);
-            error=mode>=11 ? ntvwm_presentation_begin(endpoint,buffer) : ntvwm_presentation_seed(endpoint,buffer);
+            error=ntvwm_presentation_begin(endpoint,buffer);
             CHECK(error==(DWORD)(mode==10 ? ERROR_RETRY : mode==12 || mode==14 || mode==15 ? ERROR_INVALID_DATA : ERROR_SUCCESS));
             CHECK(GetConsoleScreenBufferInfo(buffer,&after));
             CHECK(ReadConsoleOutputCharacterW(buffer,&cell,1,origin,&count) && count==1);
@@ -377,7 +382,7 @@ static void run_case(unsigned mode)
                 CHECK(WriteConsoleOutputCharacterW(buffer,L"P",1,origin,&count) && count==1);
                 CHECK(WriteConsoleOutputCharacterW(buffer,L"T",1,tail,&count) && count==1);
                 for(repeat=0;repeat<2;++repeat) {
-                    CHECK(ntvwm_presentation_seed(endpoint,buffer)==0);
+                    CHECK(ntvwm_presentation_begin(endpoint,buffer)==0);
                     CHECK(GetConsoleScreenBufferInfo(buffer,&after));
                     CHECK(after.dwSize.X==20 && after.dwSize.Y==8 &&
                         after.srWindow.Top==0 && after.srWindow.Bottom==7 &&
@@ -396,7 +401,7 @@ static void run_case(unsigned mode)
                 history.dwSize.Y=40;history.srWindow.Top=0;history.srWindow.Bottom=7;
                 CHECK(ntvwm_screen_apply(buffer,&history,&cursor)==0);
                 InterlockedExchange(&state.page_shift,2);
-                CHECK(ntvwm_presentation_seed(endpoint,buffer)==0);
+                CHECK(ntvwm_presentation_begin(endpoint,buffer)==0);
                 CHECK(GetConsoleScreenBufferInfo(buffer,&after));
                 CHECK(after.dwSize.Y==8 && after.srWindow.Top==0 &&
                     after.dwCursorPosition.Y==2);
@@ -498,9 +503,10 @@ static void run_case(unsigned mode)
         }
         goto done;
     }
-    request.operation=CONSOLE_IO_BARRIER;
-    error=ntvwm_presentation_call(endpoint,&request,&reply);
-    fprintf(log_file,"case=%u first_error=%lu reply_error=%lu\n",mode,(unsigned long)error,(unsigned long)reply.error);
+    /* Invalid and inactive replies must not write input or allow a replay. */
+    error=ntvwm_presentation_input(endpoint,process,&rejected_count);
+    CHECK(!rejected_count);
+    fprintf(log_file,"case=%u first_error=%lu\n",mode,(unsigned long)error);
     if(mode==0 || mode==6) {
         console_video_description description={0};console_text_style *style;
         BYTE *payload;
@@ -513,7 +519,8 @@ static void run_case(unsigned mode)
         memset(style->fonts,0x5a,sizeof(style->fonts));
         memset(payload+sizeof(*style),'A',4000);
         CHECK(ntvwm_presentation_text(endpoint,&description,payload,description.bytes)==0);
-        CHECK(ntvwm_presentation_call(endpoint,&request,&reply)==0);
+        request.operation=CONSOLE_IO_BARRIER;
+        CHECK(ntvwm_presentation_exchange(endpoint,&request,&reply)==0);
         if(mode==6) {
             unsigned calls=state.calls;
             /* Sampling decides whether to generate an update. Explicit
@@ -618,7 +625,7 @@ static void run_case(unsigned mode)
     } else {
         CHECK(error==(DWORD)(mode==4 ? ERROR_PIPE_NOT_CONNECTED : mode==5 ? ERROR_OPERATION_ABORTED : ERROR_INVALID_DATA));
         /* Framing/cancellation failure cannot reuse a desynchronized stream. */
-        CHECK(ntvwm_presentation_call(endpoint,&request,&reply)==error);
+        CHECK(ntvwm_presentation_input(endpoint,process,&rejected_count)==error && !rejected_count);
     }
 done:
     ntvwm_presentation_close(endpoint);
@@ -653,7 +660,7 @@ done:
     } else if(mode>=17 && mode!=20 && mode!=21)CHECK(state.calls==1);
     else if(mode==21)CHECK(state.calls>=6u);
     else CHECK(mode==11 || mode>=13 ? state.calls>=6u :
-        state.calls==(mode==5 ? 0u : mode==12 ? 4u : mode==10 ? 6u : mode==9 ? 24u : 1u));
+        state.calls==(mode==5 ? 0u : mode==12 ? 4u : mode==10 ? 6u : mode==9 ? 27u : 1u));
     if((mode>=9 && mode<=16) || mode==20 || mode==21)CHECK(state.snapshot_begins==state.snapshot_ends &&
         state.snapshot_begins==(mode==9 ? 3u : mode==20 ? 2u : 1u));
     /* Peer rejects the retired activation opcode before dispatch above;

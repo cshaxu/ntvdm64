@@ -3,7 +3,6 @@
  * bodies, state authority and lock/resource contracts are preserved. */
 #include <service_internal.h>
 
-static void service_resources_release(OPENNT_BASE_RESOURCE_SCOPE *scope);
 static DWORD service_wait_resolve(OPENNT_BASE_CONNECTION *connection,DWORD generation,
     HANDLE receipt,DWORD role,HANDLE *event);
 DWORD service_allocate_console(OPENNT_BASE_SERVICE *service,HANDLE *console);
@@ -43,6 +42,28 @@ void service_preserve_parent_results(OPENNT_BASE_SERVICE *service,
     }
 }
 
+/* Each dispatch borrows the authenticated connection for this call only.
+ * Restore outer bindings before returning to a nested service caller. */
+static NTSTATUS service_dispatch(OPENNT_BASE_CONNECTION *connection,BASE_API_MSG *message,
+    uint32_t operation,ULONG length,OPENNT_BASE_RESOURCE_SCOPE *resources)
+{
+    CSR_THREAD thread={0};
+    thread.Process=&connection->process;
+    thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;
+    PCSR_THREAD previous_thread=OpenNtBaseBindServerRequestThread(&thread);
+    OPENNT_BASE_PROCESS_REGISTRY *previous_registry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
+    const OPENNT_BASE_INTERACTIVE_SCOPE *interactive=NULL;
+    if (operation==BROKER_VDM_CHECK)
+        interactive=OpenNtBaseBindInteractiveScope(&connection->service->interactive);
+    OPENNT_BASE_RESOURCE_SCOPE *previous=OpenNtBaseBindResources(resources);
+    NTSTATUS status=OpenNtBaseDispatchOperation((PCSR_API_MSG)message,operation,length);
+    OpenNtBaseBindResources(previous);
+    if (operation==BROKER_VDM_CHECK) OpenNtBaseBindInteractiveScope(interactive);
+    OpenNtBaseBindProcessRegistry(previous_registry);
+    OpenNtBaseBindServerRequestThread(previous_thread);
+    return status;
+}
+
 /* Check, Update, Get and rundown hold the service lock through unbind.
  * It pins the original routes and their receipt tables across dispatch. */
 void service_resources_init(OPENNT_BASE_RESOURCE_SCOPE *scope,
@@ -50,7 +71,7 @@ void service_resources_init(OPENNT_BASE_RESOURCE_SCOPE *scope,
 {
     OPENNT_BASE_SERVICE *service=connection->service;
     LIST_ENTRY *entry;
-    OpenNtBaseInitializeResourceScope(scope,connection->process.ProcessHandle,
+    OpenNtBaseInitializeResourceScope(scope,
         &connection->streams,connection->process.SequenceNumber,role,&service->next_wait_receipt);
     scope->reservation=OpenNtBaseReservationBorrowStreams(service->reservations,connection->reservation);
     if (!select_resident) return;
@@ -63,10 +84,6 @@ void service_resources_init(OPENNT_BASE_RESOURCE_SCOPE *scope,
     }
 }
 
-static void service_resources_release(OPENNT_BASE_RESOURCE_SCOPE *scope)
-{
-    if (scope && scope->worker) CloseHandle(scope->worker);
-}
 
 static DWORD service_wait_resolve(OPENNT_BASE_CONNECTION *connection,DWORD generation,
     HANDLE receipt,DWORD role,HANDLE *event)
@@ -89,11 +106,7 @@ void service_abandon_launch(OPENNT_BASE_CONNECTION *connection)
         OpenNtBaseReservationCollectAbandoned(connection->service->reservations,connection->reservation);
     if (connection->pending_creation && !claimed) {
         BASE_API_MSG message={0};
-        CSR_THREAD thread={0};
-        PCSR_THREAD previous_thread;
-        OPENNT_BASE_PROCESS_REGISTRY *previous_registry;
         OPENNT_BASE_RESOURCE_SCOPE resources;
-        const OPENNT_BASE_RESOURCE_BINDING *previous;
         message.u.UpdateVDMEntry.ConsoleHandle=connection->wow ? (HANDLE)-1 :
             (connection->task ? NULL : connection->console);
         message.u.UpdateVDMEntry.iTask=connection->task;
@@ -102,17 +115,8 @@ void service_abandon_launch(OPENNT_BASE_CONNECTION *connection)
         message.u.UpdateVDMEntry.VDMCreationState=connection->registered_worker ?
             VDM_FULLY_CREATED : VDM_PARTIALLY_CREATED;
         service_resources_init(&resources,connection,BROKER_VDM_PARENT_WAIT,FALSE);
-        thread.Process=&connection->process;
-        thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;
-        previous_thread=OpenNtBaseBindServerRequestThread(&thread);
-        previous_registry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
-        previous=OpenNtBaseBindResources(&resources.binding);
-        OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BROKER_VDM_UPDATE,sizeof(message.u.UpdateVDMEntry));
-        OpenNtBaseBindResources(previous);
-        OpenNtBaseBindProcessRegistry(previous_registry);
-        OpenNtBaseBindServerRequestThread(previous_thread);
-        service_resources_release(&resources);
-}
+        service_dispatch(connection,&message,BROKER_VDM_UPDATE,sizeof(message.u.UpdateVDMEntry),&resources);
+    }
     if (connection->reservation && !claimed) {
         OpenNtBaseReservationRelease(connection->service->reservations,connection->reservation,
             (DWORD)(ULONG_PTR)connection->process.ClientId.UniqueProcess,connection->process.SequenceNumber);
@@ -125,21 +129,12 @@ void service_abandon_launch(OPENNT_BASE_CONNECTION *connection)
 DWORD OpenNtBaseServiceFirst(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,DWORD *first)
 {
     BASE_API_MSG message={0};
-    CSR_THREAD thread={0};
-    PCSR_THREAD previousThread;
-    OPENNT_BASE_PROCESS_REGISTRY *previousRegistry;
     NTSTATUS status;
     if (!connection || !first) return ERROR_INVALID_PARAMETER;
     *first=0;
     if (!OpenNtBaseServicePeer(connection,pid,generation)) return ERROR_ACCESS_DENIED;
     EnterCriticalSection(&connection->service->lock);
-    thread.Process=&connection->process;
-    thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;
-    previousThread=OpenNtBaseBindServerRequestThread(&thread);
-    previousRegistry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
-    status=OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BROKER_VDM_IS_FIRST,sizeof(message.u.IsFirstVDM));
-    OpenNtBaseBindProcessRegistry(previousRegistry);
-    OpenNtBaseBindServerRequestThread(previousThread);
+    status=service_dispatch(connection,&message,BROKER_VDM_IS_FIRST,sizeof(message.u.IsFirstVDM),NULL);
     LeaveCriticalSection(&connection->service->lock);
     if (status) return RtlNtStatusToDosError(status);
     *first=message.u.IsFirstVDM.FirstVDM;
@@ -151,9 +146,6 @@ DWORD OpenNtBaseServiceRegisterWowExec(OPENNT_BASE_CONNECTION *connection,
     DWORD pid,DWORD generation,DWORD window)
 {
     BASE_API_MSG message={0};
-    CSR_THREAD thread={0};
-    PCSR_THREAD previous_thread;
-    OPENNT_BASE_PROCESS_REGISTRY *previous_registry;
     DWORD window_pid=0;
     NTSTATUS status;
     if (!connection) return ERROR_INVALID_PARAMETER;
@@ -170,14 +162,7 @@ DWORD OpenNtBaseServiceRegisterWowExec(OPENNT_BASE_CONNECTION *connection,
     }
     message.u.RegisterWowExec.hwndWowExec=(HWND)(ULONG_PTR)window;
     message.u.RegisterWowExec.ConsoleHandle=connection->console;
-    thread.Process=&connection->process;
-    thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;
-    previous_thread=OpenNtBaseBindServerRequestThread(&thread);
-    previous_registry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
-    status=OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BROKER_VDM_WOWEXEC,
-        sizeof(message.u.RegisterWowExec));
-    OpenNtBaseBindProcessRegistry(previous_registry);
-    OpenNtBaseBindServerRequestThread(previous_thread);
+    status=service_dispatch(connection,&message,BROKER_VDM_WOWEXEC,sizeof(message.u.RegisterWowExec),NULL);
     LeaveCriticalSection(&connection->service->lock);
     return status ? RtlNtStatusToDosError(status) : ERROR_SUCCESS;
 }
@@ -284,29 +269,17 @@ done:
 NTSTATUS BaseSrvFindSharedWow(PBASE_CHECKVDM_MSG,HANDLE,PUNICODE_STRING,PSHAREDWOWRECORD *);
 static BOOL service_wow_closing(OPENNT_BASE_CONNECTION *connection,PBASE_CHECKVDM_MSG request)
 {
-    CSR_THREAD thread={0};
-    PCSR_THREAD previous_thread;
-    OPENNT_BASE_PROCESS_REGISTRY *previous_registry;
     PSHAREDWOWRECORD record=NULL;
     UNICODE_STRING desktop={0};
-    LIST_ENTRY *entry;
     BOOL closing=FALSE;
-    thread.Process=&connection->process;
-    thread.ClientId=connection->process.ClientId;
-    previous_thread=OpenNtBaseBindServerRequestThread(&thread);
-    previous_registry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
+    OPENNT_BASE_PROCESS_REGISTRY *previous=OpenNtBaseBindProcessRegistry(&connection->service->registry);
     RtlEnterCriticalSection(&BaseSrvWOWCriticalSection);
-    if(NT_SUCCESS(BaseSrvFindSharedWow(request,thread.ClientId.UniqueProcess,&desktop,&record)) && record)
-        for(entry=connection->service->worker_watches.Flink;
-            entry!=&connection->service->worker_watches;entry=entry->Flink) {
-            OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(entry,OPENNT_BASE_WORKER_WATCH,link);
-            if(watch->wow && watch->process.SequenceNumber==record->SequenceNumber) {
-                closing=watch->close_kind!=WORKER_CLOSE_NONE;break;
-            }
-        }
+    if(NT_SUCCESS(BaseSrvFindSharedWow(request,connection->process.ClientId.UniqueProcess,&desktop,&record)) && record) {
+        OPENNT_BASE_WORKER_WATCH *watch=service_find_worker_watch(connection->service,record->SequenceNumber);
+        closing=watch && watch->wow && watch->close_kind!=WORKER_CLOSE_NONE;
+    }
     RtlLeaveCriticalSection(&BaseSrvWOWCriticalSection);
-    OpenNtBaseBindProcessRegistry(previous_registry);
-    OpenNtBaseBindServerRequestThread(previous_thread);
+    OpenNtBaseBindProcessRegistry(previous);
     return closing;
 }
 
@@ -316,12 +289,7 @@ DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
 {
     BASE_API_MSG message={0};
     STARTUPINFOA startup;
-    CSR_THREAD thread={0};
-    PCSR_THREAD previousThread;
-    OPENNT_BASE_PROCESS_REGISTRY *previousRegistry;
-    const OPENNT_BASE_INTERACTIVE_SCOPE *previousInteractive;
     OPENNT_BASE_RESOURCE_SCOPE resources;
-    const OPENNT_BASE_RESOURCE_BINDING *previousResources;
     uint32_t request;
     uint32_t needed=0;
     NTSTATUS status;
@@ -408,21 +376,9 @@ DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
         separate_context->root=root;separate_context->console=separate_console;
         InsertTailList(&connection->service->console_contexts,&separate_context->link);
     }
-    thread.Process=&connection->process;
-    thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;
     service_resources_init(&resources,connection,BROKER_VDM_PARENT_WAIT,TRUE);
-    previousThread=OpenNtBaseBindServerRequestThread(&thread);
-    previousRegistry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
-    previousInteractive=OpenNtBaseBindInteractiveScope(&connection->service->interactive);
-    previousResources=OpenNtBaseBindResources(&resources.binding);
-    status=OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BROKER_VDM_CHECK,
-        sizeof(message.u.CheckVDM));
-    OpenNtBaseBindResources(previousResources);
-    OpenNtBaseBindInteractiveScope(previousInteractive);
-    OpenNtBaseBindProcessRegistry(previousRegistry);
-    OpenNtBaseBindServerRequestThread(previousThread);
-    service_resources_release(&resources);
-    if (!status && NT_SUCCESS((NTSTATUS)message.ReturnValue)) {
+    status=service_dispatch(connection,&message,BROKER_VDM_CHECK,sizeof(message.u.CheckVDM),&resources);
+    if (!status) {
         connection->wow=message.u.CheckVDM.BinaryType==BINARY_TYPE_WIN16;
         connection->pending_vdm_binary=message.u.CheckVDM.BinaryType;
         if (connection->wow) connection->task=message.u.CheckVDM.iTask;
@@ -430,7 +386,7 @@ DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
         if (connection->wow_start_event) CloseHandle(connection->wow_start_event);
         connection->wow_start_event=NULL;
     }
-    if (!status && NT_SUCCESS((NTSTATUS)message.ReturnValue) &&
+    if (!status &&
         message.u.CheckVDM.VDMState==VDM_NOT_PRESENT) {
         connection->pending_creation=TRUE;
         connection->pending_standard_streams[0]=
@@ -449,11 +405,11 @@ DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
     /* Once source has published the no-console record, the launcher and its
      * reservation must use the new identity.  The worker's first PIF request
      * then binds this record, not the resident COMMAND ConsoleRecord. */
-    if (!status && NT_SUCCESS((NTSTATUS)message.ReturnValue) && separate_dos &&
+    if (!status && separate_dos &&
         message.u.CheckVDM.VDMState==VDM_NOT_PRESENT)
         connection->console=separate_console;
     else if(separate_context)service_delete_console_context(separate_context);
-    if (!status && NT_SUCCESS((NTSTATUS)message.ReturnValue) &&
+    if (!status &&
         message.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY) {
         HANDLE event=NULL;
         service_capture_checked_management_label(connection->service,connection->console,
@@ -468,7 +424,6 @@ DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
         }
     }
     LeaveCriticalSection(&connection->service->lock);
-    if (status && !message.ReturnValue) message.ReturnValue=status;
 if (!OpenNtBaseEncodeCheckReply(&message,request,generation,output,capacity,required))
         return ERROR_INVALID_PARAMETER;
     if (NT_SUCCESS((NTSTATUS)message.ReturnValue) &&
@@ -486,11 +441,8 @@ DWORD OpenNtBaseServiceUpdate(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD
     HANDLE *parent_event,uint32_t *parent_receipt)
 {
     BASE_API_MSG message={0};
-    CSR_THREAD thread={0};
-    PCSR_THREAD previous_thread;
-    OPENNT_BASE_PROCESS_REGISTRY *previous_registry;
     OPENNT_BASE_RESOURCE_SCOPE resources;
-    const OPENNT_BASE_RESOURCE_BINDING *previous_resources;
+    HANDLE retained_worker=NULL;
     uint32_t request,needed=0;
     NTSTATUS status;
     DWORD error;
@@ -511,31 +463,20 @@ DWORD OpenNtBaseServiceUpdate(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD
     else if (connection->console)
         message.u.UpdateVDMEntry.ConsoleHandle=connection->console;
     else { error=ERROR_INVALID_HANDLE; goto done; }
-    if (message.u.UpdateVDMEntry.EntryIndex==UPDATE_VDM_PROCESS_HANDLE)
-        message.u.UpdateVDMEntry.VDMProcessHandle=NtCurrentProcess();
     service_resources_init(&resources,connection,BROKER_VDM_PARENT_WAIT,
         message.u.UpdateVDMEntry.EntryIndex==UPDATE_VDM_PROCESS_HANDLE);
     if (message.u.UpdateVDMEntry.EntryIndex==UPDATE_VDM_PROCESS_HANDLE) {
+        message.u.UpdateVDMEntry.VDMProcessHandle=NtCurrentProcess();
         error=OpenNtBaseReservationRetainWorker(connection->service->reservations,
-            connection->reservation,pid,generation,&resources.worker);
+            connection->reservation,pid,generation,&retained_worker);
         if (error) goto done;
     }
-    thread.Process=&connection->process;
-    thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;
-    previous_thread=OpenNtBaseBindServerRequestThread(&thread);
-    previous_registry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
-    previous_resources=OpenNtBaseBindResources(&resources.binding);
-    status=OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BROKER_VDM_UPDATE,
-        sizeof(message.u.UpdateVDMEntry));
-    OpenNtBaseBindResources(previous_resources);
-    OpenNtBaseBindProcessRegistry(previous_registry);
-    OpenNtBaseBindServerRequestThread(previous_thread);
-    service_resources_release(&resources);
-    if (status && !message.ReturnValue) message.ReturnValue=status;
+    status=service_dispatch(connection,&message,BROKER_VDM_UPDATE,sizeof(message.u.UpdateVDMEntry),&resources);
+    if (retained_worker) CloseHandle(retained_worker);
     if (!OpenNtBaseEncodeUpdateReply(&message,request,generation,output,capacity,required)) {
         error=ERROR_INVALID_DATA; goto done;
     }
-    if (NT_SUCCESS((NTSTATUS)message.ReturnValue)) {
+    if (NT_SUCCESS(status)) {
         if (message.u.UpdateVDMEntry.EntryIndex==UPDATE_VDM_PROCESS_HANDLE) {
             DWORD index,previous;
             uint32_t standard_streams[3];
@@ -579,9 +520,6 @@ DWORD OpenNtBaseServiceExitCode(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWO
     uint32_t parent_receipt,DWORD *exit_code)
 {
     BASE_API_MSG message={0};
-    CSR_THREAD thread={0};
-    PCSR_THREAD previous_thread;
-    OPENNT_BASE_PROCESS_REGISTRY *previous_registry;
     NTSTATUS status;
     DWORD error;
     if (!connection || !exit_code || !parent_receipt ||
@@ -603,16 +541,8 @@ DWORD OpenNtBaseServiceExitCode(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWO
     message.u.GetVDMExitCode.ConsoleHandle=connection->wow ? (HANDLE)-1 : connection->console;
     /* srvvdm.c owns this exact receipt-shaped hWaitForParent value. */
     message.u.GetVDMExitCode.hParent=(HANDLE)(ULONG_PTR)parent_receipt;
-    thread.Process=&connection->process;
-    thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;
-    previous_thread=OpenNtBaseBindServerRequestThread(&thread);
-    previous_registry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
-    status=OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BROKER_VDM_EXIT_CODE,
-        sizeof(message.u.GetVDMExitCode));
-    OpenNtBaseBindProcessRegistry(previous_registry);
-    OpenNtBaseBindServerRequestThread(previous_thread);
-    if (status && !message.ReturnValue) message.ReturnValue=status;
-    if (!NT_SUCCESS((NTSTATUS)message.ReturnValue)) { error=RtlNtStatusToDosError((NTSTATUS)message.ReturnValue); goto done; }
+    status=service_dispatch(connection,&message,BROKER_VDM_EXIT_CODE,sizeof(message.u.GetVDMExitCode),NULL);
+    if (!NT_SUCCESS(status)) { error=RtlNtStatusToDosError(status); goto done; }
     *exit_code=(DWORD)message.u.GetVDMExitCode.ExitCode;
     if (parent_receipt==connection->parent_receipt && *exit_code!=STILL_ACTIVE) {
         connection->parent_receipt=0;
@@ -629,9 +559,6 @@ DWORD OpenNtBaseServiceReenter(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWOR
     uint32_t increment)
 {
     BASE_API_MSG message={0};
-    CSR_THREAD thread={0};
-    PCSR_THREAD previous_thread;
-    OPENNT_BASE_PROCESS_REGISTRY *previous_registry;
     NTSTATUS status;
     DWORD error;
 
@@ -643,17 +570,9 @@ DWORD OpenNtBaseServiceReenter(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWOR
     if (!connection->console) { error=ERROR_INVALID_HANDLE; goto done; }
     message.u.SetReenterCount.ConsoleHandle=connection->console;
     message.u.SetReenterCount.fIncDec=increment;
-    thread.Process=&connection->process;
-    thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;
-    previous_thread=OpenNtBaseBindServerRequestThread(&thread);
-    previous_registry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
-    status=OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BROKER_VDM_REENTER,
-        sizeof(message.u.SetReenterCount));
-    OpenNtBaseBindProcessRegistry(previous_registry);
-    OpenNtBaseBindServerRequestThread(previous_thread);
-    if (status && !message.ReturnValue) message.ReturnValue=status;
-    error=NT_SUCCESS((NTSTATUS)message.ReturnValue) ? ERROR_SUCCESS :
-        RtlNtStatusToDosError((NTSTATUS)message.ReturnValue);
+    status=service_dispatch(connection,&message,BROKER_VDM_REENTER,sizeof(message.u.SetReenterCount),NULL);
+    error=NT_SUCCESS(status) ? ERROR_SUCCESS :
+        RtlNtStatusToDosError(status);
 done:
     LeaveCriticalSection(&connection->service->lock);
     return error;
@@ -666,11 +585,7 @@ DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD ge
 {
     BASE_API_MSG message={0};
     OPENNT_BASE_GET_COMMAND state={0};
-    CSR_THREAD thread={0};
-    PCSR_THREAD previous_thread;
-    OPENNT_BASE_PROCESS_REGISTRY *previous_registry;
     OPENNT_BASE_RESOURCE_SCOPE resources;
-    const OPENNT_BASE_RESOURCE_BINDING *previous_resources;
     NTSTATUS status;
     DWORD error,requested_state;
     if (!output || !output_bytes || !wait_event || !standard || !standard_count)
@@ -688,23 +603,13 @@ DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD ge
     if (!connection->console) { error=ERROR_INVALID_HANDLE; goto done; }
     message.u.GetNextVDMCommand.ConsoleHandle=connection->console;
     service_resources_init(&resources,connection,BROKER_VDM_WORKER_WAIT,FALSE);
-    thread.Process=&connection->process;
-    thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;
-    previous_thread=OpenNtBaseBindServerRequestThread(&thread);
-    previous_registry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
-    previous_resources=OpenNtBaseBindResources(&resources.binding);
     /* Capture project-only WOW display labels before the original GetNext
      * frees VDMINFO. The original record still owns dispatch/completion. */
     if(message.u.GetNextVDMCommand.VDMState & ASKING_FOR_WOW_BINARY)
         service_capture_wow_management_labels(connection);
-    status=OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BROKER_VDM_GET_NEXT,
-        sizeof(message.u.GetNextVDMCommand));
+    status=service_dispatch(connection,&message,BROKER_VDM_GET_NEXT,sizeof(message.u.GetNextVDMCommand),&resources);
     if(connection->wow)service_capture_wow_management_labels(connection);
-    OpenNtBaseBindResources(previous_resources);
-    OpenNtBaseBindProcessRegistry(previous_registry);
-    OpenNtBaseBindServerRequestThread(previous_thread);
-    if (status && !message.ReturnValue) message.ReturnValue=status;
-    if(!connection->wow && (message.ReturnValue==STATUS_SUCCESS || (message.ReturnValue==STATUS_NO_MEMORY &&
+    if(!connection->wow && (status==STATUS_SUCCESS || (status==STATUS_NO_MEMORY &&
         (message.u.GetNextVDMCommand.VDMState & RETURN_ON_NO_COMMAND))) &&
         !message.u.GetNextVDMCommand.WaitObjectForVDM &&
         (message.u.GetNextVDMCommand.CmdLen || (message.u.GetNextVDMCommand.VDMState & RETURN_ON_NO_COMMAND)) &&
@@ -712,7 +617,7 @@ DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD ge
             (ASKING_FOR_ENVIRONMENT|ASKING_FOR_PIF|ASKING_FOR_WOW_BINARY))) {
         state.observation.direct=service_dos_delivery_trace(connection);
     }
-if (!OpenNtBaseFinishGetCommand(&message,&state)) { error=ERROR_INVALID_DATA; goto done; }
+    if (!OpenNtBaseFinishGetCommand(&message,&state)) { error=ERROR_INVALID_DATA; goto done; }
     if (message.u.GetNextVDMCommand.StdIn || message.u.GetNextVDMCommand.StdOut ||
         message.u.GetNextVDMCommand.StdErr) {
         HANDLE ids[3]={message.u.GetNextVDMCommand.StdIn,message.u.GetNextVDMCommand.StdOut,
@@ -755,8 +660,8 @@ if (!OpenNtBaseFinishGetCommand(&message,&state)) { error=ERROR_INVALID_DATA; go
      * cmdExec32 resumes its parent on that result. Do not require a success
      * command payload to authorize the parent's transport phase. The original
      * return value, execution and task completion stay unchanged. */
-    if(!*wait_event && (message.ReturnValue==STATUS_SUCCESS ||
-        (message.ReturnValue==STATUS_NO_MEMORY &&
+    if(!*wait_event && (status==STATUS_SUCCESS ||
+        (status==STATUS_NO_MEMORY &&
          (message.u.GetNextVDMCommand.VDMState & RETURN_ON_NO_COMMAND))) && connection->process.fVDM &&
         !connection->wow && !(message.u.GetNextVDMCommand.VDMState &
             (ASKING_FOR_ENVIRONMENT|ASKING_FOR_PIF|ASKING_FOR_WOW_BINARY))) {
@@ -765,7 +670,7 @@ if (!OpenNtBaseFinishGetCommand(&message,&state)) { error=ERROR_INVALID_DATA; go
         if(error==ERROR_NOT_FOUND)error=ERROR_SUCCESS;
         if(error)goto done;
     }
-    if(message.ReturnValue==STATUS_SUCCESS && message.u.GetNextVDMCommand.CmdLen &&
+    if(status==STATUS_SUCCESS && message.u.GetNextVDMCommand.CmdLen &&
         !*wait_event && (requested_state & ASKING_FOR_SEPWOW_BINARY) &&
         !(requested_state & (ASKING_FOR_PIF|ASKING_FOR_ENVIRONMENT)))
         connection->separate_wow_delivered=TRUE;
@@ -793,9 +698,6 @@ DWORD OpenNtBaseServiceExit(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD g
     BOOL is_wow,ULONG wow_task,BOOL *close_worker_wait)
 {
     BASE_API_MSG message={0};
-    CSR_THREAD thread={0};
-    PCSR_THREAD previous_thread;
-    OPENNT_BASE_PROCESS_REGISTRY *previous_registry;
     NTSTATUS status;
     DWORD error=ERROR_SUCCESS;
     HANDLE worker_wait;
@@ -825,20 +727,12 @@ DWORD OpenNtBaseServiceExit(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD g
                 watch && watch->close_kind==WORKER_CLOSE_CONSOLE);
         }
     }
-    thread.Process=&connection->process;
-    thread.ClientId.UniqueProcess=connection->process.ClientId.UniqueProcess;
-    previous_thread=OpenNtBaseBindServerRequestThread(&thread);
-    previous_registry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
-    status=OpenNtBaseDispatchOperation((PCSR_API_MSG)&message,BROKER_VDM_EXIT,
-        sizeof(message.u.ExitVDM));
+    status=service_dispatch(connection,&message,BROKER_VDM_EXIT,sizeof(message.u.ExitVDM),NULL);
     if (connection->wow) {
-        if (NT_SUCCESS(status) && NT_SUCCESS((NTSTATUS)message.ReturnValue))
+        if (NT_SUCCESS(status))
             service_retire_pending_wow_management_labels(connection, wow_task);
         service_capture_wow_management_labels(connection);
     }
-    OpenNtBaseBindProcessRegistry(previous_registry);
-    OpenNtBaseBindServerRequestThread(previous_thread);
-    if (status && !message.ReturnValue) message.ReturnValue=status;
     if (!NT_SUCCESS((NTSTATUS)message.ReturnValue)) {
         error=RtlNtStatusToDosError((NTSTATUS)message.ReturnValue); goto done;
     }

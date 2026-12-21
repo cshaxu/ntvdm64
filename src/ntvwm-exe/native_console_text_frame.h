@@ -1,6 +1,6 @@
 #pragma once
 #include <windows.h>
-#include "console_io.h"
+#include "compat/include/console_io.h"
 typedef struct {BOOL ready,visible; SMALL_RECT viewport; DWORD font_height,buttons; LONG x,y;} ntvwm_mouse;
 DWORD ntvwm_mouse_geometry(ntvwm_mouse *,SMALL_RECT,DWORD);
 DWORD ntvwm_mouse_input(ntvwm_mouse *,const console_frame_mouse_input *,INPUT_RECORD *,DWORD *);

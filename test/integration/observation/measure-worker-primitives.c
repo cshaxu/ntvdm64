@@ -44,7 +44,6 @@ static DWORD publish(void *context,const void *payload,SIZE_T bytes)
 static DWORD offer(worker_base_publication *publisher,publisher_fixture *fixture,DWORD sequence)
 {
     video_fixture frame={0};
-    BOOL queued=FALSE;
     LARGE_INTEGER now;
     frame.description.kind=CONSOLE_VIDEO_TEXT_FRAME;
     frame.description.width=1;
@@ -54,8 +53,7 @@ static DWORD offer(worker_base_publication *publisher,publisher_fixture *fixture
     frame.sequence=sequence;
     QueryPerformanceCounter(&now);
     fixture->offered[sequence]=now;
-    return worker_base_publication_offer(publisher,&frame,sizeof(frame),&queued) ? ERROR_GEN_FAILURE :
-        queued ? ERROR_SUCCESS : ERROR_INVALID_STATE;
+    return worker_base_publication_submit(publisher,&frame,sizeof(frame),FALSE);
 }
 
 static int report_publisher(void)

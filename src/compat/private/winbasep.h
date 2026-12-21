@@ -2,7 +2,6 @@
 #include "guest_file_nt.h"
 #define DOS_DOT L'"'
 #define DOS_QM L'>'
-#define DOS_STAR L'<'
 typedef struct {ULONG FileSystemAttributes;LONG MaximumComponentNameLength;ULONG FileSystemNameLength;WCHAR FileSystemName[1];} FILE_FS_ATTRIBUTE_INFORMATION;
 #define FileFsAttributeInformation 5
 #define FileBasicInformation ((FILE_INFORMATION_CLASS)4)

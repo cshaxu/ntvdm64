@@ -1,3 +1,4 @@
+#include "lib-win32/process-image/application_search.h"
 #include "intercept.h"
 #include "lib-win32/process-hook/startup_hooks.h"
 #include "lib-win32/process-hook/helper.h"
@@ -59,13 +60,6 @@ static BOOL finish(BOOL created,DWORD flags,PROCESS_INFORMATION *child,BOOL laun
     }
     SetLastError(saved);return TRUE;
 }
-static BOOL has_extension(PCWSTR image)
-{
-    PCWSTR dot=wcsrchr(image,L'.'),slash=wcsrchr(image,L'\\');
-    PCWSTR forward=wcsrchr(image,L'/');
-    if(forward && (!slash || forward>slash))slash=forward;
-    return dot && (!slash || dot>slash);
-}
 /* This is deliberately not common_resolve_application().  Run16 receives
  * one user CLI field and owns its CWD/PATH COM/EXE/BAT/PIF discovery.  A Hook
  * receives CreateProcess's two fields and must select only enough to decide
@@ -73,7 +67,7 @@ static BOOL has_extension(PCWSTR image)
 static BOOL current_directory_image(PCWSTR image,BOOL append_exe,PWSTR output,DWORD capacity)
 {
     WCHAR *candidate=NULL;DWORD count,attributes;size_t length=wcsnlen_s(image,NTHOOK_COMMAND_CAPACITY);
-    PCWSTR suffix=append_exe && !has_extension(image) ? L".exe" : L"";
+    PCWSTR suffix=append_exe && !win32_image_has_extension(image) ? L".exe" : L"";
     size_t suffix_length=wcslen(suffix);
     PCWSTR source=image;
     if(!capacity || length==NTHOOK_COMMAND_CAPACITY || !length ||
@@ -99,7 +93,7 @@ static BOOL selected_image(PCWSTR image,PWSTR output,DWORD capacity)
      * application suppresses command-line candidate parsing, not that OS
      * file-selection contract. */
     if(wcschr(image,L'\\') || wcschr(image,L'/') || wcschr(image,L':'))return FALSE;
-    count=SearchPathW(NULL,image,has_extension(image) ? NULL : L".exe",
+    count=SearchPathW(NULL,image,win32_image_has_extension(image) ? NULL : L".exe",
         capacity,output,NULL);
     if(!count || count>=capacity)return FALSE;
     attributes=GetFileAttributesW(output);

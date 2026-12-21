@@ -44,10 +44,6 @@ NTSTATUS OpenNtBaseDispatchOperation(PCSR_API_MSG message, uint32_t operation, U
     }
     /* Never trust a caller identity carried in a decoded message. */
     message->h.ClientId = caller->ClientId;
-    {
-        const void *previous=OpenNtBaseBindServerRequestMessage(message);
-        message->ReturnValue = routine(message, &reply);
-        OpenNtBaseBindServerRequestMessage(previous);
-    }
+    message->ReturnValue = routine(message, &reply);
     return message->ReturnValue;
 }

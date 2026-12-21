@@ -7,7 +7,7 @@ ntvdm_source_projection(vm-text-pack.c "${bindings}/vm_continuation.c"
   "DWORD ntvdm_vm_text_pack(" "DWORD mvdm_vm_continuation_post_io("
   "#include \"compat/include/mvdm_vm_text.h\"\n" TRUE)
 include_directories("${CMAKE_SOURCE_DIR}/src/compat/private")
-add_library(compat-text-frame-input OBJECT "${CMAKE_SOURCE_DIR}/src/compat/private/native_text.c")
+add_library(compat-text-frame-input OBJECT "${CMAKE_SOURCE_DIR}/src/ntvwm-exe/native_text.c")
 target_include_directories(compat-text-frame-input PUBLIC "${CMAKE_SOURCE_DIR}/src")
 target_compile_options(compat-text-frame-input PUBLIC /W4 /WX)
 target_compile_features(compat-text-frame-input PUBLIC c_std_11)

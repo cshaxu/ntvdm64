@@ -1,7 +1,7 @@
 #pragma once
 #include "native_console_text_frame.h"
-#include "console_services.h"
-#include "publication.h"
+#include "compat/include/console_services.h"
+#include "compat/include/publication.h"
 typedef struct {
     DWORD total;
     CONSOLE_SCREEN_BUFFER_INFOEX info;
@@ -15,7 +15,6 @@ typedef struct ntvwm_presentation {
     CRITICAL_SECTION lock;
     worker_base_publication *publisher;
     native_publication *captured;
-    SIZE_T captured_bytes;
     ntvwm_mouse mouse;
     BOOL has_handoff_font,title_valid;
     console_text_style handoff_font;
@@ -25,4 +24,5 @@ typedef struct ntvwm_presentation {
 } ntvwm_presentation;
 void ntvwm_publication_set_cells(ntvwm_presentation *,CHAR_INFO *,DWORD,DWORD);
 DWORD ntvwm_presentation_exchange(ntvwm_presentation *,console_io_request *,console_io_reply *);
+DWORD ntvwm_presentation_text(ntvwm_presentation *,const console_video_description *,const void *,SIZE_T);
 DWORD ntvwm_publish_copy(void *,const void *,SIZE_T);

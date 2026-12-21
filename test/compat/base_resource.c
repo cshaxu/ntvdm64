@@ -16,8 +16,8 @@ int main(void)
     uint32_t id=0;
     CHECK(event!=NULL);
     CHECK(broker_vdm_receipts_initialize(&streams,1)==0);
-    OpenNtBaseInitializeResourceScope(&scope,GetCurrentProcess(),&streams,1,BROKER_VDM_PARENT_WAIT,&next);
-    CHECK(!OpenNtBaseBindResources(&scope.binding));
+    OpenNtBaseInitializeResourceScope(&scope,&streams,1,BROKER_VDM_PARENT_WAIT,&next);
+    CHECK(!OpenNtBaseBindResources(&scope));
     CHECK(OpenNtBaseDeliverScopedWait(&scope,event,&id)==STATUS_SUCCESS && id);
     CHECK(!broker_vdm_receipt_resolve(&streams,1,id,BROKER_VDM_PARENT_WAIT,&copy));
     CHECK(next==2 && !(id&1));
@@ -37,7 +37,7 @@ int main(void)
     thread=CreateThread(NULL,0,independent_thread,NULL,0,NULL);
     CHECK(thread && WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
     CHECK(GetExitCodeThread(thread,&code) && !code);
-    CHECK(OpenNtBaseBindResources(NULL)==&scope.binding);
+    CHECK(OpenNtBaseBindResources(NULL)==&scope);
     CHECK(CloseHandle(thread) && CloseHandle(event));
     broker_vdm_receipts_drain(&streams);
     printf("BASE_RESOURCE errors=%u duplicates=1 closes=1\n",errors);

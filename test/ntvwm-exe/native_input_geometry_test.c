@@ -5,7 +5,7 @@
 #include <string.h>
 #include "compat/include/console_io.h"
 #include "ntvwm-exe/console_state.h"
-#include "compat/include/native_console_text_frame.h"
+#include "ntvwm-exe/native_console_text_frame.h"
 typedef struct ntvwm_presentation {
     struct {DWORD failure;} channel;
     CRITICAL_SECTION lock;

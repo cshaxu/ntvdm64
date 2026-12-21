@@ -49,6 +49,11 @@ int main(void)
     CHECK(!projected && !bytes);
     CHECK(common_guest_environment_root(input,sizeof(input),"",
         &projected,&bytes)==ERROR_INVALID_PARAMETER);
+    static char large[MAXWORD];
+    memset(large,'x',sizeof(large)-2);
+    large[1]='=';
+    CHECK(common_guest_environment_root(large,sizeof(large),"C:\\",&projected,&bytes)==ERROR_BUFFER_OVERFLOW);
+    CHECK(!projected && !bytes);
     puts("GUEST-ENVIRONMENT-ROOT-PASS");
     return 0;
 }

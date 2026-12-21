@@ -65,9 +65,15 @@ static OPENNT_BASE_MANAGEMENT_LABEL *service_wow_task_label(
  * WOW deliberately consumes its one-shot record before WOW32 reaches
  * InitTask, so it remains worker-close-only rather than gaining a fabricated
  * individual-task management row. */
-static BOOL service_wow_worker_connection(const OPENNT_BASE_CONNECTION *connection)
+static DWORD wow_task_watch(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
+    BOOL require_open,OPENNT_BASE_WORKER_WATCH **watch)
 {
-    return connection && connection->wow;
+    if(!OpenNtBaseServicePeer(connection,pid,generation) || !connection->wow)return ERROR_ACCESS_DENIED;
+    *watch=service_find_worker_watch(connection->service,generation);
+    if(!*watch || !(*watch)->wow || (require_open && (*watch)->close_kind!=WORKER_CLOSE_NONE))
+        return ERROR_INVALID_STATE;
+    service_capture_wow_management_labels(connection);
+    return ERROR_SUCCESS;
 }
 
 DWORD OpenNtBaseServiceBindWowTask(OPENNT_BASE_CONNECTION *connection,DWORD pid,
@@ -78,11 +84,8 @@ DWORD OpenNtBaseServiceBindWowTask(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     *identity=0;
     if(!connection)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&connection->service->lock);
-    if(!OpenNtBaseServicePeer(connection,pid,generation) ||
-        !service_wow_worker_connection(connection))goto done;
-    watch=service_find_worker_watch(connection->service,generation);
-    if(!watch || !watch->wow || watch->close_kind!=WORKER_CLOSE_NONE) {error=ERROR_INVALID_STATE;goto done;}
-    service_capture_wow_management_labels(connection);
+    error=wow_task_watch(connection,pid,generation,TRUE,&watch);
+    if(error)goto done;
     error=ERROR_NOT_FOUND;
     if(connection->wow) {
         if(!task){error=ERROR_INVALID_PARAMETER;goto done;}
@@ -126,11 +129,8 @@ DWORD OpenNtBaseServiceRetireWowTask(OPENNT_BASE_CONNECTION *connection,DWORD pi
     OPENNT_BASE_WORKER_WATCH *watch;OPENNT_BASE_MANAGEMENT_LABEL *label;DWORD error=ERROR_ACCESS_DENIED;
     if(!connection || !identity)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&connection->service->lock);
-    if(!OpenNtBaseServicePeer(connection,pid,generation) ||
-        !service_wow_worker_connection(connection))goto done;
-    watch=service_find_worker_watch(connection->service,generation);
-    if(!watch || !watch->wow){error=ERROR_INVALID_STATE;goto done;}
-    service_capture_wow_management_labels(connection);
+    error=wow_task_watch(connection,pid,generation,FALSE,&watch);
+    if(error)goto done;
     for(LIST_ENTRY *link=watch->management_labels.Flink;link!=&watch->management_labels;link=link->Flink) {
         label=CONTAINING_RECORD(link,OPENNT_BASE_MANAGEMENT_LABEL,link);
         if(label->identity==identity && label->wow_task_bound) {
@@ -152,11 +152,8 @@ DWORD OpenNtBaseServiceTakeWowTaskClose(OPENNT_BASE_CONNECTION *connection,DWORD
     *identity=0;
     if(!connection)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&connection->service->lock);
-    if(!OpenNtBaseServicePeer(connection,pid,generation) ||
-        !service_wow_worker_connection(connection))goto done;
-    watch=service_find_worker_watch(connection->service,generation);
-    if(!watch || !watch->wow){error=ERROR_INVALID_STATE;goto done;}
-    service_capture_wow_management_labels(connection);
+    error=wow_task_watch(connection,pid,generation,FALSE,&watch);
+    if(error)goto done;
     while(!IsListEmpty(&watch->wow_task_closes)) {
         LIST_ENTRY *entry=RemoveHeadList(&watch->wow_task_closes);
         OPENNT_BASE_WOW_TASK_CLOSE *request=CONTAINING_RECORD(entry,OPENNT_BASE_WOW_TASK_CLOSE,link);
@@ -165,7 +162,7 @@ DWORD OpenNtBaseServiceTakeWowTaskClose(OPENNT_BASE_CONNECTION *connection,DWORD
         HeapFree(GetProcessHeap(),0,request);
     }
     if(IsListEmpty(&watch->wow_task_closes))(void)ResetEvent(watch->wow_task_close);
-    if(!*identity && error==ERROR_ACCESS_DENIED)error=ERROR_NOT_FOUND;
+    if(!*identity)error=ERROR_NOT_FOUND;
 done:
     LeaveCriticalSection(&connection->service->lock);
     return error;
@@ -178,11 +175,8 @@ DWORD OpenNtBaseServiceFailWowTaskClose(OPENNT_BASE_CONNECTION *connection,DWORD
     LIST_ENTRY *link;DWORD error=ERROR_ACCESS_DENIED;
     if(!connection || !identity)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&connection->service->lock);
-    if(!OpenNtBaseServicePeer(connection,pid,generation) ||
-        !service_wow_worker_connection(connection))goto done;
-    watch=service_find_worker_watch(connection->service,generation);
-    if(!watch || !watch->wow || watch->close_kind!=WORKER_CLOSE_NONE){error=ERROR_INVALID_STATE;goto done;}
-    service_capture_wow_management_labels(connection);
+    error=wow_task_watch(connection,pid,generation,TRUE,&watch);
+    if(error)goto done;
     for(link=watch->management_labels.Flink;link!=&watch->management_labels;link=link->Flink) {
         OPENNT_BASE_MANAGEMENT_LABEL *candidate=CONTAINING_RECORD(link,OPENNT_BASE_MANAGEMENT_LABEL,link);
         if(candidate->identity==identity){label=candidate;break;}

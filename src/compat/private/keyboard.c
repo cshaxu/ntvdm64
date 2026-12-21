@@ -10,8 +10,6 @@ int mvdm_keyboard_history_record_batch(history *h,const uint64_t *receipts,unsig
     for (unsigned i=0;i<count;i++) h->receipts[h->issued++%cap]=receipts[i];
     return 1;
 }
-int mvdm_keyboard_history_record_receipt(history *h,uint64_t receipt)
-{ return mvdm_keyboard_history_record_batch(h,&receipt,1); }
 int mvdm_keyboard_history_begin(history *h)
 {
     if (h->active || h->dispatched==h->issued) return 0;
@@ -32,7 +30,6 @@ void mvdm_keyboard_history_select(history *h,uint64_t seq)
     uint64_t age=h->issued-seq;
     if (seq && age<cap && !h->chosen[age]) { h->chosen[age]=1; ++h->count; }
 }
-unsigned mvdm_keyboard_history_selected(const history *h) { return h->count; }
 unsigned mvdm_keyboard_history_age(const history *h,unsigned n)
 {
     if (n&&n<=h->count) for(unsigned i=0;i<cap;i++) if(h->chosen[i] && !--n) return i+1;

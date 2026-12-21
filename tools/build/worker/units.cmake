@@ -322,16 +322,16 @@ worker_link("ntvwm-next-command-test.exe" "/nologo /out:$out" "libcmt.lib libvcr
   INPUTS "obj/tests/ntvwm_next_command.obj" "obj/ntvwm/next_command.obj")
 worker_unit("obj/tests/frontend_window_library.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_library_test.c" "${profile_56}")
 worker_link("frontend-window-library-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_window_library.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_text.obj")
+  INPUTS "obj/tests/frontend_window_library.obj" "frontend-window.lib" "frontend-base.lib" "obj/ntvwm/native_text.obj")
 worker_unit("obj/tests/frontend_window_controller.obj" "${NTVDM_REPO}/test/integration/ntcon/frontend_window_controller_test.c" "${profile_56}")
 worker_link("frontend-window-controller-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_window_controller.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_text.obj")
+  INPUTS "obj/tests/frontend_window_controller.obj" "frontend-window.lib" "frontend-base.lib" "obj/ntvwm/native_text.obj")
 worker_unit("obj/tests/frontend_window_keyboard.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_keyboard_test.c" "${profile_56} /UNDEBUG")
 worker_link("frontend-window-keyboard-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_window_keyboard.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_text.obj")
+  INPUTS "obj/tests/frontend_window_keyboard.obj" "frontend-window.lib" "frontend-base.lib" "obj/ntvwm/native_text.obj")
 worker_unit("obj/tests/frontend_window_mouse.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_mouse_test.c" "${profile_56}")
 worker_link("frontend-window-mouse-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_window_mouse.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_text.obj")
+  INPUTS "obj/tests/frontend_window_mouse.obj" "frontend-window.lib" "frontend-base.lib" "obj/ntvwm/native_text.obj")
 worker_link("console-frontend-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/console_frontend_test.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/compat/display.obj")
 worker_unit("obj/tests/console_video.obj" "${NTVDM_REPO}/test/ntcon-exe/console_video_test.c" "${profile_49}")
@@ -368,9 +368,11 @@ worker_link("frontend-session-arguments-test.exe" "/nologo /out:$out" "libcmt.li
 worker_group("ntcon-local-input-unit-fixtures" "frontend-session-arguments-test.exe" "frontend-window-mouse-test.exe")
 worker_group("ntcon-window-unit-fixtures" "frontend-window-library-test.exe" "frontend-window-keyboard-test.exe")
 worker_unit("obj/ntvwm/main.obj" "${NTVDM_REPO}/src/ntvwm-exe/main.c" "${profile_58}")
+worker_unit("obj/ntvwm/native_publication.obj" "${NTVDM_REPO}/src/ntvwm-exe/native_publication.c" "${binding_flags}")
+worker_unit("obj/ntvwm/native_text.obj" "${NTVDM_REPO}/src/ntvwm-exe/native_text.c" "${binding_flags}")
 worker_unit("obj/ntvwm/console_state.obj" "${NTVDM_REPO}/src/ntvwm-exe/console_state.c" "${profile_58}")
 worker_unit("obj/ntvwm/execution.obj" "${NTVDM_REPO}/src/ntvwm-exe/execution.c" "${profile_58}")
-worker_group("ntvwm-source-closure" "worker-base.lib" "obj/ntvwm/next_command.obj" "obj/ntvwm/main.obj" "obj/ntvwm/presentation.obj" "obj/compat/native_publication.obj" "obj/compat/native_text.obj" "obj/ntvwm/console_state.obj" "obj/ntvwm/execution.obj" "obj/common/native_process.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-launch.lib" "lib-process-image.lib" "lib-process-hook.lib" "lib-handle.lib" "lib-file.lib" "obj/compat/guest_threads.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
+worker_group("ntvwm-source-closure" "worker-base.lib" "obj/ntvwm/next_command.obj" "obj/ntvwm/main.obj" "obj/ntvwm/presentation.obj" "obj/ntvwm/native_publication.obj" "obj/ntvwm/native_text.obj" "obj/ntvwm/console_state.obj" "obj/ntvwm/execution.obj" "obj/common/native_process.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-launch.lib" "lib-process-image.lib" "lib-process-hook.lib" "lib-handle.lib" "lib-file.lib" "obj/compat/guest_threads.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 worker_unit("obj/run16/image_classification.obj" "${NTVDM_REPO}/src/run16-exe/image_classification.c" "${profile_39}")
 worker_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT /I \"${NTVDM_REPO}/src\" /we4013 /O2")
 worker_unit("obj/lib-win32/process-hook/staging.obj" "${NTVDM_REPO}/src/lib-win32/process-hook/staging.c" "${profile_59}")
@@ -422,12 +424,12 @@ worker_link("native-gui-startup-probe.exe" "/nologo /subsystem:windows /entry:wW
 
 worker_unit("obj/tests/ntvwm_native_colour_probe.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_native_colour_probe.c" "${profile_1}")
 worker_link("ntvwm-native-colour-probe.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib legacy_stdio_definitions.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/ntvwm_native_colour_probe.obj" "obj/compat/native_text.obj")
+  INPUTS "obj/tests/ntvwm_native_colour_probe.obj" "obj/ntvwm/native_text.obj")
 worker_unit("obj/ntvwm/presentation.obj" "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" "${profile_49}")
 worker_unit("obj/tests/ntvwm_presentation.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_presentation_test.c" "${profile_49}")
 worker_unit("obj/tests/ntvwm_presentation_provider.obj" "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" "${profile_63}")
 worker_link("ntvwm-presentation-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/ntvwm_presentation.obj" "obj/tests/ntvwm_presentation_provider.obj" "obj/compat/native_publication.obj" "obj/ntvwm/console_state.obj" "obj/compat/native_text.obj" "frontend-base.lib" "worker-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
+  INPUTS "obj/tests/ntvwm_presentation.obj" "obj/tests/ntvwm_presentation_provider.obj" "obj/ntvwm/native_publication.obj" "obj/ntvwm/console_state.obj" "obj/ntvwm/native_text.obj" "frontend-base.lib" "worker-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 worker_unit("obj/tests/frontend_text_handoff.obj" "${NTVDM_REPO}/test/integration/ntcon/frontend_text_handoff_test.c" "${profile_49}")
 worker_link("frontend-text-handoff-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/frontend_text_handoff.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/compat/display.obj")
@@ -444,10 +446,10 @@ worker_link("ntvwm-surviving-client-test.exe" "/nologo /subsystem:console /entry
   INPUTS "obj/tests/ntvwm_surviving_client.obj")
 worker_unit("obj/tests/ntvwm_close.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_close_test.c" "${profile_49}")
 worker_link("ntvwm-close-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/tests/ntvwm_close.obj" "obj/ntvwm/console_state.obj" "obj/compat/native_publication.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
+  INPUTS "obj/tests/ntvwm_close.obj" "obj/ntvwm/console_state.obj" "obj/ntvwm/native_publication.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 worker_unit("obj/tests/ntvwm_close_events.obj" "${NTVDM_REPO}/test/ntvwm-exe/ntvwm_close_events_test.c" "${profile_64}")
 worker_link("ntvwm-close-events-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/ntvwm_close_events.obj" "obj/compat/native_publication.obj" "common-console.lib" "lib-pipe.lib" "lib-process-observation.lib")
+  INPUTS "obj/tests/ntvwm_close_events.obj" "obj/ntvwm/native_publication.obj" "common-console.lib" "lib-pipe.lib" "lib-process-observation.lib")
 worker_unit("obj/tests/frontend_request_client.obj" "${NTVDM_REPO}/test/run16-exe/frontend_request_client_test.c" "${profile_49}")
 worker_link("frontend-request-client-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/frontend_request_client.obj" "frontend-client.lib" "obj/common/native_process.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib")
@@ -468,10 +470,10 @@ worker_link("broker-frontend-bootstrap-test.exe" "/nologo /subsystem:console /en
   DEPENDS "ntcon.exe" "ntsrv.exe")
 worker_unit("obj/tests/native_console_capture.obj" "${NTVDM_REPO}/test/integration/native-console/native_console_capture_test.c" "${profile_49}")
 worker_link("native-console-capture-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/native_console_capture.obj" "obj/ntvwm/console_state.obj" "obj/compat/native_publication.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
+  INPUTS "obj/tests/native_console_capture.obj" "obj/ntvwm/console_state.obj" "obj/ntvwm/native_publication.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 worker_unit("obj/tests/ntvwm_capture_race.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_capture_race_test.c" "${profile_49}")
 worker_link("ntvwm-capture-race-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/ntvwm_capture_race.obj" "obj/compat/native_publication.obj" "lib-process-observation.lib")
+  INPUTS "obj/tests/ntvwm_capture_race.obj" "obj/ntvwm/native_publication.obj" "lib-process-observation.lib")
 worker_unit("obj/tests/ntvwm_geometry_handoff.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_geometry_handoff_probe.c" "${profile_49}")
 worker_link("ntvwm-geometry-handoff-probe.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/ntvwm_geometry_handoff.obj")

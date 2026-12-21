@@ -28,7 +28,6 @@ int console_mouse_input_valid(const console_mouse_input *);
 int mvdm_mouse_input_push(mvdm_mouse_input *,const mvdm_mouse_input_sample *);
 int mvdm_mouse_input_take(mvdm_mouse_input *,mvdm_mouse_input_sample *);
 int mvdm_softpc_mouse_route_active(void);
-int mvdm_softpc_mouse_active(mvdm_mouse_bridge *);
 DWORD mvdm_softpc_mouse_capacity(mvdm_mouse_bridge *);
 void mvdm_softpc_mouse_reset(mvdm_mouse_bridge *);
 DWORD mvdm_softpc_mouse_submit(mvdm_mouse_bridge *,const console_mouse_input *);

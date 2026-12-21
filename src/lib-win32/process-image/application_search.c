@@ -4,13 +4,6 @@
 
 #define SEARCH_PATH_CHARS 32768u
 
-static BOOL has_extension(PCWSTR image)
-{
-    PCWSTR dot=wcsrchr(image,L'.'),slash=wcsrchr(image,L'\\');
-    PCWSTR forward=wcsrchr(image,L'/');
-    if(forward && (!slash || forward>slash))slash=forward;
-    return dot && (!slash || dot>slash);
-}
 
 static DWORD search_directory(PCWSTR directory,size_t dir,PCWSTR image,size_t length,
     BOOL extension,PWSTR output,DWORD capacity,win32_application_probe probe,void *context)
@@ -62,7 +55,7 @@ static DWORD resolve(PCWSTR image,PWSTR output,DWORD capacity,
     if(!output || !capacity)return ERROR_INVALID_PARAMETER;
     output[0]=0;
     if(!image || !*image || !probe || (!get_path && !entry))return ERROR_INVALID_PARAMETER;
-    extension=has_extension(image);
+    extension=win32_image_has_extension(image);
     image_chars=wcslen(image);
     error=search_directory(NULL,0,image,image_chars,extension,output,capacity,probe,context);
     if(error!=ERROR_FILE_NOT_FOUND)return error;

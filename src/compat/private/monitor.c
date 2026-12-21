@@ -31,12 +31,6 @@ int mvdm_monitor_bind_current_thread(void)
     guest_current_teb()->Vdm=monitor->tib;
     return TRUE;
 }
-BOOL mvdm_monitor_get_printer(mvdm_monitor_printer_view *out)
-{
-    if(!monitor || !out){SetLastError(ERROR_INVALID_STATE);return FALSE;}
-    *out=printer;
-    return TRUE;
-}
 BOOLEAN MonitorInitializePrinterInfo(WORD count,PWORD ports,PUCHAR state,PUCHAR control,PUCHAR status,PUCHAR host)
 {
     if(!monitor || count!=3 || *printer.state)return FALSE;

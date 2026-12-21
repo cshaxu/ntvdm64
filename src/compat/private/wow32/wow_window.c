@@ -10,18 +10,19 @@ typedef struct Borrow { WW view; HWND window; struct Borrow *previous; } Borrow;
 static __declspec(thread) Borrow *top;
 static __declspec(thread) unsigned scopes;
 PVOID WINAPI wow_borrow_mark(void){++scopes;return top;}
-VOID WINAPI wow_borrow_pop(PVOID mark)
+static void unwind(Borrow *mark)
 {
     while(top!=mark){Borrow *b=top;top=b->previous;free(b);}
-    --scopes;
 }
-static void refresh(Borrow *b)
+VOID WINAPI wow_borrow_pop(PVOID mark){unwind(mark);--scopes;}
+static PVOID refresh(Borrow *b)
 {
     HWND w=b->window;
     b->view.style=GetWindowLongA(w,GWL_STYLE);
     b->view.ExStyle=GetWindowLongA(w,GWL_EXSTYLE);
     b->view.hModule=(KHANDLE)GetWindowLongA(w,GWL_HINSTANCE);
     b->view.state=GetClassLongA(w,GCW_ATOM)==32770?WF_DIALOG_WINDOW:0;
+    return &b->view;
 }
 PVOID WINAPI wow_window_words(HWND w)
 {
@@ -29,22 +30,18 @@ PVOID WINAPI wow_window_words(HWND w)
     Borrow *b=calloc(1,sizeof(*b));
     if(!b)return NULL;
     b->window=w;b->previous=top;top=b;
-    refresh(b);
-    return &b->view;
+    return refresh(b);
 }
 VOID WINAPI wow_window_words_release(PVOID words)
 {
-    Borrow *b=words;
-    while(top!=b){Borrow *drop=top;top=drop->previous;free(drop);}
-    top=b->previous;free(b);
+    unwind(((Borrow *)words)->previous);
 }
 PVOID WINAPI wow_user_borrow_window(HWND w)
 {
     if(!scopes&&!top){SetLastError(ERROR_INVALID_STATE);return NULL;}
     for(Borrow *b=top;b;b=b->previous)if(b->window==w){
         if(!IsWindow(w)){SetLastError(ERROR_INVALID_WINDOW_HANDLE);return NULL;}
-        refresh(b);
-        return &b->view;
+        return refresh(b);
     }
     return wow_window_words(w);
 }
@@ -60,25 +57,26 @@ typedef struct Class {
 } Class;
 static Class *classes;
 static SRWLOCK lock=SRWLOCK_INIT;
-static Class *lookup(ATOM atom,HINSTANCE module)
+static WNDPROC class_entry(HINSTANCE h,ATOM a,WNDPROC replacement,DWORD *menu,WC *copy)
 {
-    for(Class *c=classes;c;c=c->next)if(c->atom==atom&&c->module==module)return c;
-    return NULL;
+    BOOL write=replacement || menu;
+    WNDPROC old=NULL;
+    if(write)AcquireSRWLockExclusive(&lock);else AcquireSRWLockShared(&lock);
+    for(Class *c=classes;c;c=c->next){
+        if(c->atom!=a || c->module!=h)continue;
+        old=c->entry;
+        if(replacement)c->entry=replacement;
+        if(copy)*copy=c->words;
+        if(menu)c->words.vpszMenu=*menu;
+        break;
+    }
+    if(write)ReleaseSRWLockExclusive(&lock);else ReleaseSRWLockShared(&lock);
+    return old;
 }
 static WNDPROC redirect(HWND w,WNDPROC replacement,DWORD *menu,WC *copy)
 {
     HINSTANCE h=(HINSTANCE)GetClassLongA(w,GCL_HMODULE);
-    ATOM a=(ATOM)GetClassLongA(w,GCW_ATOM);
-    AcquireSRWLockExclusive(&lock);
-    Class *c=lookup(a,h);
-    WNDPROC old=c?c->entry:NULL;
-    if(c){
-        if(replacement)c->entry=replacement;
-        if(copy)*copy=c->words;
-        if(menu)c->words.vpszMenu=*menu;
-    }
-    ReleaseSRWLockExclusive(&lock);
-    return old;
+    return class_entry(h,(ATOM)GetClassLongA(w,GCW_ATOM),replacement,menu,copy);
 }
 extern LONG WINAPI W32Win16WndProcEx(HWND,UINT,UINT,LONG,DWORD,PWW);
 static WNDPROC guest_proc(DWORD procedure)
@@ -114,12 +112,7 @@ static __declspec(thread) WC class_copy;
 static WNDPROC class_info(HINSTANCE h,LPCSTR name)
 {
     ATOM a=IS_INTRESOURCE(name)?(ATOM)(ULONG_PTR)name:RegisterWindowMessageA(name);
-    AcquireSRWLockShared(&lock);
-    Class *c=lookup(a,h);
-    WNDPROC proc=c?c->entry:NULL;
-    if(c)class_copy=c->words;
-    ReleaseSRWLockShared(&lock);
-    return proc;
+    return class_entry(h,a,NULL,NULL,&class_copy);
 }
 PWC WINAPI wow_user_class_words(HINSTANCE h,LPCSTR name)
 {return class_info(h,name)?&class_copy:NULL;}

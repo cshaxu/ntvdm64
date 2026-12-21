@@ -9,20 +9,18 @@ volatile LONG mvdm_softpc_exit_owner;
 BOOL mvdm_softpc_exit_original_ready;
 mvdm_vm_rundown *mvdm_softpc_exit_rundown;
 static guest_control_fn notify;
-static void *owner;
 static INIT_ONCE group=INIT_ONCE_STATIC_INIT;
 static DWORD result;
 
-void mvdm_softpc_bind_control(guest_control_fn fn,void *arg)
+void mvdm_softpc_bind_control(guest_control_fn fn)
 {
-    owner=arg;
     notify=fn;
     InitOnceInitialize(&group);
 }
 static BOOL CALLBACK request_group(PINIT_ONCE once,void *arg,void **ctx)
 {
     (void)once;(void)arg;(void)ctx;
-    result=notify(owner,MVDM_EXIT_CONSOLE_GROUP,0,0);
+    result=notify(MVDM_EXIT_CONSOLE_GROUP,0,0);
     return TRUE;
 }
 DWORD mvdm_softpc_request_console_exit(void)
@@ -33,7 +31,7 @@ DWORD mvdm_softpc_request_console_exit(void)
 }
 DWORD WINAPI NtvdmReportWowStartup(ULONG request,USHORT task,BOOL bind)
 {
-    return notify ? notify(owner,bind?MVDM_WOW_BIND:MVDM_WOW_STARTED,request,task):ERROR_INVALID_STATE;
+    return notify ? notify(bind?MVDM_WOW_BIND:MVDM_WOW_STARTED,request,task):ERROR_INVALID_STATE;
 }
 
 static DWORD permission(DWORD wait)
@@ -58,17 +56,17 @@ DWORD WINAPI NtvdmAuthorizeExit(DWORD status)
     if(!prior){
         DWORD instruction=permission(0);
         if(instruction==WAIT_TIMEOUT){
-            notify(owner,MVDM_EXIT_PARTICIPANT,0,0);
+            notify(MVDM_EXIT_PARTICIPANT,0,0);
             instruction=permission(INFINITE);
         }
         if(instruction==WAIT_OBJECT_0+2 && mvdm_softpc_exit_original_ready &&
-           !notify(owner,MVDM_EXIT_CONSOLE_CONTROL,0,0))Sleep(INFINITE);
+           !notify(MVDM_EXIT_CONSOLE_CONTROL,0,0))Sleep(INFINITE);
         if(instruction==WAIT_OBJECT_0 || instruction==WAIT_FAILED){
-            notify(owner,MVDM_EXIT_STATUS_ON_LOSS,0,0);
+            notify(MVDM_EXIT_STATUS_ON_LOSS,0,0);
             return ERROR_INVALID_HANDLE;
         }
     }
-    return notify(owner,MVDM_EXIT_STATUS,0,0)==ERROR_INVALID_HANDLE?ERROR_INVALID_HANDLE:status;
+    return notify(MVDM_EXIT_STATUS,0,0)==ERROR_INVALID_HANDLE?ERROR_INVALID_HANDLE:status;
 }
 void ntvdm_worker_lifecycle_authorize_exit(void)
 {
@@ -78,5 +76,5 @@ void ntvdm_worker_lifecycle_authorize_exit(void)
         if(mvdm_vm_rundown_close(mvdm_softpc_exit_rundown,TRUE))RaiseFailFastException(NULL,NULL,0);
         mvdm_vm_ingress_reset();
     }
-    if(notify(owner,MVDM_EXIT_CLOSE_FRONTENDS,0,0))RaiseFailFastException(NULL,NULL,0);
+    if(notify(MVDM_EXIT_CLOSE_FRONTENDS,0,0))RaiseFailFastException(NULL,NULL,0);
 }

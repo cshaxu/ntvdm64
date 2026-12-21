@@ -1,4 +1,4 @@
-#include "compat/include/native_console_text_frame.h"
+#include "ntvwm-exe/native_console_text_frame.h"
 #include <wchar.h>
 static LONG clamp(LONGLONG x,LONG limit){return (LONG)max(0,min(x,limit-1));}
 DWORD ntvwm_mouse_geometry(ntvwm_mouse *m,SMALL_RECT rect,DWORD h)

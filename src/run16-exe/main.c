@@ -269,15 +269,8 @@ static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_f
     end_worker_win16_directory(&win16_directory);
     if ((binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_WIN16 ||
         (binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_SEPWOW) {
-        CHAR root[MAX_PATH],short_root[MAX_PATH];
-        PSTR guest=NULL;DWORD bytes=0,length;
-        result=compat_system_root_a(root,sizeof(root));
-        if(result)goto done;
-        length=GetShortPathNameA(root,short_root,sizeof(short_root));
-        if(!length){result=GetLastError();goto done;}
-        if(length>=sizeof(short_root)){result=ERROR_FILENAME_EXCED_RANGE;goto done;}
-        result=common_guest_environment_root(environment.Buffer,environment.Length,
-            short_root,&guest,&bytes);
+        PSTR guest=NULL;DWORD bytes=0;
+        result=common_guest_environment_root(environment.Buffer,environment.Length,NULL,&guest,&bytes);
         if(result)goto done;
         RtlFreeAnsiString(&environment);
         environment.Buffer=guest;

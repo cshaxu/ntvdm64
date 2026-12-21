@@ -41,6 +41,9 @@ int main(int argc,char **argv)
     CHECK(worker!=NULL); CloseHandle(worker); worker=NULL;
     CHECK(OpenNtBaseReservationAbandon(state,first)); /* Claimed self must survive. */
     CHECK(OpenNtBaseReservationClaimWorker(state,GetCurrentProcessId(),10,&claimed,&task,&console,&shared_wow,&worker)==ERROR_ALREADY_EXISTS);
+    CHECK(OpenNtBaseReservationReleaseWorker(state,first,101,7)==ERROR_ACCESS_DENIED);
+    CHECK(OpenNtBaseReservationRelease(state,first,GetCurrentProcessId(),9)==ERROR_ACCESS_DENIED);
+    CHECK(OpenNtBaseReservationRetainWorker(state,first,101,8,&worker)==ERROR_ACCESS_DENIED && !worker);
     CHECK(OpenNtBaseReservationRelease(state,first,102,7)==ERROR_ACCESS_DENIED);
     CHECK(OpenNtBaseReservationRelease(state,first,101,7)==ERROR_SUCCESS);
     CHECK(OpenNtBaseReservationPrepareWorker(state,third,103,9,self)==ERROR_SUCCESS);

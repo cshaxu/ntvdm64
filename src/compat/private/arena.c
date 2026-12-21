@@ -142,7 +142,7 @@ static int change(void *p,uint32_t n,int commit)
 {
     arena *a=current();
     if(!a || !n)return 0;
-    ULONG off=(BYTE *)p-a->base;
+    uintptr_t off=(uintptr_t)p-(uintptr_t)a->base;
     if(off>=a->size || n>a->size-off)return 0;
     if(!a->length || off+n<=a->pool || off>=a->pool+a->length)return 1;
     if(off<a->pool || off+n>a->pool+a->length || (off-a->pool)%frame || n%frame) {
@@ -154,8 +154,6 @@ static int change(void *p,uint32_t n,int commit)
     if(!commit) ZeroMemory(p,n);
     return 1;
 }
-void *mvdm_softpc_physical_commit(void *p,uint32_t size) {return change(p,size,1)?p:NULL;}
-int mvdm_softpc_physical_decommit(void *p,uint32_t size) {return change(p,size,0);}
 #include "compat/include/nt_memory_win32.h"
 static int in_heap(void *p)
 {
@@ -164,17 +162,18 @@ static int in_heap(void *p)
 }
 static int page_span(void *p,SIZE_T size,int commit)
 {
-    ULONG addr=(ULONG)p, first=addr&~4095u;
-    if(!size || addr>UINT32_MAX-size || addr+size>UINT32_MAX-4095u) {
+    uintptr_t addr=(uintptr_t)p, first=addr&~(uintptr_t)4095;
+    if(!size || size>UINTPTR_MAX-addr || addr+size>UINTPTR_MAX-4095u) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return 0;
     }
-    return change((void *)first,(addr+size+4095u-first)&~4095u,commit);
+    SIZE_T span=((addr+size+4095u)&~(uintptr_t)4095)-first;
+    return span<=UINT32_MAX && change((void *)first,(uint32_t)span,commit);
 }
 LPVOID WINAPI mvdm_nt_memory_virtual_alloc(LPVOID p,SIZE_T n,DWORD type,DWORD prot)
 {
     if(type==MEM_COMMIT && prot==PAGE_READWRITE && in_heap(p))
-        return page_span(p,n,1)?(void *)((ULONG)p&~4095u):NULL;
+        return page_span(p,n,1)?(void *)((uintptr_t)p&~(uintptr_t)4095):NULL;
     return VirtualAlloc(p,n,type,prot);
 }
 BOOL WINAPI mvdm_nt_memory_virtual_free(LPVOID p,SIZE_T n,DWORD type)

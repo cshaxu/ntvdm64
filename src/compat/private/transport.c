@@ -67,9 +67,7 @@ BOOL ntcon_worker_decode_input(const console_io_input *w,INPUT_RECORD *r)
         if(w->menu>65535 || w->focus>65535 || w->buttons>3 || w->flags>255 || w->control>511 ||
             w->repeat || w->character || w->scan || w->key_down || w->virtual_key || !console_frame_mouse_input_valid(&m))return FALSE;
         memcpy(&r->Event,&m,sizeof(m));break;}
-    case KEY_EVENT:
-        if(w->key_down>1 || w->repeat>65535 || w->virtual_key>65535 || w->scan>65535 || w->character>65535)return FALSE;
-        r->Event.KeyEvent=(KEY_EVENT_RECORD){w->key_down,(WORD)w->repeat,(WORD)w->virtual_key,(WORD)w->scan,{(WORD)w->character},w->control};break;
+    case KEY_EVENT:return console_decode_key(w,&r->Event.KeyEvent);
     case MOUSE_EVENT:r->Event.MouseEvent=(MOUSE_EVENT_RECORD){pos,w->buttons,w->control,w->flags};break;
     case FOCUS_EVENT:r->Event.FocusEvent.bSetFocus=w->focus;break;
     case MENU_EVENT:r->Event.MenuEvent.dwCommandId=w->menu;break;
@@ -81,12 +79,10 @@ BOOL ntcon_worker_decode_input(const console_io_input *w,INPUT_RECORD *r)
 DWORD ntcon_worker_prepend_keys_tagged(ntcon_worker_client *c,const INPUT_RECORD *records,const uint64_t *tags,DWORD n,console_io_reply *reply)
 {
     if(!records || !n || n>CONSOLE_IO_INPUT_CAPACITY)return ERROR_INVALID_PARAMETER;
-    console_io_input wire[CONSOLE_IO_INPUT_CAPACITY]={0};
+    console_io_input wire[CONSOLE_IO_INPUT_CAPACITY];
     for(DWORD i=0;i<n;i++){
         if(records[i].EventType!=KEY_EVENT)return ERROR_INVALID_DATA;
-        const KEY_EVENT_RECORD *k=&records[i].Event.KeyEvent;
-        wire[i]=(console_io_input){KEY_EVENT,0,k->dwControlKeyState,k->wRepeatCount,k->wVirtualKeyCode,
-            k->wVirtualScanCode,k->uChar.UnicodeChar,!!k->bKeyDown};
+        wire[i]=console_encode_key(&records[i].Event.KeyEvent);
         if(tags){wire[i].receipt_low=(DWORD)tags[i];wire[i].receipt_high=(DWORD)(tags[i]>>32);}
     }
     console_io_request q={0};q.operation=CONSOLE_IO_PREPEND_KEYS;q.state.count=n;q.bytes=n*sizeof(*wire);q.data=(BYTE *)wire;

@@ -356,7 +356,7 @@
     },
     {
       "path" : "src/compat/private/winbasep.h",
-      "sha256" : "724eb10b62beb8990e6352c9d9f75c6c0ca6b8e21f98d106bd760c36aff3e6bc"
+      "sha256" : "f700e1377fa97ca88aedca8e25d317691ca44fd0b848506b87c52630cdf125aa"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
@@ -391,7 +391,7 @@
     }
   ]
 ,
-"sha256":"33FCEC751F68210F815F322AC7CC9AD7EBA05132A4A2469FE521D676AD91EB4B"}
+"sha256":"B42C887777D9C734631D8B5DE4F49E260D152AFABB6459666BC21AA5C411BD91"}
 ,
 {
   "acceptance" : "candidate",

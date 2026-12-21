@@ -11,11 +11,6 @@ int mvdm_guest_location_set_real_mode(mvdm_guest_location *p, uint16_t seg, uint
     return 1;
 }
 
-int mvdm_guest_location_from_far_value(mvdm_guest_location *p, uint32_t far_ptr)
-{
-    return mvdm_guest_location_set_real_mode(p, (uint16_t)(far_ptr >> 16), (uint16_t)far_ptr);
-}
-
 int guest_memory_lease_begin(guest_memory_lease_context *c)
 {
     if (!c) return 0;

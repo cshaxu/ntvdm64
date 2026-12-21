@@ -1,4 +1,4 @@
-#include "compat/include/native_console_text_frame.h"
+#include "ntvwm-exe/native_console_text_frame.h"
 #include <stdio.h>
 #include <string.h>
 

@@ -55,7 +55,7 @@ int main(void)
     if (!mvdm_guest_location_release(&lease, 1) ||
         memory.bytes[address] != 0xa5 || memory.bytes[address + 8u] != 0xa5)
         return 3;
-    if (!mvdm_guest_location_from_far_value(&location, 0x12340056u) ||
+    if (!mvdm_guest_location_set_real_mode(&location, 0x1234u, 0x0056u) ||
         !mvdm_guest_location_acquire(&location, 1u, GUEST_MEMORY_ACCESS_READ,
             &lease) || !mvdm_guest_location_release(&lease, 0)) return 4;
     if (!mvdm_guest_location_acquire(&location, 0u, GUEST_MEMORY_ACCESS_WRITE,

@@ -51,13 +51,10 @@ BOOL ntvdm_console_publish_video(const console_video_description *d,const void *
         return result(err);
     }
     if(!d || !pixels || n!=d->bytes || n>SIZE_MAX-sizeof(*d))return result(ERROR_INVALID_DATA);
-    console_video_description *packet=malloc(sizeof(*d)+n);
+    console_video_description *packet=HeapAlloc(GetProcessHeap(),0,sizeof(*d)+n);
     if(!packet)return result(ERROR_OUTOFMEMORY);
     *packet=*d;memcpy(packet+1,pixels,n);
-    BOOL deferred=FALSE;
-    DWORD err=worker_base_publication_offer(e->publisher,packet,sizeof(*d)+n,&deferred);
-    if(!err && !deferred)err=worker_base_publication_commit(e->publisher,packet,sizeof(*d)+n);
-    free(packet);return result(err);
+    return result(worker_base_publication_submit(e->publisher,packet,sizeof(*d)+n,TRUE));
 }
 void NtvdmConsoleTextColours(const PALETTEENTRY *p)
 {

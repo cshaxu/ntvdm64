@@ -9,7 +9,6 @@ struct wow_user_task_lifecycle {
     PFNWOWHANDLERSIN callbacks;
     Task *head;
     HANDLE idle;
-    PFNW32ET hung;
 };
 typedef struct wow_user_task_lifecycle State;
 static __declspec(thread) Task self;
@@ -104,7 +103,7 @@ static BOOL WINAPI handlers(PFNW32ET cb,HANDLE event)
     State *s=active();
     DWORD flags;
     if(!s||!cb||!GetHandleInformation(event,&flags))return FALSE;
-    s->hung=cb;s->idle=event;
+    s->idle=event;
     return TRUE;
 }
 static DWORD WINAPI wait_input(HANDLE event)
@@ -297,16 +296,6 @@ static BOOL resize_text(wow_edit_storage *store, UINT bytes, UINT flags)
     return TRUE;
 }
 
-BOOL wow_edit_storage_reserve(wow_edit_storage *store, UINT length)
-{
-    if (length < store->capacity)
-        return TRUE;
-    /* LocalReAlloc16 takes a WORD. Input is already a host snapshot,
-     * so there is no movable guest pointer to update via ParamMap. */
-    return length <= MAXWORD - edit_extra &&
-           resize_text(store, length + edit_extra, LHND) && length < store->capacity;
-}
-
 BOOL wow_edit_storage_adopt(wow_edit_storage *store, HANDLE text)
 {
     UINT capacity, length = 0;
@@ -361,7 +350,10 @@ BOOL wow_edit_storage_write(wow_edit_storage *store, const char *bytes, UINT len
 {
     char *dest;
     UINT previous = store->length;
-    if (!store->text || !wow_edit_storage_reserve(store, length))
+    if (!store->text) return FALSE;
+    /* LocalReAlloc16 takes a WORD. Leave room for the terminating NUL. */
+    if (length >= store->capacity && (length > MAXWORD - edit_extra ||
+        !resize_text(store, length + edit_extra, LHND) || length >= store->capacity))
         return FALSE;
     dest = active()->callbacks.pfnLocalLock(store->text, store->instance);
     if (!dest)
@@ -471,8 +463,7 @@ static BOOL publish_edit(wow_native_edit *edit)
 {
     UINT length;
     char *bytes = native_bytes(edit, &length);
-    BOOL ok;
-    ok = bytes && wow_edit_storage_write(&edit->store, bytes, length);
+    BOOL ok = bytes && wow_edit_storage_write(&edit->store, bytes, length);
     if (bytes) HeapFree(GetProcessHeap(), 0, bytes);
     ++edit->published;
     if (!ok && edit->store.text) {

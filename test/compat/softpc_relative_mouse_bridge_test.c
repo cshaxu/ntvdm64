@@ -111,13 +111,13 @@ int main(void)
     first.mouse=NULL;
     assert(compat_host_context_unbind(&first));
     assert(!mvdm_softpc_mouse_current());
-    assert(!mvdm_softpc_mouse_pending(&s) && !mvdm_softpc_mouse_active(&s));
+    assert(!mvdm_softpc_mouse_pending(&s) && !s.active);
     assert(!mvdm_softpc_mouse_next(&s,&out));
     submit(&s,CONSOLE_MOUSE_MOVE,1,0,0,640,400,ERROR_INVALID_STATE);
     submit(&s,CONSOLE_MOUSE_ENTER,0,0,0,640,400,ERROR_SUCCESS);
     submit(&s,CONSOLE_MOUSE_ENTER,0,0,0,640,400,ERROR_INVALID_STATE);
     take(&s,CONSOLE_MOUSE_ENTER,0,0,0);
-    assert(mvdm_softpc_mouse_active(&s));
+    assert(s.active);
     /* Two half-unit movements retain their remainder, with no fake press. */
     submit(&s,CONSOLE_MOUSE_MOVE,0,1,0,640,400,ERROR_SUCCESS);
     take(&s,CONSOLE_MOUSE_MOVE,0,0,0);
@@ -145,13 +145,13 @@ int main(void)
     submit(&s,CONSOLE_MOUSE_ENTER,0,0,0,640,400,ERROR_SUCCESS);
     submit(&s,CONSOLE_MOUSE_MOVE,7,2,1,640,400,ERROR_SUCCESS);
     take(&s,CONSOLE_MOUSE_LEAVE,0,0,0);
-    assert(mvdm_softpc_mouse_active(&s));
+    assert(s.active);
     mvdm_softpc_mouse_leave(&s);
-    assert(!mvdm_softpc_mouse_active(&s) && mvdm_softpc_mouse_pending(&s));
+    assert(!s.active && mvdm_softpc_mouse_pending(&s));
     take(&s,CONSOLE_MOUSE_ENTER,0,0,0);
     take(&s,CONSOLE_MOUSE_MOVE,7,1,1);
-    assert(mvdm_softpc_mouse_active(&s) && !mvdm_softpc_mouse_pending(&s));
-    assert(!mvdm_softpc_mouse_active(&other) && !mvdm_softpc_mouse_pending(&other));
+    assert(s.active && !mvdm_softpc_mouse_pending(&s));
+    assert(!other.active && !mvdm_softpc_mouse_pending(&other));
     /* Full-queue failure cannot change producer ownership or remainder. */
     for(i=0;i<MVDM_MOUSE_INPUT_CAPACITY;++i) {
         assert(mvdm_softpc_mouse_capacity(&s)==MVDM_MOUSE_INPUT_CAPACITY-i && !locked);

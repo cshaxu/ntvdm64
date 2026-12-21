@@ -1,6 +1,15 @@
 #ifndef WIN32_APPLICATION_SEARCH_H
 #define WIN32_APPLICATION_SEARCH_H
 #include <windows.h>
+#include <wchar.h>
+static __inline BOOL win32_image_has_extension(PCWSTR image)
+{
+    PCWSTR dot=wcsrchr(image,L'.'),slash=wcsrchr(image,L'\\');
+    PCWSTR forward=wcsrchr(image,L'/');
+    if(forward && (!slash || forward>slash))slash=forward;
+    return dot && (!slash || dot>slash);
+}
+
 #ifdef __cplusplus
 extern "C" {
 #endif

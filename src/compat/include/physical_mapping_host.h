@@ -9,5 +9,3 @@ void mvdm_softpc_ems_pool_destroy(uint32_t);
 void VdmSetPhysRecStructs(unsigned long,unsigned long,unsigned long);
 long VdmMapDosMemory(unsigned long,unsigned long,unsigned long);
 long VdmUnmapDosMemory(unsigned long,unsigned long);
-void *mvdm_softpc_physical_commit(void *,uint32_t);
-int mvdm_softpc_physical_decommit(void *,uint32_t);

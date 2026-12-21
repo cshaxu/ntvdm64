@@ -40,11 +40,10 @@ int main(void)
     HANDLE handle = (HANDLE)(ULONG_PTR)0x1234, thread;
     DWORD result = 1;
     BOOL thread_done;
-    mvdm_monitor_printer_view view;
     POPENNT_SUPPORT_TEB teb = opennt_support_current_teb();
 
     CHECK(teb && !teb->Vdm);
-    CHECK(!mvdm_monitor_get_printer(&view) && GetLastError() == ERROR_INVALID_STATE);
+    CHECK(!mvdm_monitor_bind_current_thread() && GetLastError() == ERROR_INVALID_STATE);
     CHECK(!mvdm_monitor_bind_provider(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(mvdm_monitor_bind_provider(&provider));
     CHECK(!mvdm_monitor_bind_provider(&other) && GetLastError() == ERROR_INVALID_PARAMETER);

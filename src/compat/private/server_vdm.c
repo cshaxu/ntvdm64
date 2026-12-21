@@ -152,7 +152,7 @@ static NTSTATUS make_wait(BOOL manual,HANDLE *event,HANDLE *out)
 {
     HANDLE e=CreateEventW(NULL,manual,FALSE,NULL);uint32_t id;
     if(!e)return STATUS_NO_MEMORY;
-    NTSTATUS rc=OpenNtBaseDeliverScopedWait(request.resources->scope,e,&id);
+    NTSTATUS rc=OpenNtBaseDeliverScopedWait(request.resources,e,&id);
     if(rc){CloseHandle(e);return rc;}
     *event=e;*out=ULongToHandle(id);return 0;
 }
@@ -162,7 +162,7 @@ static NTSTATUS parent(PDOSRECORD d,HANDLE *out,BOOL resident)
     if(rc)return rc;
     rc=server_redirect(d->lpVDMInfo,resident);
     if(rc){
-        OPENNT_BASE_RESOURCE_SCOPE *s=request.resources->scope;
+        OPENNT_BASE_RESOURCE_SCOPE *s=request.resources;
         broker_vdm_receipt_revoke(s->streams,s->generation,HandleToULong(d->hWaitForParentServer));
         CloseHandle(d->hWaitForParent);d->hWaitForParent=NULL;return rc;
     }
@@ -358,7 +358,7 @@ static NTSTATUS wow_submit(BASE_CHECKVDM_MSG *q,PVDMINFO v)
         rc=make_wait(TRUE,&p->hWaitForParent,&p->hWaitForParentServer);
         if(rc){free(p);return rc;}
         if(!PostMessageW(w->exec,WM_USER,0,0)){
-            OPENNT_BASE_RESOURCE_SCOPE *s=request.resources->scope;
+            OPENNT_BASE_RESOURCE_SCOPE *s=request.resources;
             broker_vdm_receipt_revoke(s->streams,s->generation,HandleToULong(p->hWaitForParentServer));
             CloseHandle(p->hWaitForParent);free(p);return STATUS_INVALID_HANDLE;
         }

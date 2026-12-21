@@ -36,12 +36,15 @@ static DWORD send_frame(void *context,const void *payload,SIZE_T bytes)
 }
 static DWORD offer(worker_base_publication *p,DWORD value)
 {
-    fixture_copy copy={0};BOOL queued=FALSE;DWORD error;
+    fixture_copy copy={0};
     console_video_description *description=&copy.description;copy.value=value;
     description->kind=CONSOLE_VIDEO_TEXT_FRAME;description->width=2;description->height=1;
     description->stride=4;description->bytes=sizeof(value);
-    error=worker_base_publication_offer(p,&copy,sizeof(copy),&queued);
-    return error ? error : queued ? 0 : ERROR_NOT_READY;
+    if(value&1)return worker_base_publication_submit(p,&copy,sizeof(copy),FALSE);
+    fixture_copy *owned=HeapAlloc(GetProcessHeap(),0,sizeof(copy));
+    if(!owned)return ERROR_OUTOFMEMORY;
+    *owned=copy;
+    return worker_base_publication_submit(p,owned,sizeof(copy),TRUE);
 }
 static DWORD capture_source(void *context,void **payload,SIZE_T *bytes)
 {
@@ -99,11 +102,11 @@ int main(void)
     /* Palette/cursor/font differences are represented in the complete
      * descriptor/payload, not just character memory. Change a palette only. */
     {
-        fixture_copy copy={0};BOOL queued=FALSE;
+        fixture_copy copy={0};
         console_video_description *description=&copy.description;copy.value=201;
         description->kind=CONSOLE_VIDEO_TEXT_FRAME;description->width=2;description->height=1;
         description->stride=4;description->bytes=4;description->palette[0]=123;
-        CHECK(!worker_base_publication_offer(p,&copy,sizeof(copy),&queued) && queued);
+        CHECK(!worker_base_publication_submit(p,&copy,sizeof(copy),FALSE));
         CHECK(WaitForSingleObject(ack,5000)==WAIT_OBJECT_0 && calls==4);
     }
     CHECK(offer(p,202)==0 && !worker_base_publication_active(p,FALSE));
@@ -121,11 +124,11 @@ int main(void)
         fixture_copy copy={0};LONG before=calls;
         copy.description.bytes=4;copy.value=205;
         p=worker_base_publication_create(send_frame,NULL,shutdown);CHECK(p);
-        CHECK(!worker_base_publication_commit(p,&copy,sizeof(copy)) && calls==before+1);
-        CHECK(!worker_base_publication_commit(p,&copy,sizeof(copy)) && calls==before+2);
+        CHECK(!worker_base_publication_submit(p,&copy,sizeof(copy),FALSE) && calls==before+1);
+        CHECK(!worker_base_publication_submit(p,&copy,sizeof(copy),FALSE) && calls==before+2);
         copy.description.palette[0]=42;
-        CHECK(!worker_base_publication_commit(p,&copy,sizeof(copy)) && calls==before+3);
-        CHECK(worker_base_publication_offer(p,NULL,0,NULL)==ERROR_INVALID_PARAMETER);
+        CHECK(!worker_base_publication_submit(p,&copy,sizeof(copy),FALSE) && calls==before+3);
+        CHECK(worker_base_publication_submit(p,NULL,0,FALSE)==ERROR_INVALID_PARAMETER);
         worker_base_publication_destroy(p);
     }
     {

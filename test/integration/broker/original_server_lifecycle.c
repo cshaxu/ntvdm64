@@ -4,7 +4,6 @@
 #include "compat/include/base_client.h"
 #include "compat/include/base_transport.h"
 #include "compat/include/base_config.h"
-extern const OPENNT_BASE_PROCESS_PROVIDER BaseProcessProvider;
 #include <base_server.h>
 #include <base_dispatch.h>
 #include "common/base_srv/base_startup.h"
@@ -202,8 +201,8 @@ NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, void *capture,
         if (!OpenNtBaseEncodeGetCommand((PBASE_API_MSG)message,2,1,getRequest,sizeof(getRequest),&payloadBytes)) return STATUS_INVALID_PARAMETER;
         if (OpenNtBasePrepareGetCommand(getRequest,payloadBytes,1,(PBASE_API_MSG)message,&getCommand)) return STATUS_NO_MEMORY;
     }
-    const OPENNT_BASE_RESOURCE_BINDING *previous=OpenNtBaseBindResources(
-        operation==BROKER_VDM_GET_NEXT?&worker_scope.binding:&parent_scope.binding);
+    OPENNT_BASE_RESOURCE_SCOPE *previous=OpenNtBaseBindResources(
+        operation==BROKER_VDM_GET_NEXT?&worker_scope:&parent_scope);
     result = OpenNtBaseDispatchOperation(message,operation,length);
     OpenNtBaseBindResources(previous);
     if (operation==BROKER_VDM_UPDATE) {
@@ -293,7 +292,7 @@ static DWORD WINAPI enqueue_after_wait(LPVOID unused)
     CSR_THREAD localThread = thread;
     if (OpenNtBaseServerRequestThread()!=NULL) return 3;
     if (WaitForSingleObject(enqueueGate,5000) != WAIT_OBJECT_0) return 2;
-    if(OpenNtBaseBindResources(&parent_scope.binding))return 8;
+    if(OpenNtBaseBindResources(&parent_scope))return 8;
     localThread.ClientId.UniqueThread=(HANDLE)GetCurrentThreadId();
     if (OpenNtBaseBindServerRequestThread(&localThread)!=NULL) return 4;
     if (OpenNtBaseBindProcessRegistry(&processRegistry)!=NULL) return 6;
@@ -315,7 +314,7 @@ static DWORD WINAPI enqueue_after_wait(LPVOID unused)
 
 static int registry_setup(void)
 {
-    CHECK(OpenNtBaseInitializeProcessRegistry(&processRegistry,&BaseProcessProvider));
+    CHECK(OpenNtBaseInitializeProcessRegistry(&processRegistry));
     CHECK(OpenNtBaseBindProcessRegistry(&processRegistry)==NULL);
     CHECK(OpenNtBaseRegisterProcess(&processRegistry,&caller,GetCurrentProcess()));
     CHECK(caller.SequenceNumber==1);
@@ -779,10 +778,10 @@ int main(int argc, char **argv)
     CHECK(OpenNtBaseBindServerRequestThread(&thread)==&nested);
     CHECK(!broker_vdm_receipts_initialize(&streams,1) && !broker_vdm_receipts_initialize(&incoming,2));
     InitializeCriticalSection(&stream_lock);
-    OpenNtBaseInitializeResourceScope(&parent_scope,GetCurrentProcess(),&streams,1,BROKER_VDM_PARENT_WAIT,&next_wait);
-    OpenNtBaseInitializeResourceScope(&worker_scope,GetCurrentProcess(),&streams,1,BROKER_VDM_WORKER_WAIT,&next_wait);
+    OpenNtBaseInitializeResourceScope(&parent_scope,&streams,1,BROKER_VDM_PARENT_WAIT,&next_wait);
+    OpenNtBaseInitializeResourceScope(&worker_scope,&streams,1,BROKER_VDM_WORKER_WAIT,&next_wait);
     parent_scope.resident=parent_scope.reservation=(OPENNT_BASE_RECEIPT_ROUTE){&stream_lock,&incoming};
-    CHECK(!OpenNtBaseBindResources(&parent_scope.binding));
+    CHECK(!OpenNtBaseBindResources(&parent_scope));
     CHECK(!redirect_streams());
     BaseSrvVDMInit();
     {
@@ -930,7 +929,7 @@ int main(int argc, char **argv)
     CHECK(!lifecycle(BINARY_TYPE_DOS,dosApp,dosCommand,workingDirectory,dosAppA,FALSE));
     CHECK(!lifecycle(BINARY_TYPE_WIN16,wowApp,L"WRITE.EXE",workingDirectory,wowAppA,FALSE));
     CHECK(!lifecycle(BINARY_TYPE_WIN16,wowApp,L"WRITE.EXE",workingDirectory,wowAppA,TRUE));
-    CHECK(OpenNtBaseBindResources(NULL)==&parent_scope.binding);
+    CHECK(OpenNtBaseBindResources(NULL)==&parent_scope);
     CHECK(OpenNtBaseBindServerRequestThread(NULL)==&thread);
     broker_vdm_receipts_drain(&streams);
     broker_vdm_receipts_drain(&incoming);

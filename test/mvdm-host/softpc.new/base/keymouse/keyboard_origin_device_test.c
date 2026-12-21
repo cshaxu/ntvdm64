@@ -85,7 +85,7 @@ static void do_host_key_up(int key)
 static void replay(void) { int i;
 #include "keyboard_device_replay.inc"
 }
-static void begin(void) { CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,0));CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history)); }
+static void begin(void) { CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){0},1));CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history)); }
 static void end(void) { mvdm_keyboard_history_end(&nt_keyboard_history); }
 int main(void)
 {
@@ -145,7 +145,7 @@ int main(void)
     CHECK(mvdm_keyboard_history_age(&nt_keyboard_history,1)==2);
     Reset6805and8042();
     CHECK(reset_pending_irq_calls==1);
-    CHECK(mvdm_keyboard_history_selected(&nt_keyboard_history)==1);
+    CHECK(nt_keyboard_history.count==1);
     CHECK(!output_full && !pending_8042 && !scanning_discontinued && !held_event_count);
     CHECK(!nt_keyboard_history.prefix);
     CHECK(!PendingKeyboardHistory());

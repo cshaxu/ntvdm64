@@ -228,14 +228,9 @@ void service_capture_initial_management_labels(OPENNT_BASE_WORKER_WATCH *watch)
 
 void service_capture_wow_management_labels(OPENNT_BASE_CONNECTION *connection)
 {
-    LIST_ENTRY *link;
-    for(link=connection->service->worker_watches.Flink;
-        link!=&connection->service->worker_watches;link=link->Flink) {
-        OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
-        if(watch->process.SequenceNumber==connection->process.SequenceNumber && watch->wow) {
-            service_capture_initial_management_labels(watch);break;
-        }
-    }
+    OPENNT_BASE_WORKER_WATCH *watch=service_find_worker_watch(connection->service,
+        connection->process.SequenceNumber);
+    if(watch && watch->wow)service_capture_initial_management_labels(watch);
 }
 
 void service_retire_pending_wow_management_labels(OPENNT_BASE_CONNECTION *connection, ULONG task)

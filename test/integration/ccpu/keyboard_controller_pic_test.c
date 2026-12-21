@@ -215,7 +215,7 @@ int main(void)
     chord_key(43, FALSE, 0x9c, TRUE);
     chord_key(60, FALSE, 0xb8, TRUE);
     chord_key(49, TRUE,  0x2f, TRUE);  /* V */
-    CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,0x71));
+    CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){0x71},1));
     CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
     chord_key(49, FALSE, 0xaf, TRUE);
     mvdm_keyboard_history_end(&nt_keyboard_history);
@@ -282,12 +282,12 @@ int main(void)
         bDelayIntPending=FALSE;
         chord_key(43, TRUE, 0x1c, FALSE);
         kbd_outb(0x60,0xf3);
-        CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,0x72));
+        CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){0x72},1));
         CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
         host_key_down(49);mvdm_keyboard_history_end(&nt_keyboard_history);
         count1=PendingKeyboardHistory();
         CHECK(count1==1);
-        CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,0x73));
+        CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){0x73},1));
         CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
         host_key_up(43);mvdm_keyboard_history_end(&nt_keyboard_history);
         count2=PendingKeyboardHistory();
@@ -297,7 +297,7 @@ int main(void)
         CHECK(after==2);
         CHECK(mvdm_keyboard_history_receipt(&nt_keyboard_history,1)==0x73);
         CHECK(mvdm_keyboard_history_receipt(&nt_keyboard_history,2)==0x72);
-        CHECK(mvdm_keyboard_history_record_receipt(&nt_keyboard_history,0x74));
+        CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,(const uint64_t[]){0x74},1));
         CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));
         fprintf(stderr,"HELD %u/%u/%u next=%u\n",count1,count2,after,(unsigned)nt_keyboard_history.active);
         mvdm_keyboard_history_end(&nt_keyboard_history);

@@ -9,7 +9,6 @@ typedef struct ntvwm_capture {
     HANDLE buffer;
     CONSOLE_SCREEN_BUFFER_INFOEX info;
     CONSOLE_CURSOR_INFO cursor;
-    DWORD output_mode,input_codepage,output_codepage;
 } ntvwm_capture;
 
 DWORD ntvwm_capture_begin(ntvwm_capture *);
@@ -24,6 +23,7 @@ void ntvwm_console_guard_stop(ntvwm_console_guard *);
 DWORD ntvwm_console_hide(HWND);
 /* Explicit process-local buffer; no HANDLE is serialized. */
 DWORD ntvwm_capture_begin_output(ntvwm_capture *,HANDLE);
+COORD ntvwm_cell_tile(DWORD width,DWORD offset,DWORD capacity,SMALL_RECT *);
 DWORD ntvwm_capture_read(ntvwm_capture *,DWORD offset,
     CHAR_INFO *,DWORD capacity,DWORD *count);
 void ntvwm_capture_end(ntvwm_capture *);

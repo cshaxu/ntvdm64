@@ -1,3 +1,4 @@
+#include "compat/include/nt_memory_win32.h"
 #include "physical_mapping_fixture.h"
 #include <errno.h>
 
@@ -17,7 +18,7 @@ static int mapping_owner_isolation(void)
         CHECK(base[i] && mvdm_softpc_physical_arena_initial_commit(base[i], 0x110000));
         base[i][0x40011] = 0x69;
         CHECK(mvdm_softpc_ems_pool_create(&pool[i], 0x8000) == 0);
-        CHECK(mvdm_softpc_physical_commit(base[i] + pool[i], 16384) == base[i] + pool[i]);
+        CHECK(mvdm_nt_memory_virtual_alloc(base[i] + pool[i], 16384,MEM_COMMIT,PAGE_READWRITE) == base[i] + pool[i]);
         CHECK(VdmMapDosMemory(64, pool[i] >> 12, 4) == 0);
         CHECK(VdmMapDosMemory(224, pool[i] >> 12, 4) == 0);
         base[i][0x40011] = (uint8_t)(0x75 + i);
@@ -126,33 +127,33 @@ static int ems_lifecycle(void)
     base = mvdm_softpc_physical_arena_allocate(0x200000);
     CHECK(base && mvdm_softpc_physical_arena_initial_commit(base, 0x110000));
     CHECK(mvdm_softpc_ems_pool_create(&pool, 0x8000) == 0);
-    CHECK(!mvdm_softpc_physical_decommit(base+pool-4096,8192));
+    CHECK(!mvdm_nt_memory_virtual_free(base+pool-4096,8192,MEM_DECOMMIT));
     CHECK(GetLastError()==ERROR_INVALID_PARAMETER);
-    CHECK(mvdm_softpc_physical_commit(base + 0x120000, 4096) == base + 0x120000);
+    CHECK(mvdm_nt_memory_virtual_alloc(base + 0x120000, 4096,MEM_COMMIT,PAGE_READWRITE) == base + 0x120000);
     base[0x120000] = 0x35;
-    CHECK(mvdm_softpc_physical_decommit(base + 0x120000, 4096));
+    CHECK(mvdm_nt_memory_virtual_free(base + 0x120000, 4096,MEM_DECOMMIT));
     CHECK(VirtualQuery(base+0x120000,&info,sizeof info) && info.State==MEM_COMMIT);
     CHECK(base[0x120000]==0x35);base[0x120001]=0x42;
     CHECK(base[0x170000]==0);base[0x170000]=0x61;
 
     for (cycle = 0; cycle < 32; ++cycle) {
-        CHECK(mvdm_softpc_physical_commit(base + pool, 16384) == base + pool);
-        CHECK(mvdm_softpc_physical_commit(base + pool + 16384, 16384) == base + pool + 16384);
+        CHECK(mvdm_nt_memory_virtual_alloc(base + pool, 16384,MEM_COMMIT,PAGE_READWRITE) == base + pool);
+        CHECK(mvdm_nt_memory_virtual_alloc(base + pool + 16384, 16384,MEM_COMMIT,PAGE_READWRITE) == base + pool + 16384);
         CHECK(VdmMapDosMemory(224, pool / 4096, 4) == 0);
         CHECK(VdmMapDosMemory(228, pool / 4096, 4) == 0);
         ((volatile uint8_t *)base)[0xe0000] = 0x5a;
         CHECK(((volatile uint8_t *)base)[0xe4000] == 0x5a);
-        CHECK(mvdm_softpc_physical_decommit(base + pool, 16384));
+        CHECK(mvdm_nt_memory_virtual_free(base + pool, 16384,MEM_DECOMMIT));
         CHECK(VirtualQuery(base + 0xe4000, &info, sizeof(info)) && info.State == MEM_RESERVE);
         CHECK(VdmUnmapDosMemory(224, 4) == 0);
         CHECK(VdmMapDosMemory(224, pool / 4096 + 4, 4) == 0);
         ((volatile uint8_t *)base)[0xe0000] = 0xa5;
-        CHECK(mvdm_softpc_physical_commit(base + pool, 16384) == base + pool);
+        CHECK(mvdm_nt_memory_virtual_alloc(base + pool, 16384,MEM_COMMIT,PAGE_READWRITE) == base + pool);
         for (byte = 0; byte < 16384; ++byte)
             CHECK(((volatile uint8_t *)base)[0xe4000 + byte] == 0);
         CHECK(((volatile uint8_t *)base)[0xe0000] == 0xa5);
-        CHECK(mvdm_softpc_physical_decommit(base + pool, 16384));
-        CHECK(mvdm_softpc_physical_decommit(base + pool + 16384, 16384));
+        CHECK(mvdm_nt_memory_virtual_free(base + pool, 16384,MEM_DECOMMIT));
+        CHECK(mvdm_nt_memory_virtual_free(base + pool + 16384, 16384,MEM_DECOMMIT));
         CHECK(VdmUnmapDosMemory(224, 4) == 0);
         CHECK(VdmUnmapDosMemory(228, 4) == 0);
     }

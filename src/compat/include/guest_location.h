@@ -10,7 +10,6 @@ typedef struct mvdm_guest_location_lease {
 } mvdm_guest_location_lease;
 
 int mvdm_guest_location_set_real_mode(mvdm_guest_location *, uint16_t, uint16_t);
-int mvdm_guest_location_from_far_value(mvdm_guest_location *, uint32_t);
 int mvdm_guest_location_acquire(mvdm_guest_location const *, uint32_t, uint32_t,
     mvdm_guest_location_lease *);
 int mvdm_guest_location_acquire_vm(mvdm_guest_location const *, uint32_t, uint32_t,

@@ -2,7 +2,6 @@
  * No service policy and no fixture implementation of registry operations. */
 #include "basesrv.h"
 #include "compat/include/base_process.h"
-extern const OPENNT_BASE_PROCESS_PROVIDER BaseProcessProvider;
 #include <base_dispatch.h>
 #include "common/base_srv/base_command.h"
 #include <string.h>
@@ -16,7 +15,7 @@ static CRITICAL_SECTION dispatchLock;
 
 DWORD test_registration_start(void)
 {
-    if (!OpenNtBaseInitializeProcessRegistry(&state,&BaseProcessProvider)) return GetLastError();
+    if (!OpenNtBaseInitializeProcessRegistry(&state)) return GetLastError();
     InitializeCriticalSection(&dispatchLock);
     BaseSrvVDMInit();
     return 0;

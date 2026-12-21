@@ -118,10 +118,10 @@ int main(void)
     assert(APPLY() && old_x==0 && old_y==0 && counter.x==SHRT_MIN);
     receive(CONSOLE_MOUSE_LEAVE,0,0,0);
     receive(CONSOLE_MOUSE_ENTER,0,0,0);
-    assert(APPLY() && !mvdm_softpc_mouse_active(&bridge));
+    assert(APPLY() && !bridge.active);
     assert(hides==1);
     assert(!mvdm_softpc_mouse_route_active() && !locked);
-    assert(APPLY() && mvdm_softpc_mouse_active(&bridge));
+    assert(APPLY() && bridge.active);
     assert(interrupts==9 && !locked);
     receive(CONSOLE_MOUSE_LEAVE,0,0,0);
     assert(APPLY());

@@ -112,10 +112,9 @@ static void CALLBACK console_cleanup_request(PTP_CALLBACK_INSTANCE instance,
         OPENNT_LIFECYCLE_GRACE_MS,CONTROL_C_EXIT,NULL);
 }
 
-static DWORD worker_control(void *context, mvdm_softpc_exit_operation operation,
+static DWORD worker_control(mvdm_softpc_exit_operation operation,
     ULONG request, USHORT task)
 {
-    (void)context;
     switch (operation) {
     case MVDM_EXIT_CONSOLE_GROUP:
         return worker_base_request_console_exit();
@@ -145,7 +144,7 @@ static DWORD worker_control(void *context, mvdm_softpc_exit_operation operation,
 void ntvdm_worker_lifecycle_end(void)
 {
     compat_command_bind_start(NULL, NULL);
-    mvdm_softpc_bind_control(NULL, NULL);
+    mvdm_softpc_bind_control(NULL);
     if (lifecycle.exit_wait) {
         SetThreadpoolWait(lifecycle.exit_wait, NULL, NULL);
         WaitForThreadpoolWaitCallbacks(lifecycle.exit_wait, TRUE);
@@ -197,7 +196,7 @@ DWORD ntvdm_worker_lifecycle_begin(session *owner,BOOL character_io)
         if(!lifecycle.fault)return GetLastError();
     }
     compat_command_bind_start(ntvdm_command_start_original, owner);
-    mvdm_softpc_bind_control(worker_control, owner);
+    mvdm_softpc_bind_control(worker_control);
     return ERROR_SUCCESS;
 }
 DWORD ntvdm_worker_lifecycle_activate(void)

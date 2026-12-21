@@ -13,5 +13,4 @@ extern ULONG mvdm_monitor_ntvdm_state;
 #undef pNtVDMState
 #define pNtVDMState (&mvdm_monitor_ntvdm_state)
 BOOL mvdm_monitor_bind_provider(const mvdm_monitor_provider *);
-BOOL mvdm_monitor_get_printer(mvdm_monitor_printer_view *);
 int mvdm_monitor_bind_current_thread(void);

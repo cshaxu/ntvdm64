@@ -8,10 +8,12 @@
 #include <string.h>
 #undef RegCloseKey
 
+typedef enum { PlainValue, QuotedValue, DeletedValue } ValueForm;
 typedef struct Value {
     struct Value *next;
     char *name;
-    DWORD type, data_size; BOOL quoted,deleted;
+    DWORD type, data_size;
+    ValueForm form;
     BYTE *data;
 } Value;
 typedef struct View {
@@ -28,41 +30,46 @@ typedef struct {char *contents; DWORD size,base_size; View *keys;} shadow_image;
 static shadow_image image;
 static const char shadow_overlay_header[]=";NTVDM64-OVERLAY-V1\r\n";
 
-static void discard(View *key)
+static void clear_values(Value **head)
 {
-    while(key->values){
-        Value *v=key->values;
-        key->values=v->next;
+    while(*head){
+        Value *v=*head;
+        *head=v->next;
         free(v);
     }
+}
+
+static View *discard(View *key)
+{
+    View *next=key->next;
+    clear_values(&key->values);
     free(key->path);free(key);
+    return next;
 }
 
 static void release_image(shadow_image *state)
 {
-    while(state->keys){
-        View *k=state->keys;
-        state->keys=k->next;
-        discard(k);
-    }
+    while(state->keys)state->keys=discard(state->keys);
     free(state->contents);
     *state=(shadow_image){0};
 }
 
 void ntvdm_shadow_registry_shutdown(void)
 {
-    while(openKeys){
-        View *k=openKeys;
-        openKeys=k->next;
-        discard(k);
-    }
+    while(openKeys)openKeys=discard(openKeys);
     release_image(&image);
 }
 
-static LONG put(View *key,PCSTR name,DWORD kind,const void *data,DWORD size)
+static Value **value_slot(View *key,PCSTR name)
 {
     Value **p=&key->values;
     while(*p && _stricmp((*p)->name,name))p=&(*p)->next;
+    return p;
+}
+
+static LONG put(View *key,PCSTR name,DWORD kind,const void *data,DWORD size,ValueForm form)
+{
+    Value **p=value_slot(key,name);
     Value *old=*p;
     if(!data)*p=old?old->next:NULL;
     else{
@@ -74,7 +81,7 @@ static LONG put(View *key,PCSTR name,DWORD kind,const void *data,DWORD size)
         v->name=(char *)v->data+size;
         memcpy(v->name,name,n);
         memcpy(v->data,data,size);
-        v->quoted=v->deleted=FALSE;v->type=kind;v->data_size=size;v->next=old?old->next:NULL;
+        v->form=form;v->type=kind;v->data_size=size;v->next=old?old->next:NULL;
         *p=v;
     }
     free(old);
@@ -82,23 +89,15 @@ static LONG put(View *key,PCSTR name,DWORD kind,const void *data,DWORD size)
 }
 
 static const char classes[]="HKEY_CLASSES_ROOT\\";
-static View *find_key(PCSTR path)
+static View *overlay_key(PCSTR path,BOOL create)
 {
-    View *key=image.keys;
-    while(key && _stricmp(key->path,path))key=key->next;
-    return key;
-}
-
-static View *ensure_key(PCSTR path)
-{
-    View *key=find_key(path);
-    if(key)return key;
-    key=calloc(1,sizeof(*key));
+    View **slot=&image.keys;
+    while(*slot && _stricmp((*slot)->path,path))slot=&(*slot)->next;
+    if(*slot || !create)return *slot;
+    View *key=calloc(1,sizeof(*key));
     if(!key)return NULL;
     key->path=_strdup(path);
     if(!key->path){free(key);return NULL;}
-    View **slot=&image.keys;
-    while(*slot)slot=&(*slot)->next;
     return *slot=key;
 }
 
@@ -152,13 +151,10 @@ static LONG parse_record(char *s)
     }
     int n=decode(path);
     if(n<0 || n!=(int)strlen(path) || _strnicmp(path,classes,sizeof(classes)-1))return ERROR_BAD_FORMAT;
-    View *k=ensure_key(path+sizeof(classes)-1);
+    View *k=overlay_key(path+sizeof(classes)-1,TRUE);
     if(!k)return ERROR_NOT_ENOUGH_MEMORY;
     if(key){k->deleted=deleted;return 0;}
-    LONG rc=put(k,name,type,data,(DWORD)length);
-    if(!rc && deleted)for(Value *v=k->values;v;v=v->next)
-        if(!_stricmp(v->name,name)){v->deleted=TRUE;break;}
-    return rc;
+    return put(k,name,type,data,(DWORD)length,deleted?DeletedValue:PlainValue);
 }
 
 /* Read only into an empty unpublished image under the commit lock. */
@@ -224,7 +220,7 @@ static LONG baseline(View *key,HKEY root,PCSTR path)
             DWORD n=maxName+1,bytes=maxSize,kind;
             rc=RegEnumValueA(h,i,name,&n,NULL,&kind,data,&bytes);
             if(rc==ERROR_NO_MORE_ITEMS){rc=0;break;}
-            if(!rc)rc=put(key,name,kind,data,bytes);
+            if(!rc)rc=put(key,name,kind,data,bytes,PlainValue);
         }
         free(data);free(name);
     }
@@ -238,7 +234,7 @@ static LONG property(View *key,char *line)
     if(!strncmp(line,"@=",2)){*line=0;p=line+2;}
     else if(*line=='"' && (p=strstr(++name,"\"="))){*p=0;p+=2;}
     else return ERROR_INVALID_DATA;
-    if(!strcmp(p,"-"))return put(key,name,0,NULL,0);
+    if(!strcmp(p,"-"))return put(key,name,0,NULL,0,PlainValue);
     if(*p=='"'){
         char *src=p+1,*dst=p;
         while(*src && *src!='"'){
@@ -247,16 +243,13 @@ static LONG property(View *key,char *line)
         }
         if(*src!='"')return ERROR_INVALID_DATA;
         *dst=0;
-        LONG rc=put(key,name,REG_SZ,p,(DWORD)(dst-p+1));
-        if(!rc)for(Value *v=key->values;v;v=v->next)
-            if(!_stricmp(name,v->name)){v->quoted=TRUE;break;}
-        return rc;
+        return put(key,name,REG_SZ,p,(DWORD)(dst-p+1),QuotedValue);
     }
     DWORD kind=REG_BINARY;
     if(!_strnicmp(p,"dword:",6)){
         char *end;
         DWORD v=strtoul(p+6,&end,16);
-        return end==p+6||*end?ERROR_INVALID_DATA:put(key,name,REG_DWORD,&v,sizeof(v));
+        return end==p+6||*end?ERROR_INVALID_DATA:put(key,name,REG_DWORD,&v,sizeof(v),PlainValue);
     }
     if(!_strnicmp(p,"hex:",4))p+=4;
     else if(!_strnicmp(p,"hex(",4)){
@@ -274,7 +267,7 @@ static LONG property(View *key,char *line)
         dest[n++]=(BYTE)b;
         p=*end?end+1:end;
     }
-    return put(key,name,kind,dest,n);
+    return put(key,name,kind,dest,n,PlainValue);
 }
 
 static PCSTR descendant(PCSTR parent,PCSTR path)
@@ -300,7 +293,7 @@ static LONG load(View *key,HKEY root,PCSTR path)
             char port[]="COM1",device[1024];
             for(;port[3]<='9';++port[3]){
                 if(QueryDosDeviceA(port,device,ARRAYSIZE(device))){
-                    LONG rc=put(key,port,REG_SZ,port,sizeof(port));
+                    LONG rc=put(key,port,REG_SZ,port,sizeof(port),PlainValue);
                     if(rc)return rc;
                 }
             }
@@ -321,7 +314,7 @@ static LONG load(View *key,HKEY root,PCSTR path)
             char *end=strrchr(++s,']');
             if(end)*end=0;
             if(end && *s=='-' && !_strnicmp(s+1,prefix,strlen(prefix)) && !_stricmp(s+1+strlen(prefix),path)){
-                while(key->values)put(key,key->values->name,0,NULL,0);
+                clear_values(&key->values);
                 rc=ERROR_FILE_NOT_FOUND;
             }
             match=end && !_strnicmp(s,prefix,strlen(prefix)) && !_stricmp(s+strlen(prefix),path);
@@ -334,14 +327,14 @@ static LONG load(View *key,HKEY root,PCSTR path)
     }
     free(text);
     if(root==HKEY_CLASSES_ROOT && (!rc||rc==ERROR_FILE_NOT_FOUND||rc==ERROR_PATH_NOT_FOUND)){
-        View *overlay=find_key(path);
+        View *overlay=overlay_key(path,FALSE);
         if(!overlay && rc)for(View *k=image.keys;k;k=k->next)
             if(descendant(path,k->path))return 0;
         if(overlay){
             if(overlay->deleted)return ERROR_FILE_NOT_FOUND;
             rc=0;
             for(Value *v=overlay->values;v && !rc;v=v->next)
-                rc=put(key,v->name,v->type,v->deleted?NULL:v->data,v->data_size);
+                rc=put(key,v->name,v->type,v->form==DeletedValue?NULL:v->data,v->data_size,PlainValue);
         }
     }
     return rc;
@@ -384,11 +377,13 @@ LSTATUS WINAPI RegQueryValueEx(HKEY h,PCSTR name,DWORD *reserved,DWORD *kind,BYT
 {
     if(reserved)return ERROR_INVALID_PARAMETER;
     AcquireSRWLockShared(&lock);
-    LONG rc=ERROR_INVALID_HANDLE; __try {
-    View *k=*lookup(h);
-    rc=k?ERROR_FILE_NOT_FOUND:ERROR_INVALID_HANDLE;
-    if(k)for(Value *v=k->values;v;v=v->next)
-        if(!_stricmp(v->name,name?name:"")){rc=readValue(v,kind,data,size);break;}
+    LONG rc=ERROR_INVALID_HANDLE;
+    __try {
+        View *k=*lookup(h);
+        if(k){
+            Value *v=*value_slot(k,name?name:"");
+            rc=v?readValue(v,kind,data,size):ERROR_FILE_NOT_FOUND;
+        }
     } __finally {ReleaseSRWLockShared(&lock);}
     return rc;
 }
@@ -422,11 +417,11 @@ static LONG append_child(View *names,PCSTR parent,PCSTR path,BOOL deleted)
         char *part=malloc(ancestor+1);
         if(!part)return ERROR_NOT_ENOUGH_MEMORY;
         memcpy(part,path,ancestor);part[ancestor]=0;
-        View *key=find_key(part);
-        LONG rc=key && key->deleted?0:put(names,part+(p-path),0,"",0);
+        View *key=overlay_key(part,FALSE);
+        LONG rc=key && key->deleted?0:put(names,part+(p-path),0,"",0,PlainValue);
         free(part);return rc;
     }
-    return put(names,p,0,deleted?NULL:"",0);
+    return put(names,p,0,deleted?NULL:"",0,PlainValue);
 }
 
 static LONG child(PCSTR path,DWORD index,char *out,DWORD cap,DWORD *count,DWORD *longest)
@@ -537,7 +532,8 @@ NTSTATUS NTAPI ntvdm_shadow_nt_enumerate_value_key(HANDLE h,ULONG index,ULONG ki
         const BOOL str=v->type==REG_SZ||v->type==REG_MULTI_SZ||v->type==REG_EXPAND_SZ;
         int name=(int)strlen(v->name);
         int chars=MultiByteToWideChar(CP_ACP,0,v->name,name,NULL,0);
-        DWORD native_size=v->data_size-v->quoted; int data=str?MultiByteToWideChar(CP_ACP,0,(PCSTR)v->data,native_size,NULL,0):0;
+        DWORD native_size=v->data_size-(v->form==QuotedValue);
+        int data=str?MultiByteToWideChar(CP_ACP,0,(PCSTR)v->data,native_size,NULL,0):0;
         if((name&&!chars)||(str&&native_size&&!data)){status=STATUS_INVALID_PARAMETER;break;}
         ULONG off=(FIELD_OFFSET(KEY_VALUE_FULL_INFORMATION,Name)+chars*2u+3u)&~3u;
         ULONG size=str?data*2u:v->data_size;
@@ -645,7 +641,7 @@ static BOOL shadow_build_persisted(char **output,DWORD *length)
         size_t bytes=p-section;
         *p++='\r';*p++='\n';
         for(Value *v=k->values;v;v=v->next){
-            p+=sprintf_s(p,n+1-(p-buf),";V:%d:%08lX:",v->deleted,v->type);
+            p+=sprintf_s(p,n+1-(p-buf),";V:%d:%08lX:",v->form==DeletedValue,v->type);
             memcpy(p,section,bytes);p+=bytes;*p++=':';
             p=encode(p,v->name,strlen(v->name));*p++=':';
             p=encode(p,v->data,v->data_size);
@@ -709,12 +705,12 @@ static LONG modify(HKEY root,PCSTR sub,BOOL erase,PCSTR name,DWORD kind,const BY
         }
     }
     if(!rc){
-        View *k=ensure_key(path);
+        View *k=overlay_key(path,TRUE);
         if(!k)rc=ERROR_NOT_ENOUGH_MEMORY;
         else{
             k->deleted=erase;
-            if(erase)while(k->values)put(k,k->values->name,0,NULL,0);
-            if(name)rc=put(k,name,kind,data?data:(const BYTE *)"",bytes);
+            if(erase)clear_values(&k->values);
+            if(name)rc=put(k,name,kind,data?data:(const BYTE *)"",bytes,PlainValue);
         }
     }
     /* Prepare updates for every matching open view before the atomic rename. */
@@ -722,19 +718,18 @@ static LONG modify(HKEY root,PCSTR sub,BOOL erase,PCSTR name,DWORD kind,const BY
     for(View *v=openKeys;!rc && name && v;v=v->next){
         if(v->root!=root || _stricmp(path,v->path))continue;
         View pending={0};
-        rc=put(&pending,name,kind,data?data:(const BYTE *)"",bytes);
+        rc=put(&pending,name,kind,data?data:(const BYTE *)"",bytes,PlainValue);
         if(!rc){pending.values->next=prepared;prepared=pending.values;}
     }
     if(!rc)rc=persist();
     if(rc){
-        while(prepared){Value *v=prepared;prepared=v->next;free(v);}
+        clear_values(&prepared);
         release_image(&image);image=old;
     }else{
         release_image(&old);
         for(View *v=openKeys;prepared;v=v->next){
             if(v->root!=root || _stricmp(path,v->path))continue;
-            Value **slot=&v->values;
-            while(*slot && _stricmp((*slot)->name,name))slot=&(*slot)->next;
+            Value **slot=value_slot(v,name);
             Value *next=prepared->next;
             prepared->next=*slot?(*slot)->next:NULL;
             free(*slot);*slot=prepared;prepared=next;

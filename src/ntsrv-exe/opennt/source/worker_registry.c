@@ -248,15 +248,11 @@ DWORD OpenNtBaseServiceRetainCommandWorker(OPENNT_BASE_CONNECTION *connection,
      * in that case; never fabricate a parent event or accept an unprepared peer. */
     if (connection->wow || connection->process.fVDM || connection->native_worker || connection->worker_failed) goto done;
     if (connection->selected_native_generation) {
-        for (link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
-            OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
-            if (watch->kind==OPENNT_BASE_WORKER_NATIVE &&
-                (watch->console==connection->console ||
-                 (!connection->retained_frontend_root && !watch->frontend_association)) &&
-                watch->process.SequenceNumber==connection->selected_native_generation) {
-                selected=watch->process.ProcessHandle;break;
-            }
-        }
+        OPENNT_BASE_WORKER_WATCH *watch=service_find_worker_watch(service,connection->selected_native_generation);
+        if (watch && watch->kind==OPENNT_BASE_WORKER_NATIVE &&
+            (watch->console==connection->console ||
+             (!connection->retained_frontend_root && !watch->frontend_association)))
+            selected=watch->process.ProcessHandle;
         /* Never silently choose a replacement after this worker's death. */
         goto retain_selected;
     }
@@ -334,9 +330,6 @@ DWORD OpenNtBaseServiceRetainNativeCommandWorker(OPENNT_BASE_CONNECTION *connect
             watch->process.ProcessHandle==NULL || !compare(retained,watch->process.ProcessHandle) ||
             WaitForSingleObject(watch->process.ProcessHandle,0)!=WAIT_TIMEOUT)
             continue;
-        if((kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER)==OpenNtBaseNativeLaunchTypeIsText(native_type)) {
-            error=ERROR_INVALID_STATE;goto done;
-        }
         if(!DuplicateHandle(GetCurrentProcess(),watch->process.ProcessHandle,GetCurrentProcess(),worker,
                 PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0))error=GetLastError();
         else error=ERROR_SUCCESS;

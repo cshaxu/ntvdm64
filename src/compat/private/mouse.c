@@ -77,7 +77,6 @@ DWORD mvdm_softpc_mouse_capacity(bridge *s)
     return n;
 }
 int mvdm_softpc_mouse_pending(bridge *s){return s && s->queue.count;}
-int mvdm_softpc_mouse_active(bridge *s){return s && s->active;}
 int mvdm_softpc_mouse_route_active(void)
 {
     bridge *s=mvdm_softpc_mouse_current();

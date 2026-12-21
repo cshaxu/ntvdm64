@@ -23,10 +23,6 @@ static BOOL field(void *out,int capacity,PCWSTR s)
 {
     return s && WideCharToMultiByte(CP_OEMCP,0,s,-1,out,capacity,NULL,NULL)>0;
 }
-static void word(BYTE *p,WORD val){memcpy(p,&val,sizeof(val));}
-static void dword(BYTE *p,DWORD val){memcpy(p,&val,sizeof(val));}
-static WORD getword(const BYTE *p){ WORD v;memcpy(&v,p,2);return v; }
-static DWORD getdword(const BYTE *p){ DWORD v;memcpy(&v,p,4);return v; }
 static WORD limit(DWORD n){return (WORD)min(n,65535u);}
 static BOOL append(packet *p,BYTE *slot,PCWSTR value)
 {
@@ -36,7 +32,7 @@ static BOOL append(packet *p,BYTE *slot,PCWSTR value)
     if(p->end-p->fixed<(DWORD)n)return FALSE;
     p->end-=n;
     if(!field(p->base+p->end,n,value))return FALSE;
-    dword(slot,p->end);
+    SmbPutUlong(slot,p->end);
     return TRUE;
 }
 static WORD finish(packet *p,XS_PARAMETER_HEADER *h)
@@ -80,11 +76,11 @@ HANDLER(XsNetUseAdd,XS_NET_USE_ADD)
     if(p->BufLen<26)return done(h,NERR_BufTooSmall,NULL);
     BYTE *b=p->Buffer,*tail=b+26,*end=b+p->BufLen;
     if(!memchr(b,0,9))return done(h,NERR_InternalError,NULL);
-    USE_INFO_1 u={.ui1_local=wide((PCSTR)b),.ui1_status=getword(b+18),
-        .ui1_asg_type=(DWORD)(SHORT)getword(b+20),.ui1_refcount=getword(b+22),.ui1_usecount=getword(b+24)};
+    USE_INFO_1 u={.ui1_local=wide((PCSTR)b),.ui1_status=SmbGetUshort(b+18),
+        .ui1_asg_type=(DWORD)(SHORT)SmbGetUshort(b+20),.ui1_refcount=SmbGetUshort(b+22),.ui1_usecount=SmbGetUshort(b+24)};
     DWORD status=u.ui1_local?0:ERROR_NOT_ENOUGH_MEMORY;
     for(int i=0;i<2 && !status;i++){
-        if(!getdword(b+10+4*i))continue;
+        if(!SmbGetUlong(b+10+4*i))continue;
         BYTE *endstr=memchr(tail,0,end-tail);
         if(!endstr){status=NERR_InternalError;break;}
         PWSTR *dest=i?&u.ui1_password:&u.ui1_remote;
@@ -101,10 +97,10 @@ static BOOL pack_use(packet *p,BYTE *b,const USE_INFO_1 *u,WORD level)
     BOOL full=append(p,b+10,u->ui1_remote);
     if(level){
         if(!append(p,b+14,u->ui1_password))full=FALSE;
-        word(b+18,(WORD)u->ui1_status);
-        word(b+20,(WORD)u->ui1_asg_type);
-        word(b+22,(WORD)u->ui1_refcount);
-        word(b+24,(WORD)u->ui1_usecount);
+        SmbPutUshort(b+18,(WORD)u->ui1_status);
+        SmbPutUshort(b+20,(WORD)u->ui1_asg_type);
+        SmbPutUshort(b+22,(WORD)u->ui1_refcount);
+        SmbPutUshort(b+24,(WORD)u->ui1_usecount);
     }
     return full;
 }
@@ -159,7 +155,7 @@ static DWORD enumerate(BOOL server,XS_PARAMETER_HEADER *h,XS_NET_USE_ENUM *p,DWO
                 if(level){
                     b[16]=(BYTE)s->sv101_version_major;
                     b[17]=(BYTE)s->sv101_version_minor;
-                    dword(b+18,s->sv101_type);
+                    SmbPutUlong(b+18,s->sv101_type);
                     if(!append(&out,b+22,s->sv101_comment))status=ERROR_MORE_DATA;
                 }
             }else{
@@ -213,9 +209,9 @@ HANDLER(XsNetServiceControl,XS_NET_SERVICE_CONTROL)
             if((state==SERVICE_INSTALL_PENDING || state==SERVICE_UNINSTALL_PENDING) &&
                 SERVICE_NT_WAIT_GET(code)>SERVICE_MAXTIME)code=SERVICE_NT_CCP_CODE(SERVICE_MAXTIME,LOBYTE(code));
             else if(LOWORD(code)==ERROR_SERVICE_SPECIFIC_ERROR)code=s->svci2_specific_error;
-            word(row+16,(WORD)s->svci2_status);
-            dword(row+18,code);
-            word(row+22,(WORD)s->svci2_pid);
+            SmbPutUshort(row+16,(WORD)s->svci2_status);
+            SmbPutUlong(row+18,code);
+            SmbPutUshort(row+22,(WORD)s->svci2_pid);
             memcpy(p->Buffer,row,sizeof(row));
         }
     }
@@ -233,8 +229,8 @@ static void workstation_settings(BYTE *row,const WKSTA_INFO_502 *w,WCHAR *bits)
         limit(w->wki502_sess_timeout),512,12,8,100,60,5,512
     };
     memcpy(row+28,tuning,sizeof(tuning));
-    word(row+80,1);  /* mailslots */
-    word(row+90,14); /* level 1 datagram buffers */
+    SmbPutUshort(row+80,1);  /* mailslots */
+    SmbPutUshort(row+90,14); /* level 1 datagram buffers */
     static const BYTE offsets[]={0,4,5,19,21,23,24,27};
     BOOL flags[]={w->wki502_use_opportunistic_locking,w->wki502_buf_named_pipes,w->wki502_use_lock_read_unlock,
         w->wki502_use_512_byte_max_transfer,w->wki502_use_encryption,w->wki502_buf_files_deny_write,
@@ -275,7 +271,7 @@ HANDLER(XsNetWkstaGetInfo,XS_NET_WKSTA_GET_INFO)
             DWORD off=brief?shortfields[i].offset:longfields[i].offset;
             int bytes=encoded(value);
             if(bytes && pos+bytes<=capacity){
-                dword(p->Buffer+off,pos);
+                SmbPutUlong(p->Buffer+off,pos);
                 field(p->Buffer+pos,bytes,value);
             }
             pos+=bytes;

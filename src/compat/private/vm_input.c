@@ -1,4 +1,5 @@
 #include "compat/include/mvdm_vm_io.h"
+#include "compat/include/console_services.h"
 #include "compat/include/mvdm_vm_wake.h"
 #include "compat/include/mvdm_cpu_access.h"
 static DWORD append(mvdm_vm_input *input,const console_io_input *wire,uint32_t count)
@@ -27,11 +28,7 @@ DWORD mvdm_vm_input_keys(mvdm_vm_input *input,const KEY_EVENT_RECORD *keys,uint3
 {
     if(!keys || !n || n>CONSOLE_IO_INPUT_CAPACITY)return ERROR_INVALID_PARAMETER;
     console_io_input wire[CONSOLE_IO_INPUT_CAPACITY];
-    for(uint32_t i=0;i<n;i++){
-        const KEY_EVENT_RECORD *k=&keys[i];
-        wire[i]=(console_io_input){KEY_EVENT,0,k->dwControlKeyState,k->wRepeatCount,k->wVirtualKeyCode,
-            k->wVirtualScanCode,k->uChar.UnicodeChar,!!k->bKeyDown};
-    }
+    for(uint32_t i=0;i<n;i++)wire[i]=console_encode_key(keys+i);
     return append(input,wire,n);
 }
 DWORD mvdm_vm_input_mouse(mvdm_vm_input *input,const MOUSE_EVENT_RECORD *m)

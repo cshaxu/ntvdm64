@@ -7,8 +7,8 @@ foreach(binding IN ITEMS
     guest_drive guest_environment guest_file_nt guest_fs guest_oem
     guest_threads hard_error host_context input_transport keyboard
     launch_check launch_dispatch launch_worker launcher lease
-    media monitor mouse mouse_binding native_publication
-    native_text pc_input pcm publication redirector_async
+    media monitor mouse mouse_binding
+    pc_input pcm publication redirector_async
     roots server_config server_resources server_vdm termination
     text_io transport user_session vga vga_text
     vm_bridge vm_continuation vm_ingress vm_input vm_io
