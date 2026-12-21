@@ -2,61 +2,35 @@
 
 ## Current Work
 
-**Active: M0 T512 S4** - Application performance baseline.
+**Active: M0 T513 S1** - A–F layer quality and architecture optimization.
+Admission only. Await owner direction before review or repair.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T512 S4 P2, Ordinary, main. |
-| Admission And Approval | Owner requested measurements and a new S commit. |
-| Original Owner Request | Time startup, shutdown, file operations, keyboard, mouse and window open/close for future optimization and commit as a new S. |
-| Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md), owner-added performance baseline. |
-| Objective | Reusable timings for startup, shutdown, files, input and windows. |
-| Non-goals | No tuning, product edits or substitute success markers. |
-| Reference Baseline | f863f5a0f, t512s3e Large 47/47. |
-| Files And ABI Surface | Guest test timing, evidence and status. No product ABI changes. |
-| Applicable Rules | Installed source isolation, prior Full reuse, evidence policy. |
-| Verification | Serial guest runs, identity, desktop and file receipts, normal exit and cleanup. |
-| Expected Markers | Per-operation receipts with units and endpoints. |
-| Asset Needs | Released SPC486, local guest installations and observers. |
-| Reporting Requirements | Raw values, medians, coverage and limits. |
-| Stop Conditions | Unsafe staging or changed inputs. |
-| Exit Criteria | Commit reproducible measurements and document gaps. |
-| Similar-Issue Sweep | Separate external waits, payload and cleanup. |
+| Identifier Mode | M0 T513 S1 P1, Ordinary, main. |
+| Admission And Approval | Owner closed T512 and authorized T513 admission and briefing only. |
+| Original Owner Request | Revisit A–F layer quality and architecture after the earlier review. |
+| Candidate Proposal | [A–F layer quality and architecture optimization](../proposals/proposal-layer-quality-architecture-002.md). |
+| Objective | Record the handoff and await specific scope and acceptance criteria. |
+| Non-goals | No audit, experiment, implementation or inherited T506 targets. |
+| Reference Baseline | d6d8ccc9f, product f863f5a0f, t512s3e. |
+| Files And ABI Surface | Task records only. No ABI changes. |
+| Applicable Rules | Proposal admission hold and documentation governance. |
+| Verification | Check queue, closure links, documentation and scoped diff. |
+| Expected Markers | One active packet and one remaining candidate. |
+| Asset Needs | None at admission. |
+| Reporting Requirements | Brief the owner on boundaries, prior evidence and pending decisions. |
+| Stop Conditions | Hold after admission until specific owner instructions arrive. |
+| Exit Criteria | Record directed scope and acceptance criteria before starting review. |
+| Similar-Issue Sweep | Retain [T506 results](../etc/evidence/t506-layers.md) as history only. |
 
-## S4 Measurement
+## T512 Closure Record
 
-[Application performance baseline](../etc/evidence/t512-s4.md) ready for review.
-Eight installed guest configurations returned normally. DOS command series,
-three mouse bursts, paired WOW dialogs, 36 WINMINE toggles and two WRITE
-saves passed. Use per-generation timing endpoints and keep single samples
-separate from medians. Product unchanged since S3. No new publication.
-The S3 Full receipt covers the product, not the new timing fixtures.
-
-## S3 Closure Record
-
-[P8-P16](../etc/evidence/t512-s3.md) delivered at f863f5a0f. C2 -6 points,
--158 lines. Production -323 lines. Large t512s3e 47/47, 704 unit runs.
-Same-package retry passed five after an unexplained NTMON timeout.
-P7 at 8fb58266b passed t512s3a 47/47. Both releases verified. T512 open.
-
-## S2 Closure Record
-
-Owner closed S2 at 49be2caf9 including the former S3 cleanup scope.
-[Combined cleanup](../etc/evidence/t512-s2.md) removed 55,914 lines.
-Both CPU profiles preserve active code and coordinates. C2 raw lines
-122,961 → 101,093. Both revisions charge 1,318 points / 5,693 lines.
-Audit 17/17. Large t512s2a 46/46, 549 unit runs, both 17-case matrices,
-13 images verified at both destinations. T512 open.
-
-## S1 Closure Record
-
-Owner closed S1 at 714fba176. No product change. t511s6a applies.
-[Inventory](../etc/evidence/t512-s1.md) covers 1,038 paths.
-[Functions](../etc/evidence/t512-s1-functions.md) covers 5,242 active
-definitions and 4,200 linked names. See the [retention review](../etc/evidence/t512-s1-retention.md)
-and [approved scope](../etc/evidence/t512-s1-cleanup.md).
+[Owner accepted S1–S4](../history/m0-t512-closure.md) at d6d8ccc9f.
+C2 1,311 points / 5,463 lines. C1 0/0. Large t512s3e 47/47.
+[Performance baseline](../etc/evidence/t512-s4.md) includes eight guest configurations.
 
 ## T511 Closure Record
 

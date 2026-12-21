@@ -1,7 +1,7 @@
 # A–F layer quality and architecture optimization
 
 The owner requested a new review because the previous result was
-unsatisfactory. This is a separate candidate in the [queue](../states/QUEUE.md).
+unsatisfactory. [Current](../states/CURRENT.md) governs this separate review.
 
 ## Direction at admission
 
