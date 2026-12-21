@@ -22,7 +22,7 @@ const profiles = {
     'original-dde-data-boundary':
         controlUnit('non-mvdm', 'wow_original_dde_free_fixture', /WOW_ORIGINAL_DDE_FREE_OK/),
     'original-user-capture-boundary':
-        controlUnit('non-mvdm', 'wow_user_capture_fixture', /WOW_USER_CAPTURE errors=0 real_tls=1 real_conversion=1/),
+        controlUnit('non-mvdm', 'wow_user_capture_fixture', /WOW_USER_CAPTURE errors=0 native_conversion=1 concurrent=1/),
     'edit-storage-unit':
         controlUnit('compat', 'wow_edit_storage_fixture', /WOW_EDIT_STORAGE failures=0/),
     'dialog-creation-entry-unit':
@@ -30,7 +30,7 @@ const profiles = {
     'dialog-keyboard-boundary':
         controlUnit('compat', 'wow_dialog_keyboard_entry_fixture', /dialog-keyboard-entry failures=0/),
     'control-fnid-boundary':
-        controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_FNID errors=0/),
+        controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_CLASS errors=0 native_atoms=1/),
     'crt-runtime-unit': {
         component: 'lib-win32', testKind: 'unit', cache: 'msvc-x86-release/wow32',
         cases: [{ image: 'tests/crt/production', name: 'format-scan',
@@ -89,7 +89,7 @@ const profiles = {
         cases: [{ image: 'redirector_async_publication_test', name: 'result',
             markers: [/assertions=28 failures=0/, /PASS ended guest memory cannot publish/,
                 /PASS failure does not publish later completion words/] }],
-        frozenInputs: ['src/compat/mvdm_redirector_async.c', 'test/compat/redirector_async_publication_test.c']
+        frozenInputs: ['src/compat/private/redirector_async.c', 'test/compat/redirector_async_publication_test.c']
     },
     'wow-module-alias': {
         component: 'mvdm-host', testKind: 'unit',
@@ -130,7 +130,7 @@ const profiles = {
     'wow-entry-abi': {
         component: 'wow32-dll', testKind: 'unit',
         evidence: true, inOutput: true, timeout: 30000,
-        frozenInputs: ['tools/build/wow32/templates/wow32-dll-entry-bridge.c',
+        frozenInputs: ['src/compat/private/wow32/dispatch.c',
             ...['boolean_fixture', 'loader_provider', 'loader_fixture'].map(suffix => 'test/wow32-dll/wow_dll_' +
                 (suffix === 'boolean_fixture' ? 'entry_' : '') + suffix + '.c')],
         generatedInputs: ['wow-entry-abi.c', 'wow-entry-provider.dll'],
@@ -146,12 +146,11 @@ const profiles = {
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
         generatedPaths: ['input-membership-object.txt'],
         frozenInputs: ['test/integration/wow-host/wow_input_lifetime_fixture.c',
-            'test/integration/wow-host/wow_input_queue_witness.h', 'src/compat/wow_input_membership.c',
+            'test/integration/wow-host/wow_input_queue_witness.h', 'src/compat/private/wow_page.c',
             'test/compat/wow_input_membership_fixture.c',
             ...['wow_native_input_group_fixture', 'wow_native_input_focus_fixture']
                 .map(stem => 'test/integration/wow-host/' + stem + '.c'),
-            'src/compat/wow_input_group_lifetime.c', ...['wow_input_group_lifetime.h', 'wow_input_group_bindings.h',
-                'wow_task_order_bindings.h'].map(file => 'src/compat/include/' + file)],
+            'src/compat/wow32/handlers.c', 'src/compat/include/wow_page_domain.h'],
         cases: [
             { image: 'wow_native_input_group_fixture', name: 'group', args: ['--verify'], timeout: 30000,
                 marker: /WOW_NATIVE_INPUT_GROUP errors=0 .*naive_join_split=1 maintained_join=1 repeated=1/ },
@@ -159,12 +158,12 @@ const profiles = {
                 marker: /WOW_NATIVE_INPUT_FOCUS errors=0 private_desktop=1 capture=1 callbacks=0/ },
             { image: 'wow_input_membership_fixture', name: 'membership-original', args: ['--verify'], timeout: 30000,
                 component: 'compat', testKind: 'unit', unitTarget: 'wow_input_membership_fixture.exe',
-                marker: /WOW_INPUT_MEMBERSHIP errors=0 .*original_fixed_point=1 pre_tdb=1 explicit_edge=1 release=1 rejoin=1/ },
+                marker: /WOW_INPUT_MEMBERSHIP errors=0 idempotent=1 rollback=1 rejoin=1/ },
             { image: 'wow_input_lifetime_fixture', name: 'membership', args: ['--verify'], markerOnStderr: true,
                 markers: [/INPUT_NATIVE_CONTROL private_caret=1 before_group=1/,
-                    /WOW_INPUT_LIFETIME errors=0 original_components=1 private_native=1 allocation_failures=3 idempotent=1 external_reference=1 origin_exit=1 rejoin=1 middle_exit=1 last_exit=1 scratch_escape=0 live=0/] },
-            { image: 'wow_input_lifetime_fixture', name: 'terminal', args: ['--native-failure'], expectedExit: 91,
-                markerOnStderr: true, marker: /INPUT_TERMINAL stage=input-native-attach error=5 attaches=3/ }
+                    /WOW_INPUT_LIFETIME errors=0 private_native=1 idempotent=1 external_reference=1 origin_exit=1 rejoin=1 middle_exit=1 last_exit=1 live=0/] },
+            { image: 'wow_input_lifetime_fixture', name: 'rollback', args: ['--native-failure'], expectedExit: 0,
+                markerOnStderr: true, marker: /INPUT_ATTACH_ROLLBACK error=5 unchanged=1/ }
         ],
         note: 'Supplementary private-desktop caret and attachment fixture with a controlled failure seam.'
     },
@@ -183,9 +182,8 @@ const profiles = {
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         generatedInputs: ['build.ninja', 'extension-original-frame.exe.map'],
         frozenInputs: ['src/mvdm-host/wow32/wow32.h', 'src/mvdm-host/inc/softpc.h', 'src/mvdm-host/wow32/wcall16.c',
-            'src/mvdm-host/wow32/wmmedia.c', 'src/compat/wow_callback_frame_lease.c', 'src/compat/wow_user_native_extension.c',
-            ...['wow_callback_frame_lease.h', 'wow_user_native_extension.h', 'wow_native_extension_provider.h']
-                .map(file => 'src/compat/include/' + file), 'test/support/wow_native_extension_provider.h',
+            'src/mvdm-host/wow32/wmmedia.c', 'src/compat/private/wow32/callback.c', 'src/compat/private/wow32/dispatch.c',
+            'src/compat/private/wow_callback_frame_lease.h',
             'test/integration/wow-class/wow_native_extension_boundary_fixture.c',
             ...['wow_callback_abort_fixture', 'wow_original_callback_frame_fixture',
                 'wow_public_callback_rejection_fixture'].map(stem => 'test/mvdm-host/wow32/' + stem + '.c')],
@@ -206,7 +204,7 @@ const profiles = {
     'wow-reverse-construction': {
         component: 'mvdm-host', testKind: 'unit',
         evidence: true, inOutput: true, timeout: 30000,
-        frozenInputs: ['src/non-mvdm/public/internal/windows/inc/wowuserp.h', 'src/mvdm-host/inc/wowcmpat.h',
+        frozenInputs: ['src/compat/private/wowuserp.h', 'src/mvdm-host/inc/wowcmpat.h',
             'tools/build/fixtures/wow-reverse-construction.cmake', 'src/mvdm-host/inc/wow.h',
             ...['walias.h', 'wstruc.h', 'wstruc.c', 'wmsgem.c', 'wmsglb.c', 'wmsg16.c'].map(file => 'src/mvdm-host/wow32/' + file),
             'test/mvdm-host/wow32/wow_reverse_construction_fixture.c'],
@@ -231,15 +229,15 @@ const profiles = {
     },
     'wow-cursor-resource-route': {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
-        evidence: true, frozenInputs: ['src/compat/wow_private_user_compat.c',
-            'src/compat/include/wow_private_user_compat.h', 'test/compat/wow_cursor_resource_route_fixture.c'],
+        evidence: true, frozenInputs: ['src/compat/wow32/handlers.c',
+            'src/compat/private/wowuserp.h', 'test/compat/wow_cursor_resource_route_fixture.c'],
         cases: [{ image: 'wow-cursor-resource-route',
             marker: /WOW_CURSOR_RESOURCE_ROUTE_PASS memory=2 named=2 rejected=2 provider_failure=2/ }]
     },
     'wow-shell-callback': {
         component: 'compat', testKind: 'host-integration',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
-        frozenInputs: ['src/compat/wow_shell_callback.c', 'test/compat/wow_shell_scope_fixture.c',
+        frozenInputs: ['src/compat/wow32/bridge.c', 'test/compat/wow_shell_scope_fixture.c',
             observation + 'wow_shell_callback_probe.c'],
         generatedInputs: ['shell-callback-profile.txt'],
         identityInputs: [path.join(process.env.SystemRoot || 'C:/Windows', 'SysWOW64/shell32.dll')],
@@ -288,19 +286,19 @@ const profiles = {
     'wow-registry-lease': {
         component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', timeout: 30000,
         cases: [{ image: 'wow-registry-lease', args: ['--unit'], marker: /WOW_REGISTRY_LEASE_UNIT_PASS tokens=4096/ }],
-        frozenInputs: ['src/compat/wow_registry_binding.c', 'test/compat/wow_registry_lease_fixture.c',
+        frozenInputs: ['src/compat/private/wow_registry.c', 'test/compat/wow_registry_lease_fixture.c',
             'test/compat/wow_registry_fixture_support.h']
     },
     'wow-registry-provider': {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'], inOutput: true, timeout: 40000,
-        cases: [{ image: 'wow-registry-provider', args: ['fixture.reg'], marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1/ }],
-        frozenInputs: ['src/compat/mvdm_shadow_registry.c', 'src/compat/wow_registry_binding.c', 'test/compat/wow_registry_provider_fixture.c']
+        cases: [{ image: 'wow-registry-provider', outputs: ['fixture.reg'], marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1 absent_null=1/ }],
+        frozenInputs: ['src/compat/private/wow_registry.c', 'test/compat/wow_registry_provider_fixture.c']
     },
     'wow-registration-trace': {
         component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', inOutput: true,
-        cases: [{ image: 'wow-registration-trace', args: ['registration.trace'], marker: /WOW_REGISTRATION_TRACE_LAST_ERROR cases=12 failures=0/ }],
+        cases: [{ image: 'wow-registration-trace', args: ['registration.trace'], marker: /WOW_RETIREMENT_TRACE_LAST_ERROR cases=12 failures=0/ }],
         generatedInputs: ['wow-registration-trace.inc'],
-        frozenInputs: ['src/compat/wow_user_registration_state.c', 'test/compat/wow_registration_trace_error_fixture.c']
+        frozenInputs: ['src/compat/wow32/handlers.c', 'test/compat/wow_registration_trace_error_fixture.c']
     },
     'wow-callback-cost-unit': {
         testKind: 'diagnostic-control',
@@ -328,7 +326,7 @@ const profiles = {
                 marker: /cases=30 strict=1 failures=0/ },
             { image: 'wow-boundary-keyboard', name: 'keyboard', args: ['--controlled'], marker: /cases=7 failures=0/ }
         ],
-        frozenInputs: ['src/compat/wow_ole_descriptor.c', 'src/mvdm-host/wow32/wuclip.c', 'src/mvdm-host/wow32/wkbman.c'],
+        frozenInputs: ['src/compat/private/wow_clipboard_window.c', 'src/mvdm-host/wow32/wuclip.c', 'src/mvdm-host/wow32/wkbman.c'],
         generatedInputs: ['selected-set-clipboard.inc', 'selected-keyboard.inc'],
         evidence: true
     },
@@ -386,12 +384,12 @@ const profiles = {
     'wow-start-glass-forwarding': {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
         cases: [{ image: 'wow-start-glass-forwarding', marker: /WOW_START_GLASS errors=0 forwards=3 missing=2/ }],
-        frozenInputs: ['src/compat/wow_start_glass.c', 'test/compat/wow_start_glass_fixture.c']
+        frozenInputs: ['src/compat/private/wow_start_glass.c', 'test/compat/wow_start_glass_fixture.c']
     },
     'wow-session-contracts': {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
-        evidence: true, frozenInputs: ['src/compat/wow_user_session_binding.c',
-            'src/compat/wow_user_runtime.c', 'src/compat/host_context.c',
+        evidence: true, frozenInputs: ['src/compat/private/user_session.c',
+            'src/compat/private/wow_page.c', 'src/compat/private/host_context.c',
             'test/compat/wow_user_session_binding_fixture.c', 'test/compat/wow_user_runtime_fixture.c'],
         cases: [{ image: 'wow-session-binding',
             marker: /WOW_USER_SESSION_BINDING errors=0 child=1 lifecycle=1 attach_rollback=1 terminal_retry=1/ },
@@ -526,7 +524,7 @@ const profiles = {
             { image: 'wow-common-dialog-reference', name: 'native-reference', copyAs: 'native.exe', testKind: 'host-reference',
                 marker: /NATIVE_COMMDLG_REFERENCE_RESULT errors=0 modes=2/i }
         ],
-        frozenInputs: ['src/compat/wow_common_dialog_calls.c', 'test/compat/wow_common_dialog_calls_fixture.c',
+        frozenInputs: ['src/compat/private/wow32/commdlg.c', 'test/compat/wow_common_dialog_calls_fixture.c',
             'test/integration/observation/wow_native_common_dialog_reference.c'],
         generatedInputs: ['common_dialog_exact_body.h'],
         evidence: true, inOutput: true, timeout: 30000
@@ -535,8 +533,8 @@ const profiles = {
         component: 'compat', testKind: 'unit',
         cases: [{ image: 'wow-hook-native-binding', name: 'fixture', copyAs: 'fixture.exe', args: ['--boundary'],
             marker: /WOW_HOOK_NATIVE_BOUNDARY errors=0 calls=24 local=17 global=1 invalid=1 null=1 mismatch=1 callback=1 dead=1 foreign=1 handles=([0-9]+)\/\1/i }],
-        frozenInputs: ['test/compat/wow_hook_native_binding_fixture.c', 'src/compat/wow_hook_native_binding.c',
-            'src/compat/include/wow_hook_native_binding.h'],
+        frozenInputs: ['test/compat/wow_hook_native_binding_fixture.c', 'src/mvdm-host/wow32/wuhook.c',
+            'src/compat/include/wow_hook_callback.h'],
         note: 'Unit argument seam only; real native/USER16 hook execution remains required.',
         evidence: true, inOutput: true, timeout: 30000
     },
@@ -573,7 +571,7 @@ const profiles = {
                 copyAs: 'native-wait-publication.exe', requireX86: true,
                 marker: /NATIVE_WAIT_PUBLICATION_BODY errors=0 / }
         ],
-        frozenInputs: ['src/compat/mvdm_softpc_wow_page_domain.c', 'src/compat/wow_user_task_lifecycle.c',
+        frozenInputs: ['src/compat/private/wow_page.c', 'src/compat/wow32/handlers.c',
             'test/compat/wow_native_wait_publication_fixture.c',
             'tools/build/fixtures/wow-return-unwind.cmake'],
         generatedInputs: ['native_wait_publication_body.h'],
@@ -588,8 +586,8 @@ const profiles = {
             ...['wow.h', 'wowusr.h', 'wowcmpat.h'].map(file => 'src/mvdm-host/inc/' + file),
             ...['walias.h', 'wmdisp32.h', 'wparam.h', 'wcall16.h', 'wparam.c', 'wmsg16.c',
                 'wmsgcb.c', 'wmdisp32.c', 'wcntl32.c', 'wuwind.c'].map(file => 'src/mvdm-host/wow32/' + file),
-            'src/non-mvdm/public/internal/windows/inc/wowuserp.h',
-            ...['wow_message_lifetime.h', 'wow_message_progress.h', 'wow_control_message_abi.h'].map(file => 'src/compat/include/' + file),
+            'src/compat/private/wowuserp.h',
+            'src/compat/private/wow_message_lifetime.h', 'src/compat/include/wow_message_progress.h',
             'test/mvdm-host/wow32/wow_parameter_map_fixture.c'
         ],
         generatedInputs: ['parameter_types.h', 'parameter_map_records.h', 'parameter_cache.h', 'parameter_exact.h']
@@ -706,8 +704,8 @@ async function userDeclarations(out) {
     const negative = await buildFixture(['x86', 'wow-user-capacity-overflow'], { stdout: overflow });
     assert.notEqual(negative.exit, 0, 'Original capacity overflow was accepted');
     assert.match(fs.readFileSync(overflow, 'utf8'), /error C2118:/i);
-    const sources = ['src/non-mvdm/windows/core/ntuser/inc/user.h', 'test/compat/user_declarations.c',
-        'src/non-mvdm/windows/core/ntuser/client/clglobal.c', 'src/non-mvdm/public/internal/windows/inc/wowuserp.h'];
+    const sources = ['src/compat/wow32/handlers.c', 'test/compat/user_declarations.c',
+        'src/compat/private/wowuserp.h'];
     const rows = ['"Algorithm","Hash","Path"'];
     for (const source of sources) {
         const file = path.join(repo, source);

@@ -56,7 +56,7 @@ Win95 启动竞争期另三次客体时钟为 1215/1599/1763 毫秒；未做独�
 
 ## Prioritized follow-up and source evidence
 
-1. **P1：普通 RAM 标量访问的重复适配查询。** [ccpusas4.c](../../../src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c) 的 phyR 逐字节取地址，write_word 两次取地址，c_GetPhyAdd 每次进入 translate/resolve；[physical_mapping.c](../../../src/compat/physical_mapping.c) 管理别名和 owner 映射。先测真实操作中的调用占比，再试同一访问范围一次解析。空 alias 快路已经存在，不能作为新修复；当前上下文 TLS 也不是全表校验。边界须覆盖跨页/别名、A20、MMIO、未对齐、映射更新和退出生命周期。证伪条件：真实操作占比很小，或正确性维护抵消收益。
+1. **P1：普通 RAM 标量访问的重复适配查询。** [ccpusas4.c](../../../src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c) 的 phyR 逐字节取地址，write_word 两次取地址，c_GetPhyAdd 每次进入 translate/resolve；[physical_mapping.c](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/physical_mapping.c) 管理别名和 owner 映射。先测真实操作中的调用占比，再试同一访问范围一次解析。空 alias 快路已经存在，不能作为新修复；当前上下文 TLS 也不是全表校验。边界须覆盖跨页/别名、A20、MMIO、未对齐、映射更新和退出生命周期。证伪条件：真实操作占比很小，或正确性维护抵消收益。
 2. **P1：显示模式失效与刷新节拍。** [nt_graph.c](../../../src/mvdm-host/softpc.new/host/src/nt_graph.c) nt_graphics_tick、[nt_timer.c](../../../src/mvdm-host/softpc.new/host/src/nt_timer.c) Win32_host_timer、[vga_mode.c](../../../src/mvdm-host/softpc.new/base/video/vga_mode.c) choose_display_mode。研究把 CPU 访问映射变化与有效扫描显示配置变化分离；另评估 deadline 与心跳量化。必须保持视频模式切换和客体时间正确性，不能简单加速所有时钟。以源 DIB 和完整绘制终点验证。
 3. **P2：Win95 真实操作的指令与内存成本归因。** 区分更多客体工作、保护模式/分页成本、设备 I/O 与适配重复计算。当前没有原生硬件同口径对照，也没有全系统客体指令数，尚不能分配“不可避免”和“可优化”的百分比。
 4. **P2：事件慢路原子操作。** [c_main.c](../../../src/mvdm-host/softpc.new/base/ccpu386/c_main.c) take_event 等存在原子清位路径，但 quick_mode 可跳过慢路；不能声称每条指令都执行全部原子操作。先计空取次数和慢路进入率，再考虑快照合并，保留并发生产、IRQ 顺序和不丢唤醒语义。

@@ -1,63 +1,36 @@
-#ifndef WOW_REGISTRY_BINDING_H
-#define WOW_REGISTRY_BINDING_H
-
-/*
- * Shared compatibility binding for the selected original WOW Registry thunks.
- * It deliberately exposes Win32-shaped calls so wshell.c and wkernel.c keep
- * their original conversion, error and recursive-delete bodies.  Values that
- * reach guest DWORD fields are worker-local tokens, never parent heap
- * pointers or Windows Registry handles.
- */
-#include <windows.h>
-
-LONG WINAPI wow_registry_open_key(HKEY root, LPCSTR subkey, PHKEY result);
-LONG WINAPI wow_registry_create_key(HKEY root, LPCSTR subkey, PHKEY result);
-LONG WINAPI wow_registry_close_key(HKEY key);
-LONG WINAPI wow_registry_delete_key(HKEY key, LPCSTR subkey);
-LONG WINAPI wow_registry_set_value(HKEY key, LPCSTR subkey, DWORD type,
-    LPCSTR data, DWORD data_size);
-LONG WINAPI wow_registry_set_value_ex(HKEY key, LPCSTR value, DWORD reserved,
-    DWORD type, const BYTE *data, DWORD data_size);
-LONG WINAPI wow_registry_query_value(HKEY key, LPCSTR subkey, LPSTR data,
-    PLONG data_size);
-LONG WINAPI wow_registry_query_value_ex(HKEY key, LPCSTR value, LPDWORD reserved,
-    LPDWORD type, LPBYTE data, LPDWORD data_size);
-LONG WINAPI wow_registry_enum_key(HKEY key, DWORD index, LPSTR name,
-    DWORD name_size);
-LONG WINAPI wow_registry_open_key_ex(HKEY root, LPCSTR subkey, DWORD options,
-    REGSAM access, PHKEY result);
-LONG WINAPI wow_registry_query_info_key(HKEY key, LPTSTR class_name,
-    LPDWORD class_length, LPDWORD reserved, LPDWORD subkeys,
-    LPDWORD maximum_subkey_length, LPDWORD maximum_class_length,
-    LPDWORD values, LPDWORD maximum_value_name_length,
-    LPDWORD maximum_value_data_length, LPDWORD security_descriptor,
-    PFILETIME last_write_time);
-VOID WINAPI wow_registry_binding_shutdown(VOID);
-
-/* This header is force-included only for the selected original caller
- * bodies.  It comes after windows.h here, so a later original winreg.h
- * include is guarded and cannot replace these aliases. */
-#undef RegOpenKey
-#undef RegCreateKey
+#pragma once
+#include "wow_registry.h"
 #undef RegCloseKey
+#undef RegCreateKey
 #undef RegDeleteKey
-#undef RegSetValue
-#undef RegSetValueEx
-#undef RegQueryValue
-#undef RegQueryValueEx
 #undef RegEnumKey
+#undef RegOpenKey
 #undef RegOpenKeyEx
 #undef RegQueryInfoKey
-#define RegOpenKey wow_registry_open_key
-#define RegCreateKey wow_registry_create_key
+#undef RegQueryValue
+#undef RegQueryValueEx
+#undef RegSetValue
+#undef RegSetValueEx
 #define RegCloseKey wow_registry_close_key
+#define RegCreateKey wow_registry_create_key
 #define RegDeleteKey wow_registry_delete_key
-#define RegSetValue wow_registry_set_value
-#define RegSetValueEx wow_registry_set_value_ex
-#define RegQueryValue wow_registry_query_value
-#define RegQueryValueEx wow_registry_query_value_ex
 #define RegEnumKey wow_registry_enum_key
+#define RegOpenKey wow_registry_open_key
 #define RegOpenKeyEx wow_registry_open_key_ex
 #define RegQueryInfoKey wow_registry_query_info_key
-
-#endif
+#define RegQueryValue wow_registry_query_value
+#define RegQueryValueEx wow_registry_query_value_ex
+#define RegSetValue wow_registry_set_value
+#define RegSetValueEx wow_registry_set_value_ex
+LONG WINAPI RegCloseKey(HKEY);
+LONG WINAPI RegCreateKey(HKEY,PCSTR,PHKEY);
+LONG WINAPI RegDeleteKey(HKEY,PCSTR);
+LONG WINAPI RegEnumKey(HKEY,DWORD,PSTR,DWORD);
+LONG WINAPI RegOpenKey(HKEY,PCSTR,PHKEY);
+LONG WINAPI RegOpenKeyEx(HKEY,PCSTR,DWORD,REGSAM,PHKEY);
+LONG WINAPI RegQueryInfoKey(HKEY,PSTR,PDWORD,PDWORD,PDWORD,PDWORD,PDWORD,PDWORD,PDWORD,PDWORD,PDWORD,PFILETIME);
+LONG WINAPI RegQueryValue(HKEY,PCSTR,PSTR,PLONG);
+LONG WINAPI RegQueryValueEx(HKEY,PCSTR,PDWORD,PDWORD,PBYTE,PDWORD);
+LONG WINAPI RegSetValue(HKEY,PCSTR,DWORD,PCSTR,DWORD);
+LONG WINAPI RegSetValueEx(HKEY,PCSTR,DWORD,DWORD,const BYTE *,DWORD);
+void WINAPI wow_registry_binding_shutdown(void);

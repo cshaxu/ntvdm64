@@ -2,7 +2,7 @@
  * Record the completed native input/result without querying USER before the
  * guest's local IsWindow decision. Observe only its existing failure report. */
 #include "wow_user_object_bindings.h"
-#include "compat/include/mvdm_softpc_wow_page_domain.h"
+#include "compat/include/wow_page_domain.h"
 typedef struct { HWND raw, full; BOOL result; } wow_diag_destroy_record;
 #ifdef WOW_DIAG_DESTROY_STORAGE
 __declspec(thread) wow_diag_destroy_record wow_diag_destroy;
@@ -29,15 +29,15 @@ static void wow_diag_failure_report(LPFNW32 thunk, PVDMFRAME frame)
     CopyMemory(&error, data + 6, 2);
     if (!error) { SetLastError(saved); return; }
     CopyMemory(&dialog, data + 18, 2);
-    current = wow_user_window_native_handle((HWND)(ULONG_PTR)dialog);
-    (void)mvdm_softpc_wow_page_domain_handle_metadata(dialog, &metadata);
+    current = wow_user_window_public_handle((HWND)(ULONG_PTR)dialog);
+    metadata = mvdm_softpc_wow_page_domain_window_handle(dialog);
     pair = (ULONG *)GetPModeVDMPointer(0x003b006cu, 8);
     if (current) {
         (void)GetWindowThreadProcessId(current, &owner);
         (void)GetClassNameA(current, kind, sizeof(kind));
     }
     bytes = sprintf_s(line, sizeof(line),
-        "CDL_FAILURE code=%04X dialog=%04X raw=%08lX full=%08lX result=%d old_live=%d current=%08lX current_live=%d metadata=%08lX cached_hwnd=%08lX cached_wnd=%08lX current_pid=%lu class=%s\r\n",
+        "CDL_FAILURE code=%04X dialog=%04X raw=%08lX full=%08lX result=%d old_live=%d current=%08lX current_live=%d projected_hwnd=%08lX cached_hwnd=%08lX cached_wnd=%08lX current_pid=%lu class=%s\r\n",
         error, dialog, (ULONG)wow_diag_destroy.raw, (ULONG)wow_diag_destroy.full,
         wow_diag_destroy.result, IsWindow(wow_diag_destroy.full),
         (ULONG)current, IsWindow(current), metadata,

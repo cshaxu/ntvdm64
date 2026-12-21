@@ -61,7 +61,7 @@ e3da99b1fd24a5a84a0e17d44633c996519bf298 (B 32058 and C1 23649).
 Recover at least 50707 lines for the goal. Regenerate all objects,
 libraries and generated inputs from that snapshot with the joint B+C1
 replacement. Earlier probes and overlays cannot count toward acceptance.
-Each other component must stay level or shrink relative to S12. Compare individually, without
+Through S16 each other component must stay level or shrink relative to S12. Compare individually, without
 offsetting one component's growth against another's savings. Include
 generated equivalents and supporting implementation. Keep C2 and guest
 closure intact. Do not claim a release reduction for an isolated subset.
@@ -89,7 +89,12 @@ closure intact. Do not claim a release reduction for an isolated subset.
    Replace representation-only checks with observable contract checks,
    preserving the failures they cover. Verify the normal and delayed
    import sets, emitted link maps, build dependencies and loaded modules.
-5. For S17 report the smallest candidate demonstrated to pass, with
+5. The owner reopened S16 for the production switch. Keep the old sources
+   only in an ignored build archive. Require layered Large and dual
+   publication before calling the new tree a release. Record the
+   [switch evidence](../evidence/t510-s16-production.md).
+6. For S17 only, follow the [project-wide consolidation rule](../../proposals/proposal-compat-non-mvdm-reduction-002.md#s17-cross-component-consolidation).
+   For S17 report the smallest candidate demonstrated to pass, with
    marginal costs and retained consumers. Count all physical production
    code and charge any new supporting implementation wherever located.
    A passing size is an upper bound on the minimum. A failure after a

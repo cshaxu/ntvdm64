@@ -1,17 +1,15 @@
-# Current product object closure; synthetic bitmap input is not guest media.
-get_target_property(bitmap_flags obj_compat_wow_bitmap_bindings_obj COMPILE_FLAGS)
-get_target_property(resource_flags obj_opennt-user_clres_obj COMPILE_FLAGS)
+# Use exactly the current DIB adapter and the original 16-bit thunk.
+get_target_property(bitmap_flags obj_compat_handlers_obj COMPILE_FLAGS)
 include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
+ntvdm_source_projection(wow-bitmap.inc "${wow_bindings}/handlers.c"
+  "static HBITMAP WINAPI bitmap(" "static void WINAPI drop(" "" TRUE)
+string(APPEND bitmap_flags " /I \"${CMAKE_BINARY_DIR}\"")
 ntvdm_function_body(bitmap_thunk "${NTVDM_REPO}/src/mvdm-host/wow32/wuser.c" WU32LoadBitmap)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/bitmap-call.inc" CONTENT "${bitmap_thunk}" @ONLY)
 wow_unit(bitmap_thunk_integration
   "${NTVDM_REPO}/test/integration/wow-bitmap/wow_bitmap_thunk_integration_fixture.c"
   "${bitmap_flags} /I \"${CMAKE_BINARY_DIR}\"")
 set_property(TARGET bitmap_thunk_integration PROPERTY EXCLUDE_FROM_ALL TRUE)
-set(resource_source "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clres.c")
-wow_unit(bitmap_resource_owner "${resource_source}"
-  "${resource_flags} /DWOW_BITMAP_FIXTURE_BINDINGS /FI \"${NTVDM_REPO}/test/integration/wow-bitmap/bitmap-native-fixture.h\"")
-set_property(TARGET bitmap_resource_owner PROPERTY EXCLUDE_FROM_ALL TRUE)
 add_library(bitmap_resource OBJECT EXCLUDE_FROM_ALL
   "${NTVDM_REPO}/test/integration/wow-bitmap/wow_bitmap_binding_fixture.rc")
 target_include_directories(bitmap_resource PRIVATE "${NTVDM_REPO}/test/integration/wow-bitmap")
@@ -28,19 +26,18 @@ foreach(kind IN ITEMS binding binding_failure)
   set_property(TARGET bitmap_${kind} PROPERTY EXCLUDE_FROM_ALL TRUE)
   set(providers bitmap_${kind})
   if(kind STREQUAL "binding")
-    list(APPEND providers bitmap_thunk_integration bitmap_resource bitmap_resource_owner obj_compat_wow_bitmap_bindings_obj
-      obj_compat_ntuser_rtl_compat_obj)
+    list(APPEND providers bitmap_thunk_integration bitmap_resource)
   endif()
-  set(objects)
+  set(bitmap_objects)
   foreach(provider IN LISTS providers)
-    list(APPEND objects "$<TARGET_OBJECTS:${provider}>")
+    list(APPEND bitmap_objects "$<TARGET_OBJECTS:${provider}>")
   endforeach()
   set(output "${CMAKE_BINARY_DIR}/bitmap-${kind}.exe")
   add_custom_command(OUTPUT "${output}"
     COMMAND "${CMAKE_LINKER}" /nologo /machine:x86 /subsystem:console /opt:ref
-      "/out:${output}" "/map:${output}.map" ${objects}
+      "/out:${output}" "/map:${output}.map" ${bitmap_objects}
       kernel32.lib user32.lib gdi32.lib ntdll.lib legacy_stdio_definitions.lib
-    DEPENDS ${providers} ${objects}
+    DEPENDS ${providers} ${bitmap_objects}
     COMMAND_EXPAND_LISTS VERBATIM)
   list(APPEND bitmap_outputs "${output}")
 endforeach()

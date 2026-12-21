@@ -19,7 +19,13 @@ static HHOOK WINAPI observed_native_registration(int kind, HOOKPROC callback,
     return (HHOOK)(ULONG_PTR)0x1234u;
 }
 #define SetWindowsHookExA observed_native_registration
-#include "compat/wow_hook_native_binding.c"
+static HHOOK register_hook(int iHook,HOOKPROC proc,HINSTANCE module,DWORD ThreadId)
+{
+    struct { HOOKPROC Proc32; HINSTANCE hMod; } HkData={ proc,module };
+    ULONG ul;
+#include "native-hook.inc"
+    return (HHOOK)ul;
+}
 #undef SetWindowsHookExA
 
 static LRESULT CALLBACK callback(int code,WPARAM wp,LPARAM lp)
@@ -31,7 +37,7 @@ static void check(HINSTANCE input,HOOKPROC proc,DWORD thread,HINSTANCE expected)
 {
     unsigned before=calls;
     SetLastError(0x447123u);
-    CHECK(wow_native_SetWindowsHookExA(WH_CBT,proc,input,thread)==(HHOOK)(ULONG_PTR)0x1234u);
+    CHECK(register_hook(WH_CBT,proc,input,thread)==(HHOOK)(ULONG_PTR)0x1234u);
     CHECK(GetLastError()==0x447090u && calls==before+1 &&
         observed_entry_error==0x447123u && observed_module==expected &&
         observed_thread==thread && observed_callback==proc && observed_kind==WH_CBT);
@@ -49,9 +55,9 @@ int main(int argc,char **argv)
     CHECK(event!=NULL);if(!event)return 1;
     thread=CreateThread(NULL,0,wait_thread,event,0,&tid);
     CHECK(thread!=NULL);if(!thread){CloseHandle(event);return 1;}
-    check(self,callback,GetCurrentThreadId(),NULL);
+    check(self,callback,GetCurrentThreadId(),self);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
-    for(index=0;index<16;index++)check(self,callback,tid,NULL);
+    for(index=0;index<16;index++)check(self,callback,tid,self);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
     check(self,callback,0,self);
     check(self,callback,MAXDWORD,self);

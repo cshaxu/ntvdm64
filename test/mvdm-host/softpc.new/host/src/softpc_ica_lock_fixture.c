@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <stdio.h>
+#undef CreateThread
 
 extern void InitializeIcaLock(void);
 extern void host_ica_lock(void);

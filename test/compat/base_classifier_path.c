@@ -1,43 +1,45 @@
-/* The caller uses the fixed original layout; the provider is the real product object. */
+/* The native classifier has no XP relative-name output. Check the real
+ * launcher's OEM paths at the call boundary, with guard bytes on its reply. */
 #include <nt.h>
-#include <nturtl.h>
-#include "compat/include/base_classifier_path.h"
+#include <ntcsrmsg.h>
+#include <basemsg.h>
+#include <basevdm.h>
+#include <vdmapi.h>
+#include "compat/include/base_client.h"
+#include "compat/include/base_transport.h"
 #include <stdio.h>
 #include <string.h>
-
+static const WCHAR *name;
+static unsigned failures,calls;
+launcher_context *launcher_current(void) { ++failures; return NULL; }
+LONG NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG msg,void *capture,ULONG api,ULONG bytes)
+{
+    const BASE_CHECKVDM_MSG *q=&((BASE_API_MSG *)msg)->u.CheckVDM;
+    WCHAR alias[MAX_PATH];
+    char expected[MAX_PATH];
+    DWORD n=GetShortPathNameW(name,alias,MAX_PATH);
+    int length=WideCharToMultiByte(CP_OEMCP,0,n && n<MAX_PATH?alias:name,-1,expected,MAX_PATH,NULL,NULL);
+    if(!length || capture || api!=CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM) ||
+        bytes!=sizeof(*q) || q->AppLen!=length || memcmp(q->AppName,expected,length))++failures;
+    ++calls;
+    return STATUS_SUCCESS;
+}
 int main(void)
 {
-    const WCHAR *names[] = {L"C:\\Windows\\not-required.exe", L"relative.exe", L""};
-    unsigned i;
-    unsigned failures = 0, successes = 0, rejected = 0;
-    C_ASSERT(sizeof(RTL_RELATIVE_NAME) == (sizeof(void *) == 4 ? 12 : 24));
-    for (i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
-        struct { ULONG before; RTL_RELATIVE_NAME relative; ULONG after; } guard;
-        RTL_RELATIVE_NAME expected;
-        UNICODE_STRING actual = {0}, native = {0};
-        PWSTR actual_part = NULL, native_part = NULL;
-        BOOLEAN a, n;
-        memset(&guard, 0xa5, sizeof(guard));
-        memset(&expected, 0xa5, sizeof(expected));
-        n = RtlDosPathNameToNtPathName_U(names[i], &native, &native_part, NULL);
-        a = OpenNtBaseDosPathNameToNtPathName_U(names[i], &actual, &actual_part, &guard.relative);
-        if (a) { memset(&expected, 0, sizeof(expected)); ++successes; }
-        else ++rejected;
-        if (a != n || guard.before != 0xa5a5a5a5UL || guard.after != 0xa5a5a5a5UL ||
-            memcmp(&guard.relative, &expected, sizeof(expected))) ++failures;
-        if (a && (actual.Length != native.Length ||
-            memcmp(actual.Buffer, native.Buffer, actual.Length) ||
-            (!!actual_part != !!native_part) ||
-            (actual_part && (actual_part - actual.Buffer != native_part - native.Buffer)))) ++failures;
-        if (a) RtlFreeUnicodeString(&actual);
-        if (n) RtlFreeUnicodeString(&native);
-        actual.Buffer = NULL;
-        a = OpenNtBaseDosPathNameToNtPathName_U(names[i], &actual, NULL, NULL);
-        if (a != n) ++failures;
-        if (a) RtlFreeUnicodeString(&actual);
+    const WCHAR *names[]={L"C:\\Windows\\not-required.exe",L"relative.exe",NULL};
+    char envbytes[2]={0};
+    ANSI_STRING env={2,2,envbytes};
+    STARTUPINFOW startup={0};
+    for(unsigned i=0;i<_countof(names);i++){
+        struct { ULONG before; BASE_API_MSG reply; ULONG after; } guard={0};
+        ULONG task=0;
+        guard.before=guard.after=0xa5a5a5a5;
+        name=names[i];
+        BOOL ok=BaseCheckVDM(BINARY_TYPE_DOS,name,L"demo",NULL,&env,&guard.reply,&task,CREATE_NEW_CONSOLE,&startup);
+        if(!!ok!=!!name || (!name && GetLastError()!=ERROR_INVALID_PARAMETER) ||
+            guard.before!=0xa5a5a5a5 || guard.after!=0xa5a5a5a5)++failures;
     }
-    if (!successes || !rejected) ++failures;
-    printf("CLASSIFIER_PATH failures=%u layout=%u cases=%u successes=%u rejected=%u\n", failures,
-        (unsigned)sizeof(RTL_RELATIVE_NAME), i, successes, rejected);
-    return failures ? 1 : 0;
+    if(calls!=2)++failures;
+    printf("CLASSIFIER_PATH failures=%u cases=3\n",failures);
+    return failures?1:0;
 }

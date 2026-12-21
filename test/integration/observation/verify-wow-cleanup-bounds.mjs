@@ -12,16 +12,13 @@ const original = file => execFileSync('git.exe', ['-C', XpRoot, 'cat-file', 'blo
     { encoding: 'utf8', windowsHide: true, timeout: 30000 });
 const read = file => fs.readFileSync(path.join(RepositoryRoot, file), 'utf8');
 const xp = original('kernel/cleanup.c');
-const owner = read('src/non-mvdm/windows/core/ntuser/kernel/cleanup.c');
-const fields = read('src/compat/include/wow_cleanup_bindings.h');
-for (const contract of ['for (iSel = ICLS_BUTTON; iSel < ICLS_MAX; iSel++)', 'if (iSel == ICLS_MAX)']) {
-    assert(xp.includes(contract) && owner.includes(contract), 'XP class lookup bound changed: ' + contract);
-}
-const selectedUser = read('src/non-mvdm/windows/core/ntuser/inc/user.h');
-const limit = /^#define ICLS_MAX\s+(\d+)\b/m.exec(selectedUser)?.[1];
-const xpLimit = /^#define ICLS_MAX\s+(\d+)\b/m.exec(original('inc/user.h'))?.[1];
-assert(limit && xpLimit === limit, 'Selected class limit differs from XP');
-for (const array of ['atomSysClass', 'restore_procs']) assert(fields.includes(array + '[' + limit + '];'), 'Class array extent differs: ' + array);
-assert.equal([...owner.matchAll(/if \(!DestroyClass\(ppcls\)\)\s*\{\s*context->object_release_failed = TRUE;\s*return;/g)].length,
-    2, 'Both failed unlink paths must stop traversal');
+const owner = read('src/compat/private/wow32/wow_window.c');
+for (const contract of ['for (iSel = ICLS_BUTTON; iSel < ICLS_MAX; iSel++)', 'if (iSel == ICLS_MAX)'])
+    assert(xp.includes(contract), 'XP class lookup bound changed: ' + contract);
+// The new owner has no ICLS-indexed restoration arrays. A class stays in the
+// bounded module list until USER confirms it has no remaining live windows.
+const cleanup = owner.match(/VOID WINAPI wow_user_class_cleanup\([\s\S]*?^}/m)?.[0];
+assert(cleanup && cleanup.includes('Class **p=&classes;'));
+assert.match(cleanup, /if\(c->module==module&&UnregisterClassA\(MAKEINTATOM\(c->atom\),module\)\)\{\*p=c->next;free\(c\);\}\s*else p=&c->next;/);
+assert.doesNotMatch(owner, /ICLS_MAX|atomSysClass\[|restore_procs\[/);
 await runSelectedFixtures('Cleanup', BuildRoot);

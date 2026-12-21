@@ -45,6 +45,7 @@ static ULONG update(HWND window, BOOL is_class, DWORD value)
 extern DECLSPEC_IMPORT ULONG *ExpLdt;
 extern VPVOID vptwpFirst;
 
+static LRESULT CALLBACK callback(HWND w,UINT m,WPARAM p,LPARAM l);
 static unsigned check_native_predecessor(HWND window, BOOL is_class, DWORD guest_value)
 {
     /* The linked worker fixture may expose only FlatAddress[0]. A nonzero
@@ -64,7 +65,7 @@ static unsigned check_native_predecessor(HWND window, BOOL is_class, DWORD guest
     record.vpfn16 = record_address + FIELD_OFFSET(TWPLIST, Code);
     record.dwMagic = SUBCLASS_MAGIC;
     record.iClass = WOWCLASS_WIN16;
-    record.lpfn32 = (DWORD)DefWindowProcA;
+    record.lpfn32 = (DWORD)callback;
     ExpLdt = descriptor;
     FlatAddress[0] = (DWORD)&record;
     vptwpFirst = record_address;
@@ -153,4 +154,48 @@ int __cdecl wow_typed_procedure_callers(HWND window, HWND sibling)
     fprintf(stderr,"WOW_TYPED_CLASS_EXTRA_AND_PREDECESSOR errors=%u\n",errors);
     fprintf(stderr,"WOW_TYPED_PROCEDURE_CALLERS errors=%u actual_wu32=4 guest_ffff=1 setters=4 getters=4\n",errors);
     return errors!=0;
+}
+
+#include "wow_user_object_bindings.h"
+extern int __cdecl wow_thunk_scope_test(void);
+static LRESULT CALLBACK callback(HWND w,UINT m,WPARAM p,LPARAM l)
+{
+    return DefWindowProcA(w,m,p,l);
+}
+/* The class entry is a guest procedure. Keep creation native here; this
+ * fixture exercises the four WU32 thunks, not a guest application. */
+static ATOM selected;
+static LRESULT CALLBACK cbt(int code,WPARAM wp,LPARAM lp)
+{
+    if(code==HCBT_CREATEWND&&GetClassLongA((HWND)wp,GCW_ATOM)==selected)
+        SetWindowLongA((HWND)wp,GWL_WNDPROC,(LONG)callback);
+    return CallNextHookEx(NULL,code,wp,lp);
+}
+int __cdecl wow_typed_run(void)
+{
+    unsigned errors=wow_thunk_scope_test();
+    if(errors||GetEnvironmentVariableA("MVDM_WOW_TRACE_CASE",NULL,0))return errors;
+    WNDCLASSA wc={0};
+    wc.hInstance=GetModuleHandleA(NULL);wc.lpszClassName="WowTyped";
+    wc.lpfnWndProc=(WNDPROC)0xd0000004;wc.cbClsExtra=16;
+    WC metadata={0,16,0};
+    selected=wow_user_register_class(&wc,(DWORD*)&metadata);
+    CHECK(selected);
+    HHOOK hook=SetWindowsHookExA(WH_CBT,cbt,NULL,GetCurrentThreadId());
+    if(!selected||!hook)return 1;
+    HWND w=CreateWindowA(wc.lpszClassName,NULL,WS_POPUP,0,0,0,0,NULL,NULL,wc.hInstance,NULL);
+    HWND sibling=CreateWindowA(wc.lpszClassName,NULL,WS_POPUP,0,0,0,0,NULL,NULL,wc.hInstance,NULL);
+    CHECK(UnhookWindowsHookEx(hook));
+    CHECK(w&&sibling&&wow_user_window_public_guest_handle(w)&&wow_user_window_public_guest_handle(sibling));
+    BOOL guest;
+    if(!errors){
+        CHECK(wow_user_set_procedure(w,FALSE,0xd0000004,TRUE,&guest)==(DWORD)callback&&!guest);
+        CHECK(wow_user_get_procedure(w,TRUE,&guest)==0xd0000004&&guest);
+        errors+=wow_typed_procedure_callers(w,sibling);
+        CHECK(wow_user_set_procedure(w,FALSE,(DWORD)callback,FALSE,&guest)==0xd0000004&&guest);
+    }
+    CHECK(DestroyWindow(w)&&DestroyWindow(sibling));
+    wow_user_class_cleanup(wc.hInstance);
+    CHECK(!wow_user_class_words(wc.hInstance,wc.lpszClassName));
+    return errors;
 }

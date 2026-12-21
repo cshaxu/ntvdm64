@@ -1,8 +1,5 @@
-#ifndef COMPAT_THREAD_LIFECYCLE_H
-#define COMPAT_THREAD_LIFECYCLE_H
-
+#pragma once
 #include <windows.h>
-
-BOOL opennt_thread_initialize(void);
-
-#endif
+int opennt_thread_initialize(void);
+__declspec(noreturn) void WINAPI opennt_exit_thread(DWORD);
+#define ExitThread opennt_exit_thread

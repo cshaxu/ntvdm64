@@ -1,5 +1,5 @@
 # Explicit source and link composition; no reference graph is consumed.
-set(native_flags "${family_flags} /I \"${NTVDM_REPO}/src/lib-nxvm\" /I \"${NTVDM_REPO}/src\" /I \"${NTVDM_REPO}/src/compat/include\" /I \"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/public/internal/base/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/public/internal/windows/inc\" /I obj/basesrv")
+set(native_flags "${family_flags} /I \"${NTVDM_REPO}/src/lib-nxvm\" /I \"${NTVDM_REPO}/src\" /I obj/basesrv")
 family_unit("obj/frontend/main.obj" "${NTVDM_REPO}/src/ntcon-exe/main.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/frontend/session_arguments.obj" "${NTVDM_REPO}/src/ntcon-exe/session_arguments.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/frontend/session_service.obj" "${NTVDM_REPO}/src/ntcon-exe/session_service.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
@@ -15,26 +15,22 @@ family_archive("frontend-window.lib"
 family_unit("obj/frontend/console_frontend.obj" "${NTVDM_REPO}/src/ntcon-exe/console_frontend.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/frontend-base/channel.obj" "${NTVDM_REPO}/src/frontend-base/channel.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/frontend-base/service.obj" "${NTVDM_REPO}/src/frontend-base/service.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/compat/console_video_buffer.obj" "${NTVDM_REPO}/src/compat/console_video_buffer.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
 family_archive("frontend-base.lib"
-  "obj/frontend-base/channel.obj" "obj/frontend-base/service.obj" "obj/compat/console_video_buffer.obj")
+  "obj/frontend-base/channel.obj" "obj/frontend-base/service.obj")
 family_unit("obj/frontend/console_channel.obj" "${NTVDM_REPO}/src/ntcon-exe/console_channel.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/run16/support.obj" "${NTVDM_REPO}/src/compat/opennt_support_rtl.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /Gy /O2")
-family_unit("obj/run16/rpc_client_core.obj" "${NTVDM_REPO}/src/common/base_srv/base_rpc_client_core.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/server\" /O2" "obj/basesrv/service.h")
-family_unit("obj/common/frontend_rpc_client.obj" "${NTVDM_REPO}/src/common/base_srv/frontend_client.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/server\" /O2" "obj/basesrv/service.h")
+family_unit("obj/run16/rpc_client_core.obj" "${NTVDM_REPO}/src/common/base_srv/base_rpc_client_core.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/common/frontend_rpc_client.obj" "${NTVDM_REPO}/src/common/base_srv/frontend_client.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("base-rpc-client-core.lib"
   "obj/run16/rpc_client_core.obj" "obj/common/frontend_rpc_client.obj")
 family_unit("obj/run16/stub.obj" "obj/basesrv/service_c.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/opennt-abi-host-compat/console_grid.obj" "${NTVDM_REPO}/src/compat/console_grid.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
-family_unit("obj/opennt-base-bindings/command.obj" "${NTVDM_REPO}/src/common/base_srv/base_command.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/server\" /O2" "obj/basesrv/service.h")
-family_unit("obj/opennt-base-bindings/values.obj" "${NTVDM_REPO}/src/common/base_srv/base_values.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/server\" /O2" "obj/basesrv/service.h")
-family_unit("obj/opennt-base-bindings/payload.obj" "${NTVDM_REPO}/src/common/base_srv/base_payload.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/server\" /O2" "obj/basesrv/service.h")
-family_unit("obj/opennt-base-bindings/startup.obj" "${NTVDM_REPO}/src/common/base_srv/base_startup.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/server\" /O2" "obj/basesrv/service.h")
-family_unit("obj/opennt-base-bindings/process.obj" "${NTVDM_REPO}/src/compat/base_console_handle.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
-family_unit("obj/opennt-base-bindings/classifier-path.obj" "${NTVDM_REPO}/src/compat/base_classifier_path.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
+family_unit("obj/opennt-abi-host-compat/console_grid.obj" "${NTVDM_REPO}/src/compat/private/display.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
+family_unit("obj/opennt-base-bindings/command.obj" "${NTVDM_REPO}/src/common/base_srv/base_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/opennt-base-bindings/values.obj" "${NTVDM_REPO}/src/common/base_srv/base_values.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/opennt-base-bindings/payload.obj" "${NTVDM_REPO}/src/common/base_srv/base_payload.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/opennt-base-bindings/startup.obj" "${NTVDM_REPO}/src/common/base_srv/base_startup.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("common-base-srv-bindings.lib"
-  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/values.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/opennt-base-bindings/process.obj" "obj/opennt-base-bindings/classifier-path.obj" "obj/common/native_image.obj")
+  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/values.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/common/native_image.obj")
 family_unit("obj/broker-transport/rpc_scope.obj" "${NTVDM_REPO}/src/common/base_srv/scope.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/broker-transport/vdm_payload.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_payload.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/broker-transport/vdm_message.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_message.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
@@ -69,11 +65,11 @@ family_archive("lib-file.lib"
 family_unit("obj/common/native_launch.obj" "${NTVDM_REPO}/src/common/codec/native_launch.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("common-codec.lib"
   "obj/common/native_launch.obj")
-family_unit("obj/common/console_client.obj" "${NTVDM_REPO}/src/compat/console_transport.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
+family_unit("obj/common/console_client.obj" "${NTVDM_REPO}/src/compat/private/transport.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("common-console.lib"
   "obj/common/console_client.obj")
 family_image("ntcon.exe" "/nologo /machine:x64 /subsystem:console /entry:wmainCRTStartup /opt:ref"
-  "obj/frontend/main.obj" "obj/frontend/session_arguments.obj" "obj/frontend/session_service.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/frontend/console_channel.obj" "obj/run16/support.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "obj/opennt-abi-host-compat/console_grid.obj" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/frontend/main.obj" "obj/frontend/session_arguments.obj" "obj/frontend/session_service.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/frontend/console_channel.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "obj/opennt-abi-host-compat/console_grid.obj" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/frontend_base_channel.obj" "${NTVDM_REPO}/test/frontend-base/channel_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("frontend-base-channel-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_base_channel.obj" "frontend-base.lib" "lib-pipe.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
@@ -88,9 +84,9 @@ family_unit("obj/tests/frontend_session_arguments.obj" "${NTVDM_REPO}/test/ntcon
 family_image("frontend-session-arguments-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_session_arguments.obj" "obj/frontend/session_arguments.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/frontend_window_library.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_library_test.c" "${native_flags} /std:c11 /we4013 /I \"${NTVDM_REPO}/src/ntcon-exe\" /I \"${CMAKE_BINARY_DIR}/frontend-font\" /O2" "obj/basesrv/service.h")
-family_unit("obj/compat/native_console_text_frame.obj" "${NTVDM_REPO}/src/compat/native_console_text_frame.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
+family_unit("obj/compat/native_console_text_frame.obj" "${NTVDM_REPO}/src/compat/private/native_text.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_image("frontend-window-library-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  "obj/tests/frontend_window_library.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_console_text_frame.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/tests/frontend_window_library.obj" "frontend-window.lib" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "obj/compat/native_console_text_frame.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/frontend_window_controller.obj" "${NTVDM_REPO}/test/integration/ntcon/frontend_window_controller_test.c" "${native_flags} /std:c11 /we4013 /I \"${NTVDM_REPO}/src/ntcon-exe\" /I \"${CMAKE_BINARY_DIR}/frontend-font\" /O2" "obj/basesrv/service.h")
 family_image("frontend-window-controller-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_window_controller.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_console_text_frame.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
@@ -127,7 +123,7 @@ add_custom_target(product ALL DEPENDS "${CMAKE_BINARY_DIR}/ntcon.exe")
 # VT fidelity uses the same current frontend objects as the product.
 set(vt_objects)
 foreach(source IN ITEMS test/integration/native-console/native_vt_fidelity_test.c
-    src/ntvwm-exe/console_state.c src/compat/native_console_diagnostics.c
+    src/ntvwm-exe/console_state.c src/compat/private/native_publication.c
     src/common/native_process.c src/lib-win32/process-launch/attributes.c
     src/lib-win32/process-launch/process.c)
   get_filename_component(stem "${source}" NAME_WE)
@@ -137,7 +133,7 @@ foreach(source IN ITEMS test/integration/native-console/native_vt_fidelity_test.
   list(APPEND vt_objects "${object}")
 endforeach()
 family_image("native-vt-fidelity.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  ${vt_objects} "obj/compat/native_console_text_frame.obj"
+  ${vt_objects} "obj/compat/native_console_text_frame.obj" "common-console.lib" "lib-pipe.lib"
   "obj/frontend/frontend_session.obj" "obj/frontend/console_frontend.obj"
   "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "frontend-window.lib"
   "lib-process-observation.lib" "common-codec.lib"

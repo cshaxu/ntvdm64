@@ -10,6 +10,6 @@ static BOOL reset_ready(HANDLE ready)
     return ResetEvent(ready);
 }
 #define ResetEvent reset_ready
-#include "compat/mvdm_vm_input.c"
+#include "compat/private/vm_input.c"
+#include "compat/private/vm_io.c"
 #undef ResetEvent
-#include "compat/mvdm_vm_io.c"

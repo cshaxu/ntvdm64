@@ -38,7 +38,7 @@ static BOOL fake_info(HANDLE output,PCONSOLE_SCREEN_BUFFER_INFO info)
     memset(info,0,sizeof(*info));info->srWindow=(SMALL_RECT){0,(SHORT)geometry,79,(SHORT)(geometry+24)};return TRUE;
 }
 static BOOL fake_close(HANDLE output){CHECK(output==(HANDLE)17);++closes;return TRUE;}
-DWORD ntvwm_mouse_geometry(ntvwm_mouse *mouse,SMALL_RECT view,unsigned height)
+DWORD ntvwm_mouse_geometry(ntvwm_mouse *mouse,SMALL_RECT view,DWORD height)
 {mouse->viewport=view;mouse->font_height=height;mouse->ready=TRUE;return 0;}
 DWORD ntvwm_mouse_input(ntvwm_mouse *mouse,const console_frame_mouse_input *frame,INPUT_RECORD records[2],DWORD *count)
 {(void)mouse;(void)frame;memset(records,0,sizeof(*records));records[0].EventType=MOUSE_EVENT;*count=1;return 0;}

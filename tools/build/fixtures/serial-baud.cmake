@@ -12,15 +12,13 @@ if(NTVDM_ARCH STREQUAL "x86")
     WIN32 WINNT NTVDM CPU_40_STYLE NEW_CPU CCPU C_VID SPC386 SIM32 V7VGA ANSI PROD
     terminate=mvdm_softpc_terminate)
   target_compile_options(serial-medium_objects PRIVATE
-    "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
+    "/FI${NTVDM_REPO}/src/compat/private/nt.h")
   target_include_directories(serial-medium_objects PRIVATE
     "${NTVDM_REPO}/src"
     "${NTVDM_REPO}/src/compat/include"
     "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/inc"
     "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc"
-    "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc"
-    "${NTVDM_REPO}/src/non-mvdm/public/internal/base/inc"
-    "${NTVDM_REPO}/src/non-mvdm/public/internal/windows/inc"
+    "${NTVDM_REPO}/src/compat/private"
     "${NTVDM_REPO}/src/mvdm-host/inc")
   set_property(TARGET serial-medium_objects PROPERTY FIXTURE_LIBRARIES
     "kernel32.lib;user32.lib;libcmt.lib;libvcruntime.lib;libucrt.lib")

@@ -534,7 +534,7 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
         CHECK(!OpenNtBaseServiceRetainCommandWorker(connection,GetCurrentProcessId(),generation,&selected));
         CHECK(GetProcessId(selected)==child.dwProcessId);CloseHandle(selected);selected=NULL;
         CHECK(!OpenNtBaseServiceConnect(service,child.hProcess,&worker_connection,&worker_generation));
-        CHECK(DOSHead && DOSHead->DosSesId==reply.u.CheckVDM.iTask &&
+        CHECK(DOSHead && DOSHead->task==reply.u.CheckVDM.iTask &&
             DOSHead->SequenceNumber==worker_generation);
         {
             BASE_API_MSG get={0}; STARTUPINFOA startup_info={sizeof(startup_info)};

@@ -51,5 +51,21 @@ if(ADDON_GRAPH OR NOT previous STREQUAL "${signature}:${digest}")
   file(SHA256 "${cache}" digest)
   file(WRITE "${stamp}" "${signature}:${digest}")
 endif()
+# The x64 base contracts link the actual product objects. Refresh the
+# producers before Ninja evaluates dependencies in the fixture graph.
+if(NTVDM_ARCH STREQUAL "x64")
+  foreach(spec IN ITEMS "base-resource|service|resources"
+      "base-classifier-path|launcher|capture" "base-vdm-config|service|config-command")
+    string(REPLACE "|" ";" fields "${spec}")
+    list(GET fields 0 contract)
+    if(contract IN_LIST FIXTURE_TARGET)
+      list(GET fields 1 role)
+      list(GET fields 2 object)
+      execute_process(COMMAND "${CMAKE_COMMAND}" --build
+        "${CMAKE_CURRENT_LIST_DIR}/../../build/.ninja/msvc-x64-release/${role}"
+        --target "obj/opennt-base-bindings/${object}.obj" COMMAND_ERROR_IS_FATAL ANY)
+    endif()
+  endforeach()
+endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${FIXTURE_BUILD}" --target "${FIXTURE_TARGET}"
   COMMAND_ERROR_IS_FATAL ANY)

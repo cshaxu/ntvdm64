@@ -25,9 +25,82 @@ for this experiment. The last accepted package remains in service until
 a replacement has met the same functional and delivery requirements.
 S12 began at 55699 physical lines. Its final release e3da99b1f is the
 sole reconstruction baseline at 55707 lines. The owner set a maximum of 5000
-lines for B+C1. Other components must stay level or shrink individually
-against that release. The [first isolated slice](../etc/evidence/t510-s12.md)
+lines for B+C1. Through S16 other components must stay level or shrink
+individually against that release. The [first isolated slice](../etc/evidence/t510-s12.md)
 records both the demonstrated subset and the remaining requirements.
+
+## S17 cross-component consolidation
+
+For S17 only, the owner replaces the per-component growth restriction in
+the [reconstruction plan](../etc/operations/t510-reduction.md#first-principles-reconstruction-after-s11-p4)
+with a project-wide rule. Reduce total production code where reasonable
+and never increase it. A component may grow when it takes over a shared
+responsibility and the complete change fits that rule. Consolidation may
+go into or out of B+C1. Keep the 5000-line B+C1 target and disclose the gap.
+The owner reopened S16 for production adoption of the verified replacement.
+Keep the previous production sources in build only. Do not begin S17
+consolidation until separately admitted.
+
+Record the S17 entry census after S16. Show each consolidation's additions,
+deletions and net project change against entry, and cumulative totals against
+S12 e3da99b1f. Report each component, B+C1, mirror points and lines, and
+the whole project separately. Count supporting code and generated equivalents
+once wherever located. Give no savings credit for relocation, formatting,
+test removal or shifting implementation into tests. Keep the dependency
+boundaries, guest, C2, wire contracts and existing delivery gates.
+
+The [S15 candidate](../etc/evidence/t510-s15.md) had 12001 lines including
+the loader. The twelve C files below cover 1459 lines before headers.
+These are review surfaces, not savings. Recheck consumers against S16.
+The preliminary estimate of 300–800 net lines saved is unverified.
+
+1. **Native presentation and shared publication.** Review
+   `native_publication.c` (122) and `native_text.c` (69) with
+   `src/ntvwm-exe/presentation.c`. Keep native sampling, glyph and mouse
+   composition, retained Unicode cells and private state together. Remove
+   redundant wrappers and recursive locking. Only tests were found calling
+   `ntvwm_presentation_call`. Exercise the same malformed reply and failure
+   cases through production entries before deleting test-only interfaces.
+   Review `publication.c` (121) with worker-base, `vga.c` and NTVWM.
+   Unify offer and immediate commit. Transfer an owned NTVDM packet once
+   instead of copying it again. Match allocators and preserve replacement,
+   cancellation, final drain and failure handling. NTVWM must retain its
+   comparison sample until safe to release. Keep shared primitives reachable
+   from B without introducing a B-to-E dependency.
+2. **Input and frame transport.** Compare `transport.c` (94) and
+   `vm_input.c` (104) with `src/ntcon-exe/console_frontend.c`. Share
+   key encoding across send, prepend and VM injection, and decoding across
+   receive and return. Retain range checks, whole-batch validation before
+   insertion, receipt tags and distinct mouse records. In `display.c` (174)
+   keep one shared chunk receiver for NTCON and VM text. Separate physical
+   Console resize from frame staging. Preserve serial checks, preview,
+   commit and abort.
+3. **Paths and environment.** Consolidate the short SYSTEMROOT projection
+   in `roots.c` (97), `guest_environment.c` (40) and `src/run16-exe/main.c`
+   into B. Preserve caller allocation rules, guest extra bytes and the
+   NTDOS command-length check. Reuse product paths in
+   `src/common/native-hook/context.c` only if both hook widths resolve the
+   same module base and retain existing loading and error behavior.
+4. **Worker and service ownership.** Trace `worker_control.c` (83) into
+   `src/ntvdm-exe/win32/worker_lifecycle.c`. Collapse dispatch only where
+   the mirror boundary permits it. Preserve NTSRV exit authority, service
+   loss, WOW reporting and shutdown ordering. Compare `server_resources.c`
+   (147) and `server_vdm.c` with NTSRV worker registration and reservations.
+   Merge only identical process identities, handle lifetimes and receipt
+   owners. Verify revocation, failed launch, reuse and disconnect.
+5. **Conditional reuse.** Compare `vm_io.c` (162) and `vm_text.c` (246)
+   with the NTVDM VM frontend and NTCON. Share proven common rectangle,
+   clipping and transaction operations while preserving VM acknowledgement
+   and physical Console semantics. Compare COMMAND capture and launch with
+   run16 and lib-win32 process-image search. Preserve OEM conversion, guest
+   PATH, drive mapping, extension selection and COMSPEC behavior. Do not
+   count overlapping reviews twice.
+
+Record the surviving production caller or concrete incompatibility for
+each rejected merge. Retain XP-specific registry views, WOW object lifetime,
+per-VM directories, RAP conversion and guest memory semantics unless an
+equivalent provider is demonstrated. Apply the existing S17 layered Large,
+dual publication, hash and repository checks to the final candidate.
 
 ## Original baseline and target
 

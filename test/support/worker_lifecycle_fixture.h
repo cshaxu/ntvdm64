@@ -134,6 +134,11 @@ void TerminateVDM(void)
     ExitProcess(74); /* Separate worker-close source entry. */
 }
 session *__cdecl session_thread_current(void) { return bound; }
+#ifndef FIXTURE_USE_HOST_CONTEXT
+/* Lifecycle dispatch must not allocate a native child capture. */
+int compat_host_context_register(compat_host_context *owner,void (*release)(void *),void *context)
+{ (void)owner;(void)release;(void)context; CHECK(FALSE); return 0; }
 compat_host_context *__cdecl compat_host_context_current(void)
 { return bound ? &bound->host_context : NULL; }
+#endif
 #endif

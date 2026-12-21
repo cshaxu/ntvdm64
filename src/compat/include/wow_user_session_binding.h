@@ -1,27 +1,44 @@
-#ifndef WOW_USER_SESSION_BINDING_H
-#define WOW_USER_SESSION_BINDING_H
-
+#pragma once
 #include "host_context.h"
-#include "wow_user_runtime.h"
-
-/* ADAPTER-WOW-049's bridge to the worker's existing per-thread session
- * lifecycle. It establishes a USER binding for the already-bound worker
- * thread and every subsequently created original worker thread. It neither
- * creates a session nor selects/initializes a WOW task. */
-typedef struct wow_user_session_binding {
+#include <windows.h>
+struct wow_task_order_thread;
+struct wow_class_client_context;
+struct wow_user_task_lifecycle;
+typedef struct wow_user_runtime_thread wow_user_runtime_thread;
+typedef struct {
+    BOOL (WINAPI *unbind)(wow_user_runtime_thread *);
+    BOOL (WINAPI *dispose)(struct wow_user_task_lifecycle *);
+} wow_user_runtime_lifecycle_ops;
+typedef struct {
+    INIT_ONCE once;
+    SRWLOCK lock;
+    DWORD process_id;
+    volatile DWORD owner_thread_id;
+    struct wow_user_task_lifecycle *lifecycle;
+    const wow_user_runtime_lifecycle_ops *lifecycle_ops;
+} wow_user_runtime;
+#define WOW_USER_RUNTIME_INITIALIZER {0}
+struct wow_user_runtime_thread {
+    wow_user_runtime *runtime;
+    struct wow_task_order_thread *thread;
+    struct wow_class_client_context *classes;
+    BOOL exclusive_held,terminal_exit,resource_cleanup_live;
+    struct wow_user_native_call *call;
+};
+typedef struct {
     compat_host_context *host;
     wow_user_runtime *runtime;
     BOOL registered;
 } wow_user_session_binding;
-
-BOOL WINAPI wow_user_session_attach(wow_user_session_binding *, compat_host_context *,
-    wow_user_runtime *);
-/* Stop thread producers and join other bound threads first. Failed task or
- * process release retains this registration for a same-owner retry. */
+BOOL WINAPI wow_user_session_attach(wow_user_session_binding *,compat_host_context *,wow_user_runtime *);
 BOOL WINAPI wow_user_session_detach(wow_user_session_binding *);
+BOOL WINAPI wow_user_runtime_initialize(wow_user_runtime *);
+BOOL WINAPI wow_user_runtime_bind(wow_user_runtime_thread *,wow_user_runtime *,struct wow_task_order_thread *,struct wow_class_client_context *);
+BOOL WINAPI wow_user_runtime_unbind(wow_user_runtime_thread *);
+wow_user_runtime_thread *WINAPI wow_user_runtime_current(void);
 
-/* Narrow parent-ABI query for a late-loaded WOW32 target.  It prevents the
- * DLL from importing or dereferencing the worker's session object. */
-#include "wow_worker_state.h"
-
-#endif
+BOOL WINAPI wow_user_runtime_enter(wow_user_runtime_thread *);
+BOOL WINAPI wow_user_runtime_leave(wow_user_runtime_thread *);
+BOOL WINAPI wow_user_runtime_leave_for_callout(wow_user_runtime_thread *);
+BOOL WINAPI wow_user_runtime_reenter_after_callout(wow_user_runtime_thread *);
+BOOL WINAPI wow_user_runtime_set_context(wow_user_runtime_thread *,struct wow_task_order_thread *,struct wow_class_client_context *);

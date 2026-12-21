@@ -1,10 +1,4 @@
-#include <windows.h>
-#include <winternl.h>
-/* The historical declaration gate is absent from the current SDK headers. */
-#ifndef _NTDEF_
-#define _NTDEF_
-#endif
-#include "non-mvdm/public/internal/base/inc/vdm.h"
+#include "compat/private/vdm.h"
 #include "compat/include/monitor_context.h"
 #include <stdio.h>
 
@@ -25,7 +19,7 @@ int verify_monitor_tib_layout(void)
             view.handles != VdmTib.PrinterInfo.prt_Handle ||
             view.modes != VdmTib.PrinterInfo.prt_Mode ||
             view.buffers != &VdmTib.PrinterInfo.prt_Buffer[0][0] ||
-            VDM_NUMBER_OF_LPT != 3 || view.stride != PRT_DATA_BUFFER_SIZE ||
+            ARRAYSIZE(VdmTib.PrinterInfo.prt_PortAddr) != 3 || view.stride != PRT_DATA_BUFFER_SIZE ||
             view.no_simulation != PRT_MODE_NO_SIMULATION ||
             view.simulate != PRT_MODE_SIMULATE_STATUS_PORT ||
             view.direct != PRT_MODE_DIRECT_IO ||

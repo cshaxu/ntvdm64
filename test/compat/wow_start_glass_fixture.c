@@ -32,7 +32,7 @@ static void WINAPI observed_failfast(PEXCEPTION_RECORD record, PCONTEXT context,
 #define GetProcAddress observed_export
 #define RaiseFailFastException observed_failfast
 #define ShowStartGlass observed_start_glass
-#include "compat/wow_start_glass.c"
+#include "compat/private/wow_start_glass.c"
 #undef ShowStartGlass
 #undef RaiseFailFastException
 #undef GetProcAddress

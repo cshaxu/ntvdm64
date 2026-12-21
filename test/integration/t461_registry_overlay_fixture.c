@@ -19,6 +19,14 @@ DWORD compat_product_path_a(LPCWSTR relative, LPSTR path, DWORD capacity)
     return ERROR_SUCCESS;
 }
 
+DWORD compat_product_path_w(LPCWSTR relative, LPWSTR path, DWORD capacity)
+{
+    char file[MAX_PATH];
+    DWORD status=compat_product_path_a(relative,file,ARRAYSIZE(file));
+    if (status) return status;
+    return MultiByteToWideChar(CP_ACP,0,file,-1,path,capacity)?0:GetLastError();
+}
+
 static unsigned reload_failure,reload_calls,reload_live;
 static BOOL reload_tracking;
 static void *reload_malloc(size_t bytes)
@@ -47,13 +55,13 @@ static char *reload_strdup(const char *text)
     copy=_strdup(text);if(reload_tracking && copy)++reload_live;
     return copy;
 }
-#define ReplaceFileA(a,b,c,d,e,f) (reload_tracking ? (SetLastError(ERROR_CANCELLED),FALSE) : ReplaceFileA(a,b,c,d,e,f))
+#define ReplaceFileW(a,b,c,d,e,f) (reload_tracking ? (SetLastError(ERROR_CANCELLED),FALSE) : ReplaceFileW(a,b,c,d,e,f))
 #define _strdup reload_strdup
 #define malloc reload_malloc
 #define calloc reload_calloc
 #define free reload_free
-#include "../../src/compat/mvdm_shadow_registry.c"
-#undef ReplaceFileA
+#include "../../src/compat/private/wow_registry.c"
+#undef ReplaceFileW
 #undef _strdup
 #undef malloc
 #undef calloc
@@ -71,7 +79,7 @@ static int require(LONG actual, LONG expected, LPCSTR label)
 static int reload_failures(HKEY key, const char *path)
 {
     shadow_image saved=image;
-    MVDM_SHADOW_VALUE *value=saved.keys ? saved.keys->values : NULL;
+    Value *value=saved.keys ? saved.keys->values : NULL;
     unsigned fail;
     LONG status;
     HANDLE file;
@@ -129,10 +137,10 @@ static int native_boundaries(void)
     };
     static const WCHAR prefix[]=L"\\REGISTRY\\MACHINE\\";
     union { ULONG align; BYTE bytes[128]; } result;
-    MVDM_SHADOW_KEY key={0}; MVDM_SHADOW_VALUE value={0};
+    View key={0}; Value value={0};
     ULONG required; unsigned i,j; NTSTATUS status;
     WCHAR path[64]; UNICODE_STRING name; char section[33];
-    value.name="AB";key.host_values=&value;register_key(&key);
+    value.name="AB";key.values=&value; key.handle=(HKEY)&key; key.next=openKeys; openKeys=&key;
     for(i=0;i<ARRAYSIZE(cases);++i) {
         const struct value_case *c=&cases[i];
         value.type=c->type;value.data=(BYTE *)c->input;value.data_size=c->bytes;
@@ -163,7 +171,7 @@ static int native_boundaries(void)
             required!=(i ? 24u : 20u) || ((ULONG *)result.bytes)[4]!=i*2)return 105;
         for(j=20+i*2;j<sizeof(result.bytes);++j)if(result.bytes[j]!=0xcc)return 106;
     }
-    unregister_key(&key);
+    openKeys=key.next;
     memcpy(path,prefix,sizeof(prefix)-sizeof(WCHAR));
     for(i=ARRAYSIZE(prefix)-1;i<ARRAYSIZE(path);++i)path[i]=L'A';
     name.Buffer=path;name.MaximumLength=sizeof(path);

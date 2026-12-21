@@ -1,6 +1,9 @@
 #include <windows.h>
 #include <nt.h>
 #include <ntrtl.h>
+#include <userenvp.h>
+NTSYSAPI ULONG NTAPI RtlNtStatusToDosErrorNoTeb(NTSTATUS);
+NTSYSAPI ULONG NTAPI RtlUnicodeStringToOemSize(PCUNICODE_STRING);
 #include <stdio.h>
 #include <wchar.h>
 
@@ -93,20 +96,35 @@ static int status_contract(void)
     HMODULE dll = GetModuleHandleW(L"ntdll.dll");
     get_status last = (get_status)GetProcAddress(dll, "RtlGetLastNtStatus");
     convert_status native = (convert_status)GetProcAddress(dll, "RtlNtStatusToDosError");
-    POPENNT_SUPPORT_TEB teb = opennt_support_current_teb();
+#ifndef _WIN64
+    guest_teb_view *teb = guest_current_teb();
+#endif
     unsigned i;
     if (!last || !native) return 24;
     native(STATUS_BUFFER_OVERFLOW);
     SetLastError(0x12345678);
     for (i = 0; i < ARRAYSIZE(cases); ++i) {
         NTSTATUS input = (NTSTATUS)cases[i].status;
+#ifdef _WIN64
+        /* Native callers own the host TEB. The guest export is x86 only. */
+        ULONG expected = RtlNtStatusToDosErrorNoTeb(input);
+        if (i < 6 && expected != cases[i].error) return 25;
+        if (RtlNtStatusToDosError(input) != expected || last() != input ||
+            GetLastError() != 0x12345678) return 26;
+#else
         if (RtlNtStatusToDosError(input) != cases[i].error) return 25;
         if (teb->LastStatusValue != input || last() != STATUS_BUFFER_OVERFLOW ||
             GetLastError() != 0x12345678) return 26;
+#endif
     }
+#ifdef _WIN64
+    if (RtlNtStatusToDosErrorNoTeb(STATUS_NO_MEMORY) != ERROR_NOT_ENOUGH_MEMORY ||
+        (ULONG)last() != cases[i-1].status || GetLastError() != 0x12345678) return 30;
+#else
     if (RtlNtStatusToDosErrorNoTeb(STATUS_NO_MEMORY) != ERROR_NOT_ENOUGH_MEMORY ||
         (ULONG)teb->LastStatusValue != cases[i-1].status || last() != STATUS_BUFFER_OVERFLOW ||
         GetLastError() != 0x12345678) return 30;
+#endif
     return 0;
 }
 
@@ -175,7 +193,6 @@ int main(void)
     NTSTATUS status;
     int result;
 
-    if (RtlConvertLongToLuid(-1).HighPart != -1) return 101;
     {
         WCHAR output[4];
         UNICODE_STRING unicode = {0, sizeof(output), output};

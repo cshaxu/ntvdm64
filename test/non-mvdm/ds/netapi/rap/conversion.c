@@ -163,6 +163,9 @@ static void workstation(WORD level, WORD fixed, WORD last)
 {
     BYTE storage[512], *wire = storage + 1;
     WORD needed = 0;
+    wk502.wki502_collection_time=0x12345678;
+    wk502.wki502_maximum_collection_count=70000;
+    wk502.wki502_sess_timeout=11;
     for (int step = 0; step < 3; ++step) {
         XS_PARAMETER_HEADER h = {0};
         XS_NET_WKSTA_GET_INFO p = {0};
@@ -185,6 +188,13 @@ static void workstation(WORD level, WORD fixed, WORD last)
         CHECK(h.Status == (step == 1 ? ERROR_MORE_DATA : 0));
         CHECK(!h.Converter && p.BufLen == capacity && p.TotalAvail == needed);
         CHECK(!memcmp(wire + (level == 10 ? 12 : 22), "\6\1", 2));
+        if (level != 10) {
+            CHECK(offset(wire + 30) == 0x12345678);
+            CHECK(!memcmp(wire + 34, "\xff\xff", 2));
+            CHECK(!memcmp(wire + 56, "\x0b\0", 2));
+            CHECK(!memcmp(wire + 80, "\1\0", 2));
+            if (level == 1) CHECK(!memcmp(wire + 90, "\x0e\0", 2));
+        }
         if (step == 2) {
             DWORD computer = offset(wire + (level == 10 ? 0 : 10));
             DWORD group = offset(wire + (level == 10 ? 8 : 18));

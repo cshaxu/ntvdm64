@@ -2,23 +2,25 @@ include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
 ntvdm_source_projection(extension/native-extension-owner.inc
   "${NTVDM_REPO}/src/mvdm-host/wow32/wcall16.c"
   "/* DIVERGENCE(MVDM-HOST-DIV-910)" "" "" FALSE)
+ntvdm_source_projection(extension/dispatch.c
+  "${wow_private}/dispatch.c" "#include <windows.h>" "LONG WINAPI WowOriginalStdHookProc(" "" FALSE)
 get_target_property(extension_flags original_wcall16 COMPILE_FLAGS)
 foreach(kind IN ITEMS extension mm-body rejection original-frame)
   if(kind STREQUAL "rejection")
     set(sources src/mvdm-host/wow32/wcall16.c
       test/mvdm-host/wow32/wow_public_callback_rejection_fixture.c)
   elseif(kind STREQUAL "original-frame")
-    set(sources src/mvdm-host/wow32/wcall16.c src/compat/wow_callback_frame_lease.c
-      src/compat/wow_user_native_extension.c test/mvdm-host/wow32/wow_callback_abort_fixture.c)
+    set(sources src/mvdm-host/wow32/wcall16.c src/compat/private/wow32/callback.c
+      ${CMAKE_BINARY_DIR}/extension/dispatch.c test/mvdm-host/wow32/wow_callback_abort_fixture.c)
   else()
-    set(sources src/compat/wow_user_native_extension.c
+    set(sources ${CMAKE_BINARY_DIR}/extension/dispatch.c
       test/integration/wow-class/wow_native_extension_boundary_fixture.c)
     if(kind STREQUAL "mm-body")
       list(APPEND sources src/mvdm-host/wow32/wmmedia.c)
     endif()
   endif()
   set(providers)
-  set(objects)
+  set(extension_objects)
   foreach(source IN LISTS sources)
     get_filename_component(stem "${source}" NAME_WE)
     set(extra "")
@@ -29,32 +31,33 @@ foreach(kind IN ITEMS extension mm-body rejection original-frame)
     elseif(kind STREQUAL "mm-body" AND stem STREQUAL "wow_native_extension_boundary_fixture")
       set(extra "/DWOW_EXTENSION_ORIGINAL_MM")
     endif()
-    if(source MATCHES "^src/compat/")
+    if(stem STREQUAL "dispatch" OR stem STREQUAL "callback")
       get_target_property(flags obj_compat_${stem}_obj COMPILE_FLAGS)
     elseif(stem STREQUAL "wmmedia")
       get_target_property(flags original_wmmedia COMPILE_FLAGS)
     else()
       set(flags "${extension_flags}")
     endif()
-    if(stem STREQUAL "wow_user_native_extension")
-      set(target extension_wow_user_native_extension)
+    if(stem STREQUAL "dispatch")
+      set(target extension_dispatch)
     else()
       set(target "extension_${kind}_${stem}")
     endif()
     if(NOT TARGET ${target})
-      wow_unit(${target} "${NTVDM_REPO}/${source}"
+      cmake_path(ABSOLUTE_PATH source BASE_DIRECTORY "${NTVDM_REPO}")
+      wow_unit(${target} "${source}"
         "${flags} /Gy /I \"${CMAKE_BINARY_DIR}/extension\" ${extra}")
       set_property(TARGET ${target} PROPERTY EXCLUDE_FROM_ALL TRUE)
     endif()
     list(APPEND providers ${target})
-    list(APPEND objects "$<TARGET_OBJECTS:${target}>")
+    list(APPEND extension_objects "$<TARGET_OBJECTS:${target}>")
   endforeach()
   set(output "${CMAKE_BINARY_DIR}/extension-${kind}.exe")
   add_custom_command(OUTPUT "${output}"
     COMMAND "${CMAKE_LINKER}" /nologo /MACHINE:X86 /OPT:REF
-      "/out:${output}" "/map:${output}.map" ${objects}
+      "/out:${output}" "/map:${output}.map" ${extension_objects}
       kernel32.lib user32.lib ntdll.lib legacy_stdio_definitions.lib
-    DEPENDS ${providers} ${objects} COMMAND_EXPAND_LISTS VERBATIM)
+    DEPENDS ${providers} ${extension_objects} COMMAND_EXPAND_LISTS VERBATIM)
   add_custom_target(wow-extension-${kind} DEPENDS "${output}")
 endforeach()
 add_custom_target(wow-extension-contracts DEPENDS wow-extension-extension

@@ -44,18 +44,18 @@ BOOL cmdCreateTempEnvironmentVar(LPSTR name, DWORD name_length, LPSTR buffer, DW
     return TRUE;
 }
 
-HANDLE WINAPI compat_fs_CreateFileA(LPCSTR name, DWORD access, DWORD share,
+HANDLE compat_fs_CreateFileA(LPCSTR name, DWORD access, DWORD share,
     LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE template_file)
 {
     return CreateFileA(name, access, share, security, disposition, flags, template_file);
 }
 
-BOOL WINAPI compat_fs_DeleteFileA(LPCSTR name)
+BOOL compat_fs_DeleteFileA(LPCSTR name)
 {
     return DeleteFileA(name);
 }
 
-UINT WINAPI compat_fs_GetTempFileNameA(LPCSTR directory, LPCSTR prefix, UINT unique, LPSTR name)
+UINT compat_fs_GetTempFileNameA(LPCSTR directory, LPCSTR prefix, UINT unique, LPSTR name)
 {
     return GetTempFileNameA(directory, prefix, unique, name);
 }

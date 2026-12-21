@@ -1,6 +1,7 @@
 /* Exercise the production Base configuration body with independent inputs. */
 #include "compat/include/base_config.h"
-#include "non-mvdm/base/win32/inc/basevdm.h"
+#include <basevdm.h>
+#include <stdio.h>
 #include <wchar.h>
 
 static unsigned failures;

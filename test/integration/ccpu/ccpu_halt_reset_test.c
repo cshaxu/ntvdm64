@@ -1,3 +1,4 @@
+#include "compat/include/thread_lifecycle.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <windows.h>
@@ -349,7 +350,7 @@ int main(int argc, char **argv)
     if (!ntvdm_dpmi_initialize()) return 13;
     report("ntvdm-exe/session/gdp\n");
     session_initialize(&owner, 412);
-    if (!session_activate(&owner) || !session_thread_bind(&owner) ||
+    if (!opennt_thread_initialize() || !session_activate(&owner) || !session_thread_bind(&owner) ||
         setup_global_data_ptr() == NULL) return 2;
     if (!mvdm_softpc_ccpu_wait_begin()) return 12;
     report("sas-init\n");

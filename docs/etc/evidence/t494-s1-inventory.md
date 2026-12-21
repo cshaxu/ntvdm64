@@ -73,7 +73,7 @@ for that DLL. For instance, the real debugger service is in the selected
 `mvdm-host/dbgdll` sources and is independently covered by `ntvdmd-live`.
 
 - The sole compat input with no named-object map row is the 3-line
-  [SoftPC storage unit](../../../src/compat/softpc_xt_storage.c). It provides
+  [SoftPC storage unit](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/softpc_xt_storage.c). It provides
   `int verbose`, and the NTVDM map records `_verbose` in common storage.
   Treat it as reached data ownership, separately from named map owners.
 - Four non-mvdm objects supply defined symbols to their compiled COFF

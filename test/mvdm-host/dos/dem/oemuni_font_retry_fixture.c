@@ -8,7 +8,7 @@
 #include <string.h>
 #include <wchar.h>
 #include "compat/include/guest_fs.h"
-#include "compat/include/guest_oem.h"
+#include "compat/include/guest_oem_bindings.h"
 
 static int scenario, creates, removes, posts, errors, closed, bad;
 static USHORT ax, bp, bx, cx, carry;

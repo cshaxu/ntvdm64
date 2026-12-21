@@ -1,5 +1,4 @@
-#include "wow_edit_storage.h"
-#include "wow_registration_provider.h"
+#include <windows.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -37,7 +36,7 @@ static BOOL WINAPI unlock_block(HLOCAL block, HANDLE owner)
     return LocalUnlock(block);
 }
 
-static UINT WINAPI block_size(HLOCAL block, HANDLE owner)
+static DWORD WINAPI block_size(HLOCAL block, HANDLE owner)
 {
     CHECK(owner == instance && !locks);
     return (UINT)LocalSize(block);
@@ -57,22 +56,18 @@ static int WINAPI next_word(LPSTR text, int start, int count, int action, DWORD 
     return 3;
 }
 
-static BOOL WINAPI bind_edit(wow_edit_callbacks *calls)
-{
-    const wow_edit_callbacks callbacks = {
-        allocate, resize, lock_block, unlock_block, block_size, release, next_word
-    };
-    *calls = callbacks;
-    return TRUE;
-}
+typedef struct {int (WINAPI *pfnWowEditNextWord)(LPSTR,int,int,int,DWORD);
+ HLOCAL (*pfnLocalAlloc)(UINT,UINT,HANDLE);
+ HLOCAL (*pfnLocalReAlloc)(HLOCAL,UINT,UINT,HANDLE,void**);
+ LPVOID (*pfnLocalLock)(HLOCAL,HANDLE);
+ BOOL (*pfnLocalUnlock)(HLOCAL,HANDLE);
+ DWORD (*pfnLocalSize)(HLOCAL,HANDLE);
+ HLOCAL (*pfnLocalFree)(HLOCAL,HANDLE); DWORD (*pfnGetExpWinVer)(HANDLE);
+} callbacks;
+static struct State {callbacks callbacks;} state={{next_word,allocate,resize,lock_block,unlock_block,block_size,release,NULL}};
+static struct State *active(void){return &state;}
 
-const wow_registration_provider *WINAPI wow_registration_provider_current(void)
-{
-    static const wow_registration_provider provider = {
-        NULL, NULL, NULL, NULL, NULL, bind_edit, NULL, NULL
-    };
-    return &provider;
-}
+#include "storage.inc"
 
 static void expect_bytes(wow_edit_storage *store, const char *bytes, UINT length)
 {
@@ -89,7 +84,11 @@ int __cdecl main(void)
     HLOCAL old, supplied;
     memset(large, 'Q', sizeof(large));
     if (!wow_edit_storage_init(&store, instance)) return 1;
-    CHECK(wow_edit_next_word(&store, "abc", 0, 3, WB_RIGHT, 0xc1230001) == 3);
+    wow_native_edit edit = {0};
+    edit.word = 0xc1230001;
+    current_edit = &edit;
+    CHECK(edit_word("abc", 0, 3, WB_RIGHT) == 3);
+    current_edit = NULL;
     CHECK(wow_edit_storage_write(&store, "abc", 3));
     old = store.text;
     reject = TRUE;

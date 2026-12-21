@@ -3,7 +3,7 @@
  * SHELL32 provider is still real; no callback dispatch is mocked. */
 #include "../../src/compat/wow_shell_callback.c"
 
-wow_shell_guest_callback WINAPI ShellProbeCurrentCallback(void)
+guest_shell_callback WINAPI ShellProbeCurrentCallback(void)
 {
     return current_callback;
 }

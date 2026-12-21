@@ -12,8 +12,11 @@ const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const file = name => path.join(root, name);
 const entry = 'test/integration/observation/verify-wow-task-lifecycle.mjs';
 const inputs = [
-    'src/wow32-dll', 'src/non-mvdm', 'src/compat', 'src/mvdm-host/wow32', 'src/ntvdm-exe/wow', 'src/ntvdm-exe/softpc',
-    'test/integration/wow-class', 'test/support', 'test/mvdm-host', 'tools/build/wow32', entry, 'test/integration/observation/verify-wow-native-slot-group.mjs'
+    'src/wow32-dll', 'src/non-mvdm', 'src/compat', 'src/mvdm-host/wow32', 'src/ntvdm-exe', 'src/lib-win32', 'src/lib-nxvm',
+    'test/integration/wow-class', 'test/support', 'test/mvdm-host', 'tools/build/wow32', 'tools/build/worker',
+    'tools/build/SourceProjection.cmake', 'tools/build-fixtures.cmd', entry,
+    'test/integration/observation/verify-wow-menus.mjs', 'test/integration/observation/verify-wow-task-host.mjs',
+    'test/integration/observation/verify-wow-native-slot-group.mjs'
 ];
 
 const gitFiles = flags => execFileSync('git.exe', ['-C', repo, 'ls-files', '-z', ...flags, '--', ...inputs],

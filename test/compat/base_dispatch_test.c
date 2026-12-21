@@ -9,7 +9,6 @@
 #include <vdmapi.h>
 #include "compat/include/base_client.h"
 #include "compat/include/base_transport.h"
-#include "base-request-owner.inc"
 
 static unsigned checks, selected, calls;
 static DWORD caller;

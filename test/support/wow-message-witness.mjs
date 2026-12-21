@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 
 export const wowMessageSources = [
-    'src/mvdm-host/inc/wow.h', 'src/non-mvdm/public/internal/windows/inc/wowuserp.h',
-    'src/compat/include/wow_window_dispatch_bindings.h',
-    ...['wow_message_lifetime.h', 'wow_message_progress.h', 'wow_control_message_abi.h']
-        .map(name => 'src/compat/include/' + name),
+    'src/mvdm-host/inc/wow.h', 'src/compat/private/wowuserp.h',
+    'src/compat/private/wow32/dispatch.c', 'src/compat/private/wow_message_lifetime.h',
+    'src/compat/include/wow_message_progress.h',
     ...['wmdisp32.c', 'wmdisp32.h', 'wmsg16.c', 'wmsgcb.c', 'wparam.c', 'walias.h', 'wudlg.c', 'walloc16.c',
         'wcntl32.c', 'wcommdlg.c', 'wowhooks.c'].map(name => 'src/mvdm-host/wow32/' + name)
 ];

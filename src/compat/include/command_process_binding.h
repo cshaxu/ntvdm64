@@ -1,20 +1,8 @@
-#ifndef COMPAT_COMMAND_PROCESS_BINDING_H
-#define COMPAT_COMMAND_PROCESS_BINDING_H
-
-#include <windows.h>
-
-/*
- * DIVERGENCE(ADAPTER-WIN32-037): COMMAND's original child path temporarily
- * changes ntvdm.exe-wide standard handles before CreateProcess.  The app owns
- * its own standard streams, so retain the original SetStdHandle/CreateProcess
- * call sequence while making its endpoints child-local STARTUPINFO state.
- */
-#include "compat/include/command_services.h"
+#pragma once
 #include "command_process.h"
-
+BOOL __cdecl opennt_command_set_std_handle(DWORD,HANDLE);
+BOOL __cdecl opennt_command_create_process_a(LPCSTR,LPSTR,LPSECURITY_ATTRIBUTES,LPSECURITY_ATTRIBUTES,BOOL,DWORD,LPVOID,LPCSTR,LPSTARTUPINFOA,LPPROCESS_INFORMATION);
 #undef SetStdHandle
-#define SetStdHandle opennt_command_set_std_handle
 #undef CreateProcess
+#define SetStdHandle opennt_command_set_std_handle
 #define CreateProcess opennt_command_create_process_a
-
-#endif

@@ -1,7 +1,6 @@
-#ifndef COMPAT_WOW_DIALOG_SLOTS_H
-#define COMPAT_WOW_DIALOG_SLOTS_H
+#pragma once
 #include <windows.h>
-/* Public HWND slots; the caller owns window and task lifetime. */
-LONG WINAPI wow_dialog_host_get(HWND, int, BOOL);
-LONG WINAPI wow_dialog_host_set(HWND, int, LONG, BOOL);
-#endif
+static __inline LONG wow_dialog_host_get(HWND h,int index,BOOL ansi)
+{return ansi?GetWindowLongA(h,index):GetWindowLongW(h,index);}
+static __inline LONG wow_dialog_host_set(HWND h,int index,LONG value,BOOL ansi)
+{return ansi?SetWindowLongA(h,index,value):SetWindowLongW(h,index,value);}

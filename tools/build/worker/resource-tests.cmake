@@ -20,9 +20,9 @@ set(resource_libraries "broker-transport.lib" "lib-rpc.lib" "lib-process-launch.
   "common-root.lib" "common-rpc.lib" "lib-pipe.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 worker_link("resource-tests/resource-server.exe" "/nologo /opt:ref /out:$out /map:resource-tests/resource-server.map"
   "rpcrt4.lib advapi32.lib kernel32.lib ntdll.lib user32.lib legacy_stdio_definitions.lib"
-  INPUTS "resource-tests/server.obj" "resource-tests/registration.obj" "obj/run16/support.obj"
+  INPUTS "resource-tests/server.obj" "resource-tests/registration.obj"
     ${resource_libraries} "opennt-base-server.lib" "opennt-base-bindings.lib"
-    "common-base-srv-bindings.lib" "compat-rtl-status.lib"
+    "common-base-srv-bindings.lib"
     "resource-tests/server-stub.obj" "resource-tests/client-stub.obj")
 worker_link("resource-tests/resource-client.exe" "/nologo /out:$out"
   "rpcrt4.lib advapi32.lib kernel32.lib ntdll.lib user32.lib legacy_stdio_definitions.lib"

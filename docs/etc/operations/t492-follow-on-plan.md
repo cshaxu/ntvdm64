@@ -75,7 +75,7 @@ with the host API before switching any binding.
 
 | Order | Candidate | Review and acceptance |
 | --- | --- | --- |
-| 1 | [LoadImageA (line 1138)](../../../src/non-mvdm/windows/core/ntuser/client/clres.c) | Check the [Win16 LoadImage thunk (line 480)](../../../src/mvdm-host/wow32/wutbl2.h). Bind the host call to USER32 if native module handles, integer resource IDs, ANSI names, flags, failures and handle conversion agree. Keep the separate WOW bitmap path for Win16 resource bytes. |
+| 1 | [LoadImageA (line 1138)](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/non-mvdm/windows/core/ntuser/client/clres.c) | Check the [Win16 LoadImage thunk (line 480)](../../../src/mvdm-host/wow32/wutbl2.h). Bind the host call to USER32 if native module handles, integer resource IDs, ANSI names, flags, failures and handle conversion agree. Keep the separate WOW bitmap path for Win16 resource bytes. |
 | 2 | [DrawTextExA (line 172)](../../../src/mvdm-host/wow32/win95.c) | Follow the already native DrawTextA binding where equivalent. Compare ANSI and DBCS behavior, code page choice, DT_MODIFYSTRING, empty input, rectangle sizing and uiLengthDrawn through the Win16 thunk. |
 | 3 | [SoftPC timer (line 357)](../../../src/mvdm-host/softpc.new/host/src/nt_timer.c) and [memory fill (line 120)](../../../src/mvdm-host/softpc.new/host/src/copy_fnc.c) | Check NTDLL bindings for RtlExtendedLargeIntegerDivide, RtlExtendedIntegerMultiply and RtlFillMemoryUlong. Verify the x86 ABI, signed arithmetic, remainder, divide-by-zero behavior, alignment and tail bytes. Check the rest of both assembler objects for real production consumers before changing link inputs. |
 

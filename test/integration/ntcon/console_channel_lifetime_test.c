@@ -14,7 +14,6 @@ static const common_frontend_key fixture_frontend={7,11};
 #define frontend_console_dispatch actual_dispatch
 #include "../../../src/ntcon-exe/console_frontend.c"
 #undef frontend_console_dispatch
-#include "../../../src/compat/console_video_buffer.c"
 static HANDLE read_entered,peer;
 static FILE *private_report;
 static HANDLE held_dispatch,release_dispatch;

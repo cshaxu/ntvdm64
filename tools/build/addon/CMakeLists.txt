@@ -217,10 +217,10 @@ add_custom_target(w9xfat-tests
   DEPENDS w9xfat VERBATIM)
 
 # Independently admitted Unicode VDD; shares the existing driver receipt path.
-set(lfn_vdd_inputs src/addon/win9x-drv/w9xlfn/dll/dem-local.h src/compat/include/ntioapi.h
+set(lfn_vdd_inputs src/addon/win9x-drv/w9xlfn/dll/dem-local.h src/compat/include/ntioapi.h src/compat/private/guest_file_nt.h
   src/mvdm-host/dos/dem/demlfn.h
   src/addon/win9x-drv/w9xlfn/dll/dem-local.c
-  src/mvdm-host/dos/dem/demlfn.c src/non-mvdm/public/sdk/inc/ntrtl.h
+  src/mvdm-host/dos/dem/demlfn.c src/compat/private/ntrtl.h src/compat/private/winbasep.h
   src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c src/addon/win9x-drv/w9xlfn/dll/request.h
   tools/build/addon/w9xlfn/CMakeLists.txt tools/build/addon/w9xlfn/build.cmd
   tools/build/BuildTree.cmake)

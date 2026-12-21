@@ -1,8 +1,9 @@
-#ifndef COMPAT_GUEST_NT_PATH_BINDINGS_H
-#define COMPAT_GUEST_NT_PATH_BINDINGS_H
-/* Only audited guest DOS-name consumers, after native declarations. */
-#include "guest_nt_path.h"
+#pragma once
 #include "guest_fs.h"
-#define RtlDosPathNameToNtPathName_U compat_guest_dos_to_nt_path
-#define RtlGetFullPathName_U compat_fs_RtlGetFullPathName_U
+#define RtlDosPathNameToNtPathName_U guest_DosPathNameToNtPathName_U
+#define RtlGetFullPathName_U guest_GetFullPathName_U
+#define GetDriveTypeA compat_fs_GetDriveTypeA
+#define GetFileAttributesA compat_fs_GetFileAttributesA
+#ifdef MVDM_OEM_SCRATCH
+#include "guest_oem_conversion.h"
 #endif

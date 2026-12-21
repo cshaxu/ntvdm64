@@ -43,10 +43,10 @@ Hooks 及 NTVDM/WOW 项目适配进行字符串比较、固定路径/文件名�
 | H04 | run16 分类失败后统一转为 `COMSPEC /c`。 | 区分 shell 请求/允许的未找到结果、无效映像、访问失败和不支持类型；保留原错误，不通过启动另一程序伪装成功。测试坏映像、拒绝访问、缺失文件、built-in、batch、显式路径和明确 shell 调用。 |
 | H05 | [Hook create_process.c](../../src/nthook-dll/create_process.c) 的 `legacy_application` 填写 resolved；非 legacy 创建仍用该路径替换原 application。 | 确认正常 native 创建是否有明确的产品搜索覆盖合同。没有覆盖依据时保留调用者 A/W application、command、环境、目录和标志；legacy 重定向消费共同搜索且保留尾部。不能撤销已批准的 legacy 发现规则或破坏双位宽 Hook。 |
 | H06 | 同文件 `command_tail` 按首个引号/空白截取 executable token，用于搜索及重定向。 | 有限 parser 不扩散为所有 CreateProcess 的替代解析器。测试显式 application 与不一致 argv[0]、未加引号的带空格路径、引号/空白、长路径及原 A/W 错误行为；按实际合同选择最小适配。 |
-| H07 | 历史 NtAlertThread 的 APC fallback 已删除；T483 S5 P211 进一步移除了本地动态转发，恢复 [原版导入声明](../../src/non-mvdm/public/sdk/inc/ntpsapi.h)，生产映射绑定 ntdll.dll。 | x86/x64 原生 alert 与退出专项、Full 已通过；不再保留 APC fallback 或缺少导出时的伪成功路径。最终交付记录纳入当前审计清单。 |
-| H08 | [wow_fonts.c](../../src/compat/wow_fonts.c) 字体跟踪搜索宿主 Windows/fonts 和默认 SearchPath，其他 guest 系统目录采用产品根。 | 取证区分宿主 GDI 字体与 guest 资源所有权。保留源定义的宿主字体合同或修复实际混用；不能机械替换 GetWindowsDirectory。验证相对/绝对/远程字体、同名冲突和 task cleanup。与后续 WOW 字体包共享唯一修复归属。 |
+| H07 | 历史 NtAlertThread 的 APC fallback 已删除；T483 S5 P211 进一步移除了本地动态转发，恢复 [原版导入声明](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/non-mvdm/public/sdk/inc/ntpsapi.h)，生产映射绑定 ntdll.dll。 | x86/x64 原生 alert 与退出专项、Full 已通过；不再保留 APC fallback 或缺少导出时的伪成功路径。最终交付记录纳入当前审计清单。 |
+| H08 | [wow_fonts.c](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/wow_fonts.c) 字体跟踪搜索宿主 Windows/fonts 和默认 SearchPath，其他 guest 系统目录采用产品根。 | 取证区分宿主 GDI 字体与 guest 资源所有权。保留源定义的宿主字体合同或修复实际混用；不能机械替换 GetWindowsDirectory。验证相对/绝对/远程字体、同名冲突和 task cleanup。与后续 WOW 字体包共享唯一修复归属。 |
 | H09 | run16/Hook 的 MAX_PATH token/result 与 common 较大搜索缓冲区容量不一致。 | 明确 DOS 原始容量与 native 容量，避免 DOS 限制无依据扩散到 native。验证长度边界、截断、短名不可用、Unicode/ANSI 不可表示错误，不修改历史 guest 结构来扩大容量。 |
-| H10 | [console_text.c](../../src/compat/console_text.c) 将发布 ERROR_NOT_READY 转成成功，以忽略 handoff 后旧 owner 画面。 | 证明允许忽略的 stale/inactive 发布与真正未就绪故障能够区分；必要时用明确状态/结果表示。验证旧画面不覆盖新 owner、真实故障不被吞掉、下次完整刷新与关闭；不能恢复 receiver 帧过滤或移除屏障。 |
+| H10 | [console_text.c](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/console_text.c) 将发布 ERROR_NOT_READY 转成成功，以忽略 handoff 后旧 owner 画面。 | 证明允许忽略的 stale/inactive 发布与真正未就绪故障能够区分；必要时用明确状态/结果表示。验证旧画面不覆盖新 owner、真实故障不被吞掉、下次完整刷新与关闭；不能恢复 receiver 帧过滤或移除屏障。 |
 
 H08–H10 是待合同取证项。其退出条件是有复现和原始依据的修复，或
 精确的保留理由及正负测试；不能强行将合法边界改成所谓 generic。

@@ -7,8 +7,9 @@ worker_unit("obj/tests/command_redirection_fixture.obj"
   "${NTVDM_REPO}/test/integration/t290_s3_cmdredir_fixture.c"
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\"")
 worker_link("command-redirection-fixture.exe" "/nologo /out:$out /map:$out.map"
-  "kernel32.lib" INPUTS "obj/tests/command_redirection_fixture.obj"
-  "obj/command/cmdredir.obj" "obj/compat/guest_memory_lease.obj"
+  "kernel32.lib pathcch.lib" INPUTS "obj/tests/command_redirection_fixture.obj"
+  "obj/compat/guest_threads.obj" "obj/compat/roots.obj" "lib-thread.lib"
+  "obj/command/cmdredir.obj" "obj/compat/lease.obj"
   "obj/ntvdm/session/session.obj" "obj/compat/host_context.obj")
 add_custom_target(command-redirection DEPENDS "${CMAKE_BINARY_DIR}/command-redirection-fixture.exe")
 worker_unit("obj/tests/command_initialization_fixture.obj"
@@ -32,7 +33,7 @@ worker_unit("obj/tests/sound_dma_production.obj"
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_sbdsp.c" "${profile_1} /FI\"${NTVDM_REPO}/test/integration/audio/sound_dma_boundary.h\"")
 worker_link("sound-dma-physical.exe" "/nologo /OPT:REF /force:multiple /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib ole32.lib"
-  INPUTS "obj/tests/sound_dma_physical_fixture.obj" "obj/tests/sound_dma_production.obj" "obj/compat/sb_pcm.obj"
+  INPUTS "obj/tests/sound_dma_physical_fixture.obj" "obj/tests/sound_dma_production.obj" "obj/compat/pcm.obj"
     "obj/host/stubs.obj" ${ccpu_memory_inputs})
 add_custom_target(sound-dma-physical DEPENDS "${CMAKE_BINARY_DIR}/sound-dma-physical.exe")
 worker_unit("obj/tests/sound_midi_fixture.obj"
@@ -49,8 +50,8 @@ add_custom_target(sound-midi DEPENDS "${CMAKE_BINARY_DIR}/sound-midi.exe")
 worker_unit("obj/tests/fm-service.obj"
   "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/nt_sbfm_test.c"
   "/nologo /MT /W4 /I\"${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc\" /I\"${NTVDM_REPO}/src/mvdm-host/softpc.new/base/inc\"")
-worker_link("fm_service_fixture.exe" "/nologo /out:$out" "kernel32.lib"
-  INPUTS "obj/tests/fm-service.obj" "obj/host/nt_sbfm.obj" "obj/compat/vdm_control.obj")
+worker_link("fm_service_fixture.exe" "/nologo /OPT:REF /out:$out" "kernel32.lib ntdll.lib"
+  INPUTS "obj/tests/fm-service.obj" "obj/host/nt_sbfm.obj" "obj/compat/monitor.obj" "obj/compat/host_context.obj" "compat-worker-thread.lib" "lib-thread.lib")
 worker_group(fm_service_fixture "fm_service_fixture.exe")
 worker_unit("obj/tests/dem_directory_reset_test.obj"
   "${NTVDM_REPO}/test/integration/dem_directory_reset_test.c" "${profile_8} /Gy")
@@ -63,9 +64,9 @@ set(redirector_profile "/nologo /TC /c /MT /W4 /DNTVDM /DCPU_40_STYLE /DCCPU /DW
 set(redirector_fixture)
 foreach(source IN ITEMS
     src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.c
-    src/compat/mvdm_redirector_guest_copy.c src/compat/guest_location.c
-    src/ntvdm-exe/session/session.c src/compat/host_context.c
-    src/compat/guest_memory_lease.c)
+    src/compat/redirector_copy.c
+    src/ntvdm-exe/session/session.c src/compat/private/host_context.c
+    src/compat/private/lease.c)
   get_filename_component(stem "${source}" NAME_WE)
   set(object "obj/tests/redirector/${stem}.obj")
   worker_unit("${object}" "${NTVDM_REPO}/${source}" "${redirector_profile}")
@@ -78,7 +79,7 @@ set(redirector_system "kernel32.lib ntdll.lib netapi32.lib user32.lib gdi32.lib 
 worker_unit("obj/tests/redirector/providers.obj"
   "${NTVDM_REPO}/test/integration/redirector/redirector_netapi_provider_test.c" "${redirector_profile}")
 worker_unit("obj/tests/redirector/async.obj"
-  "${NTVDM_REPO}/src/compat/mvdm_redirector_async.c" "${redirector_profile}")
+  "${NTVDM_REPO}/src/compat/private/redirector_async.c" "${binding_flags} /FI\"${NTVDM_REPO}/test/compat/redirector_oem_fixture_binding.h\"")
 worker_unit("obj/tests/redirector/vrnetapi.obj"
   "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrnetapi.c"
   "${profile_10} /Gy /FI\"${NTVDM_REPO}/test/integration/redirector/redirector_netapi_fixture_binding.h\"")
@@ -91,8 +92,8 @@ worker_link("redirector-netapi-provider-test.exe"
   "obj/tests/redirector/providers.obj" "obj/tests/redirector/async.obj"
   "obj/mvdm-debugger/register_exports.obj"
   "obj/tests/redirector/vrnetapi.obj" "obj/tests/redirector/vrnmpipe.obj"
-  "original-mvdm-redir.lib" ${ccpu_memory_inputs} "obj/compat/local_rap.obj"
-  "original-opennt-netlib.lib" "original-opennt-xactsrv.lib")
+  "obj/adapter-redir/mvdm_redirector_worker_copy.obj" "original-mvdm-redir.lib"
+  ${ccpu_memory_inputs} "obj/compat/redirector_local.obj")
 add_custom_target(redirector-providers DEPENDS "${CMAKE_BINARY_DIR}/redirector-netapi-provider-test.exe")
 set(console_fixture ${ccpu_memory_inputs})
 list(REMOVE_ITEM console_fixture "obj/tests/ccpu_bounded_execution_fixture_seams.obj")
@@ -114,7 +115,7 @@ foreach(pair IN ITEMS "softpc-delay-heartbeat|softpc_delay_heartbeat_fixture|nt_
 endforeach()
 add_custom_target(host-thread-boundaries DEPENDS "${CMAKE_BINARY_DIR}/softpc-delay-heartbeat.exe"
   "${CMAKE_BINARY_DIR}/softpc-ica-lock.exe")
-set(callback_profile "/I\"${NTVDM_REPO}/src/mvdm-host/wow32\" /I\"${NTVDM_REPO}/tools/build/wow32/include\" ${profile_1} /I\"${NTVDM_REPO}/src/wow32-dll/include\" /I\"${NTVDM_REPO}/src/non-mvdm/public/internal/termsrv/inc\" /DWOW_ORIGINAL_THUNK_BUILD /Gy")
+set(callback_profile "/I\"${NTVDM_REPO}/src/mvdm-host/wow32\" /I\"${NTVDM_REPO}/tools/build/wow32/include\" ${profile_1} /I\"${NTVDM_REPO}/src/wow32-dll/include\" /DWOW_ORIGINAL_THUNK_BUILD /Gy")
 set(callback_objects)
 foreach(source IN ITEMS t335_s3_original_callback_ccpu_fixture t335_s3_wcall16_unreachable_seams t335_s3_callback_test_boundary)
   set(extra)
@@ -126,7 +127,7 @@ foreach(source IN ITEMS t335_s3_original_callback_ccpu_fixture t335_s3_wcall16_u
 endforeach()
 worker_unit("obj/tests/callback/wcall16.obj" "${NTVDM_REPO}/src/mvdm-host/wow32/wcall16.c" "${callback_profile} /Gz")
 list(APPEND callback_objects "obj/tests/callback/wcall16.obj")
-worker_unit("obj/tests/callback/lease.obj" "${NTVDM_REPO}/src/compat/wow_callback_frame_lease.c" "${callback_profile}")
+worker_unit("obj/tests/callback/lease.obj" "${NTVDM_REPO}/src/compat/private/wow32/callback.c" "${binding_flags}")
 list(APPEND callback_objects "obj/tests/callback/lease.obj")
 set(callback_providers ${ccpu_memory_inputs})
 set(callback_aliases)
@@ -157,7 +158,6 @@ worker_group(planar-painter "planar-object.exe")
 # Redirector contracts reuse each selected production translation-unit profile.
 get_target_property(remote_flags unit_obj_redir_vrremote_obj COMPILE_FLAGS)
 foreach(source IN ITEMS src/mvdm-host/vdmredir/vrremote.c
-    src/compat/opennt_support_rtl.c
     test/mvdm-host/vdmredir/remote_computer_name_test.c)
   get_filename_component(stem "${source}" NAME_WE)
   worker_unit("obj/tests/remote-name/${stem}.obj" "${NTVDM_REPO}/${source}"
@@ -166,43 +166,23 @@ endforeach()
 worker_link("remote-computer-name-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "kernel32.lib ntdll.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/remote-name/vrremote.obj"
-    "obj/tests/remote-name/opennt_support_rtl.obj"
     "obj/tests/remote-name/remote_computer_name_test.obj")
 worker_group(redirector-remote-name "remote-computer-name-test.exe")
 
-get_target_property(enum_flags unit_obj_opennt_xactsrv_apisrv_obj COMPILE_FLAGS)
-get_target_property(rap_flags unit_obj_compat_local_rap_obj COMPILE_FLAGS)
-worker_unit("obj/tests/server-enum/local-rap-test.obj"
-  "${NTVDM_REPO}/src/compat/local_rap.c"
-  "${rap_flags} /FI\"${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/enum_oem_binding.h\"")
-worker_unit("obj/tests/server-enum/apisrv-test.obj"
-  "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apisrv.c"
-  "${enum_flags} /Gy /FI\"${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/server_enum_fixture_binding.h\"")
-worker_unit("obj/tests/server-enum/apiuse-test.obj"
-  "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apiuse.c"
-  "${enum_flags} /Gy /FI\"${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/server_enum_fixture_binding.h\"")
-worker_unit("obj/tests/server-enum/enum-test.obj"
-  "${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/server_enum_test.c" "${enum_flags} /Gy")
-set(rap_fixture_libs
-    "obj/tests/server-enum/local-rap-test.obj" "obj/compat/remote_rap.obj"
-    "original-opennt-xactsrv.lib" "original-opennt-netlib.lib"
-    "compat-rtl-status.lib" "common-opennt-compat.lib" "lib-crt-compat.lib")
+set(rap_sources "${NTVDM_REPO}/test/non-mvdm/ds/netapi")
 set(rap_system_libs "netapi32.lib kernel32.lib ntdll.lib advapi32.lib legacy_stdio_definitions.lib")
+worker_unit("obj/tests/server-enum/local.obj" "${NTVDM_REPO}/src/compat/redirector_local.c"
+  "${binding_flags} /FI\"${rap_sources}/xactsrv/enum_oem_binding.h\" /FI\"${rap_sources}/xactsrv/server_enum_fixture_binding.h\"")
+worker_unit("obj/tests/rap/local.obj" "${NTVDM_REPO}/src/compat/redirector_local.c"
+  "${binding_flags} /FI\"${rap_sources}/rap/conversion_fixture_binding.h\"")
+worker_unit("obj/tests/server-enum/enum-test.obj"
+  "${rap_sources}/xactsrv/server_enum_test.c" "${binding_flags}")
+worker_unit("obj/tests/rap-conversion.obj"
+  "${rap_sources}/rap/conversion.c" "${binding_flags}")
 worker_link("server-enum-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
-  "${rap_system_libs}" INPUTS "obj/tests/server-enum/apiuse-test.obj"
-    "obj/tests/server-enum/enum-test.obj" "obj/tests/server-enum/apisrv-test.obj" ${rap_fixture_libs})
-
-set(rap_sources "${NTVDM_REPO}/test/non-mvdm/ds/netapi/rap")
-set(rap_handlers "")
-foreach(api IN ITEMS apiuse apiwksta apisvc apimsg)
-  worker_unit("obj/tests/rap/${api}.obj"
-    "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/${api}.c"
-    "${enum_flags} /Gy /FI\"${rap_sources}/conversion_fixture_binding.h\"")
-  list(APPEND rap_handlers "obj/tests/rap/${api}.obj")
-endforeach()
-worker_unit("obj/tests/rap-conversion.obj" "${rap_sources}/conversion.c" "${enum_flags} /Gy")
+  "${rap_system_libs}" INPUTS "obj/tests/server-enum/local.obj" "obj/tests/server-enum/enum-test.obj" "vdmredir-dll-bindings.lib")
 worker_link("rap-conversion-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
-  "${rap_system_libs}" INPUTS "obj/tests/rap-conversion.obj" ${rap_handlers} ${rap_fixture_libs})
+  "${rap_system_libs}" INPUTS "obj/tests/rap/local.obj" "obj/tests/rap-conversion.obj" "vdmredir-dll-bindings.lib")
 
 worker_unit("obj/tests/server-enum/remote-provider-test.obj"
   "${NTVDM_REPO}/test/compat/redirector_remote_unavailable_test.c"
@@ -210,7 +190,7 @@ worker_unit("obj/tests/server-enum/remote-provider-test.obj"
 worker_link("remote-provider-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "netapi32.lib kernel32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/server-enum/remote-provider-test.obj"
-    "obj/compat/remote_rap.obj")
+    "obj/compat/redirector_remote.obj")
 worker_group(redirector-server-enum "server-enum-test.exe" "remote-provider-test.exe")
 worker_group(server-enum-unit "server-enum-test.exe")
 worker_group(remote-provider-unit "remote-provider-test.exe")

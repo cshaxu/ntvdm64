@@ -1,4 +1,4 @@
-#include "../../../src/compat/mvdm_softpc_wow_page_domain.c"
+#include "../../../src/compat/private/wow_page.c"
 
 unsigned long __cdecl fixture_page_guest_teb(void)
 {

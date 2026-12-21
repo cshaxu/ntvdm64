@@ -1,0 +1,1 @@
+void CrulesRuntimeError(char *message);

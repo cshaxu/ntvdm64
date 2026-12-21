@@ -1,5 +1,12 @@
 #include "wow32-dll/include/wow_task_termination.h"
 #include <stdio.h>
+/* The completion owner schedules a WINAPI start, with no guest runtime here. */
+HANDLE WINAPI opennt_create_winapi_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T n,
+    LPTHREAD_START_ROUTINE fn,void *arg,DWORD flags,PDWORD id,const char *name)
+{
+    (void)name;
+    return CreateThread(sa,n,fn,arg,flags,id);
+}
 
 static const uint64_t first_ticket = UINT64_C(0x100000001);
 static const uint64_t second_ticket = UINT64_C(0x200000001);

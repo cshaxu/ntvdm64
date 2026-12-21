@@ -1,5 +1,5 @@
 #include "compat/include/publication.h"
-#include "compat/include/mvdm_softpc_mouse_input.h"
+#include "compat/include/mvdm_softpc_mouse_bridge.h"
 #include "compat/include/console_mouse.h"
 #include "compat/include/console_video.h"
 #include <stdio.h>

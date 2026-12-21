@@ -1,14 +1,6 @@
-#ifndef COMPAT_MVDM_CPU_ACCESS_H
-#define COMPAT_MVDM_CPU_ACCESS_H
+#pragma once
 #include <windows.h>
-#include <stdint.h>
 #include "guest_location.h"
-
-/* Immutable CCPU operations, installed before guest execution. The provider
- * owns CPU state and mappings; B retains only process-lifetime function pointers.
- * Raw memory views are synchronous borrows on the CPU owner; they never
- * cross threads or outlive the existing mapping/host-context lifetime. */
-
 typedef struct mvdm_cpu_access {
     void (__cdecl *capture_debug)(ULONG *, BOOL *);
     void (__cdecl *restore_debug)(const ULONG *, BOOL);
@@ -24,11 +16,9 @@ typedef struct mvdm_cpu_access {
     ULONG (__cdecl *flags)(void);
     BOOL (__cdecl *delay_interrupt)(int, int, ULONG);
     void (__cdecl *cancel_interrupt)(ULONG, ULONG);
-    int (*acquire_location)(const mvdm_guest_location *, uint32_t, uint32_t,
-        mvdm_guest_location_lease *);
-    int (*release_location)(mvdm_guest_location_lease *, int);
-    int (*copy_to_guest)(const mvdm_guest_location *, const uint8_t *, uint32_t);
-    /* Original SAS, register and allocation operations used by WOW page views. */
+    int (__cdecl *acquire_location)(mvdm_guest_location const *, uint32_t, uint32_t, mvdm_guest_location_lease *);
+    int (__cdecl *release_location)(mvdm_guest_location_lease *, int);
+    int (__cdecl *copy_to_guest)(mvdm_guest_location const *,uint8_t const *,uint32_t);
     ULONG (__cdecl *read_dword)(ULONG address);
     int (__cdecl *twenty_bit_wrapping)(void);
     void (__cdecl *fill_bytes)(ULONG address, BYTE value, ULONG count);
@@ -49,7 +39,6 @@ typedef struct mvdm_cpu_access {
     LONG (__cdecl *free_virtual_memory)(ULONG address);
     LONG (__cdecl *add_virtual_memory)(ULONG host_address, ULONG bytes, ULONG *intel_address);
     LONG (__cdecl *remove_virtual_memory)(ULONG address);
-    /* Register frame used by the synchronous BOP adapter. */
     ULONG (__cdecl *eax)(void);
     ULONG (__cdecl *ecx)(void);
     ULONG (__cdecl *edx)(void);
@@ -63,7 +52,6 @@ typedef struct mvdm_cpu_access {
     void (__cdecl *set_carry)(int value);
     void (__cdecl *illegal_bop)(void);
     unsigned (__cdecl *bop_operation)(void);
-    /* Original ICA serialization, keyboard mapping and synchronous VM access. */
     void (__cdecl *ica_lock)(void);
     void (__cdecl *ica_unlock)(void);
     WORD (__cdecl *reserve_irq)(HANDLE, WORD);
@@ -77,15 +65,11 @@ typedef struct mvdm_cpu_access {
     void (__cdecl *call_far)(unsigned long [2]);
     int (__cdecl *acquire_memory)(uint32_t, uint32_t, uint32_t, guest_memory_lease **, uint8_t **);
     int (__cdecl *release_memory)(guest_memory_lease *, int);
-    /* Validates the whole debug payload under current guest permissions before copying. */
     int (__cdecl *copy_memory_from)(uint32_t, uint8_t *, uint32_t);
     int (__cdecl *copy_memory_to)(uint32_t, const uint8_t *, uint32_t);
-    /* Original terminal-error reporting for native mapping failures. */
-    /* The composing worker must terminate; partial mapping cannot resume. */
-    void (__cdecl *fatal_mapping_error)(DWORD);
+    void (__cdecl *fatal_mapping_error)(DWORD error);
     USHORT (__cdecl *ds)(void);
     USHORT (__cdecl *es)(void);
 } mvdm_cpu_access;
-BOOL mvdm_cpu_access_install(const mvdm_cpu_access *provider);
+BOOL mvdm_cpu_access_install(const mvdm_cpu_access *);
 const mvdm_cpu_access *mvdm_cpu_access_current(void);
-#endif

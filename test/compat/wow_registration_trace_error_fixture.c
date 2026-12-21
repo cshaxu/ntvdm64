@@ -2,30 +2,23 @@
 #include <winternl.h>
 #include <stdio.h>
 #include <string.h>
-#include "wow_user_registration_state.h"
+
 /* Exact current diagnostic bodies, projected by the existing build helper.
  * No substitute registry/task implementation is used by this unit test. */
 #include "wow-registration-trace.inc"
 
 static int check(const char *label, const char *path)
 {
-    unsigned kind;
+    const char *events[] = {"enter","failed","complete"};
     int failures = 0;
-    if (!SetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", path))
-        return 1;
-    for (kind = 0; kind != 3; ++kind) {
-        DWORD error;
-        SetLastError(0x12345678);
-        if (kind == 0) wow_user_registration_trace("sentinel", 17);
-        else if (kind == 1) registration_trace_class("sentinel", 17);
-        else registration_trace_context(NULL);
-        error = GetLastError();
-        printf("%s kind=%u error=%08lX\n", label, kind, error);
-        failures += error != 0x12345678;
+    if (!SetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", path) && path) return 1;
+    for(unsigned i=0; i<3; i++){
+        SetLastError(0x3456+i);
+        wow_user_retirement_trace(events[i],17,i);
+        if(GetLastError()!=0x3456+i){printf("failed %s %s\n",label,events[i]);++failures;}
     }
     return failures;
 }
-
 int __cdecl main(int argc, char **argv)
 {
     char too_long[MAX_PATH + 8];
@@ -39,19 +32,20 @@ int __cdecl main(int argc, char **argv)
     failures += check("enabled", argv[1]);
     {
         DWORD pid = GetCurrentProcessId();
-        char expected[256], actual[256];
+        char expected[512], actual[512];
+        DWORD tid = GetCurrentThreadId();
         int length = sprintf_s(expected, sizeof(expected),
-            "%lu sentinel result=00000011\r\n"
-            "%lu RegisterClassName name=sentinel atom=0011\r\n"
-            "%lu RegisterClassContext value=00000000 private=00000000 public=00000000\r\n",
-            pid, pid, pid);
+            "%lu TaskRetirement tid=%lu task=00000011 stage=enter status=0\r\n"
+            "%lu TaskRetirement tid=%lu task=00000011 stage=failed status=1\r\n"
+            "%lu TaskRetirement tid=%lu task=00000011 stage=complete status=2\r\n",
+            pid,tid,pid,tid,pid,tid);
         FILE *trace;
         if (fopen_s(&trace, argv[1], "rb")) return 1;
         if (fread(actual, 1, sizeof(actual), trace) != (size_t)length ||
                 memcmp(actual, expected, (size_t)length)) ++failures;
         fclose(trace);
     }
-    SetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", NULL);
-    printf("WOW_REGISTRATION_TRACE_LAST_ERROR cases=12 failures=%d\n", failures);
+    SetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", NULL);
+    printf("WOW_RETIREMENT_TRACE_LAST_ERROR cases=12 failures=%d\n", failures);
     return failures ? 1 : 0;
 }

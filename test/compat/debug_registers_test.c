@@ -9,7 +9,7 @@ void retrieve_descr_fields(BYTE *rights, ULONG *base, ULONG *limit, ULONG addres
 static BOOL fail_debug_allocation;
 static LPVOID WINAPI test_debug_heap_alloc(HANDLE heap, DWORD flags, SIZE_T bytes);
 #define HeapAlloc test_debug_heap_alloc
-#include "../../src/compat/dbg_registers.c"
+#include "../../src/compat/private/dbg_registers.c"
 #undef HeapAlloc
 
 static LPVOID WINAPI test_debug_heap_alloc(HANDLE heap, DWORD flags, SIZE_T bytes)
@@ -95,7 +95,7 @@ static void ica_hw_interrupt_cancel(ULONG adapter, ULONG line)
     irq_sequence = (adapter == 0 && line == 1 && irq_sequence == 1) ? 2 : -1;
 }
 
-const mvdm_cpu_access *mvdm_cpu_access_current(void)
+static const mvdm_cpu_access *test_cpu(void)
 {
     static const mvdm_cpu_access cpu = {
         .capture_debug = capture_debug,
@@ -120,6 +120,7 @@ const mvdm_cpu_access *mvdm_cpu_access_current(void)
 #define CHECK(x) do { if (!(x)) { printf("FAIL line=%d\n", __LINE__); return 1; } } while (0)
 int main(void)
 {
+    CHECK(mvdm_cpu_access_install(test_cpu()));
     ULONG output[6], input[6] = {10,11,12,13,16,17};
     mvdm_keyboard_reset_pending_irq(0);
     CHECK(irq_sequence == 0);

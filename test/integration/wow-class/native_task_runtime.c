@@ -1,0 +1,250 @@
+/* Production registration and callout paths. Stand in only for guest
+ * memory and the NTSRV startup receipt at this host boundary. */
+#include <stdio.h>
+#include <windows.h>
+#include "wow_task_entry.h"
+#include "wow_page_domain.h"
+#include "wow_startup_report.h"
+#include "wow_runtime_entries.inc"
+#include "messages.h"
+#undef GetWindowThreadProcessId /* Probe a real, full HWND from CreateWindowW. */
+
+static DWORD version, last_task, reports, bound;
+static BOOL reject_first, fail_version;
+static volatile LONG checks;
+#define REQUIRE(x) do { InterlockedIncrement(&checks); if(!(x)){fprintf(stderr,"%s:%d %s error=%lu\n",__FILE__,__LINE__,#x,GetLastError());exit(1);} } while(0)
+
+BOOL WINAPI wow_original_separate_launch(void){return FALSE;}
+int __cdecl mvdm_softpc_wow_page_domain_client_desktop_ready(void){return TRUE;}
+int __cdecl mvdm_softpc_wow_page_domain_set_expected_windows_version(ULONG v)
+{
+    if(fail_version){SetLastError(ERROR_WRITE_FAULT);return FALSE;}
+    version=v;
+    return TRUE;
+}
+DWORD WINAPI NtvdmReportWowStartup(ULONG request,USHORT task,BOOL bind)
+{
+    REQUIRE(!wow_user_runtime_current()->exclusive_held);
+    last_task=request;
+    if(bind){bound=task;return 0;}
+    ++reports;
+    if(!reject_first)return 0;
+    reject_first=FALSE;
+    return ERROR_RETRY;
+}
+
+static void queue_order(BOOL wide)
+{
+    MSG msg;
+    DWORD id=GetCurrentThreadId();
+    UINT sentinel=WM_APP+56+wide;
+    unsigned seen=0;
+    REQUIRE(wide?PostThreadMessageW(id,sentinel,123,0):PostThreadMessageA(id,sentinel,123,0));
+    REQUIRE(PostThreadMessageW(id,WM_QUIT,41+wide,0));
+    for(unsigned i=0;i<64;i++){
+        BOOL status=get_msg(&msg,NULL,0,0);
+        REQUIRE(status!=-1);
+        if(!status){
+            REQUIRE(seen==1&&msg.message==WM_QUIT&&msg.wParam==41u+wide);
+            return;
+        }
+        if(msg.message==sentinel){REQUIRE(msg.wParam==123);++seen;}
+        if(msg.hwnd)DispatchMessageA(&msg);
+    }
+    REQUIRE(FALSE);
+}
+
+static LRESULT CALLBACK receive(HWND w,UINT m,WPARAM wp,LPARAM lp)
+{
+    if(m==WM_APP+1){
+        wow_user_runtime_thread *t=wow_user_runtime_current();
+        REQUIRE(t && !t->exclusive_held && t->call);
+        REQUIRE(!wow_user_runtime_unbind(t));
+        REQUIRE(wow_user_enter_task(t));
+        if(wp)REQUIRE(send_msg(w,m,0,lp)==117);
+        REQUIRE(t->exclusive_held && t->runtime->owner_thread_id==GetCurrentThreadId());
+        REQUIRE(wow_user_runtime_leave(t));
+        SetLastError(0x1234);
+        return 117;
+    }
+    if(m==WM_APP+2){DestroyWindow(w);return 116;}
+    return DefWindowProcW(w,m,wp,lp);
+}
+
+static void cross_task(wow_user_runtime_thread *,HWND);
+static void callouts(wow_user_runtime_thread *t)
+{
+    WNDCLASSW cls={0};
+    cls.lpfnWndProc=receive;cls.hInstance=GetModuleHandleW(NULL);cls.lpszClassName=L"WOWRuntimeNested";
+    REQUIRE(RegisterClassW(&cls));
+    HWND w=CreateWindowW(cls.lpszClassName,NULL,0,0,0,0,0,HWND_MESSAGE,NULL,cls.hInstance,NULL);
+    REQUIRE(w);
+    for(int held=0;held<=1;held++){
+        wow_user_native_call a,b;
+        if(held)REQUIRE(wow_user_enter_task(t));
+        REQUIRE(wow_user_native_call_begin(&a,w));
+        REQUIRE(wow_user_native_call_begin(&b,NULL));
+        REQUIRE(!wow_user_native_call_end(&a)&&GetLastError()==ERROR_INVALID_STATE);
+        REQUIRE(!wow_user_runtime_unbind(t));
+        REQUIRE(wow_user_native_call_end(&b)&&wow_user_native_call_end(&a));
+        REQUIRE(!wow_user_native_call_end(&a));
+        REQUIRE(send_msg(w,WM_APP+1,1,0)==117);
+        REQUIRE(t->exclusive_held==held && !t->call);
+        if(held)REQUIRE(wow_user_runtime_leave(t));
+    }
+    cross_task(t,w);
+    REQUIRE(send_msg(w,WM_APP+2,0,0)==116&&!IsWindow(w));
+    REQUIRE(!send_msg(w,WM_APP+1,0,0)&&GetLastError()==ERROR_INVALID_WINDOW_HANDLE);
+    REQUIRE(UnregisterClassW(cls.lpszClassName,cls.hInstance));
+}
+
+
+typedef struct Peer {
+    wow_user_runtime *runtime;
+    HWND window;
+    HANDLE ready,go,done;
+    DWORD id;
+    wow_user_native_call *foreign;
+} Peer;
+
+static LRESULT CALLBACK peer_proc(HWND w,UINT m,WPARAM wp,LPARAM lp)
+{
+    if(m==WM_NCCREATE)SetWindowLongPtrW(w,GWLP_USERDATA,(LONG_PTR)((CREATESTRUCTW*)lp)->lpCreateParams);
+    if(m<WM_APP||m>WM_APP+4)return DefWindowProcW(w,m,wp,lp);
+    Peer *p=(Peer*)GetWindowLongPtrW(w,GWLP_USERDATA);
+    REQUIRE(GetCurrentThreadId()==p->id);
+    REQUIRE(InSendMessageEx(NULL)&ISMEX_SEND);
+    if(m==WM_APP+1){
+        REQUIRE(ReplyMessage(113));
+        REQUIRE(InSendMessageEx(NULL)&ISMEX_REPLIED);
+        REQUIRE(WaitForSingleObject(p->go,5000)==WAIT_OBJECT_0);
+        SetEvent(p->done);
+        return 777;
+    }
+    if(m==WM_APP+2){
+        SetEvent(p->ready);
+        REQUIRE(WaitForSingleObject(p->go,5000)==WAIT_OBJECT_0);
+        SetEvent(p->done);
+        return 115;
+    }
+    if(m==WM_APP+3)ExitThread(0);
+    wow_user_runtime_thread *t=wow_user_runtime_current();
+    REQUIRE(t&&t->runtime==p->runtime&&!t->exclusive_held);
+    REQUIRE(!wow_user_native_call_end(p->foreign));
+    REQUIRE(wow_user_enter_task(t));
+    REQUIRE(t->runtime->owner_thread_id==p->id);
+    if(wp)REQUIRE(send_msg((HWND)wp,WM_APP+1,0,0)==117);
+    REQUIRE(wow_user_runtime_leave(t));
+    return 114;
+}
+
+static DWORD WINAPI pump(void *arg)
+{
+    Peer *p=arg;
+    wow_user_runtime_thread slot;
+    REQUIRE(wow_user_runtime_bind(&slot,p->runtime,NULL,NULL));
+    p->id=GetCurrentThreadId();
+    p->window=CreateWindowW(L"WowPeer16",NULL,0,0,0,0,0,HWND_MESSAGE,NULL,GetModuleHandleW(NULL),p);
+    REQUIRE(p->window);
+    SetEvent(p->ready);
+    MSG msg;
+    while(GetMessageW(&msg,NULL,0,0)>0)DispatchMessageW(&msg);
+    REQUIRE(DestroyWindow(p->window));
+    REQUIRE(wow_user_runtime_unbind(&slot));
+    return 0;
+}
+
+static LRESULT timeout_send(HWND w)
+{
+    DWORD_PTR value;
+    LRESULT result;
+    NATIVE(SendMessageTimeoutW(w,WM_APP+2,0,0,SMTO_ABORTIFHUNG,200,&value));
+}
+
+static int throwing(void)
+{
+    int result;
+    NATIVE((RaiseException(0xe00000ab,0,0,NULL),1));
+}
+
+static void cross_task(wow_user_runtime_thread *t,HWND caller)
+{
+    WNDCLASSW wc={0};
+    wc.lpfnWndProc=peer_proc;wc.hInstance=GetModuleHandleW(NULL);wc.lpszClassName=L"WowPeer16";
+    REQUIRE(RegisterClassW(&wc));
+    for(int held=0;held<=1;held++){
+        Peer p={t->runtime};
+        p.ready=CreateEventW(NULL,FALSE,FALSE,NULL);
+        p.go=CreateEventW(NULL,FALSE,FALSE,NULL);
+        p.done=CreateEventW(NULL,FALSE,FALSE,NULL);
+        REQUIRE(p.ready&&p.go&&p.done);
+        HANDLE h=CreateThread(NULL,0,pump,&p,0,NULL);
+        REQUIRE(h&&WaitForSingleObject(p.ready,5000)==WAIT_OBJECT_0);
+        REQUIRE(GetWindowThreadProcessId(p.window,NULL)==p.id);
+        REQUIRE(wow_user_enter_task(t));
+        Task node={p.id,9,0x300};
+        State *s=t->runtime->lifecycle;
+        REQUIRE(join_input(&s->head,&node)&&join_input(&s->head,&node));
+        REQUIRE(s->head==&node&&node.next==t->thread);
+        REQUIRE(leave_input(&s->head,&node)&&s->head==t->thread&&!node.next);
+        if(!held)REQUIRE(wow_user_runtime_leave(t));
+        wow_user_native_call outer;
+        REQUIRE(wow_user_native_call_begin(&outer,p.window));
+        p.foreign=&outer;
+        REQUIRE(PostThreadMessageW(GetCurrentThreadId(),WM_APP+33,87,0));
+        REQUIRE(send_msg(p.window,WM_APP,(WPARAM)caller,0)==114);
+        MSG msg;
+        REQUIRE(PeekMessageW(&msg,NULL,WM_APP+33,WM_APP+33,PM_REMOVE)&&msg.wParam==87);
+        REQUIRE(t->call==&outer&&wow_user_native_call_end(&outer));
+        REQUIRE(send_msg(p.window,WM_APP+1,0,0)==113);
+        REQUIRE(WaitForSingleObject(p.done,0)==WAIT_TIMEOUT);
+        SetEvent(p.go);
+        REQUIRE(WaitForSingleObject(p.done,5000)==WAIT_OBJECT_0);
+        SetLastError(0);
+        REQUIRE(!timeout_send(p.window));
+        DWORD err=GetLastError();
+        REQUIRE(!err||err==ERROR_TIMEOUT);
+        REQUIRE(WaitForSingleObject(p.ready,5000)==WAIT_OBJECT_0);
+        SetEvent(p.go);
+        REQUIRE(WaitForSingleObject(p.done,5000)==WAIT_OBJECT_0);
+        BOOL caught=FALSE;
+        __try { throwing(); }
+        __except(GetExceptionCode()==0xe00000ab?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){caught=TRUE;}
+        REQUIRE(caught&&!t->call&&t->exclusive_held==held);
+        REQUIRE(!send_msg(p.window,WM_APP+3,0,0));
+        REQUIRE(WaitForSingleObject(h,5000)==WAIT_OBJECT_0&&!IsWindow(p.window));
+        REQUIRE(t->exclusive_held==held&&!t->call);
+        if(held)REQUIRE(wow_user_runtime_leave(t));
+        CloseHandle(h);CloseHandle(p.ready);CloseHandle(p.go);CloseHandle(p.done);
+    }
+    REQUIRE(UnregisterClassW(wc.lpszClassName,wc.hInstance));
+}
+
+int main(void)
+{
+    wow_user_runtime runtime={0};
+    wow_user_runtime_thread thread;
+    State *state=LocalAlloc(LPTR,sizeof(State));
+    REQUIRE(state);
+    runtime.lifecycle=state;
+    REQUIRE(wow_user_runtime_bind(&thread,&runtime,NULL,NULL));
+    fail_version=TRUE;
+    REQUIRE(!init(0x30a,0,0,NULL,NULL,7,0,43,0,0,0,0));
+    REQUIRE(!thread.thread&&!thread.exclusive_held&&!state->head&&!reports);
+    fail_version=FALSE;
+    reject_first=TRUE;
+    REQUIRE(!init(0x30a,0,0,NULL,NULL,7,0,43,0,0,0,0)&&GetLastError()==ERROR_RETRY);
+    REQUIRE(reports==1&&!bound&&last_task==43&&!thread.exclusive_held);
+    REQUIRE(!init(0x30a,0,0,NULL,NULL,7,0,44,0,0,0,0));
+    REQUIRE(init(0x30a,0,0,NULL,NULL,7,0,43,0,0,0,0));
+    REQUIRE(reports==2&&bound==7&&thread.exclusive_held&&version==0x30a);
+    REQUIRE(!dispose(state)&&GetLastError()==ERROR_BUSY);
+    REQUIRE(!wow_user_runtime_unbind(&thread));
+    queue_order(FALSE);queue_order(TRUE);
+    REQUIRE(wow_user_runtime_leave(&thread));
+    callouts(&thread);
+    REQUIRE(leave(&thread)&&!wow_user_runtime_current()&&!state->head);
+    REQUIRE(dispose(state));
+    printf("WOW_HOST_TASK checks=%u reports=%lu task=%lu version=%lu\n",checks,reports,bound,version);
+    return 0;
+}

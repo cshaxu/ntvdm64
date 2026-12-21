@@ -1,25 +1,7 @@
-#ifndef MVDM_SOFTPC_WOW_PAGE_DOMAIN_H
-#define MVDM_SOFTPC_WOW_PAGE_DOMAIN_H
-#include "compat/include/wow_page_domain.h"
-
-/* Worker-private lifecycle and publication operations. */
-/*
- * Finite worker-owned carrier for the original NT shared-user-data mapping
- * and PMODE32 client ABI. It owns no USER objects and does not handle page
- * faults: CPU40 still owns translation and DPMI still owns protected/real
- * mode transition semantics.
- */
-int __cdecl mvdm_softpc_wow_page_domain_enter(void);
-
-void __cdecl mvdm_softpc_wow_page_domain_leave_protected(void);
-
-int __cdecl mvdm_softpc_wow_page_domain_reenter_protected(void);
-
-/* Select the worker WOW descriptor view only after original W32Init has
- * completed. The caller remains responsible for original WOW dispatch. */
-int __cdecl mvdm_softpc_wow_page_domain_activate_wow_context(void);
-
-/* Recognize the active descriptor view derived from this DOSX GDT. */
-int __cdecl mvdm_softpc_wow_page_domain_owns_gdt(unsigned long dosx_gdt);
-
-#endif
+#pragma once
+#include "wow_page_domain.h"
+int mvdm_softpc_wow_page_domain_enter(void);
+void mvdm_softpc_wow_page_domain_leave_protected(void);
+int mvdm_softpc_wow_page_domain_reenter_protected(void);
+int mvdm_softpc_wow_page_domain_activate_wow_context(void);
+int mvdm_softpc_wow_page_domain_owns_gdt(unsigned long);

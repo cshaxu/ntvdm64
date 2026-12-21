@@ -3,6 +3,8 @@
 #include "niddb-drive-context.c"
 #undef wmain
 #include "ntvdm-exe/softpc/guest_fs_instances.h"
+DWORD fixture_select_context(compat_guest_drives **);
+DWORD compat_fs_GetFullPathNameOem(PCSTR,DWORD,PSTR,PSTR *);
 static unsigned clone_calls,fail_clone;
 static int fail_register,abnormal_exit,stale_search;
 DWORD fixture_clone(compat_guest_drives *source,compat_guest_drives **output)
@@ -28,7 +30,7 @@ static int search_current(char expected)
     for(i=0;i<2;++i){
         if(!compat_fs_SearchPathW(i?L"Z:\\":NULL,L"relative.txt",NULL,128,path,NULL))return 0;
         if(path[0]!=(i?L'Z':L'C'))return 0;
-        file=compat_fs_CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
+        file=guest_open_w(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
         if(file==INVALID_HANDLE_VALUE)return 0;
         count=0;value=0;
         if(!ReadFile(file,&value,1,&count,NULL)){CloseHandle(file);return 0;}
@@ -64,7 +66,7 @@ int wmain(int argc,wchar_t **argv)
     code=ntvdm_guest_fs_instances_begin(base);
     if(fail_register){
         REQUIRE(code==ERROR_NOT_ENOUGH_MEMORY);
-        REQUIRE(!compat_guest_fs_select_context(&selected) && selected==base);
+        REQUIRE(!fixture_select_context(&selected) && selected==base);
         puts("NIDDB_SELECTOR registration-failure-no-publication=PASS");result=0;goto done;
     }
     REQUIRE(!code);REQUIRE(ntvdm_guest_fs_instances_begin(base)==ERROR_ALREADY_INITIALIZED);
@@ -78,7 +80,7 @@ int wmain(int argc,wchar_t **argv)
     b=control(9,200);current_virtual_byte=(uint8_t)b;
     if(fail_clone){
         REQUIRE(!compat_fs_GetFullPathNameOem("C:\\",128,narrow,NULL) && GetLastError()==ERROR_NOT_ENOUGH_MEMORY);
-        selected=base;REQUIRE(compat_guest_fs_select_context(&selected)==ERROR_NOT_ENOUGH_MEMORY && !selected);
+        selected=base;REQUIRE(fixture_select_context(&selected)==ERROR_NOT_ENOUGH_MEMORY && !selected);
         REQUIRE(!compat_fs_SearchPathW(L"C:\\Windows",L"win.ini",NULL,128,cwd,NULL) && GetLastError()==ERROR_NOT_ENOUGH_MEMORY);
     }else{
         REQUIRE(compat_fs_SetCurrentDirectoryW(L"C:\\two") && write_current("B"));
@@ -95,7 +97,7 @@ int wmain(int argc,wchar_t **argv)
     }
     reused=control(9,201);REQUIRE(reused==b);current_virtual_byte=(uint8_t)reused;
     REQUIRE(compat_fs_GetCurrentDirectoryOem(128,narrow)==3 && !strcmp(narrow,"C:\\"));
-    REQUIRE(!compat_guest_fs_select_context(&selected) && !(compat_guest_drives_mask(selected)&(1u<<25)));
+    REQUIRE(!fixture_select_context(&selected) && !(compat_guest_drives_mask(selected)&(1u<<25)));
     REQUIRE(!compat_fs_SearchPathW(L"Z:\\",L"relative.txt",NULL,128,cwd,NULL));
     REQUIRE(!compat_fs_SearchPathW(L".",L"relative.txt",NULL,128,cwd,NULL));
     if(abnormal_exit){
@@ -104,7 +106,7 @@ int wmain(int argc,wchar_t **argv)
     }else control(5,100);
     active=0;
     REQUIRE(!ntvdm_guest_fs_instances_end(NTVDM_FS_IDLE_ONLY));
-    REQUIRE(!compat_guest_fs_select_context(&selected) && selected==base);
+    REQUIRE(!fixture_select_context(&selected) && selected==base);
     REQUIRE(!compat_fs_SearchPathW(L"C:\\Windows",L"win.ini",NULL,128,cwd,NULL));
     REQUIRE(!errors && !(GetLogicalDrives()&(1u<<25)));
     printf("NIDDB_SELECTOR automatic-switch=PASS actual-foreign-thread=PASS active-end-busy=PASS reuse=PASS clone-failure=%s\n",fail_clone?"PASS":"not-injected");

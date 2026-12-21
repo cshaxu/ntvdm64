@@ -1,14 +1,5 @@
-/* Directory restart state uses SDK and compat/ntioapi.h types. */
-#ifndef DEM_RESTART_HINT_H
-#define DEM_RESTART_HINT_H
-
-typedef struct _DEM_RESTART_HINT {
-    ULONG Index;
-    ULONG Length;
-    WCHAR Name[MAXIMUM_FILENAME_LENGTH + 1];
-} DEM_RESTART_HINT;
-
-void DemCaptureRestartHint(DEM_RESTART_HINT *hint, PFILE_BOTH_DIR_INFORMATION next);
-NTSTATUS DemFindRestartHint(const DEM_RESTART_HINT *hint, HANDLE directory,
-    PVOID buffer, ULONG size, PVOID *next);
-#endif
+#pragma once
+#include "guest_file_nt.h"
+typedef struct {ULONG Index,Length;WCHAR Name[256];} DEM_RESTART_HINT;
+void DemCaptureRestartHint(DEM_RESTART_HINT *,PFILE_BOTH_DIR_INFORMATION);
+NTSTATUS DemFindRestartHint(DEM_RESTART_HINT *,HANDLE,PVOID,ULONG,PVOID *);

@@ -80,13 +80,15 @@ int main(int argc,char **argv)
     compat_guest_fs_bind(map);
     if(argc==4 && !strcmp(argv[3],"reject"))compat_guest_fs_select_provider(reject,NULL);
     if(argc==4 && (!strcmp(argv[3],"lossy-directory") || !strcmp(argv[3],"lossy-image"))){
-        ANSI_STRING output={0};
-        error=!strcmp(argv[3],"lossy-directory") ?
-            ntvdm_command_prepare_directory("C:\\WORK",&output,NULL) :
-            ntvdm_command_prepare_image("C:\\APP.EXE",NULL,&output);
-        printf("lossy-name error=%lu output=%p\n",error,(void*)output.Buffer);
+        WCHAR host[MAX_PATH];
+        char output[2*MAX_PATH]={0};
+        if(!strcmp(argv[3],"lossy-directory")){
+            if(!guest_path_pair(L"C:\\WORK",NULL,host))return 1;
+            error=guest_host_ansi(host,output,sizeof(output))?0:GetLastError();
+        }else error=guest_map_command("C:\\APP.EXE","",CP_ACP,output,sizeof(output));
+        printf("lossy-name error=%lu empty=%d\n",error,!*output);
         compat_guest_fs_bind(NULL);compat_guest_drives_close(map);
-        return error==ERROR_NO_UNICODE_TRANSLATION && !output.Buffer ? 0 : 1;
+        return error==ERROR_NO_UNICODE_TRANSLATION && !*output ? 0 : 1;
     }
     view.command="echo unchanged";view.directory="C:\\WORK";
     if(argc==4 && !strcmp(argv[3],"missing"))view.directory="C:\\absent";

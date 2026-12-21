@@ -1,4 +1,5 @@
-#include "wow_edit_reconcile.h"
+#include <windows.h>
+BOOL WINAPI wow_edit_reconcile(HWND, WNDPROC, LPCSTR, UINT, BOOL);
 #include <stdio.h>
 #include <string.h>
 

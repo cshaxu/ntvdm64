@@ -26,9 +26,9 @@ softpc_contract(nls softpc.new/host/src MVDM_NLS_EXPECT_CAPACITY 4
   "/I\"${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc\"" "user32.lib"
   obj/host/nt_nls.obj obj/host/softpc-resource.res)
 softpc_contract(umb softpc.new/host/src MVDM_UMB_EXPECT_NODE_BYTES 4
-  "${contract_headers} /DCPU_40_STYLE /DCCPU /DV7VGA /DPROD /I\"${NTVDM_REPO}/src/compat/include/generated/x86/prod\"" "" obj/host/nt_umb.obj)
+  "${contract_headers} /DCPU_40_STYLE /DCCPU /DV7VGA /DPROD" "" obj/host/nt_umb.obj)
 softpc_contract(vdd softpc.new/host/src MVDM_VDD_EXPECT_HANDLER_BYTES 4
-  "${contract_headers} /DPROD /I\"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\"" ""
+  "${contract_headers} /DPROD" ""
   obj/host/nt_vdd.obj obj/support/ios.obj obj/ccpu/in.obj obj/ccpu/out.obj)
 softpc_contract(niddb softpc.new/base/bios MVDM_NIDDB_EXPECT_POINTER_BYTES 8 "" "" obj/bios/virtual.obj)
 worker_group(softpc-provider-units "gfi-object-contract.exe" "ios-object-contract.exe"
@@ -51,11 +51,8 @@ add_custom_target(softpc-contracts DEPENDS ${softpc_contracts})
 
 # Verify the single service record at the production RAP boundary.
 worker_unit("obj/tests/netlib-packstr.obj" "${NTVDM_REPO}/test/non-mvdm/ds/netapi/netlib/packstr.c" "${profile_32}")
-worker_link("netlib-packstr.exe" "/nologo /out:$out" "kernel32.lib ntdll.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/tests/netlib-packstr.obj" "obj/opennt-xactsrv/apisvc.obj"
-  "obj/opennt-xactsrv/xsunicod.obj"
-  "obj/opennt-netlib/xlatesvc.obj" "obj/opennt-netlib/copystr.obj"
-  "obj/compat/local_rap.obj")
+worker_link("netlib-packstr.exe" "/nologo /opt:ref /out:$out" "netapi32.lib kernel32.lib ntdll.lib legacy_stdio_definitions.lib"
+  INPUTS "obj/tests/netlib-packstr.obj" "obj/compat/redirector_local.obj")
 worker_group(netlib-packstr "netlib-packstr.exe")
 
 # Preserve both rejected kernel-i386 boundaries and their original diagnostics.

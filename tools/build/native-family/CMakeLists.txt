@@ -37,12 +37,6 @@ if(NTVDM_COMPONENT MATCHES "^(worker|frontend)$")
   ntvdm_native_pc_font("${font}")
 endif()
 
-# The original configuration body remains live source, not a reference-tree
-# artifact. Keep the same two bounded, column-zero function selections.
-if(NTVDM_COMPONENT STREQUAL "service")
-  include("${CMAKE_CURRENT_LIST_DIR}/../OriginalVdmConfig.cmake")
-endif()
-
 include(../SourceManifest.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/../ObjectAliases.cmake")
 
@@ -51,18 +45,11 @@ function(family_unit output source flags)
   if(NOT IS_ABSOLUTE "${source}")
     set(source "${CMAKE_BINARY_DIR}/${source}")
   endif()
-  set(original_allowed "")
-  if(NTVDM_COMPONENT STREQUAL "launcher")
-    list(APPEND original_allowed
-      "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c")
-  elseif(NTVDM_COMPONENT STREQUAL "service")
-    list(APPEND original_allowed
-      "${NTVDM_REPO}/src/non-mvdm/base/win32/server/srvvdm.c"
-      "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/server/exports.c")
-  endif()
-  if(source MATCHES "/src/mvdm-host/" OR
-      (source MATCHES "/src/non-mvdm/" AND NOT source IN_LIST original_allowed))
+  if(source MATCHES "/src/(mvdm-host|non-mvdm)/")
     message(FATAL_ERROR "Unadmitted original source: ${source}")
+  endif()
+  if(NOT source MATCHES "/src/lib-(nxvm|win32)/")
+    string(APPEND flags " /I \"${NTVDM_REPO}/src/compat/private\"")
   endif()
   add_library(${unit} OBJECT "${source}")
   set_target_properties(${unit} PROPERTIES EXCLUDE_FROM_ALL TRUE COMPILE_FLAGS "${flags}")

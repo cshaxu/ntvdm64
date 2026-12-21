@@ -26,14 +26,14 @@ const root = freshEvidence('EvidenceRoot', ['--evidence-root', EvidenceRoot]);
 const report = name => path.join(root, name);
 const toolchain = fs.realpathSync(VsDevCmd);
 const results = [];
-const sources = ['src/wow32-dll', 'src/non-mvdm/windows/core/ntuser', 'src/compat', 'test/compat', 'test/wow32-dll/source',
+const sources = ['src/mvdm-host/wow32', 'src/compat', 'test/compat', 'test/wow32-dll/source',
     'test/non-mvdm/windows/core/ntuser',
     'test/non-mvdm/base/ntos/ex',
     'test/integration/wow-controls', 'test/integration/observation/wow_class_address_owner_probe.c',
     'test/integration/observation/wow_button_focus_service_probe.c',
     'test/integration/observation/wow_style_notification_probe.c',
     'test/integration/observation/wow_cpd_class_normalization_probe.c',
-    'test/support/wow_window_access_unreached.h', 'test/support/wow_class_client_fixture_provider.h', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];
+    'tools/build/SourceProjection.cmake', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];
 
 function gitFiles(flags) {
     return execFileSync('git.exe', ['-C', repo, 'ls-files', '-z', ...flags, '--', ...sources], {
@@ -84,6 +84,8 @@ try {
         });
         if (name === 'wow_button_focus_service_probe' && observed.exit === 0)
             assert.match(fs.readFileSync(report(name + '.stdout.log'), 'utf8'), /^private_desktop=1$/m);
+        if (name === 'wow_edit_call_fixture' && observed.exit === 0)
+            assert.match(fs.readFileSync(report(name + '.stdout.log'), 'utf8'), /^PASS legacy & reentrant destroy$/m);
         results.push({ name, pid: observed.pid, exit: observed.exit, started: observed.started, sha256: hashFile(binary) });
         console.log(name + ' exit=' + observed.exit);
     }

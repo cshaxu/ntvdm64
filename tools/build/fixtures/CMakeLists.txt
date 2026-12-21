@@ -37,11 +37,12 @@ function(fixture_objects name)
     endif()
     list(APPEND sources "${source}")
   endforeach()
+  list(REMOVE_DUPLICATES sources)
   add_library(${name}_objects OBJECT ${sources})
   set_target_properties(${name}_objects PROPERTIES EXCLUDE_FROM_ALL TRUE)
-  target_compile_options(${name}_objects PRIVATE /nologo /TC /W4 /Gy)
+  target_compile_options(${name}_objects PRIVATE /nologo /TC /W4 /Gy /std:c11)
   target_include_directories(${name}_objects PRIVATE
-    "${NTVDM_REPO}/src" "${NTVDM_REPO}/src/ntvdm-exe/softpc/include")
+    "${NTVDM_REPO}/src" "${NTVDM_REPO}/src/compat/private" "${NTVDM_REPO}/src/ntvdm-exe/softpc/include")
 endfunction()
 
 function(fixture name link_mode)
@@ -90,11 +91,16 @@ set_property(TARGET native-hook-packet_objects PROPERTY COMPILE_OPTIONS /nologo 
 target_compile_definitions(native-hook-packet_objects PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0A00)
 fixture(native-launch-codec CL test/common/codec/native_launch_test.c src/common/codec/native_launch.c)
 fixture(worker-io-connection CL test/worker-base/connection_test.c src/worker-base/connection.c)
-fixture_objects(rtl_input src/compat/opennt_support_rtl.c)
-fixture(rtl-counted-oem CL test/compat/rtl_counted_oem_test.c @rtl_input)
-set_property(TARGET rtl-counted-oem_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib advapi32.lib)
-fixture(monitor-printer CL test/compat/monitor_printer_test.c src/compat/mvdm_vdm_tib.c
-  src/compat/mvdm_monitor_printer.c @rtl_input)
+# The guest TEB implementation is portable. Its production thread startup and
+# x86 PEB layout are not part of the dual-architecture RTL/printer fixtures.
+ntvdm_source_projection(guest-teb.c "${NTVDM_REPO}/src/compat/private/guest_threads.c"
+  "guest_teb_view *guest_current_teb(void)" "#include \"lib-win32/thread/thread.h\""
+  "#include \"compat/include/opennt_support_thread.h\"\n#undef NtCurrentTeb\n" TRUE)
+fixture_objects(rtl_input "${CMAKE_BINARY_DIR}/guest-teb.c")
+fixture(rtl-counted-oem CL test/compat/rtl_counted_oem_test.c src/compat/private/guest_oem.c src/compat/private/guest_fs.c @rtl_input)
+set_property(TARGET rtl-counted-oem_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib pathcch.lib)
+fixture(monitor-printer CL test/compat/monitor_printer_test.c
+  src/compat/private/monitor.c @rtl_input)
 set_property(TARGET monitor-printer_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib advapi32.lib)
 fixture(audio-output-observer CL test/integration/audio-output/audio_output_observer.c)
 set_property(TARGET audio-output-observer_objects PROPERTY FIXTURE_LIBRARIES ole32.lib uuid.lib winmm.lib mmdevapi.lib)
@@ -146,34 +152,34 @@ if(NTVDM_ARCH STREQUAL "x86")
   fixture(suballoc_lifecycle_fixture LINK src/mvdm-host/suballoc/suballoc.c
     test/mvdm-host/suballoc/suballoc_lifecycle_fixture.c)
   set_property(TARGET suballoc_lifecycle_fixture_objects PROPERTY COMPILE_OPTIONS
-    /nologo /TC /W4 "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
+    /nologo /TC /W4 "/FI${NTVDM_REPO}/src/compat/private/nt.h")
   target_compile_definitions(suballoc_lifecycle_fixture_objects PRIVATE WIN32 WINNT)
-  foreach(path IN ITEMS src/mvdm-host/inc src/compat/include src/non-mvdm/public/sdk/inc)
+  foreach(path IN ITEMS src/mvdm-host/inc src/compat/include src/compat/private)
     target_include_directories(suballoc_lifecycle_fixture_objects PRIVATE "${NTVDM_REPO}/${path}")
   endforeach()
   set_property(TARGET suballoc_lifecycle_fixture_objects PROPERTY FIXTURE_LIBRARIES
     "libcmt.lib;libvcruntime.lib;libucrt.lib")
   add_custom_target(suballoc-lifecycle DEPENDS suballoc_lifecycle_fixture)
 endif()
-fixture(ntioapi_native_fixture LINK src/compat/dem_restart_hint.c test/compat/ntioapi_native_test.c)
+fixture(ntioapi_native_fixture LINK src/compat/private/guest_file_nt.c test/compat/ntioapi_native_test.c)
 set_property(TARGET ntioapi_native_fixture_objects PROPERTY COMPILE_OPTIONS
   /nologo /TC /W4 /std:c11 /we4013)
 set_property(TARGET ntioapi_native_fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
-fixture(vdm_control_fixture LINK test/compat/vdm_control_test.c src/compat/vdm_control.c)
+fixture(vdm_control_fixture LINK test/compat/vdm_control_test.c src/compat/private/monitor.c @rtl_input)
+set_property(TARGET vdm_control_fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
 set_property(TARGET vdm_control_fixture_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4)
 set_source_files_properties("${NTVDM_REPO}/test/compat/vdm_control_test.c"
   PROPERTIES COMPILE_OPTIONS /std:c11)
-foreach(path IN ITEMS src/compat/include src/non-mvdm/public/sdk/inc
-    src/non-mvdm/public/internal/base/inc)
+foreach(path IN ITEMS src/compat/include src/compat/private)
   target_include_directories(vdm_control_fixture_objects PRIVATE "${NTVDM_REPO}/${path}")
 endforeach()
 add_custom_target(system-fixtures DEPENDS ntioapi_native_fixture vdm_control_fixture)
 if(NTVDM_ARCH STREQUAL "x86")
   fixture(dos_find_layout_fixture LINKDEFAULT test/mvdm-host/dos/dem/dos_find_layout_test.c)
   set_property(TARGET dos_find_layout_fixture_objects PROPERTY COMPILE_OPTIONS
-    /nologo /TC /W4 /std:c11 "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
+    /nologo /TC /W4 /std:c11 "/FI${NTVDM_REPO}/src/compat/private/nt.h")
   foreach(path IN ITEMS src/compat/include src/mvdm-host/dos/dem src/mvdm-host/inc
-      src/non-mvdm/public/sdk/inc src/non-mvdm/public/ddk/inc
+      src/compat/private
       src/mvdm-host/softpc.new/base/inc src/mvdm-host/softpc.new/host/inc)
     target_include_directories(dos_find_layout_fixture_objects PRIVATE "${NTVDM_REPO}/${path}")
   endforeach()
@@ -202,22 +208,20 @@ if(NTVDM_ARCH STREQUAL "x86")
   add_custom_target(memory-profiles DEPENDS guest-ems guest-xms-common guest-xms-default
     guest-xms-reserved guest-xms-normal guest-xms-fault)
 endif()
-set(memory_provider_sources src/compat/guest_memory_lease.c
-  src/compat/host_context.c "${CMAKE_BINARY_DIR}/guest-memory-coordination.c"
-  src/compat/guest_location.c)
+set(memory_provider_sources src/compat/private/lease.c
+  src/compat/private/host_context.c "${CMAKE_BINARY_DIR}/guest-memory-coordination.c")
 # These CL tests share one provider profile. DEM and location use C11.
-fixture_objects(memory_lease src/compat/guest_memory_lease.c)
-fixture_objects(memory_context src/compat/host_context.c)
-fixture_objects(memory_location src/compat/guest_location.c)
+fixture_objects(memory_lease src/compat/private/lease.c)
+fixture_objects(memory_context src/compat/private/host_context.c)
 fixture_objects(memory_coordination "${CMAKE_BINARY_DIR}/guest-memory-coordination.c")
-set(memory_provider @memory_lease @memory_context @memory_coordination @memory_location)
+set(memory_provider @memory_lease @memory_context @memory_coordination)
 set(memory_sources
   src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.c src/ntvdm-exe/session/session.c)
 fixture(base-console-handle-contract CL test/compat/base_console_handle_test.c
-  src/compat/base_console_handle.c)
-set_property(TARGET base-console-handle-contract_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
+  src/compat/private/launch_dispatch.c)
+set_property(TARGET base-console-handle-contract_objects PROPERTY FIXTURE_LIBRARIES user32.lib ntdll.lib)
 fixture(guest_memory_lease_boundary_test CL test/compat/guest_memory_lease_boundary_test.c
-  @memory_lease @memory_location)
+  @memory_lease)
 fixture(guest_memory_lease_test CL test/ntvdm-exe/session/guest_memory_lease_test.c ${memory_sources} ${memory_provider})
 fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c ${memory_provider})
 ntvdm_source_projection(dem-handle-io.inc "${NTVDM_REPO}/src/mvdm-host/dos/dem/demhndl.c"
@@ -229,10 +233,11 @@ add_custom_target(guest-memory DEPENDS dem_handle_io_test guest_memory_lease_bou
   guest_memory_lease_test guest_memory_coordination_test guest_location_test)
 fixture(redirector_async_publication_test LINK
   test/compat/redirector_async_publication_test.c
-  src/compat/mvdm_redirector_async.c src/compat/host_context.c
-  src/compat/guest_location.c src/compat/guest_memory_lease.c
-  src/compat/thread_start.c src/lib-win32/thread/thread.c)
+  src/compat/private/redirector_async.c src/compat/private/host_context.c
+  src/compat/private/lease.c
+  src/compat/private/guest_threads.c src/lib-win32/thread/thread.c)
 target_compile_options(redirector_async_publication_test_objects PRIVATE /std:c11)
+set_property(TARGET redirector_async_publication_test_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
 add_custom_target(redirector-async DEPENDS redirector_async_publication_test)
 
 # The former T280 and T282 generators compiled the exact same source fixture.
@@ -241,7 +246,7 @@ fixture(guest_location_test LINKDEFAULT
 target_compile_options(guest_location_test_objects PRIVATE /std:c11)
 add_custom_target(guest-location DEPENDS guest_location_test)
 set(callback_control_sources test/compat/wow_callback_frame_lease_test.c
-  src/compat/wow_callback_frame_lease.c)
+  src/compat/private/wow32/callback.c)
 fixture(wow_callback_frame_test LINKDEFAULT ${callback_control_sources})
 target_compile_options(wow_callback_frame_test_objects PRIVATE /std:c11 /WX)
 target_include_directories(wow_callback_frame_test_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
@@ -263,17 +268,16 @@ if(NTVDM_ARCH STREQUAL "x86")
     "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrmisc.c"
     "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrmslot.c"
     "${NTVDM_REPO}/src/mvdm-host/dos/command/cmdredir.c"
-    "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/ntstatus.c")
+    "${NTVDM_REPO}/src/compat/redirector_local.c")
   set_target_properties(redirector_original_objects PROPERTIES EXCLUDE_FROM_ALL TRUE)
   target_compile_options(redirector_original_objects PRIVATE /nologo /TC /W4 /Gy /std:c11
-    "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h"
+    "/FI${NTVDM_REPO}/src/compat/private/nt.h"
     "/FI${NTVDM_REPO}/src/compat/include/thread_start_compat.h")
   target_compile_definitions(redirector_original_objects PRIVATE WIN32 WINNT NTVDM VDMREDIR_DLL CPU_40_STYLE CCPU)
   foreach(path IN ITEMS src src/ntvdm-exe/softpc/include src/mvdm-host/inc src/mvdm-host/vdmredir src/mvdm-host/dos/command
-      src/non-mvdm/ds/netapi/inc src/non-mvdm/ds/netapi/netlib
+      src/compat/private
       src/mvdm-host/softpc.new/base/inc src/mvdm-host/softpc.new/host/inc
-      src/compat/include src/non-mvdm/public/internal/base/inc src/non-mvdm/public/internal/ds/inc
-      src/non-mvdm/public/sdk/inc src/non-mvdm/public/ddk/inc src/non-mvdm/public/internal/net/inc)
+      src/compat/include)
     target_include_directories(redirector_original_objects PRIVATE "${NTVDM_REPO}/${path}")
   endforeach()
   add_dependencies(redirector-contract redirector_original_objects)
@@ -281,10 +285,10 @@ if(NTVDM_ARCH STREQUAL "x86")
     test/mvdm-host/xms.486/xms_mapped_memory_fixture.c
     src/mvdm-host/suballoc/suballoc.c src/mvdm-host/xms.486/xmsmemr.c)
   target_compile_options(xms_mapped_memory_test_objects PRIVATE /std:c11
-    "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
+    "/FI${NTVDM_REPO}/src/compat/private/nt.h")
   target_compile_definitions(xms_mapped_memory_test_objects PRIVATE WIN_32 CPU_40_STYLE)
-  foreach(path IN ITEMS src/compat/include src/non-mvdm/public/sdk/inc src/mvdm-host/xms.486
-      src/mvdm-host/inc src/non-mvdm/public/internal/base/inc src/non-mvdm/public/ddk/inc
+  foreach(path IN ITEMS src/compat/include src/compat/private src/mvdm-host/xms.486
+      src/mvdm-host/inc
       src/mvdm-host/softpc.new/host/inc src/mvdm-host/softpc.new/base/inc)
     target_include_directories(xms_mapped_memory_test_objects PRIVATE "${NTVDM_REPO}/${path}")
   endforeach()
@@ -296,26 +300,28 @@ if(NTVDM_ARCH STREQUAL "x86")
     src/mvdm-host/xms.486/xms.c
     src/mvdm-host/xms.486/xmsmemr.c src/mvdm-host/suballoc/suballoc.c)
   target_compile_options(xms_startup_test_objects PRIVATE /std:c11
-    "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
+    "/FI${NTVDM_REPO}/src/compat/private/nt.h")
   target_compile_definitions(xms_startup_test_objects PRIVATE WIN32 WINNT WIN_32 CPU_40_STYLE DEVL)
-  foreach(path IN ITEMS src/compat/include src/non-mvdm/public/sdk/inc src/mvdm-host/inc
+  foreach(path IN ITEMS src/compat/include src/compat/private src/mvdm-host/inc
       src/mvdm-host/xms.486 src/mvdm-host/softpc.new/base/inc
-      src/non-mvdm/public/internal/base/inc src/non-mvdm/public/ddk/inc)
+      src/compat/private)
     target_include_directories(xms_startup_test_objects PRIVATE "${NTVDM_REPO}/${path}")
   endforeach()
   add_custom_target(xms-startup DEPENDS xms_startup_test)
 endif()
+ntvdm_source_projection(redirector-copy.inc
+  "${NTVDM_REPO}/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c"
+  "#define MVDM_SOFTPC_GUEST_MEMORY_COPY_CHUNK" "int mvdm_guest_location_copy_to_guest(" "" TRUE)
 fixture(redirector_guest_copy_test LINKDEFAULT
-  test/compat/redirector_guest_copy_fixture.c src/compat/mvdm_redirector_guest_copy.c)
+  test/compat/redirector_guest_copy_fixture.c src/compat/redirector_copy.c
+  src/ntvdm-exe/redir/mvdm_redirector_worker_copy.c)
+target_include_directories(redirector_guest_copy_test_objects PRIVATE "${CMAKE_BINARY_DIR}")
 target_compile_options(redirector_guest_copy_test_objects PRIVATE /std:c11
   "/FI${NTVDM_REPO}/test/compat/redirector_oem_fixture_binding.h")
 target_compile_definitions(redirector_guest_copy_test_objects PRIVATE WIN_32 VDMREDIR_DLL CPU_40_STYLE)
 foreach(path IN ITEMS src/compat/include src/mvdm-host/inc src/mvdm-host/vdmredir
     src/mvdm-host/dos/command src/mvdm-host/softpc.new/base/inc src/mvdm-host/softpc.new/host/inc
-    src/non-mvdm/ds/netapi/netlib src/non-mvdm/public/internal/base/inc
-    src/non-mvdm/public/internal/ds/inc src/non-mvdm/public/internal/net/inc
-    src/non-mvdm/public/sdk/inc
-    src/non-mvdm/public/ddk/inc)
+    src/compat/private)
   target_include_directories(redirector_guest_copy_test_objects PRIVATE "${NTVDM_REPO}/${path}")
 endforeach()
 add_library(redirector_query_objects OBJECT
@@ -339,19 +345,19 @@ target_compile_definitions(redirector-lifecycle-test_objects PRIVATE WIN_32 VDMR
 set_property(TARGET redirector-lifecycle-test_objects PROPERTY FIXTURE_LIBRARIES kernel32.lib)
 add_custom_target(redirector-lifecycle DEPENDS redirector-lifecycle-test)
 
-set(resource_session src/compat/guest_memory_lease.c
-  src/ntvdm-exe/session/session.c src/compat/host_context.c)
-fixture_objects(resource_root src/compat/system_root.c)
-fixture_objects(resource_context src/compat/host_context.c)
-fixture_objects(resource_environment src/compat/guest_environment.c)
-fixture_objects(resource_lease src/compat/guest_memory_lease.c)
+set(resource_session src/compat/private/lease.c
+  src/ntvdm-exe/session/session.c src/compat/private/host_context.c)
+fixture_objects(resource_root src/compat/private/roots.c)
+fixture_objects(resource_context src/compat/private/host_context.c)
+fixture_objects(resource_environment src/compat/private/guest_environment.c)
+fixture_objects(resource_lease src/compat/private/lease.c)
 fixture_objects(resource_session src/ntvdm-exe/session/session.c)
 fixture(package-layout-fixture LINK @resource_lease @resource_session @resource_context
   src/ntvdm-exe/package_layout.c @resource_root test/ntvdm-exe/package_layout_fixture.c)
-fixture(softpc-firmware-resource-fixture LINK src/compat/mvdm_firmware.c
+fixture(softpc-firmware-resource-fixture LINK src/compat/private/firmware.c
   test/compat/softpc_firmware_resource_fixture.c)
 fixture(softpc-media-resource-fixture LINK @resource_context
-  src/compat/mvdm_softpc_firmware.c @resource_root @resource_environment
+  src/compat/private/media.c @resource_root @resource_environment
   test/compat/softpc_media_resource_fixture.c)
 fixture(softpc-wow-boot-environment-fixture LINK @resource_root
   @resource_environment test/compat/softpc_wow_boot_environment_fixture.c)
@@ -359,6 +365,9 @@ foreach(name IN ITEMS resource_root resource_context resource_environment resour
     package-layout-fixture softpc-firmware-resource-fixture
     softpc-media-resource-fixture softpc-wow-boot-environment-fixture)
   target_include_directories(${name}_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
+endforeach()
+foreach(name IN ITEMS package-layout-fixture softpc-media-resource-fixture softpc-wow-boot-environment-fixture)
+  set_property(TARGET ${name}_objects PROPERTY FIXTURE_LIBRARIES pathcch.lib)
 endforeach()
 add_custom_target(package-resources DEPENDS package-layout-fixture softpc-media-resource-fixture)
 

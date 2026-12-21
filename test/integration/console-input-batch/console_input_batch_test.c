@@ -4,6 +4,7 @@
 #include <string.h>
 #include "common/base_srv/base_rpc_client.h"
 #include "conapi.h"
+#include "compat/include/host_context.h"
 #include "compat/include/console_mouse.h"
 #include "compat/include/mvdm_keyboard_history.h"
 typedef BOOL (WINAPI *xp_register_console_vdm)(DWORD, HANDLE, HANDLE, HANDLE,
@@ -48,8 +49,7 @@ static BOOL batch_prepend_tagged(HANDLE h,PINPUT_RECORD records,const uint64_t *
 #define ntvdm_console_read_input_tagged batch_read_tagged
 #define ntvdm_console_prepend_keys_tagged batch_prepend_tagged
 #define mvdm_softpc_mouse_capacity batch_mouse_capacity
-#include "../../../src/compat/console_compat.c"
-#include "../../../src/compat/console_legacy.c"
+#include "../../../src/compat/private/pc_input.c"
 DWORD batch_mouse_capacity(mvdm_mouse_bridge *state)
 { (void)state;return mouse_capacity; }
 /* No frontend is bound by this controlled-queue fixture. */

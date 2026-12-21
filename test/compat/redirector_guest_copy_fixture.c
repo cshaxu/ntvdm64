@@ -3,9 +3,10 @@
 #include <stdio.h>
 #include <string.h>
 #include "compat/include/guest_memory_access.h"
-#include "compat/include/guest_memory_address.h"
 #include "compat/include/guest_memory_lease.h"
 #include "compat/include/mvdm_redirector_guest_copy.h"
+#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
+#include "redirector-copy.inc"
 #undef WideCharToMultiByte
 
 int WINAPI fixture_oem_conversion(UINT cp, DWORD flags, LPCWCH text, int chars,
@@ -29,10 +30,12 @@ int __cdecl mvdm_softpc_effective_address(uint16_t segment, uint32_t offset,
     *address_out = ((uint32_t)segment << 4) + offset;
     return 1;
 }
-int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t count,
+static compat_host_context context;
+compat_host_context *compat_host_context_current(void){return &context;}
+int __cdecl ccpu_guest_memory_acquire(const compat_host_context *owner,uint32_t address, uint32_t count,
     uint32_t access, guest_memory_lease **lease, uint8_t **bytes)
 {
-    if (!available || active.epoch || count > sizeof(buffer) ||
+    if (owner!=&context || !available || active.epoch || count > sizeof(buffer) ||
             address > sizeof(memory) || count > sizeof(memory) - address)
         return 0;
     active.epoch = 1;
@@ -45,9 +48,9 @@ int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t count,
     ++acquisitions;
     return 1;
 }
-int __cdecl mvdm_softpc_guest_memory_release(guest_memory_lease *lease, int commit)
+int __cdecl ccpu_guest_memory_release(const compat_host_context *owner,guest_memory_lease *lease, int commit)
 {
-    if (lease != &active || !active.epoch) return 0;
+    if (owner!=&context || lease != &active || !active.epoch) return 0;
     active.epoch = 0;
     if (++releases == reject_release) return 0;
     if (commit) {

@@ -1,9 +1,10 @@
-#include "wow_bitmap_bindings.h"
+#include <windows.h>
+#include "wow-bitmap.inc"
 #include <stdio.h>
 #include <string.h>
 
-/* Exercise the current WU32LoadBitmap resource path with real GDI and the XP
- * resource provider. Only the extra-VM fixture pointer and handle are mapped. */
+/* Exercise the current WU32LoadBitmap resource path with real GDI and the current
+ * adapter. Only the extra-VM fixture pointer and handle are mapped. */
 typedef struct { DWORD f4, f3, f2; WORD f1; } LOADBITMAP16, *PLOADBITMAP16;
 typedef LOADBITMAP16 *PVDMFRAME;
 typedef char *PSZ;
@@ -29,7 +30,7 @@ static DWORD forwarded_size;
 static HBITMAP WINAPI capture_size(HINSTANCE module, LPCSTR name, LPBYTE data, DWORD size)
 {
     forwarded_size = size;
-    return wow_bitmap_load(module, name, data, size);
+    return bitmap(module, name, data, size);
 }
 
 static const struct {
@@ -50,7 +51,6 @@ int wow_bitmap_thunk_integration(void)
 
     GdiFlush();
     before = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
-    CHECK(!wow_bitmap_current);
     header->biSize = sizeof(*header);
     header->biWidth = width;
     header->biHeight = height;
@@ -61,7 +61,7 @@ int wow_bitmap_thunk_integration(void)
     memset(resource.bytes + sizeof(*header) + (width - 1) * 3, 0, 3);
 
     bitmap = (HBITMAP)(ULONG_PTR)WU32LoadBitmap(&frame);
-    CHECK(bitmap && !wow_bitmap_current && forwarded_size == sizeof(resource.bytes));
+    CHECK(bitmap && forwarded_size == sizeof(resource.bytes));
     CHECK(GetObject(bitmap, sizeof(object), &object) == sizeof(object));
     CHECK(object.bmWidth == width && object.bmHeight == height);
     dc = CreateCompatibleDC(NULL);
@@ -77,7 +77,7 @@ int wow_bitmap_thunk_integration(void)
     /* XP rejects an unsupported DIB format. The XP size parameter is
      * reserved, so an oversized count alone is not a rejection contract. */
     header->biSize = 0;
-    CHECK(WU32LoadBitmap(&frame) == 0 && !wow_bitmap_current);
+    CHECK(WU32LoadBitmap(&frame) == 0);
     GdiFlush();
     CHECK(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) == before);
     puts("WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0");

@@ -1,4 +1,5 @@
 #include "compat/include/mvdm_vm_io.h"
+#include "compat/include/mvdm_vm_continuation_store.h"
 #include "mvdm_vm_executor.h"
 #include "compat/include/mvdm_vm_text.h"
 #include "compat/include/mvdm_vm_notification.h"
@@ -11,7 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "compat/mvdm_softpc_termination.c"
+#include "compat/private/termination.c"
 
 static unsigned stop_calls;
 static uint32_t stop_code;
@@ -27,6 +28,12 @@ int compat_host_escape_terminate_current(uint32_t code)
 }
 
 /* This executor fixture has no bound host console endpoint. */
+int compat_host_context_active(const compat_host_context *host)
+{
+    if (host) abort();
+    return 0;
+}
+
 compat_host_context *__cdecl compat_host_context_current(void)
 {
     return NULL;

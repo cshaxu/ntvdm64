@@ -12,7 +12,7 @@ static BOOL WINAPI count_dirty_wake(HANDLE event)
 }
 
 #define SetEvent count_dirty_wake
-#include "../../src/compat/publication.c"
+#include "../../src/compat/private/publication.c"
 #undef SetEvent
 
 static HANDLE entered,unblock,ack;

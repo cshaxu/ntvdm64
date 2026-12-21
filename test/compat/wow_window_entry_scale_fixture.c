@@ -3,7 +3,8 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "wow_window_words_binding.h"
+#include "wow_window_procedure_entry.h"
+#define WOW_WINDOW_PROC_TAG 0xc0000000u
 static volatile LONG operations, allocations, protections, flushes, committed;
 static LONG fail_at;
 static BOOL inject(void)
@@ -44,7 +45,7 @@ static BOOL WINAPI release_code(void *p, SIZE_T n, DWORD f)
 #define VirtualFree release_code
 #define FlushInstructionCache flush
 #ifndef WOW_ENTRY_OWNER_SOURCE
-#define WOW_ENTRY_OWNER_SOURCE "compat/wow_window_procedure_entry.c"
+#define WOW_ENTRY_OWNER_SOURCE "compat/private/wow32/entries.c"
 #endif
 #include WOW_ENTRY_OWNER_SOURCE
 #undef HeapAlloc
@@ -54,14 +55,20 @@ static BOOL WINAPI release_code(void *p, SIZE_T n, DWORD f)
 #undef FlushInstructionCache
 static WNDPROC saved_entry;
 static DWORD WINAPI callback(HWND w, UINT m, UINT p, LONG l, DWORD target, PVOID v)
-{ (void)w;(void)m;(void)p;(void)l;(void)v; return target; }
-BOOL WINAPI wow_window_dispatch_immutable(HWND w, UINT m, WPARAM p, LPARAM l,
-    const wow_window_dispatch_target *target, LONG *result)
 {
+    (void)v;
     if (m == 42 && (DWORD)saved_entry(w,0,p,l) != WOW_WINDOW_PROC_TAG) ExitProcess(12);
-    *result=(LONG)target->callback(w,m,(UINT)p,(LONG)l,target->procedure,NULL);
-    return TRUE;
+    return target;
 }
+wow_user_runtime_thread *WINAPI wow_user_runtime_current(void){return NULL;}
+BOOL WINAPI wow_user_enter_task(wow_user_runtime_thread *t){(void)t;return FALSE;}
+BOOL WINAPI wow_user_runtime_leave(wow_user_runtime_thread *t){(void)t;return FALSE;}
+__declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *s,DWORD e){(void)s;(void)e;ExitProcess(16);}
+PVOID WINAPI wow_window_words(HWND w){(void)w;return NULL;}
+VOID WINAPI wow_window_words_release(PVOID p){(void)p;}
+BOOL WINAPI wow_dialog_init(HWND w){(void)w;return TRUE;}
+BOOL wow_edit_notify(WPARAM w,LPARAM l){(void)w;(void)l;return FALSE;}
+HWND WINAPI wow_user_window_public_guest_handle(HWND w){return w;}
 static WNDPROC procedures[1024];
 static ULONG targets;
 static DWORD WINAPI concurrent(void *unused)

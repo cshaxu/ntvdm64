@@ -24,37 +24,22 @@ const start = original.indexOf('ULONG_PTR UserRegisterWowHandlers(');
 const end = original.indexOf('return (ULONG_PTR)&gSharedInfo;', start);
 assert(start >= 0 && end > start, 'XP registration boundaries missing');
 const assignments = [...original.slice(start, end).matchAll(/apfnWowOut->(pfn\w+)\s*=\s*(\w+)\s*;/g)];
-const header = read(path.join(repo, 'src/non-mvdm/public/internal/windows/inc/wowuserp.h'));
-const layout = header.match(/\bpfnCsCreateWindowEx;[\s\S]*?\bpfnFillWindow;/);
+const header = read(path.join(repo, 'src/compat/private/wowuserp.h'));
+const layout = header.match(/struct\s+tagAPFNWOWHANDLERSOUT\s*\{([^{}]*)\}/);
 assert(layout, 'Output ABI boundaries missing');
-const fields = Array.from(layout[0].matchAll(/\b(pfn\w+)\s*;/g), match => match[1]).sort();
+const fields = Array.from(layout[1].matchAll(/\b(pfn\w+)\b/g), match => match[1]);
 assert.equal(fields.length, 20);
-assert.deepEqual(assignments.map(match => match[1]).sort(), fields, 'XP output ABI slots differ');
+assert.deepEqual(assignments.map(match => match[1]).sort(), [...fields].sort(), 'XP output ABI slots differ');
 
-const bridge = path.join(repo, 'src/compat/wow_user_registration_bridge.c');
-const owner = path.join(repo, 'src/non-mvdm/windows/core/ntuser/client/clglobal.c');
-assert(read(bridge).includes('provider->exchange(input, output);'), 'Missing provider exchange');
-const exchange = read(owner).match(/^void WINAPI wow_original_registration_exchange\([\s\S]*?^}/m);
+const owner = path.join(repo, 'src/compat/wow32/handlers.c');
+const exchange = read(owner).match(/PFNWOWHANDLERSOUT\s+table\s*=\s*\{([^{}]*)\{/);
 assert(exchange, 'Missing registration exchange');
-const local = [...exchange[0].matchAll(/output->(pfn\w+)\s*=\s*([^;]+);/g)];
-assert.deepEqual(local.map(match => match[1]).sort(), fields, 'Local output ABI slots differ');
-assert(local.every(match => match[2].trim()), 'Empty output assignment');
+const local = exchange[1].split(',').map(s => s.trim()).filter(Boolean);
+assert.equal(local.pop(), '0x05010000');
+assert.equal(local.length, fields.length);
+const bindings = Object.fromEntries(fields.map((field, i) => [field, local[i]]));
 const surface = verifyWowRegistration(repo);
-
 const mapPath = path.join(build, 'wow32.dll.map'), map = read(mapPath);
-const bindings = {
-    pfnServerLoadCreateCursorIcon: 'wow_private_user_load_create_cursor_icon',
-    pfnServerLoadCreateMenu: 'wow_private_user_load_create_menu',
-    pfnGetMenuIndex: 'wow_private_user_get_menu_index',
-    pfnWowGetDefWindowProcBits: 'wow_private_user_get_def_window_proc_bits',
-    pfnFillWindow: 'registered_fill_window'
-};
-const cores = {
-    pfnWowGetDefWindowProcBits: 'WowGetDefWindowProcBits', pfnDirectedYield: 'xxxDirectedYield',
-    pfnYieldTask: 'xxxUserYield', pfnWowWaitForMsgAndEvent: 'xxxSleepTask',
-    pfnRegisterClassWOWA: 'wow_original_register_class',
-    pfnRegisterUserHungAppHandlers: 'xxxRegisterUserHungAppHandlers', pfnInitTask: 'xxxInitTask'
-};
 const symbol = name => name
     ? map.match(new RegExp('^\\s*\\d+:\\w+\\s+_' + name + '@\\d+\\s+[^\\r\\n]+\\r?$', 'm'))?.[0].trim() ?? null
     : null;
@@ -66,14 +51,12 @@ const localRegistrationGate = registrationKind === 'local-symbol-runtime-unverif
 const slots = assignments.map(([, slot, originalOwner]) => ({
     slot, originalOwner, originalSymbol: symbol(originalOwner),
     bindingCandidate: bindings[slot] ?? null, bindingSymbol: symbol(bindings[slot]),
-    recoveredCore: cores[slot] ?? null, recoveredCoreSymbol: symbol(cores[slot]),
     acceptance: 'not-established-by-symbol-presence'
 }));
 console.log(JSON.stringify({
     kind: 'composition-observation-not-runtime-acceptance',
     originalRegistrationRevision: revision, originalRegistrationSource: source,
     localExchangeSHA256: hashFile(owner), registrationSurface: surface.result,
-    localRegistrationBridgeSHA256: hashFile(bridge),
     providerSHA256: hashFile(path.join(build, 'wow32.dll')), mapSHA256: hashFile(mapPath),
     registrationSymbol: registration, registrationKind, localRegistrationGate, localOutputSlotCount: local.length, slots
 }, null, 2));

@@ -21,7 +21,7 @@ const overrides = {
 };
 const contracts = {
     bitmap: ['--suite', 'wow-bitmap'],
-    'input-lifetime': ['--suite', 'native-input-contracts', '--only', 'membership,terminal']
+    'input-lifetime': ['--suite', 'native-input-contracts', '--only', 'membership-original,membership,rollback']
 };
 
 export async function runSelectedFixtures(group = 'All', buildRoot = path.join(repo, 'build/wow-fixtures-' + randomUUID())) {

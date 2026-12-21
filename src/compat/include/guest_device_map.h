@@ -1,8 +1,9 @@
-#ifndef COMPAT_GUEST_DEVICE_MAP_H
-#define COMPAT_GUEST_DEVICE_MAP_H
-#include <windows.h>
-/* Original ProcessDeviceMap Query ABI: ULONG map plus 32 byte drive types.
- * Only the selected guest caller is bound. Other processes/classes and the
- * no-mapping case retain the native query. No process map is modified. */
+#pragma once
+#include <winternl.h>
+typedef struct {struct {DWORD DriveMap; UCHAR DriveType[32];} Query;} PROCESS_DEVICEMAP_INFORMATION;
+#define ProcessDeviceMap ((PROCESSINFOCLASS)23)
 LONG NTAPI compat_guest_query_process_information(HANDLE,ULONG,PVOID,ULONG,PULONG);
-#endif
+#define DOSDEVICE_DRIVE_REMOVABLE DRIVE_REMOVABLE
+#define DOSDEVICE_DRIVE_FIXED DRIVE_FIXED
+#define DOSDEVICE_DRIVE_CDROM DRIVE_CDROM
+#define DOSDEVICE_DRIVE_RAMDISK DRIVE_RAMDISK

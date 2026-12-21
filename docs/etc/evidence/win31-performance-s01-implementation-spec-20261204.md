@@ -30,7 +30,7 @@
 | aliases/source/destination/count | Map/Unmap、release_owner | translate/span_is_aliased | 同范围更新原节点；新节点插头；首个覆盖者获胜；只有一次翻译 |
 | intelMem/headerTable/memInit、Start_of_M_area/Length | InitIntelMemory、FreeIntelMemory、host_sas_init/term | SAS/分配器 | FreeIntelMemory 先释放映射再释放 backing；当前不将 memInit/intelMem/headerTable 清空，host_sas_term 也未清空 Start_of_M_area |
 
-主要证据：[host_context.c](../../../src/compat/host_context.c):11/93/187/201；[session.c](../../../src/ntvdm-exe/session/session.c):69；[physical_mapping.c](../../../src/compat/physical_mapping.c):24/66/91/122/177/203/231/268；[nt_mem.c](../../../src/mvdm-host/softpc.new/host/src/nt_mem.c):254/273/293；[sim32.c](../../../src/mvdm-host/softpc.new/host/src/sim32.c):594/611。
+主要证据：[host_context.c](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/host_context.c):11/93/187/201；[session.c](../../../src/ntvdm-exe/session/session.c):69；[physical_mapping.c](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/physical_mapping.c):24/66/91/122/177/203/231/268；[nt_mem.c](../../../src/mvdm-host/softpc.new/host/src/nt_mem.c):254/273/293；[sim32.c](../../../src/mvdm-host/softpc.new/host/src/sim32.c):594/611。
 
 映射逻辑状态由资源存在性推导，不新增冗余 enum：
 - **M0**：无 pages、无 alias。
@@ -70,7 +70,7 @@ G：新映射视图发布前，Map/Unmap/Set 的线程 ID、当前执行入口�
 | ccpu_wake_event | worker begin 创建；producer SetEvent；HLT wait；worker cleanup 关闭 | auto-reset 唤醒令牌不是 pending 的副本；wake 可被消费而 IRQ 因 IF=0 仍待处理 |
 | simstack.level/completed、potentialNewThread | ntthread 的 simulate/unsimulate/thread entry/exit | 支持嵌套模拟；局部事件快照不能跨回调一直使用 |
 
-来源：[c_main.c](../../../src/mvdm-host/softpc.new/base/ccpu386/c_main.c):260–281/4048/4397/4620/4799；[mvdm_softpc_ccpu_wait.c](../../../src/compat/mvdm_softpc_ccpu_wait.c)；[ntthread.c](../../../src/mvdm-host/softpc.new/base/ccpu386/ntthread.c):131。
+来源：[c_main.c](../../../src/mvdm-host/softpc.new/base/ccpu386/c_main.c):260–281/4048/4397/4620/4799；[mvdm_softpc_ccpu_wait.c](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/mvdm_softpc_ccpu_wait.c)；[ntthread.c](../../../src/mvdm-host/softpc.new/base/ccpu386/ntthread.c):131。
 
 正常消费顺序 RESET→SIGIO→timer→SAD→trap/debug→IF 允许的 HW；HLT 不领取 RESET/HW，只观察它们以离开 halt，再由正常路径处理。take 在回调前清 bit，回调重新 raise 的同 bit 必须保留。IF=0 不领取 HW。事件检查后、wait 前的 SetEvent 不会丢，因为 auto-reset event 保留信号直到 wait；但这不证明所有 quick-mode 交错安全。
 

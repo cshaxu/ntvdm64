@@ -1,7 +1,9 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "compat/include/wow32_provider_private.h"
+#include "wowgdip.h"
+HFONT WINAPI GetHFONT(HDC);
+#pragma comment(linker,"/alternatename:_GetHFONT@4=_GetHFONT")
 
 typedef struct _OUTLINE_RESULT {
     GLYPHMETRICS metrics;

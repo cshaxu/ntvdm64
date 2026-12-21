@@ -4,6 +4,7 @@
 #include <string.h>
 #include <wchar.h>
 #include "compat/include/guest_fs.h"
+DWORD compat_fs_GetCurrentDirectoryOem(DWORD,PSTR);
 #define main niddb_reference_main
 #include "../../mvdm-host/softpc.new/base/bios/niddb_object_contract_fixture.c"
 #undef main
@@ -32,14 +33,14 @@ static void select_drive_slot(uint32_t id)
 static int write_current(const char *value)
 {
     DWORD count;BOOL ok;
-    HANDLE file=compat_fs_CreateFileW(L"relative.txt",GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_ALWAYS,0,NULL);
+    HANDLE file=guest_open_w(L"relative.txt",GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_ALWAYS,0,NULL);
     if(file==INVALID_HANDLE_VALUE)return 0;
     ok=WriteFile(file,value,1,&count,NULL) && count==1;CloseHandle(file);return ok;
 }
 static int read_alias(char expected)
 {
     DWORD count;char value=0;BOOL ok;
-    HANDLE file=compat_fs_CreateFileW(L"Z:\\relative.txt",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
+    HANDLE file=guest_open_w(L"Z:\\relative.txt",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
     if(file==INVALID_HANDLE_VALUE)return 0;
     ok=ReadFile(file,&value,1,&count,NULL) && count==1 && value==expected;
     CloseHandle(file);return ok;

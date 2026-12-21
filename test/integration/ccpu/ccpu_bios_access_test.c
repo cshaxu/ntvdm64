@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <windows.h>
-#include "non-mvdm/public/sdk/inc/nt_vdd.h"
+#include "nt_vdd.h"
 #include "ntvdm-exe/session/session.h"
 #include "compat/include/physical_mapping_host.h"
 #include "insignia.h"

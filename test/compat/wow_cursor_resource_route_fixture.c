@@ -1,6 +1,8 @@
 #include <windows.h>
 #include <stdio.h>
-#include "wow_private_user_compat.h"
+#include "wow-picture.inc"
+#define wow_private_user_load_create_cursor_icon(h,m,v,n,s,d,k,f) \
+    picture((HINSTANCE)(h),(LPSTR)(m),v,(PCSTR)(n),s,d,(LPSTR)(k),f)
 
 typedef struct {
     unsigned calls;

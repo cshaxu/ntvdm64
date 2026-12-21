@@ -1,6 +1,3 @@
-#ifndef COMPAT_WOW_NATIVE_ENVIRONMENT_H
-#define COMPAT_WOW_NATIVE_ENVIRONMENT_H
+#pragma once
 #include <windows.h>
-BOOL WINAPI wow_edit_native_ensure_gui_thread(void);
-void ShowStartGlass(DWORD timeout);
-#endif
+void ShowStartGlass(DWORD);

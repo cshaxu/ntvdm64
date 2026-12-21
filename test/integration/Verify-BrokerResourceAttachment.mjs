@@ -9,14 +9,14 @@ if (!build.startsWith(path.resolve('build') + path.sep) || fs.existsSync(build))
     throw Error('Require a fresh build-owned report directory');
 fs.mkdirSync(build, {recursive: true});
 const serverMap=fs.readFileSync(path.join(binaries,'resource-server.map'),'utf8');
-for (const [symbol,unit] of [['_BaseSrvIsFirstVDM','opennt-base-server:srvvdm.obj'],['_OpenNtBaseDispatchOperation','opennt-base-bindings:dispatch.obj']])
+for (const [symbol,unit] of [['_BaseSrvIsFirstVDM','opennt-base-server:server_vdm.obj'],['_OpenNtBaseDispatchOperation','opennt-base-bindings:dispatch.obj']])
     if (!serverMap.split(/\r?\n/).some(line=>line.includes(symbol)&&line.includes(unit)))
         throw Error(`Original service dispatch provider missing: ${symbol}`);
-for (const [symbol,unit] of [['_broker_rpc_peer_process','rpc_security'],['_broker_vdm_receipt_accept','vdm_receipt']])
+for (const [symbol,unit] of [['_broker_rpc_peer_process','rpc_security'],['_broker_vdm_receipt_accept','server_resources']])
     if (!serverMap.split(/\r?\n/).some(line=>line.includes(symbol)&&line.includes(`broker-transport:${unit}.obj`)))
         throw Error(`Formal transport provider missing: ${symbol}`);
-for (const symbol of ['_OpenNtBaseRegisterProcess','_OpenNtBaseRemoveProcess','_CsrLockProcessByClientId@8'])
-    if (!serverMap.split(/\r?\n/).some(line=>line.includes(symbol)&&line.includes('opennt-base-bindings:registry.obj')))
+for (const symbol of ['_OpenNtBaseRegisterProcess','_OpenNtBaseRemoveProcess','_OpenNtBaseRetainRegisteredProcess'])
+    if (!serverMap.split(/\r?\n/).some(line=>line.includes(symbol)&&line.includes('broker-transport:server_resources.obj')))
         throw Error(`Formal registered-process provider missing: ${symbol}`);
 for (const name of ['resource-server.exe', 'resource-client.exe']) {
     const image = fs.readFileSync(path.join(binaries, name));

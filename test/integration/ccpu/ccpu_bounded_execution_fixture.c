@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <windows.h>
+#undef CreateThread
 
 #include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
 #include "compat/include/mvdm_softpc_effective_address.h"

@@ -1,26 +1,19 @@
-#ifndef COMPAT_CONSOLE_ENDPOINT_H
-#define COMPAT_CONSOLE_ENDPOINT_H
-
-#include "console_transport.h"
+#pragma once
+#include "console_services.h"
+#include "console_graphics.h"
 #include "input_readiness.h"
-
-/* A single ordered request stream and lock, shared with the product owner. */
 typedef struct compat_console_endpoint {
     ntcon_worker_client channel;
-    CRITICAL_SECTION lock;
-    console_io_request request;
-    HANDLE input_identity, output_identity;
-    BYTE request_tile[CONSOLE_IO_TILE_BYTES];
-    CRITICAL_SECTION palette_lock;
-    PALETTEENTRY text_palette[16];
-    BOOL text_palette_valid;
-    struct worker_base_publication *publisher;
-    struct ntvdm_console_graphics *graphics;
+    CRITICAL_SECTION lock,palette_lock;
+    HANDLE input_identity,output_identity;
+    ntvdm_console_graphics *graphics;
+    worker_base_publication *publisher;
     compat_input_readiness *input_readiness;
     struct compat_console_activation *activation;
+    PALETTEENTRY palette[16]; BOOL has_palette;
 } compat_console_endpoint;
+DWORD compat_console_send_video_copy(void *,const void *,SIZE_T);
+DWORD compat_console_window_modal(compat_console_endpoint *,BOOL,DWORD);
 
-DWORD compat_console_window_modal(compat_console_endpoint *, BOOL acquire, DWORD count);
-DWORD compat_console_send_video_copy(void *endpoint, const void *copy, SIZE_T bytes);
-
-#endif
+DWORD endpoint_call(compat_console_endpoint *,console_io_request *,console_io_state *,void *,DWORD);
+DWORD ntvdm_console_handle_kind(HANDLE);

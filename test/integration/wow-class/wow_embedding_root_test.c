@@ -16,6 +16,13 @@ DWORD compat_product_path_a(LPCWSTR relative, LPSTR path, DWORD capacity)
     return ERROR_SUCCESS;
 }
 
+DWORD compat_product_path_w(LPCWSTR relative, LPWSTR path, DWORD capacity)
+{
+    char file[MAX_PATH];
+    DWORD rc=compat_product_path_a(relative,file,MAX_PATH);
+    if(rc)return rc;
+    return MultiByteToWideChar(CP_ACP,0,file,-1,path,capacity)?0:GetLastError();
+}
 #include "embedding_provider_path.h"
 #include "../../../src/compat/wow_registry_binding.c"
 #include <setjmp.h>
@@ -58,12 +65,12 @@ int main(void){
   wow_registry_next_token=0; /* bounded publication-exhaustion fault */
   opened=(HKEY)(ULONG_PTR)123;
   check(wow_registry_open_key(HKEY_CLASSES_ROOT,"",&opened)==ERROR_NOT_ENOUGH_MEMORY,"failed token publication");
-  check(opened==NULL&&shadow_keys==NULL,"failed publication closes raw key");
+  check(opened==NULL&&openKeys==NULL,"failed publication closes raw key");
   wow_registry_next_token=saved_token;
  }
  UpdateClassesRootSubKey("FromEmbedding",profile);
  check(profile[17]==0&&profile[24]==0,"original parser delimiter mutation retained");
- check(shadow_keys==NULL,"original parser closes both handles");
+ check(openKeys==NULL,"original parser closes both handles");
  memset(out,0xcc,sizeof(out));size=sizeof(out);status=wow_registry_query_value(HKEY_CLASSES_ROOT,"FromEmbedding",out,&size);
  check(status==ERROR_SUCCESS&&size==6&&!memcmp(out,"Class",6),"original class stored with terminator");
  memset(out,0xcc,sizeof(out));size=sizeof(out);status=wow_registry_query_value(HKEY_CLASSES_ROOT,"FromEmbedding\\protocol\\StdFileEditing\\server",out,&size);

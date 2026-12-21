@@ -1,71 +1,21 @@
-#ifndef ADAPTER_MVDM_HOST_OUT_WIN32_THREAD_START_COMPAT_H
-#define ADAPTER_MVDM_HOST_OUT_WIN32_THREAD_START_COMPAT_H
-
-#include <windows.h>
-
-/* DIVERGENCE(ADAPTER-WIN32-019): Original SoftPC nt_timer.c declares the
- * HeartBeatThread entry with the historical cdecl form.  That is ABI-safe on
- * x64 but incompatible with modern x86 CreateThread's WINAPI callback form.
- * Preserve the original call expression and callback signature by selecting
- * this translation-unit-local source-shaped bridge; its only work is the
- * cdecl-to-WINAPI call boundary. */
-typedef DWORD (__cdecl *OPENNT_CDECL_THREAD_START_ROUTINE)(LPVOID parameter);
-typedef VOID (__cdecl *OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE)(LPVOID parameter);
-
-HANDLE opennt_create_cdecl_thread_named(
-    LPSECURITY_ATTRIBUTES attributes,
-    SIZE_T stack_bytes,
-    OPENNT_CDECL_THREAD_START_ROUTINE start_routine,
-    LPVOID parameter,
-    DWORD flags,
-    LPDWORD thread_id,
-    const char *source_name);
-
-/* Select this bridge only for an actual WINAPI callback. The public
- * host_CreateThread API accepts WINAPI, but its internal ThreadStartupRoutine
- * is cdecl and must use the cdecl bridge before calling that public callback. */
-HANDLE opennt_create_winapi_thread_named(
-    LPSECURITY_ATTRIBUTES attributes,
-    SIZE_T stack_bytes,
-    LPTHREAD_START_ROUTINE start_routine,
-    LPVOID parameter,
-    DWORD flags,
-    LPDWORD thread_id,
-    const char *source_name);
-
-HANDLE opennt_create_void_cdecl_parameter_thread(
-    LPSECURITY_ATTRIBUTES attributes,
-    SIZE_T stack_bytes,
-    OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE start_routine,
-    LPVOID parameter,
-    DWORD flags,
-    LPDWORD thread_id);
-HANDLE opennt_create_void_cdecl_parameter_thread_named(
-    LPSECURITY_ATTRIBUTES attributes,
-    SIZE_T stack_bytes,
-    OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE start_routine,
-    LPVOID parameter,
-    DWORD flags,
-    LPDWORD thread_id,
-    const char *source_name);
-
-/* Original worker bodies can call ExitThread rather than return to the
- * session-aware thunk.  Preserve that Win32 termination contract, but release
- * the host-local binding immediately before the real exit. */
-VOID WINAPI opennt_exit_thread(DWORD exit_code);
-
-#if defined(OPENNT_HOST_CREATE_THREAD_ABI)
-#define CreateThread(attributes, stack_bytes, start_routine, parameter, flags, thread_id) \
-    opennt_create_winapi_thread_named((attributes), (stack_bytes), \
-        (LPTHREAD_START_ROUTINE)(start_routine), (parameter), (flags), (thread_id), \
-        #start_routine)
-#else
-#define CreateThread(attributes, stack_bytes, start_routine, parameter, flags, thread_id) \
-    opennt_create_cdecl_thread_named((attributes), (stack_bytes), \
-        (OPENNT_CDECL_THREAD_START_ROUTINE)(start_routine), (parameter), (flags), (thread_id), \
-        #start_routine)
-#endif
-
-#define ExitThread(exit_code) opennt_exit_thread((exit_code))
-
+#pragma once
+#include "thread_lifecycle.h"
+typedef void (__cdecl *OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE)(void *);
+typedef DWORD (__cdecl *guest_entry)(PVOID);
+HANDLE opennt_create_void_cdecl_parameter_thread_named(LPSECURITY_ATTRIBUTES,SIZE_T,OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE,void *,DWORD,PDWORD,const char *);
+HANDLE opennt_create_cdecl_thread_named(LPSECURITY_ATTRIBUTES,SIZE_T,guest_entry,void *,DWORD,PDWORD,const char *);
+HANDLE opennt_create_winapi_thread_named(LPSECURITY_ATTRIBUTES,SIZE_T,LPTHREAD_START_ROUTINE,void *,DWORD,PDWORD,const char *);
+#define opennt_create_void_cdecl_parameter_thread(sa,n,fn,a,flags,id) opennt_create_void_cdecl_parameter_thread_named(sa,n,fn,a,flags,id,#fn)
+#if defined(VDMREDIR_DLL) && !defined(__cplusplus)
+/* The only cast thread in VDMREDIR is a VOID cdecl entry. */
+static inline DWORD __cdecl redir_dlc_start(void *context)
+{
+    extern void __cdecl VrDlcWorkerThread(void *);
+    VrDlcWorkerThread(context);
+    return 0;
+}
+#define CreateThread(sa,n,fn,arg,flags,id) opennt_create_cdecl_thread_named(sa,n,\
+    _Generic((fn),LPTHREAD_START_ROUTINE:redir_dlc_start,default:(fn)),arg,flags,id,#fn)
+#elif defined(CCPU) && !defined(__cplusplus)
+#define CreateThread(sa,n,fn,arg,flags,id) _Generic((fn),LPTHREAD_START_ROUTINE:opennt_create_winapi_thread_named,default:opennt_create_cdecl_thread_named)(sa,n,fn,arg,flags,id,#fn)
 #endif

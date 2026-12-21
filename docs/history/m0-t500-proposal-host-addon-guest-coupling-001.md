@@ -30,10 +30,10 @@ runtime coverage nor permission to remove a working interface.
    the original file, symbol and behavior or the gap in available evidence.
 2. **COMMAND and VM services.** Start with MVDM-HOST-DIV-871 in
    [nt_bop.c](../../src/mvdm-host/softpc.new/host/src/nt_bop.c) and the
-   [service selector](../../src/compat/mvdm_vm_command_entry.c). Evaluate
+   [service selector](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/mvdm_vm_command_entry.c). Evaluate
    restoring original dispatch for services 08h and 0Ah. Trace the original
-   BOP B1 handler separately from the [binding](../../src/compat/mvdm_vm_binding.c)
-   and [private operations](../../src/compat/mvdm_vm_bridge.c) selected by
+   BOP B1 handler separately from the [binding](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/mvdm_vm_binding.c)
+   and [private operations](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/mvdm_vm_bridge.c) selected by
    0x4e544d56. Map each operation to MLTITASK.386 or INSIGNIA.386 callers,
    including directory instancing, notifications, input, waits and completion.
    Identify which side must own each resource and its cleanup.
@@ -47,7 +47,7 @@ runtime coverage nor permission to remove a working interface.
    value 2 and the shipped SP3 REDIR.EXE. Preserve the
    [callback evidence](../etc/evidence/t485-s1/s23-redirector-header-review.md).
    Verify the actual guest hash and registration before testing alternatives.
-   Use original NIDDB dispatch and [environment projection](../../src/compat/guest_environment.c)
+   Use original NIDDB dispatch and [environment projection](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/guest_environment.c)
    as controls against false positives. Apply the same review to new findings.
 
 ## Decisions and acceptance

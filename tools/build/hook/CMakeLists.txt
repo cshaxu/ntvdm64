@@ -39,7 +39,7 @@ set(sources
   src/lib-win32/rpc/local_binding.c
   src/common/rpc/management.c src/common/base_srv/scope.c)
 set(outer_includes "${rpc}" "${NTVDM_REPO}/src"
-  "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc")
+  "${NTVDM_REPO}/src/compat/private")
 include(../SourceManifest.cmake)
 set(objects)
 set(manifest "{\"architecture\":\"AMD64\",\"scope\":\"Hook DLL only; no worker\",\"sources\":[")

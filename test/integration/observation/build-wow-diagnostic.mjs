@@ -19,9 +19,9 @@ const flavors = {
         manifest: { target: 'SHLPROBE', fault: 'actual CallBack16 resolver Preparation/Returned' }
     },
     'common-return': {
-        copies: ['wow_user_task_lifecycle.c', 'wow_user_thunk_scope.c', ...mapAndLibrary],
-        inputs: ['src/compat/wow_user_task_lifecycle.c', 'src/compat/wow_user_thunk_scope.c'],
-        manifest: { source: 'Two project-owned exact copies with failure-only observation', guestChanged: false }
+        copies: ['wuwind.c', 'wow_user_thunk_scope.c', ...mapAndLibrary],
+        inputs: [wow + 'wuwind.c', 'src/compat/wow_user_thunk_scope.c'],
+        manifest: { source: 'XP window and thunk scope copies with failure-only observation', guestChanged: false }
     },
     'attach-failure': { ...attach, manifest: { ...attach.manifest, failureMode: 'AttachFailure' } },
     'missing-init': { ...attach, copies: [...attach.copies, 'diagnostic.def'], manifest: { ...attach.manifest, failureMode: 'MissingInit' } },

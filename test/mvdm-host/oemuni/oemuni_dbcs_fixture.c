@@ -166,10 +166,10 @@ static int mapped_search_case(void)
     if(compat_guest_drives_open(ini,&context))goto done;
     compat_guest_fs_bind(context);
     if(!compat_fs_CreateDirectoryW(L"C:\\\x8868",NULL))goto done;
-    file=compat_fs_CreateFileW(full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+    file=guest_open_w(full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
     if(file==INVALID_HANDLE_VALUE)goto done;
     CloseHandle(file);file=INVALID_HANDLE_VALUE;
-    if(compat_guest_drives_set_directory(context,L"C:\\\x8868"))goto done;
+    if(!compat_fs_SetCurrentDirectoryW(L"C:\\\x8868"))goto done;
     mapped_search=1;
     n=(DWORD)WideCharToMultiByte(932,0,full_path,-1,expected,64,NULL,NULL);
     if(n!=12)goto done;

@@ -10,12 +10,6 @@ OPENNT_BASE_SERVICE *OpenNtBaseServiceStart(void)
     OPENNT_BASE_SERVICE *service=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*service));
     FILETIME now;
     if (!service) return NULL;
-    /* XP's existing desktop resolver is a host DLL API, not a new policy. */
-    BaseSrvUserResolveDesktopForWow=(NTSTATUS (NTAPI *)(PUNICODE_STRING))
-        GetProcAddress(GetModuleHandleW(L"user32.dll"),"ResolveDesktopForWOW");
-    if(!BaseSrvUserResolveDesktopForWow) {
-        HeapFree(GetProcessHeap(),0,service);SetLastError(ERROR_PROC_NOT_FOUND);return NULL;
-    }
     service->compare_handles=win32_handle_compare_provider();
     if(!service->compare_handles) {
         SetLastError(ERROR_CALL_NOT_IMPLEMENTED);HeapFree(GetProcessHeap(),0,service);return NULL;

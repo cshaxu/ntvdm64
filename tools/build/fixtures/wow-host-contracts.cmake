@@ -1,8 +1,8 @@
 # Retained public-host and actual font-provider contracts, x86 only.
 # Keep the runtime independently linkable and test binding with the Compat owner.
-fixture_objects(wow_runtime src/compat/wow_user_runtime.c)
+fixture_objects(wow_runtime src/compat/private/user_session.c src/compat/private/host_context.c)
 fixture(wow-session-binding CL test/compat/wow_user_session_binding_fixture.c
-  @wow_runtime src/compat/wow_user_session_binding.c src/compat/host_context.c)
+  @wow_runtime)
 fixture(wow-runtime-independent CL
   test/compat/wow_user_runtime_fixture.c @wow_runtime)
 foreach(name IN ITEMS wow_runtime wow-session-binding wow-runtime-independent)
@@ -16,8 +16,21 @@ set_property(TARGET wow-start-glass-forwarding_objects PROPERTY COMPILE_OPTIONS 
 if(NOT NTVDM_ARCH STREQUAL "x86")
   return()
 endif()
-fixture(wow-font-glyph CL test/integration/wow-host/wow_glyph_outline_rotation_fixture.c src/compat/wow_fonts.c)
-fixture(wow-start-glass CL test/integration/fixtures/wow_start_glass_desktop.c src/compat/wow_start_glass.c)
+# Resolve exactly the same native x86 exports selected by WOW32.
+find_program(wow_fixture_lib lib.exe REQUIRED)
+set(font_imports)
+foreach(def IN ITEMS private/wow-gdi32 wow32/gdiprivate)
+  get_filename_component(base "${def}" NAME)
+  set(input "${NTVDM_REPO}/src/compat/${def}.def")
+  set(output "${CMAKE_BINARY_DIR}/${base}.lib")
+  add_custom_command(OUTPUT "${output}"
+    COMMAND "${wow_fixture_lib}" /nologo /machine:x86 "/def:${input}" "/out:${output}"
+    DEPENDS "${input}" VERBATIM)
+  list(APPEND font_imports "${output}")
+endforeach()
+add_custom_target(wow-font-imports DEPENDS ${font_imports})
+fixture(wow-font-glyph CL test/integration/wow-host/wow_glyph_outline_rotation_fixture.c)
+fixture(wow-start-glass CL test/integration/fixtures/wow_start_glass_desktop.c src/compat/private/wow_start_glass.c)
 set_property(TARGET wow-start-glass_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX)
 set_property(TARGET wow-start-glass_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 foreach(kind IN ITEMS etm etm-native tracking tracking-search)
@@ -33,7 +46,8 @@ target_compile_definitions(wow-font-tracking-search_objects PRIVATE WOW_FONT_NAT
 foreach(kind IN ITEMS glyph etm etm-native tracking tracking-search)
   set_property(TARGET wow-font-${kind}_objects PROPERTY COMPILE_OPTIONS
     /nologo /TC /W4 /Gz /external:anglebrackets /external:W0)
-  set_property(TARGET wow-font-${kind}_objects PROPERTY FIXTURE_LIBRARIES gdi32.lib user32.lib kernel32.lib advapi32.lib)
+  add_dependencies(wow-font-${kind}_objects wow-font-imports)
+  set_property(TARGET wow-font-${kind}_objects PROPERTY FIXTURE_LIBRARIES ${font_imports} gdi32.lib user32.lib kernel32.lib advapi32.lib)
 endforeach()
 target_compile_options(wow-font-glyph_objects PRIVATE /WX)
 add_custom_target(wow-font-contracts DEPENDS wow-font-glyph wow-font-etm wow-font-etm-native wow-font-tracking wow-font-tracking-search)

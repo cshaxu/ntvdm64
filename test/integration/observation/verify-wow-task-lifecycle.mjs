@@ -1,3 +1,5 @@
+import { taskImage, verifyTaskWitnesses } from './verify-wow-task-host.mjs';
+import { verifyMenuWitnesses } from './verify-wow-menus.mjs';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
@@ -42,13 +44,18 @@ const kinds = [
     [initRollback, 'init-rollback'], [selectedCase === 'task-lifecycle', 'task']
 ];
 const kind = kinds.find(([active]) => active)?.[1] ?? selectedCase;
+const page = ['class-query', 'class-lifetime', 'class-client', 'window-procedure', 'native-dispatch-gate', 'thunk-scope',
+    'window-borrow', 'graph-snapshot', 'standard-class', 'class-procedure', 'native-creation',
+    'creation-unwind', 'window-reclaim', 'original-modal', 'initial-publication', 'dialog-lifecycle',
+    'terminal-schedule', 'callback-graph', 'hook-graph'].includes(kind);
+const menu = ['menu-resource', 'menu-cleanup', 'process-retirement', 'retirement-lock'].includes(kind);
 const target = selectedCase === 'task-close-result' ? 'wow-task-close-result' : 'wow-lifecycle-' + kind;
 const outputRoot = options.BuildRoot ?? path.join(repo, 'build/wow-lifecycle-' + randomUUID());
 const out = freshEvidence('BuildRoot', ['--build-root', outputRoot]);
 const file = name => path.join(out, name);
 const built = await buildFixture(['x86', target], { stdout: file('build.log') });
 assert.equal(built.exit, 0, 'Native lifecycle build failed: ' + file('build.log'));
-const cache = path.join(repo, 'build/.ninja/msvc-x86-release/wow32');
+const cache = path.join(repo, 'build/.ninja/msvc-x86-release',selectedCase === 'task-close-result' ? 'wow32' : 'wow-lifecycle');
 
 async function runFixture(binary, args, evidence, timeout) {
     const executable = file(binary);
@@ -82,7 +89,7 @@ if (selectedCase === 'task-close-result') {
     }
 } else {
     const result = await runFixture('fixture.exe', [], {
-        input: 'lifecycle-' + kind + '.exe', stdout: 'stdout.txt', stderr: 'stderr.txt', process: 'fixture-process.json',
+        input: page ? 'lifecycle-window-borrow.exe' : menu ? 'lifecycle-' + kind + '.exe' : taskImage(kind), stdout: 'stdout.txt', stderr: 'stderr.txt', process: 'fixture-process.json',
         exit: 'fixture-exit.txt', hash: true
     }, 60000);
     const output = [...result.stdout.split(/\r?\n/), ...result.stderr.split(/\r?\n/)];
@@ -96,323 +103,16 @@ if (selectedCase === 'task-close-result') {
 }
 
 function verifyWitnesses(has) {
-    const requireMarker = (pattern, message) => assert(has(pattern), message);
-    if (initialPublicationOnly) {
-        if (!has(/^WOW_INITIAL_TASK_PUBLICATION_CCPU errors=0 desktop=1 task_base=1$/i) ||
-            !has(/^WOW_INITIAL_TASK_PUBLICATION_SCOPE real_ccpu=1 registered_owner=1 normal_cleanup=1$/i) ||
-            !has(/^WOW_PAGE_DOMAIN_LIFECYCLE_OK$/i)) {
-            throw new Error('Initial registered InitTask publication did not leave a complete CCPU view');
-        }
-        return;
-    }
-    if (terminalSchedule) {
-        requireMarker(/^WOW_TERMINAL_SCHEDULE errors=0 first_phase=1 held=2 unheld=0 retired=1 resource_thread=1$/i,
-            'Published window retirement lock witness failed');
-        requireMarker(/^WOW_TERMINAL_GRAPH_BEFORE_RETIRE errors=0 root_live=1 no_mutation=1$/i,
-            'Graph refresh overlapped terminal mutation');
-        requireMarker(/^WOW_GRAPH_OWNER_RESTORE errors=0 success=2 failure=2 held=2 unheld=2$/i,
-            'Graph owner restoration witness failed');
-    }
-    if (callbackGraphOverlap) {
-        requireMarker(/^WOW_CALLBACK_GRAPH_OVERLAP errors=0 graph_succeeded=1 serialized=1 restored=1$/i,
-            'Callback graph overlap witness failed');
-        requireMarker(/^WOW_GRAPH_OWNER_EXCEPTION errors=0 caught=2 held=1 unheld=1$/i,
-            'Graph owner exception restoration failed');
-    }
-    if (hookGraphOverlap) {
-        requireMarker(/^WOW_HOOK_GRAPH_OVERLAP errors=0 actual_hook=1 serialized=1 restored=1$/i,
-            'Hook graph overlap witness failed');
-    }
-    if (originalModalOnly) {
-        requireMarker(/^WOW_TERMINAL_METADATA_ONLY errors=0 task_cleanup_closed=1 retired=1$/i,
-            'Property-only terminal cleanup incorrectly required guest execution');
-        requireMarker(/^WOW_TERMINAL_RETIRED_NOOP errors=0 accepted=1 cleanup_scope_closed=1$/i,
-            'Completed window retirement required task reentry or changed the caller error');
-        requireMarker(/^WOW_CLIENT_CONTEXT_BINDING_CCPU errors=0 production_op=1 controlled_views=2 scheduling=separate$/i,
-            'Original execution initialization or production thread-client projection operation failed');
-        // Dedicated scope, not a substitute pass for the independent whole CCPU
-        // window/class/menu matrices. The actual registered lifetime gets its own
-        // process so its legitimate process cleanup cannot perturb their baselines.
-        if (realDialogLifecycleOnly) {
-            if (!has(/^WOW_REAL_DIALOG_SCOPE errors=0 callback_reject=1 dispatch_exception=1 exact_production_finally=1 cache_restored=1 entry_restored=1 owner_restored=1$/i) ||
-                !has(/^WOW_REAL_DIALOG_ROLLBACK errors=0 cases=4 physical_free=1 publications=2 vetoes=2 no_app_callback=1$/i) ||
-                !has(/^WOW_REAL_DIALOG_RESOURCE_OWNER errors=0 normal_consume=1 exit_invoke=1 conflict_rejected=1 reentrant_once=1$/i) ||
-                !has(/^WOW_NATIVE_DIALOG_RESOURCE_OWNER errors=0 no_original_fnid=1 resource_once=1$/i) ||
-                !has(/^WOW_REAL_DIALOG_LIFECYCLE errors=0 init=3 terminal=2 nested=1 exception_local=1 callback_cache=1 dialog_retired=1 dying_callback_denied=1$/i) ||
-                !has(/^WOW_PAGE_DOMAIN_LIFECYCLE_OK$/i)) {
-                throw new Error('Real registered-owner dialog lifecycle/physical rollback contract failed');
-            }
-            return;
-        }
-        if (!has(/^WOW_REAL_MODAL_NESTED_HOOK errors=0 outer=49 inner=52 owner=1$/i) ||
-            !has(/^WOW_REAL_MODAL_VETO errors=0 failed=-1 callback=0 owner=1 retired=1$/i) ||
-            !has(/^WOW_ORIGINAL_MODAL_CARRIERS errors=0 full=1 zero16=1 signed16=1 original_end=1$/i) ||
-            !has(/^WOW_ORIGINAL_MODAL_CCPU errors=0 modes=1 aw=2 returned=49 dialog_retired=1$/i) ||
-            !has(/^WOW_ORIGINAL_MODAL_SCOPE real_ccpu=1 registered_owner=1 normal_cleanup=1$/i) ||
-            !has(/^WOW_PAGE_DOMAIN_LIFECYCLE_OK$/i)) {
-            throw new Error('Dedicated original modal manager/registered-owner lifecycle contract failed');
-        }
-        return;
-    }
-    if (selectedCase === 'class-client') {
-        requireMarker(/^WOW_CLASS_CLIENT errors=0 version_calls=[0-9]+ version_domains=5 server_owner=1 guest_selector=FFFF$/i,
-            'Class-client assertions completed without the actual captured marker');
-    }
-    if (selectedCase === 'class-lifetime') {
-        requireMarker(/^WOW_WINDOW_CLASS_SHARED_LIFETIME errors=0 callbacks=1 native_failure_retains_node=32$/i,
-            'Window/class retained storage, replacement or rollback was not verified');
-    }
-    if (initRollback) {
-        requireMarker(/^WOW_INIT_ROLLBACK errors=0 failed_allocations=2 name_releases=2$/i,
-            'Original InitTask rollback/name release/error preservation was not verified');
-        requireMarker(/^WOW_IDLE_OBSERVER_LIFECYCLE errors=0 install_failures=3 live=0$/i,
-            'Observer installation failure, rollback or retirement leaked hooks');
-    }
-    if (selectedCase === 'graph-snapshot' &&
-        (!has(/^WOW_EXTERNAL_OBSERVATION_CCPU errors=0 separate_process=1 local_updates=32$/i) ||
-         !has(/^WOW_EXTERNAL_CAPTURE_CCPU errors=0 dead_native=1 committed_observation=1$/i) ||
-         !has(/^WOW_POST_NATIVE_FAILURE_CCPU errors=0 consumed_once=1 worker_exit=c0000420$/i))) {
-        throw new Error('External churn or post-native consumed-message failure boundary was not verified');
-    }
-    if (['window-borrow', 'window-reclaim', 'graph-snapshot', 'menu-resource'].includes(selectedCase)) {
-        requireMarker(/^WOW_REMOVED_MESSAGE_CCPU consumed_once=1 restored=1 no_replay=1$/i,
-            'Native removed-message result was lost or replayed');
-        requireMarker(/^WOW_RESOURCE_EXECUTION_SCOPE ready=1 restored=1 no_scheduler=1$/i,
-            'Native resource-only execution scope was not preserved independently of InitTask');
-    }
-    if (selectedCase === 'graph-snapshot') {
-        requireMarker(/^WOW_NATIVE_SLOT_REUSE_CCPU errors=0 attempts=[1-9][0-9]* old=[0-9a-f]{8} new=[0-9a-f]{8} old_backing=[0-9a-f]{8} new_backing=[0-9a-f]{8}$/i,
-            'Real native handle-slot reuse and retained-generation isolation were not verified');
-    }
-    if (selectedCase === 'graph-snapshot') {
-        for (const marker of ['WOW_NATIVE_ENTRY_FAILURE_CCPU', 'WOW_CALLBACK_OWNER_FAILURE_CCPU', 'WOW_CALLBACK_BORROW_FAILURE_CCPU',
-                'WOW_WINDOW_CACHE_FAILURE_CCPU', 'WOW_DIALOG_CACHE_FAILURE_CCPU']) {
-            if (!has(new RegExp(String.raw`^${marker} errors=0 consumed_once=1 worker_exit=c0000420$`, 'i'))) {
-                throw new Error(`Missing production callback restoration rejection: ${marker}`);
-            }
-        }
-    }
-    if (['window-borrow', 'window-reclaim', 'graph-snapshot', 'menu-resource'].includes(selectedCase)) {
-        requireMarker(/^WOW_MANAGED_SLOT_REUSE_CCPU errors=0 creation=1 null_class=1 retained=1 released=1$/i,
-            'Managed creation or null-class slot reuse failed retained-reader isolation/cleanup');
-    }
-    if (selectedCase === 'native-creation') {
-        requireMarker(/^WOW_NATIVE_CREATION_BINDING errors=0 .* table_empty=1$/i,
-            'Native creation failed explicit/implicit enrollment or final ownership cleanup');
-    }
-    if (selectedCase === 'native-creation' && !creationUnwind) {
-        requireMarker(/^native_dialog_creation_failures=0$/i,
-            'Native dialog creation did not verify the guarded ANSI descriptor and focus reset');
-    }
-    if (creationUnwind) {
-        requireMarker(/^WOW_CREATION_UNWIND errors=0 tls=1 hooks=0 scope_release=1 restored=1 retry=1$/i,
-            'Creation exception did not prove scope, hook, reference and execution restoration');
-    }
-    if (['window-borrow', 'window-reclaim', 'graph-snapshot', 'menu-resource'].includes(selectedCase)) {
-        requireMarker(/^WOW_GRAPH_NATIVE_MUTATION_CCPU errors=0 child_id=1 reparent=1 deferred_geometry=1$/i,
-            'Native mutation return did not synchronize child ID, parent or deferred geometry');
-    }
-    if (['window-borrow', 'window-reclaim', 'graph-snapshot', 'menu-resource'].includes(selectedCase)) {
-        requireMarker(/^WOW_CLIENT_CONTEXT_CCPU versions=2 suspended=1 retired=1 alias=1 rejected=2 shared=unchanged errors=0$/i,
-            'Thread-client CCPU view, retained snapshot, atomic rejection or shared-field preservation failed');
-        requireMarker(/^WOW_CONTROL_NATIVE_RETURN_CCPU errors=0 paint=1 scroll=1 caret=1 lock=1$/i,
-            'Recovered-control native paint/scroll/caret return ownership failed');
-        requireMarker(/^WOW_MESSAGE_OPERANDS_CCPU errors=0 typed=1 numeric=1 menu=1 position=1 nested=1$/i,
-            'Typed message window operands or numeric/menu/structure exclusions failed');
-        requireMarker(/^WOW_RETURNED_WINDOWS_CCPU errors=0 parent=1 owner=1 numeric=1 previous=1 capture=1 dead=1$/i,
-            'Returned window identities, parent/owner distinction or capture publication failed');
-    }
-    if (selectedCase === 'graph-snapshot') {
-        for (const held of [0, 1]) {
-            if (!has(new RegExp(String.raw`^WOW_PROPERTY_DISCOVERY_CCPU errors=0 held=${held} atom=1 string=1 signed=1 stop=1 exception=1 removal=1 invalid=1$`, 'i'))) {
-                throw new Error(`Property callback publication or entry lock restoration failed (held=${held})`);
-            }
-            for (const dead of [0, 1]) {
-                if (!has(new RegExp(String.raw`^WOW_WINDOW_THREAD_QUERY_CCPU errors=0 held=${held} dead=${dead} full=1 unsigned16=1 signed16=1 native_output=1$`, 'i'))) {
-                    throw new Error(`Historical window identity query/output/lock contract failed (held=held dead=${dead})`);
-                }
-            }
-        }
-    }
-    if (['window-borrow', 'window-reclaim', 'graph-snapshot', 'menu-resource'].includes(selectedCase)) {
-        requireMarker(/^WOW_GRAPH_MUTATION_GROUP_CCPU errors=0 class=1 scroll=1 bars=1 iconic=1 popups=1 invalid=1$/i,
-            'Native mutation group failed numeric class, scrolling, frame or iconic publication');
-    }
-    if (selectedCase === 'window-reclaim') {
-        requireMarker(/^WOW_GENERATION_RELEASE orders=2 disposals=2 errors=0$/i, 'Retired storage ownership failed');
-    }
-    if (selectedCase === 'process-retirement') {
-        requireMarker(/^WOW_PROCESS_RETIREMENT errors=0 /i,
-            'Production session/provider retirement did not prove release and refusal/retry');
-    }
-    if (selectedCase === 'native-dispatch-gate' &&
-        (!has(/^WOW_NATIVE_DISPATCH_GATE errors=0 native=3 guest-entry=1$/i) ||
-         !has(/^WOW_RAW_DISPATCH errors=0 guest=2 native=3$/i) ||
-         !has(/^WOW_NATIVE_CALLPROC token=FFFF[0-9A-F]{4} calls=2 restored=1$/i))) {
-        throw new Error('Native dispatch fixture exited without its successful completion marker');
-    }
-    if (selectedCase === 'window-procedure') {
-        requireMarker(/^WOW_CLASS_CALLPROC restored=1 isolated=1 errors=0$/i,
-            'Class CallProc restoration or window snapshot isolation failed');
-        requireMarker(/^WOW_WINDOW_PROCEDURE errors=0 tagged_calls=7$/i,
-            'Window procedure fixture exited without its successful completion marker');
-        requireMarker(/^WOW_NATIVE_SUBCLASS errors=0 forwarded=2 preserved=1 missing_owner_rejected=1$/i,
-            'Actual native subclass forwarding/restoration or saved guest identity failed');
-    }
-    if (selectedCase === 'window-procedure') {
-        for (const encoding of [0, 1]) {
-            if (!has(new RegExp(String.raw`^WOW_TRANSFERRED_CALLPROC_LIVE unicode=${encoding} text_calls=4 errors=0$`, 'i')) ||
-                !has(new RegExp(String.raw`^WOW_TRANSFERRED_CALLPROC unicode=${encoding} source_retired=1 independent_destinations=2 text_calls=4 errors=0$`, 'i'))) {
-                throw new Error('Native CPD encoding, source retirement or independent destination lifetime was not proved');
-            }
-        }
-    }
-    if (selectedCase === 'standard-class') {
-        requireMarker(/^WOW_STANDARD_PRIVATE_CLEANUP errors=0$/i,
-            'Standard-named private class did not follow original cleanup restoration');
-    }
-    if (selectedCase === 'native-creation') {
-        requireMarker(/^WOW_CLASS_TOKEN_ORIGIN errors=0 guest_native_same_word=1 native_replaced=1 guest_restored=1$/i,
-            'A live native CPD word was not distinguished from the same explicitly guest-typed word');
-    }
-    if (selectedCase === 'standard-class') {
-        requireMarker(/^WOW_STANDARD_CLEANUP errors=0 restored=9 original_policy=1$/i,
-            'Original standard-class cleanup did not restore native procedure identities');
-        requireMarker(/^WOW_STANDARD_CLASS errors=0 resolved=9 original_table=1$/i,
-            'Standard class fixture exited without its successful completion marker');
-        requireMarker(/^WOW_STANDARD_STORAGE errors=0 classes=9 precedence=1 retirement=1$/i,
-            'Standard control metadata lost shared storage, lookup precedence or native lifetime');
-    }
-    if (selectedCase === 'class-query') {
-        requireMarker(/^WOW_CLASS_QUERY errors=0 queries=6 logical=1 native=1$/i,
-            'Original GetClassInfo client did not preserve logical and native query contracts');
-    }
-    if (selectedCase === 'class-procedure') {
-        requireMarker(/^WOW_CLASS_PROCEDURE errors=0 callbacks=[0-9]+$/i,
-            'Class-only mutation, existing-window isolation or nested future creation failed');
-        requireMarker(/^WOW_TYPED_PROCEDURE_CALLERS errors=0 actual_wu32=4 guest_ffff=1 setters=4 getters=4$/i,
-            'Actual original WU32 get/set callers did not preserve typed guest procedure identity');
-    }
-    if (selectedCase === 'class-query') {
-        requireMarker(/^WOW_CLASS_COMMIT errors=0 original_task=1$/i,
-            'Class projection did not commit the completed original registration or roll back failure');
-    }
-    if (selectedCase === 'menu-resource' &&
-        (!has(/^WOW_ORIGINAL_MENU_RESOURCE errors=0 resource_cases=8 parser_cases=8 invalid_repeats=64$/i) ||
-         !has(/^WOW_OWNER_DRAW_RESOURCE errors=0$/i) ||
-         !has(/^WOW_ORIGINAL_MENU_THUNKS errors=0 cases=6 allocations=0$/i) ||
-         !has(/^WOW_NATIVE_MENU_ENTRY_CCPU result=1$/i))) {
-        throw new Error('Bound original resource-client acceptance did not complete all resource/parser/ownerdraw cases');
-    }
-    if (selectedCase === 'window-borrow') {
-        requireMarker(/^WOW_RESOURCE_MENU_CCPU registered=1 nested=1 rollback=1$/i,
-            'Original menu parser did not register its native tree or retire failed creation');
-        requireMarker(/^WOW_MENU_EXTERNAL_ALIAS_CCPU unowned=1 short=1 recursive=1$/i,
-            'External native menus lost short handle identity, recursive lookup or non-ownership');
-        requireMarker(/^WOW_SYSTEM_MENU_CCPU unowned=1 owner_preserved=1 revert_retired=1$/i,
-            'System-menu observation invented creator ownership or failed native revert retirement');
-        requireMarker(/^WOW_MENU_TRACKING_CCPU cancelled=1 reentered=1 unlocked=1 mutation_visible=1 detached_visible=1$/i,
-            'Cancelled native popup tracking lost callback mutation or inherited-lock restoration');
-        requireMarker(/^WOW_MENU_NATIVE_RETURN_CCPU default_close=1 dispatch_close=1 retired=1 lock_restored=1$/i,
-            'Native default processing or dispatch returned with a stale destroyed-menu handle');
-        requireMarker(/^WOW_MENU_CREATION_ROLLBACK_CCPU result=1 modes=2$/i,
-            'Implicit failed creation did not retire menu handles and restore both caller lock states');
-        requireMarker(/^WOW_ORIGINAL_MENU_ENTRY_CCPU create=1 popup=1 registered=1$/i,
-            'Original WOW menu creation thunks bypassed task-associated registration');
-        requireMarker(/^WOW_MENU_OBSERVATION_CCPU unowned=1 cleanup_skips=1 native_survives=1 released=1$/i,
-            'Menu observation acquired native destruction ownership or leaked its view');
-        requireMarker(/^WOW_NATIVE_CREATE_CCPU errors=0 forward=1 subclass=1 veto=1 retired=1 internal_combo=1 internal_dialog=1$/i,
-            'Native-class enrollment lost forwarding, subclass chain, internal controls or creation rollback');
-        requireMarker(/^WOW_TERMINAL_PREPARE_CCPU errors=0 dialog_suppressed=1 native_button=1 creation_denied=1 callback_denied=1$/i,
-            'Terminal preparation failed native control cleanup or guest-entry suppression');
-        requireMarker(/^WOW_TERMINAL_RETRY_CCPU errors=0 property_removed=1 table_retained=1 native_gone=1 released=1$/i,
-            'Terminal failure lost its table-owned cleanup obligation after native destruction');
-    }
-    if (selectedCase === 'window-borrow') {
-        requireMarker(/^WOW_VIEW_WORDS_CCPU errors=0 same_alias=1 creator_words=1 duplicate_safe=1 nested_retirement=1$/i,
-            'Observed WW enrollment replaced a live alias or lost creation/retirement state');
-        requireMarker(/^WOW_DIALOG_CACHE_CCPU errors=0 nested_destroy=1 released=1$/i,
-            'Dialog provider did not preserve real CCPU callback backing across nested destruction');
-        requireMarker(/^WOW_NATIVE_CLASS_CCPU errors=0 registered=9 released=1$/i,
-            'Native class shared projection leaked native identities, duplicated storage or failed release');
-        requireMarker(/^WOW_CLASS_COMMIT_CCPU errors=0 cases=2 original_words=1 original_task=1 released=1$/i,
-            'Completed original class registration did not reach real CCPU memory and release it');
-    }
-    if (selectedCase === 'init-notification') {
-        requireMarker(/^WOW_INIT_NOTIFICATION errors=0 /i,
-            'Init notification fixture exited without its successful completion marker');
-    }
-    if (selectedCase === 'start-notification') {
-        requireMarker(/^WOW_START_NOTIFICATION .* errors=0$/i,
-            'Start notification fixture exited without its successful completion marker');
-    }
-    if (requested === 'page-domain') {
-        requireMarker(/^WOW_PAGE_DOMAIN_LIFECYCLE_OK$/i,
-            'The default page-domain fixture did not complete its lifecycle checks');
-    }
-    if (retirementLockProbe) {
-        requireMarker(/^WOW_RETIREMENT_LOCK competitor_excluded=1$/i,
-            'Retirement lock witness missing');
-    }
-    if (['task-lifecycle', 'native-send', 'native-reply', 'native-nested', 'native-seen', 'native-identity', 'native-foreign', 'native-indirect'].includes(selectedCase)) {
-        if (!has(/^WOW_NATIVE_QUEUE_PRECONDITION errors=0 drained=\d+ own_preserved=1$/i) ||
-            !has(/^WOW_NATIVE_QUIT_ORDER errors=0 wide=0 sentinel=1 exit=41 bound=64$/i) ||
-            !has(/^WOW_NATIVE_QUIT_ORDER errors=0 wide=1 sentinel=1 exit=42 bound=64$/i)) {
-            throw new Error('Native queue precondition or unfiltered ordinary-post/quit ordering was not proved');
-        }
-    }
-    if (selectedCase === 'menu-cleanup') {
-        requireMarker(/^WOW_MENU_CLEANUP errors=0$/i,
-            'Menu cleanup fixture exited without its successful completion marker');
-    }
-    if (selectedCase === 'task-order') {
-        requireMarker(/^WOW_ORIGINAL_TASK_ORDER errors=0(?:\s|$)/i,
-            'Task order fixture exited without its successful completion marker');
-        requireMarker(/^WOW_ORIGINAL_TASK_ELIGIBILITY errors=0 persistent=1 events_preserved=1 lock=1 idle=1 hardware=1$/i,
-            'Persistent native-stack eligibility did not preserve original selection/count/lock/hardware behavior');
-    }
-    if (['native-send', 'native-reply', 'native-nested', 'native-seen', 'native-identity', 'native-foreign', 'native-indirect'].includes(selectedCase)) {
-        requireMarker(/^WOW_NATIVE_EXECUTION_SCOPES errors=0 inline=1 nested=1 wait=1 unbind_rejected=1$/i,
-            'Actual native execution scopes did not preserve nested eligibility and retirement refusal');
-    }
-    if (selectedCase === 'graph-snapshot') {
-        requireMarker(/^WOW_EXPORTED_CALLBACK_REJECT errors=0 output_untouched=1 no_guest_entry=1$/i,
-            'Original exported callback argument rejection did not preserve its output contract');
-    }
-    if (selectedCase === 'native-indirect' &&
-        (!has(/^WOW_NATIVE_INDIRECT_WAIT errors=0 accepted=1 result=114 error=[0-9]+ owner=1$/i) ||
-         !has(/^WOW_NATIVE_COMMDLG_CROSS errors=0 modeless=2 cross_callbacks=2 owner=1 retired=2$/i) ||
-         !has(/^WOW_SENT_ONLY_RECEIVE errors=0 posted_hook_once=1 posted_retained=1 quit_retained=1$/i))) {
-        throw new Error('Indirect native notification or sent-only posted/quit preservation failed');
-    }
-    if (selectedCase === 'native-nested') {
-        requireMarker(/^WOW_SUSPENDED_CALLBACK_SCOPE errors=0 owner=1 restore=1 last_error=1$/i,
-            'Suspended native callback did not restore task ownership, execution scope and error');
-        requireMarker(/^WOW_NATIVE_WAIT_UNWIND errors=0 lifo=1 native_continuation=1 last_error=1$/i,
-            'Native scheduler-wait unwind lost its previous execution frame or error');
-        requireMarker(/^WOW_NATIVE_MSG_WAIT_NONOWNER errors=0 result=1 lifo=1 last_error=1$/i,
-            'Native message wait returned without preserving the suspended execution scope');
-        for (const held of [0, 1]) {
-            if (!has(new RegExp(String.raw`^WOW_NATIVE_RECEIVER_EXIT_RETURN held=${held} error=(0|1400|1460) retired=1 owner=1$`, 'i'))) {
-                throw new Error('Actual native send did not restore ownership after receiver thread retirement');
-            }
-            if (!has(new RegExp(String.raw`^WOW_NATIVE_CALLBACK_EXCEPTION_RETURN held=${held} caught_in_callback=1 result=117 owner=1$`, 'i'))) {
-                throw new Error('Native callback-local exception handling lost result/error/execution ownership');
-            }
-            if (!has(new RegExp(String.raw`^WOW_NATIVE_EXCEPTION_RETURN held=${held} caught=1 owner=1 production_macro=1$`, 'i'))) {
-                throw new Error('Native exception did not unwind through the actual wrapper with its original owner');
-            }
-            if (!has(new RegExp(String.raw`^WOW_NATIVE_TIMEOUT_RETURN held=${held} error=(0|1460) callbacks=${held + 1}$`, 'i'))) {
-                throw new Error('Native timeout did not preserve callback completion and caller lock state');
-            }
-        }
-        requireMarker(/^WOW_NATIVE_DEAD_TARGET_RETURN error=1400 owner=1$/i,
-            'Destroyed native receiver did not preserve failure and execution ownership');
-        requireMarker(/^WOW_NATIVE_DESTROY_DURING_RETURN result=116 dead=1 owner=1$/i,
-            'Receiver window destroyed during the native call did not preserve return ownership');
-    }
-    if (selectedCase === 'original-hook-cleanup') {
-        requireMarker(/^WOW_ORIGINAL_HOOK_CLEANUP errors=0 removed=1 foreign_preserved=1 failed_unhook_cleared=1 reusable=1$/i,
-            'Original hook cleanup assertions missing');
+    if (menu) return verifyMenuWitnesses(kind, has);
+    if (!page) return verifyTaskWitnesses(kind, has);
+    // The real page fixture now runs the full cycle together. USER32 owns
+    // classes, graph membership, nested callbacks and destruction.
+    verifyMenuWitnesses('window-borrow', has);
+    assert(has(/^WOW_USER_THUNK_SCOPE errors=0 calls=4 exception=1$/));
+    assert(has(/^WOW_TYPED_CLASS_EXTRA_AND_PREDECESSOR errors=0$/));
+    assert(has(/^WOW_TYPED_PROCEDURE_CALLERS errors=0 actual_wu32=4 guest_ffff=1 setters=4 getters=4$/));
+    for (const marker of ['WOW_PAGE_DOMAIN_LIFECYCLE_OK', 'WOW_NATIVE_CLASS_OK',
+        'WOW_NATIVE_DIALOG_OK', 'WOW_NATIVE_GRAPH_OK', 'WOW_CALLBACK_BORROWS_OK']) {
+        assert(has(new RegExp('^' + marker + '$')), 'Missing ' + marker);
     }
 }

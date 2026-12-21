@@ -5,6 +5,7 @@
 #include <oemuni.h>
 #include <stdio.h>
 #include <string.h>
+#include "compat/include/guest_oem_bindings.h"
 
 static int fail_stage;
 static int borrowed_frees;
@@ -30,6 +31,7 @@ static VOID NTAPI checked_free(PANSI_STRING string)
 /* Compile the actual original-owner function with only two failed conversion
  * endpoints and a checked free. None of these hooks enters the product. */
 #define RtlAnsiStringToUnicodeString fail_ansi
+#undef RtlUnicodeStringToOemString
 #define RtlUnicodeStringToOemString fail_oem
 #define RtlFreeAnsiString checked_free
 #include "../../../src/mvdm-host/oemuni/process.c"

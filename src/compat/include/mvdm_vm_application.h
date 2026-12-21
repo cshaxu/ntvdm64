@@ -1,26 +1,22 @@
-#ifndef COMPAT_MVDM_VM_APPLICATION_H
-#define COMPAT_MVDM_VM_APPLICATION_H
-#include "compat/include/mvdm_vm_continuation_store.h"
-
-/* Channel/executor thread only, never CCPU/ICA. Borrow up to four lifecycle
- * handles (channel stop, worker, VM retirement, broker); NULL entries omitted.
- * The executor reference remains owned by the caller throughout. A guest ack
- * that already won remains authoritative; cancellation is never an ack. */
-DWORD mvdm_vm_application_publish(mvdm_vm_continuation *, const struct ntvdm_vm_text_publication *,
-    const HANDLE cancellation[4]);
-/* Channel-thread publication boundary. Commit the private model only after
- * the exact copied frame has been applied by the calling VM. Any failure
- * discards the candidate; unsupported dispatch operations remain errors. */
-struct ntvdm_vm_text;
-DWORD mvdm_vm_application_commit(mvdm_vm_continuation *, struct ntvdm_vm_text *,
-    const HANDLE cancellation[4]);
-struct console_io_request;
-struct console_io_reply;
-/* Serving-thread output dispatch. Transport errors are returned; an operation
- * failure is reported in reply.error/result. PUBLICATION_END acknowledges
- * only after the exact frame is guest-applied. Other unsupported operations
- * remain errors; this is not a substitute input or graphics provider. */
-DWORD mvdm_vm_application_dispatch(mvdm_vm_continuation *, struct ntvdm_vm_text *,
-    const HANDLE cancellation[4], const struct console_io_request *,
-    struct console_io_reply *);
-#endif
+#pragma once
+#include <windows.h>
+#include <stdint.h>
+typedef struct mvdm_vm_continuation mvdm_vm_continuation;
+typedef struct ntvdm_vm_text ntvdm_vm_text;
+typedef struct {uint32_t error,exit_code,reentry;} mvdm_vm_completion;
+typedef struct mvdm_vm_input_job mvdm_vm_input_job;
+typedef struct mvdm_vm_rundown {
+    SRWLOCK lock;
+    CONDITION_VARIABLE changed;
+    mvdm_vm_input_job *jobs;
+    ULONG active;
+    BOOL closing;
+} mvdm_vm_rundown;
+HANDLE mvdm_vm_continuation_invalidated(mvdm_vm_continuation *);
+uint32_t mvdm_vm_continuation_begin(uint32_t,uint64_t *,mvdm_vm_continuation **);
+uint32_t mvdm_vm_continuation_complete(mvdm_vm_continuation *,const mvdm_vm_completion *);
+uint64_t mvdm_vm_continuation_generation(const mvdm_vm_continuation *);
+void mvdm_vm_continuation_release(mvdm_vm_continuation *);
+void mvdm_vm_continuation_abandon(mvdm_vm_continuation *);
+DWORD mvdm_vm_rundown_close(mvdm_vm_rundown *,BOOL);
+void ntvdm_vm_text_destroy(ntvdm_vm_text *);

@@ -49,6 +49,8 @@ int main(void)
     CHECK(pixels[10]==0x35); /* no pointer until the first complete body */
     CHECK(ntvdm_console_graphics_invalidate(output,&full)==1);
     ntvdm_console_graphics_v7_pointer(mask,2,1,TRUE);CHECK(pixels[10]==0);
+    void *frame=(void *)1;SIZE_T bytes=1;
+    CHECK(!capture_fn(capture_context,&frame,&bytes) && !frame && !bytes);
     count=signals;ntvdm_console_graphics_begin_update();CHECK(pixels[10]==0x35);
     CHECK(ntvdm_console_graphics_invalidate(output,&partial)==1 && signals==count);
     ntvdm_console_graphics_v7_pointer(mask,2,1,TRUE);CHECK(pixels[10]==0 && signals==count);

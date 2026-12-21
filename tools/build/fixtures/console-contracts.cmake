@@ -1,12 +1,12 @@
 # Current console publication and controlled-input contracts.
-fixture(console-resize-contract LINK src/compat/console_grid.c
+fixture(console-resize-contract LINK src/compat/private/display.c
   test/integration/native-console/console_resize_contract.c)
 set_property(TARGET console-resize-contract_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 fixture(console-snapshot-test LINK test/support/console_snapshot_test.c)
 target_compile_options(console-snapshot-test_objects PRIVATE /std:c11)
 
-fixture(console-graphics-publication LINK src/compat/publication.c
-  src/compat/console_bitmap.c src/compat/v7_pointer.c src/compat/console_graphics.c
+fixture(console-graphics-publication LINK src/compat/private/publication.c
+    src/compat/private/dib.c
   test/compat/console_graphics_publication_test.c)
 set_property(TARGET console-graphics-publication_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX /O2)
 target_include_directories(console-graphics-publication_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
@@ -14,17 +14,18 @@ set_property(TARGET console-graphics-publication_objects PROPERTY FIXTURE_LIBRAR
 if(NTVDM_ARCH STREQUAL "x86")
   set_source_files_properties("${NTVDM_REPO}/test/integration/console-input-batch/console_input_batch_test.c" PROPERTIES COMPILE_OPTIONS /std:c11)
   fixture(console-input-batch LINK test/integration/console-input-batch/console_input_batch_test.c
-    test/integration/console-input-batch/console_input_batch_stubs.c src/compat/mvdm_keyboard_history.c
-    src/compat/mvdm_softpc_mouse_context.c src/compat/console_transport.c
-    src/compat/console_services.c src/compat/console_activation.c
+    test/integration/console-input-batch/console_input_batch_stubs.c src/compat/private/keyboard.c
+    src/compat/private/mouse_binding.c src/compat/private/mouse.c src/compat/private/transport.c
+    src/compat/private/console_file.c src/compat/private/text_io.c
+    src/compat/private/console_win32.c src/compat/private/console_window.c src/compat/private/vga.c
     src/lib-win32/pipe/pipe_transfer.c src/lib-win32/handle/duplicate.c
-    src/ntvdm-exe/win32/console_client.c src/compat/console_graphics.c
-    src/compat/console_bitmap.c src/compat/v7_pointer.c src/compat/console_grid.c
+    src/ntvdm-exe/win32/console_client.c src/compat/private/dib.c
+    src/compat/private/display.c src/compat/private/publication.c
+    src/compat/private/input_transport.c src/worker-base/input_watch.c
     @resource_session @resource_context @resource_lease)
+  target_compile_options(console-input-batch_objects PRIVATE /O2 /Gy)
   target_include_directories(console-input-batch_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
-  set(worker_base "${NTVDM_REPO}/build/.ninja/msvc-x86-release/worker/worker-base.lib")
-  set_property(TARGET console-input-batch_objects PROPERTY FIXTURE_LIBRARIES "${worker_base};user32.lib;gdi32.lib")
-  add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/console-input-batch.exe" APPEND DEPENDS "${worker_base}")
+  set_property(TARGET console-input-batch_objects PROPERTY FIXTURE_LIBRARIES "user32.lib;gdi32.lib;onecore.lib")
 endif()
 if(NTVDM_ARCH STREQUAL "x64")
   fixture(ntvwm-modern-edit-mouse CL test/integration/native-console/ntvwm_modern_edit_mouse_test.c

@@ -125,11 +125,11 @@ The runner also checks registration. No command above was executed here.
 
 1. [WU32LoadBitmap, line 1614](../../../src/mvdm-host/wow32/wuser.c) calls
    the registered output slot. tools/build/wow32/templates/wow32-dll-entry-bridge.c:93
-   binds WOWLoadBitmapA. [wow_bitmap_load, line 59](../../../src/compat/wow_bitmap_bindings.c)
+   binds WOWLoadBitmapA. [wow_bitmap_load, line 59](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/wow_bitmap_bindings.c)
    bypasses DC creation without guest data. With data it enters a nested
    per-call DC context and restores it in finally. Preserve the slot,
    handle conversion, synchronization and cleanup.
-2. [WOWLoadBitmapA, line 2533](../../../src/non-mvdm/windows/core/ntuser/client/clres.c)
+2. [WOWLoadBitmapA, line 2533](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/non-mvdm/windows/core/ntuser/client/clres.c)
    already uses LoadBitmapW via wow_bitmap_bindings.h:46 on the no-data
    path. With guest bytes it passes (0, 0, LR_DEFAULTSIZE, NULL, NULL)
    to ConvertDIBBitmap. It explicitly ignores cbResData. CopyDibHdr

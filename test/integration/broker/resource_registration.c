@@ -6,8 +6,8 @@ extern const OPENNT_BASE_PROCESS_PROVIDER BaseProcessProvider;
 #include <base_dispatch.h>
 #include "common/base_srv/base_command.h"
 #include <string.h>
-/* Original private declaration in srvvdm.c; used only for fixture inspection. */
-NTSTATUS GetConsoleRecordDosSesId(ULONG,PCONSOLERECORD *);
+/* This fixture has one isolated dispatch owner and one pending request. */
+extern PCONSOLERECORD DOSHead;
 #include <stdio.h>
 static OPENNT_BASE_PROCESS_REGISTRY state;
 static CSR_PROCESS peer;
@@ -64,8 +64,9 @@ DWORD test_registration_check(void *input,ULONG bytes,ULONG *task,ULONG *vdmStat
         message.u.CheckVDM.BinaryType!=BINARY_TYPE_DOS) return ERROR_INVALID_DATA;
     if (dispatch(&message,BROKER_VDM_CHECK,sizeof(message.u.CheckVDM))) return ERROR_INVALID_DATA;
     *task=message.u.CheckVDM.iTask; *vdmState=message.u.CheckVDM.VDMState;
+    record=DOSHead;
     if (*task && *vdmState==VDM_NOT_PRESENT && !message.u.CheckVDM.WaitObjectForParent &&
-        GetConsoleRecordDosSesId(*task,&record)==STATUS_SUCCESS && record && record->DOSRecord &&
+        record && record->task==*task && record->DOSRecord &&
         !strcmp(record->DOSRecord->lpVDMInfo->CmdLine,message.u.CheckVDM.CmdLine)) {
         /* Original record must own its copy after the request expires. */
         memset(message.u.CheckVDM.CmdLine,0,message.u.CheckVDM.CmdLen);
@@ -76,26 +77,22 @@ DWORD test_registration_check(void *input,ULONG bytes,ULONG *task,ULONG *vdmStat
     undo.u.UpdateVDMEntry.EntryIndex=UPDATE_VDM_UNDO_CREATION;
     undo.u.UpdateVDMEntry.VDMCreationState=VDM_PARTIALLY_CREATED;
     if (dispatch(&undo,BROKER_VDM_UPDATE,sizeof(undo.u.UpdateVDMEntry))) result=ERROR_INVALID_DATA;
-    record=NULL;
-    if (GetConsoleRecordDosSesId(*task,&record)==STATUS_SUCCESS) result=ERROR_INVALID_DATA;
+    if (DOSHead) result=ERROR_INVALID_DATA;
     printf("ORIGINAL-CHECK copied=1 no-worker=1 abort=%lu\n",result); fflush(stdout);
     return result;
 }
 
 DWORD test_registration_retain(HANDLE process, DWORD expectedPid)
 {
-    PCSR_PROCESS found=NULL;
-    OPENNT_BASE_PROCESS_REGISTRY *previous;
+    HANDLE retained=NULL;
     DWORD error=0;
     if (!OpenNtBaseRegisterProcess(&state,&peer,process)) return GetLastError();
     registered=TRUE;
-    previous=OpenNtBaseBindProcessRegistry(&state);
-    if (CsrLockProcessByClientId((HANDLE)expectedPid,&found)<0) error=ERROR_NOT_FOUND;
+    if (!OpenNtBaseRetainRegisteredProcess(&state,expectedPid,peer.SequenceNumber,&retained)) error=GetLastError();
     else {
-        if (found!=&peer || GetProcessId(found->ProcessHandle)!=expectedPid) error=ERROR_INVALID_DATA;
-        CsrUnlockProcess(found);
+        if (GetProcessId(retained)!=expectedPid) error=ERROR_INVALID_DATA;
+        CloseHandle(retained);
     }
-    OpenNtBaseBindProcessRegistry(previous);
     printf("REGISTER status=%lu\n",error); fflush(stdout);
     return error;
 }

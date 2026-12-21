@@ -1,4 +1,3 @@
-include("${CMAKE_CURRENT_LIST_DIR}/../OriginalVdmConfig.cmake")
 include(exports.cmake)
 set(base "${NTVDM_REPO}/src/mvdm-host/softpc.new/base")
 set(cvid_templates "${NTVDM_REPO}/src/mvdm-templates/new/cvidc")
@@ -44,5 +43,3 @@ ntvdm_function_body(text_vlt "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt
 ntvdm_source_projection(text-video-owner.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_graph.c"
   "static void original_text_video_refresh_palette(void)" "" "${text_vlt}\n" FALSE)
 ntvdm_sas_projection(guest-memory-coordination-core.c)
-ntvdm_source_projection(generated/base-request-owner.inc "${NTVDM_REPO}/src/non-mvdm/base/win32/client/vdm.c"
-  "void BaseDecodeVdmRequest(" "BOOL\nAPIENTRY\nGetNextVDMCommand" "#include \"compat/include/base_transport.h\"\n" FALSE)

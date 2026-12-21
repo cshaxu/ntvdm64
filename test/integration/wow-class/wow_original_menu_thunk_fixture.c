@@ -13,7 +13,7 @@
 #define main wow_original_menu_thunk_fixture
 #endif
 #include "precomp.h"
-#include "wow_private_user_compat.h"
+extern HMENU WINAPI fixture_load_menu(HINSTANCE,LPSTR,PVOID,DWORD,BOOL);
 #include "wow_menu_parser_bindings.h"
 #include "compat/include/wow_user_runtime.h"
 
@@ -58,14 +58,14 @@ static HMENU WINAPI observe_indirect(const MENUTEMPLATEW *data)
     ++output_calls;
     return last_menu = wow_user_load_menu_indirect(data);
 }
-static HMENU WINAPI observe_resource(HANDLE module, LPTSTR name,
-    CONST LPMENUTEMPLATE data, DWORD size, BOOL client)
+static HMENU WINAPI observe_resource(HINSTANCE module, LPSTR name,
+    PVOID data, DWORD size, BOOL client)
 {
     CHECK((DWORD)module == 0x00090009 && !client);
     if (named) CHECK(!lstrcmpW((LPCWSTR)name,L"MENU"));
     else CHECK((DWORD)name == 7);
     ++output_calls;
-    return last_menu = wow_private_user_load_create_menu(module,name,data,size,client);
+    return last_menu = fixture_load_menu(module,name,data,size,client);
 }
 #undef LoadMenuIndirect
 #define LoadMenuIndirect observe_indirect

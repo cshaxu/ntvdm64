@@ -102,10 +102,10 @@ int main(void)
     CHECK(provider->copy(&copy));
     CHECK(copy.rows==43 && copy.fonts[0][65][7]==0xa5 && copy.fonts[1][65][7]==0xa5);
     sc.ModeType=TEXT;sc.ScreenState=WINDOWED;ConsoleInitialised=TRUE;
-    provider->refresh_palette();CHECK(palette_resolved==1);
-    PCDisplay.mode_change_required=1;provider->refresh_palette();
+    provider->palette();CHECK(palette_resolved==1);
+    PCDisplay.mode_change_required=1;provider->palette();
     CHECK(palette_resolved==1);PCDisplay.mode_change_required=0;
-    sc.ModeType=GRAPHICS;provider->refresh_palette();
+    sc.ModeType=GRAPHICS;provider->palette();
     CHECK(palette_resolved==1);sc.ModeType=TEXT;
     CHECK(text_updates==1);
     EGA_GRAPH.DAC_mask=255;
@@ -117,7 +117,7 @@ int main(void)
     set_the_vlt();CHECK(!palette[0].peRed && palette[0].peGreen==128);
     DAC_data_bits=8;DAC[8].green=199;DAC[0].blue=181;
     set_the_vlt();CHECK(palette[0].peGreen==199 && text_updates==1);
-    sc.ModeType=TEXT;provider->refresh_palette();
+    sc.ModeType=TEXT;provider->palette();
     CHECK(text_updates==2 && text_palette[0].peBlue==181 && !text_palette[0].peGreen);
     sc.ModeType=GRAPHICS;EGA_GRAPH.colour_256=1;
     set_the_vlt();CHECK(palette[0].peBlue==181 && palette[8].peGreen==199);

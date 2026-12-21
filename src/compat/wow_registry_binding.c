@@ -1,248 +1,128 @@
-#include <stdlib.h>
-#include "compat/include/mvdm_shadow_registry.h"
 #include "compat/include/wow_registry_binding.h"
+#include <stdlib.h>
+#include <string.h>
 
-typedef struct wow_registry_token {
-    DWORD value;
-    HKEY parent;
-    ULONG users;
-    BOOL closing;
-} wow_registry_token;
-
-static SRWLOCK wow_registry_lock=SRWLOCK_INIT;
-static CONDITION_VARIABLE wow_registry_idle=CONDITION_VARIABLE_INIT;
-static wow_registry_token **wow_registry_tokens;
-static SIZE_T wow_registry_count, wow_registry_capacity;
-/* Original WS32 registry thunks reserve token 1 for HKEY_CLASSES_ROOT. */
-static DWORD wow_registry_next_token=2;
-
-static BOOL wow_registry_predefined(HKEY key)
+/* WSHELL transfers DWORDs, never native process handles. */
+typedef struct RegistryToken {
+    struct RegistryToken *next;
+    HKEY guest,raw;
+    unsigned users;
+} RegistryToken;
+static DWORD wow_registry_next_token=0x10000;
+static RegistryToken *tokens[256];
+static SRWLOCK token_lock=SRWLOCK_INIT;
+static CONDITION_VARIABLE released=CONDITION_VARIABLE_INIT;
+static RegistryToken **find_token(HKEY h)
 {
-    return key==HKEY_CLASSES_ROOT || key==HKEY_LOCAL_MACHINE;
+    RegistryToken **p=&tokens[(ULONG_PTR)h%ARRAYSIZE(tokens)];
+    while(*p&&(*p)->guest!=h)p=&(*p)->next;
+    return p;
 }
-
-static int __cdecl compare_token(const void *key, const void *slot)
+static LONG publish_token(HKEY raw,PHKEY out)
 {
-    DWORD id=(*(wow_registry_token *const *)slot)->value;
-    DWORD wanted=*(const DWORD *)key;
-    return wanted<id ? -1 : wanted>id;
-}
-
-static wow_registry_token **find_token(DWORD token)
-{
-    return wow_registry_count ? bsearch(&token,wow_registry_tokens,wow_registry_count,
-        sizeof(*wow_registry_tokens),compare_token) : NULL;
-}
-
-/* Pin only this token across the provider call. The shadow registry owns
- * synchronization of its data, including predefined roots and native users. */
-static HKEY wow_registry_parent_key(HKEY key, wow_registry_token **lease)
-{
-    wow_registry_token **slot;
-    HKEY parent=NULL;
-
-    *lease=NULL;
-    if(wow_registry_predefined(key))return key;
-    if(!key)return NULL;
-    AcquireSRWLockExclusive(&wow_registry_lock);
-    slot=find_token((DWORD)(ULONG_PTR)key);
-    if(slot) {
-        *lease=*slot;
-        ++(*lease)->users;
-        parent=(*lease)->parent;
+    RegistryToken *t=calloc(1,sizeof(*t));
+    AcquireSRWLockExclusive(&token_lock);
+    if(t&&wow_registry_next_token&&wow_registry_next_token<0x80000000u){
+        t->guest=(HKEY)(ULONG_PTR)wow_registry_next_token++;
+        t->raw=raw;
+        RegistryToken **slot=&tokens[(ULONG_PTR)t->guest%ARRAYSIZE(tokens)];
+        t->next=*slot;*slot=t;
     }
-    ReleaseSRWLockExclusive(&wow_registry_lock);
-    return parent;
+    ReleaseSRWLockExclusive(&token_lock);
+    if(t&&t->guest){*out=t->guest;return 0;}
+    free(t);ntvdm_shadow_reg_close_key(raw);
+    return ERROR_NOT_ENOUGH_MEMORY;
 }
-
-static VOID wow_registry_parent_key_release(wow_registry_token *lease)
+static LONG retire_token(RegistryToken **p)
 {
-    if(!lease)return;
-    AcquireSRWLockExclusive(&wow_registry_lock);
-    if(!--lease->users && lease->closing)WakeAllConditionVariable(&wow_registry_idle);
-    ReleaseSRWLockExclusive(&wow_registry_lock);
-}
-
-/* The token was unpublished under the lock. Close remains synchronous and
- * reports the real provider result after all admitted users have completed. */
-static LONG wow_registry_close_token(wow_registry_token *entry)
-{
-    LONG status=ERROR_INVALID_STATE;
-    AcquireSRWLockExclusive(&wow_registry_lock);
-    entry->closing=TRUE;
-    while(entry->users)
-        SleepConditionVariableSRW(&wow_registry_idle,&wow_registry_lock,INFINITE,0);
-    ReleaseSRWLockExclusive(&wow_registry_lock);
-    status=ntvdm_shadow_reg_close_key(entry->parent);
-    HeapFree(GetProcessHeap(),0,entry);
-    return status;
-}
-
-static LONG wow_registry_publish(HKEY parent, PHKEY result)
-{
-    wow_registry_token *entry;
-    DWORD token;
-
-    if(!parent || !result)return ERROR_INVALID_PARAMETER;
-    entry=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*entry));
-    if(!entry)return ERROR_NOT_ENOUGH_MEMORY;
-    AcquireSRWLockExclusive(&wow_registry_lock);
-    /* Zero and the predefined HKEY range are not token identities. Never
-     * reuse a value: a stale DWORD cannot acquire authority for a new key. */
-    if(!wow_registry_next_token || wow_registry_next_token>=0x80000000u) {
-        ReleaseSRWLockExclusive(&wow_registry_lock);
-        HeapFree(GetProcessHeap(),0,entry);
-        return ERROR_NOT_ENOUGH_MEMORY;
+    RegistryToken *t=*p;
+    if(t){
+        *p=t->next;
+        while(t->users)SleepConditionVariableSRW(&released,&token_lock,INFINITE,0);
     }
-    if(wow_registry_count==wow_registry_capacity) {
-        SIZE_T capacity=wow_registry_capacity ? wow_registry_capacity*2 : 16;
-        wow_registry_token **replacement=NULL;
-        if(capacity>wow_registry_capacity && capacity<=((SIZE_T)-1)/sizeof(*replacement))
-            replacement=wow_registry_tokens ?
-                HeapReAlloc(GetProcessHeap(),0,wow_registry_tokens,capacity*sizeof(*replacement)) :
-                HeapAlloc(GetProcessHeap(),0,capacity*sizeof(*replacement));
-        if(!replacement) {
-            ReleaseSRWLockExclusive(&wow_registry_lock);
-            HeapFree(GetProcessHeap(),0,entry);
-            return ERROR_NOT_ENOUGH_MEMORY;
+    ReleaseSRWLockExclusive(&token_lock);
+    if(!t)return ERROR_INVALID_HANDLE;
+    LONG error=ntvdm_shadow_reg_close_key(t->raw);
+    free(t);
+    return error;
+}
+LONG WINAPI RegCloseKey(HKEY key)
+{
+    AcquireSRWLockExclusive(&token_lock);
+    return retire_token(find_token(key));
+}
+void WINAPI wow_registry_binding_shutdown(void)
+{
+    for(unsigned i=0;i<ARRAYSIZE(tokens);++i){
+        AcquireSRWLockExclusive(&token_lock);
+        while(tokens[i]){
+            retire_token(tokens+i);
+            AcquireSRWLockExclusive(&token_lock);
         }
-        wow_registry_tokens=replacement; wow_registry_capacity=capacity;
+        ReleaseSRWLockExclusive(&token_lock);
     }
-    token=wow_registry_next_token++;
-    /* Tokens are never reused in a worker. Wrap is terminal rather than
-     * allowing a stale guest DWORD to regain authority. */
-    entry->value=token;
-    entry->parent=parent;
-    wow_registry_tokens[wow_registry_count++]=entry;
-    ReleaseSRWLockExclusive(&wow_registry_lock);
-    *result=(HKEY)(ULONG_PTR)token;
-    return ERROR_SUCCESS;
 }
-
-static LONG wow_registry_open(HKEY root, LPCSTR subkey, DWORD options,
-    REGSAM access, PHKEY result, BOOL create)
+/* Do not hold the table lock across a provider call or an exception. */
+static RegistryToken *borrow(HKEY *key)
 {
-    wow_registry_token *lease;
-    HKEY parent_root,parent=NULL;
-    LONG status=ERROR_INVALID_STATE;
+    AcquireSRWLockExclusive(&token_lock);
+    RegistryToken *t=*find_token(*key);
+    if(t){t->users++;*key=t->raw;}
+    ReleaseSRWLockExclusive(&token_lock);
+    return t;
+}
+static void release(RegistryToken *t)
+{
+    if(!t)return;
+    AcquireSRWLockExclusive(&token_lock);
+    if(!--t->users)WakeAllConditionVariable(&released);
+    ReleaseSRWLockExclusive(&token_lock);
+}
+#define REQUEST(expr) do { \
+    RegistryToken *t=borrow(&key); \
+    if(!t&&key!=HKEY_CLASSES_ROOT&&key!=HKEY_LOCAL_MACHINE)return ERROR_INVALID_HANDLE; \
+    __try {status=(expr);} __finally {release(t);} \
+} while(0)
 
-    if(!result)return ERROR_INVALID_PARAMETER;
-    *result=NULL;
-    parent_root=wow_registry_parent_key(root,&lease);
-    if(!parent_root)return ERROR_INVALID_HANDLE;
-    __try {
-        status=create ? ntvdm_shadow_reg_create_key(parent_root,subkey,&parent) :
-            (options || access ? ntvdm_shadow_reg_open_key_ex(parent_root,subkey,
-                options,access,&parent) : ntvdm_shadow_reg_open_key(parent_root,subkey,&parent));
-    } __finally { wow_registry_parent_key_release(lease); }
-    if(status!=ERROR_SUCCESS)return status;
-    status=wow_registry_publish(parent,result);
-    if(status!=ERROR_SUCCESS)(void)ntvdm_shadow_reg_close_key(parent);
+static LONG open_child(HKEY key,PCSTR name,DWORD options,REGSAM access,PHKEY out,unsigned kind)
+{
+    LONG status=ERROR_GEN_FAILURE;
+    if(!out)return ERROR_INVALID_PARAMETER;
+    *out=NULL;
+    HKEY h=NULL;
+    REQUEST(kind==1?ntvdm_shadow_reg_create_key(key,name,&h):
+        kind==2?ntvdm_shadow_reg_open_key_ex(key,name,options,access,&h):
+            ntvdm_shadow_reg_open_key(key,name,&h));
+    return status?status:publish_token(h,out);
+}
+LONG WINAPI RegOpenKey(HKEY key,PCSTR name,PHKEY out)
+{return open_child(key,name,0,0,out,0);}
+LONG WINAPI RegCreateKey(HKEY key,PCSTR name,PHKEY out)
+{return open_child(key,name,0,0,out,1);}
+LONG WINAPI RegOpenKeyEx(HKEY key,PCSTR name,DWORD options,REGSAM access,PHKEY out)
+{return open_child(key,name,options,access,out,2);}
+LONG WINAPI RegEnumKey(HKEY key,DWORD index,PSTR name,DWORD size)
+{
+    if(!size||key==HKEY_LOCAL_MACHINE)return ERROR_INVALID_HANDLE;
+    LONG status=ERROR_GEN_FAILURE;REQUEST(ntvdm_shadow_reg_enum_key(key,index,name,size));return status;
+}
+LONG WINAPI RegDeleteKey(HKEY key,PCSTR name)
+{LONG status=ERROR_GEN_FAILURE;REQUEST(ntvdm_shadow_reg_delete_key(key,name));return status;}
+LONG WINAPI RegQueryValue(HKEY key,PCSTR name,PSTR buffer,PLONG size)
+{LONG status=ERROR_GEN_FAILURE;REQUEST(ntvdm_shadow_reg_query_value(key,name,buffer,size));return status;}
+LONG WINAPI RegQueryValueEx(HKEY key,PCSTR name,PDWORD reserved,PDWORD type,PBYTE buffer,PDWORD size)
+{LONG status=ERROR_GEN_FAILURE;REQUEST(ntvdm_shadow_reg_query_value_ex(key,name,reserved,type,buffer,size));return status;}
+LONG WINAPI RegSetValue(HKEY key,PCSTR name,DWORD type,PCSTR value,DWORD bytes)
+{
+    if(type==REG_SZ&&value)bytes=(DWORD)strlen(value)+1;
+    LONG status=ERROR_GEN_FAILURE;REQUEST(ntvdm_shadow_reg_set_value(key,name,type,value,bytes));return status;
+}
+LONG WINAPI RegSetValueEx(HKEY key,PCSTR name,DWORD reserved,DWORD type,const BYTE *value,DWORD bytes)
+{LONG status=ERROR_GEN_FAILURE;REQUEST(ntvdm_shadow_reg_set_value_ex(key,name,reserved,type,value,bytes));return status;}
+LONG WINAPI RegQueryInfoKey(HKEY key,PSTR cls,PDWORD len,PDWORD reserved,PDWORD subs,PDWORD maxSub,
+    PDWORD maxClass,PDWORD count,PDWORD maxName,PDWORD maxData,PDWORD descriptor,PFILETIME written)
+{
+    LONG status=ERROR_GEN_FAILURE;
+    REQUEST(ntvdm_shadow_reg_query_info_key(key,cls,len,reserved,subs,maxSub,maxClass,count,maxName,maxData,descriptor,written));
     return status;
-}
-
-LONG WINAPI wow_registry_open_key(HKEY root, LPCSTR subkey, PHKEY result)
-{
-    return wow_registry_open(root,subkey,0,0,result,FALSE);
-}
-
-LONG WINAPI wow_registry_create_key(HKEY root, LPCSTR subkey, PHKEY result)
-{
-    return wow_registry_open(root,subkey,0,0,result,TRUE);
-}
-
-LONG WINAPI wow_registry_close_key(HKEY key)
-{
-    wow_registry_token *entry=NULL;
-    wow_registry_token **slot;
-
-    if(wow_registry_predefined(key)) return ERROR_SUCCESS;
-    if(!key)
-        return ERROR_INVALID_HANDLE;
-    AcquireSRWLockExclusive(&wow_registry_lock);
-    slot=find_token((DWORD)(ULONG_PTR)key);
-    if(slot) {
-        SIZE_T position=(SIZE_T)(slot-wow_registry_tokens);
-        entry=*slot;
-        --wow_registry_count;
-        MoveMemory(wow_registry_tokens+position,wow_registry_tokens+position+1,
-            (wow_registry_count-position)*sizeof(*wow_registry_tokens));
-    }
-    ReleaseSRWLockExclusive(&wow_registry_lock);
-    if(!entry)return ERROR_INVALID_HANDLE;
-    return wow_registry_close_token(entry);
-}
-
-LONG WINAPI wow_registry_open_key_ex(HKEY root, LPCSTR subkey, DWORD options,
-    REGSAM access, PHKEY result)
-{
-    return wow_registry_open(root,subkey,options,access,result,FALSE);
-}
-
-/* Ordinary operations borrow one token for the duration of a single call.
- * Open and close above own the separate token creation and drain rules. */
-#define WOW_REGISTRY_CALL(operation, parameters, arguments) \
-LONG WINAPI wow_registry_##operation parameters \
-{ \
-    wow_registry_token *lease; \
-    HKEY parent=wow_registry_parent_key(key,&lease); \
-    LONG status=ERROR_INVALID_STATE; \
-    if(!parent)return ERROR_INVALID_HANDLE; \
-    __try { status=ntvdm_shadow_reg_##operation arguments; } \
-    __finally { wow_registry_parent_key_release(lease); } \
-    return status; \
-}
-
-WOW_REGISTRY_CALL(delete_key,
-    (HKEY key, LPCSTR subkey),
-    (parent,subkey))
-
-WOW_REGISTRY_CALL(set_value,
-    (HKEY key, LPCSTR subkey, DWORD type,
-    LPCSTR data, DWORD data_size),
-    (parent,subkey,type,data,data_size))
-
-WOW_REGISTRY_CALL(set_value_ex,
-    (HKEY key, LPCSTR value, DWORD reserved,
-    DWORD type, const BYTE *data, DWORD data_size),
-    (parent,value,reserved,type,data,data_size))
-
-WOW_REGISTRY_CALL(query_value,
-    (HKEY key, LPCSTR subkey, LPSTR data,
-    PLONG data_size),
-    (parent,subkey,data,data_size))
-
-WOW_REGISTRY_CALL(query_value_ex,
-    (HKEY key, LPCSTR value, LPDWORD reserved,
-    LPDWORD type, LPBYTE data, LPDWORD data_size),
-    (parent,value,reserved,type,data,data_size))
-
-WOW_REGISTRY_CALL(enum_key,
-    (HKEY key, DWORD index, LPSTR name,
-    DWORD name_size),
-    (parent,index,name,name_size))
-
-WOW_REGISTRY_CALL(query_info_key,
-    (HKEY key, LPTSTR class_name,
-    LPDWORD class_length, LPDWORD reserved, LPDWORD subkeys,
-    LPDWORD maximum_subkey_length, LPDWORD maximum_class_length,
-    LPDWORD values, LPDWORD maximum_value_name_length,
-    LPDWORD maximum_value_data_length, LPDWORD security_descriptor,
-    PFILETIME last_write_time),
-    (parent,class_name,class_length,reserved,subkeys,
-            maximum_subkey_length,maximum_class_length,values,maximum_value_name_length,
-            maximum_value_data_length,security_descriptor,last_write_time))
-#undef WOW_REGISTRY_CALL
-
-VOID WINAPI wow_registry_binding_shutdown(VOID)
-{
-    wow_registry_token **retired;
-    SIZE_T count, i;
-    AcquireSRWLockExclusive(&wow_registry_lock);
-    retired=wow_registry_tokens; count=wow_registry_count;
-    wow_registry_tokens=NULL;
-    wow_registry_count=wow_registry_capacity=0;
-    ReleaseSRWLockExclusive(&wow_registry_lock);
-    for(i=0;i<count;++i)(void)wow_registry_close_token(retired[i]);
-    if(retired)HeapFree(GetProcessHeap(),0,retired);
 }

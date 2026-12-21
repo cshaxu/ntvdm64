@@ -105,7 +105,7 @@ of S9 C1 lines. Check generated inputs and supported profiles first.
    used by combo.c:876. wow_dialog_finalization_binding.c:165–191
    distinguishes recovered dialogs from native windows.
 2. **B.** Before unlinking, preserve the independent expected results
-   in [wow_control_draw_state_fixture.c, lines 82–131](../../../test/integration/wow-controls/wow_control_draw_state_fixture.c).
+   in [wow_control_draw_state_fixture.c, lines 82–131](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/test/integration/wow-controls/wow_control_draw_state_fixture.c).
    Three /alternatename entries could silently resolve to USER32 after
    deletion. wow_original_GetTabbedTextExtentA is a direct reference.
    Do not compare a USER32 function with itself. Assert fixed bounds,
@@ -153,9 +153,9 @@ of S9 C1 lines. Check generated inputs and supported profiles first.
 These 18 client files contain 27654 lines / 828036 bytes including the
 66 directory lines already counted in A. This is exposure, not savings.
 The procedures are live in the inspected map. No whole family is priced
-as removable. The [entry bridge, lines 52–53,72,89–90](../../../tools/build/wow32/templates/wow32-dll-entry-bridge.c)
+as removable. The [entry bridge, lines 52–53,72,89–90](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/tools/build/wow32/templates/wow32-dll-entry-bridge.c)
 registers A/W pairs, ComboLBox, conversion and cleanup. Class words,
-standard classes and creation call [wow_control_client_procedure, line 288](../../../src/compat/wow_edit_entry_bindings.c).
+standard classes and creation call [wow_control_client_procedure, line 288](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/wow_edit_entry_bindings.c).
 The common entry at 144 owns the task context, borrowed state and unwind.
 wow_window_words_binding.c:1098–1113 reaches the shared finalizer in
 editec.c:4192–4222 for **all four**. Do not pass its private 0x0070

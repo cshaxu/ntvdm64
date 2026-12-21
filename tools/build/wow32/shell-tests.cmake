@@ -22,7 +22,7 @@ foreach(kind IN ITEMS native native-outer adapter adapter-outer)
   endif()
   set(output "${CMAKE_BINARY_DIR}/shell-callback-${kind}.exe")
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${output}" ${shell_objects} /link kernel32.lib
+    COMMAND "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${output}" ${shell_objects} /link kernel32.lib shell32.lib
     DEPENDS shell_probe_${kind} ${provider} ${shell_objects} COMMAND_EXPAND_LISTS VERBATIM)
   add_custom_target(wow-shell-${kind} DEPENDS "${output}")
   list(APPEND shell_targets wow-shell-${kind})

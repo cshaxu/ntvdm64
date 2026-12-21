@@ -10,9 +10,9 @@
 
 struct compat_guest_drives { DWORD mask; };
 static compat_guest_drives base = {4}, clone, unmapped;
-static compat_guest_context_selector select_context;
-static compat_drive_selector select_drive;
-void compat_guest_fs_drive_provider(compat_drive_selector selector)
+static guest_select_fn select_context;
+static guest_environment_fn select_drive;
+void compat_guest_fs_drive_provider(guest_environment_fn selector)
 {
     select_drive = selector;
 }
@@ -24,12 +24,12 @@ static SIZE_T slot_bytes;
 static unsigned swaps, closes, reboots;
 static BOOL active, select_child, fail_registration, fail_clone, refuse_reboot;
 
-DWORD compat_guest_drives_mask(compat_guest_drives *context)
+DWORD compat_guest_drives_mask(const compat_guest_drives *context)
 {
     return context->mask;
 }
 
-DWORD compat_guest_drives_clone_context(compat_guest_drives *source, compat_guest_drives **result)
+DWORD compat_guest_drives_clone_context(const compat_guest_drives *source, compat_guest_drives **result)
 {
     CHECK(source == &base && *result == NULL);
     if (fail_clone) return ERROR_NOT_ENOUGH_MEMORY;
@@ -45,7 +45,7 @@ void compat_guest_drives_close(compat_guest_drives *context)
     }
 }
 
-void compat_guest_fs_select_provider(compat_guest_context_selector provider, void *argument)
+void compat_guest_fs_select_provider(guest_select_fn provider, void *argument)
 {
     select_context = provider;
     select_argument = argument;

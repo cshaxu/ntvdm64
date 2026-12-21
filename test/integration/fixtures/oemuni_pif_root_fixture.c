@@ -14,7 +14,7 @@ int RcMessageBox(UINT id,CHAR *a,CHAR *b,DWORD flags)
 #define CHECK(x) do {if(!(x)){printf("PIF_ROOT_FAIL line=%d error=%lu\n",__LINE__,GetLastError());return 1;}}while(0)
 int main(int argc, char **argv)
 {
-    session instance; char temp[MAX_PATH],root[MAX_PATH],path[MAX_PATH],copy[MAX_PATH],small[2];
+    session instance; char temp[MAX_PATH],root[MAX_PATH],path[MAX_PATH],copy[MAX_PATH],short_buffer[2];
     PIFOLD286STR standard;PIFEXTHEADER header;PIF_DATA data;HANDLE file;DWORD written;
 
     if (argc == 1) {
@@ -49,7 +49,7 @@ int main(int argc, char **argv)
     session_initialize(&instance,1);
     CHECK(session_set_mvdm_system_root(&instance,root)&&session_activate(&instance)&&session_thread_bind(&instance));
     CHECK(NtvdmGetWindowsDirectoryA(copy,sizeof(copy))==strlen(root)&&!strcmp(copy,root));
-    CHECK(NtvdmGetWindowsDirectoryA(small,sizeof(small))==strlen(root)+1&&small[0]==0);
+    CHECK(NtvdmGetWindowsDirectoryA(short_buffer,sizeof(short_buffer))==strlen(root)+1&&short_buffer[0]==0);
     memset(&data,0,sizeof(data));CHECK(GetPIFData(&data,""));
     CHECK(data.xmsdes==DEFAULTXMSLMT&&data.emsdes==DEFAULTEMSLMT);
     CHECK(DeleteFileA(path));data.xmsdes=123;

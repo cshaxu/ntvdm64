@@ -52,29 +52,13 @@ VOID WINAPI opennt_exit_thread(DWORD code)
     ExitProcess(118u);
 }
 HANDLE opennt_create_cdecl_thread_named(LPSECURITY_ATTRIBUTES attributes,
-    SIZE_T stack_bytes, OPENNT_CDECL_THREAD_START_ROUTINE start_routine,
+    SIZE_T stack_bytes, guest_entry start_routine,
     LPVOID parameter, DWORD flags, LPDWORD thread_id, const char *source_name)
 {
     (void)attributes; (void)stack_bytes; (void)start_routine;
     (void)parameter; (void)flags; (void)thread_id; (void)source_name;
     ExitProcess(114u);
     return NULL;
-}
-LARGE_INTEGER NTAPI RtlExtendedLargeIntegerDivide(LARGE_INTEGER value,
-    ULONG divisor, PULONG remainder)
-{
-    (void)value; (void)divisor; (void)remainder;
-    ExitProcess(115u);
-    value.QuadPart = 0;
-    return value;
-}
-LARGE_INTEGER NTAPI RtlExtendedIntegerMultiply(LONG value, LONG multiplier)
-{
-    LARGE_INTEGER result;
-    (void)value; (void)multiplier;
-    ExitProcess(116u);
-    result.QuadPart = 0;
-    return result;
 }
 void (*timer_tick_func)(void);
 void *working_video_funcs;

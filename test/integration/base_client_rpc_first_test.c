@@ -16,6 +16,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "non-mvdm/base/win32/inc/basevdm.h"
 #include <vdmapi.h>
 #include "compat/include/base_client.h"
+#include "compat/include/base_transport.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "worker-base/connection.h"
 #include "ntvwm-exe/next_command.h"
@@ -786,8 +787,8 @@ int main(int argc,char **argv)
         if(name && !_wcsicmp(name+1,L"ntvdm.exe"))return admitted_vdm_child();
     }
     SetLastError(ERROR_RETRY);
-    REQUIRE(CONSOLE_HANDLE((HANDLE)(ULONG_PTR)0x7u));
-    REQUIRE(!CONSOLE_HANDLE((HANDLE)(ULONG_PTR)0x10000007u));
+    REQUIRE(OpenNtBaseIsConsoleHandle((HANDLE)(ULONG_PTR)0x7u));
+    REQUIRE(!OpenNtBaseIsConsoleHandle((HANDLE)(ULONG_PTR)0x10000007u));
     REQUIRE(GetLastError() == ERROR_RETRY);
     if(argc==2 && !lstrcmpA(argv[1],"--console-handle-contract")) return 0;
     if(argc==2 && !lstrcmpA(argv[1],"--admitted-vdm"))return admitted_vdm_parent(FALSE);

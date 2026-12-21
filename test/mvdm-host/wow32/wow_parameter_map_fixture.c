@@ -11,10 +11,11 @@ typedef DWORD VPVOID,VPSZ,VPSTR,VPBYTE,VPRECT16,VPPROC;
 #define GlobalUnlockFree16 WOWGlobalUnlockFree16
 typedef LPSTR LPSZ,PSZ;
 typedef struct {DWORD style;} WW,*PWW;
-#include "compat/include/wow_control_message_abi.h"
+#include "wow_control_messages.inc"
 #include "parameter_types.h"
 #include "mvdm-host/wow32/wparam.h"
-#include "compat/include/wow_message_lifetime.h"
+typedef struct _TD *PTD;
+#include "compat/private/wow_message_lifetime.h"
 #include "parameter_map_records.h"
 /* Address-only out-of-scope families; actual invocation is a fixture failure. */
 BOOL FASTCALL WM32Create(LPWM32MSGPARAMEX p){(void)p;ExitProcess(90);}

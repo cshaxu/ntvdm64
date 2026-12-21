@@ -1,9 +1,16 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "wow_button_focus.h"
 
-/* Exercise the exact production focus conversion against real USER32 controls. */
+/* Native Button exposes its state at offset zero. Check this directly even
+ * under an intercepting subclass. Production delegates translation to USER. */
+static void wow_button_focus_guard(HWND button, BOOL suppress)
+{
+    WORD state=GetWindowWord(button,0);
+    SetWindowWord(button,0,(WORD)(suppress ? state|0x80 : state&~0x80));
+}
+
+/* Exercise the native USER32 focus conversion against real USER32 controls. */
 static unsigned failures, clicks, intercepted;
 static BOOL actual_focus;
 static WNDPROC original;

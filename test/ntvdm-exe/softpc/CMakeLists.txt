@@ -1,17 +1,14 @@
+include_directories("${CMAKE_SOURCE_DIR}/src/compat/private" "${CMAKE_SOURCE_DIR}/src/compat/include")
 add_executable(ntvdm-vm-executor-test
   mvdm_vm_executor_test.c
-  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_binding.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_notification.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_bridge.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_wake.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_continuation.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_guest_io.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_application.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_input_bop.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/private/vm_bridge.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/private/vm_notify.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/private/vm_wake.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/private/vm_continuation.c"
   mvdm_vm_io_test.c
   "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/softpc/mvdm_vm_executor.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_text.c"
-  "${CMAKE_SOURCE_DIR}/src/compat/console_video_buffer.c")
+  "${CMAKE_SOURCE_DIR}/src/compat/private/vm_text.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/private/display.c")
 target_include_directories(ntvdm-vm-executor-test PRIVATE
   "${CMAKE_SOURCE_DIR}/src"
   "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/softpc/include")

@@ -1,111 +1,57 @@
-/* Control-flow unit of generated, exact production publication helpers.
- * Lower-service stand-ins expose duplicate work and failure retirement only;
- * this is not a replacement for real scheduler/CCPU/guest acceptance. */
+/* Real callout helpers. Control only the scheduling boundary. */
 #include <windows.h>
 #include <stdio.h>
-#include <stdlib.h>
-typedef struct wow_task_order_thread wow_task_order_thread;
-typedef struct { wow_task_order_thread *CSOwningThread; } model_process;
-typedef struct { model_process *pwpi; } model_ppi;
-typedef struct wow_task_execution_scope {
-    struct wow_task_execution_scope *previous;
-    BOOL ready;
-} wow_task_execution_scope;
-struct wow_task_order_thread { model_ppi *ppi; wow_task_execution_scope *execution; };
-typedef struct { BOOL wait_publication_pending, menu_terminal_pending; } wow_user_task_lifecycle_thread;
-typedef struct { wow_user_task_lifecycle_thread *lifecycle; } model_runtime;
-typedef struct { wow_task_order_thread *thread; model_runtime *runtime; }
-    wow_user_runtime_thread;
-typedef struct { HWND target_window; } wow_user_native_call;
-static unsigned errors, seen, calls, fail_stage, throw_stage, fatal_calls;
-static model_process fixture_process;
-static model_ppi fixture_ppi = { &fixture_process };
-static wow_task_order_thread fixture_thread = { &fixture_ppi, NULL };
-static wow_user_task_lifecycle_thread fixture_task;
-static model_runtime fixture_runtime = { &fixture_task };
-static wow_user_runtime_thread fixture_binding = { &fixture_thread, &fixture_runtime };
-#define CHECK(x) do { if (!(x)) { ++errors; \
-    fprintf(stderr,"FAIL line=%d error=%lu\n",__LINE__,GetLastError()); } } while (0)
-static wow_user_task_lifecycle_thread *current_task(
-    wow_user_task_lifecycle_thread *owner) { return owner; }
-static BOOL service(unsigned stage)
-{
-    seen |= 1u << stage; ++calls;
-    SetLastError(0x44709300u + stage);
-    if (throw_stage == stage)
-        RaiseException(0xe0447393u, EXCEPTION_NONCONTINUABLE, 0, NULL);
-    return fail_stage != stage;
+#include "compat/include/wow_user_native_call.h"
+static wow_user_runtime_thread guest,other,*current;
+static unsigned enters,leaves,releases,restores,errors;
+static BOOL refuse,fail_restore;
+wow_user_runtime_thread *WINAPI wow_user_runtime_current(void){return current;}
+BOOL WINAPI wow_user_runtime_enter(wow_user_runtime_thread *t){
+    ++enters;
+    if(refuse)return FALSE;
+    return t->exclusive_held=TRUE;
 }
-static BOOL publish_call_windows(const wow_user_native_call *call)
-{ (void)call; return service(1); }
-static BOOL wow_menu_client_retire_destroyed(model_ppi *owner)
-{ CHECK(owner == &fixture_ppi); return service(3); }
-static __declspec(noreturn) void wow_user_native_call_failed(
-    const char *where, DWORD error)
-{
-    (void)where; (void)error; ++fatal_calls;
-    /* Stand-in observes state at production fail-fast selection. It does
-     * not claim real RaiseFailFastException is catchable/recoverable. */
-    RaiseException(0xe0447394u, EXCEPTION_NONCONTINUABLE, 0, NULL);
-    abort();
+BOOL WINAPI wow_user_runtime_leave(wow_user_runtime_thread *t){
+    ++leaves;t->exclusive_held=FALSE;return TRUE;
+}
+BOOL WINAPI wow_user_runtime_leave_for_callout(wow_user_runtime_thread *t){
+    ++releases;t->exclusive_held=FALSE;return TRUE;
+}
+__declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *where,DWORD error){
+    fprintf(stderr,"%s: %lu\n",where,error);ExitProcess(2);
+}
+BOOL WINAPI restore_task_version(void){
+    ++restores;SetLastError(ERROR_INVALID_DATA);return !fail_restore;
 }
 #include "native_wait_publication_body.h"
-static void reset(BOOL pending, BOOL owned)
-{
-    seen = calls = fail_stage = throw_stage = fatal_calls = 0;
-    fixture_task.wait_publication_pending = pending;
-    fixture_task.menu_terminal_pending = pending;
-    fixture_process.CSOwningThread = owned ? &fixture_thread : NULL;
-    SetLastError(0x447093ffu);
-}
-int main(void)
-{
-    wow_user_native_call call = {0};
-    unsigned stage=0, after=0;
-    BOOL caught=FALSE;
-    CHECK(current_task(&fixture_task)==&fixture_task);
-    reset(FALSE, TRUE);
-    publish_scheduled_return(&fixture_binding);
-    CHECK(calls == 0 && !fixture_task.wait_publication_pending);
-    CHECK(GetLastError() == 0x447093ffu);
-    reset(TRUE, FALSE);
-    publish_scheduled_return(&fixture_binding);
-    CHECK(calls == 0 && fixture_task.wait_publication_pending);
-    CHECK(GetLastError() == 0x447093ffu);
-    reset(TRUE, TRUE);
-    publish_scheduled_return(&fixture_binding);
-    CHECK(seen == 8u && calls == 1 && !fixture_task.wait_publication_pending);
-    CHECK(!fixture_task.menu_terminal_pending);
-    CHECK(GetLastError() == 0x447093ffu);
-    after = calls;
-    publish_scheduled_return(&fixture_binding);
-    CHECK(calls == after && GetLastError() == 0x447093ffu);
-    reset(TRUE, TRUE);
-    CHECK(publish_guest_return(&fixture_binding, &call));
-    CHECK(seen == 10u && calls == 2 && !fixture_task.wait_publication_pending);
-    CHECK(!fixture_task.menu_terminal_pending);
-    for (stage = 1; stage <= 3; stage += 2) {
-        reset(TRUE, TRUE); fail_stage = stage;
-        CHECK(!publish_guest_return(&fixture_binding, stage == 1 ? &call : NULL));
-        CHECK(fixture_task.wait_publication_pending && fixture_task.menu_terminal_pending);
-        CHECK(GetLastError() == 0x44709300u + stage);
-        reset(TRUE, TRUE); throw_stage = stage; caught = FALSE;
-        __try { (void)publish_guest_return(&fixture_binding, stage == 1 ? &call : NULL); }
-        __except(GetExceptionCode() == 0xe0447393u ?
-                EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
-            caught = TRUE;
-        }
-        CHECK(caught && fixture_task.wait_publication_pending && fixture_task.menu_terminal_pending && !fatal_calls);
-    }
-    reset(TRUE, TRUE); fail_stage = 3; caught = FALSE;
-    __try { publish_scheduled_return(&fixture_binding); }
-    __except(GetExceptionCode() == 0xe0447394u ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
-        caught = TRUE;
-    }
-    CHECK(caught && fatal_calls == 1 && fixture_task.wait_publication_pending);
-    printf("NATIVE_WAIT_PUBLICATION_BODY errors=%u no_debt=1 native_continuation=1 "
-        "discharged_once=1 ordinary_return=1 failure_retained=1 "
-        "exception_retained=1 last_error=1\n",errors);
-    return errors != 0;
+#define CHECK(x) do {if(!(x)){printf("FAILED line=%d\n",__LINE__);++errors;}}while(0)
+int main(void){
+    wow_user_native_call outer,inner;
+    CHECK(!wow_user_native_call_begin(&outer,NULL));
+    current=&guest;guest.terminal_exit=TRUE;
+    CHECK(!wow_user_native_call_begin(&outer,NULL));
+    guest.terminal_exit=FALSE;guest.exclusive_held=TRUE;
+    CHECK(wow_user_native_call_begin(&outer,NULL));
+    CHECK(!guest.exclusive_held && releases==1);
+    CHECK(wow_user_native_call_begin(&inner,NULL));
+    CHECK(guest.call==&inner && inner.previous==&outer);
+    CHECK(!wow_user_native_call_end(&outer) && guest.call==&inner);
+    CHECK(wow_user_native_call_end_no_publication(&inner) && guest.call==&outer);
+    CHECK(!enters&&!restores&&releases==1);
+    current=&other;
+    CHECK(!wow_user_native_call_end(&outer));
+    current=&guest;refuse=TRUE;
+    CHECK(!wow_user_native_call_end(&outer)&&!restores);
+    CHECK(!guest.call && !guest.exclusive_held);
+    refuse=FALSE;fail_restore=TRUE;
+    CHECK(wow_user_runtime_enter(&guest) && wow_user_native_call_begin(&outer,NULL));
+    CHECK(!wow_user_native_call_end(&outer)&&GetLastError()==ERROR_INVALID_DATA);
+    CHECK(!guest.exclusive_held&&leaves==1&&restores==1);
+    CHECK(!guest.call);
+    fail_restore=FALSE;
+    CHECK(wow_user_runtime_enter(&guest) && wow_user_native_call_begin(&outer,NULL));
+    CHECK(wow_user_native_call_end(&outer)&&guest.exclusive_held);
+    CHECK(!wow_user_native_call_end(&outer));
+    printf("NATIVE_WAIT_PUBLICATION_BODY errors=%u enters=%u restores=%u releases=%u\n",errors,enters,restores,releases);
+    return errors!=0;
 }

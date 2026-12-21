@@ -1,0 +1,7 @@
+LIBRARY GDI32.dll
+EXPORTS
+AddFontResourceTracking
+RemoveFontResourceTracking
+UnloadNetworkFonts
+GetHFONT
+GdiCleanCacheDC

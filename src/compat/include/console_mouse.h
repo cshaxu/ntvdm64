@@ -1,25 +1,17 @@
-#ifndef NTVDM_CONSOLE_MOUSE_H
-#define NTVDM_CONSOLE_MOUSE_H
+#pragma once
 #include <stdint.h>
-#include "compat/include/mvdm_mouse_record.h"
-
-/* Worker-neutral Window sample: relative content pixels, source geometry and
- * Windows modifier bits. Console input remains ordinary absolute MOUSE_EVENT.
- * Workers interpret this copied record locally; never write it to Windows. */
 #define CONSOLE_INPUT_FRAME_MOUSE 0x8003u
-typedef struct console_frame_mouse_input {
-    int32_t dx,dy;
-    uint16_t width,height,control;
-    uint8_t buttons,action;
+enum {CONSOLE_MOUSE_ENTER=1,CONSOLE_MOUSE_MOVE,CONSOLE_MOUSE_LEAVE};
+typedef struct {
+    int32_t dx, dy;
+    uint16_t width, height, control;
+    uint8_t buttons, action;
 } console_frame_mouse_input;
-typedef char console_frame_mouse_payload_size[(sizeof(console_frame_mouse_input)==16) ? 1 : -1];
-static __inline int console_frame_mouse_input_valid(const console_frame_mouse_input *input)
+static inline int console_frame_mouse_input_valid(const console_frame_mouse_input *m)
 {
-    console_mouse_input geometry;
-    if(!input || (input->control&~0x1ffu))return 0;
-    geometry.dx=input->dx;geometry.dy=input->dy;
-    geometry.width=input->width;geometry.height=input->height;
-    geometry.buttons=input->buttons;geometry.action=input->action;
-    return console_mouse_input_valid(&geometry);
+    if (!m || m->control>511 || m->buttons>3) return 0;
+    if (m->action==CONSOLE_MOUSE_LEAVE)
+        return !(m->width || m->height || m->buttons || m->dx || m->dy);
+    return m->width && m->height && (m->action==CONSOLE_MOUSE_MOVE ||
+        (m->action==CONSOLE_MOUSE_ENTER && !m->dx && !m->dy && !m->buttons));
 }
-#endif

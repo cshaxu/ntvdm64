@@ -4,22 +4,14 @@ import path from 'node:path';
 import { fixtureOptions } from '../../support/fixture-process.mjs';
 
 const { RepositoryRoot } = fixtureOptions(['RepositoryRoot']);
-const domain = fs.readFileSync(path.join(RepositoryRoot, 'src/compat/mvdm_softpc_wow_page_domain.c'), 'utf8');
-assert(domain.includes('if (!desktop_info || !delta) return 0;'), 'Missing zero desktop/delta rejection');
-
-function relation(clientBase, clientLimit, clientObject, delta) {
-    assert(delta > 0 && clientBase < clientLimit && clientObject >= clientBase && clientObject < clientLimit,
-        'Invalid test relation input');
-    assert(Math.max(clientBase, clientObject, clientLimit) <= 0xffffffff - delta, 'Server-view address would wrap 32 bits');
-    const serverBase = clientBase + delta, serverLimit = clientLimit + delta, serverObject = clientObject + delta;
-    assert(serverObject >= serverBase && serverObject < serverLimit);
-    assert.equal(serverObject - delta, clientObject);
-    const hex = value => '0x' + value.toString(16).padStart(8, '0').toUpperCase();
-    return { clientDeskInfo: hex(clientBase), clientObject: hex(clientObject), delta: hex(delta),
-        serverBase: hex(serverBase), serverObject: hex(serverObject), serverLimit: hex(serverLimit) };
-}
-const positive = relation(1048576, 1114112, 1049600, 1879048192);
-assert.throws(() => relation(4026531840, 4026597376, 4026532864, 536870912), /would wrap 32 bits/);
+const domain = fs.readFileSync(path.join(RepositoryRoot, 'src/compat/private/wow_page.c'), 'utf8');
+// S16 no longer exposes a rebased NT4 desktop heap. The guest sees the WOW TEB
+// and per-handle records. Validate the producers of those two views together.
+assert.match(domain, /domain\.guest_teb=domain\.directory\+\(tables\+2\)\*PAGE_BYTES/);
+assert.match(domain, /table\[14\]=\(teb<<16\)\|0xfff/);
+assert.match(domain, /store_dword\(domain\.guest_teb\+0x50,version\)/);
+assert.match(domain, /mvdm_softpc_wow_page_domain_client_desktop_ready\(void\)\s*\{\s*return mvdm_softpc_wow_page_domain_active\(\) && domain\.selected &&\s*mvdm_softpc_wow_page_domain_refresh_window\(\(ULONG\)GetDesktopWindow\(\)\)/);
+assert.match(domain, /mvdm_softpc_wow_page_domain_borrow_window\(ULONG full\)[^{}]*\{[^{}]*current\(LOWORD\(full\)\);\s*if\(!w \|\| w->window!=full\)return finish\(0,ERROR_INVALID_WINDOW_HANDLE\);/);
 console.log(JSON.stringify({ result: 'WOW_CLIENT_VIEW_TRANSLATION_CONTRACT_OK',
-    evidenceKind: 'Bounded arithmetic and source check', tebDeskInfoForm: 'client',
-    rebasedHeapFields: 'server-form, bounded then delta-subtracted', positive, overflowRejected: true }, null, 2));
+    evidenceKind: 'Source check only', desktop: 'native HWND renewed on selected domain',
+    guestTebVersion: '003b:0050', staleHandleRejected: true }, null, 2));

@@ -1,6 +1,6 @@
 /* Current audited binding header: regress the recorded search bypass, no host writes. */
 #define WIN32_LEAN_AND_MEAN
-#include <windows.h>
+#include <nt.h>
 #include <stdio.h>
 #include <wchar.h>
 #include "compat/include/guest_fs.h"
@@ -11,7 +11,7 @@ static BOOL native_touch(PCWSTR path)
     HANDLE file=CreateFileW(path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
     return file!=INVALID_HANDLE_VALUE && CloseHandle(file);
 }
-#include "compat/include/guest_file_bindings_w.h"
+#include "compat/include/guest_oem_bindings.h"
 int wmain(int argc,wchar_t **argv)
 {
     WCHAR root[2048],ini[2048],found[2048],physical[2048];
@@ -45,9 +45,9 @@ int wmain(int argc,wchar_t **argv)
     printf("mapped-attributes=%08lx mapped-search=%lu\n",mapped_attributes,mapped_search);
     if(attributes!=INVALID_FILE_ATTRIBUTES || length ||
         mapped_attributes==INVALID_FILE_ATTRIBUTES || !mapped_search || wcscmp(found,guest))goto done;
-    if(compat_guest_drives_set_directory(context,L"C:\\"))goto done;
+    if(!compat_fs_SetCurrentDirectoryW(L"C:\\"))goto done;
     if(!SearchPathW(NULL,name,NULL,2048,found,NULL) || wcscmp(found,guest))goto done;
-    if(compat_guest_drives_set_directory(context,L"C:\\other"))goto done;
+    if(!compat_fs_SetCurrentDirectoryW(L"C:\\other"))goto done;
     if(!SetEnvironmentVariableW(L"PATH",L""))goto done;
     if(SearchPathW(NULL,name,NULL,2048,found,NULL))goto done;
     if(!SetEnvironmentVariableW(L"PATH",NULL))goto done;

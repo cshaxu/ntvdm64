@@ -165,7 +165,7 @@ error_status_t Server_Revoke(handle_t binding,HANDLE process,ULONG generation,UL
     if (result || pid!=registeredPeer) return ERROR_ACCESS_DENIED;
     result=broker_vdm_receipt_revoke(&receipts,generation,receipt);
     printf("REVOKE generation=%lu id=%lu status=%lu\n",generation,receipt,result); fflush(stdout);
-    if (!result && !receipts.entries) (void)RpcMgmtStopServerListening(NULL);
+    if (!result && IsListEmpty(&receipts.list)) (void)RpcMgmtStopServerListening(NULL);
     return result;
 }
 

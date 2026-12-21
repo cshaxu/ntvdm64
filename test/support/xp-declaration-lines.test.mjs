@@ -6,12 +6,12 @@ import test from 'node:test';
 // XP SP1 a2f6d7c93. Original line ranges identify the bytes immediately
 // preceding each declaration. C1 permits omissions above those ranges.
 const samples = [
-    ['src/non-mvdm/windows/core/ntuser/kernel/server.c',
-        590, 593, '11dfdaa3d80d376091630e1d76821d0aebc7e1c7d9a6b2a5bdc7db487ac9bf41', 'CONST WORD gawDefWindowMsgs[] = {'],
-    ['src/non-mvdm/windows/core/ntuser/kernel/server.c',
-        644, 648, '245b298ddf3c7339a3e31ec49c0e6c012e465246c783bad8984d058d23bd186d', 'CONST WORD gawDefWindowSpecMsgs[] = {'],
-    ['src/non-mvdm/windows/core/ntuser/kernel/queue.c',
-        1105, 1113, '2be670b0254c685fec021cf11372b156ce7498a0727c3fb6823b003efda33017', 'NTSTATUS zzzInitTask('],
+    ['src/non-mvdm/public/sdk/inc/ntverp.h',
+        11, 26, 'f1b169f07944c57019a95ef50dfb7c7b6106df821887efdf44035189478bdb6e', '#define VER_PRODUCTBUILD_QFE        1106'],
+    ['src/non-mvdm/public/internal/shell/inc/pif.h',
+        513, 516, '2c240a2b221f6205626980aac575d651ee989ceb881064c7a75a09a014147d61', '#define PIFEXTSIGSIZE   16                  // Length of extension signatures'],
+    ['src/non-mvdm/public/internal/shell/inc/pif.h',
+        592, 594, 'a07b689365f33e81b45244725101685c9225bc4353ad7664537c8a046c696866', 'typedef struct STDPIF {                     /* std */ //Examples'],
 ];
 
 test('XP declaration comments retain original bytes next to each declaration', () => {
@@ -28,12 +28,12 @@ test('XP declaration comments retain original bytes next to each declaration', (
     }
 });
 
-test('XP whitespace around the memory header and USER queue boundaries', () => {
+test('XP whitespace around the memory header and PIF structure boundaries', () => {
     const source = file => fs.readFileSync(new URL('../../src/' + file, import.meta.url), 'latin1');
     assert.match(source('mvdm-host/softpc.new/host/src/nt_mem.c'),
         /    }\n\n(?:#line 252\n)?    \/\*\n     \* Initialise linked list with pointers/);
-    const queue = source('non-mvdm/windows/core/ntuser/kernel/userk.h');
-    assert.match(queue, / \* QUEUE\.C\n \*\/\n\nVOID zzzShowStartGlass\(DWORD dwTimeout\);/);
+    const pif = source('non-mvdm/public/internal/shell/inc/pif.h');
+    assert.match(pif, /#ifndef RC_INVOKED\n#pragma pack\(1\) +\/\* Assume byte packing throughout \*\/\n#endif  \/\* RC_INVOKED \*\//);
 });
 
 test('XP CCPU 32-bit setters keep native defaults separately from debugger imports', () => {

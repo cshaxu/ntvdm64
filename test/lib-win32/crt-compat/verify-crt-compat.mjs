@@ -21,7 +21,7 @@ async function nativeBuild(target, label, rejection) {
 }
 await nativeBuild('crt-contracts', 'build');
 const native = path.join(wow, 'tests/crt');
-const object = path.relative(wow, read(path.join(native, 'production-object.txt')).trim()).split(path.sep).join('/');
+const object = path.relative(wow, read(path.join(native, 'standalone-object.txt')).trim()).split(path.sep).join('/');
 const ninja = mode => execFileSync('ninja', ['-C', wow, '-t', mode, object],
     { encoding: 'utf8', windowsHide: true, timeout: 30000 });
 const compile = ninja('commands'), headers = ninja('deps');
@@ -38,7 +38,7 @@ for (const tree of [worker, wow]) {
 const workerMap = read(path.join(worker, 'ntvdm.exe.map'));
 assert.match(workerMap, /^.*\s_sprintf\s+.*lib-crt-compat:crt_compat(?:\.c)?\.obj\s*$/m);
 assert.match(workerMap, /^.*\s_sscanf\s+.*lib-crt-compat:crt_compat(?:\.c)?\.obj\s*$/m);
-assert.match(read(path.join(wow, 'wow32.dll.map')), /^.*\s_sprintf\s+.*crt_compat(?:\.c)?\.obj\s*$/m);
+assert.match(read(path.join(wow, 'wow32.dll.map')), /^.*\s_sprintf\s+.*legacy_stdio_definitions:legacy_stdio_definitions\.obj\s*$/m);
 for (const [file, label] of [['standalone.exe', 'crt-test'], ['production.exe', 'wow-crt-test']]) {
     const image = path.join(out, label + '.exe');
     fs.copyFileSync(path.join(native, file), image, fs.constants.COPYFILE_EXCL);

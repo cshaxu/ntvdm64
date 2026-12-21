@@ -10,8 +10,7 @@ PVOID NTAPI RtlAllocateHeap(PVOID, ULONG, SIZE_T);
 BOOLEAN NTAPI RtlFreeHeap(PVOID, ULONG, PVOID);
 NTSTATUS NTAPI opennt_support_oem_to_unicode(PUNICODE_STRING, PCOEM_STRING, BOOLEAN);
 NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING, PCOEM_STRING, BOOLEAN);
-NTSTATUS NTAPI RtlUnicodeStringToCountedOemString(PANSI_STRING, PCUNICODE_STRING, BOOLEAN);
-NTSTATUS NTAPI RtlUnicodeStringToOemString(PANSI_STRING, PCUNICODE_STRING, BOOLEAN);
+#include "compat/include/guest_oem_conversion.h"
 BOOLEAN NTAPI RtlEqualUnicodeString(PCUNICODE_STRING, PCUNICODE_STRING, BOOLEAN);
 #define REQUIRE(x) do { if (!(x)) { printf("FAIL line %d\n", __LINE__); return 1; } } while (0)
 

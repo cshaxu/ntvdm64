@@ -1,7 +1,7 @@
 #include "ntvwm-exe/presentation.h"
 #include "ntvwm-exe/console_state.h"
 #include "compat/include/console_video_buffer.h"
-#include "compat/include/console_transport.h"
+#include "compat/include/console_services.h"
 #include <stdio.h>
 #include <stddef.h>
 #include <string.h>

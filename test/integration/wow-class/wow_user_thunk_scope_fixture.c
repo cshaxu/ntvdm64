@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-BOOL WINAPI wow_thunk_scope_bind_window_access(void);
+
 
 static unsigned errors, calls;
 static HWND window;
@@ -13,7 +13,7 @@ static BOOL raising;
 static char trace_path[MAX_PATH];
 static BOOL trace_raise, trace_switch_path;
 /* Mode assertions use the linked original TLS owners, not fixture globals. */
-#define CHECK(x) do { if (!(x)) { ++errors; printf("FAIL line=%d\n", __LINE__); } } while (0)
+#define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr,"FAIL line=%d\n", __LINE__); } } while (0)
 static ULONG FASTCALL error_thunk(PVDMFRAME frame)
 {
     CHECK(GetLastError() == 0x1234);
@@ -28,7 +28,6 @@ static ULONG FASTCALL nested_thunk(PVDMFRAME frame)
     fWhoCalled = FALSE; fThunkDDEmsg = TRUE;
     CHECK(frame->wAX == 0x2468 && words != NULL);
     CHECK(words && words->hModule == (KHANDLE)GetModuleHandleA(NULL));
-    wow_window_words_detach(window);
     CHECK(DestroyWindow(window));
     CHECK(words && words->hModule == (KHANDLE)GetModuleHandleA(NULL));
     if (raising) RaiseException(0xE0420041, 0, 0, NULL);
@@ -59,11 +58,9 @@ static ULONG FASTCALL outer_thunk(PVDMFRAME frame)
 }
 static void create_window(void)
 {
-    WW words = {0};
     window = CreateWindowExA(0, "STATIC", "", 0, 0, 0, 16, 16,
         NULL, NULL, GetModuleHandleA(NULL), NULL);
     CHECK(window != NULL);
-    CHECK(wow_window_words_attach_target(window, &words, NULL, NULL));
 }
 /* PostMessage's compatibility path directly calls SendMessage, then returns.
  * The common invocation owner must restore mode even without inner scopes. */
@@ -169,14 +166,13 @@ static int trace_contract(const char *kind)
     fprintf(stderr,"WOW_THUNK_TRACE case=%s errors=%u entries=%u returns=%u maxdepth=%u\n",kind,errors,entries,returns,maxdepth);
     return errors?3:0;
 }
-int __cdecl main(void)
+int __cdecl wow_thunk_scope_test(void)
 {
     VDMFRAME frame = {0};
     BOOL caught = FALSE;
     wow_thunk_frame view;
     wow_thunk_provider other = thunk_provider;
     char trace_case[32];
-    if (!wow_thunk_scope_bind_window_access()) return 3;
     CHECK(!wow_thunk_bind(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(wow_thunk_bind(&thunk_provider) && wow_thunk_bind(&thunk_provider));
     CHECK(!wow_thunk_bind(&other) && GetLastError() == ERROR_ALREADY_INITIALIZED);

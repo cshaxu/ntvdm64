@@ -7,7 +7,8 @@
 #include "ntvdm-exe/session/session.h"
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
-#include "compat/include/wow_callback_frame_lease.h"
+#include "compat/private/wow_callback_frame_lease.h"
+#undef CreateThread
 extern int fixture_simulation_level(void);
 extern void fixture_thread_exit(void);
 #define level fixture_simulation_level

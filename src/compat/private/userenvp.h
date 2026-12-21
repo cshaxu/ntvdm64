@@ -1,0 +1,5 @@
+#pragma once
+#include <winternl.h>
+NTSYSAPI NTSTATUS NTAPI RtlCreateEnvironment(BOOLEAN,PVOID *);
+NTSYSAPI NTSTATUS NTAPI RtlDestroyEnvironment(PVOID);
+NTSYSAPI NTSTATUS NTAPI RtlSetEnvironmentVariable(PVOID *,PUNICODE_STRING,PUNICODE_STRING);

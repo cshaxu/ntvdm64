@@ -21,9 +21,9 @@ typedef struct {DWORD unused;} BLKCACHE,*PBLKCACHE;
 #define PARAM_32 2
 #include "message_construction_map_types.h"
 #include "message_construction_messages.h"
-#include "message_construction_lifetime.h"
 BOOL DeleteParamMap(DWORD,UINT,BOOL *);
 typedef struct _TD {DWORD dwWOWCompatFlags;HAND16 htask16;DWORD vpStack,vpCBStack,dwFlags;int cStackAlloc16;} PTD_VALUE,*PTD;
+#include "message_construction_lifetime.h"
 typedef struct {WORD cbData;BYTE data[14];} HLP,*LPHLP;
 #define WOWCF_DSBASEDSTRINGPOINTERS 1
 #define CURRENTPTD() current_task
@@ -756,16 +756,17 @@ static void dialog_transactions(void){
 #endif
 
 #ifdef TRANSACTION_GROUP
-#include "compat/include/wow_window_dispatch_bindings.h"
+#include "compat/include/wow_window_procedure_entry.h"
 /* Before template conversion, the guest procedure must become a native entry. */
 static BOOL reject_entry;
 static DWORD requested_procedure;
-static WNDPROC wow_window_entry_for_guest(const wow_window_dispatch_target *target){
+WNDPROC WINAPI wow_window_entry_for_guest(const wow_window_dispatch_target *target){
  expect(target->wow_encoded && target->callback==(wow_window_callback)W32Win16DlgProcEx,"dialog callback owner");
  requested_procedure=target->procedure;
  return reject_entry ? NULL : (WNDPROC)(ULONG_PTR)0x12345678;
 }
 #define DWORD32(v) (v)
+#include "message_construction_marker.h"
 static ULONG dialog_entry(DWORD proc,BOOL modal){
  struct {DWORD f4;BOOL f7;} args={proc,modal}, *parg16=&args;
  WNDPROC vpDlgProc=NULL;

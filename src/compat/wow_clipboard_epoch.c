@@ -1,16 +1,12 @@
-#include "include/wow_clipboard_epoch.h"
+#include <windows.h>
+#include "compat/include/wow_clipboard_epoch.h"
 
-/* OpenNT xxxOpenClipboard updates the process serial before pfnEmptyCB and
- * preserves handles owned by another Win16 task in the same process. */
-static volatile LONG wow_clipboard_epoch;
-
-void WINAPI wow_clipboard_opened(wow_clipboard_retire retire)
+void WINAPI wow_clipboard_opened(void (WINAPI *clear)(void))
 {
-    DWORD sequence = GetClipboardSequenceNumber();
-    DWORD owner = 0;
-    if ((DWORD)InterlockedExchange(&wow_clipboard_epoch, (LONG)sequence) == sequence)
-        return;
+    static DWORD sequence;
+    DWORD current = GetClipboardSequenceNumber(), owner = 0;
+    if (sequence == current) return;
+    sequence = current;
     GetWindowThreadProcessId(GetClipboardOwner(), &owner);
-    if (owner != GetCurrentProcessId())
-        retire();
+    if (owner != GetCurrentProcessId()) clear();
 }

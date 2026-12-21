@@ -78,7 +78,7 @@ endfunction()
 worker_trace(environment original-mvdm-command.lib obj/command/cmdenv.obj command_environment_trace)
 worker_trace(wow-environment original-mvdm-command.lib obj/command/cmdmisc.obj wow_initial_environment_trace)
 worker_trace(command-dispatch original-mvdm-command.lib obj/command/cmddisp.obj command_dispatch_trace)
-worker_trace(thread-exit compat-worker-thread.lib obj/compat/thread_start.obj wow_thread_exit_trace)
+worker_trace(thread-exit compat-worker-thread.lib obj/compat/guest_threads.obj wow_thread_exit_trace)
 worker_trace(exception original-softpc-host-roots.lib obj/host/nt_inthk.obj dpmi_exception_trace)
 worker_trace(dpmi original-mvdm-dpmi32.lib obj/dpmi/dpmi32.obj dpmi_dispatch_trace)
 worker_trace(dpmi-lifecycle original-mvdm-dpmi32.lib obj/dpmi/dpmi32.obj dpmi_dispatch_trace DPMI_TRACE_LIFECYCLE_ONLY)
@@ -96,10 +96,10 @@ add_custom_target(dos-identity-observer
 # The continuation witness interposes two entries while retaining the real
 # worker providers and their original compile flags.
 set(continuation_dir "diagnostics/vm-continuation")
-get_target_property(bridge_flags unit_obj_adapter_softpc_mvdm_vm_bridge_obj COMPILE_FLAGS)
+get_target_property(bridge_flags unit_obj_compat_vm_bridge_obj COMPILE_FLAGS)
 get_target_property(bop_flags unit_obj_host_nt_bop_obj COMPILE_FLAGS)
 worker_unit("${continuation_dir}/bridge.obj"
-  "${NTVDM_REPO}/src/compat/mvdm_vm_bridge.c"
+  "${NTVDM_REPO}/src/compat/private/vm_bridge.c"
   "${bridge_flags} /Dmvdm_vm_bridge_bop=mvdm_vm_bridge_bop_direct")
 worker_unit("${continuation_dir}/bop.obj"
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_bop.c"

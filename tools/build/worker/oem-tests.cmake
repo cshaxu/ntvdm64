@@ -4,8 +4,9 @@ file(MAKE_DIRECTORY "${oem_test_dir}")
 # OEM source/projection fixtures share the real filesystem provider objects.
 # Archive extraction keeps unrelated fixtures free of unused provider code.
 worker_archive("guest-filesystem-fixture-bindings.lib"
-  "obj/compat/guest_drives.obj" "obj/compat/guest_files.obj"
-  "obj/compat/guest_fs.obj")
+  "obj/compat/guest_fs.obj" "obj/compat/guest_oem.obj" "obj/compat/roots.obj"
+  "obj/compat/guest_environment.obj" "obj/compat/host_context.obj"
+  "obj/compat/guest_threads.obj" "obj/compat/guest_file_nt.obj" "obj/compat/rtl_status.obj")
 function(oem_projection output source start end include_end)
   set(source "${NTVDM_REPO}/${source}")
   file(READ "${source}" text)
@@ -42,10 +43,10 @@ oem_projection(cmd-directory-body.inc src/mvdm-host/dos/command/cmdmisc.c
 oem_projection(cmd-tail-body.inc src/mvdm-host/dos/command/cmdmisc.c
   "    pSrc = strrchr(VDMInfo.AppName" "    if (DosEnvCreated)" FALSE)
 
-set(oem_test_profile "/nologo /TC /c /MT /W4 /DWIN32 /DWINNT /FI\"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h\"")
+set(oem_test_profile "/nologo /TC /c /MT /W4 /DWIN32 /DWINNT /FI\"${NTVDM_REPO}/src/compat/private/nt.h\"")
 foreach(path IN ITEMS src src/mvdm-host/inc src/mvdm-host/oemuni
-    src/ntvdm-exe/softpc/include src/compat/include src/non-mvdm/public/sdk/inc
-    src/non-mvdm/public/internal/base/inc)
+    src/ntvdm-exe/softpc/include src/compat/include src/compat/private
+    src/compat/private/abi)
   string(APPEND oem_test_profile " /I\"${NTVDM_REPO}/${path}\"")
 endforeach()
 string(APPEND oem_test_profile " /I\"${oem_test_dir}\"")
@@ -53,11 +54,14 @@ function(oem_test name source profile)
   set(object "obj/tests/oem/${name}.obj")
   worker_unit("${object}" "${NTVDM_REPO}/${source}" "${profile}")
   worker_link("${name}.exe" "/nologo /out:$out /map:$out.map"
-    "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-    INPUTS "${object}" ${ARGN} "obj/opennt-abi-host-compat/opennt_support_rtl.obj"
-      "compat-rtl-status.lib" "guest-filesystem-fixture-bindings.lib")
+    "kernel32.lib pathcch.lib user32.lib gdi32.lib advapi32.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
+    INPUTS "${object}" ${ARGN} "guest-filesystem-fixture-bindings.lib" "lib-thread.lib")
   set_property(GLOBAL APPEND PROPERTY oem_tests "${CMAKE_BINARY_DIR}/${name}.exe")
 endfunction()
+# PIF fixtures substitute the ANSI root queries. Keep the real wide entry
+# points for OEM conversion without supplying a second ANSI implementation.
+worker_unit("obj/tests/oem/pif-roots.obj" "${NTVDM_REPO}/src/compat/private/roots.c"
+  "${binding_flags} /DNtvdmGetSystemDirectoryA=oem_real_system_a /DNtvdmGetWindowsDirectoryA=oem_real_windows_a")
 foreach(kind IN ITEMS family failure)
   oem_test("oemuni-${kind}-fixture" "test/mvdm-host/oemuni/oemuni_${kind}_fixture.c"
     "${oem_test_profile}" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
@@ -78,16 +82,15 @@ oem_test(cmd-svc-probe test/mvdm-host/dos/command/command_service_fixture.c
   "${oem_test_profile}" "obj/command/cmddisp.obj")
 worker_group(command-dos-units "cmd-svc-probe.exe" "cmd-tail-fixture.exe" "cmd-temp-fixture.exe")
 oem_test(oemuni-config-path-fixture test/compat/oemuni_config_path_fixture.c
-  "${oem_test_profile}" "obj/compat/pif_path.obj")
+  "${oem_test_profile}" "obj/compat/guest_fs.obj")
 oem_test(oemuni-pif-fault-fixture test/mvdm-host/softpc.new/host/src/oemuni_pif_fault_fixture.c
-  "${profile_1}" "obj/oemuni/process.obj")
+  "${profile_1}" "obj/tests/oem/pif-roots.obj" "obj/oemuni/process.obj")
 oem_test(oemuni-pif-root-fixture test/integration/fixtures/oemuni_pif_root_fixture.c
-  "${profile_1}" "obj/ntvdm/session/session.obj" "obj/compat/guest_memory_lease.obj"
-  "obj/adapter-softpc/mvdm_softpc_firmware.obj" "obj/common/system_root.obj"
-  "obj/common/guest_environment.obj" "obj/host/nt_pif.obj" "obj/oemuni/process.obj"
-  "obj/compat/host_context.obj" "obj/compat/pif_path.obj")
+  "${profile_1}" "obj/ntvdm/session/session.obj" "obj/compat/lease.obj"
+  "obj/compat/media.obj" "obj/compat/roots.obj" "obj/host/nt_pif.obj" "obj/oemuni/process.obj"
+  "obj/compat/host_context.obj" "obj/compat/guest_fs.obj")
 oem_test(oemuni-pif-parser-fixture test/mvdm-host/softpc.new/host/src/oemuni_pif_parser_fixture.c
-  "${profile_1}" "obj/host/nt_pif.obj" "obj/oemuni/process.obj")
+  "${profile_1}" "obj/tests/oem/pif-roots.obj" "obj/host/nt_pif.obj" "obj/oemuni/process.obj")
 oem_test(oemuni-pif-caller-fixture test/mvdm-host/dos/command/oemuni_pif_caller_fixture.c
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\""
   "obj/command/cmdpif.obj" "obj/oemuni/file.obj" "obj/oemuni/process.obj")

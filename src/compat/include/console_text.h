@@ -1,9 +1,12 @@
-#ifndef NTVDM_CONSOLE_TEXT_H
-#define NTVDM_CONSOLE_TEXT_H
+#pragma once
 #include <windows.h>
-/* Original video-update owner only. Copies, never frontend/guest pointers. */
+#include "console_video.h"
+#include "host_context.h"
 BOOL NtvdmConsoleTextRequested(BOOL *);
-void NtvdmConsoleTextColours(const PALETTEENTRY *);
 BOOL NtvdmConsoleUpdateText(HPALETTE);
 BOOL NtvdmConsoleUpdateTextConfiguration(HPALETTE);
-#endif
+void NtvdmConsoleTextColours(const PALETTEENTRY *);
+BOOL ntvdm_console_video_async(BOOL);
+BOOL ntvdm_console_text_palette(PALETTEENTRY *);
+BOOL ntvdm_console_publish_video(const console_video_description *,const void *,size_t);
+int ntvdm_console_window_query(DWORD,LONG *);

@@ -1,7 +1,8 @@
 /* Diagnostic-only TU: real modern provider, real original WSHELL callback,
  * original RET_WINEXEC, and actual adapter unwind. Never a release input. */
 #include "precomp.h"
-typedef DWORD (WINAPI *diagnostic_guest_callback)(LPSTR, WORD);
+#undef WOWShellExecute
+typedef WORD (WINAPI *diagnostic_guest_callback)(LPSTR, WORD, LPSTR);
 #define wow_shell_execute diagnostic_shell_execute
 #include "../../../src/compat/wow_shell_callback.c"
 #undef wow_shell_execute
@@ -47,11 +48,11 @@ static void record_boundary(const char *stage, DWORD value)
     SetLastError(error);
 }
 
-static DWORD WINAPI fault_after_original(LPSTR command, WORD show)
+static WORD WINAPI fault_after_original(LPSTR command, WORD show, LPSTR directory)
 {
     DWORD result;
     record_stack("before-original");
-    result=guest_callback(command,show);
+    result=guest_callback(command,show,directory);
     record_stack("after-original");
     if (!exception_injected) {
         exception_injected=TRUE;

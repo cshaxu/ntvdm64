@@ -5,8 +5,8 @@ ntvdm_source_projection(dispatch/original-wndproc.inc
 get_target_property(dispatch_flags original_wow32 COMPILE_FLAGS)
 wow_unit(dispatch_owner "${NTVDM_REPO}/src/mvdm-host/wow32/wow32.c"
   "${dispatch_flags} /Gy /Gw /GL")
-wow_unit(dispatch_scope "${NTVDM_REPO}/src/compat/wow_user_thunk_scope.c"
-  "${cflags} /Gy /Gw /GL /Dwow_user_invoke_thunk=fixture_unused_original_invoke")
+wow_unit(dispatch_scope "${wow_bindings}/bridge.c"
+  "${adapter_cflags} /Gy /Gw /GL")
 # Match the product TD layout (FE_SB changes the task-handle offset).
 wow_unit(dispatch_fixture "${NTVDM_REPO}/test/integration/wow-class/wow_dispatch_exception_fixture.c"
   "${cflags} /DFE_SB /Gy /Gw /GL /I \"${CMAKE_BINARY_DIR}/dispatch\"")
@@ -15,6 +15,11 @@ foreach(name IN ITEMS dispatch_owner dispatch_scope dispatch_fixture)
 endforeach()
 # Existing closed list only. The runner rejects retained unrelated owners.
 set(dispatch_aliases
+  "/alternatename:__imp__RegisterWowBaseHandlers@4=_fixture_unreachable_dependency"
+  "/alternatename:_WowOriginalFreeTask@4=_fixture_unreachable_dependency"
+  "/alternatename:_opennt_create_cdecl_thread_named=_fixture_unreachable_dependency"
+  "/alternatename:_wow_original_task_retire_async@0=_fixture_unreachable_dependency"
+  "/alternatename:_wow_user_runtime_current@0=_fixture_unreachable_dependency"
   "/alternatename:_Multi_strcpy@8=_fixture_unreachable_dependency"
   "/alternatename:_WOWGetProcModule16@4=_fixture_unreachable_dependency"
   "/alternatename:_WowMsgBoxIndirectCallback@8=_fixture_unreachable_dependency"

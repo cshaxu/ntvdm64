@@ -35,7 +35,7 @@ DWORD ntvdm_guest_fs_instances_end(ntvdm_fs_retirement mode)
     return guest_fs_error;
 }
 void compat_guest_fs_bind(compat_guest_drives *drives) { if (drives) abort(); }
-void compat_guest_fs_open_provider(compat_guest_open_provider provider) { if (provider) abort(); }
+void compat_guest_fs_open_provider(guest_create_fn provider) { if (provider) abort(); }
 void compat_guest_drives_close(compat_guest_drives *drives)
 {
     if (!drives) return;

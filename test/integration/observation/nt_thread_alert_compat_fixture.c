@@ -1,6 +1,6 @@
 #include <windows.h>
 #include <winternl.h>
-#include <ntpsapi.h>
+#include <ntrtl.h>
 
 /* Host reference for the native alert contract. */
 typedef struct alert_fixture_state {

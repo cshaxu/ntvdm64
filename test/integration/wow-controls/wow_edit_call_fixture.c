@@ -1,165 +1,123 @@
-#include "wow_edit_call_bindings.h"
-#include "wow_native_controls.h"
-#include "wow_control_extent_bindings.h"
-#include "wow_user_task_lifecycle.h"
-#include "wow_user_client_view_layout.h"
+#include <windows.h>
 #include <stdio.h>
+#include <assert.h>
+#include <string.h>
+typedef struct {int exclusive_held,terminal_exit;void *thread;} wow_user_runtime_thread;
+static wow_user_runtime_thread guest;
+static unsigned enters,leaves;
+static wow_user_runtime_thread *wow_user_runtime_current(void){return &guest;}
+static BOOL wow_user_enter_task(wow_user_runtime_thread *t){enters++;t->exclusive_held=1;return TRUE;}
+static BOOL wow_user_runtime_leave(wow_user_runtime_thread *t){leaves++;t->exclusive_held=0;return TRUE;}
+static void wow_user_native_call_failed(const char *s,DWORD e){abort();}
+#define IsWOWProc(x) (((DWORD)(x)&0xc0000000)==0xc0000000)
+static int WINAPI probe(LPSTR,int,int,int,DWORD);
 
-/* Link the actual FillWindow adapter with these transport doubles. This
- * tests its call lifetime, not native drawing, WOW scheduling or the guest.
- * Execute only with the completed EDIT dependency group's background suite. */
-static unsigned begins, leaves, native_calls, depth;
-static BOOL reject_begin, reject_end, native_failure, nested, raise_native;
-static HWND receiver_seen;
-static int failures;
-static wow_user_runtime_thread runtime;
-static wow_task_order_thread task;
-static wow_task_order_entry task_entry;
-static wow_task_client_info client;
-#define CHECK(x) do { if (!(x)) { \
-    printf("FAIL line %d: %s\n", __LINE__, #x); ++failures; } } while (0)
-#define BRUSH_WINDOW ((HWND)(ULONG_PTR)0x101)
-#define PAINT_WINDOW ((HWND)(ULONG_PTR)0x202)
-#define PAINT_DC ((HDC)(ULONG_PTR)0x303)
-#define PAINT_BRUSH ((HBRUSH)(ULONG_PTR)6)
-#define TEST_EXCEPTION ((DWORD)0xE0424473)
-wow_user_runtime_thread *WINAPI wow_user_runtime_current(void) { return &runtime; }
-__declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *stage, DWORD error)
-{
-    (void)stage;
-    CHECK(error == ERROR_INVALID_STATE);
-    RaiseException(TEST_EXCEPTION, 0, 0, NULL);
-    ExitProcess(99); /* A fixture must never continue a rejected invariant. */
+static DWORD version=0x30a;static DWORD expected(HANDLE h){return version;}
+static HLOCAL alloc16(UINT flags,UINT n,HANDLE inst){return LocalAlloc(flags,n);}
+static HLOCAL resize16(HLOCAL h,UINT n,UINT flags,HANDLE inst,void **p){return LocalReAlloc(h,n,flags);}
+static char *lock16(HLOCAL h,HANDLE inst){return LocalLock(h);}
+static BOOL unlock16(HLOCAL h,HANDLE inst){return LocalUnlock(h);}
+static DWORD size16(HLOCAL h,HANDLE inst){return LocalSize(h);}
+static HLOCAL free16(HLOCAL h,HANDLE inst){return LocalFree(h);}
+typedef struct {int (WINAPI *pfnWowEditNextWord)(LPSTR,int,int,int,DWORD);
+ HLOCAL (*pfnLocalAlloc)(UINT,UINT,HANDLE);
+ HLOCAL (*pfnLocalReAlloc)(HLOCAL,UINT,UINT,HANDLE,void**);
+ char *(*pfnLocalLock)(HLOCAL,HANDLE);
+ BOOL (*pfnLocalUnlock)(HLOCAL,HANDLE);
+ DWORD (*pfnLocalSize)(HLOCAL,HANDLE);
+ HLOCAL (*pfnLocalFree)(HLOCAL,HANDLE); DWORD (*pfnGetExpWinVer)(HANDLE);
+} callbacks;
+static struct State {callbacks callbacks;} state={{probe,alloc16,resize16,lock16,unlock16,size16,free16,expected}};
+static struct State *active(void){return &state;}
+
+#include "edit.inc"
+#define CHECK(c) do{if(!(c)){fprintf(stderr,"failure line=%d %s\n",__LINE__,#c);exit(1);}}while(0)
+static int changes,destroy_on_change;
+static LRESULT CALLBACK owner(HWND w,UINT m,WPARAM p,LPARAM l,UINT_PTR id,DWORD_PTR ref){
+ if(m==WM_COMMAND){
+  if(wow_edit_notify(p,l))return 0;
+  if(HIWORD(p)==EN_CHANGE){++changes;if(destroy_on_change)DestroyWindow((HWND)l);}
+ }
+ return DefSubclassProc(w,m,p,l);
+}
+static void storage(HWND root,DWORD style){
+ HWND w=CreateWindowExA(0,"EDIT","",style,0,0,200,50,root,NULL,GetModuleHandle(NULL),NULL);SetWindowLongW(w,GWL_HINSTANCE,0x1787);CHECK(w&&wow_bind_edit(w,GetModuleHandle(NULL)));
+ DWORD_PTR value=0;CHECK(GetWindowSubclass(w,edit_dispatch,1,&value));
+ wow_native_edit *e=(void*)value;
+ SetWindowTextA(w,"KazPbY");SendMessageA(w,EM_SETSEL,6,6);SendMessageA(w,WM_CHAR,8,1);
+ HLOCAL handle=e->store.text;
+ CHECK(SendMessageA(w,EM_GETHANDLE,0,0)==(e->multiline?(DWORD)handle:0));
+ char *buf=LocalLock(handle);CHECK(buf&&!strcmp(buf,"KazPb"));buf[0]='Z';LocalUnlock(handle);
+ changes=0;char text[48];
+ CHECK(GetWindowTextA(w,text,48)==5&&!strcmp(text,"ZazPb"));CHECK(changes==0);
+ SendMessageA(w,EM_UNDO,0,0);CHECK(GetWindowTextA(w,text,48)==6&&!strcmp(text,"ZazPbY"));
+ SendMessageA(w,EM_UNDO,0,0);CHECK(GetWindowTextA(w,text,48)==5&&!strcmp(text,"ZazPb"));
+ if(e->multiline){
+   CHECK(SetWindowSubclass(root,owner,2,0));buf=LocalLock(handle);buf[0]='Q';LocalUnlock(handle);
+   changes=0;CHECK(SendMessageA(w,EM_GETSEL,0,0)==0x50005);CHECK(!changes);
+   SendMessageA(w,WM_CHAR,'!',1);CHECK(changes==1);
+   buf=LocalLock(handle);CHECK(!strcmp(buf,"QazPb!"));LocalUnlock(handle);
+   HLOCAL other=LocalAlloc(LHND,128);buf=LocalLock(other);strcpy(buf,"Hi");LocalUnlock(other);
+   LocalFree(handle);SendMessageA(w,EM_SETHANDLE,(UINT)other,0);CHECK(GetWindowTextA(w,text,48)==2&&!strcmp(text,"Hi"));CHECK(!SendMessageA(w,EM_GETSEL,0,0));CHECK(!SendMessageA(w,EM_GETMODIFY,0,0));
+   SendMessageA(w,EM_SETSEL,2,2);char longtext[257];memset(longtext,'Q',256);longtext[256]=0;
+   SendMessageA(w,EM_REPLACESEL,TRUE,(LPARAM)longtext);CHECK(LocalSize(other)>=259);
+ }
+ DestroyWindow(w);
 }
 
-BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call, HWND receiver)
-{
-    ++begins;
-    receiver_seen = receiver;
-    ZeroMemory(call, sizeof(*call));
-    if (reject_begin) { SetLastError(701); return FALSE; }
-    ++depth;
-    SetLastError(702); /* Bookkeeping must not replace native entry error. */
-    return TRUE;
+static void legacy(HWND root){
+ for(version=0x30a;version<=0x400;version+=0xf6){
+    HWND w=CreateWindowExA(0,"EDIT","",0x40810080,0,0,200,50,root,NULL,GetModuleHandle(NULL),NULL);
+    CHECK(w&&wow_bind_edit(w,GetModuleHandle(NULL)));
+    SendMessageA(w,EM_REPLACESEL,TRUE,(LPARAM)"hi");
+    CHECK(!!SendMessageA(w,EM_CANUNDO,0,0)==(version>=0x400));
+    guest.exclusive_held=1;unsigned n=enters;
+    SendMessageA(w,EM_SETSEL,0,0);
+    CHECK(enters==n&&guest.exclusive_held);guest.exclusive_held=0;
+    destroy_on_change=1;
+    SendMessageA(w,WM_CHAR,'a',1);
+    CHECK(!IsWindow(w));destroy_on_change=0;
+    CHECK(enters==leaves&&!guest.exclusive_held);
+ }
+ puts("PASS legacy & reentrant destroy");
 }
-
-BOOL WINAPI wow_user_native_call_end(wow_user_native_call *call)
+#define A 0xd79900ba
+#define B 0xd79900bc
+static int calls,nested,fail;
+static HWND child;
+static int WINAPI probe(LPSTR str,int idx,int count,int act,DWORD proc)
 {
-    (void)call;
-    CHECK(depth > 0);
-    --depth;
-    ++leaves;
-    SetLastError(reject_end ? 703 : 704);
-    return !reject_end;
+    printf("word %08lx idx %d count %d act %d text %s\n",proc,idx,count,act,str);
+    if(count!=7||strcmp(str,"newbeta")||!guest.exclusive_held)fail=1;
+    if(proc==A){
+        if(!calls++){
+            SendMessageA(child,WM_LBUTTONDBLCLK,0,MAKELPARAM(1,1));
+            SendMessageA(child,WM_LBUTTONUP,0,MAKELPARAM(1,1));
+        }
+        if(!current_edit||current_edit->word!=A)fail=2;
+    }else if(proc==B)nested++;
+    else fail=3;
+    if(act==WB_LEFT)return 0;
+    return act==WB_RIGHT?7:0;
 }
-
-BOOL WINAPI wow_edit_native_NtUserFillWindow(HWND brush, HWND paint,
-    HDC dc, HBRUSH color)
+static HWND create(HWND parent,DWORD proc)
 {
-    ++native_calls;
-    CHECK(depth > 0 && GetLastError() == 456);
-    CHECK(brush == BRUSH_WINDOW || brush == NULL);
-    CHECK(paint == PAINT_WINDOW && dc == PAINT_DC && color == PAINT_BRUSH);
-    if (nested && depth == 1) {
-        CHECK(wow_edit_FillWindow(NULL, paint, dc, color));
-        CHECK(depth == 1 && GetLastError() == 705);
-    }
-    SetLastError(705);
-    if (raise_native) RaiseException(TEST_EXCEPTION, 0, 0, NULL);
-    return !native_failure;
+    HWND w=CreateWindowExA(0,"EDIT","newbeta",0x40810080,0,0,200,20,parent,NULL,GetModuleHandle(NULL),NULL);
+    if(!w||!wow_bind_edit(w,GetModuleHandle(NULL)))exit(4);
+    SendMessageA(w,EM_SETWORDBREAKPROC,0,proc);
+    if(SendMessageA(w,EM_GETWORDBREAKPROC,0,0)!=proc)exit(5);
+    return w;
 }
-
-static BOOL invoke(HWND brush)
+int __cdecl main(void)
 {
-    SetLastError(456);
-    return wow_edit_FillWindow(brush, PAINT_WINDOW, PAINT_DC, PAINT_BRUSH);
-}
-
-static BOOL WINAPI fixture_fnid(HWND window, WORD fnid)
-{
-    if (window != (HWND)(ULONG_PTR)0x1234 || fnid != 0x123) return FALSE;
-    SetLastError(457);
-    return TRUE;
-}
-
-int main(void)
-{
-    unsigned old_begins, old_leaves, old_calls;
-    BOOL caught = FALSE;
-    CHECK(wow_control_fnid_bind(fixture_fnid));
-    CHECK(wow_control_set_fnid((HWND)(ULONG_PTR)0x1234, 0x123));
-    CHECK(GetLastError() == 457);
-    SetLastError(456);
-    CHECK(wow_control_extent_bind(wow_control_registered_extent));
-    CHECK(wow_edit_control_extent(FNID_EDIT) == sizeof(WND) + 6);
-    CHECK(GetLastError() == 456);
-    CHECK(wow_edit_control_extent(FNID_EDIT | FNID_CLEANEDUP_BIT) == sizeof(WND) + 6);
-    __try { (void)wow_edit_control_extent(0); }
-    __except (GetExceptionCode() == TEST_EXCEPTION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) { caught = TRUE; }
-    CHECK(caught);
-    caught = FALSE;
-    runtime.thread = &task;
-    task.ptdb = &task_entry;
-    task.pClientInfo = &client;
-    task.dwExpWinVer = 0x030a; /* Not the field used by original GetAppVer. */
-    client.dwExpWinVer = 0x12340400;
-    SetLastError(456);
-    CHECK(wow_edit_client_info() == &client && GetLastError() == 456);
-    CHECK(wow_edit_client_info()->dwExpWinVer == 0x12340400);
-    client.dwExpWinVer = 0x5678030a;
-    CHECK(wow_edit_client_info()->dwExpWinVer == 0x5678030a);
-    CHECK(wow_edit_client_info()->dwExpWinVer == 0x5678030a);
-    CHECK(invoke(BRUSH_WINDOW));
-    CHECK(receiver_seen == BRUSH_WINDOW && GetLastError() == 705);
-    CHECK(invoke(NULL));
-    CHECK(receiver_seen == PAINT_WINDOW && GetLastError() == 705);
-    CHECK(begins == 2 && leaves == 2 && native_calls == 2 && depth == 0);
-
-    old_begins = begins;
-    SetLastError(456);
-    CHECK(!wow_edit_FillWindow(BRUSH_WINDOW, PAINT_WINDOW, NULL, PAINT_BRUSH));
-    CHECK(GetLastError() == 456 && begins == old_begins);
-    reject_begin = TRUE;
-    CHECK(!invoke(BRUSH_WINDOW));
-    CHECK(GetLastError() == 701 && leaves == 2 && native_calls == 2 && depth == 0);
-    reject_begin = FALSE;
-
-    native_failure = TRUE;
-    CHECK(!invoke(BRUSH_WINDOW));
-    CHECK(GetLastError() == 705 && depth == 0 && leaves == 3);
-    native_failure = FALSE;
-    reject_end = TRUE;
-    CHECK(!invoke(BRUSH_WINDOW));
-    CHECK(GetLastError() == 703 && depth == 0);
-    reject_end = FALSE;
-
-    old_leaves = leaves;
-    old_calls = native_calls;
-    nested = TRUE;
-    CHECK(invoke(BRUSH_WINDOW));
-    CHECK(GetLastError() == 705 && leaves == old_leaves + 2 &&
-        native_calls == old_calls + 2 && depth == 0);
-    nested = FALSE;
-
-    old_leaves = leaves;
-    raise_native = TRUE;
-    __try { (void)invoke(BRUSH_WINDOW); }
-    __except (GetExceptionCode() == TEST_EXCEPTION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
-        caught = TRUE;
-    }
-    CHECK(caught && leaves == old_leaves + 1 && depth == 0 && GetLastError() == 705);
-    caught = FALSE;
-    task.pClientInfo = NULL;
-    __try { (void)wow_edit_client_info(); }
-    __except (GetExceptionCode() == TEST_EXCEPTION ?
-            EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
-        caught = TRUE;
-    }
-    CHECK(caught);
-    /* Original usercli.h CBEDITEXTRA is six, not a single pointer word. */
-    CHECK(wow_edit_control_extent(FNID_EDIT) == sizeof(WND) + 6);
-    printf("edit_call_failures=%d\n", failures);
-    return failures != 0;
+    guest.thread=&guest; HWND root=CreateWindowExA(0,"BUTTON","hidden",WS_POPUP,0,0,300,80,NULL,NULL,GetModuleHandle(NULL),NULL);
+    HWND w=create(root,A);child=create(root,B);
+    SendMessageA(w,WM_LBUTTONDBLCLK,0,MAKELPARAM(1,1));
+    SendMessageA(w,WM_LBUTTONUP,0,MAKELPARAM(1,1));
+    DWORD sel=SendMessageA(w,EM_GETSEL,0,0);
+    SendMessageA(w,EM_SETWORDBREAKPROC,0,0);
+    if(SendMessageA(w,EM_GETWORDBREAKPROC,0,0)!=0)fail=6;
+    printf("selection=%lx calls=%u nested=%u enters=%u leaves=%u failure=%d\n",sel,calls,nested,enters,leaves,fail);
+    storage(root,0x40810080);storage(root,0x40a10044);puts("PASS storage");legacy(root);DestroyWindow(root);
+    return fail||!calls||!nested||enters!=leaves||!enters||sel!=0x70000;
 }

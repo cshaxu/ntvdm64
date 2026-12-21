@@ -508,14 +508,15 @@ if not exist "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32\CMakeCache.txt" (
   call "%NTVDM_ROOT%\tools\build.cmd" x86
   if errorlevel 1 exit /b 1
 )
-set "LIFECYCLE_INPUTS=wow-lifecycle-inputs"
-for %%I in (wow-lifecycle-window-procedure wow-lifecycle-window-borrow wow-lifecycle-graph-snapshot wow-lifecycle-standard-class wow-lifecycle-class-procedure wow-lifecycle-native-creation wow-lifecycle-creation-unwind wow-lifecycle-window-reclaim wow-lifecycle-menu-resource wow-lifecycle-original-modal wow-lifecycle-initial-publication wow-lifecycle-dialog-lifecycle wow-lifecycle-terminal-schedule wow-lifecycle-callback-graph wow-lifecycle-hook-graph) do if "%TARGET%"=="%%I" set "LIFECYCLE_INPUTS=wow-lifecycle-real-inputs"
-for %%I in (wow-lifecycle-dialog-lifecycle wow-lifecycle-terminal-schedule wow-lifecycle-callback-graph wow-lifecycle-hook-graph) do if "%TARGET%"=="%%I" set "LIFECYCLE_INPUTS=wow-lifecycle-dialog-inputs"
-if "%TARGET%"=="wow-lifecycle-process-retirement" set "LIFECYCLE_INPUTS=wow-lifecycle-retirement-inputs"
-if "%TARGET%"=="wow-lifecycle-init-notification" set "LIFECYCLE_INPUTS=wow-lifecycle-startup-inputs"
+for %%I in (task init-rollback init-notification start-notification native-send native-reply native-nested native-seen native-identity native-foreign native-indirect task-order) do if "%TARGET%"=="wow-lifecycle-%%I" goto lifecycle_configure
+set "LIFECYCLE_INPUTS=wow-lifecycle-real-inputs"
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\worker" --target %LIFECYCLE_INPUTS%
 if errorlevel 1 exit /b %errorlevel%
-cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32" --target %TARGET%
+:lifecycle_configure
+set "LIFECYCLE_DIR=%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow-lifecycle"
+cmake -S "%NTVDM_ROOT%\tools\build\wow32" -B "%LIFECYCLE_DIR%" -G Ninja -DCMAKE_BUILD_TYPE=Release "-DNTVDM_REPO=%NTVDM_ROOT%" "-DNTVDM_PARENT_IMPORT_LIBRARY=%NTVDM_ROOT%\build\.ninja\msvc-x86-release\worker\ntvdm.lib" -DNTVDM_LIFECYCLE_FIXTURES=ON
+if errorlevel 1 exit /b %errorlevel%
+cmake --build "%LIFECYCLE_DIR%" --target %TARGET%
 exit /b %errorlevel%
 
 :product_graph

@@ -1,17 +1,12 @@
-add_library(user_declarations OBJECT EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/compat/user_declarations.c")
-target_compile_options(user_declarations PRIVATE /we4133)
-target_include_directories(user_declarations PRIVATE "${NTVDM_REPO}/src" "${NTVDM_REPO}/src/compat/include"
-  "${NTVDM_REPO}/src/non-mvdm/public/internal/windows/inc"
-  ${wow_original_include_dirs})
-add_custom_target(wow-user-declarations DEPENDS user_declarations)
-# Exercise the actual WOW class array and the bounds used by WALIAS.
-ntvdm_source_projection("wow-class-range.h"
-  "${NTVDM_REPO}/src/non-mvdm/public/internal/windows/inc/wowuserp.h"
-  "#define FNID_START " "#define WOWCLASS_NOTHUNK" "" FALSE)
-ntvdm_source_projection("wow-class-table.h"
-  "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"
-  "static int aiClassWow[]" "void WINAPI wow_original_registration_exchange" "" FALSE)
-add_library(user_capacity_overflow OBJECT EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/compat/user_declarations.c")
-target_include_directories(user_capacity_overflow PRIVATE "${CMAKE_BINARY_DIR}")
+include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
+ntvdm_source_projection("wow-class-range.h" "${private}/wowuserp.h"
+  "enum {\n    WOWCLASS_UNKNOWN" "#define COLOR_ENDCOLORS" "" FALSE)
+ntvdm_source_projection("wow-class-table.h" "${wow_bindings}/handlers.c"
+  "{WOWCLASS_SCROLLBAR," "};\n    wow_user_runtime_thread *t=wow_user_runtime_current();" "static int aiClassWow[]=" FALSE)
+foreach(unit IN ITEMS user_declarations user_capacity_overflow)
+  add_library(${unit} OBJECT EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/compat/user_declarations.c")
+  target_include_directories(${unit} PRIVATE "${CMAKE_BINARY_DIR}")
+endforeach()
 target_compile_definitions(user_capacity_overflow PRIVATE TEST_EXTRA_FNID=1)
+add_custom_target(wow-user-declarations DEPENDS user_declarations)
 add_custom_target(wow-user-capacity-overflow DEPENDS user_capacity_overflow)

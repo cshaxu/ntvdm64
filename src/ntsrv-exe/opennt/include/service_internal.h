@@ -29,7 +29,6 @@
 /* srvvdm.c owns these source-shaped lists and their lock objects.  They are
  * intentionally not re-declared in a public product ABI: this binding only
  * reads them while constructing a bounded management projection. */
-extern NTSTATUS (NTAPI *BaseSrvUserResolveDesktopForWow)(PUNICODE_STRING);
 DWORD service_allocate_console(OPENNT_BASE_SERVICE *,HANDLE *);
 extern PCONSOLERECORD DOSHead;
 extern RTL_CRITICAL_SECTION BaseSrvWOWCriticalSection;

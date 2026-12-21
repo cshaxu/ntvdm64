@@ -1,4 +1,5 @@
 #include "precomp.h"
+#undef CreateThread
 
 PVOID FASTCALL malloc_w(ULONG size)
 {

@@ -2,14 +2,31 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T510 remains open between stages.
-The owner paused before S17. No S17 admission.
+**Active: M0 T510 S16** - Production adoption.
 
-## S16 Closure Record
+## Active Packet
 
-[Isolated contract checks](../etc/evidence/t510-s16.md) closed on
-s16reg3 with 12606 physical B+C1 lines. Production remains at
-t510s13b. No reconstructed package has been deployed.
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T510 S16, Ordinary, main. |
+| Admission And Approval | Owner reopened S16 after 5644654d3. Hold S17. |
+| Original Owner Request | Make the isolated sources production and keep the old set in build. Include proposal edits. |
+| Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
+| Objective | Replace B+C1 with [reg3](../etc/evidence/t510-s16.md), no fallback. |
+| Non-goals | No S17 consolidation, C2, guest or wire changes. |
+| Reference Baseline | S12 e3da99b1f plus S13 package checks. |
+| Files And ABI Surface | B+C1, build, tests, audits, docs, release. Preserve public ABI. |
+| Applicable Rules | Native first. Count all costs. |
+| Verification | Both CPUs, layered Large, hashes and remote. |
+| Expected Markers | Same guest behavior and failure receipts. |
+| Asset Needs | Existing package and isolated sources. |
+| Reporting Requirements | Size and mirror changes each round. |
+| Stop Conditions | No bypass. Keep 275 GiB free. |
+| Exit Criteria | Verified archive, production gates, publication and push. |
+| Similar-Issue Sweep | All consumers and diagnostics. |
+
+[Production evidence](../etc/evidence/t510-s16-production.md) covers source custody,
+consumer restoration, size, mirror differences and layered acceptance.
 
 ## S15 Closure Record
 
@@ -35,64 +52,47 @@ Large t510s12c passed 93 units and 46 gates. C1 169/733, C2 2723/7173.
 
 ## S11 Closure Record
 
-[P4](../etc/evidence/t510-s11.md) Large t510s11g passed. B+C1 55699,
-C1 169/733, C2 2723/7173.
+[P4](../etc/evidence/t510-s11.md).
 
 ## S10 Closure Record
 
-[Review](../etc/evidence/t510-s10.md) completed. Large t510s9b passed.
-Build residual gate open.
+[Review](../etc/evidence/t510-s10.md).
 
 ## S9 Closure Record
 
-[Evidence](../etc/evidence/t510-s9.md). From B Large t510s9b passed 710 units and 47 Full gates. Both releases verified. B+C1 60482, C1 170/743, C2 2727/7191. Next S10 final review.
+[Evidence](../etc/evidence/t510-s9.md).
 
 ## S8 Closure Record
 
-[Evidence](../etc/evidence/t510-s8.md). From B Large t510s8a passed 710 units and 47 Full gates.
-Both releases verified. B+C1 61474, C1 161/699, C2 2727/7191. Next S9 host services.
+[Evidence](../etc/evidence/t510-s8.md).
 
 ## S7 Closure Record
 
-[Evidence](../etc/evidence/t510-s7.md). From B Large t510s7e passed 709 units and 47 Full gates.
-Both releases verified. B+C1 64261, C1 125/610, C2 2727/7191. Next S8 RAP.
+[Evidence](../etc/evidence/t510-s7.md).
 
 ## S6 Closure Record
 
-[Evidence](../etc/evidence/t510-s6.md). From B Large t510s6b passed 709 units and 47 Full gates.
-Standalone init2 passed. Both releases verified. B+C1 70446,
-C1 141/640, C2 2727/7191. Next S7 USER and SDK.
+[Evidence](../etc/evidence/t510-s6.md).
 
 ## S5 Closure Record
 
-[Evidence](../etc/evidence/t510-s5.md). Native dialog t510s5e passed
-714 units and 47 Full gates. Both releases verified. B+C1 75046,
-C1 154/727, C2 unchanged 2727/7191. Next S6 WOW state.
+[Evidence](../etc/evidence/t510-s5.md).
 
 ## S4 Closure Record
 
-[Native EDIT](../etc/evidence/t510-s4.md). From B Large t510s4e passed
-718 units and 47 Full gates. Both publications verified. B and C1
-total 80229 physical lines. C1 180/925, C2 unchanged 2727/7191.
-Next [native dialog](../etc/operations/t510-reduction.md).
+[Native EDIT](../etc/evidence/t510-s4.md).
 
 ## S3 Closure Record
 
-[Sound Blaster convergence](../etc/evidence/t510-s3.md)
-
-P17-P22 retained WinMM and reused XP DMA arithmetic. Dual publication,
-909 unit runs and 47 Full gates passed. Earlier P5-P16 measurements
-and disposition are in the same S3 record.
+[Sound Blaster convergence](../etc/evidence/t510-s3.md).
 
 ## S2 Closure Record
 
-[Physical WORD and x87](../etc/evidence/t510-s2.md). Both profiles
-passed. From C2 Large delivered t510s2b. No B or C1 credit.
+[Physical WORD and x87](../etc/evidence/t510-s2.md).
 
 ## S1 Closure Record
 
-[Audit](../etc/evidence/t510-s1.md). Baseline b48455a66 remains
-39575 B and 54224 C1 physical lines.
+[Audit](../etc/evidence/t510-s1.md).
 
 ## T509 Closure Record
 

@@ -5,7 +5,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include "compat/include/wow_message_lifetime.h"
 /* Same effective x86 convention as original FASTCALL under /Gz. */
 #define FASTCALL __stdcall
 typedef WORD HAND16, HMEM16, HWND16;
@@ -124,6 +123,7 @@ static void copy_bytes(void *to,const void *from,SIZE_T bytes){if(copy_fault)Rai
 #define TDF_INITCALLBACKSTACK 1u
 #define TDF_IGNOREINPUT 2u
 typedef struct _TD {DWORD vpCBStack,dwFlags;WORD htask16;DWORD vpStack;INT cStackAlloc16;} TD,*PTD;
+#include "compat/private/wow_message_lifetime.h"
 static TD task={0,0,1,0};
 #define CURRENTPTD() (&task)
 BOOL WINAPI wow_user_worker_active(void){return TRUE;}

@@ -4,13 +4,13 @@
 #include <stdio.h>
 #include <string.h>
 static const char *fixture_path;
-DWORD compat_product_path_a(LPCWSTR relative, LPSTR path, DWORD capacity)
+DWORD compat_product_path_w(LPCWSTR relative, LPWSTR path, DWORD capacity)
 {
     (void)relative;
     if (!fixture_path || strlen(fixture_path)>=capacity) return ERROR_INSUFFICIENT_BUFFER;
-    strcpy_s(path,capacity,fixture_path); return 0;
+    return MultiByteToWideChar(CP_ACP,0,fixture_path,-1,path,capacity)?0:GetLastError();
 }
-#include "compat/mvdm_shadow_registry.c"
+#include "compat/private/wow_registry.c"
 #include "compat/wow_registry_binding.c"
 static HANDLE start_event;
 static HKEY native_key, token;

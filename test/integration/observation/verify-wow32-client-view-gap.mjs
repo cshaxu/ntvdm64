@@ -39,24 +39,22 @@ function checkThunk(bytes, entry, ordinal, expected, targetHex) {
 }
 
 export function verifyClientView(root) {
-    const domainFile = 'src/compat/mvdm_softpc_wow_page_domain.c';
+    const domainFile = 'src/compat/private/wow_page.c';
     const read = file => fs.readFileSync(path.join(root, file), 'utf8');
     const requirements = {
         [domainFile]: [
-            'MVDM_SOFTPC_TEB_SELF 0x18u', 'MVDM_SOFTPC_TEB_EXPECTED_WINDOWS_VERSION 0x50u',
+            'domain.guest_teb+0x18', 'domain.guest_teb+0x50',
             'int mvdm_softpc_wow_page_domain_client_desktop_ready(void)',
             'int mvdm_softpc_wow_page_domain_set_expected_windows_version',
-            'window_record *slots[65536];', 'p->token = MAKELONG(slot, ++domain.sequence)',
+            'while(!domain.serial || lookup(domain.serial))', 'w->token=domain.serial',
             'mvdm_softpc_wow_page_domain_borrow_window', 'mvdm_softpc_wow_page_domain_release_window'
         ],
         'src/mvdm-guest/wow16/user/init.c': ['NotifyWow(NW_FINALUSERINIT, (LPBYTE)&UserInit16)'],
         'src/mvdm-host/wow32/wuman.c': ['case NW_FINALUSERINIT:', 'pfinit16->lpDWPBits'],
         'src/mvdm-host/wow32/wusercli.c': ['GetCursorPos( &t1 )', 'GetSysColor( INT32(parg16->f1) )',
             'GetSystemMetrics(sm)'],
-        'src/compat/wow_user_registration_bridge.c': ['mvdm_softpc_wow_page_domain_client_desktop_ready()',
-            'provider->exchange(input, output);'],
-        'src/non-mvdm/windows/core/ntuser/client/clglobal.c': ['output->pfnGetFullUserHandle = registered_full_handle;'],
-        'src/compat/wow_user_object_bindings.c': ['wow_user_window_full_handle']
+        'src/compat/wow32/handlers.c': ['mvdm_softpc_wow_page_domain_client_desktop_ready()',
+            '*out=table;', 'mvdm_softpc_wow_page_domain_window_handle(index)']
     };
     for (const [file, markers] of Object.entries(requirements)) {
         const source = read(file);

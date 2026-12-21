@@ -26,7 +26,7 @@ static int kbd_output_data_read;
 static int output_full,pending_8042,waiting_for_upcode,resets,queue_resets;
 static DWORD sent, write_calls;static BOOL fail_write;
 static void InitQueue(void) { KeyQueue.KeyCount=0;++queue_resets; }
-static BOOL WriteConsoleInputVDMW(HANDLE handle,PINPUT_RECORD records,DWORD count,LPDWORD written)
+BOOL WINAPI WriteConsoleInputVDMW(HANDLE handle,PINPUT_RECORD records,DWORD count,LPDWORD written)
 {
     (void)handle;*written=0;++write_calls;
     if(fail_write)return FALSE;
@@ -52,7 +52,6 @@ static void Reset6805and8042(void)
  * A permanently ready input must not starve a simultaneous suspend. */
 #include "compat/include/console_input.h"
 #define WaitAny 1
-#define CONSOLE_READ_NOWAIT 2
 #define NT_SUCCESS(s) ((s) >= 0)
 static HANDLE hConsoleSuspend, input_ready;
 static BOOL closing;
@@ -71,7 +70,7 @@ static LONG NtWaitForMultipleObjects(ULONG count, HANDLE *events, int kind,
     return (LONG)result;
 }
 BOOL ntvdm_console_read_pc_input(HANDLE h, PINPUT_RECORD records, DWORD capacity,
-                                  LPDWORD count, USHORT flags)
+                                  LPDWORD count, DWORD flags)
 {
     CHECK(h == sc.InputHandle && records && capacity == NTVDM_PC_INPUT_RECORDS);
     CHECK(flags == CONSOLE_READ_NOWAIT && pauses == 1);
@@ -117,9 +116,9 @@ static void record_key(INPUT_RECORD *event)
     CHECK(mvdm_keyboard_history_record_batch(&nt_keyboard_history,&receipt,1));
     update_key_history(event,1);
 }
-static mvdm_key_origin raw(WORD vk,BOOL down)
+static uint64_t raw(WORD vk,BOOL down)
 {
-    INPUT_RECORD record={0};mvdm_key_origin origin;
+    INPUT_RECORD record={0};uint64_t origin;
     record.EventType=KEY_EVENT;record.Event.KeyEvent.wVirtualKeyCode=vk;
     record.Event.KeyEvent.bKeyDown=down;record.Event.KeyEvent.wRepeatCount=1;
     record.Event.KeyEvent.wVirtualScanCode=vk=='M' ? 0x32 : 0x12;
@@ -127,7 +126,7 @@ static mvdm_key_origin raw(WORD vk,BOOL down)
     CHECK(mvdm_keyboard_history_begin(&nt_keyboard_history));origin=nt_keyboard_history.active;
     mvdm_keyboard_history_end(&nt_keyboard_history);return origin;
 }
-static void slot(mvdm_key_origin origin)
+static void slot(uint64_t origin)
 {
     nt_keyboard_history.device[buff_6805_in_ptr]=origin;
     key_marker_buffer[buff_6805_in_ptr]=origin ? 0x81 : 0;
@@ -165,7 +164,7 @@ static void direct_return_cases(void)
         /* The former test double exposed every recorded event. Select that
          * same set through the actual replay carrier before testing return. */
         for (key = 1; key <= present; ++key)
-            mvdm_keyboard_history_select(&nt_keyboard_history, (mvdm_key_origin)key);
+            mvdm_keyboard_history_select(&nt_keyboard_history, (uint64_t)key);
         ReturnUnusedKeyEvents(requested);
         CHECK(sent == (DWORD)expected && write_calls == (DWORD)(expected != 0));
         CHECK(queue_resets == 1 && !key_history_count && !nt_keyboard_history.issued);
@@ -204,7 +203,7 @@ static void selected_batches(void)
             int pending;
             fresh();
             for (i = 1; i <= MAX_KEY_EVENTS + tail; ++i) {
-                mvdm_key_origin id = raw((WORD)i, TRUE);
+                uint64_t id = raw((WORD)i, TRUE);
                 if (i <= tail + count) slot(id);
             }
             pending = CalcNumberOfUnusedKeyEvents();
@@ -223,7 +222,7 @@ static void selected_batches(void)
 
 int main(void)
 {
-    mvdm_key_origin make,release;unsigned i;
+    uint64_t make,release;unsigned i;
     input_wait();
     receipt_retirement();
     direct_return_cases();
@@ -250,7 +249,7 @@ int main(void)
     /* Recorded 29-entry history shape: M down is origin 11; duplicate
      * release 13 produced no device data. Select the 18 pending origins. */
     for(i=1;i<=29;++i) {
-        mvdm_key_origin origin=raw(i==11 ? 'M':'E',i==11);
+        uint64_t origin=raw(i==11 ? 'M':'E',i==11);
         if(i>=11 && i!=13)slot(origin);
     }
     returned(18,'M',TRUE);
@@ -266,7 +265,7 @@ int main(void)
     puts("PASS held/output/prefix duplicate identity survives hardware reset once");
     fresh();
     for(i=1;i<=203;++i) {
-        mvdm_key_origin origin=raw((WORD)i,TRUE);
+        uint64_t origin=raw((WORD)i,TRUE);
         if(i==3 || i==103 || i==104 || i==203)slot(origin);
     }
     returned(2,104,TRUE);CHECK(captured[1].Event.KeyEvent.wVirtualKeyCode==203);

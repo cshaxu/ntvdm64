@@ -2,12 +2,10 @@ ntvdm_source_projection(native-input-watch-owner.inc "${NTVDM_REPO}/src/worker-b
   "struct worker_base_input_watch {" "static DWORD fail_watch(" "" TRUE)
 ntvdm_source_projection(native-input-watch-join.inc "${NTVDM_REPO}/src/worker-base/input_watch.c"
   "void worker_base_input_watch_destroy(" "" "" TRUE)
-ntvdm_source_projection(native-publication-owner.inc "${NTVDM_REPO}/src/compat/publication.c"
-  "typedef struct frame_copy {" "static HANDLE create_publication_timer(" "" TRUE)
-ntvdm_source_projection(native-publication-free.inc "${NTVDM_REPO}/src/compat/publication.c"
-  "static void free_frame(" "/* Only one sender:" "" TRUE)
-ntvdm_source_projection(native-publication-join.inc "${NTVDM_REPO}/src/compat/publication.c"
-  "void worker_base_publication_destroy(" "" "" TRUE)
+ntvdm_source_projection(native-publication-owner.inc "${NTVDM_REPO}/src/compat/private/publication.c"
+  "struct worker_base_publication {" "static void signal_change(" "" TRUE)
+ntvdm_source_projection(native-publication-join.inc "${NTVDM_REPO}/src/compat/private/publication.c"
+  "void worker_base_publication_destroy(" "Publisher *worker_base_publication_create(" "" TRUE)
 ntvdm_source_projection(native-membership-owner.inc "${NTVDM_REPO}/src/ntvwm-exe/main.c"
   "typedef struct native_membership {" "/* Called with the execution/I/O lock" "" TRUE)
 ntvdm_source_projection(native-membership-join.inc "${NTVDM_REPO}/src/ntvwm-exe/main.c"
@@ -38,7 +36,9 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native-consume-input.inc" CONTENT "${
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native-release-carrier.inc" CONTENT "${carrier_ntvwm_release_console_carrier}" @ONLY)
 ntvdm_source_projection(native_input_geometry.inc "${NTVDM_REPO}/src/ntvwm-exe/presentation.c"
   "DWORD ntvwm_presentation_input(" "DWORD ntvwm_presentation_capture(" "" FALSE)
-set(window_diagnostics src/compat/native_console_diagnostics.c
+ntvdm_source_projection(native-trace.c "${NTVDM_REPO}/src/compat/private/native_publication.c"
+  "#include \"compat/include/native_console_publication.h\"" "void ntvwm_publication_set_cells(" "" TRUE)
+set(window_diagnostics "${CMAKE_BINARY_DIR}/native-trace.c"
   src/lib-win32/process-observation/console_members.c)
 fixture(native-input-geometry CL test/ntvwm-exe/native_input_geometry_test.c)
 fixture(native-window-sizing CL test/integration/observation/native_window_sizing_probe.c)

@@ -51,7 +51,7 @@ about filesystem filters, media latency or exclusive CPU cost.
    399 paths took 3.49 ms. Do not cache live handles or names on this
    evidence. Next compare identical access, share and disposition inputs
    across repeated opens and fresh directory copies. No host cause proven.
-3. **Defer DOS retry narrowing.** [guest_files.c](../../../src/compat/guest_files.c)
+3. **Defer DOS retry narrowing.** [guest_files.c](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/guest_files.c)
    retries a failed read open without optional FILE_WRITE_ATTRIBUTES.
    In dos7P all 64 controlled missing-file opens returned error 2 twice.
    The second attempts cost 1.07 ms. All 50 extra provider attempts in

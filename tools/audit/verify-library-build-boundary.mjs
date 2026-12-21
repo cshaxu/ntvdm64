@@ -39,6 +39,7 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
     const unitRoots = new Map();
     const rootsFor = owner => (owner === 'compat' ? [owner, 'lib-nxvm', 'lib-win32'] : [owner])
         .map(name => canonical(path.join(repo, 'src', name)));
+    const adapterIncludes = ['include', 'private', 'private/wow32'].map(name => canonical(path.join(src, 'compat', name)));
     const read = (tool, targets) => ninja(directory, tool, targets).replaceAll('\\', '/').split(/\r?\n/);
     const resolve = value => canonical(path.resolve(directory, value.trim().replace(/^"|"$/g, '')));
 
@@ -52,7 +53,7 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
         for (const include of command.matchAll(/(?:^| )[/-]I\s*(?:"([^"]+)"|(\S+))/gi)) {
             const includePath = resolve(include[1] || include[2]);
             assert(includePath === src || roots.includes(includePath) ||
-                (source[1].toLowerCase() === 'compat' && includePath === canonical(path.join(src, 'compat/include'))),
+                (source[1].toLowerCase() === 'compat' && adapterIncludes.includes(includePath)),
             graph + '/' + object + ': unexpected include root ' + include[0]);
         }
         assert(!/(?:^| )[/-]FI/i.test(command), graph + '/' + object + ': forced header');

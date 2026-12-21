@@ -7,7 +7,7 @@ import { readObservationCsv, recordInputs } from './observation/performance-evid
 
 const [kind, ...arguments_] = process.argv.slice(2);
 const profiles = {
-    callback: { source: 'wow_window_words_binding.c', image: 'WOW32.DLL', symbol: '_T447CallbackCosts', build: 'wow32',
+    callback: { source: 'private/wow32/entries.c', image: 'WOW32.DLL', symbol: '_T447CallbackCosts', build: 'wow32',
         nativeInputs: ['wow_callback_cost_fixture.c', 'wow_callback_cost_data.h', 'wow_callback_cost_instrument.h',
             'wow_callback_cost_dispatch.h', 'wow_callback_cost_probe.h', 'wow_observer_cost.h'] }
 };
@@ -142,14 +142,14 @@ async function collectProvider() {
     const object = fs.readFileSync(path.join(target, kind + '-object.txt'), 'utf8').trim();
     copied(kind + '-profile.obj', object);
     const members = lines(path.join(target, 'objects.txt'));
-    assert(!members.some(name => name.includes('obj_compat_' + profile.source.replace('.c', '_obj'))) &&
+    assert(!members.some(name => name.includes('obj_compat_' + path.basename(profile.source,'.c') + '_obj')) &&
         members.filter(name => name === object).length === 1, 'Provider diagnostic object substitution mismatch');
     baseline.push(...members.filter(name => name !== object).map(name => path.resolve(provider, name)));
 }
 
 function mapRva() {
     const map = fs.readFileSync(at(profile.image + '.map'), 'utf8');
-    const excluded = profile.source.replace('.c', '.obj');
+    const excluded = path.basename(profile.source) + '.obj';
     assert(!map.toLowerCase().includes(excluded.toLowerCase()), 'Original object linked alongside diagnostic');
     const image = /Preferred load address is ([0-9a-f]+)/i.exec(map)?.[1];
     const addresses = [...map.matchAll(new RegExp('^\\s+[0-9a-f]{4}:[0-9a-f]{8}\\s+' + profile.symbol +

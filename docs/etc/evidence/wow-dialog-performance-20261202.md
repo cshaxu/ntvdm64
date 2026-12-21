@@ -138,11 +138,11 @@ pre-command snapshot to that endpoint:
 | `wow_window_words_collect_retired` | 883 | 98 ms | Real repeated overhead, insufficient to explain the multi-second delay. |
 
 The main paths are in
-[native return publication](../../../src/compat/wow_user_task_lifecycle.c),
-[window observation refresh](../../../src/compat/wow_user_object_bindings.c),
-[borrowed client graph](../../../src/compat/wow_user_borrow_scope.c),
-[menu refresh](../../../src/compat/wow_menu_client_bindings.c), and
-[worker copied-window storage](../../../src/compat/mvdm_softpc_wow_page_domain.c).
+[native return publication](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/wow_user_task_lifecycle.c),
+[window observation refresh](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/wow_user_object_bindings.c),
+[borrowed client graph](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/wow_user_borrow_scope.c),
+[menu refresh](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/wow_menu_client_bindings.c), and
+[worker copied-window storage](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/mvdm_softpc_wow_page_domain.c).
 
 Confirmed cost contributors and limits:
 
@@ -260,7 +260,7 @@ handles WM_PAINT by BeginPaint, xxxBNPaint and EndPaint. The WOW thunk in
 calls BeginPaint and copies the paint structure back. Neither function body
 asks to reconstruct a desktop-wide graph after every such call.
 
-Our [call bindings](../../../src/compat/include/wow_edit_call_bindings.h)
+Our [call bindings](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/include/wow_edit_call_bindings.h)
 redirect NtUserBeginPaint / NtUserEndPaint to wow_native wrappers. The mapped
 wrapper in wow_user_task_lifecycle.c calls native_call_begin, the real USER32
 operation, then native_call_end. Its publish_guest_return performs window

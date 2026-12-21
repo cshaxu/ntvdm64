@@ -1,6 +1,6 @@
 #include <windows.h>
 #include <stdio.h>
-#include "wow_user_runtime.h"
+#include "wow_user_session_binding.h"
 
 static wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
 static volatile LONG errors, peer_entered;

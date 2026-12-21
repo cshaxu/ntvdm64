@@ -77,10 +77,7 @@ BYTE fixture_unreachable_data[256];
  * invocation, not filter policy; its unrelated borrow closure is fail-closed.
  * The verifier's map gate must discard that facade and these functions. */
 __declspec(thread) BOOL fWhoCalled,fThunkDDEmsg;
-BOOL WINAPI wow_user_borrow_enter(wow_user_borrow_scope *scope)
-{(void)scope;fixture_unreachable_dependency();return FALSE;}
-VOID WINAPI wow_user_borrow_leave_required(wow_user_borrow_scope *scope)
-{(void)scope;fixture_unreachable_dependency();}
+ULONG __cdecl wow_user_sys_error_box(LPSTR,LPSTR,USHORT,USHORT,USHORT);
 __declspec(noreturn) VOID WINAPI wow_user_native_call_failed(const char *stage,DWORD error)
 {
     if(!(box_reject || box_return_reject))ExitProcess(91);
@@ -117,7 +114,7 @@ VOID __cdecl BlockWOWIdle(BOOL blocking)
 {
     if(blocking)++idle_blocks;else ++idle_unblocks;
 }
-BOOL CallBack16(WORD ret,PPARM16 args,VPPROC proc,PULONG result)
+BOOL CallBack16(INT ret,PPARM16 args,VPPROC proc,PULONG result)
 {
     if (ordinary_window) {
         ++ordinary_calls;

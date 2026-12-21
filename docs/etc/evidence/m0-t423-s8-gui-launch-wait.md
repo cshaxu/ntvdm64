@@ -31,7 +31,7 @@ Read-only inputs:
   task ID, records wait object and parent, for startup/WaitForInputIdle.
   This is before task creation, not proof of a loaded target. Its kernel
   process/thread/USER-global dependencies prevent direct whole-unit reuse.
-- Selected [srvvdm.c](../../../src/non-mvdm/base/win32/server/srvvdm.c):
+- Selected [srvvdm.c](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/non-mvdm/base/win32/server/srvvdm.c):
   BaseSrvUpdateWOWEntry creates paired parent wait handles and conditionally
   calls UserNotifyProcessCreate. BaseSrvRemoveWOWRecordByITask signals the
   parent event on removal. BaseSrvGetVDMExitCode returns zero for the shared
@@ -43,9 +43,9 @@ Read-only inputs:
   its host thread. WK32WowFailedExec calls ExitVDM for the still-pending task.
   The call has no original numeric loader-error argument. Do not fabricate
   a detailed load error code or confuse the two failure/completion meanings.
-- Existing [registration bridge](../../../src/compat/wow_user_registration_bridge.c) (current source path)
+- Existing [registration bridge](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/wow_user_registration_bridge.c) (current source path)
   registered_init_task forwards the task identity into
-  [task lifecycle](../../../src/compat/wow_user_task_lifecycle.c),
+  [task lifecycle](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/wow_user_task_lifecycle.c),
   whose xxxInitTask call retains the original owner. The local FIRSTIDLE
   binding signals a present task idle event and otherwise clears FIRSTIDLE.
   This existing path is the first reuse candidate, not a reason to add a

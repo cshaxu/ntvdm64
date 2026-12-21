@@ -9,14 +9,14 @@ set(crt_root "${CMAKE_BINARY_DIR}/tests/crt")
 file(MAKE_DIRECTORY "${crt_root}")
 foreach(kind IN ITEMS standalone production)
   if(kind STREQUAL "standalone")
-    set(provider crt_test_provider)
+    set(provider "$<TARGET_OBJECTS:crt_test_provider>")
   else()
-    set(provider obj_adapter-win32_crt_compat_obj)
+    set(provider legacy_stdio_definitions.lib)
   endif()
   add_custom_command(OUTPUT "${crt_root}/${kind}.exe"
     COMMAND "${CMAKE_LINKER}" /nologo "/OUT:${crt_root}/${kind}.exe"
-      $<TARGET_OBJECTS:crt_test_object> $<TARGET_OBJECTS:${provider}>
-    DEPENDS crt_test_object ${provider} $<TARGET_OBJECTS:crt_test_object> $<TARGET_OBJECTS:${provider}>
+      $<TARGET_OBJECTS:crt_test_object> ${provider}
+    DEPENDS crt_test_object crt_test_provider $<TARGET_OBJECTS:crt_test_object>
     COMMAND_EXPAND_LISTS VERBATIM)
 endforeach()
 add_custom_target(crt-contracts DEPENDS "${crt_root}/standalone.exe" "${crt_root}/production.exe")
@@ -29,4 +29,4 @@ add_custom_target(crt-duplicate
   COMMAND "${CMAKE_LINKER}" /nologo "/OUT:${crt_root}/duplicate.exe"
     $<TARGET_OBJECTS:crt_test_object> $<TARGET_OBJECTS:crt_test_provider> "${crt_root}/duplicate.obj"
   DEPENDS crt_test_object crt_test_provider COMMAND_EXPAND_LISTS VERBATIM)
-file(GENERATE OUTPUT "${crt_root}/production-object.txt" CONTENT "$<TARGET_OBJECTS:obj_adapter-win32_crt_compat_obj>\n")
+file(GENERATE OUTPUT "${crt_root}/standalone-object.txt" CONTENT "$<TARGET_OBJECTS:crt_test_provider>\n")

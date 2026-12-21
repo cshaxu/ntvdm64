@@ -9,18 +9,16 @@ static volatile LONG errors, child_bound;
 static BOOL refuse_retirement;
 static BOOL saw_terminal_exit;
 static unsigned retirement_calls;
-static char task_identity;
+static struct wow_user_task_lifecycle { char witness; } task_identity;
 static BOOL refuse_disposal;
 static unsigned disposal_calls;
 static HANDLE child_ready, child_release;
 
 static BOOL WINAPI dispose_lifecycle(struct wow_user_task_lifecycle *context)
 {
-    if ((PVOID)context != &task_identity) return FALSE;
+    if (context != &task_identity) return FALSE;
     ++disposal_calls;
     if (refuse_disposal) { SetLastError(ERROR_BUSY); return FALSE; }
-    runtime.lifecycle = NULL;
-    runtime.lifecycle_ops = NULL;
     return TRUE;
 }
 

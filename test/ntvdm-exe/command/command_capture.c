@@ -13,6 +13,12 @@
 #include "../../support/session_guest_memory_fixture.h"
 
 /* Capture tests must never dispatch a native child. */
+DWORD ntvdm_console_handle_kind(HANDLE stream)
+{
+    (void)stream;
+    fputs("unexpected native stream lookup in capture test\n", stderr);
+    exit(90);
+}
 DWORD ntvdm_command_launch_prepare(unsigned int service, const char *command,
     const char *environment, size_t bytes, const char *directory,
     const HANDLE streams[3], ntvdm_command_launch **out)
@@ -530,8 +536,8 @@ int main(int argc, char **argv)
         DWORD attributes;
         CHECK(MultiByteToWideChar(CP_ACP, 0, argv[1], -1, ini, MAX_PATH));
         CHECK(!compat_guest_drives_open(ini, &context));
-        CHECK(!compat_guest_drives_set_directory(context, L"C:\\WORK"));
         compat_guest_fs_bind(context);
+        CHECK(compat_fs_SetCurrentDirectoryW(L"C:\\WORK"));
         CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800,2));
         CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE));
         CHECK(mvdm_command_native_child_prepare_launch() && !mvdm_command_native_child_host_command());
@@ -549,7 +555,7 @@ int main(int argc, char **argv)
         attributes = GetFileAttributesA(mvdm_command_native_child_directory());
         CHECK(attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY));
         strcpy_s(saved, sizeof(saved), mvdm_command_native_child_directory());
-        CHECK(!compat_guest_drives_set_directory(context, L"C:\\"));
+        CHECK(compat_fs_SetCurrentDirectoryW(L"C:\\"));
         compat_guest_fs_bind(NULL);
         compat_guest_drives_close(context);
         CHECK(!strcmp(saved, mvdm_command_native_child_directory()));
