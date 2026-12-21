@@ -2,37 +2,43 @@
 
 ## Current Work
 
-**Active: M0 T512 S2** - Host mirror exclusions, diagnostic coordinates and unused files.
+**Active: M0 T512 S3** - Functional review of residual C2 differences.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T512 S2 P2, Ordinary, main. |
-| Accounting follow-up | Owner approved P2 C2 coordinate accounting, both revisions and registers. |
-| Admission And Approval | Owner closed S1, approved protected C2 edits and combined S2 and S3 with one final Large checkpoint. |
-| Original Owner Request | Compress blank padding, exclude literal-zero arms and retire all files without production use. |
+| Identifier Mode | M0 T512 S3 P1, Ordinary, main. |
+| Admission And Approval | Owner closed S2 including both cleanup scopes and requested the next review. |
+| Original Owner Request | Classify all 5,693 lines by function and identify removal opportunities. |
 | Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md). |
-| Objective | Apply the [S1 scope](../etc/evidence/t512-s1-cleanup.md), retaining active code and diagnostic coordinates. |
-| Non-goals | No general C1-style rewrite, guest edits, ABI or supported-profile changes. |
-| Reference Baseline | 714fba176, release t511s6a. |
-| Files And ABI Surface | Host mirror and its provenance, inventory and verification. No ABI change. |
-| Applicable Rules | Protected scope explicitly approved. C2 full-file accounting, both CPU profiles and all applicable product gates. |
-| Verification | Check dependencies, preprocessing, exclusions, XP census, from-C2 staged Large delivery. |
-| Expected Markers | Stable active tokens and positions, explicit errors and no unneeded files or padding. |
-| Asset Needs | Existing releases, test assets and supported installations. |
-| Reporting Requirements | Actual counts, diff costs, gate results and residual risks. |
-| Stop Conditions | Unresolved production dependency or change to selected behavior. |
-| Exit Criteria | Reviewed edits, coherent dual release, Large, documentation gate, commit and remote identity. |
-| Similar-Issue Sweep | Check include search, assembly, generation, resources, tooling and supported profiles. |
+| Objective | Reconcile every live host point and distinguish recovery candidates from required behavior. |
+| Non-goals | No source edits, release changes or new exemptions. |
+| Reference Baseline | 49be2caf9, release t512s2a, pinned XP a2f6d7c93aa4. |
+| Files And ABI Surface | Status and review evidence. No ABI change. |
+| Applicable Rules | S2 verified C2 accounting and the existing two registers. |
+| Verification | Match point identity, both widths, coverage and subtotals. Inspect representative edits. |
+| Expected Markers | 176 files, 1,318 points, +4,071 / -1,622. |
+| Asset Needs | Local XP source and S2 census. |
+| Reporting Requirements | Functional costs, evidence, limits and next actions. |
+| Stop Conditions | Missing or inconsistent evidence. |
+| Exit Criteria | Reconciled review and proposed priorities, governance check and delivery. |
+| Similar-Issue Sweep | Check legacy scaffolding, declarations, ABI and runtime repairs across families. |
 
-## S2 Verification
+## S3 Review
 
+[Functional inventory](../etc/evidence/t512-s3.md) reconciles 16 families.
+Six functions require consumer and fixture verification before removal.
+No product changes. S2 coverage applies.
+
+## S2 Closure Record
+
+Owner closed S2 at 49be2caf9 including the former S3 cleanup scope.
 [Combined cleanup](../etc/evidence/t512-s2.md) removed 55,914 lines.
 Both CPU profiles preserve active code and coordinates. C2 raw lines
 122,961 → 101,093. Both revisions charge 1,318 points / 5,693 lines.
 Audit 17/17. Large t512s2a 46/46, 549 unit runs, both 17-case matrices,
-13 images verified at both destinations. S2 ready for review. T512 open.
+13 images verified at both destinations. T512 open.
 
 ## S1 Closure Record
 
