@@ -10,8 +10,9 @@ import { verifyCommandExitStatus } from '../Verify-CommandExitStatus.mjs';
 
 const { Suite, Observer, ReportRoot, RuntimeRoot, Baseline, Candidate, Iterations } =
     fixtureOptions(['Suite', 'Observer', 'ReportRoot'], ['RuntimeRoot', 'Baseline', 'Candidate', 'Iterations']);
-assert(['baseline', 'compare', 'packages', 'missing-marker'].includes(Suite), 'Unknown command performance suite');
-const compare = Suite === 'compare' || Suite === 'packages';
+assert(['baseline', 'compare', 'packages', 'console-edit', 'missing-marker'].includes(Suite), 'Unknown command performance suite');
+const editOnly = Suite === 'console-edit';
+const compare = Suite === 'compare' || Suite === 'packages' || editOnly;
 assert(compare ? Baseline && Candidate && !RuntimeRoot : RuntimeRoot && !Baseline && !Candidate,
     'Supply the runtime inputs for the selected suite');
 const iterations = Number(Iterations ?? (compare ? '3' : '5'));
@@ -35,8 +36,8 @@ if (compare) {
     delete env.MVDM_TEST_WORKER_PERFORMANCE;
     delete env.MVDM_WOW_NT_TRACE_PATH;
 }
-const cases = ['empty', 'edit', 'direct-seven'];
-const modes = ['Console', 'Window'];
+const cases = editOnly ? ['edit'] : ['empty', 'edit', 'direct-seven'];
+const modes = editOnly ? ['Console'] : ['Console', 'Window'];
 const rows = [];
 
 function identities(root) {
@@ -78,7 +79,7 @@ async function paired() {
     const records = Object.fromEntries(Object.entries(inputs).map(([variant, root]) => [variant, identities(root)]));
     const candidate = new Map(records.candidate.map(row => [row.Name.toLowerCase(), row.Hash]));
     const changes = new Set(['ntvdm.exe']);
-    if (Suite === 'packages') {
+    if (Suite === 'packages' || editOnly) {
         // Only stamped host images can differ. Compare guest files byte for byte.
         const manifests = Object.entries(inputs).map(([variant, root]) => {
             const hosts = JSON.parse(fs.readFileSync(path.join(root, 'product-system32-manifest.json')));
@@ -167,4 +168,4 @@ async function missingMarker() {
     writeJson(path.join(output, 'measurements.json'), rows);
 }
 
-await { compare: paired, packages: paired, baseline, 'missing-marker': missingMarker }[Suite]();
+await { compare: paired, packages: paired, 'console-edit': paired, baseline, 'missing-marker': missingMarker }[Suite]();

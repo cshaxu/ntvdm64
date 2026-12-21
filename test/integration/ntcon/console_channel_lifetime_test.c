@@ -1127,7 +1127,7 @@ static void test_dos_geometry_handoff(HANDLE canonical,SHORT rows)
      * cursor-containing tail without reflowing any of its cells. */
     CHECK(SetConsoleActiveScreenBuffer(canonical));
     CHECK(SetConsoleWindowInfo(canonical,TRUE,&tiny));
-    CHECK(opennt_console_resize_grid(canonical,&outer_size,FALSE,NULL));
+    CHECK(opennt_console_resize_grid(canonical,&outer_size,GRID_ABSOLUTE,NULL));
     CHECK(SetConsoleWindowInfo(canonical,TRUE,&full));
     CHECK(WriteConsoleOutputCharacterW(canonical,L"C",1,old_cell,&written) && written==1);
     CHECK(SetConsoleCursorPosition(canonical,old_cursor));
@@ -1135,7 +1135,7 @@ static void test_dos_geometry_handoff(HANDLE canonical,SHORT rows)
     CHECK(!frontend_session_create(&frontend));
     CHECK(!frontend_session_console(frontend,&input,&output));
     CHECK(SetConsoleWindowInfo(canonical,TRUE,&dos_view));
-    CHECK(opennt_console_resize_grid(canonical,&dos_size,FALSE,NULL));
+    CHECK(opennt_console_resize_grid(canonical,&dos_size,GRID_ABSOLUTE,NULL));
     CHECK(SetConsoleCursorPosition(canonical,dos_cursor));
     changed=shape;changed.bVisible=!shape.bVisible;
     CHECK(SetConsoleCursorInfo(canonical,&changed));
@@ -2130,7 +2130,7 @@ int main(int argc,char **argv)
      * this exact rectangle and cursor rather than restore startup geometry. */
     reduced.Right=min(reduced.Right,reduced.Left+current.dwMaximumWindowSize.X-1);
     reduced.Bottom=min(reduced.Bottom,reduced.Top+current.dwMaximumWindowSize.Y-1);
-    CHECK(opennt_console_resize_grid(canonical,NULL,TRUE,&reduced));
+    CHECK(opennt_console_resize_grid(canonical,NULL,GRID_ABSOLUTE,&reduced));
     CHECK(SetConsoleCursorPosition(canonical,(COORD){reduced.Left,reduced.Top}));
     current_cursor.bVisible=!current_cursor.bVisible;
     CHECK(SetConsoleCursorInfo(canonical,&current_cursor));

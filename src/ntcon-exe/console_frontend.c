@@ -48,27 +48,13 @@ static BOOL coordinate(int32_t value)
 
 DWORD frontend_console_prepare_text(HANDLE output,SMALL_RECT *window,COORD size)
 {
-    CONSOLE_SCREEN_BUFFER_INFO before,after;
-    SMALL_RECT physical={0,0,0,0};
+    CONSOLE_SCREEN_BUFFER_INFO before;
     if(!window || size.X<=0 || size.Y<=0)return ERROR_INVALID_PARAMETER;
     if(!GetConsoleScreenBufferInfo(output,&before))return GetLastError();
     if(before.dwSize.X==size.X && before.dwSize.Y==size.Y &&
         !window->Left && !window->Top && window->Right==size.X-1 && window->Bottom==size.Y-1)
         return ERROR_SUCCESS;
-    /* ConPTY treats a one-cell viewport as a one-cell backing page. Reduce
-     * only to the target's representable viewport before resizing storage;
-     * otherwise a shrinking handoff destroys the shared grid. */
-    physical.Right=min(size.X,min(before.dwSize.X,before.dwMaximumWindowSize.X))-1;
-    physical.Bottom=min(size.Y,min(before.dwSize.Y,before.dwMaximumWindowSize.Y))-1;
-    /* Reuse OpenNT ResizeScreenBuffer's no-reflow row retention. This only
-     * changes storage; the requesting worker owns its device interpretation. */
-    if(!opennt_console_resize_grid(output,NULL,TRUE,&physical) ||
-        !opennt_console_resize_grid(output,&size,FALSE,NULL) ||
-        !GetConsoleScreenBufferInfo(output,&after))return GetLastError();
-    if(after.dwSize.X!=size.X || after.dwSize.Y!=size.Y)return ERROR_RETRY;
-    physical.Right=min(size.X,after.dwMaximumWindowSize.X)-1;
-    physical.Bottom=min(size.Y,after.dwMaximumWindowSize.Y)-1;
-    if(!opennt_console_resize_grid(output,NULL,TRUE,&physical))return GetLastError();
+    if(!opennt_console_resize_grid(output,&size,GRID_FIT,NULL))return GetLastError();
     window->Left=window->Top=0;window->Right=size.X-1;window->Bottom=size.Y-1;
     return ERROR_SUCCESS;
 }
@@ -470,20 +456,8 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
     }
     case CONSOLE_IO_BUFFER_SIZE: {
         COORD size={(SHORT)s->width,(SHORT)s->height};
-        if(owner->logical_window) {
-            CONSOLE_SCREEN_BUFFER_INFO info;
-            ok=GetConsoleScreenBufferInfo(owner->output,&info);
-            if(!ok)break;
-            if(size.X>0 && size.Y>0 &&
-                (info.srWindow.Right>=size.X || info.srWindow.Bottom>=size.Y)) {
-                SMALL_RECT fit={0,0,
-                    min(info.srWindow.Right-info.srWindow.Left+1,size.X)-1,
-                    min(info.srWindow.Bottom-info.srWindow.Top+1,size.Y)-1};
-                ok=opennt_console_resize_grid(owner->output,NULL,TRUE,&fit);
-                if(!ok)break;
-            }
-        }
-        ok=opennt_console_resize_grid(owner->output,&size,FALSE,NULL);
+        ok=opennt_console_resize_grid(owner->output,&size,
+            owner->logical_window ? GRID_SHRINK : GRID_ABSOLUTE,NULL);
         if(ok && owner->logical_window) {
             SMALL_RECT *r=owner->logical_window;
             r->Right=min(r->Right,size.X-1);r->Bottom=min(r->Bottom,size.Y-1);
@@ -512,7 +486,7 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
                  * and cursor. Apply storage changes only at BUFFER_SIZE. */
                 if(ok)*owner->logical_window=rect;
             }
-        } else ok=opennt_console_resize_grid(owner->output,NULL,s->mode!=0,&rect);
+        } else ok=opennt_console_resize_grid(owner->output,NULL,s->mode ? GRID_ABSOLUTE : GRID_RELATIVE,&rect);
         break;
     }
     case CONSOLE_IO_READ_CELLS_A:

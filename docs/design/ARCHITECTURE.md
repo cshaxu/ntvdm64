@@ -73,7 +73,10 @@ and [monitor evidence](../etc/evidence/m0-t477-s4-vm-groups.md) record delivery.
 
 One registry per worker identifies each frontend by VM and incarnation.
 NTSRV checks the owning connection and rejects duplicate live VM handles
-within that connection. Protocol 68 removes the former group identifier.
+within that connection. Protocol 68 removed the former group identifier.
+From protocol 69, only NTSRV registers a worker against its reservation
+and undoes admission on failure. StartVdmWorker returns a duplicate of the
+parent event. A client cannot register a process through a separate Update RPC.
 The registry lock protects
 list/state changes only; authenticated RPC and thread joins occur outside them.
 Per-VM admission and retirement are serialized without blocking unrelated VMs.

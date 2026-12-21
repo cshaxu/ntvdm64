@@ -599,9 +599,7 @@ static DWORD service_vdm_admit(void *context,HANDLE process)
 registered:
     LeaveCriticalSection(&state->connection->service->lock);
     if(error)return error;
-    /* Update returns a borrowed receipt-table event. Typed RPC consumes its
-     * exported handle, just as Server_Update's export_handles does. Keep the
-     * table's event intact and prepare its transport duplicate before Resume. */
+    /* RPC consumes the duplicate. Keep the receipt-table event intact. */
     if(state->parent && !DuplicateHandle(GetCurrentProcess(),state->parent,
         GetCurrentProcess(),&state->parent_export,0,FALSE,DUPLICATE_SAME_ACCESS))
         return GetLastError();

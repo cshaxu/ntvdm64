@@ -824,7 +824,7 @@ Object.assign(profiles, {
             one('wow-shared-clock-test', [/WOW_SHARED_CLOCK_PASS checks=[1-9]\d*/], {
                 source: 'test/compat/wow_shared_clock_test.c'
             }),
-            one('base-dispatch-test', ['PASS eight same-thread BASE callbacks'], {
+            one('base-dispatch-test', ['PASS seven same-thread BASE callbacks'], {
                 source: 'test/compat/base_dispatch_test.c'
             })
         ],

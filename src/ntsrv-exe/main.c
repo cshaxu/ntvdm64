@@ -125,7 +125,6 @@ error_status_t Server_WaitFrontendConsoleRestored(PRPC_ASYNC_STATE async,handle_
     return ERROR_SUCCESS;
 }
 #define BASE_CHECK_REPLY_BYTES 40u
-#define BASE_UPDATE_REPLY_BYTES 32u
 
 static __declspec(noreturn) void basesrv_idle_fatal(PCSTR operation,DWORD error)
 {
@@ -906,34 +905,6 @@ error_status_t Server_Exit(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTIO
     }
     return basesrv_complete_rpc(async,error);
 }
-error_status_t Server_Update(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    ULONG generation,ULONG requestBytes,unsigned char *request,ULONG *parentEventCount,HANDLE **parentEvents,
-    ULONG *parentReceipt,ULONG *replyBytes,unsigned char reply[BASE_UPDATE_REPLY_BYTES])
-{
-    DWORD pid,error;
-    uint32_t required=0;
-    uint32_t parent_receipt=0;
-    HANDLE parent_event=NULL;
-    if (!parentEventCount || !parentEvents || !parentReceipt || !replyBytes || !reply) return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
-    *parentEventCount=0; *parentEvents=NULL; *parentReceipt=0; *replyBytes=0;
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if (error) return basesrv_complete_rpc(async,error);
-    error=OpenNtBaseServiceUpdate(connection,pid,generation,request,requestBytes,reply,
-        BASE_UPDATE_REPLY_BYTES,&required,&parent_event,&parent_receipt);
-    if (error) {
-        fprintf(stderr,"basesrv: Update rejected %lu\n",error); fflush(stderr);
-        return basesrv_complete_rpc(async,error);
-    }
-    if (required!=BASE_UPDATE_REPLY_BYTES) return basesrv_complete_rpc(async,ERROR_INVALID_DATA);
-    if (parent_event) {
-        error=export_handles(&parent_event,1,parentEvents);
-        if (error) return basesrv_complete_rpc(async,error);
-        *parentEventCount=1;
-    }
-    *parentReceipt=(ULONG)parent_receipt;
-    *replyBytes=required;
-    return basesrv_complete_rpc(async,ERROR_SUCCESS);
-}
 error_status_t Server_ExitCode(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
     ULONG generation,ULONG parentReceipt,ULONG *exitCode)
 {
@@ -984,7 +955,7 @@ int main(void)
         (void)OpenNtBaseServiceStop(service);
         return (int)error;
     }
-    result=RpcServerRegisterIf3(Server_vdm_service_v68_0_s_ifspec,NULL,NULL,
+    result=RpcServerRegisterIf3(Server_vdm_service_v69_0_s_ifspec,NULL,NULL,
         RPC_IF_ALLOW_SECURE_ONLY | RPC_IF_ALLOW_LOCAL_ONLY,RPC_C_LISTEN_MAX_CALLS_DEFAULT,
         (unsigned)-1,authorize,NULL);
     if (!result) {
@@ -1015,7 +986,7 @@ int main(void)
         if (result) basesrv_idle_fatal("RpcMgmtWaitServerListen",result);
     }
     {
-        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v68_0_s_ifspec,NULL,TRUE);
+        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v69_0_s_ifspec,NULL,TRUE);
         if (!result && cleanup) result=cleanup;
     }
     if (idle_timer) CloseHandle(idle_timer);

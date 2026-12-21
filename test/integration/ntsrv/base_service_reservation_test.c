@@ -1868,6 +1868,19 @@ int main(int argc,char **argv)
     CHECK(OpenNtBaseApplyCheckReply(answer,answerBytes,launcherGeneration,1,&reply));
     CHECK(reply.ReturnValue==STATUS_SUCCESS && !reply.u.CheckVDM.iTask && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     task=reply.u.CheckVDM.iTask;
+    update.u.UpdateVDMEntry.EntryIndex=UPDATE_VDM_PROCESS_HANDLE;
+    update.u.UpdateVDMEntry.BinaryType=BINARY_TYPE_DOS;
+    update.u.UpdateVDMEntry.iTask=task;
+    CHECK(OpenNtBaseEncodeUpdateCommand(
+        &update,2,launcherGeneration,updateWire,sizeof(updateWire),&updateWireBytes));
+    CHECK(OpenNtBaseServiceUpdate(launcher,GetCurrentProcessId(),launcherGeneration,
+        updateWire,updateWireBytes,NULL,0,&updateAnswerBytes,&parentEvent,&parentReceipt)==ERROR_INSUFFICIENT_BUFFER && updateAnswerBytes);
+    updateAnswer=malloc(updateAnswerBytes);CHECK(updateAnswer);
+    /* Registration must fail without a reservation and export no parent wait. */
+    CHECK(OpenNtBaseServiceUpdate(launcher,GetCurrentProcessId(),launcherGeneration,
+        updateWire,updateWireBytes,updateAnswer,updateAnswerBytes,&updateAnswerBytes,
+        &parentEvent,&parentReceipt)==ERROR_INVALID_PARAMETER);
+    CHECK(!parentEvent && !parentReceipt);
     CHECK(OpenNtBaseServiceCreateReservation(launcher,GetCurrentProcessId(),launcherGeneration,
         task,&reservation)==ERROR_SUCCESS);
     CHECK(GetModuleFileNameA(NULL,command,MAX_PATH));
@@ -1879,14 +1892,7 @@ int main(int argc,char **argv)
      * Update records its VDM process, then the worker connects and acquires.
      * This gives ExitVDM a real original ConsoleRecord and paired waits to
      * complete, rather than unit-testing a synthetic completion flag. */
-    update.u.UpdateVDMEntry.EntryIndex=UPDATE_VDM_PROCESS_HANDLE;
-    update.u.UpdateVDMEntry.BinaryType=BINARY_TYPE_DOS;
-    update.u.UpdateVDMEntry.iTask=task;
-    CHECK(OpenNtBaseEncodeUpdateCommand(
-        &update,2,launcherGeneration,updateWire,sizeof(updateWire),&updateWireBytes));
-    CHECK(OpenNtBaseServiceUpdate(launcher,GetCurrentProcessId(),launcherGeneration,
-        updateWire,updateWireBytes,NULL,0,&updateAnswerBytes,&parentEvent,&parentReceipt)==ERROR_INSUFFICIENT_BUFFER && updateAnswerBytes);
-    updateAnswer=malloc(updateAnswerBytes);CHECK(updateAnswer && OpenNtBaseServiceUpdate(
+    CHECK(OpenNtBaseServiceUpdate(
         launcher,GetCurrentProcessId(),launcherGeneration,updateWire,updateWireBytes,
         updateAnswer,updateAnswerBytes,&updateAnswerBytes,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
     CHECK(parentEvent!=NULL && parentReceipt!=0);

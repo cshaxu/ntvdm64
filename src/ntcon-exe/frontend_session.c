@@ -335,8 +335,8 @@ done:
 }
 static DWORD prepare_logical_surface(frontend_session *frontend,COORD requested,BOOL *committed)
 {
-    CONSOLE_SCREEN_BUFFER_INFO visible,native;
-    SMALL_RECT shrink,window;
+    CONSOLE_SCREEN_BUFFER_INFO visible;
+    SMALL_RECT window;
     COORD cursor,viewport_size;
     DWORD error;
     HANDLE incoming=NULL;
@@ -353,17 +353,9 @@ static DWORD prepare_logical_surface(frontend_session *frontend,COORD requested,
     if(cursor.X<0 || cursor.Y<0 || cursor.X>=viewport_size.X ||
         cursor.Y>=viewport_size.Y)cursor=(COORD){0,0};
     if(!SetConsoleCursorPosition(incoming,cursor)){error=GetLastError();goto fail;}
-    if(!GetConsoleScreenBufferInfo(incoming,&native)){error=GetLastError();goto fail;}
-    /* Logical viewports can exceed the host maximum after a prior handoff.
-     * Only shrink the actual native view before resizing copied storage. */
-    shrink=(SMALL_RECT){0,0,min(native.dwMaximumWindowSize.X,
-        min(native.srWindow.Right-native.srWindow.Left+1,viewport_size.X))-1,
-        min(native.dwMaximumWindowSize.Y,
-        min(native.srWindow.Bottom-native.srWindow.Top+1,viewport_size.Y))-1};
-    /* Window changes can resize/reflow even an inactive ConPTY buffer.
-     * Preserve the copied cells at both calls, before requested conversion. */
-    if(!opennt_console_resize_grid(incoming,NULL,TRUE,&shrink) ||
-        !opennt_console_resize_grid(incoming,&viewport_size,FALSE,NULL)){error=GetLastError();goto fail;}
+    if(!opennt_console_resize_grid(incoming,&viewport_size,GRID_VIEWPORT,NULL)) {
+        error=GetLastError();goto fail;
+    }
     window=(SMALL_RECT){0,0,viewport_size.X-1,viewport_size.Y-1};
     error=frontend_console_prepare_text(incoming,&window,requested);
     if(error)goto fail;

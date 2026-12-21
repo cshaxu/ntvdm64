@@ -328,56 +328,6 @@ static NTSTATUS exit_command(BOOL is_wow, BOOL notify_started, ULONG task, ULONG
     return STATUS_SUCCESS;
 }
 
-static NTSTATUS update_command(PBASE_UPDATE_VDM_ENTRY_MSG command)
-{
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
-    BASE_API_MSG decoded={0};
-    PBASE_API_MSG base=&decoded;
-    unsigned char reply[32];
-    unsigned char wire[sizeof(broker_vdm_message_header)+sizeof(broker_vdm_update_values)];
-    HANDLE parent_event=NULL,*parent_events=NULL;
-    uint32_t request=(uint32_t)InterlockedIncrement(&request_id),wire_bytes=0;
-    ULONG parent_event_count=0,reply_bytes=0,receipt=0;
-    DWORD error=ERROR_INVALID_DATA;
-    BOOL applied=FALSE;
-    if (!request) request=(uint32_t)InterlockedIncrement(&request_id);
-    decoded.u.UpdateVDMEntry=*command;
-    if (!OpenNtBaseEncodeUpdateCommand(base,request,client.generation,wire,sizeof(wire),&wire_bytes))
-        return rpc_failure(ERROR_INVALID_DATA);
-    {
-        RPC_ASYNC_STATE async;
-        error=OpenNtBaseClientFailure(0);
-        if(!error)error=common_rpc_begin_async(&async);
-        if(!error) {
-            RpcTryExcept {
-                Client_Update(&async,client.binding,client.connection,client.process,client.generation,
-                    wire_bytes,wire,&parent_event_count,&parent_events,&receipt,&reply_bytes,reply);
-            }
-            RpcExcept(1) { error=RpcExceptionCode(); }
-            RpcEndExcept
-            error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,
-                INFINITE));
-        }
-    }
-    if (!error && reply_bytes==sizeof(reply) && parent_event_count<=1 &&
-        (!parent_event_count || parent_events)) {
-        if (parent_event_count) {parent_event=parent_events[0];parent_events[0]=NULL;}
-        applied=OpenNtBaseApplyUpdateReply(reply,(uint32_t)reply_bytes,client.generation,request,base);
-    }
-    if (applied) {
-        command->WaitObjectForParent=parent_event;
-        parent_event_handle=parent_event;
-        parent_receipt=receipt;
-        parent_event=NULL;
-    }
-    release_handle_array(parent_events,parent_event_count);
-    if (parent_event) CloseHandle(parent_event);
-    if (error || !applied) {
-        return rpc_failure(error ? error : ERROR_INVALID_DATA);
-    }
-    return (NTSTATUS)base->ReturnValue;
-}
-
 static NTSTATUS exit_code_command(HANDLE parent, ULONG *code)
 {
     common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
@@ -459,7 +409,6 @@ DWORD OpenNtBaseClientStartVdmWorker(PCWSTR environment,DWORD characters,DWORD s
         if(*worker)CloseHandle(*worker);if(*parent)CloseHandle(*parent);
         *worker=*parent=NULL;
     } else {
-        /* Same process-local receipt mapping as original Update's RPC facade. */
         parent_event_handle=*parent;parent_receipt=receipt;
     }
     return error;
@@ -564,7 +513,7 @@ static NTSTATUS transport_status(DWORD error)
 DWORD NtvdmBaseConnectExecution(DWORD milliseconds)
 {
     static const ntvdm_base_transport transport = {
-        transport_status, check_command, get_command, update_command, exit_command,
+        transport_status, check_command, get_command, exit_command,
         exit_code_command, reenter_command, register_wow, first_vdm
     };
     DWORD error=OpenNtBaseClientConnectCurrentTimeout(milliseconds);

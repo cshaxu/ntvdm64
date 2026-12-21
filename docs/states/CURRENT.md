@@ -11,6 +11,11 @@ S9 awaits admission. See the [remaining sequence](../proposals/proposal-layer-qu
 B 12221 to 12072, production -154, project code -153. No mirror changes.
 From-B t513s8d Large passed 47/47 with 704 unit executions after scoped
 audio retry. Both releases verified. First misses remain recorded.
+Reopening P8-P11 at e53566d32e closed with protocol 69 and one grid
+snapshot per resize sequence. Production -83, project code -163 in this
+round, B 12118. No mirror edits. From-B t513s8e Large 47/47 first pass,
+704 unit executions, both releases verified. See S8 evidence for paired
+EDIT measurements and attribution limits.
 
 ## S7 Closure Record
 

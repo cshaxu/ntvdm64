@@ -37,19 +37,18 @@ static NTSTATUS check(PBASE_CHECKVDM_MSG p) { CHECK(p); return hit(1); }
 static NTSTATUS get(PBASE_GET_NEXT_VDM_COMMAND_MSG p,HANDLE *wait,ULONGLONG *direct)
 { CHECK(p && wait && direct); *wait=supplied_wait; *direct=supplied_direct;
   p->VDMState=get_flags; p->CmdLen=get_length; hit(2); return get_result; }
-static NTSTATUS update(PBASE_UPDATE_VDM_ENTRY_MSG p) { CHECK(p); return hit(3); }
 static BOOL expected_notify, expected_wow;static ULONG expected_task;
 static NTSTATUS exit_vdm(BOOL wow,BOOL notify,ULONG task,ULONG *release)
-{ CHECK(wow==expected_wow && notify==expected_notify && task==expected_task && release); *release=release_wait; return hit(4); }
+{ CHECK(wow==expected_wow && notify==expected_notify && task==expected_task && release); *release=release_wait; return hit(3); }
 static NTSTATUS code(HANDLE parent,ULONG *value)
-{ CHECK(parent==(HANDLE)17 && value); *value=37; return hit(5); }
+{ CHECK(parent==(HANDLE)17 && value); *value=37; return hit(4); }
 static NTSTATUS reenter(ULONG value)
-{ CHECK(value==INCREMENT_REENTER_COUNT); return hit(6); }
-static NTSTATUS register_wow(ULONG window) { CHECK(window==23); return hit(7); }
-static NTSTATUS first(ULONG *value) { CHECK(value); *value=1; return hit(8); }
+{ CHECK(value==INCREMENT_REENTER_COUNT); return hit(5); }
+static NTSTATUS register_wow(ULONG window) { CHECK(window==23); return hit(6); }
+static NTSTATUS first(ULONG *value) { CHECK(value); *value=1; return hit(7); }
 int main(void)
 {
-    const ntvdm_base_transport transport={status,check,get,update,exit_vdm,code,reenter,register_wow,first};
+    const ntvdm_base_transport transport={status,check,get,exit_vdm,code,reenter,register_wow,first};
     BASE_API_MSG m={0};
     const ntvdm_base_transport *t;
     unsigned i;
@@ -72,27 +71,26 @@ int main(void)
         }
         expected_notify=expected_wow=0;expected_task=0;
     }
-    for(i=0;i<8;++i) {
+    for(i=0;i<7;++i) {
         ZeroMemory(&m,sizeof(m)); selected=calls=0;
-        if(i==4)m.u.GetVDMExitCode.hParent=(HANDLE)17;
-        if(i==5)m.u.SetReenterCount.fIncDec=INCREMENT_REENTER_COUNT;
-        if(i==6)m.u.RegisterWowExec.hwndWowExec=(HANDLE)23;
+        if(i==3)m.u.GetVDMExitCode.hParent=(HANDLE)17;
+        if(i==4)m.u.SetReenterCount.fIncDec=INCREMENT_REENTER_COUNT;
+        if(i==5)m.u.RegisterWowExec.hwndWowExec=(HANDLE)23;
         for(int failed=0;failed<2;failed++) {
             transport_failure=failed?STATUS_PORT_DISCONNECTED:STATUS_SUCCESS;
             NTSTATUS rc=ntvdm_base_client(&t);
             if(NT_SUCCESS(rc))switch(i){
             case 0:rc=t->check(&m.u.CheckVDM);break;
             case 1:rc=ntvdm_base_next(&m.u.GetNextVDMCommand);break;
-            case 2:rc=t->update(&m.u.UpdateVDMEntry);break;
-            case 3:rc=ntvdm_base_exit(&m.u.ExitVDM);break;
-            case 4:rc=t->exit_code(m.u.GetVDMExitCode.hParent,&m.u.GetVDMExitCode.ExitCode);break;
-            case 5:rc=t->reenter(m.u.SetReenterCount.fIncDec);break;
-            case 6:rc=t->register_wow(HandleToUlong(m.u.RegisterWowExec.hwndWowExec));break;
-            case 7:rc=t->first(&m.u.IsFirstVDM.FirstVDM);break;
+            case 2:rc=ntvdm_base_exit(&m.u.ExitVDM);break;
+            case 3:rc=t->exit_code(m.u.GetVDMExitCode.hParent,&m.u.GetVDMExitCode.ExitCode);break;
+            case 4:rc=t->reenter(m.u.SetReenterCount.fIncDec);break;
+            case 5:rc=t->register_wow(HandleToUlong(m.u.RegisterWowExec.hwndWowExec));break;
+            case 6:rc=t->first(&m.u.IsFirstVDM.FirstVDM);break;
             }
             CHECK(rc==transport_failure && selected==i+1 && calls==1);
-            if(i==4)CHECK(m.u.GetVDMExitCode.ExitCode==37);
-            if(i==7)CHECK(m.u.IsFirstVDM.FirstVDM==1);
+            if(i==3)CHECK(m.u.GetVDMExitCode.ExitCode==37);
+            if(i==6)CHECK(m.u.IsFirstVDM.FirstVDM==1);
         }
         transport_failure=STATUS_SUCCESS;
     }
@@ -132,7 +130,7 @@ int main(void)
     }
     ntvdm_base_bind_transport(NULL);
     CHECK(!NT_SUCCESS(ntvdm_base_client(&t)));
-    puts("PASS eight same-thread BASE callbacks, typed requests, disconnected transport and unbind; transport mocked");
+    puts("PASS seven same-thread BASE callbacks, typed requests, disconnected transport and unbind; transport mocked");
     printf("PASS %u assertions\n",checks);
     return 0;
 }

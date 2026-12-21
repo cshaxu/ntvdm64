@@ -4,7 +4,6 @@ interface vdm_service
     [async] Check();
     [async] Get();
     [async] Exit();
-    [async] Update();
     [async] ExitCode();
     [async] Reenter();
     [async] AttachFile();
