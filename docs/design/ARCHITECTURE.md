@@ -156,14 +156,14 @@ Do not infer support for a PMODE32 USER binary from this profile.
 USER32 owns window and menu relationships, contents and geometry. Sample
 the full HWND returned by a serviced call and its typed message operands.
 No desktop traversal, periodic publisher or copied guest WND/CLS is needed.
-Only managed objects carry task cleanup ownership. An external short alias
-does not transfer that ownership.
+A short alias never transfers ownership of the native window.
 
-The worker page domain keeps a host record for each observed HWND slot.
-Retirement immediately removes it from lookup. Existing callback and object
-borrows can retain the exact generation across destruction, slot reuse and
-task switches. Private WOW words, original control state and class bindings
-stay with their existing host owners. Refresh live fields at consumption.
+The worker page domain keeps only the complete HWND for each observed
+short handle. A new observation replaces the same slot. Lookup validates
+the native handle and discards stale entries. Desktop registration also
+prunes stale entries. WOW32 owns temporary callback views independently
+of the lookup table. These views survive nested destruction until callback
+return. Refresh live fields at consumption.
 A failed execution handoff after native mutation is terminal. The operation
 must never be replayed. [Current](../states/CURRENT.md) records delivery.
 

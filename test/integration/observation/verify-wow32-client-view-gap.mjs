@@ -46,8 +46,8 @@ export function verifyClientView(root) {
             'domain.guest_teb+0x18', 'domain.guest_teb+0x50',
             'int mvdm_softpc_wow_page_domain_client_desktop_ready(void)',
             'int mvdm_softpc_wow_page_domain_set_expected_windows_version',
-            'while(!domain.serial || lookup(domain.serial))', 'w->token=domain.serial',
-            'mvdm_softpc_wow_page_domain_borrow_window', 'mvdm_softpc_wow_page_domain_release_window'
+            'window_record **p=slot(index)', 'if(w&&!IsWindow((HWND)full))',
+            'if(ok)(*p)->window=full;'
         ],
         'src/mvdm-guest/wow16/user/init.c': ['NotifyWow(NW_FINALUSERINIT, (LPBYTE)&UserInit16)'],
         'src/mvdm-host/wow32/wuman.c': ['case NW_FINALUSERINIT:', 'pfinit16->lpDWPBits'],

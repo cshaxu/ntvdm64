@@ -9,21 +9,11 @@ enum { PAGE_BYTES=4096, CLOCK_GUEST=0x7ffe0000 };
    for every GDT slot except the WOW user flat selector and guest TEB. */
 typedef struct window_record {
     struct window_record *next;
-    ULONG window,token,pid,tid,borrows;
-    BOOL managed,retired,retained;
-    mvdm_softpc_wow_window_words_view words;
-    void *storage;
-    mvdm_softpc_wow_host_window_dispose release;
+    ULONG window;
 } window_record;
-static void destroy_record(window_record *w)
-{
-    if(w->release)w->release(w->storage);
-    free(w);
-}
 static struct {
     SRWLOCK lock;
-    window_record *windows;
-    ULONG serial,callback[2];
+    window_record *windows[256];
     compat_host_context *owner;
     ULONG directory,original_cr3,original_gdt,gdt,guest_teb;
     USHORT limit;
@@ -37,17 +27,25 @@ static void report(const char *stage)
     const mvdm_cpu_access *c=mvdm_cpu_access_current();
     mvdm_softpc_report_dpmi_mode_state(stage,c->cr0(),c->cr3(),0,0,0,0);
 }
+static void prune_windows(BOOL all)
+{
+    for(unsigned i=0;i<ARRAYSIZE(domain.windows);++i){
+        window_record **p=&domain.windows[i];
+        while(*p){
+            window_record *w=*p;
+            if(!all && IsWindow((HWND)w->window)){p=&w->next;continue;}
+            *p=w->next;
+            free(w);
+        }
+    }
+}
 static void dispose(void *arg)
 {
     (void)arg;
     const mvdm_cpu_access *c=mvdm_cpu_access_current();
     mvdm_softpc_wow_page_domain_leave_protected();
     compat_wow_shared_clock_stop(&domain.clock);
-    while(domain.windows){
-        window_record *w=domain.windows;
-        domain.windows=w->next;
-        destroy_record(w);
-    }
+    prune_windows(TRUE);
     if(domain.clock_address)c->remove_virtual_memory(domain.clock_address);
     compat_wow_shared_clock_dispose(&domain.clock);
     if(domain.directory)c->free_virtual_memory(domain.directory);
@@ -147,37 +145,13 @@ int mvdm_softpc_wow_page_domain_enter(void)
     return 1;
 }
 
-/* HWND generations are host-only. A callback owns one borrow until restored;
-   switching tasks transfers the pair, not the borrow, and never maps a WND. */
-static void withdraw(window_record *,ULONG *);
-static window_record *current(USHORT index)
+/* Only a native HWND is needed to widen a guest handle. Callback WW
+   copies belong to WOW32 and never borrow an entry from this table. */
+static window_record **slot(USHORT index)
 {
-    for(window_record *w=domain.windows;w;w=w->next)
-        if(!w->retired && LOWORD(w->window)==index){
-            if(w->managed || IsWindow((HWND)w->window))return w;
-            withdraw(w,NULL);break;
-        }
-    return NULL;
-}
-static window_record *lookup(ULONG token)
-{
-    for(window_record *w=domain.windows;w;w=w->next)
-        if(w->token==token)return w;
-    return NULL;
-}
-static void collect(window_record *w)
-{
-    if(!w->retired || w->retained || w->borrows)return;
-    window_record **p=&domain.windows;
-    while(*p!=w)p=&(*p)->next;
-    *p=w->next;
-    destroy_record(w);
-}
-static void withdraw(window_record *w,ULONG *retained)
-{
-    w->retired=TRUE;
-    if(retained){*retained=w->token;w->retained=TRUE;}
-    collect(w);
+    window_record **p=&domain.windows[LOBYTE(index)^HIBYTE(index)];
+    while(*p && LOWORD((*p)->window)!=index)p=&(*p)->next;
+    return p;
 }
 static int enter_windows(void)
 {
@@ -187,195 +161,41 @@ static int enter_windows(void)
     AcquireSRWLockExclusive(&domain.lock);
     return 1;
 }
-static ULONG finish(ULONG result,DWORD saved)
-{
-    ReleaseSRWLockExclusive(&domain.lock);
-    SetLastError(saved);
-    return result;
-}
-static int observe(ULONG full,BOOL adopt,const mvdm_softpc_wow_window_words_view *words)
-{
-    DWORD saved=GetLastError(),pid=0;
-    HWND h=(HWND)full;
-    DWORD tid=GetWindowThreadProcessId(h,&pid);
-    if(!tid || !pid || !LOWORD(full))return 0;
-    mvdm_softpc_wow_window_words_view native={0};
-    if(!words){
-        native.style=GetWindowLongW(h,GWL_STYLE);
-        native.exstyle=GetWindowLongW(h,GWL_EXSTYLE);
-        native.module=GetWindowLongW(h,GWL_HINSTANCE);
-    }
-    BOOL sweep=!adopt && h==GetDesktopWindow();
-    if(!enter_windows())return 0;
-    if(sweep){
-        window_record *next;
-        for(window_record *w=domain.windows;w;w=next){
-            next=w->next;
-            if(!w->retired && !w->managed && !IsWindow((HWND)w->window))withdraw(w,NULL);
-        }
-    }
-    window_record *w=current(LOWORD(full));
-    if(w && w->managed)return finish(!adopt && w->window==full,saved);
-    if(!w || w->window!=full || w->pid!=pid || w->tid!=tid){
-        window_record *fresh=calloc(1,sizeof(*fresh));
-        if(!fresh)return finish(0,ERROR_OUTOFMEMORY);
-        if(w)withdraw(w,NULL);
-        w=fresh;
-        w->window=full;w->pid=pid;w->tid=tid;
-        do {++domain.serial;} while(!domain.serial || lookup(domain.serial));
-        w->token=domain.serial;
-        w->next=domain.windows;domain.windows=w;
-    }
-    w->managed=adopt;
-    w->words=words?*words:native;
-    return finish(1,saved);
-}
-int mvdm_softpc_wow_page_domain_publish_handle(ULONG full,const mvdm_softpc_wow_window_words_view *words)
-{return observe(full,TRUE,words);}
 int mvdm_softpc_wow_page_domain_refresh_window(ULONG full)
 {
-    return observe(full,FALSE,NULL);
+    DWORD saved=GetLastError();
+    if(!LOWORD(full)||!enter_windows())return 0;
+    if(!IsWindow((HWND)full)){
+        ReleaseSRWLockExclusive(&domain.lock);
+        SetLastError(ERROR_INVALID_WINDOW_HANDLE);
+        return 0;
+    }
+    if((HWND)full==GetDesktopWindow())prune_windows(FALSE);
+    window_record **p=slot(LOWORD(full));
+    if(!*p)*p=calloc(1,sizeof(**p));
+    BOOL ok=*p!=NULL;
+    if(ok)(*p)->window=full;
+    ReleaseSRWLockExclusive(&domain.lock);
+    SetLastError(ok?saved:ERROR_OUTOFMEMORY);
+    return ok;
 }
 int mvdm_softpc_wow_page_domain_client_desktop_ready(void)
 {
     return mvdm_softpc_wow_page_domain_active() && domain.selected &&
         mvdm_softpc_wow_page_domain_refresh_window((ULONG)GetDesktopWindow());
 }
-int mvdm_softpc_wow_page_domain_cancel_native_adoption(ULONG full,ULONG token)
-{
-    DWORD saved=GetLastError();
-    if(!enter_windows())return 0;
-    window_record *w=current(LOWORD(full));
-    BOOL ok=w && w->window==full && w->token==token && w->managed;
-    if(ok)w->managed=FALSE;
-    return finish(ok,saved);
-}
-int mvdm_softpc_wow_page_domain_retire_handle(USHORT index,ULONG *retained)
-{
-    DWORD saved=GetLastError();
-    if(!enter_windows())return 0;
-    window_record *w=current(index);
-    if(!w)return finish(0,ERROR_INVALID_WINDOW_HANDLE);
-    withdraw(w,retained);
-    return finish(1,saved);
-}
 ULONG mvdm_softpc_wow_page_domain_window_handle(USHORT index)
 {
     DWORD saved=GetLastError();
     if(!enter_windows())return 0;
-    window_record *w=current(index);
-    return finish(w?w->window:0,saved);
-}
-static ULONG borrow_window(ULONG full,ULONG *saved_pair)
-{
-    DWORD saved=GetLastError();
-    if(!enter_windows())return 0;
-    window_record *w=current(LOWORD(full));
-    if(!w || w->window!=full)return finish(0,ERROR_INVALID_WINDOW_HANDLE);
-    ++w->borrows;
-    if(saved_pair){
-        memcpy(saved_pair,domain.callback,sizeof domain.callback);
-        domain.callback[0]=full;domain.callback[1]=w->token;
+    window_record **p=slot(index),*w=*p;
+    ULONG full=w?w->window:0;
+    if(w&&!IsWindow((HWND)full)){
+        *p=w->next;
+        free(w);
+        full=0;
     }
-    return finish(w->token,saved);
-}
-ULONG mvdm_softpc_wow_page_domain_borrow_window(ULONG full)
-{return borrow_window(full,NULL);}
-int mvdm_softpc_wow_page_domain_callback_window(ULONG full,ULONG *saved_pair)
-{return saved_pair && borrow_window(full,saved_pair);}
-static int drop(ULONG token,BOOL retained)
-{
-    DWORD saved=GetLastError();
-    if(!enter_windows())return 0;
-    window_record *w=lookup(token);
-    if(!w || !(retained?w->retained:w->borrows))return finish(0,ERROR_INVALID_STATE);
-    if(retained)w->retained=FALSE;else --w->borrows;
-    collect(w);
-    return finish(1,saved);
-}
-int mvdm_softpc_wow_page_domain_release_window(ULONG token){return drop(token,FALSE);}
-int mvdm_softpc_wow_page_domain_release_retained_window(ULONG token){return drop(token,TRUE);}
-int mvdm_softpc_wow_page_domain_bind_window_host_storage(ULONG token,void *storage,mvdm_softpc_wow_host_window_dispose release)
-{
-    DWORD saved=GetLastError();
-    if(!storage || !release || !enter_windows())return 0;
-    window_record *w=lookup(token);
-    if(!w || !w->borrows || w->retired || w->storage)return finish(0,ERROR_INVALID_STATE);
-    w->storage=storage;w->release=release;
-    return finish(1,saved);
-}
-void *mvdm_softpc_wow_page_domain_window_host_storage(ULONG token)
-{
-    DWORD saved=GetLastError();
-    if(!enter_windows())return NULL;
-    window_record *w=lookup(token);
-    void *p=w && w->borrows?w->storage:NULL;
-    finish(1,saved);
-    return p;
-}
-int mvdm_softpc_wow_page_domain_retain_host_window(ULONG token,void *storage)
-{
-    DWORD saved=GetLastError();
-    if(!storage || !enter_windows())return 0;
-    window_record *w=lookup(token);
-    if(!w || w->storage!=storage)return finish(0,ERROR_INVALID_STATE);
-    ++w->borrows;
-    return finish(1,saved);
-}
-int mvdm_softpc_wow_page_domain_read_window_words_view(ULONG token,mvdm_softpc_wow_window_words_view *words)
-{
-    DWORD saved=GetLastError();
-    if(!words || !enter_windows())return 0;
-    window_record *w=lookup(token);
-    if(!w || !w->borrows)return finish(0,ERROR_INVALID_STATE);
-    *words=w->words;
-    return finish(1,saved);
-}
-int mvdm_softpc_wow_page_domain_read_window_identity(ULONG token,ULONG *pid,ULONG *tid)
-{
-    DWORD saved=GetLastError();
-    if(!pid || !tid || !enter_windows())return 0;
-    window_record *w=lookup(token);
-    if(!w || !w->borrows)return finish(0,ERROR_INVALID_STATE);
-    *pid=w->pid;*tid=w->tid;
-    return finish(1,saved);
-}
-static BOOL valid_pair(const ULONG *pair)
-{
-    if(!pair || (!pair[0] && !pair[1]))return TRUE;
-    window_record *w=lookup(pair[1]);
-    return w && w->borrows && w->window==pair[0];
-}
-int mvdm_softpc_wow_page_domain_restore_callback(const ULONG *pair)
-{
-    DWORD saved=GetLastError();
-    if(!pair || !enter_windows())return 0;
-    window_record *w=lookup(domain.callback[1]);
-    if(!w || !w->borrows || !valid_pair(pair))return finish(0,ERROR_INVALID_STATE);
-    memcpy(domain.callback,pair,sizeof domain.callback);
-    --w->borrows;collect(w);
-    return finish(1,saved);
-}
-int mvdm_softpc_wow_page_domain_borrow_callback_window(ULONG full,ULONG *token)
-{
-    DWORD saved=GetLastError();
-    if(!token || !enter_windows())return 0;
-    if(!valid_pair(domain.callback))return finish(0,ERROR_INVALID_STATE);
-    *token=full==domain.callback[0]?domain.callback[1]:0;
-    if(*token)++lookup(*token)->borrows;
-    return finish(1,saved);
-}
-int mvdm_softpc_wow_page_domain_exchange_client_context(ULONG *previous,ULONG version,const ULONG *next)
-{
-    DWORD saved=GetLastError();
-    ULONG pair[2]={0};
-    if(next)memcpy(pair,next,sizeof pair);
-    if(!enter_windows())return 0;
-    const mvdm_cpu_access *c=mvdm_cpu_access_current();
-    if(!domain.active || !c || !c->paging() || c->cr3()!=domain.directory || !valid_pair(pair))
-        return finish(0,ERROR_INVALID_STATE);
-    c->store_dword(domain.guest_teb+0x50,version);
-    if(previous)memcpy(previous,domain.callback,sizeof pair);
-    memcpy(domain.callback,pair,sizeof pair);
-    return finish(1,saved);
+    ReleaseSRWLockExclusive(&domain.lock);
+    SetLastError(saved);
+    return full;
 }

@@ -9,8 +9,7 @@ HWND WINAPI wow_user_window_public_handle(HWND guest)
         SetLastError(ERROR_INVALID_PARAMETER);
         return NULL;
     }
-    HWND native = (HWND)mvdm_softpc_wow_page_domain_window_handle(LOWORD(guest));
-    return native && IsWindow(native) ? native : NULL;
+    return (HWND)mvdm_softpc_wow_page_domain_window_handle(LOWORD(guest));
 }
 HWND WINAPI wow_user_window_public_guest_handle(HWND native)
 {

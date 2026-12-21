@@ -11,9 +11,6 @@ extern void setup_vga_globals(void);
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
 ULONG fixture_page_guest_teb(void);
 int fixture_page_is_observed(ULONG);
-ULONG fixture_callback_token(void);
-ULONG fixture_callback_window(void);
-
 extern BOOL ntvdm_dpmi_initialize(void);
 extern void sas_init(uint32_t size);
 extern void sas_term(void);
@@ -70,7 +67,7 @@ VOID WINAPI wow_window_words_release(PVOID);
 PVOID WINAPI wow_user_borrow_window(HWND);
 PVOID WINAPI wow_borrow_mark(void);
 VOID WINAPI wow_borrow_pop(PVOID);
-static unsigned disposals,depth,callbacks;
+static unsigned depth,callbacks;
 static DWORD WINAPI observe_callback(HWND w,UINT m,UINT p,LONG l,DWORD procedure,PVOID words)
 {
     CHECK(procedure==0xd00800aa&&words&&wow_user_borrow_window(w)==words);
@@ -102,8 +99,6 @@ static BOOL verify_dispatch(HWND w)
     CHECK((ULONG)guest==LOWORD(w)&&wow_user_window_public_handle(guest)==w);
     return TRUE;
 }
-static void __cdecl dispose(void *storage){++disposals;free(storage);}
-
 static LRESULT CALLBACK standard_proc(HWND w,UINT m,WPARAM p,LPARAM l)
 {
     return DefWindowProcA(w,m,p,l);
@@ -238,7 +233,7 @@ static BOOL verify_graph(HWND w)
     return TRUE;
 }
 
-static BOOL verify_borrows(ULONG teb,HWND *shutdown)
+static BOOL verify_borrows(HWND *shutdown)
 {
     HWND hwnd=CreateWindowA("STATIC","Owner",WS_POPUP,0,0,90,90,NULL,NULL,GetModuleHandle(NULL),NULL);
     ULONG h=(ULONG)hwnd;
@@ -247,47 +242,31 @@ static BOOL verify_borrows(ULONG teb,HWND *shutdown)
     CHECK(verify_classes(hwnd)&&verify_dialogs(hwnd)&&verify_graph(hwnd));
     CHECK(DOMAIN(refresh_window)(h)&&fixture_page_is_observed(h));
     CHECK(DOMAIN(window_handle)(LOWORD(h))==h);
-    CHECK(!DOMAIN(borrow_window)(h^0x10000));
-    ULONG t=DOMAIN(borrow_window)(h),pid,tid;
-    CHECK(t&&DOMAIN(read_window_identity)(t,&pid,&tid));
-    CHECK(pid==GetCurrentProcessId()&&tid==GetCurrentThreadId());
-    mvdm_softpc_wow_window_words_view words={0};
-    CHECK(DOMAIN(read_window_words_view)(t,&words)&&words.style==(DWORD)GetWindowLongA(hwnd,GWL_STYLE));
-    void *storage=malloc(32);
-    CHECK(storage&&DOMAIN(bind_window_host_storage)(t,storage,dispose)&&DOMAIN(window_host_storage)(t)==storage);
-    CHECK(!DOMAIN(bind_window_host_storage)(t,storage,dispose));
-    ULONG outer[2],inner[2],saved[2],invalid[2]={h,t+1},extra=0;
-    CHECK(DOMAIN(callback_window)(h,outer)&&!outer[0]&&!outer[1]);
-    CHECK(fixture_callback_window()==h&&fixture_callback_token()==t);
-    CHECK(DOMAIN(borrow_callback_window)(h,&extra)&&extra==t&&DOMAIN(release_window)(extra));
-    CHECK(DOMAIN(callback_window)(h,inner)&&inner[0]==h&&inner[1]==t);
-    CHECK(!DOMAIN(restore_callback)(invalid)&&fixture_callback_token()==t);
-    CHECK(DOMAIN(exchange_client_context)(saved,0x30a,NULL)&&saved[0]==h&&saved[1]==t);
-    CHECK(c_sas_dw_at(teb+0x50)==0x30a&&!fixture_callback_token());
-    CHECK(!DOMAIN(exchange_client_context)(NULL,0x400,invalid)&&c_sas_dw_at(teb+0x50)==0x30a);
-    CHECK(DOMAIN(exchange_client_context)(NULL,0,saved)&&fixture_callback_token()==t);
-    ULONG retained=0;
-    CHECK(DOMAIN(retire_handle)(LOWORD(h),&retained)&&retained==t);
-    CHECK(!DOMAIN(window_handle)(LOWORD(h))&&!DOMAIN(borrow_window)(h));
-    CHECK(DOMAIN(refresh_window)(h));
-    ULONG replacement=DOMAIN(borrow_window)(h);
-    CHECK(replacement&&replacement!=t&&!DOMAIN(window_host_storage)(replacement));
-    CHECK(DOMAIN(restore_callback)(inner)&&DOMAIN(restore_callback)(outer));
-    CHECK(DOMAIN(release_window)(t)&&!disposals&&DOMAIN(release_retained_window)(t)&&disposals==1);
-    CHECK(!DOMAIN(release_window)(t)&&!DOMAIN(release_retained_window)(t));
-    // A retained generation may be released first while the callback still borrows it.
-    CHECK(DOMAIN(publish_handle)(h,&words)&&!DOMAIN(publish_handle)(h,&words));
-    CHECK(DOMAIN(retire_handle)(LOWORD(h),&retained)&&retained==replacement);
-    CHECK(DOMAIN(release_retained_window)(replacement)&&!DOMAIN(release_retained_window)(replacement));
-    CHECK(DOMAIN(read_window_identity)(replacement,&pid,&tid)&&DOMAIN(release_window)(replacement));
-    CHECK(!DOMAIN(read_window_identity)(replacement,&pid,&tid));
-    CHECK(DOMAIN(refresh_window)(h));
+    SetLastError(ERROR_IO_PENDING);
+    CHECK(DOMAIN(refresh_window)(h)&&GetLastError()==ERROR_IO_PENDING);
+    CHECK(!DOMAIN(refresh_window)(MAKELONG(LOWORD(h),HIWORD(h)==1?2:1))&&DOMAIN(window_handle)(LOWORD(h))==h);
     CHECK(DestroyWindow(hwnd)&&!DOMAIN(window_handle)(LOWORD(h)));
+    CHECK(!fixture_page_is_observed(h)&&!DOMAIN(refresh_window)(h));
+
+    /* Interleave destroyed windows with live ones without doing a lookup.
+       Desktop refresh must unlink stale records and keep live identities. */
+    ULONG handles[16];
+    for(unsigned i=0;i<ARRAYSIZE(handles);++i){
+        handles[i]=(ULONG)CreateWindowA("STATIC","",WS_POPUP,0,0,20,20,NULL,NULL,GetModuleHandle(NULL),NULL);
+        CHECK(handles[i]&&DOMAIN(refresh_window)(handles[i]));
+    }
+    for(unsigned i=0;i<ARRAYSIZE(handles);i+=2)CHECK(DestroyWindow((HWND)handles[i]));
+    CHECK(DOMAIN(client_desktop_ready)());
+    for(unsigned i=0;i<ARRAYSIZE(handles);++i){
+        CHECK(fixture_page_is_observed(handles[i])==(int)(i&1));
+        if(i&1){
+            CHECK(DOMAIN(window_handle)(LOWORD(handles[i]))==handles[i]);
+            CHECK(DestroyWindow((HWND)handles[i]));
+        }
+    }
     fprintf(stderr,"WOW_CALLBACK_BORROWS_OK\n");
     *shutdown=CreateWindowA("STATIC","Shutdown",WS_POPUP,0,0,90,90,NULL,NULL,GetModuleHandle(NULL),NULL);
     h=(ULONG)*shutdown;CHECK(h&&DOMAIN(refresh_window)(h));
-    t=DOMAIN(borrow_window)(h);storage=malloc(32);
-    CHECK(t&&storage&&DOMAIN(bind_window_host_storage)(t,storage,dispose)&&DOMAIN(release_window)(t));
     return TRUE;
 }
 
@@ -422,8 +401,7 @@ static int run_fixture(void)
         (high & 0x00ffff00u) != 0x0000f200u ||
         c_sas_dw_at(teb + 0x18u) != teb ||
         c_sas_dw_at(teb + 0x44u) != 0u || c_sas_dw_at(teb + 0x50u) != 0u ||
-        c_sas_dw_at(teb + 0x5cu) || c_sas_dw_at(teb + 0x60u) ||
-        fixture_callback_window() != 0u || fixture_callback_token() != 0u) goto done;
+        c_sas_dw_at(teb + 0x5cu) || c_sas_dw_at(teb + 0x60u)) goto done;
     stage = "expected-windows-version";
     if (!mvdm_softpc_wow_page_domain_set_expected_windows_version(0x0000030au) ||
         c_sas_dw_at(teb + 0x50u) != 0x0000030au ||
@@ -480,7 +458,7 @@ static int run_fixture(void)
     extern int __cdecl wow_menu_tree_tests(void);
     if(wow_menu_tree_tests())goto done;
     extern int __cdecl wow_typed_run(void);
-    BOOL result=!wow_typed_run()&&verify_borrows(teb,&shutdown_window);
+    BOOL result=!wow_typed_run()&&verify_borrows(&shutdown_window);
     if(!wow_user_runtime_leave(slot)||(slot==&local&&!wow_user_runtime_unbind(slot))||!result)goto done;
     stage="cleanup";
     passed=1;
@@ -494,12 +472,12 @@ done:
     if (guest_memory_started) mvdm_softpc_guest_memory_end(&owner);
     if (session_thread_current() == &owner) (void)session_thread_unbind(&owner);
     if (session_valid(&owner) && !session_dispose(&owner)) {stage="session-dispose"; passed = 0;}
-    if(shutdown_window&&(!DestroyWindow(shutdown_window)||disposals!=2)){stage="destroy-window";passed=0;}
+    if(shutdown_window&&(fixture_page_is_observed((ULONG)shutdown_window)||!DestroyWindow(shutdown_window))){stage="destroy-window";passed=0;}
     if (mvdm_softpc_wow_page_domain_active() ||
         fixture_page_guest_teb()) passed = 0;
     if (sas_started) sas_term();
     if (!passed) {
-        fprintf(stderr, "WOW_PAGE_DOMAIN_LIFECYCLE_FAILED stage=%s disposals=%u teb=%lu error=%lu\n", stage, disposals, fixture_page_guest_teb(),GetLastError());
+        fprintf(stderr, "WOW_PAGE_DOMAIN_LIFECYCLE_FAILED stage=%s teb=%lu error=%lu\n", stage, fixture_page_guest_teb(),GetLastError());
         return 1;
     }
     /* Original fprt.c intentionally discards puts in PROD; keep this fixture
