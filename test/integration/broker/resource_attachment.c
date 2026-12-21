@@ -9,9 +9,7 @@
 #include "rpc_security.h"
 #include "common/base_srv/scope_internal.h"
 #include "compat/include/vdm_receipt.h"
-#include "common/base_srv/vdm_message.h"
 #include "common/protocol/vdm_protocol.h"
-#include "common/base_srv/vdm_payload.h"
 
 void *__RPC_USER midl_user_allocate(size_t size) { return malloc(size); }
 void __RPC_USER midl_user_free(void *value) { free(value); }
@@ -21,34 +19,18 @@ static DWORD revoke_remote(handle_t binding,HANDLE process,ULONG fileId,ULONG ev
     if (!fileId && !eventId) return result;
     if (!fileId || !eventId) return ERROR_INVALID_DATA;
     RpcTryExcept {
-        struct check_request {
-            broker_vdm_message_header header;
-            broker_vdm_check_values values;
-            broker_vdm_startup startup;
-            uint32_t console_mode;
-            unsigned char payload[128+sizeof("MEM.EXE\r\n")];
-        } check={0};
-        broker_vdm_payload_input fields[BROKER_VDM_PAYLOAD_FIELDS]={0};
-        uint32_t payloadBytes;
-        ULONG task=0,state=0;
-        broker_vdm_message_header request={BROKER_VDM_MESSAGE_VERSION,32,BROKER_VDM_IS_FIRST,1,2,0,0,0};
-        ULONG first=123;
-        fields[0].present=1; fields[0].length=fields[0].data_bytes=sizeof("MEM.EXE\r\n");
-        fields[0].data="MEM.EXE\r\n";
-        if (!broker_vdm_payload_encode(fields,check.payload,sizeof(check.payload),&payloadBytes)) result=ERROR_INVALID_DATA;
-        check.header.version=BROKER_VDM_MESSAGE_VERSION;
-        check.header.bytes=(uint32_t)offsetof(struct check_request,payload)+payloadBytes; check.header.operation=BROKER_VDM_CHECK;
-        check.header.request_id=3; check.header.generation=1;
-        check.header.payload_bytes=check.header.bytes-sizeof(check.header);
-        check.values.binary_type=0x10; /* Original basevdm.h BINARY_TYPE_DOS. */
-        if (Client_CheckAndAbort(binding,process,check.header.bytes,(unsigned char *)&check,&task,&state) ||
+        VDM_CHECK check={0};
+        ULONG task=0,state=0,first=123;
+        unsigned char command[]="MEM.EXE\r\n";
+        check.binary_type=0x10; /* Original basevdm.h BINARY_TYPE_DOS. */
+        check.fields[0].size=sizeof(command);
+        check.fields[0].data=command;
+        if (Client_CheckAndAbort(binding,process,&check,&task,&state) ||
             !task || state!=1) result=ERROR_INVALID_DATA; /* Original VDM_NOT_PRESENT. */
-        if (Client_QueryFirst(binding,process,(unsigned char *)&request,&first)!=ERROR_INVALID_DATA || first)
+        if (Client_QueryFirst(binding,process,2,&first)!=ERROR_INVALID_DATA || first)
             result=ERROR_INVALID_DATA;
-        request.generation=1;
-        if (Client_QueryFirst(binding,process,(unsigned char *)&request,&first)!=0 || first!=1) result=ERROR_INVALID_DATA;
-        request.request_id=2;
-        if (Client_QueryFirst(binding,process,(unsigned char *)&request,&first)!=0 || first!=0) result=ERROR_INVALID_DATA;
+        if (Client_QueryFirst(binding,process,1,&first)!=0 || first!=1) result=ERROR_INVALID_DATA;
+        if (Client_QueryFirst(binding,process,1,&first)!=0 || first!=0) result=ERROR_INVALID_DATA;
         if (Client_Revoke(binding,process,2,fileId)!=ERROR_ACCESS_DENIED ||
             Client_Revoke(binding,process,1,fileId)!=ERROR_SUCCESS ||
             Client_Revoke(binding,process,1,fileId)!=ERROR_SUCCESS ||
@@ -64,12 +46,12 @@ DWORD test_registration_start(void);
 DWORD test_registration_retain(HANDLE,DWORD);
 DWORD test_registration_finish(void);
 DWORD test_registration_first(ULONG *);
-DWORD test_registration_check(void *,ULONG,ULONG *,ULONG *);
+DWORD test_registration_check(VDM_CHECK *,ULONG *,ULONG *);
 static RPC_BINDING_HANDLE downstream;
 static broker_rpc_scope serverScope;
 static broker_vdm_receipts receipts;
 static DWORD registeredPeer;
-error_status_t Server_CheckAndAbort(handle_t binding,HANDLE process,ULONG bytes,unsigned char *request,ULONG *task,ULONG *state)
+error_status_t Server_CheckAndAbort(handle_t binding,HANDLE process,VDM_CHECK *request,ULONG *task,ULONG *state)
 {
     DWORD pid;
     RPC_STATUS status;
@@ -77,19 +59,17 @@ error_status_t Server_CheckAndAbort(handle_t binding,HANDLE process,ULONG bytes,
     status=broker_rpc_peer_process(&serverScope,binding,process,&pid);
     if (status) return status;
     if (pid!=registeredPeer) return ERROR_ACCESS_DENIED;
-    return test_registration_check(request,bytes,task,state);
+    return test_registration_check(request,task,state);
 }
-error_status_t Server_QueryFirst(handle_t binding,HANDLE process,unsigned char request[32],ULONG *first)
+error_status_t Server_QueryFirst(handle_t binding,HANDLE process,ULONG generation,ULONG *first)
 {
     DWORD pid;
-    broker_vdm_message_header header;
     RPC_STATUS status;
     *first=0;
     status=broker_rpc_peer_process(&serverScope,binding,process,&pid);
     if (status) return status;
     if (pid!=registeredPeer) return ERROR_ACCESS_DENIED;
-    if (!broker_vdm_message_read(request,32,1,0,&header) ||
-        header.operation!=BROKER_VDM_IS_FIRST || header.payload_bytes) return ERROR_INVALID_DATA;
+    if (generation!=1) return ERROR_INVALID_DATA;
     status=test_registration_first(first);
     printf("ORIGINAL-FIRST status=%lu value=%lu\n",status,*first); fflush(stdout);
     return status;

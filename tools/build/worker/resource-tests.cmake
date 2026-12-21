@@ -3,10 +3,11 @@ set(resource_rpc "${CMAKE_BINARY_DIR}/resource-tests")
 file(MAKE_DIRECTORY "${resource_rpc}")
 add_custom_command(OUTPUT "${resource_rpc}/resource_attachment.h"
   "${resource_rpc}/resource_attachment_c.c" "${resource_rpc}/resource_attachment_s.c"
-  COMMAND "${NTVDM_MIDL}" /nologo /env win32 /target NT100
+  COMMAND "${NTVDM_MIDL}" /nologo /env win32 /target NT100 /I "${NTVDM_REPO}/src/common/protocol"
     /prefix client Client_ /prefix server Server_ /out "${resource_rpc}"
     "${NTVDM_REPO}/test/integration/broker/resource_attachment.idl"
-  DEPENDS "${NTVDM_REPO}/test/integration/broker/resource_attachment.idl" VERBATIM)
+  DEPENDS "${NTVDM_REPO}/test/integration/broker/resource_attachment.idl"
+    "${NTVDM_REPO}/src/common/protocol/vdm_protocol.h" VERBATIM)
 set(resource_flags "/nologo /c /MT /W4 /I \"${resource_rpc}\" /I \"${NTVDM_REPO}/src\" /I \"${NTVDM_REPO}/src/ntsrv-exe/transport\"")
 worker_unit("resource-tests/server.obj" "${NTVDM_REPO}/test/integration/broker/resource_attachment.c"
   "${resource_flags} /DRESOURCE_SERVER" "${resource_rpc}/resource_attachment.h")

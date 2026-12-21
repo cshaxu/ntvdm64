@@ -23,12 +23,12 @@ static void note(const char *stage,DWORD result,ULONG a,ULONG b,ULONG c)
     SetLastError(saved);
 }
 static error_status_t traced_get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    unsigned long generation,unsigned long bytes,byte *request,
+    unsigned long generation,VDM_GET *request,
     unsigned long *wait_count,HANDLE **waits,unsigned long *pipe_mask,
     unsigned long *pipe_count,HANDLE **pipes,unsigned long *file_mask,
-    unsigned long *file_count,HANDLE **files,unsigned long *reply_bytes,byte **reply);
+    unsigned long *file_count,HANDLE **files,VDM_GET_RESULT *reply);
 struct _BASE_API_MSG;
-static BOOL traced_apply(const void *,uint32_t,uint32_t,uint32_t,struct _BASE_API_MSG *,uint64_t *);
+static BOOL traced_apply(const VDM_GET_RESULT *,struct _BASE_API_MSG *,uint64_t *);
 #define Client_Get traced_get
 #define OpenNtBaseApplyGetCommand traced_apply
 #define OpenNtBaseClientSetCommandBinding diagnostic_actual_binding
@@ -36,24 +36,23 @@ static BOOL traced_apply(const void *,uint32_t,uint32_t,uint32_t,struct _BASE_AP
 #undef Client_Get
 #undef OpenNtBaseApplyGetCommand
 #undef OpenNtBaseClientSetCommandBinding
-BOOL OpenNtBaseApplyGetCommand(const void *,uint32_t,uint32_t,uint32_t,PBASE_API_MSG,uint64_t *);
+BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *,PBASE_API_MSG,uint64_t *);
 static error_status_t traced_get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    unsigned long generation,unsigned long bytes,byte *request,
+    unsigned long generation,VDM_GET *request,
     unsigned long *wait_count,HANDLE **waits,unsigned long *pipe_mask,
     unsigned long *pipe_count,HANDLE **pipes,unsigned long *file_mask,
-    unsigned long *file_count,HANDLE **files,unsigned long *reply_bytes,byte **reply)
+    unsigned long *file_count,HANDLE **files,VDM_GET_RESULT *reply)
 {
-    error_status_t result=Client_Get(async,binding,connection,process,generation,bytes,request,
-        wait_count,waits,pipe_mask,pipe_count,pipes,file_mask,file_count,files,reply_bytes,reply);
+    error_status_t result=Client_Get(async,binding,connection,process,generation,request,
+        wait_count,waits,pipe_mask,pipe_count,pipes,file_mask,file_count,files,reply);
     /* Outputs are unavailable until the real caller completes the async call. */
     note("rpc-get-issued",result,0,0,0);
     return result;
 }
-static BOOL traced_apply(const void *data,uint32_t bytes,uint32_t generation,
-    uint32_t request,PBASE_API_MSG message,uint64_t *direct)
+static BOOL traced_apply(const VDM_GET_RESULT *data,PBASE_API_MSG message,uint64_t *direct)
 {
-    BOOL result=OpenNtBaseApplyGetCommand(data,bytes,generation,request,message,direct);
-    note("decode",result,result ? message->ReturnValue : 0,bytes,
+    BOOL result=OpenNtBaseApplyGetCommand(data,message,direct);
+    note("decode",result,result ? message->ReturnValue : 0,data->fields[0].size,
         result ? message->u.GetNextVDMCommand.VDMState : 0);
     return result;
 }

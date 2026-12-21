@@ -19,12 +19,6 @@
 #include "common/protocol/frontend_lifecycle.h"
 #include "compat/include/receipt_roles.h"
 
-static uint32_t next_request(void)
-{
-    static LONG id;
-    LONG value=InterlockedIncrement(&id);
-    return (uint32_t)(value ? value : InterlockedIncrement(&id));
-}
 static HANDLE parent_event_handle;
 static ULONG parent_receipt;
 
@@ -141,28 +135,20 @@ static NTSTATUS check_command(PBASE_CHECKVDM_MSG command)
 {
     common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     BASE_API_MSG forwarded={0};
-    unsigned char reply[40];
-    void *wire=NULL;
-    uint32_t request=next_request(),wireBytes=0;
+    VDM_CHECK input;
+    VDM_CHECK_RESULT reply={0};
     HANDLE *parent_events=NULL;
-    ULONG parent_event_count=0,parent_receipt_value=0,replyBytes=0;
+    ULONG parent_event_count=0,parent_receipt_value=0;
     DWORD error;
     BOOL applied=FALSE;
-    ULONG streams[3]={0,0,0};
     forwarded.u.CheckVDM=*command;
-    if ((error=attach_standard_streams(&client,command,streams))!=ERROR_SUCCESS) goto done;
-    forwarded.u.CheckVDM.StdIn=(HANDLE)(ULONG_PTR)streams[0];
-    forwarded.u.CheckVDM.StdOut=(HANDLE)(ULONG_PTR)streams[1];
-    forwarded.u.CheckVDM.StdErr=(HANDLE)(ULONG_PTR)streams[2];
-    if (!OpenNtBaseEncodeCheckCommand(&forwarded,request,client.generation,NULL,0,&wireBytes) ||
-        !(wire=HeapAlloc(GetProcessHeap(),0,wireBytes)) ||
-        !OpenNtBaseEncodeCheckCommand(&forwarded,request,client.generation,wire,wireBytes,&wireBytes))
-        goto done;
-    BASE_CALL(error,client,Client_Check,wireBytes,wire,&parent_event_count,&parent_events,
-        &parent_receipt_value,&replyBytes,reply);
-    if (error || replyBytes!=sizeof(reply) || parent_event_count>1 ||
-        !OpenNtBaseApplyCheckReply(reply,replyBytes,client.generation,request,&forwarded))
-        goto done;
+    OpenNtBaseEncodeCheckCommand(&forwarded,&input);
+    ZeroMemory(input.streams,sizeof(input.streams));
+    error=attach_standard_streams(&client,command,input.streams);
+    if (error) goto done;
+    BASE_CALL(error,client,Client_Check,&input,&parent_event_count,&parent_events,
+        &parent_receipt_value,&reply);
+    if (error || parent_event_count>1 || !OpenNtBaseApplyCheckReply(&reply,&forwarded)) goto done;
     if (parent_event_count || parent_receipt_value) {
         if (parent_event_count!=1 || !parent_events || !parent_events[0] ||
             !parent_receipt_value || !NT_SUCCESS((NTSTATUS)forwarded.ReturnValue) ||
@@ -178,10 +164,9 @@ static NTSTATUS check_command(PBASE_CHECKVDM_MSG command)
     applied=TRUE;
 done:
     release_handle_array(parent_events,parent_event_count);
-    if (wire) HeapFree(GetProcessHeap(),0,wire);
     if (error || !applied) {
         error=OpenNtBaseClientFailure(error ? error : ERROR_INVALID_DATA);
-        revoke_streams(&client,streams);
+        revoke_streams(&client,input.streams);
         return rpc_failure(error);
     }
     return (NTSTATUS)forwarded.ReturnValue;
@@ -192,27 +177,25 @@ static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait,
     common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     BASE_API_MSG decoded={0};
     PBASE_GET_NEXT_VDM_COMMAND_MSG command=&decoded.u.GetNextVDMCommand;
-    uint32_t request=next_request(),wire_bytes=0;
-    unsigned char *reply=NULL;
-    unsigned char wire[OPENNT_GET_REQUEST_BYTES];
+    VDM_GET input;
+    VDM_GET_RESULT reply={0};
     HANDLE *wait_events=NULL;
     HANDLE *pipe_handles=NULL;
     HANDLE *file_handles=NULL;
     ULONG wait_event_count=0;
     ULONG pipe_mask=0,pipe_count=0,file_mask=0,file_count=0;
-    ULONG reply_bytes=0;
     DWORD error;
     *command=*result;
-    if (!OpenNtBaseEncodeGetCommand(&decoded,request,client.generation,wire,sizeof(wire),&wire_bytes))
+    if (!OpenNtBaseEncodeGetCommand(&decoded,&input))
         return rpc_failure(ERROR_INVALID_DATA);
-    BASE_CALL(error,client,Client_Get,wire_bytes,wire,&wait_event_count,&wait_events,
+    BASE_CALL(error,client,Client_Get,&input,&wait_event_count,&wait_events,
         &pipe_mask,&pipe_count,&pipe_handles,&file_mask,&file_count,&file_handles,
-        &reply_bytes,&reply);
+        &reply);
     if (!error) {
         if (wait_event_count>1 || (wait_event_count && !wait_events) ||
             pipe_count>3 || (pipe_count && !pipe_handles) ||
             file_count>3 || (file_count && !file_handles) ||
-            !OpenNtBaseApplyGetCommand(reply,reply_bytes,client.generation,request,&decoded,direct)) {
+            !OpenNtBaseApplyGetCommand(&reply,&decoded,direct)) {
             error=ERROR_INVALID_DATA;
         } else {
             HANDLE streams[3]={command->StdIn,command->StdOut,command->StdErr};
@@ -231,7 +214,7 @@ static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait,
     release_handle_array(wait_events,wait_event_count);
     release_handle_array(pipe_handles,pipe_count);
     release_handle_array(file_handles,file_count);
-    if (reply) MIDL_user_free(reply);
+    OpenNtBaseReleaseGetCommand(&reply);
     return error ? rpc_failure(error) : (NTSTATUS)decoded.ReturnValue;
 }
 
@@ -314,7 +297,7 @@ DWORD OpenNtBaseClientWowStartup(HANDLE parent,HANDLE *event,BOOL *started)
     if (!error && (!*event || value>1)) error=ERROR_INVALID_DATA;
     if (error) common_rpc_discard(event);
     else *started=value!=0;
-    return OpenNtBaseClientFailure(error);
+    return error;
 }
 
 static NTSTATUS register_wow(ULONG window)

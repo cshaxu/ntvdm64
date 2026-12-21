@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include "common/protocol/frontend_instance.h"
 #include "common/protocol/management.h"
+#include "common/protocol/vdm_protocol.h"
 #include "common/protocol/task_trace.h"
 #include "common/protocol/dos_observation.h"
 #include "common/protocol/native_launch_type.h"
@@ -212,8 +213,7 @@ DWORD OpenNtBaseServiceReleaseReservation(OPENNT_BASE_CONNECTION *,DWORD pid,DWO
 BOOL OpenNtBaseServiceWorkerReservation(OPENNT_BASE_CONNECTION *,uint64_t *reservation,
     ULONG *task,HANDLE *console);
 DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
-    void *input,uint32_t bytes,void *output,uint32_t capacity,uint32_t *required,
-    HANDLE *parent_event,uint32_t *parent_receipt);
+    VDM_CHECK *input,VDM_CHECK_RESULT *output,HANDLE *parent_event,uint32_t *parent_receipt);
 /* Local admission. Zero undo_state registers a worker. The broker
  * resolves the source-shaped pseudo-handle to the worker retained under the
  * authenticated launch reservation; its parent event is a typed RPC attachment. */
@@ -227,10 +227,9 @@ DWORD OpenNtBaseServiceReenter(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generati
     uint32_t increment);
 /* GetNextVDMCommand's Console identity remains connection-local. The copied
  * request/reply contains no native handle. The original wait event is a
- * separate, typed RPC attachment; reply ownership transfers to the caller and
- * must be released by OpenNtBaseServiceReleaseCommandReply. */
+ * separate, typed RPC attachment. On success MIDL owns the result buffers. */
 DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
-    const void *input,uint32_t bytes,void **output,uint32_t *output_bytes,HANDLE *wait_event,
+    VDM_GET *input,VDM_GET_RESULT *output,HANDLE *wait_event,
     HANDLE standard[3],ULONG *standard_count);
 /* Source-shaped BasepExitVDM binding.  The original Console/WOW selection
  * stays service-local; only the original WOW discriminator/task are copied.
@@ -238,7 +237,6 @@ DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
  * local worker wait event. */
 DWORD OpenNtBaseServiceExit(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
     BOOL is_wow,ULONG wow_task,BOOL *close_worker_wait);
-void OpenNtBaseServiceReleaseCommandReply(void *);
 DWORD OpenNtBaseServiceAttachStream(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,DWORD role,HANDLE,DWORD *);
 DWORD OpenNtBaseServiceRevokeStream(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,DWORD receipt);
 DWORD OpenNtBaseServiceStartVdmWorker(OPENNT_BASE_CONNECTION *,DWORD,DWORD,

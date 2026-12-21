@@ -6,9 +6,6 @@
 #define DOS_OBSERVATION_ENTER 1u
 #define DOS_OBSERVATION_EXIT 2u
 #define DOS_OBSERVATION_GAP 3u
-typedef struct common_dos_delivery {
-    uint64_t direct;
-} common_dos_delivery;
 typedef struct common_dos_observation {
     uint64_t event_filetime;
     uint64_t occurrence,parent,direct;

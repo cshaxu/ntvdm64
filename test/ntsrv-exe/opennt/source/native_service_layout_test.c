@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <stdint.h>
 
-/* Local CSR layouts follow the consumer ABI; copied values do not. Numeric
+/* Local CSR and NDR pointer slots follow the consumer ABI. Numeric
  * identities in HANDLE-shaped fields are not actual kernel HANDLEs.
  * These structures hold only the fields used locally. No LPC header is
  * serialized or stored. */
@@ -14,8 +14,8 @@ int main(void)
     unsigned i;
     size_t native_bits=sizeof(void *)*8;
     if(sizeof(ULONG)!=4 || sizeof(DWORD)!=4 ||
-       sizeof(broker_vdm_check_values)!=36 ||
-       sizeof(broker_vdm_get_values)!=32)return 1;
+       sizeof(VDM_CHECK)!=(native_bits==64?200u:136u) || sizeof(VDM_CHECK_RESULT)!=12 ||
+       sizeof(VDM_GET)!=44 || sizeof(VDM_GET_RESULT)!=(native_bits==64?240u:176u))return 1;
     if(sizeof(CLIENT_ID)!=2*sizeof(void *) ||
        sizeof(CSR_THREAD)!=(native_bits==64?24u:12u) ||
        sizeof(CSR_PROCESS)!=(native_bits==64?48u:28u) ||
@@ -38,6 +38,6 @@ int main(void)
            (DWORD)(ULONG_PTR)client.UniqueProcess!=ids[i] ||
            (DWORD)(ULONG_PTR)client.UniqueThread!=ids[i])return 3;
     }
-    printf("PASS %zu-bit native CSR layouts; fixed wire=36/32; high numeric PID/TID/receipt and parent tag identities\n",native_bits);
+    printf("PASS %zu-bit native CSR layouts; typed Check/Get; high numeric PID/TID/receipt and parent tag identities\n",native_bits);
     return 0;
 }

@@ -32,12 +32,14 @@ static error_status_t basesrv_complete_rpc(PRPC_ASYNC_STATE async,DWORD error)
 { (void)async;rpc_error=error;return ERROR_SUCCESS; }
 static DWORD test_peer(const broker_rpc_scope *s,handle_t binding,HANDLE process,DWORD *pid)
 { (void)s;(void)binding;(void)process;*pid=GetCurrentProcessId();return 0; }
-static DWORD export_get(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD gen,const void *request,
-    uint32_t bytes,void **reply,uint32_t *reply_bytes,HANDLE *wait,HANDLE standard[3],ULONG *count)
+static DWORD export_get(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD gen,VDM_GET *input,
+    VDM_GET_RESULT *output,HANDLE *wait,HANDLE standard[3],ULONG *count)
 {
-    (void)c;(void)pid;(void)gen;(void)request;(void)bytes;
-    *reply=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,4);assert(*reply);
-    *reply_bytes=4;*wait=wait_source;*count=3;
+    (void)c;(void)pid;(void)gen;(void)input;
+    output->fields[0].data=test_allocate(4);
+    if (!output->fields[0].data) return ERROR_NOT_ENOUGH_MEMORY;
+    output->fields[0].size=4;
+    *wait=wait_source;*count=3;
     memcpy(standard,sources,sizeof(sources));return 0;
 }
 #define CloseHandle tracked_close
@@ -81,7 +83,7 @@ static void export_cases(void)
 {
     for(unsigned alias=0;alias<2;++alias)for(unsigned failure=0;failure<9;++failure) {
         HANDLE reader=NULL,file=NULL,*waits=NULL,*pipes=NULL,*files=NULL;
-        ULONG wc=0,pc=0,fc=0,pm=0,fm=0,bytes=0;BYTE *reply=NULL;
+        ULONG wc=0,pc=0,fc=0,pm=0,fm=0;VDM_GET_RESULT reply={0};VDM_GET input={0};
         DWORD got;char byte;
         assert(CreatePipe(&reader,&sources[0],NULL,0));
         file=CreateFileW(L"NUL",GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
@@ -90,12 +92,22 @@ static void export_cases(void)
         wait_source=CreateEventW(NULL,TRUE,FALSE,NULL);assert(wait_source);
         ZeroMemory(closed,sizeof(closed));allocations=duplicates=0;
         fail_alloc=failure<=4 ? failure : 0;fail_dup=failure>4 ? failure-4 : 0;
-        assert(!Server_Get(NULL,NULL,NULL,NULL,1,0,NULL,&wc,&waits,&pm,&pc,&pipes,&fm,&fc,&files,&bytes,&reply));
+        assert(!Server_Get(NULL,NULL,NULL,NULL,1,&input,&wc,&waits,&pm,&pc,&pipes,&fm,&fc,&files,&reply));
         assert(rpc_error==(DWORD)(fail_alloc && allocations>=fail_alloc ? ERROR_NOT_ENOUGH_MEMORY :
             fail_dup && duplicates>=fail_dup ? ERROR_ACCESS_DENIED : ERROR_SUCCESS));
-        assert(closed[0]==1 && closed[1]==1 && closed[2]==1);
-        if(rpc_error)assert(!wc && !waits && !pm && !pc && !pipes && !fm && !fc && !files && !bytes && !reply);
-        else {assert(bytes==4 && reply && wc==1 && pc+fc==3 && pm==(alias ? 7u : 3u) && fm==(alias ? 0u : 4u));free(reply);}
+        if (fail_alloc==1) {
+            /* No typed reply was prepared, so the fixture still owns the sources. */
+            assert(!closed[0] && !closed[1] && !closed[2]);
+            CloseHandle(sources[0]);
+            if (!alias) CloseHandle(file);
+        } else assert(closed[0]==1 && closed[1]==1 && closed[2]==1);
+        if(rpc_error)assert(!wc && !waits && !pm && !pc && !pipes && !fm && !fc && !files &&
+            !reply.fields[0].size && !reply.fields[0].data);
+        else {
+            assert(reply.fields[0].size==4 && reply.fields[0].data && wc==1 &&
+                pc+fc==3 && pm==(alias ? 7u : 3u) && fm==(alias ? 0u : 4u));
+            OpenNtBaseReleaseGetCommand(&reply);
+        }
         if(waits){CloseHandle(*waits);free(waits);}
         if(pipes){for(ULONG i=0;i<pc;++i)CloseHandle(pipes[i]);free(pipes);}
         if(files){for(ULONG i=0;i<fc;++i)CloseHandle(files[i]);free(files);}
@@ -107,8 +119,9 @@ static void service_failure(void)
 {
     OPENNT_BASE_SERVICE *owner=OpenNtBaseServiceStart();OPENNT_BASE_CONNECTION *connection=NULL;
     HANDLE self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
-    DWORD generation=0,bytes=0,reply_bytes=0;unsigned char wire[OPENNT_GET_REQUEST_BYTES];void *reply=NULL;ULONG count=0;
-    HANDLE standard[3],wait=NULL,reader=NULL;BASE_API_MSG message={0};STARTUPINFOA startup={0};
+    DWORD generation=0;ULONG count=0;
+    VDM_GET request={0};VDM_GET_RESULT reply={0};
+    HANDLE standard[3],wait=NULL,reader=NULL;
     assert(owner && self && !OpenNtBaseServiceConnect(owner,self,&connection,&generation));
     /* No live launch reservation: exercise the existing-worker receipt route. */
     connection->reservation=1;
@@ -119,12 +132,12 @@ static void service_failure(void)
     CloseHandle(sources[0]);
     assert(!broker_vdm_receipt_resolve(&connection->streams,generation,stream_receipt,BROKER_VDM_STDIN,&sources[0]));
     sources[1]=sources[2]=sources[0];
-    message.u.GetNextVDMCommand.VDMState=ASKING_FOR_ENVIRONMENT;
-    message.u.GetNextVDMCommand.StartupInfo=&startup;
-    assert(OpenNtBaseEncodeGetCommand(&message,1,generation,NULL,0,&bytes));
-    assert(bytes==sizeof(wire) && OpenNtBaseEncodeGetCommand(&message,1,generation,wire,sizeof(wire),&bytes));
-    assert(actual_service_get(connection,GetCurrentProcessId(),generation,wire,bytes,&reply,&reply_bytes,&wait,standard,&count)==ERROR_INVALID_HANDLE);
-    assert(!reply && !count && !standard[0] && !standard[1] && !standard[2]);
+    request.state=ASKING_FOR_ENVIRONMENT;
+    request.present=1;
+    request.capacity[0]=4;
+    assert(actual_service_get(connection,GetCurrentProcessId(),generation,&request,&reply,
+        &wait,standard,&count)==ERROR_INVALID_HANDLE);
+    assert(!reply.fields[0].data && !count && !standard[0] && !standard[1] && !standard[2]);
     assert(dispatched==1 && wait_resolved==1);
     assert(closed[0]==1 && closed[1]==1 && closed[2]==1);
     {DWORD got;char byte;assert(!ReadFile(reader,&byte,1,&got,NULL) && GetLastError()==ERROR_BROKEN_PIPE);}

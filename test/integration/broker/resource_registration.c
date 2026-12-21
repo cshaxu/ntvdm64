@@ -51,15 +51,14 @@ DWORD test_registration_first(ULONG *first)
     return 0;
 }
 
-DWORD test_registration_check(void *input,ULONG bytes,ULONG *task,ULONG *vdmState)
+DWORD test_registration_check(VDM_CHECK *input,ULONG *task,ULONG *vdmState)
 {
     BASE_API_MSG message={0},undo={0};
     STARTUPINFOA startup;
-    uint32_t request;
     PCONSOLERECORD record=NULL;
     DWORD result=ERROR_INVALID_DATA;
     *task=*vdmState=0;
-    if (!OpenNtBaseDecodeCheckCommand(input,bytes,1,&message,&startup,&request) ||
+    if (!OpenNtBaseDecodeCheckCommand(input,&message,&startup) ||
         message.u.CheckVDM.BinaryType!=BINARY_TYPE_DOS) return ERROR_INVALID_DATA;
     if (dispatch(&message,BROKER_VDM_CHECK,sizeof(message.u.CheckVDM))) return ERROR_INVALID_DATA;
     *task=message.u.CheckVDM.iTask; *vdmState=message.u.CheckVDM.VDMState;

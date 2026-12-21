@@ -6,17 +6,17 @@ import "wtypes.idl";
 ]
 interface resource_attachment
 {
+#include "vdm_protocol.h"
     error_status_t CheckAndAbort(
         [in] handle_t binding,
         [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long bytes,
-        [in, size_is(bytes)] byte *request,
+        [in] VDM_CHECK *request,
         [out] unsigned long *task,
         [out] unsigned long *state);
     error_status_t QueryFirst(
         [in] handle_t binding,
         [in, system_handle(sh_process)] HANDLE process,
-        [in] byte request[32],
+        [in] unsigned long generation,
         [out] unsigned long *first);
     error_status_t Transfer(
         [in] handle_t binding,

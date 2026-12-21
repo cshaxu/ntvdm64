@@ -2,22 +2,22 @@
 
 ## Current Work
 
-**Active: M0 T513 S11** - D common, P2 client and protocol rebuild.
+**Active: M0 T513 S11** - D common, P3 typed Check/Get.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S11 Ordinary Mode, P2 |
+| Identifier Mode | M0 T513 S11 Ordinary Mode, P3 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved parallel reconstruction including consumer changes. |
+| Admission And Approval | Owner approved v70 typed MIDL and coordinated caller changes. |
 | Objective | Rebuild shared contracts with minimal state. Target 500 lines. Reduce total code. |
 | Non-goals | No weakening product semantics, relocation for line counts or S12 admission. |
-| Reference Baseline | 7de2b7689f after S10. |
+| Reference Baseline | 7de2b7689f after S10, P2 checkpoint 3ce6e84239. |
 | Files And ABI Surface | src/common, clients, service, tests and build contracts. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Layered Large delivery, RPC ownership review, size and documentation checks. |
+| Verification | P3 from-B Large t513s11c passed 704 unit executions and 47 integration gates. |
 | Expected Markers | Baseline 60 inputs, 4,378 lines. Account for generated code and outside changes. |
 | Asset Needs | Existing release, tools and integration guests. |
 | Reporting Requirements | Record size and constraints in [S11 evidence](../etc/evidence/t513-s11.md). |

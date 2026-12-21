@@ -7,7 +7,6 @@
 #include <base_server.h>
 #include <base_dispatch.h>
 #include "common/base_srv/base_startup.h"
-#include "common/base_srv/base_payload.h"
 #include "common/base_srv/base_command.h"
 #include "compat/include/base_resource_scope.h"
 #include <stdio.h>
@@ -40,37 +39,15 @@ static ULONG launchCalls;
 static HANDLE enqueueGate, queuedParent;
 static ULONG retryCalls, retryExit;
 static ULONG enqueueStatus;
-static BOOL command_negatives(void *payload,uint32_t bytes,const BASE_API_MSG *original)
-{
-    BASE_API_MSG copy;
-    STARTUPINFOA startup, saved;
-    uint32_t cut,id,invalid=2,old;
-    unsigned char *presence=(unsigned char *)payload+sizeof(broker_vdm_message_header)+sizeof(broker_vdm_check_values);
-    memset(&saved,0xa5,sizeof(saved));
-    for (cut=0;cut<=bytes;++cut) {
-        copy=*original; startup=saved; id=0xabcdu;
-        if (OpenNtBaseDecodeCheckCommand(payload,cut,cut==bytes?2:1,&copy,&startup,&id) ||
-            memcmp(&copy,original,sizeof(copy)) || memcmp(&startup,&saved,sizeof(saved)) || id!=0xabcdu) return FALSE;
-    }
-    memcpy(&old,presence,sizeof(old)); memcpy(presence,&invalid,sizeof(invalid));
-    copy=*original; startup=saved; id=0xabcdu;
-    invalid=OpenNtBaseDecodeCheckCommand(payload,bytes,1,&copy,&startup,&id);
-    memcpy(presence,&old,sizeof(old));
-    return !invalid && !memcmp(&copy,original,sizeof(copy)) &&
-        !memcmp(&startup,&saved,sizeof(saved)) && id==0xabcdu;
-}
-
 static NTSTATUS fixture_request(PBASE_API_MSG message,uint32_t operation,ULONG length)
 {
     NTSTATUS result;
     STARTUPINFOA decoded;
-    LPSTARTUPINFOA savedStartup=NULL;
     BASE_CHECKVDM_MSG savedCheck={0};
-    void *payload=NULL;
-    uint32_t payloadBytes,requestId;
     BASE_GET_NEXT_VDM_COMMAND_MSG savedGet={0};
-    OPENNT_BASE_GET_COMMAND getCommand={0};
-    unsigned char getRequest[112+16*BROKER_VDM_PAYLOAD_FIELDS];
+    VDM_CHECK check;
+    VDM_GET getRequest;
+    VDM_GET_RESULT getCommand={0};
     if (deniedWait && operation==BROKER_VDM_GET_NEXT) {
         ((PBASE_API_MSG)message)->u.GetNextVDMCommand.WaitObjectForVDM=deniedWait;
         return STATUS_SUCCESS;
@@ -85,27 +62,14 @@ static NTSTATUS fixture_request(PBASE_API_MSG message,uint32_t operation,ULONG l
         if (retryCalls == 2) retryExit = packet->ExitCode;
     }
     if (operation==BROKER_VDM_CHECK) {
-        PBASE_CHECKVDM_MSG packet=&((PBASE_API_MSG)message)->u.CheckVDM;
-        savedCheck=*packet;
-        if (!OpenNtBaseEncodeCheckCommand((PBASE_API_MSG)message,1,1,NULL,0,&payloadBytes)) return STATUS_INVALID_PARAMETER;
-        payload=HeapAlloc(GetProcessHeap(),0,payloadBytes);
-        if (!payload) return STATUS_NO_MEMORY;
-        if (!OpenNtBaseEncodeCheckCommand((PBASE_API_MSG)message,1,1,payload,payloadBytes,&payloadBytes)) {
-            HeapFree(GetProcessHeap(),0,payload); return STATUS_INVALID_PARAMETER;
-        }
-        if (!command_negatives(payload,payloadBytes,(PBASE_API_MSG)message)) {
-            HeapFree(GetProcessHeap(),0,payload); return STATUS_INVALID_PARAMETER;
-        }
-        savedStartup=packet->StartupInfo;
-        if (!OpenNtBaseDecodeCheckCommand(payload,payloadBytes,1,(PBASE_API_MSG)message,&decoded,&requestId) || requestId!=1) {
-            *packet=savedCheck; HeapFree(GetProcessHeap(),0,payload); return STATUS_INVALID_PARAMETER;
-        }
+        savedCheck=message->u.CheckVDM;
+        OpenNtBaseEncodeCheckCommand(message,&check);
+        if (!OpenNtBaseDecodeCheckCommand(&check,message,&decoded))return STATUS_INVALID_PARAMETER;
     }
     if (operation==BROKER_VDM_GET_NEXT) {
-        PBASE_GET_NEXT_VDM_COMMAND_MSG packet=&((PBASE_API_MSG)message)->u.GetNextVDMCommand;
-        savedGet=*packet;
-        if (!OpenNtBaseEncodeGetCommand((PBASE_API_MSG)message,2,1,getRequest,sizeof(getRequest),&payloadBytes)) return STATUS_INVALID_PARAMETER;
-        if (OpenNtBasePrepareGetCommand(getRequest,payloadBytes,1,(PBASE_API_MSG)message,&getCommand)) return STATUS_NO_MEMORY;
+        savedGet=message->u.GetNextVDMCommand;
+        if (!OpenNtBaseEncodeGetCommand(message,&getRequest))return STATUS_INVALID_PARAMETER;
+        if (OpenNtBasePrepareGetCommand(&getRequest,message,&decoded,&getCommand))return STATUS_NO_MEMORY;
     }
     OPENNT_BASE_RESOURCE_SCOPE *previous=OpenNtBaseBindResources(
         operation==BROKER_VDM_GET_NEXT?&worker_scope:&parent_scope);
@@ -114,51 +78,24 @@ static NTSTATUS fixture_request(PBASE_API_MSG message,uint32_t operation,ULONG l
     if (operation==BROKER_VDM_GET_NEXT) {
         PBASE_GET_NEXT_VDM_COMMAND_MSG response=&((PBASE_API_MSG)message)->u.GetNextVDMCommand;
         uint64_t direct;
-        BOOL prepared=OpenNtBaseFinishGetCommand((PBASE_API_MSG)message,&getCommand);
-#define RESTORE_GET(p,n) response->p=savedGet.p; response->n=savedGet.n;
-        RESTORE_GET(CmdLine,CmdLen) RESTORE_GET(AppName,AppLen)
-        RESTORE_GET(PifFile,PifLen) RESTORE_GET(CurDirectory,CurDirectoryLen)
-        RESTORE_GET(Env,EnvLen) RESTORE_GET(Desktop,DesktopLen)
-        RESTORE_GET(Title,TitleLen) RESTORE_GET(Reserved,ReservedLen)
-#undef RESTORE_GET
-        response->StartupInfo=savedGet.StartupInfo;
-        if (!prepared || OpenNtBaseApplyGetCommand(getCommand.reply,getCommand.reply_bytes,2,2,(PBASE_API_MSG)message,&direct) ||
-            OpenNtBaseApplyGetCommand(getCommand.reply,getCommand.reply_bytes,1,3,(PBASE_API_MSG)message,&direct) ||
-            !OpenNtBaseApplyGetCommand(getCommand.reply,getCommand.reply_bytes,1,2,(PBASE_API_MSG)message,&direct)) result=STATUS_INVALID_PARAMETER;
+        OpenNtBaseFinishGetCommand(message,&getCommand);
+        savedGet.WaitObjectForVDM=response->WaitObjectForVDM;
+        *response=savedGet;
+        if (!OpenNtBaseApplyGetCommand(&getCommand,message,&direct))result=STATUS_INVALID_PARAMETER;
         OpenNtBaseReleaseGetCommand(&getCommand);
     }
     if (operation==BROKER_VDM_CHECK) {
-        PBASE_CHECKVDM_MSG packet=&((PBASE_API_MSG)message)->u.CheckVDM;
-        packet->StartupInfo=savedStartup;
-        packet->CmdLine=savedCheck.CmdLine; packet->AppName=savedCheck.AppName;
-        packet->PifFile=savedCheck.PifFile; packet->CurDirectory=savedCheck.CurDirectory;
-        packet->Env=savedCheck.Env; packet->Desktop=savedCheck.Desktop;
-        packet->Title=savedCheck.Title; packet->Reserved=savedCheck.Reserved;
-        {
-            unsigned char wire[40];
-            uint32_t size,cut;
-            BASE_API_MSG original=*(PBASE_API_MSG)message,copy;
-            if (!OpenNtBaseEncodeCheckReply(&original,1,1,wire,sizeof(wire),&size) || size!=sizeof(wire))
-                result=STATUS_INVALID_PARAMETER;
-            else {
-                for (cut=0;cut<sizeof(wire);++cut) {
-                    copy=original;
-                    if (OpenNtBaseApplyCheckReply(wire,cut,1,1,&copy) || memcmp(&copy,&original,sizeof(copy)))
-                        result=STATUS_INVALID_PARAMETER;
-                }
-                copy=original;
-                if (OpenNtBaseApplyCheckReply(wire,size,2,1,&copy) ||
-                    OpenNtBaseApplyCheckReply(wire,size,1,2,&copy) || memcmp(&copy,&original,sizeof(copy)))
-                    result=STATUS_INVALID_PARAMETER;
-                if (NT_SUCCESS((NTSTATUS)original.ReturnValue)) {
-                    copy.u.CheckVDM.iTask=0xdeadbeef;copy.u.CheckVDM.VDMState=0xffff;
-                }
-                if (!OpenNtBaseApplyCheckReply(wire,size,1,1,&copy) || memcmp(&copy,&original,sizeof(copy)))
-                    result=STATUS_INVALID_PARAMETER;
-                else *(PBASE_API_MSG)message=copy;
-            }
+        VDM_CHECK_RESULT reply;
+        BASE_API_MSG original=*message;
+        original.u.CheckVDM.StartupInfo=savedCheck.StartupInfo;
+        OpenNtBaseCheckResult(&original,&reply);
+        *message=original;
+        if (NT_SUCCESS((NTSTATUS)original.ReturnValue)) {
+            message->u.CheckVDM.iTask=0xdeadbeef;
+            message->u.CheckVDM.VDMState=0xffff;
         }
-        HeapFree(GetProcessHeap(),0,payload);
+        if (!OpenNtBaseApplyCheckReply(&reply,message) || memcmp(message,&original,sizeof(original)))
+            result=STATUS_INVALID_PARAMETER;
     }
     if (enqueueGate && operation==BROKER_VDM_GET_NEXT &&
         ((PBASE_API_MSG)message)->u.GetNextVDMCommand.WaitObjectForVDM) SetEvent(enqueueGate);
@@ -313,41 +250,34 @@ static int check_envelope(void)
 {
     BASE_API_MSG input={0},target={0},saved;
     STARTUPINFOA startup={0};
-    unsigned char check[256];
-    uint32_t size,id,cut,index;
-    broker_vdm_check_values checkValues;
+    VDM_CHECK check;
+    VDM_CHECK_RESULT reply={STATUS_INVALID_PARAMETER,1,0};
+    STARTUPINFOA untouched;
     input.u.CheckVDM.CmdLine="X.COM"; input.u.CheckVDM.CmdLen=6;
     input.u.CheckVDM.iTask=0xccccccccu; input.u.CheckVDM.VDMState=0xcccc;
-    CHECK(OpenNtBaseEncodeCheckCommand(&input,1,1,NULL,0,&size));
-    CHECK(size<=sizeof(check));
-    memset(check,0xa5,sizeof(check));
-    for(cut=0;cut<size;++cut) {
-        uint32_t needed=0;
-        CHECK(!OpenNtBaseEncodeCheckCommand(&input,1,1,check,cut,&needed));
-        CHECK(needed==size);
-    }
-    for(index=0;index<sizeof(check);++index)CHECK(check[index]==0xa5);
-    CHECK(OpenNtBaseEncodeCheckCommand(&input,1,1,check,sizeof(check),&size));
-    memcpy(&checkValues,check+32,sizeof(checkValues));
-    CHECK(!checkValues.task && !checkValues.state);
-    CHECK(OpenNtBaseDecodeCheckCommand(check,size,1,&target,&startup,&id));
+    OpenNtBaseEncodeCheckCommand(&input,&check);
+    CHECK(OpenNtBaseDecodeCheckCommand(&check,&target,&startup));
     CHECK(!target.u.CheckVDM.iTask && !target.u.CheckVDM.VDMState);
-    checkValues.drive=0x10000;
-    memcpy(check+32,&checkValues,sizeof(checkValues));
     saved=target;
-    CHECK(!OpenNtBaseDecodeCheckCommand(check,size,1,&target,&startup,&id));
+    memset(&startup,0xa5,sizeof(startup));untouched=startup;
+    check.startup.present=2;
+    CHECK(!OpenNtBaseDecodeCheckCommand(&check,&target,&startup));
+    CHECK(!memcmp(&startup,&untouched,sizeof(startup)) && !memcmp(&saved,&target,sizeof(target)));
+    check.startup.present=0;check.console_mode=3;
+    CHECK(!OpenNtBaseDecodeCheckCommand(&check,&target,&startup));
+    CHECK(!OpenNtBaseApplyCheckReply(&reply,&target));
     CHECK(!memcmp(&saved,&target,sizeof(target)));
-    puts("PASS: Check output-only fields omitted and narrowing validated before publication");
+    puts("PASS: Check excludes output-only fields and rejects malformed request and reply");
     return 0;
 }
 
 static int get_request_envelope(void)
 {
     BASE_API_MSG input={0},decodedInput={0},untouched={0};
-    OPENNT_BASE_GET_COMMAND state={0};
-    unsigned char packet[112+16*BROKER_VDM_PAYLOAD_FIELDS],shortBuffer[sizeof(packet)];
-    broker_vdm_get_values values;
-    uint32_t bytes,cut;
+    VDM_GET packet;
+    VDM_GET_RESULT state={0};
+    STARTUPINFOA startup;
+    CHECK(!OpenNtBaseEncodeGetCommand(&input,&packet));
     /* Only presence is input: encoding must not dereference this output
      * capture or read output-only scalar fields from the original call. */
     input.u.GetNextVDMCommand.StartupInfo=(LPSTARTUPINFOA)1;
@@ -358,93 +288,54 @@ static int get_request_envelope(void)
     input.u.GetNextVDMCommand.fComingFromBat=0xcc;
     input.u.GetNextVDMCommand.VDMState=ASKING_FOR_FIRST_COMMAND;
     input.u.GetNextVDMCommand.ExitCode=37;
-    memset(shortBuffer,0xa5,sizeof(shortBuffer));
-    CHECK(!OpenNtBaseEncodeGetCommand(&input,4,7,shortBuffer,sizeof(shortBuffer)-1,&bytes) && bytes==sizeof(packet));
-    for (cut=0;cut<sizeof(shortBuffer);++cut) CHECK(shortBuffer[cut]==0xa5);
-    CHECK(OpenNtBaseEncodeGetCommand(&input,4,7,packet,sizeof(packet),&bytes));
-    memcpy(&values,packet+sizeof(broker_vdm_message_header),sizeof(values));
-    CHECK(values.task==0 && values.code_page==0 && values.drive==0 && values.creation_flags==0 && values.from_bat==0);
-    CHECK(values.state==ASKING_FOR_FIRST_COMMAND && values.exit_code==37 &&
-        values.standard_mask==0);
-    for (cut=0;cut<bytes;++cut) {
-        CHECK(OpenNtBasePrepareGetCommand(packet,cut,7,&decodedInput,&state)==ERROR_INVALID_PARAMETER);
-        CHECK(!memcmp(&decodedInput,&untouched,sizeof(untouched)) && !state.reply && !state.reply_bytes);
+    CHECK(OpenNtBaseEncodeGetCommand(&input,&packet));
+    CHECK(!packet.task && packet.state==ASKING_FOR_FIRST_COMMAND && packet.exit_code==37);
+    packet.task=1;
+    CHECK(OpenNtBasePrepareGetCommand(&packet,&decodedInput,&startup,&state)==ERROR_INVALID_PARAMETER);
+    CHECK(!memcmp(&decodedInput,&untouched,sizeof(untouched)));
+    packet.task=0;
+    for (unsigned i=0;i<4;i++) {
+        packet.capacity[i]=65536;
+        CHECK(OpenNtBasePrepareGetCommand(&packet,&decodedInput,&startup,&state)==ERROR_INVALID_PARAMETER);
+        CHECK(!memcmp(&decodedInput,&untouched,sizeof(untouched)));
+        packet.capacity[i]=0;
     }
-    {
-        const uint32_t invalid[]={2,0x10000,1,1};
-        unsigned char malformed[sizeof(packet)+1];
-        broker_vdm_message_header header;
-        const size_t offsets[]={offsetof(broker_vdm_get_values,drive),offsetof(broker_vdm_get_values,state),
-            offsetof(broker_vdm_get_values,from_bat),offsetof(broker_vdm_get_values,standard_mask)};
-        const uint32_t overflow[]={0x10000,0x10000,0x100,8};
-        for (cut=0;cut<4;++cut) {
-            memcpy(malformed,packet,bytes);
-            memcpy(malformed+sizeof(header)+offsets[cut],&overflow[cut],sizeof(uint32_t));
-            CHECK(OpenNtBasePrepareGetCommand(malformed,bytes,7,&decodedInput,&state)==ERROR_INVALID_PARAMETER);
-            CHECK(!memcmp(&decodedInput,&untouched,sizeof(untouched)) && !state.reply && !state.reply_bytes);
-        }
-        for (cut=0;cut<sizeof(broker_vdm_startup);++cut) {
-            memcpy(malformed,packet,bytes);
-            malformed[sizeof(header)+sizeof(values)+cut]^=1;
-            CHECK(OpenNtBasePrepareGetCommand(malformed,bytes,7,&decodedInput,&state)==ERROR_INVALID_PARAMETER);
-            CHECK(!memcmp(&decodedInput,&untouched,sizeof(untouched)) && !state.reply && !state.reply_bytes);
-        }
-        for (cut=0;cut<4;++cut) {
-            memcpy(malformed,packet,bytes);
-            memcpy(malformed+112+cut*sizeof(uint32_t),&invalid[cut],sizeof(uint32_t));
-            CHECK(OpenNtBasePrepareGetCommand(malformed,bytes,7,&decodedInput,&state)==ERROR_INVALID_PARAMETER);
-        }
-        memcpy(malformed,packet,bytes);
-        memcpy(&header,packet,sizeof(header));
-        ++header.bytes; ++header.payload_bytes;
-        memcpy(malformed,&header,sizeof(header)); malformed[bytes]=0;
-        CHECK(OpenNtBasePrepareGetCommand(malformed,bytes+1,7,&decodedInput,&state)==ERROR_INVALID_PARAMETER);
-        CHECK(!memcmp(&decodedInput,&untouched,sizeof(untouched)) && !state.reply && !state.reply_bytes);
-    }
-    CHECK(OpenNtBasePrepareGetCommand(packet,bytes,8,&decodedInput,&state)==ERROR_INVALID_PARAMETER);
-    CHECK(!OpenNtBasePrepareGetCommand(packet,bytes,7,&decodedInput,&state));
-    CHECK(decodedInput.u.GetNextVDMCommand.StartupInfo==&state.startup);
-    CHECK(state.startup.cb==sizeof(state.startup) && state.startup.dwFlags==0 && state.startup.lpReserved==NULL);
-    memset(&decodedInput,0,sizeof(decodedInput));
-    OpenNtBaseReleaseGetCommand(&state); OpenNtBaseReleaseGetCommand(&state);
-    CHECK(!state.reply && !state.reply_bytes);
-    puts("PASS: GetNext envelope excludes uninitialized output fields, validates truncation/generation and preallocates reply");
+    CHECK(!OpenNtBasePrepareGetCommand(&packet,&decodedInput,&startup,&state));
+    CHECK(decodedInput.u.GetNextVDMCommand.StartupInfo==&startup);
+    CHECK(startup.cb==sizeof(startup) && !startup.dwFlags && !startup.lpReserved);
+    OpenNtBaseReleaseGetCommand(&state);
+    puts("PASS: GetNext excludes output-only fields and validates task and capacities");
     return 0;
 }
 
 static int get_reply_capacity(void)
 {
     BASE_API_MSG input={0},decoded={0},saved={0};
-    OPENNT_BASE_GET_COMMAND state={0};
+    VDM_GET wire;
+    VDM_GET_RESULT state={0};
+    STARTUPINFOA startup;
     BASE_GET_NEXT_VDM_COMMAND_MSG *packet=&input.u.GetNextVDMCommand;
     BASE_GET_NEXT_VDM_COMMAND_MSG *result=&decoded.u.GetNextVDMCommand;
-    unsigned char wire[241];
-    broker_vdm_payload_span span;
-    uint32_t bytes,i;
     packet->StartupInfo=(LPSTARTUPINFOA)1;
     packet->Env=(PCHAR)1;
-    for (i=0;i<2;++i) {
-        packet->EnvLen=UINT32_MAX-i*128;
-        CHECK(OpenNtBaseEncodeGetCommand(&input,4,7,wire+1,240,&bytes));
-        CHECK(OpenNtBasePrepareGetCommand(wire+1,bytes,7,&decoded,&state)==ERROR_ARITHMETIC_OVERFLOW);
-        CHECK(!memcmp(&decoded,&saved,sizeof(saved)) && !state.reply && !state.reply_bytes);
+    packet->CmdLine=(PCHAR)1; packet->CmdLen=4;
+    for (unsigned i=0;i<2;++i) {
+        packet->EnvLen=UINT32_MAX-i;
+        CHECK(OpenNtBaseEncodeGetCommand(&input,&wire));
+        CHECK(OpenNtBasePrepareGetCommand(&wire,&decoded,&startup,&state)==ERROR_ARITHMETIC_OVERFLOW);
+        CHECK(!memcmp(&decoded,&saved,sizeof(saved)) && !state.fields[0].data);
     }
     packet->EnvLen=0;
-    packet->CmdLine=(PCHAR)1; packet->CmdLen=4;
-    CHECK(OpenNtBaseEncodeGetCommand(&input,4,7,wire+1,240,&bytes) && bytes==240);
-    CHECK(!OpenNtBasePrepareGetCommand(wire+1,bytes,7,&decoded,&state));
-    CHECK(state.reply_bytes==244 && result->CmdLine==(PCHAR)state.reply+240);
+    CHECK(OpenNtBaseEncodeGetCommand(&input,&wire));
+    CHECK(!OpenNtBasePrepareGetCommand(&wire,&decoded,&startup,&state));
+    CHECK(result->CmdLine==(PCHAR)state.fields[0].data);
     CHECK(result->CmdLen==4 && !memcmp(result->CmdLine,"\0\0\0\0",4));
     CHECK(result->Env && !result->EnvLen);
-    CHECK(OpenNtBasePrepareGetCommand(wire+1,bytes,7,&decoded,&state)==ERROR_INVALID_PARAMETER);
-    result->CmdLine[0]='A'; result->CmdLen=100;
-    CHECK(OpenNtBaseFinishGetCommand(&decoded,&state));
-    CHECK(broker_vdm_payload_validate((PCHAR)state.reply+112,132));
-    memcpy(&span,(PCHAR)state.reply+112,sizeof(span));
-    CHECK(span.length==100 && span.data_bytes==4 && *((PCHAR)state.reply+240)=='A');
-    memset(&decoded,0,sizeof(decoded));
-    OpenNtBaseReleaseGetCommand(&state); OpenNtBaseReleaseGetCommand(&state);
-    CHECK(!state.reply && !state.reply_bytes);
+    result->CmdLine[0]='A';result->CmdLen=100;
+    OpenNtBaseFinishGetCommand(&decoded,&state);
+    CHECK(state.required[0]==100 && state.fields[0].size==4 && state.fields[0].data[0]=='A');
+    OpenNtBaseReleaseGetCommand(&state);OpenNtBaseReleaseGetCommand(&state);
+    CHECK(!state.fields[0].data && !state.fields[4].data);
     puts("PASS: GetNext capacity overflow refused before mutation, storage zeroed, reply preallocated and release repeat-safe");
     return 0;
 }
@@ -742,53 +633,35 @@ int main(int argc, char **argv)
         puts("PASS: original DOS/WOW worker command construction, package path spaces, session ID and config rejection");
     }
     {
-        broker_vdm_payload_input fields[BROKER_VDM_PAYLOAD_FIELDS]={0};
-        BASE_CHECKVDM_MSG message={0},saved;
-        char commandText[2]={'X',0},emptyEnv[1]={0},badEnv[2]={'A',0};
-        unsigned char wire[256]; uint32_t bytes;
-        fields[0].present=1; fields[0].length=2; fields[0].data_bytes=2; fields[0].data=commandText;
-        fields[4].present=1; fields[4].length=1; fields[4].data_bytes=1; fields[4].data=emptyEnv;
-        CHECK(broker_vdm_payload_encode(fields,wire,sizeof(wire),&bytes));
-        CHECK(OpenNtBaseDecodeCheckPayload(wire,bytes,&message));
-        CHECK(message.EnvLen==1 && message.Env[0]==0 && !strcmp(message.CmdLine,"X"));
-        memset(&message,0xa5,sizeof(message)); saved=message;
-        commandText[1]='Y';
-        CHECK(broker_vdm_payload_encode(fields,wire,sizeof(wire),&bytes));
-        CHECK(!OpenNtBaseDecodeCheckPayload(wire,bytes,&message) && !memcmp(&message,&saved,sizeof(message)));
-        commandText[1]=0; fields[4].length=2; fields[4].data_bytes=2; fields[4].data=badEnv;
-        CHECK(broker_vdm_payload_encode(fields,wire,sizeof(wire),&bytes));
-        CHECK(!OpenNtBaseDecodeCheckPayload(wire,bytes,&message) && !memcmp(&message,&saved,sizeof(message)));
-        fields[4].length=1; fields[4].data_bytes=1; fields[4].data=emptyEnv;
-        fields[0].length=0; fields[0].data_bytes=0;
-        CHECK(broker_vdm_payload_encode(fields,wire,sizeof(wire),&bytes));
-        CHECK(!OpenNtBaseDecodeCheckPayload(wire,bytes,&message));
-        fields[0].present=0;
-        CHECK(broker_vdm_payload_encode(fields,wire,sizeof(wire),&bytes));
-        CHECK(!OpenNtBaseDecodeCheckPayload(wire,bytes,&message));
+        VDM_CHECK wire={0};
+        BASE_API_MSG message={0},saved;
+        STARTUPINFOA startup;
+        BYTE command[]="X",empty[]={0},bad[]={'X',0};
+        wire.fields[0].size=2;wire.fields[0].data=command;
+        wire.fields[4].size=1;wire.fields[4].data=empty;
+        CHECK(OpenNtBaseDecodeCheckCommand(&wire,&message,&startup));
+        CHECK(message.u.CheckVDM.EnvLen==1 && message.u.CheckVDM.Env[0]==0 && !strcmp(message.u.CheckVDM.CmdLine,"X"));
+        memset(&message,0xa5,sizeof(message));saved=message;
+        command[1]='Y';
+        CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
+        command[1]=0;wire.fields[4].size=2;wire.fields[4].data=bad;
+        CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
+        wire.fields[4].size=1;wire.fields[4].data=empty;
+        wire.fields[0].size=0;
+        CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup));
+        wire.fields[0].data=NULL;
+        CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup));
         puts("PASS: CheckVDM rejects unterminated text/environment and empty present buffers; original single-NUL empty environment accepted");
-    }
-    CHECK(!get_reply_capacity());
-    {
-        broker_vdm_payload_input fields[BROKER_VDM_PAYLOAD_FIELDS]={0};
-        BASE_CHECKVDM_MSG decoded,saved;
-        uint32_t bytes;
-        void *large=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,65536);
-        void *wire;
-        CHECK(large!=NULL);
-        fields[0].present=1; fields[0].length=65536; fields[0].data_bytes=65536; fields[0].data=large;
-        CHECK(broker_vdm_payload_encode(fields,NULL,0,&bytes));
-        wire=HeapAlloc(GetProcessHeap(),0,bytes); CHECK(wire!=NULL);
-        CHECK(broker_vdm_payload_encode(fields,wire,bytes,&bytes));
-        memset(&decoded,0xa5,sizeof(decoded)); saved=decoded;
-        CHECK(!OpenNtBaseDecodeCheckPayload(wire,bytes,&decoded));
-        CHECK(!memcmp(&decoded,&saved,sizeof(saved)));
-        fields[0].length=10; fields[0].data_bytes=0;
-        CHECK(broker_vdm_payload_encode(fields,wire,bytes,&bytes));
-        CHECK(!OpenNtBaseDecodeCheckPayload(wire,bytes,&decoded));
-        CHECK(!memcmp(&decoded,&saved,sizeof(saved)));
-        CHECK(HeapFree(GetProcessHeap(),0,wire) && HeapFree(GetProcessHeap(),0,large));
+        wire.fields[0].data=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,65536);
+        CHECK(wire.fields[0].data!=NULL);
+        wire.fields[0].size=65536;
+        CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
+        CHECK(HeapFree(GetProcessHeap(),0,wire.fields[0].data));
+        wire.fields[0].size=10;wire.fields[0].data=NULL;
+        CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&message,&startup) && !memcmp(&message,&saved,sizeof(message)));
         puts("PASS: native CheckVDM payload rejects USHORT overflow and capacity-only input without mutation");
     }
+    CHECK(!get_reply_capacity());
     {
         STARTUPINFOA original,decoded,saved;
         broker_vdm_startup wire;

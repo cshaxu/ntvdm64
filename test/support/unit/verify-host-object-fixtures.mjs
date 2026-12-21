@@ -190,7 +190,7 @@ Object.assign(profiles, {
                 { source: 'test/ntsrv-exe/opennt/source/base_reservation_test.c' }),
             one('dos-observation-fixture', ['PASS DOS occurrence/parent/replay/reuse'],
                 { source: 'test/ntsrv-exe/opennt/source/dos_observation_fixture.c' }),
-            one('native-service-layout-test', [/PASS (32|64)-bit native CSR layouts; fixed wire=36\/32/],
+            one('native-service-layout-test', [/PASS (32|64)-bit native CSR layouts; typed Check\/Get/],
                 { source: 'test/ntsrv-exe/opennt/source/native_service_layout_test.c' })
         ]
     },
@@ -916,12 +916,12 @@ Object.assign(profiles, {
     },
     'broker-protocol': {
         worker: true, target: 'broker-protocol-fixtures', unitComponent: 'common',
-        cases: [one('vdm-protocol-test', ['PASS: eleven operation envelopes', 'PASS: all eight copied VDM fields'], {
+        cases: [one('vdm-protocol-test', ['PASS: typed Check fields', 'PASS: typed Get capacities'], {
             source: 'test/common/base_srv/vdm_payload_test.c',
             map: [
-                /_broker_vdm_payload_encode\s+.*common-base-srv-transport:vdm_payload\.obj/,
-                /_broker_vdm_payload_validate\s+.*common-base-srv-transport:vdm_payload\.obj/,
-                /_broker_vdm_message_read\s+.*common-base-srv-transport:vdm_message\.obj/
+                /_OpenNtBaseDecodeCheckCommand\s+.*common-base-srv-bindings:command\.obj/,
+                /_OpenNtBasePrepareGetCommand\s+.*common-base-srv-bindings:command\.obj/,
+                /_OpenNtBaseApplyGetCommand\s+.*common-base-srv-bindings:command\.obj/
             ]
         })]
     },

@@ -27,16 +27,13 @@ family_unit("obj/opennt-base-client/client.obj" "${NTVDM_REPO}/src/compat/privat
 family_archive("opennt-base-client.lib"
   "obj/opennt-base-client/client.obj")
 family_unit("obj/opennt-base-bindings/command.obj" "${NTVDM_REPO}/src/common/base_srv/base_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/opennt-base-bindings/payload.obj" "${NTVDM_REPO}/src/common/base_srv/base_payload.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/opennt-base-bindings/startup.obj" "${NTVDM_REPO}/src/common/base_srv/base_startup.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/opennt-base-bindings/capture.obj" "${NTVDM_REPO}/src/compat/private/launch_check.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("common-base-srv-bindings.lib"
-  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/opennt-base-bindings/capture.obj" "obj/common/native_image.obj")
+  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/startup.obj" "obj/opennt-base-bindings/capture.obj" "obj/common/native_image.obj")
 family_unit("obj/broker-transport/rpc_scope.obj" "${NTVDM_REPO}/src/common/base_srv/scope.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/broker-transport/vdm_payload.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_payload.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/broker-transport/vdm_message.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_message.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("common-base-srv-transport.lib"
-  "obj/broker-transport/rpc_scope.obj" "obj/broker-transport/vdm_payload.obj" "obj/broker-transport/vdm_message.obj")
+  "obj/broker-transport/rpc_scope.obj")
 family_unit("obj/common/native-hook/context.obj" "${NTVDM_REPO}/src/common/native-hook/context.c" "${native_flags} /std:c11 /O2 /Gy /we4013 /DWIN32_LEAN_AND_MEAN /O2" "obj/basesrv/service.h")
 family_unit("obj/common/native-hook/packet.obj" "${NTVDM_REPO}/src/common/native-hook/packet.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("common-native-hook-context.lib"

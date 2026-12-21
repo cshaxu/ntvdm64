@@ -14,12 +14,12 @@ static unsigned calls,checks;
 static NTSTATUS check(PBASE_CHECKVDM_MSG c)
 {
     BASE_API_MSG m={0},d={0};
-    STARTUPINFOA s={0}; uint32_t n,id;
-    unsigned char buffer[4096];
+    STARTUPINFOA s={0};
+    VDM_CHECK input;
+    VDM_CHECK_RESULT result;
     m.u.CheckVDM=*c;
-    CHECK(OpenNtBaseEncodeCheckCommand(&m,7,5,buffer,sizeof buffer,&n));
-    CHECK(!OpenNtBaseDecodeCheckCommand(buffer,n,6,&d,&s,&id));
-    CHECK(OpenNtBaseDecodeCheckCommand(buffer,n,5,&d,&s,&id)&&id==7);
+    OpenNtBaseEncodeCheckCommand(&m,&input);
+    CHECK(OpenNtBaseDecodeCheckCommand(&input,&d,&s));
     BASE_CHECKVDM_MSG *q=&d.u.CheckVDM;
     CHECK(!strcmp(q->AppName,c->AppName) && !strcmp(q->CmdLine,"/?\r\n") && q->CmdLen==5);
     CHECK(q->EnvLen==5 && !memcmp(q->Env,"A=B\0",5));
@@ -31,8 +31,8 @@ static NTSTATUS check(PBASE_CHECKVDM_MSG c)
     if(q->PifLen)CHECK(!strcmp(q->AppName,q->PifFile));
     q->VDMState=calls==0 ? VDM_NOT_PRESENT : VDM_PRESENT_AND_READY;
     q->iTask=50+(++calls);
-    CHECK(OpenNtBaseEncodeCheckReply(&d,7,5,buffer,sizeof buffer,&n));
-    CHECK(OpenNtBaseApplyCheckReply(buffer,n,5,7,&m));
+    OpenNtBaseCheckResult(&d,&result);
+    CHECK(OpenNtBaseApplyCheckReply(&result,&m));
     *c=m.u.CheckVDM;
     return m.ReturnValue;
 }

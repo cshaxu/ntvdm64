@@ -18,11 +18,13 @@ set(rpc "${CMAKE_BINARY_DIR}/obj/basesrv")
 file(MAKE_DIRECTORY "${rpc}")
 add_custom_command(OUTPUT "${rpc}/service.h" "${rpc}/service_c.c" "${rpc}/service_s.c"
   COMMAND "${NTVDM_MIDL}" /nologo /env x64 /target NT100 /prefix client Client_
-    /prefix server Server_ /acf "${NTVDM_REPO}/src/common/protocol/service.acf"
+    /prefix server Server_ /I "${NTVDM_REPO}/src/common/protocol"
+    /acf "${NTVDM_REPO}/src/common/protocol/service.acf"
     /out "${rpc}" /h service.h /cstub service_c.c /sstub service_s.c
     "${NTVDM_REPO}/src/common/protocol/service.idl"
   DEPENDS "${NTVDM_REPO}/src/common/protocol/service.idl"
-    "${NTVDM_REPO}/src/common/protocol/service.acf" VERBATIM)
+    "${NTVDM_REPO}/src/common/protocol/service.acf"
+    "${NTVDM_REPO}/src/common/protocol/vdm_protocol.h" VERBATIM)
 add_custom_target(hook-rpc DEPENDS "${rpc}/service.h")
 include(../win32/consumer.cmake)
 set(sources

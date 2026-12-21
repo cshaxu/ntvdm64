@@ -42,6 +42,11 @@ and selects native_command.c, worker_control.c and frontend_client.c by role.
 base_rpc_client_launch.c builds the Run16/VDM execution client slice.
 The service IDL is the single source for the typed RPC methods and their
 ACF concurrency attributes. Keep the ACF as a selector of the same list.
+Check/Get use MIDL types shared through common/protocol/vdm_protocol.h.
+Keep caller presence, capacity and required length independent. The service
+reserves output storage before consuming a command. MIDL and the binding
+share the CRT allocator in each participating image. Do not add a second
+wire envelope or pass native pointers and handles as scalar values.
 The independent system management query retains its own method zero.
 NTCON and NTVWM use core only; NTVDM and Run16 select both. WOW reaches the
 worker's existing client exports, not a DLL-private duplicate connection.

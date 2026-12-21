@@ -21,7 +21,7 @@ policy. `rpc/` remains a separate sibling for product-specific RPC calls. Generi
 local RPC and I/O mechanics are owned by `src/lib-win32/rpc` and `src/lib-win32/pipe`.
 Final native file-path resolution belongs to `src/lib-win32/file`.
 
-The service IDL is the single method list. MIDL reads it twice. The normal
+The v70 service IDL is the single method list. MIDL reads it twice. The normal
 pass emits signatures. The two-line ACF selects async and context concurrency
 from the same declarations. Preserve the ordering and types of existing calls.
 The management query uses its own RPC interface UUID and separate contract.
@@ -75,7 +75,9 @@ cleanup once when connecting. The frontend does not link the launch adapter.
 - `base_srv/frontend_client.c` owns frontend-role calls. Launcher startup
   and restoration use the borrowed connection in `rpc/frontend_control.c`.
 - `base_srv/base_rpc_client_launch.c` converts XP Check/Get requests and
-  replies. Update executes inside NTSRV and has no wire codec.
+  replies using typed MIDL parameters. The XP binding maps native fields
+  to those types without serializing native pointers, stream handles or
+  another message header. Update executes inside NTSRV and has no wire codec.
 
 `rpc/call.h` confines RPC exception handling to the typed stub invocation.
 An initialized asynchronous call must drain before its storage goes away.

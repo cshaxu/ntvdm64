@@ -1,5 +1,3 @@
-/* Compose copied original command fields at the unavailable CSR transport
- * boundary. No selection, retry, resource duplication or record policy. */
 #include <base.h>
 #include <ntlpcapi.h>
 #include <ntcsrmsg.h>
@@ -7,272 +5,182 @@
 #include <basevdm.h>
 #include <vdmapi.h>
 #include "base_command.h"
-#include "base_payload.h"
 #include "base_startup.h"
 #include <string.h>
+#include <stdlib.h>
 #include <limits.h>
-typedef struct check_prefix {
-    broker_vdm_message_header header;
-    broker_vdm_check_values values;
-    broker_vdm_startup startup;
-    uint32_t console_mode;
-} check_prefix;
-typedef char check_prefix_size[sizeof(check_prefix)==112?1:-1];
-
-typedef struct check_reply {
-    broker_vdm_message_header header;
-    uint32_t task,state;
-} check_reply;
-typedef char check_reply_size[sizeof(check_reply)==40?1:-1];
-
-static broker_vdm_message_header envelope(uint32_t operation,uint32_t request,
-    uint32_t generation,uint32_t bytes)
+#define CHECK_FIELDS(X) \
+    X(0,CmdLine,CmdLen,USHORT) X(1,AppName,AppLen,USHORT) \
+    X(2,PifFile,PifLen,USHORT) X(3,CurDirectory,CurDirectoryLen,USHORT) \
+    X(4,Env,EnvLen,ULONG) X(5,Desktop,DesktopLen,ULONG) \
+    X(6,Title,TitleLen,ULONG) X(7,Reserved,ReservedLen,ULONG)
+/* RPC owns the wire representation. The eight named XP fields share
+ * one binding, with 16-bit lengths for the first four only. */
+void OpenNtBaseEncodeCheckCommand(const BASE_API_MSG *message,VDM_CHECK *in)
 {
-    broker_vdm_message_header header={BROKER_VDM_MESSAGE_VERSION,bytes,operation,
-        request,generation,0,0,bytes-sizeof(header)};
-    return header;
+    const BASE_CHECKVDM_MSG *m=&message->u.CheckVDM;
+    in->binary_type=m->BinaryType;
+    in->code_page=m->CodePage;
+    in->creation_flags=m->dwCreationFlags;
+    in->drive=m->CurDrive;
+    in->console_mode=m->ConsoleHandle==OPENNT_BASE_CONSOLE_WOW ? 2 : !!m->ConsoleHandle;
+    in->streams[0]=(ULONG)(ULONG_PTR)m->StdIn;
+    in->streams[1]=(ULONG)(ULONG_PTR)m->StdOut;
+    in->streams[2]=(ULONG)(ULONG_PTR)m->StdErr;
+    OpenNtBaseEncodeStartup(m->StartupInfo,&in->startup);
+#define BORROW(i,p,n,t) in->fields[i].size=m->n; in->fields[i].data=(BYTE *)m->p;
+    CHECK_FIELDS(BORROW)
+#undef BORROW
 }
 
-BOOL OpenNtBaseEncodeCheckReply(const BASE_API_MSG *message,uint32_t request,uint32_t generation,
-    void *output,uint32_t capacity,uint32_t *required)
+BOOL OpenNtBaseDecodeCheckCommand(const VDM_CHECK *in,PBASE_API_MSG message,STARTUPINFOA *startup)
 {
-    check_reply wire={0};
-    if (!required) return FALSE;
-    *required=0;
-    if (!message || !request || !generation) return FALSE;
-    wire.header=envelope(BROKER_VDM_CHECK,request,generation,sizeof(wire));
-    wire.header.reply=1;
-    wire.header.status=message->ReturnValue;
-    if (NT_SUCCESS((NTSTATUS)message->ReturnValue)) {
-        wire.task=message->u.CheckVDM.iTask;wire.state=message->u.CheckVDM.VDMState;
+    PBASE_CHECKVDM_MSG m=&message->u.CheckVDM;
+    if (!in || in->console_mode>2 || !in->fields[BROKER_VDM_COMMAND].data) return FALSE;
+    for (unsigned i=0;i<BROKER_VDM_PAYLOAD_FIELDS;i++) {
+        const VDM_BUFFER *b=&in->fields[i];
+        if (!b->data && !b->size) continue;
+        if (!b->data || !b->size || (i<4 && b->size>USHRT_MAX) || b->data[b->size-1]) return FALSE;
+        if (i==BROKER_VDM_ENVIRONMENT && b->size>1 && b->data[b->size-2]) return FALSE;
     }
-    *required=sizeof(wire);
-    if (!output) return TRUE;
-    if (capacity<sizeof(wire)) return FALSE;
-    memcpy(output,&wire,sizeof(wire));return TRUE;
+    if (!OpenNtBaseDecodeStartup(&in->startup,startup)) return FALSE;
+    m->iTask=m->VDMState=0;
+    m->BinaryType=in->binary_type;
+    m->CodePage=in->code_page;
+    m->dwCreationFlags=in->creation_flags;
+    m->CurDrive=in->drive;
+    m->StartupInfo=in->startup.present ? startup : NULL;
+    m->ConsoleHandle=in->console_mode==2 ? OPENNT_BASE_CONSOLE_WOW : (HANDLE)(ULONG_PTR)in->console_mode;
+    m->StdIn=(HANDLE)(ULONG_PTR)in->streams[0];
+    m->StdOut=(HANDLE)(ULONG_PTR)in->streams[1];
+    m->StdErr=(HANDLE)(ULONG_PTR)in->streams[2];
+#define BIND(i,p,n,t) m->p=(PCHAR)in->fields[i].data; m->n=(t)in->fields[i].size;
+    CHECK_FIELDS(BIND)
+#undef BIND
+    return TRUE;
 }
-BOOL OpenNtBaseApplyCheckReply(const void *input,uint32_t bytes,uint32_t generation,
-    uint32_t request,PBASE_API_MSG message)
+
+void OpenNtBaseCheckResult(const BASE_API_MSG *message,VDM_CHECK_RESULT *out)
 {
-    check_reply wire;
-    broker_vdm_message_header header;
-    if (!message || bytes!=sizeof(wire) ||
-        !broker_vdm_message_read(input,bytes,generation,1,&header) ||
-        header.operation!=BROKER_VDM_CHECK || header.request_id!=request) return FALSE;
-    memcpy(&wire,input,sizeof(wire));
-    if (wire.state>0xffffu || (!NT_SUCCESS((NTSTATUS)header.status) && (wire.task || wire.state))) return FALSE;
-    if (NT_SUCCESS((NTSTATUS)header.status)) {
-        message->u.CheckVDM.iTask=wire.task;message->u.CheckVDM.VDMState=(USHORT)wire.state;
+    out->status=message->ReturnValue;
+    out->task=NT_SUCCESS(out->status) ? message->u.CheckVDM.iTask : 0;
+    out->state=NT_SUCCESS(out->status) ? message->u.CheckVDM.VDMState : 0;
+}
+
+BOOL OpenNtBaseApplyCheckReply(const VDM_CHECK_RESULT *out,PBASE_API_MSG message)
+{
+    if (NT_SUCCESS(out->status)) {
+        message->u.CheckVDM.iTask=out->task;
+        message->u.CheckVDM.VDMState=out->state;
+    } else if (out->task || out->state) return FALSE;
+    message->ReturnValue=out->status;
+    return TRUE;
+}
+
+BOOL OpenNtBaseEncodeGetCommand(const BASE_API_MSG *message,VDM_GET *in)
+{
+    const BASE_GET_NEXT_VDM_COMMAND_MSG *m=&message->u.GetNextVDMCommand;
+    if (!m->StartupInfo) return FALSE;
+    in->state=m->VDMState;
+    in->task=(m->VDMState & ASKING_FOR_PIF) ? m->iTask : 0;
+    in->exit_code=m->ExitCode;
+    in->present=0;
+#define RESERVE(i,p,n,t) in->capacity[i]=m->n; if (m->p) in->present|=1u<<i;
+    CHECK_FIELDS(RESERVE)
+#undef RESERVE
+    return TRUE;
+}
+
+/* Client and service stubs both select the containing image's CRT allocator.
+ * Successful server results pass to MIDL. Local failures release them here. */
+void OpenNtBaseReleaseGetCommand(VDM_GET_RESULT *out)
+{
+    for (unsigned i=0;i<BROKER_VDM_PAYLOAD_FIELDS;i++) free(out->fields[i].data);
+    ZeroMemory(out,sizeof(*out));
+}
+
+DWORD OpenNtBasePrepareGetCommand(const VDM_GET *in,PBASE_API_MSG message,
+    STARTUPINFOA *startup,VDM_GET_RESULT *out)
+{
+    PBASE_GET_NEXT_VDM_COMMAND_MSG m=&message->u.GetNextVDMCommand;
+    uint64_t total=0;
+    ZeroMemory(out,sizeof(*out));
+    if (!in || (!(in->state & ASKING_FOR_PIF) && in->task)) return ERROR_INVALID_PARAMETER;
+    for (unsigned i=0;i<BROKER_VDM_PAYLOAD_FIELDS;i++) {
+        if (i<4 && in->capacity[i]>USHRT_MAX) return ERROR_INVALID_PARAMETER;
+        if (in->present & (1u<<i)) total+=in->capacity[i];
     }
-    message->ReturnValue=header.status;
-    return TRUE;
-}
-typedef struct get_prefix {
-    broker_vdm_message_header header;
-    broker_vdm_get_values values;
-    broker_vdm_startup startup;
-    common_dos_delivery observation;
-} get_prefix;
-typedef char get_prefix_size[sizeof(get_prefix)==112?1:-1];
-/* GetNext requests reserve an output record. Only its presence is sent. */
-static const broker_vdm_startup get_request_startup={1};
-
-static BOOL valid_get(const broker_vdm_get_values *values)
-{
-    return values->drive<=USHRT_MAX && values->state<=USHRT_MAX &&
-        values->from_bat<=UCHAR_MAX && values->standard_mask<=7;
-}
-
-static void decode_get(const broker_vdm_get_values *values,PBASE_GET_NEXT_VDM_COMMAND_MSG out)
-{
-    out->iTask=values->task;
-    out->CodePage=values->code_page;
-    out->dwCreationFlags=values->creation_flags;
-    out->ExitCode=values->exit_code;
-    out->CurrentDrive=(USHORT)values->drive;
-    out->VDMState=(USHORT)values->state;
-    out->fComingFromBat=(BOOLEAN)values->from_bat;
-    /* Presence markers are replaced by authenticated attachments on receipt. */
-    out->StdIn=(HANDLE)(ULONG_PTR)(values->standard_mask&1);
-    out->StdOut=(HANDLE)(ULONG_PTR)((values->standard_mask>>1)&1);
-    out->StdErr=(HANDLE)(ULONG_PTR)((values->standard_mask>>2)&1);
+    if (total>UINT32_MAX) return ERROR_ARITHMETIC_OVERFLOW;
+    /* Reserve before consuming a command. A non-null zero-capacity
+     * destination is distinct from an absent destination. */
+    for (unsigned i=0;i<BROKER_VDM_PAYLOAD_FIELDS;i++) {
+        VDM_BUFFER *b=&out->fields[i];
+        if (!(in->present & (1u<<i))) continue;
+        b->size=in->capacity[i];
+        b->data=calloc(b->size ? b->size : 1,1);
+        if (!b->data) {
+            OpenNtBaseReleaseGetCommand(out);
+            return ERROR_NOT_ENOUGH_MEMORY;
+        }
+    }
+    ZeroMemory(startup,sizeof(*startup));
+    startup->cb=sizeof(*startup);
+    m->StartupInfo=startup;
+    m->VDMState=in->state;
+    m->ExitCode=in->exit_code;
+    m->iTask=in->task;
+#define BUFFER(i,p,n,t) m->p=(PCHAR)out->fields[i].data; m->n=(t)in->capacity[i];
+    CHECK_FIELDS(BUFFER)
+#undef BUFFER
+    return ERROR_SUCCESS;
 }
 
-BOOL OpenNtBaseEncodeCheckCommand(const BASE_API_MSG *message, uint32_t request,
-    uint32_t generation, void *output, uint32_t capacity, uint32_t *required)
+void OpenNtBaseFinishGetCommand(const BASE_API_MSG *message,VDM_GET_RESULT *out)
 {
-    check_prefix prefix={0};
-    uint32_t payloadBytes,room;
-    BOOL encoded;
-    if (!required) return FALSE;
-    *required=0;
-    if (!message || !request || !generation) return FALSE;
-    /* A short payload reports its exact size without touching the output.
-     * Never form a pointer past the caller's available prefix. */
-    room=output && capacity>sizeof(prefix) ? capacity-sizeof(prefix) : 0;
-    encoded=OpenNtBaseEncodeCheckPayload(&message->u.CheckVDM,
-        room ? (unsigned char *)output+sizeof(prefix) : NULL,room,&payloadBytes);
-    if (!payloadBytes || payloadBytes>UINT32_MAX-sizeof(prefix)) return FALSE;
-    *required=sizeof(prefix)+payloadBytes;
-    if (!output) return TRUE;
-    if (!room || !encoded) return FALSE;
-    /* iTask is output-only; VDMState is initialized to FALSE by BaseCheckVDM.
-     * Neither caller scratch value is a command request field. */
-    prefix.values.binary_type=message->u.CheckVDM.BinaryType;
-    prefix.values.code_page=message->u.CheckVDM.CodePage;
-    prefix.values.creation_flags=message->u.CheckVDM.dwCreationFlags;
-    prefix.values.drive=message->u.CheckVDM.CurDrive;
-    prefix.values.std_in=(uint32_t)(ULONG_PTR)message->u.CheckVDM.StdIn;
-    prefix.values.std_out=(uint32_t)(ULONG_PTR)message->u.CheckVDM.StdOut;
-    prefix.values.std_err=(uint32_t)(ULONG_PTR)message->u.CheckVDM.StdErr;
-    if (message->u.CheckVDM.ConsoleHandle==OPENNT_BASE_CONSOLE_WOW)
-        prefix.console_mode=2;
-    else if (!message->u.CheckVDM.ConsoleHandle)
-        prefix.console_mode=0;
-    else
-        prefix.console_mode=1;
-    OpenNtBaseEncodeStartup(message->u.CheckVDM.StartupInfo,&prefix.startup);
-    prefix.header=envelope(BROKER_VDM_CHECK,request,generation,*required);
-    memcpy(output,&prefix,sizeof(prefix));
-    return TRUE;
+    const BASE_GET_NEXT_VDM_COMMAND_MSG *m=&message->u.GetNextVDMCommand;
+    out->status=message->ReturnValue;
+    out->task=m->iTask;
+    out->code_page=m->CodePage;
+    out->creation_flags=m->dwCreationFlags;
+    out->exit_code=m->ExitCode;
+    out->drive=m->CurrentDrive;
+    out->state=m->VDMState;
+    out->from_bat=m->fComingFromBat;
+    out->standard_mask=!!m->StdIn | (!!m->StdOut<<1) | (!!m->StdErr<<2);
+    OpenNtBaseEncodeStartup(m->StartupInfo,&out->startup);
+#define REQUIRED(i,p,n,t) out->required[i]=m->n;
+    CHECK_FIELDS(REQUIRED)
+#undef REQUIRED
 }
 
-BOOL OpenNtBaseDecodeCheckCommand(void *input, uint32_t bytes, uint32_t generation,
-    PBASE_API_MSG message, STARTUPINFOA *startup, uint32_t *request)
+BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *out,PBASE_API_MSG message,uint64_t *direct)
 {
-    check_prefix prefix;
-    broker_vdm_message_header header;
-    PBASE_CHECKVDM_MSG target;
-    STARTUPINFOA decodedStartup;
-    if (!message || !startup || !request || bytes<sizeof(prefix) ||
-        !broker_vdm_message_read(input,bytes,generation,0,&header) ||
-        header.operation!=BROKER_VDM_CHECK) return FALSE;
-    memcpy(&prefix,input,sizeof(prefix));
-    target=&message->u.CheckVDM;
-    if (prefix.values.task || prefix.values.state || prefix.console_mode>2 ||
-        prefix.values.drive>USHRT_MAX ||
-        !OpenNtBaseDecodeStartup(&prefix.startup,&decodedStartup) ||
-        !OpenNtBaseDecodeCheckPayload((unsigned char *)input+sizeof(prefix),
-            bytes-sizeof(prefix),target)) return FALSE;
-    target->iTask=0;
-    target->VDMState=0;
-    target->BinaryType=prefix.values.binary_type;
-    target->CodePage=prefix.values.code_page;
-    target->dwCreationFlags=prefix.values.creation_flags;
-    target->CurDrive=(USHORT)prefix.values.drive;
-    target->StartupInfo=prefix.startup.present?startup:NULL;
-    target->ConsoleHandle=prefix.console_mode==2 ? OPENNT_BASE_CONSOLE_WOW :
-        prefix.console_mode==1 ? OPENNT_BASE_CONSOLE_EXISTING : OPENNT_BASE_CONSOLE_NEW;
-    target->StdIn=(HANDLE)(ULONG_PTR)prefix.values.std_in;
-    target->StdOut=(HANDLE)(ULONG_PTR)prefix.values.std_out;
-    target->StdErr=(HANDLE)(ULONG_PTR)prefix.values.std_err;
-    *startup=decodedStartup;
-    *request=header.request_id;
-    return TRUE;
-}
-
-BOOL OpenNtBaseEncodeGetCommand(const BASE_API_MSG *message,uint32_t request,uint32_t generation,
-    void *output,uint32_t capacity,uint32_t *required)
-{
-    get_prefix prefix={0};
-    const uint32_t bytes=OPENNT_GET_REQUEST_BYTES;
-    if (!required) return FALSE;
-    *required=0;
-    if (!message || !request || !generation || !message->u.GetNextVDMCommand.StartupInfo) return FALSE;
-    *required=bytes;
-    if (!output) return TRUE;
-    if (capacity<bytes) return FALSE;
-    /* Original vdm.c initializes only these scalar inputs. In particular,
-     * StartupInfo is an output capture, not an initialized STARTUPINFO. */
-    prefix.values.state=message->u.GetNextVDMCommand.VDMState;
-    prefix.values.exit_code=message->u.GetNextVDMCommand.ExitCode;
-    if (prefix.values.state & ASKING_FOR_PIF) prefix.values.task=message->u.GetNextVDMCommand.iTask;
-    prefix.startup=get_request_startup;
-    prefix.header=envelope(BROKER_VDM_GET_NEXT,request,generation,bytes);
-    OpenNtBaseEncodeGetRequest(&message->u.GetNextVDMCommand,(unsigned char *)output+sizeof(prefix));
-    memcpy(output,&prefix,sizeof(prefix));
-    return TRUE;
-}
-
-DWORD OpenNtBasePrepareGetCommand(const void *input,uint32_t bytes,uint32_t generation,
-    PBASE_API_MSG message,OPENNT_BASE_GET_COMMAND *state)
-{
-    get_prefix prefix;
-    broker_vdm_message_header header;
-    DWORD error;
-    if (!message || !state || state->reply || bytes!=OPENNT_GET_REQUEST_BYTES ||
-        !broker_vdm_message_read(input,bytes,generation,0,&header) ||
-        header.operation!=BROKER_VDM_GET_NEXT) return ERROR_INVALID_PARAMETER;
-    memcpy(&prefix,input,sizeof(prefix));
-    if (prefix.observation.direct || memcmp(&prefix.startup,&get_request_startup,sizeof(prefix.startup)) ||
-        prefix.values.code_page || prefix.values.creation_flags || prefix.values.drive || prefix.values.from_bat ||
-        (!(prefix.values.state & ASKING_FOR_PIF) && prefix.values.task) ||
-        !valid_get(&prefix.values)) return ERROR_INVALID_PARAMETER;
-    error=OpenNtBasePrepareGetPayload((const unsigned char *)input+sizeof(prefix),
-        &message->u.GetNextVDMCommand,sizeof(prefix),&state->reply,&state->reply_bytes);
-    if (error) return error;
-    decode_get(&prefix.values,&message->u.GetNextVDMCommand);
-    state->request=header;
-    ZeroMemory(&state->startup,sizeof(state->startup));
-    state->startup.cb=sizeof(state->startup);
-    message->u.GetNextVDMCommand.StartupInfo=&state->startup;
-    return 0;
-}
-
-BOOL OpenNtBaseFinishGetCommand(const BASE_API_MSG *message,OPENNT_BASE_GET_COMMAND *state)
-{
-    get_prefix prefix={0};
-    const BASE_GET_NEXT_VDM_COMMAND_MSG *result;
-    if (!message || !state || !state->reply) return FALSE;
-    result=&message->u.GetNextVDMCommand;
-    prefix.values.task=result->iTask;
-    prefix.values.code_page=result->CodePage;
-    prefix.values.creation_flags=result->dwCreationFlags;
-    prefix.values.exit_code=result->ExitCode;
-    prefix.values.drive=result->CurrentDrive;
-    prefix.values.state=result->VDMState;
-    prefix.values.from_bat=result->fComingFromBat;
-    prefix.values.standard_mask=(result->StdIn ? 1u : 0u) |
-        (result->StdOut ? 2u : 0u) | (result->StdErr ? 4u : 0u);
-    OpenNtBaseEncodeStartup(&state->startup,&prefix.startup);
-    prefix.header=state->request;
-    prefix.header.reply=1; prefix.header.status=message->ReturnValue;
-    prefix.header.bytes=state->reply_bytes;
-    prefix.header.payload_bytes=state->reply_bytes-sizeof(prefix.header);
-    prefix.observation=state->observation;
-    memcpy(state->reply,&prefix,sizeof(prefix));
-    OpenNtBaseFinishGetPayload(&message->u.GetNextVDMCommand,
-        (broker_vdm_payload_span *)((unsigned char *)state->reply+sizeof(prefix)));
-    return TRUE;
-}
-
-BOOL OpenNtBaseApplyGetCommand(const void *input,uint32_t bytes,uint32_t generation,
-    uint32_t request,PBASE_API_MSG message,uint64_t *direct)
-{
-    get_prefix prefix;
-    broker_vdm_message_header header;
-    STARTUPINFOA startup;
+    PBASE_GET_NEXT_VDM_COMMAND_MSG m=&message->u.GetNextVDMCommand;
     *direct=0;
-    if (!message || !message->u.GetNextVDMCommand.StartupInfo || bytes<sizeof(prefix) ||
-        !broker_vdm_message_read(input,bytes,generation,1,&header) ||
-        header.operation!=BROKER_VDM_GET_NEXT || header.request_id!=request) return FALSE;
-    memcpy(&prefix,input,sizeof(prefix));
-    if (prefix.startup.present!=1 ||
-        !valid_get(&prefix.values) ||
-        !OpenNtBaseDecodeStartup(&prefix.startup,&startup) ||
-        !OpenNtBaseApplyGetPayload((const unsigned char *)input+sizeof(prefix),bytes-sizeof(prefix),
-            &message->u.GetNextVDMCommand)) return FALSE;
-    /* Every validation precedes publication, including buffer capacity. */
-    decode_get(&prefix.values,&message->u.GetNextVDMCommand);
-    *message->u.GetNextVDMCommand.StartupInfo=startup;
-    message->ReturnValue=header.status;
-    *direct=prefix.observation.direct;
+    if (!m->StartupInfo || out->standard_mask>7 || !out->startup.present) return FALSE;
+    /* Check every capacity before publishing any bytes. Required length can
+     * exceed capacity, or be zero even when PIF wrote its terminating NUL. */
+#define CHECK(i,p,n,t) if (out->fields[i].size!=(m->p ? m->n : 0) || \
+        (out->fields[i].size && !out->fields[i].data) || (!m->p && out->fields[i].data) || \
+        (i<4 && out->required[i]>USHRT_MAX)) return FALSE;
+    CHECK_FIELDS(CHECK)
+#undef CHECK
+    if (!OpenNtBaseDecodeStartup(&out->startup,m->StartupInfo)) return FALSE;
+#define APPLY(i,p,n,t) if (out->fields[i].size) memcpy(m->p,out->fields[i].data,out->fields[i].size); \
+    m->n=(t)out->required[i];
+    CHECK_FIELDS(APPLY)
+#undef APPLY
+    m->iTask=out->task;
+    m->CodePage=out->code_page;
+    m->dwCreationFlags=out->creation_flags;
+    m->ExitCode=out->exit_code;
+    m->CurrentDrive=out->drive;
+    m->VDMState=out->state;
+    m->fComingFromBat=out->from_bat;
+    m->StdIn=(HANDLE)(ULONG_PTR)(out->standard_mask&1);
+    m->StdOut=(HANDLE)(ULONG_PTR)((out->standard_mask>>1)&1);
+    m->StdErr=(HANDLE)(ULONG_PTR)((out->standard_mask>>2)&1);
+    message->ReturnValue=out->status;
+    *direct=out->direct;
     return TRUE;
-}
-
-void OpenNtBaseReleaseGetCommand(OPENNT_BASE_GET_COMMAND *state)
-{
-    if (!state) return;
-    if (state->reply) HeapFree(GetProcessHeap(),0,state->reply);
-    memset(state,0,sizeof(*state));
 }

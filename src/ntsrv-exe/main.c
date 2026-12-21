@@ -1,6 +1,4 @@
-/* Standalone BaseSrv composition. S3 integration in progress: the current
- * endpoint offers registration/first-VDM and typed stream receipts, not DOS launch.
- * It is build-only until command/resource/worker and idle gates are complete. */
+/* Standalone BaseSrv RPC endpoints. Client identity is checked before dispatch. */
 #include "lib-win32/handle/duplicate.h"
 #include <windows.h>
 #include <rpc.h>
@@ -124,7 +122,6 @@ error_status_t Server_WaitFrontendConsoleRestored(PRPC_ASYNC_STATE async,handle_
     (void)RpcAsyncCompleteCall(async,&error);
     return ERROR_SUCCESS;
 }
-#define BASE_CHECK_REPLY_BYTES 40u
 
 static __declspec(noreturn) void basesrv_idle_fatal(PCSTR operation,DWORD error)
 {
@@ -399,6 +396,13 @@ static DWORD export_handles(const HANDLE *source,ULONG count,HANDLE **output)
         }
     }
     return ERROR_SUCCESS;
+}
+static void discard_exports(HANDLE **handles,ULONG count)
+{
+    if (!*handles) return;
+    for (ULONG i=0;i<count;++i) if ((*handles)[i]) CloseHandle((*handles)[i]);
+    MIDL_user_free(*handles);
+    *handles=NULL;
 }
 error_status_t Server_Connect(PRPC_ASYNC_STATE async,handle_t binding,HANDLE process,ULONG protocol,
     unsigned char application_version[32],ULONG *server_protocol,
@@ -781,55 +785,50 @@ error_status_t Server_WowStartup(PRPC_ASYNC_STATE async,handle_t binding,VDM_CON
     return basesrv_complete_rpc(async,status);
 }
 error_status_t Server_Check(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    ULONG generation,ULONG requestBytes,unsigned char *request,ULONG *parentEventCount,
-    HANDLE **parentEvents,ULONG *parentReceipt,ULONG *replyBytes,
-    unsigned char reply[BASE_CHECK_REPLY_BYTES])
+    ULONG generation,VDM_CHECK *input,ULONG *parentEventCount,
+    HANDLE **parentEvents,ULONG *parentReceipt,VDM_CHECK_RESULT *output)
 {
     DWORD pid,error;
-    uint32_t required=0;
     uint32_t parent_receipt=0;
     HANDLE parent_event=NULL;
-    if (!parentEventCount || !parentEvents || !parentReceipt || !replyBytes || !reply) return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
-    *parentEventCount=0;*parentEvents=NULL;*parentReceipt=0;*replyBytes=0;
+    if (!parentEventCount || !parentEvents || !parentReceipt || !output) return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
+    *parentEventCount=0;*parentEvents=NULL;*parentReceipt=0;ZeroMemory(output,sizeof(*output));
     error=broker_rpc_peer_process(&scope,binding,process,&pid);
     if (error) return basesrv_complete_rpc(async,error);
-    error=OpenNtBaseServiceCheck(connection,pid,generation,request,requestBytes,
-        reply,BASE_CHECK_REPLY_BYTES,&required,&parent_event,&parent_receipt);
-    if (!error && required!=BASE_CHECK_REPLY_BYTES) return basesrv_complete_rpc(async,ERROR_INVALID_DATA);
+    error=OpenNtBaseServiceCheck(connection,pid,generation,input,output,
+        &parent_event,&parent_receipt);
     if (!error && parent_event) {
         error=export_handles(&parent_event,1,parentEvents);
         if (error) return basesrv_complete_rpc(async,error);
         *parentEventCount=1;
     }
     if (!error) *parentReceipt=(ULONG)parent_receipt;
-    if (!error) *replyBytes=required;
     return basesrv_complete_rpc(async,error);
 }
 error_status_t Server_Get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    ULONG generation,ULONG requestBytes,unsigned char *request,ULONG *waitEventCount,HANDLE **waitEvents,
+    ULONG generation,VDM_GET *input,ULONG *waitEventCount,HANDLE **waitEvents,
     ULONG *pipeStreamMask,ULONG *pipeStreamCount,HANDLE **pipeStreams,
-    ULONG *fileStreamMask,ULONG *fileStreamCount,HANDLE **fileStreams,ULONG *replyBytes,
-    unsigned char **reply)
+    ULONG *fileStreamMask,ULONG *fileStreamCount,HANDLE **fileStreams,VDM_GET_RESULT *output)
 {
     DWORD pid,error;
-    uint32_t bytes=0;
     ULONG standard_count=0;
     ULONG index;
     HANDLE pipe_standard[3]={NULL,NULL,NULL};
     HANDLE file_standard[3]={NULL,NULL,NULL};
-    void *source_reply=NULL;
     HANDLE wait_event=NULL;
     HANDLE standard[3]={NULL,NULL,NULL};
     if (!waitEventCount || !waitEvents || !pipeStreamMask || !pipeStreamCount || !pipeStreams ||
-        !fileStreamMask || !fileStreamCount || !fileStreams || !replyBytes || !reply) return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
+        !fileStreamMask || !fileStreamCount || !fileStreams || !output) return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
     *waitEventCount=0; *waitEvents=NULL;
     *pipeStreamMask=0; *pipeStreamCount=0; *pipeStreams=NULL;
     *fileStreamMask=0; *fileStreamCount=0; *fileStreams=NULL;
-    *replyBytes=0; *reply=NULL;
     error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if (error) return basesrv_complete_rpc(async,error);
-    error=OpenNtBaseServiceGet(connection,pid,generation,request,requestBytes,
-        &source_reply,&bytes,&wait_event,standard,&standard_count);
+    if (error) {
+        ZeroMemory(output,sizeof(*output));
+        return basesrv_complete_rpc(async,error);
+    }
+    error=OpenNtBaseServiceGet(connection,pid,generation,input,output,
+        &wait_event,standard,&standard_count);
     if (error) {
         fprintf(stderr,"basesrv: Get rejected %lu\n",error); fflush(stderr);
         return basesrv_complete_rpc(async,error);
@@ -839,11 +838,6 @@ error_status_t Server_Get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION
         if (error) goto done;
         *waitEventCount=1;
     }
-    if (!bytes || !(*reply=MIDL_user_allocate(bytes))) {
-        error=ERROR_NOT_ENOUGH_MEMORY;
-        goto done;
-    }
-    memcpy(*reply,source_reply,bytes);
     for (index=0;index<standard_count;++index) if (standard[index]) {
         if (GetFileType(standard[index])==FILE_TYPE_PIPE) {
             pipe_standard[*pipeStreamCount]=standard[index];
@@ -857,24 +851,13 @@ error_status_t Server_Get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION
     }
     error=export_handles(pipe_standard,*pipeStreamCount,pipeStreams);
     if (!error) error=export_handles(file_standard,*fileStreamCount,fileStreams);
-    if (!error) *replyBytes=bytes;
 done:
     if (error) {
-        ULONG close_index;
-        MIDL_user_free(*reply); *reply=NULL;
-        if (*pipeStreams) {
-            for (close_index=0;close_index<*pipeStreamCount;++close_index)
-                if ((*pipeStreams)[close_index]) CloseHandle((*pipeStreams)[close_index]);
-            MIDL_user_free(*pipeStreams); *pipeStreams=NULL;
-        }
-        if (*fileStreams) {
-            for (close_index=0;close_index<*fileStreamCount;++close_index)
-                if ((*fileStreams)[close_index]) CloseHandle((*fileStreams)[close_index]);
-            MIDL_user_free(*fileStreams); *fileStreams=NULL;
-        }
-        *pipeStreamMask=*pipeStreamCount=*fileStreamMask=*fileStreamCount=0;
-        if (*waitEvents) { CloseHandle(**waitEvents); MIDL_user_free(*waitEvents);
-            *waitEvents=NULL; *waitEventCount=0; }
+        OpenNtBaseReleaseGetCommand(output);
+        discard_exports(pipeStreams,*pipeStreamCount);
+        discard_exports(fileStreams,*fileStreamCount);
+        discard_exports(waitEvents,*waitEventCount);
+        *pipeStreamMask=*pipeStreamCount=*fileStreamMask=*fileStreamCount=*waitEventCount=0;
     }
     /* Successful Get consumed receipt ownership. Close its distinct sources
      * on every export outcome, independently of the RPC-owned duplicates. */
@@ -885,7 +868,6 @@ done:
             if (standard[previous]==standard[index]) break;
         if (previous==index) CloseHandle(standard[index]);
     }
-    OpenNtBaseServiceReleaseCommandReply(source_reply);
     return basesrv_complete_rpc(async,error);
 }
 error_status_t Server_Exit(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
@@ -955,7 +937,7 @@ int main(void)
         (void)OpenNtBaseServiceStop(service);
         return (int)error;
     }
-    result=RpcServerRegisterIf3(Server_vdm_service_v69_0_s_ifspec,NULL,NULL,
+    result=RpcServerRegisterIf3(Server_vdm_service_v70_0_s_ifspec,NULL,NULL,
         RPC_IF_ALLOW_SECURE_ONLY | RPC_IF_ALLOW_LOCAL_ONLY,RPC_C_LISTEN_MAX_CALLS_DEFAULT,
         (unsigned)-1,authorize,NULL);
     if (!result) {
@@ -986,7 +968,7 @@ int main(void)
         if (result) basesrv_idle_fatal("RpcMgmtWaitServerListen",result);
     }
     {
-        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v69_0_s_ifspec,NULL,TRUE);
+        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v70_0_s_ifspec,NULL,TRUE);
         if (!result && cleanup) result=cleanup;
     }
     if (idle_timer) CloseHandle(idle_timer);

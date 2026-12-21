@@ -82,28 +82,25 @@ worker_unit("obj/opennt-base-bindings/service-management.obj" "${NTVDM_REPO}/src
 worker_unit("obj/opennt-base-bindings/task-observation.obj" "${NTVDM_REPO}/src/ntsrv-exe/opennt/source/task_observation.c" "${profile_38}")
 worker_unit("obj/opennt-base-bindings/worker-spawn.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/worker_spawn.c" "${profile_22}")
 worker_unit("obj/opennt-base-bindings/command.obj" "${NTVDM_REPO}/src/common/base_srv/base_command.c" "${profile_39}")
-worker_unit("obj/opennt-base-bindings/payload.obj" "${NTVDM_REPO}/src/common/base_srv/base_payload.c" "${profile_39}")
 worker_unit("obj/opennt-base-bindings/startup.obj" "${NTVDM_REPO}/src/common/base_srv/base_startup.c" "${profile_39}")
 worker_unit("obj/opennt-base-bindings/dispatch.obj" "${NTVDM_REPO}/src/ntsrv-exe/opennt/source/base_dispatch.c" "${profile_38}")
 
 worker_unit("obj/opennt-base-bindings/reservation.obj" "${NTVDM_REPO}/src/ntsrv-exe/opennt/source/base_reservation.c" "${profile_40}")
 
 worker_archive("common-base-srv-bindings.lib"
-  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/common/native_image.obj" "obj/compat/server_config.obj")
+  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/startup.obj" "obj/common/native_image.obj" "obj/compat/server_config.obj")
 worker_archive("opennt-base-bindings.lib"
   "obj/opennt-base-bindings/service.obj" "obj/opennt-base-bindings/service-core.obj" "obj/opennt-base-bindings/worker-registry.obj" "obj/opennt-base-bindings/frontend-registry.obj" "obj/opennt-base-bindings/native-commands.obj" "obj/opennt-base-bindings/service-lifecycle.obj" "obj/opennt-base-bindings/service-management.obj" "obj/opennt-base-bindings/task-observation.obj" "obj/opennt-base-bindings/worker-spawn.obj" "obj/opennt-base-bindings/dispatch.obj" "obj/compat/server_resources.obj" "obj/opennt-base-bindings/reservation.obj" "obj/compat/launch_dispatch.obj")
 worker_unit("obj/broker-transport/rpc_security.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/rpc_security.c" "${profile_41}")
 worker_unit("obj/broker-transport/rpc_scope.obj" "${NTVDM_REPO}/src/common/base_srv/scope.c" "${profile_41}")
 
-worker_unit("obj/broker-transport/vdm_payload.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_payload.c" "${profile_41}")
-worker_unit("obj/broker-transport/vdm_message.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_message.c" "${profile_41}")
 worker_archive("common-base-srv-transport.lib"
-  "obj/broker-transport/rpc_scope.obj" "obj/broker-transport/vdm_payload.obj" "obj/broker-transport/vdm_message.obj")
+  "obj/broker-transport/rpc_scope.obj")
 worker_archive("broker-transport.lib"
   "obj/broker-transport/rpc_security.obj" "obj/compat/server_resources.obj")
-worker_unit("obj/tests/vdm_protocol_test.obj" "${NTVDM_REPO}/test/common/base_srv/vdm_payload_test.c" "${profile_42}")
+worker_unit("obj/tests/vdm_protocol_test.obj" "${NTVDM_REPO}/test/common/base_srv/vdm_payload_test.c" "${profile_39}")
 worker_link("vdm-protocol-test.exe" "/nologo /out:$out /map:vdm-protocol-test.exe.map" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/vdm_protocol_test.obj" "common-base-srv-transport.lib")
+  INPUTS "obj/tests/vdm_protocol_test.obj" "common-base-srv-bindings.lib")
 worker_unit("obj/tests/package_identity.obj" "${NTVDM_REPO}/test/integration/broker/package_identity_test.c" "${profile_42}")
 worker_link("package-identity-test.exe" "/nologo /out:$out"
   "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib advapi32.lib"

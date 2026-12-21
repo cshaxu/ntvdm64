@@ -489,10 +489,11 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
     OPENNT_BASE_CONNECTION *connection=NULL;
     BASE_API_MSG request={0},reply={0};
     DWORD generation=0,error;
-    uint32_t bytes=0,required=0,receipt=0;
+    uint32_t receipt=0;
     HANDLE event=NULL;
     uint64_t reservation=0;
-    void *wire,*answer;
+    VDM_CHECK wire;
+    VDM_CHECK_RESULT answer={0};
     char app[]="MEM.EXE",cmd[]="MEM.EXE\r\n",directory[]="C:\\",environment[]="X=Y\0";
     CHECK(OpenNtBaseServiceConnect(service,self,&connection,&generation)==ERROR_SUCCESS);
     /* A fresh connection has no WOW worker authority, even for clearing HWND. */
@@ -508,15 +509,10 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
     request.u.CheckVDM.CmdLine=cmd;request.u.CheckVDM.CmdLen=sizeof(cmd);
     request.u.CheckVDM.CurDirectory=directory;request.u.CheckVDM.CurDirectoryLen=sizeof(directory);
     request.u.CheckVDM.Env=environment;request.u.CheckVDM.EnvLen=sizeof(environment);
-    CHECK(OpenNtBaseEncodeCheckCommand(&request,1,generation,NULL,0,&bytes));
-    wire=malloc(bytes);
-    CHECK(wire && OpenNtBaseEncodeCheckCommand(&request,1,generation,wire,bytes,&bytes));
-    CHECK(OpenNtBaseServiceCheck(connection,GetCurrentProcessId(),generation,wire,bytes,
-        NULL,0,&required,&event,&receipt)==ERROR_INSUFFICIENT_BUFFER);
-    answer=malloc(required);
-    CHECK(answer && OpenNtBaseServiceCheck(connection,GetCurrentProcessId(),generation,
-        wire,bytes,answer,required,&required,&event,&receipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(answer,required,generation,1,&reply));
+    OpenNtBaseEncodeCheckCommand(&request,&wire);
+    CHECK(OpenNtBaseServiceCheck(connection,GetCurrentProcessId(),generation,
+        &wire,&answer,&event,&receipt)==ERROR_SUCCESS);
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
     CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.iTask &&
         reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     error=OpenNtBaseServiceCreateReservation(connection,GetCurrentProcessId(),generation,
@@ -546,22 +542,19 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
             DOSHead->SequenceNumber==worker_generation);
         {
             BASE_API_MSG get={0}; STARTUPINFOA startup_info={sizeof(startup_info)};
-            void *get_wire=NULL,*get_reply=NULL; HANDLE wait=NULL,streams[3]={0};
-            uint32_t get_bytes=0,get_reply_bytes=0;
+            VDM_GET get_wire; VDM_GET_RESULT get_reply={0}; HANDLE wait=NULL,streams[3]={0};
             ULONG stream_count=0;
             get.u.GetNextVDMCommand.StartupInfo=&startup_info;
             get.u.GetNextVDMCommand.iTask=reply.u.CheckVDM.iTask;
             get.u.GetNextVDMCommand.VDMState=ASKING_FOR_PIF |
                 (binary==BINARY_TYPE_SEPWOW ? ASKING_FOR_SEPWOW_BINARY : ASKING_FOR_DOS_BINARY);
-            CHECK(OpenNtBaseEncodeGetCommand(&get,3,worker_generation,NULL,0,&get_bytes));
-            get_wire=malloc(get_bytes);CHECK(get_wire);
-            CHECK(OpenNtBaseEncodeGetCommand(&get,3,worker_generation,get_wire,get_bytes,&get_bytes));
+            CHECK(OpenNtBaseEncodeGetCommand(&get,&get_wire));
             CHECK(OpenNtBaseServiceGet(worker_connection,child.dwProcessId,worker_generation+1,
-                get_wire,get_bytes,&get_reply,&get_reply_bytes,&wait,streams,&stream_count)==ERROR_ACCESS_DENIED);
+                &get_wire,&get_reply,&wait,streams,&stream_count)==ERROR_ACCESS_DENIED);
             CHECK(!OpenNtBaseServiceGet(worker_connection,child.dwProcessId,worker_generation,
-                get_wire,get_bytes,&get_reply,&get_reply_bytes,&wait,streams,&stream_count));
+                &get_wire,&get_reply,&wait,streams,&stream_count));
             CHECK(!wait && !stream_count);
-            OpenNtBaseServiceReleaseCommandReply(get_reply);free(get_wire);
+            OpenNtBaseReleaseGetCommand(&get_reply);
         }
         if(binary==BINARY_TYPE_SEPWOW) {
             BASE_API_MSG get={0};STARTUPINFOA info={sizeof(info)};
@@ -569,7 +562,7 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
             HANDLE completion=CreateEventW(NULL,TRUE,FALSE,NULL),ready=NULL,wait=NULL,streams[3]={0};
             DWORD completion_receipt=0;BOOL started=TRUE;
             char command_text[256],app_text[256],env_text[256],directory_text[256];
-            void *input=NULL,*output=NULL;uint32_t size=0,output_size=0;ULONG count=0;
+            VDM_GET input;VDM_GET_RESULT output={0};ULONG count=0;
             CHECK(completion && !worker_connection->separate_wow_delivered);
             CHECK(OpenNtBaseServiceWowStarted(worker_connection,child.dwProcessId,worker_generation,0)==ERROR_ACCESS_DENIED);
             /* Model only the service's startup admission receipt; exercise
@@ -589,18 +582,16 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
             get.u.GetNextVDMCommand.AppName=app_text;get.u.GetNextVDMCommand.AppLen=sizeof(app_text);
             get.u.GetNextVDMCommand.Env=env_text;get.u.GetNextVDMCommand.EnvLen=sizeof(env_text);
             get.u.GetNextVDMCommand.CurDirectory=directory_text;get.u.GetNextVDMCommand.CurDirectoryLen=sizeof(directory_text);
-            CHECK(OpenNtBaseEncodeGetCommand(&get,4,worker_generation,NULL,0,&size));
-            input=malloc(size);CHECK(input);
-            CHECK(OpenNtBaseEncodeGetCommand(&get,4,worker_generation,input,size,&size));
+            CHECK(OpenNtBaseEncodeGetCommand(&get,&input));
             CHECK(!OpenNtBaseServiceGet(worker_connection,child.dwProcessId,worker_generation,
-                input,size,&output,&output_size,&wait,streams,&count));
-            CHECK(output && !wait && !count && worker_connection->separate_wow_delivered);
+                &input,&output,&wait,streams,&count));
+            CHECK(!wait && !count && worker_connection->separate_wow_delivered);
             CHECK(WaitForSingleObject(ready,0)==WAIT_TIMEOUT);
             CHECK(OpenNtBaseServiceWowStarted(worker_connection,child.dwProcessId,worker_generation,1)==ERROR_ACCESS_DENIED);
             CHECK(!OpenNtBaseServiceWowStarted(worker_connection,child.dwProcessId,worker_generation,0));
             CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
             CHECK(!OpenNtBaseServiceWowStarted(worker_connection,child.dwProcessId,worker_generation,0));
-            CloseHandle(ready);OpenNtBaseServiceReleaseCommandReply(output);free(input);
+            CloseHandle(ready);OpenNtBaseReleaseGetCommand(&output);
         }
         CHECK(!OpenNtBaseServiceDisconnect(worker_connection));
         CHECK(TerminateProcess(child.hProcess,17));CHECK(WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
@@ -613,7 +604,6 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
     CHECK(OpenNtBaseServiceDisconnect(connection)==ERROR_SUCCESS);
     { DWORD deadline=GetTickCount()+5000;while(!OpenNtBaseServiceIsEmpty(service) && (LONG)(deadline-GetTickCount())>0)Sleep(10); }
     CHECK(OpenNtBaseServiceIsEmpty(service));
-    free(answer);free(wire);
     return 0;
 }
 
@@ -1102,9 +1092,10 @@ int main(int argc,char **argv)
     HWND wowExecWindow;
     char cmd[]="MEM.EXE\r\n",app[]="MEM.EXE",directory[]="C:\\",environment[]="X=Y\0\0";
     char getCmd[128]={0},getApp[128]={0},getEnv[128]={0},getPif[MAX_PATH]={0},getDirectory[MAX_PATH]={0};
-    void *wire=NULL,*answer=NULL,*getAnswer=NULL;
-    unsigned char getWire[OPENNT_GET_REQUEST_BYTES];
-    uint32_t wireBytes=0,answerBytes=0,getWireBytes=0;
+    VDM_CHECK wire;
+    VDM_CHECK_RESULT answer={0};
+    VDM_GET getWire;
+    VDM_GET_RESULT getAnswer={0};
     HANDLE parentEvent=NULL,laterParentEvent=NULL,getWait=NULL,standard[3]={NULL,NULL,NULL};
     HANDLE stdinRead=NULL,stdinWrite=NULL,stdoutRead=NULL,stdoutWrite=NULL;
     DWORD stdinReceipt=0,stdoutReceipt=0,bytes=0;
@@ -1848,11 +1839,9 @@ int main(int argc,char **argv)
     check.u.CheckVDM.StdIn=(HANDLE)(ULONG_PTR)stdinReceipt;
     check.u.CheckVDM.StdOut=(HANDLE)(ULONG_PTR)stdoutReceipt;
     check.u.CheckVDM.StdErr=(HANDLE)(ULONG_PTR)stdoutReceipt;
-    CHECK(OpenNtBaseEncodeCheckCommand(&check,1,launcherGeneration,NULL,0,&wireBytes));
-    wire=malloc(wireBytes);CHECK(wire && OpenNtBaseEncodeCheckCommand(&check,1,launcherGeneration,wire,wireBytes,&wireBytes));
-    CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,wire,wireBytes,NULL,0,&answerBytes,&parentEvent,&parentReceipt)==ERROR_INSUFFICIENT_BUFFER && answerBytes);
-    answer=malloc(answerBytes);CHECK(answer && OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,wire,wireBytes,answer,answerBytes,&answerBytes,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(answer,answerBytes,launcherGeneration,1,&reply));
+    OpenNtBaseEncodeCheckCommand(&check,&wire);
+    CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,&wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
     CHECK(reply.ReturnValue==STATUS_SUCCESS && !reply.u.CheckVDM.iTask && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     task=reply.u.CheckVDM.iTask;
     /* Registration must fail without a reservation and export no parent wait. */
@@ -1905,9 +1894,9 @@ int main(int argc,char **argv)
         /* The instruction has not fired yet, but the close decision already
          * forbids publishing another original task into this worker. */
         check.u.CheckVDM.ConsoleHandle=worker->console;
-        CHECK(OpenNtBaseEncodeCheckCommand(&check,1,launcherGeneration,wire,wireBytes,&wireBytes));
+        OpenNtBaseEncodeCheckCommand(&check,&wire);
         CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-            wire,wireBytes,answer,answerBytes,&answerBytes,&parentEvent,&parentReceipt)==ERROR_NOT_READY);
+            &wire,&answer,&parentEvent,&parentReceipt)==ERROR_NOT_READY);
         CHECK(!OpenNtBaseServiceFrontendCloseQuiesced(launcher,GetCurrentProcessId(),launcherGeneration));
         CHECK(!OpenNtBaseServiceReconcileFrontends(service));
         CHECK(WaitForSingleObject(close,0)==WAIT_OBJECT_0);
@@ -1931,7 +1920,6 @@ int main(int argc,char **argv)
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
         CloseHandle(stdinRead);CloseHandle(stdinWrite);CloseHandle(stdoutRead);CloseHandle(stdoutWrite);
         HeapFree(GetProcessHeap(),0,tree);
-        free(answer);free(wire);
         puts("PASS late reservation claim joins Console-close quiescence barrier");
         return 0;
     }
@@ -1967,7 +1955,7 @@ int main(int argc,char **argv)
         fprintf(stdout,"unclaimed frontend stop: handles before=%lu after=%lu\n",beforeStop,afterStop);
         CloseHandle(capability);CloseHandle(child.hThread);CloseHandle(child.hProcess);
         CloseHandle(stdinRead);CloseHandle(stdinWrite);CloseHandle(stdoutRead);CloseHandle(stdoutWrite);
-        CloseHandle(self);free(answer);free(wire);
+        CloseHandle(self);
         /* Stop always closes the service's frontend_lifetime_changed event.
          * Only the no-reconnect path still owns the cancelled route's worker
          * reference: reconnect already proved release of that extra handle. */
@@ -2300,12 +2288,10 @@ int main(int argc,char **argv)
       CHECK(!BaseSrvDOSWorkerWaitPending(console,&recordExists) && recordExists); }
     get.u.GetNextVDMCommand.StartupInfo=&getStartup;
     get.u.GetNextVDMCommand.VDMState=ASKING_FOR_PIF|ASKING_FOR_DOS_BINARY;
-    CHECK(OpenNtBaseEncodeGetCommand(
-        &get,3,workerGeneration,getWire,sizeof(getWire),&getWireBytes));
-    CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,getWire,getWireBytes,
-        &getAnswer,&wireBytes,&getWait,standard,&standardCount)==ERROR_SUCCESS);
-    CHECK(getAnswer!=NULL && getWait==NULL && standardCount==0);
-    OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+    CHECK(OpenNtBaseEncodeGetCommand(&get,&getWire));
+    CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,&getWire,&getAnswer,&getWait,standard,&standardCount)==ERROR_SUCCESS);
+    CHECK(getWait==NULL && standardCount==0);
+    OpenNtBaseReleaseGetCommand(&getAnswer);
     ZeroMemory(&get,sizeof(get));
     get.u.GetNextVDMCommand.StartupInfo=&getStartup;
     get.u.GetNextVDMCommand.VDMState=ASKING_FOR_FIRST_COMMAND|ASKING_FOR_DOS_BINARY;
@@ -2315,36 +2301,36 @@ int main(int argc,char **argv)
     get.u.GetNextVDMCommand.PifFile=getPif;get.u.GetNextVDMCommand.PifLen=sizeof(getPif);
     get.u.GetNextVDMCommand.CurDirectory=getDirectory;
     get.u.GetNextVDMCommand.CurDirectoryLen=sizeof(getDirectory);
-    CHECK(OpenNtBaseEncodeGetCommand(
-        &get,4,workerGeneration,getWire,sizeof(getWire),&getWireBytes));
-    CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,getWire,getWireBytes,
-        &getAnswer,&wireBytes,&getWait,standard,&standardCount)==ERROR_SUCCESS);
-    CHECK(getAnswer!=NULL && getWait==NULL && standardCount==3 &&
+    CHECK(OpenNtBaseEncodeGetCommand(&get,&getWire));
+    CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,&getWire,&getAnswer,&getWait,standard,&standardCount)==ERROR_SUCCESS);
+    CHECK(getWait==NULL && standardCount==3 &&
         standard[0]!=NULL && standard[1]!=NULL && standard[2]!=NULL);
     {
         uint64_t delivered=0,wrong=99;
-        CHECK(OpenNtBaseApplyGetCommand(getAnswer,wireBytes,workerGeneration,4,&get,&delivered));
-        CHECK(delivered!=0);
-        CHECK(!OpenNtBaseApplyGetCommand(getAnswer,wireBytes,workerGeneration,5,&get,&wrong) && !wrong);
+        VDM_GET_RESULT invalid=getAnswer;
+        invalid.fields[0].size=sizeof(getCmd)+1;
+        CHECK(!OpenNtBaseApplyGetCommand(&invalid,&get,&wrong) && !wrong);
         wrong=99;
-        CHECK(!OpenNtBaseApplyGetCommand(getAnswer,wireBytes-1,workerGeneration,4,&get,&wrong) && !wrong);
+        invalid=getAnswer;
+        invalid.fields[0].data=NULL;
+        CHECK(!OpenNtBaseApplyGetCommand(&invalid,&get,&wrong) && !wrong);
+        CHECK(OpenNtBaseApplyGetCommand(&getAnswer,&get,&delivered));
+        CHECK(delivered!=0);
     }
     CHECK(WriteFile(standard[1],"S34\n",4,&bytes,NULL) && bytes==4);
     CHECK(ReadFile(stdoutRead,streamText,4,&bytes,NULL) && bytes==4 &&
         !memcmp(streamText,"S34\n",4));
-    OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+    OpenNtBaseReleaseGetCommand(&getAnswer);
     ZeroMemory(&get,sizeof(get));
     get.u.GetNextVDMCommand.StartupInfo=&getStartup;
     /* Complete with a nonzero result and enter the original GetNext wait.
      * The later task's zero must not inherit this result (S8). */
     get.u.GetNextVDMCommand.VDMState=ASKING_FOR_DOS_BINARY;
     get.u.GetNextVDMCommand.ExitCode=7;
-    CHECK(OpenNtBaseEncodeGetCommand(
-        &get,5,workerGeneration,getWire,sizeof(getWire),&getWireBytes));
-    CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,getWire,getWireBytes,
-        &getAnswer,&wireBytes,&getWait,standard,&standardCount)==ERROR_SUCCESS);
-    CHECK(getAnswer!=NULL && getWait!=NULL && standardCount==0);
-    OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+    CHECK(OpenNtBaseEncodeGetCommand(&get,&getWire));
+    CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,&getWire,&getAnswer,&getWait,standard,&standardCount)==ERROR_SUCCESS);
+    CHECK(getWait!=NULL && standardCount==0);
+    OpenNtBaseReleaseGetCommand(&getAnswer);
     CHECK(WaitForSingleObject(getWait,0)==WAIT_TIMEOUT);
     { BOOL recordExists=FALSE;
       CHECK(BaseSrvDOSWorkerWaitPending(console,&recordExists) && recordExists); }
@@ -2380,15 +2366,10 @@ int main(int argc,char **argv)
             laterGeneration,2,members)==ERROR_SUCCESS);
     }
     check.u.CheckVDM.ConsoleHandle=OPENNT_BASE_CONSOLE_EXISTING;
-    CHECK(OpenNtBaseEncodeCheckCommand(&check,6,laterGeneration,NULL,0,&wireBytes));
-    free(wire);wire=malloc(wireBytes);CHECK(wire && OpenNtBaseEncodeCheckCommand(
-        &check,6,laterGeneration,wire,wireBytes,&wireBytes));
-    CHECK(OpenNtBaseServiceCheck(later,laterChild.dwProcessId,laterGeneration,
-        wire,wireBytes,NULL,0,&answerBytes,&laterParentEvent,&laterParentReceipt)==ERROR_INSUFFICIENT_BUFFER && answerBytes);
-    free(answer);answer=malloc(answerBytes);CHECK(answer && OpenNtBaseServiceCheck(
-        later,laterChild.dwProcessId,laterGeneration,wire,wireBytes,answer,answerBytes,&answerBytes,
+    OpenNtBaseEncodeCheckCommand(&check,&wire);
+    CHECK(OpenNtBaseServiceCheck(later,laterChild.dwProcessId,laterGeneration,&wire,&answer,
         &laterParentEvent,&laterParentReceipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(answer,answerBytes,laterGeneration,6,&reply));
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
     CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY &&
         laterParentEvent!=NULL && laterParentReceipt!=0);
     CHECK(laterParentReceipt!=parentReceipt);
@@ -2438,16 +2419,14 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseServiceReenter(worker,child.dwProcessId,workerGeneration,
             DECREMENT_REENTER_COUNT)==ERROR_SUCCESS);
     }
-    CHECK(OpenNtBaseEncodeGetCommand(
-        &get,7,workerGeneration,getWire,sizeof(getWire),&getWireBytes));
-    CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,getWire,getWireBytes,
-        &getAnswer,&wireBytes,&getWait,standard,&standardCount)==ERROR_SUCCESS);
-    CHECK(getAnswer!=NULL && getWait==NULL && standardCount==0);
-    CHECK(OpenNtBaseApplyGetCommand(getAnswer,wireBytes,workerGeneration,7,&get,&direct));
+    CHECK(OpenNtBaseEncodeGetCommand(&get,&getWire));
+    CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,&getWire,&getAnswer,&getWait,standard,&standardCount)==ERROR_SUCCESS);
+    CHECK(getWait==NULL && standardCount==0);
+    CHECK(OpenNtBaseApplyGetCommand(&getAnswer,&get,&direct));
     puts("PASS DOS Get replaces previous request on resident-worker reuse");
     CHECK(get.ReturnValue==STATUS_SUCCESS &&
         get.u.GetNextVDMCommand.CmdLen==sizeof(cmd) && !memcmp(getCmd,cmd,sizeof(cmd)));
-    OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+    OpenNtBaseReleaseGetCommand(&getAnswer);
     if (argc==2 && (!strcmp(argv[1],"--reenter-before-return") ||
         !strcmp(argv[1],"--reenter-after-return") ||
         !strcmp(argv[1],"--reenter-nested-return") ||
@@ -2470,14 +2449,13 @@ int main(int argc,char **argv)
         get.u.GetNextVDMCommand.VDMState=RETURN_ON_NO_COMMAND |
             (startupOrder ? NO_PARENT_TO_WAKE : 0);
         get.u.GetNextVDMCommand.ExitCode=29;
-        CHECK(OpenNtBaseEncodeGetCommand(&get,8,workerGeneration,
-            getWire,sizeof(getWire),&getWireBytes));
+        CHECK(OpenNtBaseEncodeGetCommand(&get,&getWire));
         CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,
-            getWire,getWireBytes,&getAnswer,&wireBytes,&getWait,standard,
+            &getWire,&getAnswer,&getWait,standard,
             &standardCount)==ERROR_SUCCESS);
-        CHECK(getAnswer && !standardCount);
-        CHECK(OpenNtBaseApplyGetCommand(getAnswer,wireBytes,workerGeneration,8,&get,&direct));
-        OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+        CHECK(!standardCount);
+        CHECK(OpenNtBaseApplyGetCommand(&getAnswer,&get,&direct));
+        OpenNtBaseReleaseGetCommand(&getAnswer);
         if (!startupOrder) {
             CHECK(WaitForSingleObject(laterParentEvent,0)==WAIT_OBJECT_0);
             CHECK(OpenNtBaseServiceExitCode(later,laterChild.dwProcessId,laterGeneration,
@@ -2501,28 +2479,26 @@ int main(int argc,char **argv)
             if (getWait) {
                 get.u.GetNextVDMCommand.VDMState=RETURN_ON_NO_COMMAND|ASKING_FOR_SECOND_TIME;
                 get.u.GetNextVDMCommand.ExitCode=0;
-                CHECK(OpenNtBaseEncodeGetCommand(&get,9,workerGeneration,
-                    getWire,sizeof(getWire),&getWireBytes));
+                CHECK(OpenNtBaseEncodeGetCommand(&get,&getWire));
                 CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,
-                    getWire,getWireBytes,&getAnswer,&wireBytes,&getWait,standard,
+                    &getWire,&getAnswer,&getWait,standard,
                     &standardCount)==ERROR_SUCCESS);
-                CHECK(!getWait && getAnswer && !standardCount);
-                CHECK(OpenNtBaseApplyGetCommand(getAnswer,wireBytes,workerGeneration,9,&get,&direct));
+                CHECK(!getWait && !standardCount);
+                CHECK(OpenNtBaseApplyGetCommand(&getAnswer,&get,&direct));
                 CHECK(get.ReturnValue==STATUS_NO_MEMORY);
-                OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+                OpenNtBaseReleaseGetCommand(&getAnswer);
             }
             /* The consumed completion cannot wake a later shell-out; nor
              * may a stale command-delivery event bypass its native wait. */
             get.u.GetNextVDMCommand.VDMState=RETURN_ON_NO_COMMAND|NO_PARENT_TO_WAKE;
             get.u.GetNextVDMCommand.ExitCode=0;
-            CHECK(OpenNtBaseEncodeGetCommand(&get,10,workerGeneration,
-                getWire,sizeof(getWire),&getWireBytes));
+            CHECK(OpenNtBaseEncodeGetCommand(&get,&getWire));
             CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,
-                getWire,getWireBytes,&getAnswer,&wireBytes,&getWait,standard,
+                &getWire,&getAnswer,&getWait,standard,
                 &standardCount)==ERROR_SUCCESS);
-            CHECK(getAnswer && getWait && !standardCount);
+            CHECK(getWait && !standardCount);
             CHECK(WaitForSingleObject(getWait,0)==WAIT_TIMEOUT);
-            OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+            OpenNtBaseReleaseGetCommand(&getAnswer);
         }
         /* Clean the fixture-owned suspended children even on the expected
          * red result; a missing wake must not strand test processes. */
@@ -2535,7 +2511,6 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseServiceDisconnect(launcher)==ERROR_SUCCESS);launcher=NULL;
         CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
-        free(answer);free(wire);
         /* Process signalling precedes completion of its registered rundown. */
         { ULONGLONG deadline=GetTickCount64()+5000;
           while (!OpenNtBaseServiceIsEmpty(service) && GetTickCount64()<deadline) Sleep(1); }
@@ -2565,12 +2540,10 @@ int main(int argc,char **argv)
          * this retired pair as an unfinished task and kill the idle worker. */
         get.u.GetNextVDMCommand.VDMState=ASKING_FOR_DOS_BINARY;
         get.u.GetNextVDMCommand.ExitCode=29;
-        CHECK(OpenNtBaseEncodeGetCommand(&get,8,workerGeneration,
-            getWire,sizeof(getWire),&getWireBytes));
-        CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,getWire,getWireBytes,
-            &getAnswer,&wireBytes,&getWait,standard,&standardCount)==ERROR_SUCCESS);
-        CHECK(getAnswer && getWait && !standardCount);
-        OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+        CHECK(OpenNtBaseEncodeGetCommand(&get,&getWire));
+        CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,&getWire,&getAnswer,&getWait,standard,&standardCount)==ERROR_SUCCESS);
+        CHECK(getWait && !standardCount);
+        OpenNtBaseReleaseGetCommand(&getAnswer);
         CHECK(WaitForSingleObject(laterParentEvent,0)==WAIT_OBJECT_0);
         if (workerLoss) {
             ULONGLONG deadline=GetTickCount64()+5000;
@@ -2634,7 +2607,6 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseServiceDisconnect(launcher)==ERROR_SUCCESS);launcher=NULL;
         CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
-        free(answer);free(wire);
         { ULONGLONG deadline=GetTickCount64()+5000;
           while (!OpenNtBaseServiceIsEmpty(service) && GetTickCount64()<deadline) Sleep(1); }
         CHECK(OpenNtBaseServiceIsEmpty(service));
@@ -2688,14 +2660,13 @@ int main(int argc,char **argv)
              * nonzero task exit is not a worker failure. */
             get.u.GetNextVDMCommand.VDMState=ASKING_FOR_DOS_BINARY;
             get.u.GetNextVDMCommand.ExitCode=29;
-            CHECK(OpenNtBaseEncodeGetCommand(&get,8,workerGeneration,
-                getWire,sizeof(getWire),&getWireBytes));
+            CHECK(OpenNtBaseEncodeGetCommand(&get,&getWire));
             if (race) CHECK(SetEvent(competing.go));
             CHECK(OpenNtBaseServiceGet(worker,child.dwProcessId,workerGeneration,
-                getWire,getWireBytes,&getAnswer,&wireBytes,&getWait,standard,
+                &getWire,&getAnswer,&getWait,standard,
                 &standardCount)==ERROR_SUCCESS);
-            CHECK(getAnswer && getWait && !standardCount);
-            OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+            CHECK(getWait && !standardCount);
+            OpenNtBaseReleaseGetCommand(&getAnswer);
             if (race) {
                 DWORD threadCode;
                 CHECK(WaitForSingleObject(rundownThread,5000)==WAIT_OBJECT_0);
@@ -2747,7 +2718,6 @@ int main(int argc,char **argv)
         TerminateProcess(laterChild.hProcess,0);WaitForSingleObject(laterChild.hProcess,5000);
         CloseHandle(laterChild.hThread);CloseHandle(laterChild.hProcess);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
-        free(answer);free(wire);
         /* Task completion now precedes fixture-induced worker termination.
          * Process signalling alone does not join the broker exit callback. */
         { ULONGLONG deadline=GetTickCount64()+5000;
@@ -2808,15 +2778,9 @@ int main(int argc,char **argv)
     check.u.CheckVDM.DesktopLen=(ULONG)strlen(wowDesktop)+1;
     check.u.CheckVDM.BinaryType=BINARY_TYPE_WIN16;
     check.u.CheckVDM.ConsoleHandle=OPENNT_BASE_CONSOLE_EXISTING;
-    CHECK(OpenNtBaseEncodeCheckCommand(&check,8,launcherGeneration,NULL,0,&wireBytes));
-    free(wire);wire=malloc(wireBytes);CHECK(wire && OpenNtBaseEncodeCheckCommand(
-        &check,8,launcherGeneration,wire,wireBytes,&wireBytes));
-    CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-        wire,wireBytes,NULL,0,&answerBytes,&parentEvent,&parentReceipt)==ERROR_INSUFFICIENT_BUFFER && answerBytes);
-    free(answer);answer=malloc(answerBytes);CHECK(answer && OpenNtBaseServiceCheck(
-        launcher,GetCurrentProcessId(),launcherGeneration,wire,wireBytes,answer,answerBytes,
-        &answerBytes,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(answer,answerBytes,launcherGeneration,8,&reply));
+    OpenNtBaseEncodeCheckCommand(&check,&wire);
+    CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,&wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
     CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     wowTask=reply.u.CheckVDM.iTask;
     CHECK(OpenNtBaseServiceCreateReservation(launcher,GetCurrentProcessId(),launcherGeneration,
@@ -2897,17 +2861,15 @@ int main(int argc,char **argv)
     get.u.GetNextVDMCommand.Env=getEnv;get.u.GetNextVDMCommand.EnvLen=sizeof(getEnv);
     get.u.GetNextVDMCommand.PifFile=getPif;get.u.GetNextVDMCommand.PifLen=sizeof(getPif);
     get.u.GetNextVDMCommand.CurDirectory=getDirectory;get.u.GetNextVDMCommand.CurDirectoryLen=sizeof(getDirectory);
-    CHECK(OpenNtBaseEncodeGetCommand(
-        &get,10,wowGeneration,getWire,sizeof(getWire),&getWireBytes));
-    CHECK(OpenNtBaseServiceGet(wowWorker,wowChild.dwProcessId,wowGeneration,getWire,getWireBytes,
-        &getAnswer,&wireBytes,&getWait,standard,&standardCount)==ERROR_SUCCESS);
-    CHECK(getAnswer!=NULL && getWait==NULL && standardCount==0);
-    CHECK(OpenNtBaseApplyGetCommand(getAnswer,wireBytes,wowGeneration,10,&get,&direct));
+    CHECK(OpenNtBaseEncodeGetCommand(&get,&getWire));
+    CHECK(OpenNtBaseServiceGet(wowWorker,wowChild.dwProcessId,wowGeneration,&getWire,&getAnswer,&getWait,standard,&standardCount)==ERROR_SUCCESS);
+    CHECK(getWait==NULL && standardCount==0);
+    CHECK(OpenNtBaseApplyGetCommand(&getAnswer,&get,&direct));
     CHECK(get.ReturnValue==STATUS_SUCCESS);
     if(wowGetPhase) CHECK(
         get.u.GetNextVDMCommand.CmdLen==sizeof(cmd) && !memcmp(getCmd,cmd,sizeof(cmd)) &&
         get.u.GetNextVDMCommand.DesktopLen==strlen(wowDesktop)+1 && !strcmp(getDesktop,wowDesktop));
-    OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+    OpenNtBaseReleaseGetCommand(&getAnswer);
     }
     CHECK(OpenNtBaseServiceRegisterWowExec(wowWorker,wowChild.dwProcessId,wowGeneration,
         (DWORD)(ULONG_PTR)wowExecWindow)==ERROR_SUCCESS);
@@ -3034,13 +2996,10 @@ int main(int argc,char **argv)
         BOOL closeWowWait=FALSE;
         /* Reuse the original BaseSrvFindSharedWowBySequence(wowGeneration) with another Check, not a second
          * worker or a fixture-authored task record. */
-        CHECK(OpenNtBaseEncodeCheckCommand(&check,11,launcherGeneration,NULL,0,&wireBytes));
-        free(wire);wire=malloc(wireBytes);
-        CHECK(wire && OpenNtBaseEncodeCheckCommand(&check,11,launcherGeneration,
-            wire,wireBytes,&wireBytes));
+        OpenNtBaseEncodeCheckCommand(&check,&wire);
         CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-            wire,wireBytes,answer,answerBytes,&answerBytes,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
-        CHECK(OpenNtBaseApplyCheckReply(answer,answerBytes,launcherGeneration,11,&reply));
+            &wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
+        CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
         CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY);
         wowTask=reply.u.CheckVDM.iTask;
         CHECK(wowTask!=oldTask && parentReceipt!=oldReceipt);
@@ -3049,10 +3008,9 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseServiceWowStartup(launcher,GetCurrentProcessId(),launcherGeneration,
             parentReceipt,&wowStartup,&wowStarted)==ERROR_SUCCESS && !wowStarted);
         CHECK(WaitForSingleObject(wowStartup,0)==WAIT_TIMEOUT);
-        CHECK(OpenNtBaseServiceGet(wowWorker,wowChild.dwProcessId,wowGeneration,getWire,getWireBytes,
-            &getAnswer,&wireBytes,&getWait,standard,&standardCount)==ERROR_SUCCESS);
-        CHECK(getAnswer && !getWait && !standardCount);
-        OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+        CHECK(OpenNtBaseServiceGet(wowWorker,wowChild.dwProcessId,wowGeneration,&getWire,&getAnswer,&getWait,standard,&standardCount)==ERROR_SUCCESS);
+        CHECK(!getWait && !standardCount);
+        OpenNtBaseReleaseGetCommand(&getAnswer);
         CHECK(OpenNtBaseServiceWowStarted(wowWorker,wowChild.dwProcessId,wowGeneration,
             wowTask)==ERROR_SUCCESS);
         CHECK(WaitForSingleObject(wowStartup,0)==WAIT_OBJECT_0);
@@ -3067,18 +3025,15 @@ int main(int argc,char **argv)
     /* Original failed-exec removes a dispatched task without InitTask. Its
      * zero WOW completion must not become a positive startup receipt. */
     { BOOL closeWowWait=FALSE;
-    CHECK(OpenNtBaseEncodeCheckCommand(&check,12,launcherGeneration,NULL,0,&wireBytes));
-    free(wire);wire=malloc(wireBytes);
-    CHECK(wire && OpenNtBaseEncodeCheckCommand(&check,12,launcherGeneration,wire,wireBytes,&wireBytes));
+    OpenNtBaseEncodeCheckCommand(&check,&wire);
     CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-        wire,wireBytes,answer,answerBytes,&answerBytes,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(answer,answerBytes,launcherGeneration,12,&reply));
+        &wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
     CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY);
     wowTask=reply.u.CheckVDM.iTask;
-    CHECK(OpenNtBaseServiceGet(wowWorker,wowChild.dwProcessId,wowGeneration,getWire,getWireBytes,
-        &getAnswer,&wireBytes,&getWait,standard,&standardCount)==ERROR_SUCCESS);
-    CHECK(getAnswer && !getWait && !standardCount);
-    OpenNtBaseServiceReleaseCommandReply(getAnswer);getAnswer=NULL;
+    CHECK(OpenNtBaseServiceGet(wowWorker,wowChild.dwProcessId,wowGeneration,&getWire,&getAnswer,&getWait,standard,&standardCount)==ERROR_SUCCESS);
+    CHECK(!getWait && !standardCount);
+    OpenNtBaseReleaseGetCommand(&getAnswer);
     CHECK(OpenNtBaseServiceExit(wowWorker,wowChild.dwProcessId,wowGeneration,TRUE,wowTask,
         &closeWowWait)==ERROR_SUCCESS && !closeWowWait);
     CHECK(WaitForSingleObject(parentEvent,0)==WAIT_OBJECT_0);
@@ -3097,11 +3052,9 @@ int main(int argc,char **argv)
         CHECK(!fixture_connection_control(FALSE,wowWorker,wowChild.dwProcessId,wowGeneration,&shutdown));
         CHECK(!OpenNtBaseServiceTerminateWorker(service,wowChild.dwProcessId));
         CHECK(WaitForSingleObject(shutdown,0)==WAIT_OBJECT_0);
-        CHECK(OpenNtBaseEncodeCheckCommand(&check,13,launcherGeneration,NULL,0,&wireBytes));
-        free(wire);wire=malloc(wireBytes);
-        CHECK(wire && OpenNtBaseEncodeCheckCommand(&check,13,launcherGeneration,wire,wireBytes,&wireBytes));
+        OpenNtBaseEncodeCheckCommand(&check,&wire);
         CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-            wire,wireBytes,answer,answerBytes,&answerBytes,&parentEvent,&parentReceipt)==ERROR_NOT_READY);
+            &wire,&answer,&parentEvent,&parentReceipt)==ERROR_NOT_READY);
         CHECK(BaseSrvFindSharedWowBySequence(wowGeneration)==original_head && !BaseSrvFindSharedWowBySequence(wowGeneration)->pWOWRecord);
         CloseHandle(shutdown);
         puts("PASS closing original WOW head rejects new task without publishing a record");
@@ -3115,12 +3068,10 @@ int main(int argc,char **argv)
     /* Launcher dies after Check/Prepare but before worker Connect. Exercise
      * the same Disconnect entry used by real RPC rundown, including original
      * UndoCreation and termination of the still-suspended, unclaimed child. */
-    CHECK(OpenNtBaseEncodeCheckCommand(&check,8,launcherGeneration,NULL,0,&wireBytes));
-    free(wire);wire=malloc(wireBytes);
-    CHECK(wire && OpenNtBaseEncodeCheckCommand(&check,8,launcherGeneration,wire,wireBytes,&wireBytes));
+    OpenNtBaseEncodeCheckCommand(&check,&wire);
     CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-        wire,wireBytes,answer,answerBytes,&answerBytes,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(answer,answerBytes,launcherGeneration,8,&reply));
+        &wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
     CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     CHECK(OpenNtBaseServiceCreateReservation(launcher,GetCurrentProcessId(),launcherGeneration,
         reply.u.CheckVDM.iTask,&wowReservation)==ERROR_SUCCESS);
@@ -3137,7 +3088,6 @@ int main(int argc,char **argv)
     CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
     if (laterChild.hThread) CloseHandle(laterChild.hThread);
     if (laterChild.hProcess) CloseHandle(laterChild.hProcess);
-    free(answer);free(wire);
     puts("PASS: original Check/Update/Get/ExitVDM lifecycle completes through authenticated worker binding");
     return 0;
 }

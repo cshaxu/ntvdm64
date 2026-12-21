@@ -98,54 +98,15 @@ and original-lifecycle tests link this archive and check map providers,
 rather than privately recompiling those production units. This is a shared
 build input for the pending product links, not a completed broker executable.
 
-`vdm_payload.c/.h` defines only the eight copied variable-buffer spans from
-original CheckVDM/GetNextVDMCommand: command, application, PIF, directory,
-environment, desktop, title and reserved text. Native CSR capture pointers
-cannot be reused as cross-process values. Each fixed-width span separately
-preserves pointer presence, original capacity/required length and copied byte
-count. Copied bytes may exceed returned length: original PIF queries can write
-a terminator while returning length zero. A receiving operation must validate
-copied bytes against the saved buffer capacity, not the returned length;
-CheckVDM input still requires exact length equality. Canonical contiguous
-offsets reject overlap/trailing bytes; overflow
-and short encode buffers fail without writing output. No task slots, length
-negotiation policy, pointers or handles are serialized. Inputs must not overlap
-output. This x86 little-endian payload fragment is in broker-transport.lib and
-has formal-provider tests, but is not a full/versioned command envelope or
-native-message decoder. Operation/direction/string semantics,
-resource IDs and authentication remain required integration work.
-
-`vdm_values.h` carries operation-selected CheckVDM, UpdateVDMEntry and GetNext
-numeric fragments (24, 16 and 28 bytes). Task IDs, flags, state and exit codes
-retain original fields; no Console/stream/process/wait HANDLE is included.
-The native binding validates exact sizes and narrowing before mutation. These
-fragments still require the envelope, copied buffers and authenticated resource
-binding; they are not independently executable commands.
-
-`vdm_startup.h` contains the separate forty-byte numeric startup fragment:
-presence and the nine scalar fields copied by original BaseCheckVDM. Its
-package-private encode/decode binding is in adapter-opennt-host; strings,
-standard streams and native reserved pointers are not members. It is not a
-complete command envelope or a standalone Windows STARTUPINFO serialization.
-
-`vdm_message.h/.c` define the versioned thirty-two-byte VDM envelope: exact
-total/body byte lengths, one of eleven admitted operations, nonzero request
-ID, authenticated generation, direction and explicit reply status. The reader
-requires a separately trusted generation and expected direction, leaves output
-unchanged on failure and does not expose generic CSR API numbers. It contains
-no sender identity or native resource. It does not validate operation bodies,
-authenticate the caller, correlate a reply to a saved request, or authorize
-replay. The existing wire/user-key modules are not selected for this protocol.
-The native Base binding explicitly maps these operations to original APIs;
-full operation bodies and actual RPC endpoint composition remain pending.
-
-M0 T418 S1 retired the former `wire`, `broker` and `base_vdm_record` local
-registry plane.  It had no production caller and duplicated neither the live
-service transport nor the mirrored BaseSrv owner.  The selected broker surface
-is the versioned `vdm_message`/`vdm_values`/`vdm_startup` transport plus its
-authenticated receipt, delivery and RPC-security bindings.
-The service protocol is owned by `basesrv` in the executable-owned transition;
-it must not be revived here as a second local registry.
+The v70 RPC interface carries typed Check and Get arguments from
+`common/protocol/vdm_protocol.h`. Method selection, call association,
+authenticated generation and direction belong to the RPC boundary.
+Check borrows eight bounded input buffers. Get captures caller capacities
+and presence separately, then reserves the output buffers before dispatch.
+Required lengths can exceed available capacity or be zero when PIF
+writes a terminating NUL. The client validates all fields before copying.
+Console identity stays with the service and process, file, pipe and event
+attachments retain their own RPC handle types. Update stays inside NTSRV.
 
 The detached `run16 --internal-console-probe` membership helper has been
 removed. The launcher reports the member PID snapshot of its own attached

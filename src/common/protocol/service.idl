@@ -29,16 +29,16 @@ import "wtypes.idl";
     [out, system_handle(sh_process)] HANDLE *frontend, \
     [out] unsigned long *frontend_generation, \
     [out, system_handle(sh_event)] HANDLE *ready
-#define VDM_REQUEST [in] unsigned long request_bytes, \
-    [in, size_is(request_bytes)] byte *request
+
 
 [
     uuid(7d3e78bd-0472-4736-8797-e64e966d692e),
-    version(69.0),
+    version(70.0),
     pointer_default(unique)
 ]
 interface vdm_service
 {
+#include "vdm_protocol.h"
     typedef [context_handle] void *VDM_CONNECTION;
 #endif
     CONCURRENT_RPC(RequestParticipantExit,(VDM_CALL, [in] unsigned long scope));
@@ -213,17 +213,15 @@ interface vdm_service
     ASYNC_RPC(ReportConsoleMembers,(VDM_CALL, [in] unsigned long member_count,
         [in, size_is(member_count)] unsigned long member_ids[]));
     ASYNC_RPC(First,(VDM_CALL, [out] unsigned long *first));
-    /* The fixed-size reply is the copied BasepCheckVDM scalar envelope.
-     * A resident VDM's source-shaped parent completion event crosses only as
+    /* A resident VDM's source-shaped parent completion event crosses only as
      * a typed attachment; the companion receipt remains broker-local for
      * the original BasepGetVDMExitCode lookup. */
-    ASYNC_RPC(Check,(VDM_CALL, VDM_REQUEST,
+    ASYNC_RPC(Check,(VDM_CALL, [in] VDM_CHECK *input,
         [out] unsigned long *parent_event_count,
         [out, system_handle(sh_event), size_is(,*parent_event_count)] HANDLE **parent_events,
         [out] unsigned long *parent_receipt,
-        [out] unsigned long *reply_bytes,
-        [out] byte reply[40]));
-    ASYNC_RPC(Get,(VDM_CALL, VDM_REQUEST,
+        [out] VDM_CHECK_RESULT *output));
+    ASYNC_RPC(Get,(VDM_CALL, [in] VDM_GET *input,
         [out] unsigned long *wait_event_count,
         [out, system_handle(sh_event), size_is(,*wait_event_count)] HANDLE **wait_events,
         /* Standard streams are returned only through authenticated typed
@@ -239,8 +237,7 @@ interface vdm_service
         [out] unsigned long *file_stream_mask,
         [out] unsigned long *file_stream_count,
         [out, system_handle(sh_file), size_is(,*file_stream_count)] HANDLE **file_streams,
-        [out] unsigned long *reply_bytes,
-        [out, size_is(,*reply_bytes)] byte **reply));
+        [out] VDM_GET_RESULT *output));
     /* ExitVDM has no caller-owned command payload.  The worker states only
      * which original branch it is executing and, for WOW, the original task
      * identifier.  Console identity remains bound to its authenticated

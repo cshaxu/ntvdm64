@@ -282,33 +282,23 @@ static BOOL service_wow_closing(OPENNT_BASE_CONNECTION *connection,PBASE_CHECKVD
 }
 
 DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    void *input,uint32_t bytes,void *output,uint32_t capacity,uint32_t *required,
-    HANDLE *parent_event,uint32_t *parent_receipt)
+    VDM_CHECK *input,VDM_CHECK_RESULT *output,HANDLE *parent_event,uint32_t *parent_receipt)
 {
     BASE_API_MSG message={0};
     STARTUPINFOA startup;
     OPENNT_BASE_RESOURCE_SCOPE resources;
-    uint32_t request;
-    uint32_t needed=0;
     NTSTATUS status;
     HANDLE separate_console=NULL;
     HANDLE selected_console=NULL;
     OPENNT_BASE_CONSOLE_CONTEXT *separate_context=NULL;
     BOOL separate_dos=FALSE;
     BOOL console_record_exists=FALSE;
-    if (required) *required=0;
-    if (!parent_event || !parent_receipt) return ERROR_INVALID_PARAMETER;
+    if (!output || !parent_event || !parent_receipt) return ERROR_INVALID_PARAMETER;
     *parent_event=NULL;*parent_receipt=0;
-    if (!connection || !required || !OpenNtBaseServicePeer(connection,pid,generation) ||
-        !OpenNtBaseDecodeCheckCommand(input,bytes,generation,&message,&startup,&request))
+    if (!connection || !OpenNtBaseServicePeer(connection,pid,generation) ||
+        !OpenNtBaseDecodeCheckCommand(input,&message,&startup))
         return ERROR_INVALID_PARAMETER;
     if(connection->selected_native_generation)return ERROR_INVALID_STATE;
-    /* CheckVDM publishes an original record.  Reject a short reply before
-     * dispatch so a caller retry cannot submit/consume the command twice. */
-    if (!OpenNtBaseEncodeCheckReply(&message,request,generation,NULL,0,&needed))
-        return ERROR_INVALID_PARAMETER;
-    *required=needed;
-    if (!output || capacity<needed) return ERROR_INSUFFICIENT_BUFFER;
     if (message.u.CheckVDM.ConsoleHandle==OPENNT_BASE_CONSOLE_EXISTING) {
         DWORD bind=service_bind_existing_console(connection);
         if (bind) return bind;
@@ -422,8 +412,7 @@ DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
         }
     }
     LeaveCriticalSection(&connection->service->lock);
-if (!OpenNtBaseEncodeCheckReply(&message,request,generation,output,capacity,required))
-        return ERROR_INVALID_PARAMETER;
+    OpenNtBaseCheckResult(&message,output);
     if (NT_SUCCESS((NTSTATUS)message.ReturnValue) &&
         message.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY) {
         *parent_receipt=(uint32_t)(ULONG_PTR)message.u.CheckVDM.WaitObjectForParent;
@@ -573,21 +562,23 @@ done:
 
 
 DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    const void *input,uint32_t bytes,void **output,uint32_t *output_bytes,HANDLE *wait_event,
+    VDM_GET *input,VDM_GET_RESULT *output,HANDLE *wait_event,
     HANDLE standard[3],ULONG *standard_count)
 {
     BASE_API_MSG message={0};
-    OPENNT_BASE_GET_COMMAND state={0};
+    STARTUPINFOA startup;
     OPENNT_BASE_RESOURCE_SCOPE resources;
     NTSTATUS status;
     DWORD error,requested_state;
-    if (!output || !output_bytes || !wait_event || !standard || !standard_count)
+    if (!output || !wait_event || !standard || !standard_count)
         return ERROR_INVALID_PARAMETER;
-    *output=NULL; *output_bytes=0; *wait_event=NULL;
+    *wait_event=NULL;
     standard[0]=standard[1]=standard[2]=NULL;*standard_count=0;
-    if (!connection || !OpenNtBaseServicePeer(connection,pid,generation))
+    if (!connection || !OpenNtBaseServicePeer(connection,pid,generation)) {
+        ZeroMemory(output,sizeof(*output));
         return ERROR_ACCESS_DENIED;
-    error=OpenNtBasePrepareGetCommand(input,bytes,generation,&message,&state);
+    }
+    error=OpenNtBasePrepareGetCommand(input,&message,&startup,output);
     if (error) return error;
     requested_state=message.u.GetNextVDMCommand.VDMState;
     EnterCriticalSection(&connection->service->lock);
@@ -602,15 +593,16 @@ DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD ge
         service_capture_wow_management_labels(connection);
     status=service_dispatch(connection,&message,BROKER_VDM_GET_NEXT,sizeof(message.u.GetNextVDMCommand),&resources);
     if(connection->wow)service_capture_wow_management_labels(connection);
+    message.u.GetNextVDMCommand.StartupInfo=&startup;
+    OpenNtBaseFinishGetCommand(&message,output);
     if(!connection->wow && (status==STATUS_SUCCESS || (status==STATUS_NO_MEMORY &&
         (message.u.GetNextVDMCommand.VDMState & RETURN_ON_NO_COMMAND))) &&
         !message.u.GetNextVDMCommand.WaitObjectForVDM &&
         (message.u.GetNextVDMCommand.CmdLen || (message.u.GetNextVDMCommand.VDMState & RETURN_ON_NO_COMMAND)) &&
         !(message.u.GetNextVDMCommand.VDMState &
             (ASKING_FOR_ENVIRONMENT|ASKING_FOR_PIF|ASKING_FOR_WOW_BINARY))) {
-        state.observation.direct=service_dos_delivery_trace(connection);
+        output->direct=service_dos_delivery_trace(connection);
     }
-    if (!OpenNtBaseFinishGetCommand(&message,&state)) { error=ERROR_INVALID_DATA; goto done; }
     if (message.u.GetNextVDMCommand.StdIn || message.u.GetNextVDMCommand.StdOut ||
         message.u.GetNextVDMCommand.StdErr) {
         HANDLE ids[3]={message.u.GetNextVDMCommand.StdIn,message.u.GetNextVDMCommand.StdOut,
@@ -667,7 +659,6 @@ DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD ge
         !*wait_event && (requested_state & ASKING_FOR_SEPWOW_BINARY) &&
         !(requested_state & (ASKING_FOR_PIF|ASKING_FOR_ENVIRONMENT)))
         connection->separate_wow_delivered=TRUE;
-    *output=state.reply; *output_bytes=state.reply_bytes; state.reply=NULL;
     error=ERROR_SUCCESS;
 done:
     LeaveCriticalSection(&connection->service->lock);
@@ -681,8 +672,8 @@ done:
         }
         standard[0]=standard[1]=standard[2]=NULL;
         *standard_count=0;
+        OpenNtBaseReleaseGetCommand(output);
     }
-    OpenNtBaseReleaseGetCommand(&state);
     return error;
 }
 
@@ -743,10 +734,4 @@ DWORD OpenNtBaseServiceExit(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD g
 done:
     LeaveCriticalSection(&connection->service->lock);
     return error;
-}
-
-
-void OpenNtBaseServiceReleaseCommandReply(void *reply)
-{
-    if (reply) HeapFree(GetProcessHeap(),0,reply);
 }

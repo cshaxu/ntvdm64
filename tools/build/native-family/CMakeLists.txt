@@ -19,11 +19,13 @@ file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/obj/basesrv")
 set(rpc "${CMAKE_BINARY_DIR}/obj/basesrv")
 add_custom_command(OUTPUT "${rpc}/service_c.c" "${rpc}/service_s.c" "${rpc}/service.h"
   COMMAND "${NTVDM_MIDL}" /nologo /env x64 /target NT100 /prefix client Client_
-    /prefix server Server_ /acf "${NTVDM_REPO}/src/common/protocol/service.acf"
+    /prefix server Server_ /I "${NTVDM_REPO}/src/common/protocol"
+    /acf "${NTVDM_REPO}/src/common/protocol/service.acf"
     /out "${rpc}" /h service.h /cstub service_c.c /sstub service_s.c
     "${NTVDM_REPO}/src/common/protocol/service.idl"
   DEPENDS "${NTVDM_REPO}/src/common/protocol/service.idl"
-    "${NTVDM_REPO}/src/common/protocol/service.acf" VERBATIM)
+    "${NTVDM_REPO}/src/common/protocol/service.acf"
+    "${NTVDM_REPO}/src/common/protocol/vdm_protocol.h" VERBATIM)
 add_custom_command(OUTPUT "${rpc}/rpc_management_c.c" "${rpc}/rpc_management.h"
   COMMAND "${NTVDM_MIDL}" /nologo /env x64 /target NT100
     /acf "${NTVDM_REPO}/src/common/protocol/rpc_management.acf"
