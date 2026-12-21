@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include "compat/include/wow_user_native_call.h"
+#include "compat/include/wow_user_session_binding.h"
 static wow_user_runtime_thread guest,other,*current;
 static unsigned enters,leaves,releases,restores,errors;
 static BOOL refuse,fail_restore;

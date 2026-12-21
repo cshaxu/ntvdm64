@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "wowuserp.h"
 #include "compat/include/wow_user_native_call.h"
+#include "compat/include/wow_user_session_binding.h"
 #include "wow_menu_parser_bindings.h"
 static int errors;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr, "FAIL %s:%d error=%lu\n", __FILE__, __LINE__, GetLastError()); } } while (0)

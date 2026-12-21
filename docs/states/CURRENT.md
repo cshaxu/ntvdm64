@@ -9,7 +9,9 @@ T513 remains open. Owner requested a pause before S7. No S7 admission.
 
 [S6 evidence and supplemental audit](../etc/evidence/t513-s6.md).
 P1 2909ed226, From-F t513s6a Large 46/46 plus native presentation and text handoff.
-P2 corrected both recorded audit failures. Separate WOW header audit remains open.
+P2 a55c594be corrected both recorded audit failures.
+P3 resolved the WOW header finding, 83 sources and nine negative controls passed.
+From-B t513s6p3a Large 47/47, both publication destinations verified.
 
 ## S5 Closure Record
 

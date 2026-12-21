@@ -11,6 +11,7 @@
 
 
 #include "wow_user_native_call.h"
+#include "wow_user_session_binding.h"
 
 
 /* The complete B translation unit also owns native extensions. They are

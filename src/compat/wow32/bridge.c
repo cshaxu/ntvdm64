@@ -1,4 +1,5 @@
 #include "wow_user_native_call.h"
+#include "wow_user_session_binding.h"
 
 typedef struct { LPTHREAD_START_ROUTINE fn; void *arg; } ThreadEntry;
 HANDLE __cdecl opennt_create_cdecl_thread_named(LPSECURITY_ATTRIBUTES,SIZE_T,DWORD(__cdecl *)(PVOID),void *,DWORD,PDWORD,const char *);

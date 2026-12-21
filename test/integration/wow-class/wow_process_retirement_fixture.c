@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "wowuserp.h"
 #include "compat/include/wow_user_native_call.h"
+#include "compat/include/wow_user_session_binding.h"
 #include "ntvdm-exe/session/session.h"
 static unsigned errors;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr,"FAIL line=%d error=%lu\n",__LINE__,GetLastError()); } } while (0)
