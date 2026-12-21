@@ -153,6 +153,25 @@ static int management_frontend_close(void)
         NULL,NULL,&startup,&child));
     CHECK(!OpenNtBaseServiceConnect(service,child.hProcess,&root,&generation));
     CHECK(!OpenNtBaseServiceRegisterFrontendRoot(root,child.dwProcessId,generation,capability));
+    /* Borrow the same clock source for a second row to force a timestamp
+     * tie. Only the snapshot sees this row, never registration or close. */
+    {
+        OPENNT_BASE_CONNECTION tie={0};
+        tie.process.SequenceNumber=generation+1;
+        tie.process.ProcessHandle=child.hProcess;
+        tie.frontend.capability=capability;
+        tie.frontend.closing=TRUE;
+        EnterCriticalSection(&service->lock);
+        InsertTailList(&service->connections,&tie.service_link);
+        DWORD error=OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count);
+        RemoveEntryList(&tie.service_link);
+        LeaveCriticalSection(&service->lock);
+        CHECK(!error && count==2 && tree[0].started_filetime &&
+            tree[0].started_filetime==tree[1].started_filetime &&
+            tree[0].key.generation==generation && tree[1].key.generation==generation+1 &&
+            tree[1].display_state==MANAGEMENT_CLOSING);
+        HeapFree(GetProcessHeap(),0,tree);tree=NULL;
+    }
     CHECK(!OpenNtBaseServiceFrontendStateChangedInstance(root,child.dwProcessId,generation,&root->frontend.key,&changed));
     while(WaitForSingleObject(changed,0)==WAIT_OBJECT_0) {}
     CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count) && count==1);

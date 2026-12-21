@@ -480,13 +480,18 @@ static DWORD service_append_worker(OPENNT_BASE_WORKER_WATCH *watch,
     return error;
 }
 
+static BOOL service_live_root(OPENNT_BASE_CONNECTION *root)
+{
+    return root->frontend.capability &&
+        WaitForSingleObject(root->process.ProcessHandle,0)==WAIT_TIMEOUT;
+}
+
 static OPENNT_BASE_CONNECTION *service_management_root(OPENNT_BASE_SERVICE *service,DWORD generation)
 {
     LIST_ENTRY *link;
     for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
         OPENNT_BASE_CONNECTION *root=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-        if(root->process.SequenceNumber==generation && root->frontend.capability &&
-            WaitForSingleObject(root->process.ProcessHandle,0)==WAIT_TIMEOUT)return root;
+        if(root->process.SequenceNumber==generation && service_live_root(root))return root;
     }
     return NULL;
 }
@@ -537,7 +542,8 @@ static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
         OPENNT_BASE_WORKER_INFO item={0};
         FILETIME started,ignored;
         DWORD pending=0,tasks=0;
-        if(service_management_root(service,root->process.SequenceNumber)!=root)continue;
+        /* Registration assigns a unique, non-wrapping sequence under lock. */
+        if(!service_live_root(root))continue;
         item.key=service_management_key(service,MANAGEMENT_FRONTEND,root->process.SequenceNumber,0);
         item.process_id=GetProcessId(root->process.ProcessHandle);
         item.display_state=(root->frontend.closing || root->frontend.close_draining || root->frontend.terminal_retire) ? MANAGEMENT_CLOSING : MANAGEMENT_IDLE;

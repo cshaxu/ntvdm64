@@ -2,22 +2,22 @@
 
 ## Current Work
 
-**Active: M0 T513 S4** - Unify NTVDM exit arbitration in the worker.
+**Active: M0 T513 S5** - Remove repeated lookup of the current frontend.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S4 P1, Ordinary, main. |
+| Identifier Mode | M0 T513 S5 P1, Ordinary, main. |
 | Admission And Approval | Owner approved sequential S2–S7 after S1. |
 | Original Owner Request | Execute all recommended stages and set strict acceptance goals. |
 | Candidate Proposal | [A–F review](../proposals/proposal-layer-quality-architecture-002.md). |
-| Objective | Unify NTVDM exit arbitration in the worker. |
+| Objective | Remove repeated lookup of the current frontend. |
 | Non-goals | No mirror changes, new protocol or shifted duplicate state. |
-| Reference Baseline | c73bf9821 and [S1](../etc/evidence/t513-s1.md). |
-| Files And ABI Surface | B guest hooks, F worker lifetime and fixtures. Preserve public ABI. |
+| Reference Baseline | dcc67fdda and [S1](../etc/evidence/t513-s1.md). |
+| Files And ABI Surface | NTSRV snapshot and service fixture. Preserve public ABI. |
 | Applicable Rules | Layer ownership, real production callers and scoped delivery. |
-| Verification | From-B Large, including exit reentry, lost broker and failed WOW bind. |
+| Verification | From-F Large, including missing roots, ties, close and stale selection. |
 | Expected Markers | Retain positive and negative assertions, no lost product behavior. |
 | Asset Needs | Existing releases and isolated guest copies. |
 | Reporting Requirements | Net source, ownership, gates, failures and limits. |
@@ -25,11 +25,11 @@
 | Exit Criteria | Verified changes, scoped commit and push. |
 | Similar-Issue Sweep | Compare both worker families and fixture entry paths. |
 
-[S2 result](../etc/evidence/t513-s2.md) — Large 46/46 after scoped retry.
+[S5 result](../etc/evidence/t513-s5.md) From-F t513s5a Large passed 46/46 in 432.6 s.
 
-[S3 result](../etc/evidence/t513-s3.md) From-D t513s3a Large passed 46/46 in 467.1 s.
+## S4 Closure Record
 
-[S4 result](../etc/evidence/t513-s4.md) From-B t513s4a Large passed 47/47 in 50.4 s.
+[S4 evidence](../etc/evidence/t513-s4.md) at dcc67fdda. Large 47/47 on t513s4a after scoped retry.
 
 ## S3 Closure Record
 
