@@ -23,7 +23,7 @@ static int emit(int index,int split)
 #include "ntcon-exe/frontend_session.h"
 #include "ntcon-exe/window_frame.h"
 #include "lib-nxvm/lib/kvm-window/render.h"
-#include "common/native_process.h"
+#include "ntvwm-exe/native_process.h"
 static FILE *logfile;
 static unsigned checks,failures;
 #define CHECK(x) do{++checks;if(!(x)){++failures;fprintf(logfile,"FAIL line=%d error=%lu %s\n",__LINE__,GetLastError(),#x);}}while(0)
@@ -39,7 +39,7 @@ static BOOL producer(const char *exe,HANDLE out,int index,int split)
     start.environment=GetEnvironmentStringsW();if(!start.environment)return FALSE;
     start.standard[0]=GetStdHandle(STD_INPUT_HANDLE);start.standard[1]=start.standard[2]=out;
     error=run16_native_launch_pack(&start,&payload,&bytes);
-    if(!error)error=run16_native_launch_start_suspended(payload,bytes,&pi);
+    if(!error)error=ntvwm_native_launch_start_suspended(payload,bytes,&pi);
     if(!error && ResumeThread(pi.hThread)==(DWORD)-1) {
         error=GetLastError();
         TerminateProcess(pi.hProcess,error);

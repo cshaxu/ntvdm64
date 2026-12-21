@@ -2,49 +2,6 @@
 #include "common/base_srv/base_rpc_client.h"
 #include "common/protocol/frontend_protocol.h"
 
-/* Existing NTVDM bootstrap ordering. No launcher admission, frontend ownership
- * or DOS/native execution policy lives here. The service owns authentication. */
-DWORD worker_base_connect(void)
-{
-    return OpenNtBaseClientConnectCurrent();
-}
-
-DWORD worker_base_controls(HANDLE *server,HANDLE *shutdown,HANDLE *console_close,HANDLE *wow_task_close)
-{ return OpenNtBaseClientWorkerControls(server,shutdown,console_close,wow_task_close); }
-DWORD worker_base_take_wow_task_close(uint64_t *identity)
-{ return OpenNtBaseClientTakeWowTaskClose(identity); }
-DWORD worker_base_fail_wow_task_close(uint64_t identity)
-{ return OpenNtBaseClientFailWowTaskClose(identity); }
-
-DWORD worker_base_watch_service(void (*lost)(void *),void *context)
-{ return OpenNtBaseClientWatchBroker(lost,context); }
-void worker_base_unwatch_service(void)
-{ OpenNtBaseClientStopBrokerWatch(); }
-
-void worker_base_disconnect(void)
-{
-    OpenNtBaseClientDisconnectCurrent();
-}
-
-DWORD worker_base_shutdown_event(HANDLE *shutdown)
-{
-    return OpenNtBaseClientWorkerShutdownEvent(shutdown);
-}
-
-DWORD worker_base_request_exit(void)
-{ return OpenNtBaseClientRequestParticipantExit(); }
-DWORD worker_base_request_console_exit(void)
-{ return OpenNtBaseClientRequestConsoleExit(); }
-
-DWORD worker_base_io_release_event(HANDLE *release)
-{
-    return OpenNtBaseClientWorkerIoReleaseEvent(release);
-}
-DWORD worker_base_io_checkpoint(DWORD reason,DWORD request,DWORD *decision)
-{
-    return OpenNtBaseClientWorkerIoCheckpoint(reason,request,decision);
-}
-
 DWORD worker_base_io_open(HANDLE *pipe,HANDLE *peer,HANDLE *ready,DWORD *generation)
 {
     DWORD error;

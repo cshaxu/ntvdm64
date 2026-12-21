@@ -219,7 +219,7 @@ mirror change or NTCON-owned worker policy is admitted.
 
 `run16-exe/bootstrap_client.c` and `native_request_client.c` own the finite
 `frontend-client.lib`. Packet validation is selected from common/codec;
-`common/native_process.[ch]` is the separately selected restricted-handle
+`ntvwm-exe/native_process.[ch]` is the separately selected restricted-handle
 resource/CreateProcess primitive used by NTVWM and execution fixtures. It
 does not implement broker startup, submission, policy or lifecycle. Run16
 does not link that unused target-creation object.

@@ -100,7 +100,7 @@ static DWORD end_io(void *context,DWORD request)
     EnterCriticalSection(state->lock);
     /* Report the exact direct completion. Neither local admissions nor
      * physical Console membership decides whether this channel closes. */
-    error=worker_base_io_checkpoint(WORKER_IO_CHECKPOINT_COMPLETE,request,&decision);
+    error=OpenNtBaseClientWorkerIoCheckpoint(WORKER_IO_CHECKPOINT_COMPLETE,request,&decision);
     if(!error && decision==WORKER_IO_RELEASE && state->presenting) {
         error=worker_base_input_watch_bind(state->input_watch,NULL);
         if(!error)error=ntvwm_presentation_end(state->presentation,&state->font);
@@ -196,7 +196,7 @@ static void request_fault_exit(native_membership *state,DWORD error)
      * All reporting threads join the existing service instruction. */
     if(state->stop_requested)SetEvent(state->stop_requested);
     if(!InterlockedCompareExchange(&state->exit_requested,1,0)) {
-        status=worker_base_request_exit();
+        status=OpenNtBaseClientRequestParticipantExit();
         ntvwm_trace_error("worker-exit-request",0,status);
         close_if_service_lost(state);
     }
@@ -309,7 +309,7 @@ static DWORD WINAPI presentation_pump(void *context)
 static void membership_close(native_membership *state)
 {
     CRITICAL_SECTION *lock=state->lock;
-    worker_base_unwatch_service();
+    OpenNtBaseClientStopBrokerWatch();
     if(state->quit && !SetEvent(state->quit))RaiseFailFastException(NULL,NULL,0);
     if(state->thread) {
         if(WaitForSingleObject(state->thread,INFINITE)!=WAIT_OBJECT_0)
@@ -352,7 +352,7 @@ static DWORD membership_initialize(native_membership *state)
     if(!state->quit || !state->stop_requested || !state->closed || !state->admission_ready || !state->route_changed)error=GetLastError();
     else error=ERROR_SUCCESS;
     if(!error)error=OpenNtBaseClientRegisterNativeBackend(NULL);
-    if(!error)error=worker_base_io_release_event(&state->io_release);
+    if(!error)error=OpenNtBaseClientWorkerIoReleaseEvent(&state->io_release);
     if(!error) {
         state->input_watch=worker_base_input_watch_create(state->console_close,state->shutdown,NULL,state->quit,
             consume_input,NULL,NULL,NULL,input_failure,state);
@@ -406,12 +406,12 @@ static int run_gui_launcher(void)
     ntvwm_executions *requests=NULL;
     ntvwm_execution_io io={0};
     ntvwm_next_command command;
-    error=worker_base_connect();
+    error=OpenNtBaseClientConnectCurrent();
     /* The launcher shares worker-base's management channel with a CUI
      * carrier.  It deliberately consumes neither instruction: once a target
      * is bound, NTSRV only observes it; before binding there is no Console or
      * resident task for this one-shot process to tear down. */
-    if(!error)error=worker_base_controls(&server,&shutdown,&console_close,&wow_task_close);
+    if(!error)error=OpenNtBaseClientWorkerControls(&server,&shutdown,&console_close,&wow_task_close);
     if(!error)error=ntvwm_executions_open(&requests);
     if(!error)ntvwm_executions_bind_io(requests,&io);
     if(!error) {
@@ -437,7 +437,7 @@ static int run_gui_launcher(void)
     }
     ntvwm_executions_close(requests);
     error=OpenNtBaseClientFailure(error);
-    worker_base_disconnect();
+    OpenNtBaseClientDisconnectCurrent();
     return (int)error;
 }
 
@@ -452,10 +452,10 @@ int wmain(int argc,WCHAR **argv)
     if(argc==2 && !wcscmp(argv[1],L"--gui-launcher"))return run_gui_launcher();
     if(argc!=2 || wcscmp(argv[1],L"--cui-worker"))return ERROR_INVALID_PARAMETER;
     InitializeCriticalSection(&io_lock);membership.lock=&io_lock;
-    error=worker_base_connect();
+    error=OpenNtBaseClientConnectCurrent();
     {
         HANDLE wow_task_close=NULL;
-        if(!error)error=worker_base_controls(&membership.server,&membership.shutdown,&membership.console_close,&wow_task_close);
+        if(!error)error=OpenNtBaseClientWorkerControls(&membership.server,&membership.shutdown,&membership.console_close,&wow_task_close);
     }
     if(!error)managed=TRUE;
     if(!error) error=ntvwm_console_initialize();
@@ -466,7 +466,7 @@ int wmain(int argc,WCHAR **argv)
     }
     if(!error) error=membership_initialize(&membership);
     if(!error) error=ntvwm_executions_open(&requests);
-    if(!error) error=worker_base_watch_service(service_lost,&membership);
+    if(!error) error=OpenNtBaseClientWatchBroker(service_lost,&membership);
     if(!error) {
         ntvwm_executions_bind_io(requests,&io);
         ntvwm_executions_bind_fault(requests,broker_completion_fault,&membership);
@@ -521,7 +521,7 @@ int wmain(int argc,WCHAR **argv)
     ntvwm_executions_close(requests);
     membership_close(&membership);
     error=OpenNtBaseClientFailure(error);
-    worker_base_disconnect();
+    OpenNtBaseClientDisconnectCurrent();
     DeleteCriticalSection(&io_lock);
     return (int)error;
 }

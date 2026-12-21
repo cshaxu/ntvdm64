@@ -4,7 +4,7 @@
 #undef _WIN32_WINNT
 #define _WIN32_WINNT 0x0A00
 #endif
-#include "common/native_process.h"
+#include "ntvwm-exe/native_process.h"
 #include "lib-win32/process-launch/attributes.h"
 #include "lib-win32/process-launch/process.h"
 #include "common/protocol/command_environment.h"
@@ -46,7 +46,7 @@ static DWORD environment_copy(PCWSTR source,DWORD characters,HANDLE *capabilitie
     return ERROR_SUCCESS;
 }
 
-DWORD run16_native_launch_start_suspended(BYTE *payload,DWORD bytes,PROCESS_INFORMATION *process)
+DWORD ntvwm_native_launch_start_suspended(BYTE *payload,DWORD bytes,PROCESS_INFORMATION *process)
 {
     run16_native_launch_packet header;
     WCHAR *strings[4],*environment=NULL;

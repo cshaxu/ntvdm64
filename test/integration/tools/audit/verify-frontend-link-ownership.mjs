@@ -79,11 +79,11 @@ function checkProduct(graph, target, owner) {
         assert(!owners.has(provider) || provider === owner, 'Private provider entered ' + label);
         assert(provider !== 'worker-base' || ['ntvdm-exe', 'ntvwm-exe'].includes(owner), 'Worker provider entered ' + label);
         assert(owner === 'ntcon-exe' || !/\/src\/lib-nxvm\/lib\/kvm-/i.test(source), 'Window provider entered ' + label);
-        assert(!['run16-exe', 'ntcon-exe'].includes(owner) || !/\/src\/common\/native_process\.c$/i.test(source),
+        assert(!['run16-exe', 'ntcon-exe'].includes(owner) || !/\/src\/ntvwm-exe\/native_process\.c$/i.test(source),
             'Execution provider entered ' + label);
     }
     if (owner === 'ntcon-exe') assert(selected.some(source => /\/src\/lib-nxvm\/lib\/kvm-window\//i.test(source)), 'NTCON omits the shared window implementation');
-    if (owner === 'ntvwm-exe') assert(selected.some(source => /\/src\/common\/native_process\.c$/i.test(source)), 'NTVWM omits native execution provider');
+    if (owner === 'ntvwm-exe') assert(selected.some(source => /\/src\/ntvwm-exe\/native_process\.c$/i.test(source)), 'NTVWM omits native execution provider');
     return selected.length;
 }
 

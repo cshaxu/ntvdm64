@@ -1,4 +1,4 @@
-#include "worker-base/task_observation.h"
+#include "ntvdm-exe/softpc/include/task_observation.h"
 #include <stdio.h>
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL %u: %s\n",__LINE__,#x);return 1;}}while(0)
 typedef struct fixture {

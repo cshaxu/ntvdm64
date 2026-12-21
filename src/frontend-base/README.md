@@ -38,6 +38,6 @@ and the product adapters;
 the two-instance unit fixture alone does not establish real RPC acceptance.
 
 Frame validation, chunk assembly and staged/committed serials belong to
-`src/compat/console_video_buffer.c`, not frontend-base. Adapters retain
+`src/compat/private/display.c`, not frontend-base. Adapters retain
 presentation and acknowledgement policy; accepting a frame is not proof
 of guest display.

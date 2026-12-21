@@ -767,7 +767,7 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'worker-base', arches: ['x86', 'x64'],
         target: 'worker-task-observation-test.exe', timeout: 20000,
         cases: [one('worker-task-observation-test', ['PASS copied ordered outbox'], {
-            source: 'test/worker-base/worker_task_observation_test.c'
+            source: 'test/ntvdm-exe/softpc/worker_task_observation_test.c'
         })]
     },
     'ntcon-local-input': {

@@ -69,7 +69,7 @@ family_unit("obj/common/console_client.obj" "${NTVDM_REPO}/src/compat/private/tr
 family_archive("common-console.lib"
   "obj/common/console_client.obj")
 family_image("ntcon.exe" "/nologo /machine:x64 /subsystem:console /entry:wmainCRTStartup /opt:ref"
-  "obj/frontend/main.obj" "obj/frontend/session_arguments.obj" "obj/frontend/session_service.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/frontend/console_channel.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "obj/opennt-abi-host-compat/console_grid.obj" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/frontend/main.obj" "obj/frontend/session_arguments.obj" "obj/frontend/session_service.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/frontend/console_channel.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "obj/opennt-abi-host-compat/console_grid.obj" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/frontend_base_channel.obj" "${NTVDM_REPO}/test/frontend-base/channel_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("frontend-base-channel-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_base_channel.obj" "frontend-base.lib" "lib-pipe.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
@@ -124,7 +124,7 @@ add_custom_target(product ALL DEPENDS "${CMAKE_BINARY_DIR}/ntcon.exe")
 set(vt_objects)
 foreach(source IN ITEMS test/integration/native-console/native_vt_fidelity_test.c
     src/ntvwm-exe/console_state.c src/ntvwm-exe/native_publication.c
-    src/common/native_process.c src/lib-win32/process-launch/attributes.c
+    src/ntvwm-exe/native_process.c src/lib-win32/process-launch/attributes.c
     src/lib-win32/process-launch/process.c)
   get_filename_component(stem "${source}" NAME_WE)
   set(object "obj/tests/vt-${stem}.obj")

@@ -144,7 +144,7 @@ static int mvdm_standalone_worker_cleanup(int result)
         if (!session_thread_unbind(&worker_session)) return ERROR_BUSY;
         worker_thread=FALSE;
     }
-    worker_base_disconnect();
+    OpenNtBaseClientDisconnectCurrent();
     if (worker_session_initialized && !session_dispose_with_reason(&worker_session,
             &dispose_reason, ntvdm_console_client_end)) return ERROR_BUSY;
     worker_session_initialized=FALSE;

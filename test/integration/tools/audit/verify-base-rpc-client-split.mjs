@@ -6,7 +6,7 @@ import { graphSources, readGraph } from '../../../../tools/audit/native-source-g
 // Audit explicit link inputs, not build prerequisites or optimizer promises.
 const [frontend, launcher] = process.argv.slice(2);
 if (!frontend || !launcher) throw Error('Pass native frontend and launcher build roots');
-const forbidden = /\/nthook-dll\/|\/base_rpc_client_launch\.c$|\/common\/native_process\.c$/;
+const forbidden = /\/nthook-dll\/|\/base_rpc_client_launch\.c$|\/ntvwm-exe\/native_process\.c$/;
 function checkFrontend(selected, map) {
   assert(selected.some(s => s.endsWith('/base_rpc_client_core.c')), 'Frontend missing core');
   assert(!selected.some(s => forbidden.test(s)), 'Frontend links execution/style provider');
@@ -18,7 +18,7 @@ function checkFrontend(selected, map) {
 const frontendSources = graphSources(readGraph(frontend), 'ntcon.exe');
 const frontendMap = fs.readFileSync(path.join(frontend, 'ntcon.exe.map'), 'utf8');
 checkFrontend(frontendSources, frontendMap);
-for (const leak of ['base_rpc_client_launch.c', '../nthook-dll/installer.cpp', 'common/native_process.c']) {
+for (const leak of ['base_rpc_client_launch.c', '../nthook-dll/installer.cpp', 'ntvwm-exe/native_process.c']) {
   assert.throws(() => checkFrontend([...frontendSources, 'O:/repo/src/' + leak.replace(/^\.\.\//, '')], frontendMap));
 }
 assert.throws(() => checkFrontend(frontendSources, frontendMap + '\n NtvdmBaseClientCallServer '));

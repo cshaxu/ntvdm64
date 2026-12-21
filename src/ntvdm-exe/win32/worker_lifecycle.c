@@ -34,7 +34,7 @@ static DWORD report_io_fault(void *context)
 {
     (void)context;
     if(!InterlockedCompareExchange(&mvdm_softpc_exit_owner,0,0))
-        (void)worker_base_request_exit();
+        (void)OpenNtBaseClientRequestParticipantExit();
     /* Do not acknowledge/rearm this local fault. The watcher still receives
      * service close instructions; submission never grants local teardown. */
     return ERROR_SUCCESS;
@@ -78,7 +78,7 @@ static DWORD task_instruction(void *context)
     terminate_ticket_fn terminate_ticket;
     uint64_t identity=0;DWORD error;
     (void)context;
-    error=worker_base_take_wow_task_close(&identity);
+    error=OpenNtBaseClientTakeWowTaskClose(&identity);
     if(error==ERROR_NOT_FOUND)return ERROR_SUCCESS; /* stale source record retired normally */
     if(error)return error;
     if(!identity || !hWOWDll)error=ERROR_INVALID_STATE;
@@ -89,7 +89,7 @@ static DWORD task_instruction(void *context)
     if(!error)return ERROR_SUCCESS;
     /* Injection was not accepted locally. Release this request for a later
      * authenticated management action; do not spin or kill the whole worker. */
-    return worker_base_fail_wow_task_close(identity);
+    return OpenNtBaseClientFailWowTaskClose(identity);
 }
 static void service_lost(void *context)
 {
@@ -117,9 +117,9 @@ static DWORD worker_control(mvdm_softpc_exit_operation operation,
 {
     switch (operation) {
     case MVDM_EXIT_CONSOLE_GROUP:
-        return worker_base_request_console_exit();
+        return OpenNtBaseClientRequestConsoleExit();
     case MVDM_EXIT_PARTICIPANT:
-        return worker_base_request_exit();
+        return OpenNtBaseClientRequestParticipantExit();
     case MVDM_EXIT_STATUS_ON_LOSS:
         VdmExitCode = ERROR_INVALID_HANDLE;
         /* fall through */
@@ -152,7 +152,7 @@ void ntvdm_worker_lifecycle_end(void)
     }
     if (lifecycle.console_request) CloseHandle(lifecycle.console_request);
     if (lifecycle.console_completion) CloseHandle(lifecycle.console_completion);
-    worker_base_unwatch_service();
+    OpenNtBaseClientStopBrokerWatch();
     if(lifecycle.stop)SetEvent(lifecycle.stop);
     worker_base_input_watch_destroy(lifecycle.watch);
     if(lifecycle.stop)CloseHandle(lifecycle.stop);
@@ -183,7 +183,7 @@ DWORD ntvdm_worker_lifecycle_begin(session *owner,BOOL character_io)
         if (!lifecycle.exit_wait) return GetLastError();
         SetThreadpoolWait(lifecycle.exit_wait, lifecycle.console_request, NULL);
     }
-    error=worker_base_controls(&events.server,&events.worker_close,&events.console_close,&lifecycle.task_close);
+    error=OpenNtBaseClientWorkerControls(&events.server,&events.worker_close,&events.console_close,&lifecycle.task_close);
     if(error)return error;
     if(!character_io)events.console_close=NULL;
     lifecycle.owner=owner;
@@ -213,7 +213,7 @@ DWORD ntvdm_worker_lifecycle_activate(void)
         error=worker_base_input_watch_bind(lifecycle.watch,lifecycle.fault);
         if(error)return error;
     }
-    return worker_base_watch_service(service_lost,lifecycle.owner);
+    return OpenNtBaseClientWatchBroker(service_lost,lifecycle.owner);
 }
 void NtvdmActivateLifecycle(void)
 {

@@ -103,7 +103,7 @@ DWORD OpenNtBaseClientWorkerFrontendCapability(HANDLE *capability)
     *capability=CreateEventW(NULL,TRUE,FALSE,NULL);
     return *capability ? ERROR_SUCCESS : GetLastError();
 }
-DWORD worker_base_shutdown_event(HANDLE *shutdown)
+DWORD OpenNtBaseClientWorkerShutdownEvent(HANDLE *shutdown)
 {
     CHECK(shutdown!=NULL);
     if(!broker_shutdown)broker_shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -142,7 +142,7 @@ DWORD worker_base_io_open(HANDLE *pipe,HANDLE *process,HANDLE *ready,DWORD *gene
     if(!delivery)create_transport();
     return OpenNtBaseClientWaitFrontend(pipe,process,generation,ready);
 }
-DWORD worker_base_io_checkpoint(DWORD reason,DWORD request,DWORD *decision)
+DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decision)
 {
     CHECK(reason==WORKER_IO_CHECKPOINT_PAUSE && !request && decision);
     *decision=keep_on_pause ? WORKER_IO_KEEP : WORKER_IO_RELEASE;return ERROR_SUCCESS;

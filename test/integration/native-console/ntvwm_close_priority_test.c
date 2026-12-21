@@ -26,10 +26,10 @@ static HANDLE observed_request;
 static volatile LONG exit_requests;
 DWORD OpenNtBaseClientRegisterNativeBackend(HANDLE frontend)
 { (void)frontend;return ERROR_NOT_ENOUGH_MEMORY; }
-DWORD worker_base_io_release_event(HANDLE *event)
+DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *event)
 { (void)event;++unexpected_start;return ERROR_INVALID_STATE; }
 DWORD OpenNtBaseClientFailure(DWORD error){return error;}
-DWORD worker_base_request_exit(void)
+DWORD OpenNtBaseClientRequestParticipantExit(void)
 { InterlockedIncrement(&exit_requests);SetEvent(observed_request);return ERROR_SUCCESS; }
 void ntvwm_trace_error(const char *phase,DWORD request,DWORD error)
 { printf("trace %s request=%lu error=%lu\n",phase,request,error);fflush(stdout); }

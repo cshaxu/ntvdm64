@@ -45,7 +45,7 @@ static DWORD service_activation(void *context,compat_console_activation_operatio
             &activation->ready, &channel->generation);
         break;
     case CONSOLE_ACTIVATION_CHECK_PAUSE:
-        status = worker_base_io_checkpoint(WORKER_IO_CHECKPOINT_PAUSE, 0, &decision);
+        status = OpenNtBaseClientWorkerIoCheckpoint(WORKER_IO_CHECKPOINT_PAUSE, 0, &decision);
         activation->release_pending = decision != WORKER_IO_KEEP;
         break;
     case CONSOLE_ACTIVATION_CLOSE:
@@ -133,7 +133,7 @@ DWORD ntvdm_console_client_begin(session *owner)
         !client->endpoint.input_identity || !client->endpoint.output_identity) {
         error=GetLastError();console_client_destroy(client);return error;
     }
-    error=worker_base_shutdown_event(&client->shutdown);
+    error=OpenNtBaseClientWorkerShutdownEvent(&client->shutdown);
     if(error){console_client_destroy(client);return error;}
     client->endpoint.publisher=worker_base_publication_create(compat_console_send_video_copy,&client->endpoint,client->shutdown);
     if(!client->endpoint.publisher){error=GetLastError();console_client_destroy(client);return error;}

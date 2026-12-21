@@ -3,7 +3,7 @@
 #include "execution.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "console_state.h"
-#include "common/native_process.h"
+#include "ntvwm-exe/native_process.h"
 #include "common/protocol/frontend_protocol.h"
 #include "worker-base/connection.h"
 #include "common/native-hook/installer.h"
@@ -99,7 +99,7 @@ static DWORD launch_request(ntvwm_execution *request,BYTE *payload,DWORD bytes,
     {
         BYTE *local_payload=NULL;DWORD local_bytes=0;PROCESS_INFORMATION process={0};
         error=run16_native_launch_pack(&start,&local_payload,&local_bytes);
-        if(!error)error=run16_native_launch_start_suspended(local_payload,local_bytes,&process);
+        if(!error)error=ntvwm_native_launch_start_suspended(local_payload,local_bytes,&process);
         if(!error) {
             nthook_context hook;
             error=nthook_context_paths(&hook);

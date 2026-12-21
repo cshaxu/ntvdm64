@@ -42,7 +42,7 @@ including lengths and borrowed string views. It does not create processes,
 authenticate clients or duplicate capabilities. Those remain endpoint-owned.
 common-codec.lib is its single selected provider; private archives do not
 embed a second copy. Local target materialization is separately declared in
-common/native_process.h. The implementation is separately selected by NTVWM
+ntvwm-exe/native_process.h. The implementation is separately selected by NTVWM
 and its fixtures, not Run16 or NTCON. It materializes copied arguments and
 restricted inherited handles for CreateProcess; caller-owned admission,
 target binding, execution and lifetime decisions remain outside common.

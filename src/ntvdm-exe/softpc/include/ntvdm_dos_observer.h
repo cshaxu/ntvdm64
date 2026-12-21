@@ -1,6 +1,6 @@
 #ifndef NTVDM_DOS_OBSERVER_H
 #define NTVDM_DOS_OBSERVER_H
-#include "worker-base/task_observation.h"
+#include "ntvdm-exe/softpc/include/task_observation.h"
 #include "ntvdm-exe/session/session.h"
 #define DOS_OBSERVER_SLOTS 256u
 typedef struct ntvdm_dos_occurrence {

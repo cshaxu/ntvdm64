@@ -47,21 +47,21 @@ DWORD mvdm_standalone_worker_close_frontends(void)
     InterlockedIncrement(&vm_frontend_closes);
     return ERROR_SUCCESS;
 }
-DWORD worker_base_take_wow_task_close(uint64_t *identity)
+DWORD OpenNtBaseClientTakeWowTaskClose(uint64_t *identity)
 { (void)identity;return ERROR_NOT_FOUND; }
-DWORD worker_base_fail_wow_task_close(uint64_t identity)
+DWORD WINAPI OpenNtBaseClientFailWowTaskClose(uint64_t identity)
 { (void)identity;return ERROR_NOT_FOUND; }
 HANDLE hWOWDll;
 static HANDLE console_intent, console_reply;
 static volatile LONG console_requests;
-DWORD worker_base_request_console_exit(void)
+DWORD OpenNtBaseClientRequestConsoleExit(void)
 {
     CHECK(InterlockedIncrement(&console_requests)==1);
     CHECK(SetEvent(console_intent));
     CHECK(WaitForSingleObject(console_reply,5000)==WAIT_OBJECT_0);
     return ERROR_NOT_READY;
 }
-DWORD worker_base_io_release_event(HANDLE *event)
+DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *event)
 {
     *event=CreateEventW(NULL,TRUE,FALSE,NULL);
     return *event ? ERROR_SUCCESS : GetLastError();
@@ -86,7 +86,7 @@ DWORD WINAPI OpenNtBaseClientBindWowTask(ULONG request, USHORT task, uint64_t *t
 
 DWORD OpenNtBaseClientFailure(DWORD error)
 { return broker_lifetime && WaitForSingleObject(broker_lifetime,0)==WAIT_OBJECT_0 ? ERROR_INVALID_HANDLE : error; }
-DWORD worker_base_controls(HANDLE *process,HANDLE *shutdown,HANDLE *console_close,HANDLE *wow_task_close)
+DWORD OpenNtBaseClientWorkerControls(HANDLE *process,HANDLE *shutdown,HANDLE *console_close,HANDLE *wow_task_close)
 {
     if(!broker_lifetime)broker_lifetime=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(!broker_shutdown)broker_shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -97,7 +97,7 @@ DWORD worker_base_controls(HANDLE *process,HANDLE *shutdown,HANDLE *console_clos
 }
 static HANDLE fault_reported;
 static volatile LONG fault_reports;
-DWORD worker_base_request_exit(void)
+DWORD OpenNtBaseClientRequestParticipantExit(void)
 {
     InterlockedIncrement(&fault_reports);
     CHECK(SetEvent(fault_reported));
@@ -108,9 +108,9 @@ UINT VdmExitCode;
 static void (*loss_callback)(void *);
 static void *loss_context;
 static BOOL expect_loss;
-DWORD worker_base_watch_service(void (*lost)(void *),void *context)
+DWORD OpenNtBaseClientWatchBroker(void (*lost)(void *),void *context)
 { CHECK(lost && !loss_callback);loss_callback=lost;loss_context=context;return ERROR_SUCCESS; }
-void worker_base_unwatch_service(void)
+void OpenNtBaseClientStopBrokerWatch(void)
 { loss_callback=NULL;loss_context=NULL; }
 int session_thread_bind(session *instance) { bound=instance;return 1; }
 int session_thread_unbind(session *instance) { CHECK(bound==instance);bound=NULL;return 1; }

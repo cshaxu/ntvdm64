@@ -25,7 +25,7 @@ static void mvdm_softpc_ccpu_wait_end(void) {}
 static int wow_user_session_detach(void *p) { (void)p; return 1; }
 static void mvdm_softpc_guest_memory_end(session *s) { session_guest_memory_end(s); }
 static void ntvdm_shadow_registry_shutdown(void) {}
-static void worker_base_disconnect(void) { ++disconnects; }
+void OpenNtBaseClientDisconnectCurrent(void) { ++disconnects; }
 static void ntvdm_console_client_end(session *s) { ++console_ends; s->console_client=NULL; }
 static int bind_hook(void *p) { (void)p; return 1; }
 static int unbind_hook(void *p) { (void)p; return !reject_unbind; }

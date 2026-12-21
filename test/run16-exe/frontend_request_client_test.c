@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include "run16-exe/native_request_client.h"
-#include "common/native_process.h"
+#include "ntvwm-exe/native_process.h"
 
 static DWORD scenario,final_status,created;
 static HANDLE final_ready,final_permission,completion_thread;
@@ -31,7 +31,7 @@ DWORD OpenNtBaseClientSubmitNativeRequest(DWORD operation,HANDLE capability,DWOR
     error=run16_native_launch_unpack(payload,bytes,&packet,strings);if(error)return error;
     if(packet.capabilities[0] || packet.capabilities[1])return ERROR_INVALID_DATA;
     if(scenario<6 && errors[scenario])return errors[scenario];
-    error=run16_native_launch_start_suspended(payload,bytes,&process);
+    error=ntvwm_native_launch_start_suspended(payload,bytes,&process);
     if(!error && ResumeThread(process.hThread)==(DWORD)-1) {
         error=GetLastError();
         TerminateProcess(process.hProcess,error);

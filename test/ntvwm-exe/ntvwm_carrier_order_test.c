@@ -17,7 +17,7 @@
 static char calls[64];static unsigned used;
 static DWORD checkpoint_error,paint_error,hide_error,bind_error,route;
 static void record(char c){calls[used++]=c;calls[used]=0;}
-DWORD worker_base_io_checkpoint(DWORD reason,DWORD request,DWORD *decision)
+DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decision)
 { (void)reason;(void)request;record('C');*decision=route;return checkpoint_error; }
 DWORD worker_base_input_watch_bind(worker_base_input_watch *watch,HANDLE source)
 { (void)watch;(void)source;record('B');return bind_error; }

@@ -2,22 +2,22 @@
 
 ## Current Work
 
-**Active: M0 T513 S2** - Remove redundant state and test entry points.
+**Active: M0 T513 S3** - Restore consumer ownership and remove RPC aliases.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S2 P1, Ordinary, main. |
+| Identifier Mode | M0 T513 S3 P1, Ordinary, main. |
 | Admission And Approval | Owner approved sequential S2–S7 after S1. |
 | Original Owner Request | Execute all recommended stages and set strict acceptance goals. |
 | Candidate Proposal | [A–F review](../proposals/proposal-layer-quality-architecture-002.md). |
-| Objective | Remove stale paths, exercise production lifecycle APIs directly. |
+| Objective | Restore consumer ownership and remove RPC aliases. |
 | Non-goals | No mirror changes, new protocol or shifted duplicate state. |
-| Reference Baseline | d95b6e0e2 and [S1](../etc/evidence/t513-s1.md). |
-| Files And ABI Surface | D/E/F and corresponding tests. Preserve public ABI. |
+| Reference Baseline | cffc2d75e and [S1](../etc/evidence/t513-s1.md). |
+| Files And ABI Surface | D, E, F, build graph and fixture consumers. Preserve public ABI. |
 | Applicable Rules | Layer ownership, real production callers and scoped delivery. |
-| Verification | From-C2 Large, including both CPU unit profiles and service identity failures. |
+| Verification | From-D Large and link audit. |
 | Expected Markers | Retain positive and negative assertions, no lost product behavior. |
 | Asset Needs | Existing releases and isolated guest copies. |
 | Reporting Requirements | Net source, ownership, gates, failures and limits. |
@@ -26,6 +26,12 @@
 | Similar-Issue Sweep | Compare both worker families and fixture entry paths. |
 
 [S2 result](../etc/evidence/t513-s2.md) — Large 46/46 after scoped retry.
+
+[S3 result](../etc/evidence/t513-s3.md) From-D t513s3a Large passed 46/46 in 467.1 s.
+
+## S2 Closure Record
+
+[S2 evidence](../etc/evidence/t513-s2.md) at cffc2d75e. Large 46/46 on t513s2c.
 
 ## S1 Closure Record
 

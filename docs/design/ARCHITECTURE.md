@@ -1328,7 +1328,7 @@ Their local declarations stay with the implementation. Wire declarations
 and IDL live in common/protocol; the copied launch codec and neutral ordered
 pipe mechanics have separate common providers. NTCON links common protocol/
 codec/I/O, not launcher target creation. NTVWM reuses the codec and the
-separately selected `common/native_process` restricted-handle creation
+separately selected `ntvwm-exe/native_process` restricted-handle creation
 primitive; worker Console state, execution and completion remain NTVWM-owned.
 The primitive has no admission or lifecycle policy and introduces no runtime
 component. Run16 has no call to it and does not link it. Launcher-private
