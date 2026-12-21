@@ -2,28 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T511 S1** - WOW window refresh and resource costs. Await owner direction.
+**Active: M0 T511 S1** - WOW window refresh and resource review.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T511 S1, Ordinary, main. |
-| Admission And Approval | Owner closed T510 and admitted the first queued proposal. Admission only. |
-| Original Owner Request | Admit WOW window repeated computation and resource overhead. |
-| Candidate Proposal | [WOW window refresh and publication efficiency](../proposals/proposal-wow-window-refresh-002.md). |
-| Objective | Record the owner's specific review scope and acceptance criteria before technical work. |
-| Non-goals | No audit, experiments, implementation or assumed performance thresholds at admission. |
-| Reference Baseline | a753e5f70, t510s19b. [T503 measurements](../etc/evidence/t503-window-refresh.md) are historical context only. |
-| Files And ABI Surface | Task records only. No ABI change. |
-| Applicable Rules | Proposal admission hold, documentation and execution rules. |
-| Verification | Documentation governance, links, queue order and git diff --check. |
-| Expected Markers | One active packet, preceding closure linked, remaining candidates in order. |
-| Asset Needs | None for admission. |
-| Reporting Requirements | Report admission and wait for direction. |
-| Stop Conditions | Pause until owner supplies specific review and repair instructions. |
-| Exit Criteria | Record directed scope and acceptance criteria before proceeding. |
-| Similar-Issue Sweep | No technical investigation during the admission hold. |
+| Identifier Mode | M0 T511 S1 P1, Ordinary, main. |
+| Admission And Approval | Owner directed a parallel audit and plan before implementation. |
+| Original Owner Request | Compare T503 measurements with rebuilt WOW. Identify repeated window work and avoidable resource costs. |
+| Candidate Proposal | [WOW window refresh](../proposals/proposal-wow-window-refresh-002.md). |
+| Objective | Trace live callers and costs and propose measurable reductions with correctness gates. |
+| Non-goals | No production or ABI edits, inherited numerical targets or new runtime instrumentation. |
+| Reference Baseline | ac26724e8, t510s19b, [T503 measurements](../etc/evidence/t503-window-refresh.md). |
+| Files And ABI Surface | WOW32, USER, Compat and related fixtures read only. |
+| Applicable Rules | Source policy, provider selection, mirrored code and measurement rules. |
+| Verification | Check historical evidence against current symbols, production calls and test coverage. Documentation gate and git diff --check. |
+| Expected Markers | Retired costs separated from current operations, ranked hypotheses and tests. |
+| Asset Needs | Local history and existing evidence. |
+| Reporting Requirements | Distinguish measurements, static bounds and unverified impact. |
+| Stop Conditions | Report recommendations before production changes. |
+| Exit Criteria | Owner review of findings and proposed measurements. |
+| Similar-Issue Sweep | Dispatch, nested callbacks, controls, allocations, identity and retirement. |
+
+P1 [parallel audit and measurement plan](../etc/evidence/t511-s1.md)
+completed for owner review. The old whole-window publisher is absent.
+No product changes or new performance runs. S1 remains open.
 
 ## T510 Closure Record
 
