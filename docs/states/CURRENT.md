@@ -2,14 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T513 S11** - D common, P4 typed native launch.
+**Active: M0 T513 S11** - D common, P5 native fixtures verified.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S11 Ordinary Mode, P4 |
+| Identifier Mode | M0 T513 S11 Ordinary Mode, P5 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner approved version changes for typed MIDL and coordinated caller changes. |
 | Objective | Rebuild shared contracts with minimal state. Target 500 lines. Reduce total code. |
@@ -17,7 +17,7 @@ See the [remaining sequence](../proposals/proposal-layer-quality-architecture-00
 | Reference Baseline | 7de2b7689f after S10, P2 checkpoint 3ce6e84239, P3 430acb85d7. |
 | Files And ABI Surface | src/common, clients, service, tests and build contracts. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P4 from-D Large t513s11f passed 112 unit executions and 46 gates. Standalone fixture provisioning under review. |
+| Verification | P4 from-D Large t513s11f passed 112 unit executions and 46 gates. P5 standalone native worker, queue and VT checks passed. |
 | Expected Markers | Baseline 60 inputs, 4,378 lines. Account for generated code and outside changes. |
 | Asset Needs | Existing release, tools and integration guests. |
 | Reporting Requirements | Record size and constraints in [S11 evidence](../etc/evidence/t513-s11.md). |

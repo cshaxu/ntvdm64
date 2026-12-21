@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { requirePrivateDesktop } from './observation/runtime-package.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { buildUnitTargets } from '../support/unit/unit-targets.mjs';
 
 const options = fixtureOptions(['Suite', 'OutputRoot'], ['BuildRoot', 'NativeBuild', 'ReleaseRoot', 'Observer', 'Cases']);
 const { Suite: suite } = options;
-const suites = ['frontend-base', 'commands', 'vm-execution', 'window-library', 'broker-protocol', 'native-worker'];
+const suites = ['frontend-base', 'commands', 'vm-execution', 'window-library', 'broker-protocol', 'native-queue', 'native-worker'];
 assert(suite === 'all' || suites.includes(suite), 'Unknown component fixture suite');
 const output = freshEvidence('OutputRoot', ['--output-root', options.OutputRoot]);
 const worker = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
@@ -88,27 +88,26 @@ for (const selected of suite === 'all' ? suites : [suite]) {
         await run('vdm-protocol', process.execPath, [runner, '--suite', 'broker-protocol',
             '--output-root', path.join(output, 'protocol-unit')], { timeout: 180000 });
     } else {
-        const directory = builtRoot(options.NativeBuild, path.join(repo, 'build/.ninja/msvc-x64-release/worker'));
-        const release = fs.realpathSync(options.ReleaseRoot ?? path.join(repo, 'assets/release'));
+        const queue = selected === 'native-queue';
+        const graph = queue ? 'service' : 'worker';
+        const directory = builtRoot(options.NativeBuild, path.join(repo, 'build/.ninja/msvc-x64-release', graph));
+        assert(options.ReleaseRoot, 'Supply the delivery package under build with --release-root');
+        const release = builtRoot(options.ReleaseRoot);
         const observer = fs.realpathSync(options.Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
         requirePrivateDesktop(observer, path.join(output, 'environment.txt'));
-        const fixture = path.join(output, 'fixture');
-        fs.mkdirSync(fixture);
-        const inputs = [];
-        for (const [root, names] of [[directory, ['ntvwm-execution-lifetime-test.exe', 'ntvwm-presentation-test.exe']],
-            [release, ['nthook32.dll', 'nthook64.dll', 'run16.exe']]]) {
-            for (const name of names) {
-                const file = path.join(fixture, name);
-                fs.copyFileSync(path.join(root, name), file);
-                inputs.push({ file: name, sha256: hashFile(file) });
-            }
+        const names = queue ? ['basesrv-service-reservation-test.exe'] : ['ntvwm-execution-lifetime-test.exe', 'ntvwm-presentation-test.exe'];
+        if (!options.NativeBuild) {
+            const built = await buildUnitTargets('x64', graph, names, path.join(output, selected));
+            assert.equal(built.exit, 0, 'Native worker fixture build failed');
         }
-        writeJson(path.join(output, 'inputs.json'), inputs);
-        for (const [name, image, args] of [
-            ['presentation', 'ntvwm-presentation-test.exe', []],
-            ['input-return', 'ntvwm-presentation-test.exe', ['--input-return']],
-            ['lifetime', 'ntvwm-execution-lifetime-test.exe', []]
-        ]) await run(name, path.join(fixture, image), [path.join(output, name + '.txt'), ...args], { observer, timeout: 70000 });
+        await withPhysicalRuntimeStage(release, observer, async (root, binary) => {
+            saveRuntimeManifest(root, path.join(output, 'inputs.json'));
+            if (queue) return run('queue', path.join(binary, names[0]), ['--native-command'], { observer });
+            for (const [name, image, args] of [
+                ['presentation', names[1], []], ['input-return', names[1], ['--input-return']],
+                ['lifetime', names[0], []]
+            ]) await run(name, path.join(binary, image), [path.join(output, name + '.txt'), ...args], { observer, timeout: 70000 });
+        }, { testFiles: names.map(name => path.join(directory, name)), bindTestIdentity: true, retireOwnedUsers: true });
     }
     console.log('PASS ' + selected);
 }
