@@ -20,7 +20,8 @@
 [T510 S14 VM and device services](evidence/t510-s14.md).
 [T510 S15 Win16 execution](evidence/t510-s15.md),
 [T510 S16 isolated contracts](evidence/t510-s16.md),
-[T510 S16 production adoption](evidence/t510-s16-production.md).
+[T510 S16 production adoption](evidence/t510-s16-production.md),
+[T510 S17 consolidation audit](evidence/t510-s17.md).
 
 [T509 evidence](evidence/t509-me-cpu.md).
 

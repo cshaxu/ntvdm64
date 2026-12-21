@@ -2,31 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T510 S16** - Production adoption.
+**Active: M0 T510 S17** - Cross-component consolidation audit.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S16, Ordinary, main. |
-| Admission And Approval | Owner reopened S16 after 5644654d3. Hold S17. |
-| Original Owner Request | Make the isolated sources production and keep the old set in build. Include proposal edits. |
-| Candidate Proposal | [T510](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
-| Objective | Replace B+C1 with [reg3](../etc/evidence/t510-s16.md), no fallback. |
-| Non-goals | No S17 consolidation, C2, guest or wire changes. |
-| Reference Baseline | S12 e3da99b1f plus S13 package checks. |
-| Files And ABI Surface | B+C1, build, tests, audits, docs, release. Preserve public ABI. |
-| Applicable Rules | Native first. Count all costs. |
-| Verification | Both CPUs, layered Large, hashes and remote. |
-| Expected Markers | Same guest behavior and failure receipts. |
-| Asset Needs | Existing package and isolated sources. |
-| Reporting Requirements | Size and mirror changes each round. |
-| Stop Conditions | No bypass. Keep 275 GiB free. |
-| Exit Criteria | Verified archive, production gates, publication and push. |
-| Similar-Issue Sweep | All consumers and diagnostics. |
+| Identifier Mode | M0 T510 S17 P1, Ordinary, main. |
+| Admission And Approval | Owner closed S16 and admitted parallel audit. Plan first. |
+| Original Owner Request | Cross-component consolidation and further reduction. |
+| Candidate Proposal | [S17](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
+| Objective | Reduce total code. B+C1 stretch 5000. |
+| Non-goals | No P1 production edits, C2, guest or wire changes. |
+| Reference Baseline | 278619899 and S12 e3da99b1f. |
+| Files And ABI Surface | A-F. Preserve ABI and dependency direction. |
+| Applicable Rules | Count all costs once. No credit for moves. |
+| Verification | [Plan](../etc/evidence/t510-s17.md). P1 docs only. |
+| Expected Markers | Same behavior and failures. |
+| Asset Needs | Existing packages and fixtures. |
+| Reporting Requirements | Per component, project, B+C1 and mirrors. |
+| Stop Conditions | No project growth. Keep 275 GiB free. |
+| Exit Criteria | After implementation, both CPUs, layered Large, dual release and sync. |
+| Similar-Issue Sweep | All five proposal areas. |
 
-[Production evidence](../etc/evidence/t510-s16-production.md) covers source custody,
-consumer restoration, size, mirror differences and layered acceptance.
+## S16 Closure Record
+
+[Production](../etc/evidence/t510-s16-production.md) 278619899 synced.
+t510s16f Large 47/47, dual release, B+C1 13332 lines. No later code changes.
 
 ## S15 Closure Record
 
