@@ -1,4 +1,111 @@
-# T510 Simplify Compat and non-MVDM, second attempt
+# M0 T510 closure
+
+The owner accepted S19 and closed T510 successfully at a753e5f70.
+The [entry census](../etc/evidence/t510-s1.md) had 93799 B+C1 lines.
+The final 12993 lines are 80806 fewer (86.1%). The owner accepted
+the shortfall against the later 5000-line stretch goal.
+
+Reuse [t510s19b](../etc/evidence/t510-s19.md) for closure. No production,
+build, test or published inputs changed since the verified revision.
+Manifest SHA256 0a91a90e20bfcd8b83a1a7b8f7e675a45658706ce93f66f9dc8c475ec76824e9.
+Large passed 47/47 with 705 selected unit runs and verified dual publication.
+
+The production census excludes mvdm-guest (780545) and the original
+C-VID templates (127490) from the historical src total (1515125).
+This leaves 607090 lines. The host mirror accounts for 411357 (7173
+difference lines), production templates 127339 (281) and C1 436 (0).
+The mirror total of 7454 includes deletions, not additional source lines.
+
+## S19 Closure Record
+
+[S19 reverse audit](../etc/evidence/t510-s19.md) covers all 83 B C files.
+t510s19b Large 47/47, dual hashes verified. B 12557, C1 436, joint
+12993 (-9), src 1515125 (-11). C1 0/0, C2 2723/7173 unchanged.
+The 5000 stretch remains unmet by 7993 lines.
+
+## S18 Closure Record
+
+[S18](../etc/evidence/t510-s18.md) 363d6fc3e. t510s18b Large 47/47 and dual hashes passed. B 12603, C1 399, strict
+C1 0/0. B+C1 and src -23. Stretch gap 8002.
+
+## S17 Closure Record
+
+[S17](../etc/evidence/t510-s17.md) b060c1b00 synced. t510s17d Large 47/47.
+B+C1 13025, src -302 vs S16. Stretch target missed by 8025.
+
+## S16 Closure Record
+
+[Production](../etc/evidence/t510-s16-production.md) 278619899 synced.
+t510s16f Large 47/47, dual release, B+C1 13332 lines. No later code changes.
+
+## S15 Closure Record
+
+[Win16](../etc/evidence/t510-s15.md) ran WINMINE, SOL and WRITE,
+callbacks, external peers and DDE on isolated candidates. The final
+12001 lines include all binding costs. Production remains unchanged.
+
+## S14 Closure Record
+
+[S14](../etc/evidence/t510-s14.md) passed 27 DOS and 64 V86 cases per
+CPU. Isolated B+C1 11536 lines. Production is unchanged.
+
+## S13 Closure Record
+
+[DOS](../etc/evidence/t510-s13.md) both CPUs. Production
+t510s13b passed 47 gates after retry. Isolated B+C1 11264 lines.
+
+## S12 Closure Record
+
+[Production and research](../etc/evidence/t510-s12.md) closed separately.
+Large t510s12c passed 93 units and 46 gates. C1 169/733, C2 2723/7173.
+
+
+## S11 Closure Record
+
+[P4](../etc/evidence/t510-s11.md).
+
+## S10 Closure Record
+
+[Review](../etc/evidence/t510-s10.md).
+
+## S9 Closure Record
+
+[Evidence](../etc/evidence/t510-s9.md).
+
+## S8 Closure Record
+
+[Evidence](../etc/evidence/t510-s8.md).
+
+## S7 Closure Record
+
+[Evidence](../etc/evidence/t510-s7.md).
+
+## S6 Closure Record
+
+[Evidence](../etc/evidence/t510-s6.md).
+
+## S5 Closure Record
+
+[Evidence](../etc/evidence/t510-s5.md).
+
+## S4 Closure Record
+
+[Native EDIT](../etc/evidence/t510-s4.md).
+
+## S3 Closure Record
+
+[Sound Blaster convergence](../etc/evidence/t510-s3.md).
+
+## S2 Closure Record
+
+[Physical WORD and x87](../etc/evidence/t510-s2.md).
+
+## S1 Closure Record
+
+[Audit](../etc/evidence/t510-s1.md).
+
+## Historical plan
+
 
 ## Reopened target from S11
 

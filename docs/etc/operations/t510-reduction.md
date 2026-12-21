@@ -7,7 +7,7 @@ priority lists. Only [Current](../../states/CURRENT.md) admits work.
 | Stage | Scope | Decision and evidence |
 |---|---|---|
 | S1 | Architecture audit, closed | Fixed the baseline, reviewed T501 and tested native controls in isolation. |
-| S2 | [x87 status reads](../../proposals/proposal-compat-non-mvdm-reduction-002.md#s2-x87-status-reads) and [physical WORD read](../evidence/t510-s2.md#approved-physical-word-read) | Limit exceptions to PostCheckOUP, CheckOUPForIntel and one phy_r16 site. Give no reduction credit. Record the actual starting tree for S4 without resetting the S1 denominator. |
+| S2 | [x87 status reads](../../history/m0-t510-closure.md#s2-x87-status-reads) and [physical WORD read](../evidence/t510-s2.md#approved-physical-word-read) | Limit exceptions to PostCheckOUP, CheckOUPForIntel and one phy_r16 site. Give no reduction credit. Record the actual starting tree for S4 without resetting the S1 denominator. |
 | S3 | Build and test efficiency | Audit duplicate compilation and linking across all entry points. Preserve required variants. Measure actual work and unchanged reruns before changing build ownership. |
 | S4 | Native EDIT | Test real Win16 Local16 writes, undo, selection, notifications and reentry before replacing the seven C1 files. Keep a single editing owner. |
 | S5 | Native Dialog | Reuse native controls. Verify child creation, templates with and without fonts, initial focus, guest procedure order, mnemonics and modal cleanup. |
@@ -93,7 +93,7 @@ closure intact. Do not claim a release reduction for an isolated subset.
    only in an ignored build archive. Require layered Large and dual
    publication before calling the new tree a release. Record the
    [switch evidence](../evidence/t510-s16-production.md).
-6. For S17 only, follow the [project-wide consolidation rule](../../proposals/proposal-compat-non-mvdm-reduction-002.md#s17-cross-component-consolidation).
+6. For S17 only, follow the [project-wide consolidation rule](../../history/m0-t510-closure.md#s17-cross-component-consolidation).
    For S17 report the smallest candidate demonstrated to pass, with
    marginal costs and retained consumers. Count all physical production
    code and charge any new supporting implementation wherever located.
@@ -102,7 +102,7 @@ closure intact. Do not claim a release reduction for an isolated subset.
    combined limit of 5000 and disclose any shortfall. Require full
    layered Large, both releases, hashes and repository synchronization.
 
-Retain the [baseline and accounting](../../proposals/proposal-compat-non-mvdm-reduction-002.md).
+Retain the [baseline and accounting](../../history/m0-t510-closure.md).
 Charge replacement cost across layers and apply per-service limits. Report
 B and C1 physical files, lines and bytes, C1 and C2 mirror points and lines,
 guest closure and actual credited savings each round. Follow the current

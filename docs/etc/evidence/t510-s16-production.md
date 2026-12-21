@@ -1,7 +1,7 @@
 # T510 S16 production adoption
 
 S16 reopened at 5644654d3. The [isolated tests](t510-s16.md) predate
-production adoption. The [S17 proposal](../../proposals/proposal-compat-non-mvdm-reduction-002.md)
+production adoption. The [S17 proposal](../../history/m0-t510-closure.md)
 permits component growth within a non-growing project total in S17 only.
 S17 is on hold.
 

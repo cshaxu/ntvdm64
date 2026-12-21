@@ -2,96 +2,33 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T510 S19 is closed. T510 remains open.
-Latest completed work is [S19](../etc/evidence/t510-s19.md).
+**Active: M0 T511 S1** - WOW window refresh and resource costs. Await owner direction.
 
-## S19 Closure Record
+## Active Packet
 
-[S19 reverse audit](../etc/evidence/t510-s19.md) covers all 83 B C files.
-t510s19b Large 47/47, dual hashes verified. B 12557, C1 436, joint
-12993 (-9), src 1515125 (-11). C1 0/0, C2 2723/7173 unchanged.
-The 5000 stretch remains unmet by 7993 lines.
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T511 S1, Ordinary, main. |
+| Admission And Approval | Owner closed T510 and admitted the first queued proposal. Admission only. |
+| Original Owner Request | Admit WOW window repeated computation and resource overhead. |
+| Candidate Proposal | [WOW window refresh and publication efficiency](../proposals/proposal-wow-window-refresh-002.md). |
+| Objective | Record the owner's specific review scope and acceptance criteria before technical work. |
+| Non-goals | No audit, experiments, implementation or assumed performance thresholds at admission. |
+| Reference Baseline | a753e5f70, t510s19b. [T503 measurements](../etc/evidence/t503-window-refresh.md) are historical context only. |
+| Files And ABI Surface | Task records only. No ABI change. |
+| Applicable Rules | Proposal admission hold, documentation and execution rules. |
+| Verification | Documentation governance, links, queue order and git diff --check. |
+| Expected Markers | One active packet, preceding closure linked, remaining candidates in order. |
+| Asset Needs | None for admission. |
+| Reporting Requirements | Report admission and wait for direction. |
+| Stop Conditions | Pause until owner supplies specific review and repair instructions. |
+| Exit Criteria | Record directed scope and acceptance criteria before proceeding. |
+| Similar-Issue Sweep | No technical investigation during the admission hold. |
 
-## S18 Closure Record
+## T510 Closure Record
 
-[S18](../etc/evidence/t510-s18.md) 363d6fc3e. t510s18b Large 47/47 and dual hashes passed. B 12603, C1 399, strict
-C1 0/0. B+C1 and src -23. Stretch gap 8002. T510 remains open.
-
-## S17 Closure Record
-
-[S17](../etc/evidence/t510-s17.md) b060c1b00 synced. t510s17d Large 47/47.
-B+C1 13025, src -302 vs S16. Stretch target missed by 8025.
-
-## S16 Closure Record
-
-[Production](../etc/evidence/t510-s16-production.md) 278619899 synced.
-t510s16f Large 47/47, dual release, B+C1 13332 lines. No later code changes.
-
-## S15 Closure Record
-
-[Win16](../etc/evidence/t510-s15.md) ran WINMINE, SOL and WRITE,
-callbacks, external peers and DDE on isolated candidates. The final
-12001 lines include all binding costs. Production remains unchanged.
-
-## S14 Closure Record
-
-[S14](../etc/evidence/t510-s14.md) passed 27 DOS and 64 V86 cases per
-CPU. Isolated B+C1 11536 lines. Production is unchanged.
-
-## S13 Closure Record
-
-[DOS](../etc/evidence/t510-s13.md) both CPUs. Production
-t510s13b passed 47 gates after retry. Isolated B+C1 11264 lines.
-
-## S12 Closure Record
-
-[Production and research](../etc/evidence/t510-s12.md) closed separately.
-Large t510s12c passed 93 units and 46 gates. C1 169/733, C2 2723/7173.
-
-
-## S11 Closure Record
-
-[P4](../etc/evidence/t510-s11.md).
-
-## S10 Closure Record
-
-[Review](../etc/evidence/t510-s10.md).
-
-## S9 Closure Record
-
-[Evidence](../etc/evidence/t510-s9.md).
-
-## S8 Closure Record
-
-[Evidence](../etc/evidence/t510-s8.md).
-
-## S7 Closure Record
-
-[Evidence](../etc/evidence/t510-s7.md).
-
-## S6 Closure Record
-
-[Evidence](../etc/evidence/t510-s6.md).
-
-## S5 Closure Record
-
-[Evidence](../etc/evidence/t510-s5.md).
-
-## S4 Closure Record
-
-[Native EDIT](../etc/evidence/t510-s4.md).
-
-## S3 Closure Record
-
-[Sound Blaster convergence](../etc/evidence/t510-s3.md).
-
-## S2 Closure Record
-
-[Physical WORD and x87](../etc/evidence/t510-s2.md).
-
-## S1 Closure Record
-
-[Audit](../etc/evidence/t510-s1.md).
+[Owner accepted S1–S19](../history/m0-t510-closure.md). Final package
+t510s19b at a753e5f70. Production census 607090 lines, mirror diff 7454.
 
 ## T509 Closure Record
 
@@ -152,16 +89,11 @@ S7-S12 [reopening](../etc/evidence/t500-reopened.md) and [closure](../history/m0
 
 [Evidence](../etc/evidence/t500-s16.md).
 
-#t510s18b Large 47/47 and dual hashes passed. B 12603, C1 399, strict
-C1 0/0. B+C1 and src -23. Stretch gap 8002. T510 remains open.
-
-## S17 Closure Record
+### S17 Closure Record
 
 [Evidence](../etc/evidence/t500-s17.md).
 
-#[P1 reverse audit](../etc/evidence/t510-s19.md) covers 83 files. Prefer exact XP subsets. Count local unmatched lines against matched lines per file.
-
-## S18 Closure Record
+### S18 Closure Record
 
 [Prior baseline](../etc/evidence/t500-s17.md) and [closure](../history/m0-t500-s18-closure.md).
 
