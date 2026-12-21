@@ -91,10 +91,15 @@ DWORD mvdm_vm_rundown_close(mvdm_vm_rundown *owner,BOOL wait)
         if(!SleepConditionVariableSRW(&owner->changed,&owner->lock,INFINITE,0)){e=GetLastError();break;}
     ReleaseSRWLockExclusive(&owner->lock);return e;
 }
+static DWORD publish_locked(task *p)
+{
+    return p->retired?ERROR_OPERATION_ABORTED:p->complete?ERROR_INVALID_STATE:
+        p->data?ERROR_BUSY:mvdm_vm_wake_publish(p->vm,p->generation);
+}
 uint32_t mvdm_vm_continuation_complete(task *p,const mvdm_vm_completion *result)
 {
     LOCK();
-    DWORD rc=p->retired?ERROR_OPERATION_ABORTED:p->complete?ERROR_INVALID_STATE:p->data?ERROR_BUSY:mvdm_vm_wake_publish(p->vm,p->generation);
+    DWORD rc=publish_locked(p);
     if(!rc){p->result=*result;p->complete=TRUE;}
     UNLOCK();return rc;
 }
@@ -107,31 +112,14 @@ DWORD mvdm_vm_continuation_consume(uint64_t token,uint32_t vm,mvdm_vm_completion
     if(!rc){*out=p->result;detach(p);}
     UNLOCK();return rc;
 }
-DWORD ntvdm_vm_text_pack(const ntvdm_vm_text_publication *v,uint32_t prefix,void **data,uint32_t *bytes)
-{
-    if(!v || !v->text || !v->text_bytes || (v->video && !v->video_bytes))return ERROR_INVALID_DATA;
-    uint64_t size=(uint64_t)prefix+v->text_bytes;
-    if(v->video)size+=sizeof(ntvdm_vm_video_application)+(uint64_t)v->video->bytes;
-    if(size>UINT32_MAX)return ERROR_ARITHMETIC_OVERFLOW;
-    BYTE *buffer=HeapAlloc(GetProcessHeap(),0,(SIZE_T)size);
-    if(!buffer)return ERROR_NOT_ENOUGH_MEMORY;
-    *data=buffer;*bytes=(uint32_t)size;
-    buffer+=prefix;memcpy(buffer,v->text,v->text_bytes);
-    if(v->video){
-        ntvdm_vm_video_application trailer={NTVDM_VM_VIDEO_SIGNATURE,NTVDM_VM_VIDEO_VERSION,*v->video};
-        buffer+=v->text_bytes;memcpy(buffer,&trailer,sizeof(trailer));
-        memcpy(buffer+sizeof(trailer),v->video_bytes,v->video->bytes);
-    }
-    return 0;
-}
 DWORD mvdm_vm_continuation_post_io(task *p,const ntvdm_vm_text_publication *v,uint64_t *ticket,HANDLE *ready)
 {
     void *data;uint32_t bytes;
     *ticket=0;*ready=NULL;
-    DWORD rc=ntvdm_vm_text_pack(v,0,&data,&bytes);
+    DWORD rc=ntvdm_vm_text_pack(v,&data,&bytes);
     if(rc)return rc;
     LOCK();
-    rc=p->retired?ERROR_OPERATION_ABORTED:p->complete?ERROR_INVALID_STATE:p->data?ERROR_BUSY:mvdm_vm_wake_publish(p->vm,p->generation);
+    rc=publish_locked(p);
     if(!rc){
         ResetEvent(p->ready);p->data=data;p->bytes=bytes;p->ack=FALSE;
         *ticket=p->ticket=++serial;*ready=p->ready;

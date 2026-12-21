@@ -55,7 +55,19 @@ export function matchingBlocks(left, right) {
     return blocks;
 }
 
-export function editBlocks(left, right) {
+export function editBlocks(left, right, file = '') {
+    // A repeated run can attract the longest match before an earlier retained line.
+    if (file.startsWith('src/non-mvdm/')) {
+        const gaps = [];
+        let start = 0;
+        for (let i = 0; i <= right.length; ++i) {
+            const at = i === right.length ? left.length : left.indexOf(right[i], start);
+            if (at < 0) break;
+            if (start < at) gaps.push(['delete', start, at, i, i]);
+            if (i === right.length) return gaps;
+            start = at + 1;
+        }
+    }
     const edits = [];
     let a = 0, b = 0;
     for (const [nextA, nextB, size] of matchingBlocks(left, right)) {
@@ -67,7 +79,7 @@ export function editBlocks(left, right) {
     return edits;
 }
 
-// Keep the original edit boundaries for historical and subset accounting.
+// Charge local lines for C1 and both sides elsewhere.
 export function mirrorCost(file, edits) {
     const subset = file.startsWith('src/non-mvdm/');
     let points = 0, added = 0, removed = 0;

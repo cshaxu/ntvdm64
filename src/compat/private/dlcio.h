@@ -1,5 +1,5 @@
 #pragma once
-#include "dlcapi.h"
+#include "dlc_abi.h"
 #define LLC_DOS_DLC_FLOW_CONTROL 0x1f
 #define MAX_TRANSMIT_SEGMENTS 128
 typedef LLC_CCB NT_DLC_CCB;

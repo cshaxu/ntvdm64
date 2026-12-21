@@ -51,3 +51,48 @@
 #define LLC_CHAIN_XMIT_COMMANDS_ON_SAP  2
 #define LLC_FIRST_DATA_SEGMENT  0x01
 #define LLC_NEXT_DATA_SEGMENT   0x02
+enum _LLC_FRAME_TYPES {                     // Purpose:
+    LLC_DIRECT_TRANSMIT         = 0x0000,   // transmit
+    LLC_I_FRAME                 = 0x0004,   // receive & transmit
+    LLC_UI_FRAME                = 0x0006,   // receive & transmit
+    LLC_XID_COMMAND_POLL        = 0x0008,   // receive & transmit
+    LLC_XID_RESPONSE_FINAL      = 0x000C,   // receive & transmit
+    LLC_XID_RESPONSE_NOT_FINAL  = 0x000E,   // receive & transmit
+    LLC_TEST_COMMAND_POLL       = 0x0016,   // transmit
+};
+union _LLC_PARMS {
+    LLC_BUFFER_FREE_PARMS BufferFree;
+    LLC_BUFFER_GET_PARMS BufferGet;
+    LLC_DLC_CONNECT_PARMS DlcConnectStation;
+    LLC_DLC_MODIFY_PARMS DlcModify;
+    LLC_DLC_OPEN_SAP_PARMS DlcOpenSap;
+    LLC_DLC_OPEN_STATION_PARMS DlcOpenStation;
+    LLC_DLC_STATISTICS_PARMS DlcStatistics;
+    LLC_DIR_OPEN_ADAPTER_PARMS DirOpenAdapter;
+    LLC_DIR_READ_LOG_PARMS DirReadLog;
+    LLC_DIR_STATUS_PARMS DirStatus;
+    LLC_READ_PARMS Read;
+    LLC_RECEIVE_PARMS Receive;
+    LLC_TRANSMIT_PARMS Transmit;
+    LLC_TRANSMIT2_COMMAND Transmit2;
+};
+typedef enum _LLC_STATUS {
+    LLC_STATUS_SUCCESS                      = 0x00,
+    LLC_STATUS_INVALID_COMMAND              = 0x01,
+    LLC_STATUS_DUPLICATE_COMMAND            = 0x02,
+    LLC_STATUS_ADAPTER_OPEN                 = 0x03,
+    LLC_STATUS_PARAMETER_MISSING            = 0x05,
+    LLC_STATUS_INVALID_OPTION               = 0x06,
+    LLC_STATUS_COMMAND_CANCELLED_FAILURE    = 0x07,
+    LLC_STATUS_ADAPTER_NOT_INITIALIZED      = 0x09,   // not used in Windows/Nt
+    LLC_STATUS_NO_MEMORY                    = 0x12,
+    LLC_STATUS_BUFFER_SIZE_EXCEEDED         = 0x16,
+    LLC_STATUS_INVALID_BUFFER_LENGTH        = 0x18,
+    LLC_STATUS_INVALID_PARAMETER_TABLE      = 0x1B,
+    LLC_STATUS_INVALID_ADAPTER              = 0x1D,
+    LLC_STATUS_LOST_DATA_NO_BUFFERS         = 0x20,
+    LLC_STATUS_LOST_DATA_INADEQUATE_SPACE   = 0x21,
+    LLC_STATUS_TRANSMIT_ERROR               = 0x23,
+    LLC_STATUS_INVALID_STATION_ID           = 0x40,
+    LLC_STATUS_PENDING                      = 0xFF
+} LLC_STATUS;

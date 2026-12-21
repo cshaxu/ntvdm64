@@ -1,0 +1,4 @@
+#define FILE_DEVICE_DLC     FILE_DEVICE_TRANSPORT
+#define _DLC_CONTROL_CODE(request,method) \
+    CTL_CODE(FILE_DEVICE_DLC, request, method, FILE_ANY_ACCESS)
+#define IOCTL_DLC_TRANSMIT              _DLC_CONTROL_CODE(2, METHOD_OUT_DIRECT)

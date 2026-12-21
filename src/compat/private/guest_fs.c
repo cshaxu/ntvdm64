@@ -27,12 +27,11 @@ DWORD compat_guest_drives_open(PCWSTR path,compat_guest_drives **out)
 {
     if(!path||!out)return ERROR_INVALID_PARAMETER;
     *out=NULL;
-    if(GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES){
+    HANDLE h=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
+    if(h==INVALID_HANDLE_VALUE){
         DWORD err=GetLastError();
         return err==ERROR_FILE_NOT_FOUND?0:err;
     }
-    HANDLE h=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
-    if(h==INVALID_HANDLE_VALUE)return GetLastError();
     /* Profiles support ANSI and UTF-16LE. Other BOMs must not hide [Drives]. */
     BYTE bom[4];
     DWORD bytes;
@@ -392,9 +391,7 @@ static DWORD search_list(PCWSTR path,PCWSTR file,PCWSTR suffix,DWORD cap,PWSTR o
         }else if(FAILED(PathCchCombine(combined,MAX_PATH,full,name)))return 0;
         guest_path p;
         if(!path_for(combined,&p))return 0;
-        DWORD attr=GetFileAttributesW(p.physical);
-        if(attr!=INVALID_FILE_ATTRIBUTES)
-            return copy_name(p.dos,cap,out,part);
+        if(GetFileAttributesW(p.physical)!=INVALID_FILE_ATTRIBUTES)return copy_name(p.dos,cap,out,part);
         path+=n;if(*path)++path;
     }
     SetLastError(ERROR_FILE_NOT_FOUND);return 0;
@@ -643,9 +640,7 @@ DWORD guest_map_command(PCSTR cmd,PCSTR env,UINT encoding,PSTR out,size_t capaci
     PCSTR args=guest_executable(cmd,env,encoding,path);
     if(!args||!guest_host_ansi(path,image,sizeof(image)))
         return GetLastError();
-    if(FAILED(StringCchPrintfA(out,capacity,"\"%s\"%s",image,args))){
-        SetLastError(ERROR_FILENAME_EXCED_RANGE);
-        return ERROR_FILENAME_EXCED_RANGE;
-    }
-    return 0;
+    if(SUCCEEDED(StringCchPrintfA(out,capacity,"\"%s\"%s",image,args)))return 0;
+    SetLastError(ERROR_FILENAME_EXCED_RANGE);
+    return ERROR_FILENAME_EXCED_RANGE;
 }

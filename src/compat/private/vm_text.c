@@ -70,6 +70,23 @@ DWORD ntvdm_vm_text_candidate(Text *t,ntvdm_vm_text_publication *v)
     }
     return 0;
 }
+DWORD ntvdm_vm_text_pack(const ntvdm_vm_text_publication *v,void **data,uint32_t *bytes)
+{
+    if(!v || !v->text || !v->text_bytes || (v->video && !v->video_bytes))return ERROR_INVALID_DATA;
+    uint64_t size=v->text_bytes;
+    if(v->video)size+=sizeof(ntvdm_vm_video_application)+(uint64_t)v->video->bytes;
+    if(size>UINT32_MAX)return ERROR_ARITHMETIC_OVERFLOW;
+    BYTE *buffer=HeapAlloc(GetProcessHeap(),0,(SIZE_T)size);
+    if(!buffer)return ERROR_NOT_ENOUGH_MEMORY;
+    *data=buffer;*bytes=(uint32_t)size;
+    memcpy(buffer,v->text,v->text_bytes);
+    if(v->video){
+        ntvdm_vm_video_application trailer={NTVDM_VM_VIDEO_SIGNATURE,NTVDM_VM_VIDEO_VERSION,*v->video};
+        buffer+=v->text_bytes;memcpy(buffer,&trailer,sizeof(trailer));
+        memcpy(buffer+sizeof(trailer),v->video_bytes,v->video->bytes);
+    }
+    return 0;
+}
 DWORD ntvdm_vm_text_finish(Text *t,DWORD error)
 {
     if(!t->pending || (!error && !ntvdm_vm_text_ready(t)))return ERROR_INVALID_STATE;

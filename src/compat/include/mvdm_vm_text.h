@@ -11,7 +11,7 @@ typedef struct {
     const console_video_description *video;
     const void *video_bytes;
 } ntvdm_vm_text_publication;
-DWORD ntvdm_vm_text_pack(const ntvdm_vm_text_publication *,uint32_t,void **,uint32_t *);
+DWORD ntvdm_vm_text_pack(const ntvdm_vm_text_publication *,void **,uint32_t *);
 typedef struct {uint32_t columns,rows,x,y,shape,mode,page,codepage,font_height;} ntvdm_vm_text_header;
 DWORD ntvdm_vm_text_create(const void *,uint32_t,ntvdm_vm_text **);
 void ntvdm_vm_text_disconnect(ntvdm_vm_text *);

@@ -200,10 +200,20 @@ static int observe(ULONG full,BOOL adopt,const mvdm_softpc_wow_window_words_view
     DWORD tid=GetWindowThreadProcessId(h,&pid);
     if(!tid || !pid || !LOWORD(full))return 0;
     mvdm_softpc_wow_window_words_view native={0};
-    native.style=GetWindowLongW(h,GWL_STYLE);
-    native.exstyle=GetWindowLongW(h,GWL_EXSTYLE);
-    native.module=GetWindowLongW(h,GWL_HINSTANCE);
+    if(!words){
+        native.style=GetWindowLongW(h,GWL_STYLE);
+        native.exstyle=GetWindowLongW(h,GWL_EXSTYLE);
+        native.module=GetWindowLongW(h,GWL_HINSTANCE);
+    }
+    BOOL sweep=!adopt && h==GetDesktopWindow();
     if(!enter_windows())return 0;
+    if(sweep){
+        window_record *next;
+        for(window_record *w=domain.windows;w;w=next){
+            next=w->next;
+            if(!w->retired && !w->managed && !IsWindow((HWND)w->window))withdraw(w,NULL);
+        }
+    }
     window_record *w=current(LOWORD(full));
     if(w && w->managed)return finish(!adopt && w->window==full,saved);
     if(!w || w->window!=full || w->pid!=pid || w->tid!=tid){
@@ -224,15 +234,6 @@ int mvdm_softpc_wow_page_domain_publish_handle(ULONG full,const mvdm_softpc_wow_
 {return observe(full,TRUE,words);}
 int mvdm_softpc_wow_page_domain_refresh_window(ULONG full)
 {
-    if((HWND)full==GetDesktopWindow() && enter_windows()){
-        DWORD saved=GetLastError();
-        window_record *next;
-        for(window_record *w=domain.windows;w;w=next){
-            next=w->next;
-            if(!w->retired && !w->managed && !IsWindow((HWND)w->window))withdraw(w,NULL);
-        }
-        finish(1,saved);
-    }
     return observe(full,FALSE,NULL);
 }
 int mvdm_softpc_wow_page_domain_client_desktop_ready(void)
@@ -265,15 +266,23 @@ ULONG mvdm_softpc_wow_page_domain_window_handle(USHORT index)
     window_record *w=current(index);
     return finish(w?w->window:0,saved);
 }
-ULONG mvdm_softpc_wow_page_domain_borrow_window(ULONG full)
+static ULONG borrow_window(ULONG full,ULONG *saved_pair)
 {
     DWORD saved=GetLastError();
     if(!enter_windows())return 0;
     window_record *w=current(LOWORD(full));
     if(!w || w->window!=full)return finish(0,ERROR_INVALID_WINDOW_HANDLE);
     ++w->borrows;
+    if(saved_pair){
+        memcpy(saved_pair,domain.callback,sizeof domain.callback);
+        domain.callback[0]=full;domain.callback[1]=w->token;
+    }
     return finish(w->token,saved);
 }
+ULONG mvdm_softpc_wow_page_domain_borrow_window(ULONG full)
+{return borrow_window(full,NULL);}
+int mvdm_softpc_wow_page_domain_callback_window(ULONG full,ULONG *saved_pair)
+{return saved_pair && borrow_window(full,saved_pair);}
 static int drop(ULONG token,BOOL retained)
 {
     DWORD saved=GetLastError();
@@ -336,17 +345,6 @@ static BOOL valid_pair(const ULONG *pair)
     if(!pair || (!pair[0] && !pair[1]))return TRUE;
     window_record *w=lookup(pair[1]);
     return w && w->borrows && w->window==pair[0];
-}
-int mvdm_softpc_wow_page_domain_callback_window(ULONG full,ULONG *saved_pair)
-{
-    DWORD saved=GetLastError();
-    if(!saved_pair || !enter_windows())return 0;
-    window_record *w=current(LOWORD(full));
-    if(!w || w->window!=full)return finish(0,ERROR_INVALID_WINDOW_HANDLE);
-    ++w->borrows;
-    memcpy(saved_pair,domain.callback,sizeof domain.callback);
-    domain.callback[0]=full;domain.callback[1]=w->token;
-    return finish(1,saved);
 }
 int mvdm_softpc_wow_page_domain_restore_callback(const ULONG *pair)
 {

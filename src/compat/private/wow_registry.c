@@ -24,7 +24,8 @@ typedef struct View {
     BOOL deleted;
 } View;
 static View *openKeys;
-static ULONG_PTR serial;
+/* Share a DWORD identity with WSHELL. Never recycle on WOW DLL reload. */
+static DWORD serial=0xffff;
 static SRWLOCK lock = SRWLOCK_INIT;
 typedef struct {char *contents; DWORD size,base_size; View *keys;} shadow_image;
 static shadow_image image;
@@ -487,29 +488,27 @@ LSTATUS WINAPI RegQueryInfoKey(HKEY h,PSTR cls,DWORD *len,DWORD *reserved,DWORD 
 static NTSTATUS section_from_nt_name(const UNICODE_STRING *name,char *section,DWORD cap)
 {
     static const WCHAR prefix[]=L"\\REGISTRY\\MACHINE\\";
-    static const char root[]="HKEY_LOCAL_MACHINE\\";
     int n=name->Length/2-(int)ARRAYSIZE(prefix)+1;
     if(!name->Buffer || (name->Length&1) || name->Length>name->MaximumLength || n<=0 ||
-        _wcsnicmp(name->Buffer,prefix,ARRAYSIZE(prefix)-1) || cap<=sizeof(root))
+        _wcsnicmp(name->Buffer,prefix,ARRAYSIZE(prefix)-1) || cap<=1)
         return STATUS_OBJECT_NAME_NOT_FOUND;
     PCWSTR path=name->Buffer+ARRAYSIZE(prefix)-1;
     if(wmemchr(path,0,n))return STATUS_INVALID_PARAMETER;
-    int len=WideCharToMultiByte(CP_ACP,0,path,n,section+sizeof(root)-1,cap-sizeof(root),NULL,NULL);
+    int len=WideCharToMultiByte(CP_ACP,0,path,n,section,cap-1,NULL,NULL);
     if(!len)return STATUS_BUFFER_TOO_SMALL;
-    memcpy(section,root,sizeof(root)-1);
-    section[sizeof(root)-1+len]=0;
+    section[len]=0;
     return STATUS_SUCCESS;
 }
 
 NTSTATUS NTAPI ntvdm_shadow_nt_open_key(HANDLE *out,ACCESS_MASK access,POBJECT_ATTRIBUTES a)
 {
-    char section[MAX_PATH];
+    char subkey[MAX_PATH - (sizeof("HKEY_LOCAL_MACHINE\\") - 1)];
     if(!out||!a||a->RootDirectory||!a->ObjectName)return STATUS_INVALID_PARAMETER;
     *out=NULL;
-    NTSTATUS rc=section_from_nt_name(a->ObjectName,section,sizeof(section));
+    NTSTATUS rc=section_from_nt_name(a->ObjectName,subkey,sizeof(subkey));
     if(!NT_SUCCESS(rc))return rc;
     HKEY k;
-    LONG status=RegOpenKeyEx(HKEY_LOCAL_MACHINE,section+sizeof("HKEY_LOCAL_MACHINE\\")-1,0,access,&k);
+    LONG status=RegOpenKeyEx(HKEY_LOCAL_MACHINE,subkey,0,access,&k);
     if(!status)*out=k;
     return status==ERROR_SUCCESS?STATUS_SUCCESS:status==ERROR_ACCESS_DENIED?STATUS_ACCESS_DENIED:
         status==ERROR_NOT_ENOUGH_MEMORY?STATUS_NO_MEMORY:STATUS_OBJECT_NAME_NOT_FOUND;
@@ -579,10 +578,11 @@ LSTATUS WINAPI RegOpenKeyEx(HKEY root,PCSTR path,DWORD options,REGSAM access,HKE
     AcquireSRWLockExclusive(&lock);
     LONG rc=resolve(&root,path,&v->path);
     if(!rc)rc=load(v,root,v->path);
+    if(!rc && serial>=0x7fffffffu)rc=ERROR_NOT_ENOUGH_MEMORY;
     if(rc)discard(v);
     else {
         v->root=root;v->next=openKeys;openKeys=v;
-        *result=v->handle=(HKEY)++serial;
+        *result=v->handle=(HKEY)(ULONG_PTR)++serial;
     }
     ReleaseSRWLockExclusive(&lock);
     return rc;

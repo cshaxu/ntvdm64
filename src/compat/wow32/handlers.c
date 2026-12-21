@@ -250,17 +250,16 @@ static __declspec(thread) wow_native_edit *current_edit;
 static int CALLBACK edit_word(LPSTR text,int start,int count,int action)
 {
     if(!current_edit||!current_edit->word||count<0||count>=MAXWORD)return 0;
-    LPSTR copy=NULL;
-    int result=0;
+    /* W32EditNextWord takes a terminated string, not a counted span. */
+    LPSTR copy=HeapAlloc(GetProcessHeap(),0,count+1);
+    if(!copy)return 0;
+    int result;
     __try{
-        /* W32EditNextWord takes a terminated string, not a counted span. */
-        copy=HeapAlloc(GetProcessHeap(),0,count+1);
-        if(!copy)__leave;
         memcpy(copy,text,count);
         copy[count]=0;
         result=active()->callbacks.pfnWowEditNextWord(copy,start,count,action,current_edit->word);
     }__finally{
-        if(copy)HeapFree(GetProcessHeap(),0,copy);
+        HeapFree(GetProcessHeap(),0,copy);
     }
     return result;
 }
@@ -320,21 +319,14 @@ BOOL wow_edit_storage_adopt(wow_edit_storage *store, HANDLE text)
     return TRUE;
 }
 
-char *wow_edit_storage_read(wow_edit_storage *store)
+static BOOL wow_edit_storage_read(wow_edit_storage *store, char *copy, UINT length)
 {
-    UINT length = store->length;
-    char *copy;
-    if (!store->text || length > store->capacity)
-        return NULL;
-    copy = HeapAlloc(GetProcessHeap(), 0, length + 1);
-    if (!copy)
-        return NULL;
+    if (!store->text || length != store->length || length > store->capacity)
+        return FALSE;
     if (length) {
         const char *bytes = active()->callbacks.pfnLocalLock(store->text, store->instance);
-        if (!bytes) {
-            HeapFree(GetProcessHeap(), 0, copy);
-            return NULL;
-        }
+        if (!bytes)
+            return FALSE;
         memcpy(copy, bytes, length);
         active()->callbacks.pfnLocalUnlock(store->text, store->instance);
         if (store->seed) {
@@ -343,7 +335,7 @@ char *wow_edit_storage_read(wow_edit_storage *store)
         }
     }
     copy[length] = 0;
-    return copy;
+    return TRUE;
 }
 
 BOOL wow_edit_storage_write(wow_edit_storage *store, const char *bytes, UINT length)
@@ -449,11 +441,11 @@ BOOL WINAPI wow_edit_reconcile(HWND window, WNDPROC native_a, LPCSTR guest,
 }
 
 #undef edit
-static char *native_bytes(wow_native_edit *edit, UINT *length)
+static char *native_bytes(wow_native_edit *edit, UINT *length, UINT extra)
 {
     UINT size = (UINT)CallWindowProcA(edit->ansi, edit->window, WM_GETTEXTLENGTH, 0, 0) + 1;
-    char *text = HeapAlloc(GetProcessHeap(), 0, size);
-    if (text) *length = (UINT)CallWindowProcA(edit->ansi, edit->window, WM_GETTEXT, size, (LPARAM)text);
+    char *text = HeapAlloc(GetProcessHeap(), 0, (SIZE_T)size + extra);
+    if (text) *length = (UINT)CallWindowProcA(edit->ansi, edit->window, WM_GETTEXT, size, (LPARAM)(text + extra));
     return text;
 }
 
@@ -462,7 +454,7 @@ static BOOL import_text(wow_native_edit *, BOOL);
 static BOOL publish_edit(wow_native_edit *edit)
 {
     UINT length;
-    char *bytes = native_bytes(edit, &length);
+    char *bytes = native_bytes(edit, &length, 0);
     BOOL ok = bytes && wow_edit_storage_write(&edit->store, bytes, length);
     if (bytes) HeapFree(GetProcessHeap(), 0, bytes);
     ++edit->published;
@@ -494,24 +486,23 @@ BOOL wow_edit_notify(WPARAM wp, LPARAM lp)
 
 static BOOL import_text(wow_native_edit *edit, BOOL adopted)
 {
-    UINT length;
-    char *guest = wow_edit_storage_read(&edit->store);
-    char *text;
+    UINT bytes = edit->store.length, length = 0;
     BOOL ok = FALSE;
-    if (!guest) return FALSE;
     edit->importing = TRUE;
+    char *guest = NULL;
     __try {
-        if (adopted) {
+        /* One snapshot for both strings. Never lock Local16 across USER calls. */
+        guest = adopted ? HeapAlloc(GetProcessHeap(), 0, bytes + 1)
+                        : native_bytes(edit, &length, bytes + 1);
+        if (!guest || !wow_edit_storage_read(&edit->store, guest, bytes)) __leave;
+        if (adopted)
             ok = (BOOL)CallWindowProcA(edit->ansi, edit->window, WM_SETTEXT, 0, (LPARAM)guest);
-        } else if ((text = native_bytes(edit, &length)) != NULL) {
-            ok = length == edit->store.length && !memcmp(text, guest, length);
-            HeapFree(GetProcessHeap(), 0, text);
-            if (!ok) ok = wow_edit_reconcile(edit->window, edit->ansi,
-                guest, edit->store.length, edit->multiline);
-        }
+        else
+            ok = (length == bytes && !memcmp(guest + bytes + 1, guest, bytes)) ||
+                 wow_edit_reconcile(edit->window, edit->ansi, guest, bytes, edit->multiline);
     } __finally {
         edit->importing = FALSE;
-        HeapFree(GetProcessHeap(), 0, guest);
+        if (guest) HeapFree(GetProcessHeap(), 0, guest);
     }
     return ok && edit->store.text;
 }
@@ -593,9 +584,10 @@ BOOL WINAPI wow_bind_edit(HWND w,HINSTANCE module)
     if(!e)return FALSE;
     e->window=w;e->ansi=wc.lpfnWndProc;
     e->legacy=active()->callbacks.pfnGetExpWinVer(module?module:GetModuleHandleW(NULL))<0x0400;
-    e->multiline=(GetWindowLongW(w,GWL_STYLE)&ES_MULTILINE)!=0;
+    LONG style=GetWindowLongW(w,GWL_STYLE);
+    e->multiline=(style&ES_MULTILINE)!=0;
     if(!wow_edit_storage_init(&e->store,(HANDLE)GetWindowLongW(w,GWL_HINSTANCE)))goto failed;
-    e->store.password=(GetWindowLongW(w,GWL_STYLE)&ES_PASSWORD)!=0;
+    e->store.password=(style&ES_PASSWORD)!=0;
     if(!publish_edit(e)||!SetWindowSubclass(w,edit_dispatch,1,(DWORD_PTR)e))goto failed;
     return TRUE;
 failed:

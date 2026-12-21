@@ -72,10 +72,10 @@ static int lifetime(BOOL baseline)
     slow_key=NULL;
     if (!baseline) {
         BOOL caught=FALSE;
-        DWORD saved=wow_registry_next_token;
-        before=closed_calls; wow_registry_next_token=0x80000000u;
+        unsigned saved=opens;
+        before=closed_calls; opens=0x7fffefffu;
         CHECK(wow_registry_open_key(HKEY_CLASSES_ROOT,"reserved",&a)==ERROR_NOT_ENOUGH_MEMORY);
-        CHECK(!a && closed_calls==before+1); wow_registry_next_token=saved;
+        CHECK(!a && closed_calls==before+1); opens=saved;
         CHECK(!wow_registry_open_key(HKEY_CLASSES_ROOT,"fault",&a));
         fault_key=(HKEY)(ULONG_PTR)(0x1000+opens);
         __try { (void)query(a); }

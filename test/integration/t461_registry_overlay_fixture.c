@@ -139,7 +139,7 @@ static int native_boundaries(void)
     union { ULONG align; BYTE bytes[128]; } result;
     View key={0}; Value value={0};
     ULONG required; unsigned i,j; NTSTATUS status;
-    WCHAR path[64]; UNICODE_STRING name; char section[33];
+    WCHAR path[64]; UNICODE_STRING name; char section[14];
     value.name="AB";key.values=&value; key.handle=(HKEY)&key; key.next=openKeys; openKeys=&key;
     for(i=0;i<ARRAYSIZE(cases);++i) {
         const struct value_case *c=&cases[i];
@@ -177,15 +177,15 @@ static int native_boundaries(void)
     name.Buffer=path;name.MaximumLength=sizeof(path);
     name.Length=(USHORT)((ARRAYSIZE(prefix)-1+12)*sizeof(WCHAR));
     memset(section,0xcc,sizeof(section));
-    if(section_from_nt_name(&name,section,32) || section[31] || (BYTE)section[32]!=0xcc)return 107;
+    if(section_from_nt_name(&name,section,13) || section[12] || (BYTE)section[13]!=0xcc)return 107;
     name.Length+=sizeof(WCHAR);memset(section,0xcc,sizeof(section));
-    if(NT_SUCCESS(section_from_nt_name(&name,section,32)) || (BYTE)section[32]!=0xcc)return 108;
+    if(NT_SUCCESS(section_from_nt_name(&name,section,13)) || (BYTE)section[13]!=0xcc)return 108;
     --name.Length;
-    if(NT_SUCCESS(section_from_nt_name(&name,section,32)))return 109;
+    if(NT_SUCCESS(section_from_nt_name(&name,section,13)))return 109;
     name.Length=(USHORT)((ARRAYSIZE(prefix)-1+1)*sizeof(WCHAR));
     memset(section,0xcc,sizeof(section));
-    if(NT_SUCCESS(section_from_nt_name(&name,section,20)))return 113;
-    for(i=20;i<sizeof(section);++i)if((BYTE)section[i]!=0xcc)return 114;
+    if(NT_SUCCESS(section_from_nt_name(&name,section,1)))return 113;
+    for(i=1;i<sizeof(section);++i)if((BYTE)section[i]!=0xcc)return 114;
     puts("PASS native registry ANSI/Unicode, counted-name and path boundaries");
     return 0;
 }

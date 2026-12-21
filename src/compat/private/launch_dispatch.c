@@ -5,8 +5,6 @@
 #include <vdmapi.h>
 #include "compat/include/base_client.h"
 #include "compat/include/base_transport.h"
-#include <stdio.h>
-#include <wchar.h>
 
 static struct {
     const ntvdm_base_transport *ops;

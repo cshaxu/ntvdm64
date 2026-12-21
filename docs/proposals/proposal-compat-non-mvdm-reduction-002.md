@@ -102,6 +102,81 @@ per-VM directories, RAP conversion and guest memory semantics unless an
 equivalent provider is demonstrated. Apply the existing S17 layered Large,
 dual publication, hash and repository checks to the final candidate.
 
+## S18 compatibility state and code quality
+
+Schedule S18 after S17 closes, including its XP subset review. Admit it
+separately in [Current](../states/CURRENT.md). Use the final S17 production
+commit and package for all comparisons. The [S17 delivery](../etc/evidence/t510-s17.md)
+at b060c1b00 measured 13025 B+C1 lines after P9. Verify strict ordered
+C1 subsets independently of edit alignment and retire both forwarding headers.
+Keep the 5000-line stretch goal and report the remaining gap.
+
+### Work sequence
+
+1. **P1 ownership and baseline.** Trace each path from its production
+   callers to the owner of each state change, lifetime and failure result.
+   Include ordinal, assembly, generated, callback and forced-header users.
+   Reuse S17 findings and measurements where the inputs still match.
+2. **P2 shadow registry.** Test whether the shadow provider can issue the
+   WSHELL DWORD handle directly and share key data across open views.
+   Retire the second token table or repeated value copies only where
+   close during use, stale handles, DLL unload and failure rollback remain
+   correct. Keep host reads restricted and all writes in the shadow store.
+   Preserve V1 data, quoted values, deletion markers, enumeration, concurrent
+   commits and reopen. Count migration and translation costs in any native
+   storage experiment.
+3. **P3 WOW window records.** Compare page-domain records with temporary
+   USER views. Read native HWND state directly where possible. Unify lookup
+   and release only for matching lifetimes. Verify nested callbacks, window
+   destruction, handle reuse, guest storage and saved procedure identity.
+4. **P4 native EDIT.** Try updating only the changed text range for guest
+   writes. Keep native editing and undo ownership. Verify movable Win16
+   storage, selection, scrolling, modified state, undo and redo, parent
+   reads during EN_UPDATE, reentry, destruction and allocation failure.
+5. **P5 VM execution and frames.** Share completion and I/O publication
+   checks. Examine reuse of text buffers and frame staging across calls.
+   Preserve per-VM identity, request lifetime, interrupt acknowledgement,
+   rollback, final frame receipt and cancellation on teardown. Check both
+   DOS windows for independent directories, input and saved editor content.
+6. **P6 interfaces and shared code.** Audit all B+C1 headers and callbacks
+   against actual consumers. Prefer SDK declarations and direct native
+   calls. Remove unused declarations, test-only production entries and
+   redundant forwarding. Check remaining duplication with service dispatch,
+   mapped paths, network conversions and presentation. Preserve required
+   layer boundaries, VM path rules, wire layouts and XP ABI. Recheck P9
+   dispositions before changing any retained subset.
+7. **P7 reconciliation and delivery.** Implement verified reductions and
+   document each rejected simplification with its caller, incompatible
+   behavior or measured cost. Register missing focused cases in existing
+   suites. Run the applicable [layered Large delivery](../rules/EXECUTION.md#mandatory-host-delivery-entry)
+   for both CPUs, verify both publications and hashes, then verify the
+   scoped commit and remote sync.
+
+### Seven quality checks
+
+Use the [seven component criteria](../history/m0-t505-closure.md#seven-criteria-for-each-component)
+for each affected owner. Keep the [current coding review](../rules/CODING.md#six-areas-of-code-review)
+in the same evidence record, with defensive checks and size reported
+separately. Record findings, changes, recheck results and remaining risks.
+
+| Area | Required evidence |
+| --- | --- |
+| Performance | Verify output first. Compare affected workloads with matched inputs, CPU time, elapsed time, memory and variation. |
+| Cyclomatic complexity | Compare peaks, totals, nesting and repeated decisions including new helpers. |
+| Components and files | Check ownership, cohesion, names, fragmentation, build lists and retired references. |
+| Code simplicity | Remove duplicate state and guards. Verify failure recovery and cleanup. Report source, image and section deltas separately. |
+| Dependencies | Trace actual calls, includes, providers and runtime bindings. Check changed edges, depth and dependency direction. |
+| Source and test correspondence | Map retained contracts to registered tests with independent expectations, including error and lifetime cases. |
+| Execution efficiency | Separate build and test timings from runtime results. Check unnecessary rebuilds, repeated setup, waits, isolation and cleanup. |
+
+Report each batch by component, B+C1, project total and mirror points
+and lines against S17 and S12. Keep C2, guest and wire unchanged. No
+increase in combined B+C1 lines or scored strict C1 differences. Both
+total src and B must decrease. C1 alone may grow. Do not extend the
+S17-only relocation allowance.
+Count generated and supporting code once. Give no credit for moves,
+compressed formatting, hidden implementations or reduced test coverage.
+
 ## Original baseline and target
 
 [T501](../history/m0-t501-closure.md) reduced the physical total from
@@ -153,6 +228,8 @@ The [S1 audit](../etc/evidence/t510-s1.md) is closed. The x87 exception
 occupies S2. The [remaining sequence](../etc/operations/t510-reduction.md)
 starts with build and test efficiency at S3, then native EDIT at S4. Preserve the S1 baseline and record each
 admission in [Current](../states/CURRENT.md).
+After S16 production adoption, complete [S17](#s17-cross-component-consolidation)
+before [S18](#s18-compatibility-state-and-code-quality).
 
 ## S1 architecture audit
 

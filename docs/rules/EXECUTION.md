@@ -324,7 +324,10 @@ Owner update 2026-12-18. This scope rule takes precedence over general
 two-sided accounting below. Keep the fixed alignment, raw byte identities,
 proved exclusions and full lexical totals for audit. Score `src/mvdm-host`
 as before. For `src/non-mvdm`, the retained source is an ordered subset of
-the pinned XP source. Count only local lines in each surviving edit block,
+the pinned XP source. First prove any complete ordered subsequence with
+exact line bytes and distinct increasing XP positions. Keep the historical
+raw alignment. Use it for scoring when the subsequence check fails.
+Count only local lines in each surviving edit block,
 even in retained branches. Count an insertion or replacement once, using
 its full added width. An XP-only deletion costs zero points and zero lines.
 Never offset additions against deletions in the same or another block.

@@ -1,13 +1,10 @@
 # Non-MVDM source subset
 
-The production tree retains the resource definitions common.ver and
-ntverp.h under public/sdk/inc and the PIF layout under
-public/internal/shell/inc. Resource compilation and installation tools
-consume these definitions. They do not supply a second USER or GDI runtime.
-
-The two base/win32/inc headers forward existing include spellings to the
-private declarations selected by the compiler. Count them as project glue
-when comparing with the original source subset.
+The production tree retains XP resource definitions common.ver and ntverp.h,
+the PIF layout and the DLC and RAP declarations needed by the redirector.
+All files are ordered subsets. The redirector composes the XP declarations
+with the private layout adapter. Base clients use the private declarations
+directly.
 
 See the [compatibility bindings](../compat/README.md) for runtime ownership.
 The previous source archive under build is temporary and must never be

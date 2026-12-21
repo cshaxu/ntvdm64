@@ -68,7 +68,7 @@ int main(int argc,char **argv)
         if(ntvdm_shadow_reg_open_key_ex(HKEY_CLASSES_ROOT,"Absent",0,KEY_QUERY_VALUE,&missing)
                 !=ERROR_FILE_NOT_FOUND || missing!=NULL)return 18;
     }
-    if(!single_value(2))return 19;
+    if(!single_value(2) || !*lookup(token) || wow_registry_close_key(native_key)!=ERROR_INVALID_HANDLE)return 19;
     start_event=CreateEventW(NULL,TRUE,FALSE,NULL); if(!start_event)return 9;
     for(i=0;i<4;++i) { threads[i]=CreateThread(NULL,0,reader,(void *)(ULONG_PTR)(i%2),0,NULL); if(!threads[i])return 10; }
     threads[4]=CreateThread(NULL,0,writer,NULL,0,NULL); if(!threads[4])return 10;

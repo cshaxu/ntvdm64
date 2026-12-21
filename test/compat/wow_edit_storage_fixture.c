@@ -71,10 +71,10 @@ static struct State *active(void){return &state;}
 
 static void expect_bytes(wow_edit_storage *store, const char *bytes, UINT length)
 {
-    char *copy = wow_edit_storage_read(store);
+    char copy[259];
+    CHECK(length < sizeof copy && wow_edit_storage_read(store, copy, length) &&
+          !memcmp(copy, bytes, length) && !copy[length]);
     CHECK(!locks && store->length == length);
-    CHECK(copy && !memcmp(copy, bytes, length) && !copy[length]);
-    if (copy) HeapFree(GetProcessHeap(), 0, copy);
 }
 
 int __cdecl main(void)

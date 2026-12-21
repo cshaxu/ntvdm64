@@ -7,8 +7,8 @@
 #include <nt.h>
 #include <ntlpcapi.h>
 #include <ntcsrmsg.h>
-#include "non-mvdm/base/win32/inc/basemsg.h"
-#include "non-mvdm/base/win32/inc/basevdm.h"
+#include <basemsg.h>
+#include <basevdm.h>
 #include <vdmapi.h>
 #include "compat/include/base_client.h"
 #include "compat/include/base_transport.h"

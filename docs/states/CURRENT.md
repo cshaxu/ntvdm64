@@ -2,30 +2,35 @@
 
 ## Current Work
 
-**Active: M0 T510 S17** - Cross-component consolidation.
+**Active: M0 T510 S18** - Compatibility state and code quality.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S17 P9, Ordinary, main. |
-| Admission And Approval | Owner approved XP subset recovery with no project or B+C1 growth. |
-| Original Owner Request | Cross-component consolidation and further reduction. |
-| Candidate Proposal | [S17](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
-| Objective | Reduce total code. B+C1 stretch 5000. |
-| Non-goals | No C2, guest or wire changes. No relocation credit. |
-| Reference Baseline | P9 9777a8d0f, entry 278619899. |
-| Files And ABI Surface | A-F. Preserve ABI and dependency direction. |
-| Applicable Rules | Count all costs once. No credit for moves. |
-| Verification | [Plan](../etc/evidence/t510-s17.md). P9 scoped XP audit and Large. |
+| Identifier Mode | M0 T510 S18 P1-P7, Ordinary, main. |
+| Admission And Approval | Owner approved implementation and delivery. |
+| Original Owner Request | Eliminate duplicate compatibility state and correct C1 scoring. |
+| Candidate Proposal | [S18](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
+| Objective | Reduce B+C1 toward 5000 without relocation. |
+| Non-goals | No C2, guest or wire changes. |
+| Reference Baseline | b060c1b00, t510s17d. |
+| Files And ABI Surface | B, C1, consumers and mirror audit. |
+| Applicable Rules | Preserve ABI, layer direction and tests. |
+| Verification | [S18 evidence](../etc/evidence/t510-s18.md). |
 | Expected Markers | Same behavior and failures. |
 | Asset Needs | Existing packages and fixtures. |
-| Reporting Requirements | Per component, project, B+C1 and mirrors. |
+| Reporting Requirements | Component and total cost, quality, mirrors. |
 | Stop Conditions | No project growth. Keep 275 GiB free. |
-| Exit Criteria | After implementation, both CPUs, layered Large, dual release and sync. |
-| Similar-Issue Sweep | All five proposal areas. |
+| Exit Criteria | Both CPUs, Large, dual release and sync. |
+| Similar-Issue Sweep | P1-P7 and strict C1 subsets. |
 
-P2-P8 t510s17c, P9 t510s17d from-B. Large 47/47 and dual hashes passed.
+t510s18b Large 47/47 and dual hashes passed. B 12603, C1 399, strict
+C1 0/0. B+C1 and src -23. Stretch gap 8002. T510 remains open.
+
+## S17 Closure Record
+
+[S17](../etc/evidence/t510-s17.md) b060c1b00 synced. t510s17d Large 47/47.
 B+C1 13025, src -302 vs S16. Stretch target missed by 8025.
 
 ## S16 Closure Record
@@ -158,7 +163,10 @@ S7-S12 [reopening](../etc/evidence/t500-reopened.md) and [closure](../history/m0
 
 [Evidence](../etc/evidence/t500-s16.md).
 
-### S17 Closure Record
+#t510s18b Large 47/47 and dual hashes passed. B 12603, C1 399, strict
+C1 0/0. B+C1 and src -23. Stretch gap 8002. T510 remains open.
+
+## S17 Closure Record
 
 [Evidence](../etc/evidence/t500-s17.md).
 

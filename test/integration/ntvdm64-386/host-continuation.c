@@ -54,7 +54,7 @@ static DWORD copy_application(ntvdm_vm_text *text, void **bytes, uint32_t *size)
     DWORD error = ntvdm_vm_text_candidate(text, &view);
     *bytes = NULL;
     *size = 0;
-    return error ? error : ntvdm_vm_text_pack(&view, 0, bytes, size);
+    return error ? error : ntvdm_vm_text_pack(&view, bytes, size);
 }
 
 static diagnostic_request *waiting;

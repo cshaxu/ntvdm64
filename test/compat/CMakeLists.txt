@@ -3,9 +3,6 @@ set(bindings "${CMAKE_SOURCE_DIR}/src/compat/private")
 ntvdm_source_projection(video-provider.c "${bindings}/vga.c"
   "static BOOL result(DWORD" "ntvdm_console_graphics *ntvdm_console_graphics_context"
   "#include <windows.h>\n#include \"mvdm_softpc_text_video.h\"\nstatic const mvdm_text_video_provider *provider;\n" TRUE)
-ntvdm_source_projection(vm-text-pack.c "${bindings}/vm_continuation.c"
-  "DWORD ntvdm_vm_text_pack(" "DWORD mvdm_vm_continuation_post_io("
-  "#include \"compat/include/mvdm_vm_text.h\"\n" TRUE)
 include_directories("${CMAKE_SOURCE_DIR}/src/compat/private")
 add_library(compat-text-frame-input OBJECT "${CMAKE_SOURCE_DIR}/src/ntvwm-exe/native_text.c")
 target_include_directories(compat-text-frame-input PUBLIC "${CMAKE_SOURCE_DIR}/src")
@@ -13,7 +10,6 @@ target_compile_options(compat-text-frame-input PUBLIC /W4 /WX)
 target_compile_features(compat-text-frame-input PUBLIC c_std_11)
 
 add_executable(mvdm-vm-text-test vm_text_test.c
-  "${CMAKE_BINARY_DIR}/vm-text-pack.c"
   "${CMAKE_SOURCE_DIR}/src/compat/private/vm_text.c"
   "${CMAKE_SOURCE_DIR}/src/compat/private/display.c")
 target_link_libraries(mvdm-vm-text-test PRIVATE compat-text-frame-input)

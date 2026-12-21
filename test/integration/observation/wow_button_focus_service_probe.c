@@ -19,7 +19,6 @@ static LRESULT CALLBACK parent_proc(HWND w, UINT m, WPARAM a, LPARAM b)
 {
     if (m == WM_COMMAND && HIWORD(a) == BN_CLICKED) {
         ++clicks;
-        printf("click id=%u source=%p count=%u\n", LOWORD(a), (void *)b, clicks);
     }
     return DefWindowProcW(w, m, a, b);
 }
@@ -62,8 +61,6 @@ static void probe(HWND parent, BOOL ansi, DWORD style)
     focus_message(button);
     CHECK(clicks == 1); /* Negative control: native focus notifies. */
     SendMessageW(button,BM_SETDONTCLICK,TRUE,0);
-    printf("subclass after swallowed set state=%lx\n",
-        (unsigned long)SendMessageW(button,BM_GETSTATE,0,0));
     CHECK(intercepted == 1);
     focus_message(button);
     CHECK(clicks == 2); /* A public send can be swallowed by a subclass. */
@@ -99,40 +96,27 @@ static void public_service_check(HWND parent)
     CHECK(button != NULL); if (!button) return;
     clicks = 0;
     wow_button_focus_guard(button, TRUE);
-    printf("public after set state=%lx\n",
-        (unsigned long)SendMessageW(button,BM_GETSTATE,0,0));
     focus_message(button);
-    printf("public_send_suppressed_clicks=%u\n",clicks);
     CHECK(clicks == 0);
     wow_button_focus_guard(button, FALSE);
     focus_message(button);
     CHECK(clicks == 1);
     CHECK(DestroyWindow(button));
 }
-int __cdecl main(int argc, char **argv)
+static DWORD WINAPI exercise(void *desktop)
 {
     WNDCLASSEXW cls = {sizeof(cls)};
-    HWND parent;
-    ATOM atom;
-    HDESK previous = GetThreadDesktop(GetCurrentThreadId()), desktop = NULL;
-    char name[64];
-    actual_focus = argc == 2 && !strcmp(argv[1], "--actual-focus");
-    if (argc > 1 && !actual_focus) return 2;
-    printf("actual_focus=%u\n", actual_focus);
-    if (GetEnvironmentVariableA("MVDM_OBSERVER_PRIVATE_DESKTOP", NULL, 0)) {
-        sprintf_s(name, sizeof(name), "WowButtonFocus-%lu", GetCurrentProcessId());
-        desktop = CreateDesktopA(name, NULL, NULL, 0, GENERIC_ALL, NULL);
-        if (!desktop) return 2;
+    if (desktop) {
         CHECK(SetThreadDesktop(desktop));
-        if (failures) goto cleanup;
+        if (failures) return 1;
         puts("private_desktop=1");
     }
     cls.hInstance = GetModuleHandleW(NULL);
     cls.lpfnWndProc = parent_proc;
     cls.lpszClassName = L"T447ButtonFocusService";
-    atom = RegisterClassExW(&cls);
-    CHECK(atom != 0); if (!atom) goto restore;
-    parent = CreateWindowExW(0,MAKEINTATOM(atom),L"",WS_OVERLAPPED,
+    ATOM atom = RegisterClassExW(&cls);
+    CHECK(atom != 0); if (!atom) return 1;
+    HWND parent = CreateWindowExW(0,MAKEINTATOM(atom),L"",WS_OVERLAPPED,
         0,0,120,100,NULL,NULL,cls.hInstance,NULL);
     CHECK(parent != NULL);
     if (parent) {
@@ -149,10 +133,25 @@ int __cdecl main(int argc, char **argv)
         CHECK(DestroyWindow(parent));
     }
     CHECK(UnregisterClassW(MAKEINTATOM(atom),cls.hInstance));
-restore:
-    if (desktop) CHECK(SetThreadDesktop(previous));
-cleanup:
-    if (desktop) CHECK(CloseDesktop(desktop));
+    return failures != 0;
+}
+int __cdecl main(int argc, char **argv)
+{
+    actual_focus = argc == 2 && !strcmp(argv[1], "--actual-focus");
+    if (argc > 1 && !actual_focus) return 2;
+    if (!GetEnvironmentVariableA("MVDM_OBSERVER_PRIVATE_DESKTOP", NULL, 0))
+        return exercise(NULL);
+    char name[64];
+    sprintf_s(name, sizeof(name), "WowButtonFocus-%lu", GetCurrentProcessId());
+    HDESK desktop = CreateDesktopA(name, NULL, NULL, 0, GENERIC_ALL, NULL);
+    if (!desktop) return 2;
+    /* Let USER release thread-owned windows before closing the desktop. */
+    HANDLE ui = CreateThread(NULL, 0, exercise, desktop, 0, NULL);
+    DWORD code;
+    CHECK(ui && WaitForSingleObject(ui, INFINITE) == WAIT_OBJECT_0 &&
+          GetExitCodeThread(ui, &code) && code == 0);
+    if (ui) CHECK(CloseHandle(ui));
+    CHECK(CloseDesktop(desktop));
     printf("button_focus_service failures=%u\n",failures);
-    return failures ? 1 : 0;
+    return failures != 0;
 }

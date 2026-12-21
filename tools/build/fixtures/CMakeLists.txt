@@ -341,7 +341,7 @@ fixture(redirector-lifecycle-test LINKDEFAULT test/mvdm-host/vdmredir/redirector
   src/mvdm-host/vdmredir/vrmisc.c src/mvdm-host/vdmredir/vrinit.c)
 get_target_property(includes redirector_query_objects INCLUDE_DIRECTORIES)
 set_property(TARGET redirector-lifecycle-test_objects PROPERTY INCLUDE_DIRECTORIES "${includes}")
-target_compile_options(redirector-lifecycle-test_objects PRIVATE /std:c11 "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/dlcapi.h")
+target_compile_options(redirector-lifecycle-test_objects PRIVATE /std:c11 "/FI${NTVDM_REPO}/src/compat/private/dlc_abi.h" "/I${NTVDM_REPO}/src/non-mvdm/public/sdk/inc")
 target_compile_definitions(redirector-lifecycle-test_objects PRIVATE WIN_32 VDMREDIR_DLL NTVDM)
 set_property(TARGET redirector-lifecycle-test_objects PROPERTY FIXTURE_LIBRARIES kernel32.lib)
 add_custom_target(redirector-lifecycle DEPENDS redirector-lifecycle-test)

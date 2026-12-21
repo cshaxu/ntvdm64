@@ -210,7 +210,7 @@ function measure({ file, index, mapping, prior }, original) {
 
     const left = [...before.keys()].filter(index => !removed.has(index));
     const right = [...after.keys()].filter(index => !inserted.has(index));
-    const measured = editBlocks(left.map(i => before[i]), right.map(i => after[i]));
+    const measured = editBlocks(left.map(i => before[i]), right.map(i => after[i]), file);
     const relevant = { ...source, raw_points: raw.length, raw_lines: diffLines(raw), ...mirrorCost(file, measured),
         exclusions: exclusions.length - exclusionOffset, unresolved_exclusions: unmatched.length };
     for (const edit of measured) {
@@ -253,7 +253,7 @@ for (const root of roots) {
 }
 const meta = new Set(metadata.map(row => row.path));
 const summary = { head: git(repo, ['rev-parse', 'HEAD']).toString().trim(), pin,
-    accounting: 'xp-subset-v1: nonerror scores local width only in src/non-mvdm; lexical retains both sides',
+    accounting: 'xp-subset-v2: ordered C1 subsequence first, raw alignment unchanged; nonerror scores local width only in src/non-mvdm; lexical retains both sides',
     matcher_sha256: sha(fs.readFileSync(new URL('./mirror-edit-blocks.mjs', import.meta.url))),
     script_sha256: sha(fs.readFileSync(new URL(import.meta.url))), input_ledger_sha256: sha(ledger),
     tracked: tracked.length, measured: files.length, metadata: metadata.length, unresolved: unresolved.length,

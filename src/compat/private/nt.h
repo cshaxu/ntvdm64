@@ -24,8 +24,6 @@ guest_teb_view *guest_current_teb(void);
 #define try __try
 #define except __except
 #define finally __finally
-#endif
-#if defined(_M_IX86) && !defined(__cplusplus)
 #define leave __leave
 #undef NtCurrentTeb
 #define NtCurrentTeb guest_current_teb

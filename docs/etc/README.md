@@ -22,6 +22,7 @@
 [T510 S16 isolated contracts](evidence/t510-s16.md),
 [T510 S16 production adoption](evidence/t510-s16-production.md),
 [T510 S17 consolidation audit](evidence/t510-s17.md).
+[T510 S18 compatibility ownership](evidence/t510-s18.md).
 
 [T509 evidence](evidence/t509-me-cpu.md).
 

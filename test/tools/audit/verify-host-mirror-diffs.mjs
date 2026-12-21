@@ -13,6 +13,20 @@ const identity = { path: 'unit.c', original_sha256: sha(original), current_sha25
 const record = { original_start: 5, original_end: 5, current_error: 3 };
 const expected = new Map([[1, [3, 5]]]);
 
+test('only strict C1 subsequences override a misleading repeated run', () => {
+    const xp = lines(bytes('b\nc\na\nx\nb\ny\nc\n'));
+    const local = lines(bytes('a\nb\nc\n'));
+    const cost = rows => mirrorCost(subset, editBlocks(xp, rows, subset));
+    assert.equal(cost(local).nonerror_lines, 0);
+    assert.equal(cost(local).removed_lines, 4);
+    assert.ok(cost([...local, 'c\n']).nonerror_lines);
+    assert.ok(cost(['a\n', 'c\n', 'b\n']).nonerror_lines);
+    assert.ok(cost(['a\n', 'b\n', 'c']).nonerror_lines);
+    assert.ok(cost(['a\n', 'b\r\n', 'c\n']).nonerror_lines);
+    assert.deepEqual(editBlocks(xp, local, 'src/mvdm-host/a.c'), editBlocks(xp, local));
+    assert.ok(mirrorCost(subset, editBlocks(xp, local)).nonerror_lines);
+});
+
 test('XP subset charges local widths, including replacements with a net deletion', () => {
     const edits = editBlocks(['a', 'b', 'c', 'd', 'e', 'f'], ['x', 'c', 'e', 'f', 'y']);
     const lexical = { lexical_points: 3, lexical_lines: 5, added_lines: 2, removed_lines: 3 };
