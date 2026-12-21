@@ -14,7 +14,6 @@ int mvdm_softpc_text_video_bind(const mvdm_text_video_provider *p)
     provider=p;return 1;
 }
 int mvdm_softpc_text_video_copy(mvdm_softpc_text_video *v){return provider ? provider->copy(v) : 0;}
-int mvdm_softpc_text_video_local(void){return provider && provider->local();}
 void mvdm_softpc_text_video_refresh_palette(void){if(provider)provider->palette();}
 ntvdm_console_graphics *ntvdm_console_graphics_context(void)
 {
@@ -89,7 +88,7 @@ BOOL WINAPI InvalidateConsoleDIBits(HANDLE handle,PSMALL_RECT rect)
     compat_host_context *h=compat_host_context_current();
     if(!h)return result(ERROR_INVALID_HANDLE);
     if(handle!=GetStdHandle(STD_OUTPUT_HANDLE)||!h->presentation_text_storage)return result(ERROR_CALL_NOT_IMPLEMENTED);
-    if(mvdm_softpc_text_video_local())return TRUE;
+    if(provider && provider->local())return TRUE;
     SMALL_RECT r=*rect;
     unsigned w=r.Right-r.Left+1,rows=r.Bottom-r.Top+1;
     if(r.Left<0 || r.Top<0 || r.Right<r.Left || r.Bottom<r.Top ||

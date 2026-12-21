@@ -11,7 +11,8 @@
 
 /* This fixture owns a native Console surface, not a guest VGA surface.
  * Only the route query is expected; guest painting must remain unreachable. */
-static int native_console_route(void) { return 0; }
+static unsigned route_queries;
+static int native_console_route(void) { ++route_queries; return 0; }
 static int unexpected_copy(mvdm_softpc_text_video *copy) { (void)copy; abort(); return 0; }
 static void unexpected_paint(void) { abort(); }
 static const mvdm_text_video_provider text_route = {
@@ -317,7 +318,8 @@ int main(void)
     ((uint8_t *)text_buffer)[5] = 0x07u;
     ((uint8_t *)text_buffer)[6] = 0xdeu;
     ((uint8_t *)text_buffer)[7] = 0xadu;
-    if (!InvalidateConsoleDIBits(text_output, &text_rect)) return 16;
+    route_queries = 0;
+    if (!InvalidateConsoleDIBits(text_output, &text_rect) || route_queries != 1) return 16;
     if (!ReadConsoleOutputCharacterA(text_output, text_result, 2u,
             (COORD){ 0, 0 }, &text_read)) return 17;
     if (text_read != 2u) return 21;

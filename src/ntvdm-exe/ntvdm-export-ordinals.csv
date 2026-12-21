@@ -226,7 +226,6 @@ VdmReallocateVirtualMemory,271
 mvdm_debug_task_register,272
 mvdm_debug_task_exchange,273
 mvdm_debug_task_retire,274
-opennt_create_cdecl_thread_named,275
 OpenNtBaseClientFindWowTask,276
 NtvdmReportWowStartup,277
 getEFLAGS,278
@@ -263,3 +262,4 @@ demWOWLFNInit,307
 mvdm_wow_gdi_delete_object,308
 mvdm_wow_gdi_delete_dc,309
 mvdm_wow_gdi_close_metafile,310
+opennt_create_thread_named,324

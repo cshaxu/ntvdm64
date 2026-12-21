@@ -302,7 +302,7 @@ static int run_fixture(void)
     sas_started = 1;
     c_cpu_init();
     stage = "guest-memory";
-    if (!mvdm_softpc_guest_memory_begin(&owner)) goto done;
+    if (!session_guest_memory_begin(&owner)) goto done;
     guest_memory_started = 1;
     if (!setup_global_data_ptr()) goto done;
     setup_vga_globals();
@@ -472,7 +472,7 @@ done:
         LONG status=VdmFreeVirtualMemory(dosx_gdt);
         if(status<0){fprintf(stderr,"free gdt=%08lx code=%08lx\n",dosx_gdt,status);stage="free-gdt";passed=0;}
     }
-    if (guest_memory_started) mvdm_softpc_guest_memory_end(&owner);
+    if (guest_memory_started) session_guest_memory_end(&owner);
     if (session_thread_current() == &owner) (void)session_thread_unbind(&owner);
     if (session_valid(&owner) && !session_dispose_with_reason(&owner,NULL,NULL)) {stage="session-dispose"; passed = 0;}
     if(shutdown_window&&(fixture_page_is_observed((ULONG)shutdown_window)||!DestroyWindow(shutdown_window))){stage="destroy-window";passed=0;}

@@ -12,7 +12,14 @@ DWORD WINAPI W32HungAppNotifyThread(UINT htask);
 typedef struct wow_task_termination_wait {
     uint64_t ticket;
     HANDLE handler;
+    USHORT htask;
 } wow_task_termination_wait;
+
+static DWORD WINAPI terminate_task(void *context)
+{
+    wow_task_termination_wait *wait=context;
+    return W32HungAppNotifyThread(wait->htask);
+}
 
 static VOID CALLBACK wow_task_termination_wait_for_handler(PTP_CALLBACK_INSTANCE instance,
     PVOID parameter,PTP_WAIT completion,TP_WAIT_RESULT result)
@@ -23,10 +30,10 @@ static VOID CALLBACK wow_task_termination_wait_for_handler(PTP_CALLBACK_INSTANCE
     (void)instance;
     /* No timeout or rearm: exactly one completion owns the handler/context. */
     if(result!=WAIT_OBJECT_0)RaiseFailFastException(NULL,NULL,0);
-    failed=!GetExitCodeThread(wait->handler,&handler_exit) || handler_exit==ERROR_CANCELLED;
+    failed=!GetExitCodeThread(wait->handler,&handler_exit) || handler_exit!=ERROR_SUCCESS;
     CloseHandle(wait->handler);
     InterlockedExchange(&wow_task_termination_busy,0);
-    /* A missing exit result is not proof of successful task closure. */
+    /* A failed owner bind exits before the handler can run. */
     if(failed)(void)OpenNtBaseClientFailWowTaskClose(wait->ticket);
     CloseThreadpoolWait(completion);
     HeapFree(GetProcessHeap(),0,wait);
@@ -49,8 +56,8 @@ DWORD WINAPI W32TerminateTaskTicket(uint64_t ticket)
     if(!completion) { error=GetLastError();goto failed; }
     /* The original routine exits its calling thread. Retain its fresh thread;
      * the native wait only observes completion and releases the serial gate. */
-    wait->handler=CreateThread(NULL,0,(LPTHREAD_START_ROUTINE)W32HungAppNotifyThread,
-        (PVOID)(ULONG_PTR)htask,0,NULL);
+    wait->htask=htask;
+    wait->handler=CreateThread(NULL,0,terminate_task,wait,0,NULL);
     if(!wait->handler) { error=GetLastError();goto failed; }
     /* An already-exited handler remains signaled. Arming transfers ownership;
      * do not access wait afterward, including when completion is immediate. */

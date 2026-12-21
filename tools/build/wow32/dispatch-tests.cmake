@@ -17,7 +17,6 @@ endforeach()
 set(dispatch_aliases
   "/alternatename:__imp__RegisterWowBaseHandlers@4=_fixture_unreachable_dependency"
   "/alternatename:_WowOriginalFreeTask@4=_fixture_unreachable_dependency"
-  "/alternatename:_opennt_create_cdecl_thread_named=_fixture_unreachable_dependency"
   "/alternatename:_wow_original_task_retire_async@0=_fixture_unreachable_dependency"
   "/alternatename:_wow_user_runtime_current@0=_fixture_unreachable_dependency"
   "/alternatename:_Multi_strcpy@8=_fixture_unreachable_dependency"

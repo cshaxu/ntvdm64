@@ -130,10 +130,10 @@ static int control_cases(void)
 static DWORD WINAPI thread_cases(void *unused)
 {
     int result;(void)unused;continued=errors=0;
-    if(!session_thread_bind(&owner) || !mvdm_softpc_guest_memory_begin(&owner))return 2;
+    if(!session_thread_bind(&owner) || !session_guest_memory_begin(&owner))return 2;
     ccpu386newthread();result=simulate_cases();
     fixture_thread_exit();
-    mvdm_softpc_guest_memory_end(&owner);
+    session_guest_memory_end(&owner);
     if(!session_thread_unbind(&owner))return 2;
     return result;
 }
@@ -178,22 +178,22 @@ int main(int argc,char **argv)
     if(!session_select_machine_backend(&owner,SESSION_MACHINE_BACKEND_SOFTPC) || !session_activate(&owner) ||
             !session_thread_bind(&owner) || !setup_global_data_ptr() || !mvdm_softpc_ccpu_wait_begin())return 2;
     sas_init(0x200000);
-    if(!mvdm_softpc_guest_memory_begin(&owner))return 2;
+    if(!session_guest_memory_begin(&owner))return 2;
     setup_vga_globals();c_cpu_init();
     if(argc==2 && !strcmp(argv[1],"--interface"))result=interface_cases();
     else if(argc==2 && !strcmp(argv[1],"--simulate"))result=simulate_cases();
     else{
         result=interface_cases()|simulate_cases()|control_cases();
-        mvdm_softpc_guest_memory_end(&owner);session_thread_unbind(&owner);
+        session_guest_memory_end(&owner);session_thread_unbind(&owner);
         for(i=0;!result && i<2;++i){
             DWORD code=2;HANDLE thread=CreateThread(NULL,0,thread_cases,NULL,0,NULL);
             if(!thread || WaitForSingleObject(thread,10000)!=WAIT_OBJECT_0 || !GetExitCodeThread(thread,&code))result=2;
             else result=(int)code;
             if(thread)CloseHandle(thread);
         }
-        if(!session_thread_bind(&owner) || !mvdm_softpc_guest_memory_begin(&owner))return 2;
+        if(!session_thread_bind(&owner) || !session_guest_memory_begin(&owner))return 2;
     }
-    mvdm_softpc_ccpu_wait_end();sas_term();mvdm_softpc_guest_memory_end(&owner);
+    mvdm_softpc_ccpu_wait_end();sas_term();session_guest_memory_end(&owner);
     session_thread_unbind(&owner);session_dispose_with_reason(&owner,NULL,NULL);
     return result;
 }

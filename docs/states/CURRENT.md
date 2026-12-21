@@ -2,8 +2,13 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T513 remains open. S9 is closed.
-S10 awaits admission. See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
+**No active M/T/S packet.** T513 remains open. S10 is closed.
+S11 awaits admission. See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
+
+## S10 Closure Record
+
+[S10 evidence](../etc/evidence/t513-s10.md) records C2 1,310 / 5,455, C1 0 / 0,
+87 fewer production lines and from-B Large t513s10c, 47/47 after same-package retry.
 
 ## S9 Closure Record
 

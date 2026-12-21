@@ -2,25 +2,6 @@
 #include "wow_user_native_call.h"
 #include "wow_user_session_binding.h"
 
-typedef struct { LPTHREAD_START_ROUTINE fn; void *arg; } ThreadEntry;
-HANDLE __cdecl opennt_create_cdecl_thread_named(LPSECURITY_ATTRIBUTES,SIZE_T,DWORD(__cdecl *)(PVOID),void *,DWORD,PDWORD,const char *);
-static DWORD __cdecl start(PVOID p)
-{
-    ThreadEntry f=*(ThreadEntry*)p;
-    LocalFree(p);
-    return f.fn(f.arg);
-}
-HANDLE WINAPI opennt_create_winapi_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T n,LPTHREAD_START_ROUTINE fn,
-    void *arg,DWORD flags,PDWORD id,const char *name)
-{
-    if(!fn){SetLastError(ERROR_INVALID_PARAMETER);return NULL;}
-    ThreadEntry *f=LocalAlloc(LMEM_FIXED,sizeof(*f));
-    if(!f)return NULL;
-    *f=(ThreadEntry){fn,arg};
-    HANDLE h=opennt_create_cdecl_thread_named(sa,n,start,f,flags,id,name);
-    if(!h){DWORD e=GetLastError();LocalFree(f);SetLastError(e);}
-    return h;
-}
 VOID WINAPI wow_original_task_retire_async(void);
 VOID WINAPI WowOriginalFreeTask(void *);
 VOID WINAPI W32FreeTask(PVOID p)

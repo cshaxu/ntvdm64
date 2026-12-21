@@ -35,7 +35,7 @@ mvdm_redirector_async_prepare
 mvdm_redirector_async_complete
 mvdm_redirector_async_release
 RtlNtStatusToDosError=_RtlNtStatusToDosError@4
-opennt_create_cdecl_thread_named
+opennt_create_thread_named
 session_thread_current
 session_thread_bind_owned_source
 session_thread_unbind

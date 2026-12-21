@@ -13,7 +13,6 @@
 --*/
 
 #include "precomp.h"
-#include "compat/include/wow_dialog_slots.h"
 #include "compat/include/wow_window_procedure_entry.h"
 #line 16
 #pragma hdrstop
@@ -1472,11 +1471,7 @@ ULONG FASTCALL WU32GetWindowLong(PVDMFRAME pFrame)
                 if ((iOffset == DWL_DLGPROC) && !(pww->state & WF_DIALOG_WINDOW)) {
                     goto defgwl;
                 }
-                if (iOffset == DWL_DLGPROC) {
-                    dwWndProc32Cur = wow_user_decode_procedure(wow_dialog_host_get(HWND32(parg16->f1), iOffset, TRUE), &procedureIsGuest);
-                } else {
-                    dwWndProc32Cur = wow_user_get_procedure(HWND32(parg16->f1), FALSE, &procedureIsGuest);
-                }
+                dwWndProc32Cur = wow_user_decode_procedure(GetWindowLongA(HWND32(parg16->f1), iOffset), &procedureIsGuest);
 #line 1484
 
                 if (IsWOWProc (dwWndProc32Cur)) {
@@ -2202,7 +2197,7 @@ ULONG FASTCALL WU32SetWindowLong(PVDMFRAME pFrame)
                 // routine.  We can just set it back to the 32-bit routine.
                 //
                 if (iOffset == DWL_DLGPROC) {
-                    dwWndProc32Old = wow_user_decode_procedure(wow_dialog_host_set(HWND32(parg16->f1), iOffset, dwWndProc32New, TRUE), &previousIsGuest);
+                    dwWndProc32Old = wow_user_decode_procedure(SetWindowLongA(HWND32(parg16->f1), iOffset, dwWndProc32New), &previousIsGuest);
                 } else {
                     dwWndProc32Old = wow_user_set_procedure(HWND32(parg16->f1), FALSE, dwWndProc32New, FALSE, &previousIsGuest);
                 }
@@ -2238,7 +2233,7 @@ ULONG FASTCALL WU32SetWindowLong(PVDMFRAME pFrame)
                         l = (LONG)wow_window_entry_for_guest(&target);
                         if (!l) goto SWL_Cleanup;
                     }
-                    dwWndProc32Old = wow_user_decode_procedure(wow_dialog_host_set(HWND32(parg16->f1), iOffset, l, TRUE), &previousIsGuest);
+                    dwWndProc32Old = wow_user_decode_procedure(SetWindowLongA(HWND32(parg16->f1), iOffset, l), &previousIsGuest);
                 } else {
                     dwWndProc32Old = wow_user_set_procedure(HWND32(parg16->f1), FALSE, l, TRUE, &previousIsGuest);
                 }

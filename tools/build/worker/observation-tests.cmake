@@ -63,7 +63,6 @@ worker_link("dem-directory-reset-test.exe"
 set(redirector_profile "/nologo /TC /c /MT /W4 /DNTVDM /DCPU_40_STYLE /DCCPU /DWIN_32 /DVDMREDIR_DLL /I\"${NTVDM_REPO}/src\" /I\"${NTVDM_REPO}/src/compat/include\" /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\" /FI\"${NTVDM_REPO}/test/compat/redirector_oem_fixture_binding.h\"")
 set(redirector_fixture)
 foreach(source IN ITEMS
-    src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.c
     src/compat/redirector_copy.c
     src/ntvdm-exe/session/session.c src/compat/private/host_context.c
     src/compat/private/lease.c)
@@ -73,7 +72,7 @@ foreach(source IN ITEMS
   list(APPEND redirector_fixture "${object}")
 endforeach()
 worker_unit("obj/tests/redirector/coordination.obj"
-  "${CMAKE_BINARY_DIR}/guest-memory-coordination-core.c" "${redirector_profile}")
+  "${CMAKE_BINARY_DIR}/guest-memory-coordination.c" "${redirector_profile}")
 list(APPEND redirector_fixture "obj/tests/redirector/coordination.obj")
 set(redirector_system "kernel32.lib ntdll.lib netapi32.lib user32.lib gdi32.lib advapi32.lib rpcrt4.lib shell32.lib legacy_stdio_definitions.lib")
 worker_unit("obj/tests/redirector/providers.obj"

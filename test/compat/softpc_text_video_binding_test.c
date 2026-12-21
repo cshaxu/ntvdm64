@@ -36,7 +36,6 @@ int main(void)
     CHECK(!mvdm_softpc_text_video_copy(NULL));
     CHECK(mvdm_softpc_text_video_copy(&copy)==7 && copy.rows==43);
     mvdm_softpc_text_video_refresh_palette();
-    CHECK(!mvdm_softpc_text_video_local());
-    CHECK(count==4 && !memcmp(calls,"CCRL",4));
+    CHECK(count==3 && !memcmp(calls,"CCR",3));
     return 0;
 }

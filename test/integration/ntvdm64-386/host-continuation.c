@@ -475,28 +475,21 @@ static diagnostic_request *capture(uint32_t descriptor_address, uint32_t descrip
 {
     uint32_t descriptor[5], frame_address, base;
     uint32_t frame[18]; /* original VMM Client_Reg_Struc through Client_GS */
-    guest_memory_lease *lease;
-    uint8_t *bytes;
-    session *owner = session_thread_current();
     mvdm_guest_location location;
     mvdm_guest_location_lease service_lease;
     diagnostic_request *request;
     DWORD error;
     uint32_t physical = 0;
     if (descriptor_bytes != sizeof(descriptor) ||
-        !session_guest_memory_acquire(owner, descriptor_address, sizeof(descriptor),
-            GUEST_MEMORY_ACCESS_READ, &lease, &bytes)) ExitProcess(ERROR_INVALID_ADDRESS);
-    memcpy(descriptor, bytes, sizeof(descriptor));
-    if (!session_guest_memory_release(owner, lease, 0)) ExitProcess(ERROR_INVALID_ADDRESS);
+        !mvdm_softpc_guest_memory_copy_from(descriptor_address, (BYTE *)descriptor, sizeof(descriptor)))
+        ExitProcess(ERROR_INVALID_ADDRESS);
     frame_address = descriptor[0]; base = descriptor[1];
     trace(0x200, frame_address, base);
     trace(0x201, c_sas_memory_size(),
         (uint32_t)xtrn2phy(frame_address, 0, &physical));
     trace(0x202, frame_address, physical);
-    if (!session_guest_memory_acquire(owner, frame_address, sizeof(frame),
-            GUEST_MEMORY_ACCESS_READ, &lease, &bytes)) ExitProcess(ERROR_INVALID_ADDRESS);
-    memcpy(frame, bytes, sizeof(frame));
-    if (!session_guest_memory_release(owner, lease, 0)) ExitProcess(ERROR_INVALID_ADDRESS);
+    if (!mvdm_softpc_guest_memory_copy_from(frame_address, (BYTE *)frame, sizeof(frame)))
+        ExitProcess(ERROR_INVALID_ADDRESS);
     trace(0x209, frame[10], frame[9]);
     request = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*request));
     if (!request) ExitProcess(ERROR_NOT_ENOUGH_MEMORY);
@@ -645,20 +638,12 @@ void test_vm_io_result(const console_io_request *request, DWORD transport, DWORD
 static uint32_t trace_command(uint32_t address, uint32_t extent, uint32_t vm)
 {
     uint32_t descriptor[5], frame[18], word = 0, i;
-    session *owner = session_thread_current();
-    guest_memory_lease *lease;
-    uint8_t *bytes;
     mvdm_guest_location location;
     mvdm_guest_location_lease command;
-    if (extent != sizeof(descriptor) || !session_guest_memory_acquire(owner,
-        address, sizeof(descriptor), GUEST_MEMORY_ACCESS_READ, &lease, &bytes))
+    if (extent != sizeof(descriptor) ||
+        !mvdm_softpc_guest_memory_copy_from(address, (BYTE *)descriptor, sizeof(descriptor)) ||
+        !mvdm_softpc_guest_memory_copy_from(descriptor[0], (BYTE *)frame, sizeof(frame)))
         ExitProcess(ERROR_INVALID_ADDRESS);
-    memcpy(descriptor, bytes, sizeof(descriptor));
-    if (!session_guest_memory_release(owner, lease, 0) ||
-        !session_guest_memory_acquire(owner, descriptor[0], sizeof(frame),
-            GUEST_MEMORY_ACCESS_READ, &lease, &bytes)) ExitProcess(ERROR_INVALID_ADDRESS);
-    memcpy(frame, bytes, sizeof(frame));
-    if (!session_guest_memory_release(owner, lease, 0)) ExitProcess(ERROR_INVALID_ADDRESS);
     mvdm_guest_location_set_real_mode(&location, (uint16_t)frame[10], (uint16_t)(frame[9]-1));
     if (!mvdm_guest_location_acquire_vm(&location, descriptor[1], 1,
         GUEST_MEMORY_ACCESS_READ, &command)) ExitProcess(ERROR_INVALID_ADDRESS);

@@ -1592,7 +1592,7 @@ int main(int argc, char **argv) {
     if (!mvdm_softpc_ccpu_wait_begin()) return 3;
     /* The WOW shared USER table and paging structures need more than 2 MiB. */
     sas_init(test_case==186 ? 0x800000 : 0x200000);
-    if (!mvdm_softpc_guest_memory_begin(&owner)) return 4;
+    if (!session_guest_memory_begin(&owner)) return 4;
     setup_vga_globals();c_cpu_init();
     if(test_case==192 || test_case==193) ok=protected_bios_read(test_case==192 ? 2 : 4);
     else if(test_case==189 || test_case==190) ok=dpmi_scalar_matrix();

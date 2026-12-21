@@ -54,11 +54,6 @@ static DWORD invoke(DWORD(WINAPI *body)(struct _VDMFRAME *),struct _VDMFRAME *fr
 }
 DWORD WINAPI WK32ICallProc32(struct _VDMFRAME *f){return invoke(wow_original_WK32ICallProc32,f);}
 ULONG WINAPI WMM32CallProc32(struct _VDMFRAME *f){return invoke(wow_original_WMM32CallProc32,f);}
-LRESULT CALLBACK WK32ForegroundIdleHook(int, WPARAM, LPARAM);
-HHOOK WINAPI wow_user_idle_hook_for_current(void)
-{
-    return SetWindowsHookExW(WH_FOREGROUNDIDLE,WK32ForegroundIdleHook,NULL,GetCurrentThreadId());
-}
 VOID WINAPI wow_original_thunk_capture(wow_thunk_mode *);
 VOID WINAPI wow_original_thunk_restore(const wow_thunk_mode *);
 VOID WINAPI wow_original_thunk_frame(struct _VDMFRAME *,wow_thunk_frame *);

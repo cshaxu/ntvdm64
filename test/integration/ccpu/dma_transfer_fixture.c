@@ -11,8 +11,6 @@
 extern void sas_init(PHY_ADDR), sas_term(void), c_cpu_init(void);
 extern BOOL ntvdm_dpmi_initialize(void);
 extern DWORD VDDRequestDMA(HANDLE, WORD, PVOID, DWORD);
-extern int mvdm_softpc_guest_memory_begin(session *);
-extern void mvdm_softpc_guest_memory_end(session *);
 USHORT SbDmaChannel;
 static unsigned refreshes, checks, failures;
 void SbGetDMAPosition(void) { ++refreshes; }
@@ -107,9 +105,9 @@ int main(void)
     session_initialize(&owner, 1);
     if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
     sas_init(0x200000); c_cpu_init();
-    if (!mvdm_softpc_guest_memory_begin(&owner)) return 2;
+    if (!session_guest_memory_begin(&owner)) return 2;
     dma_post(); registers(); transfers();
-    mvdm_softpc_guest_memory_end(&owner); sas_term(); session_thread_unbind(&owner); session_dispose_with_reason(&owner,NULL,NULL);
+    session_guest_memory_end(&owner); sas_term(); session_thread_unbind(&owner); session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr,"DMA_TRANSFER checks=%u failures=%u controllers=2 widths=2 directions=2 wrap=1\n",checks,failures);
     return failures ? 1 : 0;
 }

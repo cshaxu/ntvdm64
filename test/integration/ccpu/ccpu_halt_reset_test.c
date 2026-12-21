@@ -360,7 +360,7 @@ int main(int argc, char **argv)
     if (!mvdm_softpc_ccpu_wait_begin()) return 12;
     report("sas-init\n");
     sas_init(0x200000);
-    if (!mvdm_softpc_guest_memory_begin(&owner)) return 3;
+    if (!session_guest_memory_begin(&owner)) return 3;
     report("vga/cpu-init\n");
     setup_vga_globals();
 

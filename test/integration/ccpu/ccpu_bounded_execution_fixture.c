@@ -24,7 +24,6 @@ extern int mvdm_softpc_guest_memory_range_valid(uint32_t, uint32_t, int);
 #include "compat/include/mvdm_softpc_termination.h"
 #include "compat/include/mvdm_softpc_text_video.h"
 #include "ntvdm-exe/win32/wow_hard_error_dialog.h"
-extern const mvdm_text_video_provider mvdm_original_text_video_provider;
 
 /* Original SoftPC host spelling; its body remains in mvdm-host. */
 extern void host_start_cpu(void);
@@ -57,21 +56,21 @@ static int mvdm_softpc_execution_run_until_return(session *owner)
         did_bind = 1;
     }
 
-    if (!mvdm_softpc_guest_memory_begin(owner)) {
+    if (!session_guest_memory_begin(owner)) {
         if (did_bind) (void)session_thread_unbind(owner);
         return 0;
     }
     did_memory_bind = 1;
 
     if (!session_arm_termination_escape(owner)) {
-        if (did_memory_bind) mvdm_softpc_guest_memory_end(owner);
+        if (did_memory_bind) session_guest_memory_end(owner);
         if (did_bind) (void)session_thread_unbind(owner);
         return 0;
     }
     if (setjmp(owner->termination_escape) != 0) {
         mvdm_softpc_execution_close_original_host();
         session_disarm_termination_escape(owner);
-        if (did_memory_bind) mvdm_softpc_guest_memory_end(owner);
+        if (did_memory_bind) session_guest_memory_end(owner);
         if (did_bind) (void)session_thread_unbind(owner);
         return 1;
     }
@@ -81,7 +80,7 @@ static int mvdm_softpc_execution_run_until_return(session *owner)
     host_start_cpu();
     mvdm_softpc_execution_close_original_host();
     session_disarm_termination_escape(owner);
-    if (did_memory_bind) mvdm_softpc_guest_memory_end(owner);
+    if (did_memory_bind) session_guest_memory_end(owner);
 
     if (did_bind) (void)session_thread_unbind(owner);
     return 1;
@@ -329,7 +328,7 @@ static int fixture_high_linear_page(session *owner)
     second = allocation + 5u * 4096u;
     pde = directory + ((linear >> 22) * 4u);
     pte = table + (((linear >> 12) & 1023u) * 4u);
-    if (!mvdm_softpc_guest_memory_begin(owner)) goto done;
+    if (!session_guest_memory_begin(owner)) goto done;
     memory_bound = 1;
     /* Start with empty tables, then one read-only user page and an adjacent
      * writable user page with deliberately noncontiguous physical backing. */
@@ -719,7 +718,7 @@ done:
     if (external_registered &&
         VdmRemoveVirtualMemory(external_address) != STATUS_SUCCESS) passed = 0;
     if (external_page != NULL) VirtualFree(external_page, 0, MEM_RELEASE);
-    if (memory_bound) mvdm_softpc_guest_memory_end(owner);
+    if (memory_bound) session_guest_memory_end(owner);
     if (VdmFreeVirtualMemory(allocation) != STATUS_SUCCESS) passed = 0;
     if (passed && !fixture_stdout("CCPU_HIGH_LINEAR_PAGE_BOUNDARY_OK\r\n")) passed = 0;
     return passed;

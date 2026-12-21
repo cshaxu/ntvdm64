@@ -41,7 +41,6 @@ VOID WINAPI W32ExitWowProcess(DWORD exit_code)
     ExitVDM(WOWVDM, ALL_TASKS);
     ExitProcess(exit_code);
 }
-#include "wow_idle_hook_binding.h"
 #include <compat/include/wow_registry.h>
 #line 36
 
@@ -866,7 +865,7 @@ ULONG FASTCALL WK32WowSetIdleHook(PVDMFRAME pFrame)
         // It is important to set a GlobalHook otherwise we will not
         // Get accurate timing results with a LocalHook.
 
-        ptd->hIdleHook = wow_user_idle_hook_for_current();
+        ptd->hIdleHook = SetWindowsHookExW(WH_FOREGROUNDIDLE, WK32ForegroundIdleHook, NULL, GetCurrentThreadId());
 #line 1222
 
         WOW32ASSERTMSG(ptd->hIdleHook, "\nWK32WowSetIdleHook : ERROR failed to Set Idle Hook Proc\n\n");
@@ -1653,7 +1652,7 @@ VOID WowOriginalFreeTask( PTD ptd )
     // Remove idle hook, if any has been installed.
 
     if (ptd->hIdleHook != NULL) {
-#line 2026
+        UnhookWindowsHookEx(ptd->hIdleHook);
         ptd->hIdleHook = NULL;
     }
 

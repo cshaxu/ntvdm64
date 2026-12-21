@@ -1,11 +1,12 @@
 #include "wow32-dll/include/wow_task_termination.h"
 #include <stdio.h>
+#include "compat/include/thread_start_compat.h"
 /* The completion owner schedules a WINAPI start, with no guest runtime here. */
-HANDLE WINAPI opennt_create_winapi_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T n,
-    LPTHREAD_START_ROUTINE fn,void *arg,DWORD flags,PDWORD id,const char *name)
+HANDLE __cdecl opennt_create_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T n,
+    win32_thread_entry entry,void *arg,DWORD flags,PDWORD id,const char *name)
 {
     (void)name;
-    return CreateThread(sa,n,fn,arg,flags,id);
+    return (CreateThread)(sa,n,entry.winapi_entry,arg,flags,id);
 }
 
 static const uint64_t first_ticket = UINT64_C(0x100000001);
@@ -140,10 +141,10 @@ int main(int argc,char **argv)
             calls!=old_calls+1 || reopened_ticket!=first_ticket)return 8;
         fault=0;
         for(i=0;i<50;++i) {
-            handler_result=i&1 ? ERROR_CANCELLED : ERROR_SUCCESS;
+            handler_result=i%3==0 ? ERROR_SUCCESS : i%3==1 ? ERROR_CANCELLED : ERROR_INVALID_STATE;
             old_calls=calls;ResetEvent(cleanup_complete);
             if(W32TerminateTaskTicket(first_ticket) || WaitForSingleObject(cleanup_complete,5000)!=WAIT_OBJECT_0 ||
-                calls!=old_calls+(i&1) || allocations!=releases || wait_created!=wait_closed ||
+                calls!=old_calls+(handler_result!=ERROR_SUCCESS) || allocations!=releases || wait_created!=wait_closed ||
                 threads_created!=threads_closed)return 9;
         }
         if(fast_armed!=52)return 10;

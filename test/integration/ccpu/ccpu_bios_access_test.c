@@ -5,7 +5,7 @@
 #include <string.h>
 #include <windows.h>
 #include "nt_vdd.h"
-#include "ntvdm-exe/session/session.h"
+#include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "compat/include/physical_mapping_host.h"
 #include "insignia.h"
 #include "sas.h"
@@ -34,8 +34,6 @@ extern unsigned short c_sas_w_at(uint32_t);
 extern unsigned char c_sas_hw_at(uint32_t);
 extern void c_sas_store(uint32_t, unsigned char), c_sas_storew(uint32_t, unsigned short);
 extern void c_sas_storedw(uint32_t, uint32_t);
-extern int mvdm_softpc_guest_memory_begin(session *);
-extern void mvdm_softpc_guest_memory_end(session *);
 static unsigned cases, failures;
 static void check(int ok, const char *name, unsigned width, unsigned cpl, unsigned flags)
 {
@@ -183,7 +181,7 @@ int main(void)
     if (!session_activate(&owner) || !session_thread_bind(&owner)) return 2;
     check(VdmMapFlat(0x400, 1, VDM_V86) == NULL, "before-init", 0, 0, 0);
     sas_init(0x200000);
-    if (!mvdm_softpc_guest_memory_begin(&owner)) return 3;
+    if (!session_guest_memory_begin(&owner)) return 3;
     physical_words();
     /* Real SAS physical reads: capacity is exclusive and A20 is enabled. */
     c_sas_disable_20_bit_wrapping();
@@ -250,16 +248,16 @@ int main(void)
                 {
                     guest_memory_lease *lease = NULL;
                     uint8_t *bytes = NULL;
-                    int ok = session_guest_memory_acquire(&owner, 0x4000, width,
+                    int ok = mvdm_softpc_guest_memory_acquire(0x4000, width,
                         GUEST_MEMORY_ACCESS_READ, &lease, &bytes);
                     check(ok == (!cpl || (flags & 4)), "lease-read", width, cpl, flags);
-                    if (ok) (void)session_guest_memory_release(&owner, lease, 0);
+                    if (ok) (void)mvdm_softpc_guest_memory_release(lease, 0);
                     lease = NULL; bytes = NULL;
-                    ok = session_guest_memory_acquire(&owner, 0x4000, width,
+                    ok = mvdm_softpc_guest_memory_acquire(0x4000, width,
                         GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes);
                     /* Acquisition copies the readable bytes; write permission is
                      * checked on commit, not on acquiring the bounce buffer. */
-                    if (ok) ok = session_guest_memory_release(&owner, lease, 1);
+                    if (ok) ok = mvdm_softpc_guest_memory_release(lease, 1);
                     check(ok == allowed, "lease-write", width, cpl, flags);
                 }
                 prepare(cpl, flags);
@@ -323,7 +321,7 @@ int main(void)
         phy_r32(0x30000) == 0xa1b2c3d4 && phy_r32(0x30004) == 0x88776655,
         "paged-flush-preserves-eight-bytes", 8, 0, 7);
     c_setPG(0);
-    mvdm_softpc_guest_memory_end(&owner);
+    session_guest_memory_end(&owner);
     sas_term();
     check(VdmMapFlat(0x400, 1, VDM_V86) == NULL, "released-nonzero", 0, 0, 0);
     check(VdmMapFlat(0, 0, VDM_V86) == NULL, "released-map", 0, 0, 0);

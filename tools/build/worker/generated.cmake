@@ -42,4 +42,4 @@ ntvdm_source_projection(obj/basesrv/console-group-exit.inc "${NTVDM_REPO}/src/mv
 ntvdm_function_body(text_vlt "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_graph.c" set_the_vlt)
 ntvdm_source_projection(text-video-owner.inc "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_graph.c"
   "static void original_text_video_refresh_palette(void)" "" "${text_vlt}\n" FALSE)
-ntvdm_sas_projection(guest-memory-coordination-core.c)
+ntvdm_sas_projection(guest-memory-coordination.c)

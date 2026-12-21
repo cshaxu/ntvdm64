@@ -5,8 +5,8 @@ ntvdm_source_projection("creation/common.inc"
   "${wow_private}/commdlg.c" "static const wow_common_dialog_callbacks *callbacks;" "" "" TRUE)
 ntvdm_source_projection("creation/hooks.inc"
   "${NTVDM_REPO}/src/mvdm-host/wow32/wowhooks.c" "LONG WINAPI WU32StdHookProc(" "" "" TRUE)
-ntvdm_source_projection("creation/idle.inc"
-  "${wow_private}/dispatch.c" "LRESULT CALLBACK WK32ForegroundIdleHook(" "VOID WINAPI wow_original_thunk_capture(" "" TRUE)
+ntvdm_source_projection("creation/free-idle.inc"
+  "${NTVDM_REPO}/src/mvdm-host/wow32/wkman.c" "if (ptd->hIdleHook != NULL)" "// Free Special thunking list" "" FALSE)
 ntvdm_source_projection("creation/task-owner.inc"
   "${NTVDM_REPO}/src/mvdm-host/wow32/wkman.c" "BOOL WINAPI wow_original_separate_launch(" "" "" FALSE)
 ntvdm_source_projection("creation/set-idle.inc"

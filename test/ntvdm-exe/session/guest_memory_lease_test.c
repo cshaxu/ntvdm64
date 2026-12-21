@@ -43,23 +43,26 @@ int main(void)
     session_initialize(&instance, 1u);
     if (session_activate(&instance) == 0 ||
         fixture_session_memory_begin(&instance, &memory, read_memory, write_memory) == 0 ||
-        session_guest_memory_acquire(&instance, 8u, 2u,
+        mvdm_softpc_guest_memory_acquire(8u, 2u, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes) ||
+        !session_thread_bind(&instance) ||
+        mvdm_softpc_guest_memory_acquire(8u, 2u,
             GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes) == 0 || bytes[0] != 0x11u)
         return 1;
     bytes[1] = 0x22u;
-    if (session_guest_memory_release(&instance, lease, 1) == 0 ||
+    if (mvdm_softpc_guest_memory_release(lease, 1) == 0 ||
         memory.bytes[9] != 0x22u || memory.read_count != 1u || memory.write_count != 1u)
         return 2;
     instance.host_context.state = SESSION_STATE_COMPLETED;
-    if (session_guest_memory_acquire(&instance, 8u, 1u,
+    if (mvdm_softpc_guest_memory_acquire(8u, 1u,
             GUEST_MEMORY_ACCESS_READ, &lease, &bytes) != 0)
         return 3;
     instance.host_context.state = SESSION_STATE_ACTIVE;
-    if (session_guest_memory_acquire(&instance, 8u, 1u,
+    if (mvdm_softpc_guest_memory_acquire(8u, 1u,
             GUEST_MEMORY_ACCESS_READ, &lease, &bytes) == 0)
         return 4;
     session_guest_memory_end(&instance);
-    if (session_guest_memory_release(&instance, lease, 0) != 0 ||
+    if (mvdm_softpc_guest_memory_release(lease, 0) != 0 ||
+        !session_thread_unbind(&instance) ||
         session_dispose_with_reason(&instance,NULL,NULL) == 0)
         return 5;
     return 0;

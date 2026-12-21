@@ -102,16 +102,6 @@ int __cdecl mvdm_softpc_effective_address(uint16_t segment, uint32_t offset,
     *address_out = ((uint32_t)segment << 4) + offset;
     return 1;
 }
-int __cdecl mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t count,
-    uint32_t access, guest_memory_lease **lease, uint8_t **bytes)
-{
-    return session_guest_memory_acquire(session_thread_current(), address, count,
-        access, lease, bytes);
-}
-int __cdecl mvdm_softpc_guest_memory_release(guest_memory_lease *lease, int commit)
-{
-    return session_guest_memory_release(session_thread_current(), lease, commit);
-}
 static void check(int ok, char const *name)
 {
     ++assertions; if (!ok) ++failures;

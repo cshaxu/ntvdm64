@@ -5,7 +5,6 @@
 #include "compat/include/mvdm_softpc_termination.h"
 #include "compat/include/mvdm_softpc_text_video.h"
 #include "ntvdm-exe/win32/wow_hard_error_dialog.h"
-extern const mvdm_text_video_provider mvdm_original_text_video_provider;
 extern void host_applClose(void);
 extern void (*BIOS[])(void);
 #include "ntvdm-exe/command/include/command_launch.h"
@@ -19,7 +18,6 @@ extern void (*BIOS[])(void);
 #include "compat/include/console_io.h"
 #include "mvdm_dpmi_binding.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
-#include "mvdm_softpc_guest_memory.h"
 #include "mvdm_vm_executor.h"
 #include "compat/include/mvdm_vm_bridge.h"
 #include "compat/include/mvdm_vm_command_entry.h"
@@ -133,7 +131,7 @@ static int mvdm_standalone_worker_cleanup(int result)
         if(error)return (int)error;
     }
     if (worker_memory) {
-        mvdm_softpc_guest_memory_end(&worker_session);
+        session_guest_memory_end(&worker_session);
         worker_memory=FALSE;
     }
     if (worker_shadow_registry) {
@@ -240,7 +238,7 @@ static DWORD mvdm_standalone_worker_begin(void)
     if (!mvdm_monitor_bind_current_thread()) {
         error=ERROR_INVALID_STATE; goto fail;
     }
-    if (!mvdm_softpc_guest_memory_begin(&worker_session)) {
+    if (!session_guest_memory_begin(&worker_session)) {
         error=ERROR_NOT_ENOUGH_MEMORY; goto fail;
     }
     worker_memory=TRUE;

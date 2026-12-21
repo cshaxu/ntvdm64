@@ -29,20 +29,10 @@ DWORD ntvdm_command_launch_prepare(unsigned int service, const char *command,
     exit(90);
 }
 
-static int copy_from(uint32_t address, uint8_t *out, uint32_t count)
-{
-    guest_memory_lease *p;
-    uint8_t *bytes;
-    if (!mvdm_softpc_guest_memory_acquire(address,count,GUEST_MEMORY_ACCESS_READ,&p,&bytes))
-        return 0;
-    memcpy(out,bytes,count);
-    return mvdm_softpc_guest_memory_release(p,0);
-}
-
 const mvdm_cpu_access *mvdm_cpu_access_current(void)
 {
     static mvdm_cpu_access provider;
-    provider.copy_memory_from = copy_from;
+    provider.copy_memory_from = mvdm_softpc_guest_memory_copy_from;
     provider.acquire_memory = mvdm_softpc_guest_memory_acquire;
     provider.release_memory = mvdm_softpc_guest_memory_release;
     return &provider;
@@ -50,24 +40,12 @@ const mvdm_cpu_access *mvdm_cpu_access_current(void)
 
 static BYTE memory[65536];
 static BYTE vm_memory[65536];
-static guest_memory_lease lease;
-static unsigned checks,leases;
+static unsigned checks;
 static int fail_acquire,fail_release;
 static session owner;
 #define CHECK(x) do {++checks;if(!(x)){fprintf(stderr,"line %u: %s\n",__LINE__,#x);return 1;}} while(0)
 session *__cdecl session_thread_current(void){return &owner;}
 int session_valid(const session *s){return s==&owner;}
-int session_guest_memory_acquire(session *s,uint32_t address,uint32_t n,
-    uint32_t access,guest_memory_lease **out,uint8_t **bytes)
-{
-    BYTE *source=memory;
-    (void)s;(void)access;
-    if(address>=0x80000000u){address-=0x80000000u;source=vm_memory;}
-    if(fail_acquire || address>sizeof(memory) || n>sizeof(memory)-address)return 0;
-    ++leases;*bytes=source+address;*out=&lease;return 1;
-}
-int session_guest_memory_release(session *s,guest_memory_lease *p,int commit)
-{(void)s;(void)p;(void)commit;--leases;return !fail_release;}
 
 static int read_memory(void *context, uint32_t address, uint8_t *bytes, uint32_t count)
 {
@@ -98,7 +76,6 @@ static int write_memory(void *context, uint32_t address, const uint8_t *bytes, u
 static int no_active_leases(void)
 {
     unsigned i;
-    if (leases) return 0;
     for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
         if (owner.guest_memory_lease.leases[i].epoch) return 0;
     return 1;
@@ -323,22 +300,18 @@ int main(int argc, char **argv)
     comspec_length=GetEnvironmentVariableA("COMSPEC",comspec,sizeof(comspec));
     CHECK(comspec_length && comspec_length<sizeof(comspec));
     {
-        struct { char command[MAX_PATH]; char guard; } prepared;
-        char tail[MAX_PATH];
-        const char *shell="C:\\host\\shell.exe";
-        size_t fits=MAX_PATH-strlen(shell)-5;
+        char shell[MAX_PATH+1];
+        memset(shell,'x',MAX_PATH);
+        shell[MAX_PATH-1]=0;
+        vm_memory[512]=10;
         CHECK(SetEnvironmentVariableA("COMSPEC",shell));
-        prepared.guard=0x5a;
-        CHECK(!mvdm_command_prepare_comspec(prepared.command,NULL));
-        CHECK(!strcmp(prepared.command,shell));
-        CHECK(!mvdm_command_prepare_comspec(prepared.command,"echo x"));
-        CHECK(!strcmp(prepared.command,"C:\\host\\shell.exe /c echo x"));
-        memset(tail,'x',sizeof(tail));tail[fits]=0;
-        CHECK(!mvdm_command_prepare_comspec(prepared.command,tail));
-        CHECK(strlen(prepared.command)==MAX_PATH-1 && prepared.guard==0x5a);
-        tail[fits]='x';tail[fits+1]=0;
-        CHECK(mvdm_command_prepare_comspec(prepared.command,tail)==ERROR_BAD_ENVIRONMENT);
-        CHECK(prepared.guard==0x5a);
+        CHECK(!capture_frame(1200,0x80000000u,1400,&b));
+        CHECK(mvdm_command_capture_read(b,&bv)&&!strcmp(bv.command,shell));
+        mvdm_command_capture_destroy(b);
+        shell[MAX_PATH-1]='x';shell[MAX_PATH]=0;
+        CHECK(SetEnvironmentVariableA("COMSPEC",shell));
+        CHECK(capture_frame(1200,0x80000000u,1400,&failed)==ERROR_BAD_ENVIRONMENT);
+        CHECK(!failed && no_active_leases());
         CHECK(SetEnvironmentVariableA("COMSPEC",comspec));
     }
     vm_memory[105] = '\r'; /* New request: prior capture consumed the CR. */

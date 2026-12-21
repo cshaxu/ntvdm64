@@ -6,7 +6,7 @@ static BOOL separate;
 static PTD fixture_task;
 #undef CURRENTPTD
 #define CURRENTPTD() fixture_task
-#include "idle.inc"
+LRESULT CALLBACK WK32ForegroundIdleHook(int,WPARAM,LPARAM);
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"failed %d\n",__LINE__);exit(1);}}while(0)
 static unsigned async_calls;
 DWORD WWS32TlsSlot=TLS_OUT_OF_INDEXES;
@@ -20,6 +20,8 @@ VOID WINAPI WowOriginalFreeTask(PVOID task)
 {
     CHECK(task==fixture_task&&binding.resource_cleanup_live);
     CHECK(async_calls==1);
+    PTD ptd=task;
+#include "free-idle.inc"
     ++frees;
 }
 #include "free-task.inc"
@@ -52,7 +54,10 @@ int __cdecl main(int argc,char **argv)
     CHECK(!WK32WowSetIdleHook(NULL)&&td.hIdleHook);
     HHOOK installed=td.hIdleHook;
     CHECK(!WK32WowSetIdleHook(NULL)&&td.hIdleHook==installed);
-    if(!logic_only)CHECK(UnhookWindowsHookEx(installed));
+    if(!logic_only){
+        W32FreeTask(&td);
+        CHECK(!td.hIdleHook && !UnhookWindowsHookEx(installed) && GetLastError()==ERROR_INVALID_HOOK_HANDLE);
+    }
     printf("WOW_IDLE_REGISTRATION errors=0 task_cleanup=1 async_retire=1 native=%u\n",!logic_only);
     return 0;
 }

@@ -110,7 +110,7 @@ int main(void)
     if (!setup_global_data_ptr()) return 1;
     setup_vga_globals();
     c_cpu_init();
-    if (!mvdm_softpc_guest_memory_begin(&owner)) {
+    if (!session_guest_memory_begin(&owner)) {
         fputs("unable to bind source-shaped callback session\n", stderr);
         sas_term();
         return 1;
@@ -161,7 +161,7 @@ int main(void)
             (unsigned long)returned, (unsigned)c_getIP(),
             (unsigned long)task.vpStack, (unsigned long)task.vpCBStack);
         NtCurrentTeb()->WOW32Reserved = NULL;
-        mvdm_softpc_guest_memory_end(&owner);
+        session_guest_memory_end(&owner);
         (void)session_thread_unbind(&owner);
         (void)session_dispose_with_reason(&owner,NULL,NULL);
         sas_term();
@@ -181,7 +181,7 @@ int main(void)
             (unsigned long)callback.vpStack, callback.wRetID,
             callback.wTDB, callback.wLocalBP, callback.wAX);
         NtCurrentTeb()->WOW32Reserved = NULL;
-        mvdm_softpc_guest_memory_end(&owner);
+        session_guest_memory_end(&owner);
         (void)session_thread_unbind(&owner);
         (void)session_dispose_with_reason(&owner,NULL,NULL);
         sas_term();
@@ -189,7 +189,7 @@ int main(void)
     }
 
     NtCurrentTeb()->WOW32Reserved = NULL;
-    mvdm_softpc_guest_memory_end(&owner);
+    session_guest_memory_end(&owner);
     if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL)) {
         sas_term();
         return 4;

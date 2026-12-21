@@ -16,8 +16,7 @@ test('SAS test slices follow source edits without reconfiguring Ninja', t => {
     const original = fs.readFileSync(path.join(repo, relative), 'latin1');
     const change = text => fs.writeFileSync(source, text, 'latin1');
     change(original);
-    const files = ['memory.inc', 'original_bios_width.h', 'guest-memory-coordination.c',
-        'guest-memory-coordination-core.c'];
+    const files = ['memory.inc', 'original_bios_width.h', 'guest-memory-coordination.c'];
     fs.writeFileSync(path.join(root, 'CMakeLists.txt'), [
         'cmake_minimum_required(VERSION 3.25)',
         'project(slices NONE)',

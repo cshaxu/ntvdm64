@@ -30,7 +30,7 @@ Within a layer the order below implies no dependency between peers.
 | [S7 closed](../etc/evidence/t513-s7.md) | A | lib-win32 | Generic Windows services, handles, cancellation and actual callers |
 | [S8 closed](../etc/evidence/t513-s8.md) | B | compat | Necessity of each conversion, lifetime and callback against modern APIs |
 | [S9 closed](../etc/evidence/t513-s9.md) | C1 | non-mvdm | Original XP providers, ordered subset and remaining B overlap |
-| S10 | C2 | mvdm-host | Original call chains, adaptation ledger, CPU variants and VDD implementations including VCDEX |
+| [S10 closed](../etc/evidence/t513-s10.md) | C2 | mvdm-host | Original call chains, adaptation ledger, CPU variants and VDD implementations including VCDEX |
 | S11 | D | common | Protocol ownership, transport, repeated validation and resource release |
 | S12 | E | frontend-base | Frontend instance state, handoff, cancellation and last reader |
 | S13 | E | worker-base | Shared worker control, input, publication and shutdown |

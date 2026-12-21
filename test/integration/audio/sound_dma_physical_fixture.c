@@ -16,8 +16,6 @@
 
 extern void sas_init(PHY_ADDR), c_cpu_init(void), c_setPG(int), c_setPE(int), c_setCR3(IU32);
 extern IU8 *c_GetLinAdd(IU32);
-extern int mvdm_softpc_guest_memory_begin(session *);
-extern void mvdm_softpc_guest_memory_end(session *);
 extern DMA_ADAPT *pDmaAdp;
 extern DMA_CNTRL *pDcp;
 extern WORD Chan;
@@ -286,7 +284,7 @@ int main(void)
     session_initialize(&owner,41);
     if(!session_activate(&owner)||!session_thread_bind(&owner))return 2;
     sas_init(0x200000);
-    if(!mvdm_softpc_guest_memory_begin(&owner))return 2;
+    if(!session_guest_memory_begin(&owner))return 2;
     c_cpu_init();SbDmaChannel=1;
     if(!PrepareWaveInitialization())return 2;
     pDmaAdp=&dma;pDcp=&dma.controller[0];Chan=1;dma.pages.page[1]=8;
@@ -729,7 +727,7 @@ int main(void)
     if (!opened || !pending) return 85;
     CleanUpWave();DeleteCriticalSection(&DspLock);
     if(opened || pending || eoi || overflow || opens!=closes)return 12;
-    mvdm_softpc_guest_memory_end(&owner);
+    session_guest_memory_end(&owner);
     fprintf(stderr,"PASS %u real DSP/CCPU transfers; SIGIO backpressure, physical paging, decrement/wrap, WinMM ring refill, deferred completion, cancellation/reopen, MIDI parser, cleanup\n",cases);
     return 0;
 }

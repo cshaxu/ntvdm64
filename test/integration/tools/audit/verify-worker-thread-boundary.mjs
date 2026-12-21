@@ -14,7 +14,7 @@ const assertIndependent = text => assert.doesNotMatch(text, /ntvdm-exe\/|worker-
 const thread = read('src/lib-win32/thread/thread.c') + read('src/lib-win32/thread/thread.h');
 assertIndependent(thread);
 assert.throws(() => assertIndependent(thread + '\n#include "ntvdm-exe/session/session.h"'));
-const compat = read('src/compat/thread_start.c') + read('src/compat/include/thread_lifecycle.h');
+const compat = read('src/compat/private/guest_threads.c') + read('src/compat/include/thread_lifecycle.h');
 assert.doesNotMatch(compat, /common\/|worker-base\/|ntvdm-exe\/|mvdm-host\/|session_thread_/i);
 assert.match(read('src/ntvdm-exe/softpc/mvdm_standalone_worker.c'), /opennt_thread_initialize\(\)/i);
 assert.doesNotMatch(read('src/vdmredir-dll/source/mvdm_redirector_dll_entry.c'), /thread_initialize/i);

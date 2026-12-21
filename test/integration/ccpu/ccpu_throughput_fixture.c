@@ -74,7 +74,7 @@ int main(void)
         setup_global_data_ptr() == NULL)
         return 1;
     sas_init(UINT32_C(0x00200000));
-    if (!mvdm_softpc_guest_memory_begin(&owner)) {
+    if (!session_guest_memory_begin(&owner)) {
         sas_term();
         return 2;
     }
@@ -95,7 +95,7 @@ int main(void)
         return 4;
     }
     CloseHandle(thread);
-    mvdm_softpc_guest_memory_end(&owner);
+    session_guest_memory_end(&owner);
     if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL)) {
         sas_term();
         return 5;

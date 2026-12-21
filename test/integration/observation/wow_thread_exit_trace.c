@@ -1,6 +1,6 @@
 /* Diagnostic-only build substitution; no guest writes or exit-policy changes. */
 #define opennt_exit_thread observed_original_exit_thread
-#include "../../../src/compat/thread_start.c"
+#include "../../../src/compat/private/guest_threads.c"
 #undef opennt_exit_thread
 #include <stdio.h>
 

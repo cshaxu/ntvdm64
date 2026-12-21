@@ -23,7 +23,6 @@ static void mvdm_vm_executor_destroy(void *p) { (void)p; }
 static int ntvdm_vm_host_destroy(void *p) { (void)p; return 0; }
 static void mvdm_softpc_ccpu_wait_end(void) {}
 static int wow_user_session_detach(void *p) { (void)p; return 1; }
-static void mvdm_softpc_guest_memory_end(session *s) { session_guest_memory_end(s); }
 static void ntvdm_shadow_registry_shutdown(void) {}
 void OpenNtBaseClientDisconnectCurrent(void) { ++disconnects; }
 static void ntvdm_console_client_end(session *s) { ++console_ends; s->console_client=NULL; }

@@ -99,7 +99,7 @@ int main(void)
     report("before sas_init\n");
     sas_init(0x200000);
     report("after sas_init\n");
-    CHECK(mvdm_softpc_guest_memory_begin(&owner));
+    CHECK(session_guest_memory_begin(&owner));
     setup_vga_globals();
     {
         ULONG before, after, largest, result = 0xdeadbeef;
@@ -361,7 +361,7 @@ int main(void)
         CHECK(DeleteObject(bitmap) && DeleteDC(dc));
         report("real DIB GDI/guest bidirectional sharing PASS\n");
     }
-    mvdm_softpc_guest_memory_end(&owner);
+    session_guest_memory_end(&owner);
     sas_term();
     free(gdp);
     CHECK(session_thread_unbind(&owner) && session_dispose_with_reason(&owner,NULL,NULL));

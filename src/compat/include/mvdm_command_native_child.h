@@ -9,7 +9,6 @@ const char *mvdm_command_native_child_environment(void);
 BOOL mvdm_command_native_child_is_dos(uint16_t,uint16_t,uint16_t);
 int mvdm_command_native_child_execute(const char *);
 void mvdm_command_native_child_apply(compat_command_child_request *);
-DWORD mvdm_command_prepare_comspec(char *,const char *);
 void mvdm_command_native_child_finish(void);
 typedef struct native_capture mvdm_command_capture;
 typedef struct {

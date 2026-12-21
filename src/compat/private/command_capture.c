@@ -149,14 +149,6 @@ BOOL mvdm_command_native_child_is_dos(WORD ds,WORD si,WORD es)
     SetLastError(saved);
     return yes;
 }
-DWORD mvdm_command_prepare_comspec(PSTR cmd,PCSTR tail)
-{
-    DWORD n=GetEnvironmentVariableA("COMSPEC",cmd,MAX_PATH);
-    if(!n||n>=MAX_PATH)return ERROR_BAD_ENVIRONMENT;
-    if(tail&&FAILED(StringCchPrintfA(cmd+n,MAX_PATH-n," /c %s",tail)))return ERROR_BAD_ENVIRONMENT;
-    return 0;
-}
-
 #include "compat/include/mvdm_vm_capture.h"
 #include "compat/include/mvdm_vm_text.h"
 
@@ -175,8 +167,8 @@ DWORD mvdm_vm_command_snapshot(uint32_t address,uint32_t bytes,child **capture,n
     if(!memchr(dir,0,sizeof(dir)))return ERROR_BAD_PATHNAME;
     mvdm_command_capture_input input={NULL,d[1],(WORD)f[15],(WORD)f[1],(WORD)f[14],0,(WORD)f[13],(WORD)f[2],(BYTE)f[7],0};
     if(op==10||((f[7]>>8)&255)){
-        DWORD err=mvdm_command_prepare_comspec(comspec,NULL);
-        if(err)return err;
+        DWORD n=GetEnvironmentVariableA("COMSPEC",comspec,MAX_PATH);
+        if(!n||n>=MAX_PATH)return ERROR_BAD_ENVIRONMENT;
         input.service=op==10?MVDM_COMMAND_SERVICE_INTERACTIVE:MVDM_COMMAND_SERVICE_EXECUTE;
         if(op==10)input.host_command=comspec;
     }

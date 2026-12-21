@@ -98,7 +98,7 @@ fixture(worker-io-connection CL test/worker-base/connection_test.c src/worker-ba
 # The guest TEB implementation is portable. Its production thread startup and
 # x86 PEB layout are not part of the dual-architecture RTL/printer fixtures.
 ntvdm_source_projection(guest-teb.c "${NTVDM_REPO}/src/compat/private/guest_threads.c"
-  "guest_teb_view *guest_current_teb(void)" "#include \"lib-win32/thread/thread.h\""
+  "guest_teb_view *guest_current_teb(void)" "#undef ExitThread"
   "#include \"compat/include/opennt_support_thread.h\"\n#undef NtCurrentTeb\n" TRUE)
 fixture_objects(rtl_input "${CMAKE_BINARY_DIR}/guest-teb.c")
 fixture(rtl-counted-oem CL test/compat/rtl_counted_oem_test.c src/compat/private/guest_oem.c src/compat/private/guest_fs.c @rtl_input)
@@ -219,14 +219,13 @@ fixture_objects(memory_lease src/compat/private/lease.c)
 fixture_objects(memory_context src/compat/private/host_context.c)
 fixture_objects(memory_coordination "${CMAKE_BINARY_DIR}/guest-memory-coordination.c")
 set(memory_provider @memory_lease @memory_context @memory_coordination)
-set(memory_sources
-  src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.c src/ntvdm-exe/session/session.c)
 fixture(base-console-handle-contract CL test/compat/base_console_handle_test.c
   src/compat/private/launch_dispatch.c)
 set_property(TARGET base-console-handle-contract_objects PROPERTY FIXTURE_LIBRARIES user32.lib ntdll.lib)
 fixture(guest_memory_lease_boundary_test CL test/compat/guest_memory_lease_boundary_test.c
   @memory_lease)
-fixture(guest_memory_lease_test CL test/ntvdm-exe/session/guest_memory_lease_test.c ${memory_sources} ${memory_provider})
+fixture(guest_memory_lease_test CL test/ntvdm-exe/session/guest_memory_lease_test.c
+  src/ntvdm-exe/session/session.c ${memory_provider})
 fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c ${memory_provider})
 ntvdm_source_projection(dem-handle-io.inc "${NTVDM_REPO}/src/mvdm-host/dos/dem/demhndl.c"
   "VOID demRead (VOID)" "/* demChgFilePtr -" "" TRUE)
