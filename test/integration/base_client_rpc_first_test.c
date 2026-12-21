@@ -285,7 +285,7 @@ static int frontend_root_parent(void)
         REQUIRE(GetExitCodeProcess(child.hProcess,&result));CloseHandle(child.hProcess);
         REQUIRE(result==(index ? 38u : 37u));
         if (!index) {
-            common_rpc_connection view=OpenNtBaseClientExecutionConnection(NULL);
+            common_rpc_connection view=OpenNtBaseClientControlConnection(NULL);
             common_rpc_management management={view.binding,view.process};
             DTASKMGR_WORKER *items=NULL;DTASKMGR_KEY key={0};ULONG count=0,item;
             REQUIRE(!common_rpc_task_snapshot(&management,&count,&items));
@@ -466,7 +466,7 @@ static int ntvwm_public_startup(void)
 
 static int prove_stream_receipt_rundown(void)
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(NULL);
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     HANDLE reader=NULL,writer=NULL;
     DWORD available=0;
     ULONG receipt=0;

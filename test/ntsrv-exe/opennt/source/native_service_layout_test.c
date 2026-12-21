@@ -1,6 +1,6 @@
 #include <base_server.h>
 #include "basesrv.h"
-#include "common/base_srv/base_values.h"
+#include "common/protocol/vdm_protocol.h"
 #include <stdio.h>
 #include <stdint.h>
 
@@ -15,7 +15,6 @@ int main(void)
     size_t native_bits=sizeof(void *)*8;
     if(sizeof(ULONG)!=4 || sizeof(DWORD)!=4 ||
        sizeof(broker_vdm_check_values)!=36 ||
-       sizeof(broker_vdm_update_values)!=16 ||
        sizeof(broker_vdm_get_values)!=32)return 1;
     if(sizeof(CLIENT_ID)!=2*sizeof(void *) ||
        sizeof(CSR_THREAD)!=(native_bits==64?24u:12u) ||
@@ -39,6 +38,6 @@ int main(void)
            (DWORD)(ULONG_PTR)client.UniqueProcess!=ids[i] ||
            (DWORD)(ULONG_PTR)client.UniqueThread!=ids[i])return 3;
     }
-    printf("PASS %zu-bit native CSR layouts; fixed wire=36/16/32; high numeric PID/TID/receipt and parent tag identities\n",native_bits);
+    printf("PASS %zu-bit native CSR layouts; fixed wire=36/32; high numeric PID/TID/receipt and parent tag identities\n",native_bits);
     return 0;
 }

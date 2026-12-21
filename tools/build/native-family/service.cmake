@@ -20,13 +20,12 @@ family_unit("obj/opennt-base-bindings/reservation.obj" "${NTVDM_REPO}/src/ntsrv-
 family_archive("opennt-base-bindings.lib"
   "obj/opennt-base-bindings/service.obj" "obj/opennt-base-bindings/service-core.obj" "obj/opennt-base-bindings/worker-registry.obj" "obj/opennt-base-bindings/frontend-registry.obj" "obj/opennt-base-bindings/native-commands.obj" "obj/opennt-base-bindings/service-lifecycle.obj" "obj/opennt-base-bindings/service-management.obj" "obj/opennt-base-bindings/task-observation.obj" "obj/opennt-base-bindings/worker-spawn.obj" "obj/opennt-base-bindings/dispatch.obj" "obj/opennt-base-bindings/resources.obj" "obj/opennt-base-bindings/reservation.obj")
 family_unit("obj/opennt-base-bindings/command.obj" "${NTVDM_REPO}/src/common/base_srv/base_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/opennt-base-bindings/values.obj" "${NTVDM_REPO}/src/common/base_srv/base_values.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/opennt-base-bindings/payload.obj" "${NTVDM_REPO}/src/common/base_srv/base_payload.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/opennt-base-bindings/startup.obj" "${NTVDM_REPO}/src/common/base_srv/base_startup.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/opennt-base-bindings/config-command.obj" "${NTVDM_REPO}/src/compat/private/server_config.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "")
 family_archive("common-base-srv-bindings.lib"
-  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/values.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/opennt-base-bindings/config-command.obj" "obj/common/native_image.obj")
+  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/opennt-base-bindings/config-command.obj" "obj/common/native_image.obj")
 family_unit("obj/broker-transport/rpc_security.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/rpc_security.c" "${native_flags} /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /we4013 /O2" "obj/basesrv/service.h")
 family_archive("broker-transport.lib"
   "obj/broker-transport/rpc_security.obj")
@@ -39,15 +38,13 @@ family_unit("obj/common/system_root.obj" "${NTVDM_REPO}/src/compat/private/roots
 family_archive("common-root.lib"
   "obj/common/system_root.obj")
 family_unit("obj/common/rpc_memory_crt.obj" "${NTVDM_REPO}/src/common/rpc/memory_crt.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/native_command.obj" "${NTVDM_REPO}/src/common/rpc/native_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/common/frontend_control.obj" "${NTVDM_REPO}/src/common/rpc/frontend_control.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/worker_control.obj" "${NTVDM_REPO}/src/common/rpc/worker_control.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/common/management.obj" "${NTVDM_REPO}/src/common/rpc/management.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/common/dos_observation.obj" "${NTVDM_REPO}/src/common/rpc/dos_observation.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/common/interface_query.obj" "${NTVDM_REPO}/src/common/rpc/interface_query.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h" "obj/basesrv/rpc_management.h")
 family_unit("obj/common/rpc_management_stub.obj" "obj/basesrv/rpc_management_c.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h" "obj/basesrv/rpc_management.h")
 family_archive("common-rpc.lib"
-  "obj/common/rpc_memory_crt.obj" "obj/common/native_command.obj" "obj/common/frontend_control.obj" "obj/common/worker_control.obj" "obj/common/management.obj" "obj/common/dos_observation.obj" "obj/common/interface_query.obj" "obj/common/rpc_management_stub.obj")
+  "obj/common/rpc_memory_crt.obj" "obj/common/frontend_control.obj" "obj/common/management.obj" "obj/common/dos_observation.obj" "obj/common/interface_query.obj" "obj/common/rpc_management_stub.obj")
 family_win32(rpc)
 family_win32(pipe)
 family_win32(process-observation)

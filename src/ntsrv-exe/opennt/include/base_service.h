@@ -214,12 +214,11 @@ BOOL OpenNtBaseServiceWorkerReservation(OPENNT_BASE_CONNECTION *,uint64_t *reser
 DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
     void *input,uint32_t bytes,void *output,uint32_t capacity,uint32_t *required,
     HANDLE *parent_event,uint32_t *parent_receipt);
-/* Update carries scalar entry input only.  For PROCESS_HANDLE the broker
+/* Local admission. Zero undo_state registers a worker. The broker
  * resolves the source-shaped pseudo-handle to the worker retained under the
  * authenticated launch reservation; its parent event is a typed RPC attachment. */
 DWORD OpenNtBaseServiceUpdate(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
-    const void *input,uint32_t bytes,void *output,uint32_t capacity,uint32_t *required,
-    HANDLE *parent_event,uint32_t *parent_receipt);
+    DWORD binary,DWORD task,WORD undo_state,HANDLE *parent_event,uint32_t *parent_receipt);
 DWORD OpenNtBaseServiceExitCode(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
     uint32_t parent_receipt,DWORD *exit_code);
 /* Source-shaped BasepSetReenterCount binding.  The client cannot supply a

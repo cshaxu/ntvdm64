@@ -13,29 +13,22 @@
 #include "common/protocol/frontend_protocol.h"
 #include "lib-win32/process-observation/console_members.h"
 #include "lib-win32/rpc/local_binding.h"
-#include "common/rpc/native_command.h"
 #include "common/rpc/frontend_control.h"
-#include "common/rpc/worker_control.h"
 #include "common/rpc/dos_observation.h"
 #include "lib-win32/rpc/async_call.h"
 #include "common/rpc/interface_query.h"
 #include "common/base_srv/base_rpc_client_internal.h"
 
-typedef struct OPENNT_BASE_RPC_CLIENT {
-    RPC_BINDING_HANDLE binding;
-    VDM_CONNECTION connection;
-    HANDLE process;
-    HANDLE server;
-    HANDLE worker_shutdown,worker_console_close,worker_wow_task_close;
-    HANDLE stop;
-    HANDLE watcher;
+/* One authenticated connection per process. Role calls borrow this view. */
+static struct {
+    common_rpc_connection peer;
+    HANDLE server,worker_shutdown,worker_console_close,worker_wow_task_close;
+    PTP_WAIT watcher;
     void (*lost)(void *);
-    void *lost_context;
-    ULONG generation;
+    void (*cleanup)(void);
     volatile LONG local_failure;
-} OPENNT_BASE_RPC_CLIENT;
+} client;
 
-static OPENNT_BASE_RPC_CLIENT client;
 typedef struct wow_task_binding {
     struct wow_task_binding *next;
     uint64_t ticket;
@@ -91,48 +84,35 @@ DWORD WINAPI OpenNtBaseClientFindWowTask(uint64_t identity, USHORT *htask)
     return *htask ? ERROR_SUCCESS : ERROR_NOT_FOUND;
 }
 
-/* Optional execution-side resource cleanup, absent in frontend consumers. */
-static PVOID volatile execution_cleanup;
-
-static common_rpc_connection client_rpc_view(void)
-{
-    common_rpc_connection view={client.binding,client.connection,client.process,client.generation};
-    return view;
-}
-
 /* Role facades borrow the one process binding; they never reconnect or set a
  * current role/instance. The app joins all callers before core disconnect. */
 common_rpc_connection OpenNtBaseClientControlConnection(HANDLE *server)
 {
     if(server)*server=client.server;
-    return client_rpc_view();
+    return client.peer;
 }
 
-/* Borrowed for a synchronous launch-side call. No resource ownership moves. */
-common_rpc_connection OpenNtBaseClientExecutionConnection(void (*cleanup)(void))
+/* Registered during initialization before role threads borrow the connection. */
+void OpenNtBaseClientOnDisconnect(void (*cleanup)(void))
 {
-    (void)InterlockedCompareExchangePointer(&execution_cleanup,(PVOID)cleanup,NULL);
-    return client_rpc_view();
+    client.cleanup=cleanup;
 }
 
 DWORD OpenNtBaseClientObserveDosEvent(const common_dos_observation *fact,BOOL gap,HANDLE stop)
 {
-    common_rpc_connection view=client_rpc_view();
-    return common_rpc_observe_dos_event(&view,fact,gap,stop);
+    return common_rpc_observe_dos_event(&client.peer,fact,gap,stop);
 }
 
 /* Notify only confirmed death of the authenticated service process. Neither
  * process termination nor role-specific resource cleanup belongs in transport. */
-static DWORD WINAPI broker_lifetime_watch(void *context)
+static void CALLBACK broker_lifetime_watch(PTP_CALLBACK_INSTANCE instance,void *context,
+    PTP_WAIT wait,TP_WAIT_RESULT result)
 {
-    OPENNT_BASE_RPC_CLIENT *state=context;
-    HANDLE waits[2]={state->stop,state->server};
-    DWORD result=WaitForMultipleObjects(2,waits,FALSE,INFINITE);
-    if (result==WAIT_OBJECT_0+1) {
-        (void)OpenNtBaseClientFailure(ERROR_INVALID_HANDLE);
-        state->lost(state->lost_context);
-    }
-    return result==WAIT_FAILED ? GetLastError() : ERROR_SUCCESS;
+    (void)wait;
+    if (result != WAIT_OBJECT_0) return;
+    CallbackMayRunLong(instance);
+    (void)OpenNtBaseClientFailure(ERROR_INVALID_HANDLE);
+    client.lost(context);
 }
 
 /* UNKNOWN_IF also occurs while a healthy-version endpoint drains. Query the
@@ -172,34 +152,26 @@ DWORD OpenNtBaseClientConnectCurrentTimeout(DWORD milliseconds)
     broker_rpc_scope scope;
     WCHAR endpoint[128];
     DWORD error=ERROR_GEN_FAILURE;
-    ULONG generation=0;
-    VDM_CONNECTION connection=NULL;
     ULONGLONG deadline=milliseconds==INFINITE ? 0 : GetTickCount64()+milliseconds;
-    RPC_ASYNC_STATE async;
 
     if(!milliseconds)return ERROR_TIMEOUT;
-    if (client.connection) return ERROR_ALREADY_EXISTS;
+    if (client.peer.connection) return ERROR_ALREADY_EXISTS;
     if (!broker_rpc_capture_scope(&scope)) return GetLastError();
     wsprintfW(endpoint,BROKER_RPC_ENDPOINT_FORMAT,scope.session,
         (ULONG)scope.logon.HighPart,scope.logon.LowPart,scope.package_id);
     /* Preserve this source-shaped client's historical binding-failure result;
      * the neutral mechanism itself returns the precise RPC status. */
-    if(common_rpc_bind_local(endpoint,&client.binding))goto done;
+    if(common_rpc_bind_local(endpoint,&client.peer.binding))goto done;
     /* Original BaseSrvUpdateDOSEntry duplicates the authenticated worker's
      * self pseudo-handle; no broader process access is needed. */
-    client.process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE|PROCESS_DUP_HANDLE,
+    client.peer.process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE|PROCESS_DUP_HANDLE,
         FALSE,GetCurrentProcessId());
-    if (!client.process) { error=GetLastError(); goto done; }
-    error=common_rpc_begin_async(&async);if(error)goto done;
-    RpcTryExcept {
-        Client_Connect(&async,client.binding,client.process,APP_PROTOCOL_VERSION,
-            (unsigned char *)expected,&server_protocol,server_version,&connection,&generation,
-            &client.server,&client.worker_shutdown,&client.worker_console_close,&client.worker_wow_task_close);
-    }
-    RpcExcept(1) { error=RpcExceptionCode(); }
-    RpcEndExcept
-    error=common_rpc_end_async(&async,error,NULL,common_rpc_remaining_ms(deadline));
-    if (error==RPC_S_UNKNOWN_IF) error=classify_missing_interface(client.binding,deadline);
+    if (!client.peer.process) { error=GetLastError(); goto done; }
+    COMMON_RPC_ASYNC_WAIT(error,NULL,common_rpc_remaining_ms(deadline),Client_Connect,
+        client.peer.binding,client.peer.process,APP_PROTOCOL_VERSION,
+        (unsigned char *)expected,&server_protocol,server_version,&client.peer.connection,&client.peer.generation,
+        &client.server,&client.worker_shutdown,&client.worker_console_close,&client.worker_wow_task_close);
+    if (error==RPC_S_UNKNOWN_IF) error=classify_missing_interface(client.peer.binding,deadline);
     /* A confirmed legacy RPC major cannot decode this Connect signature. */
     if (error==RPC_S_PROCNUM_OUT_OF_RANGE ||
         (error==ERROR_REVISION_MISMATCH && !server_protocol)) {
@@ -212,10 +184,7 @@ DWORD OpenNtBaseClientConnectCurrentTimeout(DWORD milliseconds)
             APP_PROTOCOL_VERSION,APP_VERSION,server_protocol,(const char *)server_version);
         error=ERROR_REVISION_MISMATCH;
     }
-    /* Retain any returned context solely for cleanup on a rejected response;
-     * it never becomes available to original BaseClient task operations. */
-    if (connection) { client.connection=connection; client.generation=generation; }
-    if (!error && (!connection || !generation)) error=ERROR_INVALID_DATA;
+    if (!error && (!client.peer.connection || !client.peer.generation)) error=ERROR_INVALID_DATA;
     if (error) goto done;
     if (!client.server || WaitForSingleObject(client.server,0)!=WAIT_TIMEOUT) {
         error=RPC_S_SERVER_UNAVAILABLE; goto done;
@@ -235,9 +204,8 @@ done:
 
 DWORD OpenNtBaseClientReportCurrentConsoleMembers(void)
 {
-    RPC_ASYNC_STATE async;
     DWORD count,error,*members=NULL;
-    if (!client.connection || !client.process) return ERROR_INVALID_STATE;
+    if (!common_rpc_connected(&client.peer)) return ERROR_INVALID_STATE;
     error=OpenNtBaseClientFailure(0);if(error)return error;
     /* Only the attached root samples identity. Preserve its two-read ceiling;
      * common owns allocation, never authentication or registration policy. */
@@ -247,15 +215,9 @@ DWORD OpenNtBaseClientReportCurrentConsoleMembers(void)
         if(error==ERROR_GEN_FAILURE)error=ERROR_INVALID_HANDLE;
         goto done;
     }
-    error=common_rpc_begin_async(&async);if(error)goto done;
-    RpcTryExcept {
-        Client_ReportConsoleMembers(&async,client.binding,client.connection,client.process,
-            client.generation,count,members);
-    }
-    RpcExcept(1) { error=RpcExceptionCode(); }
-    RpcEndExcept
-    error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,client.server,
-        INFINITE));
+    COMMON_RPC_ASYNC_WAIT(error,client.server,INFINITE,Client_ReportConsoleMembers,
+        COMMON_RPC_PEER(&client.peer),count,members);
+    error=OpenNtBaseClientFailure(error);
 done:
     common_console_members_release(members);
     return error;
@@ -265,146 +227,55 @@ DWORD OpenNtBaseClientWatchBroker(void (*lost)(void *),void *context)
 {
     if (!client.server || !lost) return ERROR_INVALID_STATE;
     if (client.watcher) return ERROR_ALREADY_EXISTS;
-    client.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if (!client.stop) return GetLastError();
-    client.lost=lost;client.lost_context=context;
-    client.watcher=CreateThread(NULL,0,broker_lifetime_watch,&client,0,NULL);
-    if (!client.watcher) {
-        DWORD error=GetLastError();
-        CloseHandle(client.stop);client.stop=NULL;
-        return error;
-    }
+    client.watcher=CreateThreadpoolWait(broker_lifetime_watch,context,NULL);
+    if(!client.watcher)return GetLastError();
+    client.lost=lost;
+    SetThreadpoolWait(client.watcher,client.server,NULL);
     return ERROR_SUCCESS;
 }
 
 void OpenNtBaseClientStopBrokerWatch(void)
 {
-    if(client.watcher) {
-        SetEvent(client.stop);
-        WaitForSingleObject(client.watcher,INFINITE);
-        CloseHandle(client.watcher);client.watcher=NULL;
-    }
-    if(client.stop){CloseHandle(client.stop);client.stop=NULL;}
-    client.lost=NULL;client.lost_context=NULL;
+    if(!client.watcher)return;
+    SetThreadpoolWait(client.watcher,NULL,NULL);
+    WaitForThreadpoolWaitCallbacks(client.watcher,TRUE);
+    CloseThreadpoolWait(client.watcher);
+    client.watcher=NULL;
 }
 
 void OpenNtBaseClientDisconnectCurrent(void)
 {
-    VDM_CONNECTION connection;
-    void (*cleanup)(void);
     OpenNtBaseClientStopBrokerWatch();
-    if (!client.local_failure && client.connection && client.binding && client.process &&
+    if (!client.local_failure && common_rpc_connected(&client.peer) &&
         (!client.server || WaitForSingleObject(client.server,0)==WAIT_TIMEOUT)) {
-        RPC_ASYNC_STATE async;
-        DWORD error=common_rpc_begin_async(&async);
-        connection=client.connection;
-        if(!error) {
-            RpcTryExcept {
-                Client_Disconnect(&async,client.binding,client.process,
-                    client.generation,&connection);
-            }
-            RpcExcept(1) { error=RpcExceptionCode(); }
-            RpcEndExcept
-            /* Cleanup never replaces the caller's established task result.
-             * Drain cancellation before releasing context/binding storage. */
-            (void)common_rpc_end_async(&async,error,client.server,
-                INFINITE);
-        }
+        DWORD ignored;
+        COMMON_RPC_ASYNC_WAIT(ignored,client.server,INFINITE,Client_Disconnect,
+            client.peer.binding,client.peer.process,client.peer.generation,&client.peer.connection);
     }
-    if (client.process) CloseHandle(client.process);
-    if (client.server) CloseHandle(client.server);
-    if (client.worker_shutdown) CloseHandle(client.worker_shutdown);
-    if (client.worker_console_close) CloseHandle(client.worker_console_close);
-    if (client.worker_wow_task_close) CloseHandle(client.worker_wow_task_close);
-    if (client.binding) RpcBindingFree(&client.binding);
-    cleanup=(void (*)(void))InterlockedExchangePointer(&execution_cleanup,NULL);
-    if (cleanup) cleanup();
+    common_rpc_discard(&client.peer.process);
+    common_rpc_discard(&client.server);
+    common_rpc_discard(&client.worker_shutdown);
+    common_rpc_discard(&client.worker_console_close);
+    common_rpc_discard(&client.worker_wow_task_close);
+    if (client.peer.binding) RpcBindingFree(&client.peer.binding);
+    if (client.cleanup) client.cleanup();
     OpenNtBaseClientForgetWowTask((ULONG)-1);
     ZeroMemory(&client,sizeof(client));
 }
 
-static DWORD client_worker_event(DWORD (*query)(const common_rpc_connection *,HANDLE *),HANDLE *output)
-{
-    common_rpc_connection state=client_rpc_view();
-    DWORD error;
-    if(!output)return ERROR_INVALID_PARAMETER;
-    *output=NULL;
-    error=OpenNtBaseClientFailure(0);
-    if(!error)error=OpenNtBaseClientFailure(query(&state,output));
-    if(error && *output){CloseHandle(*output);*output=NULL;}
-    return error;
-}
-DWORD OpenNtBaseClientWorkerFrontendCapability(HANDLE *capability)
-{ return client_worker_event(common_rpc_worker_frontend_capability,capability); }
-
-DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE frontend,HANDLE *capability)
-{
-    common_rpc_connection state=client_rpc_view();
-    DWORD error;
-    if(!capability)return ERROR_INVALID_PARAMETER;
-    *capability=NULL;
-    error=OpenNtBaseClientFailure(0);
-    if(!error)error=OpenNtBaseClientFailure(common_rpc_acquire_console_context(&state,frontend,capability));
-    if(error && *capability){CloseHandle(*capability);*capability=NULL;}
-    return error;
-}
-static DWORD client_worker_handle(DWORD (*query)(const common_rpc_connection *,HANDLE),HANDLE handle)
-{
-    common_rpc_connection state=client_rpc_view();
-    DWORD error=OpenNtBaseClientFailure(0);if(error)return error;
-    return OpenNtBaseClientFailure(query(&state,handle));
-}
-DWORD OpenNtBaseClientBindConsoleContext(HANDLE capability)
-{ return client_worker_handle(common_rpc_bind_console_context,capability); }
-
-DWORD OpenNtBaseClientGetNextNativeCommand(DWORD capacity,BYTE *payload,DWORD *bytes,HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,DWORD *request,DWORD *caller_generation)
-{
-    common_rpc_connection view=client_rpc_view();
-    return common_rpc_next_native_command(&view,capacity,payload,bytes,caller_process,
-        execution,frontend,request,caller_generation);
-}
-
-DWORD OpenNtBaseClientNativeStartupResult(DWORD caller_generation,DWORD request,DWORD status,HANDLE target,HANDLE receipt)
-{
-    common_rpc_connection view=client_rpc_view();
-    DWORD error=OpenNtBaseClientFailure(0);if(error)return error;
-    return OpenNtBaseClientFailure(common_rpc_native_startup_result(&view,caller_generation,request,status,target,receipt));
-}
-
-DWORD OpenNtBaseClientRegisterNativeBackend(HANDLE frontend)
-{ return client_worker_handle(common_rpc_register_native_backend,frontend); }
 DWORD OpenNtBaseClientCompleteWorkerChannel(DWORD request,DWORD exit_code)
 {
     return OpenNtBaseClientCompleteNativeRequest(request,exit_code,0,0);
 }
-DWORD OpenNtBaseClientCompleteNativeRequest(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
-{
-    common_rpc_connection view=client_rpc_view();
-    DWORD error=OpenNtBaseClientFailure(0);if(error)return error;
-    return OpenNtBaseClientFailure(common_rpc_complete_native_command(&view,request,exit_code,io_error,io_flags));
-}
 DWORD OpenNtBaseClientBindNativeTarget(DWORD request,HANDLE target,HANDLE receipt)
 {
-    RPC_ASYNC_STATE async;
     DWORD error=ERROR_INVALID_STATE;
-    if(!request || !target || !receipt || !client.connection || !client.binding || !client.process)
+    if(!request || !target || !receipt || !common_rpc_connected(&client.peer))
         return error;
     error=OpenNtBaseClientFailure(0);if(error)return error;
-    error=common_rpc_begin_async(&async);if(error)return error;
-    RpcTryExcept {
-        Client_BindNativeTarget(&async,client.binding,client.connection,client.process,
-            client.generation,request,target,receipt);
-    }
-    RpcExcept(1) {error=RpcExceptionCode();}
-    RpcEndExcept
-    return OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,INFINITE));
+    COMMON_RPC_ASYNC(error,Client_BindNativeTarget,COMMON_RPC_PEER(&client.peer),request,target,receipt);
+    return OpenNtBaseClientFailure(error);
 }
-
-
-
-
-
-
 
 DWORD OpenNtBaseClientBrokerProcess(HANDLE *server)
 {
@@ -417,54 +288,21 @@ DWORD OpenNtBaseClientBrokerProcess(HANDLE *server)
 }
 DWORD OpenNtBaseClientStartNativeWorker(DWORD native_type,HANDLE *worker)
 {
-    RPC_ASYNC_STATE async;
     DWORD error=ERROR_INVALID_STATE;
     if(!worker)return ERROR_INVALID_PARAMETER;
     *worker=NULL;
-    if(!client.connection || !client.binding || !client.process)return error;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    error=common_rpc_begin_async(&async);if(error)return error;
-    RpcTryExcept {
-        Client_StartNativeWorker(&async,client.binding,client.connection,client.process,
-            client.generation,native_type,worker);
-    }
-    RpcExcept(1) { error=RpcExceptionCode(); }
-    RpcEndExcept
-    error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,INFINITE));
-    if(error && *worker){CloseHandle(*worker);*worker=NULL;}
+    BASE_CALL(error,client.peer,Client_StartNativeWorker,native_type,worker);
+    if(error)common_rpc_discard(worker);
     return error;
-}
-DWORD OpenNtBaseClientSubmitNativeRequest(DWORD operation,HANDLE frontend,DWORD bytes,BYTE *payload,
-    HANDLE *target,HANDLE *receipt,DWORD *request)
-{
-    common_rpc_connection view=client_rpc_view();
-    DWORD error;
-    if(!target || !receipt || !request)return ERROR_INVALID_PARAMETER;
-    *target=*receipt=NULL;*request=0;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    error=OpenNtBaseClientFailure(common_rpc_submit_native_request(&view,operation,frontend,bytes,payload,target,receipt,request));
-    if(error){if(*target)CloseHandle(*target);if(*receipt)CloseHandle(*receipt);
-        *target=*receipt=NULL;*request=0;}
-    return error;
-}
-DWORD OpenNtBaseClientFinishNativeRequest(DWORD request,DWORD *exit_code,DWORD *target_completed)
-{
-    common_rpc_connection view=client_rpc_view();
-    DWORD error;
-    if(!exit_code || !target_completed)return ERROR_INVALID_PARAMETER;
-    *exit_code=*target_completed=0;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    return OpenNtBaseClientFailure(common_rpc_finish_native_request(&view,request,exit_code,target_completed));
 }
 DWORD OpenNtBaseClientStartFrontend(uint64_t window,BOOL borrowed,
     HANDLE *root,HANDLE *capability,HANDLE *restored)
 {
-    common_rpc_connection state=client_rpc_view();
     DWORD error;
     if(!root || !capability || !restored)return ERROR_INVALID_PARAMETER;
     *root=*capability=*restored=NULL;
     error=OpenNtBaseClientFailure(0);if(error)return error;
-    error=OpenNtBaseClientFailure(common_rpc_start_frontend(&state,window,borrowed,root,capability,restored));
+    error=OpenNtBaseClientFailure(common_rpc_start_frontend(&client.peer,window,borrowed,root,capability,restored));
     /* A successful wire reply can race confirmed service loss. Do not leak
      * its attachments or publish success after the final failure decision. */
     if(error){
@@ -475,13 +313,11 @@ DWORD OpenNtBaseClientStartFrontend(uint64_t window,BOOL borrowed,
     return error;
 }
 
-
 DWORD OpenNtBaseClientWaitFrontendConsoleRestored(void)
 {
-    common_rpc_connection state=client_rpc_view();
     DWORD error=OpenNtBaseClientFailure(0);
     if(error)return error;
-    return OpenNtBaseClientFailure(common_rpc_wait_frontend_console_restored(&state));
+    return OpenNtBaseClientFailure(common_rpc_wait_frontend_console_restored(&client.peer));
 }
 
 DWORD OpenNtBaseClientWorkerShutdownEvent(HANDLE *shutdown)
@@ -497,7 +333,7 @@ DWORD OpenNtBaseClientWorkerControls(HANDLE *server,HANDLE *shutdown,HANDLE *con
 {
     if(!server || !shutdown || !console_close || !wow_task_close)return ERROR_INVALID_PARAMETER;
     *server=NULL;*shutdown=NULL;*console_close=NULL;*wow_task_close=NULL;
-    if(!client.connection || !client.server || !client.worker_shutdown)return ERROR_INVALID_STATE;
+    if(!client.peer.connection || !client.server || !client.worker_shutdown)return ERROR_INVALID_STATE;
     *server=client.server;*shutdown=client.worker_shutdown;*console_close=client.worker_console_close;
     *wow_task_close=client.worker_wow_task_close;
     return ERROR_SUCCESS;
@@ -505,20 +341,17 @@ DWORD OpenNtBaseClientWorkerControls(HANDLE *server,HANDLE *shutdown,HANDLE *con
 
 DWORD WINAPI OpenNtBaseClientBindWowTask(ULONG task,USHORT htask,uint64_t *identity)
 {
-    RPC_ASYNC_STATE async;DWORD error;hyper value=0;
+    DWORD error;hyper value=0;
     wow_task_binding *entry;
     /* Shared WOW supplies its original iTask; a separate WOW is authenticated
      * by its consumed one-shot reservation and deliberately supplies zero. */
     if(!identity || !htask)return ERROR_INVALID_PARAMETER;*identity=0;
-    if(!client.connection || !client.binding || !client.process)return ERROR_ACCESS_DENIED;
+    if(!common_rpc_connected(&client.peer))return ERROR_ACCESS_DENIED;
     entry = HeapAlloc(GetProcessHeap(), 0, sizeof(*entry));
     if (!entry) return ERROR_NOT_ENOUGH_MEMORY;
-    error=common_rpc_begin_async(&async);
-    if (!error) {
-        RpcTryExcept {Client_BindWowTask(&async,client.binding,client.connection,client.process,client.generation,task,htask,&value);}
-        RpcExcept(1){error=RpcExceptionCode();} RpcEndExcept
-        error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,client.server,INFINITE));
-    }
+    COMMON_RPC_ASYNC_WAIT(error,client.server,INFINITE,Client_BindWowTask,
+        COMMON_RPC_PEER(&client.peer),task,htask,&value);
+    error=OpenNtBaseClientFailure(error);
     if (error || !value) {
         HeapFree(GetProcessHeap(), 0, entry);
         return error ? error : ERROR_INVALID_DATA;
@@ -532,53 +365,43 @@ DWORD WINAPI OpenNtBaseClientBindWowTask(ULONG task,USHORT htask,uint64_t *ident
 }
 DWORD WINAPI OpenNtBaseClientRetireWowTask(uint64_t identity)
 {
-    RPC_ASYNC_STATE async;DWORD error;
+    DWORD error;
     if(!identity)return ERROR_INVALID_PARAMETER;
     forget_wow_task(0, identity);
-    if(!client.connection || !client.binding || !client.process)return ERROR_ACCESS_DENIED;
-    error=common_rpc_begin_async(&async);if(error)return error;
-    RpcTryExcept {Client_RetireWowTask(&async,client.binding,client.connection,client.process,client.generation,(hyper)identity);}
-    RpcExcept(1){error=RpcExceptionCode();} RpcEndExcept
-    return OpenNtBaseClientFailure(common_rpc_end_async(&async,error,client.server,INFINITE));
+    if(!common_rpc_connected(&client.peer))return ERROR_ACCESS_DENIED;
+    COMMON_RPC_ASYNC_WAIT(error,client.server,INFINITE,Client_RetireWowTask,
+        COMMON_RPC_PEER(&client.peer),(hyper)identity);
+    return OpenNtBaseClientFailure(error);
 }
 DWORD OpenNtBaseClientTakeWowTaskClose(uint64_t *identity)
 {
-    RPC_ASYNC_STATE async;DWORD error;hyper value=0;
+    DWORD error;hyper value=0;
     if(!identity)return ERROR_INVALID_PARAMETER;*identity=0;
-    if(!client.connection || !client.binding || !client.process)return ERROR_ACCESS_DENIED;
-    error=common_rpc_begin_async(&async);if(error)return error;
-    RpcTryExcept {Client_TakeWowTaskClose(&async,client.binding,client.connection,client.process,client.generation,&value);}
-    RpcExcept(1){error=RpcExceptionCode();} RpcEndExcept
-    error=common_rpc_end_async(&async,error,client.server,INFINITE);
-    if(!error)*identity=(uint64_t)value;return OpenNtBaseClientFailure(error);
+    if(!common_rpc_connected(&client.peer))return ERROR_ACCESS_DENIED;
+    COMMON_RPC_ASYNC_WAIT(error,client.server,INFINITE,Client_TakeWowTaskClose,
+        COMMON_RPC_PEER(&client.peer),&value);
+    if(!error)*identity=(uint64_t)value;
+    return OpenNtBaseClientFailure(error);
 }
 DWORD WINAPI OpenNtBaseClientFailWowTaskClose(uint64_t identity)
 {
-    RPC_ASYNC_STATE async;DWORD error;
+    DWORD error;
     if(!identity)return ERROR_INVALID_PARAMETER;
-    if(!client.connection || !client.binding || !client.process)return ERROR_ACCESS_DENIED;
-    error=common_rpc_begin_async(&async);if(error)return error;
-    RpcTryExcept {Client_FailWowTaskClose(&async,client.binding,client.connection,client.process,client.generation,(hyper)identity);}
-    RpcExcept(1){error=RpcExceptionCode();} RpcEndExcept
-    return OpenNtBaseClientFailure(common_rpc_end_async(&async,error,client.server,INFINITE));
+    if(!common_rpc_connected(&client.peer))return ERROR_ACCESS_DENIED;
+    COMMON_RPC_ASYNC_WAIT(error,client.server,INFINITE,Client_FailWowTaskClose,
+        COMMON_RPC_PEER(&client.peer),(hyper)identity);
+    return OpenNtBaseClientFailure(error);
 }
 
 static DWORD client_request_exit(DWORD scope)
 {
-    RPC_ASYNC_STATE async={0};
     DWORD error=OpenNtBaseClientFailure(0);
     if(error)return error;
-    if(!client.binding || !client.connection || !client.process)return ERROR_INVALID_STATE;
+    if(!common_rpc_connected(&client.peer))return ERROR_INVALID_STATE;
     /* Local RPC ignores RPC_C_OPT_CALL_TIMEOUT. Reuse the existing async
      * completion/cancellation owner without changing concurrent GetNext calls. */
-    error=common_rpc_begin_async(&async);if(error)return error;
-    RpcTryExcept {
-        Client_RequestParticipantExit(&async,client.binding,client.connection,
-            client.process,client.generation,scope);
-    }
-    RpcExcept(1){error=RpcExceptionCode();}
-    RpcEndExcept
-    error=common_rpc_end_async(&async,error,client.server,INFINITE);
+    COMMON_RPC_ASYNC_WAIT(error,client.server,INFINITE,Client_RequestParticipantExit,
+        COMMON_RPC_PEER(&client.peer),scope);
     return OpenNtBaseClientFailure(error);
 }
 
@@ -588,83 +411,28 @@ DWORD OpenNtBaseClientRequestParticipantExit(void)
 DWORD OpenNtBaseClientRequestConsoleExit(void)
 { return client_request_exit(OPENNT_EXIT_CONSOLE); }
 
-DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *release)
-{ return client_worker_event(common_rpc_worker_io_release_event,release); }
-
-DWORD OpenNtBaseClientWorkerIoTransition(DWORD action)
-{
-    common_rpc_connection state=client_rpc_view();
-    DWORD error=OpenNtBaseClientFailure(0);if(error)return error;
-    return OpenNtBaseClientFailure(common_rpc_worker_io_transition(&state,action));
-}
-DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decision)
-{
-    common_rpc_connection state=client_rpc_view();
-    DWORD error;
-    if(!decision)return ERROR_INVALID_PARAMETER;
-    *decision=WORKER_IO_KEEP;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    error=OpenNtBaseClientFailure(common_rpc_worker_io_checkpoint(&state,reason,request,decision));
-    if(error)*decision=WORKER_IO_KEEP;
-    return error;
-}
-
-
 DWORD OpenNtBaseClientRetainFrontendRoot(HANDLE capability,HANDLE *root,DWORD *generation)
 {
-    RPC_ASYNC_STATE async;
     DWORD error=ERROR_INVALID_STATE;
     if (!root || !generation) return ERROR_INVALID_PARAMETER;
     *root=NULL;*generation=0;
-    if (!client.connection || !client.binding || !client.process) return error;
+    if (!common_rpc_connected(&client.peer)) return error;
     error=OpenNtBaseClientFailure(0);if(error)return error;
-    error=common_rpc_begin_async(&async);if(error)return error;
-    RpcTryExcept {
-        Client_RetainFrontendRoot(&async,client.binding,client.connection,client.process,
-            client.generation,capability,root,generation);
-    }
-    RpcExcept(1) { error=RpcExceptionCode(); }
-    RpcEndExcept
-    error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,INFINITE));
+    COMMON_RPC_ASYNC(error,Client_RetainFrontendRoot,COMMON_RPC_PEER(&client.peer),
+        capability,root,generation);
+    error=OpenNtBaseClientFailure(error);
     if (error) {
-        if (*root) CloseHandle(*root);
-        *root=NULL;*generation=0;
+        common_rpc_discard(root);
+        *generation=0;
     }
     return error;
 }
 
 DWORD OpenNtBaseClientRequestFrontend(HANDLE capability)
 {
-    RPC_ASYNC_STATE async;
     DWORD error=ERROR_INVALID_STATE;
-    if (!client.connection || !client.binding || !client.process) return error;
+    if (!common_rpc_connected(&client.peer)) return error;
     error=OpenNtBaseClientFailure(0);if(error)return error;
-    error=common_rpc_begin_async(&async);if(error)return error;
-    RpcTryExcept {
-        Client_RequestFrontend(&async,client.binding,client.connection,client.process,
-            client.generation,capability);
-    }
-    RpcExcept(1) { error=RpcExceptionCode(); }
-    RpcEndExcept
-    return OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,INFINITE));
-}
-
-
-
-
-DWORD OpenNtBaseClientWaitFrontend(HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready)
-{
-    common_rpc_connection state=client_rpc_view();
-    DWORD error;
-    if(!pipe || !frontend || !frontend_generation || !ready)return ERROR_INVALID_PARAMETER;
-    *pipe=*frontend=*ready=NULL;*frontend_generation=0;
-    error=OpenNtBaseClientFailure(0);
-    if(!error)error=OpenNtBaseClientFailure(common_rpc_take_frontend(&state,pipe,frontend,frontend_generation,ready,TRUE));
-    if(error) {
-        if(*pipe)CloseHandle(*pipe);
-        if(*frontend)CloseHandle(*frontend);
-        if(*ready)CloseHandle(*ready);
-        *pipe=*frontend=*ready=NULL;*frontend_generation=0;
-    }
-    return error;
+    COMMON_RPC_ASYNC(error,Client_RequestFrontend,COMMON_RPC_PEER(&client.peer),capability);
+    return OpenNtBaseClientFailure(error);
 }

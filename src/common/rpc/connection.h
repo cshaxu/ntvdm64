@@ -13,4 +13,16 @@ typedef struct common_rpc_connection {
     HANDLE process;
     DWORD generation;
 } common_rpc_connection;
+
+static __inline BOOL common_rpc_connected(const common_rpc_connection *state)
+{
+    return state && state->binding && state->connection && state->process;
+}
+#define COMMON_RPC_PEER(view) (view)->binding,(view)->connection,(view)->process,(view)->generation
+
+static __inline void common_rpc_discard(HANDLE *output)
+{
+    if (*output) CloseHandle(*output);
+    *output=NULL;
+}
 #endif

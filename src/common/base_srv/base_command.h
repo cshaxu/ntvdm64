@@ -24,18 +24,6 @@ BOOL OpenNtBaseEncodeCheckReply(const BASE_API_MSG *,uint32_t request,uint32_t g
     void *,uint32_t capacity,uint32_t *required);
 BOOL OpenNtBaseApplyCheckReply(const void *,uint32_t bytes,uint32_t generation,
     uint32_t request,PBASE_API_MSG);
-/* Update request carries only scalar inputs; worker/wait handles are separate
- * authenticated resources. The caller must initialize the original task ID. */
-BOOL OpenNtBaseEncodeUpdateCommand(const BASE_API_MSG *,uint32_t request,uint32_t generation,
-    void *,uint32_t capacity,uint32_t *required);
-BOOL OpenNtBaseDecodeUpdateCommand(const void *,uint32_t bytes,uint32_t generation,
-    PBASE_API_MSG,uint32_t *request);
-/* Update has no scalar output beyond NTSTATUS. Its parent wait handle is
- * separately bound before the original caller consumes a successful reply. */
-BOOL OpenNtBaseEncodeUpdateReply(const BASE_API_MSG *,uint32_t request,uint32_t generation,
-    void *,uint32_t capacity,uint32_t *required);
-BOOL OpenNtBaseApplyUpdateReply(const void *,uint32_t bytes,uint32_t generation,
-    uint32_t request,PBASE_API_MSG);
 #include "base_payload.h"
 /* Per-call native ownership. Initialize to zero; prepare reserves all reply
  * storage before source consumption. Never serialize this structure. */

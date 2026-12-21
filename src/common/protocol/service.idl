@@ -1,4 +1,37 @@
+/* MIDL reads this method list twice, for the wire declarations and service.acf.
+ * Concurrent calls must make progress during the blocking native receive.
+ * The service lock protects shared state. RPC still serializes context rundown. */
+#ifdef SERVICE_ACF
+#define ASYNC_RPC(name,args) [async] name()
+#define CONCURRENT_RPC(name,args) [async] name([context_handle_noserialize] connection)
+#define BLOCKING_RPC(name,args) name([context_handle_noserialize] connection)
+interface vdm_service {
+#else
+#define ASYNC_RPC(name,args) error_status_t name args
+#define CONCURRENT_RPC ASYNC_RPC
+#define BLOCKING_RPC ASYNC_RPC
 import "wtypes.idl";
+
+/* Shared parameter lists keep the wire order and typed attachments explicit.
+ * Connectionless calls authenticate process and version without a context. */
+#define VDM_CALL [in] handle_t binding, \
+    [in] VDM_CONNECTION connection, \
+    [in, system_handle(sh_process)] HANDLE process, \
+    [in] unsigned long generation
+#define FRONTEND_CALL VDM_CALL, \
+    [in] hyper frontend_instance, \
+    [in] unsigned long frontend_generation
+#define CLIENT_VERSION [in] unsigned long protocol, \
+    [in] byte application_version[32]
+#define UNREGISTERED_CALL [in] handle_t binding, \
+    [in, system_handle(sh_process)] HANDLE process, CLIENT_VERSION
+#define FRONTEND_ATTACHMENTS [out, system_handle(sh_pipe)] HANDLE *channel, \
+    [out, system_handle(sh_process)] HANDLE *frontend, \
+    [out] unsigned long *frontend_generation, \
+    [out, system_handle(sh_event)] HANDLE *ready
+#define VDM_REQUEST [in] unsigned long request_bytes, \
+    [in, size_is(request_bytes)] byte *request
+
 [
     uuid(7d3e78bd-0472-4736-8797-e64e966d692e),
     version(69.0),
@@ -7,244 +40,114 @@ import "wtypes.idl";
 interface vdm_service
 {
     typedef [context_handle] void *VDM_CONNECTION;
-    error_status_t RequestParticipantExit(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] unsigned long scope);
-    error_status_t WorkerIoCheckpoint(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] unsigned long reason,
-        [in] unsigned long request, [out] unsigned long *decision);
-    error_status_t WorkerIoTransition(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] unsigned long action);
-    error_status_t FrontendIoDisconnected(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation);
+#endif
+    CONCURRENT_RPC(RequestParticipantExit,(VDM_CALL, [in] unsigned long scope));
+    CONCURRENT_RPC(WorkerIoCheckpoint,(VDM_CALL, [in] unsigned long reason,
+        [in] unsigned long request, [out] unsigned long *decision));
+    CONCURRENT_RPC(WorkerIoTransition,(VDM_CALL, [in] unsigned long action));
+    CONCURRENT_RPC(FrontendIoDisconnected,(FRONTEND_CALL));
     /* Copied native launch/control only; worker/frontend I/O stays direct.
      * operation is 1 (launch) or 2 (parent resume).  Frontend capability is
      * validated after reservation-exact CUI/GUI worker selection, not used to
      * infer the operation. */
-    error_status_t SubmitNativeRequest(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in, range(1,2)] unsigned long operation,
+    ASYNC_RPC(SubmitNativeRequest,(VDM_CALL, [in, range(1,2)] unsigned long operation,
         [in, system_handle(sh_event)] HANDLE frontend,
         [in, range(0,1048576)] unsigned long bytes,
         [in, unique, size_is(bytes)] byte *payload,
         [out, system_handle(sh_process)] HANDLE *target,
         [out, system_handle(sh_event)] HANDLE *receipt,
-        [out] unsigned long *request);
-    error_status_t FinishNativeRequest(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] unsigned long request,
+        [out] unsigned long *request));
+    ASYNC_RPC(FinishNativeRequest,(VDM_CALL, [in] unsigned long request,
         [out] unsigned long *exit_code,
         /* True only after this caller consumes a real target completion.
          * Final I/O failure is separate from an unfinished worker failure. */
-        [out] unsigned long *target_completed);
+        [out] unsigned long *target_completed));
     /* Original Check selects kind/task; the caller cannot choose an image,
      * command line, creation flags or a worker process to resume. */
-    error_status_t StartVdmWorker(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in, range(2,65536)] unsigned long environment_chars,
+    ASYNC_RPC(StartVdmWorker,(VDM_CALL, [in, range(2,65536)] unsigned long environment_chars,
         [in, size_is(environment_chars)] wchar_t *environment,
         [in] unsigned long show_window,
         [in, system_handle(sh_event)] HANDLE frontend,
         [out, system_handle(sh_process)] HANDLE *worker,
         [out, system_handle(sh_event)] HANDLE *parent,
-        [out] unsigned long *parent_receipt);
-    error_status_t StartNativeWorker(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long native_type,
-        [out, system_handle(sh_process)] HANDLE *worker);
+        [out] unsigned long *parent_receipt));
+    ASYNC_RPC(StartNativeWorker,(VDM_CALL, [in] unsigned long native_type,
+        [out, system_handle(sh_process)] HANDLE *worker));
     /* The broker creates the exact product frontend. Console operations are
      * performed by that frontend against this authenticated caller. */
-    error_status_t StartFrontend(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] hyper console_window,
+    ASYNC_RPC(StartFrontend,(VDM_CALL, [in] hyper console_window,
         [in] unsigned long borrowed,
         [out, system_handle(sh_process)] HANDLE *root,
         [out, system_handle(sh_event)] HANDLE *capability,
-        [out, system_handle(sh_event)] HANDLE *restored);
+        [out, system_handle(sh_event)] HANDLE *restored));
     /* Startup outcome from the exact broker-admitted frontend process.
      * This is not the later Console restoration acknowledgement. */
-    error_status_t FrontendStartupResult(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in, system_handle(sh_event)] HANDLE capability,
-        [in] unsigned long status);
-    error_status_t FrontendConsoleRestored(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation);
-    error_status_t FrontendCloseQuiesced(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation);
-    error_status_t WaitFrontendConsoleRestored(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation);
+    ASYNC_RPC(FrontendStartupResult,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
+        [in] unsigned long status));
+    CONCURRENT_RPC(FrontendConsoleRestored,(FRONTEND_CALL));
+    CONCURRENT_RPC(FrontendCloseQuiesced,(FRONTEND_CALL));
+    ASYNC_RPC(WaitFrontendConsoleRestored,(VDM_CALL));
     /* Service-directed I/O release, not task completion or worker shutdown.
      * The recipient receives synchronize rights only. */
-    error_status_t WorkerIoReleaseEvent(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [out, system_handle(sh_event)] HANDLE *release);
-    error_status_t CompleteWorkerChannel(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] unsigned long request,
+    ASYNC_RPC(WorkerIoReleaseEvent,(VDM_CALL, [out, system_handle(sh_event)] HANDLE *release));
+    CONCURRENT_RPC(CompleteWorkerChannel,(VDM_CALL, [in] unsigned long request,
         [in] unsigned long exit_code,
-        [in] unsigned long io_error, [in] unsigned long io_flags);
+        [in] unsigned long io_error, [in] unsigned long io_flags));
     /* Native worker's one-command blocking acquire.  This is deliberately
      * shaped as GetNext rather than a transport wait: the recipient owns one
      * admitted Direct command, completes it, and then acquires the next. */
-    error_status_t GetNextNativeCommand(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in, range(1,1048576)] unsigned long capacity,
+    BLOCKING_RPC(GetNextNativeCommand,(VDM_CALL, [in, range(1,1048576)] unsigned long capacity,
         [out, size_is(capacity), length_is(*bytes)] byte *payload,
         [out] unsigned long *bytes,
         [out, system_handle(sh_process)] HANDLE *caller_process,
         [out, system_handle(sh_event)] HANDLE *execution,
         [out, system_handle(sh_event)] HANDLE *frontend,
-        [out] unsigned long *request, [out] unsigned long *caller_generation);
-    error_status_t NativeStartupResult(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] unsigned long caller_generation,
+        [out] unsigned long *request, [out] unsigned long *caller_generation));
+    CONCURRENT_RPC(NativeStartupResult,(VDM_CALL, [in] unsigned long caller_generation,
         [in] unsigned long request, [in] unsigned long status,
         [in, system_handle(sh_process)] HANDLE target,
-        [in, system_handle(sh_event)] HANDLE receipt);
-    error_status_t RegisterNativeBackend(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in, system_handle(sh_event)] HANDLE frontend);
+        [in, system_handle(sh_event)] HANDLE receipt));
+    CONCURRENT_RPC(RegisterNativeBackend,(VDM_CALL, [in, system_handle(sh_event)] HANDLE frontend));
     /* The authenticated native worker binds an admitted direct record to the
      * actual target it just created.  This is a typed process attachment,
      * never a launcher-nominated numeric PID. */
-    error_status_t BindNativeTarget(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] unsigned long request,
+    CONCURRENT_RPC(BindNativeTarget,(VDM_CALL, [in] unsigned long request,
         [in, system_handle(sh_process)] HANDLE target,
-        [in, system_handle(sh_event)] HANDLE receipt);
+        [in, system_handle(sh_event)] HANDLE receipt));
     /* Execution Console association only; not frontend ownership or task selection. */
-    error_status_t AcquireConsoleContext(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in, system_handle(sh_event)] HANDLE frontend,
-        [out, system_handle(sh_event)] HANDLE *capability);
-    error_status_t BindConsoleContext(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in, system_handle(sh_event)] HANDLE capability);
-    error_status_t WorkerFrontendCapability(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [out, system_handle(sh_event)] HANDLE *capability);
-    error_status_t RegisterFrontendRoot(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in, system_handle(sh_event)] HANDLE capability,
-        [out] hyper *frontend_instance, [out] unsigned long *frontend_generation);
-    error_status_t RegisterFrontendLease(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation, [in] hyper console_window,
+    ASYNC_RPC(AcquireConsoleContext,(VDM_CALL, [in, system_handle(sh_event)] HANDLE frontend,
+        [out, system_handle(sh_event)] HANDLE *capability));
+    ASYNC_RPC(BindConsoleContext,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability));
+    ASYNC_RPC(WorkerFrontendCapability,(VDM_CALL,
+        [out, system_handle(sh_event)] HANDLE *capability));
+    CONCURRENT_RPC(RegisterFrontendRoot,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
+        [out] hyper *frontend_instance, [out] unsigned long *frontend_generation));
+    CONCURRENT_RPC(RegisterFrontendLease,(FRONTEND_CALL, [in] hyper console_window,
         [in] unsigned long creator_pid, [in] unsigned long borrowed,
         [in, system_handle(sh_event)] HANDLE retire,
-        [in, system_handle(sh_event)] HANDLE restored);
-    error_status_t FrontendJoinCandidate(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation,
-        [out] unsigned long *nonce, [out] unsigned long *candidate_pid);
-    error_status_t FrontendJoinDecision(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation, [in] unsigned long nonce,
-        [in] unsigned long same_console);
-    error_status_t FrontendLeaseReady(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation);
-    error_status_t RetainFrontendRoot(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in, system_handle(sh_event)] HANDLE capability,
+        [in, system_handle(sh_event)] HANDLE restored));
+    CONCURRENT_RPC(FrontendJoinCandidate,(FRONTEND_CALL,
+        [out] unsigned long *nonce, [out] unsigned long *candidate_pid));
+    CONCURRENT_RPC(FrontendJoinDecision,(FRONTEND_CALL, [in] unsigned long nonce,
+        [in] unsigned long same_console));
+    CONCURRENT_RPC(FrontendLeaseReady,(FRONTEND_CALL));
+    ASYNC_RPC(RetainFrontendRoot,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
         [out, system_handle(sh_process)] HANDLE *root,
-        [out] unsigned long *root_generation);
-    error_status_t RequestFrontend(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in, system_handle(sh_event)] HANDLE capability);
+        [out] unsigned long *root_generation));
+    ASYNC_RPC(RequestFrontend,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability));
     /* Success with request=0 and worker=NULL instructs the frontend to close
      * its sole I/O endpoint and acknowledge FrontendIoDisconnected. Nonzero
      * request delivers an authenticated endpoint for a new connection. */
-    error_status_t FrontendRequest(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation,
-        [out] unsigned long *request,
-        [out, system_handle(sh_process)] HANDLE *worker);
-    error_status_t AttachFrontendRequest(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation, [in] unsigned long request,
+    CONCURRENT_RPC(FrontendRequest,(FRONTEND_CALL, [out] unsigned long *request,
+        [out, system_handle(sh_process)] HANDLE *worker));
+    CONCURRENT_RPC(AttachFrontendRequest,(FRONTEND_CALL, [in] unsigned long request,
         [in, system_handle(sh_pipe)] HANDLE channel,
-        [in, system_handle(sh_event)] HANDLE ready);
+        [in, system_handle(sh_event)] HANDLE ready));
     /* Direct frontend channel attachments only. No input/frame payloads or
      * caller-selected worker identity pass through these methods. */
-    error_status_t TakeFrontend(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [out, system_handle(sh_pipe)] HANDLE *channel,
-        [out, system_handle(sh_process)] HANDLE *frontend,
-        [out] unsigned long *frontend_generation,
-        [out, system_handle(sh_event)] HANDLE *ready);
-    error_status_t WaitFrontend(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [out, system_handle(sh_pipe)] HANDLE *channel,
-        [out, system_handle(sh_process)] HANDLE *frontend,
-        [out] unsigned long *frontend_generation,
-        [out, system_handle(sh_event)] HANDLE *ready);
+    CONCURRENT_RPC(TakeFrontend,(VDM_CALL, FRONTEND_ATTACHMENTS));
+    CONCURRENT_RPC(WaitFrontend,(VDM_CALL, FRONTEND_ATTACHMENTS));
+#ifndef SERVICE_ACF
     typedef struct _DTASKMGR_KEY {
         hyper instance;
         unsigned long category;
@@ -286,79 +189,41 @@ interface vdm_service
     } DOS_OBSERVATION_FACT;
     /* Lifecycle capabilities are returned atomically with admission, not
      * fetched through separate post-Connect RPCs. */
-    error_status_t Connect(
-        [in] handle_t binding,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long protocol,
-        [in] byte application_version[32],
-        [out] unsigned long *server_protocol,
+#endif
+    ASYNC_RPC(Connect,(UNREGISTERED_CALL, [out] unsigned long *server_protocol,
         [out] byte server_version[32],
         [out] VDM_CONNECTION *connection,
         [out] unsigned long *generation,
         [out, system_handle(sh_process)] HANDLE *server,
         [out, system_handle(sh_event)] HANDLE *shutdown,
         [out, system_handle(sh_event)] HANDLE *console_close,
-        [out, system_handle(sh_event)] HANDLE *wow_task_close);
+        [out, system_handle(sh_event)] HANDLE *wow_task_close));
     /* The worker maps the returned broker identity to its own current
      * original TD/HTASK.  HTASK is never made a management or wire selector. */
-    error_status_t BindWowTask(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] unsigned long task,
+    CONCURRENT_RPC(BindWowTask,(VDM_CALL, [in] unsigned long task,
         [in, range(1,65535)] unsigned short htask,
-        [out] hyper *identity);
-    error_status_t RetireWowTask(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] hyper identity);
-    error_status_t TakeWowTaskClose(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [out] hyper *identity);
-    error_status_t FailWowTaskClose(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] hyper identity);
+        [out] hyper *identity));
+    CONCURRENT_RPC(RetireWowTask,(VDM_CALL, [in] hyper identity));
+    CONCURRENT_RPC(TakeWowTaskClose,(VDM_CALL, [out] hyper *identity));
+    CONCURRENT_RPC(FailWowTaskClose,(VDM_CALL, [in] hyper identity));
     /* A launcher reports only the PIDs currently attached to its own
      * Console.  BaseSrv compares this local observation with authenticated
      * connections to choose an existing ConsoleRecord; no helper process,
      * Console HANDLE or caller-selected worker crosses the boundary. */
-    error_status_t ReportConsoleMembers(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long member_count,
-        [in, size_is(member_count)] unsigned long member_ids[]);
-    error_status_t First(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [out] unsigned long *first);
+    ASYNC_RPC(ReportConsoleMembers,(VDM_CALL, [in] unsigned long member_count,
+        [in, size_is(member_count)] unsigned long member_ids[]));
+    ASYNC_RPC(First,(VDM_CALL, [out] unsigned long *first));
     /* The fixed-size reply is the copied BasepCheckVDM scalar envelope.
      * A resident VDM's source-shaped parent completion event crosses only as
      * a typed attachment; the companion receipt remains broker-local for
      * the original BasepGetVDMExitCode lookup. */
-    error_status_t Check(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long request_bytes,
-        [in, size_is(request_bytes)] byte *request,
+    ASYNC_RPC(Check,(VDM_CALL, VDM_REQUEST,
         [out] unsigned long *parent_event_count,
         [out, system_handle(sh_event), size_is(,*parent_event_count)] HANDLE **parent_events,
         [out] unsigned long *parent_receipt,
         [out] unsigned long *reply_bytes,
-        [out] byte reply[40]);
-    error_status_t Get(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long request_bytes,
-        [in, size_is(request_bytes)] byte *request,
+        [out] byte reply[40]));
+    ASYNC_RPC(Get,(VDM_CALL, VDM_REQUEST,
         [out] unsigned long *wait_event_count,
         [out, system_handle(sh_event), size_is(,*wait_event_count)] HANDLE **wait_events,
         /* Standard streams are returned only through authenticated typed
@@ -375,153 +240,72 @@ interface vdm_service
         [out] unsigned long *file_stream_count,
         [out, system_handle(sh_file), size_is(,*file_stream_count)] HANDLE **file_streams,
         [out] unsigned long *reply_bytes,
-        [out, size_is(,*reply_bytes)] byte **reply);
+        [out, size_is(,*reply_bytes)] byte **reply));
     /* ExitVDM has no caller-owned command payload.  The worker states only
      * which original branch it is executing and, for WOW, the original task
      * identifier.  Console identity remains bound to its authenticated
      * connection.  The reply is deliberately a Boolean: a worker-local wait
      * event was already delivered by Get and must now be closed locally. */
-    error_status_t Exit(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long is_wow,
+    ASYNC_RPC(Exit,(VDM_CALL, [in] unsigned long is_wow,
         [in] unsigned long wow_task,
-        [out] unsigned long *close_worker_wait);
+        [out] unsigned long *close_worker_wait));
     /* A receipt identifies the broker-local parent wait object already
      * created by original BaseSrv.  It is not a handle and is valid only for
      * this authenticated connection/generation. */
-    error_status_t ExitCode(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long parent_receipt,
-        [out] unsigned long *exit_code);
+    ASYNC_RPC(ExitCode,(VDM_CALL, [in] unsigned long parent_receipt,
+        [out] unsigned long *exit_code));
     /* This carries only the original INCREMENT_REENTER_COUNT or
      * DECREMENT_REENTER_COUNT selector.  Console identity stays bound to
      * the authenticated connection at BaseSrv, just as it is for GetNext. */
-    error_status_t Reenter(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long increment);
-    error_status_t Disconnect(
+    ASYNC_RPC(Reenter,(VDM_CALL, [in] unsigned long increment));
+    ASYNC_RPC(Disconnect,(
         [in] handle_t binding,
         [in, system_handle(sh_process)] HANDLE process,
         [in] unsigned long generation,
-        [in,out] VDM_CONNECTION *connection);
-    error_status_t AttachFile(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long role,
+        [in,out] VDM_CONNECTION *connection));
+    ASYNC_RPC(AttachFile,(VDM_CALL, [in] unsigned long role,
         [in, system_handle(sh_file)] HANDLE stream,
-        [out] unsigned long *receipt);
-    error_status_t AttachPipe(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long role,
+        [out] unsigned long *receipt));
+    ASYNC_RPC(AttachPipe,(VDM_CALL, [in] unsigned long role,
         [in, system_handle(sh_pipe)] HANDLE stream,
-        [out] unsigned long *receipt);
-    error_status_t RevokeStream(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long receipt);
+        [out] unsigned long *receipt));
+    ASYNC_RPC(RevokeStream,(VDM_CALL, [in] unsigned long receipt));
     /* These calls deliberately have no VDM_CONNECTION.  A viewer must not
      * become a registered worker/client merely by polling management state. */
-    error_status_t TaskSnapshot(
-        [in] handle_t binding,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long protocol,
-        [in] byte application_version[32],
-        [out] unsigned long *count,
-        [out, size_is(,*count)] DTASKMGR_WORKER **entries);
-    error_status_t CloseManagementNode(
-        [in] handle_t binding,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long protocol,
-        [in] byte application_version[32],
-        [in] DTASKMGR_KEY *key);
-    error_status_t WorkerTaskTrace(
-        [in] handle_t binding,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long protocol,
-        [in] byte application_version[32],
-        [in] DTASKMGR_KEY *key,
+    ASYNC_RPC(TaskSnapshot,(UNREGISTERED_CALL, [out] unsigned long *count,
+        [out, size_is(,*count)] DTASKMGR_WORKER **entries));
+    ASYNC_RPC(CloseManagementNode,(UNREGISTERED_CALL, [in] DTASKMGR_KEY *key));
+    ASYNC_RPC(WorkerTaskTrace,(UNREGISTERED_CALL, [in] DTASKMGR_KEY *key,
         [out] unsigned long *coverage,
         [out] unsigned long *count,
-        [out, size_is(,*count)] WORKER_TRACE_NODE **entries);
+        [out, size_is(,*count)] WORKER_TRACE_NODE **entries));
     /* Connectionless observation only. No worker registration, task receipt
      * or nominated worker/PID; both objects are typed process attachments. */
-    error_status_t ObserveNativeCreationAsync(
+    ASYNC_RPC(ObserveNativeCreationAsync,(
         [in] handle_t binding,
         [in, system_handle(sh_process)] HANDLE reporter,
-        [in] unsigned long protocol,
-        [in] byte application_version[32],
+        CLIENT_VERSION,
         [in, system_handle(sh_process)] HANDLE child,
         [in] unsigned long creation_flags,
-        [out] hyper *node);
+        [out] hyper *node));
     /* Worker-scoped copied facts only; never guest dispatch/completion. */
-    error_status_t ObserveDosEventAsync(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long protocol,
-        [in] byte application_version[32],
+    ASYNC_RPC(ObserveDosEventAsync,(VDM_CALL, CLIENT_VERSION,
         [in] DOS_OBSERVATION_FACT *fact,
-        [in] unsigned long gap);
-    error_status_t RegisterWowExec(
-        [in] handle_t binding,
-        [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] unsigned long window);
-    error_status_t RetireWorkerlessFrontend(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation,
-        [out] unsigned long *retired);
+        [in] unsigned long gap));
+    ASYNC_RPC(RegisterWowExec,(VDM_CALL, [in] unsigned long window));
+    CONCURRENT_RPC(RetireWorkerlessFrontend,(FRONTEND_CALL, [out] unsigned long *retired));
     /* Root-private auto-reset state event. It is separate from the
      * request-ready capability and wakes retirement retry only. */
-    error_status_t FrontendStateChanged(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation,
-        [out, system_handle(sh_event)] HANDLE *state_changed);
-    error_status_t WowStarted(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] unsigned long task);
-    error_status_t WowStartup(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation, [in] unsigned long parent_receipt,
+    CONCURRENT_RPC(FrontendStateChanged,(FRONTEND_CALL,
+        [out, system_handle(sh_event)] HANDLE *state_changed));
+    ASYNC_RPC(WowStarted,(VDM_CALL, [in] unsigned long task));
+    ASYNC_RPC(WowStartup,(VDM_CALL, [in] unsigned long parent_receipt,
         [out, system_handle(sh_event)] HANDLE *event,
-        [out] unsigned long *started);
-    error_status_t RegisterEmbeddedFrontend(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process, [in] unsigned long generation,
-        [in] hyper vm, [in] hyper incarnation,
+        [out] unsigned long *started));
+    CONCURRENT_RPC(RegisterEmbeddedFrontend,(VDM_CALL, [in] hyper vm, [in] hyper incarnation,
         [out] hyper *frontend_instance, [out] unsigned long *frontend_generation,
         [out, system_handle(sh_event)] HANDLE *notification,
-        [out, system_handle(sh_event)] HANDLE *retire);
-    error_status_t CloseFrontendInstance(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process, [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation);
-    error_status_t UnregisterFrontendInstance(
-        [in] handle_t binding, [in] VDM_CONNECTION connection,
-        [in, system_handle(sh_process)] HANDLE process, [in] unsigned long generation,
-        [in] hyper frontend_instance, [in] unsigned long frontend_generation);
+        [out, system_handle(sh_event)] HANDLE *retire));
+    CONCURRENT_RPC(CloseFrontendInstance,(FRONTEND_CALL));
+    CONCURRENT_RPC(UnregisterFrontendInstance,(FRONTEND_CALL));
 }

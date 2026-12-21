@@ -82,7 +82,6 @@ worker_unit("obj/opennt-base-bindings/service-management.obj" "${NTVDM_REPO}/src
 worker_unit("obj/opennt-base-bindings/task-observation.obj" "${NTVDM_REPO}/src/ntsrv-exe/opennt/source/task_observation.c" "${profile_38}")
 worker_unit("obj/opennt-base-bindings/worker-spawn.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/worker_spawn.c" "${profile_22}")
 worker_unit("obj/opennt-base-bindings/command.obj" "${NTVDM_REPO}/src/common/base_srv/base_command.c" "${profile_39}")
-worker_unit("obj/opennt-base-bindings/values.obj" "${NTVDM_REPO}/src/common/base_srv/base_values.c" "${profile_39}")
 worker_unit("obj/opennt-base-bindings/payload.obj" "${NTVDM_REPO}/src/common/base_srv/base_payload.c" "${profile_39}")
 worker_unit("obj/opennt-base-bindings/startup.obj" "${NTVDM_REPO}/src/common/base_srv/base_startup.c" "${profile_39}")
 worker_unit("obj/opennt-base-bindings/dispatch.obj" "${NTVDM_REPO}/src/ntsrv-exe/opennt/source/base_dispatch.c" "${profile_38}")
@@ -90,7 +89,7 @@ worker_unit("obj/opennt-base-bindings/dispatch.obj" "${NTVDM_REPO}/src/ntsrv-exe
 worker_unit("obj/opennt-base-bindings/reservation.obj" "${NTVDM_REPO}/src/ntsrv-exe/opennt/source/base_reservation.c" "${profile_40}")
 
 worker_archive("common-base-srv-bindings.lib"
-  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/values.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/common/native_image.obj" "obj/compat/server_config.obj")
+  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/common/native_image.obj" "obj/compat/server_config.obj")
 worker_archive("opennt-base-bindings.lib"
   "obj/opennt-base-bindings/service.obj" "obj/opennt-base-bindings/service-core.obj" "obj/opennt-base-bindings/worker-registry.obj" "obj/opennt-base-bindings/frontend-registry.obj" "obj/opennt-base-bindings/native-commands.obj" "obj/opennt-base-bindings/service-lifecycle.obj" "obj/opennt-base-bindings/service-management.obj" "obj/opennt-base-bindings/task-observation.obj" "obj/opennt-base-bindings/worker-spawn.obj" "obj/opennt-base-bindings/dispatch.obj" "obj/compat/server_resources.obj" "obj/opennt-base-bindings/reservation.obj" "obj/compat/launch_dispatch.obj")
 worker_unit("obj/broker-transport/rpc_security.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/rpc_security.c" "${profile_41}")
@@ -247,9 +246,7 @@ worker_archive("lib-handle.lib"
 worker_unit("obj/lib-win32/file/identity.obj" "${NTVDM_REPO}/src/lib-win32/file/identity.c" "${profile_22}")
 worker_archive("lib-file.lib"
   "obj/lib-win32/file/identity.obj" "obj/lib-win32/file/native_path.obj")
-worker_unit("obj/common/native_command.obj" "${NTVDM_REPO}/src/common/rpc/native_command.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/common/frontend_control.obj" "${NTVDM_REPO}/src/common/rpc/frontend_control.c" "${profile_49}" "obj/basesrv/service.h")
-worker_unit("obj/common/worker_control.obj" "${NTVDM_REPO}/src/common/rpc/worker_control.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/common/management.obj" "${NTVDM_REPO}/src/common/rpc/management.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/common/dos_observation.obj" "${NTVDM_REPO}/src/common/rpc/dos_observation.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/common/interface_query.obj" "${NTVDM_REPO}/src/common/rpc/interface_query.c" "${profile_49}" "obj/basesrv/rpc_management.h")
@@ -257,16 +254,18 @@ worker_unit("obj/common/rpc_management_stub.obj" "obj/basesrv/rpc_management_c.c
 worker_unit("obj/common/rpc_memory_crt.obj" "${NTVDM_REPO}/src/common/rpc/memory_crt.c" "${profile_49}")
 worker_unit("obj/common/rpc_memory_heap.obj" "${NTVDM_REPO}/src/common/rpc/memory_heap.c" "${profile_49}")
 worker_archive("common-rpc.lib"
-  "obj/common/rpc_memory_crt.obj" "obj/common/native_command.obj" "obj/common/frontend_control.obj" "obj/common/worker_control.obj" "obj/common/management.obj" "obj/common/dos_observation.obj" "obj/common/interface_query.obj" "obj/common/rpc_management_stub.obj")
+  "obj/common/rpc_memory_crt.obj" "obj/common/frontend_control.obj" "obj/common/management.obj" "obj/common/dos_observation.obj" "obj/common/interface_query.obj" "obj/common/rpc_management_stub.obj")
 worker_unit("obj/tests/common_management.obj" "${NTVDM_REPO}/test/common/rpc/management_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-management-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/common_management.obj" "common-rpc.lib" "lib-rpc.lib")
 worker_unit("obj/tests/rpc_interface_query.obj" "${NTVDM_REPO}/test/integration/broker/interface_query_test.c" "${profile_49}")
 worker_link("rpc-interface-query-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/rpc_interface_query.obj" "common-rpc.lib" "lib-rpc.lib")
+worker_unit("obj/common/native_command.obj" "${NTVDM_REPO}/src/common/base_srv/native_command.c" "${profile_49}" "obj/basesrv/service.h")
+worker_unit("obj/common/worker_control.obj" "${NTVDM_REPO}/src/common/base_srv/worker_control.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/tests/common_worker_control.obj" "${NTVDM_REPO}/test/common/rpc/worker_control_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-worker-control-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/common_worker_control.obj" "common-rpc.lib" "lib-rpc.lib")
+  INPUTS "obj/tests/common_worker_control.obj" "obj/common/worker_control.obj" "common-rpc.lib" "lib-rpc.lib")
 worker_unit("obj/tests/common_frontend_control.obj" "${NTVDM_REPO}/test/common/rpc/frontend_control_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-frontend-control-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/common_frontend_control.obj" "obj/common/frontend_rpc_client.obj" "common-rpc.lib" "lib-rpc.lib")
@@ -289,7 +288,8 @@ worker_unit("obj/run16/rpc_client_core.obj" "${NTVDM_REPO}/src/common/base_srv/b
 worker_unit("obj/run16/rpc_client_launch.obj" "${NTVDM_REPO}/src/common/base_srv/base_rpc_client_launch.c" "${profile_53}" "obj/basesrv/service.h")
 worker_unit("obj/common/frontend_rpc_client.obj" "${NTVDM_REPO}/src/common/base_srv/frontend_client.c" "${profile_53}" "obj/basesrv/service.h")
 worker_archive("base-rpc-client-core.lib"
-  "obj/run16/rpc_client_core.obj" "obj/common/frontend_rpc_client.obj")
+  "obj/run16/rpc_client_core.obj" "obj/common/frontend_rpc_client.obj"
+  "obj/common/native_command.obj" "obj/common/worker_control.obj")
 
 worker_unit("obj/tests/base_dispatch.obj" "${NTVDM_REPO}/test/compat/base_dispatch_test.c" "${profile_55}")
 worker_link("base-dispatch-test.exe" "/nologo /subsystem:console /out:$out" "kernel32.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"

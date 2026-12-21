@@ -190,7 +190,7 @@ Object.assign(profiles, {
                 { source: 'test/ntsrv-exe/opennt/source/base_reservation_test.c' }),
             one('dos-observation-fixture', ['PASS DOS occurrence/parent/replay/reuse'],
                 { source: 'test/ntsrv-exe/opennt/source/dos_observation_fixture.c' }),
-            one('native-service-layout-test', [/PASS (32|64)-bit native CSR layouts; fixed wire=36\/16\/32/],
+            one('native-service-layout-test', [/PASS (32|64)-bit native CSR layouts; fixed wire=36\/32/],
                 { source: 'test/ntsrv-exe/opennt/source/native_service_layout_test.c' })
         ]
     },

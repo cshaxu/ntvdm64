@@ -1,5 +1,5 @@
 #include "interface_query.h"
-#include "lib-win32/rpc/async_call.h"
+#include "common/rpc/call.h"
 #include "rpc_management.h"
 
 DWORD common_rpc_classify_interface(RPC_BINDING_HANDLE binding,
@@ -12,9 +12,7 @@ DWORD common_rpc_classify_interface(RPC_BINDING_HANDLE binding,
     if(!binding || !expected)return ERROR_INVALID_PARAMETER;
     if(!common_rpc_remaining_ms(deadline))return ERROR_TIMEOUT;
     error=common_rpc_begin_async(&call);if(error)return error;
-    RpcTryExcept {management_inquire_interfaces(&call,binding,&interfaces,&reply);}
-    RpcExcept(1){error=RpcExceptionCode();}
-    RpcEndExcept
+    COMMON_RPC_TRY(error,management_inquire_interfaces(&call,binding,&interfaces,&reply));
     /* This standard operation has a void return and a separate status output. */
     error=common_rpc_finish_async(&call,error,NULL,common_rpc_remaining_ms(deadline),NULL);
     if(!error)error=reply;

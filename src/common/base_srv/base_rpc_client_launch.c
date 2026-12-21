@@ -16,11 +16,15 @@
 #include "common/base_srv/base_rpc_client.h"
 #include "common/base_srv/base_rpc_client_internal.h"
 #include "common/base_srv/base_rpc_client_launch.h"
-#include "lib-win32/rpc/async_call.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include "compat/include/receipt_roles.h"
 
-static LONG request_id;
+static uint32_t next_request(void)
+{
+    static LONG id;
+    LONG value=InterlockedIncrement(&id);
+    return (uint32_t)(value ? value : InterlockedIncrement(&id));
+}
 static HANDLE parent_event_handle;
 static ULONG parent_receipt;
 
@@ -33,7 +37,6 @@ static void reset_launch(void)
 
 uint64_t OpenNtBaseClientObservationDirect(void)
 {
-    (void)OpenNtBaseClientExecutionConnection(reset_launch);
     /* Read only by the same original guest execution thread as GetNext. */
     return ntvdm_base_observation_direct();
 }
@@ -41,7 +44,6 @@ uint64_t OpenNtBaseClientObservationDirect(void)
 void OpenNtBaseClientSetCommandBinding(opennt_base_console_activate activate,
     struct compat_console_activation *activation)
 {
-    (void)OpenNtBaseClientExecutionConnection(reset_launch);
     ntvdm_base_set_activation(activate,activation);
 }
 
@@ -57,16 +59,10 @@ static BOOL receipt_seen(const ULONG receipts[3],ULONG limit,ULONG receipt)
 static void revoke_streams(const common_rpc_connection *client,const ULONG receipts[3])
 {
     ULONG index;
-    for(index=0;!OpenNtBaseClientFailure(0) && index<3;++index) {
-        RPC_ASYNC_STATE async;DWORD error;
+    for(index=0;index<3;++index) {
+        DWORD error;
         if(!receipts[index] || receipt_seen(receipts,index,receipts[index]))continue;
-        error=common_rpc_begin_async(&async);if(error)break;
-        RpcTryExcept {Client_RevokeStream(&async,client->binding,client->connection,
-            client->process,client->generation,receipts[index]);}
-        RpcExcept(1){error=RpcExceptionCode();}
-        RpcEndExcept
-        (void)OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,
-            INFINITE));
+        BASE_CALL(error,(*client),Client_RevokeStream,receipts[index]);
     }
 }
 
@@ -102,13 +98,8 @@ static DWORD attach_standard_streams(const common_rpc_connection *client,
     DWORD type;
     DWORD error=ERROR_SUCCESS;
     for (index=0;index<3;++index) {
-        /* Original BaseCheckVDM/CSR represents the interactive Console via
-         * its ConsoleRecord, not through the three redirected standard-stream
-         * fields.  The modern Console exposes ordinary Win32 handles, so the
-         * cross-process carrier must recognize them before attempting a file
-         * attachment.  Pipes and files deliberately remain untouched: they
-         * are the original redirection contract and retain their typed
-         * receipts below. */
+        /* ConsoleRecord supplies interactive streams. Only redirected files
+         * and pipes need individual attachments, even on modern hosts. */
         if (OpenNtBaseIsConsoleHandle(values[index]) ||
             current_standard_console(values[index],standard_ids[index])) {
             values[index]=NULL;
@@ -125,24 +116,10 @@ static DWORD attach_standard_streams(const common_rpc_connection *client,
             receipts[index]=receipts[previous]; break;
         }
         if (previous<index) continue;
-        {
-            RPC_ASYNC_STATE async;
-            error=OpenNtBaseClientFailure(0);
-            if(!error)error=common_rpc_begin_async(&async);
-            if(!error) {
-                RpcTryExcept {
-                    if (type==FILE_TYPE_PIPE)
-                        Client_AttachPipe(&async,client->binding,client->connection,client->process,
-                            client->generation,roles[index],values[index],&receipts[index]);
-                    else
-                        Client_AttachFile(&async,client->binding,client->connection,client->process,
-                            client->generation,roles[index],values[index],&receipts[index]);
-                }
-                RpcExcept(1) { error=RpcExceptionCode(); }
-                RpcEndExcept
-                error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,
-                    INFINITE));
-            }
+        if (type==FILE_TYPE_PIPE) {
+            BASE_CALL(error,(*client),Client_AttachPipe,roles[index],values[index],&receipts[index]);
+        } else {
+            BASE_CALL(error,(*client),Client_AttachFile,roles[index],values[index],&receipts[index]);
         }
         if (error || !receipts[index])
             return error ? error : ERROR_INVALID_HANDLE;
@@ -162,17 +139,16 @@ static void release_handle_array(HANDLE *values,ULONG count)
 
 static NTSTATUS check_command(PBASE_CHECKVDM_MSG command)
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     BASE_API_MSG forwarded={0};
     unsigned char reply[40];
     void *wire=NULL;
-    uint32_t request=(uint32_t)InterlockedIncrement(&request_id),wireBytes=0;
-    HANDLE parent_event=NULL,*parent_events=NULL;
+    uint32_t request=next_request(),wireBytes=0;
+    HANDLE *parent_events=NULL;
     ULONG parent_event_count=0,parent_receipt_value=0,replyBytes=0;
-    DWORD error=ERROR_INVALID_DATA;
+    DWORD error;
     BOOL applied=FALSE;
     ULONG streams[3]={0,0,0};
-    if (!request) request=(uint32_t)InterlockedIncrement(&request_id);
     forwarded.u.CheckVDM=*command;
     if ((error=attach_standard_streams(&client,command,streams))!=ERROR_SUCCESS) goto done;
     forwarded.u.CheckVDM.StdIn=(HANDLE)(ULONG_PTR)streams[0];
@@ -182,41 +158,26 @@ static NTSTATUS check_command(PBASE_CHECKVDM_MSG command)
         !(wire=HeapAlloc(GetProcessHeap(),0,wireBytes)) ||
         !OpenNtBaseEncodeCheckCommand(&forwarded,request,client.generation,wire,wireBytes,&wireBytes))
         goto done;
-    {
-        RPC_ASYNC_STATE async;
-        error=OpenNtBaseClientFailure(0);
-        if(!error)error=common_rpc_begin_async(&async);
-        if(!error) {
-            RpcTryExcept {
-                Client_Check(&async,client.binding,client.connection,client.process,client.generation,
-                    wireBytes,wire,&parent_event_count,&parent_events,&parent_receipt_value,&replyBytes,reply);
-            }
-            RpcExcept(1) { error=RpcExceptionCode(); }
-            RpcEndExcept
-            error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,
-                INFINITE));
-        }
+    BASE_CALL(error,client,Client_Check,wireBytes,wire,&parent_event_count,&parent_events,
+        &parent_receipt_value,&replyBytes,reply);
+    if (error || replyBytes!=sizeof(reply) || parent_event_count>1 ||
+        !OpenNtBaseApplyCheckReply(reply,replyBytes,client.generation,request,&forwarded))
+        goto done;
+    if (parent_event_count || parent_receipt_value) {
+        if (parent_event_count!=1 || !parent_events || !parent_events[0] ||
+            !parent_receipt_value || !NT_SUCCESS((NTSTATUS)forwarded.ReturnValue) ||
+            forwarded.u.CheckVDM.VDMState!=VDM_PRESENT_AND_READY) goto done;
+        command->WaitObjectForParent=parent_event_handle=parent_events[0];
+        parent_receipt=parent_receipt_value;
+        parent_events[0]=NULL;
     }
-    if (!error && replyBytes==sizeof(reply) && parent_event_count<=1 &&
-        (!parent_event_count || parent_events)) {
-        if (parent_event_count) {parent_event=parent_events[0];parent_events[0]=NULL;}
-        applied=OpenNtBaseApplyCheckReply(reply,(uint32_t)replyBytes,client.generation,request,&forwarded);
-        if (applied && NT_SUCCESS((NTSTATUS)forwarded.ReturnValue)) {
-            command->iTask=forwarded.u.CheckVDM.iTask;
-            command->VDMState=forwarded.u.CheckVDM.VDMState;
-        }
+    if (NT_SUCCESS((NTSTATUS)forwarded.ReturnValue)) {
+        command->iTask=forwarded.u.CheckVDM.iTask;
+        command->VDMState=forwarded.u.CheckVDM.VDMState;
     }
-    if (applied && command->VDMState==VDM_PRESENT_AND_READY &&
-        parent_event && parent_receipt_value) {
-        command->WaitObjectForParent=parent_event;
-        parent_event_handle=parent_event;parent_receipt=parent_receipt_value;
-        parent_event=NULL;
-    } else if (applied && (parent_event || parent_receipt_value)) {
-        applied=FALSE;
-    }
+    applied=TRUE;
 done:
     release_handle_array(parent_events,parent_event_count);
-    if (parent_event) CloseHandle(parent_event);
     if (wire) HeapFree(GetProcessHeap(),0,wire);
     if (error || !applied) {
         error=OpenNtBaseClientFailure(error ? error : ERROR_INVALID_DATA);
@@ -228,101 +189,60 @@ done:
 
 static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait, ULONGLONG *direct)
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     BASE_API_MSG decoded={0};
-    PBASE_API_MSG base=&decoded;
-    uint32_t request=(uint32_t)InterlockedIncrement(&request_id),wire_bytes=0;
+    PBASE_GET_NEXT_VDM_COMMAND_MSG command=&decoded.u.GetNextVDMCommand;
+    uint32_t request=next_request(),wire_bytes=0;
     unsigned char *reply=NULL;
     unsigned char wire[OPENNT_GET_REQUEST_BYTES];
-    HANDLE wait_event=NULL;
     HANDLE *wait_events=NULL;
     HANDLE *pipe_handles=NULL;
     HANDLE *file_handles=NULL;
     ULONG wait_event_count=0;
     ULONG pipe_mask=0,pipe_count=0,file_mask=0,file_count=0;
     ULONG reply_bytes=0;
-    DWORD error=ERROR_INVALID_DATA;
-    BOOL applied=FALSE;
-    decoded.u.GetNextVDMCommand=*result;
-    if (!request) request=(uint32_t)InterlockedIncrement(&request_id);
-    if (!OpenNtBaseEncodeGetCommand(base,request,client.generation,wire,sizeof(wire),&wire_bytes))
+    DWORD error;
+    *command=*result;
+    if (!OpenNtBaseEncodeGetCommand(&decoded,request,client.generation,wire,sizeof(wire),&wire_bytes))
         return rpc_failure(ERROR_INVALID_DATA);
-    {
-        RPC_ASYNC_STATE async;
-        error=OpenNtBaseClientFailure(0);
-        if(!error)error=common_rpc_begin_async(&async);
-        if(!error) {
-            RpcTryExcept {
-                Client_Get(&async,client.binding,client.connection,client.process,client.generation,
-                    wire_bytes,wire,&wait_event_count,&wait_events,
-                    &pipe_mask,&pipe_count,&pipe_handles,&file_mask,&file_count,&file_handles,
-                    &reply_bytes,&reply);
+    BASE_CALL(error,client,Client_Get,wire_bytes,wire,&wait_event_count,&wait_events,
+        &pipe_mask,&pipe_count,&pipe_handles,&file_mask,&file_count,&file_handles,
+        &reply_bytes,&reply);
+    if (!error) {
+        if (wait_event_count>1 || (wait_event_count && !wait_events) ||
+            pipe_count>3 || (pipe_count && !pipe_handles) ||
+            file_count>3 || (file_count && !file_handles) ||
+            !OpenNtBaseApplyGetCommand(reply,reply_bytes,client.generation,request,&decoded,direct)) {
+            error=ERROR_INVALID_DATA;
+        } else {
+            HANDLE streams[3]={command->StdIn,command->StdOut,command->StdErr};
+            error=OpenNtBaseAdoptStandardHandles(streams,pipe_mask,pipe_count,
+                pipe_handles,file_mask,file_count,file_handles);
+            if (!error) {
+                command->StdIn=streams[0];
+                command->StdOut=streams[1];
+                command->StdErr=streams[2];
+                *wait=command->WaitObjectForVDM=wait_event_count ? wait_events[0] : NULL;
+                if (wait_event_count) wait_events[0]=NULL;
+                *result=*command;
             }
-            RpcExcept(1) { error=RpcExceptionCode(); }
-            RpcEndExcept
-            error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,
-                INFINITE));
-        }
-    }
-    if (!error && wait_event_count<=1 && (!wait_event_count || wait_events) &&
-        pipe_count<=3 && (!pipe_count || pipe_handles) &&
-        file_count<=3 && (!file_count || file_handles) && reply && reply_bytes) {
-        if (wait_event_count) {wait_event=wait_events[0];wait_events[0]=NULL;}
-        applied=OpenNtBaseApplyGetCommand(reply,(uint32_t)reply_bytes,client.generation,request,base,direct);
-    }
-    if (applied) {
-        base->u.GetNextVDMCommand.WaitObjectForVDM=wait_event;
-        {
-            PBASE_GET_NEXT_VDM_COMMAND_MSG command = &base->u.GetNextVDMCommand;
-            HANDLE streams[3] = {command->StdIn, command->StdOut, command->StdErr};
-            error = OpenNtBaseAdoptStandardHandles(streams, pipe_mask, pipe_count,
-                pipe_handles, file_mask, file_count, file_handles);
-            applied = error == ERROR_SUCCESS;
-            if (applied) {
-                command->StdIn = streams[0];
-                command->StdOut = streams[1];
-                command->StdErr = streams[2];
-            }
-        }
-        if (applied) {
-            *wait=wait_event;
-            wait_event=NULL;
         }
     }
     release_handle_array(wait_events,wait_event_count);
     release_handle_array(pipe_handles,pipe_count);
     release_handle_array(file_handles,file_count);
-    if (wait_event) CloseHandle(wait_event);
     if (reply) MIDL_user_free(reply);
-    *result=decoded.u.GetNextVDMCommand;
-    if (error || !applied) {
-        return rpc_failure(error ? error : ERROR_INVALID_DATA);
-    }
-    return (NTSTATUS)base->ReturnValue;
+    return error ? rpc_failure(error) : (NTSTATUS)decoded.ReturnValue;
 }
 
 static NTSTATUS exit_command(BOOL is_wow, BOOL notify_started, ULONG task, ULONG *release_wait)
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
-    DWORD error=ERROR_INVALID_PARAMETER;
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
+    DWORD error;
     ULONG close_worker_wait=0;
     if (notify_started) (void)OpenNtBaseClientWowStarted(task);
     if (is_wow) OpenNtBaseClientForgetWowTask(task);
-    {
-        RPC_ASYNC_STATE async;
-        error=OpenNtBaseClientFailure(0);
-        if(!error)error=common_rpc_begin_async(&async);
-        if(!error) {
-            RpcTryExcept {
-                Client_Exit(&async,client.binding,client.connection,client.process,client.generation,
-                    is_wow ? 1u : 0u,task,&close_worker_wait);
-            }
-            RpcExcept(1) { error=RpcExceptionCode(); }
-            RpcEndExcept
-            error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,
-                INFINITE));
-        }
-    }
+    BASE_CALL(error,client,Client_Exit,is_wow ? 1u : 0u,task,&close_worker_wait);
     if (error) return rpc_failure(error);
     *release_wait=close_worker_wait;
     return STATUS_SUCCESS;
@@ -330,84 +250,41 @@ static NTSTATUS exit_command(BOOL is_wow, BOOL notify_started, ULONG task, ULONG
 
 static NTSTATUS exit_code_command(HANDLE parent, ULONG *code)
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
-    DWORD error=ERROR_INVALID_PARAMETER;
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
+    DWORD error;
     ULONG exit_code=0;
-    if (parent!=parent_event_handle || !parent_receipt)
-        goto done;
-    {
-        RPC_ASYNC_STATE async;
-        error=OpenNtBaseClientFailure(0);
-        if(!error)error=common_rpc_begin_async(&async);
-        if(!error) {
-            RpcTryExcept {
-                Client_ExitCode(&async,client.binding,client.connection,client.process,client.generation,
-                    parent_receipt,&exit_code);
-            }
-            RpcExcept(1) { error=RpcExceptionCode(); }
-            RpcEndExcept
-            error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,
-                INFINITE));
-        }
-    }
-    if (!error) {
-        *code=exit_code;
-        parent_event_handle=NULL;parent_receipt=0;
-        return STATUS_SUCCESS;
-    }
-done:
-    return rpc_failure(error);
+    if (parent!=parent_event_handle || !parent_receipt) return rpc_failure(ERROR_INVALID_PARAMETER);
+    BASE_CALL(error,client,Client_ExitCode,parent_receipt,&exit_code);
+    if (error) return rpc_failure(error);
+    *code=exit_code;
+    parent_event_handle=NULL;
+    parent_receipt=0;
+    return STATUS_SUCCESS;
 }
 
 static NTSTATUS reenter_command(ULONG change)
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
-    DWORD error=ERROR_INVALID_PARAMETER;
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
+    DWORD error;
 
-    {
-        RPC_ASYNC_STATE async;
-        error=OpenNtBaseClientFailure(0);
-        if(!error)error=common_rpc_begin_async(&async);
-        if(!error) {
-            RpcTryExcept {
-                Client_Reenter(&async,client.binding,client.connection,client.process,client.generation,
-                    change);
-            }
-            RpcExcept(1) { error=RpcExceptionCode(); }
-            RpcEndExcept
-            error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,
-                INFINITE));
-        }
-    }
-    if (!error) {
-        return STATUS_SUCCESS;
-    }
-    return rpc_failure(error);
+    BASE_CALL(error,client,Client_Reenter,change);
+    return error ? rpc_failure(error) : STATUS_SUCCESS;
 }
 
 DWORD OpenNtBaseClientStartVdmWorker(PCWSTR environment,DWORD characters,DWORD show,
     HANDLE frontend,HANDLE *worker,HANDLE *parent)
 {
-    RPC_ASYNC_STATE async;
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     DWORD error=ERROR_INVALID_STATE;ULONG receipt=0;
     if(!worker || !parent)return ERROR_INVALID_PARAMETER;
     *worker=*parent=NULL;
-    if(!client.connection || !client.binding || !client.process)return error;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    error=common_rpc_begin_async(&async);if(error)return error;
-    RpcTryExcept {
-        Client_StartVdmWorker(&async,client.binding,client.connection,client.process,
-            client.generation,characters,(WCHAR *)environment,show,frontend,
-            worker,parent,&receipt);
-    }
-    RpcExcept(1){error=RpcExceptionCode();}
-    RpcEndExcept
-    error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,INFINITE));
+    if(!common_rpc_connected(&client))return error;
+    BASE_CALL(error,client,Client_StartVdmWorker,characters,(WCHAR *)environment,show,
+        frontend,worker,parent,&receipt);
     if(!error && (!*worker || (!!*parent != !!receipt)))error=ERROR_INVALID_DATA;
     if(error) {
-        if(*worker)CloseHandle(*worker);if(*parent)CloseHandle(*parent);
-        *worker=*parent=NULL;
+        common_rpc_discard(worker);
+        common_rpc_discard(parent);
     } else {
         parent_event_handle=*parent;parent_receipt=receipt;
     }
@@ -416,30 +293,16 @@ DWORD OpenNtBaseClientStartVdmWorker(PCWSTR environment,DWORD characters,DWORD s
 
 DWORD WINAPI OpenNtBaseClientWowStarted(ULONG task)
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     DWORD error=ERROR_INVALID_STATE;
     if (!client.connection) return error;
-    {
-        RPC_ASYNC_STATE async;
-        error=OpenNtBaseClientFailure(0);
-        if(!error)error=common_rpc_begin_async(&async);
-        if(!error) {
-            RpcTryExcept {
-                Client_WowStarted(&async,client.binding,client.connection,client.process,
-                    client.generation,task);
-            }
-            RpcExcept(1) { error=RpcExceptionCode(); }
-            RpcEndExcept
-            error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,
-                INFINITE));
-        }
-    }
+    BASE_CALL(error,client,Client_WowStarted,task);
     return error;
 }
 
 DWORD OpenNtBaseClientWowStartup(HANDLE parent,HANDLE *event,BOOL *started)
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     DWORD error=ERROR_INVALID_STATE;
     ULONG value=0;
     if (!event || !started) return ERROR_INVALID_PARAMETER;
@@ -447,60 +310,26 @@ DWORD OpenNtBaseClientWowStartup(HANDLE parent,HANDLE *event,BOOL *started)
     if (!client.connection) return error;
     if (!parent || parent!=parent_event_handle || !parent_receipt)
         return ERROR_INVALID_HANDLE;
-    {
-        RPC_ASYNC_STATE async;
-        error=OpenNtBaseClientFailure(0);
-        if(!error)error=common_rpc_begin_async(&async);
-        if(!error) {
-            RpcTryExcept {
-                Client_WowStartup(&async,client.binding,client.connection,client.process,
-                    client.generation,parent_receipt,event,&value);
-            }
-            RpcExcept(1) { error=RpcExceptionCode(); }
-            RpcEndExcept
-            error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,
-                INFINITE));
-        }
-    }
+    BASE_CALL(error,client,Client_WowStartup,parent_receipt,event,&value);
     if (!error && (!*event || value>1)) error=ERROR_INVALID_DATA;
-    if (error && *event) { CloseHandle(*event); *event=NULL; }
-    if (!error) *started=value!=0;
+    if (error) common_rpc_discard(event);
+    else *started=value!=0;
     return OpenNtBaseClientFailure(error);
 }
 
 static NTSTATUS register_wow(ULONG window)
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
-    RPC_ASYNC_STATE async;
-    DWORD error=OpenNtBaseClientFailure(0);
-    if (!error) error=common_rpc_begin_async(&async);
-    if (!error) {
-        RpcTryExcept {
-            Client_RegisterWowExec(&async,client.binding,client.connection,client.process,
-                client.generation,window);
-        }
-        RpcExcept(1) { error=RpcExceptionCode(); }
-        RpcEndExcept
-        error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,INFINITE));
-    }
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
+    DWORD error;
+    BASE_CALL(error,client,Client_RegisterWowExec,window);
     return error ? rpc_failure(error) : STATUS_SUCCESS;
 }
 
 static NTSTATUS first_vdm(ULONG *value)
 {
-    common_rpc_connection client=OpenNtBaseClientExecutionConnection(reset_launch);
-    RPC_ASYNC_STATE async;
-    DWORD error=OpenNtBaseClientFailure(0);
-    if (!error) error=common_rpc_begin_async(&async);
-    if (!error) {
-        RpcTryExcept {
-            Client_First(&async,client.binding,client.connection,client.process,
-                client.generation,value);
-        }
-        RpcExcept(1) { error=RpcExceptionCode(); }
-        RpcEndExcept
-        error=OpenNtBaseClientFailure(common_rpc_end_async(&async,error,NULL,INFINITE));
-    }
+    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
+    DWORD error;
+    BASE_CALL(error,client,Client_First,value);
     return error ? rpc_failure(error) : STATUS_SUCCESS;
 }
 
@@ -518,7 +347,7 @@ DWORD NtvdmBaseConnectExecution(DWORD milliseconds)
     };
     DWORD error=OpenNtBaseClientConnectCurrentTimeout(milliseconds);
     if (!error) {
-        (void)OpenNtBaseClientExecutionConnection(reset_launch);
+        OpenNtBaseClientOnDisconnect(reset_launch);
         ntvdm_base_bind_transport(&transport);
     }
     return error;

@@ -33,19 +33,8 @@ BOOL broker_rpc_token_scope(HANDLE token, broker_rpc_scope *scope)
 
 BOOL broker_rpc_capture_scope(broker_rpc_scope *scope)
 {
-    HANDLE token;
-    BOOL result;
-    DWORD error;
     if (!scope) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     ZeroMemory(scope,sizeof(*scope));
-    if (!OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&token)) return FALSE;
-    result=broker_rpc_token_scope(token,scope);
-    if (result && !broker_package_identity(scope->package_id)) {
-        scope->valid=FALSE;
-        result=FALSE;
-    }
-    error=GetLastError();
-    CloseHandle(token);
-    SetLastError(error);
-    return result;
+    return broker_package_identity(scope->package_id) &&
+        broker_rpc_token_scope(GetCurrentProcessToken(),scope);
 }

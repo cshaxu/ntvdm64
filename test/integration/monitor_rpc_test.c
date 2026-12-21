@@ -16,7 +16,7 @@
 #include "common/rpc/frontend_control.h"
 #include "common/protocol/management.h"
 #include <rpcasync.h>
-#include "lib-win32/rpc/async_call.h"
+#include "common/rpc/call.h"
 
 #define CHECK(value) do { if (!(value)) { fprintf(stderr,"FAIL %d: %lu\n",__LINE__,(unsigned long)GetLastError()); return 1; } } while (0)
 
@@ -177,9 +177,12 @@ static int console_context_rpc(RPC_BINDING_HANDLE binding,HANDLE self)
     RPC_CHECK(test_rpc_register_frontend_root(binding,connection,self,generation,forged),ERROR_ACCESS_DENIED);
     {
         common_rpc_connection peer={binding,connection,self,generation};
-        RPC_CHECK(common_rpc_frontend_startup_result(&peer,forged,ERROR_ACCESS_DENIED),ERROR_ACCESS_DENIED);
+        DWORD response;
+        COMMON_RPC_ASYNC(response,Client_FrontendStartupResult,COMMON_RPC_PEER(&peer),forged,ERROR_ACCESS_DENIED);
+        RPC_CHECK(response,ERROR_ACCESS_DENIED);
         ++peer.generation;
-        RPC_CHECK(common_rpc_frontend_startup_result(&peer,forged,ERROR_SUCCESS),ERROR_ACCESS_DENIED);
+        COMMON_RPC_ASYNC(response,Client_FrontendStartupResult,COMMON_RPC_PEER(&peer),forged,ERROR_SUCCESS);
+        RPC_CHECK(response,ERROR_ACCESS_DENIED);
         --peer.generation;
         RPC_CHECK(common_rpc_start_frontend(&peer,(ULONGLONG)(UINT_PTR)GetConsoleWindow(),
             TRUE,&root,&frontend,&restored),ERROR_SUCCESS);

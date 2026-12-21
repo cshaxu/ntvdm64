@@ -27,8 +27,9 @@ for (const sample of ['#include "frontend-base/service.h"', '#include "common/ba
     'OpenNtBaseClientRegisterEmbeddedFrontend(location,key,notify,retire);']) {
     assert.throws(() => workerRole(sample), /cannot compose a frontend role/);
 }
-assert(!/\bcommon_rpc_frontend_io_disconnected\s*\(/i.test(read('src/common/rpc/worker_control.c')),
-    'Frontend release acknowledgement belongs to frontend_control');
+assert(!/\bClient_FrontendIoDisconnected\b/i.test(read('src/common/base_srv/worker_control.c')) &&
+    /\bClient_FrontendIoDisconnected\b/.test(read('src/common/base_srv/frontend_client.c')),
+    'Frontend release acknowledgement belongs to frontend_client');
 assert(!/^DWORD OpenNtBaseClient(?:RegisterEmbeddedFrontend|RegisterFrontendRoot|FrontendRequest|AttachFrontendRequest|CloseFrontendInstance)\s*\(/im
     .test(read('src/common/base_srv/base_rpc_client_core.c')), 'Frontend role implementation belongs to frontend_client.c');
 for (const owner of ['ntcon-exe', 'ntsrv-exe', 'ntvwm-exe']) {

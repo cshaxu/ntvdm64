@@ -1,9 +1,8 @@
-#include "common/rpc/worker_control.h"
+#include "client_fixture.h"
 #include "common/protocol/frontend_protocol.h"
 #include <stdio.h>
 
-static unsigned checks,failures,calls,mode,takes,waits;
-static common_rpc_connection expected;
+static unsigned checks,failures,calls,mode,waits;
 static HANDLE exported[3];
 #define CHECK(x) do {++checks;if(!(x)){++failures;printf("FAIL %u %s\n",__LINE__,#x);}} while(0)
 static void peer(handle_t binding,VDM_CONNECTION connection,HANDLE process,DWORD generation)
@@ -65,58 +64,62 @@ static error_status_t route(handle_t binding,VDM_CONNECTION connection,HANDLE pr
     peer(binding,connection,process,generation);*pipe=attachment(0);
     *frontend=attachment(1);*ready=attachment(2);*root_generation=42;return result();
 }
-error_status_t Client_TakeFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    unsigned long generation,HANDLE *pipe,HANDLE *frontend,unsigned long *root_generation,HANDLE *ready)
-{
-    ++takes;return route(binding,connection,process,generation,pipe,frontend,root_generation,ready);
-}
 error_status_t Client_WaitFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
     unsigned long generation,HANDLE *pipe,HANDLE *frontend,unsigned long *root_generation,HANDLE *ready)
 {
-    ++waits;return route(binding,connection,process,generation,pipe,frontend,root_generation,ready);
+    if (++waits%2==0)latched=ERROR_BROKEN_PIPE;
+    return route(binding,connection,process,generation,pipe,frontend,root_generation,ready);
 }
 static void closed(unsigned count)
 {
     unsigned i;DWORD flags;
     for(i=0;i<count;++i)CHECK(!GetHandleInformation(exported[i],&flags));
 }
-typedef DWORD (*event_client)(const common_rpc_connection *,HANDLE *);
+typedef DWORD (*event_client)(HANDLE *);
 int main(void)
 {
     DWORD before=0,after=0,generation,want,error;HANDLE output,pipe,frontend,ready;
     unsigned i,initial;
     RPC_ASYNC_STATE runtime;
-    common_rpc_connection invalid={0};
     /* Exclude RPC's first-use process resources, not per-call resources. */
     CHECK(RpcAsyncInitializeHandle(&runtime,sizeof(runtime))==RPC_S_OK);
-    event_client events[]={common_rpc_worker_frontend_capability,
-        common_rpc_worker_io_release_event};
+    event_client events[]={OpenNtBaseClientWorkerFrontendCapability,
+        OpenNtBaseClientWorkerIoReleaseEvent};
     expected.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)11;
     expected.connection=(VDM_CONNECTION)(ULONG_PTR)12;
     expected.process=CreateEventW(NULL,TRUE,FALSE,NULL);expected.generation=13;
     CHECK(expected.process && GetProcessHandleCount(GetCurrentProcess(),&before));
     for(i=0;i<ARRAYSIZE(events);++i) {
-        CHECK(events[i](&expected,NULL)==ERROR_INVALID_PARAMETER);
-        output=expected.process;CHECK(events[i](NULL,&output)==ERROR_INVALID_STATE && !output);
-        output=expected.process;CHECK(events[i](&invalid,&output)==ERROR_INVALID_STATE && !output);
+        CHECK(events[i](NULL)==ERROR_INVALID_PARAMETER);
+        offline=TRUE;output=expected.process;CHECK(events[i](&output)==ERROR_INVALID_STATE && !output);
+        offline=FALSE;
+        latched=ERROR_BROKEN_PIPE;
+        output=expected.process;CHECK(events[i](&output)==latched && !output);
+        latched=0;
     }
-    CHECK(common_rpc_acquire_console_context(&expected,NULL,NULL)==ERROR_INVALID_PARAMETER);
+    CHECK(OpenNtBaseClientAcquireConsoleContext(NULL,NULL)==ERROR_INVALID_PARAMETER);
     output=expected.process;
-    CHECK(common_rpc_acquire_console_context(NULL,NULL,&output)==ERROR_INVALID_STATE && !output);
-    CHECK(common_rpc_bind_console_context(NULL,NULL)==ERROR_INVALID_STATE);
-    CHECK(common_rpc_register_native_backend(NULL,NULL)==ERROR_INVALID_STATE);
-    CHECK(common_rpc_worker_io_transition(NULL,1)==ERROR_INVALID_STATE);
-    CHECK(common_rpc_worker_io_checkpoint(&expected,2,42,NULL)==ERROR_INVALID_PARAMETER);
+    offline=TRUE;
+    CHECK(OpenNtBaseClientAcquireConsoleContext(NULL,&output)==ERROR_INVALID_STATE && !output);
+    CHECK(OpenNtBaseClientBindConsoleContext(NULL)==ERROR_INVALID_STATE);
+    CHECK(OpenNtBaseClientRegisterNativeBackend(NULL)==ERROR_INVALID_STATE);
+    CHECK(OpenNtBaseClientWorkerIoTransition(1)==ERROR_INVALID_STATE);
+    offline=FALSE;
+    CHECK(OpenNtBaseClientWorkerIoCheckpoint(2,42,NULL)==ERROR_INVALID_PARAMETER);
     generation=99;
-    CHECK(common_rpc_worker_io_checkpoint(NULL,2,42,&generation)==ERROR_INVALID_STATE && generation==WORKER_IO_KEEP);
-    CHECK(common_rpc_take_frontend(&expected,NULL,&frontend,&generation,&ready,FALSE)==ERROR_INVALID_PARAMETER);
+    offline=TRUE;
+    CHECK(OpenNtBaseClientWorkerIoCheckpoint(2,42,&generation)==ERROR_INVALID_STATE && generation==WORKER_IO_KEEP);
+    offline=FALSE;
+    CHECK(OpenNtBaseClientWaitFrontend(NULL,&frontend,&generation,&ready)==ERROR_INVALID_PARAMETER);
     pipe=frontend=ready=expected.process;generation=99;
-    CHECK(common_rpc_take_frontend(NULL,&pipe,&frontend,&generation,&ready,TRUE)==ERROR_INVALID_STATE);
+    offline=TRUE;
+    CHECK(OpenNtBaseClientWaitFrontend(&pipe,&frontend,&generation,&ready)==ERROR_INVALID_STATE);
+    offline=FALSE;
     CHECK(!pipe && !frontend && !ready && !generation && !calls);
     for(mode=1;mode<3;++mode) {
         generation=99;
         want=mode==1 ? ERROR_ACCESS_DENIED : RPC_S_CALL_FAILED;
-        CHECK(common_rpc_worker_io_checkpoint(&expected,WORKER_IO_CHECKPOINT_COMPLETE,42,&generation)==want);
+        CHECK(OpenNtBaseClientWorkerIoCheckpoint(WORKER_IO_CHECKPOINT_COMPLETE,42,&generation)==want);
         CHECK(generation==WORKER_IO_KEEP);
     }
     for(mode=1;mode<3;++mode) {
@@ -124,28 +127,29 @@ int main(void)
         /* Successful async replies use the actual NTSRV/runtime tests.
          * These stubs assert issuance exceptions and attachment cleanup. */
         for(i=0;i<ARRAYSIZE(events);++i) {
-            CHECK(events[i](&expected,&output)==want);
+            CHECK(events[i](&output)==want);
             CHECK(!output);closed(1);
         }
-        CHECK(common_rpc_acquire_console_context(&expected,expected.process,&output)==want);
+        CHECK(OpenNtBaseClientAcquireConsoleContext(expected.process,&output)==want);
         CHECK(!output);closed(1);
-        CHECK(common_rpc_bind_console_context(&expected,expected.process)==want);
-        CHECK(common_rpc_register_native_backend(&expected,expected.process)==want);
-        CHECK(common_rpc_worker_io_transition(&expected,1)==want);
+        CHECK(OpenNtBaseClientBindConsoleContext(expected.process)==want);
+        CHECK(OpenNtBaseClientRegisterNativeBackend(expected.process)==want);
+        CHECK(OpenNtBaseClientWorkerIoTransition(1)==want);
         /* Actual RPC/CAF exercises successful completion; this stub only
          * covers issuance failure and notification-event cleanup. */
         for(i=0;i<2;++i) {
             generation=99;
-            error=common_rpc_take_frontend(&expected,&pipe,&frontend,&generation,&ready,i!=0);
-            CHECK(error==want);
+            error=OpenNtBaseClientWaitFrontend(&pipe,&frontend,&generation,&ready);
+            CHECK(error==(i ? ERROR_BROKEN_PIPE : want));
+            latched=0;
             CHECK(!pipe && !frontend && !ready && !generation);closed(3);
         }
         CHECK(calls==initial+ARRAYSIZE(events)+6);
     }
-    CHECK(takes==2 && waits==2);
+    CHECK(waits==4);
     mode=2;expected.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)21;
     expected.connection=(VDM_CONNECTION)(ULONG_PTR)22;expected.generation=23;
-    CHECK(common_rpc_worker_io_release_event(&expected,&output)==RPC_S_CALL_FAILED && !output);closed(1);
+    CHECK(OpenNtBaseClientWorkerIoReleaseEvent(&output)==RPC_S_CALL_FAILED && !output);closed(1);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
     CHECK(WaitForSingleObject(expected.process,0)==WAIT_TIMEOUT);CloseHandle(expected.process);
     printf("%s common worker-control RPC %u checks %u failures; handle delta=%ld\n",

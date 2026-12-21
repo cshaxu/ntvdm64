@@ -21,14 +21,10 @@ policy. `rpc/` remains a separate sibling for product-specific RPC calls. Generi
 local RPC and I/O mechanics are owned by `src/lib-win32/rpc` and `src/lib-win32/pipe`.
 Final native file-path resolution belongs to `src/lib-win32/file`.
 
-Run16 now links lib-win32/process-image/application_search directly.
-The CreateProcess hook has separate application and command inputs and
-uses its own legacy image selection before calling Windows GetBinaryTypeW.
-
-T424 S7 owns this bounded static-library family. Both admitted protocol
-families and their selected shared mechanisms are production-wired; the
-S7 evidence records the runtime/publication gate. NTSRV's service-private
-source separation belongs to S8, not to this neutral library.
+The service IDL is the single method list. MIDL reads it twice. The normal
+pass emits signatures. The two-line ACF selects async and context concurrency
+from the same declarations. Preserve the ordering and types of existing calls.
+The management query uses its own RPC interface UUID and separate contract.
 
 Common owns the NTSRV RPC contracts and the process launch protocol.
 `protocol/command_environment.h` defines the one-hop stream mask and
@@ -66,46 +62,25 @@ all partial bindings/strings on failure. A successful binding is caller-owned.
 Endpoint selection, logon scope, application/version checks, peer validation
 and broker-loss policy stay with the caller. lib-rpc.lib is its sole provider.
 
-`rpc/native_command` owns the project-added GetNextNativeCommand,
-NativeStartupResult, CompleteWorkerChannel, SubmitNativeRequest and
-FinishNativeRequest RPC client exchanges extracted
-from the BaseClient adapter. An explicit connection view borrows the binding,
-authenticated context, process capability and generation for one call. Its
-owner prevents disconnect during calls. The common client has no process-global
-state, record registry, command callback or broker-death policy. Failed copied
-delivery closes partial output attachments and clears outputs; successful
-attachments belong to the caller. Startup/completion input handles are borrowed.
-RPC status/exception codes are returned unchanged, including failed completion;
-the worker remains responsible for its failure decision. Original DOS/WOW
-BaseClient state and the existing public facade remain in their original owner.
-Submit borrows its frontend/payload and gives successful target/receipt
-attachments to the caller; ordinary or exceptional failure releases partial
-attachments. Finish retains the original scalar-output/status contract and
-rejects a target-completed value outside 0/1. Neither call owns a target wait.
+The process core binds one authenticated peer. A Windows thread-pool wait
+notifies the role of confirmed service loss. Disconnect unarms the wait and
+drains callbacks before releasing handles. Execution clients install their
+cleanup once when connecting. The frontend does not link the launch adapter.
 
-`rpc/frontend_control` owns the project-added acquire/start, usage and
-workerless-retirement request, state-event acquisition, return/restored,
-startup-result, restoration wait and frontend-retirement RPC exchanges. It
-uses the same borrowed `rpc/connection.h` view as the native-command client;
-it does not own Console attachment, timers, service decisions or local event
-wait sets. Successful returned handles are caller-owned; failed acquire/start
-and event acquisition release partial attachments. Usage and retirement scalar
-outputs remain unchanged on failure, as in the prior public facade. Status and
-RPC exceptions are returned unchanged. NTSRV still decides retirement; a common
-client call only conveys the authenticated request. The BaseClient facade
-constructs a view and delegates, without a duplicate transport body.
+- `base_srv/native_command.c` owns native command delivery and receipts.
+  A failed transport invalidates partial results. A valid completion can
+  carry an application error and a consumed target result at the same time.
+- `base_srv/worker_control.c` owns worker control requests and blocking
+  frontend acquisition. NTSRV decides handoff, release and retirement.
+- `base_srv/frontend_client.c` owns frontend-role calls. Launcher startup
+  and restoration use the borrowed connection in `rpc/frontend_control.c`.
+- `base_srv/base_rpc_client_launch.c` converts XP Check/Get requests and
+  replies. Update executes inside NTSRV and has no wire codec.
 
-`rpc/worker_control` carries the project-added worker frontend capability,
-Console-context acquire/bind, native-backend registration, shutdown/state event
-acquisition and Take/WaitFrontend exchanges. Both workers reach this provider
-through the retained BaseClient facade; no duplicate exchange body remains.
-It borrows the same explicit connection view and input handles. Successful
-output attachments belong to the caller; failed calls release partial handles
-and clear attachment outputs. Shutdown/state event APIs reject a successful
-null event; capability APIs retain their previous provider-status contract.
-The caller selects existing Take versus blocking Wait, owns its wait sets,
-and decides failed-call handling. Registration authentication, root association,
-shutdown policy and original DOS/WOW execution stay outside common.
+`rpc/call.h` confines RPC exception handling to the typed stub invocation.
+An initialized asynchronous call must drain before its storage goes away.
+Each operation releases partial attachments on error. Successful output
+handles belong to its caller. Inputs and the connection view are borrowed.
 
 `rpc/management` carries the existing project-added TaskSnapshot and
 TerminateWorker client exchanges. Its explicit view borrows a binding and

@@ -14,9 +14,6 @@ typedef struct broker_vdm_check_values {
      * BaseSrvDupStandardHandles remains the sole stream-copy owner. */
     uint32_t std_in, std_out, std_err;
 } broker_vdm_check_values;
-typedef struct broker_vdm_update_values {
-    uint32_t task, binary_type, entry, creation_state;
-} broker_vdm_update_values;
 typedef struct broker_vdm_get_values {
     uint32_t task, code_page, creation_flags, exit_code, drive, state, from_bat;
     /* Presence only: native stream handles remain typed RPC attachments.

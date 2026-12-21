@@ -34,7 +34,6 @@ DWORD OpenNtBaseClientStartVdmWorker(PCWSTR environment,DWORD characters,
  * Invoke for failed requests too, before releasing the client connection. */
 DWORD OpenNtBaseClientWaitFrontendConsoleRestored(void);
 
-
 DWORD OpenNtBaseClientReportCurrentConsoleMembers(void);
 /* Mechanism only: the executable supplies loss cleanup after its resources
  * exist. Callback runs off-thread, outside client locks; it must not disconnect
@@ -61,8 +60,6 @@ DWORD OpenNtBaseClientRequestParticipantExit(void);
 DWORD OpenNtBaseClientRequestConsoleExit(void);
 DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *release);
 
-
-
 DWORD OpenNtBaseClientRegisterNativeBackend(HANDLE frontend);
 DWORD OpenNtBaseClientBindNativeTarget(DWORD request,HANDLE target,HANDLE receipt);
 DWORD OpenNtBaseClientCompleteWorkerChannel(DWORD request,DWORD exit_code);
@@ -83,6 +80,5 @@ typedef DWORD (*opennt_base_console_activate)(struct compat_console_activation *
 void OpenNtBaseClientSetCommandBinding(opennt_base_console_activate activate,
     struct compat_console_activation *activation);
 void OpenNtBaseClientDisconnectCurrent(void);
-
 
 #endif

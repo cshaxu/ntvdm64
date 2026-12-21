@@ -2,8 +2,32 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T513 remains open. S10 is closed.
-S11 awaits admission. See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
+**Active: M0 T513 S11** - D common, P2 client and protocol rebuild.
+See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T513 S11 Ordinary Mode, P2 |
+| Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
+| Admission And Approval | Owner approved parallel reconstruction including consumer changes. |
+| Objective | Rebuild shared contracts with minimal state. Target 500 lines. Reduce total code. |
+| Non-goals | No weakening product semantics, relocation for line counts or S12 admission. |
+| Reference Baseline | 7de2b7689f after S10. |
+| Files And ABI Surface | src/common, clients, service, tests and build contracts. |
+| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
+| Verification | Layered Large delivery, RPC ownership review, size and documentation checks. |
+| Expected Markers | Baseline 60 inputs, 4,378 lines. Account for generated code and outside changes. |
+| Asset Needs | Existing release, tools and integration guests. |
+| Reporting Requirements | Record size and constraints in [S11 evidence](../etc/evidence/t513-s11.md). |
+| Stop Conditions | Stop before unrelated changes or weakening protocol guarantees. |
+| Exit Criteria | Production and total reduction, measured gap to target and passing gates. |
+| Original Owner Request | Rebuild common in parallel with a 500-line target and net project reduction. |
+| Similar-Issue Sweep | BaseSrv and sibling RPC clients, protocol contracts, codecs and ownership of release paths. |
+
+P2 checkpoint t513s11a passed 46/46 from-D Large gates. Common 4,378 to
+3,268 lines. S11 stays open for further architecture review.
 
 ## S10 Closure Record
 

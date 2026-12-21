@@ -5,7 +5,7 @@ static const common_frontend_key frontend_key={0x123456789ULL,17};
 #include "common/base_srv/frontend_client.h"
 
 static unsigned checks,failures,calls,mode;
-static common_rpc_connection expected;
+#include "client_fixture.h"
 static HANDLE attachments[3];
 #define CHECK(x) do {++checks;if(!(x)){++failures;printf("FAIL %u %s\n",__LINE__,#x);}} while(0)
 static void peer(handle_t binding,VDM_CONNECTION connection,HANDLE process,DWORD generation)
@@ -74,15 +74,6 @@ error_status_t Client_FrontendIoDisconnected(PRPC_ASYNC_STATE async,handle_t bin
     return ERROR_SUCCESS;
 }
 
-/* Exercise the production facade with a borrowed, valid connection. Invalid
- * keys must not allocate its per-call event or reach any RPC stub. */
-common_rpc_connection OpenNtBaseClientControlConnection(HANDLE *server)
-{
-    if(server)*server=NULL;
-    return expected;
-}
-static DWORD latched;
-DWORD OpenNtBaseClientFailure(DWORD error) { return latched ? latched : error; }
 #define KEY_ARGS PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection, \
     HANDLE process,unsigned long generation,LONGLONG instance,unsigned long frontend_generation
 #define KEY_FAIL() do { peer(binding,connection,process,generation); \
@@ -188,36 +179,39 @@ int main(void)
     CHECK(common_rpc_start_frontend(NULL,0,FALSE,&root,&capability,&restored)==ERROR_INVALID_STATE);
     CHECK(!root && !capability && !restored);
     CHECK(common_rpc_start_frontend(&expected,0,FALSE,NULL,&capability,&restored)==ERROR_INVALID_PARAMETER);
-    CHECK(common_rpc_retire_workerless_frontend(&expected,&frontend_key,NULL)==ERROR_INVALID_PARAMETER);
-    CHECK(common_rpc_frontend_state_changed(&expected,&frontend_key,NULL)==ERROR_INVALID_PARAMETER);
+    CHECK(OpenNtBaseClientRetireWorkerlessFrontend(&frontend_key,NULL)==ERROR_INVALID_PARAMETER);
+    CHECK(OpenNtBaseClientFrontendStateChanged(&frontend_key,NULL)==ERROR_INVALID_PARAMETER);
     retired=77;event=expected.process;
-    CHECK(common_rpc_retire_workerless_frontend(NULL,&frontend_key,&retired)==ERROR_INVALID_STATE && retired==77);
-    CHECK(common_rpc_frontend_state_changed(NULL,&frontend_key,&event)==ERROR_INVALID_STATE && !event);
-    CHECK(common_rpc_frontend_console_restored(NULL,&frontend_key)==ERROR_INVALID_STATE);
-    CHECK(common_rpc_frontend_startup_result(NULL,NULL,0)==ERROR_INVALID_STATE);
+    offline=TRUE;
+    CHECK(OpenNtBaseClientRetireWorkerlessFrontend(&frontend_key,&retired)==ERROR_INVALID_STATE && retired==77);
+    CHECK(OpenNtBaseClientFrontendStateChanged(&frontend_key,&event)==ERROR_INVALID_STATE && !event);
+    CHECK(OpenNtBaseClientFrontendConsoleRestored(&frontend_key)==ERROR_INVALID_STATE);
+    CHECK(OpenNtBaseClientFrontendStartupResult(NULL,0)==ERROR_INVALID_STATE);
     CHECK(common_rpc_wait_frontend_console_restored(NULL)==ERROR_INVALID_STATE);
-    CHECK(common_rpc_frontend_io_disconnected(NULL,&frontend_key)==ERROR_INVALID_STATE);
+    CHECK(OpenNtBaseClientFrontendIoDisconnected(&frontend_key)==ERROR_INVALID_STATE);
     CHECK(!calls);
+    offline=FALSE;
     for(mode=1;mode<3;++mode) {
         initial=calls;want=mode==1 ? ERROR_ACCESS_DENIED : RPC_S_CALL_FAILED;
         CHECK(common_rpc_start_frontend(&expected,0x123456789ULL,17,&root,&capability,&restored)==want);
         CHECK(!root && !capability && !restored);closed(3);
         retired=77;
-        CHECK(common_rpc_retire_workerless_frontend(&expected,&frontend_key,&retired)==want);CHECK(retired==77);
-        CHECK(common_rpc_frontend_state_changed(&expected,&frontend_key,&event)==want);
-        CHECK(!event);closed(1);
-        CHECK(common_rpc_frontend_console_restored(&expected,&frontend_key)==want);
-        CHECK(common_rpc_wait_frontend_console_restored(&expected)==want);
-        CHECK(common_rpc_frontend_startup_result(&expected,expected.process,ERROR_WRITE_FAULT)==want);
-        CHECK(common_rpc_frontend_io_disconnected(&expected,&frontend_key)==want);
-        CHECK(calls==initial+7U);
-        CHECK(OpenNtBaseClientFrontendIoDisconnected(&frontend_key)==want);
-        CHECK(OpenNtBaseClientFrontendConsoleRestored(&frontend_key)==want);
-        CHECK(OpenNtBaseClientFrontendStartupResult(expected.process,ERROR_WRITE_FAULT)==want);
         CHECK(OpenNtBaseClientRetireWorkerlessFrontend(&frontend_key,&retired)==want);CHECK(retired==77);
-        CHECK(OpenNtBaseClientFrontendStateChanged(&frontend_key,&event)==want);CHECK(!event);
-        closed(1);
-        CHECK(calls==initial+12U);
+        CHECK(OpenNtBaseClientFrontendStateChanged(&frontend_key,&event)==want);
+        CHECK(!event);closed(1);
+        CHECK(OpenNtBaseClientFrontendConsoleRestored(&frontend_key)==want);
+        CHECK(common_rpc_wait_frontend_console_restored(&expected)==want);
+        CHECK(OpenNtBaseClientFrontendStartupResult(expected.process,ERROR_WRITE_FAULT)==want);
+        CHECK(OpenNtBaseClientFrontendIoDisconnected(&frontend_key)==want);
+        CHECK(calls==initial+7U);
+        latched=ERROR_BROKEN_PIPE;
+        CHECK(OpenNtBaseClientFrontendIoDisconnected(&frontend_key)==latched);
+        CHECK(OpenNtBaseClientFrontendConsoleRestored(&frontend_key)==latched);
+        CHECK(OpenNtBaseClientFrontendStartupResult(expected.process,ERROR_WRITE_FAULT)==latched);
+        CHECK(OpenNtBaseClientRetireWorkerlessFrontend(&frontend_key,&retired)==latched);CHECK(retired==77);
+        CHECK(OpenNtBaseClientFrontendStateChanged(&frontend_key,&event)==latched);CHECK(!event);
+        CHECK(calls==initial+7U);
+        latched=0;
     }
     facade_keys();
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);

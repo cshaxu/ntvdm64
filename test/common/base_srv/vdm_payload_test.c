@@ -8,7 +8,6 @@
  * Include both the sole owner and old function headers to catch redefinition. */
 typedef char check_values_size[(sizeof(broker_vdm_check_values)==36)?1:-1];
 typedef char check_stream_offset[(offsetof(broker_vdm_check_values,std_in)==24)?1:-1];
-typedef char update_values_size[(sizeof(broker_vdm_update_values)==16)?1:-1];
 typedef char get_values_size[(sizeof(broker_vdm_get_values)==32)?1:-1];
 typedef char startup_size[(sizeof(broker_vdm_startup)==40)?1:-1];
 typedef char envelope_size[(sizeof(broker_vdm_message_header)==32)?1:-1];

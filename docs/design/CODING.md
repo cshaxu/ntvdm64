@@ -37,9 +37,12 @@ depend on common, worker-base or private executable components.
 ## Base RPC client slices — T445 S7
 
 The BaseSrv client source is owned by common/base_srv:
-base_rpc_client_core.c builds base-rpc-client-core.lib for shared connection,
-control and resource handoff; base_rpc_client_launch.c builds the remaining
-Run16/VDM execution client slice.
+base-rpc-client-core.lib owns connection lifetime in base_rpc_client_core.c
+and selects native_command.c, worker_control.c and frontend_client.c by role.
+base_rpc_client_launch.c builds the Run16/VDM execution client slice.
+The service IDL is the single source for the typed RPC methods and their
+ACF concurrency attributes. Keep the ACF as a selector of the same list.
+The independent system management query retains its own method zero.
 NTCON and NTVWM use core only; NTVDM and Run16 select both. WOW reaches the
 worker's existing client exports, not a DLL-private duplicate connection.
 The private composition header is not a wire ABI or general plugin registry.

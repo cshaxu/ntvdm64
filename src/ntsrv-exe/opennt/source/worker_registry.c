@@ -539,21 +539,9 @@ static VOID CALLBACK service_vdm_process_completed(void *context,BOOLEAN fired)
  * registration or undo policy in the product creator. */
 static DWORD service_vdm_update(service_vdm_admission *state,BOOL undo)
 {
-    BASE_API_MSG message={0};BYTE input[128],output[32];uint32_t bytes=0,required=0;
-    DWORD error;
-    message.u.UpdateVDMEntry.EntryIndex=undo ? UPDATE_VDM_UNDO_CREATION : UPDATE_VDM_PROCESS_HANDLE;
-    message.u.UpdateVDMEntry.BinaryType=state->binary;
-    message.u.UpdateVDMEntry.iTask=state->connection->task;
-    if(undo)message.u.UpdateVDMEntry.VDMCreationState=state->registered ? VDM_FULLY_CREATED : VDM_PARTIALLY_CREATED;
-    if(!OpenNtBaseEncodeUpdateCommand(&message,1,state->generation,input,sizeof(input),&bytes))
-        return ERROR_INVALID_DATA;
-    error=OpenNtBaseServiceUpdate(state->connection,state->pid,state->generation,
-        input,bytes,output,sizeof(output),&required,&state->parent,&state->receipt);
-    if(!error && (!OpenNtBaseApplyUpdateReply(output,required,state->generation,1,&message)))
-        error=ERROR_INVALID_DATA;
-    if(!error && !NT_SUCCESS((NTSTATUS)message.ReturnValue))
-        error=RtlNtStatusToDosError((NTSTATUS)message.ReturnValue);
-    return error;
+    WORD undo_state=undo ? (state->registered ? VDM_FULLY_CREATED : VDM_PARTIALLY_CREATED) : 0;
+    return OpenNtBaseServiceUpdate(state->connection,state->pid,state->generation,
+        state->binary,state->connection->task,undo_state,&state->parent,&state->receipt);
 }
 
 static DWORD service_vdm_admit(void *context,HANDLE process)

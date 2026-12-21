@@ -435,47 +435,42 @@ if (!OpenNtBaseEncodeCheckReply(&message,request,generation,output,capacity,requ
 
 
 DWORD OpenNtBaseServiceUpdate(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    const void *input,uint32_t bytes,void *output,uint32_t capacity,uint32_t *required,
-    HANDLE *parent_event,uint32_t *parent_receipt)
+    DWORD binary,DWORD task,WORD undo_state,HANDLE *parent_event,uint32_t *parent_receipt)
 {
     BASE_API_MSG message={0};
+    BASE_UPDATE_VDM_ENTRY_MSG *update=&message.u.UpdateVDMEntry;
     OPENNT_BASE_RESOURCE_SCOPE resources;
     HANDLE retained_worker=NULL;
-    uint32_t request,needed=0;
     NTSTATUS status;
     DWORD error;
-    if (required) *required=0;
     if (!parent_event || !parent_receipt) return ERROR_INVALID_PARAMETER;
     *parent_event=NULL;*parent_receipt=0;
-    if (!connection || !OpenNtBaseServicePeer(connection,pid,generation) ||
-        !OpenNtBaseDecodeUpdateCommand(input,bytes,generation,&message,&request) ||
-        !OpenNtBaseEncodeUpdateReply(&message,request,generation,NULL,0,&needed))
+    if (!connection || !OpenNtBaseServicePeer(connection,pid,generation))
         return ERROR_INVALID_PARAMETER;
-    *required=needed;
-    if (!output || capacity<needed) return ERROR_INSUFFICIENT_BUFFER;
+    update->EntryIndex=undo_state ? UPDATE_VDM_UNDO_CREATION : UPDATE_VDM_PROCESS_HANDLE;
+    update->BinaryType=binary;
+    update->iTask=task;
+    update->VDMCreationState=undo_state;
     EnterCriticalSection(&connection->service->lock);
-    if (message.u.UpdateVDMEntry.BinaryType==BINARY_TYPE_WIN16)
-        message.u.UpdateVDMEntry.ConsoleHandle=(HANDLE)-1;
-    else if (message.u.UpdateVDMEntry.iTask)
-        message.u.UpdateVDMEntry.ConsoleHandle=NULL;
+    if (update->BinaryType==BINARY_TYPE_WIN16)
+        update->ConsoleHandle=(HANDLE)-1;
+    else if (update->iTask)
+        update->ConsoleHandle=NULL;
     else if (connection->console)
-        message.u.UpdateVDMEntry.ConsoleHandle=connection->console;
+        update->ConsoleHandle=connection->console;
     else { error=ERROR_INVALID_HANDLE; goto done; }
     service_resources_init(&resources,connection,BROKER_VDM_PARENT_WAIT,
-        message.u.UpdateVDMEntry.EntryIndex==UPDATE_VDM_PROCESS_HANDLE);
-    if (message.u.UpdateVDMEntry.EntryIndex==UPDATE_VDM_PROCESS_HANDLE) {
-        message.u.UpdateVDMEntry.VDMProcessHandle=NtCurrentProcess();
+        !undo_state);
+    if (!undo_state) {
+        update->VDMProcessHandle=NtCurrentProcess();
         error=OpenNtBaseReservationRetainWorker(connection->service->reservations,
             connection->reservation,pid,generation,&retained_worker);
         if (error) goto done;
     }
-    status=service_dispatch(connection,&message,BROKER_VDM_UPDATE,sizeof(message.u.UpdateVDMEntry),&resources);
+    status=service_dispatch(connection,&message,BROKER_VDM_UPDATE,sizeof(*update),&resources);
     if (retained_worker) CloseHandle(retained_worker);
-    if (!OpenNtBaseEncodeUpdateReply(&message,request,generation,output,capacity,required)) {
-        error=ERROR_INVALID_DATA; goto done;
-    }
     if (NT_SUCCESS(status)) {
-        if (message.u.UpdateVDMEntry.EntryIndex==UPDATE_VDM_PROCESS_HANDLE) {
+        if (!undo_state) {
             DWORD index,previous;
             uint32_t standard_streams[3];
             connection->registered_worker=TRUE;
@@ -497,17 +492,17 @@ DWORD OpenNtBaseServiceUpdate(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD
             ZeroMemory(connection->pending_standard_streams,
                 sizeof(connection->pending_standard_streams));
         }
-        if (message.u.UpdateVDMEntry.EntryIndex==UPDATE_VDM_UNDO_CREATION)
+        if (undo_state)
             connection->pending_creation=FALSE;
     }
-    *parent_receipt=(uint32_t)(ULONG_PTR)message.u.UpdateVDMEntry.WaitObjectForParent;
-    error=service_wait_resolve(connection,generation,message.u.UpdateVDMEntry.WaitObjectForParent,
+    *parent_receipt=(uint32_t)(ULONG_PTR)update->WaitObjectForParent;
+    error=service_wait_resolve(connection,generation,update->WaitObjectForParent,
         BROKER_VDM_PARENT_WAIT,parent_event);
     if (error) goto done;
     connection->parent_wait=*parent_event;
     connection->parent_receipt=*parent_receipt;connection->completed_receipt=0;
     connection->dos_completion_read=FALSE;
-    error=ERROR_SUCCESS;
+    error=NT_SUCCESS(status) ? ERROR_SUCCESS : RtlNtStatusToDosError(status);
 done:
     LeaveCriticalSection(&connection->service->lock);
     return error;
