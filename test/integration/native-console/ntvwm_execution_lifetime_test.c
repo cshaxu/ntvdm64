@@ -24,7 +24,7 @@ static void record_broker_fault(void *context,DWORD error)
 { (void)context;observed_broker_fault=error; }
 DWORD ntvwm_complete_next_command(DWORD request,DWORD exit_code)
 { (void)exit_code;if(!request)InterlockedIncrement(&completed_resume_count);else InterlockedIncrement(&completed_cleanup_count);return completion_error; }
-DWORD ntvwm_complete_native_request(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
+DWORD OpenNtBaseClientCompleteNativeRequest(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
 {
     if(!request)return ERROR_INVALID_PARAMETER;
     completed_exit=exit_code;completed_io_error=io_error;completed_io_flags=io_flags;

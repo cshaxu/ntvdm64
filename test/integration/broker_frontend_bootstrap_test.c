@@ -298,12 +298,10 @@ void mvdm_vm_io_finish(mvdm_vm_io *io){(void)io;}
 static DWORD vm_snapshot(vm_host_fixture *fixture,BOOL first_present)
 {
     broker_rpc_scope scope;common_rpc_management client={0};
-    WCHAR endpoint[128];DTASKMGR_WORKER *rows=NULL;ULONG count=0,i,first=0,second=0;
+    DTASKMGR_WORKER *rows=NULL;ULONG count=0,i,first=0,second=0;
     DWORD error;
     if(!broker_rpc_capture_scope(&scope))return GetLastError();
-    swprintf_s(endpoint,ARRAYSIZE(endpoint),BROKER_RPC_ENDPOINT_FORMAT,scope.session,
-        (ULONG)scope.logon.HighPart,(ULONG)scope.logon.LowPart,scope.package_id);
-    error=common_rpc_bind_local(endpoint,&client.binding);if(error)return error;
+    error=common_rpc_bind_local(scope.endpoint,&client.binding);if(error)return error;
     client.process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
     if(!client.process){error=GetLastError();goto done;}
     error=common_rpc_task_snapshot(&client,&count,&rows);

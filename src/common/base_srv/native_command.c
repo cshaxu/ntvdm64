@@ -2,7 +2,6 @@
  * standalone adapter. Original DOS/WOW command and receipt state stays there. */
 #include "base_rpc_client_internal.h"
 #include "common/codec/native_launch.h"
-#include "common/protocol/frontend_lifecycle.h"
 
 DWORD OpenNtBaseClientGetNextNativeCommand(VDM_NATIVE *start,
     HANDLE *caller_process,HANDLE *execution,

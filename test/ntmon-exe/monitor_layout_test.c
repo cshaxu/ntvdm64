@@ -29,7 +29,7 @@ static BOOL WINAPI fixture_write(HANDLE,LPCWSTR,DWORD,COORD,LPDWORD);
 BOOL fixture_capture_scope(broker_rpc_scope *scope)
 {
     ZeroMemory(scope,sizeof(*scope));scope->valid=TRUE;
-    lstrcpyW(scope->package_id,L"00000000000000000000000000000001");
+    lstrcpyW(scope->endpoint,L"ntvdm-basesrv-0-00000000-00000000-00000000000000000000000000000001");
     return TRUE;
 }
 

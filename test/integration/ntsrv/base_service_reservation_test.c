@@ -520,11 +520,11 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
     request.u.CheckVDM.CmdLine=cmd;request.u.CheckVDM.CmdLen=sizeof(cmd);
     request.u.CheckVDM.CurDirectory=directory;request.u.CheckVDM.CurDirectoryLen=sizeof(directory);
     request.u.CheckVDM.Env=environment;request.u.CheckVDM.EnvLen=sizeof(environment);
-    OpenNtBaseEncodeCheckCommand(&request,&wire);
+    OpenNtBaseEncodeCheckCommand(&request.u.CheckVDM,&wire);
     CHECK(OpenNtBaseServiceCheck(connection,GetCurrentProcessId(),generation,
         &wire,&answer,&event,&receipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
-    CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.iTask &&
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
+    CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.iTask &&
         reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     error=OpenNtBaseServiceCreateReservation(connection,GetCurrentProcessId(),generation,
         reply.u.CheckVDM.iTask,&reservation);
@@ -1862,10 +1862,10 @@ int main(int argc,char **argv)
     check.u.CheckVDM.StdIn=(HANDLE)(ULONG_PTR)stdinReceipt;
     check.u.CheckVDM.StdOut=(HANDLE)(ULONG_PTR)stdoutReceipt;
     check.u.CheckVDM.StdErr=(HANDLE)(ULONG_PTR)stdoutReceipt;
-    OpenNtBaseEncodeCheckCommand(&check,&wire);
+    OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
     CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,&wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
-    CHECK(reply.ReturnValue==STATUS_SUCCESS && !reply.u.CheckVDM.iTask && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
+    CHECK(answer.status==STATUS_SUCCESS && !reply.u.CheckVDM.iTask && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     task=reply.u.CheckVDM.iTask;
     /* Registration must fail without a reservation and export no parent wait. */
     CHECK(OpenNtBaseServiceUpdate(launcher,GetCurrentProcessId(),launcherGeneration,
@@ -1918,7 +1918,7 @@ int main(int argc,char **argv)
         /* The instruction has not fired yet, but the close decision already
          * forbids publishing another original task into this worker. */
         check.u.CheckVDM.ConsoleHandle=worker->console;
-        OpenNtBaseEncodeCheckCommand(&check,&wire);
+        OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
         CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
             &wire,&answer,&parentEvent,&parentReceipt)==ERROR_NOT_READY);
         CHECK(!OpenNtBaseServiceFrontendCloseQuiesced(launcher,GetCurrentProcessId(),launcherGeneration));
@@ -2390,11 +2390,11 @@ int main(int argc,char **argv)
             laterGeneration,2,members)==ERROR_SUCCESS);
     }
     check.u.CheckVDM.ConsoleHandle=OPENNT_BASE_CONSOLE_EXISTING;
-    OpenNtBaseEncodeCheckCommand(&check,&wire);
+    OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
     CHECK(OpenNtBaseServiceCheck(later,laterChild.dwProcessId,laterGeneration,&wire,&answer,
         &laterParentEvent,&laterParentReceipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
-    CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY &&
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
+    CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY &&
         laterParentEvent!=NULL && laterParentReceipt!=0);
     CHECK(laterParentReceipt!=parentReceipt);
     {
@@ -2803,10 +2803,10 @@ int main(int argc,char **argv)
     check.u.CheckVDM.DesktopLen=(ULONG)strlen(wowDesktop)+1;
     check.u.CheckVDM.BinaryType=BINARY_TYPE_WIN16;
     check.u.CheckVDM.ConsoleHandle=OPENNT_BASE_CONSOLE_EXISTING;
-    OpenNtBaseEncodeCheckCommand(&check,&wire);
+    OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
     CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,&wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
-    CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
+    CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     wowTask=reply.u.CheckVDM.iTask;
     CHECK(OpenNtBaseServiceCreateReservation(launcher,GetCurrentProcessId(),launcherGeneration,
         wowTask,&wowReservation)==ERROR_SUCCESS);
@@ -3021,11 +3021,11 @@ int main(int argc,char **argv)
         BOOL closeWowWait=FALSE;
         /* Reuse the original BaseSrvFindSharedWowBySequence(wowGeneration) with another Check, not a second
          * worker or a fixture-authored task record. */
-        OpenNtBaseEncodeCheckCommand(&check,&wire);
+        OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
         CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
             &wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
-        CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
-        CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY);
+        CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
+        CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY);
         wowTask=reply.u.CheckVDM.iTask;
         CHECK(wowTask!=oldTask && parentReceipt!=oldReceipt);
         CHECK(OpenNtBaseServiceWowStartup(launcher,GetCurrentProcessId(),launcherGeneration,
@@ -3050,11 +3050,11 @@ int main(int argc,char **argv)
     /* Original failed-exec removes a dispatched task without InitTask. Its
      * zero WOW completion must not become a positive startup receipt. */
     { BOOL closeWowWait=FALSE;
-    OpenNtBaseEncodeCheckCommand(&check,&wire);
+    OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
     CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
         &wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
-    CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY);
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
+    CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY);
     wowTask=reply.u.CheckVDM.iTask;
     CHECK(OpenNtBaseServiceGet(wowWorker,wowChild.dwProcessId,wowGeneration,&getWire,&getAnswer,&getWait,standard,&standardCount)==ERROR_SUCCESS);
     CHECK(!getWait && !standardCount);
@@ -3078,7 +3078,7 @@ int main(int argc,char **argv)
         OPENNT_BASE_MANAGEMENT_KEY closeKey={managementEpoch,MANAGEMENT_WORKER,wowGeneration,0};
         CHECK(!OpenNtBaseServiceCloseManagementNode(service,&closeKey));
         CHECK(WaitForSingleObject(shutdown,0)==WAIT_OBJECT_0);
-        OpenNtBaseEncodeCheckCommand(&check,&wire);
+        OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
         CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
             &wire,&answer,&parentEvent,&parentReceipt)==ERROR_NOT_READY);
         CHECK(BaseSrvFindSharedWowBySequence(wowGeneration)==original_head && !BaseSrvFindSharedWowBySequence(wowGeneration)->pWOWRecord);
@@ -3094,11 +3094,11 @@ int main(int argc,char **argv)
     /* Launcher dies after Check/Prepare but before worker Connect. Exercise
      * the same Disconnect entry used by real RPC rundown, including original
      * UndoCreation and termination of the still-suspended, unclaimed child. */
-    OpenNtBaseEncodeCheckCommand(&check,&wire);
+    OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
     CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
         &wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply));
-    CHECK(reply.ReturnValue==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
+    CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
+    CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     CHECK(OpenNtBaseServiceCreateReservation(launcher,GetCurrentProcessId(),launcherGeneration,
         reply.u.CheckVDM.iTask,&wowReservation)==ERROR_SUCCESS);
     CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&startup,&wowChild));

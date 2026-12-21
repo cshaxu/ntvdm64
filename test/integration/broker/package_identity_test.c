@@ -9,7 +9,6 @@ typedef DWORD (WINAPI *scope_test_fn)(broker_rpc_scope *);
 int wmain(int argc,WCHAR **argv)
 {
     broker_rpc_scope scope;
-    WCHAR endpoint[128];
     DWORD error = ERROR_SUCCESS;
     if (argc != 2 && argc != 3) return 2;
     if (argc == 3 && !_wcsicmp(argv[1],L"check")) {
@@ -35,8 +34,8 @@ int wmain(int argc,WCHAR **argv)
         return !_wcsicmp(argv[1],L"reject") ? 0 : 3;
     }
     if (_wcsicmp(argv[1],L"accept"))return 4;
-    if (swprintf_s(endpoint,128,BROKER_RPC_ENDPOINT_FORMAT,scope.session,
-            (ULONG)scope.logon.HighPart,scope.logon.LowPart,scope.package_id)<0)return 5;
-    wprintf(L"identity=%ls endpoint=%ls\n",scope.package_id,endpoint);
+    PCWSTR suffix=wcsrchr(scope.endpoint,L'-');
+    if(!suffix || wcslen(suffix+1)!=2*sizeof(GUID))return 5;
+    wprintf(L"identity=%ls endpoint=%ls\n",suffix+1,scope.endpoint);
     return 0;
 }

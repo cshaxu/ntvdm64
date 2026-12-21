@@ -122,7 +122,7 @@ DWORD frontend_base_channel_start(DWORD request,HANDLE worker,HANDLE input_ready
     frontend_base_channel *channel;
     HANDLE server=INVALID_HANDLE_VALUE;
     WCHAR name[96];
-    DWORD error,pid=0,generation=0;
+    DWORD error,pid=0;
     static LONG serial; /* Process-unique pipe name only, not instance state. */
     if(!output || !request || !worker || worker==INVALID_HANDLE_VALUE || !input_ready ||
         !ops) {
@@ -148,8 +148,7 @@ DWORD frontend_base_channel_start(DWORD request,HANDLE worker,HANDLE input_ready
         error=ERROR_ACCESS_DENIED;goto fail;
     }
     error=ops->bind(context);if(error)goto fail;
-    error=ops->attach(context,request,server,channel->ready,&generation);if(error)goto fail;
-    ops->generation(context,generation);
+    error=ops->attach(context,request,server,channel->ready);if(error)goto fail;
     CloseHandle(server);server=INVALID_HANDLE_VALUE;
     channel->thread=CreateThread(NULL,0,channel_main,channel,0,NULL);
     if(!channel->thread){error=GetLastError();goto fail;}

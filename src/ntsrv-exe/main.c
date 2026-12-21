@@ -331,17 +331,13 @@ error_status_t Server_ObserveNativeCreationAsync(PRPC_ASYNC_STATE async,handle_t
 }
 error_status_t Server_ObserveDosEventAsync(PRPC_ASYNC_STATE async,handle_t binding,
     VDM_CONNECTION connection,HANDLE process,ULONG generation,ULONG protocol,
-    unsigned char application_version[32],DOS_OBSERVATION_FACT *fact,ULONG gap)
+    unsigned char application_version[32],const common_dos_observation *fact,ULONG gap)
 {
-    DWORD pid,result;common_dos_observation copied;
-    typedef char fact_abi[sizeof(copied)==sizeof(*fact)?1:-1];
+    DWORD pid,result;
     result=broker_rpc_peer_process(&scope,binding,process,&pid);
     if(!result)result=basesrv_management_version(protocol,application_version);
     if(!result && (!fact || gap>1))result=ERROR_INVALID_PARAMETER;
-    if(!result) {
-        memcpy(&copied,fact,sizeof(copied));
-        result=OpenNtBaseServiceObserveDosEvent(connection,pid,generation,&copied,gap!=0);
-    }
+    if(!result)result=OpenNtBaseServiceObserveDosEvent(connection,pid,generation,fact,gap!=0);
     (void)RpcAsyncCompleteCall(async,&result);
     return ERROR_SUCCESS;
 }
@@ -919,14 +915,11 @@ error_status_t Server_Disconnect(PRPC_ASYNC_STATE async,handle_t binding,HANDLE 
 }
 int main(void)
 {
-    WCHAR endpoint[128];
     RPC_STATUS result;
     if (!broker_rpc_capture_scope(&scope)) return (int)GetLastError();
-    swprintf_s(endpoint,128,BROKER_RPC_ENDPOINT_FORMAT,scope.session,
-        (ULONG)scope.logon.HighPart,scope.logon.LowPart,scope.package_id);
     /* ncalrpc's endpoint binding is exclusive. Duplicate startup never
      * dispatches or pretends to be ready; caller must authenticate the owner. */
-    result=RpcServerUseProtseqEpW((RPC_WSTR)L"ncalrpc",RPC_C_PROTSEQ_MAX_REQS_DEFAULT,(RPC_WSTR)endpoint,NULL);
+    result=RpcServerUseProtseqEpW((RPC_WSTR)L"ncalrpc",RPC_C_PROTSEQ_MAX_REQS_DEFAULT,(RPC_WSTR)scope.endpoint,NULL);
     if (result) return (int)result;
     result=RpcServerRegisterAuthInfoW(NULL,RPC_C_AUTHN_WINNT,NULL,NULL);
     if (result) return (int)result;
@@ -948,7 +941,7 @@ int main(void)
     }
     if (!result) {
         /* Readiness is a successful client RPC, never this diagnostic line. */
-        fwprintf(stdout,L"basesrv: listening on %ls\n",endpoint); fflush(stdout);
+        fwprintf(stdout,L"basesrv: listening on %ls\n",scope.endpoint); fflush(stdout);
         /* Manual and launcher starts have the same five-second empty grace. */
         basesrv_schedule_empty_stop();
         for(;;) {

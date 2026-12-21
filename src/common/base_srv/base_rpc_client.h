@@ -6,7 +6,6 @@
 #include <windows.h>
 #include <stdint.h>
 #include "common/protocol/vdm_protocol.h"
-#include "common/protocol/dos_observation.h"
 #include "common/protocol/native_launch_type.h"
 uint64_t OpenNtBaseClientObservationDirect(void);
 DWORD OpenNtBaseClientObserveDosEvent(const common_dos_observation *,BOOL,HANDLE);
@@ -63,7 +62,6 @@ DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *release);
 
 DWORD OpenNtBaseClientRegisterNativeBackend(HANDLE frontend);
 DWORD OpenNtBaseClientBindNativeTarget(DWORD request,HANDLE target,HANDLE receipt);
-DWORD OpenNtBaseClientCompleteWorkerChannel(DWORD request,DWORD exit_code);
 DWORD OpenNtBaseClientCompleteNativeRequest(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags);
 DWORD OpenNtBaseClientWorkerFrontendCapability(HANDLE *capability);
 DWORD OpenNtBaseClientRetainFrontendRoot(HANDLE capability,HANDLE *root,DWORD *generation);

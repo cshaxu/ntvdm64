@@ -365,13 +365,11 @@ static void finish(void *context)
 
 }
 static DWORD bind_channel(void *context){return activate(context,TRUE);}
-static DWORD attach_channel(void *context,DWORD request,HANDLE pipe,HANDLE ready,DWORD *generation)
+static DWORD attach_channel(void *context,DWORD request,HANDLE pipe,HANDLE ready)
 {
     frontend_io_channel *channel=context;
-    return OpenNtBaseClientAttachFrontendRequest(&channel->key,request,pipe,ready,generation);
+    return OpenNtBaseClientAttachFrontendRequest(&channel->key,request,pipe,ready);
 }
-static void set_generation(void *context,DWORD generation)
-{((frontend_io_channel *)context)->console.generation=generation;}
 HANDLE frontend_io_channel_thread(frontend_io_channel *channel)
 {return channel ? frontend_base_channel_thread(channel->base) : NULL;}
 DWORD frontend_io_channel_stop(frontend_io_channel *channel)
@@ -398,7 +396,7 @@ DWORD frontend_io_channel_start_request(const common_frontend_key *key,DWORD req
     frontend_io_channel *channel;
     DWORD error;
     static const frontend_base_channel_ops ops={
-        bind_channel,attach_channel,set_generation,active,dispatch,pending_input,finish
+        bind_channel,attach_channel,active,dispatch,pending_input,finish
     };
     if (!key || !key->instance || !key->generation || !output || !request || !root || !worker || worker==INVALID_HANDLE_VALUE) {
         if (worker && worker!=INVALID_HANDLE_VALUE) CloseHandle(worker);
@@ -409,6 +407,7 @@ DWORD frontend_io_channel_start_request(const common_frontend_key *key,DWORD req
     channel=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*channel));
     if (!channel) { if (worker) CloseHandle(worker);return ERROR_NOT_ENOUGH_MEMORY; }
     channel->key=*key;
+    channel->console.generation=key->generation;
     channel->root=root;
     channel->console.logical_window=frontend_session_text_region(root);
     channel->console.io_context=channel;

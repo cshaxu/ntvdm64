@@ -23,7 +23,6 @@ int wmain(int argc, WCHAR **argv)
     VDM_CONNECTION connection = NULL;
     unsigned char app[APP_VERSION_BYTES] = APP_VERSION;
     unsigned char server[APP_VERSION_BYTES] = {0};
-    WCHAR endpoint[128];
     HANDLE self = NULL;
     ULONG protocol = 0, generation = 0;
     DWORD error = 0, attempt;
@@ -32,10 +31,8 @@ int wmain(int argc, WCHAR **argv)
     if ((argc != 2 && argc != 3) || !broker_rpc_capture_scope(&scope)) return 2;
     if(RpcIfInqId(Client_vdm_service_v71_0_c_ifspec,&interface_id) ||
         interface_id.VersMajor!=APP_PROTOCOL_VERSION || interface_id.VersMinor!=0)return 2;
-    swprintf_s(endpoint,128,BROKER_RPC_ENDPOINT_FORMAT,
-        scope.session,(ULONG)scope.logon.HighPart,scope.logon.LowPart,scope.package_id);
     if (RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,
-        (RPC_WSTR)endpoint,NULL,&text)) goto done;
+        (RPC_WSTR)scope.endpoint,NULL,&text)) goto done;
     if (RpcBindingFromStringBindingW(text,&binding)) goto done;
     if (RpcBindingSetAuthInfoW(binding,NULL,RPC_C_AUTHN_LEVEL_PKT_PRIVACY,
         RPC_C_AUTHN_WINNT,NULL,RPC_C_AUTHZ_NONE)) goto done;

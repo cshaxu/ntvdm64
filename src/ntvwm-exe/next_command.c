@@ -16,13 +16,7 @@ DWORD ntvwm_complete_next_command(DWORD request,DWORD exit_code)
 {
     /* NTSRV uses request zero for a frontend I/O resume rather than a
      * Direct task. It still requires the authenticated completion RPC. */
-    return OpenNtBaseClientCompleteWorkerChannel(request,exit_code);
-}
-
-/* Caller reports final I/O before the broker signals the direct receipt. */
-DWORD ntvwm_complete_native_request(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
-{
-    return OpenNtBaseClientCompleteNativeRequest(request,exit_code,io_error,io_flags);
+    return OpenNtBaseClientCompleteNativeRequest(request,exit_code,0,0);
 }
 
 void ntvwm_dispose_next_command(ntvwm_next_command *command)

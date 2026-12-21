@@ -15,7 +15,6 @@
 #include "base_command.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "common/base_srv/base_rpc_client_internal.h"
-#include "common/base_srv/base_rpc_client_launch.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include "compat/include/receipt_roles.h"
 
@@ -60,23 +59,11 @@ static void revoke_streams(const common_rpc_connection *client,const ULONG recei
     }
 }
 
-/* Recognize only the caller's exact standard Console handle, not an
- * unrelated same-type file/pipe; preserve the original stream contract. */
-static BOOL current_standard_console(HANDLE value,DWORD standard_id)
-{
-    HANDLE current=GetStdHandle(standard_id);
-    DWORD mode;
-
-    return value!=NULL && value==current &&
-        GetConsoleMode(current,&mode);
-}
-
 static NTSTATUS rpc_failure(DWORD error)
 {
-    error=OpenNtBaseClientFailure(error);
-    SetLastError(error);
-    if(OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE)return STATUS_PORT_DISCONNECTED;
-    return STATUS_UNSUCCESSFUL;
+    DWORD disconnect=OpenNtBaseClientFailure(0);
+    SetLastError(disconnect ? disconnect : error);
+    return disconnect==ERROR_INVALID_HANDLE ? STATUS_PORT_DISCONNECTED : STATUS_UNSUCCESSFUL;
 }
 
 /* BaseCheckVDM remains the classifier/record publisher. Its standard fields
@@ -87,18 +74,13 @@ static DWORD attach_standard_streams(const common_rpc_connection *client,
     HANDLE values[3]={message->StdIn,message->StdOut,
         message->StdErr};
     ULONG roles[3]={BROKER_VDM_STDIN,BROKER_VDM_STDOUT,BROKER_VDM_STDERR};
-    DWORD standard_ids[3]={STD_INPUT_HANDLE,STD_OUTPUT_HANDLE,STD_ERROR_HANDLE};
     ULONG index,previous;
     DWORD type;
     DWORD error=ERROR_SUCCESS;
     for (index=0;index<3;++index) {
         /* ConsoleRecord supplies interactive streams. Only redirected files
          * and pipes need individual attachments, even on modern hosts. */
-        if (OpenNtBaseIsConsoleHandle(values[index]) ||
-            current_standard_console(values[index],standard_ids[index])) {
-            values[index]=NULL;
-            continue;
-        }
+        if (OpenNtBaseIsConsoleHandle(values[index])) continue;
         /* COMMAND's native-child startup can carry the original DOS
          * INVALID_HANDLE_VALUE stdin sentinel.  It denotes no inheritable
          * stream, not an OS resource eligible for typed attachment. */
@@ -134,42 +116,34 @@ static void release_handle_array(HANDLE *values,ULONG count)
 static NTSTATUS check_command(PBASE_CHECKVDM_MSG command)
 {
     common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
-    BASE_API_MSG forwarded={0};
     VDM_CHECK input;
     VDM_CHECK_RESULT reply={0};
     HANDLE *parent_events=NULL;
     ULONG parent_event_count=0,parent_receipt_value=0;
     DWORD error;
-    BOOL applied=FALSE;
-    forwarded.u.CheckVDM=*command;
-    OpenNtBaseEncodeCheckCommand(&forwarded,&input);
+    OpenNtBaseEncodeCheckCommand(command,&input);
     ZeroMemory(input.streams,sizeof(input.streams));
     error=attach_standard_streams(&client,command,input.streams);
     if (error) goto done;
     BASE_CALL(error,client,Client_Check,&input,&parent_event_count,&parent_events,
         &parent_receipt_value,&reply);
-    if (error || parent_event_count>1 || !OpenNtBaseApplyCheckReply(&reply,&forwarded)) goto done;
-    if (parent_event_count || parent_receipt_value) {
-        if (parent_event_count!=1 || !parent_events || !parent_events[0] ||
-            !parent_receipt_value || !NT_SUCCESS((NTSTATUS)forwarded.ReturnValue) ||
-            forwarded.u.CheckVDM.VDMState!=VDM_PRESENT_AND_READY) goto done;
+    if (error) goto done;
+    error=ERROR_INVALID_DATA;
+    if ((parent_event_count || parent_receipt_value) &&
+        (parent_event_count!=1 || !parent_events || !parent_events[0] ||
+         !parent_receipt_value || !NT_SUCCESS(reply.status) ||
+         reply.state!=VDM_PRESENT_AND_READY)) goto done;
+    if (!OpenNtBaseApplyCheckReply(&reply,command)) goto done;
+    if (parent_event_count) {
         command->WaitObjectForParent=parent_event_handle=parent_events[0];
         parent_receipt=parent_receipt_value;
         parent_events[0]=NULL;
     }
-    if (NT_SUCCESS((NTSTATUS)forwarded.ReturnValue)) {
-        command->iTask=forwarded.u.CheckVDM.iTask;
-        command->VDMState=forwarded.u.CheckVDM.VDMState;
-    }
-    applied=TRUE;
+    error=ERROR_SUCCESS;
 done:
     release_handle_array(parent_events,parent_event_count);
-    if (error || !applied) {
-        error=OpenNtBaseClientFailure(error ? error : ERROR_INVALID_DATA);
-        revoke_streams(&client,input.streams);
-        return rpc_failure(error);
-    }
-    return (NTSTATUS)forwarded.ReturnValue;
+    if (error) revoke_streams(&client,input.streams);
+    return error ? rpc_failure(error) : reply.status;
 }
 
 static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait, ULONGLONG *direct)
@@ -179,9 +153,8 @@ static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait,
     PBASE_GET_NEXT_VDM_COMMAND_MSG command=&decoded.u.GetNextVDMCommand;
     VDM_GET input;
     VDM_GET_RESULT reply={0};
-    HANDLE *wait_events=NULL;
-    HANDLE *pipe_handles=NULL;
-    HANDLE *file_handles=NULL;
+    HANDLE *wait_events=NULL,*pipe_handles=NULL,*file_handles=NULL;
+    HANDLE streams[3];
     ULONG wait_event_count=0;
     ULONG pipe_mask=0,pipe_count=0,file_mask=0,file_count=0;
     DWORD error;
@@ -191,26 +164,22 @@ static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait,
     BASE_CALL(error,client,Client_Get,&input,&wait_event_count,&wait_events,
         &pipe_mask,&pipe_count,&pipe_handles,&file_mask,&file_count,&file_handles,
         &reply);
-    if (!error) {
-        if (wait_event_count>1 || (wait_event_count && !wait_events) ||
-            pipe_count>3 || (pipe_count && !pipe_handles) ||
-            file_count>3 || (file_count && !file_handles) ||
-            !OpenNtBaseApplyGetCommand(&reply,&decoded,direct)) {
-            error=ERROR_INVALID_DATA;
-        } else {
-            HANDLE streams[3]={command->StdIn,command->StdOut,command->StdErr};
-            error=OpenNtBaseAdoptStandardHandles(streams,pipe_mask,pipe_count,
-                pipe_handles,file_mask,file_count,file_handles);
-            if (!error) {
-                command->StdIn=streams[0];
-                command->StdOut=streams[1];
-                command->StdErr=streams[2];
-                *wait=command->WaitObjectForVDM=wait_event_count ? wait_events[0] : NULL;
-                if (wait_event_count) wait_events[0]=NULL;
-                *result=*command;
-            }
-        }
-    }
+    if (error) goto done;
+    error=ERROR_INVALID_DATA;
+    if (wait_event_count>1 || (wait_event_count && !wait_events) ||
+        pipe_count>3 || (pipe_count && !pipe_handles) ||
+        file_count>3 || (file_count && !file_handles) ||
+        !OpenNtBaseApplyGetCommand(&reply,&decoded,direct)) goto done;
+    error=OpenNtBaseAdoptStandardHandles(streams,pipe_mask,pipe_count,
+        pipe_handles,file_mask,file_count,file_handles);
+    if (error) goto done;
+    command->StdIn=streams[0];
+    command->StdOut=streams[1];
+    command->StdErr=streams[2];
+    *wait=command->WaitObjectForVDM=wait_event_count ? wait_events[0] : NULL;
+    if (wait_event_count) wait_events[0]=NULL;
+    *result=*command;
+done:
     release_handle_array(wait_events,wait_event_count);
     release_handle_array(pipe_handles,pipe_count);
     release_handle_array(file_handles,file_count);
@@ -258,10 +227,10 @@ DWORD OpenNtBaseClientStartVdmWorker(PCWSTR environment,DWORD characters,DWORD s
     HANDLE frontend,HANDLE *worker,HANDLE *parent)
 {
     common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
-    DWORD error=ERROR_INVALID_STATE;ULONG receipt=0;
+    DWORD error;
+    ULONG receipt=0;
     if(!worker || !parent)return ERROR_INVALID_PARAMETER;
     *worker=*parent=NULL;
-    if(!common_rpc_connected(&client))return error;
     BASE_CALL(error,client,Client_StartVdmWorker,characters,(WCHAR *)environment,show,
         frontend,worker,parent,&receipt);
     if(!error && (!*worker || (!!*parent != !!receipt)))error=ERROR_INVALID_DATA;
@@ -277,8 +246,7 @@ DWORD OpenNtBaseClientStartVdmWorker(PCWSTR environment,DWORD characters,DWORD s
 DWORD WINAPI OpenNtBaseClientWowStarted(ULONG task)
 {
     common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
-    DWORD error=ERROR_INVALID_STATE;
-    if (!client.connection) return error;
+    DWORD error;
     BASE_CALL(error,client,Client_WowStarted,task);
     return error;
 }

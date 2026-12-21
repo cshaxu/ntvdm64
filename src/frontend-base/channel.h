@@ -28,8 +28,7 @@ typedef struct frontend_base_result {
 /* Internal composition supplies every callback. Start copies the table. */
 typedef struct frontend_base_channel_ops {
     DWORD (*bind)(void *);
-    DWORD (*attach)(void *,DWORD,HANDLE,HANDLE,DWORD *);
-    void (*generation)(void *,DWORD);
+    DWORD (*attach)(void *,DWORD,HANDLE,HANDLE);
     BOOL (*active)(void *);
     DWORD (*dispatch)(void *,const frontend_base_cancel *,const console_io_request *,console_io_reply *,frontend_base_result *);
     DWORD (*input_pending)(void *,BOOL *);

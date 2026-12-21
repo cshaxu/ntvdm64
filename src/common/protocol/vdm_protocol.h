@@ -4,14 +4,21 @@ cpp_quote("#ifndef COMMON_VDM_TYPES_H")
 cpp_quote("#define COMMON_VDM_TYPES_H")
 #define VDM_BYTES [unique, size_is(size)] byte
 #define VDM_ID hyper
+#define VDM_TIME unsigned hyper
 #else
 #include <stdint.h>
 #include <stddef.h>
 #define VDM_BYTES unsigned char
 #define VDM_ID int64_t
+#define VDM_TIME uint64_t
 #endif
 #ifndef COMMON_VDM_TYPES_H
 #define COMMON_VDM_TYPES_H
+typedef struct common_dos_observation {
+    VDM_TIME event_filetime,occurrence,parent,direct;
+    unsigned long event,psp,parent_psp,flags;
+    wchar_t image[260];
+} common_dos_observation;
 typedef struct broker_vdm_startup {
     unsigned long present,x,y,x_size,y_size,x_chars,y_chars,fill,flags,show;
 } broker_vdm_startup;
@@ -61,11 +68,13 @@ typedef struct VDM_GET_RESULT {
 } VDM_GET_RESULT;
 #endif
 #undef VDM_ID
+#undef VDM_TIME
 #undef VDM_BYTES
 #ifdef __midl
 cpp_quote("#endif")
 #elif !defined(INTERFACE_VDM_PROTOCOL_H)
 #define INTERFACE_VDM_PROTOCOL_H
+enum { DOS_OBSERVATION_ENTER=1, DOS_OBSERVATION_EXIT, DOS_OBSERVATION_GAP };
 enum broker_vdm_operation {
     BROKER_VDM_CHECK=1, BROKER_VDM_UPDATE, BROKER_VDM_GET_NEXT,
     BROKER_VDM_EXIT, BROKER_VDM_IS_FIRST, BROKER_VDM_EXIT_CODE,

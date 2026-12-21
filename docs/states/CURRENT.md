@@ -2,22 +2,22 @@
 
 ## Current Work
 
-**Active: M0 T513 S11** - D common, P5 native fixtures verified.
+**Active: M0 T513 S11** - D common, P6 BaseSrv client contracts.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S11 Ordinary Mode, P5 |
+| Identifier Mode | M0 T513 S11 Ordinary Mode, P6 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved version changes for typed MIDL and coordinated caller changes. |
+| Admission And Approval | Owner approved parallel BaseSrv redesign, protocol and caller changes with net reduction. |
 | Objective | Rebuild shared contracts with minimal state. Target 500 lines. Reduce total code. |
 | Non-goals | No weakening product semantics, relocation for line counts or S12 admission. |
-| Reference Baseline | 7de2b7689f after S10, P2 checkpoint 3ce6e84239, P3 430acb85d7. |
+| Reference Baseline | 7de2b7689f after S10, P6 baseline b3b5db6d53. |
 | Files And ABI Surface | src/common, clients, service, tests and build contracts. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P4 from-D Large t513s11f passed 112 unit executions and 46 gates. P5 standalone native worker, queue and VT checks passed. |
+| Verification | P6 from-B Large t513s11g passed 704 unit executions, 47 gates and standalone channel, worker and queue tests. |
 | Expected Markers | Baseline 60 inputs, 4,378 lines. Account for generated code and outside changes. |
 | Asset Needs | Existing release, tools and integration guests. |
 | Reporting Requirements | Record size and constraints in [S11 evidence](../etc/evidence/t513-s11.md). |

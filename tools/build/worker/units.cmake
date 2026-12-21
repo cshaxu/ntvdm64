@@ -243,15 +243,13 @@ worker_archive("lib-handle.lib"
 worker_unit("obj/lib-win32/file/identity.obj" "${NTVDM_REPO}/src/lib-win32/file/identity.c" "${profile_22}")
 worker_archive("lib-file.lib"
   "obj/lib-win32/file/identity.obj" "obj/lib-win32/file/native_path.obj")
-worker_unit("obj/common/frontend_control.obj" "${NTVDM_REPO}/src/common/rpc/frontend_control.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/common/management.obj" "${NTVDM_REPO}/src/common/rpc/management.c" "${profile_49}" "obj/basesrv/service.h")
-worker_unit("obj/common/dos_observation.obj" "${NTVDM_REPO}/src/common/rpc/dos_observation.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/common/interface_query.obj" "${NTVDM_REPO}/src/common/rpc/interface_query.c" "${profile_49}" "obj/basesrv/rpc_management.h")
 worker_unit("obj/common/rpc_management_stub.obj" "obj/basesrv/rpc_management_c.c" "${profile_49}" "obj/basesrv/rpc_management.h")
 worker_unit("obj/common/rpc_memory_crt.obj" "${NTVDM_REPO}/src/common/rpc/memory_crt.c" "${profile_49}")
 worker_unit("obj/common/rpc_memory_heap.obj" "${NTVDM_REPO}/src/common/rpc/memory_heap.c" "${profile_49}")
 worker_archive("common-rpc.lib"
-  "obj/common/rpc_memory_crt.obj" "obj/common/frontend_control.obj" "obj/common/management.obj" "obj/common/dos_observation.obj" "obj/common/interface_query.obj" "obj/common/rpc_management_stub.obj")
+  "obj/common/rpc_memory_crt.obj" "obj/common/management.obj" "obj/common/interface_query.obj" "obj/common/rpc_management_stub.obj")
 worker_unit("obj/tests/common_management.obj" "${NTVDM_REPO}/test/common/rpc/management_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("common-management-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/common_management.obj" "common-rpc.lib" "lib-rpc.lib")

@@ -13,7 +13,7 @@ typedef struct vm_frontend {
     frontend_base_service *service;
     mvdm_vm_io *io;
     BOOL closing,busy;
-    DWORD close_error,wire_generation,sequence;
+    DWORD close_error,sequence;
 } vm_frontend;
 
 struct ntvdm_vm_host {
@@ -49,15 +49,12 @@ static DWORD request(void *context,DWORD *id,HANDLE *worker)
     vm_frontend *entry=context;
     return OpenNtBaseClientFrontendRequest(&entry->key,id,worker);
 }
-static DWORD attach(void *context,DWORD id,HANDLE pipe,HANDLE ready,DWORD *generation)
+static DWORD attach(void *context,DWORD id,HANDLE pipe,HANDLE ready)
 {
     vm_frontend *entry=context;
-    return OpenNtBaseClientAttachFrontendRequest(&entry->key,id,pipe,ready,generation);
-}
-static void generation(void *context,DWORD value)
-{
-    vm_frontend *entry=context;
-    entry->wire_generation=value;entry->sequence=0;
+    DWORD error=OpenNtBaseClientAttachFrontendRequest(&entry->key,id,pipe,ready);
+    if(!error)entry->sequence=0;
+    return error;
 }
 static BOOL active(void *context)
 {(void)context;return TRUE;}
@@ -68,7 +65,7 @@ static DWORD dispatch(void *context,const frontend_base_cancel *channel_cancel,c
     /* Guest ACK waits must also unblock on VM retirement and broker loss. */
     const HANDLE cancel[4]={channel_cancel->stop,channel_cancel->worker,
         entry->invalidated,entry->broker};
-    DWORD error=frontend_base_check_request(request,entry->wire_generation,entry->sequence);
+    DWORD error=frontend_base_check_request(request,entry->key.generation,entry->sequence);
     if(error)return error;
     entry->sequence=request->sequence;
     if(WaitForSingleObject(entry->invalidated,0)==WAIT_OBJECT_0)return ERROR_OPERATION_ABORTED;
@@ -76,7 +73,7 @@ static DWORD dispatch(void *context,const frontend_base_cancel *channel_cancel,c
     error=mvdm_vm_io_dispatch(entry->io,cancel,request,reply);
     /* Wire identity belongs to this authenticated channel, not guest/provider
      * state. The provider owns operation data and result only. */
-    reply->version=CONSOLE_IO_VERSION;reply->generation=entry->wire_generation;
+    reply->version=CONSOLE_IO_VERSION;reply->generation=entry->key.generation;
     reply->sequence=request->sequence;
     return error;
 }
@@ -94,7 +91,7 @@ static DWORD channel_start(void *context,DWORD id,HANDLE worker,void **output)
 {
     vm_frontend *entry=context;
     frontend_base_channel *channel=NULL;
-    const frontend_base_channel_ops ops={prepare,attach,generation,active,
+    const frontend_base_channel_ops ops={prepare,attach,active,
         dispatch,input_pending,finish};
     DWORD error=frontend_base_channel_start(id,worker,entry->input_ready,&ops,entry,&channel);
     *output=channel;

@@ -21,7 +21,7 @@ DWORD OpenNtBaseClientFrontendJoinCandidate(const common_frontend_key *,DWORD *n
 DWORD OpenNtBaseClientFrontendJoinDecision(const common_frontend_key *,DWORD nonce,BOOL same_console);
 DWORD OpenNtBaseClientFrontendLeaseReady(const common_frontend_key *);
 DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *,DWORD *request,HANDLE *worker);
-DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *,DWORD request,HANDLE pipe,HANDLE ready,DWORD *generation);
+DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *,DWORD request,HANDLE pipe,HANDLE ready);
 DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *,common_frontend_key *,HANDLE *,HANDLE *);
 DWORD OpenNtBaseClientCloseFrontendInstance(const common_frontend_key *);
 DWORD OpenNtBaseClientUnregisterFrontendInstance(const common_frontend_key *);

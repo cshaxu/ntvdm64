@@ -16,9 +16,8 @@
     X(6,Title,TitleLen,ULONG) X(7,Reserved,ReservedLen,ULONG)
 /* RPC owns the wire representation. The eight named XP fields share
  * one binding, with 16-bit lengths for the first four only. */
-void OpenNtBaseEncodeCheckCommand(const BASE_API_MSG *message,VDM_CHECK *in)
+void OpenNtBaseEncodeCheckCommand(const BASE_CHECKVDM_MSG *m,VDM_CHECK *in)
 {
-    const BASE_CHECKVDM_MSG *m=&message->u.CheckVDM;
     in->binary_type=m->BinaryType;
     in->code_page=m->CodePage;
     in->creation_flags=m->dwCreationFlags;
@@ -67,13 +66,12 @@ void OpenNtBaseCheckResult(const BASE_API_MSG *message,VDM_CHECK_RESULT *out)
     out->state=NT_SUCCESS(out->status) ? message->u.CheckVDM.VDMState : 0;
 }
 
-BOOL OpenNtBaseApplyCheckReply(const VDM_CHECK_RESULT *out,PBASE_API_MSG message)
+BOOL OpenNtBaseApplyCheckReply(const VDM_CHECK_RESULT *out,PBASE_CHECKVDM_MSG m)
 {
     if (NT_SUCCESS(out->status)) {
-        message->u.CheckVDM.iTask=out->task;
-        message->u.CheckVDM.VDMState=out->state;
+        m->iTask=out->task;
+        m->VDMState=out->state;
     } else if (out->task || out->state) return FALSE;
-    message->ReturnValue=out->status;
     return TRUE;
 }
 

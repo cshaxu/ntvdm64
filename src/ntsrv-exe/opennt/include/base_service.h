@@ -6,7 +6,7 @@
 #include "common/protocol/management.h"
 #include "common/protocol/frontend_protocol.h"
 #include "common/protocol/task_trace.h"
-#include "common/protocol/dos_observation.h"
+#include "common/protocol/vdm_protocol.h"
 #include "common/protocol/native_launch_type.h"
 #include "common/codec/native_launch.h"
 /* Native composition boundary; opaque pointers never enter command records.

@@ -18,7 +18,7 @@ static HANDLE read_entered,peer;
 static FILE *private_report;
 static HANDLE held_dispatch,release_dispatch;
 static frontend_session *test_frontend;
-static DWORD expected_generation;
+static DWORD expected_request;
 static BOOL input_output_only;
 static DWORD WINAPI snapshot_contender(void *context)
 {
@@ -568,13 +568,13 @@ static void audit_handles(const char *stage)
 }
 static HANDLE attached_ready;
 DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD request,HANDLE pipe,
-    HANDLE ready,DWORD *generation)
+    HANDLE ready)
 {CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);
     attached_ready=ready;
-    if(request!=expected_generation) return ERROR_INVALID_PARAMETER;
+    if(request!=expected_request) return ERROR_INVALID_PARAMETER;
     if(!DuplicateHandle(GetCurrentProcess(),pipe,GetCurrentProcess(),&peer,
         0,FALSE,DUPLICATE_SAME_ACCESS)) return GetLastError();
-    *generation=request;return 0;
+    return 0;
 }
 static void peer_io(BOOL write,void *buffer,DWORD bytes)
 {
@@ -675,7 +675,7 @@ static void run_case(unsigned mode,unsigned round)
     console_io_request request={0};console_io_reply reply={0};
     BYTE request_data[CONSOLE_IO_TILE_BYTES],reply_data[CONSOLE_IO_TILE_BYTES];
     DWORD exit_code;ULONGLONG started;
-    expected_generation=1+round*6+mode;
+    expected_request=1+round*6+mode;
     request.data=request_data;reply.data=reply_data;
     CHECK(ResetEvent(read_entered));
     if(mode==4) {
@@ -690,7 +690,7 @@ static void run_case(unsigned mode,unsigned round)
             &worker,SYNCHRONIZE,FALSE,0));
     } else CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),
         &worker,SYNCHRONIZE,FALSE,0));
-    CHECK(!frontend_io_channel_start_request(&fixture_frontend,expected_generation,worker,test_frontend,&channel));
+    CHECK(!frontend_io_channel_start_request(&fixture_frontend,expected_request,worker,test_frontend,&channel));
     {
         WCHAR cell;DWORD count,flags;COORD origin={0,0};
         CHECK(ReadConsoleOutputCharacterW(channel->console.output,&cell,1,origin,&count) && count==1 &&
@@ -711,11 +711,11 @@ static void run_case(unsigned mode,unsigned round)
         do { CHECK(!frontend_session_read(test_frontend,FALSE,stale,64,&count)); } while(count);
         frontend_session_leave(test_frontend);
     }
-    request.version=CONSOLE_IO_VERSION;request.generation=expected_generation;
+    request.version=CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
     request.sequence=1;request.operation=CONSOLE_IO_BARRIER;
     peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
     peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
-    CHECK(reply.result && reply.sequence==1 && reply.generation==expected_generation && !reply.bytes);
+    CHECK(reply.result && reply.sequence==1 && reply.generation==fixture_frontend.generation && !reply.bytes);
     if(mode==0 && round<4) {
         console_video_description description={4,2,4,8,8,{0}};
         HWND window=NULL;DWORD window_pid;ULONGLONG deadline;
@@ -1464,12 +1464,12 @@ static void test_projection_failure_pipe(BOOL batch)
     console_text_style *style;
     BYTE *payload,*text;HANDLE worker;
     DWORD bytes,index,offset,count,code;WCHAR cell;
-    expected_generation=batch ? 922 : 921;
+    expected_request=batch ? 922 : 921;
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),&worker,SYNCHRONIZE,FALSE,0));
-    CHECK(!frontend_io_channel_start_request(&fixture_frontend,expected_generation,worker,test_frontend,&channel));
+    CHECK(!frontend_io_channel_start_request(&fixture_frontend,expected_request,worker,test_frontend,&channel));
     CHECK(!activate(channel,TRUE));
     CHECK(!prepare_text(channel,(COORD){80,25}));
-    request.version=CONSOLE_IO_VERSION;request.generation=expected_generation;
+    request.version=CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
     if(batch) {
         request.sequence++;request.operation=CONSOLE_IO_PUBLICATION_BEGIN;
         peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
@@ -1997,12 +1997,12 @@ int main(int argc,char **argv)
         held_dispatch=CreateEventW(NULL,TRUE,FALSE,NULL);
         release_dispatch=CreateEventW(NULL,TRUE,FALSE,NULL);
         CHECK(held_dispatch && release_dispatch);
-        expected_generation=777;
+        expected_request=777;
         CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),
             &worker,SYNCHRONIZE,FALSE,0));
-        CHECK(!frontend_io_channel_start_request(&fixture_frontend,expected_generation,worker,test_frontend,&channel));
+        CHECK(!frontend_io_channel_start_request(&fixture_frontend,expected_request,worker,test_frontend,&channel));
         CHECK(!test_bind(test_frontend,channel,TRUE,TRUE));
-        request.version=CONSOLE_IO_VERSION;request.generation=expected_generation;
+        request.version=CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
         request.sequence=1;request.operation=CONSOLE_IO_BARRIER;
         peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
         CHECK(WaitForSingleObject(held_dispatch,1000)==WAIT_OBJECT_0);

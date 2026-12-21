@@ -178,12 +178,6 @@ interface vdm_service
         hyper entered_order,created_filetime;
         wchar_t image[260];
     } WORKER_TRACE_NODE;
-    typedef struct _DOS_OBSERVATION_FACT {
-        hyper event_filetime;
-        hyper occurrence,parent,direct;
-        unsigned long event,psp,parent_psp,flags;
-        wchar_t image[260];
-    } DOS_OBSERVATION_FACT;
     /* Lifecycle capabilities are returned atomically with admission, not
      * fetched through separate post-Connect RPCs. */
 #endif
@@ -284,7 +278,7 @@ interface vdm_service
         [out] hyper *node));
     /* Worker-scoped copied facts only; never guest dispatch/completion. */
     ASYNC_RPC(ObserveDosEventAsync,(VDM_CALL, CLIENT_VERSION,
-        [in] DOS_OBSERVATION_FACT *fact,
+        [in] const common_dos_observation *fact,
         [in] unsigned long gap));
     ASYNC_RPC(RegisterWowExec,(VDM_CALL, [in] unsigned long window));
     CONCURRENT_RPC(RetireWorkerlessFrontend,(FRONTEND_CALL, [out] unsigned long *retired));

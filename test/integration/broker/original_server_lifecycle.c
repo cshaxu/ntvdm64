@@ -63,7 +63,7 @@ static NTSTATUS fixture_request(PBASE_API_MSG message,uint32_t operation,ULONG l
     }
     if (operation==BROKER_VDM_CHECK) {
         savedCheck=message->u.CheckVDM;
-        OpenNtBaseEncodeCheckCommand(message,&check);
+        OpenNtBaseEncodeCheckCommand(&message->u.CheckVDM,&check);
         if (!OpenNtBaseDecodeCheckCommand(&check,message,&decoded))return STATUS_INVALID_PARAMETER;
     }
     if (operation==BROKER_VDM_GET_NEXT) {
@@ -94,7 +94,8 @@ static NTSTATUS fixture_request(PBASE_API_MSG message,uint32_t operation,ULONG l
             message->u.CheckVDM.iTask=0xdeadbeef;
             message->u.CheckVDM.VDMState=0xffff;
         }
-        if (!OpenNtBaseApplyCheckReply(&reply,message) || memcmp(message,&original,sizeof(original)))
+        if (!OpenNtBaseApplyCheckReply(&reply,&message->u.CheckVDM) ||
+            reply.status!=original.ReturnValue || memcmp(message,&original,sizeof(original)))
             result=STATUS_INVALID_PARAMETER;
     }
     if (enqueueGate && operation==BROKER_VDM_GET_NEXT &&
@@ -255,7 +256,7 @@ static int check_envelope(void)
     STARTUPINFOA untouched;
     input.u.CheckVDM.CmdLine="X.COM"; input.u.CheckVDM.CmdLen=6;
     input.u.CheckVDM.iTask=0xccccccccu; input.u.CheckVDM.VDMState=0xcccc;
-    OpenNtBaseEncodeCheckCommand(&input,&check);
+    OpenNtBaseEncodeCheckCommand(&input.u.CheckVDM,&check);
     CHECK(OpenNtBaseDecodeCheckCommand(&check,&target,&startup));
     CHECK(!target.u.CheckVDM.iTask && !target.u.CheckVDM.VDMState);
     saved=target;
@@ -265,7 +266,7 @@ static int check_envelope(void)
     CHECK(!memcmp(&startup,&untouched,sizeof(startup)) && !memcmp(&saved,&target,sizeof(target)));
     check.startup.present=0;check.console_mode=3;
     CHECK(!OpenNtBaseDecodeCheckCommand(&check,&target,&startup));
-    CHECK(!OpenNtBaseApplyCheckReply(&reply,&target));
+    CHECK(!OpenNtBaseApplyCheckReply(&reply,&target.u.CheckVDM));
     CHECK(!memcmp(&saved,&target,sizeof(target)));
     puts("PASS: Check excludes output-only fields and rejects malformed request and reply");
     return 0;

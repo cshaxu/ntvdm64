@@ -1,7 +1,7 @@
 #ifndef WORKER_BASE_TASK_OBSERVATION_H
 #define WORKER_BASE_TASK_OBSERVATION_H
 #include <windows.h>
-#include "common/protocol/dos_observation.h"
+#include "common/protocol/vdm_protocol.h"
 #define WORKER_OBSERVATION_CAPACITY 128u
 /* Distinct ordered facts cannot use the latest-frame publication queue.
  * Producer callbacks are serialized by their original execution owner.

@@ -19,9 +19,6 @@ DWORD OpenNtBaseClientGetNextNativeCommand(VDM_NATIVE *start,HANDLE *sender,HAND
     return source_error;
 }
 
-DWORD OpenNtBaseClientCompleteWorkerChannel(DWORD request,DWORD exit_code)
-{ (void)exit_code;completed=request;return ERROR_SUCCESS; }
-
 DWORD OpenNtBaseClientCompleteNativeRequest(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
 { (void)exit_code;(void)io_error;(void)io_flags;completed=request;return ERROR_SUCCESS; }
 

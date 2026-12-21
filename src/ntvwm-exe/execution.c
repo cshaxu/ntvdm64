@@ -175,7 +175,7 @@ static DWORD WINAPI serve(void *context)
                 io_flags=NATIVE_COMPLETION_CONSOLE_EMPTY;
             /* Report only the real target's exit code after native I/O release.
              * NTSRV stores it and signals the launcher's direct receipt. */
-            broker_error=ntvwm_complete_native_request(request->request,exit_code,error,io_flags);
+            broker_error=OpenNtBaseClientCompleteNativeRequest(request->request,exit_code,error,io_flags);
             if(broker_error) {
                 ntvwm_executions_note_broker_failure(owner,broker_error);
                 error=broker_error;

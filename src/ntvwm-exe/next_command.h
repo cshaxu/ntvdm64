@@ -19,7 +19,6 @@ typedef struct ntvwm_next_command {
  * Commands are copied through authenticated NTSRV RPC, not a control pipe. */
 DWORD ntvwm_get_next_command(ntvwm_next_command *);
 DWORD ntvwm_complete_next_command(DWORD request,DWORD exit_code);
-DWORD ntvwm_complete_native_request(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags);
 void ntvwm_dispose_next_command(ntvwm_next_command *);
 
 #endif

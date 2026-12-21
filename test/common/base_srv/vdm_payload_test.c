@@ -34,7 +34,7 @@ int main(void)
     input.fields[BROKER_VDM_ENVIRONMENT].size=3;
     input.fields[0].size=65536;
     REQUIRE(!OpenNtBaseDecodeCheckCommand(&input,&msg,&startup));
-    REQUIRE(!OpenNtBaseApplyCheckReply(&result,&caller));
+    REQUIRE(!OpenNtBaseApplyCheckReply(&result,&caller.u.CheckVDM));
     puts("PASS: typed Check fields");
 
     request.capacity[0]=65536;

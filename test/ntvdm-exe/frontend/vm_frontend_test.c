@@ -96,13 +96,13 @@ DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *id,H
     s->pending=FALSE;*id=17;return copy(GetCurrentProcess(),worker);
 }
 DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD id,
-    HANDLE pipe,HANDLE ready,DWORD *generation)
+    HANDLE pipe,HANDLE ready)
 {
     slot *s=lookup(key);if(!s)return ERROR_ACCESS_DENIED;
     CHECK(id==17 && ready);
     if(s->attach_failure){SetEvent(s->attached);return ERROR_ACCESS_DENIED;}
     CHECK(DuplicateHandle(GetCurrentProcess(),pipe,GetCurrentProcess(),&s->peer,0,FALSE,DUPLICATE_SAME_ACCESS));
-    *generation=23;SetEvent(s->attached);return 0;
+    SetEvent(s->attached);return 0;
 }
 DWORD OpenNtBaseClientFrontendIoDisconnected(const common_frontend_key *key)
 {return lookup(key) ? 0 : ERROR_ACCESS_DENIED;}
@@ -153,13 +153,13 @@ static void exchange(slot *s,DWORD sequence,DWORD mode)
 {
     console_io_request q={0};console_io_reply r={0};
     q.operation=CONSOLE_IO_BARRIER;q.sequence=++s->sequence;q.state.mode=mode;
-    q.version=CONSOLE_IO_VERSION;q.generation=23;q.state.count=sequence;
+    q.version=CONSOLE_IO_VERSION;q.generation=s->key.generation;q.state.count=sequence;
     transfer(s->peer,TRUE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES);
     if(mode!=1) {
         transfer(s->peer,FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);
         CHECK(mode==2 ? (!r.result && r.error==ERROR_INVALID_DATA) : (r.result && !r.error));
         CHECK(r.sequence==q.sequence && r.state.count==sequence &&
-            r.version==CONSOLE_IO_VERSION && r.generation==23);
+            r.version==CONSOLE_IO_VERSION && r.generation==s->key.generation);
     }
 }
 static DWORD WINAPI close_host(void *context){return ntvdm_vm_host_close(context);}
@@ -176,7 +176,7 @@ static void wire_rejections(HANDLE input)
         CHECK(!ntvdm_vm_host_create(&registry));
         CHECK(!ntvdm_vm_host_register(registry,0,&state,&identity));
         s=connect_vm(&identity,FALSE);
-        request.version=CONSOLE_IO_VERSION;request.generation=23;request.sequence=1;
+        request.version=CONSOLE_IO_VERSION;request.generation=s->key.generation;request.sequence=1;
         request.operation=CONSOLE_IO_BARRIER;
         if(i==0)request.version++;
         if(i==1)request.generation++;

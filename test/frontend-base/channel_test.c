@@ -8,24 +8,23 @@
 typedef struct fixture {
     frontend_base_channel *channel;
     HANDLE peer,input,write_entered;
-    DWORD generation,bind_error,attach_error;
+    DWORD bind_error,attach_error;
     volatile LONG finished,calls;
 } fixture;
 static DWORD bind_host(void *context){return ((fixture *)context)->bind_error;}
-static DWORD attach(void *context,DWORD request,HANDLE pipe,HANDLE ready,DWORD *generation)
+static DWORD attach(void *context,DWORD request,HANDLE pipe,HANDLE ready)
 {
     fixture *f=context;
     CHECK(request==17 && ready);
     if(f->attach_error)return f->attach_error;
     CHECK(DuplicateHandle(GetCurrentProcess(),pipe,GetCurrentProcess(),&f->peer,0,FALSE,DUPLICATE_SAME_ACCESS));
-    *generation=71;return 0;
+    return 0;
 }
-static void generation(void *context,DWORD value){((fixture *)context)->generation=value;}
 static BOOL active_host(void *context){(void)context;return TRUE;}
 static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,const console_io_request *request,console_io_reply *reply,frontend_base_result *result)
 {
     fixture *f=context;
-    CHECK(f->generation==71);
+    CHECK(f->peer!=NULL);
     InterlockedIncrement(&f->calls);
     reply->result=TRUE;reply->sequence=request->sequence;
     if(request->bytes){
@@ -52,7 +51,7 @@ static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,cons
 }
 static DWORD pending(void *context,BOOL *value){(void)context;*value=FALSE;return 0;}
 static void finish_host(void *context){InterlockedIncrement(&((fixture *)context)->finished);}
-static const frontend_base_channel_ops ops={bind_host,attach,generation,active_host,dispatch_host,pending,finish_host};
+static const frontend_base_channel_ops ops={bind_host,attach,active_host,dispatch_host,pending,finish_host};
 static DWORD start(fixture *f,HANDLE *consumed)
 {
     f->input=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(f->input);

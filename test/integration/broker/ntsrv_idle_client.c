@@ -13,7 +13,7 @@ void __RPC_USER midl_user_free(void *p) { free(p); }
 int main(int argc,char **argv)
 {
     broker_rpc_scope scope;
-    WCHAR endpoint[128];RPC_WSTR text=NULL;RPC_BINDING_HANDLE binding=NULL;
+    RPC_WSTR text=NULL;RPC_BINDING_HANDLE binding=NULL;
     HANDLE process;
     VDM_CONNECTION connection=NULL;
     ULONG generation=0,protocol=0;
@@ -21,9 +21,7 @@ int main(int argc,char **argv)
     DWORD error=0,duration=argc>2?strtoul(argv[2],NULL,10):0;
     ULONGLONG deadline;
     if (argc<2 || !broker_rpc_capture_scope(&scope)) return 2;
-    swprintf_s(endpoint,128,BROKER_RPC_ENDPOINT_FORMAT,scope.session,
-        (ULONG)scope.logon.HighPart,scope.logon.LowPart,scope.package_id);
-    if (RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,(RPC_WSTR)endpoint,NULL,&text) ||
+    if (RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,(RPC_WSTR)scope.endpoint,NULL,&text) ||
         RpcBindingFromStringBindingW(text,&binding) ||
         RpcBindingSetAuthInfoW(binding,NULL,RPC_C_AUTHN_LEVEL_PKT_PRIVACY,RPC_C_AUTHN_WINNT,NULL,RPC_C_AUTHZ_NONE)) return 3;
     RpcStringFreeW(&text);

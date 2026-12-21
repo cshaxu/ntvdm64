@@ -20,15 +20,13 @@ static BOOL dos_records(PCWSTR report, unsigned stage, PCWSTR phase)
 {
     broker_rpc_scope scope = {0}; RPC_WSTR text = NULL;
     RPC_BINDING_HANDLE binding = NULL; HANDLE self = NULL;
-    WCHAR endpoint[128], path[MAX_PATH]; FILE *file = NULL;
+    WCHAR path[MAX_PATH]; FILE *file = NULL;
     DTASKMGR_WORKER *rows = NULL; ULONG count = 0, i;
     DWORD error; BOOL ok = FALSE;
     unsigned char version[APP_VERSION_BYTES] = APP_VERSION;
     if (!broker_rpc_capture_scope(&scope)) return FALSE;
-    swprintf_s(endpoint, ARRAYSIZE(endpoint), BROKER_RPC_ENDPOINT_FORMAT,
-        scope.session, (ULONG)scope.logon.HighPart, (ULONG)scope.logon.LowPart, scope.package_id);
     error = RpcStringBindingComposeW(NULL, (RPC_WSTR)L"ncalrpc", NULL,
-        (RPC_WSTR)endpoint, NULL, &text);
+        (RPC_WSTR)scope.endpoint, NULL, &text);
     if (!error) error = RpcBindingFromStringBindingW(text, &binding);
     if (text) RpcStringFreeW(&text);
     if (!error) error = RpcBindingSetAuthInfoW(binding, NULL, RPC_C_AUTHN_LEVEL_PKT_PRIVACY,

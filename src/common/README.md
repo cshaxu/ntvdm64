@@ -59,8 +59,8 @@ implementation. Both worker products use it.
 ncalrpc binding/auth-parameter/rollback mechanism. It takes explicit output
 state, retains no global instance, returns precise RPC errors and releases
 all partial bindings/strings on failure. A successful binding is caller-owned.
-Endpoint selection, logon scope, application/version checks, peer validation
-and broker-loss policy stay with the caller. lib-rpc.lib is its sole provider.
+BaseSrv scope builds the endpoint once from the local package, session
+and logon. Callers retain application checks, peer validation and loss policy. lib-rpc.lib is its sole provider.
 
 The process core binds one authenticated peer. A Windows thread-pool wait
 notifies the role of confirmed service loss. Disconnect unarms the wait and
@@ -72,8 +72,8 @@ cleanup once when connecting. The frontend does not link the launch adapter.
   carry an application error and a consumed target result at the same time.
 - `base_srv/worker_control.c` owns worker control requests and blocking
   frontend acquisition. NTSRV decides handoff, release and retirement.
-- `base_srv/frontend_client.c` owns frontend-role calls. Launcher startup
-  and restoration use the borrowed connection in `rpc/frontend_control.c`.
+- `base_srv/frontend_client.c` owns frontend calls including launcher startup
+  and restoration. Each call checks and releases its own reply attachments.
 - `base_srv/base_rpc_client_launch.c` converts XP Check/Get requests and
   replies using typed MIDL parameters. The XP binding maps native fields
   to those types without serializing native pointers, stream handles or

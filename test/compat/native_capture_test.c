@@ -13,12 +13,11 @@ static NTSTATUS status(DWORD e){return e?STATUS_UNSUCCESSFUL:STATUS_SUCCESS;}
 static unsigned calls,checks;
 static NTSTATUS check(PBASE_CHECKVDM_MSG c)
 {
-    BASE_API_MSG m={0},d={0};
+    BASE_API_MSG d={0};
     STARTUPINFOA s={0};
     VDM_CHECK input;
     VDM_CHECK_RESULT result;
-    m.u.CheckVDM=*c;
-    OpenNtBaseEncodeCheckCommand(&m,&input);
+    OpenNtBaseEncodeCheckCommand(c,&input);
     CHECK(OpenNtBaseDecodeCheckCommand(&input,&d,&s));
     BASE_CHECKVDM_MSG *q=&d.u.CheckVDM;
     CHECK(!strcmp(q->AppName,c->AppName) && !strcmp(q->CmdLine,"/?\r\n") && q->CmdLen==5);
@@ -32,9 +31,8 @@ static NTSTATUS check(PBASE_CHECKVDM_MSG c)
     q->VDMState=calls==0 ? VDM_NOT_PRESENT : VDM_PRESENT_AND_READY;
     q->iTask=50+(++calls);
     OpenNtBaseCheckResult(&d,&result);
-    CHECK(OpenNtBaseApplyCheckReply(&result,&m));
-    *c=m.u.CheckVDM;
-    return m.ReturnValue;
+    CHECK(OpenNtBaseApplyCheckReply(&result,c));
+    return result.status;
 }
 int main(void){
     const int wide=sizeof(void*)==8;

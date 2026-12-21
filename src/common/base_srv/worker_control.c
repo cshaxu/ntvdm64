@@ -1,7 +1,6 @@
 /* Project-added worker/control RPC adaptation; not original VDM dispatch,
  * task completion, blocking/resume or resource lifetime decisions. */
 #include "base_rpc_client_internal.h"
-#include "common/protocol/frontend_lifecycle.h"
 #include "common/protocol/frontend_protocol.h"
 
 typedef error_status_t (*worker_event_rpc)(PRPC_ASYNC_STATE,handle_t,VDM_CONNECTION,HANDLE,ULONG,HANDLE *);
@@ -10,13 +9,11 @@ static DWORD worker_event(HANDLE *output,
 {
     common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
-    HANDLE local=NULL;
     if (!output) return ERROR_INVALID_PARAMETER;
     *output=NULL;
-    BASE_CALL(error,state,invoke,&local);
-    if(error){if(local)CloseHandle(local);return error;}
-    if(required && !local)return ERROR_INVALID_HANDLE;
-    *output=local;return ERROR_SUCCESS;
+    BASE_CALL(error,state,invoke,output);
+    if(error)common_rpc_discard(output);
+    return !error && required && !*output ? ERROR_INVALID_HANDLE : error;
 }
 DWORD OpenNtBaseClientWorkerFrontendCapability(HANDLE *capability)
 { return worker_event(capability,Client_WorkerFrontendCapability,FALSE); }

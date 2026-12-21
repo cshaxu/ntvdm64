@@ -13,7 +13,7 @@
 #include "common/protocol/version.h"
 #include "common/codec/native_launch.h"
 #include "common/rpc/management.h"
-#include "common/rpc/frontend_control.h"
+#include "common/rpc/connection.h"
 #include "common/protocol/management.h"
 #include <rpcasync.h>
 #include "common/rpc/call.h"
@@ -42,7 +42,7 @@ static DWORD observation_call(RPC_BINDING_HANDLE binding,HANDLE reporter,ULONG p
 static DWORD dos_observation_call(RPC_BINDING_HANDLE binding,VDM_CONNECTION connection,
     HANDLE process,DWORD generation,DWORD protocol)
 {
-    RPC_ASYNC_STATE async;DOS_OBSERVATION_FACT fact={0};DWORD error;
+    RPC_ASYNC_STATE async;common_dos_observation fact={0};DWORD error;
     fact.event=1;fact.occurrence=1;fact.direct=1;fact.psp=0x100;
     error=common_rpc_begin_async(&async);if(error)return error;
     RpcTryExcept {
@@ -88,13 +88,10 @@ static void json_snapshot(const DTASKMGR_WORKER *rows,ULONG count)
 
 static RPC_BINDING_HANDLE bind_server(const broker_rpc_scope *scope)
 {
-    WCHAR endpoint[128];
     RPC_WSTR text=NULL;
     RPC_BINDING_HANDLE binding=NULL;
     RPC_STATUS status;
-    swprintf_s(endpoint,ARRAYSIZE(endpoint),BROKER_RPC_ENDPOINT_FORMAT,scope->session,
-        (ULONG)scope->logon.HighPart,(ULONG)scope->logon.LowPart,scope->package_id);
-    status=RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,(RPC_WSTR)endpoint,NULL,&text);
+    status=RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,(RPC_WSTR)scope->endpoint,NULL,&text);
     if (status==RPC_S_OK) status=RpcBindingFromStringBindingW(text,&binding);
     if (text) RpcStringFreeW(&text);
     if (status==RPC_S_OK) status=RpcBindingSetAuthInfoW(binding,NULL,
@@ -184,8 +181,9 @@ static int console_context_rpc(RPC_BINDING_HANDLE binding,HANDLE self)
         COMMON_RPC_ASYNC(response,Client_FrontendStartupResult,COMMON_RPC_PEER(&peer),forged,ERROR_SUCCESS);
         RPC_CHECK(response,ERROR_ACCESS_DENIED);
         --peer.generation;
-        RPC_CHECK(common_rpc_start_frontend(&peer,(ULONGLONG)(UINT_PTR)GetConsoleWindow(),
-            TRUE,&root,&frontend,&restored),ERROR_SUCCESS);
+        COMMON_RPC_ASYNC(response,Client_StartFrontend,COMMON_RPC_PEER(&peer),
+            (ULONGLONG)(UINT_PTR)GetConsoleWindow(),TRUE,&root,&frontend,&restored);
+        RPC_CHECK(response,ERROR_SUCCESS);
     }
     CHECK(root && frontend && restored);
     RPC_CHECK(test_rpc_acquire_console_context(binding,connection,self,generation+1,frontend,&execution),
