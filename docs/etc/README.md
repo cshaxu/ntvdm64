@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T512 S1 function audit](evidence/t512-s1-functions.md), [definitions](evidence/t512-s1-functions.csv) and [gate witnesses](evidence/t512-s1-witness.csv).
+
 [T512 S1 production use](evidence/t512-s1.md) and [path ledger](evidence/t512-s1.csv).
 
 [T511 closure](../history/m0-t511-closure.md) and [pre-existing build residue](evidence/t511-retained.csv).

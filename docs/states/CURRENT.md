@@ -8,11 +8,11 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T512 S1 P1, Ordinary, main. |
+| Identifier Mode | M0 T512 S1 P2, Ordinary, main. |
 | Admission And Approval | Owner directed a read-only production-use audit after b9e00a3a9. |
 | Original Owner Request | Quantify how much of mvdm-host is actually connected to NTVDM. |
 | Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md). |
-| Objective | Reconcile tracked files and lines against production compilation and final link evidence. |
+| Objective | Extend P1 to emitted functions, link losses, conditional exclusions and recorded Large execution evidence. |
 | Non-goals | No product edits, deletions or extrapolation to runtime coverage. |
 | Reference Baseline | 5c8a68e6a, release t511s6a. [T504 measurements](../etc/evidence/t504-mirror.md) provide historical context only. |
 | Files And ABI Surface | Audit tooling and evidence only. No ABI changes. |
@@ -22,12 +22,14 @@
 | Asset Needs | Existing production build outputs and repository sources. |
 | Reporting Requirements | Physical size, use evidence and limits. |
 | Stop Conditions | No implementation or pruning before review. |
-| Exit Criteria | Reconcile all paths and explain any gaps in evidence. |
+| Exit Criteria | Reconcile function identities and explain measurement limits for the capability footprint. |
 | Similar-Issue Sweep | Check other release consumers and generated inputs. |
 
 P1 [production inventory](../etc/evidence/t512-s1.md) reconciles 1,038 paths.
 299 objects have NTVDM map evidence and 95 more belong to five DLLs.
-Runtime line coverage remains unknown. Await review before implementation.
+P2 [function audit](../etc/evidence/t512-s1-functions.md) reconciles 5,242
+active definitions and 4,200 linked names. Historical Large results support
+44 source-path witnesses but no exact hit count. No pruning or ABI changes.
 
 ## T511 Closure Record
 
