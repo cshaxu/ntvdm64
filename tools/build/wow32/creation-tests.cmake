@@ -39,7 +39,7 @@ foreach(kind IN ITEMS hook menu idle common-dialog)
   set(inputs "$<TARGET_OBJECTS:creation_${kind}>")
   set(output "${CMAKE_BINARY_DIR}/creation-${kind}.exe")
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${CMAKE_LINKER}" /nologo /machine:x86 /OPT:REF "/out:${output}" "/map:${output}.map"
+    COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /machine:x86 /OPT:REF "/out:${output}" "/map:${output}.map"
       ${inputs} kernel32.lib user32.lib comctl32.lib legacy_stdio_definitions.lib
     DEPENDS ${providers} ${inputs} COMMAND_EXPAND_LISTS VERBATIM)
   add_custom_target(wow-creation-${kind} DEPENDS "${output}")

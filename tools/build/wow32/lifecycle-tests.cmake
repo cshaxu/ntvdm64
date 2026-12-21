@@ -46,7 +46,7 @@ function(wow_lifecycle_case kind source)
   set(aliases ${wow_register_imports})
   list(FILTER aliases EXCLUDE REGEX ":(.*)set(AX|ES)@4=")
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${CMAKE_LINKER}" /nologo /NODEFAULTLIB:ntvdm.lib ${aliases} "/alternatename:_setAX@4=_ntvdm_debug_setAX@4" "/alternatename:_setES@4=_ntvdm_debug_setES@4" "/out:${output}" "/map:${output}.map" "@${output}.rsp"
+    COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /NODEFAULTLIB:ntvdm.lib ${aliases} "/alternatename:_setAX@4=_ntvdm_debug_setAX@4" "/alternatename:_setES@4=_ntvdm_debug_setES@4" "/out:${output}" "/map:${output}.map" "@${output}.rsp"
     DEPENDS "${output}.rsp" ${provider} ${fixture} ${parent} lifecycle_imports lifecycle_native_imports lifecycle_seams wow-imports
       ${lifecycle_direct} "$<TARGET_FILE:${provider}>" ${worker_inputs}
     COMMAND_EXPAND_LISTS VERBATIM)

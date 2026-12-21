@@ -16,7 +16,7 @@ foreach(name IN ITEMS wow_native_input_group_fixture wow_native_input_focus_fixt
     target_compile_options(${name}_object PRIVATE /WX)
   endif()
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${name}.exe"
-    COMMAND "${CMAKE_LINKER}" /nologo /MACHINE:X86 /OPT:REF
+    COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /MACHINE:X86 /OPT:REF
       "/OUT:${CMAKE_BINARY_DIR}/${name}.exe" "/MAP:${CMAKE_BINARY_DIR}/${name}.map"
       $<TARGET_OBJECTS:${name}_object> kernel32.lib user32.lib
     DEPENDS ${name}_object $<TARGET_OBJECTS:${name}_object>

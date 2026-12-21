@@ -5,7 +5,7 @@ function(wow_generic_unit name input flags)
   set(providers ${name}_fixture obj_callpr32_obj)
   set(output "${CMAKE_BINARY_DIR}/${name}.exe")
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${output}" ${objects} /link /OPT:REF kernel32.lib legacy_stdio_definitions.lib
+    COMMAND "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${output}" ${objects} /link ${NTVDM_X86_HOST_MANIFEST} /OPT:REF kernel32.lib legacy_stdio_definitions.lib
     DEPENDS ${providers} ${objects} COMMAND_EXPAND_LISTS VERBATIM)
   add_custom_target(${name} DEPENDS "${output}")
 endfunction()

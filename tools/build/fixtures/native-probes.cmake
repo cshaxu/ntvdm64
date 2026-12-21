@@ -43,7 +43,7 @@ if(NTVDM_ARCH STREQUAL "x86")
       set(options /subsystem:windows /entry:wmainCRTStartup)
     endif()
     add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/unpaired-${kind}.exe"
-      COMMAND "${CMAKE_LINKER}" /nologo ${options} "/out:unpaired-${kind}.exe"
+      COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} ${options} "/out:unpaired-${kind}.exe"
         $<TARGET_OBJECTS:unpaired-native-object> kernel32.lib
       DEPENDS unpaired-native-object $<TARGET_OBJECTS:unpaired-native-object>
       COMMAND_EXPAND_LISTS VERBATIM)

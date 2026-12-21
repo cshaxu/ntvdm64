@@ -62,6 +62,9 @@ function(fixture name link_mode)
   foreach(entry IN LISTS shared)
     set(objects "$<LIST:INSERT,${objects},${entry}>")
   endforeach()
+  if(NTVDM_ARCH STREQUAL "x86")
+    set(fixture_manifest ${NTVDM_X86_HOST_MANIFEST})
+  endif()
   # Preserve each runner's original CL-driven or explicit LINK library policy.
   if(link_mode STREQUAL "CL")
     set(link "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${name}.exe")
@@ -75,7 +78,7 @@ function(fixture name link_mode)
     endif()
   endif()
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${name}.exe"
-    COMMAND ${link} ${objects} ${tail}
+    COMMAND ${link} ${objects} ${tail} ${fixture_manifest}
     DEPENDS ${name}_objects ${objects}
     BYPRODUCTS "${CMAKE_BINARY_DIR}/${name}.exe.map" ${${name}_link_byproducts}
     COMMAND_EXPAND_LISTS VERBATIM)

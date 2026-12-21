@@ -7,6 +7,11 @@ S9 awaits admission. See the [remaining sequence](../proposals/proposal-layer-qu
 
 ## S8 Closure Record
 
+P12 closed against 5679135c59. The x86 host execution-level fix and
+permanent PE checks passed from-A Large t513s8f on the first attempt.
+47/47 gates and 806 unit executions, both release locations verified.
+No production source or mirror changes. See S8 evidence below.
+
 [S8 evidence and disposition](../etc/evidence/t513-s8.md) against d4ae31a82.
 B 12221 to 12072, production -154, project code -153. No mirror changes.
 From-B t513s8d Large passed 47/47 with 704 unit executions after scoped

@@ -82,7 +82,7 @@ set(dispatch_aliases
 )
 set(dispatch_inputs $<TARGET_OBJECTS:dispatch_owner> $<TARGET_OBJECTS:dispatch_scope> $<TARGET_OBJECTS:dispatch_fixture>)
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/wow-dispatch-exception.exe"
-  COMMAND "${CMAKE_LINKER}" /nologo /LTCG /OPT:REF
+  COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /LTCG /OPT:REF
     "/out:${CMAKE_BINARY_DIR}/wow-dispatch-exception.exe"
     "/map:${CMAKE_BINARY_DIR}/wow-dispatch-exception.exe.map"
     ${dispatch_inputs} ${dispatch_aliases}

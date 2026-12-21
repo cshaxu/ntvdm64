@@ -1,3 +1,4 @@
+import { verifyHostManifest } from '../../test/integration/observation/pe-image.mjs';
 import { buildUnitTargets } from '../../test/support/unit/unit-targets.mjs';
 import { gatePlan, dispatch, fixturePlan } from './gate-plan.mjs';
 import { passedGates } from './retry-gates.mjs';
@@ -223,6 +224,7 @@ function verifyPackage(root) {
         assert.equal(hashFile(input), row.inputSha256.toUpperCase(), 'Build cache/manifest input mismatch: ' + name);
     }
     for (const name of names) matchCache(name, native.get(name));
+    verifyHostManifest(fs.readFileSync(path.join(binary, 'ntvdm.exe')), 'ntvdm.exe');
     if (fs.existsSync(path.join(cache, 'nthook32.dll'))) {
         matchCache('nthook32.dll');
         names.push('nthook32.dll');

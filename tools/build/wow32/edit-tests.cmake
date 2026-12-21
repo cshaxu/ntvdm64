@@ -13,7 +13,7 @@ foreach(name IN ITEMS tabstop wordbreak)
   target_compile_options(edit_${name}_test PRIVATE /nologo /TC /O2 /MT)
   set(output "${CMAKE_BINARY_DIR}/edit-${name}.exe")
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${CMAKE_LINKER}" /nologo "/OUT:${output}" "/MAP:${output}.map"
+    COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} "/OUT:${output}" "/MAP:${output}.map"
       $<TARGET_OBJECTS:edit_${name}_test> $<TARGET_OBJECTS:edit_test_seams>
       $<TARGET_OBJECTS:original_wmsgem> kernel32.lib user32.lib
     DEPENDS edit_${name}_test edit_test_seams original_wmsgem

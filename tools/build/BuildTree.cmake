@@ -22,6 +22,10 @@ string(TOLOWER "${_real_binary}" _resolved)
 if(NOT _spelled STREQUAL _resolved)
   message(FATAL_ERROR "Ninja build tree cannot traverse a link/junction")
 endif()
+# Direct LINK invocations for x86 host EXEs must opt out of legacy UAC
+# file and registry virtualization. DLLs and guest payloads are excluded.
+set(NTVDM_X86_HOST_MANIFEST /manifest:embed "/manifestuac:level='asInvoker' uiAccess='false'")
+
 set(NTVDM_COMPILER_LAUNCHER "")
 if(NTVDM_USE_CCACHE)
   if(NOT NTVDM_CCACHE_EXECUTABLE)

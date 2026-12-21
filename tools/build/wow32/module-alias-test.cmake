@@ -6,7 +6,7 @@ wow_unit(module_alias_fixture
 set_property(TARGET module_alias_fixture PROPERTY EXCLUDE_FROM_ALL TRUE)
 set(output "${CMAKE_BINARY_DIR}/module-alias.exe")
 add_custom_command(OUTPUT "${output}"
-  COMMAND "${CMAKE_LINKER}" /nologo /machine:x86 /subsystem:console
+  COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /machine:x86 /subsystem:console
     "/out:${output}" "/map:${output}.map"
     $<TARGET_OBJECTS:module_alias_fixture> $<TARGET_OBJECTS:original_wole2>
     kernel32.lib ntdll.lib oldnames.lib

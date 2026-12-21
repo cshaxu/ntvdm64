@@ -14,7 +14,7 @@ foreach(kind IN ITEMS standalone production)
     set(provider legacy_stdio_definitions.lib)
   endif()
   add_custom_command(OUTPUT "${crt_root}/${kind}.exe"
-    COMMAND "${CMAKE_LINKER}" /nologo "/OUT:${crt_root}/${kind}.exe"
+    COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} "/OUT:${crt_root}/${kind}.exe"
       $<TARGET_OBJECTS:crt_test_object> ${provider}
     DEPENDS crt_test_object crt_test_provider $<TARGET_OBJECTS:crt_test_object>
     COMMAND_EXPAND_LISTS VERBATIM)
@@ -22,11 +22,11 @@ endforeach()
 add_custom_target(crt-contracts DEPENDS "${crt_root}/standalone.exe" "${crt_root}/production.exe")
 add_custom_target(crt-runtime-unit DEPENDS "${crt_root}/production.exe")
 add_custom_target(crt-missing
-  COMMAND "${CMAKE_LINKER}" /nologo "/OUT:${crt_root}/missing.exe" $<TARGET_OBJECTS:crt_test_object>
+  COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} "/OUT:${crt_root}/missing.exe" $<TARGET_OBJECTS:crt_test_object>
   DEPENDS crt_test_object COMMAND_EXPAND_LISTS VERBATIM)
 add_custom_target(crt-duplicate
   COMMAND "${CMAKE_COMMAND}" -E copy $<TARGET_OBJECTS:crt_test_provider> "${crt_root}/duplicate.obj"
-  COMMAND "${CMAKE_LINKER}" /nologo "/OUT:${crt_root}/duplicate.exe"
+  COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} "/OUT:${crt_root}/duplicate.exe"
     $<TARGET_OBJECTS:crt_test_object> $<TARGET_OBJECTS:crt_test_provider> "${crt_root}/duplicate.obj"
   DEPENDS crt_test_object crt_test_provider COMMAND_EXPAND_LISTS VERBATIM)
 file(GENERATE OUTPUT "${crt_root}/standalone-object.txt" CONTENT "$<TARGET_OBJECTS:crt_test_provider>\n")

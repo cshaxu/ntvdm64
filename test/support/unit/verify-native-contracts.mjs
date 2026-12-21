@@ -1,3 +1,4 @@
+import { verifyHostManifest } from '../../integration/observation/pe-image.mjs';
 import { planCases } from './case-plan.mjs';
 import { includesOwner } from './layers.mjs';
 import assert from 'node:assert/strict';
@@ -643,7 +644,8 @@ async function runProfile(name, profile, destination, frozen, timings, ObjectPat
             const builtImage = path.join(cache, verify.image + '.exe');
             const image = verify.copyAs ? path.join(out, verify.copyAs) : builtImage;
             if (verify.copyAs) fs.copyFileSync(builtImage, image, fs.constants.COPYFILE_EXCL);
-            const bytes = (verify.requireX86 || profile.evidence) && fs.readFileSync(image);
+            const bytes = (arch === 'x86' || verify.requireX86 || profile.evidence) && fs.readFileSync(image);
+            if (arch === 'x86') verifyHostManifest(bytes, image);
             if (verify.requireX86) {
                 assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), 0x14c, 'Expected a Win32 x86 fixture');
             }

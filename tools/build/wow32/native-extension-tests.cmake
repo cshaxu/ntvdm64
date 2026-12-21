@@ -54,7 +54,7 @@ foreach(kind IN ITEMS extension mm-body rejection original-frame)
   endforeach()
   set(output "${CMAKE_BINARY_DIR}/extension-${kind}.exe")
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${CMAKE_LINKER}" /nologo /MACHINE:X86 /OPT:REF
+    COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /MACHINE:X86 /OPT:REF
       "/out:${output}" "/map:${output}.map" ${extension_objects}
       kernel32.lib user32.lib ntdll.lib legacy_stdio_definitions.lib
     DEPENDS ${providers} ${extension_objects} COMMAND_EXPAND_LISTS VERBATIM)

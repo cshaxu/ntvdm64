@@ -8,7 +8,7 @@ foreach(pair IN ITEMS "query|wow_native_query_contract.c" "queue|wow_native_queu
   set_property(TARGET native_${kind}_reference PROPERTY EXCLUDE_FROM_ALL TRUE)
   set(output "${CMAKE_BINARY_DIR}/native-${kind}.exe")
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${CMAKE_LINKER}" /nologo /machine:x86 "/out:${output}"
+    COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /machine:x86 "/out:${output}"
       $<TARGET_OBJECTS:native_${kind}_reference> kernel32.lib user32.lib gdi32.lib
     DEPENDS native_${kind}_reference $<TARGET_OBJECTS:native_${kind}_reference>
     COMMAND_EXPAND_LISTS VERBATIM)

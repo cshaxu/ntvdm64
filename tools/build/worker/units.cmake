@@ -293,7 +293,7 @@ worker_archive("base-rpc-client-core.lib"
   "obj/run16/rpc_client_core.obj" "obj/common/frontend_rpc_client.obj")
 
 worker_unit("obj/tests/base_dispatch.obj" "${NTVDM_REPO}/test/compat/base_dispatch_test.c" "${profile_55}")
-worker_link("base-dispatch-test.exe" "/nologo /subsystem:console /manifest:embed /out:$out" "kernel32.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
+worker_link("base-dispatch-test.exe" "/nologo /subsystem:console /out:$out" "kernel32.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/base_dispatch.obj" "obj/compat/launch_dispatch.obj")
 worker_archive("base-rpc-client-launch.lib"
   "obj/run16/rpc_client_launch.obj" "obj/compat/launch_dispatch.obj")
@@ -409,10 +409,10 @@ worker_link("nthook32.dll" "/nologo /dll /opt:ref /out:$out /map:$out.map /impli
   INPUTS "obj/nthook32/entry.obj" "obj/common/rpc_memory_heap.obj" "obj/nthook32/create_process.obj" "obj/nthook32/classification.obj" "obj/common/native_image.obj" "obj/run16/stub.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
   DEPENDS "${NTVDM_REPO}/src/nthook-dll/nthook32.def")
 worker_unit("obj/tests/nthook_install.obj" "${NTVDM_REPO}/test/integration/nthook_install_test.c" "${profile_60}")
-worker_link("nthook-install-test.exe" "/nologo /manifest:embed /manifestuac:\"level='asInvoker' uiAccess='false'\" /subsystem:console /entry:wmainCRTStartup /out:$out" "kernel32.lib ntdll.lib"
+worker_link("nthook-install-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /out:$out" "kernel32.lib ntdll.lib"
   INPUTS "obj/tests/nthook_install.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
   DEPENDS "nthook32.dll" "nthook-gui-test.exe" "run16.exe")
-worker_link("nthook-gui-test.exe" "/nologo /manifest:embed /manifestuac:\"level='asInvoker' uiAccess='false'\" /subsystem:windows /entry:wmainCRTStartup /out:$out" "kernel32.lib ntdll.lib"
+worker_link("nthook-gui-test.exe" "/nologo /subsystem:windows /entry:wmainCRTStartup /out:$out" "kernel32.lib ntdll.lib"
   INPUTS "obj/tests/nthook_install.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib")
 worker_unit("obj/tests/run16_image_classification.obj" "${NTVDM_REPO}/test/integration/native-launcher/run16_image_classification_test.c" "${profile_49}")
 worker_link("run16-image-classification-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
@@ -483,7 +483,7 @@ worker_unit("obj/tests/console_frame_failure.obj" "${NTVDM_REPO}/test/integratio
 worker_link("console-frame-failure-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/console_frame_failure.obj" "frontend-base.lib" "frontend-window.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/compat/display.obj")
 worker_unit("obj/tests/console_pointer_dispatch_test.obj" "${NTVDM_REPO}/test/ntcon-exe/console_pointer_dispatch_test.c" "${profile_49}")
-worker_link("console-pointer-contract-test.exe" "/nologo /manifest:embed /manifestuac:\"level='asInvoker' uiAccess='false'\" /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib"
+worker_link("console-pointer-contract-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib"
   INPUTS "obj/tests/console_pointer_dispatch_test.obj" "frontend-base.lib" "obj/compat/display.obj")
 worker_group("ntcon-dispatch-unit-fixtures" "console-video-test.exe" "console-pointer-contract-test.exe")
 worker_unit("obj/tests/console_client_test.obj" "${NTVDM_REPO}/test/integration/native-console/console_client_test.c" "${profile_49}")

@@ -34,7 +34,7 @@ foreach(kind IN ITEMS binding binding_failure)
   endforeach()
   set(output "${CMAKE_BINARY_DIR}/bitmap-${kind}.exe")
   add_custom_command(OUTPUT "${output}"
-    COMMAND "${CMAKE_LINKER}" /nologo /machine:x86 /subsystem:console /opt:ref
+    COMMAND "${CMAKE_LINKER}" /nologo ${NTVDM_X86_HOST_MANIFEST} /machine:x86 /subsystem:console /opt:ref
       "/out:${output}" "/map:${output}.map" ${bitmap_objects}
       kernel32.lib user32.lib gdi32.lib ntdll.lib legacy_stdio_definitions.lib
     DEPENDS ${providers} ${bitmap_objects}

@@ -18,7 +18,7 @@ set(output "${CMAKE_BINARY_DIR}/registry-shutdown.exe")
 add_custom_command(OUTPUT "${output}"
   COMMAND "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${output}"
     $<TARGET_OBJECTS:wow_registry_shutdown_fixture> $<TARGET_OBJECTS:obj_compat_wow_registry_binding_obj>
-    /link kernel32.lib "/MAP:${output}.map"
+    /link ${NTVDM_X86_HOST_MANIFEST} kernel32.lib "/MAP:${output}.map"
   DEPENDS wow_registry_shutdown_fixture obj_compat_wow_registry_binding_obj
     $<TARGET_OBJECTS:wow_registry_shutdown_fixture> $<TARGET_OBJECTS:obj_compat_wow_registry_binding_obj>
   COMMAND_EXPAND_LISTS VERBATIM)
@@ -39,7 +39,7 @@ set(output "${CMAKE_BINARY_DIR}/task-close-result.exe")
 add_custom_command(OUTPUT "${output}"
   COMMAND "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${output}"
     $<TARGET_OBJECTS:wow_task_close_fixture> $<TARGET_OBJECTS:obj_wow32-dll_wow_task_termination_obj>
-    /link kernel32.lib "/MAP:${output}.map"
+    /link ${NTVDM_X86_HOST_MANIFEST} kernel32.lib "/MAP:${output}.map"
   DEPENDS wow_task_close_fixture obj_wow32-dll_wow_task_termination_obj
     $<TARGET_OBJECTS:wow_task_close_fixture> $<TARGET_OBJECTS:obj_wow32-dll_wow_task_termination_obj>
   COMMAND_EXPAND_LISTS VERBATIM)
@@ -75,7 +75,7 @@ set(controlled_output "${CMAKE_BINARY_DIR}/task-close-result-failures.exe")
 add_custom_command(OUTPUT "${controlled_output}"
   COMMAND "${CMAKE_C_COMPILER}" /nologo /MT "/Fe${controlled_output}"
     $<TARGET_OBJECTS:wow_task_close_fixture> $<TARGET_OBJECTS:wow_task_close_controlled>
-    /link kernel32.lib
+    /link ${NTVDM_X86_HOST_MANIFEST} kernel32.lib
   DEPENDS wow_task_close_fixture wow_task_close_controlled
     $<TARGET_OBJECTS:wow_task_close_fixture> $<TARGET_OBJECTS:wow_task_close_controlled>
   COMMAND_EXPAND_LISTS VERBATIM)
