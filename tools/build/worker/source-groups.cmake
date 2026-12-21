@@ -230,7 +230,7 @@ foreach(name IN LISTS names)
 endforeach()
 
 worker_original_sources(names "${NTVDM_REPO}/src/mvdm-host/dpmi32/sources.inc")
-list(APPEND names "dpmimemr.c" "dpmimscr.c" "i386/dpmi386.c")
+list(APPEND names "dpmimemr.c" "dpmimscr.c")
 list(REMOVE_DUPLICATES names)
 set(dpmi_objects)
 foreach(name IN LISTS names)

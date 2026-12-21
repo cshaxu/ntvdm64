@@ -2479,24 +2479,24 @@ static int original_text_video_copy(mvdm_softpc_text_video *copy)
     const int selected[] = { get_prim_font_index(), get_sec_font_index() };
     if (height <= 0 || height > FONT_MAX_HEIGHT) return 0;
     memset(copy, 0, sizeof(*copy));
-    copy->font_height = (unsigned)height;
+    copy->style.font_height = (unsigned)height;
     copy->columns = (unsigned)now_width;
     copy->rows = (unsigned)now_height;
-    copy->attribute_font_select = get_attrib_font_select();
-    copy->cursor_column = get_cur_x();
-    copy->cursor_row = get_cur_y();
-    copy->cursor_start = get_cursor_start();
-    copy->cursor_height = get_cursor_height();
-    copy->cursor_start1 = get_cursor_start1();
-    copy->cursor_height1 = get_cursor_height1();
-    copy->cursor_visible = is_cursor_visible();
+    copy->style.attribute_font_select = get_attrib_font_select();
+    copy->style.cursor_column = get_cur_x();
+    copy->style.cursor_row = get_cur_y();
+    copy->style.cursor_start = get_cursor_start();
+    copy->style.cursor_height = get_cursor_height();
+    copy->style.cursor_start1 = get_cursor_start1();
+    copy->style.cursor_height1 = get_cursor_height1();
+    copy->style.cursor_visible = is_cursor_visible();
     for (unsigned bank = 0; bank < 2; ++bank)
         if (bank == 1 && selected[0] == selected[1])
-            memcpy(copy->fonts[1], copy->fonts[0], sizeof(copy->fonts[0]));
+            memcpy(copy->style.fonts[1], copy->style.fonts[0], sizeof(copy->style.fonts[0]));
         else
             for (unsigned glyph = 0; glyph < 256; ++glyph)
                 for (unsigned scanline = 0; scanline < (unsigned)height; ++scanline)
-                    copy->fonts[bank][glyph][scanline] = EGA_planes[FONT_BASE_ADDR +
+                    copy->style.fonts[bank][glyph][scanline] = EGA_planes[FONT_BASE_ADDR +
                         4u * (offsets[selected[bank]] + FONT_MAX_HEIGHT * glyph + scanline)];
     return 1;
 }

@@ -13,7 +13,7 @@ typedef struct _Vdm_Tib VDM_TIB;
 #pragma pack(push,1)
 typedef struct { USHORT CsSelector, Flags; ULONG Eip; } VDM_INTERRUPTHANDLER;
 #pragma pack(pop)
-typedef struct { USHORT CsSelector, SsSelector; ULONG Eip, Esp, Flags; } VDM_FAULTHANDLER;
+typedef struct { USHORT CsSelector, SsSelector; ULONG Eip, Esp, Flags; } VDM_FAULTHANDLER, *PVDM_FAULTHANDLER;
 C_ASSERT(sizeof(VDM_INTERRUPTHANDLER)==8);
 C_ASSERT(sizeof(VDM_FAULTHANDLER)==16);
 typedef VDM_INTERRUPTHANDLER *PVDM_INTERRUPTHANDLER;
@@ -25,8 +25,6 @@ enum { EFLAGS_TF_MASK=0x100, EFLAGS_IF_MASK=0x200, EFLAGS_VM_MASK=0x20000 };
 typedef VDM_TIB *PVDM_TIB;
 #define FIXED_NTVDMSTATE_LINEAR 0x714u
 #define VDM_INT_HOOK_IN_PM 0x0004u
-#endif
-#ifdef _M_IX86
 #define VDM_WOWBLOCKED 0x00100000u
 extern RTL_CRITICAL_SECTION IcaLock;
 typedef struct { ULONG Control; } VDM_PM_CLI_DATA;
@@ -34,13 +32,11 @@ typedef struct { USHORT VirtualPortStart,VirtualPortEnd,PhysicalPortStart,Physic
 enum { ADLIB_USER_EMULATION=0,ADLIB_DIRECT_IO=1,ADLIB_KERNEL_EMULATION=2,
        PM_CLI_CONTROL_DISABLE=0,PM_CLI_CONTROL_ENABLE=1 };
 
-#endif
-#ifdef _M_IX86
 typedef struct { void *lock,*master,*slave,*delay,*undelay,*iret,*hook,*table,*idle; } VDMICAUSERDATA;
-typedef VDM_FAULTHANDLER *PVDM_FAULTHANDLER;
 enum { VDM_VIRTUAL_INTERRUPTS=0x200, EFLAGS_NT_MASK=0x4000, EFLAGS_RF_MASK=0x10000,
        VDM_BREAK_EXCEPTIONS=8, VDM_TRACE_HISTORY=128, INITIAL_VDM_TIB_FLAGS=0x4010,
        VDMTI_TIMER_TICK=1, VDMTI_TIMER_MODE=3, VDMTI_TIMER_PENTIUM=3 };
+#endif
 #pragma pack(push,1)
 typedef struct {
     USHORT Type,wData;
@@ -54,7 +50,6 @@ typedef struct {
     LARGE_INTEGER TimeStamp;
 } VDM_TRACEINFO,*PVDM_TRACEINFO;
 #pragma pack(pop)
-C_ASSERT(sizeof(VDM_TRACEINFO)==16);
 enum { PRT_DATA_BUFFER_SIZE=16, PRT_MODE_NO_SIMULATION=1,
     PRT_MODE_SIMULATE_STATUS_PORT=2, PRT_MODE_DIRECT_IO=3, PRT_MODE_VDD_CONNECTED=4,
     VDM_INT_INT_GATE=1, VDM_INT_TRAP_GATE=0 };
@@ -74,12 +69,12 @@ struct _Vdm_Tib {
     ULONG TempArea1[2],TempArea2[2]; BYTE DpmiInfo[36]; VDM_TRACEINFO TraceInfo;
     ULONG IntelMSW; LONG NumTasks; BOOLEAN ContinueExecution;
 };
+#ifdef _M_IX86
+C_ASSERT(sizeof(VDM_TRACEINFO)==16);
 C_ASSERT(sizeof(VDM_PRINTER_INFO)==100);
 C_ASSERT(FIELD_OFFSET(VDM_TIB,PrinterInfo)==1472);
 C_ASSERT(FIELD_OFFSET(VDM_TIB,TraceInfo)==1624);
 C_ASSERT(sizeof(VDM_TIB)==1652);
-#endif
-#ifdef _M_IX86
 
 typedef struct {
     HANDLE FileHandle;

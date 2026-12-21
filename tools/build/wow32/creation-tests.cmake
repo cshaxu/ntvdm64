@@ -4,11 +4,9 @@ ntvdm_source_projection("creation/creation-menu.inc"
 ntvdm_source_projection("creation/common.inc"
   "${wow_private}/commdlg.c" "static const wow_common_dialog_callbacks *callbacks;" "" "" TRUE)
 ntvdm_source_projection("creation/hooks.inc"
-  "${wow_private}/dispatch.c" "LONG WINAPI WowOriginalStdHookProc(" "LRESULT CALLBACK WK32ForegroundIdleHook(" "" TRUE)
+  "${NTVDM_REPO}/src/mvdm-host/wow32/wowhooks.c" "LONG WINAPI WU32StdHookProc(" "" "" TRUE)
 ntvdm_source_projection("creation/idle.inc"
   "${wow_private}/dispatch.c" "LRESULT CALLBACK WK32ForegroundIdleHook(" "VOID WINAPI wow_original_thunk_capture(" "" TRUE)
-ntvdm_source_projection("creation/hook-owner.inc"
-  "${NTVDM_REPO}/src/mvdm-host/wow32/wowhooks.c" "void WINAPI wow_hook_capture_context(" "" "" FALSE)
 ntvdm_source_projection("creation/task-owner.inc"
   "${NTVDM_REPO}/src/mvdm-host/wow32/wkman.c" "BOOL WINAPI wow_original_separate_launch(" "" "" FALSE)
 ntvdm_source_projection("creation/set-idle.inc"

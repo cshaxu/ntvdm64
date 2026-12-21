@@ -27,7 +27,7 @@ extern void (*BIOS[])(void);
 #include "ntvdm_dos_observer.h"
 #include "ntvdm-exe/session/session.h"
 #include "compat/include/monitor_context.h"
-extern const mvdm_monitor_provider mvdm_original_monitor_provider;
+extern struct _Vdm_Tib VdmTib;
 #include "compat/include/wow_user_session_binding.h"
 #include "compat/include/mvdm_shadow_registry.h"
 #include "ntvdm-exe/win32/console_client.h"
@@ -163,7 +163,7 @@ static DWORD mvdm_standalone_worker_begin(void)
     BOOL character_io=TRUE;
 
     if (worker_started) return ERROR_ALREADY_EXISTS;
-    if (!mvdm_monitor_bind_provider(&mvdm_original_monitor_provider) ||
+    if (!mvdm_monitor_bind_tib(&VdmTib) ||
             !mvdm_softpc_text_video_bind(&mvdm_original_text_video_provider) ||
             !wow_hard_error_bind(ntvdm_present_hard_error) ||
             !mvdm_softpc_termination_bind(host_applClose) ||

@@ -534,7 +534,7 @@ const profiles = {
         cases: [{ image: 'wow-hook-native-binding', name: 'fixture', copyAs: 'fixture.exe', args: ['--boundary'],
             marker: /WOW_HOOK_NATIVE_BOUNDARY errors=0 calls=24 local=17 global=1 invalid=1 null=1 mismatch=1 callback=1 dead=1 foreign=1 handles=([0-9]+)\/\1/i }],
         frozenInputs: ['test/compat/wow_hook_native_binding_fixture.c', 'src/mvdm-host/wow32/wuhook.c',
-            'src/compat/include/wow_hook_callback.h'],
+            'src/mvdm-host/wow32/wowhooks.c'],
         note: 'Unit argument seam only; real native/USER16 hook execution remains required.',
         evidence: true, inOutput: true, timeout: 30000
     },

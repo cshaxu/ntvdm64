@@ -11,7 +11,6 @@ typedef struct mvdm_cpu_access {
     unsigned int (__cdecl *privilege)(void);
     BOOL (__cdecl *selector_outside)(USHORT, ULONG *);
     void (__cdecl *descriptor_fields)(ULONG, ULONG *, ULONG *, USHORT *);
-    int (__cdecl *translate)(ULONG, unsigned char, ULONG *);
     USHORT (__cdecl *machine_status)(void);
     ULONG (__cdecl *flags)(void);
     BOOL (__cdecl *delay_interrupt)(int, int, ULONG);

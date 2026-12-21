@@ -77,15 +77,15 @@ int main(void)
         PCDisplay.cur_x=79;PCDisplay.cur_y=49;PCDisplay.PC_cursor_visible=1;
         PCDisplay.cursor_start=1;PCDisplay.cursor_height=2;
         PCDisplay.cursor_start1=5;PCDisplay.cursor_height1=3;
-        memset(copy.fonts[1],0xcd,sizeof(copy.fonts[1]));
+        memset(copy.style.fonts[1],0xcd,sizeof(copy.style.fonts[1]));
         CHECK(provider->copy(&copy));
-        CHECK(copy.columns==80 && copy.rows==50 && copy.font_height==height);
-        CHECK(copy.attribute_font_select==(bank!=second) && copy.cursor_column==79 && copy.cursor_row==49);
-        CHECK(copy.cursor_visible && copy.cursor_start==1 && copy.cursor_height==2 &&
-            copy.cursor_start1==5 && copy.cursor_height1==3);
+        CHECK(copy.columns==80 && copy.rows==50 && copy.style.font_height==height);
+        CHECK(copy.style.attribute_font_select==(bank!=second) && copy.style.cursor_column==79 && copy.style.cursor_row==49);
+        CHECK(copy.style.cursor_visible && copy.style.cursor_start==1 && copy.style.cursor_height==2 &&
+            copy.style.cursor_start1==5 && copy.style.cursor_height1==3);
         for (glyph=0;glyph<256;++glyph) for (line=0;line<32;++line) {
-            CHECK(copy.fonts[0][glyph][line]==(line<height ? (byte)(bank*31+glyph+line) : 0));
-            CHECK(copy.fonts[1][glyph][line]==(line<height ? (byte)(second*31+glyph+line) : 0));
+            CHECK(copy.style.fonts[0][glyph][line]==(line<height ? (byte)(bank*31+glyph+line) : 0));
+            CHECK(copy.style.fonts[1][glyph][line]==(line<height ? (byte)(second*31+glyph+line) : 0));
         }
     }
     previous=copy;
@@ -97,10 +97,10 @@ int main(void)
     PCDisplay.char_height=8;EGA_GRAPH.prim_font_index=0;
     CHECK(!memcmp(&copy,&previous,sizeof(copy)));
     EGA_GRAPH.sec_font_index=0;EGA_GRAPH.attrib_font_select=1;now_height=43;
-    CHECK(provider->copy(&copy) && copy.fonts[1][65][7]==72);
+    CHECK(provider->copy(&copy) && copy.style.fonts[1][65][7]==72);
     planes[FONT_BASE_ADDR+4*(32*65+7)]=0xa5;
     CHECK(provider->copy(&copy));
-    CHECK(copy.rows==43 && copy.fonts[0][65][7]==0xa5 && copy.fonts[1][65][7]==0xa5);
+    CHECK(copy.rows==43 && copy.style.fonts[0][65][7]==0xa5 && copy.style.fonts[1][65][7]==0xa5);
     sc.ModeType=TEXT;sc.ScreenState=WINDOWED;ConsoleInitialised=TRUE;
     provider->palette();CHECK(palette_resolved==1);
     PCDisplay.mode_change_required=1;provider->palette();

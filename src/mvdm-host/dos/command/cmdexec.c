@@ -461,7 +461,7 @@ VOID cmdExec32 (PCHAR pCmd32, PCHAR pEnv)
         nt_resume_event_thread();
         nt_std_handle_notification(fSoftpcRedirectionOnShellOut);
         fBlock = FALSE;
-        mvdm_command_native_child_abort();
+        mvdm_command_native_child_finish();
 #line 456
         CntrlHandlerState = (CntrlHandlerState & ~CNTRL_SHELLCOUNT) |
                          (((WORD)(CntrlHandlerState & CNTRL_SHELLCOUNT))-1);
@@ -523,7 +523,6 @@ VOID cmdExecComspec32 (VOID)
         setAL((UCHAR)ERROR_INVALID_ADDRESS);
         return;
     }
-    mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE);
     pEnv = (PCHAR)mvdm_command_native_child_environment();
 #line 511
 
@@ -577,7 +576,7 @@ VOID cmdExec (VOID)
         dwRet = GetEnvironmentVariable ("COMSPEC",Buffer,MAX_PATH);
 
         if (dwRet == 0 || dwRet >= MAX_PATH){
-            mvdm_command_native_child_abort();
+            mvdm_command_native_child_finish();
 #line 565
             setCF(0);
             setAL((UCHAR)ERROR_BAD_ENVIRONMENT);
@@ -585,7 +584,7 @@ VOID cmdExec (VOID)
         }
 
         if ((dwRet + 4 + strlen(pCommandTail)) >= MAX_PATH) {
-            mvdm_command_native_child_abort();
+            mvdm_command_native_child_finish();
 #line 571
             setCF(0);
             setAL((UCHAR)ERROR_BAD_ENVIRONMENT);
@@ -594,8 +593,7 @@ VOID cmdExec (VOID)
 
         strcat (Buffer, " /c ");
         strcat (Buffer, pCommandTail);
-        mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_EXECUTE);
-        mvdm_command_native_child_replace_command(Buffer);
+        mvdm_command_native_child_execute(Buffer);
 #line 578
         cmdExec32 (pCommandTail,pEnv);
     }

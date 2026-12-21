@@ -41,6 +41,21 @@ test('C2 retains verified prefix compensation while charging all later edits', (
     assert.equal(check('a\n#line 5\nb\nchanged\nd\n').changes.length, 0);
 });
 
+test('C2 replays only untouched gaps across independent product edits', () => {
+    const prior = bytes('a\nb\nc\n\n\n\nd\ne\nf\ng\nh\n\n\n\ni\nj\n');
+    const fixed = bytes('a\nb\nc\n#line 7\nd\ne\nf\ng\nh\n#line 15\ni\nj\n');
+    const check = text => {
+        const s = lines(bytes(text));
+        return coordinates(lines(prior), s, [...s.keys()], [], {final_sha256: sha(fixed)}, prior, undefined, fixed);
+    };
+    const changed = fixed.toString().replace('f\n', 'product\n');
+    assert.deepEqual(check(changed).source.join(''), prior.toString().replace('f\n', 'product\n'));
+    assert.equal(check(changed.replace('i\n', 'edited\n')).changes.length, 1);
+    assert.equal(check(changed.replace('#line 15', '#line 20')).changes.length, 1);
+    assert.equal(check(changed.replace('product', 'product\nextra')).changes.length, 1);
+    assert.equal(check('#ifdef X\n'+changed+'#endif\n').changes.length, 0);
+});
+
 test('C2 historical resets require an unchanged unique conditional context', () => {
     const old = '#if A\na\nb\n#line 42\nc\nd\n#endif\n';
     const check = text => {

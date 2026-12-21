@@ -31,14 +31,8 @@ BOOL ntvdm_console_inherit_launch_capabilities(struct session *owner,HANDLE *a,H
 { (void)owner;InterlockedIncrement(&ambient_reads);*a=*b=NULL;SetLastError(ERROR_INVALID_STATE);return FALSE; }
 DWORD ntvdm_console_handle_kind(HANDLE stream)
 { return stream==endpoint ? 2 : 0; }
-const char *mvdm_command_native_child_directory(void)
-{ InterlockedIncrement(&ambient_reads); return NULL; }
-const char *mvdm_command_native_child_guest_directory(void)
-{ InterlockedIncrement(&ambient_reads); return NULL; }
-char *mvdm_command_native_child_host_command(void)
-{ InterlockedIncrement(&ambient_reads); return NULL; }
-unsigned int mvdm_command_native_child_command_service(const char **tail)
-{ InterlockedIncrement(&ambient_reads);*tail=NULL;return MVDM_COMMAND_SERVICE_NONE; }
+void mvdm_command_native_child_apply(compat_command_child_request *r)
+{ (void)r;InterlockedIncrement(&ambient_reads); }
 
 static int child(int argc,char **argv)
 {

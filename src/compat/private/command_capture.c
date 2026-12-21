@@ -26,7 +26,6 @@ static void cleanup(void *arg)
     }
 }
 void mvdm_command_native_child_finish(void){cleanup(compat_host_context_current());}
-void mvdm_command_native_child_abort(void){mvdm_command_native_child_finish();}
 
 static int fail(DWORD err){SetLastError(err);return 0;}
 static int read_at(DWORD base,WORD seg,WORD off,void *out,DWORD n,BOOL consume)
@@ -95,7 +94,7 @@ static int capture(PCSTR host,WORD ds,WORD si,WORD es,WORD eo,WORD ss,WORD bp,BY
 {
     compat_host_context *h=compat_host_context_current();
     if(!h||current()||!compat_host_context_register(h,cleanup,h))return fail(ERROR_INVALID_STATE);
-    mvdm_command_capture_input input={host,0,ds,si,es,eo,ss,bp,drive,0};
+    mvdm_command_capture_input input={host,0,ds,si,es,eo,ss,bp,drive,host?MVDM_COMMAND_SERVICE_INTERACTIVE:MVDM_COMMAND_SERVICE_NONE};
     child *c;
     if(!mvdm_command_capture_create(&input,&c))return FALSE;
     if(!cwd_pair(c,drive)){DWORD e=GetLastError();free(c);return fail(e);}
@@ -108,33 +107,25 @@ int mvdm_command_native_child_capture_host_command(PCSTR host,WORD es,WORD eo,WO
 {return host&&capture(host,0,0,es,eo,ss,bp,drive);}
 PCSTR mvdm_command_native_child_command(void){child *c=current();return c?c->command:NULL;}
 PCSTR mvdm_command_native_child_environment(void){child *c=current();return c?c->environment:NULL;}
-PCSTR mvdm_command_native_child_directory(void){child *c=current();return c?c->cwd:NULL;}
-PCSTR mvdm_command_native_child_guest_directory(void){child *c=current();return c?c->guest:NULL;}
-PSTR mvdm_command_native_child_host_command(void){child *c=current();return c&&*c->mapped?c->mapped:NULL;}
-int mvdm_command_native_child_replace_command(PCSTR cmd)
+int mvdm_command_native_child_execute(PCSTR cmd)
 {
     child *c=current();
-    if(!c||!cmd||strnlen(cmd,MAX_PATH)>=MAX_PATH)return fail(ERROR_BAD_FORMAT);
-    c->mapped[0]=0;
+    if(!c||!cmd||strnlen(cmd,MAX_PATH)>=MAX_PATH||strlen(c->command)>=sizeof(c->tail))
+        return fail(ERROR_BAD_FORMAT);
+    strcpy_s(c->tail,sizeof(c->tail),c->command);
     strcpy_s(c->command,MAX_PATH,cmd);
+    c->service=MVDM_COMMAND_SERVICE_EXECUTE;
     return TRUE;
 }
-int mvdm_command_native_child_select_command_service(unsigned service)
+void mvdm_command_native_child_apply(compat_command_child_request *request)
 {
     child *c=current();
-    if(!c||service>MVDM_COMMAND_SERVICE_EXECUTE)return fail(ERROR_INVALID_STATE);
-    if(service==MVDM_COMMAND_SERVICE_EXECUTE){
-        if(strlen(c->command)>=sizeof(c->tail))return fail(ERROR_BAD_FORMAT);
-        strcpy_s(c->tail,sizeof(c->tail),c->command);
-    }
-    c->service=service;
-    return TRUE;
-}
-unsigned mvdm_command_native_child_command_service(PCSTR *tail)
-{
-    child *c=current();
-    if(tail)*tail=c&&c->service==MVDM_COMMAND_SERVICE_EXECUTE?c->tail:NULL;
-    return c?c->service:MVDM_COMMAND_SERVICE_NONE;
+    if(!c)return;
+    if(!c->service&&*c->mapped)request->command=c->mapped;
+    request->directory=c->cwd;
+    request->guest_directory=c->guest;
+    request->service=c->service;
+    request->service_tail=c->service==MVDM_COMMAND_SERVICE_EXECUTE?c->tail:NULL;
 }
 const ULONG *mvdm_command_native_child_prepare_launch(void)
 {

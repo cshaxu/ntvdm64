@@ -59,7 +59,6 @@ extern void c_setSP(uint16_t);
 extern void c_setCR3(uint32_t);
 extern void c_setPG(int);
 extern void c_setPE(int);
-extern BOOL mvdm_debugger_read_debug_registers(USHORT, USHORT, PULONG);
 
 static volatile uint32_t halt_quick_count_before_reset;
 
@@ -124,40 +123,46 @@ static int debug_task_switch(int trap, int prior_bt)
 
 static int debug_descriptor_preflight(void)
 {
-    ULONG output[6];
+    ULONG output[6], base, limit;
+    USHORT rights;
+    const mvdm_cpu_access *cpu = mvdm_cpu_access_current();
+    BYTE entry[8];
     unsigned char descriptor[] = {0xff,0xff,0x00,0x20,0x00,0x92,0x00,0x00};
     c_cpu_init();
-    c_setGDT_BASE_LIMIT(0x200000, 15);
-    if (mvdm_debugger_read_debug_registers(8, 0, output)) return 0;
+    if (cpu->copy_memory_from(0x200008, entry, sizeof entry)) return 0;
     c_setGDT_BASE_LIMIT(0x1000, 15);
     CopyMemory(c_GetPhyAdd(0x1008), descriptor, sizeof(descriptor));
     FillMemory(c_GetPhyAdd(0x2000), sizeof(output), 0x5a);
-    if (!mvdm_debugger_read_debug_registers(8, 0, output) ||
+    if (!cpu->copy_memory_from(0x1008, entry, sizeof entry) || memcmp(entry, descriptor, sizeof entry)) return 0;
+    cpu->descriptor_fields(0x1008, &base, &limit, &rights);
+    if (base != 0x2000 || limit != 0xffff || !cpu->copy_memory_from(base, (BYTE *)output, sizeof output) ||
         output[0] != 0x5a5a5a5a || output[5] != 0x5a5a5a5a) return 0;
     ZeroMemory(c_GetPhyAdd(0x4000), 0x2000);
     c_setCR3(0x4000);
     c_setPE(1);
     c_setPG(1);
-    /* Missing PDE must return normally, not longjmp through a CPU #PF. */
-    if (mvdm_debugger_read_debug_registers(8, 0, output)) return 0;
+    /* Missing PDE and PTE must each refuse the descriptor read. */
+    if (cpu->copy_memory_from(0x1008, entry, sizeof entry)) return 0;
     *(ULONG *)c_GetPhyAdd(0x4000) = 0x5007;
-    /* Present directory, missing descriptor PTE. */
-    if (mvdm_debugger_read_debug_registers(8, 0, output)) return 0;
+    if (cpu->copy_memory_from(0x1008, entry, sizeof entry)) return 0;
     *(ULONG *)c_GetPhyAdd(0x5004) = 0x1007;
+    if (!cpu->copy_memory_from(0x1008, entry, sizeof entry) || memcmp(entry, descriptor, sizeof entry)) return 0;
+    cpu->descriptor_fields(0x1008, &base, &limit, &rights);
+    if (base != 0x2000 || limit != 0xffff) return 0;
     /* Descriptor exists, but the payload page is absent. */
     FillMemory(output, sizeof(output), 0xa5);
-    if (mvdm_debugger_read_debug_registers(8, 0, output) ||
+    if (cpu->copy_memory_from(base, (BYTE *)output, sizeof output) ||
         output[0] != 0xa5a5a5a5 || output[5] != 0xa5a5a5a5) return 0;
     *(ULONG *)c_GetPhyAdd(0x5008) = 0x2007;
-    if (!mvdm_debugger_read_debug_registers(8, 0, output) ||
+    if (!cpu->copy_memory_from(base, (BYTE *)output, sizeof output) ||
         output[0] != 0x5a5a5a5a || output[5] != 0x5a5a5a5a) return 0;
     /* First payload page exists; the second half must not be zero-filled. */
     FillMemory(output, sizeof(output), 0xa5);
-    if (mvdm_debugger_read_debug_registers(8, 0xff8, output) ||
+    if (cpu->copy_memory_from(base + 0xff8, (BYTE *)output, sizeof output) ||
         output[0] != 0xa5a5a5a5 || output[5] != 0xa5a5a5a5) return 0;
     *(ULONG *)c_GetPhyAdd(0x500c) = 0x3007;
     FillMemory(c_GetPhyAdd(0x2ff8), sizeof(output), 0x6b);
-    if (!mvdm_debugger_read_debug_registers(8, 0xff8, output) ||
+    if (!cpu->copy_memory_from(base + 0xff8, (BYTE *)output, sizeof output) ||
         output[0] != 0x6b6b6b6b || output[5] != 0x6b6b6b6b) return 0;
     c_setPG(0);
     c_setPE(0);

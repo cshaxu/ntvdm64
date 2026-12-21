@@ -588,7 +588,7 @@ Object.assign(profiles, {
                 ...['DpmiSwIntHandler', 'DpmiHwIntHandler', 'DpmiFaultHandler']
                     .map(symbol => mapOwner(symbol, 'dpmi-swint-owner.obj')),
                 mapOwner('BuildStackFrameWithWidth', 'dpmi-stack-owner.obj'),
-                mapOwner('mvdm_original_monitor_provider', 'dpmi-swint-owner.obj')
+                mapOwner('VdmTib', 'dpmi-swint-owner.obj')
             ] }),
             ...[
                 ['wow-signature-mode', 'DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined'],

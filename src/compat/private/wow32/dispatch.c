@@ -3,7 +3,6 @@
 #include "wow_user_thunk_scope.h"
 #include "wow_registry_binding.h"
 #include "wow_common_dialog_callback.h"
-#include "wow_hook_callback.h"
 
 union _PARM16;
 BOOL WINAPI wow_original_callback_guarded(INT,union _PARM16*,DWORD,DWORD*);
@@ -55,16 +54,6 @@ static DWORD invoke(DWORD(WINAPI *body)(struct _VDMFRAME *),struct _VDMFRAME *fr
 }
 DWORD WINAPI WK32ICallProc32(struct _VDMFRAME *f){return invoke(wow_original_WK32ICallProc32,f);}
 ULONG WINAPI WMM32CallProc32(struct _VDMFRAME *f){return invoke(wow_original_WMM32CallProc32,f);}
-LONG WINAPI WowOriginalStdHookProc(INT,LONG,LONG,INT);
-void WINAPI wow_hook_capture_context(wow_hook_context *);
-void WINAPI wow_hook_restore_context(const wow_hook_context *);
-LONG WINAPI WU32StdHookProc(INT code,LONG p,LONG l,INT slot)
-{
-    wow_hook_context ctx;
-    wow_hook_capture_context(&ctx);
-    __try{return WowOriginalStdHookProc(code,p,l,slot);}
-    __finally{wow_hook_restore_context(&ctx);}
-}
 LRESULT CALLBACK WK32ForegroundIdleHook(int, WPARAM, LPARAM);
 HHOOK WINAPI wow_user_idle_hook_for_current(void)
 {

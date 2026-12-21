@@ -1,5 +1,4 @@
 #include "precomp.h"
-#include "wow_hook_callback.h"
 #include <stdio.h>
 #include "wow_user_session_binding.h"
 static BOOL separate;

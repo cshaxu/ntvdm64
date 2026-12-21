@@ -775,9 +775,6 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         {
         DDEINFO DdeInfo;
         HANDLE  h32;
-        DDECONVERSION Conversion = {0};
-        PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &Conversion;
-#line 788
         HWND16 hwnd16 = lpmpex->Parm16.WndProc.hwnd;
         WORD wMsg     = lpmpex->Parm16.WndProc.wMsg;
 
@@ -789,7 +786,9 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
                 WOWGLOBALFREE(h32);
             }
             DdeInfo.Msg = wMsg;
+            PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &(DDECONVERSION){0};
             h32 = DDECopyhData32(hwnd16, wParam, (HAND16) LOWORD(lParam), &DdeInfo, pConversion);
+#line 800
             // WARNING: 16-bit memory may have moved
             DdeInfo.Flags = DDE_PACKET;
             DdeInfo.h16 = 0;
@@ -818,9 +817,6 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         {
         DDEINFO DdeInfo;
         HANDLE  h32;
-        DDECONVERSION Conversion = {0};
-        PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &Conversion;
-#line 826
         INT cb;
         VPVOID  vp;
         LPBYTE  lpMem16;
@@ -850,6 +846,7 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
             DdeInfo.Format = 0;
             DdeInfo.Flags = DDE_PACKET;
             DdeInfo.h16 = 0;
+            PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &(DDECONVERSION){0};
             if (!W16TrackDDEPacket(pConversion, hwnd16, wParam, LOWORD(lParam), h32, &DdeInfo))
                 return FALSE;
 #line 856
@@ -875,9 +872,6 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         {
         DDEINFO DdeInfo;
         HANDLE h32;
-        DDECONVERSION Conversion = {0};
-        PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &Conversion;
-#line 876
         HWND16 hwnd16 = lpmpex->Parm16.WndProc.hwnd;
         WORD wMsg     = lpmpex->Parm16.WndProc.wMsg;
 
@@ -889,6 +883,8 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
                 WOWGLOBALFREE(h32);
             }
 
+            PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &(DDECONVERSION){0};
+#line 887
             if (!LOWORD(lParam)) {
                 h32 = 0;
             }
@@ -931,9 +927,6 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         DDEINFO DdeInfo;
         HANDLE  h32;
         HAND16  h16;
-        DDECONVERSION Conversion = {0};
-        PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &Conversion;
-#line 925
         INT     cb;
         VPVOID  vp;
         VPVOID  vp1;
@@ -954,6 +947,8 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
                 RtlCopyMemory(lpMem32, lpMem16, cb);
                 GlobalUnlock(h32);
                 FREEMISCPTR(lpMem16);
+                PDDECONVERSION pConversion = lpmpex->ddePostConversion ? lpmpex->ddePostConversion : &(DDECONVERSION){0};
+#line 945
                 //
                 // The alias is checked to make bad apps do WM_DDE_EXECUTE
                 // correctly. One such app is SuperPrint. This app issues

@@ -1,7 +1,6 @@
 /* Exercise Compat with a bounded CPU provider double. */
 #include <stdio.h>
 #include "compat/include/mvdm_cpu_access.h"
-enum { TEST_MVDM_CPU_ACCESS_USER = 0x2 };
 #include "compat/include/mvdm_softpc_effective_address.h"
 
 void mvdm_keyboard_reset_pending_irq(int pending);
@@ -19,8 +18,7 @@ static LPVOID WINAPI test_debug_heap_alloc(HANDLE heap, DWORD flags, SIZE_T byte
 }
 
 static struct { ULONG base, limit; USHORT AR; } supplied;
-static int outside, copy_ok = 1, copies, applies;
-static uint32_t copied_address, copied_size;
+static int outside, applies;
 static ULONG registers_in_use[6];
 static BOOL debug_exception_pending;
 static void apply_debug(const ULONG *registers)
@@ -38,46 +36,18 @@ static void capture_debug(ULONG *registers, BOOL *pending)
     memcpy(registers, registers_in_use, sizeof(registers_in_use));
     *pending = debug_exception_pending;
 }
-static ULONG table_address = 0x100, memory_size = 0x200000;
-static unsigned translations;
-static int paging, mapping_ok = 1, decodes, supervisor_only;
-static unsigned int current_cpl;
-static int c_getPG(void) { return paging; }
-static int c_getVM(void) { return 0; }
-static unsigned int c_getCPL(void) { return current_cpl; }
-static ULONG c_sas_memory_size(void) { return memory_size; }
-static int xtrn2phy(ULONG address, unsigned char access, ULONG *physical)
-{
-    ++translations;
-    *physical = address;
-    return mapping_ok && !(supervisor_only && address >= 0x1000 && (access & TEST_MVDM_CPU_ACCESS_USER));
-}
-
 static BOOL selector_outside_GDT_LDT(USHORT selector, ULONG *address)
 {
     (void)selector;
-    *address = table_address;
+    *address = 0x100;
     return outside;
 }
 static void descriptor_fields(ULONG address, ULONG *base, ULONG *limit, USHORT *access)
 {
     (void)address;
-    ++decodes;
     *base = supplied.base;
     *limit = supplied.limit;
     *access = supplied.AR;
-}
-static int copy_from(uint32_t address, uint8_t *bytes,
-    uint32_t count)
-{
-    /* The CPU provider owns data permissions. Refuse before publishing. */
-    if (paging && supervisor_only && current_cpl == 3 && address >= 0x1000) return 0;
-    ++copies;
-    copied_address = address;
-    copied_size = count;
-    if (!copy_ok) return 0;
-    memset(bytes, 0x5a, count);
-    return 1;
 }
 static USHORT supplied_msw;
 static ULONG supplied_flags;
@@ -101,14 +71,8 @@ static const mvdm_cpu_access *test_cpu(void)
         .capture_debug = capture_debug,
         .restore_debug = restore_debug,
         .apply_debug = apply_debug,
-        .memory_size = c_sas_memory_size,
-        .paging = c_getPG,
-        .virtual_mode = c_getVM,
-        .privilege = c_getCPL,
         .selector_outside = selector_outside_GDT_LDT,
         .descriptor_fields = descriptor_fields,
-        .translate = xtrn2phy,
-        .copy_memory_from = copy_from,
         .machine_status = c_getMSW,
         .flags = c_getEFLAGS,
         .delay_interrupt = host_DelayHwInterrupt,
@@ -150,68 +114,10 @@ int main(void)
         CHECK(!mvdm_softpc_effective_address(8, 0x20, &address));
         outside = 0;
         supplied_msw = 0;
-        copies = decodes = 0;
     }
-    supplied.base = 0x1000; supplied.limit = 0xffff; supplied.AR = 0x92;
-    CHECK(mvdm_debugger_read_debug_registers(8, 0x20, output));
-    CHECK(copies == 1 && copied_address == 0x1020 && copied_size == 24);
-    CHECK(output[0] == 0x5a5a5a5a && output[5] == 0x5a5a5a5a);
-    copies = 0;
-    CHECK(!mvdm_debugger_read_debug_registers(0, 0, output));
-    CHECK(!mvdm_debugger_read_debug_registers(3, 0, output));
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, NULL));
-    outside = 1;
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
-    outside = 0;
-    supplied.AR = 0x12; /* not present */
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
-    supplied.AR = 0x82; /* system descriptor */
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
-    supplied.AR = 0x98; /* execute-only code */
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
-    supplied.AR = 0x92; supplied.limit = 22;
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
-    CHECK(copies == 0);
-    supplied.limit = 23;
-    CHECK(mvdm_debugger_read_debug_registers(8, 0, output));
-    supplied.AR = 0x96; supplied.limit = 0x100; /* expand down */
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0x100, output));
-    CHECK(mvdm_debugger_read_debug_registers(8, 0x101, output));
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0xfff0, output));
-    supplied.AR = 0x4096; /* 32-bit expand-down upper bound */
-    CHECK(mvdm_debugger_read_debug_registers(8, 0xfff0, output));
-    supplied.AR = 0x9a; supplied.limit = 0xffff; /* readable code */
-    CHECK(mvdm_debugger_read_debug_registers(8, 0, output));
-    supplied.base = 0xfffffff0;
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
-    supplied.base = 0x1000; copy_ok = 0;
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
-    decodes = 0; copy_ok = 1;
-    table_address = UINT32_MAX - 6;
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
-    table_address = memory_size - 7;
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
-    table_address = 0x100; paging = 1; mapping_ok = 0;
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output));
-    CHECK(decodes == 0); /* No faulting decoder before failed preflight. */
-    mapping_ok = 1;
-    translations = 0;
-    CHECK(mvdm_debugger_read_debug_registers(8, 0, output));
-    CHECK(decodes == 1 && translations == 8);
-    /* Descriptor lookup is supervisory; the supplied register block obeys
-     * the current CPL's paging permission, as in the original CCPU. */
-    supervisor_only = 1;
-    current_cpl = 0;
-    CHECK(mvdm_debugger_read_debug_registers(8, 0, output));
-    current_cpl = 3;
-    copies = 0;
-    CHECK(!mvdm_debugger_read_debug_registers(8, 0, output) && copies == 0);
-    supervisor_only = 0;
-    CHECK(mvdm_debugger_read_debug_registers(8, 0, output));
-    current_cpl = 0;
-    CHECK(!ThreadSetDebugContext(NULL) && applies == 0);
-    CHECK(ThreadSetDebugContext(input) && applies == 1);
+    CHECK(DpmiSetDebugRegisters(input) && applies == 1);
     CHECK(memcmp(registers_in_use, input, sizeof(registers_in_use)) == 0);
+    CHECK(DpmiGetDebugRegisters(output) && !memcmp(output, input, sizeof output));
     CHECK(!mvdm_debug_task_register(0));
     fail_debug_allocation = TRUE;
     CHECK(!mvdm_debug_task_register(100) && GetLastError() == ERROR_NOT_ENOUGH_MEMORY);
@@ -249,7 +155,7 @@ int main(void)
     CHECK(mvdm_debug_task_exchange(102, 101));
     CHECK(registers_in_use[0] == 34 && debug_exception_pending);
     input[0] = 42;
-    CHECK(ThreadSetDebugContext(input));
+    CHECK(DpmiSetDebugRegisters(input));
     CHECK(mvdm_debug_task_exchange(101, 102));
     CHECK(registers_in_use[0] == 42);
     CHECK(mvdm_debug_task_register(103));
@@ -264,18 +170,24 @@ int main(void)
     mvdm_debug_task_retire(101, FALSE);
     input[0] = 99;
     input[5] = 0;
-    CHECK(ThreadSetDebugContext(input));
+    CHECK(DpmiSetDebugRegisters(input));
     CHECK(mvdm_debug_task_register(104));
     CHECK(mvdm_debug_task_exchange(0, 104));
     CHECK(registers_in_use[0] == 0);
     mvdm_debug_task_retire(104, FALSE);
     input[5] = 0x10; /* Only low enable bits govern inheritance. */
-    CHECK(ThreadSetDebugContext(input));
+    CHECK(DpmiSetDebugRegisters(input));
     CHECK(mvdm_debug_task_register(105));
     CHECK(mvdm_debug_task_exchange(0, 105));
     CHECK(registers_in_use[0] == 0);
     mvdm_debug_task_retire(105, FALSE);
+    CHECK(mvdm_debug_task_register(106));
+    CHECK(!DpmiSetDebugRegisters(NULL));
+    const ULONG clear[6] = {0};
+    CHECK(!memcmp(registers_in_use, clear, sizeof clear));
+    CHECK(!memcmp(debug_task_find(106)->registers, clear, sizeof clear));
+    mvdm_debug_task_retire(106, FALSE);
     puts("WOW_DEBUG_CONTEXT_LIFECYCLE_OK alloc_failure=1 bootstrap_rollback=1 broadcast=1 inheritance=1 pending=1 reuse=1");
-    puts("COMPAT_DEBUG_REGISTER_SPAN_AND_HANDOFF_PASS");
+    puts("COMPAT_DEBUG_REGISTER_READBACK_AND_HANDOFF_PASS");
     return 0;
 }

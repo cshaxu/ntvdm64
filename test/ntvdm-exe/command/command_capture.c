@@ -181,6 +181,13 @@ static DWORD capture_frame(uint32_t frame, uint32_t base, uint32_t directory,
 static compat_drive_environment dirs;
 static compat_drive_environment *current_dirs(void) { return &dirs; }
 
+static compat_command_child_request captured(void)
+{
+    compat_command_child_request r={0};
+    mvdm_command_native_child_apply(&r);
+    return r;
+}
+
 int main(int argc, char **argv)
 {
     mvdm_command_capture_input input={0};
@@ -214,9 +221,9 @@ int main(int argc, char **argv)
     dirs.value[2]="C:\\OTHER";
     CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800,14));
     dirs.value[14]="O:\\VB";
-    CHECK(mvdm_command_native_child_directory() &&
-        !strcmp(mvdm_command_native_child_directory(),"O:\\VA"));
-    CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE));
+    CHECK(captured().directory &&
+        !strcmp(captured().directory,"O:\\VA"));
+    CHECK(captured().service==MVDM_COMMAND_SERVICE_INTERACTIVE && !captured().service_tail);
     {
         const ULONG *interactive = mvdm_command_native_child_prepare_launch();
         CHECK(interactive && !memcmp(interactive, handles, sizeof(handles)));
@@ -224,41 +231,17 @@ int main(int argc, char **argv)
     mvdm_command_native_child_finish();
     CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800,14));
     compat_guest_fs_drive_provider(NULL);
-    CHECK(mvdm_command_native_child_directory() &&
-        !strcmp(mvdm_command_native_child_directory(),"O:\\VB"));
+    CHECK(captured().directory &&
+        !strcmp(captured().directory,"O:\\VB"));
     {
         const ULONG *captured_handles=mvdm_command_native_child_prepare_launch();
-        const char *tail=NULL;
         CHECK(captured_handles != NULL);
-        CHECK(!mvdm_command_native_child_host_command());
+        CHECK(!captured().command);
         CHECK(!memcmp(captured_handles,handles,sizeof(handles)));
         memset(memory+800,0xcc,sizeof(handles));
         CHECK(!memcmp(captured_handles,handles,sizeof(handles)));
         memcpy(memory+800,handles,sizeof(handles));
-        CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_EXECUTE));
-        CHECK(mvdm_command_native_child_command_service(&tail)==MVDM_COMMAND_SERVICE_EXECUTE);
-        CHECK(tail && !strcmp(tail,"ordinary"));
-        {
-            const char *command=mvdm_command_native_child_command();
-            char large[125];
-            memset(large,'x',sizeof(large)-1);
-            large[sizeof(large)-1]=0;
-            CHECK(mvdm_command_native_child_replace_command(large));
-            CHECK(command==mvdm_command_native_child_command() && !strcmp(command,large));
-            CHECK(!mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_EXECUTE));
-            CHECK(mvdm_command_native_child_command_service(&tail)==MVDM_COMMAND_SERVICE_EXECUTE);
-            CHECK(tail && !strcmp(tail,"ordinary"));
-            large[123]=0;
-            CHECK(mvdm_command_native_child_replace_command(large));
-            CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_EXECUTE));
-            CHECK(mvdm_command_native_child_replace_command("cmd /c test"));
-            CHECK(mvdm_command_native_child_command_service(&tail)==MVDM_COMMAND_SERVICE_EXECUTE);
-            CHECK(tail && !strcmp(tail,large));
-            CHECK(mvdm_command_native_child_replace_command("ordinary"));
-        }
-        CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE));
-        CHECK(mvdm_command_native_child_command_service(&tail)==MVDM_COMMAND_SERVICE_INTERACTIVE);
-        CHECK(!tail);
+        CHECK(captured().service==MVDM_COMMAND_SERVICE_NONE && !captured().service_tail);
     }
     input.command_offset=100;input.environment_offset=400;input.standard_offset=800;
     input.default_drive=2;input.service=MVDM_COMMAND_SERVICE_EXECUTE;
@@ -468,7 +451,7 @@ int main(int argc, char **argv)
         CHECK(mvdm_vm_command_snapshot(65530, 20, &b, &text) == ERROR_INVALID_ADDRESS);
         CHECK(!b && !text && no_active_leases());
     }
-    mvdm_command_capture_destroy(a);mvdm_command_native_child_abort();
+    mvdm_command_capture_destroy(a);mvdm_command_native_child_finish();
     CHECK(!mvdm_command_native_child_prepare_launch() && GetLastError()==ERROR_INVALID_STATE);
 
     {
@@ -515,14 +498,22 @@ int main(int argc, char **argv)
                 CHECK(mvdm_command_capture_read(b, &bv) && strlen(bv.command) == length);
                 mvdm_command_capture_destroy(b);
                 CHECK(mvdm_command_native_child_capture_host_command(command,0,400,0,800,2));
-                CHECK(mvdm_command_native_child_replace_command(command));
+                mvdm_command_native_child_finish();
+                memset(memory+100,'x',123);memory[223]='\r';
+                CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800,2));
+                const char *before=mvdm_command_native_child_command();
+                CHECK(mvdm_command_native_child_execute(command));
+                CHECK(captured().service==MVDM_COMMAND_SERVICE_EXECUTE && strlen(captured().service_tail)==123);
+                CHECK(before==mvdm_command_native_child_command() && !strcmp(before,command));
+                CHECK(!mvdm_command_native_child_execute("again") && GetLastError()==ERROR_BAD_FORMAT);
+                CHECK(strlen(captured().service_tail)==123);
                 CHECK(strlen(mvdm_command_native_child_command()) == length);
                 mvdm_command_native_child_finish();
             } else {
                 CHECK(!mvdm_command_capture_create(&boundary, &failed) && !failed);
                 CHECK(!mvdm_command_native_child_capture_host_command(command,0,400,0,800,2));
                 CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800,2));
-                CHECK(!mvdm_command_native_child_replace_command(command));
+                CHECK(!mvdm_command_native_child_execute(command));
                 CHECK(!strcmp(mvdm_command_native_child_command(), "seed"));
                 mvdm_command_native_child_finish();
             }
@@ -539,33 +530,35 @@ int main(int argc, char **argv)
         compat_guest_fs_bind(context);
         CHECK(compat_fs_SetCurrentDirectoryW(L"C:\\WORK"));
         CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800,2));
-        CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE));
-        CHECK(mvdm_command_native_child_prepare_launch() && !mvdm_command_native_child_host_command());
+        CHECK(captured().service==MVDM_COMMAND_SERVICE_INTERACTIVE && !captured().service_tail);
+        CHECK(mvdm_command_native_child_prepare_launch() && !captured().command);
         mvdm_command_native_child_finish();
-        CHECK(mvdm_command_native_child_capture_host_command("C:\\MISSING.EXE",0,400,0,800,2));
+        strcpy_s((char *)memory+100,124,"C:\\MISSING.EXE\r");
+        CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800,2));
         CHECK(!mvdm_command_native_child_prepare_launch() && GetLastError()==ERROR_FILE_NOT_FOUND);
-        CHECK(!mvdm_command_native_child_host_command());
+        CHECK(!captured().command);
         mvdm_command_native_child_finish();
-        CHECK(mvdm_command_native_child_capture_host_command("C:\\APP.EXE /literal",0,400,0,800,2));
+        strcpy_s((char *)memory+100,124,"C:\\APP.EXE /literal\r");
+        CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800,2));
         CHECK(mvdm_command_native_child_prepare_launch());
-        CHECK(mvdm_command_native_child_host_command());
-        CHECK(strstr(mvdm_command_native_child_host_command(), "\" /literal"));
-        strcpy_s(saved_command,sizeof(saved_command),mvdm_command_native_child_host_command());
-        CHECK(mvdm_command_native_child_directory());
-        attributes = GetFileAttributesA(mvdm_command_native_child_directory());
+        CHECK(captured().command);
+        CHECK(strstr(captured().command, "\" /literal"));
+        strcpy_s(saved_command,sizeof(saved_command),captured().command);
+        CHECK(captured().directory);
+        attributes = GetFileAttributesA(captured().directory);
         CHECK(attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY));
-        strcpy_s(saved, sizeof(saved), mvdm_command_native_child_directory());
+        strcpy_s(saved, sizeof(saved), captured().directory);
         CHECK(compat_fs_SetCurrentDirectoryW(L"C:\\"));
         compat_guest_fs_bind(NULL);
         compat_guest_drives_close(context);
-        CHECK(!strcmp(saved, mvdm_command_native_child_directory()));
-        CHECK(mvdm_command_native_child_guest_directory() &&
-              !strcmp("C:\\WORK",mvdm_command_native_child_guest_directory()));
-        CHECK(!strcmp(saved_command,mvdm_command_native_child_host_command()));
+        CHECK(!strcmp(saved, captured().directory));
+        CHECK(captured().guest_directory &&
+              !strcmp("C:\\WORK",captured().guest_directory));
+        CHECK(!strcmp(saved_command,captured().command));
         mvdm_command_native_child_finish();
-        CHECK(!mvdm_command_native_child_directory());
-        CHECK(!mvdm_command_native_child_guest_directory());
-        CHECK(!mvdm_command_native_child_host_command());
+        CHECK(!captured().directory);
+        CHECK(!captured().guest_directory);
+        CHECK(!captured().command);
     }
     CHECK(!mvdm_command_native_child_command());
     guest_memory_lease_end(&owner.guest_memory_lease);

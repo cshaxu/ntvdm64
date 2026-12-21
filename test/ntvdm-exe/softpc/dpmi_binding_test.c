@@ -3,14 +3,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-#include "compat/include/dpmi_services.h"
 #include "compat/include/mvdm_cpu_access.h"
 #include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
 
-BOOL ThreadSetDebugContext(PULONG input)
-{ (void)input; abort(); }
-BOOL mvdm_debugger_read_debug_registers(USHORT selector, USHORT offset, PULONG output)
-{ (void)selector; (void)offset; (void)output; abort(); }
 static const ULONG captured[] = { 0x10, 0x21, 0x32, 0x43, 0x64, 0x75 };
 void ccpu_capture_debug_context(ULONG *values, BOOL *pending)
 {
@@ -29,8 +24,6 @@ BOOL selector_outside_GDT_LDT(USHORT selector, ULONG *address)
 { (void)selector; (void)address; abort(); }
 void ccpu_read_descriptor_fields(ULONG address, ULONG *base, ULONG *limit, USHORT *access)
 { (void)address; (void)base; (void)limit; (void)access; abort(); }
-int xtrn2phy(ULONG address, unsigned char access, ULONG *physical)
-{ (void)address; (void)access; (void)physical; abort(); }
 USHORT c_getMSW(void) { abort(); }
 ULONG c_getEFLAGS(void) { abort(); }
 BOOL host_DelayHwInterrupt(int irq, int count, ULONG delay)
@@ -44,17 +37,6 @@ int mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t count,
 { (void)address; (void)count; (void)access; (void)lease; (void)bytes; abort(); }
 int mvdm_softpc_guest_memory_release(guest_memory_lease *lease, int commit)
 { (void)lease; (void)commit; abort(); }
-static int mode_phase, mode_calls;
-void mvdm_softpc_wow_page_domain_leave_protected(void)
-{
-    mode_phase = 1;
-    ++mode_calls;
-}
-int mvdm_softpc_wow_page_domain_reenter_protected(void)
-{
-    ++mode_calls;
-    return mode_phase;
-}
 /* These lease operations are not exercised by the debug-only fake CPU. */
 int mvdm_guest_location_acquire(const mvdm_guest_location *p, uint32_t n,
     uint32_t access, mvdm_guest_location_lease *lease)
@@ -152,35 +134,18 @@ int mvdm_softpc_guest_memory_copy_to(uint32_t address, const uint8_t *bytes, uin
 { (void)address; (void)bytes; (void)count; abort(); }
 
 #define CHECK(x) do { if (!(x)) { printf("FAIL line=%d\n", __LINE__); return 1; } } while (0)
-/* Exercise the original allocating descriptor path with no native LDT changes. */
-static LDT_ENTRY descriptors[4];
-PLDT_ENTRY Ldt = descriptors;
-static unsigned publications;
-static LONG publication_status;
-LONG __cdecl NtVdmControl(int service, PVOID data)
-{
-    (void)service;
-    if (!data) abort();
-    ++publications;
-    return publication_status;
-}
 extern BOOL DpmiGetDebugRegisters(PULONG);
-extern BOOL DpmiSetX86Descriptor(USHORT, USHORT);
 
 int main(void)
 {
     ULONG debug[7] = {0, 0, 0, 0, 0, 0, 0xfeed};
-    compat_dpmi_services other;
     mvdm_cpu_access other_cpu;
     const mvdm_cpu_access *cpu;
-    const compat_dpmi_services *dpmi;
     CHECK(!mvdm_cpu_access_install(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
-    CHECK(!compat_dpmi_install(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
     CHECK(ntvdm_dpmi_initialize());
     CHECK(ntvdm_dpmi_initialize());
 
     cpu = mvdm_cpu_access_current();
-    dpmi = compat_dpmi_current_services();
     CHECK(cpu->capture_debug == ccpu_capture_debug_context);
     CHECK(cpu->restore_debug == ccpu_restore_debug_context);
     CHECK(cpu->apply_debug == ccpu_apply_debug_context);
@@ -188,24 +153,11 @@ int main(void)
     CHECK(cpu->copy_memory_from == mvdm_softpc_guest_memory_copy_from);
     CHECK(cpu->fatal_mapping_error && cpu->copy_memory_to == mvdm_softpc_guest_memory_copy_to);
     CHECK(cpu->ds == c_getDS && cpu->es == c_getES);
-    CHECK(dpmi->set_debug_context == ThreadSetDebugContext);
-    CHECK(dpmi->read_debug_registers == mvdm_debugger_read_debug_registers);
-    CHECK(dpmi->leave_protected == mvdm_softpc_wow_page_domain_leave_protected);
-    CHECK(dpmi->reenter_protected == mvdm_softpc_wow_page_domain_reenter_protected);
     other_cpu = *mvdm_cpu_access_current();
     CHECK(!mvdm_cpu_access_install(&other_cpu) && GetLastError() == ERROR_ALREADY_INITIALIZED);
-    other = *compat_dpmi_current_services();
-    CHECK(!compat_dpmi_install(&other) && GetLastError() == ERROR_ALREADY_INITIALIZED);
-    CHECK(cpu == mvdm_cpu_access_current() && dpmi == compat_dpmi_current_services());
-    CHECK(!dpmi->reenter_protected());
-    dpmi->leave_protected();
-    CHECK(dpmi->reenter_protected() == 1 && mode_calls == 3);
+    CHECK(cpu == mvdm_cpu_access_current());
     CHECK(DpmiGetDebugRegisters(debug));
     CHECK(!memcmp(debug, captured, sizeof(captured)) && debug[6] == 0xfeed);
-    publication_status = -1;
-    CHECK(!DpmiSetX86Descriptor(8, 3) && publications == 1);
-    publication_status = 0;
-    CHECK(DpmiSetX86Descriptor(8, 3) && publications == 2);
     puts("NTVDM_DPMI_BINDING_PASS");
     return 0;
 }

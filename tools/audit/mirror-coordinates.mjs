@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { arms, blank, isLine, lines, sha } from './mirror-exclusion-proof.mjs';
-import { editBlocks } from './mirror-edit-blocks.mjs';
+import { arms, blank, isLine, lines, logicalLines, sha } from './mirror-exclusion-proof.mjs';
+import { editBlocks, matchingBlocks } from './mirror-edit-blocks.mjs';
 
 const numeric = line => /^[ \t]*#[ \t]*line[ \t]+[1-9]\d*[ \t]*(?:\r?\n)?$/.test(line);
 
@@ -13,17 +13,24 @@ export function coordinates(original, current, right, masked, proof, prior, hist
     if (original.some(isLine)) return unchanged;
     let replay = proof && sha(Buffer.from(current.join(''), 'latin1')) === proof.final_sha256;
     if (!replay && proof && reviewed && sha(reviewed) === proof.final_sha256) {
-        // The original and compressed snapshots share a byte-identical tail.
-        // Carry later edits beyond the last proved gap and its two context
-        // lines into BOTH images, so no new edit can become compensation.
+        // Reverse only frozen gaps still inside unchanged runs. Product edits
+        // elsewhere stay in the image compared with XP. A changed coordinate,
+        // branch structure or two-line context invalidates reuse of that gap.
         const old = lines(prior), fixed = lines(reviewed);
-        let n = 0;
-        while (n < Math.min(old.length, fixed.length) && old.at(-1-n) === fixed.at(-1-n)) ++n;
-        const end = fixed.length - n + 2;
-        if (n >= 2 && fixed.slice(0, end).every((line, i) => line === current[i])) {
-            prior = Buffer.from(old.slice(0, old.length - n + 2).concat(current.slice(end)).join(''), 'latin1');
-            replay = true;
+        const guards = text => text.filter(line => /^\s*#\s*(if|ifdef|ifndef|elif|else|endif)\b/.test(line));
+        const runs = matchingBlocks(fixed, current);
+        const expected = logicalLines(fixed), actual = logicalLines(current);
+        const restored = current.slice();
+        if (JSON.stringify(guards(fixed)) !== JSON.stringify(guards(current))) return unchanged;
+        for (const [, a, b, c, d] of editBlocks(old, fixed).reverse()) {
+            const run = runs.find(([i,, n]) => i <= Math.max(0, c - 2) && i + n >= Math.min(fixed.length, d + 2));
+            if (!run) continue;
+            const at = run[1] + c - run[0];
+            if (expected[c] !== actual[at]) continue;
+            restored.splice(at, d - c, ...old.slice(a, b));
         }
+        prior = Buffer.from(restored.join(''), 'latin1');
+        replay = true;
     }
     let retained = right, input = current;
     if (replay) {

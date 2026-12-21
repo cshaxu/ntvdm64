@@ -439,7 +439,7 @@ BOOL W32GetHookParams(LPHOOKPARAMS lpHookParams)
 //*****************************************************************************
 
 #line 458
-LONG APIENTRY WowOriginalStdHookProc(INT nCode, LONG wParam, LONG lParam, INT iFunc)
+static LONG APIENTRY WowOriginalStdHookProc(INT nCode, LONG wParam, LONG lParam, INT iFunc)
 {
     //
     // USER will call us in WOW context. Just Verify.
@@ -2090,17 +2090,17 @@ VOID GetEventMessage16(PEVENTMSG16 pEventMsg16, LPEVENTMSG  lpEventMsg)
     }
 }
 
-/* DIVERGENCE(MVDM-HOST-DIV-332): typed projections keep hook state in WOW. */
-#include "wow_hook_callback.h"
-void WINAPI wow_hook_capture_context(wow_hook_context *value)
+/* DIVERGENCE(MVDM-HOST-DIV-332): restore the interrupted hook on every exit. */
+LONG WINAPI WU32StdHookProc(INT code, LONG wp, LONG lp, INT slot)
 {
-    value->lp = vHookParams.lParam;
-    value->index = viCurrentHookStateDataIndex;
-    value->dde = fThunkDDEmsg;
-}
-void WINAPI wow_hook_restore_context(const wow_hook_context *value)
-{
-    vHookParams.lParam = value->lp;
-    viCurrentHookStateDataIndex = value->index;
-    fThunkDDEmsg = value->dde;
+    LONG param = vHookParams.lParam;
+    INT index = viCurrentHookStateDataIndex;
+    BOOL dde = fThunkDDEmsg;
+    __try {
+        return WowOriginalStdHookProc(code, wp, lp, slot);
+    } __finally {
+        vHookParams.lParam = param;
+        viCurrentHookStateDataIndex = index;
+        fThunkDDEmsg = dde;
+    }
 }

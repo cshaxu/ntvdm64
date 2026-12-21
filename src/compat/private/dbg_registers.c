@@ -1,5 +1,4 @@
 #include "compat/include/mvdm_cpu_access.h"
-#include "compat/include/mvdm_softpc_effective_address.h"
 
 typedef struct bank {
     struct bank *next;
@@ -15,16 +14,24 @@ static bank *debug_task_find(DWORD id)
     for(bank *p=tasks;p;p=p->next)if(p->task==id)return p;
     return NULL;
 }
-BOOL ThreadSetDebugContext(PULONG values)
+BOOL DpmiGetDebugRegisters(PULONG values)
 {
-    if(!values)return FALSE;
+    BOOL pending;
+    mvdm_cpu_access_current()->capture_debug(values,&pending);
+    return TRUE;
+}
+BOOL DpmiSetDebugRegisters(PULONG input)
+{
+    /* A failed DPMI set clears all six registers, including suspended tasks. */
+    static const ULONG clear[6]={0};
+    const ULONG *values=input ? input : clear;
     AcquireSRWLockExclusive(&guard);
     mvdm_cpu_access_current()->apply_debug(values);
     if(values[5]&15)memcpy(inherited,values,sizeof inherited);
     else ZeroMemory(inherited,sizeof inherited);
     for(bank *p=tasks;p;p=p->next)memcpy(p->registers,values,sizeof inherited);
     ReleaseSRWLockExclusive(&guard);
-    return TRUE;
+    return input!=NULL;
 }
 BOOL mvdm_debug_task_register(DWORD task)
 {
@@ -72,23 +79,4 @@ void mvdm_debug_task_retire(DWORD task,BOOL rollback)
         HeapFree(GetProcessHeap(),0,p);
     }
     ReleaseSRWLockExclusive(&guard);
-}
-BOOL mvdm_debugger_read_debug_registers(USHORT sel,USHORT off,PULONG out)
-{
-    const mvdm_cpu_access *cpu=mvdm_cpu_access_current();
-    ULONG desc,base,limit,phys;
-    USHORT rights;
-    if(!out || sel<4 || cpu->selector_outside(sel,&desc) || desc>MAXDWORD-7)return FALSE;
-    /* Descriptor fetch is supervisory. The data transfer below obeys guest CPL. */
-    for(ULONG i=0;i<8;i++){
-        phys=desc+i;
-        if(cpu->paging() && !cpu->translate(phys,0,&phys))return FALSE;
-        if(phys>=cpu->memory_size())return FALSE;
-    }
-    cpu->descriptor_fields(desc,&base,&limit,&rights);
-    if((rights&0x90)!=0x90 || (rights&10)==8 || base>MAXDWORD-off-23)return FALSE;
-    if((rights&12)==4){
-        if(off<=limit || (!(rights&0x4000) && off>65535-23))return FALSE;
-    }else if(off+23u>limit)return FALSE;
-    return cpu->copy_memory_from(base+off,(uint8_t*)out,24);
 }

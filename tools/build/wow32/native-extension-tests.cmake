@@ -3,7 +3,7 @@ ntvdm_source_projection(extension/native-extension-owner.inc
   "${NTVDM_REPO}/src/mvdm-host/wow32/wcall16.c"
   "/* DIVERGENCE(MVDM-HOST-DIV-910)" "" "" FALSE)
 ntvdm_source_projection(extension/dispatch.c
-  "${wow_private}/dispatch.c" "#include <windows.h>" "LONG WINAPI WowOriginalStdHookProc(" "" FALSE)
+  "${wow_private}/dispatch.c" "#include <windows.h>" "LRESULT CALLBACK WK32ForegroundIdleHook(" "" FALSE)
 get_target_property(extension_flags original_wcall16 COMPILE_FLAGS)
 foreach(kind IN ITEMS extension mm-body rejection original-frame)
   if(kind STREQUAL "rejection")

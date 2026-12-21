@@ -190,7 +190,6 @@ typedef struct { DWORD dwTimerProc32; } *PTMR;
 #define FREEPSZPTR(v) ((void)(v))
 #define AddParamMap(a,b) (a)
 #define SetParamRefCount(v,t,n) ((void)(v))
-#include "compat/include/wow_hook_callback.h"
 static struct { INT nCode; LONG wParam,lParam; } vHookParams;
 static INT viCurrentHookStateDataIndex;
 static BOOL fWhoCalled;
@@ -203,15 +202,13 @@ static LONG next_hook(HHOOK handle,INT code,LONG wp,LONG lp) {
     return 17;
 }
 #define CallNextHookEx next_hook
+static LONG WINAPI WowOriginalStdHookProc(INT code,LONG wp,LONG lp,INT slot) {
+    return ThunkMsgFilterHook(code,wp,(LPMSG)lp,(LPHOOKSTATEDATA)slot);
+}
 #include "copydata_exact_body.h"
 
-/* WU32StdHookProc owns selector restoration around forward dispatch.
- * Exercise its original context operations even on nested filter calls. */
 static LONG filter_dispatch(INT code,LONG wp,LPMSG msg,LPHOOKSTATEDATA hook) {
-    wow_hook_context saved;
-    wow_hook_capture_context(&saved);
-    __try {return ThunkMsgFilterHook(code,wp,msg,hook);}
-    __finally {wow_hook_restore_context(&saved);}
+    return WU32StdHookProc(code,wp,(LONG)msg,(INT)hook);
 }
 static ULONG queue_dispatch(unsigned owner);
 static unsigned queue_mode,queue_depth,queue_calls;

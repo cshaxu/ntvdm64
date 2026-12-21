@@ -1,30 +1,17 @@
 #include "compat/private/vdm.h"
-#include "compat/include/monitor_context.h"
 #include <stdio.h>
 
 extern VDM_TIB VdmTib;
-extern const mvdm_monitor_provider mvdm_original_monitor_provider;
 
 int verify_monitor_tib_layout(void)
 {
-    mvdm_monitor_printer_view view;
-    mvdm_original_monitor_provider.printer_view(&view);
-    if (mvdm_original_monitor_provider.tib != &VdmTib ||
-            view.state != &VdmTib.PrinterInfo.prt_State ||
-            view.control != &VdmTib.PrinterInfo.prt_Control ||
-            view.status != &VdmTib.PrinterInfo.prt_Status ||
-            view.host_state != &VdmTib.PrinterInfo.prt_HostState ||
-            view.ports != VdmTib.PrinterInfo.prt_PortAddr ||
-            view.counts != VdmTib.PrinterInfo.prt_BytesInBuffer ||
-            view.handles != VdmTib.PrinterInfo.prt_Handle ||
-            view.modes != VdmTib.PrinterInfo.prt_Mode ||
-            view.buffers != &VdmTib.PrinterInfo.prt_Buffer[0][0] ||
-            ARRAYSIZE(VdmTib.PrinterInfo.prt_PortAddr) != 3 || view.stride != PRT_DATA_BUFFER_SIZE ||
-            view.no_simulation != PRT_MODE_NO_SIMULATION ||
-            view.simulate != PRT_MODE_SIMULATE_STATUS_PORT ||
-            view.direct != PRT_MODE_DIRECT_IO ||
-            view.vdd != PRT_MODE_VDD_CONNECTED)
+    const VDM_PRINTER_INFO *p = &VdmTib.PrinterInfo;
+    if ((const BYTE *)p - (const BYTE *)&VdmTib != 1472 ||
+            ARRAYSIZE(p->prt_PortAddr) != 3 || sizeof p->prt_Buffer[0] != 16 ||
+            p->prt_State || p->prt_Control || p->prt_Status || p->prt_HostState)
         return 1;
+    for (unsigned i = 0; i < 3; ++i)
+        if (p->prt_Mode[i] || p->prt_Handle[i] || p->prt_BytesInBuffer[i]) return 1;
     puts("DPMI_MONITOR_TIB_LAYOUT_OK");
     return 0;
 }

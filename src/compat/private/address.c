@@ -1,21 +1,16 @@
 #include "compat/include/mvdm_cpu_access.h"
-#include "compat/include/dpmi_services.h"
 #include "compat/include/mvdm_softpc_effective_address.h"
 
 static const mvdm_cpu_access *cpu;
-static const compat_dpmi_services *debug;
-static BOOL bind_once(void *volatile *slot,const void *provider)
+BOOL mvdm_cpu_access_install(const mvdm_cpu_access *provider)
 {
     if(!provider){SetLastError(ERROR_INVALID_PARAMETER);return FALSE;}
-    void *prior=InterlockedCompareExchangePointer(slot,(void *)provider,NULL);
+    void *prior=InterlockedCompareExchangePointer((void *volatile *)&cpu,(void *)provider,NULL);
     if(!prior || prior==provider)return TRUE;
     SetLastError(ERROR_ALREADY_INITIALIZED);
     return FALSE;
 }
-BOOL mvdm_cpu_access_install(const mvdm_cpu_access *p){return bind_once((void *volatile *)&cpu,p);}
-BOOL compat_dpmi_install(const compat_dpmi_services *p){return bind_once((void *volatile *)&debug,p);}
 const mvdm_cpu_access *mvdm_cpu_access_current(void){return cpu;}
-const compat_dpmi_services *compat_dpmi_current_services(void){return debug;}
 
 int mvdm_softpc_protected_segment(USHORT selector,ULONG *base,ULONG *limit,ULONG *access)
 {

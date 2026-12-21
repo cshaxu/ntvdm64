@@ -21,7 +21,7 @@ Revision History:
 
 --*/
 #include "precomp.h"
-#include "compat/include/dpmi_host.h"
+#include "compat/include/mvdm_softpc_wow_page_domain.h"
 extern void load_pseudo_descr(int index);
 extern void c_setGDT_BASE_LIMIT(ULONG base, USHORT limit);
 extern void c_setIDT_BASE_LIMIT(ULONG base, USHORT limit);

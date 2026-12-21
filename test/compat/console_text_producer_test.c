@@ -47,20 +47,20 @@ int main(void)
     unsigned i;
     console_text_style *style=(console_text_style *)sent;
     owner.console_endpoint=&endpoint;
-    video.columns=80;video.rows=43;video.font_height=14;video.attribute_font_select=1;
-    video.cursor_column=79;video.cursor_row=42;video.cursor_visible=1;
-    video.cursor_start=12;video.cursor_height=2;video.cursor_start1=0;video.cursor_height1=1;
-    video.fonts[1][65][13]=0xa5;colours[9].peRed=0x12;colours[9].peGreen=0x34;colours[9].peBlue=0x56;
+    video.columns=80;video.rows=43;video.style.font_height=14;video.style.attribute_font_select=1;
+    video.style.cursor_column=79;video.style.cursor_row=42;video.style.cursor_visible=2;
+    video.style.cursor_start=12;video.style.cursor_height=2;video.style.cursor_start1=0;video.style.cursor_height1=1;
+    video.style.fonts[1][65][13]=0xa5;colours[9].peRed=0x12;colours[9].peGreen=0x34;colours[9].peBlue=0x56;
     for(i=0;i<80*50;++i){storage[4*i]=(BYTE)i;storage[4*i+1]=9;storage[4*i+2]=0xee;storage[4*i+3]=0xff;}
     CHECK(NtvdmConsoleUpdateText(NULL) && publications==1);
     CHECK(description.kind==CONSOLE_VIDEO_TEXT_FRAME && description.width==80 && description.height==43 &&
         description.stride==160 && description.bytes==sizeof(*style)+80*43*2 && description.palette[9]==0x123456);
     CHECK(style->font_height==14 && style->attribute_font_select==1 && style->fonts[1][65][13]==0xa5);
     CHECK(style->cursor_column==79 && style->cursor_row==42 && style->cursor_start==12 &&
-        style->cursor_height==2 && style->cursor_start1==0 && style->cursor_height1==1 && style->cursor_visible);
+        style->cursor_height==2 && style->cursor_start1==0 && style->cursor_height1==1 && style->cursor_visible==1);
     for(i=0;i<80*43;++i)CHECK(sent[sizeof(*style)+2*i]==(BYTE)i && sent[sizeof(*style)+2*i+1]==9);
     /* Visible row width differs from backing stride, not a linear crop. */
-    video.columns=40;video.rows=25;video.font_height=20;video.fonts[0][66][19]=0x5a;
+    video.columns=40;video.rows=25;video.style.font_height=20;video.style.fonts[0][66][19]=0x5a;
     CHECK(NtvdmConsoleUpdateText(NULL) && publications==2);
     CHECK(style->fonts[0][66][19]==0x5a && description.width==40);
     for(i=0;i<40*25;++i)CHECK(sent[sizeof(*style)+2*i]==(BYTE)((i/40)*80+i%40));
@@ -112,6 +112,8 @@ int main(void)
         !description.width && !description.height && !description.stride &&
         description.bytes==sizeof(*style) && style->fonts[0][66][19]==0x5a &&
         !style->cursor_visible && description.palette[9]==0x123456);
+    CHECK(video.style.cursor_visible==2);
+    video.style.cursor_visible=0;CHECK(!memcmp(style,&video.style,sizeof(*style)));
     send_error=ERROR_NOT_READY;CHECK(!NtvdmConsoleUpdateTextConfiguration(NULL) && GetLastError()==ERROR_NOT_READY);
     send_error=ERROR_BROKEN_PIPE;CHECK(!NtvdmConsoleUpdateTextConfiguration(NULL));send_error=0;
     palette_error=ERROR_NO_DATA;CHECK(NtvdmConsoleUpdateTextConfiguration(NULL));

@@ -1,6 +1,5 @@
 #include "precomp.h"
 #include <stdio.h>
-#include "wow_hook_callback.h"
 __declspec(thread) HOOKPARAMS vHookParams;
 __declspec(thread) INT viCurrentHookStateDataIndex;
 __declspec(thread) BOOL fThunkDDEmsg;
@@ -9,9 +8,7 @@ __declspec(thread) BOOL fThunkDDEmsg;
 static unsigned errors;
 /* Ordering/unwind fixture only. The original hook algorithm and actual
  * scheduler are deliberately not replaced in the production DLL. */
-#include "hook-owner.inc"
-#include "hooks.inc"
-LONG WINAPI WowOriginalStdHookProc(INT code,LONG p,LONG l,INT slot)
+static LONG WINAPI WowOriginalStdHookProc(INT code,LONG p,LONG l,INT slot)
 {
     vHookParams.lParam=l;
     viCurrentHookStateDataIndex=slot;
@@ -23,6 +20,7 @@ LONG WINAPI WowOriginalStdHookProc(INT code,LONG p,LONG l,INT slot)
     }
     return p;
 }
+#include "hooks.inc"
 int __cdecl main(void)
 {
     BOOL caught=FALSE;

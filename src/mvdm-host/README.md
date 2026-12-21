@@ -1487,17 +1487,11 @@ remain in their original owner. The historical
 is retained; current validation is in the
 [USER tail review](../../docs/etc/evidence/t485-s1/s23-wow-user-tail-review.md).
 
-MVDM-HOST-DIV-332 (T447 S2): rename only wow32/wowhooks.c's central
-WU32StdHookProc definition to WowOriginalStdHookProc. All 32 original stubs
-retain their original target name, now supplied by compat's
-wow_hook_callback.c. The wrapper enters the existing task callback and USER
-borrow scopes before the original body reads CURRENTPTD, converts messages or
-allocates guest stack, and pairs their release through finally. Hook identity,
-chain policy, parameter conversion and dispatch remain original. No global
-preprocessor rename, copied original body, guest change or new scheduler.
-S19 binds that original body through B-owned callbacks before DLL attach.
-T512 S3 retains Hook/TLS capture and restore. The unused hook type query
-was retired. The production state lookup is tested directly.
+MVDM-HOST-DIV-332 (T447 S2, T512 S3): the 32 original stubs enter
+WU32StdHookProc in wowhooks.c. Its local finally restores the interrupted
+hook index, lParam and DDE mode after normal or exceptional nested calls.
+The private original body still selects the chain and message conversion.
+No Compat forwarding table or projected Hook context is required.
 
 MVDM-HOST-DIV-331 (T445 S7): owner explicitly approves the reviewed inline
 `dos/command/cmdmisc.c::GetWowKernelCmdLine` capacity/retry repair. Before copying
@@ -1880,11 +1874,11 @@ Original match tables, access conditions and exception-frame owners remain.
 This S38 dependency is experimental until the complete mechanical groups
 and real DPMI/product regressions in the S38 evidence pass.
 
-MVDM-HOST-DIV-281: CPU40 composes only the original debug-register service
-from existing `dpmi32/i386/dpmi386.c`, replacing its no-op BOP mapping in
-`dpmidata.h`. The guest read spans six DWORDs and rejects null before the
-original rollback. Worker `ThreadSetDebugContext` binds to original MOV_DR,
-not host thread debug registers. Kernel LDT/fast-BOP bodies stay excluded.
+MVDM-HOST-DIV-281: INT 31h keeps the debug-register services enabled
+for CPU40. T512 S3 selects the software DPMI memory implementation.
+The existing software debug bank supplies DpmiGet/SetDebugRegisters,
+including failure reset. It uses the bound CCPU callbacks. No kernel
+LDT or native thread debug context is needed.
 [S38 recovery and verification](../../docs/etc/evidence/m0-t420-s38-dpmi32-capability-review.md).
 
 MVDM-HOST-DIV-280: `dpmi32/dpmiint.c::DpmiUnhandledExceptionHandler`

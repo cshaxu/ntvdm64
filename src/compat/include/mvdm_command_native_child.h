@@ -1,20 +1,16 @@
 #pragma once
 #include "command_services.h"
+#include "command_process.h"
 int mvdm_command_native_child_capture_guest(uint16_t,uint16_t,uint16_t,uint16_t,uint16_t,uint16_t,uint8_t);
 int mvdm_command_native_child_capture_host_command(const char *,uint16_t,uint16_t,uint16_t,uint16_t,uint8_t);
 const ULONG *mvdm_command_native_child_prepare_launch(void);
 const char *mvdm_command_native_child_command(void);
 const char *mvdm_command_native_child_environment(void);
-const char *mvdm_command_native_child_directory(void);
-const char *mvdm_command_native_child_guest_directory(void);
 BOOL mvdm_command_native_child_is_dos(uint16_t,uint16_t,uint16_t);
-char *mvdm_command_native_child_host_command(void);
-int mvdm_command_native_child_replace_command(const char *);
+int mvdm_command_native_child_execute(const char *);
+void mvdm_command_native_child_apply(compat_command_child_request *);
 DWORD mvdm_command_prepare_comspec(char *,const char *);
-int mvdm_command_native_child_select_command_service(unsigned);
-unsigned mvdm_command_native_child_command_service(const char **);
 void mvdm_command_native_child_finish(void);
-void mvdm_command_native_child_abort(void);
 typedef struct native_capture mvdm_command_capture;
 typedef struct {
     const char *host_command;

@@ -34,14 +34,7 @@ BOOL opennt_command_create_process_a(LPCSTR app,LPSTR cmd,LPSECURITY_ATTRIBUTES 
         .command=cmd,.process_attributes=pa,.thread_attributes=ta,.inherit=inherit,
         .flags=flags,.environment=env,.directory=cwd,.process=pi};
     r.startup=opennt_command_child_startup(si,&copy);
-    if(!app && cmd && *cmd){
-        char *mapped=mvdm_command_native_child_host_command();
-        const char *directory=mvdm_command_native_child_directory();
-        if(mapped)r.command=mapped;
-        if(directory)r.directory=directory;
-        r.service=mvdm_command_native_child_command_service(&r.service_tail);
-        r.guest_directory=mvdm_command_native_child_guest_directory();
-    }
+    if(!app && cmd && *cmd)mvdm_command_native_child_apply(&r);
     if(r.startup && (r.startup->dwFlags&STARTF_USESTDHANDLES)){
         r.streams[0]=r.startup->hStdInput;
         r.streams[1]=r.startup->hStdOutput;

@@ -59,7 +59,6 @@ extern uint32_t c_getCR0(void);
 extern void c_setPG(int);
 extern void c_setPE(int);
 extern void c_sas_enable_20_bit_wrapping(void),c_sas_disable_20_bit_wrapping(void);
-extern BOOL mvdm_debugger_read_debug_registers(USHORT, USHORT, PULONG);
 
 static void report(const char *text)
 {
@@ -91,16 +90,11 @@ static BOOL test_sti_fault(unsigned long vector, unsigned long error) {
 extern void c_setEIP(uint32_t);
 extern void c_setRF(IBOOL);
 extern IBOOL c_getCF(void);
-extern BOOL ThreadSetDebugContext(PULONG);
 extern BOOL DpmiSetDebugRegisters(PULONG);
 static void debug_broadcast_out(io_addr port, half_word value) {
     ULONG registers[6]={0xf1002,0,0,0,0,1};
     (void)port; (void)value;
-    if (test_case>=114) {
-        BOOL accepted=DpmiSetDebugRegisters(test_case==115 ? NULL : registers);
-        if(accepted!=(test_case!=115)) ++wrong_string_write;
-    }
-    else if (!ThreadSetDebugContext(registers)) ++wrong_string_write;
+    if (DpmiSetDebugRegisters(test_case==115 ? NULL : registers)!=(test_case!=115)) ++wrong_string_write;
 }
 
 static BOOL probe_debug_fault(unsigned long vector, unsigned long error) {
@@ -920,7 +914,7 @@ static int dpmi_irq_boundary(void)
 #define _X86_
 #endif
 #include <vdm.h>
-extern const mvdm_monitor_provider mvdm_original_monitor_provider;
+extern struct _Vdm_Tib VdmTib;
 extern BOOL ntvdm_dpmi_initialize(void);
 
 /* RMCallBackCall enters the client at CPL 3. Capture actual flags in ES
@@ -1591,7 +1585,7 @@ int main(int argc, char **argv) {
     int ok;
     test_case=argc>1 ? atoi(argv[1]) : -1;
     if (!ntvdm_dpmi_initialize() ||
-            !mvdm_monitor_bind_provider(&mvdm_original_monitor_provider) ||
+            !mvdm_monitor_bind_tib(&VdmTib) ||
             !mvdm_monitor_bind_current_thread()) return 6;
     session_initialize(&owner, 412);
     if (!session_activate(&owner) || !session_thread_bind(&owner) || !setup_global_data_ptr()) return 2;
