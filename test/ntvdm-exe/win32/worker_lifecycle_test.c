@@ -147,7 +147,9 @@ int main(int argc,char **argv)
         CHECK(NtvdmReportWowStartup(0x4321,0,FALSE)==ERROR_RETRY && !binds);
         CHECK(!NtvdmReportWowStartup(0x4321,0,FALSE) && !binds);
         CHECK(!NtvdmReportWowStartup(0x4321,0x1234,TRUE) && binds==1);
+        CHECK(NtvdmReportWowStartup(0x4321,0x1235,TRUE)==ERROR_NOT_FOUND && binds==1 && starts==2);
         ntvdm_worker_lifecycle_end();
+        CHECK(NtvdmReportWowStartup(0x4321,0x1234,TRUE)==ERROR_INVALID_STATE);
         puts("PASS same-thread WOW callbacks carry start/retry and explicit ticket bind");
         return 0;
     }

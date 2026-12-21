@@ -78,7 +78,9 @@ DWORD WINAPI OpenNtBaseClientWowStarted(ULONG request)
 DWORD WINAPI OpenNtBaseClientBindWowTask(ULONG request, USHORT task, uint64_t *ticket)
 {
     CHECK(startup_caller == GetCurrentThreadId());
-    CHECK(request == 0x4321 && task == 0x1234 && starts == 2);
+    CHECK(request == 0x4321 && starts == 2);
+    if(task == 0x1235)return ERROR_NOT_FOUND;
+    CHECK(task == 0x1234);
     *ticket = 1;
     InterlockedIncrement(&binds);
     return ERROR_SUCCESS;

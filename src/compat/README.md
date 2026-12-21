@@ -13,8 +13,8 @@ The historical implementation is not an include or link input.
   share executable resolution, keeping guest arguments separate from the
   resolved host image. No drive mapping is installed in Windows.
 * vm_ingress.c, vm_continuation.c, vm_io.c and vm_notify.c implement
-  admission, suspended work, I/O and completion. worker_control.c adapts
-  service instructions. The broker owns resource lifetime and task results.
+  admission, suspended work, I/O and completion. worker_control.c exposes guest terminal events and
+  drains guest execution. NTVDM handles service instructions. The broker owns resource lifetime and task results.
 * display.c and vm_text.c provide text transfer and staging. The frontend
   presents committed frames. vga.c handles host video registration.
 * wow_page.c owns guest projections and window borrows. WOW32 registers

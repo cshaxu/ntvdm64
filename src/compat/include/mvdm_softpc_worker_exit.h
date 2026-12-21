@@ -1,13 +1,12 @@
 #pragma once
 #include <windows.h>
-typedef enum {
-    MVDM_EXIT_CONSOLE_GROUP, MVDM_EXIT_PARTICIPANT, MVDM_EXIT_STATUS_ON_LOSS,
-    MVDM_EXIT_STATUS, MVDM_EXIT_CLOSE_FRONTENDS, MVDM_EXIT_CONSOLE_CONTROL,
-    MVDM_WOW_STARTED, MVDM_WOW_BIND
-} mvdm_softpc_exit_operation;
-typedef DWORD (*guest_control_fn)(mvdm_softpc_exit_operation,ULONG,USHORT);
-void mvdm_softpc_bind_control(guest_control_fn);
-extern volatile LONG mvdm_softpc_exit_owner;
-extern BOOL mvdm_softpc_exit_original_ready;
+typedef struct {
+    DWORD (*request_close)(void);
+    DWORD (*authorize)(DWORD);
+    DWORD (*close_frontends)(void);
+    DWORD (*wow_startup)(ULONG,USHORT,BOOL);
+} mvdm_worker_hooks;
+void mvdm_softpc_bind_control(const mvdm_worker_hooks *);
+DWORD mvdm_softpc_wait_terminal(DWORD wait);
 extern struct mvdm_vm_rundown *mvdm_softpc_exit_rundown;
 void ntvdm_worker_lifecycle_authorize_exit(void);

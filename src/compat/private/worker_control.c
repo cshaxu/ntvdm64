@@ -5,36 +5,23 @@
 #include "compat/include/wow_startup_report.h"
 
 mvdm_softpc_terminal_events mvdm_softpc_input_terminal_events;
-volatile LONG mvdm_softpc_exit_owner;
-BOOL mvdm_softpc_exit_original_ready;
 mvdm_vm_rundown *mvdm_softpc_exit_rundown;
-static guest_control_fn notify;
-static INIT_ONCE group=INIT_ONCE_STATIC_INIT;
-static DWORD result;
+static const mvdm_worker_hooks *hooks;
 
-void mvdm_softpc_bind_control(guest_control_fn fn)
+void mvdm_softpc_bind_control(const mvdm_worker_hooks *provider)
 {
-    notify=fn;
-    InitOnceInitialize(&group);
-}
-static BOOL CALLBACK request_group(PINIT_ONCE once,void *arg,void **ctx)
-{
-    (void)once;(void)arg;(void)ctx;
-    result=notify(MVDM_EXIT_CONSOLE_GROUP,0,0);
-    return TRUE;
+    hooks=provider;
 }
 DWORD mvdm_softpc_request_console_exit(void)
 {
-    if(!notify || !mvdm_softpc_exit_original_ready ||
-        !mvdm_softpc_input_terminal_events.console_close)return ERROR_INVALID_STATE;
-    return InitOnceExecuteOnce(&group,request_group,NULL,NULL)?result:GetLastError();
+    return hooks ? hooks->request_close() : ERROR_INVALID_STATE;
 }
 DWORD WINAPI NtvdmReportWowStartup(ULONG request,USHORT task,BOOL bind)
 {
-    return notify ? notify(bind?MVDM_WOW_BIND:MVDM_WOW_STARTED,request,task):ERROR_INVALID_STATE;
+    return hooks ? hooks->wow_startup(request,task,bind) : ERROR_INVALID_STATE;
 }
 
-static DWORD permission(DWORD wait)
+DWORD mvdm_softpc_wait_terminal(DWORD wait)
 {
     mvdm_softpc_terminal_events *e=&mvdm_softpc_input_terminal_events;
     HANDLE handles[]={e->server,e->worker_close,e->console_close};
@@ -43,38 +30,21 @@ static DWORD permission(DWORD wait)
 BOOL ntvdm_worker_lifecycle_input_terminal(void)
 {
     DWORD last=GetLastError();
-    BOOL done=mvdm_softpc_input_terminal_events.server && permission(0)<=WAIT_OBJECT_0+2;
+    BOOL done=mvdm_softpc_input_terminal_events.server && mvdm_softpc_wait_terminal(0)<=WAIT_OBJECT_0+2;
     SetLastError(last);
     return done;
 }
 DWORD WINAPI NtvdmAuthorizeExit(DWORD status)
 {
-    if(!notify)return status;
-    LONG tid=(LONG)GetCurrentThreadId();
-    LONG prior=InterlockedCompareExchange(&mvdm_softpc_exit_owner,tid,0);
-    if(prior && prior!=tid)Sleep(INFINITE);
-    if(!prior){
-        DWORD instruction=permission(0);
-        if(instruction==WAIT_TIMEOUT){
-            notify(MVDM_EXIT_PARTICIPANT,0,0);
-            instruction=permission(INFINITE);
-        }
-        if(instruction==WAIT_OBJECT_0+2 && mvdm_softpc_exit_original_ready &&
-           !notify(MVDM_EXIT_CONSOLE_CONTROL,0,0))Sleep(INFINITE);
-        if(instruction==WAIT_OBJECT_0 || instruction==WAIT_FAILED){
-            notify(MVDM_EXIT_STATUS_ON_LOSS,0,0);
-            return ERROR_INVALID_HANDLE;
-        }
-    }
-    return notify(MVDM_EXIT_STATUS,0,0)==ERROR_INVALID_HANDLE?ERROR_INVALID_HANDLE:status;
+    return hooks ? hooks->authorize(status) : status;
 }
 void ntvdm_worker_lifecycle_authorize_exit(void)
 {
     NtvdmAuthorizeExit(0);
-    if(!notify)return;
+    if(!hooks)return;
     if(mvdm_softpc_exit_rundown){
         if(mvdm_vm_rundown_close(mvdm_softpc_exit_rundown,TRUE))RaiseFailFastException(NULL,NULL,0);
         mvdm_vm_ingress_reset();
     }
-    if(notify(MVDM_EXIT_CLOSE_FRONTENDS,0,0))RaiseFailFastException(NULL,NULL,0);
+    if(hooks->close_frontends())RaiseFailFastException(NULL,NULL,0);
 }
