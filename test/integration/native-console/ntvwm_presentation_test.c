@@ -7,7 +7,15 @@
 #include <string.h>
 static FILE *log_file;
 static unsigned checks,failures;
-/* Only the acquisition edge is substituted in the fixture-specific object.
+static unsigned pack_count;
+DWORD fixture_pack(const CONSOLE_SCREEN_BUFFER_INFOEX *info,const CONSOLE_CURSOR_INFO *cursor,
+    const CHAR_INFO *cells,DWORD total,const console_text_style *font,
+    console_video_description *description,BYTE **payload)
+{
+    ++pack_count;
+    return ntvwm_text_frame_pack(info,cursor,cells,total,font,description,payload);
+}
+/* Observe packing and substitute acquisition failures in the fixture object.
  * Normal cases still acquire the real Console and use the real pipe peer. */
 static unsigned capture_attempts,capture_retries;
 static DWORD capture_error;
@@ -571,13 +579,21 @@ static void run_case(unsigned mode)
                     unsigned calls=state.calls;
                     unsigned publications=state.publication_begins;
                     unsigned writes=state.cell_writes;
-                    /* A real unchanged Console capture must not emit another
-                     * publication and thereby repaint the visible Console. */
-                    CHECK(ntvwm_presentation_capture(endpoint,style)==0);
+                    /* Count actual pack calls independently of pipe traffic. */
+                    unsigned packs=pack_count;
+                    LARGE_INTEGER start,end,frequency;
+                    QueryPerformanceFrequency(&frequency);
+                    QueryPerformanceCounter(&start);
+                    for(unsigned i=0;i<8;i++)CHECK(!ntvwm_presentation_capture(endpoint,style));
+                    QueryPerformanceCounter(&end);
+                    fprintf(log_file,"idle samples=8 packs=%u total_us=%lld\n",pack_count-packs,
+                        (end.QuadPart-start.QuadPart)*1000000/frequency.QuadPart);
+                    CHECK(pack_count==packs);
                     CHECK(state.calls==calls);
                     CHECK(state.publication_begins==publications);
                     CHECK(SetConsoleCursorPosition(buffer,(COORD){4,2}));
                     CHECK(!ntvwm_presentation_capture(endpoint,style));
+                    CHECK(pack_count==packs+1);
                     CHECK(state.publication_begins==publications+1);
                     CHECK(((console_text_style *)state.video.pixels)->cursor_column==4);
                     CHECK(state.cell_writes==writes);

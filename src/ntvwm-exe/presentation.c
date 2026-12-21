@@ -7,7 +7,7 @@
 #include <string.h>
 #include <limits.h>
 static BOOL native_sample_same(const native_publication *left,const native_publication *right,
-    const CHAR_INFO *cells,SIZE_T cell_bytes,const BYTE *payload)
+    const console_text_style *font)
 {
     if(!left || left->total!=right->total ||
         memcmp(&left->info.dwSize,&right->info.dwSize,sizeof(COORD)) ||
@@ -18,9 +18,14 @@ static BOOL native_sample_same(const native_publication *left,const native_publi
         left->cursor.bVisible!=right->cursor.bVisible ||
         left->title_read!=right->title_read ||
         memcmp(left->title,right->title,sizeof(left->title)) ||
-        memcmp(&left->description,&right->description,sizeof(left->description)))return FALSE;
-    return !memcmp(left+1,cells,cell_bytes) &&
-        !memcmp((const BYTE *)(left+1)+cell_bytes,payload,right->description.bytes);
+        memcmp(left->info.ColorTable,right->info.ColorTable,sizeof(left->info.ColorTable)) ||
+        memcmp(&left->pointer,&right->pointer,sizeof(COORD)))return FALSE;
+    /* Packing replaces every cursor field and uses fixed CP437 glyphs. */
+    const console_text_style *old=(const console_text_style *)
+        ((const CHAR_INFO *)(left+1)+left->total);
+    return old->font_height==font->font_height &&
+        old->attribute_font_select==font->attribute_font_select &&
+        !memcmp(old->fonts,font->fonts,sizeof(old->fonts));
 }
 static void native_sample_clear(ntvwm_presentation *client)
 {
@@ -133,21 +138,33 @@ DWORD ntvwm_presentation_capture(ntvwm_presentation *client,const console_text_s
         sample.title[sizeof(sample.title)-1]=0;sample.title_read=TRUE;
     }
     total=(DWORD)capture.info.dwSize.X*(DWORD)capture.info.dwSize.Y;
-    cells=HeapAlloc(GetProcessHeap(),0,(SIZE_T)total*sizeof(*cells));
-    if(!cells) { error=ERROR_NOT_ENOUGH_MEMORY;goto done; }
+    if(client->has_handoff_font)font=&client->handoff_font;
+    ntvwm_mouse mouse=client->mouse;
+    error=ntvwm_mouse_geometry(&mouse,capture.info.srWindow,font->font_height);
+    if(error)goto done;
+    sample.info=capture.info;sample.cursor=capture.cursor;sample.total=total;
+    sample.pointer=ntvwm_pointer_cell(&mouse);
+
+    /* Keep the verified prefix of the previous capture independent of
+     * committed cells. The asynchronous publisher may drop pending frames. */
+    const CHAR_INFO *previous=native_sample_same(client->captured,&sample,font)
+        ? (const CHAR_INFO *)(client->captured+1) : NULL;
+    CHAR_INFO tile[4096];
     while(offset<total) {
-        DWORD capacity=total-offset;
-        if(capacity>4096)capacity=4096;
-        error=ntvwm_capture_read(&capture,offset,cells+offset,capacity,&count);
+        DWORD capacity=min(total-offset,4096u);
+        error=ntvwm_capture_read(&capture,offset,cells?cells+offset:tile,capacity,&count);
         if(error)goto done;
+        if(!cells && (!previous || memcmp(previous+offset,tile,count*sizeof(*cells)))) {
+            cells=HeapAlloc(GetProcessHeap(),0,(SIZE_T)total*sizeof(*cells));
+            if(!cells){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
+            if(offset)memcpy(cells,previous,offset*sizeof(*cells));
+            memcpy(cells+offset,tile,count*sizeof(*cells));
+        }
         offset+=count;
     }
-    /* The membership lock serializes acquisition, mouse and handoff state.
-     * The publisher only touches its own copy and committed cells. */
-    error=ntvwm_mouse_geometry(&client->mouse,capture.info.srWindow,
-        client->has_handoff_font ? client->handoff_font.font_height : font->font_height);
-    if(!error)error=ntvwm_text_frame_pack(&capture.info,&capture.cursor,cells,total,
-        client->has_handoff_font ? &client->handoff_font : font,&description,&payload);
+    client->mouse=mouse;
+    if(!cells)goto done;
+    error=ntvwm_text_frame_pack(&capture.info,&capture.cursor,cells,total,font,&description,&payload);
     if(!error)ntvwm_mouse_compose(&client->mouse,&description,payload);
     if(error)goto done;
     {
@@ -158,13 +175,7 @@ DWORD ntvwm_presentation_capture(ntvwm_presentation *client,const console_text_s
             error=ERROR_ARITHMETIC_OVERFLOW;goto done;
         }
         bytes=sizeof(*snapshot)+cell_bytes+description.bytes;
-        sample.info=capture.info;sample.cursor=capture.cursor;
-        sample.description=description;sample.total=total;
-
-        /* Compare the complete sample before allocating its retained copy.
-         * Equal glyphs can still represent different Unicode cells. */
-        if(native_sample_same(client->captured,&sample,cells,cell_bytes,payload))goto done;
-
+        sample.description=description;
         snapshot=HeapAlloc(GetProcessHeap(),0,bytes);
         if(!snapshot){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
         memcpy(snapshot,&sample,sizeof(sample));

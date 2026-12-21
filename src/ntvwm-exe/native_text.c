@@ -27,8 +27,9 @@ DWORD ntvwm_mouse_input(ntvwm_mouse *m,const console_frame_mouse_input *f,INPUT_
 }
 void ntvwm_mouse_compose(const ntvwm_mouse *m,const console_video_description *d,BYTE *payload)
 {
-    if(!m->ready || !m->visible || !d->width)return;
-    DWORD x=m->x/8,y=m->y/m->font_height;
+    if(!d->width)return;
+    COORD cell=ntvwm_pointer_cell(m);
+    DWORD x=cell.X,y=cell.Y;
     if(x<d->width && y<d->height)payload[sizeof(console_text_style)+y*d->stride+x*(d->stride/d->width)+1]^=0x77;
 }
 static BYTE glyph(const CHAR_INFO *p,BOOL previous)

@@ -4,6 +4,7 @@
 #include "compat/include/publication.h"
 typedef struct {
     DWORD total;
+    COORD pointer;
     CONSOLE_SCREEN_BUFFER_INFOEX info;
     CONSOLE_CURSOR_INFO cursor;
     console_video_description description;

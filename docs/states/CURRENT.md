@@ -2,30 +2,17 @@
 
 ## Current Work
 
-**Active: M0 T513 S5** - Remove repeated lookup of the current frontend.
+**No active M/T/S packet.** T513 S6 is closed.
+T513 remains open. Owner requested a pause before S7. No S7 admission.
 
-## Active Packet
+## S6 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T513 S5 P1, Ordinary, main. |
-| Admission And Approval | Owner approved sequential S2–S7 after S1. |
-| Original Owner Request | Execute all recommended stages and set strict acceptance goals. |
-| Candidate Proposal | [A–F review](../proposals/proposal-layer-quality-architecture-002.md). |
-| Objective | Remove repeated lookup of the current frontend. |
-| Non-goals | No mirror changes, new protocol or shifted duplicate state. |
-| Reference Baseline | dcc67fdda and [S1](../etc/evidence/t513-s1.md). |
-| Files And ABI Surface | NTSRV snapshot and service fixture. Preserve public ABI. |
-| Applicable Rules | Layer ownership, real production callers and scoped delivery. |
-| Verification | From-F Large, including missing roots, ties, close and stale selection. |
-| Expected Markers | Retain positive and negative assertions, no lost product behavior. |
-| Asset Needs | Existing releases and isolated guest copies. |
-| Reporting Requirements | Net source, ownership, gates, failures and limits. |
-| Stop Conditions | Unsafe ownership, behavior loss or unresolved gate. |
-| Exit Criteria | Verified changes, scoped commit and push. |
-| Similar-Issue Sweep | Compare both worker families and fixture entry paths. |
+[S6 evidence and open audit findings](../etc/evidence/t513-s6.md).
+From-F t513s6a Large 46/46 plus native presentation and text handoff.
 
-[S5 result](../etc/evidence/t513-s5.md) From-F t513s5a Large passed 46/46 in 432.6 s.
+## S5 Closure Record
+
+[S5 evidence](../etc/evidence/t513-s5.md) at cf62f00d5. Large 46/46 on t513s5a.
 
 ## S4 Closure Record
 
