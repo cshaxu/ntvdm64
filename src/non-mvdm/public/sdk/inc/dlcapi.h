@@ -61,19 +61,12 @@ enum _LLC_FRAME_TYPES {                     // Purpose:
     LLC_TEST_COMMAND_POLL       = 0x0016,   // transmit
 };
 union _LLC_PARMS {
-    LLC_BUFFER_FREE_PARMS BufferFree;
-    LLC_BUFFER_GET_PARMS BufferGet;
-    LLC_DLC_CONNECT_PARMS DlcConnectStation;
-    LLC_DLC_MODIFY_PARMS DlcModify;
     LLC_DLC_OPEN_SAP_PARMS DlcOpenSap;
     LLC_DLC_OPEN_STATION_PARMS DlcOpenStation;
-    LLC_DLC_STATISTICS_PARMS DlcStatistics;
     LLC_DIR_OPEN_ADAPTER_PARMS DirOpenAdapter;
-    LLC_DIR_READ_LOG_PARMS DirReadLog;
     LLC_DIR_STATUS_PARMS DirStatus;
     LLC_READ_PARMS Read;
     LLC_RECEIVE_PARMS Receive;
-    LLC_TRANSMIT_PARMS Transmit;
     LLC_TRANSMIT2_COMMAND Transmit2;
 };
 typedef enum _LLC_STATUS {

@@ -1,7 +1,7 @@
 # Non-MVDM source subset
 
-The production tree retains XP resource definitions common.ver and ntverp.h,
-the PIF layout and the DLC and RAP declarations needed by the redirector.
+The production tree retains the XP PIF file layout and redirector DLC and RAP
+declarations. Host version resources use the Windows SDK.
 All files are ordered subsets. The redirector composes the XP declarations
 with the private layout adapter. Base clients use the private declarations
 directly.

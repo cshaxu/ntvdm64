@@ -6,10 +6,7 @@ foreach(unit IN ITEMS dbgdll brkpt data excptn module segment)
     "/I \"${ntvdmd_source}\" ${profile_1} /Di386 /DWIN_32 /DDEBUG")
   list(APPEND ntvdmd_objects "obj/ntvdmd/${unit}.obj")
 endforeach()
-set(ntvdmd_version_dir "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc")
-worker_resource("obj/ntvdmd/ntvdmd.res" "${ntvdmd_source}/ntvdmd.rc"
-  "/nologo /I \"${ntvdmd_version_dir}\""
-  "${ntvdmd_version_dir}/ntverp.h" "${ntvdmd_version_dir}/common.ver")
+worker_resource("obj/ntvdmd/ntvdmd.res" "${ntvdmd_source}/ntvdmd.rc" "/nologo")
 # LINK names the import-library thunks after the undecorated PE exports.
 set(ntvdmd_register_imports " /alternatename:_VdmMapFlat@12=VdmMapFlat")
 foreach(reg IN ITEMS AX EAX EBX ECX EDX ESI EDI ESP EBP EIP EFLAGS ES)

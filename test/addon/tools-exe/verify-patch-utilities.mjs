@@ -51,6 +51,13 @@ if (Suite === 'pif-hash' || Suite === 'all') {
     const tampered = path.join(root, 'tampered.pif');
     fs.writeFileSync(invalid, 'not a pif');
     const bytes = fs.readFileSync(sample);
+    // Verify on-disk offsets independently of PIF.EXE's own reader.
+    const nt = 369 + 3 * 22 + 104;
+    assert.equal(bytes.length, nt + 142);
+    assert.equal(bytes.readUInt16LE(369 + 2 * 22 + 18), nt);
+    assert.equal(bytes.readUInt16LE(nt + 140), 1);
+    for (const [offset, name] of [[12, 'CONFIG.NT'], [76, 'AUTOEXEC.NT']])
+        assert.equal(bytes.toString('ascii', nt + offset, bytes.indexOf(0, nt + offset)), 'C:\\PATCH\\' + name);
     bytes[10] ^= 1;
     fs.writeFileSync(tampered, bytes);
     await run('pif-invalid', pif, ['show', invalid], true);

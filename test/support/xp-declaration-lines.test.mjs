@@ -6,8 +6,6 @@ import test from 'node:test';
 // XP SP1 a2f6d7c93. Original line ranges identify the bytes immediately
 // preceding each declaration. C1 permits omissions above those ranges.
 const samples = [
-    ['src/non-mvdm/public/sdk/inc/ntverp.h',
-        11, 26, 'f1b169f07944c57019a95ef50dfb7c7b6106df821887efdf44035189478bdb6e', '#define VER_PRODUCTBUILD_QFE        1106'],
     ['src/non-mvdm/public/internal/shell/inc/pif.h',
         513, 516, '2c240a2b221f6205626980aac575d651ee989ceb881064c7a75a09a014147d61', '#define PIFEXTSIGSIZE   16                  // Length of extension signatures'],
     ['src/non-mvdm/public/internal/shell/inc/pif.h',

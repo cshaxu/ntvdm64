@@ -19,7 +19,6 @@
 #endif  /* RC_INVOKED */
 /* XLATON */
 
-#ifdef WINNT
 
 typedef struct PROPNT31 {
    DWORD dwWNTFlags;                                                        /* ;Internal */
@@ -28,7 +27,6 @@ typedef struct PROPNT31 {
    char  achConfigFile[PIFDEFPATHSIZE];                                     /* ;Internal */
    char  achAutoexecFile[PIFDEFPATHSIZE];                                   /* ;Internal */
 } PROPNT31;
-#endif
 
 /*
  *  PIF "file" structures, used by .PIFs
@@ -107,13 +105,11 @@ typedef struct W386PIF30 {                  /* 386 */ //Examples
     CHAR    PfW386params[PIFPARAMSSIZE];    // 0x1E1
 } W386PIF30;
 
-#ifdef WINNT
 /* Windows NT extension format */
 typedef struct WNTPIF31 {                                                   /* ;Internal */
    PROPNT31 nt31Prop;                                                       /* ;Internal */
    WORD     wInternalRevision;                                              /* ;Internal */
 } WNTPIF31;                                                                 /* ;Internal */
-#endif
                                                                             /* ;Internal */
                                                                             /* ;Internal */
 //                                                                          /* ;Internal */

@@ -63,7 +63,6 @@ foreach(id IN ITEMS cab grp hash ini lnk pif szdd winpath reg locale winlogo)
     target_compile_definitions(ini_object PRIVATE _CRT_SECURE_NO_WARNINGS)
   endif()
   if(id STREQUAL "pif")
-    target_compile_definitions(${id}_object PRIVATE WINNT)
     target_include_directories(${id}_object PRIVATE
       "${NTVDM_REPO}/src/non-mvdm/public/internal/shell/inc")
   endif()

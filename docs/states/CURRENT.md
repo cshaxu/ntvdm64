@@ -2,8 +2,16 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T513 remains open. S8 is closed.
-S9 awaits admission. See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
+**No active M/T/S packet.** T513 remains open. S9 is closed.
+S10 awaits admission. See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
+
+## S9 Closure Record
+
+[S9 evidence](../etc/evidence/t513-s9.md) against da5a592fea.
+C1 436 to 271 lines, six XP ordered subsets and no charged differences.
+B and C2 unchanged. Production -170 and project code -163.
+From-C1 t513s9b Large passed 46/46 with 562 unit executions.
+SDK resources and both release locations verified.
 
 ## S8 Closure Record
 
