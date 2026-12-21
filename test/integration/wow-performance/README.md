@@ -8,6 +8,16 @@ Build from repository root (x86 compiler required):
 test\integration\wow-performance\build.cmd build\wow-performance
 ```
 
+For a separate diagnostic run, use a different output root and add
+`detail` as the second build argument. The diagnostic target derives
+from the same archived observer at configure time. It requests a 1 ms
+high-resolution wait for the 25 ms polling sites, samples process USER,
+GDI and handle counts, then checks that focus advances within the dialog
+after the visual interval. Exit 94 indicates timer failure, 95 resource
+query failure and 96/97 invalid initial or subsequent focus. The focus
+request may change close behavior. Compare only equivalent observers.
+The 15 s visual interval and the ordinary acceptance target are unchanged.
+
 Replay on a coherent staged package with SOL.EXE and WINMINE.EXE:
 
 ```cmd

@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T511 S7 final release replay](evidence/t511-s7.md).
+
 [T511 S6 skip untargeted WOW task scans and repeated EDIT classification](evidence/t511-s6.md).
 
 [T511 S5 avoid redundant EDIT text copies and short heap requests](evidence/t511-s5.md).

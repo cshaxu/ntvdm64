@@ -2,30 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T511 S7** - Compare final released applications with S2 and verify closure.
+**No active M/T/S packet.** T511 S7 is closed. T511 remains open.
+Latest completed work is [S7](../etc/evidence/t511-s7.md).
 
-## Active Packet
+## S7 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T511 S7 P1, Ordinary, main. |
-| Admission And Approval | Owner approved S2 through S7 in order with automatic admission. |
-| Original Owner Request | Minimize repeated WOW work and state, improve time and space complexity. |
-| Candidate Proposal | [WOW refresh](../proposals/proposal-wow-window-refresh-002.md) and [approved audit](../etc/evidence/t511-s1.md). |
-| Objective | Compare final released applications with S2 and verify closure. |
-| Non-goals | No new window graph, periodic refresh or C2 changes. |
-| Reference Baseline | Released t510s19b and subsequent verified T511 receipts. |
-| Files And ABI Surface | Compat, related build and test contracts. Preserve guest ABI. |
-| Applicable Rules | Source policy, provider selection, measurement and layered delivery. |
-| Verification | Focused integration and scoped delivery, final Large. |
-| Expected Markers | Real guest behavior, bounded resource use and verified cleanup. |
-| Asset Needs | Installed Win16 guests and released host. |
-| Reporting Requirements | Separate timings, counted operations, bounds and limitations. |
-| Stop Conditions | Investigate failed probes and protect unrelated changes. |
-| Exit Criteria | Record receipts and findings before advancing. |
-| Similar-Issue Sweep | Callbacks, controls, aliases, scheduling and teardown. |
-
-All production closures require Large.
+[Final replay](../etc/evidence/t511-s7.md) covers both releases, focus,
+resource counts and higher median SOL first-open time. No general speedup claimed.
+t511s6a Large 47/47, dual hashes verified. B 12374, C1 436, joint 12810.
 
 ## S6 Closure Record
 
