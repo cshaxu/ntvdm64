@@ -1,0 +1,55 @@
+image,owner,src_records,other_records,other_src_header_owners_with_record_counts
+NTVDMD.DLL,mvdm-host,6,0,compat=6
+VJOY.DLL,mvdm-host,1,0,compat=1
+VCDEX.DLL,mvdm-host,1,0,compat=1
+run16.exe,*,0,2,
+run16.exe,common,20,0,compat=4 lib-win32=11
+run16.exe,compat,5,0,lib-win32=1
+run16.exe,lib-win32,19,0,
+run16.exe,run16-exe,6,0,common=5 compat=1 lib-win32=3
+ntsrv.exe,*,0,2,compat=2
+ntsrv.exe,common,15,0,compat=15 lib-win32=7
+ntsrv.exe,compat,5,0,lib-win32=1
+ntsrv.exe,lib-win32,12,0,
+ntsrv.exe,ntsrv-exe,13,0,common=13 compat=13 lib-win32=7
+ntcon.exe,*,0,2,
+ntcon.exe,common,17,0,compat=3 lib-win32=9
+ntcon.exe,compat,2,0,lib-win32=1
+ntcon.exe,frontend-base,2,0,common=1 compat=1 lib-win32=1
+ntcon.exe,lib-nxvm,18,0,
+ntcon.exe,lib-win32,9,0,
+ntcon.exe,ntcon-exe,11,0,common=4 compat=6 frontend-base=4 lib-nxvm=6 lib-win32=1
+ntvdm.exe,*,0,36,compat=34 mvdm-host=34
+ntvdm.exe,common,21,0,compat=7 lib-win32=12
+ntvdm.exe,compat,62,0,lib-win32=2
+ntvdm.exe,frontend-base,2,0,common=1 compat=1 lib-win32=1
+ntvdm.exe,lib-win32,24,0,
+ntvdm.exe,mvdm-host,322,0,compat=322 lib-win32=4
+ntvdm.exe,ntvdm-exe,20,0,common=9 compat=19 frontend-base=5 lib-win32=1 worker-base=4
+ntvdm.exe,worker-base,4,0,common=2 compat=1
+ntvwm.exe,*,0,2,
+ntvwm.exe,common,21,0,compat=3 lib-win32=12
+ntvwm.exe,compat,3,0,lib-win32=1
+ntvwm.exe,lib-win32,20,0,
+ntvwm.exe,ntvwm-exe,7,0,common=4 compat=6 lib-win32=2 worker-base=2
+ntvwm.exe,worker-base,4,0,common=2 compat=1
+ntmon.exe,*,0,2,
+ntmon.exe,common,10,0,lib-win32=7
+ntmon.exe,lib-win32,2,0,
+ntmon.exe,ntmon-exe,2,0,common=2 lib-win32=1
+WOW32.DLL,*,0,3,compat=1 mvdm-host=1
+WOW32.DLL,compat,16,0,
+WOW32.DLL,mvdm-host,85,0,compat=82 lib-win32=1
+WOW32.DLL,wow32-dll,1,0,common=1 compat=1 mvdm-host=1
+VDMREDIR.DLL,compat,3,0,
+VDMREDIR.DLL,mvdm-host,13,0,compat=13 non-mvdm=8
+VDMREDIR.DLL,vdmredir-dll,1,0,compat=1
+nthook32.dll,*,0,2,
+nthook32.dll,common,19,0,compat=4 lib-win32=9
+nthook32.dll,compat,5,0,lib-win32=1
+nthook32.dll,lib-win32,18,0,
+nthook32.dll,nthook-dll,3,0,common=3 compat=1 lib-win32=3
+nthook64.dll,*,0,1,
+nthook64.dll,common,6,0,lib-win32=4
+nthook64.dll,lib-win32,12,0,
+nthook64.dll,nthook-dll,3,0,common=3 lib-win32=3

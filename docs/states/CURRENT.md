@@ -3,28 +3,33 @@
 ## Current Work
 
 **Active: M0 T513 S1** - A–F layer quality and architecture optimization.
-Admission only. Await owner direction before review or repair.
+First-principles review of ownership and necessity.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S1 P1, Ordinary, main. |
-| Admission And Approval | Owner closed T512 and authorized T513 admission and briefing only. |
-| Original Owner Request | Revisit A–F layer quality and architecture after the earlier review. |
+| Identifier Mode | M0 T513 S1 P2, Ordinary, main. |
+| Admission And Approval | Owner authorized an architecture audit only. |
+| Original Owner Request | If rebuilding, what should exist and which component should own it? |
 | Candidate Proposal | [A–F layer quality and architecture optimization](../proposals/proposal-layer-quality-architecture-002.md). |
-| Objective | Record the handoff and await specific scope and acceptance criteria. |
-| Non-goals | No audit, experiment, implementation or inherited T506 targets. |
+| Objective | Trace product responsibilities, state, call paths and removable work across A–F. |
+| Non-goals | No product edits, experiments or inherited T506 targets. |
 | Reference Baseline | d6d8ccc9f, product f863f5a0f, t512s3e. |
 | Files And ABI Surface | Task records only. No ABI changes. |
-| Applicable Rules | Proposal admission hold and documentation governance. |
-| Verification | Check queue, closure links, documentation and scoped diff. |
-| Expected Markers | One active packet and one remaining candidate. |
-| Asset Needs | None at admission. |
-| Reporting Requirements | Brief the owner on boundaries, prior evidence and pending decisions. |
-| Stop Conditions | Hold after admission until specific owner instructions arrive. |
-| Exit Criteria | Record directed scope and acceptance criteria before starting review. |
+| Applicable Rules | Current layer rules, mirror provenance and documentation governance. |
+| Verification | Check release build graph, production callers and documentation. |
+| Expected Markers | Each owner assessed, alternatives and test boundaries identified. |
+| Asset Needs | Existing build records and source. |
+| Reporting Requirements | Distinguish proven issues, candidates and retained contracts. |
+| Stop Conditions | Separate implementation approval. |
+| Exit Criteria | Deliver evidence and prioritized reconstruction decisions. |
 | Similar-Issue Sweep | Retain [T506 results](../etc/evidence/t506-layers.md) as history only. |
+
+## S1 Review
+
+[Ownership audit](../etc/evidence/t513-s1.md) ready. All 13 image inputs
+matched. Static findings only. No product changes or implementation approval.
 
 ## T512 Closure Record
 
