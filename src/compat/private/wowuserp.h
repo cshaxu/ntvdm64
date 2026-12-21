@@ -26,8 +26,6 @@ static __inline void wow_store_procedure(void *field,DWORD proc,BOOL encode)
 #define LBCB_CARETOFF 0x01a4
 #define MFT_NONSTRING (MFT_BITMAP|MFT_OWNERDRAW|MFT_SEPARATOR)
 #define NOTHING
-typedef ULONG_PTR KHANDLE;
-typedef struct tagWW { DWORD style,ExStyle,state; KHANDLE hModule; WORD fnid,hMod16; } WW;
 typedef struct tagWC { DWORD vpszMenu; WORD iClsExtra,hMod16; } WC;
 #define CBEC_SETCOMBOFOCUS 0x166
 #define CBEC_KILLCOMBOFOCUS 0x167

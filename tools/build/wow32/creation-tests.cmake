@@ -2,7 +2,7 @@ include("${CMAKE_CURRENT_LIST_DIR}/../SourceProjection.cmake")
 ntvdm_source_projection("creation/creation-menu.inc"
   "${wow_bindings}/handlers.c" "HMENU WINAPI wow_class_menu(" "" "" TRUE)
 ntvdm_source_projection("creation/common.inc"
-  "${wow_private}/commdlg.c" "PVOID WINAPI wow_window_words(" "" "" TRUE)
+  "${wow_private}/commdlg.c" "static const wow_common_dialog_callbacks *callbacks;" "" "" TRUE)
 ntvdm_source_projection("creation/hooks.inc"
   "${wow_private}/dispatch.c" "LONG WINAPI WowOriginalStdHookProc(" "LRESULT CALLBACK WK32ForegroundIdleHook(" "" TRUE)
 ntvdm_source_projection("creation/idle.inc"

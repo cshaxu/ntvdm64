@@ -34,8 +34,7 @@ VOID WINAPI Ssync_ANSI_UNICODE_Struct_For_WOW(HWND w,BOOL direction,DWORD kind)
     fn(w,direction,kind);
 }
 
-PVOID WINAPI wow_window_words(HWND);
-VOID WINAPI wow_window_words_release(PVOID);
+#include "wow_user_borrow_scope.h"
 static const wow_common_dialog_callbacks *callbacks;
 BOOL WINAPI wow_common_dialog_bind(const wow_common_dialog_callbacks *p)
 {
@@ -62,10 +61,9 @@ static UINT dispatch(wow_common_hook hook,HWND w,UINT m,WPARAM p,LPARAM l,BOOL f
         if(cleanup)wow_user_native_call_failed("find-destroy",ERROR_INVALID_STATE);
         return 0;
     }
-    PVOID words=NULL;
+    wow_window_borrow local={0};
     __try {
-        words=wow_window_words(w);
-        if(!words){
+        if(!wow_window_words(w,&local)){
             if(cleanup)wow_user_native_call_failed("find-owner",GetLastError());
             __leave;
         }
@@ -77,7 +75,7 @@ static UINT dispatch(wow_common_hook hook,HWND w,UINT m,WPARAM p,LPARAM l,BOOL f
         result=hook(w,m,p,l);
     } __finally {
         error=GetLastError();
-        if(words)wow_window_words_release(words);
+        if(local.window)wow_window_words_release(&local);
         if(entered&&!wow_user_runtime_leave(t))wow_user_native_call_failed("hook-exit",GetLastError());
         SetLastError(error);
     }

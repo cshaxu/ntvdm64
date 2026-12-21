@@ -6,7 +6,7 @@
 
 /* The native window owns styles and procedures. Only the active user dispatch
    borrows copies, which must survive nested DestroyWindow calls. */
-typedef struct Borrow { WW view; HWND window; struct Borrow *previous; } Borrow;
+typedef wow_window_borrow Borrow;
 static __declspec(thread) Borrow *top;
 static __declspec(thread) unsigned scopes;
 PVOID WINAPI wow_borrow_mark(void){++scopes;return top;}
@@ -24,17 +24,17 @@ static PVOID refresh(Borrow *b)
     b->view.state=GetClassLongA(w,GCW_ATOM)==32770?WF_DIALOG_WINDOW:0;
     return &b->view;
 }
-PVOID WINAPI wow_window_words(HWND w)
+PVOID WINAPI wow_window_words(HWND w,Borrow *b)
 {
     if(!IsWindow(w))return NULL;
-    Borrow *b=calloc(1,sizeof(*b));
-    if(!b)return NULL;
+    if(!b && !(b=calloc(1,sizeof(*b))))return NULL;
     b->window=w;b->previous=top;top=b;
     return refresh(b);
 }
-VOID WINAPI wow_window_words_release(PVOID words)
+VOID WINAPI wow_window_words_release(Borrow *local)
 {
-    unwind(((Borrow *)words)->previous);
+    unwind(local); /* Only additional views above this frame own heap storage. */
+    top=local->previous;
 }
 PVOID WINAPI wow_user_borrow_window(HWND w)
 {
@@ -43,7 +43,7 @@ PVOID WINAPI wow_user_borrow_window(HWND w)
         if(!IsWindow(w)){SetLastError(ERROR_INVALID_WINDOW_HANDLE);return NULL;}
         return refresh(b);
     }
-    return wow_window_words(w);
+    return wow_window_words(w,NULL);
 }
 
 /* Class lookup is only needed for private Win16 metadata. A class change

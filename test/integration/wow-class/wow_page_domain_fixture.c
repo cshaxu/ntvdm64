@@ -62,8 +62,6 @@ extern LONG VdmQueryFreeVirtualMemory(ULONG *bytes, ULONG *largest);
 #include "wow_user_thunk_scope.h"
 #include "wow_user_native_call.h"
 BOOL WINAPI wow_get_class_info(HINSTANCE,LPCSTR,LPWNDCLASSA);
-PVOID WINAPI wow_window_words(HWND);
-VOID WINAPI wow_window_words_release(PVOID);
 PVOID WINAPI wow_user_borrow_window(HWND);
 PVOID WINAPI wow_borrow_mark(void);
 VOID WINAPI wow_borrow_pop(PVOID);
@@ -71,11 +69,16 @@ static unsigned depth,callbacks;
 static DWORD WINAPI observe_callback(HWND w,UINT m,UINT p,LONG l,DWORD procedure,PVOID words)
 {
     CHECK(procedure==0xd00800aa&&words&&wow_user_borrow_window(w)==words);
+    NT_TIB *stack=(NT_TIB *)NtCurrentTeb();
+    CHECK((ULONG_PTR)words>=(ULONG_PTR)stack->StackLimit&&(ULONG_PTR)words<(ULONG_PTR)stack->StackBase);
+    PWW view=words;
+    CHECK(!view->hMod16);
     ++callbacks;
     if(!depth++){
+        view->hMod16=42;
         CHECK(SendMessageA(w,m,p+1,l)==18);
-        CHECK(wow_user_borrow_window(w)==words);
-    }
+        CHECK(wow_user_borrow_window(w)==words&&view->hMod16==42);
+    }else CHECK(wow_user_borrow_window(GetDesktopWindow()));
     --depth;
     return p;
 }

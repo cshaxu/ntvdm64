@@ -64,8 +64,8 @@ wow_user_runtime_thread *WINAPI wow_user_runtime_current(void){return NULL;}
 BOOL WINAPI wow_user_enter_task(wow_user_runtime_thread *t){(void)t;return FALSE;}
 BOOL WINAPI wow_user_runtime_leave(wow_user_runtime_thread *t){(void)t;return FALSE;}
 __declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *s,DWORD e){(void)s;(void)e;ExitProcess(16);}
-PVOID WINAPI wow_window_words(HWND w){(void)w;return NULL;}
-VOID WINAPI wow_window_words_release(PVOID p){(void)p;}
+PVOID WINAPI wow_window_words(HWND w,wow_window_borrow *b){(void)w;(void)b;return NULL;}
+VOID WINAPI wow_window_words_release(wow_window_borrow *p){(void)p;}
 BOOL WINAPI wow_dialog_init(HWND w){(void)w;return TRUE;}
 BOOL wow_edit_notify(WPARAM w,LPARAM l){(void)w;(void)l;return FALSE;}
 HWND WINAPI wow_user_window_public_guest_handle(HWND w){return w;}

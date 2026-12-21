@@ -25,8 +25,10 @@ static void wow_user_native_call_failed(LPCSTR why,DWORD error)
     fprintf(stderr,"caught %s %lu\n",why,error);
     RaiseException(0xe0003457,0,0,NULL);
 }
-PVOID WINAPI wow_window_words(HWND w){if(badwords)return NULL;++borrowed;return w;}
-VOID WINAPI wow_window_words_release(PVOID words){CHECK(words&&borrowed);--borrowed;}
+#include "wow_user_borrow_scope.h"
+PVOID WINAPI wow_window_words(HWND w,wow_window_borrow *b)
+{if(badwords)return NULL;++borrowed;b->window=w;return &b->view;}
+VOID WINAPI wow_window_words_release(wow_window_borrow *b){CHECK(b->window&&borrowed);--borrowed;}
 #include "common.inc"
 static UINT WINAPI common(HWND w,UINT m,WPARAM p,LPARAM l)
 {

@@ -2,10 +2,9 @@
 
 #include "wow_task_entry.h"
 #include "wow_user_object_bindings.h"
-PVOID WINAPI wow_window_words(HWND);
+#include "wow_user_borrow_scope.h"
 BOOL WINAPI wow_dialog_init(HWND);
 BOOL wow_edit_notify(WPARAM,LPARAM);
-VOID WINAPI wow_window_words_release(PVOID);
 
 static SRWLOCK lock = SRWLOCK_INIT;
 
@@ -34,15 +33,15 @@ static LRESULT WINAPI enter_guest(Entry *entry,HWND w,UINT m,WPARAM p,LPARAM l)
     if(entered&&!wow_user_enter_task(thread))wow_user_native_call_failed("callback",GetLastError());
     /* Native child creation can bypass the WOW CreateWindow entry. */
     if(m==WM_NCCREATE)wow_user_window_public_guest_handle(w);
-    void *words=NULL;
+    wow_window_borrow local={0};
     LRESULT result=0;
     __try {
         if(m==WM_INITDIALOG&&!wow_dialog_init(w))__leave;
         if(m==WM_COMMAND&&wow_edit_notify(p,l))__leave;
-        words=wow_window_words(w);
+        PVOID words=wow_window_words(w,&local);
         result = t->callback(w, m, p, l, t->procedure, words);
     } __finally {
-        if (words) wow_window_words_release(words);
+        if(local.window)wow_window_words_release(&local);
         if(entered&&!wow_user_runtime_leave(thread))wow_user_native_call_failed("callback leave",GetLastError());
     }
     return result;
