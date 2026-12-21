@@ -23,9 +23,7 @@ struct _CBFORMATS  ClipboardFormats;
 
 DLLENTRYPOINTS  OleStringConversion[WOW_OLESTRINGCONVERSION_COUNT] =
                                     {"ConvertObjDescriptor", (ULONG (WINAPI *)())wow_ole_convert_descriptor};
-
-
-
+#line 26
 UINT CFOLEObjectDescriptor;
 UINT CFOLELinkSrcDescriptor;
 
@@ -955,9 +953,6 @@ ULONG FASTCALL WU32SetClipboardData(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 /*++
     HWND SetClipboardViewer(<hwnd>)
     HWND <hwnd>;
@@ -981,6 +976,7 @@ ULONG FASTCALL WU32SetClipboardData(PVDMFRAME pFrame)
     it must call the %ChangeClipboardChain% function.
 --*/
 
+#line 960
 ULONG FASTCALL WU32SetClipboardViewer(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -1097,9 +1093,7 @@ VOID WU32ICBStoreHandle(WORD wFormat, HMEM16 hMem16)
         }
     }
 }
-
-
-
+#line 1075
 HMEM16 WU32ICBGetHandle(WORD wFormat)
 {
     HMEM16 hMem16 = 0;
@@ -1134,9 +1128,7 @@ HMEM16 WU32ICBGetHandle(WORD wFormat)
 
     return (hMem16);
 }
-
-
-
+#line 1112
 VOID W32EmptyClipboard ()
 {
     PCBNODE Temp, Temp1;
@@ -1243,18 +1235,10 @@ VOID InitCBFormats ()
 #ifndef DBCS
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
 #endif
 #endif // !DBCS
 
+#line 1230
 }
 
 

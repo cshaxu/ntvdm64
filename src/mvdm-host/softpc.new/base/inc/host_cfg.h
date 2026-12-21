@@ -3,9 +3,7 @@
 
 	(c)Copyright Insignia Solutions Ltd., 1992. All rights reserved.
 ]*/
-
-
-
+#line 9
 #ifndef _HOST_CONFIG_H		/* ensure we are only included once */
 #define _HOST_CONFIG_H
 

@@ -17,18 +17,13 @@ Abstract:
     It is implemnted in the WOW layer, since only some win16 apps
     that read or write to the "embedding" section ( Excel and
     MsMail) depend on it.
-
-
-
 Author:
 
 
     Jaime F. Sasson (jaimes) 25-Nov-1992
-
-
-
 --*/
 
+#line 32
 #if !defined( _MAP_EMBEDDING_SECTION_ )
 
 #define _MAP_EMBEDDING_SECTION_

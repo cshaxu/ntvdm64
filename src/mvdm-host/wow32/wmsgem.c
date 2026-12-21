@@ -23,56 +23,10 @@ extern WBP W32WordBreakProc;
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 
+#line 76
 BOOL FASTCALL ThunkEMMsg16(LPMSGPARAMEX lpmpex)
 {
     WORD wMsg = lpmpex->Parm16.WndProc.wMsg;

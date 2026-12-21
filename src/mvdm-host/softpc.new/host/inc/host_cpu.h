@@ -201,9 +201,6 @@ extern word m_s_w;
 #error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif A2CPU
 #endif EGATEST
-
-
-
 #line 319
 /*  HOST_SIMULATE function  */
 
@@ -264,9 +261,6 @@ extern word             (*getIOPL_func) ();
 #ifdef A2CPU
 #error "Unsupported SoftPC mirror configuration: A2CPU"
 #endif A2CPU
-
-
-
 #line 386
 /*  common WRITE functions  */
 extern void             (*setAX_func) ();

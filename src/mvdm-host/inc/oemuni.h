@@ -209,9 +209,7 @@ ExpandEnvironmentStringsOem(
     LPSTR lpDst,
     DWORD cchDst
     );
-
-
-
+#line 215
 VOID
 APIENTRY
 OutputDebugStringOem(

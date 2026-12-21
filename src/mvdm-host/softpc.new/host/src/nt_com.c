@@ -107,11 +107,9 @@ typedef enum { XOFF_TRIGGER, TIMER_TRIGGER, TXFULL_TRIGGER, CLOSE_TRIGGER } FLUS
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
 #endif // NEC_98
 
+#line 115
 typedef struct _host_com
 {
     HANDLE handle;		/* Device handle */
@@ -463,14 +461,8 @@ GLOBAL CPU int host_com_open(int adapter)
     LocalDCB.fOutxDsrFlow = FALSE;		 /* Disable DSR */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
 #else // !NEC_98
+#line 474
     LocalDCB.fDtrControl = DTR_CONTROL_DISABLE;
     LocalDCB.fOutX = FALSE;			 /* Disable XON/XOFF */
     LocalDCB.fInX = FALSE;
@@ -667,39 +659,9 @@ GLOBAL CPU void host_com_close IFN1(int, adapter)
 
 #ifdef FIFO_ON
 #error DIVERGENCE MVDM-HOST-DIV-525: FIFO_ON platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 703
 GLOBAL RXCPU VOID host_com_read IFN3(int, adapter, UTINY *, data, int *, error)
 {
     CURRENT_ADAPTER();
@@ -883,8 +845,8 @@ void SendDataToDriver(int adapter, char data)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 888
 }
 
 
@@ -1319,9 +1281,7 @@ DWORD PollCommsThread(PVOID pv)
 
    return dwRet;
 }
-
-
-
+#line 1325
 DWORD CPU nt_poll_comms IFN1(DWORD, adapter)
 {
     CURRENT_ADAPTER();			/* Setup ptr to current adapter */
@@ -1443,9 +1403,7 @@ DWORD CPU nt_poll_comms IFN1(DWORD, adapter)
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::: Wait for XOFF ioctl's to complete	::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
-
-
-
+#line 1449
 void RX WaitForAllXOFFsToComplete(int adapter)
 {
     CURRENT_ADAPTER();
@@ -1609,9 +1567,9 @@ void CPU FlushTXBuffer(int adapter, FLUSHTYPE FlushReason)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
+#line 1615
     }
     else
 	current->DWOV[current->DWOVInx].hEvent = current->TXEvent[current->DWOVInx];
@@ -1631,8 +1589,8 @@ void CPU FlushTXBuffer(int adapter, FLUSHTYPE FlushReason)
 	    ClearCommError(current->handle,&error,NULL);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 1636
 	}
     }
 
@@ -2012,37 +1970,4 @@ void CPU EmptyRXBuffer(int adapter)
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif

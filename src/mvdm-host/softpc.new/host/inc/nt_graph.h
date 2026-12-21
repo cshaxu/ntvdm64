@@ -219,12 +219,9 @@ IMPORT COLOURTAB monoColours;
             }
 
 #define RelMutex(mutex) ReleaseMutex(mutex);
-
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::: External declarations */
 
+#line 231
 extern SCREEN_DESCRIPTION   sc;
 extern int                  host_screen_scale;
 extern half_word            bg_col_mask;
@@ -465,11 +462,8 @@ void nt_ega_lo_graph_std(int offset, int screen_x, int screen_y,
                          int width, int height);
 void nt_ega_med_graph_std(int offset, int screen_x, int screen_y,
                           int width, int height);
-
-
-
-
 // from nt_cga.c
+#line 558
 void nt_init_cga_mono_graph(void);
 void nt_init_cga_colour_med_graph(void);
 void nt_init_cga_colour_hi_graph(void);

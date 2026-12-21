@@ -51,11 +51,9 @@ Work outstanding on this module,
 5) Error handling in host_printer_open(), UIF needed ?
 
 */
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: Include files */
 
+#line 59
 #ifdef PRINTER
 
 /* SoftPC include files */
@@ -77,9 +75,9 @@ Work outstanding on this module,
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #else  // !NEC_98
 
+#line 83
 boolean flushBuffer IFN1(int, adapter);
 #ifdef MONITOR
 extern BOOLEAN MonitorInitializePrinterInfo(WORD, PWORD, PUCHAR, PUCHAR, PUCHAR, PUCHAR);
@@ -99,8 +97,8 @@ boolean host_print_buffer(int adapter);
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #else  // !NEC_98
+#line 104
 #ifdef MONITOR
 
 sys_addr lpt_status_addr;
@@ -112,17 +110,14 @@ sys_addr lpt_status_addr;
 
 #else /* MONITOR */
 #error Non-MONITOR printer status provider is not supported
-
-
-
 #endif /* MONITOR */
 #endif // !NEC_98
 
+#line 121
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
-
-
 #else  // !NEC_98
+#line 126
 #define KBUFFER_SIZE 1024	// Buffering macros
 #define HIGH_WATER 1020
 #define DIRECT_ACCESS_HIGH_WATER    1020
@@ -249,9 +244,8 @@ SHORT host_lpt_open(int adapter, BOOLEAN direct_access)
     /* use a different device name for DONGLE support */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
 #else  // !NEC_98
+#line 255
     lptName = (CHAR *) config_inquire((UTINY)((direct_access ? C_VDMLPT1_NAME :
 								C_LPT1_NAME)
 					      + adapter), NULL);
@@ -350,8 +344,8 @@ GLOBAL void host_lpt_close_all(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #else  // !NEC_98
+#line 355
     for(i=0, lpt = &host_lpt[0]; i < NUM_PARALLEL_PORTS; i++, lpt++)
     {
 
@@ -440,10 +434,8 @@ VOID host_lpt_close(int adapter)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
 #else  // !NEC_98
+#line 447
 GLOBAL ULONG host_lpt_status(int adapter)
 {
     return(get_lpt_status(adapter));
@@ -485,16 +477,15 @@ GLOBAL UCHAR host_read_printer_status_port(int adapter)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
 #endif
+#line 492
         PrinterStatus = 0;
     }
     return(PrinterStatus);
 }
 #endif // !NEC_98
 
+#line 498
 #ifndef NEC_98
 BOOLEAN host_set_lpt_direct_access(int adapter, BOOLEAN direct_access)
 {
@@ -640,11 +631,8 @@ GLOBAL BOOL host_print_byte(int adapter, byte value)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #else  // !NEC_98
+#line 648
 	if(!host_lpt_open(adapter, FALSE))
 	{
 #ifndef PROD
@@ -669,11 +657,8 @@ GLOBAL BOOL host_print_byte(int adapter, byte value)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #else  // !NEC_98
+#line 677
         if(toBuffer(adapter, (BYTE) value) == FALSE)
         {
             set_lpt_status(adapter, HOST_LPT_BUSY);
@@ -707,22 +692,16 @@ GLOBAL void host_lpt_heart_beat(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #endif // NEC_98
 
     /*::::::::::: Scan through printer adapters updating auto close counters */
 
 
+#line 719
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #else  // !NEC_98
+#line 726
     for(i=0; i < NUM_PARALLEL_PORTS; i++, lpt++)
     {
 
@@ -744,32 +723,17 @@ GLOBAL void host_lpt_heart_beat(void)
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::: Reset the printer port ::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
+#line 766
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #else  // !NEC_98
+#line 773
 GLOBAL void host_reset_print(int adapter)
 {
     if(host_lpt[adapter].active)
@@ -789,18 +753,15 @@ GLOBAL void host_print_auto_feed(int adapter, BOOL value)
 }
 #else //NEC_98
 #error Unsupported NEC PC-98 configuration
-
-
-
 #endif //NEC_98
 
+#line 797
 #ifdef MONITOR
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
 #else  // !NEC_98
+#line 804
 GLOBAL boolean host_print_buffer(int adapter)
 {
     FAST HOST_LPT *lpt = &host_lpt[adapter];
@@ -868,6 +829,7 @@ GLOBAL boolean host_print_buffer(int adapter)
 }
 #endif // MONITOR
 
+#line 871
 GLOBAL void host_lpt_dos_open(int adapter)
 {
 #ifndef NEC_98

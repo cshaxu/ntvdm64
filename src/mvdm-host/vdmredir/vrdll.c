@@ -25,11 +25,9 @@ Revision History:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 33
 #include <nt.h>
 #include <ntrtl.h>
 #include <nturtl.h>
@@ -89,69 +87,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 155
     if (Reason == DLL_PROCESS_ATTACH) {
 
         //

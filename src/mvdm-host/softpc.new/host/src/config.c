@@ -56,9 +56,8 @@
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
 #endif  //HUNTER
+#line 60
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
@@ -75,50 +74,10 @@ IMPORT ULONG xmsMemorySize;
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* HUNTER */
 
 
+#line 120
 PIF_DATA pfdata; /* data structure for holding all the relavent information
                     from the PIF file interrogated */
 /* must be unsigned because they can be over 32768 */
@@ -147,17 +106,13 @@ GLOBAL BOOL UseEmulationROM = FALSE;   // For ARCx86 system
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
 #endif // NEC_98
 
 /*================================================================
 Local defines
 ================================================================*/
 
+#line 159
 #define PROFILE_LPT (0)
 #define PROFILE_COM (1)
 
@@ -203,9 +158,9 @@ VOID process_pif_exe (char *PifName)
 {
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
 #endif
 
+#line 207
     GetPIFData(&pfdata, PifName);
 
     // get app specific LIM memory size
@@ -251,48 +206,9 @@ VOID process_pif_exe (char *PifName)
         IdleDisabledFromPIF = TRUE;
 #ifdef X86GFX
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif  /* X86GFX */
 
+#line 294
 }
 
 /* Turn off the PIF reserved & shortcut keys - on block and quit */
@@ -324,140 +240,9 @@ void EnablePIFKeySetup(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif //NEC_98
 
+#line 459
 GLOBAL VOID config( VOID )
 {
     VDMINFO GetPIF;
@@ -476,60 +261,9 @@ GLOBAL VOID config( VOID )
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
 
+#line 531
 #ifdef ARCX86
     {
         HKEY    hSystemKey;
@@ -560,15 +294,6 @@ GLOBAL VOID config( VOID )
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
 #endif /* HUNTER */
 
          /*
@@ -577,6 +302,7 @@ GLOBAL VOID config( VOID )
           *  the window handle later when user server has
           *  had a chance to think about it.
           */
+#line 578
         Title[0] = '\0';
         if (!VDMForWOW)  {
             if (!DosSessionId && !GetConsoleTitle(Title, MAX_PATH))
@@ -736,24 +462,9 @@ GLOBAL VOID config( VOID )
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 755
         sas_term ();
 
         //
@@ -810,8 +521,8 @@ GLOBAL VOID config( VOID )
 
 #ifdef i386
 #error Unsupported i386 kernel VDM memory-size profile
-
 #else
+#line 813
          vdmMemorySize = GetVDMSize(VDMForWOW);
 
          // Extend the vdm size if the user asks for it through a .PIF.
@@ -828,11 +539,9 @@ GLOBAL VOID config( VOID )
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 834
         sas_init(vdmMemorySize*ONEKB);
 
 
@@ -848,58 +557,10 @@ GLOBAL VOID config( VOID )
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
            //  Now see if we can get the console window handle
+#line 901
         if (!VDMForWOW)  {
             i = 6;
             do {
@@ -918,10 +579,8 @@ GLOBAL VOID config( VOID )
            // set the initial console title
         if (*Title)
             SetConsoleTitle(Title);
-
-
-
 // Create UMB list (both MIPS and x86) -- williamh
+#line 923
         InitUMBList();
 //
         host_runtime_init();            /* initialise the runtime system */
@@ -936,17 +595,8 @@ GLOBAL VOID config( VOID )
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
+#line 948
 }
 
 GLOBAL VOID *
@@ -1069,36 +719,9 @@ config_inquire(UTINY hostID, ConfigValues *values)
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* HUNTER */
 
+#line 1100
                 default:        /* ie everything else */
                         /* fail */
                         break;
@@ -1173,29 +796,8 @@ void host_runtime_init()
 {
 #ifdef MONITOR
 #error Excluded unsupported monitor floating-point status
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 1197
     runtime_status.npx_enabled = TRUE;
 #endif
 }
@@ -1239,90 +841,9 @@ void host_runtime_set IFN2(UTINY, what, SHORT, val)
                         ;
         }
 }
-
-
-
+#line 1243
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* HUNTER */
 
 /*
@@ -1331,136 +852,16 @@ void host_runtime_set IFN2(UTINY, what, SHORT, val)
  * ===========================================================================
  */
 
+#line 1332
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* HUNTER */
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::: Read auto close time ::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
+#line 1462
 #define APPNAME "Dos Emulation"
 
 struct { char *keyword; int def; } ProfileStrings[] =
@@ -1510,9 +911,7 @@ int read_profile_int(int index)
 
     return ((int) atoi(CmdLine));
 }
-
-
-
+#line 1514
 #ifdef LIM
 boolean get_lim_configuration_data(PLIM_CONFIG_DATA buffer)
 {
@@ -1528,29 +927,12 @@ boolean get_lim_configuration_data(PLIM_CONFIG_DATA buffer)
 
 #ifdef MONITOR
 #error Excluded original conditional branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::: Get VDM Memory Size :::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
+#line 1552
 #define REGISTRY_BUFFER_SIZE 512
 
 // Returns the size in K.
@@ -1629,89 +1011,5 @@ GetDefaultVDMSize ( BOOL fwow )
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
 

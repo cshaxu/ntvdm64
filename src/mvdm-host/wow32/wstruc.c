@@ -182,9 +182,7 @@ VOID putpoint16(VPPOINT16 vpPoint, INT c, LPPOINT lpPoint)
         FREEVDMPTR(pPoint16ptr);
     }
 }
-
-
-
+#line 188
 VOID getintarray16(VPINT16 vpInt, INT c, LPINT lpInt)
 {
     INT i;
@@ -252,11 +250,8 @@ VOID putkerningpairs16(VPKERNINGPAIR16 vpKrn, UINT c, LPKERNINGPAIR lpKrn)
     FLUSHVDMPTR(vpKrn, sizeof(KERNINGPAIR16), pKrn16);
     FREEVDMPTR(pKrn16);
 }
-
-
-
-
 // Fill in a 32 bit DRAWITEMSTRUCT from a 16 bit one
+#line 260
 VOID getdrawitem16(VPDRAWITEMSTRUCT16 vpDI16, LPDRAWITEMSTRUCT lpDI)
 {
     register PDRAWITEMSTRUCT16 pDI16;
@@ -309,64 +304,10 @@ VOID putdrawitem16(VPDRAWITEMSTRUCT16 vpDI16, LPDRAWITEMSTRUCT lpDI)
 
 #ifdef NOTUSED
 #error DIVERGENCE MVDM-HOST-DIV-529: NOTUSED platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 
+#line 370
 INT GetBMI16Size(PVPVOID vpbmi16, WORD fuColorUse, LPDWORD lpdwClrUsed)
 {
     int      nHdrSize;
@@ -436,11 +377,10 @@ INT GetBMI16Size(PVPVOID vpbmi16, WORD fuColorUse, LPDWORD lpdwClrUsed)
     // Changed assert to warning at Craig's request - DaveHart
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
 #endif
 
     // this will never be true for a CORE type DIB
+#line 444
     if(*lpdwClrUsed > (DWORD)nEntries) {
         *lpdwClrUsed = nEntries;
     }
@@ -449,9 +389,7 @@ INT GetBMI16Size(PVPVOID vpbmi16, WORD fuColorUse, LPDWORD lpdwClrUsed)
 
     return ( nHdrSize + (nEntries * nEntSize) );
 }
-
-
-
+#line 455
 INT GetBMI32Size(LPBITMAPINFO lpbmi32, WORD fuColorUse)
 {
     int      nHdrSize;
@@ -501,9 +439,7 @@ INT GetBMI32Size(LPBITMAPINFO lpbmi32, WORD fuColorUse)
 
     return ( nHdrSize + (nEntries * nEntSize) );
 }
-
-
-
+#line 507
 LPBITMAPINFO CopyBMI16ToBMI32(PVPVOID vpbmi16, LPBITMAPINFO lpbmi32, WORD fuColorUse)
 {
     INT      nbmiSize = 0;
@@ -541,9 +477,7 @@ LPBITMAPINFO CopyBMI16ToBMI32(PVPVOID vpbmi16, LPBITMAPINFO lpbmi32, WORD fuColo
 
     return (NULL);
 }
-
-
-
+#line 547
 LPBITMAPINFOHEADER CopyBMIH16ToBMIH32(PVPVOID vpbmih16, LPBITMAPINFOHEADER lpbmih32)
 {
     DWORD    dwHeaderSize = 0L;
@@ -565,10 +499,8 @@ LPBITMAPINFOHEADER CopyBMIH16ToBMIH32(PVPVOID vpbmih16, LPBITMAPINFOHEADER lpbmi
 
     return(NULL);
 }
-
-
-
 // Fill in a 32 bit MEASUREITEMSTRUCT from a 16 bit one
+#line 572
 VOID getmeasureitem16(VPMEASUREITEMSTRUCT16 vpMI16, LPMEASUREITEMSTRUCT lpMI, HWND16 hwnd16 )
 {
     register PMEASUREITEMSTRUCT16 pMI16;
@@ -638,10 +570,8 @@ VOID getdeleteitem16(VPDELETEITEMSTRUCT16 vpDI16, LPDELETEITEMSTRUCT lpDI)
     FREEVDMPTR(pDI16);
     return;
 }
-
-
-
 // Fill in a 16 bit DELETEITEMSTRUCT from a 32 bit one
+#line 645
 VOID putdeleteitem16(VPDELETEITEMSTRUCT16 vpDI16, LPDELETEITEMSTRUCT lpDI)
 {
     register PDELETEITEMSTRUCT16 pDI16;
@@ -741,22 +671,9 @@ VOID getmsg16(VPMSG16 vpmsg16, LPMSG lpmsg, LPMSGPARAMEX lpmpex)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 760
     if ( message == WM_TIMER ) {
         HAND16  htask16;
         PTMR    ptmr;
@@ -839,10 +756,7 @@ VOID getmsg16(VPMSG16 vpmsg16, LPMSG lpmsg, LPMSGPARAMEX lpmpex)
 
         SetParamRefCount(lParam, PARAM_32, 0);
     }
-
-
-
-
+#line 844
     lpmsg->hwnd      = HWND32(hwnd16);
     lpmsg->message   = message;
     lpmsg->wParam    = uParam;
@@ -1044,17 +958,9 @@ VOID getlogfont16(VPLOGFONT16 vplf, LPLOGFONT lplf)
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
 #else
 
+#line 1056
 #if (LF_FACESIZE != 32)
 #error Win16/Win32 LF_FACESIZE constants differ
 #endif
@@ -1432,13 +1338,6 @@ VOID puthandletable16(VPWORD vpht, UINT c, LPHANDLETABLE lpht)
 
     FREEVDMPTR(pht16);
 }
-
-
-
-
-
-
-
 /*
  * To solve a ton of devmode compatibility issues we are now going to return
  * Win3.1 devmodes to 16-bit apps instead of NT devmodes.
@@ -1476,6 +1375,7 @@ VOID puthandletable16(VPWORD vpht, UINT c, LPHANDLETABLE lpht)
  *       drivers.
  *
 */
+#line 1477
 LPDEVMODE ThunkDevMode16to32(VPDEVMODE31 vpdm16)
 {
     INT        nSize, nDriverExtra;
@@ -1548,12 +1448,7 @@ LPDEVMODE ThunkDevMode16to32(VPDEVMODE31 vpdm16)
 
     return(lpdm32);
 }
-
-
-
-
-
-
+#line 1555
 BOOL ThunkDevMode32to16(VPDEVMODE31 vpdm16, LPDEVMODE lpdm32, UINT nBytes)
 {
 
@@ -1617,10 +1512,7 @@ BOOL ThunkDevMode32to16(VPDEVMODE31 vpdm16, LPDEVMODE lpdm32, UINT nBytes)
 
     return(TRUE);
 }
-
-
-
-
+#line 1622
 VOID getwindowpos16( VPWINDOWPOS16 vpwp, LPWINDOWPOS lpwp )
 {
     register PWINDOWPOS16   pwp16;

@@ -1429,9 +1429,6 @@ LOCAL VOID Loadi16ToFP IFN2(FPSTACKENTRY *, FPPtr, VOID *, memPtr)
 		}
 	}
 }
-
-
-
 /*(
 Name		: Loadi32ToFP
 Function	: Load a 32-bit value from intel memory and convert it
@@ -1439,6 +1436,7 @@ Function	: Load a 32-bit value from intel memory and convert it
 )*/
 
 
+#line 1464
 LOCAL VOID Loadi32ToFP IFN2(FPSTACKENTRY *, FPPtr, VOID *, memPtr)
 {
 	IS32 asint;
@@ -1456,9 +1454,6 @@ LOCAL VOID Loadi32ToFP IFN2(FPSTACKENTRY *, FPPtr, VOID *, memPtr)
 		}
 	}
 }
-
-
-
 /*(
 Name		: Loadi64ToFP
 Function	: Load a 64-bit value from intel memory and convert it
@@ -1466,6 +1461,7 @@ Function	: Load a 64-bit value from intel memory and convert it
 )*/
 
 
+#line 1491
 LOCAL VOID Loadi64ToFP IFN2(FPSTACKENTRY *, FPPtr, VOID *, memPtr)
 {
 	IS32 asint_hi;
@@ -1499,9 +1495,6 @@ LOCAL VOID Loadi64ToFP IFN2(FPSTACKENTRY *, FPPtr, VOID *, memPtr)
 		}
 	}
 }
-
-
-
 /*(
 Name		: Loadr32ToFP
 Function	: Load a 32-bit real value from intel memory and convert
@@ -1509,6 +1502,7 @@ Function	: Load a 32-bit real value from intel memory and convert
 )*/
 
 
+#line 1534
 LOCAL VOID Loadr32ToFP IFN3(FPSTACKENTRY *, FPPtr, VOID *, memPtr, BOOL, setTOS)
 {
 	IU16 localtag;
@@ -1773,9 +1767,6 @@ IU16 exp_value;
 		}
 	}
 }
-
-
-
 /*(
 Name		: PostCheckOUP
 Function	: This generator is associated with the result of an
@@ -1790,6 +1781,7 @@ Function	: This generator is associated with the result of an
 )*/
 
 
+#line 1826
 LOCAL VOID PostCheckOUP IFN0()
 {
 	unsigned int flags = _statusfp();
@@ -1822,9 +1814,6 @@ LOCAL VOID PostCheckOUP IFN0()
 		}
 	}
 }
-
-
-
 /*(
 Name		: CalcTagword
 Function	: To calculate the tagword associated with a value
@@ -1832,6 +1821,7 @@ Function	: To calculate the tagword associated with a value
 )*/
 
 
+#line 1866
 LOCAL VOID CalcTagword IFN1(FPSTACKENTRY *, FPPtr)
 {
 	IU16 tagword;
@@ -1863,9 +1853,6 @@ LOCAL VOID CalcTagword IFN1(FPSTACKENTRY *, FPPtr)
 		DoNpxException();
 	}
 }
-
-
-
 /*(
 Name		: SignalStackUnderflow
 Function	: To set the required bits in the status word following
@@ -1873,6 +1860,7 @@ Function	: To set the required bits in the status word following
 		  response.
 )*/
 
+#line 1908
 LOCAL VOID SignalStackUnderflow IFN1(FPSTACKENTRY *, StackPtr)
 {
 	NpxStatus |= (SW_IE_MASK | SW_SF_MASK);
@@ -1925,9 +1913,7 @@ LOCAL VOID SignalIndefinite IFN1(FPSTACKENTRY *, StackPtr)
 		WriteIndefinite(StackPtr);
 	}
 }
-
-
-
+#line 1963
 LOCAL VOID SignalInvalid IFN0()
 {
 	NpxStatus |= SW_IE_MASK;
@@ -1938,26 +1924,22 @@ LOCAL VOID SignalInvalid IFN0()
 		DoAPop=FALSE;
 	}
 }
-
-
-
 /*(
 Name		: WriteIndefinite
 Function	: Write the value "indefinite" into the location
 )*/
 
+#line 1981
 LOCAL VOID WriteIndefinite IFN1(FPSTACKENTRY *, StackPtr)
 {
 	StackPtr->tagvalue = (TAG_NEGATIVE_MASK | TAG_NAN_MASK);
 	(((IU32 *)StackPtr)[NPX_HIGH_32_BITS]) = 0xc0000000;
 	(((IU32 *)StackPtr)[NPX_LOW_32_BITS]) = 0;
 }
-
-
-
 /* This generator should always be inlined. */
 
 
+#line 1993
 LOCAL VOID Test2NaN IFN3(IU16, destIndex, FPSTACKENTRY *, src1_addr, FPSTACKENTRY *, src2_addr)
 {
 	/* Are they both NaNs? */
@@ -1987,9 +1969,6 @@ LOCAL VOID Test2NaN IFN3(IU16, destIndex, FPSTACKENTRY *, src1_addr, FPSTACKENTR
 		}
 	}
 }
-
-
-
 /*
 Name		: F2XM1
 Function	: Compute 2**x - 1
@@ -2002,6 +1981,7 @@ Notes		: If ST is outside the required range, the result is
 )*/
 
 
+#line 2037
 GLOBAL VOID F2XM1 IFN0()
 {
 	/* Clear C1 */
@@ -2124,15 +2104,13 @@ GLOBAL VOID FADD IFN3(IU16, destIndex, IU16, src1Index, VOID *, src2)
 		}
 	}
 }
-
-
-
 /*(
 Name		: GenericAdd
 Function	: To return dest <- src1+src2
 )*/
 
 
+#line 2168
 LOCAL VOID GenericAdd IFN3(IU16, destIndex, IU16, src1Index, IU16, src2Index)
 {
 	FPSTACKENTRY *src1_addr;
@@ -2249,13 +2227,11 @@ LOCAL VOID GenericAdd IFN3(IU16, destIndex, IU16, src1Index, IU16, src2Index)
 		}
 	}
 }
-
-
-
 /* AddBCDByte(). This generator should be inlined.
  This generator add in a BCD byte to a grand total.
 */
 
+#line 2291
 LOCAL VOID AddBCDByte IFN2(FPU_I64 *, total, IU8, byte_val)
 {
 	Add64Bit8Bit(total, byte_val);
@@ -2269,9 +2245,6 @@ LOCAL VOID AddBCDByte IFN2(FPU_I64 *, total, IU8, byte_val)
 		Sub64Bit8Bit(total, byte_val);
 	}
 }
-
-
-
 /* FBLD: Load BCD value from intel memory.
  The alorithm used here is identical to that in the generic NPX.
  We take each BCD digit and multiply it up by an appropriate amount
@@ -2293,6 +2266,7 @@ Valid range	: -999999999999999999 to 999999999999999999
 )*/
 
 
+#line 2328
 GLOBAL VOID FBLD IFN1(IU8 *, memPtr)
 {
 
@@ -2539,9 +2513,6 @@ GLOBAL VOID FBSTP IFN1(IU8 *, memPtr)
 	}
 	PopStack();
 }
-
-
-
 /*(
 Name		: FCHS
 Function	: Change the sign of the value at TOS
@@ -2552,6 +2523,7 @@ Valid range	: Any
 )*/
 
 
+#line 2587
 GLOBAL VOID FCHS IFN0()
 {
 	/* Clear C1 */
@@ -2570,9 +2542,6 @@ GLOBAL VOID FCHS IFN0()
 		((FPHOST *)&(TOSPtr->fpvalue))->hiword.sign ^= 1;
 	}
 }
-
-
-
 /*(
 Name		: FCLEX
 Function	: Clear the exception flags, exception status flag
@@ -2584,6 +2553,7 @@ Valid range	: Any
 )*/
 
 
+#line 2619
 GLOBAL VOID FCLEX IFN0()
 {
 	NpxStatus &= FCLEX_MASK;
@@ -2620,9 +2590,7 @@ GLOBAL VOID FCOM IFN1(VOID *, src2)
 		}
 	}
 }
-
-
-
+#line 2658
 LOCAL VOID GenericCompare IFN1(IU16, src2Index)
 {
 	FPSTACKENTRY *src2_addr;
@@ -2809,9 +2777,6 @@ GLOBAL VOID FCOS IFN0()
 		}
 	}
 }
-
-
-
 /*(
 Name		: FDECSTP
 Function	: Subtract one from the TOS
@@ -2822,15 +2787,13 @@ Valid range	: N/A
 )*/
 
 
+#line 2857
 GLOBAL VOID FDECSTP IFN0()
 {
 	/* Clear C1 */
 	FlagC1(0);
 	TOSPtr = StackEntryByIndex(7);
 }
-
-
-
 /*(
 Name		: FDIV
 Function	: Divide the two numbers
@@ -2844,6 +2807,7 @@ Notes		: The REVERSE control variable determines which of the
 )*/
 
 
+#line 2879
 GLOBAL VOID FDIV IFN3(IU16, destIndex, IU16, src1Index, VOID *, src2)
 {
 	IU16 src2Index;
@@ -3078,9 +3042,6 @@ GLOBAL VOID FLD IFN1(VOID *, memPtr)
 		}
 	}
 }
-
-
-
 /*(
 Name		: FINCSTP
 Function	: Add one to the TOS
@@ -3091,15 +3052,13 @@ Valid range	: N/A
 )*/
 
 
+#line 3126
 GLOBAL VOID FINCSTP IFN0()
 {
 	/* Clear C1 */
 	FlagC1(0);
 	TOSPtr = StackEntryByIndex(1);
 }
-
-
-
 /*(
 Name		: FINIT
 Function	: Initialise the floating point unit
@@ -3111,6 +3070,7 @@ Valid range	: N/A
 )*/
 
 
+#line 3146
 GLOBAL VOID FINIT IFN0()
 {
 	IU8 counter;
@@ -3133,9 +3093,6 @@ GLOBAL VOID FINIT IFN0()
 	}
 	TOSPtr = FPUStackBase;
 }
-
-
-
 /*(
 Name		: FIST(P)
 Function	: Store integer from top of stack to memory
@@ -3154,6 +3111,7 @@ Notes		: FIST (integer store) rounds the content of the stack top to an
 */
 
 
+#line 3189
 GLOBAL VOID FIST IFN1(VOID *, memPtr)
 {
 	IS16 exp_value;
@@ -3287,9 +3245,6 @@ GLOBAL VOID FIST IFN1(VOID *, memPtr)
 		}
 	}
 }
-
-
-
 /*(
 Name		: FLDconstant
 Function	: Load constant value to TOS
@@ -3300,6 +3255,7 @@ Valid range	: N/A
 */
 
 
+#line 3333
 GLOBAL VOID FLDCONST IFN1(IU8, const_index)
 {
 
@@ -3314,9 +3270,6 @@ GLOBAL VOID FLDCONST IFN1(IU8, const_index)
 		TOSPtr->tagvalue = ConstTable[const_index].tagvalue;
 	}
 }
-
-
-
 /*(
 Name		: FLDCW
 Function	: Replace the current value of the FPU control word with
@@ -3330,6 +3283,7 @@ Valid range	: N/A
 */
 
 
+#line 3363
 GLOBAL VOID FLDCW IFN1(VOID *, memPtr)
 {
 	IU32 result;
@@ -3584,9 +3538,6 @@ LOCAL VOID OpFpuRestoreFpuState IFN2(VOID *, memPtr, IU32, frstor_offset)
 		}
 	}
 }
-
-
-
 /*(
 Name		: FMUL
 Function	: Multiply two numbers together
@@ -3598,6 +3549,7 @@ Notes		:
 )*/
 
 
+#line 3631
 GLOBAL VOID FMUL IFN3(IU16, destIndex, IU16, src1Index, VOID *, src2)
 {
 	IU16 src2Index;
@@ -3613,9 +3565,7 @@ GLOBAL VOID FMUL IFN3(IU16, destIndex, IU16, src1Index, VOID *, src2)
 		}
 	}
 }
-
-
-
+#line 3649
 LOCAL VOID GenericMultiply IFN3(IU16, destIndex, IU16, src1Index, IU16, src2Index)
 {
 	FPSTACKENTRY *src1_addr;
@@ -3698,13 +3648,11 @@ LOCAL VOID GenericMultiply IFN3(IU16, destIndex, IU16, src1Index, IU16, src2Inde
 		src2_addr->tagvalue = TAG_INFINITY_MASK | (tag_xor & TAG_NEGATIVE_MASK);
 	}
 }
-
-
-
 /* The FNOP operation doesn't do anything, it just does the normal
 checks for exceptions. */
 
 
+#line 3738
 GLOBAL VOID FNOP IFN0()
 {
 }
@@ -3830,9 +3778,6 @@ GLOBAL VOID FPATAN IFN0()
 	/* No matter what has happened... We ALWAYS pop on FPATAN!!! */
 	PopStack();
 }
-
-
-
 /* FPREM: This is the same function as implemented on the 80287. It is
 NOT the same as the IEEE required REM function, this is now supplied as
 FPREM1. FPREM predates the final draft of IEEE 754 and is maintained for
@@ -3840,6 +3785,7 @@ the purpose of backward compatibility.
 */
 
 
+#line 3873
 GLOBAL VOID FPREM IFN0()
 {
 	IS16 exp_diff;
@@ -3982,16 +3928,13 @@ GLOBAL VOID FPREM IFN0()
 		FlagC3(0);
 	}
 }
-
-
-
-
 /* FPREM1: This is the IEEE required REM function, this is now supplied as
 FPREM1. FPREM predates the final draft of IEEE 754 and is maintained for
 the purpose of backward compatibility.
 */
 
 
+#line 4025
 GLOBAL VOID FPREM1 IFN0()
 {
 	IS16 exp_diff;
@@ -4138,9 +4081,6 @@ GLOBAL VOID FPREM1 IFN0()
 		FlagC3(0);
 	}
 }
-
-
-
 /*(
  * Name		: FPTAN
  * Operation	: Compute the value of TAN(ST)
@@ -4158,6 +4098,7 @@ GLOBAL VOID FPREM1 IFN0()
 )*/
 
 
+#line 4191
 GLOBAL VOID FPTAN IFN0()
 {
 	FPSTACKENTRY *st1_addr;
@@ -4234,9 +4175,6 @@ GLOBAL VOID FPTAN IFN0()
 		}
 	}
 }
-
-
-
 /*(
  * Name		: FRNDINT
  * Operation	: ST <- rounded ST
@@ -4250,6 +4188,7 @@ GLOBAL VOID FPTAN IFN0()
 )*/
 
 
+#line 4283
 GLOBAL VOID FRNDINT IFN0()
 {
 	/* Clear C1 */
@@ -4338,10 +4277,6 @@ GLOBAL VOID FRNDINT IFN0()
 		}
 	}
 }
-
-
-
-
 /*(
 Name		: FSTCW
 Function	: Write the FPU control word to memory
@@ -4354,6 +4289,7 @@ Valid range	: N/A
 */
 
 
+#line 4387
 GLOBAL VOID FSTCW IFN1(VOID *, memPtr)
 {
 	if (NpxDisabled)
@@ -4366,9 +4302,6 @@ GLOBAL VOID FSTCW IFN1(VOID *, memPtr)
 		*(IU32 *)memPtr = (IU16)NpxControl;
 	}
 }
-
-
-
 /*(
 Name		: FRSTOR
 Function	: Reload the FPU state from memory.
@@ -4381,6 +4314,7 @@ Valid range	: N/A
 */
 
 
+#line 4414
 GLOBAL VOID FRSTOR IFN1(VOID *, memPtr)
 {
 	IU8 *FPPtr;
@@ -4408,9 +4342,6 @@ GLOBAL VOID FRSTOR IFN1(VOID *, memPtr)
 		DoNpxException();
 	}
 }
-
-
-
 /*(
 Name		: FSAVE
 Function	: Write the FPU state to memory.
@@ -4420,6 +4351,7 @@ Exceptions	: None.
 Valid range	: N/A
 */
 
+#line 4453
 GLOBAL VOID FSAVE IFN1(VOID *, memPtr)
 {
 	IU8 *FPPtr;
@@ -4439,9 +4371,6 @@ GLOBAL VOID FSAVE IFN1(VOID *, memPtr)
 	/* Finally, reset the FPU... */
 	FINIT();
 }
-
-
-
 /*(
 Name		: FSCALE
 Function	: Scale up ST by a factor involving ST(1)
@@ -4452,6 +4381,7 @@ Valid range	: Any
 )*/
 
 
+#line 4485
 GLOBAL VOID FSCALE IFN0()
 {
 	FPSTACKENTRY *st1_addr;
@@ -4561,9 +4491,6 @@ GLOBAL VOID FSCALE IFN0()
 		}
 	}
 }
-
-
-
 /*(
 Name		: FSIN
 Function	: Calculate the sine of ST
@@ -4574,6 +4501,7 @@ Valid range	: |ST| < 2**63.
 )*/
 
 
+#line 4607
 GLOBAL VOID FSIN IFN0()
 {
 	/* Clear C1 */
@@ -4631,9 +4559,6 @@ GLOBAL VOID FSIN IFN0()
 		}
 	}
 }
-
-
-
 /*(
 Name		: FSINCOS
 Function	: Calculate the sine and cosine of ST
@@ -4644,6 +4569,7 @@ Valid range	: |ST| < 2**63.
 )*/
 
 
+#line 4677
 GLOBAL VOID FSINCOS IFN0()
 {
 	FPSTACKENTRY *st1_addr;
@@ -4731,9 +4657,6 @@ GLOBAL VOID FSINCOS IFN0()
 		}
 	}
 }
-
-
-
 /*(
 Name		: FSQRT
 Function	: Calculate the square root of ST
@@ -4744,6 +4667,7 @@ Valid range	: ST >= -0.0
 )*/
 
 
+#line 4777
 GLOBAL VOID FSQRT IFN0()
 {
 
@@ -4854,9 +4778,6 @@ LOCAL VOID CheckOUPForIntel IFN0()
 		DoNpxException();
 	}
 }
-
-
-
 /*(
 Name		: FST{P}
 Function	: Copy ST to the specified location
@@ -4868,6 +4789,7 @@ Valid range	: N/A
 )*/
 
 
+#line 4899
 GLOBAL VOID FST IFN1(VOID *, memPtr)
 {
 	/* Clear C1 */
@@ -5013,9 +4935,6 @@ GLOBAL VOID FST IFN1(VOID *, memPtr)
 		DoNpxException();
 	}
 }
-
-
-
 /*(
 Name		: FSTENV
 Function	: Store the FPU environment
@@ -5026,6 +4945,7 @@ Valid range	: N/A
 */
 
 
+#line 5057
 GLOBAL VOID FSTENV IFN1(VOID *, memPtr)
 {
 	/* First. load the control, status, tagword regs. etc. */
@@ -5229,9 +5149,6 @@ LOCAL VOID GenericSubtract IFN3(IU16, destIndex, IU16, src1Index, IU16, src2Inde
 		}
 	}
 }
-
-
-
 /*(
 Name		: FTST
 Function	: Compare ST against 0.0
@@ -5242,6 +5159,7 @@ Valid range	: Any
 )*/
 
 
+#line 5273
 GLOBAL VOID FTST IFN0()
 {
 	/* Clear C1 */
@@ -5390,9 +5308,6 @@ GLOBAL VOID FXCH IFN1(IU16, destIndex)
 	CopyFP(TOSPtr, dest_addr);
 	CopyFP(dest_addr, &FPTemp);
 }
-
-
-
 /*(
 Name		: FXTRACT
 Function	: Split the value in ST into its exponent and significand
@@ -5408,6 +5323,7 @@ Notes		: If the original operand is zero, result is ST(1) is -infinity
 )*/
 
 
+#line 5439
 GLOBAL VOID FXTRACT IFN1(IU16, destIndex)
 {
 	FPSTACKENTRY *dest_addr;
@@ -5488,9 +5404,6 @@ GLOBAL VOID FXTRACT IFN1(IU16, destIndex)
 		TOSPtr = dest_addr;
 	}
 }
-
-
-
 /*(
 FYL2X (Y log base 2 of X) calculates the function Z=Y*LOG2(X). X is
 taken from ST(0) and Y is taken from ST(1). The operands must be in
@@ -5498,6 +5411,7 @@ the range 0 < X < +inf and -inf < Y < +inf. The instruction pops the
 )*/
 
 
+#line 5529
 GLOBAL VOID FYL2X IFN0()
 {
 	FPSTACKENTRY *st1_addr;
@@ -5631,9 +5545,6 @@ GLOBAL VOID FYL2X IFN0()
 	TOSPtr->tagvalue = TAG_EMPTY_MASK;
 	TOSPtr = st1_addr;
 }
-
-
-
 /*(
 FYL2XP1 (Y log base 2 of (X+1)) calculates the function Z=Y*LOG2(X+1). X is
 taken from ST(0) and Y is taken from ST(1). The operands must be in
@@ -5643,6 +5554,7 @@ digits can be retained for 1+X than can be for X alone.
 )*/
 
 
+#line 5674
 GLOBAL VOID FYL2XP1 IFN0()
 {
 	FPSTACKENTRY *st1_addr;

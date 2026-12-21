@@ -243,10 +243,10 @@ void SetupConsoleMode(void)
 #line 242
 #else //NEC_98
 #error Unsupported NEC PC-98 configuration
-
 #endif //NEC_98
     /*.............................................. Set new console mode */
 
+#line 248
     if(!SetConsoleMode(sc.InputHandle,mode))
 	DisplayErrorTerm(EHS_FUNC_FAILED,GetLastError(), __FILE__,__LINE__);
     /*::::::::::::::::::::::::::::::::::::::::::: Set console output mode */
@@ -258,8 +258,8 @@ void SetupConsoleMode(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #else  // !NEC_98
+#line 261
     if(!stdoutRedirected && !host_stream_io_enabled)
 #endif // !NEC_98
     {
@@ -434,54 +434,8 @@ the control of Trapper.
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* HUNTER */
+#line 483
 #if defined(JAPAN) || defined(KOREA)
 // Create 24dot font
 void GetLogFont( int size, LOGFONT *lplf )

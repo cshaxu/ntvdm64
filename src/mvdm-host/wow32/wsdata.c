@@ -780,11 +780,9 @@ ULONG FASTCALL WWS32getprotobyname(PVDMFRAME pFrame)
              free_w( name32 );
         }
     }
-
-    
-
     // Note: 16-bit callbacks resulting from above function
     //       call may have caused 16-bit memory movement
+#line 779
     FREEVDMPTR(name16);
     FREEARGPTR(parg16);
 

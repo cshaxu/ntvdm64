@@ -10,8 +10,6 @@
  *  History:
  *  Created 07-Mar-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
+#line 16
 ULONG FASTCALL WU32GetTabbedTextExtent(PVDMFRAME pFrame);
 ULONG FASTCALL WU32TabbedTextOut(PVDMFRAME pFrame);

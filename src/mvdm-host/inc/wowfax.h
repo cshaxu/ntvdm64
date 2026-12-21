@@ -38,33 +38,10 @@
 
 #ifdef DEBUG
 #error T476-S1: branch not selected by product build
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // #define(DEBUG)
 
 // WOWFAX component file names. Unicode and ANSII
+#line 68
 #define WOWFAX_DLL_NAME L"WOWFAX.DLL"
 #define WOWFAXUI_DLL_NAME L"WOWFAXUI.DLL"
 #define WOWFAX_DLL_NAME_A "WOWFAX.DLL"
@@ -77,29 +54,6 @@
 
 #if  defined(_WOWFAX16_)
 #error T476-S1: branch not selected by product build
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif       // defined(wowfax16)
 
 //***************************************************************************
@@ -107,6 +61,7 @@
 //      Struct cannot be accessed from 32bit wowfax/wowfaxui dlls
 //***************************************************************************
 
+#line 110
 #define WFINFO16_ENABLED           0x01
 
 /* XLATOFF */

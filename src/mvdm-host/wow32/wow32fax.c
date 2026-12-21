@@ -56,9 +56,7 @@
 // how to call.
 //
 //****************************************************************************
-
-
-
+#line 62
 #include "precomp.h"
 #pragma hdrstop
 #define WOWFAX_INC_COMMON_CODE
@@ -283,12 +281,9 @@ ULONG WOW32FaxHandler(UINT iFun, LPSTR lpIn)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
 #endif
 
+#line 290
     switch (iFun) {
         case WM_DDRV_SUBCLASS:
             //
@@ -1384,9 +1379,8 @@ BOOL InstallWowFaxPrinter(PSZ szSection, PSZ szKey, PSZ szString)
                                             WOW_AddPrinter);
 #ifdef DBG
 #error Unsupported excluded original configuration
-
-
 #endif
+#line 1387
             }
             else {
                 LOGDEBUG(0,("InstallWowFaxPrinter, AddPrinterDriver failed: 0x%X\n", GetLastError()));
@@ -1512,10 +1506,7 @@ BOOL IsFaxPrinterWriteProfileString(PSZ szSection, PSZ szKey, PSZ szString)
 Done:
     return Result;
 }
-
-
-
-
+#line 1516
 BOOL IsFaxPrinterSupportedDevice(PSZ pszDevice)
 {
     UINT  i, iNotFound;

@@ -10,9 +10,7 @@
  *  History:
  *  Created 07-Mar-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
+#line 16
 ULONG FASTCALL WU32CreateCaret(PVDMFRAME pFrame);
 ULONG FASTCALL WU32DestroyCaret(PVDMFRAME pFrame);
 ULONG FASTCALL WU32GetCaretBlinkTime(PVDMFRAME pFrame);

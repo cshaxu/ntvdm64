@@ -401,9 +401,7 @@ char    CmdLine[MAX_PATH];
 
     // minus 2 because the real data in lpszCmd start from lpszCmd[2]
     lpszCmd[1] = (CHAR)(cb + pDst - lpszCmd - 2);
-
-
-
+#line 404
     if (DosEnvCreated) {
         // Consecutive DOS environment pages need not be physically adjacent.
         mvdm_guest_location env;
@@ -444,9 +442,7 @@ char    CmdLine[MAX_PATH];
 #endif // NEC_98
     return;
 }
-
-
-
+#line 442
 VOID GetWowKernelCmdLine(VOID)
 {
 CMDINFO UNALIGNED *pCMDInfo;
@@ -708,62 +704,8 @@ VOID cmdSaveWorld (VOID)
 {
 #ifdef CHECK_IT_LATER
 #error DIVERGENCE MVDM-HOST-DIV-529: CHECK_IT_LATER platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 750
     return;
 }
 
@@ -800,9 +742,6 @@ USHORT cmdMapCodePage (ULONG CodePage)
     else
         return ((USHORT)CodePage);
 }
-
-
-
 /* GetWOWShortCutInfo - returns the startupinf.reserved field of
  *                      vdminfo for the first wow task.
  *
@@ -814,6 +753,7 @@ USHORT cmdMapCodePage (ULONG CodePage)
  *        Failure - returns FALSE, Bufsize has the required buffer size.
  */
 
+#line 800
 BOOL GetWOWShortCutInfo (PULONG Bufsize, PVOID Buf)
 {
     if (*Bufsize >= VDMInfo.ReservedLen) {

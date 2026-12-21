@@ -52,10 +52,7 @@ HANDLE
 OpenPhysicalDrive(
     int DriveNum
     );
-
-
-
-
+#line 59
 #define DEBUG_MOD    0x01
 #define DEBUG_API    0x02
 #define DEBUG_IO     0x04
@@ -64,25 +61,9 @@ OpenPhysicalDrive(
 
 #ifdef DEBUG
 #error
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
 
+#line 86
 #define DebugPrint(LEVEL,STRING) {}
 #define DebugFmt(LEVEL,STRING,PARM) {}
 

@@ -591,9 +591,7 @@ Return Value:
     }
 
 }
-
-
-
+#line 595
 VOID
 Int31Translation(
     VOID

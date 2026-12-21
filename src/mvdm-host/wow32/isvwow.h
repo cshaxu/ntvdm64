@@ -62,15 +62,13 @@ WOW32ResolveHandle(
 #define WOW32_WAVEOUT_HANDLE        0x0004
 #define WOW32_MIDIOUT_HANDLE        0x0005
 #define WOW32_MIDIIN_HANDLE         0x0006
-
-
-
 /*
 ** These MultiMedia messages expect dwParam1 to be a generic pointer and
 ** dwParam2 to be a generic DWORD.  auxOutMessage, waveInMessage,
 ** waveOutMessage, midiInMessage and midiOutMessage all respect this
 ** convention and are thunked accordingly on WOW.
 */
+#line 74
 #define DRV_BUFFER_LOW      (DRV_USER - 0x1000)     // 0x3000
 #define DRV_BUFFER_USER     (DRV_USER - 0x0800)     // 0x3800
 #define DRV_BUFFER_HIGH     (DRV_USER - 0x0001)     // 0x3FFF

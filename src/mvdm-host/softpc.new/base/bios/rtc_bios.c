@@ -4,15 +4,12 @@
  * This file has been deleted, its functionality has been replaced by
  * a pure Intel   implementation in bios4.rom
  */
-
-
-
-
 /*
  *  But not for ntvdm!
  */
 
 
+#line 16
 #include "insignia.h"
 #include "host_def.h"
 #include "xt.h"
@@ -42,29 +39,8 @@ DESCRIPTION	:
 */
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
-
-
-
-
+#line 68
 void rtc_int(void)
 
 {
@@ -135,19 +111,13 @@ void rtc_int(void)
          setCS( CS_saved );
          setIP( IP_saved );
          }
-
-
-
      /*
       *  Eoi rtc interrupt
       */
+#line 144
      outb( ICA1_PORT_0, 0x20 );
      outb( ICA0_PORT_0, 0x20 );
 
      return;
 }
-
-
-
-
 #endif   /* NTVDM */

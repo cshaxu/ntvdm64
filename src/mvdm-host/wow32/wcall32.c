@@ -68,9 +68,7 @@ HANDLE APIENTRY W32LocalReAlloc(
     if (LOWORD (hInstance) == 0) {
         return (LocalReAlloc(hMem, dwBytes, dwFlags));
     }
-
-
-
+#line 74
 #if !defined(i386)
     if (dwBytes != 0)
         dwBytes += 4;
@@ -108,10 +106,7 @@ LPSTR  APIENTRY W32LocalLock(HANDLE hMem, HANDLE hInstance)
     else
         return NULL;
 }
-
-
-
-
+#line 115
 BOOL APIENTRY W32LocalUnlock(HANDLE hMem, HANDLE hInstance)
 {
 
@@ -132,20 +127,16 @@ BOOL APIENTRY W32LocalUnlock(HANDLE hMem, HANDLE hInstance)
 DWORD  APIENTRY W32LocalSize(HANDLE hMem, HANDLE hInstance)
 {
     DWORD   dwSize;
-
-
-
     //
     // If hInstance is not ours, then make Win32 call and return the
     // result to USER.
     //
 
+#line 143
     if (LOWORD (hInstance) == 0) {
         return (LocalSize(hMem));
     }
-
-
-
+#line 149
     dwSize = LocalSize16(hMem);
 
 #if !defined(i386)
@@ -222,9 +213,7 @@ VOID    APIENTRY W32GlobalFree16(WORD selector)
     GlobalUnlockFree16(MAKELONG(0, selector));
     return;
 }
-
-
-
+#line 228
 int     APIENTRY W32EditNextWord (LPSZ lpszEditText, int ichCurrentWord,
                                   int cbEditText, int action, DWORD dwProc16)
 {

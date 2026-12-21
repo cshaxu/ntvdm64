@@ -106,10 +106,9 @@ ULONG FASTCALL WU32NotifyWow(PVDMFRAME pFrame)
                 PBYTE pDWPBits;
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
 #endif
 
+#line 113
                 GETVDMPTR(parg16->pData, sizeof(USERCLIENTGLOBALS), pfinit16);
                 GETVDMPTR(pfinit16->lpwMaxDWPMsg, sizeof(WORD), pwMaxDWPMsg);
                 GETVDMPTR(pfinit16->lpDWPBits, pfinit16->cbDWPBits, pDWPBits);
@@ -170,30 +169,9 @@ ULONG FASTCALL WU32NotifyWow(PVDMFRAME pFrame)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 203
                 gpfn16GetProcModule = pfinit16->pfnGetProcModule;
 
                 //
@@ -280,15 +258,13 @@ ULONG FASTCALL WU32MouseEvent(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 //
 // WU32KeybdEvent:  Thunk for 16-bit register-based API keybd_event,
 //                  with the help of user16 function keybd_event (in
 //                  winmisc2.asm).
 //
 
+#line 298
 ULONG FASTCALL WU32KeybdEvent(PVDMFRAME pFrame)
 {
     ULONG ul;

@@ -90,14 +90,12 @@ PTMR IsDuplicateTimer16(HWND16 hwnd16, HTASK16 htask16, WORD wIDEvent)
 
     return NULL;
 }
-
-
-
 //
 // This is called to free *ALL* timers created with a given hwnd16
 // ie. All timers created by SetTimer(hwnd != NULL, id, duration)
 // This should only be called when the hwnd is being destroyed: DestroyWindow()
 //
+#line 101
 VOID FreeWindowTimers16(HWND hwnd32)
 {
     register PTMR ptmr;
@@ -124,16 +122,12 @@ VOID FreeWindowTimers16(HWND hwnd32)
         }
     }
 }
-
-
-
-
-
 //
 // Search for a timer by its 32-bit information.  Looks in the list of
 // all timers (including those that have already been killed by KillTimer().
 //
 //
+#line 137
 PTMR FindTimer32(HWND16 hwnd16, DWORD dwIDEvent)
 {
     register PTMR ptmr;

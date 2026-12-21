@@ -61,21 +61,8 @@ typedef struct _HDW {
 
 #ifdef DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-596: DEBUG header profile is not selected
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 79
 #define THREADID32(htask16)  ((htask16)                                       \
                                   ? ((PTDB)SEGPTR((htask16),0))->TDB_ThreadID \
                                   : 0)
@@ -292,14 +279,12 @@ typedef struct _MSGPARAMEX {
 
 #define BOGUSGDT 0xfff0
 #define VALIDHMOD(h32) (((h32) && !(WORD)(h32)) ? BOGUSGDT : (WORD)(h32))
-
-
-
 // For DEVMODE struct handling
 // We add a little extra to devmode sizes that we return to 16-bit apps
 // including a signature "DM31" at the end of the driver extra stuff
 // See notes in wstruc.c
 
+#line 296
 typedef struct _WOWDM31 {
     DWORD dwWOWSig;
     WORD  dmSpecVersion;
@@ -318,9 +303,7 @@ typedef WOWDM31 UNALIGNED *PWOWDM31;
 // Constant we add to Win3.1 DevMode->DriverExtra to account for the NT Devmode
 // fields not in the Win3.1 devmode & the WOW thunk info we add to the end
 #define WOW_DEVMODEEXTRA  ((sizeof(DEVMODE)-sizeof(DEVMODE31))+sizeof(WOWDM31))
-
-
-
+#line 317
 extern WORD gUser16hInstance;
 ULONG GetGCL_HMODULE(HWND hwnd);
 

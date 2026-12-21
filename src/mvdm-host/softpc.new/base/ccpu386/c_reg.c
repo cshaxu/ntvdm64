@@ -1402,9 +1402,7 @@ IFN1(
    {
    SET_VM(val);
    }
-
-
-
+#line 1417
 #ifdef	SPC486
 GLOBAL VOID
 c_setAC

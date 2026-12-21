@@ -28,9 +28,7 @@ MODNAME(wowhooks.c);
 //                   in shared memory.
 //
 //*****************************************************************************
-
-
-
+#line 32
 HOOKPERPROCESSDATA vaHookPPData = { NULL, 0};
 
 //
@@ -81,9 +79,6 @@ __declspec(thread) HOOKPARAMS vHookParams = {0, 0, 0};
 
 __declspec(thread) INT viCurrentHookStateDataIndex = 0;
                                  // this is used when 'DefHookProc' is called.
-
-
-
 //*****************************************************************************
 // Sub-Standard Hook Procs -
 //
@@ -94,6 +89,7 @@ __declspec(thread) INT viCurrentHookStateDataIndex = 0;
 //*****************************************************************************
 
 
+#line 95
 LONG APIENTRY WU32SubStdHookProc01(INT nCode, LONG wParam, LONG lParam)
 {
     return WU32StdHookProc(nCode, wParam, lParam, 0x01);
@@ -262,9 +258,6 @@ BOOL W32InitHookState(HANDLE hMod)
 
     return TRUE;
 }
-
-
-
 //*****************************************************************************
 // W32GetNotInUseHookStateData:
 //
@@ -274,6 +267,7 @@ BOOL W32InitHookState(HANDLE hMod)
 //*****************************************************************************
 
 
+#line 275
 BOOL W32GetNotInUseHookStateData(LPHOOKSTATEDATA lpData)
 {
     INT i;
@@ -287,9 +281,6 @@ BOOL W32GetNotInUseHookStateData(LPHOOKSTATEDATA lpData)
     LOGDEBUG(LOG_ALWAYS, ("W32GetNotInUseHookStateData: All thunk hook procs in use.\n"));
     return FALSE;
 }
-
-
-
 //*****************************************************************************
 // W32SetHookStateData:
 //
@@ -297,6 +288,7 @@ BOOL W32GetNotInUseHookStateData(LPHOOKSTATEDATA lpData)
 //
 //*****************************************************************************
 
+#line 298
 BOOL W32SetHookStateData(LPHOOKSTATEDATA lpData)
 {
     vaHookStateData[lpData->iIndex] = *lpData;
@@ -345,9 +337,6 @@ BOOL W32GetThunkHookProc(INT iHook, DWORD Proc16, LPHOOKSTATEDATA lpData)
         return FALSE;
 
 }
-
-
-
 //*****************************************************************************
 // W32IsDuplicateHook:
 //
@@ -359,6 +348,7 @@ BOOL W32GetThunkHookProc(INT iHook, DWORD Proc16, LPHOOKSTATEDATA lpData)
 //
 //*****************************************************************************
 
+#line 360
 INT W32IsDuplicateHook(INT iHook, DWORD Proc16, INT TaskId)
 {
     INT i;
@@ -400,10 +390,6 @@ HHOOK W32FreeHHook(INT iHook, DWORD Proc16)
     LOGDEBUG(LOG_ALWAYS, ("W32FreeHHook: Couldn't locate the specified hook."));
     return (HHOOK)NULL;
 }
-
-
-
-
 //*****************************************************************************
 // W32FreeHHookOfIndex:
 //
@@ -413,6 +399,7 @@ HHOOK W32FreeHHook(INT iHook, DWORD Proc16)
 //*****************************************************************************
 
 
+#line 414
 HHOOK W32FreeHHookOfIndex(INT iFunc)
 {
     register PTD ptd = CURRENTPTD();
@@ -426,10 +413,6 @@ HHOOK W32FreeHHookOfIndex(INT iFunc)
     LOGDEBUG(LOG_ALWAYS, ("W32FreeHHookOfIndex: Couldn't locate the specified hook."));
     return (HHOOK)NULL;
 }
-
-
-
-
 //*****************************************************************************
 // W32GetHookParams:
 //
@@ -438,6 +421,7 @@ HHOOK W32FreeHHookOfIndex(INT iFunc)
 //*****************************************************************************
 
 
+#line 439
 BOOL W32GetHookParams(LPHOOKPARAMS lpHookParams)
 {
     if (lpHookParams) {
@@ -446,9 +430,6 @@ BOOL W32GetHookParams(LPHOOKPARAMS lpHookParams)
 
     return (BOOL)lpHookParams;
 }
-
-
-
 //*****************************************************************************
 // W32StdHookProc: (Standard Hook Proc)
 //
@@ -457,6 +438,7 @@ BOOL W32GetHookParams(LPHOOKPARAMS lpHookParams)
 //
 //*****************************************************************************
 
+#line 458
 LONG APIENTRY WowOriginalStdHookProc(INT nCode, LONG wParam, LONG lParam, INT iFunc)
 {
     //
@@ -554,9 +536,6 @@ LONG APIENTRY WowOriginalStdHookProc(INT nCode, LONG wParam, LONG lParam, INT iF
     return (LONG)FALSE;
 
 }
-
-
-
 //*****************************************************************************
 //
 // ThunkHookProc for Hooks of type WH_CALLWNDPROC -
@@ -566,6 +545,7 @@ LONG APIENTRY WowOriginalStdHookProc(INT nCode, LONG wParam, LONG lParam, INT iF
 //*****************************************************************************
 
 
+#line 567
 LONG ThunkCallWndProcHook(INT nCode, LONG wParam, LPCWPSTRUCT lpCwpStruct,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -636,13 +616,9 @@ LONG ThunkCallWndProcHook(INT nCode, LONG wParam, LPCWPSTRUCT lpCwpStruct,
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
 #endif
 
+#line 637
     if (fMessageNeedsThunking) {
 
         wm32mpex.fThunk = UNTHUNKMSG;
@@ -668,9 +644,6 @@ LONG ThunkCallWndProcHook(INT nCode, LONG wParam, LPCWPSTRUCT lpCwpStruct,
     }
 #line 655
 }
-
-
-
 //*****************************************************************************
 //
 // ThunkHookProc for Hooks of type WH_CBT -
@@ -679,6 +652,7 @@ LONG ThunkCallWndProcHook(INT nCode, LONG wParam, LPCWPSTRUCT lpCwpStruct,
 //
 //*****************************************************************************
 
+#line 667
 LONG ThunkCbtHook(INT nCode, LONG wParam, LONG lParam,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -894,9 +868,6 @@ LONG ThunkCbtHook(INT nCode, LONG wParam, LONG lParam,
     }
 #line 870
 }
-
-
-
 //*****************************************************************************
 //
 // ThunkHookProc for Hooks of type WH_KEYBOARD -
@@ -905,6 +876,7 @@ LONG ThunkCbtHook(INT nCode, LONG wParam, LONG lParam,
 //
 //*****************************************************************************
 
+#line 882
 LONG ThunkKeyBoardHook(INT nCode, LONG wParam, LONG lParam,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -921,9 +893,6 @@ LONG ThunkKeyBoardHook(INT nCode, LONG wParam, LONG lParam,
 
     return (LONG)(BOOL)LOWORD(lReturn);
 }
-
-
-
 //*****************************************************************************
 //
 // ThunkHookProc for Hooks of type WH_GETMESSAGE -
@@ -936,6 +905,7 @@ LONG ThunkKeyBoardHook(INT nCode, LONG wParam, LONG lParam,
 //
 //*****************************************************************************
 
+#line 913
 LONG ThunkMsgFilterHook(INT nCode, LONG wParam, LPMSG lpMsg,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -1189,9 +1159,6 @@ LONG ThunkMsgFilterHook(INT nCode, LONG wParam, LPMSG lpMsg,
     }
 #line 1135
 }
-
-
-
 //*****************************************************************************
 //
 // ThunkHookProc for Hooks of type WH_JOURNALPLAYBACK -
@@ -1201,6 +1168,7 @@ LONG ThunkMsgFilterHook(INT nCode, LONG wParam, LPMSG lpMsg,
 //
 //*****************************************************************************
 
+#line 1148
 LONG ThunkJournalHook(INT nCode, LONG wParam, LPEVENTMSG lpEventMsg,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -1268,10 +1236,9 @@ LONG ThunkJournalHook(INT nCode, LONG wParam, LPEVENTMSG lpEventMsg,
 
 #ifdef  DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
 #endif
 
+#line 1215
         } else {
             WOW32ASSERT(lpHSData->iHook == WH_JOURNALRECORD);
             WOW32ASSERT(aw32Msg[FETCHWORD(pEventMsg16->message)].lpfnM32 == WM32NoThunking);
@@ -1294,9 +1261,6 @@ LONG ThunkJournalHook(INT nCode, LONG wParam, LPEVENTMSG lpEventMsg,
 #line 1233
     return lReturn;
 }
-
-
-
 //*****************************************************************************
 //
 // ThunkHookProc for Hooks of type WH_DEBUG -
@@ -1305,6 +1269,7 @@ LONG ThunkJournalHook(INT nCode, LONG wParam, LPEVENTMSG lpEventMsg,
 //
 //*****************************************************************************
 
+#line 1246
 LONG ThunkDebugHook(INT nCode, LONG wParam, LONG lParam,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -1323,9 +1288,6 @@ LONG ThunkDebugHook(INT nCode, LONG wParam, LONG lParam,
 
     return (LONG)(BOOL)LOWORD(lReturn);
 }
-
-
-
 //*****************************************************************************
 //
 // ThunkHookProc for Hooks of type WH_MOUSE -
@@ -1334,6 +1296,7 @@ LONG ThunkDebugHook(INT nCode, LONG wParam, LONG lParam,
 //
 //*****************************************************************************
 
+#line 1275
 LONG ThunkMouseHook(INT nCode, LONG wParam, LPMOUSEHOOKSTRUCT lpMHStruct,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -1371,9 +1334,6 @@ LONG ThunkMouseHook(INT nCode, LONG wParam, LPMOUSEHOOKSTRUCT lpMHStruct,
 #line 1304
     return (LONG)(BOOL)LOWORD(lReturn);
 }
-
-
-
 //*****************************************************************************
 //
 // ThunkHookProc for Hooks of type WH_SHELL -
@@ -1382,6 +1342,7 @@ LONG ThunkMouseHook(INT nCode, LONG wParam, LPMOUSEHOOKSTRUCT lpMHStruct,
 //
 //*****************************************************************************
 
+#line 1317
 LONG ThunkShellHook(INT nCode, LONG wParam, LONG lParam,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -1411,9 +1372,6 @@ LONG ThunkShellHook(INT nCode, LONG wParam, LONG lParam,
 
     return (LONG)lReturn;
 }
-
-
-
 //*****************************************************************************
 // W32UnhookHooks:
 //
@@ -1422,6 +1380,7 @@ LONG ThunkShellHook(INT nCode, LONG wParam, LONG lParam,
 //
 //*****************************************************************************
 
+#line 1357
 VOID W32UnhookHooks( HAND16 hMod16, BOOL fQueue )
 {
     INT i;
@@ -1551,9 +1510,7 @@ LONG APIENTRY WU32StdDefHookProc(INT nCode, LONG wParam, LONG lParam, INT iFunc)
 //     Return type is VOID.
 //
 //*****************************************************************************
-
-
-
+#line 1489
 LONG ThunkCallWndProcHook16(INT nCode, LONG wParam, VPVOID  vpCwpStruct,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -1671,7 +1628,7 @@ LONG ThunkCbtHook16(INT nCode, LONG wParam, VPVOID lParam,
         case HCBT_MOVESIZE:           // wParam = HWND, lParam = LPRECT
 
             #if 0    // HWND32 is a no-op, wParamNew already initialized.
-                wParamNew = (WPARAM) HWND32(wParam);
+#error Excluded literal #if 0 branch
             #endif
 
             GETVDMPTR(lParam, sizeof(*pRect16), pRect16);
@@ -1686,7 +1643,7 @@ LONG ThunkCbtHook16(INT nCode, LONG wParam, VPVOID lParam,
         case HCBT_CREATEWND:          // wParam = HWND, lParam = LPCBT_CREATEWND
 
             #if 0    // HWND32 is a no-op, wParamNew already initialized.
-                wParamNew = (WPARAM) HWND32(wParam);
+#error Excluded literal #if 0 branch
             #endif
 
             GETVDMPTR(lParam, sizeof(*pCbtCWnd16), pCbtCWnd16);
@@ -1719,7 +1676,7 @@ LONG ThunkCbtHook16(INT nCode, LONG wParam, VPVOID lParam,
         case HCBT_ACTIVATE:           // wParam = HWND, lParam = LPCBTACTIVATESTRUCT
 
             #if 0    // HWND32 is a no-op, wParamNew already initialized.
-                wParamNew = (WPARAM) HWND32(wParam);
+#error Excluded literal #if 0 branch
             #endif
 
             GETVDMPTR(lParam, sizeof(*pCbtAStruct16), pCbtAStruct16);
@@ -1823,9 +1780,6 @@ LONG ThunkCbtHook16(INT nCode, LONG wParam, VPVOID lParam,
 
     return (LONG)(BOOL)LOWORD(lReturn);
 }
-
-
-
 //*****************************************************************************
 //
 // 16->32 ThunkHookProc for Hooks of type WH_KEYBOARD -
@@ -1834,6 +1788,7 @@ LONG ThunkCbtHook16(INT nCode, LONG wParam, VPVOID lParam,
 //
 //*****************************************************************************
 
+#line 1761
 LONG ThunkKeyBoardHook16(INT nCode, LONG wParam, LONG lParam,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -1846,9 +1801,6 @@ LONG ThunkKeyBoardHook16(INT nCode, LONG wParam, LONG lParam,
 
     return (LONG)(BOOL)LOWORD(lReturn);
 }
-
-
-
 //*****************************************************************************
 //
 // 16->32 ThunkHookProc for Hooks of type WH_GETMESSAGE -
@@ -1859,6 +1811,7 @@ LONG ThunkKeyBoardHook16(INT nCode, LONG wParam, LONG lParam,
 //
 //*****************************************************************************
 
+#line 1786
 LONG ThunkMsgFilterHook16(INT nCode, LONG wParam, VPVOID vpMsg,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -1867,9 +1820,7 @@ LONG ThunkMsgFilterHook16(INT nCode, LONG wParam, VPVOID vpMsg,
     MSGPARAMEX mpex = {0}; /* DIVERGENCE(MVDM-HOST-DIV-344): call-owned conversion. */
     __try {
 #line 1792
-
-
-
+#line 1795
     GETMISCPTR(vpMsg, pMsg16);
 
     fThunkDDEmsg = FALSE;
@@ -1930,9 +1881,6 @@ LONG ThunkMsgFilterHook16(INT nCode, LONG wParam, VPVOID vpMsg,
     }
 #line 1848
 }
-
-
-
 //*****************************************************************************
 //
 // 16->32 ThunkHookProc for Hooks of type WH_JOURNALPLAYBACK -
@@ -1942,6 +1890,7 @@ LONG ThunkMsgFilterHook16(INT nCode, LONG wParam, VPVOID vpMsg,
 //
 //*****************************************************************************
 
+#line 1861
 LONG ThunkJournalHook16(INT nCode, LONG wParam, VPVOID vpEventMsg,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -1986,9 +1935,6 @@ LONG ThunkJournalHook16(INT nCode, LONG wParam, VPVOID vpEventMsg,
 
     return lReturn;
 }
-
-
-
 //*****************************************************************************
 //
 // 16->32 ThunkHookProc for Hooks of type WH_DEBUG -
@@ -1997,6 +1943,7 @@ LONG ThunkJournalHook16(INT nCode, LONG wParam, VPVOID vpEventMsg,
 //
 //*****************************************************************************
 
+#line 1916
 LONG ThunkDebugHook16(INT nCode, LONG wParam, LONG lParam,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -2015,9 +1962,6 @@ LONG ThunkDebugHook16(INT nCode, LONG wParam, LONG lParam,
 
     return (LONG)(BOOL)LOWORD(lReturn);
 }
-
-
-
 //*****************************************************************************
 //
 // 16->32 ThunkHookProc for Hooks of type WH_MOUSE -
@@ -2026,6 +1970,7 @@ LONG ThunkDebugHook16(INT nCode, LONG wParam, LONG lParam,
 //
 //*****************************************************************************
 
+#line 1945
 LONG ThunkMouseHook16(INT nCode, LONG wParam, VPVOID vpMHStruct,
                                                      LPHOOKSTATEDATA lpHSData)
 {
@@ -2047,9 +1992,6 @@ LONG ThunkMouseHook16(INT nCode, LONG wParam, VPVOID vpMHStruct,
 
     return (LONG)(BOOL)LOWORD(lReturn);
 }
-
-
-
 //*****************************************************************************
 //
 // 16->32 ThunkHookProc for Hooks of type WH_SHELL -
@@ -2058,6 +2000,7 @@ LONG ThunkMouseHook16(INT nCode, LONG wParam, VPVOID vpMHStruct,
 //
 //*****************************************************************************
 
+#line 1977
 LONG ThunkShellHook16(INT nCode, LONG wParam, LONG lParam,
                                                      LPHOOKSTATEDATA lpHSData)
 {

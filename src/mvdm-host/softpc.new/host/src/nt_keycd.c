@@ -305,15 +305,13 @@ BYTE Scan1ToKeynumExtended[] =
 
 };
 #endif // !NEC_98
-
-
-
 /*
  *  Table for translating BiosBuffer scan codes with special
  *  NULL ascii chars, and their associated control flags
  *  If it is not in this table The Bios scan code should
  *  be the same as the win32 Scan code.
  */
+#line 584
 #define FIRST_NULLCHARSCAN      0x54
 #define LAST_NULLCHARSCAN       0xa6
 
@@ -425,12 +423,6 @@ WORD aNumPadSCode[] = // index by VK_NUMPAD0 as zero offset
     0x48,      // VK_NUMPAD8   68
     0x49       // VK_NUMPAD9   69
 };
-
-
-
-
-
-
  /****************************************************************************
   *									     *
   *  FUNCTIONS	 : BYTE KeyMsgToKeyCode(WORD vKey, DWORD KeyFlags)	     *
@@ -440,6 +432,7 @@ WORD aNumPadSCode[] = // index by VK_NUMPAD0 as zero offset
   *									     *
   ****************************************************************************/
 
+#line 710
 BYTE KeyMsgToKeyCode(PKEY_EVENT_RECORD KeyEvent)
 {
     /*:::::::::::::::::::::::::::::::::::: do we need the enhanced key set ? */
@@ -503,11 +496,6 @@ BYTE KeyMsgToKeyCode(PKEY_EVENT_RECORD KeyEvent)
                    : Scan1ToKeynumExtended[KeyEvent->wVirtualScanCode];
     }
 }
-
-
-
-
-
 /*  BiosKeyToInputRecord
  *
  *  Translates Bios Buffer Keys to win32 console type of key_events.
@@ -525,6 +513,7 @@ BYTE KeyMsgToKeyCode(PKEY_EVENT_RECORD KeyEvent)
  *                       wVirtualScanCode  = 0x38;
  *                       OemChar (not unicode)
  */
+#line 845
 BOOL BiosKeyToInputRecord(PKEY_EVENT_RECORD pKeyEvent)
 {
     USHORT   KeyState;
@@ -552,11 +541,9 @@ BOOL BiosKeyToInputRecord(PKEY_EVENT_RECORD pKeyEvent)
     if (!NT_SUCCESS(Status)) {
         return FALSE;
         }
-
-
-
            // Convert BiosBuffer ScanCode for  NULL asciiChars to
            // windows scan code
+#line 877
     if ( (!AsciiChar) &&
          pKeyEvent->wVirtualScanCode >= FIRST_NULLCHARSCAN &&
          pKeyEvent->wVirtualScanCode <= LAST_NULLCHARSCAN  )
@@ -623,11 +610,9 @@ BOOL BiosKeyToInputRecord(PKEY_EVENT_RECORD pKeyEvent)
                 }
             }
         }
-
-
-
         // get control flags\VirtualKey for normal ascii characters,
 
+#line 948
     else if (AsciiChar &&
               pKeyEvent->wVirtualScanCode != 0x01 &&  // ESC
               pKeyEvent->wVirtualScanCode != 0x0E &&  // Backspace

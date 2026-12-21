@@ -424,9 +424,6 @@ word TimerInt08Seg = TIMER_INT_SEGMENT;
 word TimerInt08Off = TIMER_INT_OFFSET;
 word TimerInt1CSeg;
 word TimerInt1COff;
-
-
-
 #else
 #error "Unsupported SoftPC mirror configuration: alternative to #if defined(NTVDM)"
 #endif /* NTVDM */
@@ -715,14 +712,11 @@ void ReinitIdealTime IFN1(struct host_timeval *, t)
 
 }
 #endif
-
-
-
-
 /* **************************************************************************** */
 /* **************************************************************************** */
 /* **************************************************************************** */
 
+#line 808
 #ifndef NTVDM
 #error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif
@@ -769,9 +763,6 @@ LOCAL void emu_8253 IFN3(io_addr, port, int, signal, half_word, value)
  * A state transition from this state is only possible via
  * the procedure controlReg()
  */
-
-
-
 /* handle write access to the control word register.
  * The documentation does not specify what happens if a mode
  * setting control word is issued while a counter is active.
@@ -780,6 +771,7 @@ LOCAL void emu_8253 IFN3(io_addr, port, int, signal, half_word, value)
  */
 
 /*ADE*/
+#line 878
 #define SELECT_0 0x00
 #define SELECT_1 0x01
 #define SELECT_2 0x02
@@ -1155,9 +1147,6 @@ LOCAL void resumeAwaitGate IFN0()
         pcu->state = awaitingGate;
         awaitingGate(GATE_SIGNAL,pcu->gate);
 }
-
-
-
 /* ========================= OUTPUT SIGNAL UTILITIES ====================== */
 /* ========================= OUTPUT SIGNAL UTILITIES ====================== */
 /* ========================= OUTPUT SIGNAL UTILITIES ====================== */
@@ -1166,6 +1155,7 @@ LOCAL void resumeAwaitGate IFN0()
  * been programmed (see pages 6-266 - 6-268 of Intel manual 231306-001)
  */
 
+#line 1276
 LOCAL void setOutputAfterMode IFN0()
 {
         switch (pcu->m)
@@ -1853,9 +1843,6 @@ void timer_generate_int (void)
         }
 #endif   //NEC_98
 }
-
-
-
 /*  TimerEoiHook
  *
  *  EoiHook for the timer interrupt used to regulate the flow of
@@ -1864,6 +1851,7 @@ void timer_generate_int (void)
  *  callbacks.
  *
  */
+#line 2150
 void TimerEoiHook(int IrqLine, int CallCount)
 {
     if (EoiPending)
@@ -1975,9 +1963,7 @@ LOCAL void issueIREQ0 IFN1(unsigned int, n)
                 ticks_blocked--;
     }
 }
-
-
-
+#line 2352
 #ifdef NTVDM
 unsigned long clocksSinceCounterUpdate(struct host_timeval *pCurrTime,
                                        struct host_timeval *pLastTime,
@@ -2110,15 +2096,9 @@ unsigned long GetTimer0InitialCount(void)
 {
     return timers[0].initialCount;
 }
-
-
-
 #else
 #error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif  /* NTVDM*/
-
-
-
 #line 2615
 #ifndef NTVDM
 #error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"

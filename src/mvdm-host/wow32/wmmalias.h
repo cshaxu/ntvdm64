@@ -11,9 +11,6 @@
  *  Created Sept-1-1992 by Chandan Chauhan (ChandanC)
  *  Modified 12-May-1992 by Mike Tricker (miketri) to add MultiMedia support
 --*/
-
-
-
 /* 16-bit handle format
  *
  * Bits 0 and 1 are always zero (potential compatibility requirement).
@@ -28,6 +25,7 @@
  * a valid handle must be non-zero;  this is also why LIST_SLOTS contains
  * that extra "-1".
  */
+#line 31
 #define RES_BITS                2
 
 #define HASH_BITS       6
@@ -57,11 +55,9 @@ typedef struct _WCDM {	     /* wcd */
     WORD    wStyle;	    // Class Style bits
 } WCD, *PWCD, **PPWCD;
 #pragma pack()
-
-
-
 /* Handle map entry
  */
+#line 65
 #pragma pack(2)
 typedef struct _HMAP {      /* hm */
     struct _HMAP *phmNext;  // pointer to next hmap entry
@@ -83,9 +79,8 @@ typedef struct _HINFO {         /* hi */
     PPHMAP  pphmHash;           // address of hash table
 #ifdef NEWALIAS
 #error Unsupported excluded original configuration
-
-
 #endif
+#line 89
 } HINFO, *PHINFO, **PPHINFO;
 
 

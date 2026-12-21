@@ -20,9 +20,7 @@
  * Structure/Data definitions
  * ============================================================================
  */
-
-
-
+#line 26
 #define EHS_FUNC_FAILED		 1001
 #define EHS_SYSTEM_ERROR	 1002
 #define EHS_UNSUPPORTED_BAUD	 1003
@@ -30,9 +28,7 @@
 
 #define EHS_MSG_LEN		 1024	    /* Max size of error message */
 #define NUM_HOST_ERRORS          1          /* Number of host errors */
-
-
-
+#line 36
 void nls_init(void);
 
 extern char szDoomMsg[];
@@ -42,7 +38,4 @@ extern char szSysErrMsg[];
 #endif
 extern wchar_t wszHideMouseMenuStr[];
 extern wchar_t wszDisplayMouseMenuStr[];
-
-
-
 #endif /* !_HOST_ERROR_H */

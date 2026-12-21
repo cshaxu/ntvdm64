@@ -122,31 +122,9 @@ Return Value:
 #else
 #line 110
 #error DIVERGENCE MVDM-HOST-DIV-619: unsupported kernel V86 monitor
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 137
     setEFLAGS((getEFLAGS() & ~(EFLAGS_RF_MASK | EFLAGS_NT_MASK)));
     DBGTRACE(VDMTR_TYPE_DPMI | DPMI_IN_V86, 0, 0);
 
@@ -186,31 +164,9 @@ Return Value:
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-619: unsupported kernel V86 monitor
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 198
     setEFLAGS((getEFLAGS() & ~(EFLAGS_RF_MASK | EFLAGS_NT_MASK)));
 
     DBGTRACE(VDMTR_TYPE_DPMI | DPMI_IN_PM, 0, 0);
@@ -644,9 +600,7 @@ Return Value:
     setCS(pcs->Cs);
     setIP(pcs->Ip);
 }
-
-
-
+#line 617
 VOID
 DpmiReflectIntrToPM(
     VOID

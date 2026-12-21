@@ -94,51 +94,12 @@ LPFNUNTHUNKMSG16 apfnUnThunkMsg16[] = {
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 
 // WARNING: This function may cause 16-bit memory movement, invalidating
 //          flat pointers.
+#line 120
 HWND FASTCALL ThunkMsg16(LPMSGPARAMEX lpmpex)
 {
     BOOL f;
@@ -404,10 +365,6 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         *plParamNew = (LONG) HWND32(HIWORD(lParam));
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
 #else
 
         //
@@ -416,6 +373,7 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         // carry this word over.
         //
 
+#line 390
         if (wParam <= SB_ENDSCROLL) {
 
             HIW(lpmpex->uParam) = LOWORD(lParam);
@@ -855,9 +813,7 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         }
         }
         break;
-
-
-
+#line 822
     case WM_DDE_ADVISE:
         {
         DDEINFO DdeInfo;
@@ -1065,9 +1021,7 @@ BOOL FASTCALL ThunkWMMsg16(LPMSGPARAMEX lpmpex)
         *plParamNew = (ULONG)h32;
         }
         break;
-
-
-
+#line 1002
     case WM_COPYDATA:
         {
         LPBYTE lpMem16;
@@ -1884,9 +1838,7 @@ VOID UnThunkWMMDICreate16(VPVOID lParam, register LPMDICREATESTRUCT lParamNew)
     }
     RETURN(NOTHING);
 }
-
-
-
+#line 1801
 BOOL FASTCALL ThunkSTMsg16(LPMSGPARAMEX lpmpex)
 {
     WORD wMsg     = lpmpex->Parm16.WndProc.wMsg;

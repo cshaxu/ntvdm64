@@ -67,10 +67,7 @@ DbgSetTemporaryBP(
     }
 
 }
-
-
-
-
+#line 74
 BOOL
 xxxDbgBPInt(
     )
@@ -164,9 +161,7 @@ xxxDbgBPInt(
 
     return bEventHandled;
 }
-
-
-
+#line 170
 BOOL
 xxxDbgTraceInt(
     )

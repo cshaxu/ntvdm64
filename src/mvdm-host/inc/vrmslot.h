@@ -20,13 +20,11 @@ Revision History:
         Created
 
 --*/
-
-
-
 //
 // VDM Mailslot support routines. Prototypes
 //
 
+#line 30
 VOID
 VrDeleteMailslot(
     VOID
@@ -61,9 +59,6 @@ VOID
 VrTerminateMailslots(
     IN WORD DosPdb
     );
-
-
-
 //
 // typedefs
 //
@@ -73,6 +68,7 @@ VrTerminateMailslots(
 // doubles as SEGMENT (as in ADDRESS16)
 //
 
+#line 76
 typedef unsigned short SELECTOR;
 
 //
@@ -87,9 +83,6 @@ typedef struct {
     unsigned short  Offset;
     SELECTOR        Selector;
 } ADDRESS16;
-
-
-
 //
 // structures
 //
@@ -129,6 +122,7 @@ typedef struct {
 // least keeps things even. Maybe it should be 4. Maybe it doesn't matter
 //
 
+#line 132
 typedef struct _VR_MAILSLOT_INFO *PVR_MAILSLOT_INFO;
 typedef struct _VR_MAILSLOT_INFO {
     PVR_MAILSLOT_INFO   Next;       // linked list

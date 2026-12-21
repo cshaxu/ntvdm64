@@ -103,9 +103,6 @@ CHECK_LENGTH_RESULT(dwStatus,                              \
 CHECK_LENGTH_RESULT_RTL(dwStatus,                              \
                         (pUnicodeString)->MaximumLength,       \
                         (pUnicodeString)->Length)
-
-
-
 /* --------------------------------------------------------------------------
 
    STATUS and ERROR code macros
@@ -114,6 +111,7 @@ CHECK_LENGTH_RESULT_RTL(dwStatus,                              \
 
 // returns nt status code assembled from separate parts
 // see ntstatus.h for details
+#line 117
 #define MAKE_STATUS_CODE(Severity,Facility,ErrorCode) \
 (((ULONG)Severity << 30) | ((ULONG)Facility << 16) | ((ULONG)ErrorCode))
 
@@ -201,15 +199,13 @@ DemUnicodeStringToOemString(
    PUNICODE_STRING pUnicodeString,
    BOOLEAN fAllocateResult,
    BOOLEAN fVerifyTranslation);
-
-
-
 //
 // This macro returns a pointer (in the current teb) to a unicode string,
 // we are using this buffer for unicode/ansi/oem translations
 // be careful with inter-function passing of this buffer
 // Many Win32's Ansi apis use this buffer as a translation buffer
 //
+#line 213
 #define GET_STATIC_UNICODE_STRING_PTR() \
 (&NtCurrentTeb()->StaticUnicodeString)
 
@@ -221,9 +217,6 @@ DemUnicodeStringToOemString(
    registers which the calling application receives after dos returns
 
    -------------------------------------------------------------------------- */
-
-
-
 /*
  *  See dossym.inc for more details (if any)
  *  These values represent offsets from user stack top
@@ -234,6 +227,7 @@ DemUnicodeStringToOemString(
  */
 
 
+#line 237
 #pragma pack(1)
 
 // macro: used to declare a named word size register
@@ -656,9 +650,6 @@ typedef enum tagLFNDateTimeFormat {
    dtfWin32 = 0, // win32 file time/date format
    dtfDos   = 1  // dos date time format
 }  enumLFNDateTimeFormat;
-
-
-
 /* --------------------------------------------------------------------------
 
    GetPathName definitions
@@ -669,6 +660,7 @@ typedef enum tagLFNDateTimeFormat {
 // minor code for the fn 7160h
 //
 
+#line 672
 typedef enum tagFullPathNameMinorCode {
    fnGetFullPathName  = 0,
    fnGetShortPathName = 1,
@@ -693,6 +685,3 @@ typedef enum tagSubstMinorCode {
    fnRemoveSubst = 1,
    fnQuerySubst  = 2
 }  enumSubstMinorCode;
-
-
-

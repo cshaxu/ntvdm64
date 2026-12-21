@@ -70,12 +70,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 79
     VrTerminateMailslots(DosPdb);
     VrTerminateNamedPipes(DosPdb);
 }
@@ -107,10 +104,8 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 115
     SET_ERROR(ERROR_NOT_SUPPORTED);
 }

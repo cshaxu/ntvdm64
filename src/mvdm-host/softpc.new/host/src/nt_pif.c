@@ -51,8 +51,6 @@ unsigned short fSBCSMode = 0;
 
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
-
-
 #endif // NEC_98
 
 /*  GetPIFConfigFile
@@ -75,6 +73,7 @@ unsigned short fSBCSMode = 0;
  *
  *  This routine cannot fail, but it may return a bad file name!
  */
+#line 78
 #ifdef DBCS
 VOID GetPIFConfigFiles(BOOL bConfig, char *pchFileName, BOOL bFreMem)
 #else // !DBCS
@@ -152,8 +151,8 @@ BOOL GetPIFData(PIF_DATA * pd, char *PifName)
 
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
-
 #endif // NEC_98
+#line 153
     HFILE		filehandle;
     char                pathBuff[MAX_PATH*2];
     BOOL                bGot386;
@@ -426,23 +425,8 @@ if (!strcmp(exthdr.extsig, STDHDRSIG))
 #endif // JAPAN
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
+#line 439
          }  // while !lastheader
 
    /* pif file handling strategies on NT:
@@ -517,14 +501,12 @@ _lclose(filehandle);
 return TRUE;
 
 }
-
-
-
 /*===============================================================
 Function to set up the default options for memory state.
 The default options are defined in nt_pif.h
 ===============================================================*/
 
+#line 521
 void SetPifDefaults(PIF_DATA *pd)
 {
      pd->memreq = DEFAULTMEMREQ;

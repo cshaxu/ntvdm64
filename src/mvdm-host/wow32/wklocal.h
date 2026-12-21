@@ -10,9 +10,7 @@
  *  History:
  *  Created 07-Mar-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
+#line 16
 ULONG FASTCALL WK32LocalAlloc(PVDMFRAME pFrame);
 ULONG FASTCALL WK32LocalCompact(PVDMFRAME pFrame);
 ULONG FASTCALL WK32LocalFlags(PVDMFRAME pFrame);

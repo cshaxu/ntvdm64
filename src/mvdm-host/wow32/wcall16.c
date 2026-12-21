@@ -90,40 +90,9 @@ HANDLE LocalReAlloc16(HANDLE hMem, INT cb, WORD wFlags)
 
 #ifndef WOWFASTEDIT
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
 
+#line 127
 VPVOID LocalLock16(HANDLE hMem)
 {
     WORD    h16;
@@ -578,28 +547,9 @@ BOOL WOWCallback16Ex(
 {
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // DEBUG
 
+#line 601
     if (cbArgs > sizeof(PARM16)) {
         LOGDEBUG(LOG_ALWAYS, ("WOWCallback16V: cbArgs = %u, must be <= %u",
                               cbArgs, (unsigned) sizeof(PARM16)));
@@ -631,69 +581,8 @@ BOOL wow_original_CallBack16(INT iRetID, PPARM16 pParm16, VPPROC vpfnProc, PVPVO
 {
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 696
     register PTD ptd;
     register PVDMFRAME pFrame;
     register PCBVDMFRAME pCBFrame;
@@ -778,10 +667,9 @@ BOOL wow_original_CallBack16(INT iRetID, PPARM16 pParm16, VPPROC vpfnProc, PVPVO
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
 #endif
 
+#line 782
     if (pParm16)
         RtlCopyMemory(&pCBFrame->Parm16, pParm16, sizeof(PARM16));
 
@@ -808,41 +696,9 @@ BOOL wow_original_CallBack16(INT iRetID, PPARM16 pParm16, VPPROC vpfnProc, PVPVO
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 843
     FREEVDMPTR(pFrame);
     FLUSHVDMPTR(ptd->vpCBStack, sizeof(CBVDMFRAME), pCBFrame);
     FREEVDMPTR(pCBFrame);
@@ -861,10 +717,9 @@ BOOL wow_original_CallBack16(INT iRetID, PPARM16 pParm16, VPPROC vpfnProc, PVPVO
 
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-
-
 #else
     // Time to get the IEU running task-time code again
+#line 865
     SaveIp = getIP();
     host_simulate();
     setIP(SaveIp);

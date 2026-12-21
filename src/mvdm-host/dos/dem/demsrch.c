@@ -24,13 +24,11 @@
 #line 22
 
 extern BOOL IsFirstCall;
-
-
-
 /*
  *  Internal globals, function prototypes
  */
 
+#line 31
 #define FINDFILE_DEVICE (HANDLE)0xffffffff
 
 typedef struct _PSP_FILEFINDLIST {
@@ -304,19 +302,9 @@ DWORD demFileFindFirst (
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 315
     STOREDWORD(pDta->FFindId,0);
     STOREDWORD(pDta->pFFindEntry,0);
 
@@ -413,11 +401,6 @@ BOOL DemOemToUni(PUNICODE_STRING pUnicode, LPSTR lpstr)
 
     return TRUE;
 }
-
-
-
-
-
 /* demFindNext - Path-Style Find Next File
  *
  * Entry -  None
@@ -430,6 +413,7 @@ BOOL DemOemToUni(PUNICODE_STRING pUnicode, LPSTR lpstr)
  *      Client (CF) = 1
  *      Client (AX) = Error Code
  */
+#line 428
 VOID demFindNext (VOID)
 {
     DWORD dwRet;
@@ -474,11 +458,9 @@ DWORD demFileFindNext (
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 477
     SearchAttr = pFFindEntry->usSrchAttr;
 
     IsOnCD = pFFindEntry->SearchOnCD;
@@ -505,9 +487,6 @@ DWORD demFileFindNext (
         }
      return 0;
 }
-
-
-
 /* demFindFirstFCB - FCB based Find First file
  *
  * Entry -  Client (DS:SI) - SRCHBUF where the information will be returned
@@ -532,6 +511,7 @@ DWORD demFileFindNext (
  *          if DL == -1 return everytiing you find
  */
 
+#line 530
 VOID demFindFirstFCB (VOID)
 {
     LPSTR   lpFile;
@@ -549,11 +529,9 @@ VOID demFindFirstFCB (VOID)
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 552
     pFCBSrchBuf = (PSRCHBUF) GetVDMAddr (getDS(),getSI());
     pDirEnt = &pFCBSrchBuf->DirEnt;
 
@@ -593,9 +571,6 @@ VOID demFindFirstFCB (VOID)
     setCF(0);
     return;
 }
-
-
-
 /* demFindNextFCB - FCB based Find Next file
  *
  * Entry -  Client (DS:SI) - SRCHBUF where the information will be returned
@@ -618,6 +593,7 @@ VOID demFindFirstFCB (VOID)
  *          If DL == ATTR_VOLUME_ID Search only Volume_ID
  */
 
+#line 616
 VOID demFindNextFCB (VOID)
 {
     USHORT          SearchAttr;
@@ -653,11 +629,9 @@ VOID demFindNextFCB (VOID)
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 656
     SearchAttr = getAL() ? getDL() : 0;
 
     IsOnCD = pFFindEntry->SearchOnCD;
@@ -688,9 +662,6 @@ VOID demFindNextFCB (VOID)
     setCF(0);
     return;
 }
-
-
-
 /* demTerminatePDB - PDB Terminate Notification
  *
  * Entry -  Client (BX) - Terminating PDB
@@ -699,6 +670,7 @@ VOID demFindNextFCB (VOID)
  *
  */
 
+#line 697
 VOID demTerminatePDB (VOID)
 {
     PPSP_FFINDLIST pPspFFindEntry;
@@ -911,9 +883,7 @@ SearchFile(
                pFFEntry = NULL;
                }
            }
-
-
-
+#line 912
        if (pFFEntry) {
 
            if (pFFEntry->DirectoryHandle) {
@@ -945,9 +915,7 @@ SearchFile(
 
      return pFFEntry;
 }
-
-
-
+#line 946
 NTSTATUS
 FileFindOpen(
     PWCHAR pwcFile,
@@ -984,9 +952,7 @@ FileFindOpen(
              Status = STATUS_BUFFER_TOO_SMALL;
              goto FFOFinallyExit;
              }
-
-
-
+#line 985
          if (pwcFile) {
              bStatus = RtlDosPathNameToNtPathName_U(pwcFile,
                                                     PathName,
@@ -1026,12 +992,10 @@ FileFindOpen(
          else {
              bReturnSingleEntry = pFFindEntry->SupportReset;
              }
-
-
-
          //
          // Prepare Find Buffer for NtQueryDirectory
          //
+#line 1030
          if (BufferSize != pFFindEntry->FindBufferLength) {
              if (pFFindEntry->FindBufferBase) {
                  RtlFreeHeap(RtlProcessHeap(), 0, pFFindEntry->FindBufferBase);
@@ -1172,14 +1136,6 @@ FileFindOpen(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
 #endif
 
 
@@ -1187,6 +1143,7 @@ FileFindOpen(
          // Do an initial query to fill the buffers, and verify everything is ok
          //
 
+#line 1185
          Status = NtQueryDirectoryFile(
                          pFFindEntry->DirectoryHandle,
                          NULL,
@@ -1208,11 +1165,9 @@ FFOFinallyExit:;
          if (!NT_SUCCESS(Status)) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 1211
              FileFindClose(pFFindEntry);
              RtlFreeUnicodeString(PathName);
              PathName->Buffer = NULL;
@@ -1226,12 +1181,10 @@ FFOFinallyExit:;
 
     return Status;
 }
-
-
-
 /*
  *  Closes a FileFindHandle
  */
+#line 1230
 VOID
 FileFindClose(
     PFFINDLIST pFFindEntry
@@ -1271,9 +1224,6 @@ FileFindClose(
         NextFindFileTics.QuadPart = 0;
         }
 }
-
-
-
 /*
  *  FileFindReset
  *
@@ -1283,6 +1233,7 @@ FileFindClose(
  *   reached yet for the current search.
  *
  */
+#line 1275
 NTSTATUS
 FileFindReset(
    PFFINDLIST pFFindEntry
@@ -1393,10 +1344,8 @@ FileFindReset(
 #line 1376
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
+#line 1382
                return Status;
                }
            }
@@ -1425,10 +1374,6 @@ FileFindReset(
     return Status;
 
 }
-
-
-
-
 /*
  * FileFindLast - Attempts to fill the FindFile buffer completely.
  *
@@ -1439,6 +1384,7 @@ FileFindReset(
  *           STATUS_SUCCESS.
  *
  */
+#line 1424
 NTSTATUS
 FileFindLast(
     PFFINDLIST pFFindEntry
@@ -1510,10 +1456,8 @@ FileFindLast(
        if (Status == STATUS_NO_MORE_FILES || Status == STATUS_NO_SUCH_FILE) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
+#line 1499
            return Status;
            }
 
@@ -1544,12 +1488,6 @@ FileFindLast(
 
    return STATUS_SUCCESS;
 }
-
-
-
-
-
-
 /*
  * FileFindNext - retrieves the next file in the current search order,
  *
@@ -1566,6 +1504,7 @@ FileFindLast(
  *    returns STATUS_IN`VALID_HANDLE
  *
  */
+#line 1551
 NTSTATUS
 FileFindNext(
     PFFINDDOSDATA pFFindDD,
@@ -1614,10 +1553,8 @@ FileFindNext(
            if (!NT_SUCCESS(Status)) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
+#line 1603
                return Status;
                }
            }
@@ -1663,13 +1600,11 @@ BOOL IsVolumeNtfs(
 
    return(fNtfsVolume);
 }
-
-
-
 /*
  *  CopyDirInfoToDosData
  *
  */
+#line 1655
 BOOL
 CopyDirInfoToDosData(
     HANDLE DirectoryHandle,
@@ -1784,10 +1719,7 @@ CopyDirInfoToDosData(
 
     return TRUE;
 }
-
-
-
-
+#line 1773
 HANDLE
 FileFindFirstDevice(
     PWCHAR FileName,
@@ -1845,10 +1777,6 @@ Return Value:
 
     return NULL;
 }
-
-
-
-
 /* FillFcbVolume - fill Volume info in the FCB
  *
  * Entry -  pSrchBuf    FCB Search buffer to be filled in
@@ -1862,6 +1790,7 @@ Return Value:
  *      Client (CF) - 1
  *      Client (AX) = Error Code
  */
+#line 1847
 VOID
 FillFcbVolume(
      PSRCHBUF pSrchBuf,
@@ -2064,9 +1993,6 @@ BOOL FillDtaVolume(
 
     return TRUE;
 }
-
-
-
 /*
  *  MatchVolLabel
  *  Does a string compare to see if the vol label matches
@@ -2086,6 +2012,7 @@ BOOL FillDtaVolume(
  *
  *  exit: TRUE for a match
  */
+#line 2071
 BOOL MatchVolLabel(CHAR *pVol, CHAR *pSrch )
 {
     WORD w;
@@ -2173,11 +2100,6 @@ VOID NtVolumeNameToDosVolumeName(CHAR * pDosName, CHAR * pNtName)
     }
     strcpy(pDosName, NtNameBuffer);
 }
-
-
-
-
-
 /* FillFCBSrchBuf - Fill the FCB Search buffer.
  *
  * Entry -  pSrchBuf FCB Search buffer to be filled in
@@ -2188,6 +2110,7 @@ VOID NtVolumeNameToDosVolumeName(CHAR * pDosName, CHAR * pNtName)
  *
  */
 
+#line 2173
 VOID FillFCBSrchBuf(
      PFFINDDOSDATA pFFindDD,
      PSRCHBUF pSrchBuf,
@@ -2200,12 +2123,10 @@ VOID FillFCBSrchBuf(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
     // Copy file name (Max Name = 8 and Max ext = 3)
+#line 2191
     if ((pDot = strchr(pFFindDD->cFileName,'.')) == NULL) {
         strncpy(pSrchBuf->FileName,pFFindDD->cFileName,8);
         _strnset(pSrchBuf->FileExt,'\x020',3);
@@ -2267,9 +2188,6 @@ VOID FillFCBSrchBuf(
 
     return;
 }
-
-
-
 /* FillSrchDta - Fill DTA for FIND_FIRST,FIND_NEXT operations.
  *
  * Entry - pW32FindData Buffer containing file data
@@ -2282,6 +2200,7 @@ VOID FillFCBSrchBuf(
  *    demSrchFile makes sure of that condition.
  *
  */
+#line 2267
 VOID
 FillSrchDta(
      PFFINDDOSDATA pFFindDD,
@@ -2318,20 +2237,14 @@ FillSrchDta(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 2308
     strncpy(pDta->achFileName,pFFindDD->cFileName, 13);
 
     return;
 }
-
-
-
-
-
+#line 2317
 VOID demCloseAllPSPRecords (VOID)
 {
    PLIST_ENTRY Next;
@@ -2388,16 +2301,12 @@ DemHeartBeat(void)
    NextFindFileTics.QuadPart = 0;
    FindFileTics.QuadPart = 0;
 }
-
-
-
-
-
 //
 // CloseOldestFileFindBuffer
 // walks the psp file find list backwards to find the oldest
 // entry with FindBuffers, directory handles and closes it.
 //
+#line 2383
 void
 CloseOldestFileFindBuffer(
    void
@@ -2438,14 +2347,10 @@ CloseOldestFileFindBuffer(
        NextPsp= NextPsp->Blink;
        }
 }
-
-
-
-
-
 /*
  * GetFFindEntryByFindId
  */
+#line 2431
 PFFINDLIST GetFFindEntryByFindId(ULONG NextFFindId)
 {
    PLIST_ENTRY NextPsp;
@@ -2473,9 +2378,6 @@ PFFINDLIST GetFFindEntryByFindId(ULONG NextFFindId)
 
    return NULL;
 }
-
-
-
 /* AddFFindEntry - Adds a new File Find entry to the current
  *                    PSP's PspFileFindList
  *
@@ -2483,6 +2385,7 @@ PFFINDLIST GetFFindEntryByFindId(ULONG NextFFindId)
  *
  * Exit  -  PFFINDLIST  pFFindList;
  */
+#line 2468
 PFFINDLIST
 AddFFindEntry(
         PWCHAR pwcFile,
@@ -2530,11 +2433,6 @@ AddFFindEntry(
 
     return pFFindEntry;
 }
-
-
-
-
-
 /* FreeFFindEntry
  *
  * Entry -  PFFINDLIST pFFindEntry
@@ -2542,6 +2440,7 @@ AddFFindEntry(
  * Exit  -  None
  *
  */
+#line 2527
 VOID FreeFFindEntry(PFFINDLIST pFFindEntry)
 {
     RemoveEntryList(&pFFindEntry->FFindEntry);
@@ -2551,9 +2450,6 @@ VOID FreeFFindEntry(PFFINDLIST pFFindEntry)
     free(pFFindEntry);
     return;
 }
-
-
-
 /* FreeFFindList
  *
  * Entry -  Frees the entire list
@@ -2561,6 +2457,7 @@ VOID FreeFFindEntry(PFFINDLIST pFFindEntry)
  * Exit  -  None
  *
  */
+#line 2546
 VOID FreeFFindList(PLIST_ENTRY pFFindHeadList)
 {
     PLIST_ENTRY  Next;

@@ -23,14 +23,12 @@
  */
 #ifdef DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-596: DEBUG header profile is not selected
-
-
-
 #endif
 
 
 /* Function prototypes
  */
+#line 34
 #ifdef DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-596: DEBUG header profile is not selected
 #endif

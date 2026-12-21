@@ -50,10 +50,9 @@ ULONG DelayIrqLine=0xffffffff;  // all ints are blocked until, spckbd loaded
 
 #ifdef MONITOR
 #error Excluded original conditional branch
-
-
 #endif
 
+#line 57
 HANDLE hWowIdleEvent = INVALID_HANDLE_VALUE;
 
 /*
@@ -105,9 +104,7 @@ BlockWOWIdle(
        }
    else {
        *pNtVDMState &= ~VDM_WOWBLOCKED;
-
-
-
+#line 111
 #ifndef MONITOR
        if (BlockTime.QuadPart &&
            (CurrHeartBeat.QuadPart >= BlockTime.QuadPart + SYSTEM_TICK_INTV/2))
@@ -123,15 +120,13 @@ BlockWOWIdle(
 
    host_ica_unlock();
 }
-
-
-
 /*
  *  (WOWIdle)...check if an app requires hw interrupts servicing but all WOW
  *   threads are blocked. If so then the call will cause wowexec to awaken
  *   to handle them. Called from ica interrupt routines. NB. Default action
  *   of routine is to check state and return as fast as possible.
  */
+#line 135
 void
 WOWIdle(
      BOOL Force
@@ -142,10 +137,6 @@ WOWIdle(
         }
 
 }
-
-
-
-
 /*  RegisterEoiHook
  *
  *  Registers an call back function to be invoked upon eoi of
@@ -156,6 +147,7 @@ WOWIdle(
  *
  *  returns FALSE if the the IrqLine already has an eoi hook registered
  */
+#line 159
 BOOL RegisterEOIHook(int IrqLine, EOIHOOKPROC EoiHookProc)
 {
 
@@ -166,14 +158,12 @@ BOOL RegisterEOIHook(int IrqLine, EOIHOOKPROC EoiHookProc)
 
     return(FALSE);
 }
-
-
-
 /*  RemoveEOIHook
  *
  *  entry: IrqLine     -  IrqNumber to remove
  *         EoiHookProc -  function pointer previously registered
  */
+#line 177
 BOOL RemoveEOIHook(int IrqLine, EOIHOOKPROC EoiHookProc)
 {
     if (EoiHooks[IrqLine] == EoiHookProc) {
@@ -182,9 +172,6 @@ BOOL RemoveEOIHook(int IrqLine, EOIHOOKPROC EoiHookProc)
         }
     return(FALSE);
 }
-
-
-
 /*   host_EOI_hook
  *
  *   base callback function to invoke device specific Eoi Hook routines
@@ -195,6 +182,7 @@ BOOL RemoveEOIHook(int IrqLine, EOIHOOKPROC EoiHookProc)
  *                       interrupt is being canceled.
  *
  */
+#line 198
 VOID host_EOI_hook(int IrqLine, int CallCount)
 {
      if ((ULONG)IrqLine >= sizeof(EoiHooks)/sizeof(EOIHOOKPROC)) {
@@ -233,8 +221,8 @@ BOOL host_DelayHwInterrupt(int IrqLineNum, int CallCount, ULONG Delay)
 
 #ifdef MONITOR
 #error Excluded unsupported delayed-interrupt monitor declarations
-
 #else
+#line 238
    ULONG TicCount;
 #endif
 
@@ -256,29 +244,12 @@ BOOL host_DelayHwInterrupt(int IrqLineNum, int CallCount, ULONG Delay)
 
 #ifdef MONITOR
 #error Excluded unsupported delayed-interrupt monitor dispatch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
 
         //
         // Cancel delay hw interrupt, delete quick event if any
         //
+#line 282
         if (Delay == 0xFFFFFFFF) {
             if (DelayHandle[IrqLineNum]) {
                 delete_q_event(DelayHandle[IrqLineNum]);
@@ -304,10 +275,8 @@ BOOL host_DelayHwInterrupt(int IrqLineNum, int CallCount, ULONG Delay)
         // Keep Wow Tasks active
         //
         WOWIdle(TRUE);
-
-
-
 #endif
+#line 311
         }
 
 
@@ -326,9 +295,7 @@ BOOL host_DelayHwInterrupt(int IrqLineNum, int CallCount, ULONG Delay)
    host_ica_unlock();
    return TRUE;
 }
-
-
-
+#line 332
 #ifndef MONITOR
 /*
  * QuickEvent call back function
@@ -347,12 +314,10 @@ void DelayIrqQuickEvent(long param)
 
 }
 #endif
-
-
-
 // ICA critical section locking code
 // This is needed to control access to the ICA from different threads.
 
+#line 356
 void host_ica_lock(void)
 {
     RtlEnterCriticalSection(&IcaLock);
@@ -375,36 +340,10 @@ void InitializeIcaLock(void)
            }
        }
 }
-
-
-
+#line 381
 #ifdef MONITOR
 #error Excluded original conditional branch
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
-
-
-
 // The following routines are used to support IRET hooks. If an interrupt
 // uses an IRET hook then the ICA will not generate a interrupt of that
 // type until the IRET hook has been called.
@@ -412,18 +351,16 @@ void InitializeIcaLock(void)
 
 // Exported for vdmredir
 
+#line 415
 void SoftPcEoi(int Adapter, int* Line) {
     ica_eoi(Adapter, Line, 0);
 }
-
-
-
-
 //
 //  Restart delayed interrupts
 //  IcaLock should be held upon entry
 //
 
+#line 427
 BOOL ica_restart_interrupts(int adapter)
 {
     int i;
@@ -475,15 +412,8 @@ VOID ica_RestartInterrupts(ULONG IrqLine)
 {
 #ifdef MONITOR
 #error Excluded unsupported monitor interrupt restart
-
-
-
-
-
-
-
-
 #else
+#line 487
     host_ica_lock();
 
     DelayIrqLine &= ~IrqLine;
@@ -498,26 +428,4 @@ VOID ica_RestartInterrupts(ULONG IrqLine)
 
 #ifdef MONITOR
 #error Excluded unsupported monitor IRET table
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* MONITOR */

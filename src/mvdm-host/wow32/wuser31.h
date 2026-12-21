@@ -27,9 +27,7 @@
     (lp)->rcNormalPosition.bottom = (INT) FETCHSHORT(lp16->rcNormalPosition.bottom);\
     FREEVDMPTR(lp16);\
 }
-
-
-
+#line 33
 #define WINDOWPLACEMENT32TO16(vp,lp) {\
     LPWINDOWPLACEMENT16 lp16;\
     GETVDMPTR(vp, sizeof(WINDOWPLACEMENT16), lp16);\
@@ -47,10 +45,7 @@
     FLUSHVDMPTR(vp, sizeof(WINDOWPLACEMENT16), lp16);\
     FREEVDMPTR(lp16);\
 }
-
-
-
-
+#line 54
 ULONG FASTCALL WU32DlgDirSelectComboBoxEx(PVDMFRAME pFrame);
 ULONG FASTCALL WU32DlgDirSelectEx(PVDMFRAME pFrame);
 ULONG FASTCALL WU32EnableScrollBar(PVDMFRAME pFrame);

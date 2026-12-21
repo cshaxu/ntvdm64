@@ -27,16 +27,11 @@ extern HANDLE hmodWOW32;
 HWND  hdlgSDIMCached = NULL ;
 
 __declspec(thread) BOOL fWhoCalled = FALSE;
-
-
-
 // DDE bit used in GetMessage and PeekMessage
 
+#line 33
 #define fAckReq 0x8000
 #define fRelease 0x2000
-
-
-
 /*++
     BOOL CallMsgFilter(<lpMsg>, <nCode>)
     LPMSG <lpMsg>;
@@ -67,6 +62,7 @@ __declspec(thread) BOOL fWhoCalled = FALSE;
     MSGF_ and HC_ values passed by Windows to the message filter function.
 --*/
 
+#line 68
 ULONG FASTCALL WU32CallMsgFilter(PVDMFRAME pFrame)
 {
     INT   f2;
@@ -123,13 +119,6 @@ ULONG FASTCALL WU32CallMsgFilter(PVDMFRAME pFrame)
     }
 #line 115
 }
-
-
-
-
-
-
-
 /*++
     LONG CallWindowProc(<lpPrevWndFunc>, <hwnd>, <wMsg>, <wParam>, <lParam>)
     FARPROC <lpPrevWndFunc>;
@@ -172,6 +161,7 @@ ULONG FASTCALL WU32CallMsgFilter(PVDMFRAME pFrame)
     possible return values depend on the message sent.
 --*/
 
+#line 165
 ULONG FASTCALL WU32CallWindowProc(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -266,12 +256,6 @@ ULONG FASTCALL WU32CallWindowProc(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
-
-
 /*++
     LONG DefDlgProc(<hDlg>, <wMsg>, <wParam>, <lParam>)
     HWND <hDlg>;
@@ -332,6 +316,7 @@ ULONG FASTCALL WU32CallWindowProc(PVDMFRAME pFrame)
         Creates a modal dialog box and passes data to it when it is created.
 --*/
 
+#line 319
 ULONG FASTCALL WU32DefDlgProc(PVDMFRAME pFrame)
 {
     HWND hdlg;
@@ -371,15 +356,6 @@ ULONG FASTCALL WU32DefDlgProc(PVDMFRAME pFrame)
     }
 #line 351
 }
-
-
-
-
-
-
-
-
-
 /*++
     LONG DefFrameProc(<hwnd>, <hwndMDIClient>, <wMsg>, <wParam>, <lParam>)
     HWND <hwnd>;
@@ -445,6 +421,7 @@ ULONG FASTCALL WU32DefDlgProc(PVDMFRAME pFrame)
         should not pass the message to %DefWindowProc%.
 --*/
 
+#line 426
 ULONG FASTCALL WU32DefFrameProc(PVDMFRAME pFrame)
 {
     HWND hwnd, hwnd2;
@@ -516,16 +493,6 @@ ULONG FASTCALL WU32DefFrameProc(PVDMFRAME pFrame)
     }
 #line 490
 }
-
-
-
-
-
-
-
-
-
-
 /*++
     LONG DefMDIChildProc(<hwnd>, <wMsg>, <wParam>, <lParam>)
     HWND <hwnd>;
@@ -593,6 +560,7 @@ ULONG FASTCALL WU32DefFrameProc(PVDMFRAME pFrame)
         Also handles the next window command.
 --*/
 
+#line 568
 ULONG FASTCALL WU32DefMDIChildProc(PVDMFRAME pFrame)
 {
     HWND hwnd;
@@ -633,16 +601,6 @@ ULONG FASTCALL WU32DefMDIChildProc(PVDMFRAME pFrame)
     }
 #line 601
 }
-
-
-
-
-
-
-
-
-
-
 /*++
     LONG DefWindowProc(<hwnd>, <wMsg>, <wParam>, <lParam>)
     HWND <hwnd>;
@@ -672,6 +630,7 @@ ULONG FASTCALL WU32DefMDIChildProc(PVDMFRAME pFrame)
     function.
 --*/
 
+#line 641
 ULONG FASTCALL WU32DefWindowProc(PVDMFRAME pFrame)
 {
     HWND hwnd;
@@ -711,16 +670,6 @@ ULONG FASTCALL WU32DefWindowProc(PVDMFRAME pFrame)
     }
 #line 673
 }
-
-
-
-
-
-
-
-
-
-
 /*++
     LONG DispatchMessage(<lpMsg>)
     LPMSG <lpMsg>;
@@ -743,6 +692,7 @@ ULONG FASTCALL WU32DefWindowProc(PVDMFRAME pFrame)
     value is ignored.
 --*/
 
+#line 706
 ULONG FASTCALL WU32DispatchMessage(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -786,13 +736,6 @@ ULONG FASTCALL WU32DispatchMessage(PVDMFRAME pFrame)
     }
 #line 740
 }
-
-
-
-
-
-
-
 /*++
     BOOL GetMessage(<lpMsg>, <hwnd>, <wMsgFilterMin>, <wMsgFilterMax>)
     LPMSG <lpMsg>;
@@ -859,6 +802,7 @@ ULONG FASTCALL WU32DispatchMessage(PVDMFRAME pFrame)
     function remains valid in any case.
 --*/
 
+#line 814
 ULONG FASTCALL WU32GetMessage(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -891,10 +835,9 @@ get_next_dde_message:
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
 #endif
 
+#line 850
     BOOL savedThunkDDE = fThunkDDEmsg;
     fThunkDDEmsg = TRUE;
 #line 850
@@ -952,13 +895,6 @@ get_next_dde_message:
     FREEVDMPTR(pFrame);
     RETURN(ul);
 }
-
-
-
-
-
-
-
 /*++
     DWORD GetMessagePos(VOID)
 
@@ -979,6 +915,7 @@ get_next_dde_message:
     the last message occurred, use the %GetCursorPos% function.
 --*/
 
+#line 929
 ULONG FASTCALL WU32GetMessagePos(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -989,13 +926,6 @@ ULONG FASTCALL WU32GetMessagePos(PVDMFRAME pFrame)
 
     RETURN(ul);
 }
-
-
-
-
-
-
-
 /*++
     DWORD GetMessageTime(VOID)
 
@@ -1017,6 +947,7 @@ ULONG FASTCALL WU32GetMessagePos(PVDMFRAME pFrame)
     message from the time of the first message.
 --*/
 
+#line 967
 ULONG FASTCALL WU32GetMessageTime(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -1027,13 +958,6 @@ ULONG FASTCALL WU32GetMessageTime(PVDMFRAME pFrame)
 
     RETURN(ul);
 }
-
-
-
-
-
-
-
 /*++
     BOOL InSendMessage(VOID)
 
@@ -1055,6 +979,7 @@ ULONG FASTCALL WU32GetMessageTime(PVDMFRAME pFrame)
     to inform the user of an error is to create a message box.
 --*/
 
+#line 1005
 ULONG FASTCALL WU32InSendMessage(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -1065,13 +990,6 @@ ULONG FASTCALL WU32InSendMessage(PVDMFRAME pFrame)
 
     RETURN(ul);
 }
-
-
-
-
-
-
-
 /*++
     BOOL PeekMessage(<lpMsg>, <hwnd>, <wMsgFilterMin>, <wMsgFilterMax>,
         <wRemoveMsg>)
@@ -1157,6 +1075,7 @@ ULONG FASTCALL WU32InSendMessage(PVDMFRAME pFrame)
     any case.
 --*/
 
+#line 1107
 ULONG FASTCALL WU32PeekMessage(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -1192,12 +1111,11 @@ get_next_dde_message:
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
 #endif
 
     // If PeekMessage returned NULL don't bother to copy anything back
 
+#line 1148
     if (ul) {
         ULONG ulReturn;
 
@@ -1314,13 +1232,6 @@ get_next_dde_message:
     FREEVDMPTR(pFrame);
     RETURN(ul);
 }
-
-
-
-
-
-
-
 /*++
     BOOL PostAppMessage(<hTask>, <wMsg>, <wParam>, <lParam>)
     HANDLE <hTask>;
@@ -1351,6 +1262,7 @@ get_next_dde_message:
     TRUE if the message is posted. Otherwise, it is FALSE.
 --*/
 
+#line 1299
 ULONG FASTCALL WU32PostAppMessage(PVDMFRAME pFrame)
 {
     register PPOSTAPPMESSAGE16 parg16;
@@ -1391,13 +1303,6 @@ ULONG FASTCALL WU32PostAppMessage(PVDMFRAME pFrame)
     }
 #line 1330
 }
-
-
-
-
-
-
-
 /*++
     BOOL PostMessage(<hwnd>, <msg>, <wParam>, <lParam>)
     HWND <hwnd>;
@@ -1453,6 +1358,7 @@ ULONG FASTCALL WU32PostAppMessage(PVDMFRAME pFrame)
     .endcmt
 --*/
 
+#line 1393
 ULONG FASTCALL WU32PostMessage(PVDMFRAME pFrame)
 {
     LONG l;
@@ -1585,13 +1491,6 @@ ULONG FASTCALL WU32PostMessage(PVDMFRAME pFrame)
     }
 #line 1501
 }
-
-
-
-
-
-
-
 /*++
     void PostQuitMessage(<nExitCode>)
     int <nExitCode>;
@@ -1616,6 +1515,7 @@ ULONG FASTCALL WU32PostMessage(PVDMFRAME pFrame)
     This function does not return a value.
 --*/
 
+#line 1533
 ULONG FASTCALL WU32PostQuitMessage(PVDMFRAME pFrame)
 {
     register PPOSTQUITMESSAGE16 parg16;
@@ -1627,13 +1527,6 @@ ULONG FASTCALL WU32PostQuitMessage(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(0);
 }
-
-
-
-
-
-
-
 /*++
     WORD RegisterWindowMessage(<lpString>)
     LPSTR <lpString>;
@@ -1662,6 +1555,7 @@ ULONG FASTCALL WU32PostQuitMessage(PVDMFRAME pFrame)
     to 0xBFFF.
 --*/
 
+#line 1579
 ULONG FASTCALL WU32RegisterWindowMessage(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -1677,13 +1571,6 @@ ULONG FASTCALL WU32RegisterWindowMessage(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
-
-
-
 /*++
     void ReplyMessage(<lReply>)
     LONG <lReply>;
@@ -1719,6 +1606,7 @@ ULONG FASTCALL WU32RegisterWindowMessage(PVDMFRAME pFrame)
     This function does not return a value.
 --*/
 
+#line 1636
 ULONG FASTCALL WU32ReplyMessage(PVDMFRAME pFrame)
 {
     register PREPLYMESSAGE16 parg16;
@@ -1733,13 +1621,6 @@ ULONG FASTCALL WU32ReplyMessage(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(0);
 }
-
-
-
-
-
-
-
 /*++
     DWORD SendDlgItemMessage(<hDlg>, <nIDDlgItem>, <wMsg>, <wParam>, <lParam>)
     HWND <hDlg>;
@@ -1777,6 +1658,7 @@ ULONG FASTCALL WU32ReplyMessage(PVDMFRAME pFrame)
     control and calling the %SendMessage% function.
 --*/
 
+#line 1694
 #define W31EM_GETRECT (WM_USER+2)  // w31 EM_GETRECT != NT EM_GETRECT
 
 ULONG FASTCALL WU32SendDlgItemMessage(PVDMFRAME pFrame)
@@ -1865,13 +1747,6 @@ static DWORD dwCachedItem = 0L ;
     }
 #line 1775
 }
-
-
-
-
-
-
-
 /*++
     DWORD SendMessage(<hwnd>, <msg>, <wParam>, <lParam>)
     HWND <hwnd>;
@@ -1904,6 +1779,7 @@ static DWORD dwCachedItem = 0L ;
     value depends on the message being sent.
 --*/
 
+#line 1815
 ULONG FASTCALL WU32SendMessage(PVDMFRAME pFrame)
 {
     // NOTE: This can be called directly by WU32PostMessage!!!
@@ -2044,13 +1920,6 @@ ULONG FASTCALL WU32SendMessage(PVDMFRAME pFrame)
     }
 #line 1948
 }
-
-
-
-
-
-
-
 /*++
     int TranslateAccelerator(<hwnd>, <hAccTable>, <lpMsg>)
 
@@ -2121,6 +1990,7 @@ ULONG FASTCALL WU32SendMessage(PVDMFRAME pFrame)
     if the window is iconic.
 --*/
 
+#line 2026
 ULONG FASTCALL WU32TranslateAccelerator(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -2136,13 +2006,6 @@ ULONG FASTCALL WU32TranslateAccelerator(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
-
-
-
 /*++
     BOOL TranslateMDISysAccel(<hwndClient>, <lpMsg>)
 
@@ -2165,6 +2028,7 @@ ULONG FASTCALL WU32TranslateAccelerator(PVDMFRAME pFrame)
     command. Otherwise, it is FALSE.
 --*/
 
+#line 2070
 ULONG FASTCALL WU32TranslateMDISysAccel(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -2180,13 +2044,6 @@ ULONG FASTCALL WU32TranslateMDISysAccel(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
-
-
-
 /*++
     BOOL TranslateMessage(<lpMsg>)
 
@@ -2223,6 +2080,7 @@ ULONG FASTCALL WU32TranslateMDISysAccel(PVDMFRAME pFrame)
     %TranslateAccelerator% function returns TRUE.
 --*/
 
+#line 2128
 ULONG FASTCALL WU32TranslateMessage(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -2238,13 +2096,6 @@ ULONG FASTCALL WU32TranslateMessage(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
-
-
-
 /*++
     void WaitMessage(VOID)
 
@@ -2271,6 +2122,7 @@ ULONG FASTCALL WU32TranslateMessage(PVDMFRAME pFrame)
     %PeekMessage%, or %WaitMessage%.
 --*/
 
+#line 2176
 ULONG FASTCALL WU32WaitMessage(PVDMFRAME pFrame)
 {
     UNREFERENCED_PARAMETER(pFrame);

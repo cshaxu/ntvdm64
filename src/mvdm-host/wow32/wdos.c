@@ -625,9 +625,6 @@ BOOL DosWowGetTDBDir(UCHAR Drive, LPSTR pCurrentDirectory)
    }
    return(FALSE);
 }
-
-
-
 /* DosWowGetCurrentDirectory - Emulate DOS Get current Directory call
  *
  *
@@ -643,6 +640,7 @@ BOOL DosWowGetTDBDir(UCHAR Drive, LPSTR pCurrentDirectory)
  *       system status code
  *
  */
+#line 646
 ULONG DosWowGetCurrentDirectory(UCHAR Drive, LPSTR pszDir)
 {
     PCDS pCDS;
@@ -802,9 +800,7 @@ ULONG DosWowSetCurrentDirectory(LPSTR pszDir)
         lpDirName = NormalizeDosPath(pszDir, Drive, &ItsANamedPipe);
 
         GetFullPathNameOem(lpDirName, MAX_PATH, szPath, &pLast);
-
-
-
+#line 808
         fSetDirectory = SetCurrentDir(szPath,Drive);
 
         if (!fSetDirectory) {
@@ -1140,34 +1136,6 @@ ULONG FASTCALL WK32GetCurrentDate(PVDMFRAME pFrame)
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 /* WK32DeviceIOCTL - Emulate misc. DOS IOCTLs
@@ -1180,6 +1148,7 @@ ULONG FASTCALL WK32GetCurrentDate(PVDMFRAME pFrame)
  *
  */
 
+#line 1183
 ULONG FASTCALL WK32DeviceIOCTL(PVDMFRAME pFrame)
 {
     PWOWDEVICEIOCTL16   parg16;

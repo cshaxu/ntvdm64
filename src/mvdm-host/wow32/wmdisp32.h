@@ -51,9 +51,8 @@ typedef struct _M32 {   /* w32 */
     LPFNM32 lpfnM32;    // function address
 #ifdef DEBUG_OR_WOWPROFILE
 #error WOW profiling is not supported
-
-
 #endif
+#line 57
 } M32, *PM32;
 
 extern  __declspec(thread) BOOL fThunkDDEmsg;

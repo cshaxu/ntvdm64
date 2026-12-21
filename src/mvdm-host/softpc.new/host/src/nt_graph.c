@@ -492,10 +492,6 @@ void dummy_paint_screen();
 void init_lut();
 #endif
 void prepare_surface();
-
-
-
-
 /*
  * ================================================================
  * Functions supporting the Host Graphics Interface (HGI)
@@ -522,6 +518,7 @@ void prepare_surface();
 ** written to B800 - not a good idea if page 2 is active (This happens
 ** in Brief). Tim and DAB Jan 93.
 */
+#line 665
 GLOBAL VOID closeGraphicsBuffer IFN0()
 {
         if( sc.ScreenBufHandle != (HANDLE)0 ){

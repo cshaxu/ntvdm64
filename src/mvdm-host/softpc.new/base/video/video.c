@@ -121,9 +121,6 @@ sys_addr	stream_io_bios_busy_sysaddr;
 
 #endif
 #endif // !NEC_98
-
-
-
 /*
  * ============================================================================
  * Global data
@@ -134,6 +131,7 @@ sys_addr	stream_io_bios_busy_sysaddr;
  * This was done to fix "dots on screen" problem with EGA-PICS, which changes screen
  * mode behind the BIOS's back.
  */
+#line 141
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #else  // !NEC_98
@@ -2199,7 +2197,7 @@ GLOBAL void vd_write_char_attrib IFN0()
 #ifdef JAPAN
 		        // Int10Flag set
 #if 0
-                        DbgPrint( "vd_write_char_attrib: Int10Flag Offset=%04X\n", vram_addr );
+#error Excluded literal #if 0 branch
 #endif
                         if ( DBCSState ) {
                             Int10Flag[vram_addr] = INT10_DBCS_TRAILING | INT10_CHANGED;
@@ -2313,7 +2311,7 @@ GLOBAL void vd_write_char IFN0()
 #ifdef JAPAN
 			// Int10Flag set
 #if 0
-                        DbgPrint( "vd_write_char(%d,%d): Int10Flag Offset=%04X\n", vd_cursor_row, vd_cursor_col, vram_addr );
+#error Excluded literal #if 0 branch
 #endif
                         if ( DBCSState ) {
                             Int10Flag[vram_addr] = INT10_DBCS_TRAILING | INT10_CHANGED;
@@ -3835,10 +3833,8 @@ void LoadBitmapFont()
         // 12x24 dot font is console 12x27 font.
         RtlCopyMemory( &(font12x24[i].ajBits[0]), &(psb->ajBits[2]), 48 );
     }
-
-
-
     // make table
+#line 4111
     for ( i = 0, n = 0; i < 256; i++ ) {  // Leading byte
         if ( is_dbcs_first(i) ) {
             font16table[i] = n++;
@@ -3869,9 +3865,7 @@ void GetVerticallineFlag( int *VFlag )
 
     return;
 }
-
-
-
+#line 4144
 void GetBitmap()
 {
     sys_addr ptr;
@@ -4525,10 +4519,9 @@ void MS_HDos_bop IFN0()
                     return;
                 }
 #if 0
-                DbgPrint( "Addr %04x:%04x, CX=%x, ", getES(), getDI(), getCX() );
-                DbgPrint( "%d, %d, CX=%d\n", getDI() < 160 ? 0 : getDI()/160,
-                      getDI() < 160 ? 0 : (getDI() - (getDI()/160)*160)/2, getCX() );
+#error Excluded literal #if 0 branch
 #endif
+#line 4801
                 Int10FlagCnt++;
                 vram_addr = getDI() >> 1;
 #ifdef i386
@@ -4585,6 +4578,7 @@ void MS_HDos_bop IFN0()
             break;
 #endif
 
+#line 4857
 	default:
 		DbgPrint("NTVDM: Not support MS-DOS/V BOP:%d\n", op );
 	        setCF(1);

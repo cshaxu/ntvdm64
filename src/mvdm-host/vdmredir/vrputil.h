@@ -27,9 +27,7 @@ Revision History:
         Created
 
 --*/
-
-
-
+#line 33
 WORD
 VrpMapLastError(
     VOID

@@ -469,9 +469,7 @@ xxxDbgDispatch()
             break;
     }
 }
-
-
-
+#line 475
 VOID WINAPI
 xxxDbgNotifyRemoteThreadAddress(
     LPVOID  lpAddress,
@@ -487,9 +485,7 @@ xxxDbgNotifyDebugged(
 ) {
     fDebugged = fNewDebugged;
 }
-
-
-
+#line 493
 VOID
 RestoreVDMContext(
     VDMCONTEXT *vcContext

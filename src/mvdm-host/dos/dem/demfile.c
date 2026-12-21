@@ -165,9 +165,6 @@ SECURITY_ATTRIBUTES sa;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
     //
@@ -180,6 +177,7 @@ SECURITY_ATTRIBUTES sa;
     // BUBUG: Kanji? (/other DBCS)
     //
 
+#line 183
     if (strchr(lpFileName, '/')) {
         char ch= *lpFileName;
         lpFileName = _strdup(lpFileName);
@@ -554,11 +552,9 @@ DWORD   retval;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 562
     if (retval = demFileDelete(lpFileName)){
         demClientError(INVALID_HANDLE_VALUE, *lpFileName);
         return;
@@ -603,12 +599,10 @@ DWORD   dwAttr;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
 
+#line 612
     if(getAL() == 0){
         if ((dwAttr = GetFileAttributesOem(lpFileName)) == -1)
             goto dcerr;
@@ -680,9 +674,6 @@ LPSTR   lpSrc,lpDst;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
     // DOS rename fails accross drives with 11h error code
@@ -690,6 +681,7 @@ LPSTR   lpSrc,lpDst;
     // SUBST drives come to NTVDM as env variables for current directory
     // and we will treet them just like a network drive and full qualified
     // path will be sent from NTDOS.
+#line 693
     if(toupper(lpSrc[0]) != toupper(lpDst[0])) {
         setCF(1);
         setAX(0x11);
@@ -790,11 +782,9 @@ DWORD   dwLastError;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 798
     dwDesiredAccess = GENERIC_WRITE | GENERIC_READ;
     sa.nLength = sizeof (SECURITY_ATTRIBUTES);
     sa.lpSecurityDescriptor = NULL;
@@ -970,9 +960,6 @@ CHAR    szFileName[MAX_PATH];
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
 
@@ -980,6 +967,7 @@ CHAR    szFileName[MAX_PATH];
     // if path doesn't exists then CreateFile returns INVALID_HANDLE_VALUE
     //
 
+#line 983
     if ((hFile = CreateFileOem((LPSTR) szFileName,
                    GENERIC_WRITE,
                    FILE_SHARE_READ | FILE_SHARE_WRITE,

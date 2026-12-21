@@ -8,11 +8,9 @@
  *  WOW32 API thunk table
  *
 --*/
-
-
-
 /* thunk table
  */
+#line 16
 extern W32 aw32WOW[];
 
 
@@ -50,16 +48,4 @@ extern TABLEOFFSETS tableoffsets;
 
 #ifdef DEBUG_OR_WOWPROFILE
 #error DIVERGENCE MVDM-HOST-DIV-587: WOW profiling declarations are not selected
-
-
-
-
-
-
-
-
-
-
-
-
 #endif

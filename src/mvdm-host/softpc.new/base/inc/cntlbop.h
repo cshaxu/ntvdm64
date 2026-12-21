@@ -71,9 +71,4 @@ extern control_bop_array host_bop_table[];
 
 #if defined(DUMB_TERMINAL) && !defined(NO_SERIAL_UIF)
 #error Unsupported excluded original configuration
-
-
-
-
-
 #endif /* DUMB_TERMINAL && !SERIAL_UIF */

@@ -48,9 +48,6 @@ BOOL FASTCALL WM32BMClick (LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
 // This function thunks the following edit control messages,
 //
 //  EM_GETSEL
@@ -67,6 +64,7 @@ BOOL FASTCALL WM32BMClick (LPWM32MSGPARAMEX lpwm32mpex)
 //  EM_SETPASSWORDCHAR
 //  EM_EMPTYUNDOBUFFER
 
+#line 68
 BOOL FASTCALL WM32EMControl(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -358,10 +356,7 @@ BOOL FASTCALL  WM32CBControl (LPWM32MSGPARAMEX lpwm32mpex)
 BOOL FASTCALL  WM32CBAddString (LPWM32MSGPARAMEX lpwm32mpex)
 {
     PWW pww;
-
-
-
-
+#line 363
     if ( lpwm32mpex->fThunk ) {
         if (!(pww = lpwm32mpex->pww)) {
             if (pww = FindPWW (lpwm32mpex->hwnd))
@@ -477,9 +472,7 @@ BOOL FASTCALL  WM32CBDir (LPWM32MSGPARAMEX lpwm32mpex)
 BOOL FASTCALL WM32CBGetLBText (LPWM32MSGPARAMEX lpwm32mpex)
 {
     PWW   pww;
-
-
-
+#line 477
     if ( lpwm32mpex->fThunk ) {
         INT cb;
 
@@ -663,9 +656,7 @@ BOOL FASTCALL  WM32LBControl (LPWM32MSGPARAMEX lpwm32mpex)
 BOOL FASTCALL WM32LBGetText (LPWM32MSGPARAMEX lpwm32mpex)
 {
     PWW   pww;
-
-
-
+#line 663
     if ( lpwm32mpex->fThunk ) {
         INT cb;
 
@@ -803,13 +794,11 @@ BOOL FASTCALL  WM32LBGetTextLen (LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
 // This function thunks the list box control messages
 //
 //  LB_DIR
 
+#line 807
 BOOL FASTCALL WM32LBDir (LPWM32MSGPARAMEX lpwm32mpex)
 {
     INT cb;

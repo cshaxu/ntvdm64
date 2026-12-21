@@ -32,13 +32,9 @@ PURPOSE			: Supply a BOP FF function for implementation
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
 #endif
 
+#line 42
 #include TypesH
 #include "xt.h"
 #include CpuH
@@ -68,24 +64,13 @@ static control_bop_array base_bop_table[] =
 #endif
 #if defined(DUMB_TERMINAL) && !defined(NO_SERIAL_UIF)
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
 #endif /* DUMB_TERMINAL && !NO_SERIAL_UIF */
+#line 81
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
 #endif
      0,	NULL
 };
-
-
-
 /*
 ==========================================================================
 FUNCTION	:	do_bop
@@ -102,6 +87,7 @@ RETURN PARAMS   :	None
 ==========================================================================
 */
 
+#line 105
 static void do_bop IFN1(control_bop_array *, bop_table)
 {
     unsigned int i;

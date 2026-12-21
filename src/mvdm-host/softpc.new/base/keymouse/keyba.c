@@ -174,9 +174,6 @@ ULONG LastKbdInt=0;
 //                                                                - IanJa.
 
 #endif	/* NTVDM */
-
-
-
 #line 178
 #define NUM_LOCK_ADD_ARRAY 127
 #define L_SHIFT_ADD_ARRAY 128
@@ -228,9 +225,7 @@ GLOBAL VOID ( *host_key_up_fn_ptr )();
 #ifndef NTVDM
 #error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif	/* NTVDM */
-
-
-
+#line 231
 #if defined(KOREA)
 extern BOOL bIgnoreExtraKbdDisable; // To fix HaNa spread sheet IME hot key problem
 #endif
@@ -2028,9 +2023,6 @@ if (scanning_discontinued && !waiting_for_next_code)
 /* interface to interrupts */
 
 #ifdef NTVDM	/* JonLe NTVDM Mod */
-
-
-
 /* KbdIntDelay
  *
  * UNDER ALL CONDITIONS we must provide a SAFE key rate that 16 bit apps
@@ -2039,6 +2031,7 @@ if (scanning_discontinued && !waiting_for_next_code)
  *
  */
 
+#line 2387
 LOCAL VOID KbdIntDelay(VOID)
 {
 
@@ -2091,10 +2084,8 @@ LOCAL VOID KbdIntDelay(VOID)
        HostIdleNoActivity();
        }
 }
-
-
-
 //This function is called by the ICA with the ica lock
+#line 2443
 void KbdEOIHook(int IrqLine, int CallCount)
 {
 
@@ -2127,10 +2118,7 @@ void KbdEOIHook(int IrqLine, int CallCount)
    if (!bBiosOwnsKbdHdw)
         HostReleaseKbd();
 }
-
-
-
-
+#line 2474
 LOCAL VOID do_q_int(char scancode)
 {
    kbd_output_data_read = FALSE;
@@ -2416,10 +2404,7 @@ if (code_to_send_valid)
 	}
 
 } /* end of cmd_to_8042 */
-
-
-
-
+#line 2899
 LOCAL half_word translate_6805_8042 IFN0()
 {
 
@@ -2643,9 +2628,7 @@ GLOBAL VOID kbd_inb IFN2(io_addr,port,half_word *,val)
 	sure_note_trace2(AT_KBD_VERBOSE,"...kbd_inb(%#x) returns %#x", port, *val);
 
 } /* end of kbd_inb */
-
-
-
+#line 3238
 GLOBAL VOID kbd_outb IFN2(io_addr,port,half_word,val)
 {
 	sure_note_trace2(AT_KBD_VERBOSE,"kbd_outb(%#x, %#x)", port, val);

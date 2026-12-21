@@ -188,9 +188,6 @@ BOOL SetParamRefCount(DWORD dwParam, UINT fMode, DWORD dwRefCount)
    }
    return(NULL != fp.lpNode);
 }
-
-
-
 //
 // Typically this is called either from a thunk for an api or from
 // 16->32 thunk for a message
@@ -199,6 +196,7 @@ BOOL SetParamRefCount(DWORD dwParam, UINT fMode, DWORD dwRefCount)
 //
 //
 
+#line 202
 PVOID AddParamMap(DWORD dwPtr32, DWORD dwPtr16)
 {
     LPPARAMNODE lpn;
@@ -245,43 +243,13 @@ PVOID AddParamMap(DWORD dwPtr32, DWORD dwPtr16)
 
 #ifdef MAPPARAM_EXTRA
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 //
 //  This should be called from the places we know pointers could get updated
 //
 //
+#line 273
 PVOID ParamMapUpdateNode(DWORD dwPtr, UINT fMode, VOID* lpNode)
 {
     LPPARAMNODE lpn;
@@ -309,11 +277,9 @@ PVOID ParamMapUpdateNode(DWORD dwPtr, UINT fMode, VOID* lpNode)
     }
 #ifdef MAPPARAM_EXTRA
 #error Unsupported excluded original configuration
-
-
-
 #endif
 
+#line 305
     if (!pv) return NULL;
 #line 305
 
@@ -489,13 +455,8 @@ else { \
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
 #else
+#line 485
 #define LINK_WORKLIST(pc, pNew, pLast)
 #endif
 
@@ -557,8 +518,8 @@ LPVOID CacheBlockAllocate(PBLKCACHE pc, DWORD dwSize)
                 // include into busy blocks
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
 #endif
+#line 548
                 return (LPVOID)(pbh+1);
            }
 
@@ -584,29 +545,8 @@ VOID CacheBlockFree(PBLKCACHE pc, LPVOID lpv)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 596
         PBLKHEADER pbhf = pc->pCacheFree;
         PBLKHEADER pbhLast = NULL;
 #endif
@@ -685,11 +625,5 @@ BOOL IsCacheBlock(PBLKCACHE pc, LPVOID pv)
     LONG lOffset = (LONG)pv - (LONG)pc->pCache;
     return (lOffset >= 0 && lOffset < (LONG)pc->dwCacheSize);
 }
-
-
-
-
-
-
-
+#line 681
 

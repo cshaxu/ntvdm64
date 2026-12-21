@@ -99,12 +99,10 @@ WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING
 /* LIM size validation depends on Expanded MAX size */
 #define C_LIM_SIZE		9
 #define C_MEM_LIMIT		10
-
-
-
 /* Spares for hosts to provide their own system only fields which need
 ** early validation.
 */
+#line 109
 #define C_HOST_SYSTEM_0		11
 #define	C_HOST_SYSTEM_1		12
 #define	C_HOST_SYSTEM_2		13
@@ -283,12 +281,10 @@ WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING
  * fit into an IU8, so 255 is an upper limit
  */
 #define LAST_BASE_CONFIG_DEFINE	240
-
-
-
 /* Names of runtime vars that host_runtime_set/_inquire() will use.
  * These do not appear in the message catalogue anywhere.
  */
+#line 293
 typedef enum
 {
          C_NPX_ENABLED=0,	C_HD1_CYLS,	C_HD2_CYLS,

@@ -54,9 +54,7 @@ RGBQUAD rgb4[] = {
       0xf0, 0xfb, 0xff, 0,    // 246
       0xa4, 0xa0, 0xa0, 0     // 247
 };
-
-
-
+#line 60
 PDIBINFO pDibInfoHead = NULL;
 PDIBSECTIONINFO pDibSectionInfoHead = NULL;
 

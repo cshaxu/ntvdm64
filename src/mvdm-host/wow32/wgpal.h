@@ -10,7 +10,5 @@
  *  History:
  *  Created 07-Mar-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
+#line 16
 ULONG FASTCALL WG32GetSystemPaletteEntries(PVDMFRAME pFrame);

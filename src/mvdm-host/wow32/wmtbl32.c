@@ -1323,5 +1323,4 @@ M32 aw32Msg[] = {
 
 #ifdef DEBUG_OR_WOWPROFILE
 #error Unsupported excluded original configuration
-
 #endif

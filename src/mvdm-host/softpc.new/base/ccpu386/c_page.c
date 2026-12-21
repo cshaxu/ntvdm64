@@ -670,9 +670,7 @@ IFN3(
       spr_write_word(lin_addr, data);
       }
    }
-
-
-
+#line 677
 #ifdef PIG
 #error "Unsupported SoftPC mirror configuration: PIG"
 #endif	/* PIG */

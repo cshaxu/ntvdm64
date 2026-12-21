@@ -66,9 +66,8 @@ Revision History:
 
 #ifdef UNALIGNED_VDM_POINTERS
 #error Excluded unsupported UNALIGNED_VDM_POINTERS configuration
-
-
 #else
+#line 72
 typedef LPBYTE ULPBYTE;
 typedef LPWORD ULPWORD;
 typedef LPDWORD ULPDWORD;
@@ -307,9 +306,6 @@ typedef LPDWORD ULPDWORD;
 // an inappropriate error, although the right value
 //
 #define SET_OK(value)                   {setAX(value); setCF(0);}
-
-
-
 //
 // Miscellaneous macros for working out sizes of things
 //
@@ -319,6 +315,7 @@ typedef LPDWORD ULPDWORD;
 // array
 //
 
+#line 322
 #define ARRAY_ELEMENTS(a)   (sizeof(a)/sizeof((a)[0]))
 
 //
@@ -407,15 +404,8 @@ typedef struct _VR_ASYNC_DISPOSITION {
 
 #ifdef i386
 #error Excluded unsupported i386 configuration
-
-
-
-
-
-
-
-
 #else
+#line 419
 LPVOID _inlinePointerFromWords(WORD seg, WORD off);
 #endif
 
@@ -429,15 +419,8 @@ LPVOID _inlinePointerFromWords(WORD seg, WORD off);
 
 #ifdef i386
 #error Excluded unsupported i386 configuration
-
-
-
-
-
-
-
-
 #else
+#line 441
 extern LPVOID _inlineConvertAddress(WORD Seg, WORD Off, WORD Size, BOOLEAN Pm);
 #endif
 

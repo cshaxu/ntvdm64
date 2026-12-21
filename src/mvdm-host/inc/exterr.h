@@ -104,13 +104,11 @@ Revision History:
 #define error_invalid_parameter     87
 #define error_NET_write_fault       88
 #define error_sys_comp_not_loaded   90    // DOS 4.00               ;AN000;
-
-
-
 //  BREAK <Interrupt 24 error codes>
 
 /** Int24 Error Codes **/
 
+#line 114
 #define error_I24_write_protect     0
 #define error_I24_bad_unit          1
 #define error_I24_not_ready         2

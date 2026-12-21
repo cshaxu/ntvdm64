@@ -75,8 +75,6 @@ extern void  host_nls_get_msg 		IPT3(int,msg_num,
 #define host_nls_get_msg_no_check host_nls_get_msg
 #else
 #error Unsupported excluded original configuration
-
-
 #endif
 
 /* In order to stabilise the numbers used in the NLS catalogues,
@@ -85,6 +83,7 @@ extern void  host_nls_get_msg 		IPT3(int,msg_num,
  * and the official ID number. host_nls_scan_default is a utility
  * function to replace the direct array lookups.
  */ 
+#line 88
 typedef struct {
 	char	*name;		/* default string */
 	IU8	hostID;		/* config ID number, e.g. C_SWITCHNPX */

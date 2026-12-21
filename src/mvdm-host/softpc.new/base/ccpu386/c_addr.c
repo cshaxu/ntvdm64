@@ -623,9 +623,7 @@ IFN4(
 	    }
 	 }
       }
-
-
-
+#line 629
 #ifndef	TAKE_REAL_MODE_LIMIT_FAULT
 
       /* The Soft486 EDL CPU does not take Real Mode limit failures.

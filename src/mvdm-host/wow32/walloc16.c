@@ -69,9 +69,6 @@ MODNAME(walloc16.c);
 BYTE    vahdr[HEAP16_BLOCKCOUNT];
 LPBYTE  vpHeap16 = (LPBYTE)NULL;
 UINT    viFreeIndex = 0;            // First look for Free block here.
-
-
-
 //*****************************************************************************
 //
 // malloc16 -
@@ -83,6 +80,7 @@ UINT    viFreeIndex = 0;            // First look for Free block here.
 //
 //*****************************************************************************
 
+#line 86
 VPVOID FASTCALL malloc16(UINT cb)
 {
     INT i, j;
@@ -183,9 +181,6 @@ VPVOID FASTCALL malloc16(UINT cb)
         return (VPVOID)NULL;
     }
 }
-
-
-
 //*****************************************************************************
 //
 // free16 -
@@ -197,6 +192,7 @@ VPVOID FASTCALL malloc16(UINT cb)
 //
 //*****************************************************************************
 
+#line 200
 BOOL FASTCALL free16(VPVOID vp)
 {
     INT iStartIndex;
@@ -316,11 +312,6 @@ VPVOID FASTCALL stackalloc16(UINT cb)
 
     return (VPVOID)ptd->vpCBStack;
 }
-
-
-
-
-
 //*****************************************************************************
 //
 // StackFree16 -
@@ -333,6 +324,7 @@ VPVOID FASTCALL stackalloc16(UINT cb)
 //  - See stackalloc16() NOTES above
 //
 //*****************************************************************************
+#line 336
 #ifdef DEBUG
 VOID FASTCALL StackFree16(VPVOID vp, UINT cb)
 #else

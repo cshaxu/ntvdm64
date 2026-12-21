@@ -44,9 +44,6 @@ char szSysErrMsg[MAX_PATH]="";
 /* Use Unicode to work properly with NT's MUI technology */
 wchar_t wszHideMouseMenuStr[64];
 wchar_t wszDisplayMouseMenuStr[64];
-
-
-
 /****************************************************************************
 	Function:		host_nls_get_message()
 	Purpose: 		Returns the required string from the
@@ -58,6 +55,7 @@ wchar_t wszDisplayMouseMenuStr[64];
 					1001-2000:  host error message
 ******************************************************************************/
 
+#line 61
 VOID
 host_nls_get_msg(
      int message_number,
@@ -100,12 +98,8 @@ void nls_init(void)
 		       )
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
 #endif
+#line 109
 	 ||
 	!LoadStringW(GetModuleHandle(NULL),
 		     SM_HIDE_MOUSE,

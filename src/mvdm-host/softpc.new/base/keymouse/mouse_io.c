@@ -58,11 +58,6 @@
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
 #endif
 
 
@@ -70,6 +65,7 @@
  *    O/S include files.
  */
 
+#line 73
 #include <stdio.h>
 #include TypesH
 #include StringH
@@ -111,59 +107,9 @@
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif  /* MONITOR */
 
+#line 165
 extern void host_simulate();
 
 void GLOBAL mouse_ega_mode(int curr_video_mode);
@@ -181,12 +127,11 @@ LOCAL word              saved_int71_offset;
 
 #endif /* NTVDM */
 
+#line 182
 #include "host_gfx.h"
 
 #ifdef MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
-
 #endif          /* MOUSE_16_BIT */
 
 /*
@@ -194,6 +139,7 @@ LOCAL word              saved_int71_offset;
  * how bad it is to run out of register windows on the SPARC.
  */
 
+#line 195
 #ifdef CPU_40_STYLE
 
 /* IO virtualisation is essential - no optimisation allowed. */
@@ -201,15 +147,13 @@ LOCAL word              saved_int71_offset;
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-513: non-CPU40 branch is not selected; see mirror register.
-
-
-
 #endif /* CPU_40_STYLE */
 
 /*
    Offsets to data buffers held in MOUSE.COM (built from
    base/intel/mouse/uf.mouse.asm).
  */
+#line 211
 #define OFF_HOOK_POSN        0x103
 #define OFF_ACCL_BUFFER      0x105
 #define OFF_MOUSE_INI_BUFFER 0x249
@@ -484,9 +428,9 @@ void LOCAL EGA_graphics_cursor_display IPT0();
 
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
 #endif /* HERC */
 
+#line 488
 void (*mouse_int1_action) IPT0();
 void (*mouse_int2_action) IPT0();
 
@@ -952,11 +896,9 @@ GLOBAL void mouse_driver_initialisation IFN0()
 
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
-
 #endif /* HERC */
 
+#line 958
    cursor_EM_disabled = FALSE;
    }
 
@@ -1001,72 +943,11 @@ void mouse_install1()
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* MONITOR */
         /*
          *      Make sure that old save area does not get re-painted!
          */
+#line 1068
         save_area_in_use = FALSE;
 
         /*
@@ -1084,15 +965,12 @@ void mouse_install1()
         sas_storew(int_addr(0x71) + 2, MOUSE_INT1_SEGMENT);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
 #endif NTVDM
 
         /*
          *      Enable mouse hardware interrupts in the ica
          */
+#line 1094
         inb(ICA1_PORT_1, &interrupt_mask_register);
         interrupt_mask_register &= ~(1 << AT_CPU_MOUSE_INT);
         outb(ICA1_PORT_1, interrupt_mask_register);
@@ -1112,19 +990,14 @@ void mouse_install1()
         sas_storew(int_addr(0x33) + 2, MOUSE_IO_INTERRUPT_SEGMENT);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
 #endif /* NTVDM */
 
+#line 1119
 #ifdef MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 1126
 #if !defined(NTVDM) || (defined(NTVDM) && !defined(X86GFX))
         /*
          *      Mouse video io user interrupt
@@ -1182,10 +1055,7 @@ void mouse_install1()
 
         note_trace0(MOUSE_VERBOSE, "mouse_install1:return()");
 }
-
-
-
-
+#line 1187
 void mouse_install2()
 {
         /*
@@ -1215,10 +1085,7 @@ void mouse_install2()
 
         note_trace0(MOUSE_VERBOSE, "mouse_install2:return()");
 }
-
-
-
-
+#line 1220
 void mouse_io_interrupt()
 {
         /*
@@ -1270,10 +1137,7 @@ void mouse_io_interrupt()
         setCX(local_CX);
         setDX(local_DX);
 }
-
-
-
-
+#line 1275
 void mouse_io_language()
 {
         /*
@@ -1357,61 +1221,15 @@ void mouse_io_language()
 
 #ifdef  MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif  /* MOUSE_16_BIT */
 
+#line 1399
 LOCAL void get_screen_size IFN0()
 {
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
 #endif /* HERC */
+#line 1413
         switch(current_video_mode)
         {
         /*==================================================================
@@ -1510,9 +1328,7 @@ LOCAL void get_screen_size IFN0()
                         break;
         }
 }
-
-
-
+#line 1514
 #ifdef EGG
 
 /*
@@ -1554,61 +1370,9 @@ LOCAL void dirty_all_regs()
 
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* NTVDM && MONITOR */
 
+#line 1610
 LOCAL void restore_ega_defaults(to_hw)
 boolean to_hw;
 {
@@ -1686,9 +1450,7 @@ boolean to_hw;
         }
 #endif    //NEC_98
 }
-
-
-
+#line 1690
 void LOCAL mouse_adjust_screen_size()
    {
    /* Alter mouse variables which depend on mode */
@@ -1759,14 +1521,8 @@ int curr_video_mode;
         parms_addr = find_mode_table(current_video_mode,&temp_word);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif /* NTVDM */
+#line 1766
                 ega_default_crtc = parms_addr + EGA_PARMS_CRTC;
                 ega_default_seq = parms_addr + EGA_PARMS_SEQ;
                 ega_default_graph = parms_addr + EGA_PARMS_GRAPH;
@@ -1781,6 +1537,7 @@ int curr_video_mode;
 }
 #endif
 
+#line 1780
 #if defined(NTVDM) && defined(MONITOR)
 extern void host_call_bios_mode_change();
 #endif
@@ -1834,10 +1591,8 @@ void mouse_video_io()
                 current_video_mode = getAL() & 0x7f;
 #ifdef JAPAN
 #error Unsupported platform configuration
-
-
-
 #endif // JAPAN
+#line 1838
 #ifdef V7VGA
                 if (mouse_video_function == 0x6f)
                         current_video_mode = getBL() & 0x7f;
@@ -1886,12 +1641,9 @@ void mouse_video_io()
 
 #ifdef  MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
-
-
-
 #endif  /* MOUSE_16_BIT */
 
+#line 1892
                 note_trace0(MOUSE_VERBOSE, "mouse_video_io:return()");
         }
         else if (    (mouse_video_function == MOUSE_VIDEO_READ_LIGHT_PEN)
@@ -1928,20 +1680,12 @@ void mouse_video_io()
         }
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
 #endif /* NTVDM && MONITOR */
 
         /*
          *      Now do the standard video io processing
          */
+#line 1942
         switch (mouse_video_function)
         {
 #ifdef EGG
@@ -2167,9 +1911,9 @@ the application OUTBs the necessary data.
                                                         inb(EGA_IPSTAT1_REG,&temp_word);        /* Clear attrib. index */
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
 #else
 
+#line 2170
                             OUTB( EGA_AC_INDEX_DATA,sas_hw_at(set_def+2));
                             OUTB( EGA_AC_INDEX_DATA,sas_hw_at(set_def+3));
                             OUTB( EGA_AC_INDEX_DATA, EGA_PALETTE_ENABLE );  /* re-enable video */
@@ -2286,8 +2030,8 @@ the application OUTBs the necessary data.
                                 video_io();
 #else /* GISP_SVGA */
 #error DIVERGENCE MVDM-HOST-DIV-523: GISP_SVGA alternative is not selected; see mirror register.
-
 #endif /* GISP_SVGA */
+#line 2288
         }
                         else
                         {
@@ -2304,14 +2048,14 @@ the application OUTBs the necessary data.
 #endif /* GISP_SVGA */
 
 #endif    //NEC_98
+#line 2304
 }
 
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
 #endif /* NTVDM && MONITOR */
 
+#line 2312
 void mouse_EM_callback()
    {
    note_trace1(MOUSE_VERBOSE,
@@ -2420,8 +2164,8 @@ void mouse_int1()
          */
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
 #else
+#line 2422
     MOUSE_VECTOR mouse_counter = { 0, 0 };
 #endif
         MOUSE_CALL_MASK condition_mask;
@@ -2509,129 +2253,10 @@ The old fashioned stuff
 
 #else /* use the SoftPC emulation */
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* NTVDM*/
 
         /* OK mouse variables updated - go handle consequences */
+#line 2630
         mouse_update(condition_mask);
 
         note_trace0(MOUSE_VERBOSE, "mouse_int1:return()");
@@ -2661,28 +2286,10 @@ LOCAL void mouse_update IFN1(MOUSE_CALL_MASK, condition_mask)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else   /* NTVDM */
 
 
+#line 2681
 if (alt_found)
    {
    i--; /* Adjust for extra inc */
@@ -2720,13 +2327,13 @@ outb(ICA0_PORT_0, END_INTERRUPT);
                 if (cursor_flag == MOUSE_CURSOR_DISPLAYED)
 #ifdef  MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
-
 #endif  /* MOUSE_16_BIT */
+#line 2721
                         {
                         cursor_display();
                         }
 #endif /*NTVDM*/
+#line 2725
 }
 
 
@@ -2778,9 +2385,8 @@ void mouse_int2()
                 {
 #ifdef  MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
-
 #endif  /* MOUSE_16_BIT */
+#line 2764
                         {
                         cursor_display();
                         }
@@ -2801,14 +2407,12 @@ void mouse_int2()
 
         note_trace0(MOUSE_VERBOSE, "mouse_int2:return()");
 }
-
-
-
 /*
  *      MOUSE DRIVER LOCAL FUNCTIONS
  *      ============================
  */
 
+#line 2792
 LOCAL void do_mouse_function IFN4(word *,m1,word *,m2,word *,m3,word *,m4)
 {
         /*
@@ -3013,10 +2617,7 @@ LOCAL void mouse_reset IFN4(word *,installed_ptr,word *,nbuttons_ptr,word *,junk
         note_trace2(MOUSE_VERBOSE, "mouse_io:return(ms=%d,nb=%d)",
                     *installed_ptr, *nbuttons_ptr);
 }
-
-
-
-
+#line 3000
 LOCAL void mouse_show_cursor IFN4(word *,junk1,word *,junk2,word *,junk3,word *,junk4)
 {
         /*
@@ -3048,24 +2649,21 @@ LOCAL void mouse_show_cursor IFN4(word *,junk1,word *,junk2,word *,junk3,word *,
                 if (++cursor_flag == MOUSE_CURSOR_DISPLAYED)
 #ifdef  MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
-
 #endif  /* MOUSE_16_BIT */
+#line 3034
                         {
                         cursor_display();
                         }
 #endif /* NTVDM */
 
+#line 3039
 #if defined(NTVDM) && defined(X86GFX)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif
 
         note_trace0(MOUSE_VERBOSE, "mouse_io:return()");
 }
-
-
-
-
+#line 3049
 LOCAL void mouse_hide_cursor IFN4(word *,junk1,word *,junk2,word *,junk3,word *,junk4)
 {
         /*
@@ -3085,23 +2683,20 @@ LOCAL void mouse_hide_cursor IFN4(word *,junk1,word *,junk2,word *,junk3,word *,
         if (cursor_flag-- == MOUSE_CURSOR_DISPLAYED)
 #ifdef  MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
-
 #endif  /* MOUSE_16_BIT */
+#line 3071
                 {
                 cursor_undisplay();
                 }
 #endif
+#line 3075
 #if defined(NTVDM) && defined(X86GFX)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
 #endif
 
         note_trace0(MOUSE_VERBOSE, "mouse_io:return()");
 }
-
-
-
-
+#line 3085
 LOCAL void mouse_get_position IFN4(word *,junk1,MOUSE_STATE *,button_status_ptr,MOUSE_SCALAR *,cursor_x_ptr,MOUSE_SCALAR *,cursor_y_ptr)
 {
         /*
@@ -3120,10 +2715,7 @@ LOCAL void mouse_get_position IFN4(word *,junk1,MOUSE_STATE *,button_status_ptr,
         note_trace3(MOUSE_VERBOSE, "mouse_io:return(bs=%d,x=%d,y=%d)",
                     *button_status_ptr, *cursor_x_ptr, *cursor_y_ptr);
 }
-
-
-
-
+#line 3107
 LOCAL void mouse_set_position IFN4(word *,junk1,word *,junk2,MOUSE_SCALAR *,cursor_x_ptr,MOUSE_SCALAR *,cursor_y_ptr)
 {
         /*
@@ -3181,10 +2773,7 @@ LOCAL void mouse_set_position IFN4(word *,junk1,word *,junk2,MOUSE_SCALAR *,curs
 
         note_trace0(MOUSE_VERBOSE, "mouse_io:return()");
 }
-
-
-
-
+#line 3168
 LOCAL void mouse_get_press IFN4(MOUSE_STATE *,button_status_ptr,MOUSE_COUNT *,button_ptr,MOUSE_SCALAR *,cursor_x_ptr,MOUSE_SCALAR *,cursor_y_ptr)
 {
         /*
@@ -3215,10 +2804,7 @@ LOCAL void mouse_get_press IFN4(MOUSE_STATE *,button_status_ptr,MOUSE_COUNT *,bu
                     *button_status_ptr, *button_ptr,
                     *cursor_x_ptr, *cursor_y_ptr);
 }
-
-
-
-
+#line 3202
 LOCAL void mouse_get_release IFN4(MOUSE_STATE *,button_status_ptr,MOUSE_COUNT *,button_ptr,MOUSE_SCALAR *,cursor_x_ptr,MOUSE_SCALAR *,cursor_y_ptr)
 {
         /*
@@ -3247,10 +2833,7 @@ LOCAL void mouse_get_release IFN4(MOUSE_STATE *,button_status_ptr,MOUSE_COUNT *,
                     *button_status_ptr, *button_ptr,
                     *cursor_x_ptr, *cursor_y_ptr);
 }
-
-
-
-
+#line 3234
 LOCAL void mouse_set_range_x IFN4(word *,junk1,word *,junk2,MOUSE_SCALAR *,minimum_x_ptr,MOUSE_SCALAR *,maximum_x_ptr)
 {
         /*
@@ -3296,10 +2879,7 @@ LOCAL void mouse_set_range_x IFN4(word *,junk1,word *,junk2,MOUSE_SCALAR *,minim
 
         note_trace0(MOUSE_VERBOSE, "mouse_io:return()");
 }
-
-
-
-
+#line 3283
 LOCAL void mouse_set_range_y IFN4(word *,junk1,word *,junk2,MOUSE_SCALAR *,minimum_y_ptr,MOUSE_SCALAR *,maximum_y_ptr)
 {
         /*
@@ -3467,10 +3047,7 @@ LOCAL void mouse_set_graphics IFN4(word *,junk1,MOUSE_SCALAR *,hot_spot_x_ptr,MO
         if (cursor_flag == MOUSE_CURSOR_DISPLAYED)
                 cursor_display();
 }
-
-
-
-
+#line 3450
 LOCAL void mouse_set_text IFN4(word *,junk1,MOUSE_STATE *,text_cursor_type_ptr,MOUSE_SCREEN_DATA *,parameter1_ptr,MOUSE_SCREEN_DATA *,parameter2_ptr)
 {
         /*
@@ -3480,18 +3057,9 @@ LOCAL void mouse_set_text IFN4(word *,junk1,MOUSE_STATE *,text_cursor_type_ptr,M
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 3471
         if (mouse_text_cursor_type_in_range(*text_cursor_type_ptr))
         {
                 /*
@@ -3553,10 +3121,7 @@ LOCAL void mouse_set_text IFN4(word *,junk1,MOUSE_STATE *,text_cursor_type_ptr,M
 
         note_trace0(MOUSE_VERBOSE, "mouse_io:return()");
 }
-
-
-
-
+#line 3536
 LOCAL void mouse_read_motion IFN4(word *,junk1,word *,junk2,MOUSE_COUNT *,motion_count_x_ptr,MOUSE_COUNT *,motion_count_y_ptr)
 {
         /*
@@ -3579,10 +3144,7 @@ LOCAL void mouse_read_motion IFN4(word *,junk1,word *,junk2,MOUSE_COUNT *,motion
         note_trace2(MOUSE_VERBOSE, "mouse_io:return(x=%d,y=%d)",
                     *motion_count_x_ptr, *motion_count_y_ptr);
 }
-
-
-
-
+#line 3562
 LOCAL void mouse_set_subroutine IFN4(word *,junk1,word *,junk2,word *,call_mask,word *,subroutine_address)
 {
         /*
@@ -3630,9 +3192,7 @@ LOCAL void mouse_get_and_set_subroutine IFN4(word *,junk1,word *,junk2,word *,ca
         *subroutine_address = local_offset;
         setES(local_segment);
 }
-
-
-
+#line 3612
 LOCAL void mouse_light_pen_on IFN4(word *,junk1,word *,junk2,word *,junk3,word *,junk4)
 {
         /*
@@ -3650,10 +3210,7 @@ LOCAL void mouse_light_pen_on IFN4(word *,junk1,word *,junk2,word *,junk3,word *
 
         note_trace0(MOUSE_VERBOSE, "mouse_io:return()");
 }
-
-
-
-
+#line 3633
 LOCAL void mouse_light_pen_off IFN4(word *,junk1,word *,junk2,word *,junk3,word *,junk4)
 {
         /*
@@ -3671,10 +3228,7 @@ LOCAL void mouse_light_pen_off IFN4(word *,junk1,word *,junk2,word *,junk3,word 
 
         note_trace0(MOUSE_VERBOSE, "mouse_io:return()");
 }
-
-
-
-
+#line 3654
 LOCAL void mouse_set_ratio IFN4(word *,junk1,word *,junk2,MOUSE_SCALAR *,ratio_x_ptr,MOUSE_SCALAR *,ratio_y_ptr)
 {
         /*
@@ -3698,10 +3252,7 @@ LOCAL void mouse_set_ratio IFN4(word *,junk1,word *,junk2,MOUSE_SCALAR *,ratio_x
 
         note_trace0(MOUSE_VERBOSE, "mouse_io:return()");
 }
-
-
-
-
+#line 3681
 LOCAL void mouse_conditional_off IFN4(word *,junk1,word *,junk2,MOUSE_SCALAR *,upper_x_ptr,MOUSE_SCALAR *,upper_y_ptr)
 {
         /*
@@ -3735,26 +3286,17 @@ LOCAL void mouse_conditional_off IFN4(word *,junk1,word *,junk2,MOUSE_SCALAR *,u
          */
 #ifdef  MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
 #endif  /* MOUSE_16_BIT */
+#line 3724
         {
         if (cursor_flag == MOUSE_CURSOR_DISPLAYED)
                 cursor_display();
         }
 #if defined (NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
 #endif
 
+#line 3734
         note_trace0(MOUSE_VERBOSE, "mouse_io:return()");
 }
 
@@ -3796,19 +3338,17 @@ LOCAL void mouse_save_state IFN4(word *,m1,word *,m2,word *,m3,word *,m4)
         IU8*                    ptr;
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
 #endif
 #endif
+#line 3780
         UNUSED(m1);
         UNUSED(m2);
         UNUSED(m3);
 
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
 #endif
+#line 3788
         note_trace0(MOUSE_VERBOSE, "mouse_io: mouse_save_state()");
 
         dest = effective_addr (getES(), *m4);
@@ -3894,10 +3434,8 @@ LOCAL void mouse_restore_state IFN4(word *,m1,word *,m2,word *,m3,word *,m4)
 #endif
 #if defined(NTVDM) && defined(MONITOR)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
 #endif
+#line 3877
                 if (cursor_flag == MOUSE_CURSOR_DISPLAYED){
                         cursor_display();
                 }
@@ -3908,6 +3446,7 @@ LOCAL void mouse_restore_state IFN4(word *,m1,word *,m2,word *,m3,word *,m4)
 #endif
         }
 #endif   //NEC_98
+#line 3887
 }
 
 
@@ -4153,8 +3692,8 @@ LOCAL void mouse_driver_disable IFN4(word *,m1,word *,m2,word *,m3,word *,m4)
     word        current_int71_offset, current_int71_segment;
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
 #endif
+#line 4134
         half_word       interrupt_mask_register;
 
         UNUSED(m4);
@@ -4170,14 +3709,8 @@ LOCAL void mouse_driver_disable IFN4(word *,m1,word *,m2,word *,m3,word *,m4)
                  current_int71_segment != MOUSE_INT1_SEGMENT;
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif
+#line 4157
         }
         if (!failed){
                 /*
@@ -4198,13 +3731,11 @@ LOCAL void mouse_driver_disable IFN4(word *,m1,word *,m2,word *,m3,word *,m4)
                 sas_storew (int_addr(0x71) + 2, saved_int71_segment);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
 #endif
                 /*
                  *      Return success status and old INT33h vector
                  */
+#line 4184
                 *m1 = 0x1F;
                 *m2 = saved_int33_offset;
                 *m3 = saved_int33_segment;
@@ -4254,14 +3785,12 @@ LOCAL void mouse_driver_enable IFN4(word *,m1,word *,m2,word *,m3,word *,m4)
     sas_storew(int_addr(0x71) + 2, MOUSE_INT1_SEGMENT);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
 #endif
 
         /*
          *      Enable mouse hardware interrupts in the ica
          */
+#line 4241
         inb(ICA1_PORT_1, &interrupt_mask_register);
         interrupt_mask_register &= ~(1 << AT_CPU_MOUSE_INT);
         outb(ICA1_PORT_1, interrupt_mask_register);
@@ -4275,19 +3804,8 @@ LOCAL void mouse_driver_enable IFN4(word *,m1,word *,m2,word *,m3,word *,m4)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* NTVDM */
+#line 4267
 }
 
 
@@ -4390,9 +3908,8 @@ IMPORT word VirtualX, VirtualY;
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
 #endif
+#line 4372
 }
 
 LOCAL void mouse_get_masks_and_mickeys IFN4
@@ -4488,16 +4005,16 @@ LOCAL void mouse_set_video_mode IFN4
 
 #ifdef MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
-
 #endif /* MOUSE_16_BIT */
 
+#line 4471
       *video_mode_ptr = 0;   /* Indicate success */
       }
 
    note_trace1(MOUSE_VERBOSE, "mouse_io: return(mode=0x%x)",
       *video_mode_ptr);
 #endif    //NEC_98
+#line 4477
    }
 
 LOCAL void mouse_enumerate_video_modes IFN4
@@ -5192,14 +4709,8 @@ LOCAL void mouse_unrecognised IFN4(word *,m1,word *,m2,word *,m3,word *,m4)
          */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #else
+#line 5179
         UNUSED(m1);
         UNUSED(m2);
         UNUSED(m3);
@@ -5233,15 +4744,12 @@ LOCAL void mouse_set_double_speed IFN4(word *,junk1,word *,junk2,word *,junk3,wo
 
         note_trace0(MOUSE_VERBOSE, "mouse_io:return()");
 }
-
-
-
-
 /*
  *      MOUSE DRIVER VIDEO ADAPTER ACCESS FUNCTIONS
  *      ===========================================
  */
 
+#line 5221
 LOCAL MOUSE_BYTE_ADDRESS point_as_text_cell_address IFN1(MOUSE_POINT *,point_ptr)
 {
 #ifndef NEC_98
@@ -5300,37 +4808,9 @@ LOCAL MOUSE_BIT_ADDRESS point_as_graphics_cell_address IFN1(MOUSE_POINT *,point_
 
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* HERC */
 
+#line 5310
 LOCAL MOUSE_BIT_ADDRESS ega_point_as_graphics_cell_address IFN1(MOUSE_POINT *,point_ptr)
 {
 #ifndef NEC_98
@@ -5390,10 +4870,7 @@ LOCAL void cursor_update IFN0()
 
 #endif
 }
-
-
-
-
+#line 5373
 LOCAL void cursor_display IFN0()
 {
 #ifndef NEC_98
@@ -5415,13 +4892,13 @@ LOCAL void cursor_display IFN0()
 
 #ifdef  MOUSE_16_BIT
 #error DIVERGENCE MVDM-HOST-DIV-532: MOUSE_16_BIT branch is not selected; see mirror register.
-
 #endif  /* MOUSE_16_BIT */
 
         /*
          *      Remove the old representation of the
          *      cursor from the display
          */
+#line 5399
         cursor_undisplay();
 
 #ifdef EGG
@@ -5482,9 +4959,8 @@ LOCAL void cursor_display IFN0()
 #endif
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
 #endif /* HERC */
+#line 5458
                                 graphics_cursor_display();
                 }
 #endif /* MOUSE_16_BIT */
@@ -5498,11 +4974,9 @@ LOCAL void cursor_display IFN0()
         host_flush_screen();
 #endif /* !NTVDM */
 #endif   //NEC_98
+#line 5471
 }
-
-
-
-
+#line 5476
 LOCAL void cursor_undisplay IFN0()
 {
 #ifndef NEC_98
@@ -5517,7 +4991,6 @@ LOCAL void cursor_undisplay IFN0()
 
 #ifdef  MOUSE_16_BIT
 #error Excluded unsupported MOUSE_16_BIT profile
-
 #endif  /* MOUSE_16_BIT */
 
         /*
@@ -5555,9 +5028,8 @@ LOCAL void cursor_undisplay IFN0()
 #endif
 #ifdef HERC
 #error Excluded unsupported HERC profile
-
-
 #endif /* HERC */
+#line 5552
     case MOUSE_SAVED_CGA:
 #line 5552
                             graphics_cursor_undisplay();
@@ -5567,10 +5039,9 @@ LOCAL void cursor_undisplay IFN0()
 #line 5557
 #endif /* !NTVDM */
 #endif   //NEC_98
+#line 5559
 }
-
-
-
+#line 5563
 GLOBAL void mouse_pointer_route_changed IFN1(int,active)
 {
     if (active && cursor_flag == MOUSE_CURSOR_DISPLAYED) cursor_display();
@@ -5610,10 +5081,7 @@ LOCAL void cursor_mode_change IFN1(int,new_mode)
         if (host_mouse_in_use())
                 host_mouse_cursor_mode_change();
 }
-
-
-
-
+#line 5600
 GLOBAL void software_text_cursor_display IFN0()
 {
 #ifndef NEC_98
@@ -5662,10 +5130,7 @@ GLOBAL void software_text_cursor_display IFN0()
         }
 #endif    //NEC_98
 }
-
-
-
-
+#line 5649
 GLOBAL void software_text_cursor_undisplay IFN0()
 {
 #ifndef NEC_98
@@ -5684,10 +5149,7 @@ GLOBAL void software_text_cursor_undisplay IFN0()
         sas_storew(text_address, text_cursor_background);
 #endif    //NEC_98
 }
-
-
-
-
+#line 5671
 GLOBAL void hardware_text_cursor_display IFN0()
 {
         /*
@@ -5737,10 +5199,7 @@ GLOBAL void hardware_text_cursor_display IFN0()
                 outb(card_address--, (IU8)(text_address));
         }
 }
-
-
-
-
+#line 5724
 GLOBAL void hardware_text_cursor_undisplay IFN0()
 {
         /*
@@ -5756,9 +5215,6 @@ void LOCAL EGA_graphics_cursor_display IFN0()
 #ifndef NEC_98
 #ifdef REAL_VGA
 #error Excluded unsupported REAL_VGA configuration
-
-
-
 #else
         /*
          *      Display a representation of the current mouse status on
@@ -5766,6 +5222,7 @@ void LOCAL EGA_graphics_cursor_display IFN0()
          *      cursor overlaps the virtual screen and lies completely
          *      outside the conditional off area
          */
+#line 5749
         MOUSE_BIT_ADDRESS bit_shift;
         MOUSE_BYTE_ADDRESS byte_offset;
         int line, line_max;
@@ -5946,6 +5403,7 @@ void LOCAL EGA_graphics_cursor_display IFN0()
 #line 5921
 #endif /* REAL_VGA */
 #endif   //NEC_98
+#line 5923
 }
 
 
@@ -5955,14 +5413,12 @@ void LOCAL EGA_graphics_cursor_undisplay IFN0()
 #ifndef NEC_98
 #ifdef REAL_VGA
 #error Excluded unsupported REAL_VGA configuration
-
-
-
 #else
         /*
          *      Remove the graphics cursor representation of the mouse
          *      status
          */
+#line 5940
         MOUSE_BIT_ADDRESS bit_shift;
         MOUSE_BYTE_ADDRESS byte_offset;
         int line, line_max;
@@ -6029,21 +5485,21 @@ void LOCAL EGA_graphics_cursor_undisplay IFN0()
         }
 #endif /* REAL_VGA */
 #endif   //NEC_98
+#line 6006
 }
 
 #endif
 
 
+#line 6011
 #ifdef VGG
 LOCAL VOID      VGA_graphics_cursor_display IFN0()
 {
 #ifdef REAL_VGA
 #error Excluded unsupported REAL_VGA configuration
-
-
-
 #else /* REAL_VGA */
 
+#line 6021
         MOUSE_BYTE_ADDRESS byte_offset;
         SHORT line, line_max, index;
         SHORT index_max = MOUSE_GRAPHICS_CURSOR_WIDTH;
@@ -6128,15 +5584,13 @@ LOCAL VOID      VGA_graphics_cursor_undisplay IFN0()
 {
 #ifdef REAL_VGA
 #error Excluded unsupported REAL_VGA configuration
-
-
-
 #else /* REAL_VGA */
 
         /*
          *      Remove the graphics cursor representation of the mouse
          *      status
          */
+#line 6112
         MOUSE_BYTE_ADDRESS byte_offset;
         SHORT index;
         SHORT index_max = MOUSE_GRAPHICS_CURSOR_WIDTH;
@@ -6177,6 +5631,7 @@ LOCAL VOID      VGA_graphics_cursor_undisplay IFN0()
 #endif /* VGG */
 
 
+#line 6152
 LOCAL void graphics_cursor_display IFN0()
 {
         /*
@@ -6323,159 +5778,10 @@ LOCAL void graphics_cursor_display IFN0()
 
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* HERC */
 
 
+#line 6449
 LOCAL void graphics_cursor_undisplay IFN0()
 {
         /*
@@ -6582,117 +5888,6 @@ LOCAL void graphics_cursor_undisplay IFN0()
 
 #ifdef HERC
 #error DIVERGENCE MVDM-HOST-DIV-522: HERC platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* HERC */
 
 
@@ -6701,6 +5896,7 @@ LOCAL void graphics_cursor_undisplay IFN0()
  *      ====================================
  */
 
+#line 6674
 LOCAL void inport_get_event IFN1(MOUSE_INPORT_DATA *,event)
 {
         /*
@@ -6734,10 +5930,7 @@ LOCAL void inport_get_event IFN1(MOUSE_INPORT_DATA *,event)
         inb(MOUSE_INPORT_DATA_REG, &inport_mode);
         outb(MOUSE_INPORT_DATA_REG, (IU8)(inport_mode & ~MOUSE_INPORT_MODE_HOLD_BIT));
 }
-
-
-
-
+#line 6711
 LOCAL void inport_reset IFN0()
 {
         /*
@@ -6755,15 +5948,12 @@ LOCAL void inport_reset IFN0()
         outb(MOUSE_INPORT_ADDRESS_REG, MOUSE_INPORT_ADDRESS_MODE);
         outb(MOUSE_INPORT_DATA_REG, MOUSE_INPORT_MODE_VALUE);
 }
-
-
-
-
 /*
  *      USER SUBROUTINE CALL ACCESS FUNCTIONS
  *      =====================================
  */
 
+#line 6737
 LOCAL void jump_to_user_subroutine IFN3(MOUSE_CALL_MASK,condition_mask,word,segment,word,offset)
 {
         /*

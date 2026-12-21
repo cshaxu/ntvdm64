@@ -77,10 +77,8 @@ typedef CDS_JPN UNALIGNED *PCDS_JPN;
 #define CURDIR_NT_FIX   0x0400              // fixed disk (includes NETWORK
                                             // drives. Used in $Current_dir perf
                                             // work.
-
-
-
 /* XLATOFF */
+#line 84
 typedef CDS     UNALIGNED *PCDS;
 typedef CDS_JPN UNALIGNED *PCDS_JPN;
 /* XLATON */

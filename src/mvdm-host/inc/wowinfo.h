@@ -19,15 +19,10 @@
 
 #ifndef UNALIGNED
 #error T476-S1: branch not selected by product build
-
-
-
-
-
-
 #endif
 
 /* XLATOFF */
+#line 31
 #pragma pack(2)
 /* XLATON */
 

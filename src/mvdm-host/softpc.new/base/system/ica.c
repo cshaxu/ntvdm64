@@ -209,17 +209,13 @@ VDMVIRTUALICA VirtualIca[2];
 #define adapter_state VirtualIca
 #define ADAPTER_STATE VDMVIRTUALICA
 #define EOI_HOOKS       /* switch on EOI hooks */
-
-
-
-
-
 /*
  * for ntvdm and x86 build, this variable is shared between ntvdm and
  * the kernel(the kernel dispatches h/w interrupt and handles iret
  * hook inside kernel)
  */
 
+#line 234
 #ifdef MONITOR
 #error "Unsupported SoftPC mirror configuration: #ifdef MONITOR"
 #endif
@@ -259,9 +255,6 @@ void
     IS32 call_count
     )
     = ica_hw_interrupt;
-
-
-
 #else   /* !NTVDM */
 #error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif  /* NTVDM */
@@ -1351,9 +1344,6 @@ ica_intack IFN1(IU32 *, hook_address)
 #ifndef NTVDM
 #error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #endif  /* !NTVDM */
-
-
-
 #line 1814
 #if defined(NTVDM)
 
@@ -1470,10 +1460,7 @@ void ica0_init IFN0()
 #error "Unsupported SoftPC mirror configuration: alternative to #ifdef NTVDM"
 #endif /* ASPI */
 #endif   //NEC_98
-
-
-
-
+#line 2165
 void ica1_post IFN0()
 {
     ica_outb(ICA1_PORT_0, INIT1_ICW1);

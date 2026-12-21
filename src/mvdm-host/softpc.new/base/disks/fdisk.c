@@ -1184,9 +1184,6 @@ wd2010 IFN3(int, taskindx, half_word *, value, int, io)
 		 */
 		if (taskfile[WDSTAT] & WDSTATCIP)
 			(*activecmd) (CONTINUE);
-
-
-
 		/*
 		 * for the status register, return the WD2010 status. The
 		 * real maccoy actually returns the RMAC's status which
@@ -1197,6 +1194,7 @@ wd2010 IFN3(int, taskindx, half_word *, value, int, io)
 		 * (unless being explicitly examined over a long period of
 		 * time), just use the WD2010 value.
 		 */
+#line 1217
 		*value = taskfile[taskindx];
 
 		return;
@@ -1872,8 +1870,3 @@ GLOBAL VOID hda_init IFN0()
 	fdisk_ioattach();
 	fdisk_reset();
 }
-
-
-
-
-

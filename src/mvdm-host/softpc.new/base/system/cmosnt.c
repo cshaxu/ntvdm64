@@ -123,14 +123,11 @@ struct host_timeval RtcTickTime = {0,0};
  * ===========================================================================
  *
  */
-
-
-
-
 /*
  *  Calculates next AlarmTime in seconds based on RtcTickTime.
  *  Assumes that RtcHostUpdateTime == RtcTickTime->tv_sec
  */
+#line 134
 void ResetAlarm(void)
 {
    int HourDue;
@@ -195,15 +192,11 @@ void ResetAlarm(void)
    RtcAlarmTime = RtcTickTime.tv_sec + SecondsTillDue;
 
 }
-
-
-
-
-
 /*
  *  Function to change Host Time where the the Day might change.
  *  (ie past midnight!).
  */
+#line 207
 BOOL
 HostTimeAdjust(
     int Seconds
@@ -238,10 +231,7 @@ HostTimeAdjust(
 
     return TRUE;
 }
-
-
-
-
+#line 245
 void
 UpdateCmosTime(
    void
@@ -293,10 +283,7 @@ UpdateCmosTime(
 
 
 }
-
-
-
-
+#line 300
 void
 QueueRtcInterrupt(
     unsigned char CRegFlag,
@@ -337,9 +324,7 @@ QueueRtcInterrupt(
 
     PendingCReg = 0;
 }
-
-
-
+#line 343
 void
 RtcIntEoiHook(int IrqLine, int CallCount)
 {
@@ -355,9 +340,7 @@ RtcIntEoiHook(int IrqLine, int CallCount)
                        TRUE
                        );
 }
-
-
-
+#line 361
 void do_checksum IFN0()
 {
 	int             i;
@@ -454,22 +437,16 @@ int verify_equip_byte IFN1(half_word *, equip)
 
 #ifdef SLAVEPC
 #error DIVERGENCE MVDM-HOST-DIV-528: SLAVEPC platform branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif /* SLAVEPC */
+#line 464
 	{
 		num_flops  =
 			(*(CHAR *) config_inquire(C_FLOPPY_A_DEVICE, NULL))
 			? 1:0;
 #ifdef FLOPPY_B
 #error Unsupported excluded original configuration
-
-
 #endif
+#line 473
 	}
 
 	if (num_flops == 2)
@@ -765,12 +742,10 @@ GLOBAL void cmos_outb IFN2(io_addr, port, half_word, value)
                         *cmos_register = value;
                         break;
                 }
-
-
-
                 /*
                  *  if one of the time fields changed Reset the alarm
                  */
+#line 774
                 if (cmos_index <= CMOS_HR_ALARM) {
                     ResetAlarm();
                     }
@@ -784,10 +759,7 @@ GLOBAL void cmos_outb IFN2(io_addr, port, half_word, value)
         host_ica_unlock();
 
 }
-
-
-
-
+#line 791
 GLOBAL void  cmos_equip_update IFN0()
 {
 	half_word       equip;
@@ -992,9 +964,6 @@ GLOBAL void rtc_init(void)
 
      ResetAlarm();
 }
-
-
-
 /*  RtcTick
  *  Assumes caller is holding Ica lock
  *
@@ -1005,6 +974,7 @@ GLOBAL void rtc_init(void)
  *  done elsewhere.
  */
 
+#line 1008
 GLOBAL void RtcTick(struct host_timeval *time)
 {
     /*
@@ -1044,9 +1014,7 @@ GLOBAL void RtcTick(struct host_timeval *time)
         }
 
 }
-
-
-
+#line 1050
 GLOBAL void cmos_init IFN0()
 {
       io_addr         i;
@@ -1176,19 +1144,14 @@ GLOBAL void cmos_post IFN0()
 	cmos_register = &cmos[cmos_index = CMOS_SHUT_DOWN];
 
 }
-
-
-
 /*
  *  WE DON'T EVER read or write a central cmos
  */
+#line 1185
 GLOBAL void cmos_update IFN0()
 {
     ; /* do nothing */
 }
-
-
-
 /*(
 ========================= cmos_clear_shutdown_byte ============================
 PURPOSE:
@@ -1202,6 +1165,7 @@ OUTPUT:
 ===============================================================================
 )*/
 
+#line 1205
 GLOBAL void cmos_clear_shutdown_byte IFN0()
 {
         host_ica_lock();

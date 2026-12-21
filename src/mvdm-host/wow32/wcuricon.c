@@ -155,9 +155,6 @@ HAND16 W32Create16BitCursorIcon(HAND16 hInst16, INT xHotSpot, INT yHotSpot,
     GlobalUnlock16(h16);
     return (HAND16)h16;
 }
-
-
-
 //*****************************************************************************
 //
 // GetCursorIconAlias32 -
@@ -170,6 +167,7 @@ HAND16 W32Create16BitCursorIcon(HAND16 hInst16, INT xHotSpot, INT yHotSpot,
 //*****************************************************************************
 
 
+#line 173
 HANDLE GetCursorIconAlias32(HAND16 h16, UINT flType)
 {
 
@@ -469,10 +467,6 @@ BOOL DeleteCursorIconAlias(ULONG hCI, UINT flHandleSize)
 
     return FALSE;
 }
-
-
-
-
 //*****************************************************************************
 //
 // FreeCursorIconAlias -
@@ -483,6 +477,7 @@ BOOL DeleteCursorIconAlias(ULONG hCI, UINT flHandleSize)
 //*****************************************************************************
 
 
+#line 486
 BOOL FreeCursorIconAlias(HAND16 hand16, ULONG ulFlags)
 {
     LPCURSORICONALIAS  lpT;
@@ -579,9 +574,6 @@ HAND16 SetupCursorIconAlias(HAND16 hInst16, HAND32 h32, HAND16 h16, UINT flType,
 
     return h16;
 }
-
-
-
 //*****************************************************************************
 //
 // SetupResCursorIconAlias -
@@ -593,6 +585,7 @@ HAND16 SetupCursorIconAlias(HAND16 hInst16, HAND32 h32, HAND16 h16, UINT flType,
 //*****************************************************************************
 
 
+#line 596
 HAND16 SetupResCursorIconAlias(HAND16 hInst16, HAND32 h32, LPBYTE lpResName, WORD hRes16, UINT flType)
 {
     LPCURSORICONALIAS  lpT;
@@ -980,9 +973,6 @@ HANDLE GetClassCursorIconAlias32(HAND16 h16)
     else
         return (HANDLE)NULL;
 }
-
-
-
 //*****************************************************************************
 //
 // InvalidateCursorIconAlias -
@@ -992,6 +982,7 @@ HANDLE GetClassCursorIconAlias32(HAND16 h16)
 //*****************************************************************************
 
 
+#line 995
 VOID InvalidateCursorIconAlias(LPCURSORICONALIAS lpT)
 {
     VPVOID vp=0;

@@ -92,10 +92,6 @@ GLOBAL BOOL StreamIoSwitchOn = TRUE;
 #endif // !NEC_98
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #endif // NEC_98
 
 /*
@@ -106,6 +102,7 @@ GLOBAL BOOL StreamIoSwitchOn = TRUE;
  * =
  */
 
+#line 107
 void
 host_reset()
 {
@@ -131,16 +128,6 @@ host_reset()
 
 #ifdef MONITOR
 #error Excluded original conditional branch
-
-
-
-
-
-
-
-
-
-
 #endif  /* MONITOR */
 
 
@@ -148,6 +135,7 @@ host_reset()
     // Let the heartbeat thread run and release the ica lock,
     // on x86 needed now, for fullscreen switch notification.
     //
+#line 149
     ResumeThread(ThreadInfo.HeartBeat.Handle);
 
 #ifdef MONITOR
@@ -170,8 +158,8 @@ host_reset()
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #endif // NEC_98
+#line 173
 }
 
 
@@ -282,52 +270,9 @@ void  host_applInit(int argc,char *argv[])
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
     // If VDM Is for WOW keep showing the glass
+#line 329
     if (VDMForWOW) {
        ShowStartGlass (HOUR_BOOST_FOR_WOW);
 #ifndef NEC_98
@@ -387,21 +332,14 @@ host_applClose(void)
   GfxCloseDown();             // ensure video section destroyed
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
 #endif // X86GFX
-
-
-
+#line 391
   host_lpt_close_all();       /* Close all open printer ports */
   host_com_close_all();       /* Close all open comms ports */
   MouseDetachMenuItem(TRUE);  /* Force the menu item away on quit */
 
   DeleteConfigFiles();    // make sure temp config files are deleted
 }
-
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::: Closedown the VDM */
 
 
@@ -414,14 +352,15 @@ host_applClose(void)
  * invoked.
  *
  */
+#line 413
 void host_terminate(void)
 {
 
 #ifdef HUNTER
 #error DIVERGENCE MVDM-HOST-DIV-519: HUNTER platform branch is not selected; see mirror register.
-
 #endif /* HUNTER */
 
+#line 421
     if(VDMForWOW)
         ExitVDM(VDMForWOW,(ULONG)-1);     // Kill everything for WOW VDM
     else
@@ -429,14 +368,12 @@ void host_terminate(void)
 
     ExitProcess(VdmExitCode);
 }
-
-
-
 /*  TerminateVDM - used by host to initiate shutdown
  *
  *  Request to start shutting down
  *
  */
+#line 436
 VOID TerminateVDM(void)
 {
 
@@ -447,72 +384,7 @@ VOID TerminateVDM(void)
      */
     terminate();
 }
-
-
-
-
-
+#line 451
 #ifdef NOTUSEDNOTUSED
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif

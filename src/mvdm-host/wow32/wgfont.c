@@ -208,9 +208,7 @@ ULONG FASTCALL WG32CreateFont(PVDMFRAME pFrame)
                                lfPitchAndFamily,
                                psz14));
 #endif
-
-
-
+#line 214
     FREEPSZPTR(psz14);
     FREEARGPTR(parg16);
 
@@ -438,24 +436,18 @@ ULONG  W32EnumFontHandler( PVDMFRAME pFrame, BOOL fEnumFontFamilies )
                                 (FONTENUMPROC)W32EnumFontFunc,
                                 (LPARAM)&FntData));
     }
-
-
-
+#line 444
     FREEPSZPTR(psz2);
     FREEARGPTR(parg16);
 
     RETURN(ul);
 }
-
-
-
+#line 452
 ULONG FASTCALL WG32EnumFonts(PVDMFRAME pFrame)
 {
     return( W32EnumFontHandler( pFrame, FALSE ) );
 }
-
-
-
+#line 459
 ULONG FASTCALL WG32GetAspectRatioFilter(PVDMFRAME pFrame)
 {
     ULONG    ul = 0;
@@ -581,9 +573,6 @@ ULONG FASTCALL WG32GetCurLogFont(PVDMFRAME pFrame)
 
     return (ul);
 }
-
-
-
 //
 //  This allows Quickbooks v4 & v5 to use their OCR-A.TTF font right after they
 //  install.  At the end of installation on both versions, you are asked if you
@@ -624,6 +613,7 @@ ULONG FASTCALL WG32GetCurLogFont(PVDMFRAME pFrame)
 //  This function explicitly loads the OCR-A from the font files located in 
 //  either the FONTS dir or the SYSTEM dir.
 //
+#line 627
 void LoadOCRFont(void)
 {
     char  szFontPath[MAX_PATH];

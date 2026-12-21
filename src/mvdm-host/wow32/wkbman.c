@@ -56,9 +56,7 @@ ULONG FASTCALL WKB32OemKeyScan(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
+#line 62
 ULONG FASTCALL WKB32VkKeyScan(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -71,9 +69,7 @@ ULONG FASTCALL WKB32VkKeyScan(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
+#line 77
 ULONG FASTCALL WKB32GetKeyboardType(PVDMFRAME pFrame)
 {
     ULONG ul;

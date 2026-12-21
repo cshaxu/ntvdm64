@@ -783,15 +783,9 @@ ULONG FASTCALL W32CreateWindow(PVDMFRAME pFrame)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
 #endif
 
+#line 792
     FREEPSZPTR(psz1);
     FREEPSZPTR(psz2);
     FREEARGPTR(parg16);
@@ -1060,9 +1054,6 @@ ULONG FASTCALL WU32EnumChildWindows(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 /*++
     BOOL EnumTaskWindows(<hTask>, <lpEnumFunc>, <lParam>)
     HANDLE <hTask>;
@@ -1116,6 +1107,7 @@ ULONG FASTCALL WU32EnumChildWindows(PVDMFRAME pFrame)
     continue enumeration, or FALSE to stop it.
 --*/
 
+#line 1116
 ULONG FASTCALL WU32EnumTaskWindows(PVDMFRAME pFrame)
 {
     ULONG    ul;
@@ -1133,9 +1125,6 @@ ULONG FASTCALL WU32EnumTaskWindows(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 /*++
     BOOL EnumWindows(<lpEnumFunc>, <lParam>)
     FARPROC <lpEnumFunc>;
@@ -1184,6 +1173,7 @@ ULONG FASTCALL WU32EnumTaskWindows(PVDMFRAME pFrame)
     The function must return TRUE to continue enumeration, or FALSE to stop it.
 --*/
 
+#line 1184
 ULONG FASTCALL WU32EnumWindows(PVDMFRAME pFrame)
 {
     ULONG    ul;
@@ -1200,10 +1190,6 @@ ULONG FASTCALL WU32EnumWindows(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 /*++
     HWND FindWindow(<lpClassName>, <lpWindowName>)
     LPSTR <lpClassName>;
@@ -1227,6 +1213,7 @@ ULONG FASTCALL WU32EnumWindows(PVDMFRAME pFrame)
     window name. It is NULL if no such window is found.
 --*/
 
+#line 1227
 ULONG FASTCALL WU32FindWindow(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -1633,11 +1620,6 @@ ULONG FASTCALL WU32GetWindowTask(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     return (ULONG)ptd->htask16;
 }
-
-
-
-
-
 /*++
     int GetWindowText(<hwnd>, <lpString>, <nMaxCount>)
     HWND <hwnd>;
@@ -1667,6 +1649,7 @@ ULONG FASTCALL WU32GetWindowTask(PVDMFRAME pFrame)
     control.
 --*/
 
+#line 1660
 ULONG FASTCALL WU32GetWindowText(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -1688,10 +1671,6 @@ ULONG FASTCALL WU32GetWindowText(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 /*++
     WORD GetWindowWord(<hwnd>, <nIndex>)
     HWND <hwnd>;
@@ -1727,6 +1706,7 @@ ULONG FASTCALL WU32GetWindowText(PVDMFRAME pFrame)
     extra space, 2 for the next two-byte value and so on.
 --*/
 
+#line 1720
 ULONG FASTCALL WU32GetWindowWord(PVDMFRAME pFrame)
 {
     ULONG ul;

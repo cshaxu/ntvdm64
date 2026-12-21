@@ -35,39 +35,9 @@ MODNAME(wcommdlg.c);
 //
 #if DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else // !DEBUG
 
+#line 69
 #define WCDDUMPCHOOSECOLORDATA16(p16)
 #define WCDDUMPCHOOSECOLORDATA32(p32)
 #define WCDDUMPCHOOSEFONTDATA16(p16)
@@ -80,11 +50,8 @@ MODNAME(wcommdlg.c);
 #define WCDDUMPFINDREPLACE32(p32)
 
 #endif  // !DEBUG
-
-
-
-
 // global data
+#line 86
 WORD msgCOLOROK        = 0;
 WORD msgFILEOK         = 0;
 WORD msgWOWLFCHANGE    = 0;
@@ -320,12 +287,9 @@ WM32msgCOLOROK(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
 // This function thunks the private messages
 //      msgFILEOK
+#line 327
 BOOL FASTCALL
 WM32msgFILEOK(LPWM32MSGPARAMEX lpwm32mpex)
 {
@@ -368,12 +332,9 @@ WM32msgFILEOK(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
 // This function thunks the private messages
 //      msgWOWDIRCHANGE
+#line 375
 BOOL FASTCALL
 WM32msgWOWDIRCHANGE(LPWM32MSGPARAMEX lpwm32mpex)
 {
@@ -384,13 +345,9 @@ WM32msgWOWDIRCHANGE(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
-
 // This function thunks the private message
 //      msgWOWLFCHANGE
+#line 392
 BOOL FASTCALL
 WM32msgWOWLFCHANGE(LPWM32MSGPARAMEX lpwm32mpex)
 {
@@ -413,13 +370,9 @@ WM32msgWOWLFCHANGE(LPWM32MSGPARAMEX lpwm32mpex)
 
     return(TRUE);
 }
-
-
-
-
-
 // This function thunks the private message
 //      msgSHAREVIOLATION
+#line 421
 BOOL FASTCALL
 WM32msgSHAREVIOLATION(LPWM32MSGPARAMEX lpwm32mpex)
 {
@@ -443,13 +396,9 @@ WM32msgSHAREVIOLATION(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
-
 // This function thunks the private messages
 //      WM_CHOOSEFONT_GETLOGFONT
+#line 451
 BOOL FASTCALL
 WM32msgCHOOSEFONTGETLOGFONT(LPWM32MSGPARAMEX lpwm32mpex)
 {
@@ -479,15 +428,10 @@ WM32msgCHOOSEFONTGETLOGFONT(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
-
-
 //
 // Dialog callback hook thunks
 //
+#line 489
 UINT APIENTRY
 WowOriginalDialogProc(HWND hdlg,
                 UINT uMsg,
@@ -518,10 +462,7 @@ Routine Description:
         return(0);
     }
 }
-
-
-
-
+#line 523
 UINT APIENTRY
 WowOriginalPrintSetupDialogProc(HWND hdlg,
                           UINT uMsg,
@@ -564,10 +505,7 @@ Routine Description:
     }
 
 }
-
-
-
-
+#line 569
 UINT APIENTRY
 WowOriginalFindReplaceDialogProc(HWND hdlg,
                            UINT uMsg,
@@ -650,11 +588,7 @@ Routine Description:
 
     return(uRet);
 }
-
-
-
-
-
+#line 656
 UINT APIENTRY
 WCD32CommonDialogProc(HWND hdlg,
                       UINT uMsg,
@@ -709,18 +643,9 @@ Routine Description:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 718
     wm32mpex.Parm16.WndProc.hwnd   = GETHWND16(hdlg);
     wm32mpex.Parm16.WndProc.wMsg   = (WORD)uMsg;
     wm32mpex.Parm16.WndProc.wParam = (WORD)uParam;
@@ -851,12 +776,7 @@ SilentError:
     }
 #line 841
 }
-
-
-
-
-
-
+#line 848
 ULONG FASTCALL
 WCD32ExtendedError( IN PVDMFRAME pFrame )
 /*++
@@ -880,13 +800,7 @@ Return Value:
     }
     return(CommDlgExtendedError());
 }
-
-
-
-
-
-
-
+#line 878
 ULONG FASTCALL
 WCD32ChooseColor(PVDMFRAME pFrame)
 /*++
@@ -1020,10 +934,7 @@ ChooseColorExit:
 
     return(ul);
 }
-
-
-
-
+#line 1015
 VOID
 ThunkCHOOSECOLOR16to32(OUT CHOOSECOLOR        *pCC32,
                        IN  PCHOOSECOLORDATA16  pCC16)
@@ -1071,10 +982,7 @@ ThunkCHOOSECOLOR16to32(OUT CHOOSECOLOR        *pCC32,
         // lpTemplateName32 is thunked separately
     }
 }
-
-
-
-
+#line 1066
 VOID
 ThunkCHOOSECOLOR32to16(OUT PCHOOSECOLORDATA16  pCC16,
                        IN  CHOOSECOLOR        *pCC32)
@@ -1108,11 +1016,7 @@ ThunkCHOOSECOLOR32to16(OUT PCHOOSECOLORDATA16  pCC16,
         }
     }
 }
-
-
-
-
-
+#line 1104
 ULONG FASTCALL
 WCD32ChooseFont( PVDMFRAME pFrame )
 /*++
@@ -1260,11 +1164,7 @@ ChooseFontExit:
 
     return(ul);
 }
-
-
-
-
-
+#line 1256
 VOID
 ThunkCHOOSEFONT16to32(OUT CHOOSEFONT        *pCF32,
                       IN  PCHOOSEFONTDATA16  pCF16)
@@ -1324,11 +1224,7 @@ ThunkCHOOSEFONT16to32(OUT CHOOSEFONT        *pCF32,
         pCF32->nSizeMax    = INT32(pCF16->nSizeMax);
     }
 }
-
-
-
-
-
+#line 1320
 VOID
 ThunkCHOOSEFONT32to16(OUT PCHOOSEFONTDATA16  pCF16,
                       IN  CHOOSEFONT        *pCF32)
@@ -1370,13 +1266,7 @@ ThunkCHOOSEFONT32to16(OUT PCHOOSEFONTDATA16  pCF16,
         }
     }
 }
-
-
-
-
-
-
-
+#line 1368
 ULONG FASTCALL
 WCD32PrintDlg(IN PVDMFRAME pFrame)
 /*++
@@ -1622,9 +1512,7 @@ PrintDlgExit:
 
 #define PD_TEMPLATEHANDLEMASK32  (PD_ENABLEPRINTTEMPLATEHANDLE   | \
                                   PD_ENABLESETUPTEMPLATEHANDLE)
-
-
-
+#line 1616
 VOID
 ThunkPRINTDLG16to32(OUT PRINTDLG        *pPD32,
                     IN  PPRINTDLGDATA16  pPD16)
@@ -1683,9 +1571,7 @@ ThunkPRINTDLG16to32(OUT PRINTDLG        *pPD32,
     }
 
 }
-
-
-
+#line 1677
 #define PD_TEMPLATEMASK16  (PD_ENABLEPRINTTEMPLATE         | \
                             PD_ENABLESETUPTEMPLATE         | \
                             PD_ENABLEPRINTTEMPLATEHANDLE   | \
@@ -1748,11 +1634,7 @@ ThunkPRINTDLG32to16(IN  VPVOID    vppd,
         FREEVDMPTR(pPD16);
     }
 }
-
-
-
-
-
+#line 1744
 HGLOBAL
 ThunkhDevMode16to32(IN HAND16 hDevMode16)
 {
@@ -1788,11 +1670,7 @@ ThunkhDevMode16to32(IN HAND16 hDevMode16)
 
     return(hDevMode32);
 }
-
-
-
-
-
+#line 1784
 VOID
 ThunkhDevMode32to16(IN OUT HAND16 *phDevMode16,
                     IN     HANDLE  hDevMode32)
@@ -1865,10 +1743,7 @@ Return Value:
 
     GlobalUnlock(hDevMode32);
 }
-
-
-
-
+#line 1860
 HANDLE
 ThunkhDevNames16to32(IN HAND16 hDevNames16)
 {
@@ -1908,10 +1783,7 @@ ThunkhDevNames16to32(IN HAND16 hDevNames16)
 
     return(hDN32);
 }
-
-
-
-
+#line 1903
 VOID
 ThunkhDevNames32to16(IN OUT HAND16 *phDevNames16,
                      IN     HANDLE  hDevNames)
@@ -1990,12 +1862,7 @@ Return Value:
     GlobalUnlock16(*phDevNames16);
     GlobalUnlock(hDevNames);
 }
-
-
-
-
-
-
+#line 1987
 ULONG FASTCALL
 WCD32GetOpenFileName( PVDMFRAME pFrame )
 /*++
@@ -2017,10 +1884,7 @@ Return Value:
 {
     return(WCD32GetFileName(pFrame,GetOpenFileName));
 }
-
-
-
-
+#line 2012
 ULONG FASTCALL
 WCD32GetSaveFileName( PVDMFRAME pFrame )
 /*++
@@ -2042,11 +1906,7 @@ Return Value:
 {
     return(WCD32GetFileName(pFrame,GetSaveFileName));
 }
-
-
-
-
-
+#line 2038
 ULONG
 WCD32GetFileName(IN PVDMFRAME pFrame,
                  IN FILENAMEPROC Function)
@@ -2259,10 +2119,7 @@ GetFileNameExit:
 
     return(ul);
 }
-
-
-
-
+#line 2254
 BOOL
 ThunkOPENFILENAME16to32(OUT OPENFILENAME    *pOFN32,
                         IN  POPENFILENAME16  pOFN16)
@@ -2349,11 +2206,7 @@ Return Value:
 
     return(FALSE);
 }
-
-
-
-
-
+#line 2345
 VOID
 ThunkOPENFILENAME32to16(OUT POPENFILENAME16  pOFN16,
                         IN  OPENFILENAME    *pOFN32,
@@ -2455,10 +2308,7 @@ Return Value:
         }
     }
 }
-
-
-
-
+#line 2450
 BOOL
 Alloc_OFN32_strs(IN OPENFILENAME    *pOFN32,
                  IN POPENFILENAME16  pOFN16)
@@ -2535,11 +2385,7 @@ ErrorExit:
     return(FALSE);
 
 }
-
-
-
-
-
+#line 2531
 VOID
 Free_OFN32_strs(IN OPENFILENAME *pOFN32)
 {
@@ -2578,10 +2424,7 @@ Free_OFN32_strs(IN OPENFILENAME *pOFN32)
         pOFN32->lpstrDefExt = NULL;
     }
 }
-
-
-
-
+#line 2573
 VOID
 Thunk_OFNstrs16to32(IN OPENFILENAME    *pOFN32,
                     IN POPENFILENAME16  pOFN16)
@@ -2628,10 +2471,7 @@ Thunk_OFNstrs16to32(IN OPENFILENAME    *pOFN32,
                                       10,
                                       FALSE);
 }
-
-
-
-
+#line 2623
 ULONG FASTCALL
 WCD32FindText(PVDMFRAME pFrame)
 /*++
@@ -2653,11 +2493,7 @@ Return Value:
 {
     return(WCD32FindReplaceText(pFrame, FindText));
 }
-
-
-
-
-
+#line 2649
 ULONG FASTCALL
 WCD32ReplaceText(PVDMFRAME pFrame)
 /*++
@@ -2679,10 +2515,7 @@ Return Value:
 {
     return(WCD32FindReplaceText(pFrame, ReplaceText));
 }
-
-
-
-
+#line 2674
 ULONG
 WCD32FindReplaceText(IN PVDMFRAME       pFrame,
                      IN FINDREPLACEPROC Function)
@@ -2877,11 +2710,7 @@ FindReplaceError:
 
     return(GETHWND16(hwndDlg));
 }
-
-
-
-
-
+#line 2873
 VOID
 ThunkFINDREPLACE16to32(OUT FINDREPLACE    *pFR32,
                        IN  PFINDREPLACE16  pFR16)
@@ -2954,11 +2783,7 @@ Return Value:
         // lpTemplateName32 is thunked separately
     }
 }
-
-
-
-
-
+#line 2950
 VOID
 ThunkFINDREPLACE32to16(OUT PFINDREPLACE16  pFR16,
                        IN  FINDREPLACE    *pFR32)
@@ -3004,11 +2829,7 @@ ThunkFINDREPLACE32to16(OUT PFINDREPLACE16  pFR16,
         }
     }
 }
-
-
-
-
-
+#line 3000
 LONG APIENTRY
 WCD32UpdateFindReplaceTextAndFlags(HWND hwndOwner,
                                    LPARAM lParam)
@@ -3034,11 +2855,7 @@ WCD32UpdateFindReplaceTextAndFlags(HWND hwndOwner,
 
     return(vpfr);
 }
-
-
-
-
-
+#line 3030
 PCOMMDLGTD
 GetCommdlgTd(IN HWND Hwnd32)
 /*++
@@ -3114,14 +2931,10 @@ Return Value:
 
     return(pTD);
 }
-
-
-
-
-
 // Thunks 16-bit Common dialog templates to 32-bit
 // Note: this calls back to 16-bit code causing possible 16-bit memory movement
 // Note: GetTemplate16 call SETEXTENDEDERROR for *most* failures
+#line 3113
 HINSTANCE
 ThunkCDTemplate16to32(IN     HAND16  hInst16,
                       IN     DWORD   hPT16,  // for PrintDlg only
@@ -3236,10 +3049,7 @@ ThunkCDTemplate16to32(IN     HAND16  hInst16,
 
     return(hInst32);
 }
-
-
-
-
+#line 3231
 VOID
 FreeCDTemplate32(IN PRES      pRes,
                  IN HINSTANCE hInst,
@@ -3253,9 +3063,7 @@ FreeCDTemplate32(IN PRES      pRes,
         free_w((PVOID)hInst);
     }
 }
-
-
-
+#line 3247
 PRES
 GetTemplate16(IN HAND16 hInstance,
               IN VPCSTR lpTemplateName,
@@ -3337,11 +3145,6 @@ Return Value:
     }
 
 }
-
-
-
-
-
 // When an app calls a ComDlg API it passes a ptr to the appropriate structure.
 // On Win3.1 the app & the system share a ptr to the same structure, so when
 // either updates the struct, the other is aware of the change.  On NT we thunk
@@ -3351,6 +3154,7 @@ Return Value:
 // from the WCD32xxxxDialogProc()'s (xxxx = Common OR FindReplace) for
 // WM_INITDIALOG and WM_COMMAND messages before we callback the 16-bit hook
 // proc.  We call ThunkCDStruct16to32() when we return from the 16-bit hook.
+#line 3342
 VOID
 ThunkCDStruct16to32(IN HWND         hDlg,
                     IN CHOOSECOLOR *p32,
@@ -3400,11 +3204,7 @@ ThunkCDStruct16to32(IN HWND         hDlg,
 
     }
 }
-
-
-
-
-
+#line 3396
 VOID
 ThunkCDStruct32to16(IN HWND         hDlg,
                     IN VPVOID       vp,
@@ -3455,10 +3255,7 @@ ThunkCDStruct32to16(IN HWND         hDlg,
 
     }
 }
-
-
-
-
+#line 3450
 VOID Multi_strcpy(LPSTR dst, LPCSTR src)
 /*++
   strcpy for string lists that have several strings that are separated by
@@ -3474,9 +3271,7 @@ VOID Multi_strcpy(LPSTR dst, LPCSTR src)
         *dst = '\0';
     }
 }
-
-
-
+#line 3468
 INT Multi_strlen(LPCSTR str)
 /*++
   strlen for string lists that have several strings that are separated by
@@ -3499,10 +3294,7 @@ INT Multi_strlen(LPCSTR str)
 
     return(i);
 }
-
-
-
-
+#line 3494
 VOID Ssync_WOW_CommDlg_Structs(PCOMMDLGTD pTDIn,
                                BOOL f16to32,
                                DWORD dwThunkCSIP)
@@ -3578,10 +3370,6 @@ VOID Ssync_WOW_CommDlg_Structs(PCOMMDLGTD pTDIn,
         }
     }
 }
-
-
-
-
 // There is a special case issue (we found) where certain dialog box
 // API calls can pass a pszptr that is in a common dialog struct ie:
 // GetDlgItemText(hDlg, id, OFN16->lpstrFile, size).  Our synchronization
@@ -3591,6 +3379,7 @@ VOID Ssync_WOW_CommDlg_Structs(PCOMMDLGTD pTDIn,
 // before we sync 32->16 thus preserving the string returned in the 16-bit
 // buffer.  The special case API's identified so far are:
 //   GetDlgItemText, GetWindowText(), DlgDirSelectxxxx, and SendDlgItemMessage.
+#line 3582
 VOID Check_ComDlg_pszptr(PCOMMDLGTD ptd, VPVOID vp)
 {
     VPVOID             vpData;
@@ -3635,10 +3424,7 @@ VOID Check_ComDlg_pszptr(PCOMMDLGTD ptd, VPVOID vp)
         }
     }
 }
-
-
-
-
+#line 3630
 VOID FASTCALL WOWTellWOWThehDlg(HWND hDlg)
 {
 
@@ -3650,11 +3436,7 @@ VOID FASTCALL WOWTellWOWThehDlg(HWND hDlg)
     }
 
 }
-
-
-
-
-
+#line 3646
 #ifdef DEBUG
 void WCDDumpCHOOSECOLORData16(PCHOOSECOLORDATA16 p16)
 {

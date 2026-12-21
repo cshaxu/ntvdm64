@@ -65,9 +65,7 @@ GLOBAL IMEMBLOCK *sas_mem_map (void);
 GLOBAL void sas_clear_map(void);
 
 IMPORT ULONG Sas_wrap_mask;
-
-
-
+#line 66
 #ifndef MONITOR
 //
 // Pointer to a scratch video buffer. Updated by sim32 routines
@@ -131,12 +129,10 @@ BOOL SetVideoMemory(ULONG iaddr)
 }
 
 #endif
-
-
-
 /********************************************************/
 /* MACROS */
 /* macro to convert the supplied address to intel address */
+#line 135
 #define convert_addr(a,b,c,d) \
         { \
                 if ((a = sim32_effective_addr (b,c)) == (sys_addr)-1)\
@@ -381,8 +377,8 @@ GLOBAL sys_addr sim32_effective_addr IFN2(double_word, addr, BOOL, pm)
 	*/
 #ifndef PROD
 #error Unsupported original configuration
-
 #endif
+#line 374
             return ((sys_addr)-1);
 	}
 	else
@@ -410,8 +406,8 @@ GLOBAL sys_addr sim32_effective_addr_ex IFN3(word, seg, double_word, off, BOOL, 
             */
 #ifndef PROD
 #error Unsupported original configuration
-
 #endif
+#line 403
             return ((sys_addr)-1);
         } else {
             read_descriptor_linear(descr_addr, &entry);
@@ -482,109 +478,12 @@ LOCAL UTINY *reserve_for_sas = NULL;
 
 #ifndef CPU_40_STYLE
 #error Unsupported original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else /* CPU_40_STYLE */
 
 
 // Intel space allocation and deallocation control function for the A4 CPU
 
+#line 576
 GLOBAL UTINY *host_sas_init IFN1(sys_addr, size)
 {
 

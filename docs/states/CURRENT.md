@@ -2,28 +2,43 @@
 
 ## Current Work
 
-**Active: M0 T512 S1** - Inventory actual mvdm-host production use.
+**Active: M0 T512 S2** - Host mirror exclusions, diagnostic coordinates and unused files.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T512 S1 P4, Ordinary, main. |
-| Admission And Approval | Owner directed a read-only production-use audit after b9e00a3a9. |
-| Original Owner Request | Quantify how much of mvdm-host is actually connected to NTVDM. |
+| Identifier Mode | M0 T512 S2 P1, Ordinary, main. |
+| Admission And Approval | Owner closed S1, approved protected C2 edits and combined S2 and S3 with one final Large checkpoint. |
+| Original Owner Request | Compress blank padding, exclude literal-zero arms and retire all files without production use. |
 | Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md). |
-| Objective | Verify remaining literal-zero arms, line padding and unused files. Scope the requested protected-source cleanup. |
-| Non-goals | No product edits, deletions or extrapolation to runtime coverage. |
-| Reference Baseline | 5c8a68e6a, release t511s6a. [T504 measurements](../etc/evidence/t504-mirror.md) provide historical context only. |
-| Files And ABI Surface | Audit tooling and evidence only. No ABI changes. |
-| Applicable Rules | Source, mirror, execution and documentation rules. |
-| Verification | Check manifest, cache, production graphs and maps, reconcile totals and verify documents. |
-| Expected Markers | Separate worker, DLL, profile, headers and uncertain categories without double counts. |
-| Asset Needs | Existing production build outputs and repository sources. |
-| Reporting Requirements | Physical size, use evidence and limits. |
-| Stop Conditions | No implementation or pruning before review. |
-| Exit Criteria | Record candidate populations, recovery source, estimated cost and required checks before changing protected files. |
-| Similar-Issue Sweep | Check other release consumers and generated inputs. |
+| Objective | Apply the [S1 scope](../etc/evidence/t512-s1-cleanup.md), retaining active code and diagnostic coordinates. |
+| Non-goals | No general C1-style rewrite, guest edits, ABI or supported-profile changes. |
+| Reference Baseline | 714fba176, release t511s6a. |
+| Files And ABI Surface | Host mirror and its provenance, inventory and verification. No ABI change. |
+| Applicable Rules | Protected scope explicitly approved. C2 full-file accounting, both CPU profiles and all applicable product gates. |
+| Verification | Check dependencies, preprocessing, exclusions, XP census, from-C2 staged Large delivery. |
+| Expected Markers | Stable active tokens and positions, explicit errors and no unneeded files or padding. |
+| Asset Needs | Existing releases, test assets and supported installations. |
+| Reporting Requirements | Actual counts, diff costs, gate results and residual risks. |
+| Stop Conditions | Unresolved production dependency or change to selected behavior. |
+| Exit Criteria | Reviewed edits, coherent dual release, Large, documentation gate, commit and remote identity. |
+| Similar-Issue Sweep | Check include search, assembly, generation, resources, tooling and supported profiles. |
+
+## S2 Verification
+
+[Combined cleanup](../etc/evidence/t512-s2.md) records 326 edits and
+126 retirements, reducing the inventory by 55,914 lines. The complete
+C2 charge increased by 5,340 lines. Both CPU profiles retain the selected
+preprocessed source and coordinates. One combined from-C2 Large run
+t512s2a passed all 46 planned gates, including 549 unit runs and both
+17-case matrices. The same 13-file package verified at both destinations.
+S2 is ready for owner review. T512 remains open.
+
+## S1 Closure Record
+
+S1 closed at 714fba176 by owner decision. Documentation and audit only.
+Unchanged t511s6a coverage applies. No product or release changes.
 
 P1 [production inventory](../etc/evidence/t512-s1.md) reconciles 1,038 paths.
 299 objects have NTVDM map evidence and 95 more belong to five DLLs.
@@ -34,8 +49,7 @@ P3 [retention review](../etc/evidence/t512-s1-retention.md) records the
 padding history and limits of the proposed savings. Preserve C2 and its
 accounting rules.
 P4 [cleanup review](../etc/evidence/t512-s1-cleanup.md) scopes the requested
-transition from inventory to protected C2 edits. Pending scope confirmation
-under the protected-source and changed-boundary rules. No C1-style conversion.
+transition from inventory to protected C2 edits. Owner approved this scope for S2. No C1-style conversion.
 
 ## T511 Closure Record
 

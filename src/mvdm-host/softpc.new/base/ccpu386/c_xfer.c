@@ -41,9 +41,6 @@ IPT5(
    );
 
 IMPORT IBOOL took_relative_jump;
-
-
-
 /*
    =====================================================================
    INTERNAL FUNCTIONS STARTS HERE.
@@ -54,6 +51,7 @@ IMPORT IBOOL took_relative_jump;
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
 /* Read call gate descriptor.                                         */
 /*~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~*/
+#line 57
 LOCAL VOID
 read_call_gate
        	    		    	    	    	                              

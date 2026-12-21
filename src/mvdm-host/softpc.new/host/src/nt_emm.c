@@ -102,17 +102,8 @@ Defines are:
 
 #ifdef	BACK_M
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #else
+#line 114
 #define	EM_host_address(offset) (EM_host_base_address + offset)
 #define	EM_loads(from, to, length) memcpy(to, get_byte_addr(from), length)
 #define	EM_stores(to, from, length) \
@@ -161,8 +152,8 @@ int host_initialise_EM(short size)
 	if (!NT_SUCCESS(status)) {
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
-
 #endif
+#line 164
 	    return FAILURE;
 	}
 #ifdef EMM_DEBUG
@@ -367,8 +358,8 @@ unsigned short	segment;	 segment in physical address space to
 				 );
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
-
 #endif
+#line 370
 	if (NT_SUCCESS(Status)) {
 	    return(SUCCESS);
 	}
@@ -416,8 +407,8 @@ short		EM_page_no 	Expanded Memory page currently
 
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
-
 #endif
+#line 419
 	Status = VdmUnmapDosMemory(DosIntelPageNo,
 				   EMM_PAGE_SIZE / INTEL_PAGE_SIZE
 				   );

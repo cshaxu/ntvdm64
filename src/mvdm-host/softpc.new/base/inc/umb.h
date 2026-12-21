@@ -15,17 +15,12 @@ Author:
     William Hsieh (williamh) Created 21-Sept-1992
 
 [Environment:]
-
-
-
 [Notes:]
-
-
-
 Revision History:
 
 
 --*/
+#line 29
 #ifndef DWORD
 #define DWORD	unsigned long
 #endif

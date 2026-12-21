@@ -38,9 +38,6 @@ SYSTEM_INFO SysInfo;
 
     return;
 }
-
-
-
 /* xmsQueryExtMem - Get the extended memory for the vdm
  *
  *
@@ -54,6 +51,7 @@ SYSTEM_INFO SysInfo;
  *	     Not Valid
  */
 
+#line 57
 VOID xmsQueryExtMem (VOID)
 {
     setAX((USHORT)(xmsMemorySize));

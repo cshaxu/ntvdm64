@@ -90,8 +90,8 @@ void scs_init(int argc, char **argv)
     if(!DBGInit (argc,argv)) {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 92
         TerminateVDM();
     }
 
@@ -153,13 +153,13 @@ InitialiseDosEmulation(int argc, char **argv)
     TlsDirectError = TlsAlloc();
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
 
     // SetupInstallableVDD ();
 
     /*................................................... Execute reset */
+#line 160
     reset();
 
     SetupInstallableVDD ();
@@ -566,9 +566,9 @@ boolean init_lim_configuration_data(PLIM_CONFIG_DATA lim_data)
 
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
-
 #endif
 
+#line 637
     return TRUE;
 }
 
@@ -646,14 +646,14 @@ unsigned short get_lim_page_frames(USHORT * page_table,
 
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
-
-
 #endif
+#line 717
     return total_phys_pages;
 }
 #endif  /* LIM */
 
 
+#line 722
 VOID SetupInstallableVDD (VOID)
 {
 HANDLE hVDD;
@@ -921,9 +921,7 @@ PMEM_HOOK_DATA pmh = MemHookHead,pmhLast=NULL;
     SetLastError (ERROR_INVALID_PARAMETER);
     return FALSE;
 }
-
-
-
+#line 990
 BOOL
 VDDAllocMem(
 HANDLE  hVDD,
@@ -1034,9 +1032,7 @@ DWORD   count
     count   = (count + HOST_PAGE_SIZE - 1) & ~(HOST_PAGE_SIZE-1);
     return(ReserveUMB(UMB_OWNER_ROM, (PVOID *) &dwStart, &count));
 }
-
-
-
+#line 1103
 VOID
 VDDTerminateVDM()
 {
@@ -1097,39 +1093,8 @@ void nt_std_handle_notification (BOOL fIsRedirection)
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif //X86GFX
+#line 1196
 }
 
 /*** VDDInstallUserHook

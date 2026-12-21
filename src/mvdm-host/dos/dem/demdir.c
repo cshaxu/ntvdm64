@@ -95,9 +95,6 @@ LPSTR  lpDir;
     setCF(0);
     return;
 }
-
-
-
 /* demQueryCurrentDir - Verifies current dir provided in CDS structure
  *                      for $CURRENT_DIR
  *
@@ -114,6 +111,7 @@ LPSTR  lpDir;
  *         FAILURE
  *           Client (CY) = 1 , I24 drive invalid
  */
+#line 117
 VOID demQueryCurrentDir (VOID)
 {
 PCDS  pcds;
@@ -148,9 +146,6 @@ CHAR  EnvVar[] = "=?:";
     setCF(0);
     return;
 }
-
-
-
 /* demSetCurrentDir - Set the current directory
  *
  *
@@ -167,6 +162,7 @@ CHAR  EnvVar[] = "=?:";
  *
  */
 
+#line 170
 extern NTSTATUS demSetCurrentDirectoryLCDS(UCHAR, LPSTR);
 
 VOID demSetCurrentDir (VOID)

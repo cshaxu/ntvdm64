@@ -21,21 +21,11 @@
  */
 #ifdef H2INC
 #error DIVERGENCE MVDM-HOST-DIV-536: H2INC branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 // typedef int INT;
 // typedef DWORD UINT;
+#line 39
 typedef short FAR *LPSHORT;
 typedef char SZ[];
 typedef char FAR *LPSZ;

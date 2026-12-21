@@ -140,10 +140,7 @@ DbgTaskStop(
 
     return( fResult );
 }
-
-
-
-
+#line 147
 VOID WINAPI
 xxxDbgNotifyNewTask(
     LPVOID  lpvNTFrame,

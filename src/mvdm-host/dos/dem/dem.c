@@ -71,13 +71,9 @@ BOOL DemInit (int argc, char *argv[])
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 79
     return TRUE;
 }
 

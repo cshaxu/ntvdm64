@@ -91,9 +91,7 @@ TermWx86System(
        Wx86EmulateX86 = NULL;
        }
 }
-
-
-
+#line 97
 BOOL
 InitWx86System(
    VOID
@@ -190,6 +188,7 @@ ThunkProcDispatchP32(
 
 #endif
 
+#line 193
 char szServicePack[] = "Service Pack 2";
 
 BOOL GtCompGetVersionExA(LPOSVERSIONINFO lpVersionInfo)
@@ -227,14 +226,9 @@ ULONG FASTCALL WK32LoadLibraryEx32W(PVDMFRAME pFrame)
 
 #ifdef i386
 #error DIVERGENCE MVDM-HOST-DIV-589: historical i386 WOW branch is not selected
-
-
-
-
-
-
 #endif
 
+#line 238
     GETARGPTR(pFrame, sizeof(*parg16), parg16);
     GETVDMPTR(parg16->lpszLibFile,0,psz1);
 
@@ -314,12 +308,9 @@ ULONG FASTCALL WK32LoadLibraryEx32W(PVDMFRAME pFrame)
 
 #ifdef i386
 #error DIVERGENCE MVDM-HOST-DIV-589: historical i386 WOW branch is not selected
-
-
-
-
 #endif
 
+#line 323
     return (ULONG)hinstance;
 }
 
@@ -414,48 +405,10 @@ ULONG FASTCALL WK32GetVDMPointer32W(PVDMFRAME pFrame)
 
 #if !defined(i386) && !defined(WOW_X86_GENERIC_CALL)
 #error Unsupported RISC generic thunk configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 
+#line 459
 ULONG FASTCALL WK32ICallProc32W(PVDMFRAME pFrame)
 {
 

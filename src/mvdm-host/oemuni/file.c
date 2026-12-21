@@ -11,9 +11,7 @@
 #include <oemuni.h>
 #include "oem.h"
 #include "compat/include/guest_oem_bindings.h" /* DIVERGENCE(T486): common guest filesystem binding. */
-
-
-
+#line 17
 BOOL
 CheckForSameCurdir(
     PUNICODE_STRING PathName
@@ -52,9 +50,7 @@ CheckForSameCurdir(
 
     return rv;
 }
-
-
-
+#line 58
 HANDLE
 WINAPI
 CreateFileOem(
@@ -136,9 +132,7 @@ Routine Description:
 
     return hFile;
 }
-
-
-
+#line 142
 BOOL
 APIENTRY
 SetFileAttributesOem(
@@ -177,9 +171,7 @@ Routine Description:
                 )
             );
 }
-
-
-
+#line 183
 DWORD
 APIENTRY
 GetFileAttributesOem(
@@ -214,9 +206,7 @@ Routine Description:
         }
     return ( GetFileAttributesW(Unicode->Buffer) );
 }
-
-
-
+#line 220
 BOOL
 APIENTRY
 DeleteFileOem(
@@ -250,10 +240,7 @@ Routine Description:
         }
     return ( DeleteFileW(Unicode->Buffer) );
 }
-
-
-
-
+#line 257
 BOOL
 APIENTRY
 MoveFileOem(
@@ -436,10 +423,7 @@ Routine Description:
         }
     return ReturnValue;
 }
-
-
-
-
+#line 443
 BOOL
 APIENTRY
 FindNextFileOem(
@@ -488,10 +472,7 @@ Routine Description:
         }
     return ReturnValue;
 }
-
-
-
-
+#line 495
 DWORD
 APIENTRY
 GetFullPathNameOem(
@@ -515,8 +496,8 @@ Routine Description:
     ULONG UnicodeLength;
 #ifdef FE_SB
 #error Excluded unsupported FE_SB OEM file profile
-
 #endif
+#line 520
     UNICODE_STRING UnicodeString;
     UNICODE_STRING UnicodeResult;
     OEM_STRING OemString;
@@ -557,9 +538,8 @@ Routine Description:
                         );
 #ifdef FE_SB
 #error Excluded unsupported FE_SB OEM file profile
-
-
 #else
+#line 563
     UnicodeLength >>= 1;
 #endif
     if ( UnicodeLength >= MAX_PATH )
@@ -587,9 +567,8 @@ Routine Description:
                 else {
 #ifdef FE_SB
 #error Excluded unsupported FE_SB OEM file profile
-
-
 #else
+#line 581
                     UnicodeResult.Length = (USHORT)((FilePart - Ubuff)*sizeof(WCHAR));
                     *lpFilePart = (PSZ)(RtlUnicodeStringToOemSize(&UnicodeResult)-1);
 #endif
@@ -646,9 +625,8 @@ Routine Description:
 
 #ifdef FE_SB
 #error Excluded unsupported FE_SB OEM file profile
-
-
 #else
+#line 638
     if ( nBufferLength >= RtlUnicodeStringToOemSize(Unicode) ) {
 #endif
         OemString.Buffer = lpBuffer;
@@ -670,11 +648,7 @@ Routine Description:
 
     return ReturnValue;
 }
-
-
-
-
-
+#line 664
 BOOL
 APIENTRY
 SetCurrentDirectoryOem(
@@ -756,9 +730,7 @@ Routine Description:
         }
     return ( CreateDirectoryW(Unicode->Buffer,lpSecurityAttributes) );
 }
-
-
-
+#line 748
 BOOL
 APIENTRY
 RemoveDirectoryOem(
@@ -793,11 +765,7 @@ Routine Description:
         }
     return ( RemoveDirectoryW(Unicode->Buffer) );
 }
-
-
-
-
-
+#line 787
 UINT
 APIENTRY
 GetDriveTypeOem(
@@ -835,10 +803,7 @@ Routine Description:
         }
     return (GetDriveTypeW(Unicode->Buffer));
 }
-
-
-
-
+#line 828
 BOOL
 APIENTRY
 GetDiskFreeSpaceOem(
@@ -886,9 +851,7 @@ Routine Description:
                 )
             );
 }
-
-
-
+#line 878
 BOOL
 APIENTRY
 GetVolumeInformationOem(
@@ -1034,12 +997,7 @@ Routine Description:
 
     return ReturnValue;
 }
-
-
-
-
-
-
+#line 1029
 VOID
 APIENTRY
 OutputDebugStringOem(

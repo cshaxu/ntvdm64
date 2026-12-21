@@ -20,9 +20,6 @@ Revision History:
         Created
 
 --*/
-
-
-
 /* ASM
 include bop.inc
 
@@ -32,14 +29,12 @@ SVC     macro   SvcNum
 endm
 
 */
-
-
-
 //
 // Note: the order has no bearing on the order of the 5f dispatch table or
 // vice versa. However, the order must be contiguous
 //
 
+#line 43
 #define SVC_RDRINITIALIZE       0x00    // redir loaded
 #define SVC_RDRUNINITIALIZE     0x01    // redir unloaded
 #define SVC_RDRQNMPIPEINFO      0x02    // DosQNmPipeInfo

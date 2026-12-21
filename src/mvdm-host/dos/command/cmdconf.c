@@ -56,9 +56,7 @@ BOOLEAN fKoreanCP;
 
 DWORD dwLenSysRoot;
 CHAR  achSysRoot[64];
-
-
-
+#line 60
 void  ExpandConfigFiles(BOOLEAN bConfig);
 DWORD WriteExpanded(HANDLE hFile,  CHAR *pch, DWORD dwBytes);
 void  WriteFileAssert(HANDLE hFile, CHAR *pBuff, DWORD dwBytes);
@@ -111,9 +109,6 @@ ErrExit:
      RcErrorDialogBox(ED_INITMEMERR, pchTmpConfigFile, NULL);
      TerminateVDM();
 }
-
-
-
 /* cmdGetAutoexecBat - Creates a temp file to replace c:\autoexec.bat
  *
  *  Entry - Client  (DS:DX)  pointer to receive file name
@@ -124,6 +119,7 @@ ErrExit:
  *
  *  The buffer to receive the file name must be at least 64 bytes
  */
+#line 125
 VOID cmdGetAutoexecBat (VOID)
 {
      UNICODE_STRING Unicode;
@@ -172,13 +168,11 @@ ErrExit:
      RcErrorDialogBox(ED_INITMEMERR, pchTmpConfigFile, NULL);
      TerminateVDM();  // skip cleanup since I insist that we exit!
 }
-
-
-
 /*
  *  DeleteConfigFiles - Deletes the temporray config files created
  *                      by cmdGetAutoexecBat and cmdGetConfigSys
  */
+#line 180
 VOID DeleteConfigFiles(VOID)
 {
     if (pchTmpConfigFile)  {
@@ -203,14 +197,12 @@ VOID DeleteConfigFiles(VOID)
 
     return;
 }
-
-
-
 // if it is a config command
 //    returns pointer to character immediatly following the equal sign
 // else
 //    returns NULL
 
+#line 212
 PCHAR IsConfigCommand(PCHAR pConfigCommand, int CmdLen, PCHAR pLine)
 {
       PCHAR pch;
@@ -257,11 +249,6 @@ BOOLEAN IsHBIOSConfig(PCHAR pCommand, int CmdLen, PCHAR pLine)
 
 }
 #endif
-
-
-
-
-
 /*
  *  Preprocesses the specfied config file (config.sys\autoexec.bat)
  *  into a temporary file.
@@ -278,6 +265,7 @@ BOOLEAN IsHBIOSConfig(PCHAR pCommand, int CmdLen, PCHAR pLine)
  *  entry: BOOLEAN bConfig : TRUE  - config.sys
  *                           FALSE - autoexec.bat
  */
+#line 279
 void ExpandConfigFiles(BOOLEAN bConfig)
 {
    DWORD  dw, dwRawFileSize;
@@ -587,9 +575,7 @@ void ExpandConfigFiles(BOOLEAN bConfig)
        WriteFileAssert(hTmpFile,achEOL,sizeof(achEOL) - sizeof(CHAR));
 
        }  // END, while (dwRawFileSize)
-
-
-
+#line 591
     if (bConfig)  {
         UINT OemCP;
 #if defined(JAPAN) || defined(KOREA)
@@ -624,9 +610,6 @@ void ExpandConfigFiles(BOOLEAN bConfig)
                 "%s=%3.3u,%3.3u,%s\\system32\\%s.sys%s",
                 achCOUNTRY, CtryId, OemCP, achSysRoot, achCOUNTRY, achEOL);
         WriteFileAssert(hTmpFile,achRawFile,strlen(achRawFile));
-
-
-
          /*  We cannot allow the user to set an incorrect shell= command
           *  so we will contruct the correct shell= command appending
           *  either (in order of precedence):
@@ -640,6 +623,7 @@ void ExpandConfigFiles(BOOLEAN bConfig)
           */
 
            // write shell=....
+#line 641
         sprintf(achRawFile,
                 "%s=%s%s /p %s\\system32",
                 achSHELL,achSysRoot, achCOMMAND, achSysRoot);
@@ -700,15 +684,12 @@ void ExpandConfigFiles(BOOLEAN bConfig)
     }
 
 }
-
-
-
-
 /*
  *  WriteExpanded - writes up to dwChars or EOL, expanding %SystemRoot%
  *                  returns number of CHARs processed in buffer
  *                          (not number of bytes actually written)
  */
+#line 710
 DWORD WriteExpanded(HANDLE hFile,  CHAR *pch, DWORD dwChars)
 {
   DWORD dw;
@@ -777,10 +758,6 @@ DWORD WriteExpanded(HANDLE hFile,  CHAR *pch, DWORD dwChars)
 
   return (dwSave - dwChars);
 }
-
-
-
-
 /*
  *  WriteFileAssert
  *
@@ -788,6 +765,7 @@ DWORD WriteExpanded(HANDLE hFile,  CHAR *pch, DWORD dwChars)
  *  If one occurs displays warning popup and terminates the vdm.
  *
  */
+#line 789
 void WriteFileAssert(HANDLE hFile, CHAR *pBuff, DWORD dwBytes)
 {
   DWORD dw;

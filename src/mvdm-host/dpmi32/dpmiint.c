@@ -148,24 +148,9 @@ Routine Description:
 
 #if defined(_X86_) && !defined(CCPU)
 #error Unsupported kernel VDM interrupt registration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif      //_X86_
 
+#line 136
     return TRUE;
 }
 
@@ -598,13 +583,8 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
+#line 564
     }
 
     DBGTRACE(VDMTR_TYPE_DPMI | DPMI_DISPATCH_INT, (USHORT)IntNumber, 0);
@@ -730,32 +710,8 @@ Routine Description:
     //
 #if defined(_X86_) && !defined(CCPU)
 #error Excluded unsupported i386 kernel VDM interrupt return
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 710
     if (EndUseLockedPMStack()) {
         ULONG NewEIP, NewEFLAGS, NewCS;
 
@@ -839,28 +795,8 @@ Routine Description:
 
 #if defined(_X86_) && !defined(CCPU)
 #error Excluded unsupported i386 kernel VDM interrupt return
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 815
     if (EndUseLockedPMStack()) {
         ULONG NewEIP, NewCS, NewEFLAGS;
 
@@ -1023,20 +959,16 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
+#line 979
     DBGTRACE(VDMTR_TYPE_DPMI | DPMI_DISPATCH_FAULT, (USHORT)IntNumber, 0);
     return TRUE;
 }
 
 #endif // _X86_
 
+#line 985
 VOID
 DpmiFaultHandlerIret16(
     VOID

@@ -307,10 +307,6 @@ VOID demDOSDispCall(VOID)
 #endif // NEC_98
 #endif
 }
-
-
-
-
 /* demDOSDispRet
  *
  * This SVC is made by System_Call upon exiting from the dos
@@ -320,6 +316,7 @@ VOID demDOSDispCall(VOID)
  * Exit  - SUCCESS returns, if being debugged and DEMDOSDISP&fShowSvcMsg
  *                          dumps user app's registers
  */
+#line 323
 VOID demDOSDispRet(VOID)
 {
 #if DEVL
@@ -405,9 +402,6 @@ VOID demLoadDosAppSym(VOID)
                         MAKELONG(getAX(), getDX()) );
 
 }
-
-
-
 /* demFreeDosAppSym - Free Dos Apps Symbols
  *
  * This SVC is made by NTDOS.SYS,$exec to Free Dos App symbols
@@ -417,6 +411,7 @@ VOID demLoadDosAppSym(VOID)
  * Exit  - SUCCESS returns, raises debug exception, if being debugged
  *
  */
+#line 420
 VOID demFreeDosAppSym(VOID)
 {
 
@@ -599,13 +594,10 @@ void SignalSegmentNotice(WORD  wType,
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
     // Send it to the debugger
+#line 609
     DbgSegmentNotice(wType, wModuleSeg, wLoadSeg, wNewSeg, lpModuleName, ach, dwImageLen);
 }
 

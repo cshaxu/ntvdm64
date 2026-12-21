@@ -385,12 +385,8 @@ ULONG FASTCALL WU32SystemParametersInfo(PVDMFRAME pFrame)
     default:
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
 #endif
+#line 394
         break;
     }
 
@@ -591,12 +587,8 @@ ULONG FASTCALL WU32SystemParametersInfo(PVDMFRAME pFrame)
     default:
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
 #endif
+#line 600
         break;
     }
 
@@ -651,9 +643,7 @@ ULONG FASTCALL WU32GetWindowPlacement(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN (ul);
 }
-
-
-
+#line 657
 ULONG FASTCALL WU32GetFreeSystemResources(PVDMFRAME pFrame)
 {
     ULONG ul = 90;

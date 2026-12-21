@@ -186,9 +186,6 @@ FARPROC Get_MultiMedia_ProcAddress( LPSTR lpstrProcName );
     }
 
 #define MIN_WOW_TIME_PERIOD 0x10
-
-
-
 /* -----------------------------------------------------------------------
  *
  * MCI Command Thunks
@@ -200,6 +197,7 @@ FARPROC Get_MultiMedia_ProcAddress( LPSTR lpstrProcName );
 * MCI Command Thunks function prototypes.
 *
 \**************************************************************************/
+#line 203
 INT ThunkMciCommand16( MCIDEVICEID OrigDevice, UINT OrigCommand, DWORD OrigFlags,
                        DWORD OrigParms, PDWORD pNewParms, LPWSTR *lplpCommand,
                        PUINT puTable );
@@ -237,38 +235,9 @@ VOID UnThunkStatusCmd( MCIDEVICEID devID, DWORD OrigFlags,
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
 
+#line 272
 #define dprintf( _x_ )
 #define dprintf1( _x_ )
 #define dprintf2( _x_ )

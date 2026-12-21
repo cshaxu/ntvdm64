@@ -28,18 +28,11 @@
 
 #ifdef i386
 #error Excluded unsupported i386 WOW header profile
-
-
-
-
-
-
-
-
 #endif
 
 /* WOW constants
  */
+#line 43
 #define MAX_VDMFILENAME 144 // must be >= 144 (see GetTempFileName)
 #define GRAINYTIC_RES   0x3f // will truncate to lower multiple of 64
 
@@ -57,8 +50,8 @@
 #undef  LOG
 #ifdef  NOLOG
 #error DIVERGENCE MVDM-HOST-DIV-536: NOLOG branch is not selected; see mirror register.
-
 #else
+#line 62
 #define SETREQLOG(l) iReqLogLevel = (l)
 #define LOG(l,args)  {SETREQLOG(l) ; logprintf args;}
 #endif
@@ -66,11 +59,8 @@
 
 #ifdef  DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-596: DEBUG header profile is not selected
-
-
-
-
 #else
+#line 74
 #define STATIC static
 #define INT3()
 #define IFDEBUG(f)
@@ -516,10 +506,7 @@ typedef struct _KERNINGPAIR16 {        /* k16 */
 } KERNINGPAIR16;
 typedef KERNINGPAIR16 UNALIGNED *PKERNINGPAIR16;
 typedef VPVOID VPKERNINGPAIR16;
-
-
-
-
+#line 523
 typedef struct _MSG16 {         /* msg16 */
     HWND16  hwnd;
     WORD    message;
@@ -593,9 +580,7 @@ typedef struct  _CLIENTCREATESTRUCT16 { /* ccs16 */
     WORD    idFirstChild;
 } CLIENTCREATESTRUCT16;
 typedef CLIENTCREATESTRUCT16 UNALIGNED *PCLIENTCREATESTRUCT16;
-
-
-
+#line 599
 typedef struct _LOGPALETTE16 {      /* logpal16 */
     WORD    palVersion;
     WORD    palNumEntries;
@@ -1557,14 +1542,11 @@ typedef VPVOID VPOLDCURSORICONRESOURCE16;
 #else // !FE_SB
 #define RET_MAX              60
 #endif // !FE_SB
-
-
-
-
 /* Module IDs
  *
  * Module IDs are OR'ed with API IDs to produce Call IDs
  */
+#line 1568
 #define MOD_MASK        0xF000
 #define FUN_MASK        0x0FFF
 
@@ -1638,9 +1620,6 @@ ifdef FE_SB
     externA  __MOD_WINNLS
     externA  __MOD_WIFEMAN
 endif ; FE_SB
-
-
-
     ifidni <mod>,<USER>
         cProc I&func,<PUBLIC,FAR,PASCAL,NODATA,WIN>
 

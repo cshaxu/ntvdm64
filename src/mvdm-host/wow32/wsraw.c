@@ -83,10 +83,6 @@ BOOL WSThunkSendBuffer(IN  INT    BufferLength,
                        OUT PBYTE  *buffer);
 
 VOID WSUnthunkSendBuffer(IN PBYTE buffer);
-
-
-
-
 /*++
 
  GENERIC FUNCTION PROTOTYPE:
@@ -152,6 +148,7 @@ NOTE:
 --*/
 
 
+#line 155
 ULONG FASTCALL WWS32accept(PVDMFRAME pFrame)
 {
     ULONG      ul = GETWORD16(INVALID_SOCKET);
@@ -238,15 +235,7 @@ exit:
     RETURN( ul );
 
 } // WWS32accept
-
-
-
-
-
-
-
-
-
+#line 250
 ULONG FASTCALL WWS32bind(PVDMFRAME pFrame)
 {
     ULONG       ul = GETWORD16(INVALID_SOCKET);
@@ -300,15 +289,7 @@ exit:
     RETURN( ul );
 
 } // WWS32bind
-
-
-
-
-
-
-
-
-
+#line 312
 ULONG FASTCALL WWS32closesocket(PVDMFRAME pFrame)
 {
     ULONG     ul = GETWORD16(INVALID_SOCKET);
@@ -350,14 +331,7 @@ exit:
     RETURN( ul );
 
 } // WWS32closesocket
-
-
-
-
-
-
-
-
+#line 361
 ULONG FASTCALL WWS32connect(PVDMFRAME pFrame)
 {
     ULONG      ul = GETWORD16(INVALID_SOCKET);
@@ -411,14 +385,7 @@ exit:
     RETURN( ul );
 
 } // WWS32connect
-
-
-
-
-
-
-
-
+#line 422
 ULONG FASTCALL WWS32getpeername(PVDMFRAME pFrame)
 {
     ULONG       ul = GETWORD16(INVALID_SOCKET);
@@ -480,14 +447,7 @@ exit:
     RETURN( ul );
 
 } // WWS32getpeername
-
-
-
-
-
-
-
-
+#line 491
 ULONG FASTCALL WWS32getsockname(PVDMFRAME pFrame)
 {
     ULONG       ul = GETWORD16(INVALID_SOCKET);
@@ -547,15 +507,7 @@ exit:
     RETURN( ul );
 
 } // WWS32getsockname
-
-
-
-
-
-
-
-
-
+#line 559
 ULONG FASTCALL WWS32getsockopt(PVDMFRAME pFrame)
 {
     ULONG       ul = GETWORD16(INVALID_SOCKET);
@@ -649,15 +601,7 @@ exit:
     RETURN( ul );
 
 } // WWS32getsockopt
-
-
-
-
-
-
-
-
-
+#line 661
 ULONG FASTCALL WWS32htonl(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -672,15 +616,7 @@ ULONG FASTCALL WWS32htonl(PVDMFRAME pFrame)
     RETURN( ul );
 
 } // WWS32htonl
-
-
-
-
-
-
-
-
-
+#line 684
 ULONG FASTCALL WWS32htons(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -695,15 +631,7 @@ ULONG FASTCALL WWS32htons(PVDMFRAME pFrame)
     RETURN( ul );
 
 } // WWS32htons
-
-
-
-
-
-
-
-
-
+#line 707
 ULONG FASTCALL WWS32inet_addr(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -754,15 +682,7 @@ ULONG FASTCALL WWS32inet_addr(PVDMFRAME pFrame)
     RETURN( ul );
 
 } // WWS32inet_addr
-
-
-
-
-
-
-
-
-
+#line 766
 ULONG FASTCALL WWS32inet_ntoa(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -794,15 +714,7 @@ ULONG FASTCALL WWS32inet_ntoa(PVDMFRAME pFrame)
     RETURN( ul );
 
 } // WWS32inet_ntoa
-
-
-
-
-
-
-
-
-
+#line 806
 ULONG FASTCALL WWS32ioctlsocket(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -893,15 +805,7 @@ exit:
     RETURN( ul );
 
 } // WWS32ioctlsocket
-
-
-
-
-
-
-
-
-
+#line 905
 ULONG FASTCALL WWS32listen(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -929,15 +833,7 @@ exit:
     RETURN( ul );
 
 } // WWS32listen
-
-
-
-
-
-
-
-
-
+#line 941
 ULONG FASTCALL WWS32ntohl(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -952,15 +848,7 @@ ULONG FASTCALL WWS32ntohl(PVDMFRAME pFrame)
     RETURN( ul );
 
 } // WWS32ntohl
-
-
-
-
-
-
-
-
-
+#line 964
 ULONG FASTCALL WWS32ntohs(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -975,15 +863,7 @@ ULONG FASTCALL WWS32ntohs(PVDMFRAME pFrame)
     RETURN( ul );
 
 } // WWS32ntohs
-
-
-
-
-
-
-
-
-
+#line 987
 ULONG FASTCALL WWS32recv(PVDMFRAME pFrame)
 {
     ULONG       ul = GETWORD16(INVALID_SOCKET);
@@ -1032,15 +912,7 @@ exit:
     RETURN( ul );
 
 } // WWS32recv
-
-
-
-
-
-
-
-
-
+#line 1044
 ULONG FASTCALL WWS32recvfrom(PVDMFRAME pFrame)
 {
     ULONG       ul = GETWORD16(INVALID_SOCKET);
@@ -1119,15 +991,7 @@ exit:
     RETURN( ul );
 
 } // WWS32recvfrom
-
-
-
-
-
-
-
-
-
+#line 1131
 ULONG FASTCALL WWS32select(PVDMFRAME pFrame)
 {
     ULONG ul = (ULONG)GETWORD16( SOCKET_ERROR );
@@ -1307,15 +1171,7 @@ exit:
     RETURN( ul );
 
 } // WWS32select
-
-
-
-
-
-
-
-
-
+#line 1319
 ULONG FASTCALL WWS32send(PVDMFRAME pFrame)
 {
     ULONG       ul = GETWORD16(INVALID_SOCKET);
@@ -1364,14 +1220,7 @@ exit:
     RETURN( ul );
 
 } // WWS32send
-
-
-
-
-
-
-
-
+#line 1375
 ULONG FASTCALL WWS32sendto(PVDMFRAME pFrame)
 {
     ULONG      ul = GETWORD16(INVALID_SOCKET);
@@ -1440,15 +1289,7 @@ exit:
     RETURN( ul );
 
 } // WWS32sendto
-
-
-
-
-
-
-
-
-
+#line 1452
 ULONG FASTCALL WWS32setsockopt(PVDMFRAME pFrame)
 {
     ULONG    ul = GETWORD16(INVALID_SOCKET);
@@ -1511,15 +1352,7 @@ exit:
     RETURN( ul );
 
 } // WWS32setsockopt
-
-
-
-
-
-
-
-
-
+#line 1523
 ULONG FASTCALL WWS32shutdown(PVDMFRAME pFrame)
 {
     ULONG    ul = GETWORD16(INVALID_SOCKET);
@@ -1546,16 +1379,7 @@ exit:
     RETURN( ul );
 
 } // WWS32shutdown
-
-
-
-
-
-
-
-
-
-
+#line 1559
 ULONG FASTCALL WWS32socket(PVDMFRAME pFrame)
 {
     ULONG      ul = GETWORD16(INVALID_SOCKET);
@@ -1603,20 +1427,11 @@ ULONG FASTCALL WWS32socket(PVDMFRAME pFrame)
     RETURN( ul );
 
 } // WWS32socket
-
-
-
-
-
-
-
-
-
-
 //
 // Routines for converting between 16- and 32-bit FD_SET structures.
 //
 
+#line 1620
 PFD_SET AllocateFdSet32(IN PFD_SET16 FdSet16)
 {
     int bytes = 4 + (FETCHWORD(FdSet16->fd_count) * sizeof(SOCKET));
@@ -1624,15 +1439,7 @@ PFD_SET AllocateFdSet32(IN PFD_SET16 FdSet16)
     return (PFD_SET)( malloc_w(bytes) );
 
 } // AlloacteFdSet32
-
-
-
-
-
-
-
-
-
+#line 1636
 INT ConvertFdSet16To32(IN PFD_SET16 FdSet16,
                        IN PFD_SET FdSet32)
 {
@@ -1651,14 +1458,7 @@ INT ConvertFdSet16To32(IN PFD_SET16 FdSet16,
     return 0;
 
 } // ConvertFdSet16To32
-
-
-
-
-
-
-
-
+#line 1662
 VOID ConvertFdSet32To16(IN PFD_SET FdSet32,
                         IN PFD_SET16 FdSet16)
 {
@@ -1676,20 +1476,11 @@ VOID ConvertFdSet32To16(IN PFD_SET FdSet32,
     }
 
 } // ConvertFdSet32To16
-
-
-
-
-
-
-
-
-
-
 //
 // Routines for aliasing 32-bit socket handles to 16-bit handles.
 //
 
+#line 1693
 PWINSOCK_SOCKET_INFO FindSocketInfo16(IN SOCKET h32,
                                       IN HAND16 h16)
 {
@@ -1718,14 +1509,7 @@ PWINSOCK_SOCKET_INFO FindSocketInfo16(IN SOCKET h32,
     return NULL;
 
 } // FindSocketInfo16
-
-
-
-
-
-
-
-
+#line 1729
 HAND16 AllocateUnique16BitHandle(VOID)
 {
 
@@ -1837,15 +1621,7 @@ HAND16 AllocateUnique16BitHandle(VOID)
     return 0;
 
 } // AllocateUnique16BitHandle
-
-
-
-
-
-
-
-
-
+#line 1849
 HAND16 GetWinsock16(IN INT h32,
                     IN INT iClass)
 {
@@ -1904,14 +1680,7 @@ HAND16 GetWinsock16(IN INT h32,
     return h16;
 
 } // GetWinsock16
-
-
-
-
-
-
-
-
+#line 1915
 VOID FreeWinsock16(IN HAND16 h16)
 {
     PWINSOCK_SOCKET_INFO socketInfo;
@@ -1932,14 +1701,7 @@ VOID FreeWinsock16(IN HAND16 h16)
     return;
 
 } // FreeWinsock16
-
-
-
-
-
-
-
-
+#line 1943
 DWORD GetWinsock32(IN HAND16 h16)
 {
     PWINSOCK_SOCKET_INFO socketInfo;
@@ -1966,14 +1728,7 @@ DWORD GetWinsock32(IN HAND16 h16)
     return socket32;
 
 } // GetWinsock32
-
-
-
-
-
-
-
-
+#line 1977
 int SocketOption16To32(IN WORD SocketOption16)
 {
 
@@ -1984,15 +1739,7 @@ int SocketOption16To32(IN WORD SocketOption16)
     return (int)SocketOption16;
 
 } // SocketOption16To32
-
-
-
-
-
-
-
-
-
+#line 1996
 DWORD WSGetWinsock32 (IN  HAND16 h16,
                       OUT PULONG pul)
 {
@@ -2012,14 +1759,7 @@ DWORD WSGetWinsock32 (IN  HAND16 h16,
     return(s32);
 
 }
-
-
-
-
-
-
-
-
+#line 2023
 BOOL WSThunkAddrBufAndLen(IN  PSOCKADDR  fastSockaddr, 
                           IN  VPSOCKADDR vpSockAddr16,
                           IN  VPWORD     vpwAddrLen16,
@@ -2066,15 +1806,7 @@ BOOL WSThunkAddrBufAndLen(IN  PSOCKADDR  fastSockaddr,
     FREEVDMPTR(addressLength16);
     return(TRUE);
 }
-
-
-
-
-
-
-
-
-
+#line 2078
 VOID WSUnThunkAddrBufAndLen(IN ULONG      ret,
                             IN VPWORD     vpwAddrLen16,
                             IN VPSOCKADDR vpSockAddr16,
@@ -2110,14 +1842,7 @@ VOID WSUnThunkAddrBufAndLen(IN ULONG      ret,
     FREEVDMPTR(addressLength16);
     FREEVDMPTR(Sockaddr);
 }
-
-
-
-
-
-
-
-
+#line 2121
 BOOL WSThunkAddrBuf(IN  INT         addressLength,
                     IN  VPSOCKADDR  vpSockAddr16,
                     IN  PSOCKADDR   fastSockaddr, 
@@ -2156,14 +1881,7 @@ BOOL WSThunkAddrBuf(IN  INT         addressLength,
     return(TRUE);
 
 }
-
-
-
-
-
-
-
-
+#line 2167
 VOID WSUnThunkAddrBuf(IN PSOCKADDR  fastSockaddr, 
                       IN PSOCKADDR  realSockaddr)
 {
@@ -2173,18 +1891,7 @@ VOID WSUnThunkAddrBuf(IN PSOCKADDR  fastSockaddr,
 
         }
 }
-
-
-
-
-
-
-
-
-
-
-
-
+#line 2188
 BOOL WSThunkRecvBuffer(IN  INT    BufferLength,
                        IN  VPBYTE vpBuf16,
                        OUT PBYTE  *buffer)
@@ -2209,14 +1916,7 @@ BOOL WSThunkRecvBuffer(IN  INT    BufferLength,
     return(TRUE);
         
 }
-
-
-
-
-
-
-
-
+#line 2220
 VOID WSUnthunkRecvBuffer(IN INT    cBytes,
                          IN INT    BufferLength, 
                          IN VPBYTE vpBuf16,
@@ -2240,12 +1940,7 @@ VOID WSUnthunkRecvBuffer(IN INT    cBytes,
     FREEVDMPTR(lpBuf16);
 
 }
-
-
-
-
-
-
+#line 2249
 BOOL WSThunkSendBuffer(IN  INT    BufferLength, 
                        IN  VPBYTE vpBuf16,
                        OUT PBYTE  *buffer)
@@ -2275,12 +1970,7 @@ BOOL WSThunkSendBuffer(IN  INT    BufferLength,
     return(TRUE);
         
 }
-
-
-
-
-
-
+#line 2284
 VOID WSUnthunkSendBuffer(IN PBYTE buffer)
 {
 

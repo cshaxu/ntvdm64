@@ -454,10 +454,7 @@ Return Value:
     return(RegDeleteKey(hKey,lpszSubKey));
 
 }
-
-
-
-
+#line 461
 ULONG FASTCALL WS32RegSetValue(PVDMFRAME pFrame)
 {
     register PREGSETVALUE16 parg16;
@@ -528,9 +525,7 @@ ULONG FASTCALL WS32RegSetValue(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
+#line 534
 ULONG FASTCALL WS32RegQueryValue(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -679,10 +674,7 @@ ULONG FASTCALL WS32RegQueryValue(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
+#line 686
 ULONG FASTCALL WS32RegEnumKey(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -726,9 +718,7 @@ ULONG FASTCALL WS32DragAcceptFiles(PVDMFRAME pFrame)
 
     RETURN(ul);
 }
-
-
-
+#line 732
 ULONG FASTCALL WS32DragQueryFile(PVDMFRAME pFrame)
 {
     ULONG ul = 0l;
@@ -799,15 +789,13 @@ ULONG FASTCALL WS32ShellAbout (PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 // NOTE : The return value can be instance handle or the handle of a
 //        DDE server. So, take this information into account while debugging
 //        the effect of the return value from this API. ChandanC 4/24/92.
 //        You would notice that I am treating the return value as HINSTANCE.
 //
 
+#line 811
 ULONG FASTCALL WS32ShellExecute (PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -1235,10 +1223,7 @@ LPDROPALIAS DropFilesFind(DWORD h, UINT fInput, LPDROPALIAS* ppPrev)
 
    return(lpT);
 }
-
-
-
-
+#line 1242
 DWORD DropFilesHandler(HAND16 h16, HANDLE h32, UINT flInput)
 {
     LPDROPALIAS lpT;
@@ -1360,15 +1345,13 @@ BOOL FindAndReleaseHDrop16 (HAND16 h16)
 
    return(NULL != lpT);
 }
-
-
-
 //****************************************************************************
 // CopyDropFilesStruct -
 //
 //   returns h16.
 //****************************************************************************
 
+#line 1372
 HAND16 CopyDropFilesFrom32(HANDLE h32)
 {
     UINT cbSize;

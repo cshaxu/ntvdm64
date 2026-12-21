@@ -10,12 +10,10 @@
  *
  * Notes        : None
  */
-
-
-
 /* @(#)keyba.h	1.10 08/10/92 Copyright Insignia Solutions Ltd."; */
 
 
+#line 19
 #define RESEND_CODE 0xfe
 #define ACK_CODE 0xfa
 #define BAT_COMPLETION_CODE 0xaa

@@ -207,9 +207,6 @@ ULONG FASTCALL WU32AppendMenu(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 /*++
     BOOL ChangeMenu(<hMenu>,<wIDChangeItem>,<lpNewItem>,<wIDNewItem>,<wFlags>)
     HMENU <hMenu>;
@@ -371,6 +368,7 @@ ULONG FASTCALL WU32AppendMenu(PVDMFRAME pFrame)
         item.
 --*/
 
+#line 374
 ULONG FASTCALL WU32ChangeMenu(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -1125,9 +1123,7 @@ ULONG FASTCALL WU32LoadMenu(PVDMFRAME pFrame)
                                               lpResData,
                                               cb,
                                               FALSE));
-
-
-
+#line 1131
         free_w (lpResData);
     }
 
@@ -1340,9 +1336,7 @@ ULONG FASTCALL WU32ModifyMenu(PVDMFRAME pFrame)
     PSZ psz5;
     register PMODIFYMENU16 parg16;
     UINT wIDNewItem;
-
-
-
+#line 1346
     GETARGPTR(pFrame, sizeof(MODIFYMENU16), parg16);
 
     if (parg16->f3 & MF_BITMAP) {
@@ -1360,9 +1354,7 @@ ULONG FASTCALL WU32ModifyMenu(PVDMFRAME pFrame)
 
     if (parg16->f3 & MF_POPUP)
         wIDNewItem = (UINT) HMENU32(parg16->f4);
-
-
-
+#line 1366
     ul = GETBOOL16(ModifyMenu(
     HMENU32(parg16->f1),
     WORD32(parg16->f2),

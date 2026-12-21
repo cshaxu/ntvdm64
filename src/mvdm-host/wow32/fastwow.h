@@ -13,69 +13,31 @@
 
 #if defined(i386) && !defined(DEBUG_OR_WOWPROFILE)
 #error Unsupported excluded original configuration
-
-
 #else
 
+#line 20
 #define FASTBOPPING     0
 
 #endif
 
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-
-
 #endif
 
+#line 30
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-
-
-
-
-
-
 #endif
 
 //#if FASTBOPPING
 //
 // Used to put lock prefixes in appropriate places for MP machines
 //
+#line 44
 extern VOID FastWowFirstCode(VOID);
 extern VOID FixLocks(VOID);
 //#endif
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif

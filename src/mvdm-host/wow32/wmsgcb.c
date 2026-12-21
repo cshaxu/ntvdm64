@@ -22,49 +22,8 @@ MODNAME(wmsgcb.c);
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
-
-
-
+#line 66
 BOOL FASTCALL ThunkCBMsg16(LPMSGPARAMEX lpmpex)
 {
     register PWW pww;

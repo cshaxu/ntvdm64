@@ -246,13 +246,13 @@ ForgetPipeIo(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
 #endif
 
 //
 // global data
 //
 
+#line 254
 DWORD VrPeekNamedPipeTickCount;
 
 //
@@ -309,20 +309,13 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
 #endif
 
     //
     // bp:bx is 32-bit named pipe handle. Mapped from 8-bit handle in redir
     //
 
+#line 324
     Handle = HANDLE_FROM_WORDS(getBP(), getBX());
 
     //
@@ -386,38 +379,17 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 393
         SET_ERROR(ERROR_INVALID_HANDLE);
     }
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 419
 }
 
 
@@ -466,10 +438,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 471
     Handle = HANDLE_FROM_WORDS(getBP(), getBX());
     Ok =  GetNamedPipeHandleState(Handle,
                                   &State,
@@ -550,8 +521,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
     //
@@ -560,6 +529,7 @@ Return Value:
     // or message)
     //
 
+#line 561
     DosPipeMode = getCX();
 
     //
@@ -581,12 +551,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 588
         SET_ERROR(VrpMapLastError());
     } else {
         setCF(0);
@@ -638,15 +605,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif
 
+#line 648
     Handle = HANDLE_FROM_WORDS(getBP(), getBX());
     lpBuffer = (LPBYTE)POINTER_FROM_WORDS(getDS(), getSI());
     nBufferSize = (DWORD)getCX();
@@ -693,23 +654,17 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
+#line 702
     } else {
         SET_ERROR(VrpMapLastError());
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 711
         BytesRead = 0;
     }
 
@@ -772,16 +727,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #endif
 
     //
@@ -795,6 +740,7 @@ Return Value:
     // wait forever for an event that has already occurred
     //
 
+#line 796
     RtlZeroMemory(&pipeio, sizeof(pipeio));
     pipeio.Overlapped.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
     if (pipeio.Overlapped.hEvent != NULL) {
@@ -818,10 +764,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 823
             Error = WaitForSingleObject(pipeio.Overlapped.hEvent, NAMED_PIPE_TIMEOUT);
         }
         ForgetPipeIo(&pipeio);
@@ -837,10 +782,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 838
             setCX((WORD)BytesRead);
             setAX((WORD)Error);
 
@@ -860,9 +804,8 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 860
                 CloseHandle(Handle);
                 VrpRemoveOpenNamedPipeInfo(Handle);
             } else {
@@ -872,9 +815,8 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 872
         }
 
         //
@@ -945,10 +887,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 946
     Ok = CallNamedPipe((LPSTR)READ_FAR_POINTER(&StructurePointer->lpPipeName),
                         READ_FAR_POINTER(&StructurePointer->lpInBuffer),
                         READ_WORD(&StructurePointer->nInBufferLen),
@@ -962,9 +903,8 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 962
     } else {
         WRITE_WORD(READ_FAR_POINTER(&StructurePointer->lpBytesRead), (WORD)BytesRead);
         setCX((WORD)BytesRead);
@@ -972,9 +912,8 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 972
     }
 }
 
@@ -1021,13 +960,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 1025
     Ok = WaitNamedPipe(LPSTR_FROM_WORDS(getDS(), getDX()),
                         DWORD_FROM_WORDS(getBX(), getCX())
                         );
@@ -1037,9 +972,8 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 1037
         setAX(0);
         setCF(0);
     }
@@ -1091,10 +1025,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1092
     Handle = HANDLE_FROM_WORDS(getBP(), getBX());
     Level = (DWORD)getSI();
     if (Level == 1) {
@@ -1177,11 +1110,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 1179
     Handle = HANDLE_FROM_WORDS(getBP(), getBX());
     Level = (DWORD)getSI();
     Buffer = LPBYTE_FROM_WORDS(getDS(), getDX());
@@ -1346,44 +1277,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-517: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
     //
@@ -1391,14 +1284,14 @@ Return Value:
     // an error
     //
 
+#line 1390
     if (!pipeInfo) {
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1398
         SET_ERROR(ERROR_INVALID_HANDLE);
         return;
     }
@@ -1416,16 +1309,13 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
             //
             // return an out-of-resources error
             //
 
+#line 1425
             SET_ERROR(ERROR_NOT_ENOUGH_MEMORY);
             return;
         }
@@ -1445,12 +1335,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 1450
             CloseHandle(VrpNmpSomethingToDo);
             SET_ERROR(ERROR_NOT_ENOUGH_MEMORY);
             return;
@@ -1467,10 +1354,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1470
         SET_ERROR(ERROR_NOT_ENOUGH_MEMORY);
         return;
     }
@@ -1491,10 +1377,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1494
         LocalFree((HLOCAL)pAsyncInfo);
 
         //
@@ -1550,15 +1435,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif
 
+#line 1564
     } else {
         ok = WriteFile(Handle,
                        buffer,
@@ -1569,15 +1448,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif
 
+#line 1583
     }
     error = ok ? NO_ERROR : GetLastError();
 
@@ -1596,10 +1469,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1605
         VrpDequeueAsyncRequest(pAsyncInfo);
         CloseHandle(hEvent);
         mvdm_redirector_async_release(&pAsyncInfo->PrivateAsyncState);
@@ -1610,20 +1482,16 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 1619
         setCF(0);
     }
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 1627
 }
 
 
@@ -1660,8 +1528,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
 
@@ -1670,15 +1536,12 @@ Return Value:
     // is waiting for interrupt processing (ie its ANR to be called)
     //
 
+#line 1673
     pAsyncInfo = VrpFindCompletedRequest();
     if (!pAsyncInfo) {
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
         //
@@ -1686,6 +1549,7 @@ Return Value:
         // not generated by async named pipe request completing
         //
 
+#line 1689
         return FALSE;
     } else {
 
@@ -1714,14 +1578,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
 #endif
 
         //
@@ -1730,6 +1586,7 @@ Return Value:
         //
 
         //VrDismissInterrupt();
+#line 1731
         return TRUE;
     }
 }
@@ -1760,9 +1617,8 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 1764
 }
 
 
@@ -1847,10 +1703,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1852
     while (TRUE) {
 
         //
@@ -1871,10 +1726,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1876
             pRequest = VrpSearchForRequestByEventHandle(eventList[index]);
             if (pRequest != NULL) {
                 VrpCompleteAsyncRequest(pRequest);
@@ -1882,14 +1736,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
+#line 1891
         } else if (index) {
 
             //
@@ -1898,31 +1747,23 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 1906
         }
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 1916
     }
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1924
     return 0;   // appease the compiler-god
 }
 
@@ -1961,10 +1802,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1966
     pList[0] = VrpNmpSomethingToDo;
     EnterCriticalSection(&VrNmpRequestQueueCritSec);
     for (ptr = RequestQueueHead; ptr; ptr = ptr->Next) {
@@ -1976,10 +1816,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1981
     return count;
 }
 
@@ -2016,10 +1855,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2021
     EnterCriticalSection(&VrNmpRequestQueueCritSec);
     for (ptr = RequestQueueHead; ptr; ptr = ptr->Next) {
         if (ptr->Overlapped.hEvent == EventHandle) {
@@ -2031,23 +1869,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 2049
     return ptr;
 }
 
@@ -2088,12 +1912,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 2095
     ok = GetOverlappedResult(pAsyncInfo->Handle,
                              &pAsyncInfo->Overlapped,
                              &bytesTransferred,
@@ -2110,13 +1931,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif
 
     //
@@ -2125,19 +1939,14 @@ Return Value:
     // packet and free it
     //
 
+#line 2126
     if (!ok || !pAsyncInfo->ANR) {
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #else
 
+#line 2139
         VrpDequeueAsyncRequest(pAsyncInfo);
 
 #endif
@@ -2155,10 +1964,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2158
         VrQueueCompletionHandler(VrNmPipeInterrupt);
         VrRaiseInterrupt();
     }
@@ -2191,10 +1999,9 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2194
     EnterCriticalSection(&VrNmpRequestQueueCritSec);
     if (!RequestQueueHead) {
         RequestQueueHead = pAsyncInfo;
@@ -2249,10 +2056,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2252
     EnterCriticalSection(&VrNmpRequestQueueCritSec);
     for (ptr = RequestQueueHead; ptr; ptr = ptr->Next) {
         if (ptr == pAsyncInfo) {
@@ -2280,10 +2086,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2283
     return ptr;
 }
 
@@ -2319,10 +2124,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2322
     EnterCriticalSection(&VrNmpRequestQueueCritSec);
     for (ptr = RequestQueueHead; ptr; ptr = ptr->Next) {
         if (ptr->Completed) {
@@ -2333,23 +2137,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 2349
     return ptr;
 }
 
@@ -2390,16 +2180,13 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2393
     if (VrIsNamedPipeName(lpFileName)) {
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
         //
@@ -2408,15 +2195,15 @@ Return Value:
         // error (not enough memory) since DOS doesn't understand about events
         //
 
+#line 2407
         ok = VrpAddOpenNamedPipeInfo(Handle, lpFileName);
     } else {
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2416
         ok = FALSE;
 
     }
@@ -2454,21 +2241,8 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 2468
     VrpRemoveOpenNamedPipeInfo(Handle);
 #endif
 
@@ -2517,8 +2291,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
     //
@@ -2531,6 +2303,7 @@ Return Value:
     // for an event that has already occurred
     //
 
+#line 2530
     RtlZeroMemory(&pipeio, sizeof(pipeio));
     if ((pipeio.Overlapped.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL)) == NULL) {
         *Error = ERROR_NOT_ENOUGH_MEMORY;   // really want out-of-resources (71?)
@@ -2558,8 +2331,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
             //
@@ -2568,6 +2339,7 @@ Return Value:
             // info in DOS data segment. This is done by demRead
             //
 
+#line 2567
             if (error == ERROR_MORE_DATA) {
                 success = TRUE;
             }
@@ -2623,20 +2395,18 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2626
         SetLastError(error);
     } else {
         *BytesRead = dwBytesRead;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2636
     }
 
     //
@@ -2686,8 +2456,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
     //
@@ -2700,6 +2468,7 @@ Return Value:
     // for an event that has already occurred
     //
 
+#line 2699
     RtlZeroMemory(&pipeio, sizeof(pipeio));
     if ((pipeio.Overlapped.hEvent = CreateEvent(NULL, TRUE, FALSE, NULL)) == NULL) {
         error = ERROR_NOT_ENOUGH_MEMORY;
@@ -2735,10 +2504,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2738
         SetLastError(error);
         if (error == WAIT_TIMEOUT) {
             CloseHandle(Handle);
@@ -2748,14 +2516,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
+#line 2755
     return success;
 }
 
@@ -2829,9 +2592,8 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 2831
                 return FALSE;
             }
 
@@ -2848,10 +2610,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2851
             return FALSE;
 
         }
@@ -2867,10 +2628,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2870
                 return TRUE;
             }
         }
@@ -2878,10 +2638,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2881
     return FALSE;
 }
 
@@ -3020,10 +2779,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 3023
     }
 
     return Buffer;
@@ -3100,10 +2858,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 3103
         return FALSE;
     }
 
@@ -3129,14 +2886,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
+#line 3136
     return TRUE;
 }
 
@@ -3213,12 +2965,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 3218
     for (ptr = OpenNamedPipeInfoList; ptr; ) {
         if (ptr->Handle == Handle) {
             if (!prev) {
@@ -3232,14 +2981,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
+#line 3239
             LocalFree(ptr);
             return TRUE;
         } else {
@@ -3250,10 +2994,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 3253
     return FALSE;
 }
 
@@ -3335,105 +3078,4 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif

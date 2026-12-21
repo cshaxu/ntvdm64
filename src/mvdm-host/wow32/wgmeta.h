@@ -10,9 +10,7 @@
  *  History:
  *  Created 07-Mar-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
+#line 16
 ULONG FASTCALL   WG32CloseMetaFile(PVDMFRAME pFrame);
 ULONG FASTCALL   WG32CopyMetaFile(PVDMFRAME pFrame);
 ULONG FASTCALL   WG32CreateMetaFile(PVDMFRAME pFrame);

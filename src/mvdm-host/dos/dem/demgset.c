@@ -68,12 +68,9 @@ CHAR    IsBPresent = TRUE;
  *  However winnt keeps only one current Drive, Directory per
  *  process, and it is cmd.exe which associates a current
  *  directory for each of the drive.
-
-
-
-
  */
 
+#line 74
 VOID demSetDefaultDrive (VOID)
 {
 LPSTR   lpPath;
@@ -296,13 +293,10 @@ demGetPhysicalDriveType(
 {
     return DriveNum < 26 ? PhysicalDriveTypes[DriveNum] : DRIVE_UNKNOWN;
 }
-
-
-
-
 //
 // worker function for DemGetDrives
 //
+#line 303
 UCHAR
 DosDeviceDriveTypeToPhysicalDriveType(
       UCHAR DeviceDriveType
@@ -330,11 +324,6 @@ DosDeviceDriveTypeToPhysicalDriveType(
 
    return DRIVE_UNKNOWN;
 }
-
-
-
-
-
 /* demGetDrives - Get number of logical drives in the system
  *                called by ntdos from msinit to get numio
  *                initializes the physical drive list, which consists
@@ -352,6 +341,7 @@ DosDeviceDriveTypeToPhysicalDriveType(
  *      None
  */
 
+#line 352
 VOID demGetDrives (VOID)
 {
     NTSTATUS Status;
@@ -623,10 +613,8 @@ CHAR    RootPathName[] = "?:\\";
 CHAR    achVolumeName[NT_VOLUME_NAME_SIZE];
 CHAR    achFileSystemType[MAX_PATH];
 DWORD   adwVolumeSerial[2],i;
-
-
-
     // Form Root path
+#line 627
     RootPathName[0] = DriveNum + 'A';
 
     // Call the supreme source of information
@@ -662,17 +650,6 @@ DWORD   adwVolumeSerial[2],i;
 
     return TRUE;
 }
-
-
-
-
-
-
-
-
-
-
-
 /* demGetDPB - Get Devicr Parameter Block
  *
  * Entry - Client (AL)	   - Drive Number (0=A;1=B..etc)
@@ -686,6 +663,7 @@ DWORD   adwVolumeSerial[2],i;
  *     Client (AX)     - Error code
  *
  */
+#line 686
 VOID demGetDPB(VOID)
 {
 BYTE	Drive;

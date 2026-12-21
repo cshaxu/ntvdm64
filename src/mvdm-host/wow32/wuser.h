@@ -17,9 +17,7 @@ typedef struct _GRAYSTRINGDATA {    /* graystringdata */
     HDC16   hdc;
     BOOL    fResetLengthToZero;
 } GRAYSTRINGDATA, *PGRAYSTRINGDATA;
-
-
-
+#line 23
 ULONG FASTCALL   WU32BeginPaint(PVDMFRAME pFrame);
 ULONG FASTCALL   WU32CreateIcon(PVDMFRAME pFrame);
 ULONG FASTCALL   WU32DestroyIcon(PVDMFRAME pFrame);

@@ -181,9 +181,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
     //
@@ -191,6 +188,7 @@ Return Value:
     // really happen?
     //
 
+#line 194
     if (IsVrInitialized) {
         return TRUE;
     }

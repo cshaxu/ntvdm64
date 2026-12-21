@@ -10,11 +10,9 @@
  *  History:
  *  Created 11-Mar-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
 /* Function prototypes
  */
+#line 18
 PSZ GetCBMsgName(WORD wMsg);
 
 BOOL FASTCALL    ThunkCBMsg16(LPMSGPARAMEX lpmpex);

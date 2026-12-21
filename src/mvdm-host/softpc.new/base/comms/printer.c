@@ -25,9 +25,6 @@
  *		still have a problem if the PC app bypasses the BIOS and is too lazy
  *		to do even one INB(STATUS) after the last print byte.
  */
-
-
-
 /* for NTVDM port -- williamh
  * There are such things called Dongles which many software companies have
  * used for copy protection. Each software comes with its dedicated Dongle
@@ -66,6 +63,7 @@
  *
  */
 
+#line 69
 #ifdef SCCSID
 #error "Unsupported SoftPC mirror configuration: SCCSID"
 #endif

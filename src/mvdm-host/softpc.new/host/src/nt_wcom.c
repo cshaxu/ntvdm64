@@ -61,19 +61,8 @@ BOOL SyncLineSettings(HANDLE FileHandle, DCB *pdcb,
 
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
 #else  // NEC_98
+#line 77
 static struct ADAPTER_STATE
 {
 	DIVISOR_LATCH divisor_latch;
@@ -92,67 +81,8 @@ static struct ADAPTER_STATE
 
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else // NEC_98
+#line 156
 void wow_com_inb(io_addr port, half_word *value)
 {
     int adapter = adapter_for_port(port);
@@ -171,11 +101,11 @@ void wow_com_inb(io_addr port, half_word *value)
    FileH = (HANDLE)(*GetCommHandle)((WORD)adapter);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
     /*.................................................... Process port read */
 
+#line 179
     switch(port & 0x7)
     {
 	//Process read to RX register
@@ -241,10 +171,10 @@ void wow_com_inb(io_addr port, half_word *value)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
 
+#line 248
 }
 #endif // NEC_98
 
@@ -252,58 +182,8 @@ void wow_com_inb(io_addr port, half_word *value)
 
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else  // NEC_98
+#line 307
 void wow_com_outb(io_addr port, half_word value)
 {
     int adapter = adapter_for_port(port);
@@ -322,11 +202,11 @@ void wow_com_outb(io_addr port, half_word value)
     FileH = (HANDLE)(*GetCommHandle)((WORD)adapter);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
     /*.................................................... Process port write */
 
+#line 330
     switch(port & 0x7)
     {
 	//Process write to TX register
@@ -385,9 +265,9 @@ void wow_com_outb(io_addr port, half_word value)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
+#line 391
 }
 #endif // NEC_98
 
@@ -415,9 +295,9 @@ BOOL SyncLineSettings(HANDLE FileHandle,
 
 #if defined(NEC_98)         
 #error Unsupported NEC PC-98 configuration
-
 #else  // NEC_98
     // Convert BAUD rate to divisor latch setting
+#line 421
     divisor_latch->all = (unsigned short)(115200/dcb_ptr->BaudRate);
 #endif // NEC_98
 
@@ -542,41 +422,5 @@ BOOL SetupBaudRate(HANDLE FileHandle, DIVISOR_LATCH divisor_latch)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 #endif // NEC_98

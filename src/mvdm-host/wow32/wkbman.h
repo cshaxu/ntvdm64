@@ -10,13 +10,11 @@
  *  History:
  *  Created 27-Jan-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
 /* Keyboard thunks
  */
 
 
+#line 20
 ULONG FASTCALL WKB32ToAscii(PVDMFRAME pFrame);
 ULONG FASTCALL WKB32OemKeyScan(PVDMFRAME pFrame);
 ULONG FASTCALL WKB32VkKeyScan(PVDMFRAME pFrame);

@@ -10,11 +10,9 @@
  *  History:
  *  Created 10-Jun-1992 by Bob Day (bobday)
 --*/
-
-
-
 /* Function prototypes
  */
+#line 18
 PSZ     GetSBMMsgName(WORD wMsg);
 
 BOOL FASTCALL   ThunkSBMMsg16(LPMSGPARAMEX lpmpex); 

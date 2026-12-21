@@ -24,8 +24,8 @@
 
 #ifdef i386
 #error i386 kernel WOW profile is not supported
-
 #else
+#line 29
      #define FASTCALL
 #endif
 
@@ -114,23 +114,18 @@ typedef struct _PA32 {
     PW32 lpfnA32;       // Array Address
 #ifdef DEBUG_OR_WOWPROFILE
 #error WOW profiling is not supported
-
 #endif // DEBUG_OR_WOWPROFILE
+#line 119
 } PA32, *PPA32;
-
-
-
-
+#line 124
 #ifdef DEBUG_OR_WOWPROFILE
 #error WOW profiling is not supported
-
 #else              // non-profile RETAIL
+#line 128
 #define  W32FUN(fn,name,mod,size)   fn
 #define  W32MSGFUN(fn,name)         fn
 #endif
-
-
-
+#line 134
 #ifdef DEBUG_OR_WOWPROFILE
 #error WOW profiling is not supported
 #else  // RETAIL ONLY
@@ -181,13 +176,11 @@ typedef struct _WOAINST {
     HANDLE           hChildProcess;
     CHAR             szModuleName[1];   // As provided to LoadModule
 } WOAINST, *PWOAINST;
-
-
-
 //
 // Structure to reflect WOW environment values
 //
 
+#line 191
 typedef struct tagWOWENVDATA {
 
     PSZ   pszCompatLayer;       // fully-formed compat layer variable
@@ -301,31 +294,27 @@ typedef struct _TD {                  /* td */
  */
 #ifdef DEBUG
 #error DEBUG WOW32 profile is not supported
-
-
 #endif
+#line 307
 extern INT    flOptions;    // command-line options (see OPT_*)
 #ifdef DEBUG
 #error DEBUG WOW32 profile is not supported
-
 #endif
+#line 312
 extern HANDLE hHostInstance;
 #ifdef DEBUG
 #error DEBUG WOW32 profile is not supported
-
 #endif
 
+#line 318
 #ifdef DEBUG
 #error DEBUG WOW32 profile is not supported
-
-
-
-
 #endif
 
 
 /* WOW global data
  */
+#line 329
 extern UINT   iW32ExecTaskId;   // Base Task ID of Task Being Exec'd
 extern UINT   nWOWTasks;    // # of WOW tasks running
 extern BOOL   fBoot;        // TRUE During Boot Process
@@ -399,64 +388,8 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 
 #ifdef DEBUG
 #error DEBUG WOW32 profile is not supported
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 460
 #undef  MODNAME
 #define MODNAME(module)
 #define WOW32ASSERT(exp)
@@ -499,10 +432,9 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 
 #ifndef UNREFERENCED_PARAMETER
 #error Unsupported excluded original configuration
-
-
 #endif
 
+#line 506
 #define SIZE_BOGUS      256
 
 #define SIZETO64K(s)        (s?(INT)s:(INT)(64*K))  // return 64K if zero
@@ -546,11 +478,11 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 #define SETVDMSTACK(vp)     {setSS(HIW(vp)); setSP(LOW(vp));}
 #else          // X86
 #error Native x86 WOW stack profile is not supported
-
 #endif
 
 // Use FlatAddress array exported by ntvdm instead of Sim32GetVDMPointer.
 
+#line 554
 #ifndef _X86_
 #define INTEL_MEMORY_BASE ((DWORD)IntelMemoryBase)
 #else
@@ -576,8 +508,8 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 
 #ifdef DEBUG
 #error DEBUG WOW32 profile is not supported
-
 #else
+#line 581
     PVOID FASTCALL GetPModeVDMPointerAssert(DWORD Address);
     #define GetPModeVDMPointer(vp, count) GetPModeVDMPointerAssert((vp))
 #endif
@@ -630,11 +562,10 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 #ifndef i386
 #ifdef DEBUG
 #error DEBUG WOW32 profile is not supported
-
-
 #endif
 #endif
 
+#line 638
 #ifndef DEBUG
 #define FREEARGPTR(p)
 #define FREEOPTPTR(p)
@@ -646,15 +577,9 @@ extern PUCHAR IntelMemoryBase;  // Start of emulated CPU's memory
 #define FREEOPTPTR(p)
 #else
 #error DEBUG WOW pointer cleanup profile is not supported
-
-
-
-
-
-
-
 #endif
 
+#line 658
 #define RETURN(ul)      return ul
 
 
@@ -692,12 +617,9 @@ int   WOW32_strnicmp(const char* str1, const char* str2, size_t n);
 #define WOW32_strnicmp(psz1, psz2, n) _strnicmp(psz1, psz2, n)
 
 #endif
-
-
-
-
 /* Function prototypes
  */
+#line 701
 BOOL    W32Init(BOOL fMEoW);
 VOID    W32Dispatch(VOID);
 INT     W32Exception(DWORD dwException, PEXCEPTION_POINTERS pexi);
@@ -716,16 +638,14 @@ LPSTR  ThunkStr16toStr32(LPSTR pdst32, VPVOID vpsrc16, int cChars, BOOL bMulti);
 
 #ifdef DEBUG
 #error DEBUG WOW32 profile is not supported
-
-
-
 #endif
 
+#line 724
 #ifdef DEBUG_OR_WOWPROFILE
 #error WOW profiling is not supported
-
 #endif
 
+#line 729
 BOOL    IsDebuggerAttached(VOID);
 
 //
@@ -781,15 +701,8 @@ typedef struct _tagMEMLEAK {
 
 #ifdef DEBUG
 #error DEBUG WOW32 profile is not supported
-
-
-
-
-
-
-
-
 #else
+#line 793
     #define LOCALAPI              WOW32UnimplementedAPI
     #define NOPAPI                WOW32UnimplementedAPI
     #define UNIMPLEMENTEDAPI      WOW32UnimplementedAPI
@@ -799,9 +712,4 @@ typedef struct _tagMEMLEAK {
 
 //Terminal Server
 PTERMSRVCORINIFILE gpfnTermsrvCORIniFile;
-
-
-
-
-
 #endif // ifndef _DEF_WOW32_  THIS SHOULD BE THE LAST LINE IN THIS FILE

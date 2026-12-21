@@ -158,10 +158,6 @@ HANDLE OpenBeepDevice(void)
 
     return hBeep;
 }
-
-
-
-
 /*
  * LazyBeep -
  * Calls Beep Device Driver asynchronously
@@ -174,6 +170,7 @@ HANDLE OpenBeepDevice(void)
  * not multithreaded safe
  *
  */
+#line 183
 VOID LazyBeep(ULONG Freq, ULONG Duration)
 {
   IO_STATUS_BLOCK     IoStatus;
@@ -226,14 +223,10 @@ VOID LazyBeep(ULONG Freq, ULONG Duration)
 
 
 }
-
-
-
-
-
 /*
  *  PlaySound
  */
+#line 243
 void PlaySound(BOOL bPulsedPpi)
 {
 #ifndef NEC_98
@@ -251,14 +244,11 @@ void PlaySound(BOOL bPulsedPpi)
       }
 #endif // !NEC_98
 }
-
-
-
-
 /*
  *  host_timer2_waveform - output specified sound waveform
  *  assumes caller holds ica lock (see base\timer.c)
  */
+#line 268
 void host_timer2_waveform(int delay,
                           ULONG loclocks,
                           ULONG hiclocks,
@@ -290,12 +280,10 @@ void host_timer2_waveform(int delay,
     PlaySound(FALSE);
 #endif // !NEC_98
 }
-
-
-
 /*
  *  Updates the hosts Ppi sound state
  */
+#line 305
 void HostPpiState(BYTE PortValue)
 {
 #ifndef NEC_98
@@ -318,10 +306,7 @@ void HostPpiState(BYTE PortValue)
     host_ica_unlock();
 #endif // !NEC_98
 }
-
-
-
-
+#line 331
 void PulsePpi(void)
 {
 #ifndef NEC_98
@@ -403,9 +388,6 @@ void PulsePpi(void)
 
 #endif // !NEC_98
 }
-
-
-
 /*============================================================
 
 Function:	PlayContinuousTone()
@@ -413,6 +395,7 @@ Called by:      The SoftPC timer.
 
 ==============================================================*/
 
+#line 422
 void PlayContinuousTone(void)
 {
 #ifndef NEC_98

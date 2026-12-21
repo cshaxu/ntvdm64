@@ -133,15 +133,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif
 
+#line 145
     if ( pncbw == NULL ) {
         pncb->ncb_retcode = NRC_NORES;
         pncb->ncb_cmd_cplt = NRC_NORES;
@@ -312,18 +306,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 327
     if ( READ_DWORD(&pdosNcb->ncb_post) ) {
 
         //
@@ -383,10 +368,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 390
     EnterCriticalSection( &PostCrit );
 
     if (!IsListEmpty(&PostWorkQueue)) {
@@ -404,16 +388,10 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif
 
         //  Copy back the fields that might have changed during the call.
+#line 417
         STOREWORD(pncb->ncb_length, pncbw->ncb_length);
         if ((( pncbw->ncb_command & ~ASYNCH ) == NCBLISTEN ) ||
             (( pncbw->ncb_command & ~ASYNCH ) == NCBDGRECV ) ||

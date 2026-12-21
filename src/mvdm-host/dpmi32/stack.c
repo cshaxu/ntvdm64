@@ -22,18 +22,10 @@ Revision History:
 #include "softpc.h"
 
 #if 0   // Disable the code for now
-VOID
-FreePMStack(
-    USHORT Sel
-    );
-
-USHORT
-AllocatePMStack(
-    USHORT MemSize
-    );
-
+#error Excluded literal #if 0 branch
 #endif
 
+#line 37
 VOID
 DpmiPushRmInt(
     USHORT InterruptNumber
@@ -97,17 +89,9 @@ Routine Description:
 {
     DECLARE_LocalVdmContext;
 #if 0  // Disabled for now
-    if (LockedPMStackSel == 0) {
-        LockedPMStackSel = AllocatePMStack(LockedPMStackOffset);  // LockedPMStackOffset is acturally the size
-        LockedPMStackCount = 0;
-
-        //
-        // Note the stack allocation may still fail.  In this case, the setSS() will set SS selector
-        // to zero and the error will be catched during BuildStackFrame() call
-        //
-
-    }
+#error Excluded literal #if 0 branch
 #endif
+#line 111
     if (!LockedPMStackCount++) {
 
         DBGTRACE(VDMTR_TYPE_DPMI | DPMI_SWITCH_STACKS, (USHORT)LockedPMStackSel, LockedPMStackOffset);
@@ -482,84 +466,5 @@ Arguments:
 }
 
 #if 0   // Disable the code for now
-
-USHORT
-AllocatePMStack(
-    USHORT MemSize
-    )
-/*++
-
-Routine Description:
-
-    This routine allocates PM stack.
-
-Arguments:
-
-    MemSize - Must be less than 64k
-
-Return Value:
-
-    if successful, selector of the PM stack
-    otherwise 0
-
---*/
-{
-    PMEM_DPMI pMem;
-
-    pMem = DpmiAllocateXmem(MemSize);
-
-    if (pMem) {
-
-        pMem->SelCount = 1;
-        pMem->Sel = ALLOCATE_SELECTORS(1);
-
-        if (!pMem->Sel) {
-            pMem->SelCount = 0;
-            DpmiFreeXmem(pMem);
-            pMem = NULL;
-        } else {
-
-            SetDescriptorArray(pMem->Sel, (ULONG)pMem->Address, MemSize);
-
-        }
-    }
-    if (pMem) {
-        return pMem->Sel;
-    } else {
-        return (USHORT)0;
-    }
-}
-
-VOID
-FreePMStack(
-    USHORT Sel
-    )
-/*++
-
-Routine Description:
-
-    This routine releases PM stack
-
-Arguments:
-
-    Sel - Selector of the PM stack to be freed.
-
-Return Value:
-
-    None.
-
---*/
-{
-    PMEM_DPMI pMem;
-
-    if (pMem = DpmiFindXmem(Sel)) {
-
-        while(pMem->SelCount--) {
-            FreeSelector(Sel);
-            Sel+=8;
-        }
-
-        DpmiFreeXmem(pMem);
-    }
-}
+#error Excluded literal #if 0 branch
 #endif

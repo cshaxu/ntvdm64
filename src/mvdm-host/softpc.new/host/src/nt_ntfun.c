@@ -121,25 +121,9 @@ int RemoveCompletedIOCTLs(void **firstBlock, void **lastBlock)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 143
         free(remove);               // Deallocate element
     }
 
@@ -193,8 +177,8 @@ int OutputQueueSize)
 	// Should display an error here
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 198
 	return(FALSE);
     }
 
@@ -207,9 +191,9 @@ int OutputQueueSize)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
+#line 213
     return(ioStatusBlock.Status == STATUS_SUCCESS ? TRUE : FALSE);
 }
 
@@ -236,8 +220,8 @@ ULONG  CommMask)
 	// Should display an error here
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 241
 	return(FALSE);
     }
 
@@ -250,9 +234,9 @@ ULONG  CommMask)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
+#line 256
     return(ioStatusBlock.Status == STATUS_SUCCESS ? TRUE : FALSE);
 }
 
@@ -280,8 +264,8 @@ PULONG ModemStatus)
 	// Should display an error here
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 285
 	return(FALSE);
     }
 
@@ -294,9 +278,9 @@ PULONG ModemStatus)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
+#line 300
     return(ioStatusBlock.Status == STATUS_SUCCESS ? TRUE : FALSE);
 }
 
@@ -347,8 +331,8 @@ PULONG SignalledObj)
 	    // Should display an error here
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 352
 	    SETUPLASTERROR(rtn);
 	    return(FALSE);
 	}
@@ -392,14 +376,12 @@ PULONG SignalledObj)
 
     return(TRUE);
 }
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::: Turn on MSR,LSR, RX streaming mode :::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
 
+#line 403
 BOOL EnableMSRLSRRXmode(
 
 HANDLE FileHandle,	    // Handle of comms port to send ioctl to
@@ -418,8 +400,8 @@ unsigned char EscapeChar)
     {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 423
 	return(FALSE);
     }
 
@@ -433,10 +415,9 @@ unsigned char EscapeChar)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 440
     return(ioStatusBlock.Status == STATUS_SUCCESS ? TRUE : FALSE);
 }
 

@@ -566,9 +566,6 @@ extern  IHPE    Length_of_M_area;       /* offset of end of M */
 #define EGA_HIFONT	0xC3990		/* 8x16 font for 640x480 ext */
 
 #endif		/* EGG */
-
-
-
 #else		/* GISP_SVGA */
 #error "Unsupported SoftPC mirror configuration: GISP_SVGA"
 #endif /* GISP_SVGA */

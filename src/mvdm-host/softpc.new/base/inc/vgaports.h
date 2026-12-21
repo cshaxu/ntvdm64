@@ -542,11 +542,9 @@ struct crt_controller
 	byte line_compare;					/* YES	*/
 
 };
-
-
-
 /* The Graphics Controller Registers */
 
+#line 1522
 struct graphics_controller
 {
 	union
@@ -570,11 +568,9 @@ struct graphics_controller
 	COLOR_DONT_CARE	color_dont_care;
 	byte bit_mask_register;				/* YES - write modes 0 & 2	*/
 }; 
-
-
-
 /* The Attribute Controller Registers */
 
+#line 1550
 struct attribute_controller
 {
 #ifdef V7VGA

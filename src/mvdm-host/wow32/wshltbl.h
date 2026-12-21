@@ -11,15 +11,11 @@
  *  Created 14-April-1992 by Chandan Chauhan (ChandanC)
  *
 --*/
-
-
-
 /* SHELL dispatch table
  */
+#line 19
 extern W32 aw32Shell[];
-
-
-
+#line 23
 #ifdef DEBUG_OR_WOWPROFILE
 #error DIVERGENCE MVDM-HOST-DIV-587: WOW profiling declarations are not selected
 #endif

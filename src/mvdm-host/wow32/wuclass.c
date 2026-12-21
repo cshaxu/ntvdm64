@@ -144,13 +144,9 @@ ULONG FASTCALL WU32GetClassInfo(PVDMFRAME pFrame)
 
 #ifdef OLD_WAY
 #error Unsupported excluded original configuration
-
-
-
-
-
 #endif
 
+#line 154
         STORESHORT(pwc16->cbWndExtra,    t3.cbWndExtra);
 
         // Win3.1 copies the hInst passed in by the app into the WNDCLASS struct
@@ -905,22 +901,5 @@ ULONG FASTCALL WU32SetClassWord(PVDMFRAME pFrame)
 --*/
 
 #if 0 // intthunk
-ULONG FASTCALL WU32UnregisterClass(PVDMFRAME pFrame)
-{
-    ULONG ul;
-    PSZ pszClass;
-    register PUNREGISTERCLASS16 parg16;
-
-    GETARGPTR(pFrame, sizeof(UNREGISTERCLASS16), parg16);
-    GETPSZIDPTR(parg16->vpszClass, pszClass);
-
-    ul = GETBOOL16(UnregisterClass(
-                    pszClass,
-                    HMODINST32(parg16->hInstance)
-                  ));
-
-    FREEPSZIDPTR(pszClass);
-    FREEARGPTR(parg16);
-    RETURN(ul);
-}
+#error Excluded literal #if 0 branch
 #endif

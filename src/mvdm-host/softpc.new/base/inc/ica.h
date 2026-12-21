@@ -125,10 +125,6 @@ extern void ica_clear_int(IU32 adapter, IU32 line);
 extern void ica_inb(io_addr port, IU8 *val);
 extern void ica_outb(io_addr port, IU8 val);
 extern void ica_hw_interrupt(IU32 adapter, IU32 line_no, IS32 call_count);
-
-
-
-
 /*
  *  The NTVDM ica adapter structure has been moved to \nt\private\inc\vdm.h
  *  and is almost identical to the standard softpc ica adapter structure.
@@ -142,6 +138,7 @@ extern void ica_hw_interrupt(IU32 adapter, IU32 line_no, IS32 call_count);
  *  4. Does not implement CPU_40 iret hooks
  *
  */
+#line 145
 #include <vdm.h>
 extern VDMVIRTUALICA VirtualIca[];
 

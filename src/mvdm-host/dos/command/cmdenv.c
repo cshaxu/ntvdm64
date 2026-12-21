@@ -239,9 +239,6 @@ CHAR* cmdFilterTempEnvironmentVariables(CHAR* lpzzEnv, DWORD cchInit)
    return(lpzzEnv32);
 
 }
-
-
-
 /* get ntvdm initial environment. This initial environment is necessary
  * for the first instance of command.com before it processing autoexec.bat
  * this function strips off an environment headed with "=" and
@@ -255,6 +252,7 @@ CHAR* cmdFilterTempEnvironmentVariables(CHAR* lpzzEnv, DWORD cchInit)
  *        (BX) > given size, (BX) has the required size
  */
 
+#line 255
 VOID cmdGetInitEnvironment(VOID)
 {
     CHAR *lpszzEnvBuffer, *lpszEnv;
@@ -666,9 +664,7 @@ BOOL cmdMakeShortEnvVar(LPSTR lpvarName, LPSTR lpvarValue, LPSTR lpszBuffer, DWO
    lValue = GetShortPathNameOem(lpvarValue, lpszBuffer, Length);
    return (0 != lValue && lValue <= Length);
 }
-
-
-
+#line 661
 LPSTR cmdCheckTemp(LPSTR lpszzEnv)
 {
    CHAR *szTemp = "Temp";
@@ -734,10 +730,6 @@ LPSTR cmdCheckTemp(LPSTR lpszzEnv)
 
    return(pszTmpVar);
 }
-
-
-
-
 /** create a DOS environment for DOS.
     This is to get 32bits environment(comes with the dos executanle)
     and merge it with the environment settings in autoexec.nt so that
@@ -754,6 +746,7 @@ WARINING !!! The changes made by applications through directly manipulation
              in command.com environment segment will be lost.
 
 **/
+#line 746
 BOOL cmdCreateVDMEnvironment(
 PVDMENVBLK  pVDMEnvBlk
 )

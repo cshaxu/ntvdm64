@@ -322,146 +322,7 @@ dempGetDosUserEnvironment(VOID)
 */
 
 #if 0
-
-typedef struct tagCLOSEAPPSTATE {
-   DWORD dwFlags;
-   FILETIME CloseCmdTime;
-}  CLOSEAPPSTATE;
-
-#define CLOSESTATE_QUERYCALLED    0x00000001UL // app has called QueryClose at least once
-#define CLOSESTATE_CLOSECMD       0x00010000UL // close command was chosen
-#define CLOSESTATE_APPGOTCLOSE    0x00020000UL // app received close notify
-#define CLOSESTATE_CLOSEACK       0x01000000UL // close cmd
-
-
-CLOSEAPPSTATE GlobalCloseState;
-
-// handle variour close apis
-
-VOID dempLFNHandleClose(
-   VOID)
-{
-   switch(getDX()) {
-   case 1: // query close
-      GlobalCloseState.dwFlags |= CLOSESTATE_QUERYCALLED;
-      if (GlobalCloseState.dwFlags & CLOSESTATE_CLOSECMD) {
-         // bummer
-      }
-      break;
-
-   case 2: // ack close
-      GlobalCloseState.dwFlags |= CLOSESTATE_CLOSEACK;
-      break;
-
-   case 3: // cancel close
-      GlobalCloseState.dwFlags |= CLOSESTATE_CLOSECANCEL;
-      break;
-}
-
-
-
-BOOL dempCompareTimeInterval(
-   FILETIME* pTimeStart,
-   FILETIME* pTimeEnd,
-   DWORD dwIntervalMilliseconds)
-{
-   LARGE_INTEGER TimeStart;
-   LARGE_INTEGER TimeEnd;
-
-   TimeStart.LowPart  = pTimeStart->dwLowDateTime;
-   TimeStart.HighPart = pTimeStart->dwHighDateTime;
-
-   TimeEnd.LowPart  = pTimeEnd->dwLowDateTime;
-   TimeEnd.HighPart = pTimeEnd->dwHighDateTime;
-
-   return(((TimeEnd.QuadPart - TimeStart.QuadPart) * 1000 * 10) <
-          (LONGLONG)dwIntervalMilliseconds);
-}
-
-#define DOS_APP_CLOSE_TIMEOUT 5000 // 5s
-
-//
-// This is how  we handle query close calls
-//
-//    Upon receiving a ctrl_close_event we set the global flag and wait
-//    when pinged by app with query close
-//
-//
-
-
-BOOL dempLFNConsoleCtrlHandler(
-   DWORD dwCtrlType)
-{
-   FILETIME SysTime;
-
-   switch(dwCtrlType) {
-   case CTRL_CLOSE_EVENT:
-
-
-      // -- set the flag
-      // -- return true
-
-
-
-      // this is the only event we are interested in
-
-      if (GlobalCloseState.dwFlags & CLOSESTATE_CLOSECMD) {
-
-         if (GlobalCloseState.dwFlags & CLOSESTATE_CLOSEACK) {
-            // allow 1 sec from close ack to either close or die
-
-
-         }
-
-          !(GlobalCloseState.dwFlags & CLOSESTATE_APPRECEIVEDCLOSE))
-
-         // another close event - after the first one -
-         // and in these 5sec app has not called queryclose -
-         // then handle by default
-
-         GetSystemTimeAsFileTime(&SysTime);
-         if (dempCompareTimeInterval(&GlobalCloseState.CloseCmdTime,
-                                     &SysTime,
-                                     DOS_APP_CLOSE_TIMEOUT))
-            return(
-
-
-         }
-
-
-
-
-
-      }
-
-
-      // set the flag so we can signal the app
-      if (GlobalCloseState.dwFlags & CLOSESTATE_QUERYCALLED) {
-         GlobalCloseState.dwFlags |= CLOSESTATE_CLOSECMD
-
-
-      }
-
-
-
-
-   }
-
-
-
-
-}
-
-// if the handler is not installed, then we don't care ...
-
-VOID
-demLFNInstallCtrlHandler(VOID)
-{
-   if (!VDMForWOW) {
-      SetConsoleCtrlHandler(dempLFNConsoleCtrlHandler, TRUE);
-   }
-}
-
+#error Excluded literal #if 0 branch
 #endif
 
 /*
@@ -475,6 +336,7 @@ demLFNInstallCtrlHandler(VOID)
  */
 
 
+#line 478
 VOID
 dempInitLFNSupport(
    VOID)
@@ -504,7 +366,7 @@ dempInitLFNSupport(
    // app will be doing QueryClose calls
 
 #if 0
-   demLFNInstallCtrlHandler();
+#error Excluded literal #if 0 branch
 #endif
 }
 
@@ -923,10 +785,6 @@ dempExpandSubst(
 
    return(dwStatus);
 }
-
-
-
-
 /* Function 7160
  *
  *
@@ -960,6 +818,7 @@ dempExpandSubst(
  *
  */
 
+#line 963
 NTSTATUS
 dempGetFullPathName(
    PUNICODE_STRING pSourcePath,
@@ -1041,10 +900,7 @@ dempGetFullPathName(
  *              carry set, ax = error value
  *
  */
-
-
-
-
+#line 1048
 NTSTATUS
 dempGetShortPathName(
    PUNICODE_STRING pSourcePath,
@@ -1185,9 +1041,6 @@ dempIsShortNameW(
     return TRUE;
 
 }
-
-
-
 /* Function:
  *    demIsShortPathName
  *    Returns true is the path name passed in is a short path name
@@ -1200,6 +1053,7 @@ dempIsShortNameW(
 
  // this function was ripped from windows\base\client\vdm.c
 
+#line 1203
 LPCWSTR
 dempSkipPathTypeIndicatorW(
     LPCWSTR Path
@@ -1347,10 +1201,6 @@ demIsShortPathName(
 
    return(TRUE);
 }
-
-
-
-
 /* Function:
  *    dempGetLongPathName
  *    Retrieves long version of a path name given it's short form
@@ -1370,6 +1220,7 @@ demIsShortPathName(
  */
 
 
+#line 1373
 NTSTATUS
 dempGetLongPathName(
    PUNICODE_STRING pSourcePath,
@@ -1566,12 +1417,10 @@ dempGetLongPathName(
 
       FileName.MaximumLength = FileName.Length;
       NtPathName.MaximumLength = NtPathName.Length;
-
-
-
       // now we should have a full nt path sitting right in NtPathName
       // restore saved char
 
+#line 1575
       *pchEnd = wchSave;
 
       // initialize info obj
@@ -1983,9 +1832,7 @@ dempLFNRemoveSubst(
  *    ignore this case -- This is BUGBUG for this api
  *
  */
-
-
-
+#line 1989
 DWORD
 dempLFNQuerySubst(
    UINT uiDriveNum,
@@ -1997,9 +1844,6 @@ dempLFNQuerySubst(
                              pSubstPath);
    return(dwStatus);
 }
-
-
-
 /* Function:
  *    demLFNSubstControl
  *    Implements Subst APIs for any valid minor code
@@ -2017,6 +1861,7 @@ dempLFNQuerySubst(
  */
 
 
+#line 2020
 DWORD
 demLFNSubstControl(
    UINT uiMinorCode,
@@ -2089,10 +1934,6 @@ demLFNSubstControl(
 
    return(dwStatus);
 }
-
-
-
-
 /* Function
  *    dempLFNMatchFile
  *    Matches the given search hit with attributes provided by a search call
@@ -2110,6 +1951,7 @@ demLFNSubstControl(
  *
  */
 
+#line 2113
 BOOL
 dempLFNMatchFile(
    PWIN32_FIND_DATAW pFindDataW,
@@ -2492,11 +2334,9 @@ dempLFNConvertFindDataUnicodeToOem(
       // don't bail out! Just give same as creation time
       return(dwStatus);
    }
-
-
-
    // convert both the name and the alternative name
 
+#line 2500
    oemString.Buffer = (NULL == lpFileName) ? lpFindDataOem->cFileName : lpFileName;
    oemString.MaximumLength = ARRAYCOUNT(lpFindDataOem->cFileName);
    oemString.Length = 0;
@@ -3690,9 +3530,7 @@ demLFNGetCurrentDirectory(
    // done
    return(dwStatus);
 }
-
-
-
+#line 3696
 DWORD
 demLFNMoveFile(
    LPSTR lpOldName,
@@ -3755,10 +3593,7 @@ demLFNMoveFile(
    RtlFreeUnicodeString(&unicodeNewName);
    return(dwStatus);
 }
-
-
-
-
+#line 3762
 DWORD
 demLFNGetVolumeInformation(
    LPSTR  lpRootName,
@@ -3768,17 +3603,11 @@ demLFNGetVolumeInformation(
    DWORD dwFSFlags;
 
 #if 0
-
-   if (_stricmp(lpRootName, "\\:\\")) {
-      // special case of edit.com calling us to see if we support LFN when
-      // started from a unc path
-
-
-   }
-
+#error Excluded literal #if 0 branch
 #endif
 
 
+#line 3782
    if (!GetVolumeInformationOem(lpRootName,
                                 NULL, // name buffer
                                 0,
@@ -3802,12 +3631,10 @@ demLFNGetVolumeInformation(
 
    return(dwStatus);
 }
-
-
-
 // assume the pFileTime being a UTC format always
 // uiMinorCode is enumFileTimeControlMinorCode type
 
+#line 3811
 #define AlmostTwoSeconds (2*1000*1000*10 - 1)
 
 DWORD
@@ -3913,9 +3740,7 @@ demLFNFileTimeControl(
    return(dwStatus);
 
 }
-
-
-
+#line 3919
 NTSTATUS
 dempLFNSetFileTime(
    UINT uMinorCode,
@@ -4025,9 +3850,7 @@ dempLFNSetFileTime(
 
    return(dwStatus);
 }
-
-
-
+#line 4031
 NTSTATUS
 dempLFNGetFileTime(
    UINT uMinorCode,
@@ -4289,9 +4112,6 @@ dempUseUTCTimeByName(
    }
    return(fUseUTCTime);
 }
-
-
-
 /*
  * Handle a file handle - based time apis
  *
@@ -4307,6 +4127,7 @@ dempUseUTCTimeByName(
  *
  */
 
+#line 4310
 NTSTATUS
 dempGetFileTimeByHandle(
    UINT uFunctionCode,
@@ -4378,9 +4199,7 @@ ULONG demGetFileTimeByHandle_WOW(
 
    return(0xFFFF);
 }
-
-
-
+#line 4384
 NTSTATUS
 dempSetFileTimeByHandle(
    UINT uFunctionCode,
@@ -4604,9 +4423,7 @@ demFileTimes(VOID)
  *
  *
  */
-
-
-
+#line 4610
 NTSTATUS
 demLFNOpenFile(
    LPSTR  lpFileName,
@@ -4631,11 +4448,9 @@ demLFNOpenFile(
    PDOSSFT   pSFT;
    BOOL   fFileExists;
    USHORT uActionTaken = ACTION_OPENED;
-
-
-
    // convert the filename in question
 
+#line 4639
    pUnicodeStaticFileName = GET_STATIC_UNICODE_STRING_PTR();
 
    RtlInitOemString(&OemFileName, lpFileName);
@@ -5087,9 +4902,6 @@ demLFNGetFileInformationByHandle(
 #define BCS_DST_WANSI   0x00
 #define BCS_DST_OEM     0x10
 #define BCS_DST_UNICODE 0x20
-
-
-
 /* Function:
  *    demLFNGenerateShortFileName
  *    Produces surrogate short file name given the long file name
@@ -5103,6 +4915,7 @@ demLFNGetFileInformationByHandle(
  *
  */
 
+#line 5106
 NTSTATUS
 demLFNGenerateShortFileName(
    LPSTR lpShortFileName,
@@ -5232,9 +5045,7 @@ demLFNGenerateShortFileName(
  *
  *
  */
-
-
-
+#line 5238
 BOOL gfInitCDSPtr = FALSE;
 VOID demInitCDSPtr(VOID);
 
@@ -5624,10 +5435,7 @@ demLFNEntry(VOID)
 
       // set error flag
    }
-
-
-
-
+#line 5631
 }
 
 /* Function
@@ -5652,9 +5460,7 @@ demLFNEntry(VOID)
  *    Carry Set - error
  *    Carry & Zero set - hard error
  */
-
-
-
+#line 5658
 ULONG
 demWOWLFNEntry(
    PVOID pUserEnvironment)
@@ -5868,233 +5674,11 @@ BOOL demWOWLFNCloseSearchHandle(USHORT DosHandle)
 
 
 #if 0
-
-///////////////////////////////////////////////////////
-//
-//
-// Clipboard dispatch api
-
-typedef enum tagClipbrdFunctionNumber {
-   fnIdentifyClipboard = 0x00,
-   fnOpenClipboard = 0x01,
-   fnEmptyClipboard = 0x02,
-   fnSetClipboardData = 0x03,
-   fnGetClipboardDataSize = 0x04,
-   fnGetClipboardData = 0x05,
-   fnInvalidFunction6 = 0x06,
-   fnInvalidFunction7 = 0x07,
-   fnCloseClipboard = 0x08,
-   fnCompactClipboard = 0x09,
-   fnGetDeviceCaps = 0x0a
-}  enumClipbrdFunctionNumber;
-
-#define CLIPBOARD_VERSION 0x0200
-#define SWAPBYTES(w) \
-((((USHORT)w & 0x0ff) << 8) | ((USHORT)w >> 8))
-
-#pragma pack(1)
-
-typedef struct tagBITMAPDOS {
-   WORD  bmdType;
-   WORD  bmdWidth;
-   WORD  bmdHeight;
-   WORD  bmdWidthBytes;
-   BYTE  bmdPlanes;
-   BYTE  bmdBitsPixel;
-   DWORD bmdBits;
-   DWORD bmdJunk;
-   WORD  bmdWidthUm;
-   WORD  bmdHeightUm;
-}  BITMAPDOS, UNALIGNED*PBITMAPDOS;
-
-typedef struct tagMETAFILEPICTDOS {
-   WORD mfpd_mm;
-   WORD mfpd_xExt;
-   WORD mfpd_yExt;
-}  METAFILEPICTDOS, UNALIGNED* PMETAFILEPICTDOS;
-
-#pragma pack()
-
-
-BOOL
-demSetClipboardData(
-   VOID
-   )
-{
-   WORD wType = getDX();
-   LONG lSize = ((ULONG)getSI() << 16) | getCX();
-
-   if (wType == CF_METAFILEPICT || wType == CF_DSPMETAFILEPICT) {
-      if (lSize < sizeof(METAFILEPICTDOS)) {
-         return(FALSE);
-      }
-
-
-      hMeta = GlobalAlloc();
-      if (NULL == hMeta) {
-         return(FALSE);
-      }
-
-
-
-
-
-   }
-
-
-
-
-
-
-}
-
-BOOL dempGetClipboardDataSize(
-   WORD wFormat,
-   LPDWORD lpdwSize;
-   )
-{
-   HANDLE hData;
-   DWORD  dwSize = 0;
-
-   hData = GetClipboardData(wFormat);
-   if (NULL != hData) {
-      switch(wFormat) {
-      case CF_BITMAP:
-      case CF_DSPBITMAP:
-         {
-            BITMAP bm;
-            int sizeBM;
-
-            sizeBM = GetObject((HGDIOBJ)hData, sizeof(bm), &bm);
-            if (sizeBM > 0) {
-               dwSize = bm.bmWidthBytes * bm.bmHeight * bm.bmPlanes;
-               dwSize += sizeof(BITMAPDOS);
-            }
-         }
-         break;
-
-      case CF_METAFILEPICT:
-      case CF_DSPMETAFILEPICT:
-         dwSize = GlobalSize(hData);
-         if (dwSize) {
-            dwSize += sizeof(METAFILEPICTDOS);
-         }
-         break;
-
-      default:
-         dwSize = GlobalSize(hData);
-         break;
-      }
-   }
-
-
-   *lpdwSize = dwSize;
-   return(0 != dwSize);
-}
-
-
-extern HANDLE GetConsoleWindow(VOID);
-
-BOOL demClipbrdDispatch(
-   VOID
-)
-{
-   BOOL fHandled = TRUE;
-   HWND hWndConsole;
-
-   switch(getAL()) {
-   case fnIdentifyClipboard:
-      // identify call just checks for installation
-      setAX(SWAPBYTES(CLIPBOARD_VERSION));
-      setDX(0);
-      break;
-
-   case fnOpenClipboard:
-      // open clipboard -- opens a clipboard on behalf of console app
-      //
-      hWndConsole = GetConsoleWindow();
-      if (OpenClipboard(hWndConsole)) {
-         setDX(0);
-         setAX(1);
-      }
-      else {
-         setDX(0);
-         setAX(0);
-      }
-      break;
-
-   case fnEmptyClipboard:
-      if (EmptyClipboard()) {
-         setDX(0);
-         setAX(1);
-      }
-      else {
-         setDX(0);
-         setAX(0);
-      }
-      break;
-
-   case fnSetClipboardData:
-//      if (dempSetClipboardData()) {
-//
-//      }
-      break;
-   case fnGetClipboardDataSize:
-//      if (dempGetClipboardDataSize(getDX())) {
-// then we have it
-//
-//      }
-      break;
-   case fnGetClipboardData:
-//      if (dempGetClipboardData( )) {
-//      }
-      break;
-   case fnCloseClipboard:
-      if (CloseClipboard()) {
-         setDX(0);
-         setAX(1);
-      }
-      else {
-         setDX(0);
-         setAX(0);
-      }
-      break;
-
-   case fnCompactClipboard:
-      // this should really mess with GlobalCompact but we don't have any
-      // idea of how to handle these things. The only valid case could be
-      // made for Windows apps that call this api for some reason
-      // while they have a "real" GlobalCompact avaliable...
-
-      break;
-   case fnGetDeviceCaps:
-      {
-         HWND hWndConsole;
-         HDC  hDC;
-         DWORD  dwCaps = 0;
-         hWndConsole = GetConsoleWindow();
-         hDC = GetDC(hWndConsole);
-         dwCaps = (DWORD)GetDeviceCaps(hDC, getDX());
-         if (NULL != hDC) {
-            ReleaseDC(hWndConsole, hDC);
-         }
-         setDX(HIWORD(dwCaps));
-         setAX(LOWORD(dwCaps));
-      }
-      break;
-   default:
-      fHandled = FALSE;
-      break;
-   }
-
-
-   return(fHandled);
-}
-
-
+#error Excluded literal #if 0 branch
 #endif
 
 
+#line 6098
 BOOL demClipbrdDispatch(
    VOID
 )

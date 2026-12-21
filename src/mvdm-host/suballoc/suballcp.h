@@ -56,11 +56,8 @@ Revision History:
 //
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #else
+#line 64
 #define INIT_SUBALLOC_SIGNATURE(p)
 #define ASSERT_SUBALLOC(p)
 #endif

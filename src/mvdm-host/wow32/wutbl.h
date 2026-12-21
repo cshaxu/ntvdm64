@@ -10,15 +10,11 @@
  *  History:
  *  Created 27-Jan-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
 /* User dispatch table
  */
+#line 18
 extern W32 aw32User[];
-
-
-
+#line 22
 #ifdef DEBUG_OR_WOWPROFILE
 #error DIVERGENCE MVDM-HOST-DIV-587: WOW profiling declarations are not selected
 #endif

@@ -28,13 +28,11 @@ Revision History:
 //
 
 #define USE_NULL_SESSION_FLAG   0x8000
-
-
-
 //
 // prototypes
 //
 
+#line 38
 VOID
 VrNetRemoteApi(
     VOID

@@ -26,14 +26,14 @@
 
 #ifdef OS2_16
 #error DIVERGENCE MVDM-HOST-DIV-528: OS2_16 platform branch is not selected; see mirror register.
-
 #endif
 
+#line 32
 #ifdef OS2_32
 #error DIVERGENCE MVDM-HOST-DIV-528: OS2_32 platform branch is not selected; see mirror register.
-
 #endif
 
+#line 37
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -43,9 +43,9 @@
 
 #ifdef WIN_16
 #error Unsupported excluded original DEM host configuration
-
 #endif
 
+#line 49
 #ifdef WIN_32
 #define WIN
 #define FLAT_32
@@ -73,22 +73,19 @@
 
 #ifdef SIGNALS
 #error Unsupported excluded original DEM host configuration
-
 #endif
 
+#line 79
 #ifdef OS2_32
 #error DIVERGENCE MVDM-HOST-DIV-528: OS2_32 platform branch is not selected; see mirror register.
-
 #endif
+#line 83
 #define SIGHIT(flChk)   ((iSigCheck++ & 0x7FF)?(flSignals & (flChk)):(kbhit(),(flSignals & (flChk))))
 
 #include <oemuni.h>
-
-
-
-
 /** Basic Typedefs of DEM **/
 
+#line 92
 typedef VOID (*PFNSVC)(VOID);
 
 typedef struct _SAVEDEMWORLD {
@@ -114,11 +111,9 @@ typedef struct _DISKINFO {
 
 #include "dosdef.h"
 #include "dossvc.h"
-
-
-
 /** DEM Externs **/
 
+#line 122
 extern ULONG  UNALIGNED *pulDTALocation;
 extern BOOL   VDMForWOW;
 extern PVHE   pHardErrPacket;
@@ -135,12 +130,9 @@ extern PDEMEXTERR pExtendedError;
 #if DEVL
 extern CHAR demDebugBuffer [];
 #endif
-
-
-
-
 /** DEM Macros **/
 
+#line 144
 #define GETULONG(hi,lo)     (DWORD)((((int) hi) << 16) + ((int) lo))
 #define GETHANDLE(hi,lo)    (HANDLE)(GETULONG(hi,lo))
 #define IS_ASCII_PATH_SEPARATOR(ch)     (((ch) == '/') || ((ch) == '\\'))
@@ -245,10 +237,9 @@ VOID ConvNwPathToDosPath   (CHAR *,CHAR *);
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #else
 
+#line 252
 #define demPrintMsg(x)
 
 #endif

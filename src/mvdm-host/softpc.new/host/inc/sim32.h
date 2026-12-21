@@ -68,20 +68,10 @@ extern void sas_clear_map(void);
 
 #else   /*ANSI*/
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
 #endif /* ANSI */
 
 /* Microsoft sas extensions */
+#line 85
 extern IMEMBLOCK *sas_mem_map ();
 extern void sas_clear_map();
 

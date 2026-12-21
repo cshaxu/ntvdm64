@@ -764,42 +764,8 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 803
 }
 
 
@@ -1236,10 +1202,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1243
     }
 
     return status;
@@ -1985,15 +1950,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif
 
+#line 1997
         break;
 
     case LLC_RECEIVE_CANCEL:
@@ -3246,10 +3205,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #else
 
+#line 3253
     lpAcsLan(&Adapters[AdapterNumber].AdapterCloseCcb, NULL);
 
 #endif
@@ -3349,10 +3307,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #else
 
+#line 3356
     lpAcsLan(&Adapters[AdapterNumber].DirectCloseCcb, NULL);
 
 #endif

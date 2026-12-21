@@ -243,13 +243,11 @@ LOCAL BOOL rate_unitialised = TRUE;
 /*
  *	Definition of the external functions
  */
-
-
-
 /* reports whether drive is high density, replaces old test for dual card
 which assumed high density a or b implied high density a, which it doesn't
 now we can have two drives of any 3.5 / 5.25 combination */
 
+#line 373
 LOCAL BOOL high_density IFN1(int, drive)
 {
 	half_word drive_type;

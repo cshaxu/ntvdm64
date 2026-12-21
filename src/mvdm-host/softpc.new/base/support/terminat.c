@@ -34,8 +34,8 @@
 #endif
 #ifdef GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
 #endif /* GISP_SVGA */
+#line 39
 #ifdef LICENSING
 #error DIVERGENCE MVDM-HOST-DIV-531: LICENSING branch is not selected; see mirror register.
 #endif
@@ -44,13 +44,9 @@
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
 #endif
 
+#line 54
 IMPORT VOID host_applClose IPT0();
 IMPORT VOID host_terminate IPT0();
 
@@ -82,16 +78,14 @@ void terminate()
 
 #ifdef GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
-
 #endif /* GISP_SVGA */
 
         /* terminate COM and LPT devices */
+#line 87
 #ifdef  PC_CONFIG
 #error DIVERGENCE MVDM-HOST-DIV-531: PC_CONFIG branch is not selected; see mirror register.
-
-
 #else
+#line 92
         for (i = 0 ; i < NUM_PARALLEL_PORTS; i++)
                 config_activate((IU8)(C_LPT1_NAME + i), FALSE);
 

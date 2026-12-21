@@ -28,9 +28,6 @@ IRET CPU Functions.
 #include <c_tsksw.h>
 #include <c_page.h>
 #include <fault.h>
-
-
-
 /*
    =====================================================================
    INTERNAL ROUTINES STARTS HERE.
@@ -41,6 +38,7 @@ IRET CPU Functions.
 /*--------------------------------------------------------------------*/
 /* Intelligent support for writing (E)FLAGS.                          */
 /*--------------------------------------------------------------------*/
+#line 44
 LOCAL VOID
 set_current_FLAGS
                  

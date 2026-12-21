@@ -240,9 +240,6 @@ readSuccessExit:
     setAX((USHORT)dwBytesRead);
     return;
 }
-
-
-
 /* demWrite - Write to a file
  *
  *
@@ -263,6 +260,7 @@ readSuccessExit:
  *
  */
 
+#line 256
 VOID demWrite (VOID)
 {
 HANDLE  hFile;
@@ -364,9 +362,6 @@ writeSuccessExit:
     setAX((USHORT)dwBytesWritten);
     return;
 }
-
-
-
 /* demChgFilePtr - Change File Pointer
  *
  *
@@ -388,6 +383,7 @@ writeSuccessExit:
  *
  */
 
+#line 365
 VOID demChgFilePtr (VOID)
 {
 HANDLE  hFile;
@@ -418,130 +414,7 @@ DWORD   dwLoc;
 
 
 #if 0
-
-/*
- * Completely moved to demlfn.c
- *
- *
- *
- */
-
-/* demFileTimes - Change or Get File date and times
- *
- * GET TIME (Client(BL) = 0)
- *
- *          Entry
- *              Client(AX:BP)
- *                  NT Handle
- *
- *          Exit
- *              SUCCESS
- *                  Client(CF) = 0
- *                  Client(CX) = File time
- *                  Client(DX) = File date
- *              FAILURE
- *                  Client(CF) = 1
- *                  Client(AX) = error code
- *
- * SET TIME (Client(BL) = 1)
- *
- *          Entry
- *              Client(AX:BP)
- *                  Nt Handle
- *              Client(CX)
- *                  New file time
- *              Client(DX)
- *                  New file date
- *
- *          Exit
- *              SUCCESS
- *                  Client(CF) = 0
- *              FAILURE
- *                  Client(CF) = 1
- *                  Client(AX) = error code
- *
- *          Hard Error Exit
- *              Client(CF) = 1
- *              Client(AX) = 0FFFFh
- *
- * GET TIME For device (Client(BL) = 2)
- *
- *          Entry
- *              Client(AX:BP)
- *                  NT Handle  - not in use
- *
- *          Exit
- *              SUCCESS
- *                  Client(CF) = 0
- *                  Client(CX) = Current time
- *                  Client(DX) = Curren  date
- *              FAILURE
- *                  None
- *
- */
-
-VOID demFileTimes (VOID)
-{
-HANDLE  hFile;
-WORD    wDate,wTime;
-FILETIME LastWriteTime,ftTemp;
-SYSTEMTIME stCurrentTime;
-UCHAR   uchOpt = 0;
-
-    uchOpt = getBL();
-    if(uchOpt != 2)
-        hFile = GETHANDLE(getAX(),getBP());
-
-    if(uchOpt != 1){
-
-        if(!uchOpt) {
-            if(GetFileTime (hFile,NULL,NULL,&LastWriteTime) == -1){
-                demClientError(hFile, (CHAR)-1);
-                return;
-            }
-        }
-        else {          // Device case. We should return current time
-            GetSystemTime(&stCurrentTime);
-            SystemTimeToFileTime(&stCurrentTime, &LastWriteTime);
-
-        }
-
-        FileTimeToLocalFileTime (&LastWriteTime,&ftTemp);
-        if(FileTimeToDosDateTime(&ftTemp,
-                                 (LPWORD)&wDate,
-                                 (LPWORD)&wTime) == FALSE){
-            demPrintMsg(MSG_TIMEDATE);
-            setCF(0);
-            return;
-        }
-
-        setCX(wTime);
-        setDX(wDate);
-        setCF(0);
-        return;
-    }
-
-    wDate = getDX();
-    wTime = getCX();
-
-    if (DosDateTimeToFileTime(wDate,
-                              wTime,
-                              &LastWriteTime) == FALSE){
-        demPrintMsg(MSG_TIMEDATE);
-        setCF(0);
-        return;
-    }
-    LocalFileTimeToFileTime (&LastWriteTime,&ftTemp);
-
-    if(!SetFileTime(hFile,NULL,NULL,&ftTemp)){
-        demClientError(hFile, (CHAR)-1);
-        return;
-    }
-
-    setCF(0);
-    return;
-}
-
+#error Excluded literal #if 0 branch
 #endif
 
 
@@ -558,6 +431,7 @@ UCHAR   uchOpt = 0;
  *           Client (CY) = 1
  *
  */
+#line 535
 VOID demCommit(VOID)
 {
     HANDLE  hFile;
@@ -567,25 +441,9 @@ VOID demCommit(VOID)
     bRet = FlushFileBuffers(hFile);
 #if DBG
 #error Excluded unsupported DBG profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 563
     setCF(0);
 
 }

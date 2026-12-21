@@ -40,16 +40,9 @@ GLOBAL half_word io_get_spare_slot (void);
 GLOBAL void io_release_spare_slot (half_word);
 #else
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
 #endif
 
+#line 53
 extern void illegal_bop(void);
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::: Local data structures */
@@ -83,11 +76,8 @@ LOCAL void ms_not_a_bop()
 {
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
 #endif
+#line 91
 }
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
@@ -187,9 +177,6 @@ WORD GetVddAdapter(HANDLE hVdd)
    SetLastError(ERROR_OUTOFMEMORY);
    return 0;
 }
-
-
-
 /* FreeVddAdapter
  *
  * Frees the current adaptor for the specified VDD
@@ -199,6 +186,7 @@ WORD GetVddAdapter(HANDLE hVdd)
  *                Zero for not found
  *
  */
+#line 202
 WORD FreeVddAdapter(HANDLE hVdd)
 {
    WORD w;
@@ -333,20 +321,8 @@ BOOL VDDInstallIOHook (
             {
 #ifdef MONITOR
 #error Excluded original conditional branch
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 350
               if (!io_connect_port(w, (half_word)wAdapter, IO_READ_WRITE))
                  {
                   // if one of the port connects failed
@@ -378,20 +354,11 @@ BOOL VDDInstallIOHook (
 #ifndef NEC_98
 #ifdef MONITOR
 #error Excluded original conditional branch
-
-
-
-
-
-
-
 #endif /* MONITOR */
 #endif // !NEC_98
+#line 390
    return TRUE;
 }
-
-
-
 /*** VDDDeInstallIOHook - This service is provided for VDDs to unhook the
  *                        IO ports they have hooked.
  *
@@ -408,6 +375,7 @@ BOOL VDDInstallIOHook (
  *         and ignores the write operations.
  *
  */
+#line 411
 VOID VDDDeInstallIOHook (
      HANDLE            hVdd,
      WORD              cPortRange,
@@ -432,20 +400,8 @@ VOID VDDDeInstallIOHook (
             {
 #ifdef MONITOR
 #error Excluded original conditional branch
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 449
               io_disconnect_port(w, (half_word)wAdapter);
               }
           pPortRange++;
@@ -454,15 +410,9 @@ VOID VDDDeInstallIOHook (
 #ifndef NEC_98
 #ifdef MONITOR
 #error Excluded original conditional branch
-
-
-
-
-
-
-
 #endif  /* MONITOR */
 #endif // !NEC_98
+#line 466
 }
 
 
@@ -634,29 +584,9 @@ HostUndefinedIo(
 
 #if 0
 #error XP disables the SoundBlaster VDD
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 660
     }
 
     return bReturn;
@@ -665,9 +595,6 @@ HostUndefinedIo(
 
 /********************************************************/
 /* DMA stuff */
-
-
-
 /*** VDDRequestDMA - This service is provided for VDDs to request a DMA
  *                   transfer.
  *
@@ -704,6 +631,7 @@ HostUndefinedIo(
  *                                 address.
  *
  */
+#line 707
 DWORD VDDRequestDMA (
     HANDLE hVDD,
     WORD   iChannel,
@@ -768,11 +696,6 @@ DWORD VDDRequestDMA (
 
     return ((DWORD)tCount + 1) * (DWORD)Size;
 }
-
-
-
-
-
 /*** VDDQueryDMA -   This service is provided for VDDs to collect all the DMA
  *                   data.
  *
@@ -801,6 +724,7 @@ DWORD VDDRequestDMA (
  *         ERROR_INVALID_ADDRESS - Invalid channel
  *
  */
+#line 804
 BOOL VDDQueryDMA (
      HANDLE        hVDD,
      WORD          iChannel,
@@ -835,10 +759,6 @@ BOOL VDDQueryDMA (
 
      return TRUE;
 }
-
-
-
-
 /*** VDDSetDMA - This service is provided for VDDs to set the DMA data.
  *
  * INPUT:
@@ -863,6 +783,7 @@ BOOL VDDQueryDMA (
  *         ERROR_INVALID_ADDRESS - Invalid channel
  *
  */
+#line 866
 BOOL VDDSetDMA (
     HANDLE hVDD,
     WORD iChannel,

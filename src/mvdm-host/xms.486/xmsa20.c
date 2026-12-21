@@ -66,19 +66,9 @@ VOID xmsEnableA20Wrapping(VOID)
 
 #if 0 // this is not necessay because the intel space(pointed by
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 82
 }
 
 // function to disable 1MB wrapping(turn on A20 line)
@@ -90,17 +80,7 @@ VOID xmsDisableA20Wrapping(VOID)
 	*pHimemA20State = 1;
 #if 0 // this is not necessay because the intel space(pointed by
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 106
 }

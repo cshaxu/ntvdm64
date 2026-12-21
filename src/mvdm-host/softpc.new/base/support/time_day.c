@@ -3,9 +3,7 @@
 #endif   //NEC_98
 #line 7
 #include "windows.h"   /* included for Sleep() */
-
-
-
+#line 11
 #include "insignia.h"
 #include "host_def.h"
 /*
@@ -367,9 +365,7 @@ void time_of_day_init()
 #endif   //NEC_98
 #line 984
 }
-
-
-
+#line 988
 #ifndef NEC_98
 #ifdef NTVDM
 

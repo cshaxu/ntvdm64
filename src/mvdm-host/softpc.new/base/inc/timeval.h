@@ -27,9 +27,7 @@ struct host_timeval {
     IS32 tv_sec;
     IS32 tv_usec;
 };
-
-
-
+#line 33
 struct host_timezone {
     int tz_minuteswest;
     int tz_dsttime;

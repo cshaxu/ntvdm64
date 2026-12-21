@@ -300,11 +300,6 @@ LOCAL word inc_buffer_ptr IFN1(word, buf_p)
 
 	return buf_p;
 }
-
-
-
-
-
 /*
  * ============================================================================
  * Internal functions
@@ -316,6 +311,7 @@ LOCAL word inc_buffer_ptr IFN1(word, buf_p)
  *	Routine to translate scan code pairs for standard calls
  *	Returns CF set if this scancode/char pair should be thrown away.
  */
+#line 341
 LOCAL VOID translate_std IFN0()
 {
     IU8	ah, al;
@@ -484,9 +480,7 @@ LOCAL VOID send_data IFN1(half_word, data)
 	setCS(CS_save);
 	setIP(IP_save);
 }
-
-
-
+#line 512
 LOCAL VOID check_indicators IFN1(IBOOL, eoi)
 		/* end of interrupt flag - if set to non-zero 	*/
 		/* 0x20 is written to port 0x20			*/
@@ -618,9 +612,6 @@ void BEEP(char *message)
     K26A();
 }
 #endif	/* NTVDM */
-
-
-
 /*
 ** Tell ICA End of Interrupt has happened, the ICA will
 ** allow interupts to go off again.
@@ -639,6 +630,7 @@ void BEEP(char *message)
 ** on the Mac from 38K to 12K!) After all, it isn't as if keyboards are
 ** highly speed sensitive!
 */
+#line 708
 #ifndef NTVDM
 #error "Unsupported SoftPC mirror configuration: #ifndef NTVDM"
 #else   /* NTVDM */
@@ -773,9 +765,7 @@ void keyboard_int IFN0()
 			buffer_tail;	/* ptr. to tail of kb buffer */
 	half_word		BopFnCode;
 #endif	/* NTVDM */
-
-
-
+#line 874
         boolean                 upper;          /* flag indicating upper case   */
 
 #ifdef NTVDM
@@ -1505,9 +1495,7 @@ void keyboard_init()
 #error "Unsupported SoftPC mirror configuration: #if defined(CPU_40_STYLE) && !defined (NTVDM)"
 #endif
 }
-
-
-
+#line 1999
 #ifdef NTVDM
 
 /*:::::::::::::::::::::::::::::::::::::::::::::::: Map in new keyboard tables */
@@ -1667,9 +1655,7 @@ void UpdateKbdInt15(word Seg,word Off)
     sp_int15_handler_off = Off;
     sp_int15_handler_seg = Seg;
 }
-
-
-
+#line 2181
 IMPORT void (*BIOS[])();
 
 void INT15(void)

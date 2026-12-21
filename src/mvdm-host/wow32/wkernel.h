@@ -10,9 +10,7 @@
  *  History:
  *  Created 07-Mar-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
+#line 16
 ULONG FASTCALL WK32AccessResource(PVDMFRAME pFrame);
 ULONG FASTCALL WK32AddAtom(PVDMFRAME pFrame);
 ULONG FASTCALL WK32AllocDStoCSAlias(PVDMFRAME pFrame);

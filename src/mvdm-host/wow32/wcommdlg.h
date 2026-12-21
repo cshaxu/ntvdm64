@@ -10,9 +10,7 @@
  *  History:
  *      John Vert (jvert) 31-Dec-1992 - created
 --*/
-
-
-
+#line 16
 ULONG FASTCALL   WCD32ChooseColor(PVDMFRAME pFrame);
 ULONG FASTCALL   WCD32ChooseFont(PVDMFRAME pFrame);
 ULONG FASTCALL   WCD32ExtendedError(PVDMFRAME pFrame);

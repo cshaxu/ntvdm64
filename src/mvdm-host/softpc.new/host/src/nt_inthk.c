@@ -85,9 +85,8 @@ GLOBAL BOOL host_hwint_hook IFN1(IS32, int_no)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
 #endif /* PROD */
+#line 91
     }
 
     return( returnStatus );
@@ -109,6 +108,7 @@ OUTPUT:
 ================================================================================
 )*/
 
+#line 112
 GLOBAL NTSTATUS	VdmInstallHardwareIntHandler IFN1(PVOID, HardwareIntHandler)
 {
 #ifdef CCPU
@@ -148,10 +148,8 @@ GLOBAL BOOL host_swint_hook IFN1(IS32, int_no)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
 #endif /* PROD */
+#line 155
     }
 
     return( returnStatus );
@@ -172,6 +170,7 @@ OUTPUT:
 ================================================================================
 )*/
 
+#line 175
 GLOBAL NTSTATUS	VdmInstallSoftwareIntHandler IFN1(PVOID, SoftwareIntHandler)
 {
 #ifdef CCPU
@@ -212,10 +211,8 @@ GLOBAL BOOL host_exint_hook IFN2(IS32, exp_no, IS32, error_code)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
 #endif /* PROD */
+#line 219
     }
 
     return( returnStatus );
@@ -236,6 +233,7 @@ OUTPUT:
 ================================================================================
 )*/
 
+#line 239
 GLOBAL NTSTATUS	VdmInstallFaultHandler IFN1(PVOID, FaultHandler)
 {
 #ifdef CCPU

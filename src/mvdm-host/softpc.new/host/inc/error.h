@@ -272,9 +272,7 @@ SHORT host_error(int error_num, int options, char *extra_char);
 #define NOSUPPORT_ILLBOP      4
 #define NOSUPPORT_NOLIM       5
 #define NOSUPPORT_MOUSEDRVR   6
-
-
-
+#line 287
 VOID host_direct_access_error(ULONG type);
 void RcErrorDialogBox(UINT wId, CHAR *msg1, CHAR *msg2);
 VOID RcErrorBoxPrintf(UINT wId, CHAR *szMsg);
@@ -301,12 +299,10 @@ int RcMessageBox(UINT wId, CHAR *msg1, CHAR *msg2, ULONG dwOptions);
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif
-
-
-
 //
 // SysErrorBox stuff -- duplicated in usersrv.h *and* kernel.inc
 //
+#line 319
 #define  SEB_OK         1  /* Button with "OK".     */
 #define  SEB_CANCEL     2  /* Button with "Cancel"  */
 #define  SEB_YES        3  /* Button with "&Yes"     */

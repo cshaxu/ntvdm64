@@ -59,9 +59,7 @@ Return Value:
     setES(0);
 #endif
 }
-
-
-
+#line 65
 VOID
 DpmiDpmiInUse(
     VOID

@@ -251,35 +251,14 @@ typedef struct _PORTTAB {
 #define W31DCB_fDtrFlow      0x2000
 #define W31DCB_fRtsFlow      0x4000
 #define W31DCB_fDummy2       0x8000
-
-
-
 //+++ DEBUG SUPPORT
 
+#line 259
 #ifdef DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-596: DEBUG header profile is not selected
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else  // endif DEBUG
 
+#line 283
 #define COMMDEBUG(lpszFormat)
 #define DEBUGWATCHMODEMEVENTS(dwE, dwM, dwS, pcE16, pcM16)
 #define CommIODebug(fhCommIO, hCommIO, lpsz, cb, lpszFile)
@@ -287,11 +266,8 @@ typedef struct _PORTTAB {
 #endif // endif !DEBUG
 
 //--- DEBUG SUPPORT
-
-
-
-
 // API support function prototypes
+#line 295
 ULONG FASTCALL   WU32BuildCommDCB(PVDMFRAME pFrame);
 ULONG FASTCALL   WU32ClearCommBreak(PVDMFRAME pFrame);
 ULONG FASTCALL   WU32CloseComm(PVDMFRAME pFrame);

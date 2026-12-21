@@ -10,11 +10,9 @@
  *  History:
  *  Created 27-Jan-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
 /* Sound thunks
  */
 
 
+#line 20
 ULONG FASTCALL WS32DoBeep(PVDMFRAME pFrame);

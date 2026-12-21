@@ -2497,9 +2497,7 @@ typedef struct _WRITEPRINTER16 {        /* g269 */
     DWORD   hPrinter;
 } WRITEPRINTER16;
 typedef WRITEPRINTER16 UNALIGNED *PWRITEPRINTER16;
-
-
-
 /* XLATOFF */
+#line 2504
 #pragma pack()
 /* XLATON */

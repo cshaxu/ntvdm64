@@ -161,9 +161,9 @@ ERROR RECOVERY    :     errors are ignored
 #include "debug.h"
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
+#line 167
 #include "ica.h"
 #include "nt_uis.h"
 #include "nt_thred.h"
@@ -180,13 +180,11 @@ ERROR RECOVERY    :     errors are ignored
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
 #endif // NEC_98
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::: INTERMODULE EXPORTS */
 
+#line 190
 IMPORT void ReinitIdealTime(struct host_timeval *);
 THREAD_DATA ThreadInfo;
 CRITICAL_SECTION TimerTickCS;
@@ -240,19 +238,15 @@ LARGE_INTEGER CreepTicCount;
 int    HeartBeatResumes=0;
 BOOL   bDoingTicInterrupt=FALSE;
 BOOL   bUpdateRtc;
-
-
-
+#line 246
 #if defined (MONITOR) && defined (X86GFX)
 #error Excluded unsupported monitor timer switch state
 #endif
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::: NT timer initialise ::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
+#line 256
 void host_timer_init(void)
 {
 
@@ -339,16 +333,11 @@ VOID InitPerfCounter(VOID)
   ulFreqHusec = liFreq.LowPart / 10000;
 
 }
-
-
-
-
-
-
 //
 // returns perf counter in 100's usecs (0.1 millisec)
 //
 //
+#line 352
 ULONG GetPerfCounter(VOID)
 {
   LARGE_INTEGER li;
@@ -357,13 +346,11 @@ ULONG GetPerfCounter(VOID)
   li = RtlExtendedLargeIntegerDivide(li, ulFreqHusec, NULL);
   return(li.LowPart);
 }
-
-
-
 //
 // returns perf counter in usec
 //
 //
+#line 367
 void GetPerfCounterUsecs(struct host_timeval *time, PLARGE_INTEGER pliTime)
 {
   LARGE_INTEGER liSecs;
@@ -387,12 +374,10 @@ void GetPerfCounterUsecs(struct host_timeval *time, PLARGE_INTEGER pliTime)
       }
   return;
 }
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::: Timer Event Code :::::::::::::::::::::::::*/
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::;::::::::::::::::*/
+#line 396
 void host_timer_event()
 {
 
@@ -401,14 +386,9 @@ void host_timer_event()
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
 #endif /* X86GFX */
 
+#line 412
         host_graphics_tick();               // video graphics stuff
 
 
@@ -433,9 +413,7 @@ void host_timer_event()
 #ifndef MONITOR
    quick_tick_recalibrate();
 #endif
-
-
-
+#line 439
 #ifdef YODA
 #error Excluded unsupported YODA configuration
 #endif
@@ -457,11 +435,8 @@ void host_timer_event()
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #endif // NEC_98
+#line 465
 }
 
 
@@ -522,9 +497,6 @@ VOID host_init_bda_timer(void)
 #endif
 
 }
-
-
-
 /*   host_GetSysTime, replacement for the base function
  *
  *
@@ -535,6 +507,7 @@ VOID host_init_bda_timer(void)
  *   Returns nothing, fills in time structure
  *
  */
+#line 538
 void host_GetSysTime(struct host_timeval *time)
 {
     LARGE_INTEGER liTime;
@@ -574,18 +547,11 @@ void host_TimeStamp(PLARGE_INTEGER pliTime)
 
    host_ica_unlock();
 }
-
-
-
-
-
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::: Win32 timer function entry point :::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
+#line 589
 DWORD HeartBeatThread(PVOID pv)
 {
    DWORD dwRet = (DWORD)-1;
@@ -594,11 +560,6 @@ DWORD HeartBeatThread(PVOID pv)
 
 #ifdef MONITOR
 #error Excluded unsupported monitor timer lock setup
-
-
-
-
-
 #endif
 
 
@@ -611,6 +572,7 @@ DWORD HeartBeatThread(PVOID pv)
        // boosted priority starving the heartbeat thread. Winbench 311
        // shows this problem when doing polylines test.
        //
+#line 614
       SetThreadPriority(ThreadInfo.HeartBeat.Handle,
                         !(dwWNTPifFlags & COMPAT_TIMERTIC)
                            ? THREAD_PRIORITY_TIME_CRITICAL
@@ -619,16 +581,9 @@ DWORD HeartBeatThread(PVOID pv)
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
 #endif
 
+#line 632
 #ifdef MONITOR
 #error Excluded unsupported monitor timer lock release
 #endif
@@ -738,11 +693,8 @@ DWORD Win32_host_timer(void)
           */
 #ifdef PIG
 #error DIVERGENCE MVDM-HOST-DIV-498: PIG comparison profile is not selected; see mirror register.
-
-
-
-
 #else
+#line 746
        time_tick();
 #endif /* PIG */
 
@@ -797,61 +749,13 @@ NTSTATUS DelayHeartBeat(LONG Delay)
 
 #ifdef MONITOR
 #error Excluded unsupported monitor heartbeat wait
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else          // ndef MONITOR
 //
 // On Risc platforms we only have to deal with the
 // HeartBeat Resume\Suspend objects so things are much simpler
 //
 
+#line 855
      status = NtWaitForSingleObject(hHBSuspendEvent,
                                     TRUE,
                                     &liDelay);
@@ -953,9 +857,6 @@ GLOBAL VOID SuspendTimerThread(VOID)
 
     RtlLeaveCriticalSection(&HBSuspendCS);
 }
-
-
-
 /*  ResumeTimerThread
  *
  *  restarts the heart beat thread, by setting event
@@ -965,6 +866,7 @@ GLOBAL VOID SuspendTimerThread(VOID)
  *  exit:  void
  *
  */
+#line 968
 GLOBAL VOID ResumeTimerThread(VOID)
 {
     RtlEnterCriticalSection(&HBSuspendCS);
@@ -975,9 +877,6 @@ GLOBAL VOID ResumeTimerThread(VOID)
 
     RtlLeaveCriticalSection(&HBSuspendCS);
 }
-
-
-
 /*
  *  This function handles all of the toplevel
  *  exceptions for all ntvdm threads which are known.
@@ -990,6 +889,7 @@ GLOBAL VOID ResumeTimerThread(VOID)
  *  the process will be terminated and this routine will not return.
  *
  */
+#line 993
 LONG
 VdmUnhandledExceptionFilter(
     struct _EXCEPTION_POINTERS *ExceptionInfo

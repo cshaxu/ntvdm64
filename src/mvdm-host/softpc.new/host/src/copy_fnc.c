@@ -17,10 +17,8 @@ bwdcopy(
 {
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
 #else
+#line 24
       int i;
 
       i = len - 1;
@@ -58,25 +56,8 @@ memfill(
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 80
 }
 
 void
@@ -114,8 +95,8 @@ fwd_word_fill(
 
 #if 0
 #error Excluded unsupported original constant-false fill branch
-
 #else
+#line 119
                 count = h_addr4 - l_addr4;
                 RtlFillMemoryUlong(l_addr4, count, data4);
                 l_addr = (unsigned char *)l_addr4;
@@ -166,10 +147,7 @@ fwd_word_fill(
 			*l_addr = (unsigned char)data;
         }
 }
-
-
-
-
+#line 173
 void
 memset4(
     unsigned int data,
@@ -179,9 +157,6 @@ memset4(
 {
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
 #else
 
    /*
@@ -189,6 +164,7 @@ memset4(
     * items to fill, all RtlFill type functions need their count in bytes, so
     * multiply count by 4. (JJS - 6/9/95).
     */
+#line 192
    RtlFillMemoryUlong(laddr, count << 2, data);
 
 #endif

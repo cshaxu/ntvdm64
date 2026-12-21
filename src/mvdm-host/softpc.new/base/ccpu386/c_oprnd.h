@@ -186,11 +186,9 @@ operand)
 /* <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< */
 /* 286,386 and 486                                                    */
 /* <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<< */
-
-
-
 /* Aw == direct address <off16><seg> in instruction stream <<<<<<<<<< */
 
+#line 194
 #define D_Aw(ARG)						\
    immed = GET_INST_BYTE(p);					\
    immed |= (ULONG)GET_INST_BYTE(p) << 8;			\

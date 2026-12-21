@@ -120,10 +120,7 @@ Fail:
    }
    return(fSuccess);
 }
-
-
-
-
+#line 127
 LPSHAREDTASKMEM LockWowSharedMemory(VOID)
 {
     DWORD dwWaitResult;

@@ -10,11 +10,9 @@
  *  History:
  *  Created 02-Oct-1992 by David Treadwell (davidtr)
 --*/
-
-
-
 /* Winsock dispatch table
  */
+#line 18
 extern W32 aw32Winsock[];
 
 

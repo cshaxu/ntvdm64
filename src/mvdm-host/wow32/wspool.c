@@ -433,11 +433,7 @@ exitpath:
 
     return((ULONG)ul);
 }
-
-
-
-
-
+#line 435
 #define  SPOOL_BUFF_SIZE   4096
 
 VOID WOWSpoolerThread(WOWSPOOL *lpwowSpool)
@@ -493,11 +489,7 @@ VOID WOWSpoolerThread(WOWSPOOL *lpwowSpool)
 
     ExitThread(0);
 }
-
-
-
-
-
+#line 495
 WORD GetPrn16(HANDLE h32)
 {
     HANDLE  hnd;

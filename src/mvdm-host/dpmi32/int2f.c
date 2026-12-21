@@ -96,12 +96,10 @@ Return Value:
             bHandled = pfnMscdexVDDDispatch();
         }
         break;
-
-
-
     //
     // Int2f Func 16
     //
+#line 105
     case WIN386_FUNC:
 
         switch(getAL()) {
@@ -171,11 +169,7 @@ Return Value:
     return bHandled;
 
 }
-
-
-
-
-
+#line 179
 PFNMSCDEXVDDDISPATCH
 LoadMscdexAndGetVDDDispatchAddr(
     VOID

@@ -11,11 +11,9 @@
  *  Created 12-Nov-1992 by Dave Hart (davehart) using wktbl.h as template
  *
 --*/
-
-
-
 /* ToolHelp dispatch table
  */
+#line 19
 extern W32 aw32ToolHelp[];
 
 

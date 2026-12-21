@@ -149,15 +149,13 @@ extern HANDLE hmodWOW32;
 
 extern LPVOID glpvDelayFree[];
 extern DWORD  gdwDelayFree;
-
-
-
 /*
  * This function is living inside dpmi32/i386 and is used when we need to force dpmi linear memory allocation
  * via the compat flag
  *
  */
 
+#line 150
 extern VOID DpmiSetIncrementalAlloc(BOOL);
 
 
@@ -191,47 +189,8 @@ ULONG FASTCALL WK32WOWKernelTrace(PVDMFRAME pFrame)
 {
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 224
     UNREFERENCED_PARAMETER(pFrame);
 #endif
     return TRUE;
@@ -555,320 +514,7 @@ SkipWowExec:
 
 
 #if 0
-
-// this version inserts process history
-
-ULONG FASTCALL WK32WowGetNextVdmCommand (PVDMFRAME pFrame)
-{
-
-    ULONG ul;
-    PSZ pszEnv16, pszEnv, pszCurDir, pszCmd, pszAppName, pszEnv32, pszTemp;
-    register PWOWGETNEXTVDMCOMMAND16 parg16;
-    PWOWINFO pWowInfo;
-    VDMINFO VDMInfo;
-    PCHAR   pTemp;
-    CHAR    szSiReservedBuf[128];
-
-    GETARGPTR(pFrame, sizeof(WOWGETNEXTVDMCOMMAND16), parg16);
-    GETVDMPTR(parg16->lpWowInfo, sizeof(WOWINFO), pWowInfo);
-    GETVDMPTR(pWowInfo->lpCmdLine, pWowInfo->CmdLineSize, pszCmd);
-    GETVDMPTR(pWowInfo->lpAppName, pWowInfo->AppNameSize, pszAppName);
-    GETVDMPTR(pWowInfo->lpEnv, pWowInfo->EnvSize, pszEnv);
-    GETVDMPTR(pWowInfo->lpCurDir, pWowInfo->CurDirSize, pszCurDir);
-
-    pszEnv16 = pszEnv;
-
-    // if we have a real environment pointer and size then
-    // malloc a 32 bit buffer. Note that the 16 bit buffer should
-    // be twice the size.
-
-    VDMInfo.Enviornment = pszEnv;
-    pszEnv32 = NULL;
-
-    if (pWowInfo->EnvSize != 0) {
-       if (pszEnv32 = malloc_w(pWowInfo->EnvSize)) {
-            VDMInfo.Enviornment = pszEnv32;
-       }
-    }
-
-
-SkipWowExec:
-
-    VDMInfo.CmdLine = pszCmd;
-    VDMInfo.CmdSize = pWowInfo->CmdLineSize;
-    VDMInfo.AppName = pszAppName;
-    VDMInfo.AppLen = pWowInfo->AppNameSize;
-    VDMInfo.PifFile = NULL;
-    VDMInfo.PifLen = 0;
-    VDMInfo.CurDrive = 0;
-    VDMInfo.EnviornmentSize = pWowInfo->EnvSize;
-    VDMInfo.ErrorCode = TRUE;
-    VDMInfo.VDMState =  fSeparateWow ? ASKING_FOR_SEPWOW_BINARY : ASKING_FOR_WOW_BINARY;
-    VDMInfo.iTask = 0;
-    VDMInfo.StdIn = 0;
-    VDMInfo.StdOut = 0;
-    VDMInfo.StdErr = 0;
-    VDMInfo.CodePage = 0;
-    VDMInfo.TitleLen = 0;
-    VDMInfo.DesktopLen = 0;
-    VDMInfo.CurDirectory = pszCurDir;
-    VDMInfo.CurDirectoryLen = pWowInfo->CurDirSize;
-    VDMInfo.Reserved = szSiReservedBuf;
-    VDMInfo.ReservedLen = sizeof(szSiReservedBuf);
-
-    ul = GetNextVDMCommand (&VDMInfo);
-
-    if (ul) {
-
-        //
-        // BaseSrv will return TRUE with CmdSize == 0 if no more commands
-        //
-        if (VDMInfo.CmdSize == 0) {
-            pWowInfo->CmdLineSize = 0;
-            goto CleanUp;
-        }
-
-        //
-        // If wowexec is the appname then we don't want to pass it back to
-        // the existing instance of wowexec in a shared VDM since it will
-        // basically do nothing but load and exit. Since it is not run we
-        // need call ExitVDM to cleanup. Next we go back to look for more
-        // commands.
-        //
-        if ((! fSeparateWow) && WOW32_strstr(VDMInfo.AppName, "wowexec.exe")) {
-            ExitVDM(WOWVDM, VDMInfo.iTask);
-            goto SkipWowExec;
-        }
-
-    }
-
-
-    //
-    // WOWEXEC will initially call with a guess of the correct environment
-    // size. If he did not allocate enough then we will return the appropriate
-    // size so that he can try again. WOWEXEC knows that we will require a
-    // buffer twice the size specified. The environment can be up to 64k since
-    // 16 bit LoadModule can only take a selector pointer to the environment.
-    //
-
-    if ( VDMInfo.EnviornmentSize > pWowInfo->EnvSize         ||
-         VDMInfo.CmdSize > (USHORT)pWowInfo->CmdLineSize     ||
-         VDMInfo.AppLen > (USHORT)pWowInfo->AppNameSize      ||
-         VDMInfo.CurDirectoryLen > (ULONG)pWowInfo->CurDirSize )
-       {
-
-        // We return the size specified, but assume that WOWEXEC will double
-        // it when allocating memory to allow for the string conversion/
-        // expansion that might happen for international versions of NT.
-        // See below where we uppercase and convert to OEM characters.
-        DWORD dwEnvSize = 2 * (VDMInfo.EnviornmentSize +
-                               VDMInfo.AppLen +
-                               strlen(szProcessHistoryVar) + 2);
-        if (0 == HIWORD(dwEnvSize)) {
-            // Fit in a Word!
-            pWowInfo->EnvSize = (WORD)(dwEnvSize / 2);
-        } else {
-            // Make it the max size (see 16 bit globalrealloc)
-            pWowInfo->EnvSize = (65536-17)/2;
-        }
-
-        // Pass back other correct sizes required
-        pWowInfo->CmdLineSize = VDMInfo.CmdSize;
-        pWowInfo->AppNameSize = VDMInfo.AppLen;
-        pWowInfo->CurDirSize = (USHORT)VDMInfo.CurDirectoryLen;
-        ul = FALSE;
-    }
-
-    if ( ul ) {
-
-        //
-        // Boost the hour glass
-        //
-
-        ShowStartGlass (10000);
-
-        //
-        // Save away wShowWindow, hotkey and startup window position from
-        // the STARTUPINFO structure.  We'll pass them over to UserSrv during
-        // the new app's InitTask call.  The assumption here is that this
-        // will be the last GetNextVDMCommand call before the call to InitTask
-        // by the newly-created task.
-        //
-
-        dwLastHotkey = ParseHotkeyReserved(VDMInfo.Reserved);
-
-        if (VDMInfo.StartupInfo.dwFlags & STARTF_USESHOWWINDOW) {
-            pWowInfo->wShowWindow =
-              (VDMInfo.StartupInfo.wShowWindow  == SW_SHOWDEFAULT)
-              ? SW_SHOW : VDMInfo.StartupInfo.wShowWindow ;
-        } else {
-            pWowInfo->wShowWindow = SW_SHOW;
-        }
-
-        if (VDMInfo.StartupInfo.dwFlags & STARTF_USEPOSITION) {
-            dwLastX = VDMInfo.StartupInfo.dwX;
-            dwLastY = VDMInfo.StartupInfo.dwY;
-        } else {
-            dwLastX = dwLastY = (DWORD) CW_USEDEFAULT;
-        }
-
-        if (VDMInfo.StartupInfo.dwFlags & STARTF_USESIZE) {
-            dwLastXSize = VDMInfo.StartupInfo.dwXSize;
-            dwLastYSize = VDMInfo.StartupInfo.dwYSize;
-        } else {
-            dwLastXSize = dwLastYSize = (DWORD) CW_USEDEFAULT;
-        }
-
-        LOGDEBUG(4, ("WK32WowGetNextVdmCommand: HotKey: %u\n"
-                     "    Window Pos:  (%u,%u)\n"
-                     "    Window Size: (%u,%u)\n",
-                     dwLastHotkey, dwLastX, dwLastY, dwLastXSize, dwLastYSize));
-
-
-        // 20-Jan-1994 sudeepb
-        // Following callout is for inheriting the directories for the new
-        // task. After this we mark the CDS's to be invalid which will force
-        // new directories to be pickedup on need basis. See bug#1995 for
-        // details.
-
-        W32RefreshCurrentDirectories (pszEnv32);
-
-        // Save iTask
-        // When Server16 does the Exec Call we can put this Id into task
-        // Structure.  When the WOW app dies we can notify Win32 using this
-        // taskid so if any apps are waiting they will get notified.
-
-        iW32ExecTaskId = VDMInfo.iTask;
-
-        //
-        // krnl expects ANSI strings!
-        //
-
-        OemToChar(pszCmd, pszCmd);
-        OemToChar(pszAppName, pszAppName);
-
-        //
-        // So should the current directory be OEM or Ansi?
-        //
-
-
-        pWowInfo->iTask = VDMInfo.iTask;
-        pWowInfo->CurDrive = VDMInfo.CurDrive;
-        pWowInfo->EnvSize = (USHORT)VDMInfo.EnviornmentSize;
-
-
-        // Uppercase the Environment KeyNames but leave the environment
-        // variables in mixed case - to be compatible with MS-DOS
-        // Also convert environment to OEM character set
-
-        // another thing that we do here is a fixup to temp/tmp variables
-        // which  occurs via the provided ntvdm functions
-
-
-        if (pszEnv32) {
-            LPSTR pszProcessHistory = NULL; // null at first
-            int   nProcessHistoryVarLen = strlen(szProcessHistoryVar);
-
-            cmdCheckTempInit();
-
-            for (pszTemp = pszEnv32;*pszTemp;pszTemp += (strlen(pszTemp) + 1)) {
-
-                PSZ pEnv;
-
-                // The MS-DOS Environment is OEM
-
-                if (NULL == (pEnv = cmdCheckTemp(pszTemp))) {
-                   pEnv = pszTemp;
-                }
-
-                //
-                // check for process history variable
-                //
-
-                if (szProcessHistoryVar[0] == *pszTemp) { // quick check first
-                   //
-                   // might be a __process_history
-                   //
-                   if (NULL != (pTemp = WOW32_strchr(pszTemp, '=')) &&
-                       (int)(pTemp - pszTemp) == nProcessHistoryVarLen &&
-                       !WOW32_strnicmp(pszTemp, szProcessHistoryVar, nProcessHistoryVarLen)) {
-                          pszProcessHistory = pszTemp;
-
-                          // now skip the rest for this item and go to
-                          // the next one. This var will be added later
-                          // since we do not touch pszEnv we won't be
-                          // adding this env var at this time
-
-                          continue; // go all the way back and resume for loop
-
-                   }
-                }
-
-
-                CharToOem(pEnv,pszEnv);
-
-                // Ignore the NT specific Environment variables that start ==
-
-                if (*pszEnv != '=') {
-                    if (pTemp = WOW32_strchr(pszEnv,'=')) {
-                        *pTemp = '\0';
-
-                        // don't uppercase "windir" as it is lowercase for
-                        // Win 3.1 and MS-DOS apps.
-
-                       if (pTemp-pszEnv != 6 || WOW32_strncmp(pszEnv, "windir", 6))
-                           WOW32_strupr(pszEnv);
-                       *pTemp = '=';
-                    }
-                }
-                pszEnv += (strlen(pszEnv) + 1);
-            }
-
-            // now add in the process history var
-            // we have a pointer to it in the pszProcessHistory space
-            if (NULL != pszProcessHistory) {
-               // copy the variable
-               CharToOem(pszProcessHistory, pszEnv);
-               // advance the pointer
-               pszEnv += strlen(pszEnv);
-               // add semicolon
-               *pszEnv++ = ';';
-            }
-            else {
-               CharToOem(szProcessHistoryVar, pszEnv);
-               pszEnv += strlen(pszEnv); // skip over the name
-               // put in an equal sign
-               *pszEnv++ = '=';
-            }
-            // copy app name if there
-            CharToOem(pszAppName, pszEnv);
-            pszEnv += strlen(pszEnv) + 1;
-
-            // Environment is Double NULL terminated
-            *pszEnv = '\0';
-
-            // now sort it
-            WOWSortEnvironmentStrings(pszEnv16);
-
-        }
-    }
-
-  CleanUp:
-    if (pszEnv32) {
-        free_w(pszEnv32);
-    }
-
-    FLUSHVDMPTR(parg16->lpWowInfo, sizeof(WOWINFO), pWowInfo);
-    FLUSHVDMPTR((ULONG)pWowInfo->lpCmdLine, pWowInfo->CmdLineSize, pszCmd);
-
-    FREEVDMPTR(pszCmd);
-    FREEVDMPTR(pszEnv);
-    FREEVDMPTR(pszCurDir);
-    FREEVDMPTR(pWowInfo);
-    FREEARGPTR(parg16);
-    RETURN(ul);
-}
-
+#error Excluded literal #if 0 branch
 #endif
 
 /*++
@@ -903,6 +549,7 @@ SkipWowExec:
 
 --*/
 
+#line 895
 ULONG FASTCALL WK32WOWInitTask(PVDMFRAME pFrame)
 {
     VPVOID  vpStack;
@@ -1135,10 +782,7 @@ ULONG FASTCALL WK32WowSyncTask(PVDMFRAME pFrame)
             
     return 0;
 }
-
-
-
-
+#line 1131
 ULONG FASTCALL WK32OldYield(PVDMFRAME pFrame)
 {
 
@@ -1153,11 +797,6 @@ ULONG FASTCALL WK32OldYield(PVDMFRAME pFrame)
 
     RETURN(0);
 }
-
-
-
-
-
 /*++
  WK32ForegroundIdleHook - Supply WMU_FOREGROUNDIDLE message when system
                           (foreground "task") goes idle; support for int 2f
@@ -1177,6 +816,7 @@ ULONG FASTCALL WK32OldYield(PVDMFRAME pFrame)
 
 --*/
 
+#line 1169
 LRESULT CALLBACK WK32ForegroundIdleHook(int code, WPARAM wParam, LPARAM lParam)
 {
     PARM16  Parm16;
@@ -1233,9 +873,6 @@ ULONG FASTCALL WK32WowSetIdleHook(PVDMFRAME pFrame)
     }
     RETURN(0);
 }
-
-
-
 /*++
 
  W32Thread - New Thread Starts Here
@@ -1272,6 +909,7 @@ ULONG FASTCALL WK32WowSetIdleHook(PVDMFRAME pFrame)
 
 --*/
 
+#line 1266
 DWORD W32Thread(LPVOID vpInitialSSSP)
 {
     TD td;
@@ -1337,8 +975,8 @@ DWORD W32Thread(LPVOID vpInitialSSSP)
 
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-
 #else
+#line 1331
         SaveIp = getIP();
         host_simulate();
         setIP(SaveIp);
@@ -1672,42 +1310,30 @@ DWORD W32Thread(LPVOID vpInitialSSSP)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 1675
 #if NO_W32TRYCALL
 #error Excluded unsupported NO_W32TRYCALL WOW profile
-
-
-
 #endif
+#line 1681
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-
-
 #else
+#line 1686
         SaveIp = getIP();
         host_simulate();
         setIP(SaveIp);
 #endif
 #if NO_W32TRYCALL
 #error Excluded unsupported NO_W32TRYCALL WOW profile
-
-
 #endif
     //
     //  We should Never Come Here, an app should get terminated via calling wk32killtask thunk
     //  not by doing an unsimulate call.
     //
 
+#line 1700
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
 #else
@@ -1797,8 +1423,8 @@ DWORD W32RemoteThread(VOID)
     if ( !NT_SUCCESS(Status) ) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
 #endif
+#line 1791
         return( 0 );
     }
 
@@ -1821,8 +1447,8 @@ DWORD W32RemoteThread(VOID)
     if ( !NT_SUCCESS(Status) ) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
 #endif
+#line 1815
         return( 0 );
     }
 
@@ -1832,8 +1458,8 @@ DWORD W32RemoteThread(VOID)
     if ( !NT_SUCCESS(Status) ) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
 #endif
+#line 1826
         return( 0 );
     }
 
@@ -1859,12 +1485,9 @@ DWORD W32RemoteThread(VOID)
     vcSave.Esp   = getSP();
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-
-
-
-
 #endif
 
+#line 1857
     wPrevTDB = *pCurTDB;
 
     //
@@ -1882,11 +1505,8 @@ DWORD W32RemoteThread(VOID)
     setBP( (WORD)vcRemote.Ebp );
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-
-
-
-
 #else
+#line 1879
     setIP( (WORD)vcRemote.Eip );
     setSP( (WORD)vcRemote.Esp );
     setSS( (WORD)vcRemote.SegSs );
@@ -1925,8 +1545,8 @@ DWORD W32RemoteThread(VOID)
     //
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-
 #else
+#line 1919
     host_simulate();
     setIP((WORD)vcSave.Eip);
 #endif
@@ -2059,9 +1679,6 @@ VOID WowOriginalFreeTask( PTD ptd )
 
     LeaveCriticalSection(&ptd->csTD);
 }
-
-
-
 /* WK32KillRemoteTask - Force the Distruction of the Current Thread
  *
  * Called When App Does an Exit
@@ -2075,6 +1692,7 @@ VOID WowOriginalFreeTask( PTD ptd )
  *
  */
 
+#line 2067
 ULONG FASTCALL WK32KillRemoteTask(PVDMFRAME pFrame)
 {
     PWOWKILLREMOTETASK16 pArg16;
@@ -2096,18 +1714,8 @@ ULONG FASTCALL WK32KillRemoteTask(PVDMFRAME pFrame)
     vcRemote.Ebp   = getBP();
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 2100
     vcRemote.Eip   = getIP();
     vcRemote.Esp   = getSP();
     vcRemote.SegSs = getSS();
@@ -2149,11 +1757,8 @@ ULONG FASTCALL WK32KillRemoteTask(PVDMFRAME pFrame)
         setSP( (WORD)vcSave.Esp );
 #if FASTBOPPING
 #error Unsupported excluded original configuration
-
-
-
-
 #endif
+#line 2146
     } else {
         //
         // Decrement the count of 16-bit tasks so that the last one,
@@ -2683,126 +2288,11 @@ PSZ WOWCreateEnvBlock(PSZ pszParentEnv)
 }
 
 #if 0
-
-//
-// fn to create environment -- code to filter certain environment variables
-// is located here, currently not used
-//
-// pszEnv - this is where most of the vars come from, except if ProcessHistory
-// var is specified separately
-// pszEnvWowApp -- this is where compat_layer and such come from
-//
-PSZ WOWCreateEnvBlock(PSZ pszEnvWowApp, PSZ pszEnv, PSZ pszProcessHistoryVal)
-{
-   // this will :
-   // retrieve __PROCESS_HISTORY
-   //          __COMPAT_LAYER
-   //          SHIM_FILE_LOG
-   // carry those over into the environment and insert them at the
-   // appropriate place
-   LPSTR pszProcessHistory = (NULL == pszProcessHistoryVal) ?
-                                 WOWFindEnvironmentVar(szProcessHistoryVar, pszEnvWowApp, NULL) :
-                                 pszProcessHistoryVal;
-   LPSTR pszCompatLayer    = WOWFindEnvironmentVar(szCompatLayerVar,    pszEnvWowApp, NULL);
-   LPSTR pszShimFileLog    = WOWFindEnvironmentVar(szShimFileLogVar,    pszEnvWowApp, NULL);
-
-   //
-   // get env size first
-   //
-   DWORD dwSize    = WOWGetEnvironmentSize(pszEnv, NULL); // size that we might need to expand
-   DWORD dwNewSize = dwSize;
-
-   PSZ pszNewEnv;
-   PSZ pTemp, pNew;
-   INT nLen;
-   INT nLenCompatLayer       = strlen(szCompatLayerVar);
-   INT nLenProcessHistory    = strlen(szProcessHistoryVar);
-   INT nLenShimFileLog       = strlen(szShimFileLogVar);
-   INT nLenCompatLayerVar    = 0;
-   INT nLenProcessHistoryVar = 0;
-   INT nLenShimFileLogVar    = 0;
-   CHAR szCompatLayer[MAX_PATH + sizeof(szCompatLayerVar) + 1]; // buffer space for the compat layer + length of varname
-
-   //
-   // so we have the environment
-   // expand it -- be safe here, allocate extra just in case
-   //
-   if (NULL != pszProcessHistory) {
-      nLenProcessHistoryVar = strlen(pszProcessHistory);
-      dwNewSize += nLenProcessHistoryVar + 1;
-   }
-
-   if (NULL == pszCompatLayer && fSeparateWow) { // if separate wow and no appcompat layer in child --
-      nLen = wsprintf(szCompatLayer, "%s=", szCompatLayerVar);
-      nLenCompatLayerVar = (INT)GetEnvironmentVariable(szCompatLayerVar,
-                                                       szCompatLayer + nLen,
-                                                       MAX_PATH);
-      if (nLenCompatLayerVar && nLenCompatLayerVar <= MAX_PATH) {
-         pszCompatLayer = szCompatLayer;
-      }
-   }
-
-   if (NULL != pszCompatLayer) {
-      nLenCompatLayerVar = strlen(pszCompatLayer);
-      dwNewSize += nLenCompatLayerVar + 1;
-   }
-
-   if (NULL != pszShimFileLog) {
-      nLenShimFileLogVar = strlen(pszShimFileLog);
-      dwNewSize += nLenShimFileLogVar + 1;
-   }
-
-   // allocate env block
-   // filter out all the existing process_history and compat layer vars
-   pNew =
-   pszNewEnv = (PSZ)malloc_w(dwNewSize);
-   if (NULL == pszNewEnv) {
-      return(NULL);
-   }
-
-   // copy the env
-   for (pTemp = pszEnv; '\0' != *pTemp; ) {
-
-      nLen = strlen(pTemp);
-      if (WOW32_strnicmp(pTemp, szProcessHistoryVar, nLenProcessHistory) &&
-          WOW32_strnicmp(pTemp, szCompatLayerVar, nLenCompatLayer) &&
-          WOW32_strnicmp(pTemp, szShimFileLogVar, nLenShimFileLog)
-          ) {
-         // copy variable
-         strcpy(pNew, pTemp);
-         pNew += nLen + 1;
-      }
-      pTemp += nLen + 1;
-   }
-
-   // now copy vars
-   if (NULL != pszProcessHistory) {
-      strcpy(pNew, pszProcessHistory);
-      pNew += nLenProcessHistoryVar + 1;
-   }
-   if (NULL != pszCompatLayer) {
-      strcpy(pNew, pszCompatLayer);
-      pNew += nLenCompatLayerVar + 1;
-   }
-
-   if (NULL != pszShimFileLog) {
-      strcpy(pNew, pszShimFileLog);
-      pNew += nLenShimFileLogVar + 1;
-   }
-
-   *pNew = '\0'; // final touch
-
-   if (!WOWSortEnvironmentStrings(pszNewEnv)) {
-      free_w(pszNewEnv);
-      return(NULL);
-   }
-
-   return(pszNewEnv);
-}
-
+#error Excluded literal #if 0 branch
 #endif // 0
 
 
+#line 2795
 ULONG FASTCALL WK32WowPassEnvironment(PVDMFRAME pFrame)
 {
    PWOWPASSENVIRONMENT16 parg16;
@@ -2847,13 +2337,10 @@ ULONG FASTCALL WK32WowPassEnvironment(PVDMFRAME pFrame)
        if (NULL != pTDB && TDB_SIGNATURE == pTDB->TDB_sig) {
           // valid tdb, retrieve env ptr
 #if 0
-
-          pPSP = (PDOSPDB)SEGPTR(pTDB->TDB_PDB, 0); // psp
-          if (NULL != pPSP) {
-             pszEnvParentTask = (PSZ)SEGPTR(pPSP->PDB_environ, 0);
-          }
+#error Excluded literal #if 0 branch
 #endif
 
+#line 2846
           TDB_Flags = pTDB->TDB_flags; // flags
        }
    }
@@ -2982,10 +2469,6 @@ exit_passenv:
    FREEARGPTR(parg16);
    return(MAKELONG(hMemEnv, uCmdLineStart));
 }
-
-
-
-
 /*++
  WK32WOWLoadModule32
 
@@ -3010,6 +2493,7 @@ exit_passenv:
 --*/
 
 
+#line 3002
 ULONG FASTCALL WK32WOWLoadModule32(PVDMFRAME pFrame)
 {
     static PSZ pszExplorerFullPathUpper = NULL;         // "C:\WINNT\EXPLORER.EXE"
@@ -3615,34 +3099,14 @@ ULONG FASTCALL WK32WOWOutputDebugString(PVDMFRAME pFrame)
 
 #ifdef DEBUG            // So we can intermingle LOGGER output & WOW Logging
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 3626
     OutputDebugString(psz1);
 #endif
     FREEPSZPTR(psz1);
     FREEARGPTR(parg16);
     RETURN(0);
 }
-
-
-
 /* WK32WowFailedExec - WOWExec Failed to Exec Application
  *
  *
@@ -3654,6 +3118,7 @@ ULONG FASTCALL WK32WOWOutputDebugString(PVDMFRAME pFrame)
  *
  */
 
+#line 3646
 ULONG FASTCALL WK32WowFailedExec(PVDMFRAME pFrame)
 {
     UNREFERENCED_PARAMETER(pFrame);
@@ -3755,11 +3220,6 @@ BOOL WK32InitializeHungAppSupport(VOID)
 
     return TRUE;
 }
-
-
-
-
-
 /*++
  WK32WowWaitForMsgAndEvent
 
@@ -3776,6 +3236,7 @@ BOOL WK32InitializeHungAppSupport(VOID)
 
 --*/
 
+#line 3768
 ULONG FASTCALL WK32WowWaitForMsgAndEvent(PVDMFRAME pFrame)
 {
     register PWOWWAITFORMSGANDEVENT16 parg16;
@@ -3862,9 +3323,6 @@ DWORD WowMsgBoxThread(VOID *pv)
 
     return 1;
 }
-
-
-
 /*++
  WK32WowMsgBox
 
@@ -3888,6 +3346,7 @@ DWORD WowMsgBoxThread(VOID *pv)
 
 --*/
 
+#line 3880
 ULONG FASTCALL WK32WowMsgBox(PVDMFRAME pFrame)
 {
     PWOWMSGBOX16 pWowMsgBox16;
@@ -3911,9 +3370,7 @@ ULONG FASTCALL WK32WowMsgBox(PVDMFRAME pFrame)
     FREEARGPTR(pWowMsgBox16);
     return 0;
 }
-
-
-
+#line 3906
 #ifdef debug
 UINT  gLasthtaskKill = 0;
 #endif
@@ -4211,9 +3668,6 @@ DWORD W32HungAppNotifyThread(UINT htaskKill)
     ExitThread(EXIT_SUCCESS);
     return 0;   // remove compiler warning
 }
-
-
-
 /*++
 
  W32EndTask - Cause Current Task to Exit (HUNG APP SUPPORT)
@@ -4231,6 +3685,7 @@ DWORD W32HungAppNotifyThread(UINT htaskKill)
 
 --*/
 
+#line 4223
 VOID APIENTRY W32EndTask(VOID)
 {
     PARM16 Parm16;
@@ -4463,7 +3918,7 @@ extern VOID DosWowUpdateTDBDir(UCHAR Drive, LPSTR pszDir);
 extern BOOL DosWowGetTDBDir(UCHAR Drive, LPSTR pCurrentDirectory);
 extern BOOL DosWowDoDirectHDPopup(VOID);
 #if 0
-extern BOOL DosWowGetCompatFlags(LPDWORD, LPDWORD);
+#error Excluded literal #if 0 branch
 #endif
 //
 //  Function returns TRUE if we should do the popup
@@ -4519,16 +3974,14 @@ ULONG FASTCALL WK32DosWowInit(PVDMFRAME pFrame)
 
     }
 */
-
-
-
     // excellent chance to have us let ntvdm know we're lfn aware and alive
 
+#line 4516
     LFNInit.pDosWowUpdateTDBDir    = DosWowUpdateTDBDir;
     LFNInit.pDosWowGetTDBDir       = DosWowGetTDBDir;
     LFNInit.pDosWowDoDirectHDPopup = DosWowDoDirectHDPopup;
 #if 0
-    LFNInit.pDosWowGetCompatFlags  = DosWowGetCompatFlags;
+#error Excluded literal #if 0 branch
 #endif
 
     demWOWLFNInit(&LFNInit);
@@ -5122,10 +4575,7 @@ RemoveProcessSharedList(
 
         if ( lpsp->dwProcessId == dwCurrentId ) {
            // so we're removing this process from the shared list
-
-
-
-
+#line 5118
             if ( lpspPrev ) {
                 lpspPrev->dwNextProcess = lpsp->dwNextProcess;
             } else {
@@ -5385,9 +4835,6 @@ Success:
 Done:
     return ul;
 }
-
-
-
 /* WK32ExitKernel - Force the Distruction of the WOW Process
  *                  Formerly known as WK32KillProcess.
  *
@@ -5402,6 +4849,7 @@ Done:
  *
  */
 
+#line 5394
 ULONG FASTCALL WK32ExitKernel(PVDMFRAME pFrame)
 {
     PEXITKERNEL16 parg16;
@@ -5422,11 +4870,6 @@ ULONG FASTCALL WK32ExitKernel(PVDMFRAME pFrame)
 
     return 0;   // Never executed, here to avoid compiler warning.
 }
-
-
-
-
-
 /* WK32FatalExit - Called as FatalExitThunk by kernel16 FatalExit
  *
  *
@@ -5434,6 +4877,7 @@ ULONG FASTCALL WK32ExitKernel(PVDMFRAME pFrame)
  *
  */
 
+#line 5426
 ULONG FASTCALL WK32FatalExit(PVDMFRAME pFrame)
 {
     PFATALEXIT16 parg16;
@@ -5467,128 +4911,6 @@ ULONG FASTCALL WK32FatalExit(PVDMFRAME pFrame)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 
@@ -5598,6 +4920,7 @@ ULONG FASTCALL WK32FatalExit(PVDMFRAME pFrame)
 // the translation table.  For now we only need a few.
 //
 
+#line 5590
 BOOL
 FASTCALL
 MyVerQueryValue(
@@ -5691,47 +5014,8 @@ WowGetProductNameVersion(
 
 
 #if 0    // currently unused
-//
-// This routine is simpler to use if you are doing an exact match
-// against a particular name/version pair.
-//
-
-BOOL
-FASTCALL
-WowDoNameVersionMatch(
-    PSZ pszExePath,
-    PSZ pszProductName,
-    PSZ pszProductVersion
-    )
-{
-    DWORD dwJunk;
-    DWORD cbVerInfo;
-    LPVOID lpVerInfo = NULL;
-    LPSTR pName;
-    LPSTR pVersion;
-    BOOL fRet;
-
-    fRet = (
-        (cbVerInfo = GetFileVersionInfoSize(pszExePath, &dwJunk)) &&
-        (lpVerInfo = malloc_w(cbVerInfo)) &&
-        GetFileVersionInfo(pszExePath, 0, cbVerInfo, lpVerInfo) &&
-        MyVerQueryValue(lpVerInfo, "ProductName", &pName, &dwJunk) &&
-        ! WOW32_stricmp(pszProductName, pName) &&
-        MyVerQueryValue(lpVerInfo, "ProductVersion", &pVersion, &dwJunk) &&
-        ! WOW32_stricmp(pszProductVersion, pVersion)
-        );
-
-    if (lpVerInfo) {
-        free_w(lpVerInfo);
-    }
-
-    return fRet;
-}
+#error Excluded literal #if 0 branch
 #endif
-
-
-
-
 //
 // This thunk is called by kernel31's GetModuleHandle
 // when it cannot find a handle for given filename.
@@ -5743,6 +5027,7 @@ WowDoNameVersionMatch(
 // associated WinOldAp.  Otherwise we return 0
 //
 
+#line 5735
 ULONG FASTCALL WK32WowGetModuleHandle(PVDMFRAME pFrame)
 {
     PWOWGETMODULEHANDLE16 parg16;
@@ -6247,10 +5532,6 @@ ULONG FASTCALL WK32SetAppCompatFlags(PVDMFRAME pFrame)
         else if (pTDB->TDB_ExpWinVer > 0x30a) {
             dwAppCompatFlags &= GACF_31VALIDMASK | GACF_HACKWINFLAGS;
         }
-
-
-
-
         //
         // Intuit QuickBooks 2.0 needs to have GACF_RANDOM3XUI turned on,
         // but later versions don't want it on.  Win9x prompts the user with
@@ -6261,6 +5542,7 @@ ULONG FASTCALL WK32SetAppCompatFlags(PVDMFRAME pFrame)
         // v2, and if it's there turn on GACF_RANDOM3XUI.
         //
 
+#line 6253
         if (pTDB->TDB_ExpWinVer == 0x30a &&
             RtlEqualMemory(szModName, "QBW", 4)) {
 
@@ -6309,19 +5591,10 @@ VOID WOWExitVdm(ULONG iWowTask)
 }
 
 #if 0
-BOOL DosWowGetCompatFlags(LPDWORD lpdwCF, LPDWORD lpdwCFEx)
-{
-   if (NULL != lpdwCF) {
-      *lpdwCF = CURRENTPTD()->dwWOWCompatFlags;
-   }
-   if (NULL != lpdwCFEx) {
-      *lpdwCFEx = CURRENTPTD()->dwWOWCompatFlagsEx;
-   }
-
-   return(TRUE);
-}
+#error Excluded literal #if 0 branch
 #endif
 
+#line 6314
 typedef struct {
       LPCSTR pszMatchPath;
       int   cbMatchPathLen;

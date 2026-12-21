@@ -233,9 +233,8 @@ Return Value:
 
 #if defined(_X86_) && !defined(CCPU)
 #error Unsupported native kernel LDT publication
-
-
 #endif
+#line 231
 }
 
 
@@ -297,12 +296,10 @@ FlushSelectorCache(
 
 }
 #endif
-
-
-
 //
 // Descriptor Mapping functions (RISC ONLY)
 //
+#line 298
 #if !defined(_X86_) || defined(CCPU)
 
 BOOL
@@ -579,9 +576,7 @@ DpmiFreeSelector(
         setCF(1);
     }
 }
-
-
-
+#line 559
 BOOL
 RemoveFreeSelector(
     USHORT Sel

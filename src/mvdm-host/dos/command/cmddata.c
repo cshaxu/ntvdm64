@@ -34,11 +34,9 @@ BOOL	 IsFirstVDM = TRUE;
 // FORCEDOS.EXE supported
 BOOL	 DontCheckDosBinaryType = FALSE;
 WORD	 Exe32ActiveCount = 0;
-
-
-
 // Redirection Support variables
 
+#line 42
 VDMINFO  VDMInfo;
 CHAR	 *lpszzInitEnvironment = NULL;
 WORD	 cchInitEnvironment = 0;

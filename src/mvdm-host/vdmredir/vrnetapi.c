@@ -97,14 +97,9 @@ Revision History:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
+#line 106
 NET_API_STATUS
 VrpTransactVdm(
     IN  BOOL    NullSessionFlag
@@ -112,18 +107,13 @@ VrpTransactVdm(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
 //
 // external functions
 //
 
+#line 125
 NET_API_STATUS
 GetLanmanSessionKey(
     IN LPWSTR ServerName,
@@ -211,13 +201,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 219
     rc1 = NetWkstaGetInfo(NULL, 100, (LPBYTE*)&wkstaInfo);
     rc2 = NetWkstaUserGetInfo(0, 1, (LPBYTE*)&userInfo);
 
@@ -306,19 +292,8 @@ cleanup:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-517: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 302
 }
 
 
@@ -351,10 +326,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 338
     nameLen = sizeof(nameBuf)-1;
     ok = GetComputerName(nameBuf, &nameLen);
     if (!ok) {
@@ -364,9 +338,8 @@ Return Value:
             SET_ERROR(NERR_BufTooSmall);
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 350
         } else {
             if (!mvdm_redirector_copy_ansi_to_guest(getES(), getDI(), nameBuf,
                 nameLen + 1u)) {
@@ -378,9 +351,8 @@ Return Value:
             setCF(0);
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 359
         }
     }
 }
@@ -413,19 +385,14 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 398
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 404
     SET_ERROR(ERROR_NOT_SUPPORTED);
 }
 
@@ -456,19 +423,14 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 441
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 447
     SET_ERROR(ERROR_NOT_SUPPORTED);
 }
 
@@ -507,13 +469,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 492
     status = NetWkstaUserGetInfo(NULL, 0, &buffer);
     if (status == NERR_Success) {
         pInfo = (LPWKSTA_USER_INFO_0)buffer;
@@ -535,8 +493,8 @@ Return Value:
         if (itFits) {
 #ifdef DBCS /*fix for DBCS charsets*/
 #error Unsupported DBCS configuration
-
 #else // !DBCS
+#line 515
             status = mvdm_redirector_copy_wide_to_guest(getES(), getDI(),
                 pInfo->wkui0_username, getBX() ? getCX() : UINT32_MAX);
             if (status != NERR_Success) SET_ERROR((WORD)status);
@@ -575,19 +533,14 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 557
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 563
     SET_ERROR(ERROR_NOT_SUPPORTED);
 }
 
@@ -632,13 +585,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 614
     structurePointer = (struct NetMessageBufferSendStruc*)
                             POINTER_FROM_WORDS(getDS(), getDX());
 
@@ -661,10 +610,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 640
     } else {
         setCF(0);
     }
@@ -698,13 +646,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 680
     status = VrpTransactVdm(TRUE);
     if (status) {
         SET_ERROR((WORD)status);
@@ -759,15 +703,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
 #endif
 
     //
@@ -789,6 +724,7 @@ Return Value:
     //      far pointer to server name  (OEM string) <- ServerNamePointer
     //
 
+#line 764
     if (ApiNumber == API_WUserPasswordSet2) {
 
         WCHAR uServerName[LM20_UNCLEN + 1];
@@ -1184,10 +1120,9 @@ VrNetRemoteApi_exit:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1163
     } else {
         setCF(0);
     }
@@ -1334,13 +1269,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 1316
     if (callType == 0x4c) {
 
         //
@@ -1403,10 +1334,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1382
         SET_ERROR(ERROR_INVALID_LEVEL);
         return;
     }
@@ -1419,13 +1349,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif
 
 //    //
@@ -1453,6 +1376,7 @@ Return Value:
 //        return;
 //    }
 
+#line 1428
     header.Status = 0;
     header.ClientMachineName = NULL;
 
@@ -1491,14 +1415,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
 #endif
 
 //    //
@@ -1506,6 +1422,7 @@ Return Value:
 //    //
 //
 //    NetApiBufferFree(enumPtr);
+#line 1481
 }
 
 
@@ -1563,17 +1480,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 1549
     if (opcode > 4) {
         SET_ERROR(NERR_ServiceCtlNotValid);
         return;
@@ -1632,10 +1541,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1611
     if (status == NERR_Success || status == ERROR_MORE_DATA) {
 
         //
@@ -1707,13 +1615,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 1689
     status = VrpTransactVdm(FALSE);
     if (status) {
         SET_ERROR((WORD)status);
@@ -1764,17 +1668,13 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
     //
     // ensure the computer name designates the local machine (NULL)
     //
 
+#line 1750
     computerName = LPSTR_FROM_WORDS(getDS(), getSI());
 
     level = (WORD)getBX();
@@ -1850,9 +1750,8 @@ Return Value:
     if (status != NERR_Success) {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 1828
         SET_ERROR((WORD)status);
     } else {
         setCF(0);
@@ -1903,13 +1802,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 1885
     force = (WORD)getBX();
     if (force > USE_LOTS_OF_FORCE) {
         SET_ERROR(ERROR_INVALID_PARAMETER);
@@ -1987,13 +1882,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 1969
     if (level <= 1) {
         dataDesc = (level == 1) ? REM16_use_info_1 : REM16_use_info_0;
         parameters.Level  = level;
@@ -2097,17 +1988,13 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
     //
     // pull info out of Vdm context
     //
 
+#line 2083
     structurePointer = (struct NetUseGetInfoStruc*)
                             POINTER_FROM_WORDS(getDS(), getDX());
     level = structurePointer->NUGI_level;
@@ -2121,43 +2008,38 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2100
         parameters.UseName= POINTER_FROM_POINTER(&(structurePointer->NUGI_usename));
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2108
         parameters.Level  = level;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2116
         receiveBuffer = POINTER_FROM_POINTER(&(structurePointer->NUGI_buffer));
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2124
         parameters.Buffer = receiveBuffer;
         parameters.BufLen = READ_WORD(&structurePointer->NUGI_buflen);
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2133
         header.Status = 0;
         header.ClientMachineName = NULL;
         header.ClientTransportName = NULL;
@@ -2180,10 +2062,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2159
         if ((status == NERR_Success) || (status == ERROR_MORE_DATA)) {
             VrpConvertReceiveBuffer(
                 receiveBuffer,
@@ -2259,13 +2140,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 2241
     level = (DWORD)getBX();
     switch (level) {
     case 0:
@@ -2285,13 +2162,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 2267
         return;
     }
 
@@ -2305,10 +2178,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2284
         return;
     }
 
@@ -2323,12 +2195,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 2304
     parameters.Level = (WORD)level;
     parameters.Buffer = buffer;
     parameters.BufLen = (WORD)bufLen;
@@ -2354,12 +2223,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
     //
@@ -2374,6 +2237,7 @@ Return Value:
     // TotalAvail parameter to reflect the adjusted amount of data
     //
 
+#line 2349
     totalAvail = parameters.TotalAvail;
     bufferLeft = (INT)(bufLen - totalAvail);
 
@@ -2752,10 +2616,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2731
         }
 
         //
@@ -2767,10 +2630,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 2746
     }
 
     //
@@ -2800,206 +2662,17 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 2787
 }
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 
+#line 2975
 VOID
 VrNetWkstaSetInfo(
     VOID
@@ -3024,19 +2697,14 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 3006
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 3012
     SET_ERROR(ERROR_NOT_SUPPORTED);
 }
 
@@ -3183,9 +2851,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
     //
@@ -3193,6 +2858,7 @@ Return Value:
     // which we'll round to 8K, which is overkill. Decided to allocate 2K
     //
 
+#line 3168
 #define ASSIGN_LIST_BUFFER_SIZE 2048
 
     receiveBuffer = (LPBYTE)LocalAlloc(LMEM_FIXED, ASSIGN_LIST_BUFFER_SIZE);
@@ -3233,18 +2899,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 3220
     }
 
     entryNumber = getBX();
@@ -3296,14 +2953,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
+#line 3279
                 } else if (infoPtr->ui1_asg_type == USE_SPOOLDEV && infoPtr->ui1_local[0]) {
 
                     //
@@ -3316,14 +2968,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
+#line 3299
                 }
                 ++infoPtr;
             }
@@ -3369,12 +3016,6 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
                 //
@@ -3382,6 +3023,7 @@ Return Value:
                 // them and convert / to \.
                 //
 
+#line 3357
                 strcpy(POINTER_FROM_WORDS(getDS(), getSI()), infoPtr->ui1_local);
                 dosPointer = LPSTR_FROM_WORDS(getES(), getDI());
                 remoteName = (LPSTR)infoBase + ((DWORD)infoPtr->ui1_remote - converter);
@@ -3389,12 +3031,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 3370
                 setBL((BYTE)(infoPtr->ui1_asg_type == 0 ? 4 : 3));
                 setCX(userWord);
 
@@ -3500,13 +3139,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
 
+#line 3482
     bl = getBL();
     if (bl == 3) {
         ((struct use_info_1*)useBuffer)->ui1_asg_type = 1;  // USE_SPOOLDEV
@@ -3606,12 +3241,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 3587
     } else {
 
         //
@@ -3625,10 +3257,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 3604
         SET_ERROR((WORD)status);
     } else {
 
@@ -3697,10 +3328,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 3676
     parameters.UseName = LPSTR_FROM_WORDS(getDS(), getSI());
     parameters.Force = USE_LOTS_OF_FORCE;
 
@@ -3794,19 +3424,16 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 3774
     transactionPacket = (struct tr_packet*)POINTER_FROM_WORDS(getDS(), getSI());
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 3782
     receiveBufferLen = (DWORD)READ_WORD(&transactionPacket->tr_rdlen);
 
     //
@@ -3834,18 +3461,15 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 3813
         return ERROR_NOT_ENOUGH_MEMORY;
     }
     uncName = uString.Buffer;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
     //
@@ -3853,6 +3477,7 @@ Return Value:
     // we have to collapse them into the same buffer
     //
 
+#line 3828
     pSendParameters = LPBYTE_FROM_POINTER(&transactionPacket->tr_spbuf);
     pReceiveParameters = LPBYTE_FROM_POINTER(&transactionPacket->tr_rpbuf);
     sendParameterLen = READ_WORD(&transactionPacket->tr_splen);
@@ -4089,16 +3714,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
 #endif
 
+#line 4074
 VrpTransactVdm_exit:
 
     RtlFreeUnicodeString(&uString);
@@ -4160,123 +3778,4 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif

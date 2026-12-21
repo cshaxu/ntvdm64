@@ -33,13 +33,7 @@
 #include "precomp.h"
 #pragma hdrstop
 #include <stdlib.h>
-
-
-
-
-
-
-
+#line 43
 MODNAME(wmmedia.c);
 
 PCALLBACK_DATA      pCallBackData;  // A 32 bit ptr to the 16 bit callback data

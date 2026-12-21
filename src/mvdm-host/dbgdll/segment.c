@@ -220,6 +220,3 @@ xxxDbgSegmentNotice(
         ModuleSegmentMove(lpModuleName, lpModulePath, wModuleSeg, wLoadSeg, wNewSeg, dwImageLen);
     }
 }
-
-
-

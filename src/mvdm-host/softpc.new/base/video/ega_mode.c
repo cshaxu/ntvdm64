@@ -552,9 +552,7 @@ DISPLAY_MODE	mode;
 
 /*
 [7.2 INTERMODULE PROCEDURE DEFINITIONS]				*/
-
-
-
+#line 683
 void	ega_mode_init()
 {
 #ifndef NEC_98

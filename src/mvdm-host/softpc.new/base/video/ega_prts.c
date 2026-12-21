@@ -717,9 +717,6 @@ typedef	union
 	} as_bfld;
 } INPUT_STAT_REG1;
 #endif
-
-
-
 /* [5.1.3 PROCEDURE() DECLARATIONS]					*/
 
 
@@ -735,6 +732,7 @@ typedef	union
 
 /* Registers not contained in an LSI device */
 
+#line 1051
 static	MISC_OUTPUT_REG	miscellaneous_output_register;
 
 static	FEAT_CONT_REG	feature_control_register;

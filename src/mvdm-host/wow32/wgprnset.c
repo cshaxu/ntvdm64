@@ -103,11 +103,6 @@ ExitPath:
 
     RETURN(l);  // DeviceMode returns void. Charisma checks the return value!
 }
-
-
-
-
-
 /*****************************************************************************
 *                                                                            *
 *  ULONG FASTCALL   WG32ExtDeviceMode (PVDMFRAME pFrame)                              *
@@ -120,6 +115,7 @@ ExitPath:
 *   different modes.                                                         *
 *                                                                            *
 *****************************************************************************/
+#line 123
 ULONG FASTCALL   WG32ExtDeviceMode (PVDMFRAME pFrame)
 {
     UINT      cb;
@@ -247,10 +243,7 @@ ExitPath:
     RETURN((ULONG)l);
 
 }
-
-
-
-
+#line 254
 ULONG FASTCALL   WG32DeviceCapabilities (PVDMFRAME pFrame)
 {
     LONG      l=0L, cb;
@@ -533,10 +526,7 @@ ExitPath:
 
     RETURN(l);
 }
-
-
-
-
+#line 540
 BOOL LoadLibraryAndGetProcAddresses(char *name, DLLENTRYPOINTS *p, int num)
 {
     int     i;
@@ -557,33 +547,4 @@ BOOL LoadLibraryAndGetProcAddresses(char *name, DLLENTRYPOINTS *p, int num)
 
 #ifdef i386
 #error DIVERGENCE MVDM-HOST-DIV-589: historical i386 WOW branch is not selected
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif  //i386

@@ -4,9 +4,7 @@
  */
 #include <precomp.h>
 #pragma hdrstop
-
-
-
+#line 10
 BOOL DbgGPFault2(
     PFFRAME16   pFFrame
     )
@@ -287,9 +285,7 @@ BOOL DbgDivOverflow2(
 
     return( fResult );
 }
-
-
-
+#line 293
 BOOL WINAPI
 xxxDbgFault(
     ULONG IntNumber

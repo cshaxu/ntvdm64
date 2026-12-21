@@ -56,35 +56,15 @@ ULONG iSvc;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // DBG
 
+#line 76
     (apfnSVC [iSvc])();
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #endif
+#line 88
     return;
 }
 
@@ -146,10 +126,8 @@ ULONG ulErrCode;
        {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
+#line 153
         if (bSetRegs) {
             setAX((USHORT)ulErrCode);
             }
@@ -174,14 +152,9 @@ ULONG ulErrCode;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
         // Save Away Information for possible retry operation
+#line 185
         demSaveHardErrInfo ();
 
 
@@ -191,15 +164,13 @@ ULONG ulErrCode;
         setCF(1);
     return (ulErrCode);
 }
-
-
-
 /*
  *  GetDriveLetterByHandle
  *
  *  retrieves the drive letter for the file handle
  *  if its a remote drive or fails returns -1
  */
+#line 203
 CHAR GetDriveLetterByHandle(HANDLE hFile)
 {
      NTSTATUS Status;
@@ -332,11 +303,6 @@ VOID SubstituteDeviceName( PUNICODE_STRING InputDeviceName,
 
 
 }
-
-
-
-
-
 /* demSaveHardErrInfo
  * demRestoreHardErrInfo
  *
@@ -370,6 +336,7 @@ VOID SubstituteDeviceName( PUNICODE_STRING InputDeviceName,
  */
 
 
+#line 373
 VOID demSaveHardErrInfo (VOID)
 {
     RetryInfo.ax    =   getAX();

@@ -172,13 +172,11 @@ CHAR	AppFullPathName[MAX_PATH + 1];
                          NULL, NULL, RMB_ICON_BANG | RMB_ABORT);
             goto CleanUpAndReturn;
         }
-
-
-
         // search from the current directory
         // note that the startup directory specified in
         // the pif file has been set as our current directory
         // when we got here
+#line 182
         dw = SearchPathOem(".",
                            FullPathName,
                            NULL,

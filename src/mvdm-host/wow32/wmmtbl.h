@@ -10,11 +10,9 @@
  *  History:
  *  Created 21-Jan-1992 by Mike Tricker (miketri), after jeffpar
 --*/
-
-
-
 /* MMEDIA dispatch table
  */
+#line 18
 extern W32 aw32MMED[];
 
 

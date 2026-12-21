@@ -99,7 +99,7 @@ const old = new Map(ledgerRows(ledger).map(row => [row.path, row]));
 // Delivery reviews unstaged inputs. Git still lists a deleted working file
 // in the index, so record the retirement before attempting to read it.
 const retired = new Set(git(repo, ['diff', '--no-renames', '--diff-filter=D', '--name-only', '-z',
-    'HEAD', '--', 'src/non-mvdm']).toString('utf8').split('\0').filter(Boolean));
+    'HEAD', '--', 'src/non-mvdm', 'src/mvdm-host']).toString('utf8').split('\0').filter(Boolean));
 const tracked = git(repo, ['ls-files', '-z', ...roots]).toString('utf8').split('\0')
     .filter(file => file && !retired.has(file));
 tracked.sort((a, b) => roots.indexOf(component(a)) - roots.indexOf(component(b)) ||

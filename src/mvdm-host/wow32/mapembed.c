@@ -17,18 +17,13 @@ Abstract:
     It is implemnted in the WOW layer, since only some win16 apps
     that read or write to the "embedding" section ( WinWord and
     MsMail) depend on it.
-
-
-
 Author:
 
 
     Jaime F. Sasson (jaimes) 25-Nov-1992
-
-
-
 --*/
 
+#line 32
 #include "precomp.h"
 #pragma hdrstop
 
@@ -41,9 +36,7 @@ MODNAME(mapembed.c);
 #define EMPTY_STRING        ""
 
 DWORD   _LastTimeUpdated = 0;
-
-
-
+#line 47
 BOOL
 IsWinIniHelper(
     IN LPSTR    FileName
@@ -79,19 +72,9 @@ Return Value:
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 95
     if (!WOW32_strcmp(FileName, szWinDotIni)) {
         Result = TRUE;
         goto Done;
@@ -117,9 +100,7 @@ Return Value:
 Done:
     return Result;
 }
-
-
-
+#line 123
 VOID
 UpdateEmbeddingAllKeys(
         )
@@ -156,10 +137,7 @@ Return Value:
         }
       }
 }
-
-
-
-
+#line 163
 VOID
 UpdateEmbeddingKey(
     IN  LPSTR   KeyName
@@ -348,9 +326,7 @@ NukeClass:
     }
     WriteProfileString(szEmbedding,szClass,NULL);
 }
-
-
-
+#line 354
 VOID
 UpdateClassesRootSubKey(
     IN  LPSTR   KeyName,
@@ -443,9 +419,7 @@ Return Value:
     RegCloseKey( key );
     RegCloseKey( key1 );
 }
-
-
-
+#line 449
 VOID
 SetLastTimeUpdated(
     )
@@ -470,9 +444,7 @@ Return Value:
 {
     _LastTimeUpdated = GetTickCount();
 }
-
-
-
+#line 476
 BOOL
 WasSectionRecentlyUpdated(
     )

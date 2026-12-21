@@ -107,11 +107,9 @@ void illegal_op_int()
 #endif /* MONITOR */
 #endif /* PROD */
 #endif /* NTVDM */
-
-
-
 	/* the user has requested a `continue` */
 	/* we don't know how many bytes this instr should be, so guess 1 */
+#line 126
 	if (ip == 0xffff) {
 		cs ++;
 		sas_store (stack+2, (IU8)(cs & 0xff));

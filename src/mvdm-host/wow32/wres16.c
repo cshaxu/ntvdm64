@@ -40,46 +40,13 @@ PRES presFirst;     // pointer to first RES entry
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 
 /* Resource management functions
  */
 
+#line 83
 PRES AddRes16(HMOD16 hmod16, WORD wExeVer, HRESI16 hresinfo16, LPSZ lpszType)
 {
     register PRES pres;
@@ -425,9 +392,6 @@ DWORD ConvertMenu16(WORD wExeVer, PBYTE pmenu32, VPBYTE vpmenu16, DWORD cb, DWOR
     FREEVDMPTR(pmenu16Save);
     RETURN(cb);
 }
-
-
-
 /*
  * ConvertMenuItems16
  *
@@ -436,6 +400,7 @@ DWORD ConvertMenu16(WORD wExeVer, PBYTE pmenu32, VPBYTE vpmenu16, DWORD cb, DWOR
  *       for the size to allocate for the 32-bit menu structure.
  */
 
+#line 439
 DWORD ConvertMenuItems16(WORD wExeVer, PPBYTE ppmenu32, PPBYTE ppmenu16, VPBYTE vpmenu16)
 {
     INT cbAnsi;

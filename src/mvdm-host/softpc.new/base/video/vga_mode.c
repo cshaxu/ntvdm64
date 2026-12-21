@@ -22,10 +22,6 @@ PURPOSE			: To decide which mode the VGA is in according to
 			  Borrows heavily from ega_mode.c...
 
 static char SccsID[]="@(#)vga_mode.c	1.35 06/01/95 Copyright Insignia Solutions Ltd.";
-
-
-
-
 [1.INTERMODULE INTERFACE SPECIFICATION]
 
 [1.0 INCLUDE FILE NEEDED TO ACCESS THIS INTERFACE FROM OTHER SUBMODULES]
@@ -92,6 +88,7 @@ GLOBALS		  :	uses EGA_GRAPH struct, specially display_state to
 [3.1 INTERMODULE IMPORTS]						*/
 
 
+#line 95
 #ifndef REAL_VGA
 #ifdef	VGG
 
@@ -421,9 +418,7 @@ DISPLAY_MODE	mode;
 
 /*
 [7.2 INTERMODULE PROCEDURE DEFINITIONS]				*/
-
-
-
+#line 474
 boolean	choose_vga_display_mode()
 {
 #ifndef NEC_98

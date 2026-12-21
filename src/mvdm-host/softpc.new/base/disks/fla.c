@@ -449,9 +449,7 @@ void fla_outb IFN2(io_addr, port, half_word, value)
 
     note_trace2_no_nl(FLA_VERBOSE, "fla_outb(): port %x, value %x ", port, value);
     fla_busy = TRUE;
-
-
-
+#line 471
     if (port == DISKETTE_STATUS_REG)
     {
         note_trace0(FLA_VERBOSE, "<write on status reg>");
@@ -705,6 +703,7 @@ void fla_outb IFN2(io_addr, port, half_word, value)
 
 
 #endif // !NEC_98
+#line 724
 }
 
 

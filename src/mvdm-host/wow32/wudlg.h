@@ -10,12 +10,10 @@
  *  History:
  *  Created 07-Mar-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
 /* Function prototypes
  */
 
+#line 19
 ULONG FASTCALL   WU32CheckDlgButton(PVDMFRAME pFrame);
 ULONG FASTCALL   WU32CheckRadioButton(PVDMFRAME pFrame);
 ULONG FASTCALL   WU32DialogBoxParam(PVDMFRAME pFrame);

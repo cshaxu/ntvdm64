@@ -80,8 +80,8 @@ extern void host_applInit(int argc, char *argv[]);
 
 #ifdef SOFTWINDOWS
 #error DIVERGENCE MVDM-HOST-DIV-529: SOFTWINDOWS platform branch is not selected; see mirror register.
-
 #else
+#line 85
 GLOBAL IBOOL Running_SoftWindows = FALSE;
 GLOBAL CHAR *SPC_Product_Name = "SoftPC";
 #endif /* SOFTWINDOWS */
@@ -91,12 +91,11 @@ GLOBAL int *pargc;	/* Pointer to argc		*/
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
 #endif /* NTVDM */
 
 /* Does this host need to have a different entry point ? */
 
+#line 100
 #if defined(NTVDM) || defined(host_main)
 INT host_main IFN2(INT, argc, CHAR **, argv)
 #else   /* host_main */
@@ -110,20 +109,16 @@ INT host_main IFN2(INT, argc, CHAR **, argv)
 
 #ifdef SECURE
 #error DIVERGENCE MVDM-HOST-DIV-530: SECURE platform branch is not selected; see mirror register.
-
 #endif
 
+#line 116
 #ifdef	SETUID_ROOT
 #error DIVERGENCE MVDM-HOST-DIV-529: SETUID_ROOT platform branch is not selected; see mirror register.
-
-
-
 #endif	/* SETUID_ROOT */
 
+#line 123
 #if !defined(PROD) || defined(HUNTER)
 #error Unsupported excluded original configuration
-
-
 #endif /* !PROD || HUNTER */
 
 /***********************************************************************
@@ -135,6 +130,7 @@ INT host_main IFN2(INT, argc, CHAR **, argv)
  *								       *
  ***********************************************************************/
 
+#line 138
   pargc = &argc;
   pargv = argv;
 
@@ -157,26 +153,13 @@ INT host_main IFN2(INT, argc, CHAR **, argv)
 
 #ifdef SECURE
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 172
 #if defined(CPU_40_STYLE) && !defined(CCPU)
 #error DIVERGENCE MVDM-HOST-DIV-515: compound branch is not selected for this source; see mirror register.
-
-
-
-
 #endif /* assembler 4.0 cpu */
 
+#line 180
   verbose = FALSE;
 
 #ifndef PROD
@@ -216,12 +199,9 @@ INT host_main IFN2(INT, argc, CHAR **, argv)
 
 #if defined(PROFILE) && !defined(CPU_40_STYLE)
 #error Excluded unsupported non-CPU40 profiling startup
-
-
-
-
 #endif	/*PROFILE*/
 
+#line 225
 #ifndef NEC_98
 #if defined(NTVDM) || defined(macintosh)
 /* Read the cmos from file to emulate data not being
@@ -233,18 +213,6 @@ INT host_main IFN2(INT, argc, CHAR **, argv)
 
 #if !defined(PROD) || defined(HUNTER)
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 #endif   //NEC_98
 
@@ -252,28 +220,16 @@ INT host_main IFN2(INT, argc, CHAR **, argv)
  * initialise the cpu
  *----------------------*/
 
+#line 255
   cpu_init();
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* PROD */
 
+#line 273
 #ifdef GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
-
 #endif /* GISP_SVGA */
 
 	/*
@@ -281,6 +237,7 @@ INT host_main IFN2(INT, argc, CHAR **, argv)
 	 * case of graphics activity.
 	 *-------------------------------------------------------*/
 
+#line 284
 #ifndef A3CPU
 	(VOID) setup_global_data_ptr();
 #endif	/* not A3CPU */
@@ -300,9 +257,9 @@ INT host_main IFN2(INT, argc, CHAR **, argv)
 #else   //NEC_98
 #ifdef REAL_VGA
 #error DIVERGENCE MVDM-HOST-DIV-525: REAL_VGA platform branch is not selected; see mirror register.
-
 #endif /* REAL_VGA */
 
+#line 306
   host_init_screen();
 
 #ifdef REAL_VGA

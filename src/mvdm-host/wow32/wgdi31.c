@@ -214,9 +214,7 @@ ULONG FASTCALL WG32GetCharABCWidths(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN (ul);
 }
-
-
-
+#line 220
 ULONG FASTCALL WG32GetCurrentPositionEx(PVDMFRAME pFrame)
 {
     ULONG    ul;
@@ -745,13 +743,9 @@ ULONG FASTCALL WG32SetBoundsRect(PVDMFRAME pFrame)
 
 #if 0  // implemented in gdi.exe
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
 #endif
 
+#line 752
 ULONG FASTCALL WG32SetViewportExtEx(PVDMFRAME pFrame)
 {
     ULONG    ul;

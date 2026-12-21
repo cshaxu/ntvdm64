@@ -20,9 +20,7 @@ Revision History:
         Created
 
 --*/
-
-
-
+#line 26
 VOID
 VrTerminateDosProcess(
     VOID

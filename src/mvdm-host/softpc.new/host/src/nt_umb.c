@@ -68,7 +68,6 @@ HANDLE	    UMBSectionHandle;
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #endif // NEC_98
 
 // This function allocate a address space from the UMB area.
@@ -92,6 +91,7 @@ HANDLE	    UMBSectionHandle;
 //
 // WARNING: The given Size and Address must on system page boundary.
 //
+#line 95
 BOOL
 ReserveUMB(
 WORD	Owner,
@@ -127,17 +127,8 @@ DWORD	*Size
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 141
 		    UMB->Owner = UMB_OWNER_RAM;
 		}
 		UMB = UMB->Next;
@@ -171,24 +162,9 @@ DWORD	*Size
 	    }
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 	    // return the block address
+#line 192
 	    *Address = (PVOID)UMB->Base;
 	    break;
 
@@ -221,43 +197,9 @@ DWORD	*Size
 	    return FALSE;
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 261
 	case UMB_OWNER_ROM:
 	// case to excluede a UMB
 	    while (UMB != NULL && (UMB->Owner != UMB_OWNER_NONE ||
@@ -275,24 +217,8 @@ DWORD	*Size
 	    }
 #ifdef	MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 296
 	    UMB->Owner = UMB_OWNER_ROM;
 	    break;
 
@@ -323,15 +249,13 @@ DWORD	Size
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
 #endif
 
+#line 329
     PUMBNODE    UMB;
     LARGE_INTEGER   SectionOffset;
     DWORD       SizeView, dwBase;
-
-
-
+#line 335
     dwBase = (DWORD)Address;
 
     UMB = UMBList;
@@ -355,18 +279,8 @@ DWORD	Size
 	    sas_connect_memory(UMB->Base, UMB->Base + UMB->Size - 1, SAS_RAM);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 370
 	    UMB->Owner = UMB_OWNER_RAM;
 	    xmsReleaseUMBNotify((PVOID)UMB->Base, UMB->Size);
 	    break;
@@ -376,37 +290,8 @@ DWORD	Size
 	    sas_connect_memory(dwBase, dwBase + Size - 1, SAS_RAM);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 410
 	    UMB->Owner = UMB_OWNER_RAM;
 	    xmsReleaseUMBNotify((PVOID)UMB->Base, UMB->Size);
 	    break;
@@ -429,11 +314,9 @@ DWORD	Size
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
 #endif
 
+#line 437
     PUMBNODE    UMB;
     DWORD   dwBase;
 
@@ -454,58 +337,9 @@ DWORD	Size
     sas_connect_memory(dwBase, dwBase + Size - 1, SAS_RAM);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 509
     return TRUE;
 }
 // This function decommit memory from the specific address space
@@ -520,17 +354,12 @@ DWORD	Size
 {
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
 #endif
 
+#line 529
     PUMBNODE UMB;
     DWORD   dwBase;
-
-
-
+#line 534
     dwBase = (DWORD)Address;
     UMB = UMBList;
     while(UMB != NULL && (UMB->Owner != UMB_OWNER_VDD ||
@@ -547,42 +376,9 @@ DWORD	Size
     sas_connect_memory(dwBase, dwBase + Size - 1, SAS_VDD);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 586
      return TRUE;
 }
 
@@ -602,22 +398,8 @@ GetUMBForEMM(VOID)
 {
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 621
     return TRUE;
 }
 // This function reserves an address space for VDD
@@ -634,11 +416,9 @@ PUMBNODE  UMB
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
 #endif
 
+#line 642
     while (UMB != NULL) {
 	if (UMB->Owner == UMB_OWNER_NONE &&
 	    UMB->Base <= dwBase &&
@@ -660,30 +440,8 @@ PUMBNODE  UMB
     sas_connect_memory(dwBase, dwBase + Size - 1, SAS_VDD);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 687
     return TRUE;
 }
 
@@ -700,15 +458,12 @@ WORD	    Owner
 {
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
 #endif
 
+#line 707
     DWORD SizeBefore, SizeAfter;
     PUMBNODE	UMBBefore, UMBAfter;
-
-
-
+#line 712
     SizeBefore = dwBase - UMB->Base;
     SizeAfter = UMB->Size - Size - SizeBefore;
     UMBBefore = UMB;
@@ -748,56 +503,8 @@ WORD	    Owner
 
 #ifdef MONITOR
 #error DIVERGENCE MVDM-HOST-DIV-507: MONITOR branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 801
     return UMBBefore;
 }
 
@@ -850,373 +557,4 @@ InitUMBList(VOID)
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-508: MONITOR alternative is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif

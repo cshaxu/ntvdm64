@@ -341,9 +341,6 @@
 
 #define POINTER_EMULATION_OS	 1  /* use O.S. pointer for input   */
 #define POINTER_EMULATION_SOFTPC 0  /* use softpc pointer emulation */
-
-
-
 /*
  *	DECLARATION OF PUBLIC FUNCTIONS
  *	===============================
@@ -352,6 +349,7 @@
 /*
  *	NB functions called via BOP instructions are declared in bios.h
  */
+#line 355
 extern boolean mouse_tester();
 
 /*
@@ -560,9 +558,6 @@ typedef struct
 	(point_ptr)->x = x_value;				\
 	(point_ptr)->y = y_value;				\
 }
-
-
-
 /*
  *	MOUSE_AREA methods
  */
@@ -572,6 +567,7 @@ typedef struct
  *	really does lie above and to the left of the bottom right
  *	point
  */
+#line 575
 #define	area_normalise(area_ptr)				\
 {								\
 	MOUSE_SCALAR temp;					\
@@ -643,10 +639,6 @@ typedef struct
  */
 #define	area_depth(area_ptr)					\
 ((area_ptr)->bottom_right.y - (area_ptr)->top_left.y)
-
-
-
-
 /*
  *	MOUSE_VECTOR methods
  */
@@ -654,6 +646,7 @@ typedef struct
 /*
  *	Multiply "*vector1_ptr" by "*vector2_ptr"
  */
+#line 657
 #define vector_multiply_by_vector(vector1_ptr, vector2_ptr)	\
 {								\
 	(vector1_ptr)->x *= (vector2_ptr)->x;			\
@@ -696,23 +689,17 @@ typedef struct
 	(vector_ptr)->x = x_value;				\
 	(vector_ptr)->y = y_value;				\
 }
-
-
-
-
 /*
  *	MOUSE_SCALAR methods
  */
 
+#line 707
 #define scalar_absolute(x) ((x) >= 0 ? (x) : -(x))
-
-
-
-
 /*
  *	MOUSE_SOFTWARE_TEXT_CURSOR and MOUSE_GRAPHICS_CURSOR methods
  */
 
+#line 716
 #define	software_text_cursor_copy(source_ptr, destination_ptr)	\
 {								\
 	(destination_ptr)->screen = (source_ptr)->screen;	\

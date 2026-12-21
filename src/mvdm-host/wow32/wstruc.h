@@ -130,9 +130,7 @@
             FLUSHVDMPTR(vp, cb, pbm16);\
         FREEVDMPTR(pbm16);\
     }
-
-
-
+#line 136
 #define GETDCB16(vp,lp)     // not implemented yet
 #define PUTDCB16(vp,lp)     // not implemented yet
 #define PUTCOMSTAT16(vp,lp) // not implemented yet

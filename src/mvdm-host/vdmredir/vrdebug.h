@@ -69,26 +69,8 @@ Revision History:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else
+#line 92
 #define IF_DEBUG(type)      if (0)
 #define DEBUG_BREAK()
 #define DBGPRINT
@@ -579,19 +561,13 @@ VrDumpDosMemoryStructure(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
 #else
 
 //
 // macros used in routines to be diagnosed - don't expand to anything in non-debug
 //
 
+#line 595
 #define DIAGNOSTIC_ENTRY
 #define DIAGNOSTIC_EXIT
 #define BREAK_ON_PAUSE

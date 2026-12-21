@@ -65,15 +65,8 @@ AMMENDMENTS	:
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
 #endif
-
-
-
+#line 77
 #include <stdio.h>
 #include <string.h>
 #include <malloc.h>
@@ -191,41 +184,6 @@ boolean lim_page_frame_init(PLIM_CONFIG_DATA lim_config_data)
 }
 #else
 #error Non-NTVDM BIOS or EMS provider is not supported
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 /*
@@ -245,6 +203,7 @@ DESCRIPTION	:
 
 =========================================================================
 */
+#line 248
 GLOBAL int init_expanded_memory IFN2(int, size, 	/* size of area in megabytes */
 				     int, mem_limit	/* limit of conventional memory
 							 * 256, 512 or 640KB */ )
@@ -277,17 +236,15 @@ GLOBAL int init_expanded_memory IFN2(int, size, 	/* size of area in megabytes */
 
 #ifdef	macintosh
 #error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
-
-
-
 #endif	/* macintosh */
 
 	/* Initialise EMM variables	*/
 
+#line 287
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
 #else
+#line 291
 	EM_start = physical_page[0];
 	EM_end =  physical_page[0] + EMM_PAGE_SIZE * 4;
 #endif
@@ -317,50 +274,12 @@ GLOBAL int init_expanded_memory IFN2(int, size, 	/* size of area in megabytes */
 	set_no_pages(0, 0);
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif	/* NTVDM */
 
 	/*
 	 *	Set up necessary variables in Top level EMM function code
 	 */
+#line 364
 	reset_emm_funcs();
 
 	/*
@@ -380,9 +299,9 @@ GLOBAL int init_expanded_memory IFN2(int, size, 	/* size of area in megabytes */
 			       );
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
 #endif
 
+#line 386
 	sure_note_trace3(LIM_VERBOSE,"initialised EMM, total pages= %#x, pages above 640= %#x, pages below 640 = %#x",no_phys_pages, pages_above_640, pages_below_640);
 
 	return(SUCCESS);
@@ -966,106 +885,6 @@ GLOBAL int free_page IFN1(short, EM_page_no)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif	/* !NTVDM */
 
 /*
@@ -1083,6 +902,7 @@ DESCRIPTION	:
 
 ========================================================================
 */
+#line 1086
 GLOBAL int map_page IFN2(short, EM_page_no,
 			 unsigned char, physical_page_no)
 
@@ -1118,73 +938,14 @@ GLOBAL int map_page IFN2(short, EM_page_no,
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 1149
 	}
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 1188
 	if(host_map_page(EM_page_no, segment) != SUCCESS)
 		return(FAILURE);
 
@@ -1238,12 +999,9 @@ GLOBAL int unmap_page IFN1(unsigned char, physical_page_no)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 1247
 	if(host_unmap_page(segment, EM_page_no) != SUCCESS)
 		return(FAILURE);
 
@@ -1409,12 +1167,8 @@ GLOBAL int restore_map (short handle_no,
 			short pages_in[])
 #else
 #error Excluded unsupported non-ANSI or LARGE_FRAME host profile
-
-
-
-
-
 #endif	/* ANSI */
+#line 1418
 {
 	short	i,		/* loop counter				*/
 		new_page,	/* page number read from map		*/
@@ -1665,13 +1419,9 @@ DESCRIPTION	:
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
 #endif
 
+#line 1675
 GLOBAL short get_total_pages IFN0()
 {
 	return(total_pages);
@@ -1679,13 +1429,9 @@ GLOBAL short get_total_pages IFN0()
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
 #endif
 
+#line 1689
 GLOBAL short get_unallocated_pages IFN0()
 {
 	return(unallocated_pages);
@@ -1730,11 +1476,8 @@ GLOBAL short get_segment_page_no(unsigned short segment)
 {
 #if defined(LARGE_FRAME) && !defined(MONITOR)
 #error Excluded unsupported non-ANSI or LARGE_FRAME host profile
-
-
-
-
 #else
+#line 1738
 	return((segment - physical_page[0]) / EMM_PAGE_SIZE);
 #endif
 
@@ -1758,22 +1501,11 @@ GLOBAL boolean altreg_set_ok(unsigned short set)
 
 #if defined (NTVDM) && defined(MONITOR) && !defined(PROD)
 #error DIVERGENCE MVDM-HOST-DIV-541: unselected compound host branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 /* allocate a free alt mapping register set */
 
+#line 1777
 GLOBAL boolean allocate_altreg_set(unsigned short *altreg_set)
 {
     short byte_offset, bit_offset;
@@ -1877,6 +1609,7 @@ GLOBAL boolean activate_altreg_set(unsigned short set, short * page_in)
 }
 #endif	/* NTVDM */
 
+#line 1880
 #ifndef NTVDM
 #error Excluded unsupported non-NTVDM LIM writeback profile
 #elif defined(CCPU)
@@ -2074,56 +1807,5 @@ LIM_str_write IFN2( sys_addr, intel_addr, ULONG, length )
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif	/* !PROD	*/
 #endif 	/* LIM		*/

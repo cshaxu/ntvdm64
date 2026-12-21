@@ -352,10 +352,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 359
     }
 
     LeaveCriticalSection(&BufferSemaphore);
@@ -455,12 +454,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 464
     EnterCriticalSection(&BufferSemaphore);
 
     //
@@ -562,10 +558,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 569
         } else {
 
             //
@@ -704,14 +699,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
 
+#line 715
     }
 
     *pusBuffersLeft = pBufferPool->BufferCount;
@@ -852,10 +842,9 @@ Return Value:
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 859
     } else if (dataSpace < pFrame->Contiguous.cbBuffer) {
         dataLeft = pFrame->Contiguous.cbBuffer - dataSpace;
     } else {

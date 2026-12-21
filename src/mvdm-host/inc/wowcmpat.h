@@ -72,12 +72,9 @@
 {"WOWCF_UNIQUEHDCHWND",          0x00000002},
 {"WOWCF_GWLCLRTOPMOST",          0x00000001},
 #endif _VDMEXTS_CF
-
-
-
-
 // Extra WOW compatibility flags bit definitions (WOWCFEX_).
 // Kept in CURRENTPTD->dwWOWCompatFlagsEx.
+#line 81
 #ifdef _VDMEXTS_CFEX
 {"WOWCFEX_SENDPOSTEDMSG",        0x80000000},
 {"WOWCFEX_BOGUSPOINTER",         0x40000000},
@@ -137,11 +134,9 @@
 {"WOWCF2_DELAYTIMEGETTIME",      0x08000000},
 {"WOWCF2_FIXLUNATRAYRECT",       0x04000000}
 #endif
-
-
-
 // Win3.1/Win95/User32 compatibility bits (GACF_).
 // Kept in CURRENTPTD->dwCompatFlags.
+#line 145
 #ifdef _VDMEXTS_CF31
 {"GACF_IGNORENODISCARD",        0x00000001},
 {"GACF_FORCETEXTBAND",          0x00000002},
@@ -181,10 +176,7 @@
 {"GACF_NOBRUSHCACHE"
  " aka GACF_DISABLEDBCSPROPTT", 0x20000000},      // re-use GACF_DISABLEDBCSPROPTT
 #endif _VDMEXTS_CF31
-
-
-
-
+#line 188
 #ifdef FE_SB
 
 // Extra WOW compatibility flags for DBCS.
@@ -213,9 +205,6 @@
 
 #else  // ! _VDMEXTS_CFLAGS
        // -- end the string tables included by mvdm\vdmexts\wow.c
-
-
-
 //
 // This part gets included by everything else
 //
@@ -223,6 +212,7 @@
 
 // Original WOW compatibility flags
 // Kept in CURRENTPTD->dwWOWCompatFlags.
+#line 226
 #define WOWCF_GRAINYTICS              0x80000000   // For apps that don't trust small GetTickCount deltas
 #define WOWCF_FAKEJOURNALRECORDHOOK   0x40000000   // Used for MS Mail's MAILSPL
 #define WOWCF_EDITCTRLWNDWORDS        0x20000000   // Used for Clip-Art Window Shopper SHOPPER
@@ -258,12 +248,10 @@
 #define WOWCF_WMMDIACTIVATEBUG        0x00000004   // Corel Chart doesn't pass correct params for WM_MDIACTIVATE (see ThunkWMMsg16())
 #define WOWCF_UNIQUEHDCHWND           0x00000002   // For apps that assume that an hDC != hWnd
 #define WOWCF_GWLCLRTOPMOST           0x00000001   // Lotus Approach needs the WS_EX_TOPMOST bit cleared on GWL of NETDDE AGENT window
-
-
-
 // Extra WOW compatibility flags bit definitions (WOWCFEX_).  These flags
 // are kept in CURRENTPTD->dwWOWCompatFlagsEx.
 //
+#line 267
 #define WOWCFEX_SENDPOSTEDMSG         0x80000000   // Lotus MM Reader.exe has message synchronization problem -- used to convert PostMessage() calls to SendMessage()
 #define WOWCFEX_BOGUSPOINTER          0x40000000   // QuarkExpress v3.31 passes a hard coded 7FFF:0000 as the pointer to a RECT struct in an EM_GETRECT message
 #define WOWCFEX_GETVERSIONHACK        0x20000000   // Set for programs we *may* wish to return 3.95 from GetVersion for.  WK32WowShouldWeSayWin95 restricts this further.
@@ -335,15 +323,11 @@
 #define WOWCF_FE_QPW_FIXINVALIDWINHANDLE 0x00000800   // Quattro Pro Window use null window handle when it call Hanja conversion : Korea
 #define WOWCF_FE_ICHITARO_ITALIC         0x00001000   // map System Mincho to MS Mincho instead of Ms P Mincho
 #endif // FE_SB
-
-
-
-
-
 // Win3.1/Win95/User32 compatibility bits (GACF_).  These flags
 // are kept in CURRENTPTD->dwCompatFlags, the 16-bit TDB,
 // and over in user.
 //
+#line 347
 #ifndef _WINGDIP_         // these are defined by wingdip.h as well.
 
 

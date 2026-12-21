@@ -307,13 +307,11 @@ VOID demRenameFCB (VOID)
            }
 
        } while (FindNextFileOem(hFind,&W32FindData));
-
-
-
    //
    // If the search on the source string for any reason besides
    // no more files, then its a genuine error.
    //
+#line 317
    dw = GetLastError();
    if (dw != ERROR_NO_MORE_FILES) {
        if (dw == ERROR_BAD_PATHNAME || dw == ERROR_DIRECTORY ) {
@@ -328,9 +326,6 @@ VOID demRenameFCB (VOID)
    FindClose(hFind);
    return;
 }
-
-
-
 /* demCloseFCB - Close the NT handle associated with the FCB being closed.
  *
  * Entry - Client (AX:SI)    DWORD NT handle
@@ -343,6 +338,7 @@ VOID demRenameFCB (VOID)
  *	   Client(AX)	= error code
  */
 
+#line 346
 VOID demCloseFCB (VOID)
 {
 HANDLE	hFile;

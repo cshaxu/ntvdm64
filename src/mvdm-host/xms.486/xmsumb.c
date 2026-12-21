@@ -21,19 +21,15 @@ Author:
     User mode, running in the MVDM context (bop from 16bits)
 
 [Notes:]
-
-
-
 Revision History:
 
 --*/
+#line 30
 #include    <xms.h>
 #include    "umb.h"
 #include    "softpc.h"
-
-
-
 // This global variable points to the first node(lowest address) UMB list
+#line 37
 static PXMSUMB	xmsUMBHead;
 static BOOL xmsIsON = FALSE;
 // ------------------------------------------------------------------
@@ -69,9 +65,7 @@ VOID  xmsInitUMB(VOID)
     xmsIsON = TRUE;
     pHimemA20State = (PBYTE) GetVDMAddr(getAX(), getBX());
     xmsEnableA20Wrapping();
-
-
-
+#line 75
 }
 
 // This function receives control whenever there has been an UMB released

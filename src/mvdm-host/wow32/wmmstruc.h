@@ -111,16 +111,6 @@
 #define FREEJOYINFO(p)
 #else
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
 #endif
 
 /*++
@@ -128,6 +118,7 @@
  Function prototypes
 
 --*/
+#line 131
 PWAVEHDR16 getwavehdr16(VPWAVEHDR16 vpwhdr, LPWAVEHDR lpwhdr);
 VOID       putwavehdr16(VPWAVEHDR16 vpwhdr, LPWAVEHDR lpwhdr);
 

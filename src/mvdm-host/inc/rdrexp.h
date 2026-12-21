@@ -20,9 +20,7 @@ Revision History:
         Created
 
 --*/
-
-
-
+#line 26
 BOOL
 VrDispatch(
     IN  ULONG   SvcCode

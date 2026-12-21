@@ -13,9 +13,7 @@
 #include "nt_timer.h"
 #include "compat/include/mvdm_shadow_registry.h"
 #line 14
-
-
-
+#line 17
 void CpuEnvInit(void);
 
 typedef struct _CpuEnvironmentVariable {
@@ -43,9 +41,7 @@ int __cdecl mvdm_softpc_prepare(int argc, CHAR ** argv)
      *  occurs.
      */
     TimerInit();
-
-
-
+#line 47
     try {
 
         CpuEnvInit();
@@ -65,17 +61,12 @@ int __cdecl mvdm_softpc_prepare(int argc, CHAR ** argv)
 
     return ret;
 }
-
-
-
-
-
-
 //
 // The following function is placed here, so build will resolve references to
 // DbgBreakPoint here, instead of NTDLL.
 //
 
+#line 77
 VOID NTAPI
 DbgBreakPoint(
     VOID
@@ -123,11 +114,6 @@ DWORD       dw;
 
      DebugBreak();
 }
-
-
-
-
-
 /*
  *  Softpc env variables are mapped to the registry
  *
@@ -144,12 +130,10 @@ DWORD       dw;
  * code\data on a standard retail system.
  *
  */
-
-
-
 /*
  *  Adds a CpuEnv KEY_VALUE_FULL_INFORMATION to the CpuEnvList
  */
+#line 151
 BOOLEAN
 AddToCpuEnvList(
    PKEY_VALUE_FULL_INFORMATION KeyValueInfo
@@ -218,13 +202,10 @@ AddToCpuEnvList(
 
    return TRUE;
 }
-
-
-
-
 /*
  * Reads the CpuEnv values from the registry, into CpuEnvList
  */
+#line 226
 void
 CpuEnvInit(
    void
@@ -238,14 +219,11 @@ CpuEnvInit(
     OBJECT_ATTRIBUTES ObjectAttributes;
     PKEY_VALUE_FULL_INFORMATION KeyValueInfo;
     BYTE NameDataBuffer[sizeof(KEY_VALUE_FULL_INFORMATION) + MAX_PATH*2*sizeof(WCHAR)];
-
-
-
-
     //
     // Initialize TEB->Vdm to current version number
     //
 
+#line 247
     Index = (GetTickCount() << 16) | 0x80000000;
     Index |= sizeof(VDM_TIB) + sizeof(VDMVIRTUALICA) + sizeof(VDMICAUSERDATA);
 
@@ -280,9 +258,7 @@ CpuEnvInit(
      }
 
 #endif
-
-
-
+#line 284
     RtlInitUnicodeString(
         &UnicodeString,
         L"\\REGISTRY\\MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Wow\\CpuEnv"
@@ -328,19 +304,14 @@ CpuEnvInit(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
+#line 334
 }
-
-
-
 /*
  * In order to catch all references, we define our own
  * version of the CRT getenv, which does the mapping.
  */
+#line 342
 char * __cdecl getenv(const char *Name)
 {
   PCPUENVVAR CpuEnvVar;
@@ -357,9 +328,8 @@ char * __cdecl getenv(const char *Name)
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
 
+#line 362
   return Value;
 }

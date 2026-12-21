@@ -361,9 +361,7 @@ GLOBAL CHAR *get_copyright IFN0()
         assert1(sizeof(buffer) > strlen(buffer), "get_copyright buffer overflow (strlen = %d)", strlen(buffer));
         return(buffer);
 }
-
-
-
+#line 547
 #ifndef PROD
 #error "Unsupported SoftPC mirror configuration: non-PROD"
 #endif /* PROD */

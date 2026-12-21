@@ -305,11 +305,9 @@ Notes:
     CurrentAppFlags = getAX() & DPMI_32BIT;
 #if defined(_X86_) && !defined(CCPU)
 #error DIVERGENCE MVDM-HOST-DIV-619: unsupported x86 kernel VDM host path
-
-
-
 #endif
 
+#line 311
     DpmiInitRegisterSize();
 
     CurrentDta = Sim32GetVDMPointer(

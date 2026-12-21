@@ -95,8 +95,8 @@ void host_idle_init(void)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 100
 }
 
 /*****************************************************************************
@@ -157,14 +157,12 @@ void WakeUpNow(void)
 {
    HostIdleNoActivity();
 }
-
-
-
 /*  HostIdleNoActivity
  *
  *  Set Indicator that video\disk\com\lpt activity
  *  has happened and wake up sleeping CPU if appears to be sleeping.
  */
+#line 168
 void HostIdleNoActivity(void)
 {
 
@@ -173,12 +171,10 @@ void HostIdleNoActivity(void)
     if (NowWaiting)                  // critical path do inline....
 	PulseEvent(IdleEvent);
 }
-
-
-
 /*****************************************************************************
 *    Function: host_release_timeslice()                                     *
 *****************************************************************************/
+#line 182
 void host_release_timeslice(void)
 {
     DWORD idletime;
@@ -225,19 +221,15 @@ void host_release_timeslice(void)
         ActivityCheckAfterTimeSlice();
         }
 #endif
-
-
-
+#line 231
 }
-
-
-
 /*****************************************************************************
 *    Function: PrioWaitIfIdle(Percentage)                                    *
 *  unsigned char Percentage - Percent of cpu usage desired
 *  The smaller the number the bigger the delay time
 *
 *****************************************************************************/
+#line 241
 void PrioWaitIfIdle(unsigned char Percentage)
 {
     DWORD idletime;
@@ -292,10 +284,6 @@ void PrioWaitIfIdle(unsigned char Percentage)
 #endif
 
 }
-
-
-
-
 /*****************************************************************************
 *    function: host_memset()                                                 *
 *    This function does what the traditional memset standard library function*
@@ -304,6 +292,7 @@ void PrioWaitIfIdle(unsigned char Percentage)
 *    Returns nothing.                                                        *
 *****************************************************************************/
 
+#line 307
 void host_memset(addr, val, size)
 register char * addr;
 register char val;
@@ -311,40 +300,16 @@ unsigned int size;
 {
 memset(addr, val, size);
 }
-
-
-
+#line 317
 #ifdef NO_LONGER_USED
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 /*
  * Host-specific equivalent of the Unix function time().
  */
 
+#line 348
 long host_time(tloc)
 long *tloc;
 {
@@ -421,12 +386,10 @@ int display_error;
 
     return (NULL);
 }
-
-
-
 //
 //  this stuff needs to be removed
 //
+#line 430
 static char temp_copyright[] = "SoftPC-AT Version 3\n\r(C)Copyright Insignia Solutions Inc. 1987-1992";
 
 static int block_level = 0;

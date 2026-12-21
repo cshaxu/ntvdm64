@@ -430,17 +430,8 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 433
     NoTranslation();
 }
 
@@ -2275,11 +2266,8 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
+#line 2262
     NoTranslation();
 }
 
@@ -2341,12 +2329,8 @@ Return Value:
 {
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
-
 #endif
+#line 2329
     NoTranslation();
 }
 

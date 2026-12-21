@@ -278,9 +278,8 @@ HACCEL CreateAccel32(VPVOID vpAccel16, DWORD cbAccel16)
                  lpAccel[i].fVirt = *(LPBYTE)(pAccel16);
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
 #endif
+#line 284
                  ((LPBYTE)pAccel16)++;
                  lpAccel[i].key   = FETCHWORD(*(LPWORD)pAccel16);
                  ((LPWORD)pAccel16)++;
@@ -290,11 +289,8 @@ HACCEL CreateAccel32(VPVOID vpAccel16, DWORD cbAccel16)
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
+#line 298
             hAccel = CreateAcceleratorTable(lpAccel, i);
             free_w(lpAccel);
         }
@@ -381,11 +377,9 @@ HAND16 CreateAccel16(HACCEL hAccel32)
 
     return( hAccel16 );
 }
-
-
-
 // this gets called indirectly from GlobalFree() in krnl386.exe
 // via WK32WowCursorIconOp() in wcuricon.c
+#line 389
 void FreeAccelAliasEntry(LPACCELALIAS lpT) {
 
     if (lpT == lpAccelAlias)

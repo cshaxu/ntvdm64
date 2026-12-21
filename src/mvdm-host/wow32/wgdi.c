@@ -37,9 +37,7 @@
                        // definition of EXTTEXTMETRICS in wingdip.h
                        // [bodind]
 MODNAME(wgdi.c);
-
-
-
+#line 43
 #define SETGDIXFORM 4113
 #define RESETPAGE   4114
 
@@ -81,9 +79,7 @@ void          SendFormFeedHack(HDC hdc);
 PFORMFEEDHACK FindFormFeedHackNode(HDC hdc);
 PFORMFEEDHACK CreateFormFeedHackNode(HDC hdc, int cb, LPBYTE lpData);
 void          RemoveFormFeedHack(HDC hdc);
-
-
-
+#line 87
 ULONG FASTCALL WG32CreateBitmap(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -137,9 +133,7 @@ ULONG FASTCALL WG32CreateBitmapIndirect(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
+#line 143
 ULONG FASTCALL WG32CreateBrushIndirect(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -479,9 +473,8 @@ ULONG FASTCALL WG32CreateIC(PVDMFRAME pFrame)
         if (!WOW32_stricmp(psz1+len-7, "pscript")
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
 #endif
+#line 485
            ) {
 
             LOGDEBUG(LOG_ALWAYS,("WOW32: CreateIC - detected request for Pscript driver\n"));
@@ -1056,9 +1049,7 @@ ULONG FASTCALL WG32Escape(PVDMFRAME pFrame)
                                     (PVOID)&i,
                                     NULL));
                     break;
-
-
-
+#line 1062
                 case POSTSCRIPT_DATA:
                 case POSTSCRIPT_IGNORE:
                     if (CURRENTPTD()->dwWOWCompatFlags & WOWCF_MGX_ESCAPES) {
@@ -1286,12 +1277,10 @@ ULONG FASTCALL WG32Escape(PVDMFRAME pFrame)
                 ul = EndDoc(HDC32(parg16->f1));
             }
             break;
-
-
-
         // This Escape is defined for PageMaker. It is SETGDIXFORM.
         // ChandanC, 24/5/93.
         //
+#line 1295
         case SETGDIXFORM:                   // 4113
         case RESETPAGE:                     // 4114
             if (CURRENTPTD()->dwWOWCompatFlags & WOWCF_MGX_ESCAPES) {
@@ -1846,12 +1835,10 @@ ULONG FASTCALL WG32GetDCOrg(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 // PowerPoint 2&3 call this 2 times for each slide in the slide previewer
 // the lpvBits == NULL on the first call (presumably to find the size to
 // allocate) -- in which case Win3.x returns 1
+#line 1855
 ULONG FASTCALL WG32GetDIBits(PVDMFRAME pFrame)
 {
     INT          nbmiSize;
@@ -1903,9 +1890,7 @@ ULONG FASTCALL WG32GetDIBits(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
+#line 1909
 ULONG FASTCALL WG32GetDeviceCaps(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -3153,15 +3138,10 @@ LONG W32AbortProc(HDC hPr, int code)
 
     return (lReturn);
 }
-
-
-
-
-
-
 // note: cb is the number of data bytes in lpData NOT including the USHORT byte
 //       count at the start of the data stream. In other words, lpData contains
 //       cb + sizeof(USHORT) bytes.
+#line 3165
 LONG HandleFormFeedHack(HDC hdc, LPBYTE lpdata, int cb)
 {
     int           cbBytes;
@@ -3256,12 +3236,7 @@ LONG HandleFormFeedHack(HDC hdc, LPBYTE lpdata, int cb)
     return(cb);
 
 }
-
-
-
-
-
-
+#line 3265
 LPBYTE SendFrontEndOfDataStream(HDC hdc, LPBYTE lpData, int *cb, LONG *ul)
 {
     int    diff;
@@ -3333,13 +3308,8 @@ LPBYTE SendFrontEndOfDataStream(HDC hdc, LPBYTE lpData, int *cb, LONG *ul)
     return(NULL);  // specify we sent the whole thing
 
 }
-
-
-
-
-
-
 // note: this assumes that if there is a node, there is a list
+#line 3343
 void FreeFormFeedHackNode(PFORMFEEDHACK pNode)
 {
     PFORMFEEDHACK pCur, pPrev, pListStart;
@@ -3379,11 +3349,7 @@ void FreeFormFeedHackNode(PFORMFEEDHACK pNode)
 
     gpFormFeedHackList = pListStart;
 }
-
-
-
-
-
+#line 3387
 void FreeTaskFormFeedHacks(HAND16 h16)
 {
     PFORMFEEDHACK pNext, pCur;
@@ -3416,13 +3382,8 @@ void FreeTaskFormFeedHacks(HAND16 h16)
         }
     }
 }
-
-
-
-
-
-
 // this should only be called by Escape(,,ENDDOC,,)
+#line 3426
 void SendFormFeedHack(HDC hdc)
 {
     int           cb;
@@ -3474,11 +3435,7 @@ void SendFormFeedHack(HDC hdc)
         pCur = pCur->next;
     }
 }
-
-
-
-
-
+#line 3482
 PFORMFEEDHACK FindFormFeedHackNode(HDC hdc)
 {
     PFORMFEEDHACK  pCur;
@@ -3497,11 +3454,8 @@ PFORMFEEDHACK FindFormFeedHackNode(HDC hdc)
 
     return(NULL);
 }
-
-
-
-
 // this will only get called if PART of the data stream got sent to the printer
+#line 3505
 PFORMFEEDHACK CreateFormFeedHackNode(HDC hdc, int cb, LPBYTE lpData)
 {
     LPBYTE         pBytes;
@@ -3547,13 +3501,8 @@ PFORMFEEDHACK CreateFormFeedHackNode(HDC hdc, int cb, LPBYTE lpData)
 
     return(NULL);  // return NULL if either allocate failed
 }
-
-
-
-
-
-
 // this should only be called by Escape(,,AbortDOC,,) and AbortDoc()
+#line 3557
 void RemoveFormFeedHack(HDC hdc)
 {
     PFORMFEEDHACK  pNode;
@@ -3580,9 +3529,6 @@ ULONG FASTCALL WG32GetFontAssocStatus(PVDMFRAME pFrame)
     RETURN (ul);
 }
 #endif  //FE_SB
-
-
-
 /*+++
 
   This returns the number of bytes in RLE4 and RLE8 compressed bitmaps.
@@ -3597,6 +3543,7 @@ ULONG FASTCALL WG32GetFontAssocStatus(PVDMFRAME pFrame)
 
 ---*/
 
+#line 3600
 ULONG Get_RLE_Compression_Size(DWORD RLE_Type, PBYTE pStart, VPVOID vpBytes)
 {
 

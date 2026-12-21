@@ -379,9 +379,7 @@ ULONG FASTCALL WU32LoadCursor(PVDMFRAME pFrame)
         ul = SetupResCursorIconAlias(hInst16, (HAND32)ul,
                                      psz2, hRes16,
                                      fIsCursor ? HANDLE_TYPE_CURSOR : HANDLE_TYPE_ICON);
-
-
-
+#line 385
     if (HIWORD(psz2) != (WORD) NULL) {
         LocalFree (lpUniName_CursorIcon);
     }

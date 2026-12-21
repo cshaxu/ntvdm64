@@ -222,10 +222,8 @@ typedef struct  _BOOTSECTOR {
 } BOOTSECTOR, * PBOOTSECTOR;
 
 #pragma pack()
-
-
-
 // this is the cylinder size of a 2.88  diskette
+#line 229
 #define     MAX_DISKIO_SIZE     0x9000
 #define     FDISK_IDLE_PERIOD   30
 PFDISKDATA  fdisk_data_table = NULL;
@@ -247,9 +245,7 @@ BOOL nt_fdisk_init(
     PBPB    bpb,
     PDISK_GEOMETRY disk_geometry
 );
-
-
-
+#line 253
 BOOL nt_fdisk_close(BYTE drive);
 
 PFDISKDATA get_fdisk_data(
@@ -355,60 +351,10 @@ BOOL nt_fdisk_init(BYTE drive, PBPB bpb, PDISK_GEOMETRY disk_geometry)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else  // !NEC_98
 
     /* get BPB, it will fail if the drive is not a FAT partition */
+#line 412
     status = NtFsControlFile(fd,
                              0,
                              NULL,
@@ -468,8 +414,8 @@ ULONG nt_fdisk_read(
         return 0;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #endif // NEC_98
+#line 473
     if (get_fdisk_handle(fdisk_data, *pusCurrentPDB, FALSE)) {
         return(disk_read(fdisk_data->fdisk_fd,
                          offset,
@@ -479,9 +425,7 @@ ULONG nt_fdisk_read(
         return FALSE;
     }
 }
-
-
-
+#line 485
 ULONG nt_fdisk_write(
     BYTE    drive,
     PLARGE_INTEGER offset,
@@ -496,9 +440,9 @@ ULONG nt_fdisk_write(
         return 0;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #endif // NEC_98
 
+#line 502
     if (get_fdisk_handle(fdisk_data, *pusCurrentPDB, TRUE)) {
         // must lock the drive. This is very important.
         size_returned = disk_write(fdisk_data->fdisk_fd,
@@ -539,9 +483,7 @@ BOOL nt_fdisk_verify(
     }
     return(FALSE);
 }
-
-
-
+#line 545
 BOOL nt_fdisk_close(BYTE drive)
 {
     PFDISKDATA  fdisk_data;
@@ -564,9 +506,7 @@ BOOL close_fdisk(PFDISKDATA fdisk_data)
     }
     return TRUE;
 }
-
-
-
+#line 570
 PFDISKDATA get_fdisk_data(BYTE drive)
 {
 
@@ -584,9 +524,7 @@ BOOL get_fdisk_handle(PFDISKDATA fdisk_data, USHORT pdb, BOOL auto_lock)
 
     DWORD   share_access;
     DWORD   last_error;
-
-
-
+#line 590
     if (fdisk_data->fdisk_fd != INVALID_HANDLE_VALUE &&
         ((auto_lock && !fdisk_data->auto_locked) || fdisk_data->owner_pdb != pdb))
 

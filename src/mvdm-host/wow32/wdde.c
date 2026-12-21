@@ -225,9 +225,6 @@ BOOL DDEIsTargetMSDraw(HAND16 To_hwnd)
     }
     return ( fStatus );
 }
-
-
-
 // This routine converts a 32 bit DDE memory object into a 16 bit DDE
 // memory object. It also, does the data conversion from 32 bit to 16 bit
 // for the type of data.
@@ -235,6 +232,7 @@ BOOL DDEIsTargetMSDraw(HAND16 To_hwnd)
 // WARNING: The Copyh32Toh16() calls may cause 16-bit memory movement
 //
 
+#line 236
 HAND16 DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDdeInfo)
 {
     HAND16  h16 = 0;
@@ -475,15 +473,12 @@ HAND16 DDECopyhData16(HAND16 To_hwnd, HAND16 From_hwnd, HANDLE h32, PDDEINFO pDd
 #line 438
     return (h16);
 }
-
-
-
-
 // This routine converts a 16 bit DDE memory object into a 32 bit DDE
 // memory object. It also, does the data conversion from 16 bit to 32 bit
 // for the type of data.
 //
 
+#line 449
 HANDLE  DDECopyhData32(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 h16, PDDEINFO pDdeInfo, PDDECONVERSION pConversion)
 {
     HANDLE  h32 = NULL;
@@ -689,13 +684,11 @@ UnlockMeta16:
 /****** These routines maintain a linked list of dde handles, which
 ******* are the h16 and h32 pairs.
 ******/
-
-
-
 //  This routine adds the given h16-h32 pair to the linked list, and updates
 //  the list.
 //
 
+#line 630
 BOOL DDEAddhandle(HAND16 To_hwnd, HAND16 From_hwnd, HAND16 hMem16, HANDLE hMem32, PDDEINFO pDdeInfo)
 {
     PHDDE   phTemp;

@@ -22,9 +22,9 @@ typedef WORD    MMVER16;      // major (high byte), minor (low byte)
 
 #ifndef _INC_MMSYSTEM
 #error Excluded unsupported missing _INC_MMSYSTEM SDK profile
-
 #endif
 
+#line 28
 #define MAXPNAMELEN      32     // max product name length (including NULL)
 
 /* XLATOFF */
@@ -773,10 +773,9 @@ typedef MMCALLPROC3216 UNALIGNED *PMMCALLPROC3216;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 780
 typedef struct _OUTPUTDEBUGSTR16 {             /* mm30 */
     VPSTR      f1;
 } OUTPUTDEBUGSTR16;
@@ -810,10 +809,9 @@ typedef STACKLEAVE16 UNALIGNED *PSTACKLEAVE16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 817
 typedef struct _JOYGETDEVCAPS16 {              /* mm102 */
     WORD         f3;
     VPJOYCAPS16  f2;
@@ -865,10 +863,9 @@ typedef JOYSETCALIBRATION16 UNALIGNED *PJOYSETCALIBRATION16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 872
 typedef struct _MIDIOUTGETDEVCAPS16 {          /* mm202 */
     WORD            f3;
     VPMIDIOUTCAPS16 f2;
@@ -973,10 +970,9 @@ typedef MIDIOUTMESSAGE3216 UNALIGNED *PMIDIOUTMESSAGE3216;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 980
 typedef struct _MIDIINGETDEVCAPS16 {           /* mm302 */
     WORD            f3;
     VPMIDIINCAPS16  f2;
@@ -1057,10 +1053,9 @@ typedef MIDIINMESSAGE3216 UNALIGNED *PMIDIINMESSAGE3216;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1064
 typedef struct _AUXGETDEVCAPS16 {              /* mm351 */
     WORD         f3;
     VPAUXCAPS16  f2;
@@ -1090,10 +1085,9 @@ typedef AUXOUTMESSAGE3216 UNALIGNED *PAUXOUTMESSAGE3216;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1097
 typedef struct _WAVEOUTGETDEVCAPS16 {          /* mm402 */
     WORD             f3;
     VPWAVEOUTCAPS16  f2;
@@ -1223,10 +1217,9 @@ typedef WAVEOUTMESSAGE3216 UNALIGNED *PWAVEOUTMESSAGE3216;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1230
 typedef struct _WAVEINGETDEVCAPS16 {           /* mm502 */
     WORD            f3;
     VPWAVEINCAPS16  f2;
@@ -1321,10 +1314,9 @@ typedef TIMEGETSYSTEMTIME16 UNALIGNED *PTIMEGETSYSTEMTIME16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1328
 typedef struct _TIMESETEVENT16 {               /* mm602 */
     WORD              f5;
     DWORD             f4;

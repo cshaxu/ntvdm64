@@ -348,9 +348,7 @@ typedef struct _IDT_ENTRY {
 #define ALLOCATE_SELECTOR() AllocateSelectors(1, FALSE)
 #define ALLOCATE_SELECTORS(Count) AllocateSelectors(Count, FALSE)
 #define ALLOCATE_WOW_SELECTORS(Count) AllocateSelectors(Count, TRUE)
-
-
-
+#line 350
 #define SEGMENT_IS_BIG(sel) ((sel<LdtMaxSel) && (Ldt[(sel & ~0x7)/sizeof(LDT_ENTRY)].HighWord.Bits.Default_Big))
 #define SEGMENT_IS_PRESENT(sel) ((sel<LdtMaxSel) && (Ldt[(sel & ~0x7)/sizeof(LDT_ENTRY)].HighWord.Bits.Pres))
 

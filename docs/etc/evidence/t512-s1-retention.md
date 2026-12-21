@@ -48,7 +48,7 @@ profile support, source, build or publication is authorized by this record.
    have C, header or assembler extensions: dpmi32/debug.c, base/cvidc/fm_c.h
    and host/link/nt_uis.h under softpc.new for the latter two, wow32/wnman.h,
    and wow32/i386/fastwow.asm. The eight procedures in
-   [fastwow.asm](../../../src/mvdm-host/wow32/i386/fastwow.asm) explicitly
+   [fastwow.asm](https://github.com/cshaxu/ntvdm64/blob/714fba1764778a8557dab19d38e8df514013c551/src/mvdm-host/wow32/i386/fastwow.asm) explicitly
    reference monitor context, VDMTIB and CurrentMonitorTeb. This is a useful
    reference for a future review. It does not demonstrate WHP compatibility.
    Prior cleanup and absence from a current link are compatible findings.

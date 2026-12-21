@@ -102,9 +102,6 @@ ULONG FASTCALL WU32AnsiLowerBuff(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 /*++
     LPSTR AnsiNext(<lpCurrentChar>)
     LPSTR <lpCurrentChar>;
@@ -122,6 +119,7 @@ ULONG FASTCALL WU32AnsiLowerBuff(PVDMFRAME pFrame)
     Japanese character set).
 --*/
 
+#line 125
 ULONG FASTCALL WU32AnsiNext(PVDMFRAME pFrame)
 {
     ULONG ul;

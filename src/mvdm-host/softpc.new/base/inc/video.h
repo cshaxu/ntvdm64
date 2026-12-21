@@ -95,13 +95,11 @@ IMPORT sys_addr video_pc_low_regen,video_pc_high_regen;
 
 #define	CHARS_IN_GEN	128	/* length of gen tables */
 #define CHAR_MAP_SIZE	8	/* no. of bytes for one character in font */
-
-
-
 /*
  * The function jump table for the video routines.  The video_io() function
  * uses this to route calls on the AH register
  */
+#line 172
 IMPORT void vd_set_mode IPT0();
 IMPORT void vd_set_cursor_mode IPT0();
 IMPORT void vd_set_cursor_position IPT0();

@@ -277,10 +277,9 @@ typedef EXITKERNEL16 UNALIGNED *PEXITKERNEL16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 284
 typedef struct _MAPSL16 {                                  /* k4 */
     DWORD vp;
 } MAPSL16;
@@ -484,10 +483,9 @@ typedef ICALLPROC32W16 UNALIGNED *PICALLPROC32W16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 491
 typedef struct _WAITEVENT16 {                              /* k30 */
     WORD    wTaskID;
 } WAITEVENT16;
@@ -511,10 +509,9 @@ typedef LOCKCURRENTTASK16 UNALIGNED *PLOCKCURRENTTASK16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 518
 typedef struct _REGLOADKEY3216 {                           /* k35 */
     VPSTR lpszFileName;
     VPSTR lpszSubkey;
@@ -537,10 +534,9 @@ typedef REGSAVEKEY3216 UNALIGNED *PREGSAVEKEY3216;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 544
 typedef struct _LOADLIBRARY3216 {                          /* k39 */
     DWORD lpszLibrary;
 } LOADLIBRARY3216;
@@ -624,10 +620,9 @@ typedef WAITFORMULTIPLEOBJECTS16 UNALIGNED *PWAITFORMULTIPLEOBJECTS16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 631
 typedef struct _SETTHREADQUEUE16 {                         /* k52 */
     WORD  NewQueueSel;
     DWORD dwThreadID;
@@ -681,24 +676,19 @@ typedef WRITEPROFILESTRING16 UNALIGNED *PWRITEPROFILESTRING16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 688
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 695
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 702
 typedef struct _CLOSEWIN32HANDLE16 {                       /* k63 */
     DWORD h32;
 } CLOSEWIN32HANDLE16;
@@ -1166,10 +1156,9 @@ typedef SETLASTERROR16 UNALIGNED *PSETLASTERROR16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1173
 typedef struct _GETVERSIONEX16 {                           /* k149 */
     VPVOID lpVersionInfo;
 } GETVERSIONEX16;
@@ -1397,10 +1386,9 @@ typedef MAPPROCESSHANDLE16 UNALIGNED *PMAPPROCESSHANDLE16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1404
 typedef struct _WOWDELFILE16 {                             /* k183 */
     VPSTR lpFile;
 } WOWDELFILE16;
@@ -1540,10 +1528,9 @@ typedef GETPRODUCTNAME16 UNALIGNED *PGETPRODUCTNAME16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1547
 typedef struct _WOWSHUTDOWNTIMER16 {                       /* k205 */
     WORD fEnable;
 } WOWSHUTDOWNTIMER16;
@@ -1551,18 +1538,16 @@ typedef WOWSHUTDOWNTIMER16 UNALIGNED *PWOWSHUTDOWNTIMER16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 1558
 #ifdef FE_SB
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 #endif
 
+#line 1566
 typedef struct _TERMSRVGETWINDIR16 {                            /* k208 */
     WORD  usPathLen;
     WORD  pszPathOffset;

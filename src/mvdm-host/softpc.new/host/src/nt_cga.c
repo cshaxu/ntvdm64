@@ -100,9 +100,6 @@ static unsigned int cga_med_graph_lut1_huge[256];
 #if defined(NEC_98)
 #error "Unsupported SoftPC mirror configuration: NEC_98"
 #endif // NEC_98
-
-
-
 #line 168
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::: Initialise CGA text output ::::::::::::::::::::::::*/

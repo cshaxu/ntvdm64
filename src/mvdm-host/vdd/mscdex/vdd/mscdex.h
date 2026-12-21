@@ -265,9 +265,7 @@ typedef struct _IOCTLW_DRVBYTES_BLOCK {
     BYTE ctlcode;                   // 4
     BYTE buffer;
 } IOCTLW_DRVBYTES_BLOCK, *PIOCTLW_DRVBYTES_BLOCK;
-
-
-
+#line 271
 typedef struct _READ_LONG_BLOCK {
     BYTE header[13];
     BYTE addrmode;

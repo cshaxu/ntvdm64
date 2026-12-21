@@ -85,9 +85,6 @@ GLOBAL                  int idle_no_comlpt
 PURPOSE                 cleared by com/lpt layer,
 			set by this interface every time tick.
 			keeps track of com/lpt port activity
-
-
-
 =====================================================================
 PROCEDURE         :     void idle_ctl((int)flag)
 
@@ -159,6 +156,7 @@ ERROR RECOVERY    :     bad values ignored.
 
 /* [3.1.1 #INCLUDES]                                                */
 /* [3.1.2 DECLARATIONS]                                             */
+#line 162
 #include "xt.h"
 #include "timer.h"
 
@@ -361,12 +359,10 @@ void idle_tick(void)
 7.INTERMODULE INTERFACE IMPLEMENTATION :
 
 [7.1 INTERMODULE DATA DEFINITIONS]                              */
-
-
-
 /*
 [7.2 INTERMODULE PROCEDURE DEFINITIONS]                         */
 
+#line 448
 void idetect (event)
 int event;
 {

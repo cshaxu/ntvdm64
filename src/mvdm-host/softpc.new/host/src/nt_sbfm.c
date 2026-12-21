@@ -322,8 +322,3 @@ Return Value:
         FMActive = FALSE;
     }
 }
-
-
-
-
-

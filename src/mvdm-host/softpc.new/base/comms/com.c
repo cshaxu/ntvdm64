@@ -489,9 +489,6 @@ static void clear_interrupt IFN1(struct ADAPTER_STATE *, asp)
 #if defined(NTVDM) && defined(FIFO_ON)
 #error "Unsupported SoftPC mirror configuration: NTVDM && FIFO_ON"
 #endif
-
-
-
 #line 680
 /*
  * =====================================================================
@@ -2313,9 +2310,6 @@ GLOBAL void com_int_data(int adapter,int *controller, int *line)
 #ifdef PS_FLUSHING
 #error "Unsupported SoftPC mirror configuration: PS_FLUSHING"
 #endif	/* PS_FLUSHING */
-
-
-
 #line 3994
 /********************************************************/
 /* Com debugging shell - Ade Brownlow / Ian Wellock

@@ -14,9 +14,6 @@
 
 #include "precomp.h"
 #pragma hdrstop
-
-
-
 /*
  *  shimdb has ..,.. which conflicts with the typedef TAG used in winuserp.h
  *  so we redfine it here and put all the code which uses shimdb interfaces
@@ -24,6 +21,7 @@
  *
  */
 
+#line 27
 #ifdef TAG
 #undef TAG
 #endif
@@ -40,10 +38,7 @@
 
 
 MODNAME(wshimdb.c);
-
-
-
-
+#line 47
 CHAR g_szCompatLayerVar[]    = "__COMPAT_LAYER";
 CHAR g_szProcessHistoryVar[] = "__PROCESS_HISTORY";
 CHAR g_szShimFileLogVar[]    = "SHIM_FILE_LOG";
@@ -252,9 +247,7 @@ GetParentTD(
 
     return ptdCur;
 }
-
-
-
+#line 258
 BOOL
 IsWowExec(
     WORD wTask
@@ -661,10 +654,7 @@ WOWForgeUnicodeEnvironment(
             goto Done;
         }
     }
-
-
-
-
+#line 670
 Done:
 
     if (pszFullProcessHistory != NULL) {

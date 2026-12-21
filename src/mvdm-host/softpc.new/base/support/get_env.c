@@ -26,9 +26,7 @@
 #include  <debug.h>	/* for always_trace macros */
 
 #include <get_env.h>
-
-
-
+#line 32
 #ifdef NTVDM
 
 #ifdef LOCAL
@@ -41,45 +39,10 @@
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-591: non-NTVDM branch is not selected
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 
+#line 83
 GLOBAL IBOOL IBOOLgetenv IFN2(char *, name, IBOOL, default_value)
 {
         char *env;
@@ -87,9 +50,9 @@ GLOBAL IBOOL IBOOLgetenv IFN2(char *, name, IBOOL, default_value)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
 #endif
 
+#line 93
 	value = default_value;
 	env = host_getenv(name);
 	if (env)
@@ -98,26 +61,16 @@ GLOBAL IBOOL IBOOLgetenv IFN2(char *, name, IBOOL, default_value)
             value = _stricmp(env, "TRUE") == 0;
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
 #endif
 
+#line 111
         }
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 121
 	return (value);
 }
 
@@ -129,9 +82,9 @@ GLOBAL ISM32 ISM32getenv IFN2(char *, name, ISM32, default_value)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
 #endif
 
+#line 135
 	value = default_value;
 	env = host_getenv(name);
 	if (env)
@@ -146,10 +99,8 @@ GLOBAL ISM32 ISM32getenv IFN2(char *, name, ISM32, default_value)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
 #endif
+#line 153
 	return (value);
 }
 
@@ -161,9 +112,9 @@ GLOBAL char *STRINGgetenv IFN2(char *, name, char *, default_value)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
 #endif
 
+#line 167
 	value = default_value;
 	env = host_getenv(name);
 	if (env)
@@ -176,12 +127,7 @@ GLOBAL char *STRINGgetenv IFN2(char *, name, char *, default_value)
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
 #endif
+#line 186
 	return (value);
 }

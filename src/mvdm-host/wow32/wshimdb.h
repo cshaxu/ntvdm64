@@ -66,11 +66,6 @@ GetTaskEnvptr(
 extern HAND16  ghShellTDB;                 // WOWEXEC TDB
 extern PTD     gptdTaskHead;               // Linked List of TDs
 extern PWORD16 pCurTDB;                    // Pointer to KDATA variables
-
-
-
+#line 72
 DWORD WOWGetEnvironmentSize(PSZ pszEnv,  LPDWORD pStrCount);
 PSZ   WOWFindEnvironmentVar(PSZ pszName, PSZ pszEnv, PSZ* ppszVal);
-
-
-

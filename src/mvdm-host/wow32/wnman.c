@@ -936,19 +936,8 @@ VOID SETIMEPRO16(PIMEPRO16 pime16, PIMEPRO pimepro32)
 VOID WN32WINNLSSImeNotifyTaskExit()
 {
 #if 0
-    HANDLE hIME32;
-    IMESTRUCT * imestruct32;
-
-    hIME32 = GlobalAlloc(GMEM_SHARE | GMEM_MOVEABLE, sizeof(IMESTRUCT));
-    if ( hIME32 == NULL )
-        return;
-
-    if ( (imestruct32 = GlobalLock(hIME32) ) != NULL ) {
-        imestruct32->fnc = IME_NOTIFYWOWTASKEXIT;
-        GlobalUnlock(hIME32);
-        SendIMEMessageEx( NULL, (LPARAM)hIME32 );
-    }
-    GlobalFree(hIME32);
+#error Excluded literal #if 0 branch
 #endif
+#line 953
 }
 #endif // FE_IME

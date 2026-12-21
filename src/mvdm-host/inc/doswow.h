@@ -107,7 +107,7 @@ typedef struct tagWOWLFNInit {
    PDOSWOWGETTDBDIR pDosWowGetTDBDir;
    PDOSWOWDODIRECTHDPOPUP pDosWowDoDirectHDPopup;
 #if 0
-   PDOSWOWGETCOMPATFLAGS pDosWowGetCompatFlags;
+#error Excluded literal #if 0 branch
 #endif
 }  WOWLFNINIT, *PWOWLFNINIT;
 

@@ -417,9 +417,7 @@ int __cdecl main(int argc, char **argv)
 
     return 0;
 }
-
-
-
+#line 423
 BYTE GetReturnOpcode(PSZ *ppsz)
 {
     int i;
@@ -456,9 +454,7 @@ BYTE GetReturnOpcode(PSZ *ppsz)
 
     return (BYTE)i | 0x80;
 }
-
-
-
+#line 462
 PSZ GetApiName(PSZ *ppsz)
 {
     char szBuf[128];
@@ -487,9 +483,7 @@ PSZ GetApiName(PSZ *ppsz)
 
     return _strdup(szBuf);
 }
-
-
-
+#line 493
 PSZ GetApi32Name(PSZ *ppsz, PSZ pszApi16)
 {
     char szBuf[128];
@@ -524,10 +518,7 @@ PSZ GetApi32Name(PSZ *ppsz, PSZ pszApi16)
 
     return _strdup(szBuf);
 }
-
-
-
-
+#line 531
 BYTE GetArgOpcode(PSZ *ppsz)
 {
     char szBuf[32];
@@ -569,9 +560,7 @@ BYTE GetArgOpcode(PSZ *ppsz)
 
     return (BYTE)i;
 }
-
-
-
+#line 575
 PSZ GetOpcodeName(BYTE bInstr)
 {
     char szBuf[64];
@@ -584,9 +573,7 @@ PSZ GetOpcodeName(BYTE bInstr)
 
     return _strdup(szBuf);
 }
-
-
-
+#line 590
 VOID ErrorAbort(PSZ pszMsg)
 {
     printf("GENWOWIT : fatal error GWI0001: Unable to process wow.it: %s\n", pszMsg);

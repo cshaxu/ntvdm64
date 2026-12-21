@@ -528,49 +528,9 @@ FlushAndReturn:
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // DEBUG
 
+#line 566
     FREEPSZPTR(pszSection);
     FREEPSZPTR(pszKey);
     FREEPSZPTR(pszDefault);
@@ -579,10 +539,7 @@ FlushAndReturn:
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
+#line 578
 ULONG FASTCALL WK32GetProfileInt(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -644,9 +601,7 @@ ULONG FASTCALL WK32GetProfileInt(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
+#line 642
 ULONG FASTCALL WK32GetPrivateProfileInt(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -694,9 +649,7 @@ ULONG FASTCALL WK32GetPrivateProfileInt(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
+#line 690
 ULONG FASTCALL WK32GetModuleFileName(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -747,9 +700,7 @@ ULONG FASTCALL WK32WOWFreeResource(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
+#line 738
 ULONG FASTCALL WK32GetDriveType(PVDMFRAME pFrame)
 {
     ULONG ul;

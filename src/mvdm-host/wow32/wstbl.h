@@ -10,11 +10,9 @@
  *  History:
  *  Created 27-Jan-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
 /* Sound dispatch table
  */
+#line 18
 extern W32 aw32Sound[];
 
 

@@ -135,9 +135,7 @@ JoystickInit(
     }
     return TRUE;
 }
-
-
-
+#line 141
 VOID
 JoystickPortRead(
     WORD port,

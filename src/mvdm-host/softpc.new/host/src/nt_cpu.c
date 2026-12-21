@@ -45,34 +45,26 @@ GLOBAL  IU32 Length_of_M_area;
 #endif
 #ifdef A2CPU
 #error DIVERGENCE MVDM-HOST-DIV-520: A2CPU platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 52
 #ifdef I286
 #error Unsupported excluded original configuration
-
-
-
-
-
 #endif
 
+#line 61
 #define setBASE(base, value) base = (0xff000000 | (value & 0xffffff))
 #define setLIMIT(limit, value) limit = value
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
 #endif
-
-
-
-
 /*
 	Host_start_cpu: This function starts up the cpu emulation if
 	we are running a software emulation, or if a 486 is present,
 	starts up this emulation.
 */
+#line 76
 void	host_start_cpu()
 {
   cpu_simulate ();
@@ -89,20 +81,9 @@ void	host_simulate()
 
 #ifdef _ALPHA_
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 106
     cpu_simulate ();
 
     ASSERT(IcaLock.OwningThread != NtCurrentTeb()->ClientId.UniqueThread);
@@ -132,15 +113,13 @@ void	host_clear_hw_int()
 #else
     extern void c_cpu_clear_hw_int(void);
     c_cpu_clear_hw_int();
-
-
-
-
 #endif /* not CCPU */
+#line 140
 }
 #endif
 
 
+#line 144
 #ifdef CCPU
 
 void host_cpu_init() {}
@@ -149,56 +128,9 @@ void host_cpu_init() {}
 
 #ifdef A3CPU
 #error Excluded unsupported A3CPU configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* A3CPU */
 
+#line 202
 void host_cpu_reset()
 {
 }
@@ -263,9 +195,7 @@ LOCAL void initNtCpuRegInfo IFN6(
     info->universe_8bit_mask = in_8bit_form;
     info->universe_16bit_mask = in_16bit_form;
 }
-
-
-
+#line 269
 GLOBAL void InitNtCpuInfo IFN0()
 {
     BOOL *gdp_bool;
@@ -282,12 +212,9 @@ GLOBAL void InitNtCpuInfo IFN0()
 #endif /* ALPHA */
 #ifndef PROD
 #error Unsupported excluded original configuration
-
-
-
-
 #endif
 
+#line 291
     nt_cpu_info.universe = &GLOBAL_CurrentUniverse;
 
     /* Variables needed to get the value SP or ESP. */
@@ -300,12 +227,9 @@ GLOBAL void InitNtCpuInfo IFN0()
 #endif /* ALPHA */
 #ifndef PROD
 #error Unsupported excluded original configuration
-
-
-
-
 #endif
 
+#line 309
     nt_cpu_info.nano_esp = &GLOBAL_nanoEsp;
     nt_cpu_info.host_sp = &GLOBAL_HSP;
     nt_cpu_info.ss_base = &GLOBAL_notionalSsBase;

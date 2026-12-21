@@ -182,14 +182,7 @@ Error:
     }
 #line 169
 }
-
-
-
-
-
-
-
-
+#line 178
 LONG W32Win16WndProcEx(HWND hwnd, UINT uMsg, UINT uParam, LONG lParam,
     VPWNDPROC vpWndProc16,  // Next WndProc to call or NULL if default
     PWW pww)    // hwnd's PWW if already known or NULL
@@ -331,10 +324,9 @@ LONG W32Win16WndProcEx(HWND hwnd, UINT uMsg, UINT uParam, LONG lParam,
     LOGDEBUG(6,("    Thunking window %x message %s\n", hwnd, GetWMMsgName(uMsg)));
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
 #endif
 
+#line 317
     wm32mpex.Parm16.WndProc.hwnd   = GETHWND16(hwnd);
     wm32mpex.Parm16.WndProc.wMsg   = (WORD)uMsg;
     wm32mpex.Parm16.WndProc.wParam = (WORD)uParam;
@@ -367,10 +359,9 @@ LONG W32Win16WndProcEx(HWND hwnd, UINT uMsg, UINT uParam, LONG lParam,
 
 #ifdef WOWPROFILE  // for MSG profiling only (debugger extension)
 #error Excluded unsupported WOW profiling configuration
-
-
 #endif
 
+#line 353
         if (!ulReturn) {
             LOGDEBUG(LOG_ALWAYS,("    W32Win16WndProcEx ERROR: cannot thunk 32-bit message %s (%x)\n", GetWMMsgName(uMsg), uMsg));
             goto Error;
@@ -406,26 +397,24 @@ LONG W32Win16WndProcEx(HWND hwnd, UINT uMsg, UINT uParam, LONG lParam,
     LOGDEBUG(6,("    UnThunking window %x message %s\n", hwnd, (LPSZ)GetWMMsgName(uMsg)));
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
 #endif
 
+#line 392
     if (fMessageNeedsThunking) {
 
 #ifdef WOWPROFILE  // for MSG profiling only (debugger extension)
 #error Excluded unsupported WOW profiling configuration
-
-
 #endif
 
+#line 400
         wm32mpex.fThunk = UNTHUNKMSG;
         (wm32mpex.lpfnM32)(&wm32mpex);
 
 #ifdef WOWPROFILE  // for MSG profiling only (debugger extension)
 #error Excluded unsupported WOW profiling configuration
-
 #endif
 
+#line 408
     }
 
     if (!fSuccess) {
@@ -445,9 +434,6 @@ SilentError:
     }
 #line 420
 }
-
-
-
 // The following functions are used to "thunk" a 32 bit message to 16 bit
 // message.
 //
@@ -550,32 +536,12 @@ SilentError:
 //  MM_MCINOTIFY          - MultiMedia messages
 
 
+#line 526
 BOOL FASTCALL WM32NoThunking(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
     //
@@ -583,38 +549,20 @@ BOOL FASTCALL WM32NoThunking(LPWM32MSGPARAMEX lpwm32mpex)
     // the failure to thunk will be apparent.
     //
 
+#line 559
     return FALSE;
 }
 
 #ifdef DEBUG         // see the macro WM32UNDOCUMENTED
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
-
-
-
 // This function thunks the messages,
 //
 //  WM_CREATE
 //  WM_NCCREATE
 //
 
+#line 591
 BOOL FASTCALL WM32Create(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -735,10 +683,7 @@ BOOL FASTCALL WM32Create(LPWM32MSGPARAMEX lpwm32mpex)
         } else {
             return TRUE;
         }
-
-
-
-
+#line 705
     }
     else {
 
@@ -774,9 +719,6 @@ BOOL FASTCALL WM32Activate(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
 // This function thunks the messages,
 //
 //  WM_VKEYTOITEM
@@ -784,6 +726,7 @@ BOOL FASTCALL WM32Activate(LPWM32MSGPARAMEX lpwm32mpex)
 //  WM_BEGINDRAG
 //
 
+#line 783
 BOOL FASTCALL WM32VKeyToItem(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -899,9 +842,7 @@ BOOL FASTCALL WM32GetText(LPWM32MSGPARAMEX lpwm32mpex)
     INT cb;
     LPSTR   psz;
     INT cbWrote;
-
-
-
+#line 895
     if (lpwm32mpex->fThunk) {
 
         if (CURRENTPTD()->dwWOWCompatFlags & WOWCF_DSBASEDSTRINGPOINTERS) {
@@ -1037,10 +978,6 @@ BOOL FASTCALL WM32EraseBkGnd(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
 // This function thunks the message
 //
 //  WM_CHANGEUISTATE
@@ -1048,6 +985,7 @@ BOOL FASTCALL WM32EraseBkGnd(LPWM32MSGPARAMEX lpwm32mpex)
 //  WM_QUERYUISTATE
 //
 
+#line 1037
 BOOL FASTCALL WM32xxxUIState(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -1071,16 +1009,12 @@ BOOL FASTCALL WM32xxxUIState(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
-
 // This function thunks the messages,
 //
 //  WM_ACTIVATEAPP
 //
 
+#line 1070
 BOOL FASTCALL WM32ActivateApp(LPWM32MSGPARAMEX lpwm32mpex)
 {
     extern void UpdateInt16State(void);
@@ -1129,14 +1063,12 @@ BOOL FASTCALL WM32GetMinMaxInfo(LPWM32MSGPARAMEX lpwm32mpex)
 
     return(TRUE);
 }
-
-
-
 // This function thunks the messages,
 //
 //  WM_NCPAINT
 //
 
+#line 1126
 BOOL FASTCALL WM32NCPaint(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -1146,14 +1078,12 @@ BOOL FASTCALL WM32NCPaint(LPWM32MSGPARAMEX lpwm32mpex)
     }
     return (TRUE);
 }
-
-
-
 // This function thunks the messages,
 //
 //  WM_NCDESTROY
 //
 
+#line 1143
 BOOL FASTCALL WM32NCDestroy(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -1359,9 +1289,7 @@ BOOL FASTCALL WM32DeleteItem(LPWM32MSGPARAMEX lpwm32mpex)
 {
     register PDELETEITEMSTRUCT16 pdes16;
     LPDELETEITEMSTRUCT lParam = (LPDELETEITEMSTRUCT) lpwm32mpex->lParam;
-
-
-
+#line 1351
     if (lpwm32mpex->fThunk) {
         if (lParam) {
 
@@ -1459,15 +1387,12 @@ BOOL FASTCALL WM32CompareItem(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
 // This function thunks the messages,
 //
 //  WM_SIZING
 //
 
+#line 1457
 BOOL FASTCALL WM32Sizing(LPWM32MSGPARAMEX lpwm32mpex)
 {
     VPRECT16   vpRect16;
@@ -1503,17 +1428,12 @@ BOOL FASTCALL WM32Sizing(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
-
-
 // This function thunks the messages,
 //
 //  WM_NCCALCSIZE
 //
 
+#line 1503
 BOOL FASTCALL WM32NCCalcSize(LPWM32MSGPARAMEX lpwm32mpex)
 {
     PNCCALCSIZE_PARAMS16 pnc16;
@@ -1637,16 +1557,13 @@ BOOL FASTCALL WM32Timer(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
 // This function thunks the messages,
 //
 //  WM_HSCROLL
 //  WM_VSCROLL
 //
 
+#line 1636
 BOOL FASTCALL WM32HScroll(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -1703,16 +1620,12 @@ BOOL FASTCALL WM32MenuSelect(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
-
 // This function thunks the messages,
 //
 //  WM_MENUCHAR
 //
 
+#line 1702
 BOOL FASTCALL WM32MenuChar(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -2003,9 +1916,7 @@ BOOL FASTCALL WM32SizeClipBoard(LPWM32MSGPARAMEX lpwm32mpex)
     HAND16 hMem16 = 0;
     VPVOID  vp;
     LPRECT  lp;
-
-
-
+#line 1990
     if (lpwm32mpex->fThunk) {
         lpwm32mpex->Parm16.WndProc.wParam = GETHWND16(lpwm32mpex->uParam);
 
@@ -2050,15 +1961,13 @@ BOOL FASTCALL WM32SizeClipBoard(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
 // This function thunks the messages,
 //
 //  WM_ASKCBFORMATNAME
 //
 
 
+#line 2037
 BOOL FASTCALL WM32AskCBFormatName(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -2096,14 +2005,12 @@ BOOL FASTCALL WM32ChangeCBChain(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
 // This function thunks the messages,
 //
 //  WM_DDEINITIATE
 //
 
+#line 2082
 BOOL FASTCALL WM32DDEInitiate(LPWM32MSGPARAMEX lpwm32mpex)
 {
 
@@ -2743,15 +2650,10 @@ BOOL FASTCALL WM32Destroy (LPWM32MSGPARAMEX lpwm32mpex)
     }
     return (TRUE);
 }
-
-
-
-
-
-
 // This function thunks the messages,
 //  WM_DROPFILES
 
+#line 2732
 BOOL FASTCALL WM32DropFiles(LPWM32MSGPARAMEX lpwm32mpex)
 {
     if (lpwm32mpex->fThunk) {
@@ -2760,16 +2662,11 @@ BOOL FASTCALL WM32DropFiles(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
-
-
 // This function thunks the messages,
 //  WM_PRINT
 //  WM_PRINTCLIENT
 
+#line 2750
 BOOL FASTCALL WM32PrintClient(LPWM32MSGPARAMEX lpwm32mpex)
 {
     if (lpwm32mpex->fThunk) {
@@ -2778,10 +2675,6 @@ BOOL FASTCALL WM32PrintClient(LPWM32MSGPARAMEX lpwm32mpex)
 
     return (TRUE);
 }
-
-
-
-
 // This function thunks the messages,
 //
 //  WM_DROPOBJECT
@@ -2791,6 +2684,7 @@ BOOL FASTCALL WM32PrintClient(LPWM32MSGPARAMEX lpwm32mpex)
 //  WM_DRAGMOVE
 //
 
+#line 2771
 BOOL FASTCALL WM32DropObject(LPWM32MSGPARAMEX lpwm32mpex)
 {
     register PDROPSTRUCT16 pds16;
@@ -3230,11 +3124,6 @@ unknown_nmhdr_code:
     WOW32ASSERT(FALSE);
     return sizeof(NMHDR);  // the first field of most of the structs is NMHDR
 }
-
-
-
-
-
 //
 // This function thunks the 32-bit message WM_NOTIFY.  This message existed
 // but was undocumented in Win3.1.  Win95 thunks it by translating lParam
@@ -3243,6 +3132,7 @@ unknown_nmhdr_code:
 // a lot of overhead. We'll use the code field in NMHDR to calculate the size
 // of the passed structure.
 //
+#line 3208
 BOOL FASTCALL WM32Notify(LPWM32MSGPARAMEX lpwm32mpex)
 {
     LPNMHDR pnmhdr32;

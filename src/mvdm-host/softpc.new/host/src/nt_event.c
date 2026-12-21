@@ -10,10 +10,8 @@
  *
  * Notes    :
  */
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: Include files */
+#line 17
 #include <nt.h>
 #include <ntrtl.h>
 #include <nturtl.h>
@@ -81,11 +79,8 @@
 #include "yoda.h"
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #endif  // NEC_98
+#line 89
 #include "nt_ega.h"
 #include "compat/include/mvdm_softpc_mouse_guest.h"
 #include "compat/include/mvdm_softpc_event_thread.h"
@@ -175,18 +170,11 @@ void AltUpDownUp(void);
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
 #endif // NEC_98
 
 /*::::::::::::::::::::::::::::::::::: Key message passing control variables */
 
+#line 176
 int EventStatus = ES_NOEVENTS;
 
 /*:::::::::::::::::::::::::::: Mouse positions and current button states */
@@ -243,10 +231,7 @@ typedef struct
 } KeyQueueData;
 
 static KeyQueueData KeyQueue;
-
-
-
-
+#line 236
 static volatile BOOL InitComplete;
 
 /*:::::: Variables used to control blocking and unblocking the event thread */
@@ -338,15 +323,11 @@ void nt_remove_event_thread(void)
 #line 323
         }
 }
-
-
-
-
-
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::: Process events ::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
+#line 334
 DWORD ConsoleEventThread(PVOID pv)
 {
 
@@ -371,10 +352,7 @@ DWORD ConsoleEventThread(PVOID pv)
 
    return dwRet;
 }
-
-
-
-
+#line 362
 DWORD nt_event_loop(void)
 {
     DWORD RecordsRead;
@@ -472,10 +450,8 @@ DWORD nt_event_loop(void)
               case MOUSE_EVENT:
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
 #else  // !NEC_98
+#line 456
                   nt_process_mouse(&InputRecord[loop].Event.MouseEvent);
 #endif // !NEC_98
                   break;
@@ -749,9 +725,6 @@ void nt_process_suspend_event()
         ExitThread(0);
         }
 }
-
-
-
 /*
  *  Resets the vdm's toggle key state according to the
  *  Current incoming key state from console by sending
@@ -759,6 +732,7 @@ void nt_process_suspend_event()
  *  the caller must be holding the keyboard mutex.
  */
 
+#line 730
 void SyncToggleKeys(WORD wVirtualKeyCode, DWORD dwControlKeyState)
 {
     DWORD CurrKeyState;
@@ -854,10 +828,6 @@ void SyncToggleKeys(WORD wVirtualKeyCode, DWORD dwControlKeyState)
              }
 
 }
-
-
-
-
 /*
  *  AltUpDownUp - Ensures all kbdhdw keys are in the up state
  *
@@ -876,6 +846,7 @@ void SyncToggleKeys(WORD wVirtualKeyCode, DWORD dwControlKeyState)
  *  used by win 3.1.
  *
  */
+#line 847
 void AltUpDownUp(void)
 {
    ULONG ControlKeyState = 0;
@@ -910,22 +881,18 @@ void AltUpDownUp(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
 #endif // NEC_98
+#line 885
    RaiseAllDownKeys();
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
 #endif // NEC_98
 
     //
     // resync the control key states in case they changed since we last had the kbd focus.
     //
 
+#line 897
     if (GetKeyState(VK_CAPITAL) & 1) {
         ControlKeyState |= CAPSLOCK_ON;
     }
@@ -960,65 +927,13 @@ void AltUpDownUp(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
 
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::: Process event, Class registered message handler :::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
+#line 990
 #define TOGGLEKEYBITS (SHIFT_PRESSED | NUMLOCK_ON | SCROLLLOCK_ON | CAPSLOCK_ON)
 
 VOID nt_process_keys(PKEY_EVENT_RECORD KeyEvent)
@@ -1045,18 +960,9 @@ VOID nt_process_keys(PKEY_EVENT_RECORD KeyEvent)
 #endif
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
     // Check the last toggle key states, for change
+#line 1028
     if ((ToggleKeyState & TOGGLEKEYBITS)
          != (KeyEvent->dwControlKeyState & TOGGLEKEYBITS))
        {
@@ -1066,27 +972,10 @@ VOID nt_process_keys(PKEY_EVENT_RECORD KeyEvent)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
     /*............................... Maintain shift states in case of pastes */
 
+#line 1058
     if(KeyEvent->bKeyDown) {
 
 
@@ -1104,12 +993,9 @@ VOID nt_process_keys(PKEY_EVENT_RECORD KeyEvent)
         switch(KeyEvent->wVirtualKeyCode) {
 #ifdef YODA
 #error Excluded unsupported YODA configuration
-
-
-
-
 #endif
 
+#line 1081
         case VK_SHIFT:
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
@@ -1132,23 +1018,8 @@ VOID nt_process_keys(PKEY_EVENT_RECORD KeyEvent)
         break;
 #if defined(NEC_98) // Bug Fix
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else // !NEC_98
+#line 1120
         }
 
         nt_key_down_action(KeyEvent);
@@ -1172,85 +1043,19 @@ VOID nt_process_keys(PKEY_EVENT_RECORD KeyEvent)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else  // !NEC_98
+#line 1209
          nt_key_up_action(KeyEvent);   /* Key up */
 #endif // !NEC_98
 
     }   /* ! KeyEvent->bKeyDown */
 
 } /* nt_process_keys */
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::: Process key down event :::::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
+#line 1222
 void nt_key_down_action(PKEY_EVENT_RECORD KeyEvent)
 {
     BYTE ATcode;
@@ -1260,30 +1065,8 @@ void nt_key_down_action(PKEY_EVENT_RECORD KeyEvent)
     if(ATcode)
 #if defined(NEC_98) // Bug Fix
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #else  // !NEC_98
+#line 1255
        (*host_key_down_fn_ptr)(ATcode);
 #endif // !NEC_98
 
@@ -1301,34 +1084,16 @@ void nt_key_up_action(PKEY_EVENT_RECORD KeyEvent)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
+#line 1287
     if(ATcode)
        (*host_key_up_fn_ptr)(ATcode);
 
 }
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::: Process mouse button and movement events :::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
-
-
-
+#line 1300
 void nt_process_mouse(PMOUSE_EVENT_RECORD MouseEvent)
 {
     int LastMouseInx;
@@ -1496,57 +1261,13 @@ void GetNextMouseEvent(void)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
 
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::Flush all outstanding mouse events :::::::::::::::::::::*/
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
+#line 1516
 void FlushMouseEvents(void)
 {
      host_ica_lock();
@@ -1621,36 +1342,6 @@ GLOBAL void GetScaleEvent(void)
 
 #ifdef YODA
 #error Excluded unsupported YODA configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 
@@ -1666,6 +1357,7 @@ GLOBAL void GetScaleEvent(void)
  *  exit:  DWORD dwRc - return code from WaitForSingleObject()
  *
  */
+#line 1633
 DWORD WaitKbdHdw(DWORD dwTime)
 {
   DWORD dwRc, dwErr;
@@ -1739,10 +1431,8 @@ BOOL CntrlHandler(ULONG CtrlType)
        case CTRL_SHUTDOWN_EVENT:
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
-
-
 #endif
+#line 1710
             if (CntrlHandlerState & CNTRL_PUSHEXIT) {
                 host_applClose();
 #line 1711
@@ -1762,8 +1452,8 @@ BOOL CntrlHandler(ULONG CtrlType)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 1729
        }
     return TRUE;
 }
@@ -1832,12 +1522,8 @@ BOOL CntrlHandler(ULONG CtrlType)
 #endif // !NEC_98
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
 #else  // !NEC_98
+#line 1801
                 for (dw = 0; dw < EGA_TICK_DELAY && get_mode_change_required(); ++dw)
                     host_graphics_tick();
                 if (!ntvdm_console_video_async(FALSE))
@@ -1860,9 +1546,6 @@ BOOL CntrlHandler(ULONG CtrlType)
 #endif
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
 #endif // NEC_98
 
             /* If keeping window open when exiting and fullscreen, return to desktop */
@@ -2008,9 +1691,9 @@ void nt_resume_event_thread(void)
         enable_stream_io();
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
 #endif
 
+#line 1967
     }
 #endif // !NEC_98
     nt_init_event_thread();  // does nothing if init already
@@ -2059,9 +1742,7 @@ void nt_resume_event_thread(void)
 
     SetEvent(hConsoleWait);               /* Restart event thread */
 }
-
-
-
+#line 2018
 void
 SyncBiosKbdLedToKbdDevice(
                          void
@@ -2173,10 +1854,8 @@ VOID ReturnBiosBufferKeys(VOID)
                                         &dwRecs);
                   i = NUMBBIRECS - 1;
                   }
-
-
-
               // restore NUMLOCK state if needed
+#line 2126
              usKeyState = (USHORT)GetKeyState(VK_NUMLOCK);
              if (!(usKeyState & 1)) {
                  InputRecord[i].EventType = KEY_EVENT;
@@ -2239,10 +1918,7 @@ VOID ReturnBiosBufferKeys(VOID)
                  InputRecord[i--].Event.KeyEvent.bKeyDown = TRUE;
                  }
              }
-
-
-
-
+#line 2192
         first_returned_key.wVirtualScanCode = 0;
 #line 2192
              /*  If buffer is full or
@@ -2264,14 +1940,11 @@ VOID ReturnBiosBufferKeys(VOID)
 
     return;
 }
-
-
-
-
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*::::::::::::: Return key to the console input buffer ::::::::::::::::::::::*/
 /*:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
+#line 2219
 void ReturnUnusedKeyEvents(int UnusedKeyEvents)
 {
     INPUT_RECORD InputRecords[MAX_KEY_EVENTS];

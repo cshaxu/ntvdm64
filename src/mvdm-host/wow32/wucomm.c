@@ -64,12 +64,10 @@ BOOL     IsQLinkGold(WORD wTDB);
 VOID  WOWModemIntThread(PWOWPORT pWOWPortStruct);
 BOOL  WOWStartModemIntThread(PWOWPORT pWOWPort);
 DWORD WOWGetCommError(PWOWPORT pWOWPort);
-
-
-
 // Win3.1 returns:
 //    0 on success OR LPT.
 //    -1 on ANY error.
+#line 73
 ULONG FASTCALL WU32BuildCommDCB(PVDMFRAME pFrame)
 {
     ULONG    ul = (ULONG)-1;
@@ -128,13 +126,10 @@ ULONG FASTCALL WU32BuildCommDCB(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    Error word on success OR LPTx.
 //    0x8000 on bad idComDev.
+#line 138
 ULONG FASTCALL WU32ClearCommBreak(PVDMFRAME pFrame)
 {
     ULONG    ul = 0x00008000;
@@ -164,16 +159,13 @@ ULONG FASTCALL WU32ClearCommBreak(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    0 if success OR if LPTx.
 //    -1 for bad idComDev OR port not open.
 //    -2 for Timeout error.
 // We pass back (as a 2nd parameter) the DWORD obtained from the call to
 // GlobalDosAlloc() in IOpenComm() in user.exe.  (WOWModemIntThread() support)
+#line 177
 ULONG FASTCALL WU32CloseComm(PVDMFRAME pFrame)
 {
     ULONG    ul = (ULONG)-1;
@@ -216,14 +208,11 @@ ULONG FASTCALL WU32CloseComm(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    TRUE on success.
 //    FALSE if error OR if EnableCommNotification() not supported.
 //          User16 validation layer returns 0 for bad hwnd.
+#line 227
 ULONG FASTCALL WU32EnableCommNotification(PVDMFRAME pFrame)
 {
     ULONG     ul = (ULONG)FALSE;
@@ -307,15 +296,12 @@ ULONG FASTCALL WU32EnableCommNotification(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    The value from the specified function.
 //    The error word for: the line & signal state functions,
 //    function not implemented, OR LPTx where function != (RESETDEV||GETMAXLPT).
 //    0x8000 for bad idComDev.
+#line 319
 ULONG FASTCALL WU32EscapeCommFunction(PVDMFRAME pFrame)
 {
     ULONG    ul = 0x00008000;
@@ -411,14 +397,11 @@ ULONG FASTCALL WU32EscapeCommFunction(PVDMFRAME pFrame)
 
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    0 on success.
 //    0x8000 if bad idComDev.
 //    Error word on error or LPTx.
+#line 422
 ULONG FASTCALL WU32FlushComm(PVDMFRAME pFrame)
 {
     ULONG    ul = 0x00008000;
@@ -481,13 +464,10 @@ ULONG FASTCALL WU32FlushComm(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    0x8000 for bad idComDev.
 //    The error word for all other cases.
+#line 491
 ULONG FASTCALL WU32GetCommError(PVDMFRAME pFrame)
 {
     ULONG       ul = 0x00008000;
@@ -554,13 +534,10 @@ ULONG FASTCALL WU32GetCommError(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    EvtWord on success.
 //    0 for bad idComDev OR LPTx.
+#line 564
 ULONG FASTCALL WU32GetCommEventMask(PVDMFRAME pFrame)
 {
     ULONG     ul=0;
@@ -591,14 +568,11 @@ ULONG FASTCALL WU32GetCommEventMask(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    0 for success.
 //    -1 for bad idComDev.
 //    IE_NOPEN for not opened.
+#line 602
 ULONG FASTCALL WU32GetCommState(PVDMFRAME pFrame)
 {
     ULONG    ul = (ULONG)-1;
@@ -650,10 +624,6 @@ ULONG FASTCALL WU32GetCommState(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    An idComDev on success.
 //    IE_BADID for bad port name.
@@ -664,6 +634,7 @@ ULONG FASTCALL WU32GetCommState(PVDMFRAME pFrame)
 //    IE_DEFAULT if initialization fails for various reasons.
 // We pass an additional (4th) parameter from IOpenComm() for SetCommEventMask()
 // support.  It's a DWORD that is obtained by a call to GlobalDosAlloc().
+#line 667
 ULONG FASTCALL WU32OpenComm(PVDMFRAME pFrame)
 {
     INT          ret;
@@ -732,10 +703,8 @@ ULONG FASTCALL WU32OpenComm(PVDMFRAME pFrame)
         }
         goto ErrorExit0;
     }
-
-
-
     // ignore LPT's for this check like Win3.1 does
+#line 739
     if( !fIsLPTPort ) {
 
         // common method apps use to see if a COM port is already open
@@ -1153,13 +1122,10 @@ ULONG FASTCALL WU32ReadComm(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    Error word on success OR LPTx.
 //    0x8000 on bad idComDev.
+#line 1163
 ULONG FASTCALL WU32SetCommBreak(PVDMFRAME pFrame)
 {
     ULONG    ul = 0x00008000;
@@ -1188,15 +1154,12 @@ ULONG FASTCALL WU32SetCommBreak(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    A 16:16 ptr into the DEB struct on success.
 //    0 on any error OR LPT.
 // The 16:16 ptr that we return to the app was actually obtained in
 // IOpenComm() in user.exe.
+#line 1200
 ULONG FASTCALL WU32SetCommEventMask(PVDMFRAME pFrame)
 {
     ULONG      ul = 0;
@@ -1243,10 +1206,6 @@ ULONG FASTCALL WU32SetCommEventMask(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    0 on success OR LPTx.
 //    IE_BADID for bad idComDev.
@@ -1254,6 +1213,7 @@ ULONG FASTCALL WU32SetCommEventMask(PVDMFRAME pFrame)
 //    IE_BAUDRATE for bad baud rate.
 //    IE_BYTESIZE for bad byte size.
 //    IE_DEFAULT for bad parity or stop bits.
+#line 1257
 ULONG FASTCALL WU32SetCommState(PVDMFRAME pFrame)
 {
     ULONG    ul = (ULONG)IE_BADID;
@@ -1307,14 +1267,11 @@ ULONG FASTCALL WU32SetCommState(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
-
 // Win3.1 returns:
 //    0 for success.
 //    0x8000 for bad idComDev.
 //    0x4000 if char can't be sent.
+#line 1318
 ULONG FASTCALL WU32TransmitCommChar(PVDMFRAME pFrame)
 {
     ULONG        ul = 0x8000;
@@ -1508,10 +1465,7 @@ DWORD Baud16toBaud32(UINT BaudRate)
             }
     }
 }
-
-
-
-
+#line 1515
 WORD Baud32toBaud16(DWORD BaudRate)
 {
     if(BaudRate >= CBR_115200) {
@@ -1526,11 +1480,7 @@ WORD Baud32toBaud16(DWORD BaudRate)
         return(LOWORD(BaudRate));
     }
 }
-
-
-
-
-
+#line 1534
 void DCB16toDCB32(PWOWPORT pWOWPort, LPDCB lpdcb32, PDCB16 pdcb16)
 {
 
@@ -1641,9 +1591,7 @@ void DCB16toDCB32(PWOWPORT pWOWPort, LPDCB lpdcb32, PDCB16 pdcb16)
     //lpdcb32->wReserved         = 0;
 
 }
-
-
-
+#line 1647
 void DCB32toDCB16(PDCB16 pdcb16, LPDCB lpdcb32, UINT idComDev, BOOL fChEvt)
 {
 
@@ -1711,10 +1659,7 @@ void DCB32toDCB16(PDCB16 pdcb16, LPDCB lpdcb32, UINT idComDev, BOOL fChEvt)
     //pdcb16->TxDelay = 0;
 
 }
-
-
-
-
+#line 1718
 BOOL DeletePortTabEntry(PWOWPORT pWOWPort)
 {
     INT      iTab;
@@ -1754,12 +1699,9 @@ BOOL DeletePortTabEntry(PWOWPORT pWOWPort)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
-
-
 #endif
 
+#line 1763
         CloseHandle(pWOWPort->hWriteThread);
         CloseHandle(pWOWPort->hWriteEvent);
         free_w(pWOWPort->pchWriteBuf);
@@ -1824,9 +1766,7 @@ BOOL DeletePortTabEntry(PWOWPORT pWOWPort)
 
     return(fTimeOut);
 }
-
-
-
+#line 1830
 UINT GetModePortTabIndex(PSZ pszModeStr)
 {
 
@@ -1841,9 +1781,7 @@ UINT GetModePortTabIndex(PSZ pszModeStr)
     return((UINT)IE_BADID);
 
 }
-
-
-
+#line 1847
 BOOL GetPortName(LPSTR pszMode, LPSTR pszPort)
 {
 
@@ -1937,9 +1875,7 @@ UINT GetStrPortTabIndex(PSZ szPort)
 
     return((UINT)IE_BADID);
 }
-
-
-
+#line 1943
 BOOL InitDCB32(LPDCB pdcb32, LPSTR pszModeStr)
 {
     BOOL   bRet = FALSE;
@@ -1976,9 +1912,7 @@ BOOL InitDCB32(LPDCB pdcb32, LPSTR pszModeStr)
 
     return(bRet);
 }
-
-
-
+#line 1982
 VOID InitDEB16(PCOMDEB16 pComDEB16, UINT iTab, WORD QInSize, WORD QOutSize)
 {
     VPVOID  vpBiosData;
@@ -2053,12 +1987,10 @@ FunctionExit:
     return(ret);
 
 }
-
-
-
 // Modem Interrupt thread for SetCommEventMask/EnableCommNotification support
 // Tries to emulate the interrupt handling in ibmint.asm of Win3.1 comm.drv.
 // Our "interrupts" here are the events from the NT serial comm stuff
+#line 2062
 VOID WOWModemIntThread(PWOWPORT pWOWPort)
 {
     BOOL       fRing     = FALSE;
@@ -2265,9 +2197,7 @@ VOID WOWModemIntThread(PWOWPORT pWOWPort)
 
     ExitThread(0);
 }
-
-
-
+#line 2271
 DWORD WOWGetCommError(PWOWPORT pwp)
 {
     COMSTAT  cs;
@@ -2305,10 +2235,8 @@ DWORD WOWGetCommError(PWOWPORT pwp)
 
     return(dwErr);
 }
-
-
-
 /* for hung/crashed app support */
+#line 2312
 VOID FreeCommSupportResources(DWORD dwThreadID)
 {
     UINT     iTab;
@@ -2323,11 +2251,9 @@ VOID FreeCommSupportResources(DWORD dwThreadID)
         }
     }
 }
-
-
-
 /* functions exported to the VDM */
 /* NOTE: idComDev: COM1 == 0, LPT1 == 0x80 */
+#line 2331
 BYTE GetCommShadowMSR(WORD idComDev)
 {
     BYTE      MSR=0;
@@ -2348,10 +2274,8 @@ BYTE GetCommShadowMSR(WORD idComDev)
 
     return(MSR);
 }
-
-
-
 /* NOTE: idComDev: COM1 == 0, LPT1 == 0x80 */
+#line 2355
 HANDLE GetCommHandle(WORD idComDev)
 {
     PWOWPORT  pWOWPort;
@@ -2364,9 +2288,7 @@ HANDLE GetCommHandle(WORD idComDev)
         return(NULL); // will return NULL if bad range of idComDev or if the
     }                 // port wasn't initialized through an OpenComm() API call
 }
-
-
-
+#line 2370
 BOOL IsQLinkGold(WORD wTDB)
 {
    PTDB  pTDB;
@@ -2536,9 +2458,6 @@ USHORT EnqueueCommWrite(PWOWPORT pwp, PUCHAR pch, USHORT cb)
 
     return cbWritten;
 }
-
-
-
 //
 // WOWCommWriteThread created for COM ports only.  This thread dequeues
 // characters from the write buffer and writes them to the COM port.
@@ -2560,6 +2479,7 @@ USHORT EnqueueCommWrite(PWOWPORT pwp, PUCHAR pch, USHORT cb)
 //
 //   3. wu32FlushComm() signals the event and marks the queue empty
 
+#line 2563
 ULONG WOWCommWriterThread(LPVOID pWOWPortStruct)
 {
     PWOWPORT   pwp = (PWOWPORT)pWOWPortStruct;
@@ -2687,10 +2607,9 @@ CleanupAfterWriteComplete:
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
 #endif
 
+#line 2694
             if (pwp->pchWriteHead == pwp->pchWriteBuf + pwp->cbWriteBuf) {
                 pwp->pchWriteHead = pwp->pchWriteBuf;
             }
@@ -2709,11 +2628,9 @@ PortClosed:
 
     return 0;
 }
-
-
-
 // Checks status on RLSD, CTS, and DSR for timeout support
 // see MSRWait() in win3.1 comm.drv code
+#line 2717
 BOOL MSRWait(PWOWPORT pwp)
 {
     DWORD dwStartTime, dwElapsedTime, dwLineStatus;

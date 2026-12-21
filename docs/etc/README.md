@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T512 S2 host mirror cleanup](evidence/t512-s2.md) and [path and blob audit](evidence/t512-s2-paths.csv).
+
 [T512 S1 cleanup scope](evidence/t512-s1-cleanup.md) and [line candidates](evidence/t512-s1-candidates.csv).
 
 [T512 S1 retention review and possible V86 reuse](evidence/t512-s1-retention.md).

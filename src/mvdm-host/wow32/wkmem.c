@@ -17,10 +17,8 @@
 #include "memapi.h"
 
 MODNAME(wkman.c);
-
-
-
                                            // some apps free global memory
+#line 24
 LPVOID  glpvDelayFree[4];           // which is in turn freed by kernel as the asks it
 DWORD   gdwDelayFree;               // but then app comes back and tries to access it
                                            // this is our hack variables  to accomodate them
@@ -64,34 +62,9 @@ ULONG FASTCALL WK32VirtualAlloc(PVDMFRAME pFrame)
 
 #ifdef i386
 #error DIVERGENCE MVDM-HOST-DIV-589: historical i386 WOW branch is not selected
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 95
     FREEARGPTR(parg16);
     return (lpBaseAddress);
 }
@@ -149,39 +122,10 @@ ULONG FASTCALL WK32VirtualFree(PVDMFRAME pFrame)
 
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-496: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 
+#line 185
 ULONG FASTCALL WK32GlobalMemoryStatus(PVDMFRAME pFrame)
 {
     PGLOBALMEMORYSTATUS16 parg16;

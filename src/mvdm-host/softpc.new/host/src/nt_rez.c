@@ -18,9 +18,6 @@ DESIGNER        :
 DATE            :
 
 PURPOSE         :
-
-
-
 The Following Routines are defined:
                 1. host_read_resource
                 2. host_write_resource
@@ -33,6 +30,7 @@ AMENDMENTS      :
 */
 
 
+#line 36
 #include <stdio.h>
 #include <io.h>
 #include <sys\types.h>
@@ -98,11 +96,9 @@ long host_read_resource(int type, char *name, byte *addr, int maxsize, int displ
 
         return (size);
 }
-
-
-
 /********************************************************/
 
+#line 102
 void host_write_resource(type,name,addr,size)
 int type;               /* Unused */
 char *name;             /* Name of resource */

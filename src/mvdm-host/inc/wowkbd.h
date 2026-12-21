@@ -56,10 +56,9 @@ typedef ANSITOOEMBUFF16 UNALIGNED *PANSITOOEMBUFF16;
 
 #ifdef NULLSTRUCT
 #error DIVERGENCE MVDM-HOST-DIV-525: NULLSTRUCT platform branch is not selected; see mirror register.
-
-
 #endif
 
+#line 63
 typedef struct _GETKEYBOARDTYPE16 {     /* kb130 */
     SHORT f1;
 } GETKEYBOARDTYPE16;

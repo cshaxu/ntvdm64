@@ -246,11 +246,8 @@ typedef struct
 #define SUBSYS_WOW              2
 #define SUBSYS_OS2              3
 #define COMPAT_TIMERTIC         0x10
-
-
-
-
 /* behavior and sysflags */
+#line 254
 #define SWAPS			0x20
 #define SWAPMASK		0x20
 #define NOTSWAPMASK		0xdf
@@ -291,10 +288,6 @@ typedef struct
 
 #define COM1MASK		0x80
 #define NOTCOM1MASK             0x7f
-
-
-
-
 /*
  *  The pif file formats have been substantially updated since NT4.
  *  The current pif properties is defined in nt\shell\published\inc,
@@ -305,6 +298,7 @@ typedef struct
  *  01-Jun-2001 Jonle
  *
  */
+#line 308
 #define WENHHDRSIG40     "WINDOWS VMM 4.0"
 #define PIFDEFFILESIZE  80
 
@@ -438,10 +432,7 @@ typedef struct WENHPIF40 {                  /* enh */                       /* ;
 } WENHPIF40;                                                                /* ;Internal */
 typedef UNALIGNED WENHPIF40 *PWENHPIF40;                                    /* ;Internal */
 typedef UNALIGNED WENHPIF40 FAR *LPWENHPIF40;                               /* ;Internal */
-
-
-
-
+#line 445
 #if defined(NEC_98)
 #ifndef _PIFNT_NEC98_
 #define _PIFNT_NEC98_

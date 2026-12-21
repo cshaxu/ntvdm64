@@ -15,9 +15,7 @@
 #pragma hdrstop
 
 MODNAME(wheap.c);
-
-
-
+#line 21
 HANDLE hWOWHeapSmall;
 
 
@@ -34,9 +32,8 @@ PVOID FASTCALL malloc_w_small (ULONG size)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
-
 #endif
+#line 40
     return pv;
 
 }

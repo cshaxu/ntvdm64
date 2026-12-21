@@ -72,9 +72,7 @@ DLLENTRYPOINTS  wsockapis[WOW_WSOCKAPI_COUNT] = {
                         (char *) 151,   NULL,
                         (char *) 1000,  NULL,
                         (char *) 1107,  NULL};
-
-
-
+#line 78
 DWORD WWS32TlsSlot = 0xFFFFFFFF;
 RTL_CRITICAL_SECTION WWS32CriticalSection;
 BOOL WWS32Initialized = FALSE;

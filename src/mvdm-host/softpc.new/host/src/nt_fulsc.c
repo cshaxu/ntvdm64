@@ -27,10 +27,8 @@
  */
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
 #endif
+#line 34
 #include <vdm.h>
 #include <stdlib.h>
 #include <string.h>
@@ -70,12 +68,9 @@
 #include "nt_reset.h"
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #endif // NEC_98
 
+#line 77
 #if defined(X86GFX) && (defined(JAPAN) || defined(KOREA))
 #include "sim32.h"
 LOCAL   void CallVDM(word CS, word IP);
@@ -89,9 +84,8 @@ GLOBAL BOOL     ConsoleInitialised = FALSE;
 GLOBAL BOOL     ConsoleNoUpdates = FALSE;
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
 #endif /* X86GFX */
+#line 93
 GLOBAL BOOL blocked_in_gfx_mode = FALSE;  /* need to force text mode? */
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-501: non-PROD debug branch is not selected; see mirror register.
@@ -157,41 +151,9 @@ LOCAL half_word saved_video_mode = 0xFF; // save previous video mode
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
 /* Variable to check for changes in screen state. */
+#line 193
 GLOBAL DWORD savedScreenState;
 BOOL nt_init_called = 0;
 
@@ -206,11 +168,8 @@ IMPORT VOID disable_gfx_update_routines(VOID);
 #endif /* X86GFX */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #endif // NEC_98
+#line 212
 #if defined(JAPAN) || defined(KOREA)
 #ifdef i386
 #define CONSOLE_BUFSIZE (80*50*2*2)
@@ -231,8 +190,8 @@ IMPORT word textAttr;   // Console attributes will be taken over to VDM.
  */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #endif // NEC_98
+#line 234
 VOID enableUpdates(VOID);
 VOID disableUpdates(VOID);
 VOID copyConsoleToRegen(SHORT, SHORT, SHORT, SHORT);
@@ -242,17 +201,12 @@ VOID waitForInputFocus(VOID);
 GLOBAL int getModeType(VOID);
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
 #endif /* X86GFX */
+#line 245
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
 #endif // NEC_98
+#line 254
 GLOBAL VOID calcScreenParams IFN2( USHORT *, pCharHeight, USHORT *, pVgaHeight );
 
 /*
@@ -373,330 +327,6 @@ GLOBAL VOID nt_init_event_thread(VOID)
 
 #ifdef X86GFX
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* X86GFX */
 
 /*
@@ -708,6 +338,7 @@ GLOBAL VOID nt_init_event_thread(VOID)
 ** Tim Jan 93, extracted common code from init and resume funx.
 ***************************************************************************
 */
+#line 707
 GLOBAL VOID calcScreenParams IFN2( USHORT *, pCharHeight, USHORT *, pVgaHeight )
 {
     USHORT   consoleWidth,
@@ -731,25 +362,17 @@ GLOBAL VOID calcScreenParams IFN2( USHORT *, pCharHeight, USHORT *, pVgaHeight )
     }
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
 #endif
 
+#line 740
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
 #else  // !NEC_98
     /*
      * Set the display to the nearest VGA text mode size, which is one of
      * 80x22, 80x25, 80x28, 80x43 or 80x50.
      */
+#line 749
 #if defined(JAPAN) || defined(KOREA)
     // Japanese mode is only 25 lines, now.
     if ( is_us_mode() && ( GetConsoleOutputCP() == 437 ) ) {
@@ -847,41 +470,8 @@ GLOBAL VOID calcScreenParams IFN2( USHORT *, pCharHeight, USHORT *, pVgaHeight )
     }
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* X86GFX */
+#line 873
 #ifndef NEC_98
     sas_storew_no_check(VID_COLS, 80);   // fixup from 40 char shutdown
 #endif // !NEC_98
@@ -917,16 +507,8 @@ GLOBAL VOID ConsoleInit(VOID)
 
 #ifdef X86GFX
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
 #endif
+#line 918
     initTextSection();
 
     /*
@@ -941,83 +523,27 @@ GLOBAL VOID ConsoleInit(VOID)
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
 #endif /* X86GFX */
 
     /*
      * We don't want to call paint routines until config.sys processed or if
      * the monitor is writing directly to the frame buffer (fullscreen), so...
      */
+#line 941
     disableUpdates();
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
 #endif // NEC_98
     /*
     ** Get console window size and set up our stuff accordingly.
     */
+#line 955
     calcScreenParams( &charHeight, &vgaHeight );
 
     StartupCharHeight = charHeight;
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif //X86GFX
 
     /*
@@ -1025,6 +551,7 @@ GLOBAL VOID ConsoleInit(VOID)
      * zero of the console unless the cursor would not be displayed, in which
      * case the window is moved down until the cursor is on the bottom line.
      */
+#line 1016
     cursorLine = ConsBufferInfo.dwCursorPosition.Y;
     if (cursorLine < vgaHeight)
         topLine = 0;
@@ -1037,14 +564,8 @@ GLOBAL VOID ConsoleInit(VOID)
     ConsoleInitialised = TRUE;
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
 #endif // NEC_98
+#line 1036
 }
 
 
@@ -1069,33 +590,8 @@ GLOBAL VOID GfxReset(VOID)
 {
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
+#line 1087
 }
 
 /***************************************************************************
@@ -1118,73 +614,8 @@ GLOBAL VOID ResetConsoleState(VOID)
 {
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* X86GFX */
+#line 1176
     PCHAR_INFO to;
     ULONG videoHeight,
           nChars;
@@ -1206,22 +637,19 @@ GLOBAL VOID ResetConsoleState(VOID)
 #endif  // (JAPAN || KOREA) & !NEC_98
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
 #endif // NEC_98
+#line 1201
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
 #endif /* X86GFX */
 
+#line 1206
         closeGraphicsBuffer();
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
 #endif // NEC_98
+#line 1213
 #ifndef NEC_98
 #if !defined(JAPAN) && !defined(KOREA)
         if (StreamIoSwitchOn && !host_stream_io_enabled) {
@@ -1247,82 +675,12 @@ GLOBAL VOID ResetConsoleState(VOID)
         */
 #if 0
 #error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif  //Zero
 
+#line 1260
 #ifndef NEC_98
 #if defined(JAPAN) || defined(KOREA)
 #error DIVERGENCE MVDM-HOST-DIV-497: original literal #if 0 excludes this legacy branch; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // JAPAN || KOREA
 #endif // NEC_98
         /*
@@ -1331,422 +689,17 @@ GLOBAL VOID ResetConsoleState(VOID)
         ** Specifcally to fix weird cursor position problem with 16-bit nmake,
         ** but seems like a good safety idea anyway.
         */
+#line 1322
         getVDMCursorPosition();
 
         doNullRegister();   /* revert console back to ordinary window */
 
 #ifdef X86GFX
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* X86GFX */
 
     /*Put console's cursor back to the shape it was on startup.*/
+#line 1738
     SetConsoleCursorInfo(sc.OutputHandle, &StartupCursor);
 #if defined(JAPAN) || defined(KOREA)
     //  mskkbug#2002: lotus1-2-3 display garbage        9/24/93 yasuho
@@ -1762,428 +715,6 @@ GLOBAL VOID ResetConsoleState(VOID)
 
 #ifdef X86GFX
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* X86GFX */
 
 #line 2112
@@ -2229,123 +760,21 @@ GLOBAL VOID DoFullScreenResume(VOID)
 #endif
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
 #endif // NEC_98
 
+#line 2208
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* X86GFX */
 
     // re-register with console for fullscreen switching.
+#line 2312
     if( !RegisterConsoleVDM( VDMForWOW ?
                                 CONSOLE_REGISTER_WOW : CONSOLE_REGISTER_VDM,
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
 #else
+#line 2319
                              NULL,
                              NULL,
                              NULL,
@@ -2368,60 +797,19 @@ GLOBAL VOID DoFullScreenResume(VOID)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
+#line 2355
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
+#line 2382
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
 #else
         /*
         ** Create graphics buffer if we need one. Tim Oct 92.
         */
+#line 2395
         if (sc.ModeType == GRAPHICS) {
             graphicsResize();
             nt_mark_screen_refresh();
@@ -2447,8 +835,8 @@ GLOBAL VOID DoFullScreenResume(VOID)
            /* Set up BIOS variables etc. */
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #else  // !NEC_98
+#line 2422
            setVDMCursorPosition( (UTINY)height,
                                  &ConsBufferInfo.dwCursorPosition);
 #endif // !NEC_98
@@ -2559,8 +947,8 @@ DbgPrint(" NTVDM:DoFullScreenResume() set cur pos %d,%d\n", ConsBufferInfo.dwCur
         }
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #else  // !NEC_98
+#line 2534
         setVDMCursorPosition(( UTINY)height, &ConsBufferInfo.dwCursorPosition);
 #endif // !NEC_98
 
@@ -2579,13 +967,8 @@ DbgPrint(" NTVDM:DoFullScreenResume() set cur pos %d,%d\n", ConsBufferInfo.dwCur
 #endif // !NEC_98
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
 #endif // !NEC_98
+#line 2559
 } /* end of DoFullScreenResume() */
 
 /***************************************************************************
@@ -2608,112 +991,7 @@ GLOBAL VOID GfxCloseDown(VOID)
     /* Text and Video sections previously closed here... */
 }
 #if 0  // Forzen window is no longer supported a-stzong 5/15/01
-#ifdef X86GFX
-#error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#endif
+#error Excluded literal #if 0 branch
 #endif
 
 /*
@@ -2736,6 +1014,7 @@ GLOBAL VOID GfxCloseDown(VOID)
  *      VOID                                                               *
  *                                                                         *
  ***************************************************************************/
+#line 2709
 VOID enableUpdates(VOID)
 {
     enable_gfx_update_routines();
@@ -2795,10 +1074,8 @@ VOID copyConsoleToRegen(SHORT startCol, SHORT startLine, SHORT width,
 #endif // !NEC_98
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
 #endif
+#line 2772
 #ifndef NEC_98
 #if defined(JAPAN) || defined(KOREA)
 #ifdef i386
@@ -2808,13 +1085,11 @@ VOID copyConsoleToRegen(SHORT startCol, SHORT startLine, SHORT width,
 #endif //NEC_98
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
 #endif // NEC_98
 
 
     /* Allocate the buffer to get the console data into */
+#line 2788
     nChars = width * height;
     assert0(nChars <= MAX_CONSOLE_SIZE, "Console buffer overflow");
 
@@ -2927,200 +1202,13 @@ VOID copyConsoleToRegen(SHORT startCol, SHORT startLine, SHORT width,
     host_mark_screen_refresh();
 #else
 #error DIVERGENCE MVDM-HOST-DIV-511: X86GFX alternative is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif //NEC_98
 
+#line 3016
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
+#line 3094
 }
 
 /***************************************************************************
@@ -3142,8 +1230,8 @@ VOID getVDMCursorPosition(VOID)
 {
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #else  // !NEC_98
+#line 3117
     half_word currentPage;
     word cursorWord;
 #endif // !NEC_98
@@ -3152,20 +1240,9 @@ VOID getVDMCursorPosition(VOID)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
 #else  // !NEC_98
     /* Get the current video page. */
+#line 3139
     currentPage = sas_hw_at_no_check(vd_current_page);
 
     /* Store cursor position in BIOS variables. */
@@ -3234,7 +1311,6 @@ VOID setVDMCursorPosition(UTINY height, PCOORD cursorPos)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #else  // !NEC_98
 #line 3207
     {
@@ -3257,9 +1333,9 @@ VOID setVDMCursorPosition(UTINY height, PCOORD cursorPos)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #else  // !NEC_98
     /* Set BIOS variables. */
+#line 3230
     sas_storew_no_check(VID_CURMOD,
                         (word) ((cursorStart << 8) | (cursorEnd & 0xff)));
 
@@ -3274,14 +1350,6 @@ VOID setVDMCursorPosition(UTINY height, PCOORD cursorPos)
 
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
 #else  // !NEC_98
 #line 3254
     {
@@ -3462,381 +1530,9 @@ int getModeType(VOID)
 
 #ifdef X86GFX
 #error DIVERGENCE MVDM-HOST-DIV-510: X86GFX branch is not selected for this source; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* X86GFX */
 
+#line 3807
 #ifndef NEC_98
 void host_enable_stream_io(void)
 {
@@ -3894,848 +1590,9 @@ void host_disable_stream_io(void)
 #endif // !NEC_98
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 3974
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif  // NEC_98

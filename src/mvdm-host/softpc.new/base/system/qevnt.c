@@ -38,12 +38,10 @@
 #include "timestmp.h"
 #include "ica.h"
 #include "nt_eoi.h"
-
-
-
 /*
  *  The Quick event structure
  */
+#line 47
 typedef struct _QuickEventEntry {
      LIST_ENTRY    qevListEntry;
      LARGE_INTEGER DueTimeStamp;
@@ -110,11 +108,9 @@ q_event_init(
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 118
      host_ica_lock();
 
      //
@@ -140,6 +136,7 @@ q_event_init(
 
      host_ica_unlock();
 #endif
+#line 143
 }
 
 
@@ -186,15 +183,13 @@ ResetCpuQevCount(
      host_q_ev_set_count(host_calc_q_ev_inst_for_time(DelayTime));
 }
 #endif
-
-
-
 /*
  * add_q_event_t - add event to do in n usecs
  *
  *
  */
 
+#line 198
 q_ev_handle
 add_q_event_t(
       Q_CALLBACK_FN func,
@@ -205,17 +200,9 @@ add_q_event_t(
 
 #ifdef MONITOR
 #error Excluded unsupported quick-event hardware monitor path
-
-
-
-
-
-
-
-
-
 #else  /* MONITOR */
 
+#line 219
         QEVHANDLE   qevHandle;
         PLIST_ENTRY Next;
         PQEV_ENTRY  NewEntry;
@@ -297,10 +284,6 @@ add_q_event_t(
 
 #endif
 }
-
-
-
-
 /*
  * add_q_event_i - add event to do in n number of instructions.
  *
@@ -308,6 +291,7 @@ add_q_event_t(
  * It is not Instruction Jump Counts (IJC).
  *
  */
+#line 311
 q_ev_handle
 add_q_event_i(
         Q_CALLBACK_FN func,
@@ -443,9 +427,7 @@ delete_q_event(
         host_ica_unlock();
 #endif
 }
-
-
-
+#line 449
 #ifndef MONITOR
 
 /*
@@ -493,11 +475,6 @@ calc_q_time_for_inst(
 
      return Usecs;
 }
-
-
-
-
-
 /*
  *  Calibration of quick events.
  *
@@ -523,6 +500,7 @@ calc_q_time_for_inst(
  *
  */
 
+#line 526
 void
 quick_tick_recalibrate(void)
 {
@@ -532,11 +510,9 @@ quick_tick_recalibrate(void)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 540
      host_ica_lock();
 
      CalibCount = host_get_q_calib_val();

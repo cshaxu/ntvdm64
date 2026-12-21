@@ -340,7 +340,7 @@
     },
     {
       "path" : "src/mvdm-host/dos/dem/demlfn.h",
-      "sha256" : "c76518c83f6d0b9d97d4c6e4808c08cdfd1a0e1660b185576bb6d302abdf78ee"
+      "sha256" : "d3c92bfa953a8aff32c4ae0b3f2f4c7dc18065b4a88346bde2e176e6405f07f8"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/dem-local.c",
@@ -348,7 +348,7 @@
     },
     {
       "path" : "src/mvdm-host/dos/dem/demlfn.c",
-      "sha256" : "08e14ebd50ccf560667443abd9e31f5f4c9051d906ee947905a1209f54be4548"
+      "sha256" : "f1b695db23011256102585063b3f190cef63c65507a7b5ae297104bdbf31b385"
     },
     {
       "path" : "src/compat/private/ntrtl.h",
@@ -391,7 +391,7 @@
     }
   ]
 ,
-"sha256":"B42C887777D9C734631D8B5DE4F49E260D152AFABB6459666BC21AA5C411BD91"}
+"sha256":"F0865873BFB035248DAE956A04E3AA4BE7475BA9F36906237BCBE085C1AADB6C"}
 ,
 {
   "acceptance" : "candidate",

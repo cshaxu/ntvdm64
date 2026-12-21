@@ -651,9 +651,6 @@ ULONG FASTCALL WU32EnumProps(PVDMFRAME pFrame)
 
     RETURN(ul);
 }
-
-
-
 /*++
     int FillWindow(<hWndParent>, <hWnd>, <hDC>, <hBrush>)
     HWND <hWndParent>;
@@ -678,6 +675,7 @@ ULONG FASTCALL WU32EnumProps(PVDMFRAME pFrame)
 
 --*/
 
+#line 681
 ULONG FASTCALL WU32FillWindow(PVDMFRAME pFrame)
 {
     register PFILLWINDOW16 parg16;
@@ -878,9 +876,7 @@ ULONG FASTCALL WU32GetDC(PVDMFRAME pFrame)
 // GetDC(0).
             CURRENTPTD()->ulLastDesktophDC = ul;
         }
-
-
-
+#line 884
         StoreDC(htask16, parg16->f1, (HAND16)ul);
     }
 
@@ -1403,15 +1399,8 @@ ULONG FASTCALL WU32GrayString(PVDMFRAME pFrame)
 
 #ifdef DOESNT_USER_DO_THIS
 #error Unsupported excluded original configuration
-
-
-
-
-
-
-
-
 #endif
+#line 1415
         ul = GETBOOL16(GrayString(hdc,
                                   HBRUSH32(parg16->f2),
                                   NULL,
@@ -1428,9 +1417,6 @@ ULONG FASTCALL WU32GrayString(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 /*++
     void InvalidateRect(<hwnd>, <lpRect>, <bErase>)
     HWND <hwnd>;
@@ -1472,6 +1458,7 @@ ULONG FASTCALL WU32GrayString(PVDMFRAME pFrame)
     window.
 --*/
 
+#line 1475
 ULONG FASTCALL WU32InvalidateRect(PVDMFRAME pFrame)
 {
     RECT t2, *p2;
@@ -2371,9 +2358,7 @@ ULONG FASTCALL WU32WinHelp(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
+#line 2377
 #pragma pack(1)
 
 //
@@ -2499,9 +2484,7 @@ WOWGetProcModule16(
 #define SG_LOAD_DLL     0x0040
 #define SG_EXIT_DLL     0x0080
 #define SG_GP_FAULT     0x0666
-
-
-
+#line 2505
 ULONG FASTCALL WU32SignalProc(PVDMFRAME pFrame)
 {
     WORD    message;
@@ -2537,16 +2520,12 @@ ULONG FASTCALL WU32SignalProc(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(0);
 }
-
-
-
-
-
 // This routine checks the RECT structure (in PAINTSTRUCT) on BeginPaint
 // call and updates its fields for maximum positive and minimum negative
 // numbers for 16 bit apps to be compatible with win 3.1.
 //
 
+#line 2550
 void W32FixPaintRect (VPVOID vpPaint, LPPAINTSTRUCT ps)
 {
     SHORT i;

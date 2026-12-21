@@ -1271,9 +1271,6 @@ ULONG FASTCALL WU32MessageBox(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 /*++
     void SetDlgItemInt(<hDlg>, <nIDDlgItem>, <wValue>, <bSigned>)
     HWND <hDlg>;
@@ -1306,6 +1303,7 @@ ULONG FASTCALL WU32MessageBox(PVDMFRAME pFrame)
     This function does not return a value.
 --*/
 
+#line 1294
 ULONG FASTCALL WU32SetDlgItemInt(PVDMFRAME pFrame)
 {
     HWND     hwnd;

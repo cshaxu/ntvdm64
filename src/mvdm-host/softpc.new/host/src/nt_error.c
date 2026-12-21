@@ -55,11 +55,8 @@
 #include "nt_event.h"
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
 #endif // NEC_98
-
-
-
+#line 61
 extern DWORD (*pW32HungAppNotifyThread)(UINT);
 int error_window_options = 0;
 
@@ -135,15 +132,11 @@ SHORT host_error_conf(int config_panel, int error_num, int options,
 ERRORFUNCS nt_error_funcs = { host_error_conf,host_error,host_error_ext};
 ERRORFUNCS *working_error_funcs = &nt_error_funcs;
 #endif
-
-
-
-
-
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 /*:::::::::::::::::::::: Display error, terminate ::::::::::::::::::::::::::*/
 /*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/
 
+#line 145
 int DisplayErrorTerm(int ErrorNo,       /* Softpc Error number */
                      DWORD OSErrno,         /* OS Error number */
                      char *Filename,        /* File name of file containing err */
@@ -157,12 +150,12 @@ int DisplayErrorTerm(int ErrorNo,       /* Softpc Error number */
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
     // assume NT error if either of top two bits set (err or warning).
     // this means we'll confuse some of the lesser NT errors but we get a
     // second chance if the mapping fails.
+#line 164
     if (OSErrno & 0xc0000000)
         errno = RtlNtStatusToDosError(OSErrno);
     else
@@ -208,11 +201,9 @@ SHORT host_error(int error_num, int options, char *extra_char)
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 214
     ErrorDialogBox(message, NULL, RMB_ICON_STOP | RMB_ABORT | RMB_IGNORE);
 
     return ERR_CONT;
@@ -310,9 +301,6 @@ void RcErrorDialogBox(UINT wId, CHAR *msg1, CHAR *msg2)
 
      ErrorDialogBox(ErrMsg, NULL, RMB_ICON_STOP | RMB_ABORT | RMB_IGNORE);
 }
-
-
-
 /*
  *   RcMessageBox
  *
@@ -349,6 +337,7 @@ void RcErrorDialogBox(UINT wId, CHAR *msg1, CHAR *msg2)
  *         the contents of the edit control
  *
  */
+#line 350
 int RcMessageBox(UINT wId, CHAR *msg1, CHAR *msg2, DWORD dwOptions)
 
 {
@@ -393,9 +382,6 @@ int RcMessageBox(UINT wId, CHAR *msg1, CHAR *msg2, DWORD dwOptions)
 
      return i;
 }
-
-
-
 /*
  *  AnsiMessageToOemMessage
  *
@@ -409,6 +395,7 @@ int RcMessageBox(UINT wId, CHAR *msg1, CHAR *msg2, DWORD dwOptions)
  *
  *   exit:  returns string len
  */
+#line 410
 DWORD AnsiMessageToOemMessage(CHAR *pBuff, CHAR *pMsg)
 {
    PUNICODE_STRING pUnicode;
@@ -635,11 +622,6 @@ int ErrorDialogBox(char *message, char *pEdit, DWORD dwOptions)
     bCalled--;
     return (int) edgi.dwReply;
 }
-
-
-
-
-
 /*  ErrorDialogBoxThread
  *
  *  Worker routine for ErrorDialogBox.  In WOW VDMs this function is
@@ -650,6 +632,7 @@ int ErrorDialogBox(char *message, char *pEdit, DWORD dwOptions)
  *  exit: fills in pedgi.dwReply with ret code from DialogBoxParam
  *        IDB_QUIT, IDB_CONTINUE
  */
+#line 651
 DWORD ErrorDialogBoxThread(VOID *pv)
 {
     int    i;
@@ -720,11 +703,7 @@ DWORD ErrorDialogBoxThread(VOID *pv)
 
    return 0;
 }
-
-
-
-
-
+#line 726
 LONG APIENTRY ErrorDialogEvents(HWND hDlg,WORD wMsg,LONG wParam,LONG lParam)
 {
     ERRORDIALOGINFO *pedgi;
@@ -852,9 +831,6 @@ LONG APIENTRY ErrorDialogEvents(HWND hDlg,WORD wMsg,LONG wParam,LONG lParam)
     }
    return TRUE;
 }
-
-
-
 /*
  *  SwpButtons - SetWindowPos\showstate for the vraious buttons
  *
@@ -862,6 +838,7 @@ LONG APIENTRY ErrorDialogEvents(HWND hDlg,WORD wMsg,LONG wParam,LONG lParam)
  *         DWORD dwOptions
  *
  */
+#line 863
 void SwpButtons(HWND hDlg, DWORD dwOptions)
 {
      RECT  rect;
@@ -1016,9 +993,6 @@ void SwpDosDialogs(HWND hDlg, HWND hWndCon,
                   rDosSess.left, rDosSess.top,0,0,
                   SWP_NOSIZE | SwpFlags);
 }
-
-
-
 /*
  *  WowErrorDialogEvents
  *
@@ -1026,6 +1000,7 @@ void SwpDosDialogs(HWND hDlg, HWND hWndCon,
  *  Replaces the functionality of the User mode DialogBox
  *  "ErrorDialogEvents"
  */
+#line 1027
 int WowErrorDialogEvents(ERRORDIALOGINFO *pedgi)
 {
    CHAR  szTitle[MAX_PATH];
@@ -1226,29 +1201,12 @@ ULONG WOWSysErrorBox(
 
    return ulRet;
 }
-
-
-
-
-
-
-
-
-
+#line 1236
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 1250
 VOID RcErrorBoxPrintf(UINT wId, CHAR *szMsg)
 {
     CHAR message[EHS_MSG_LEN];

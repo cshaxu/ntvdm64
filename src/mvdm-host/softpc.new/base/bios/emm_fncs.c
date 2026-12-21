@@ -3,9 +3,6 @@
 
 #ifdef	SUN_VA
 #error DIVERGENCE MVDM-HOST-DIV-527: SUN_VA branch is not selected; see mirror register.
-
-
-
 #endif
 
 /*			INSIGNIA MODULE SPECIFICATION
@@ -64,19 +61,16 @@ AMMENDMENTS	:
 
 =========================================================================
 */
+#line 67
 #ifdef LIM
 
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
 #endif
 
 
+#line 80
 #include <stdio.h>
 #include TypesH
 #include <string.h>
@@ -130,18 +124,16 @@ static unsigned short alt_map_segment,	/* segment address of map array	*/
 
 #ifndef NTVDM
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
 #endif
 
+#line 138
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
 /* 	Internal Function Declarations	*/
 
+#line 145
 LOCAL void Get_Status();
 LOCAL void Get_Page_Frame_Address();
 LOCAL void Get_Unallocated_Page_Count();
@@ -177,9 +169,9 @@ LOCAL void Increment_Address IPT4(unsigned short *,seg_or_page,
 			      unsigned char, memory_type);
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
 
+#line 183
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
 #endif // NEC_98
@@ -217,51 +209,17 @@ void (*emm_func[]) () = {
 	Enable_Disable_OSE_Function_Set_Functions
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
 #endif
+#line 222
 	};
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
 /* Defintion of this is non-standard */
 
+#line 265
 #ifndef min
 #error Unsupported configuration: min must be provided by the host headers
 #endif
@@ -300,24 +258,20 @@ GLOBAL void emm_io IFN0()
 
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
-
-
 #endif
+#line 306
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
 #else  // !NEC_98
+#line 312
 		(*emm_func[func_num])();	
 #endif // !NEC_98
 
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
-
-
 #endif
 
+#line 321
 		if (getAH() != SUCCESS) {
 			sure_note_trace5(LIM_VERBOSE, "func %s failed - AX %#x BX %#x CX %#x DX %#x\n",
 			func_names[func_num],getAX(),getBX(),getCX(),getDX());
@@ -335,11 +289,6 @@ GLOBAL void emm_io IFN0()
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
 #endif
 
 /*
@@ -360,6 +309,7 @@ DESCRIPTION	: DS:DX contains the segment:offset of the bop68 call
 */
 
 
+#line 363
 GLOBAL void emm_init IFN0()
 
 {
@@ -367,26 +317,14 @@ GLOBAL void emm_init IFN0()
 
 #ifdef GISP_SVGA
 #error DIVERGENCE MVDM-HOST-DIV-522: GISP_SVGA platform branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
 #endif /* GISP_SVGA */
 
+#line 382
 #ifdef	SUN_VA
 #error DIVERGENCE MVDM-HOST-DIV-527: SUN_VA branch is not selected; see mirror register.
-
-
-
-
 #endif
 	
+#line 390
 #if	defined(SUN_VA) || defined(NTVDM)
 	SHORT limSize, backFill;
 #endif
@@ -396,58 +334,8 @@ GLOBAL void emm_init IFN0()
 
 #ifdef	SUN_VA
 #error DIVERGENCE MVDM-HOST-DIV-527: SUN_VA branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif	/* SUN_VA	*/
+#line 451
 #ifdef NTVDM	/* Similar to SUN_VA but without command line sizing */
 	if ((limSize = (SHORT)config_inquire(C_LIM_SIZE, NULL)) && get_no_phys_pages())
 	{
@@ -488,11 +376,6 @@ GLOBAL void emm_init IFN0()
 
 #ifdef SEGMENTATION
 #error Excluded unsupported SEGMENTATION configuration
-
-
-
-
-
 #endif
 
 /*
@@ -511,6 +394,7 @@ DESCRIPTION	: checks the number of pages available
 
 =========================================================================
 */
+#line 514
 LOCAL void Get_Status IFN0()
 {
 	if(get_total_pages() == 0)
@@ -2580,104 +2464,9 @@ LOCAL void Alternate_Map_Register_Support IFN0()
 
 #else
 #error DIVERGENCE MVDM-HOST-DIV-537: non-NTVDM branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif
 
+#line 2681
 }
 
 /*
@@ -2806,60 +2595,9 @@ GLOBAL void reset_emm_funcs IFN0()
 
 #ifndef PROD
 #error DIVERGENCE MVDM-HOST-DIV-500: non-PROD debug branch is not selected; see mirror register.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif /* PROD */
+#line 2848
 #if defined(NEC_98)
 #error Unsupported NEC PC-98 configuration
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif // NEC_98
 #endif /* LIM */

@@ -14,86 +14,9 @@
 
 #if DBG
 #error Excluded unsupported DBG profile
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #endif   // DBG
 
+#line 97
 DWORD  fShowSVCMsg = 0;
 ULONG  CurrentISVC;
 
@@ -197,8 +120,8 @@ BOOL DemDispatch (ULONG iSvc)
     if (iSvc >= SVC_DEMLASTSVC){
 #if DBG
 #error Excluded unsupported DBG profile
-
 #endif
+#line 202
         setCF(1);
         return FALSE;
     }

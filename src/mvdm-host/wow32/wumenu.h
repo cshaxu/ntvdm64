@@ -10,9 +10,7 @@
  *  History:
  *  Created 07-Mar-1991 by Jeff Parsons (jeffpar)
 --*/
-
-
-
+#line 16
 ULONG FASTCALL WU32AppendMenu(PVDMFRAME pFrame);
 ULONG FASTCALL WU32ChangeMenu(PVDMFRAME pFrame);
 ULONG FASTCALL WU32CheckMenuItem(PVDMFRAME pFrame);

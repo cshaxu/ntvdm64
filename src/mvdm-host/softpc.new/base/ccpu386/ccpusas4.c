@@ -1214,9 +1214,7 @@ IFN2(sys_addr, addr, IU16, wrd)
 	/* split the word */
 	hi = (IU8) ((wrd >> 8) & 0xff);
 	lo = (IU8) (wrd & 0xff);
-
-
-
+#line 1215
 	*(c_GetPhyAdd(addr + 1)) = hi;
 	*(c_GetPhyAdd(addr)) = lo;
 }
@@ -1620,10 +1618,8 @@ bios_read_byte IFN1(LIN_ADDR, linAddr)
 		return ((IU8)biosDoInst(BIOS_VIRTUALISE_SEGMENT, BIOS_RDB_OFFSET, 0, data_sel, linAddr));
 	}
 }
-
-
-
 /* Read word from memory, if V86 Mode let CPU do it. */
+#line 1621
 LOCAL IU16
 bios_read_word IFN1(LIN_ADDR, linAddr)
 {

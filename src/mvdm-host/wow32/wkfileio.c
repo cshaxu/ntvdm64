@@ -37,9 +37,9 @@ DWORD dwTotalCacheAccess = 0;
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
 #endif
 
+#line 43
 BOOL FASTCALL IsModuleSymantecInstall(HAND16 hMod16);
 
 
@@ -185,9 +185,7 @@ VOID
 DefaultVrCancelPipeIo(
     IN DWORD Thread
     );
-
-
-
+#line 191
 VOID
 DefaultVrCancelPipeIo(
     IN DWORD Thread
@@ -589,8 +587,8 @@ ULONG FASTCALL WK32WOWFileRead (PVDMFRAME pFrame)
 
 #ifdef DEBUG
 #error Excluded unsupported DEBUG WOW profile
-
 #endif
+#line 594
     }
 
     FREEVDMPTR(pDst);
@@ -1038,9 +1036,7 @@ BOOL IsDevice(PSTR pszFilePath)
 
     return FALSE;
 }
-
-
-
+#line 1044
 PSTR NormalizeDosPath(PSTR pszPath, WORD wCurrentDriveNumber, PBOOL ItsANamedPipe)
 {
     static CHAR NewPath[MAX_PATH];
@@ -1343,9 +1339,7 @@ PSTR ExpandDosPath(PSTR pszPathGiven)
 
     return NewPath;
 }
-
-
-
+#line 1349
 BOOL IsCdRomFile(PSTR pszPath)
 {
     UCHAR   pszRootDir[MAX_PATH];
@@ -1487,9 +1481,6 @@ ULONG FASTCALL WK32WOWFileOpen(PVDMFRAME pFrame)
     } else if (tmp == 0x30) {
         dwWinShareMode = FILE_SHARE_WRITE;
     }
-
-
-
     //
     // open the file. If we think its a named pipe then use FILE_FLAG_OVERLAPPED
     // because the client might use DosReadAsyncNmPipe or DosWriteAsyncNmPipe
@@ -1497,6 +1488,7 @@ ULONG FASTCALL WK32WOWFileOpen(PVDMFRAME pFrame)
     // overlapped I/O mode now
     //
 
+#line 1500
     WOW32ASSERT(DosWowData.lpCurDrv != (ULONG) NULL);
 
     lpFileName = NormalizeDosPath(pszPath,
@@ -2339,12 +2331,10 @@ ULONG FASTCALL WK32WOWFindFirst(PVDMFRAME pFrame)
        ExpandName = NULL;
        SetLastError(ERROR_INVALID_NAME);
     }
-
-    
-
     //
     // invoke dem to do the search
     //
+#line 2348
     if (ExpandName) {
 
         // return NO_MORE_FILES for quicktime install etc that barf on

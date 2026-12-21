@@ -33,15 +33,13 @@ Notes:
 
 
 Revision History:
-
-
-
 --*/
 
 //
 // Include files.
 //
 
+#line 45
 #include "windows.h"
 #include "winerror.h"
 #include <vddsvc.h>
@@ -89,14 +87,10 @@ UCHAR g_bProtMode;                        // FALSE for v86, TRUE for 16:16 PM
 
 HANDLE hVdd;
 HANDLE hProcessHeap;
-
-
-
+#line 95
 VOID UserBlockHook(VOID);
 VOID UserTerminateHook(USHORT);
-
-
-
+#line 100
 BOOL WINAPI
 VDDInitialize(
     HANDLE hDll,
@@ -165,9 +159,7 @@ Return Value:
     return TRUE;
 
 }
-
-
-
+#line 171
 VOID
 VDDRegisterInit(
     VOID
@@ -190,9 +182,6 @@ Routine Description:
     By doing a CreateFile() to the drive letter of the drive, a handle to
     the SCSI CDROM class driver is returned. This handle is used for all
     communication with the drive.
-
-
-
 Return Value:
 
     SUCCESS - Client carry is clear
@@ -203,6 +192,7 @@ Return Value:
 --*/
 
 
+#line 206
 {
     CHAR chRoot [] = "?:\\";
     USHORT i;
@@ -317,12 +307,7 @@ VOID UserBlockHook(VOID)
        }
     }
 }
-
-
-
-
-
-
+#line 326
 BOOL
 VDDDispatch(
     VOID
@@ -422,9 +407,6 @@ Return Value:
 
     return bHandled;
 }
-
-
-
 /****************************************************************************
 
         MSCDEX API SUBROUTINES
@@ -434,6 +416,7 @@ Return Value:
 
 
  ****************************************************************************/
+#line 437
 VOID
 ApiReserved(
     VOID
@@ -583,9 +566,7 @@ ApiReadVTOC(
     setCF(1);                       // currently not implemented
 
 }
-
-
-
+#line 589
 VOID
 ApiAbsoluteDiskRead(
     VOID
@@ -681,9 +662,7 @@ ApiGetDirectoryEntry(
     setCF(1);                       // currently not implemented
 
 }
-
-
-
+#line 687
 VOID
 ApiSendDeviceRequest(
     VOID
@@ -1277,9 +1256,7 @@ IOCTLWrite(
                 ProcessError (DrvInfo, IOCTL_WRITE, IOCTLW_AUDINFO);
             break;
         }
-
-
-
+#line 1283
         case IOCTLW_RESETDRV:
         case IOCTLW_DRVBYTES:
         case IOCTLW_CLOSETRAY:
@@ -1480,9 +1457,7 @@ Return Value:
     return (err);
 
 }
-
-
-
+#line 1486
 HANDLE
 OpenPhysicalDrive(
     int DriveNum

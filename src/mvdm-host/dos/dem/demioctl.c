@@ -67,12 +67,9 @@ ULONG	iIoctl;
 
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
-
-
-
-
 #endif
 
+#line 76
     (apfnSVCIoctl [iIoctl])();
 
     return;
@@ -160,9 +157,6 @@ UCHAR   DriveNum;
     return;
 
 }
-
-
-
 /* demIoctlDiskGeneric - Block device generic ioctl
  *
  *
@@ -179,6 +173,7 @@ UCHAR   DriveNum;
  *		    (AX) = error code
  */
 
+#line 182
 VOID demIoctlDiskGeneric (VOID)
 
 {

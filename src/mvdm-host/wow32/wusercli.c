@@ -59,14 +59,12 @@ ULONG FASTCALL WU32GetClientRect(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(0);
 }
-
-
-
 //**************************************************************************
 //  WU32GetCursorPos -
 //
 //**************************************************************************
 
+#line 70
 ULONG FASTCALL WU32GetCursorPos(PVDMFRAME pFrame)
 {
     POINT t1;
@@ -147,14 +145,12 @@ ULONG FASTCALL WU32GetMenu(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 //**************************************************************************
 //  WU32GetMenuItemCount -
 //
 //**************************************************************************
 
+#line 158
 ULONG FASTCALL WU32GetMenuItemCount(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -186,14 +182,12 @@ ULONG FASTCALL WU32GetSysColor(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 //**************************************************************************
 //  WU32GetSystemMetrics -
 //
 //**************************************************************************
 
+#line 197
 ULONG FASTCALL WU32GetSystemMetrics(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -328,14 +322,12 @@ ULONG FASTCALL WU32GetWindowRect(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(0);
 }
-
-
-
 //**************************************************************************
 //  WU32IsWindow -
 //
 //**************************************************************************
 
+#line 339
 ULONG FASTCALL WU32IsWindow(PVDMFRAME pFrame)
 {
     ULONG  ul;
@@ -393,14 +385,12 @@ IW_HACK:
     RETURN(0);
    
 }
-
-
-
 //**************************************************************************
 //  WU32ScreenToClient -
 //
 //**************************************************************************
 
+#line 404
 ULONG FASTCALL WU32ScreenToClient(PVDMFRAME pFrame)
 {
     POINT t2;
@@ -434,14 +424,12 @@ ULONG FASTCALL WU32IsChild(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 //**************************************************************************
 //  WU32IsIconic -
 //
 //**************************************************************************
 
+#line 445
 ULONG FASTCALL WU32IsIconic(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -454,14 +442,12 @@ ULONG FASTCALL WU32IsIconic(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 //**************************************************************************
 //  WU32IsWindowEnabled -
 //
 //**************************************************************************
 
+#line 465
 ULONG FASTCALL WU32IsWindowEnabled(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -474,14 +460,12 @@ ULONG FASTCALL WU32IsWindowEnabled(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 //**************************************************************************
 //  WU32IsWindowVisible -
 //
 //**************************************************************************
 
+#line 485
 ULONG FASTCALL WU32IsWindowVisible(PVDMFRAME pFrame)
 {
     ULONG ul;
@@ -513,14 +497,12 @@ ULONG FASTCALL WU32IsZoomed(PVDMFRAME pFrame)
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 //**************************************************************************
 //  WU32GetTickCount -
 //
 //**************************************************************************
 
+#line 524
 ULONG FASTCALL WU32GetTickCount(PVDMFRAME pFrame)
 {
     ULONG   ul;
@@ -542,9 +524,6 @@ ULONG FASTCALL WU32GetTickCount(PVDMFRAME pFrame)
 
     RETURN(ul);
 }
-
-
-
 //**************************************************************************
 //  On I386 all these functions her handled on clientside. But conditionally
 //  they may endup doing the actual work via these thunks.
@@ -561,6 +540,7 @@ ULONG FASTCALL WU32GetTickCount(PVDMFRAME pFrame)
 //
 //**************************************************************************
 
+#line 564
 ULONG FASTCALL WU32DefHookProc(PVDMFRAME pFrame)
 {
     ULONG ul = 0;
@@ -626,20 +606,16 @@ ULONG FASTCALL WU32GetKeyState(PVDMFRAME pFrame)
     //
 
     ul = (ULONG)((sTmp & 0x8000) ? (sTmp | 0x80) : sTmp);
-
-
-
+#line 632
     FREEARGPTR(parg16);
     RETURN(ul);
 }
-
-
-
 //**************************************************************************
 //  WU32GetKeyboardState -
 //
 //**************************************************************************
 
+#line 643
 ULONG FASTCALL WU32GetKeyboardState(PVDMFRAME pFrame)
 {
     PBYTE pb1;

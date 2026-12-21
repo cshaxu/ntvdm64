@@ -2138,10 +2138,6 @@ unsigned colour_dont_care;
 	}
 #endif  //NEC_98
 }
-
-
-
-
 /*
  * The EGA mask register is written to more times than all other ports added together!
  * To help make this register fast, we have two different routines to handle it:
@@ -2167,6 +2163,7 @@ unsigned colour_dont_care;
 **
 **  NB: GLOBAL for JOKER.
 )*/
+#line 2214
 #include	"cpu_vid.h"
 IMPORT void Glue_set_vid_wrt_ptrs(WRT_POINTERS * handler );
 
