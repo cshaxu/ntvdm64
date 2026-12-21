@@ -1,5 +1,6 @@
 /* Trusted unit seeds only. Real Get metadata and guest callback/RPC proof are
  * separate gates; this does not pretend to execute a DOS program. */
+#include <stdlib.h>
 #include <service_internal.h>
 #include <stdio.h>
 #include <string.h>
@@ -30,8 +31,8 @@ static int snapshot_order(OPENNT_BASE_SERVICE *service)
     LeaveCriticalSection(&service->lock);
     CHECK(!error && count==ARRAYSIZE(order) && epoch==service->management_epoch);
     for(unsigned i=0;i<count;++i)
-        CHECK(tree[i].sequence==100+order[i] && tree[i].started_filetime==starts[order[i]]);
-    HeapFree(GetProcessHeap(),0,tree);
+        CHECK(tree[i].key.generation==100+order[i] && tree[i].started_filetime==starts[order[i]]);
+    free(tree);
     return 0;
 }
 int main(int argc,char **argv)
@@ -64,7 +65,7 @@ int main(int argc,char **argv)
         rows[1].parent==500 && rows[1].task==0x200 && rows[1].state==TASK_TRACE_UNCERTAIN);
     CHECK(rows[0].created_filetime==fact.event_filetime && rows[1].created_filetime==fact.event_filetime &&
         rows[0].entered_order && rows[1].entered_order>rows[0].entered_order);
-    first_child=rows[1].node;HeapFree(GetProcessHeap(),0,rows);rows=NULL;
+    first_child=rows[1].node;free(rows);rows=NULL;
     fact.event=DOS_OBSERVATION_EXIT;fact.parent=0;fact.parent_psp=0;
     CHECK(!OpenNtBaseServiceObserveDosEvent(worker,pid,generation,&fact,FALSE));
     CHECK(!OpenNtBaseServiceObserveDosEvent(worker,pid,generation,&fact,FALSE));
@@ -73,7 +74,7 @@ int main(int argc,char **argv)
     CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&coverage,&rows,&count) && count==2);
     CHECK(rows[1].node!=first_child && rows[1].task==0x200 && rows[1].state==TASK_TRACE_UNCERTAIN);
     CHECK(service->observation_count==2); /* No ended occurrence/history. */
-    HeapFree(GetProcessHeap(),0,rows);rows=NULL;
+    free(rows);rows=NULL;
     fact.direct=501;
     CHECK(OpenNtBaseServiceObserveDosEvent(worker,pid,generation,&fact,FALSE)==ERROR_NOT_FOUND);
     fact.direct=500;fact.occurrence=4;fact.parent_psp=0x999;
@@ -84,7 +85,7 @@ int main(int argc,char **argv)
     CHECK(OpenNtBaseServiceObserveDosEvent(worker,pid,generation,&fact,FALSE)==ERROR_NOT_ENOUGH_QUOTA);
     EnterCriticalSection(&service->lock);service->observation_count=2;LeaveCriticalSection(&service->lock);
     CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&coverage,&rows,&count) && count==2 && (coverage&TASK_TRACE_TRUNCATED));
-    HeapFree(GetProcessHeap(),0,rows);
+    free(rows);
     fact.occurrence=3;fact.event=DOS_OBSERVATION_EXIT;
     CHECK(!OpenNtBaseServiceObserveDosEvent(worker,pid,generation,&fact,FALSE));
     CHECK(service->observation_count==1);
@@ -129,7 +130,7 @@ int main(int argc,char **argv)
         CHECK(service->observation_count==2);
         LeaveCriticalSection(&service->lock);
         CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&coverage,&rows,&count) && count==1 && rows[0].node==500);
-        HeapFree(GetProcessHeap(),0,rows);rows=NULL;
+        free(rows);rows=NULL;
         CloseHandle(child.hThread);CloseHandle(child.hProcess);
         puts("PASS dead-worker retirement preserves the native observation");
     }

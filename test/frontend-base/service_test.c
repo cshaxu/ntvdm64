@@ -1,18 +1,20 @@
-/* Service pump unit: real threads/events, explicit local control callbacks.
+/* Service pump unit: real threads/events, local frontend client bindings.
  * NTSRV authentication and Console restoration require integration tests. */
 #include "frontend-base/service.h"
+#include "common/base_srv/frontend_client.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include <stdio.h>
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL %u: %s error=%lu\n",__LINE__,#x,GetLastError());ExitProcess(1);}}while(0)
 typedef struct fixture {
+    common_frontend_key key;
     frontend_base_service *service;
     HANDLE notify,state,broker,retire,attached,detached,faulted,retired,prepared,channel;
     volatile LONG request,action,starts,stops,acks,faults;
     DWORD stop_error,fault_error,retire_error;
 } fixture;
-static DWORD retirement(void *context,DWORD *action)
+DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DWORD *action)
 {
-    fixture *f=context;
+    fixture *f=CONTAINING_RECORD(key,fixture,key);
     ResetEvent(f->state);
     *action=(DWORD)InterlockedExchange(&f->action,0);
     if(*action)SetEvent(f->retired);
@@ -24,9 +26,9 @@ static DWORD prepare(void *context)
     CHECK(SetEvent(f->prepared));
     return ERROR_SUCCESS;
 }
-static DWORD request(void *context,DWORD *id,HANDLE *worker)
+DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *id,HANDLE *worker)
 {
-    fixture *f=context;
+    fixture *f=CONTAINING_RECORD(key,fixture,key);
     LONG value=InterlockedExchange(&f->request,0);
     ResetEvent(f->notify);*id=0;*worker=NULL;
     if(!value)return ERROR_NOT_FOUND;
@@ -52,18 +54,18 @@ static DWORD channel_stop(void *context,void *channel)
     return 0;
 }
 static HANDLE channel_thread(void *context,void *channel){(void)context;return channel;}
-static DWORD disconnected(void *context)
+DWORD OpenNtBaseClientFrontendIoDisconnected(const common_frontend_key *key)
 {
-    fixture *f=context;
+    fixture *f=CONTAINING_RECORD(key,fixture,key);
     CHECK(!f->channel && f->starts==f->stops);
     InterlockedIncrement(&f->acks);SetEvent(f->detached);return 0;
 }
-static DWORD fault(void *context)
+DWORD OpenNtBaseClientCloseFrontendInstance(const common_frontend_key *key)
 {
-    fixture *f=context;
+    fixture *f=CONTAINING_RECORD(key,fixture,key);
     InterlockedIncrement(&f->faults);SetEvent(f->faulted);return f->fault_error;
 }
-static const frontend_base_service_ops ops={retirement,prepare,request,channel_start,channel_stop,channel_thread,disconnected,fault};
+static const frontend_base_service_ops ops={NULL,prepare,channel_start,channel_stop,channel_thread};
 static void initialize(fixture *f)
 {
     ZeroMemory(f,sizeof(*f));
@@ -75,7 +77,7 @@ static void initialize(fixture *f)
     f->retired=CreateEventW(NULL,TRUE,FALSE,NULL);
     f->prepared=CreateEventW(NULL,TRUE,FALSE,NULL);
     CHECK(f->notify && f->state && f->broker && f->retire && f->attached && f->detached && f->faulted && f->retired && f->prepared);
-    CHECK(!frontend_base_service_start(f->notify,f->retire,f->broker,f->state,&ops,f,&f->service));
+    CHECK(!frontend_base_service_start(&f->key,f->notify,f->retire,f->broker,f->state,&ops,f,&f->service));
 }
 static void attach(fixture *f)
 {
@@ -102,15 +104,15 @@ int main(void)
     frontend_base_service *rejected;
     initialize(&a);initialize(&b);attach(&a);attach(&b);
     rejected=a.service;
-    CHECK(frontend_base_service_start(NULL,a.retire,a.broker,a.state,&ops,&a,&rejected)==ERROR_INVALID_PARAMETER);
+    CHECK(frontend_base_service_start(&a.key,NULL,a.retire,a.broker,a.state,&ops,&a,&rejected)==ERROR_INVALID_PARAMETER);
     CHECK(!rejected);
     rejected=a.service;
-    CHECK(frontend_base_service_start(a.notify,a.retire,a.broker,NULL,&ops,&a,&rejected)==ERROR_INVALID_PARAMETER);
+    CHECK(frontend_base_service_start(&a.key,a.notify,a.retire,a.broker,NULL,&ops,&a,&rejected)==ERROR_INVALID_PARAMETER);
     CHECK(!rejected);
     rejected=a.service;
-    CHECK(frontend_base_service_start(a.notify,a.retire,a.broker,a.state,NULL,&a,&rejected)==ERROR_INVALID_PARAMETER);
+    CHECK(frontend_base_service_start(&a.key,a.notify,a.retire,a.broker,a.state,NULL,&a,&rejected)==ERROR_INVALID_PARAMETER);
     CHECK(!rejected);
-    CHECK(frontend_base_service_start(a.notify,a.retire,a.broker,a.state,&ops,&a,NULL)==ERROR_INVALID_PARAMETER);
+    CHECK(frontend_base_service_start(&a.key,a.notify,a.retire,a.broker,a.state,&ops,&a,NULL)==ERROR_INVALID_PARAMETER);
     InterlockedExchange(&a.request,2);SetEvent(a.notify);
     CHECK(WaitForSingleObject(a.detached,5000)==WAIT_OBJECT_0);
     CHECK(a.acks==1 && !a.channel && b.channel && b.stops==0);
@@ -177,7 +179,7 @@ int main(void)
      * fixture only after the previous service has joined. */
     initialize(&a);
     CHECK(!frontend_base_service_stop(a.service));
-    CHECK(!frontend_base_service_start(a.notify,NULL,NULL,NULL,&ops,&a,&a.service));
+    CHECK(!frontend_base_service_start(&a.key,a.notify,NULL,NULL,NULL,&ops,&a,&a.service));
     attach(&a);CHECK(a.starts==1 && !a.faults);
     dispose(&a);CHECK(a.stops==1);
 

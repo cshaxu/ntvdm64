@@ -27,26 +27,8 @@ typedef void (WINAPI *OPENNT_BASE_EMPTY_NOTIFY)(void *);
 /* Copied management identities; PID is display information, not a selector.
  * No HANDLE, original record pointer or guest address crosses this boundary. */
 #define OPENNT_BASE_WORKER_IMAGE_CHARS 260u
-typedef struct OPENNT_BASE_MANAGEMENT_KEY {
-    uint64_t instance;
-    uint32_t category,generation;
-    uint64_t object;
-} OPENNT_BASE_MANAGEMENT_KEY;
-typedef struct OPENNT_BASE_WORKER_INFO {
-    OPENNT_BASE_MANAGEMENT_KEY key,parent;
-    uint32_t depth,display_state,actions;
-    uint32_t sequence;
-    uint32_t kind;
-    uint32_t state;
-    uint64_t started_filetime;
-    uint32_t task;
-    /* Management-only depth: original DOS/WOW records or admitted native
-     * Direct records. Zero is a resident worker without an active task. */
-    uint32_t stack_depth;
-    uint32_t process_id;
-    WCHAR image[OPENNT_BASE_WORKER_IMAGE_CHARS];
-    uint64_t frontend_vm; /* VM row display, never management authority. */
-} OPENNT_BASE_WORKER_INFO;
+typedef DTASKMGR_KEY OPENNT_BASE_MANAGEMENT_KEY;
+typedef DTASKMGR_WORKER OPENNT_BASE_WORKER_INFO;
 OPENNT_BASE_SERVICE *OpenNtBaseServiceStart(void);
 BOOL OpenNtBaseServiceStop(OPENNT_BASE_SERVICE *);
 BOOL OpenNtBaseServiceConfigureEmptyNotify(OPENNT_BASE_SERVICE *,OPENNT_BASE_EMPTY_NOTIFY,void *);
@@ -65,7 +47,7 @@ DWORD OpenNtBaseServiceReconcileFrontends(OPENNT_BASE_SERVICE *);
 /* Management callers are authenticated by transport. Wire close resolves a
  * full service/node identity and pins the actual object under the same lock.
  * SnapshotCopy returns the complete management tree used by production RPC. */
-/* Atomic owner-side allocation/copy; caller owns the returned process-heap
+/* Atomic owner-side allocation/copy; caller frees the returned CRT
  * block. Outputs are empty on failure. Original projection and locks remain
  * with the service; RPC serialization never traverses live service lists. */
 DWORD OpenNtBaseServiceSnapshotCopy(OPENNT_BASE_SERVICE *,uint64_t *epoch,

@@ -22,8 +22,10 @@ RPC authentication or real guest acceptance; those use integration gates.
 
 The service instance owns its pump thread, stop event and at most one channel.
 Notification, retirement, broker-process and state-change handles are borrowed
-from the host adapter. Service actions, Console membership, restoration and
-parking use explicit callbacks; NTSRV still authorizes every association.
+from the host adapter. The pump uses the borrowed instance key with the
+public common frontend client for requests, attachment, acknowledgement,
+faults and retirement. Only Console membership and presentation actions
+need host callbacks. NTSRV authorizes every association.
 A disconnected acknowledgement follows successful channel join/disposal.
 Unexpected EOF requests participant exit once, then waits for service-directed
 cleanup; failed control/restoration does not authorize retries or success.

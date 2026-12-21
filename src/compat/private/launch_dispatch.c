@@ -34,18 +34,18 @@ LONG ntvdm_base_client(const ntvdm_base_transport **t)
 LONG ntvdm_base_next(BASE_GET_NEXT_VDM_COMMAND_MSG *g)
 {
     USHORT requested=g->VDMState;
-    HANDLE event=NULL;
     ULONGLONG id=0;
     const ntvdm_base_transport *t;
     LONG rc=ntvdm_base_client(&t);
     if(!NT_SUCCESS(rc))return rc;
-    rc=t->get(g,&event,&id);
+    g->WaitObjectForVDM=NULL;
+    rc=t->get(g,&id);
+    HANDLE event=g->WaitObjectForVDM;
     if(event) {
         HANDLE held=InterlockedCompareExchangePointer(&client.wait,event,NULL);
-        if(held && held!=event)CloseHandle(event);
-        g->WaitObjectForVDM=held?held:event;
+        if(held && held!=event){CloseHandle(event);g->WaitObjectForVDM=held;}
+        return rc;
     }
-    if(g->WaitObjectForVDM)return rc;
     USHORT flags=requested|g->VDMState;
     if(!(flags&(ASKING_FOR_PIF|ASKING_FOR_ENVIRONMENT|ASKING_FOR_WOW_BINARY)) &&
         ((rc==STATUS_SUCCESS && g->CmdLen) ||

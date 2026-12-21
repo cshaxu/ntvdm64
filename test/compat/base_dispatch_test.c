@@ -34,8 +34,8 @@ static NTSTATUS status(DWORD error)
     return error ? STATUS_UNSUCCESSFUL : transport_failure;
 }
 static NTSTATUS check(PBASE_CHECKVDM_MSG p) { CHECK(p); return hit(1); }
-static NTSTATUS get(PBASE_GET_NEXT_VDM_COMMAND_MSG p,HANDLE *wait,ULONGLONG *direct)
-{ CHECK(p && wait && direct); *wait=supplied_wait; *direct=supplied_direct;
+static NTSTATUS get(PBASE_GET_NEXT_VDM_COMMAND_MSG p,ULONGLONG *direct)
+{ CHECK(p && direct); p->WaitObjectForVDM=supplied_wait; *direct=supplied_direct;
   p->VDMState=get_flags; p->CmdLen=get_length; hit(2); return get_result; }
 static BOOL expected_notify, expected_wow;static ULONG expected_task;
 static NTSTATUS exit_vdm(BOOL wow,BOOL notify,ULONG task,ULONG *release)

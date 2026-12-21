@@ -2,22 +2,22 @@
 
 ## Current Work
 
-**Active: M0 T513 S11** - D common, P6 BaseSrv client contracts.
+**Active: M0 T513 S11** - D common, P7 end-to-end contract review.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S11 Ordinary Mode, P6 |
+| Identifier Mode | M0 T513 S11 Ordinary Mode, P7 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner approved parallel BaseSrv redesign, protocol and caller changes with net reduction. |
 | Objective | Rebuild shared contracts with minimal state. Target 500 lines. Reduce total code. |
 | Non-goals | No weakening product semantics, relocation for line counts or S12 admission. |
-| Reference Baseline | 7de2b7689f after S10, P6 baseline b3b5db6d53. |
+| Reference Baseline | 7de2b7689f after S10, P7 baseline 0102fff017. |
 | Files And ABI Surface | src/common, clients, service, tests and build contracts. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P6 from-B Large t513s11g passed 704 unit executions, 47 gates and standalone channel, worker and queue tests. |
+| Verification | P7 from-B Large t513s11i passed 704 unit executions and 47 gates after same-package audio retry. Standalone channel, worker and queue passed. |
 | Expected Markers | Baseline 60 inputs, 4,378 lines. Account for generated code and outside changes. |
 | Asset Needs | Existing release, tools and integration guests. |
 | Reporting Requirements | Record size and constraints in [S11 evidence](../etc/evidence/t513-s11.md). |
@@ -26,8 +26,8 @@ See the [remaining sequence](../proposals/proposal-layer-quality-architecture-00
 | Original Owner Request | Rebuild common in parallel with a 500-line target and net project reduction. |
 | Similar-Issue Sweep | BaseSrv and sibling RPC clients, protocol contracts, codecs and ownership of release paths. |
 
-P2 checkpoint t513s11a passed 46/46 from-D Large gates. Common 4,378 to
-3,268 lines. S11 stays open for further architecture review.
+P7 checkpoint t513s11i reduced common from 4,378 to 2,625 lines. S11 remains
+open for Check/Get stream ownership and protocol review.
 
 ## S10 Closure Record
 

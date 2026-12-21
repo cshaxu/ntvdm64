@@ -37,25 +37,8 @@ static vm_frontend **find_entry(ntvdm_vm_host *registry,
     return NULL;
 }
 
-static DWORD retirement(void *context,DWORD *action)
-{
-    vm_frontend *entry=context;
-    return OpenNtBaseClientRetireWorkerlessFrontend(&entry->key,action);
-}
 static DWORD prepare(void *context)
-{(void)context;return ERROR_SUCCESS;}
-static DWORD request(void *context,DWORD *id,HANDLE *worker)
-{
-    vm_frontend *entry=context;
-    return OpenNtBaseClientFrontendRequest(&entry->key,id,worker);
-}
-static DWORD attach(void *context,DWORD id,HANDLE pipe,HANDLE ready)
-{
-    vm_frontend *entry=context;
-    DWORD error=OpenNtBaseClientAttachFrontendRequest(&entry->key,id,pipe,ready);
-    if(!error)entry->sequence=0;
-    return error;
-}
+{((vm_frontend *)context)->sequence=0;return ERROR_SUCCESS;}
 static BOOL active(void *context)
 {(void)context;return TRUE;}
 static DWORD dispatch(void *context,const frontend_base_cancel *channel_cancel,const console_io_request *request,
@@ -91,9 +74,8 @@ static DWORD channel_start(void *context,DWORD id,HANDLE worker,void **output)
 {
     vm_frontend *entry=context;
     frontend_base_channel *channel=NULL;
-    const frontend_base_channel_ops ops={prepare,attach,active,
-        dispatch,input_pending,finish};
-    DWORD error=frontend_base_channel_start(id,worker,entry->input_ready,&ops,entry,&channel);
+    static const frontend_base_channel_ops ops={prepare,active,dispatch,input_pending,finish};
+    DWORD error=frontend_base_channel_start(&entry->key,id,worker,entry->input_ready,&ops,entry,&channel);
     *output=channel;
     return error;
 }
@@ -101,16 +83,6 @@ static DWORD channel_stop(void *context,void *channel)
 {(void)context;return frontend_base_channel_stop(channel);}
 static HANDLE channel_thread(void *context,void *channel)
 {(void)context;return frontend_base_channel_thread(channel);}
-static DWORD disconnected(void *context)
-{
-    vm_frontend *entry=context;
-    return OpenNtBaseClientFrontendIoDisconnected(&entry->key);
-}
-static DWORD fault(void *context)
-{
-    vm_frontend *entry=context;
-    return OpenNtBaseClientCloseFrontendInstance(&entry->key);
-}
 static void free_entry(vm_frontend *entry)
 {
     if(entry->invalidated)CloseHandle(entry->invalidated);
@@ -139,8 +111,7 @@ DWORD ntvdm_vm_host_register(ntvdm_vm_host *registry,uint64_t vm,
     vm_frontend *entry;
     HANDLE input_ready;
     DWORD error;
-    const frontend_base_service_ops ops={retirement,prepare,request,channel_start,
-        channel_stop,channel_thread,disconnected,fault};
+    static const frontend_base_service_ops ops={NULL,NULL,channel_start,channel_stop,channel_thread};
     if(!identity)return ERROR_INVALID_PARAMETER;
     ZeroMemory(identity,sizeof(*identity));
     if(!registry || !io || !(input_ready=mvdm_vm_io_ready(io)) ||
@@ -184,7 +155,7 @@ DWORD ntvdm_vm_host_register(ntvdm_vm_host *registry,uint64_t vm,
      * its key or borrowed context while the broker still owns the instance. */
     *identity=entry->location;
     error=OpenNtBaseClientFrontendStateChanged(&entry->key,&entry->changed);
-    if(!error)error=frontend_base_service_start(entry->notification,entry->retire,
+    if(!error)error=frontend_base_service_start(&entry->key,entry->notification,entry->retire,
         entry->broker,entry->changed,&ops,entry,&entry->service);
     if(error) {
         entry->closing=TRUE;
@@ -239,7 +210,7 @@ static DWORD retire_entry(vm_frontend *entry)
         entry->service=NULL;
     } else if(!lost) {
         HANDLE waits[2]={entry->broker,entry->retire};
-        error=retirement(entry,&action);
+        error=OpenNtBaseClientRetireWorkerlessFrontend(&entry->key,&action);
         if(error)return error;
         if(action!=OPENNT_FRONTEND_RETIRE_FINAL_CLOSE) {
             wait=WaitForMultipleObjects(2,waits,FALSE,INFINITE);

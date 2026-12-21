@@ -1,4 +1,5 @@
 #include "channel.h"
+#include "common/base_srv/frontend_client.h"
 #include "lib-win32/pipe/pipe_transfer.h"
 #include "lib-win32/pipe/pipe_pair.h"
 #include <stdio.h>
@@ -116,7 +117,7 @@ DWORD frontend_base_channel_stop(frontend_base_channel *channel)
     HeapFree(GetProcessHeap(),0,channel);
     return ERROR_SUCCESS;
 }
-DWORD frontend_base_channel_start(DWORD request,HANDLE worker,HANDLE input_ready,
+DWORD frontend_base_channel_start(const common_frontend_key *key,DWORD request,HANDLE worker,HANDLE input_ready,
     const frontend_base_channel_ops *ops,void *context,frontend_base_channel **output)
 {
     frontend_base_channel *channel;
@@ -124,7 +125,7 @@ DWORD frontend_base_channel_start(DWORD request,HANDLE worker,HANDLE input_ready
     WCHAR name[96];
     DWORD error,pid=0;
     static LONG serial; /* Process-unique pipe name only, not instance state. */
-    if(!output || !request || !worker || worker==INVALID_HANDLE_VALUE || !input_ready ||
+    if(!key || !output || !request || !worker || worker==INVALID_HANDLE_VALUE || !input_ready ||
         !ops) {
         if(worker && worker!=INVALID_HANDLE_VALUE)CloseHandle(worker);
         if(output)*output=NULL;
@@ -148,7 +149,7 @@ DWORD frontend_base_channel_start(DWORD request,HANDLE worker,HANDLE input_ready
         error=ERROR_ACCESS_DENIED;goto fail;
     }
     error=ops->bind(context);if(error)goto fail;
-    error=ops->attach(context,request,server,channel->ready);if(error)goto fail;
+    error=OpenNtBaseClientAttachFrontendRequest(key,request,server,channel->ready);if(error)goto fail;
     CloseHandle(server);server=INVALID_HANDLE_VALUE;
     channel->thread=CreateThread(NULL,0,channel_main,channel,0,NULL);
     if(!channel->thread){error=GetLastError();goto fail;}

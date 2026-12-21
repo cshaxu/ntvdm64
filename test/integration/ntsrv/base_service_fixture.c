@@ -1,6 +1,7 @@
 /* Test-only access to the actual archive's private copied queue/take seam.
  * Do not embed a second service translation. All service modules are selected
  * from the same production archive; no substitute policy or public API. */
+#include <stdlib.h>
 #include <service_internal.h>
 #include <stdio.h>
 
@@ -201,11 +202,11 @@ int fixture_management_gui(void)
     record=NULL;
     GUI_CHECK(WaitForSingleObject(receipt,0)==WAIT_OBJECT_0);
     GUI_CHECK(OpenNtBaseServiceCloseManagementNode(service,&key)==ERROR_NOT_FOUND);
-    HeapFree(GetProcessHeap(),0,tree);tree=NULL;
+    free(tree);tree=NULL;
     GUI_CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count) && !count && !tree);
     result=0;
 cleanup:
-    if(tree)HeapFree(GetProcessHeap(),0,tree);
+    if(tree)free(tree);
     if(target.hProcess){TerminateProcess(target.hProcess,ERROR_CANCELLED);WaitForSingleObject(target.hProcess,5000);}
     if(service){EnterCriticalSection(&service->lock);service_prune_gui_records(service);LeaveCriticalSection(&service->lock);}
     if(worker)OpenNtBaseServiceDisconnect(worker);
@@ -1041,7 +1042,7 @@ static BOOL fixture_vm_groups(OPENNT_BASE_SERVICE *service,OPENNT_BASE_WORKER_WA
     }
     ok=groups==3 && workers==4;
 done:
-    if(rows)HeapFree(GetProcessHeap(),0,rows);return ok;
+    if(rows)free(rows);return ok;
 }
 
 /* Exact production registry/context/selector/close functions. Worker admission

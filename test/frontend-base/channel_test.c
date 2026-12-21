@@ -1,20 +1,22 @@
 /* Production archive, real pipes/events/threads; no Console or service.
- * The attachment callback is local test composition, not RPC acceptance. */
+ * The attachment client is a local fixture, not RPC acceptance. */
 #include "frontend-base/channel.h"
+#include "common/base_srv/frontend_client.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"FAIL %u: %s error=%lu\n",__LINE__,#x,GetLastError());ExitProcess(1);} } while(0)
 typedef struct fixture {
+    common_frontend_key key;
     frontend_base_channel *channel;
     HANDLE peer,input,write_entered;
     DWORD bind_error,attach_error;
     volatile LONG finished,calls;
 } fixture;
 static DWORD bind_host(void *context){return ((fixture *)context)->bind_error;}
-static DWORD attach(void *context,DWORD request,HANDLE pipe,HANDLE ready)
+DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD request,HANDLE pipe,HANDLE ready)
 {
-    fixture *f=context;
+    fixture *f=CONTAINING_RECORD(key,fixture,key);
     CHECK(request==17 && ready);
     if(f->attach_error)return f->attach_error;
     CHECK(DuplicateHandle(GetCurrentProcess(),pipe,GetCurrentProcess(),&f->peer,0,FALSE,DUPLICATE_SAME_ACCESS));
@@ -51,12 +53,12 @@ static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,cons
 }
 static DWORD pending(void *context,BOOL *value){(void)context;*value=FALSE;return 0;}
 static void finish_host(void *context){InterlockedIncrement(&((fixture *)context)->finished);}
-static const frontend_base_channel_ops ops={bind_host,attach,active_host,dispatch_host,pending,finish_host};
+static const frontend_base_channel_ops ops={bind_host,active_host,dispatch_host,pending,finish_host};
 static DWORD start(fixture *f,HANDLE *consumed)
 {
     f->input=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(f->input);
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),consumed,SYNCHRONIZE,FALSE,0));
-    return frontend_base_channel_start(17,*consumed,f->input,&ops,f,&f->channel);
+    return frontend_base_channel_start(&f->key,17,*consumed,f->input,&ops,f,&f->channel);
 }
 static void stop(fixture *f)
 {
@@ -137,7 +139,7 @@ int main(int argc,char **argv)
         CloseHandle(process.hThread);
         a.input=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(a.input);
         CHECK(DuplicateHandle(GetCurrentProcess(),process.hProcess,GetCurrentProcess(),&wa,SYNCHRONIZE,FALSE,0));
-        CHECK(!frontend_base_channel_start(17,wa,a.input,&ops,&a,&a.channel));
+        CHECK(!frontend_base_channel_start(&a.key,17,wa,a.input,&ops,&a,&a.channel));
         a.write_entered=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(a.write_entered);
         request(&a,5,1,FALSE);
         CHECK(WaitForSingleObject(a.write_entered,5000)==WAIT_OBJECT_0);

@@ -6,7 +6,6 @@
 #include "compat/include/base_config.h"
 #include <base_server.h>
 #include <base_dispatch.h>
-#include "common/base_srv/base_startup.h"
 #include "common/base_srv/base_command.h"
 #include "compat/include/base_resource_scope.h"
 #include <stdio.h>
@@ -665,26 +664,32 @@ int main(int argc, char **argv)
     CHECK(!get_reply_capacity());
     {
         STARTUPINFOA original,decoded,saved;
-        broker_vdm_startup wire;
+        VDM_CHECK wire;
+        BASE_API_MSG msg={0};
+        BASE_CHECKVDM_MSG *command=&msg.u.CheckVDM;
+        command->CmdLine="X";
+        command->CmdLen=2;
+        command->StartupInfo=&original;
         memset(&original,0xa5,sizeof(original));
         original.dwX=1; original.dwY=2; original.dwXSize=3; original.dwYSize=4;
         original.dwXCountChars=5; original.dwYCountChars=6;
         original.dwFillAttribute=7; original.dwFlags=8; original.wShowWindow=0xffff;
-        OpenNtBaseEncodeStartup(&original,&wire);
-        CHECK(OpenNtBaseDecodeStartup(&wire,&decoded));
+        OpenNtBaseEncodeCheckCommand(command,&wire);
+        CHECK(OpenNtBaseDecodeCheckCommand(&wire,&msg,&decoded));
         CHECK(decoded.cb==sizeof(decoded) && decoded.dwX==1 && decoded.dwY==2);
         CHECK(decoded.dwXSize==3 && decoded.dwYSize==4 && decoded.dwXCountChars==5 && decoded.dwYCountChars==6);
         CHECK(decoded.dwFillAttribute==7 && decoded.dwFlags==8 && decoded.wShowWindow==0xffff);
         CHECK(!decoded.lpReserved && !decoded.lpDesktop && !decoded.lpTitle && !decoded.lpReserved2 && !decoded.cbReserved2);
         CHECK(!decoded.hStdInput && !decoded.hStdOutput && !decoded.hStdError);
-        saved=decoded; wire.show=0x10000;
-        CHECK(!OpenNtBaseDecodeStartup(&wire,&decoded) && !memcmp(&saved,&decoded,sizeof(saved)));
-        OpenNtBaseEncodeStartup(NULL,&wire);
-        CHECK(!wire.present && OpenNtBaseDecodeStartup(&wire,&decoded) && decoded.cb==0);
-        wire.flags=1;
-        CHECK(!OpenNtBaseDecodeStartup(&wire,&decoded));
-        wire.flags=0; wire.present=2;
-        CHECK(!OpenNtBaseDecodeStartup(&wire,&decoded));
+        saved=decoded; wire.startup.show=0x10000;
+        CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&msg,&decoded) && !memcmp(&saved,&decoded,sizeof(saved)));
+        command->StartupInfo=NULL;
+        OpenNtBaseEncodeCheckCommand(command,&wire);
+        CHECK(!wire.startup.present && OpenNtBaseDecodeCheckCommand(&wire,&msg,&decoded) && decoded.cb==0);
+        wire.startup.flags=1;
+        CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&msg,&decoded));
+        wire.startup.flags=0; wire.startup.present=2;
+        CHECK(!OpenNtBaseDecodeCheckCommand(&wire,&msg,&decoded));
         puts("PASS: nine source startup scalars roundtrip without native pointers/handles; absent and invalid forms checked");
     }
     {

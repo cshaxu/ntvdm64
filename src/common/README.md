@@ -21,7 +21,7 @@ policy. `rpc/` remains a separate sibling for product-specific RPC calls. Generi
 local RPC and I/O mechanics are owned by `src/lib-win32/rpc` and `src/lib-win32/pipe`.
 Final native file-path resolution belongs to `src/lib-win32/file`.
 
-The v71 service IDL is the single method list. MIDL reads it twice. The normal
+The v72 service IDL is the single method list. MIDL reads it twice. The normal
 pass emits signatures. The two-line ACF selects async and context concurrency
 from the same declarations. Preserve the ordering and types of existing calls.
 The management query uses its own RPC interface UUID and separate contract.

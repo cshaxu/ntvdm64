@@ -27,10 +27,9 @@ family_unit("obj/opennt-base-client/client.obj" "${NTVDM_REPO}/src/compat/privat
 family_archive("opennt-base-client.lib"
   "obj/opennt-base-client/client.obj")
 family_unit("obj/opennt-base-bindings/command.obj" "${NTVDM_REPO}/src/common/base_srv/base_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/opennt-base-bindings/startup.obj" "${NTVDM_REPO}/src/common/base_srv/base_startup.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/opennt-base-bindings/capture.obj" "${NTVDM_REPO}/src/compat/private/launch_check.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("common-base-srv-bindings.lib"
-  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/startup.obj" "obj/opennt-base-bindings/capture.obj" "obj/common/native_image.obj")
+  "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/capture.obj" "obj/common/native_image.obj")
 family_unit("obj/broker-transport/rpc_scope.obj" "${NTVDM_REPO}/src/common/base_srv/scope.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("common-base-srv-transport.lib"
   "obj/broker-transport/rpc_scope.obj")

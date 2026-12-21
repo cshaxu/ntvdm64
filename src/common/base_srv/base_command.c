@@ -5,10 +5,38 @@
 #include <basevdm.h>
 #include <vdmapi.h>
 #include "base_command.h"
-#include "base_startup.h"
 #include <string.h>
 #include <stdlib.h>
 #include <limits.h>
+/* XP copies only the eight consecutive DWORDs and wShowWindow.
+ * Never include addresses, reserved bytes or standard handles. */
+enum { startup_bytes=8*sizeof(DWORD) };
+typedef char startup_layout[(sizeof(broker_vdm_startup)==40 &&
+    offsetof(broker_vdm_startup,show)-offsetof(broker_vdm_startup,x)==startup_bytes &&
+    offsetof(STARTUPINFOA,wShowWindow)-offsetof(STARTUPINFOA,dwX)==startup_bytes)?1:-1];
+
+static void encode_startup(const STARTUPINFOA *s,broker_vdm_startup *out)
+{
+    if (!s) { ZeroMemory(out,sizeof(*out)); return; }
+    out->present=1;
+    memcpy(&out->x,&s->dwX,startup_bytes);
+    out->show=s->wShowWindow;
+}
+
+static BOOL decode_startup(const broker_vdm_startup *in,STARTUPINFOA *s)
+{
+    static const broker_vdm_startup absent={0};
+    if (in->present>1 || in->show>USHRT_MAX ||
+        (!in->present && memcmp(in,&absent,sizeof(absent)))) return FALSE;
+    ZeroMemory(s,sizeof(*s));
+    if (in->present) {
+        s->cb=sizeof(*s);
+        memcpy(&s->dwX,&in->x,startup_bytes);
+        s->wShowWindow=(WORD)in->show;
+    }
+    return TRUE;
+}
+
 #define CHECK_FIELDS(X) \
     X(0,CmdLine,CmdLen,USHORT) X(1,AppName,AppLen,USHORT) \
     X(2,PifFile,PifLen,USHORT) X(3,CurDirectory,CurDirectoryLen,USHORT) \
@@ -26,7 +54,7 @@ void OpenNtBaseEncodeCheckCommand(const BASE_CHECKVDM_MSG *m,VDM_CHECK *in)
     in->streams[0]=(ULONG)(ULONG_PTR)m->StdIn;
     in->streams[1]=(ULONG)(ULONG_PTR)m->StdOut;
     in->streams[2]=(ULONG)(ULONG_PTR)m->StdErr;
-    OpenNtBaseEncodeStartup(m->StartupInfo,&in->startup);
+    encode_startup(m->StartupInfo,&in->startup);
 #define BORROW(i,p,n,t) in->fields[i].size=m->n; in->fields[i].data=(BYTE *)m->p;
     CHECK_FIELDS(BORROW)
 #undef BORROW
@@ -42,7 +70,7 @@ BOOL OpenNtBaseDecodeCheckCommand(const VDM_CHECK *in,PBASE_API_MSG message,STAR
         if (!b->data || !b->size || (i<4 && b->size>USHRT_MAX) || b->data[b->size-1]) return FALSE;
         if (i==BROKER_VDM_ENVIRONMENT && b->size>1 && b->data[b->size-2]) return FALSE;
     }
-    if (!OpenNtBaseDecodeStartup(&in->startup,startup)) return FALSE;
+    if (!startup || !decode_startup(&in->startup,startup)) return FALSE;
     m->iTask=m->VDMState=0;
     m->BinaryType=in->binary_type;
     m->CodePage=in->code_page;
@@ -145,7 +173,7 @@ void OpenNtBaseFinishGetCommand(const BASE_API_MSG *message,VDM_GET_RESULT *out)
     out->state=m->VDMState;
     out->from_bat=m->fComingFromBat;
     out->standard_mask=!!m->StdIn | (!!m->StdOut<<1) | (!!m->StdErr<<2);
-    OpenNtBaseEncodeStartup(m->StartupInfo,&out->startup);
+    encode_startup(m->StartupInfo,&out->startup);
 #define REQUIRED(i,p,n,t) out->required[i]=m->n;
     CHECK_FIELDS(REQUIRED)
 #undef REQUIRED
@@ -163,7 +191,7 @@ BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *out,PBASE_API_MSG message,u
         (i<4 && out->required[i]>USHRT_MAX)) return FALSE;
     CHECK_FIELDS(CHECK)
 #undef CHECK
-    if (!OpenNtBaseDecodeStartup(&out->startup,m->StartupInfo)) return FALSE;
+    if (!decode_startup(&out->startup,m->StartupInfo)) return FALSE;
 #define APPLY(i,p,n,t) if (out->fields[i].size) memcpy(m->p,out->fields[i].data,out->fields[i].size); \
     m->n=(t)out->required[i];
     CHECK_FIELDS(APPLY)

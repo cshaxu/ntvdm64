@@ -33,7 +33,7 @@ import "wtypes.idl";
 
 [
     uuid(7d3e78bd-0472-4736-8797-e64e966d692e),
-    version(71.0),
+    version(72.0),
     pointer_default(unique)
 ]
 interface vdm_service
@@ -142,45 +142,7 @@ interface vdm_service
         [in, system_handle(sh_event)] HANDLE ready));
     /* Direct frontend channel attachments only. No input/frame payloads or
      * caller-selected worker identity pass through these methods. */
-    CONCURRENT_RPC(TakeFrontend,(VDM_CALL, FRONTEND_ATTACHMENTS));
     CONCURRENT_RPC(WaitFrontend,(VDM_CALL, FRONTEND_ATTACHMENTS));
-#ifndef SERVICE_ACF
-    typedef struct _DTASKMGR_KEY {
-        hyper instance;
-        unsigned long category;
-        unsigned long generation;
-        hyper object;
-    } DTASKMGR_KEY;
-    /* Copied service identities, not PID-only selectors, handles or pointers. */
-    typedef struct _DTASKMGR_WORKER {
-        DTASKMGR_KEY key;
-        DTASKMGR_KEY parent;
-        unsigned long depth;
-        unsigned long display_state;
-        unsigned long actions;
-        unsigned long process_id;
-        unsigned long kind;
-        unsigned long state;
-        hyper started_filetime;
-        unsigned long task;
-        /* Original DOS/WOW records or admitted native Direct records only. */
-        unsigned long stack_depth;
-        wchar_t image[260];
-        hyper frontend_vm; /* Display only; key remains the selector. */
-    } DTASKMGR_WORKER;
-    /* Read-only trace: no receipts, capabilities, handles or close actions. */
-    typedef struct _WORKER_TRACE_NODE {
-        hyper node;
-        hyper parent;
-        unsigned long relation,source,kind,state;
-        unsigned long process_id,task,flags,reserved;
-        unsigned long dos_psp,reserved2;
-        hyper entered_order,created_filetime;
-        wchar_t image[260];
-    } WORKER_TRACE_NODE;
-    /* Lifecycle capabilities are returned atomically with admission, not
-     * fetched through separate post-Connect RPCs. */
-#endif
     ASYNC_RPC(Connect,(UNREGISTERED_CALL, [out] unsigned long *server_protocol,
         [out] byte server_version[32],
         [out] VDM_CONNECTION *connection,

@@ -13,27 +13,19 @@ struct frontend_session_service {
     void (*channel_ready)(void);
 };
 /* One service-selected disposition path for healthy and faulted I/O. */
-static DWORD retirement(void *context,DWORD *action)
+static DWORD retirement(void *context,DWORD action)
 {
     frontend_session_service *scope=context;
-    DWORD error=OpenNtBaseClientRetireWorkerlessFrontend(&scope->key,action);
-    if(error)return error;
-    switch(*action) {
-    case OPENNT_FRONTEND_RETIRE_NONE:
-    case OPENNT_FRONTEND_RETIRE_FINAL_CLOSE:
-        return ERROR_SUCCESS;
-    case OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE:
+    DWORD error;
+    if(action==OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE) {
         error=frontend_session_return_console(scope->presentation);
         if(!error)error=OpenNtBaseClientFrontendCloseQuiesced(&scope->key);
         return error;
-    case OPENNT_FRONTEND_RETIRE_PARK:
-        error=frontend_session_park(scope->presentation);
-        if(error)return error;
-        if(scope->retire && !ResetEvent(scope->retire))return GetLastError();
-        return OpenNtBaseClientFrontendLeaseReady(&scope->key);
-    default:
-        return ERROR_INVALID_DATA;
     }
+    error=frontend_session_park(scope->presentation);
+    if(error)return error;
+    if(scope->retire && !ResetEvent(scope->retire))return GetLastError();
+    return OpenNtBaseClientFrontendLeaseReady(&scope->key);
 }
 
 static DWORD prepare_requests(void *context)
@@ -60,18 +52,12 @@ static DWORD prepare_requests(void *context)
 
     return ERROR_SUCCESS;
 }
-static DWORD next_request(void *context,DWORD *request,HANDLE *worker)
-{frontend_session_service *scope=context;return OpenNtBaseClientFrontendRequest(&scope->key,request,worker);}
 static DWORD start_channel(void *context,DWORD request,HANDLE worker,void **output)
 {
     frontend_session_service *scope=context;
     frontend_io_channel *channel=NULL;
     DWORD error;
     *output=NULL;
-    if(!scope->presentation) {
-        error=frontend_session_create(&scope->presentation);
-        if(error){CloseHandle(worker);return error;}
-    }
     error=frontend_io_channel_start_request(&scope->key,request,worker,scope->presentation,&channel);
     if(error)return error;
     *output=channel;
@@ -82,10 +68,6 @@ static DWORD stop_channel(void *context,void *channel)
 {(void)context;return frontend_io_channel_stop(channel);}
 static HANDLE channel_thread(void *context,void *channel)
 {(void)context;return frontend_io_channel_thread(channel);}
-static DWORD disconnected(void *context)
-{frontend_session_service *scope=context;return OpenNtBaseClientFrontendIoDisconnected(&scope->key);}
-static DWORD fault(void *context)
-{frontend_session_service *scope=context;return OpenNtBaseClientCloseFrontendInstance(&scope->key);}
 DWORD frontend_service_close(frontend_session_service *scope)
 {
     DWORD error,step;
@@ -112,8 +94,8 @@ static DWORD service_start(const common_frontend_key *key,HANDLE notification,HA
 {
     frontend_session_service *scope;
     DWORD error;
-    static const frontend_base_service_ops ops={retirement,prepare_requests,next_request,
-        start_channel,stop_channel,channel_thread,disconnected,fault};
+    static const frontend_base_service_ops ops={retirement,prepare_requests,
+        start_channel,stop_channel,channel_thread};
     if(!key || !key->instance || !key->generation || !output || !notification)return ERROR_INVALID_PARAMETER;
     *output=NULL;
     scope=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*scope));
@@ -128,7 +110,7 @@ static DWORD service_start(const common_frontend_key *key,HANDLE notification,HA
         if(error)goto fail;
     }
     error=frontend_session_create(&scope->presentation);if(error)goto fail;
-    error=frontend_base_service_start(notification,retire,scope->broker,scope->state_changed,
+    error=frontend_base_service_start(&scope->key,notification,retire,scope->broker,scope->state_changed,
         &ops,scope,&scope->base);
     if(error)goto fail;
     *output=scope;return ERROR_SUCCESS;

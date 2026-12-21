@@ -2,7 +2,7 @@
 typedef struct {
  LONG (*status)(DWORD);
  LONG (*check)(BASE_CHECKVDM_MSG *);
- LONG (*get)(BASE_GET_NEXT_VDM_COMMAND_MSG *,HANDLE *,ULONGLONG *);
+ LONG (*get)(BASE_GET_NEXT_VDM_COMMAND_MSG *,ULONGLONG *);
  LONG (*exit_vdm)(BOOL,BOOL,ULONG,ULONG *);
  LONG (*exit_code)(HANDLE,ULONG *);
  LONG (*reenter)(ULONG);

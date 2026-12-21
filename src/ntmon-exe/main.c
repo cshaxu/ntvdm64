@@ -371,15 +371,14 @@ static void render_trace(HANDLE output,MONITOR_STATE *state,
 {
     monitor_trace_row order[TASK_TRACE_MAX_NODES];uint32_t visible=0;
     WCHAR line[640],rule[MONITOR_MODAL_WIDTH-1];FILETIME time;uint64_t now;
-    C_ASSERT(sizeof(WORKER_TRACE_NODE)==sizeof(common_task_trace_node));
-    if(!error && !monitor_trace_order((const common_task_trace_node *)nodes,count,order,&visible))error=ERROR_INVALID_DATA;
+    if(!error && !monitor_trace_order(nodes,count,order,&visible))error=ERROR_INVALID_DATA;
     if(error)visible=0;
     state->trace_count=visible;state->trace_limit=0;
     if(visible<=MONITOR_MODAL_ROWS)state->trace_first=0;
     else if(state->trace_first>visible-MONITOR_MODAL_ROWS)state->trace_first=visible-MONITOR_MODAL_ROWS;
     GetSystemTimeAsFileTime(&time);now=((uint64_t)time.dwHighDateTime<<32)|time.dwLowDateTime;
     for(uint32_t index=0;index<visible;++index) {
-        monitor_trace_primary((const common_task_trace_node *)&nodes[order[index].index],index+1,now,0,line,ARRAYSIZE(line));
+        monitor_trace_primary(&nodes[order[index].index],index+1,now,0,line,ARRAYSIZE(line));
         ULONG length=(ULONG)wcslen(line);
         if(length>MONITOR_MODAL_WIDTH-4 && length-(MONITOR_MODAL_WIDTH-4)>state->trace_limit)
             state->trace_limit=length-(MONITOR_MODAL_WIDTH-4);
@@ -394,7 +393,7 @@ static void render_trace(HANDLE output,MONITOR_STATE *state,
     modal_line(output,y++,L"",L'\x2502',L'\x2502');
     modal_line(output,y++,L"  ID  METHOD   TYPE    ELAPSED    TASK",L'\x2502',L'\x2502');
     for(uint32_t index=state->trace_first;index<visible && index<state->trace_first+MONITOR_MODAL_ROWS;++index) {
-        const common_task_trace_node *node=(const common_task_trace_node *)&nodes[order[index].index];
+        const common_task_trace_node *node=&nodes[order[index].index];
         /* Pan only the image, keeping the method and type columns fixed. */
         line[0]=line[1]=L' ';
         monitor_trace_primary(node,index+1,now,state->trace_offset,line+2,ARRAYSIZE(line)-2);

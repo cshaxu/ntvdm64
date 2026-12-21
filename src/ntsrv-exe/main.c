@@ -236,76 +236,29 @@ error_status_t Server_RevokeStream(PRPC_ASYNC_STATE async,handle_t binding,VDM_C
 error_status_t Server_TaskSnapshot(PRPC_ASYNC_STATE async,handle_t binding,HANDLE process,ULONG protocol,
     unsigned char application_version[32],ULONG *count,DTASKMGR_WORKER **entries)
 {
-    OPENNT_BASE_WORKER_INFO *local=NULL;
     DWORD pid,error;
-    uint32_t actual=0,index;
-    uint64_t service_epoch=0;
-    if (!count || !entries) return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
+    uint32_t actual=0;
+    uint64_t service_epoch;
+    if(!count || !entries)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
     *count=0; *entries=NULL;
     error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if (error) return basesrv_complete_rpc(async,error);
-    error=basesrv_management_version(protocol,application_version);
-    if (!error) error=OpenNtBaseServiceSnapshotCopy(service,&service_epoch,&local,&actual);
-    if (error) goto done;
-    if (actual) {
-        if ((size_t)actual>SIZE_MAX/sizeof(**entries)) {
-            error=ERROR_ARITHMETIC_OVERFLOW;goto done;
-        }
-        *entries=MIDL_user_allocate(sizeof(**entries)*(size_t)actual);
-        if (!*entries) { error=ERROR_NOT_ENOUGH_MEMORY; goto done; }
-        for (index=0;index<actual;++index) {
-            (*entries)[index].key.instance=(hyper)local[index].key.instance;
-            (*entries)[index].key.category=local[index].key.category;
-            (*entries)[index].key.generation=local[index].key.generation;
-            (*entries)[index].key.object=(hyper)local[index].key.object;
-            (*entries)[index].parent.instance=(hyper)local[index].parent.instance;
-            (*entries)[index].parent.category=local[index].parent.category;
-            (*entries)[index].parent.generation=local[index].parent.generation;
-            (*entries)[index].parent.object=(hyper)local[index].parent.object;
-            (*entries)[index].depth=local[index].depth;
-            (*entries)[index].display_state=local[index].display_state;
-            (*entries)[index].actions=local[index].actions;
-            (*entries)[index].process_id=local[index].process_id;
-            (*entries)[index].kind=local[index].kind;
-            (*entries)[index].state=local[index].state;
-            (*entries)[index].started_filetime=(hyper)local[index].started_filetime;
-            (*entries)[index].task=local[index].task;
-            (*entries)[index].stack_depth=local[index].stack_depth;
-            (*entries)[index].frontend_vm=(hyper)local[index].frontend_vm;
-            memcpy((*entries)[index].image,local[index].image,sizeof(local[index].image));
-        }
-    }
-    *count=actual;
-done:
-    if (local) HeapFree(GetProcessHeap(),0,local);
-    if (error && *entries) { MIDL_user_free(*entries); *entries=NULL; }
-    if (error) *count=0;
+    if(!error)error=basesrv_management_version(protocol,application_version);
+    if(!error)error=OpenNtBaseServiceSnapshotCopy(service,&service_epoch,entries,&actual);
+    if(!error)*count=actual;
     return basesrv_complete_rpc(async,error);
 }
 error_status_t Server_WorkerTaskTrace(PRPC_ASYNC_STATE async,handle_t binding,HANDLE process,ULONG protocol,
     unsigned char application_version[32],DTASKMGR_KEY *key,ULONG *coverage,
     ULONG *count,WORKER_TRACE_NODE **entries)
 {
-    OPENNT_BASE_MANAGEMENT_KEY selector;
-    common_task_trace_node *local=NULL;
     uint32_t actual=0,flags=0;
     DWORD pid,error;
     if(!coverage || !count || !entries)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
     *coverage=0;*count=0;*entries=NULL;
     if(!key)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
-    selector.instance=(uint64_t)key->instance;selector.category=key->category;
-    selector.generation=key->generation;selector.object=(uint64_t)key->object;
     error=broker_rpc_peer_process(&scope,binding,process,&pid);
     if(!error)error=basesrv_management_version(protocol,application_version);
-    if(!error)error=OpenNtBaseServiceTaskTrace(service,&selector,&flags,&local,&actual);
-    if(!error && actual) {
-        /* Identical fixed copied layouts; never serialize native pointers. */
-        C_ASSERT(sizeof(WORKER_TRACE_NODE)==sizeof(common_task_trace_node));
-        *entries=MIDL_user_allocate((size_t)actual*sizeof(**entries));
-        if(!*entries)error=ERROR_NOT_ENOUGH_MEMORY;
-        else memcpy(*entries,local,(size_t)actual*sizeof(**entries));
-    }
-    if(local)HeapFree(GetProcessHeap(),0,local);
+    if(!error)error=OpenNtBaseServiceTaskTrace(service,key,&flags,entries,&actual);
     if(!error){*coverage=flags;*count=actual;}
     return basesrv_complete_rpc(async,error);
 }
@@ -326,8 +279,7 @@ error_status_t Server_ObserveNativeCreationAsync(PRPC_ASYNC_STATE async,handle_t
 {
     DWORD result=basesrv_observe_native_creation(binding,reporter,protocol,application_version,child,flags,node);
     /* Same authenticated fact handler; async completion is not task completion. */
-    (void)RpcAsyncCompleteCall(async,&result);
-    return ERROR_SUCCESS; /* Actual reply is supplied through async completion. */
+    return basesrv_complete_rpc(async,result);
 }
 error_status_t Server_ObserveDosEventAsync(PRPC_ASYNC_STATE async,handle_t binding,
     VDM_CONNECTION connection,HANDLE process,ULONG generation,ULONG protocol,
@@ -338,26 +290,20 @@ error_status_t Server_ObserveDosEventAsync(PRPC_ASYNC_STATE async,handle_t bindi
     if(!result)result=basesrv_management_version(protocol,application_version);
     if(!result && (!fact || gap>1))result=ERROR_INVALID_PARAMETER;
     if(!result)result=OpenNtBaseServiceObserveDosEvent(connection,pid,generation,fact,gap!=0);
-    (void)RpcAsyncCompleteCall(async,&result);
-    return ERROR_SUCCESS;
+    return basesrv_complete_rpc(async,result);
 }
 
 error_status_t Server_CloseManagementNode(PRPC_ASYNC_STATE async,handle_t binding,HANDLE process,ULONG protocol,
     unsigned char application_version[32],DTASKMGR_KEY *key)
 {
     DWORD pid,error;
-    OPENNT_BASE_MANAGEMENT_KEY selector;
-    if(!key){error=ERROR_INVALID_PARAMETER;goto complete;}
-    selector.instance=(uint64_t)key->instance;selector.category=key->category;
-    selector.generation=key->generation;selector.object=(uint64_t)key->object;
+    if(!key)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
     error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if (error) goto complete;
+    if(error)return basesrv_complete_rpc(async,error);
     error=basesrv_management_version(protocol,application_version);
-    if (!error) error=OpenNtBaseServiceCloseManagementNode(service,&selector);
+    if(!error)error=OpenNtBaseServiceCloseManagementNode(service,key);
     basesrv_schedule_empty_stop();
-complete:
-    (void)RpcAsyncCompleteCall(async,&error);
-    return ERROR_SUCCESS;
+    return basesrv_complete_rpc(async,error);
 }
 void __RPC_USER VDM_CONNECTION_rundown(VDM_CONNECTION connection)
 {
@@ -718,17 +664,6 @@ error_status_t Server_AttachFrontendRequest(PRPC_ASYNC_STATE async,handle_t bind
     (void)RpcAsyncCompleteCall(async,&error);
     return ERROR_SUCCESS;
 }
-error_status_t Server_TakeFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    ULONG generation,HANDLE *pipe,HANDLE *frontend,ULONG *frontend_generation,HANDLE *ready)
-{
-    DWORD pid,error;
-    *pipe=NULL; *frontend=NULL; *frontend_generation=0;*ready=NULL;
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceTakeFrontend(connection,pid,generation,
-        pipe,frontend,frontend_generation,ready);
-    (void)RpcAsyncCompleteCall(async,&error);
-    return ERROR_SUCCESS;
-}
 error_status_t Server_WaitFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
     ULONG generation,HANDLE *pipe,HANDLE *frontend,ULONG *frontend_generation,HANDLE *ready)
 {
@@ -910,8 +845,7 @@ error_status_t Server_Disconnect(PRPC_ASYNC_STATE async,handle_t binding,HANDLE 
     if (!result) result=OpenNtBaseServiceDisconnect(*connection);
     if (!result) *connection=NULL;
     if (!result) basesrv_schedule_empty_stop();
-    (void)RpcAsyncCompleteCall(async,&result);
-    return ERROR_SUCCESS;
+    return basesrv_complete_rpc(async,result);
 }
 int main(void)
 {
@@ -930,7 +864,7 @@ int main(void)
         (void)OpenNtBaseServiceStop(service);
         return (int)error;
     }
-    result=RpcServerRegisterIf3(Server_vdm_service_v71_0_s_ifspec,NULL,NULL,
+    result=RpcServerRegisterIf3(Server_vdm_service_v72_0_s_ifspec,NULL,NULL,
         RPC_IF_ALLOW_SECURE_ONLY | RPC_IF_ALLOW_LOCAL_ONLY,RPC_C_LISTEN_MAX_CALLS_DEFAULT,
         (unsigned)-1,authorize,NULL);
     if (!result) {
@@ -961,7 +895,7 @@ int main(void)
         if (result) basesrv_idle_fatal("RpcMgmtWaitServerListen",result);
     }
     {
-        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v71_0_s_ifspec,NULL,TRUE);
+        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v72_0_s_ifspec,NULL,TRUE);
         if (!result && cleanup) result=cleanup;
     }
     if (idle_timer) CloseHandle(idle_timer);

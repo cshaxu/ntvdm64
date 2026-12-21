@@ -1,6 +1,7 @@
 /* Unit identity/rundown contract, not transport or admission proof. Seed two
  * trusted worker watches with real process objects; link production archive.
  * Real Bind/Hook/RPC acceptance is covered by verify-native-observation. */
+#include <stdlib.h>
 #include <service_internal.h>
 #include <stdio.h>
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL %u: %s\n",__LINE__,#x);return 1;}}while(0)
@@ -29,7 +30,7 @@ int main(void)
     CHECK(rows[1].node==first && rows[1].parent==rows[0].node && rows[1].relation==TASK_TRACE_OBSERVED);
     CHECK(rows[0].entered_order && rows[1].entered_order>rows[0].entered_order &&
         rows[0].created_filetime && rows[1].created_filetime);
-    CHECK(rows[1].flags&TASK_TRACE_REQUESTED_SUSPENDED);HeapFree(GetProcessHeap(),0,rows);rows=NULL;
+    CHECK(rows[1].flags&TASK_TRACE_REQUESTED_SUSPENDED);free(rows);rows=NULL;
     {
         OPENNT_BASE_WORKER_INFO *tree=NULL;uint64_t epoch=0;uint32_t actual=0;
         CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&actual) && actual==3);
@@ -38,7 +39,7 @@ int main(void)
             tree[1].parent.object==tree[0].key.object && !tree[1].actions);
         CHECK(tree[2].key.category==MANAGEMENT_WORKER && tree[2].key.generation==7);
         CHECK(OpenNtBaseServiceCloseManagementNode(service,&tree[1].key)==ERROR_NOT_SUPPORTED);
-        HeapFree(GetProcessHeap(),0,tree);
+        free(tree);
     }
     {
         /* Trusted projection timestamps, not OS creation/execution proof. */
@@ -59,7 +60,7 @@ int main(void)
         CHECK(tree[1].key.category==MANAGEMENT_NATIVE_TASK && tree[2].parent.object==tree[1].key.object);
         CHECK(tree[3].key.generation==24 && tree[4].key.generation==23 &&
             tree[5].key.generation==20 && tree[6].key.generation==21 && tree[7].key.generation==7);
-        HeapFree(GetProcessHeap(),0,tree);
+        free(tree);
         EnterCriticalSection(&service->lock);
         for(uint32_t index=0;index<5;++index)RemoveEntryList(&seeded[index].link);
         LeaveCriticalSection(&service->lock);
@@ -77,7 +78,7 @@ int main(void)
     EnterCriticalSection(&service->lock);service->observation_count=2;LeaveCriticalSection(&service->lock);
     CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&flags,&rows,&count) && count==2);
     CHECK(flags&TASK_TRACE_TRUNCATED);
-    HeapFree(GetProcessHeap(),0,rows);rows=NULL;
+    free(rows);rows=NULL;
     /* A subsequent trusted Direct bind in the same worker cannot reuse an
      * old process node identity or reparent its existing observed child. */
     EnterCriticalSection(&service->lock);
@@ -86,7 +87,7 @@ int main(void)
     CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&flags,&rows,&count) && count==3);
     CHECK(rows[2].relation==TASK_TRACE_DIRECT && rows[2].node!=rows[0].node &&
         rows[1].node==first && rows[1].parent==rows[0].node);
-    HeapFree(GetProcessHeap(),0,rows);rows=NULL;
+    free(rows);rows=NULL;
     /* Same display PID is not a worker identity. Generation8 must not expose
      * generation7 history, even with the same actual process in this unit seed. */
     replacement.service=service;replacement.kind=OPENNT_BASE_WORKER_NATIVE;
@@ -103,7 +104,7 @@ int main(void)
         CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&actual) && actual==3);
         CHECK(service->observation_count==2);
         for(uint32_t index=0;index<actual;++index)CHECK(tree[index].process_id!=child.dwProcessId);
-        HeapFree(GetProcessHeap(),0,tree);
+        free(tree);
     }
     EnterCriticalSection(&service->lock);RemoveEntryList(&replacement.link);LeaveCriticalSection(&service->lock);
     /* Stop cancels pending process waits outside the lock. References are

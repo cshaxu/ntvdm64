@@ -1,7 +1,9 @@
 #include "service.h"
+#include "common/base_srv/frontend_client.h"
 #include "common/protocol/frontend_lifecycle.h"
 
 struct frontend_base_service {
+    const common_frontend_key *key;
     HANDLE notification,stop,thread,retire,state_changed,broker;
     BOOL retire_requested,return_prepared;
     void *channel,*context;
@@ -9,26 +11,29 @@ struct frontend_base_service {
 };
 static DWORD frontend_retirement(frontend_base_service *scope,DWORD *action)
 {
-    DWORD error=scope->ops.retirement(scope->context,action);
+    DWORD error=OpenNtBaseClientRetireWorkerlessFrontend(scope->key,action);
     if(error)return error;
     switch(*action) {
     case OPENNT_FRONTEND_RETIRE_NONE:
     case OPENNT_FRONTEND_RETIRE_FINAL_CLOSE:return ERROR_SUCCESS;
-    case OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE:scope->return_prepared=TRUE;return ERROR_SUCCESS;
-    case OPENNT_FRONTEND_RETIRE_PARK:scope->retire_requested=FALSE;return ERROR_SUCCESS;
+    case OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE:
+    case OPENNT_FRONTEND_RETIRE_PARK:
+        if(scope->ops.retirement && (error=scope->ops.retirement(scope->context,*action)))return error;
+        if(*action==OPENNT_FRONTEND_RETIRE_PARK)scope->retire_requested=FALSE;
+        else scope->return_prepared=TRUE;
+        return ERROR_SUCCESS;
     default:return ERROR_INVALID_DATA;
     }
 }
 static DWORD serve_requests(frontend_base_service *scope)
 {
-    DWORD error;
-    error=scope->ops.prepare_requests(scope->context);
+    DWORD error=scope->ops.prepare_requests ? scope->ops.prepare_requests(scope->context) : 0;
     if(error)return error;
     for (;;) {
         HANDLE worker=NULL;
         DWORD request=0;
         if (WaitForSingleObject(scope->stop,0)==WAIT_OBJECT_0) return ERROR_SUCCESS;
-        error=scope->ops.request(scope->context,&request,&worker);
+        error=OpenNtBaseClientFrontendRequest(scope->key,&request,&worker);
         if(error==ERROR_NOT_FOUND) {
             /* EOF is a transport failure unless NTSRV has authorized
              * release. It cannot itself choose the next logical owner. */
@@ -44,7 +49,7 @@ static DWORD serve_requests(frontend_base_service *scope)
             error=scope->ops.channel_stop(scope->context,scope->channel);
             if(error)return error;
             scope->channel=NULL;
-            error=scope->ops.disconnected(scope->context);
+            error=OpenNtBaseClientFrontendIoDisconnected(scope->key);
             if(error)return error;
             continue;
         }
@@ -100,7 +105,7 @@ static DWORD WINAPI frontend_pump(void *context)
     /* Stop admitting I/O after a fault, but do not close the presentation or
      * report restoration before NTSRV's instruction. Submission is one-shot;
      * failure does not authorize local exit, reconnection or replay. */
-    step=scope->ops.fault(scope->context);
+    step=OpenNtBaseClientCloseFrontendInstance(scope->key);
     for(;;) {
         if(WaitForSingleObject(scope->broker,0)==WAIT_OBJECT_0)return ERROR_INVALID_HANDLE;
         if(!step) {
@@ -138,16 +143,17 @@ DWORD frontend_base_service_stop(frontend_base_service *scope)
     HeapFree(GetProcessHeap(),0,scope);
     return ERROR_SUCCESS;
 }
-DWORD frontend_base_service_start(HANDLE notification,HANDLE retire,HANDLE broker,
+DWORD frontend_base_service_start(const common_frontend_key *key,HANDLE notification,HANDLE retire,HANDLE broker,
     HANDLE state_changed,const frontend_base_service_ops *ops,void *context,frontend_base_service **output)
 {
     frontend_base_service *scope;
     DWORD error;
     if(!output)return ERROR_INVALID_PARAMETER;
     *output=NULL;
-    if(!notification || (broker && !state_changed) || !ops)return ERROR_INVALID_PARAMETER;
+    if(!key || !notification || (broker && !state_changed) || !ops)return ERROR_INVALID_PARAMETER;
     scope=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*scope));
     if(!scope)return ERROR_NOT_ENOUGH_MEMORY;
+    scope->key=key;
     scope->notification=notification;scope->retire=retire;scope->broker=broker;
     scope->state_changed=state_changed;scope->ops=*ops;scope->context=context;
     scope->stop=CreateEventW(NULL,TRUE,FALSE,NULL);

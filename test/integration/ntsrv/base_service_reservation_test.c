@@ -181,7 +181,7 @@ static int management_frontend_close(void)
             tree[0].started_filetime==tree[1].started_filetime &&
             tree[0].key.generation==generation && tree[1].key.generation==generation+1 &&
             tree[1].display_state==MANAGEMENT_CLOSING);
-        HeapFree(GetProcessHeap(),0,tree);tree=NULL;
+        free(tree);tree=NULL;
     }
     CHECK(!OpenNtBaseServiceFrontendStateChangedInstance(root,child.dwProcessId,generation,&root->frontend.key,&changed));
     while(WaitForSingleObject(changed,0)==WAIT_OBJECT_0) {}
@@ -200,7 +200,7 @@ static int management_frontend_close(void)
     CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0 && GetExitCodeThread(thread,&exit) && !exit);
     /* Accepted RPC no longer supplies a process-exit wait for the observer. */
     CHECK(WaitForSingleObject(child.hProcess,10000)==WAIT_OBJECT_0);
-    HeapFree(GetProcessHeap(),0,tree);tree=NULL;
+    free(tree);tree=NULL;
     CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count) && !count && !tree);
     CHECK(!OpenNtBaseServiceDisconnect(root));
     CHECK(OpenNtBaseServiceIsEmpty(service) && OpenNtBaseServiceStop(service));
@@ -453,7 +453,7 @@ static int management_frontend_close_ordering(unsigned phase,unsigned competing)
     CHECK(!OpenNtBaseServiceDisconnect(worker));
     if(root)CHECK(!OpenNtBaseServiceDisconnect(root));
     CHECK(OpenNtBaseServiceStop(service));
-    HeapFree(GetProcessHeap(),0,tree);CloseHandle(capability);
+    free(tree);CloseHandle(capability);
     CloseHandle(worker_child.hThread);CloseHandle(worker_child.hProcess);
     CloseHandle(root_child.hThread);CloseHandle(root_child.hProcess);
     puts("PASS accepted close outlives caller; event-driven phases, participant loss and Console-close only");
@@ -1077,7 +1077,7 @@ static DWORD snapshot_worker(OPENNT_BASE_SERVICE *service,uint64_t *epoch,
         if(!*count)*worker=tree[i];
         ++*count;
     }
-    if(tree)HeapFree(GetProcessHeap(),0,tree);
+    if(tree)free(tree);
     return error;
 }
 int main(int argc,char **argv)
@@ -1252,7 +1252,7 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseServiceWorkerReservation(worker,&claimed,&task,&console));
         CHECK(claimed==reservation && !task && console && !DOSHead && !BaseSrvFindSharedWowBySequence(wowGeneration));
         CHECK(!snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount));
-        CHECK(workerInfoCount==1 && workerInfo.kind==2 && workerInfo.sequence==workerGeneration &&
+        CHECK(workerInfoCount==1 && workerInfo.kind==2 && workerInfo.key.generation==workerGeneration &&
             workerInfo.process_id==child.dwProcessId && workerInfo.state);
         /* Cancellation before backend registration has its own isolated
          * preparing-worker-exit case; do not close this admission fixture. */
@@ -1450,7 +1450,7 @@ int main(int argc,char **argv)
             /* Re-registering presentation does not turn an ordinary attached
              * native process into a broker Direct task. */
             CHECK(workerInfoCount==1 && workerInfo.kind==2 && !workerInfo.stack_depth &&
-                workerInfo.process_id==child.dwProcessId && workerInfo.sequence==workerGeneration);
+                workerInfo.process_id==child.dwProcessId && workerInfo.key.generation==workerGeneration);
             old_generation=root_generation;
             CHECK(!queue_native_fixture(launcher,GetCurrentProcessId(),
                 launcherGeneration,capability,native_payload));
@@ -1470,7 +1470,7 @@ int main(int argc,char **argv)
                 CHECK(tree[2].key.category==MANAGEMENT_NATIVE_TASK && !tree[2].depth &&
                     tree[2].process_id==laterChild.dwProcessId && !tree[2].actions);
                 CHECK(OpenNtBaseServiceCloseManagementNode(service,&tree[0].key)==ERROR_NOT_FOUND);
-                HeapFree(GetProcessHeap(),0,tree);
+                free(tree);
             }
             CHECK(!OpenNtBaseServiceReconcileFrontends(service));
             CHECK(WaitForSingleObject(shutdown,0)==WAIT_TIMEOUT);
@@ -1512,7 +1512,7 @@ int main(int argc,char **argv)
                 CHECK(tree[2].key.generation==workerGeneration && tree[2].parent.generation==old_generation);
                 CHECK(tree[3].key.category==MANAGEMENT_NATIVE_TASK &&
                     tree[3].process_id==laterChild.dwProcessId && !tree[3].actions);
-                HeapFree(GetProcessHeap(),0,tree);
+                free(tree);
             }
             CHECK(OpenNtBaseServiceRequestFrontend(launcher,GetCurrentProcessId(),
                 launcherGeneration,capability)==ERROR_ACCESS_DENIED);
@@ -1796,7 +1796,7 @@ int main(int argc,char **argv)
             CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count));
             for(index=0;index<count;++index)
                 if(tree[index].key.category==MANAGEMENT_FRONTEND && tree[index].key.generation==launcherGeneration)key=tree[index].key;
-            HeapFree(GetProcessHeap(),0,tree);
+            free(tree);
             CHECK(key.generation && !OpenNtBaseServiceCloseManagementNode(service,&key));
         }
         CHECK(WaitForSingleObject(self,0)==WAIT_TIMEOUT);
@@ -1943,7 +1943,7 @@ int main(int argc,char **argv)
         CloseHandle(close);CloseHandle(shutdown);CloseHandle(capability);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);CloseHandle(self);
         CloseHandle(stdinRead);CloseHandle(stdinWrite);CloseHandle(stdoutRead);CloseHandle(stdoutWrite);
-        HeapFree(GetProcessHeap(),0,tree);
+        free(tree);
         puts("PASS late reservation claim joins Console-close quiescence barrier");
         return 0;
     }
@@ -2258,7 +2258,7 @@ int main(int argc,char **argv)
     CHECK(claimed==reservation && task==reply.u.CheckVDM.iTask && console!=NULL);
     /* Check the production tree against authenticated worker registration. */
     CHECK(snapshot_worker(service,&managementEpoch,&workerInfo,&workerInfoCount)==ERROR_SUCCESS);
-    CHECK(workerInfoCount==1 && workerInfo.sequence==workerGeneration &&
+    CHECK(workerInfoCount==1 && workerInfo.key.generation==workerGeneration &&
         workerInfo.started_filetime!=0 && !wcscmp(workerInfo.image,L"MEM.EXE"));
     {
         OPENNT_BASE_WORKER_INFO *copied=NULL;
@@ -2282,7 +2282,7 @@ int main(int argc,char **argv)
                 trace[0].relation==TASK_TRACE_DIRECT && trace[0].source==TASK_TRACE_SOURCE_RECORD &&
                 !wcscmp(trace[0].image,L"MEM.EXE"));
             if(trace && trace_count==1)firstTraceIdentity=trace[0].node;
-            HeapFree(GetProcessHeap(),0,trace);trace=NULL;
+            free(trace);trace=NULL;
             ++selector.instance;
             CHECK(OpenNtBaseServiceTaskTrace(service,&selector,&coverage,&trace,&trace_count)==ERROR_INVALID_HANDLE);
             CHECK(!trace && !trace_count && !coverage);
@@ -2300,7 +2300,7 @@ int main(int argc,char **argv)
             CHECK(OpenNtBaseServiceCloseManagementNode(service,&stale)==ERROR_NOT_FOUND);
             CHECK(WaitForSingleObject(child.hProcess,0)==WAIT_TIMEOUT);
         }
-        HeapFree(GetProcessHeap(),0,copied);
+        free(copied);
         copied=(OPENNT_BASE_WORKER_INFO *)(ULONG_PTR)1;
         copiedEpoch=1;copiedCount=1;
         CHECK(OpenNtBaseServiceSnapshotCopy(NULL,&copiedEpoch,&copied,&copiedCount)==ERROR_INVALID_PARAMETER);
@@ -2407,7 +2407,7 @@ int main(int argc,char **argv)
          * The original record proves completion even without a guest
          * callback. That ended observation must not survive as history. */
         CHECK(trace[0].state==TASK_TRACE_LIVE);
-        if(trace)HeapFree(GetProcessHeap(),0,trace);
+        if(trace)free(trace);
     }
     {
         HANDLE pending=NULL,ui=NULL,ready=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -2917,7 +2917,7 @@ int main(int argc,char **argv)
             }
         }
         CHECK(wowRows==1 && taskRows==1);
-        HeapFree(GetProcessHeap(),0,tree);
+        free(tree);
     }
     {
         OPENNT_BASE_WORKER_INFO *tree=NULL;
@@ -2940,7 +2940,7 @@ int main(int argc,char **argv)
             }
         }
         CHECK(taskKey.object==ticket);
-        HeapFree(GetProcessHeap(),0,tree);tree=NULL;
+        free(tree);tree=NULL;
         CHECK(OpenNtBaseServiceCloseManagementNode(service,&taskKey)==ERROR_SUCCESS);
         /* Repeated user intent is idempotent: one local delivery only. */
         CHECK(OpenNtBaseServiceCloseManagementNode(service,&taskKey)==ERROR_SUCCESS);

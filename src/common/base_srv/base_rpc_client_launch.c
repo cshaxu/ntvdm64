@@ -59,9 +59,10 @@ static void revoke_streams(const common_rpc_connection *client,const ULONG recei
     }
 }
 
-static NTSTATUS rpc_failure(DWORD error)
+static NTSTATUS transport_status(DWORD error)
 {
     DWORD disconnect=OpenNtBaseClientFailure(0);
+    if (!disconnect && !error) return STATUS_SUCCESS;
     SetLastError(disconnect ? disconnect : error);
     return disconnect==ERROR_INVALID_HANDLE ? STATUS_PORT_DISCONNECTED : STATUS_UNSUCCESSFUL;
 }
@@ -143,10 +144,10 @@ static NTSTATUS check_command(PBASE_CHECKVDM_MSG command)
 done:
     release_handle_array(parent_events,parent_event_count);
     if (error) revoke_streams(&client,input.streams);
-    return error ? rpc_failure(error) : reply.status;
+    return error ? transport_status(error) : reply.status;
 }
 
-static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait, ULONGLONG *direct)
+static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, ULONGLONG *direct)
 {
     common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     BASE_API_MSG decoded={0};
@@ -160,7 +161,7 @@ static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait,
     DWORD error;
     *command=*result;
     if (!OpenNtBaseEncodeGetCommand(&decoded,&input))
-        return rpc_failure(ERROR_INVALID_DATA);
+        return transport_status(ERROR_INVALID_DATA);
     BASE_CALL(error,client,Client_Get,&input,&wait_event_count,&wait_events,
         &pipe_mask,&pipe_count,&pipe_handles,&file_mask,&file_count,&file_handles,
         &reply);
@@ -176,7 +177,7 @@ static NTSTATUS get_command(PBASE_GET_NEXT_VDM_COMMAND_MSG result, HANDLE *wait,
     command->StdIn=streams[0];
     command->StdOut=streams[1];
     command->StdErr=streams[2];
-    *wait=command->WaitObjectForVDM=wait_event_count ? wait_events[0] : NULL;
+    command->WaitObjectForVDM=wait_event_count ? wait_events[0] : NULL;
     if (wait_event_count) wait_events[0]=NULL;
     *result=*command;
 done:
@@ -184,7 +185,7 @@ done:
     release_handle_array(pipe_handles,pipe_count);
     release_handle_array(file_handles,file_count);
     OpenNtBaseReleaseGetCommand(&reply);
-    return error ? rpc_failure(error) : (NTSTATUS)decoded.ReturnValue;
+    return error ? transport_status(error) : (NTSTATUS)decoded.ReturnValue;
 }
 
 static NTSTATUS exit_command(BOOL is_wow, BOOL notify_started, ULONG task, ULONG *release_wait)
@@ -195,7 +196,7 @@ static NTSTATUS exit_command(BOOL is_wow, BOOL notify_started, ULONG task, ULONG
     if (notify_started) (void)OpenNtBaseClientWowStarted(task);
     if (is_wow) OpenNtBaseClientForgetWowTask(task);
     BASE_CALL(error,client,Client_Exit,is_wow ? 1u : 0u,task,&close_worker_wait);
-    if (error) return rpc_failure(error);
+    if (error) return transport_status(error);
     *release_wait=close_worker_wait;
     return STATUS_SUCCESS;
 }
@@ -205,9 +206,9 @@ static NTSTATUS exit_code_command(HANDLE parent, ULONG *code)
     common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
     ULONG exit_code=0;
-    if (parent!=parent_event_handle || !parent_receipt) return rpc_failure(ERROR_INVALID_PARAMETER);
+    if (parent!=parent_event_handle || !parent_receipt) return transport_status(ERROR_INVALID_PARAMETER);
     BASE_CALL(error,client,Client_ExitCode,parent_receipt,&exit_code);
-    if (error) return rpc_failure(error);
+    if (error) return transport_status(error);
     *code=exit_code;
     parent_event_handle=NULL;
     parent_receipt=0;
@@ -220,7 +221,7 @@ static NTSTATUS reenter_command(ULONG change)
     DWORD error;
 
     BASE_CALL(error,client,Client_Reenter,change);
-    return error ? rpc_failure(error) : STATUS_SUCCESS;
+    return error ? transport_status(error) : STATUS_SUCCESS;
 }
 
 DWORD OpenNtBaseClientStartVdmWorker(PCWSTR environment,DWORD characters,DWORD show,
@@ -273,7 +274,7 @@ static NTSTATUS register_wow(ULONG window)
     common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
     BASE_CALL(error,client,Client_RegisterWowExec,window);
-    return error ? rpc_failure(error) : STATUS_SUCCESS;
+    return error ? transport_status(error) : STATUS_SUCCESS;
 }
 
 static NTSTATUS first_vdm(ULONG *value)
@@ -281,13 +282,7 @@ static NTSTATUS first_vdm(ULONG *value)
     common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
     BASE_CALL(error,client,Client_First,value);
-    return error ? rpc_failure(error) : STATUS_SUCCESS;
-}
-
-static NTSTATUS transport_status(DWORD error)
-{
-    error=OpenNtBaseClientFailure(error);
-    return error ? rpc_failure(error) : STATUS_SUCCESS;
+    return error ? transport_status(error) : STATUS_SUCCESS;
 }
 
 DWORD NtvdmBaseConnectExecution(DWORD milliseconds)

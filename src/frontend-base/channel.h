@@ -1,6 +1,7 @@
 #ifndef FRONTEND_BASE_CHANNEL_H
 #define FRONTEND_BASE_CHANNEL_H
 #include <windows.h>
+#include "common/protocol/frontend_instance.h"
 #include "compat/include/console_io.h"
 
 /* Validate before either endpoint accepts the sequence. Zero cannot follow UINT32_MAX. */
@@ -28,7 +29,6 @@ typedef struct frontend_base_result {
 /* Internal composition supplies every callback. Start copies the table. */
 typedef struct frontend_base_channel_ops {
     DWORD (*bind)(void *);
-    DWORD (*attach)(void *,DWORD,HANDLE,HANDLE);
     BOOL (*active)(void *);
     DWORD (*dispatch)(void *,const frontend_base_cancel *,const console_io_request *,console_io_reply *,frontend_base_result *);
     DWORD (*input_pending)(void *,BOOL *);
@@ -37,7 +37,7 @@ typedef struct frontend_base_channel_ops {
 
 /* Consumes worker on every outcome. Context and input_ready are borrowed
  * until stop joins, including failure cleanup. Callbacks are process-local. */
-DWORD frontend_base_channel_start(DWORD request,HANDLE worker,HANDLE input_ready,
+DWORD frontend_base_channel_start(const common_frontend_key *key,DWORD request,HANDLE worker,HANDLE input_ready,
     const frontend_base_channel_ops *,void *context,frontend_base_channel **);
 HANDLE frontend_base_channel_thread(frontend_base_channel *);
 /* Failure retains the object and all resources still borrowed by its thread. */

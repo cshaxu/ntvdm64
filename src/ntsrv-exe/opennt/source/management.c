@@ -2,6 +2,7 @@
  * not an original OpenNT mirror. Physical separation only: existing function
  * bodies, state authority and lock/resource contracts are preserved. */
 #include <service_internal.h>
+#include <stdlib.h>
 #include "lib-win32/process-observation/observation.h"
 
 static DWORD service_win32record_depth(const OPENNT_BASE_CONNECTION *connection);
@@ -396,8 +397,7 @@ static void service_copy_worker(OPENNT_BASE_WORKER_WATCH *watch,OPENNT_BASE_WORK
 {
     LIST_ENTRY *entry;
     ZeroMemory(item,sizeof(*item));
-    item->sequence=watch->process.SequenceNumber;
-    item->key=service_management_key(watch->service,MANAGEMENT_WORKER,item->sequence,0);
+    item->key=service_management_key(watch->service,MANAGEMENT_WORKER,watch->process.SequenceNumber,0);
     item->process_id=GetProcessId(watch->process.ProcessHandle);
     item->kind=watch->kind==OPENNT_BASE_WORKER_NATIVE ? 2u : watch->wow ? 1u : 0u;
     item->state=VDM_READY;
@@ -405,7 +405,7 @@ static void service_copy_worker(OPENNT_BASE_WORKER_WATCH *watch,OPENNT_BASE_WORK
     if(watch->kind==OPENNT_BASE_WORKER_NATIVE) {
         for(entry=watch->service->connections.Flink;entry!=&watch->service->connections;entry=entry->Flink) {
             OPENNT_BASE_CONNECTION *native=CONTAINING_RECORD(entry,OPENNT_BASE_CONNECTION,service_link);
-            if(native->process.SequenceNumber==item->sequence && native->native_worker) {
+            if(native->process.SequenceNumber==item->key.generation && native->native_worker) {
                 service_copy_win32record(native,item);break;
             }
         }
@@ -438,8 +438,7 @@ DWORD service_append_management(OPENNT_BASE_WORKER_INFO **rows,uint32_t *count,
         uint32_t next=*capacity ? *capacity*2 : 16;
         OPENNT_BASE_WORKER_INFO *resized;
         if(next<*capacity || (size_t)next>SIZE_MAX/sizeof(**rows))return ERROR_ARITHMETIC_OVERFLOW;
-        resized=*rows ? HeapReAlloc(GetProcessHeap(),0,*rows,(size_t)next*sizeof(**rows)) :
-            HeapAlloc(GetProcessHeap(),0,(size_t)next*sizeof(**rows));
+        resized=realloc(*rows,(size_t)next*sizeof(**rows));
         if(!resized)return ERROR_NOT_ENOUGH_MEMORY;
         *rows=resized;*capacity=next;
     }
@@ -456,7 +455,7 @@ static DWORD service_append_worker(OPENNT_BASE_WORKER_WATCH *watch,
     error=service_append_management(rows,count,capacity,&worker);
     if(error || !watch->wow)return error;
     (void)RtlEnterCriticalSection(&BaseSrvWOWCriticalSection);
-    PSHAREDWOWRECORD shared_wow=BaseSrvFindSharedWowBySequence(worker.sequence);
+    PSHAREDWOWRECORD shared_wow=BaseSrvFindSharedWowBySequence(worker.key.generation);
     if(shared_wow) {
         PWOWRECORD record;
         for(record=shared_wow->pWOWRecord;record;record=record->WOWRecordNext) {
@@ -464,7 +463,7 @@ static DWORD service_append_worker(OPENNT_BASE_WORKER_WATCH *watch,
             OPENNT_BASE_WORKER_INFO task={0};
             /* Missing metadata cannot become a fabricated stable selector. */
             if(!label || !label->identity){error=ERROR_NOT_ENOUGH_MEMORY;break;}
-            task.key=service_management_key(watch->service,MANAGEMENT_WOW_TASK,worker.sequence,label->identity);
+            task.key=service_management_key(watch->service,MANAGEMENT_WOW_TASK,worker.key.generation,label->identity);
             task.parent=worker.key;task.depth=1;task.kind=1;task.task=record->iTask;
             task.display_state=record->fDispatched ? MANAGEMENT_BUSY : MANAGEMENT_IDLE;
             if(label->wow_task_bound && !label->wow_task_close_requested &&
@@ -699,7 +698,7 @@ DWORD OpenNtBaseServiceSnapshotCopy(OPENNT_BASE_SERVICE *service,uint64_t *epoch
     if(!error)*epoch=service->management_epoch;
     LeaveCriticalSection(&service->lock);
     if(error) {
-        if(copy)HeapFree(GetProcessHeap(),0,copy);
+        free(copy);
         return error;
     }
     /* The snapshot owns its rows, including all image strings. */
@@ -768,7 +767,7 @@ DWORD OpenNtBaseServiceTaskTrace(OPENNT_BASE_SERVICE *service,
             WaitForSingleObject(candidate->process.ProcessHandle,0)==WAIT_TIMEOUT){watch=candidate;break;}
     }
     if(!watch)goto done;
-    rows=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,TASK_TRACE_MAX_NODES*sizeof(*rows));
+    rows=calloc(TASK_TRACE_MAX_NODES,sizeof(*rows));
     if(!rows){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
     if(watch->kind==OPENNT_BASE_WORKER_NATIVE) {
         for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
@@ -827,6 +826,6 @@ DWORD OpenNtBaseServiceTaskTrace(OPENNT_BASE_SERVICE *service,
     *count=actual;*coverage=flags;error=ERROR_SUCCESS;
 done:
     LeaveCriticalSection(&service->lock);
-    if(rows)HeapFree(GetProcessHeap(),0,rows);
+    free(rows);
     return error;
 }

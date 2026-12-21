@@ -14,6 +14,28 @@ cpp_quote("#define COMMON_VDM_TYPES_H")
 #endif
 #ifndef COMMON_VDM_TYPES_H
 #define COMMON_VDM_TYPES_H
+/* A copied identity selects the object. PIDs and VM numbers are display data. */
+typedef struct _DTASKMGR_KEY {
+    VDM_TIME instance;
+    unsigned long category,generation;
+    VDM_TIME object;
+} DTASKMGR_KEY;
+typedef struct _DTASKMGR_WORKER {
+    DTASKMGR_KEY key,parent;
+    unsigned long depth,display_state,actions,process_id,kind,state;
+    VDM_TIME started_filetime;
+    unsigned long task,stack_depth;
+    wchar_t image[260];
+    VDM_TIME frontend_vm;
+} DTASKMGR_WORKER;
+typedef struct _WORKER_TRACE_NODE {
+    VDM_TIME node,parent;
+    unsigned long relation,source,kind,state;
+    unsigned long process_id,task,flags,reserved;
+    unsigned long dos_psp,reserved2;
+    VDM_TIME entered_order,created_filetime;
+    wchar_t image[260];
+} WORKER_TRACE_NODE;
 typedef struct common_dos_observation {
     VDM_TIME event_filetime,occurrence,parent,direct;
     unsigned long event,psp,parent_psp,flags;

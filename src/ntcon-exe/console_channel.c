@@ -1,4 +1,3 @@
-#include "common/base_srv/frontend_client.h"
 #include "console_channel.h"
 #include "console_frontend.h"
 #include "frontend-base/channel.h"
@@ -8,7 +7,6 @@
 #include <stdio.h>
 
 struct frontend_io_channel {
-    common_frontend_key key;
     frontend_console console;
     frontend_base_channel *base;
     BOOL snapshot_held;
@@ -365,11 +363,6 @@ static void finish(void *context)
 
 }
 static DWORD bind_channel(void *context){return activate(context,TRUE);}
-static DWORD attach_channel(void *context,DWORD request,HANDLE pipe,HANDLE ready)
-{
-    frontend_io_channel *channel=context;
-    return OpenNtBaseClientAttachFrontendRequest(&channel->key,request,pipe,ready);
-}
 HANDLE frontend_io_channel_thread(frontend_io_channel *channel)
 {return channel ? frontend_base_channel_thread(channel->base) : NULL;}
 DWORD frontend_io_channel_stop(frontend_io_channel *channel)
@@ -396,7 +389,7 @@ DWORD frontend_io_channel_start_request(const common_frontend_key *key,DWORD req
     frontend_io_channel *channel;
     DWORD error;
     static const frontend_base_channel_ops ops={
-        bind_channel,attach_channel,active,dispatch,pending_input,finish
+        bind_channel,active,dispatch,pending_input,finish
     };
     if (!key || !key->instance || !key->generation || !output || !request || !root || !worker || worker==INVALID_HANDLE_VALUE) {
         if (worker && worker!=INVALID_HANDLE_VALUE) CloseHandle(worker);
@@ -406,7 +399,6 @@ DWORD frontend_io_channel_start_request(const common_frontend_key *key,DWORD req
     *output=NULL;
     channel=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*channel));
     if (!channel) { if (worker) CloseHandle(worker);return ERROR_NOT_ENOUGH_MEMORY; }
-    channel->key=*key;
     channel->console.generation=key->generation;
     channel->root=root;
     channel->console.logical_window=frontend_session_text_region(root);
@@ -432,7 +424,7 @@ DWORD frontend_io_channel_start_request(const common_frontend_key *key,DWORD req
     error=frontend_session_logical_console(root,&channel->console.output);
     frontend_session_snapshot_end(root);
     if(error)goto fail;
-    error=frontend_base_channel_start(request,worker,frontend_session_ready(root),
+    error=frontend_base_channel_start(key,request,worker,frontend_session_ready(root),
         &ops,channel,&channel->base);
     worker=NULL; /* Base consumes the reference even on failure. */
     if(error)goto fail;
