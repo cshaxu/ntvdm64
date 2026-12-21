@@ -14,10 +14,10 @@ add_library(shared_win32_test_providers STATIC
   "${ROOT}/src/lib-win32/pipe/pipe_pair.c"
   "${ROOT}/src/lib-win32/pipe/pipe_transfer.c"
   "${ROOT}/src/lib-win32/process-image/image.c"
-  "${ROOT}/src/lib-win32/process-image/file_handle.c"
-  "${ROOT}/src/lib-win32/process-image/remote.c"
   "${ROOT}/src/lib-win32/process-observation/observation.c"
-  "${ROOT}/src/lib-win32/process-launch/process.c")
+  "${ROOT}/src/lib-win32/process-launch/attributes.c"
+  "${ROOT}/src/lib-win32/process-image/native_image.c")
+target_link_libraries(shared_win32_test_providers PUBLIC ntdll)
 target_include_directories(shared_win32_test_providers PUBLIC "${ROOT}/src")
 target_compile_definitions(shared_win32_test_providers PUBLIC _WIN32_WINNT=0x0A00)
 set(component_fixtures file/identity_test handle/handle pipe/pipe_pair_test pipe/pipe_transfer_test
@@ -79,6 +79,6 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
   target_link_options(shared-image-machine PRIVATE -municode)
 endif()
 add_custom_target(shared-win32-unit-test-binaries DEPENDS ${shared_tests}
-  shared-hook-race unwind late_batch propagate)
+  shared-hook-race)
 add_custom_target(shared-win32-tests DEPENDS shared-win32-unit-test-binaries
   shared-image-machine shared-cross-payload shared-cross-helper)

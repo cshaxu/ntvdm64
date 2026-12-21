@@ -1,16 +1,16 @@
 /* Process-local BaseSrv endpoint and package scope. */
 #include "common/base_srv/scope_internal.h"
-#include "lib-win32/process-image/package.h"
+#include "lib-win32/process-image/resource_id.h"
 
 DWORD broker_package_check_image(PCWSTR path)
 {
-    return win32_package_check_image(path);
+    return win32_match_resource_id(BROKER_PACKAGE_RESOURCE,path);
 }
 
 static BOOL broker_package_identity(WCHAR output[BROKER_PACKAGE_ID_HEX_CHARS+1u])
 {
     static const WCHAR hex[]=L"0123456789abcdef";
-    const BYTE *id=win32_local_package_id();
+    const BYTE *id=win32_local_resource_id(BROKER_PACKAGE_RESOURCE);
     if (!id) return FALSE;
     for (unsigned i=0;i<sizeof(GUID);++i) {
         output[2*i]=hex[id[i]>>4];

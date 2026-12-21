@@ -1,55 +1,52 @@
-#ifndef COMMON_RPC_ASYNC_CALL_H
-#define COMMON_RPC_ASYNC_CALL_H
+#pragma once
 #include <windows.h>
 #include <rpc.h>
 #include <rpcasync.h>
-/* Zero denotes an unbounded operation, not a fresh per-phase budget. */
+
 static __inline DWORD common_rpc_remaining_ms(ULONGLONG deadline)
 {
+    if(!deadline)return INFINITE;
     ULONGLONG now=GetTickCount64();
-    return !deadline ? INFINITE : now>=deadline ? 0 : (DWORD)min(deadline-now,MAXDWORD-1u);
+    return deadline<=now ? 0 : (DWORD)min(deadline-now,INFINITE-1);
 }
+
 static __inline DWORD common_rpc_begin_async(RPC_ASYNC_STATE *call)
 {
-    DWORD error;
-    ZeroMemory(call,sizeof(*call));
-    error=RpcAsyncInitializeHandle(call,sizeof(*call));if(error)return error;
+    DWORD status=RpcAsyncInitializeHandle(call,sizeof(*call));
+    if(status)return status;
     call->NotificationType=RpcNotificationTypeEvent;
     call->u.hEvent=CreateEventW(NULL,TRUE,FALSE,NULL);
-    return call->u.hEvent ? ERROR_SUCCESS : GetLastError();
+    return call->u.hEvent ? 0 : GetLastError();
 }
-/* The issuer owns call inputs, async state and notification event until this
- * returns. Abort is followed by real notification/Complete, not detached
- * stack storage. Optional stop takes priority over a simultaneous reply. */
-static __inline DWORD common_rpc_finish_async(RPC_ASYNC_STATE *call,HANDLE completed,
+
+/* A stub exception skips completion. Otherwise retain the marshalling buffers
+ * through notification and CompleteCall even when cancellation fails. */
+static __inline DWORD common_rpc_finish_async(RPC_ASYNC_STATE *call,DWORD error,
     HANDLE stop,DWORD timeout,DWORD *reply)
 {
-    HANDLE waits[2]={stop,completed};DWORD wait,error=ERROR_SUCCESS,result;
-    wait=stop ? WaitForMultipleObjects(2,waits,FALSE,timeout) : WaitForSingleObject(completed,timeout);
-    if(wait!=(stop ? WAIT_OBJECT_0+1 : WAIT_OBJECT_0)) {
-        error=wait==WAIT_TIMEOUT ? ERROR_TIMEOUT :
-            stop && wait==WAIT_OBJECT_0 ? ERROR_OPERATION_ABORTED : GetLastError();
-        result=RpcAsyncCancelCall(call,TRUE);
-        if(result)error=result;
-        /* Cancellation failure still does not permit releasing pending
-         * marshalling buffers. Drain completion even on that failure. */
-        if(WaitForSingleObject(completed,INFINITE)!=WAIT_OBJECT_0)
-            RaiseFailFastException(NULL,NULL,0);
+    HANDLE event=call->u.hEvent;
+    if(!error){
+        HANDLE handles[]={stop,event};
+        DWORD wait=stop ? WaitForMultipleObjects(2,handles,FALSE,timeout)
+                        : WaitForSingleObject(event,timeout);
+        if(wait!=WAIT_OBJECT_0+(stop ? 1u : 0u)){
+            error=wait==WAIT_FAILED ? GetLastError() :
+                wait==WAIT_TIMEOUT ? ERROR_TIMEOUT : ERROR_OPERATION_ABORTED;
+            DWORD cancel=RpcAsyncCancelCall(call,TRUE);
+            if(cancel)error=cancel;
+            if(WaitForSingleObject(event,INFINITE)!=WAIT_OBJECT_0)
+                RaiseFailFastException(NULL,NULL,0);
+        }
+        DWORD status=RpcAsyncCompleteCall(call,reply);
+        if(!error)error=status;
     }
-    result=RpcAsyncCompleteCall(call,reply);
-    return error ? error : result;
-}
-/* A synchronous stub exception means no async call was issued. In either
- * case release the event exactly once, after any issued call has completed. */
-static __inline DWORD common_rpc_end_async(RPC_ASYNC_STATE *call,DWORD error,
-    HANDLE stop,DWORD timeout)
-{
-    DWORD reply=ERROR_INVALID_STATE;
-    if(!error) {
-        error=common_rpc_finish_async(call,call->u.hEvent,stop,timeout,&reply);
-        if(!error)error=reply;
-    }
-    CloseHandle(call->u.hEvent);
+    CloseHandle(event);
     return error;
 }
-#endif
+
+static __inline DWORD common_rpc_end_async(RPC_ASYNC_STATE *call,DWORD error,HANDLE stop,DWORD timeout)
+{
+    DWORD reply=ERROR_INVALID_STATE;
+    error=common_rpc_finish_async(call,error,stop,timeout,&reply);
+    return error ? error : reply;
+}

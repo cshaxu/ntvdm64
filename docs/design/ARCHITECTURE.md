@@ -92,8 +92,8 @@ changing the hosting worker's upstream association.
 
 ## Generic integration libraries — T474 S3
 
-`lib-win32/rpc`, `lib-win32/io`, `lib-win32/file`, `lib-win32/process-attributes`, `lib-win32/process-observation`, `lib-win32/process-hook` and `lib-win32/handle` provide product-independent local RPC binding, async
-completion, pipe pairs and transfer, Console membership, native file paths and identity, process attributes, process observation, hook installation and handle mechanics. They depend only
+`lib-win32/rpc`, `lib-win32/pipe`, `lib-win32/file`, `lib-win32/process-launch`, `lib-win32/process-image`, `lib-win32/process-observation`, `lib-win32/process-hook` and `lib-win32/handle` provide product-independent local RPC binding, async
+completion, pipe pairs and transfer, Console membership, native file paths and identity, process attributes, image metadata, process observation, hook installation and handle mechanics. They depend only
 on platform APIs. `common` and product components may select them; the generic
 libraries do not depend on product protocols, worker-base or executable code.
 BaseSrv RPC operation semantics and NTCON-worker frames remain in common.
@@ -340,8 +340,8 @@ consumer and no API interception of itself. NTCON presentation, NTSRV task/
 lifecycle authority and original DOS/WOW execution remain unchanged.
 The [detailed contract](../etc/operations/t431-native-launch-hook-design.md)
 records source reuse, native search/flags, loader-lock limits and rollback.
-S2 admits nthook-dll and its exact Detours slice, not a native-x64 toolchain.
-The candidate is not yet delivered. Actual CMD selection, bootstrap authority,
+T431 S2 originally admitted the x86 Detours slice. Current builds use
+[MinHook](../../src/lib-win32/README.md). Actual CMD selection, bootstrap authority,
 flags/resources and retained product acceptance remain runtime gates.
 
 ### Worker copied-state publication — T429 S5/S6

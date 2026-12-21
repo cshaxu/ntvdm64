@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <rpc.h>
 #define BROKER_RPC_ENDPOINT_FORMAT L"ntvdm-basesrv-%lu-%08lx-%08lx-%ls"
+#define BROKER_PACKAGE_RESOURCE L"NTVDM_PACKAGE_ID"
 #define BROKER_PACKAGE_ID_HEX_CHARS 32u
 #ifdef __cplusplus
 extern "C" {

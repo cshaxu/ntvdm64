@@ -6,7 +6,6 @@
 #endif
 #include "ntvwm-exe/native_process.h"
 #include "lib-win32/process-launch/attributes.h"
-#include "lib-win32/process-launch/process.h"
 #include "common/protocol/command_environment.h"
 #include <stdio.h>
 #include <string.h>
@@ -88,7 +87,7 @@ DWORD ntvwm_native_launch_start_suspended(BYTE *payload,DWORD bytes,PROCESS_INFO
         used ? used*sizeof(HANDLE) : 0);
     if(error)goto done;
     startup.lpAttributeList=attributes.list;
-    if(!win32_process_create(*strings[0] ? strings[0] : NULL,strings[1],NULL,NULL,used!=0,
+    if(!CreateProcessW(*strings[0] ? strings[0] : NULL,strings[1],NULL,NULL,used!=0,
         CREATE_UNICODE_ENVIRONMENT|EXTENDED_STARTUPINFO_PRESENT|CREATE_SUSPENDED,
         environment,strings[2],&startup.StartupInfo,process)) error=GetLastError();
 done:

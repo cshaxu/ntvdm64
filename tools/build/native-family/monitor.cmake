@@ -18,23 +18,15 @@ family_unit("obj/common/interface_query.obj" "${NTVDM_REPO}/src/common/rpc/inter
 family_unit("obj/common/rpc_management_stub.obj" "obj/basesrv/rpc_management_c.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h" "obj/basesrv/rpc_management.h")
 family_archive("common-rpc.lib"
   "obj/common/rpc_memory_crt.obj" "obj/common/native_command.obj" "obj/common/frontend_control.obj" "obj/common/worker_control.obj" "obj/common/management.obj" "obj/common/dos_observation.obj" "obj/common/interface_query.obj" "obj/common/rpc_management_stub.obj")
-family_unit("obj/lib-win32/rpc/local_binding.obj" "${NTVDM_REPO}/src/lib-win32/rpc/local_binding.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
-family_unit("obj/lib-win32/rpc/peer.obj" "${NTVDM_REPO}/src/lib-win32/rpc/peer.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
-family_archive("lib-rpc.lib"
-  "obj/lib-win32/rpc/local_binding.obj" "obj/lib-win32/rpc/peer.obj")
+family_win32(rpc)
 family_image("ntmon.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/monitor/main.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/integration/monitor_rpc_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/broker-transport/rpc_security.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/rpc_security.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("broker-transport.lib"
   "obj/broker-transport/rpc_security.obj")
-family_unit("obj/lib-win32/process-launch/attributes.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/attributes.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
-family_unit("obj/lib-win32/process-launch/process.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/process.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
-family_archive("lib-process-launch.lib"
-  "obj/lib-win32/process-launch/attributes.obj" "obj/lib-win32/process-launch/process.obj")
-family_unit("obj/lib-win32/handle/duplicate.obj" "${NTVDM_REPO}/src/lib-win32/handle/duplicate.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
-family_archive("lib-handle.lib"
-  "obj/lib-win32/handle/duplicate.obj")
+family_win32(process-launch)
+family_win32(handle)
 family_image("monitor-rpc-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/monitor_rpc_test.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/monitor_layout.obj" "${NTVDM_REPO}/test/ntmon-exe/monitor_layout_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")

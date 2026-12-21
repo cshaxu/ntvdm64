@@ -1,129 +1,71 @@
 #include "application_search.h"
-#include <wchar.h>
-#include <string.h>
 
-#define SEARCH_PATH_CHARS 32768u
-
-
-static DWORD search_directory(PCWSTR directory,size_t dir,PCWSTR image,size_t length,
-    BOOL extension,PWSTR output,DWORD capacity,win32_application_probe probe,void *context)
+/* Resolve before checking attributes. A miss must continue the search even
+ * when its absolute spelling is longer than the caller's buffer. */
+static DWORD lookup(PCWSTR candidate,PWSTR output,DWORD capacity)
 {
-    static const WCHAR suffixes[][5]={L".com",L".exe",L".bat",L".pif"};
-    WCHAR candidate[SEARCH_PATH_CHARS];
-    unsigned int index,count=extension ? 1u : ARRAYSIZE(suffixes);
-    DWORD error;
-    if(dir+length+(extension ? 0 : ARRAYSIZE(suffixes[0])-1)+2u>ARRAYSIZE(candidate))
-        return ERROR_FILENAME_EXCED_RANGE;
-    if(dir){memcpy(candidate,directory,dir*sizeof(WCHAR));candidate[dir++]=L'\\';}
-    memcpy(candidate+dir,image,(length+1)*sizeof(WCHAR));
-    for(index=0;index<count;++index) {
-        if(!extension)memcpy(candidate+dir+length,suffixes[index],sizeof(suffixes[index]));
-        error=probe(context,candidate,output,capacity);
-        if(!error)return ERROR_SUCCESS;
-        output[0]=0;
-        if(error!=ERROR_FILE_NOT_FOUND && error!=ERROR_PATH_NOT_FOUND)return error;
+    DWORD n=GetFullPathNameW(candidate,capacity,output,NULL);
+    if(!n)return GetLastError();
+    if(n>=capacity && n>32768)return ERROR_FILENAME_EXCED_RANGE;
+    DWORD attrs=GetFileAttributesW(n<capacity ? output : candidate);
+    if(attrs==INVALID_FILE_ATTRIBUTES)return GetLastError();
+    if(attrs&FILE_ATTRIBUTE_DIRECTORY)return ERROR_FILE_NOT_FOUND;
+    if(n>=capacity)return ERROR_INSUFFICIENT_BUFFER;
+    return ERROR_SUCCESS;
+}
+
+static DWORD search_dir(PCWSTR dir,size_t len,PCWSTR name,size_t chars,
+    PCWSTR const *suffixes,PWSTR output,DWORD capacity)
+{
+    WCHAR file[32768];
+    if(len+chars+2>ARRAYSIZE(file))return ERROR_FILENAME_EXCED_RANGE;
+    if(len) {
+        CopyMemory(file,dir,len*sizeof(WCHAR));
+        file[len++]=L'\\';
+    }
+    CopyMemory(file+len,name,chars*sizeof(WCHAR));
+    for(;*suffixes;++suffixes) {
+        size_t count=wcslen(*suffixes)+1;
+        if(len+chars+count>ARRAYSIZE(file))return ERROR_FILENAME_EXCED_RANGE;
+        CopyMemory(file+len+chars,*suffixes,count*sizeof(WCHAR));
+        DWORD status=lookup(file,output,capacity);
+        if(status!=ERROR_FILE_NOT_FOUND && status!=ERROR_PATH_NOT_FOUND)return status;
     }
     return ERROR_FILE_NOT_FOUND;
 }
 
-static DWORD search_path(PCWSTR entry,PCWSTR image,size_t image_chars,BOOL extension,
-    PWSTR output,DWORD capacity,win32_application_probe probe,void *context)
+static DWORD search_env(PCWSTR image,size_t chars,PCWSTR const *suffixes,PWSTR out,DWORD cap)
 {
-    DWORD error;
-    PCWSTR next;
-    size_t chars;
-    /* Borrowed lists can be read-only. Split without writing terminators. */
-    do {
-        next=wcschr(entry,L';');
-        chars=next ? (size_t)(next-entry) : wcslen(entry);
-        if(chars>=2u && entry[0]==L'"' && entry[chars-1u]==L'"') {
-            chars-=2u;++entry;
-        }
-        error=search_directory(entry,chars,image,image_chars,extension,output,capacity,probe,context);
-        if(error!=ERROR_FILE_NOT_FOUND || !next)return error;
-        entry=next+1;
-    }while(TRUE);
-}
-
-static DWORD resolve(PCWSTR image,PWSTR output,DWORD capacity,
-    win32_application_probe probe,void *context,win32_application_path get_path,PCWSTR entry)
-{
-    DWORD error,length,read;
-    PWSTR path=NULL;
-    size_t image_chars;
-    BOOL extension;
-    if(!output || !capacity)return ERROR_INVALID_PARAMETER;
-    output[0]=0;
-    if(!image || !*image || !probe || (!get_path && !entry))return ERROR_INVALID_PARAMETER;
-    extension=win32_image_has_extension(image);
-    image_chars=wcslen(image);
-    error=search_directory(NULL,0,image,image_chars,extension,output,capacity,probe,context);
-    if(error!=ERROR_FILE_NOT_FOUND)return error;
-    if(wcschr(image,L'\\') || wcschr(image,L'/') || wcschr(image,L':'))
-        return extension ? error : probe(context,image,output,capacity);
-    if(get_path) {
-        length=get_path(context,NULL,0);
-        if(!length)goto done;
-        path=HeapAlloc(GetProcessHeap(),0,(size_t)length*sizeof(WCHAR));
-        if(!path)return ERROR_NOT_ENOUGH_MEMORY;
-        read=get_path(context,path,length);
-        if(!read || read>=length) {
-            error=read ? ERROR_INSUFFICIENT_BUFFER : ERROR_FILE_NOT_FOUND;
-            goto done;
-        }
-        entry=path;
-    } else if(!*entry)goto done;
-    error=search_path(entry,image,image_chars,extension,output,capacity,probe,context);
-done:
-    if(path)HeapFree(GetProcessHeap(),0,path);
-    if(error==ERROR_FILE_NOT_FOUND && !extension)
-        return probe(context,image,output,capacity);
+    DWORD size=GetEnvironmentVariableW(L"PATH",NULL,0);
+    if(!size)return ERROR_FILE_NOT_FOUND;
+    PWSTR path=HeapAlloc(GetProcessHeap(),0,size*sizeof(WCHAR));
+    if(!path)return ERROR_NOT_ENOUGH_MEMORY;
+    DWORD n=GetEnvironmentVariableW(L"PATH",path,size);
+    DWORD error=n>=size ? ERROR_INSUFFICIENT_BUFFER : ERROR_FILE_NOT_FOUND;
+    PCWSTR entry=path;
+    while(n && error==ERROR_FILE_NOT_FOUND && entry) {
+        size_t len=wcscspn(entry,L";");
+        PCWSTR next=entry[len] ? entry+len+1 : NULL;
+        if(len>=2 && *entry==L'"' && entry[len-1]==L'"'){++entry;len-=2;}
+        error=search_dir(entry,len,image,chars,suffixes,out,cap);
+        entry=next;
+    }
+    HeapFree(GetProcessHeap(),0,path);
     return error;
 }
 
-static DWORD native_probe(void *context,PCWSTR candidate,PWSTR output,DWORD capacity)
+DWORD win32_find_program(PCWSTR image,PCWSTR const *suffixes,PWSTR output,DWORD capacity)
 {
-    WCHAR absolute[SEARCH_PATH_CHARS];
-    DWORD characters,attributes;
-    (void)context;
-    /* Preserve drive-relative X:foo without searching. */
-    characters=GetFullPathNameW(candidate,ARRAYSIZE(absolute),absolute,NULL);
-    if(!characters)return GetLastError();
-    if(characters>=ARRAYSIZE(absolute))return ERROR_FILENAME_EXCED_RANGE;
-    attributes=GetFileAttributesW(absolute);
-    if(attributes==INVALID_FILE_ATTRIBUTES)return GetLastError();
-    if(attributes&FILE_ATTRIBUTE_DIRECTORY)return ERROR_FILE_NOT_FOUND;
-    if(characters>=capacity)return ERROR_INSUFFICIENT_BUFFER;
-    memcpy(output,absolute,(characters+1u)*sizeof(WCHAR));
-    return ERROR_SUCCESS;
-}
-
-static DWORD native_path(void *context,PWSTR output,DWORD capacity)
-{
-    (void)context;
-    return GetEnvironmentVariableW(L"PATH",output,capacity);
-}
-
-DWORD win32_resolve_application(PCWSTR image,PWSTR output,DWORD capacity)
-{
-    return win32_resolve_application_in(image,output,capacity,
-        native_probe,native_path,NULL);
-}
-
-DWORD win32_resolve_application_in(PCWSTR image,PWSTR output,DWORD capacity,
-    win32_application_probe probe,win32_application_path get_path,void *context)
-{
-    return resolve(image,output,capacity,probe,context,get_path,NULL);
-}
-
-DWORD win32_resolve_application_on_path(PCWSTR image,PCWSTR paths,PWSTR output,DWORD capacity,
-    win32_application_probe probe,void *context)
-{
-    return resolve(image,output,capacity,probe,context,NULL,paths ? paths : L"");
-}
-
-DWORD win32_resolve_application_with_path(PCWSTR image, PCWSTR paths,
-    PWSTR output, DWORD capacity)
-{
-    return win32_resolve_application_on_path(image,paths,output,capacity,native_probe,NULL);
+    static PCWSTR const literal[]={L"",NULL};
+    if(!output || !capacity)return ERROR_INVALID_PARAMETER;
+    *output=0;
+    if(!image || !*image || !suffixes)return ERROR_INVALID_PARAMETER;
+    size_t chars=wcslen(image);
+    if(win32_image_has_extension(image))suffixes=literal;
+    DWORD status=search_dir(NULL,0,image,chars,suffixes,output,capacity);
+    if(status==ERROR_FILE_NOT_FOUND && !wcspbrk(image,L"\\/:"))
+        status=search_env(image,chars,suffixes,output,capacity);
+    if(status==ERROR_FILE_NOT_FOUND && suffixes!=literal)status=lookup(image,output,capacity);
+    if(status)*output=0;
+    return status;
 }

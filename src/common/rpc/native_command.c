@@ -111,9 +111,7 @@ DWORD common_rpc_finish_native_request(const common_rpc_connection *state,DWORD 
     }
     RpcExcept(1){error=RpcExceptionCode();}
     RpcEndExcept
-    if(!error)error=common_rpc_finish_async(&async,async.u.hEvent,NULL,
-        INFINITE,&reply);
-    CloseHandle(async.u.hEvent);
+    error=common_rpc_finish_async(&async,error,NULL,INFINITE,&reply);
     /* A real application-error reply can still carry a consumed exit result.
      * Only failed transport invalidates those outputs. Never replay consumption. */
     if(error){*exit_code=*target_completed=0;return error;}

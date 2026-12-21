@@ -6,7 +6,8 @@
 #include "lib-win32/process-hook/helper.h"
 #include "lib-win32/process-image/native_image.h"
 #include "lib-win32/process-image/image.h"
-#include "lib-win32/process-image/package.h"
+#include "common/base_srv/scope.h"
+#include "lib-win32/process-image/resource_id.h"
 #include <wchar.h>
 #include <stdio.h>
 DWORD nthook_abort_child(PROCESS_INFORMATION *child,DWORD startup_error)
@@ -84,7 +85,7 @@ DWORD nthook_install(HANDLE child,const nthook_context *context,DWORD mode)
         if(launcher)mode=NATIVE_HOOK_LAUNCHER;
     }
     if(context->creation_flags && mode!=NATIVE_HOOK_LAUNCHER)return ERROR_INVALID_PARAMETER;
-    error=win32_package_check_image(mode==NATIVE_HOOK_LAUNCHER ? context->launcher : hook);
+    error=win32_match_resource_id(BROKER_PACKAGE_RESOURCE,mode==NATIVE_HOOK_LAUNCHER ? context->launcher : hook);
     if(error)return error;
     if(mode==NATIVE_HOOK_INTERCEPT) {
         flags=GetFileAttributesW(hook);

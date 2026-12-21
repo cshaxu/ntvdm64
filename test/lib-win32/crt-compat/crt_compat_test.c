@@ -22,6 +22,7 @@ int main(void)
         wcscmp(wide, L"hotkey.37 reserved") != 0) return 5;
     if (_swprintf(wide, L"hotkey.%u %s", 37u, L"") != 10 ||
         wcscmp(wide, L"hotkey.37 ") != 0) return 6;
+    if (sscanf("", "%d", &number) != EOF) return 7;
     puts("PASS CRT compatibility formatting, scanning and failure");
     return 0;
 }

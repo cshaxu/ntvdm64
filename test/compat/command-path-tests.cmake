@@ -1,6 +1,5 @@
 add_library(command-path-test-inputs STATIC
-  "${CMAKE_SOURCE_DIR}/src/compat/private/command_vm_capture.c"
-  "${CMAKE_SOURCE_DIR}/src/lib-win32/process-image/application_search.c")
+  "${CMAKE_SOURCE_DIR}/src/compat/private/command_vm_capture.c")
 target_include_directories(command-path-test-inputs PUBLIC
   "${CMAKE_SOURCE_DIR}/src" "${CMAKE_SOURCE_DIR}/src/compat/include")
 target_compile_options(command-path-test-inputs PRIVATE /W4 /WX)

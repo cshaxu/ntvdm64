@@ -130,6 +130,14 @@ if(NTVDM_ARCHITECTURE STREQUAL "x86")
       "${CMAKE_MAKE_PROGRAM}" -C "${CMAKE_BINARY_DIR}/wow32" wow32.dll
     DEPENDS worker "${CMAKE_BINARY_DIR}/wow32/build.ninja" USES_TERMINAL)
 else()
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${CMAKE_SOURCE_DIR}/tools/build/win32/CMakeLists.txt"
+    "${CMAKE_SOURCE_DIR}/tools/build/win32/units.cmake")
+  execute_process(COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_SOURCE_DIR}/tools/build/win32"
+    -B "${CMAKE_BINARY_DIR}/win32" -G Ninja "-DCMAKE_BUILD_TYPE=Release"
+    "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}" "-DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}"
+    "-DNTVDM_USE_CCACHE=${NTVDM_USE_CCACHE}" "-DNTVDM_CCACHE_EXECUTABLE=${NTVDM_CCACHE_EXECUTABLE}"
+    COMMAND_ERROR_IS_FATAL ANY)
   foreach(_component Worker Frontend Monitor Launcher Service)
     string(TOLOWER "${_component}" _name)
     execute_process(COMMAND "${CMAKE_COMMAND}" -S "${CMAKE_SOURCE_DIR}/tools/build/native-family"

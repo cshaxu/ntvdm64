@@ -12,18 +12,16 @@ int main(void)
     int checks=0,result=0;
     event=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(event!=NULL);
     peer=OpenProcess(SYNCHRONIZE,FALSE,GetCurrentProcessId());CHECK(peer!=NULL);
-    CHECK(win32_pipe_pair_create(NULL,event,&a,&b)==ERROR_INVALID_PARAMETER);
+    CHECK(win32_pipe_pair_create(NULL,&a,&b)==ERROR_INVALID_PARAMETER);
     CHECK(a==INVALID_HANDLE_VALUE && b==INVALID_HANDLE_VALUE);
-    CHECK(win32_pipe_pair_create(L"x",event,&a,&a)==ERROR_INVALID_PARAMETER);
+    CHECK(win32_pipe_pair_create(L"x",&a,&a)==ERROR_INVALID_PARAMETER);
     CHECK(swprintf_s(name,96,L"\\\\.\\pipe\\ntvdm-pair-test-%lu",GetCurrentProcessId())>0);
-    CHECK(win32_pipe_pair_create(name,event,&server,&client)==ERROR_SUCCESS);
+    CHECK(win32_pipe_pair_create(name,&server,&client)==ERROR_SUCCESS);
     CHECK(GetNamedPipeClientProcessId(server,&pid) && pid==GetCurrentProcessId());
-    CHECK(win32_pipe_pair_create(name,event,&a,&b)!=ERROR_SUCCESS);
+    CHECK(win32_pipe_pair_create(name,&a,&b)!=ERROR_SUCCESS);
     CHECK(a==INVALID_HANDLE_VALUE && b==INVALID_HANDLE_VALUE);
-    CHECK(common_pipe_transfer(client,peer,NULL,event,COMMON_PIPE_COMPLETION_FIRST,
-        ERROR_PROCESS_ABORTED,TRUE,send,sizeof(send),sizeof(send))==ERROR_SUCCESS);
-    CHECK(common_pipe_transfer(server,peer,NULL,event,COMMON_PIPE_COMPLETION_FIRST,
-        ERROR_PROCESS_ABORTED,FALSE,receive,sizeof(receive),sizeof(receive))==ERROR_SUCCESS);
+    CHECK(common_pipe_transfer(client,peer,NULL,event,TRUE,send,sizeof(send))==ERROR_SUCCESS);
+    CHECK(common_pipe_transfer(server,peer,NULL,event,FALSE,receive,sizeof(receive))==ERROR_SUCCESS);
     CHECK(!memcmp(send,receive,sizeof(send)));
 done:
     if(client!=INVALID_HANDLE_VALUE)CloseHandle(client);

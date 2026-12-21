@@ -1,49 +1,35 @@
 #include "thread.h"
-
-typedef struct win32_thread_context {
-    win32_thread_entry entry;
-    win32_thread_hooks hooks;
-    LPVOID parameter;
-} win32_thread_context;
-
-static DWORD WINAPI win32_thread_thunk(LPVOID opaque)
+static DWORD WINAPI run(void *storage)
 {
-    win32_thread_context *allocated = (win32_thread_context *)opaque;
-    win32_thread_context context = *allocated;
-    DWORD result = 0;
-    HeapFree(GetProcessHeap(), 0, allocated);
-    if (context.hooks.owner && !context.hooks.enter(context.hooks.owner, context.hooks.source_name))
-        return ERROR_INVALID_STATE;
+    win32_thread_start start=*(win32_thread_start *)storage;
+    HeapFree(GetProcessHeap(),0,storage);
+    if(start.owner && !start.enter(start.owner,start.name))return ERROR_INVALID_STATE;
     __try {
-        if (context.entry.cdecl_entry) result = context.entry.cdecl_entry(context.parameter);
-        else if (context.entry.winapi_entry) result = context.entry.winapi_entry(context.parameter);
-        else if (context.entry.void_entry) context.entry.void_entry();
-        else context.entry.void_parameter_entry(context.parameter);
+        if(start.entry.winapi_entry)return start.entry.winapi_entry(start.argument);
+        if(start.entry.cdecl_entry)return start.entry.cdecl_entry(start.argument);
+        start.entry.void_parameter_entry(start.argument);
+        return 0;
     } __finally {
-        if (context.hooks.owner) context.hooks.finish();
+        if(start.owner)start.finish();
     }
-    return result;
 }
-
-HANDLE win32_thread_create(LPSECURITY_ATTRIBUTES attributes, SIZE_T stack_bytes,
-    win32_thread_entry entry, LPVOID parameter, DWORD flags, LPDWORD thread_id,
-    const win32_thread_hooks *hooks)
+HANDLE win32_thread_create(LPSECURITY_ATTRIBUTES sa,SIZE_T stack,const win32_thread_start *start,DWORD flags,PDWORD id)
 {
-    win32_thread_context *context;
+    win32_thread_start *copy;
     HANDLE thread;
-    unsigned count = (entry.cdecl_entry != NULL) + (entry.winapi_entry != NULL) +
-        (entry.void_entry != NULL) + (entry.void_parameter_entry != NULL);
-    if (count != 1u || (entry.void_entry && parameter) || hooks == NULL ||
-        (hooks->owner && (!hooks->enter || !hooks->finish))) {
+    if(!start || (!!start->entry.cdecl_entry + !!start->entry.winapi_entry + !!start->entry.void_parameter_entry)!=1 ||
+        (start->owner && (!start->enter || !start->finish))) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return NULL;
     }
-    context = (win32_thread_context *)HeapAlloc(GetProcessHeap(), 0, sizeof(*context));
-    if (!context) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return NULL; }
-    context->entry = entry;
-    context->hooks = *hooks;
-    context->parameter = parameter;
-    thread = CreateThread(attributes, stack_bytes, win32_thread_thunk, context, flags, thread_id);
-    if (!thread) HeapFree(GetProcessHeap(), 0, context);
+    copy=HeapAlloc(GetProcessHeap(),0,sizeof(*copy));
+    if(!copy){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return NULL;}
+    *copy=*start;
+    thread=CreateThread(sa,stack,run,copy,flags,id);
+    if(!thread){
+        DWORD error=GetLastError();
+        HeapFree(GetProcessHeap(),0,copy);
+        SetLastError(error);
+    }
     return thread;
 }

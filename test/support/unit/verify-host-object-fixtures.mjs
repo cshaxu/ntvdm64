@@ -912,7 +912,7 @@ Object.assign(profiles, {
             source: 'test/lib-win32/process-image/application_search_test.c',
             args: out => [path.join(out, 'search-fixture')]
         })],
-        after: ['src/lib-win32/process-image/application_search.c']
+        after: ['src/lib-win32/process-image/application_search.c', 'src/lib-win32/process-image/application.c']
     },
     'broker-protocol': {
         worker: true, target: 'broker-protocol-fixtures', unitComponent: 'common',

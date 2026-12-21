@@ -50,17 +50,16 @@ void WINAPI opennt_exit_thread(DWORD result)
 }
 static HANDLE launch(LPSECURITY_ATTRIBUTES sa,SIZE_T n,win32_thread_entry entry,void *a,DWORD flags,PDWORD id,const char *name)
 {
-    win32_thread_hooks hooks={compat_host_context_current(),name,enter,finish};
-    if (!entry.cdecl_entry && !entry.winapi_entry && !entry.void_parameter_entry) { SetLastError(ERROR_INVALID_PARAMETER); return NULL; }
-    if (!initialized) { SetLastError(ERROR_INVALID_STATE); return NULL; }
-    return win32_thread_create(sa,n,entry,a,flags,id,&hooks);
+    win32_thread_start start={entry,a,compat_host_context_current(),name,enter,finish};
+    if (!initialized && (entry.cdecl_entry || entry.winapi_entry || entry.void_parameter_entry)) { SetLastError(ERROR_INVALID_STATE); return NULL; }
+    return win32_thread_create(sa,n,&start,flags,id);
 }
 HANDLE opennt_create_winapi_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T n,LPTHREAD_START_ROUTINE f,void *a,DWORD flags,PDWORD id,const char *s)
-{ return launch(sa,n,(win32_thread_entry){NULL,f,NULL,NULL},a,flags,id,s); }
+{ return launch(sa,n,(win32_thread_entry){.winapi_entry=f},a,flags,id,s); }
 HANDLE opennt_create_cdecl_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T n,guest_entry f,void *a,DWORD flags,PDWORD id,const char *s)
-{ return launch(sa,n,(win32_thread_entry){f,NULL,NULL,NULL},a,flags,id,s); }
+{ return launch(sa,n,(win32_thread_entry){.cdecl_entry=f},a,flags,id,s); }
 HANDLE opennt_create_void_cdecl_parameter_thread_named(LPSECURITY_ATTRIBUTES sa,SIZE_T n,OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE f,void *a,DWORD flags,PDWORD id,const char *s)
-{ return launch(sa,n,(win32_thread_entry){NULL,NULL,NULL,f},a,flags,id,s); }
+{ return launch(sa,n,(win32_thread_entry){.void_parameter_entry=f},a,flags,id,s); }
 #ifndef _WIN64 /* XP WOW32 PEB projection is used only by the x86 worker. */
 C_ASSERT(FIELD_OFFSET(OPENNT_SUPPORT_TEB,WOW32Reserved)==0x3c);
 C_ASSERT(FIELD_OFFSET(PEB,Reserved4)+2*sizeof(PVOID)==0x1c);

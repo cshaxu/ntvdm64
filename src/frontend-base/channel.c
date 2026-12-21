@@ -17,7 +17,7 @@ static DWORD transfer(frontend_base_channel *channel,BOOL write,void *buffer,DWO
         DWORD done,error,wait;
         HANDLE waits[4]={channel->stop,channel->worker,channel->io_event,channel->input_ready};
         if (WaitForSingleObject(channel->stop,0)==WAIT_OBJECT_0) return ERROR_OPERATION_ABORTED;
-        error=common_pipe_begin(&io,channel->pipe,channel->io_event,write,cursor,bytes,bytes,&done);
+        error=common_pipe_begin(&io,channel->pipe,channel->io_event,write,cursor,bytes,&done);
         if (error) {
             if (error!=ERROR_IO_PENDING) return error;
             for (;;) {
@@ -33,10 +33,7 @@ static DWORD transfer(frontend_base_channel *channel,BOOL write,void *buffer,DWO
                 return error;
             }
             error=common_pipe_finish(&io,&done);
-            if(error) {
-                common_pipe_cancel_drain(&io);
-                return error;
-            }
+            if(error)return error;
         }
         cursor+=done;bytes-=done;
     }
@@ -145,7 +142,7 @@ DWORD frontend_base_channel_start(DWORD request,HANDLE worker,HANDLE input_ready
     }
     swprintf_s(name,96,L"\\\\.\\pipe\\ntvdm-console-%lu-%lu",GetCurrentProcessId(),
         (DWORD)InterlockedIncrement(&serial));
-    error=win32_pipe_pair_create(name,channel->io_event,&server,&channel->pipe);
+    error=win32_pipe_pair_create(name,&server,&channel->pipe);
     if(error)goto fail;
     if(!GetNamedPipeClientProcessId(server,&pid) || pid!=GetCurrentProcessId()){
         error=ERROR_ACCESS_DENIED;goto fail;

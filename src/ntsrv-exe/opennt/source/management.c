@@ -2,6 +2,7 @@
  * not an original OpenNT mirror. Physical separation only: existing function
  * bodies, state authority and lock/resource contracts are preserved. */
 #include <service_internal.h>
+#include "lib-win32/process-observation/observation.h"
 
 static DWORD service_win32record_depth(const OPENNT_BASE_CONNECTION *connection);
 static void service_copy_management_text(PCSTR text,ULONG length,
@@ -504,7 +505,6 @@ static DWORD service_append_vm_group(OPENNT_BASE_SERVICE *service,
 {
     OPENNT_BASE_WORKER_INFO item={0};
     LIST_ENTRY *link;
-    FILETIME started,ignored;
     uint32_t group=*count;
     DWORD error;
     item.key=service_management_key(service,MANAGEMENT_VM_FRONTEND,
@@ -516,8 +516,7 @@ static DWORD service_append_vm_group(OPENNT_BASE_SERVICE *service,
         if(WaitForSingleObject(root->owner->process.ProcessHandle,0)!=WAIT_TIMEOUT)
             item.display_state=MANAGEMENT_MISSING;
         else if(item.display_state==MANAGEMENT_IDLE && root->io_route)item.display_state=MANAGEMENT_BUSY;
-        if(GetProcessTimes(root->owner->process.ProcessHandle,&started,&ignored,&ignored,&ignored))
-            item.started_filetime=((uint64_t)started.dwHighDateTime<<32)|started.dwLowDateTime;
+        item.started_filetime=win32_process_observation_created(root->owner->process.ProcessHandle);
     }
     error=service_append_management(rows,count,capacity,&item);if(error)return error;
     for(link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
@@ -540,7 +539,6 @@ static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
     for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
         OPENNT_BASE_CONNECTION *root=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
         OPENNT_BASE_WORKER_INFO item={0};
-        FILETIME started,ignored;
         DWORD pending=0,tasks=0;
         /* Registration assigns a unique, non-wrapping sequence under lock. */
         if(!service_live_root(root))continue;
@@ -551,8 +549,7 @@ static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
             root->process.SequenceNumber,&pending,&tasks) && (pending || tasks))
             item.display_state=MANAGEMENT_BUSY;
         item.actions=(root->frontend.closing || root->frontend.close_draining || root->frontend.terminal_retire) ? 0 : MANAGEMENT_CAN_CLOSE;
-        if(GetProcessTimes(root->process.ProcessHandle,&started,&ignored,&ignored,&ignored))
-            item.started_filetime=((uint64_t)started.dwHighDateTime<<32)|started.dwLowDateTime;
+        item.started_filetime=win32_process_observation_created(root->process.ProcessHandle);
         lstrcpynW(item.image,L"NTCON",OPENNT_BASE_WORKER_IMAGE_CHARS);
         error=service_append_management(rows,count,&capacity,&item);if(error)return error;
         for(child=service->worker_watches.Flink;child!=&service->worker_watches;child=child->Flink) {
@@ -623,7 +620,6 @@ static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
     for(link=service->gui_records.Flink;link!=&service->gui_records;link=link->Flink) {
         OPENNT_BASE_WIN32RECORD *record=CONTAINING_RECORD(link,OPENNT_BASE_WIN32RECORD,link);
         OPENNT_BASE_WORKER_INFO item={0};
-        FILETIME started,ignored;
         if(record->completed || !record->gui_process ||
             WaitForSingleObject(record->gui_process,0)!=WAIT_TIMEOUT)continue;
         if(service_observation_native_direct(service,record->worker_generation,record->request))continue;
@@ -635,8 +631,7 @@ static DWORD service_copy_management_tree(OPENNT_BASE_SERVICE *service,
          * Run16's Direct launch or nthook's Observed report.  NTSRV has no
          * ownership action over it. */
         item.display_state=MANAGEMENT_BUSY;item.actions=0;
-        if(GetProcessTimes(record->gui_process,&started,&ignored,&ignored,&ignored))
-            item.started_filetime=((uint64_t)started.dwHighDateTime<<32)|started.dwLowDateTime;
+        item.started_filetime=win32_process_observation_created(record->gui_process);
         lstrcpynW(item.image,record->image,OPENNT_BASE_WORKER_IMAGE_CHARS);
         error=service_append_management(rows,count,&capacity,&item);if(error)return error;
     }

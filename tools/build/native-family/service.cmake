@@ -24,7 +24,7 @@ family_unit("obj/opennt-base-bindings/values.obj" "${NTVDM_REPO}/src/common/base
 family_unit("obj/opennt-base-bindings/payload.obj" "${NTVDM_REPO}/src/common/base_srv/base_payload.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/opennt-base-bindings/startup.obj" "${NTVDM_REPO}/src/common/base_srv/base_startup.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/opennt-base-bindings/config-command.obj" "${NTVDM_REPO}/src/compat/private/server_config.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
-family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /O2")
+family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "")
 family_archive("common-base-srv-bindings.lib"
   "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/values.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/opennt-base-bindings/config-command.obj" "obj/common/native_image.obj")
 family_unit("obj/broker-transport/rpc_security.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/rpc_security.c" "${native_flags} /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /we4013 /O2" "obj/basesrv/service.h")
@@ -48,35 +48,18 @@ family_unit("obj/common/interface_query.obj" "${NTVDM_REPO}/src/common/rpc/inter
 family_unit("obj/common/rpc_management_stub.obj" "obj/basesrv/rpc_management_c.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h" "obj/basesrv/rpc_management.h")
 family_archive("common-rpc.lib"
   "obj/common/rpc_memory_crt.obj" "obj/common/native_command.obj" "obj/common/frontend_control.obj" "obj/common/worker_control.obj" "obj/common/management.obj" "obj/common/dos_observation.obj" "obj/common/interface_query.obj" "obj/common/rpc_management_stub.obj")
-family_unit("obj/lib-win32/rpc/local_binding.obj" "${NTVDM_REPO}/src/lib-win32/rpc/local_binding.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_unit("obj/lib-win32/rpc/peer.obj" "${NTVDM_REPO}/src/lib-win32/rpc/peer.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_archive("lib-rpc.lib"
-  "obj/lib-win32/rpc/local_binding.obj" "obj/lib-win32/rpc/peer.obj")
-family_unit("obj/lib-win32/pipe/pipe_transfer.obj" "${NTVDM_REPO}/src/lib-win32/pipe/pipe_transfer.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_unit("obj/lib-win32/pipe/pipe_pair.obj" "${NTVDM_REPO}/src/lib-win32/pipe/pipe_pair.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_archive("lib-pipe.lib"
-  "obj/lib-win32/pipe/pipe_transfer.obj" "obj/lib-win32/pipe/pipe_pair.obj")
-family_unit("obj/lib-win32/process-observation/observation.obj" "${NTVDM_REPO}/src/lib-win32/process-observation/observation.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_unit("obj/lib-win32/process-observation/console_members.obj" "${NTVDM_REPO}/src/lib-win32/process-observation/console_members.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_archive("lib-process-observation.lib"
-  "obj/lib-win32/process-observation/observation.obj" "obj/lib-win32/process-observation/console_members.obj")
-family_unit("obj/lib-win32/file/identity.obj" "${NTVDM_REPO}/src/lib-win32/file/identity.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_unit("obj/lib-win32/file/native_path.obj" "${NTVDM_REPO}/src/lib-win32/file/native_path.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_archive("lib-file.lib"
-  "obj/lib-win32/file/identity.obj" "obj/lib-win32/file/native_path.obj")
+family_win32(rpc)
+family_win32(pipe)
+family_win32(process-observation)
+family_win32(file)
 family_unit("obj/common/native_launch.obj" "${NTVDM_REPO}/src/common/codec/native_launch.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("common-codec.lib"
   "obj/common/native_launch.obj")
 family_unit("obj/common/console_client.obj" "${NTVDM_REPO}/src/compat/private/transport.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("common-console.lib"
   "obj/common/console_client.obj")
-family_unit("obj/lib-win32/process-launch/attributes.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/attributes.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_unit("obj/lib-win32/process-launch/process.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/process.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_archive("lib-process-launch.lib"
-  "obj/lib-win32/process-launch/attributes.obj" "obj/lib-win32/process-launch/process.obj")
-family_unit("obj/lib-win32/handle/duplicate.obj" "${NTVDM_REPO}/src/lib-win32/handle/duplicate.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
-family_archive("lib-handle.lib"
-  "obj/lib-win32/handle/duplicate.obj")
+family_win32(process-launch)
+family_win32(handle)
 family_image("ntsrv.exe" "/nologo /machine:x64 /subsystem:windows /entry:mainCRTStartup /opt:ref"
   "obj/basesrv/entry.obj" "obj/basesrv/stub.obj" "opennt-base-server.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "pathcch.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/base_service_reservation_test.obj" "${NTVDM_REPO}/test/integration/ntsrv/base_service_reservation_test.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /Dterminate=mvdm_softpc_terminate /D_CSRSRV_ /O2" "obj/basesrv/service.h")

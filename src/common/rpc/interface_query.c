@@ -16,9 +16,7 @@ DWORD common_rpc_classify_interface(RPC_BINDING_HANDLE binding,
     RpcExcept(1){error=RpcExceptionCode();}
     RpcEndExcept
     /* This standard operation has a void return and a separate status output. */
-    if(!error)error=common_rpc_finish_async(&call,call.u.hEvent,NULL,
-        common_rpc_remaining_ms(deadline),NULL);
-    CloseHandle(call.u.hEvent);
+    error=common_rpc_finish_async(&call,error,NULL,common_rpc_remaining_ms(deadline),NULL);
     if(!error)error=reply;
     if(!error && !interfaces)error=ERROR_INVALID_DATA;
     if(!error)for(index=0;index<interfaces->Count;++index){

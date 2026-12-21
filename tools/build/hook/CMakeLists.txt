@@ -24,20 +24,19 @@ add_custom_command(OUTPUT "${rpc}/service.h" "${rpc}/service_c.c" "${rpc}/servic
   DEPENDS "${NTVDM_REPO}/src/common/protocol/service.idl"
     "${NTVDM_REPO}/src/common/protocol/service.acf" VERBATIM)
 add_custom_target(hook-rpc DEPENDS "${rpc}/service.h")
+include(../win32/consumer.cmake)
 set(sources
   src/nthook-dll/entry.c src/common/rpc/memory_heap.c
   src/common/native-hook/context.c src/common/native-hook/packet.c
   src/common/native-hook/installer.c src/nthook-dll/create_process.c
-  src/lib-win32/process-hook/staging.c src/lib-win32/process-hook/helper.c
-  src/lib-win32/process-hook/payload.c src/lib-win32/process-hook/startup_hooks.c
-  src/lib-win32/process-hook/minhook/src/buffer.c
-  src/lib-win32/process-hook/minhook/src/trampoline.c
-  src/lib-win32/process-hook/minhook/src/hde/hde64.c
   src/lib-win32/process-image/native_image.c src/lib-win32/process-image/image.c
   src/lib-win32/handle/duplicate.c src/lib-win32/file/identity.c
   src/nthook-dll/hook_classification.c
   src/lib-win32/rpc/local_binding.c
   src/common/rpc/management.c src/common/base_srv/scope.c)
+foreach(stem IN LISTS win32_process-hook)
+  list(APPEND sources "src/lib-win32/${stem}.c")
+endforeach()
 set(outer_includes "${rpc}" "${NTVDM_REPO}/src"
   "${NTVDM_REPO}/src/compat/private")
 include(../SourceManifest.cmake)
@@ -48,21 +47,21 @@ set(index 0)
 foreach(source IN LISTS sources)
   # Each existing unit keeps its source order and its own include boundary.
   set(unit "unit${index}")
-  add_library(${unit} OBJECT "${NTVDM_REPO}/${source}")
-  target_compile_definitions(${unit} PRIVATE _WIN32_WINNT=0x0A00)
-  if(source MATCHES "^src/lib-win32/")
-    target_include_directories(${unit} PRIVATE "${NTVDM_REPO}/src")
-    if(source MATCHES "^src/lib-win32/process-hook/[^/]+[.]c$")
-      target_compile_options(${unit} PRIVATE /std:c11)
+  if(source MATCHES "^src/lib-win32/(.+)[.]c$")
+    set(object "${CMAKE_BINARY_DIR}/${unit}.obj")
+    win32_input("${CMAKE_MATCH_1}" "${object}")
+    set_source_files_properties("${object}" PROPERTIES GENERATED TRUE EXTERNAL_OBJECT TRUE)
+    if(source STREQUAL "src/lib-win32/process-image/image.c")
+      set(image_object "${object}")
     endif()
-  elseif(NOT source MATCHES "^src/compat/")
+  else()
+    add_library(${unit} OBJECT "${NTVDM_REPO}/${source}")
+    target_compile_definitions(${unit} PRIVATE _WIN32_WINNT=0x0A00)
     target_include_directories(${unit} PRIVATE ${outer_includes})
     add_dependencies(${unit} hook-rpc)
+    set(object "$<TARGET_OBJECTS:${unit}>")
   endif()
-  list(APPEND objects "$<TARGET_OBJECTS:${unit}>")
-  if(source STREQUAL "src/lib-win32/process-image/image.c")
-    set(image_object "$<TARGET_OBJECTS:${unit}>")
-  endif()
+  list(APPEND objects "${object}")
   ntvdm_manifest_input("${unit}" "${NTVDM_REPO}/${source}")
   string(APPEND manifest "${separator}{\"path\":\"${source}\",\"sha256\":\"@hash_${unit}@\",\"target\":\"${unit}\"}")
   set(separator ",")

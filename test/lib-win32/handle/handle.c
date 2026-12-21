@@ -21,7 +21,8 @@ int main(int argc,char **argv)
     CHECK(!compare(source,stop));
     CHECK(SetEvent(local) && WaitForSingleObject(source,0)==WAIT_OBJECT_0);
     CloseHandle(local);local=NULL;
-    CHECK(win32_handle_duplicate(GetCurrentProcess(),NULL,GetCurrentProcess(),&local)!=ERROR_SUCCESS && local==NULL);
+    HANDLE failed=source;
+    CHECK(win32_handle_duplicate(GetCurrentProcess(),NULL,GetCurrentProcess(),&failed)!=ERROR_SUCCESS && failed==NULL);
     CHECK(GetModuleFileNameW(NULL,image,MAX_PATH)>0);
     CHECK(swprintf_s(command,_countof(command),L"\"%ls\" child %llu",image,(unsigned long long)(UINT_PTR)stop)>0);
     startup.cb=sizeof(startup);

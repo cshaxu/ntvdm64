@@ -1,5 +1,5 @@
 #pragma once
-#include "lib-win32/process-image/package.h"
+#include "lib-win32/process-image/resource_id.h"
 #include <wchar.h>
 
 /* Only the shipped VDM modules are relative to the worker image.
@@ -24,7 +24,7 @@ static __inline HMODULE WINAPI mvdm_package_load(PCSTR name)
         ++file;
         for (size_t j=0;j<n;++j) file[j]=(WCHAR)modules[i][j];
         memcpy(file+n,L".DLL",sizeof(L".DLL"));
-        DWORD error=win32_package_check_image(path);
+        DWORD error=win32_match_resource_id(L"NTVDM_PACKAGE_ID",path);
         if (error) { SetLastError(error); return NULL; }
         return LoadLibraryW(path);
     }

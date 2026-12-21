@@ -39,7 +39,7 @@ static VOID CALLBACK observation_exit(void *context,BOOLEAN timed_out)
 static void observation_delete(SERVICE_OBSERVATION *node)
 {
     RemoveEntryList(&node->link);--node->service->observation_count;
-    if(node->wait && !win32_process_observation_drain(node->wait))
+    if(node->wait && !UnregisterWaitEx(node->wait,INVALID_HANDLE_VALUE))
         RaiseFailFastException(NULL,NULL,0);
     if(node->process)CloseHandle(node->process);
     HeapFree(GetProcessHeap(),0,node);
@@ -92,7 +92,7 @@ static DWORD observation_add(OPENNT_BASE_SERVICE *service,DWORD generation,
     DWORD direct_request,HANDLE process,uint64_t parent,DWORD flags,SERVICE_OBSERVATION **out)
 {
     SERVICE_OBSERVATION *node;
-    DWORD machine=0,subsystem=0,error;
+    DWORD machine=0,subsystem=0,error,capacity=ARRAYSIZE(node->row.image);
     LIST_ENTRY *link;uint32_t per_worker=0;
     *out=NULL;
     if(service->observation_count>=SERVICE_OBSERVATION_MAX || service->next_observation==UINT32_MAX)
@@ -108,12 +108,8 @@ static DWORD observation_add(OPENNT_BASE_SERVICE *service,DWORD generation,
     node->service=service;node->generation=generation;node->direct_request=direct_request;
     node->row.node=(UINT64_C(1)<<32)|++service->next_observation;
     node->row.entered_order=service->next_observation;
-    {
-        FILETIME created; DWORD pid;
-        win32_process_observation_identity(node->process,&pid,&created);
-        node->row.created_filetime=((uint64_t)created.dwHighDateTime<<32)|created.dwLowDateTime;
-        node->row.process_id=pid;
-    }
+    node->row.created_filetime=win32_process_observation_created(node->process);
+    node->row.process_id=GetProcessId(node->process);
     node->row.parent=parent;
     node->row.task=direct_request;
     node->row.relation=direct_request ? TASK_TRACE_DIRECT : TASK_TRACE_OBSERVED;
@@ -124,12 +120,12 @@ static DWORD observation_add(OPENNT_BASE_SERVICE *service,DWORD generation,
     error=win32_native_process_image(node->process,&machine,&subsystem);
     if(!error)node->row.kind=machine==IMAGE_FILE_MACHINE_AMD64 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32;
     else node->row.state=TASK_TRACE_UNCERTAIN; /* Missing image is not launch failure. */
-    if(!win32_process_observation_image(node->process,node->row.image,260))
+    if(!QueryFullProcessImageNameW(node->process,0,node->row.image,&capacity))
         lstrcpyW(node->row.image,L"<UNKNOWN>");
     /* Insert CREATE under the lock before a signalled-process callback may
      * run. Failed registration has no callback and rolls back only this fact. */
     InsertTailList(&service->observations,&node->link);++service->observation_count;
-    if(!win32_process_observation_watch(&node->wait,node->process,observation_exit,service)) {
+    if(!RegisterWaitForSingleObject(&node->wait,node->process,observation_exit,service,INFINITE,WT_EXECUTEONLYONCE)) {
         error=GetLastError();RemoveEntryList(&node->link);--service->observation_count;
         CloseHandle(node->process);HeapFree(GetProcessHeap(),0,node);return error;
     }

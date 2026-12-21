@@ -24,10 +24,10 @@ does not change their source provenance, executable ownership or ABI.
 ## Generic integration libraries — T474 S3
 
 `src/lib-win32/rpc` carries local RPC binding and async completion mechanics;
-`src/lib-win32/io` carries overlapped pipe-pair creation and checked transfer, Console membership
-sampling and final native file-path resolution. `src/lib-win32/file` owns file identity comparison.
-`src/lib-win32/process-attributes` owns process
-attribute-list mechanics; `src/lib-win32/process-observation` owns generic process
+`src/lib-win32/pipe` carries overlapped pipe-pair creation and checked byte transfer.
+`src/lib-win32/file` owns final path resolution and file identity comparison.
+`src/lib-win32/process-launch` owns process
+attribute-list mechanics; `src/lib-win32/process-observation` owns Console membership, process
 identity, parent query and exit-wait mechanisms; `src/lib-win32/handle` owns explicit-process handle
 duplication, object comparison lookup and remote cleanup. Their product-independent contracts depend only on native platform
 APIs. Product wire formats, RPC operations, frontend codecs and lifecycle
@@ -161,7 +161,7 @@ src/
   compat/
   common/{protocol,codec,console}/
   lib-nxvm/lib/{types,base,kvm-base,kvm-window}/
-  lib-win32/{rpc,io,file,handle,process-attributes,process-observation,process-hook}/
+  lib-win32/{rpc,pipe,file,handle,process-launch,process-image,process-observation,process-hook,thread,crt-compat}/
   frontend-base/
   worker-base/
   run16-exe/
@@ -191,8 +191,8 @@ or runtime input.
 
 Owner-admitted T431 S2 nthook-dll is a specialist x86 /MT native launch hook.
 Its installer/context static slice is selected by NTVWM and the DLL; the
-context-only consumer is selected by run16. Pinned MIT Detours sources remain
-under this component with notices/provenance. GUI/CUI propagation is separate
+context-only consumer is selected by run16. The T431 Detours pin was historical.
+Current builds reuse MinHook in lib-win32/process-hook with license notices. GUI/CUI propagation is separate
 from character frontend authority. That T431 delivery has no helper or x64
 island. T432 S6 retains a single x86 ntvwm.exe and rebuilds dual Hook DLLs
 from the accepted source baseline. The rejected dual-worker implementation

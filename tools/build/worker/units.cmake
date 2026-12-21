@@ -227,9 +227,8 @@ worker_unit("obj/lib-win32/rpc/peer.obj" "${NTVDM_REPO}/src/lib-win32/rpc/peer.c
 worker_archive("lib-rpc.lib"
   "obj/lib-win32/rpc/local_binding.obj" "obj/lib-win32/rpc/peer.obj")
 worker_unit("obj/lib-win32/process-launch/attributes.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/attributes.c" "${profile_22}")
-worker_unit("obj/lib-win32/process-launch/process.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/process.c" "${profile_22}")
 worker_archive("lib-process-launch.lib"
-  "obj/lib-win32/process-launch/attributes.obj" "obj/lib-win32/process-launch/process.obj")
+  "obj/lib-win32/process-launch/attributes.obj")
 worker_unit("obj/tests/ntvdm_command_launch.obj" "${NTVDM_REPO}/test/integration/ntvdm/command_launch.c" "${profile_49}" "${CMAKE_BINARY_DIR}/obj/basesrv/command-child-abort.inc")
 worker_link("ntvdm-command-launch-test.exe" "/nologo /out:$out" "pathcch.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/ntvdm_command_launch.obj" "obj/adapter-win32/command_process_compat.obj" "obj/compat/command.obj" "obj/compat/command_request.obj" "lib-process-launch.lib"
@@ -646,7 +645,7 @@ worker_archive("softpc-win32-bindings.lib"
   "obj/adapter-win32/console_client.obj" "obj/adapter-win32/worker_lifecycle.obj" "obj/adapter-win32/command_process_compat.obj" "obj/adapter-win32/wow_private_unavailable.obj" "obj/adapter-win32/wow_hard_error_dialog.obj" "obj/adapter-win32/wow_hard_error_decoder.obj" "obj/compat/guest_threads.obj" "obj/compat/display.obj" "obj/compat/console_win32.obj" "obj/compat/guest_file_nt.obj" "obj/compat/dib.obj" "obj/compat/text_io.obj" "obj/compat/console_window.obj" "obj/compat/vga.obj")
 
 worker_archive("worker-command-bindings.lib"
-  "obj/compat/command_vm_capture.obj" "obj/compat/guest_environment.obj" "obj/lib-win32/process-image/application_search.obj" "obj/compat/command_request.obj" "obj/compat/command_capture.obj" "obj/lib-win32/process-image/application.obj" "obj/adapter-basesrv/mvdm_command_binding.obj" "obj/compat/command.obj")
+  "obj/compat/command_vm_capture.obj" "obj/compat/guest_environment.obj" "obj/compat/command_request.obj" "obj/compat/command_capture.obj" "obj/adapter-basesrv/mvdm_command_binding.obj" "obj/compat/command.obj")
 worker_archive("monitor-bindings.lib"
   "obj/compat/monitor.obj")
 worker_archive("kernel-vdm-printer.lib"

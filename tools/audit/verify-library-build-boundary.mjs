@@ -8,6 +8,7 @@ const repo = fileURLToPath(new URL('../../', import.meta.url));
 const graphs = {
     'x86/worker': ['ntvdm.exe', 'VCDEX.DLL', 'VDMREDIR.dll', 'nthook32.dll'],
     'x86/wow32': ['wow32.dll'],
+    'x64/win32': ['all'],
     'x64/frontend': ['ntcon.exe'],
     'x64/service': ['ntsrv.exe'],
     'x64/launcher': ['run16.exe'],
@@ -43,9 +44,15 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
     const read = (tool, targets) => ninja(directory, tool, targets).replaceAll('\\', '/').split(/\r?\n/);
     const resolve = value => canonical(path.resolve(directory, value.trim().replace(/^"|"$/g, '')));
 
-    for (const command of read('commands', products)) {
+    const commands = read('commands', products);
+    const shared = arch === 'x64' && component !== 'win32';
+    if (shared) assert(commands.some(line => line.includes('-P win32-inputs.cmake')),
+        graph + ': missing shared provider graph');
+    for (const command of commands) {
         const source = command.match(/\s+"?[^" ]*\/src\/(lib-(?:nxvm|win32)|compat)\/[^" ]+\.c"?$/i);
         if (!source) continue;
+        assert(!shared || source[1].toLowerCase() !== 'lib-win32',
+            graph + ': duplicate x64 provider ' + source[0]);
         const output = command.match(/(?:^|\s)[/-]Fo(?:"([^"]+)"|(\S+))/i);
         assert(output, graph + ': compiler output missing: ' + command);
         const object = output[1] || output[2];
@@ -60,6 +67,7 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
         unitRoots.set(object, roots);
     }
 
+    if (!unitRoots.size && shared && ['monitor', 'hook'].includes(component)) return 0;
     assert(unitRoots.size, graph + ': no A/B objects found');
     const valid = new Set();
     let current;

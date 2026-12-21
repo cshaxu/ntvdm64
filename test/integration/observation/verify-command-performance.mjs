@@ -10,8 +10,8 @@ import { verifyCommandExitStatus } from '../Verify-CommandExitStatus.mjs';
 
 const { Suite, Observer, ReportRoot, RuntimeRoot, Baseline, Candidate, Iterations } =
     fixtureOptions(['Suite', 'Observer', 'ReportRoot'], ['RuntimeRoot', 'Baseline', 'Candidate', 'Iterations']);
-assert(['baseline', 'compare', 'missing-marker'].includes(Suite), 'Unknown command performance suite');
-const compare = Suite === 'compare';
+assert(['baseline', 'compare', 'packages', 'missing-marker'].includes(Suite), 'Unknown command performance suite');
+const compare = Suite === 'compare' || Suite === 'packages';
 assert(compare ? Baseline && Candidate && !RuntimeRoot : RuntimeRoot && !Baseline && !Candidate,
     'Supply the runtime inputs for the selected suite');
 const iterations = Number(Iterations ?? (compare ? '3' : '5'));
@@ -77,9 +77,25 @@ async function paired() {
     const inputs = { baseline: localInput(Baseline), candidate: localInput(Candidate) };
     const records = Object.fromEntries(Object.entries(inputs).map(([variant, root]) => [variant, identities(root)]));
     const candidate = new Map(records.candidate.map(row => [row.Name.toLowerCase(), row.Hash]));
+    const changes = new Set(['ntvdm.exe']);
+    if (Suite === 'packages') {
+        // Only stamped host images can differ. Compare guest files byte for byte.
+        const manifests = Object.entries(inputs).map(([variant, root]) => {
+            const hosts = JSON.parse(fs.readFileSync(path.join(root, 'product-system32-manifest.json')));
+            const hashes = new Map(records[variant].map(file => [file.Name.toLowerCase(), file.Hash]));
+            for (const file of hosts)
+                assert.equal(hashes.get(file.Name.toLowerCase()), file.Sha256.toUpperCase(), file.Name);
+            return hosts.map(file => [file.Name.toLowerCase(), file.Machine]).sort();
+        });
+        assert.deepEqual(manifests[0], manifests[1]);
+        for (const [name] of manifests[0]) changes.add(name);
+        assert.equal(candidate.size, records.baseline.length);
+        for (const file of ['EDIT.COM', 'QBASIC.EXE', 'SYSTEM32/AUTOEXEC.NT', 'SYSTEM32/CONFIG.NT'])
+            assert.equal(hashFile(path.join(inputs.baseline, file)), hashFile(path.join(inputs.candidate, file)));
+    }
     for (const row of records.baseline) {
         const name = row.Name.toLowerCase();
-        assert(candidate.has(name) && (name === 'ntvdm.exe' || row.Hash === candidate.get(name)), 'Unmatched comparison input: ' + row.Name);
+        assert(candidate.has(name) && (changes.has(name) || row.Hash === candidate.get(name)), 'Unmatched comparison input: ' + row.Name);
     }
     try {
         await withPhysicalRuntimeStage(inputs.baseline, observer, async baseline => {
@@ -151,4 +167,4 @@ async function missingMarker() {
     writeJson(path.join(output, 'measurements.json'), rows);
 }
 
-await { compare: paired, baseline, 'missing-marker': missingMarker }[Suite]();
+await { compare: paired, packages: paired, baseline, 'missing-marker': missingMarker }[Suite]();

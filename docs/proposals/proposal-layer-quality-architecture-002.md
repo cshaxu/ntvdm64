@@ -22,12 +22,12 @@ Previous plans, decisions and thresholds do not define this review.
 After [S6](../etc/evidence/t513-s6.md) the owner requested one S per
 top-level host component in [dependency order](../rules/ARCHITECTURE.md#production-component-dependency-layers),
 excluding lib-nxvm, then one per add-on driver. These are planned slots.
-[Current](../states/CURRENT.md) alone admits work. Remain paused before S7.
+[Current](../states/CURRENT.md) alone admits work.
 Within a layer the order below implies no dependency between peers.
 
 | S | Layer | Owner | Focus |
 | --- | --- | --- | --- |
-| S7 | A | lib-win32 | Generic Windows services, handles, cancellation and actual callers |
+| [S7 closed](../etc/evidence/t513-s7.md) | A | lib-win32 | Generic Windows services, handles, cancellation and actual callers |
 | S8 | B | compat | Necessity of each conversion, lifetime and callback against modern APIs |
 | S9 | C1 | non-mvdm | Original XP providers, ordered subset and remaining B overlap |
 | S10 | C2 | mvdm-host | Original call chains, adaptation ledger, CPU variants and VDD implementations including VCDEX |

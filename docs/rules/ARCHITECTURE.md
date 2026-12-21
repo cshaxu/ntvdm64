@@ -414,12 +414,14 @@ The active packet governs implementation admission, not this exception alone.
 
 ## Owner-approved T431 S2 native hook boundary
 
-Owner admits src/nthook-dll for one32-bit DLL and shared static installer,
-with exact MIT Detours4.0.1 source provenance. NTVWM and controlled CUI/GUI
+T431 S2 originally admitted one x86 DLL with Detours. Current builds use
+the shared MinHook implementation under lib-win32/process-hook. Preserve
+license notices. T513 S7 retires the source hash pin. NTVWM and controlled CUI/GUI
 callers use the same suspended-child installation mechanism. Run16 consumes
 context only, never intercepts itself. No worker policy/rendering moves into
-the hook; GUI propagation grants no character frontend ownership. No helper,
-global hook, Registry/host mutation, mirror change or x64/private WOW64 work.
+the hook. GUI propagation grants no character frontend ownership. T431 S2
+excluded helpers, global hooks, Registry/host mutation, mirror changes and
+x64/private WOW64 work. For current widths see the [component](../../src/nthook-dll/README.md).
 This finite root admission supersedes the root restriction only for this owner.
 
 ## Owner-approved T424 S7 library reorganization

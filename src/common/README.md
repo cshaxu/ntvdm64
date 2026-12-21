@@ -18,8 +18,8 @@ mechanisms. The XP-shaped client uses local Compat scratch storage.
 Only copied values enter the service protocol.
 NTSRV retains server-side authorization, task and lifecycle
 policy. `rpc/` remains a separate sibling for product-specific RPC calls. Generic
-local RPC and I/O mechanics are owned by `src/lib-win32/rpc` and `src/lib-win32/io`,
-including final native file-path resolution.
+local RPC and I/O mechanics are owned by `src/lib-win32/rpc` and `src/lib-win32/pipe`.
+Final native file-path resolution belongs to `src/lib-win32/file`.
 
 Run16 now links lib-win32/process-image/application_search directly.
 The CreateProcess hook has separate application and command inputs and

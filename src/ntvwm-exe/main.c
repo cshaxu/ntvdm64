@@ -368,14 +368,16 @@ static DWORD membership_initialize(native_membership *state)
     return error;
 }
 
-static DWORD membership_bind(native_membership *state,HANDLE frontend)
+static DWORD membership_bind(native_membership *state,HANDLE frontend,ntvwm_executions *requests)
 {
-    typedef BOOL (WINAPI *compare_handles)(HANDLE,HANDLE);
-    compare_handles compare=win32_handle_compare_provider();
+    win32_handle_compare_fn compare=win32_handle_compare_provider();
     DWORD error;
+    if(state->capability && (!compare || !compare(state->capability,frontend))) {
+        if(!ntvwm_executions_idle(requests))return ERROR_BUSY;
+        return compare ? ERROR_PIPE_NOT_CONNECTED : ERROR_CALL_NOT_IMPLEMENTED;
+    }
     if(!compare)return ERROR_CALL_NOT_IMPLEMENTED;
     if(state->capability) {
-        if(!compare(state->capability,frontend))return ERROR_PIPE_NOT_CONNECTED;
         if(WaitForSingleObject(state->thread,0)==WAIT_TIMEOUT)return ERROR_SUCCESS;
         return GetExitCodeThread(state->thread,&error) ? (error ? error : ERROR_OPERATION_ABORTED) : GetLastError();
     }
@@ -482,13 +484,10 @@ int wmain(int argc,WCHAR **argv)
         /* An unaccepted request closes its attachments; it neither ends the
          * worker nor cancels other requests or already running targets. */
         {
-            typedef BOOL (WINAPI *compare_handles)(HANDLE,HANDLE);
-            compare_handles compare=win32_handle_compare_provider();
             /* A GUI command has no frontend attachment. Do not replace an
              * existing text membership when the same carrier starts a GUI. */
             DWORD binding=command.frontend ?
-                (membership.capability && (!compare || !compare(membership.capability,command.frontend)) &&
-                !ntvwm_executions_idle(requests) ? ERROR_BUSY : membership_bind(&membership,command.frontend)) :
+                membership_bind(&membership,command.frontend,requests) :
                 (command.bytes ? ERROR_SUCCESS : ERROR_INVALID_DATA);
             /* Even allocation/thread failure must report startup before
              * completing the record. No serving thread owns this command. */

@@ -17,7 +17,6 @@
 #include "common/protocol/command_environment.h"
 #include "compat/include/system_root.h"
 #include "compat/include/guest_environment.h"
-#include "lib-win32/process-image/application_search.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include <shellapi.h>
 #include <stdio.h>
@@ -109,12 +108,6 @@ static BOOL sibling_path(PCWSTR name, PWSTR output, DWORD capacity)
     DWORD error = compat_product_path_w(name, output, capacity);
     if (error) SetLastError(error);
     return error == ERROR_SUCCESS;
-}
-
-static DWORD resolve_image_path(void *context, PCWSTR image, PWSTR output, DWORD capacity)
-{
-    (void)context;
-    return win32_resolve_application(image, output, capacity);
 }
 
 static DWORD connect_broker(void)
@@ -418,7 +411,7 @@ static PCWSTR take_command_directory(WCHAR *pair, DWORD capacity)
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int show)
 {
-    win32_application target = {0};
+    static PCWSTR const suffixes[]={L".com",L".exe",L".bat",L".pif",NULL};
     PCWSTR launch_command;
     run16_frontend_scope *frontend_scope=NULL;
     run16_frontend_seed seed={0};
@@ -427,7 +420,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
     WCHAR normalized_command[MAX_PATH + MAXIMUM_VDM_COMMAND_LENGTH + 8u];
     WCHAR shell_command[MAX_PATH + MAXIMUM_VDM_COMMAND_LENGTH + 8u];
     DWORD type, result = ERROR_INVALID_PARAMETER, binary = 0, comspec_bytes, native_type=0;
-    BOOL initial_console_only;
+    BOOL initial_console_only,text;
     DWORD console_member;
     WCHAR directory_pair[2*MAX_PATH+2];
     PCWSTR caller_directory=take_command_directory(directory_pair,ARRAYSIZE(directory_pair));
@@ -448,21 +441,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
         goto done;
     }
     initial_console_only=GetConsoleProcessList(&console_member,1)==1 && console_member==GetCurrentProcessId();
-    result = win32_application_identify(command, resolve_image_path, NULL, application,
-        ARRAYSIZE(application), normalized_command, ARRAYSIZE(normalized_command), &target);
-    if (result) goto done;
-    launch_command = target.command;
-    type = target.type;
-    if (!target.classified)
-    {
-        /* The original COMMAND worker has already chosen COMSPEC /c before
-         * this public launcher sees a native-child tail.  A token which is
-         * not an image may be a command built-in, batch file, or shell
-         * syntax.  Preserve its copied text for the public shell; do not add
-         * a second classifier/parser to run16 or redirect it into the VDM.
-         * This entry is already Unicode CreateProcessW-based, so retain its
-         * standard-handle and command-text convention rather than crossing
-         * an unrelated ANSI classification helper. */
+    launch_command=command;
+    result=win32_resolve_command(&launch_command,suffixes,application,ARRAYSIZE(application),
+        normalized_command,ARRAYSIZE(normalized_command));
+    if(result)goto done;
+    /* The shell owns unresolved tokens. Accept a native section even when
+     * GetBinaryTypeW cannot classify the resolved file. */
+    if (!*application || !GetBinaryTypeW(application,&type)) {
+        if(*application && !run16_classify_native_launch_type(application,&native_type))
+            goto native;
         comspec_bytes = GetEnvironmentVariableW(L"COMSPEC", application, MAX_PATH);
         if (!comspec_bytes || comspec_bytes >= MAX_PATH)
         {
@@ -527,20 +514,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
         result = ERROR_NOT_SUPPORTED;
         goto done;
     }
-    /* Original vdm.c obtains the subsystem from an image section. Reuse that
-     * OS metadata contract for frontend selection; do not parse PE headers. */
-    {
-        result = target.native_error;
-        if (result) goto done;
-        native_type = OpenNtBaseNativeLaunchTypeFromImage(target.machine, target.subsystem);
-        if (!native_type) { result = ERROR_BAD_EXE_FORMAT; goto done; }
-        BOOL text=OpenNtBaseNativeLaunchTypeIsText(native_type);
-        result=connect_broker();
-        if(!result)result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,!text,
-            text && initial_console_only);
-        if(!result)result=launch_native(frontend_scope,target.image,launch_command,
-            native_type,text || options.wait);
-    }
+    result=run16_classify_native_launch_type(application,&native_type);
+    if(result)goto done;
+native:
+    text=OpenNtBaseNativeLaunchTypeIsText(native_type);
+    result=connect_broker();
+    if(!result)result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,!text,
+        text && initial_console_only);
+    if(!result)result=launch_native(frontend_scope,application,launch_command,
+        native_type,text || options.wait);
 done:
     {
         DWORD completion=run16_frontend_scope_finish(frontend_scope);
@@ -553,6 +535,5 @@ done:
     run16_frontend_scope_end(frontend_scope);
     OpenNtBaseClientDisconnectCurrent();
     run16_frontend_seed_release(&seed);
-    win32_application_release(&target);
     return (int)result;
 }

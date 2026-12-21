@@ -17,8 +17,13 @@ int main(void)
     CHECK(win32_file_same(first,second,&same)==ERROR_SUCCESS && !same);
     CHECK(DeleteFileW(alias));alias[0]=0;
     CHECK(DeleteFileW(second));
-    CHECK(win32_file_same(first,second,&same)!=ERROR_SUCCESS && !same);second[0]=0;
+    CHECK(win32_file_same(first,second,&same)!=ERROR_SUCCESS && !same);
     CHECK(win32_file_same(NULL,first,&same)==ERROR_INVALID_PARAMETER && !same);
+    same=TRUE;
+    CHECK(win32_file_same(first,NULL,&same)==ERROR_INVALID_PARAMETER && !same);
+    same=TRUE;
+    CHECK(win32_file_same(second,first,&same)!=ERROR_SUCCESS && !same);
+    second[0]=0;
     CHECK(win32_file_same(first,first,NULL)==ERROR_INVALID_PARAMETER);
 done:
     if(alias[0])DeleteFileW(alias);
