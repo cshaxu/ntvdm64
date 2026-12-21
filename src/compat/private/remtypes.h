@@ -7,3 +7,4 @@ enum {
  REM_SEND_LENBUF='l', REM_IGNORE='Q'
 };
 typedef char *LPDESC;
+#define RANGE_F(x,y,z) ((ULONG_PTR)(x)>=(ULONG_PTR)(y) && (ULONG_PTR)(x)<(ULONG_PTR)(y)+(z))

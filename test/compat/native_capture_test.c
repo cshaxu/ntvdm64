@@ -38,7 +38,7 @@ static NTSTATUS check(PBASE_CHECKVDM_MSG c)
 int main(void){
     const int wide=sizeof(void*)==8;
     CHECK(sizeof(BASE_API_MSG)==(wide?184:116) && sizeof(BASE_CHECKVDM_MSG)==(wide?160:100) && sizeof(BASE_GET_NEXT_VDM_COMMAND_MSG)==(wide?160:104));
-    ntvdm_base_transport t={.check=check,.status=status,.decode=BaseDecodeVdmRequest};
+    ntvdm_base_transport t={.check=check,.status=status};
     ntvdm_base_bind_transport(&t);
     launcher_current()->ProcessParameters->ConsoleHandle=(HANDLE)1;
     for(int i=0;i<4;i++) {

@@ -30,33 +30,9 @@ void ntvdm_base_set_activation(DWORD (*fn)(struct compat_console_activation *,BO
 {client.activate=fn;client.context=context;}
 
 #define API(n) CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,Basep##n)
-void BaseDecodeVdmRequest(void *raw,ULONG api,ULONG size,ntvdm_base_request *r)
+static LONG next_command(const ntvdm_base_transport *t,BASE_GET_NEXT_VDM_COMMAND_MSG *g)
 {
-    BASE_API_MSG *m=raw;
-    *r=(ntvdm_base_request){m};
-#define SELECT(name) case API(name):if(size==sizeof(m->u.name))r->op=Basep##name;break
-    switch(api) {
-        SELECT(CheckVDM);SELECT(GetNextVDMCommand);SELECT(UpdateVDMEntry);
-        SELECT(ExitVDM);SELECT(IsFirstVDM);SELECT(GetVDMExitCode);
-        SELECT(SetReenterCount);SELECT(RegisterWowExec);
-    }
-#undef SELECT
-    if(r->op==BasepGetNextVDMCommand)r->flags=m->u.GetNextVDMCommand.VDMState;
-}
-void BaseReadVdmCommandState(const ntvdm_base_request *r,LONG status,ntvdm_base_command_state *out)
-{
-    const BASE_GET_NEXT_VDM_COMMAND_MSG *g=&r->msg->u.GetNextVDMCommand;
-    BOOL served=!g->WaitObjectForVDM && NT_SUCCESS(status);
-    out->activate=served && g->CmdLen && !(r->flags&ASKING_FOR_ENVIRONMENT);
-    USHORT flags=r->flags|g->VDMState;
-    out->observe=!g->WaitObjectForVDM && !(flags&(ASKING_FOR_PIF|ASKING_FOR_ENVIRONMENT|ASKING_FOR_WOW_BINARY)) &&
-        ((status==STATUS_SUCCESS && g->CmdLen) ||
-        ((status==STATUS_SUCCESS || status==STATUS_NO_MEMORY) && (flags&RETURN_ON_NO_COMMAND)));
-}
-static LONG next_command(const ntvdm_base_transport *t,ntvdm_base_request *r)
-{
-    BASE_GET_NEXT_VDM_COMMAND_MSG *g=&r->msg->u.GetNextVDMCommand;
-    ntvdm_base_command_state state;
+    USHORT requested=g->VDMState;
     HANDLE event=NULL;
     ULONGLONG id=0;
     LONG rc=t->get(g,&event,&id);
@@ -65,9 +41,13 @@ static LONG next_command(const ntvdm_base_transport *t,ntvdm_base_request *r)
         if(held && held!=event)CloseHandle(event);
         g->WaitObjectForVDM=held?held:event;
     }
-    t->command_state(r,rc,&state);
-    if(state.observe)direct=id;
-    if(state.activate && client.activate) {
+    if(g->WaitObjectForVDM)return rc;
+    USHORT flags=requested|g->VDMState;
+    if(!(flags&(ASKING_FOR_PIF|ASKING_FOR_ENVIRONMENT|ASKING_FOR_WOW_BINARY)) &&
+        ((rc==STATUS_SUCCESS && g->CmdLen) ||
+         ((rc==STATUS_SUCCESS || rc==STATUS_NO_MEMORY) && (flags&RETURN_ON_NO_COMMAND))))
+        direct=id;
+    if(NT_SUCCESS(rc) && g->CmdLen && !(requested&ASKING_FOR_ENVIRONMENT) && client.activate) {
         DWORD error=client.activate(client.context,TRUE);
         if(error){SetLastError(error);return STATUS_UNSUCCESSFUL;}
     }
@@ -77,7 +57,6 @@ LONG NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG raw,void *capture,ULONG api,UL
 {
     const ntvdm_base_transport *t=client.ops;
     BASE_API_MSG *m=(BASE_API_MSG *)raw;
-    ntvdm_base_request r;
     ULONG release=0;
     LONG rc;
     (void)capture;
@@ -85,16 +64,17 @@ LONG NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG raw,void *capture,ULONG api,UL
     if(!t)return m->ReturnValue=STATUS_PORT_DISCONNECTED;
     rc=t->status(ERROR_SUCCESS);
     if(!NT_SUCCESS(rc))return m->ReturnValue=rc;
-    t->decode(m,api,bytes,&r);
-    switch(r.op) {
-    case BasepCheckVDM:rc=t->check(&m->u.CheckVDM);break;
-    case BasepGetNextVDMCommand:rc=next_command(t,&r);break;
-    case BasepUpdateVDMEntry:rc=t->update(&m->u.UpdateVDMEntry);break;
-    case BasepIsFirstVDM:rc=t->first(&m->u.IsFirstVDM.FirstVDM);break;
-    case BasepGetVDMExitCode:rc=t->exit_code(m->u.GetVDMExitCode.hParent,&m->u.GetVDMExitCode.ExitCode);break;
-    case BasepSetReenterCount:rc=t->reenter(m->u.SetReenterCount.fIncDec);break;
-    case BasepRegisterWowExec:rc=t->register_wow(HandleToUlong(m->u.RegisterWowExec.hwndWowExec));break;
-    case BasepExitVDM:{
+#define ROUTE(name) case API(name): \
+    if(bytes!=sizeof(m->u.name))return m->ReturnValue=STATUS_INVALID_PARAMETER
+    switch(api) {
+    ROUTE(CheckVDM); rc=t->check(&m->u.CheckVDM);break;
+    ROUTE(GetNextVDMCommand); rc=next_command(t,&m->u.GetNextVDMCommand);break;
+    ROUTE(UpdateVDMEntry); rc=t->update(&m->u.UpdateVDMEntry);break;
+    ROUTE(IsFirstVDM); rc=t->first(&m->u.IsFirstVDM.FirstVDM);break;
+    ROUTE(GetVDMExitCode); rc=t->exit_code(m->u.GetVDMExitCode.hParent,&m->u.GetVDMExitCode.ExitCode);break;
+    ROUTE(SetReenterCount); rc=t->reenter(m->u.SetReenterCount.fIncDec);break;
+    ROUTE(RegisterWowExec); rc=t->register_wow(HandleToUlong(m->u.RegisterWowExec.hwndWowExec));break;
+    ROUTE(ExitVDM); {
         BOOL notify=m->u.ExitVDM.ConsoleHandle==(HANDLE)(LONG_PTR)-2;
         ULONG task=m->u.ExitVDM.iWowTask;
         rc=t->exit_vdm(notify||task!=0,notify,task,&release);
@@ -105,6 +85,7 @@ LONG NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG raw,void *capture,ULONG api,UL
     }
     default:rc=STATUS_INVALID_PARAMETER;
     }
+#undef ROUTE
     return m->ReturnValue=rc;
 }
 BOOL OpenNtBaseIsConsoleHandle(HANDLE h)

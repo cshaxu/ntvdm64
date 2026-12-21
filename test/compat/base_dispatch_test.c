@@ -49,7 +49,7 @@ static NTSTATUS register_wow(ULONG window) { CHECK(window==23); return hit(7); }
 static NTSTATUS first(ULONG *value) { CHECK(value); *value=1; return hit(8); }
 int main(void)
 {
-    const ntvdm_base_transport transport={status,check,get,update,exit_vdm,code,reenter,register_wow,first,BaseDecodeVdmRequest,BaseReadVdmCommandState};
+    const ntvdm_base_transport transport={status,check,get,update,exit_vdm,code,reenter,register_wow,first};
     const ULONG operations[]={BasepCheckVDM,BasepGetNextVDMCommand,BasepUpdateVDMEntry,
         BasepExitVDM,BasepGetVDMExitCode,BasepSetReenterCount,BasepRegisterWowExec,BasepIsFirstVDM};
     BASE_API_MSG m={0};
@@ -87,6 +87,9 @@ int main(void)
         if(i==7)CHECK(m.u.IsFirstVDM.FirstVDM==1);
         CHECK(!NT_SUCCESS(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,api,sizes[i]-1)));
         CHECK(!NT_SUCCESS(m.ReturnValue) && calls==1);
+        CHECK(NtvdmBaseClientCallServer(&m,NULL,api,sizes[i]+1)==STATUS_INVALID_PARAMETER);
+        CHECK(NtvdmBaseClientCallServer(&m,NULL,api ^ 0x10000u,sizes[i])==STATUS_INVALID_PARAMETER);
+        CHECK(m.ReturnValue==STATUS_INVALID_PARAMETER && calls==1);
         transport_failure=STATUS_PORT_DISCONNECTED;
         CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,api,sizes[i])==STATUS_PORT_DISCONNECTED);
         CHECK(m.ReturnValue==STATUS_PORT_DISCONNECTED && calls==1);
@@ -110,6 +113,9 @@ int main(void)
         ntvdm_base_set_activation(activate,NULL);
         ZeroMemory(&m,sizeof(m)); m.u.GetNextVDMCommand.VDMState=ASKING_FOR_PIF;
         CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,get_api,sizeof(m.u.GetNextVDMCommand))==STATUS_SUCCESS);
+        CHECK(!ntvdm_base_observation_direct() && activations==1);
+        m.u.GetNextVDMCommand.VDMState=ASKING_FOR_ENVIRONMENT;
+        CHECK(NtvdmBaseClientCallServer(&m,NULL,get_api,sizeof(m.u.GetNextVDMCommand))==STATUS_SUCCESS);
         CHECK(!ntvdm_base_observation_direct() && activations==1);
         ZeroMemory(&m,sizeof(m)); get_length=0; get_flags=RETURN_ON_NO_COMMAND; get_result=STATUS_NO_MEMORY;
         CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,get_api,sizeof(m.u.GetNextVDMCommand))==STATUS_NO_MEMORY);

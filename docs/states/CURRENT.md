@@ -8,16 +8,16 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T510 S17 P8, Ordinary, main. |
-| Admission And Approval | Owner approved P2-P8, parallel implementation and Large. |
+| Identifier Mode | M0 T510 S17 P9, Ordinary, main. |
+| Admission And Approval | Owner approved XP subset recovery with no project or B+C1 growth. |
 | Original Owner Request | Cross-component consolidation and further reduction. |
 | Candidate Proposal | [S17](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
 | Objective | Reduce total code. B+C1 stretch 5000. |
-| Non-goals | No transfers for credit, C2, guest or wire changes. |
-| Reference Baseline | 278619899 and S12 e3da99b1f. |
+| Non-goals | No C2, guest or wire changes. No relocation credit. |
+| Reference Baseline | P9 9777a8d0f, entry 278619899. |
 | Files And ABI Surface | A-F. Preserve ABI and dependency direction. |
 | Applicable Rules | Count all costs once. No credit for moves. |
-| Verification | [Plan](../etc/evidence/t510-s17.md). P7 deep audit, P8 Large. |
+| Verification | [Plan](../etc/evidence/t510-s17.md). P9 scoped XP audit and Large. |
 | Expected Markers | Same behavior and failures. |
 | Asset Needs | Existing packages and fixtures. |
 | Reporting Requirements | Per component, project, B+C1 and mirrors. |
@@ -25,8 +25,8 @@
 | Exit Criteria | After implementation, both CPUs, layered Large, dual release and sync. |
 | Similar-Issue Sweep | All five proposal areas. |
 
-P2-P8 delivered in t510s17c. Large 47/47 and dual hashes passed.
-B+C1 13052, src -275 vs S16. Stretch target missed by 8052.
+P2-P8 t510s17c, P9 t510s17d from-B. Large 47/47 and dual hashes passed.
+B+C1 13025, src -302 vs S16. Stretch target missed by 8025.
 
 ## S16 Closure Record
 
