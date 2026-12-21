@@ -56,7 +56,7 @@ static int begin(void)
 int main(void)
 {
     CHECK(begin());
-    CHECK(session_register_thread_hook(&worker_session,bind_hook,unbind_hook,NULL));
+    CHECK(compat_host_thread_register(&worker_session.host_context,bind_hook,unbind_hook,NULL));
     CHECK(session_thread_bind(&worker_session));
     worker_thread=TRUE;
     reject_unbind=1;

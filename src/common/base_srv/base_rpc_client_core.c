@@ -588,15 +588,6 @@ DWORD OpenNtBaseClientRequestParticipantExit(void)
 DWORD OpenNtBaseClientRequestConsoleExit(void)
 { return client_request_exit(OPENNT_EXIT_CONSOLE); }
 
-DWORD OpenNtBaseClientWorkerConsoleCloseEvent(HANDLE *close)
-{
-    if(!close)return ERROR_INVALID_PARAMETER;
-    *close=NULL;
-    if(!client.worker_console_close)return client.worker_shutdown ? ERROR_NOT_SUPPORTED : ERROR_ACCESS_DENIED;
-    return DuplicateHandle(GetCurrentProcess(),client.worker_console_close,GetCurrentProcess(),
-        close,SYNCHRONIZE,FALSE,0) ? ERROR_SUCCESS : GetLastError();
-}
-
 DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *release)
 { return client_worker_event(common_rpc_worker_io_release_event,release); }
 
@@ -661,14 +652,14 @@ DWORD OpenNtBaseClientRequestFrontend(HANDLE capability)
 
 
 
-static DWORD take_frontend(HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready,BOOL wait)
+DWORD OpenNtBaseClientWaitFrontend(HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready)
 {
     common_rpc_connection state=client_rpc_view();
     DWORD error;
     if(!pipe || !frontend || !frontend_generation || !ready)return ERROR_INVALID_PARAMETER;
     *pipe=*frontend=*ready=NULL;*frontend_generation=0;
     error=OpenNtBaseClientFailure(0);
-    if(!error)error=OpenNtBaseClientFailure(common_rpc_take_frontend(&state,pipe,frontend,frontend_generation,ready,wait));
+    if(!error)error=OpenNtBaseClientFailure(common_rpc_take_frontend(&state,pipe,frontend,frontend_generation,ready,TRUE));
     if(error) {
         if(*pipe)CloseHandle(*pipe);
         if(*frontend)CloseHandle(*frontend);
@@ -677,8 +668,3 @@ static DWORD take_frontend(HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generat
     }
     return error;
 }
-
-DWORD OpenNtBaseClientTakeFrontend(HANDLE *pipe,HANDLE *frontend,DWORD *generation,HANDLE *ready)
-{ return take_frontend(pipe,frontend,generation,ready,FALSE); }
-DWORD OpenNtBaseClientWaitFrontend(HANDLE *pipe,HANDLE *frontend,DWORD *generation,HANDLE *ready)
-{ return take_frontend(pipe,frontend,generation,ready,TRUE); }

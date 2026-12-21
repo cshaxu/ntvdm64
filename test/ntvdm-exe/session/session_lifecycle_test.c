@@ -40,14 +40,14 @@ static int check_escape_owner(void)
         escape_owner.completion_code!=37u || wow_user_worker_active())return 15;
     session_disarm_termination_escape(&escape_owner);
     if(escape_owner.host_context.escape_stack || !session_thread_unbind(&escape_owner) ||
-        !session_dispose(&escape_owner))return 16;
+        !session_dispose_with_reason(&escape_owner,NULL,NULL))return 16;
     /* Disarming must also release the thread-local ownership for reuse. */
     session_initialize(&escape_owner,404u);
     if(!session_activate(&escape_owner) || !session_thread_bind(&escape_owner) ||
         !session_arm_termination_escape(&escape_owner))return 17;
     session_disarm_termination_escape(&escape_owner);
     if(compat_host_escape_terminate_current(99u) || !session_thread_unbind(&escape_owner) ||
-        !session_dispose(&escape_owner))return 18;
+        !session_dispose_with_reason(&escape_owner,NULL,NULL))return 18;
     return 0;
 }
 
@@ -79,8 +79,8 @@ static int check_binding_rollback(void)
     binding_test_hook second = {0};
     session_initialize(&owner, 505u);
     if (!session_activate(&owner) ||
-        !session_register_thread_hook(&owner, bind_test_hook, unbind_test_hook, &first) ||
-        !session_register_thread_hook(&owner, bind_test_hook, unbind_test_hook, &second))
+        !compat_host_thread_register(&owner.host_context, bind_test_hook, unbind_test_hook, &first) ||
+        !compat_host_thread_register(&owner.host_context, bind_test_hook, unbind_test_hook, &second))
         return 20;
     second.fail_bind = 1;
     if (session_thread_bind(&owner) || session_thread_current() ||
@@ -89,7 +89,7 @@ static int check_binding_rollback(void)
     first.fail_unbind = 1;
     if (session_thread_bind(&owner) || session_thread_current() != &owner ||
         compat_host_context_current() != &owner.host_context ||
-        owner.host_context.threads.count != 1 || session_dispose(&owner)) return 22;
+        owner.host_context.threads.count != 1 || session_dispose_with_reason(&owner,NULL,NULL)) return 22;
     first.fail_unbind = 0;
     if (!session_thread_unbind(&owner) || session_thread_current() ||
         compat_host_context_current() || owner.host_context.threads.count) return 23;
@@ -99,7 +99,7 @@ static int check_binding_rollback(void)
     if (session_thread_unbind(&owner) || session_thread_current() != &owner ||
         owner.host_context.threads.count != 1) return 25;
     second.fail_unbind = 0;
-    if (!session_thread_unbind(&owner) || !session_dispose(&owner)) return 26;
+    if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL)) return 26;
     return 0;
 }
 
@@ -129,7 +129,7 @@ static int check_inner_liveness(void)
             compat_host_context_register(&owner.host_context, record_teardown, NULL))
         return 32;
     if (!session_thread_unbind(&owner) || wow_user_worker_active() ||
-            !session_dispose(&owner)) return 33;
+            !session_dispose_with_reason(&owner,NULL,NULL)) return 33;
     /* check_escape_owner covers actual completion, result and liveness. */
     return 0;
 }
@@ -148,10 +148,10 @@ int main(void)
 
     session_initialize(&first, 101u);
     session_initialize(&second, 202u);
-    if (session_set_firmware_root(NULL, "X") || session_set_mvdm_system_root(NULL, "X") ||
-        session_firmware_root(NULL) || session_mvdm_system_root(NULL) ||
-        session_firmware_root(&first) || session_mvdm_system_root(&first) ||
-        session_set_firmware_root(&first, NULL) || session_set_mvdm_system_root(&first, NULL))
+    if (session_set_mvdm_system_root(NULL, "X") ||
+        session_mvdm_system_root(NULL) ||
+        session_mvdm_system_root(&first) ||
+        session_set_mvdm_system_root(&first, NULL))
         return 70;
     if (session_machine_backend(&first) != SESSION_MACHINE_BACKEND_NONE ||
         session_select_machine_backend(&first, UINT32_C(2)) ||
@@ -167,7 +167,7 @@ int main(void)
         return 35;
     if (session_thread_bind(&first) == 0 || session_thread_current() != &first ||
         session_thread_bind(&second) != 0 || session_thread_unbind(&second) != 0 ||
-        session_dispose(&first) != 0 || session_thread_unbind(&first) == 0)
+        session_dispose_with_reason(&first,NULL,NULL) != 0 || session_thread_unbind(&first) == 0)
         return 2;
     if (compat_host_text_acquire_writable(&first.host_context, 2u, 2u,
             2u, &text_writer) == 0 || text_writer == NULL)
@@ -195,11 +195,11 @@ int main(void)
     if (compat_host_context_register(&first.host_context, record_teardown, (void *)&one) != 0)
         return 5;
     first.console_client = &first;
-    if (session_dispose(&first) || teardown_count != 0u ||
+    if (session_dispose_with_reason(&first,NULL,NULL) || teardown_count != 0u ||
         !session_dispose_with_reason(&first, NULL, record_console_teardown) ||
         !console_closed_in_order || session_valid(&first) ||
         teardown_count != 2u || teardown_order[0] != 2u || teardown_order[1] != 1u ||
-        session_dispose(&second) == 0)
+        session_dispose_with_reason(&second,NULL,NULL) == 0)
         return 6;
     {
         int result = check_binding_rollback();

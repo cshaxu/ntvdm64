@@ -40,11 +40,7 @@ int app_package_layout_validate_command_configuration_root(
 
 int app_package_layout_set_process_media_roots(session *owner)
 {
-    char system_root[SESSION_FIRMWARE_ROOT_BYTES];
-    char firmware_root[SESSION_FIRMWARE_ROOT_BYTES];
-    if (compat_system_root_a(system_root, sizeof(system_root)) ||
-        compat_product_path_a(L"softpc", firmware_root, sizeof(firmware_root)))
-        return 0;
-    return session_set_mvdm_system_root(owner, system_root) &&
-        session_set_firmware_root(owner, firmware_root);
+    char system_root[COMPAT_MVDM_SYSTEM_ROOT_BYTES];
+    return !compat_system_root_a(system_root, sizeof(system_root)) &&
+        session_set_mvdm_system_root(owner, system_root);
 }

@@ -927,7 +927,7 @@ int main(void)
                 UINT32_C(0xffffffff), &resolved_page)) {
             fputs("external physical-page binding accepted invalid span\n", stderr);
             (void)session_thread_unbind(&physical_owner);
-            (void)session_dispose(&physical_owner);
+            (void)session_dispose_with_reason(&physical_owner,NULL,NULL);
             sas_term();
             (void)VirtualFree(external_page, 0u, MEM_RELEASE);
             return 1;
@@ -1282,7 +1282,7 @@ int main(void)
     {
         int passed = fixture_host_close_calls == 1u && fixture_high_linear_page(&physical_owner);
         sas_term();
-        if (!session_thread_unbind(&physical_owner) || !session_dispose(&physical_owner)) return 1;
+        if (!session_thread_unbind(&physical_owner) || !session_dispose_with_reason(&physical_owner,NULL,NULL)) return 1;
         return passed ? 0 : 1;
     }
 }

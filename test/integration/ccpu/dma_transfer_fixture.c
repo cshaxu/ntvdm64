@@ -109,7 +109,7 @@ int main(void)
     sas_init(0x200000); c_cpu_init();
     if (!mvdm_softpc_guest_memory_begin(&owner)) return 2;
     dma_post(); registers(); transfers();
-    mvdm_softpc_guest_memory_end(&owner); sas_term(); session_thread_unbind(&owner); session_dispose(&owner);
+    mvdm_softpc_guest_memory_end(&owner); sas_term(); session_thread_unbind(&owner); session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr,"DMA_TRANSFER checks=%u failures=%u controllers=2 widths=2 directions=2 wrap=1\n",checks,failures);
     return failures ? 1 : 0;
 }

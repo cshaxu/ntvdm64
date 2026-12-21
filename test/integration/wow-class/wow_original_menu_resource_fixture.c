@@ -142,7 +142,7 @@ int __cdecl main(void)
     CHECK(!wow_original_menu_thunk_fixture());
     CHECK(wow_user_session_detach(&reg));
     CHECK(session_thread_unbind(&owner));
-    CHECK(session_dispose(&owner));
+    CHECK(session_dispose_with_reason(&owner,NULL,NULL));
     fprintf(stderr,"WOW_ORIGINAL_MENU_RESOURCE errors=%u resource_cases=8 parser_cases=8 invalid_repeats=64\n",errors);
     return !!errors;
 }

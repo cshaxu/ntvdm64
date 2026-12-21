@@ -56,8 +56,6 @@ DWORD batch_mouse_capacity(mvdm_mouse_bridge *state)
 void OpenNtBaseClientSetCommandBinding(opennt_base_console_activate ready,
     struct compat_console_activation *context)
 { (void)ready;(void)context; }
-DWORD OpenNtBaseClientTakeFrontend(HANDLE *p,HANDLE *s,DWORD *g,HANDLE *r)
-{ (void)p;(void)s;(void)g;(void)r;return ERROR_NOT_SUPPORTED; }
 DWORD OpenNtBaseClientWaitFrontend(HANDLE *p,HANDLE *s,DWORD *g,HANDLE *r)
 { (void)p;(void)s;(void)g;(void)r;return ERROR_NOT_SUPPORTED; }
 DWORD OpenNtBaseClientWorkerFrontendCapability(HANDLE *capability)

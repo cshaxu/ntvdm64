@@ -619,7 +619,7 @@ int fixture_io_authority(void)
     IO_CHECK(!OpenNtBaseServiceWorkerIoTransition(workers[0],children[0].dwProcessId,generations[0],WORKER_IO_RELEASE_BEGIN));
     IO_CHECK(WaitForSingleObject(root->frontend.capability,0)==WAIT_OBJECT_0);
     request=MAXDWORD;
-    IO_CHECK(!OpenNtBaseServiceFrontendRequest(root,GetCurrentProcessId(),root_generation,&request,&endpoint));
+    IO_CHECK(!OpenNtBaseServiceFrontendRequestInstance(root,GetCurrentProcessId(),root_generation,&root->frontend.key,&request,&endpoint));
     IO_CHECK(!request && !endpoint && root->frontend.io_route==routes[0]);
     release.worker=workers[0];release.pid=children[0].dwProcessId;
     release.generation=generations[0];release.action=WORKER_IO_RELEASED;
@@ -629,8 +629,8 @@ int fixture_io_authority(void)
     IO_CHECK(WaitForSingleObject(release_thread,25)==WAIT_TIMEOUT);
     IO_CHECK(WaitForSingleObject(acquire_thread,0)==WAIT_TIMEOUT);
     IO_CHECK(root->frontend.io_route==routes[0]);
-    IO_CHECK(OpenNtBaseServiceFrontendIoDisconnected(root,GetCurrentProcessId(),root_generation+1)==ERROR_ACCESS_DENIED);
-    IO_CHECK(!OpenNtBaseServiceFrontendIoDisconnected(root,GetCurrentProcessId(),root_generation));
+    IO_CHECK(OpenNtBaseServiceFrontendIoDisconnectedInstance(root,GetCurrentProcessId(),root_generation+1,&root->frontend.key)==ERROR_ACCESS_DENIED);
+    IO_CHECK(!OpenNtBaseServiceFrontendIoDisconnectedInstance(root,GetCurrentProcessId(),root_generation,&root->frontend.key));
     IO_CHECK(WaitForSingleObject(release_thread,5000)==WAIT_OBJECT_0 && !release.error);
     IO_CHECK(WaitForSingleObject(acquire_thread,5000)==WAIT_OBJECT_0 && !acquire.error);
     IO_CHECK(root->frontend.io_route==routes[1] && !routes[0]->io_requested);

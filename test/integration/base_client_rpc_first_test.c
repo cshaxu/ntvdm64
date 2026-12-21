@@ -117,17 +117,15 @@ static int admitted_vdm_child(void)
         CloseHandle(root);CloseHandle(capability);
         lease_pipe=pipe;lease_frontend=frontend;lease_ready=ready;
         pipe=frontend=ready=NULL;
-        REQUIRE(OpenNtBaseClientTakeFrontend(&pipe,&frontend,&generation,&ready)==ERROR_ALREADY_EXISTS);
-        REQUIRE(!pipe && !frontend && !generation && !ready);
         REQUIRE(OpenNtBaseClientWaitFrontend(&pipe,&frontend,&generation,&ready)==ERROR_ALREADY_EXISTS);
         REQUIRE(!pipe && !frontend && !generation && !ready);
     }
     REQUIRE(get_first_command(command,sizeof(command))==STATUS_SUCCESS);
     REQUIRE(!lstrcmpA(command,"MEM\\r\\n"));
     if(io_fault) {
-        HANDLE close=NULL,shutdown=NULL,broker=NULL;
-        REQUIRE(!OpenNtBaseClientWorkerConsoleCloseEvent(&close));
-        REQUIRE(!OpenNtBaseClientWorkerShutdownEvent(&shutdown));
+        HANDLE close=NULL,shutdown=NULL,broker=NULL,task_close=NULL;
+        REQUIRE(!OpenNtBaseClientWorkerControls(&broker,&shutdown,&close,&task_close));
+        REQUIRE(broker && shutdown && close && !task_close);
         REQUIRE(WaitForSingleObject(close,0)==WAIT_TIMEOUT);
         if(console_exit) {
             /* Keep I/O intact: only this authenticated request can initiate
@@ -140,11 +138,10 @@ static int admitted_vdm_child(void)
         }
         REQUIRE(WaitForSingleObject(close,10000)==WAIT_OBJECT_0);
         REQUIRE(WaitForSingleObject(shutdown,0)==WAIT_TIMEOUT);
-        REQUIRE(!OpenNtBaseClientBrokerProcess(&broker));
         REQUIRE(WaitForSingleObject(broker,0)==WAIT_TIMEOUT);
         REQUIRE(WaitForSingleObject(lease_frontend,0)==WAIT_TIMEOUT);
         if(lease_pipe)CloseHandle(lease_pipe);
-        CloseHandle(broker);CloseHandle(close);CloseHandle(shutdown);CloseHandle(lease_frontend);CloseHandle(lease_ready);
+        CloseHandle(lease_frontend);CloseHandle(lease_ready);
         CloseHandle(released);OpenNtBaseClientDisconnectCurrent();
         return 0; /* Test carrier honors the service's Console-close order. */
     }

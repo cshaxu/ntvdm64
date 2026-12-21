@@ -43,7 +43,7 @@ int __cdecl main(void)
         CHECK(GetClassInfoExA(NULL,"BUTTON",&control));
     }
     CHECK(session_thread_unbind(&owner));
-    CHECK(session_dispose(&owner));
+    CHECK(session_dispose_with_reason(&owner,NULL,NULL));
     CHECK(CloseHandle(event));
     fprintf(stderr,"WOW_PROCESS_RETIREMENT errors=%u rounds=2 refusal=2 callout=1\n",errors);
     return errors!=0;

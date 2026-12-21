@@ -1679,34 +1679,6 @@ done:
     return error;
 }
 
-DWORD OpenNtBaseServiceFrontendIoDisconnected(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation)
-{
-    return service_instance_disconnected(connection,pid,generation,
-        connection ? &connection->frontend : NULL);
-}
-
-DWORD OpenNtBaseServiceFrontendStateChanged(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,HANDLE *state_changed)
-{
-    return service_instance_state(connection,pid,generation,
-        connection ? &connection->frontend : NULL,state_changed);
-}
-
-DWORD OpenNtBaseServiceFrontendRequest(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,DWORD *request,HANDLE *worker)
-{
-    return service_instance_request(connection,pid,generation,
-        connection ? &connection->frontend : NULL,request,worker);
-}
-
-DWORD OpenNtBaseServiceAttachFrontendRequest(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,DWORD request,HANDLE pipe,HANDLE ready)
-{
-    return service_instance_attach(connection,pid,generation,
-        connection ? &connection->frontend : NULL,request,pipe,ready);
-}
-
 /* Identity selection is local to each call. No ambient current-instance slot,
  * fake process connection or fallback from a missing key is permitted. */
 OPENNT_FRONTEND_INSTANCE *service_find_frontend(OPENNT_BASE_CONNECTION *owner,

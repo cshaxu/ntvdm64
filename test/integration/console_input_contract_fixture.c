@@ -331,7 +331,7 @@ int main(void)
     SetLastError(ERROR_SUCCESS);
     SetLastConsoleEventActive();
     if (GetLastError() != ERROR_CALL_NOT_IMPLEMENTED) return 10;
-    if (!session_thread_unbind(&instance) || !session_dispose(&instance)) return 13;
+    if (!session_thread_unbind(&instance) || !session_dispose_with_reason(&instance,NULL,NULL)) return 13;
 
     puts("PASS: console compatibility input and video contracts");
     (void)FreeConsole();

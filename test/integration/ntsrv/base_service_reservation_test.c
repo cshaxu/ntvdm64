@@ -31,8 +31,8 @@ static DWORD test_native_request;
 #define take_native_fixture(a,b,c,d,e,f,g,h,i) \
     fixture_take_native_command(a,b,c,d,e,f,g,h,i,&test_native_request)
 #include "common/protocol/frontend_protocol.h"
-#define OpenNtBaseServiceCompleteWorkerChannel(a,b,c) \
-    OpenNtBaseServiceCompleteWorkerChannel(a,b,c,test_native_request,37)
+#define complete_test_request(a,b,c) \
+    OpenNtBaseServiceCompleteNativeRequest(a,b,c,test_native_request,37,0,0)
 
 #define CHECK(value) do { if (!(value)) { fprintf(stderr,"FAIL %d\\n",__LINE__);return 1; } } while (0)
 
@@ -153,7 +153,7 @@ static int management_frontend_close(void)
         NULL,NULL,&startup,&child));
     CHECK(!OpenNtBaseServiceConnect(service,child.hProcess,&root,&generation));
     CHECK(!OpenNtBaseServiceRegisterFrontendRoot(root,child.dwProcessId,generation,capability));
-    CHECK(!OpenNtBaseServiceFrontendStateChanged(root,child.dwProcessId,generation,&changed));
+    CHECK(!OpenNtBaseServiceFrontendStateChangedInstance(root,child.dwProcessId,generation,&root->frontend.key,&changed));
     while(WaitForSingleObject(changed,0)==WAIT_OBJECT_0) {}
     CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count) && count==1);
     CHECK(tree[0].key.category==MANAGEMENT_FRONTEND && tree[0].actions==MANAGEMENT_CAN_CLOSE);
@@ -278,7 +278,7 @@ static int management_frontend_close_ordering(unsigned phase,unsigned competing)
     HANDLE capability=CreateEventW(NULL,TRUE,FALSE,NULL);
     char image[MAX_PATH],command[MAX_PATH+32];
     DWORD root_generation=0,worker_generation=0,action=0;
-    OPENNT_BASE_WORKER_INFO *tree=NULL;OPENNT_BASE_MANAGEMENT_KEY key={0};
+    OPENNT_BASE_WORKER_INFO *tree=NULL;OPENNT_BASE_MANAGEMENT_KEY key={0},worker_key={0};
     uint64_t epoch=0;uint32_t count=0,index;
     ULONGLONG before;
     CHECK(service && capability && GetModuleFileNameA(NULL,image,MAX_PATH));
@@ -325,6 +325,7 @@ static int management_frontend_close_ordering(unsigned phase,unsigned competing)
     CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count));
     for(index=0;index<count;++index)
         if(tree[index].key.category==MANAGEMENT_FRONTEND)key=tree[index].key;
+        else if(tree[index].key.category==MANAGEMENT_WORKER)worker_key=tree[index].key;
     CHECK(key.category==MANAGEMENT_FRONTEND);
     if(self_exit) {
         competing=preparing ? 1 : worker_console ? 0 : competing-2;
@@ -344,7 +345,7 @@ static int management_frontend_close_ordering(unsigned phase,unsigned competing)
     }
     if(competing==1) {
         CHECK(!(self_exit ? OpenNtBaseServiceRequestParticipantExit(worker,worker_child.dwProcessId,worker_generation,OPENNT_EXIT_PARTICIPANT) :
-            OpenNtBaseServiceTerminateWorker(service,worker_child.dwProcessId)));
+            OpenNtBaseServiceCloseManagementNode(service,&worker_key)));
         CHECK(watch.close_kind==WORKER_CLOSE_WORKER);
         if(preparing) {
             HANDLE late_receiver=NULL;
@@ -361,7 +362,7 @@ static int management_frontend_close_ordering(unsigned phase,unsigned competing)
         OpenNtBaseServiceCloseManagementNode(service,&key)));
     if(competing==2) {
         CHECK(!(self_exit ? OpenNtBaseServiceRequestParticipantExit(worker,worker_child.dwProcessId,worker_generation,OPENNT_EXIT_PARTICIPANT) :
-            OpenNtBaseServiceTerminateWorker(service,worker_child.dwProcessId)));
+            OpenNtBaseServiceCloseManagementNode(service,&worker_key)));
         CHECK(watch.close_kind==WORKER_CLOSE_CONSOLE);
     }
     CHECK(GetTickCount64()-before<1000); /* No requester-held lifetime wait. */
@@ -400,7 +401,7 @@ static int management_frontend_close_ordering(unsigned phase,unsigned competing)
         /* Real context rundown removes the root, unlike merely marking its
          * process dead. The retained worker must not receive a new close kind. */
         CHECK(!OpenNtBaseServiceDisconnect(root));root=NULL;
-        if(competing==2)CHECK(!OpenNtBaseServiceTerminateWorker(service,worker_child.dwProcessId));
+        if(competing==2)CHECK(!OpenNtBaseServiceCloseManagementNode(service,&worker_key));
         CHECK(!OpenNtBaseServiceReconcileFrontends(service));
         CHECK(WaitForSingleObject(watch.shutdown,0)==WAIT_TIMEOUT);
     }
@@ -826,7 +827,7 @@ static int frontend_authority(void)
             closing==OPENNT_FRONTEND_RETIRE_PARK);
         {
             HANDLE state_changed=NULL;
-            CHECK(!OpenNtBaseServiceFrontendStateChanged(root,child.dwProcessId,root_generation,&state_changed));
+            CHECK(!OpenNtBaseServiceFrontendStateChangedInstance(root,child.dwProcessId,root_generation,&root->frontend.key,&state_changed));
             while(WaitForSingleObject(state_changed,0)==WAIT_OBJECT_0) {}
             CHECK(!OpenNtBaseServiceReconcileFrontends(service));
             CHECK(WaitForSingleObject(state_changed,0)==WAIT_TIMEOUT);
@@ -937,10 +938,10 @@ static int frontend_notification(BOOL baseline)
         DWORD channel_error=OpenNtBaseServiceRequestFrontend(launcher,GetCurrentProcessId(),generation,capability);
         fprintf(stderr,"overlap RequestFrontend=%lu\n",channel_error);
         CHECK(!channel_error);
-        CHECK(!OpenNtBaseServiceFrontendRequest(root,child.dwProcessId,root_generation,&request,&worker));
+        CHECK(!OpenNtBaseServiceFrontendRequestInstance(root,child.dwProcessId,root_generation,&root->frontend.key,&request,&worker));
         CHECK(request==generation && GetProcessId(worker)==backend.dwProcessId);
         CloseHandle(worker);worker=NULL;
-    } else CHECK(OpenNtBaseServiceFrontendRequest(root,child.dwProcessId,root_generation,
+    } else CHECK(OpenNtBaseServiceFrontendRequestInstance(root,child.dwProcessId,root_generation,&root->frontend.key,
         &request,&worker)==ERROR_NOT_FOUND && !worker);
     notification=WaitForSingleObject(capability,0);
     CHECK(!OpenNtBaseServiceFrontendJoinCandidate(root,child.dwProcessId,root_generation,
@@ -983,7 +984,7 @@ static int frontend_notification(BOOL baseline)
         if(phase==2) {
             CHECK(!frontend_pair(&server,&client));
             ready=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(ready);
-            CHECK(!OpenNtBaseServiceAttachFrontendRequest(root,child.dwProcessId,root_generation,
+            CHECK(!OpenNtBaseServiceAttachFrontendRequestInstance(root,child.dwProcessId,root_generation,&root->frontend.key,
                 request,client,ready));
             CloseHandle(server);CloseHandle(client);CloseHandle(ready);
         } else {
@@ -993,7 +994,7 @@ static int frontend_notification(BOOL baseline)
             CHECK(WaitForSingleObject(backend.hProcess,5000)==WAIT_OBJECT_0);
             CHECK(WaitForSingleObject(worker_cleanup,5000)==WAIT_OBJECT_0);
         }
-        CHECK(OpenNtBaseServiceFrontendRequest(root,child.dwProcessId,root_generation,
+        CHECK(OpenNtBaseServiceFrontendRequestInstance(root,child.dwProcessId,root_generation,&root->frontend.key,
             &request,&worker)==ERROR_NOT_FOUND && !worker);
         CHECK(!OpenNtBaseServiceDisconnect(backend_connection));
         if(phase==2)CHECK(TerminateProcess(backend.hProcess,0));
@@ -1306,8 +1307,8 @@ int main(int argc,char **argv)
                 root_generation,capability)==ERROR_ALREADY_EXISTS);
             CHECK(OpenNtBaseServiceRequestFrontend(launcher,GetCurrentProcessId(),launcherGeneration,foreign)==ERROR_ACCESS_DENIED);
             CHECK(!OpenNtBaseServiceRequestFrontend(launcher,GetCurrentProcessId(),launcherGeneration,capability));
-            CHECK(OpenNtBaseServiceFrontendRequest(root,initial_process.dwProcessId,
-                root_generation,&request,&selected)==ERROR_NOT_FOUND);
+            CHECK(OpenNtBaseServiceFrontendRequestInstance(root,initial_process.dwProcessId,
+                root_generation,&root->frontend.key,&request,&selected)==ERROR_NOT_FOUND);
             CHECK(!request && !selected);
             CHECK(OpenNtBaseServiceWorkerIoTransition(worker,child.dwProcessId,
                 workerGeneration,WORKER_IO_ACQUIRE)==ERROR_ACCESS_DENIED);
@@ -1387,11 +1388,11 @@ int main(int argc,char **argv)
             }
             CHECK(!OpenNtBaseServiceWorkerIoTransition(worker,child.dwProcessId,
                 workerGeneration,WORKER_IO_ACQUIRE));
-            CHECK(!OpenNtBaseServiceFrontendRequest(root,initial_process.dwProcessId,
-                root_generation,&request,&selected));
+            CHECK(!OpenNtBaseServiceFrontendRequestInstance(root,initial_process.dwProcessId,
+                root_generation,&root->frontend.key,&request,&selected));
             CHECK(request==launcherGeneration && GetProcessId(selected)==child.dwProcessId);
             CloseHandle(selected);selected=NULL;
-            CHECK(!OpenNtBaseServiceAttachFrontendRequest(root,initial_process.dwProcessId,root_generation,
+            CHECK(!OpenNtBaseServiceAttachFrontendRequestInstance(root,initial_process.dwProcessId,root_generation,&root->frontend.key,
                 request,client,ready));
             CHECK(OpenNtBaseServiceTakeFrontend(worker,child.dwProcessId,workerGeneration+1,
                 &taken,&frontend,&frontend_generation,&input_ready)==ERROR_ACCESS_DENIED);
@@ -1409,13 +1410,13 @@ int main(int argc,char **argv)
                 CHECK(pending==1 && !tasks);
                 {DWORD action=~0u;CHECK(!OpenNtBaseServiceRetireWorkerlessFrontend(root,
                     initial_process.dwProcessId,root_generation,&action) && action==OPENNT_FRONTEND_RETIRE_NONE);}
-                CHECK(OpenNtBaseServiceCompleteWorkerChannel(launcher,GetCurrentProcessId(),launcherGeneration)==ERROR_ACCESS_DENIED);
-                CHECK(OpenNtBaseServiceCompleteWorkerChannel(worker,child.dwProcessId,workerGeneration+1)==ERROR_ACCESS_DENIED);
+                CHECK(complete_test_request(launcher,GetCurrentProcessId(),launcherGeneration)==ERROR_ACCESS_DENIED);
+                CHECK(complete_test_request(worker,child.dwProcessId,workerGeneration+1)==ERROR_ACCESS_DENIED);
                 CHECK(OpenNtBaseServiceCompleteNativeRequest(worker,child.dwProcessId,workerGeneration,
                     test_native_request,37,0,~NATIVE_COMPLETION_CONSOLE_EMPTY)==ERROR_INVALID_DATA);
                 CHECK(!OpenNtBaseServiceCompleteNativeRequest(worker,child.dwProcessId,workerGeneration,
                     test_native_request,37,ERROR_WRITE_FAULT,0));
-                CHECK(OpenNtBaseServiceCompleteWorkerChannel(worker,child.dwProcessId,workerGeneration)==ERROR_INVALID_STATE);
+                CHECK(complete_test_request(worker,child.dwProcessId,workerGeneration)==ERROR_INVALID_STATE);
                 {DWORD exit_code=0,target_completed=FALSE;
                     CHECK(OpenNtBaseServiceFinishNativeRequest(launcher,GetCurrentProcessId(),launcherGeneration,
                         test_native_request,&exit_code,&target_completed)==ERROR_WRITE_FAULT);
@@ -1505,7 +1506,7 @@ int main(int argc,char **argv)
             }
             CHECK(OpenNtBaseServiceRequestFrontend(launcher,GetCurrentProcessId(),
                 launcherGeneration,capability)==ERROR_ACCESS_DENIED);
-            CHECK(OpenNtBaseServiceAttachFrontendRequest(root,initial_process.dwProcessId,old_generation,
+            CHECK(OpenNtBaseServiceAttachFrontendRequestInstance(root,initial_process.dwProcessId,old_generation,&root->frontend.key,
                 request,client,ready)==ERROR_ACCESS_DENIED);
             {BYTE actual[4];DWORD count=0,caller_generation=0,command_request=0;
                 HANDLE sender=NULL,execution=NULL,io_capability=NULL;
@@ -1634,7 +1635,7 @@ int main(int argc,char **argv)
             capability,native_payload)==ERROR_BUSY);
         CHECK(take_native_fixture(launcher,GetCurrentProcessId(),launcherGeneration,
             sizeof(actual),actual,&transferred,&sender,&execution,&io)==ERROR_ACCESS_DENIED && !transferred && !sender && !execution);
-        CHECK(OpenNtBaseServiceFrontendRequest(later,child.dwProcessId,laterGeneration,&request,&sender)==ERROR_NOT_FOUND);
+        CHECK(OpenNtBaseServiceFrontendRequestInstance(later,child.dwProcessId,laterGeneration,&later->frontend.key,&request,&sender)==ERROR_NOT_FOUND);
         CHECK(WaitForSingleObject(capability,0)==WAIT_TIMEOUT); /* Execution does not wake presentation. */
         CHECK(take_native_fixture(worker,laterChild.dwProcessId,workerGeneration,
             2,actual,&transferred,&sender,&execution,&io)==ERROR_INSUFFICIENT_BUFFER);
@@ -1650,7 +1651,7 @@ int main(int argc,char **argv)
         CHECK(!memcmp(actual,native_payload,3) && GetProcessId(sender)==GetCurrentProcessId());
         CHECK(compare(execution,expected) && compare(io,capability));
         CloseHandle(sender);CloseHandle(execution);CloseHandle(io);
-        CHECK(!OpenNtBaseServiceCompleteWorkerChannel(worker,laterChild.dwProcessId,workerGeneration));
+        CHECK(!complete_test_request(worker,laterChild.dwProcessId,workerGeneration));
         CHECK(take_native_fixture(worker,laterChild.dwProcessId,workerGeneration,
             sizeof(actual),actual,&transferred,&sender,&execution,&io)==ERROR_NOT_FOUND && !transferred && !sender && !execution);
         CHECK(WaitForSingleObject(capability,0)==WAIT_TIMEOUT);
@@ -2025,8 +2026,8 @@ int main(int argc,char **argv)
             &usage_pending,&usage_tasks)==ERROR_ACCESS_DENIED);
         CHECK(!OpenNtBaseServiceFrontendUsage(rootConnection,rootProcess.dwProcessId,rootGeneration,
             &usage_pending,&usage_tasks) && !usage_pending && !usage_tasks);
-        CHECK(OpenNtBaseServiceFrontendRequest(rootConnection,rootProcess.dwProcessId,
-            rootGeneration,&request,&selected)==ERROR_NOT_FOUND && !request && !selected);
+        CHECK(OpenNtBaseServiceFrontendRequestInstance(rootConnection,rootProcess.dwProcessId,
+            rootGeneration,&rootConnection->frontend.key,&request,&selected)==ERROR_NOT_FOUND && !request && !selected);
         CHECK(WaitForSingleObject(capability,0)==WAIT_TIMEOUT);
         CHECK(OpenNtBaseServiceRequestFrontend(launcher,GetCurrentProcessId(),
             launcherGeneration,other)==ERROR_ACCESS_DENIED);
@@ -2074,20 +2075,20 @@ int main(int argc,char **argv)
             puts("PASS: pending root/request rundown cancels worker wait without publishing handles");
             return 0;
         }
-        CHECK(OpenNtBaseServiceFrontendRequest(rootConnection,rootProcess.dwProcessId,
-            rootGeneration,&request,&selected)==ERROR_SUCCESS);
+        CHECK(OpenNtBaseServiceFrontendRequestInstance(rootConnection,rootProcess.dwProcessId,
+            rootGeneration,&rootConnection->frontend.key,&request,&selected)==ERROR_SUCCESS);
         CHECK(request==launcherGeneration && GetProcessId(selected)==child.dwProcessId);
         CloseHandle(selected);
         CHECK(frontend_pair(&pending,&ui)==0);
-        CHECK(OpenNtBaseServiceAttachFrontendRequest(rootConnection,rootProcess.dwProcessId,
-            rootGeneration,request+1,pending,ready)==ERROR_ACCESS_DENIED);
-        CHECK(OpenNtBaseServiceAttachFrontendRequest(rootConnection,rootProcess.dwProcessId,
-            rootGeneration,request,pending,ready)==ERROR_SUCCESS);
+        CHECK(OpenNtBaseServiceAttachFrontendRequestInstance(rootConnection,rootProcess.dwProcessId,
+            rootGeneration,&rootConnection->frontend.key,request+1,pending,ready)==ERROR_ACCESS_DENIED);
+        CHECK(OpenNtBaseServiceAttachFrontendRequestInstance(rootConnection,rootProcess.dwProcessId,
+            rootGeneration,&rootConnection->frontend.key,request,pending,ready)==ERROR_SUCCESS);
         CloseHandle(pending);
         CHECK(OpenNtBaseServiceRequestFrontend(launcher,GetCurrentProcessId(),
             launcherGeneration,capability)==ERROR_ALREADY_EXISTS);
-        CHECK(OpenNtBaseServiceFrontendRequest(rootConnection,rootProcess.dwProcessId,
-            rootGeneration,&request,&selected)==ERROR_NOT_FOUND && !request && !selected);
+        CHECK(OpenNtBaseServiceFrontendRequestInstance(rootConnection,rootProcess.dwProcessId,
+            rootGeneration,&rootConnection->frontend.key,&request,&selected)==ERROR_NOT_FOUND && !request && !selected);
         CHECK(WaitForSingleObject(capability,0)==WAIT_TIMEOUT);
         /* The root owns I/O, independently of the submitting launcher. */
         CHECK(OpenNtBaseServiceTakeFrontend(worker,child.dwProcessId,workerGeneration,

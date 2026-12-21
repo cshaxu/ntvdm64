@@ -163,7 +163,7 @@ int main(void)
         NtCurrentTeb()->WOW32Reserved = NULL;
         mvdm_softpc_guest_memory_end(&owner);
         (void)session_thread_unbind(&owner);
-        (void)session_dispose(&owner);
+        (void)session_dispose_with_reason(&owner,NULL,NULL);
         sas_term();
         return 2;
     }
@@ -183,14 +183,14 @@ int main(void)
         NtCurrentTeb()->WOW32Reserved = NULL;
         mvdm_softpc_guest_memory_end(&owner);
         (void)session_thread_unbind(&owner);
-        (void)session_dispose(&owner);
+        (void)session_dispose_with_reason(&owner,NULL,NULL);
         sas_term();
         return 3;
     }
 
     NtCurrentTeb()->WOW32Reserved = NULL;
     mvdm_softpc_guest_memory_end(&owner);
-    if (!session_thread_unbind(&owner) || !session_dispose(&owner)) {
+    if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL)) {
         sas_term();
         return 4;
     }

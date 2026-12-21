@@ -364,7 +364,7 @@ int main(void)
     mvdm_softpc_guest_memory_end(&owner);
     sas_term();
     free(gdp);
-    CHECK(session_thread_unbind(&owner) && session_dispose(&owner));
+    CHECK(session_thread_unbind(&owner) && session_dispose_with_reason(&owner,NULL,NULL));
     CHECK(VirtualFree(external, 0, MEM_RELEASE));
     report("original add/remove unaligned sharing and normal-backing PASS\n");
     return 0;

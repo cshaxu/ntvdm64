@@ -96,7 +96,7 @@ int main(void)
     }
     CloseHandle(thread);
     mvdm_softpc_guest_memory_end(&owner);
-    if (!session_thread_unbind(&owner) || !session_dispose(&owner)) {
+    if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL)) {
         sas_term();
         return 5;
     }

@@ -2,34 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T513 S1** - A–F layer quality and architecture optimization.
-First-principles review of ownership and necessity.
+**Active: M0 T513 S2** - Remove redundant state and test entry points.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S1 P2, Ordinary, main. |
-| Admission And Approval | Owner authorized an architecture audit only. |
-| Original Owner Request | If rebuilding, what should exist and which component should own it? |
-| Candidate Proposal | [A–F layer quality and architecture optimization](../proposals/proposal-layer-quality-architecture-002.md). |
-| Objective | Trace product responsibilities, state, call paths and removable work across A–F. |
-| Non-goals | No product edits, experiments or inherited T506 targets. |
-| Reference Baseline | d6d8ccc9f, product f863f5a0f, t512s3e. |
-| Files And ABI Surface | Task records only. No ABI changes. |
-| Applicable Rules | Current layer rules, mirror provenance and documentation governance. |
-| Verification | Check release build graph, production callers and documentation. |
-| Expected Markers | Each owner assessed, alternatives and test boundaries identified. |
-| Asset Needs | Existing build records and source. |
-| Reporting Requirements | Distinguish proven issues, candidates and retained contracts. |
-| Stop Conditions | Separate implementation approval. |
-| Exit Criteria | Deliver evidence and prioritized reconstruction decisions. |
-| Similar-Issue Sweep | Retain [T506 results](../etc/evidence/t506-layers.md) as history only. |
+| Identifier Mode | M0 T513 S2 P1, Ordinary, main. |
+| Admission And Approval | Owner approved sequential S2–S7 after S1. |
+| Original Owner Request | Execute all recommended stages and set strict acceptance goals. |
+| Candidate Proposal | [A–F review](../proposals/proposal-layer-quality-architecture-002.md). |
+| Objective | Remove stale paths, exercise production lifecycle APIs directly. |
+| Non-goals | No mirror changes, new protocol or shifted duplicate state. |
+| Reference Baseline | d95b6e0e2 and [S1](../etc/evidence/t513-s1.md). |
+| Files And ABI Surface | D/E/F and corresponding tests. Preserve public ABI. |
+| Applicable Rules | Layer ownership, real production callers and scoped delivery. |
+| Verification | From-C2 Large, including both CPU unit profiles and service identity failures. |
+| Expected Markers | Retain positive and negative assertions, no lost product behavior. |
+| Asset Needs | Existing releases and isolated guest copies. |
+| Reporting Requirements | Net source, ownership, gates, failures and limits. |
+| Stop Conditions | Unsafe ownership, behavior loss or unresolved gate. |
+| Exit Criteria | Verified changes, scoped commit and push. |
+| Similar-Issue Sweep | Compare both worker families and fixture entry paths. |
 
-## S1 Review
+[S2 result](../etc/evidence/t513-s2.md) — Large 46/46 after scoped retry.
 
-[Ownership audit](../etc/evidence/t513-s1.md) ready. All 13 image inputs
-matched. Static findings only. No product changes or implementation approval.
+## S1 Closure Record
+
+[Ownership audit](../etc/evidence/t513-s1.md) accepted at d95b6e0e2. All 13 image inputs matched.
 
 ## T512 Closure Record
 

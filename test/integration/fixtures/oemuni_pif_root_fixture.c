@@ -68,6 +68,6 @@ int main(int argc, char **argv)
         CHECK(GetFileAttributesA(config)==INVALID_FILE_ATTRIBUTES);
 
     }
-    CHECK(session_thread_unbind(&instance)&&session_dispose(&instance));
+    CHECK(session_thread_unbind(&instance)&&session_dispose_with_reason(&instance,NULL,NULL));
     puts("PIF_REAL_SESSION_DEFAULT_ROOT_PRESENT_ABSENT_OK");return 0;
 }

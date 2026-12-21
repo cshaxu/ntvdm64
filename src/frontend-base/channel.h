@@ -41,7 +41,6 @@ typedef struct frontend_base_channel_ops {
 DWORD frontend_base_channel_start(DWORD request,HANDLE worker,HANDLE input_ready,
     const frontend_base_channel_ops *,void *context,frontend_base_channel **);
 HANDLE frontend_base_channel_thread(frontend_base_channel *);
-HANDLE frontend_base_channel_ready(frontend_base_channel *);
 /* Failure retains the object and all resources still borrowed by its thread. */
 DWORD frontend_base_channel_stop(frontend_base_channel *);
 #endif

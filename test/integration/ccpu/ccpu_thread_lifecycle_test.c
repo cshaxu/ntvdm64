@@ -124,7 +124,7 @@ int main(void)
         !wow_user_session_detach(&registration)) return 12;
     report("CCPU host WINAPI natural return and WOW owner OK\n");
     mvdm_softpc_guest_memory_end(&owner);
-    if (!session_thread_unbind(&owner) || !session_dispose(&owner)) {
+    if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL)) {
         sas_term();
         return 8;
     }

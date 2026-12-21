@@ -21,8 +21,8 @@ typedef struct ntvwm_console_guard ntvwm_console_guard;
 DWORD ntvwm_console_guard_start(HWND,ntvwm_console_guard **);
 void ntvwm_console_guard_stop(ntvwm_console_guard *);
 DWORD ntvwm_console_hide(HWND);
-/* Explicit process-local buffer; no HANDLE is serialized. */
-DWORD ntvwm_capture_begin_output(ntvwm_capture *,HANDLE);
+/* Takes ownership of an open buffer, including on capture failure. */
+DWORD ntvwm_capture_adopt(ntvwm_capture *,HANDLE);
 COORD ntvwm_cell_tile(DWORD width,DWORD offset,DWORD capacity,SMALL_RECT *);
 DWORD ntvwm_capture_read(ntvwm_capture *,DWORD offset,
     CHAR_INFO *,DWORD capacity,DWORD *count);

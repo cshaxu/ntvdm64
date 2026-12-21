@@ -99,8 +99,6 @@ static DWORD WINAPI channel_main(void *context)
 }
 HANDLE frontend_base_channel_thread(frontend_base_channel *channel)
 {return channel ? channel->thread : NULL;}
-HANDLE frontend_base_channel_ready(frontend_base_channel *channel)
-{return channel ? channel->ready : NULL;}
 DWORD frontend_base_channel_stop(frontend_base_channel *channel)
 {
     DWORD wait;

@@ -474,7 +474,7 @@ done:
     }
     if (guest_memory_started) mvdm_softpc_guest_memory_end(&owner);
     if (session_thread_current() == &owner) (void)session_thread_unbind(&owner);
-    if (session_valid(&owner) && !session_dispose(&owner)) {stage="session-dispose"; passed = 0;}
+    if (session_valid(&owner) && !session_dispose_with_reason(&owner,NULL,NULL)) {stage="session-dispose"; passed = 0;}
     if(shutdown_window&&(fixture_page_is_observed((ULONG)shutdown_window)||!DestroyWindow(shutdown_window))){stage="destroy-window";passed=0;}
     if (mvdm_softpc_wow_page_domain_active() ||
         fixture_page_guest_teb()) passed = 0;

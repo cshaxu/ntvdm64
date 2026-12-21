@@ -302,7 +302,7 @@ int main(void)
         fprintf(stderr,"HELD %u/%u/%u next=%u\n",count1,count2,after,(unsigned)nt_keyboard_history.active);
         mvdm_keyboard_history_end(&nt_keyboard_history);
     }
-    sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose(&owner);
+    sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr, "KEYBOARD_PIC_PROFILE assertions=%u failures=%u\n", assertions, failures);
     return failures ? 1 : 0;
 }

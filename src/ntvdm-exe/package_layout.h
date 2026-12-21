@@ -17,7 +17,7 @@ extern "C" {
 int app_package_layout_validate_command_configuration_root(
     const session *owner);
 
-/* Resolve both roots before activation from <root>\system32\<image>. */
+/* Resolve the system root before activation from <root>\system32\<image>. */
 int app_package_layout_set_process_media_roots(session *owner);
 
 #ifdef __cplusplus

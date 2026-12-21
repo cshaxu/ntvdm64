@@ -105,7 +105,7 @@ int main(void)
         CHECK(selected == -1 && eois[11] == before);
     }
     initialize(0);
-    sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose(&owner);
+    sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr,"SLAVE_BIOS_EOI checks=%u failures=%u\n",checks,failures);
     return failures?1:0;
 }

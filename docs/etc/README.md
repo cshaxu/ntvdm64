@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T513 S2](evidence/t513-s2.md).
+
 [T513 S1 ownership audit](evidence/t513-s1.md) and [release edges](evidence/t513-s1-edges.csv).
 
 [T512 S4 performance baseline](evidence/t512-s4.md) and [timing samples](evidence/t512-s4-samples.json).

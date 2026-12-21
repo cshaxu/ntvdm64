@@ -363,7 +363,7 @@ int main(void)
 
     result = exercise_cpu();
     mvdm_softpc_guest_memory_end(&owner);
-    if (!session_thread_unbind(&owner) || !session_dispose(&owner))
+    if (!session_thread_unbind(&owner) || !session_dispose_with_reason(&owner,NULL,NULL))
         result = 5;
     sas_term();
     if (result)

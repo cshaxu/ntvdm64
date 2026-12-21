@@ -212,9 +212,8 @@ This component owns worker-local bootstrap, session, guest-memory and thread
 bindings around the original MVDM execution core. It does not own frontend
 Console/Window presentation or broker record policy.
 
-`package_layout.c` and its header configure worker-owned media roots and validate
-the original COMMAND configuration limits. They were moved from product-package
-without changing path or failure behavior; they are not shared product ABI.
+`package_layout.c` and its header configure the system root and validate
+the original COMMAND configuration limits. ROMs come from embedded resources.
 
 The win32 directory keeps private declarations beside their implementation:
 environment projection, thread alert, WOW hard-error presentation and the scoped

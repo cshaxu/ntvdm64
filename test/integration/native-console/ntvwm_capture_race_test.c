@@ -22,12 +22,13 @@ int wmain(int argc,WCHAR **argv)
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
     if(output==INVALID_HANDLE_VALUE){fclose(log);return 3;}
     for(mode=0;mode<4;++mode) {
-        ntvwm_capture capture={0};CHAR_INFO cells[80];SMALL_RECT rect={0,0,19,1};
+        HANDLE owned;ntvwm_capture capture={0};CHAR_INFO cells[80];SMALL_RECT rect={0,0,19,1};
         DWORD count=99,error,expected=mode==1 ? ERROR_RETRY :
             mode==2 ? ERROR_ACCESS_DENIED : mode==3 ? ERROR_INVALID_PARAMETER : ERROR_SUCCESS;
         if(!SetConsoleWindowInfo(output,TRUE,&rect) ||
             !SetConsoleScreenBufferSize(output,(COORD){80,300}) ||
-            ntvwm_capture_begin_output(&capture,output)) {++failures;break;}
+            !DuplicateHandle(GetCurrentProcess(),output,GetCurrentProcess(),&owned,0,FALSE,DUPLICATE_SAME_ACCESS) ||
+            ntvwm_capture_adopt(&capture,owned)) {++failures;break;}
         injected=mode;
         error=ntvwm_capture_read(&capture,80*200,cells,80,&count);
         fprintf(log,"case=%u error=%lu expected=%lu count=%lu\n",mode,error,expected,count);

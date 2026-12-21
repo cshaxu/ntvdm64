@@ -52,13 +52,6 @@ uint32_t session_machine_backend(const session *instance)
     return instance->machine_backend;
 }
 
-int session_register_thread_hook(session *instance, session_thread_bind_fn bind,
-    session_thread_unbind_fn unbind, void *context)
-{
-    return session_valid(instance) &&
-        compat_host_thread_register(&instance->host_context, bind, unbind, context);
-}
-
 static uint32_t session_dispose_reason(const session *instance)
 {
     if (!session_valid(instance)) return SESSION_DISPOSE_REASON_INVALID;
@@ -88,11 +81,6 @@ int session_dispose_with_reason(session *instance, uint32_t *reason_out,
     session_guest_memory_end(instance);
     memset(instance, 0, sizeof(*instance));
     return 1;
-}
-
-int session_dispose(session *instance)
-{
-    return session_dispose_with_reason(instance, NULL, NULL);
 }
 
 int session_thread_bind_owned_source(session *instance, uint32_t binding_owner,
@@ -172,7 +160,7 @@ static int session_set_root(session *instance, char *destination,
     if (!session_valid(instance) || instance->host_context.state != SESSION_STATE_READY ||
         path == NULL || path[0] == '\0') return 0;
     length = strlen(path);
-    if (length >= SESSION_FIRMWARE_ROOT_BYTES) return 0;
+    if (length >= COMPAT_MVDM_SYSTEM_ROOT_BYTES) return 0;
     memcpy(destination, path, length + 1u);
     return 1;
 }
@@ -182,17 +170,6 @@ static const char *session_root(const session *instance, const char *root)
     if (!session_valid(instance) || root[0] == '\0')
         return NULL;
     return root;
-}
-
-int session_set_firmware_root(session *instance, const char *path)
-{
-    return session_set_root(instance, instance != NULL ? instance->firmware_root : NULL,
-        path);
-}
-
-const char *session_firmware_root(const session *instance)
-{
-    return session_root(instance, instance != NULL ? instance->firmware_root : NULL);
 }
 
 int session_set_mvdm_system_root(session *instance, const char *path)

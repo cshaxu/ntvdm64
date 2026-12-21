@@ -108,7 +108,7 @@ static int suspended_owner_contract(void)
         !GetExitCodeThread(child, &result) || result) return 5;
     CloseHandle(child);
     if (!session_binding_diagnostic_snapshot(&instance, &bindings) || bindings.total ||
-        !session_dispose(&instance)) return 6;
+        !session_dispose_with_reason(&instance,NULL,NULL)) return 6;
     puts("THREAD_SUSPENDED_OWNER pending_binding=0 retained_until_join=1 child_bound=1 retired=1");
     return 0;
 }
@@ -125,7 +125,7 @@ int main(int argc, char **argv)
     if (!opennt_thread_initialize()) return 90;
     session_initialize(&instance, 1u);
     if (!session_activate(&instance)) return 1;
-    if (!session_register_thread_hook(&instance, bind_hook, unbind_hook, NULL)) return 5;
+    if (!compat_host_thread_register(&instance.host_context, bind_hook, unbind_hook, NULL)) return 5;
     if (!session_thread_bind(&instance)) return 1;
     expected_owner = &instance;
     /* Current product has one registered WOW hook. Its bind rejection must
@@ -197,7 +197,7 @@ int main(int argc, char **argv)
                 session_thread_current() != &instance) return 16;
     }
     reject_unbind = 0;
-    if (!session_thread_unbind(&instance) || !session_dispose(&instance)) return 4;
+    if (!session_thread_unbind(&instance) || !session_dispose_with_reason(&instance,NULL,NULL)) return 4;
     if (terminal_releases != 6 || released != 7 ||
             session_thread_is_finishing()) return 9;
     if (verify_rejected_exit()) return 6;
@@ -214,7 +214,7 @@ int main(int argc, char **argv)
         run = (int (__cdecl *)(void *))GetProcAddress(module, "thread_module_run");
         if (!run || run(&instance) || session_thread_current() != &instance) return 94;
         if (!FreeLibrary(module) || !session_thread_unbind(&instance) ||
-                !session_dispose(&instance)) return 95;
+                !session_dispose_with_reason(&instance,NULL,NULL)) return 95;
         puts("THREAD_MODULE actual_redirector_entry=1 shared_binding=1 same_owner=1");
     }
     return 0;

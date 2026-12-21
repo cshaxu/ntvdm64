@@ -59,7 +59,6 @@ DWORD OpenNtBaseClientWorkerShutdownEvent(HANDLE *shutdown);
 DWORD OpenNtBaseClientRequestParticipantExit(void);
 /* Close only this authenticated participant's associated Console. */
 DWORD OpenNtBaseClientRequestConsoleExit(void);
-DWORD OpenNtBaseClientWorkerConsoleCloseEvent(HANDLE *close);
 DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *release);
 
 
@@ -77,7 +76,6 @@ DWORD OpenNtBaseClientGetNextNativeCommand(DWORD capacity,BYTE *payload,DWORD *b
 DWORD OpenNtBaseClientNativeStartupResult(DWORD caller_generation,DWORD request,DWORD status,HANDLE target,HANDLE receipt);
 DWORD OpenNtBaseClientRequestFrontend(HANDLE capability);
 
-DWORD OpenNtBaseClientTakeFrontend(HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready);
 DWORD OpenNtBaseClientWaitFrontend(HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready);
 /* Optional console activation before delivery of a real command. */
 struct compat_console_activation;

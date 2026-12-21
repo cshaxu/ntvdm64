@@ -60,7 +60,7 @@ int main(void)
         return 4;
     session_guest_memory_end(&instance);
     if (session_guest_memory_release(&instance, lease, 0) != 0 ||
-        session_dispose(&instance) == 0)
+        session_dispose_with_reason(&instance,NULL,NULL) == 0)
         return 5;
     return 0;
 }

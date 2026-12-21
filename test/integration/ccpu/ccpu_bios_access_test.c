@@ -336,7 +336,7 @@ int main(void)
     }
     sas_term();
     (void)session_thread_unbind(&owner);
-    (void)session_dispose(&owner);
+    (void)session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr, "CCPU_BIOS_ACCESS cases=%u failures=%u\n", cases, failures);
     return failures ? 1 : 0;
 }

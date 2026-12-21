@@ -17,7 +17,6 @@ DWORD OpenNtBaseServiceObserveDosEvent(OPENNT_BASE_CONNECTION *,DWORD,DWORD,
     const common_dos_observation *,BOOL);
 DWORD OpenNtBaseServiceWorkerIoTransition(OPENNT_BASE_CONNECTION *,DWORD,DWORD,DWORD);
 DWORD OpenNtBaseServiceWorkerIoCheckpoint(OPENNT_BASE_CONNECTION *,DWORD,DWORD,DWORD,DWORD,DWORD *);
-DWORD OpenNtBaseServiceFrontendIoDisconnected(OPENNT_BASE_CONNECTION *,DWORD,DWORD);
 DWORD OpenNtBaseServiceStartNativeWorker(OPENNT_BASE_CONNECTION *,DWORD,DWORD,DWORD native_type,HANDLE *);
 DWORD OpenNtBaseServiceSubmitNativeRequest(OPENNT_BASE_CONNECTION *,DWORD,DWORD,DWORD,HANDLE,
     DWORD,BYTE *,HANDLE *,HANDLE *,DWORD *);
@@ -76,7 +75,6 @@ DWORD OpenNtBaseServiceTaskTrace(OPENNT_BASE_SERVICE *,
  * validated against the observation cohort, never a nominated PID/worker. */
 DWORD OpenNtBaseServiceObserveNativeCreation(OPENNT_BASE_SERVICE *,HANDLE reporter,
     HANDLE child,DWORD creation_flags,uint64_t *node);
-DWORD OpenNtBaseServiceTerminateWorker(OPENNT_BASE_SERVICE *,uint32_t process_id);
 DWORD OpenNtBaseServiceCloseManagementNode(OPENNT_BASE_SERVICE *,
     const OPENNT_BASE_MANAGEMENT_KEY *);
 DWORD OpenNtBaseServiceConnect(OPENNT_BASE_SERVICE *,HANDLE,OPENNT_BASE_CONNECTION **,DWORD *);
@@ -140,8 +138,6 @@ DWORD OpenNtBaseServiceRetainFrontendRoot(OPENNT_BASE_CONNECTION *,DWORD pid,
  * capability. Worker control comes only from the worker-base control plane. */
 DWORD OpenNtBaseServiceRegisterNativeBackend(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,HANDLE frontend);
-DWORD OpenNtBaseServiceCompleteWorkerChannel(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
-    DWORD request,DWORD exit_code);
 DWORD OpenNtBaseServiceCompleteNativeRequest(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
     DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags);
 DWORD OpenNtBaseServiceNativeExitCode(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
@@ -168,20 +164,14 @@ DWORD OpenNtBaseServiceNativeStartupResult(OPENNT_BASE_CONNECTION *,DWORD pid,DW
  * acquire that selected worker and publish a direct route. No I/O payloads. */
 DWORD OpenNtBaseServiceRequestFrontend(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,HANDLE capability);
-DWORD OpenNtBaseServiceFrontendRequest(OPENNT_BASE_CONNECTION *,DWORD pid,
-    DWORD generation,DWORD *request,HANDLE *worker);
 /* Read-only original DOS occupancy for this authenticated frontend only.
  * Pending attachment is distinct from active original DOS records. */
 DWORD OpenNtBaseServiceFrontendUsage(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,DWORD *pending,DWORD *tasks);
 DWORD OpenNtBaseServiceRetireWorkerlessFrontend(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,DWORD *retired);
-DWORD OpenNtBaseServiceFrontendStateChanged(OPENNT_BASE_CONNECTION *,DWORD pid,
-    DWORD generation,HANDLE *state_changed);
 /* Atomically reject retirement while original work/admission remains, else
  * revoke future joins. Frontend first drains its own native/local requests. */
-DWORD OpenNtBaseServiceAttachFrontendRequest(OPENNT_BASE_CONNECTION *,DWORD pid,
-    DWORD generation,DWORD request,HANDLE pipe,HANDLE ready);
 /* Frontend transport authentication only: the original command's waiting
  * launcher may retain its selected DOS worker with query/synchronize rights.
  * No caller-selected PID, task selection, Console handle or channel payload. */

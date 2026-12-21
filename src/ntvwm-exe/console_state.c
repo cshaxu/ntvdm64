@@ -413,21 +413,21 @@ void ntvwm_capture_end(ntvwm_capture *capture)
     ZeroMemory(capture,sizeof(*capture));
 }
 
-static DWORD capture_buffer(ntvwm_capture *capture,HANDLE output)
+DWORD ntvwm_capture_begin(ntvwm_capture *capture)
+{
+    if(!capture)return ERROR_INVALID_PARAMETER;
+    HANDLE output=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,
+        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
+    if(output==INVALID_HANDLE_VALUE)return GetLastError();
+    return ntvwm_capture_adopt(capture,output);
+}
+
+DWORD ntvwm_capture_adopt(ntvwm_capture *capture,HANDLE output)
 {
     CONSOLE_SCREEN_BUFFER_INFOEX after={sizeof(after)};
     DWORD error,mode;
-    if(!capture)return ERROR_INVALID_PARAMETER;
     ZeroMemory(capture,sizeof(*capture));
-    if(output) {
-        if(output==INVALID_HANDLE_VALUE)return ERROR_INVALID_HANDLE;
-        if(!DuplicateHandle(GetCurrentProcess(),output,GetCurrentProcess(),
-            &capture->buffer,0,FALSE,DUPLICATE_SAME_ACCESS))return GetLastError();
-    } else {
-        capture->buffer=CreateFileW(L"CONOUT$",GENERIC_READ|GENERIC_WRITE,
-            FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
-        if(capture->buffer==INVALID_HANDLE_VALUE){error=GetLastError();goto fail;}
-    }
+    capture->buffer=output;
     capture->info.cbSize=sizeof(capture->info);
     if (!GetConsoleScreenBufferInfoEx(capture->buffer,&capture->info) ||
         !GetConsoleCursorInfo(capture->buffer,&capture->cursor) ||
@@ -439,16 +439,6 @@ static DWORD capture_buffer(ntvwm_capture *capture,HANDLE output)
 fail:
     ntvwm_capture_end(capture);
     return error;
-}
-
-DWORD ntvwm_capture_begin(ntvwm_capture *capture)
-{
-    return capture_buffer(capture,NULL);
-}
-
-DWORD ntvwm_capture_begin_output(ntvwm_capture *capture,HANDLE output)
-{
-    return capture_buffer(capture,output ? output : INVALID_HANDLE_VALUE);
 }
 
 DWORD ntvwm_capture_read(ntvwm_capture *capture,DWORD offset,

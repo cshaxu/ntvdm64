@@ -566,10 +566,11 @@ static void audit_handles(const char *stage)
     }
     HeapFree(GetProcessHeap(),0,info);
 }
+static HANDLE attached_ready;
 DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD request,HANDLE pipe,
     HANDLE ready,DWORD *generation)
 {CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);
-    (void)ready;
+    attached_ready=ready;
     if(request!=expected_generation) return ERROR_INVALID_PARAMETER;
     if(!DuplicateHandle(GetCurrentProcess(),pipe,GetCurrentProcess(),&peer,
         0,FALSE,DUPLICATE_SAME_ACCESS)) return GetLastError();
@@ -701,7 +702,7 @@ static void run_case(unsigned mode,unsigned round)
     if(mode<5)CHECK(!prepare_text(channel,(COORD){80,25}));
     CHECK(DuplicateHandle(GetCurrentProcess(),frontend_io_channel_thread(channel),GetCurrentProcess(),
         &thread,0,FALSE,DUPLICATE_SAME_ACCESS));
-    CHECK(DuplicateHandle(GetCurrentProcess(),frontend_base_channel_ready(channel->base),GetCurrentProcess(),
+    CHECK(DuplicateHandle(GetCurrentProcess(),attached_ready,GetCurrentProcess(),
         &ready,0,FALSE,DUPLICATE_SAME_ACCESS));
     {
         INPUT_RECORD stale[64];DWORD count;

@@ -192,22 +192,20 @@ done:
     return error;
 }
 
-static DWORD service_terminate_worker(OPENNT_BASE_SERVICE *service,uint32_t process_id,
+static DWORD service_terminate_worker(OPENNT_BASE_SERVICE *service,
     const OPENNT_BASE_MANAGEMENT_KEY *key,BOOL cancel_pending)
 {
     LIST_ENTRY *link;
     DWORD error=ERROR_NOT_FOUND;
-    if (!service || (!process_id && !key)) return ERROR_INVALID_PARAMETER;
+    if (!service || !key) return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&service->lock);
-    if(key && (key->instance!=service->management_epoch || key->category!=MANAGEMENT_WORKER ||
-        !key->generation || key->object)) {error=ERROR_INVALID_HANDLE;goto unlock;}
+    if(key->instance!=service->management_epoch || key->category!=MANAGEMENT_WORKER ||
+        !key->generation || key->object) {error=ERROR_INVALID_HANDLE;goto unlock;}
     for (link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
         OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
         OPENNT_BASE_CONNECTION *worker=NULL;
         LIST_ENTRY *connection_link;
-        if(key ? watch->process.SequenceNumber!=key->generation :
-            (DWORD)(ULONG_PTR)watch->process.ClientId.UniqueProcess!=process_id)continue;
-        process_id=(DWORD)(ULONG_PTR)watch->process.ClientId.UniqueProcess;
+        if(watch->process.SequenceNumber!=key->generation)continue;
         for(connection_link=service->connections.Flink;
             connection_link!=&service->connections;connection_link=connection_link->Flink) {
             OPENNT_BASE_CONNECTION *candidate=CONTAINING_RECORD(connection_link,
@@ -236,12 +234,6 @@ unlock:
     LeaveCriticalSection(&service->lock);
     /* Acceptance does not wait for a worker containing the requesting task. */
     return error;
-}
-
-/* Local compatibility entry for the existing owner fixtures, not wire identity. */
-DWORD OpenNtBaseServiceTerminateWorker(OPENNT_BASE_SERVICE *service,uint32_t process_id)
-{
-    return service_terminate_worker(service,process_id,NULL,TRUE);
 }
 
 DWORD OpenNtBaseServiceRequestParticipantExit(OPENNT_BASE_CONNECTION *participant,DWORD pid,
@@ -294,7 +286,7 @@ done:
      * barrier, and repeated intent cannot send a competing worker command. */
     if(error)return error;
     if(key.category==MANAGEMENT_WORKER)
-        return service_terminate_worker(service,0,&key,FALSE);
+        return service_terminate_worker(service,&key,FALSE);
     return OpenNtBaseServiceCloseManagementNode(service,&key);
 }
 
@@ -304,7 +296,7 @@ DWORD OpenNtBaseServiceCloseManagementNode(OPENNT_BASE_SERVICE *service,
     LIST_ENTRY *link;
     DWORD error=ERROR_NOT_FOUND;
     if(!service || !key)return ERROR_INVALID_PARAMETER;
-    if(key->category==MANAGEMENT_WORKER)return service_terminate_worker(service,0,key,TRUE);
+    if(key->category==MANAGEMENT_WORKER)return service_terminate_worker(service,key,TRUE);
     EnterCriticalSection(&service->lock);
     if(key->instance!=service->management_epoch || !key->generation) {
         error=ERROR_INVALID_HANDLE;goto done;

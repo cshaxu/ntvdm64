@@ -161,13 +161,6 @@ void service_clear_frontend_channel(OPENNT_BASE_CONNECTION *connection)
 }
 
 
-DWORD OpenNtBaseServiceCompleteWorkerChannel(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    DWORD request,DWORD exit_code)
-{
-    return OpenNtBaseServiceCompleteNativeRequest(connection,pid,generation,request,exit_code,0,0);
-}
-
-
 DWORD OpenNtBaseServiceCompleteNativeRequest(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
     DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
 {

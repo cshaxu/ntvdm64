@@ -194,6 +194,6 @@ int main(int argc,char **argv)
         if(!session_thread_bind(&owner) || !mvdm_softpc_guest_memory_begin(&owner))return 2;
     }
     mvdm_softpc_ccpu_wait_end();sas_term();mvdm_softpc_guest_memory_end(&owner);
-    session_thread_unbind(&owner);session_dispose(&owner);
+    session_thread_unbind(&owner);session_dispose_with_reason(&owner,NULL,NULL);
     return result;
 }

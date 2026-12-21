@@ -52,7 +52,7 @@ int main(int argc, char **argv)
     SET_PG(0);
     sas_term();
     (void)session_thread_unbind(&owner);
-    (void)session_dispose(&owner);
+    (void)session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr, "vector=%d error=%d cr2=%08x valid=%d\n", vector, error_code, cr2, valid);
     if (cr2 != 0x12345000 || (valid ? vector != 0 : (vector != 13 || error_code != 8)))
         return 1;

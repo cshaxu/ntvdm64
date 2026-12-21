@@ -8,9 +8,8 @@
 #include "compat/include/host_context.h"
 
 #define SESSION_MAGIC UINT32_C(0x53455353)
-#define SESSION_ABI_VERSION UINT32_C(16)
+#define SESSION_ABI_VERSION UINT32_C(17)
 #define SESSION_PRESENTATION_PALETTE_ENTRIES 256u
-#define SESSION_FIRMWARE_ROOT_BYTES COMPAT_MVDM_SYSTEM_ROOT_BYTES
 
 /* A fixed-width composition choice.  The numeric value is session-local
  * state only: it is never copied to guest or MVDM storage. */
@@ -54,8 +53,6 @@ typedef struct session_binding_diagnostic {
     char original_worker_source[SESSION_WORKER_SOURCE_MAX];
 } session_binding_diagnostic;
 
-typedef compat_host_thread_hook_fn session_thread_bind_fn;
-typedef compat_host_thread_hook_fn session_thread_unbind_fn;
 
 typedef struct session {
     jmp_buf termination_escape;
@@ -69,7 +66,6 @@ typedef struct session {
     /* Worker-local endpoint of the authenticated run16 I/O channel. */
     void *console_client;
     guest_memory_lease_context guest_memory_lease;
-    char firmware_root[SESSION_FIRMWARE_ROOT_BYTES];
 } session;
 
 #ifdef __cplusplus
@@ -81,15 +77,10 @@ int session_valid(const session *instance);
 int session_activate(session *instance);
 int session_select_machine_backend(session *instance, uint32_t backend);
 uint32_t session_machine_backend(const session *instance);
-int session_register_thread_hook(session *instance, session_thread_bind_fn bind,
-    session_thread_unbind_fn unbind, void *context);
-int session_dispose(session *instance);
 /* The worker supplies its own Console close operation when a client is
  * attached. It is used synchronously after registered compatibility cleanup. */
 int session_dispose_with_reason(session *instance, uint32_t *reason_out,
     void (*close_console)(session *));
-int session_set_firmware_root(session *instance, const char *path);
-const char *session_firmware_root(const session *instance);
 /* Immutable MVDM system root selected by app for imported COMMAND, DOS and
  * WOW media.  It is not a guest-drive or a replacement for host SystemRoot. */
 int session_set_mvdm_system_root(session *instance, const char *path);

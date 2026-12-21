@@ -326,7 +326,7 @@ int main(void)
                         task_case(wide, call, data, global, trap);
     sas_term();
     (void)session_thread_unbind(&owner);
-    (void)session_dispose(&owner);
+    (void)session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr, "CCPU_STACK_PROFILE cases=%d failures=%d\n", cases, failures);
     return failures ? 1 : 0;
 }

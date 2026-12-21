@@ -284,7 +284,7 @@ int main(void)
     }
     session_guest_memory_end(&s);
     check_sync_redirector();
-    check(session_thread_unbind(&s) && session_dispose(&s), "session cleanup");
+    check(session_thread_unbind(&s) && session_dispose_with_reason(&s,NULL,NULL), "session cleanup");
     printf("assertions=%u failures=%u\n", assertions, failures);
     return failures ? 1 : 0;
 }

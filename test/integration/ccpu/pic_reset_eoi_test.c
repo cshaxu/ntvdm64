@@ -178,7 +178,7 @@ int main(void)
     CHECK(cancel_count[9] == 1);
     fprintf(stderr, "PASS actual mouse reset cancellation flushes without requeue\n");
 
-    sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose(&owner);
+    sas_term(); (void)session_thread_unbind(&owner); (void)session_dispose_with_reason(&owner,NULL,NULL);
     fprintf(stderr, "PIC_RESET_EOI assertions=%u failures=%u\n", assertions, failures);
     return failures ? 1 : 0;
 }
