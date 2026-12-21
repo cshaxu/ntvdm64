@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
 import { readObservationCsv, recordInputs, writeObservationCsv } from './observation/performance-evidence.mjs';
-import { assertNoConflictingPackageBroker, runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { assertNoConflictingPackageBroker, runtimePackageUsers, verifiedPackageManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { withTestInputEvent } from './observation/test-input-event.mjs';
 
 const switches = new Set();
@@ -40,7 +40,14 @@ try {
     for (const [name, requested] of [['ntvdm.exe', WorkerMap], ['WOW32.DLL', WowMap]]) {
         const map = fs.realpathSync(requested);
         const image = path.join(binary, name);
-        assert.equal(hashFile(image), hashFile(path.join(path.dirname(map), name)), 'Map image mismatch: ' + image);
+        const linked = path.join(path.dirname(map), name);
+        const input = hashFile(linked);
+        if (hashFile(image) !== input) {
+            // The publisher stamps package identity after linking. Verify both sides.
+            const row = verifiedPackageManifest(pkg).find(item => item.name.toLowerCase() === name.toLowerCase());
+            assert.equal(input, row.inputSha256.toUpperCase(), 'Map build input mismatch: ' + image);
+        }
+        inputs.push(linked);
         fs.copyFileSync(map, at(name + '.map'), fs.constants.COPYFILE_EXCL);
         inputs.push(image, map);
     }

@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T512 S4 performance baseline](evidence/t512-s4.md) and [timing samples](evidence/t512-s4-samples.json).
+
 [T512 S3 functional baseline and production cleanup](evidence/t512-s3.md).
 
 [T512 S2 host mirror cleanup](evidence/t512-s2.md) and [path and blob audit](evidence/t512-s2-paths.csv).

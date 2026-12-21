@@ -1,5 +1,9 @@
 include("${CMAKE_CURRENT_LIST_DIR}/GuestProbe.cmake")
 
+guest_probe(early WTIME.EXE early-timing.asm)
+get_property(early_outputs GLOBAL PROPERTY guest_early)
+add_custom_target(guest-early DEPENDS ${early_outputs})
+
 guest_probe(win31-matrix W31CHECK.EXE win31_startup_contract.asm)
 guest_probe(win31-matrix W31DOS.COM win31_dosonly_contract.asm)
 guest_probe(win31-matrix PROFILE.EXE ../win31_empty_profile_probe.asm)

@@ -56,10 +56,22 @@ void entry(void)
  HANDLE file,search,device;DWORD n,got,index,count=0;WIN32_FIND_DATAA data;
  FILETIME stamp;SYSTEMTIME date={2020,5,0,6,12,0,0,0};
  static const WCHAR long_dir[]=L"C:\\LFN API \x4e2d\x6587";
+ char image[MAX_PATH];
+ BOOL timed=GetModuleFileNameA(NULL,image,sizeof(image)) && !lstrcmpiA(image,"C:\\TIMEDAPI.EXE");
+#pragma warning(suppress:4996)
+ report[0]=GetVersion();
+ if(timed){
+  DWORD start=GetTickCount();
+  if((report[0]&0x800000ffu)!=0x80000004u)ExitProcess(91);
+  while(!FindWindowA("Shell_TrayWnd",NULL)||!FindWindowA("Progman",NULL)){
+   if(GetTickCount()-start>=30000)ExitProcess(92);
+   Sleep(50);
+  }
+  report[9]=1;
+ }
  log_file=CreateFileA("C:\\LFNAPI.BIN",GENERIC_WRITE,FILE_SHARE_READ,0,CREATE_ALWAYS,0,0);
  if(log_file==INVALID_HANDLE_VALUE)ExitProcess(90);
-#pragma warning(suppress:4996)
- report[0]=GetVersion();receipt(1,0);
+ receipt(1,0);
  space_contract();
  device=CreateFileA("\\\\.\\LFNCMP95",0,0,0,OPEN_EXISTING,0,0);
  if(device==INVALID_HANDLE_VALUE)fail(2);
@@ -97,5 +109,7 @@ void entry(void)
  if(!DeviceIoControl(device,1,0,0,after,sizeof(after),&got,0)||got!=sizeof(after))fail(24);
  report[3]=after[2]-before[2];report[4]=after[3]-before[3];
  if(!report[3]||!report[4])fail(25);
- CloseHandle(device);receipt(0,0);CloseHandle(log_file);ExitProcess(0);
+ CloseHandle(device);receipt(0,0);CloseHandle(log_file);
+ if(timed && !ExitWindowsEx(EWX_SHUTDOWN,0))ExitProcess(93);
+ ExitProcess(0);
 }

@@ -85,12 +85,13 @@ export async function verifyGuestDesktopStartup(options) {
         fs.copyFileSync(ini, path.join(out, 'exit-sound-after.ini'));
     }
 
-    async function prepareFullscreen() {
+    async function prepareProfile() {
         const log = path.join(out, 'profile-build.log');
         const build = await buildFixture(['x86', 'win31-profile', destination], { stdout: log });
         assert.equal(build.exit, 0, 'Fullscreen witnesses did not build');
         const cache = /^NTVDM_PROFILE_BIN=(.+)\r?$/m.exec(fs.readFileSync(log, 'utf8'))?.[1].trim();
         assert(cache, 'Missing fullscreen witness build directory');
+        if (DosFullscreenRoundtrip === '0') return path.join(cache, 'BOOT30.EXE');
         await prepareDosFullscreenRoundtrip({ cache, out, destination, packageRoot });
         const image = ExitWaitTrace === '1' ? 'ROUNDWAIT.EXE' : ExitReturnTrace === '1' ? 'ROUNDTRACE.EXE'
             : version === '30' ? 'ROUND30.EXE' : 'ROUND.EXE';
@@ -109,7 +110,7 @@ export async function verifyGuestDesktopStartup(options) {
         const selection = [destination, copy.Task, version, '0', '0', 'install'];
         if (version !== '95') selection.push(standard ? '1' : '2');
         await runGuestCommand('select-guest-launch', selection, out, 'select.log');
-        const WindowsProbeImage = DosFullscreenRoundtrip === '1' ? await prepareFullscreen() : undefined;
+        const WindowsProbeImage = DosFullscreenRoundtrip === '1' || version === '30' ? await prepareProfile() : undefined;
         const matrix = await runPreparedWindowsDesktop({
             PackageRoot: packageRoot, InstallRoot: destination, Observer: observer, OutputRoot: path.join(out, 'runtime'),
             Case: (standard ? 'std' : '386') + '-dosonly0', Windows95: version === '95', WindowsProbeImage,

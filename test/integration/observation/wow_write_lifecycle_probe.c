@@ -104,7 +104,7 @@ static BOOL edit_and_save(HDESK desktop, HWND window, DWORD worker, LPCWSTR runt
     BYTE bytes[65536];
     DWORD n = 0, i;
     DWORD_PTR sent = 0;
-    ULONGLONG deadline;
+    ULONGLONG deadline, save, dialog, confirm;
     BOOL found = FALSE;
     const char *ch;
     controls.worker = worker;
@@ -116,6 +116,7 @@ static BOOL edit_and_save(HDESK desktop, HWND window, DWORD worker, LPCWSTR runt
         if (!PostMessageW(controls.document, WM_CHAR, (WPARAM)(BYTE)*ch, 1)) return FALSE;
         Sleep(20);
     }
+    save = GetTickCount64();
     if (!PostMessageW(window, WM_COMMAND, 4099, 0)) return FALSE; /* File > Save */
     deadline = GetTickCount64() + 15000;
     do {
@@ -124,11 +125,13 @@ static BOOL edit_and_save(HDESK desktop, HWND window, DWORD worker, LPCWSTR runt
         Sleep(50);
     } while (GetTickCount64() < deadline);
     if (!controls.save_dialog) return FALSE;
+    dialog = GetTickCount64();
     edit = GetDlgItem(controls.save_dialog, 1152);
     ok = GetDlgItem(controls.save_dialog, IDOK);
     if (!edit || !ok || !SendMessageTimeoutW(edit, WM_SETTEXT, 0, (LPARAM)path,
-            SMTO_ABORTIFHUNG, 5000, &sent) || !sent || !PostMessageW(ok, BM_CLICK, 0, 0))
-        return FALSE;
+            SMTO_ABORTIFHUNG, 5000, &sent) || !sent) return FALSE;
+    confirm = GetTickCount64();
+    if (!PostMessageW(ok, BM_CLICK, 0, 0)) return FALSE;
     deadline = GetTickCount64() + 15000;
     while (GetTickCount64() < deadline && !found) {
         file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
@@ -146,6 +149,8 @@ static BOOL edit_and_save(HDESK desktop, HWND window, DWORD worker, LPCWSTR runt
         }
         if (!found) Sleep(50);
     }
+    if (found) wprintf(L"WRITE round=%lu dialog-ms=%llu confirm-to-content-ms=%llu\n",
+        round, dialog - save, GetTickCount64() - confirm);
     if (found) wprintf(L"PASS WRITE round=%lu saved-bytes=%lu marker=present\n",
         (unsigned long)round, (unsigned long)n);
     return found;
@@ -157,7 +162,7 @@ static BOOL run_write_round(HDESK desktop, LPCWSTR desktop_name,
     WCHAR image[MAX_PATH], command[MAX_PATH * 3];
     STARTUPINFOW startup;
     PROCESS_INFORMATION process;
-    ULONGLONG deadline;
+    ULONGLONG deadline, launch, opened, close_start, closed;
     HWND window = NULL;
     DWORD exit_code = STILL_ACTIVE, worker = 0;
 
@@ -169,6 +174,7 @@ static BOOL run_write_round(HDESK desktop, LPCWSTR desktop_name,
     startup.cb = sizeof(startup);
     startup.lpDesktop = (LPWSTR)desktop_name;
     ZeroMemory(&process, sizeof(process));
+    launch = GetTickCount64();
     if (!CreateProcessW(image, command, NULL, NULL, FALSE, 0, NULL, runtime,
             &startup, &process)) return FALSE;
     CloseHandle(process.hThread);
@@ -180,8 +186,10 @@ static BOOL run_write_round(HDESK desktop, LPCWSTR desktop_name,
         Sleep(25);
     }
     if (!window) SetLastError(ERROR_TIMEOUT);
-    if (!window || !edit_and_save(desktop, window, worker, runtime, round) ||
-            !PostMessageW(window, WM_CLOSE, 0, 0)) goto done;
+    opened = GetTickCount64();
+    if (!window || !edit_and_save(desktop, window, worker, runtime, round)) goto done;
+    close_start = GetTickCount64();
+    if (!PostMessageW(window, WM_CLOSE, 0, 0)) goto done;
     deadline = GetTickCount64() + 20000;
     while (GetTickCount64() < deadline) {
         if (!find_write_window_on(desktop, worker, &window)) goto done;
@@ -189,8 +197,11 @@ static BOOL run_write_round(HDESK desktop, LPCWSTR desktop_name,
         Sleep(25);
     }
     if (window) SetLastError(ERROR_TIMEOUT);
+    closed = GetTickCount64();
     if (window || WaitForSingleObject(process.hProcess, 20000) != WAIT_OBJECT_0 ||
             !GetExitCodeProcess(process.hProcess, &exit_code) || exit_code != 0) goto done;
+    wprintf(L"WRITE round=%lu open-ms=%llu close-ms=%llu close-to-return-ms=%llu\n",
+        round, opened - launch, closed - close_start, GetTickCount64() - close_start);
     wprintf(L"PASS WRITE round=%lu close=observed exit=0\n", (unsigned long)round);
     CloseHandle(process.hProcess);
     return TRUE;

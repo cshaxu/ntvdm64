@@ -123,6 +123,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
             }
             let observerPid, done = false;
             const controller = new AbortController();
+            const started = Date.now();
             const pending = runOwned(observer, args, {
                 env, stdout: report + '.stdout', stderr: report + '.stderr', timeout: TimeoutMs + 15000,
                 signal: controller.signal, onSpawn: pid => { observerPid = pid; }
@@ -165,6 +166,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 }
                 assert(!RegistrySnapshotMonitor || registryCaptured, 'Registry readiness marker was not observed');
                 const completed = await pending;
+                const ended = Date.now();
                 if (completed.error) throw completed.error;
                 assert.equal(completed.result.exit, 0, 'Desktop observer failed');
                 const status = fs.readFileSync(report, 'utf8').split(/\r?\n/);
@@ -208,6 +210,9 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 RuntimeWatch?.verify();
                 const [, , dosResult, boot, ready] = probes;
                 matrix.probeStarted = fs.existsSync(boot);
+                if (matrix.normalExit && matrix.probeStarted && !FullscreenRoundtrip && !PromptPair && !FullscreenKey && !RuntimeWatch) {
+                    matrix.timing = {started, boot: fs.statSync(boot).mtimeMs, ready: fs.statSync(ready).mtimeMs, ended};
+                }
                 const dos = fs.readFileSync(dosResult);
                 const desktop = fs.readFileSync(ready);
                 assert(dos.length === 5 && dos.toString('ascii', 0, 4) === 'D31C', 'Missing DOSONLY receipt');

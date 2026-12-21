@@ -220,6 +220,14 @@ child exit 23 and Direct exit 37.
 Dependencies point from a case to helpers and selected providers. Shared setup
 must not import individual cases or silently decide their expected result.
 
+### Application timing
+
+Use the [T512 S4 workloads](../docs/etc/evidence/t512-s4.md) serially.
+Keep measurements separate from product pass/fail gates. Only the
+timed-api witness requests a normal Win9x exit after checking the shell
+and file receipt. The early-desktop observer records InitApp and exits
+the copied guest. Both require fresh short-path stages.
+
 ## Native contract runner
 
 Run one suite with `node test/support/unit/verify-native-contracts.mjs --suite wow-dib-contracts --output-root build/dib-check`.

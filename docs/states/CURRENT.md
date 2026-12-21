@@ -2,41 +2,44 @@
 
 ## Current Work
 
-**Active: M0 T512 S3** - Functional review of residual C2 differences.
+**Active: M0 T512 S4** - Application performance baseline.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T512 S3 P8–P16, Ordinary, main. |
-| Admission And Approval | Owner approved protected mirror cleanup, parallel execution and one final Large delivery. |
-| Original Owner Request | Classify all 5,693 lines by function and identify removal opportunities. |
-| Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md). |
-| Objective | Reconcile every live host point and distinguish recovery candidates from required behavior. |
-| Non-goals | No new exemptions, shifted complexity, runtime or coverage loss. |
-| Reference Baseline | 8fb58266b, release t512s3a, pinned XP a2f6d7c93aa4. |
-| Files And ABI Surface | C2, unused interface consumers, tests and audit. Preserve production ABI. |
-| Applicable Rules | S2 verified C2 accounting and the existing two registers. |
-| Verification | Match point identity, both widths, coverage and subtotals. Inspect representative edits. |
-| Expected Markers | 174 changed C2 files, 1,311 points, +3,962 / -1,501. C1 0/0. |
-| Asset Needs | Local XP source and S2 census. |
-| Reporting Requirements | Functional costs, evidence, limits and next actions. |
-| Stop Conditions | Missing or inconsistent evidence. |
-| Exit Criteria | Reduce both C2 metrics, no C1 or total source growth. Seven quality rules, ledger, Large, dual publish, commit and push. |
-| Similar-Issue Sweep | Check legacy scaffolding, declarations, ABI and runtime repairs across families. |
+| Identifier Mode | M0 T512 S4 P2, Ordinary, main. |
+| Admission And Approval | Owner requested measurements and a new S commit. |
+| Original Owner Request | Time startup, shutdown, file operations, keyboard, mouse and window open/close for future optimization and commit as a new S. |
+| Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md), owner-added performance baseline. |
+| Objective | Reusable timings for startup, shutdown, files, input and windows. |
+| Non-goals | No tuning, product edits or substitute success markers. |
+| Reference Baseline | f863f5a0f, t512s3e Large 47/47. |
+| Files And ABI Surface | Guest test timing, evidence and status. No product ABI changes. |
+| Applicable Rules | Installed source isolation, prior Full reuse, evidence policy. |
+| Verification | Serial guest runs, identity, desktop and file receipts, normal exit and cleanup. |
+| Expected Markers | Per-operation receipts with units and endpoints. |
+| Asset Needs | Released SPC486, local guest installations and observers. |
+| Reporting Requirements | Raw values, medians, coverage and limits. |
+| Stop Conditions | Unsafe staging or changed inputs. |
+| Exit Criteria | Commit reproducible measurements and document gaps. |
+| Similar-Issue Sweep | Separate external waits, payload and cleanup. |
 
-## S3 Review
+## S4 Measurement
 
-[P8-P16 review](../etc/evidence/t512-s3.md) ready. DPMI, WOW, COMMAND
-and video. C2 -6 points/-158 lines. Production -323 lines, -477 with
-tests and tools. From-B t512s3e Large 47/47, 704 unit runs. Same-package
-retry retained 42 and passed five. Initial NTMON timeout unexplained.
-Both releases verified. T512 open.
+[Application performance baseline](../etc/evidence/t512-s4.md) ready for review.
+Eight installed guest configurations returned normally. DOS command series,
+three mouse bursts, paired WOW dialogs, 36 WINMINE toggles and two WRITE
+saves passed. Use per-generation timing endpoints and keep single samples
+separate from medians. Product unchanged since S3. No new publication.
+The S3 Full receipt covers the product, not the new timing fixtures.
 
-P7 delivered at 8fb58266b. C2 1,317 points / 5,621 lines, C1 unchanged at 0/0.
-Production -183 lines, -152 with tests and tools. From-B t512s3a
-passed 47/47 Large gates, 705 unit runs and four additional WOW
-fixtures. Both destinations verified. T512 stays open.
+## S3 Closure Record
+
+[P8-P16](../etc/evidence/t512-s3.md) delivered at f863f5a0f. C2 -6 points,
+-158 lines. Production -323 lines. Large t512s3e 47/47, 704 unit runs.
+Same-package retry passed five after an unexplained NTMON timeout.
+P7 at 8fb58266b passed t512s3a 47/47. Both releases verified. T512 open.
 
 ## S2 Closure Record
 

@@ -10,20 +10,21 @@ import {withPhysicalRuntimeStage,inspectPhysicalRuntimeStage,retirePhysicalRunti
 // Only copied inputs are changed. This is API qualification, not Setup acceptance.
 const {InstalledRoot,PackageRoot,LfnAddonRoot,OutputRoot,CpuProfile,CompatDriver,Witness='api'}=fixtureOptions(
  ['InstalledRoot','PackageRoot','LfnAddonRoot','OutputRoot'],['CpuProfile','CompatDriver','Witness']);
-assert(['api','path','path-long'].includes(Witness));
+assert(['api','timed-api','path','path-long'].includes(Witness));
 const out=buildOwnedPath(OutputRoot);fs.mkdirSync(out);
 if(!selectWin9xCpu(InstalledRoot,CpuProfile,out))process.exit(0);
-const deep=Witness==='path-long',paths=Witness!=='api';
+const deep=Witness==='path-long',paths=Witness.startsWith('path'),timed=Witness==='timed-api';
 const fileStem=paths?'LFNPATH':'LFNAPI',fixture='win95-'+fileStem.toLowerCase();
 if(paths){
  assert(!fs.existsSync('Q:\\'),'Require an unused drive for guest-private SUBST');
  for(const name of ['LFNPATH.BIN','LFNPATH.EXE',deep?'LONGNAME':'\u76ee\u5f55'])
   assert(!fs.existsSync(path.join(InstalledRoot,name)),'Require a pristine path witness namespace');
 }
+const program=timed?'TIMEDAPI.EXE':fileStem+'.EXE';
 const addonRoot=fs.realpathSync(LfnAddonRoot),source=fs.realpathSync(InstalledRoot);
 assert.equal(fs.readFileSync(path.join(source,'WINDOWS/PATCH/ROOT.DOS'),'ascii').trim().toUpperCase(),'C:\\WINDOWS',
  'Preserved profile must already use guest C:\\WINDOWS; do not launch host-absolute installations');
-for(const name of ['LFNAPI.BIN','LFNAPI.EXE','LFNAPI~1','LFN API 中文'])
+for(const name of ['LFNAPI.BIN','LFNAPI.EXE','TIMEDAPI.EXE','LFNAPI~1','LFN API 中文'])
  assert(!fs.existsSync(path.join(source,name)),'Require a pristine witness namespace: '+name);
 const protectedInputs=['WINDOWS/SYSTEM.DAT','WINDOWS/USER.DAT','WINDOWS/SYSTEM.INI','WINDOWS/WIN.INI'].map(name=>({name,sha256:hashFile(path.join(source,name))}));
 writeJson(path.join(out,'source-inputs.json'),protectedInputs);
@@ -46,8 +47,8 @@ await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async(stage
  const images=await stageWin9x(win,addonRoot,CompatDriver,run);
  const compatSha256=hashFile(path.join(patch,'w9xcore.sys'));
  if(paths)fs.mkdirSync(path.join(drive,deep?'LONGNAME/'.repeat(8):'','\u76ee\u5f55'),{recursive:true});
- fs.copyFileSync(path.join('build/.ninja/fixtures-x86',fixture,deep?'LFNDEEP.EXE':fileStem+'.EXE'),path.join(drive,fileStem+'.EXE'));
- await run(path.resolve('assets/release/INI.EXE'),[path.join(win,'WIN.INI'),path.join(out,'win.ini'),'set','windows','run','C:\\'+fileStem+'.EXE'],'witness');
+ fs.copyFileSync(path.join('build/.ninja/fixtures-x86',fixture,deep?'LFNDEEP.EXE':fileStem+'.EXE'),path.join(drive,program));
+ await run(path.resolve('assets/release/INI.EXE'),[path.join(win,'WIN.INI'),path.join(out,'win.ini'),'set','windows','run','C:\\'+program],'witness');
  fs.copyFileSync(path.join(out,'win.ini'),path.join(win,'WIN.INI'));
  assert.notEqual(stage[0].toUpperCase(),'C');
  const runtime=path.join(stage,'driveroot'),guestRoot=path.join(runtime,stage.slice(3)),empty=path.join(stage,'empty');
@@ -67,15 +68,18 @@ await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async(stage
  fs.writeFileSync(path.join(stage,'ntvdm64.ini'),['\ufeff[Drives]',...mappings].join('\r\n')+'\r\n','utf16le');
  fs.copyFileSync(path.join(stage,'ntvdm64.ini'),path.join(out,'ntvdm64.ini'));
  const wrapper=path.join(out,'run.cmd');
- fs.writeFileSync(wrapper,'@echo off\r\nchcp 936 >nul\r\ncall "'+path.join(patch,'WIN.CMD')+'"\r\nexit /b %errorlevel%\r\n','ascii');
- writeJson(path.join(out,'inputs.json'),{source,dependencies,images,compatSha256,lfn:['w9xlfn.386','W9XLFN.DLL'].map(n=>({name:n,sha256:hashFile(path.join(patch,n))})),witness:hashFile(path.join(drive,fileStem+'.EXE')),stage,win});
+ const returned=path.join(out,'returned.txt');
+ const finish=timed?'set "result=%errorlevel%"\r\n>"%~dp0returned.txt" echo %result%\r\nexit /b %result%':'exit /b %errorlevel%';
+ fs.writeFileSync(wrapper,'@echo off\r\nchcp 936 >nul\r\ncall "'+path.join(patch,'WIN.CMD')+'"\r\n'+finish+'\r\n','ascii');
+ writeJson(path.join(out,'inputs.json'),{source,dependencies,images,compatSha256,lfn:['w9xlfn.386','W9XLFN.DLL'].map(n=>({name:n,sha256:hashFile(path.join(patch,n))})),witness:hashFile(path.join(drive,program)),stage,win});
  saveRuntimeManifest(stage,path.join(out,'runtime-manifest.json'));
  const env={SystemRoot:process.env.SystemRoot,ComSpec:process.env.ComSpec,WINDIR:process.env.SystemRoot,PATH:[binary,patch,path.join(process.env.SystemRoot,'System32')].join(';'),TEMP:out,TMP:out,MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1',MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe')};
  const args=[process.env.ComSpec,win,path.join(out,'observer.txt'),'/d','/s','/c',wrapper,'--observation-timeout-ms','180000','--observe-console-input-marker','DOSONLY [0=host commands, 1=guest DOS] (default 0):','--observe-console-input-escaped','\\r','--observe-console-input-next-marker','Registry Repair Results','--observe-console-input-next-escaped','\\r'];
  const controller=new AbortController();let finished=false,observed=false;
+ const started=Date.now();
  const running=runOwned(observer,args,{env,timeout:200000,signal:controller.signal,onSpawn:pid=>writeJson(path.join(out,'run.json'),{pid,args}),stdout:path.join(out,'observer.log'),stderr:path.join(out,'observer.err')}).then(result=>({result}),error=>({error})).finally(()=>{finished=true;});
  try{
-  while(!finished){
+  while(!timed&&!finished){
    const file=path.join(drive,fileStem+'.BIN');
    if(fs.existsSync(file)){
     const data=fs.readFileSync(file);
@@ -85,11 +89,29 @@ await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async(stage
   }
   const result=await running;
   if(result.error && !controller.signal.aborted)throw result.error;
+  if(timed){
+   const ended=Date.now(),file=path.join(drive,'LFNAPI.BIN');
+   const {birthtimeMs,mtimeMs}=fs.statSync(file);
+   const returnedMs=fs.statSync(returned).birthtimeMs;
+   assert.equal(fs.readFileSync(returned,'ascii').trim(),'0','Guest launcher status');
+   assert(started<=birthtimeMs && birthtimeMs<=mtimeMs && mtimeMs<=returnedMs && returnedMs<=ended+1);
+   writeJson(path.join(out,'timing.json'),{started,birthtimeMs,mtimeMs,returnedMs,ended});
+   const status=fs.readFileSync(path.join(out,'observer.txt'),'utf8').split(/\r?\n/);
+   assert(result.result.exit===0 && status.includes('result=exited') && status.includes('exit=0x00000000'),'Missing normal guest return');
+   assert.equal(fs.readFileSync(file).readUInt32LE(36),1,'Missing desktop witness');
+   observed=true;
+  }
   writeJson(path.join(out,'observation.json'),{observed,interruptedAfterReceipt:controller.signal.aborted,result:result.result});
  }finally{
   controller.abort();await running;
   retirePhysicalRuntimeUsers(inspectPhysicalRuntimeStage(stage),observer);
-  await run(copy,[drive,path.join(out,'retained-drivec')],'retained-copy');
+  const retained=path.join(out,'retained-drivec');
+  if(timed){
+   // Retain the receipt and the entire test directory, including any unexpected files.
+   fs.mkdirSync(retained);
+   for(const name of fs.readdirSync(drive).filter(name=>/^LFN/i.test(name)))
+    fs.cpSync(path.join(drive,name),path.join(retained,name),{recursive:true});
+  }else await run(copy,[drive,retained],'retained-copy');
  }
 },{freshPackageIdentity:true,retireOwnedUsers:true});
 writeJson(path.join(out,'cleanup.json'),{stageRemoved:!fs.existsSync(stageUsed),scopeStopped:true,completionNotInferred:true});

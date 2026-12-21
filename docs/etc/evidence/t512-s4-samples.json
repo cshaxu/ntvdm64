@@ -1,0 +1,350 @@
+{
+  "commit": "f863f5a0fec6e376022da8f5fce2551f9a5f344d",
+  "profile": "spc486",
+  "units": "ms",
+  "commands": {
+    "Console start": [
+      2609,
+      2953,
+      2891
+    ],
+    "Console route": [
+      63,
+      63,
+      62
+    ],
+    "Console exitEcho": [
+      187,
+      265,
+      203
+    ],
+    "Console exitReturn": [
+      63,
+      63,
+      79
+    ],
+    "Console launch": [
+      750,
+      828,
+      609
+    ],
+    "Console echoEdit": [
+      188,
+      188,
+      125
+    ],
+    "Console exitEdit": [
+      578,
+      657,
+      515
+    ],
+    "Console menu": [
+      141,
+      187,
+      125
+    ],
+    "Console mem": [
+      953,
+      937,
+      671
+    ],
+    "Console memEcho": [
+      125,
+      234,
+      235
+    ],
+    "Console exit": [
+      94,
+      109,
+      78
+    ],
+    "Console native": [
+      953,
+      985,
+      937
+    ],
+    "Window start": [
+      3047,
+      2750,
+      2468
+    ],
+    "Window route": [
+      407,
+      266,
+      360
+    ],
+    "Window exitEcho": [
+      78,
+      94,
+      63
+    ],
+    "Window exitReturn": [
+      187,
+      141,
+      187
+    ],
+    "Window launch": [
+      437,
+      406,
+      343
+    ],
+    "Window echoEdit": [
+      78,
+      78,
+      109
+    ],
+    "Window exitEdit": [
+      281,
+      297,
+      328
+    ],
+    "Window menu": [
+      62,
+      47,
+      62
+    ],
+    "Window mem": [
+      312,
+      313,
+      344
+    ],
+    "Window memEcho": [
+      110,
+      46,
+      110
+    ],
+    "Window exit": [
+      62,
+      63,
+      47
+    ],
+    "Window native": [
+      828,
+      781,
+      812
+    ]
+  },
+  "mouseBurstToExit": [
+    2938,
+    2890,
+    2969
+  ],
+  "wow": {
+    "sol": {
+      "visible": [
+        1577.773
+      ],
+      "responsive": [
+        1671.124
+      ],
+      "open": [
+        218.478,
+        40.884
+      ],
+      "close": [
+        32.048,
+        31.056
+      ],
+      "recovery": [
+        35.282,
+        33.932
+      ]
+    },
+    "custom": {
+      "visible": [
+        2068.258
+      ],
+      "responsive": [
+        2112.934
+      ],
+      "open": [
+        30.41,
+        40.947
+      ],
+      "close": [
+        31.393,
+        31.374
+      ],
+      "recovery": [
+        34.528,
+        34.423
+      ]
+    },
+    "scores": {
+      "visible": [
+        1998.62
+      ],
+      "responsive": [
+        2027.047
+      ],
+      "open": [
+        31.45,
+        41.144
+      ],
+      "close": [
+        30.655,
+        32.485
+      ],
+      "recovery": [
+        33.602,
+        35.435
+      ]
+    }
+  },
+  "desktop": {
+    "s4-win31-standard": {
+      "started": 1797847282412,
+      "boot": 1797847288205.566,
+      "ready": 1797847288234.454,
+      "ended": 1797847289385
+    },
+    "s4-win31-enhanced": {
+      "started": 1797847558808,
+      "boot": 1797847564748.5093,
+      "ready": 1797847564788.615,
+      "ended": 1797847565971
+    },
+    "s4b-win30-enhanced": {
+      "started": 1797847885986,
+      "boot": 1797847890414.52,
+      "ready": 1797847890541.3806,
+      "ended": 1797847890734
+    },
+    "W95C": {
+      "started": 1797847625479,
+      "birthtimeMs": 1797847644494.9482,
+      "mtimeMs": 1797847644673.806,
+      "returnedMs": 1797847653711.719,
+      "ended": 1797847653873,
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 0
+      },
+      "requests": 43,
+      "successes": 38,
+      "receiptSha256": "83EAA598042E829A93DBE1627C1663A964A54E6A10041B39A8313789348F7B67",
+      "unicodeDirectory": "LFN API 中文",
+      "unicodeMappingRoot": true,
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+    },
+    "W98C": {
+      "started": 1797847678405,
+      "birthtimeMs": 1797847721510.7356,
+      "mtimeMs": 1797847721775.3914,
+      "returnedMs": 1797847736720.667,
+      "ended": 1797847736879,
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 10
+      },
+      "requests": 56,
+      "successes": 50,
+      "receiptSha256": "9B0214BD6698B07B1A3B0C475B5E94F73A3B9F8DF22ACA751EAFF64EAB19F429",
+      "unicodeDirectory": "LFN API 中文",
+      "unicodeMappingRoot": true,
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+    },
+    "WMEC": {
+      "started": 1797847766637,
+      "birthtimeMs": 1797847795207.6228,
+      "mtimeMs": 1797847795247.7786,
+      "returnedMs": 1797847816257.0156,
+      "ended": 1797847816399,
+      "passed": true,
+      "version": {
+        "major": 4,
+        "minor": 90
+      },
+      "requests": 25,
+      "successes": 21,
+      "receiptSha256": "4B51CB35302125B0FBE971A0DD0EC7C7D0A22CF8A1932278519DBCDD2BA7CFB7",
+      "unicodeDirectory": "LFN API 中文",
+      "unicodeMappingRoot": true,
+      "exactBytes": true,
+      "deletedFileAbsent": true,
+      "scope": "Public API witness on preserved installed profile; not Setup acceptance"
+    },
+    "101": {
+      "version": "101",
+      "probe": "DA8AB961B2D8F37173E557D93BE9829DF24DDC63A7056AB96FEF4B661E9E8AB9",
+      "ready": true,
+      "exited": true,
+      "observerToInitAppMs": 3635.234619140625,
+      "initAppToObserverExitMs": 328.733154296875
+    },
+    "203": {
+      "version": "203",
+      "probe": "DA8AB961B2D8F37173E557D93BE9829DF24DDC63A7056AB96FEF4B661E9E8AB9",
+      "ready": true,
+      "exited": true,
+      "observerToInitAppMs": 3771.4697265625,
+      "initAppToObserverExitMs": 232.0791015625
+    }
+  },
+  "mine": {
+    "normal": [
+      30.539,
+      28.985,
+      31.833,
+      29.834,
+      31.754,
+      30.822,
+      29.575,
+      30.559,
+      30.813,
+      33.915,
+      28.534,
+      31.095
+    ],
+    "normal-sampled": [
+      24.944,
+      29.992,
+      30.045,
+      31.92,
+      29.432,
+      31.825,
+      30.634,
+      30.876,
+      30.895,
+      31.275,
+      31.683,
+      31.107
+    ],
+    "private": [
+      34.52,
+      28.044,
+      30.502,
+      31.342,
+      29.463,
+      31.657,
+      30.826,
+      31.553,
+      0.867,
+      29.082,
+      30.285,
+      30.643
+    ]
+  },
+  "write": {
+    "1": {
+      "dialog-ms": 125,
+      "confirm-to-content-ms": 63,
+      "open-ms": 2000,
+      "close-ms": 62,
+      "close-to-return-ms": 93
+    },
+    "2": {
+      "dialog-ms": 62,
+      "confirm-to-content-ms": 63,
+      "open-ms": 266,
+      "close-ms": 94,
+      "close-to-return-ms": 94
+    }
+  }
+}
