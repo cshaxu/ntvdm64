@@ -2,28 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T512 S1** - Mirror difference necessity and removal. Await owner direction.
+**Active: M0 T512 S1** - Inventory actual mvdm-host production use.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T512 S1, Ordinary, main. |
-| Admission And Approval | Owner admitted the first queued proposal as T512 after closing T511. Admission only. |
-| Original Owner Request | Admit queue item 1 as T512. |
+| Identifier Mode | M0 T512 S1 P1, Ordinary, main. |
+| Admission And Approval | Owner directed a read-only production-use audit after b9e00a3a9. |
+| Original Owner Request | Quantify how much of mvdm-host is actually connected to NTVDM. |
 | Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md). |
-| Objective | Record the owner's review and repair scope and acceptance criteria before technical work. |
-| Non-goals | No audit, experiments, source changes or inherited reduction targets at admission. |
+| Objective | Reconcile tracked files and lines against production compilation and final link evidence. |
+| Non-goals | No product edits, deletions or extrapolation to runtime coverage. |
 | Reference Baseline | 5c8a68e6a, release t511s6a. [T504 measurements](../etc/evidence/t504-mirror.md) provide historical context only. |
-| Files And ABI Surface | Current, Queue and proposal status only. No ABI changes. |
-| Applicable Rules | Proposal admission hold, execution and documentation rules. |
-| Verification | Documentation governance, links, remaining queue order and git diff --check. |
-| Expected Markers | One active packet, T511 closure linked and two remaining candidates in order. |
-| Asset Needs | None for admission. |
-| Reporting Requirements | Report admission and wait for direction. |
-| Stop Conditions | Pause until the owner supplies specific review and repair instructions. |
-| Exit Criteria | Record the directed scope and acceptance criteria before starting the audit. |
-| Similar-Issue Sweep | Deferred until the review scope is defined. |
+| Files And ABI Surface | Audit tooling and evidence only. No ABI changes. |
+| Applicable Rules | Source, mirror, execution and documentation rules. |
+| Verification | Check manifest, cache, production graphs and maps, reconcile totals and verify documents. |
+| Expected Markers | Separate worker, DLL, profile, headers and uncertain categories without double counts. |
+| Asset Needs | Existing production build outputs and repository sources. |
+| Reporting Requirements | Physical size, use evidence and limits. |
+| Stop Conditions | No implementation or pruning before review. |
+| Exit Criteria | Reconcile all paths and explain any gaps in evidence. |
+| Similar-Issue Sweep | Check other release consumers and generated inputs. |
+
+P1 [production inventory](../etc/evidence/t512-s1.md) reconciles 1,038 paths.
+299 objects have NTVDM map evidence and 95 more belong to five DLLs.
+Runtime line coverage remains unknown. Await review before implementation.
 
 ## T511 Closure Record
 
