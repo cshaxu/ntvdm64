@@ -9,14 +9,6 @@ __declspec(thread) BOOL fThunkDDEmsg;
 static unsigned errors;
 /* Ordering/unwind fixture only. The original hook algorithm and actual
  * scheduler are deliberately not replaced in the production DLL. */
-BOOL W32GetHookStateData(LPHOOKSTATEDATA hook)
-{
-    if (hook->iIndex == 5) return FALSE;
-    hook->InUse = hook->iIndex != 4;
-    hook->iHook = hook->iIndex == 3 ? WH_CBT : WH_KEYBOARD;
-    return TRUE;
-}
-
 #include "hook-owner.inc"
 #include "hooks.inc"
 LONG WINAPI WowOriginalStdHookProc(INT code,LONG p,LONG l,INT slot)
@@ -33,11 +25,7 @@ LONG WINAPI WowOriginalStdHookProc(INT code,LONG p,LONG l,INT slot)
 }
 int __cdecl main(void)
 {
-    INT kind=123;
     BOOL caught=FALSE;
-    CHECK(!wow_hook_query_type(0,&kind)&&kind==123&&!wow_hook_query_type(256,&kind));
-    CHECK(!wow_hook_query_type(4,&kind)&&!wow_hook_query_type(5,&kind));
-    CHECK(wow_hook_query_type(3,&kind)&&kind==WH_CBT);
     CHECK(WU32StdHookProc(1,4,5,6)==4);
     CHECK(!vHookParams.lParam&&!viCurrentHookStateDataIndex&&!fThunkDDEmsg);
     __try{WU32StdHookProc(-1,7,8,9);}

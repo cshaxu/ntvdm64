@@ -27,9 +27,12 @@ int __cdecl main(void)
  HHOOK a,b;HOOKSTATEDATA sa,sb,bad,again;unsigned before_a,before_b;
  CHECK(install!=NULL);if(!install)return 1;
  CHECK(W32InitHookState(GetModuleHandleA(NULL)));
+ again.iIndex=255;
+ CHECK(!W32GetHookStateData(&again));
  a=install(WH_CBT,on_a,NULL,GetCurrentThreadId());b=install(WH_CBT,on_b,NULL,GetCurrentThreadId());
  CHECK(a&&b);if(!a||!b)return 1;
  sa=register_slot(1001,a);sb=register_slot(1002,b);bad=register_slot(1001,NULL);
+ CHECK(W32GetHookStateData(&sa)&&sa.InUse&&sa.iHook==WH_CBT);
  create_one();CHECK(calls_a>0&&calls_b>0);before_a=calls_a;before_b=calls_b;
  CHECK(W32FreeOwnedHooks(1001));
  CHECK(W32GetHookStateData(&sa)&&!sa.InUse&&sa.TaskId==0);

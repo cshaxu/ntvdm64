@@ -45,7 +45,7 @@ function handoff() {
         /SuspendTimerThread\(\)/, /fEventThreadBlock\s*=\s*TRUE/
     ]);
     order('EXEC yields before native thread and original command wait', execute, [
-        /nt_block_event_thread\(0\)/, /fBlock\s*=\s*TRUE/, /CreateThread\s*\(/, /cmdCreateProcess/,
+        /nt_block_event_thread\(0\)/, /fBlock\s*=\s*TRUE/, /opennt_create_void_cdecl_parameter_thread\s*\(/, /cmdCreateProcess/,
         /NO_PARENT_TO_WAKE\s*\|\s*RETURN_ON_NO_COMMAND/, /GetNextVDMCommand\s*\(&VDMInfo\)/,
         /if\s*\(VDMInfo.CmdSize\s*>\s*0\)/, /IsRepeatCall\s*=\s*TRUE/,
         /setAL\(\(UCHAR\)dwExitCode32\)/, /nt_resume_event_thread\(\)/

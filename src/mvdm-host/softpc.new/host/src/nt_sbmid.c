@@ -35,7 +35,6 @@ BOOL MidiInitialized = FALSE;
 DWORD OriginalMidiVol;
 DWORD PreviousMidiVol;
 static BOOL MidiVolumeSet;
-IU16 MixerGetMidiGain(void);
 #line 37
 
 typedef struct {

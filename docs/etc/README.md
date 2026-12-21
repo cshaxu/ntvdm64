@@ -1,6 +1,6 @@
 # Supporting Material
 
-[T512 S3 residual host differences by function](evidence/t512-s3.md).
+[T512 S3 functional baseline and production cleanup](evidence/t512-s3.md).
 
 [T512 S2 host mirror cleanup](evidence/t512-s2.md) and [path and blob audit](evidence/t512-s2-paths.csv).
 

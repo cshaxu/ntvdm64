@@ -1,11 +1,13 @@
 #include "precomp.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_user_thunk_scope.h"
-#include "../../support/wow_thunk_provider.h"
 #include <stdlib.h>
 #include <string.h>
-
-
+VOID WINAPI wow_original_thunk_capture(wow_thunk_mode *);
+VOID WINAPI wow_original_thunk_restore(const wow_thunk_mode *);
+VOID WINAPI wow_original_thunk_frame(struct _VDMFRAME *,wow_thunk_frame *);
+static const wow_thunk_provider thunk_provider = {
+    wow_original_thunk_capture, wow_original_thunk_restore, wow_original_thunk_frame };
 
 static unsigned errors, calls;
 static HWND window;

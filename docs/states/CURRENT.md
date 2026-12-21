@@ -8,28 +8,32 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T512 S3 P1, Ordinary, main. |
-| Admission And Approval | Owner closed S2 including both cleanup scopes and requested the next review. |
+| Identifier Mode | M0 T512 S3 P2–P7, Ordinary, main. |
+| Admission And Approval | Owner approved protected mirror cleanup, parallel execution and one final Large delivery. |
 | Original Owner Request | Classify all 5,693 lines by function and identify removal opportunities. |
 | Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md). |
 | Objective | Reconcile every live host point and distinguish recovery candidates from required behavior. |
-| Non-goals | No source edits, release changes or new exemptions. |
+| Non-goals | No new exemptions, shifted complexity, runtime or coverage loss. |
 | Reference Baseline | 49be2caf9, release t512s2a, pinned XP a2f6d7c93aa4. |
-| Files And ABI Surface | Status and review evidence. No ABI change. |
+| Files And ABI Surface | C2, unused interface consumers, tests and audit. Preserve production ABI. |
 | Applicable Rules | S2 verified C2 accounting and the existing two registers. |
 | Verification | Match point identity, both widths, coverage and subtotals. Inspect representative edits. |
 | Expected Markers | 176 files, 1,318 points, +4,071 / -1,622. |
 | Asset Needs | Local XP source and S2 census. |
 | Reporting Requirements | Functional costs, evidence, limits and next actions. |
 | Stop Conditions | Missing or inconsistent evidence. |
-| Exit Criteria | Reconciled review and proposed priorities, governance check and delivery. |
+| Exit Criteria | Reduce both C2 metrics, no C1 or total source growth. Seven quality rules, ledger, Large, dual publish, commit and push. |
 | Similar-Issue Sweep | Check legacy scaffolding, declarations, ABI and runtime repairs across families. |
 
 ## S3 Review
 
 [Functional inventory](../etc/evidence/t512-s3.md) reconciles 16 families.
-Six functions require consumer and fixture verification before removal.
-No product changes. S2 coverage applies.
+P2 obsolete consumers, P3 coordinates/includes/ABI, P4 WOW, P5 devices,
+P6 CPU and DOS, P7 consolidated accounting and verification.
+S3 ready for review. C2 1,317 points / 5,621 lines, C1 unchanged at 0/0.
+Production -183 lines, -152 with tests and tools. From-B t512s3a
+passed 47/47 Large gates, 705 unit runs and four additional WOW
+fixtures. Both destinations verified. T512 stays open.
 
 ## S2 Closure Record
 

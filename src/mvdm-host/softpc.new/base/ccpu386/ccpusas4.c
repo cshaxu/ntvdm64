@@ -2055,16 +2055,6 @@ int ccpu_guest_memory_release(const compat_host_context *owner,
     guest_memory_lease_discard(lease);
     return result;
 }
-int ccpu_guest_memory_copy(guest_memory_lease_context *context, uint32_t epoch,
-    uint32_t address, uint8_t *bytes, uint32_t byte_count, int write)
-{
-    int result;
-    if (!guest_memory_lease_copy_enter(context, epoch)) return 0;
-    result = ccpu_guest_memory_transfer(address, bytes, byte_count, write);
-    guest_memory_lease_copy_leave(context);
-    return result;
-}
-
 #define MVDM_SOFTPC_GUEST_MEMORY_COPY_CHUNK 4096u
 
 int mvdm_softpc_guest_memory_acquire(uint32_t address, uint32_t byte_count,

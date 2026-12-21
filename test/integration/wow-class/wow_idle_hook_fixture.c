@@ -1,20 +1,29 @@
 #include "precomp.h"
 #include "wow_hook_callback.h"
 #include <stdio.h>
-PTD gptdTaskHead;
-CRITICAL_SECTION gcsWOW;
+#include "wow_user_session_binding.h"
 static BOOL separate;
 #define fSeparateWow separate
 static PTD fixture_task;
 #undef CURRENTPTD
 #define CURRENTPTD() fixture_task
-#include "task-owner.inc"
 #include "idle.inc"
 #define CHECK(x) do{if(!(x)){fprintf(stderr,"failed %d\n",__LINE__);exit(1);}}while(0)
 static unsigned async_calls;
 DWORD WWS32TlsSlot=TLS_OUT_OF_INDEXES;
 VOID WWS32CancelAsyncRequestsForTask(DWORD serial){CHECK(serial==0x447338);++async_calls;}
-#include "task-cleanup-owner.inc"
+#include "task-owner.inc"
+#include "set-idle.inc"
+static wow_user_runtime_thread binding;
+static unsigned frees;
+wow_user_runtime_thread *WINAPI wow_user_runtime_current(void){return &binding;}
+VOID WINAPI WowOriginalFreeTask(PVOID task)
+{
+    CHECK(task==fixture_task&&binding.resource_cleanup_live);
+    CHECK(async_calls==1);
+    ++frees;
+}
+#include "free-task.inc"
 LRESULT CALLBACK WK32ForegroundIdleHook(int code,WPARAM p,LPARAM l)
 {
     return CallNextHookEx(NULL,code,p,l);
@@ -28,28 +37,23 @@ int __cdecl main(int argc,char **argv)
     WWS32TlsSlot=TlsAlloc();CHECK(WWS32TlsSlot!=TLS_OUT_OF_INDEXES);
     data.ThreadSerialNumber=0x447338;
     CHECK(TlsSetValue(WWS32TlsSlot,&data));
-    wow_original_task_retire_async();CHECK(async_calls==1);
-    CHECK(TlsSetValue(WWS32TlsSlot,NULL));wow_original_task_retire_async();CHECK(async_calls==1);
+    CHECK(!wow_original_separate_launch());
+    fixture_task=&td;
+    W32FreeTask(&td);
+    CHECK(frees==1&&async_calls==1&&!binding.resource_cleanup_live);
+    CHECK(TlsSetValue(WWS32TlsSlot,NULL));
+    binding.resource_cleanup_live=TRUE;
+    W32FreeTask(&td);
+    CHECK(frees==2&&async_calls==1&&binding.resource_cleanup_live);
     CHECK(TlsFree(WWS32TlsSlot));WWS32TlsSlot=TLS_OUT_OF_INDEXES;
-    InitializeCriticalSection(&gcsWOW);
-    CHECK(!wow_original_idle_registered());
-    gptdTaskHead=fixture_task=&td;
-    td.htask16=0x1234;td.dwThreadID=GetCurrentThreadId();
-    SetLastError(0x447337);
-    CHECK(wow_original_task_cleanup_uninitialized(0x1234)&&GetLastError()==0x447337);
-    CHECK(!wow_original_task_cleanup_uninitialized(0x1235)&&!wow_original_task_cleanup_uninitialized(0x11234));
-    fixture_task=NULL;CHECK(!wow_original_task_cleanup_uninitialized(0x1234));fixture_task=&td;
-    td.dwThreadID++;CHECK(!wow_original_task_cleanup_uninitialized(0x1234));td.dwThreadID--;
-    td.hThread=GetCurrentThread();CHECK(!wow_original_task_cleanup_uninitialized(0x1234));
-    CHECK(!wow_original_idle_registered());
-    td.hIdleHook=logic_only?(HHOOK)1:wow_user_idle_hook_for_current();
-    CHECK(td.hIdleHook&&wow_original_idle_registered());
-    if(!logic_only)CHECK(UnhookWindowsHookEx(td.hIdleHook));
-    td.hIdleHook=NULL;CHECK(!wow_original_idle_registered());
+    CHECK(!wow_original_separate_launch());
     fSeparateWow=TRUE;td.VDMInfoiTaskID=-1;
     CHECK(!wow_original_separate_launch());td.VDMInfoiTaskID=123;CHECK(wow_original_separate_launch());
-    gptdTaskHead=NULL;td.hThread=NULL;CHECK(!wow_original_task_cleanup_uninitialized(0x1234));
-    DeleteCriticalSection(&gcsWOW);
+    if(logic_only)td.hIdleHook=(HHOOK)1;
+    CHECK(!WK32WowSetIdleHook(NULL)&&td.hIdleHook);
+    HHOOK installed=td.hIdleHook;
+    CHECK(!WK32WowSetIdleHook(NULL)&&td.hIdleHook==installed);
+    if(!logic_only)CHECK(UnhookWindowsHookEx(installed));
     printf("WOW_IDLE_REGISTRATION errors=0 task_cleanup=1 async_retire=1 native=%u\n",!logic_only);
     return 0;
 }

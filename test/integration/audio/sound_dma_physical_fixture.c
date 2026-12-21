@@ -25,7 +25,6 @@ extern USHORT SbDmaChannel, SbInterrupt;
 extern CRITICAL_SECTION DspLock;
 extern BOOL SbAnswerDMAPosition, bWriteBurstStarted;
 extern void StopDspTransfer(IBOOL);
-extern IU16 MixerGetVoiceGain(void);
 extern IU16 DspVoiceGain(void);
 static unsigned volume_writes;
 static MMRESULT WINAPI observe_wave_volume(HWAVEOUT device, DWORD volume)

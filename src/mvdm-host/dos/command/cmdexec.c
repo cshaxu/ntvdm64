@@ -17,11 +17,6 @@
 #include <wowcmpat.h>
 #include "compat/include/command_native_child.h"
 #include "compat/include/thread_start_compat.h"
-#undef CreateThread
-#define CreateThread(attributes, stack_bytes, start_routine, parameter, flags, thread_id) \
-    opennt_create_void_cdecl_parameter_thread_named((attributes), (stack_bytes), \
-        (OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE)(start_routine), (parameter), \
-        (flags), (thread_id), #start_routine)
 #include "compat/include/command_process_binding.h"
 #include "compat/include/guest_fs.h" /* DIVERGENCE(T486): classify the guest-visible image. */
 #define GetBinaryTypeA compat_fs_GetBinaryTypeA
@@ -455,9 +450,9 @@ VOID cmdExec32 (PCHAR pCmd32, PCHAR pEnv)
 
 
     pStdHandles = (PSTD_HANDLES)mvdm_command_native_child_prepare_launch();
-    if(!pStdHandles || (hThread = CreateThread (NULL,
+    if(!pStdHandles || (hThread = opennt_create_void_cdecl_parameter_thread(NULL,
                      0,
-                     (LPTHREAD_START_ROUTINE)cmdCreateProcess,
+                     (OPENNT_VOID_CDECL_PARAMETER_THREAD_START_ROUTINE)cmdCreateProcess,
                      pStdHandles,
                      0,
                      &dwThreadId)) == FALSE) {

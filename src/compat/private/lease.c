@@ -1,4 +1,4 @@
-#include <windows.h>
+#include <string.h>
 #include <stdlib.h>
 #include "compat/include/guest_location.h"
 
@@ -13,47 +13,24 @@ int mvdm_guest_location_set_real_mode(mvdm_guest_location *p, uint16_t seg, uint
 
 int guest_memory_lease_begin(guest_memory_lease_context *c)
 {
-    if (!c) return 0;
-    AcquireSRWLockExclusive((PSRWLOCK)&c->copy_lock);
-    int ready = !c->active;
-    if (ready) {
-        c->epoch = c->epoch == UINT32_MAX ? 1 : c->epoch + 1;
-        c->active = 1;
-    }
-    ReleaseSRWLockExclusive((PSRWLOCK)&c->copy_lock);
-    return ready;
+    if (!c || c->active) return 0;
+    c->epoch = c->epoch == UINT32_MAX ? 1 : c->epoch + 1;
+    c->active = 1;
+    return 1;
 }
 
 void guest_memory_lease_discard(guest_memory_lease *p)
 {
     free(p->bounce);
-    ZeroMemory(p, sizeof(*p));
+    memset(p, 0, sizeof(*p));
 }
 
 void guest_memory_lease_end(guest_memory_lease_context *c)
 {
-    if (!c) return;
-    AcquireSRWLockExclusive((PSRWLOCK)&c->copy_lock);
-    if (c->active == 1) {
-        c->active = 0;
-        for (unsigned i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
-            guest_memory_lease_discard(&c->leases[i]);
-    }
-    ReleaseSRWLockExclusive((PSRWLOCK)&c->copy_lock);
-}
-
-int guest_memory_lease_copy_enter(guest_memory_lease_context *c, uint32_t epoch)
-{
-    if (!c) return 0;
-    AcquireSRWLockShared((PSRWLOCK)&c->copy_lock);
-    if (c->active == 1 && epoch == c->epoch) return 1;
-    ReleaseSRWLockShared((PSRWLOCK)&c->copy_lock);
-    return 0;
-}
-
-void guest_memory_lease_copy_leave(guest_memory_lease_context *c)
-{
-    ReleaseSRWLockShared((PSRWLOCK)&c->copy_lock);
+    if (!c || c->active != 1) return;
+    c->active = 0;
+    for (unsigned i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
+        guest_memory_lease_discard(&c->leases[i]);
 }
 
 guest_memory_lease *guest_memory_lease_prepare(guest_memory_lease_context *c,

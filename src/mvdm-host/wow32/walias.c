@@ -604,14 +604,3 @@ INT GetIClass(PWW pww, HWND hwnd)
     return(iClass);
 }
 
-/* DIVERGENCE(MVDM-HOST-DIV-908): scalar projections of the original class table. */
-LPCSTR WINAPI wow_original_class_name(UINT index)
-{
-    return stdClasses[index].lpszClassName;
-}
-ATOM WINAPI wow_original_class_atom(UINT index)
-{
-    if (!stdClasses[index].aClassAtom)
-        stdClasses[index].aClassAtom = (ATOM)RegisterWindowMessageA(stdClasses[index].lpszClassName);
-    return stdClasses[index].aClassAtom;
-}

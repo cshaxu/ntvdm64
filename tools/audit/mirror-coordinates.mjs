@@ -4,14 +4,27 @@ import { editBlocks } from './mirror-edit-blocks.mjs';
 
 const numeric = line => /^[ \t]*#[ \t]*line[ \t]+[1-9]\d*[ \t]*(?:\r?\n)?$/.test(line);
 
-// Only replay a reviewed transition on the exact file identities. The old
+// Only replay a reviewed transition on the exact reviewed region. The old
 // side must undergo the same arm removal, including newly excluded bodies.
 // Keep physical coordinates even for a removed gap (next retained boundary).
-export function coordinates(original, current, right, masked, proof, prior, historical) {
+export function coordinates(original, current, right, masked, proof, prior, historical, reviewed) {
     const source = right.map(i => current[i]);
     const unchanged = { source, positions: right, changes: [] };
     if (original.some(isLine)) return unchanged;
-    const replay = proof && sha(Buffer.from(current.join(''), 'latin1')) === proof.final_sha256;
+    let replay = proof && sha(Buffer.from(current.join(''), 'latin1')) === proof.final_sha256;
+    if (!replay && proof && reviewed && sha(reviewed) === proof.final_sha256) {
+        // The original and compressed snapshots share a byte-identical tail.
+        // Carry later edits beyond the last proved gap and its two context
+        // lines into BOTH images, so no new edit can become compensation.
+        const old = lines(prior), fixed = lines(reviewed);
+        let n = 0;
+        while (n < Math.min(old.length, fixed.length) && old.at(-1-n) === fixed.at(-1-n)) ++n;
+        const end = fixed.length - n + 2;
+        if (n >= 2 && fixed.slice(0, end).every((line, i) => line === current[i])) {
+            prior = Buffer.from(old.slice(0, old.length - n + 2).concat(current.slice(end)).join(''), 'latin1');
+            replay = true;
+        }
+    }
     let retained = right, input = current;
     if (replay) {
         const [old, branches] = arms(prior);

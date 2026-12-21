@@ -113,7 +113,8 @@ if (Revision) {
 const content = readBlobs(repo, [...new Set(revision.values())]);
 const local = file => Revision ? content.get(revision.get(file)) : fs.readFileSync(path.join(repo, file));
 const evidence = (commit, file) => git(repo, ['show', commit + ':docs/etc/evidence/' + file]);
-const reviewed = ledgerRows(evidence('f150e5383f73861bf4c50260d3aac0bd68ae4403', 't512-s2-paths.csv'))
+const reviewedRevision = 'f150e5383f73861bf4c50260d3aac0bd68ae4403';
+const reviewed = ledgerRows(evidence(reviewedRevision, 't512-s2-paths.csv'))
     .filter(row => row.operation === 'compress');
 const transitions = new Map(reviewed.map(row => [row.path, row]));
 const originals = readBlobs(repo, [...new Set(reviewed.map(row => row.previous_blob))]);
@@ -262,9 +263,12 @@ function measure({ file, index, mapping, prior }, original) {
     const xp = left.map(i => before[i]);
     const unadjusted = editBlocks(xp, right.map(i => after[i]), file);
     const transition = transitions.get(file);
+    const reviewedFile = transition && currentHash !== transition.final_sha256 &&
+        !current.equals(originals.get(transition.previous_blob)) &&
+        git(repo, ['show', reviewedRevision + ':' + file]);
     const layout = component(file) === roots[0]
         ? coordinates(before, after, right, masked, transition?.xp_blob === mapping[1] ? transition : undefined,
-            originals.get(transition?.previous_blob), legacy.get(file))
+            originals.get(transition?.previous_blob), legacy.get(file), reviewedFile)
         : { positions: right, changes: [] };
     const measured = layout.changes.length ? editBlocks(xp, layout.source, file) : unadjusted;
     for (const change of layout.changes) scaffolding.push({ path: file, ...change });

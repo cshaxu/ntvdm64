@@ -10,10 +10,11 @@ ntvdm_source_projection("creation/idle.inc"
 ntvdm_source_projection("creation/hook-owner.inc"
   "${NTVDM_REPO}/src/mvdm-host/wow32/wowhooks.c" "void WINAPI wow_hook_capture_context(" "" "" FALSE)
 ntvdm_source_projection("creation/task-owner.inc"
-  "${NTVDM_REPO}/src/mvdm-host/wow32/wkman.c" "BOOL WINAPI wow_original_idle_registered("
-  "/* DIVERGENCE(MVDM-HOST-DIV-909)" "" FALSE)
-ntvdm_source_projection("creation/task-cleanup-owner.inc"
-  "${NTVDM_REPO}/src/mvdm-host/wow32/wkman.c" "BOOL WINAPI wow_original_task_cleanup_uninitialized(" "" "" FALSE)
+  "${NTVDM_REPO}/src/mvdm-host/wow32/wkman.c" "BOOL WINAPI wow_original_separate_launch(" "" "" FALSE)
+ntvdm_source_projection("creation/set-idle.inc"
+  "${NTVDM_REPO}/src/mvdm-host/wow32/wkman.c" "ULONG FASTCALL WK32WowSetIdleHook(" "/*++\n\n W32Thread - New Thread Starts Here" "" FALSE)
+ntvdm_source_projection("creation/free-task.inc"
+  "${wow_bindings}/bridge.c" "VOID WINAPI wow_original_task_retire_async(" "/* ConvertMenuItems16" "" TRUE)
 set(creation_outputs)
 foreach(kind IN ITEMS hook menu idle common-dialog)
   if(kind STREQUAL "hook")

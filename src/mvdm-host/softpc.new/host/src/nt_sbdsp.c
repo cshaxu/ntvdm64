@@ -543,7 +543,6 @@ static IU16 DmaDelta(IU8 mode, IU32 count)
 VOID AutoInitEoiHook(int IrqLine, int CallCount);
 static void DspSetVirtualIncrement(LONG leftToPlay);
 static void DspQueueWaveBlock(LONG leftToPlay);
-IU16 MixerGetVoiceGain(void);
 static void CALLBACK WaveDone(HWAVEOUT device, UINT message, DWORD_PTR context,
                               DWORD_PTR header, DWORD_PTR reserved)
 {

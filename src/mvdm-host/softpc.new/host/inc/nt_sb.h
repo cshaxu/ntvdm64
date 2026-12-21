@@ -270,6 +270,8 @@ DetachMidi(
     );
 
 void ResetMidiParser(void);
+USHORT MixerGetVoiceGain(void);
+USHORT MixerGetMidiGain(void);
 #line 272
 VOID
 ResetMidiDevice(

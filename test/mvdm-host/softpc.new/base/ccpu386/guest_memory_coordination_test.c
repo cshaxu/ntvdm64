@@ -91,26 +91,32 @@ int main(void)
     for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
         CHECK(a.leases[i].epoch == 0u && a.leases[i].bounce == NULL && ma.bytes[i] == 0u);
     CHECK(ma.writes == 1u && !ccpu_guest_memory_release(&ca, lease, 1));
-    CHECK(fixture_lease_memory_begin(&a, &ma, read_bytes, write_bytes));
+    CHECK(compat_host_context_bind(&ca));
     copied[0] = 0x51;
     {
         unsigned reads = ma.reads;
-        CHECK(!ccpu_guest_memory_copy(&a, a.epoch - 1u, 8, copied, 1, 0));
-        CHECK(ma.reads == reads && copied[0] == 0x51);
+        CHECK(!mvdm_softpc_guest_memory_copy_from(8, copied, 1));
+        CHECK(!mvdm_softpc_guest_memory_copy_to(8, copied, 1));
+        CHECK(ma.reads == reads && copied[0] == 0x51 && ma.bytes[8] == 0);
     }
-    CHECK(!ccpu_guest_memory_copy(&a, a.epoch - 1u, 8, copied, 1, 1));
-    CHECK(ma.bytes[8] == 0);
-    CHECK(ccpu_guest_memory_copy(&a, a.epoch, 8, copied, 1, 1));
+    CHECK(fixture_lease_memory_begin(&a, &ma, read_bytes, write_bytes));
+    CHECK(mvdm_softpc_guest_memory_acquire(8, 1, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
+    bytes[0] = 0x51;
+    --lease->epoch;
+    CHECK(!mvdm_softpc_guest_memory_release(lease, 1));
+    CHECK(ma.bytes[8] == 0 && ma.writes == 1);
+    ++lease->epoch;
+    CHECK(mvdm_softpc_guest_memory_release(lease, 0));
+    CHECK(mvdm_softpc_guest_memory_copy_to(8, copied, 1));
     CHECK(ma.bytes[8] == 0x51 && mb.bytes[8] == 0x42);
-    copied[0] = 0;
+    CHECK(compat_host_context_unbind(&ca));
+    CHECK(compat_host_context_bind(&cb));
     fixture_memory_bind(&mb, read_bytes, write_bytes);
-    CHECK(ccpu_guest_memory_copy(&b, b.epoch, 8, copied, 1, 0));
+    CHECK(mvdm_softpc_guest_memory_copy_from(8, copied, 1));
     CHECK(copied[0] == 0x42 && ma.bytes[8] == 0x51);
-    fixture_memory_bind(&ma, read_bytes, write_bytes);
-    ma.fail_read = 1;
-    CHECK(!ccpu_guest_memory_copy(&a, a.epoch, 8, copied, 1, 0));
-    ma.fail_read = 0;
+    CHECK(compat_host_context_unbind(&cb));
     CHECK(compat_host_context_bind(&ca));
+    fixture_memory_bind(&ma, read_bytes, write_bytes);
     for (i = 0; i < sizeof(ma.bytes); ++i) ma.bytes[i] = (uint8_t)(i * 13u);
     memcpy(reference, ma.bytes, sizeof(reference));
     memmove(reference + 123, reference, 8192);

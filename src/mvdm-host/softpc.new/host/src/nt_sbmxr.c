@@ -17,8 +17,6 @@
 #include "sndblst.h"
 #include "nt_sb.h"
 
-IU16 MixerGetMidiGain(void);
-#line 20
 void MixerSetMasterVolume(BYTE level);
 void MixerSetVoiceVolume(BYTE level);
 void MixerSetMidiVolume(BYTE level);

@@ -2104,12 +2104,3 @@ void WINAPI wow_hook_restore_context(const wow_hook_context *value)
     viCurrentHookStateDataIndex = value->index;
     fThunkDDEmsg = value->dde;
 }
-BOOL WINAPI wow_hook_query_type(INT index, INT *type)
-{
-    HOOKSTATEDATA hook;
-    if (index <= 0 || index > 255) return FALSE;
-    hook.iIndex = (BYTE)index;
-    if (!W32GetHookStateData(&hook) || !hook.InUse) return FALSE;
-    *type = hook.iHook;
-    return TRUE;
-}

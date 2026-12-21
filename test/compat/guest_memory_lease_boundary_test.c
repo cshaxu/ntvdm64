@@ -63,12 +63,13 @@ int main(void)
     CHECK(lease);
     CHECK(lease == slots[3] && lease->bounce);
     guest_memory_lease_publish(&a, lease, UINT32_MAX, 0, GUEST_MEMORY_ACCESS_READ);
-    CHECK(!guest_memory_lease_copy_enter(&a, a.epoch + 1));
-    CHECK(guest_memory_lease_copy_enter(&a, a.epoch));
-    guest_memory_lease_copy_leave(&a);
+    lease->epoch = a.epoch + 1;
+    CHECK(!guest_memory_lease_validate(&a, lease));
+    lease->epoch = a.epoch;
+    CHECK(guest_memory_lease_validate(&a, lease));
     guest_memory_lease_end(&a);
     CHECK(!guest_memory_lease_validate(&a, lease));
-    CHECK(!guest_memory_lease_copy_enter(&a, a.epoch));
+    CHECK(!guest_memory_lease_prepare(&a, 0, 1, GUEST_MEMORY_ACCESS_READ));
     for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
         CHECK(!a.leases[i].epoch && !a.leases[i].bounce);
     guest_memory_lease_end(&a);

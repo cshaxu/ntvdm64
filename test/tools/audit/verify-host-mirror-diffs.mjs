@@ -26,6 +26,21 @@ test('C2 compensation binds exact input and preserves nearby real adaptations', 
     assert.equal(check(next, 'xp();\n', bytes('other();\nend();\n')).changes.length, 0);
 });
 
+test('C2 retains verified prefix compensation while charging all later edits', () => {
+    const prior = bytes('a\n\n\n\nb\nc\nd\n');
+    const fixed = bytes('a\n#line 5\nb\nc\nd\n');
+    const proof = { final_sha256: sha(fixed) };
+    const check = text => {
+        const source = lines(bytes(text));
+        return coordinates(lines(prior), source, [...source.keys()], [], proof, prior, undefined, fixed);
+    };
+    const result = check('a\n#line 5\nb\nc\nnew\n#line 8\n');
+    assert.deepEqual(result.source, lines(bytes('a\n\n\n\nb\nc\nnew\n#line 8\n')));
+    assert.equal(result.changes.length, 1);
+    assert.equal(check('a\n#line 6\nb\nc\nd\n').changes.length, 0);
+    assert.equal(check('a\n#line 5\nb\nchanged\nd\n').changes.length, 0);
+});
+
 test('C2 historical resets require an unchanged unique conditional context', () => {
     const old = '#if A\na\nb\n#line 42\nc\nd\n#endif\n';
     const check = text => {
