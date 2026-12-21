@@ -98,10 +98,10 @@ int fixture_parent_resume_origin(void)
     root->process.fVDM=TRUE;
     ORIGIN_CHECK(!service_prepare_parent_resume(caller,root->frontend.key.instance,&required) && !required);
     ORIGIN_CHECK(!OpenNtBaseServiceSubmitNativeRequest(caller,children[1].dwProcessId,cg,
-        OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,root->frontend.capability,0,NULL,&target,&receipt,&request));
+        OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,root->frontend.capability,NULL,&target,&receipt,&request));
     ORIGIN_CHECK(!target && !receipt && !request && !caller->dos_completion_read);
     ORIGIN_CHECK(OpenNtBaseServiceSubmitNativeRequest(caller,children[1].dwProcessId,cg,
-        OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,root->frontend.capability,0,NULL,&target,&receipt,&request)==ERROR_INVALID_STATE);
+        OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,root->frontend.capability,NULL,&target,&receipt,&request)==ERROR_INVALID_STATE);
     caller->dos_completion_read=TRUE;
     root->process.fVDM=FALSE;
     caller->execution_worker_generation=MAXDWORD;
@@ -673,22 +673,6 @@ cleanup:
 #undef IO_CHECK
 }
 
-DWORD fixture_queue_native_command(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,HANDLE capability,DWORD bytes,const BYTE *payload)
-{
-    return service_queue_native_command(connection,pid,generation,
-        OPENNT_BASE_NATIVE_REQUEST_LAUNCH,capability,L"fixture.exe",bytes,payload);
-}
-
-DWORD fixture_take_native_command(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,DWORD capacity,BYTE *payload,DWORD *bytes,HANDLE *sender,
-    HANDLE *execution,HANDLE *frontend,DWORD *request)
-{
-    DWORD caller_generation=0;
-    return service_take_native_command(connection,pid,generation,capacity,payload,bytes,
-        sender,execution,frontend,request,&caller_generation);
-}
-
 /* Exercise the exact delivery boundary used by a direct DOS CheckVDM launch:
  * the visible root and the nested native launcher have different Console
  * locators, but the service issued the latter capability for that root.
@@ -703,8 +687,9 @@ int fixture_native_command_distinct_context(void)
     OPENNT_FRONTEND_ROUTE route={0};
     HANDLE self=NULL,execution=NULL,sender=NULL,delivered_execution=NULL,frontend=NULL;
     WCHAR image[MAX_PATH],command[MAX_PATH+32];
-    BYTE payload[2]={'O','K'},actual[2]={0};
-    DWORD root_generation=0,launcher_generation=0,worker_generation=0,bytes=0,request=0,index;
+    run16_native_start payload={L"fixture.exe",L"OK",L".",L""};
+    VDM_NATIVE view={0},actual={0};
+    DWORD root_generation=0,launcher_generation=0,worker_generation=0,request=0,index;
     BOOL route_linked=FALSE,result=FALSE,locked=FALSE;
     BOOL (WINAPI *compare)(HANDLE,HANDLE)=(BOOL (WINAPI *)(HANDLE,HANDLE))
         GetProcAddress(GetModuleHandleW(L"kernelbase.dll"),"CompareObjectHandles");
@@ -748,35 +733,34 @@ int fixture_native_command_distinct_context(void)
         &launcher->channel_frontend,SYNCHRONIZE,FALSE,0));
     CONTEXT_CHECK(DuplicateHandle(GetCurrentProcess(),execution,GetCurrentProcess(),
         &launcher->frontend_execution,SYNCHRONIZE,FALSE,0));
-    launcher->native_command_payload=HeapAlloc(GetProcessHeap(),0,sizeof(payload));
-    CONTEXT_CHECK(launcher->native_command_payload);
-    CopyMemory(launcher->native_command_payload,payload,sizeof(payload));
-    launcher->native_command_bytes=sizeof(payload);launcher->native_command_pending=TRUE;
+    CONTEXT_CHECK(!native_launch_view(&view,&payload));
+    CONTEXT_CHECK(!native_launch_copy(&launcher->native_command,&view));
+    launcher->native_command_pending=TRUE;
     launcher->channel_worker_generation=worker_generation;
     launcher->frontend_channel_root=root->frontend.key.instance;
     LeaveCriticalSection(&service->lock);locked=FALSE;
     CONTEXT_CHECK(!service_take_native_command(worker,children[1].dwProcessId,worker_generation,
-        sizeof(actual),actual,&bytes,&sender,&delivered_execution,&frontend,&request,&index));
-    CONTEXT_CHECK(bytes==sizeof(payload) && !memcmp(actual,payload,sizeof(payload)) &&
+        &actual,&sender,&delivered_execution,&frontend,&request,&index));
+    CONTEXT_CHECK(!native_launch_validate(&actual) && !wcscmp(actual.fields[1].data,payload.command) &&
         compare(delivered_execution,execution) && compare(frontend,root->frontend.capability));
     CloseHandle(sender);sender=NULL;CloseHandle(delivered_execution);delivered_execution=NULL;
     CloseHandle(frontend);frontend=NULL;
+    native_launch_free(&actual);
     /* An unissued locator cannot masquerade as the root's distinct context. */
     EnterCriticalSection(&service->lock);locked=TRUE;
     launcher->console=(HANDLE)(ULONG_PTR)0x4516;
-    launcher->native_command_payload=HeapAlloc(GetProcessHeap(),0,1);
-    CONTEXT_CHECK(launcher->native_command_payload);
-    launcher->native_command_payload[0]='X';launcher->native_command_bytes=1;
+    CONTEXT_CHECK(!native_launch_copy(&launcher->native_command,&view));
     launcher->native_command_pending=TRUE;launcher->channel_worker_generation=worker_generation;
     launcher->frontend_channel_root=root->frontend.key.instance;
     CONTEXT_CHECK(DuplicateHandle(GetCurrentProcess(),root->frontend.capability,GetCurrentProcess(),
         &launcher->channel_frontend,SYNCHRONIZE,FALSE,0));
     LeaveCriticalSection(&service->lock);locked=FALSE;
     CONTEXT_CHECK(service_take_native_command(worker,children[1].dwProcessId,worker_generation,
-        sizeof(actual),actual,&bytes,&sender,&delivered_execution,&frontend,&request,&index)==ERROR_PIPE_NOT_CONNECTED);
-    CONTEXT_CHECK(!sender && !delivered_execution && !frontend && !bytes);
+        &actual,&sender,&delivered_execution,&frontend,&request,&index)==ERROR_PIPE_NOT_CONNECTED);
+    CONTEXT_CHECK(!sender && !delivered_execution && !frontend && !actual.fields[1].data);
     result=TRUE;
 done:
+    native_launch_free(&actual);
     if(locked)LeaveCriticalSection(&service->lock);
     if(sender)CloseHandle(sender);if(delivered_execution)CloseHandle(delivered_execution);if(frontend)CloseHandle(frontend);
     if(route_linked) {EnterCriticalSection(&service->lock);RemoveEntryList(&route.link);LeaveCriticalSection(&service->lock);}

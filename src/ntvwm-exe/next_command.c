@@ -1,21 +1,14 @@
 #include "next_command.h"
 #include "common/base_srv/base_rpc_client.h"
-#include "common/codec/native_launch.h"
 
 DWORD ntvwm_get_next_command(ntvwm_next_command *command)
 {
     DWORD error;
     if(!command)return ERROR_INVALID_PARAMETER;
     ZeroMemory(command,sizeof(*command));
-    command->payload=HeapAlloc(GetProcessHeap(),0,NATIVE_LAUNCH_MAX_BYTES);
-    if(!command->payload)return ERROR_NOT_ENOUGH_MEMORY;
-    error=OpenNtBaseClientGetNextNativeCommand(NATIVE_LAUNCH_MAX_BYTES,command->payload,
-        &command->bytes,&command->sender,
+    error=OpenNtBaseClientGetNextNativeCommand(&command->start,&command->sender,
         &command->execution,&command->frontend,&command->request,&command->caller_generation);
     if(error)ntvwm_dispose_next_command(command);
-    else if(!command->bytes) {
-        HeapFree(GetProcessHeap(),0,command->payload);command->payload=NULL;
-    }
     return error;
 }
 
@@ -35,7 +28,7 @@ DWORD ntvwm_complete_native_request(DWORD request,DWORD exit_code,DWORD io_error
 void ntvwm_dispose_next_command(ntvwm_next_command *command)
 {
     if(!command)return;
-    if(command->payload)HeapFree(GetProcessHeap(),0,command->payload);
+    native_launch_free(&command->start);
     if(command->sender)CloseHandle(command->sender);
     if(command->execution)CloseHandle(command->execution);
     if(command->frontend)CloseHandle(command->frontend);

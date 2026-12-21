@@ -1,4 +1,4 @@
-/* Shared Check/Get wire declarations. C-only clients do not need service.h. */
+/* Shared Check/Get and native launch wire declarations. C-only clients do not need service.h. */
 #ifdef __midl
 cpp_quote("#ifndef COMMON_VDM_TYPES_H")
 cpp_quote("#define COMMON_VDM_TYPES_H")
@@ -6,6 +6,7 @@ cpp_quote("#define COMMON_VDM_TYPES_H")
 #define VDM_ID hyper
 #else
 #include <stdint.h>
+#include <stddef.h>
 #define VDM_BYTES unsigned char
 #define VDM_ID int64_t
 #endif
@@ -18,6 +19,21 @@ typedef struct VDM_BUFFER {
     unsigned long size;
     VDM_BYTES *data;
 } VDM_BUFFER;
+/* Application, command, directory and environment, counted in UTF-16 units. */
+typedef struct VDM_TEXT {
+#ifdef __midl
+    [range(0,524288)] unsigned long size;
+    [unique, size_is(size)] wchar_t *data;
+#else
+    unsigned long size;
+    wchar_t *data;
+#endif
+} VDM_TEXT;
+typedef struct VDM_NATIVE {
+    unsigned long console_mask;
+    VDM_ID standard[3];
+    VDM_TEXT fields[4];
+} VDM_NATIVE;
 typedef struct VDM_CHECK {
     unsigned long binary_type,code_page,creation_flags,console_mode,streams[3];
     unsigned short drive;

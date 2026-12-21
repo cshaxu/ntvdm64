@@ -149,8 +149,7 @@ static void service_query_native_image(DWORD process_id,WCHAR image[OPENNT_BASE_
 
 void service_clear_frontend_channel(OPENNT_BASE_CONNECTION *connection)
 {
-    if(connection->native_command_payload)HeapFree(GetProcessHeap(),0,connection->native_command_payload);
-    connection->native_command_payload=NULL;connection->native_command_bytes=0;
+    native_launch_free(&connection->native_command);
     connection->native_command_pending=FALSE;
     if (connection->frontend_execution) CloseHandle(connection->frontend_execution);
     if (connection->channel_frontend) CloseHandle(connection->channel_frontend);
@@ -292,18 +291,17 @@ done:
 
 
 DWORD service_queue_native_command(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,DWORD operation,HANDLE capability,const WCHAR image[OPENNT_BASE_WORKER_IMAGE_CHARS],
-    DWORD bytes,const BYTE *payload)
+    DWORD generation,DWORD operation,HANDLE capability,const VDM_NATIVE *start)
 {
     HANDLE root_process=NULL,execution=NULL,worker=NULL,frontend=NULL;
     DWORD peer_generation=0,worker_generation=0,error;
     uint64_t root_generation=0;
     OPENNT_FRONTEND_INSTANCE *selected_root=NULL;
     OPENNT_BASE_WIN32RECORD *record=NULL;
-    BYTE *owned_payload=NULL;
+    VDM_NATIVE owned={0};
     LIST_ENTRY *link;
     BOOL gui=FALSE;
-    if (!connection || !image) return ERROR_ACCESS_DENIED;
+    if (!connection) return ERROR_ACCESS_DENIED;
     EnterCriticalSection(&connection->service->lock);
     error=ERROR_ACCESS_DENIED;
     if (!OpenNtBaseServicePeer(connection,pid,generation) || connection->process.fVDM || connection->native_worker) goto done;
@@ -313,24 +311,17 @@ DWORD service_queue_native_command(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     if(operation==OPENNT_BASE_NATIVE_REQUEST_LAUNCH &&
         !OpenNtBaseNativeLaunchTypeIsValid(connection->native_request_type))
         {error=ERROR_INVALID_STATE;goto done;}
-    if(bytes>NATIVE_LAUNCH_MAX_BYTES ||
-        (operation==OPENNT_BASE_NATIVE_REQUEST_LAUNCH && (!bytes || !payload)) ||
-        (operation==OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME && (bytes || payload)))
+    if ((operation==OPENNT_BASE_NATIVE_REQUEST_LAUNCH)!=!!start)
         {error=ERROR_INVALID_PARAMETER;goto done;}
-    if(bytes) {
-        owned_payload=HeapAlloc(GetProcessHeap(),0,bytes);
-        if(!owned_payload){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
-        CopyMemory(owned_payload,payload,bytes);
-    }
-    if(image[0]) {
-        SIZE_T characters=0;
-        while(characters<OPENNT_BASE_WORKER_IMAGE_CHARS && image[characters])++characters;
-        if(characters==OPENNT_BASE_WORKER_IMAGE_CHARS) { error=ERROR_INVALID_DATA;goto done; }
+    if(start) {
+        PCWSTR image=start->fields[0].size>1 ? start->fields[0].data : start->fields[1].data;
         record=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*record));
         if(!record) { error=ERROR_NOT_ENOUGH_MEMORY;goto done; }
         record->launcher_generation=generation;
         record->native_type=connection->native_request_type;
         lstrcpynW(record->image,image,OPENNT_BASE_WORKER_IMAGE_CHARS);
+        error=native_launch_copy(&owned,start);
+        if(error)goto done;
     }
     if(capability) {
         error=OpenNtBaseServiceRetainFrontendRoot(connection,pid,generation,capability,
@@ -372,8 +363,8 @@ DWORD service_queue_native_command(OPENNT_BASE_CONNECTION *connection,DWORD pid,
         if(error)goto done;
         CloseHandle(execution);execution=origin;
     }
-    connection->native_command_payload=owned_payload;owned_payload=NULL;
-    connection->native_command_bytes=bytes;connection->native_command_pending=TRUE;
+    connection->native_command=owned;
+    connection->native_command_pending=TRUE;
     connection->frontend_execution=execution;execution=NULL;
     connection->frontend_channel_root=root_generation;
     connection->channel_worker_generation=worker_generation;
@@ -388,7 +379,7 @@ done:
     if (frontend) CloseHandle(frontend);
     if (execution) CloseHandle(execution);
     if (record) HeapFree(GetProcessHeap(),0,record);
-    if (owned_payload) HeapFree(GetProcessHeap(),0,owned_payload);
+    if(error)native_launch_free(&owned);
     LeaveCriticalSection(&connection->service->lock);
     return error;
 }
@@ -519,10 +510,9 @@ DWORD service_prepare_parent_resume(OPENNT_BASE_CONNECTION *caller,
 }
 
 DWORD OpenNtBaseServiceSubmitNativeRequest(OPENNT_BASE_CONNECTION *caller,DWORD pid,
-    DWORD generation,DWORD operation,HANDLE frontend,DWORD bytes,BYTE *payload,
+    DWORD generation,DWORD operation,HANDLE frontend,VDM_NATIVE *start,
     HANDLE *target,HANDLE *receipt,DWORD *request)
 {
-    WCHAR image[OPENNT_BASE_WORKER_IMAGE_CHARS]={0};
     HANDLE startup=NULL,worker=NULL;
     HANDLE root=NULL;
     DWORD root_generation=0;
@@ -541,7 +531,7 @@ DWORD OpenNtBaseServiceSubmitNativeRequest(OPENNT_BASE_CONNECTION *caller,DWORD 
     } else if(operation==OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME)return ERROR_INVALID_PARAMETER;
     if(operation==OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME) {
         BOOL native_parent=FALSE;
-        if(bytes || payload)return ERROR_INVALID_PARAMETER;
+        if(start)return ERROR_INVALID_PARAMETER;
         EnterCriticalSection(&caller->service->lock);
         error=service_prepare_parent_resume(caller,caller->retained_frontend_root,&native_parent);
         if(!error && !native_parent)caller->dos_completion_read=FALSE;
@@ -549,13 +539,10 @@ DWORD OpenNtBaseServiceSubmitNativeRequest(OPENNT_BASE_CONNECTION *caller,DWORD 
         if(error || !native_parent)return error;
     }
     if(operation==OPENNT_BASE_NATIVE_REQUEST_LAUNCH) {
-        run16_native_launch_packet packet;WCHAR *strings[4];
-        if(!bytes || !payload)return ERROR_INVALID_PARAMETER;
-        error=run16_native_launch_unpack(payload,bytes,&packet,strings);
+        if(!start)return ERROR_INVALID_PARAMETER;
+        error=native_launch_validate(start);
         if(error)return error;
-        if(packet.capabilities[0] || packet.capabilities[1] ||
-            wcslen(strings[0])>=ARRAYSIZE(image))return ERROR_INVALID_DATA;
-        lstrcpynW(image,*strings[0] ? strings[0] : strings[1],ARRAYSIZE(image));
+        if(start->fields[0].size>OPENNT_BASE_WORKER_IMAGE_CHARS)return ERROR_INVALID_DATA;
     }
     /* This preflight is deliberately the same reservation-exact selection as
      * queueing below.  Do not report a GUI launcher ready and then attempt to
@@ -587,7 +574,7 @@ DWORD OpenNtBaseServiceSubmitNativeRequest(OPENNT_BASE_CONNECTION *caller,DWORD 
     EnterCriticalSection(&caller->service->lock);
     if(caller->native_start_event)error=ERROR_BUSY;
     else {
-        error=service_queue_native_command(caller,pid,generation,operation,frontend,image,bytes,payload);
+        error=service_queue_native_command(caller,pid,generation,operation,frontend,start);
         if(!error) {
             caller->native_start_event=startup;
             caller->native_start_worker=caller->channel_worker_generation;
@@ -682,14 +669,14 @@ done:
 
 
 DWORD service_take_native_command(OPENNT_BASE_CONNECTION *root,DWORD pid,
-    DWORD generation,DWORD capacity,BYTE *payload,DWORD *bytes,
+    DWORD generation,VDM_NATIVE *start,
     HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,DWORD *request,DWORD *caller_generation)
 {
     LIST_ENTRY *link;
     DWORD error=ERROR_ACCESS_DENIED;
-    if (!payload || !bytes || !caller_generation || !caller_process || !execution || !frontend || !request) return ERROR_INVALID_PARAMETER;
+    if (!start || !caller_generation || !caller_process || !execution || !frontend || !request) return ERROR_INVALID_PARAMETER;
     *caller_process=NULL;*execution=NULL;*frontend=NULL;*request=0;
-    *bytes=0;*caller_generation=0;
+    ZeroMemory(start,sizeof(*start));*caller_generation=0;
     if (!root) return error;
     EnterCriticalSection(&root->service->lock);
     if (!OpenNtBaseServicePeer(root,pid,generation) ||
@@ -699,10 +686,6 @@ DWORD service_take_native_command(OPENNT_BASE_CONNECTION *root,DWORD pid,
         if (caller->channel_worker_generation!=generation) continue;
         if (WaitForSingleObject(caller->process.ProcessHandle,0)!=WAIT_TIMEOUT) {
             service_clear_frontend_channel(caller);continue;
-        }
-        /* A short output buffer leaves command and completion ownership intact. */
-        if(caller->native_command_bytes>capacity) {
-            error=ERROR_INSUFFICIENT_BUFFER;goto done;
         }
         if(caller->pending_win32record && (root->native_inflight==MAXDWORD ||
             (caller->channel_frontend && root->native_inflight && root->native_activity_root!=caller->frontend_channel_root))) {
@@ -758,8 +741,9 @@ DWORD service_take_native_command(OPENNT_BASE_CONNECTION *root,DWORD pid,
             if(caller->channel_frontend)root->native_activity_root=caller->frontend_channel_root;
         }
         if(caller->native_start_event)caller->native_start_request=*request;
-        if(caller->native_command_bytes)CopyMemory(payload,caller->native_command_payload,caller->native_command_bytes);
-        *bytes=caller->native_command_bytes;
+        /* Transfer to the RPC reply only after every admission step succeeds. */
+        *start=caller->native_command;
+        ZeroMemory(&caller->native_command,sizeof(caller->native_command));
         *caller_generation=caller->process.SequenceNumber;
         service_clear_frontend_channel(caller);
         service_signal_frontend_states(root->service);
@@ -772,7 +756,7 @@ done:
         if (*execution) CloseHandle(*execution);
         if (*frontend) { CloseHandle(*frontend);*frontend=NULL; }
         *caller_process=NULL;*execution=NULL;
-        *request=0;*bytes=0;*caller_generation=0;
+        *request=0;*caller_generation=0;
     }
     LeaveCriticalSection(&root->service->lock);
     return error;
@@ -780,14 +764,14 @@ done:
 
 
 DWORD OpenNtBaseServiceGetNextNativeCommand(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,DWORD capacity,BYTE *payload,DWORD *bytes,HANDLE *caller_process,
+    DWORD generation,VDM_NATIVE *start,HANDLE *caller_process,
     HANDLE *execution,HANDLE *frontend,DWORD *request,DWORD *caller_generation)
 {
     DWORD error;
     if (!connection) return ERROR_ACCESS_DENIED;
-    if(!payload || !capacity || capacity>NATIVE_LAUNCH_MAX_BYTES || !bytes ||
+    if(!start ||
         !caller_process || !execution || !frontend || !request || !caller_generation)return ERROR_INVALID_PARAMETER;
-    *bytes=*caller_generation=0;
+    ZeroMemory(start,sizeof(*start));*caller_generation=0;
     *caller_process=*execution=*frontend=NULL;*request=0;
     EnterCriticalSection(&connection->service->lock);
     for (;;) {
@@ -804,7 +788,7 @@ DWORD OpenNtBaseServiceGetNextNativeCommand(OPENNT_BASE_CONNECTION *connection,D
                 error=ERROR_CANCELLED;goto done;
             }
         }
-        error=service_take_native_command(connection,pid,generation,capacity,payload,bytes,
+        error=service_take_native_command(connection,pid,generation,start,
             caller_process,execution,frontend,request,caller_generation);
         if (error!=ERROR_NOT_FOUND) break;
         /* Same arrival/rundown condition as worker frontend attachment. This

@@ -1,14 +1,13 @@
 #ifndef NTVWM_NEXT_COMMAND_H
 #define NTVWM_NEXT_COMMAND_H
 
-#include <windows.h>
+#include "common/codec/native_launch.h"
 
 /* Project-added native analogue of the worker-side GetNextVDMCommand shape.
  * Payload and attachments are recipient-owned until dispose/transfer;
  * this is neither a DOS/WOW record nor a frontend transport implementation. */
 typedef struct ntvwm_next_command {
-    BYTE *payload;
-    DWORD bytes;
+    VDM_NATIVE start;
     HANDLE sender;
     HANDLE execution;
     HANDLE frontend;

@@ -4,26 +4,24 @@
 #include "common/codec/native_launch.h"
 #include "common/protocol/frontend_lifecycle.h"
 
-DWORD OpenNtBaseClientGetNextNativeCommand(DWORD capacity,
-    BYTE *payload,DWORD *bytes,HANDLE *caller_process,HANDLE *execution,
+DWORD OpenNtBaseClientGetNextNativeCommand(VDM_NATIVE *start,
+    HANDLE *caller_process,HANDLE *execution,
     HANDLE *frontend,DWORD *request,DWORD *caller_generation)
 {
     common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
-    if(!bytes || !payload || !capacity || capacity>NATIVE_LAUNCH_MAX_BYTES ||
-        !caller_process || !execution || !frontend || !request || !caller_generation)
+    if(!start || !caller_process || !execution || !frontend || !request || !caller_generation)
         return ERROR_INVALID_PARAMETER;
-    *bytes=*request=*caller_generation=0;
+    ZeroMemory(start,sizeof(*start));*request=*caller_generation=0;
     *caller_process=*execution=*frontend=NULL;
     if(!common_rpc_connected(&state))return ERROR_INVALID_STATE;
     COMMON_RPC_TRY(error,error=Client_GetNextNativeCommand(COMMON_RPC_PEER(&state),
-        capacity,payload,bytes,caller_process,execution,frontend,
-            request,caller_generation));
+        start,caller_process,execution,frontend,request,caller_generation));
     if(error) {
         common_rpc_discard(caller_process);
         common_rpc_discard(execution);
         common_rpc_discard(frontend);
-        *bytes=*request=*caller_generation=0;
+        ZeroMemory(start,sizeof(*start));*request=*caller_generation=0;
     }
     return error;
 }
@@ -47,7 +45,7 @@ DWORD OpenNtBaseClientCompleteNativeRequest(DWORD request,DWORD exit_code,DWORD 
 }
 
 DWORD OpenNtBaseClientSubmitNativeRequest(DWORD operation,HANDLE frontend,
-    DWORD bytes,BYTE *payload,HANDLE *target,HANDLE *receipt,DWORD *request)
+    VDM_NATIVE *start,HANDLE *target,HANDLE *receipt,DWORD *request)
 {
     common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
@@ -56,7 +54,7 @@ DWORD OpenNtBaseClientSubmitNativeRequest(DWORD operation,HANDLE frontend,
     if(operation!=OPENNT_BASE_NATIVE_REQUEST_LAUNCH && operation!=OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME)
         return OpenNtBaseClientFailure(ERROR_INVALID_PARAMETER);
     BASE_CALL(error,state,Client_SubmitNativeRequest,
-        operation,frontend,bytes,payload,target,receipt,request);
+        operation,frontend,start,target,receipt,request);
     if(error) {
         common_rpc_discard(target);
         common_rpc_discard(receipt);

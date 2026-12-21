@@ -33,13 +33,9 @@ that path returns the shell result, not a fabricated GUI creation result.
 
 The existing `frontend-client.lib` now has this launcher source owner:
 `bootstrap_client.c` and `native_request_client.c`. Its private API declarations
-remain here; cross-component protocols and the copied packet codec belong to
-`common`. No launcher-owned pipe transfer wrapper remains.
-NTCON reuses common transport/codec without linking target creation.
-`native_launch.c` is the separately linked restricted resource/CreateProcess
-primitive used for service bootstrap and by NTSRV/NTVWM creation. Native
-GUI/text targets route through NTSRV; run16 no longer creates them locally. It owns
-no worker state, Console session, execution policy or frontend renderer.
+remain here. Common supplies typed MIDL parameters and borrowed input
+views. NTSRV queues an owned copy. NTVWM alone creates native GUI and
+text targets. Run16 owns no worker state or presentation policy.
 
 `frontend_scope.c` coordinates the independent `ntcon.exe` frontend only
 through NTSRV. It requests an authenticated character-session association,

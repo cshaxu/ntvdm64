@@ -5,6 +5,7 @@
 #define OPENNT_BASE_RPC_CLIENT_H
 #include <windows.h>
 #include <stdint.h>
+#include "common/protocol/vdm_protocol.h"
 #include "common/protocol/dos_observation.h"
 #include "common/protocol/native_launch_type.h"
 uint64_t OpenNtBaseClientObservationDirect(void);
@@ -12,7 +13,7 @@ DWORD OpenNtBaseClientObserveDosEvent(const common_dos_observation *,BOOL,HANDLE
 DWORD OpenNtBaseClientWorkerIoTransition(DWORD);
 DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD,DWORD,DWORD *);
 
-DWORD OpenNtBaseClientSubmitNativeRequest(DWORD,HANDLE,DWORD,BYTE *,HANDLE *,HANDLE *,DWORD *);
+DWORD OpenNtBaseClientSubmitNativeRequest(DWORD,HANDLE,VDM_NATIVE *,HANDLE *,HANDLE *,DWORD *);
 DWORD OpenNtBaseClientFinishNativeRequest(DWORD,DWORD *,DWORD *);
 /* Ordinary connection waits for the RPC result, not a product deadline. */
 DWORD OpenNtBaseClientConnectCurrent(void);
@@ -69,7 +70,7 @@ DWORD OpenNtBaseClientRetainFrontendRoot(HANDLE capability,HANDLE *root,DWORD *g
 /* Separate execution association; caller owns/closes the wait-only event. */
 DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE frontend,HANDLE *capability);
 DWORD OpenNtBaseClientBindConsoleContext(HANDLE capability);
-DWORD OpenNtBaseClientGetNextNativeCommand(DWORD capacity,BYTE *payload,DWORD *bytes,HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,DWORD *request,DWORD *caller_generation);
+DWORD OpenNtBaseClientGetNextNativeCommand(VDM_NATIVE *start,HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,DWORD *request,DWORD *caller_generation);
 DWORD OpenNtBaseClientNativeStartupResult(DWORD caller_generation,DWORD request,DWORD status,HANDLE target,HANDLE receipt);
 DWORD OpenNtBaseClientRequestFrontend(HANDLE capability);
 

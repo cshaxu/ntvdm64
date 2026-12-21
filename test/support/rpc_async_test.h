@@ -85,13 +85,13 @@ static __inline DWORD test_rpc_native_startup_result(handle_t binding,VDM_CONNEC
     return common_rpc_end_async(&async,error,NULL,10000);
 }
 static __inline DWORD test_rpc_submit_native_request(handle_t binding,VDM_CONNECTION connection,
-    HANDLE process,ULONG generation,ULONG operation,HANDLE frontend,ULONG bytes,BYTE *payload,
+    HANDLE process,ULONG generation,ULONG operation,HANDLE frontend,VDM_NATIVE *start,
     HANDLE *target,HANDLE *receipt,ULONG *request)
 {
     RPC_ASYNC_STATE async;DWORD error=common_rpc_begin_async(&async);
     if(error)return error;
     RpcTryExcept {Client_SubmitNativeRequest(&async,binding,connection,process,generation,
-        operation,frontend,bytes,payload,target,receipt,request);}
+        operation,frontend,start,target,receipt,request);}
     RpcExcept(1){error=RpcExceptionCode();}
     RpcEndExcept
     return common_rpc_end_async(&async,error,NULL,10000);

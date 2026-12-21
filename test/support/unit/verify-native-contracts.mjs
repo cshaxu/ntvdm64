@@ -419,7 +419,7 @@ const profiles = {
     },
     'native-launch-codec': {
         component: 'common', testKind: 'unit',
-        cases: [{ image: 'native-launch-codec', marker: /^PASS native launch codec round-trip/m }],
+        cases: [{ image: 'native-launch-codec', marker: /^PASS native launch typed fields and ownership/m }],
         architectures: ['x86', 'x64']
     },
     'netlib-packstr': {

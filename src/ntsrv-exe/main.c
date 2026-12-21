@@ -18,7 +18,7 @@ static SRWLOCK idle_lock=SRWLOCK_INIT;
 static HANDLE idle_timer;
 static BASESRV_IDLE_POLICY idle_policy;
 error_status_t Server_SubmitNativeRequest(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
-    HANDLE process,ULONG generation,ULONG operation,HANDLE frontend,ULONG bytes,BYTE *payload,
+    HANDLE process,ULONG generation,ULONG operation,HANDLE frontend,VDM_NATIVE *start,
     HANDLE *target,HANDLE *receipt,ULONG *request)
 {
     DWORD pid,error;
@@ -26,7 +26,7 @@ error_status_t Server_SubmitNativeRequest(PRPC_ASYNC_STATE async,handle_t bindin
     *target=*receipt=NULL;*request=0;
     error=broker_rpc_peer_process(&scope,binding,process,&pid);
     if(!error)error=OpenNtBaseServiceSubmitNativeRequest(connection,pid,generation,operation,
-        frontend,bytes,payload,target,receipt,request);
+        frontend,start,target,receipt,request);
 complete:
     (void)RpcAsyncCompleteCall(async,&error);
     return ERROR_SUCCESS;
@@ -489,13 +489,13 @@ error_status_t Server_ReportConsoleMembers(PRPC_ASYNC_STATE async,handle_t bindi
     return ERROR_SUCCESS;
 }
 error_status_t Server_GetNextNativeCommand(handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    ULONG generation,ULONG capacity,BYTE *payload,ULONG *bytes,HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,ULONG *request,ULONG *caller_generation)
+    ULONG generation,VDM_NATIVE *start,HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,ULONG *request,ULONG *caller_generation)
 {
     DWORD pid,error;
-    *bytes=0;*caller_process=NULL;*execution=NULL;*frontend=NULL;*request=0;*caller_generation=0;
+    ZeroMemory(start,sizeof(*start));*caller_process=NULL;*execution=NULL;*frontend=NULL;*request=0;*caller_generation=0;
     error=broker_rpc_peer_process(&scope,binding,process,&pid);
     return error ? error : OpenNtBaseServiceGetNextNativeCommand(connection,pid,generation,
-        capacity,payload,bytes,caller_process,execution,frontend,request,caller_generation);
+        start,caller_process,execution,frontend,request,caller_generation);
 }
 error_status_t Server_NativeStartupResult(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
     ULONG generation,ULONG caller_generation,ULONG request,ULONG status,HANDLE target,HANDLE receipt)
@@ -937,7 +937,7 @@ int main(void)
         (void)OpenNtBaseServiceStop(service);
         return (int)error;
     }
-    result=RpcServerRegisterIf3(Server_vdm_service_v70_0_s_ifspec,NULL,NULL,
+    result=RpcServerRegisterIf3(Server_vdm_service_v71_0_s_ifspec,NULL,NULL,
         RPC_IF_ALLOW_SECURE_ONLY | RPC_IF_ALLOW_LOCAL_ONLY,RPC_C_LISTEN_MAX_CALLS_DEFAULT,
         (unsigned)-1,authorize,NULL);
     if (!result) {
@@ -968,7 +968,7 @@ int main(void)
         if (result) basesrv_idle_fatal("RpcMgmtWaitServerListen",result);
     }
     {
-        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v70_0_s_ifspec,NULL,TRUE);
+        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v71_0_s_ifspec,NULL,TRUE);
         if (!result && cleanup) result=cleanup;
     }
     if (idle_timer) CloseHandle(idle_timer);

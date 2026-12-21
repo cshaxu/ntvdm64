@@ -33,7 +33,7 @@ import "wtypes.idl";
 
 [
     uuid(7d3e78bd-0472-4736-8797-e64e966d692e),
-    version(70.0),
+    version(71.0),
     pointer_default(unique)
 ]
 interface vdm_service
@@ -52,8 +52,7 @@ interface vdm_service
      * infer the operation. */
     ASYNC_RPC(SubmitNativeRequest,(VDM_CALL, [in, range(1,2)] unsigned long operation,
         [in, system_handle(sh_event)] HANDLE frontend,
-        [in, range(0,1048576)] unsigned long bytes,
-        [in, unique, size_is(bytes)] byte *payload,
+        [in, unique] VDM_NATIVE *start,
         [out, system_handle(sh_process)] HANDLE *target,
         [out, system_handle(sh_event)] HANDLE *receipt,
         [out] unsigned long *request));
@@ -96,9 +95,7 @@ interface vdm_service
     /* Native worker's one-command blocking acquire.  This is deliberately
      * shaped as GetNext rather than a transport wait: the recipient owns one
      * admitted Direct command, completes it, and then acquires the next. */
-    BLOCKING_RPC(GetNextNativeCommand,(VDM_CALL, [in, range(1,1048576)] unsigned long capacity,
-        [out, size_is(capacity), length_is(*bytes)] byte *payload,
-        [out] unsigned long *bytes,
+    BLOCKING_RPC(GetNextNativeCommand,(VDM_CALL, [out] VDM_NATIVE *start,
         [out, system_handle(sh_process)] HANDLE *caller_process,
         [out, system_handle(sh_event)] HANDLE *execution,
         [out, system_handle(sh_event)] HANDLE *frontend,

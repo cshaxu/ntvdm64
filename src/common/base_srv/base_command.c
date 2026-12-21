@@ -160,7 +160,7 @@ BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *out,PBASE_API_MSG message,u
     if (!m->StartupInfo || out->standard_mask>7 || !out->startup.present) return FALSE;
     /* Check every capacity before publishing any bytes. Required length can
      * exceed capacity, or be zero even when PIF wrote its terminating NUL. */
-#define CHECK(i,p,n,t) if (out->fields[i].size!=(m->p ? m->n : 0) || \
+#define CHECK(i,p,n,t) if (out->fields[i].size!=(m->p ? m->n : 0u) || \
         (out->fields[i].size && !out->fields[i].data) || (!m->p && out->fields[i].data) || \
         (i<4 && out->required[i]>USHRT_MAX)) return FALSE;
     CHECK_FIELDS(CHECK)

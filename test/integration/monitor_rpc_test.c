@@ -197,16 +197,16 @@ static int console_context_rpc(RPC_BINDING_HANDLE binding,HANDLE self)
     CHECK(!SetEvent(execution) && GetLastError()==ERROR_ACCESS_DENIED);
     {
         HANDLE received=NULL,sender=NULL,context=NULL,io=NULL,probe=NULL,target=NULL,receipt=NULL;
-        BYTE malformed=0;
-        DWORD caller_generation=0,bytes=0;
+        VDM_NATIVE malformed={0};
+        DWORD caller_generation=0;
         ULONG request=0;
-        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation+1,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,frontend,0,NULL,
+        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation+1,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,frontend,NULL,
             &target,&receipt,&request),ERROR_ACCESS_DENIED);
         CHECK(!target && !receipt && !request);
-        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,execution,0,NULL,
+        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,execution,NULL,
             &target,&receipt,&request),ERROR_ACCESS_DENIED);
         CHECK(!target && !receipt && !request);
-        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,OPENNT_BASE_NATIVE_REQUEST_LAUNCH,frontend,1,&malformed,
+        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,OPENNT_BASE_NATIVE_REQUEST_LAUNCH,frontend,&malformed,
             &target,&receipt,&request),ERROR_INVALID_DATA);
         CHECK(!target && !receipt && !request);
         /* Parent-resume is explicit; this fresh launcher has no completed
@@ -214,10 +214,10 @@ static int console_context_rpc(RPC_BINDING_HANDLE binding,HANDLE self)
          * This fresh launcher has no completed child/selected parent, so the
          * original service_prepare_parent_resume contract rejects its state;
          * it is not a pending command waiting for a worker to become ready. */
-        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,frontend,0,NULL,
+        RPC_CHECK(test_rpc_submit_native_request(binding,connection,self,generation,OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,frontend,NULL,
             &target,&receipt,&request),ERROR_INVALID_STATE);
         CHECK(!target && !receipt && !request);
-        RPC_CHECK(Client_GetNextNativeCommand(binding,connection,self,generation,1,&malformed,&bytes,&sender,&context,&io,&request,&caller_generation),ERROR_ACCESS_DENIED);
+        RPC_CHECK(Client_GetNextNativeCommand(binding,connection,self,generation,&malformed,&sender,&context,&io,&request,&caller_generation),ERROR_ACCESS_DENIED);
         CHECK(!received && !sender && !context && !io);
         /* The launcher now retains a separate real NTCON root. It cannot
          * consume that root's worker-I/O request queue. */

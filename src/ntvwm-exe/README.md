@@ -30,9 +30,9 @@ recorded in [S2 evidence](../../docs/etc/evidence/m0-t433-s2-native-worker-migra
 - `execution.c`: direct target creation/completion, request cleanup and
   final-presentation acknowledgment. Requester death does not kill its target.
   Completion-export rights are checked before starting the target.
-- Launcher-owned `run16-exe/native_launch_packet.c` and `native_launch.c`
-  provide the shared packet codec and restricted resource/process primitive.
-  NTVWM owns their worker execution caller; NTCON links only the codec.
+- `next_command.c` receives typed launch fields and broker attachments.
+  `native_process.c` creates the suspended target using the worker's own
+  authenticated handles and writable command buffer.
 - `console_state.c`: actual Console geometry, cells/cursor, active-buffer
   capture, native input, unread-key draining and actual membership observation.
 - `text_frame.c`: native cells to the shared bitmap-glyph text frame. Uses the

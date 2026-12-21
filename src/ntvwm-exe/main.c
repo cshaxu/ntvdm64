@@ -419,7 +419,7 @@ static int run_gui_launcher(void)
     if(!error) {
         error=ntvwm_get_next_command(&command);
         if(!error) {
-            if(command.frontend || !command.bytes) {
+            if(command.frontend || !command.request) {
                 error=ERROR_INVALID_DATA;
                 (void)OpenNtBaseClientNativeStartupResult(command.caller_generation,
                     command.request,error,NULL,NULL);
@@ -488,7 +488,7 @@ int wmain(int argc,WCHAR **argv)
              * existing text membership when the same carrier starts a GUI. */
             DWORD binding=command.frontend ?
                 membership_bind(&membership,command.frontend,requests) :
-                (command.bytes ? ERROR_SUCCESS : ERROR_INVALID_DATA);
+                (command.request ? ERROR_SUCCESS : ERROR_INVALID_DATA);
             /* Even allocation/thread failure must report startup before
              * completing the record. No serving thread owns this command. */
             DWORD start_error=ntvwm_execution_start(requests,&command,binding);

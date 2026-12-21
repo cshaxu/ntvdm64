@@ -45,24 +45,19 @@ static DWORD environment_copy(PCWSTR source,DWORD characters,HANDLE *capabilitie
     return ERROR_SUCCESS;
 }
 
-DWORD ntvwm_native_launch_start_suspended(BYTE *payload,DWORD bytes,PROCESS_INFORMATION *process)
+DWORD ntvwm_native_launch_start_suspended(const run16_native_start *start,DWORD environment_chars,PROCESS_INFORMATION *process)
 {
-    run16_native_launch_packet header;
-    WCHAR *strings[4],*environment=NULL;
+    WCHAR *environment=NULL;
     HANDLE source[5],inherited[5]={0},unique[5];
     DWORD error,i,j,used=0;
     STARTUPINFOEXW startup={0};
     win32_process_attributes attributes={0};
     if(!process) return ERROR_INVALID_PARAMETER;
     ZeroMemory(process,sizeof(*process));
-    error=run16_native_launch_unpack(payload,bytes,&header,strings);
-    if(error) return error;
     for(i=0;i<5;++i) {
-        uint64_t raw=i<3 ? header.standard[i] : header.capabilities[i-3];
-        if(raw>(uint64_t)(ULONG_PTR)-1) return ERROR_INVALID_HANDLE;
-        source[i]=(HANDLE)(ULONG_PTR)raw;
+        source[i]=i<3 ? start->standard[i] : start->capabilities[i-3];
         if(i>=3 && source[i]==INVALID_HANDLE_VALUE) return ERROR_INVALID_HANDLE;
-        if(i<3 && (header.console_mask&(1u<<i))) source[i]=
+        if(i<3 && (start->console_mask&(1u<<i))) source[i]=
             GetStdHandle(i==0 ? STD_INPUT_HANDLE : i==1 ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
     }
     for(i=0;i<5;++i) {
@@ -73,7 +68,7 @@ DWORD ntvwm_native_launch_start_suspended(BYTE *payload,DWORD bytes,PROCESS_INFO
             0,TRUE,DUPLICATE_SAME_ACCESS)) { error=GetLastError();goto done; }
         unique[used++]=inherited[i];
     }
-    error=environment_copy(strings[3],header.characters[3],inherited+3,&environment);
+    error=environment_copy(start->environment,environment_chars,inherited+3,&environment);
     if(error) goto done;
     startup.StartupInfo.cb=sizeof(startup);
     /* Explicit stream selection preserves redirected files/pipes while
@@ -87,9 +82,9 @@ DWORD ntvwm_native_launch_start_suspended(BYTE *payload,DWORD bytes,PROCESS_INFO
         used ? used*sizeof(HANDLE) : 0);
     if(error)goto done;
     startup.lpAttributeList=attributes.list;
-    if(!CreateProcessW(*strings[0] ? strings[0] : NULL,strings[1],NULL,NULL,used!=0,
+    if(!CreateProcessW(start->application,(PWSTR)start->command,NULL,NULL,used!=0,
         CREATE_UNICODE_ENVIRONMENT|EXTENDED_STARTUPINFO_PRESENT|CREATE_SUSPENDED,
-        environment,strings[2],&startup.StartupInfo,process)) error=GetLastError();
+        environment,start->directory,&startup.StartupInfo,process)) error=GetLastError();
 done:
     win32_process_attributes_destroy(&attributes);
     if(environment) HeapFree(GetProcessHeap(),0,environment);

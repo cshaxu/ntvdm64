@@ -22,7 +22,6 @@
 #include "compat/include/vdm_receipt.h"
 #include "ntsrv-exe/transport/worker_spawn.h"
 #include "ntsrv-exe/transport/frontend_admission.h"
-#include "common/codec/native_launch.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include <stdio.h>
 #define SERVICE_OBSERVATION_MAX 1024u
@@ -193,8 +192,7 @@ struct OPENNT_BASE_CONNECTION {
     uint64_t frontend_request_root; /* Original pending command asks this root for I/O. */
     uint64_t frontend_channel_root; /* One pending direct launcher-to-root attachment. */
     HANDLE frontend_execution;
-    BYTE *native_command_payload;
-    DWORD native_command_bytes;
+    VDM_NATIVE native_command;
     BOOL native_command_pending;
     DWORD channel_worker_generation; /* Zero selects the retained frontend route. */
     HANDLE channel_frontend; /* Authenticated I/O association for worker delivery. */
@@ -351,11 +349,10 @@ DWORD service_bind_worker_root(OPENNT_BASE_SERVICE *,HANDLE worker,
     OPENNT_FRONTEND_INSTANCE *root);
 BOOL service_root_has_worker(OPENNT_BASE_CONNECTION *root);
 DWORD service_queue_native_command(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,DWORD operation,HANDLE capability,const WCHAR image[OPENNT_BASE_WORKER_IMAGE_CHARS],
-    DWORD bytes,const BYTE *payload);
+    DWORD generation,DWORD operation,HANDLE capability,const VDM_NATIVE *start);
 DWORD service_authorize_worker_io(OPENNT_BASE_CONNECTION *worker,DWORD pid);
 DWORD service_take_native_command(OPENNT_BASE_CONNECTION *root,DWORD pid,
-    DWORD generation,DWORD capacity,BYTE *payload,DWORD *bytes,
+    DWORD generation,VDM_NATIVE *start,
     HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,DWORD *request,DWORD *caller_generation);
 void service_retire_completed_root(OPENNT_BASE_CONNECTION *parent);
 /* Service lock held after a worker watch is removed. */

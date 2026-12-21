@@ -31,22 +31,21 @@ static DWORD rgb(COLORREF c){return ((DWORD)GetRValue(c)<<16)|((DWORD)GetGValue(
 static BOOL producer(const char *exe,HANDLE out,int index,int split)
 {
     PROCESS_INFORMATION pi={0};WCHAR application[1024],cmd[2048],directory[32768];
-    DWORD result=999,error,bytes=0;BYTE *payload=NULL;run16_native_start start={0};
+    DWORD result=999,error;VDM_NATIVE view;run16_native_start start={0};
     if(!MultiByteToWideChar(CP_ACP,MB_ERR_INVALID_CHARS,exe,-1,application,1024))return FALSE;
     if(!GetCurrentDirectoryW(32768,directory))return FALSE;
     swprintf_s(cmd,2048,L"\"%ls\" --emit %d %d",application,index,split);
     start.application=application;start.command=cmd;start.directory=directory;
     start.environment=GetEnvironmentStringsW();if(!start.environment)return FALSE;
     start.standard[0]=GetStdHandle(STD_INPUT_HANDLE);start.standard[1]=start.standard[2]=out;
-    error=run16_native_launch_pack(&start,&payload,&bytes);
-    if(!error)error=ntvwm_native_launch_start_suspended(payload,bytes,&pi);
+    error=native_launch_view(&view,&start);
+    if(!error)error=ntvwm_native_launch_start_suspended(&start,view.fields[3].size,&pi);
     if(!error && ResumeThread(pi.hThread)==(DWORD)-1) {
         error=GetLastError();
         TerminateProcess(pi.hProcess,error);
         CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
     }
     FreeEnvironmentStringsW((LPWCH)start.environment);
-    if(payload)HeapFree(GetProcessHeap(),0,payload);
     if(error){SetLastError(error);return FALSE;}
     if(WaitForSingleObject(pi.hProcess,10000)!=WAIT_OBJECT_0){TerminateProcess(pi.hProcess,1460);WaitForSingleObject(pi.hProcess,5000);}
     GetExitCodeProcess(pi.hProcess,&result);CloseHandle(pi.hThread);CloseHandle(pi.hProcess);

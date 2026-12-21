@@ -1,4 +1,4 @@
-/* Project-owned native launch packet codec; shared by submitter and NTVWM. */
+#include <stdlib.h>
 #include "common/codec/native_launch.h"
 #include <string.h>
 #include <wchar.h>
@@ -14,65 +14,62 @@ static DWORD environment_chars(PCWSTR block,DWORD limit)
     return 0;
 }
 
-DWORD run16_native_launch_pack(const run16_native_start *start,BYTE **output,DWORD *bytes)
+/* Keep the previous 1 MiB admission limit including its 64-byte envelope. */
+#define MAX_CHARS ((NATIVE_LAUNCH_MAX_BYTES-64u)/sizeof(WCHAR))
+
+DWORD native_launch_view(VDM_NATIVE *v,const run16_native_start *start)
 {
-    PCWSTR strings[4];
-    run16_native_launch_packet header={0};
-    DWORD total=sizeof(header);
-    DWORD i;
-    BYTE *cursor;
-    if(!output || !bytes) return ERROR_INVALID_PARAMETER;
-    *output=NULL;*bytes=0;
+    DWORD i,left=MAX_CHARS;
     if(!start || !start->command || !*start->command || !start->directory ||
-        !*start->directory || !start->environment || start->console_mask>7) return ERROR_INVALID_PARAMETER;
-    strings[0]=start->application ? start->application : L"";
-    strings[1]=start->command;strings[2]=start->directory;
-    /* An empty input may provide just one readable NUL. */
-    strings[3]=*start->environment ? start->environment : L"\0";
+        !*start->directory || !start->environment || start->console_mask>7)return ERROR_INVALID_PARAMETER;
+    v->console_mask=start->console_mask;
+    v->fields[0].data=(WCHAR *)(start->application ? start->application : L"");
+    v->fields[1].data=(WCHAR *)start->command;
+    v->fields[2].data=(WCHAR *)start->directory;
     for(i=0;i<3;++i) {
-        size_t count=wcsnlen_s(strings[i],32767)+1;
-        if(count>32767) return ERROR_FILENAME_EXCED_RANGE;
-        header.characters[i]=(uint32_t)count;
-        total+=(DWORD)count*sizeof(WCHAR);
+        DWORD n=(DWORD)wcsnlen_s(v->fields[i].data,32767)+1;
+        if(n>32767)return ERROR_FILENAME_EXCED_RANGE;
+        v->fields[i].size=n;left-=n;
+        v->standard[i]=(ULONG_PTR)start->standard[i];
     }
-    header.characters[3]=environment_chars(strings[3],(NATIVE_LAUNCH_MAX_BYTES-total)/sizeof(WCHAR));
-    if(!header.characters[3])return ERROR_BUFFER_OVERFLOW;
-    total+=header.characters[3]*sizeof(WCHAR);
-    header.console_mask=start->console_mask;
-    for(i=0;i<3;++i) header.standard[i]=(uint64_t)(ULONG_PTR)start->standard[i];
-    for(i=0;i<2;++i) header.capabilities[i]=(uint64_t)(ULONG_PTR)start->capabilities[i];
-    *output=HeapAlloc(GetProcessHeap(),0,total);
-    if(!*output) return ERROR_NOT_ENOUGH_MEMORY;
-    memcpy(*output,&header,sizeof(header));cursor=*output+sizeof(header);
+    v->fields[3].data=(WCHAR *)(*start->environment ? start->environment : L"\0");
+    v->fields[3].size=environment_chars(v->fields[3].data,left);
+    return v->fields[3].size ? ERROR_SUCCESS : ERROR_BUFFER_OVERFLOW;
+}
+
+DWORD native_launch_validate(const VDM_NATIVE *v)
+{
+    DWORD i,left=MAX_CHARS;
+    if(!v || v->console_mask>7)return ERROR_INVALID_DATA;
     for(i=0;i<4;++i) {
-        SIZE_T length=(SIZE_T)header.characters[i]*sizeof(WCHAR);
-        memcpy(cursor,strings[i],length);
-        cursor+=length;
+        const VDM_TEXT *f=v->fields+i;
+        if(!f->data || !f->size || f->size>left)return ERROR_INVALID_DATA;
+        if(i==3 ? environment_chars(f->data,f->size)!=f->size :
+            (f->size>32767 || (i && f->size<2) || wcsnlen_s(f->data,f->size)!=f->size-1))return ERROR_INVALID_DATA;
+        left-=f->size;
     }
-    *bytes=total;
     return ERROR_SUCCESS;
 }
 
-DWORD run16_native_launch_unpack(BYTE *payload,DWORD bytes,run16_native_launch_packet *header,WCHAR **strings)
+void native_launch_free(VDM_NATIVE *v)
 {
-    DWORD i,remaining;
-    WCHAR *cursor;
-    if(!payload || !header || !strings || bytes<sizeof(*header) ||
-        bytes>NATIVE_LAUNCH_MAX_BYTES || bytes%sizeof(WCHAR))return ERROR_INVALID_DATA;
-    memcpy(header,payload,sizeof(*header));
-    if(header->console_mask>7)return ERROR_INVALID_DATA;
-    cursor=(WCHAR *)(payload+sizeof(*header));
-    remaining=(bytes-sizeof(*header))/sizeof(WCHAR);
-    for(i=0;i<3;++i) {
-        DWORD count=header->characters[i];
-        if(count<(i ? 2u : 1u) || count>32767 || count>remaining ||
-            wcsnlen_s(cursor,count)!=count-1)return ERROR_INVALID_DATA;
-        strings[i]=cursor;
-        cursor+=count;
-        remaining-=count;
+    unsigned i;
+    for(i=0;i<4;++i)free(v->fields[i].data);
+    ZeroMemory(v,sizeof(*v));
+}
+
+DWORD native_launch_copy(VDM_NATIVE *dst,const VDM_NATIVE *src)
+{
+    unsigned i;
+    ZeroMemory(dst,sizeof(*dst));
+    dst->console_mask=src->console_mask;
+    CopyMemory(dst->standard,src->standard,sizeof(dst->standard));
+    for(i=0;i<4;++i) {
+        size_t bytes=src->fields[i].size*sizeof(WCHAR);
+        dst->fields[i].data=malloc(bytes);
+        if(!dst->fields[i].data){native_launch_free(dst);return ERROR_NOT_ENOUGH_MEMORY;}
+        dst->fields[i].size=src->fields[i].size;
+        memcpy(dst->fields[i].data,src->fields[i].data,bytes);
     }
-    if(!remaining || header->characters[3]!=remaining ||
-        environment_chars(cursor,remaining)!=remaining)return ERROR_INVALID_DATA;
-    strings[3]=cursor;
     return ERROR_SUCCESS;
 }

@@ -18,12 +18,4 @@
 #define WORKER_IO_CHECKPOINT_COMPLETE 2u
 #define WORKER_IO_KEEP 0u
 #define WORKER_IO_RELEASE 1u
-
-/* Followed by application/command/directory/environment strings. Numeric
- * resource slots are never authority: the authenticated receiver materializes
- * and checks only the allowed resources of its pinned sender. */
-typedef struct run16_native_launch_packet {
-    uint32_t characters[4],console_mask;
-    uint64_t standard[3],capabilities[2];
-} run16_native_launch_packet;
 #endif

@@ -3,5 +3,5 @@
 #include "common/codec/native_launch.h"
 
 /* Bind the suspended target to its authenticated request before execution. */
-DWORD ntvwm_native_launch_start_suspended(BYTE *,DWORD,PROCESS_INFORMATION *);
+DWORD ntvwm_native_launch_start_suspended(const run16_native_start *,DWORD,PROCESS_INFORMATION *);
 #endif

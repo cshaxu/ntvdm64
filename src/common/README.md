@@ -21,7 +21,7 @@ policy. `rpc/` remains a separate sibling for product-specific RPC calls. Generi
 local RPC and I/O mechanics are owned by `src/lib-win32/rpc` and `src/lib-win32/pipe`.
 Final native file-path resolution belongs to `src/lib-win32/file`.
 
-The v70 service IDL is the single method list. MIDL reads it twice. The normal
+The v71 service IDL is the single method list. MIDL reads it twice. The normal
 pass emits signatures. The two-line ACF selects async and context concurrency
 from the same declarations. Preserve the ordering and types of existing calls.
 The management query uses its own RPC interface UUID and separate contract.
@@ -33,8 +33,8 @@ The launcher does not need the Console pipe ABI to use them.
 Worker-base can depend on common. Common has no dependency on either
 role library or any executable-private implementation.
 
-`codec/native_launch` owns the existing bounded packet pack/unpack algorithm,
-including lengths and borrowed string views. It does not create processes,
+`codec/native_launch` validates counted UTF-16 fields, builds borrowed input
+views and manages the lifetime of queued values. MIDL owns serialization. It does not create processes,
 authenticate clients or duplicate capabilities. Those remain endpoint-owned.
 common-codec.lib is its single selected provider; private archives do not
 embed a second copy. Local target materialization is separately declared in

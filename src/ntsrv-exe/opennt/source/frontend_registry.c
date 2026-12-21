@@ -793,7 +793,7 @@ DWORD OpenNtBaseServiceWaitFrontendConsoleRestored(OPENNT_BASE_CONNECTION *calle
              * the inherited parent's reacquisition, outside the state lock. */
             LeaveCriticalSection(&service->lock);
             error=OpenNtBaseServiceSubmitNativeRequest(caller,pid,generation,
-                OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,capability,0,NULL,
+                OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME,capability,NULL,
                 &target,&receipt,&request);
             CloseHandle(capability);
             if(target)CloseHandle(target);

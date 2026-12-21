@@ -4,10 +4,11 @@
 #include <stdint.h>
 #include "common/protocol/frontend_instance.h"
 #include "common/protocol/management.h"
-#include "common/protocol/vdm_protocol.h"
+#include "common/protocol/frontend_protocol.h"
 #include "common/protocol/task_trace.h"
 #include "common/protocol/dos_observation.h"
 #include "common/protocol/native_launch_type.h"
+#include "common/codec/native_launch.h"
 /* Native composition boundary; opaque pointers never enter command records.
  * One service instance per process, matching original BaseSrv globals.
  * Call only after RPC identity authentication. All operations serialized by
@@ -20,7 +21,7 @@ DWORD OpenNtBaseServiceWorkerIoTransition(OPENNT_BASE_CONNECTION *,DWORD,DWORD,D
 DWORD OpenNtBaseServiceWorkerIoCheckpoint(OPENNT_BASE_CONNECTION *,DWORD,DWORD,DWORD,DWORD,DWORD *);
 DWORD OpenNtBaseServiceStartNativeWorker(OPENNT_BASE_CONNECTION *,DWORD,DWORD,DWORD native_type,HANDLE *);
 DWORD OpenNtBaseServiceSubmitNativeRequest(OPENNT_BASE_CONNECTION *,DWORD,DWORD,DWORD,HANDLE,
-    DWORD,BYTE *,HANDLE *,HANDLE *,DWORD *);
+    VDM_NATIVE *,HANDLE *,HANDLE *,DWORD *);
 DWORD OpenNtBaseServiceFinishNativeRequest(OPENNT_BASE_CONNECTION *,DWORD,DWORD,DWORD,DWORD *,DWORD *);
 typedef void (WINAPI *OPENNT_BASE_EMPTY_NOTIFY)(void *);
 /* Copied management identities; PID is display information, not a selector.
@@ -157,7 +158,7 @@ DWORD OpenNtBaseServiceBindConsoleContext(OPENNT_BASE_CONNECTION *,DWORD pid,
 DWORD OpenNtBaseServiceWorkerFrontendCapability(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,HANDLE *capability);
 DWORD OpenNtBaseServiceGetNextNativeCommand(OPENNT_BASE_CONNECTION *,DWORD pid,
-    DWORD generation,DWORD capacity,BYTE *payload,DWORD *bytes,HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,DWORD *request,DWORD *caller_generation);
+    DWORD generation,VDM_NATIVE *start,HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,DWORD *request,DWORD *caller_generation);
 DWORD OpenNtBaseServiceNativeStartupResult(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
     DWORD caller_generation,DWORD request,DWORD status,HANDLE target,HANDLE receipt);
 /* Request identifies an authenticated connection's still-pending original

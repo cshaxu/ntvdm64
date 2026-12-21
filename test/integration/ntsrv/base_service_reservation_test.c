@@ -11,8 +11,6 @@ DWORD fixture_connection_control(BOOL,OPENNT_BASE_CONNECTION *,DWORD,DWORD,HANDL
 
 /* Test-only entry to the actual private copied queue/take implementation.
  * Real RPC authentication/startup remains covered by cross-process fixtures. */
-DWORD fixture_queue_native_command(OPENNT_BASE_CONNECTION *,DWORD,DWORD,HANDLE,DWORD,const BYTE *);
-DWORD fixture_take_native_command(OPENNT_BASE_CONNECTION *,DWORD,DWORD,DWORD,BYTE *,DWORD *,HANDLE *,HANDLE *,HANDLE *,DWORD *);
 DWORD fixture_frontend_notification_denied(OPENNT_BASE_CONNECTION *,DWORD,DWORD,DWORD,BOOL,BOOL *);
 int fixture_io_authority(void);
 int fixture_route_cancellation(void);
@@ -22,14 +20,27 @@ int fixture_shared_worker_residency(void);
 int fixture_management_gui(void);
 int fixture_borrowed_console_identity_loss(void);
 int fixture_native_command_distinct_context(void);
-static const BYTE native_payload[3]={'N','T','C'};
+static const WCHAR native_payload[]=L"NTC";
 #define TEST_NATIVE_CUI_TYPE (sizeof(void *)==8 ? \
     OPENNT_BASE_NATIVE_LAUNCH_WIN64_CUI : OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI)
 static DWORD test_native_request;
-#define queue_native_fixture(a,b,c,d,e) \
-    fixture_queue_native_command(a,b,c,d,3,e)
-#define take_native_fixture(a,b,c,d,e,f,g,h,i) \
-    fixture_take_native_command(a,b,c,d,e,f,g,h,i,&test_native_request)
+static DWORD queue_native_fixture(OPENNT_BASE_CONNECTION *connection,DWORD pid,
+    DWORD generation,HANDLE capability,PCWSTR command)
+{
+    run16_native_start payload={L"fixture.exe",command,L".",L""};
+    VDM_NATIVE view;
+    DWORD error=native_launch_view(&view,&payload);
+    if(error)return error;
+    return service_queue_native_command(connection,pid,generation,
+        OPENNT_BASE_NATIVE_REQUEST_LAUNCH,capability,&view);
+}
+static DWORD take_native_fixture(OPENNT_BASE_CONNECTION *connection,DWORD pid,
+    DWORD generation,VDM_NATIVE *start,HANDLE *sender,HANDLE *execution,HANDLE *frontend)
+{
+    DWORD caller_generation=0;
+    return service_take_native_command(connection,pid,generation,start,
+        sender,execution,frontend,&test_native_request,&caller_generation);
+}
 #include "common/protocol/frontend_protocol.h"
 #define complete_test_request(a,b,c) \
     OpenNtBaseServiceCompleteNativeRequest(a,b,c,test_native_request,37,0,0)
@@ -666,10 +677,11 @@ typedef struct NATIVE_COMMAND_WAIT_TEST {
 static DWORD WINAPI native_command_wait(void *context)
 {
     NATIVE_COMMAND_WAIT_TEST *test=context;
-    BYTE payload;DWORD bytes=0;
+    VDM_NATIVE start={0};
     SetEvent(test->started);
     test->error=OpenNtBaseServiceGetNextNativeCommand(test->connection,test->pid,test->generation,
-        1,&payload,&bytes,&test->caller,&test->execution,&test->frontend,&test->request,&test->caller_generation);
+        &start,&test->caller,&test->execution,&test->frontend,&test->request,&test->caller_generation);
+    native_launch_free(&start);
     return test->error;
 }
 static void WINAPI frontend_notification_cleanup(void *context);
@@ -1312,7 +1324,7 @@ int main(int argc,char **argv)
             CHECK(!frontend_pair(&server,&client));
             {
                 HANDLE sender=NULL,execution=NULL,io_capability=NULL;
-                BYTE actual[4]={0};DWORD count=0,completed_request=0;
+                VDM_NATIVE actual={0};DWORD completed_request=0;
                 CHECK(queue_native_fixture(launcher,GetCurrentProcessId(),
                     launcherGeneration+1,capability,native_payload)==ERROR_ACCESS_DENIED);
                 CHECK(queue_native_fixture(launcher,GetCurrentProcessId(),
@@ -1324,15 +1336,16 @@ int main(int argc,char **argv)
                 CHECK(queue_native_fixture(launcher,GetCurrentProcessId(),
                     launcherGeneration,capability,native_payload)==ERROR_BUSY);
                 CHECK(take_native_fixture(root,initial_process.dwProcessId,root_generation,
-                    sizeof(actual),actual,&count,&sender,&execution,&io_capability)==ERROR_ACCESS_DENIED);
+                    &actual,&sender,&execution,&io_capability)==ERROR_ACCESS_DENIED);
                 CHECK(take_native_fixture(worker,child.dwProcessId,workerGeneration+1,
-                    sizeof(actual),actual,&count,&sender,&execution,&io_capability)==ERROR_ACCESS_DENIED);
+                    &actual,&sender,&execution,&io_capability)==ERROR_ACCESS_DENIED);
                 CHECK(take_native_fixture(worker,child.dwProcessId,workerGeneration,
-                    2,actual,&count,&sender,&execution,&io_capability)==ERROR_INSUFFICIENT_BUFFER);
-                CHECK(!count && !sender && !execution && !io_capability && !test_native_request);
+                    NULL,&sender,&execution,&io_capability)==ERROR_INVALID_PARAMETER);
+                CHECK(!actual.fields[1].data && !sender && !execution && !io_capability && !test_native_request);
                 CHECK(!take_native_fixture(worker,child.dwProcessId,workerGeneration,
-                    sizeof(actual),actual,&count,&sender,&execution,&io_capability));
-                CHECK(count==3 && !memcmp(actual,native_payload,3));
+                    &actual,&sender,&execution,&io_capability));
+                CHECK(!native_launch_validate(&actual) && !wcscmp(actual.fields[1].data,native_payload));
+                native_launch_free(&actual);
                 CHECK(execution && io_capability && GetProcessId(sender)==GetCurrentProcessId());
                 completed_request=test_native_request;
                 /* The worker, not a launcher-supplied number, binds its
@@ -1377,8 +1390,8 @@ int main(int argc,char **argv)
                 CloseHandle(retained);retained=NULL;
                 CloseHandle(sender);CloseHandle(execution);CloseHandle(io_capability);
                 CHECK(take_native_fixture(worker,child.dwProcessId,workerGeneration,
-                    sizeof(actual),actual,&count,&sender,&execution,&io_capability)==ERROR_NOT_FOUND);
-                CHECK(!count && !sender && !execution && !io_capability);
+                    &actual,&sender,&execution,&io_capability)==ERROR_NOT_FOUND);
+                CHECK(!actual.fields[1].data && !sender && !execution && !io_capability);
                 /* A no-command result clears the request. Keep the prior ID for
                  * the subsequent completion proof. */
                 test_native_request=completed_request;
@@ -1468,10 +1481,10 @@ int main(int argc,char **argv)
             }
             {
                 HANDLE sender=NULL,execution=NULL,io_capability=NULL;
-                BYTE actual[4];DWORD count=0;
+                VDM_NATIVE actual={0};
                 CHECK(take_native_fixture(worker,child.dwProcessId,workerGeneration,
-                    sizeof(actual),actual,&count,&sender,&execution,&io_capability)==ERROR_NOT_FOUND);
-                CHECK(!count && !sender && !execution && !io_capability);
+                    &actual,&sender,&execution,&io_capability)==ERROR_NOT_FOUND);
+                CHECK(!actual.fields[1].data && !sender && !execution && !io_capability);
             }
             CHECK(WaitForSingleObject(child.hProcess,0)==WAIT_TIMEOUT);
             CHECK(OpenNtBaseServiceWorkerFrontendCapability(worker,child.dwProcessId,
@@ -1505,12 +1518,12 @@ int main(int argc,char **argv)
                 launcherGeneration,capability)==ERROR_ACCESS_DENIED);
             CHECK(OpenNtBaseServiceAttachFrontendRequestInstance(root,initial_process.dwProcessId,old_generation,&root->frontend.key,
                 request,client,ready)==ERROR_ACCESS_DENIED);
-            {BYTE actual[4];DWORD count=0,caller_generation=0,command_request=0;
+            {VDM_NATIVE actual={0};DWORD caller_generation=0,command_request=0;
                 HANDLE sender=NULL,execution=NULL,io_capability=NULL;
                 CHECK(OpenNtBaseServiceGetNextNativeCommand(worker,child.dwProcessId,workerGeneration,
-                    sizeof(actual),actual,&count,&sender,&execution,&io_capability,
+                    &actual,&sender,&execution,&io_capability,
                     &command_request,&caller_generation)==ERROR_CANCELLED);
-                CHECK(!count && !sender && !execution && !io_capability &&
+                CHECK(!actual.fields[1].data && !sender && !execution && !io_capability &&
                     !command_request && !caller_generation);}
             CHECK(!OpenNtBaseServiceDisconnect(root));root=NULL;
             CloseHandle(shutdown);shutdown=NULL;
@@ -1581,8 +1594,9 @@ int main(int argc,char **argv)
     if (argc==2 && !strcmp(argv[1],"--native-command")) {
         HANDLE capability=CreateEventW(NULL,TRUE,FALSE,NULL),wrong=CreateEventW(NULL,TRUE,FALSE,NULL);
         HANDLE sender=NULL,execution=NULL,expected=NULL,io=NULL;
-        DWORD request=0,transferred=0;
-        BYTE payload[3]={'N','T','C'},actual[4]={0};
+        DWORD request=0;
+        WCHAR payload[]=L"NTC";
+        VDM_NATIVE actual={0};
         BOOL (WINAPI *compare)(HANDLE,HANDLE)=(BOOL (WINAPI *)(HANDLE,HANDLE))
             GetProcAddress(GetModuleHandleW(L"kernelbase.dll"),"CompareObjectHandles");
         CHECK(capability && wrong && compare);
@@ -1619,8 +1633,16 @@ int main(int argc,char **argv)
             wrong,native_payload)==ERROR_ACCESS_DENIED);
         CHECK(queue_native_fixture(launcher,GetCurrentProcessId(),launcherGeneration,
             capability,NULL)==ERROR_INVALID_PARAMETER);
-        CHECK(fixture_queue_native_command(launcher,GetCurrentProcessId(),launcherGeneration,
-            capability,NATIVE_LAUNCH_MAX_BYTES+1,native_payload)==ERROR_INVALID_PARAMETER);
+        {
+            run16_native_start launch={L"fixture.exe",payload,L".",L""};
+            VDM_NATIVE bad;
+            HANDLE target=NULL,receipt=NULL;
+            CHECK(!native_launch_view(&bad,&launch));
+            bad.fields[3].size=NATIVE_LAUNCH_MAX_BYTES;
+            CHECK(OpenNtBaseServiceSubmitNativeRequest(launcher,GetCurrentProcessId(),launcherGeneration,
+                OPENNT_BASE_NATIVE_REQUEST_LAUNCH,NULL,&bad,&target,&receipt,&request)==ERROR_INVALID_DATA);
+            CHECK(!target && !receipt && !request);
+        }
         /* Delivery carries the admitted worker origin, not a launcher-local
          * root/Console locator. Both authentic references must alias. */
         CHECK(!OpenNtBaseServiceAcquireConsoleContext(worker,laterChild.dwProcessId,workerGeneration,
@@ -1631,26 +1653,27 @@ int main(int argc,char **argv)
         CHECK(queue_native_fixture(launcher,GetCurrentProcessId(),launcherGeneration,
             capability,native_payload)==ERROR_BUSY);
         CHECK(take_native_fixture(launcher,GetCurrentProcessId(),launcherGeneration,
-            sizeof(actual),actual,&transferred,&sender,&execution,&io)==ERROR_ACCESS_DENIED && !transferred && !sender && !execution);
+            &actual,&sender,&execution,&io)==ERROR_ACCESS_DENIED && !actual.fields[1].data && !sender && !execution);
         CHECK(OpenNtBaseServiceFrontendRequestInstance(later,child.dwProcessId,laterGeneration,&later->frontend.key,&request,&sender)==ERROR_NOT_FOUND);
         CHECK(WaitForSingleObject(capability,0)==WAIT_TIMEOUT); /* Execution does not wake presentation. */
         CHECK(take_native_fixture(worker,laterChild.dwProcessId,workerGeneration,
-            2,actual,&transferred,&sender,&execution,&io)==ERROR_INSUFFICIENT_BUFFER);
-        CHECK(!transferred && !sender && !execution && !io && !test_native_request);
+            NULL,&sender,&execution,&io)==ERROR_INVALID_PARAMETER);
+        CHECK(!actual.fields[1].data && !sender && !execution && !io && !test_native_request);
         CHECK(!take_native_fixture(worker,laterChild.dwProcessId,workerGeneration,
-            sizeof(actual),actual,&transferred,&sender,&execution,&io));
-        CHECK(transferred==3 && !memcmp(actual,native_payload,3));
+            &actual,&sender,&execution,&io));
+        CHECK(!native_launch_validate(&actual) && !wcscmp(actual.fields[1].data,native_payload));
         CHECK(GetProcessId(sender)==GetCurrentProcessId() && compare(execution,expected) && compare(io,capability));
         CHECK(!SetEvent(execution) && GetLastError()==ERROR_ACCESS_DENIED);
         CHECK(!OpenNtBaseServiceDisconnect(launcher));launcher=NULL;
         /* Delivered bytes/capabilities survive sender rundown; they do not
          * depend on a transport owned by the short-lived launcher. */
-        CHECK(!memcmp(actual,native_payload,3) && GetProcessId(sender)==GetCurrentProcessId());
+        CHECK(!wcscmp(actual.fields[1].data,native_payload) && GetProcessId(sender)==GetCurrentProcessId());
+        native_launch_free(&actual);
         CHECK(compare(execution,expected) && compare(io,capability));
         CloseHandle(sender);CloseHandle(execution);CloseHandle(io);
         CHECK(!complete_test_request(worker,laterChild.dwProcessId,workerGeneration));
         CHECK(take_native_fixture(worker,laterChild.dwProcessId,workerGeneration,
-            sizeof(actual),actual,&transferred,&sender,&execution,&io)==ERROR_NOT_FOUND && !transferred && !sender && !execution);
+            &actual,&sender,&execution,&io)==ERROR_NOT_FOUND && !actual.fields[1].data && !sender && !execution);
         CHECK(WaitForSingleObject(capability,0)==WAIT_TIMEOUT);
         CHECK(!OpenNtBaseServiceConnect(service,self,&launcher,&launcherGeneration));
         {
@@ -1664,8 +1687,8 @@ int main(int argc,char **argv)
         CHECK(!queue_native_fixture(launcher,GetCurrentProcessId(),launcherGeneration,capability,native_payload));
         CHECK(!OpenNtBaseServiceDisconnect(launcher));launcher=NULL;
         CHECK(take_native_fixture(worker,laterChild.dwProcessId,workerGeneration,
-            sizeof(actual),actual,&transferred,&sender,&execution,&io)==ERROR_NOT_FOUND);
-        CHECK(!transferred && !sender && !execution && !io && !test_native_request);
+            &actual,&sender,&execution,&io)==ERROR_NOT_FOUND);
+        CHECK(!actual.fields[1].data && !sender && !execution && !io && !test_native_request);
         CHECK(!OpenNtBaseServiceConnect(service,self,&launcher,&launcherGeneration));
         {
             HANDLE retained=NULL;DWORD generation=0;
@@ -1678,8 +1701,8 @@ int main(int argc,char **argv)
         CHECK(!queue_native_fixture(launcher,GetCurrentProcessId(),launcherGeneration,capability,native_payload));
         CHECK(!OpenNtBaseServiceDisconnect(later));later=NULL;
         CHECK(take_native_fixture(worker,laterChild.dwProcessId,workerGeneration,
-            sizeof(actual),actual,&transferred,&sender,&execution,&io)==ERROR_NOT_FOUND);
-        CHECK(!transferred && !sender && !execution && !io && !test_native_request);
+            &actual,&sender,&execution,&io)==ERROR_NOT_FOUND);
+        CHECK(!actual.fields[1].data && !sender && !execution && !io && !test_native_request);
         CHECK(queue_native_fixture(launcher,GetCurrentProcessId(),launcherGeneration,
             capability,native_payload)==ERROR_ACCESS_DENIED);
         CHECK(!OpenNtBaseServiceDisconnect(launcher));
@@ -1889,7 +1912,8 @@ int main(int argc,char **argv)
         CHECK(!fixture_connection_control(TRUE,worker,child.dwProcessId,workerGeneration,&close));
         CHECK(!fixture_connection_control(FALSE,worker,child.dwProcessId,workerGeneration,&shutdown));
         CHECK(WaitForSingleObject(close,0)==WAIT_TIMEOUT);
-        CHECK(!OpenNtBaseServiceTerminateWorker(service,child.dwProcessId));
+        OPENNT_BASE_MANAGEMENT_KEY closeKey={epoch,MANAGEMENT_WORKER,workerGeneration,0};
+        CHECK(!OpenNtBaseServiceCloseManagementNode(service,&closeKey));
         CHECK(WaitForSingleObject(shutdown,0)==WAIT_TIMEOUT);
         /* The instruction has not fired yet, but the close decision already
          * forbids publishing another original task into this worker. */
@@ -2689,7 +2713,8 @@ int main(int argc,char **argv)
             CHECK(close.closed);
             close_thread=CreateThread(NULL,0,acknowledge_native_close,&close,0,NULL);
             CHECK(close_thread);
-            CHECK(OpenNtBaseServiceTerminateWorker(service,child.dwProcessId)==ERROR_SUCCESS);
+            OPENNT_BASE_MANAGEMENT_KEY closeKey={managementEpoch,MANAGEMENT_WORKER,workerGeneration,0};
+            CHECK(OpenNtBaseServiceCloseManagementNode(service,&closeKey)==ERROR_SUCCESS);
             CHECK(WaitForSingleObject(close_thread,5000)==WAIT_OBJECT_0 &&
                 GetExitCodeThread(close_thread,&exitCode) && !exitCode &&
                 close.observed==WAIT_OBJECT_0 && WaitForSingleObject(close.closed,0)==WAIT_OBJECT_0);
@@ -3050,7 +3075,8 @@ int main(int argc,char **argv)
         PSHAREDWOWRECORD original_head=BaseSrvFindSharedWowBySequence(wowGeneration);
         CHECK(original_head && original_head->SequenceNumber==wowGeneration);
         CHECK(!fixture_connection_control(FALSE,wowWorker,wowChild.dwProcessId,wowGeneration,&shutdown));
-        CHECK(!OpenNtBaseServiceTerminateWorker(service,wowChild.dwProcessId));
+        OPENNT_BASE_MANAGEMENT_KEY closeKey={managementEpoch,MANAGEMENT_WORKER,wowGeneration,0};
+        CHECK(!OpenNtBaseServiceCloseManagementNode(service,&closeKey));
         CHECK(WaitForSingleObject(shutdown,0)==WAIT_OBJECT_0);
         OpenNtBaseEncodeCheckCommand(&check,&wire);
         CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,

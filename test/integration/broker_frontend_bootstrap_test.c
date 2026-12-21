@@ -361,24 +361,21 @@ static int result_worker(void)
     common_frontend_key keys[2]={{0}};HANDLE instance_events[4]={0};
     WCHAR mode[2];BOOL instances=GetEnvironmentVariableW(L"T477_FRONTEND_INSTANCE_FIXTURE",mode,2)!=0;
     DWORD index;
-    BYTE *payload=NULL;WCHAR *strings[4];run16_native_launch_packet packet;
+    VDM_NATIVE packet={0};
     HANDLE caller=NULL,execution=NULL,frontend=NULL,receipt=NULL;
     STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION target={0};
-    DWORD error,bytes=0,request=0,generation=0,exit_code=0;
-    payload=HeapAlloc(GetProcessHeap(),0,NATIVE_LAUNCH_MAX_BYTES);
-    if(!payload)return ERROR_NOT_ENOUGH_MEMORY;
+    DWORD error,request=0,generation=0,exit_code=0;
     error=OpenNtBaseClientConnectCurrent();
     if(!error)error=OpenNtBaseClientRegisterNativeBackend(NULL);
     if(!error && instances)error=instance_rpc_begin(keys,instance_events);
     if(!error && instances)error=vm_host_begin(&vm);
-    if(!error)error=OpenNtBaseClientGetNextNativeCommand(NATIVE_LAUNCH_MAX_BYTES,payload,
-        &bytes,&caller,&execution,&frontend,&request,&generation);
-    if(!error)error=run16_native_launch_unpack(payload,bytes,&packet,strings);
+    if(!error)error=OpenNtBaseClientGetNextNativeCommand(&packet,&caller,&execution,&frontend,&request,&generation);
+    if(!error)error=native_launch_validate(&packet);
     if(!error) {
         receipt=CreateEventW(NULL,TRUE,FALSE,NULL);
         if(!receipt)error=GetLastError();
     }
-    if(!error && !CreateProcessW(strings[0],strings[1],NULL,NULL,FALSE,CREATE_SUSPENDED,
+    if(!error && !CreateProcessW(packet.fields[0].data,packet.fields[1].data,NULL,NULL,FALSE,CREATE_SUSPENDED,
         NULL,NULL,&startup,&target))error=GetLastError();
     if(!error)error=OpenNtBaseClientBindNativeTarget(request,target.hProcess,receipt);
     if(!error && ResumeThread(target.hThread)==(DWORD)-1)error=GetLastError();
@@ -408,7 +405,7 @@ static int result_worker(void)
     if(target.hThread)CloseHandle(target.hThread);
     if(caller)CloseHandle(caller);if(execution)CloseHandle(execution);
     if(frontend)CloseHandle(frontend);if(receipt)CloseHandle(receipt);
-    HeapFree(GetProcessHeap(),0,payload);OpenNtBaseClientDisconnectCurrent();return (int)error;
+    native_launch_free(&packet);OpenNtBaseClientDisconnectCurrent();return (int)error;
 }
 static int native_io_error(BOOL instances)
 {

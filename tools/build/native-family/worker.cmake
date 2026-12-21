@@ -13,7 +13,7 @@ family_image("worker-task-observation-test.exe" "/nologo /machine:x64 /subsystem
 family_unit("obj/ntvwm/next_command.obj" "${NTVDM_REPO}/src/ntvwm-exe/next_command.c" "${native_flags} /we4013 /I frontend-font /O2" "obj/basesrv/service.h")
 family_unit("obj/tests/ntvwm_next_command.obj" "${NTVDM_REPO}/test/ntvwm-exe/ntvwm_next_command_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("ntvwm-next-command-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  "obj/tests/ntvwm_next_command.obj" "obj/ntvwm/next_command.obj" "kernel32.lib")
+  "obj/tests/ntvwm_next_command.obj" "obj/ntvwm/next_command.obj" "common-codec.lib" "kernel32.lib")
 family_unit("obj/ntvwm/main.obj" "${NTVDM_REPO}/src/ntvwm-exe/main.c" "${native_flags} /we4013 /I \"${CMAKE_BINARY_DIR}/frontend-font\" /I frontend-font /O2" "obj/basesrv/service.h")
 family_unit("obj/ntvwm/presentation.obj" "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" "${native_flags} /we4013 /I frontend-font /O2" "obj/basesrv/service.h")
 family_unit("obj/compat/native_console_publication.obj" "${NTVDM_REPO}/src/ntvwm-exe/native_publication.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")

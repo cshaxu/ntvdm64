@@ -18,30 +18,16 @@ struct ntvwm_executions {
 typedef struct ntvwm_execution {
     ntvwm_executions *owner;
     HANDLE root_capability,sender,execution;
-    BYTE *payload;
-    DWORD bytes;
+    VDM_NATIVE start;
     DWORD request,preflight_error,caller_generation;
 } ntvwm_execution;
 static void release_request(ntvwm_execution *request)
 {
-    if(request->payload)HeapFree(GetProcessHeap(),0,request->payload);
+    native_launch_free(&request->start);
     if(request->sender)CloseHandle(request->sender);
     if(request->execution)CloseHandle(request->execution);
     if(request->root_capability)CloseHandle(request->root_capability);
     HeapFree(GetProcessHeap(),0,request);
-}
-/* Before the serving thread exists, the caller still owns the broker command
- * attachments.  Keep that common worker-base failure contract intact: the
- * caller completes and disposes the command exactly once. */
-static void release_unstarted_request(ntvwm_execution *request)
-{
-    if(!request)return;
-    request->root_capability=NULL;
-    request->payload=NULL;
-    request->sender=NULL;
-    request->execution=NULL;
-    request->request=0;
-    release_request(request);
 }
 static void finish_request(ntvwm_executions *owner)
 {
@@ -62,31 +48,27 @@ void ntvwm_executions_note_broker_failure(ntvwm_executions *owner,DWORD error)
     LeaveCriticalSection(&owner->lock);
     if(fault)fault(context,error);
 }
-static DWORD launch_request(ntvwm_execution *request,BYTE *payload,DWORD bytes,
-    HANDLE receipt,HANDLE *target)
+static DWORD launch_request(ntvwm_execution *request,HANDLE receipt,HANDLE *target)
 {
-    run16_native_launch_packet header;
+    const VDM_NATIVE *header=&request->start;
     run16_native_start start={0};
-    WCHAR *strings[4];HANDLE local[3]={0};DWORD i,j,error;
-    error=run16_native_launch_unpack(payload,bytes,&header,strings);
-    if(error)return error;
-    /* These authorities come only from broker attachments, not wire numbers. */
-    if(header.capabilities[0] || header.capabilities[1])return ERROR_INVALID_DATA;
-    start.application=*strings[0] ? strings[0] : NULL;start.command=strings[1];
-    start.directory=strings[2];start.environment=strings[3];
-    start.console_mask=request->root_capability ? header.console_mask : 0;
+    HANDLE local[3]={0};DWORD i,j,error=ERROR_SUCCESS;
+    start.application=*header->fields[0].data ? header->fields[0].data : NULL;
+    start.command=header->fields[1].data;
+    start.directory=header->fields[2].data;start.environment=header->fields[3].data;
+    start.console_mask=request->root_capability ? header->console_mask : 0;
     start.capabilities[0]=request->root_capability;start.capabilities[1]=request->execution;
     for(i=0;i<3;++i) {
         HANDLE source;
-        if(header.standard[i]>(uint64_t)(ULONG_PTR)-1) { error=ERROR_INVALID_HANDLE;goto done; }
-        source=(HANDLE)(ULONG_PTR)header.standard[i];
-        if(header.console_mask&(1u<<i)) {
+        if((uint64_t)header->standard[i]>(uint64_t)(ULONG_PTR)-1) { error=ERROR_INVALID_HANDLE;goto done; }
+        source=(HANDLE)(ULONG_PTR)header->standard[i];
+        if(header->console_mask&(1u<<i)) {
             /* GUI inherits redirected files/pipes but no text Console or
              * frontend capability from its launcher/worker. */
             start.standard[i]=NULL;continue;
         }
         if(!source || source==INVALID_HANDLE_VALUE) { start.standard[i]=source;continue; }
-        for(j=0;j<i;++j)if(header.standard[j]==header.standard[i] && local[j])break;
+        for(j=0;j<i;++j)if(header->standard[j]==header->standard[i] && local[j])break;
         if(j<i)local[i]=local[j];
         else if(!DuplicateHandle(request->sender,source,GetCurrentProcess(),&local[i],
             0,FALSE,DUPLICATE_SAME_ACCESS)) { error=GetLastError();goto done; }
@@ -97,9 +79,8 @@ static DWORD launch_request(ntvwm_execution *request,BYTE *payload,DWORD bytes,
         start.standard[i]=local[i];
     }
     {
-        BYTE *local_payload=NULL;DWORD local_bytes=0;PROCESS_INFORMATION process={0};
-        error=run16_native_launch_pack(&start,&local_payload,&local_bytes);
-        if(!error)error=ntvwm_native_launch_start_suspended(local_payload,local_bytes,&process);
+        PROCESS_INFORMATION process={0};
+        error=ntvwm_native_launch_start_suspended(&start,header->fields[3].size,&process);
         if(!error) {
             nthook_context hook;
             error=nthook_context_paths(&hook);
@@ -113,7 +94,6 @@ static DWORD launch_request(ntvwm_execution *request,BYTE *payload,DWORD bytes,
          * never decide direct-command admission or completion. */
         if(!error)error=OpenNtBaseClientBindNativeTarget(request->request,process.hProcess,receipt);
         if(!error && ResumeThread(process.hThread)==(DWORD)-1)error=GetLastError();
-        if(local_payload)HeapFree(GetProcessHeap(),0,local_payload);
         if(!error) {
             if(process.hThread)CloseHandle(process.hThread);
             *target=process.hProcess;
@@ -135,9 +115,9 @@ static DWORD WINAPI serve(void *context)
     ntvwm_execution *request=context;
     ntvwm_executions *owner=request->owner;
     DWORD startup_status=ERROR_SUCCESS;
-    BYTE *payload=request->payload;HANDLE target=NULL,receipt=NULL;DWORD error=ERROR_SUCCESS;
+    HANDLE target=NULL,receipt=NULL;DWORD error=ERROR_SUCCESS;
     BOOL bound=FALSE,broker_completed=FALSE;
-    if(!request->bytes) {
+    if(!request->request) {
         startup_status=owner->io.begin ? owner->io.begin(owner->io.context,owner->stop) : ERROR_NOT_SUPPORTED;
         if(!startup_status) {
             if(owner->io.release_launch)owner->io.release_launch(owner->io.context);
@@ -148,8 +128,7 @@ static DWORD WINAPI serve(void *context)
         if(error)ntvwm_executions_note_broker_failure(owner,error);
         goto done;
     }
-    if(!payload || request->bytes<sizeof(run16_native_launch_packet) ||
-        request->bytes>NATIVE_LAUNCH_MAX_BYTES) {
+    if(native_launch_validate(&request->start)) {
         startup_status=ERROR_INVALID_DATA;
     } else if(request->preflight_error) {
         /* Publish validation failure before completing the broker record. */
@@ -164,7 +143,7 @@ static DWORD WINAPI serve(void *context)
                 owner->io.begin,owner->io.context,owner->stop);
             bound=request->root_capability!=NULL && !startup_status;
         }
-        if(!startup_status)startup_status=launch_request(request,payload,request->bytes,receipt,&target);
+        if(!startup_status)startup_status=launch_request(request,receipt,&target);
         if(bound && owner->io.release_launch)owner->io.release_launch(owner->io.context);
     }
     error=OpenNtBaseClientNativeStartupResult(request->caller_generation,request->request,
@@ -268,28 +247,27 @@ DWORD ntvwm_execution_start(ntvwm_executions *owner,ntvwm_next_command *command,
 {
     ntvwm_execution *request;
     DWORD error;HANDLE thread;
-    /* A zero-length command is the existing broker I/O-resume request,
-     * not a Direct target. */
+    /* The caller retains the command and all attachments until thread creation succeeds. */
     if(!owner || !command)return ERROR_INVALID_PARAMETER;
     request=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*request));
     if(!request)return ERROR_NOT_ENOUGH_MEMORY;
     request->owner=owner;request->root_capability=command->frontend;
-    request->payload=command->payload;request->bytes=command->bytes;request->sender=command->sender;
+    request->start=command->start;request->sender=command->sender;
     request->execution=command->execution;request->request=command->request;
     request->caller_generation=command->caller_generation;
     request->preflight_error=preflight_error;
     EnterCriticalSection(&owner->lock);
     if(WaitForSingleObject(owner->stop,0)!=WAIT_TIMEOUT) {
-        LeaveCriticalSection(&owner->lock);release_unstarted_request(request);return ERROR_OPERATION_ABORTED;
+        LeaveCriticalSection(&owner->lock);HeapFree(GetProcessHeap(),0,request);return ERROR_OPERATION_ABORTED;
     }
     if(!owner->active && !ResetEvent(owner->idle)) {
         error=GetLastError();LeaveCriticalSection(&owner->lock);
-        release_unstarted_request(request);return error;
+        HeapFree(GetProcessHeap(),0,request);return error;
     }
     ++owner->active;
     LeaveCriticalSection(&owner->lock);
     thread=CreateThread(NULL,0,serve,request,0,NULL);
-    if(!thread) { error=GetLastError();release_unstarted_request(request);finish_request(owner);return error; }
+    if(!thread) { error=GetLastError();HeapFree(GetProcessHeap(),0,request);finish_request(owner);return error; }
     /* Only the live serving thread owns these handles from this point. */
     ZeroMemory(command,sizeof(*command));
     CloseHandle(thread);return ERROR_SUCCESS;

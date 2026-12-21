@@ -1,18 +1,20 @@
 #include "ntvwm-exe/next_command.h"
 #include <stdio.h>
-#include <string.h>
+#include <wchar.h>
 
 static HANDLE source[3];
-static DWORD source_error,completed,source_bytes=4;
+static DWORD source_error,completed,resume;
 
-DWORD OpenNtBaseClientGetNextNativeCommand(DWORD capacity,BYTE *payload,DWORD *bytes,HANDLE *sender,HANDLE *execution,
+DWORD OpenNtBaseClientGetNextNativeCommand(VDM_NATIVE *start,HANDLE *sender,HANDLE *execution,
     HANDLE *frontend,DWORD *request,DWORD *caller_generation)
 {
-    if(capacity<source_bytes)return ERROR_INSUFFICIENT_BUFFER;
-    if(source_bytes)CopyMemory(payload,"RPC!",source_bytes);
-    *bytes=source_bytes;
+    if(!resume) {
+        start->fields[1].data=_wcsdup(L"RPC!");
+        if(!start->fields[1].data)return ERROR_NOT_ENOUGH_MEMORY;
+        start->fields[1].size=5;
+    }
     *sender=source[0];*execution=source[1];*frontend=source[2];
-    *request=77;
+    *request=resume ? 0 : 77;
     *caller_generation=88;
     return source_error;
 }
@@ -51,24 +53,24 @@ int main(void)
 
     CHECK(open_sources());source_error=ERROR_SUCCESS;
     CHECK(ntvwm_get_next_command(&command)==ERROR_SUCCESS);
-    CHECK(command.payload && command.bytes==4 && !memcmp(command.payload,"RPC!",4));
+    CHECK(command.start.fields[1].data && command.start.fields[1].size==5 && !wcscmp(command.start.fields[1].data,L"RPC!"));
     CHECK(command.sender==source[0] &&
         command.execution==source[1] && command.frontend==source[2] && command.request==77 && command.caller_generation==88);
     ntvwm_dispose_next_command(&command);
-    CHECK(!command.payload && !command.bytes && !command.sender && !command.execution && !command.frontend && !command.request && !command.caller_generation);
+    CHECK(!command.start.fields[1].data && !command.start.fields[1].size && !command.sender && !command.execution && !command.frontend && !command.request && !command.caller_generation);
     ZeroMemory(source,sizeof(source));
 
     CHECK(open_sources());source_error=ERROR_ACCESS_DENIED;
     CHECK(ntvwm_get_next_command(&command)==ERROR_ACCESS_DENIED);
-    CHECK(!command.payload && !command.bytes && !command.sender && !command.execution && !command.frontend && !command.request && !command.caller_generation);
+    CHECK(!command.start.fields[1].data && !command.start.fields[1].size && !command.sender && !command.execution && !command.frontend && !command.request && !command.caller_generation);
     for(index=0;index<ARRAYSIZE(source);++index) {
         CHECK(WaitForSingleObject(source[index],0)==WAIT_FAILED);
         source[index]=NULL;
     }
 
-    CHECK(open_sources());source_error=ERROR_SUCCESS;source_bytes=0;
+    CHECK(open_sources());source_error=ERROR_SUCCESS;resume=1;
     CHECK(ntvwm_get_next_command(&command)==ERROR_SUCCESS);
-    CHECK(!command.payload && !command.bytes && command.sender && command.request==77);
+    CHECK(!command.start.fields[1].data && !command.start.fields[1].size && command.sender && !command.request);
     ntvwm_dispose_next_command(&command);ZeroMemory(source,sizeof(source));
 
     completed=91;

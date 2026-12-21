@@ -314,7 +314,7 @@ worker_link("v7-graphics-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.
   INPUTS "obj/tests/v7_graphics_test.obj" "obj/compat/dib.obj")
 worker_unit("obj/tests/ntvwm_next_command.obj" "${NTVDM_REPO}/test/ntvwm-exe/ntvwm_next_command_test.c" "${profile_49}")
 worker_link("ntvwm-next-command-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/ntvwm_next_command.obj" "obj/ntvwm/next_command.obj")
+  INPUTS "obj/tests/ntvwm_next_command.obj" "obj/ntvwm/next_command.obj" "common-codec.lib")
 worker_unit("obj/tests/frontend_window_library.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_library_test.c" "${profile_56}")
 worker_link("frontend-window-library-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/frontend_window_library.obj" "frontend-window.lib" "frontend-base.lib" "obj/ntvwm/native_text.obj")
