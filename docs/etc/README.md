@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T511 closure](../history/m0-t511-closure.md) and [pre-existing build residue](evidence/t511-retained.csv).
+
 [T511 S8 SOL startup and Options attribution](evidence/t511-s8.md).
 
 [T511 S7 final release replay](evidence/t511-s7.md).

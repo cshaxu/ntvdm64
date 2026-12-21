@@ -2,67 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T511 S8** - Attribute SOL first Options latency.
-Latest completed work is [S7](../etc/evidence/t511-s7.md).
+**No active M/T/S packet.** The owner closed T511 S8 and T511.
+The [queue](QUEUE.md) contains the remaining candidates.
 
-## Active Packet
+## T511 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T511 S8 P4-P6, Ordinary, main. |
-| Admission And Approval | Owner requests parallel investigation and a proposal after attribution. |
-| Original Owner Request | Explain the higher SOL first-open median in S7 and split elapsed time by stage. |
-| Candidate Proposal | [WOW refresh](../proposals/proposal-wow-window-refresh-002.md). |
-| Objective | Separate application startup, command delivery, dialog work and detection on matched releases. |
-| Non-goals | No production changes, new runtime paths or claims from a single trial. |
-| Reference Baseline | [S7](../etc/evidence/t511-s7.md), t510s19b and t511s6a. |
-| Files And ABI Surface | Test-only WOW performance observer and evidence, no ABI change. |
-| Applicable Rules | Source policy, diagnostic separation and scoped cleanup. |
-| Verification | Focused x86 SOL private desktop replay, verified release packages and current CPU selection. |
-| Expected Markers | Real Options, 13 children, focus, close and responsive parent, matched timestamps. |
-| Asset Needs | Existing SOL and published release archives. |
-| Reporting Requirements | Report distributions, limitations and measured cause before proposing changes. |
-| Stop Conditions | No production optimization before review. Protect other sessions. |
-| Exit Criteria | Explain repeatable differences or bound their attribution and document next decisions. |
-| Similar-Issue Sweep | Main readiness, other dialog observers and historical measurements. |
-
-[S8 attribution](../etc/evidence/t511-s8.md) completed on both releases.
-The early command overlaps startup GDI reads. The S7 version delta did
-not reproduce. Owner approved P4 settled timing, P5 diagnostic pixel cost
-and P6 evaluation of semantics-preserving options with zero mirror delta.
-Use separate instrumentation and unmodified release timings.
-P4–P6 measured 6044 pixel calls in six diagnostic runs and checked
-the released package independently. Retain native GDI. Await owner review.
-
-## S7 Closure Record
-
-[Final replay](../etc/evidence/t511-s7.md) covers both releases, focus,
-resource counts and higher median SOL first-open time. No general speedup claimed.
-t511s6a Large 47/47, dual hashes verified. B 12374, C1 436, joint 12810.
-
-## S6 Closure Record
-
-[T511 S6 results](../etc/evidence/t511-s6.md). Bounded dispatch work.
-
-## S5 Closure Record
-
-[T511 S5 results](../etc/evidence/t511-s5.md). Native EDIT synchronization.
-
-## S4 Closure Record
-
-[T511 S4 results](../etc/evidence/t511-s4.md). Scoped callback storage.
-
-## S3 Closure Record
-
-[T511 S3 results](../etc/evidence/t511-s3.md). Short-handle identity only.
-
-## S2 Closure Record
-
-[T511 S2 results](../etc/evidence/t511-s2.md). Release baseline and isolated replay passed.
-
-## S1 Closure Record
-
-[T511 S1 results](../etc/evidence/t511-s1.md). Owner accepted the audit at 83849e6d9.
+[WOW window review](../history/m0-t511-closure.md) covers S1–S8.
+Final production package t511s6a, 47/47 Large and both releases verified.
+S8 retained native GDI after targeted measurements. No new admission.
 
 ## T510 Closure Record
 
