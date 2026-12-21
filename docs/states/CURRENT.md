@@ -2,10 +2,30 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T513 S6 is closed.
-T513 remains open. Owner requested a pause before S7. No S7 admission.
+**Active: M0 T513 S7** — lib-win32 audit following S6 closure.
 The [component and driver audit sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence)
 reserves S7–S38 for individual reviews and S39 for reconciliation.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T513 S7 Ordinary Mode |
+| Candidate Proposal | [A–F review](../proposals/proposal-layer-quality-architecture-002.md) |
+| Admission And Approval | Owner resumed after S6 and requested the first individual audit. |
+| Objective | Establish actual A library ownership, necessity, costs and simplification candidates. |
+| Non-goals | No lib-nxvm audit, production edits, releases or S8 admission. |
+| Reference Baseline | c75ccbdd9, t513s6p3a, [S1](../etc/evidence/t513-s1.md). |
+| Files And ABI Surface | src/lib-win32 and callers read-only, evidence and status only. |
+| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
+| Verification | Inspect x86/x64 release edges, source callers, lifetime paths and tests. Run documentation, link and diff checks. |
+| Expected Markers | Per-directory decisions, traced findings and explicit coverage limits. |
+| Asset Needs | Existing release graphs and sources only. |
+| Reporting Requirements | Separate static facts, proposed remedies and unmeasured costs. |
+| Stop Conditions | Return findings before production changes or next admission. |
+| Exit Criteria | Indexed review with evidence and verification, no product delta. |
+| Original Owner Request | 好，准入新S7，审计lib-win32 |
+| Similar-Issue Sweep | Compare duplicate wrappers, cleanup, cancellation, and caller policy across consumers. |
 
 ## S6 Closure Record
 
