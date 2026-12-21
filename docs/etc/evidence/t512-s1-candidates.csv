@@ -1,0 +1,316 @@
+path,literal_zero_body,error_padding,other_blank_runs_ge3
+src/mvdm-host/dbgdll/brkpt.c,,,70-73 167-169
+src/mvdm-host/dbgdll/dbgdll.c,,,472-474 490-492
+src/mvdm-host/dbgdll/excptn.c,,,7-9 290-292
+src/mvdm-host/dbgdll/module.c,,,143-146
+src/mvdm-host/dbgdll/segment.c,,,223-225
+src/mvdm-host/dos/command/cmd.h,,,48-52 59-62
+src/mvdm-host/dos/command/cmdconf.c,,,59-61 114-116 175-177 206-208 260-264 590-592 627-629 703-706 780-783
+src/mvdm-host/dos/command/cmddata.c,,,37-39
+src/mvdm-host/dos/command/cmddisp.c,,,69-72
+src/mvdm-host/dos/command/cmdenv.c,,,242-244 669-671 737-740
+src/mvdm-host/dos/command/cmdmisc.c,,,404-406 447-449 711-765 803-805
+src/mvdm-host/dos/command/cmdpif.c,,,175-177
+src/mvdm-host/dos/dem/dem.c,,,74-78
+src/mvdm-host/dos/dem/dem.h,,,86-89 117-119 138-141
+src/mvdm-host/dos/dem/demdasd.c,,,104-107 177-184 205-207
+src/mvdm-host/dos/dem/demdir.c,,,98-100 151-153
+src/mvdm-host/dos/dem/demdisp.c,,17-94 200-200,
+src/mvdm-host/dos/dem/demerror.c,,,59-73 80-86 149-151 177-182 194-196 335-339
+src/mvdm-host/dos/dem/demfcb.c,,,310-312 331-333
+src/mvdm-host/dos/dem/demfile.c,,,168-170 557-559 606-608 683-685 793-795 973-975
+src/mvdm-host/dos/dem/demgset.c,,,71-74 299-302 333-337 626-628 665-675
+src/mvdm-host/dos/dem/demhndl.c,421-544,570-586,243-245 367-369
+src/mvdm-host/dos/dem/demioctl.c,,,70-73 163-165
+src/mvdm-host/dos/dem/demlfn.c,325-464 507-507 3771-3778 5871-6094,,360-362 403-405 430-434 444-447 449-452 926-929 1044-1047 1188-1190 1350-1353 1569-1571 1986-1988 2000-2002 2092-2095 2495-2497 3693-3695 3758-3761 3805-3807 3916-3918 4028-4030 4292-4294 4381-4383 4607-4609 4634-4636 5090-5092 5235-5237 5627-5630 5655-5657 5937-5941 5943-5948
+src/mvdm-host/dos/dem/demlfn.h,,,106-108 204-206 224-226 659-661 696-698
+src/mvdm-host/dos/dem/demmisc.c,,,310-313 408-410 602-605
+src/mvdm-host/dos/dem/demmsg.c,,,9-47
+src/mvdm-host/dos/dem/demsrch.c,,,27-29 307-317 416-420 477-479 508-510 552-554 596-598 656-658 691-693 914-916 948-950 987-989 1029-1031 1175-1182 1211-1213 1229-1231 1274-1276 1396-1398 1428-1431 1513-1515 1547-1552 1617-1619 1666-1668 1787-1790 1848-1851 2067-2069 2176-2180 2203-2205 2270-2272 2321-2323 2330-2334 2391-2395 2441-2445 2476-2478 2533-2537 2554-2556
+src/mvdm-host/dpmi32/debug.c,,,26-81
+src/mvdm-host/dpmi32/dpmi32.c,,,308-310
+src/mvdm-host/dpmi32/dpmi32.h,,,351-353
+src/mvdm-host/dpmi32/dpmiint.c,,733-757 842-862,151-166 601-606 1026-1031
+src/mvdm-host/dpmi32/dpmimscr.c,,,62-64
+src/mvdm-host/dpmi32/dpmiselr.c,,,300-302 582-584
+src/mvdm-host/dpmi32/int21map.c,,,433-442 2278-2281 2344-2348
+src/mvdm-host/dpmi32/int2f.c,,,99-101 174-178
+src/mvdm-host/dpmi32/int31.c,,,594-596
+src/mvdm-host/dpmi32/modesw.c,,,125-147 189-211 647-649
+src/mvdm-host/dpmi32/savestat.c,,,120-126
+src/mvdm-host/dpmi32/stack.c,25-34 100-109 485-564,,
+src/mvdm-host/inc/curdir.h,,,80-82
+src/mvdm-host/inc/doswow.h,110-110,,
+src/mvdm-host/inc/exterr.h,,,107-109
+src/mvdm-host/inc/mvdm.h,,,24-34
+src/mvdm-host/inc/oemuni.h,,,212-214
+src/mvdm-host/inc/pif.h,,,249-252 294-297 441-444
+src/mvdm-host/inc/rdrexp.h,,,23-25
+src/mvdm-host/inc/rdrsvc.h,,,23-25 35-37
+src/mvdm-host/inc/sharewow.h,,,123-126
+src/mvdm-host/inc/vdmredir.h,,69-70 410-417 432-439,310-312
+src/mvdm-host/inc/vrmisc.h,,,23-25
+src/mvdm-host/inc/vrmslot.h,,,23-25 64-66 90-92
+src/mvdm-host/inc/vrnetapi.h,,,31-33
+src/mvdm-host/inc/wow.h,,31-38,69-72 519-522 596-598 1560-1563 1641-1643
+src/mvdm-host/inc/wowcmpat.h,,,75-78 140-142 184-187 216-218 261-263 338-342
+src/mvdm-host/inc/wowfax.h,,,41-64 80-102
+src/mvdm-host/inc/wowgdi.h,,,2500-2502
+src/mvdm-host/inc/wowinfo.h,,,22-27
+src/mvdm-host/inc/wowkrn.h,,,690-692 697-699
+src/mvdm-host/inc/wowmmed.h,,25-25,
+src/mvdm-host/inc/wowusr.h,,,4007-4009
+src/mvdm-host/oemuni/file.c,,518-518 560-561 590-591 649-650,14-16 55-57 139-141 180-182 217-219 253-256 439-442 491-494 673-677 759-761 796-800 838-841 889-891 1037-1042
+src/mvdm-host/oemuni/process.c,,,64-66 315-317 395-578 580-582 705-708 792-794
+src/mvdm-host/softpc.new/base/bios/bios.c,,25-29 707-710,141-162 244-246 255-273 306-308 354-381 433-439 510-512 539-541 580-582 622-627 715-724 732-734 737-942
+src/mvdm-host/softpc.new/base/bios/cntlbop.c,,35-39,71-79 86-88
+src/mvdm-host/softpc.new/base/bios/emm_fncs.c,,72-76 338-342 491-495,6-8 133-135 226-260 308-310 370-379 384-387 399-449 2583-2678 2809-2846 2850-2863
+src/mvdm-host/softpc.new/base/bios/ill_bop.c,,23-27,50-55 66-152
+src/mvdm-host/softpc.new/base/bios/reset.c,,,364-366
+src/mvdm-host/softpc.new/base/bios/rtc_bios.c,,,7-10 45-62 64-67 138-140 149-152
+src/mvdm-host/softpc.new/base/ccpu386/c_addr.c,,,626-628
+src/mvdm-host/softpc.new/base/ccpu386/c_getset.c,,,32-289
+src/mvdm-host/softpc.new/base/ccpu386/c_main.c,,,4644-4646
+src/mvdm-host/softpc.new/base/ccpu386/c_oprnd.h,,,189-191
+src/mvdm-host/softpc.new/base/ccpu386/c_page.c,,,673-675
+src/mvdm-host/softpc.new/base/ccpu386/c_reg.c,,,1405-1407
+src/mvdm-host/softpc.new/base/ccpu386/c_xfer.c,,,44-46
+src/mvdm-host/softpc.new/base/ccpu386/ccpupig.c,,,17-319
+src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c,,,1217-1219 1623-1625
+src/mvdm-host/softpc.new/base/ccpu386/fpu.c,,,1432-1434 1459-1461 1502-1504 1776-1778 1825-1827 1866-1868 1928-1930 1941-1943 1955-1957 1990-1992 2127-2129 2252-2254 2272-2274 2542-2544 2573-2575 2623-2625 2812-2814 2831-2833 3081-3083 3100-3102 3136-3138 3290-3292 3317-3319 3587-3589 3616-3618 3701-3703 3833-3835 3985-3988 4141-4143 4237-4239 4341-4344 4369-4371 4411-4413 4442-4444 4564-4566 4634-4636 4734-4736 4857-4859 5016-5018 5232-5234 5393-5395 5491-5493 5634-5636
+src/mvdm-host/softpc.new/base/ccpu386/iret.c,,,31-33
+src/mvdm-host/softpc.new/base/comms/com.c,,,492-494 2316-2318
+src/mvdm-host/softpc.new/base/comms/printer.c,,,28-30
+src/mvdm-host/softpc.new/base/debug/btrace.c,,22-26,28-30 48-192
+src/mvdm-host/softpc.new/base/debug/dasm.c,,25-29,31-33 36-2946
+src/mvdm-host/softpc.new/base/debug/debuggng.c,,,11-52
+src/mvdm-host/softpc.new/base/debug/ega_dump.c,,,36-249
+src/mvdm-host/softpc.new/base/debug/pigyoda.c,,,32-354
+src/mvdm-host/softpc.new/base/debug/profile.c,,,43-3323
+src/mvdm-host/softpc.new/base/debug/trace.c,,24-28,61-69 85-87 95-243 252-461 472-493 500-559
+src/mvdm-host/softpc.new/base/debug/yoda.c,,29-33 76-9517,57-65
+src/mvdm-host/softpc.new/base/disks/fdisk.c,,,1187-1189 1875-1879
+src/mvdm-host/softpc.new/base/disks/fla.c,,,452-454
+src/mvdm-host/softpc.new/base/disks/floppy.c,,,246-248
+src/mvdm-host/softpc.new/base/disks/gfi_ibm.c,,5-529,
+src/mvdm-host/softpc.new/base/disks/gfi_sflp.c,,20-773,
+src/mvdm-host/softpc.new/base/disks/gfi_test.c,,,5-38 44-275
+src/mvdm-host/softpc.new/base/dos/emm_mngr.c,,68-72 1412-1416 1668-1672 1682-1686 1733-1736,74-76 194-228 280-282 320-358 969-1068 1121-1146 1152-1186 1241-1244 1761-1772 2077-2127
+src/mvdm-host/softpc.new/base/inc/cntlbop.h,,,74-78
+src/mvdm-host/softpc.new/base/inc/config.h,,,102-104 286-288
+src/mvdm-host/softpc.new/base/inc/gisp_sas.h,,,23-58
+src/mvdm-host/softpc.new/base/inc/hfx.h,,,19-737
+src/mvdm-host/softpc.new/base/inc/host_cfg.h,,,6-8
+src/mvdm-host/softpc.new/base/inc/ica.h,,,128-131
+src/mvdm-host/softpc.new/base/inc/keyba.h,,,13-15
+src/mvdm-host/softpc.new/base/inc/lock.h,,,33-37
+src/mvdm-host/softpc.new/base/inc/mouse_io.h,,,344-346 563-565 646-649 699-702 708-711
+src/mvdm-host/softpc.new/base/inc/sas.h,,,569-571
+src/mvdm-host/softpc.new/base/inc/timeval.h,,,30-32
+src/mvdm-host/softpc.new/base/inc/umb.h,,,18-20 22-24
+src/mvdm-host/softpc.new/base/inc/vgaports.h,,,545-547 573-575
+src/mvdm-host/softpc.new/base/inc/video.h,,,98-100
+src/mvdm-host/softpc.new/base/keymouse/keyba.c,,,177-179 231-233 2031-2033 2094-2096 2130-2133 2419-2422 2646-2648
+src/mvdm-host/softpc.new/base/keymouse/keybd_io.c,,,303-307 487-489 621-623 776-778 1508-1510 1670-1672
+src/mvdm-host/softpc.new/base/keymouse/mouse_io.c,,61-65 5520-5520 5558-5559 5759-5761 5958-5960 6042-6044 6131-6133,114-164 204-206 955-957 1004-1065 1087-1090 1115-1118 1123-1125 1185-1188 1218-1221 1273-1276 1360-1398 1405-1413 1513-1515 1557-1609 1689-1691 1762-1768 1837-1839 1889-1892 1931-1939 2512-2631 2664-2682 2804-2806 3016-3019 3065-3068 3101-3104 3123-3126 3184-3187 3218-3221 3250-3253 3299-3302 3470-3473 3483-3492 3556-3559 3582-3585 3633-3635 3653-3656 3674-3677 3701-3704 3738-3746 3799-3801 3897-3899 4173-4179 4201-4203 4257-4259 4278-4289 5195-5201 5236-5239 5303-5331 5393-5396 5502-5505 5571-5573 5613-5616 5665-5668 5687-5690 5740-5743 6326-6475 6585-6695 6737-6740 6758-6761
+src/mvdm-host/softpc.new/base/support/get_env.c,,,29-31 44-79 101-108 115-118 149-151 179-184
+src/mvdm-host/softpc.new/base/support/main.c,,219-222,118-120 160-170 174-177 236-247 259-270
+src/mvdm-host/softpc.new/base/support/terminat.c,,47-51,
+src/mvdm-host/softpc.new/base/support/time_day.c,,,6-8 370-372
+src/mvdm-host/softpc.new/base/system/cmosnt.c,,,126-129 198-202 241-244 296-299 340-342 358-360 457-462 768-770 787-790 995-997 1047-1049 1179-1181 1189-1191
+src/mvdm-host/softpc.new/base/system/ica.c,,,212-216 262-264 1354-1356 1473-1476
+src/mvdm-host/softpc.new/base/system/idetect.c,,,88-90 364-366
+src/mvdm-host/softpc.new/base/system/illegalp.c,,,110-112
+src/mvdm-host/softpc.new/base/system/qevnt.c,,208-216,41-43 113-115 189-191 300-303 446-448 496-500 535-537
+src/mvdm-host/softpc.new/base/system/timer.c,,,427-429 718-721 772-774 1158-1160 1856-1858 1978-1980 2113-2115 2119-2121
+src/mvdm-host/softpc.new/base/video/ega_mode.c,,,555-557
+src/mvdm-host/softpc.new/base/video/ega_prts.c,,,720-722
+src/mvdm-host/softpc.new/base/video/ega_trcr.c,,,16-275
+src/mvdm-host/softpc.new/base/video/vga_mode.c,,,25-28 424-426
+src/mvdm-host/softpc.new/base/video/vga_prts.c,,,2141-2144
+src/mvdm-host/softpc.new/base/video/video.c,2202-2202 2316-2316 4528-4530,,124-126 3838-3840 3872-3874
+src/mvdm-host/softpc.new/host/inc/error.h,,,275-277 304-306
+src/mvdm-host/softpc.new/host/inc/host_cpu.h,,,204-206 267-269
+src/mvdm-host/softpc.new/host/inc/host_rrr.h,,,23-25 33-35 45-47
+src/mvdm-host/softpc.new/host/inc/nt_eoi.h,,35-37,
+src/mvdm-host/softpc.new/host/inc/nt_graph.h,,,222-225 468-471
+src/mvdm-host/softpc.new/host/inc/nt_pif.h,,,177-387
+src/mvdm-host/softpc.new/host/inc/sim32.h,,,71-81
+src/mvdm-host/softpc.new/host/src/config.c,,1176-1197 1531-1548,78-118 150-154 254-293 327-458 479-530 563-571 739-754 831-833 851-899 921-923 939-948 1072-1099 1242-1244 1247-1325 1336-1457 1513-1515 1632-1715
+src/mvdm-host/softpc.new/host/src/copy_fnc.c,,117-117,20-22 61-78 169-172 182-184
+src/mvdm-host/softpc.new/host/src/cpucstbs.c,,,4-30
+src/mvdm-host/softpc.new/host/src/fprt.c,,,16-21 34-63 80-138 148-156
+src/mvdm-host/softpc.new/host/src/nt_bop.c,,706-721 790-797,280-298 380-393 986-1014
+src/mvdm-host/softpc.new/host/src/nt_cga.c,,,103-105
+src/mvdm-host/softpc.new/host/src/nt_com.c,,,110-112 466-472 670-700 1322-1324 1446-1448 2015-2047
+src/mvdm-host/softpc.new/host/src/nt_cpu.c,,152-199,54-58 67-70 92-103 135-138 266-268 285-288 303-306
+src/mvdm-host/softpc.new/host/src/nt_det.c,,,60-62 83-85 109-117 133-136 153-164 229-241 263-266 290-303 335-341 348-2043 2048-2093 2097-2616
+src/mvdm-host/softpc.new/host/src/nt_emm.c,,,105-114
+src/mvdm-host/softpc.new/host/src/nt_eoi.c,,53-54 236-236 259-276 383-403 478-485 501-522,108-110 126-128 145-148 169-171 185-187 307-309 329-331 350-352 378-380 405-407 418-421
+src/mvdm-host/softpc.new/host/src/nt_error.c,,,60-62 138-142 211-213 313-315 396-398 638-642 723-727 855-857 1019-1021 1229-1237 1240-1249
+src/mvdm-host/softpc.new/host/src/nt_event.c,,1107-1110 1624-1653,13-15 84-87 178-185 246-249 341-345 374-377 475-477 752-754 857-860 913-915 920-922 963-1015 1048-1057 1069-1086 1135-1150 1175-1239 1247-1249 1263-1285 1304-1317 1323-1325 1329-1331 1499-1543 1742-1744 1835-1839 1863-1865 2062-2064 2176-2178 2242-2245 2267-2270
+src/mvdm-host/softpc.new/host/src/nt_fdisk.c,,,225-227 250-252 358-408 482-484 542-544 567-569 587-589
+src/mvdm-host/softpc.new/host/src/nt_fulsc.c,2611-2716,,30-32 73-76 160-192 209-212 249-254 376-699 734-741 850-883 920-928 944-946 957-962 972-1020 1040-1046 1072-1097 1121-1186 1209-1211 1250-1269 1275-1325 1340-1746 1765-2186 2232-2235 2240-2338 2371-2383 2387-2410 2414-2420 2582-2587 2613-2715 2798-2800 2811-2813 2930-3043 3048-3122 3155-3166 3277-3284 3465-3837 3897-4004 4009-4740
+src/mvdm-host/softpc.new/host/src/nt_graph.c,,,495-498
+src/mvdm-host/softpc.new/host/src/nt_hosts.c,,,437-483
+src/mvdm-host/softpc.new/host/src/nt_inthk.c,,,151-153 215-217
+src/mvdm-host/softpc.new/host/src/nt_keycd.c,,,308-310 428-433 506-510 555-557 626-628
+src/mvdm-host/softpc.new/host/src/nt_lpt.c,,,54-56 115-117 443-445 488-490 643-646 672-675 710-713 721-724 747-759 768-771 792-794
+src/mvdm-host/softpc.new/host/src/nt_mem.c,,,50-52 444-449 886-888 974-976 999-1001 1080-1082 1353-1357 1415-1453
+src/mvdm-host/softpc.new/host/src/nt_mouse.c,,,64-75 97-99 357-406 425-435 458-527 548-562 596-600 653-754 770-772 906-1099 1817-1854 1870-1909 2314-2331 2346-2348 2437-2508 2523-2588 2629-2631 2691-2693
+src/mvdm-host/softpc.new/host/src/nt_msscs.c,,,924-926 1037-1039 1100-1131
+src/mvdm-host/softpc.new/host/src/nt_nls.c,,,47-49 103-107
+src/mvdm-host/softpc.new/host/src/nt_ntfun.c,,,124-140 395-397
+src/mvdm-host/softpc.new/host/src/nt_pif.c,,,429-444 520-522
+src/mvdm-host/softpc.new/host/src/nt_reset.c,,134-143,95-98 285-328 392-394 401-404 432-434 450-454 457-517
+src/mvdm-host/softpc.new/host/src/nt_rez.c,,,21-23 101-103
+src/mvdm-host/softpc.new/host/src/nt_rflop.c,,,96-101 106-126 290-292 298-331 422-450 462-466 474-506 535-538 864-866 1092-1095 1141-1145 1177-1182 1201-1205 1231-1235 1277-1311 1315-1319 1369-1373 1430-1433 1556-1563 1581-1586 1596-1601 1655-1660 1719-1722 1740-1745 1808-1813 1937-1941 2012-2014 2028-2030
+src/mvdm-host/softpc.new/host/src/nt_sas.c,,,35-118 135-139
+src/mvdm-host/softpc.new/host/src/nt_sbfm.c,,,325-329
+src/mvdm-host/softpc.new/host/src/nt_sec.c,,,46-53 75-113 150-199 224-267 271-582
+src/mvdm-host/softpc.new/host/src/nt_sound.c,,,161-164 229-233 254-257 293-295 321-324 406-408
+src/mvdm-host/softpc.new/host/src/nt_timer.c,,597-601 800-848,183-185 243-245 249-251 342-347 360-362 390-392 404-409 436-438 460-463 525-527 577-584 622-629 741-744 956-958 978-980
+src/mvdm-host/softpc.new/host/src/nt_umb.c,,,130-139 174-189 224-258 278-294 332-334 358-368 379-408 432-434 457-506 523-526 531-533 550-583 605-619 637-639 663-685 709-711 751-799 853-1221
+src/mvdm-host/softpc.new/host/src/nt_unix.c,,,160-162 176-178 228-230 232-234 295-298 314-316 319-341 424-426
+src/mvdm-host/softpc.new/host/src/nt_vdd.c,,336-348 381-387 435-447 457-463,43-50 86-89 190-192 392-394 637-657 668-670 771-775 838-841
+src/mvdm-host/softpc.new/host/src/nt_wcom.c,,,64-75 95-154 255-305 545-580
+src/mvdm-host/softpc.new/host/src/nt_yoda.c,,41-1194,3-5
+src/mvdm-host/softpc.new/host/src/sim32.c,,,68-70 134-136 485-582
+src/mvdm-host/softpc.new/host/src/stubs.c,,,25-39 59-249 251-255 343-352 381-399 466-474 549-559 573-583
+src/mvdm-host/softpc.new/obj.vdm/ntvdm.c,,,16-18 46-48 68-73 126-130 147-149 221-224 241-244 283-285 331-334 337-339
+src/mvdm-host/suballoc/suballcp.h,,,59-62
+src/mvdm-host/suballoc/suballoc.c,,,331-335
+src/mvdm-host/vdd/mscdex/vdd/mscdex.h,,,268-270
+src/mvdm-host/vdd/mscdex/vdd/vcdex.c,,,36-38 92-94 97-99 168-170 193-195 320-325 425-427 586-588 684-686 1280-1282 1483-1485
+src/mvdm-host/vdd/mscdex/vdd/vcdex.h,,,55-58 67-83
+src/mvdm-host/vdd/vjoy/vjoy.c,,,138-140
+src/mvdm-host/vdmredir/vrdebug.h,,,72-90 582-588
+src/mvdm-host/vdmredir/vrdisp.c,,,139-142
+src/mvdm-host/vdmredir/vrdlc.h,,,983-987
+src/mvdm-host/vdmredir/vrdlc5c.c,,,767-801 1988-1994
+src/mvdm-host/vdmredir/vrdlcbuf.c,,,458-461 707-712
+src/mvdm-host/vdmredir/vrdlcdbg.h,,,181-183
+src/mvdm-host/vdmredir/vrdlcpst.c,,,406-408 611-613 1167-1185 1201-1223 1259-1272 1928-1930 2334-2342 2358-2369 2628-2630 3225-3231 3490-3493 3877-3884 3963-3970
+src/mvdm-host/vdmredir/vrdll.c,,,28-30 92-152
+src/mvdm-host/vdmredir/vrinit.c,,,184-186
+src/mvdm-host/vdmredir/vrmisc.c,,,73-76 110-112
+src/mvdm-host/vdmredir/vrmslot.c,,,228-230 305-307 382-384 460-465 478-481 522-525 578-582 623-625 661-666 745-747 798-805 827-831 1033-1035 1122-1132 1179-1189 1235-1242 1280-1283 1297-1304 1311-1318 1435-1440 1453-1455 1499-1503
+src/mvdm-host/vdmredir/vrnetapi.c,,,100-105 115-120 214-218 309-320 416-420 459-463 510-514 578-582 635-639 701-705 762-770 1337-1341 1422-1428 1494-1501 1566-1574 1710-1714 1767-1771 1906-1910 1990-1994 2100-2104 2262-2266 2288-2292 2326-2329 2357-2362 2803-2812 2819-2999 3027-3031 3186-3188 3236-3245 3299-3304 3319-3324 3372-3377 3392-3395 3503-3507 3609-3612 3797-3799 4092-4099 4163-4281
+src/mvdm-host/vdmredir/vrnetb.c,,,136-142 315-324 407-413
+src/mvdm-host/vdmredir/vrnmpipe.c,,,312-319 389-392 400-418 584-587 641-647 696-701 775-784 1024-1028 1180-1182 1349-1386 1419-1422 1448-1451 1553-1559 1572-1578 1613-1616 1678-1681 1717-1724 1885-1890 1901-1905 1912-1915 2034-2048 2091-2094 2113-2119 2132-2138 2336-2350 2457-2470 2751-2756 3132-3137 3216-3219 3235-3240 3338-3438
+src/mvdm-host/vdmredir/vrputil.h,,,30-32
+src/mvdm-host/wow32/fastwow.h,,,32-37 50-80
+src/mvdm-host/wow32/genwowit.c,,,420-422 459-461 490-492 527-530 572-574 587-589
+src/mvdm-host/wow32/isvwow.h,,,65-67
+src/mvdm-host/wow32/mapembed.c,,82-92,20-22 27-29 44-46 120-122 159-162 351-353 446-448 473-475
+src/mvdm-host/wow32/mapembed.h,,,20-22 27-29
+src/mvdm-host/wow32/waccel.c,,,293-296 384-386
+src/mvdm-host/wow32/walias.c,,216-346,211-213
+src/mvdm-host/wow32/walias.h,,,64-77 295-297 321-323
+src/mvdm-host/wow32/walloc16.c,,,72-74 186-188 319-323
+src/mvdm-host/wow32/wcall16.c,,581-600 634-695 781-782 811-843,93-124
+src/mvdm-host/wow32/wcall32.c,,,71-73 111-114 135-137 146-148 225-227
+src/mvdm-host/wow32/wcntl32.c,,,51-53 361-364 480-482 666-668 806-808
+src/mvdm-host/wow32/wcommdlg.c,,,38-68 83-86 323-326 371-374 387-391 416-420 446-450 482-487 521-524 567-570 653-657 712-721 854-859 883-889 1023-1026 1074-1077 1111-1115 1263-1267 1327-1331 1373-1379 1625-1627 1686-1688 1751-1755 1791-1795 1868-1871 1911-1914 1993-1998 2020-2023 2045-2049 2262-2265 2352-2356 2458-2461 2538-2542 2581-2584 2631-2634 2656-2660 2682-2685 2880-2884 2957-2961 3007-3011 3037-3041 3117-3121 3239-3242 3256-3258 3340-3344 3403-3407 3458-3461 3477-3479 3502-3505 3581-3584 3638-3641 3653-3657
+src/mvdm-host/wow32/wcommdlg.h,,,13-15
+src/mvdm-host/wow32/wcuricon.c,,,158-160 472-475 582-584 983-985
+src/mvdm-host/wow32/wdde.c,,,228-230 478-481 692-694
+src/mvdm-host/wow32/wdib.c,,,57-59
+src/mvdm-host/wow32/wdos.c,,,628-630 805-807 1143-1170
+src/mvdm-host/wow32/wgdi.c,,,40-42 84-86 140-142 1059-1061 1289-1291 1849-1851 1906-1908 3156-3161 3259-3264 3336-3341 3382-3386 3419-3424 3477-3481 3500-3503 3550-3555 3583-3585
+src/mvdm-host/wow32/wgdi31.c,,,217-219 748-752
+src/mvdm-host/wow32/wgfont.c,,,211-213 441-443 449-451 456-458 584-586
+src/mvdm-host/wow32/wgmeta.c,,,21-24 52-55 544-573
+src/mvdm-host/wow32/wgmeta.h,,,13-15
+src/mvdm-host/wow32/wgpal.h,,,13-15
+src/mvdm-host/wow32/wgprnset.c,,,106-110 250-253 536-539 560-588
+src/mvdm-host/wow32/wgtbl.h,,,13-15
+src/mvdm-host/wow32/wgtext.h,,,13-15
+src/mvdm-host/wow32/wheap.c,,37-38,18-20
+src/mvdm-host/wow32/wkbman.c,,,59-61 74-76
+src/mvdm-host/wow32/wkbman.h,,,13-15
+src/mvdm-host/wow32/wkbtbl.h,,,13-15
+src/mvdm-host/wow32/wkernel.c,,531-571,582-585 647-649 697-699 750-752
+src/mvdm-host/wow32/wkernel.h,,,13-15
+src/mvdm-host/wow32/wkfileio.c,,40-40 592-592,188-190 1041-1043 1346-1348 1490-1492 2342-2344
+src/mvdm-host/wow32/wkgthunk.c,,,94-96 230-235 317-320 417-455
+src/mvdm-host/wow32/wklocal.h,,,13-15
+src/mvdm-host/wow32/wkman.c,558-871 2686-2802 2850-2854 4466-4466 4531-4531 5694-5729 6312-6322,194-233 1675-1683 1688-1690 1703-1704 3618-3635 5470-5591,152-154 1138-1141 1156-1160 1236-1238 1862-1865 1885-1888 2062-2064 2099-2109 2152-2155 2985-2988 3643-3645 3758-3762 3865-3867 3914-3916 4214-4216 4522-4524 5125-5128 5388-5390 5425-5429 5731-5734 6250-6253
+src/mvdm-host/wow32/wkmem.c,,,20-22 67-92 152-181
+src/mvdm-host/wow32/wktbl.h,,,13-15
+src/mvdm-host/wow32/wmdisp32.c,,334-335 370-371 409-410 417-418 426-426 591-607,185-192 448-450 558-578 609-611 738-741 777-779 902-904 1040-1043 1074-1078 1132-1134 1149-1151 1362-1364 1462-1465 1506-1511 1640-1643 1706-1710 2006-2008 2053-2055 2099-2101 2746-2751 2763-2768 2781-2784 3233-3237
+src/mvdm-host/wow32/wmmalias.c,,242-244 326-328,151-198 209-218 222-225 291-301 353-362
+src/mvdm-host/wow32/wmmalias.h,,,14-16 60-62
+src/mvdm-host/wow32/wmmedia.c,,,36-42
+src/mvdm-host/wow32/wmmedia.h,,,189-191 240-269
+src/mvdm-host/wow32/wmmedia1.c,38-552,,24-26
+src/mvdm-host/wow32/wmmedia2.c,40-3381,,935-937 2230-2232 3178-3180 3212-3214 3248-3250
+src/mvdm-host/wow32/wmmstru1.c,28-1578,,
+src/mvdm-host/wow32/wmmstru2.c,26-538,,
+src/mvdm-host/wow32/wmmstruc.c,34-761,,35-38 547-550 606-608 672-675
+src/mvdm-host/wow32/wmmstruc.h,,,114-123
+src/mvdm-host/wow32/wmmtbl.h,,,13-15
+src/mvdm-host/wow32/wmsg16.c,,97-136,407-410 858-860 1068-1070 1887-1889
+src/mvdm-host/wow32/wmsg16.h,,,26-28
+src/mvdm-host/wow32/wmsgbm.c,,23-41,
+src/mvdm-host/wow32/wmsgbm.h,,,13-15
+src/mvdm-host/wow32/wmsgcb.c,,25-63,65-67
+src/mvdm-host/wow32/wmsgcb.h,,,13-15
+src/mvdm-host/wow32/wmsgem.c,,26-72,
+src/mvdm-host/wow32/wmsgem.h,,,13-15
+src/mvdm-host/wow32/wmsglb.c,,23-72,
+src/mvdm-host/wow32/wmsglb.h,,,13-15
+src/mvdm-host/wow32/wmsgsbm.c,,23-41,
+src/mvdm-host/wow32/wmsgsbm.h,,,13-15
+src/mvdm-host/wow32/wnman.c,939-951,,
+src/mvdm-host/wow32/wow32.c,,62-64 76-76 83-83 88-94 769-827 877-892 934-935 940-940 960-975 985-1068 1082-1095 1228-1231 1269-1272 1284-1294 1319-1363 1733-1853 2041-2077 2138-2479 2913-2962 3001-3247,194-209 2082-2085 2481-2484 2524-2526 2536-2538 2557-2559 2565-2568 2652-2655 2677-2679
+src/mvdm-host/wow32/wow32.h,,,120-123 131-133 184-186 320-323 402-458 649-655 695-698 719-721 784-791 802-806
+src/mvdm-host/wow32/wow32fax.c,,286-289,59-61 1515-1518
+src/mvdm-host/wow32/wowhooks.c,1674-1674 1689-1689 1722-1722,639-643 1271-1272,31-33 84-86 265-267 290-292 348-350 403-406 429-432 449-451 557-559 671-673 897-899 924-926 1192-1194 1297-1299 1326-1328 1374-1376 1414-1416 1554-1556 1826-1828 1849-1851 1870-1872 1933-1935 1989-1991 2018-2020 2050-2052
+src/mvdm-host/wow32/wowtbl.c,,141-311,135-138
+src/mvdm-host/wow32/wowtbl.h,,,11-13 53-64
+src/mvdm-host/wow32/wparam.c,,492-497 560-560 587-608,191-193 248-278 312-314 688-694
+src/mvdm-host/wow32/wres16.c,,43-76,428-430
+src/mvdm-host/wow32/wsdata.c,,,783-785
+src/mvdm-host/wow32/wsext.c,,,75-77
+src/mvdm-host/wow32/wshell.c,,,457-460 531-533 682-685 729-731 802-804 1238-1241 1363-1365
+src/mvdm-host/wow32/wshimdb.c,,,17-19 43-46 255-257 664-667
+src/mvdm-host/wow32/wshimdb.h,,,69-71 74-76
+src/mvdm-host/wow32/wshltbl.h,,,14-16 20-22
+src/mvdm-host/wow32/wsman.h,,,13-15
+src/mvdm-host/wow32/wsocktbl.h,,,13-15
+src/mvdm-host/wow32/wspool.c,,,436-440 496-500
+src/mvdm-host/wow32/wsraw.c,,,86-89 241-249 303-311 353-360 414-421 483-490 550-558 652-660 675-683 698-706 757-765 797-805 896-904 932-940 955-963 978-986 1035-1043 1122-1130 1310-1318 1367-1374 1443-1451 1514-1522 1549-1558 1606-1615 1627-1635 1654-1661 1679-1688 1721-1728 1840-1848 1907-1914 1935-1942 1969-1976 1987-1995 2015-2022 2069-2077 2113-2120 2159-2166 2176-2187 2212-2219 2243-2248 2278-2283
+src/mvdm-host/wow32/wstbl.h,,,13-15
+src/mvdm-host/wow32/wstruc.c,,439-440 744-757,185-187 255-258 312-366 452-454 504-506 544-546 568-570 641-643 842-845 1047-1055 1435-1441 1551-1556 1620-1623
+src/mvdm-host/wow32/wstruc.h,,,133-135
+src/mvdm-host/wow32/wsubcls.c,,,274-338
+src/mvdm-host/wow32/wthtbl.h,,,14-16
+src/mvdm-host/wow32/wucaret.h,,,13-15
+src/mvdm-host/wow32/wuclass.c,908-925,,147-151
+src/mvdm-host/wow32/wuclip.c,,1246-1254,26-28 958-960 1100-1102 1137-1139
+src/mvdm-host/wow32/wucomm.c,,1757-1760 2690-2691,67-69 131-134 167-170 219-222 310-313 414-417 484-487 557-560 594-597 653-656 735-737 1156-1159 1191-1194 1246-1249 1310-1313 1511-1514 1529-1533 1644-1646 1714-1717 1827-1829 1844-1846 1940-1942 1979-1981 2056-2058 2268-2270 2308-2310 2326-2328 2351-2353 2367-2369 2539-2541 2712-2714
+src/mvdm-host/wow32/wucomm.h,,,254-256 261-280 290-293
+src/mvdm-host/wow32/wucursor.c,,,382-384
+src/mvdm-host/wow32/wucursor.h,,,13-15
+src/mvdm-host/wow32/wudlg.c,,,1274-1276
+src/mvdm-host/wow32/wudlg.h,,,13-15
+src/mvdm-host/wow32/wuhook.h,,,13-15
+src/mvdm-host/wow32/wulang.c,,,105-107
+src/mvdm-host/wow32/wuman.c,,109-110 173-194,283-285
+src/mvdm-host/wow32/wumenu.c,,,210-212 1128-1130 1343-1345 1363-1365
+src/mvdm-host/wow32/wumenu.h,,,13-15
+src/mvdm-host/wow32/wumsg.c,,894-895 1195-1196,30-32 37-39 126-132 269-274 374-382 519-528 636-645 714-723 789-795 955-961 992-998 1030-1036 1068-1074 1317-1323 1394-1400 1588-1594 1630-1636 1680-1686 1736-1742 1868-1874 2047-2053 2139-2145 2183-2189 2241-2247
+src/mvdm-host/wow32/wuser.c,,,654-656 881-883 1406-1413 1431-1433 2374-2376 2502-2504 2540-2544
+src/mvdm-host/wow32/wuser.h,,,20-22
+src/mvdm-host/wow32/wuser31.c,,388-392 594-598,654-656
+src/mvdm-host/wow32/wuser31.h,,,30-32 50-53
+src/mvdm-host/wow32/wusercli.c,,,62-64 150-152 189-191 331-333 396-398 437-439 457-459 477-479 516-518 545-547 629-631 635-637
+src/mvdm-host/wow32/wutbl.h,,,13-15 19-21
+src/mvdm-host/wow32/wutext.h,,,13-15
+src/mvdm-host/wow32/wutmr.c,,,93-95 127-131
+src/mvdm-host/wow32/wuwind.c,,786-792,1063-1065 1136-1138 1203-1206 1636-1640 1691-1694
+src/mvdm-host/xms.486/xmsa20.c,,,69-79 93-103
+src/mvdm-host/xms.486/xmsdisp.c,,,49-54
+src/mvdm-host/xms.486/xmsmisc.c,,,41-43
+src/mvdm-host/xms.486/xmsumb.c,,,24-26 33-35 72-74

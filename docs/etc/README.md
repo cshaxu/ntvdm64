@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T512 S1 cleanup scope](evidence/t512-s1-cleanup.md) and [line candidates](evidence/t512-s1-candidates.csv).
+
 [T512 S1 retention review and possible V86 reuse](evidence/t512-s1-retention.md).
 
 [T512 S1 function audit](evidence/t512-s1-functions.md), [definitions](evidence/t512-s1-functions.csv) and [gate witnesses](evidence/t512-s1-witness.csv).

@@ -8,11 +8,11 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T512 S1 P3, Ordinary, main. |
+| Identifier Mode | M0 T512 S1 P4, Ordinary, main. |
 | Admission And Approval | Owner directed a read-only production-use audit after b9e00a3a9. |
 | Original Owner Request | Quantify how much of mvdm-host is actually connected to NTVDM. |
 | Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md). |
-| Objective | Archive the owner-directed retention review including potential future WHP and V86 monitor reuse. |
+| Objective | Verify remaining literal-zero arms, line padding and unused files. Scope the requested protected-source cleanup. |
 | Non-goals | No product edits, deletions or extrapolation to runtime coverage. |
 | Reference Baseline | 5c8a68e6a, release t511s6a. [T504 measurements](../etc/evidence/t504-mirror.md) provide historical context only. |
 | Files And ABI Surface | Audit tooling and evidence only. No ABI changes. |
@@ -22,7 +22,7 @@
 | Asset Needs | Existing production build outputs and repository sources. |
 | Reporting Requirements | Physical size, use evidence and limits. |
 | Stop Conditions | No implementation or pruning before review. |
-| Exit Criteria | Reconcile function identities and explain measurement limits for the capability footprint. |
+| Exit Criteria | Record candidate populations, recovery source, estimated cost and required checks before changing protected files. |
 | Similar-Issue Sweep | Check other release consumers and generated inputs. |
 
 P1 [production inventory](../etc/evidence/t512-s1.md) reconciles 1,038 paths.
@@ -32,7 +32,10 @@ active definitions and 4,200 linked names. Historical Large results support
 44 source-path witnesses but no exact hit count. No pruning or ABI changes.
 P3 [retention review](../etc/evidence/t512-s1-retention.md) records the
 padding history and limits of the proposed savings. Preserve C2 and its
-accounting rules. Await further direction.
+accounting rules.
+P4 [cleanup review](../etc/evidence/t512-s1-cleanup.md) scopes the requested
+transition from inventory to protected C2 edits. Pending scope confirmation
+under the protected-source and changed-boundary rules. No C1-style conversion.
 
 ## T511 Closure Record
 
