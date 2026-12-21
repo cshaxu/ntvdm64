@@ -18,6 +18,19 @@ query failure and 96/97 invalid initial or subsequent focus. The focus
 request may change close behavior. Compare only equivalent observers.
 The 15 s visual interval and the ordinary acceptance target are unchanged.
 
+For SOL startup attribution only, use the detail build with
+`--case sol --rounds 2 --opening post`. Select a fresh tag per run.
+This separate mode replaces the visual interval with a responsive-dialog
+check and a count of 13 visible controls. It cannot certify paint.
+Use `--opening delay` to shift the first command 600 ms later as a
+controlled experiment. Neither mode samples the thread. For attribution
+only, `--opening sample` samples the owned UI thread while waiting for
+the dialog. `--opening pre` also samples before the first command for
+600 ms. Keep both sampled runs out of timing comparisons.
+Use QPC differences from dialog_command to dialog_found, ok_found,
+dialog_visible and dialog_responsive. Discovery means first observation,
+not creation or completion of paint. Exit 98 indicates a control count mismatch.
+
 Replay on a coherent staged package with SOL.EXE and WINMINE.EXE:
 
 ```cmd

@@ -13,9 +13,10 @@ const args = process.argv.slice(2).filter(arg => {
     switches.add(key.replaceAll('-', ''));
     return false;
 });
-const { Case, Tag = Case ? 'first' : 'acceptance', Rounds = '1', PackageRoot, BuildRoot,
+const { Case, Tag = Case ? 'first' : 'acceptance', Rounds = '1', PackageRoot, BuildRoot, Opening,
     Observer = path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe') } =
-    fixtureOptions(['PackageRoot', 'BuildRoot'], ['Case', 'Tag', 'Rounds', 'Observer'], args);
+    fixtureOptions(['PackageRoot', 'BuildRoot'], ['Case', 'Tag', 'Rounds', 'Observer', 'Opening'], args);
+if (Opening) assert(Case === 'sol' && !switches.size && ['post','delay','sample','pre'].includes(Opening));
 const cases = ['sol', 'custom', 'scores'];
 assert(!Case || cases.includes(Case), 'Select sol, custom, or scores');
 assert(/^[a-z0-9_-]+$/i.test(Tag), 'Expected a single safe tag');
@@ -68,6 +69,11 @@ async function replay(item, at, stage, bin) {
         MVDM_WOW_SOL_DIALOG_WAIT_MS: '30000', RESEARCH_GEOMETRY: '1', MVDM_SOL_PROFILE_CLOCK: '1',
         RESEARCH_CASE: item, RESEARCH_ROUNDS: Rounds, RESEARCH_FRAMES: at('frames'), RESEARCH_TRACE: at('trace.txt')
     });
+    delete env.RESEARCH_OPENING;
+    if (Opening) {
+        env.RESEARCH_OPENING = Opening;
+        if (Opening === 'sample' || Opening === 'pre') env.MVDM_SOL_SAMPLE_PC = '1';
+    }
     if (switches.has('nocapture')) env.RESEARCH_NO_CAPTURE = '1';
     if (!visible) {
         await probe([stage, at('probe.txt')]);
@@ -109,5 +115,7 @@ async function replay(item, at, stage, bin) {
         const receipt = await runOwned(timeline, command, { env, cwd: root, stdout: at('probe.stdout'), timeout: 180000 });
         fs.writeFileSync(at('probe-exit.txt'), String(receipt.exit) + '\n');
         assert.equal(receipt.exit, 0, 'Timeline probe failed');
+        if (Opening) assert.equal(fs.readFileSync(at('probe.txt'), 'utf8').split('OPENING children=13').length - 1,
+            Number(Rounds), 'Opening requires the detail build and complete SOL controls');
     }
 }

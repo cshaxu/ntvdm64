@@ -75,6 +75,16 @@ else()
     string(REPLACE "${calls}" "${calls} detail_sample(\"${phase}\",process,game_thread,option_dialog);" detail "${detail}")
   endforeach()
   string(REPLACE "Sleep(25);" "detail_wait();" detail "${detail}")
+  string(REPLACE "command = options_command(game_window);"
+    "detail_before(game_window,owner_pid,game_thread); command = options_command(game_window);" detail "${detail}")
+  string(REPLACE "if (pid != owner_pid || !IsWindowVisible(window) ||"
+    "if (pid == owner_pid) detail_window(window,game_window,pid); if (pid != owner_pid || !IsWindowVisible(window) ||" detail "${detail}")
+  string(REPLACE "if (option_dialog) break;"
+    "if (opening[0] && !disabled && !IsWindowEnabled(game_window)) { disabled=TRUE; timeline_event(\"owner_disabled\",game_window,owner_pid); } if (option_dialog) break;" detail "${detail}")
+  string(REPLACE "visual_observe(option_dialog,game_thread,started);"
+    "if (!opening[0]) visual_observe(option_dialog,game_thread,started);" detail "${detail}")
+  string(REPLACE "shown = GetTickCount64();"
+    "if (opening[0]) detail_ready(option_dialog,owner_pid); shown = GetTickCount64();" detail "${detail}")
   string(REPLACE "SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION" "SYNCHRONIZE | PROCESS_QUERY_INFORMATION" detail "${detail}")
   file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/wow-detail.c"
     CONTENT "#include \"detail.h\"\n${detail}" @ONLY NEWLINE_STYLE LF)

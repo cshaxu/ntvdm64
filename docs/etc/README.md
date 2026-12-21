@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T511 S8 SOL startup and Options attribution](evidence/t511-s8.md).
+
 [T511 S7 final release replay](evidence/t511-s7.md).
 
 [T511 S6 skip untargeted WOW task scans and repeated EDIT classification](evidence/t511-s6.md).

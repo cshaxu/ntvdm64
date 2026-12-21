@@ -2,8 +2,33 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T511 S7 is closed. T511 remains open.
+**Active: M0 T511 S8** - Attribute SOL first Options latency.
 Latest completed work is [S7](../etc/evidence/t511-s7.md).
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T511 S8 P3, Ordinary, main. |
+| Admission And Approval | Owner requests parallel investigation and a proposal after attribution. |
+| Original Owner Request | Explain the higher SOL first-open median in S7 and split elapsed time by stage. |
+| Candidate Proposal | [WOW refresh](../proposals/proposal-wow-window-refresh-002.md). |
+| Objective | Separate application startup, command delivery, dialog work and detection on matched releases. |
+| Non-goals | No production changes, new runtime paths or claims from a single trial. |
+| Reference Baseline | [S7](../etc/evidence/t511-s7.md), t510s19b and t511s6a. |
+| Files And ABI Surface | Test-only WOW performance observer and evidence, no ABI change. |
+| Applicable Rules | Source policy, diagnostic separation and scoped cleanup. |
+| Verification | Focused x86 SOL private desktop replay, verified release packages and current CPU selection. |
+| Expected Markers | Real Options, 13 children, focus, close and responsive parent, matched timestamps. |
+| Asset Needs | Existing SOL and published release archives. |
+| Reporting Requirements | Report distributions, limitations and measured cause before proposing changes. |
+| Stop Conditions | No production optimization before review. Protect other sessions. |
+| Exit Criteria | Explain repeatable differences or bound their attribution and document next decisions. |
+| Similar-Issue Sweep | Main readiness, other dialog observers and historical measurements. |
+
+[S8 attribution](../etc/evidence/t511-s8.md) completed on both releases.
+The early command overlaps startup GDI reads. The S7 version delta did
+not reproduce. Await review of the measurement and optimization proposal.
 
 ## S7 Closure Record
 
