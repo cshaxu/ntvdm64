@@ -213,20 +213,26 @@ static LRESULT CALLBACK release_ds(HWND w,UINT m,WPARAM p,LPARAM l,UINT_PTR id,D
     return DefSubclassProc(w,m,p,l);
 }
 BOOL WINAPI wow_bind_edit(HWND,HINSTANCE);
+BOOL WINAPI wow_is_edit(HWND w)
+{
+    WCHAR cls[16];
+    return GetClassNameW(w,cls,ARRAYSIZE(cls))&&!_wcsicmp(cls,L"Edit");
+}
 static BOOL bind_edits(HWND w,const Dialog *q)
 {
     WORD ds=0;
     for(HWND e=GetWindow(w,GW_CHILD);e;e=GetWindow(e,GW_HWNDNEXT)){
-        WCHAR cls[16];
-        if(!GetClassNameW(e,cls,ARRAYSIZE(cls))||_wcsicmp(cls,L"Edit"))continue;
-        if(q->local){if(!wow_bind_edit(e,q->module))return FALSE;continue;}
-        if(!ds){
-            ds=W32GlobalAlloc16(GHND|GMEM_SHARE,256);
-            if(!ds)return FALSE;
-            if(!SetWindowSubclass(w,release_ds,1,ds)){W32GlobalFree16(ds);return FALSE;}
+        if(!wow_is_edit(e))continue;
+        if(!q->local){
+            if(!ds){
+                ds=W32GlobalAlloc16(GHND|GMEM_SHARE,256);
+                if(!ds)return FALSE;
+                if(!SetWindowSubclass(w,release_ds,1,ds)){W32GlobalFree16(ds);return FALSE;}
+                if(!wow_is_edit(e))return FALSE; /* GlobalAlloc16 can reenter the guest. */
+            }
+            SetLastError(0);
+            if(!SetWindowLongW(e,GWL_HINSTANCE,ds)&&GetLastError())return FALSE;
         }
-        SetLastError(0);
-        if(!SetWindowLongW(e,GWL_HINSTANCE,ds)&&GetLastError())return FALSE;
         if(!wow_bind_edit(e,q->module))return FALSE;
     }
     return TRUE;

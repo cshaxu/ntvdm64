@@ -92,7 +92,8 @@ static void WINAPI give(DWORD id)
     if(!s)return;
     wow_user_runtime_thread *t=wow_user_runtime_current();
     if(!t->exclusive_held)return;
-    for(Task *p=s->head;p;p=p->next)if(p->id==id&&p!=&self){PostThreadMessageW(id,WM_NULL,0,0);break;}
+    if(id && id!=MAXDWORD) /* Yield and DY_OLDYIELD have no target. */
+        for(Task *p=s->head;p;p=p->next)if(p->id==id&&p!=&self){PostThreadMessageW(id,WM_NULL,0,0);break;}
     if(!wow_user_runtime_leave(t))wow_user_native_call_failed("yield",GetLastError());
     SwitchToThread();
     if(!wow_user_enter_task(t))wow_user_native_call_failed("resume",GetLastError());
@@ -586,9 +587,7 @@ static LRESULT CALLBACK edit_dispatch(HWND w,UINT m,WPARAM p,LPARAM l,UINT_PTR i
 }
 BOOL WINAPI wow_bind_edit(HWND w,HINSTANCE module)
 {
-    WCHAR cls[16];
     WNDCLASSA wc;
-    if(!GetClassNameW(w,cls,ARRAYSIZE(cls))||_wcsicmp(cls,L"Edit"))return TRUE;
     if(!GetClassInfoA(NULL,"Edit",&wc))return FALSE;
     wow_native_edit *e=calloc(1,sizeof(*e));
     if(!e)return FALSE;
@@ -614,7 +613,7 @@ static HWND WINAPI create(DWORD ex,PCSTR cls,PCSTR title,DWORD style,int x,int y
     if(result){
         SetLastError(0);
         if((edit&&!SetWindowLongW(result,GWL_HINSTANCE,(LONG)module)&&GetLastError())||
-           !wow_bind_edit(result,module)){
+           (wow_is_edit(result)&&!wow_bind_edit(result,module))){
             DWORD error=GetLastError();
             DestroyWindow(result);
             SetLastError(error);

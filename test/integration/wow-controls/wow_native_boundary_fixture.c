@@ -49,12 +49,12 @@ static HWND dialog(BOOL local,UINT flags,int mode)
     DLGTEMPLATE *d=(void *)data;
     WORD *next=(WORD *)(d+1)+3;
     d->style=WS_POPUP|DS_CONTROL|(local?DS_LOCALEDIT:0);
-    d->cx=100;d->cy=50;d->cdit=2;
-    for(WORD i=0;i<2;++i){
+    d->cx=100;d->cy=50;d->cdit=3;
+    for(WORD i=0;i<3;++i){
         DLGITEMTEMPLATE *item=(void *)(((ULONG_PTR)next+3)&~3u);
-        item->style=WS_CHILD|WS_VISIBLE|WS_TABSTOP;
+        item->style=WS_CHILD|WS_VISIBLE|(i<2?WS_TABSTOP:0);
         item->id=100+i;item->cx=50;item->cy=10;item->y=i*12;
-        next=(WORD *)(item+1);*next++=0xffff;*next++=0x81;
+        next=(WORD *)(item+1);*next++=0xffff;*next++=i<2?0x81:0x82;
         *next++=0;*next++=0;
     }
     published=NULL;
@@ -83,6 +83,8 @@ static void wow_dialog_native_owner_probe(void)
     for(BOOL local=FALSE;local<=TRUE;++local){
         HWND w=dialog(local,0,NORMAL);
         CHECK(w&&w==published);
+        HWND label=GetDlgItem(w,102);
+        CHECK(label&&GetWindowLongW(label,GWL_HINSTANCE)==(LONG)GetModuleHandle(NULL));
         for(int i=100;i<=101;++i){
             LONG ds=GetWindowLongW(GetDlgItem(w,i),GWL_HINSTANCE);
             CHECK(ds==(local?(LONG)GetModuleHandle(NULL):0x567b));
