@@ -1,11 +1,9 @@
 #include "compat/include/console_file.h"
 #include "compat/include/console_endpoint.h"
-#include "compat/include/host_context.h"
 
 static HANDLE open_console(BOOL input,DWORD disposition,LPSECURITY_ATTRIBUTES sa)
 {
-    compat_host_context *host=compat_host_context_current();
-    compat_console_endpoint *e=host?host->console_endpoint:NULL;
+    compat_console_endpoint *e=compat_console_current();
     if(!e||disposition!=OPEN_EXISTING){
         SetLastError(e?ERROR_INVALID_PARAMETER:ERROR_INVALID_HANDLE);
         return INVALID_HANDLE_VALUE;

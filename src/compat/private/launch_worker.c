@@ -1,11 +1,9 @@
 #include <nt.h>
-#include <ntcsrmsg.h>
 #include <basemsg.h>
 #include <basevdm.h>
 #include <vdmapi.h>
 #include "compat/include/base_transport.h"
 
-#define CALL(name) NtvdmBaseClientCallServer(&m,NULL,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,Basep##name),sizeof(m.u.name))
 static BOOL success(NTSTATUS rc)
 {
     if(NT_SUCCESS(rc))return TRUE;
@@ -14,14 +12,15 @@ static BOOL success(NTSTATUS rc)
 }
 BOOL WINAPI GetNextVDMCommand(PVDMINFO v)
 {
-    BASE_API_MSG m={0};
-    if(!v)return success(CALL(IsFirstVDM)) && m.u.IsFirstVDM.FirstVDM;
-    USHORT flags=v->VDMState;
-    if(flags&(INCREMENT_REENTER_COUNT|DECREMENT_REENTER_COUNT)){
-        m.u.SetReenterCount.fIncDec=flags;
-        return success(CALL(SetReenterCount));
+    USHORT flags=v?v->VDMState:0;
+    if(!v || (flags&(INCREMENT_REENTER_COUNT|DECREMENT_REENTER_COUNT))){
+        const ntvdm_base_transport *t;
+        ULONG first;
+        if(!success(ntvdm_base_client(&t)))return FALSE;
+        if(!v)return success(t->first(&first)) && first;
+        return success(t->reenter(flags));
     }
-    BASE_GET_NEXT_VDM_COMMAND_MSG *g=&m.u.GetNextVDMCommand;
+    BASE_GET_NEXT_VDM_COMMAND_MSG request,*g=&request;
     ULONG code=(flags&(ASKING_FOR_PIF|ASKING_FOR_WOW_BINARY|NO_PARENT_TO_WAKE))?0:v->ErrorCode;
     for(;;){
         *g=(BASE_GET_NEXT_VDM_COMMAND_MSG){.VDMState=flags,.ExitCode=code,.StartupInfo=&v->StartupInfo};
@@ -32,7 +31,7 @@ BOOL WINAPI GetNextVDMCommand(PVDMINFO v)
  F(Title,TitleLen,Title,TitleLen) F(Reserved,ReservedLen,Reserved,ReservedLen)
 #define INPUT(p,n,a,l) if(v->l){g->p=v->a;g->n=v->l;}
         TRANSFER(INPUT)
-        NTSTATUS rc=CALL(GetNextVDMCommand);
+        NTSTATUS rc=ntvdm_base_next(g);
         if(NT_SUCCESS(rc) && g->WaitObjectForVDM){
             HANDLE wait;
             if(!DuplicateHandle(GetCurrentProcess(),g->WaitObjectForVDM,GetCurrentProcess(),&wait,SYNCHRONIZE,FALSE,0))return FALSE;
@@ -56,14 +55,13 @@ BOOL WINAPI GetNextVDMCommand(PVDMINFO v)
 }
 VOID WINAPI ExitVDM(BOOL wow,ULONG task)
 {
-    BASE_API_MSG m={0};
-    m.u.ExitVDM.ConsoleHandle=wow==OPENNT_WOW_STARTUP_NOOP_EXIT?(HANDLE)(LONG_PTR)-2:NULL;
-    m.u.ExitVDM.iWowTask=wow?task:0;
-    if(success(CALL(ExitVDM)) && m.u.ExitVDM.WaitObjectForVDM)CloseHandle(m.u.ExitVDM.WaitObjectForVDM);
+    BASE_EXIT_VDM_MSG request={.ConsoleHandle=wow==OPENNT_WOW_STARTUP_NOOP_EXIT?(HANDLE)(LONG_PTR)-2:NULL,
+                               .iWowTask=wow?task:0};
+    if(success(ntvdm_base_exit(&request)) && request.WaitObjectForVDM)CloseHandle(request.WaitObjectForVDM);
 }
 LONG NTAPI RegisterWowExec(HWND window)
 {
-    BASE_API_MSG m={0};
-    m.u.RegisterWowExec.hwndWowExec=window;
-    return CALL(RegisterWowExec);
+    const ntvdm_base_transport *t;
+    LONG rc=ntvdm_base_client(&t);
+    return NT_SUCCESS(rc)?t->register_wow(HandleToUlong(window)):rc;
 }

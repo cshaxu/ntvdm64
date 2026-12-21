@@ -234,15 +234,11 @@ static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_f
         initial_console_only && !run16_frontend_scope_has_execution(frontend_scope);
     DWORD check_creation_flags=(binary & BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS_PIF ?
         CREATE_NEW_CONSOLE : 0;
-    HANDLE saved_console=NtCurrentPeb()->ProcessParameters->ConsoleHandle;
     check_creation_flags |= run16_frontend_scope_creation_flags(frontend_scope) & NATIVE_HOOK_FORCE_DOS;
     if (launcher_console_only) check_creation_flags |= CREATE_NEW_CONSOLE;
     if (binary==BINARY_TYPE_SEPWOW) check_creation_flags |= CREATE_SEPARATE_WOW_VDM;
-    /* Original BaseCheckVDM reads the private NT4 PEB projection, not the
-     * broker connection. An authenticated execution context is an existing
-     * Console identity even when this launcher has no native Console. */
-    if (run16_frontend_scope_has_execution(frontend_scope))
-        NtCurrentPeb()->ProcessParameters->ConsoleHandle=(HANDLE)1;
+    /* An authenticated nested launch can lack a physical console. */
+    BOOL has_console=run16_frontend_scope_has_execution(frontend_scope) || GetConsoleCP();
 
     /* This is the original parent-side VDM environment projection.  The
      * ANSI record is captured by BaseCheckVDM; the matching Unicode record
@@ -288,7 +284,7 @@ static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_f
      * boundary; the source-owned CheckDOS record still allocates its session
      * id and the later worker creation consumes that result. */
     if (!BaseCheckVDM(binary, application, command, caller_directory, &environment, &message,
-                      &task, check_creation_flags, &startup))
+                      &task, check_creation_flags, has_console, &startup))
     {
         result = GetLastError();
         goto done;
@@ -338,7 +334,6 @@ waited:
         CloseHandle(parent_wait);
 done:
     end_worker_win16_directory(&win16_directory);
-    NtCurrentPeb()->ProcessParameters->ConsoleHandle=saved_console;
     if (worker.hThread)
         CloseHandle(worker.hThread);
     if (worker.hProcess)

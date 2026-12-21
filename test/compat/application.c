@@ -20,6 +20,9 @@ int wmain(int argc,WCHAR **argv)
     compat_guest_fs_bind(drives);
     CHECK(compat_fs_SetCurrentDirectoryW(L"C:\\WORK"));
     CHECK(guest_executable("C:\\APP.EXE","",CP_ACP,output));
+    WCHAR logical[MAX_PATH];
+    CHECK(compat_fs_SearchPathW(L"C:\\",L"APP",L".exe",MAX_PATH,logical,NULL));
+    CHECK(!_wcsicmp(logical,L"C:\\APP.exe") && _wcsicmp(output,logical));
     attributes=GetFileAttributesW(output);
     CHECK(attributes!=INVALID_FILE_ATTRIBUTES && !(attributes&FILE_ATTRIBUTE_DIRECTORY));
     CHECK(guest_executable("APP","PATH=C:\\\0",CP_ACP,output));

@@ -125,29 +125,8 @@ static BOOL command_negatives(void *payload,uint32_t bytes,const BASE_API_MSG *o
         !memcmp(&startup,&saved,sizeof(saved)) && id==0xabcdu;
 }
 
-/* Only this in-process client fixture receives raw XP CSR numbers. */
-static uint32_t fixture_operation(CSR_API_NUMBER number)
+static NTSTATUS fixture_request(PBASE_API_MSG message,uint32_t operation,ULONG length)
 {
-    switch (number) {
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM): return BROKER_VDM_CHECK;
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepUpdateVDMEntry): return BROKER_VDM_UPDATE;
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand): return BROKER_VDM_GET_NEXT;
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepExitVDM): return BROKER_VDM_EXIT;
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepIsFirstVDM): return BROKER_VDM_IS_FIRST;
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetVDMExitCode): return BROKER_VDM_EXIT_CODE;
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepSetReenterCount): return BROKER_VDM_REENTER;
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepSetVDMCurDirs): return BROKER_VDM_SET_DIRECTORIES;
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetVDMCurDirs): return BROKER_VDM_GET_DIRECTORIES;
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepBatNotification): return BROKER_VDM_BAT;
-    case CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepRegisterWowExec): return BROKER_VDM_WOWEXEC;
-    default: return 0;
-    }
-}
-
-NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, void *capture,
-    CSR_API_NUMBER number, ULONG length)
-{
-    const uint32_t operation=fixture_operation(number);
     NTSTATUS result;
     STARTUPINFOA decoded;
     LPSTARTUPINFOA savedStartup=NULL;
@@ -158,7 +137,6 @@ NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, void *capture,
     OPENNT_BASE_GET_COMMAND getCommand={0};
     unsigned char getRequest[112+16*BROKER_VDM_PAYLOAD_FIELDS];
     if (deniedWait && operation==BROKER_VDM_GET_NEXT) {
-        if (capture) return STATUS_INVALID_PARAMETER;
         ((PBASE_API_MSG)message)->u.GetNextVDMCommand.WaitObjectForVDM=deniedWait;
         return STATUS_SUCCESS;
     }
@@ -282,6 +260,39 @@ NTSTATUS NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG message, void *capture,
             return STATUS_INVALID_HANDLE;
     }
     return result;
+}
+#define FIXTURE(name,type,member,op) \
+LONG name(type *p) \
+{ \
+    BASE_API_MSG m={0};m.u.member=*p; \
+    LONG status=fixture_request(&m,op,sizeof(*p)); \
+    *p=m.u.member;return status; \
+}
+FIXTURE(fixture_check,BASE_CHECKVDM_MSG,CheckVDM,BROKER_VDM_CHECK)
+FIXTURE(ntvdm_base_next,BASE_GET_NEXT_VDM_COMMAND_MSG,GetNextVDMCommand,BROKER_VDM_GET_NEXT)
+FIXTURE(ntvdm_base_exit,BASE_EXIT_VDM_MSG,ExitVDM,BROKER_VDM_EXIT)
+#undef FIXTURE
+static LONG fixture_reenter(ULONG flags)
+{
+    BASE_API_MSG m={0};m.u.SetReenterCount.fIncDec=flags;
+    return fixture_request(&m,BROKER_VDM_REENTER,sizeof(m.u.SetReenterCount));
+}
+static LONG fixture_register(ULONG window)
+{
+    BASE_API_MSG m={0};m.u.RegisterWowExec.hwndWowExec=ULongToHandle(window);
+    return fixture_request(&m,BROKER_VDM_WOWEXEC,sizeof(m.u.RegisterWowExec));
+}
+static LONG fixture_first(ULONG *first)
+{
+    BASE_API_MSG m={0};
+    LONG rc=fixture_request(&m,BROKER_VDM_IS_FIRST,sizeof(m.u.IsFirstVDM));
+    *first=m.u.IsFirstVDM.FirstVDM;return rc;
+}
+LONG ntvdm_base_client(const ntvdm_base_transport **t)
+{
+    static const ntvdm_base_transport transport={.check=fixture_check,.first=fixture_first,
+        .register_wow=fixture_register,.reenter=fixture_reenter};
+    *t=&transport;return STATUS_SUCCESS;
 }
 static DWORD WINAPI enqueue_after_wait(LPVOID unused)
 {
@@ -597,26 +608,28 @@ static int lifecycle(ULONG kind,PCWSTR app,PCWSTR line,PCWSTR directory,PCSTR im
     CHECK(OpenNtBaseProcessLogon(GetCurrentProcess(),&interactive.luid));
     wrong=interactive;++wrong.luid.LowPart;
     if(wow){
-        CHECK(!BaseCheckVDM(kind,app,line,directory,&env,&m,&task,0,&launch));
+        CHECK(!BaseCheckVDM(kind,app,line,directory,&env,&m,&task,0,local_console!=NULL,&launch));
         CHECK(GetLastError()==ERROR_ACCESS_DENIED);
         CHECK(!OpenNtBaseBindInteractiveScope(&wrong));
-        CHECK(!BaseCheckVDM(kind,app,line,directory,&env,&m,&task,0,&launch));
+        CHECK(!BaseCheckVDM(kind,app,line,directory,&env,&m,&task,0,local_console!=NULL,&launch));
         CHECK(GetLastError()==ERROR_ACCESS_DENIED && !BaseSrvFindSharedWowBySequence(0));
         CHECK(OpenNtBaseBindInteractiveScope(&interactive)==&wrong);
     }
-    launcher_current()->ProcessParameters->ConsoleHandle=local_console;
     ULONG before=launchCalls;
-    CHECK(!BaseCheckVDM(kind,app,line,directory,NULL,&m,&task,0,&launch));
+    CHECK(!BaseCheckVDM(kind,app,line,directory,NULL,&m,&task,0,local_console!=NULL,&launch));
     CHECK(GetLastError()==ERROR_INVALID_PARAMETER && launchCalls==before);
     if(!wow){
         launch.dwFlags=STARTF_USEHOTKEY;
         launch.lpReserved=L"test reserved";
         launch.hStdInput=(HANDLE)42;
     }
-    CHECK(BaseCheckVDM(kind,app,line,directory,&env,&m,&task,0,&launch));
+    CHECK(BaseCheckVDM(kind,app,line,directory,&env,&m,&task,0,local_console!=NULL,&launch));
     CHECK(m.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     PVDMINFO pending=wow?BaseSrvFindSharedWowBySequence(0)->pWOWRecord->lpVDMInfo:DOSHead->DOSRecord->lpVDMInfo;
     CHECK(pending && !strcmp(pending->AppName,image));
+    char expected_dir[MAX_PATH];
+    CHECK(WideCharToMultiByte(CP_OEMCP,0,directory,-1,expected_dir,sizeof(expected_dir),NULL,NULL));
+    CHECK(pending->CurDirectory && !strcmp(pending->CurDirectory,expected_dir));
     CHECK(!memcmp(pending->Enviornment,raw,sizeof(raw)) && pending->Enviornment!=raw);
     if(!wow){
         CHECK(DOSHead->DOSRecord->VDMState==VDM_TO_TAKE_A_COMMAND);
@@ -632,7 +645,7 @@ static int lifecycle(ULONG kind,PCWSTR app,PCWSTR line,PCWSTR directory,PCSTR im
     m.u.UpdateVDMEntry.iTask=task;
     m.u.UpdateVDMEntry.BinaryType=kind;
     m.u.UpdateVDMEntry.VDMProcessHandle=GetCurrentProcess();
-    CHECK(!NtvdmBaseClientCallServer(&m,NULL,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepUpdateVDMEntry),sizeof(m.u.UpdateVDMEntry)));
+    CHECK(!fixture_request(&m,BROKER_VDM_UPDATE,sizeof(m.u.UpdateVDMEntry)));
     HANDLE parent_id=m.u.UpdateVDMEntry.WaitObjectForParent;
     HANDLE wait=wait_handle(parent_id,BROKER_VDM_PARENT_WAIT);
     DWORD flags;
@@ -663,12 +676,15 @@ static int lifecycle(ULONG kind,PCWSTR app,PCWSTR line,PCWSTR directory,PCSTR im
     CHECK(client.PifLen==0 && pif[0]==0 && pif[1]==0x7b && !strcmp(title,image));
     client=(VDMINFO){0};
     client.VDMState=ASKING_FOR_FIRST_COMMAND|(wow?ASKING_FOR_WOW_BINARY:ASKING_FOR_DOS_BINARY);
+    char returned_dir[MAX_PATH];
+    client.CurDirectory=returned_dir;client.CurDirectoryLen=sizeof(returned_dir);
     client.AppName=output;client.AppLen=1;
     client.CmdLine=command;client.CmdSize=sizeof(command);
     CHECK(!GetNextVDMCommand(&client));
     CHECK(GetLastError()==ERROR_INVALID_PARAMETER && client.AppLen==strlen(image)+1);
     client.AppLen=sizeof(output);client.CmdSize=sizeof(command);
     CHECK(GetNextVDMCommand(&client) && !strcmp(output,image));
+    CHECK(client.CurDirectoryLen==strlen(expected_dir)+1 && !strcmp(returned_dir,expected_dir));
     if(wow){
         CHECK(client.iTask==task);
         client.AppLen=sizeof(output);client.CmdSize=sizeof(command);
@@ -911,7 +927,7 @@ int main(int argc, char **argv)
         CHECK(OpenNtBaseBindServerRequestThread(&thread)==NULL);
         CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,api,sizeof(m.u.IsFirstVDM)-1)==STATUS_INVALID_PARAMETER);
         CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,api,sizeof(m.u.IsFirstVDM)+1)==STATUS_INVALID_PARAMETER);
-        CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,0),0)==STATUS_INVALID_PARAMETER);
+        CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,0x10000u,0)==STATUS_INVALID_PARAMETER);
         CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,0,0)==STATUS_INVALID_PARAMETER);
         CHECK(OpenNtBaseDispatchOperation((PCSR_API_MSG)&m,BROKER_VDM_WOWEXEC+1,0)==STATUS_INVALID_PARAMETER);
         m.h.ClientId.UniqueProcess=(HANDLE)0x1234;

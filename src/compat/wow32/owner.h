@@ -12,14 +12,9 @@ static DWORD WINAPI owner(HWND h,LPDWORD pid)
 }
 #define GetWindowThreadProcessId owner
 
-static HWND WINAPI discover(LPCSTR cls,LPCSTR title)
-{
-    HWND w=FindWindowA(cls,title);
-    if(w)wow_user_window_public_guest_handle(w);
-    return w;
-}
+HWND WINAPI wow_user_find_window(LPCSTR,LPCSTR);
 #undef FindWindow
-#define FindWindow discover
+#define FindWindow wow_user_find_window
 
 /* Word and long writes require a full HWND. USER accepts short reads. */
 #define SetWindowWord(w,i,v) SetWindowWord(native_window(w),i,v)

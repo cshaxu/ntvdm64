@@ -1,16 +1,10 @@
 #include <conapi.h>
 #include <conroute.h>
 #include "compat/include/console_endpoint.h"
-#include "compat/include/host_context.h"
 
-static compat_console_endpoint *channel(void)
-{
-    compat_host_context *h=compat_host_context_current();
-    return h?h->console_endpoint:NULL;
-}
 INT_PTR MvdmDosFaultDialog(INT_PTR abort,HINSTANCE image,LPCSTR name,HWND parent,DLGPROC proc,LPARAM arg)
 {
-    compat_console_endpoint *e=channel();
+    compat_console_endpoint *e=compat_console_current();
     BOOL held=e && !compat_console_window_modal(e,TRUE,1);
     INT_PTR choice=DialogBoxParamA(image,name,parent,proc,arg);
     if(held && choice!=abort && choice!=-1)compat_console_window_modal(e,FALSE,1);
@@ -37,7 +31,7 @@ BOOL WINAPI VDMConsoleOperation(DWORD op,LPVOID out)
 int WINAPI ShowConsoleCursor(HANDLE output,BOOL visible)
 {
     compat_host_context *host=compat_host_context_current();
-    compat_console_endpoint *e=channel();
+    compat_console_endpoint *e=host?host->console_endpoint:NULL;
     LONG count;
     CONSOLE_CURSOR_INFO info;
     if(e && e->graphics && graphics_show_cursor(e->graphics,output,visible,&count))return count;
@@ -50,7 +44,7 @@ int WINAPI ShowConsoleCursor(HANDLE output,BOOL visible)
    Remote endpoints have no menu, keyboard reservation or last-event command. */
 static FARPROC console_proc(const char *name)
 {
-    if(!channel() && GetConsoleWindow()){
+    if(!compat_console_current() && GetConsoleWindow()){
         FARPROC f=GetProcAddress(GetModuleHandleW(L"kernel32.dll"),name);
         if(f)return f;
     }

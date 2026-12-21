@@ -336,7 +336,7 @@
     },
     {
       "path" : "src/compat/private/guest_file_nt.h",
-      "sha256" : "21169f270c54f86ea041f9d7e686dd856845e7f74324618561703595f3fe1f5a"
+      "sha256" : "7113f34591130d3df7132f9231cff36a8220f073caaefd23aac3bb123299822c"
     },
     {
       "path" : "src/mvdm-host/dos/dem/demlfn.h",
@@ -391,7 +391,7 @@
     }
   ]
 ,
-"sha256":"F0865873BFB035248DAE956A04E3AA4BE7475BA9F36906237BCBE085C1AADB6C"}
+"sha256":"7EF96EC31298A5E5C23689BDEEBD3065471CB13D70180B978C2F2F8D67D8128F"}
 ,
 {
   "acceptance" : "candidate",

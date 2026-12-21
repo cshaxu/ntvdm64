@@ -1,5 +1,6 @@
 #pragma once
 #include "console_services.h"
+#include "host_context.h"
 #include "console_graphics.h"
 #include "input_readiness.h"
 typedef struct compat_console_endpoint {
@@ -12,6 +13,11 @@ typedef struct compat_console_endpoint {
     struct compat_console_activation *activation;
     PALETTEENTRY palette[16]; BOOL has_palette;
 } compat_console_endpoint;
+static inline compat_console_endpoint *compat_console_current(void)
+{
+    compat_host_context *host=compat_host_context_current();
+    return host?host->console_endpoint:NULL;
+}
 DWORD compat_console_send_video_copy(void *,const void *,SIZE_T);
 DWORD compat_console_window_modal(compat_console_endpoint *,BOOL,DWORD);
 

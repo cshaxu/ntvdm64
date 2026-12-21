@@ -1,21 +1,11 @@
+#include "../../wow32/native_return.h"
 #include "wow_common_dialog_calls.h"
 #include "wow_common_dialog_callback.h"
 #include "wow_task_entry.h"
 #include <commctrl.h>
 
 #define DIALOG(name,fn,request,ret) \
-ret WINAPI name(request p) \
-{ \
-    wow_user_native_call call; ret value=0; DWORD error=GetLastError(); \
-    if(!wow_user_native_call_begin(&call))return 0; \
-    __try {SetLastError(error);value=fn(p);} \
-    __finally { \
-        error=GetLastError(); \
-        if(!wow_user_native_call_end(&call))wow_user_native_call_failed("common-dialog-return",GetLastError()); \
-        SetLastError(error); \
-    } \
-    return value; \
-}
+ret WINAPI name(request p) { WOW_NATIVE_RETURN(fn(p),return 0,"common-dialog-return") }
 DIALOG(wow_native_choose_color,ChooseColorA,LPCHOOSECOLORA,BOOL)
 DIALOG(wow_native_choose_font,ChooseFontA,LPCHOOSEFONTA,BOOL)
 DIALOG(wow_native_open_file,GetOpenFileNameA,LPOPENFILENAMEA,BOOL)

@@ -6,11 +6,6 @@
 #include "mvdm_softpc_text_video.h"
 typedef compat_console_endpoint E;
 static const mvdm_text_video_provider *provider;
-static E *current(void)
-{
-    compat_host_context *h=compat_host_context_current();
-    return h?h->console_endpoint:NULL;
-}
 static BOOL result(DWORD e){SetLastError(e);return !e;}
 int mvdm_softpc_text_video_bind(const mvdm_text_video_provider *p)
 {
@@ -23,11 +18,11 @@ int mvdm_softpc_text_video_local(void){return provider && provider->local();}
 void mvdm_softpc_text_video_refresh_palette(void){if(provider)provider->palette();}
 ntvdm_console_graphics *ntvdm_console_graphics_context(void)
 {
-    E *e=current();return e?e->graphics:NULL;
+    E *e=compat_console_current();return e?e->graphics:NULL;
 }
 BOOL ntvdm_console_video_async(BOOL active)
 {
-    E *e=current();return !e || result(worker_base_publication_active(e->publisher,active));
+    E *e=compat_console_current();return !e || result(worker_base_publication_active(e->publisher,active));
 }
 DWORD compat_console_send_video_copy(void *ctx,const void *raw,SIZE_T bytes)
 {
@@ -41,7 +36,7 @@ DWORD compat_console_send_video_copy(void *ctx,const void *raw,SIZE_T bytes)
 }
 BOOL ntvdm_console_publish_video(const console_video_description *d,const void *pixels,size_t n)
 {
-    E *e=current();
+    E *e=compat_console_current();
     if(!e)return result(ERROR_NOT_READY);
     if(!d && !pixels && !n){
         EnterCriticalSection(&e->lock);
@@ -58,7 +53,7 @@ BOOL ntvdm_console_publish_video(const console_video_description *d,const void *
 }
 void NtvdmConsoleTextColours(const PALETTEENTRY *p)
 {
-    E *e=current();if(!e)return;
+    E *e=compat_console_current();if(!e)return;
     EnterCriticalSection(&e->palette_lock);
     if(p)memcpy(e->palette,p,sizeof(e->palette));
     e->has_palette=p!=NULL;
@@ -66,7 +61,7 @@ void NtvdmConsoleTextColours(const PALETTEENTRY *p)
 }
 BOOL ntvdm_console_text_palette(PALETTEENTRY *p)
 {
-    E *e=current();if(!e)return result(ERROR_NOT_READY);
+    E *e=compat_console_current();if(!e)return result(ERROR_NOT_READY);
     EnterCriticalSection(&e->palette_lock);
     BOOL valid=e->has_palette;
     if(valid)memcpy(p,e->palette,sizeof(e->palette));

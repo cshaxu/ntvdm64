@@ -30,13 +30,15 @@ void mvdm_vm_continuation_release(task *p)
         free(p);
     }
 }
-static DWORD find(uint64_t token,uint32_t vm,task **out)
+static task **find(uint64_t token)
 {
-    for(task *p=tasks;p;p=p->next)if(p->token==token){
-        if(p->vm!=vm)return ERROR_ACCESS_DENIED;
-        *out=p;return 0;
-    }
-    return ERROR_NOT_FOUND;
+    task **at=&tasks;
+    while(*at && (*at)->token!=token)at=&(*at)->next;
+    return at;
+}
+static DWORD check_owner(task *p,uint32_t vm)
+{
+    return !p?ERROR_NOT_FOUND:p->vm!=vm?ERROR_ACCESS_DENIED:0;
 }
 uint32_t mvdm_vm_continuation_begin(uint32_t vm,uint64_t *id,task **out)
 {
@@ -57,34 +59,35 @@ uint32_t mvdm_vm_continuation_begin(uint32_t vm,uint64_t *id,task **out)
     if(e)mvdm_vm_continuation_release(p);
     return e;
 }
-static void detach(task *p)
+static void detach(task **at)
 {
-    if(p->retired)return;
-    task **at=&tasks;
-    while(*at!=p)at=&(*at)->next;
+    task *p=*at;
     *at=p->next;p->retired=TRUE;
     SetEvent(p->invalid);SetEvent(p->ready);
     mvdm_vm_continuation_release(p);
 }
 void mvdm_vm_continuation_abandon(task *p)
 {
-    if(p){LOCK();detach(p);UNLOCK();}
+    if(!p)return;
+    LOCK();
+    if(!p->retired)detach(find(p->token));
+    UNLOCK();
 }
 void mvdm_vm_continuation_retire(uint32_t vm,uint64_t gen)
 {
     LOCK();
-    for(task *p=tasks,*next;p;p=next){
-        next=p->next;
-        if(!vm || (vm==p->vm && gen==p->generation))detach(p);
+    for(task **at=&tasks;*at;){
+        task *p=*at;
+        if(!vm || (vm==p->vm && gen==p->generation))detach(at);
+        else at=&p->next;
     }
     UNLOCK();
 }
-DWORD mvdm_vm_rundown_close(mvdm_vm_rundown *owner,BOOL wait)
+DWORD mvdm_vm_rundown_close(mvdm_vm_rundown *owner)
 {
     if(!owner)return 0;
     AcquireSRWLockExclusive(&owner->lock);owner->closing=TRUE;ReleaseSRWLockExclusive(&owner->lock);
     mvdm_vm_continuation_retire(0,0);
-    if(!wait)return 0;
     DWORD e=0;
     AcquireSRWLockExclusive(&owner->lock);
     while(owner->active)
@@ -105,11 +108,11 @@ uint32_t mvdm_vm_continuation_complete(task *p,const mvdm_vm_completion *result)
 }
 DWORD mvdm_vm_continuation_consume(uint64_t token,uint32_t vm,mvdm_vm_completion *out)
 {
-    task *p;
     LOCK();
-    DWORD rc=find(token,vm,&p);
-    if(!rc && !p->complete)rc=ERROR_IO_INCOMPLETE;
-    if(!rc){*out=p->result;detach(p);}
+    task **at=find(token);
+    DWORD rc=check_owner(*at,vm);
+    if(!rc && !(*at)->complete)rc=ERROR_IO_INCOMPLETE;
+    if(!rc){*out=(*at)->result;detach(at);}
     UNLOCK();return rc;
 }
 DWORD mvdm_vm_continuation_post_io(task *p,const ntvdm_vm_text_publication *v,uint64_t *ticket,HANDLE *ready)
@@ -132,7 +135,8 @@ DWORD mvdm_vm_continuation_read_io(uint64_t id,uint32_t vm,uint64_t *ticket,void
 {
     task *p;*bytes=0;*ticket=0;
     LOCK();
-    DWORD rc=find(id,vm,&p);
+    p=*find(id);
+    DWORD rc=check_owner(p,vm);
     if(!rc && !p->data)rc=ERROR_NOT_FOUND;
     if(!rc){
         *bytes=p->bytes;*ticket=p->ticket;
@@ -143,9 +147,9 @@ DWORD mvdm_vm_continuation_read_io(uint64_t id,uint32_t vm,uint64_t *ticket,void
 }
 DWORD mvdm_vm_continuation_ack_io(uint64_t id,uint32_t vm,uint64_t ticket,DWORD error)
 {
-    task *p;
     LOCK();
-    DWORD rc=find(id,vm,&p);
+    task *p=*find(id);
+    DWORD rc=check_owner(p,vm);
     if(!rc && (!p->data || p->ticket!=ticket))rc=ERROR_NOT_FOUND;
     if(!rc && p->ack)rc=ERROR_INVALID_STATE;
     if(!rc){p->ack=TRUE;p->error=error;SetEvent(p->ready);}

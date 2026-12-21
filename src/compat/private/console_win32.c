@@ -1,18 +1,11 @@
 #define MVDM_CONSOLE_API_IMPLEMENTATION
 #include "compat/include/console_win32.h"
 #include "compat/include/console_endpoint.h"
-#include "compat/include/host_context.h"
 #include <string.h>
 
-DWORD ntvdm_console_handle_kind(HANDLE);
-static compat_console_endpoint *endpoint(void)
-{
-    compat_host_context *ctx=compat_host_context_current();
-    return ctx?ctx->console_endpoint:NULL;
-}
 static BOOL send_request(console_io_request *q,console_io_state *s,void *data,DWORD bytes)
 {
-    DWORD error=endpoint_call(endpoint(),q,s,data,bytes);
+    DWORD error=endpoint_call(compat_console_current(),q,s,data,bytes);
     if(error) SetLastError(error);
     return error==0;
 }
@@ -40,7 +33,7 @@ static SMALL_RECT region(console_io_state s)
 }
 static BOOL cells(DWORD op,CHAR_INFO *p,COORD size,COORD pos,SMALL_RECT *r)
 {
-    BOOL write=op==CONSOLE_IO_WRITE_CELLS_A || op==CONSOLE_IO_WRITE_CELLS_W;
+    BOOL write=op==CONSOLE_IO_WRITE_CELLS_A;
     if(!p || !r || pos.X<0 || pos.Y<0 || pos.X>=size.X || pos.Y>=size.Y)return invalid();
     int w=min(r->Right-r->Left+1,size.X-pos.X),h=min(r->Bottom-r->Top+1,size.Y-pos.Y);
     if(w<=0 || h<=0)return invalid();
@@ -127,11 +120,6 @@ BOOL WINAPI MvdmGetConsoleScreenBufferInfo(HANDLE h,CONSOLE_SCREEN_BUFFER_INFO *
     info->dwMaximumWindowSize=(COORD){(SHORT)s.max_width,(SHORT)s.max_height};
     return TRUE;
 }
-BOOL WINAPI MvdmSetConsoleTextAttribute(HANDLE h,WORD attr)
-{
-    if(ntvdm_console_handle_kind(h)!=2)return SetConsoleTextAttribute(h,attr);
-    return change(CONSOLE_IO_ATTRIBUTE,(console_io_state){.attribute=attr});
-}
 BOOL WINAPI MvdmFillConsoleOutputCharacterA(HANDLE h,CHAR ch,DWORD n,COORD pos,LPDWORD written)
 {
     if(ntvdm_console_handle_kind(h)!=2)return FillConsoleOutputCharacterA(h,ch,n,pos,written);
@@ -141,18 +129,6 @@ BOOL WINAPI MvdmFillConsoleOutputAttribute(HANDLE h,WORD attr,DWORD n,COORD pos,
 {
     if(ntvdm_console_handle_kind(h)!=2)return FillConsoleOutputAttribute(h,attr,n,pos,written);
     return transfer(CONSOLE_IO_FILL_ATTRIBUTE,(console_io_state){.x=pos.X,.y=pos.Y,.attribute=attr,.count=n},written,NULL,0);
-}
-BOOL WINAPI MvdmScrollConsoleScreenBufferA(HANDLE h,const SMALL_RECT *r,const SMALL_RECT *clip,COORD pos,const CHAR_INFO *fill)
-{
-    if(ntvdm_console_handle_kind(h)!=2)return ScrollConsoleScreenBufferA(h,r,clip,pos,fill);
-    if(!r || !fill)return invalid();
-    console_io_state s={.left=r->Left,.top=r->Top,.right=r->Right,.bottom=r->Bottom,
-        .x=pos.X,.y=pos.Y,.character=(BYTE)fill->Char.AsciiChar,.attribute=fill->Attributes};
-    if(clip){
-        s.has_clip=1;
-        s.clip_left=clip->Left;s.clip_top=clip->Top;s.clip_right=clip->Right;s.clip_bottom=clip->Bottom;
-    }
-    return change(CONSOLE_IO_SCROLL,s);
 }
 BOOL WINAPI MvdmSetConsoleMode(HANDLE h,DWORD mode)
 {
@@ -191,36 +167,17 @@ COORD WINAPI MvdmGetConsoleFontSize(HANDLE h,DWORD index)
 }
 UINT WINAPI MvdmGetConsoleCP(void)
 {
-    if(!endpoint())return GetConsoleCP();
+    if(!compat_console_current())return GetConsoleCP();
     console_io_request q={.operation=CONSOLE_IO_CODE_PAGE,.state={.input=1}};
     console_io_state s;
     return send_request(&q,&s,NULL,0)?s.count:0;
 }
 UINT WINAPI MvdmGetConsoleOutputCP(void)
 {
-    if(!endpoint())return GetConsoleOutputCP();
+    if(!compat_console_current())return GetConsoleOutputCP();
     console_io_request q={.operation=CONSOLE_IO_CODE_PAGE};
     console_io_state s;
     return send_request(&q,&s,NULL,0)?s.count:0;
-}
-BOOL WINAPI MvdmGetConsoleDisplayMode(LPDWORD mode)
-{
-    if(!endpoint())return GetConsoleDisplayMode(mode);
-    if(!mode)return invalid();
-    console_io_request q={.operation=CONSOLE_IO_GET_DISPLAY_MODE};
-    console_io_state s;
-    if(!send_request(&q,&s,NULL,0))return FALSE;
-    *mode=s.mode;
-    return TRUE;
-}
-BOOL WINAPI MvdmSetConsoleDisplayMode(HANDLE h,DWORD mode,COORD *size)
-{
-    if(ntvdm_console_handle_kind(h)!=2)return SetConsoleDisplayMode(h,mode,size);
-    console_io_request q={.operation=CONSOLE_IO_SET_DISPLAY_MODE,.state={.mode=mode}};
-    console_io_state s;
-    if(!send_request(&q,&s,NULL,0))return FALSE;
-    if(size)*size=(COORD){(SHORT)s.x,(SHORT)s.y};
-    return TRUE;
 }
 BOOL WINAPI MvdmReadConsoleOutputA(HANDLE h,CHAR_INFO *p,COORD size,COORD origin,SMALL_RECT *rect)
 {
@@ -231,14 +188,4 @@ BOOL WINAPI MvdmWriteConsoleOutputA(HANDLE h,const CHAR_INFO *p,COORD size,COORD
 {
     if(ntvdm_console_handle_kind(h)!=2)return WriteConsoleOutputA(h,p,size,origin,rect);
     return cells(CONSOLE_IO_WRITE_CELLS_A,(CHAR_INFO *)p,size,origin,rect);
-}
-BOOL WINAPI MvdmReadConsoleOutputW(HANDLE h,CHAR_INFO *p,COORD size,COORD origin,SMALL_RECT *rect)
-{
-    if(ntvdm_console_handle_kind(h)!=2)return ReadConsoleOutputW(h,p,size,origin,rect);
-    return cells(CONSOLE_IO_READ_CELLS_W,(CHAR_INFO *)p,size,origin,rect);
-}
-BOOL WINAPI MvdmWriteConsoleOutputW(HANDLE h,const CHAR_INFO *p,COORD size,COORD origin,SMALL_RECT *rect)
-{
-    if(ntvdm_console_handle_kind(h)!=2)return WriteConsoleOutputW(h,p,size,origin,rect);
-    return cells(CONSOLE_IO_WRITE_CELLS_W,(CHAR_INFO *)p,size,origin,rect);
 }

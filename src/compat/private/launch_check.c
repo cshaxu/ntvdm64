@@ -1,5 +1,4 @@
 #include <nt.h>
-#include <ntcsrmsg.h>
 #include <basemsg.h>
 #include <basevdm.h>
 #include <vdmapi.h>
@@ -24,10 +23,9 @@ static PCWSTR args_after_image(PCWSTR text)
     return text+wcsspn(text,L" \t");
 }
 BOOL BaseCheckVDM(ULONG binary,PCWSTR image,PCWSTR line,PCWSTR dir,ANSI_STRING *env,
-    BASE_API_MSG *reply,ULONG *task,DWORD flags,STARTUPINFOW *startup)
+    BASE_API_MSG *reply,ULONG *task,DWORD flags,BOOL has_console,STARTUPINFOW *startup)
 {
-    BASE_API_MSG m={0};
-    BASE_CHECKVDM_MSG *q=&m.u.CheckVDM;
+    BASE_CHECKVDM_MSG request={0},*q=&request;
     STARTUPINFOA info;
     WCHAR app[MAX_PATH],cwd[MAX_PATH],shortdir[MAX_PATH];
     WCHAR *hot=NULL;
@@ -78,12 +76,14 @@ BOOL BaseCheckVDM(ULONG binary,PCWSTR image,PCWSTR line,PCWSTR dir,ANSI_STRING *
     q->CurDrive=(dir[0] && dir[1]==L':')?(USHORT)((dir[0]&~32)-L'A'):0;
     q->CodePage=GetOEMCP(); q->dwCreationFlags=flags;q->BinaryType=binary&~BINARY_SUBTYPE_MASK;
     q->ConsoleHandle=(binary==BINARY_TYPE_WIN16)?INVALID_HANDLE_VALUE:
-        (flags&(CREATE_NEW_CONSOLE|CREATE_SEPARATE_WOW_VDM))?NULL:launcher_current()->ProcessParameters->ConsoleHandle;
+        (!has_console || (flags&(CREATE_NEW_CONSOLE|CREATE_SEPARATE_WOW_VDM)))?NULL:(HANDLE)1;
     C_ASSERT(sizeof(info)==sizeof(*startup));
     memcpy(&info,startup,sizeof(info));
     info.lpReserved=q->Reserved;info.lpTitle=q->Title;info.lpDesktop=q->Desktop;q->StartupInfo=&info;
     if(info.dwFlags&STARTF_USESTDHANDLES){q->StdIn=info.hStdInput;q->StdOut=info.hStdOutput;q->StdErr=info.hStdError;}
-    LONG rc=NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM),sizeof(*q));
+    const ntvdm_base_transport *t;
+    LONG rc=ntvdm_base_client(&t);
+    if(NT_SUCCESS(rc))rc=t->check(q);
     reply->ReturnValue=rc;
     if(!NT_SUCCESS(rc)){error=(rc==STATUS_UNSUCCESSFUL && GetLastError())?GetLastError():RtlNtStatusToDosError(rc);goto done;}
     reply->u.CheckVDM.iTask=*task=q->iTask;

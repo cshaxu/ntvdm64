@@ -18,5 +18,5 @@ uint32_t mvdm_vm_continuation_complete(mvdm_vm_continuation *,const mvdm_vm_comp
 uint64_t mvdm_vm_continuation_generation(const mvdm_vm_continuation *);
 void mvdm_vm_continuation_release(mvdm_vm_continuation *);
 void mvdm_vm_continuation_abandon(mvdm_vm_continuation *);
-DWORD mvdm_vm_rundown_close(mvdm_vm_rundown *,BOOL);
+DWORD mvdm_vm_rundown_close(mvdm_vm_rundown *);
 void ntvdm_vm_text_destroy(ntvdm_vm_text *);

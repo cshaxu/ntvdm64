@@ -33,9 +33,10 @@ export function verifyWowRegistration(root) {
         pfnRegisterClassWOWA: 'wow_user_register_class', pfnServerLoadCreateCursorIcon: 'picture',
         pfnServerCreateDialog: 'wow_user_create_dialog', pfnFreeDDEData: 'drop', pfnServerLoadCreateMenu: 'menu',
         pfnFillWindow: 'paint', pfnWOWLoadBitmapA: 'bitmap', pfnWOWModuleUnload: 'unload',
-        pfnWOWFindWindow: 'find', pfnWowGetDefWindowProcBits: 'defaults', pfnCsCreateWindowEx: 'create',
+        pfnWOWFindWindow: 'wow_user_find_window', pfnWowGetDefWindowProcBits: 'defaults', pfnCsCreateWindowEx: 'create',
         pfnGetFullUserHandle: 'full'
     });
+    assert.match(read('src/compat/wow32/owner.h'), /^#define FindWindow wow_user_find_window$/m);
     assert.match(owner, /lifecycle->callbacks\s*=\s*\*in;/);
     assert(read('src/mvdm-host/wow32/wuser.c').includes('(pfnOut.pfnWOWModuleUnload)((HANDLE)hModule16)'),
         'Missing guest module unload handoff');

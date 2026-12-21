@@ -65,6 +65,7 @@ static HWND WINAPI leaf_replace(LPFINDREPLACEA p) { return native_leaf(&p->lStru
 #define PrintDlgA leaf_print
 #define FindTextA leaf_find
 #define ReplaceTextA leaf_replace
+#include "../../src/compat/wow32/native_return.h"
 #include "common_dialog_exact_body.h"
 
 #define VERIFY(name, request_type, modeless) do { \

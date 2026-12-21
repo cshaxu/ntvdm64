@@ -372,8 +372,9 @@ UINT compat_fs_GetTempFileNameW(PCWSTR dir,PCWSTR prefix,UINT unique,PWSTR out)
     wcscpy_s(out,MAX_PATH,p.dos);
     return result;
 }
-static DWORD search_list(PCWSTR path,PCWSTR file,PCWSTR suffix,DWORD cap,PWSTR out,PWSTR *part)
+static DWORD search_list(PCWSTR path,PCWSTR file,PCWSTR suffix,DWORD cap,PWSTR out,PWSTR *part,BOOL physical)
 {
+    if(!compat_guest_fs_active())return SearchPathW(path,file,suffix,cap,out,part);
     if(!path){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
     WCHAR name[MAX_PATH];
     if(!file||!*file||FAILED(StringCchCopyW(name,MAX_PATH,file)))return 0;
@@ -391,23 +392,22 @@ static DWORD search_list(PCWSTR path,PCWSTR file,PCWSTR suffix,DWORD cap,PWSTR o
         }else if(FAILED(PathCchCombine(combined,MAX_PATH,full,name)))return 0;
         guest_path p;
         if(!path_for(combined,&p))return 0;
-        if(GetFileAttributesW(p.physical)!=INVALID_FILE_ATTRIBUTES)return copy_name(p.dos,cap,out,part);
+        if(GetFileAttributesW(p.physical)!=INVALID_FILE_ATTRIBUTES)return copy_name(physical?p.physical:p.dos,cap,out,part);
         path+=n;if(*path)++path;
     }
     SetLastError(ERROR_FILE_NOT_FOUND);return 0;
 }
 DWORD compat_fs_SearchPathW(PCWSTR path,PCWSTR file,PCWSTR suffix,DWORD cap,PWSTR out,PWSTR *part)
 {
-    if(!compat_guest_fs_active())return SearchPathW(path,file,suffix,cap,out,part);
-    if(path)return search_list(path,file,suffix,cap,out,part);
-    DWORD found=search_list(L".",file,suffix,cap,out,part);
+    if(path||!compat_guest_fs_active())return search_list(path,file,suffix,cap,out,part,FALSE);
+    DWORD found=search_list(L".",file,suffix,cap,out,part,FALSE);
     if(found||GetLastError()!=ERROR_FILE_NOT_FOUND)return found;
     DWORD n=GetEnvironmentVariableW(L"PATH",NULL,0);
     if(!n)return 0;
     WCHAR *list=HeapAlloc(GetProcessHeap(),0,n*sizeof(WCHAR));
     if(!list){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return 0;}
     DWORD count=GetEnvironmentVariableW(L"PATH",list,n);
-    if(count&&count<n)found=search_list(list,file,suffix,cap,out,part);
+    if(count&&count<n)found=search_list(list,file,suffix,cap,out,part,FALSE);
     HeapFree(GetProcessHeap(),0,list);
     return found;
 }
@@ -606,18 +606,19 @@ PCSTR guest_executable(PCSTR cmd,PCSTR env,UINT encoding,PWSTR path)
     int n=MultiByteToWideChar(encoding,0,cmd,(int)length,file,MAX_PATH-1);
     if(!n)return NULL;
     file[n]=0;
-    DWORD size=compat_fs_SearchPathW(L".",file,L".exe",MAX_PATH,found,NULL);
+    DWORD size=search_list(L".",file,L".exe",MAX_PATH,found,NULL,TRUE);
     if(!size&&!wcspbrk(file,L":\\/")){
         for(;*env;env+=strlen(env)+1){
             if(!_strnicmp(env,"PATH=",5)){
                 if(!MultiByteToWideChar(CP_ACP,0,env+5,-1,search,ARRAYSIZE(search)))return NULL;
-                size=compat_fs_SearchPathW(search,file,L".exe",MAX_PATH,found,NULL);
+                size=search_list(search,file,L".exe",MAX_PATH,found,NULL,TRUE);
                 break;
             }
         }
     }
     if(!size||size>=MAX_PATH)return NULL;
-    return guest_path_pair(found,NULL,path)?cmd+length+quote:NULL;
+    wcscpy_s(path,MAX_PATH,found);
+    return cmd+length+quote;
 }
 
 BOOL guest_host_ansi(PCWSTR path,PSTR out,int capacity)

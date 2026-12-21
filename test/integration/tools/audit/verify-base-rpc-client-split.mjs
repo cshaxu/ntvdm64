@@ -11,7 +11,7 @@ const forbidden = /\/nthook-dll\/|\/base_rpc_client_launch\.c$|\/ntvwm-exe\/nati
 function checkFrontend(selected, map) {
   assert(selected.some(s => s.endsWith('/base_rpc_client_core.c')), 'Frontend missing core');
   assert(!selected.some(s => forbidden.test(s) || s.endsWith(dispatcher)), 'Frontend links execution/style provider');
-  assert(!/OpenNtBaseClient(?:SetWindowStyle|WowStyle|DosWindowStyle|SeparateWowStyle)\b|\bNtvdmBaseClientCallServer\b/.test(map),
+  assert(!/OpenNtBaseClient(?:SetWindowStyle|WowStyle|DosWindowStyle|SeparateWowStyle)\b|\bntvdm_base_client\b/.test(map),
     'Frontend map contains launch/style symbol');
   assert(!/OpenNtBase(?:WriteCheckStyle|ReadCheckStyle|WriteGetStyle|ReadGetStyle)\b/.test(map),
     'Frontend map contains launch-style codec');
@@ -22,7 +22,7 @@ checkFrontend(frontendSources, frontendMap);
 for (const leak of ['base_rpc_client_launch.c', '../nthook-dll/installer.cpp', 'ntvwm-exe/native_process.c', 'compat/private/launch_dispatch.c']) {
   assert.throws(() => checkFrontend([...frontendSources, 'O:/repo/src/' + leak.replace(/^\.\.\//, '')], frontendMap));
 }
-assert.throws(() => checkFrontend(frontendSources, frontendMap + '\n NtvdmBaseClientCallServer '));
+assert.throws(() => checkFrontend(frontendSources, frontendMap + '\n ntvdm_base_client '));
 assert.throws(() => checkFrontend(frontendSources, frontendMap + '\n OpenNtBaseReadGetStyle '));
 const launcherSources = graphSources(readGraph(launcher), 'run16.exe');
 for (const file of ['base_rpc_client_core.c', 'base_rpc_client_launch.c'])
@@ -32,15 +32,15 @@ function checkDispatcher(sources, map) {
   assert(sources.some(s => s.endsWith(dispatcher)), 'Launcher missing compat launch_dispatch.c');
   // The map also lists unwind and chain records for this symbol.
   const entry = map.split(/\r?\n/).find(line =>
-    /^\s*[\da-fA-F]+:[\da-fA-F]+\s+_?NtvdmBaseClientCallServer(?:@16)?\s/.test(line));
+    /^\s*[\da-fA-F]+:[\da-fA-F]+\s+_?ntvdm_base_client\s/.test(line));
   assert(entry && /[:\s]base_dispatch\.obj\s*$/.test(entry),
     'Launcher BASE entry must resolve to the compat dispatcher');
 }
 checkDispatcher(launcherSources, launcherMap);
 assert.throws(() => checkDispatcher(launcherSources.filter(s => !s.endsWith(dispatcher)), launcherMap),
   /Launcher missing compat/);
-const wrongMap = ' 0001:00000010 NtvdmBaseClientCallServer 00000010 f wrong.obj\n' +
-  ' 0002:00000020 $unwind$NtvdmBaseClientCallServer 00000020 base_dispatch.obj';
+const wrongMap = ' 0001:00000010 ntvdm_base_client 00000010 f wrong.obj\n' +
+  ' 0002:00000020 $unwind$ntvdm_base_client 00000020 base_dispatch.obj';
 assert.throws(() => checkDispatcher(launcherSources, wrongMap), /Launcher BASE entry/);
 for (const file of ['src/common/base_srv/base_rpc_client_core.c',
   'src/common/base_srv/base_rpc_client_launch.c',

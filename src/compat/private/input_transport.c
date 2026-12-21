@@ -1,12 +1,10 @@
 #include "compat/include/console_endpoint.h"
-#include "compat/include/host_context.h"
 #include "compat/include/mvdm_softpc_mouse_bridge.h"
 #include "compat/include/mvdm_keyboard_history.h"
 
 static compat_console_endpoint *input_endpoint(HANDLE h)
 {
-    compat_host_context *host=compat_host_context_current();
-    compat_console_endpoint *e=host?host->console_endpoint:NULL;
+    compat_console_endpoint *e=compat_console_current();
     if(e && ntvdm_console_handle_kind(h)==1)return e;
     SetLastError(ERROR_INVALID_HANDLE);
     return NULL;

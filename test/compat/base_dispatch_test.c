@@ -50,14 +50,11 @@ static NTSTATUS first(ULONG *value) { CHECK(value); *value=1; return hit(8); }
 int main(void)
 {
     const ntvdm_base_transport transport={status,check,get,update,exit_vdm,code,reenter,register_wow,first};
-    const ULONG operations[]={BasepCheckVDM,BasepGetNextVDMCommand,BasepUpdateVDMEntry,
-        BasepExitVDM,BasepGetVDMExitCode,BasepSetReenterCount,BasepRegisterWowExec,BasepIsFirstVDM};
     BASE_API_MSG m={0};
-    const ULONG sizes[]={sizeof(m.u.CheckVDM),sizeof(m.u.GetNextVDMCommand),sizeof(m.u.UpdateVDMEntry),
-        sizeof(m.u.ExitVDM),sizeof(m.u.GetVDMExitCode),sizeof(m.u.SetReenterCount),sizeof(m.u.RegisterWowExec),sizeof(m.u.IsFirstVDM)};
+    const ntvdm_base_transport *t;
     unsigned i;
     caller=GetCurrentThreadId();
-    CHECK(!NT_SUCCESS(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,0,0)));
+    CHECK(!NT_SUCCESS(ntvdm_base_client(&t)));
     ntvdm_base_bind_transport(&transport);
 
     {
@@ -70,70 +67,72 @@ int main(void)
             ZeroMemory(&m,sizeof(m));
             m.u.ExitVDM.ConsoleHandle=(HANDLE)(LONG_PTR)h;
             m.u.ExitVDM.iWowTask=values[k];
-            CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepExitVDM),sizeof(m.u.ExitVDM))==STATUS_SUCCESS);
+            CHECK(ntvdm_base_exit(&m.u.ExitVDM)==STATUS_SUCCESS);
             CHECK(m.u.ExitVDM.iWowTask==values[k] && !m.u.ExitVDM.WaitObjectForVDM);
         }
         expected_notify=expected_wow=0;expected_task=0;
     }
     for(i=0;i<8;++i) {
-        CSR_API_NUMBER api=CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,operations[i]);
         ZeroMemory(&m,sizeof(m)); selected=calls=0;
         if(i==4)m.u.GetVDMExitCode.hParent=(HANDLE)17;
         if(i==5)m.u.SetReenterCount.fIncDec=INCREMENT_REENTER_COUNT;
         if(i==6)m.u.RegisterWowExec.hwndWowExec=(HANDLE)23;
-        CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,api,sizes[i])==STATUS_SUCCESS);
-        CHECK(m.ReturnValue==STATUS_SUCCESS && selected==i+1 && calls==1);
-        if(i==4)CHECK(m.u.GetVDMExitCode.ExitCode==37);
-        if(i==7)CHECK(m.u.IsFirstVDM.FirstVDM==1);
-        CHECK(!NT_SUCCESS(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,api,sizes[i]-1)));
-        CHECK(!NT_SUCCESS(m.ReturnValue) && calls==1);
-        CHECK(NtvdmBaseClientCallServer(&m,NULL,api,sizes[i]+1)==STATUS_INVALID_PARAMETER);
-        CHECK(NtvdmBaseClientCallServer(&m,NULL,api ^ 0x10000u,sizes[i])==STATUS_INVALID_PARAMETER);
-        CHECK(m.ReturnValue==STATUS_INVALID_PARAMETER && calls==1);
-        transport_failure=STATUS_PORT_DISCONNECTED;
-        CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,api,sizes[i])==STATUS_PORT_DISCONNECTED);
-        CHECK(m.ReturnValue==STATUS_PORT_DISCONNECTED && calls==1);
+        for(int failed=0;failed<2;failed++) {
+            transport_failure=failed?STATUS_PORT_DISCONNECTED:STATUS_SUCCESS;
+            NTSTATUS rc=ntvdm_base_client(&t);
+            if(NT_SUCCESS(rc))switch(i){
+            case 0:rc=t->check(&m.u.CheckVDM);break;
+            case 1:rc=ntvdm_base_next(&m.u.GetNextVDMCommand);break;
+            case 2:rc=t->update(&m.u.UpdateVDMEntry);break;
+            case 3:rc=ntvdm_base_exit(&m.u.ExitVDM);break;
+            case 4:rc=t->exit_code(m.u.GetVDMExitCode.hParent,&m.u.GetVDMExitCode.ExitCode);break;
+            case 5:rc=t->reenter(m.u.SetReenterCount.fIncDec);break;
+            case 6:rc=t->register_wow(HandleToUlong(m.u.RegisterWowExec.hwndWowExec));break;
+            case 7:rc=t->first(&m.u.IsFirstVDM.FirstVDM);break;
+            }
+            CHECK(rc==transport_failure && selected==i+1 && calls==1);
+            if(i==4)CHECK(m.u.GetVDMExitCode.ExitCode==37);
+            if(i==7)CHECK(m.u.IsFirstVDM.FirstVDM==1);
+        }
         transport_failure=STATUS_SUCCESS;
     }
     /* Actual C1 projection plus B duplicate/transfer/rollback ownership. */
     {
         HANDLE first_wait=CreateEventW(NULL,TRUE,FALSE,NULL), duplicate=NULL;
         DWORD flags;
-        ULONG get_api=CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand);
-        ULONG exit_api=CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepExitVDM);
         CHECK(first_wait && DuplicateHandle(GetCurrentProcess(),first_wait,GetCurrentProcess(),
             &duplicate,0,FALSE,DUPLICATE_SAME_ACCESS));
         ZeroMemory(&m,sizeof(m)); supplied_wait=first_wait;
-        CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,get_api,sizeof(m.u.GetNextVDMCommand))==STATUS_SUCCESS);
+        CHECK(ntvdm_base_next(&m.u.GetNextVDMCommand)==STATUS_SUCCESS);
         CHECK(m.u.GetNextVDMCommand.WaitObjectForVDM==first_wait);
         ZeroMemory(&m,sizeof(m)); supplied_wait=duplicate;
-        CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,get_api,sizeof(m.u.GetNextVDMCommand))==STATUS_SUCCESS);
+        CHECK(ntvdm_base_next(&m.u.GetNextVDMCommand)==STATUS_SUCCESS);
         CHECK(m.u.GetNextVDMCommand.WaitObjectForVDM==first_wait && !GetHandleInformation(duplicate,&flags));
         supplied_wait=NULL; get_length=1; supplied_direct=71;
         ntvdm_base_set_activation(activate,NULL);
         ZeroMemory(&m,sizeof(m)); m.u.GetNextVDMCommand.VDMState=ASKING_FOR_PIF;
-        CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,get_api,sizeof(m.u.GetNextVDMCommand))==STATUS_SUCCESS);
+        CHECK(ntvdm_base_next(&m.u.GetNextVDMCommand)==STATUS_SUCCESS);
         CHECK(!ntvdm_base_observation_direct() && activations==1);
         m.u.GetNextVDMCommand.VDMState=ASKING_FOR_ENVIRONMENT;
-        CHECK(NtvdmBaseClientCallServer(&m,NULL,get_api,sizeof(m.u.GetNextVDMCommand))==STATUS_SUCCESS);
+        CHECK(ntvdm_base_next(&m.u.GetNextVDMCommand)==STATUS_SUCCESS);
         CHECK(!ntvdm_base_observation_direct() && activations==1);
         ZeroMemory(&m,sizeof(m)); get_length=0; get_flags=RETURN_ON_NO_COMMAND; get_result=STATUS_NO_MEMORY;
-        CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,get_api,sizeof(m.u.GetNextVDMCommand))==STATUS_NO_MEMORY);
+        CHECK(ntvdm_base_next(&m.u.GetNextVDMCommand)==STATUS_NO_MEMORY);
         CHECK(ntvdm_base_observation_direct()==71 && activations==1);
         ZeroMemory(&m,sizeof(m)); get_result=STATUS_SUCCESS; get_flags=0; get_length=1; activation_error=ERROR_ACCESS_DENIED;
-        CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,get_api,sizeof(m.u.GetNextVDMCommand))==STATUS_UNSUCCESSFUL);
+        CHECK(ntvdm_base_next(&m.u.GetNextVDMCommand)==STATUS_UNSUCCESSFUL);
         CHECK(GetLastError()==ERROR_ACCESS_DENIED && activations==2);
         ZeroMemory(&m,sizeof(m)); release_wait=2;
-        CHECK(!NT_SUCCESS(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,exit_api,sizeof(m.u.ExitVDM))));
+        CHECK(!NT_SUCCESS(ntvdm_base_exit(&m.u.ExitVDM)));
         CHECK(GetHandleInformation(first_wait,&flags) && !m.u.ExitVDM.WaitObjectForVDM);
         release_wait=1;
-        CHECK(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,exit_api,sizeof(m.u.ExitVDM))==STATUS_SUCCESS);
+        CHECK(ntvdm_base_exit(&m.u.ExitVDM)==STATUS_SUCCESS);
         CHECK(m.u.ExitVDM.WaitObjectForVDM==first_wait && CloseHandle(first_wait));
-        CHECK(!NT_SUCCESS(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,exit_api,sizeof(m.u.ExitVDM))));
+        CHECK(!NT_SUCCESS(ntvdm_base_exit(&m.u.ExitVDM)));
     }
     ntvdm_base_bind_transport(NULL);
-    CHECK(!NT_SUCCESS(NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,0,0)));
-    puts("PASS eight same-thread BASE callbacks, malformed sizes, disconnected transport and unbind; transport mocked");
+    CHECK(!NT_SUCCESS(ntvdm_base_client(&t)));
+    puts("PASS eight same-thread BASE callbacks, typed requests, disconnected transport and unbind; transport mocked");
     printf("PASS %u assertions\n",checks);
     return 0;
 }

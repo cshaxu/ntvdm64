@@ -226,7 +226,7 @@ static HWND publish(HWND w)
     if(w)wow_user_window_public_guest_handle(w);
     return w;
 }
-static HWND WINAPI find(LPCSTR cls,LPCSTR title)
+HWND WINAPI wow_user_find_window(LPCSTR cls,LPCSTR title)
 {
     return publish(FindWindowA(cls,title));
 }
@@ -631,7 +631,7 @@ ULONG_PTR WINAPI UserRegisterWowHandlers(APFNWOWHANDLERSIN in,APFNWOWHANDLERSOUT
     static const wow_user_runtime_lifecycle_ops ops={leave,dispose};
     static const PFNWOWHANDLERSOUT table={
         wow_user_class_words,give,yield,init,cleanup,handlers,wait_input,menu_index,
-        wow_user_register_class,picture,wow_user_create_dialog,drop,menu,paint,bitmap,unload,find,
+        wow_user_register_class,picture,wow_user_create_dialog,drop,menu,paint,bitmap,unload,wow_user_find_window,
         defaults,create,full,0x05010000,
         {WOWCLASS_SCROLLBAR,WOWCLASS_ICONTITLE,WOWCLASS_MENU,WOWCLASS_DESKTOP,WOWCLASS_WIN16,
         WOWCLASS_WIN16,WOWCLASS_SWITCHWND,WOWCLASS_BUTTON,WOWCLASS_COMBOBOX,WOWCLASS_COMBOLBOX,

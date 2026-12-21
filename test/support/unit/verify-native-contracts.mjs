@@ -524,7 +524,7 @@ const profiles = {
             { image: 'wow-common-dialog-reference', name: 'native-reference', copyAs: 'native.exe', testKind: 'host-reference',
                 marker: /NATIVE_COMMDLG_REFERENCE_RESULT errors=0 modes=2/i }
         ],
-        frozenInputs: ['src/compat/private/wow32/commdlg.c', 'test/compat/wow_common_dialog_calls_fixture.c',
+        frozenInputs: ['src/compat/wow32/native_return.h', 'src/compat/private/wow32/commdlg.c', 'test/compat/wow_common_dialog_calls_fixture.c',
             'test/integration/observation/wow_native_common_dialog_reference.c'],
         generatedInputs: ['common_dialog_exact_body.h'],
         evidence: true, inOutput: true, timeout: 30000

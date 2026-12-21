@@ -79,6 +79,7 @@ static int require(LONG actual, LONG expected, LPCSTR label)
 static int reload_failures(HKEY key, const char *path)
 {
     shadow_image saved=image;
+    DWORD saved_size=(DWORD)strlen(saved.contents);
     Value *value=saved.keys ? saved.keys->values : NULL;
     unsigned fail;
     LONG status;
@@ -92,7 +93,7 @@ static int reload_failures(HKEY key, const char *path)
         reload_tracking=TRUE;
         status=ntvdm_shadow_reg_set_value_ex(key,"Old",0,REG_SZ,(const BYTE *)"bad",4);
         reload_tracking=FALSE;
-        if(reload_live || image.contents!=saved.contents || image.size!=saved.size ||
+        if(reload_live || image.contents!=saved.contents ||
                 image.base_size!=saved.base_size || image.keys!=saved.keys ||
                 image.keys->values!=value || value->data_size!=4 ||
                 memcmp(value->data,"new",4)) return 91;
@@ -102,16 +103,16 @@ static int reload_failures(HKEY key, const char *path)
     /* Corrupt only the file this fixture created. Reload must leave both
      * layers unchanged even when parsing fails after the first valid key. */
     file=CreateFileA(path,GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
-    if(file==INVALID_HANDLE_VALUE || SetFilePointer(file,0,NULL,FILE_END)!=saved.size ||
+    if(file==INVALID_HANDLE_VALUE || SetFilePointer(file,0,NULL,FILE_END)!=saved_size ||
             !WriteFile(file,bad,sizeof(bad)-1,&written,NULL) || written!=sizeof(bad)-1)
         return 93;
     CloseHandle(file);
     status=ntvdm_shadow_reg_set_value_ex(key,"Old",0,REG_SZ,(const BYTE *)"bad",4);
     if(status!=ERROR_BAD_FORMAT || image.contents!=saved.contents ||
-            image.size!=saved.size || image.base_size!=saved.base_size ||
+            image.base_size!=saved.base_size ||
             image.keys!=saved.keys) return 94;
     file=CreateFileA(path,GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
-    if(file==INVALID_HANDLE_VALUE || SetFilePointer(file,saved.size,NULL,FILE_BEGIN)!=saved.size ||
+    if(file==INVALID_HANDLE_VALUE || SetFilePointer(file,saved_size,NULL,FILE_BEGIN)!=saved_size ||
             !SetEndOfFile(file)) return 95;
     CloseHandle(file);
     printf("PASS image rollback across %u allocation failures, cancellation and malformed footer\n",fail-1);

@@ -1,6 +1,5 @@
 #include "compat/include/console_activation.h"
 #include "compat/include/console_geometry.h"
-#include "compat/include/host_context.h"
 #include "compat/include/console_title.h"
 #include "compat/include/console_file.h"
 #include <string.h>
@@ -8,11 +7,6 @@
 #undef SetConsoleTitleA
 
 typedef compat_console_endpoint Endpoint;
-static Endpoint *current(void)
-{
-    compat_host_context *h=compat_host_context_current();
-    return h?h->console_endpoint:NULL;
-}
 DWORD endpoint_call(Endpoint *e,console_io_request *q,console_io_state *out,void *bytes,DWORD capacity)
 {
     if(!e)return ERROR_INVALID_STATE;
@@ -98,12 +92,12 @@ DWORD compat_console_activate(compat_console_activation *a,BOOL active)
 }
 BOOL ntvdm_console_set_active(BOOL active)
 {
-    Endpoint *e=current();
+    Endpoint *e=compat_console_current();
     return result(e && e->activation?compat_console_activate(e->activation,active):0);
 }
 int ntvdm_console_window_query(DWORD which,LONG v[4])
 {
-    Endpoint *e=current();
+    Endpoint *e=compat_console_current();
     if(!e)return -1;
     console_io_request q={.operation=CONSOLE_IO_WINDOW_QUERY,.state={.mode=which,.x=v[0],.y=v[1]}};
     console_io_state a;
@@ -124,11 +118,11 @@ HANDLE WINAPI GetConsoleInputWaitHandle(void)
 BOOL WINAPI GetConsoleKeyboardLayoutNameA(LPSTR name)
 {
     console_io_request q={.operation=CONSOLE_IO_KEYBOARD_LAYOUT};
-    return result(endpoint_call(current(),&q,NULL,name,KL_NAMELENGTH));
+    return result(endpoint_call(compat_console_current(),&q,NULL,name,KL_NAMELENGTH));
 }
 DWORD WINAPI MvdmGetConsoleTitleA(LPSTR title,DWORD n)
 {
-    Endpoint *e=current();
+    Endpoint *e=compat_console_current();
     if(!e)return GetConsoleTitleA(title,n);
     console_io_request q={.operation=CONSOLE_IO_GET_TITLE_A,.state={.count=min(n,CONSOLE_IO_TILE_BYTES)}};
     console_io_state reply;
@@ -136,14 +130,14 @@ DWORD WINAPI MvdmGetConsoleTitleA(LPSTR title,DWORD n)
 }
 BOOL WINAPI MvdmSetConsoleTitleA(LPCSTR title)
 {
-    Endpoint *e=current();
+    Endpoint *e=compat_console_current();
     if(!e)return SetConsoleTitleA(title);
     console_io_request q={.operation=CONSOLE_IO_SET_TITLE_A,.data=(BYTE *)title,.bytes=(DWORD)strlen(title)+1};
     return result(endpoint_call(e,&q,NULL,NULL,0));
 }
 DWORD ntvdm_console_handle_kind(HANDLE h)
 {
-    Endpoint *e=current();
+    Endpoint *e=compat_console_current();
     if(!e || !h || h==INVALID_HANDLE_VALUE)return 0;
     /* A retired surface can raise STATUS_INVALID_HANDLE during comparison. */
     __try {

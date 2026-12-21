@@ -16,4 +16,6 @@ struct compat_console_activation;
 void ntvdm_base_set_activation(DWORD (*)(struct compat_console_activation *,BOOL),struct compat_console_activation *);
 BOOL OpenNtBaseIsConsoleHandle(HANDLE);
 DWORD OpenNtBaseAdoptStandardHandles(HANDLE *,ULONG,ULONG,HANDLE *,ULONG,ULONG,HANDLE *);
-LONG NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG,void *,ULONG,ULONG);
+LONG ntvdm_base_client(const ntvdm_base_transport **);
+LONG ntvdm_base_next(BASE_GET_NEXT_VDM_COMMAND_MSG *);
+LONG ntvdm_base_exit(BASE_EXIT_VDM_MSG *);

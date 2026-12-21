@@ -34,9 +34,9 @@ static DWORD cleanup_thread;
 static volatile LONG rundown_closed;
 void mvdm_vm_ingress_reset(void)
 { CHECK(cleanup_thread == GetCurrentThreadId()); }
-DWORD mvdm_vm_rundown_close(mvdm_vm_rundown *value, BOOL active)
+DWORD mvdm_vm_rundown_close(mvdm_vm_rundown *value)
 {
-    CHECK(value == &rundown && active && cleanup_thread == GetCurrentThreadId());
+    CHECK(value == &rundown && cleanup_thread == GetCurrentThreadId());
     InterlockedIncrement(&rundown_closed);
     return ERROR_SUCCESS;
 }

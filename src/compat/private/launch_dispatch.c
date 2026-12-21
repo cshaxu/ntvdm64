@@ -1,5 +1,4 @@
 #include <nt.h>
-#include <ntcsrmsg.h>
 #include <basemsg.h>
 #include <basevdm.h>
 #include <vdmapi.h>
@@ -27,13 +26,20 @@ ULONGLONG ntvdm_base_observation_direct(void){return direct;}
 void ntvdm_base_set_activation(DWORD (*fn)(struct compat_console_activation *,BOOL),struct compat_console_activation *context)
 {client.activate=fn;client.context=context;}
 
-#define API(n) CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,Basep##n)
-static LONG next_command(const ntvdm_base_transport *t,BASE_GET_NEXT_VDM_COMMAND_MSG *g)
+LONG ntvdm_base_client(const ntvdm_base_transport **t)
+{
+    *t=client.ops;
+    return *t?(*t)->status(ERROR_SUCCESS):STATUS_PORT_DISCONNECTED;
+}
+LONG ntvdm_base_next(BASE_GET_NEXT_VDM_COMMAND_MSG *g)
 {
     USHORT requested=g->VDMState;
     HANDLE event=NULL;
     ULONGLONG id=0;
-    LONG rc=t->get(g,&event,&id);
+    const ntvdm_base_transport *t;
+    LONG rc=ntvdm_base_client(&t);
+    if(!NT_SUCCESS(rc))return rc;
+    rc=t->get(g,&event,&id);
     if(event) {
         HANDLE held=InterlockedCompareExchangePointer(&client.wait,event,NULL);
         if(held && held!=event)CloseHandle(event);
@@ -51,41 +57,20 @@ static LONG next_command(const ntvdm_base_transport *t,BASE_GET_NEXT_VDM_COMMAND
     }
     return rc;
 }
-LONG NTAPI NtvdmBaseClientCallServer(PCSR_API_MSG raw,void *capture,ULONG api,ULONG bytes)
+LONG ntvdm_base_exit(BASE_EXIT_VDM_MSG *p)
 {
-    const ntvdm_base_transport *t=client.ops;
-    BASE_API_MSG *m=(BASE_API_MSG *)raw;
     ULONG release=0;
-    LONG rc;
-    (void)capture;
-    if(!m)return STATUS_INVALID_PARAMETER;
-    if(!t)return m->ReturnValue=STATUS_PORT_DISCONNECTED;
-    rc=t->status(ERROR_SUCCESS);
-    if(!NT_SUCCESS(rc))return m->ReturnValue=rc;
-#define ROUTE(name) case API(name): \
-    if(bytes!=sizeof(m->u.name))return m->ReturnValue=STATUS_INVALID_PARAMETER
-    switch(api) {
-    ROUTE(CheckVDM); rc=t->check(&m->u.CheckVDM);break;
-    ROUTE(GetNextVDMCommand); rc=next_command(t,&m->u.GetNextVDMCommand);break;
-    ROUTE(UpdateVDMEntry); rc=t->update(&m->u.UpdateVDMEntry);break;
-    ROUTE(IsFirstVDM); rc=t->first(&m->u.IsFirstVDM.FirstVDM);break;
-    ROUTE(GetVDMExitCode); rc=t->exit_code(m->u.GetVDMExitCode.hParent,&m->u.GetVDMExitCode.ExitCode);break;
-    ROUTE(SetReenterCount); rc=t->reenter(m->u.SetReenterCount.fIncDec);break;
-    ROUTE(RegisterWowExec); rc=t->register_wow(HandleToUlong(m->u.RegisterWowExec.hwndWowExec));break;
-    ROUTE(ExitVDM); {
-        BOOL notify=m->u.ExitVDM.ConsoleHandle==(HANDLE)(LONG_PTR)-2;
-        ULONG task=m->u.ExitVDM.iWowTask;
-        rc=t->exit_vdm(notify||task!=0,notify,task,&release);
-        if(NT_SUCCESS(rc) && release) {
-            if(release!=1 || !(m->u.ExitVDM.WaitObjectForVDM=InterlockedExchangePointer(&client.wait,NULL)))rc=STATUS_INVALID_PARAMETER;
-        }
-        break;
-    }
-    default:rc=STATUS_INVALID_PARAMETER;
-    }
-#undef ROUTE
-    return m->ReturnValue=rc;
+    BOOL notify=p->ConsoleHandle==(HANDLE)(LONG_PTR)-2;
+    const ntvdm_base_transport *t;
+    LONG rc=ntvdm_base_client(&t);
+    if(!NT_SUCCESS(rc))return rc;
+    rc=t->exit_vdm(notify||p->iWowTask!=0,notify,p->iWowTask,&release);
+    if(NT_SUCCESS(rc) && release &&
+        (release!=1 || !(p->WaitObjectForVDM=InterlockedExchangePointer(&client.wait,NULL))))
+        return STATUS_INVALID_PARAMETER;
+    return rc;
 }
+
 BOOL OpenNtBaseIsConsoleHandle(HANDLE h)
 {
     DWORD mode,saved=GetLastError();
@@ -114,10 +99,11 @@ DWORD OpenNtBaseAdoptStandardHandles(HANDLE *streams,ULONG pm,ULONG pn,HANDLE *p
 }
 BOOL BaseCheckForVDM(HANDLE parent,DWORD *code)
 {
-    BASE_API_MSG m={0};
     if(!parent || !code){SetLastError(ERROR_INVALID_PARAMETER);return FALSE;}
-    m.u.GetVDMExitCode.hParent=parent;
-    LONG rc=NtvdmBaseClientCallServer((PCSR_API_MSG)&m,NULL,API(GetVDMExitCode),sizeof(m.u.GetVDMExitCode));
+    const ntvdm_base_transport *t;
+    LONG rc=ntvdm_base_client(&t);
+    ULONG result=0;
+    if(NT_SUCCESS(rc))rc=t->exit_code(parent,&result);
     if(!NT_SUCCESS(rc)){if(rc!=STATUS_UNSUCCESSFUL || !GetLastError())SetLastError(RtlNtStatusToDosError(rc));return FALSE;}
-    *code=m.u.GetVDMExitCode.ExitCode;return TRUE;
+    *code=result;return TRUE;
 }

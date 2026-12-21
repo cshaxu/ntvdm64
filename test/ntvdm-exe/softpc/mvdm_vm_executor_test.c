@@ -688,6 +688,9 @@ static void continuation_tests(void)
     CloseHandle(thread);
     CloseHandle(context.resume);
 
+    mvdm_vm_continuation *older;
+    uint64_t old_id;
+    CHECK(!mvdm_vm_continuation_begin(2, &old_id, &older));
     CHECK(!mvdm_vm_continuation_begin(1, &one, &a));
     CHECK(!mvdm_vm_continuation_begin(2, &two, &b));
     /* Retire B with an unacknowledged frame while A remains runnable. */
@@ -695,6 +698,10 @@ static void continuation_tests(void)
         &io_context.ticket, &io_context.ready));
     mvdm_vm_bridge_bop(5, 22, 0, 2, 1, &bridge);
     CHECK(!bridge.status && WaitForSingleObject(io_context.ready, 0) == WAIT_OBJECT_0);
+    CHECK(mvdm_vm_continuation_consume(old_id, 2, &result) == ERROR_NOT_FOUND);
+    CHECK(WaitForSingleObject(mvdm_vm_continuation_invalidated(older), 0) == WAIT_OBJECT_0);
+    mvdm_vm_continuation_abandon(older);
+    mvdm_vm_continuation_release(older);
     CHECK(mvdm_vm_continuation_finish_io(b, io_context.ticket, 0) == ERROR_OPERATION_ABORTED);
     CHECK(mvdm_vm_continuation_ack_io(two, 2, io_context.ticket, 0) == ERROR_NOT_FOUND);
     CHECK(mvdm_vm_continuation_consume(one, 1, &result) == ERROR_IO_INCOMPLETE);
@@ -780,7 +787,7 @@ DWORD ntvdm_vm_host_retire(ntvdm_vm_host *host, const common_frontend_location *
 void ntvdm_command_launch_destroy(ntvdm_command_launch *launch)
 { CHECK(launch == (ntvdm_command_launch *)1); InterlockedIncrement(&executor_freed); }
 static DWORD WINAPI close_executor(void *context)
-{ return mvdm_vm_rundown_close(mvdm_vm_executor_rundown(context), TRUE); }
+{ return mvdm_vm_rundown_close(mvdm_vm_executor_rundown(context)); }
 static ntvdm_vm_text *executor_text(void)
 {
     struct { ntvdm_vm_text_header h; BYTE cells[4]; } frame = {

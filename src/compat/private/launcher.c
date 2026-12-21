@@ -3,19 +3,6 @@
 #include "compat/include/base_client.h"
 #include <wchar.h>
 
-/* A nested launch may temporarily advertise an authenticated logical console.
- * Only the launching thread observes that override. Never modify the host PEB. */
-launcher_context *launcher_current(void)
-{
-    static __declspec(thread) launcher_scope parameters;
-    static __declspec(thread) launcher_context view;
-    if(!view.ProcessParameters) {
-        parameters.ConsoleHandle=GetConsoleCP() ? (HANDLE)1 : NULL;
-        view.ProcessParameters=&parameters;
-    }
-    return &view;
-}
-
 BOOL BaseDestroyVDMEnvironment(ANSI_STRING *a,UNICODE_STRING *w)
 {
     if(!a || !w) { SetLastError(ERROR_INVALID_PARAMETER);return FALSE; }

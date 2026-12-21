@@ -27,7 +27,7 @@ static View *openKeys;
 /* Share a DWORD identity with WSHELL. Never recycle on WOW DLL reload. */
 static DWORD serial=0xffff;
 static SRWLOCK lock = SRWLOCK_INIT;
-typedef struct {char *contents; DWORD size,base_size; View *keys;} shadow_image;
+typedef struct {char *contents; DWORD base_size; View *keys;} shadow_image;
 static shadow_image image;
 static const char shadow_overlay_header[]=";NTVDM64-OVERLAY-V1\r\n";
 
@@ -175,7 +175,7 @@ static LONG read_image(void)
     else if(got!=bytes.LowPart || memchr(image.contents,0,got))rc=ERROR_BAD_FORMAT;
     CloseHandle(h);
     if(rc)return rc;
-    image.size=image.base_size=got;
+    image.base_size=got;
     image.contents[got]=0;
     char *marker=strstr(image.contents,shadow_overlay_header);
     if(!marker || (marker!=image.contents && marker[-1]!='\n'))return 0;
@@ -278,7 +278,75 @@ static PCSTR descendant(PCSTR parent,PCSTR path)
     return !_strnicmp(parent,path,n) && path[n]=='\\'?path+n+1:NULL;
 }
 
-static LONG load(View *key,HKEY root,PCSTR path)
+/* A grandchild implies a parent even after the leaf is deleted. Only
+ * an explicit deletion at this depth removes the parent itself. */
+static LONG append_child(View *names,PCSTR parent,PCSTR path,BOOL deleted)
+{
+    PCSTR p=descendant(parent,path);
+    if(!p || !*p)return 0;
+    size_t n=strcspn(p,"\\");
+    if(p[n]){
+        size_t ancestor=(size_t)(p-path)+n;
+        char *part=malloc(ancestor+1);
+        if(!part)return ERROR_NOT_ENOUGH_MEMORY;
+        memcpy(part,path,ancestor);part[ancestor]=0;
+        View *key=overlay_key(part,FALSE);
+        LONG rc=key && key->deleted?0:put(names,part+(p-path),0,"",0,PlainValue);
+        free(part);return rc;
+    }
+    return put(names,p,0,deleted?NULL:"",0,PlainValue);
+}
+
+/* Deletion needs both views of the same snapshot. Enumeration only
+ * needs the section names and must not touch the host or parse values. */
+static LONG merge(View *key,HKEY root,PCSTR path,View *children,LONG rc)
+{
+    if(!image.contents || (rc && rc!=ERROR_FILE_NOT_FOUND && rc!=ERROR_PATH_NOT_FOUND))return rc;
+    char *text=base_text(),*context;
+    if(!text)return ERROR_NOT_ENOUGH_MEMORY;
+    PCSTR prefix=root==HKEY_LOCAL_MACHINE?"HKEY_LOCAL_MACHINE\\":classes;
+    size_t n=strlen(prefix);
+    BOOL match=FALSE;
+    LONG e=0;
+    for(char *s=strtok_s(text,"\r\n",&context);s && !e;s=strtok_s(NULL,"\r\n",&context)){
+        if(*s=='['){
+            match=FALSE;
+            BOOL deleted=s[1]=='-';
+            s+=1+deleted;
+            char *end=strrchr(s,']');
+            if(!end)continue;
+            *end=0;
+            if(_strnicmp(s,prefix,n))continue;
+            s+=n;
+            if(children)e=append_child(children,path,s,deleted);
+            if(!key)continue;
+            if(!_stricmp(s,path)){
+                match=!deleted;
+                if(deleted)clear_values(&key->values);
+                rc=deleted?ERROR_FILE_NOT_FOUND:0;
+            }else if(!deleted && root==HKEY_CLASSES_ROOT && descendant(path,s))rc=0;
+        }else if(match && (*s=='@'||*s=='"')){
+            e=property(key,s);
+        }
+    }
+    free(text);
+    if(e || root!=HKEY_CLASSES_ROOT)return e?e:rc;
+    if(children)for(View *k=image.keys;k;k=k->next){
+        e=append_child(children,path,k->path,k->deleted);
+        if(e)return e;
+    }
+    if(!key)return rc;
+    View *overlay=overlay_key(path,FALSE);
+    if(!overlay && rc)for(View *k=image.keys;k;k=k->next)
+        if(descendant(path,k->path))return 0;
+    if(!overlay)return rc;
+    if(overlay->deleted)return ERROR_FILE_NOT_FOUND;
+    for(Value *v=overlay->values;v && !e;v=v->next)
+        e=put(key,v->name,v->type,v->form==DeletedValue?NULL:v->data,v->data_size,PlainValue);
+    return e;
+}
+
+static LONG load(View *key,HKEY root,PCSTR path,View *children)
 {
     static PCSTR const allow[]={
         "Software\\Microsoft\\Windows NT\\CurrentVersion\\WOW\\Compatibility",
@@ -304,41 +372,7 @@ static LONG load(View *key,HKEY root,PCSTR path)
         while(i<ARRAYSIZE(allow) && _stricmp(path,allow[i]))++i;
         if(i==ARRAYSIZE(allow))return ERROR_FILE_NOT_FOUND;
     }else if(root!=HKEY_CLASSES_ROOT)return ERROR_FILE_NOT_FOUND;
-    LONG rc=baseline(key,root,path);
-    if(!image.contents || (rc && rc!=ERROR_FILE_NOT_FOUND && rc!=ERROR_PATH_NOT_FOUND))return rc;
-    char *text=base_text(),*context;
-    if(!text)return ERROR_NOT_ENOUGH_MEMORY;
-    PCSTR prefix=root==HKEY_LOCAL_MACHINE?"HKEY_LOCAL_MACHINE\\":"HKEY_CLASSES_ROOT\\";
-    BOOL match=FALSE;
-    for(char *s=strtok_s(text,"\r\n",&context);s;s=strtok_s(NULL,"\r\n",&context)){
-        if(*s=='['){
-            char *end=strrchr(++s,']');
-            if(end)*end=0;
-            if(end && *s=='-' && !_strnicmp(s+1,prefix,strlen(prefix)) && !_stricmp(s+1+strlen(prefix),path)){
-                clear_values(&key->values);
-                rc=ERROR_FILE_NOT_FOUND;
-            }
-            match=end && !_strnicmp(s,prefix,strlen(prefix)) && !_stricmp(s+strlen(prefix),path);
-            if(match || (end && root==HKEY_CLASSES_ROOT && !_strnicmp(s,classes,sizeof(classes)-1)
-                && descendant(path,s+sizeof(classes)-1)))rc=0;
-        }else if(match && (*s=='@'||*s=='"')){
-            rc=property(key,s);
-            if(rc)break;
-        }
-    }
-    free(text);
-    if(root==HKEY_CLASSES_ROOT && (!rc||rc==ERROR_FILE_NOT_FOUND||rc==ERROR_PATH_NOT_FOUND)){
-        View *overlay=overlay_key(path,FALSE);
-        if(!overlay && rc)for(View *k=image.keys;k;k=k->next)
-            if(descendant(path,k->path))return 0;
-        if(overlay){
-            if(overlay->deleted)return ERROR_FILE_NOT_FOUND;
-            rc=0;
-            for(Value *v=overlay->values;v && !rc;v=v->next)
-                rc=put(key,v->name,v->type,v->form==DeletedValue?NULL:v->data,v->data_size,PlainValue);
-        }
-    }
-    return rc;
+    return merge(key,root,path,children,baseline(key,root,path));
 }
 
 static View **lookup(HKEY h)
@@ -406,42 +440,10 @@ LSTATUS WINAPI RegEnumValue(HKEY h,DWORD index,PSTR name,DWORD *len,DWORD *reser
     return rc;
 }
 
-/* A grandchild implies a parent even after the leaf is deleted. Only
- * an explicit deletion at this depth removes the parent itself. */
-static LONG append_child(View *names,PCSTR parent,PCSTR path,BOOL deleted)
-{
-    PCSTR p=descendant(parent,path);
-    if(!p || !*p)return 0;
-    size_t n=strcspn(p,"\\");
-    if(p[n]){
-        size_t ancestor=(size_t)(p-path)+n;
-        char *part=malloc(ancestor+1);
-        if(!part)return ERROR_NOT_ENOUGH_MEMORY;
-        memcpy(part,path,ancestor);part[ancestor]=0;
-        View *key=overlay_key(part,FALSE);
-        LONG rc=key && key->deleted?0:put(names,part+(p-path),0,"",0,PlainValue);
-        free(part);return rc;
-    }
-    return put(names,p,0,deleted?NULL:"",0,PlainValue);
-}
-
 static LONG child(PCSTR path,DWORD index,char *out,DWORD cap,DWORD *count,DWORD *longest)
 {
-    if(!image.contents)return count?0:ERROR_NO_MORE_ITEMS;
-    char *s=base_text(),*ctx;
-    if(!s)return ERROR_NOT_ENOUGH_MEMORY;
     View names={0};
-    LONG rc=0;
-    for(char *line=strtok_s(s,"\r\n",&ctx);line && !rc;line=strtok_s(NULL,"\r\n",&ctx)){
-        if(*line!='[')continue;
-        BOOL deleted=line[1]=='-';
-        char *p=line+1+deleted,*end=strrchr(p,']');
-        if(!end || _strnicmp(p,classes,sizeof(classes)-1))continue;
-        *end=0;
-        rc=append_child(&names,path,p+sizeof(classes)-1,deleted);
-    }
-    for(View *k=image.keys;k && !rc;k=k->next)
-        rc=append_child(&names,path,k->path,k->deleted);
+    LONG rc=merge(NULL,HKEY_CLASSES_ROOT,path,&names,0);
     if(!rc && !count)rc=ERROR_NO_MORE_ITEMS;
     while(names.values){
         Value *v=names.values;
@@ -454,7 +456,7 @@ static LONG child(PCSTR path,DWORD index,char *out,DWORD cap,DWORD *count,DWORD 
         }
         free(v);
     }
-    free(s);return rc;
+    return rc;
 }
 LSTATUS WINAPI RegQueryInfoKey(HKEY h,PSTR cls,DWORD *len,DWORD *reserved,DWORD *children,DWORD *maxChild,
     DWORD *maxClass,DWORD *count,DWORD *maxName,DWORD *maxSize,DWORD *desc,FILETIME *written)
@@ -577,7 +579,7 @@ LSTATUS WINAPI RegOpenKeyEx(HKEY root,PCSTR path,DWORD options,REGSAM access,HKE
     if(!v)return ERROR_NOT_ENOUGH_MEMORY;
     AcquireSRWLockExclusive(&lock);
     LONG rc=resolve(&root,path,&v->path);
-    if(!rc)rc=load(v,root,v->path);
+    if(!rc)rc=load(v,root,v->path,NULL);
     if(!rc && serial>=0x7fffffffu)rc=ERROR_NOT_ENOUGH_MEMORY;
     if(rc)discard(v);
     else {
@@ -677,7 +679,7 @@ static LONG persist(void)
     if(!err && !(image.contents?ReplaceFileW(dest,tmp,NULL,0,NULL,NULL):
         MoveFileExW(tmp,dest,MOVEFILE_WRITE_THROUGH)))err=GetLastError();
     if(err){DeleteFileW(tmp);free(next);}
-    else{free(image.contents);image.contents=next;image.size=bytes;}
+    else{free(image.contents);image.contents=next;}
     return err;
 }
 
@@ -694,15 +696,11 @@ static LONG modify(HKEY root,PCSTR sub,BOOL erase,PCSTR name,DWORD kind,const BY
     image=(shadow_image){0};
     if(!rc)rc=read_image();
     if(!rc && erase){
-        View *test=calloc(1,sizeof(*test));
-        rc=test?load(test,root,path):ERROR_NOT_ENOUGH_MEMORY;
-        if(test)discard(test);
-        char buf[2];
-        if(!rc){
-            rc=child(path,0,buf,sizeof(buf),NULL,NULL);
-            if(rc==ERROR_NO_MORE_ITEMS)rc=0;
-            else if(!rc || rc==ERROR_MORE_DATA)rc=ERROR_ACCESS_DENIED;
-        }
+        View test={0},children={0};
+        rc=load(&test,root,path,&children);
+        if(!rc && children.values)rc=ERROR_ACCESS_DENIED;
+        clear_values(&test.values);
+        clear_values(&children.values);
     }
     if(!rc){
         View *k=overlay_key(path,TRUE);

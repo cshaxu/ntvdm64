@@ -2,25 +2,21 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T513 remains open. S7 is closed after review.
-S8 awaits admission. See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
+**No active M/T/S packet.** T513 remains open. S8 is closed.
+S9 awaits admission. See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
+
+## S8 Closure Record
+
+[S8 evidence and disposition](../etc/evidence/t513-s8.md) against d4ae31a82.
+B 12221 to 12072, production -154, project code -153. No mirror changes.
+From-B t513s8d Large passed 47/47 with 704 unit executions after scoped
+audio retry. Both releases verified. First misses remain recorded.
 
 ## S7 Closure Record
 
-[Source ownership and delivery](../etc/evidence/t513-s7.md#reopened-source-ownership-review)
-against c970b622d. Production -299 lines including relocated fixtures.
-Project code -10 lines counting tests and build. Library 3285, including
-1843 MinHook. From-A t513s7h Large passed 47/47 with 806 unit executions,
-both release sets verified. Observer and shared-width matrices passed.
-
-## S7 First Delivery
-
-[S7 evidence](../etc/evidence/t513-s7.md) from baseline f3175e42c.
-Rebuilt providers and shared compilation. Owner approved MinHook reuse.
-Library -801 lines, other src -38, no C1 or C2 changes. The 10% stretch
-target was not reached. Final paired wall time +0.22% across 24 runs per
-package, mixed by scenario. From-A t513s7f Large 47/47 including 806 unit
-executions. Both release locations verified.
+[S7](../etc/evidence/t513-s7.md) closed at d4ae31a82. Both from-A Large
+deliveries passed 47/47. Reopening t513s7h reduced production by 299 lines
+and project code by 10. Both release locations verified.
 
 ## S6 Closure Record
 

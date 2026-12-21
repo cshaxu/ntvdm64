@@ -2,9 +2,7 @@
 #include "common/protocol/frontend_instance.h"
 static common_frontend_key rejected_frontend;
 static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
-/* Product-facing BaseClient transport cut.  The original vdm.c call sites
- * retain their CSR-shaped signature; this focused client proves the selected
- * replacement reaches the real standalone BaseSrv first-VDM owner. */
+/* Exercise typed BaseClient operations through the standalone BaseSrv. */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,10 +46,8 @@ static NTSTATUS get_first_command(CHAR *returnedCommand,ULONG returnedBytes)
     message.u.GetNextVDMCommand.CmdLine=returnedCommand;
     message.u.GetNextVDMCommand.CmdLen=returnedBytes;
     message.u.GetNextVDMCommand.StartupInfo=&startup;
-    status=NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand),
-        sizeof(message.u.GetNextVDMCommand));
-    if (status!=STATUS_SUCCESS || message.ReturnValue!=STATUS_SUCCESS) return status;
+    status=ntvdm_base_next(&message.u.GetNextVDMCommand);
+    if (status!=STATUS_SUCCESS) return status;
     if (message.u.GetNextVDMCommand.WaitObjectForVDM) {
         CloseHandle(message.u.GetNextVDMCommand.WaitObjectForVDM);
         return STATUS_UNSUCCESSFUL;
@@ -72,22 +68,15 @@ static NTSTATUS report_task_exit(void)
     message.u.GetNextVDMCommand.CmdLine=command;
     message.u.GetNextVDMCommand.CmdLen=sizeof(command);
     message.u.GetNextVDMCommand.StartupInfo=&startup;
-    return NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand),
-        sizeof(message.u.GetNextVDMCommand));
+    return ntvdm_base_next(&message.u.GetNextVDMCommand);
 }
 
-/* Exercise the exact original vdm.c special case used by cmdCreateProcess:
- * its ConsoleHandle is intentionally ignored by the standalone client and
- * resolved from this authenticated worker connection at BaseSrv. */
+/* The service resolves Console identity from the authenticated connection. */
 static NTSTATUS set_reenter_count(ULONG state)
 {
-    BASE_API_MSG message={0};
-    message.u.SetReenterCount.ConsoleHandle=(HANDLE)(ULONG_PTR)0x1234u;
-    message.u.SetReenterCount.fIncDec=state;
-    return NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepSetReenterCount),
-        sizeof(message.u.SetReenterCount));
+    const ntvdm_base_transport *t;
+    LONG rc=ntvdm_base_client(&t);
+    return NT_SUCCESS(rc)?t->reenter(state):rc;
 }
 
 /* A test-only ntvdm.exe copy is admitted by the real service startup path.
@@ -151,9 +140,7 @@ static int admitted_vdm_child(void)
         BASE_API_MSG message={0};STARTUPINFOA startup={sizeof(startup)};
         message.u.GetNextVDMCommand.VDMState=NO_PARENT_TO_WAKE;
         message.u.GetNextVDMCommand.StartupInfo=&startup;
-        REQUIRE(NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-            CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand),
-            sizeof(message.u.GetNextVDMCommand))==STATUS_SUCCESS);
+        REQUIRE(ntvdm_base_next(&message.u.GetNextVDMCommand)==STATUS_SUCCESS);
         REQUIRE(message.u.GetNextVDMCommand.WaitObjectForVDM);
         if(!first_wait)first_wait=message.u.GetNextVDMCommand.WaitObjectForVDM;
         REQUIRE(message.u.GetNextVDMCommand.WaitObjectForVDM==first_wait);
@@ -184,31 +171,19 @@ static int admitted_vdm_parent(unsigned io_fault)
     released=CreateEventW(NULL,TRUE,FALSE,name);REQUIRE(released);
     REQUIRE(SetEnvironmentVariableW(L"NTVDM_RPC_TEST_RELEASE",name));
     REQUIRE(SetEnvironmentVariableW(L"NTVDM_RPC_TEST_IO_FAULT",io_fault==2 ? L"2" : io_fault ? L"1" : NULL));
+    const ntvdm_base_transport *unbound;
+    REQUIRE(ntvdm_base_client(&unbound)==STATUS_PORT_DISCONNECTED && !unbound);
     REQUIRE(!NtvdmBaseConnectExecution(INFINITE));
     REQUIRE(!OpenNtBaseClientStartFrontend((uint64_t)(UINT_PTR)GetConsoleWindow(),TRUE,
         &root,&capability,&restored));
-    {
-        const ULONG operations[] = {BasepCheckVDM, BasepGetNextVDMCommand,
-            BasepUpdateVDMEntry, BasepExitVDM, BasepGetVDMExitCode,
-            BasepSetReenterCount, BasepRegisterWowExec, BasepIsFirstVDM};
-        ULONG index;
-        for (index=0; index<ARRAYSIZE(operations); ++index) {
-            BASE_API_MSG invalid={0}, before;
-            memset(&invalid.u,0xa5,sizeof(invalid.u));
-            before=invalid;
-            status=NtvdmBaseClientCallServer((PCSR_API_MSG)&invalid,NULL,
-                CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,operations[index]),0);
-            REQUIRE(status==STATUS_UNSUCCESSFUL && invalid.ReturnValue==(ULONG)status);
-            REQUIRE(!memcmp(&invalid.u,&before.u,sizeof(invalid.u)));
-        }
-    }
     message.u.CheckVDM.ConsoleHandle=(HANDLE)1;
     message.u.CheckVDM.BinaryType=BINARY_TYPE_DOS;
     message.u.CheckVDM.CmdLine=command;message.u.CheckVDM.CmdLen=sizeof(command);
     message.u.CheckVDM.StartupInfo=&startup;
-    status=NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM),sizeof(message.u.CheckVDM));
-    REQUIRE(status==STATUS_SUCCESS && message.ReturnValue==STATUS_SUCCESS);
+    const ntvdm_base_transport *t;
+    REQUIRE(!ntvdm_base_client(&t));
+    status=t->check(&message.u.CheckVDM);
+    REQUIRE(status==STATUS_SUCCESS);
     environment=GetEnvironmentStringsW();REQUIRE(environment);
     for(end=environment;*end;end+=wcslen(end)+1){}
     error=OpenNtBaseClientStartVdmWorker(environment,(DWORD)(end-environment+1),
@@ -627,12 +602,12 @@ typedef struct rpc_wait_test {
 
 static DWORD first_vdm_query(void)
 {
-    BASE_API_MSG message={0};
+    ULONG first;
     DWORD error;
-    NTSTATUS status=NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepIsFirstVDM),
-        sizeof(message.u.IsFirstVDM));
-    if(status==STATUS_SUCCESS && message.ReturnValue==STATUS_SUCCESS)return ERROR_SUCCESS;
+    const ntvdm_base_transport *t;
+    NTSTATUS status=ntvdm_base_client(&t);
+    if(NT_SUCCESS(status))status=t->first(&first);
+    if(status==STATUS_SUCCESS)return ERROR_SUCCESS;
     error=GetLastError();
     return error ? error : ERROR_INVALID_DATA;
 }
@@ -801,10 +776,10 @@ int main(int argc,char **argv)
     if (argc==2 && !lstrcmpA(argv[1],"--frontend-root-child")) return frontend_root_child(FALSE);
     if (argc==2 && !lstrcmpA(argv[1],"--frontend-root-stale")) return frontend_root_child(TRUE);
     REQUIRE(NtvdmBaseConnectExecution(INFINITE)==ERROR_SUCCESS);
-    status=NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepIsFirstVDM),
-        sizeof(message.u.IsFirstVDM));
-    REQUIRE(status==STATUS_SUCCESS && message.ReturnValue==STATUS_SUCCESS);
+    const ntvdm_base_transport *transport;
+    REQUIRE(!ntvdm_base_client(&transport));
+    status=transport->first(&message.u.IsFirstVDM.FirstVDM);
+    REQUIRE(status==STATUS_SUCCESS);
     REQUIRE(message.u.IsFirstVDM.FirstVDM==expected);
     /* CheckVDM is sent as the existing copied command binding. Console mode
      * one is materialized by BaseSrv as its service-local identity. */
@@ -813,35 +788,35 @@ int main(int argc,char **argv)
     message.u.CheckVDM.CmdLine=command;
     message.u.CheckVDM.CmdLen=sizeof(command);
     message.u.CheckVDM.StartupInfo=&startup;
-    status=NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepCheckVDM),sizeof(message.u.CheckVDM));
-    if (status!=STATUS_SUCCESS || message.ReturnValue!=STATUS_SUCCESS)
-        fprintf(stderr,"CheckVDM status=%08lx return=%08lx last=%lu\n",
-            (ULONG)status,message.ReturnValue,GetLastError());
-    REQUIRE(status==STATUS_SUCCESS && message.ReturnValue==STATUS_SUCCESS);
+    const ntvdm_base_transport *t;
+    REQUIRE(!ntvdm_base_client(&t));
+    status=t->check(&message.u.CheckVDM);
+    if (status!=STATUS_SUCCESS)
+        fprintf(stderr,"CheckVDM status=%08lx last=%lu\n",
+            (ULONG)status,GetLastError());
+    REQUIRE(status==STATUS_SUCCESS);
     REQUIRE(message.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     ZeroMemory(&message,sizeof(message));
     message.u.UpdateVDMEntry.EntryIndex=UPDATE_VDM_PROCESS_HANDLE;
     message.u.UpdateVDMEntry.BinaryType=BINARY_TYPE_DOS;
-    status=NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepUpdateVDMEntry),
-        sizeof(message.u.UpdateVDMEntry));
+    REQUIRE(!ntvdm_base_client(&t));
+    status=t->update(&message.u.UpdateVDMEntry);
     /* A process-handle registration is valid only after the launcher has
      * reserved and prepared this worker.  The old fixture fabricated the
      * CSR-local process carrier and therefore tested a path the product no
      * longer exposes.  Keep it as the explicit negative half; the
      * --admitted-vdm route proves the service-owned positive path. */
     if (argc==2 && !lstrcmpA(argv[1],"--existing")) {
-        REQUIRE(status==STATUS_UNSUCCESSFUL && message.ReturnValue==STATUS_UNSUCCESSFUL);
+        REQUIRE(status==STATUS_UNSUCCESSFUL);
         REQUIRE(GetLastError()==ERROR_INVALID_PARAMETER);
         OpenNtBaseClientDisconnectCurrent();
         puts("PASS: unreserved process-handle registration is rejected");
         return 0;
     }
-    if (status!=STATUS_SUCCESS || message.ReturnValue!=STATUS_SUCCESS)
-        fprintf(stderr,"Update status=%08lx return=%08lx last=%lu\n",
-            (ULONG)status,message.ReturnValue,GetLastError());
-    REQUIRE(status==STATUS_SUCCESS && message.ReturnValue==STATUS_SUCCESS);
+    if (status!=STATUS_SUCCESS)
+        fprintf(stderr,"Update status=%08lx last=%lu\n",
+            (ULONG)status,GetLastError());
+    REQUIRE(status==STATUS_SUCCESS);
     parent_event=message.u.UpdateVDMEntry.WaitObjectForParent;
     REQUIRE(parent_event!=NULL);
     REQUIRE(WaitForSingleObject(parent_event,0)==WAIT_TIMEOUT);
@@ -864,22 +839,18 @@ int main(int argc,char **argv)
     message.u.GetNextVDMCommand.Reserved=reserved;
     message.u.GetNextVDMCommand.ReservedLen=sizeof(reserved);
     message.u.GetNextVDMCommand.StartupInfo=&startup;
-    status=NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand),
-        sizeof(message.u.GetNextVDMCommand));
-    if (status!=STATUS_SUCCESS || message.ReturnValue!=STATUS_SUCCESS)
-        fprintf(stderr,"GetNext status=%08lx return=%08lx last=%lu\n",
-            (ULONG)status,message.ReturnValue,GetLastError());
-    REQUIRE(status==STATUS_SUCCESS && message.ReturnValue==STATUS_SUCCESS);
+    status=ntvdm_base_next(&message.u.GetNextVDMCommand);
+    if (status!=STATUS_SUCCESS)
+        fprintf(stderr,"GetNext status=%08lx last=%lu\n",
+            (ULONG)status,GetLastError());
+    REQUIRE(status==STATUS_SUCCESS);
     REQUIRE(message.u.GetNextVDMCommand.WaitObjectForVDM==NULL);
     REQUIRE(!lstrcmpA(returnedCommand,command));
     ZeroMemory(&message,sizeof(message));
     message.u.GetNextVDMCommand.ExitCode=7;
     message.u.GetNextVDMCommand.StartupInfo=&startup;
-    status=NtvdmBaseClientCallServer((PCSR_API_MSG)&message,NULL,
-        CSR_MAKE_API_NUMBER(BASESRV_SERVERDLL_INDEX,BasepGetNextVDMCommand),
-        sizeof(message.u.GetNextVDMCommand));
-    REQUIRE(status==STATUS_SUCCESS && message.ReturnValue==STATUS_SUCCESS);
+    status=ntvdm_base_next(&message.u.GetNextVDMCommand);
+    REQUIRE(status==STATUS_SUCCESS);
     REQUIRE(message.u.GetNextVDMCommand.WaitObjectForVDM!=NULL);
     REQUIRE(WaitForSingleObject(message.u.GetNextVDMCommand.WaitObjectForVDM,0)==WAIT_TIMEOUT);
     REQUIRE(WaitForSingleObject(parent_event,0)==WAIT_OBJECT_0);

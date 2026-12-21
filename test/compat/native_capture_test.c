@@ -24,6 +24,7 @@ static NTSTATUS check(PBASE_CHECKVDM_MSG c)
     CHECK(!strcmp(q->AppName,c->AppName) && !strcmp(q->CmdLine,"/?\r\n") && q->CmdLen==5);
     CHECK(q->EnvLen==5 && !memcmp(q->Env,"A=B\0",5));
     CHECK(!strcmp(q->Reserved,"hotkey.42 test reserved") && !strcmp(q->Title,"Title") && !strcmp(q->Desktop,"default"));
+    CHECK(c->ConsoleHandle==(calls==2?INVALID_HANDLE_VALUE:calls==1?(HANDLE)1:NULL));
     CHECK(q->ConsoleHandle==c->ConsoleHandle && q->StartupInfo==&s && s.wShowWindow==3);
     CHECK(!(s.dwFlags&STARTF_USEHOTKEY));
     CHECK(q->BinaryType==c->BinaryType && q->dwCreationFlags==c->dwCreationFlags);
@@ -40,13 +41,12 @@ int main(void){
     CHECK(sizeof(BASE_API_MSG)==(wide?184:116) && sizeof(BASE_CHECKVDM_MSG)==(wide?160:100) && sizeof(BASE_GET_NEXT_VDM_COMMAND_MSG)==(wide?160:104));
     ntvdm_base_transport t={.check=check,.status=status};
     ntvdm_base_bind_transport(&t);
-    launcher_current()->ProcessParameters->ConsoleHandle=(HANDLE)1;
     for(int i=0;i<4;i++) {
         BASE_API_MSG reply={0}; ANSI_STRING e={5,5,"A=B\0"};ULONG task;
         STARTUPINFOW si={sizeof(si)};si.wShowWindow=3;si.dwFlags=STARTF_USEHOTKEY;
         si.hStdInput=(HANDLE)42;si.lpTitle=L"Title";si.lpReserved=L"test reserved";si.lpDesktop=L"default";
         ULONG kind=i==2?BINARY_TYPE_WIN16:i==3?BINARY_TYPE_DOS|BINARY_TYPE_DOS_PIF:BINARY_TYPE_DOS;
-        CHECK(BaseCheckVDM(kind,L"MEM.EXE",L"\"some path\\MEM.EXE\" /?",NULL,&e,&reply,&task,i==3?CREATE_NEW_CONSOLE:0,&si));
+        CHECK(BaseCheckVDM(kind,L"MEM.EXE",L"\"some path\\MEM.EXE\" /?",NULL,&e,&reply,&task,i==3?CREATE_NEW_CONSOLE:0,i!=0,&si));
         CHECK(task==51+i && reply.u.CheckVDM.VDMState==(i==0?VDM_NOT_PRESENT:VDM_PRESENT_AND_READY));
         CHECK(si.hStdInput==NULL && !(si.dwFlags&STARTF_USEHOTKEY));
     }

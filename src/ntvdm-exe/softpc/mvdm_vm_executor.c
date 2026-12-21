@@ -158,7 +158,7 @@ void mvdm_vm_executor_destroy(mvdm_vm_executor *owner)
 {
     DWORD error;
     if (!owner) return;
-    error = mvdm_vm_rundown_close(&owner->rundown, TRUE);
+    error = mvdm_vm_rundown_close(&owner->rundown);
     if (error) ExitProcess(error);
     HeapFree(GetProcessHeap(), 0, owner);
 }

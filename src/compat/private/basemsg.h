@@ -42,6 +42,3 @@ typedef struct _BASE_API_MSG {
     } u;
     struct { CLIENT_ID ClientId; } h;
 } BASE_API_MSG,*PBASE_API_MSG;
-enum { BasepCheckVDM=5,BasepUpdateVDMEntry,BasepGetNextVDMCommand,
-       BasepExitVDM,BasepIsFirstVDM,BasepGetVDMExitCode,BasepSetReenterCount,
-       BasepSetVDMCurDirs=17,BasepGetVDMCurDirs,BasepBatNotification,BasepRegisterWowExec };

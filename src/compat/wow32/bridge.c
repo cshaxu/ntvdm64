@@ -1,3 +1,4 @@
+#include "native_return.h"
 #include "wow_user_native_call.h"
 #include "wow_user_session_binding.h"
 
@@ -79,15 +80,6 @@ HMENU WINAPI wow_user_load_menu_indirect(const MENUTEMPLATE *menu)
 ULONG __cdecl WOWSysErrorBox(LPSTR,LPSTR,USHORT,USHORT,USHORT);
 ULONG __cdecl wow_user_sys_error_box(LPSTR title,LPSTR message,USHORT a,USHORT b,USHORT c3)
 {
-    wow_user_native_call call;
-    DWORD error=GetLastError();
-    if(!wow_user_native_call_begin(&call))wow_user_native_call_failed("hard-error-native-entry",GetLastError());
-    __try {
-        SetLastError(error);
-        return WOWSysErrorBox(title,message,a,b,c3);
-    } __finally {
-        error=GetLastError();
-        if(!wow_user_native_call_end(&call))wow_user_native_call_failed("hard-error-native-return",GetLastError());
-        SetLastError(error);
-    }
+    WOW_NATIVE_RETURN(WOWSysErrorBox(title,message,a,b,c3),
+        wow_user_native_call_failed("hard-error-native-entry",GetLastError()),"hard-error-native-return")
 }
