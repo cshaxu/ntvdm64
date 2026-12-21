@@ -1,7 +1,7 @@
 #include "lib-win32/process-hook/staging.h"
 #include "lib-win32/process-hook/helper.h"
 #include "lib-win32/process-hook/startup_hooks.h"
-#include "lib-win32/process-hook/late_patch.h"
+#include "../../support/process-hook/late_patch.h"
 #include <stdio.h>
 int main(void)
 {

@@ -2,10 +2,18 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T513 remains open. S7 is closed.
-S8 (compat) awaits admission. See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
+**No active M/T/S packet.** T513 remains open. S7 is closed after review.
+S8 awaits admission. See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## S7 Closure Record
+
+[Source ownership and delivery](../etc/evidence/t513-s7.md#reopened-source-ownership-review)
+against c970b622d. Production -299 lines including relocated fixtures.
+Project code -10 lines counting tests and build. Library 3285, including
+1843 MinHook. From-A t513s7h Large passed 47/47 with 806 unit executions,
+both release sets verified. Observer and shared-width matrices passed.
+
+## S7 First Delivery
 
 [S7 evidence](../etc/evidence/t513-s7.md) from baseline f3175e42c.
 Rebuilt providers and shared compilation. Owner approved MinHook reuse.

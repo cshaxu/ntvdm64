@@ -82,6 +82,12 @@ test('library build boundary accepts platform inputs and rejects forbidden depen
         reject('file/identity.c', 'src/lib-win32/file/identity.h', { ...library, include }, /include root/);
     }
     reject('file/identity.c', 'src/compat/private/basemsg.h', library);
+    reject('file/identity.c', 'test/support/process-hook/late_guard.h', library);
+    for (const source of ['test/support/process-hook/late_patch.c', 'test/lib-win32/process-hook/fixture_staging.c',
+            'test/integration/observation/win31_console_api_trace.c']) {
+        assert.throws(() => verifyBoundary('x64/hook', ['nthook64.dll'], () =>
+            'cmake -P win32-inputs.cmake\ncl /Foobserver.obj "' + repo + source + '"'), /test-only source/);
+    }
     const address = 'private/address.c';
     for (const layer of ['common', 'frontend-base', 'ntvdm-exe']) reject(address, 'src/' + layer + '/private.h');
     reject(address, layout + 'host_context.h', { include: 'src/ntvdm-exe' }, /include root/);

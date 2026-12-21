@@ -1,9 +1,9 @@
 # Shared Win32 component tests
 
 These tests follow their provider's `src/lib-win32/<component>` directories.
-They exercise public component contracts; they do not depend on a product
-launcher, service, installed package, or another repository at runtime.
-The same subtree works under either `test/lib-win32` or `tests/lib-win32`.
+They exercise public contracts and selected internal failure paths. The
+observer fixtures share private code from test/support/process-hook.
+No installed package is needed.
 
 The owning project supplies its compiler, architecture, runtime and cache
 configuration. Add this directory with CMake `add_subdirectory`, or configure

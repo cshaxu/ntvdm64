@@ -241,8 +241,6 @@ done:
 }
 DWORD process_hook_stage_process(HANDLE child,const char *dll,const void *packet,DWORD bytes)
 {return dll?stage_process(child,dll,packet,bytes):ERROR_INVALID_PARAMETER;}
-DWORD process_hook_stage_payload(HANDLE child,const void *packet,DWORD bytes)
-{return stage_process(child,NULL,packet,bytes);}
 DWORD process_hook_stage_read(process_hook_payload_consumer consume,void *context,BOOL *found)
 {
     image_info image;stage_header stage;BYTE *packet;DWORD error;

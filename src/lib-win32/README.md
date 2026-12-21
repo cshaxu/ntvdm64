@@ -13,7 +13,8 @@ on product manifests, RPC operations, command policy or worker state.
   caller and reads image and resource metadata. The launcher chooses the
   suffix order. Package identity and acceptance belong to the consumer.
 * The retained process-hook sources include MinHook and its license notices.
-  There is no source digest pin. Delivery still verifies package integrity.
+  Test-only observer support lives under test/support/process-hook.
+  Delivery verifies package integrity independently of source provenance.
 
 The six native release images select objects from the same x64 Ninja graph
 in [tools/build/win32](../../tools/build/win32). Each consumer refreshes

@@ -2,7 +2,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
-#include "lib-win32/process-hook/late_guard.h"
+#include "../../support/process-hook/late_guard.h"
 
 static HANDLE ready, release_thread, created;
 static DWORD callback_error;

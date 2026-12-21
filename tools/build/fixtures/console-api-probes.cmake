@@ -13,8 +13,8 @@ foreach(kind IN ITEMS normal fault)
   set(target console-api-${kind})
   add_library(${target} OBJECT EXCLUDE_FROM_ALL
     "${NTVDM_REPO}/test/integration/observation/win31_console_api_trace.c"
-    "${NTVDM_REPO}/src/lib-win32/process-hook/late_guard.c"
-    "${NTVDM_REPO}/src/lib-win32/process-hook/late_patch.c"
+    "${NTVDM_REPO}/test/support/process-hook/late_guard.c"
+    "${NTVDM_REPO}/test/support/process-hook/late_patch.c"
     "${NTVDM_REPO}/src/lib-win32/process-hook/minhook/src/buffer.c"
     "${NTVDM_REPO}/src/lib-win32/process-hook/minhook/src/trampoline.c"
     "${NTVDM_REPO}/src/lib-win32/process-hook/minhook/src/hde/hde64.c")

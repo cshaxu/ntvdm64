@@ -49,6 +49,9 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
     if (shared) assert(commands.some(line => line.includes('-P win32-inputs.cmake')),
         graph + ': missing shared provider graph');
     for (const command of commands) {
+        // Check direct fixture inputs before filtering for library-owned objects.
+        assert(!/\/test\/(?:support|integration\/observation|lib-win32\/process-hook)\/[^"]+\.c"?$/i.test(command),
+            graph + ': test-only source in product build: ' + command);
         const source = command.match(/\s+"?[^" ]*\/src\/(lib-(?:nxvm|win32)|compat)\/[^" ]+\.c"?$/i);
         if (!source) continue;
         assert(!shared || source[1].toLowerCase() !== 'lib-win32',

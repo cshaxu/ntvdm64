@@ -1,4 +1,4 @@
-#include "lib-win32/process-hook/staging.h"
+#include "fixture_staging.h"
 #include "lib-win32/process-hook/helper.h"
 #include <stdio.h>
 #include <string.h>

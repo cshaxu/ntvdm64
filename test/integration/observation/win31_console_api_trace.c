@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <intrin.h>
-#include "../../../src/lib-win32/process-hook/late_patch.h"
+#include "../../support/process-hook/late_patch.h"
 #include "../../../src/lib-win32/process-hook/minhook/src/buffer.h"
 #include <wchar.h>
 static HANDLE output=INVALID_HANDLE_VALUE;
