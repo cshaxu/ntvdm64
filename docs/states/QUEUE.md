@@ -15,9 +15,8 @@ active-packet transition does not change any candidate's proposed scope.
 
 | Remaining stable order | Candidate implementation package | Proposal |
 | --- | --- | --- |
-| 1 | Mirror difference necessity and removal | [Proposal](../proposals/proposal-mirror-diff-necessity-002.md) |
-| 2 | A–F layer quality and architecture optimization | [Proposal](../proposals/proposal-layer-quality-architecture-002.md) |
-| 3 | Whole-system architecture and performance optimization — final quality governance | [Proposal](../proposals/proposal-whole-system-architecture-performance-002.md) |
+| 1 | A–F layer quality and architecture optimization | [Proposal](../proposals/proposal-layer-quality-architecture-002.md) |
+| 2 | Whole-system architecture and performance optimization — final quality governance | [Proposal](../proposals/proposal-whole-system-architecture-performance-002.md) |
 
 ## Historical dispositions
 

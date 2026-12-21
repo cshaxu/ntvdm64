@@ -1,7 +1,7 @@
 # Mirror difference necessity and removal
 
 The owner requested a new review because the previous result was
-unsatisfactory. This is a separate candidate in the [queue](../states/QUEUE.md).
+unsatisfactory. The [active packet](../states/CURRENT.md) governs this separate review.
 
 ## Direction at admission
 

@@ -2,8 +2,28 @@
 
 ## Current Work
 
-**No active M/T/S packet.** The owner closed T511 S8 and T511.
-The [queue](QUEUE.md) contains the remaining candidates.
+**Active: M0 T512 S1** - Mirror difference necessity and removal. Await owner direction.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T512 S1, Ordinary, main. |
+| Admission And Approval | Owner admitted the first queued proposal as T512 after closing T511. Admission only. |
+| Original Owner Request | Admit queue item 1 as T512. |
+| Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md). |
+| Objective | Record the owner's review and repair scope and acceptance criteria before technical work. |
+| Non-goals | No audit, experiments, source changes or inherited reduction targets at admission. |
+| Reference Baseline | 5c8a68e6a, release t511s6a. [T504 measurements](../etc/evidence/t504-mirror.md) provide historical context only. |
+| Files And ABI Surface | Current, Queue and proposal status only. No ABI changes. |
+| Applicable Rules | Proposal admission hold, execution and documentation rules. |
+| Verification | Documentation governance, links, remaining queue order and git diff --check. |
+| Expected Markers | One active packet, T511 closure linked and two remaining candidates in order. |
+| Asset Needs | None for admission. |
+| Reporting Requirements | Report admission and wait for direction. |
+| Stop Conditions | Pause until the owner supplies specific review and repair instructions. |
+| Exit Criteria | Record the directed scope and acceptance criteria before starting the audit. |
+| Similar-Issue Sweep | Deferred until the review scope is defined. |
 
 ## T511 Closure Record
 
