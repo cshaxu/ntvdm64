@@ -382,7 +382,21 @@ the existing exception lists. Follow the [migration record](../etc/operations/m0
 Review files in frozen `dir /s /b /a-d /o:n` order and non-excluded code
 differences within each file in ascending current-line order, retaining the
 original ranges too. Pure `#error` exclusions and their `#line` scaffolding
-are classified separately. Initial analysis and counter-review are separate
+are classified separately. For C2 retain the raw complete-file XP diff,
+the result after proved arm removal, the coordinate-only edits and the
+final charged alignment. Report points and lines at each alignment.
+Count a verified compensation directive and the blank gap it replaces
+separately from adaptations. Recompute the alignment after each step.
+Never subtract a prior delta or ignore whitespace or line controls globally.
+Require pinned source identities, retained boundaries and compiler evidence
+for both supported profiles. An earlier checked numeric reset may be reused
+at the same unique, unchanged local boundary and conditional context.
+Preserve XP-native directives, real edits and unproved differences in the
+comparison. Do not reuse an XP arm for a second local guard. Keep historical
+classifications in the main register and only current charges in pending.
+The C1 ordered-subsequence policy is unchanged.
+
+Initial analysis and counter-review are separate
 fields even when one agent performs both roles. Historical approvals are
 evidence, not automatic findings of necessity. During migration old entries
 remain traceability inputs; do not delete them before coverage reconciliation.

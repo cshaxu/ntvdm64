@@ -68,6 +68,12 @@ export function guardAnchors(source, branches, current, start, end, error, logic
         (a + 1 === logical[start] || b + 1 === logical[end] || a + 2 === logical[error]));
 }
 
+// A skipped #line can give two sibling #else directives the same apparent
+// anchor. Prefer the enclosing identity when its annotated guard agrees.
+export function preferAncestry(source, current, start, pair, anchor) {
+    return pair && current[start] === source[pair[0]] && current[start] !== source[anchor[0]];
+}
+
 function verifyIdentity(original, reference, identity) {
     if (sha(original) !== identity.original_sha256 || sha(reference) !== identity.current_sha256)
         throw Error('Reference original/source hash mismatch: ' + identity.path);

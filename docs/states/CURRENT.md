@@ -8,7 +8,8 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T512 S2 P1, Ordinary, main. |
+| Identifier Mode | M0 T512 S2 P2, Ordinary, main. |
+| Accounting follow-up | Owner approved P2 C2 coordinate accounting, both revisions and registers. |
 | Admission And Approval | Owner closed S1, approved protected C2 edits and combined S2 and S3 with one final Large checkpoint. |
 | Original Owner Request | Compress blank padding, exclude literal-zero arms and retire all files without production use. |
 | Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md). |
@@ -27,29 +28,19 @@
 
 ## S2 Verification
 
-[Combined cleanup](../etc/evidence/t512-s2.md) records 326 edits and
-126 retirements, reducing the inventory by 55,914 lines. The complete
-C2 charge increased by 5,340 lines. Both CPU profiles retain the selected
-preprocessed source and coordinates. One combined from-C2 Large run
-t512s2a passed all 46 planned gates, including 549 unit runs and both
-17-case matrices. The same 13-file package verified at both destinations.
-S2 is ready for owner review. T512 remains open.
+[Combined cleanup](../etc/evidence/t512-s2.md) removed 55,914 lines.
+Both CPU profiles preserve active code and coordinates. C2 raw lines
+122,961 → 101,093. Both revisions charge 1,318 points / 5,693 lines.
+Audit 17/17. Large t512s2a 46/46, 549 unit runs, both 17-case matrices,
+13 images verified at both destinations. S2 ready for review. T512 open.
 
 ## S1 Closure Record
 
-S1 closed at 714fba176 by owner decision. Documentation and audit only.
-Unchanged t511s6a coverage applies. No product or release changes.
-
-P1 [production inventory](../etc/evidence/t512-s1.md) reconciles 1,038 paths.
-299 objects have NTVDM map evidence and 95 more belong to five DLLs.
-P2 [function audit](../etc/evidence/t512-s1-functions.md) reconciles 5,242
-active definitions and 4,200 linked names. Historical Large results support
-44 source-path witnesses but no exact hit count. No pruning or ABI changes.
-P3 [retention review](../etc/evidence/t512-s1-retention.md) records the
-padding history and limits of the proposed savings. Preserve C2 and its
-accounting rules.
-P4 [cleanup review](../etc/evidence/t512-s1-cleanup.md) scopes the requested
-transition from inventory to protected C2 edits. Owner approved this scope for S2. No C1-style conversion.
+Owner closed S1 at 714fba176. No product change. t511s6a applies.
+[Inventory](../etc/evidence/t512-s1.md) covers 1,038 paths.
+[Functions](../etc/evidence/t512-s1-functions.md) covers 5,242 active
+definitions and 4,200 linked names. See the [retention review](../etc/evidence/t512-s1-retention.md)
+and [approved scope](../etc/evidence/t512-s1-cleanup.md).
 
 ## T511 Closure Record
 

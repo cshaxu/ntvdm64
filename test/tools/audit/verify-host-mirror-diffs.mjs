@@ -1,11 +1,48 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { changedReferencePairs, lines, referenceErrorPairs, sha, witnessedReferencePairs }
+import { changedReferencePairs, lines, preferAncestry, referenceErrorPairs, sha, witnessedReferencePairs }
     from '../../../tools/audit/mirror-exclusion-proof.mjs';
+import { coordinates } from '../../../tools/audit/mirror-coordinates.mjs';
 import { editBlocks, matchingBlocks, mirrorCost } from '../../../tools/audit/mirror-edit-blocks.mjs';
 
 const subset = 'src/non-mvdm/public/internal/shell/inc/pif.h';
 const bytes = value => Buffer.from(value);
+
+test('C2 compensation binds exact input and preserves nearby real adaptations', () => {
+    const old = bytes('host();\n\n\n\nend();\n');
+    const next = bytes('host();\n#line 5\nend();\n');
+    const proof = { final_sha256: sha(next) };
+    const check = (text, xp = 'xp();\n\n\n\nend();\n', prior = old) => {
+        const source = lines(text);
+        return coordinates(lines(bytes(xp)), source, [...source.keys()], [], proof, prior);
+    };
+    const result = check(next);
+    assert.deepEqual(result.source, lines(old));
+    assert.deepEqual(result.positions, [0, 1, 1, 1, 2]);
+    assert.equal(result.changes.length, 1);
+    assert.equal(check(bytes('host();\n#line 6\nend();\n')).changes.length, 0);
+    assert.equal(check(bytes('host();\nend();\n')).changes.length, 0);
+    assert.equal(check(next, '#line 5\nend();\n').changes.length, 0);
+    assert.equal(check(next, 'xp();\n', bytes('other();\nend();\n')).changes.length, 0);
+});
+
+test('C2 historical resets require an unchanged unique conditional context', () => {
+    const old = '#if A\na\nb\n#line 42\nc\nd\n#endif\n';
+    const check = text => {
+        const source = lines(bytes(text));
+        return coordinates([], source, [...source.keys()], [], undefined, undefined, { bytes: bytes(old) });
+    };
+    assert.equal(check(old).changes.length, 1);
+    assert.equal(check(old.replace('A', 'B')).changes.length, 0);
+    assert.equal(check(old + old).changes.length, 0);
+    assert.equal(check(old.replace('42', '43')).changes.length, 0);
+});
+
+test('an annotated outer else must not reuse an inner numeric anchor', () => {
+    const xp = ['#else\n', '#else /* outer */\n'];
+    assert.ok(preferAncestry(xp, [xp[1]], 0, [1, 2], [0, 1]));
+    assert.ok(!preferAncestry(xp, [xp[0]], 0, [1, 2], [0, 1]));
+});
 const original = bytes('#if DBG\nfirst();\n#endif\n#if DBG\nsecond();\n#endif\n');
 const reference = bytes('#line 4\n#if DBG\n#error excluded\n#endif\n');
 const current = bytes('#if DBG\n#error excluded\n#endif\n');

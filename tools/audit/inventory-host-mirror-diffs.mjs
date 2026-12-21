@@ -3,8 +3,9 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildOwnedPath, fixtureOptions, repo, writeJson } from '../../test/support/fixture-process.mjs';
+import { coordinates } from './mirror-coordinates.mjs';
 import { editBlocks, mirrorCost } from './mirror-edit-blocks.mjs';
-import { arms, branchBody, guard, guardAnchors, isError, isLine, logicalLines, sha, witnessedReferencePairs }
+import { arms, branchBody, guard, guardAnchors, isError, isLine, logicalLines, preferAncestry, sha, witnessedReferencePairs }
     from './mirror-exclusion-proof.mjs';
 
 const pin = 'a2f6d7c93aa4f11efc51147566d5961c59a8ef89';
@@ -62,8 +63,8 @@ function readBlobs(root, ids) {
 
 const [target, ...options] = process.argv.slice(2);
 assert(target && !target.startsWith('-'), 'Expected <output> [--source-root <XP repo>] [--reference-census ... --reference-revision ...]');
-const { SourceRoot = 'O:/repos.external/winxpscodes', ReferenceCensus, ReferenceRevision } =
-    fixtureOptions([], ['SourceRoot', 'ReferenceCensus', 'ReferenceRevision'], options);
+const { Revision, SourceRoot = 'O:/repos.external/winxpscodes', ReferenceCensus, ReferenceRevision } =
+    fixtureOptions([], ['Revision', 'SourceRoot', 'ReferenceCensus', 'ReferenceRevision'], options);
 assert.equal(Boolean(ReferenceCensus), Boolean(ReferenceRevision), 'Reference census and revision must be supplied together');
 const output = buildOwnedPath(target);
 fs.mkdirSync(output);
@@ -100,7 +101,37 @@ const old = new Map(ledgerRows(ledger).map(row => [row.path, row]));
 // in the index, so record the retirement before attempting to read it.
 const retired = new Set(git(repo, ['diff', '--no-renames', '--diff-filter=D', '--name-only', '-z',
     'HEAD', '--', 'src/non-mvdm', 'src/mvdm-host']).toString('utf8').split('\0').filter(Boolean));
-const tracked = git(repo, ['ls-files', '-z', ...roots]).toString('utf8').split('\0')
+const head = git(repo, ['rev-parse', '--verify', '--end-of-options', (Revision ?? 'HEAD') + '^{commit}']).toString().trim();
+const revision = new Map();
+if (Revision) {
+    retired.clear();
+    for (const item of git(repo, ['ls-tree', '-rz', head, '--', ...roots]).toString().split('\0').filter(Boolean)) {
+        const [id, file] = item.split('\t');
+        revision.set(file, id.split(' ')[2]);
+    }
+}
+const content = readBlobs(repo, [...new Set(revision.values())]);
+const local = file => Revision ? content.get(revision.get(file)) : fs.readFileSync(path.join(repo, file));
+const evidence = (commit, file) => git(repo, ['show', commit + ':docs/etc/evidence/' + file]);
+const reviewed = ledgerRows(evidence('f150e5383f73861bf4c50260d3aac0bd68ae4403', 't512-s2-paths.csv'))
+    .filter(row => row.operation === 'compress');
+const transitions = new Map(reviewed.map(row => [row.path, row]));
+const originals = readBlobs(repo, [...new Set(reviewed.map(row => row.previous_blob))]);
+const history = '3249c52e6aaa471d08dacd4e596989cb49f2f058';
+const legacy = new Map(JSON.parse(evidence(history,
+    't495-s14-mirror-compression/preservation.json')).files.map(row => [row.path, row]));
+const historicIds = new Map(git(repo, ['ls-tree', '-rz', history, '--', roots[0]]).toString()
+    .split('\0').filter(Boolean).map(item => {
+        const [id, file] = item.split('\t');
+        return [file, id.split(' ')[2]];
+    }));
+const historic = readBlobs(repo, [...new Set([...legacy.keys()].map(file => historicIds.get(file)))]);
+for (const [file, record] of legacy) {
+    record.bytes = historic.get(historicIds.get(file));
+    assert.equal(sha(record.bytes), record.afterSha256);
+}
+const scaffolding = [];
+const tracked = Revision ? [...revision.keys()] : git(repo, ['ls-files', '-z', ...roots]).toString('utf8').split('\0')
     .filter(file => file && !retired.has(file));
 tracked.sort((a, b) => roots.indexOf(component(a)) - roots.indexOf(component(b)) ||
     byName(a.toLowerCase(), b.toLowerCase()) || byName(a, b));
@@ -110,7 +141,7 @@ const files = [], points = [], exclusions = [], unresolved = [], metadata = [], 
 function discover(file, index) {
     const prior = old.get(file);
     if (projectMetadata.has(file)) {
-        metadata.push({ path: file, sha256: sha(fs.readFileSync(path.join(repo, file))),
+        metadata.push({ path: file, sha256: sha(local(file)),
             role: 'project-owned mirror divergence register; not original source' });
         return undefined;
     }
@@ -137,7 +168,7 @@ function diffLines(edits) {
 }
 
 function measure({ file, index, mapping, prior }, original) {
-    const current = fs.readFileSync(path.join(repo, file));
+    const current = local(file);
     const currentHash = sha(current), identical = original.equals(current);
     const source = { order: index + 1, path: file, original_path: mapping[0], original_blob: mapping[1],
         original_sha256: sha(original), current_sha256: currentHash, byte_identical: identical,
@@ -163,6 +194,7 @@ function measure({ file, index, mapping, prior }, original) {
     const removed = new Set(), inserted = new Set(), used = new Set();
     const errors = after.map((line, i) => isError(line) ? i : -1).filter(i => i !== -1);
     const oldErrors = new Set(before.filter(isError).map(guard));
+    const masked = [];
     const exclusionOffset = exclusions.length;
     for (const [key, [start, end]] of currentArms) {
         const body = branchBody(after, start, end);
@@ -178,9 +210,18 @@ function measure({ file, index, mapping, prior }, original) {
 
         let pair = originalArms.get(key), proof = 'exact conditional ancestry and arm ordinal';
         const anchors = guardAnchors(before, originalArms, after, start, end, error, logical);
-        if (anchors.length === 1) {
+        if (anchors.length === 1 && !preferAncestry(before, after, start, pair, anchors[0])) {
             pair = anchors[0];
             proof = 'original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted';
+        }
+        if (!anchors.length && pair && start >= 3 && after[start].trim() === '#ifdef X86GFX') {
+            // Splitting the XP guard around getNtScreenState shifts later ordinals.
+            const context = after.slice(start - 3, start + 1).join('');
+            const exact = [...originalArms.values()].filter(([i]) => before.slice(i - 3, i + 1).join('') === context);
+            if (exact.length === 1) {
+                pair = exact[0];
+                proof = 'unique XP guard with three exact preceding lines';
+            }
         }
         const witness = witnesses.get(error);
         if (inherited.has(error)) {
@@ -190,8 +231,16 @@ function measure({ file, index, mapping, prior }, original) {
         }
         if (!pair) continue;
         const [a, b] = pair;
+        if (removed.has(a + 1)) {
+            if (file.endsWith('/host/src/nt_fulsc.c') && after[start - 5]?.includes('getNtScreenState') && after[start].trim() === '#ifdef X86GFX') {
+                used.add(error);
+                nonexclusions.push({ path: file, current_error: error + 1, reason: 'local split of already paired X86GFX arm' });
+            }
+            continue;
+        }
         used.add(error);
         if (before.slice(a + 1, b).some(isError)) continue;
+        masked.push(key);
         for (let i = a + 1; i < b; ++i) removed.add(i);
         for (let i = start + 1; i < end; ++i) if (!isLine(after[i])) inserted.add(i);
         const record = { path: file, original_start: a + 2, original_end: b, current_error: error + 1,
@@ -210,14 +259,23 @@ function measure({ file, index, mapping, prior }, original) {
 
     const left = [...before.keys()].filter(index => !removed.has(index));
     const right = [...after.keys()].filter(index => !inserted.has(index));
-    const measured = editBlocks(left.map(i => before[i]), right.map(i => after[i]), file);
+    const xp = left.map(i => before[i]);
+    const unadjusted = editBlocks(xp, right.map(i => after[i]), file);
+    const transition = transitions.get(file);
+    const layout = component(file) === roots[0]
+        ? coordinates(before, after, right, masked, transition?.xp_blob === mapping[1] ? transition : undefined,
+            originals.get(transition?.previous_blob), legacy.get(file))
+        : { positions: right, changes: [] };
+    const measured = layout.changes.length ? editBlocks(xp, layout.source, file) : unadjusted;
+    for (const change of layout.changes) scaffolding.push({ path: file, ...change });
     const relevant = { ...source, raw_points: raw.length, raw_lines: diffLines(raw), ...mirrorCost(file, measured),
+        post_error_points: unadjusted.length, post_error_lines: diffLines(unadjusted),
         exclusions: exclusions.length - exclusionOffset, unresolved_exclusions: unmatched.length };
     for (const edit of measured) {
         const [kind, a, b, c, d] = edit;
         const cost = mirrorCost(file, [edit]);
         points.push({ id: 'X' + String(points.length + 1).padStart(5, '0'), path: file, kind,
-            original_line: (left[a] ?? before.length) + 1, current_line: (right[c] ?? after.length) + 1,
+            original_line: (left[a] ?? before.length) + 1, current_line: (layout.positions[c] ?? after.length) + 1,
             removed: b - a, added: d - c, counted: !!cost.nonerror_points, counted_lines: cost.nonerror_lines,
             status: 'unreviewed', decision: null });
     }
@@ -239,6 +297,12 @@ for (const root of roots) {
     const selected = files.filter(row => row.path.startsWith(root + '/'));
     counts[root] = {
         files: selected.length,
+        ...Object.fromEntries(['raw_points', 'raw_lines', 'post_error_points', 'post_error_lines'].map(key =>
+            [key, selected.reduce((sum, row) => sum + (row[key] ?? 0), 0)])),
+        coordinate_blocks: scaffolding.filter(row => component(row.path) === root).length,
+        coordinate_lines: scaffolding.reduce((sum, row) => sum +
+            (component(row.path) === root ? row.previous.length + row.current.length : 0), 0),
+        exclusion_arms: selected.reduce((sum, row) => sum + row.exclusions, 0),
         byte_identical: selected.filter(row => row.byte_identical).length,
         nonerror_identical: selected.filter(row => row.lexical_points === 0).length,
         deletion_only_files: selected.filter(row => row.lexical_points && !row.nonerror_points).length,
@@ -252,8 +316,9 @@ for (const root of roots) {
     };
 }
 const meta = new Set(metadata.map(row => row.path));
-const summary = { head: git(repo, ['rev-parse', 'HEAD']).toString().trim(), pin,
-    accounting: 'xp-subset-v2: ordered C1 subsequence first, raw alignment unchanged; nonerror scores local width only in src/non-mvdm; lexical retains both sides',
+const summary = { head, pin,
+    coordinates_sha256: sha(fs.readFileSync(new URL('./mirror-coordinates.mjs', import.meta.url))),
+    accounting: 'xp-subset-v3: verified C2 coordinates recorded separately; ordered C1 subsequence first, raw alignment unchanged; nonerror scores local width only in src/non-mvdm; lexical retains both sides',
     matcher_sha256: sha(fs.readFileSync(new URL('./mirror-edit-blocks.mjs', import.meta.url))),
     script_sha256: sha(fs.readFileSync(new URL(import.meta.url))), input_ledger_sha256: sha(ledger),
     tracked: tracked.length, measured: files.length, metadata: metadata.length, unresolved: unresolved.length,
@@ -261,6 +326,6 @@ const summary = { head: git(repo, ['rev-parse', 'HEAD']).toString().trim(), pin,
     retired_from_head: [...retired],
     absent_from_tree: [...old.keys()].filter(file => !paths.has(file)).sort(), counts,
     status: unresolved.length ? 'unresolved masks remain counted' : 'lexical census complete; semantic review and decisions remain pending' };
-for (const [name, data] of Object.entries({ files, points, exclusions, unresolved, metadata, nonexclusions, summary }))
+for (const [name, data] of Object.entries({ files, points, exclusions, scaffolding, unresolved, metadata, nonexclusions, summary }))
     writeJson(path.join(output, name + '.json'), data);
 console.log(JSON.stringify(summary, null, 2));
