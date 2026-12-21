@@ -8,11 +8,11 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T512 S1 P2, Ordinary, main. |
+| Identifier Mode | M0 T512 S1 P3, Ordinary, main. |
 | Admission And Approval | Owner directed a read-only production-use audit after b9e00a3a9. |
 | Original Owner Request | Quantify how much of mvdm-host is actually connected to NTVDM. |
 | Candidate Proposal | [Mirror difference necessity and removal](../proposals/proposal-mirror-diff-necessity-002.md). |
-| Objective | Extend P1 to emitted functions, link losses, conditional exclusions and recorded Large execution evidence. |
+| Objective | Archive the owner-directed retention review including potential future WHP and V86 monitor reuse. |
 | Non-goals | No product edits, deletions or extrapolation to runtime coverage. |
 | Reference Baseline | 5c8a68e6a, release t511s6a. [T504 measurements](../etc/evidence/t504-mirror.md) provide historical context only. |
 | Files And ABI Surface | Audit tooling and evidence only. No ABI changes. |
@@ -30,6 +30,9 @@ P1 [production inventory](../etc/evidence/t512-s1.md) reconciles 1,038 paths.
 P2 [function audit](../etc/evidence/t512-s1-functions.md) reconciles 5,242
 active definitions and 4,200 linked names. Historical Large results support
 44 source-path witnesses but no exact hit count. No pruning or ABI changes.
+P3 [retention review](../etc/evidence/t512-s1-retention.md) records the
+padding history and limits of the proposed savings. Preserve C2 and its
+accounting rules. Await further direction.
 
 ## T511 Closure Record
 
