@@ -24,24 +24,25 @@ export function readGraph(root) {
         const normalizedInputs = inputs.map(normalize);
         for (const output of primary) {
             // A co-produced import library is not the image's implementation.
-            graph.set(output.toLowerCase(), image && /\.lib$/i.test(output) ? [] : normalizedInputs);
+            // Ninja can name a phony diagnostic alias and a linked image
+            // differently by case, even on a case-insensitive volume.
+            graph.set(output, image && /\.lib$/i.test(output) ? [] : normalizedInputs);
         }
     }
     return graph;
 }
 
 export function graphNodes(graph, target, stopAtSource = false) {
-    assert(graph.has(target.toLowerCase()), 'Missing graph target: ' + target);
+    assert(graph.has(target), 'Missing graph target: ' + target);
     const pending = [target];
-    const seen = new Map();
+    const seen = new Set();
     while (pending.length) {
         const node = pending.pop();
-        const key = node.toLowerCase();
-        if (seen.has(key)) continue;
-        seen.set(key, node);
-        if (!stopAtSource || !sourcePath.test(node)) pending.push(...(graph.get(key) ?? []));
+        if (seen.has(node)) continue;
+        seen.add(node);
+        if (!stopAtSource || !sourcePath.test(node)) pending.push(...(graph.get(node) ?? []));
     }
-    return [...seen.values()];
+    return [...seen];
 }
 
 export function graphSources(graph, target) {
@@ -53,7 +54,7 @@ export function graphSources(graph, target) {
 export function compilerDependencies(root, graph, product, source) {
     const suffix = '/' + source.toLowerCase();
     const objects = graphNodes(graph, product).filter(node => /\.obj$/i.test(node) &&
-        graph.get(node.toLowerCase())?.some(input => input.toLowerCase().endsWith(suffix)));
+        graph.get(node)?.some(input => input.toLowerCase().endsWith(suffix)));
     assert.equal(objects.length, 1, 'Expected one production compiler for ' + source);
     const result = spawnSync('ninja', ['-C', root, '-t', 'deps', objects[0]], { encoding: 'utf8', windowsHide: true });
     if (result.error) throw result.error;

@@ -89,7 +89,7 @@ function checkProduct(graph, target, owner) {
 
 const products = [
     [BuildRoot, 'ntvdm.exe', 'ntvdm-exe'], [BuildRoot, 'nthook32.dll', 'nthook-dll'],
-    [BuildRoot, 'VDMREDIR.dll', 'vdmredir-dll'], [BuildRoot, 'VCDEX.dll', 'mvdm-host'],
+    [BuildRoot, 'VDMREDIR.dll', 'vdmredir-dll'], [BuildRoot, 'VCDEX.DLL', 'mvdm-host'],
     [path.join(path.dirname(BuildRoot), 'wow32'), 'wow32.dll', 'wow32-dll'],
     ...[['launcher', 'run16.exe', 'run16-exe'], ['frontend', 'ntcon.exe', 'ntcon-exe'],
         ['worker', 'ntvwm.exe', 'ntvwm-exe'], ['monitor', 'ntmon.exe', 'ntmon-exe'],
@@ -99,13 +99,17 @@ const products = [
 for (const [root, target, owner] of products) {
     const graph = readGraph(root);
     console.log('PASS ' + target + ' sources=' + checkProduct(graph, target, owner));
+    if (target === 'wow32.dll') {
+        assert(graphSources(graph, target).some(s => s.endsWith('/mvdm-host/wow32/wcall16.c')));
+        assert.throws(() => checkProduct(graph, 'WOW32.dll', owner), /Test provider.*wow_callback_abort_provider\.c/);
+    }
     const foreign = owner === 'ntcon-exe' ? 'run16-exe' : 'ntcon-exe';
     for (const [source, failure] of [
         ['test/integration/ntsrv/base_service_fixture.c', /Test provider/],
         ['src/' + foreign + '/private.c', /Private provider/]
     ]) {
         const altered = new Map(graph);
-        altered.set(target.toLowerCase(), [...graph.get(target.toLowerCase()), 'audit-leak.lib']);
+        altered.set(target, [...graph.get(target), 'audit-leak.lib']);
         altered.set('audit-leak.lib', ['audit-leak.obj']);
         altered.set('audit-leak.obj', ['O:/repo/' + source]);
         assert.throws(() => checkProduct(altered, target, owner), failure);
