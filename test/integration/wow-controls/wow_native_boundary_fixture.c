@@ -15,7 +15,7 @@ static wow_user_runtime_thread task={TRUE,&task};
 static wow_user_runtime_thread *wow_user_runtime_current(void){return &task;}
 static BOOL wow_user_enter_task(wow_user_runtime_thread *t){CHECK(!t->exclusive_held);return t->exclusive_held=TRUE;}
 static BOOL wow_user_runtime_leave(wow_user_runtime_thread *t){CHECK(t->exclusive_held);t->exclusive_held=FALSE;return TRUE;}
-static BOOL wow_user_native_call_begin(wow_user_native_call *call,HWND owner){call->held=task.exclusive_held;return wow_user_runtime_leave(&task);}
+static BOOL wow_user_native_call_begin(wow_user_native_call *call){call->held=task.exclusive_held;return wow_user_runtime_leave(&task);}
 static BOOL wow_user_native_call_end(wow_user_native_call *call){CHECK(call->held);return wow_user_enter_task(&task);}
 static void wow_user_native_call_failed(const char *why,DWORD code){fprintf(stderr,"%s %lu\n",why,code);exit(2);}
 static HWND published;

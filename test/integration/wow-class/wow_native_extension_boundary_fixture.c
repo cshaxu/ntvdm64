@@ -35,9 +35,8 @@ BOOL WINAPI wow_callback_control_restore(const wow_callback_control *control,uin
 { (void)control; (void)stack; CHECK(ready_depth); return 1; }
 
 wow_user_runtime_thread *WINAPI wow_user_runtime_current(void) { return &binding; }
-BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call,HWND owner)
+BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call)
 {
-    CHECK(!owner);
     if (reject_entry) { SetLastError(ERROR_BUSY); return FALSE; }
     ZeroMemory(call, sizeof(*call));
     call->thread = &binding; ++native_depth; ++starts;

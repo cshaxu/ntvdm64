@@ -110,7 +110,7 @@ static DWORD WINAPI wait_input(HANDLE event)
 {
     State *s=active();
     wow_user_native_call call;
-    if(!s||event!=s->idle||!wow_user_native_call_begin(&call,NULL))return FALSE;
+    if(!s||event!=s->idle||!wow_user_native_call_begin(&call))return FALSE;
     DWORD v=MsgWaitForMultipleObjectsEx(1,&event,INFINITE,QS_ALLINPUT,MWMO_INPUTAVAILABLE);
     if(!wow_user_native_call_end(&call))wow_user_native_call_failed("wait",GetLastError());
     /* WOWEXEC skips PeekMessage on an IRQ-only wake. Never starve a posted command. */

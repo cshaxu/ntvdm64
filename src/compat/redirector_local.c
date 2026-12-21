@@ -4,11 +4,7 @@
 
 /* RAP sends fixed x86 rows followed by OEM bytes. String slots on the wire
    are offsets; the consumer performs the eventual segment conversion. */
-typedef struct { BYTE *base; DWORD capacity,fixed,end,needed; } packet;
-static int encoded(PCWSTR s)
-{
-    return s?WideCharToMultiByte(CP_OEMCP,0,s,-1,NULL,0,NULL,NULL):0;
-}
+typedef struct { BYTE *base; DWORD capacity,fixed,end; } packet;
 static WCHAR *wide(PCSTR s)
 {
     if(!s)return NULL;
@@ -19,16 +15,15 @@ static WCHAR *wide(PCSTR s)
     }
     return buf;
 }
-static BOOL field(void *out,int capacity,PCWSTR s)
+static int field(void *out,int capacity,PCWSTR s)
 {
-    return s && WideCharToMultiByte(CP_OEMCP,0,s,-1,out,capacity,NULL,NULL)>0;
+    return s?WideCharToMultiByte(CP_OEMCP,0,s,-1,out,capacity,NULL,NULL):0;
 }
 static WORD limit(DWORD n){return (WORD)min(n,65535u);}
 static BOOL append(packet *p,BYTE *slot,PCWSTR value)
 {
-    int n=encoded(value);
+    int n=field(NULL,0,value);
     if(!n)return !value;
-    p->needed+=n;
     if(p->end-p->fixed<(DWORD)n)return FALSE;
     p->end-=n;
     if(!field(p->base+p->end,n,value))return FALSE;
@@ -114,8 +109,8 @@ HANDLER(XsNetUseGetInfo,XS_NET_USE_GET_INFO)
     if(!status){
         DWORD fixed=p->Level?26:14;
         USE_INFO_1 *u=(USE_INFO_1 *)data;
-        packet out={p->Buffer,p->BufLen,fixed,p->BufLen,fixed};
-        p->TotalAvail=limit(fixed+encoded(u->ui1_remote)+(p->Level?encoded(u->ui1_password):0));
+        packet out={p->Buffer,p->BufLen,fixed,p->BufLen};
+        p->TotalAvail=limit(fixed+field(NULL,0,u->ui1_remote)+(p->Level?field(NULL,0,u->ui1_password):0));
         if(p->BufLen<fixed){status=NERR_BufTooSmall;p->BufLen=0;}
         else{
             memset(p->Buffer,0,fixed);
@@ -145,7 +140,7 @@ static DWORD enumerate(BOOL server,XS_PARAMETER_HEADER *h,XS_NET_USE_ENUM *p,DWO
         p->EntriesRead=(WORD)min(n/row,read);
         if(p->EntriesRead<total)status=ERROR_MORE_DATA;
         DWORD fixed=row*p->EntriesRead;
-        packet out={p->Buffer,n,fixed,n,fixed};
+        packet out={p->Buffer,n,fixed,n};
         if(fixed)memset(p->Buffer,0,fixed);
         for(UINT i=0;i<p->EntriesRead;i++){
             BYTE *b=p->Buffer+i*row;
@@ -269,7 +264,7 @@ HANDLER(XsNetWkstaGetInfo,XS_NET_WKSTA_GET_INFO)
         for(UINT i=level?0:2;i<(brief?_countof(shortfields):_countof(longfields));i++){
             PCWSTR value=brief?shortfields[i].text:longfields[i].text;
             DWORD off=brief?shortfields[i].offset:longfields[i].offset;
-            int bytes=encoded(value);
+            int bytes=field(NULL,0,value);
             if(bytes && pos+bytes<=capacity){
                 SmbPutUlong(p->Buffer+off,pos);
                 field(p->Buffer+pos,bytes,value);

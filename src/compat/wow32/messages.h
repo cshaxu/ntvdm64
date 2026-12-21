@@ -2,7 +2,7 @@
 #include "wow_user_native_call.h"
 #define NATIVE(call) \
     wow_user_native_call c;DWORD err=GetLastError(); \
-    if(!wow_user_native_call_begin(&c,NULL))return 0; \
+    if(!wow_user_native_call_begin(&c))return 0; \
     __try{SetLastError(err);result=(call);} \
     __finally{err=GetLastError(); \
         if(!wow_user_native_call_end(&c))wow_user_native_call_failed(__FUNCTION__,GetLastError()); \

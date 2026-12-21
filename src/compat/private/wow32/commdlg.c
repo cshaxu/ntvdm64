@@ -3,31 +3,27 @@
 #include "wow_task_entry.h"
 #include <commctrl.h>
 
-#define DIALOG(name,fn,request,ret,save,end) \
+#define DIALOG(name,fn,request,ret) \
 ret WINAPI name(request p) \
 { \
     wow_user_native_call call; ret value=0; DWORD error=GetLastError(); \
-    if(!wow_user_native_call_begin(&call,p?p->hwndOwner:NULL))return 0; \
-    __try {SetLastError(error);value=fn(p);save;} \
+    if(!wow_user_native_call_begin(&call))return 0; \
+    __try {SetLastError(error);value=fn(p);} \
     __finally { \
         error=GetLastError(); \
-        if(!end(&call))wow_user_native_call_failed("common-dialog-return",GetLastError()); \
+        if(!wow_user_native_call_end(&call))wow_user_native_call_failed("common-dialog-return",GetLastError()); \
         SetLastError(error); \
     } \
     return value; \
 }
-#define MODAL(name,fn,type) DIALOG(name,fn,type,BOOL,(void)0,wow_user_native_call_end)
-#define FIND(name,fn) DIALOG(name,fn,LPFINDREPLACEA,HWND,call.returned_window=value,wow_user_native_call_end_no_publication)
-MODAL(wow_native_choose_color,ChooseColorA,LPCHOOSECOLORA)
-MODAL(wow_native_choose_font,ChooseFontA,LPCHOOSEFONTA)
-MODAL(wow_native_open_file,GetOpenFileNameA,LPOPENFILENAMEA)
-MODAL(wow_native_save_file,GetSaveFileNameA,LPOPENFILENAMEA)
-MODAL(wow_native_print_dialog,PrintDlgA,LPPRINTDLGA)
-FIND(wow_native_find_text,FindTextA)
-FIND(wow_native_replace_text,ReplaceTextA)
+DIALOG(wow_native_choose_color,ChooseColorA,LPCHOOSECOLORA,BOOL)
+DIALOG(wow_native_choose_font,ChooseFontA,LPCHOOSEFONTA,BOOL)
+DIALOG(wow_native_open_file,GetOpenFileNameA,LPOPENFILENAMEA,BOOL)
+DIALOG(wow_native_save_file,GetSaveFileNameA,LPOPENFILENAMEA,BOOL)
+DIALOG(wow_native_print_dialog,PrintDlgA,LPPRINTDLGA,BOOL)
+DIALOG(wow_native_find_text,FindTextA,LPFINDREPLACEA,HWND)
+DIALOG(wow_native_replace_text,ReplaceTextA,LPFINDREPLACEA,HWND)
 #undef DIALOG
-#undef MODAL
-#undef FIND
 
 /* x86 COMDLG32 still exports this WOW conversion, absent from the SDK .lib. */
 VOID WINAPI Ssync_ANSI_UNICODE_Struct_For_WOW(HWND w,BOOL direction,DWORD kind)

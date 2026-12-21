@@ -15,7 +15,7 @@
 
 /* The complete B translation unit also owns native extensions. They are
  * outside this frame/abort fixture; reaching one is a test failure. */
-BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call,HWND owner)
+BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call)
 { (void)call; ExitProcess(95); return FALSE; }
 BOOL WINAPI wow_user_native_call_end(wow_user_native_call *call)
 { (void)call; ExitProcess(95); return FALSE; }

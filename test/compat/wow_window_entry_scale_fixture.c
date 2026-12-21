@@ -99,8 +99,11 @@ int __cdecl main(int argc, char **argv)
             }
             target.procedure=WOW_WINDOW_PROC_TAG|256;
         }
+        LONG before=committed;
+        Page *prior=pages;
         fail_at=operations+atoi(argv[2]);
         if (wow_window_entry_for_guest(&target) || GetLastError()!=ERROR_NOT_ENOUGH_MEMORY) return 3;
+        if (operations!=fail_at || committed!=before || pages!=prior) return 17;
         fail_at=0;
     }
     targets=argc>1 ? (ULONG)atoi(argv[1]) : 1024;

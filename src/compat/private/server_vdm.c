@@ -310,12 +310,8 @@ HANDLER(GetVDMCurDirs)
 }
 static NTSTATUS wow_identity(BASE_CHECKVDM_MSG *q,HANDLE pid,WCHAR name[260],LUID *auth)
 {
-    PCSR_PROCESS p=server_process(pid);HANDLE token;
-    TOKEN_STATISTICS stats; DWORD bytes;
-    if(!p || !OpenProcessToken(p->ProcessHandle,TOKEN_QUERY,&token))return STATUS_ACCESS_DENIED;
-    BOOL ok=GetTokenInformation(token,TokenStatistics,&stats,sizeof(stats),&bytes);
-    CloseHandle(token);if(!ok)return STATUS_ACCESS_DENIED;
-    *auth=stats.AuthenticationId;
+    PCSR_PROCESS p=server_process(pid);DWORD bytes;
+    if(!p || !OpenNtBaseProcessLogon(p->ProcessHandle,auth))return STATUS_ACCESS_DENIED;
     if(q->Desktop && q->DesktopLen && *q->Desktop) {
         if(q->Desktop[q->DesktopLen-1] || !MultiByteToWideChar(CP_ACP,0,q->Desktop,-1,name,260))
             return STATUS_INVALID_PARAMETER;
@@ -334,12 +330,12 @@ static PSHAREDWOWRECORD matching(const WCHAR *name,LUID auth)
         if(!memcmp(&w->auth,&auth,sizeof(auth)) && !_wcsicmp(name,w->desktop))return w;
     return NULL;
 }
-NTSTATUS BaseSrvFindSharedWow(PBASE_CHECKVDM_MSG q,HANDLE pid,PUNICODE_STRING desktop,PSHAREDWOWRECORD *out)
+NTSTATUS BaseSrvFindSharedWow(PBASE_CHECKVDM_MSG q,HANDLE pid,PSHAREDWOWRECORD *out)
 {
     WCHAR name[260];LUID auth;
-    NTSTATUS rc=wow_identity(q,pid,name,&auth);if(rc)return rc;
-    *out=matching(name,auth);if(*out)RtlInitUnicodeString(desktop,(*out)->desktop);
-    return 0;
+    NTSTATUS rc=wow_identity(q,pid,name,&auth);
+    if(!rc)*out=matching(name,auth);
+    return rc;
 }
 static NTSTATUS wow_submit(BASE_CHECKVDM_MSG *q,PVDMINFO v)
 {

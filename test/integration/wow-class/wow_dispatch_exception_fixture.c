@@ -84,10 +84,10 @@ __declspec(noreturn) VOID WINAPI wow_user_native_call_failed(const char *stage,D
     if(strcmp(stage,box_reject?"hard-error-native-entry":"hard-error-native-return") || error!=ERROR_INVALID_STATE)++errors;
     RaiseException(0xe4470008,0,0,NULL);ExitProcess(91);
 }
-BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call,HWND target)
+BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call)
 {
     ++box_enters;box_entry_error=GetLastError();
-    if(target || box_live)++errors;
+    if(box_live)++errors;
     if(box_reject){SetLastError(ERROR_INVALID_STATE);return FALSE;}
     ZeroMemory(call,sizeof(*call));call->held=TRUE;box_live=1;
     SetLastError(0x3031);return TRUE;

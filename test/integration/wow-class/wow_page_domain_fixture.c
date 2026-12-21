@@ -228,11 +228,11 @@ static BOOL verify_graph(HWND w)
     CHECK(caught&&!wow_user_borrow_window(w)&&GetLastError()==ERROR_INVALID_STATE);
     wow_user_native_call a,b;
     wow_user_runtime_thread *thread=wow_user_runtime_current();
-    CHECK(wow_user_native_call_begin(&a,w)&&!thread->exclusive_held);
-    CHECK(wow_user_native_call_begin(&b,NULL)&&thread->call==&b&&!wow_user_native_call_end(&a));
+    CHECK(wow_user_native_call_begin(&a)&&!thread->exclusive_held);
+    CHECK(wow_user_native_call_begin(&b)&&thread->call==&b&&!wow_user_native_call_end(&a));
     CHECK(wow_user_native_call_end(&b)&&wow_user_native_call_end(&a)&&thread->exclusive_held);
     thread->terminal_exit=TRUE;
-    CHECK(!wow_user_native_call_begin(&a,w)&&!thread->call&&thread->exclusive_held);
+    CHECK(!wow_user_native_call_begin(&a)&&!thread->call&&thread->exclusive_held);
     thread->terminal_exit=FALSE;
     fprintf(stderr,"WOW_NATIVE_GRAPH_OK\n");
     return TRUE;

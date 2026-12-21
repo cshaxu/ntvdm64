@@ -423,6 +423,11 @@ restoration scope in delivery evidence, not as a retained mirror exception.
   into compat may return to its original C1 owner. Count any locally authored
   edits there. Do not move real service logic out solely for line or ratio
   targets. Keep genuine host adaptations in their owning layer.
+  For each C1 source file, require twice the counted local difference
+  lines to be at most the retained matching XP lines. Use the
+  [XP subset accounting](EXECUTION.md#xp-subset-accounting) alignment.
+  Omitted XP lines supply no credit. Never pool files or retain unused
+  text to increase the denominator. Prefer a pure subset when feasible.
 - For deleted branch bodies in other mirrors, including mvdm-host,
   retain the original conditional boundary and replace its body solely
   with `#error`. The directive identifies the unsupported configuration.

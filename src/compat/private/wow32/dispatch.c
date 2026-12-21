@@ -44,7 +44,7 @@ static DWORD invoke(DWORD(WINAPI *body)(struct _VDMFRAME *),struct _VDMFRAME *fr
 {
     DWORD value,error=GetLastError();
     wow_user_native_call call;
-    if(!task_live(FALSE)||!wow_user_native_call_begin(&call,NULL))return 0;
+    if(!task_live(FALSE)||!wow_user_native_call_begin(&call))return 0;
     __try{SetLastError(error);value=body(frame);}
     __finally{
         error=GetLastError();

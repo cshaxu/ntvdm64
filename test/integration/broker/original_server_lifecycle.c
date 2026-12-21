@@ -594,7 +594,7 @@ static int lifecycle(ULONG kind,PCWSTR app,PCWSTR line,PCWSTR directory,PCSTR im
     BASE_API_MSG m={0};
     ULONG task;
     OPENNT_BASE_INTERACTIVE_SCOPE interactive,wrong;
-    CHECK(OpenNtBaseInitializeInteractiveScope(&interactive));
+    CHECK(OpenNtBaseProcessLogon(GetCurrentProcess(),&interactive.luid));
     wrong=interactive;++wrong.luid.LowPart;
     if(wow){
         CHECK(!BaseCheckVDM(kind,app,line,directory,&env,&m,&task,0,&launch));

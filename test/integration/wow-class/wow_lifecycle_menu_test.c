@@ -34,7 +34,7 @@ int __cdecl wow_menu_tree_tests(void)
     for(int lock=0;lock<2;lock++){
         if(t->exclusive_held!=lock)CHECK(lock?wow_user_runtime_enter(t):wow_user_runtime_leave(t));
         wow_user_native_call call;
-        CHECK(wow_user_native_call_begin(&call,NULL));
+        CHECK(wow_user_native_call_begin(&call));
         CHECK(!t->exclusive_held);
         HMENU m=wow_user_load_menu_indirect(tree),child=GetSubMenu(m,0);
         CHECK(IsMenu((HMENU)(UINT_PTR)LOWORD(m)) && GetMenuItemID((HMENU)(UINT_PTR)LOWORD(child),0)==31);

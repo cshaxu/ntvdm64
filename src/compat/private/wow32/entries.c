@@ -21,8 +21,8 @@ typedef struct Entry {
 typedef struct Page {
     struct Page *next;
     BYTE *code;
-    Entry *entries;
     ULONG used,slots;
+    Entry entries[ANYSIZE_ARRAY];
 } Page;
 static Page *pages;
 static Entry *buckets[257];
@@ -57,10 +57,8 @@ static BOOL grow(void)
     GetSystemInfo(&system);
     ULONG slots=system.dwPageSize/ENTRY_STRIDE;
     HANDLE heap=GetProcessHeap();
-    Page *page=HeapAlloc(heap,HEAP_ZERO_MEMORY,sizeof(*page));
+    Page *page=HeapAlloc(heap,HEAP_ZERO_MEMORY,sizeof(*page)+(slots-1)*sizeof(Entry));
     if(!page){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE;}
-    page->entries=HeapAlloc(heap,0,slots*sizeof(Entry));
-    if(!page->entries){SetLastError(ERROR_NOT_ENOUGH_MEMORY);goto failed;}
     page->slots=slots;
     page->code=VirtualAlloc(NULL,system.dwPageSize,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE);
     if (!page->code) goto failed;
@@ -90,7 +88,6 @@ static BOOL grow(void)
 failed:
     error=GetLastError();
     if(page->code)VirtualFree(page->code,0,MEM_RELEASE);
-    if(page->entries)HeapFree(heap,0,page->entries);
     HeapFree(heap,0,page);
     SetLastError(error);
     return FALSE;

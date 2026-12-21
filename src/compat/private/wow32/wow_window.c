@@ -305,7 +305,7 @@ static INT_PTR make_dialog(HINSTANCE h,LPCDLGTEMPLATEW d,HWND owner,WNDPROC proc
     __try {
         if(modal){
             wow_user_native_call call;
-            if(!wow_user_native_call_begin(&call,owner))__leave;
+            if(!wow_user_native_call_begin(&call))__leave;
             __try {
                 result=flags&SCDLG_ANSI?DialogBoxIndirectParamA(h,d,owner,(DLGPROC)proc,p):
                                        DialogBoxIndirectParamW(h,d,owner,(DLGPROC)proc,p);

@@ -1,0 +1,84 @@
+path,group,physical_lines,plan,reason
+src/compat/mvdm_softpc_observation.c,other,31,retain,Optional DPMI trace preserves last error
+src/compat/private/address.c,other,49,retain,CPU provider and emulated protected segment addresses
+src/compat/private/arena.c,other,183,retain,Placeholder-backed physical guest RAM and alias views
+src/compat/private/ccpu_host.c,other,31,retain,CCPU interrupt and descriptor glue
+src/compat/private/command.c,srv,54,retain,Nested launch service selection and child dispatch
+src/compat/private/command_capture.c,srv,203,retain,Guest memory lease and child environment snapshot
+src/compat/private/command_request.c,srv,75,retain,Thread-local redirected handles and duplicated streams
+src/compat/private/command_vm_capture.c,srv,67,retain,Bounded OEM command and guest paths
+src/compat/private/console_file.c,other,38,retain,Duplicate virtual CON handles and delegate normal opens
+src/compat/private/console_win32.c,other,244,retain,Routed cells and modes with native handle fallback
+src/compat/private/console_window.c,other,79,retain,Frontend window operations and cursor counter
+src/compat/private/dbg_registers.c,other,94,retain,Emulated task debug register exchange
+src/compat/private/dib.c,other,204,retain,Shared DIB lifetime and publication
+src/compat/private/display.c,other,174,retain,Pending frame allocation and rollback
+src/compat/private/event_thread.c,other,43,retain,Alert and join guest input thread
+src/compat/private/firmware.c,other,21,retain,Embedded ROM range selection
+src/compat/private/guest_drive.c,other,17,retain,Validate double NUL and send scoped VDM RPC
+src/compat/private/guest_environment.c,other,34,retain,OEM config and WOW root projection
+src/compat/private/guest_file_nt.c,other,26,retain,Resume directory search by name after handle reclamation
+src/compat/private/guest_fs.c,other,646,retain,Per-VM drive roots and current directories
+src/compat/private/guest_oem.c,other,70,retain,Preserve counted OEM replacement and length rules
+src/compat/private/guest_threads.c,other,75,retain,Thread registration and guest TEB scratch reset
+src/compat/private/hard_error.c,other,13,retain,WOW hard error binding
+src/compat/private/host_context.c,other,150,retain,Thread hooks and session teardown ownership
+src/compat/private/input_transport.c,other,51,retain,Tagged input and prepended key order
+src/compat/private/keyboard.c,other,59,retain,Keyboard history and ring reset
+src/compat/private/launch_check.c,srv,97,retain,PIF and OEM launch packet without real CSR
+src/compat/private/launch_dispatch.c,srv,123,retain,Scoped launch receipts and stream ownership
+src/compat/private/launch_worker.c,srv,69,retain,Nested command retrieval and WOW startup sentinel
+src/compat/private/launcher.c,srv,79,retain,Logical console and guest environment projection
+src/compat/private/lease.c,other,90,retain,Guest memory pins and release
+src/compat/private/media.c,other,47,retain,Guest media and system file locations
+src/compat/private/monitor.c,other,59,retain,Emulated monitor TIB and printer state
+src/compat/private/mouse.c,other,129,retain,Frame coordinates and input sequencing
+src/compat/private/mouse_binding.c,other,7,retain,Current host mouse selection
+src/compat/private/pc_input.c,other,81,retain,PC event conversion and queue capacity
+src/compat/private/pcm.c,other,33,retain,WinMM completion and PCM lead accounting
+src/compat/private/publication.c,other,126,retain,Frame timing and publisher handoff
+src/compat/private/redirector_async.c,rap,82,retain,Owner and memory generation checks on completion
+src/compat/private/roots.c,other,109,retain,Guest SYSTEMROOT and bounded environment
+src/compat/private/server_config.c,srv,30,retain,Product worker configuration and Me selection
+src/compat/private/server_resources.c,srv,161,P2,Share token statistics query across server paths
+src/compat/private/server_vdm.c,srv,434,P2,Drop ignored desktop output and reuse token query
+src/compat/private/termination.c,other,24,retain,Bound guest termination and escape
+src/compat/private/text_io.c,other,155,retain,Endpoint serialization and detach
+src/compat/private/transport.c,other,90,retain,Pipe request transfer and failure disposal
+src/compat/private/user_session.c,other,96,retain,Session slot and thread rundown
+src/compat/private/vga.c,other,110,retain,Local text video and palette state
+src/compat/private/vga_text.c,other,67,retain,Configuration versus frame and palette fallback
+src/compat/private/vm_bridge.c,other,119,retain,Guest BOP ingress and wake read
+src/compat/private/vm_continuation.c,other,163,retain,Suspended guest operation and result lifetime
+src/compat/private/vm_ingress.c,other,44,retain,Capture binding and command admission
+src/compat/private/vm_input.c,other,101,retain,Per-VM key delivery and return
+src/compat/private/vm_io.c,other,161,retain,Modal input and VM completion
+src/compat/private/vm_notify.c,other,64,retain,PIC serial and acknowledgement under ICA lock
+src/compat/private/vm_text.c,other,263,retain,Per-VM text staging and rollback
+src/compat/private/vm_wake.c,other,96,retain,Generation-scoped wake delivery
+src/compat/private/wait.c,other,30,retain,Event-driven CCPU wait
+src/compat/private/worker_control.c,other,80,retain,Server exit events and WOW startup report
+src/compat/private/wow32/callback.c,wow,28,retain,Guest register and stack restoration
+src/compat/private/wow32/callout.c,wow,34,P3,Collapse identical returns and write-only HWND fields
+src/compat/private/wow32/commdlg.c,wow,94,P3,Use one native return while preserving dialog results
+src/compat/private/wow32/dispatch.c,wow,88,retain,Reentrant guest callbacks and task locks
+src/compat/private/wow32/entries.c,wow,131,P3,Coallocate page metadata and entry array
+src/compat/private/wow32/wow_window.c,wow,340,retain,Window words and borrowed dialog and edit state
+src/compat/private/wow_clipboard_window.c,wow,19,retain,Guest HWND mapping
+src/compat/private/wow_gdi_alias.c,wow,82,retain,GDI aliases without initialized bitmap growth
+src/compat/private/wow_page.c,wow,381,retain,Guest descriptors and borrowed USER identity
+src/compat/private/wow_registry.c,wow,769,retain,Shadow writes and host baseline overlay
+src/compat/private/wow_start_glass.c,wow,11,retain,Optional native export and last error
+src/compat/private/wow_worker_state.c,wow,6,retain,Worker activity across DLL ordinal 269
+src/compat/redirector_copy.c,rap,33,retain,Bounded guest copies without CRT startup
+src/compat/redirector_local.c,rap,299,P4,Unify OEM sizing and writing and remove unused tally
+src/compat/redirector_remote.c,rap,20,retain,Unsupported remote operations preserve outputs
+src/compat/rtl_status.c,other,27,retain,Guest last status and XP exceptions around NTDLL
+src/compat/wow32/bridge.c,wow,92,retain,Thread ABI and modal error reentry
+src/compat/wow32/handlers.c,wow,656,retain,Task scheduling and native EDIT synchronization
+src/compat/wow_clipboard_epoch.c,wow,12,retain,Process and clipboard sequence invalidation
+src/compat/wow_ole_descriptor.c,wow,88,retain,Checked OLE descriptor conversion across LDT
+src/compat/wow_registry_binding.c,wow,123,retain,DLL key leases and unload
+src/compat/wow_shell_callback.c,wow,23,retain,Nested shell callback return widths
+src/compat/wow_user_failure.c,wow,40,retain,Task retirement diagnostics
+src/compat/wow_user_thunk_scope.c,wow,58,retain,Guest mode and borrowed object unwind

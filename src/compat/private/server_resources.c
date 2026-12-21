@@ -6,12 +6,12 @@ BIND(Reg *,ProcessRegistry,registry)
 BIND(OPENNT_BASE_RESOURCE_SCOPE *,Resources,resources)
 BIND(const OPENNT_BASE_INTERACTIVE_SCOPE *,InteractiveScope,interactive)
 PCSR_THREAD OpenNtBaseServerRequestThread(void){return request.thread;}
-BOOL OpenNtBaseInitializeInteractiveScope(OPENNT_BASE_INTERACTIVE_SCOPE *s)
+BOOL OpenNtBaseProcessLogon(HANDLE process,LUID *auth)
 {
     TOKEN_STATISTICS stats; DWORD bytes; HANDLE token;
-    if(!OpenProcessToken(GetCurrentProcess(),TOKEN_QUERY,&token))return FALSE;
+    if(!OpenProcessToken(process,TOKEN_QUERY,&token))return FALSE;
     BOOL ok=GetTokenInformation(token,TokenStatistics,&stats,sizeof(stats),&bytes);
-    CloseHandle(token);if(ok)s->luid=stats.AuthenticationId;return ok;
+    CloseHandle(token);if(ok)*auth=stats.AuthenticationId;return ok;
 }
 static BOOL retain(HANDLE h,HANDLE *out)
 {

@@ -1,5 +1,13 @@
 #include <nt.h>
 #include <stdio.h>
+#include <dlcio.h>
+
+/* VDMREDIR ships x86. The lifecycle fixture also builds a native x64 view. */
+C_ASSERT(sizeof(NT_DLC_CCB) == (sizeof(void *) == 4 ? 24 : 48));
+C_ASSERT(sizeof(NT_DLC_CCB_OUTPUT) == (sizeof(void *) == 4 ? 8 : 16));
+C_ASSERT(sizeof(NT_DLC_TRANSMIT_PARMS) == (sizeof(void *) == 4 ? 20 : 32));
+C_ASSERT(FIELD_OFFSET(NT_DLC_PARMS, Async.Parms.Transmit.XmitBuffer) == (sizeof(void *) == 4 ? 36 : 64));
+C_ASSERT(sizeof(NT_DLC_PARMS) == (sizeof(void *) == 4 ? 36 + 128 * 8 : 64 + 128 * 16));
 
 BOOLEAN VrInitialized(VOID);
 BOOLEAN VrInitialize(VOID);

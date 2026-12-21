@@ -82,8 +82,8 @@ static void callouts(wow_user_runtime_thread *t)
     for(int held=0;held<=1;held++){
         wow_user_native_call a,b;
         if(held)REQUIRE(wow_user_enter_task(t));
-        REQUIRE(wow_user_native_call_begin(&a,w));
-        REQUIRE(wow_user_native_call_begin(&b,NULL));
+        REQUIRE(wow_user_native_call_begin(&a));
+        REQUIRE(wow_user_native_call_begin(&b));
         REQUIRE(!wow_user_native_call_end(&a)&&GetLastError()==ERROR_INVALID_STATE);
         REQUIRE(!wow_user_runtime_unbind(t));
         REQUIRE(wow_user_native_call_end(&b)&&wow_user_native_call_end(&a));
@@ -189,7 +189,7 @@ static void cross_task(wow_user_runtime_thread *t,HWND caller)
         REQUIRE(leave_input(&s->head,&node)&&s->head==t->thread&&!node.next);
         if(!held)REQUIRE(wow_user_runtime_leave(t));
         wow_user_native_call outer;
-        REQUIRE(wow_user_native_call_begin(&outer,p.window));
+        REQUIRE(wow_user_native_call_begin(&outer));
         p.foreign=&outer;
         REQUIRE(PostThreadMessageW(GetCurrentThreadId(),WM_APP+33,87,0));
         REQUIRE(send_msg(p.window,WM_APP,(WPARAM)caller,0)==114);

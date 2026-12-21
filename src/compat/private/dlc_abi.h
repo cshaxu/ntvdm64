@@ -26,6 +26,7 @@ typedef struct _LLC_CCB {
     BYTE uchReserved2,uchReadFlag;
     WORD usReserved3;
 } LLC_CCB,*PLLC_CCB;
+typedef LLC_CCB NT_DLC_CCB;
 union _LLC_BUFFER {
     PLLC_BUFFER pNext;
     struct { PLLC_BUFFER pNextBuffer; WORD cbFrame,cbBuffer,offUserData,cbUserData; } Next;

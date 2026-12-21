@@ -2,30 +2,19 @@
 
 ## Current Work
 
-**Active: M0 T510 S18** - Compatibility state and code quality.
+**No active M/T/S packet.** T510 S19 is closed. T510 remains open.
+Latest completed work is [S19](../etc/evidence/t510-s19.md).
 
-## Active Packet
+## S19 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T510 S18 P1-P7, Ordinary, main. |
-| Admission And Approval | Owner approved implementation and delivery. |
-| Original Owner Request | Eliminate duplicate compatibility state and correct C1 scoring. |
-| Candidate Proposal | [S18](../proposals/proposal-compat-non-mvdm-reduction-002.md). |
-| Objective | Reduce B+C1 toward 5000 without relocation. |
-| Non-goals | No C2, guest or wire changes. |
-| Reference Baseline | b060c1b00, t510s17d. |
-| Files And ABI Surface | B, C1, consumers and mirror audit. |
-| Applicable Rules | Preserve ABI, layer direction and tests. |
-| Verification | [S18 evidence](../etc/evidence/t510-s18.md). |
-| Expected Markers | Same behavior and failures. |
-| Asset Needs | Existing packages and fixtures. |
-| Reporting Requirements | Component and total cost, quality, mirrors. |
-| Stop Conditions | No project growth. Keep 275 GiB free. |
-| Exit Criteria | Both CPUs, Large, dual release and sync. |
-| Similar-Issue Sweep | P1-P7 and strict C1 subsets. |
+[S19 reverse audit](../etc/evidence/t510-s19.md) covers all 83 B C files.
+t510s19b Large 47/47, dual hashes verified. B 12557, C1 436, joint
+12993 (-9), src 1515125 (-11). C1 0/0, C2 2723/7173 unchanged.
+The 5000 stretch remains unmet by 7993 lines.
 
-t510s18b Large 47/47 and dual hashes passed. B 12603, C1 399, strict
+## S18 Closure Record
+
+[S18](../etc/evidence/t510-s18.md) 363d6fc3e. t510s18b Large 47/47 and dual hashes passed. B 12603, C1 399, strict
 C1 0/0. B+C1 and src -23. Stretch gap 8002. T510 remains open.
 
 ## S17 Closure Record
@@ -170,7 +159,9 @@ C1 0/0. B+C1 and src -23. Stretch gap 8002. T510 remains open.
 
 [Evidence](../etc/evidence/t500-s17.md).
 
-### S18 Closure Record
+#[P1 reverse audit](../etc/evidence/t510-s19.md) covers 83 files. Prefer exact XP subsets. Count local unmatched lines against matched lines per file.
+
+## S18 Closure Record
 
 [Prior baseline](../etc/evidence/t500-s17.md) and [closure](../history/m0-t500-s18-closure.md).
 

@@ -30,7 +30,7 @@ int __cdecl main(void)
         CHECK(!wow_user_session_detach(&reg) && reg.registered && runtime.lifecycle);
         CHECK(t==wow_user_runtime_current() && runtime.owner_thread_id==GetCurrentThreadId());
         wow_user_native_call call;
-        CHECK(wow_user_native_call_begin(&call,NULL));
+        CHECK(wow_user_native_call_begin(&call));
         CHECK(!wow_user_session_detach(&reg) && reg.registered && runtime.lifecycle);
         CHECK(t==wow_user_runtime_current() && t->call==&call);
         CHECK(wow_user_native_call_end(&call) && t->exclusive_held);

@@ -42,7 +42,7 @@ OPENNT_BASE_SERVICE *OpenNtBaseServiceStart(void)
         CloseHandle(service->frontend_lifetime_changed);
         DeleteCriticalSection(&service->lock);HeapFree(GetProcessHeap(),0,service);return NULL;
     }
-    if (!OpenNtBaseInitializeInteractiveScope(&service->interactive)) {
+    if (!OpenNtBaseProcessLogon(GetCurrentProcess(),&service->interactive.luid)) {
         OpenNtBaseReservationsDestroy(service->reservations);
         OpenNtBaseDestroyProcessRegistry(&service->registry);
         CloseHandle(service->frontend_lifetime_changed);

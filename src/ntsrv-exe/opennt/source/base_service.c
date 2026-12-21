@@ -265,16 +265,14 @@ done:
 }
 
 
-/* Original XP lookup owns desktop normalization and shared-WOW selection. */
-NTSTATUS BaseSrvFindSharedWow(PBASE_CHECKVDM_MSG,HANDLE,PUNICODE_STRING,PSHAREDWOWRECORD *);
+NTSTATUS BaseSrvFindSharedWow(PBASE_CHECKVDM_MSG,HANDLE,PSHAREDWOWRECORD *);
 static BOOL service_wow_closing(OPENNT_BASE_CONNECTION *connection,PBASE_CHECKVDM_MSG request)
 {
     PSHAREDWOWRECORD record=NULL;
-    UNICODE_STRING desktop={0};
     BOOL closing=FALSE;
     OPENNT_BASE_PROCESS_REGISTRY *previous=OpenNtBaseBindProcessRegistry(&connection->service->registry);
     RtlEnterCriticalSection(&BaseSrvWOWCriticalSection);
-    if(NT_SUCCESS(BaseSrvFindSharedWow(request,connection->process.ClientId.UniqueProcess,&desktop,&record)) && record) {
+    if(NT_SUCCESS(BaseSrvFindSharedWow(request,connection->process.ClientId.UniqueProcess,&record)) && record) {
         OPENNT_BASE_WORKER_WATCH *watch=service_find_worker_watch(connection->service,record->SequenceNumber);
         closing=watch && watch->wow && watch->close_kind!=WORKER_CLOSE_NONE;
     }

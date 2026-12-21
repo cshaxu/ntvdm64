@@ -10,11 +10,10 @@ static BOOL busy, handled, reenter, destroy;
 static HWND radio;
 #define CHECK(x) do { if (!(x)) { ++failures; printf("FAIL line=%d\n", __LINE__); } } while (0)
 
-HWND WINAPI wow_user_window_native_handle(HWND window) { return window; }
-BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call, HWND window)
+HWND WINAPI wow_user_window_native_handle(HWND window) { CHECK(IsWindow(window)); return window; }
+BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call)
 {
     (void)call;
-    CHECK(IsWindow(window));
     if (busy) { SetLastError(ERROR_BUSY); return FALSE; }
     ++depth;
     ++calls;

@@ -80,7 +80,7 @@ ULONG __cdecl wow_user_sys_error_box(LPSTR title,LPSTR message,USHORT a,USHORT b
 {
     wow_user_native_call call;
     DWORD error=GetLastError();
-    if(!wow_user_native_call_begin(&call,NULL))wow_user_native_call_failed("hard-error-native-entry",GetLastError());
+    if(!wow_user_native_call_begin(&call))wow_user_native_call_failed("hard-error-native-entry",GetLastError());
     __try {
         SetLastError(error);
         return WOWSysErrorBox(title,message,a,b,c3);

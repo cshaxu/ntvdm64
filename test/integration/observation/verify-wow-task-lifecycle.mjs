@@ -74,6 +74,19 @@ async function runFixture(binary, args, evidence, timeout) {
     return { exit: result.exit, stdout: fs.readFileSync(file(evidence.stdout), 'utf8'), stderr: fs.readFileSync(file(evidence.stderr), 'utf8') };
 }
 
+if (kind === 'window-borrow') {
+    // The first page and a subsequent page must both survive each failed allocation or publication step.
+    for (const suffix of [[], ['next']]) for (const step of [1, 2, 3, 4]) {
+        const name = `entry-${suffix[0] ?? 'first'}-${step}`;
+        const result = await runFixture(name + '.exe', ['1024', String(step), ...suffix], {
+            input: 'wow-window-entry-scale.exe', stdout: name + '.txt', stderr: name + '.err',
+            process: name + '.json', exit: name + '.exit'
+        }, 60000);
+        assert.equal(result.exit, 0, name);
+        assert.match(result.stdout, /^ENTRY count=1024 .*code_bytes=16384 /m);
+    }
+}
+
 if (selectedCase === 'task-close-result') {
     for (const [name, args, marker] of [
         ['task-close', [], /^WOW_TASK_CLOSE_RESULT .*success-reopen=0\r?$/mi],
