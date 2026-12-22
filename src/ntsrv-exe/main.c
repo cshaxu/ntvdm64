@@ -374,11 +374,6 @@ error_status_t Server_AcquireConsoleContext(PRPC_ASYNC_STATE async,handle_t bind
     COMPLETE_REQUEST(OpenNtBaseServiceAcquireConsoleContext,
         frontend,capability);
 }
-error_status_t Server_BindConsoleContext(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    ULONG generation,HANDLE capability)
-{
-    COMPLETE_REQUEST(OpenNtBaseServiceBindConsoleContext,capability);
-}
 error_status_t Server_RegisterNativeBackend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
     ULONG generation,HANDLE frontend)
 {
@@ -475,12 +470,11 @@ error_status_t Server_FrontendNotice(PRPC_ASYNC_STATE async,handle_t binding,VDM
     }
     return basesrv_complete_rpc(async,error);
 }
-error_status_t Server_RetainFrontendRoot(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    ULONG generation,HANDLE capability,HANDLE *root,ULONG *root_generation)
+error_status_t Server_JoinFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
+    ULONG generation,HANDLE capability,HANDLE execution,HANDLE *root,ULONG *root_generation)
 {
     *root=NULL;*root_generation=0;
-    COMPLETE_REQUEST(OpenNtBaseServiceRetainFrontendRoot,
-        capability,root,root_generation);
+    COMPLETE_REQUEST(OpenNtBaseServiceJoinFrontend,capability,execution,root,root_generation);
 }
 error_status_t Server_RetireWorkerlessFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,common_frontend_key key,ULONG *retired)
@@ -687,7 +681,7 @@ int main(int argc,char **argv)
         (void)OpenNtBaseServiceStop(service);
         return (int)error;
     }
-    result=RpcServerRegisterIf3(Server_vdm_service_v75_0_s_ifspec,NULL,NULL,
+    result=RpcServerRegisterIf3(Server_vdm_service_v76_0_s_ifspec,NULL,NULL,
         RPC_IF_ALLOW_SECURE_ONLY | RPC_IF_ALLOW_LOCAL_ONLY,RPC_C_LISTEN_MAX_CALLS_DEFAULT,
         (unsigned)-1,authorize,NULL);
     if (!result) {
@@ -718,7 +712,7 @@ int main(int argc,char **argv)
         if (result) basesrv_idle_fatal("RpcMgmtWaitServerListen",result);
     }
     {
-        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v75_0_s_ifspec,NULL,TRUE);
+        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v76_0_s_ifspec,NULL,TRUE);
         if (!result && cleanup) result=cleanup;
     }
     if (idle_timer) CloseHandle(idle_timer);

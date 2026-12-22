@@ -1,16 +1,15 @@
 #pragma once
 #include <windows.h>
 #include "common/protocol/frontend_instance.h"
-/* Returned events are owned handles; callers close them after endpoint users
- * have joined. Instance close/unregister never means terminate its host. */
-DWORD OpenNtBaseClientFrontendStartupResult(HANDLE capability,DWORD status);
-DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *,DWORD *retired);
-DWORD OpenNtBaseClientRegisterFrontendRoot(HANDLE capability,common_frontend_key *,HANDLE *);
-DWORD OpenNtBaseClientRegisterFrontendLease(const common_frontend_key *,uint64_t console_window,DWORD creator_pid,
-    BOOL borrowed,HANDLE retire,HANDLE restored);
-DWORD OpenNtBaseClientFrontendJoinCandidate(const common_frontend_key *,DWORD *nonce,DWORD *candidate_pid);
-DWORD OpenNtBaseClientFrontendJoinDecision(const common_frontend_key *,DWORD nonce,BOOL same_console);
-DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *,DWORD *request,HANDLE *worker);
-DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *,DWORD request,HANDLE pipe,HANDLE ready);
-DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *,common_frontend_key *,HANDLE *,HANDLE *,HANDLE *);
+
+DWORD OpenNtBaseClientFrontendStartupResult(HANDLE,DWORD);
+DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *,DWORD *);
+DWORD OpenNtBaseClientRegisterFrontendRoot(HANDLE,common_frontend_key *,HANDLE *changed);
+DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *,common_frontend_key *,
+    HANDLE *notification,HANDLE *retire,HANDLE *changed);
+DWORD OpenNtBaseClientRegisterFrontendLease(const common_frontend_key *,uint64_t,DWORD,BOOL,HANDLE,HANDLE);
+DWORD OpenNtBaseClientFrontendJoinCandidate(const common_frontend_key *,DWORD *nonce,DWORD *pid);
+DWORD OpenNtBaseClientFrontendJoinDecision(const common_frontend_key *,DWORD,BOOL);
+DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *,DWORD *,HANDLE *);
+DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *,DWORD,HANDLE,HANDLE);
 DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *,enum frontend_notice);

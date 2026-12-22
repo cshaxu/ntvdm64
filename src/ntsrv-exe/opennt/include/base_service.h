@@ -115,8 +115,8 @@ DWORD OpenNtBaseServiceFrontendJoinCandidate(OPENNT_BASE_CONNECTION *,DWORD pid,
 DWORD OpenNtBaseServiceFrontendJoinDecision(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,DWORD nonce,BOOL same_console);
 DWORD OpenNtBaseServiceFrontendLeaseReady(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation);
-DWORD OpenNtBaseServiceRetainFrontendRoot(OPENNT_BASE_CONNECTION *,DWORD pid,
-    DWORD generation,HANDLE capability,HANDLE *root,DWORD *root_generation);
+DWORD OpenNtBaseServiceJoinFrontend(OPENNT_BASE_CONNECTION *,DWORD pid,
+    DWORD generation,HANDLE capability,HANDLE execution,HANDLE *root,DWORD *root_generation);
 /* Native backend registration is separate from original DOS/WOW records.
  * The backend registers itself using its authenticated connection and root
  * capability. Worker control comes only from the worker-base control plane. */
@@ -135,8 +135,6 @@ DWORD OpenNtBaseServiceBindNativeTarget(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD
  * only before task/reservation admission and never mutates original DOS records. */
 DWORD OpenNtBaseServiceAcquireConsoleContext(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,HANDLE frontend,HANDLE *capability);
-DWORD OpenNtBaseServiceBindConsoleContext(OPENNT_BASE_CONNECTION *,DWORD pid,
-    DWORD generation,HANDLE capability);
 DWORD OpenNtBaseServiceWorkerFrontendCapability(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,HANDLE *capability);
 DWORD OpenNtBaseServiceGetNextNativeCommand(OPENNT_BASE_CONNECTION *,DWORD pid,

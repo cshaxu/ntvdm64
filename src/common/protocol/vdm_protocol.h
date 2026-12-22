@@ -1,74 +1,70 @@
-/* Shared Check/Get and native launch wire declarations. C-only clients do not need service.h. */
+/* One layout for C consumers and the MIDL-generated declarations. */
 #ifdef __midl
-cpp_quote("#ifndef COMMON_VDM_TYPES_H")
-cpp_quote("#define COMMON_VDM_TYPES_H")
-#define VDM_BYTES [unique, size_is(size)] byte
-#define VDM_ID hyper
-#define VDM_TIME unsigned hyper
+cpp_quote("#ifndef RUN16_WIRE_TYPES")
+cpp_quote("#define RUN16_WIRE_TYPES")
+#define SIGNED64 hyper
+#define UNSIGNED64 unsigned hyper
+#define COUNTED [unique,size_is(size)]
+#define TEXT_LIMIT [range(0,524288)]
 #else
-#include <stdint.h>
+#pragma once
 #include <stddef.h>
-#define VDM_BYTES unsigned char
-#define VDM_ID int64_t
-#define VDM_TIME uint64_t
+#include <stdint.h>
+#define SIGNED64 int64_t
+#define UNSIGNED64 uint64_t
+#define COUNTED
+#define TEXT_LIMIT
 #endif
-#ifndef COMMON_VDM_TYPES_H
-#define COMMON_VDM_TYPES_H
-/* A copied identity selects the object. PIDs and VM numbers are display data. */
+
+#ifndef RUN16_WIRE_TYPES
+#define RUN16_WIRE_TYPES
 typedef struct common_frontend_key {
-    VDM_TIME instance;
+    UNSIGNED64 instance;
     unsigned long generation;
 } common_frontend_key;
 typedef struct _DTASKMGR_KEY {
-    VDM_TIME instance;
-    unsigned long category,generation;
-    VDM_TIME object;
+    UNSIGNED64 instance;
+    unsigned long category, generation;
+    UNSIGNED64 object;
 } DTASKMGR_KEY;
 typedef struct _DTASKMGR_WORKER {
-    DTASKMGR_KEY key,parent;
-    unsigned long depth,display_state,actions,process_id,kind,state;
-    VDM_TIME started_filetime;
-    unsigned long task,stack_depth;
+    DTASKMGR_KEY key, parent;
+    unsigned long depth, display_state, actions, process_id, kind, state;
+    UNSIGNED64 started_filetime;
+    unsigned long task, stack_depth;
     wchar_t image[260];
-    VDM_TIME frontend_vm;
+    UNSIGNED64 frontend_vm;
 } DTASKMGR_WORKER;
 typedef struct _WORKER_TRACE_NODE {
-    VDM_TIME node,parent;
-    unsigned long relation,source,kind,state;
-    unsigned long process_id,task,flags,reserved;
-    unsigned long dos_psp,reserved2;
-    VDM_TIME entered_order,created_filetime;
+    UNSIGNED64 node, parent;
+    unsigned long relation, source, kind, state, process_id, task, flags, reserved, dos_psp, reserved2;
+    UNSIGNED64 entered_order, created_filetime;
     wchar_t image[260];
 } WORKER_TRACE_NODE;
 typedef struct common_dos_observation {
-    VDM_TIME event_filetime,occurrence,parent,direct;
-    unsigned long event,psp,parent_psp,flags;
+    UNSIGNED64 event_filetime, occurrence, parent, direct;
+    unsigned long event, psp, parent_psp, flags;
     wchar_t image[260];
 } common_dos_observation;
-typedef struct broker_vdm_startup {
-    unsigned long present,x,y,x_size,y_size,x_chars,y_chars,fill,flags,show;
-} broker_vdm_startup;
-typedef struct VDM_BUFFER {
-    unsigned long size;
-    VDM_BYTES *data;
-} VDM_BUFFER;
-/* Application, command, directory and environment, counted in UTF-16 units. */
+
 typedef struct VDM_TEXT {
-#ifdef __midl
-    [range(0,524288)] unsigned long size;
-    [unique, size_is(size)] wchar_t *data;
-#else
-    unsigned long size;
-    wchar_t *data;
-#endif
+    TEXT_LIMIT unsigned long size;
+    COUNTED wchar_t *data;
 } VDM_TEXT;
 typedef struct VDM_NATIVE {
     unsigned long console_mask;
-    VDM_ID standard[3];
+    SIGNED64 standard[3];
     VDM_TEXT fields[4];
 } VDM_NATIVE;
+typedef struct broker_vdm_startup {
+    unsigned long present, x, y, x_size, y_size, x_chars, y_chars, fill, flags, show;
+} broker_vdm_startup;
+typedef struct VDM_BUFFER {
+    unsigned long size;
+    COUNTED unsigned char *data;
+} VDM_BUFFER;
 typedef struct VDM_CHECK {
-    unsigned long binary_type,code_page,creation_flags,console_mode,streams[3];
+    unsigned long binary_type, code_page, creation_flags, console_mode, streams[3];
     unsigned short drive;
     broker_vdm_startup startup;
     VDM_BUFFER fields[8];
@@ -79,32 +75,32 @@ typedef struct VDM_CHECK_RESULT {
     unsigned short state;
 } VDM_CHECK_RESULT;
 typedef struct VDM_GET {
-    unsigned long task,exit_code,capacity[8];
+    unsigned long task, exit_code, capacity[8];
     unsigned short state;
     unsigned char present;
 } VDM_GET;
 typedef struct VDM_GET_RESULT {
     long status;
-    unsigned long task,code_page,creation_flags,exit_code,required[8];
-    unsigned short drive,state;
+    unsigned long task, code_page, creation_flags, exit_code, required[8];
+    unsigned short drive, state;
     unsigned char from_bat;
-    VDM_ID direct;
+    SIGNED64 direct;
     broker_vdm_startup startup;
     VDM_BUFFER fields[8];
 } VDM_GET_RESULT;
 #endif
-#undef VDM_ID
-#undef VDM_TIME
-#undef VDM_BYTES
+#undef SIGNED64
+#undef UNSIGNED64
+#undef COUNTED
+#undef TEXT_LIMIT
 #ifdef __midl
 cpp_quote("#endif")
-#elif !defined(INTERFACE_VDM_PROTOCOL_H)
-#define INTERFACE_VDM_PROTOCOL_H
+#else
 enum { DOS_OBSERVATION_ENTER=1, DOS_OBSERVATION_EXIT, DOS_OBSERVATION_GAP };
 enum broker_vdm_payload_field {
-    BROKER_VDM_COMMAND, BROKER_VDM_APPLICATION, BROKER_VDM_PIF,
-    BROKER_VDM_DIRECTORY, BROKER_VDM_ENVIRONMENT, BROKER_VDM_DESKTOP,
-    BROKER_VDM_TITLE, BROKER_VDM_RESERVED, BROKER_VDM_PAYLOAD_FIELDS
+    BROKER_VDM_COMMAND, BROKER_VDM_APPLICATION, BROKER_VDM_PIF, BROKER_VDM_DIRECTORY,
+    BROKER_VDM_ENVIRONMENT, BROKER_VDM_DESKTOP, BROKER_VDM_TITLE, BROKER_VDM_RESERVED,
+    BROKER_VDM_PAYLOAD_FIELDS
 };
 #ifdef __cplusplus
 extern "C"

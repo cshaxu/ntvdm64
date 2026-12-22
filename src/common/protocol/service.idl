@@ -1,236 +1,102 @@
-/* MIDL reads this method list twice, for the wire declarations and service.acf.
- * Concurrent calls must make progress during the blocking native receive.
- * The service lock protects shared state. RPC still serializes context rundown. */
-#ifdef SERVICE_ACF
-#define ASYNC_RPC(name,args) [async] name()
-#define CONCURRENT_RPC(name,args) [async] name([context_handle_noserialize] connection)
-#define BLOCKING_RPC(name,args) name([context_handle_noserialize] connection)
+/* One method inventory. The ACF pass assigns concurrency per operation. */
+#ifdef CONFIGURE_SERVICE
+#define CALL(method,params) [async] method()
+#define PARALLEL(method,params) [async] method([context_handle_noserialize] connection)
+#define RECEIVE(method,params) method([context_handle_noserialize] connection)
 interface vdm_service {
 #else
-#define ASYNC_RPC(name,args) error_status_t name args
-#define CONCURRENT_RPC ASYNC_RPC
-#define BLOCKING_RPC ASYNC_RPC
 import "wtypes.idl";
-
-/* Shared parameter lists keep the wire order and typed attachments explicit.
- * Connectionless calls authenticate process and version without a context. */
-#define VDM_CALL [in] handle_t binding, \
-    [in] VDM_CONNECTION connection, \
-    [in, system_handle(sh_process)] HANDLE process, \
-    [in] unsigned long generation
-#define FRONTEND_CALL VDM_CALL, [in] common_frontend_key key
-#define CLIENT_VERSION [in] unsigned long protocol, \
-    [in] byte application_version[32]
-#define UNREGISTERED_CALL [in] handle_t binding, \
-    [in, system_handle(sh_process)] HANDLE process, CLIENT_VERSION
-#define FRONTEND_ATTACHMENTS [out, system_handle(sh_pipe)] HANDLE *channel, \
-    [out, system_handle(sh_process)] HANDLE *frontend, \
-    [out] unsigned long *frontend_generation, \
-    [out, system_handle(sh_event)] HANDLE *ready
-
-
-[
-    uuid(7d3e78bd-0472-4736-8797-e64e966d692e),
-    version(75.0),
-    pointer_default(unique)
-]
-interface vdm_service
-{
+#define CALL(method,params) error_status_t method params
+#define PARALLEL CALL
+#define RECEIVE CALL
+#define INPUT [in] unsigned long
+#define RESULT [out] unsigned long *
+#define EVENT_IN [in,system_handle(sh_event)] HANDLE
+#define EVENT_OUT [out,system_handle(sh_event)] HANDLE *
+#define PROCESS_IN [in,system_handle(sh_process)] HANDLE
+#define PROCESS_OUT [out,system_handle(sh_process)] HANDLE *
+#define PEER [in] handle_t binding, [in] VDM_CONNECTION connection, PROCESS_IN process, INPUT generation
+#define ROOT PEER, [in] common_frontend_key key
+#define VERSION_FIELDS INPUT protocol, [in] byte application_version[32]
+#define VISITOR [in] handle_t binding, PROCESS_IN process, VERSION_FIELDS
+[uuid(7d3e78bd-0472-4736-8797-e64e966d692e), version(76.0), pointer_default(unique)]
+interface vdm_service {
 #include "vdm_protocol.h"
     typedef [context_handle] void *VDM_CONNECTION;
 #endif
-    CONCURRENT_RPC(RequestParticipantExit,(VDM_CALL, [in] unsigned long scope));
-    CONCURRENT_RPC(WorkerIoCheckpoint,(VDM_CALL, [in] unsigned long reason,
-        [in] unsigned long request, [out] unsigned long *decision));
-    CONCURRENT_RPC(WorkerIoTransition,(VDM_CALL, [in] unsigned long action));
-    CONCURRENT_RPC(FrontendNotice,(FRONTEND_CALL, [in] unsigned long action));
-    /* Copied native launch/control only; worker/frontend I/O stays direct.
-     * operation is 1 (launch) or 2 (parent resume).  Frontend capability is
-     * validated after reservation-exact CUI/GUI worker selection, not used to
-     * infer the operation. */
-    ASYNC_RPC(SubmitNativeRequest,(VDM_CALL, [in, range(1,2)] unsigned long operation,
-        [in, system_handle(sh_event)] HANDLE frontend,
-        [in, unique] VDM_NATIVE *start,
-        [out, system_handle(sh_process)] HANDLE *target,
-        [out, system_handle(sh_event)] HANDLE *receipt,
-        [out] unsigned long *request));
-    ASYNC_RPC(FinishNativeRequest,(VDM_CALL, [in] unsigned long request,
-        [out] unsigned long *exit_code,
-        /* True only after this caller consumes a real target completion.
-         * Final I/O failure is separate from an unfinished worker failure. */
-        [out] unsigned long *target_completed));
-    /* Original Check selects kind/task; the caller cannot choose an image,
-     * command line, creation flags or a worker process to resume. */
-    ASYNC_RPC(StartVdmWorker,(VDM_CALL, [in, range(2,65536)] unsigned long environment_chars,
-        [in, size_is(environment_chars)] wchar_t *environment,
-        [in] unsigned long show_window,
-        [in, system_handle(sh_event)] HANDLE frontend,
-        [out, system_handle(sh_process)] HANDLE *worker,
-        [out, system_handle(sh_event)] HANDLE *parent,
-        [out] unsigned long *parent_receipt));
-    ASYNC_RPC(StartNativeWorker,(VDM_CALL, [in] unsigned long native_type,
-        [out, system_handle(sh_process)] HANDLE *worker));
-    /* The broker creates the exact product frontend. Console operations are
-     * performed by that frontend against this authenticated caller. */
-    ASYNC_RPC(StartFrontend,(VDM_CALL, [in] hyper console_window,
-        [in] unsigned long borrowed,
-        [out, system_handle(sh_process)] HANDLE *root,
-        [out, system_handle(sh_event)] HANDLE *capability,
-        [out, system_handle(sh_event)] HANDLE *restored));
-    /* Startup outcome from the exact broker-admitted frontend process.
-     * This is not the later Console restoration acknowledgement. */
-    ASYNC_RPC(FrontendStartupResult,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
-        [in] unsigned long status));
-    ASYNC_RPC(WaitFrontendConsoleRestored,(VDM_CALL));
-    /* Register the native receiver and return its wait-only I/O release event. */
-    CONCURRENT_RPC(OpenNativeBackend,(VDM_CALL, [out, system_handle(sh_event)] HANDLE *release));
-    CONCURRENT_RPC(CompleteWorkerChannel,(VDM_CALL, [in] unsigned long request,
-        [in] unsigned long exit_code,
-        [in] unsigned long io_error, [in] unsigned long io_flags));
-    /* Native worker's one-command blocking acquire.  This is deliberately
-     * shaped as GetNext rather than a transport wait: the recipient owns one
-     * admitted Direct command, completes it, and then acquires the next. */
-    BLOCKING_RPC(GetNextNativeCommand,(VDM_CALL, [out] VDM_NATIVE *start,
-        [out, system_handle(sh_process)] HANDLE *caller_process,
-        [out, system_handle(sh_event)] HANDLE *execution,
-        [out, system_handle(sh_event)] HANDLE *frontend,
-        [out] unsigned long *request, [out] unsigned long *caller_generation));
-    CONCURRENT_RPC(NativeStartupResult,(VDM_CALL, [in] unsigned long caller_generation,
-        [in] unsigned long request, [in] unsigned long status,
-        [in, system_handle(sh_process)] HANDLE target,
-        [in, system_handle(sh_event)] HANDLE receipt));
-    CONCURRENT_RPC(RegisterNativeBackend,(VDM_CALL, [in, system_handle(sh_event)] HANDLE frontend));
-    /* The authenticated native worker binds an admitted direct record to the
-     * actual target it just created.  This is a typed process attachment,
-     * never a launcher-nominated numeric PID. */
-    CONCURRENT_RPC(BindNativeTarget,(VDM_CALL, [in] unsigned long request,
-        [in, system_handle(sh_process)] HANDLE target,
-        [in, system_handle(sh_event)] HANDLE receipt));
-    /* Execution Console association only; not frontend ownership or task selection. */
-    ASYNC_RPC(AcquireConsoleContext,(VDM_CALL, [in, system_handle(sh_event)] HANDLE frontend,
-        [out, system_handle(sh_event)] HANDLE *capability));
-    ASYNC_RPC(BindConsoleContext,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability));
-    ASYNC_RPC(WorkerFrontendCapability,(VDM_CALL,
-        [out, system_handle(sh_event)] HANDLE *capability));
-    CONCURRENT_RPC(RegisterFrontendRoot,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
-        [out] common_frontend_key *key,
-        [out, system_handle(sh_event)] HANDLE *state_changed));
-    CONCURRENT_RPC(RegisterFrontendLease,(FRONTEND_CALL, [in] hyper console_window,
-        [in] unsigned long creator_pid, [in] unsigned long borrowed,
-        [in, system_handle(sh_event)] HANDLE retire,
-        [in, system_handle(sh_event)] HANDLE restored));
-    CONCURRENT_RPC(FrontendJoinCandidate,(FRONTEND_CALL,
-        [out] unsigned long *nonce, [out] unsigned long *candidate_pid));
-    CONCURRENT_RPC(FrontendJoinDecision,(FRONTEND_CALL, [in] unsigned long nonce,
-        [in] unsigned long same_console));
-    ASYNC_RPC(RetainFrontendRoot,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
-        [out, system_handle(sh_process)] HANDLE *root,
-        [out] unsigned long *root_generation));
-    ASYNC_RPC(RequestFrontend,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability));
-    /* Success with request=0 and worker=NULL instructs the frontend to close
-     * its sole I/O endpoint and acknowledge detachment. Nonzero
-     * request delivers an authenticated endpoint for a new connection. */
-    CONCURRENT_RPC(FrontendRequest,(FRONTEND_CALL, [out] unsigned long *request,
-        [out, system_handle(sh_process)] HANDLE *worker));
-    CONCURRENT_RPC(AttachFrontendRequest,(FRONTEND_CALL, [in] unsigned long request,
-        [in, system_handle(sh_pipe)] HANDLE channel,
-        [in, system_handle(sh_event)] HANDLE ready));
-    /* Direct frontend channel attachments only. No input/frame payloads or
-     * caller-selected worker identity pass through these methods. */
-    CONCURRENT_RPC(WaitFrontend,(VDM_CALL, FRONTEND_ATTACHMENTS));
-    ASYNC_RPC(Connect,(UNREGISTERED_CALL, [out] unsigned long *server_protocol,
-        [out] byte server_version[32],
-        [out] VDM_CONNECTION *connection,
-        [out] unsigned long *generation,
-        [out, system_handle(sh_process)] HANDLE *server,
-        [out, system_handle(sh_event)] HANDLE *shutdown,
-        [out, system_handle(sh_event)] HANDLE *console_close,
-        [out, system_handle(sh_event)] HANDLE *wow_task_close));
-    /* The worker maps the returned broker identity to its own current
-     * original TD/HTASK.  HTASK is never made a management or wire selector. */
-    CONCURRENT_RPC(BindWowTask,(VDM_CALL, [in] unsigned long task,
-        [in, range(1,65535)] unsigned short htask,
-        [out] hyper *identity));
-    CONCURRENT_RPC(RetireWowTask,(VDM_CALL, [in] hyper identity));
-    CONCURRENT_RPC(TakeWowTaskClose,(VDM_CALL, [out] hyper *identity));
-    CONCURRENT_RPC(FailWowTaskClose,(VDM_CALL, [in] hyper identity));
-    /* A launcher reports only the PIDs currently attached to its own
-     * Console.  BaseSrv compares this local observation with authenticated
-     * connections to choose an existing ConsoleRecord; no helper process,
-     * Console HANDLE or caller-selected worker crosses the boundary. */
-    ASYNC_RPC(ReportConsoleMembers,(VDM_CALL, [in] unsigned long member_count,
-        [in, size_is(member_count)] unsigned long member_ids[]));
-    ASYNC_RPC(First,(VDM_CALL, [out] unsigned long *first));
-    /* A resident VDM's source-shaped parent completion event crosses only as
-     * a typed attachment; the companion receipt remains broker-local for
-     * the original BasepGetVDMExitCode lookup. */
-    ASYNC_RPC(Check,(VDM_CALL, [in] VDM_CHECK *input,
-        [in, range(0,3)] unsigned long file_count,
-        [in, system_handle(sh_file), size_is(file_count)] HANDLE *files,
-        [in, range(0,3)] unsigned long pipe_count,
-        [in, system_handle(sh_pipe), size_is(pipe_count)] HANDLE *pipes,
-        [out, system_handle(sh_event)] HANDLE *parent_event,
-        [out] unsigned long *parent_receipt,
-        [out] VDM_CHECK_RESULT *output));
-    ASYNC_RPC(Get,(VDM_CALL, [in] VDM_GET *input,
-        [out, system_handle(sh_event)] HANDLE *wait_event,
-        /* Each standard position has at most one typed attachment. */
-        [out, system_handle(sh_pipe), size_is(3)] HANDLE *pipes,
-        [out, system_handle(sh_file), size_is(3)] HANDLE *files,
-        [out] VDM_GET_RESULT *output));
-    /* ExitVDM has no caller-owned command payload.  The worker states only
-     * which original branch it is executing and, for WOW, the original task
-     * identifier.  Console identity remains bound to its authenticated
-     * connection.  The reply is deliberately a Boolean: a worker-local wait
-     * event was already delivered by Get and must now be closed locally. */
-    ASYNC_RPC(Exit,(VDM_CALL, [in] unsigned long is_wow,
-        [in] unsigned long wow_task,
-        [out] unsigned long *close_worker_wait));
-    /* A receipt identifies the broker-local parent wait object already
-     * created by original BaseSrv.  It is not a handle and is valid only for
-     * this authenticated connection/generation. */
-    ASYNC_RPC(ExitCode,(VDM_CALL, [in] unsigned long parent_receipt,
-        [out] unsigned long *exit_code));
-    /* This carries only the original INCREMENT_REENTER_COUNT or
-     * DECREMENT_REENTER_COUNT selector.  Console identity stays bound to
-     * the authenticated connection at BaseSrv, just as it is for GetNext. */
-    ASYNC_RPC(Reenter,(VDM_CALL, [in] unsigned long increment));
-    ASYNC_RPC(Disconnect,(
-        [in] handle_t binding,
-        [in, system_handle(sh_process)] HANDLE process,
-        [in] unsigned long generation,
+    CALL(Connect,(VISITOR, RESULT server_protocol, [out] byte server_version[32],
+        [out] VDM_CONNECTION *connection, RESULT generation, PROCESS_OUT server,
+        EVENT_OUT shutdown, EVENT_OUT console_close, EVENT_OUT wow_task_close));
+    CALL(Disconnect,([in] handle_t binding, PROCESS_IN process, INPUT generation,
         [in,out] VDM_CONNECTION *connection));
-    /* These calls deliberately have no VDM_CONNECTION.  A viewer must not
-     * become a registered worker/client merely by polling management state. */
-    ASYNC_RPC(TaskSnapshot,(UNREGISTERED_CALL, [out] unsigned long *count,
-        [out, size_is(,*count)] DTASKMGR_WORKER **entries));
-    ASYNC_RPC(CloseManagementNode,(UNREGISTERED_CALL, [in] DTASKMGR_KEY *key));
-    ASYNC_RPC(WorkerTaskTrace,(UNREGISTERED_CALL, [in] DTASKMGR_KEY *key,
-        [out] unsigned long *coverage,
-        [out] unsigned long *count,
-        [out, size_is(,*count)] WORKER_TRACE_NODE **entries));
-    /* Connectionless observation only. No worker registration, task receipt
-     * or nominated worker/PID; both objects are typed process attachments. */
-    ASYNC_RPC(ObserveNativeCreationAsync,(
-        [in] handle_t binding,
-        [in, system_handle(sh_process)] HANDLE reporter,
-        CLIENT_VERSION,
-        [in, system_handle(sh_process)] HANDLE child,
-        [in] unsigned long creation_flags,
-        [out] hyper *node));
-    /* Worker-scoped copied facts only; never guest dispatch/completion. */
-    ASYNC_RPC(ObserveDosEventAsync,(VDM_CALL, CLIENT_VERSION,
-        [in] const common_dos_observation *fact,
-        [in] unsigned long gap));
-    ASYNC_RPC(RegisterWowExec,(VDM_CALL, [in] unsigned long window));
-    CONCURRENT_RPC(RetireWorkerlessFrontend,(FRONTEND_CALL, [out] unsigned long *retired));
-    ASYNC_RPC(WowStarted,(VDM_CALL, [in] unsigned long task));
-    ASYNC_RPC(WowStartup,(VDM_CALL, [in] unsigned long parent_receipt,
-        [out, system_handle(sh_event)] HANDLE *event,
-        [out] unsigned long *started));
-    CONCURRENT_RPC(RegisterEmbeddedFrontend,(VDM_CALL, [in] hyper vm, [in] hyper incarnation,
-        [out] common_frontend_key *key,
-        [out, system_handle(sh_event)] HANDLE *notification,
-        [out, system_handle(sh_event)] HANDLE *retire,
-        [out, system_handle(sh_event)] HANDLE *state_changed));
+    PARALLEL(RequestParticipantExit,(PEER, INPUT scope));
+
+    /* A launcher presents both locators in one operation. */
+    CALL(StartFrontend,(PEER, [in] hyper console_window, INPUT borrowed,
+        PROCESS_OUT root, EVENT_OUT capability, EVENT_OUT restored));
+    CALL(JoinFrontend,(PEER, EVENT_IN frontend, EVENT_IN execution, PROCESS_OUT root, RESULT root_generation));
+    CALL(AcquireConsoleContext,(PEER, EVENT_IN frontend, EVENT_OUT capability));
+    CALL(FrontendStartupResult,(PEER, EVENT_IN capability, INPUT status));
+    CALL(WaitFrontendConsoleRestored,(PEER));
+    CALL(ReportConsoleMembers,(PEER, INPUT member_count, [in,size_is(member_count)] unsigned long member_ids[]));
+    CALL(WorkerFrontendCapability,(PEER, EVENT_OUT capability));
+    CALL(RequestFrontend,(PEER, EVENT_IN capability));
+    PARALLEL(RegisterFrontendRoot,(PEER, EVENT_IN capability, [out] common_frontend_key *key, EVENT_OUT state_changed));
+    PARALLEL(RegisterEmbeddedFrontend,(PEER, [in] hyper vm, [in] hyper incarnation,
+        [out] common_frontend_key *key, EVENT_OUT notification, EVENT_OUT retire, EVENT_OUT state_changed));
+    PARALLEL(RegisterFrontendLease,(ROOT, [in] hyper console_window, INPUT creator_pid,
+        INPUT borrowed, EVENT_IN retire, EVENT_IN restored));
+    PARALLEL(FrontendJoinCandidate,(ROOT, RESULT nonce, RESULT candidate_pid));
+    PARALLEL(FrontendJoinDecision,(ROOT, INPUT nonce, INPUT same_console));
+    PARALLEL(FrontendNotice,(ROOT, INPUT action));
+    PARALLEL(RetireWorkerlessFrontend,(ROOT, RESULT retired));
+    PARALLEL(FrontendRequest,(ROOT, RESULT request, PROCESS_OUT worker));
+    PARALLEL(AttachFrontendRequest,(ROOT, INPUT request, [in,system_handle(sh_pipe)] HANDLE channel, EVENT_IN ready));
+    PARALLEL(WaitFrontend,(PEER, [out,system_handle(sh_pipe)] HANDLE *channel,
+        PROCESS_OUT frontend, RESULT frontend_generation, EVENT_OUT ready));
+    PARALLEL(WorkerIoCheckpoint,(PEER, INPUT reason, INPUT request, RESULT decision));
+    PARALLEL(WorkerIoTransition,(PEER, INPUT action));
+
+    /* GetNext may sleep while control and completions use the same context. */
+    CALL(StartNativeWorker,(PEER, INPUT native_type, PROCESS_OUT worker));
+    PARALLEL(OpenNativeBackend,(PEER, EVENT_OUT release));
+    PARALLEL(RegisterNativeBackend,(PEER, EVENT_IN frontend));
+    CALL(SubmitNativeRequest,(PEER, [in,range(1,2)] unsigned long operation, EVENT_IN frontend,
+        [in,unique] VDM_NATIVE *start, PROCESS_OUT target, EVENT_OUT receipt, RESULT request));
+    RECEIVE(GetNextNativeCommand,(PEER, [out] VDM_NATIVE *start, PROCESS_OUT caller_process,
+        EVENT_OUT execution, EVENT_OUT frontend, RESULT request, RESULT caller_generation));
+    PARALLEL(BindNativeTarget,(PEER, INPUT request, PROCESS_IN target, EVENT_IN receipt));
+    PARALLEL(NativeStartupResult,(PEER, INPUT caller_generation, INPUT request,
+        INPUT status, PROCESS_IN target, EVENT_IN receipt));
+    PARALLEL(CompleteWorkerChannel,(PEER, INPUT request, INPUT exit_code, INPUT io_error, INPUT io_flags));
+    CALL(FinishNativeRequest,(PEER, INPUT request, RESULT exit_code, RESULT target_completed));
+
+    CALL(First,(PEER, RESULT first));
+    CALL(Check,(PEER, [in] VDM_CHECK *input,
+        [in,range(0,3)] unsigned long file_count, [in,system_handle(sh_file),size_is(file_count)] HANDLE *files,
+        [in,range(0,3)] unsigned long pipe_count, [in,system_handle(sh_pipe),size_is(pipe_count)] HANDLE *pipes,
+        EVENT_OUT parent_event, RESULT parent_receipt, [out] VDM_CHECK_RESULT *output));
+    CALL(StartVdmWorker,(PEER, [in,range(2,65536)] unsigned long environment_chars,
+        [in,size_is(environment_chars)] wchar_t *environment, INPUT show_window,
+        EVENT_IN frontend, PROCESS_OUT worker, EVENT_OUT parent, RESULT parent_receipt));
+    CALL(Get,(PEER, [in] VDM_GET *input, EVENT_OUT wait_event,
+        [out,system_handle(sh_pipe),size_is(3)] HANDLE *pipes,
+        [out,system_handle(sh_file),size_is(3)] HANDLE *files, [out] VDM_GET_RESULT *output));
+    CALL(Exit,(PEER, INPUT is_wow, INPUT wow_task, RESULT close_worker_wait));
+    CALL(ExitCode,(PEER, INPUT parent_receipt, RESULT exit_code));
+    CALL(Reenter,(PEER, INPUT increment));
+    CALL(RegisterWowExec,(PEER, INPUT window));
+    CALL(WowStarted,(PEER, INPUT task));
+    CALL(WowStartup,(PEER, INPUT parent_receipt, EVENT_OUT event, RESULT started));
+    PARALLEL(BindWowTask,(PEER, INPUT task, [in,range(1,65535)] unsigned short htask, [out] hyper *identity));
+    PARALLEL(RetireWowTask,(PEER, [in] hyper identity));
+    PARALLEL(TakeWowTaskClose,(PEER, [out] hyper *identity));
+    PARALLEL(FailWowTaskClose,(PEER, [in] hyper identity));
+
+    CALL(ObserveDosEventAsync,(PEER, VERSION_FIELDS, [in] const common_dos_observation *fact, INPUT gap));
+    CALL(ObserveNativeCreationAsync,(VISITOR, PROCESS_IN child, INPUT creation_flags, [out] hyper *node));
+    CALL(TaskSnapshot,(VISITOR, RESULT count, [out,size_is(,*count)] DTASKMGR_WORKER **entries));
+    CALL(WorkerTaskTrace,(VISITOR, [in] DTASKMGR_KEY *key, RESULT coverage,
+        RESULT count, [out,size_is(,*count)] WORKER_TRACE_NODE **entries));
+    CALL(CloseManagementNode,(VISITOR, [in] DTASKMGR_KEY *key));
 }

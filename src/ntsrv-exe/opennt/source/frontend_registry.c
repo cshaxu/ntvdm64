@@ -540,7 +540,7 @@ DWORD OpenNtBaseServiceAcquireFrontendRoot(OPENNT_BASE_CONNECTION *caller,DWORD 
                     root->frontend.native.creator_generation=generation;
                     caller->retained_frontend_root=root->frontend.key.instance;
                     caller->frontend_return_pending=caller->frontend_return_complete=FALSE;
-                    /* Match RetainFrontendRoot: the authenticated reusable
+                    /* Match JoinFrontend: the authenticated reusable
                      * root also establishes the caller's Console identity. */
                     if(!caller->console)caller->console=root->console;
                     error=ERROR_SUCCESS;break;
@@ -732,7 +732,7 @@ DWORD OpenNtBaseServiceStartFrontend(OPENNT_BASE_CONNECTION *caller,DWORD pid,
         if(GetExitCodeProcess(process.hProcess,&status) && status)error=status;
     }
     if(error)goto done;
-    error=OpenNtBaseServiceRetainFrontendRoot(caller,pid,generation,notification,&verified,&root_generation);
+    error=OpenNtBaseServiceJoinFrontend(caller,pid,generation,notification,NULL,&verified,&root_generation);
     if(error)goto done;
     if(GetProcessId(verified)!=process.dwProcessId){error=ERROR_ACCESS_DENIED;goto done;}
     if(!DuplicateHandle(GetCurrentProcess(),notification,GetCurrentProcess(),capability,
@@ -1106,42 +1106,53 @@ DWORD OpenNtBaseServiceFrontendLeaseReady(OPENNT_BASE_CONNECTION *root,DWORD pid
 }
 
 
-DWORD OpenNtBaseServiceRetainFrontendRoot(OPENNT_BASE_CONNECTION *connection,
-    DWORD pid,DWORD generation,HANDLE capability,HANDLE *process,DWORD *root_generation)
+DWORD OpenNtBaseServiceJoinFrontend(OPENNT_BASE_CONNECTION *connection,
+    DWORD pid,DWORD generation,HANDLE capability,HANDLE execution,HANDLE *process,DWORD *root_generation)
 {
-    OPENNT_FRONTEND_INSTANCE *root;
     DWORD error=ERROR_ACCESS_DENIED;
+    OPENNT_BASE_CONSOLE_CONTEXT *origin=NULL;
     if(!process || !root_generation)return ERROR_INVALID_PARAMETER;
     *process=NULL;*root_generation=0;
     if(!connection)return error;
-    EnterCriticalSection(&connection->service->lock);
+    OPENNT_BASE_SERVICE *service=connection->service;
+    EnterCriticalSection(&service->lock);
     if(!OpenNtBaseServicePeer(connection,pid,generation))goto done;
-    root=service_frontend_by_capability(connection->service,capability);
+    OPENNT_FRONTEND_INSTANCE *root=service_frontend_by_capability(service,capability);
     if(!root)goto done;
     if(!service_frontend_open(root)){error=ERROR_PIPE_NOT_CONNECTED;goto done;}
-    if(!connection->process.fVDM && !connection->native_worker && !connection->frontend.capability) {
-        HANDLE console=root->embedded ? root->console : root->owner->console;
+    BOOL launcher=!connection->process.fVDM && !connection->native_worker && !connection->frontend.capability;
+    HANDLE console=root->embedded ? root->console : root->owner->console;
+    if(execution && (!launcher || connection->wow || connection->task || connection->reservation ||
+       connection->pending_creation || connection->parent_wait || connection->selected_native_generation))goto done;
+    if(launcher) {
         if(connection->retained_frontend_root && connection->retained_frontend_root!=root->key.instance)goto done;
-        if((connection->console && connection->console!=console) || root->embedded) {
-            LIST_ENTRY *link;BOOL authorized=FALSE;
-            for(link=connection->service->console_contexts.Flink;link!=&connection->service->console_contexts;link=link->Flink) {
-                OPENNT_BASE_CONSOLE_CONTEXT *context=CONTAINING_RECORD(link,OPENNT_BASE_CONSOLE_CONTEXT,link);
-                if(context->root==root && context->console==connection->console){authorized=TRUE;break;}
+        if(execution || root->embedded || (connection->console && connection->console!=console)) {
+            LIST_ENTRY *head=&service->console_contexts;
+            for(LIST_ENTRY *it=head->Flink;it!=head;it=it->Flink) {
+                OPENNT_BASE_CONSOLE_CONTEXT *c=CONTAINING_RECORD(it,OPENNT_BASE_CONSOLE_CONTEXT,link);
+                if(c->root!=root)continue;
+                if(execution ? service->compare_handles(c->capability,execution) : c->console==connection->console) {
+                    origin=c;
+                    break;
+                }
             }
-            if(!authorized)goto done;
+            if(!origin || (connection->console && origin->console!=connection->console))goto done;
+            console=origin->console;
         }
-        if(!DuplicateHandle(GetCurrentProcess(),root->owner->process.ProcessHandle,GetCurrentProcess(),
-            process,PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0)){error=GetLastError();goto done;}
-        connection->retained_frontend_root=root->key.instance;
-        if(!connection->console)connection->console=console;
-    } else if(!DuplicateHandle(GetCurrentProcess(),root->owner->process.ProcessHandle,GetCurrentProcess(),
+    }
+    /* Commit both associations only after the wait/query receipt exists. */
+    if(!DuplicateHandle(GetCurrentProcess(),root->owner->process.ProcessHandle,GetCurrentProcess(),
         process,PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0)){error=GetLastError();goto done;}
-    /* Wire process generation remains the pipe peer's incarnation; it is not
-     * the selected endpoint identity. All internal selection uses the key. */
+    if(launcher) {
+        connection->console=console;
+        connection->retained_frontend_root=root->key.instance;
+        if(execution)connection->execution_worker_generation=origin->worker_generation;
+    }
     *root_generation=root->owner->process.SequenceNumber;
     error=ERROR_SUCCESS;
 done:
-    LeaveCriticalSection(&connection->service->lock);return error;
+    LeaveCriticalSection(&service->lock);
+    return error;
 }
 
 
@@ -1197,7 +1208,7 @@ DWORD OpenNtBaseServiceAcquireConsoleContext(OPENNT_BASE_CONNECTION *connection,
         error=service_acquire_console_context(root,root->console,0,capability);
         goto done;
     }
-    error=OpenNtBaseServiceRetainFrontendRoot(connection,pid,generation,frontend,&retained,&peer_generation);
+    error=OpenNtBaseServiceJoinFrontend(connection,pid,generation,frontend,NULL,&retained,&peer_generation);
     if(error)goto done;
     if(connection->wow){error=ERROR_ACCESS_DENIED;goto done;}
     if(connection->process.fVDM && !connection->console){error=ERROR_NOT_READY;goto done;}
@@ -1211,39 +1222,6 @@ done:
 }
 
 
-DWORD OpenNtBaseServiceBindConsoleContext(OPENNT_BASE_CONNECTION *connection,
-    DWORD pid,DWORD generation,HANDLE capability)
-{
-    SERVICE_COMPARE_HANDLES compare;
-    LIST_ENTRY *link;
-    DWORD error=ERROR_ACCESS_DENIED;
-    if (!connection) return error;
-    compare=connection->service->compare_handles;
-    if (!compare) return ERROR_INVALID_STATE;
-    EnterCriticalSection(&connection->service->lock);
-    if (!OpenNtBaseServicePeer(connection,pid,generation) || connection->process.fVDM ||
-        connection->wow || connection->task || connection->reservation ||
-        connection->pending_creation || connection->parent_wait || connection->selected_native_generation) goto done;
-    for (link=connection->service->console_contexts.Flink;
-         link!=&connection->service->console_contexts;link=link->Flink) {
-        OPENNT_BASE_CONSOLE_CONTEXT *context=CONTAINING_RECORD(link,OPENNT_BASE_CONSOLE_CONTEXT,link);
-        if (!compare(context->capability,capability)) continue;
-        if (context->root->closing || context->root->close_draining ||
-            context->root->terminal_retire ||
-            WaitForSingleObject(context->root->owner->process.ProcessHandle,0)!=WAIT_TIMEOUT) {
-            error=ERROR_PIPE_NOT_CONNECTED;break;
-        }
-        if ((connection->console && connection->console!=context->console) ||
-            (connection->retained_frontend_root && connection->retained_frontend_root!=context->root->key.instance)) break;
-        connection->console=context->console;
-        connection->execution_worker_generation=context->worker_generation;
-        connection->retained_frontend_root=context->root->key.instance;
-        error=ERROR_SUCCESS;break;
-    }
-done:
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
 
 
 /* Called under the service lock, with an original-command-selected worker.
@@ -1306,7 +1284,7 @@ DWORD OpenNtBaseServiceRequestFrontend(OPENNT_BASE_CONNECTION *connection,DWORD 
     OPENNT_FRONTEND_INSTANCE *selected=NULL;
     if (!connection) return ERROR_ACCESS_DENIED;
     EnterCriticalSection(&connection->service->lock);
-    error=OpenNtBaseServiceRetainFrontendRoot(connection,pid,generation,capability,
+    error=OpenNtBaseServiceJoinFrontend(connection,pid,generation,capability,NULL,
         &root_process,&root_generation);
     if (error) goto done;
     selected=service_frontend_by_capability(connection->service,capability);

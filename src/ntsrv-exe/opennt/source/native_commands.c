@@ -324,7 +324,7 @@ DWORD service_queue_native_command(OPENNT_BASE_CONNECTION *connection,DWORD pid,
         if(error)goto done;
     }
     if(capability) {
-        error=OpenNtBaseServiceRetainFrontendRoot(connection,pid,generation,capability,
+        error=OpenNtBaseServiceJoinFrontend(connection,pid,generation,capability,NULL,
             &root_process,&peer_generation);
         if(!error){selected_root=service_frontend_by_capability(connection->service,capability);root_generation=selected_root->key.instance;}
         if (error) goto done;
@@ -525,7 +525,7 @@ DWORD OpenNtBaseServiceSubmitNativeRequest(OPENNT_BASE_CONNECTION *caller,DWORD 
     /* Authenticate the root before interpreting launch data or selecting a
      * worker. The copied request never supplies a worker pipe or its owner. */
     if(frontend) {
-        error=OpenNtBaseServiceRetainFrontendRoot(caller,pid,generation,frontend,&root,&root_generation);
+        error=OpenNtBaseServiceJoinFrontend(caller,pid,generation,frontend,NULL,&root,&root_generation);
         if(error)return error;
         CloseHandle(root);
     } else if(operation==OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME)return ERROR_INVALID_PARAMETER;

@@ -1,192 +1,160 @@
-#include <base.h>
+#include <nt.h>
 #include <ntlpcapi.h>
 #include <ntcsrmsg.h>
 #include <basemsg.h>
 #include <basevdm.h>
 #include <vdmapi.h>
-#include "base_command.h"
 #include <stdlib.h>
-#include <string.h>
 #include <limits.h>
+#include <string.h>
+#include "base_command.h"
 
-/* The wire uses fixed-width scalars only. XP's STARTUPINFOA pointers
- * and handles never cross the process boundary as application data. */
-enum { coordinates=8*sizeof(DWORD) };
-typedef char startup_layout[(sizeof(broker_vdm_startup)==40 &&
-    offsetof(broker_vdm_startup,show)-offsetof(broker_vdm_startup,x)==coordinates &&
-    offsetof(STARTUPINFOA,wShowWindow)-offsetof(STARTUPINFOA,dwX)==coordinates)?1:-1];
+/* Only the first four XP lengths are USHORT. */
+#define PAYLOAD(F) F(0,CmdLine,CmdLen,USHORT) F(1,AppName,AppLen,USHORT) F(2,PifFile,PifLen,USHORT) \
+    F(3,CurDirectory,CurDirectoryLen,USHORT) F(4,Env,EnvLen,ULONG) F(5,Desktop,DesktopLen,ULONG) \
+    F(6,Title,TitleLen,ULONG) F(7,Reserved,ReservedLen,ULONG)
 
-static void capture(broker_vdm_startup *to,const STARTUPINFOA *from)
+static broker_vdm_startup encode(const STARTUPINFOA *s)
 {
-    ZeroMemory(to,sizeof(*to));
-    if (!from) return;
-    to->present=1;
-    memcpy(&to->x,&from->dwX,coordinates);
-    to->show=from->wShowWindow;
+    if(!s)return (broker_vdm_startup){0};
+    return (broker_vdm_startup){1,s->dwX,s->dwY,s->dwXSize,s->dwYSize,
+        s->dwXCountChars,s->dwYCountChars,s->dwFillAttribute,s->dwFlags,s->wShowWindow};
 }
-static BOOL restore(STARTUPINFOA *to,const broker_vdm_startup *from)
+static void decode(STARTUPINFOA *s,const broker_vdm_startup *w)
 {
-    static const broker_vdm_startup empty={0};
-    if (!to || from->present>1 || from->show>USHRT_MAX ||
-        (!from->present && memcmp(from,&empty,sizeof(empty)))) return FALSE;
-    ZeroMemory(to,sizeof(*to));
-    if (from->present) {
-        to->cb=sizeof(*to);
-        memcpy(&to->dwX,&from->x,coordinates);
-        to->wShowWindow=(WORD)from->show;
-    }
-    return TRUE;
+    *s=(STARTUPINFOA){.cb=sizeof(*s),.dwX=w->x,.dwY=w->y,.dwXSize=w->x_size,.dwYSize=w->y_size,
+        .dwXCountChars=w->x_chars,.dwYCountChars=w->y_chars,.dwFillAttribute=w->fill,
+        .dwFlags=w->flags,.wShowWindow=(WORD)w->show};
 }
 
-/* Check borrows input bytes. Get reserves output before dispatch and
- * returns required lengths independently from the allocated capacities. */
-#define PAYLOAD(X) \
-    X(0,CmdLine,CmdLen,USHORT) X(1,AppName,AppLen,USHORT) \
-    X(2,PifFile,PifLen,USHORT) X(3,CurDirectory,CurDirectoryLen,USHORT) \
-    X(4,Env,EnvLen,ULONG) X(5,Desktop,DesktopLen,ULONG) \
-    X(6,Title,TitleLen,ULONG) X(7,Reserved,ReservedLen,ULONG)
-
-void OpenNtBaseEncodeCheckCommand(const BASE_CHECKVDM_MSG *msg,VDM_CHECK *wire)
+void OpenNtBaseEncodeCheckCommand(const BASE_CHECKVDM_MSG *q,VDM_CHECK *in)
 {
-    wire->binary_type=msg->BinaryType;
-    wire->code_page=msg->CodePage;
-    wire->creation_flags=msg->dwCreationFlags;
-    wire->drive=msg->CurDrive;
-    wire->console_mode=msg->ConsoleHandle==OPENNT_BASE_CONSOLE_WOW ? 2 : !!msg->ConsoleHandle;
-    ZeroMemory(wire->streams,sizeof(wire->streams));
-    capture(&wire->startup,msg->StartupInfo);
-#define INPUT(i,p,n,t) wire->fields[i].data=(BYTE *)msg->p; wire->fields[i].size=msg->n;
+    *in=(VDM_CHECK){.binary_type=q->BinaryType,.code_page=q->CodePage,.creation_flags=q->dwCreationFlags,
+        .console_mode=q->ConsoleHandle==OPENNT_BASE_CONSOLE_WOW ? 2 : !!q->ConsoleHandle,
+        .drive=q->CurDrive,.startup=encode(q->StartupInfo)};
+#define INPUT(i,p,n,t) in->fields[i]=(VDM_BUFFER){q->n,(BYTE *)q->p};
     PAYLOAD(INPUT)
-#undef INPUT
 }
-
-BOOL OpenNtBaseDecodeCheckCommand(const VDM_CHECK *wire,PBASE_API_MSG packet,STARTUPINFOA *startup)
+BOOL OpenNtBaseDecodeCheckCommand(const VDM_CHECK *in,BASE_API_MSG *msg,STARTUPINFOA *s)
 {
-    if (!wire || wire->console_mode>2 || !wire->fields[BROKER_VDM_COMMAND].data) return FALSE;
-    for (unsigned i=0;i<BROKER_VDM_PAYLOAD_FIELDS;i++) {
-        const VDM_BUFFER *field=&wire->fields[i];
-        ULONG n=field->size;
-        if (!n && !field->data) continue;
-        if (!n || !field->data || (i<4 && n>USHRT_MAX) || field->data[n-1]) return FALSE;
-        if (i==BROKER_VDM_ENVIRONMENT && n>1 && field->data[n-2]) return FALSE;
+    HANDLE modes[]={OPENNT_BASE_CONSOLE_NEW,OPENNT_BASE_CONSOLE_EXISTING,OPENNT_BASE_CONSOLE_WOW};
+    const broker_vdm_startup absent={0};
+    if(!in || !s)return FALSE;
+    if(!in->startup.present && memcmp(&absent,&in->startup,sizeof(absent)))return FALSE;
+    if(in->console_mode>=ARRAYSIZE(modes) || in->startup.present>1 || in->startup.show>USHRT_MAX ||
+        !in->fields[0].size)return FALSE;
+    uint64_t total=0;
+    for(unsigned i=0;i<8;i++){
+        VDM_BUFFER b=in->fields[i];
+        total+=b.size;
+        if(total>UINT32_MAX || (i<4 && b.size>USHRT_MAX))return FALSE;
+        if(!b.size && b.data)return FALSE;
+        if(b.size && (!b.data || b.data[b.size-1] ||
+            (i==BROKER_VDM_ENVIRONMENT && b.size>1 && b.data[b.size-2])))return FALSE;
     }
-    if (!restore(startup,&wire->startup)) return FALSE;
-    PBASE_CHECKVDM_MSG msg=&packet->u.CheckVDM;
-    msg->iTask=msg->VDMState=0;
-    msg->BinaryType=wire->binary_type;
-    msg->CodePage=wire->code_page;
-    msg->dwCreationFlags=wire->creation_flags;
-    msg->CurDrive=wire->drive;
-    msg->StartupInfo=wire->startup.present ? startup : NULL;
-    msg->ConsoleHandle=wire->console_mode==2 ? OPENNT_BASE_CONSOLE_WOW : (HANDLE)(ULONG_PTR)wire->console_mode;
-#define BORROW(i,p,n,t) msg->p=(PCHAR)wire->fields[i].data; msg->n=(t)wire->fields[i].size;
+    BASE_CHECKVDM_MSG *q=&msg->u.CheckVDM;
+    *q=(BASE_CHECKVDM_MSG){.ConsoleHandle=modes[in->console_mode],.BinaryType=in->binary_type,
+        .CodePage=in->code_page,.dwCreationFlags=in->creation_flags,.CurDrive=in->drive};
+#define BORROW(i,p,n,t) q->p=(char *)in->fields[i].data; q->n=(t)in->fields[i].size;
     PAYLOAD(BORROW)
-#undef BORROW
+    ZeroMemory(s,sizeof(*s));
+    if(in->startup.present){decode(s,&in->startup);q->StartupInfo=s;}
     return TRUE;
 }
-
-void OpenNtBaseCheckResult(const BASE_API_MSG *packet,VDM_CHECK_RESULT *reply)
+void OpenNtBaseCheckResult(const BASE_API_MSG *msg,VDM_CHECK_RESULT *r)
 {
-    reply->status=packet->ReturnValue;
-    reply->task=NT_SUCCESS(reply->status) ? packet->u.CheckVDM.iTask : 0;
-    reply->state=NT_SUCCESS(reply->status) ? packet->u.CheckVDM.VDMState : 0;
-}
-BOOL OpenNtBaseApplyCheckReply(const VDM_CHECK_RESULT *reply,PBASE_CHECKVDM_MSG msg)
-{
-    if (!NT_SUCCESS(reply->status)) return !reply->task && !reply->state;
-    msg->iTask=reply->task;
-    msg->VDMState=reply->state;
-    return TRUE;
-}
-
-BOOL OpenNtBaseEncodeGetCommand(const BASE_API_MSG *packet,VDM_GET *request)
-{
-    const BASE_GET_NEXT_VDM_COMMAND_MSG *msg=&packet->u.GetNextVDMCommand;
-    if (!msg->StartupInfo) return FALSE;
-    request->state=msg->VDMState;
-    request->task=(request->state & ASKING_FOR_PIF) ? msg->iTask : 0;
-    request->exit_code=msg->ExitCode;
-    request->present=0;
-#define RESERVE(i,p,n,t) request->capacity[i]=msg->n; if (msg->p) request->present|=1u<<i;
-    PAYLOAD(RESERVE)
-#undef RESERVE
-    return TRUE;
-}
-void OpenNtBaseReleaseGetCommand(VDM_GET_RESULT *reply)
-{
-    for (unsigned i=0;i<BROKER_VDM_PAYLOAD_FIELDS;i++) free(reply->fields[i].data);
-    ZeroMemory(reply,sizeof(*reply));
-}
-
-DWORD OpenNtBasePrepareGetCommand(const VDM_GET *request,PBASE_API_MSG packet,
-    STARTUPINFOA *startup,VDM_GET_RESULT *reply)
-{
-    ZeroMemory(reply,sizeof(*reply));
-    if (!request || (request->task && !(request->state & ASKING_FOR_PIF))) return ERROR_INVALID_PARAMETER;
-    uint64_t bytes=0;
-    for (unsigned i=0;i<BROKER_VDM_PAYLOAD_FIELDS;i++) {
-        if (i<4 && request->capacity[i]>USHRT_MAX) return ERROR_INVALID_PARAMETER;
-        if (request->present & (1u<<i)) bytes+=request->capacity[i];
+    *r=(VDM_CHECK_RESULT){.status=msg->ReturnValue};
+    if(NT_SUCCESS(r->status)){
+        r->task=msg->u.CheckVDM.iTask;
+        r->state=msg->u.CheckVDM.VDMState;
     }
-    if (bytes>UINT32_MAX) return ERROR_ARITHMETIC_OVERFLOW;
-    for (unsigned i=0;i<BROKER_VDM_PAYLOAD_FIELDS;i++) {
-        if (!(request->present & (1u<<i))) continue;
-        VDM_BUFFER *field=&reply->fields[i];
-        field->size=request->capacity[i];
-        field->data=calloc(field->size ? field->size : 1,1);
-        if (!field->data) {
-            OpenNtBaseReleaseGetCommand(reply);
+}
+BOOL OpenNtBaseApplyCheckReply(const VDM_CHECK_RESULT *r,BASE_CHECKVDM_MSG *q)
+{
+    if(!NT_SUCCESS(r->status))return !r->task && !r->state;
+    q->iTask=r->task;
+    q->VDMState=r->state;
+    return TRUE;
+}
+
+BOOL OpenNtBaseEncodeGetCommand(const BASE_API_MSG *msg,VDM_GET *in)
+{
+    const BASE_GET_NEXT_VDM_COMMAND_MSG *q=&msg->u.GetNextVDMCommand;
+    if(!q->StartupInfo)return FALSE;
+    *in=(VDM_GET){.state=q->VDMState,.exit_code=q->ExitCode,
+        .task=(q->VDMState&ASKING_FOR_PIF)?q->iTask:0};
+#define CAPACITY(i,p,n,t) in->capacity[i]=q->n; if(q->p)in->present|=1u<<i;
+    PAYLOAD(CAPACITY)
+    return TRUE;
+}
+void OpenNtBaseReleaseGetCommand(VDM_GET_RESULT *out)
+{
+    for(unsigned i=0;i<8;i++)free(out->fields[i].data);
+    ZeroMemory(out,sizeof(*out));
+}
+DWORD OpenNtBasePrepareGetCommand(const VDM_GET *in,BASE_API_MSG *msg,STARTUPINFOA *s,VDM_GET_RESULT *out)
+{
+    ZeroMemory(out,sizeof(*out));
+    if(!in || (in->task && !(in->state&ASKING_FOR_PIF)))return ERROR_INVALID_PARAMETER;
+    uint64_t total=0;
+    for(unsigned i=0;i<8;i++){
+        if(i<4 && in->capacity[i]>USHRT_MAX)return ERROR_INVALID_PARAMETER;
+        if(in->present&(1u<<i))total+=in->capacity[i];
+    }
+    if(total>UINT32_MAX)return ERROR_ARITHMETIC_OVERFLOW;
+    for(unsigned i=0;i<8;i++)if(in->present&(1u<<i)){
+        out->fields[i].size=in->capacity[i];
+        out->fields[i].data=calloc(max(1u,in->capacity[i]),1);
+        if(!out->fields[i].data){
+            OpenNtBaseReleaseGetCommand(out);
             return ERROR_NOT_ENOUGH_MEMORY;
         }
     }
-    PBASE_GET_NEXT_VDM_COMMAND_MSG msg=&packet->u.GetNextVDMCommand;
-    ZeroMemory(startup,sizeof(*startup));
-    startup->cb=sizeof(*startup);
-    msg->StartupInfo=startup;
-    msg->VDMState=request->state;
-    msg->iTask=request->task;
-    msg->ExitCode=request->exit_code;
-#define DEST(i,p,n,t) msg->p=(PCHAR)reply->fields[i].data; msg->n=(t)request->capacity[i];
-    PAYLOAD(DEST)
-#undef DEST
-    return ERROR_SUCCESS;
+    *s=(STARTUPINFOA){.cb=sizeof(*s)};
+    BASE_GET_NEXT_VDM_COMMAND_MSG *q=&msg->u.GetNextVDMCommand;
+    /* The authenticated console belongs to the dispatcher, never to the wire. */
+    q->StartupInfo=s;
+    q->iTask=in->task;
+    q->VDMState=in->state;
+    q->ExitCode=in->exit_code;
+#define RESERVE(i,p,n,t) q->p=(char *)out->fields[i].data; q->n=(t)in->capacity[i];
+    PAYLOAD(RESERVE)
+    return 0;
 }
-
-#define GET_SCALARS(X) \
-    X(task,iTask) X(code_page,CodePage) X(creation_flags,dwCreationFlags) \
-    X(exit_code,ExitCode) X(drive,CurrentDrive) X(state,VDMState) X(from_bat,fComingFromBat)
-
-void OpenNtBaseFinishGetCommand(const BASE_API_MSG *packet,VDM_GET_RESULT *reply)
+void OpenNtBaseFinishGetCommand(const BASE_API_MSG *msg,VDM_GET_RESULT *out)
 {
-    const BASE_GET_NEXT_VDM_COMMAND_MSG *msg=&packet->u.GetNextVDMCommand;
-    reply->status=packet->ReturnValue;
-    capture(&reply->startup,msg->StartupInfo);
-#define EXPORT_VALUE(field,name) reply->field=msg->name;
-#define REQUIRED(i,p,n,t) reply->required[i]=msg->n;
-    GET_SCALARS(EXPORT_VALUE)
+    const BASE_GET_NEXT_VDM_COMMAND_MSG *q=&msg->u.GetNextVDMCommand;
+    out->status=msg->ReturnValue;
+    out->task=q->iTask;
+    out->code_page=q->CodePage;
+    out->creation_flags=q->dwCreationFlags;
+    out->exit_code=q->ExitCode;
+    out->drive=q->CurrentDrive;
+    out->state=q->VDMState;
+    out->from_bat=q->fComingFromBat;
+    out->startup=encode(q->StartupInfo);
+#define REQUIRED(i,p,n,t) out->required[i]=q->n;
     PAYLOAD(REQUIRED)
-#undef REQUIRED
-#undef EXPORT_VALUE
 }
-BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *reply,PBASE_API_MSG packet,uint64_t *direct)
+BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *out,BASE_API_MSG *msg,uint64_t *direct)
 {
-    PBASE_GET_NEXT_VDM_COMMAND_MSG msg=&packet->u.GetNextVDMCommand;
+    BASE_GET_NEXT_VDM_COMMAND_MSG *q=&msg->u.GetNextVDMCommand;
     *direct=0;
-    /* Never publish a partial result when any destination is malformed. */
-#define VERIFY(i,p,n,t) if (reply->fields[i].size!=(msg->p ? msg->n : 0u) || \
-        (reply->fields[i].size && !reply->fields[i].data) || (!msg->p && reply->fields[i].data) || \
-        (i<4 && reply->required[i]>USHRT_MAX)) return FALSE;
-    PAYLOAD(VERIFY)
-#undef VERIFY
-    if (!reply->startup.present || !restore(msg->StartupInfo,&reply->startup)) return FALSE;
-#define COPY(i,p,n,t) if (reply->fields[i].size) memcpy(msg->p,reply->fields[i].data,reply->fields[i].size); \
-    msg->n=(t)reply->required[i];
-#define IMPORT_VALUE(field,name) msg->name=reply->field;
-    PAYLOAD(COPY)
-    GET_SCALARS(IMPORT_VALUE)
-#undef COPY
-#undef IMPORT_VALUE
-    packet->ReturnValue=reply->status;
-    *direct=reply->direct;
+    if(out->startup.present!=1 || out->startup.show>USHRT_MAX || !q->StartupInfo)return FALSE;
+#define VALIDATE(i,p,n,t) if((i<4 && out->required[i]>USHRT_MAX) || out->fields[i].size!=(q->p ? q->n : 0u) || (!q->p && out->fields[i].data) || \
+    (out->fields[i].size && (!q->p || !out->fields[i].data)))return FALSE;
+    PAYLOAD(VALIDATE)
+#define APPLY(i,p,n,t) if(out->fields[i].size)memcpy(q->p,out->fields[i].data,out->fields[i].size); q->n=(t)out->required[i];
+    PAYLOAD(APPLY)
+    decode(q->StartupInfo,&out->startup);
+    msg->ReturnValue=out->status;
+    q->iTask=out->task;
+    q->CodePage=out->code_page;
+    q->dwCreationFlags=out->creation_flags;
+    q->ExitCode=out->exit_code;
+    q->CurrentDrive=out->drive;
+    q->VDMState=out->state;
+    q->fComingFromBat=out->from_bat;
+    *direct=out->direct;
     return TRUE;
 }

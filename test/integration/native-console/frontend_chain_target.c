@@ -176,7 +176,7 @@ static DWORD identity(WCHAR kind, DWORD *pid, DWORD *generation)
     capability = (HANDLE)(UINT_PTR)wcstoul(value, &end, 16);
     if (!capability || *end) return ERROR_INVALID_DATA;
     error = OpenNtBaseClientConnectCurrent();
-    if (!error) error = OpenNtBaseClientRetainFrontendRoot(capability, &owner, generation);
+    if (!error) error = OpenNtBaseClientJoinFrontend(capability,NULL, &owner, generation);
     if (!error) {
         *pid = GetProcessId(owner);
         if (!*pid || WaitForSingleObject(owner, 0) != WAIT_TIMEOUT) error = ERROR_INVALID_DATA;

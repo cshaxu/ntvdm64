@@ -47,10 +47,11 @@ error_status_t Client_AcquireConsoleContext(PRPC_ASYNC_STATE async,handle_t bind
     peer(binding,connection,process,generation);CHECK(frontend==expected.process);
     *capability=attachment(0);return result();
 }
-error_status_t Client_BindConsoleContext(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
-    HANDLE process,unsigned long generation,HANDLE capability)
+error_status_t Client_JoinFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
+    HANDLE process,unsigned long generation,HANDLE frontend,HANDLE execution,HANDLE *root,ULONG *owner)
 {
-    peer(binding,connection,process,generation);CHECK(capability==expected.process);return result();
+    peer(binding,connection,process,generation);CHECK(frontend==expected.process && execution==NULL);
+    *root=attachment(0); *owner=41; return result();
 }
 error_status_t Client_RegisterNativeBackend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,unsigned long generation,HANDLE frontend)
@@ -101,7 +102,7 @@ int main(void)
     output=expected.process;
     offline=TRUE;
     CHECK(OpenNtBaseClientAcquireConsoleContext(NULL,&output)==ERROR_INVALID_STATE && !output);
-    CHECK(OpenNtBaseClientBindConsoleContext(NULL)==ERROR_INVALID_STATE);
+    CHECK(OpenNtBaseClientJoinFrontend(NULL,NULL,&output,&generation)==ERROR_INVALID_STATE && !output && !generation);
     CHECK(OpenNtBaseClientRegisterNativeBackend(NULL)==ERROR_INVALID_STATE);
     CHECK(OpenNtBaseClientWorkerIoTransition(1)==ERROR_INVALID_STATE);
     offline=FALSE;
@@ -132,7 +133,8 @@ int main(void)
         }
         CHECK(OpenNtBaseClientAcquireConsoleContext(expected.process,&output)==want);
         CHECK(!output);closed(1);
-        CHECK(OpenNtBaseClientBindConsoleContext(expected.process)==want);
+        CHECK(OpenNtBaseClientJoinFrontend(expected.process,NULL,&output,&generation)==want);
+        CHECK(!output && !generation);closed(1);
         CHECK(OpenNtBaseClientRegisterNativeBackend(expected.process)==want);
         CHECK(OpenNtBaseClientWorkerIoTransition(1)==want);
         /* Actual RPC/CAF exercises successful completion; this stub only

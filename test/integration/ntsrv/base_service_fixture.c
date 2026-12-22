@@ -3,6 +3,7 @@
  * from the same production archive; no substitute policy or public API. */
 #include <stdlib.h>
 #include <service_internal.h>
+#include "join_fixture.h"
 #include <stdio.h>
 
 /* Select one exported capability for existing lifecycle scenarios. All role,
@@ -48,7 +49,7 @@ int fixture_parent_resume_origin(void)
     ORIGIN_CHECK(!service_acquire_console_context(&root->frontend,NULL,rg,&dos));
     ORIGIN_CHECK(!service_acquire_console_context(&root->frontend,NULL,pg,&again));
     LeaveCriticalSection(&service->lock);
-    ORIGIN_CHECK(!OpenNtBaseServiceBindConsoleContext(caller,children[1].dwProcessId,cg,native));
+    ORIGIN_CHECK(!fixture_join(caller,children[1].dwProcessId,cg,root->frontend.capability,native));
     ORIGIN_CHECK(caller->execution_worker_generation==pg);
     EnterCriticalSection(&service->lock);
     parent->native_worker=TRUE;parent->native_inflight=1;
@@ -93,7 +94,7 @@ int fixture_parent_resume_origin(void)
     caller->selected_native_generation=0;
     LeaveCriticalSection(&service->lock);
     /* Same root/Console but another origin must not reuse the native locator. */
-    ORIGIN_CHECK(!OpenNtBaseServiceBindConsoleContext(caller,children[1].dwProcessId,cg,dos));
+    ORIGIN_CHECK(!fixture_join(caller,children[1].dwProcessId,cg,root->frontend.capability,dos));
     ORIGIN_CHECK(caller->execution_worker_generation==rg);
     EnterCriticalSection(&service->lock);
     root->process.fVDM=TRUE;
@@ -111,7 +112,7 @@ int fixture_parent_resume_origin(void)
     service_release_frontend_association(parent_watch.frontend_association);parent_watch.frontend_association=NULL;
     ORIGIN_CHECK(!service_worker_root(parent) && !service_root_has_worker(root));
     LeaveCriticalSection(&service->lock);
-    ORIGIN_CHECK(OpenNtBaseServiceBindConsoleContext(caller,children[1].dwProcessId,cg+1,again)==ERROR_ACCESS_DENIED);
+    ORIGIN_CHECK(fixture_join(caller,children[1].dwProcessId,cg+1,root->frontend.capability,again)==ERROR_ACCESS_DENIED);
     CloseHandle(native);CloseHandle(dos);CloseHandle(again);
     ORIGIN_CHECK(!OpenNtBaseServiceDisconnect(caller));
     ORIGIN_CHECK(!OpenNtBaseServiceDisconnect(parent));
@@ -723,8 +724,8 @@ int fixture_native_command_distinct_context(void)
         worker_generation,&execution));
     LeaveCriticalSection(&service->lock);locked=FALSE;
     /* The public bind accepts only the server-issued capability above. */
-    CONTEXT_CHECK(!OpenNtBaseServiceBindConsoleContext(launcher,children[0].dwProcessId,
-        launcher_generation,execution));
+    CONTEXT_CHECK(!fixture_join(launcher,children[0].dwProcessId,
+        launcher_generation,root->frontend.capability,execution));
     CONTEXT_CHECK(launcher->console==(HANDLE)(ULONG_PTR)0x4515 &&
         launcher->execution_worker_generation==worker_generation);
     EnterCriticalSection(&service->lock);locked=TRUE;
@@ -1107,7 +1108,7 @@ int fixture_frontend_chains(void)
             location.vm=i;
             CHAIN_CHECK(!fixture_register_embedded(connections[0],children[0].dwProcessId,generations[0],&location,&keys[i],&events[2*i],&events[2*i+1]));
             CHAIN_CHECK(!OpenNtBaseServiceAcquireConsoleContext(connections[0],children[0].dwProcessId,generations[0],events[2*i],&contexts[i]));
-            CHAIN_CHECK(!OpenNtBaseServiceBindConsoleContext(connections[4+i],children[4+i].dwProcessId,generations[4+i],contexts[i]));
+            CHAIN_CHECK(!fixture_join(connections[4+i],children[4+i].dwProcessId,generations[4+i],events[2*i],contexts[i]));
             CHAIN_CHECK(!connections[4+i]->execution_worker_generation);
             CHAIN_CHECK(connections[4+i]->retained_frontend_root==keys[i].instance);
             EnterCriticalSection(&service->lock);
@@ -1122,7 +1123,7 @@ int fixture_frontend_chains(void)
         }
         CHAIN_CHECK(connections[4]->console!=connections[5]->console);
         CHAIN_CHECK(connections[0]->console==host_console && service_worker_root(connections[0])==(scenario==3 ? 0 : upstream));
-        CHAIN_CHECK(OpenNtBaseServiceBindConsoleContext(connections[4],children[4].dwProcessId,generations[4],contexts[1])==ERROR_ACCESS_DENIED);
+        CHAIN_CHECK(fixture_join(connections[4],children[4].dwProcessId,generations[4],events[0],contexts[1])==ERROR_ACCESS_DENIED);
         CHAIN_CHECK(OpenNtBaseServiceRequestFrontend(connections[4],children[4].dwProcessId,generations[4],events[2])==ERROR_ACCESS_DENIED);
         location.vm=12;
         CHAIN_CHECK(!fixture_register_embedded(connections[1],children[1].dwProcessId,generations[1],&location,&keys[2],&events[4],&events[5]));

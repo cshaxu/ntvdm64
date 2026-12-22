@@ -187,7 +187,7 @@ DWORD OpenNtBaseServiceRegisterNativeBackend(OPENNT_BASE_CONNECTION *connection,
      * lifecycle commands are held by the worker watch, never by a parallel
      * native-only stop/closed event pair. */
     if(frontend) {
-        error=OpenNtBaseServiceRetainFrontendRoot(connection,pid,generation,frontend,&root,&peer_generation);
+        error=OpenNtBaseServiceJoinFrontend(connection,pid,generation,frontend,NULL,&root,&peer_generation);
         if(!error)root_generation=service_frontend_by_capability(connection->service,frontend)->key.instance;
         if(error)goto done;
     }

@@ -99,14 +99,8 @@ DWORD run16_frontend_scope_begin_seeded(run16_frontend_scope **output,const run1
     scope=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*scope));
     if (!scope) return ERROR_NOT_ENOUGH_MEMORY;
     if (inherited_frontend) {
-        /* The broker first authenticates a worker-local execution context,
-         * when present, then verifies that its owner is the retained root. */
-        if (inherited_execution) {
-            error=OpenNtBaseClientBindConsoleContext(inherited_execution);
-            if (error) goto fail;
-            scope->has_execution=TRUE;
-        }
-        error=OpenNtBaseClientRetainFrontendRoot(inherited_frontend,&root,&generation);
+        error=OpenNtBaseClientJoinFrontend(inherited_frontend,inherited_execution,&root,&generation);
+        scope->has_execution=inherited_execution!=NULL;
         if(root){CloseHandle(root);root=NULL;}
         if (error) goto fail;
         if (!DuplicateHandle(GetCurrentProcess(),inherited_frontend,GetCurrentProcess(),

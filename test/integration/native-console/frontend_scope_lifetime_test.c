@@ -148,8 +148,9 @@ DWORD OpenNtBaseClientFrontendJoinCandidate(const common_frontend_key *key,DWORD
 {CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);*nonce=*pid=0;return ERROR_NOT_FOUND;}
 DWORD OpenNtBaseClientFrontendJoinDecision(const common_frontend_key *key,DWORD nonce,BOOL same)
 {CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);(void)nonce;(void)same;return ERROR_INVALID_STATE;}
-DWORD OpenNtBaseClientRetainFrontendRoot(HANDLE value,HANDLE *root,DWORD *generation)
+DWORD OpenNtBaseClientJoinFrontend(HANDLE value,HANDLE execution,HANDLE *root,DWORD *generation)
 {
+    if(execution){++bindings;if(execution!=expected_execution)return ERROR_ACCESS_DENIED;}
     observed_capability=(ULONG_PTR)value;
     ++retains;*root=NULL;*generation=0;
     if (retain_error) return retain_error;
@@ -157,11 +158,6 @@ DWORD OpenNtBaseClientRetainFrontendRoot(HANDLE value,HANDLE *root,DWORD *genera
         root,SYNCHRONIZE,FALSE,0)) return GetLastError();
     *generation=1;
     return ERROR_SUCCESS;
-}
-DWORD OpenNtBaseClientBindConsoleContext(HANDLE value)
-{
-    ++bindings;
-    return value==expected_execution ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
 }
 DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *request,HANDLE *worker)
 {CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);

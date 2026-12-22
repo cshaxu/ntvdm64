@@ -26,6 +26,12 @@ cross-component task admission, association, handoff and lifecycle control.
 There are no lateral component control RPCs. Endpoint retirement cannot become
 host/backend process exit.
 
+For an inherited frontend, run16 sends the root and optional execution
+capabilities together in JoinFrontend. NTSRV authenticates the peer, resolves
+the execution origin and duplicates the root process handle before committing
+the association under its service lock. No client-side bind step precedes it.
+The returned process handle grants query and synchronization access only.
+
 ### T510 S12 production boundaries
 
 D declares one-hop launch environment names. Stream routing and the

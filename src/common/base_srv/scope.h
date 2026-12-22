@@ -12,27 +12,25 @@ typedef struct broker_rpc_scope {
     WCHAR endpoint[128];
 } broker_rpc_scope;
 extern DWORD broker_run16_id;
+DWORD broker_package_check_image(PCWSTR image);
 BOOL broker_rpc_capture_scope(broker_rpc_scope *scope);
-DWORD broker_package_check_image(PCWSTR path);
-
-static __inline BOOL broker_parse_id(PCWSTR text,size_t length,DWORD *id)
+static __inline BOOL broker_parse_id(PCWSTR arg,size_t length,DWORD *result)
 {
-    if(length<=5 || wcsncmp(text,L"--id=",5))return FALSE;
-    DWORD value=0;
-    for(size_t i=5;i<length;i++) {
-        DWORD digit=text[i]-L'0';
-        if(digit>9 || value>(MAXDWORD-digit)/10)return FALSE;
-        value=value*10+digit;
+    DWORD n=0;
+    if(length<6 || wmemcmp(arg,L"--id=",5))return FALSE;
+    for(size_t pos=5;pos<length;pos++) {
+        DWORD d=arg[pos]-L'0';
+        if(d>=10 || n>(MAXDWORD-d)/10)return FALSE;
+        n=10*n+d;
     }
-    *id=value;
+    *result=n;
     return TRUE;
 }
-
 static __inline BOOL broker_parse_startup_id(const char *arg)
 {
-    WCHAR text[16];
-    int n=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,arg,-1,text,ARRAYSIZE(text));
-    return n && broker_parse_id(text,n-1,&broker_run16_id);
+    WCHAR wide[16];
+    int size=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,arg,-1,wide,ARRAYSIZE(wide));
+    return size>0 && broker_parse_id(wide,size-1,&broker_run16_id);
 }
 #ifdef __cplusplus
 }

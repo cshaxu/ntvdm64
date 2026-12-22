@@ -41,7 +41,7 @@ static int identity_role(PCWSTR label)
     capability=(HANDLE)(UINT_PTR)wcstoul(text,&end,16);
     if(!capability || *end)return 71;
     error=OpenNtBaseClientConnectCurrent();
-    if(!error)error=OpenNtBaseClientRetainFrontendRoot(capability,&owner,&generation);
+    if(!error)error=OpenNtBaseClientJoinFrontend(capability,NULL,&owner,&generation);
     if(!error) {
         pid=GetProcessId(owner);
         if(!pid || pid==GetCurrentProcessId() || WaitForSingleObject(owner,0)!=WAIT_TIMEOUT)error=ERROR_INVALID_DATA;
@@ -513,7 +513,7 @@ int wmain(int argc,WCHAR **argv)
         &root,&capability,&restored);
     if(error){printf("FAIL bootstrap=%lu\n",error);goto done;}
     if(parent_pid(GetProcessId(root))!=broker.dwProcessId){puts("FAIL frontend not created by broker");goto done;}
-    error=OpenNtBaseClientRetainFrontendRoot(capability,&owner,&generation);
+    error=OpenNtBaseClientJoinFrontend(capability,NULL,&owner,&generation);
     if(error || GetProcessId(owner)!=GetProcessId(root)){puts("FAIL authenticated root identity");goto done;}
     CloseHandle(owner);owner=NULL;
     fake=CreateEventW(NULL,TRUE,FALSE,NULL);if(!fake)goto done;
@@ -521,7 +521,7 @@ int wmain(int argc,WCHAR **argv)
     error=OpenNtBaseClientRegisterFrontendRoot(fake,&rejected_frontend,&rejected_change);
     if(rejected_change)return ERROR_INVALID_DATA;
     if(error!=ERROR_ACCESS_DENIED){puts("FAIL uncreated root registered");goto done;}
-    error=OpenNtBaseClientRetainFrontendRoot(fake,&owner,&generation);
+    error=OpenNtBaseClientJoinFrontend(fake,NULL,&owner,&generation);
     if(error!=ERROR_ACCESS_DENIED || owner){puts("FAIL forged root capability accepted");goto done;}
     error=OpenNtBaseClientFrontendNotice(&forged_frontend,FE_NOTICE_RESTORED);
     if(error!=ERROR_ACCESS_DENIED){puts("FAIL launcher forged restoration");goto done;}

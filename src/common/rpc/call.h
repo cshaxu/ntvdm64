@@ -1,17 +1,22 @@
 #pragma once
 #include "lib-win32/rpc/async_call.h"
 
-/* RPC exceptions apply to dispatch only. The caller still owns the event. */
-#define COMMON_RPC_TRY(status,operation) do { \
-    RpcTryExcept { operation; } \
-    RpcExcept(1) { (status)=RpcExceptionCode(); } RpcEndExcept \
+#define COMMON_RPC_TRY(error,call) do { \
+    RpcTryExcept { call; } RpcExcept(1) { (error)=RpcExceptionCode(); } RpcEndExcept \
 } while(0)
-#define COMMON_RPC_ASYNC_WAIT(status,stop,timeout,stub,...) do { \
-    RPC_ASYNC_STATE pending_; \
-    (status)=common_rpc_begin_async(&pending_); \
-    if(!(status)) { \
-        COMMON_RPC_TRY(status,stub(&pending_,__VA_ARGS__)); \
-        (status)=common_rpc_end_async(&pending_,status,stop,timeout); \
+
+/* Keep the transport result separate for operations carrying a failure receipt. */
+#define RPC_EXCHANGE(error,reply,stop,ms,method,...) do { \
+    RPC_ASYNC_STATE rpc_state; \
+    (error)=common_rpc_begin_async(&rpc_state); \
+    if(!(error)) { \
+        COMMON_RPC_TRY(error,method(&rpc_state,__VA_ARGS__)); \
+        (error)=common_rpc_finish_async(&rpc_state,error,stop,ms,reply); \
     } \
 } while(0)
-#define COMMON_RPC_ASYNC(status,stub,...) COMMON_RPC_ASYNC_WAIT(status,NULL,INFINITE,stub,__VA_ARGS__)
+#define COMMON_RPC_ASYNC_WAIT(error,stop,ms,stub,...) do { \
+    DWORD rpc_reply=ERROR_INVALID_STATE; \
+    RPC_EXCHANGE(error,&rpc_reply,stop,ms,stub,__VA_ARGS__); \
+    if(!(error))(error)=rpc_reply; \
+} while(0)
+#define COMMON_RPC_ASYNC(error,stub,...) COMMON_RPC_ASYNC_WAIT(error,NULL,INFINITE,stub,__VA_ARGS__)

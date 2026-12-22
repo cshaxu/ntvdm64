@@ -1,2 +1,2 @@
-#define SERVICE_ACF
+#define CONFIGURE_SERVICE
 #include "service.idl"

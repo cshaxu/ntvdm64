@@ -101,7 +101,7 @@ static int admitted_vdm_child(void)
         REQUIRE(!TerminateProcess(frontend,99) && GetLastError()==ERROR_ACCESS_DENIED);
         REQUIRE(!OpenNtBaseClientWorkerFrontendCapability(&capability) && capability);
         REQUIRE(!SetEvent(capability) && GetLastError()==ERROR_ACCESS_DENIED);
-        REQUIRE(!OpenNtBaseClientRetainFrontendRoot(capability,&root,&root_generation));
+        REQUIRE(!OpenNtBaseClientJoinFrontend(capability,NULL,&root,&root_generation));
         REQUIRE(root_generation==generation && GetProcessId(root)==GetProcessId(frontend));
         CloseHandle(root);CloseHandle(capability);
         lease_pipe=pipe;lease_frontend=frontend;lease_ready=ready;
@@ -228,16 +228,16 @@ static int frontend_root_child(BOOL stale)
     pid=strtoul(text,NULL,10);
     REQUIRE(OpenNtBaseClientConnectCurrent()==ERROR_SUCCESS);
     if (stale) {
-        REQUIRE(OpenNtBaseClientRetainFrontendRoot(capability,&root,&generation)==ERROR_ACCESS_DENIED);
+        REQUIRE(OpenNtBaseClientJoinFrontend(capability,NULL,&root,&generation)==ERROR_ACCESS_DENIED);
         REQUIRE(!root && !generation);
         OpenNtBaseClientDisconnectCurrent();
         return 38;
     }
     other=CreateEventW(NULL,TRUE,FALSE,NULL);REQUIRE(other);
-    REQUIRE(OpenNtBaseClientRetainFrontendRoot(other,&root,&generation)==ERROR_ACCESS_DENIED);
+    REQUIRE(OpenNtBaseClientJoinFrontend(other,NULL,&root,&generation)==ERROR_ACCESS_DENIED);
     REQUIRE(!root && !generation);
     CloseHandle(other);
-    REQUIRE(OpenNtBaseClientRetainFrontendRoot(capability,&root,&generation)==ERROR_SUCCESS);
+    REQUIRE(OpenNtBaseClientJoinFrontend(capability,NULL,&root,&generation)==ERROR_SUCCESS);
     REQUIRE(generation && GetProcessId(root)==pid);
     REQUIRE(GetHandleInformation(root,&flags) && !(flags&HANDLE_FLAG_INHERIT));
     REQUIRE(WaitForSingleObject(root,0)==WAIT_TIMEOUT);
@@ -262,7 +262,7 @@ static int frontend_root_parent(void)
     /* A launcher cannot impersonate the service-created frontend. */
     HANDLE rejected_change=NULL;
     REQUIRE(OpenNtBaseClientRegisterFrontendRoot(capability,&rejected_frontend,&rejected_change)==ERROR_ACCESS_DENIED && !rejected_change);
-    REQUIRE(OpenNtBaseClientRetainFrontendRoot(restricted,&root,&generation)==ERROR_SUCCESS);
+    REQUIRE(OpenNtBaseClientJoinFrontend(restricted,NULL,&root,&generation)==ERROR_SUCCESS);
     REQUIRE(generation && GetProcessId(root)==root_pid);
     REQUIRE(!SetEvent(restricted) && GetLastError()==ERROR_ACCESS_DENIED);
     REQUIRE(!TerminateProcess(root,99) && GetLastError()==ERROR_ACCESS_DENIED);
@@ -315,12 +315,14 @@ static int ntvwm_reuse_child(char **argv)
     WCHAR native[MAX_PATH],directory[MAX_PATH],command[MAX_PATH+64],*environment;
     run16_native_start start={0};
     REQUIRE(frontend && execution && foreign && !OpenNtBaseClientConnectCurrent());
-    REQUIRE(OpenNtBaseClientBindConsoleContext(foreign)==ERROR_ACCESS_DENIED);
-    CloseHandle(foreign);
-    REQUIRE(!OpenNtBaseClientBindConsoleContext(execution));
     {
         HANDLE root=NULL;DWORD generation=0;
-        REQUIRE(!OpenNtBaseClientRetainFrontendRoot(frontend,&root,&generation) && root && generation);
+        REQUIRE(OpenNtBaseClientJoinFrontend(frontend,foreign,&root,&generation)==ERROR_ACCESS_DENIED);
+        REQUIRE(!root && !generation);
+        REQUIRE(OpenNtBaseClientJoinFrontend(foreign,execution,&root,&generation)==ERROR_ACCESS_DENIED);
+        REQUIRE(!root && !generation);
+        CloseHandle(foreign);
+        REQUIRE(!OpenNtBaseClientJoinFrontend(frontend,execution,&root,&generation) && root && generation);
         CloseHandle(root);
     }
     REQUIRE(!OpenNtBaseClientStartNativeWorker(OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,&worker) &&

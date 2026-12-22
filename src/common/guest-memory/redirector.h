@@ -1,11 +1,4 @@
-#ifndef COMMON_GUEST_MEMORY_REDIRECTOR_H
-#define COMMON_GUEST_MEMORY_REDIRECTOR_H
+#pragma once
 #include <stdint.h>
-
-/* Existing worker-exported, synchronous Redir guest-memory ABI. The worker
- * retains address validation and the single underlying memory authority. */
-__declspec(dllexport) int mvdm_redirector_worker_copy_from(uint16_t segment,
-    uint16_t offset,uint8_t *bytes,uint32_t byte_count);
-__declspec(dllexport) int mvdm_redirector_worker_copy_to(uint16_t segment,
-    uint16_t offset,uint8_t const *bytes,uint32_t byte_count);
-#endif
+__declspec(dllexport) int mvdm_redirector_worker_copy_from(uint16_t, uint16_t, uint8_t *, uint32_t);
+__declspec(dllexport) int mvdm_redirector_worker_copy_to(uint16_t, uint16_t, const uint8_t *, uint32_t);
