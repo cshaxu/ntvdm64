@@ -2,29 +2,38 @@
 
 ## Current Work
 
-**Active: M0 T513 S12** - E frontend-base, P7 delivered for review.
+**Active: M0 T513 S13** - E worker-base, P1 source audit and plan.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S12 Ordinary Mode, P7 |
+| Identifier Mode | M0 T513 S13 Ordinary Mode, P1 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved parallel contract redesign, 100-line challenge, net project reduction and Large delivery. |
-| Objective | Derive the smallest frontend contract from both production consumers, the broker and the I/O peer. |
-| Non-goals | No mirror changes, weakened cancellation or S13 admission. |
-| Reference Baseline | 30155f9f40, first 200-line rebuild. |
-| Files And ABI Surface | A pipe operations, B client, D RPC, E frontend, F hosts and their fixtures. |
+| Admission And Approval | Owner accepted S12 and requested S13 admission, parallel investigation and a brief. |
+| Objective | Derive shared worker responsibilities from both carriers and identify net reductions. |
+| Non-goals | No product edits, protocol changes, delivery or S14 admission in P1. |
+| Reference Baseline | 00cb60046d, 240 worker-base production lines. |
+| Files And ABI Surface | E connection, input and close contracts, D broker calls, B readiness, F workers and tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | From-A Large t513s12g passed 808 unit executions and 47/47 gates. Follow-up t513s12h verified both destinations against the accepted manifest. Final wall sample +1.95%. |
-| Expected Markers | 200 to 188 lines, 88 over challenge. Production -150, project -58 with tests and tooling. No mirror changes. |
-| Asset Needs | Current production tree and existing evidence. |
-| Reporting Requirements | [S12 evidence](../etc/evidence/t513-s12.md) and owner review. |
-| Stop Conditions | Stop before weakening lifetime, performance or error guarantees. |
-| Exit Criteria | Reduce project code, verify behavior and measure against 100 lines. |
-| Original Owner Request | Parallel first-principles audit and detailed fresh implementation plan with size estimate. |
-| Similar-Issue Sweep | Native and embedded attachment, cancellation, ownership, retirement and final-reader drain. |
+| Verification | P1 source tracing and documentation checks only. |
+| Expected Markers | Three path inventories, net estimates and explicit lifecycle constraints. |
+| Asset Needs | Current tree and S12 evidence. |
+| Reporting Requirements | [S13 evidence](../etc/evidence/t513-s13.md) and owner review. |
+| Stop Conditions | Stop before implementation. Preserve broker authority, close priority and reader lifetime. |
+| Exit Criteria | P1 identifies removable state and required behavior with reproducible evidence. Implementation remains open. |
+| Original Owner Request | Admit the next S and report parallel simplification research. |
+| Similar-Issue Sweep | DOS, WOW, native text and GUI startup, input rebind, close and service loss. |
+
+## S12 Closure Record
+
+Owner accepted [S12](../etc/evidence/t513-s12.md) at 00cb60046d.
+Frontend-base fell from 200 to 188 lines, 88 above the challenge.
+Production fell by 150 lines and the project by 58 including tests and tools.
+From-A Large t513s12g passed 808 unit executions and 47/47 gates.
+The final wall sample was +1.95%. Follow-up t513s12h verified both
+destinations against the accepted manifest. No mirror changes.
 
 ## S11 Closure Record
 
