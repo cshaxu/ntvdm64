@@ -44,7 +44,7 @@ Within a layer the order below implies no dependency between peers.
 | [S21 closed](../etc/evidence/t513-s21.md) | F | run16-exe | Launch selection, service handoff and result lifetime |
 | [S22 closed](../etc/evidence/t513-s22.md) | F | vdmredir-dll | Redirector image, network conversion and cleanup |
 | [S23 closed](../etc/evidence/t513-s23.md) | F | vjoy-dll | Joystick image assembly, exports and C2 provider |
-| [S24 audit](../etc/evidence/t513-s24.md) | F | wow32-dll | Thunks, native USER/GDI resource ownership and ABI |
+| [S24 closed](../etc/evidence/t513-s24.md) | F | wow32-dll | Thunks, native USER/GDI resource ownership and ABI |
 
 Use the [add-on inventory](../../src/addon/README.md) and release manifest.
 Include the PE launch adapter in the driver tree. Review each paired image

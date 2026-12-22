@@ -1,0 +1,132 @@
+# T513 host closure records
+
+[S24 WOW32 and F totals](t513-s24.md). Earlier closure notes from CURRENT follow.
+
+## S23 Closure Record
+
+[S23](t513-s23.md) closed at 39c2ec27f0. VJOY_GAMEPORT_PASS, zero F runtime glue.
+
+## S22 Closure Record
+
+[S22](t513-s22.md) closed at ed7b42c625. One x86 loader ABI conversion, unchanged verified S21 product.
+
+## S21 Closure Record
+
+[S21](t513-s21.md) closed at 67a3649a06. Launcher 928 to 740, 46/46 in 294314 ms, both publications.
+
+## S20 Closure Record
+
+[S20](t513-s20.md) closed at a4a49b1678. Native command ownership, 2180 lines. Large 46/46 and both releases verified.
+
+## S19 Closure Record
+
+[S19](t513-s19.md) closed at 074622a766 with zero F runtime glue. S18 ntvdmd-live passed.
+
+## S18 Closure Record
+
+[S18](t513-s18.md) closed session and activation rebuild at f6226d35eb. 2843 lines. Large 46/46, both release sites verified.
+
+## S17 Closure Record
+
+[S17](t513-s17.md) closed service boundary round at 276dbce8ce, 8400 lines. Large 46/46 and both releases verified. Existing scheduler and lifecycle remain.
+
+## S16 Closure Record
+
+[S16](t513-s16.md) closed at 8d632e8401. Single-frame NTMON 654 to 475 lines, Large 46/46 and both releases verified.
+
+## S15 Closure Record
+
+[S15](t513-s15.md) closed at e921f22fa1. Both sites, t513s15a F Large 46/46 and 95 unit executions, both CMD chains. 381 to 320 lines.
+
+## S14 Closure Record
+
+[S14](t513-s14.md) closed at e97b3d5cbc after t513s14i, 47/47, 905 unit runs and both publications. NTCON 4166 to 2546, total -1449.
+
+## S13 Closure Record
+
+Owner accepted [S13](t513-s13.md) at 1f33e3f8c0.
+Worker-base 240 to 159, 59 above the challenge. Production -120.
+Combined worker and path changes +522 after P6-P10 removed 102 lines.
+t513s13e and t513s13f both passed 47/47 gates, 904 unit executions and
+dual publication checks. First Win30 surface miss remains unexplained.
+
+## S12 Closure Record
+
+Owner accepted [S12](t513-s12.md) at 00cb60046d.
+Frontend-base fell from 200 to 188 lines, 88 above the challenge.
+Production fell by 150 lines and the project by 58 including tests and tools.
+From-A Large t513s12g passed 808 unit executions and 47/47 gates.
+The final wall sample was +1.95%. Follow-up t513s12h verified both
+destinations against the accepted manifest. No mirror changes.
+
+## S11 Closure Record
+
+Owner accepted [P11](t513-s11.md) at 1976b58ffe.
+Common 4378 to 1719 lines, missing the 1000-line challenge by 719.
+P11 production -520 lines, project -512 with tests. From-D Large
+t513s11y passed 114 unit executions and 46/46 gates. Dual release verified.
+The planned S39 lib-win32 rebuild remains after add-on reviews.
+
+## S10 Closure Record
+
+[S10 evidence](t513-s10.md) records C2 1,310 / 5,455, C1 0 / 0,
+87 fewer production lines and from-B Large t513s10c, 47/47 after same-package retry.
+
+## S9 Closure Record
+
+[S9 evidence](t513-s9.md) against da5a592fea.
+C1 436 to 271 lines, six XP ordered subsets and no charged differences.
+B and C2 unchanged. Production -170 and project code -163.
+From-C1 t513s9b Large passed 46/46 with 562 unit executions.
+SDK resources and both release locations verified.
+
+## S8 Closure Record
+
+P12 closed against 5679135c59. The x86 host execution-level fix and
+permanent PE checks passed from-A Large t513s8f on the first attempt.
+47/47 gates and 806 unit executions, both release locations verified.
+No production source or mirror changes. See S8 evidence below.
+
+[S8 evidence and disposition](t513-s8.md) against d4ae31a82.
+B 12221 to 12072, production -154, project code -153. No mirror changes.
+From-B t513s8d Large passed 47/47 with 704 unit executions after scoped
+audio retry. Both releases verified. First misses remain recorded.
+Reopening P8-P11 at e53566d32e closed with protocol 69 and one grid
+snapshot per resize sequence. Production -83, project code -163 in this
+round, B 12118. No mirror edits. From-B t513s8e Large 47/47 first pass,
+704 unit executions, both releases verified. See S8 evidence for paired
+EDIT measurements and attribution limits.
+
+## S7 Closure Record
+
+[S7](t513-s7.md) closed at d4ae31a82. Both from-A Large
+deliveries passed 47/47. Reopening t513s7h reduced production by 299 lines
+and project code by 10. Both release locations verified.
+
+## S6 Closure Record
+
+[S6 evidence and supplemental audit](t513-s6.md).
+P1 2909ed226, From-F t513s6a Large 46/46 plus native presentation and text handoff.
+P2 a55c594be corrected both recorded audit failures.
+P3 resolved the WOW header finding, 83 sources and nine negative controls passed.
+From-B t513s6p3a Large 47/47, both publication destinations verified.
+
+## S5 Closure Record
+
+[S5 evidence](t513-s5.md) at cf62f00d5. Large 46/46 on t513s5a.
+
+## S4 Closure Record
+
+[S4 evidence](t513-s4.md) at dcc67fdda. Large 47/47 on t513s4a after scoped retry.
+
+## S3 Closure Record
+
+[S3 evidence](t513-s3.md) at c73bf9821. Large 46/46 on t513s3a.
+
+## S2 Closure Record
+
+[S2 evidence](t513-s2.md) at cffc2d75e. Large 46/46 on t513s2c.
+
+## S1 Closure Record
+
+[Ownership audit](t513-s1.md) accepted at d95b6e0e2. All 13 image inputs matched.
