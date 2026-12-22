@@ -800,6 +800,14 @@ Object.assign(profiles, {
                 { source: 'test/ntcon-exe/frontend_window_keyboard_test.c' })
         ]
     },
+    'ntcon-cursor-projection': {
+        unitComponent: 'ntcon-exe', arches: ['x64'], productGraph: {x64: 'frontend'},
+        target: 'console-frame-failure-test.exe',
+        cases: [one('console-frame-failure-test', ['private Console handoff exit=0'], {
+            args: cwd => ['--cursor-projection', path.join(cwd, 'cursor.txt')],
+            source: 'test/integration/ntcon/console_frame_failure_test.c'
+        })]
+    },
     'ntcon-dispatch': {
         unitComponent: 'ntcon-exe', arches: ['x86', 'x64'],
         productGraph: {x86: 'worker', x64: 'frontend'}, target: 'ntcon-dispatch-unit-fixtures',

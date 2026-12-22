@@ -8,6 +8,12 @@
 #include <limits.h>
 static __declspec(thread) BOOL fail_frame_allocation;
 static __declspec(thread) HANDLE fail_projection_target;
+static __declspec(thread) unsigned position_calls;
+static BOOL projection_position(HANDLE output,COORD pos)
+{
+    ++position_calls;
+    return SetConsoleCursorPosition(output,pos);
+}
 static volatile LONG arm_pipe_projection;
 static __declspec(thread) DWORD restore_fault,restore_seen;
 static BOOL restore_test_failure(DWORD bit)
@@ -57,6 +63,7 @@ static int test_present_cancellation(void);
 #define WriteConsoleOutputW frame_test_write_console_output
 #define SetConsoleMode restore_test_mode
 #define SetConsoleScreenBufferInfoEx restore_test_palette
+#define SetConsoleCursorPosition projection_position
 #define SetConsoleCursorInfo restore_test_cursor
 #define SetConsoleActiveScreenBuffer restore_test_buffer
 #include "../../../src/ntcon-exe/frontend_session.c"
@@ -65,6 +72,7 @@ static int test_present_cancellation(void);
 #undef WriteConsoleOutputW
 #undef SetConsoleMode
 #undef SetConsoleScreenBufferInfoEx
+#undef SetConsoleCursorPosition
 #undef SetConsoleCursorInfo
 #undef SetConsoleActiveScreenBuffer
 #include "session_test.h"

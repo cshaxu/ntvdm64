@@ -1716,6 +1716,20 @@ static void test_logical_publication(BOOL native)
     CHECK(GetConsoleScreenBufferInfo(canonical,&after) &&
         after.dwCursorPosition.X==after.srWindow.Left+7 &&
         after.dwCursorPosition.Y==after.srWindow.Top+27);
+#ifdef NTCON_FRAME_FAILURE_TEST
+    /* The logical viewport starts at row 2. A redraw must not restart blink. */
+    CHECK(SetConsoleWindowInfo(canonical,TRUE,&(SMALL_RECT){3,4,82,33}));
+    CHECK(SetConsoleCursorPosition(canonical,(COORD){10,31}));
+    CHECK(WriteConsoleOutputCharacterW(channel.output,L"K",1,(COORD){1,2},&count) && count==1);
+    position_calls=0;
+    CHECK(!frontend_session_project_text(test_frontend));
+    CHECK(ReadConsoleOutputCharacterW(canonical,&cell,1,(COORD){4,4},&count) && count==1 && cell==L'K');
+    CHECK(position_calls==0);
+    CHECK(SetConsoleCursorPosition(channel.output,(COORD){8,29}));
+    CHECK(!frontend_session_project_text(test_frontend) && position_calls==1);
+    CHECK(GetConsoleScreenBufferInfo(canonical,&after) && after.dwCursorPosition.X==11 && after.dwCursorPosition.Y==31);
+    CHECK(!frontend_session_project_text(test_frontend) && position_calls==1);
+#endif
     /* Host-only canvas changes must neither clip storage nor pan the logical
      * viewport. The same upper-left mapping covers all four intersections. */
     for(unsigned index=0;index<4;++index) {
@@ -1763,7 +1777,7 @@ static void test_logical_publication(BOOL native)
     fprintf(private_report ? private_report : stdout,
         "PASS logical publication complete/partial/abort; offset viewport cursor; four canvas intersections, attributes and stale owner\n");
 }
-static int run_private_desktop(const char *report,BOOL geometry_only)
+static int run_private_desktop(const char *report,const char *mode)
 {
     char name[64],image[MAX_PATH],command[2*MAX_PATH];
     HDESK desktop;STARTUPINFOA start={sizeof(start)};
@@ -1773,7 +1787,7 @@ static int run_private_desktop(const char *report,BOOL geometry_only)
     if(!desktop)return (int)GetLastError();
     CHECK(GetModuleFileNameA(NULL,image,sizeof(image)));
     sprintf_s(command,sizeof(command),"\"%s\" %s \"%s\"",image,
-        geometry_only ? "--geometry-child" : "--private-full",report);
+        mode,report);
     start.lpDesktop=name;start.dwFlags=STARTF_USESHOWWINDOW;start.wShowWindow=SW_HIDE;
     if(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_NEW_CONSOLE,NULL,NULL,&start,&child)) {
         if(WaitForSingleObject(child.hProcess,120000)==WAIT_OBJECT_0)
@@ -1851,13 +1865,15 @@ int main(int argc,char **argv)
         puts("PASS graphics handoff preserves HWND, releases held input, and clears on text or park");
         return 0;
     }
-    if(argc==3 && !strcmp(argv[1],"--private-desktop"))return run_private_desktop(argv[2],TRUE);
-    if(argc==3 && !strcmp(argv[1],"--private-desktop-full"))return run_private_desktop(argv[2],FALSE);
-    if(argc==3 && !strcmp(argv[1],"--private-full")) {
+    if(argc==3 && !strcmp(argv[1],"--private-desktop"))return run_private_desktop(argv[2],"--geometry-child");
+    if(argc==3 && !strcmp(argv[1],"--private-desktop-full"))return run_private_desktop(argv[2],"--private-full");
+    if(argc==3 && !strcmp(argv[1],"--cursor-projection"))return run_private_desktop(argv[2],"--cursor-child");
+    BOOL cursor_only=argc==3 && !strcmp(argv[1],"--cursor-child");
+    if(cursor_only || (argc==3 && !strcmp(argv[1],"--private-full"))) {
         CHECK(!fopen_s(&private_report,argv[2],"w") && private_report);
         setvbuf(private_report,NULL,_IONBF,0);
     }
-    if((argc==3 && !strcmp(argv[1],"--private-full")) ||
+    if(private_report ||
         (argc==2 && !strcmp(argv[1],"--stop-join"))) {
         /* This child owns a hidden Console. Establish a small raster font on
          * its canonical buffer before derived buffers inherit it: private
@@ -1878,6 +1894,13 @@ int main(int argc,char **argv)
                 GetLargestConsoleWindowSize(fixture_output).Y);
             CloseHandle(fixture_output);
         }
+    }
+    if(cursor_only) {
+        CHECK(!frontend_session_create(&test_frontend));
+        test_logical_publication(TRUE);
+        CHECK(!frontend_session_destroy(test_frontend));
+        fclose(private_report);
+        return 0;
     }
     if(argc==3 && !strcmp(argv[1],"--geometry-child")) {
         HANDLE geometry_output;
