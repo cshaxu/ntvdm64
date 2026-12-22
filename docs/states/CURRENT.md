@@ -2,33 +2,37 @@
 
 ## Current Work
 
-**Active: M0 T513 S11** - D common, P11 clean implementation.
+**Active: M0 T513 S12** - E frontend-base, P1 read-only production audit.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S11 Ordinary Mode, P11 |
+| Identifier Mode | M0 T513 S12 Ordinary Mode, P1 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved P11 greenfield common, parallel implementation, contract redesign and net project reduction. |
-| Objective | Rebuild shared contracts with minimal state. Challenge 1,000 lines. Reduce total code. |
-| Non-goals | No weakening product semantics, relocation for line counts or S12 admission. |
-| Reference Baseline | 7de2b7689f after S10, P11 baseline 36c8aa58b6. |
-| Files And ABI Surface | src/common, clients, service, tests and build contracts. |
+| Admission And Approval | Owner closed S11 and requested a parallel S12 audit and clean rebuild plan before implementation. |
+| Objective | Derive the smallest frontend contract from both production consumers, the broker and the I/O peer. |
+| Non-goals | No implementation, new protocol, mirror changes or S13 admission. |
+| Reference Baseline | 79e5799304, including P11 production 1976b58ffe. |
+| Files And ABI Surface | frontend-base, NTCON, NTVDM, NTSRV, common, worker-base and their fixtures. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P11 from-D Large t513s11y passed 114 unit executions and 46/46 selected gates. Dual publication verified. |
-| Expected Markers | Baseline 60 inputs, 4,378 lines. Account for generated code and outside changes. |
-| Asset Needs | Existing release, tools and integration guests. |
-| Reporting Requirements | Record size and constraints in [S11 evidence](../etc/evidence/t513-s11.md). |
-| Stop Conditions | Stop before unrelated changes or weakening protocol guarantees. |
-| Exit Criteria | Production and total reduction, measured gap to target and passing gates. |
-| Original Owner Request | Rebuild common in parallel with a revised 1,000-line target and net project reduction. |
-| Similar-Issue Sweep | BaseSrv and sibling RPC clients, protocol contracts, codecs and ownership of release paths. |
+| Verification | Read-only caller, ownership, wait and release analysis. No product changes. |
+| Expected Markers | Four C/header inputs, 395 lines. Estimate host and whole-project effects separately. |
+| Asset Needs | Current production tree and existing evidence. |
+| Reporting Requirements | [S12 evidence](../etc/evidence/t513-s12.md) and owner review. |
+| Stop Conditions | Stop at the plan for owner approval. |
+| Exit Criteria | P1 maps production consumers, risks, size and gates. Implementation awaits review. |
+| Original Owner Request | Parallel first-principles audit and detailed fresh implementation plan with size estimate. |
+| Similar-Issue Sweep | Native and embedded attachment, cancellation, ownership, retirement and final-reader drain. |
 
-P11 rebuilt common from zero to 1,719 lines, down from 2,203 at P10.
-Production -520 lines, project -512 with tests. S11 remains open.
-The 1,000-line challenge remains unmet by 719 lines.
+## S11 Closure Record
+
+Owner accepted [P11](../etc/evidence/t513-s11.md) at 1976b58ffe.
+Common 4378 to 1719 lines, missing the 1000-line challenge by 719.
+P11 production -520 lines, project -512 with tests. From-D Large
+t513s11y passed 114 unit executions and 46/46 gates. Dual release verified.
+The planned S39 lib-win32 rebuild remains after add-on reviews.
 
 ## S10 Closure Record
 
