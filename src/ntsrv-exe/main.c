@@ -428,12 +428,12 @@ error_status_t Server_RegisterFrontendRoot(PRPC_ASYNC_STATE async,handle_t bindi
 }
 error_status_t Server_RegisterFrontendLease(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,common_frontend_key key,LONGLONG console_window,ULONG creator_pid,ULONG borrowed,
-    HANDLE retire,HANDLE restored)
+    HANDLE restored)
 {
     DWORD pid,error=broker_rpc_peer_process(&scope,binding,process,&pid);
     if(!error)error=OpenNtBaseServiceValidateNativeFrontend(connection,pid,generation,&key);
     if(!error)error=OpenNtBaseServiceRegisterFrontendLease(connection,pid,generation,
-        (uint64_t)console_window,creator_pid,borrowed!=0,retire,restored);
+        (uint64_t)console_window,creator_pid,borrowed!=0,restored);
     return basesrv_complete_rpc(async,error);
 }
 error_status_t Server_FrontendJoinCandidate(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
@@ -681,7 +681,7 @@ int main(int argc,char **argv)
         (void)OpenNtBaseServiceStop(service);
         return (int)error;
     }
-    result=RpcServerRegisterIf3(Server_vdm_service_v76_0_s_ifspec,NULL,NULL,
+    result=RpcServerRegisterIf3(Server_vdm_service_v77_0_s_ifspec,NULL,NULL,
         RPC_IF_ALLOW_SECURE_ONLY | RPC_IF_ALLOW_LOCAL_ONLY,RPC_C_LISTEN_MAX_CALLS_DEFAULT,
         (unsigned)-1,authorize,NULL);
     if (!result) {
@@ -712,7 +712,7 @@ int main(int argc,char **argv)
         if (result) basesrv_idle_fatal("RpcMgmtWaitServerListen",result);
     }
     {
-        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v76_0_s_ifspec,NULL,TRUE);
+        RPC_STATUS cleanup=RpcServerUnregisterIf(Server_vdm_service_v77_0_s_ifspec,NULL,TRUE);
         if (!result && cleanup) result=cleanup;
     }
     if (idle_timer) CloseHandle(idle_timer);
@@ -722,13 +722,13 @@ int main(int argc,char **argv)
 
 error_status_t Server_RegisterEmbeddedFrontend(PRPC_ASYNC_STATE async,handle_t binding,
     VDM_CONNECTION connection,HANDLE process,ULONG generation,LONGLONG vm,LONGLONG incarnation,common_frontend_key *key,
-    HANDLE *notification,HANDLE *retire,HANDLE *changed)
+    HANDLE *notification,HANDLE *changed)
 {
     common_frontend_location location={(uint64_t)vm,(uint64_t)incarnation};
     DWORD pid,error;
-    ZeroMemory(key,sizeof(*key));*changed=NULL;*notification=*retire=NULL;
+    ZeroMemory(key,sizeof(*key));*changed=NULL;*notification=NULL;
     error=broker_rpc_peer_process(&scope,binding,process,&pid);
     if(!error)error=OpenNtBaseServiceRegisterEmbeddedFrontend(connection,pid,generation,
-        &location,key,notification,retire,changed);
+        &location,key,notification,changed);
     return basesrv_complete_rpc(async,error);
 }

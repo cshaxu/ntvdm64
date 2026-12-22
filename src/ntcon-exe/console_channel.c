@@ -332,18 +332,6 @@ static DWORD dispatch(void *context,const frontend_base_cancel *cancel,const con
     result->terminal_error=channel->publication_terminal_error;
     return error;
 }
-static DWORD pending_input(void *context,BOOL *pending)
-{
-    frontend_io_channel *channel=context;
-    INPUT_RECORD record;
-    DWORD error=ERROR_SUCCESS,count=0;
-    if(!enter(channel)){
-        error=read_input(channel,TRUE,FALSE,&record,NULL,1,&count,NULL,0);
-        leave(channel);
-    }
-    *pending=count!=0;
-    return error;
-}
 static void finish(void *context)
 {
     frontend_io_channel *channel=context;
@@ -402,5 +390,5 @@ static DWORD open_channel(void *context,void **output)
 }
 const frontend_base_ops frontend_console_ops={
     frontend_retire_console,frontend_prepare_requests,open_channel,dispose_channel,
-    active,dispatch,pending_input,finish
+    active,dispatch,finish
 };

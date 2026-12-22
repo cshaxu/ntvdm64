@@ -11,13 +11,12 @@ typedef struct frontend_base_ops {
     void (*dispose)(void *);
     BOOL (*active)(void *);
     DWORD (*dispatch)(void *,const frontend_base_cancel *,const console_io_request *,console_io_reply *,frontend_base_result *);
-    DWORD (*input_pending)(void *,BOOL *);
     void (*finish)(void *);
 } frontend_base_ops;
 typedef struct frontend_base_service {
     /* Borrowed through successful stop. One host-owned, zero-initialized instance. */
     const common_frontend_key *key;
-    HANDLE notification,retire,broker,changed,input_ready;
+    HANDLE notification,broker,changed,input_ready;
     const frontend_base_ops *ops;
     void *context,*io;
     /* Owned by the pump. The reader finishes before disposal and DETACHED. */

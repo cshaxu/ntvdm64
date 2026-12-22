@@ -28,6 +28,7 @@ static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,cons
     fixture *f=context;
     CHECK(f->peer!=NULL);
     InterlockedIncrement(&f->calls);
+    if(request->operation==CONSOLE_IO_READ_INPUT)CHECK(ResetEvent(f->input));
     reply->result=TRUE;
     if(request->state.mode==6)reply->bytes=CONSOLE_IO_TILE_BYTES+1;
     if(request->bytes){
@@ -52,9 +53,8 @@ static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,cons
     }
     return 0;
 }
-static DWORD pending(void *context,BOOL *value){(void)context;*value=FALSE;return 0;}
 static void finish_host(void *context){InterlockedIncrement(&((fixture *)context)->finished);}
-static const frontend_base_ops ops={NULL,NULL,bind_host,NULL,active_host,dispatch_host,pending,finish_host};
+static const frontend_base_ops ops={NULL,NULL,bind_host,NULL,active_host,dispatch_host,finish_host};
 static DWORD connect_peer(fixture *f,HANDLE worker)
 {
     f->key.generation=7;
@@ -88,7 +88,8 @@ static void transfer(HANDLE pipe,BOOL write,void *data,DWORD size)
 static void request(fixture *f,DWORD mode,DWORD sequence,BOOL fragmented)
 {
     console_io_request q={CONSOLE_IO_VERSION,7,1,CONSOLE_IO_BARRIER};console_io_reply r={0};
-    q.operation=CONSOLE_IO_BARRIER;q.state.mode=mode;q.sequence=sequence;
+    q.operation=mode==7 ? CONSOLE_IO_PEEK_INPUT : mode==8 ? CONSOLE_IO_READ_INPUT : CONSOLE_IO_BARRIER;
+    q.state.mode=mode;q.sequence=sequence;
     q.bytes=fragmented ? 4 : 0;
     if(fragmented){
         transfer(f->peer,TRUE,&q,3);
@@ -127,6 +128,11 @@ int main(int argc,char **argv)
         CHECK(r.result && r.sequence==4);
         request(&a,0,5,TRUE);
         CHECK(a.calls==5);
+        CHECK(SetEvent(a.input) && WaitForSingleObject(a.channel.ready,5000)==WAIT_OBJECT_0);
+        request(&a,7,6,FALSE);
+        CHECK(WaitForSingleObject(a.channel.ready,0)==WAIT_OBJECT_0);
+        request(&a,8,7,FALSE);
+        CHECK(WaitForSingleObject(a.channel.ready,0)==WAIT_TIMEOUT);
     }
     stop(&a);CHECK(a.finished==1);
     ZeroMemory(&a,sizeof(a));CHECK(!start(&a,&wa));

@@ -66,7 +66,7 @@ static DWORD fixture_register_root(OPENNT_BASE_CONNECTION *root,DWORD pid,
     HANDLE process=NULL;
     DWORD error=OpenNtBaseServiceRetainPeer(root,pid,generation,&process);
     if(error)return error;
-    error=broker_frontend_admit(root,pid,generation,process,capability,capability,capability,NULL);
+    error=broker_frontend_admit(root,pid,generation,process,capability,capability,NULL);
     if(!error) {
         error=fixture_register_admitted(root,pid,generation,capability);
         broker_frontend_clear_admission(root);
@@ -256,18 +256,18 @@ static int frontend_completion_barrier(void)
     CHECK(OpenNtBaseServiceWaitFrontendConsoleRestored(caller,GetCurrentProcessId(),generation+1)==ERROR_ACCESS_DENIED);
     CHECK(!OpenNtBaseServiceWaitFrontendConsoleRestored(caller,GetCurrentProcessId(),generation));
     root->frontend.native.creator_generation=generation;
-    root->frontend.retire=CreateEventW(NULL,TRUE,FALSE,NULL);
     root->frontend.native.restored=CreateEventW(NULL,TRUE,FALSE,NULL);
-    CHECK(root->frontend.retire && root->frontend.native.restored);
+    CHECK(root->frontend.state_changed && root->frontend.native.restored);
+    CHECK(ResetEvent(root->frontend.state_changed));
     caller->retained_frontend_root=root->frontend.key.instance;
     /* A nested participant neither waits for nor retires the outer lease. */
     root->retained_frontend_root=root->frontend.key.instance;
     CHECK(!OpenNtBaseServiceWaitFrontendConsoleRestored(root,child.dwProcessId,root_generation));
-    CHECK(WaitForSingleObject(root->frontend.retire,0)==WAIT_TIMEOUT);
+    CHECK(WaitForSingleObject(root->frontend.state_changed,0)==WAIT_TIMEOUT);
     call.caller=caller;call.pid=GetCurrentProcessId();call.generation=generation;
     call.done=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(call.done);
     thread=CreateThread(NULL,0,call_frontend_completion,&call,0,NULL);CHECK(thread);
-    CHECK(WaitForSingleObject(root->frontend.retire,5000)==WAIT_OBJECT_0);
+    CHECK(WaitForSingleObject(root->frontend.state_changed,5000)==WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(call.done,0)==WAIT_TIMEOUT);
     EnterCriticalSection(&service->lock);
     root->frontend.close_draining=root->frontend.native.close_return_required=TRUE;
@@ -704,28 +704,28 @@ static int frontend_authority(void)
         OPENNT_BASE_CONNECTION *launcher=NULL,*root=NULL;
         HANDLE self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
         HANDLE capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-        HANDLE retire=CreateEventW(NULL,TRUE,FALSE,NULL),restored=CreateEventW(NULL,TRUE,FALSE,NULL);
+        HANDLE restored=CreateEventW(NULL,TRUE,FALSE,NULL);
         HANDLE startup_result=CreateEventW(NULL,TRUE,FALSE,NULL);
         HANDLE worker_cleanup=CreateEventW(NULL,TRUE,FALSE,NULL);
-        HANDLE selected=NULL,selected_cap=NULL,selected_retire=NULL,selected_restored=NULL,shutdown=NULL;
+        HANDLE selected=NULL,selected_cap=NULL,selected_restored=NULL,shutdown=NULL;
         PROCESS_INFORMATION child={0};
         STARTUPINFOA startup={sizeof(startup)};
         char image[MAX_PATH],command[MAX_PATH+32];
         DWORD launcher_generation=0,root_generation=0,create=0,closing=0;
         DWORD members[2];
-        CHECK(service && self && capability && retire && restored && startup_result);
+        CHECK(service && self && capability && restored && startup_result);
         CHECK(worker_cleanup && OpenNtBaseServiceConfigureEmptyNotify(service,
             frontend_notification_cleanup,worker_cleanup));
         CHECK(!OpenNtBaseServiceConnect(service,self,&launcher,&launcher_generation));
         CHECK(!OpenNtBaseServiceAcquireFrontendRoot(launcher,GetCurrentProcessId(),launcher_generation,
-            phase>=4 ? 0 : 1234,&create,&selected,&selected_cap,&selected_retire,&selected_restored) && create);
+            phase>=4 ? 0 : 1234,&create,&selected,&selected_cap,&selected_restored) && create);
         CHECK(GetModuleFileNameA(NULL,image,MAX_PATH));
         sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
         CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
             NULL,NULL,&startup,&child));
         CHECK(!OpenNtBaseServiceConnect(service,child.hProcess,&root,&root_generation));
         CHECK(!broker_frontend_admit(launcher,GetCurrentProcessId(),launcher_generation,
-            child.hProcess,capability,retire,restored,startup_result));
+            child.hProcess,capability,restored,startup_result));
         CHECK(OpenNtBaseServiceFrontendStartupResult(root,child.dwProcessId,root_generation,
             capability,0)==ERROR_ACCESS_DENIED);
         CHECK(WaitForSingleObject(startup_result,0)==WAIT_TIMEOUT);
@@ -740,7 +740,7 @@ static int frontend_authority(void)
             broker_frontend_clear_admission(launcher);
             CHECK(ResetEvent(startup_result));
             CHECK(!broker_frontend_admit(launcher,GetCurrentProcessId(),launcher_generation,
-                child.hProcess,capability,retire,restored,startup_result));
+                child.hProcess,capability,restored,startup_result));
         }
         CHECK(!fixture_register_admitted(root,child.dwProcessId,root_generation,capability));
         /* NTCON samples its attached Console before it leases the root.  The
@@ -753,11 +753,11 @@ static int frontend_authority(void)
          * attaches (for example a pseudoconsole message-only HWND).  The
          * creator reservation, not that presentation observation, admits it. */
         CHECK(!OpenNtBaseServiceRegisterFrontendLease(root,child.dwProcessId,root_generation,
-            phase>=4 ? 0 : 4321,GetCurrentProcessId(),borrowed,retire,restored));
+            phase>=4 ? 0 : 4321,GetCurrentProcessId(),borrowed,restored));
         CHECK(OpenNtBaseServiceFrontendStartupResult(launcher,GetCurrentProcessId(),launcher_generation,
             capability,0)==ERROR_ACCESS_DENIED);
         CHECK(OpenNtBaseServiceFrontendStartupResult(root,child.dwProcessId,root_generation,
-            retire,0)==ERROR_ACCESS_DENIED);
+            restored,0)==ERROR_ACCESS_DENIED);
         CHECK(OpenNtBaseServiceFrontendStartupResult(root,child.dwProcessId,root_generation+1,
             capability,0)==ERROR_ACCESS_DENIED);
         CHECK(WaitForSingleObject(startup_result,0)==WAIT_TIMEOUT);
@@ -863,7 +863,7 @@ authority_finish:
         CloseHandle(worker_cleanup);
         CHECK(TerminateProcess(child.hProcess,0));
         CloseHandle(child.hThread);CloseHandle(child.hProcess);
-        CloseHandle(capability);CloseHandle(retire);CloseHandle(restored);CloseHandle(self);
+        CloseHandle(capability);CloseHandle(restored);CloseHandle(self);
     }
     puts("PASS: authenticated startup, worker loss and explicit root retirement; live workerless roots park without expiry");
     return 0;
@@ -872,7 +872,7 @@ authority_finish:
 typedef struct FRONTEND_JOIN_WAIT_TEST {
     OPENNT_BASE_CONNECTION *caller;
     DWORD generation,error,create;
-    HANDLE process,capability,retire,restored;
+    HANDLE process,capability,restored;
 } FRONTEND_JOIN_WAIT_TEST;
 
 static DWORD WINAPI frontend_join_wait(void *context)
@@ -880,7 +880,7 @@ static DWORD WINAPI frontend_join_wait(void *context)
     FRONTEND_JOIN_WAIT_TEST *test=context;
     test->error=OpenNtBaseServiceAcquireFrontendRoot(test->caller,
         GetCurrentProcessId(),test->generation,1234,&test->create,
-        &test->process,&test->capability,&test->retire,&test->restored);
+        &test->process,&test->capability,&test->restored);
     return test->error;
 }
 
@@ -901,11 +901,10 @@ static int frontend_notification(BOOL baseline)
     HANDLE self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,
         FALSE,GetCurrentProcessId());
     HANDLE capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-    HANDLE retire=CreateEventW(NULL,TRUE,FALSE,NULL);
     HANDLE restored=CreateEventW(NULL,TRUE,FALSE,NULL);
     HANDLE startup_result=CreateEventW(NULL,TRUE,FALSE,NULL),thread,worker=NULL;
     HANDLE worker_cleanup=CreateEventW(NULL,TRUE,FALSE,NULL);
-    HANDLE selected=NULL,selected_cap=NULL,selected_retire=NULL,selected_restored=NULL;
+    HANDLE selected=NULL,selected_cap=NULL,selected_restored=NULL;
     PROCESS_INFORMATION child={0};STARTUPINFOA startup={sizeof(startup)};
     PROCESS_INFORMATION backend={0};
     OPENNT_BASE_CONNECTION *backend_connection=NULL;
@@ -916,22 +915,22 @@ static int frontend_notification(BOOL baseline)
     char image[MAX_PATH],command[MAX_PATH+32];
     DWORD generation=0,root_generation=0,create=0,nonce=0,candidate=0,request=0;
     DWORD notification,join_result,after_decision,after_completion;
-    CHECK(service && self && capability && retire && restored && startup_result);
+    CHECK(service && self && capability && restored && startup_result);
     CHECK(worker_cleanup && OpenNtBaseServiceConfigureEmptyNotify(service,
         frontend_notification_cleanup,worker_cleanup));
     CHECK(!OpenNtBaseServiceConnect(service,self,&launcher,&generation));
     CHECK(!OpenNtBaseServiceAcquireFrontendRoot(launcher,GetCurrentProcessId(),generation,
-        1234,&create,&selected,&selected_cap,&selected_retire,&selected_restored) && create);
+        1234,&create,&selected,&selected_cap,&selected_restored) && create);
     CHECK(GetModuleFileNameA(NULL,image,MAX_PATH));
     sprintf_s(command,sizeof(command),"\"%s\" --reservation-child",image);
     CHECK(CreateProcessA(NULL,command,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
         NULL,NULL,&startup,&child));
     CHECK(!OpenNtBaseServiceConnect(service,child.hProcess,&root,&root_generation));
     CHECK(!broker_frontend_admit(launcher,GetCurrentProcessId(),generation,
-        child.hProcess,capability,retire,restored,startup_result));
+        child.hProcess,capability,restored,startup_result));
     CHECK(!fixture_register_admitted(root,child.dwProcessId,root_generation,capability));
     CHECK(!OpenNtBaseServiceRegisterFrontendLease(root,child.dwProcessId,root_generation,
-        1234,GetCurrentProcessId(),TRUE,retire,restored));
+        1234,GetCurrentProcessId(),TRUE,restored));
     CHECK(!OpenNtBaseServiceFrontendStartupResult(root,child.dwProcessId,root_generation,capability,0));
     broker_frontend_clear_admission(launcher);
     if(overlap) {
@@ -978,7 +977,7 @@ static int frontend_notification(BOOL baseline)
         }
         CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
         CHECK(!waiting.error && waiting.create && !waiting.process &&
-            !waiting.capability && !waiting.retire && !waiting.restored);
+            !waiting.capability && !waiting.restored);
         broker_frontend_clear_admission(launcher);
         after_decision=after_completion=WAIT_TIMEOUT;
         join_result=waiting.error;
@@ -1022,9 +1021,9 @@ static int frontend_notification(BOOL baseline)
     after_completion=WaitForSingleObject(capability,0);
     if(phase==1) {
         CHECK(!join_result && !waiting.create && waiting.process && waiting.capability &&
-            waiting.retire && waiting.restored && GetProcessId(waiting.process)==child.dwProcessId);
+            waiting.restored && GetProcessId(waiting.process)==child.dwProcessId);
         CloseHandle(waiting.process);CloseHandle(waiting.capability);
-        CloseHandle(waiting.retire);CloseHandle(waiting.restored);
+        CloseHandle(waiting.restored);
     }
 notification_cleanup:
     CloseHandle(thread);
@@ -1035,11 +1034,11 @@ notification_cleanup:
     CHECK(TerminateProcess(child.hProcess,0));
     CHECK(WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
     CloseHandle(child.hThread);CloseHandle(child.hProcess);
-    CloseHandle(startup_result);CloseHandle(capability);CloseHandle(retire);
+    CloseHandle(startup_result);CloseHandle(capability);
     CloseHandle(restored);CloseHandle(self);
     CloseHandle(worker_cleanup);
     if(phase!=1 && phase<4)CHECK(join_result==ERROR_ACCESS_DENIED && !waiting.create && !waiting.process &&
-        !waiting.capability && !waiting.retire && !waiting.restored);
+        !waiting.capability && !waiting.restored);
     printf("frontend notification after empty-channel check: %lu; baseline=%u\n",
         notification,(unsigned)baseline);
     CHECK(notification==(baseline ? WAIT_TIMEOUT : WAIT_OBJECT_0));
@@ -2029,7 +2028,7 @@ int main(int argc,char **argv)
         /* Use the actual caller-created-root admission. Console association
          * is established separately by the root's authenticated sample. */
         CHECK(!broker_frontend_admit(launcher,GetCurrentProcessId(),launcherGeneration,
-            rootProcess.hProcess,capability,capability,capability,NULL));
+            rootProcess.hProcess,capability,capability,NULL));
         CHECK(!fixture_register_admitted(rootConnection,rootProcess.dwProcessId,
             rootGeneration,capability));
         broker_frontend_clear_admission(launcher);

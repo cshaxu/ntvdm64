@@ -60,8 +60,8 @@ error_status_t Client_FrontendNotice(KEY_ARGS,unsigned long action)
     KEY_FAIL();return 0;
 }
 error_status_t Client_RegisterFrontendLease(KEY_ARGS,LONGLONG window,unsigned long creator,
-    unsigned long borrowed,HANDLE retire,HANDLE restored)
-{(void)window;(void)creator;(void)borrowed;(void)retire;(void)restored;KEY_FAIL();return 0;}
+    unsigned long borrowed,HANDLE restored)
+{(void)window;(void)creator;(void)borrowed;(void)restored;KEY_FAIL();return 0;}
 error_status_t Client_FrontendJoinCandidate(KEY_ARGS,unsigned long *nonce,unsigned long *pid)
 {(void)nonce;(void)pid;KEY_FAIL();return 0;}
 error_status_t Client_FrontendJoinDecision(KEY_ARGS,unsigned long nonce,unsigned long same)
@@ -83,11 +83,11 @@ error_status_t Client_RegisterFrontendRoot(PRPC_ASYNC_STATE async,handle_t bindi
 }
 error_status_t Client_RegisterEmbeddedFrontend(PRPC_ASYNC_STATE async,handle_t binding,
     VDM_CONNECTION connection,HANDLE process,unsigned long generation,LONGLONG vm,LONGLONG incarnation,
-    common_frontend_key *key,HANDLE *notification,HANDLE *retire,HANDLE *event)
+    common_frontend_key *key,HANDLE *notification,HANDLE *event)
 {
     peer(binding,connection,process,generation);
     CHECK(async && vm==2 && incarnation==3 && key);
-    *notification=attachment(0);*retire=attachment(1);*event=attachment(2);
+    *notification=attachment(0);*event=attachment(1);
     RpcRaiseException(mode==1 ? ERROR_ACCESS_DENIED : RPC_S_CALL_FAILED);return ERROR_SUCCESS;
 }
 static void facade_keys(void)
@@ -101,7 +101,7 @@ static void facade_keys(void)
         mode=pass;initial=calls;
         want=i<3 ? ERROR_INVALID_PARAMETER : (mode==1 ? ERROR_ACCESS_DENIED : RPC_S_CALL_FAILED);
         CHECK(OpenNtBaseClientFrontendNotice(keys[i],FE_NOTICE_QUIESCED)==want);
-        CHECK(OpenNtBaseClientRegisterFrontendLease(keys[i],0,0,FALSE,NULL,NULL)==want);
+        CHECK(OpenNtBaseClientRegisterFrontendLease(keys[i],0,0,FALSE,NULL)==want);
         a=b=91;
         CHECK(OpenNtBaseClientFrontendJoinCandidate(keys[i],&a,&b)==want);CHECK(a==0 && b==0);
         CHECK(OpenNtBaseClientFrontendJoinDecision(keys[i],1,FALSE)==want);
@@ -178,8 +178,8 @@ int main(void)
         CHECK(OpenNtBaseClientRetireWorkerlessFrontend(&frontend_key,&retired)==want);CHECK(retired==77);
         CHECK(OpenNtBaseClientRegisterFrontendRoot(expected.process,&key,&event)==want);
         CHECK(!event && !key.instance && !key.generation);closed(1);
-        CHECK(OpenNtBaseClientRegisterEmbeddedFrontend(&location,&key,&root,&restored,&event)==want);
-        CHECK(!root && !restored && !event && !key.instance && !key.generation);closed(3);
+        CHECK(OpenNtBaseClientRegisterEmbeddedFrontend(&location,&key,&root,&event)==want);
+        CHECK(!root && !event && !key.instance && !key.generation);closed(2);
         CHECK(OpenNtBaseClientFrontendNotice(&frontend_key,FE_NOTICE_RESTORED)==want);
         CHECK(OpenNtBaseClientWaitFrontendConsoleRestored()==want);
         CHECK(OpenNtBaseClientFrontendStartupResult(expected.process,ERROR_WRITE_FAULT)==want);

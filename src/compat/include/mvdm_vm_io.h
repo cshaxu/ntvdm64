@@ -14,7 +14,6 @@ struct mvdm_vm_input_job {
 struct compat_console_endpoint;
 typedef DWORD (*mvdm_vm_modal_fn)(struct compat_console_endpoint *,BOOL,DWORD);
 void mvdm_vm_io_bind_modal(mvdm_vm_io *,mvdm_vm_modal_fn,struct compat_console_endpoint *);
-DWORD mvdm_vm_input_pending(mvdm_vm_input *,BOOL *);
 DWORD mvdm_vm_input_return(mvdm_vm_input *,uint32_t,uint64_t);
 DWORD mvdm_vm_io_create(ntvdm_vm_text *,mvdm_vm_continuation *,const char *,mvdm_vm_io **);
 mvdm_vm_input *mvdm_vm_io_input(mvdm_vm_io *);

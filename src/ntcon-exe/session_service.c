@@ -16,7 +16,6 @@ DWORD frontend_retire_console(void *context,DWORD action)
     }
     error=frontend_session_park(scope->presentation);
     if(error)return error;
-    if(!ResetEvent(scope->base.retire))return GetLastError();
     return OpenNtBaseClientFrontendNotice(scope->base.key,FE_NOTICE_READY);
 }
 
@@ -62,11 +61,11 @@ DWORD frontend_service_close(frontend_session_service *scope)
     return ERROR_SUCCESS;
 }
 DWORD frontend_service_start_process(const common_frontend_key *key,HANDLE notification,
-    HANDLE changed,HANDLE retire,frontend_session_service **output)
+    HANDLE changed,frontend_session_service **output)
 {
     frontend_session_service *scope;
     DWORD error;
-    if(!key || !key->instance || !key->generation || !output || !notification || !changed || !retire)
+    if(!key || !key->instance || !key->generation || !output || !notification || !changed)
         return ERROR_INVALID_PARAMETER;
     *output=NULL;
     scope=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*scope));
@@ -74,7 +73,6 @@ DWORD frontend_service_start_process(const common_frontend_key *key,HANDLE notif
     scope->base.key=key;
     scope->base.notification=notification;
     scope->base.changed=changed;
-    scope->base.retire=retire;
     scope->base.ops=&frontend_console_ops;
     scope->base.context=scope;
     error=OpenNtBaseClientBrokerProcess(&scope->base.broker);

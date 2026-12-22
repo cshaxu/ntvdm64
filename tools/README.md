@@ -136,8 +136,14 @@ Win16 control messages, guest Edit memory, Undo/Redo and task retirement.
 Research-only fixture switches stay opt-in.
 
 Check `build/delivery-ID/` for inputs, package, backup, times.txt, Full results
-and synchronization. Publication verifies the host at O:\WINNT and assets/release.
-Addons go to assets/release only. A copy or test failure triggers rollback.
+and synchronization. Publication normally verifies the host at O:\WINNT and assets/release.
+If the existing stage tool detects a Windows sharing violation opening an
+installed image for write without changing it, the run records that path in
+backup/occupied.txt and publishes only to assets/release. The same selection
+applies to verification, rollback and retry. Other errors still fail.
+Addons go to assets/release only. A copy failure rolls back only its own
+destination. Each successful site has an independent receipt in backup.
+A test failure rejects the candidate at all selected sites.
 If a run stopped after publication without a final receipt (including
 a change of inputs during testing), use `tools/delivery.cmd rollback RUN`.
 The script verifies the entire current publication and backup index before

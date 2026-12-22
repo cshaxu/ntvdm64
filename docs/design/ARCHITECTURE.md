@@ -20,6 +20,13 @@ while connected. Thread count does not imply separate process RPC connections.
 Frontend instances may share the authenticated process connection, with explicit
 instance selection on each call and no ambient current-frontend selector.
 
+Protocol 77 uses the frontend state-change event to recheck the broker
+decision for both native and VM retirement. There is no separate retirement
+handle. VM registration rollback without a pump checks again after each
+change until final close or broker loss. The manual work event covers joins
+and the one selected route. The broker clears that pointer before unlinking
+a route under the service lock.
+
 Direct frontend/backend pipes carry user I/O and its protocol requests/replies,
 including input reads and presentation acknowledgements. NTSRV exclusively owns
 cross-component task admission, association, handoff and lifecycle control.

@@ -387,7 +387,7 @@ DWORD OpenNtBaseServiceFrontendUsage(OPENNT_BASE_CONNECTION *root,DWORD pid,
     if(!OpenNtBaseServicePeer(root,pid,generation) || !root->frontend.capability)goto done;
     for(link=root->service->connections.Flink;link!=&root->service->connections;link=link->Flink){
         OPENNT_BASE_CONNECTION *caller=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-        if(caller->frontend_request_root==root->frontend.key.instance || caller->frontend_channel_root==root->frontend.key.instance)
+        if(caller->frontend_channel_root==root->frontend.key.instance)
             pending_count=1;
         if(caller->native_activity_root==root->frontend.key.instance && caller->native_inflight &&
             WaitForSingleObject(caller->process.ProcessHandle,0)==WAIT_TIMEOUT)
@@ -625,7 +625,7 @@ void service_advance_terminal_root_retire(OPENNT_BASE_SERVICE *service,uint64_t 
         if(other->retained_frontend_root!=root_generation)continue;
         if((other->pending_creation && !other->registered_worker) ||
             (other->parent_wait && WaitForSingleObject(other->parent_wait,0)==WAIT_TIMEOUT) ||
-            other->frontend_request_root==root_generation || other->frontend_channel_root==root_generation) {
+            other->frontend_channel_root==root_generation) {
             pending=TRUE;break;
         }
     }

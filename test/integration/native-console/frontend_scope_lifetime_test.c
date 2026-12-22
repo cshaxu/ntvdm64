@@ -20,7 +20,7 @@ static const common_frontend_key fixture_frontend={7,11};
 #define COUNT 34
 typedef struct { HANDLE thread,release; DWORD index; } fixture_channel;
 static fixture_channel *channels[COUNT];
-static HANDLE notification,ready,retirement_state,retire;
+static HANDLE notification,ready,retirement_state;
 static CRITICAL_SECTION lock;
 static DWORD pending,created,disconnects;
 static BOOL disconnect_pending;
@@ -53,7 +53,7 @@ static DWORD fixture_frontend_start(PCWSTR image,frontend_connection *connection
     CHECK(DuplicateHandle(GetCurrentProcess(),notification,GetCurrentProcess(),&connection->capability,SYNCHRONIZE,TRUE,0));
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),&connection->process,SYNCHRONIZE,FALSE,0));
     retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(retirement_state);
-    error=frontend_service_start_process(&fixture_frontend,notification,retirement_state,retire,&fixture_service);
+    error=frontend_service_start_process(&fixture_frontend,notification,retirement_state,&fixture_service);
     return error;
 }
 DWORD OpenNtBaseClientStartFrontend(uint64_t window,BOOL borrowed,HANDLE *root,
@@ -232,7 +232,7 @@ static void service_controls_retirement(void)
     retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);
     CHECK(creator && usage_seen && park_seen && retirement_state);
     retirement_mode=TRUE;usage_pending=1;
-    CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,retire,&service));
+    CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,&service));
     CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(usage_seen,5000)==WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(frontend_service_thread(service),0)==WAIT_TIMEOUT);
@@ -268,7 +268,7 @@ static void service_controls_fault(void)
         restore_error=scenario==3 ? ERROR_WRITE_FAULT : 0;
         InterlockedExchange(&broker_shutdown,0);
         CHECK(ResetEvent(notification));
-        CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,retire,&service));
+        CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,&service));
         CHECK(SetEvent(notification));
         CHECK(WaitForSingleObject(fault_seen,5000)==WAIT_OBJECT_0);
         CHECK(WaitForSingleObject(frontend_service_thread(service),50)==WAIT_TIMEOUT);
@@ -337,7 +337,6 @@ int main(void)
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE",NULL));
     InitializeCriticalSection(&lock);
     ready=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(ready);
-    retire=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(retire);
     disconnect_seen=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(disconnect_seen);
     CHECK(fixture_scope_begin(&scope,FALSE)==0);
     CHECK(scope && !run16_frontend_scope_capability(NULL));
@@ -449,7 +448,7 @@ int main(void)
     for (i=0;i<COUNT;++i) CHECK(!channels[i]);
     service_controls_retirement();
     service_controls_fault();
-    CloseHandle(retire);CloseHandle(notification);CloseHandle(ready);CloseHandle(disconnect_seen);DeleteCriticalSection(&lock);
+    CloseHandle(notification);CloseHandle(ready);CloseHandle(disconnect_seen);DeleteCriticalSection(&lock);
     puts("PASS completed channels reclaimed; live channel preserved; final join complete");
     return 0;
 }

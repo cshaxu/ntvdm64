@@ -231,13 +231,12 @@ done:
 static DWORD instance_rpc_begin(common_frontend_key keys[2],HANDLE events[4])
 {
     common_frontend_location location={0,1};common_frontend_key bad={0};
-    HANDLE first=NULL,second=NULL,changed=NULL;DWORD error,i,request;
+    HANDLE first=NULL,second=NULL;DWORD error,i,request;
     for(i=0;i<2;++i) {
         location.vm=i;
-        error=OpenNtBaseClientRegisterEmbeddedFrontend(&location,&keys[i],&events[i*2],&events[i*2+1],&changed);
+        error=OpenNtBaseClientRegisterEmbeddedFrontend(&location,&keys[i],&events[i*2],&events[i*2+1]);
         if(error)return error;
-        if(!changed)return ERROR_INVALID_DATA;
-        CloseHandle(changed);
+        if(!events[i*2+1])return ERROR_INVALID_DATA;
     }
     if(keys[0].instance==keys[1].instance)return ERROR_INVALID_DATA;
     {
@@ -256,8 +255,8 @@ static DWORD instance_rpc_begin(common_frontend_key keys[2],HANDLE events[4])
         for(i=0;i<2;++i)if(contexts[i])CloseHandle(contexts[i]);
         if(error)return error;
     }
-    error=OpenNtBaseClientRegisterEmbeddedFrontend(&location,&bad,&first,&second,&changed);
-    if(error!=ERROR_ALREADY_EXISTS || first || second || changed)return ERROR_INVALID_DATA;
+    error=OpenNtBaseClientRegisterEmbeddedFrontend(&location,&bad,&first,&second);
+    if(error!=ERROR_ALREADY_EXISTS || first || second)return ERROR_INVALID_DATA;
     bad=keys[0];++bad.generation;
     error=OpenNtBaseClientFrontendRequest(&bad,&request,&first);
     if(error!=ERROR_ACCESS_DENIED || first)return ERROR_INVALID_DATA;
@@ -288,12 +287,9 @@ typedef struct vm_host_fixture {
     DTASKMGR_KEY first_row;
 } vm_host_fixture;
 HANDLE mvdm_vm_io_ready(mvdm_vm_io *io){return io->input.ready;}
-mvdm_vm_input *mvdm_vm_io_input(mvdm_vm_io *io){return &io->input;}
 DWORD mvdm_vm_io_dispatch(mvdm_vm_io *io,const HANDLE cancel[4],
     const console_io_request *request,console_io_reply *reply)
 {(void)io;(void)cancel;(void)request;(void)reply;return ERROR_NOT_SUPPORTED;}
-DWORD mvdm_vm_input_pending(mvdm_vm_input *input,BOOL *pending)
-{*pending=input->count!=0;return ERROR_SUCCESS;}
 void mvdm_vm_io_finish(mvdm_vm_io *io){(void)io;}
 static DWORD vm_snapshot(vm_host_fixture *fixture,BOOL first_present)
 {
@@ -468,7 +464,7 @@ int wmain(int argc,WCHAR **argv)
     if(argc==2 && !wcscmp(argv[1],L"--cui-worker"))return result_worker();
     if(argc==2 && !wcscmp(argv[1],L"--frontend-instances"))return native_io_error(TRUE);
     if(argc==2 && !wcscmp(argv[1],L"--native-io-error"))return native_io_error(FALSE);
-    if(argc==8 && !wcscmp(argv[1],L"--session"))return rejected_peer(
+    if(argc==7 && !wcscmp(argv[1],L"--session"))return rejected_peer(
         (HANDLE)(UINT_PTR)wcstoul(argv[2],NULL,16),(HANDLE)(UINT_PTR)wcstoul(argv[3],NULL,16));
     if(argc==3 && !wcscmp(argv[1],L"--identity"))return identity_role(argv[2]);
     if(argc==2 && !wcscmp(argv[1],L"--startup-rejections"))return startup_failures();

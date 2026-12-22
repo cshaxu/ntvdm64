@@ -90,7 +90,6 @@ BOOL OpenNtBaseServiceStop(OPENNT_BASE_SERVICE *service)
         connection=CONTAINING_RECORD(entry,OPENNT_BASE_CONNECTION,retired_link);
         service_release_frontend_instances(connection);
         if (connection->frontend.capability) CloseHandle(connection->frontend.capability);
-        if (connection->frontend.retire) CloseHandle(connection->frontend.retire);
         if (connection->frontend.native.restored) CloseHandle(connection->frontend.native.restored);
         if (connection->frontend.state_changed) CloseHandle(connection->frontend.state_changed);
         if (connection->worker_io_release) CloseHandle(connection->worker_io_release);
@@ -322,7 +321,6 @@ DWORD OpenNtBaseServiceDisconnect(OPENNT_BASE_CONNECTION *connection)
             (void)UnregisterWaitEx(connection->frontend_exit_watch,INVALID_HANDLE_VALUE);
         if(connection->frontend_exit_process)CloseHandle(connection->frontend_exit_process);
         if (connection->frontend.capability) CloseHandle(connection->frontend.capability);
-        if (connection->frontend.retire) CloseHandle(connection->frontend.retire);
         if (connection->frontend.native.restored) CloseHandle(connection->frontend.native.restored);
         if (connection->frontend.state_changed) CloseHandle(connection->frontend.state_changed);
         if (connection->worker_io_release) CloseHandle(connection->worker_io_release);

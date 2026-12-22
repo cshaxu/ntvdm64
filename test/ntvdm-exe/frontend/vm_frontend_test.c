@@ -10,7 +10,7 @@
 typedef struct slot {
     common_frontend_location location;
     common_frontend_key key;
-    HANDLE notify,retire,changed,peer,attached,close_seen,close_release;
+    HANDLE notify,changed,peer,attached,close_seen,close_release;
     BOOL closed,used,pending,attach_failure;
     DWORD sequence;
 } slot;
@@ -39,19 +39,18 @@ DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE frontend,HANDLE *out)
     return *out ? ERROR_SUCCESS : GetLastError();
 }
 DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *location,
-    common_frontend_key *key,HANDLE *notification,HANDLE *retire,HANDLE *changed)
+    common_frontend_key *key,HANDLE *notification,HANDLE *changed)
 {
     unsigned i;
     for(i=0;i<4;++i)if(!slots[i].used) {
         slot *s=&slots[i];ZeroMemory(s,sizeof(*s));s->used=TRUE;s->location=*location;
         s->key.instance=++serial;s->key.generation=serial;*key=s->key;
         s->notify=CreateEventW(NULL,TRUE,FALSE,NULL);
-        s->retire=CreateEventW(NULL,TRUE,FALSE,NULL);
         s->changed=CreateEventW(NULL,FALSE,FALSE,NULL);
         s->attached=CreateEventW(NULL,TRUE,FALSE,NULL);
         s->close_seen=CreateEventW(NULL,TRUE,FALSE,NULL);
-        CHECK(s->notify && s->retire && s->changed && s->attached && s->close_seen);
-        CHECK(!copy(s->notify,notification));CHECK(!copy(s->retire,retire));
+        CHECK(s->notify && s->changed && s->attached && s->close_seen);
+        CHECK(!copy(s->notify,notification));
         if(!fail_state)CHECK(!copy(s->changed,changed));
         return 0;
     }
@@ -65,7 +64,7 @@ DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DW
 }
 static void clear_slot(slot *s)
 {
-    CloseHandle(s->notify);CloseHandle(s->retire);CloseHandle(s->changed);
+    CloseHandle(s->notify);CloseHandle(s->changed);
     CloseHandle(s->attached);CloseHandle(s->close_seen);
     if(s->peer)CloseHandle(s->peer);
     s->used=FALSE;
@@ -81,7 +80,7 @@ DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum fronten
     CHECK(action==FE_NOTICE_CLOSE);
     SetEvent(s->close_seen);
     if(s->close_release)CHECK(WaitForSingleObject(s->close_release,5000)==WAIT_OBJECT_0);
-    s->closed=TRUE;SetEvent(s->retire);SetEvent(s->changed);return 0;
+    s->closed=TRUE;SetEvent(s->changed);return 0;
 }
 DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *id,HANDLE *worker)
 {
@@ -103,7 +102,6 @@ DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD
 /* Link at the provider boundary so dispatch and result handling run in the real channel. */
 struct mvdm_vm_io { mvdm_vm_input input; LONG calls,finished; HANDLE entered,release; };
 HANDLE mvdm_vm_io_ready(mvdm_vm_io *io){return io->input.ready;}
-mvdm_vm_input *mvdm_vm_io_input(mvdm_vm_io *io){return &io->input;}
 DWORD mvdm_vm_io_dispatch(mvdm_vm_io *state,const HANDLE cancel[4],
     const console_io_request *req,console_io_reply *reply)
 {
@@ -121,8 +119,6 @@ DWORD mvdm_vm_io_dispatch(mvdm_vm_io *state,const HANDLE cancel[4],
     reply->error=req->state.mode==2 ? ERROR_INVALID_DATA : ERROR_SUCCESS;
     reply->result=!reply->error;reply->state.count=req->state.count;return 0;
 }
-DWORD mvdm_vm_input_pending(mvdm_vm_input *input,BOOL *value)
-{*value=input->count!=0;return 0;}
 void mvdm_vm_io_finish(mvdm_vm_io *io){InterlockedIncrement(&io->finished);}
 
 static void transfer(HANDLE pipe,BOOL write,void *data,DWORD bytes)

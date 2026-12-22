@@ -32,12 +32,12 @@ DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DW
     return error;
 }
 
-static DWORD registration(DWORD error,common_frontend_key *key,HANDLE *changed,HANDLE *notification,HANDLE *retire)
+static DWORD registration(DWORD error,common_frontend_key *key,HANDLE *changed,HANDLE *notification)
 {
-    if(!error && (!identified(key) || !*changed || (notification && (!*notification || !*retire))))
+    if(!error && (!identified(key) || !*changed || (notification && !*notification)))
         error=ERROR_INVALID_DATA;
     if(error)ZeroMemory(key,sizeof(*key));
-    return base_release(error,changed,notification,retire);
+    return base_release(error,changed,notification,NULL);
 }
 DWORD OpenNtBaseClientRegisterFrontendRoot(HANDLE token,common_frontend_key *key,HANDLE *changed)
 {
@@ -45,23 +45,23 @@ DWORD OpenNtBaseClientRegisterFrontendRoot(HANDLE token,common_frontend_key *key
     if(!key || !changed)return ERROR_INVALID_PARAMETER;
     *changed=NULL;
     BASE_CALL(error,Client_RegisterFrontendRoot,token,key,changed);
-    return registration(error,key,changed,NULL,NULL);
+    return registration(error,key,changed,NULL);
 }
 DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *where,common_frontend_key *key,
-    HANDLE *notification,HANDLE *retire,HANDLE *changed)
+    HANDLE *notification,HANDLE *changed)
 {
     DWORD error;
-    if(!where || !key || !notification || !retire || !changed)return ERROR_INVALID_PARAMETER;
-    *notification=*retire=*changed=NULL;
-    BASE_CALL(error,Client_RegisterEmbeddedFrontend,where->vm,where->incarnation,key,notification,retire,changed);
-    return registration(error,key,changed,notification,retire);
+    if(!where || !key || !notification || !changed)return ERROR_INVALID_PARAMETER;
+    *notification=*changed=NULL;
+    BASE_CALL(error,Client_RegisterEmbeddedFrontend,where->vm,where->incarnation,key,notification,changed);
+    return registration(error,key,changed,notification);
 }
 
 DWORD OpenNtBaseClientRegisterFrontendLease(const common_frontend_key *key,uint64_t window,DWORD creator,
-    BOOL borrowed,HANDLE retire,HANDLE restored)
+    BOOL borrowed,HANDLE restored)
 {
     if(!identified(key))return ERROR_INVALID_PARAMETER;
-    BASE_RETURN(Client_RegisterFrontendLease,*key,window,creator,!!borrowed,retire,restored);
+    BASE_RETURN(Client_RegisterFrontendLease,*key,window,creator,!!borrowed,restored);
 }
 DWORD OpenNtBaseClientFrontendJoinCandidate(const common_frontend_key *key,DWORD *nonce,DWORD *pid)
 {

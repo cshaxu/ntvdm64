@@ -113,9 +113,9 @@ for (const name of [manifestName, 'release-manifest.json'])
     fs.copyFileSync(manifest, path.join(installed, 'system32', name));
 fs.cpSync(assets, path.join(out, 'addons'), { recursive: true });
 fs.writeFileSync(path.join(out, 'addons.txt'), hashFile(path.join(assets, 'addon-manifest.json')));
-function delivery(failure) {
+function delivery(failure, split=false) {
     fs.writeFileSync(path.join(out, 'built.txt'), hashFile(path.join(pkg, manifestName)));
-    const result = spawnSync(cmake, ['-Dout=' + out.replaceAll('\\', '/'), '-Dimages=' + packageComponents.join(';'),
+    const result = spawnSync(cmake, ['-Dsplit=' + Number(split), '-Dout=' + out.replaceAll('\\', '/'), '-Dimages=' + packageComponents.join(';'),
         '-P', path.join(repo, 'test/tools/build/verify-delivery-package.cmake')], { encoding: 'utf8', windowsHide: true });
     if (result.error) throw result.error;
     if (!failure) return assert.equal(result.status, 0, result.stderr);
@@ -134,6 +134,18 @@ delivery(/Invalid product manifest/);
 fs.copyFileSync(manifest, path.join(pkg, manifestName));
 fs.appendFileSync(path.join(installed, 'system32/ntsrv.exe'), 'changed');
 delivery(/Hash mismatch/);
+// Force the second runtime write to fail after the repository committed.
+const [first, second] = rows.map(row => row.Name);
+const staged = path.join(out,'addons',first);
+const local = path.join(installed,'system32',first);
+fs.appendFileSync(staged,'previous');
+fs.appendFileSync(local,'previous');
+fs.appendFileSync(path.join(installed,'system32',second),'previous');
+const previous = hashFile(local);
+delivery(/Publication failed/,true);
+assert.equal(hashFile(staged),hashFile(path.join(system,first)));
+assert.equal(hashFile(local),previous);
+console.log('PASS independent rollback after repository commit');
 console.log('PASS complete delivery, missing image, wrong image, partial manifest and destination mismatch');
 if (Scope === 'delivery') {
     writeJson(path.join(out, 'result.json'), { passed: true, scope: Scope, images: rows.length,

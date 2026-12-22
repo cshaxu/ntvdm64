@@ -4,27 +4,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-static DWORD transfer(frontend_base_service *s,BOOL write,void *data,DWORD size) {
+static DWORD wait_transfer(void *context,BOOL write) {
+    frontend_base_service *s=context;
     HANDLE waits[]={s->cancel.stop,s->cancel.worker,s->event,s->input_ready};
-    for(DWORD n,offset=0;offset<size;offset+=n){
-        common_pipe_operation op;
-        if(WaitForSingleObject(s->cancel.stop,0)==WAIT_OBJECT_0)return ERROR_OPERATION_ABORTED;
-        DWORD error=common_pipe_begin(&op,s->pipe,s->event,write,(BYTE *)data+offset,size-offset,&n);
-        if(error!=ERROR_IO_PENDING){if(error)return error;continue;}
-        BOOL listen=!write && !s->pending && (!s->ops->active || s->ops->active(s->io));
-        DWORD wake=WaitForMultipleObjects(listen ? 4 : 3,waits,FALSE,INFINITE);
-        if(wake==WAIT_OBJECT_0+3){
-            s->pending=SetEvent(s->ready);
-            wake=s->pending ? WaitForMultipleObjects(3,waits,FALSE,INFINITE) : WAIT_FAILED;
-        }
-        if(wake!=WAIT_OBJECT_0+2){
-            error=wake==WAIT_FAILED ? GetLastError() : wake==WAIT_OBJECT_0 ? ERROR_OPERATION_ABORTED : ERROR_PROCESS_ABORTED;
-            common_pipe_cancel_drain(&op);
-            return error;
-        }
-        if((error=common_pipe_finish(&op,&n)))return error;
+    BOOL listen=!write && !s->pending && (!s->ops->active || s->ops->active(s->io));
+    DWORD wake=WaitForMultipleObjects(listen ? 4 : 3,waits,FALSE,INFINITE);
+    if(wake==WAIT_OBJECT_0+3){
+        if(!SetEvent(s->ready))return GetLastError();
+        s->pending=TRUE;
+        wake=WaitForMultipleObjects(3,waits,FALSE,INFINITE);
     }
-    return 0;
+    return wake==WAIT_OBJECT_0+2 ? 0 : wake==WAIT_FAILED ? GetLastError() :
+           wake==WAIT_OBJECT_0 ? ERROR_OPERATION_ABORTED : ERROR_PROCESS_ABORTED;
+}
+static DWORD transfer(frontend_base_service *s,BOOL write,void *data,DWORD size) {
+    return common_pipe_transfer(s->pipe,s->cancel.worker,s->cancel.stop,s->event,write,data,size,wait_transfer,s);
 }
 
 static DWORD WINAPI read_loop(void *context) {
@@ -48,7 +42,7 @@ static DWORD WINAPI read_loop(void *context) {
         if((error=s->ops->dispatch(s->io,&s->cancel,&q,&r,&result)))break;
         if(q.operation==CONSOLE_IO_READ_INPUT || q.operation==CONSOLE_IO_PEEK_INPUT){
             if(!ResetEvent(s->ready)){error=GetLastError();break;}
-            if((error=s->ops->input_pending(s->io,&s->pending)))break;
+            s->pending=(!s->ops->active || s->ops->active(s->io)) && WaitForSingleObject(s->input_ready,0)==WAIT_OBJECT_0;
             if(s->pending && !SetEvent(s->ready)){error=GetLastError();break;}
         }
         if(result.reply){

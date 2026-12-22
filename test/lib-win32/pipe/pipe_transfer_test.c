@@ -56,49 +56,57 @@ static void reset_case(void)
     stop_result=WAIT_TIMEOUT;pending=FALSE;eof=FALSE;fail_result=FALSE;
     cancels=drains=calls=0;
 }
+static DWORD interrupt(void *context,BOOL write)
+{
+    CHECK(context==&remaining && write && pending);
+    return ERROR_PROCESS_ABORTED;
+}
 int main(void)
 {
     BYTE bytes[17];DWORD error;
     reset_case();
-    CHECK(!common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17));
+    CHECK(!common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17,NULL,NULL));
     CHECK(calls==6 && remaining==0);
     reset_case();pending=TRUE;
     /* Both I/O and peer death are signaled: Windows wait returns index zero.
      * Every partial completed chunk must win, not be discarded as peer loss. */
-    CHECK(!common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,TRUE,bytes,17));
+    CHECK(!common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,TRUE,bytes,17,NULL,NULL));
     CHECK(calls==6 && remaining==0 && !cancels && !drains);
     reset_case();pending=TRUE;wait_result=WAIT_OBJECT_0+1;
-    error=common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17);
+    error=common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17,NULL,NULL);
     CHECK(error==ERROR_BROKEN_PIPE && cancels==1 && drains==1);
     reset_case();pending=TRUE;wait_result=WAIT_OBJECT_0+2;
-    error=common_pipe_transfer((HANDLE)4,(HANDLE)2,(HANDLE)3,(HANDLE)1,TRUE,bytes,17);
+    error=common_pipe_transfer((HANDLE)4,(HANDLE)2,(HANDLE)3,(HANDLE)1,TRUE,bytes,17,NULL,NULL);
     CHECK(error==ERROR_OPERATION_ABORTED && cancels==1 && drains==1);
     reset_case();stop_result=WAIT_OBJECT_0;
-    CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,(HANDLE)3,(HANDLE)1,FALSE,bytes,17)==ERROR_OPERATION_ABORTED);
+    CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,(HANDLE)3,(HANDLE)1,FALSE,bytes,17,NULL,NULL)==ERROR_OPERATION_ABORTED);
     CHECK(!calls && !cancels && !drains);
     reset_case();eof=TRUE;
-    CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17)==ERROR_BROKEN_PIPE);
+    CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17,NULL,NULL)==ERROR_BROKEN_PIPE);
     reset_case();pending=TRUE;fail_result=ERROR_BROKEN_PIPE;
-    CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17)==ERROR_BROKEN_PIPE);
+    CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17,NULL,NULL)==ERROR_BROKEN_PIPE);
     CHECK(!cancels && !drains);
     reset_case();pending=TRUE;fail_result=ERROR_IO_INCOMPLETE;
-    CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17)==ERROR_IO_INCOMPLETE);
+    CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,bytes,17,NULL,NULL)==ERROR_IO_INCOMPLETE);
     CHECK(calls==1 && cancels==1 && drains==1);
     reset_case();
-    CHECK(!common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,NULL,0));
+    CHECK(!common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,FALSE,NULL,0,NULL,NULL));
     CHECK(!calls);
     reset_case();pending=TRUE;wait_result=WAIT_FAILED;
     CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,
-        FALSE,bytes,17)==ERROR_INVALID_HANDLE);
+        FALSE,bytes,17,NULL,NULL)==ERROR_INVALID_HANDLE);
     CHECK(calls==1 && cancels==1 && drains==1);
     reset_case();step=18;
     CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,
-        FALSE,bytes,17)==ERROR_BROKEN_PIPE);
+        FALSE,bytes,17,NULL,NULL)==ERROR_BROKEN_PIPE);
     CHECK(calls==1);
     reset_case();
     CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,
-        FALSE,NULL,17)==ERROR_INVALID_PARAMETER);
+        FALSE,NULL,17,NULL,NULL)==ERROR_INVALID_PARAMETER);
     CHECK(!calls);
+    reset_case();pending=TRUE;
+    CHECK(common_pipe_transfer((HANDLE)4,(HANDLE)2,NULL,(HANDLE)1,TRUE,bytes,17,interrupt,&remaining)==ERROR_PROCESS_ABORTED);
+    CHECK(calls==1 && cancels==1 && drains==1);
     printf("common/control transfer checks=%u failures=%u\n",checks,failures);
     return failures ? 1 : 0;
 }

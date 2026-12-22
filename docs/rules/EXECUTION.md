@@ -19,6 +19,11 @@ Only when the installed host set is in use may the delivery publish to
 `assets/release` alone. In that case leave the installed set and manifest
 intact, record the occupied target and report the single destination.
 A build, validation or other deployment error does not grant this exception.
+Each host destination is its own transaction. Commit the repository first.
+A write failure rolls back only that destination, preserving any successful
+publication at the other. Never count a failed write as an occupied skip.
+A failed product gate invalidates that build at every selected destination.
+Keep the selected targets stable across verification and rollback.
 
 Owner correction 2026-12-04: `O:\WINNT` is exclusively the host/guest runtime
 publication target. Do not publish or copy project `src/addon` products or
@@ -117,7 +122,7 @@ steps for observations or decisions that genuinely require a person.
 
 Preserve the level and closure requirements below. Select the level before
 testing. Keep the package, inputs and gate selection fixed across phases.
-Serialize host deliveries and installed tests. Verify both host destinations
+Serialize host deliveries and installed tests. Verify all selected host destinations
 and the addon release manifest before testing and committing. Stop on failure,
 inspect rollback and preserve unresolved backups. Diagnose interruptions or
 changed inputs before starting a new run. Never turn a failed Full into a

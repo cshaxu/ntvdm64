@@ -11,12 +11,6 @@ static DWORD append(mvdm_vm_input *input,const console_io_input *wire,uint32_t c
     else {memcpy(input->keys+input->count,wire,count*sizeof(*wire));input->count+=count;}
     ReleaseSRWLockExclusive(&input->lock);return rc;
 }
-DWORD mvdm_vm_input_pending(mvdm_vm_input *input,BOOL *pending)
-{
-    if(!input || !pending)return ERROR_INVALID_PARAMETER;
-    AcquireSRWLockShared(&input->lock);*pending=input->count!=0;ReleaseSRWLockShared(&input->lock);
-    return 0;
-}
 DWORD mvdm_vm_input_return(mvdm_vm_input *input,uint32_t vm,uint64_t gen)
 {
     if(!input->count)return 0;

@@ -105,11 +105,11 @@ DWORD OpenNtBaseServiceRegisterFrontendRoot(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,HANDLE capability,common_frontend_key *,HANDLE *);
 DWORD OpenNtBaseServiceAcquireFrontendRoot(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,uint64_t console_window,DWORD *create_root,HANDLE *root,
-    HANDLE *capability,HANDLE *retire,HANDLE *restored);
+    HANDLE *capability,HANDLE *restored);
 DWORD OpenNtBaseServiceCancelFrontendRootReservation(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation);
 DWORD OpenNtBaseServiceRegisterFrontendLease(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,uint64_t console_window,DWORD creator_pid,BOOL borrowed,
-    HANDLE retire,HANDLE restored);
+    HANDLE restored);
 DWORD OpenNtBaseServiceFrontendJoinCandidate(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,DWORD *nonce,DWORD *candidate_pid);
 DWORD OpenNtBaseServiceFrontendJoinDecision(OPENNT_BASE_CONNECTION *,DWORD pid,
@@ -221,7 +221,7 @@ DWORD OpenNtBaseServiceExit(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
 DWORD OpenNtBaseServiceStartVdmWorker(OPENNT_BASE_CONNECTION *,DWORD,DWORD,
     DWORD,const WCHAR *,DWORD,HANDLE,HANDLE *,HANDLE *,DWORD *);
 DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(OPENNT_BASE_CONNECTION *,DWORD,DWORD,
-    const common_frontend_location *,common_frontend_key *,HANDLE *,HANDLE *,HANDLE *);
+    const common_frontend_location *,common_frontend_key *,HANDLE *,HANDLE *);
 DWORD OpenNtBaseServiceValidateNativeFrontend(OPENNT_BASE_CONNECTION *,DWORD,DWORD,const common_frontend_key *);
 DWORD OpenNtBaseServiceFrontendIoDisconnectedInstance(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     DWORD generation,const common_frontend_key *key);

@@ -19,7 +19,7 @@ import "wtypes.idl";
 #define ROOT PEER, [in] common_frontend_key key
 #define VERSION_FIELDS INPUT protocol, [in] byte application_version[32]
 #define VISITOR [in] handle_t binding, PROCESS_IN process, VERSION_FIELDS
-[uuid(7d3e78bd-0472-4736-8797-e64e966d692e), version(76.0), pointer_default(unique)]
+[uuid(7d3e78bd-0472-4736-8797-e64e966d692e), version(77.0), pointer_default(unique)]
 interface vdm_service {
 #include "vdm_protocol.h"
     typedef [context_handle] void *VDM_CONNECTION;
@@ -43,9 +43,9 @@ interface vdm_service {
     CALL(RequestFrontend,(PEER, EVENT_IN capability));
     PARALLEL(RegisterFrontendRoot,(PEER, EVENT_IN capability, [out] common_frontend_key *key, EVENT_OUT state_changed));
     PARALLEL(RegisterEmbeddedFrontend,(PEER, [in] hyper vm, [in] hyper incarnation,
-        [out] common_frontend_key *key, EVENT_OUT notification, EVENT_OUT retire, EVENT_OUT state_changed));
+        [out] common_frontend_key *key, EVENT_OUT notification, EVENT_OUT state_changed));
     PARALLEL(RegisterFrontendLease,(ROOT, [in] hyper console_window, INPUT creator_pid,
-        INPUT borrowed, EVENT_IN retire, EVENT_IN restored));
+        INPUT borrowed, EVENT_IN restored));
     PARALLEL(FrontendJoinCandidate,(ROOT, RESULT nonce, RESULT candidate_pid));
     PARALLEL(FrontendJoinDecision,(ROOT, INPUT nonce, INPUT same_console));
     PARALLEL(FrontendNotice,(ROOT, INPUT action));

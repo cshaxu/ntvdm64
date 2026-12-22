@@ -20,7 +20,7 @@ void ntcon_worker_client_dispose(ntcon_worker_client *c)
 }
 static DWORD transfer(ntcon_worker_client *c,BOOL write,void *ptr,DWORD n)
 {
-    return common_pipe_transfer(c->pipe,c->peer,c->cancel,c->event,write,ptr,n);
+    return common_pipe_transfer(c->pipe,c->peer,c->cancel,c->event,write,ptr,n,NULL,NULL);
 }
 static DWORD exchange(ntcon_worker_client *c,console_io_request *r,console_io_reply *a)
 {

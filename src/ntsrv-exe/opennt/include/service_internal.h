@@ -86,7 +86,7 @@ typedef struct OPENNT_FRONTEND_INSTANCE {
     OPENNT_FRONTEND_ASSOCIATION *association;
     /* Capability is independent of command lifetime. state_changed is a
      * private auto-reset retirement wake, not an execution event. */
-    HANDLE capability,retire,state_changed;
+    HANDLE capability,state_changed;
     /* Admission/close barriers, never task state. terminal_retire first
      * closes idle carriers through existing worker commands and real exit.
      * close_draining preserves the worker reset / Console return ordering. */
@@ -181,7 +181,7 @@ struct OPENNT_BASE_CONNECTION {
     uint64_t frontend_reserved_window;
     BOOL frontend_reserved;
     HANDLE frontend_start_process; /* Borrowed during the active Start RPC. */
-    HANDLE frontend_start_capability,frontend_start_retire,frontend_start_restored;
+    HANDLE frontend_start_capability,frontend_start_restored;
     HANDLE frontend_start_result; /* Start RPC owns event; never exported. */
     DWORD frontend_start_status;
     BOOL frontend_start_reported,frontend_starting;
@@ -189,7 +189,6 @@ struct OPENNT_BASE_CONNECTION {
     HANDLE frontend_exit_watch,frontend_exit_process;
     uint64_t retained_frontend_root; /* Authenticated association, not a task. */
     HANDLE worker_io_release; /* Auto-reset I/O instruction, not a task. */
-    uint64_t frontend_request_root; /* Original pending command asks this root for I/O. */
     uint64_t frontend_channel_root; /* One pending direct launcher-to-root attachment. */
     HANDLE frontend_execution;
     VDM_NATIVE native_command;

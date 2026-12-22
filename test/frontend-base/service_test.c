@@ -8,7 +8,7 @@
 typedef struct fixture {
     common_frontend_key key;
     frontend_base_service service;
-    HANDLE notify,state,broker,retire,attached,detached,faulted,retired,prepared,input_ready;
+    HANDLE notify,state,broker,attached,detached,faulted,retired,prepared,input_ready;
     volatile LONG request,action,starts,stops,acks,faults,returns;
     DWORD stop_error,fault_error,retire_error,return_error,park_error;
 } fixture;
@@ -86,14 +86,14 @@ static void configure(fixture *f)
     ZeroMemory(f,sizeof(*f));
     f->notify=CreateEventW(NULL,TRUE,FALSE,NULL);f->state=CreateEventW(NULL,TRUE,FALSE,NULL);
     /* Waitable local event substitutes service liveness only in this unit. */
-    f->broker=CreateEventW(NULL,TRUE,FALSE,NULL);f->retire=CreateEventW(NULL,TRUE,FALSE,NULL);
+    f->broker=CreateEventW(NULL,TRUE,FALSE,NULL);
     f->attached=CreateEventW(NULL,TRUE,FALSE,NULL);f->detached=CreateEventW(NULL,TRUE,FALSE,NULL);
     f->faulted=CreateEventW(NULL,TRUE,FALSE,NULL);
     f->retired=CreateEventW(NULL,TRUE,FALSE,NULL);
     f->prepared=CreateEventW(NULL,TRUE,FALSE,NULL);
-    CHECK(f->notify && f->state && f->broker && f->retire && f->attached && f->detached && f->faulted && f->retired && f->prepared);
+    CHECK(f->notify && f->state && f->broker && f->attached && f->detached && f->faulted && f->retired && f->prepared);
     f->input_ready=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(f->input_ready);
-    s->key=&f->key;s->notification=f->notify;s->broker=f->broker;s->retire=f->retire;
+    s->key=&f->key;s->notification=f->notify;s->broker=f->broker;
     s->changed=f->state;s->input_ready=f->input_ready;s->context=f;s->ops=&ops;
 }
 static void initialize(fixture *f)
@@ -110,7 +110,7 @@ static void dispose(fixture *f)
 {
     CHECK(!frontend_base_service_stop(&f->service));
     CHECK(!f->service.reader);
-    CloseHandle(f->input_ready);CloseHandle(f->notify);CloseHandle(f->state);CloseHandle(f->broker);CloseHandle(f->retire);
+    CloseHandle(f->input_ready);CloseHandle(f->notify);CloseHandle(f->state);CloseHandle(f->broker);
     CloseHandle(f->attached);CloseHandle(f->detached);CloseHandle(f->faulted);CloseHandle(f->retired);CloseHandle(f->prepared);
 }
 static DWORD wait_exit(fixture *f)
@@ -127,7 +127,7 @@ int main(void)
     configure(&a);initialize(&b);
 #define REJECT(member) do { rejected=a.service;rejected.member=NULL; \
     CHECK(frontend_base_service_start(&rejected)==ERROR_INVALID_PARAMETER && !rejected.thread); } while(0)
-    REJECT(key);REJECT(notification);REJECT(retire);REJECT(broker);REJECT(changed);REJECT(input_ready);REJECT(ops);
+    REJECT(key);REJECT(notification);REJECT(broker);REJECT(changed);REJECT(input_ready);REJECT(ops);
 #undef REJECT
     CHECK(frontend_base_service_start(NULL)==ERROR_INVALID_PARAMETER);
     rejected=a.service;
@@ -197,15 +197,15 @@ int main(void)
     dispose(&a);
 
     initialize(&a);
-    CHECK(SetEvent(a.retire));
+    CHECK(SetEvent(a.notify));
     CHECK(WaitForSingleObject(a.prepared,5000)==WAIT_OBJECT_0);
-    CHECK(ResetEvent(a.retire) && ResetEvent(a.prepared));
+    CHECK(ResetEvent(a.prepared));
     InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_PARK);SetEvent(a.state);
     CHECK(WaitForSingleObject(a.retired,5000)==WAIT_OBJECT_0);
-    /* PARK must re-arm retirement even if no channel was attached. */
-    CHECK(SetEvent(a.retire));
+    /* PARK must keep observing work even if no channel was attached. */
+    CHECK(SetEvent(a.notify));
     CHECK(WaitForSingleObject(a.prepared,5000)==WAIT_OBJECT_0);
-    CHECK(ResetEvent(a.retire));
+    CHECK(WaitForSingleObject(a.state,0)==WAIT_TIMEOUT);
     dispose(&a);CHECK(!a.starts && !a.acks && !a.faults);
 
     initialize(&a);

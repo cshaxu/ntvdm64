@@ -189,21 +189,21 @@ done:
 /* The event is a projection, not a queue. All writers and consumers hold the
  * existing service lock. Decided joins wait on frontend_changed for a lease;
  * they are not work for the frontend's authentication pump. */
+static BOOL attach_pending(const OPENNT_FRONTEND_ROUTE *route)
+{
+    return route && route->io_requested && !route->pipe && !route->delivered &&
+        WaitForSingleObject(route->worker,0)==WAIT_TIMEOUT;
+}
 DWORD service_refresh_instance_work(OPENNT_FRONTEND_INSTANCE *root)
 {
-    LIST_ENTRY *link;
+    OPENNT_FRONTEND_ROUTE *route;
     BOOL pending;
     DWORD error;
     if(!root || !root->capability)return ERROR_SUCCESS;
+    /* io_route is cleared under this same lock before unlinking a route. */
+    route=root->io_route;
     pending=(root->native.join_caller && !root->native.join_decision) ||
-        (root->io_route && root->io_route->io_releasing &&
-         !root->io_route->io_frontend_closed);
-    for(link=root->owner->service->frontend_routes.Flink;
-        !pending && link!=&root->owner->service->frontend_routes;link=link->Flink) {
-        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(link,OPENNT_FRONTEND_ROUTE,link);
-        pending=route==root->io_route && route->io_requested && !route->pipe &&
-            !route->delivered && WaitForSingleObject(route->worker,0)==WAIT_TIMEOUT;
-    }
+        (route && route->io_releasing && !route->io_frontend_closed) || attach_pending(route);
     if(root->closing || root->close_draining)pending=FALSE;
     if(pending ? SetEvent(root->capability) : ResetEvent(root->capability))
         return ERROR_SUCCESS;
@@ -479,13 +479,13 @@ done:
  * leaves the broker. Root registration itself is authenticated as before. */
 DWORD OpenNtBaseServiceAcquireFrontendRoot(OPENNT_BASE_CONNECTION *caller,DWORD pid,
     DWORD generation,uint64_t console_window,DWORD *create_root,HANDLE *process,
-    HANDLE *capability,HANDLE *retire,HANDLE *restored)
+    HANDLE *capability,HANDLE *restored)
 {
     OPENNT_BASE_SERVICE *service;
     DWORD error=ERROR_ACCESS_DENIED;
-    if(!caller || !create_root || !process || !capability || !retire || !restored)
+    if(!caller || !create_root || !process || !capability || !restored)
         return ERROR_INVALID_PARAMETER;
-    *create_root=0;*process=*capability=*retire=*restored=NULL;
+    *create_root=0;*process=*capability=*restored=NULL;
     service=caller->service;
     EnterCriticalSection(&service->lock);
     for(;;) {
@@ -508,7 +508,7 @@ DWORD OpenNtBaseServiceAcquireFrontendRoot(OPENNT_BASE_CONNECTION *caller,DWORD 
             if(item->frontend_reserved && item->frontend_reserved_window==console_window &&
                 (console_window || item==caller))reservation=item;
         }
-        if(root && root->frontend.retire && root->frontend.native.restored) {
+        if(root && root->frontend.native.restored) {
             if(caller->retained_frontend_root &&
                 caller->retained_frontend_root!=root->frontend.key.instance)
                 {error=ERROR_ACCESS_DENIED;break;}
@@ -528,13 +528,11 @@ DWORD OpenNtBaseServiceAcquireFrontendRoot(OPENNT_BASE_CONNECTION *caller,DWORD 
                         GetCurrentProcess(),process,PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0) ||
                        !DuplicateHandle(GetCurrentProcess(),root->frontend.capability,
                         GetCurrentProcess(),capability,SYNCHRONIZE,FALSE,0) ||
-                       !DuplicateHandle(GetCurrentProcess(),root->frontend.retire,
-                        GetCurrentProcess(),retire,EVENT_MODIFY_STATE,FALSE,0) ||
                        !DuplicateHandle(GetCurrentProcess(),root->frontend.native.restored,
                         GetCurrentProcess(),restored,SYNCHRONIZE,FALSE,0)) {
                         error=GetLastError();break;
                     }
-                    if(!ResetEvent(root->frontend.retire) || !ResetEvent(root->frontend.native.restored))
+                    if(!ResetEvent(root->frontend.native.restored))
                         {error=GetLastError();break;}
                     root->frontend.native.idle=FALSE;
                     root->frontend.native.creator_generation=generation;
@@ -574,8 +572,8 @@ done:
     LeaveCriticalSection(&service->lock);
     if(error){
         if(*process)CloseHandle(*process);if(*capability)CloseHandle(*capability);
-        if(*retire)CloseHandle(*retire);if(*restored)CloseHandle(*restored);
-        *process=*capability=*retire=*restored=NULL;*create_root=0;
+        if(*restored)CloseHandle(*restored);
+        *process=*capability=*restored=NULL;*create_root=0;
     }
     return error;
 }
@@ -584,10 +582,10 @@ done:
 /* Reuses the verified restricted-inheritance bootstrap, now entirely inside
  * the broker. No caller-selected image, command, PID or Console HANDLE. */
 DWORD broker_frontend_admit(OPENNT_BASE_CONNECTION *caller,DWORD pid,DWORD generation,
-    HANDLE process,HANDLE capability,HANDLE retire,HANDLE restored,HANDLE startup_result)
+    HANDLE process,HANDLE capability,HANDLE restored,HANDLE startup_result)
 {
     DWORD error=ERROR_ACCESS_DENIED;
-    if(!caller || !process || !capability || !retire || !restored)
+    if(!caller || !process || !capability || !restored)
         return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&caller->service->lock);
     if(OpenNtBaseServicePeer(caller,pid,generation)) {
@@ -596,7 +594,6 @@ DWORD broker_frontend_admit(OPENNT_BASE_CONNECTION *caller,DWORD pid,DWORD gener
         else {
             caller->frontend_start_process=process;
             caller->frontend_start_capability=capability;
-            caller->frontend_start_retire=retire;
             caller->frontend_start_restored=restored;
             caller->frontend_start_result=startup_result;
             caller->frontend_start_status=0;
@@ -614,7 +611,6 @@ void broker_frontend_clear_admission(OPENNT_BASE_CONNECTION *caller)
     EnterCriticalSection(&caller->service->lock);
     caller->frontend_start_process=NULL;
     caller->frontend_start_capability=NULL;
-    caller->frontend_start_retire=NULL;
     caller->frontend_start_restored=NULL;
     caller->frontend_start_result=NULL;
     caller->frontend_start_status=0;
@@ -661,8 +657,8 @@ DWORD OpenNtBaseServiceStartFrontend(OPENNT_BASE_CONNECTION *caller,DWORD pid,
 {
     WCHAR image[MAX_PATH],command[1024];
     HANDLE creator=NULL;
-    HANDLE notification=NULL,retire=NULL,ack=NULL,event=NULL,verified=NULL;
-    HANDLE inherited[4],unused_retire=NULL;
+    HANDLE notification=NULL,ack=NULL,event=NULL,verified=NULL;
+    HANDLE inherited[3];
     SECURITY_ATTRIBUTES security={sizeof(security),NULL,TRUE};
     STARTUPINFOEXW startup={0};PROCESS_INFORMATION process={0};
     win32_process_attributes attributes={0};
@@ -683,8 +679,7 @@ DWORD OpenNtBaseServiceStartFrontend(OPENNT_BASE_CONNECTION *caller,DWORD pid,
     LeaveCriticalSection(&caller->service->lock);
     if(error)return error;
     error=OpenNtBaseServiceAcquireFrontendRoot(caller,pid,generation,window,&create,
-        root,capability,&unused_retire,restored);
-    if(unused_retire)CloseHandle(unused_retire);
+        root,capability,restored);
     if(error || !create)goto done;
     error=OpenNtBaseServiceRetainPeer(caller,pid,generation,&verified);
     if(error)goto done;
@@ -696,24 +691,23 @@ DWORD OpenNtBaseServiceStartFrontend(OPENNT_BASE_CONNECTION *caller,DWORD pid,
     error=broker_package_check_image(image);
     if(error)goto done;
     notification=CreateEventW(&security,TRUE,FALSE,NULL);
-    retire=CreateEventW(&security,TRUE,FALSE,NULL);
     ack=CreateEventW(&security,TRUE,FALSE,NULL);
     event=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(!notification || !retire || !ack || !event){error=GetLastError();goto done;}
+    if(!notification || !ack || !event){error=GetLastError();goto done;}
     inherited[0]=creator;inherited[1]=notification;
-    inherited[2]=retire;inherited[3]=ack;
+    inherited[2]=ack;
     error=win32_process_attributes_init(&attributes,PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
         inherited,sizeof(inherited));
     if(error)goto done;
     startup.lpAttributeList=attributes.list;
     startup.StartupInfo.cb=sizeof(startup);
-    if(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --session %Ix %Ix %Ix %Ix %u %I64x --id=%lu",
-        image,(UINT_PTR)creator,(UINT_PTR)notification,(UINT_PTR)retire,
+    if(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --session %Ix %Ix %Ix %u %I64x --id=%lu",
+        image,(UINT_PTR)creator,(UINT_PTR)notification,
         (UINT_PTR)ack,borrowed!=FALSE,window,broker_run16_id)<0){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
     if(!CreateProcessW(image,command,NULL,NULL,TRUE,
         CREATE_SUSPENDED|EXTENDED_STARTUPINFO_PRESENT|DETACHED_PROCESS,NULL,NULL,
         &startup.StartupInfo,&process)){error=GetLastError();goto done;}
-    error=broker_frontend_admit(caller,pid,generation,process.hProcess,notification,retire,ack,event);
+    error=broker_frontend_admit(caller,pid,generation,process.hProcess,notification,ack,event);
     if(error)goto done;
     if(ResumeThread(process.hThread)==(DWORD)-1){error=GetLastError();goto done;}
     CloseHandle(process.hThread);process.hThread=NULL;
@@ -755,7 +749,7 @@ done:
     if(process.hThread)CloseHandle(process.hThread);
     if(process.hProcess)CloseHandle(process.hProcess);
     if(verified)CloseHandle(verified);if(creator)CloseHandle(creator);
-    if(notification)CloseHandle(notification);if(retire)CloseHandle(retire);if(ack)CloseHandle(ack);
+    if(notification)CloseHandle(notification);if(ack)CloseHandle(ack);
     if(event)CloseHandle(event);
     win32_process_attributes_destroy(&attributes);
     return error;
@@ -828,8 +822,8 @@ DWORD OpenNtBaseServiceWaitFrontendConsoleRestored(OPENNT_BASE_CONNECTION *calle
              * A management transaction owns final return while draining. */
             caller->frontend_return_pending=TRUE;
             if(!root->frontend.closing && !root->frontend.close_draining &&
-                (!root->frontend.retire || !SetEvent(root->frontend.retire))) {
-                error=root->frontend.retire ? GetLastError() : ERROR_INVALID_STATE;
+                !SetEvent(root->frontend.state_changed)) {
+                error=GetLastError();
                 caller->frontend_return_pending=FALSE;
                 break;
             }
@@ -949,7 +943,7 @@ fail:
 
 DWORD OpenNtBaseServiceRegisterFrontendLease(OPENNT_BASE_CONNECTION *root,DWORD pid,
     DWORD generation,uint64_t console_window,DWORD creator_pid,BOOL borrowed,
-    HANDLE retire,HANDLE restored)
+    HANDLE restored)
 {
     OPENNT_BASE_CONNECTION *creator=NULL;
     LIST_ENTRY *link;
@@ -958,9 +952,7 @@ DWORD OpenNtBaseServiceRegisterFrontendLease(OPENNT_BASE_CONNECTION *root,DWORD 
     SERVICE_COMPARE_HANDLES compare=root ? root->service->compare_handles : NULL;
     if(!root || !creator_pid || borrowed>1)return ERROR_INVALID_PARAMETER;
     if(!compare)return ERROR_INVALID_STATE;
-    if(NtQueryEvent(retire,EventBasicInformation,&info,sizeof(info),NULL)<0 ||
-        info.EventType!=NotificationEvent ||
-        NtQueryEvent(restored,EventBasicInformation,&info,sizeof(info),NULL)<0 ||
+    if(NtQueryEvent(restored,EventBasicInformation,&info,sizeof(info),NULL)<0 ||
         info.EventType!=NotificationEvent)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&root->service->lock);
     if(!OpenNtBaseServicePeer(root,pid,generation) || !root->frontend.capability ||
@@ -985,16 +977,12 @@ DWORD OpenNtBaseServiceRegisterFrontendLease(OPENNT_BASE_CONNECTION *root,DWORD 
      * process created by NTSRV for this authenticated caller's reservation.
      * A raw PID or possession of an arbitrary event does not grant this. */
     if(!creator->frontend_starting || !creator->frontend_start_process ||
-        !creator->frontend_start_retire || !creator->frontend_start_restored ||
+        !creator->frontend_start_restored ||
         !compare(creator->frontend_start_process,root->process.ProcessHandle) ||
-        !compare(creator->frontend_start_retire,retire) ||
         !compare(creator->frontend_start_restored,restored))goto done;
-    if(!DuplicateHandle(GetCurrentProcess(),retire,GetCurrentProcess(),&root->frontend.retire,
-            EVENT_MODIFY_STATE|SYNCHRONIZE,FALSE,0) ||
-       !DuplicateHandle(GetCurrentProcess(),restored,GetCurrentProcess(),&root->frontend.native.restored,
+    if(!DuplicateHandle(GetCurrentProcess(),restored,GetCurrentProcess(),&root->frontend.native.restored,
             EVENT_MODIFY_STATE|SYNCHRONIZE,FALSE,0)){
         error=GetLastError();
-        if(root->frontend.retire){CloseHandle(root->frontend.retire);root->frontend.retire=NULL;}
         goto done;
     }
     root->frontend.native.console_window=console_window;
@@ -1014,7 +1002,6 @@ DWORD OpenNtBaseServiceRegisterFrontendLease(OPENNT_BASE_CONNECTION *root,DWORD 
         root->frontend.native.creator_generation=0;
         root->frontend.native.borrowed=FALSE;
         creator->retained_frontend_root=0;
-        CloseHandle(root->frontend.retire);root->frontend.retire=NULL;
         CloseHandle(root->frontend.native.restored);root->frontend.native.restored=NULL;
         if(root->frontend_exit_process){CloseHandle(root->frontend_exit_process);root->frontend_exit_process=NULL;}
         goto done;
@@ -1032,7 +1019,6 @@ DWORD OpenNtBaseServiceRegisterFrontendLease(OPENNT_BASE_CONNECTION *root,DWORD 
         root->frontend.native.creator_generation=0;
         root->frontend.native.borrowed=FALSE;
         creator->retained_frontend_root=0;
-        CloseHandle(root->frontend.retire);root->frontend.retire=NULL;
         CloseHandle(root->frontend.native.restored);root->frontend.native.restored=NULL;
         goto done;
     }
@@ -1324,13 +1310,11 @@ DWORD OpenNtBaseServiceRequestFrontend(OPENNT_BASE_CONNECTION *connection,DWORD 
         pending->native_worker=connection->selected_native_generation!=0 ||
             connection->reservation_kind==OPENNT_BASE_WORKER_NATIVE;
         InsertTailList(&connection->service->frontend_routes,&pending->link);
-        connection->frontend_request_root=0;
         error=pending->native_worker ? ERROR_SUCCESS :
             service_authorize_worker_io(connection,GetProcessId(pending->worker));
         if(!error)error=service_bind_worker_root(connection->service,pending->worker,root);
         if(!error)error=service_refresh_instance_work(root);
         if(error) {
-            connection->frontend_request_root=0;
             service_delete_frontend(pending);
             goto done;
         }
@@ -1341,82 +1325,6 @@ DWORD OpenNtBaseServiceRequestFrontend(OPENNT_BASE_CONNECTION *connection,DWORD 
 done:
     if (root_process) CloseHandle(root_process);
     if (worker) CloseHandle(worker);
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
-
-static DWORD service_instance_request(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,OPENNT_FRONTEND_INSTANCE *root,DWORD *request,HANDLE *worker)
-{
-    LIST_ENTRY *link;
-    DWORD error=ERROR_NOT_FOUND;
-    if (!request || !worker) return ERROR_INVALID_PARAMETER;
-    *request=0;*worker=NULL;
-    if (!root) return ERROR_ACCESS_DENIED;
-    EnterCriticalSection(&connection->service->lock);
-    if (!OpenNtBaseServicePeer(connection,pid,generation) || !root->capability) {
-        error=ERROR_ACCESS_DENIED;goto done;
-    }
-    if(root->closing || root->close_draining){error=ERROR_NOT_FOUND;goto done;}
-    /* A successful zero request with no endpoint is the broker's explicit
-     * disconnect instruction, not EOF-based ownership inference. The current
-     * route remains reserved until both endpoints acknowledge closure. */
-    if(root->io_route && root->io_route->io_releasing &&
-        !root->io_route->io_frontend_closed) {
-        error=ERROR_SUCCESS;goto done;
-    }
-    /* Independent native worker attachment is not a pending DOS record.
-     * The originating launcher can already have returned its direct result. */
-    for(link=connection->service->frontend_routes.Flink;link!=&connection->service->frontend_routes;link=link->Flink) {
-        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(link,OPENNT_FRONTEND_ROUTE,link);
-        if(route!=root->io_route || !route->io_requested || route->pipe || route->delivered ||
-            WaitForSingleObject(route->worker,0)!=WAIT_TIMEOUT)continue;
-        error=DuplicateHandle(GetCurrentProcess(),route->worker,GetCurrentProcess(),worker,
-            PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0) ? ERROR_SUCCESS : GetLastError();
-        if(!error)*request=route->request;
-        goto done;
-    }
-    error=service_refresh_instance_work(root);
-    if(!error)error=ERROR_NOT_FOUND;
-done:
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
-
-static DWORD service_instance_attach(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,OPENNT_FRONTEND_INSTANCE *root,DWORD request,HANDLE pipe,HANDLE ready)
-{
-    LIST_ENTRY *link;
-    DWORD error=ERROR_ACCESS_DENIED;
-    if (!root) return error;
-    EnterCriticalSection(&connection->service->lock);
-    if (!OpenNtBaseServicePeer(connection,pid,generation) || !root->capability) {
-        goto done;
-    }
-    for(link=connection->service->frontend_routes.Flink;link!=&connection->service->frontend_routes;link=link->Flink) {
-        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(link,OPENNT_FRONTEND_ROUTE,link);
-        if(route!=root->io_route || route->request!=request ||
-            !route->io_requested || route->io_releasing)continue;
-        error=service_attach_frontend(root,route->worker,pipe,ready);
-        if(!error || error==ERROR_ALREADY_EXISTS) {
-            LIST_ENTRY *caller_link;
-            for(caller_link=connection->service->connections.Flink;caller_link!=&connection->service->connections;caller_link=caller_link->Flink) {
-                OPENNT_BASE_CONNECTION *caller=CONTAINING_RECORD(caller_link,OPENNT_BASE_CONNECTION,service_link);
-                if(caller->process.SequenceNumber==request && caller->frontend_request_root==root->key.instance)
-                    caller->frontend_request_root=0;
-            }
-        }
-        goto done;
-    }
-done:
-    if(OpenNtBaseServicePeer(connection,pid,generation) && root->capability) {
-        DWORD notification_error=service_refresh_instance_work(root);
-        if(!error || error==ERROR_ALREADY_EXISTS) {
-            if(notification_error)error=notification_error;
-        }
-    }
     LeaveCriticalSection(&connection->service->lock);
     return error;
 }
@@ -1693,14 +1601,14 @@ DWORD service_publish_frontend(OPENNT_FRONTEND_INSTANCE *root)
 }
 DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(OPENNT_BASE_CONNECTION *connection,
     DWORD pid,DWORD generation,const common_frontend_location *location,
-    common_frontend_key *key,HANDLE *notification,HANDLE *retire,HANDLE *changed)
+    common_frontend_key *key,HANDLE *notification,HANDLE *changed)
 {
     OPENNT_FRONTEND_INSTANCE *root=NULL;
     OPENNT_BASE_WORKER_WATCH *watch;
     LIST_ENTRY *link;
     DWORD error=ERROR_ACCESS_DENIED;
-    if(!connection || !location || !key || !notification || !retire || !changed)return ERROR_INVALID_PARAMETER;
-    ZeroMemory(key,sizeof(*key));*notification=*retire=*changed=NULL;
+    if(!connection || !location || !key || !notification || !changed)return ERROR_INVALID_PARAMETER;
+    ZeroMemory(key,sizeof(*key));*notification=*changed=NULL;
     if(!location->incarnation)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&connection->service->lock);
     if(!OpenNtBaseServicePeer(connection,pid,generation))goto done;
@@ -1723,11 +1631,9 @@ DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(OPENNT_BASE_CONNECTION *connecti
     if(!root){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
     root->owner=connection;root->embedded=TRUE;root->location=*location;
     root->capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-    root->retire=CreateEventW(NULL,TRUE,FALSE,NULL);
     root->state_changed=CreateEventW(NULL,FALSE,FALSE,NULL);
-    if(!root->capability || !root->retire || !root->state_changed){error=GetLastError();goto done;}
-    if(!DuplicateHandle(GetCurrentProcess(),root->capability,GetCurrentProcess(),notification,SYNCHRONIZE,FALSE,0) ||
-        !DuplicateHandle(GetCurrentProcess(),root->retire,GetCurrentProcess(),retire,SYNCHRONIZE,FALSE,0)) {
+    if(!root->capability || !root->state_changed){error=GetLastError();goto done;}
+    if(!DuplicateHandle(GetCurrentProcess(),root->capability,GetCurrentProcess(),notification,SYNCHRONIZE,FALSE,0)) {
         error=GetLastError();goto done;
     }
     error=register_frontend(root,key,changed);
@@ -1735,13 +1641,12 @@ DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(OPENNT_BASE_CONNECTION *connecti
 done:
     if(root) {
         if(root->capability)CloseHandle(root->capability);
-        if(root->retire)CloseHandle(root->retire);
         if(root->state_changed)CloseHandle(root->state_changed);
         HeapFree(GetProcessHeap(),0,root);
     }
     if(error) {
-        if(*notification)CloseHandle(*notification);if(*retire)CloseHandle(*retire);
-        *notification=*retire=NULL;
+        if(*notification)CloseHandle(*notification);
+        *notification=NULL;
     }
     LeaveCriticalSection(&connection->service->lock);
     return error;
@@ -1769,7 +1674,7 @@ void service_release_frontend_instances(OPENNT_BASE_CONNECTION *connection)
         RemoveEntryList(&root->instance_link);root->registered=FALSE;
         service_release_frontend_association(root->association);root->association=NULL;
         if(root->embedded) {
-            CloseHandle(root->capability);CloseHandle(root->retire);CloseHandle(root->state_changed);
+            CloseHandle(root->capability);CloseHandle(root->state_changed);
             HeapFree(GetProcessHeap(),0,root);
         }
     }
@@ -1796,7 +1701,22 @@ DWORD OpenNtBaseServiceFrontendRequestInstance(OPENNT_BASE_CONNECTION *connectio
     if(!connection)return error;
     EnterCriticalSection(&connection->service->lock);
     root=service_find_frontend(connection,key);
-    if(root)error=service_instance_request(connection,pid,generation,root,request,worker);
+    if(root && root->capability && OpenNtBaseServicePeer(connection,pid,generation)) {
+        OPENNT_FRONTEND_ROUTE *route=root->io_route;
+        if(root->closing || root->close_draining)error=ERROR_NOT_FOUND;
+        /* A zero pair orders detach. Release still requires both acknowledgements. */
+        else if(route && route->io_releasing && !route->io_frontend_closed)error=ERROR_SUCCESS;
+        else if(attach_pending(route)) {
+            if(DuplicateHandle(GetCurrentProcess(),route->worker,GetCurrentProcess(),worker,
+                PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0)) {
+                *request=route->request;
+                error=ERROR_SUCCESS;
+            } else error=GetLastError();
+        } else {
+            error=service_refresh_instance_work(root);
+            if(!error)error=ERROR_NOT_FOUND;
+        }
+    }
     LeaveCriticalSection(&connection->service->lock);
     return error;
 }
@@ -1808,7 +1728,13 @@ DWORD OpenNtBaseServiceAttachFrontendRequestInstance(OPENNT_BASE_CONNECTION *con
     if(!connection)return error;
     EnterCriticalSection(&connection->service->lock);
     root=service_find_frontend(connection,key);
-    if(root)error=service_instance_attach(connection,pid,generation,root,request,pipe,ready);
+    if(root && root->capability && OpenNtBaseServicePeer(connection,pid,generation)) {
+        OPENNT_FRONTEND_ROUTE *route=root->io_route;
+        if(route && route->request==request && route->io_requested && !route->io_releasing)
+            error=service_attach_frontend(root,route->worker,pipe,ready);
+        DWORD notification_error=service_refresh_instance_work(root);
+        if(notification_error && (!error || error==ERROR_ALREADY_EXISTS))error=notification_error;
+    }
     LeaveCriticalSection(&connection->service->lock);
     return error;
 }
@@ -1861,7 +1787,7 @@ void service_reconcile_frontend_instances(OPENNT_BASE_SERVICE *service)
         if(!root->embedded || !root->close_draining)continue;
         if(!service_drain_frontend(root,TRUE)) {
             root->close_draining=FALSE;root->closing=TRUE;
-            (void)SetEvent(root->retire);(void)SetEvent(root->state_changed);
+            (void)SetEvent(root->state_changed);
         }
     }
 }
@@ -1938,7 +1864,7 @@ DWORD OpenNtBaseServiceUnregisterFrontendInstance(OPENNT_BASE_CONNECTION *connec
     }
     RemoveEntryList(&root->instance_link);
     service_release_frontend_association(root->association);
-    CloseHandle(root->capability);CloseHandle(root->retire);CloseHandle(root->state_changed);
+    CloseHandle(root->capability);CloseHandle(root->state_changed);
     HeapFree(GetProcessHeap(),0,root);
     error=ERROR_SUCCESS;
 done:
@@ -1954,7 +1880,7 @@ void service_revoke_host_frontends(OPENNT_BASE_CONNECTION *connection)
         if(root->owner!=connection || !root->embedded)continue;
         root->close_requested=TRUE;root->closing=TRUE;
         (void)service_drain_frontend(root,TRUE);
-        (void)SetEvent(root->retire);(void)SetEvent(root->state_changed);
+        (void)SetEvent(root->state_changed);
     }
 }
 

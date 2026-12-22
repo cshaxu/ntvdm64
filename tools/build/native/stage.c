@@ -60,6 +60,19 @@ static DWORD stage_header(const wchar_t *source)
 }
 int wmain(int argc, wchar_t **argv)
 {
+    if (argc > 2 && !wcscmp(argv[1], L"--occupied")) {
+        const wchar_t *occupied=NULL;
+        for (int i=2; i<argc; ++i) {
+            HANDLE file=CreateFileW(argv[i], GENERIC_WRITE, FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,
+                NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+            if (file==INVALID_HANDLE_VALUE) {
+                DWORD error=GetLastError();
+                if (error!=ERROR_SHARING_VIOLATION) return (int)error;
+                occupied=argv[i];
+            } else CloseHandle(file);
+        }
+        return occupied && wprintf(L"%ls\n",occupied)<0 ? ERROR_WRITE_FAULT : 0;
+    }
     if (argc == 3 && !wcscmp(argv[1], L"--stage-header")) return (int)stage_header(argv[2]);
     if (argc == 4 && !wcscmp(argv[1], L"--machine")) {
         WORD machine = !wcscmp(argv[2], L"x86") ? IMAGE_FILE_MACHINE_I386 :

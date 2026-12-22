@@ -47,11 +47,6 @@ static DWORD dispatch(void *context,const frontend_base_cancel *channel_cancel,c
     (void)result; /* Use the channel's ordinary reply, including operation failures. */
     return mvdm_vm_io_dispatch(entry->io,cancel,request,reply);
 }
-static DWORD input_pending(void *context,BOOL *pending)
-{
-    vm_frontend *entry=context;
-    return mvdm_vm_input_pending(mvdm_vm_io_input(entry->io),pending);
-}
 static void finish(void *context)
 {
     vm_frontend *entry=context;
@@ -62,7 +57,6 @@ static void free_entry(vm_frontend *entry)
     if(entry->invalidated)CloseHandle(entry->invalidated);
     if(entry->service.changed)CloseHandle(entry->service.changed);
     if(entry->service.notification)CloseHandle(entry->service.notification);
-    if(entry->service.retire)CloseHandle(entry->service.retire);
     if(entry->service.broker)CloseHandle(entry->service.broker);
     HeapFree(GetProcessHeap(),0,entry);
 }
@@ -85,7 +79,7 @@ DWORD ntvdm_vm_host_register(ntvdm_vm_host *registry,uint64_t vm,
     vm_frontend *entry;
     HANDLE input_ready;
     DWORD error;
-    static const frontend_base_ops ops={.dispatch=dispatch,.input_pending=input_pending,.finish=finish};
+    static const frontend_base_ops ops={.dispatch=dispatch,.finish=finish};
     if(!identity)return ERROR_INVALID_PARAMETER;
     ZeroMemory(identity,sizeof(*identity));
     if(!registry || !io || !(input_ready=mvdm_vm_io_ready(io)) ||
@@ -117,7 +111,7 @@ DWORD ntvdm_vm_host_register(ntvdm_vm_host *registry,uint64_t vm,
     if(error){free_entry(entry);return error;}
     error=OpenNtBaseClientBrokerProcess(&entry->service.broker);
     if(!error)error=OpenNtBaseClientRegisterEmbeddedFrontend(&entry->location,&entry->key,
-        &entry->service.notification,&entry->service.retire,&entry->service.changed);
+        &entry->service.notification,&entry->service.changed);
     if(error) {
         vm_frontend **found;
         AcquireSRWLockExclusive(&registry->lock);
@@ -181,12 +175,14 @@ static DWORD retire_entry(vm_frontend *entry)
         error=frontend_base_service_stop(&entry->service);
         if(error)return error;
     } else if(!lost) {
-        HANDLE waits[2]={entry->service.broker,entry->service.retire};
-        error=OpenNtBaseClientRetireWorkerlessFrontend(&entry->key,&action);
-        if(error)return error;
-        if(action!=OPENNT_FRONTEND_RETIRE_FINAL_CLOSE) {
+        HANDLE waits[]={entry->service.broker,entry->service.changed};
+        for(;;) {
+            error=OpenNtBaseClientRetireWorkerlessFrontend(&entry->key,&action);
+            if(error)return error;
+            if(action==OPENNT_FRONTEND_RETIRE_FINAL_CLOSE)break;
             wait=WaitForMultipleObjects(2,waits,FALSE,INFINITE);
-            if(wait!=WAIT_OBJECT_0 && wait!=WAIT_OBJECT_0+1)return GetLastError();
+            if(wait==WAIT_OBJECT_0)return ERROR_SUCCESS;
+            if(wait!=WAIT_OBJECT_0+1)return GetLastError();
         }
     }
     lost=WaitForSingleObject(entry->service.broker,0)==WAIT_OBJECT_0;

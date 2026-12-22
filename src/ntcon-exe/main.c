@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static DWORD session_entry(HANDLE caller,HANDLE notification,HANDLE retire,HANDLE restored,
+static DWORD session_entry(HANDLE caller,HANDLE notification,HANDLE restored,
     BOOL lease,BOOL borrowed)
 {
     DWORD pid=0,error,ignored;
@@ -36,10 +36,10 @@ static DWORD session_entry(HANDLE caller,HANDLE notification,HANDLE retire,HANDL
     if(error)goto respond;
     if(lease) {
         uint64_t actual_window=(uint64_t)(UINT_PTR)GetConsoleWindow();
-        error=OpenNtBaseClientRegisterFrontendLease(&frontend,actual_window,pid,borrowed,retire,restored);
+        error=OpenNtBaseClientRegisterFrontendLease(&frontend,actual_window,pid,borrowed,restored);
         if(error)goto respond;
     }
-    error=frontend_service_start_process(&frontend,notification,changed,retire,&service);if(error)goto respond;
+    error=frontend_service_start_process(&frontend,notification,changed,&service);if(error)goto respond;
 respond:
     {
         DWORD sent=OpenNtBaseClientFrontendStartupResult(notification,error);
@@ -66,28 +66,27 @@ done:
     OpenNtBaseClientDisconnectCurrent();
     if(changed)CloseHandle(changed);
     if(notification)CloseHandle(notification);
-    CloseHandle(caller);CloseHandle(retire);CloseHandle(restored);
+    CloseHandle(caller);CloseHandle(restored);
     return error;
 }
 int wmain(int argc,WCHAR **argv)
 {
-    UINT_PTR caller,notification,retire,restored;
+    UINT_PTR caller,notification,restored;
     uint64_t console_window=0;
     BOOL lease=FALSE,borrowed=FALSE;
     DWORD result;
     if(argc>1 && broker_parse_id(argv[argc-1],wcslen(argv[argc-1]),&broker_run16_id))--argc;
-    if((argc!=6 && argc!=8) || wcscmp(argv[1],L"--session"))return ERROR_INVALID_PARAMETER;
+    if((argc!=5 && argc!=7) || wcscmp(argv[1],L"--session"))return ERROR_INVALID_PARAMETER;
     if(!frontend_session_resource(argv[2],&caller) ||
        !frontend_session_resource(argv[3],&notification) ||
-       !frontend_session_resource(argv[4],&retire) ||
-       !frontend_session_resource(argv[5],&restored))return ERROR_INVALID_PARAMETER;
-    if(argc==8) {
+       !frontend_session_resource(argv[4],&restored))return ERROR_INVALID_PARAMETER;
+    if(argc==7) {
         lease=TRUE;
-        if(wcscmp(argv[6],L"0") && wcscmp(argv[6],L"1"))return ERROR_INVALID_PARAMETER;
-        borrowed=!wcscmp(argv[6],L"1");
-        if(!frontend_session_window(argv[7],&console_window))return ERROR_INVALID_PARAMETER;
+        if(wcscmp(argv[5],L"0") && wcscmp(argv[5],L"1"))return ERROR_INVALID_PARAMETER;
+        borrowed=!wcscmp(argv[5],L"1");
+        if(!frontend_session_window(argv[6],&console_window))return ERROR_INVALID_PARAMETER;
     }
-    result=session_entry((HANDLE)caller,(HANDLE)notification,(HANDLE)retire,
+    result=session_entry((HANDLE)caller,(HANDLE)notification,
         (HANDLE)restored,lease,borrowed);
     return (int)result;
 }

@@ -92,7 +92,7 @@ DWORD OpenNtBaseClientConnectCurrentTimeout(DWORD milliseconds)
         client.binding,client.process,APP_PROTOCOL_VERSION,local,&protocol,remote,
         &client.connection,&client.generation,&server,&shutdown_event,&console_close,&wow_close);
     if(status==RPC_S_UNKNOWN_IF) {
-        status=RpcIfInqId(Client_vdm_service_v76_0_c_ifspec,&service);
+        status=RpcIfInqId(Client_vdm_service_v77_0_c_ifspec,&service);
         if(!status)status=common_rpc_classify_interface(client.binding,&service,deadline);
     }
     if(!status && (protocol!=APP_PROTOCOL_VERSION || memcmp(local,remote,sizeof(local))))

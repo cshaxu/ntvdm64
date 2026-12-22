@@ -322,7 +322,6 @@ int fixture_shared_worker_residency(void)
      * nested NTVWM-CUI carrier is idle.  NTSRV must issue the same close,
      * keep the frontend lease until actual carrier rundown, then arm the
      * existing launcher return path.  No shell name or timing participates. */
-    RETIRE_CHECK(root->frontend.retire=CreateEventW(NULL,TRUE,FALSE,NULL));
     root->frontend.closing=FALSE;root->frontend.terminal_retire=FALSE;
     root->frontend_return_pending=FALSE;root->frontend.native.creator_generation=root_generation;
     root->retained_frontend_root=root->frontend.key.instance;root->console=(HANDLE)456;
@@ -360,8 +359,6 @@ int fixture_shared_worker_residency(void)
     root->frontend.closing=FALSE;root->frontend.terminal_retire=FALSE;
     root->frontend_return_pending=FALSE;root->frontend.native.creator_generation=generation;
     root->retained_frontend_root=root->frontend.key.instance;worker->native_worker=FALSE;
-    CloseHandle(root->frontend.retire);root->frontend.retire=CreateEventW(NULL,TRUE,FALSE,NULL);
-    RETIRE_CHECK(root->frontend.retire);
     watch.kind=OPENNT_BASE_WORKER_DOS;watch.close_kind=WORKER_CLOSE_NONE;
     InsertTailList(&service->worker_watches,&watch.link);
     RETIRE_CHECK(ResetEvent(watch.shutdown));
@@ -881,13 +878,11 @@ int fixture_borrowed_console_identity_loss(void)
 }
 
 static DWORD fixture_register_embedded(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    const common_frontend_location *location,common_frontend_key *key,HANDLE *notification,HANDLE *retire)
+    const common_frontend_location *location,common_frontend_key *key,HANDLE *notification,HANDLE *changed)
 {
-    HANDLE changed=NULL;
     DWORD error=OpenNtBaseServiceRegisterEmbeddedFrontend(connection,pid,generation,location,
-        key,notification,retire,&changed);
-    if(!error && (!changed || WaitForSingleObject(changed,0)!=WAIT_TIMEOUT))error=ERROR_INVALID_DATA;
-    if(changed)CloseHandle(changed);
+        key,notification,changed);
+    if(!error && (!*changed || WaitForSingleObject(*changed,0)!=WAIT_TIMEOUT))error=ERROR_INVALID_DATA;
     return error;
 }
 
@@ -904,7 +899,7 @@ int fixture_frontend_instances(void)
     DWORD generations[4]={0},i,j,result=1,request=0,action=0,before=0,after=0;
     common_frontend_key keys[2]={{0}},invalid={0},extra={0};
     common_frontend_location location={10,1};
-    HANDLE notifications[2]={0},retires[2]={0},temp=NULL,other=NULL,worker=NULL;
+    HANDLE notifications[2]={0},changes[2]={0},temp=NULL,other=NULL,worker=NULL;
     HANDLE read=NULL,write=NULL,ready=NULL,pipe=NULL,frontend=NULL,received_ready=NULL;
     OPENNT_FRONTEND_ROUTE *routes[2]={0};
     OPENNT_FRONTEND_INSTANCE *roots[2]={0};
@@ -938,11 +933,11 @@ int fixture_frontend_instances(void)
     for(i=0;i<2;++i) {
         location.vm=10+i;
         INSTANCE_CHECK(!fixture_register_embedded(connections[0],children[0].dwProcessId,
-            generations[0],&location,&keys[i],&notifications[i],&retires[i]));
+            generations[0],&location,&keys[i],&notifications[i],&changes[i]));
         EnterCriticalSection(&service->lock);
         roots[i]=service_find_frontend(connections[0],&keys[i]);
         LeaveCriticalSection(&service->lock);
-        INSTANCE_CHECK(roots[i] && notifications[i] && retires[i]);
+        INSTANCE_CHECK(roots[i] && notifications[i] && changes[i]);
     }
     INSTANCE_CHECK(keys[0].instance!=keys[1].instance);
     INSTANCE_CHECK(fixture_register_embedded(connections[0],children[0].dwProcessId,
@@ -1010,7 +1005,7 @@ cleanup:
     if(worker)CloseHandle(worker);if(temp)CloseHandle(temp);if(other)CloseHandle(other);
     if(read)CloseHandle(read);if(write)CloseHandle(write);if(ready)CloseHandle(ready);
     if(pipe)CloseHandle(pipe);if(frontend)CloseHandle(frontend);if(received_ready)CloseHandle(received_ready);
-    for(i=0;i<2;++i){if(notifications[i])CloseHandle(notifications[i]);if(retires[i])CloseHandle(retires[i]);}
+    for(i=0;i<2;++i){if(notifications[i])CloseHandle(notifications[i]);if(changes[i])CloseHandle(changes[i]);}
     if(service) {
         EnterCriticalSection(&service->lock);
         for(i=0;i<3;++i)if(inserted[i]){RemoveEntryList(&watches[i].link);service_release_frontend_association(watches[i].frontend_association);watches[i].frontend_association=NULL;}
@@ -1140,12 +1135,12 @@ int fixture_frontend_chains(void)
         {
             uint64_t saved=service->next_frontend_instance;
             common_frontend_key failed={0};common_frontend_location exhausted={999,1};
-            HANDLE notify=NULL,retire=NULL;DWORD before=0,after=0;
+            HANDLE notify=NULL,changed=NULL;DWORD before=0,after=0;
             CHAIN_CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
             service->next_frontend_instance=UINT64_MAX;
-            DWORD error=fixture_register_embedded(connections[0],children[0].dwProcessId,generations[0],&exhausted,&failed,&notify,&retire);
+            DWORD error=fixture_register_embedded(connections[0],children[0].dwProcessId,generations[0],&exhausted,&failed,&notify,&changed);
             service->next_frontend_instance=saved;
-            CHAIN_CHECK(error==ERROR_ARITHMETIC_OVERFLOW && !failed.instance && !notify && !retire);
+            CHAIN_CHECK(error==ERROR_ARITHMETIC_OVERFLOW && !failed.instance && !notify && !changed);
             CHAIN_CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
         }
         CHAIN_CHECK(fixture_vm_groups(service,watches));

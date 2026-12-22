@@ -20,8 +20,8 @@ int main(void)
     CHECK(GetNamedPipeClientProcessId(server,&pid) && pid==GetCurrentProcessId());
     CHECK(win32_pipe_pair_create(name,&a,&b)!=ERROR_SUCCESS);
     CHECK(a==INVALID_HANDLE_VALUE && b==INVALID_HANDLE_VALUE);
-    CHECK(common_pipe_transfer(client,peer,NULL,event,TRUE,send,sizeof(send))==ERROR_SUCCESS);
-    CHECK(common_pipe_transfer(server,peer,NULL,event,FALSE,receive,sizeof(receive))==ERROR_SUCCESS);
+    CHECK(common_pipe_transfer(client,peer,NULL,event,TRUE,send,sizeof(send),NULL,NULL)==ERROR_SUCCESS);
+    CHECK(common_pipe_transfer(server,peer,NULL,event,FALSE,receive,sizeof(receive),NULL,NULL)==ERROR_SUCCESS);
     CHECK(!memcmp(send,receive,sizeof(send)));
 done:
     if(client!=INVALID_HANDLE_VALUE)CloseHandle(client);

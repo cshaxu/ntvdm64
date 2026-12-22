@@ -24,7 +24,7 @@ function workerRole(text) {
 }
 for (const file of sources('worker-base')) workerRole(read(file));
 for (const sample of ['#include "frontend-base/service.h"', '#include "common/base_srv/frontend_client.h"',
-    'OpenNtBaseClientRegisterEmbeddedFrontend(location,key,notify,retire);']) {
+    'OpenNtBaseClientRegisterEmbeddedFrontend(location,key,notify,changed);']) {
     assert.throws(() => workerRole(sample), /cannot compose a frontend role/);
 }
 assert(!/\bClient_FrontendNotice\b/i.test(read('src/common/base_srv/worker_control.c')) &&
