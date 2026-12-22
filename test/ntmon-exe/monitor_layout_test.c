@@ -1,6 +1,14 @@
 /* Native Console fixture: exercises the product renderer in a private buffer.
  * No broker, guest session or visible screen-buffer switch is needed. */
 #include <windows.h>
+enum { MONITOR_COLUMNS=80, MONITOR_ROWS=25, MONITOR_NORMAL_ATTRIBUTE=0x17, MONITOR_SELECTED_ATTRIBUTE=0x71,
+       MONITOR_TAB_ATTRIBUTE=0x71, MONITOR_STATUS_ATTRIBUTE=0x3f, MONITOR_SCROLL_ATTRIBUTE=0x70, MONITOR_THUMB_ATTRIBUTE=0 };
+static DWORD virtual_mode;
+static BOOL headless;
+#define GetSystemTimeAsFileTime(p) (*(p)=(FILETIME){0,31000000})
+#define GetStdHandle(id) (headless ? NULL : GetStdHandle(id))
+#define GetConsoleMode(h,p) (headless ? (*(p)=virtual_mode,TRUE) : GetConsoleMode(h,p))
+#define SetConsoleMode(h,m) (headless ? (virtual_mode=(m),TRUE) : SetConsoleMode(h,m))
 static ULONGLONG WINAPI fixture_ticks(void);
 static DWORD WINAPI fixture_wait(HANDLE,DWORD);
 static BOOL WINAPI fixture_input(HANDLE,PINPUT_RECORD,DWORD,LPDWORD);
@@ -105,14 +113,14 @@ static void trace_navigation(void)
     state.trace_key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,9,0};
     state.trace_count=MONITOR_MODAL_ROWS+1;state.trace_limit=1;
     for(index=0;index<2;++index) {
-        assert(!handle_key(&state,NULL,0,VK_DOWN,0) && state.trace_first==1);
-        assert(!handle_key(&state,NULL,0,VK_RIGHT,0) && state.trace_offset==1);
+        assert(key_event(&state,NULL,0,VK_DOWN,0)==(index?Idle:Paint) && state.trace_first==1);
+        assert(key_event(&state,NULL,0,VK_RIGHT,0)==(index?Idle:Paint) && state.trace_offset==1);
     }
     for(index=0;index<2;++index) {
-        assert(!handle_key(&state,NULL,0,VK_UP,0) && !state.trace_first);
-        assert(!handle_key(&state,NULL,0,VK_LEFT,0) && !state.trace_offset);
+        assert(key_event(&state,NULL,0,VK_UP,0)==(index?Idle:Paint) && !state.trace_first);
+        assert(key_event(&state,NULL,0,VK_LEFT,0)==(index?Idle:Paint) && !state.trace_offset);
     }
-    assert(!handle_key(&state,NULL,0,VK_ESCAPE,0) && !state.trace_key.category);
+    assert(key_event(&state,NULL,0,VK_ESCAPE,0)==Sample && !state.trace_key.category);
 }
 static void selection_and_input(void)
 {
@@ -129,43 +137,45 @@ static void selection_and_input(void)
     rows[2].key.category=MANAGEMENT_WOW_TASK;rows[2].actions=0;
     rows[3].key.category=MANAGEMENT_GUI_TARGET;rows[3].key.object=19;
     reply_items=rows;reply_count=4;
-    assert(!refresh(&state,&copy,&count) && count==4 && same_key(&state.selected_key,&rows[0].key));
+    assert(!refresh(&state,&copy,&count) && count==4);
+    accept_snapshot(&state,copy,count);
+    assert(same_key(&state.selected_key,&rows[0].key));
     MIDL_user_free(copy);copy=NULL;
-    assert(!handle_key(&state,rows,4,VK_UP,0) && state.selected_row==0);
-    assert(!handle_key(&state,rows,4,VK_DOWN,0) && same_key(&state.selected_key,&rows[1].key));
-    assert(!handle_key(&state,rows,4,VK_RETURN,0) && same_key(&state.trace_key,&rows[1].key));
-    assert(!handle_key(&state,rows,4,VK_DELETE,0) && !close_calls && !state.confirm_key.category);
-    assert(!handle_key(&state,rows,4,VK_ESCAPE,0) && !state.trace_key.category);
+    assert(key_event(&state,rows,4,VK_UP,0)==Idle && state.selected_row==0);
+    assert(key_event(&state,rows,4,VK_DOWN,0)==Paint && same_key(&state.selected_key,&rows[1].key));
+    assert(key_event(&state,rows,4,VK_RETURN,0)==Sample && same_key(&state.trace_key,&rows[1].key));
+    assert(key_event(&state,rows,4,VK_DELETE,0)!=Quit && !close_calls && !state.confirm_key.category);
+    assert(key_event(&state,rows,4,VK_ESCAPE,0)==Sample && !state.trace_key.category);
     rows[1].kind=MANAGEMENT_KIND_WIN16;
-    assert(!handle_key(&state,rows,4,VK_RETURN,0) && !state.trace_key.category);
+    assert(key_event(&state,rows,4,VK_RETURN,0)==Idle && !state.trace_key.category);
     rows[1].kind=MANAGEMENT_KIND_DOS;
-    assert(!handle_key(&state,rows,4,VK_DOWN,0) && state.selected_row==2);
-    assert(!handle_key(&state,rows,4,VK_DELETE,0) && state.action_error==ERROR_NOT_SUPPORTED);
-    assert(!handle_key(&state,rows,4,'Y',L'y') && !close_calls && !state.confirm_key.category);
-    assert(!handle_key(&state,rows,4,VK_DOWN,0) && state.selected_row==3);
-    assert(!handle_key(&state,rows,4,VK_RETURN,0) && !state.trace_key.category);
-    assert(!handle_key(&state,rows,4,VK_DOWN,0) && state.selected_row==3);
-    assert(!handle_key(&state,rows,4,VK_DELETE,0) && same_key(&state.confirm_key,&rows[3].key));
-    assert(!handle_key(&state,rows,4,VK_ESCAPE,0) && !state.confirm_key.category && !close_calls);
-    assert(!handle_key(&state,rows,4,VK_DELETE,0));
-    assert(!handle_key(&state,rows,4,'N',L'n') && !state.confirm_key.category && !close_calls);
-    assert(!handle_key(&state,rows,4,VK_DELETE,0));
+    assert(key_event(&state,rows,4,VK_DOWN,0)!=Quit && state.selected_row==2);
+    assert(key_event(&state,rows,4,VK_DELETE,0)!=Quit && state.action_error==ERROR_NOT_SUPPORTED);
+    assert(key_event(&state,rows,4,'Y',L'y')!=Quit && !close_calls && !state.confirm_key.category);
+    assert(key_event(&state,rows,4,VK_DOWN,0)!=Quit && state.selected_row==3);
+    assert(key_event(&state,rows,4,VK_RETURN,0)==Idle && !state.trace_key.category);
+    assert(key_event(&state,rows,4,VK_DOWN,0)!=Quit && state.selected_row==3);
+    assert(key_event(&state,rows,4,VK_DELETE,0)!=Quit && same_key(&state.confirm_key,&rows[3].key));
+    assert(key_event(&state,rows,4,VK_ESCAPE,0)==Sample && !state.confirm_key.category && !close_calls);
+    assert(key_event(&state,rows,4,VK_DELETE,0)!=Quit);
+    assert(key_event(&state,rows,4,'N',L'n')!=Quit && !state.confirm_key.category && !close_calls);
+    assert(key_event(&state,rows,4,VK_DELETE,0)!=Quit);
     close_error=ERROR_TIMEOUT;
-    assert(!handle_key(&state,rows,4,'Y',L'Y') && close_calls==1 &&
+    assert(key_event(&state,rows,4,'Y',L'Y')!=Quit && close_calls==1 &&
         same_key(&closed_key,&rows[3].key) && state.action_error==ERROR_TIMEOUT && !state.confirm_key.category);
     close_error=0;
-    assert(!handle_key(&state,rows,4,VK_DELETE,0));
-    assert(!handle_key(&state,rows,4,'Y',L'y') && close_calls==2 && !state.action_error);
+    assert(key_event(&state,rows,4,VK_DELETE,0)!=Quit);
+    assert(key_event(&state,rows,4,'Y',L'y')!=Quit && close_calls==2 && !state.action_error);
     reordered[0]=rows[3];reordered[1]=rows[0];reordered[2]=rows[1];reordered[3]=rows[2];
     accept_snapshot(&state,reordered,4);
     assert(state.selected_row==0 && same_key(&state.selected_key,&rows[3].key));
-    assert(!handle_key(&state,reordered,4,VK_DOWN,0));
-    assert(!handle_key(&state,reordered,4,VK_DELETE,0));
+    assert(key_event(&state,reordered,4,VK_DOWN,0)!=Quit);
+    assert(key_event(&state,reordered,4,VK_DELETE,0)!=Quit);
     assert(same_key(&state.confirm_key,&rows[0].key));
     reordered[1].actions=0;accept_snapshot(&state,reordered,4);
     assert(!state.confirm_key.category && close_calls==2);
     reordered[1].actions=MANAGEMENT_CAN_CLOSE;
-    assert(!handle_key(&state,reordered,4,VK_DELETE,0));
+    assert(key_event(&state,reordered,4,VK_DELETE,0)!=Quit);
     ++reordered[1].key.generation; /* Same PID is a replacement, not a target. */
     accept_snapshot(&state,reordered,4);
     assert(!state.confirm_key.category && state.selected_row==1 &&
@@ -176,27 +186,42 @@ static void selection_and_input(void)
     assert(state.selected_row==1 && same_key(&state.selected_key,&rows[3].key));
     accept_snapshot(&state,rows,1); /* Removed tail clamps to surviving last row. */
     assert(state.selected_row==0 && same_key(&state.selected_key,&rows[0].key));
-    assert(!handle_key(&state,rows,1,VK_DELETE,0));
+    assert(key_event(&state,rows,1,VK_DELETE,0)!=Quit);
     reply_error=RPC_S_SERVER_UNAVAILABLE;reply_items=NULL;reply_count=0;
     copy=(DTASKMGR_WORKER *)(ULONG_PTR)1;count=1;
     assert(refresh(&state,&copy,&count)==reply_error && !copy && !count && !state.confirm_key.category);
     reply_error=0;
-    assert(!refresh(&state,&copy,&count) && !count && !copy && !state.selected_key.category);
-    assert(!handle_key(&state,NULL,0,VK_DELETE,0) && state.action_error==ERROR_NOT_SUPPORTED);
-    assert(!handle_key(&state,NULL,0,VK_DOWN,0) && !state.selected_key.category);
-    assert(handle_key(&state,NULL,0,VK_ESCAPE,0));
+    assert(!refresh(&state,&copy,&count) && !count && !copy);
+    accept_snapshot(&state,copy,count);
+    assert(!state.selected_key.category);
+    assert(key_event(&state,NULL,0,VK_DELETE,0)!=Quit && state.action_error==ERROR_NOT_SUPPORTED);
+    assert(key_event(&state,NULL,0,VK_DOWN,0)!=Quit && !state.selected_key.category);
+    assert(key_event(&state,NULL,0,VK_ESCAPE,0)==Quit);
     state.horizontal_limit=2;
-    assert(!handle_key(&state,NULL,0,VK_RIGHT,0) && state.horizontal_offset==1);
-    assert(!handle_key(&state,NULL,0,VK_RIGHT,0) && state.horizontal_offset==2);
-    assert(!handle_key(&state,NULL,0,VK_RIGHT,0) && state.horizontal_offset==2);
-    assert(!handle_key(&state,NULL,0,VK_LEFT,0) && state.horizontal_offset==1);
+    assert(key_event(&state,NULL,0,VK_RIGHT,0)!=Quit && state.horizontal_offset==1);
+    assert(key_event(&state,NULL,0,VK_RIGHT,0)!=Quit && state.horizontal_offset==2);
+    assert(key_event(&state,NULL,0,VK_RIGHT,0)!=Quit && state.horizontal_offset==2);
+    assert(key_event(&state,NULL,0,VK_LEFT,0)!=Quit && state.horizontal_offset==1);
 }
 
+/* S29 fixed-clock pages, every glyph and attribute in row-major order. */
+static const DWORD expected_pages[]={
+    0x8b44def0u,0x60183919u,0x86537139u,0x00052519u,
+    0xb10adda5u,0xe1e92c6bu,0x048273a4u,0xd64ab803u,
+    0x6562612eu,0x3dfea3a7u,0xce756334u,0x264094e5u
+};
+static unsigned page_index;
 static void capture(HANDLE output)
 {
     SMALL_RECT area={0,0,79,24};
-    if(!output)return;
-    assert(ReadConsoleOutputW(output,screen,(COORD){80,25},(COORD){0,0},&area));
+    if(output)assert(ReadConsoleOutputW(output,screen,(COORD){80,25},(COORD){0,0},&area));
+    DWORD hash=2166136261u;
+    for(unsigned i=0;i<ARRAYSIZE(screen);++i){
+        hash=(hash^screen[i].Char.UnicodeChar)*16777619u;
+        hash=(hash^screen[i].Attributes)*16777619u;
+    }
+    assert(page_index<ARRAYSIZE(expected_pages) && hash==expected_pages[page_index]);
+    ++page_index;
 }
 static void cell(int x,int y,WCHAR glyph,WORD attribute)
 {
@@ -239,24 +264,24 @@ static void monitor_logic(void)
         MONITOR_STATE selected={0};ULONG before=close_calls;
         GetSystemTimeAsFileTime(&now);
         vm.key=(DTASKMGR_KEY){17,MANAGEMENT_VM_FRONTEND,1234,0x100000001LL};
-        vm.process_id=1234;vm.frontend_vm=(hyper)UINT64_MAX;
+        vm.process_id=1234;vm.frontend_vm=UINT64_MAX;
         lstrcpyW(vm.image,L"MUST-NOT-DISPLAY-PAYLOAD");
         task_line(line,ARRAYSIZE(line),&selected,&vm,&now);
         assert(wcsstr(line,L"1234-18446744073709551615") && wcsstr(line,L"VM") &&
             !wcsstr(line,L"MUST-NOT-DISPLAY") && !wcsstr(line,L"CONSOLE"));
         changed=vm;assert(same_rows(&vm,1,&changed,1));
         changed.frontend_vm=1;assert(!same_rows(&vm,1,&changed,1));
-        assert(!handle_key(&selected,&vm,1,VK_DELETE,0) &&
+        assert(key_event(&selected,&vm,1,VK_DELETE,0)!=Quit &&
             selected.action_error==ERROR_NOT_SUPPORTED && !selected.confirm_key.category && close_calls==before);
         vm.actions=MANAGEMENT_CAN_CLOSE; /* VM rows stay read-only even with a bad action bit. */
-        assert(!handle_key(&selected,&vm,1,VK_DELETE,0) && !selected.confirm_key.category && close_calls==before);
+        assert(key_event(&selected,&vm,1,VK_DELETE,0)!=Quit && !selected.confirm_key.category && close_calls==before);
         vm.actions=0;
         changed=vm;++changed.key.object;
         accept_snapshot(&selected,&changed,1);
         assert(same_key(&selected.selected_key,&changed.key));
         vm.key.category=MANAGEMENT_WORKER;vm.parent=changed.key;vm.kind=MANAGEMENT_KIND_DOS;
         selected.selected_key=vm.key;
-        assert(!handle_key(&selected,&vm,1,VK_RETURN,0) && same_key(&selected.trace_key,&vm.key));
+        assert(key_event(&selected,&vm,1,VK_RETURN,0)==Sample && same_key(&selected.trace_key,&vm.key));
     }
     {
         MONITOR_STATE probe={0};DTASKMGR_WORKER native={0},*copy=NULL;ULONG count=0;
@@ -293,7 +318,7 @@ int wmain(int argc,WCHAR **argv)
     state.status=RPC_S_SERVER_UNAVAILABLE;
     render(output,&state,NULL,0,NULL,0,0);
     capture(output);
-    assert(state.rendered_rows==25);
+    assert(writes==1);
     cell(0,0,L' ',MONITOR_TAB_ATTRIBUTE);
     cell(31,0,L'N',MONITOR_TAB_ATTRIBUTE);
     for (i=0;i<18;++i)
@@ -469,22 +494,21 @@ int wmain(int argc,WCHAR **argv)
     cell(10,13,L' ',MONITOR_SELECTED_ATTRIBUTE); /* Gap before modal footer. */
     cell(6,14,L'E',MONITOR_SELECTED_ATTRIBUTE);
     cell(1,24,L'U',MONITOR_STATUS_ATTRIBUTE); /* Original footer remains. */
+    assert(page_index==ARRAYSIZE(expected_pages));
     assert(state.trace_count==1);
     {
         DTASKMGR_WORKER copy=items[0];WORKER_TRACE_NODE trace={0},other={0};
-        MONITOR_STATE view=state;
+        MONITOR_STATE view={0};
         assert(same_rows(items,1,&copy,1));++copy.key.generation;
         assert(!same_rows(items,1,&copy,1));copy=items[0];++copy.actions;
         assert(!same_rows(items,1,&copy,1));
         assert(same_trace(&trace,1,&other,1));other.reserved=99;
         assert(same_trace(&trace,1,&other,1));++other.node;
         assert(!same_trace(&trace,1,&other,1));
-        assert(same_view(&state,&view));++view.horizontal_offset;
-        assert(!same_view(&state,&view));
-        if(!output) {
-            puts("PASS monitor logic: formatting, selection, trace and management actions, full page");
-            return 0;
-        }
+        view.horizontal_limit=1;
+        assert(key_event(&view,NULL,0,VK_LEFT,0)==Idle && !view.horizontal_offset);
+        assert(key_event(&view,NULL,0,VK_RIGHT,0)==Paint && view.horizontal_offset==1);
+        headless=!output;
         HANDLE input=GetStdHandle(STD_INPUT_HANDLE);DWORD original,expected,after;
         assert(GetConsoleMode(input,&original));
         WCHAR *command[]={L"ntmon",L"--id=001",NULL};
@@ -501,7 +525,8 @@ int wmain(int argc,WCHAR **argv)
         loop_test=FALSE;reply_error=0;
         puts("PASS monitor input-mode restoration cases=6 ESC/read-failure/wait-failure");
     }
-    CloseHandle(output);
+    if(!output)puts("PASS monitor logic: formatting, selection, trace and management actions, full page");
+    else CloseHandle(output);
     if (allocated) FreeConsole();
     puts("PASS: aligned mixed tree, exact title/footer, EDIT frame/colors/25 rows, scrolling and stable refresh");
     return 0;

@@ -7,8 +7,8 @@
 
 static void capture_bitmap(HANDLE output,const WCHAR *prefix,const WCHAR *suffix)
 {
-    CHAR_INFO cells[MONITOR_COLUMNS*MONITOR_ROWS];
-    SMALL_RECT area={0,0,MONITOR_COLUMNS-1,MONITOR_ROWS-1};
+    CHAR_INFO cells[80*25];
+    SMALL_RECT area={0,0,80-1,25-1};
     CONSOLE_SCREEN_BUFFER_INFOEX console={sizeof(console)};
     BITMAPINFO bitmap={0};BITMAPFILEHEADER file={0};void *pixels=NULL;
     HDC dc=CreateCompatibleDC(NULL);HBITMAP image;HFONT font;HANDLE target;
@@ -23,8 +23,8 @@ static void capture_bitmap(HANDLE output,const WCHAR *prefix,const WCHAR *suffix
     font=CreateFontW(-19,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
         OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,NONANTIALIASED_QUALITY,FIXED_PITCH,L"Consolas");assert(font);
     HGDIOBJ old_font=SelectObject(dc,font);
-    for(unsigned y=0;y<MONITOR_ROWS;++y)for(unsigned x=0;x<MONITOR_COLUMNS;++x) {
-        const CHAR_INFO *cell=&cells[y*MONITOR_COLUMNS+x];
+    for(unsigned y=0;y<25;++y)for(unsigned x=0;x<80;++x) {
+        const CHAR_INFO *cell=&cells[y*80+x];
         RECT rectangle={(LONG)x*10,(LONG)y*20,(LONG)(x+1)*10,(LONG)(y+1)*20};
         WCHAR glyph=cell->Char.UnicodeChar ? cell->Char.UnicodeChar : L' ';
         SetTextColor(dc,console.ColorTable[cell->Attributes&15]);
@@ -44,34 +44,37 @@ static void capture_bitmap(HANDLE output,const WCHAR *prefix,const WCHAR *suffix
 int wmain(int argc,WCHAR **argv)
 {
     MONITOR_STATE state={0};DTASKMGR_WORKER *items=NULL;ULONG count=0,index;
-    HANDLE output;DWORD worker_pid;common_task_trace_node *nodes;
+    HANDLE output;common_task_trace_node *nodes;
     WORKER_TRACE_NODE *reply=NULL;ULONG coverage=0,total=0;
     monitor_trace_row order[TASK_TRACE_MAX_NODES];uint32_t live=0;
-    if(argc!=3)return 2;worker_pid=wcstoul(argv[1],NULL,10);
+    if(argc!=3 || !broker_parse_id(argv[1],wcslen(argv[1]),&broker_run16_id) || !broker_run16_id)return 2;
     assert(!refresh(&state,&items,&count));
     for(index=0;index<count;++index)if(items[index].key.category==MANAGEMENT_WORKER &&
-        items[index].process_id==worker_pid)break;
+        items[index].parent.category==MANAGEMENT_FRONTEND)break;
     assert(index<count && items[index].parent.category==MANAGEMENT_FRONTEND);
     state.selected_key=items[index].key;state.selected_row=index;state.status=ERROR_SUCCESS;
     assert(!common_rpc_worker_task_trace(&state.client,&state.selected_key,&coverage,&total,&reply));
     nodes=(common_task_trace_node *)reply;
-    assert(monitor_trace_order(nodes,total,order,&live));
+    assert(monitor_trace_order(nodes,total,order,&live) && live);
+    BOOL found=FALSE;
     for(uint32_t row=0;row<live;++row) {
+        if(nodes[order[row].index].process_id==GetCurrentProcessId())found=TRUE;
         assert(nodes[order[row].index].state!=TASK_TRACE_EXITED);
         if(row && nodes[order[row].index].entered_order && nodes[order[row-1].index].entered_order)
             assert(nodes[order[row].index].entered_order>=nodes[order[row-1].index].entered_order);
     }
+    assert(found);
     output=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,CONSOLE_TEXTMODE_BUFFER,NULL);assert(output!=INVALID_HANDLE_VALUE);
     assert(SetConsoleWindowInfo(output,TRUE,&(SMALL_RECT){0,0,0,0}));
     assert(SetConsoleScreenBufferSize(output,(COORD){80,25}));
-    render(output,&state,items,count);capture_bitmap(output,argv[2],L"main");
-    assert(!handle_key(&state,items,count,VK_RETURN,0) && state.trace_key.category);
-    render(output,&state,items,count);render_trace(output,&state,reply,total,0);assert(state.trace_count==live);
+    render(output,&state,items,count,NULL,0,0);capture_bitmap(output,argv[2],L"main");
+    assert(key_event(&state,items,count,VK_RETURN,0)==Sample && state.trace_key.category);
+    render(output,&state,items,count,reply,total,0);assert(state.trace_count==live);
     {
         WCHAR header[81]={0};DWORD copied=0;
         ULONG shown=live ? (live>MONITOR_MODAL_ROWS ? MONITOR_MODAL_ROWS : live) : 1;
-        SHORT top=(SHORT)((MONITOR_ROWS-(shown+7))/2);
+        SHORT top=(SHORT)((25-(shown+7))/2);
         assert(ReadConsoleOutputCharacterW(output,header,80,(COORD){0,top+1},&copied) && copied==80);
         assert(wcsstr(header,L"WORKER TASKS") && !wcsstr(header,L"Worker tasks"));
         assert(ReadConsoleOutputCharacterW(output,header,72,(COORD){4,(SHORT)(top+2)},&copied) && copied==72);
@@ -83,10 +86,10 @@ int wmain(int argc,WCHAR **argv)
         for(unsigned column=0;column<72;++column)assert(header[column]==L' ');
     }
     capture_bitmap(output,argv[2],L"modal");
-    assert(!handle_key(&state,items,count,VK_DELETE,0) && !state.confirm_key.category);
-    assert(!handle_key(&state,items,count,VK_ESCAPE,0) && !state.trace_key.category);
+    assert(key_event(&state,items,count,VK_DELETE,0)==Idle && !state.confirm_key.category);
+    assert(key_event(&state,items,count,VK_ESCAPE,0)==Sample && !state.trace_key.category);
     CloseHandle(output);MIDL_user_free(reply);MIDL_user_free(items);
-    RpcBindingFree(&state.client.binding);CloseHandle(state.client.process);
+    common_management_close(&state.client);
     printf("PASS live NTSRV snapshot, actual NTMON page/modal render, entry order and read-only keys; tasks=%lu\n",live);
     return 0;
 }

@@ -8,20 +8,20 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S30 Ordinary Mode, P1 audit and design |
+| Identifier Mode | M0 T513 S30 Ordinary Mode, P6 delivery and owner review |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S29, deferred add-ons and authorized parallel S30 planning only. |
-| Objective | Design an empty-directory reconstruction of NTMON, challenge 200 lines with identical UI and behavior. |
-| Non-goals | No implementation before approval, no displaced cost or management protocol change. |
+| Admission And Approval | Owner approved parallel P2–P6, frozen UI and empty-directory rebuild. |
+| Objective | Deliver an empty-directory reconstruction of NTMON, challenge 200 lines with identical UI and behavior. |
+| Non-goals | No displaced cost, behavior change or management protocol change. |
 | Reference Baseline | 472f81f93f, 452 C/header lines. [S16](../etc/evidence/t513-s16.md). |
 | Files And ABI Surface | ntmon-exe, management snapshots and keys, Console, CMake and tests. |
 | Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
-| Verification | P1 source review and governance. Require paired presentation and from-F Large for implementation. |
-| Expected Markers | Exact cells, attributes, ordering, navigation, identity, recovery and costs. |
+| Verification | t513s30c from-F Large 46/46, both widths, live Console/Window and 12 paired sessions. |
+| Expected Markers | 12 matching pages. Production 452 to 340, project -40. Missed 200 by 140. |
 | Asset Needs | Existing repository only. |
 | Reporting Requirements | [S30 evidence](../etc/evidence/t513-s30.md) |
-| Stop Conditions | Return the design to the owner before P2. |
-| Exit Criteria | P1 contracts, budgets and tests. Later require parity, seven checks, total reduction and delivery. |
+| Stop Conditions | Stop on changed UI, loss of behavior or growth in total code. |
+| Exit Criteria | Seven checks, preserved UI, net reduction, delivery and owner acceptance. |
 | Original Owner Request | Audit NTMON from first principles and present a complete plan first. |
 | Similar-Issue Sweep | Reorder, stale confirmation, trace errors, disconnect and restore. |
 

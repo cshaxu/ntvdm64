@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { buildUnitTargets, unitProductRoot } from '../support/unit/unit-targets.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { Observer, PackageRoot, LogPrefix, LogRoot, ExpectedKind = 'WIN32', Mode = 'both' } =
@@ -51,5 +52,32 @@ for (const mode of Mode === 'both' ? ['console', 'window'] : [Mode]) {
         results.push({ mode, kind: ExpectedKind, frontend, exit: 0, monitorSha256: hashFile(monitor) });
     }, { retireOwnedUsers: true });
     console.log('PASS actual NTMON ' + mode + ', ESC and direct exit 0');
+}
+// Exercise the current source renderer separately from the packaged EXE above.
+if (Mode !== 'window') {
+    const name = 'monitor-live-view-test.exe', session = 'monitor-session-test.exe', prefix = path.join(out, 'live');
+    const build = await buildUnitTargets('x64', 'monitor', [name, session], prefix + '-build');
+    assert.equal(build.exit, 0, 'Live NTMON fixture build failed');
+    const fixture = path.resolve(repo, unitProductRoot('x64'), 'monitor', name);
+    await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
+        const report = prefix + '.txt', started = performance.now();
+        const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
+        const result = await runOwned(observer, [path.join(binary, 'run16.exe'), root, report,
+            '--observation-timeout-ms', '15000', path.join(binary, name), '--id=' + process.pid, prefix], {
+            cwd: root, env,
+            timeout: 25000, stdout: report + '.stdout', stderr: report + '.stderr'
+        });
+        assert.equal(result.exit, 0);
+        assert.match(fs.readFileSync(report, 'utf8'), /^exit=0x00000000\r?$/m);
+        for (const suffix of ['main', 'modal']) assert(fs.statSync(prefix + '-' + suffix + '.bmp').size > 54);
+        writeJson(prefix + '.json', { fixture: hashFile(fixture), elapsedMs: Math.round(performance.now() - started) });
+        const log = path.join(out, 'session.txt');
+        const standalone = await runOwned(observer, [path.join(path.dirname(fixture), session), root, log,
+            '--observation-timeout-ms', '55000', binary], { cwd: root, env, timeout: 65000,
+            stdout: log + '.stdout', stderr: log + '.stderr' });
+        assert.equal(standalone.exit, 0);
+        assert.match(fs.readFileSync(log, 'utf8'), /^exit=0x00000000\r?$/m);
+        assert.match(fs.readFileSync(log + '.console.txt', 'utf8'), /PASS monitor restores exact input mode/);
+    }, { testFiles: [fixture], testBesideBinary: true, retireOwnedUsers: true });
 }
 writeJson(path.join(out, 'result.json'), results);

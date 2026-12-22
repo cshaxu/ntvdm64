@@ -2,6 +2,7 @@
  * No renderer replacement, arbitrary process lookup or desktop activation. */
 #include <windows.h>
 #include <stdio.h>
+#include <psapi.h>
 #include <wchar.h>
 #define REQUIRE(x) do{if(!(x)){fprintf(stderr,"FAIL line=%u error=%lu\n",(unsigned)__LINE__,GetLastError());result=1;goto done;}}while(0)
 static BOOL start_sibling(const WCHAR *directory,const WCHAR *name,DWORD flags,PROCESS_INFORMATION *child,HANDLE input,HANDLE output)
@@ -65,8 +66,12 @@ int wmain(int argc,WCHAR **argv)
     REQUIRE(GetConsoleMode(input,&input_mode));
     input_mode&=~ENABLE_WINDOW_INPUT;
     REQUIRE(SetConsoleMode(input,input_mode));
+    LARGE_INTEGER freq,start,paint,key,end;
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&start);
     REQUIRE(start_sibling(directory,L"ntmon.exe",0,&monitor,input,output));
     REQUIRE(wait_text(output,monitor.hProcess,L"BaseSrv not connected"));
+    QueryPerformanceCounter(&paint);
     REQUIRE(contains(output,L"NTVDM Task Monitor") && contains(output,L"UP/DOWN=Select Task DEL=End Task ESC=EXIT"));
     REQUIRE(start_sibling(directory,L"ntsrv.exe",CREATE_NO_WINDOW,&server,NULL,NULL));
     REQUIRE(wait_text(output,monitor.hProcess,L"Ready"));
@@ -80,8 +85,19 @@ int wmain(int argc,WCHAR **argv)
     records[0].Event.KeyEvent.wRepeatCount=1;records[0].Event.KeyEvent.wVirtualKeyCode=VK_ESCAPE;
     records[0].Event.KeyEvent.wVirtualScanCode=1;records[0].Event.KeyEvent.uChar.UnicodeChar=27;
     records[1]=records[0];records[1].Event.KeyEvent.bKeyDown=FALSE;
+    DWORD handles;
+    PROCESS_MEMORY_COUNTERS memory={sizeof(memory)};
+    REQUIRE(GetProcessHandleCount(monitor.hProcess,&handles));
+    REQUIRE(K32GetProcessMemoryInfo(monitor.hProcess,&memory,sizeof(memory)));
+    QueryPerformanceCounter(&key);
     REQUIRE(WriteConsoleInputW(input,records,2,&written) && written==2);
     REQUIRE(WaitForSingleObject(monitor.hProcess,10000)==WAIT_OBJECT_0);
+    QueryPerformanceCounter(&end);
+    FILETIME creation,exit_time;
+    ULARGE_INTEGER kernel,user;
+    REQUIRE(GetProcessTimes(monitor.hProcess,&creation,&exit_time,(FILETIME *)&kernel,(FILETIME *)&user));
+    printf("metrics %.2f %.2f %.2f %zu %lu\n",(paint.QuadPart-start.QuadPart)*1000.0/freq.QuadPart,
+        (end.QuadPart-key.QuadPart)*1000.0/freq.QuadPart,(kernel.QuadPart+user.QuadPart)/10000.0,memory.WorkingSetSize/1024,handles);
     REQUIRE(GetExitCodeProcess(monitor.hProcess,&code) && code==0);
     REQUIRE(GetConsoleMode(input,&restored_mode) && restored_mode==input_mode);
     puts("PASS monitor restores exact input mode after ESC");
