@@ -1,98 +1,43 @@
-#ifndef SESSION_H
-#define SESSION_H
-
-#include <setjmp.h>
-#include <stdint.h>
-
+#pragma once
 #include "compat/include/guest_memory_lease.h"
 #include "compat/include/host_context.h"
-
-#define SESSION_MAGIC UINT32_C(0x53455353)
-#define SESSION_ABI_VERSION UINT32_C(17)
-#define SESSION_PRESENTATION_PALETTE_ENTRIES 256u
-
-/* A fixed-width composition choice.  The numeric value is session-local
- * state only: it is never copied to guest or MVDM storage. */
-enum session_machine_backend {
-    SESSION_MACHINE_BACKEND_NONE = 0u,
-    SESSION_MACHINE_BACKEND_SOFTPC = 1u
-};
-
-enum session_state {
-    SESSION_STATE_READY = COMPAT_HOST_CONTEXT_READY,
-    SESSION_STATE_ACTIVE = COMPAT_HOST_CONTEXT_ACTIVE,
-    SESSION_STATE_CANCELLED = COMPAT_HOST_CONTEXT_CANCELLED,
-    SESSION_STATE_COMPLETED = COMPAT_HOST_CONTEXT_COMPLETED
-};
-
-/* A session-owned explanation of the existing dispose precondition.  These
- * values are app-local diagnostics; they are never copied into guest/MVDM
- * state and do not alter dispose ordering or failure behavior. */
-enum session_dispose_reason {
-    SESSION_DISPOSE_REASON_NONE = 0u,
-    SESSION_DISPOSE_REASON_INVALID = 1u,
-    SESSION_DISPOSE_REASON_BINDING_COUNT = 2u,
-    SESSION_DISPOSE_REASON_TERMINATION_ARMED = 3u
-};
-
-/* Source-owned categories for the existing per-thread session binding.  They
- * are host-local diagnostics only, never guest/MVDM values. */
-enum session_thread_binding_owner {
-    SESSION_THREAD_BINDING_UNSPECIFIED = COMPAT_HOST_THREAD_UNSPECIFIED,
-    SESSION_THREAD_BINDING_SOFTPC_ENTRY = COMPAT_HOST_THREAD_MACHINE_ENTRY,
-    SESSION_THREAD_BINDING_ORIGINAL_WORKER = COMPAT_HOST_THREAD_ORIGINAL_WORKER
-};
-
-typedef struct session {
-    jmp_buf termination_escape;
-    uint32_t magic;
-    uint32_t abi_version;
-    uint32_t struct_bytes;
-    uint32_t identity;
-    uint32_t completion_code;
-    uint32_t machine_backend;
-    compat_host_context host_context;
-    /* Worker-local endpoint of the authenticated run16 I/O channel. */
-    void *console_client;
-    guest_memory_lease_context guest_memory_lease;
-} session;
-
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-void session_initialize(session *instance, uint32_t identity);
-int session_valid(const session *instance);
-int session_activate(session *instance);
-int session_select_machine_backend(session *instance, uint32_t backend);
-/* The worker supplies its own Console close operation when a client is
- * attached. It is used synchronously after registered compatibility cleanup. */
-int session_dispose_with_reason(session *instance, uint32_t *reason_out,
-    void (*close_console)(session *));
-/* Immutable MVDM system root selected by app for imported COMMAND, DOS and
- * WOW media.  It is not a guest-drive or a replacement for host SystemRoot. */
-int session_set_mvdm_system_root(session *instance, const char *path);
-const char *session_mvdm_system_root(const session *instance);
-int session_guest_memory_begin(session *instance);
-void session_guest_memory_end(session *instance);
-
-int session_thread_bind(session *instance);
-int session_thread_bind_owned(session *instance, uint32_t binding_owner);
-int session_thread_bind_owned_source(session *instance, uint32_t binding_owner,
-    const char *source_name);
-int session_thread_unbind(session *instance);
-/* Terminal intent is visible only while the existing reverse hooks run.
- * Ordinary detach and bind rollback remain retryable operations. */
-int session_thread_finish(session *instance);
-/* This worker-private accessor is consumed by the /Gz WOW32 provider, while
- * session.c deliberately retains the original C ABI.  State it explicitly so
- * the import remains cdecl rather than inheriting the provider's default. */
+enum { SESSION_MACHINE_BACKEND_NONE, SESSION_MACHINE_BACKEND_SOFTPC };
+enum { SESSION_DISPOSE_REASON_NONE, SESSION_DISPOSE_REASON_INVALID,
+    SESSION_DISPOSE_REASON_BINDING_COUNT, SESSION_DISPOSE_REASON_TERMINATION_ARMED };
+#define SESSION_STATE_READY COMPAT_HOST_CONTEXT_READY
+#define SESSION_STATE_ACTIVE COMPAT_HOST_CONTEXT_ACTIVE
+#define SESSION_STATE_CANCELLED COMPAT_HOST_CONTEXT_CANCELLED
+#define SESSION_STATE_COMPLETED COMPAT_HOST_CONTEXT_COMPLETED
+#define SESSION_THREAD_BINDING_UNSPECIFIED COMPAT_HOST_THREAD_UNSPECIFIED
+#define SESSION_THREAD_BINDING_SOFTPC_ENTRY COMPAT_HOST_THREAD_MACHINE_ENTRY
+#define SESSION_THREAD_BINDING_ORIGINAL_WORKER COMPAT_HOST_THREAD_ORIGINAL_WORKER
+typedef struct session {
+    compat_host_context host_context;
+    guest_memory_lease_context guest_memory_lease;
+    jmp_buf termination_escape;
+    uint32_t identity,completion_code,machine_backend;
+    void *console_client;
+} session;
+void session_initialize(session *,uint32_t);
+int session_valid(const session *);
+int session_select_machine_backend(session *,uint32_t);
+int session_activate(session *);
+int session_set_mvdm_system_root(session *,const char *);
+const char *session_mvdm_system_root(const session *);
+int session_guest_memory_begin(session *);
+void session_guest_memory_end(session *);
+int session_thread_bind(session *);
+int session_thread_bind_owned(session *,uint32_t);
+int session_thread_bind_owned_source(session *,uint32_t,const char *);
+int session_thread_finish(session *);
+int session_thread_unbind(session *);
 session *__cdecl session_thread_current(void);
-int session_arm_termination_escape(session *instance);
-void session_disarm_termination_escape(session *instance);
-
+int session_arm_termination_escape(session *);
+void session_disarm_termination_escape(session *);
+int session_dispose_with_reason(session *,uint32_t *,void (*)(session *));
 #ifdef __cplusplus
 }
-#endif
-
 #endif

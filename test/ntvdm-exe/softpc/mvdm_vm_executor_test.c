@@ -754,21 +754,21 @@ static LONG executor_freed, executor_retired;
 static BOOL executor_hold_retirement;
 static DWORD executor_register_error;
 static void *executor_input[3]; /* Borrow only while the fixture holds execution. */
-DWORD ntvdm_vm_host_register(ntvdm_vm_host *host, uint64_t vm,
+DWORD ntvdm_vm_host_register(ntvdm_vm_host *host, uint64_t vm, uint64_t token,
     mvdm_vm_io *io, common_frontend_location *location)
 {
-    CHECK(host == (ntvdm_vm_host *)1 && io && mvdm_vm_io_ready(io));
+    CHECK(host && token && io && mvdm_vm_io_ready(io));
     CHECK(mvdm_vm_io_ready(io) == mvdm_vm_io_input(io)->ready);
     CHECK(vm > 0 && vm < 3);
     if (executor_register_error) {
         if (executor_register_error == ERROR_BROKEN_PIPE) {
             location->vm = vm;
-            location->incarnation = vm;
+            location->incarnation = token; host->id=*location;
         }
         return executor_register_error;
     }
     executor_input[vm] = io;
-    location->vm = vm; location->incarnation = vm;
+    location->vm = vm; location->incarnation = token; host->id=*location;
     return 0;
 }
 DWORD mvdm_vm_command_execute(mvdm_vm_continuation *request, ntvdm_command_launch *launch,
@@ -776,7 +776,7 @@ DWORD mvdm_vm_command_execute(mvdm_vm_continuation *request, ntvdm_command_launc
 {
     HANDLE waits[2] = {executor_release, mvdm_vm_continuation_invalidated(request)};
     DWORD status;
-    CHECK(host == (ntvdm_vm_host *)1 && launch && location->incarnation);
+    CHECK(host && host->id.incarnation==location->incarnation && launch && location->incarnation);
     CHECK(ReleaseSemaphore(executor_started, 1, NULL));
     status = WaitForMultipleObjects(2, waits, FALSE, 10000);
     CHECK(status == WAIT_OBJECT_0 || status == WAIT_OBJECT_0 + 1);
@@ -785,7 +785,7 @@ DWORD mvdm_vm_command_execute(mvdm_vm_continuation *request, ntvdm_command_launc
 }
 DWORD ntvdm_vm_host_retire(ntvdm_vm_host *host, const common_frontend_location *location)
 {
-    CHECK(host == (ntvdm_vm_host *)1 && location->incarnation);
+    CHECK(host && host->id.incarnation==location->incarnation && location->incarnation);
     if (executor_hold_retirement) {
         CHECK(SetEvent(executor_retiring));
         CHECK(WaitForSingleObject(executor_retire_release, 10000) == WAIT_OBJECT_0);
@@ -1018,7 +1018,7 @@ static void executor_tests(void)
     CHECK(!mvdm_vm_notification_open(&irq));
     CHECK(!mvdm_vm_wake_register(1, 100));
     CHECK(!mvdm_vm_wake_register(2, 101));
-    CHECK(!mvdm_vm_executor_create((ntvdm_vm_host *)1, &executor));
+    CHECK(!mvdm_vm_executor_create(&executor));
     retained = executor_text();
     CHECK(mvdm_vm_executor_submit(executor, 3, (ntvdm_command_launch *)1,
         retained, &rejected) == ERROR_NOT_FOUND && !rejected);
@@ -1066,7 +1066,7 @@ static void executor_tests(void)
     CHECK(!mvdm_vm_notification_open(&irq));
     CHECK(!mvdm_vm_notification_ready());
     CHECK(!mvdm_vm_wake_register(1, 102));
-    CHECK(!mvdm_vm_executor_create((ntvdm_vm_host *)1, &executor));
+    CHECK(!mvdm_vm_executor_create(&executor));
     CHECK(!mvdm_vm_executor_submit(executor, 1, (ntvdm_command_launch *)1,
         executor_text(), &first));
     CHECK(WaitForSingleObject(executor_retiring, 10000) == WAIT_OBJECT_0);
@@ -1097,14 +1097,14 @@ static void executor_registration_failure_tests(void)
     uint64_t token;
     unsigned i;
     WORD irq;
-    CHECK(mvdm_vm_executor_create(NULL, &executor) == ERROR_INVALID_PARAMETER && !executor);
+    CHECK(mvdm_vm_executor_create(NULL) == ERROR_INVALID_PARAMETER);
     for (i = 0; i < _countof(errors); ++i) {
         CHECK(!mvdm_vm_notification_open(&irq));
         CHECK(!mvdm_vm_notification_ready());
         CHECK(!mvdm_vm_wake_register(1, 501 + i));
         application_published = CreateEventW(NULL, TRUE, FALSE, NULL);
         CHECK(application_published);
-        CHECK(!mvdm_vm_executor_create((ntvdm_vm_host *)1, &executor));
+        CHECK(!mvdm_vm_executor_create(&executor));
         executor_register_error = errors[i];
         CHECK(!mvdm_vm_executor_submit(executor, 1, (ntvdm_command_launch *)1,
             executor_text(), &token) && token);
@@ -1240,7 +1240,7 @@ static void executor_reuse_tests(void)
     CHECK(!mvdm_vm_notification_open(&irq));
     CHECK(!mvdm_vm_notification_ready());
     CHECK(!mvdm_vm_wake_register(1, 201));
-    CHECK(!mvdm_vm_executor_create((ntvdm_vm_host *)1, &executor));
+    CHECK(!mvdm_vm_executor_create(&executor));
     CHECK(!mvdm_vm_executor_submit(executor, 1, (ntvdm_command_launch *)1,
         executor_text(), &old_token));
     CHECK(WaitForSingleObject(executor_started, 10000) == WAIT_OBJECT_0);

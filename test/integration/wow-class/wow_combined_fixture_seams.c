@@ -1,14 +1,4 @@
 #include "lib-win32/rpc/local_binding.h"
-#include "ntvdm-exe/softpc/include/mvdm_standalone_worker.h"
-
-/* This executable has its own main and never starts a standalone worker. */
-
-DWORD mvdm_standalone_worker_close_frontends(void)
-{
-    ExitProcess(ERROR_CALL_NOT_IMPLEMENTED);
-    return ERROR_CALL_NOT_IMPLEMENTED;
-}
-
 /* Combined CCPU/WOW fixtures retain the production BaseClient functions.
  * Their one external service boundary is forbidden: an unexpected attempt
  * to connect must fail the process, never contact the user's BaseSrv.

@@ -1,26 +1,15 @@
-#ifndef NTVDM_VM_FRONTEND_H
-#define NTVDM_VM_FRONTEND_H
-
+#pragma once
 #include "frontend-base/channel.h"
 #include "common/protocol/frontend_instance.h"
 
-typedef struct ntvdm_vm_host ntvdm_vm_host;
-struct mvdm_vm_io;
-/* The channel thread borrows the host provider and its input event through
- * retirement. It must not enter registry control or retain wire buffers. */
-DWORD ntvdm_vm_host_create(ntvdm_vm_host **);
-/* The returned identity must be retained even on a post-registration error:
- * the registry owns rollback and retire remains required before context free. */
-DWORD ntvdm_vm_host_register(ntvdm_vm_host *,uint64_t vm,struct mvdm_vm_io *,
-    common_frontend_location *);
-/* Returns an owned, wait-only capability for the existing launch/context RPC.
- * This does not bind or change the host worker's upstream execution context. */
-DWORD ntvdm_vm_host_origin(ntvdm_vm_host *,const common_frontend_location *,HANDLE *);
+/* A single command owns this object until retirement joins its callbacks. */
+typedef struct ntvdm_vm_host {
+    frontend_base_service pump;
+    common_frontend_key key;
+    HANDLE cancel;
+    struct mvdm_vm_io *io;
+    common_frontend_location id;
+} ntvdm_vm_host;
+DWORD ntvdm_vm_host_register(ntvdm_vm_host *,uint64_t,uint64_t,struct mvdm_vm_io *,common_frontend_location *);
 DWORD ntvdm_vm_host_retire(ntvdm_vm_host *,const common_frontend_location *);
 DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *,const common_frontend_location *,HANDLE *,HANDLE *);
-/* Close rejects admission and drains callbacks. Destroy only once callers have stopped. */
-DWORD ntvdm_vm_host_close(ntvdm_vm_host *);
-/* Failure retains the registry and any contexts still borrowed by callbacks. */
-DWORD ntvdm_vm_host_destroy(ntvdm_vm_host *);
-
-#endif

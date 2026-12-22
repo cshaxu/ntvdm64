@@ -3,7 +3,6 @@
 typedef struct {
     DWORD (*request_close)(void);
     DWORD (*authorize)(DWORD);
-    DWORD (*close_frontends)(void);
     DWORD (*wow_startup)(ULONG,USHORT,BOOL);
 } mvdm_worker_hooks;
 void mvdm_softpc_bind_control(const mvdm_worker_hooks *);

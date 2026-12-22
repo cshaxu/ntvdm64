@@ -1,164 +1,122 @@
 #include "mvdm_vm_executor.h"
-#include "compat/include/console_endpoint.h"
 #include "compat/include/host_context.h"
+#include "compat/include/console_endpoint.h"
+#include <stdlib.h>
 
-typedef struct command_job {
-    mvdm_vm_input_job input_job;
-    mvdm_vm_executor *owner;
-    mvdm_vm_continuation *continuation;
-    ntvdm_command_launch *launch;
-    ntvdm_vm_text *text;
+typedef struct {
+    mvdm_vm_rundown *queue;
+    mvdm_vm_input_job row;
+    mvdm_vm_continuation *task;
     mvdm_vm_io *io;
-} command_job;
+    ntvdm_command_launch *request;
+    ntvdm_vm_text *text;
+} work;
 
-struct mvdm_vm_executor {
-    mvdm_vm_rundown rundown;
-    ntvdm_vm_host *host;
-};
-
-DWORD mvdm_vm_executor_create(ntvdm_vm_host *host, mvdm_vm_executor **output)
+DWORD mvdm_vm_executor_create(mvdm_vm_executor **out)
 {
-    mvdm_vm_executor *executor;
-    if (!output) return ERROR_INVALID_PARAMETER;
-    *output = NULL;
-    if (!host) return ERROR_INVALID_PARAMETER;
-    executor = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*executor));
-    if (!executor) return ERROR_NOT_ENOUGH_MEMORY;
-    InitializeSRWLock(&executor->rundown.lock);
-    InitializeConditionVariable(&executor->rundown.changed);
-    executor->host = host;
-    *output = executor;
-    return ERROR_SUCCESS;
+    if(!out)return ERROR_INVALID_PARAMETER;
+    *out=calloc(1,sizeof(**out));
+    if(!*out)return ERROR_NOT_ENOUGH_MEMORY;
+    InitializeSRWLock(&(*out)->lock);
+    InitializeConditionVariable(&(*out)->changed);
+    return 0;
+}
+void mvdm_vm_executor_destroy(mvdm_vm_executor *q)
+{
+    DWORD rc=mvdm_vm_rundown_close(q);
+    if(rc)ExitProcess(rc);
+    free(q);
 }
 
-static VOID CALLBACK execute(PTP_CALLBACK_INSTANCE instance, void *context)
+/* Same generation cannot reenter. A recycled VM waits only for its older jobs. */
+static BOOL conflicts(mvdm_vm_rundown *q,mvdm_vm_input_job *row,BOOL admission)
 {
-    command_job *job = context;
-    mvdm_vm_input_job **p;
-    mvdm_vm_executor *owner = job->owner;
-    common_frontend_location location = {0};
-    mvdm_vm_completion completion = {0};
-    DWORD error, status, exit_code = 0;
-    (void)instance;
-    /* VMM may reuse a numeric VM handle before its old native chain finishes
-     * retirement. Serialize only that handle's frontend incarnation off CPU;
-     * independent VMs do not wait for one another. Tokens order admissions. */
-    AcquireSRWLockExclusive(&owner->rundown.lock);
-    for (;;) {
-        mvdm_vm_input_job *older;
-        for (older = owner->rundown.jobs; older; older = older->next)
-            if (older->vm == job->input_job.vm && older->token < job->input_job.token) break;
-        if (!older) break;
-        if (!SleepConditionVariableSRW(&owner->rundown.changed, &owner->rundown.lock, INFINITE, 0))
-            ExitProcess(GetLastError());
-    }
-    ReleaseSRWLockExclusive(&owner->rundown.lock);
-    status = WaitForSingleObject(mvdm_vm_continuation_invalidated(job->continuation), 0);
-    completion.error = status == WAIT_TIMEOUT ? ERROR_SUCCESS :
-        status == WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
-    if (!completion.error)
-        completion.error = ntvdm_vm_host_register(owner->host,
-            job->input_job.vm, job->io, &location);
-    if (!completion.error)
-        completion.error = mvdm_vm_command_execute(job->continuation, job->launch,
-            owner->host, &location, &exit_code);
-    completion.exit_code = exit_code;
-    /* The command has ended, but retirement still owns live I/O callbacks.
-     * Reject new producer events before that join; lifetime is not admission. */
-    AcquireSRWLockExclusive(&owner->rundown.lock);
-    job->input_job.finishing = TRUE;
-    ReleaseSRWLockExclusive(&owner->rundown.lock);
-    if (location.incarnation) {
-        error = ntvdm_vm_host_retire(owner->host, &location);
-        /* Failed retirement cannot free memory under unjoined I/O callbacks.
-         * This is an unrecoverable local lifecycle failure, not success. */
-        if (error) ExitProcess(error);
-    }
-    error = mvdm_vm_input_return(job->input_job.input, job->input_job.vm, job->input_job.generation);
-    if (error && !completion.error)
-        completion.error = error == ERROR_NOT_FOUND ? ERROR_OPERATION_ABORTED : error;
-    /* Remove input access before destroying its provider. Close waits for the
-     * job until ALL resources and the completion producer are finished. */
-    AcquireSRWLockExclusive(&owner->rundown.lock);
-    for (p = &owner->rundown.jobs; *p != &job->input_job; p = &(*p)->next) {}
-    *p = job->input_job.next;
-    mvdm_vm_io_destroy(job->io);
-    job->io = NULL;
-    ReleaseSRWLockExclusive(&owner->rundown.lock);
-    ntvdm_command_launch_destroy(job->launch);
-    ntvdm_vm_text_destroy(job->text);
-    error = mvdm_vm_continuation_complete(job->continuation, &completion);
-    if (error && error != ERROR_OPERATION_ABORTED) ExitProcess(error);
-    mvdm_vm_continuation_release(job->continuation);
-    AcquireSRWLockExclusive(&owner->rundown.lock);
-    --owner->rundown.active;
-    HeapFree(GetProcessHeap(), 0, job);
-    WakeAllConditionVariable(&owner->rundown.changed);
-    ReleaseSRWLockExclusive(&owner->rundown.lock);
+    for(mvdm_vm_input_job *p=q->jobs;p;p=p->next)
+        if(p->vm==row->vm && (admission ? p->generation==row->generation : p->token<row->token))return TRUE;
+    return FALSE;
+}
+static void CALLBACK run_job(PTP_CALLBACK_INSTANCE callback,void *ptr)
+{
+    work *w=ptr;
+    mvdm_vm_rundown *q=w->queue;
+    mvdm_vm_input_job *row=&w->row;
+    mvdm_vm_completion result={0};
+    ntvdm_vm_host endpoint={0};
+    common_frontend_location id={0};
+    DWORD rc,code=0;
+    (void)callback;
+    AcquireSRWLockExclusive(&q->lock);
+    while(conflicts(q,row,FALSE))
+        if(!SleepConditionVariableSRW(&q->changed,&q->lock,INFINITE,0))ExitProcess(GetLastError());
+    ReleaseSRWLockExclusive(&q->lock);
+    rc=WaitForSingleObject(mvdm_vm_continuation_invalidated(w->task),0);
+    if(rc==WAIT_TIMEOUT){
+        result.error=ntvdm_vm_host_register(&endpoint,row->vm,row->token,w->io,&id);
+        if(!result.error)result.error=mvdm_vm_command_execute(w->task,w->request,&endpoint,&id,&code);
+        result.exit_code=code;
+    }else result.error=rc==WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
+
+    AcquireSRWLockExclusive(&q->lock);
+    row->finishing=TRUE;
+    ReleaseSRWLockExclusive(&q->lock);
+    if(id.incarnation && (rc=ntvdm_vm_host_retire(&endpoint,&id)))ExitProcess(rc);
+    rc=mvdm_vm_input_return(row->input,row->vm,row->generation);
+    if(!result.error)result.error=rc==ERROR_NOT_FOUND ? ERROR_OPERATION_ABORTED : rc;
+
+    AcquireSRWLockExclusive(&q->lock);
+    mvdm_vm_input_job **at=&q->jobs;
+    while(*at!=row)at=&(*at)->next;
+    *at=row->next;
+    ReleaseSRWLockExclusive(&q->lock);
+    mvdm_vm_io_destroy(w->io);
+    ntvdm_command_launch_destroy(w->request);
+    ntvdm_vm_text_destroy(w->text);
+    rc=mvdm_vm_continuation_complete(w->task,&result);
+    if(rc && rc!=ERROR_OPERATION_ABORTED)ExitProcess(rc);
+    mvdm_vm_continuation_release(w->task);
+    free(w);
+    AcquireSRWLockExclusive(&q->lock);
+    --q->active;
+    WakeAllConditionVariable(&q->changed);
+    ReleaseSRWLockExclusive(&q->lock);
 }
 
-DWORD mvdm_vm_executor_submit(void *executor, uint32_t vm,
-    ntvdm_command_launch *launch, ntvdm_vm_text *text, uint64_t *token)
+DWORD mvdm_vm_executor_submit(void *context,uint32_t vm,ntvdm_command_launch *request,
+    ntvdm_vm_text *text,uint64_t *token)
 {
-    mvdm_vm_executor *owner = executor;
-    command_job *job;
-    DWORD error;
-    if (!token) return ERROR_INVALID_PARAMETER;
-    *token = 0;
-    if (!owner || !launch || !text) return ERROR_INVALID_PARAMETER;
-    job = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*job));
-    if (!job) return ERROR_NOT_ENOUGH_MEMORY;
-    job->owner = owner; job->input_job.vm = vm; job->launch = launch; job->text = text;
-    /* Never hold the executor lock across ICA operations. CPU admission may
-     * already be inside ICA, so close/input must not invert that lock order. */
-    error = mvdm_vm_continuation_begin(vm, &job->input_job.token, &job->continuation);
-    if (!error) job->input_job.generation = mvdm_vm_continuation_generation(job->continuation);
-    if (!error)
-        error = mvdm_vm_io_create(text, job->continuation, "VM command", &job->io);
-    if (!error) {
-        compat_host_context *context=compat_host_context_current();
-        mvdm_vm_io_bind_modal(job->io,compat_console_window_modal,context ? context->console_endpoint : NULL);
-        job->input_job.input = mvdm_vm_io_input(job->io);
-    }
-    if (!error) {
-        AcquireSRWLockExclusive(&owner->rundown.lock);
-        if (owner->rundown.closing) error = ERROR_OPERATION_ABORTED;
-        else if (owner->rundown.active == MAXDWORD) error = ERROR_ARITHMETIC_OVERFLOW;
-        else {
-            mvdm_vm_input_job *other;
-            for (other = owner->rundown.jobs; other; other = other->next)
-                if (other->vm == vm && other->generation == job->input_job.generation) break;
-            if (other) error = ERROR_BUSY;
-            else {
-                job->input_job.next = owner->rundown.jobs;
-                owner->rundown.jobs = &job->input_job;
-                if (!TrySubmitThreadpoolCallback(execute, job, NULL)) {
-                    error = GetLastError();
-                    owner->rundown.jobs = job->input_job.next;
-                } else { ++owner->rundown.active; *token = job->input_job.token; }
-            }
+    mvdm_vm_rundown *q=context;
+    if(!token)return ERROR_INVALID_PARAMETER;
+    *token=0;
+    if(!q || !request || !text)return ERROR_INVALID_PARAMETER;
+    work *w=calloc(1,sizeof(*w));
+    if(!w)return ERROR_NOT_ENOUGH_MEMORY;
+    w->queue=q;w->request=request;w->text=text;
+    mvdm_vm_input_job *row=&w->row;
+    row->vm=vm;
+    /* ICA callbacks cannot run under the queue lock. */
+    DWORD rc=mvdm_vm_continuation_begin(vm,&row->token,&w->task);
+    if(!rc)rc=mvdm_vm_io_create(text,w->task,"VM command",&w->io);
+    if(!rc){
+        compat_host_context *host=compat_host_context_current();
+        mvdm_vm_io_bind_modal(w->io,compat_console_window_modal,host ? host->console_endpoint : NULL);
+        row->input=mvdm_vm_io_input(w->io);
+        row->generation=mvdm_vm_continuation_generation(w->task);
+        AcquireSRWLockExclusive(&q->lock);
+        if(q->closing)rc=ERROR_OPERATION_ABORTED;
+        else if(q->active==MAXDWORD)rc=ERROR_ARITHMETIC_OVERFLOW;
+        else if(conflicts(q,row,TRUE))rc=ERROR_BUSY;
+        else if(!TrySubmitThreadpoolCallback(run_job,w,NULL))rc=GetLastError();
+        else{
+            row->next=q->jobs;q->jobs=row;
+            ++q->active;*token=row->token;
         }
-        ReleaseSRWLockExclusive(&owner->rundown.lock);
+        ReleaseSRWLockExclusive(&q->lock);
     }
-    if (error) {
-        mvdm_vm_io_destroy(job->io);
-        mvdm_vm_continuation_abandon(job->continuation);
-        mvdm_vm_continuation_release(job->continuation);
-        HeapFree(GetProcessHeap(), 0, job);
+    if(rc){
+        mvdm_vm_io_destroy(w->io);
+        mvdm_vm_continuation_abandon(w->task);
+        mvdm_vm_continuation_release(w->task);
+        free(w);
     }
-    return error;
-}
-
-mvdm_vm_rundown *mvdm_vm_executor_rundown(mvdm_vm_executor *owner)
-{
-    return owner ? &owner->rundown : NULL;
-}
-
-void mvdm_vm_executor_destroy(mvdm_vm_executor *owner)
-{
-    DWORD error;
-    if (!owner) return;
-    error = mvdm_vm_rundown_close(&owner->rundown);
-    if (error) ExitProcess(error);
-    HeapFree(GetProcessHeap(), 0, owner);
+    return rc;
 }

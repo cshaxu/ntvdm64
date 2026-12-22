@@ -1,95 +1,78 @@
 #include "include/task_observation.h"
-#include <string.h>
+#include "common/base_srv/base_rpc_client.h"
 
-static DWORD WINAPI observation_pump(void *context)
+/* CPU callbacks never wait for RPC. Only a completed send releases drain. */
+static DWORD WINAPI send_facts(void *arg)
 {
-    worker_task_observer *state=context;
-    HANDLE waits[2]={state->stop,state->wake};
-    for(;;) {
-        DWORD wait=WaitForMultipleObjects(2,waits,FALSE,INFINITE);
-        if(wait!=WAIT_OBJECT_0+1)return wait==WAIT_OBJECT_0 ? ERROR_SUCCESS : GetLastError();
-        for(;;) {
-            common_dos_observation fact={0};BOOL present=FALSE,gap;
-            if(WaitForSingleObject(state->stop,0)==WAIT_OBJECT_0)return ERROR_SUCCESS;
-            EnterCriticalSection(&state->lock);
-            if(state->count) {
-                fact=state->queue[state->head];
-                state->head=(state->head+1)%WORKER_OBSERVATION_CAPACITY;
-                --state->count;present=TRUE;
-            }
-            gap=InterlockedExchange(&state->lost,0)!=0;
-            LeaveCriticalSection(&state->lock);
-            if(!present && !gap)break;
-            if(!present)fact.event=DOS_OBSERVATION_GAP;
-            if(state->publish(state->context,&fact,gap))
-                InterlockedExchange(&state->lost,1); /* No unbounded report retry. */
-            EnterCriticalSection(&state->lock);
-            if(!state->count)SetEvent(state->drained);
-            LeaveCriticalSection(&state->lock);
-            /* On failure with an empty queue, retain loss for the next fact;
-             * do not repeatedly send GAP or spin on an unavailable service. */
-            if(!present)break;
+    worker_task_observer *q = arg;
+    HANDLE events[] = {q->stop, q->wake};
+    while (WaitForMultipleObjects(2, events, FALSE, INFINITE) == WAIT_OBJECT_0 + 1) {
+        while (WaitForSingleObject(q->stop, 0) == WAIT_TIMEOUT) {
+            common_dos_observation fact = {0};
+            AcquireSRWLockExclusive(&q->lock);
+            BOOL queued = q->read != q->write;
+            BOOL gap = InterlockedExchange(&q->gap, 0);
+            if (queued) fact = q->fifo[q->read++ % WORKER_OBSERVATION_CAPACITY];
+            else SetEvent(q->drained);
+            ReleaseSRWLockExclusive(&q->lock);
+            if (!queued && !gap) break;
+            if (!queued) fact.event = DOS_OBSERVATION_GAP;
+            if (OpenNtBaseClientObserveDosEvent(&fact, gap, q->stop))
+                InterlockedExchange(&q->gap, 1);
+            if (!queued) break;
         }
     }
+    return 0;
 }
 
-DWORD worker_task_observer_start(worker_task_observer *state,
-    worker_observation_publish publish,worker_observation_cancel cancel,void *context)
+BOOL worker_task_observer_offer(worker_task_observer *q, const common_dos_observation *fact)
 {
-    DWORD error;
-    if(!state || !publish || !cancel)return ERROR_INVALID_PARAMETER;
-    memset(state,0,sizeof(*state));
-    if(!InitializeCriticalSectionEx(&state->lock,0,0))return GetLastError();
-    state->publish=publish;state->cancel=cancel;state->context=context;
-    state->wake=CreateEventW(NULL,FALSE,FALSE,NULL);
-    state->stop=CreateEventW(NULL,TRUE,FALSE,NULL);
-    state->drained=CreateEventW(NULL,TRUE,TRUE,NULL);
-    if(!state->wake || !state->stop || !state->drained)goto fail;
-    state->thread=CreateThread(NULL,0,observation_pump,state,0,NULL);
-    if(!state->thread)goto fail;
-    return ERROR_SUCCESS;
-fail:
-    error=GetLastError();
-    if(state->wake)CloseHandle(state->wake);
-    if(state->stop)CloseHandle(state->stop);
-    if(state->drained)CloseHandle(state->drained);
-    DeleteCriticalSection(&state->lock);memset(state,0,sizeof(*state));return error;
-}
-
-BOOL worker_task_observer_offer(worker_task_observer *state,const common_dos_observation *fact)
-{
-    BOOL accepted=FALSE;
-    if(!state || !state->thread || !fact)return FALSE;
-    if(TryEnterCriticalSection(&state->lock)) {
-        if(state->count<WORKER_OBSERVATION_CAPACITY) {
-            /* Only an empty queue can have a signaled drain event. */
-            if(!state->count)ResetEvent(state->drained);
-            state->queue[(state->head+state->count)%WORKER_OBSERVATION_CAPACITY]=*fact;
-            ++state->count;accepted=TRUE;
+    BOOL accepted = FALSE;
+    if (TryAcquireSRWLockExclusive(&q->lock)) {
+        if (q->write - q->read < WORKER_OBSERVATION_CAPACITY) {
+            if (q->write == q->read) ResetEvent(q->drained);
+            q->fifo[q->write++ % WORKER_OBSERVATION_CAPACITY] = *fact;
+            accepted = TRUE;
         }
-        LeaveCriticalSection(&state->lock);
+        ReleaseSRWLockExclusive(&q->lock);
     }
-    if(!accepted)InterlockedExchange(&state->lost,1);
-    SetEvent(state->wake);return accepted;
+    if (!accepted) InterlockedExchange(&q->gap, 1);
+    SetEvent(q->wake);
+    return accepted;
 }
 
-DWORD worker_task_observer_drain(worker_task_observer *state)
+DWORD worker_task_observer_drain(worker_task_observer *q)
 {
-    DWORD wait;HANDLE completion[2];
-    if(!state || !state->thread)return ERROR_INVALID_PARAMETER;
-    completion[0]=state->drained;completion[1]=state->thread;
-    wait=WaitForMultipleObjects(2,completion,FALSE,INFINITE);
-    return wait==WAIT_OBJECT_0 ? ERROR_SUCCESS :
-        wait==WAIT_OBJECT_0+1 ? ERROR_OPERATION_ABORTED : GetLastError();
+    HANDLE done[] = {q->drained, q->thread};
+    DWORD status = WaitForMultipleObjects(2, done, FALSE, INFINITE);
+    if (status == WAIT_FAILED) return GetLastError();
+    return status == WAIT_OBJECT_0 ? 0 : ERROR_OPERATION_ABORTED;
 }
 
-void worker_task_observer_stop(worker_task_observer *state)
+void worker_task_observer_stop(worker_task_observer *q)
 {
-    if(!state || !state->thread)return;
-    SetEvent(state->stop);state->cancel(state->context);
-    if(WaitForSingleObject(state->thread,INFINITE)!=WAIT_OBJECT_0)
-        RaiseFailFastException(NULL,NULL,0); /* Never free a running publisher. */
-    CloseHandle(state->thread);CloseHandle(state->wake);CloseHandle(state->stop);
-    CloseHandle(state->drained);
-    DeleteCriticalSection(&state->lock);memset(state,0,sizeof(*state));
+    if (q->thread) {
+        SetEvent(q->stop);
+        if (WaitForSingleObject(q->thread, INFINITE) != WAIT_OBJECT_0)
+            RaiseFailFastException(NULL, NULL, 0);
+        CloseHandle(q->thread);
+    }
+    if (q->drained) CloseHandle(q->drained);
+    if (q->wake) CloseHandle(q->wake);
+    if (q->stop) CloseHandle(q->stop);
+    ZeroMemory(q, sizeof(*q));
+}
+
+DWORD worker_task_observer_start(worker_task_observer *q)
+{
+    if (!q) return ERROR_INVALID_PARAMETER;
+    ZeroMemory(q, sizeof(*q));
+    q->stop = CreateEventW(NULL, TRUE, FALSE, NULL);
+    if (q->stop) q->wake = CreateEventW(NULL, FALSE, FALSE, NULL);
+    if (q->wake) q->drained = CreateEventW(NULL, TRUE, TRUE, NULL);
+    if (q->drained) q->thread = CreateThread(NULL, 0, send_facts, q, 0, NULL);
+    if (q->thread) return 0;
+    DWORD error = GetLastError();
+    worker_task_observer_stop(q);
+    return error;
 }

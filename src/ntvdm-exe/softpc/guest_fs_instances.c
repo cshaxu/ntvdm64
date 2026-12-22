@@ -1,89 +1,83 @@
 #include "guest_fs_instances.h"
 #include "compat/include/guest_fs.h"
 
-/* Existing selected x86 NIDDB ABI. The manager owns these slot blocks and
- * activates the destination before callbacks; it never owns the nested map. */
-extern void **NIDDB_Allocate_Instance_Data(int,void (*)(void **),void (*)(void));
+extern void **NIDDB_Allocate_Instance_Data(int, void (*)(void **), void (*)(void));
 extern void NIDDB_Deallocate_Instance_Data(void **);
-extern void virtual_swap_instance(void);
 extern int NIDDB_is_active(void);
-extern void NIDDB_System_Reboot(void);
-typedef struct filesystem_instance {
-    compat_guest_drives *context;
-    compat_drive_environment drives;
-    DWORD error;
-} filesystem_instance;
-static filesystem_instance **instances;
-static DWORD cpu_thread;
+extern void virtual_swap_instance(void), NIDDB_System_Reboot(void);
 
-static void create_instance(void **source)
+typedef struct {
+    compat_drive_environment cwd;
+    compat_guest_drives *map;
+    DWORD status;
+} drive_view;
+static drive_view **current;
+static DWORD cpu;
+
+/* NIDDB selects the destination before calling us. Only the root map is borrowed. */
+static void inherit(void **snapshot)
 {
-    filesystem_instance *from=(filesystem_instance *)*source,*to=*instances;
-    to->context=NULL;
-    to->error=from->error;
-    /* NIDDB copies the pre-Windows snapshot, never another live VM.
-     * Outside virtualization no drive overrides are written to that snapshot. */
-    if(!to->error && from->context)
-        to->error=compat_guest_drives_clone_context(from->context,&to->context);
+    drive_view *root = *snapshot, *child = *current;
+    ZeroMemory(child, sizeof(*child));
+    if (root->map) child->status = compat_guest_drives_clone_context(root->map, &child->map);
 }
-static void retire_instance(void)
+
+static void release_view(void)
 {
-    filesystem_instance *slot=*instances;
-    unsigned i;
-    for(i=0;i<26;++i)
-        if(slot->drives.value[i])HeapFree(GetProcessHeap(),0,slot->drives.value[i]);
-    compat_guest_drives_close(slot->context);
-    slot->context=NULL;slot->error=ERROR_INVALID_STATE;
+    drive_view *v = *current;
+    for (unsigned d = 0; d < ARRAYSIZE(v->cwd.value); d++)
+        if (v->cwd.value[d]) HeapFree(GetProcessHeap(), 0, v->cwd.value[d]);
+    compat_guest_drives_close(v->map);
+    v->map = NULL;
+    v->status = ERROR_INVALID_STATE;
 }
-static compat_drive_environment *select_drives(void)
+
+static compat_drive_environment *directories(void)
 {
-    if(GetCurrentThreadId()!=cpu_thread || !NIDDB_is_active())return NULL;
+    if (cpu != GetCurrentThreadId() || !NIDDB_is_active()) return NULL;
     virtual_swap_instance();
-    return &(*instances)->drives;
+    return &(*current)->cwd;
 }
-static DWORD select_instance(void *argument,compat_guest_drives **output)
+
+static DWORD mapping(void *unused, compat_guest_drives **map)
 {
-    filesystem_instance *slot;
-    (void)argument;*output=NULL;
-    /* Reject before touching CPU mappings or NIDDB's borrowed master pointer. */
-    if(GetCurrentThreadId()!=cpu_thread)return ERROR_ACCESS_DENIED;
-    if(!instances)return ERROR_INVALID_STATE;
+    (void)unused;
+    *map = NULL;
+    if (cpu != GetCurrentThreadId()) return ERROR_ACCESS_DENIED;
     virtual_swap_instance();
-    slot=*instances;
-    if(!slot)return ERROR_INVALID_STATE;
-    if(slot->error)return slot->error;
-    if(!slot->context)return ERROR_INVALID_STATE;
-    *output=slot->context;
-    return ERROR_SUCCESS;
+    drive_view *v = *current;
+    if (v && v->status) return v->status;
+    if (!v || !v->map) return ERROR_INVALID_STATE;
+    *map = v->map;
+    return 0;
 }
+
 DWORD ntvdm_guest_fs_instances_begin(compat_guest_drives *base)
 {
-    if(instances)return ERROR_ALREADY_INITIALIZED;
-    if(NIDDB_is_active())return ERROR_BUSY;
-    cpu_thread=GetCurrentThreadId();
-    instances=(filesystem_instance **)NIDDB_Allocate_Instance_Data(
-        sizeof(filesystem_instance),create_instance,retire_instance);
-    if(!instances){cpu_thread=0;return ERROR_NOT_ENOUGH_MEMORY;}
-    ZeroMemory(*instances,sizeof(filesystem_instance));
-    compat_guest_fs_drive_provider(select_drives);
-    if(base && compat_guest_drives_mask(base)){
-        (*instances)->context=base;
-        compat_guest_fs_select_provider(select_instance,NULL);
+    if (current) return ERROR_ALREADY_INITIALIZED;
+    if (NIDDB_is_active()) return ERROR_BUSY;
+    current = (drive_view **)NIDDB_Allocate_Instance_Data(sizeof(drive_view), inherit, release_view);
+    if (!current) return ERROR_NOT_ENOUGH_MEMORY;
+    cpu = GetCurrentThreadId();
+    ZeroMemory(*current, sizeof(**current));
+    if (base && compat_guest_drives_mask(base)) {
+        (*current)->map = base;
+        compat_guest_fs_select_provider(mapping, NULL);
     }
-    return ERROR_SUCCESS;
+    compat_guest_fs_drive_provider(directories);
+    return 0;
 }
-DWORD ntvdm_guest_fs_instances_end(ntvdm_fs_retirement mode)
+
+DWORD ntvdm_guest_fs_instances_end(ntvdm_fs_retirement reason)
 {
-    if(!instances)return ERROR_SUCCESS;
-    if(GetCurrentThreadId()!=cpu_thread)return ERROR_ACCESS_DENIED;
-    if(NIDDB_is_active()) {
-        if(mode!=NTVDM_FS_WORKER_FINAL)return ERROR_BUSY;
-        NIDDB_System_Reboot();
-        if(NIDDB_is_active())return ERROR_BUSY;
-    }
+    if (!current) return 0;
+    if (cpu != GetCurrentThreadId()) return ERROR_ACCESS_DENIED;
+    if (reason == NTVDM_FS_WORKER_FINAL && NIDDB_is_active()) NIDDB_System_Reboot();
+    if (NIDDB_is_active()) return ERROR_BUSY;
+    compat_guest_fs_select_provider(NULL, NULL);
     compat_guest_fs_drive_provider(NULL);
-    compat_guest_fs_select_provider(NULL,NULL);
-    NIDDB_Deallocate_Instance_Data((void **)instances);
-    instances=NULL;cpu_thread=0;
-    return ERROR_SUCCESS;
+    NIDDB_Deallocate_Instance_Data((void **)current);
+    current = NULL;
+    cpu = 0;
+    return 0;
 }

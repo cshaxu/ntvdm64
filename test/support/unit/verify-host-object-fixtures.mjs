@@ -175,7 +175,7 @@ Object.assign(profiles, {
     },
     'ntvdm-vm-frontend': {
         worker: true, target: 'ntvdm-vm-frontend-test.exe', unitComponent: 'ntvdm-exe',
-        cases: [one('ntvdm-vm-frontend-test', [/PASS [1-9]\d* registry\/active-I\/O assertions/],
+        cases: [one('ntvdm-vm-frontend-test', [/PASS [1-9]\d* frontend\/active-I\/O assertions/],
             { source: 'test/ntvdm-exe/frontend/vm_frontend_test.c' })]
     },
     'ntvdm-session-lifecycle': {

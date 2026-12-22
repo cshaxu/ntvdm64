@@ -279,7 +279,7 @@ static DWORD instance_rpc_close_first(common_frontend_key keys[2])
 }
 struct mvdm_vm_io { mvdm_vm_input input; };
 typedef struct vm_host_fixture {
-    ntvdm_vm_host *host;
+    ntvdm_vm_host host[2];
     mvdm_vm_io io;
     common_frontend_location first,second;
     DTASKMGR_KEY first_row;
@@ -320,11 +320,10 @@ static DWORD vm_host_begin(vm_host_fixture *fixture)
     if(!compare)return ERROR_CALL_NOT_IMPLEMENTED;
     fixture->io.input.ready=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(!fixture->io.input.ready)return GetLastError();
-    error=ntvdm_vm_host_create(&fixture->host);
-    if(!error)error=ntvdm_vm_host_register(fixture->host,10,&fixture->io,&fixture->first);
-    if(!error)error=ntvdm_vm_host_register(fixture->host,0x10000000bULL,&fixture->io,&fixture->second);
+    error=ntvdm_vm_host_register(fixture->host,10,1,&fixture->io,&fixture->first);
+    if(!error)error=ntvdm_vm_host_register(fixture->host+1,0x10000000bULL,2,&fixture->io,&fixture->second);
     if(!error)error=ntvdm_vm_host_launch_context(fixture->host,&fixture->first,&origins[0],&contexts[0]);
-    if(!error)error=ntvdm_vm_host_launch_context(fixture->host,&fixture->second,&origins[1],&contexts[1]);
+    if(!error)error=ntvdm_vm_host_launch_context(fixture->host+1,&fixture->second,&origins[1],&contexts[1]);
     if(!error && compare(contexts[0],contexts[1]))error=ERROR_INVALID_DATA;
     if(!error)error=vm_snapshot(fixture,TRUE);
     for(i=0;i<2;++i){if(origins[i])CloseHandle(origins[i]);if(contexts[i])CloseHandle(contexts[i]);}
@@ -333,14 +332,15 @@ static DWORD vm_host_begin(vm_host_fixture *fixture)
 static DWORD vm_host_retire_first(vm_host_fixture *fixture)
 {
     common_frontend_location replacement;
-    HANDLE origin=NULL;
+    HANDLE origin=NULL,execution=NULL;
     DWORD error=ntvdm_vm_host_retire(fixture->host,&fixture->first);
-    if(!error && ntvdm_vm_host_origin(fixture->host,&fixture->first,&origin)!=ERROR_NOT_FOUND)error=ERROR_INVALID_DATA;
-    if(!error)error=ntvdm_vm_host_register(fixture->host,10,&fixture->io,&replacement);
+    if(!error && ntvdm_vm_host_launch_context(fixture->host,&fixture->first,&origin,&execution)!=ERROR_NOT_FOUND)error=ERROR_INVALID_DATA;
+    if(!error)error=ntvdm_vm_host_register(fixture->host,10,3,&fixture->io,&replacement);
     if(!error && replacement.incarnation==fixture->first.incarnation)error=ERROR_INVALID_DATA;
     if(!error)error=ntvdm_vm_host_retire(fixture->host,&replacement);
-    if(!error)error=ntvdm_vm_host_origin(fixture->host,&fixture->second,&origin);
+    if(!error)error=ntvdm_vm_host_launch_context(fixture->host+1,&fixture->second,&origin,&execution);
     if(origin)CloseHandle(origin);
+    if(execution)CloseHandle(execution);
     if(!error)error=vm_snapshot(fixture,FALSE);
     return error;
 }
@@ -378,8 +378,8 @@ static int result_worker(void)
     if(!error)error=OpenNtBaseClientCompleteNativeRequest(request,exit_code,ERROR_WRITE_FAULT,0);
     if(!error && instances)error=OpenNtBaseClientFrontendNotice(&keys[1],FE_NOTICE_CLOSE);
     if(!error && instances)error=OpenNtBaseClientFrontendNotice(&keys[1],FE_NOTICE_UNREGISTER);
-    if(vm.host) {
-        DWORD close_error=ntvdm_vm_host_destroy(vm.host);
+    for(int j=0;j<2;j++)if(vm.host[j].cancel) {
+        DWORD close_error=ntvdm_vm_host_retire(vm.host+j,&vm.host[j].id);
         if(close_error) {
             fprintf(stderr,"FAIL VM host teardown %lu; retaining live callback resources until process exit\n",close_error);
             ExitProcess(error ? error : close_error);

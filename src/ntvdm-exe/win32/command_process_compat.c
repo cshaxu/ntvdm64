@@ -1,24 +1,20 @@
-#include "common/base_srv/scope.h"
-#include "compat/include/mvdm_command_native_child.h"
-#include "compat/include/mvdm_command_launch_request.h"
 #include "ntvdm-exe/command/include/command_launch.h"
 #include "compat/include/command_process.h"
-#include "lib-win32/process-launch/attributes.h"
-#include "lib-win32/process-launch/child.h"
-#include "vdmapi.h"
-#include "console_client.h"
-#include "common/protocol/command_environment.h"
 #include "compat/include/command_services.h"
+#include "compat/include/mvdm_command_launch_request.h"
 #include "compat/include/system_root.h"
-#include "common/native-hook/installer.h"
-
+#include "common/protocol/command_environment.h"
+#include "console_client.h"
+#include "vdmapi.h"
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
 
-#undef SetStdHandle
-#undef CreateProcess
-
+#include "common/base_srv/scope.h"
+#include "compat/include/mvdm_command_native_child.h"
+#include "lib-win32/process-launch/attributes.h"
+#include "lib-win32/process-launch/child.h"
+#include "common/native-hook/installer.h"
 static BOOL create_policy_child(LPCSTR application,LPSTR command,
     LPSECURITY_ATTRIBUTES process_attributes,LPSECURITY_ATTRIBUTES thread_attributes,
     BOOL inherit,DWORD flags,LPVOID environment,LPCSTR directory,
@@ -56,204 +52,120 @@ static BOOL create_policy_child(LPCSTR application,LPSTR command,
     return win32_process_commit(process,error,!(flags&CREATE_SUSPENDED))==ERROR_SUCCESS;
 }
 
-/* COMMAND owns its original native target and COMSPEC-tail construction.
- * The worker binding selects Run16 only for the latter service branch; it
- * never derives that choice from a file name or shell metacharacter. */
-
-/* The locator is added only to the native child block, never guest memory.
- * The inherited handle is a restricted duplicate of the broker-proven root. */
-static BOOL create_frontend_child(LPCSTR application,LPSTR command,
-    LPSECURITY_ATTRIBUTES process_attributes,LPSECURITY_ATTRIBUTES thread_attributes,
-    BOOL inherit,DWORD flags,LPVOID environment,LPCSTR directory,
-    LPSTARTUPINFOA startup,LPPROCESS_INFORMATION process,const HANDLE *context,
-    DWORD captured_console_mask,session *owner,const HANDLE streams[3],const DWORD stream_kinds[3],LPCSTR guest_directory)
+static size_t entry_size(const BYTE *s,BOOL wide)
 {
-    static const char *names[4]={"NTVDM_FRONTEND_CAPABILITY=","NTVDM_EXECUTION_CONSOLE=",CONSOLE_COMMAND_STREAMS_ENTRY,CONSOLE_COMMAND_CWD "="};
-    static const WCHAR *wide_names[4]={L"NTVDM_FRONTEND_CAPABILITY=",L"NTVDM_EXECUTION_CONSOLE=",CONSOLE_COMMAND_STREAMS_WENTRY,CONSOLE_COMMAND_CWD_W L"="};
-    HANDLE capabilities[2]={NULL,NULL};
-    HANDLE endpoint_streams[3]={NULL,NULL,NULL};
-    STARTUPINFOA child_startup=*startup;
-    BOOL wide=(flags&CREATE_UNICODE_ENVIRONMENT)!=0,result;
-    void *inherited=NULL,*copy=NULL;
-    const BYTE *cursor;
-    BYTE *destination;
-    size_t unit=wide ? sizeof(WCHAR) : 1,bytes=unit,length,entry_bytes,index,slot;
-    char value[3][80];
-    WCHAR wide_value[3][80];
-    DWORD error,console_mask=0;
-    if(context){
-        for(slot=0;slot<2;++slot)
-            if(!DuplicateHandle(GetCurrentProcess(),context[slot],GetCurrentProcess(),
-                &capabilities[slot],SYNCHRONIZE,TRUE,0)){
-                error=GetLastError();result=FALSE;goto done;
-            }
-    }else if (!ntvdm_console_inherit_launch_capabilities(owner,&capabilities[0],&capabilities[1])) return FALSE;
-    if (!capabilities[0]) return create_policy_child(application,command,process_attributes,
-        thread_attributes,inherit,flags,environment,directory,startup,process,NULL,NULL,FALSE);
-    if (!inherit) { error=ERROR_INVALID_PARAMETER;result=FALSE;goto done; }
-    for (slot=0;slot<2;++slot)
-        sprintf_s(value[slot],sizeof(value[slot]),"%s%lx",names[slot],(unsigned long)(ULONG_PTR)capabilities[slot]);
-    for(slot=0;slot<3;++slot) {
-        HANDLE stream=context ?
-            (slot==0 ? startup->hStdInput : slot==1 ? startup->hStdOutput : startup->hStdError) :
-            streams[slot];
-        DWORD kind=context ? ((captured_console_mask&(1u<<slot)) ? (slot==0 ? 1u : 2u) : 0u) :
-            stream_kinds[slot];
-        if(kind) {
-            if(kind!=(slot==0 ? 1u : 2u)){error=ERROR_INVALID_HANDLE;result=FALSE;goto done;}
-            if(!DuplicateHandle(GetCurrentProcess(),stream,GetCurrentProcess(),
-                &endpoint_streams[slot],SYNCHRONIZE,TRUE,0)){error=GetLastError();result=FALSE;goto done;}
-            stream=endpoint_streams[slot];
-            console_mask|=1u<<slot;
-        }else if(context){
-            if(!DuplicateHandle(GetCurrentProcess(),stream,GetCurrentProcess(),
-                &endpoint_streams[slot],0,TRUE,DUPLICATE_SAME_ACCESS)){
-                error=GetLastError();result=FALSE;goto done;
-            }
-            stream=endpoint_streams[slot];
+    return wide ? (wcslen((const WCHAR *)s)+1)*sizeof(WCHAR) : strlen((const char *)s)+1;
+}
+
+/* Filter stale launcher entries without changing any guest or parent strings. */
+static DWORD child_block(const compat_command_child_request *r,HANDLE caps[2],DWORD mask,void **out)
+{
+    static const char *keys[]={"NTVDM_FRONTEND_CAPABILITY=","NTVDM_EXECUTION_CONSOLE=",
+        CONSOLE_COMMAND_STREAMS_ENTRY,CONSOLE_COMMAND_CWD "="};
+    static const WCHAR *wkeys[]={L"NTVDM_FRONTEND_CAPABILITY=",L"NTVDM_EXECUTION_CONSOLE=",
+        CONSOLE_COMMAND_STREAMS_WENTRY,CONSOLE_COMMAND_CWD_W L"="};
+    BOOL wide=(r->flags&CREATE_UNICODE_ENVIRONMENT)!=0;
+    size_t unit=wide ? sizeof(WCHAR) : 1;
+    if(r->guest_directory && (wide || !r->directory))return ERROR_INVALID_PARAMETER;
+    const BYTE *env=r->environment;
+    if(!env)env=wide ? (BYTE *)GetEnvironmentStringsW() : (BYTE *)GetEnvironmentStringsA();
+    if(!env)return GetLastError();
+    size_t size=0;
+    while(entry_size(env+size,wide)>unit)size+=entry_size(env+size,wide);
+    size_t extra=r->guest_directory ? strlen(keys[3])+strlen(r->guest_directory)+strlen(r->directory)+2 : 0;
+    char fields[192];
+    int count=sprintf_s(fields,sizeof(fields),"%s%lx%c%s%lx%c%s%lu",keys[0],(ULONG)(ULONG_PTR)caps[0],0,
+        keys[1],(ULONG)(ULONG_PTR)caps[1],0,keys[2],mask);
+    BYTE *dst=*out=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,size+extra+(count+2)*unit);
+    if(dst){
+        for(const BYTE *p=env;p<env+size;){
+            unsigned i=0;
+            for(;i<ARRAYSIZE(keys);++i)
+                if(!(wide ? _wcsnicmp((const WCHAR *)p,wkeys[i],strlen(keys[i])) :
+                    _strnicmp((const char *)p,keys[i],strlen(keys[i]))))break;
+            size_t n=entry_size(p,wide);
+            if(i==ARRAYSIZE(keys)){memcpy(dst,p,n);dst+=n;}
+            p+=n;
         }
-        if(slot==0)child_startup.hStdInput=stream;
-        else if(slot==1)child_startup.hStdOutput=stream;
-        else child_startup.hStdError=stream;
+        for(int i=0;i<=count;i++,dst+=unit)*dst=(BYTE)fields[i];
+        if(extra)sprintf_s((char *)dst,extra,"%s%s|%s",keys[3],r->guest_directory,r->directory);
     }
-    child_startup.dwFlags|=STARTF_USESTDHANDLES;
-    sprintf_s(value[2],sizeof(value[2]),"%s%lu",names[2],console_mask);
-    for(slot=0;slot<3;++slot)
-        for(index=0;index<=strlen(value[slot]);++index)wide_value[slot][index]=(WCHAR)value[slot][index];
-    if (!environment) {
-        inherited=wide ? (void *)GetEnvironmentStringsW() : (void *)GetEnvironmentStringsA();
-        if (!inherited) { error=GetLastError();result=FALSE;goto done; }
-        environment=inherited;
+    if(!r->environment){
+        if(wide)FreeEnvironmentStringsW((WCHAR *)env);
+        else FreeEnvironmentStringsA((char *)env);
     }
-    for (cursor=environment;(length=wide ? wcslen((const WCHAR *)cursor) : strlen((const char *)cursor))!=0;
-         cursor+=(length+1)*unit) bytes+=(length+1)*unit;
-    for (slot=0;slot<3;++slot) bytes+=(strlen(value[slot])+1)*unit;
-    /* Only the ANSI COMMAND bridge sends this private entry to Run16. */
-    if (guest_directory) {
-        if (wide || !directory) { error=ERROR_INVALID_PARAMETER;result=FALSE;goto done; }
-        bytes+=strlen(names[3])+strlen(guest_directory)+strlen(directory)+2;
-    }
-    copy=HeapAlloc(GetProcessHeap(),0,bytes);
-    if (!copy) { error=ERROR_NOT_ENOUGH_MEMORY;result=FALSE;goto done; }
-    destination=copy;
-    for (cursor=environment;(length=wide ? wcslen((const WCHAR *)cursor) : strlen((const char *)cursor))!=0;
-         cursor+=(length+1)*unit) {
-        for (slot=0;slot<ARRAYSIZE(names);++slot)
-            if (wide ? !_wcsnicmp((const WCHAR *)cursor,wide_names[slot],strlen(names[slot])) :
-                       !_strnicmp((const char *)cursor,names[slot],strlen(names[slot]))) break;
-        if (slot<ARRAYSIZE(names)) continue;
-        entry_bytes=(length+1)*unit;
-        memcpy(destination,cursor,entry_bytes);destination+=entry_bytes;
-    }
-    for (slot=0;slot<3;++slot) {
-        entry_bytes=(strlen(value[slot])+1)*unit;
-        memcpy(destination,wide ? (const void *)wide_value[slot] : (const void *)value[slot],entry_bytes);
-        destination+=entry_bytes;
-    }
-    if (guest_directory) {
-        int count=snprintf((char *)destination,bytes-(destination-(BYTE *)copy),
-            "%s%s|%s",names[3],guest_directory,directory);
-        if (count<0) { error=ERROR_BAD_ENVIRONMENT;result=FALSE;goto done; }
-        destination+=count+1;
-    }
-    ZeroMemory(destination,unit);
-    /* This is the authenticated inner launcher, not a Console frontend.
-     * A detached worker must not cause Windows to allocate a new Console
-     * merely because the launcher is a Console-subsystem executable. */
-    if (!(flags&(CREATE_NEW_CONSOLE|CREATE_NO_WINDOW))) flags|=DETACHED_PROCESS;
-    result=create_policy_child(application,command,process_attributes,thread_attributes,
-        inherit,flags,copy,directory,&child_startup,process,capabilities[0],capabilities[1],context!=NULL);
-    error=GetLastError();
-done:
-    for(slot=0;slot<3;++slot)if(endpoint_streams[slot])CloseHandle(endpoint_streams[slot]);
-    if (copy) HeapFree(GetProcessHeap(),0,copy);
-    if (inherited) {
-        if (wide) FreeEnvironmentStringsW(inherited);else FreeEnvironmentStringsA(inherited);
-    }
-    for(slot=0;slot<2;++slot)if(capabilities[slot])CloseHandle(capabilities[slot]);
-    SetLastError(error);
-    return result;
+    return dst ? 0 : ERROR_NOT_ENOUGH_MEMORY;
 }
 
-static BOOL opennt_command_launch_vdm_child(
-    const char *command_line,
-    LPSECURITY_ATTRIBUTES process_attributes,
-    LPSECURITY_ATTRIBUTES thread_attributes,
-    BOOL inherit_handles,
-    DWORD creation_flags,
-    LPVOID environment,
-    LPCSTR current_directory,
-    LPSTARTUPINFOA startup_info,
-    LPPROCESS_INFORMATION process_information,unsigned int service,
-    const char *service_tail,const HANDLE *context,DWORD console_mask,
-    session *owner,const HANDLE streams[3],const DWORD stream_kinds[3],LPCSTR guest_directory)
+static DWORD launch(compat_command_child_request *r,session *owner,HANDLE *context)
 {
-    char launcher[MAX_PATH];
-    char child_command[MAX_PATH * 2u + MAXIMUM_VDM_COMMAND_LENGTH + 16u];
-    DWORD error;
-    int formatted;
-
-    if (command_line == NULL || *command_line == '\0') {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
+    char path[MAX_PATH],line[MAX_PATH*2+MAXIMUM_VDM_COMMAND_LENGTH+16];
+    LPSTR command=r->command;
+    if(!r->application && command && *command){
+        DWORD error=compat_product_path_a(L"system32\\run16.exe",path,sizeof(path));
+        if(error)return error;
+        const char *tail=r->service==MVDM_COMMAND_SERVICE_EXECUTE && r->service_tail ? r->service_tail : command;
+        int n=snprintf(line,sizeof(line),r->service==MVDM_COMMAND_SERVICE_INTERACTIVE ?
+            "\"%s\" \"%s\"" : "\"%s\" %s",path,tail);
+        if(n<0 || (size_t)n>=sizeof(line))return ERROR_FILENAME_EXCED_RANGE;
+        command=line;
     }
-    error = compat_product_path_a(L"system32\\run16.exe", launcher, sizeof(launcher));
-    if (error) { SetLastError(error); return FALSE; }
-    if (service == MVDM_COMMAND_SERVICE_INTERACTIVE)
-        /* SVC_EXECCOMSPEC32 selects the host COMSPEC, not guest COMMAND.COM.
-         * Preserve the captured executable, including spaces, through Run16. */
-        formatted = snprintf(child_command, sizeof(child_command), "\"%s\" \"%s\"", launcher, command_line);
-    else if (service == MVDM_COMMAND_SERVICE_EXECUTE && service_tail != NULL)
-        formatted = snprintf(child_command, sizeof(child_command),
-            "\"%s\" %s", launcher, service_tail);
-    else
-        formatted = snprintf(child_command, sizeof(child_command), "\"%s\" %s", launcher, command_line);
-    if (formatted < 0 || (size_t)formatted >= sizeof(child_command)) {
-        SetLastError(ERROR_FILENAME_EXCED_RANGE);
-        return FALSE;
+    HANDLE self=GetCurrentProcess(),owned[5]={0},streams[3];
+    DWORD error=0,mask=0,flags=r->flags;
+    STARTUPINFOA si=*r->startup;
+    void *block=NULL;
+    if(context){
+        for(unsigned i=0;i<2 && !error;++i)
+            if(!DuplicateHandle(self,context[i],self,&owned[i],SYNCHRONIZE,TRUE,0))error=GetLastError();
+    }else if(!ntvdm_console_inherit_launch_capabilities(owner,owned,owned+1))return GetLastError();
+    if(!error && owned[0]){
+        if(!r->inherit)error=ERROR_INVALID_PARAMETER;
+        for(unsigned i=0;i<3 && !error;i++){
+            DWORD kind=r->stream_kinds[i];
+            if(kind && kind!=(i ? 2u : 1u)){error=ERROR_INVALID_HANDLE;break;}
+            streams[i]=r->streams[i];
+            if(kind)mask|=1u<<i;
+            if(!kind && !context)continue;
+            if(!DuplicateHandle(self,streams[i],self,&owned[i+2],SYNCHRONIZE,TRUE,kind ? 0 : DUPLICATE_SAME_ACCESS))
+                error=GetLastError();
+            streams[i]=owned[i+2];
+        }
+        if(!error){
+            si.dwFlags|=STARTF_USESTDHANDLES;
+            si.hStdInput=streams[0];si.hStdOutput=streams[1];si.hStdError=streams[2];
+            if(!(flags&(CREATE_NEW_CONSOLE|CREATE_NO_WINDOW)))flags|=DETACHED_PROCESS;
+            error=child_block(r,owned,mask,&block);
+        }
     }
-    return create_frontend_child(NULL, child_command, process_attributes,
-        thread_attributes, inherit_handles, creation_flags, environment,
-        current_directory, startup_info, process_information,context,console_mask,owner,streams,stream_kinds,guest_directory);
+    if(!error && !create_policy_child(r->application,command,r->process_attributes,r->thread_attributes,
+        r->inherit,flags,block ? block : r->environment,r->directory,&si,r->process,owned[0],owned[1],context!=NULL))
+        error=GetLastError();
+    if(block)HeapFree(GetProcessHeap(),0,block);
+    for(unsigned i=0;i<ARRAYSIZE(owned);i++)if(owned[i])CloseHandle(owned[i]);
+    return error;
 }
 
-void ntvdm_command_start_original(void *context, compat_command_child_request *request)
+void ntvdm_command_start_original(void *context,compat_command_child_request *r)
 {
-    session *owner = context;
-    if (request->host && (!owner || request->host != &owner->host_context)) {
-        request->error = ERROR_INVALID_STATE;
-    } else if (!request->application && request->command && *request->command) {
-        request->created = opennt_command_launch_vdm_child(request->command,
-            request->process_attributes,request->thread_attributes,request->inherit,
-            request->flags,request->environment,request->directory,request->startup,
-            request->process,request->service,request->service_tail,NULL,0,
-            request->host ? owner : NULL,request->streams,request->stream_kinds,
-            request->guest_directory);
-    } else {
-        request->created = create_frontend_child(request->application,request->command,
-            request->process_attributes,request->thread_attributes,request->inherit,
-            request->flags,request->environment,request->directory,request->startup,
-            request->process,NULL,0,request->host ? owner : NULL,request->streams,request->stream_kinds,NULL);
-    }
-    if (!request->created && !request->error) request->error = GetLastError();
+    session *s=context;
+    r->error=r->host && (!s || &s->host_context!=r->host) ? ERROR_INVALID_STATE : launch(r,r->host ? s : NULL,NULL);
+    r->created=!r->error;
 }
 
-DWORD ntvdm_command_launch_start(ntvdm_command_launch *request,HANDLE frontend,
-    HANDLE execution,DWORD flags,
-    PROCESS_INFORMATION *out)
+DWORD ntvdm_command_launch_start(ntvdm_command_launch *job,HANDLE frontend,HANDLE execution,
+    DWORD flags,PROCESS_INFORMATION *pi)
 {
-    STARTUPINFOA startup={sizeof(startup)};
-    HANDLE context[2]={frontend,execution};
-    if(out)ZeroMemory(out,sizeof(*out));
-    if(!request || !out || !frontend || !execution ||
-        frontend==INVALID_HANDLE_VALUE || execution==INVALID_HANDLE_VALUE ||
-        (flags&~(CREATE_SUSPENDED|CREATE_DEFAULT_ERROR_MODE)))
-        return ERROR_INVALID_PARAMETER;
-    if(InterlockedExchange(&request->started,1))return ERROR_INVALID_STATE;
-    startup.dwFlags=STARTF_USESTDHANDLES;
-    startup.hStdInput=request->streams[0];startup.hStdOutput=request->streams[1];
-    startup.hStdError=request->streams[2];
-    return opennt_command_launch_vdm_child(request->command,NULL,NULL,TRUE,flags,
-        request->environment,request->directory,&startup,out,request->service,
-        request->command,context,request->console_mask,NULL,NULL,NULL,NULL) ? ERROR_SUCCESS : GetLastError();
+    if(pi)*pi=(PROCESS_INFORMATION){0};
+    if(!job || !pi || !frontend || frontend==INVALID_HANDLE_VALUE || !execution || execution==INVALID_HANDLE_VALUE ||
+       (flags&~(CREATE_SUSPENDED|CREATE_DEFAULT_ERROR_MODE)))return ERROR_INVALID_PARAMETER;
+    if(InterlockedExchange(&job->started,1))return ERROR_INVALID_STATE;
+    STARTUPINFOA si={sizeof(si)};
+    HANDLE context[]={frontend,execution};
+    compat_command_child_request request={.command=job->command,.service=job->service,.inherit=TRUE,
+        .flags=flags,.environment=job->environment,.directory=job->directory,.startup=&si,.process=pi};
+    for(unsigned i=0;i<3;i++){
+        request.streams[i]=job->streams[i];
+        if(job->console_mask&(1u<<i))request.stream_kinds[i]=i ? 2 : 1;
+    }
+    return launch(&request,NULL,context);
 }

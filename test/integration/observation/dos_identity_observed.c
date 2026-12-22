@@ -26,7 +26,12 @@ static void identity_record(const char *event, USHORT psp)
     int mapped = !c_getPG() || xtrn2phy(linear, access, &physical);
     ntvdm_dos_occurrence *slot = registered ? active_psp(registered, psp) : NULL;
     unsigned char header[48] = {0};
-    int readable = guest_copy(psp, 0, header, sizeof(header));
+    mvdm_guest_location_lease view;
+    int readable = read_segment(psp, sizeof(header), &view);
+    if (readable) {
+        CopyMemory(header, view.bytes, sizeof(header));
+        readable = mvdm_guest_location_release(&view, 0);
+    }
     FILE *file = fopen(path, "a");
     if (file) {
         fprintf(file, "%s pid=%lu psp=%04x parent=%04x env=%04x cr0=%08x cr3=%08x linear=%08x mapped=%d physical=%08x occurrence=%llu direct=%llu\n",

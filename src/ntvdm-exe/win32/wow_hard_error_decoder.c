@@ -1,36 +1,17 @@
-#include <stdint.h>
-
 #include "wow_hard_error_dialog.h"
 
-#define MVDM_SEB_DEFAULT UINT16_C(0x8000)
-#define MVDM_SEB_CANCEL UINT16_C(2)
-#define MVDM_SEB_MAXIMUM UINT16_C(8)
-
-/* The original server ignores an empty or unknown source slot, compacts only
- * accepted controls for display, and keeps the source slot as the returned
- * identity. Its default begins with the first displayed control; later valid
- * SEB_DEFBUTTON markers replace that default. */
-BOOL mvdm_wow_hard_error_decode_buttons(const WORD descriptors[
-    MVDM_WOW_HARD_ERROR_MAX_BUTTONS], mvdm_wow_hard_error_buttons *buttons)
+/* Compact only the display order. The guest receives the original 1-based slot. */
+BOOL mvdm_wow_hard_error_decode_buttons(const WORD *slots, mvdm_wow_hard_error_buttons *out)
 {
-    UINT source_slot;
-
-    if (descriptors == NULL || buttons == NULL) return FALSE;
-    ZeroMemory(buttons, sizeof(*buttons));
-    for (source_slot = 0u; source_slot < MVDM_WOW_HARD_ERROR_MAX_BUTTONS;
-        ++source_slot) {
-        WORD descriptor = descriptors[source_slot];
-        WORD style = descriptor & ~MVDM_SEB_DEFAULT;
-        UINT display_slot;
-
-        if (style == 0u || style > MVDM_SEB_MAXIMUM) continue;
-        display_slot = buttons->count++;
-        buttons->descriptors[display_slot] = descriptor;
-        buttons->source_slots[display_slot] = source_slot + 1u;
-        if (display_slot == 0u || (descriptor & MVDM_SEB_DEFAULT) != 0u)
-            buttons->default_slot = source_slot + 1u;
-        if (style == MVDM_SEB_CANCEL)
-            buttons->cancel_slot = source_slot + 1u;
+    if (!slots || !out) return FALSE;
+    ZeroMemory(out, sizeof(*out));
+    for (UINT i = 0; i < 3; ++i) {
+        UINT label = slots[i] & 0x7fff;
+        if (!label || label > 8) continue;
+        if (!out->count || (slots[i] & 0x8000)) out->default_slot = i + 1;
+        if (label == 2) out->cancel_slot = i + 1;
+        out->descriptors[out->count] = slots[i];
+        out->source_slots[out->count++] = i + 1;
     }
-    return buttons->count != 0u;
+    return out->count != 0;
 }

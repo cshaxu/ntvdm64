@@ -1,31 +1,17 @@
-# NTVDM VM frontend adapter
+# NTVDM embedded VM frontend
 
-`vm_frontend.c` composes frontend-base directly for independent,
-worker-scoped VM frontends. It does not depend on worker-base or NTCON.
-NTSRV owns registration, association, downstream close and final retirement.
-The adapter owns local registry entries and waits for serving threads before
-releasing callback contexts. The containing worker's upstream role is separate.
+A DOS VM command owns one frontend-base service during off-CPU execution.
+The continuation token identifies that use of the VM handle. The executor
+serializes handle reuse and rejects duplicate work for the same generation.
+NTSRV owns registration, association and retirement. Its frontend key and
+the child launch context remain separate from the worker's upstream context.
 
-The registry serializes changes to its entries. I/O callbacks run on a dedicated
-channel thread and receive borrowed protocol buffers, never guest pointers.
-An input readiness event and provider context must remain valid until retire
-or destroy succeeds. A registration failure with a nonzero returned incarnation
-retains an owned rollback entry; the owner must retire it before freeing its
-context. A failure is not permission to abandon a live callback.
+The channel borrows the input event and provider until retirement joins the
+reader. A nonzero registration result identity requires cleanup even when
+pump startup fails. The job first stops admission and cancels outstanding
+guest acknowledgement waits, then requests closure and waits for NTSRV.
+Rundown joins all jobs before the worker releases its host resources.
 
-The origin capability is owned by its caller. Pass it to the existing BaseSrv
-console-context/launch protocol; do not install it as the containing worker's
-upstream context. VM handle reuse requires the full new returned identity.
-
-Each worker owns one registry keyed by VM and incarnation. NTVDM's
-standalone worker creates this owner for DOS and closes it at the existing
-worker exit authorization boundary, before releasing original host resources.
-No frontend threads or downstream connections are created until registration.
-I/O callbacks must not reenter registry control. The worker destroys the closed
-owner only after control callers have stopped.
-
-The unit fixture under `test/ntvdm-exe/frontend` uses real registry and
-frontend-base pipe threads with a deterministic control provider. The separate
-broker bootstrap integration fixture verifies actual RPC registration, distinct
-contexts, reuse and upstream completion. Guest multitasking tests exercise MLTITASK and its
-worker-owned I/O provider separately.
+The frontend test uses real service and I/O threads with a control fixture.
+The executor test covers admission and rundown. Broker bootstrap checks
+registration, independent contexts and handle reuse over RPC.

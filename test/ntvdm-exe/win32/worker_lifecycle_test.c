@@ -52,6 +52,7 @@ static DWORD WINAPI natural_wow_exit(void *context)
 static DWORD WINAPI natural_exit(void *context)
 {
     (void)context;
+    cleanup_thread=GetCurrentThreadId();
     ntvdm_worker_lifecycle_authorize_exit();
     ntvdm_worker_lifecycle_authorize_exit(); /* Original terminate -> host close. */
     return ntvdm_worker_lifecycle_exit_result(131);
@@ -189,6 +190,7 @@ int main(int argc,char **argv)
         BOOL text=!strcmp(argv[1],"--natural-console");
         lifecycle_wow=!text;
         CHECK(!ntvdm_worker_lifecycle_begin(&owner,text));
+        if(text)mvdm_softpc_exit_rundown=&rundown;
         thread=CreateThread(NULL,0,natural_exit,NULL,0,NULL);CHECK(thread);
         CHECK(WaitForSingleObject(fault_reported,5000)==WAIT_OBJECT_0);
         CHECK(fault_reports==1 && WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
@@ -198,7 +200,7 @@ int main(int argc,char **argv)
         CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
         CHECK(GetExitCodeThread(thread,&result) && result==(loss ? ERROR_INVALID_HANDLE : 131) && fault_reports==1);
         CHECK(!loss || VdmExitCode==ERROR_INVALID_HANDLE);
-        CHECK(vm_frontend_closes==3);
+        CHECK(vm_frontend_closes==(text ? 3 : 0));
         CHECK(ntvdm_worker_lifecycle_input_terminal());
         CloseHandle(thread);ntvdm_worker_lifecycle_end();
         puts("PASS natural pre-cleanup permission waits for instruction/loss; same-thread recursion reports once");
@@ -209,6 +211,7 @@ int main(int argc,char **argv)
         BOOL text=pending || !strcmp(argv[1],"--lifecycle-console");
         lifecycle_wow=!text;
         CHECK(!ntvdm_worker_lifecycle_begin(&owner,text));
+        if(text)mvdm_softpc_exit_rundown=&rundown;
         CHECK(!owner.console_client && !owner.host_context.console_endpoint);
         CHECK(text || !broker_console_close);
         CHECK(!loss_callback); /* No original cleanup receiver before ready. */

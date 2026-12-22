@@ -2,28 +2,39 @@
 
 ## Current Work
 
-**Active: M0 T513 S27** — NTVDM contract audit.
+**Active: M0 T513 S27** — NTVDM reconstruction.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S27 Ordinary Mode, P1 |
+| Identifier Mode | M0 T513 S27 Ordinary Mode, P2-P8 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S26 and selected NTVDM before NTVWM. Parallel audit and proposal only. |
-| Objective | Design an empty-directory NTVDM implementation. Challenge 1000 physical lines. |
-| Non-goals | No production edits, cost displacement, weakened contracts or mirror changes in P1. |
+| Admission And Approval | Owner closed S26 and selected NTVDM before NTVWM. Owner approved P2-P8 parallel implementation, measurement and delivery. |
+| Objective | Build an empty-directory NTVDM implementation. Challenge 1000 physical lines. |
+| Non-goals | No cost displacement, weakened contracts or mirror growth. |
 | Reference Baseline | 8fcf219c25, 2838 lines. [Prior S18](../etc/evidence/t513-s18.md). |
 | Files And ABI Surface | src/ntvdm-exe, NTSRV, E/D, B, C2, WOW and test contracts. |
 | Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
-| Verification | P1 source cross-check and documentation gate. Future delivery follows the innermost changed layer. |
+| Verification | P1 source review and P2-P8 from-B Large, paired application timing and quality review. |
 | Expected Markers | Owner map, disjoint line budget, hazards and validation plan. |
 | Asset Needs | Repository and existing test contracts. |
 | Reporting Requirements | [S27 evidence](../etc/evidence/t513-s27.md) |
-| Stop Conditions | Present design before implementation. |
-| Exit Criteria | P1 costed proposal. S closure requires net project reduction, quality review, measurements and Large delivery. |
+| Stop Conditions | Preserve prior release on failure. |
+| Exit Criteria | S closure requires net project reduction, quality review, measurements and Large delivery. |
 | Original Owner Request | Audit NTVDM from production contracts for a new implementation. |
 | Similar-Issue Sweep | DOS, WOW, VM, shell-out, control loss, cleanup and ABI. |
+
+## S27 Delivery Record
+
+[S27](../etc/evidence/t513-s27.md) P2-P8 rebuilt NTVDM from an empty
+source directory with one approved launch policy exception. 2838 to
+1707 lines, challenge missed by 707. Project code down 1115 lines.
+No C1 or C2 delta. Paired measurements passed 48 executions.
+t513s27b from-B Large passed 47/47 cumulatively. Win95 exit and Win98
+audio required separate supplements. Neither intermittent cause is
+resolved. Repository release verified, installed NTVDM occupied.
+T513 remains open. S28 has not started.
 
 ## S26 Closure Record
 

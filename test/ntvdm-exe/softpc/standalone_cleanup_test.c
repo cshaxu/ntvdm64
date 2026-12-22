@@ -9,9 +9,9 @@
  * owners are inert here; this fixture isolates failed release bookkeeping. */
 static session worker_session;
 static int worker_observer, worker_wow_binding;
-static void *worker_vm_executor, *worker_frontends;
-static BOOL worker_ccpu_wait, worker_escape, worker_wow_attached, worker_memory;
-static BOOL worker_shadow_registry, worker_thread, worker_session_initialized, worker_started;
+static void *worker_vm_executor;
+static BOOL worker_ccpu_wait, worker_wow_attached;
+static BOOL worker_shadow_registry, worker_thread;
 static int reject_unbind;
 static DWORD guest_fs_error;
 static compat_guest_drives *worker_guest_drives;
@@ -20,7 +20,6 @@ static void ntvdm_dos_observer_stop(void *p) { (void)p; }
 static void ntvdm_worker_lifecycle_end(void) {}
 static void mvdm_vm_command_bind(void *a, void *b) { (void)a; (void)b; }
 static void mvdm_vm_executor_destroy(void *p) { (void)p; }
-static int ntvdm_vm_host_destroy(void *p) { (void)p; return 0; }
 static void mvdm_softpc_ccpu_wait_end(void) {}
 static int wow_user_session_detach(void *p) { (void)p; return 1; }
 static void ntvdm_shadow_registry_shutdown(void) {}
@@ -38,7 +37,7 @@ void compat_guest_fs_open_provider(guest_create_fn provider) { if (provider) abo
 void compat_guest_drives_close(compat_guest_drives *drives)
 {
     if (!drives) return;
-    if (drives != worker_guest_drives || worker_session_initialized || guest_fs_error) abort();
+    if (drives != worker_guest_drives || worker_session.identity || guest_fs_error) abort();
     ++drive_closes;
 }
 #include "standalone-cleanup.inc"
@@ -47,7 +46,6 @@ void compat_guest_drives_close(compat_guest_drives *drives)
 static int begin(void)
 {
     session_initialize(&worker_session, 28);
-    worker_session_initialized=worker_started=TRUE;
     disconnects=console_ends=0;
     return session_activate(&worker_session);
 }
@@ -60,38 +58,38 @@ int main(void)
     worker_thread=TRUE;
     reject_unbind=1;
     CHECK(mvdm_standalone_worker_cleanup(7)==ERROR_BUSY);
-    CHECK(worker_thread && worker_session_initialized && worker_started);
+    CHECK(worker_thread && session_valid(&worker_session) && worker_session.identity==28);
     CHECK(session_thread_current()==&worker_session && !disconnects);
     reject_unbind=0;
     CHECK(mvdm_standalone_worker_cleanup(7)==7);
-    CHECK(!worker_thread && !worker_session_initialized && !worker_started);
+    CHECK(!worker_thread && !worker_session.identity && !session_valid(&worker_session));
     CHECK(!session_thread_current() && disconnects==1);
 
     CHECK(begin() && session_thread_bind(&worker_session));
     /* A binding owned outside worker_thread makes the actual disposer refuse. */
     CHECK(mvdm_standalone_worker_cleanup(9)==ERROR_BUSY);
-    CHECK(worker_session_initialized && worker_started);
+    CHECK(session_valid(&worker_session) && worker_session.identity==28);
     CHECK(session_thread_unbind(&worker_session));
-    CHECK(mvdm_standalone_worker_cleanup(9)==9 && !worker_session_initialized);
+    CHECK(mvdm_standalone_worker_cleanup(9)==9 && !worker_session.identity);
 
     CHECK(begin());
     worker_session.console_client=&worker_session;
     CHECK(mvdm_standalone_worker_cleanup(11)==11);
-    CHECK(!worker_started && console_ends==1 && disconnects==1);
+    CHECK(!worker_session.identity && console_ends==1 && disconnects==1);
 
     CHECK(begin());
     worker_guest_drives=(compat_guest_drives *)&worker_session;
     guest_fs_error=ERROR_BUSY;
     CHECK(mvdm_standalone_worker_cleanup(17)==ERROR_BUSY);
-    CHECK(worker_guest_drives && worker_session_initialized && worker_started);
+    CHECK(worker_guest_drives && session_valid(&worker_session) && worker_session.identity==28);
     CHECK(!disconnects && !drive_closes);
     guest_fs_error=ERROR_SUCCESS;
     CHECK(mvdm_standalone_worker_cleanup(17)==17);
-    CHECK(!worker_guest_drives && !worker_started && drive_closes==1);
+    CHECK(!worker_guest_drives && !worker_session.identity && drive_closes==1);
 
     /* Partial startup / repeated empty cleanup retains the caller's result. */
     CHECK(mvdm_standalone_worker_cleanup(13)==13);
-    CHECK(!worker_thread && !worker_session_initialized && !worker_started);
+    CHECK(!worker_thread && !worker_session.identity && !session_valid(&worker_session));
     puts("STANDALONE-CLEANUP-PASS unbind-rejection dispose-rejection partial-start retry guest-fs-rejection");
     return 0;
 }

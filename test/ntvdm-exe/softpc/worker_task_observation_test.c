@@ -7,27 +7,35 @@ typedef struct fixture {
     LONG count,gaps,cancelled;
     uint64_t seen[WORKER_OBSERVATION_CAPACITY+1];
 } fixture;
-static DWORD publish(void *context,const common_dos_observation *fact,BOOL gap)
+static fixture *current;
+DWORD OpenNtBaseClientObserveDosEvent(const common_dos_observation *fact,BOOL gap,HANDLE stop)
 {
-    fixture *state=context;LONG index=state->count;
+    fixture *state=current;
+    HANDLE waits[]={stop,state->release};LONG index=state->count;
     state->consumer=GetCurrentThreadId();
-    if(!index){SetEvent(state->entered);if(WaitForSingleObject(state->release,5000)!=WAIT_OBJECT_0)return ERROR_TIMEOUT;}
+    if(!index){SetEvent(state->entered);if(WaitForMultipleObjects(2,waits,FALSE,5000)==WAIT_TIMEOUT)return ERROR_TIMEOUT;}
     if(gap)InterlockedIncrement(&state->gaps);
     if(index>=WORKER_OBSERVATION_CAPACITY+1)return ERROR_INVALID_DATA;
     state->seen[index]=fact->occurrence;
     if(InterlockedIncrement(&state->count)==WORKER_OBSERVATION_CAPACITY+1)SetEvent(state->done);
     return ERROR_SUCCESS;
 }
-static void cancel(void *context)
+static void stop_observer(worker_task_observer *q)
 {
-    fixture *state=context;
-    InterlockedIncrement(&state->cancelled);SetEvent(state->release);
+    HANDLE signal = NULL;
+    if(q->thread && !DuplicateHandle(GetCurrentProcess(),q->stop,GetCurrentProcess(),
+        &signal,SYNCHRONIZE,FALSE,0)) return;
+    worker_task_observer_stop(q);
+    if(signal) {
+        if(WaitForSingleObject(signal,0)==WAIT_OBJECT_0) ++current->cancelled;
+        CloseHandle(signal);
+    }
 }
 static int start_held(worker_task_observer *observer,fixture *state,const common_dos_observation *fact)
 {
     state->count=state->gaps=state->cancelled=0;
     CHECK(ResetEvent(state->entered) && ResetEvent(state->release));
-    CHECK(!worker_task_observer_start(observer,publish,cancel,state));
+    CHECK(!worker_task_observer_start(observer));
     CHECK(worker_task_observer_offer(observer,fact));
     CHECK(WaitForSingleObject(state->entered,5000)==WAIT_OBJECT_0);
     return 0;
@@ -35,12 +43,12 @@ static int start_held(worker_task_observer *observer,fixture *state,const common
 int main(void)
 {
     worker_task_observer observer;fixture state={0};common_dos_observation fact={0};DWORD index;
-    state.producer=GetCurrentThreadId();
+    current=&state;state.producer=GetCurrentThreadId();
     state.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
     state.release=CreateEventW(NULL,TRUE,FALSE,NULL);
     state.done=CreateEventW(NULL,TRUE,FALSE,NULL);
     CHECK(state.entered && state.release && state.done);
-    CHECK(worker_task_observer_start(NULL,publish,cancel,&state)==ERROR_INVALID_PARAMETER);
+    CHECK(worker_task_observer_start(NULL)==ERROR_INVALID_PARAMETER);
     fact.event=DOS_OBSERVATION_ENTER;fact.occurrence=1;
     CHECK(!start_held(&observer,&state,&fact));
     CHECK(WaitForSingleObject(observer.drained,0)==WAIT_TIMEOUT);
@@ -52,14 +60,14 @@ int main(void)
     CHECK(WaitForSingleObject(observer.drained,0)==WAIT_TIMEOUT);
     CHECK(SetEvent(state.release));CHECK(WaitForSingleObject(state.done,5000)==WAIT_OBJECT_0);
     CHECK(!worker_task_observer_drain(&observer));
-    worker_task_observer_stop(&observer);
+    stop_observer(&observer);
     CHECK(state.count==WORKER_OBSERVATION_CAPACITY+1 && state.gaps==1);
     CHECK(state.consumer!=state.producer && state.cancelled==1 && !observer.thread);
     for(index=0;index<WORKER_OBSERVATION_CAPACITY+1;++index)CHECK(state.seen[index]==index+1);
-    worker_task_observer_stop(&observer);CHECK(state.cancelled==1);
+    stop_observer(&observer);CHECK(state.cancelled==1);
     /* Pending publication cancellation joins before context/handles die. */
     CHECK(!start_held(&observer,&state,&fact));
-    worker_task_observer_stop(&observer);
+    stop_observer(&observer);
     CHECK(state.cancelled==1 && state.count==1 && !observer.thread);
     /* Actual publisher exit also releases drain; pending facts must not be
      * mistaken for successful delivery merely because the thread stopped. */
@@ -68,7 +76,7 @@ int main(void)
     CHECK(SetEvent(observer.stop) && SetEvent(state.release));
     CHECK(WaitForSingleObject(observer.thread,5000)==WAIT_OBJECT_0);
     CHECK(worker_task_observer_drain(&observer)==ERROR_OPERATION_ABORTED);
-    worker_task_observer_stop(&observer);
+    stop_observer(&observer);
     CHECK(state.cancelled==1 && state.count==1 && !observer.thread);
     CloseHandle(state.entered);CloseHandle(state.release);CloseHandle(state.done);
     puts("PASS copied ordered outbox, explicit overflow, off-producer publication and cancellation/join");

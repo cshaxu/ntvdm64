@@ -46,5 +46,4 @@ void ntvdm_worker_lifecycle_authorize_exit(void)
         if(mvdm_vm_rundown_close(mvdm_softpc_exit_rundown))RaiseFailFastException(NULL,NULL,0);
         mvdm_vm_ingress_reset();
     }
-    if(hooks->close_frontends())RaiseFailFastException(NULL,NULL,0);
 }

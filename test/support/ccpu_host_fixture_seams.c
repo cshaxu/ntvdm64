@@ -9,7 +9,6 @@
 #include <windows.h>
 #include <vdmapi.h>
 #include "common/base_srv/base_rpc_client.h"
-#include "ntvdm-exe/softpc/include/mvdm_standalone_worker.h"
 #include "compat/include/mvdm_vm_bridge.h"
 #include "compat/include/mvdm_vm_ingress.h"
 
@@ -20,8 +19,6 @@ static DWORD unexpected_broker(void)
     ExitProcess(ERROR_CALL_NOT_IMPLEMENTED);
     return ERROR_CALL_NOT_IMPLEMENTED;
 }
-/* These host-only fixtures never own VM frontends or activate worker close. */
-DWORD mvdm_standalone_worker_close_frontends(void) { return unexpected_broker(); }
 /* BOP decoding/dispatch now uses the production bridge. CPU-only cases can
  * verify side-effect-free protocol responses; broker/frontend leaves below
  * still reject any unexpected product orchestration. */

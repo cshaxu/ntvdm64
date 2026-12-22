@@ -1,237 +1,167 @@
-/* Process lifecycle is independent of the optional character frontend. */
+/* Process lifecycle. Only broker instructions grant retirement. */
 #include "worker_lifecycle.h"
-#include "compat/include/command_process.h"
 #include "ntvdm-exe/command/include/command_launch.h"
+#include "compat/include/command_process.h"
 #include "compat/include/mvdm_softpc_event_thread.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
-#include "worker-base/input_watch.h"
-#include "common/protocol/frontend_lifecycle.h"
 #include "common/base_srv/base_rpc_client.h"
-#include "ntvdm-exe/softpc/include/mvdm_standalone_worker.h"
+#include "common/protocol/frontend_lifecycle.h"
+#include "worker-base/input_watch.h"
 
-extern BOOL CntrlHandler(ULONG type);
-extern VOID TerminateVDM(VOID);
+extern BOOL CntrlHandler(ULONG);
+extern void TerminateVDM(void);
 extern UINT VdmExitCode;
 extern HANDLE hWOWDll;
 static struct {
     session *owner;
-    volatile LONG exit_owner;
-    BOOL original_ready;
-    INIT_ONCE group;
-    DWORD group_result;
-    HANDLE stop,task_close,fault;
-    HANDLE console_request,console_completion;
     worker_base_input_watch *watch;
-    PTP_WAIT exit_wait;
+    HANDLE stop,fault,task;
+    volatile LONG exit_owner;
+    INIT_ONCE group;
+    DWORD reply;
+    BOOL active;
 } lifecycle;
 
-static DWORD WINAPI close_console(void *context)
+static LONG claim(void){return InterlockedCompareExchange(&lifecycle.exit_owner,GetCurrentThreadId(),0);}
+static DWORD WINAPI handle_close(void *owner)
 {
-    session *owner=context;
-    /* Transfer the cleanup claim before entering the original handler. */
-    InterlockedExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId());
+    InterlockedExchange(&lifecycle.exit_owner,GetCurrentThreadId());
     if(!session_thread_bind(owner))return ERROR_INVALID_STATE;
-    (void)CntrlHandler(CTRL_CLOSE_EVENT);
-    (void)session_thread_unbind(owner);
-    return ERROR_SUCCESS;
+    CntrlHandler(CTRL_CLOSE_EVENT);
+    session_thread_unbind(owner);
+    return 0;
 }
-static void force_console_close(void *context)
+/* Both the watcher and a naturally returning CPU can observe console death.
+ * The original control handler needs its own binding and a bounded join. */
+static void dispatch_close(void *owner)
 {
-    HANDLE thread=CreateThread(NULL,0,close_console,context,0,NULL);
-    if(thread) {
-        WaitForSingleObject(thread,OPENNT_LIFECYCLE_GRACE_MS);
-        CloseHandle(thread);
+    HANDLE h=CreateThread(NULL,0,handle_close,owner,0,NULL);
+    if(h){
+        WaitForSingleObject(h,OPENNT_LIFECYCLE_GRACE_MS);
+        CloseHandle(h);
     }
     TerminateProcess(GetCurrentProcess(),(UINT)CONTROL_C_EXIT);
 }
-static void console_instruction(void *context)
+static void console_instruction(void *s){if(!claim())dispatch_close(s);}
+static void finish(void *s,DWORD code)
 {
-    if(!InterlockedCompareExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId(),0))
-        force_console_close(context);
-}
-static void close_worker(session *owner,DWORD status)
-{
-    if(InterlockedCompareExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId(),0))return;
-    if(status==ERROR_INVALID_HANDLE)VdmExitCode=status;
-    if(session_thread_bind(owner)) {
-        TerminateVDM(); /* Original DOS or whole-WOW cleanup. */
-        (void)session_thread_unbind(owner);
+    if(claim())return;
+    if(code==ERROR_INVALID_HANDLE)VdmExitCode=code;
+    if(session_thread_bind(s)){
+        TerminateVDM();
+        session_thread_unbind(s);
     }
-    TerminateProcess(GetCurrentProcess(),status);
+    TerminateProcess(GetCurrentProcess(),code);
 }
-static void worker_instruction(void *context){close_worker(context,ERROR_CANCELLED);}
-static void service_lost(void *context){close_worker(context,ERROR_INVALID_HANDLE);}
-DWORD ntvdm_worker_lifecycle_fault_event(HANDLE *event)
+static void worker_instruction(void *s){finish(s,ERROR_CANCELLED);}
+static void service_lost(void *s){finish(s,ERROR_INVALID_HANDLE);}
+
+DWORD ntvdm_worker_lifecycle_fault_event(HANDLE *out)
 {
-    if(!event)return ERROR_INVALID_PARAMETER;
-    *event=NULL;
+    if(!out)return ERROR_INVALID_PARAMETER;
+    *out=NULL;
     if(!lifecycle.fault)return ERROR_INVALID_STATE;
-    return DuplicateHandle(GetCurrentProcess(),lifecycle.fault,GetCurrentProcess(),
-        event,EVENT_MODIFY_STATE,FALSE,0) ? ERROR_SUCCESS : GetLastError();
+    HANDLE process=GetCurrentProcess();
+    return DuplicateHandle(process,lifecycle.fault,process,out,EVENT_MODIFY_STATE,FALSE,0)?0:GetLastError();
 }
-static DWORD report_io_fault(void *context)
+static DWORD fault(void *s)
 {
-    (void)context;
-    if(!InterlockedCompareExchange(&lifecycle.exit_owner,0,0))
-        (void)OpenNtBaseClientRequestParticipantExit();
-    /* Do not acknowledge/rearm this local fault. The watcher still receives
-     * service close instructions; submission never grants local teardown. */
-    return ERROR_SUCCESS;
+    (void)s;
+    if(!lifecycle.exit_owner)OpenNtBaseClientRequestParticipantExit();
+    return 0;
 }
-
-static DWORD task_instruction(void *context)
+static DWORD close_task(void *s)
 {
-    typedef DWORD (WINAPI *terminate_ticket_fn)(uint64_t);
-    terminate_ticket_fn terminate_ticket;
-    uint64_t identity=0;DWORD error;
-    (void)context;
-    error=OpenNtBaseClientTakeWowTaskClose(&identity);
-    if(error==ERROR_NOT_FOUND)return ERROR_SUCCESS; /* stale source record retired normally */
-    if(error)return error;
-    if(!identity || !hWOWDll)error=ERROR_INVALID_STATE;
-    else {
-        terminate_ticket=(terminate_ticket_fn)GetProcAddress(hWOWDll,"W32TerminateTaskTicket");
-        error=terminate_ticket ? terminate_ticket(identity) : ERROR_PROC_NOT_FOUND;
-    }
-    if(!error)return ERROR_SUCCESS;
-    /* Injection was not accepted locally. Release this request for a later
-     * authenticated management action; do not spin or kill the whole worker. */
-    return OpenNtBaseClientFailWowTaskClose(identity);
+    typedef DWORD (WINAPI *terminate_fn)(uint64_t);
+    uint64_t ticket=0;
+    (void)s;
+    DWORD rc=OpenNtBaseClientTakeWowTaskClose(&ticket);
+    if(rc)return rc==ERROR_NOT_FOUND ? 0 : rc;
+    terminate_fn close=hWOWDll && ticket ? (terminate_fn)GetProcAddress(hWOWDll,"W32TerminateTaskTicket") : NULL;
+    return close && !close(ticket) ? 0 : OpenNtBaseClientFailWowTaskClose(ticket);
 }
-static void CALLBACK console_cleanup_request(PTP_CALLBACK_INSTANCE instance,
-    void *context, PTP_WAIT wait, TP_WAIT_RESULT result)
-{
-    (void)wait;
-    (void)result;
-    (void)CallbackMayRunLong(instance);
-    /* Acknowledge before cleanup; the original caller then parks until exit.
-     * This is the sole control operation requiring a different thread. */
-    SetEvent(lifecycle.console_completion);
-    force_console_close(context);
-}
-
-static BOOL CALLBACK request_group(PINIT_ONCE once,void *arg,void **ctx)
-{
-    (void)once;(void)arg;(void)ctx;
-    lifecycle.group_result=OpenNtBaseClientRequestConsoleExit();
-    return TRUE;
-}
-static DWORD request_close(void)
-{
-    if(!lifecycle.original_ready || !mvdm_softpc_input_terminal_events.console_close)
-        return ERROR_INVALID_STATE;
-    return InitOnceExecuteOnce(&lifecycle.group,request_group,NULL,NULL)
-        ? lifecycle.group_result : GetLastError();
-}
-static DWORD report_wow_startup(ULONG request,USHORT task,BOOL bind)
+static DWORD wow(ULONG id,USHORT task,BOOL bind)
 {
     uint64_t ticket;
-    return bind ? OpenNtBaseClientBindWowTask(request,task,&ticket)
-                : OpenNtBaseClientWowStarted(request);
+    if(!bind)return OpenNtBaseClientWowStarted(id);
+    return OpenNtBaseClientBindWowTask(id,task,&ticket);
 }
-static DWORD authorize_exit(DWORD status)
+static BOOL CALLBACK request(PINIT_ONCE once,void *arg,void **out)
 {
-    LONG tid=(LONG)GetCurrentThreadId();
-    LONG prior=InterlockedCompareExchange(&lifecycle.exit_owner,tid,0);
-    if(prior && prior!=tid)Sleep(INFINITE);
-    if(!prior){
-        DWORD instruction=mvdm_softpc_wait_terminal(0);
-        if(instruction==WAIT_TIMEOUT){
+    (void)once;(void)arg;(void)out;
+    lifecycle.reply=OpenNtBaseClientRequestConsoleExit();
+    return TRUE;
+}
+static DWORD console_exit(void)
+{
+    if(!lifecycle.active || !mvdm_softpc_input_terminal_events.console_close)return ERROR_INVALID_STATE;
+    if(!InitOnceExecuteOnce(&lifecycle.group,request,NULL,NULL))return GetLastError();
+    return lifecycle.reply;
+}
+static DWORD authorize(DWORD code)
+{
+    LONG previous=claim();
+    if(previous && previous!=(LONG)GetCurrentThreadId())Sleep(INFINITE);
+    if(!previous){
+        DWORD signal=mvdm_softpc_wait_terminal(0);
+        if(signal==WAIT_TIMEOUT){
             OpenNtBaseClientRequestParticipantExit();
-            instruction=mvdm_softpc_wait_terminal(INFINITE);
+            signal=mvdm_softpc_wait_terminal(INFINITE);
         }
-        if(instruction==WAIT_OBJECT_0+2 && lifecycle.original_ready &&
-           SetEvent(lifecycle.console_request) &&
-           WaitForSingleObject(lifecycle.console_completion,INFINITE)==WAIT_OBJECT_0)
-            Sleep(INFINITE);
-        if(instruction==WAIT_OBJECT_0 || instruction==WAIT_FAILED){
-            VdmExitCode=ERROR_INVALID_HANDLE;
-            return ERROR_INVALID_HANDLE;
-        }
+        if(signal==WAIT_OBJECT_0+2 && lifecycle.active)dispatch_close(lifecycle.owner);
+        if(signal==WAIT_FAILED || signal==WAIT_OBJECT_0)return VdmExitCode=ERROR_INVALID_HANDLE;
     }
-    return OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE ? ERROR_INVALID_HANDLE : status;
+    return OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE ? ERROR_INVALID_HANDLE : code;
 }
-static const mvdm_worker_hooks worker_control={
-    request_close,authorize_exit,mvdm_standalone_worker_close_frontends,report_wow_startup
-};
-
-void ntvdm_worker_lifecycle_end(void)
-{
-    compat_command_bind_start(NULL, NULL);
-    mvdm_softpc_bind_control(NULL);
-    if (lifecycle.exit_wait) {
-        SetThreadpoolWait(lifecycle.exit_wait, NULL, NULL);
-        WaitForThreadpoolWaitCallbacks(lifecycle.exit_wait, TRUE);
-        CloseThreadpoolWait(lifecycle.exit_wait);
-    }
-    if (lifecycle.console_request) CloseHandle(lifecycle.console_request);
-    if (lifecycle.console_completion) CloseHandle(lifecycle.console_completion);
-    OpenNtBaseClientStopBrokerWatch();
-    worker_base_input_watch_destroy(lifecycle.watch);
-    if(lifecycle.stop)CloseHandle(lifecycle.stop);
-    if(lifecycle.fault)CloseHandle(lifecycle.fault);
-    /* The connection owns all three lifecycle handles. */
-    ZeroMemory(&mvdm_softpc_input_terminal_events,sizeof(mvdm_softpc_input_terminal_events));
-    mvdm_softpc_exit_rundown = NULL;
-    ZeroMemory(&lifecycle,sizeof(lifecycle));
-}
-DWORD ntvdm_worker_lifecycle_exit_result(DWORD exit_code)
+DWORD ntvdm_worker_lifecycle_exit_result(DWORD code)
 {
     ntvdm_worker_lifecycle_authorize_exit();
-    return OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE ? ERROR_INVALID_HANDLE : exit_code;
+    return OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE ? ERROR_INVALID_HANDLE : code;
 }
-DWORD ntvdm_worker_lifecycle_begin(session *owner,BOOL character_io)
+DWORD ntvdm_worker_lifecycle_begin(session *s,BOOL text)
 {
-    DWORD error;
-    mvdm_softpc_terminal_events events;
-    if(!owner || lifecycle.owner || lifecycle.exit_wait)return ERROR_INVALID_STATE;
-    if (character_io) {
-        lifecycle.console_request = CreateEventW(NULL, FALSE, FALSE, NULL);
-        if (!lifecycle.console_request) return GetLastError();
-        lifecycle.console_completion = CreateEventW(NULL, FALSE, FALSE, NULL);
-        if (!lifecycle.console_completion) return GetLastError();
-        lifecycle.exit_wait = CreateThreadpoolWait(console_cleanup_request, owner, NULL);
-        if (!lifecycle.exit_wait) return GetLastError();
-        SetThreadpoolWait(lifecycle.exit_wait, lifecycle.console_request, NULL);
-    }
-    error=OpenNtBaseClientWorkerControls(&events.server,&events.worker_close,&events.console_close,&lifecycle.task_close);
-    if(error)return error;
-    if(!character_io)events.console_close=NULL;
-    lifecycle.owner=owner;
-    mvdm_softpc_input_terminal_events=events;
+    static const mvdm_worker_hooks hooks={console_exit,authorize,wow};
+    if(!s || lifecycle.owner)return ERROR_INVALID_STATE;
+    mvdm_softpc_terminal_events *e=&mvdm_softpc_input_terminal_events;
+    DWORD err=OpenNtBaseClientWorkerControls(&e->server,&e->worker_close,&e->console_close,&lifecycle.task);
+    if(err)return err;
+    lifecycle.owner=s;
+    if(!text)e->console_close=NULL;
     lifecycle.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(!lifecycle.stop)return GetLastError();
-    /* WOW has no Console-close membership. No frontend is created or queried. */
-    if(character_io) {
-        lifecycle.fault=CreateEventW(NULL,TRUE,FALSE,NULL);
-        if(!lifecycle.fault)return GetLastError();
-    }
-    compat_command_bind_start(ntvdm_command_start_original, owner);
-    InitOnceInitialize(&lifecycle.group);
-    mvdm_softpc_bind_control(&worker_control);
-    return ERROR_SUCCESS;
+    if(text && !(lifecycle.fault=CreateEventW(NULL,TRUE,FALSE,NULL)))return GetLastError();
+    compat_command_bind_start(ntvdm_command_start_original,s);
+    mvdm_softpc_bind_control(&hooks);
+    return 0;
 }
 DWORD ntvdm_worker_lifecycle_activate(void)
 {
-    DWORD error;
-    if(!lifecycle.owner)return ERROR_SUCCESS; /* Non-standalone fixtures. */
-    if(lifecycle.original_ready || !lifecycle.stop)return ERROR_INVALID_STATE;
-    lifecycle.original_ready=TRUE;
-    lifecycle.watch=worker_base_input_watch_create(mvdm_softpc_input_terminal_events.console_close,
-        mvdm_softpc_input_terminal_events.worker_close,lifecycle.task_close,lifecycle.stop,report_io_fault,console_instruction,
-        worker_instruction,task_instruction,NULL,lifecycle.owner);
+    mvdm_softpc_terminal_events *e=&mvdm_softpc_input_terminal_events;
+    if(!lifecycle.owner)return 0;
+    if(lifecycle.active || !lifecycle.stop)return ERROR_INVALID_STATE;
+    lifecycle.active=TRUE;
+    lifecycle.watch=worker_base_input_watch_create(e->console_close,e->worker_close,lifecycle.task,
+        lifecycle.stop,fault,console_instruction,worker_instruction,close_task,NULL,lifecycle.owner);
     if(!lifecycle.watch)return GetLastError();
-    if(lifecycle.fault) {
-        error=worker_base_input_watch_bind(lifecycle.watch,lifecycle.fault);
-        if(error)return error;
-    }
-    return OpenNtBaseClientWatchBroker(service_lost,lifecycle.owner);
+    DWORD rc=lifecycle.fault ? worker_base_input_watch_bind(lifecycle.watch,lifecycle.fault) : 0;
+    return rc ? rc : OpenNtBaseClientWatchBroker(service_lost,lifecycle.owner);
 }
 void NtvdmActivateLifecycle(void)
 {
-    DWORD error=ntvdm_worker_lifecycle_activate();
-    if(error) {
-        VdmExitCode=ntvdm_worker_lifecycle_exit_result(error);
-        TerminateVDM();
-    }
+    DWORD rc=ntvdm_worker_lifecycle_activate();
+    if(!rc)return;
+    VdmExitCode=ntvdm_worker_lifecycle_exit_result(rc);
+    TerminateVDM();
+}
+void ntvdm_worker_lifecycle_end(void)
+{
+    compat_command_bind_start(NULL,NULL);
+    mvdm_softpc_bind_control(NULL);
+    OpenNtBaseClientStopBrokerWatch();
+    worker_base_input_watch_destroy(lifecycle.watch);
+    if(lifecycle.fault)CloseHandle(lifecycle.fault);
+    if(lifecycle.stop)CloseHandle(lifecycle.stop);
+    mvdm_softpc_exit_rundown=NULL;
+    ZeroMemory(&mvdm_softpc_input_terminal_events,sizeof mvdm_softpc_input_terminal_events);
+    ZeroMemory(&lifecycle,sizeof lifecycle);
 }

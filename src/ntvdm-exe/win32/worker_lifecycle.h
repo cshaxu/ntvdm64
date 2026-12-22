@@ -1,12 +1,9 @@
-#ifndef NTVDM_WORKER_LIFECYCLE_H
-#define NTVDM_WORKER_LIFECYCLE_H
+#pragma once
 #include <windows.h>
 #include "ntvdm-exe/session/session.h"
-DWORD ntvdm_worker_lifecycle_begin(session *owner,BOOL character_io);
+DWORD ntvdm_worker_lifecycle_begin(session *,BOOL);
 DWORD ntvdm_worker_lifecycle_activate(void);
 void NtvdmActivateLifecycle(void);
-void ntvdm_worker_lifecycle_end(void);
-DWORD ntvdm_worker_lifecycle_exit_result(DWORD exit_code);
-/* Caller owns the duplicate until its I/O producers have stopped. */
 DWORD ntvdm_worker_lifecycle_fault_event(HANDLE *);
-#endif
+DWORD ntvdm_worker_lifecycle_exit_result(DWORD);
+void ntvdm_worker_lifecycle_end(void);

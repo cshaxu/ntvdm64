@@ -1,41 +1,34 @@
 #include "mvdm_vm_execute.h"
 
-static DWORD available(HANDLE invalidated)
+static DWORD cancelled(HANDLE event)
 {
-    DWORD status = WaitForSingleObject(invalidated, 0);
-    return status == WAIT_TIMEOUT ? ERROR_SUCCESS :
-        status == WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
+    switch(WaitForSingleObject(event,0)){
+    case WAIT_TIMEOUT:return 0;
+    case WAIT_FAILED:return GetLastError();
+    default:return ERROR_OPERATION_ABORTED;
+    }
 }
-
-DWORD mvdm_vm_command_execute(mvdm_vm_continuation *request,
-    ntvdm_command_launch *launch, ntvdm_vm_host *host,
-    const common_frontend_location *location, DWORD *exit_code)
+DWORD mvdm_vm_command_execute(mvdm_vm_continuation *task,ntvdm_command_launch *request,
+    ntvdm_vm_host *endpoint,const common_frontend_location *id,DWORD *code)
 {
-    HANDLE frontend = NULL, execution = NULL, waits[2];
-    PROCESS_INFORMATION child = {0};
-    DWORD error, status;
-    if (!exit_code) return ERROR_INVALID_PARAMETER;
-    *exit_code = 0;
-    if (!request || !launch || !host || !location)
-        return ERROR_INVALID_PARAMETER;
-    waits[1] = mvdm_vm_continuation_invalidated(request);
-    error = available(waits[1]);
-    if (error) return error;
-    error = ntvdm_vm_host_launch_context(host, location, &frontend, &execution);
-    if (error) return error;
-    error = available(waits[1]);
-    if (!error)
-        error = ntvdm_command_launch_start(launch, frontend, execution, 0, &child);
-    CloseHandle(execution);
-    CloseHandle(frontend);
-    if (error) return error;
-    CloseHandle(child.hThread);
-    waits[0] = child.hProcess;
-    status = WaitForMultipleObjects(2, waits, FALSE, INFINITE);
-    if (status == WAIT_OBJECT_0) {
-        /* 259 is a valid terminal exit code once the process is signaled. */
-        error = GetExitCodeProcess(child.hProcess, exit_code) ? ERROR_SUCCESS : GetLastError();
-    } else error = status == WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
-    CloseHandle(child.hProcess);
-    return error;
+    *code=0;
+    HANDLE cancel=mvdm_vm_continuation_invalidated(task),source=NULL,context=NULL;
+    PROCESS_INFORMATION pi={0};
+    DWORD rc=cancelled(cancel);
+    if(!rc)rc=ntvdm_vm_host_launch_context(endpoint,id,&source,&context);
+    if(rc)return rc;
+    rc=cancelled(cancel);
+    if(!rc)rc=ntvdm_command_launch_start(request,source,context,0,&pi);
+    CloseHandle(source);
+    CloseHandle(context);
+    if(rc)return rc;
+    CloseHandle(pi.hThread);
+    HANDLE signals[]={pi.hProcess,cancel}; /* Completion wins ties, even for exit 259. */
+    switch(WaitForMultipleObjects(2,signals,FALSE,INFINITE)){
+    case WAIT_OBJECT_0:if(!GetExitCodeProcess(pi.hProcess,code))rc=GetLastError();break;
+    case WAIT_FAILED:rc=GetLastError();break;
+    default:rc=ERROR_OPERATION_ABORTED;
+    }
+    CloseHandle(pi.hProcess);
+    return rc;
 }

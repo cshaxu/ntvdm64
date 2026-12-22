@@ -6,18 +6,38 @@
 static unsigned modal_calls;
 static INT_PTR modal_result;
 static int modal_valid;
-static INT_PTR WINAPI fixture_dialog(HINSTANCE, LPCDLGTEMPLATEW, HWND, DLGPROC, LPARAM);
-#define DialogBoxIndirectParamW fixture_dialog
+static INT_PTR WINAPI fixture_dialog(HINSTANCE, LPCWSTR, HWND, DLGPROC, LPARAM);
+static int visible, hidden;
+static UINT default_button;
+#undef SetWindowLongPtrW
+#define DialogBoxParamW fixture_dialog
+#define SetWindowLongPtrW(w,i,l) ((void)(l))
+#define SetWindowTextW(w,t) ((void)(t))
+#define SetDlgItemTextW(w,i,t) (++visible)
+#define GetDlgItem(w,i) ((HWND)(UINT_PTR)(i))
+#define ShowWindow(w,s) (hidden = (int)(UINT_PTR)(w))
+#define SendMessageW(w,m,i,l) (default_button = (i))
+#define SetFocus(w) ((void)(w))
 #include "ntvdm-exe/win32/wow_hard_error_dialog.c"
-#undef DialogBoxIndirectParamW
+#undef DialogBoxParamW
+#undef SetWindowLongPtrW
+#undef SetWindowTextW
+#undef SetDlgItemTextW
+#undef GetDlgItem
+#undef ShowWindow
+#undef SendMessageW
+#undef SetFocus
 
-static INT_PTR WINAPI fixture_dialog(HINSTANCE instance, LPCDLGTEMPLATEW form,
+static INT_PTR WINAPI fixture_dialog(HINSTANCE instance, LPCWSTR form,
     HWND parent, DLGPROC procedure, LPARAM parameter)
 {
-    const mvdm_wow_hard_error_dialog_data *data = (const void *)parameter;
+    const error_form *data = (const void *)parameter;
     (void)instance; (void)parent;
     ++modal_calls;
-    modal_valid = form && form->cdit == 3 && procedure &&
+    visible = hidden = default_button = 0;
+    procedure(NULL, WM_INITDIALOG, 0, parameter);
+    modal_valid = form == MAKEINTRESOURCEW(40998) && procedure == handle_dialog &&
+        visible == 3 && hidden == 41002 && default_button == 41001 &&
         !lstrcmpW(data->title, L"File Error") &&
         !lstrcmpW(data->message, L"Missing test driver") &&
         data->buttons.count == 2 && data->buttons.source_slots[0] == 1 &&

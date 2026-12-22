@@ -28,23 +28,19 @@ static __declspec(thread) session *bound;
 static HANDLE broker_shutdown,broker_console_close,broker_wow_task_close;
 static HANDLE broker_lifetime;
 static BOOL lifecycle_wow;
-static LONG vm_frontend_closes;
+static volatile LONG vm_frontend_closes;
 static mvdm_vm_rundown rundown;
 static DWORD cleanup_thread;
 static volatile LONG rundown_closed;
 void mvdm_vm_ingress_reset(void)
-{ CHECK(cleanup_thread == GetCurrentThreadId()); }
+{
+    CHECK(cleanup_thread==GetCurrentThreadId());
+    CHECK(InterlockedIncrement(&vm_frontend_closes)==rundown_closed);
+}
 DWORD mvdm_vm_rundown_close(mvdm_vm_rundown *value)
 {
     CHECK(value == &rundown && cleanup_thread == GetCurrentThreadId());
     InterlockedIncrement(&rundown_closed);
-    return ERROR_SUCCESS;
-}
-DWORD mvdm_standalone_worker_close_frontends(void)
-{
-    if (mvdm_softpc_exit_rundown)
-        CHECK(cleanup_thread == GetCurrentThreadId() && rundown_closed);
-    InterlockedIncrement(&vm_frontend_closes);
     return ERROR_SUCCESS;
 }
 DWORD OpenNtBaseClientTakeWowTaskClose(uint64_t *identity)
@@ -116,7 +112,7 @@ BOOL CntrlHandler(ULONG type)
     CHECK(type==CTRL_CLOSE_EVENT && bound==&owner);
     cleanup_thread=GetCurrentThreadId();
     ntvdm_worker_lifecycle_authorize_exit();
-    CHECK(vm_frontend_closes);
+    CHECK(vm_frontend_closes==1);
     puts("PASS authenticated root death dispatches original-shape close callback");
     fflush(stdout);
     if (hang_close) Sleep(INFINITE);
@@ -126,7 +122,7 @@ void TerminateVDM(void)
 {
     CHECK(bound==&owner);
     ntvdm_worker_lifecycle_authorize_exit();
-    CHECK(vm_frontend_closes);
+    CHECK(vm_frontend_closes==!lifecycle_wow);
     if(expect_loss){CHECK(VdmExitCode==ERROR_INVALID_HANDLE);puts("PASS service loss reaches original worker cleanup entry with disconnected-port result");fflush(stdout);}
     ExitProcess(74); /* Separate worker-close source entry. */
 }
