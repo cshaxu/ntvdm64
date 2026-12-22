@@ -1,5 +1,16 @@
 # WOW32 DLL target component
 
+The production source list is in [units.cmake](../../tools/build/wow32/units.cmake).
+The only F implementation is ticketed task termination. A single exclusive
+slot serializes the XP handler, which can exit its own thread. Its completion
+releases the slot before reporting failure with the original ticket.
+The export ledger and typed header remain the ABI boundary.
+
+T513 S24 retired the unlinked class, FNID and extent files and the obsolete
+sources inventory. See [S24](../../docs/etc/evidence/t513-s24.md) for live
+providers and historical provenance. The following notes describe past
+reconstruction work and are not a production manifest.
+
 T510 S6 delegates native default processing to USER32. See
 [Shared USER control bindings](#shared-user-control-bindings) for the
 remaining WOW state and message bitmap. This supersedes historical

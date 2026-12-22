@@ -381,6 +381,13 @@ delivery. Do not transfer equal complexity into autonomous code or shims.
 
 ### T483 S6 P19 owner-approved FNID extraction
 
+Historical scope for P19 and the P24 RegisterClassWOWA extraction below:
+T510 replaced the corresponding production consumers. T513 S24 retires the
+unlinked extracts from the product tree. Preserve the original notices,
+bodies and exception history at revision 39c2ec27f0. See the
+[S24 call-chain audit](../../evidence/t513-s24.md). Neither exception applies
+to new implementations.
+
 The owner explicitly retires non-mvdm/windows/core/ntuser/kernel/ntstubs.c:
 only NtUserSetWindowFNID (original lines 6170-6188) was used. Preserve that
 OpenNT-derived operation in src/wow32-dll/source/wow_control_fnid.c with its source

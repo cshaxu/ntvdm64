@@ -2,29 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T513 S23** - F vjoy-dll.
+**Active: M0 T513 S24** - F wow32-dll.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S23 Ordinary Mode, P1-P4 |
+| Identifier Mode | M0 T513 S24 Ordinary Mode, P1-P4 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner accepted S14 and directed sequential minimum F reconstructions through S24. |
-| Objective | Derive the smallest VJOY target from its gameport entry and production import surface. |
+| Objective | Rebuild the actual WOW32 task-close binding and retire unlinked USER implementation remnants. |
 | Non-goals | No mirror edits, moving complexity, weakening contracts or simultaneous admissions. |
-| Reference Baseline | ed7b42c625, 0 production lines. |
-| Files And ABI Surface | F vjoy-dll and directly affected tests. |
+| Reference Baseline | 39c2ec27f0, 189 production lines. |
+| Files And ABI Surface | F wow32-dll and directly affected tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | No runtime inputs changed. See linked unchanged-product gate and source review. |
-| Expected Markers | Zero F runtime glue, direct XP port handling. No C1 or C2 delta. |
+| Verification | t513s24a from-F Large passed 46/46 gates in 279087 ms, 95 unit executions, both release sites. |
+| Expected Markers | Under 80 runtime and header lines. Keep ticket identity, handler serialization and ABI. No C1 or C2 delta. |
 | Asset Needs | Current product and acceptance fixtures. |
-| Reporting Requirements | [S23 evidence](../etc/evidence/t513-s23.md) |
+| Reporting Requirements | [S24 evidence](../etc/evidence/t513-s24.md) |
 | Stop Conditions | Preserve working features, ABI, performance and lifecycle authority. |
 | Exit Criteria | Seven quality checks, actual costs, applicable Full evidence, synchronized main. |
 | Original Owner Request | Rebuild remaining F components from minimal production requirements, one S per component. |
 | Similar-Issue Sweep | Review related paths, failure semantics, resource ownership and both widths where applicable. |
+
+## S23 Closure Record
+
+[S23](../etc/evidence/t513-s23.md) closed at 39c2ec27f0. VJOY_GAMEPORT_PASS, zero F runtime glue.
 
 ## S22 Closure Record
 

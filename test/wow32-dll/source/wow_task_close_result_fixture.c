@@ -28,7 +28,7 @@ PVOID WINAPI task_test_alloc(HANDLE heap,DWORD flags,SIZE_T bytes)
 BOOL WINAPI task_test_free(HANDLE heap,DWORD flags,PVOID value)
 {
     BOOL ok=HeapFree(heap,flags,value);
-    if(ok){InterlockedIncrement(&releases);if(cleanup_complete)SetEvent(cleanup_complete);}
+    if(ok)InterlockedIncrement(&releases);
     return ok;
 }
 PTP_WAIT WINAPI task_test_wait(PTP_WAIT_CALLBACK callback,PVOID context,PTP_CALLBACK_ENVIRON env)
@@ -39,7 +39,7 @@ PTP_WAIT WINAPI task_test_wait(PTP_WAIT_CALLBACK callback,PVOID context,PTP_CALL
     if(value)InterlockedIncrement(&wait_created);return value;
 }
 VOID WINAPI task_test_close_wait(PTP_WAIT value)
-{CloseThreadpoolWait(value);InterlockedIncrement(&wait_closed);}
+{CloseThreadpoolWait(value);InterlockedIncrement(&wait_closed);if(cleanup_complete)SetEvent(cleanup_complete);}
 HANDLE WINAPI task_test_thread(LPSECURITY_ATTRIBUTES a,SIZE_T size,LPTHREAD_START_ROUTINE proc,PVOID ctx,DWORD flags,LPDWORD id)
 {
     HANDLE thread;
@@ -127,15 +127,16 @@ int main(int argc,char **argv)
         if(!cleanup_complete)return 4;
         /* Diagnostic builds wrap API boundaries; the ordinary executable
          * above still links the untouched production object. */
-        for(i=1;i<=3;++i) {
+        for(i=2;i<=3;++i) {
             fault=(LONG)i;
             if(W32TerminateTaskTicket(first_ticket)!=ERROR_NOT_ENOUGH_MEMORY)return 5;
         }
-        fault=0;fast_handler=1;
+        /* Heap denial must no longer prevent a close. */
+        fault=1;fast_handler=1;
         old_calls=calls;handler_result=ERROR_SUCCESS;
         ResetEvent(cleanup_complete);
         if(W32TerminateTaskTicket(first_ticket) || WaitForSingleObject(cleanup_complete,5000)!=WAIT_OBJECT_0)return 6;
-        if(calls!=old_calls || allocations!=releases || wait_created!=wait_closed)return 7;
+        if(calls!=old_calls || allocations || releases || wait_created!=wait_closed)return 7;
         fault=4;ResetEvent(ticket_reopened);ResetEvent(cleanup_complete);
         if(W32TerminateTaskTicket(first_ticket) || WaitForSingleObject(cleanup_complete,5000)!=WAIT_OBJECT_0 ||
             calls!=old_calls+1 || reopened_ticket!=first_ticket)return 8;
@@ -149,7 +150,7 @@ int main(int argc,char **argv)
         }
         if(fast_armed!=52)return 10;
         CloseHandle(cleanup_complete);cleanup_complete=NULL;
-        printf("WOW_TASK_CLOSE_FAILURES allocation wait thread query fast-arm=52 cycles=50 handles=%ld/%ld balanced=1\n",
+        printf("WOW_TASK_CLOSE_FAILURES heap-independent wait thread query fast-arm=52 cycles=50 handles=%ld/%ld balanced=1\n",
             threads_created,threads_closed);
     }
     CloseHandle(ticket_reopened);
