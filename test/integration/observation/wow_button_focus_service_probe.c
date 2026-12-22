@@ -29,13 +29,9 @@ static LRESULT CALLBACK subclass_proc(HWND w, UINT m, WPARAM a, LPARAM b)
 }
 static void focus_message(HWND button)
 {
-    printf("focus before window=%p state=%lx\n", (void *)button,
-        (unsigned long)SendMessageW(button,BM_GETSTATE,0,0));
     if (actual_focus) {
         SetFocus(button);
         CHECK(GetFocus() == button);
-        printf("focus acquired state=%lx clicks=%u\n",
-            (unsigned long)SendMessageW(button,BM_GETSTATE,0,0),clicks);
         SetFocus(NULL);
         CHECK(GetFocus() == NULL);
     } else {
@@ -103,14 +99,10 @@ static void public_service_check(HWND parent)
     CHECK(clicks == 1);
     CHECK(DestroyWindow(button));
 }
-static DWORD WINAPI exercise(void *desktop)
+#include "../wow-controls/focus_desktop.h"
+static int focus_test(void)
 {
     WNDCLASSEXW cls = {sizeof(cls)};
-    if (desktop) {
-        CHECK(SetThreadDesktop(desktop));
-        if (failures) return 1;
-        puts("private_desktop=1");
-    }
     cls.hInstance = GetModuleHandleW(NULL);
     cls.lpfnWndProc = parent_proc;
     cls.lpszClassName = L"T447ButtonFocusService";
@@ -140,18 +132,8 @@ int __cdecl main(int argc, char **argv)
     actual_focus = argc == 2 && !strcmp(argv[1], "--actual-focus");
     if (argc > 1 && !actual_focus) return 2;
     if (!GetEnvironmentVariableA("MVDM_OBSERVER_PRIVATE_DESKTOP", NULL, 0))
-        return exercise(NULL);
-    char name[64];
-    sprintf_s(name, sizeof(name), "WowButtonFocus-%lu", GetCurrentProcessId());
-    HDESK desktop = CreateDesktopA(name, NULL, NULL, 0, GENERIC_ALL, NULL);
-    if (!desktop) return 2;
-    /* Let USER release thread-owned windows before closing the desktop. */
-    HANDLE ui = CreateThread(NULL, 0, exercise, desktop, 0, NULL);
-    DWORD code;
-    CHECK(ui && WaitForSingleObject(ui, INFINITE) == WAIT_OBJECT_0 &&
-          GetExitCodeThread(ui, &code) && code == 0);
-    if (ui) CHECK(CloseHandle(ui));
-    CHECK(CloseDesktop(desktop));
+        return focus_test();
+    CHECK(on_focus_desktop()==0);
     printf("button_focus_service failures=%u\n",failures);
     return failures != 0;
 }

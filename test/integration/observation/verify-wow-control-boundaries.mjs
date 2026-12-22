@@ -82,7 +82,7 @@ try {
             env, cwd: defaultCache, stdout: report(name + '.stdout.log'), stderr: report(name + '.stderr.log'), timeout: 30000,
             onSpawn: pid => console.log(name + ' PID=' + pid + ' timeout_seconds=30')
         });
-        if (name === 'wow_button_focus_service_probe' && observed.exit === 0)
+        if (['wow_button_focus_service_probe','wow_dialog_keyboard_entry_fixture'].includes(name) && observed.exit === 0)
             assert.match(fs.readFileSync(report(name + '.stdout.log'), 'utf8'), /^private_desktop=1$/m);
         if (name === 'wow_edit_call_fixture' && observed.exit === 0)
             assert.match(fs.readFileSync(report(name + '.stdout.log'), 'utf8'), /^PASS legacy & reentrant destroy$/m);

@@ -104,7 +104,8 @@ static void wow_dialog_getset_fixture(void)
     CHECK(SetWindowLongA(w,DWLP_MSGRESULT,92)==0&&GetWindowLongW(w,DWLP_MSGRESULT)==92);
     CHECK(DestroyWindow(w));
 }
-static void wow_dialog_keyboard_entry_fixture(void)
+#include "focus_desktop.h"
+static int focus_test(void)
 {
     HWND w=dialog(TRUE,SCDLG_ANSI,NORMAL);CHECK(w);
     HWND a=GetDlgItem(w,100),b=GetDlgItem(w,101);
@@ -115,6 +116,11 @@ static void wow_dialog_keyboard_entry_fixture(void)
     msg.hwnd=b;CHECK(IsDialogMessageW(w,&msg)&&GetFocus()==a);
     CHECK(DestroyWindow(w));
     puts("dialog-keyboard-entry failures=0");
+    return 0;
+}
+static void wow_dialog_keyboard_entry_fixture(void)
+{
+    CHECK(on_focus_desktop()==0);
 }
 
 static void wow_def_window_bits_fixture(void)
