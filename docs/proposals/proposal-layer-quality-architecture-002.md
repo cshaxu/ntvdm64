@@ -33,8 +33,8 @@ Within a layer the order below implies no dependency between peers.
 | [S10 closed](../etc/evidence/t513-s10.md) | C2 | mvdm-host | Original call chains, adaptation ledger, CPU variants and VDD implementations including VCDEX |
 | [S11 closed](../etc/evidence/t513-s11.md) | D | common | Protocol ownership, transport, repeated validation and resource release. P9 separates service instances from release integrity. P10 preserves the 2,203-line transaction checkpoint first. P11 rebuilds from an empty directory, targeting 1,000 lines and a net project reduction without moving complexity |
 | [S12 closed](../etc/evidence/t513-s12.md) | E | frontend-base | Frontend instance state, handoff, cancellation and last reader |
-| [S13 audit](../etc/evidence/t513-s13.md) | E | worker-base | Shared worker connection, input, publication boundary and shutdown |
-| S14 | F | ntcon-exe | Console and Window adapters, capture, presentation and restoration |
+| [S13 closed](../etc/evidence/t513-s13.md) | E | worker-base | Shared worker connection, input, publication boundary and shutdown |
+| [S14 audit](../etc/evidence/t513-s14.md) | F | ntcon-exe | Console and Window adapters, capture, presentation and restoration |
 | S15 | F | nthook-dll | Both native widths, launch interception and shared classification |
 | S16 | F | ntmon-exe | Snapshot-only state, display and management requests |
 | S17 | F | ntsrv-exe | Binding authority, re-entry, completion, snapshots and retirement |

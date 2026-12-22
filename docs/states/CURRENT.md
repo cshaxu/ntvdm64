@@ -2,39 +2,37 @@
 
 ## Current Work
 
-**Active: M0 T513 S13** - E worker-base, P2-P10 verified, awaiting owner review.
+**Active: M0 T513 S14** - F ntcon-exe, P1 design review.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S13 Ordinary Mode, P6-P10 |
+| Identifier Mode | M0 T513 S14 Ordinary Mode, P1 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved a parallel rebuild from empty, upstream contract changes and joint delivery with build and test path governance, then five follow-up test revisions. |
-| Objective | P6 native slot ownership, P7 guest copy lifecycle, P8 runtime reuse, P9 regression consolidation and P10 delivery locks. |
-| Non-goals | No complexity relocation, mirror changes or S14 admission. |
-| Reference Baseline | e9390f2ff8 for P6-P10, after worker-base reconstruction. |
-| Files And ABI Surface | Test support, integration runners and delivery scripts. No production ABI change. |
+| Admission And Approval | Owner closed S13 and requested parallel audit and a from-empty plan before implementation. |
+| Objective | Derive the minimum native frontend from current producers, consumers and failure contracts. |
+| Non-goals | No implementation, protocol changes, mirror edits or S15 admission. |
+| Reference Baseline | 1f33e3f8c0, 4166 C/header lines in ntcon-exe. |
+| Files And ABI Surface | F native frontend, E service and channel, D broker and wire, B video and input, pinned Window API. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | All layers Large for shared tools, size and performance review, seven quality checks. |
-| Expected Markers | Both publication receipts, completed gates, lifetime and directory ownership checks. |
-| Asset Needs | Current tree and S12 evidence. |
-| Reporting Requirements | [S13 evidence](../etc/evidence/t513-s13.md) and owner review. |
-| Stop Conditions | Preserve broker authority, close priority and reader lifetime. |
-| Exit Criteria | Challenge 100 lines, reduce project size, verify and push to main. |
-| Original Owner Request | Admit the next S and report parallel simplification research. |
-| Similar-Issue Sweep | DOS, WOW, native text and GUI startup, input rebind, close and service loss. |
+| Verification | Trace production and fixture edges, count physical lines, check governance. |
+| Expected Markers | Ownership map, cost model, failure and acceptance plan. |
+| Asset Needs | Current sources and S12/S13 evidence. |
+| Reporting Requirements | [S14 audit](../etc/evidence/t513-s14.md) and owner review. |
+| Stop Conditions | Wait for approval before implementation. |
+| Exit Criteria | Detailed design with non-overlapping estimates and measured baseline. |
+| Original Owner Request | Close S13, admit S14 and audit NTCON in parallel from first principles. |
+| Similar-Issue Sweep | Console, Window, CAF, worker handoff, input return, management and teardown. |
 
-S13 t513s13e passed all 47 gates, 904 unit executions and the separate
-package staging suite. Both destinations verified. Worker-base 240 to 159,
-59 above target. Production -120, worker work -114 overall. Shared test
-and build path changes +738, joint total +624. See the evidence for the
-first failed attempt and limitations. S14 is not admitted.
+## S13 Closure Record
 
-P6-P10 t513s13f passed 47/47, 904 unit executions and both publication
-checks. Net -102 test and tool lines, cumulative +522 across S13.
-No production changes since e9390f2ff8. See S13 evidence above.
+Owner accepted [S13](../etc/evidence/t513-s13.md) at 1f33e3f8c0.
+Worker-base 240 to 159, 59 above the challenge. Production -120.
+Combined worker and path changes +522 after P6-P10 removed 102 lines.
+t513s13e and t513s13f both passed 47/47 gates, 904 unit executions and
+dual publication checks. First Win30 surface miss remains unexplained.
 
 ## S12 Closure Record
 
