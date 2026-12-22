@@ -1,93 +1,93 @@
-/* Native process creation uses a restricted inherited-handle list, not ConPTY.
- * Keep the modern declaration requirement outside original OpenNT units. */
-#if !defined(_WIN32_WINNT) || _WIN32_WINNT < 0x0A00
-#undef _WIN32_WINNT
+#ifndef _WIN32_WINNT
 #define _WIN32_WINNT 0x0A00
 #endif
-#include "ntvwm-exe/native_process.h"
-#include "lib-win32/process-launch/attributes.h"
+#include "native_process.h"
 #include "common/protocol/command_environment.h"
-#include <stdio.h>
-#include <string.h>
+#include "lib-win32/process-launch/attributes.h"
+#include <stdlib.h>
 #include <wchar.h>
 
-static DWORD environment_copy(PCWSTR source,DWORD characters,HANDLE *capabilities,PWSTR *output)
+static PWSTR child_environment(VDM_TEXT block,HANDLE *caps)
 {
-    static const WCHAR *names[2]={L"NTVDM_FRONTEND_CAPABILITY=",L"NTVDM_EXECUTION_CONSOLE="};
-    WCHAR values[2][80];
-    PCWSTR entry;
-    PWSTR destination;
-    SIZE_T count=characters,length;
-    DWORD i;
-    if((capabilities[0]!=NULL)!=(capabilities[1]!=NULL)) return ERROR_INVALID_PARAMETER;
-    *output=NULL;
-    for(i=0;i<2;++i) {
-        values[i][0]=0;
-        if(capabilities[i]) {
-            swprintf_s(values[i],80,L"%ls%llx",names[i],(unsigned long long)(ULONG_PTR)capabilities[i]);
-            count+=wcslen(values[i])+1;
+    static const PCWSTR keys[]={L"NTVDM_FRONTEND_CAPABILITY=",
+        L"NTVDM_EXECUTION_CONSOLE=",CONSOLE_COMMAND_STREAMS_WENTRY};
+    /* Each replacement fits its key, two hex digits per byte and a NUL. */
+    size_t room=block.size;
+    if(caps[0])room+=wcslen(keys[0])+wcslen(keys[1])+4*sizeof(HANDLE)+2;
+    PWSTR env=calloc(room,sizeof(WCHAR));
+    if(!env)return NULL;
+    PWSTR dst=env;
+    for(PCWSTR p=block.data;*p;) {
+        size_t len=wcslen(p)+1;
+        unsigned k=0;
+        while(k<ARRAYSIZE(keys) && _wcsnicmp(p,keys[k],wcslen(keys[k])))++k;
+        if(k==ARRAYSIZE(keys)) {
+            wmemcpy(dst,p,len);
+            dst+=len;
         }
+        p+=len;
     }
-    /* Validated packet size plus at most two local entries. */
-    *output=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,count*sizeof(WCHAR));
-    if(!*output) return ERROR_NOT_ENOUGH_MEMORY;
-    destination=*output;
-    for(entry=source;*entry;entry+=length+1) {
-        length=wcslen(entry);
-        if(!_wcsnicmp(entry,CONSOLE_COMMAND_STREAMS_WENTRY,wcslen(CONSOLE_COMMAND_STREAMS_WENTRY)))continue;
-        for(i=0;i<2;++i) if(!_wcsnicmp(entry,names[i],wcslen(names[i]))) break;
-        if(i<2) continue;
-        memcpy(destination,entry,(length+1)*sizeof(WCHAR));destination+=length+1;
+    if(caps[0])for(unsigned i=0;i<2;++i) {
+        int n=swprintf_s(dst,room-(dst-env),L"%ls%llx",keys[i],(unsigned long long)(ULONG_PTR)caps[i]);
+        if(n<0){free(env);return NULL;}
+        dst+=n+1;
     }
-    for(i=0;i<2;++i) if(values[i][0]) {
-        length=wcslen(values[i])+1;memcpy(destination,values[i],length*sizeof(WCHAR));destination+=length;
-    }
-    return ERROR_SUCCESS;
+    return env;
 }
 
-DWORD ntvwm_native_launch_start_suspended(const run16_native_start *start,DWORD environment_chars,PROCESS_INFORMATION *process)
+DWORD ntvwm_native_launch_start_suspended(const VDM_NATIVE *v,HANDLE sender,
+    HANDLE frontend,HANDLE execution,PROCESS_INFORMATION *process)
 {
-    WCHAR *environment=NULL;
-    HANDLE source[5],inherited[5]={0},unique[5];
-    DWORD error,i,j,used=0;
-    STARTUPINFOEXW startup={0};
-    win32_process_attributes attributes={0};
-    if(!process) return ERROR_INVALID_PARAMETER;
-    ZeroMemory(process,sizeof(*process));
-    for(i=0;i<5;++i) {
-        source[i]=i<3 ? start->standard[i] : start->capabilities[i-3];
-        if(i>=3 && source[i]==INVALID_HANDLE_VALUE) return ERROR_INVALID_HANDLE;
-        if(i<3 && (start->console_mask&(1u<<i))) source[i]=
-            GetStdHandle(i==0 ? STD_INPUT_HANDLE : i==1 ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
+    HANDLE self=GetCurrentProcess(),owners[5]={sender,sender,sender,self,self};
+    HANDLE source[5]={NULL,NULL,NULL,frontend,execution},slots[5],list[5];
+    STARTUPINFOEXW si={0};
+    win32_process_attributes attrs={0};
+    DWORD used=0,error=0;
+    PWSTR env=NULL;
+    *process=(PROCESS_INFORMATION){0};
+    if((frontend==NULL)!=(execution==NULL))return ERROR_INVALID_PARAMETER;
+    if(frontend==INVALID_HANDLE_VALUE || execution==INVALID_HANDLE_VALUE)return ERROR_INVALID_HANDLE;
+    for(unsigned i=0;i<3;++i) {
+        if(v->console_mask&(1u<<i)) {
+            owners[i]=self;
+            if(frontend)source[i]=GetStdHandle(i==0?STD_INPUT_HANDLE:i==1?STD_OUTPUT_HANDLE:STD_ERROR_HANDLE);
+        } else source[i]=(HANDLE)(ULONG_PTR)v->standard[i];
     }
-    for(i=0;i<5;++i) {
-        if(!source[i] || source[i]==INVALID_HANDLE_VALUE) { inherited[i]=source[i];continue; }
-        for(j=0;j<i;++j) if(source[j]==source[i]) break;
-        if(j<i) { inherited[i]=inherited[j];continue; }
-        if(!DuplicateHandle(GetCurrentProcess(),source[i],GetCurrentProcess(),&inherited[i],
-            0,TRUE,DUPLICATE_SAME_ACCESS)) { error=GetLastError();goto done; }
-        unique[used++]=inherited[i];
+    /* Numeric handle equality is meaningful only within one source process. */
+    for(unsigned i=0;i<5;++i) {
+        slots[i]=source[i];
+        if(!source[i] || source[i]==INVALID_HANDLE_VALUE)continue;
+        unsigned j=0;
+        while(j<i && (owners[j]!=owners[i] || source[j]!=source[i]))++j;
+        if(j<i){slots[i]=slots[j];continue;}
+        if(!DuplicateHandle(owners[i],source[i],self,&slots[i],0,TRUE,DUPLICATE_SAME_ACCESS)) {
+            error=GetLastError();goto done;
+        }
+        list[used++]=slots[i];
+        if(i<3 && !(v->console_mask&(1u<<i))) {
+            DWORD type=GetFileType(slots[i]);
+            if(type!=FILE_TYPE_DISK && type!=FILE_TYPE_PIPE && type!=FILE_TYPE_CHAR) {
+                error=ERROR_INVALID_HANDLE;goto done;
+            }
+        }
     }
-    error=environment_copy(start->environment,environment_chars,inherited+3,&environment);
-    if(error) goto done;
-    startup.StartupInfo.cb=sizeof(startup);
-    /* Explicit stream selection preserves redirected files/pipes while
-     * Console slots refer to the native worker's actual attached Console. */
-    startup.StartupInfo.dwFlags=STARTF_USESTDHANDLES;
-    startup.StartupInfo.hStdInput=inherited[0];startup.StartupInfo.hStdOutput=inherited[1];startup.StartupInfo.hStdError=inherited[2];
-    /* Only requested standard streams and the two authenticated capabilities
-     * cross this creation. No protocol pipe or earlier target handle escapes. */
-    error=win32_process_attributes_init(&attributes,
-        used ? PROC_THREAD_ATTRIBUTE_HANDLE_LIST : 0, used ? unique : NULL,
-        used ? used*sizeof(HANDLE) : 0);
+    env=child_environment(v->fields[3],slots+3);
+    if(!env){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
+    error=win32_process_attributes_init(&attrs,used?PROC_THREAD_ATTRIBUTE_HANDLE_LIST:0,
+        used?list:NULL,used*sizeof(HANDLE));
     if(error)goto done;
-    startup.lpAttributeList=attributes.list;
-    if(!CreateProcessW(start->application,(PWSTR)start->command,NULL,NULL,used!=0,
-        CREATE_UNICODE_ENVIRONMENT|EXTENDED_STARTUPINFO_PRESENT|CREATE_SUSPENDED,
-        environment,start->directory,&startup.StartupInfo,process)) error=GetLastError();
+    si.lpAttributeList=attrs.list;
+    si.StartupInfo.cb=sizeof(si);
+    si.StartupInfo.dwFlags=STARTF_USESTDHANDLES;
+    si.StartupInfo.hStdInput=slots[0];
+    si.StartupInfo.hStdOutput=slots[1];
+    si.StartupInfo.hStdError=slots[2];
+    if(!CreateProcessW(*v->fields[0].data?v->fields[0].data:NULL,v->fields[1].data,
+        NULL,NULL,used!=0,CREATE_SUSPENDED|CREATE_UNICODE_ENVIRONMENT|EXTENDED_STARTUPINFO_PRESENT,
+        env,v->fields[2].data,&si.StartupInfo,process))error=GetLastError();
 done:
-    win32_process_attributes_destroy(&attributes);
-    if(environment) HeapFree(GetProcessHeap(),0,environment);
-    for(i=0;i<used;++i) CloseHandle(unique[i]);
+    win32_process_attributes_destroy(&attrs);
+    free(env);
+    while(used)CloseHandle(list[--used]);
     return error;
 }

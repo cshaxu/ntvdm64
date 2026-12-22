@@ -3,19 +3,17 @@ ntvdm_source_projection(native-publication-owner.inc "${NTVDM_REPO}/src/compat/p
 ntvdm_source_projection(native-publication-join.inc "${NTVDM_REPO}/src/compat/private/publication.c"
   "void worker_base_publication_destroy(" "Publisher *worker_base_publication_create(" "" TRUE)
 ntvdm_source_projection(native-membership-owner.inc "${NTVDM_REPO}/src/ntvwm-exe/main.c"
-  "typedef struct native_membership {" "/* Called with the execution/I/O lock" "" TRUE)
+  "typedef struct native_membership {" "static DWORD membership_release_io(" "" TRUE)
 ntvdm_source_projection(native-membership-join.inc "${NTVDM_REPO}/src/ntvwm-exe/main.c"
   "static void membership_close(" "static DWORD membership_initialize(" "" TRUE)
 ntvdm_source_projection(native-guard-owner.inc "${NTVDM_REPO}/src/ntvwm-exe/console_state.c"
   "struct ntvwm_console_guard {" "/* WinEvent" "" TRUE)
-ntvdm_source_projection(native-execution-owner.inc "${NTVDM_REPO}/src/ntvwm-exe/execution.c"
-  "struct ntvwm_executions {" "typedef struct ntvwm_execution {" "" TRUE)
 ntvdm_source_projection(native-guard-join.inc "${NTVDM_REPO}/src/ntvwm-exe/console_state.c"
   "void ntvwm_console_guard_stop(" "BOOL ntvwm_console_quiescent(" "" TRUE)
 ntvdm_source_projection(native-execution-join.inc "${NTVDM_REPO}/src/ntvwm-exe/execution.c"
   "void ntvwm_executions_close(" "" "" TRUE)
 ntvdm_source_projection(native-execution-finish.inc "${NTVDM_REPO}/src/ntvwm-exe/execution.c"
-  "static void finish_request(" "void ntvwm_executions_note_broker_failure(" "" TRUE)
+  "static void finish_request(" "static DWORD WINAPI run_job(" "" TRUE)
 fixture(native-join CL test/ntvwm-exe/native_join_test.c)
 fixture(input-watch-join CL test/worker-base/input_watch_join_test.c)
 fixture(publication-join CL test/compat/publication_join_test.c)

@@ -14,6 +14,8 @@ static const char *sequences[]={
 static int emit(int index,int split)
 {
     const char *s=sequences[index];DWORD n,w;
+    HANDLE out=GetStdHandle(STD_OUTPUT_HANDLE);
+    if(GetFileType(out)!=FILE_TYPE_CHAR && GetStdHandle(STD_ERROR_HANDLE)!=out)return 11;
     while(*s){n=split?1:(DWORD)strlen(s);if(!WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),s,n,&w,NULL)||w!=n)return 10;s+=n;}
     return 0;
 }
@@ -39,7 +41,7 @@ static BOOL producer(const char *exe,HANDLE out,int index,int split)
     start.environment=GetEnvironmentStringsW();if(!start.environment)return FALSE;
     start.standard[0]=GetStdHandle(STD_INPUT_HANDLE);start.standard[1]=start.standard[2]=out;
     error=native_launch_view(&view,&start);
-    if(!error)error=ntvwm_native_launch_start_suspended(&start,view.fields[3].size,&pi);
+    if(!error)error=ntvwm_native_launch_start_suspended(&view,GetCurrentProcess(),NULL,NULL,&pi);
     if(!error && ResumeThread(pi.hThread)==(DWORD)-1) {
         error=GetLastError();
         TerminateProcess(pi.hProcess,error);

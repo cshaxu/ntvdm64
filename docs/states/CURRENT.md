@@ -2,28 +2,37 @@
 
 ## Current Work
 
-**Active: M0 T513 S28** — NTVWM contract audit.
+**Active: M0 T513 S28** — NTVWM delivery review.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S28 Ordinary Mode, P1 |
+| Identifier Mode | M0 T513 S28 Ordinary Mode, P2-P8 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S27 and authorized parallel S28 audit and design only. |
+| Admission And Approval | Owner approved S28 P2-P8 parallel reconstruction and delivery. |
 | Objective | Derive a new native worker from production contracts. Challenge 1000 physical lines. |
-| Non-goals | No implementation in P1, cost displacement, weaker tests or mirror growth. |
+| Non-goals | No cost displacement, weaker tests or mirror growth. |
 | Reference Baseline | 2028b3b147, 2177 lines. [Prior S20](../etc/evidence/t513-s20.md). |
 | Files And ABI Surface | ntvwm-exe and callers, native RPC, worker-base, NTCON, Console and test contracts. |
 | Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
-| Verification | P1 source and line census, documentation governance, links and diff checks. |
+| Verification | t513s28d from-F Large, paired fixtures, documentation checks and remote verification. |
 | Expected Markers | Contract owners, line budget, failure cases, measurement and validation plan. |
 | Asset Needs | Existing repository only. |
 | Reporting Requirements | [S28 evidence](../etc/evidence/t513-s28.md) |
-| Stop Conditions | Present P1 plan before implementation. |
+| Stop Conditions | Preserve the previous package on failure. |
 | Exit Criteria | P1 costed proposal. S closure requires net project reduction, seven checks, performance evidence and Large delivery. |
 | Original Owner Request | Plan a genuine empty-directory rebuild with no displaced complexity. |
 | Similar-Issue Sweep | Reentry, GUI early return, route ordering, input, final frame and service loss. |
+
+## S28 Delivery Record
+
+[S28](../etc/evidence/t513-s28.md) rebuilt the native worker from an
+empty directory, 2177 to 1560 lines. Project code down 585, C1 and C2
+unchanged. The 1000 line challenge was missed by 560. t513s28d from-F
+Large passed 46/46 cumulatively, including one supplement after an
+unresolved Windows 95 private-drive exit timeout. Both releases verified.
+S28 awaits owner review. S29 has not started.
 
 ## S27 Closure Record
 

@@ -24,21 +24,19 @@ DWORD OpenNtBaseClientSubmitNativeRequest(DWORD operation,HANDLE capability,VDM_
 {
     static const DWORD errors[]={0,ERROR_ACCESS_DENIED,ERROR_REVISION_MISMATCH,
         ERROR_INVALID_DATA,ERROR_BROKEN_PIPE,RPC_S_SERVER_UNAVAILABLE};
-    run16_native_start local={0};PROCESS_INFORMATION process={0};DWORD error;
+    PROCESS_INFORMATION process={0};DWORD error;
     *target=*receipt=NULL;*request=0;
     if(capability!=(HANDLE)1)return ERROR_ACCESS_DENIED;
     if(operation!=OPENNT_BASE_NATIVE_REQUEST_LAUNCH)return ERROR_INVALID_PARAMETER;
     if(native_launch_validate(v))return ERROR_INVALID_DATA;
     if(scenario<6 && errors[scenario])return errors[scenario];
-    local.application=v->fields[0].data;local.command=v->fields[1].data;
-    local.directory=v->fields[2].data;local.environment=v->fields[3].data;
-    error=ntvwm_native_launch_start_suspended(&local,v->fields[3].size,&process);
+    error=ntvwm_native_launch_start_suspended(v,GetCurrentProcess(),NULL,NULL,&process);
     if(!error && ResumeThread(process.hThread)==(DWORD)-1) {
         error=GetLastError();
         TerminateProcess(process.hProcess,error);
         CloseHandle(process.hThread);CloseHandle(process.hProcess);
     }
-    if(error){printf("FAIL native create scenario=%lu error=%lu application=%ls\n",scenario,error,local.application);return error;}
+    if(error){printf("FAIL native create scenario=%lu error=%lu application=%ls\n",scenario,error,v->fields[0].data);return error;}
     ++created;CloseHandle(process.hThread);
     *target=process.hProcess;*request=91;
     *receipt=CreateEventW(NULL,TRUE,scenario<6,NULL);

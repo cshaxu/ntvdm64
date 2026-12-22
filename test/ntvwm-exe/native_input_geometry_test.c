@@ -14,7 +14,7 @@ typedef struct ntvwm_presentation {
     console_text_style handoff_font;
 } ntvwm_presentation;
 static console_io_input events[3];
-static unsigned captures,geometry,opens,closes,writes,failed;
+static unsigned captures,viewport_reads,opens,closes,writes,failed;
 static DWORD read_error,write_error;
 #define CHECK(x) do {if(!(x)){++failed;printf("FAIL %d: %s\n",__LINE__,#x);}}while(0)
 static DWORD ntvwm_presentation_exchange(ntvwm_presentation *client,console_io_request *request,console_io_reply *reply)
@@ -33,9 +33,9 @@ static HANDLE fake_open(LPCWSTR path,DWORD access,DWORD share,LPSECURITY_ATTRIBU
 }
 static BOOL fake_info(HANDLE output,PCONSOLE_SCREEN_BUFFER_INFO info)
 {
-    CHECK(output==(HANDLE)17);++geometry;
+    CHECK(output==(HANDLE)17);++viewport_reads;
     if(read_error){SetLastError(read_error);return FALSE;}
-    memset(info,0,sizeof(*info));info->srWindow=(SMALL_RECT){0,(SHORT)geometry,79,(SHORT)(geometry+24)};return TRUE;
+    memset(info,0,sizeof(*info));info->srWindow=(SMALL_RECT){0,(SHORT)viewport_reads,79,(SHORT)(viewport_reads+24)};return TRUE;
 }
 static BOOL fake_close(HANDLE output){CHECK(output==(HANDLE)17);++closes;return TRUE;}
 DWORD ntvwm_mouse_geometry(ntvwm_mouse *mouse,SMALL_RECT view,DWORD height)
@@ -65,11 +65,11 @@ int main(void)
     for(i=0;i<3;++i){events[i].type=KEY_EVENT;events[i].event.key.character=(WORD)('a'+i);}
     error=ntvwm_presentation_input(&client,(HANDLE)19,&accepted);
     CHECK(!error && accepted==3 && writes==1);
-    CHECK(!captures && !geometry && !opens && !closes && !client.channel.failure);
+    CHECK(!captures && !viewport_reads && !opens && !closes && !client.channel.failure);
     events[1].type=MOUSE_EVENT;events[2].type=CONSOLE_INPUT_FRAME_MOUSE;
     error=ntvwm_presentation_input(&client,(HANDLE)19,&accepted);
     CHECK(!error && accepted==3 && writes==2);
-    CHECK(!captures && geometry==1 && opens==1 && closes==1);
+    CHECK(!captures && viewport_reads==1 && opens==1 && closes==1);
     read_error=ERROR_INVALID_HANDLE;
     CHECK(ntvwm_presentation_input(&client,(HANDLE)19,&accepted)==read_error && !accepted);
     CHECK(client.channel.failure==read_error && writes==2 && closes==2);
@@ -77,6 +77,6 @@ int main(void)
     CHECK(ntvwm_presentation_input(&client,(HANDLE)19,&accepted)==write_error && accepted==1);
     CHECK(client.channel.failure==write_error && writes==3 && !captures);
     DeleteCriticalSection(&client.lock);
-    printf("native input geometry failures=%u captures=%u viewport-reads=%u\n",failed,captures,geometry);
+    printf("native input geometry failures=%u captures=%u viewport-reads=%u\n",failed,captures,viewport_reads);
     return failed ? 1 : 0;
 }

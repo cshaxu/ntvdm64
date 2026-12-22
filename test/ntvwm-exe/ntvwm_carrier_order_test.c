@@ -8,6 +8,7 @@
 #include "ntvwm-exe/presentation.h"
 #include "worker-base/connection.h"
 #include "worker-base/input_watch.h"
+#include "ntvwm-exe/execution.h"
 #include "native-membership-owner.inc"
 #include "native-release-io.inc"
 #include "native-end-io.inc"

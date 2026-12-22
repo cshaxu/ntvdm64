@@ -7,7 +7,6 @@
 #include "worker-base/input_watch.h"
 #include "native-membership-owner.inc"
 #include "native-guard-owner.inc"
-#include "native-execution-owner.inc"
 static ntvwm_console_guard storage;
 static unsigned locks,disposed;
 static DWORD ready_result,start_error;
@@ -64,7 +63,7 @@ int main(void)
     }
     reset();membership_close(&membership);CHECK(disposed==2 && closed==2 && !membership.thread && membership.lock==&owner.lock);
     reset();ntvwm_console_guard_stop(&storage);CHECK(closed==3 && freed==1);
-    reset();ntvwm_executions_close(&owner);CHECK(closed==2 && freed==1 && !locks);
+    reset();ntvwm_executions_close(&owner);CHECK(closed==2 && !freed && !locks);
     reset();ready_result=WAIT_FAILED;
     CHECK(ntvwm_console_guard_start((HWND)1,&out)==ERROR_INVALID_HANDLE && !out);
     CHECK(closed==3 && freed==1 && waits==1);

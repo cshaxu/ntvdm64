@@ -1,20 +1,17 @@
-#include "next_command.h"
 #include "common/base_srv/base_rpc_client.h"
+#include "next_command.h"
 
-DWORD ntvwm_get_next_command(ntvwm_next_command *command)
+DWORD ntvwm_get_next_command(ntvwm_next_command *out)
 {
-    DWORD error;
-    if(!command)return ERROR_INVALID_PARAMETER;
-    ZeroMemory(command,sizeof(*command));
-    error=OpenNtBaseClientGetNextNativeCommand(&command->start,&command->sender,
-        &command->execution,&command->frontend,&command->request,&command->caller_generation);
-    if(error)ntvwm_dispose_next_command(command);
-    return error;
+    *out=(ntvwm_next_command){0};
+    DWORD status=OpenNtBaseClientGetNextNativeCommand(&out->start,&out->sender,
+        &out->execution,&out->frontend,&out->request,&out->caller_generation);
+    if(status)ntvwm_dispose_next_command(out);
+    return status;
 }
 
-DWORD ntvwm_complete_next_command(DWORD request,DWORD exit_code)
+/* Resume (request zero) must still acknowledge the authenticated dispatch. */
+DWORD ntvwm_complete_next_command(DWORD id,DWORD result)
 {
-    /* NTSRV uses request zero for a frontend I/O resume rather than a
-     * Direct task. It still requires the authenticated completion RPC. */
-    return OpenNtBaseClientCompleteNativeRequest(request,exit_code,0,0);
+    return OpenNtBaseClientCompleteNativeRequest(id,result,0,0);
 }

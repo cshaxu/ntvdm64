@@ -3,118 +3,110 @@
 #include <stdio.h>
 void ntvwm_trace_error(const char *stage,DWORD op,DWORD error)
 {
-    if(!error)return;
-    DWORD old=GetLastError();char text[192];
-    snprintf(text,sizeof(text),"NTVWM %s operation %lu error %lu\n",stage,op,error);
-    OutputDebugStringA(text);SetLastError(old);
+    if(error){
+        char line[192];DWORD saved=GetLastError();
+        snprintf(line,sizeof(line),"NTVWM %s [%lu] error %lu\n",stage,op,error);
+        OutputDebugStringA(line);SetLastError(saved);
+    }
 }
-void ntvwm_publication_set_cells(ntvwm_presentation *c,CHAR_INFO *cells,DWORD total,DWORD width)
+void ntvwm_publication_set_cells(ntvwm_presentation *p,CHAR_INFO *page,COORD size)
 {
-    if(c->cells)HeapFree(GetProcessHeap(),0,c->cells);
-    c->cells=cells;c->total=total;c->width=width;
+    if(p->committed)HeapFree(GetProcessHeap(),0,p->committed);
+    p->committed=page;p->size=size;
 }
-DWORD ntvwm_presentation_exchange(ntvwm_presentation *c,console_io_request *q,console_io_reply *r)
+DWORD ntvwm_presentation_exchange(ntvwm_presentation *p,console_io_request *q,console_io_reply *a)
 {
-    DWORD e=ntcon_worker_exchange(&c->channel,q,r);
-    return e?e:r->result?0:r->error?r->error:ERROR_GEN_FAILURE;
+    DWORD err=ntcon_worker_exchange(&p->channel,q,a);
+    if(err)return err;
+    if(a->result && a->error)return ntcon_worker_client_fail(&p->channel,ERROR_INVALID_DATA);
+    return a->result?0:a->error?a->error:ERROR_GEN_FAILURE;
 }
-DWORD ntvwm_presentation_text(ntvwm_presentation *c,const console_video_description *d,const void *data,SIZE_T n)
+DWORD ntvwm_presentation_text(ntvwm_presentation *p,const console_video_description *d,const void *data,SIZE_T n)
 {
-    if(!c || !d || d->kind!=CONSOLE_VIDEO_TEXT_FRAME || n!=d->bytes)return ERROR_INVALID_PARAMETER;
-    return ntcon_worker_video(&c->channel,d,data);
+    if(d->kind!=CONSOLE_VIDEO_TEXT_FRAME || n!=d->bytes)return ERROR_INVALID_PARAMETER;
+    return ntcon_worker_video(&p->channel,d,data);
 }
-static DWORD send_state(ntvwm_presentation *c,DWORD op,console_io_state state,const void *data,DWORD bytes)
+static DWORD emit_op(ntvwm_presentation *p,DWORD op,console_io_state s,const void *data,DWORD bytes)
 {
-    console_io_request q={.operation=op,.state=state,.data=(BYTE *)data,.bytes=bytes};
-    console_io_reply r;
-    return ntvwm_presentation_exchange(c,&q,&r);
+    console_io_request q={.operation=op,.state=s,.data=(BYTE *)data,.bytes=bytes};
+    console_io_reply a;
+    return ntvwm_presentation_exchange(p,&q,&a);
 }
-static DWORD cells(ntvwm_presentation *c,const native_publication *s,BOOL physical)
+static DWORD grid(ntvwm_presentation *p,const NativeSample *v)
 {
-    const CONSOLE_SCREEN_BUFFER_INFOEX *info=&s->info;
-    SMALL_RECT r=info->srWindow;
-    DWORD width=info->dwSize.X,height=info->dwSize.Y;
-    console_io_request q={.operation=CONSOLE_IO_SCREEN_INFO};console_io_reply reply;
-    console_io_state st={0};DWORD e;
-    DWORD cp=0;
-    if(physical){
-        st.width=r.Right-r.Left+1;st.height=r.Bottom-r.Top+1;
-        e=send_state(c,CONSOLE_IO_PREPARE_TEXT_REGION,st,NULL,0);if(e)return e;
-        q.operation=CONSOLE_IO_CODE_PAGE;
-        e=ntvwm_presentation_exchange(c,&q,&reply);if(e)return e;cp=reply.state.count;
-    }else{
-        e=ntvwm_presentation_exchange(c,&q,&reply);if(e)return e;
-        if(reply.state.width!=width || reply.state.height!=height){
-            if(reply.state.right>=width || reply.state.bottom>=height){
-                st.mode=1;st.right=min((LONG)width,reply.state.width)-1;st.bottom=min((LONG)height,reply.state.height)-1;
-                e=send_state(c,CONSOLE_IO_WINDOW_RECT,st,NULL,0);if(e)return e;
+    const CONSOLE_SCREEN_BUFFER_INFOEX *b=&v->info;
+    SMALL_RECT r=b->srWindow;
+    BOOL local=p->cells_only;
+    DWORD cp=0,w=local?r.Right-r.Left+1:b->dwSize.X,h=local?r.Bottom-r.Top+1:b->dwSize.Y;
+    console_io_state area={.width=w,.height=h};
+    console_io_request q={.operation=local?CONSOLE_IO_CODE_PAGE:CONSOLE_IO_SCREEN_INFO};
+    console_io_reply a;
+    DWORD e=ntvwm_presentation_exchange(p,&q,&a);
+    if(e)return e;
+    if(local){
+        cp=a.state.count;
+        e=emit_op(p,CONSOLE_IO_PREPARE_TEXT_REGION,area,NULL,0);
+    }else if(a.state.width!=(LONG)w || a.state.height!=(LONG)h){
+        if(a.state.right>=(LONG)w || a.state.bottom>=(LONG)h){
+            console_io_state fit={.mode=1,.right=min((LONG)w,a.state.width)-1,.bottom=min((LONG)h,a.state.height)-1};
+            e=emit_op(p,CONSOLE_IO_WINDOW_RECT,fit,NULL,0);
+        }
+        if(!e)e=emit_op(p,CONSOLE_IO_BUFFER_SIZE,area,NULL,0);
+    }
+    BOOL diff=!local && p->committed && p->size.X==b->dwSize.X && p->size.Y==b->dwSize.Y;
+    console_io_cell encoded[160];
+    DWORD capacity=local?ARRAYSIZE(encoded):CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO);
+    for(DWORD y=0,rows;!e && y<h;y+=rows){
+        const CHAR_INFO *row=(const CHAR_INFO *)(v+1)+(local?(y+r.Top)*b->dwSize.X+r.Left:y*w);
+        rows=1;
+        if(diff && !memcmp(row,p->committed+y*w,w*sizeof(*row)))continue;
+        while(!local && rows+y<h && (rows+1)*w<=capacity &&
+            (!diff || memcmp(row+rows*w,p->committed+(y+rows)*w,w*sizeof(*row))))++rows;
+        for(DWORD x=0,len;!e && x<w;x+=len){
+            len=min(capacity,w-x);
+            console_io_state tile={.left=x,.right=x+len-1,.top=y,.bottom=y+rows-1,.width=len,.height=rows};
+            if(local)for(DWORD i=0;i<len;++i){
+                char bytes[4];
+                int n=WideCharToMultiByte(cp,0,&row[x+i].Char.UnicodeChar,1,bytes,sizeof(bytes),NULL,NULL);
+                encoded[i]=(console_io_cell){n==1?(BYTE)bytes[0]:'?',row[x+i].Attributes};
             }
-            st.width=width;st.height=height;
-            e=send_state(c,CONSOLE_IO_BUFFER_SIZE,st,NULL,0);if(e)return e;
+            e=emit_op(p,local?CONSOLE_IO_WRITE_CELLS_A:CONSOLE_IO_WRITE_CELLS_W,tile,
+                local?(const void *)encoded:(const void *)(row+x),len*rows*sizeof(*row));
         }
     }
-    const CHAR_INFO *page=(const CHAR_INFO *)(s+1);
-    DWORD cols=physical?(DWORD)(r.Right-r.Left+1):width,rows=physical?(DWORD)(r.Bottom-r.Top+1):height;
-    BOOL compare=!physical && c->cells && c->width==width && c->total==s->total;
-    console_io_cell tile[CONSOLE_IO_TILE_BYTES/sizeof(console_io_cell)];
-    for(DWORD y=0,lines;y<rows;y+=lines){
-        lines=1;
-        const CHAR_INFO *row=page+(physical?((y+r.Top)*width+r.Left):y*width);
-        if(compare && !memcmp(row,c->cells+y*width,cols*sizeof(*row)))continue;
-        if(!physical)while(y+lines<rows && (lines+1)*cols<=ARRAYSIZE(tile) &&
-            (!compare || memcmp(row+lines*width,c->cells+(y+lines)*width,cols*sizeof(*row))))++lines;
-        for(DWORD x=0;x<cols;){
-            DWORD n=min(cols-x,ARRAYSIZE(tile));
-            if(physical){
-                for(DWORD i=0;i<n;i++){
-                    char b[4];WCHAR ch=row[x+i].Char.UnicodeChar;
-                    int len=WideCharToMultiByte(cp,0,&ch,1,b,sizeof(b),NULL,NULL);
-                    tile[i]=(console_io_cell){len==1?(BYTE)b[0]:'?',row[x+i].Attributes};
-                }
-            }
-            st=(console_io_state){.left=x,.right=x+n-1,.top=y,.bottom=y+lines-1,.width=n,.height=lines};
-            e=send_state(c,physical?CONSOLE_IO_WRITE_CELLS_A:CONSOLE_IO_WRITE_CELLS_W,st,
-                physical?(const void *)tile:(const void *)(row+x),n*lines*sizeof(*tile));
-            if(e)return e;
-            x+=n;
-        }
-    }
-    st=(console_io_state){.attribute=info->wAttributes};
-    e=send_state(c,CONSOLE_IO_ATTRIBUTE,st,NULL,0);if(e)return e;
-    LONG x=info->dwCursorPosition.X-(physical?r.Left:0),y=info->dwCursorPosition.Y-(physical?r.Top:0);
-    BOOL inside=x>=0&&x<(LONG)cols&&y>=0&&y<(LONG)rows;
-    if(inside){
-        st.x=x;st.y=y;
-        e=send_state(c,CONSOLE_IO_CURSOR_POSITION,st,NULL,0);if(e)return e;
-    }
-    st.cursor_visible=inside && s->cursor.bVisible;st.cursor_size=s->cursor.dwSize;
-    e=send_state(c,CONSOLE_IO_CURSOR_INFO,st,NULL,0);if(e)return e;
-    if(physical)return 0;
-    st=(console_io_state){.mode=1,.left=r.Left,.top=r.Top,.right=r.Right,.bottom=r.Bottom};
-    return send_state(c,CONSOLE_IO_WINDOW_RECT,st,NULL,0);
+    console_io_state s={.attribute=b->wAttributes,.x=b->dwCursorPosition.X-(local?r.Left:0),
+        .y=b->dwCursorPosition.Y-(local?r.Top:0),.cursor_size=v->cursor.dwSize};
+    BOOL inside=(DWORD)s.x<w && (DWORD)s.y<h;
+    s.cursor_visible=inside && v->cursor.bVisible;
+    if(!e)e=emit_op(p,CONSOLE_IO_ATTRIBUTE,s,NULL,0);
+    if(!e && inside)e=emit_op(p,CONSOLE_IO_CURSOR_POSITION,s,NULL,0);
+    if(!e)e=emit_op(p,CONSOLE_IO_CURSOR_INFO,s,NULL,0);
+    console_io_state window={.mode=1,.left=r.Left,.top=r.Top,.right=r.Right,.bottom=r.Bottom};
+    return e || local ? e : emit_op(p,CONSOLE_IO_WINDOW_RECT,window,NULL,0);
 }
-DWORD ntvwm_publish_page(ntvwm_presentation *c,const native_publication *s,const console_video_description *d,const BYTE *frame)
+DWORD ntvwm_commit_page(ntvwm_presentation *p,const NativeSample *v,const console_video_description *d,BYTE *data)
 {
     console_io_state empty={0};
-    EnterCriticalSection(&c->lock);
     DWORD e=0;
-    if(s->title_read && (!c->title_valid || strcmp(c->title,s->title))){
-        e=send_state(c,CONSOLE_IO_PUBLISH_TITLE_A,empty,s->title,(DWORD)strlen(s->title)+1);
-        if(!e){memcpy(c->title,s->title,sizeof(c->title));c->title_valid=TRUE;}
+    EnterCriticalSection(&p->lock);
+    if(v->titled && (!p->title_valid || strcmp(v->title,p->title))){
+        e=emit_op(p,CONSOLE_IO_PUBLISH_TITLE_A,empty,v->title,(DWORD)strlen(v->title)+1);
+        if(!e){p->title_valid=TRUE;memcpy(p->title,v->title,sizeof(p->title));}
     }
-    if(!e)e=send_state(c,CONSOLE_IO_PUBLICATION_BEGIN,empty,NULL,0);
+    if(!e)e=emit_op(p,CONSOLE_IO_PUBLICATION_BEGIN,empty,NULL,0);
     if(!e){
-        e=cells(c,s,c->cells_only);
-        if(!e && frame)e=ntvwm_presentation_text(c,d,frame,d->bytes);
-        if(!e)e=send_state(c,CONSOLE_IO_PUBLICATION_END,empty,NULL,0);
-        else send_state(c,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0);
+        e=grid(p,v);
+        if(!e && data)e=ntvwm_presentation_text(p,d,data,d->bytes);
+        DWORD end=emit_op(p,e?CONSOLE_IO_PUBLICATION_ABORT:CONSOLE_IO_PUBLICATION_END,empty,NULL,0);
+        if(!e)e=end;
     }
-    if(!e && !c->cells_only) {
-        SIZE_T size=s->total*sizeof(CHAR_INFO);
-        if(!c->cells || c->total!=s->total)
-            ntvwm_publication_set_cells(c,HeapAlloc(GetProcessHeap(),0,size),s->total,s->info.dwSize.X);
-        c->width=s->info.dwSize.X;
-        if(c->cells)memcpy(c->cells,s+1,size);
-    } else if(!e && c->cells)ntvwm_publication_set_cells(c,NULL,0,0);
-    LeaveCriticalSection(&c->lock);return e;
+    if(!e && !p->cells_only){
+        COORD size=v->info.dwSize;
+        SIZE_T n=(SIZE_T)size.X*size.Y*sizeof(CHAR_INFO);
+        if(!p->committed || memcmp(&size,&p->size,sizeof(size)))
+            ntvwm_publication_set_cells(p,HeapAlloc(GetProcessHeap(),0,n),size);
+        if(p->committed)memcpy(p->committed,v+1,n);
+    }
+    LeaveCriticalSection(&p->lock);
+    return e;
 }
