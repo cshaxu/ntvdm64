@@ -112,7 +112,7 @@ try {
                 const id = randomUUID().slice(0, 8);
                 const label = [shell, mode, kind].join('-');
                 const caseId = label + '-' + id;
-                const dir = path.join(fixture, id);
+                const dir = path.join(fixture, 'case' + results.length);
                 fs.mkdirSync(dir);
                 const file = name => path.join(dir, name);
                 const member = name => path.join(fixture, name);
@@ -209,6 +209,7 @@ try {
                     try {
                         if (fs.existsSync(trace)) fs.copyFileSync(trace, out(label + '-journal.txt'));
                         retirePhysicalRuntimeUsers(stage, observer);
+                        fs.rmSync(dir, { recursive: true });
                     } finally {
                         results.push({ Shell: shell, Mode: mode, Kind: kind, RunId: id, Passed: passed,
                             ElapsedMs: Date.now() - started, Fixture: dir });

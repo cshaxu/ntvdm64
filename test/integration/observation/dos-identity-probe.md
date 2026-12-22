@@ -24,7 +24,7 @@ claim that instrumentation has zero timing or translation-cache effect.
   the Win31 installation to copy. It builds and stages a fresh
   manifest-bound diagnostic package and prepares the guest copy through CMD.
 - Run `--dos-only 1 --run <label>` and `--dos-only 0 --run <label>` serially. Each uses
-  its own short O:/tmp copy, disables both addon device entries,
+  its own short O:/tmp/n64 copy, disables both addon device entries,
   retains the copied startup devices, and reuses the shared private-desktop
   Windows runner. The Win16 controller reads the final `ALL.DON` marker
   by its DOS 8.3 name. The independent

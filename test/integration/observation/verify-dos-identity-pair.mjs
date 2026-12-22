@@ -5,7 +5,7 @@ import { performance } from 'node:perf_hooks';
 import { buildFixture, buildOwnedPath, fixtureOptions, repo, writeJson } from '../../support/fixture-process.mjs';
 import { stageSystem32 } from './runtime-package.mjs';
 import { processCommandRowsForImage } from './pinned-test-process.mjs';
-import { freshShortGuestPath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 
 const { DosOnly = '0', Run = 'a', BaselineRoot, Observer, InstallSource } = fixtureOptions(
@@ -14,7 +14,7 @@ assert(['0','1'].includes(DosOnly) && /^[a-z0-9_-]+$/i.test(Run), 'Invalid DOSON
 const base = path.join(repo, 'build/side-dos-identity');
 fs.mkdirSync(base, { recursive: true });
 const task = buildOwnedPath(path.join(base, 'dos' + DosOnly + '-' + Run));
-const output = name => path.join(task, name), destination = freshShortGuestPath(8);
+const output = name => path.join(task, name), destination = freshGuestProbePath('31');
 const patch = name => path.join(destination, 'PATCH', name);
 const packageRoot = output('package'), cache = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
 const log = patch('DOSID.LOG');

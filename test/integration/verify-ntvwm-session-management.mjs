@@ -221,7 +221,7 @@ async function runSessions(root, binary) {
     }
 }
 
-if (/^O:\\tmp\\n[0-9a-f]{3}$/i.test(source)) {
+if (/^O:\\tmp\\n64\\[0-9a-f]$/i.test(source)) {
     const stage = inspectPhysicalRuntimeStage(source);
     const sibling = path.join(physical, path.basename(inputMonitor));
     const broker = path.join(physical, 'ntsrv.exe');

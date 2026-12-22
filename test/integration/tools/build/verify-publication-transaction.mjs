@@ -1,3 +1,4 @@
+import { checkedPath } from '../../../support/output-path.mjs';
 import { cmake } from '../../../support/cmake.mjs';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
@@ -8,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const [root] = process.argv.slice(2);
 assert(root, 'Usage: verify-publication-transaction.mjs NEW_WORK_DIRECTORY');
-fs.mkdirSync(root);
+fs.mkdirSync(checkedPath(root, { buildOnly: true }));
 const publisher = fileURLToPath(new URL('../../../../tools/build/PublishTransaction.cmake', import.meta.url));
 const hash = value => createHash('sha256').update(value).digest('hex');
 const write = (file, value) => fs.writeFileSync(file, value, { flag: 'wx' });

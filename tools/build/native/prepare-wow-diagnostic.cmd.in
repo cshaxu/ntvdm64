@@ -25,6 +25,7 @@ if /i "%parent%"=="%walk%" exit /b 2
 set "walk=%parent%"
 goto within
 :validate
+"@NTVDM_STAGE_NODE@" "%repo%\test\support\output-path.mjs" build "%output%" || exit /b 2
 if exist "%output%" exit /b 2
 if defined worker if not exist "%worker%\ntvdm.exe.map" exit /b 2
 if defined wow if not exist "%wow%\wow32.dll.map" exit /b 2

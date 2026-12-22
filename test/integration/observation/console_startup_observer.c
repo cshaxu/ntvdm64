@@ -1283,21 +1283,31 @@ static BOOL fullscreen_prompt_chord(const char *ready_path,const char *token)
 static BOOL wait_roundtrip_surface(BOOL graphics)
 {
     ULONGLONG deadline=GetTickCount64()+20000;
+    HWND window;
+    DWORD pid;
+    BOOL visible,text,bitmap;
     do {
-        HWND window=find_owned_kvm_window(); DWORD pid=0; HANDLE process;
-        observed_window_frame frame; BOOL ok=FALSE;
-        if(window && IsWindowVisible(window)) {
-            GetWindowThreadProcessId(window,&pid);
-            process=OpenProcess(PROCESS_VM_READ|SYNCHRONIZE,FALSE,pid);
+        observed_window_frame frame;
+        window=find_owned_kvm_window();
+        visible=window && IsWindowVisible(window);
+        pid=0;
+        text=bitmap=FALSE;
+        if(window)GetWindowThreadProcessId(window,&pid);
+        if(visible) {
+            HANDLE process=OpenProcess(PROCESS_VM_READ|SYNCHRONIZE,FALSE,pid);
             if(process) {
-                ok=observer_window_frame_read(process,window,&frame) &&
-                    (graphics ? frame.frame.graphics!=0 : frame.frame.text!=0);
+                if(observer_window_frame_read(process,window,&frame)) {
+                    text=frame.frame.text!=NULL;
+                    bitmap=frame.frame.graphics!=NULL;
+                }
                 CloseHandle(process);
             }
-            if(ok){scripted_window_frontend=pid;return TRUE;}
+            if(graphics ? bitmap : text){scripted_window_frontend=pid;return TRUE;}
         }
         Sleep(25);
     } while(GetTickCount64()<deadline);
+    fprintf(stderr,"roundtrip-surface expected=%s hwnd=%p visible=%d pid=%lu text=%d graphics=%d\n",
+        graphics ? "graphics" : "text",(void *)window,visible,pid,text,bitmap);
     return FALSE;
 }
 static BOOL roundtrip_key(WORD key)
@@ -2334,8 +2344,10 @@ static BOOL owned_test_stage(const WCHAR *directory)
 {
     WCHAR marker[MAX_PATH];
     DWORD attributes;
-    if (wcslen(directory) != 11 || _wcsnicmp(directory, L"O:\\tmp\\n", 8) ||
-            wcsspn(directory + 8, L"0123456789abcdefABCDEF") != 3) return FALSE;
+    const WCHAR prefix[] = L"O:\\tmp\\n64\\";
+    const size_t length = ARRAYSIZE(prefix) - 1;
+    if (wcslen(directory) != length + 1 || _wcsnicmp(directory, prefix, length) ||
+            wcsspn(directory + length, L"0123456789abcdefABCDEF") != 1) return FALSE;
     attributes = GetFileAttributesW(directory);
     if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY) ||
             (attributes & FILE_ATTRIBUTE_REPARSE_POINT) ||
@@ -2396,10 +2408,12 @@ static int observe_package_processes(const char *root, BOOL retire)
                 if (retire) {
                     const WCHAR *name = image + root_length + 1;
                     if (!_wcsnicmp(name, L"system32\\", 9)) name += 9;
-                    if (_wcsicmp(name, entry.szExeFile) ||
-                            (!TerminateProcess(process, ERROR_CANCELLED) &&
-                             WaitForSingleObject(process, 0) != WAIT_OBJECT_0) ||
-                            WaitForSingleObject(process, 5000) != WAIT_OBJECT_0) failure = TRUE;
+                    if (_wcsicmp(name, entry.szExeFile)) failure = TRUE;
+                    else {
+                        /* A peer may already be exiting after broker shutdown. Confirm the actual exit. */
+                        (void)TerminateProcess(process, ERROR_CANCELLED);
+                        if (WaitForSingleObject(process, 5000) != WAIT_OBJECT_0) failure = TRUE;
+                    }
                 }
                 printf("%lu\t%s\n", entry.th32ProcessID, utf8);
             } else if (!root) printf("%lu\t\n", entry.th32ProcessID);

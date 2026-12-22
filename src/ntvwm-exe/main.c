@@ -17,7 +17,7 @@
 typedef struct native_membership {
     HWND carrier;
     ntvwm_console_guard *guard;
-    HANDLE quit,thread,capability,stop_requested,closed,admission_ready,shutdown,console_close,io_release,server;
+    HANDLE quit,thread,capability,stop_requested,admission_ready,shutdown,console_close,io_release,server;
     HANDLE pipe,frontend,ready;
     HANDLE route_changed;
     worker_base_input_watch *input_watch;
@@ -26,9 +26,6 @@ typedef struct native_membership {
     console_text_style font;
     DWORD users,admissions;
     BOOL presenting;
-    /* A live native parent may be blocked in an inner launcher. Only an
-     * authenticated command/resume admission can request ownership again. */
-    BOOL io_released;
     volatile LONG carrier_closing;
     volatile LONG exit_requested;
 } native_membership;
@@ -36,11 +33,10 @@ typedef struct native_membership {
  * Dispose only local transport state; the broker retains logical association. */
 static DWORD membership_release_io(native_membership *state)
 {
-    DWORD error=worker_base_input_watch_bind(state->input_watch,NULL);
-    if(error)return error;
+    DWORD error;
     ntvwm_presentation_close(state->presentation);state->presentation=NULL;
     error=worker_base_io_close(&state->pipe,&state->frontend,&state->ready);
-    state->presenting=FALSE;state->io_released=TRUE;
+    state->presenting=FALSE;
     ResetEvent(state->admission_ready);
     return error;
 }
@@ -143,30 +139,22 @@ static DWORD WINAPI ntvwm_release_console_carrier(void *context)
     ntvwm_console_guard_stop(state->guard);state->guard=NULL;
     return ntvwm_console_close();
 }
-/* Both authenticated terminal instructions ultimately release the one CUI
- * carrier, but they remain separate service semantics.  The first transition
- * owns the physical Console close; a racing instruction sees the claimed gate
- * and cannot reset parent input state a second time. */
-static void ntvwm_shutdown_carrier_once(native_membership *state)
+static void terminate_carrier(native_membership *state,DWORD status)
 {
-    if(InterlockedCompareExchange(&state->carrier_closing,1,0)!=0)return;
-    worker_base_shutdown_close(ntvwm_release_console_carrier,state,INFINITE,ERROR_CANCELLED,state->closed);
+    DWORD error=ntvwm_release_console_carrier(state);
+    TerminateProcess(GetCurrentProcess(),error ? error : status);
 }
 static void service_lost(void *context)
 {
     native_membership *state=context;
-    /* Terminal observers cannot return into an older direct-exit path while
-     * the winning owner is still closing the Console. This lock also fences
-     * suspended target creation/rollback: closing the carrier before that
-     * handoff can strand a target that cannot yet receive CTRL_CLOSE. */
-    if(InterlockedCompareExchange(&state->carrier_closing,1,0)!=0) {
-        WaitForSingleObject(GetCurrentProcess(),INFINITE);
-        return;
+    /* Claim before waking the launch owner. Wait for suspended creation or
+     * rollback to finish before sending CTRL_CLOSE to the carrier. */
+    if(!InterlockedCompareExchange(&state->carrier_closing,1,0)) {
+        if(state->quit)SetEvent(state->quit);
+        EnterCriticalSection(state->lock);
+        terminate_carrier(state,ERROR_INVALID_HANDLE);
     }
-    if(state->quit)SetEvent(state->quit);
-    EnterCriticalSection(state->lock);
-    worker_base_shutdown_close(ntvwm_release_console_carrier,state,INFINITE,
-        ERROR_INVALID_HANDLE,state->closed);
+    WaitForSingleObject(GetCurrentProcess(),INFINITE);
 }
 static void close_if_service_lost(native_membership *state)
 {
@@ -174,18 +162,13 @@ static void close_if_service_lost(native_membership *state)
      * verifies the authenticated process and latches the disconnected status. */
     if(OpenNtBaseClientFailure(0)==ERROR_INVALID_HANDLE)service_lost(state);
 }
-static void ntvwm_close_for_console_shutdown(native_membership *state)
+static void close_if_requested(native_membership *state)
 {
-    if(!state->console_close || WaitForSingleObject(state->console_close,0)!=WAIT_OBJECT_0)return;
+    if((!state->console_close || WaitForSingleObject(state->console_close,0)!=WAIT_OBJECT_0) &&
+       (!state->shutdown || WaitForSingleObject(state->shutdown,0)!=WAIT_OBJECT_0))return;
     EnterCriticalSection(state->lock);
-    ntvwm_shutdown_carrier_once(state);
-    LeaveCriticalSection(state->lock);
-}
-static void ntvwm_close_for_worker_shutdown(native_membership *state)
-{
-    if(!state->shutdown || WaitForSingleObject(state->shutdown,0)!=WAIT_OBJECT_0)return;
-    EnterCriticalSection(state->lock);
-    ntvwm_shutdown_carrier_once(state);
+    if(!InterlockedCompareExchange(&state->carrier_closing,1,0))
+        terminate_carrier(state,ERROR_CANCELLED);
     LeaveCriticalSection(state->lock);
 }
 static void request_fault_exit(native_membership *state,DWORD error)
@@ -205,8 +188,7 @@ static void request_fault_exit(native_membership *state,DWORD error)
         waits[0]=state->server;waits[1]=state->console_close;waits[2]=state->shutdown;
         wait=WaitForMultipleObjects(3,waits,FALSE,INFINITE);
         if(wait==WAIT_OBJECT_0)service_lost(state);
-        else if(wait==WAIT_OBJECT_0+1)ntvwm_close_for_console_shutdown(state);
-        else if(wait==WAIT_OBJECT_0+2)ntvwm_close_for_worker_shutdown(state);
+        else if(wait==WAIT_OBJECT_0+1 || wait==WAIT_OBJECT_0+2)close_if_requested(state);
         else ntvwm_trace_error("worker-exit-wait",0,
             wait==WAIT_FAILED ? GetLastError() : ERROR_INVALID_STATE);
     }
@@ -219,8 +201,7 @@ static void input_failure(void *context,DWORD error)
 {
     native_membership *state=context;
     close_if_service_lost(state);
-    ntvwm_close_for_console_shutdown(state);
-    ntvwm_close_for_worker_shutdown(state);
+    close_if_requested(state);
     if(WaitForSingleObject(state->quit,0)!=WAIT_TIMEOUT)return;
     request_fault_exit(state,error);
 }
@@ -231,10 +212,10 @@ static DWORD consume_input(void *context)
     /* Only presentation_loop consumes the auto-reset release event. Until
      * it takes this lock and ends presentation, reads belong to this route
      * and final input return includes any keys still pending. */
-    if(state->users && state->presenting && !state->io_released &&
+    if(state->users && state->presenting &&
         WaitForSingleObject(state->quit,0)==WAIT_TIMEOUT) {
         error=ntvwm_presentation_input(state->presentation,GetStdHandle(STD_INPUT_HANDLE),&accepted);
-        if(!error)error=worker_base_input_watch_ack(state->input_watch);
+        if(!error)error=compat_input_readiness_ack(worker_base_input_watch_readiness(state->input_watch));
     } else error=worker_base_input_watch_bind(state->input_watch,NULL);
     LeaveCriticalSection(state->lock);return error;
 }
@@ -245,7 +226,7 @@ static DWORD presentation_loop(void *context)
     DWORD wait,timeout;
     for(;;) {
         EnterCriticalSection(state->lock);
-        timeout=state->presenting && state->users && !state->io_released ? 20 : INFINITE;
+        timeout=state->presenting && state->users ? 20 : INFINITE;
         LeaveCriticalSection(state->lock);
         wait=WaitForMultipleObjects(6,waits,FALSE,timeout);
         if(wait==WAIT_OBJECT_0+3)break;
@@ -253,8 +234,7 @@ static DWORD presentation_loop(void *context)
         if(wait==WAIT_OBJECT_0 || wait==WAIT_OBJECT_0+1 || wait==WAIT_OBJECT_0+2) {
             LeaveCriticalSection(state->lock);
             if(wait==WAIT_OBJECT_0+2)request_fault_exit(state,ERROR_OPERATION_ABORTED);
-            if(wait==WAIT_OBJECT_0)ntvwm_close_for_console_shutdown(state);
-            else ntvwm_close_for_worker_shutdown(state);
+            else close_if_requested(state);
             return error ? error : ERROR_CANCELLED;
         }
         if(wait==WAIT_OBJECT_0+4) {
@@ -278,14 +258,13 @@ static DWORD presentation_loop(void *context)
                 if(output!=INVALID_HANDLE_VALUE)CloseHandle(output);
                 if(!error) {
                     state->presenting=TRUE;
-                    state->io_released=FALSE;
                     if(!SetEvent(state->admission_ready))error=GetLastError();
                 }
             }
         }
         /* Only hidden Console output lacks a change notification. Input and
          * launch admission above never depend on this acquisition timeout. */
-        if(wait==WAIT_TIMEOUT && state->presenting && state->users && !state->io_released)
+        if(wait==WAIT_TIMEOUT && state->presenting && state->users)
             error=ntvwm_presentation_capture(state->presentation,&state->font);
         if(error==ERROR_RETRY)error=0;
         /* Unexpected transport failure is not permission to rediscover or
@@ -301,8 +280,7 @@ static DWORD WINAPI presentation_pump(void *context)
     DWORD error=presentation_loop(context);
     close_if_service_lost(state);
     ntvwm_trace_error("pump",0,error);
-    ntvwm_close_for_console_shutdown(state);
-    ntvwm_close_for_worker_shutdown(state);
+    close_if_requested(state);
     if(!error || WaitForSingleObject(state->quit,0)!=WAIT_TIMEOUT)return error;
     request_fault_exit(state,error);
     return error;
@@ -326,7 +304,6 @@ static void membership_close(native_membership *state)
     if(state->quit)CloseHandle(state->quit);
     if(state->capability)CloseHandle(state->capability);
     if(state->stop_requested)CloseHandle(state->stop_requested);
-    if(state->closed)CloseHandle(state->closed);
     if(state->admission_ready)CloseHandle(state->admission_ready);
     /* Lifecycle handles are borrowed from the connection until disconnect. */
     if(state->io_release)CloseHandle(state->io_release);
@@ -347,10 +324,9 @@ static DWORD membership_initialize(native_membership *state)
     }
     state->quit=CreateEventW(NULL,TRUE,FALSE,NULL);
     state->stop_requested=CreateEventW(NULL,TRUE,FALSE,NULL);
-    state->closed=CreateEventW(NULL,TRUE,FALSE,NULL);
     state->admission_ready=CreateEventW(NULL,TRUE,FALSE,NULL);
     state->route_changed=CreateEventW(NULL,FALSE,FALSE,NULL);
-    if(!state->quit || !state->stop_requested || !state->closed || !state->admission_ready || !state->route_changed)error=GetLastError();
+    if(!state->quit || !state->stop_requested || !state->admission_ready || !state->route_changed)error=GetLastError();
     else error=ERROR_SUCCESS;
     if(!error)error=OpenNtBaseClientOpenNativeBackend(&state->io_release);
     if(!error) {
@@ -511,8 +487,7 @@ int wmain(int argc,WCHAR **argv)
         }
     }
     close_if_service_lost(&membership);
-    ntvwm_close_for_console_shutdown(&membership);
-    ntvwm_close_for_worker_shutdown(&membership);
+    close_if_requested(&membership);
     /* A failed command receive can precede the service process's signalled
      * state. Do not remove its watcher and locally exit during that interval.
      * Use the same admitted exit request/instruction owner as other faults. */

@@ -218,7 +218,7 @@ ret
 %define PDB_DIR 'C:\'
 paired db PDB_DIR,ROLE,'.PRG',0
 %else
-%define PDB_DIR 'O:\tmp\p95\PATCH\'
+%define PDB_DIR 'O:\tmp\n64\p95\PATCH\'
 %endif
 running db PDB_DIR,ROLE,'.RUN',0
 peer db PDB_DIR,PEER,'.RUN',0

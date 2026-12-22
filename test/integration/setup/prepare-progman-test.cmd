@@ -6,7 +6,7 @@ set "stage=%~f1"
 set "source=%~f2"
 set "invalid="
 for /f "delims=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-" %%I in ("%~nx1") do set "invalid=1"
-for %%I in ("%stage%\..") do if /i not "%%~fI"=="O:\tmp" set "invalid=1"
+for %%I in ("%stage%\..") do if /i not "%%~fI"=="O:\tmp\n64" set "invalid=1"
 if defined invalid exit /b 2
 if not exist "%stage%\.ntvdm64-test-stage.json" exit /b 2
 for %%I in (MAIN.GRP ACCESSOR.GRP GAMES.GRP STARTUP.GRP) do (

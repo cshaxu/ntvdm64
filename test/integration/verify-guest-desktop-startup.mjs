@@ -65,8 +65,7 @@ export async function verifyGuestDesktopStartup(options) {
     const source = fs.realpathSync(InstallSource);
     const observer = fs.realpathSync(Observer);
     const packageRoot = fs.realpathSync(PackageRoot);
-    const copyVersion = version === '95' ? '95' : '31';
-    const destination = path.resolve(ProbeInstallRoot ?? freshGuestProbePath(copyVersion, source));
+    const destination = path.resolve(ProbeInstallRoot ?? freshGuestProbePath(version, source));
     const out = path.resolve(OutputRoot);
     const patch = path.join(destination, 'PATCH');
     const release = path.join(repo, 'assets/release');
@@ -100,7 +99,7 @@ export async function verifyGuestDesktopStartup(options) {
 
     assert(!fs.existsSync(destination) && !fs.existsSync(out), 'Use a fresh owned installation and log root');
     try {
-        const copy = await prepareGuestProbeCopy({ Version: copyVersion, InstallSource: source, InstallRoot: destination, OutputRoot: out,
+        const copy = await prepareGuestProbeCopy({ Version: version, InstallSource: source, InstallRoot: destination, OutputRoot: out,
             DriverImage: path.join(release, 'mltitask.386'), InstanceDriver: path.join(release, 'insignia.386') });
         if (NoExitSound === '1') quietExitSound();
         const needWave = version === '95' || /^\s*(Wave|MIDI\d*)\s*=\s*[^;\s]/im.test(fs.readFileSync(path.join(source, 'SYSTEM.INI'), 'latin1'));

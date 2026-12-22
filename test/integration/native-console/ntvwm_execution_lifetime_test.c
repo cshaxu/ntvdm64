@@ -1,7 +1,6 @@
 #include "ntvwm-exe/execution.h"
 #include "common/protocol/frontend_protocol.h"
 #include "common/codec/native_launch.h"
-#include "worker-base/connection.h"
 #include <stdio.h>
 
 static FILE *log_file;
@@ -58,6 +57,7 @@ DWORD OpenNtBaseClientNativeStartupResult(DWORD generation,DWORD request,DWORD s
             !DuplicateHandle(GetCurrentProcess(),receipt,GetCurrentProcess(),&result->receipt,
                 SYNCHRONIZE,FALSE,0))return GetLastError();
     }
+    if(status)fprintf(log_file,"startup generation=%lu status=%lu\n",generation,status);
     result->status=status;
     return SetEvent(result->ready) ? ERROR_SUCCESS : GetLastError();
 }
@@ -176,7 +176,7 @@ static void launch_packet_boundaries(void)
     view.fields[3].size=MAXDWORD;
     CHECK(native_launch_validate(&view)==ERROR_INVALID_DATA);
     environment[count-2]=L'A';environment[count]=0;
-    CHECK(native_launch_view(&view,&start)==ERROR_BUFFER_OVERFLOW);
+    CHECK(native_launch_view(&view,&start)==ERROR_INVALID_PARAMETER);
     HeapFree(GetProcessHeap(),0,environment);
 }
 static void malformed_commands(void)
@@ -330,15 +330,27 @@ static void target_case(BOOL held,DWORD io_error,DWORD broker_error)
 }
 static DWORD gui_forbidden_io(void *context,HANDLE stop)
 { (void)context;(void)stop;CHECK(FALSE);return ERROR_ACCESS_DENIED; }
-static DWORD count_start(void *context,HANDLE stop)
-{ (void)stop;++*(unsigned *)context;return ERROR_BUSY; }
-static void character_start_gate(void)
+static void character_start_gate(BOOL configured)
 {
-    unsigned calls=0;
-    CHECK(!worker_base_start_character_io(FALSE,NULL,NULL,NULL));
-    CHECK(!worker_base_start_character_io(FALSE,count_start,&calls,NULL) && calls==0);
-    CHECK(worker_base_start_character_io(TRUE,NULL,NULL,NULL)==ERROR_INVALID_PARAMETER);
-    CHECK(worker_base_start_character_io(TRUE,count_start,&calls,NULL)==ERROR_BUSY && calls==1);
+    ntvwm_executions *owner=NULL;
+    resume_state state={0,ERROR_BUSY,0};
+    ntvwm_execution_io io={&state,resume_begin,NULL,resume_release};
+    VDM_NATIVE payload={0};
+    CHECK(!ntvwm_executions_open(&owner));if(!owner)return;
+    if(configured)ntvwm_executions_bind_io(owner,&io);
+    if(!make_target_packet(L"--completed-target",NULL,&payload)) {
+        unsigned id=submit(owner,&payload,SENDER_ACCESS,0,1);
+        if(id) {
+            startup_observation *result=collect(id);
+            CHECK(result && result->status==(configured ? ERROR_BUSY : ERROR_INVALID_PARAMETER));
+            CHECK(result && !result->target && !result->receipt);
+            CHECK(!ntvwm_executions_wait_idle(owner));
+            dispose_observation(id);
+        }
+    }
+    ntvwm_executions_close(owner);
+    CHECK(state.sequence==(configured ? 1u : 0u));
+    native_launch_free(&payload);
 }
 static void raw_failed_create_control(void)
 {
@@ -446,7 +458,6 @@ int wmain(int argc,WCHAR **argv)
         fclose(log_file);return failures ? 1 : 0;
     }
     if(argc!=2 || _wfopen_s(&log_file,argv[1],L"wx"))return 2;
-    character_start_gate();
     invalid_arguments_do_not_allocate();launch_packet_boundaries();target_case(TRUE,0,0);
     {HANDLE input=NULL,output=NULL;CHECK(CreatePipe(&input,&output,NULL,0));
         if(input)CloseHandle(input);if(output)CloseHandle(output);}
@@ -455,7 +466,11 @@ int wmain(int argc,WCHAR **argv)
      * code. The unchanged aggregate assertion below still covers all repeated
      * production requests, including real GUI creation failures. */
     raw_failed_create_control();
+    /* Windows retains DBWinMutex on first debug output. Include that
+     * process-wide handle in the baseline before any failed GUI launches. */
+    OutputDebugStringA("NTVWM lifetime fixture starting\n");
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&baseline));
+    character_start_gate(FALSE);character_start_gate(TRUE);
     malformed_commands();concurrent_io_cancellation();target_case(TRUE,0,0);
     gui_startup_releases_execution();
     {unsigned attempt;for(attempt=0;attempt<8;++attempt)gui_startup_failure_cleans_request();}

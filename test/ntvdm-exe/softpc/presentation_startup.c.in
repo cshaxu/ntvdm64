@@ -4,7 +4,8 @@
 static BOOL StreamIoSwitchOn, presentation_only, window_mode;
 static DWORD begin_error, query_error;
 static int query_result=1, queries;
-static DWORD ntvdm_console_client_begin(void *owner) {
+typedef struct session session;
+static DWORD ntvdm_console_client_begin(session *owner) {
     (void)owner; return begin_error;
 }
 static int ntvdm_console_window_query(DWORD mode,LONG values[4]) {
@@ -20,20 +21,20 @@ int main(void) {
     /* Window selection must preserve native Console exit/restore semantics. */
     for(int window=0;window!=2;++window) {
         window_mode=window;presentation_only=FALSE;StreamIoSwitchOn=TRUE;
-        CHECK(begin_character_io(NULL,NULL)==0);CHECK(StreamIoSwitchOn);
+        CHECK(begin_character_io(NULL)==0);CHECK(StreamIoSwitchOn);
     }
     /* A frame-only VM needs stream disabled before the first video tick. */
     presentation_only=TRUE;StreamIoSwitchOn=TRUE;
-    CHECK(begin_character_io(NULL,NULL)==0);CHECK(!StreamIoSwitchOn);
+    CHECK(begin_character_io(NULL)==0);CHECK(!StreamIoSwitchOn);
     /* Never re-enable an option disabled by another owner. */
     presentation_only=FALSE;
-    CHECK(begin_character_io(NULL,NULL)==0);CHECK(!StreamIoSwitchOn);
+    CHECK(begin_character_io(NULL)==0);CHECK(!StreamIoSwitchOn);
     StreamIoSwitchOn=TRUE;query_result=0;query_error=ERROR_NOT_READY;
-    CHECK(begin_character_io(NULL,NULL)==ERROR_NOT_READY);CHECK(StreamIoSwitchOn);
+    CHECK(begin_character_io(NULL)==ERROR_NOT_READY);CHECK(StreamIoSwitchOn);
     query_result=-1;
-    CHECK(begin_character_io(NULL,NULL)==ERROR_INVALID_STATE);CHECK(StreamIoSwitchOn);
+    CHECK(begin_character_io(NULL)==ERROR_INVALID_STATE);CHECK(StreamIoSwitchOn);
     queries=0;begin_error=ERROR_ACCESS_DENIED;
-    CHECK(begin_character_io(NULL,NULL)==ERROR_ACCESS_DENIED);CHECK(queries==0);
+    CHECK(begin_character_io(NULL)==ERROR_ACCESS_DENIED);CHECK(queries==0);
     puts("PASS native Window, frame-only VM, disabled option and startup errors");
     return 0;
 }

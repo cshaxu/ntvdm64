@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { scratchDirectory, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { packageBinaryRoot, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { defaultGuestInstallRoots, freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { mappedInstall, defaultGuestInstallRoots, freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 
 const { PackageRoot, InstallSource = defaultGuestInstallRoots['95'], OutputRoot, Observer, W9xfat = '0', NoMapping = '0' } =
@@ -21,7 +20,7 @@ const destination = freshGuestProbePath('95', source);
 const release = path.join(repo, 'assets/release');
 const image = noMapping ? undefined : fs.realpathSync(path.join(fixtureRoot, w9xfat ? 'setup-addon/MULTIPM.EXE' : 'W31MAP.EXE'));
 assert(fs.existsSync(path.join(process.env.SystemRoot, 'win.ini')), 'Hidden-host-file control is absent');
-const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot ?? path.join(fixtureRoot, 'win95-' + randomUUID())]);
+const out = OutputRoot ? freshEvidence('OutputRoot', ['--output-root', OutputRoot]) : scratchDirectory('win95');
 const copyRoot = path.join(out, 'install');
 const stage = path.join(out, 'package');
 const preflight = await runOwned(observer, ['--environment-check', '9', path.join(out, 'environment.txt')],
@@ -42,8 +41,12 @@ try {
     }, { retireOwnedUsers: true });
     await runGuestCommand('select-guest-launch', [destination, copy.Task, '95', '0', '0', 'select'], out, 'select-launch.log');
 
-    const c = path.join(destination, 'drivec');
-    fs.mkdirSync(c);
+    const mappedRoot = mappedInstall.test(destination);
+    assert(!mappedRoot || !noMapping, 'A C:\\WINDOWS installation requires C: mapping; use a native installation for --no-mapping');
+    const c = mappedRoot ? path.dirname(destination) : path.join(destination, 'drivec');
+    if (!mappedRoot) fs.mkdirSync(c);
+    for (const name of ['MARKER.TXT', 'MULTIPM.TXT', 'W31MAP.TXT'])
+        assert(!fs.existsSync(path.join(c, name)), 'Stale drive witness: ' + name);
     fs.writeFileSync(path.join(c, 'MARKER.TXT'), w9xfat ? 'C' : 'MAPPED', 'ascii');
     const ini = path.join(stage, 'ntvdm64.ini');
     if (!noMapping) {
@@ -54,8 +57,8 @@ try {
             fs.writeFileSync(path.join(d, 'MARKER.TXT'), 'D', 'ascii');
             fs.appendFileSync(ini, 'D=' + d + '\r\n', 'ascii');
             fs.copyFileSync(path.join(release, 'W9XFAT.DLL'), path.join(packageBinaryRoot(stage), 'W9XFAT.DLL'));
-            fs.copyFileSync(path.join(release, 'W9XFAT.SYS'), path.join(c, 'W9XFAT.SYS'));
-            fs.appendFileSync(path.join(destination, 'PATCH/CONFIG.NT'), '\r\ndevice=C:\\W9XFAT.SYS\r\n', 'ascii');
+            if (!mappedRoot) fs.copyFileSync(path.join(release, 'W9XFAT.SYS'), path.join(c, 'W9XFAT.SYS'));
+            if (!mappedRoot) fs.appendFileSync(path.join(destination, 'PATCH/CONFIG.NT'), '\r\ndevice=C:\\W9XFAT.SYS\r\n', 'ascii');
         }
         fs.copyFileSync(ini, path.join(out, 'ntvdm64.ini'));
     }
@@ -95,5 +98,6 @@ try {
         }
     } finally {
         removeGuestProbeCopy(destination, copyRoot, InstallSource);
+        fs.rmSync(stage, { recursive: true, force: true });
     }
 }

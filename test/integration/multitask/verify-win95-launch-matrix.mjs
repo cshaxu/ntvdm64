@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
-import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { guestWindowsPath, freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 import { buildMouseTools, prepareWindowsScheduling } from './windows-scheduling.mjs';
 
@@ -52,7 +52,7 @@ for (const dosonly of schedule ? [0] : [0, 1]) {
             const enabled = fs.readFileSync(path.join(install, 'SYSTEM.INI'), 'latin1').split(/\r?\n/)
                 .map(line => line.trim().toLowerCase());
             for (const [name, active] of [['INSIGNIA.386', true], ['MLTITASK.386', Boolean(multitask)]]) {
-                assert.equal(enabled.includes(('device=' + path.join(install, 'PATCH', name)).toLowerCase()), active, 'Unexpected enabled driver: ' + name);
+                assert.equal(enabled.includes(('device=' + path.join(guestWindowsPath(install), 'PATCH', name)).toLowerCase()), active, 'Unexpected enabled driver: ' + name);
             }
             const runtime = schedule ? await prepareWindowsScheduling({
                 install, out: task, packageRoot: PackageRoot, observer, route: native ? 'native' : 'dos', multitask

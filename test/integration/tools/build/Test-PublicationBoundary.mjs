@@ -1,3 +1,4 @@
+import { checkedPath } from '../../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -63,7 +64,7 @@ try {
     const [, , option, target, ...rest] = process.argv;
     assert((option === '--output' || option === '-Output') && target && !rest.length,
         'Usage: node Test-PublicationBoundary.mjs --output <new-directory>');
-    const out = path.resolve(target);
+    const out = checkedPath(target, { buildOnly: true });
     fs.mkdirSync(out);
     const check = path.join(repo, 'tools/build/addon/check-destination.cmd');
     const cases = [

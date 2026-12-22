@@ -1,10 +1,11 @@
+import { checkedPath } from '../support/output-path.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const crlf = rows => rows.join('\r\n') + '\r\n';
 
 export function prepareFrontendChain({ kinds, binary, tests, evidence, events, gui, stem = '' }) {
-    fs.mkdirSync(tests, { recursive: true });
+    checkedPath(tests, { mkdir: true });
     const launcher = path.join(binary, 'run16.exe');
     const command = path.join(binary, 'COMMAND.COM');
     const probe = path.join(binary, 'CTEST.EXE');

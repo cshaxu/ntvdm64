@@ -141,17 +141,15 @@ DWORD ntvdm_console_client_begin(session *owner)
     if(error){console_client_destroy(client);return error;}
     client->input_watch=worker_base_input_watch_create(NULL,NULL,NULL,client->activation.stop,
         NULL,NULL,NULL,NULL,console_input_failed,client);
-    client->mouse.input_ready=worker_base_input_watch_event(client->input_watch);
+    if(!client->input_watch){error=GetLastError();console_client_destroy(client);return error;}
+    client->endpoint.input_readiness=worker_base_input_watch_readiness(client->input_watch);
+    client->mouse.input_ready=client->endpoint.input_readiness->wake;
     client->activation.endpoint=&client->endpoint;
     client->activation.mouse=&client->mouse;
     client->activation.invoke=service_activation;
     client->activation.context=client;
-    error=client->input_watch ? ERROR_SUCCESS : GetLastError();
-    if (!error) error=compat_console_activate(&client->activation, TRUE);
-    if (error) {
-        console_client_destroy(client);return error;
-    }
-    client->endpoint.input_readiness=worker_base_input_watch_readiness(client->input_watch);
+    error=compat_console_activate(&client->activation, TRUE);
+    if(error){console_client_destroy(client);return error;}
     client->endpoint.activation=&client->activation;
     owner->host_context.mouse=&client->mouse;
     owner->host_context.console_endpoint=&client->endpoint;

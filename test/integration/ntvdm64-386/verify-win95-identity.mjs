@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { guestWindowsPath, mapGuestDrive, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
 import { buildVmIdentity } from './build-vm-identity.mjs';
 import { readIdentityReceipt, readReuseReceipt, vmIdentitySignature, writeIdentityJson } from './vm-identity-receipts.mjs';
@@ -47,7 +47,7 @@ async function producer(arch,target,label) {
     assert.equal(result.exit,0,label+' failed');
 }
 function createPif(file,title,target) {
-    return own(pif,['create',patch(file),'--title',title,'--program',patch(target),'--directory',patch(''),
+    return own(pif,['create',patch(file),'--title',title,'--program',path.join(guestWindowsPath(dest),'PATCH',target),'--directory',path.join(guestWindowsPath(dest),'PATCH'),
         '--arguments','','--config','','--autoexec','','--close-on-exit','--w386-flags','0x21002','--min-memory','128','--max-memory','640'],
         'pif-'+file,10000);
 }
@@ -104,12 +104,13 @@ async function prepare(){
     await runGuestCommand('prepare-guest-witness',[dest,task,out('controller.exe'),'controller'],task,'prepare-controller.log');
 }
 async function observe(stage,binary){
+    mapGuestDrive(stage, dest);
     saveRuntimeManifest(stage,runtime('manifest.json'));
     const keep=new Set(['SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE',
         'PROCESSOR_IDENTIFIER','OS','PSEXECUTIONPOLICYPREFERENCE']);
     const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>keep.has(key.toUpperCase())));
     const host=process.env.SystemRoot, report=runtime('observer.txt');
-    Object.assign(env,{PATH:binary+';'+path.join(host,'System32')+';'+host,TEMP:'O:\\tmp',TMP:'O:\\tmp',
+    Object.assign(env,{PATH:binary+';'+path.join(host,'System32')+';'+host,TEMP:'O:\\tmp\\n64',TMP:'O:\\tmp\\n64',
         MVDM_OBSERVER_PRIVATE_DESKTOP:'1',MVDM_OBSERVER_OWN_JOB:'1',
         MVDM_OBSERVER_SERIAL_NTVDM:path.join(binary,'ntvdm.exe')});
     if(comspec){

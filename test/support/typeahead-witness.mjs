@@ -1,3 +1,4 @@
+import { checkedPath } from './output-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,5 +61,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const read = file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
     const snapshots = args.slice(count * 2).map((file, index) => ({ line: index + 1, text: read(file) }));
     const witnesses = assertTypeaheadWitness(read(before), snapshots, commands, lines);
-    fs.writeFileSync(output, JSON.stringify(witnesses, null, 2) + '\n', { flag: 'wx' });
+    fs.writeFileSync(checkedPath(output), JSON.stringify(witnesses, null, 2) + '\n', { flag: 'wx' });
 }

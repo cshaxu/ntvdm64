@@ -16,6 +16,8 @@ string(FIND "${_check_binary}" "${_check_cache}" _inside)
 if(NOT _inside EQUAL 0 OR _check_binary STREQUAL _check_cache)
   message(FATAL_ERROR "Ninja build trees must be strictly below ${_cache_root}")
 endif()
+include("${CMAKE_CURRENT_LIST_DIR}/OutputPath.cmake")
+require_build_output("${NTVDM_REPO}" "${_binary}")
 # Do not accept an alias through a junction/symlink into another tree.
 string(TOLOWER "${_binary}" _spelled)
 string(TOLOWER "${_real_binary}" _resolved)
@@ -34,6 +36,7 @@ if(NTVDM_USE_CCACHE)
   if(NOT EXISTS "${NTVDM_CCACHE_EXECUTABLE}")
     message(FATAL_ERROR "Selected ccache does not exist")
   endif()
+  require_build_output("${NTVDM_REPO}" "${NTVDM_REPO}/build/.ccache/tmp")
   file(MAKE_DIRECTORY "${NTVDM_REPO}/build/.ccache/tmp")
   # Command-line settings override inherited cache paths on direct Ninja builds.
   set(NTVDM_COMPILER_LAUNCHER "${NTVDM_CCACHE_EXECUTABLE}"

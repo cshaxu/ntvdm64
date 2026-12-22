@@ -1,17 +1,18 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { shortRoot, scratchDirectory, cmdLine, hashFile, repo, runOwned } from '../../support/fixture-process.mjs';
 
 const drivers = ['w9xcore.386', 'w9xcore.sys', 'w9xtimer.386', 'W9XTIMER.DLL', 'w9xlfn.386', 'W9XLFN.DLL', 'W9XFAT.SYS', 'W9XFAT.DLL'];
 const enhanced = ['INSIGNIA.386', 'MLTITASK.386'];
 const helper = path.join(repo, 'build/.ninja/build-tools/prepare-test-inputs.cmd');
 assert(fs.statSync(helper).isFile(), 'Existing prepare-test-inputs helper is required');
-const evidence = fs.mkdtempSync(path.join(repo, 'build/select95-'));
+const evidence = scratchDirectory('select95');
+try {
 const at = name => path.join(evidence, name);
 const release = at('assets/release');
 const selector = at('test/integration/setup/select-guest-launch.cmd');
-const tmp = fs.realpathSync('O:/tmp');
+const tmp = shortRoot();
 for (const dir of ['tools/win95-setup', 'tools/common', 'test/integration/setup', 'assets/release'])
     fs.mkdirSync(at(dir), { recursive: true });
 fs.copyFileSync(path.join(repo, 'test/integration/setup/select-guest-launch.cmd'), selector);
@@ -26,7 +27,7 @@ const rows = [];
 for (const name of ['success', ...drivers, 'wrong-owner']) {
     const task = at(name);
     fs.mkdirSync(task);
-    const dest = fs.mkdtempSync(path.join(tmp, 'sel95-'));
+    const dest = scratchDirectory('sel95', tmp);
     const patch = path.join(dest, 'PATCH');
     const missing = drivers.includes(name);
     function assertOwnedTemp() {
@@ -60,6 +61,7 @@ for (const name of ['success', ...drivers, 'wrong-owner']) {
         fs.rmSync(dest, { recursive: true });
     }
 }
-writeJson(at('result.json'), { cases: rows, selector_sha256: hashFile(selector).toLowerCase(),
-    helper_sha256: hashFile(helper).toLowerCase(), scope: 'owned-copy preparation with explicit launcher double, no guest launch' });
-console.log('PASS ' + rows.length + ' cases: ' + evidence);
+console.log('PASS ' + rows.length + ' cases');
+} finally {
+    fs.rmSync(evidence, { recursive: true });
+}

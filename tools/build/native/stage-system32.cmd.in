@@ -27,6 +27,7 @@ set "failure=Require a fresh repository-build staging root"
 call :within "%OutputRoot%"
 if errorlevel 1 goto fail
 if exist "%OutputRoot%" goto fail
+"@NTVDM_STAGE_NODE@" "%repo%\test\support\output-path.mjs" build "%OutputRoot%" || goto fail
 set "guestWorker=%BuildCache%\ntvdm.exe"
 if defined DiagnosticNtvdm for %%I in ("%DiagnosticNtvdm%") do set "DiagnosticNtvdm=%%~fI"
 if defined DiagnosticNtvdm (

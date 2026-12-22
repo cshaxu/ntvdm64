@@ -162,12 +162,54 @@ function rejects(options, source = pkg) {
     let stage;
     try { stage = stagePhysicalRuntime(source, options); }
     catch (error) {
-        assert.match(error.message, /CMD physical staging failed/);
+        assert(error.code === 'ENOENT' || error.code === 'ERR_ASSERTION', error.message);
         return;
     }
     removePhysicalRuntimeStage(stage, observer);
     assert.fail('Unexpected stage success: ' + JSON.stringify(options));
 }
+{
+    // Two batches run through the real runtime entry. The first owner dies
+    // before cleanup. The next batch must reclaim that slot, not skip it.
+    const sample = path.join(out, 'restage');
+    fs.mkdirSync(sample);
+    const payload = path.join(sample, 'run16.exe');
+    fs.writeFileSync(payload, 'long first payload');
+    fs.writeFileSync(path.join(sample, 'obsolete'), 'obsolete');
+    const runtimeModule = new URL('../../integration/observation/runtime-package.mjs', import.meta.url).href;
+    const abandoned = spawn(process.execPath, ['--input-type=module', '-e',
+        "import {stagePhysicalRuntime} from '" + runtimeModule + "';" +
+        "process.on('message',()=>{});process.send(stagePhysicalRuntime(process.argv[1],{runtimeImages:['run16.exe']}));", sample],
+    { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
+    const dead = once(abandoned, 'exit');
+    let first, fileId;
+    try {
+        [first] = await Promise.race([once(abandoned, 'message'), dead.then(() => { throw Error('Early stage exit'); })]);
+        fileId = fs.statSync(path.join(first.root, 'run16.exe'), { bigint: true }).ino;
+        fs.writeFileSync(path.join(first.root, 'temporary'), 'left by interrupted guest');
+        withStage(sample, { runtimeImages: ['run16.exe'] }, root => assert.notEqual(root, first.root));
+    } finally {
+        if (abandoned.exitCode === null && abandoned.signalCode === null) abandoned.kill();
+        await dead;
+    }
+    fs.unlinkSync(path.join(sample, 'obsolete'));
+    for (const text of ['new', 'x']) {
+        fs.writeFileSync(payload, text);
+        withStage(sample, { runtimeImages: ['run16.exe'] }, root => {
+            assert.equal(root, first.root);
+            const image = path.join(root, 'run16.exe');
+            assert.equal(fs.statSync(image, { bigint: true }).ino, fileId);
+            assert.equal(fs.readFileSync(image, 'utf8'), text);
+            assert(!fs.existsSync(path.join(root, 'obsolete')));
+            assert(!fs.existsSync(path.join(root, 'temporary')));
+            if (text === 'new') assert.equal(spawnSync('attrib.exe', ['+H', image], { windowsHide: true }).status, 0);
+            fs.writeFileSync(path.join(root, 'temporary'), 'temporary');
+        });
+    }
+    console.log('PASS concurrent slot, killed owner, same file ID, truncation and obsolete file removal');
+
+}
+
 withStage(pkg, {}, root => {
     assert.deepEqual(read(path.join(root, manifestName)), rows);
     for (const row of rows) {

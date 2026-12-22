@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { stagePackage, parkPackage } from './stage-package.mjs';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,32 +59,19 @@ export function invokeRuntimeCmd(script, args, timeout = 120000) {
 
 const runtimeStageMarker = '.ntvdm64-test-stage.json';
 
-export function stagePhysicalRuntime(packageRoot, {
-    runtimeImages, topLevelNames, testFiles, testSubdirectory,
-    testInBinary, nativePeers, testBesideBinary, replaceTestFiles
-} = {}) {
-    const source = fs.realpathSync(packageRoot);
-    assert(!runtimeImages || runtimeImages.length, 'At least one runtime image is required');
-    const args = ['-PackageRoot', source];
-    for (const [option, items] of [
-        ['RuntimeImage', runtimeImages], ['Include', topLevelNames], ['TestFile', testFiles], ['NativePeer', nativePeers]
-    ]) {
-        for (const item of items ?? []) args.push('-' + option, item);
-    }
-    if (testSubdirectory) args.push('-TestSubdirectory', testSubdirectory);
-    if (testInBinary) args.push('-TestInBinary');
-    if (testBesideBinary) args.push('-TestBesideBinary');
-    if (replaceTestFiles) args.push('-ReplaceTestFiles');
-    const result = invokeRuntimeCmd('build/.ninja/build-tools/stage-runtime.cmd', args);
-    const root = result.stdout.trim();
-    assert(result.status === 0 && root, 'CMD physical staging failed: ' + result.stderr.trim());
-    assert.match(root, /^O:\\tmp\\n[0-9a-f]{3}$/i, 'Invalid short runtime stage receipt');
-    return { root, source };
+export function stagePhysicalRuntime(packageRoot, options = {}) {
+    const observer = path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe');
+    return stagePackage(packageRoot, options, (root, source) => {
+        assertNoStageUsers(root, observer);
+        if (!source || !fs.existsSync(path.join(root, runtimeStageMarker))) return false;
+        verifyRuntimeStage({ root, source });
+        return true;
+    });
 }
 
 function verifyRuntimeStage(stage) {
     const { root, source } = stage;
-    assert.match(root, /^O:\\tmp\\n[0-9a-f]{3}$/i, 'Refuse to remove a non-stage path');
+    assert.match(root, /^O:\\tmp\\n64\\[0-9a-f]$/i, 'Refuse to remove a non-stage path');
     assert(fs.realpathSync(root).toLowerCase() === root.toLowerCase(), 'Linked runtime stage');
     const marker = JSON.parse(fs.readFileSync(path.join(root, runtimeStageMarker), 'utf8'));
     assert(marker.schema === 1 && marker.source === source && Array.isArray(marker.binaries) && marker.binaries.length,
@@ -99,7 +87,7 @@ function verifyRuntimeStage(stage) {
 
 export function inspectPhysicalRuntimeStage(root) {
     const physical = fs.realpathSync(root);
-    assert.match(physical, /^O:\\tmp\\n[0-9a-f]{3}$/i, 'Require a physical runtime stage');
+    assert.match(physical, /^O:\\tmp\\n64\\[0-9a-f]$/i, 'Require a physical runtime stage');
     const { source } = JSON.parse(fs.readFileSync(path.join(physical, runtimeStageMarker), 'utf8'));
     const stage = { root: physical, source };
     verifyRuntimeStage(stage);
@@ -121,14 +109,6 @@ export function runtimeWorkerPid(observer, stage) {
     return workers[0]?.split('\t')[0];
 }
 
-function removeVerifiedStageDirectory(root) {
-    for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
-        assert(!entry.isSymbolicLink() && !['.git', '.hg', '.svn'].includes(entry.name.toLowerCase()),
-            'Runtime stage contains a linked or version-control entry');
-    }
-    fs.rmSync(root, { recursive: true, maxRetries: 8, retryDelay: 150 });
-}
-
 function stopVerifiedStageUsers(root, observer) {
     const retirement = spawnSync(observer, ['--retire-package-users', root], {
         windowsHide: true, encoding: 'utf8', timeout: 15000
@@ -145,7 +125,7 @@ function assertNoStageUsers(root, observer) {
 export function removePhysicalRuntimeStage(stage, observer) {
     verifyRuntimeStage(stage);
     assertNoStageUsers(stage.root, observer);
-    removeVerifiedStageDirectory(stage.root);
+    parkPackage(stage.root);
 }
 
 export function retirePhysicalRuntimeUsers(stage, observer) {
@@ -157,7 +137,7 @@ export function retirePhysicalRuntimeUsers(stage, observer) {
 
 export function retirePhysicalRuntimeStage(stage, observer) {
     const retired = retirePhysicalRuntimeUsers(stage, observer);
-    removeVerifiedStageDirectory(stage.root);
+    parkPackage(stage.root);
     return retired;
 }
 
@@ -165,7 +145,7 @@ export function retirePhysicalRuntimeStage(stage, observer) {
 // A long source path still needs one physical short stage for DOS.
 export async function withReadOnlyRuntime(packageRoot, observer, run) {
     const root = fs.realpathSync(packageRoot);
-    if (!/^O:\\tmp\\n[0-9a-f]{3}$/i.test(root))
+    if (!/^O:\\tmp\\n64\\[0-9a-f]$/i.test(root))
         return withPhysicalRuntimeStage(root, observer, run);
     const binary = packageBinaryRoot(root);
     assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
@@ -199,7 +179,7 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
                 remaining = liveUsers();
             }
         }
-        removeVerifiedStageDirectory(stage.root);
+        parkPackage(stage.root);
     }
 }
 

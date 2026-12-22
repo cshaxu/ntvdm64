@@ -244,20 +244,20 @@ dde_service_h: dd 0
 dde_topic_h: dd 0
 dde_conv: dd 0
 dde_service: db 'PROGMAN',0
-dde_main: db '[CreateGroup(Main,O:\tmp\q31\PATCH\DDEMAIN.GRP)]',0
+dde_main: db '[CreateGroup(Main,O:\tmp\n64\q31\PATCH\DDEMAIN.GRP)]',0
 dde_main_end:
-dde_fileman: db '[AddItem(O:\tmp\q31\WINFILE.EXE,File Manager)]',0
+dde_fileman: db '[AddItem(O:\tmp\n64\q31\WINFILE.EXE,File Manager)]',0
 dde_fileman_end:
-dde_accessories: db '[CreateGroup(Accessories,O:\tmp\q31\PATCH\DDEACC.GRP)]',0
+dde_accessories: db '[CreateGroup(Accessories,O:\tmp\n64\q31\PATCH\DDEACC.GRP)]',0
 dde_accessories_end:
-dde_notepad: db '[AddItem(O:\tmp\q31\NOTEPAD.EXE,Notepad)]',0
+dde_notepad: db '[AddItem(O:\tmp\n64\q31\NOTEPAD.EXE,Notepad)]',0
 dde_notepad_end:
-dde_games: db '[CreateGroup(Games,O:\tmp\q31\PATCH\DDEGAME.GRP)]',0
+dde_games: db '[CreateGroup(Games,O:\tmp\n64\q31\PATCH\DDEGAME.GRP)]',0
 dde_games_end:
-dde_winmine: db '[AddItem(O:\tmp\q31\WINMINE.EXE,Minesweeper)]',0
+dde_winmine: db '[AddItem(O:\tmp\n64\q31\WINMINE.EXE,Minesweeper)]',0
 dde_winmine_end:
-dde_startup: db '[CreateGroup(StartUp,O:\tmp\q31\PATCH\DDESTART.GRP)]',0
+dde_startup: db '[CreateGroup(StartUp,O:\tmp\n64\q31\PATCH\DDESTART.GRP)]',0
 dde_startup_end:
-dde_result_name: db 'O:\tmp\q31\PATCH\DDE.BIN',0
+dde_result_name: db 'O:\tmp\n64\q31\PATCH\DDE.BIN',0
 data_end:
 image_end:

@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, fixtureOptions, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { scratchDirectory, buildOwnedPath, fixtureOptions, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 import { observeDos, observer, stageDos } from './observe-private-dos.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest } from '../observation/runtime-package.mjs';
 
@@ -18,8 +17,8 @@ for (let index = 0; index < args.length; ++index) {
 }
 const { PackageRoot, OutputRoot } = fixtureOptions(['PackageRoot'], ['OutputRoot'], options);
 const fixtureRoot = path.join(repo, 'build/private-drives');
-const out = buildOwnedPath(OutputRoot ?? path.join(fixtureRoot, 'multivol-' + randomUUID()));
-fs.mkdirSync(out);
+const out = OutputRoot ? buildOwnedPath(OutputRoot) : scratchDirectory('multivol');
+if (OutputRoot) fs.mkdirSync(out);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const missingDll = flags.has('missing');
 const duplicateDriver = flags.has('duplicate');

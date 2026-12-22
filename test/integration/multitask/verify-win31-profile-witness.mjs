@@ -12,7 +12,7 @@ assert(['profile', 'dde'].includes(Witness), 'Expected profile or dde witness');
 assert(/^(std|386)-dosonly[01]$/.test(Case) && (Witness === 'dde' || Case.startsWith('386-')), 'Unsupported witness profile');
 assert(/^[01]$/.test(ExpectUnwrittenProfile) && (Witness === 'dde' || ExpectUnwrittenProfile === '0'), 'Invalid baseline control');
 
-const templateRoot = 'O:\\tmp\\q31';
+const templateRoot = 'O:\\tmp\\n64\\q31';
 const install = freshGuestProbePath('31', InstallSource);
 const out = path.resolve(OutputRoot);
 const release = path.join(repo, 'assets/release');

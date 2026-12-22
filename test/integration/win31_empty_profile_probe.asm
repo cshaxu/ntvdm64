@@ -196,7 +196,7 @@ boot_name: db '@W31_BOOT_PATH@',0
 times 128-($-boot_name) db 0
 ready_name: db '@W31_READY_PATH@',0
 times 128-($-ready_name) db 0
-result_name: db 'O:\tmp\q31\PATCH\APITEST.BIN',0
+result_name: db 'O:\tmp\n64\q31\PATCH\APITEST.BIN',0
 probe_status: dw 0,0
 prog_status: dw 0,0
 direct_handle: dw 0
@@ -205,11 +205,11 @@ direct_write: dw 0
 direct_read_zero: dw 0
 direct_read_four: dw 0
 read_buffer: times 4 db 0
-direct_name: db 'O:\tmp\q31\PATCH\DIRECT.BIN',0
+direct_name: db 'O:\tmp\n64\q31\PATCH\DIRECT.BIN',0
 direct_text: db 'PASS'
 section_name: db 'Groups',0
 key_name: db 'Group1',0
-group_path: db 'O:\tmp\q31\MAIN.GRP',0
+group_path: db 'O:\tmp\n64\q31\MAIN.GRP',0
 probe_ini: db 'PTEST.INI',0
 prog_ini: db 'PROGMAN.INI',0
 data_end:

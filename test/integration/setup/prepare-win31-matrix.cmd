@@ -15,9 +15,15 @@ for %%I in ("%~dp0..\..\..") do set "ROOT=%%~fI"
 set "DEST=%~f2"
 set "TASK=%~f3"
 set "ALLOWED="
-for %%I in ("%DEST%\..") do if /i "%%~fI"=="O:\tmp" set "ALLOWED=1"
+for %%I in ("%DEST%\..") do if /i "%%~fI"=="O:\tmp\n64" set "ALLOWED=1"
 if "%~5"=="1" for %%I in (O:\w31 O:\w31t) do if /i "%%I"=="%DEST%" set "ALLOWED=1"
+if not defined ALLOWED if exist "%DEST%\.ntvdm64-guest-owner" (
+ node "%~dp0..\..\support\output-path.mjs" guest "%DEST%" || exit /b 2
+ set "ALLOWED=1"
+)
 if not defined ALLOWED exit /b 2
+set "GUEST=%DEST%"
+if exist "%DEST%\PATCH\ROOT.DOS" set /p "GUEST="<"%DEST%\PATCH\ROOT.DOS"
 if not exist "%TASK%\" exit /b 2
 if not exist "%DEST%\PATCH\CONFIG.NT" exit /b 2
 if not exist "%DEST%\PATCH\AUTOEXEC.NT" exit /b 2
@@ -29,8 +35,8 @@ if "%~1"=="launch" if /i not "%OWNER%"=="%TASK%" exit /b 2
 if "%~1"=="launch" call "%ROOT%\tools\build-addon.cmd" ini
 if errorlevel 1 exit /b 1
 set "LOAD="
-if "%~6"=="pair" set "LOAD=%DEST%\PATCH\A.PIF %DEST%\PATCH\B.PIF"
-if "%~6"=="second" set "LOAD=%DEST%\PATCH\B.PIF"
+if "%~6"=="pair" set "LOAD=%GUEST%\PATCH\A.PIF %GUEST%\PATCH\B.PIF"
+if "%~6"=="second" set "LOAD=%GUEST%\PATCH\B.PIF"
 set "INI=%ROOT%\build\.ninja\addon\ini\ini.exe"
 if "%~1"=="launch" "%INI%" "%DEST%\WIN.INI" "%TASK%\probe-win.candidate" set windows load "%LOAD%"
 if errorlevel 1 exit /b 1
@@ -51,9 +57,9 @@ if exist "%TASK%\matrix-prepared" set /p "SNAPSHOT_OWNER="<"%TASK%\matrix-prepar
 if defined SNAPSHOT_OWNER if /i not "%SNAPSHOT_OWNER%"=="%DEST%" exit /b 2
 if "%~1"=="prepare" call "%ROOT%\tools\build-addon.cmd" ini
 if errorlevel 1 exit /b 1
-if "%~1"=="prepare" "%ROOT%\build\.ninja\fixtures-x64\win31-probe-paths.exe" "%TASK%\W31CHECK.EXE" "%TASK%\W31DOS.COM" "%DEST%\PATCH"
+if "%~1"=="prepare" "%ROOT%\build\.ninja\fixtures-x64\win31-probe-paths.exe" "%TASK%\W31CHECK.EXE" "%TASK%\W31DOS.COM" "%GUEST%\PATCH"
 if errorlevel 1 exit /b 1
-if "%~1"=="prepare" "%ROOT%\build\.ninja\addon\ini\ini.exe" "%DEST%\WIN.INI" "%TASK%\matrix-win.candidate" set windows run "%DEST%\PATCH\W31CHECK.EXE"
+if "%~1"=="prepare" "%ROOT%\build\.ninja\addon\ini\ini.exe" "%DEST%\WIN.INI" "%TASK%\matrix-win.candidate" set windows run "%GUEST%\PATCH\W31CHECK.EXE"
 if errorlevel 1 exit /b 1
 if "%~1"=="prepare" copy /b "%DEST%\WIN.INI" "%TASK%\matrix-original-win.ini" >nul
 if errorlevel 1 exit /b 1
@@ -66,7 +72,7 @@ if "%~1"=="prepare" >"%TASK%\matrix-prepared" echo %DEST%
 if errorlevel 1 exit /b 1
 if "%~1"=="prepare" (
  >"%TASK%\matrix-autoexec.append" echo(
- >>"%TASK%\matrix-autoexec.append" echo %DEST%\PATCH\W31DOS.COM
+ >>"%TASK%\matrix-autoexec.append" echo %GUEST%\PATCH\W31DOS.COM
 )
 if "%~1"=="prepare" copy /b "%TASK%\matrix-original-autoexec.nt"+"%TASK%\matrix-autoexec.append" "%TASK%\matrix-autoexec.candidate" >nul
 if errorlevel 1 exit /b 1
@@ -115,7 +121,7 @@ if not "%~4"=="" exit /b 2
 for %%I in ("%~dp0..\..\..") do set "ROOT=%%~fI"
 set "DEST=%~f2"
 set "TASK=%~f3"
-for %%I in ("%DEST%\..") do if /i not "%%~fI"=="O:\tmp" exit /b 2
+for %%I in ("%DEST%\..") do if /i not "%%~fI"=="O:\tmp\n64" exit /b 2
 if not exist "%DEST%\.ntvdm64-guest-owner" exit /b 2
 set "OWNER="
 set /p "OWNER="<"%DEST%\.ntvdm64-guest-owner"

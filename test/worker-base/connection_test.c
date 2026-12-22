@@ -12,20 +12,6 @@ static DWORD expected[2], phase, transitions, waits;
 static DWORD transition_error, wait_error;
 static HANDLE owned[3];
 
-/* Other connection entry points share this object file. An unexpected call
- * would bypass the two providers that this fixture controls. */
-DWORD OpenNtBaseClientConnectCurrent(void) { abort(); }
-void OpenNtBaseClientDisconnectCurrent(void) { abort(); }
-DWORD OpenNtBaseClientWorkerControls(HANDLE *server,HANDLE *shutdown,HANDLE *console_close,HANDLE *wow_task_close) { abort(); }
-DWORD OpenNtBaseClientTakeWowTaskClose(uint64_t *identity) { abort(); }
-DWORD WINAPI OpenNtBaseClientFailWowTaskClose(uint64_t identity) { abort(); }
-DWORD OpenNtBaseClientWatchBroker(void (*lost)(void *),void *context) { abort(); }
-void OpenNtBaseClientStopBrokerWatch(void) { abort(); }
-DWORD OpenNtBaseClientWorkerShutdownEvent(HANDLE *shutdown) { abort(); }
-DWORD OpenNtBaseClientRequestParticipantExit(void) { abort(); }
-DWORD OpenNtBaseClientRequestConsoleExit(void) { abort(); }
-DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decision) { abort(); }
-
 static BOOL is_open(HANDLE handle)
 {
     DWORD flags;
@@ -75,6 +61,7 @@ int main(void)
     transition_error=0;
     wait_error=ERROR_TIMEOUT;
     CHECK(worker_base_io_open(&pipe,&peer,&ready,&generation)==ERROR_TIMEOUT);
+    CHECK(worker_base_io_close(&pipe,&peer,&ready)==ERROR_INVALID_PARAMETER);
     CHECK(transitions==1 && waits==1 && !pipe && !peer && !ready && !generation);
 
     transitions=0;

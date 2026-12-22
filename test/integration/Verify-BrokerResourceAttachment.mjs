@@ -1,3 +1,4 @@
+import { checkedPath } from '../support/output-path.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawn, spawnSync} from 'node:child_process';
@@ -7,7 +8,7 @@ if (!binaryRoot || !outputRoot) throw Error('Pass native resource-tests director
 const binaries = path.resolve(binaryRoot), build = path.resolve(outputRoot);
 if (!build.startsWith(path.resolve('build') + path.sep) || fs.existsSync(build))
     throw Error('Require a fresh build-owned report directory');
-fs.mkdirSync(build, {recursive: true});
+checkedPath(build, { buildOnly: true, mkdir: true });
 const serverMap=fs.readFileSync(path.join(binaries,'resource-server.map'),'utf8');
 for (const [symbol,unit] of [['_BaseSrvIsFirstVDM','opennt-base-server:server_vdm.obj'],['_OpenNtBaseDispatchOperation','opennt-base-bindings:dispatch.obj']])
     if (!serverMap.split(/\r?\n/).some(line=>line.includes(symbol)&&line.includes(unit)))

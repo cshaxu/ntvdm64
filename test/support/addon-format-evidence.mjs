@@ -1,3 +1,4 @@
+import { checkedPath } from './output-path.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -12,6 +13,7 @@ export function shellLinkPrefix(bytes) {
 }
 
 export function withSparseExtension(file, prefix, test, { tail, disposable = false } = {}) {
+    checkedPath(file);
     const size = 2 ** 32 + prefix.length;
     function check() {
         assert.equal(fs.statSync(file).size, size);

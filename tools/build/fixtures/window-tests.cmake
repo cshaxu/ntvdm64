@@ -1,7 +1,3 @@
-ntvdm_source_projection(native-input-watch-owner.inc "${NTVDM_REPO}/src/worker-base/input_watch.c"
-  "struct worker_base_input_watch {" "static DWORD fail_watch(" "" TRUE)
-ntvdm_source_projection(native-input-watch-join.inc "${NTVDM_REPO}/src/worker-base/input_watch.c"
-  "void worker_base_input_watch_destroy(" "" "" TRUE)
 ntvdm_source_projection(native-publication-owner.inc "${NTVDM_REPO}/src/compat/private/publication.c"
   "struct worker_base_publication {" "static void signal_change(" "" TRUE)
 ntvdm_source_projection(native-publication-join.inc "${NTVDM_REPO}/src/compat/private/publication.c"
@@ -23,7 +19,7 @@ ntvdm_source_projection(native-execution-finish.inc "${NTVDM_REPO}/src/ntvwm-exe
 fixture(native-join CL test/ntvwm-exe/native_join_test.c)
 fixture(input-watch-join CL test/worker-base/input_watch_join_test.c)
 fixture(publication-join CL test/compat/publication_join_test.c)
-foreach(name IN ITEMS native-join input-watch-join publication-join)
+foreach(name IN ITEMS native-join publication-join)
   target_include_directories(${name}_objects PRIVATE "${CMAKE_BINARY_DIR}")
 endforeach()
 add_custom_target(thread-join-units DEPENDS native-join input-watch-join publication-join)
@@ -46,7 +42,7 @@ fixture(ntvwm-carrier-guard CL test/integration/native-console/ntvwm_carrier_gua
   src/ntvwm-exe/console_state.c ${window_diagnostics})
 fixture(ntvwm-carrier-order CL test/ntvwm-exe/ntvwm_carrier_order_test.c)
 target_include_directories(ntvwm-carrier-order_objects PRIVATE "${CMAKE_BINARY_DIR}")
-fixture(ntvwm-close-priority CL test/integration/native-console/ntvwm_close_priority_test.c src/worker-base/shutdown_close.c)
+fixture(ntvwm-close-priority CL test/integration/native-console/ntvwm_close_priority_test.c)
 fixture_objects(window_state src/ntvwm-exe/console_state.c ${window_diagnostics})
 set_property(TARGET window_state_objects PROPERTY COMPILE_OPTIONS /nologo /W4)
 fixture(ntvwm-console-state CL test/integration/native-console/ntvwm_console_state_test.c @window_state)

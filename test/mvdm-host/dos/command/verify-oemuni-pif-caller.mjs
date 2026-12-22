@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned } from '../../../support/fixture-process.mjs';
+import { scratchDirectory, buildOwnedPath, fixtureOptions, hashFile, repo, runOwned } from '../../../support/fixture-process.mjs';
 
-const { Fixture, WorkRoot = path.join(repo, 'build') } = fixtureOptions(['Fixture'], ['WorkRoot']);
+const { Fixture, WorkRoot } = fixtureOptions(['Fixture'], ['WorkRoot']);
 const fixture = fs.realpathSync(Fixture);
-const work = fs.mkdtempSync(buildOwnedPath(path.join(WorkRoot, 'pif-')));
+const work = scratchDirectory('pif', WorkRoot ? path.dirname(buildOwnedPath(path.join(WorkRoot, 'pif'))) : undefined);
 const directories = [];
 const logs = [];
 const results = [];

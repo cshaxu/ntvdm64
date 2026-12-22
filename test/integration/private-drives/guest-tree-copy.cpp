@@ -99,8 +99,9 @@ void copyTree(const fs::path& source, const fs::path& destination, const fs::pat
 
 int wmain(int argc, wchar_t** argv)
 {
-    if (argc != 3) {
-        std::fputs("Usage: guest-tree-copy SOURCE NEW_DESTINATION\n", stderr);
+    const bool owned = argc == 4 && !std::wcscmp(argv[3], L"--owned");
+    if (argc != 3 && !owned) {
+        std::fputs("Usage: guest-tree-copy SOURCE DESTINATION [--owned]\n", stderr);
         return 2;
     }
     try {
@@ -114,7 +115,14 @@ int wmain(int argc, wchar_t** argv)
             if (previous == parent) break;
             parent = previous;
         }
-        require(CreateDirectoryW(destination.c_str(), nullptr), L"CreateDirectory", destination);
+        if (owned) {
+            const auto marker = destination / L".ntvdm64-guest-owner";
+            if (!(metadata(destination).dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ||
+                fs::equivalent(source, destination) || (metadata(marker).dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+                throw std::runtime_error("invalid owned guest directory");
+            for (const auto& entry : fs::directory_iterator(destination))
+                if (entry.path() != marker) throw std::runtime_error("guest directory already populated");
+        } else require(CreateDirectoryW(destination.c_str(), nullptr), L"CreateDirectory", destination);
         bool first = true;
         std::putchar('[');
         copyTree(source, destination, {}, first);

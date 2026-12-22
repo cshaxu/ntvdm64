@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { scratchDirectory, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { findPackageProcess, pinTestProcess, stageProcessRows, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 import { inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { observer } from './observe-private-dos.mjs';
@@ -117,7 +117,7 @@ export async function runPrivateDos(input) {
     ].find(([mode]) => mode)?.[1] ?? 'DRVTEST.COM';
 
     fs.mkdirSync(fixtures, { recursive: true });
-    const output = fs.mkdtempSync(path.join(fixtures, 'dos-'));
+    const output = scratchDirectory('dos');
     const out = name => path.join(output, name);
     const record = (name, value) => writeJson(out(name), value);
     function digest(file) {

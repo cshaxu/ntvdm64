@@ -30,7 +30,7 @@ export function verifyWin31Identity({
     ReentrantCommand, NestedRedirect, DirectoryRoot, DirectoryPair, UnreadInputMode, GuestResumeOrder, NativeHostDirectoryRoot
 }) {
     const install = fs.realpathSync(InstallRoot);
-    assert(/^O:\\tmp\\[a-z0-9_.-]+$/i.test(install), 'Expected an isolated Win31 guest copy');
+    assert(/^O:\\tmp\\n64\\[a-z0-9_.-]+$/i.test(install), 'Expected an isolated Win31 guest copy');
     const task = buildOwnedPath(OutputRoot);
     const patch = name => path.join(install, 'PATCH', name);
     const runtime = name => path.join(task, 'runtime', name);

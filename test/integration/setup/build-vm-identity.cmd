@@ -5,14 +5,7 @@ if not "%~2"=="dos" if not "%~2"=="retirement" if not "%~2"=="reuse" if not "%~2
 for %%I in ("%~dp0..\..\..") do set "ROOT=%%~fI"
 set "OUTPUT=%~f1"
 if exist "%OUTPUT%" exit /b 2
-set "PARENT=%OUTPUT%"
-:check_parent
-set "PREVIOUS=%PARENT%"
-for %%I in ("%PARENT%\..") do set "PARENT=%%~fI"
-if /i "%PARENT%"=="%ROOT%\build" goto build
-if /i "%PARENT%"=="%PREVIOUS%" exit /b 2
-goto check_parent
-:build
+node "%~dp0..\..\support\output-path.mjs" build "%OUTPUT%" || exit /b 2
 call "%~dp0..\..\..\tools\build\select-cmake.cmd"
 if errorlevel 1 exit /b %errorlevel%
 cmake -S "%~dp0..\..\..\tools\build\vm-identity" -B "%ROOT%\build\.ninja\vm-identity\%~2" -G Ninja "-DIDENTITY_KIND=%~2" "-DIDENTITY_DEFINES=%~3"

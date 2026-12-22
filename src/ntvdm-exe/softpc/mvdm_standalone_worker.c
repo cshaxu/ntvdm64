@@ -1,5 +1,4 @@
 #include "mvdm_standalone_worker.h"
-#include "worker-base/connection.h"
 #include "compat/include/thread_lifecycle.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
 #include "compat/include/mvdm_softpc_termination.h"
@@ -41,7 +40,6 @@ extern BOOL StreamIoSwitchOn;
 static session worker_session;
 static compat_guest_drives *worker_guest_drives;
 static ntvdm_dos_observer worker_observer;
-static BOOL worker_character_io;
 static BOOL worker_thread;
 static BOOL worker_memory;
 static BOOL worker_escape;
@@ -71,13 +69,11 @@ DWORD mvdm_standalone_worker_close_frontends(void)
 {
     return ntvdm_vm_host_close(worker_frontends);
 }
-static DWORD begin_character_io(void *owner,HANDLE stop)
+static DWORD begin_character_io(session *owner)
 {
     LONG presentation[4]={0};
-    DWORD error;
     int available;
-    (void)stop;
-    error=ntvdm_console_client_begin(owner);
+    DWORD error=ntvdm_console_client_begin(owner);
     if(error)return error;
     /* Resolve the authenticated frontend requirement before original startup
      * can enable stream I/O. A short DOS task can finish before the first
@@ -228,9 +224,10 @@ static DWORD mvdm_standalone_worker_begin(void)
         error=ERROR_INVALID_STATE; goto fail;
     }
     worker_thread=TRUE;
-    error=worker_base_start_character_io(character_io,begin_character_io,&worker_session,NULL);
-    worker_character_io=character_io;
-    if(error)goto fail;
+    if(character_io) {
+        error=begin_character_io(&worker_session);
+        if(error)goto fail;
+    }
     if (!wow_user_session_attach(&worker_wow_binding, &worker_session.host_context,
             &worker_wow_runtime)) {
         error=ERROR_INVALID_STATE; goto fail;
@@ -243,13 +240,13 @@ static DWORD mvdm_standalone_worker_begin(void)
         error=ERROR_NOT_ENOUGH_MEMORY; goto fail;
     }
     worker_memory=TRUE;
-    if(worker_character_io)(void)ntvdm_dos_observer_start(&worker_observer,&worker_session);
+    if(character_io)(void)ntvdm_dos_observer_start(&worker_observer,&worker_session);
     if (!session_arm_termination_escape(&worker_session)) {
         error=ERROR_INVALID_STATE; goto fail;
     }
     worker_escape=TRUE;
     worker_started=TRUE;
-    if (worker_character_io) mvdm_vm_command_bind(mvdm_vm_executor_submit, worker_vm_executor);
+    if (character_io) mvdm_vm_command_bind(mvdm_vm_executor_submit, worker_vm_executor);
     return ERROR_SUCCESS;
 fail:
     error=ntvdm_worker_lifecycle_exit_result(error);

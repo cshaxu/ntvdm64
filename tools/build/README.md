@@ -27,8 +27,8 @@ Both producers preserve the timestamp of an unchanged output.
 `cmake -DMAP=product.map -DOBJECT=dpmiint.obj -P tools/build/native/verify-vdm-tib.cmake` uses
 binary COFF parsing and linked MAP inspection for storage, ownership,
 overlap and startup binding. Production and instrumented links share it.
-Build CMD entrypoints do not require Node.js. Generated runtime staging CMDs
-use `native/package-manifest.cmake` for strict manifest validation.
+The native build requires Node.js. Integration staging uses
+`test/integration/observation/stage-package.mjs` to validate the manifest.
 Staging preserves the linked image bytes. Instance selection never rewrites PE resources.
 
 Product verification supervises ordinary Node guest-runner commands with

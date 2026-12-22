@@ -1,3 +1,4 @@
+import { checkedPath } from '../../support/output-path.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -26,7 +27,7 @@ if (mode === 'args') {
     for await (const chunk of process.stdin) chunks.push(chunk);
     process.stdout.write(Buffer.concat(chunks));
 } else if (mode === 'descendant') {
-    fs.writeFileSync(target, String(process.pid), { flag: 'wx' });
+    fs.writeFileSync(checkedPath(target), String(process.pid), { flag: 'wx' });
     await delay(30000);
 } else if (mode === 'parent') {
     const child = spawn(process.execPath, [script, 'descendant', target], { stdio: 'ignore', windowsHide: true });
@@ -37,7 +38,7 @@ if (mode === 'args') {
     } else await delay(30000);
 } else {
     assert(mode === 'verify' && target, 'Usage: verify-headless-run.mjs verify NEW_WORK_DIRECTORY');
-    const out = path.resolve(target);
+    const out = checkedPath(target, { buildOnly: true });
     fs.mkdirSync(out);
     function start(argv, timeout, input) {
         const command = headlessRun(process.execPath, [script, ...argv], timeout);

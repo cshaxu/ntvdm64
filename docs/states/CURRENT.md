@@ -2,29 +2,35 @@
 
 ## Current Work
 
-**Active: M0 T513 S13** - E worker-base, P1 source audit and plan.
+**Active: M0 T513 S13** - E worker-base, P2-P5 verified, awaiting owner review.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S13 Ordinary Mode, P1 |
+| Identifier Mode | M0 T513 S13 Ordinary Mode, P2-P5 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner accepted S12 and requested S13 admission, parallel investigation and a brief. |
+| Admission And Approval | Owner approved a parallel rebuild from empty, upstream contract changes and joint delivery with build and test path governance. |
 | Objective | Derive shared worker responsibilities from both carriers and identify net reductions. |
-| Non-goals | No product edits, protocol changes, delivery or S14 admission in P1. |
+| Non-goals | No complexity relocation, mirror changes or S14 admission. |
 | Reference Baseline | 00cb60046d, 240 worker-base production lines. |
 | Files And ABI Surface | E connection, input and close contracts, D broker calls, B readiness, F workers and tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P1 source tracing and documentation checks only. |
-| Expected Markers | Three path inventories, net estimates and explicit lifecycle constraints. |
+| Verification | All layers Large for shared tools, size and performance review, seven quality checks. |
+| Expected Markers | Both publication receipts, completed gates, lifetime and directory ownership checks. |
 | Asset Needs | Current tree and S12 evidence. |
 | Reporting Requirements | [S13 evidence](../etc/evidence/t513-s13.md) and owner review. |
-| Stop Conditions | Stop before implementation. Preserve broker authority, close priority and reader lifetime. |
-| Exit Criteria | P1 identifies removable state and required behavior with reproducible evidence. Implementation remains open. |
+| Stop Conditions | Preserve broker authority, close priority and reader lifetime. |
+| Exit Criteria | Challenge 100 lines, reduce project size, verify and push to main. |
 | Original Owner Request | Admit the next S and report parallel simplification research. |
 | Similar-Issue Sweep | DOS, WOW, native text and GUI startup, input rebind, close and service loss. |
+
+S13 t513s13e passed all 47 gates, 904 unit executions and the separate
+package staging suite. Both destinations verified. Worker-base 240 to 159,
+59 above target. Production -120, worker work -114 overall. Shared test
+and build path changes +738, joint total +624. See the evidence for the
+first failed attempt and limitations. S14 is not admitted.
 
 ## S12 Closure Record
 

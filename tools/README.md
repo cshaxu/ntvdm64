@@ -55,7 +55,21 @@ an out-of-scope independent gate.
 ## Host delivery
 
 Follow the [mandatory levels](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
-Use a fresh lowercase run ID. From the repository root, first review the
+Use a fresh lowercase run ID. The runners resolve each ID from `run.txt`
+across stages. Only a concurrent lock can advance the slot number.
+Review and clean retained evidence before reusing its slot. An interrupted
+reservation containing only a valid run marker can be reclaimed directly. Existing
+`build/delivery-ID/` runs remain addressable by ID. Use `O:\tmp\n64` for
+short integration copies. Runtime slots use a single hexadecimal digit, starting at
+`O:\tmp\n64\0`, to keep the DOS system path short.
+Use `w101`, `w203`, `w30` and `w31` under `O:/tmp/n64` for Windows 1.01,
+2.03, 3.0 and 3.1 test installations. Use the unsuffixed name first.
+Only a live reservation permits the next decimal suffix (e.g. `w31`,
+`w311`, `w312`). Reclaim abandoned owned slots before copying. Keep
+setup media, build fixtures and evidence separate from installations.
+Map guest C: to the owned `O:\tmp\n64\w95c`, `w98c` or `wmec` drive
+copy. The guest keeps `C:\WINDOWS` and the original hive paths.
+Remove owned copies after the last user exits. From the repository root, first review the
 release set and write a UTF-8 file under build/, for example `build\example.review`:
 
 ```text
@@ -135,7 +149,7 @@ The wow-guest-controls gate runs CTLPROBE on a private desktop. It checks
 Win16 control messages, guest Edit memory, Undo/Redo and task retirement.
 Research-only fixture switches stay opt-in.
 
-Check `build/delivery-ID/` for inputs, package, backup, times.txt, Full results
+Use the printed `build/current/delivery-N/` path for inputs, package, backup, times.txt, Full results
 and synchronization. Publication normally verifies the host at O:\WINNT and assets/release.
 If the existing stage tool detects a Windows sharing violation opening an
 installed image for write without changing it, the run records that path in
@@ -199,7 +213,7 @@ or recompilation of original Microsoft guests; apply the
 
 ## Engineering tools
 
-Run `node tools/audit/DeliveryTiming.mjs build/delivery-ID` for an offline
+Run `node tools/audit/DeliveryTiming.mjs build/current/delivery-N` for an offline
 JSON breakdown of recorded steps, gate overlap and unit lanes. A compact
 archive with receipts at its root also works. Read each attempt separately.
 Retained passes do not add elapsed work. Missing Full wall time stays null.

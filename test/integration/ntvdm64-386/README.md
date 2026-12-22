@@ -278,7 +278,7 @@ not DBCS or guest-runtime codepage-switch acceptance.
 `node test/integration/ntvdm64-386/verify-win95-editors.mjs` runs the same two-prompt editor interactions in a
 disposable Win95 installation copy. Supply the authored MLTITASK.386, INSIGNIA driver,
 test interrupt observer, diagnostic real-command package and console observer.
-The copy path must be an unused short `O:\tmp` path of the same length as the
+The copy path must be an unused short `O:\tmp\n64` path of the same length as the
 source, so `test/integration/setup/relocate-guest-hives.cmd` and released `WINPATH.EXE replace-equal` can update copied registry values
 without changing their extents. The test leaves the source installation
 unchanged, assigns conventional memory explicitly in its PIFs, and checks

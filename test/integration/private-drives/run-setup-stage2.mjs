@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { scratchDirectory, buildFixture, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { disableSetupVxds } from './disable-setup-vxds.mjs';
 import { observer } from './observe-private-dos.mjs';
@@ -51,7 +51,7 @@ export async function runSetupStage2(input, { signal } = {}) {
     for (const name of [probe, 'DESKTOP.EXE']) assert(fs.statSync(path.join(inputs, name)).size > 0, 'Missing fixture: ' + name);
     const evidence = path.join(repo, 'build/private-drives');
     fs.mkdirSync(evidence, { recursive: true });
-    const output = OutputRoot ? buildOwnedPath(OutputRoot) : fs.mkdtempSync(path.join(evidence, 'stage2-'));
+    const output = OutputRoot ? buildOwnedPath(OutputRoot) : scratchDirectory('stage2');
     if (OutputRoot) fs.mkdirSync(output);
     else fs.writeFileSync(path.join(evidence, 'latest-stage2.txt'), output + '\n');
     const out = name => path.join(output, name);

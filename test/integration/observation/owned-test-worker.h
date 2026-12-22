@@ -11,12 +11,12 @@
 static BOOL test_worker_path(const wchar_t *file)
 {
     wchar_t marker[MAX_PATH];
-    const wchar_t prefix[] = L"O:\\tmp\\n";
+    const wchar_t prefix[] = L"O:\\tmp\\n64\\";
     const size_t length = _countof(prefix) - 1;
-    const size_t stage_length = length + 3;
+    const size_t stage_length = length + 1;
     DWORD attributes;
     if (_wcsnicmp(file, prefix, length) || wcslen(file) < stage_length ||
-        wcsspn(file + length, L"0123456789ABCDEFabcdef") != 3 ||
+        wcsspn(file + length, L"0123456789ABCDEFabcdef") != 1 ||
         _wcsicmp(file + stage_length, L"\\system32\\ntvdm.exe")) return FALSE;
     swprintf_s(marker, _countof(marker), L"%.*ls\\.ntvdm64-test-stage.json", (int)stage_length, file);
     attributes = GetFileAttributesW(marker);

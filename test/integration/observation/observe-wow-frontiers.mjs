@@ -111,7 +111,7 @@ async function observeGuest(stage, binary, guest) {
     }
 }
 
-const owned = /^O:\\tmp\\n[0-9a-f]{3}$/i.test(source);
+const owned = /^O:\\tmp\\n64\\[0-9a-f]$/i.test(source);
 if (owned) {
     const marker = JSON.parse(fs.readFileSync(path.join(source, '.ntvdm64-test-stage.json'), 'utf8'));
     const stage = { root: source, source: marker.source };

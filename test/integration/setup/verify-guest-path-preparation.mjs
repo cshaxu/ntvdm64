@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { shortRoot, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
-const { OutputRoot, Destination = 'O:\\tmp\\gpr' } = fixtureOptions(['OutputRoot'], ['Destination']);
+const { OutputRoot, Destination = path.join(shortRoot(), 'gpr') } = fixtureOptions(['OutputRoot'], ['Destination']);
 const root = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const dest = path.resolve(Destination);
-assert.equal(path.dirname(dest).toLowerCase(), 'o:\\tmp');
-assert.equal(fs.realpathSync(path.dirname(dest)).toLowerCase(), 'o:\\tmp');
+assert.equal(path.dirname(dest).toLowerCase(), 'o:\\tmp\\n64');
+assert.equal(fs.realpathSync(path.dirname(dest)).toLowerCase(), 'o:\\tmp\\n64');
 assert(!fs.existsSync(dest), 'Guest probe directory already exists');
 const source = 'O:/w31';
 const ini = path.join(dest, 'test.ini');

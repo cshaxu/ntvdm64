@@ -17,8 +17,8 @@ const switches = ['ExplicitVmd', 'RetireCommand', 'ServiceLoss', 'ConsoleClose',
     'VideoDistinctFonts', 'VideoShortFont', 'VideoFontControl', 'VideoFontEarlyControl', 'VideoFontDirectControl',
     'VideoFontLinearControl', 'FullscreenVmControl', 'DeferredContinuation', 'DirectoryYield', 'DirectoryNetCds',
     'DirectorySnapshotControl', 'LocalDirectoryControl', 'DirectoryPair'];
-const required = ['DriverImage', 'PackageRoot', 'InstallSource', 'InstallRoot', 'Observer', 'OutputRoot'];
-const values = ['RetirementDriver', 'InstanceDriver', 'MouseDriver', 'RetireGuestImage', 'WorkerCloseMonitor',
+const required = ['DriverImage', 'PackageRoot', 'InstallSource', 'Observer', 'OutputRoot'];
+const values = ['InstallRoot', 'RetirementDriver', 'InstanceDriver', 'MouseDriver', 'RetireGuestImage', 'WorkerCloseMonitor',
     'RegistrySnapshotMonitor', 'RegistrySnapshotMarker', 'InterruptObserver', 'ReuseMapRoot', 'ProductionComspecImage',
     'NestedMapImage', 'NestedMapRoot', 'OrderedCommandImage', 'GuestOrderedImage', 'NativeGuestDirectoryRoot',
     'NativeHostDirectoryRoot', 'GuestCodepage', 'RuntimeCase', 'UnreadInputImage', 'UnreadInputMode', 'FirstCommand', 'DosWitnessImage'];

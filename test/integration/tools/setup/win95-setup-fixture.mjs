@@ -2,15 +2,15 @@ import { bitmap } from '../../../addon/tools-exe/winlogo/fixture.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { hashFile, cmdLine, repo, runOwned } from '../../../support/fixture-process.mjs';
+import { shortRoot, scratchDirectory, hashFile, cmdLine, repo, runOwned } from '../../../support/fixture-process.mjs';
 
 export async function withShortSetupStage(run) {
-    const scratch = fs.realpathSync('O:/tmp');
-    const stage = fs.mkdtempSync(path.join(scratch, 'p'));
+    const scratch = shortRoot();
+    const stage = scratchDirectory('setup', scratch);
     try {
         return await run(stage);
     } finally {
-        assert.equal(path.dirname(fs.realpathSync(stage)).toLowerCase(), scratch.toLowerCase(), 'Stage outside O:/tmp');
+        assert.equal(path.dirname(fs.realpathSync(stage)).toLowerCase(), scratch.toLowerCase(), 'Stage outside O:/tmp/n64');
         fs.rmSync(stage, { recursive: true });
     }
 }
@@ -24,7 +24,7 @@ export function runSetupCommand(setup, args, { out, name, cwd, env, stdin }) {
 
 // Exercise the normal Setup entry with an owned launcher, never a product test mode.
 export async function createSetupMedia(stage, out, payload = path.join(repo, 'assets/release'), scripts = path.join(repo, 'tools/win95-setup')) {
-    const media = fs.mkdtempSync(path.join(stage, 'm'));
+    const media = scratchDirectory('media', stage);
     const patch = path.join(media, 'PATCH'), bin = path.join(media, 'bin');
     fs.mkdirSync(patch); fs.mkdirSync(bin);
     fs.writeFileSync(path.join(patch, 'LOGO.SYS'), bitmap(2));

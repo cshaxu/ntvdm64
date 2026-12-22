@@ -96,8 +96,8 @@ regression with `node test/tools/build/Test-PackageStage.mjs --build-root build/
 using a fresh output directory, built native tools, the x64 console startup
 observer and `assets/release`. The test replays missing broker image paths
 with a retired PID, a still-listed PID and a failed second enumeration.
-It also starts a privately stamped broker and checks safe cleanup under
-`O:\tmp`. This standalone test runs outside the timed Full matrix.
+It also starts a private broker with an explicit instance ID and checks safe cleanup under
+`O:\tmp\n64`. This standalone test runs outside the timed Full matrix.
 
 `integration/` owns entrypoints that actually start the selected product,
 exercise real RPC/worker/frontend/guest behavior and inspect its output or
@@ -119,15 +119,28 @@ use the following prepared installations on the Windows test host.
 Use the directory containing the installed `WIN.COM` and `SYSTEM.INI`, with
 `SYSTEM.DAT` also required for Windows 95 and 98. For a focused desktop, audio or
 private-drive runner, pass the same installation as `--install-source`.
-All Full runtime packages and guest/media working fixtures use owned short
-paths under `O:/tmp`. Join owned processes and remove these copies on success
+Use `O:/tmp/n64` for guest and media fixtures. DOS runtime packages use
+`O:/tmp/n64/0 through O:/tmp/n64/f`. Use `w101`, `w203`, `w30` and `w31` under `O:/tmp/n64` for Windows 1.01,
+2.03, 3.0 and 3.1 test installations. Use the unsuffixed name first.
+Only a live reservation permits the next decimal suffix (e.g. `w31`,
+`w311`, `w312`). Reclaim abandoned owned slots before copying. Keep
+setup media, build fixtures and evidence separate from installations.
+The W95C, W98C and WMEC tests map guest C: to
+`O:/tmp/n64/w95c`, `O:/tmp/n64/w98c` and `O:/tmp/n64/wmec` respectively.
+Join owned processes and remove these copies on success
 or failure after retaining concise evidence; original installations remain
 read-only. Source and logs stay in the task build directory.
-The runner copies the source into a fresh owned `O:/tmp` directory, rebases
-installed paths and applies the test profile there. Win95 hive relocation
-requires a destination the same length as the path recorded in the hive.
-Keep `--probe-install-root` (or Full's `--win95-probe-root`) unset unless a
-specific fresh destination is needed. Keep source paths and the product
+The shared stage planner overwrites matching runtime files in place within
+a batch, removes obsolete inputs and clears parked packages at exit.
+Only live owners justify extra slots. Recover abandoned slots by checking
+their ownership records and directory IDs. Refuse ambiguous contents.
+The explicit Win31 local-drive control requires its own C: witness.
+Mapped tests copy the installed drive and verify SYSTEM.DAT and USER.DAT
+before boot. The PIF program, current directory and batch use `C:\WINDOWS`.
+CONFIG.NT and AUTOEXEC.NT are host inputs in the private WINDOWS/PATCH.
+Only a legacy native-path fixture may need equal-length relocation within
+the scratch root. Leave `--probe-install-root` and `--win95-probe-root`
+unset for automatic drive allocation. Keep source paths and the product
 manifest digest with the results. If a default is missing, select an approved
 alternate explicitly or record the gate as blocked.
 

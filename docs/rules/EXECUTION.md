@@ -269,7 +269,7 @@ for the installed Windows inputs. The default roots are `O:/W30` for Windows
 3.0, `O:/W31` for Windows 3.1, `O:/W95C/WINDOWS` for Windows 95 and
 `O:/W98C/WINDOWS` for Windows 98. Treat
 these installations as read-only. The runners prepare and clean up their own
-working copies under `O:/tmp` and use an independent staged product package.
+working copies under `O:/tmp/n64` and use an independent staged product package.
 
 Record the actual source roots and the product manifest digest in the
 verification evidence. If an expected installation is unavailable, report the
@@ -872,6 +872,45 @@ generators reuse that configuration, not another preset parser or validator.
 The provisioned Open Watcom compiler under build/.tools is also persistent.
 Do not use it to store task output.
 
+For every build and test round, reuse the same disposable paths wherever
+possible. Default to `build/current/` for repository scratch output and
+`O:/tmp/n64/` for short-path integration work. The shared runtime
+stager uses one hexadecimal character below this root (0 through f).
+COMMAND did not reach a prompt with the longer n100 child on this host.
+Use `w101`, `w203`, `w30` and `w31` under `O:/tmp/n64` for Windows 1.01,
+2.03, 3.0 and 3.1 test installations. Use the unsuffixed name first.
+Only a live reservation permits the next decimal suffix (e.g. `w31`,
+`w311`, `w312`). Reclaim abandoned owned slots before copying. Keep
+setup media, build fixtures and evidence separate from installations.
+For W95C, W98C and WMEC, copy the installed drive under `O:/tmp/n64/`
+using `w95c`, `w98c` or `wmec` and map guest C: to that owned root.
+Keep the guest Windows directory unchanged. Use the private host path in PIF CONFIG
+and AUTOEXEC fields. Never relocate those hives or map to the source.
+Apply the same ownership, reuse and immediate cleanup rules.
+Repeated Windows runs can leave kernel directory handles and associated
+memory resident after exit. Prefer stable subdirectories and filenames
+across rounds. Overwrite owned, inactive outputs in place where safe.
+Do not create a new scratch tree per timestamp, task or retry by default.
+
+Keep the persistent caches above. Use the existing runners and ownership
+checks. Validate the destination before creating directories, locks or files.
+Build tools must anchor outputs to this checkout. Node fixtures and CMD
+launchers share test/support/output-path.mjs. Reject traversal, aliases
+and linked destinations. Allocate another reusable slot only for a live
+owner. Recover abandoned disposable slots at the original path after
+checking ownership, directory identity and applicable process checks.
+Unknown ownership, unsafe contents and unreviewed receipts stop reuse.
+Within one runtime batch overwrite matching package files in place,
+truncate shorter replacements and discard obsolete files and results.
+Remove remaining parked inputs when the batch exits. The explicit Win31
+local-drive control alone still needs its owned C: temporary witness.
+Preserve required fresh run IDs, sealed receipts, rollback inputs and
+guest path constraints. If a runner requires an empty directory, clean
+and reuse the owned path when allowed. Never accept stale output as a
+new result or overwrite another run's files. Reuse the path, not the
+disposable contents. Release handles and remove transient files immediately
+after their last use, including on failure, timeout and cancellation.
+
 Every other build child is disposable: task scripts, probes, logs, captures,
 test media, staging, old configure trees and old output packages. The active
 task records its temporary root, owner, wall-clock/size/no-progress budgets
@@ -883,13 +922,13 @@ Owner clarification 2026-12-13: all integration tests, including targeted
 runs and Full, require short paths for runtime packages and working copies
 of guest installations and media. These are an explicit exception to the
 repository-build-only rule above. Use the shared staging and guest-copy
-helpers to allocate and clean owned directories under `O:/tmp`. Keep
+helpers to allocate and clean owned directories under `O:/tmp/n64`. Keep
 temporary probes, compiler output, logs and evidence under repository
 `build/`. Do not introduce parallel copies or execute these integration
 fixtures from long repository paths.
 
 Owner clarification 2026-12-14. Every test and diagnostic run must clean
-its own temporary files in both `build/` and `O:/tmp` on success, failure,
+its own temporary files in both `build/` and `O:/tmp/n64` on success, failure,
 timeout or cancellation. Join owned processes, record only necessary results,
 hashes and failure diagnostics, then remove the run's disposable files and
 marked directories. This includes Windows installation and media copies,

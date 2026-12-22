@@ -5,6 +5,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildOwnedPath, checkedPath } from './output-path.mjs';
+export { buildOwnedPath, scratchDirectory, shortRoot, shortScratch } from './output-path.mjs';
 
 export const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
@@ -18,6 +20,8 @@ export function fixtureOptions(required, optional = [], args = process.argv.slic
         });
         if (!key || !args[index + 1] || Object.hasOwn(result, key)) throw new Error('Invalid fixture option: ' + args[index]);
         result[key] = args[index + 1];
+        if (['OutputRoot', 'LogRoot', 'WorkRoot', 'BuildRoot', 'Out'].includes(key))
+            checkedPath(result[key], { cache: true });
     }
     for (const key of required) if (!Object.hasOwn(result, key)) throw new Error('Missing required fixture option: ' + key);
     return result;
@@ -34,19 +38,6 @@ export function freshEvidence(option, argument = process.argv.slice(2)) {
     return target;
 }
 
-export function buildOwnedPath(destination) {
-    const build = fs.realpathSync(path.join(repo, 'build'));
-    const requested = path.resolve(destination);
-    const lexical = path.relative(path.join(repo, 'build'), requested);
-    const leaf = path.basename(requested);
-    const target = path.join(fs.realpathSync(path.dirname(requested)), leaf);
-    const relative = path.relative(build, target);
-    const allowed = value => value && !path.isAbsolute(value) && value.split(path.sep).every(part =>
-        !['..', '.ninja', '.ccache', '.tools'].includes(part.toLowerCase()));
-    if (!allowed(lexical) || !allowed(relative) || /[ .]$/.test(leaf)) throw new Error('Fresh disposable build evidence required');
-    return target;
-}
-
 export function hashFile(file) {
     return hashBytes(fs.readFileSync(file));
 }
@@ -56,7 +47,7 @@ export function hashBytes(bytes) {
 }
 
 export function writeJson(file, data) {
-    fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+    fs.writeFileSync(checkedPath(file, { cache: true }), JSON.stringify(data, null, 2) + '\n');
 }
 
 export function cmdLine(script, args) {
@@ -182,7 +173,7 @@ export async function buildFixture(args, options) {
     if (prior) {
         const current = fixtureReceipt(args[0], args[1], prior);
         const receipt = verifyFixtureReceipt(key, prior, current);
-        fs.writeFileSync(options.stdout, JSON.stringify(receipt) + '\n', { flag: 'wx' });
+        fs.writeFileSync(checkedPath(options.stdout), JSON.stringify(receipt) + '\n', { flag: 'wx' });
         return receipt;
     }
     return runOwned(process.env.ComSpec || 'cmd.exe',
@@ -220,6 +211,8 @@ export async function runOwned(file, args, {
     }
     const started = new Date().toISOString();
     const flags = overwrite ? 'w' : 'wx';
+    checkedPath(stdout, { cache: true });
+    if (stderr !== undefined) checkedPath(stderr, { cache: true });
     const output = fs.openSync(stdout, flags);
     let errorOutput;
     let input;

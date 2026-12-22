@@ -5,10 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { cmake } from './cmake.mjs';
-import { repo } from './fixture-process.mjs';
+import { scratchDirectory, repo } from './fixture-process.mjs';
 
 test('SAS test slices follow source edits without reconfiguring Ninja', t => {
-    const root = fs.mkdtempSync(path.join(repo, 'build', 'sas-slices-'));
+    const root = scratchDirectory('sas-slices');
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const relative = 'src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c';
     const source = path.join(root, relative);

@@ -1,10 +1,9 @@
 import { taskImage, verifyTaskWitnesses } from './verify-wow-task-host.mjs';
 import { verifyMenuWitnesses } from './verify-wow-menus.mjs';
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { scratchDirectory, buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
 const caseNames = [
     'original-hook-cleanup', 'task-lifecycle', 'process-retirement', 'menu-cleanup', 'menu-resource', 'page-domain',
@@ -50,8 +49,7 @@ const page = ['class-query', 'class-lifetime', 'class-client', 'window-procedure
     'terminal-schedule', 'callback-graph', 'hook-graph'].includes(kind);
 const menu = ['menu-resource', 'menu-cleanup', 'process-retirement', 'retirement-lock'].includes(kind);
 const target = selectedCase === 'task-close-result' ? 'wow-task-close-result' : 'wow-lifecycle-' + kind;
-const outputRoot = options.BuildRoot ?? path.join(repo, 'build/wow-lifecycle-' + randomUUID());
-const out = freshEvidence('BuildRoot', ['--build-root', outputRoot]);
+const out = options.BuildRoot ? freshEvidence('BuildRoot', ['--build-root', options.BuildRoot]) : scratchDirectory('wow-lifecycle');
 const file = name => path.join(out, name);
 const built = await buildFixture(['x86', target], { stdout: file('build.log') });
 assert.equal(built.exit, 0, 'Native lifecycle build failed: ' + file('build.log'));

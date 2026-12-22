@@ -2,135 +2,119 @@
 
 struct worker_base_input_watch {
     compat_input_readiness readiness;
-    HANDLE console_close,worker_close,task_close,stop,local_stop,source,thread;
-    worker_base_input_ready_fn ready;
-    worker_base_input_shutdown_fn close_console,close_worker;
-    worker_base_input_task_fn close_task;
+    HANDLE console,worker,task,stop,thread,source;
+    BOOL changed;
+    worker_base_input_ready_fn ready,task_close;
+    worker_base_input_shutdown_fn console_close,worker_close;
     worker_base_input_failure_fn failed;
     void *context;
 };
 
-static DWORD fail_watch(worker_base_input_watch *watch,DWORD error)
+/* Bind owns one pending duplicate. Only the waiter retires its active one. */
+DWORD worker_base_input_watch_bind(worker_base_input_watch *w,HANDLE source)
 {
-    EnterCriticalSection(&watch->readiness.lock);watch->readiness.error=error;
-    SetEvent(watch->readiness.wake);LeaveCriticalSection(&watch->readiness.lock);
-    if(watch->failed)watch->failed(watch->context,error);
+    HANDLE next=NULL;
+    if(!w)return ERROR_INVALID_PARAMETER;
+    if(source && !DuplicateHandle(GetCurrentProcess(),source,GetCurrentProcess(),
+        &next,SYNCHRONIZE,FALSE,0))return GetLastError();
+    compat_input_readiness *r=&w->readiness;
+    EnterCriticalSection(&r->lock);
+    DWORD error=r->error;
+    if(!error) {
+        HANDLE old=w->source;
+        w->source=next;next=old;w->changed=TRUE;
+        if(!ResetEvent(r->wake) || !SetEvent(r->rearm))error=GetLastError();
+    }
+    LeaveCriticalSection(&r->lock);
+    if(next)CloseHandle(next);
     return error;
 }
-static DWORD WINAPI input_thread(void *context)
+
+static DWORD WINAPI listen_input(void *context)
 {
-    worker_base_input_watch *watch=context;
-    BOOL pending=FALSE;
-    HANDLE waits[7];
-    DWORD fixed=0;
-    if(watch->console_close)waits[fixed++]=watch->console_close;
-    if(watch->worker_close)waits[fixed++]=watch->worker_close;
-    if(watch->task_close)waits[fixed++]=watch->task_close;
-    waits[fixed++]=watch->stop;waits[fixed++]=watch->local_stop;
-    waits[fixed++]=watch->readiness.rearm;
-    /* Only the borrowed source changes. Append a private duplicate last. */
-    for(;;) {
-        HANDLE source=NULL;
-        DWORD count=fixed,result,error=ERROR_SUCCESS;
-        EnterCriticalSection(&watch->readiness.lock);
-        if(!pending && watch->source) {
-            if(!DuplicateHandle(GetCurrentProcess(),watch->source,GetCurrentProcess(),
-                &source,SYNCHRONIZE,FALSE,0))error=GetLastError();
-            else waits[count++]=source;
+    worker_base_input_watch *w=context;
+    compat_input_readiness *r=&w->readiness;
+    HANDLE waits[6]={w->stop,r->rearm},active=NULL;
+    DWORD count=2,error=0;
+    if(w->console)waits[count++]=w->console;
+    if(w->worker)waits[count++]=w->worker;
+    if(w->task)waits[count++]=w->task;
+    BOOL armed=FALSE;
+    while(!error) {
+        waits[count]=active;
+        DWORD result=WaitForMultipleObjects(count+(armed && active),waits,FALSE,INFINITE);
+        if(result==WAIT_FAILED){error=GetLastError();break;}
+        /* A terminal instruction may have arrived with a source wake. */
+        if(w->console && WaitForSingleObject(w->console,0)==WAIT_OBJECT_0) {
+            if(w->console_close)w->console_close(w->context);
+            break;
         }
-        LeaveCriticalSection(&watch->readiness.lock);
-        if(error)return fail_watch(watch,error);
-        result=WaitForMultipleObjects(count,waits,FALSE,INFINITE);
-        if(result==WAIT_FAILED)error=GetLastError();
-        if(source)CloseHandle(source);
-        /* Recheck priority before calling an owner: readiness is not permission
-         * to overtake broker close or local cancellation. */
-        if(watch->console_close && WaitForSingleObject(watch->console_close,0)==WAIT_OBJECT_0) {
-            if(watch->close_console)watch->close_console(watch->context);
-            return ERROR_PROCESS_ABORTED;
+        if(w->worker && WaitForSingleObject(w->worker,0)==WAIT_OBJECT_0) {
+            if(w->worker_close)w->worker_close(w->context);
+            break;
         }
-        if(watch->worker_close && WaitForSingleObject(watch->worker_close,0)==WAIT_OBJECT_0) {
-            if(watch->close_worker)watch->close_worker(watch->context);
-            return ERROR_PROCESS_ABORTED;
+        if(WaitForSingleObject(w->stop,0)==WAIT_OBJECT_0)break;
+        if(result==WAIT_OBJECT_0+1) {
+            EnterCriticalSection(&r->lock);
+            if(w->changed) {
+                if(active)CloseHandle(active);
+                active=w->source;w->source=NULL;w->changed=FALSE;
+            }
+            LeaveCriticalSection(&r->lock);
+            armed=TRUE;
         }
-        if(WaitForSingleObject(watch->stop,0)==WAIT_OBJECT_0 ||
-            WaitForSingleObject(watch->local_stop,0)==WAIT_OBJECT_0)return ERROR_SUCCESS;
-        if(watch->task_close && WaitForSingleObject(watch->task_close,0)==WAIT_OBJECT_0) {
-            if(watch->close_task) { error=watch->close_task(watch->context); if(error)return fail_watch(watch,error); }
-            continue;
-        }
-        if(result==WAIT_OBJECT_0+fixed-1){pending=FALSE;continue;}
-        if(count==fixed || result!=WAIT_OBJECT_0+fixed)
-            return fail_watch(watch,result==WAIT_FAILED ? error : ERROR_PIPE_NOT_CONNECTED);
-        if(!SetEvent(watch->readiness.wake))return fail_watch(watch,GetLastError());
-        pending=TRUE;
-        if(watch->ready) {
-            error=watch->ready(watch->context);
-            if(error)return fail_watch(watch,error);
+        if(w->task && WaitForSingleObject(w->task,0)==WAIT_OBJECT_0) {
+            if(w->task_close)error=w->task_close(w->context);
+        } else if(result==WAIT_OBJECT_0+count) {
+            EnterCriticalSection(&r->lock);
+            armed=w->changed;
+            if(!armed && !SetEvent(r->wake))error=GetLastError();
+            LeaveCriticalSection(&r->lock);
+            if(!armed && !error && w->ready)error=w->ready(w->context);
         }
     }
+    if(active)CloseHandle(active);
+    if(error) {
+        EnterCriticalSection(&r->lock);
+        r->error=error;SetEvent(r->wake);
+        LeaveCriticalSection(&r->lock);
+        if(w->failed)w->failed(w->context,error);
+    }
+    return error;
 }
-worker_base_input_watch *worker_base_input_watch_create(HANDLE console_close,HANDLE worker_close,HANDLE task_close,HANDLE stop,
-    worker_base_input_ready_fn ready,worker_base_input_shutdown_fn close_console,
-    worker_base_input_shutdown_fn close_worker,worker_base_input_task_fn close_task,
+
+compat_input_readiness *worker_base_input_watch_readiness(worker_base_input_watch *w)
+{return w ? &w->readiness : NULL;}
+
+void worker_base_input_watch_destroy(worker_base_input_watch *w)
+{
+    if(!w)return;
+    if(w->thread && (!SetEvent(w->stop) || WaitForSingleObject(w->thread,INFINITE)!=WAIT_OBJECT_0))
+        RaiseFailFastException(NULL,NULL,0);
+    HANDLE owned[]={w->thread,w->source,w->readiness.rearm,w->readiness.wake};
+    for(unsigned i=0;i<ARRAYSIZE(owned);++i)if(owned[i])CloseHandle(owned[i]);
+    DeleteCriticalSection(&w->readiness.lock);
+    HeapFree(GetProcessHeap(),0,w);
+}
+
+worker_base_input_watch *worker_base_input_watch_create(HANDLE console,HANDLE worker,HANDLE task,HANDLE stop,
+    worker_base_input_ready_fn ready,worker_base_input_shutdown_fn console_close,
+    worker_base_input_shutdown_fn worker_close,worker_base_input_ready_fn task_close,
     worker_base_input_failure_fn failed,void *context)
 {
-    worker_base_input_watch *watch;DWORD error;
     if(!stop){SetLastError(ERROR_INVALID_PARAMETER);return NULL;}
-    watch=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*watch));
-    if(!watch){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return NULL;}
-    InitializeCriticalSection(&watch->readiness.lock);
-    watch->console_close=console_close;watch->worker_close=worker_close;watch->task_close=task_close;watch->stop=stop;watch->ready=ready;
-    watch->close_console=close_console;watch->close_worker=close_worker;watch->close_task=close_task;watch->failed=failed;watch->context=context;
-    watch->local_stop=CreateEventW(NULL,TRUE,FALSE,NULL);
-    watch->readiness.rearm=CreateEventW(NULL,FALSE,FALSE,NULL);
-    watch->readiness.wake=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(!watch->local_stop || !watch->readiness.rearm || !watch->readiness.wake)goto failed;
-    watch->thread=CreateThread(NULL,0,input_thread,watch,0,NULL);
-    if(!watch->thread)goto failed;
-    return watch;
-failed:
-    error=GetLastError();worker_base_input_watch_destroy(watch);
-    SetLastError(error);return NULL;
-}
-DWORD worker_base_input_watch_bind(worker_base_input_watch *watch,HANDLE source)
-{
-    HANDLE owned=NULL;DWORD error;
-    if(!watch)return ERROR_INVALID_PARAMETER;
-    if(source && !DuplicateHandle(GetCurrentProcess(),source,GetCurrentProcess(),
-        &owned,SYNCHRONIZE,FALSE,0))return GetLastError();
-    EnterCriticalSection(&watch->readiness.lock);error=watch->readiness.error;
-    if(!error) {
-        HANDLE old=watch->source;
-        watch->source=owned;owned=old;
-        if(!ResetEvent(watch->readiness.wake) || !SetEvent(watch->readiness.rearm))error=GetLastError();
-    }
-    LeaveCriticalSection(&watch->readiness.lock);
-    if(owned)CloseHandle(owned);
-    return error;
-}
-compat_input_readiness *worker_base_input_watch_readiness(worker_base_input_watch *watch)
-{
-    return watch ? &watch->readiness : NULL;
-}
-DWORD worker_base_input_watch_ack(worker_base_input_watch *watch)
-{
-    return compat_input_readiness_ack(worker_base_input_watch_readiness(watch));
-}
-HANDLE worker_base_input_watch_event(worker_base_input_watch *watch)
-{return watch ? watch->readiness.wake : NULL;}
-void worker_base_input_watch_destroy(worker_base_input_watch *watch)
-{
-    if(!watch)return;
-    if(watch->local_stop && !SetEvent(watch->local_stop))RaiseFailFastException(NULL,NULL,0);
-    if(watch->thread) {
-        if(WaitForSingleObject(watch->thread,INFINITE)!=WAIT_OBJECT_0)
-            RaiseFailFastException(NULL,NULL,0); /* Thread may still borrow readiness/context. */
-        CloseHandle(watch->thread);
-    }
-    if(watch->source)CloseHandle(watch->source);
-    if(watch->readiness.wake)CloseHandle(watch->readiness.wake);
-    if(watch->readiness.rearm)CloseHandle(watch->readiness.rearm);
-    if(watch->local_stop)CloseHandle(watch->local_stop);
-    DeleteCriticalSection(&watch->readiness.lock);HeapFree(GetProcessHeap(),0,watch);
+    worker_base_input_watch *w=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*w));
+    if(!w){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return NULL;}
+    w->console=console;w->worker=worker;w->task=task;w->stop=stop;
+    w->ready=ready;w->task_close=task_close;w->failed=failed;w->context=context;
+    w->console_close=console_close;w->worker_close=worker_close;
+    InitializeCriticalSection(&w->readiness.lock);
+    w->readiness.rearm=CreateEventW(NULL,FALSE,FALSE,NULL);
+    if(w->readiness.rearm)w->readiness.wake=CreateEventW(NULL,TRUE,FALSE,NULL);
+    if(w->readiness.wake)w->thread=CreateThread(NULL,0,listen_input,w,0,NULL);
+    if(w->thread)return w;
+    DWORD error=GetLastError();
+    worker_base_input_watch_destroy(w);
+    SetLastError(error);
+    return NULL;
 }

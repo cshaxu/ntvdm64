@@ -9,7 +9,7 @@ VM frontends directly; worker-base must never depend on frontend-base.
 
 | Role | Direct I/O owner | NTSRV control owner |
 | --- | --- | --- |
-| Worker backend | worker-base connects to its selected upstream frontend. | worker-base reports/receives backend execution and lifecycle control. |
+| Worker backend | worker-base connects to its selected upstream frontend. | Each worker handles broker instructions and task results through common. |
 | VM frontend | NTVDM supplies per-VM adapters to frontend-base. | Its frontend adapter uses explicit per-instance control identity. |
 | Native frontend | NTCON supplies Console/Window adapters to frontend-base. | Its single frontend instance uses the same explicit control contract. |
 
@@ -316,12 +316,11 @@ registration, direct results, residency, exclusive CloseOnExit, shutdown and
 failure contracts. Win16 GUI stays on the original WOW/host-window path,
 not this DOS/native-text handoff.
 
-The active T447 refinement keeps this division explicit.  Worker-base carries
-only authenticated executable-family and console-app facts and dispatches
-generic management notifications; it does not infer carrier policy.  NTSRV
-lifecycle authority covers persistent NTVDM-DOS, NTVDM-WOW and NTVWM-CUI
-carriers.  NTVWM-CUI interprets console-close and worker-close through
-separate semantic entries with one guarded physical teardown.  A native GUI
+NTSRV controls retirement of NTVDM-DOS, NTVDM-WOW and NTVWM-CUI.
+Worker-base shares the broker I/O transition and input wait. NTVDM owns
+the bounded Console grace and original termination path. NTVWM-CUI
+observes distinct console-close and worker-close events and claims one
+physical teardown under its execution lock.  A native GUI
 launcher may receive the same notification and no-op, while the launched GUI
 process is only a verified Direct/Observed host-process record: NTSRV/NTMON
 may observe it but never own a terminate or close action.  The active task
@@ -370,8 +369,7 @@ timer. This does not change the guest VGA/CCPU clock or guarantee20ms capture
 of arbitrary memory writes. Publication is outside guest IRQ/painter locks.
 Block/release quiesces admission and drains before the existing final-frame
 acknowledgement; teardown cancels transport and joins before endpoint release.
-T429 S6 extracts the copied-state publication mechanism into worker-base for
-both workers. Complete opaque native snapshots include Unicode cells,
+Both workers use the copied-state publisher in compat/private/publication.c. Complete opaque native snapshots include Unicode cells,
 geometry/cursor and text metadata in one acknowledged transaction. Native
 acquisition remains separate (T429 S7 changes its wait from30ms to20ms);
 original VGA extraction remains NTVDM's. Capture/RPC cost adds to this wait;
@@ -383,8 +381,9 @@ and [S6 sharing evidence](../etc/evidence/m0-t429-s6-shared-video-publication.md
 record the explicit owner exception, shared boundary and retained limits.
 
 T429 S8 places the project-added readable-source wait/rearm thread in
-worker-base/input_watch. Both workers own an explicit instance, pin wait-only
-source handles across endpoint replacement, and cancel/join before releasing
+worker-base/input_watch. Each bind supplies one wait-only duplicate.
+The waiter retires its active handle on rearm or exit. The owner cancels
+callback I/O and joins using its dedicated manual-reset stop before freeing
 callback resources. NTVDM exposes its stable wake to the unchanged original
 DOS event consumer; NTVWM consumes and converts records in its worker callback.
 Native admission uses an explicit state-change event. Its20ms timeout only

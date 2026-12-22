@@ -72,7 +72,8 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
             inspected(path.join(build, name));
             return { Path: 'build/' + name, Persistent: persistent.has(name.toLowerCase()) };
         });
-        const residue = rows.filter(row => !row.Persistent);
+        const residue = rows.filter(row => !row.Persistent &&
+            (row.Path !== 'build/current' || fs.readdirSync(path.join(build, 'current')).length));
         if (checkResidual && residue.length) throw new Error('Non-cache build residue: ' + residue.map(row => row.Path).join(', '));
         return rows;
     }

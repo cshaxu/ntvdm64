@@ -3,13 +3,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {fixtureOptions,freshEvidence,repo,runOwned,writeJson,hashFile,cmdLine} from '../../support/fixture-process.mjs';
+import { scratchDirectory, shortScratch,fixtureOptions,freshEvidence,repo,runOwned,writeJson,hashFile,cmdLine} from '../../support/fixture-process.mjs';
 import {withPhysicalRuntimeStage,saveRuntimeManifest} from '../observation/runtime-package.mjs';
 import {defaultGuestInstallRoots} from '../prepare-guest-probe-copy.mjs';
 const {Version,Source=defaultGuestInstallRoots[Version],PackageRoot,OutputRoot,Launcher}=fixtureOptions(['Version','PackageRoot','OutputRoot'],['Source','Launcher']);
 assert(['95','98'].includes(Version));
 const out=freshEvidence('OutputRoot',['--output-root',OutputRoot]);
-const root=fs.mkdtempSync('O:/tmp/nls'),drive=root+'/drivec',win=drive+'/WINDOWS',patch=win+'/PATCH';
+const root = scratchDirectory('nls', shortScratch);
+try {
+const drive=root+'/drivec',win=drive+'/WINDOWS',patch=win+'/PATCH';
 const input=['SYSTEM.DAT','USER.DAT','SYSTEM.CB','SYSTEM.INI','WIN.INI','SYSTEM/MOUSE.DRV'].map(n=>({name:n,sha256:hashFile(path.join(Source,n))}));
 const native=(file,args)=>{const r=spawnSync(file,args,{encoding:'utf8',windowsHide:true,windowsVerbatimArguments:file===process.env.ComSpec,timeout:120000});assert.equal(r.status,0,r.stderr||r.stdout);return r.stdout;};
 const copier=path.join(repo,'build/.ninja/build-tools/guest-tree-copy.exe');
@@ -77,3 +79,7 @@ if(desktop){const b=fs.readFileSync(out+'/DESKRDY.BIN');assert.equal(b.length,10
 writeJson(out+'/result.json',{version:Version,root,source:Source,input,desktop,scope:'Installed WIN.CMD NLS launch; no complete Win98 Setup claim',addons:files.map(name=>({name,sha256:hashFile(patch+'/'+name)}))});
 if(Version==='95')assert(desktop,'Win95 desktop witness absent');
 console.log('Windows '+Version+' NLS launch observed; desktop='+desktop);
+} finally {
+    assert.equal(fs.realpathSync(root).toLowerCase(), root.toLowerCase());
+    fs.rmSync(root, { recursive: true, maxRetries: 4, retryDelay: 150 });
+}

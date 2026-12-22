@@ -12,11 +12,13 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 add_executable(ntvdm-stage stage.c)
 target_compile_options(ntvdm-stage PRIVATE /W4 /WX)
 
+find_program(NTVDM_STAGE_NODE node REQUIRED)
+file(TO_NATIVE_PATH "${NTVDM_STAGE_NODE}" NTVDM_STAGE_NODE)
 # CMD CALL-label offsets require CRLF. Authored template remains LF.
 get_filename_component(NTVDM_STAGE_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 file(TO_NATIVE_PATH "${NTVDM_STAGE_REPO}" NTVDM_STAGE_REPO)
 configure_file(stage-system32.cmd.in stage-system32.cmd @ONLY NEWLINE_STYLE CRLF)
-configure_file(stage-runtime.cmd.in stage-runtime.cmd @ONLY NEWLINE_STYLE CRLF)
+file(REMOVE "${CMAKE_CURRENT_BINARY_DIR}/stage-runtime.cmd")
 add_executable(guest-tree-copy EXCLUDE_FROM_ALL
   "${NTVDM_STAGE_REPO}/test/integration/private-drives/guest-tree-copy.cpp")
 target_compile_features(guest-tree-copy PRIVATE cxx_std_17)

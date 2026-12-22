@@ -1,3 +1,4 @@
+import { checkedPath } from '../../test/support/output-path.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,5 +27,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const [output, ...inputs] = process.argv.slice(2);
     if (!output || !inputs.length) throw new Error('Expected transcript output and ordered snapshot files');
     const snapshots = inputs.map(file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-    fs.writeFileSync(output, mergeConsoleTextSnapshots(snapshots), { flag: 'wx' });
+    fs.writeFileSync(checkedPath(output), mergeConsoleTextSnapshots(snapshots), { flag: 'wx' });
 }

@@ -5,7 +5,8 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
 import {runOwned,hashFile,writeJson,fixtureOptions,buildOwnedPath,buildFixture,repo} from '../../support/fixture-process.mjs';
-import {withPhysicalRuntimeStage,inspectPhysicalRuntimeStage,retirePhysicalRuntimeUsers,saveRuntimeManifest} from '../observation/runtime-package.mjs';
+import {withWin9xRuntime} from '../prepare-guest-probe-copy.mjs';
+import {inspectPhysicalRuntimeStage,retirePhysicalRuntimeUsers,saveRuntimeManifest} from '../observation/runtime-package.mjs';
 // Keep the installed profile (including NLS and experimental DOS version setup).
 // Only copied inputs are changed. This is API qualification, not Setup acceptance.
 const {InstalledRoot,PackageRoot,LfnAddonRoot,OutputRoot,CpuProfile,CompatDriver,Witness='api'}=fixtureOptions(
@@ -39,12 +40,11 @@ assert.equal(built.exit,0,'API witness build');
 const copied=await buildFixture(['x64','guest-tree-copy'],{stdout:path.join(out,'copy-build.log'),stderr:path.join(out,'copy-build.err')});
 assert.equal(copied.exit,0,'Metadata copy fixture build');
 let stageUsed;
-await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async(stage,binary)=>{
+await withWin9xRuntime(fs.realpathSync(PackageRoot),observer,source,out,run,async(stage,binary,drive,win)=>{
  stageUsed=stage;
- const drive=path.join(stage,'drivec'),win=path.join(drive,'WINDOWS'),patch=path.join(win,'PATCH');
- await run(copy,[source,drive],'copy');
+ const patch=path.join(win,'PATCH');
  const dependencies=fs.readdirSync(patch).filter(n=>/\.(sys|dll|386|com|exe|cmd)$/i.test(n)).map(n=>({name:n,sha256:hashFile(path.join(patch,n))}));
- const images=await stageWin9x(win,addonRoot,CompatDriver,run);
+ const images=await stageWin9x(stage,win,addonRoot,CompatDriver,run);
  const compatSha256=hashFile(path.join(patch,'w9xcore.sys'));
  if(paths)fs.mkdirSync(path.join(drive,deep?'LONGNAME/'.repeat(8):'','\u76ee\u5f55'),{recursive:true});
  fs.copyFileSync(path.join('build/.ninja/fixtures-x86',fixture,deep?'LFNDEEP.EXE':fileStem+'.EXE'),path.join(drive,program));
@@ -113,7 +113,7 @@ await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async(stage
     fs.cpSync(path.join(drive,name),path.join(retained,name),{recursive:true});
   }else await run(copy,[drive,retained],'retained-copy');
  }
-},{retireOwnedUsers:true});
+});
 writeJson(path.join(out,'cleanup.json'),{stageRemoved:!fs.existsSync(stageUsed),scopeStopped:true,completionNotInferred:true});
 for(const row of protectedInputs)assert.equal(hashFile(path.join(source,row.name)),row.sha256,'Source installation changed: '+row.name);
 writeJson(path.join(out,'source-unchanged.json'),protectedInputs);

@@ -5,11 +5,10 @@ import { passedGates } from './retry-gates.mjs';
 import assert from 'node:assert/strict';
 import { includesOwner, scope } from '../../test/support/unit/layers.mjs';
 import { execFileSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { buildEnvironment, buildFixture, buildRunnerOptions, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
+import { scratchDirectory, buildEnvironment, buildFixture, buildRunnerOptions, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
@@ -317,8 +316,13 @@ async function runStorageGates(gate) {
     await gate('w9xfat', async () => {
         for (const id of ['w9xfat-sys', 'w9xfat-dll']) verifyAddon(id);
         await batch(integration + 'private-drives/build-fat-addon.cmd', [], { stdout: report('w9xfat-build.txt') });
-        await run(path.join(build, '.ninja/addon-w9xfat-x86/w9xfat-contract.exe'),
-            ['build\\private-drives\\fat-check-full-' + randomUUID()], { stdout: report('w9xfat-native.txt') });
+        const work = scratchDirectory('fat-check-full', path.join(build, 'private-drives'));
+        try {
+            await run(path.join(build, '.ninja/addon-w9xfat-x86/w9xfat-contract.exe'),
+                [path.relative(repo, path.join(work, 'files'))], { stdout: report('w9xfat-native.txt') });
+        } finally {
+            fs.rmSync(work, { recursive: true });
+        }
         // All profiles own their runtime, desktop and drives. Only Win95 uses
         // the installed guest copy and host audio, so it can overlap DOS.
         const dosCases = [['dos', []], ['missing', ['--missing-dll']],

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
+import { scratchDirectory, buildFixture, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from '../../integration/observation/guest-archive.mjs';
 import { buildUnitGroups, unitCpuProfile, unitProductRoot, verifyCpuCompileProfile } from './unit-targets.mjs';
 import { assertWowMessageWitness, wowMessageSources } from '../wow-message-witness.mjs';
@@ -1024,10 +1024,10 @@ Object.assign(profiles, {
         after: ['src/compat/private/dib.c', 'src/compat/private/vga.c', 'src/compat/private/console_window.c']
     },
     'worker-shutdown': {
-        worker: true, unitComponent: 'worker-base', target: 'worker-shutdown-test.exe',
+        worker: true, unitComponent: 'ntvdm-exe', target: 'worker-shutdown-test.exe',
         cases: [one('worker-shutdown-test', [/PASS worker shutdown: \d+ assertions, 0 failures/],
-            { source: 'test/worker-base/worker_shutdown_test.c' })],
-        after: ['src/worker-base/shutdown_close.c']
+            { source: 'test/ntvdm-exe/win32/worker_shutdown_test.c' })],
+        after: ['src/ntvdm-exe/win32/worker_lifecycle.c']
     },
     'wow-callback-frame-abi': {
         unitComponent: 'wow32-dll',
@@ -1130,7 +1130,7 @@ async function runSuite({name, profile, arch, separate, frozen}, root, WorkerBui
         const stdout = path.join(out, label + '.stdout.txt');
         const stderr = path.join(out, label + '.stderr.txt');
         // BaseCheckVDM accepts a DOS cwd of at most 64 bytes. Keep logs in out.
-        const cwd = item.shortCwd ? fs.mkdtempSync('O:/tmp/bc') : out;
+        const cwd = item.shortCwd ? scratchDirectory('bc', 'O:/tmp/n64') : out;
         let result;
         const begin = performance.now();
         try {

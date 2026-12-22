@@ -1,34 +1,15 @@
 # Worker Base
 
-Project-added worker mechanisms reused by NTVDM and NTVWM only.
-Owners register only after callback resources
-exist and stop/join before releasing them. Transport never kills a process;
-worker-base does not select DOS/WOW/native cleanup. Both production entries
-connect; the nonresident GUI launcher has no CUI cleanup watcher.
-The NTVWM-only GetNextNativeCommand wrapper belongs to `ntvwm-exe`, not this
-shared library; NTVDM retains its original BaseSrv-shaped GetNextVDMCommand.
-The S21 audit records this shared boundary and the owner-local mechanisms that
-must not be merged: [worker-base audit](../../docs/etc/evidence/m0-t423-s21-worker-base-audit.md).
-The service still owns authentication; the worker owns its heap/backend state.
+NTVDM and NTVWM share two mechanisms. Connection opens a broker grant and
+releases it only after local I/O has drained. Release refusal leaves ownership
+unchanged. Neither worker can grant itself the frontend.
 
-Copied-state publication now belongs to `src/compat/private/publication.c`
-and its B-owned interface. Worker-base does not own that implementation.
-NTVDM owns VGA extraction; NTVWM owns hidden Console acquisition. The two
-products compose the B publisher directly, without a frontend-base dependency.
+Input waits on broker controls and one replaceable source. The owner supplies
+a dedicated writable stop event, quiesces callbacks before joining and keeps
+the context and controls alive until destroy returns. Bind duplicates once.
+The thread owns the active handle until it accepts a replacement or exits.
+A wake requires acknowledgment after consumption. A fault grants no shutdown.
 
-run16, NTSRV, NTCON and NTMON retain their own common two-kind handling paths.
-They do not link worker-base. Launcher request packing belongs to run16;
-NTSRV owns worker creation and shared Console retirement/return-ack decisions,
-not this worker-side library. Original DOS/PIF policy stays at its source owner
-and hidden Console resource operations stay at the native worker boundary.
-The ordered frontend protocol client is implemented in
-compat/private/transport.c, selected once in common-console.lib. Its borrowed
-handles, local event, caller locks and single-attempt activation are unchanged.
-Worker-only connection adaptation remains here; protocol declarations and
-shared I/O client mechanics belong to compat. No scheduler, frontend
-presentation, native Console state or original DOS/WOW policy belongs here.
-
-Original OpenNT/MVDM execution, task completion, block/resume and cleanup
-remain in their original owners. No mirror algorithm is moved into this library.
-Native process results, Console membership and input consumption are different
-from guest records/BIOS state; those backend operations remain local.
+Each worker owns its launch policy and physical close. NTSRV authorizes
+retirement. B provides the copied-frame publisher and transport. This library
+has no dependency on frontend-base.

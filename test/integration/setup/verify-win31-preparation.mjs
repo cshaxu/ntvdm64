@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { packageBinaryRoot } from '../observation/runtime-package.mjs';
-import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 
 const { BuildRoot, InstallSource, PackageRoot } = fixtureOptions(['BuildRoot', 'InstallSource', 'PackageRoot']);
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(BuildRoot)]);
@@ -29,7 +28,7 @@ const testCommand = (name, image, args, exit) => command(name, path.join(repo, '
 
 async function withPreparedCopy(name, use) {
     const task = at(name);
-    const target = path.join('O:\\tmp', 'e' + randomBytes(1).toString('hex'));
+    const target = freshGuestProbePath('31');
     assert(!fs.existsSync(target), 'Guest fixture path already exists');
     try {
         const copy = await prepareGuestProbeCopy({ Version: '31', DriverImage: release('mltitask.386'),

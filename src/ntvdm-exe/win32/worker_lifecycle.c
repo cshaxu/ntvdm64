@@ -4,7 +4,6 @@
 #include "ntvdm-exe/command/include/command_launch.h"
 #include "compat/include/mvdm_softpc_event_thread.h"
 #include "compat/include/mvdm_softpc_worker_exit.h"
-#include "worker-base/connection.h"
 #include "worker-base/input_watch.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include "common/base_srv/base_rpc_client.h"
@@ -26,6 +25,42 @@ static struct {
     PTP_WAIT exit_wait;
 } lifecycle;
 
+static DWORD WINAPI close_console(void *context)
+{
+    session *owner=context;
+    /* Transfer the cleanup claim before entering the original handler. */
+    InterlockedExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId());
+    if(!session_thread_bind(owner))return ERROR_INVALID_STATE;
+    (void)CntrlHandler(CTRL_CLOSE_EVENT);
+    (void)session_thread_unbind(owner);
+    return ERROR_SUCCESS;
+}
+static void force_console_close(void *context)
+{
+    HANDLE thread=CreateThread(NULL,0,close_console,context,0,NULL);
+    if(thread) {
+        WaitForSingleObject(thread,OPENNT_LIFECYCLE_GRACE_MS);
+        CloseHandle(thread);
+    }
+    TerminateProcess(GetCurrentProcess(),(UINT)CONTROL_C_EXIT);
+}
+static void console_instruction(void *context)
+{
+    if(!InterlockedCompareExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId(),0))
+        force_console_close(context);
+}
+static void close_worker(session *owner,DWORD status)
+{
+    if(InterlockedCompareExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId(),0))return;
+    if(status==ERROR_INVALID_HANDLE)VdmExitCode=status;
+    if(session_thread_bind(owner)) {
+        TerminateVDM(); /* Original DOS or whole-WOW cleanup. */
+        (void)session_thread_unbind(owner);
+    }
+    TerminateProcess(GetCurrentProcess(),status);
+}
+static void worker_instruction(void *context){close_worker(context,ERROR_CANCELLED);}
+static void service_lost(void *context){close_worker(context,ERROR_INVALID_HANDLE);}
 DWORD ntvdm_worker_lifecycle_fault_event(HANDLE *event)
 {
     if(!event)return ERROR_INVALID_PARAMETER;
@@ -44,38 +79,6 @@ static DWORD report_io_fault(void *context)
     return ERROR_SUCCESS;
 }
 
-static DWORD WINAPI close_console(void *context)
-{
-    session *owner=context;
-    /* The grace helper may run on a new thread. Transfer the already claimed
-     * cleanup right to that thread before it enters any original cleanup. */
-    InterlockedExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId());
-    if(!session_thread_bind(owner))return ERROR_INVALID_STATE;
-    (void)CntrlHandler(CTRL_CLOSE_EVENT);
-    (void)session_thread_unbind(owner);
-    return ERROR_SUCCESS;
-}
-static DWORD WINAPI close_worker(void *context)
-{
-    session *owner=context;
-    InterlockedExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId());
-    if(!session_thread_bind(owner))return ERROR_INVALID_STATE;
-    /* Original TerminateVDM selects DOS or whole-WOW cleanup itself. */
-    TerminateVDM();
-    (void)session_thread_unbind(owner);
-    return ERROR_PROCESS_ABORTED;
-}
-static void console_instruction(void *context)
-{
-    if(InterlockedCompareExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId(),0))return;
-    worker_base_shutdown_close(close_console,context,
-        OPENNT_LIFECYCLE_GRACE_MS,CONTROL_C_EXIT,NULL);
-}
-static void worker_instruction(void *context)
-{
-    if(InterlockedCompareExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId(),0))return;
-    worker_base_shutdown_close(close_worker,context,INFINITE,ERROR_CANCELLED,NULL);
-}
 static DWORD task_instruction(void *context)
 {
     typedef DWORD (WINAPI *terminate_ticket_fn)(uint64_t);
@@ -95,14 +98,6 @@ static DWORD task_instruction(void *context)
      * authenticated management action; do not spin or kill the whole worker. */
     return OpenNtBaseClientFailWowTaskClose(identity);
 }
-static void service_lost(void *context)
-{
-    if(InterlockedCompareExchange(&lifecycle.exit_owner,(LONG)GetCurrentThreadId(),0))return;
-    /* Original DOS/WOW termination owns guest and host cleanup. RPC failure
-     * is already latched, so ExitVDM cannot wait on the dead service. */
-    VdmExitCode=ERROR_INVALID_HANDLE;
-    worker_base_shutdown_close(close_worker,context,INFINITE,ERROR_INVALID_HANDLE,NULL);
-}
 static void CALLBACK console_cleanup_request(PTP_CALLBACK_INSTANCE instance,
     void *context, PTP_WAIT wait, TP_WAIT_RESULT result)
 {
@@ -112,8 +107,7 @@ static void CALLBACK console_cleanup_request(PTP_CALLBACK_INSTANCE instance,
     /* Acknowledge before cleanup; the original caller then parks until exit.
      * This is the sole control operation requiring a different thread. */
     SetEvent(lifecycle.console_completion);
-    worker_base_shutdown_close(close_console,context,
-        OPENNT_LIFECYCLE_GRACE_MS,CONTROL_C_EXIT,NULL);
+    force_console_close(context);
 }
 
 static BOOL CALLBACK request_group(PINIT_ONCE once,void *arg,void **ctx)
@@ -173,7 +167,6 @@ void ntvdm_worker_lifecycle_end(void)
     if (lifecycle.console_request) CloseHandle(lifecycle.console_request);
     if (lifecycle.console_completion) CloseHandle(lifecycle.console_completion);
     OpenNtBaseClientStopBrokerWatch();
-    if(lifecycle.stop)SetEvent(lifecycle.stop);
     worker_base_input_watch_destroy(lifecycle.watch);
     if(lifecycle.stop)CloseHandle(lifecycle.stop);
     if(lifecycle.fault)CloseHandle(lifecycle.fault);

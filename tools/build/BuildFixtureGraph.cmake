@@ -1,5 +1,14 @@
 cmake_minimum_required(VERSION 3.21)
 
+include("${CMAKE_CURRENT_LIST_DIR}/OutputPath.cmake")
+file(TO_CMAKE_PATH "${FIXTURE_BUILD}" FIXTURE_BUILD)
+file(REAL_PATH "${CMAKE_CURRENT_LIST_DIR}/../.." checkout)
+set(cache "${checkout}/build/.ninja")
+cmake_path(IS_PREFIX cache "${FIXTURE_BUILD}" NORMALIZE inside_cache)
+if(NOT inside_cache OR FIXTURE_BUILD STREQUAL cache)
+  message(FATAL_ERROR "Fixture graphs must use the repository Ninja cache")
+endif()
+require_build_output("${CMAKE_CURRENT_LIST_DIR}/../.." "${FIXTURE_BUILD}/configure-build.lock")
 # Configure and build of a fixture graph form one operation. Different tests
 # may configure this graph with different compile-time probe options.
 file(LOCK "${FIXTURE_BUILD}/configure-build.lock" GUARD PROCESS TIMEOUT 180)
@@ -7,6 +16,7 @@ file(LOCK "${FIXTURE_BUILD}/configure-build.lock" GUARD PROCESS TIMEOUT 180)
 # selected WOW32 map, which otherwise invalidates every shell probe.
 if(FIXTURE_TARGET STREQUAL "win16-ole-peer")
   string(APPEND FIXTURE_BUILD "-ole")
+  require_build_output("${checkout}" "${FIXTURE_BUILD}/CMakeCache.txt")
 endif()
 if(NOT FIXTURE_TARGET STREQUAL "win31-profile")
   find_program(compiler cl REQUIRED)

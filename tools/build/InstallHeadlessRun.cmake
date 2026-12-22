@@ -5,6 +5,8 @@ set(digest e3758a557a20fcfce2d7555f624ba76c4e233eaac059212235c875ce23d5d0d8)
 get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 set(cache "${repo}/build/.tools/headless-run/v${version}")
 set(tool "${cache}/headless-run.exe")
+include("${CMAKE_CURRENT_LIST_DIR}/OutputPath.cmake")
+require_build_output("${repo}" "${cache}/install.lock")
 file(MAKE_DIRECTORY "${cache}")
 file(LOCK "${cache}/install.lock" GUARD PROCESS TIMEOUT 60)
 

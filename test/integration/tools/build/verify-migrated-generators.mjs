@@ -1,3 +1,4 @@
+import { checkedPath } from '../../../support/output-path.mjs';
 import { cmake } from '../../../support/cmake.mjs';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -9,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const repo = fileURLToPath(new URL('../../../../', import.meta.url));
 const [root] = process.argv.slice(2);
 assert(root, 'Usage: verify-migrated-generators.mjs NEW_WORK_DIRECTORY');
-const out = path.resolve(root);
+const out = checkedPath(root, { buildOnly: true });
 fs.mkdirSync(out);
 const tool = name => path.join(repo, 'tools/build/native', name);
 const sha = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');

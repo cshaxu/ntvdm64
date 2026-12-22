@@ -325,7 +325,7 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
         }
     }
     try {
-        if (/^O:\\tmp\\n[0-9a-f]{3}$/i.test(source)) {
+        if (/^O:\\tmp\\n64\\[0-9a-f]$/i.test(source)) {
             const owner = path.join(source, '.ntvdm64-test-stage.json');
             assert(fs.lstatSync(owner).isFile(), 'Require an owned physical runtime');
             verifiedPackageManifest(source);

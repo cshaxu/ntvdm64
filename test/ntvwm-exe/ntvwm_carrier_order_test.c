@@ -21,8 +21,9 @@ DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decis
 { (void)reason;(void)request;record('C');*decision=route;return checkpoint_error; }
 DWORD worker_base_input_watch_bind(worker_base_input_watch *watch,HANDLE source)
 { (void)watch;(void)source;record('B');return bind_error; }
-DWORD worker_base_input_watch_ack(worker_base_input_watch *watch)
-{ (void)watch;record('A');return 0; }
+static compat_input_readiness readiness;
+compat_input_readiness *worker_base_input_watch_readiness(worker_base_input_watch *watch)
+{ (void)watch;record('A');return &readiness; }
 DWORD ntvwm_presentation_input(ntvwm_presentation *p,HANDLE input,DWORD *accepted)
 { (void)p;(void)input;*accepted=1;record('I');return 0; }
 DWORD ntvwm_presentation_end(ntvwm_presentation *p,const console_text_style *font)
@@ -45,8 +46,8 @@ int main(void)
         {WORKER_IO_KEEP,0,0,0,0,0,"CFH"},
         {WORKER_IO_KEEP,0,0,5,0,0,"CFH"},
         {WORKER_IO_KEEP,0,23,5,0,23,"CFH"},
-        {WORKER_IO_RELEASE,0,0,0,0,0,"CBEHBPR"},
-        {WORKER_IO_RELEASE,0,0,5,0,0,"CBEHBPR"},
+        {WORKER_IO_RELEASE,0,0,0,0,0,"CBEHPR"},
+        {WORKER_IO_RELEASE,0,0,5,0,0,"CBEHPR"},
         {WORKER_IO_RELEASE,0,23,5,0,23,"CBEH"},
         {WORKER_IO_RELEASE,0,0,5,6,6,"CBH"},
         {WORKER_IO_KEEP,1722,0,5,0,1722,"CH"}
@@ -69,12 +70,17 @@ int main(void)
     state.io_release=CreateEventW(NULL,FALSE,TRUE,NULL);
     state.quit=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(!state.io_release || !state.quit)return 4;
-    used=0;bind_error=0;state.users=1;state.io_released=FALSE;state.presenting=TRUE;
+    used=0;bind_error=0;state.users=1;state.presenting=TRUE;
     state.presentation=(ntvwm_presentation *)(ULONG_PTR)1;
+    InitializeCriticalSection(&readiness.lock);
+    readiness.wake=CreateEventW(NULL,TRUE,TRUE,NULL);
+    readiness.rearm=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(consume_input(&state) || WaitForSingleObject(state.io_release,0)!=WAIT_OBJECT_0 ||
-        strcmp(calls,"IA"))return 5;
+        WaitForSingleObject(readiness.wake,0)!=WAIT_TIMEOUT ||
+        WaitForSingleObject(readiness.rearm,0)!=WAIT_OBJECT_0 || strcmp(calls,"IA"))return 5;
+    CloseHandle(readiness.wake);CloseHandle(readiness.rearm);DeleteCriticalSection(&readiness.lock);
     /* Once release commits, a stale input wake only unbinds. */
-    if(membership_release_io(&state) || consume_input(&state) || strcmp(calls,"IABPRB"))return 6;
+    if(membership_release_io(&state) || consume_input(&state) || strcmp(calls,"IAPRB"))return 6;
     CloseHandle(state.quit);CloseHandle(state.io_release);
     puts("PASS input wake preserves pending auto-reset release and ignores retired route");
     used=0;calls[0]=0;state.guard=(ntvwm_console_guard *)(ULONG_PTR)1;

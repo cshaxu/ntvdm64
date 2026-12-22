@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { mappedInstall, mapGuestDrive, guestWindowsPath } from './prepare-guest-probe-copy.mjs';
 import { runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { processRowsForCommand } from './observation/pinned-test-process.mjs';
 import { buildWindowInspector, readPrivateDesktopWindows } from './observation/private-desktop-windows.mjs';
@@ -30,7 +31,10 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     const install = fs.realpathSync(InstallRoot);
     const observer = fs.realpathSync(Observer);
     const packageRoot = fs.realpathSync(PackageRoot);
-    assert(/^O:\\tmp\\[a-z0-9_.-]+$/i.test(install), 'Require a dedicated short Windows installation copy');
+    const mapped = Windows95 && mappedInstall.test(install);
+    assert(mapped || /^O:\\tmp\\n64\\[a-z0-9_.-]+$/i.test(install), 'Require a dedicated short Windows installation copy');
+    const guest = guestWindowsPath(install);
+    const guestPatch = path.join(guest, 'PATCH');
     const patch = path.join(install, 'PATCH');
     const win = path.join(install, 'WIN.INI');
     const config = path.join(patch, 'CONFIG.NT');
@@ -52,19 +56,19 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     assert.equal(pifResult.exit, 0, 'Invalid profile PIF');
     const mode = Windows95 ? '' : enhanced ? '/3' : '/S';
     const fields = fs.readFileSync(pifLog, 'utf8').toLowerCase().split(/\r?\n/);
-    const program = path.join(install, Windows95 ? 'COMMAND.COM' : 'WIN.COM');
+    const program = path.join(guest, Windows95 ? 'COMMAND.COM' : 'WIN.COM');
     if (Windows95) {
         const startup = fs.readFileSync(path.join(patch, 'STARTWIN.BAT'), 'ascii').trim().split(/\r?\n/);
         const pending = fs.existsSync(path.join(install, 'WININIT.INI'));
-        const setter = path.join(patch, 'NLSSET.COM') + ' ';
+        const setter = path.join(guestPatch, 'NLSSET.COM') + ' ';
         assert(startup[1].startsWith(setter));
         assert.match(startup[1].slice(setter.length), /^[1-9][0-9]* [1-9][0-9]*$/);
         assert.deepEqual(startup.slice(2), ['if errorlevel 1 goto end',
-            ...(pending ? [path.join(install, 'WININIT.EXE'), 'if errorlevel 1 goto end'] : []),
-            path.join(install, 'WIN.COM'), ':end']);
+            ...(pending ? [path.join(guest, 'WININIT.EXE'), 'if errorlevel 1 goto end'] : []),
+            path.join(guest, 'WIN.COM'), ':end']);
     }
-    for (const field of ['PROGRAM=' + program, 'DIRECTORY=' + install,
-        'ARGUMENTS=' + (Windows95 ? '/c ' + path.join(patch, 'STARTWIN.BAT') : mode), 'CONFIG=' + config, 'AUTOEXEC=' + autoexec]) {
+    for (const field of ['PROGRAM=' + program, 'DIRECTORY=' + guest,
+        'ARGUMENTS=' + (Windows95 ? '/c ' + path.join(guestPatch, 'STARTWIN.BAT') : mode), 'CONFIG=' + config, 'AUTOEXEC=' + autoexec]) {
         assert(fields.includes(field.toLowerCase()), 'Launch profile points to a different installation: ' + field);
     }
 
@@ -90,13 +94,14 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
         await withPhysicalRuntimeStage(packageRoot, observer, async (stage, binary) => {
             const ntvdm = path.join(binary, 'ntvdm.exe');
             const monitor = MatrixMonitor ? path.join(binary, 'matrix-monitor.exe') : undefined;
+            if (mapped) mapGuestDrive(stage, install);
             OnStage?.(stage);
             await RuntimeWatch?.beforeLaunch?.({ stage, binary, out, monitor, timeout: TimeoutMs, caseName: Case });
             // Win95 WIN.CMD puts its PATCH directory on the native launch PATH for addon DLLs.
             const hostPath = [binary, path.join(process.env.SystemRoot, 'System32'), process.env.SystemRoot];
             if (Windows95) hostPath.unshift(patch);
             const env = { ...ObserverEnvironment, PATH: hostPath.join(';'),
-                TEMP: 'O:\\tmp', TMP: 'O:\\tmp', MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
+                TEMP: 'O:\\tmp\\n64', TMP: 'O:\\tmp\\n64', MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
             for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT',
                 'MVDM_OBSERVER_FULLSCREEN_READY', 'MVDM_OBSERVER_PROMPT_PAIR', 'MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP']) delete env[key];
             delete env.MVDM_OBSERVER_SERIAL_NTVDM;

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
+import { scratchDirectory, shortScratch, cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../../support/fixture-process.mjs';
 import { shellLinkPrefix, withSparseExtension } from '../../../support/addon-format-evidence.mjs';
 
 const [mode, ...arguments_] = process.argv.slice(2);
@@ -69,9 +69,7 @@ function links() {
 
 
 function iniFiles() {
-    const temp = fs.realpathSync('O:/tmp');
-    const root = fs.mkdtempSync(path.join(temp, 'reloc-'));
-    assert.equal(path.dirname(root), temp);
+    const root = scratchDirectory('reloc', shortScratch);
     try {
         relocateIniFiles(root);
         fs.writeFileSync(at('result.json'), JSON.stringify({ version: options.Version ?? '31', passed: true }) + '\n', { flag: 'wx' });

@@ -246,10 +246,11 @@ native/initial-frontend control pipe remains. Endpoint implementations and
 process-private types stay in their executable components. Generated RPC
 outputs remain below build/; actual wire changes synchronize app/IDL versions.
 
-The owner-admitted worker-base static library holds project-added mechanisms
-shared by NTVDM and NTVWM with matching full contracts: lifecycle, worker
-clients, ordered transport, validation/cancellation, frame/input codecs and
-handoff acknowledgments. Audit source provenance, not only file placement.
+The worker-base static library shares broker-authorized I/O attachment,
+ordered release and cancellable input waits between NTVDM and NTVWM.
+The worker owners decide when character I/O applies and implement their
+distinct physical shutdown procedures. Keep transport and copied-state
+publication in their existing compatibility providers.
 Original mirror execution, scheduling, completion, blocking/resume and cleanup
 remain in place; no reverse-call extraction or new scheduler is permitted.
 Broker discovery/submission belongs to run16; worker/frontend creation and

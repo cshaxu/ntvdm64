@@ -34,30 +34,6 @@ done:
     CloseHandle(file);
     return error;
 }
-/* Only the fixed ownership-marker header; callers append validated binaries. */
-static DWORD stage_header(const wchar_t *source)
-{
-    char path[32768];
-    SYSTEMTIME now;
-    int count, i;
-    count = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, source, -1,
-        path, sizeof(path), NULL, NULL);
-    if (!count) return GetLastError();
-    fputs("{\"schema\":1,\"source\":\"", stdout);
-    for (i = 0; i < count - 1; ++i) {
-        unsigned char c = (unsigned char)path[i];
-        if (c < 32) printf("\\u%04x", (unsigned int)c);
-        else {
-            if (c == '\\' || c == '"') putchar('\\');
-            putchar(c);
-        }
-    }
-    GetSystemTime(&now);
-    printf("\",\"createdUtc\":\"%04u-%02u-%02uT%02u:%02u:%02u.%03uZ\",\"binaries\":[\n",
-        now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute, now.wSecond,
-        now.wMilliseconds);
-    return ferror(stdout) ? ERROR_WRITE_FAULT : ERROR_SUCCESS;
-}
 int wmain(int argc, wchar_t **argv)
 {
     if (argc > 2 && !wcscmp(argv[1], L"--occupied")) {
@@ -73,7 +49,6 @@ int wmain(int argc, wchar_t **argv)
         }
         return occupied && wprintf(L"%ls\n",occupied)<0 ? ERROR_WRITE_FAULT : 0;
     }
-    if (argc == 3 && !wcscmp(argv[1], L"--stage-header")) return (int)stage_header(argv[2]);
     if (argc == 4 && !wcscmp(argv[1], L"--machine")) {
         WORD machine = !wcscmp(argv[2], L"x86") ? IMAGE_FILE_MACHINE_I386 :
             !wcscmp(argv[2], L"x64") ? IMAGE_FILE_MACHINE_AMD64 : 0;

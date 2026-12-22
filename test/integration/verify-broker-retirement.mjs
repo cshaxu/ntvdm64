@@ -50,7 +50,7 @@ async function verify(stage, binary) {
     }
 }
 
-if (/^O:\\tmp\\n[0-9a-f]{3}$/i.test(source) && fs.lstatSync(path.join(source, '.ntvdm64-test-stage.json')).isFile()) {
+if (/^O:\\tmp\\n64\\[0-9a-f]$/i.test(source) && fs.lstatSync(path.join(source, '.ntvdm64-test-stage.json')).isFile()) {
     await verify(source, sourceBinary);
 } else {
     await withPhysicalRuntimeStage(source, observer, verify, { retireOwnedUsers: true });

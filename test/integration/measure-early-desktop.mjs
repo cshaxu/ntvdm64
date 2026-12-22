@@ -15,7 +15,7 @@ const build = await buildFixture(['x86', 'guest-early'], { stdout: path.join(out
 assert.equal(build.exit, 0, 'Early NE probe build failed');
 const probe = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/early/WTIME.EXE');
 await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot), observer, async (stage, binary) => {
-    assert.match(stage, /^O:\\tmp\\n[0-9a-f]{3}$/i);
+    assert.match(stage, /^O:\\tmp\\n64\\[0-9a-f]$/i);
     const win = path.join(stage, 'W' + Version);
     assert(!fs.existsSync(win));
     fs.cpSync(source, win, { recursive: true, filter(file) {

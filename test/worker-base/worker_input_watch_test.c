@@ -37,15 +37,16 @@ int main(void)
         HANDLE next=CreateEventW(NULL,TRUE,FALSE,NULL);
         worker_base_input_watch *w=worker_base_input_watch_create(NULL,shutdown,NULL,stop,NULL,NULL,NULL,NULL,NULL,NULL);
         CHECK(w!=NULL);CHECK(!worker_base_input_watch_bind(w,source));
+        compat_input_readiness *r=worker_base_input_watch_readiness(w);
         CHECK(SetEvent(source));
-        CHECK(WaitForSingleObject(worker_base_input_watch_event(w),3000)==WAIT_OBJECT_0);
-        CHECK(ResetEvent(source));CHECK(!worker_base_input_watch_ack(w));
+        CHECK(WaitForSingleObject(r->wake,3000)==WAIT_OBJECT_0);
+        CHECK(ResetEvent(source));CHECK(!compat_input_readiness_ack(r));
         /* One bounded wait checks that the watcher does not publish stale
          * readiness again. Later cycles check synchronous reset and cleanup. */
-        CHECK(WaitForSingleObject(worker_base_input_watch_event(w), i == 0 ? 20 : 0)==WAIT_TIMEOUT);
+        CHECK(WaitForSingleObject(r->wake, i == 0 ? 20 : 0)==WAIT_TIMEOUT);
         CloseHandle(source);CHECK(!worker_base_input_watch_bind(w,NULL));
         CHECK(!worker_base_input_watch_bind(w,next));CHECK(SetEvent(next));
-        CHECK(WaitForSingleObject(worker_base_input_watch_event(w),3000)==WAIT_OBJECT_0);
+        CHECK(WaitForSingleObject(r->wake,3000)==WAIT_OBJECT_0);
         CHECK(SetEvent(stop));worker_base_input_watch_destroy(w);
         CloseHandle(next);CloseHandle(stop);CloseHandle(shutdown);
     }
@@ -55,7 +56,7 @@ int main(void)
         worker_base_input_watch *w=worker_base_input_watch_create(NULL,shutdown,NULL,stop,ready,NULL,closed,NULL,failed,&p);
         CHECK(w!=NULL);CHECK(!worker_base_input_watch_bind(w,p.source));
         CHECK(SetEvent(p.source));CHECK(WaitForSingleObject(p.seen,3000)==WAIT_OBJECT_0);
-        CHECK(p.count==1);CHECK(!worker_base_input_watch_ack(w));
+        CHECK(p.count==1);CHECK(!compat_input_readiness_ack(worker_base_input_watch_readiness(w)));
         ResetEvent(p.seen);CHECK(SetEvent(p.source));
         CHECK(WaitForSingleObject(p.seen,3000)==WAIT_OBJECT_0);CHECK(p.count==2);
         CHECK(SetEvent(shutdown));ResetEvent(p.seen);
@@ -121,12 +122,14 @@ int main(void)
         HANDLE first=CreateEventW(NULL,TRUE,TRUE,NULL),next=CreateEventW(NULL,TRUE,FALSE,NULL);
         worker_base_input_watch *w=worker_base_input_watch_create(NULL,NULL,NULL,stop,NULL,NULL,NULL,NULL,NULL,NULL);
         CHECK(w && !worker_base_input_watch_bind(w,first));
-        CHECK(WaitForSingleObject(worker_base_input_watch_event(w),3000)==WAIT_OBJECT_0);
+        compat_input_readiness *r=worker_base_input_watch_readiness(w);
+        CHECK(WaitForSingleObject(r->wake,3000)==WAIT_OBJECT_0);
         CHECK(!worker_base_input_watch_bind(w,next));
-        CHECK(WaitForSingleObject(worker_base_input_watch_event(w),0)==WAIT_TIMEOUT);
+        CHECK(WaitForSingleObject(r->wake,0)==WAIT_TIMEOUT);
         CHECK(SetEvent(next));
-        CHECK(WaitForSingleObject(worker_base_input_watch_event(w),3000)==WAIT_OBJECT_0);
+        CHECK(WaitForSingleObject(r->wake,3000)==WAIT_OBJECT_0);
         worker_base_input_watch_destroy(w);
+        CHECK(WaitForSingleObject(stop,0)==WAIT_OBJECT_0);
         CloseHandle(first);CloseHandle(next);CloseHandle(stop);
     }
     /* All optional controls present. Console close outranks worker close

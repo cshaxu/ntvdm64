@@ -9,14 +9,7 @@ for %%I in ("%~dp0..\..\..") do set "ROOT=%%~fI"
 set "OUTPUT=%~f2"
 if not exist "%OUTPUT%\" exit /b 2
 if exist "%OUTPUT%\probe.exe" exit /b 2
-set "PARENT=%OUTPUT%"
-:check_parent
-set "PREVIOUS=%PARENT%"
-for %%I in ("%PARENT%\..") do set "PARENT=%%~fI"
-if /i "%PARENT%"=="%ROOT%\build" goto build
-if /i "%PARENT%"=="%PREVIOUS%" exit /b 2
-goto check_parent
-:build
+node "%~dp0..\..\support\output-path.mjs" build "%OUTPUT%" || exit /b 2
 call "%~dp0..\..\..\tools\build-fixtures.cmd" x86 wow-%~1
 if errorlevel 1 exit /b %errorlevel%
 copy /b "%ROOT%\build\.ninja\fixtures-x86\wow-%~1.exe" "%OUTPUT%\probe.exe" >nul

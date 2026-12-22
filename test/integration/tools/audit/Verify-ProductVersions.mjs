@@ -1,3 +1,4 @@
+import { checkedPath } from '../../../support/output-path.mjs';
 // Verify the prepared version-compatibility cases against the test package.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,7 +16,8 @@ const runtime = path.resolve(configuredRuntime);
 const excluded = new Set(['OPENNT_VERSION_TEST_BUILD', 'OPENNT_VERSION_TEST_LOGS', 'OPENNT_VERSION_TEST_RUNTIME']);
 const childEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !excluded.has(name.toUpperCase())));
 const runtimeBinary=fs.existsSync(path.join(runtime,'system32','run16.exe'))?path.join(runtime,'system32'):runtime;
-fs.mkdirSync(build,{recursive:true});fs.mkdirSync(logs,{recursive:true});
+checkedPath(build, { buildOnly: true, mkdir: true });
+checkedPath(logs, { buildOnly: true, mkdir: true });
 const source=fs.readFileSync('src/ntsrv-exe/main.c','utf8');
 const header=fs.readFileSync('src/common/protocol/version.h','utf8');
 const version=header.match(/#define APP_VERSION "(0\.0\.[0-9]+)"/)[1];

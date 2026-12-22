@@ -12,7 +12,7 @@ const owner = fs.realpathSync(options.PackageRoot);
 const prefix = buildOwnedPath(options.ReportPrefix);
 assert(options.FullDeadlines === undefined || ['0', '1'].includes(options.FullDeadlines), 'FullDeadlines must be 0 or 1');
 const full = options.FullDeadlines === '1';
-const physical = /^O:\\tmp\\n[0-9a-f]{3}$/i.test(owner) &&
+const physical = /^O:\\tmp\\n64\\[0-9a-f]$/i.test(owner) &&
     fs.lstatSync(path.join(owner, '.ntvdm64-test-stage.json')).isFile();
 requirePrivateDesktop(observer, prefix + '-environment.txt');
 
@@ -48,7 +48,7 @@ async function run(stage, binary, launch = stage) {
             rows.push({ name, expectedExit: expected, markers });
             console.log('PASS GUI ' + name + ' ' + expected);
         } finally {
-            if (/^O:\\tmp\\n[0-9a-f]{3}$/i.test(stage) && checkedObserver(['--package-users', stage])) {
+            if (/^O:\\tmp\\n64\\[0-9a-f]$/i.test(stage) && checkedObserver(['--package-users', stage])) {
                 checkedObserver(['--retire-package-users', stage]);
             }
             const deadline = Date.now() + 12000;

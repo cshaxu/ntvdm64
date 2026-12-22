@@ -11,7 +11,7 @@ if defined DRIVERS if not "%~4"=="31" if not "%~4"=="95" exit /b 2
 for %%I in ("%~dp0..\..\..") do set "ROOT=%%~fI"
 set "STAGE=%~f1"
 set "TASK=%~f3"
-for %%I in ("%STAGE%\..") do if /i not "%%~fI"=="O:\tmp" exit /b 2
+for %%I in ("%STAGE%\..") do if /i not "%%~fI"=="O:\tmp\n64" node "%~dp0..\..\support\output-path.mjs" guest "%STAGE%" || exit /b 2
 if not exist "%STAGE%\system.ini" exit /b 2
 if not defined DRIVERS if not exist "%STAGE%\.ntvdm64-test-stage.json" exit /b 2
 if defined DRIVERS if not exist "%STAGE%\.ntvdm64-guest-owner" exit /b 2
@@ -44,10 +44,12 @@ if not "%~8"=="-" set "DRIVER_SETTINGS=on=RETIRE.386;%DRIVER_SETTINGS%"
 if "%~4"=="95" if not "%~8"=="-" exit /b 2
 call "%ROOT%\tools\build-addon.cmd" ini
 if errorlevel 1 exit /b 1
+set "GUEST=%STAGE%"
+if "%~4"=="95" if exist "%STAGE%\PATCH\ROOT.DOS" set /p "GUEST="<"%STAGE%\PATCH\ROOT.DOS"
 set "MOUSE_TARGET=%STAGE%\SYSTEM\MOUSE.DRV"
 if "%~4"=="95" if not "%~9"=="-" call :check_mouse
 if errorlevel 1 exit /b 2
-call "%ROOT%\tools\common\drvcfg.cmd" "%STAGE%\SYSTEM.INI" "%TASK%\driver-profile.candidate" "%TOOL%" install "%STAGE%" "%DRIVER_SETTINGS%"
+call "%ROOT%\tools\common\drvcfg.cmd" "%STAGE%\SYSTEM.INI" "%TASK%\driver-profile.candidate" "%TOOL%" install "%GUEST%" "%DRIVER_SETTINGS%"
 if errorlevel 1 exit /b 1
 copy /b /y "%~5" "%STAGE%\PATCH\MLTITASK.386" >nul
 if errorlevel 1 exit /b 1
@@ -68,6 +70,6 @@ exit /b 0
 set "MOUSE_SETTING="
 set /p "MOUSE_SETTING="<"%TASK%\mouse-setting.txt"
 if /i "%MOUSE_SETTING%"=="mouse.drv" exit /b 0
-if /i not "%MOUSE_SETTING%"=="%STAGE%\PATCH\MOUSE.DRV" exit /b 2
+if /i not "%MOUSE_SETTING%"=="%GUEST%\PATCH\MOUSE.DRV" exit /b 2
 set "MOUSE_TARGET=%STAGE%\PATCH\MOUSE.DRV"
 exit /b 0

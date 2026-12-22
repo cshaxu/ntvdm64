@@ -3,7 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 if "%~1"=="" exit /b 2
 if not "%~2"=="" exit /b 2
 set "STAGE=%~f1"
-for %%I in ("%STAGE%\..") do if /i not "%%~fI"=="O:\tmp" exit /b 2
+for %%I in ("%STAGE%\..") do if /i not "%%~fI"=="O:\tmp\n64" exit /b 2
 if not exist "%STAGE%\.ntvdm64-test-stage.json" exit /b 2
 if not exist "%STAGE%\tests\S6PROBE.COM" exit /b 2
 set "BINARY=%STAGE%"

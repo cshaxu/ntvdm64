@@ -186,23 +186,25 @@ worker_unit("obj/tests/guest_environment.obj" "${NTVDM_REPO}/test/compat/guest_e
 worker_link("guest-environment-test.exe" "/nologo /out:$out" "pathcch.lib libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/guest_environment.obj" "obj/compat/roots.obj")
 worker_unit("obj/worker-base/connection.obj" "${NTVDM_REPO}/src/worker-base/connection.c" "${profile_49}")
-worker_unit("obj/worker-base/shutdown_close.obj" "${NTVDM_REPO}/src/worker-base/shutdown_close.c" "${profile_49}")
 worker_unit("obj/ntvwm/next_command.obj" "${NTVDM_REPO}/src/ntvwm-exe/next_command.c" "${profile_49}")
 
 worker_unit("obj/worker-base/input_watch.obj" "${NTVDM_REPO}/src/worker-base/input_watch.c" "${profile_49}")
 
 worker_unit("obj/adapter-softpc/task_observation.obj" "${NTVDM_REPO}/src/ntvdm-exe/softpc/task_observation.c" "${profile_49}")
 worker_archive("worker-base.lib"
-  "obj/worker-base/connection.obj" "obj/worker-base/shutdown_close.obj" "obj/compat/publication.obj" "obj/worker-base/input_watch.obj" "obj/compat/input_transport.obj")
+  "obj/worker-base/connection.obj" "obj/compat/publication.obj" "obj/worker-base/input_watch.obj" "obj/compat/input_transport.obj")
 worker_unit("obj/tests/worker_task_observation.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/worker_task_observation_test.c" "${profile_49}")
 worker_link("worker-task-observation-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/worker_task_observation.obj" "obj/adapter-softpc/task_observation.obj")
 worker_unit("obj/tests/worker_input_watch.obj" "${NTVDM_REPO}/test/worker-base/worker_input_watch_test.c" "${profile_49}")
 worker_link("worker-input-watch-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/worker_input_watch.obj" "worker-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
-worker_unit("obj/tests/worker_shutdown.obj" "${NTVDM_REPO}/test/worker-base/worker_shutdown_test.c" "${profile_49}")
+include("../SourceProjection.cmake")
+ntvdm_source_projection(worker-close.inc "${NTVDM_REPO}/src/ntvdm-exe/win32/worker_lifecycle.c"
+  "/* Process lifecycle" "DWORD ntvdm_worker_lifecycle_fault_event" "" TRUE)
+worker_unit("obj/tests/worker_shutdown.obj" "${NTVDM_REPO}/test/ntvdm-exe/win32/worker_shutdown_test.c" "${profile_49} /I\"${CMAKE_BINARY_DIR}\" /I\"${NTVDM_REPO}/src/ntvdm-exe/win32\"" "worker-close.inc")
 worker_link("worker-shutdown-test.exe" "/nologo /subsystem:console /out:$out" "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/worker_shutdown.obj" "obj/worker-base/shutdown_close.obj")
+  INPUTS "obj/tests/worker_shutdown.obj")
 worker_unit("obj/lib-win32/pipe/pipe_transfer.obj" "${NTVDM_REPO}/src/lib-win32/pipe/pipe_transfer.c" "${profile_22}")
 worker_unit("obj/lib-win32/pipe/pipe_pair.obj" "${NTVDM_REPO}/src/lib-win32/pipe/pipe_pair.c" "${profile_22}")
 worker_archive("lib-pipe.lib"
@@ -427,7 +429,7 @@ worker_link("frontend-text-handoff-test.exe" "/nologo /out:$out" "libcmt.lib lib
   INPUTS "obj/tests/frontend_text_handoff.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/compat/display.obj")
 worker_unit("obj/tests/ntvwm_execution_lifetime.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_execution_lifetime_test.c" "${profile_49}")
 worker_link("ntvwm-execution-lifetime-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/tests/ntvwm_execution_lifetime.obj" "obj/ntvwm/execution.obj" "obj/ntvwm/native_process.obj" "common-codec.lib" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-launch.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
+  INPUTS "obj/tests/ntvwm_execution_lifetime.obj" "obj/ntvwm/execution.obj" "common-base-srv-transport.lib" "obj/ntvwm/native_process.obj" "common-codec.lib" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-launch.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
   DEPENDS "nthook32.dll" "run16.exe")
 worker_unit("obj/tests/ntsrv_native_job_tracker.obj" "${NTVDM_REPO}/test/ntsrv-exe/native_job_tracker_test.c" "${profile_49}")
 worker_unit("obj/tests/native_job_tracker_research.obj" "${NTVDM_REPO}/test/ntsrv-exe/native_job_tracker_research.c" "${profile_49}")

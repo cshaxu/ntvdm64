@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { scratchDirectory, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { processRowsForImage } from '../observation/pinned-test-process.mjs';
 import { saveRuntimeManifest } from '../observation/runtime-package.mjs';
-import { freshShortGuestPath, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { createGuestInstall, freshGuestProbePath, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 
 const flags = ['NoMapping', 'StartupOnly', 'DisablePaging', 'CaptureSurface', 'CaptureWindows', 'CloseSerialWarning', 'SnapshotAfterPairInput',
@@ -39,8 +39,8 @@ const map = SnapshotMap && fs.realpathSync(SnapshotMap);
 assert(fs.existsSync('C:\\Windows\\win.ini'), 'Hidden-host-file control is absent');
 assert(fs.existsSync(path.join(fixtures, 'W31MAP.EXE')), 'Run build-guest.cmd first');
 buildOwnedPath(path.join(fixtures, 'win31-output'));
-const output = fs.mkdtempSync(path.join(fixtures, 'win31-'));
-const install = freshShortGuestPath(8);
+const output = scratchDirectory('win31');
+const install = freshGuestProbePath('31');
 const out = name => path.join(output, name);
 const guest = name => path.join(install, name);
 const patch = name => guest('PATCH/' + name);
@@ -66,6 +66,7 @@ function verifyDriver(name, receipt) {
 }
 
 const second = FirstVm === 'A' ? 'B' : 'A';
+const packageRoot = out('package');
 let owned = false;
 let pairReleased = false;
 let pairSecond = false;
@@ -81,8 +82,7 @@ try {
     const entries = fs.readdirSync(source, { recursive: true, withFileTypes: true });
     assert(entries.every(entry => !entry.isSymbolicLink() && !['.git', '.hg', '.svn'].includes(entry.name.toLowerCase())),
         'Guest source contains links or version-control entries');
-    fs.mkdirSync(install);
-    mark(guest('.ntvdm64-guest-owner'), output);
+    createGuestInstall(install, output, source);
     owned = true;
     mark(guest('.private-drives-test-owner'), output);
     const identities = [];
@@ -125,7 +125,6 @@ try {
         { stdout: out('pif-profile.txt'), timeout: 10000 });
     assert.equal(pif.exit, 0, 'Invalid Win31 profile');
 
-    const packageRoot = out('package');
     await fixtureCommand('copy-win31-package', [runtime, packageRoot], 'package-copy.log');
     saveRuntimeManifest(packageRoot, out('components.json'));
     fs.mkdirSync(drive(''));
@@ -242,7 +241,10 @@ try {
             }
         }
     } finally {
-        try { if (owned) removeGuestProbeCopy(install, output, source); }
+        try {
+            if (owned) removeGuestProbeCopy(install, output, source);
+            fs.rmSync(packageRoot, { recursive: true, force: true });
+        }
         finally { fs.writeFileSync(path.join(fixtures, 'latest-win31-run.txt'), output + '\n'); }
     }
 }

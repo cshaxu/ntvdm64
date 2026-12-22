@@ -37,7 +37,7 @@ const root = path.dirname(binary);
 assert.equal(path.basename(binary).toLowerCase(), 'system32', 'Supply the test package System32 directory');
 const parentPath = path.relative(fs.realpathSync(path.join(repo, 'build')), root);
 assert((parentPath && !path.isAbsolute(parentPath) && parentPath.split(path.sep)[0] !== '..') ||
-    (/^O:\\tmp\\n[0-9a-f]{3}$/i.test(root) && fs.lstatSync(path.join(root, '.ntvdm64-test-stage.json')).isFile()),
+    (/^O:\\tmp\\n64\\[0-9a-f]$/i.test(root) && fs.lstatSync(path.join(root, '.ntvdm64-test-stage.json')).isFile()),
     'Require a repository build package or an owned physical stage');
 const manifest = readPackageManifest(path.join(root, 'product-system32-manifest.json'));
 for (const {Name,Sha256} of manifest)

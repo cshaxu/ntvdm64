@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildOwnedPath, repo } from '../../support/fixture-process.mjs';
+import { scratchDirectory, buildOwnedPath, repo } from '../../support/fixture-process.mjs';
 
 import { inspectPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
@@ -28,7 +28,7 @@ export function disableSetupVxds(patch, evidence, packageProfile, disabled) {
     assert.equal(path.basename(physical).toUpperCase(), 'PATCH', 'Expected staged guest PATCH directory');
     const relative = path.relative(output, physical);
     if (path.isAbsolute(relative) || relative.startsWith('..')) {
-        const stage = /^(O:\\tmp\\n[0-9a-f]{3})\\drivec\\windows\\patch$/i.exec(physical)?.[1];
+        const stage = /^(O:\\tmp\\n64\\[0-9a-f])\\drivec\\windows\\patch$/i.exec(physical)?.[1];
         assert(stage, 'Expected test-owned Win95 fixture or runtime stage');
         inspectPhysicalRuntimeStage(stage);
     }
@@ -49,7 +49,7 @@ export function disableSetupVxds(patch, evidence, packageProfile, disabled) {
             editedLauncher = editedLauncher.replace(setting, 'off=' + name);
         }
     }
-    const work = fs.mkdtempSync(path.join(evidence, 'disable-vxd-'));
+    const work = scratchDirectory('disable-vxd', evidence);
     let current = system;
     try {
         for (const [index, occurrence] of occurrences.sort((a, b) => b - a).entries()) {

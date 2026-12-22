@@ -54,11 +54,11 @@ api 1,81
 mov sp,bp
 pop bp
 jmp .pdb_after
-.pdb_a: db 'O:\tmp\p95\PATCH\PDBA.COM',0
-.pdb_b: db 'O:\tmp\p95\PATCH\PDBB.COM',0
-.pdb_a_end: db 'O:\tmp\p95\PATCH\A.END',0
-.pdb_b_end: db 'O:\tmp\p95\PATCH\B.END',0
-.pdb_launch: db 'O:\tmp\p95\PATCH\PDBEXEC.BIN',0
+.pdb_a: db 'O:\tmp\n64\p95\PATCH\PDBA.COM',0
+.pdb_b: db 'O:\tmp\n64\p95\PATCH\PDBB.COM',0
+.pdb_a_end: db 'O:\tmp\n64\p95\PATCH\A.END',0
+.pdb_b_end: db 'O:\tmp\n64\p95\PATCH\B.END',0
+.pdb_launch: db 'O:\tmp\n64\p95\PATCH\PDBEXEC.BIN',0
 .pdb_after:
 ; Read-only TSROBS diagnostics, authored witness.
 push bp
@@ -115,7 +115,7 @@ pop ds
 mov sp,bp
 pop bp
 jmp .tsr_end
-.tsr_path: db 'O:\tmp\p95\PATCH\PDBCACHE.BIN',0
+.tsr_path: db 'O:\tmp\n64\p95\PATCH\PDBCACHE.BIN',0
 .tsr_end:
 
 ; Read-only TSROBS diagnostics, authored witness.
@@ -173,5 +173,5 @@ pop ds
 mov sp,bp
 pop bp
 jmp .ops_end
-.ops_path: db 'O:\tmp\p95\PATCH\PDBOPS.BIN',0
+.ops_path: db 'O:\tmp\n64\p95\PATCH\PDBOPS.BIN',0
 .ops_end:

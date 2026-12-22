@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { scratchDirectory, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
 const groups = {
     alias: ['standard-class', 'class-query'],
@@ -24,11 +23,11 @@ const contracts = {
     'input-lifetime': ['--suite', 'native-input-contracts', '--only', 'membership-original,membership,rollback']
 };
 
-export async function runSelectedFixtures(group = 'All', buildRoot = path.join(repo, 'build/wow-fixtures-' + randomUUID())) {
+export async function runSelectedFixtures(group = 'All', buildRoot) {
     const requested = group.toLowerCase();
     assert(requested === 'all' || Object.hasOwn(groups, requested), 'Invalid WOW fixture group: ' + group);
     const cases = requested === 'all' ? Object.values(groups).flat() : groups[requested];
-    const root = freshEvidence('BuildRoot', ['--build-root', buildRoot]);
+    const root = buildRoot ? freshEvidence('BuildRoot', ['--build-root', buildRoot]) : scratchDirectory('wow-fixtures');
     const outcomes = [];
     for (const name of cases) {
         const output = path.join(root, name);

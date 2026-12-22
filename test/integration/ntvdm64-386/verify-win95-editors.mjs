@@ -5,7 +5,7 @@ import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { guestWindowsPath, mapGuestDrive, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
 import { verifyEditorFullscreen } from './editor-fullscreen-probe.mjs';
 
@@ -23,8 +23,8 @@ for(let index=0;index<argv.length;index++){
 }
 const {DriverImage,InstanceDriver,InterruptObserver,PackageRoot,InstallSource,InstallRoot,Observer,OutputRoot,
     FrontendMouseProbeRoot,ThreadSnapshot,DosOnly='0',Multitask='1',DismissWelcomeTitleHex=''}=
-    fixtureOptions(['DriverImage','InstanceDriver','PackageRoot','InstallSource','InstallRoot','Observer','OutputRoot'],
-        ['InterruptObserver','FrontendMouseProbeRoot','ThreadSnapshot','DosOnly','Multitask','DismissWelcomeTitleHex'],options);
+    fixtureOptions(['DriverImage','InstanceDriver','PackageRoot','InstallSource','Observer','OutputRoot'],
+        ['InstallRoot','InterruptObserver','FrontendMouseProbeRoot','ThreadSnapshot','DosOnly','Multitask','DismissWelcomeTitleHex'],options);
 const [mouseMenu,guestInput,save,readWrite,fullscreen,keyboard,windows31,dosFirst]=switches.map(flag=>flags.has(flag));
 assert([DosOnly,Multitask].every(value=>/^[01]$/.test(value)),'DOSONLY and Multitask require 0 or 1');
 const guestOnly=DosOnly==='1', multitask=Multitask==='1', blocking=!guestOnly&&!multitask;
@@ -59,7 +59,7 @@ async function prepare() {
     assert.equal(/^dosonly\s*$/im.test(read(patch('CONFIG.NT'))),guestOnly,'Selected DOSONLY mismatch');
     const system=path.join(dest,'SYSTEM.INI'), lines=read(system).split(/\r?\n/).map(line=>line.trimEnd().toLowerCase());
     for(const driver of ['INSIGNIA.386','MLTITASK.386']){
-        assert.equal(lines.includes('device='+patch(driver).toLowerCase()),driver==='INSIGNIA.386'||multitask,'Selected driver mismatch: '+driver);
+        assert.equal(lines.includes('device='+path.join(guestWindowsPath(dest),'PATCH',driver).toLowerCase()),driver==='INSIGNIA.386'||multitask,'Selected driver mismatch: '+driver);
     }
     preserve(system,out('selected-system.ini'));
     await runGuestCommand('prepare-guest-witness',[dest,task,pkg,'prompts',readWrite?'seed':save?'empty':'none'],task,'prepare-prompts.log');
@@ -85,12 +85,13 @@ async function prepare() {
 }
 
 async function play(stage,binary) {
+    mapGuestDrive(stage, dest);
     saveRuntimeManifest(stage,log('manifest.json'));
     const keep=new Set(['SYSTEMROOT','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS',
         'PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSEXECUTIONPOLICYPREFERENCE']);
     const env=Object.fromEntries(Object.entries(process.env).filter(([key])=>keep.has(key.toUpperCase())));
     const system=process.env.SystemRoot;
-    Object.assign(env,{PATH:binary+';'+path.join(system,'System32')+';'+system,TEMP:'O:\\tmp',TMP:'O:\\tmp',
+    Object.assign(env,{PATH:binary+';'+path.join(system,'System32')+';'+system,TEMP:'O:\\tmp\\n64',TMP:'O:\\tmp\\n64',
         MVDM_COMPLETION_COUNT:patch('DONE.BIN'),MVDM_PROMPT_READERS:patch('READERS.BIN'),
         MVDM_SCREEN_TRACE:out('screens.txt'),MVDM_EDITORS_READY:patch('EDITORS.BIN'),
         MVDM_REAL_COMMAND:'1',MVDM_CONTINUATION_TRACE:out('trace.txt'),

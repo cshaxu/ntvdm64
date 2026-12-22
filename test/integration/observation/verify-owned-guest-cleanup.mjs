@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
-import { freshShortGuestPath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { freshGuestProbePath, freshShortGuestPath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { freshEvidence, writeJson } from '../../support/fixture-process.mjs';
 import { invokeRuntimeCmd } from './runtime-package.mjs';
 
@@ -33,7 +33,19 @@ for (let length = 2; length <= 12; ++length) {
 assert.throws(() => freshShortGuestPath(13), /equal-length/);
 results.push('DOS 8.3 path lengths 2 through 12 and overlong rejection');
 
+const first = freshShortGuestPath(3);
+const second = freshShortGuestPath(3);
+assert.notEqual(first, second);
+removeGuestProbeCopy(first, task, source);
+const reused = freshShortGuestPath(3);
+assert.equal(reused, first);
+removeGuestProbeCopy(reused, task, source);
+removeGuestProbeCopy(second, task, source);
+results.push('Occupied slot skipped and released slot reused');
+
 const target = create(freshShortGuestPath(8));
+process.env.LOCALAPPDATA = path.join(task, 'local-profile');
+fs.mkdirSync(path.join(process.env.LOCALAPPDATA, 'Temp'), { recursive: true });
 const local = path.join(process.env.LOCALAPPDATA, 'Temp', path.basename(target));
 const marker = '.ntvdm64-guest-owner';
 let child;
@@ -41,7 +53,7 @@ let childExit;
 try {
     create(local, true);
     const prior = process.env.TEMP;
-    process.env.TEMP = 'O:\\tmp';
+    process.env.TEMP = 'O:\\tmp\\n64';
     try {
         removeGuestProbeCopy(local, task, source, { local: true });
         assert(!fs.existsSync(local));
@@ -108,10 +120,50 @@ try {
     removeGuestProbeCopy(target, task, source);
 }
 
+// Simulate abrupt exit after the copier starts, then a failed takeover and a retry.
+const disk = path.join(task, 'w95c');
+const windows = path.join(disk, 'WINDOWS');
+fs.mkdirSync(path.join(windows, 'PATCH'), { recursive: true });
+fs.writeFileSync(path.join(windows, 'PATCH/ROOT.DOS'), 'C:\\WINDOWS');
+const helper = new URL('../prepare-guest-probe-copy.mjs', import.meta.url).href;
+const attemptCopy = () => spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import fs from 'node:fs';
+    import path from 'node:path';
+    import { withWin9xRuntime } from '${helper}';
+    const [, disk, task] = process.argv;
+    await withWin9xRuntime(null, null, disk, task, (_, [, drive, mode]) => {
+        if (mode !== '--owned' || fs.readFileSync(path.join(drive, '.ntvdm64-guest-owner'), 'utf8') !== task)
+            throw Error('Missing guest owner before copy');
+        fs.writeFileSync(path.join(drive, 'partial'), 'interrupted');
+        fs.writeFileSync(path.join(task, 'interrupted-drive'), drive);
+        process.exit(0);
+    });
+`, disk, task], {windowsHide: true, encoding: 'utf8', timeout: 30000});
+const interrupted = attemptCopy();
+assert.equal(interrupted.status, 0, interrupted.stderr);
+const drive = fs.readFileSync(path.join(task, 'interrupted-drive'), 'utf8');
+const busy = spawn(process.execPath, ['-e', 'process.stdin.resume()', path.join(drive, 'partial')],
+    {windowsHide: true, stdio: ['pipe', 'ignore', 'ignore']});
+const closed = once(busy, 'close');
+try {
+    await once(busy, 'spawn');
+    const blocked = attemptCopy();
+    assert.match(blocked.stderr, /Guest copy is still in use/);
+    assert(fs.existsSync(path.join(drive, 'partial')));
+} finally {
+    busy.stdin.end();
+    await closed;
+}
+const recovered = freshGuestProbePath('95', windows);
+assert.equal(path.dirname(recovered), drive);
+assert(!fs.existsSync(drive));
+removeGuestProbeCopy(recovered, task, windows);
+results.push('Interrupted disk copy, busy takeover refusal and successful retry');
+
 fs.writeFileSync(path.join(source, 'WIN.COM'), 'fixture');
 fs.writeFileSync(path.join(source, 'SYSTEM.INI'), '[386Enh]\r\n');
 for (const version of ['31', '95']) {
-    const destination = freshShortGuestPath(6);
+    const destination = version === '31' ? freshGuestProbePath(version) : freshShortGuestPath(6);
     const failed = path.join(task, 'failed-' + version);
     const driver = path.join(task, 'wrong-type');
     fs.mkdirSync(driver, { recursive: true });

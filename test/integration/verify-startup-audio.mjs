@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson} from '../support/fixture-process.mjs';
-import {runtimeWorkerPid, withPhysicalRuntimeStage} from './observation/runtime-package.mjs';
+import {withWin9xRuntime} from './prepare-guest-probe-copy.mjs';
+import {runtimeWorkerPid} from './observation/runtime-package.mjs';
 import {stageWin9x} from './setup/stage-win9x.mjs';
 import {compareStartup, referenceLevels, verifyStartup} from './audio-output/startup-levels.mjs';
 
@@ -63,10 +64,8 @@ assert.equal(build.exit, 0);
 const copy = await buildFixture(['x64', 'guest-tree-copy'], {stdout: file('copy-build.txt')});
 assert.equal(copy.exit, 0);
 try {
-    await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot), Observer, async (stage, binary) => {
-        const drive = path.join(stage, 'drivec'), win = path.join(drive, 'WINDOWS');
-        await run(path.join(repo, 'build/.ninja/build-tools/guest-tree-copy.exe'), [source, drive], 'copy');
-        const images = await stageWin9x(win, path.join(repo, 'assets/release'), undefined, run);
+    await withWin9xRuntime(fs.realpathSync(PackageRoot), Observer, source, out, run, async (stage, binary, drive, win) => {
+        const images = await stageWin9x(stage, win, path.join(repo, 'assets/release'), undefined, run);
         writeJson(file('inputs.json'), {source, before, images, stage});
         // Expose the private runtime at its own DOS path and hide other drives.
         assert.notEqual(stage[0].toUpperCase(), 'C');
@@ -82,7 +81,7 @@ try {
         const mappings = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter => letter + '=' + (roots[letter] ?? empty));
         fs.writeFileSync(path.join(stage, 'ntvdm64.ini'), ['\ufeff[Drives]', ...mappings].join('\r\n') + '\r\n', 'utf16le');
         await observe(stage, binary, win);
-    }, {retireOwnedUsers: true});
+    });
 } finally {
     assert.deepEqual(originals.map(f => hashFile(f)), before, 'Source installation changed');
 }

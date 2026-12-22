@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { clearBuildOutput } from '../build/Clear-BuildOutput.mjs';
 
 const [, , action, root, digest] = process.argv;
-assert.match(root, /^build\/delivery-[a-z0-9][a-z0-9_-]*$/);
+assert.match(root, /^build\/(?:current\/delivery-[0-9]+|delivery-[a-z0-9][a-z0-9_-]*)$/);
 const target = [root];
 const rows = clearBuildOutput({ target, inventory: true });
 const summary = rows.pop();

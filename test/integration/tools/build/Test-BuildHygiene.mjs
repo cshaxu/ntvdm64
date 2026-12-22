@@ -4,12 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { clearBuildOutput } from '../../../../tools/build/Clear-BuildOutput.mjs';
-import { hashFile, repo, writeJson } from '../../../support/fixture-process.mjs';
+import { scratchDirectory, hashFile, repo } from '../../../support/fixture-process.mjs';
 
 const args = process.argv.slice(2);
 const cleanupOnly = args.length === 1 && /^--?cleanup-?only$/i.test(args[0]);
 assert(cleanupOnly || !args.length, 'Expected --cleanup-only or no arguments');
-const scratch = fs.mkdtempSync(path.join(repo, 'build', 'hygiene-check-'));
+const scratch = scratchDirectory('hygiene-check');
 const relative = file => path.relative(repo, file).replaceAll(path.sep, '/');
 const passed = [];
 function check(condition, name) {
@@ -27,6 +27,38 @@ function owners(target) {
         reason: 'test-owned output fixture', inventorySha256: rows.find(row => row.Path === key).InventorySha256 })),
     reviewedFiles: [] };
 }
+const first = scratchDirectory('slot', scratch);
+const other = scratchDirectory('slot', scratch);
+check(first !== other, 'occupied scratch slots are skipped');
+fs.rmdirSync(first);
+check(scratchDirectory('slot', scratch) === first, 'released scratch slots are reused');
+fs.rmdirSync(first);
+fs.rmdirSync(other);
+
+const resolveRun = (id, action, expected) => {
+    const result = spawnSync(cmake, ['-DRUN=' + id, '-DACTION=' + action, '-P',
+        path.join(repo, 'tools/build/DeliveryRoot.cmake')], { cwd: scratch, encoding: 'utf8', windowsHide: true });
+    assert.equal(result.status, 0, result.stderr);
+    check(result.stdout.includes(id + ' output: ' + expected), action + ' resolves ' + id + ' to ' + expected);
+};
+const original = 'build/current/delivery-0';
+resolveRun('one', 'build', original);
+resolveRun('one', 'test', original);
+resolveRun('two', 'small', original);
+const receipt = path.join(scratch, original, 'published.txt');
+fs.writeFileSync(receipt, 'preserve');
+const conflict = spawnSync(cmake, ['-DRUN=next', '-DACTION=build', '-P',
+    path.join(repo, 'tools/build/DeliveryRoot.cmake')], { cwd: scratch, encoding: 'utf8', windowsHide: true });
+check(conflict.status !== 0 && /Preserve occupied/.test(conflict.stderr) && fs.readFileSync(receipt, 'utf8') === 'preserve',
+    'unreviewed publication blocks reuse without spilling to another slot');
+fs.unlinkSync(receipt);
+fs.unlinkSync(path.join(scratch, original, 'run.txt'));
+fs.rmdirSync(path.join(scratch, original));
+resolveRun('three', 'build', original);
+fs.mkdirSync(path.join(scratch, 'build/delivery-old'));
+resolveRun('old', 'inspect', 'build/delivery-old');
+fs.rmSync(path.join(scratch, 'build'), { recursive: true });
+
 const safe = path.join(scratch, 'disposable');
 const bad = path.join(scratch, 'sensitive');
 const result = path.join(safe, 'result.txt');
@@ -111,5 +143,5 @@ if (!cleanupOnly) {
     check(!fs.existsSync(tree), 'temporary policy prefix is removed');
 }
 
-writeJson(path.join(scratch, 'result.json'), { passed, count: passed.length });
-console.log('PASS ' + passed.length + ' build-hygiene assertions; evidence at ' + scratch);
+fs.rmdirSync(scratch);
+console.log('PASS ' + passed.length + ' build-hygiene assertions');

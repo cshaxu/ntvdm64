@@ -19,14 +19,7 @@ if not defined STARTUP set "STARTUP=normal"
 if not "%PROFILE%"=="default" if not "%PROFILE%"=="default-low" if not "%PROFILE%"=="reserved" exit /b 2
 if not "%STARTUP%"=="normal" if not "%STARTUP%"=="fault" exit /b 2
 if exist "%OUTPUT%" exit /b 2
-set "PARENT=%OUTPUT%"
-:check_parent
-set "PREVIOUS=%PARENT%"
-for %%I in ("%PARENT%\..") do set "PARENT=%%~fI"
-if /i "%PARENT%"=="%ROOT%\build" goto build
-if /i "%PARENT%"=="%PREVIOUS%" exit /b 2
-goto check_parent
-:build
+node "%~dp0..\..\support\output-path.mjs" build "%OUTPUT%" || exit /b 2
 call "%~dp0..\..\..\tools\build-fixtures.cmd" x86 memory-profiles
 if errorlevel 1 exit /b %errorlevel%
 set "CACHE=%ROOT%\build\.ninja\fixtures-x86"

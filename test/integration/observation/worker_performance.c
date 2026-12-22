@@ -1,7 +1,7 @@
 #include "worker_performance.h"
 #include <stdio.h>
 #include <stdlib.h>
-#define TEST_FALLBACK_PREFIX "O:\\tmp\\ntvdm64-worker-performance\\trace"
+#define TEST_FALLBACK_PREFIX "O:\\tmp\\n64\\ntvdm64-worker-performance\\trace"
 #define TEST_FALLBACK_SNAPSHOT_MS 5000
 #define SAMPLE_LIMIT 8192
 typedef struct sample { const char *phase;LONGLONG tick,duration;DWORD count,error; } sample;

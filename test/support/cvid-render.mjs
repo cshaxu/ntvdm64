@@ -1,6 +1,7 @@
 import { cmake } from './cmake.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { scratchDirectory } from './fixture-process.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -12,9 +13,7 @@ export function renderCvid(variant, out) {
 }
 
 export function temporaryCvid(variant, cleanup) {
-    const build = path.join(root, 'build');
-    fs.mkdirSync(build, { recursive: true });
-    const out = fs.mkdtempSync(path.join(build, 'cvid-render-'));
+    const out = scratchDirectory('cvid-render');
     cleanup(() => fs.rmSync(out, { recursive: true, force: true }));
     renderCvid(variant, out);
     return out;
