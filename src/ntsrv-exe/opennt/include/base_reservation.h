@@ -33,9 +33,6 @@ DWORD OpenNtBaseReservationPrepareWorker(OPENNT_BASE_RESERVATIONS *,uint64_t res
     DWORD launcher_pid,DWORD launcher_generation,HANDLE worker);
 /* A worker cannot nominate a reservation.  The service finds the one whose
  * pre-registered live process identity matches this authenticated connection. */
-DWORD OpenNtBaseReservationClaimWorker(OPENNT_BASE_RESERVATIONS *,DWORD worker_pid,
-    DWORD worker_generation,uint64_t *reservation,ULONG *task,HANDLE *console,BOOL *shared_wow,
-    HANDLE *worker);
 DWORD OpenNtBaseReservationClaimWorkerKind(OPENNT_BASE_RESERVATIONS *,DWORD worker_pid,
     DWORD worker_generation,uint64_t *reservation,ULONG *task,HANDLE *console,
     OPENNT_BASE_WORKER_KIND *,DWORD *native_type,HANDLE *worker);

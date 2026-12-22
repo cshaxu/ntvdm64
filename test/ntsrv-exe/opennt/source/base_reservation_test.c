@@ -6,7 +6,8 @@ int main(int argc,char **argv)
 {
     OPENNT_BASE_RESERVATIONS *state=NULL;
     HANDLE self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
-    uint64_t first=0,second=0,third=0,claimed=0;ULONG task=0;HANDLE console=NULL,worker=NULL;BOOL shared_wow=FALSE;
+    uint64_t first=0,second=0,third=0,claimed=0;ULONG task=0;HANDLE console=NULL,worker=NULL;
+    OPENNT_BASE_WORKER_KIND vdm_kind;DWORD vdm_type;
     const BOOL abandon_child=argc==2 && !strcmp(argv[1],"--abandon-child");
     if(argc!=1 && !abandon_child)return 2;
     CHECK(self && OpenNtBaseReservationsInitialize(&state));
@@ -36,19 +37,19 @@ int main(int argc,char **argv)
         CHECK(!ReadFile(input,&byte,1,&bytes,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
         CloseHandle(input);
     }
-    CHECK(OpenNtBaseReservationClaimWorker(state,GetCurrentProcessId(),9,&claimed,&task,&console,&shared_wow,&worker)==ERROR_SUCCESS);
-    CHECK(claimed==first && task==41 && console==(HANDLE)0x1234 && !shared_wow);
+    CHECK(OpenNtBaseReservationClaimWorkerKind(state,GetCurrentProcessId(),9,&claimed,&task,&console,&vdm_kind,&vdm_type,&worker)==ERROR_SUCCESS);
+    CHECK(claimed==first && task==41 && console==(HANDLE)0x1234 && vdm_kind==OPENNT_BASE_WORKER_DOS && !vdm_type);
     CHECK(worker!=NULL); CloseHandle(worker); worker=NULL;
     CHECK(OpenNtBaseReservationAbandon(state,first)); /* Claimed self must survive. */
-    CHECK(OpenNtBaseReservationClaimWorker(state,GetCurrentProcessId(),10,&claimed,&task,&console,&shared_wow,&worker)==ERROR_ALREADY_EXISTS);
+    CHECK(OpenNtBaseReservationClaimWorkerKind(state,GetCurrentProcessId(),10,&claimed,&task,&console,&vdm_kind,&vdm_type,&worker)==ERROR_ALREADY_EXISTS);
     CHECK(OpenNtBaseReservationReleaseWorker(state,first,101,7)==ERROR_ACCESS_DENIED);
     CHECK(OpenNtBaseReservationRelease(state,first,GetCurrentProcessId(),9)==ERROR_ACCESS_DENIED);
     CHECK(OpenNtBaseReservationRetainWorker(state,first,101,8,&worker)==ERROR_ACCESS_DENIED && !worker);
     CHECK(OpenNtBaseReservationRelease(state,first,102,7)==ERROR_ACCESS_DENIED);
     CHECK(OpenNtBaseReservationRelease(state,first,101,7)==ERROR_SUCCESS);
     CHECK(OpenNtBaseReservationPrepareWorker(state,third,103,9,self)==ERROR_SUCCESS);
-    CHECK(OpenNtBaseReservationClaimWorker(state,GetCurrentProcessId(),11,&claimed,&task,&console,&shared_wow,&worker)==ERROR_SUCCESS);
-    CHECK(claimed==third && task==43 && console==NULL && shared_wow);
+    CHECK(OpenNtBaseReservationClaimWorkerKind(state,GetCurrentProcessId(),11,&claimed,&task,&console,&vdm_kind,&vdm_type,&worker)==ERROR_SUCCESS);
+    CHECK(claimed==third && task==43 && console==NULL && vdm_kind==OPENNT_BASE_WORKER_WOW && !vdm_type);
     CHECK(worker!=NULL); CloseHandle(worker); worker=NULL;
     if(abandon_child) {
         WCHAR image[MAX_PATH];
@@ -83,10 +84,11 @@ int main(int argc,char **argv)
         CHECK(OpenNtBaseReservationRelease(state,other,105,16)==ERROR_SUCCESS);
         CHECK(OpenNtBaseReservationPrepareWorker(state,native,104,13,self)==ERROR_ACCESS_DENIED);
         CHECK(OpenNtBaseReservationPrepareWorker(state,native,104,12,self)==ERROR_SUCCESS);
-        /* A VDM-only caller must fail before claim; no fake DOS/WOW record. */
-        CHECK(OpenNtBaseReservationClaimWorker(state,GetCurrentProcessId(),13,&claimed,
-            &task,&console,&shared_wow,&worker)==ERROR_NOT_SUPPORTED);
-        CHECK(!worker && !claimed);
+        claimed=UINT64_MAX;
+        /* A caller without a native type result must fail before claim. */
+        CHECK(OpenNtBaseReservationClaimWorkerKind(state,GetCurrentProcessId(),13,&claimed,
+            &task,&console,&vdm_kind,NULL,&worker)==ERROR_INVALID_PARAMETER);
+        CHECK(!worker && claimed==UINT64_MAX);
         CHECK(OpenNtBaseReservationClaimWorkerKind(state,GetCurrentProcessId(),14,&claimed,
             &task,&console,&kind,&claimed_native_type,&worker)==ERROR_SUCCESS);
         CHECK(claimed==native && task==0 && console==(HANDLE)0x4567 && kind==OPENNT_BASE_WORKER_NATIVE);

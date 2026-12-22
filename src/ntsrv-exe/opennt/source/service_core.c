@@ -333,10 +333,16 @@ DWORD OpenNtBaseServiceDisconnect(OPENNT_BASE_CONNECTION *connection)
 
 BOOL OpenNtBaseServicePeer(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation)
 {
-    HANDLE process=NULL;
-    DWORD error=OpenNtBaseServiceRetainPeer(connection,pid,generation,&process);
-    if (process) CloseHandle(process);
-    return error==0;
+    if(!connection || !pid || !generation)return FALSE;
+    /* Registration owns this handle until removal under the service lock.
+     * Only a user that outlives the lock needs RetainPeer. */
+    EnterCriticalSection(&connection->service->lock);
+    PCSR_PROCESS p=&connection->process;
+    BOOL live=!connection->retired && p->ProcessHandle &&
+        HandleToULong(p->ClientId.UniqueProcess)==pid && p->SequenceNumber==generation &&
+        WaitForSingleObject(p->ProcessHandle,0)==WAIT_TIMEOUT;
+    LeaveCriticalSection(&connection->service->lock);
+    return live;
 }
 
 DWORD OpenNtBaseServiceRetainPeer(OPENNT_BASE_CONNECTION *connection,DWORD pid,

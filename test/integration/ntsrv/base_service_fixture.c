@@ -45,6 +45,14 @@ int fixture_parent_resume_origin(void)
     root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(service_publish_frontend(&root->frontend))return 1;
     ORIGIN_CHECK(root->frontend.capability);
+    ORIGIN_CHECK(OpenNtBaseServicePeer(root,GetCurrentProcessId(),rg));
+    ORIGIN_CHECK(!OpenNtBaseServicePeer(root,children[0].dwProcessId,rg));
+    ORIGIN_CHECK(!OpenNtBaseServicePeer(root,GetCurrentProcessId(),pg));
+    common_frontend_key stale=root->frontend.key;
+    ORIGIN_CHECK(service_find_frontend(root,&stale)==&root->frontend);
+    ORIGIN_CHECK(!service_find_frontend(parent,&stale));
+    stale.generation=pg;
+    ORIGIN_CHECK(!service_find_frontend(root,&stale));
     ORIGIN_CHECK(!service_acquire_console_context(&root->frontend,NULL,pg,&native));
     ORIGIN_CHECK(!service_acquire_console_context(&root->frontend,NULL,rg,&dos));
     ORIGIN_CHECK(!service_acquire_console_context(&root->frontend,NULL,pg,&again));

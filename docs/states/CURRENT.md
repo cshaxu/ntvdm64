@@ -2,29 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T513 S16** - F ntmon-exe.
+**Active: M0 T513 S17** - F ntsrv-exe.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S16 Ordinary Mode, P1-P4 |
+| Identifier Mode | M0 T513 S17 Ordinary Mode, P1-P4 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner accepted S14 and directed sequential minimum F reconstructions through S24. |
-| Objective | Reconstruct snapshot-only monitoring, rendering and management while retaining all three groups and keyboard contracts. |
+| Objective | Reconstruct service request admission, instance lookup and teardown around the authoritative connection and worker lifetime. |
 | Non-goals | No mirror edits, moving complexity, weakening contracts or simultaneous admissions. |
-| Reference Baseline | e921f22fa1, 654 production lines. |
-| Files And ABI Surface | F ntmon-exe and directly affected tests. |
+| Reference Baseline | 8d632e8401, 8485 production lines. |
+| Files And ABI Surface | F ntsrv-exe and directly affected tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | t513s16a from-F Large passed 46/46 gates in 301403 ms, 95 unit executions, both release sites. |
-| Expected Markers | Challenge 350 lines, no UI change. No C1 or C2 delta. |
+| Verification | t513s17b from-F Large passed 46/46 gates in 299635 ms, 95 unit executions, both release sites. |
+| Expected Markers | Eliminate transient peer handles and global native frontend scans. Target below 8000 lines. No C1 or C2 delta. |
 | Asset Needs | Current product and acceptance fixtures. |
-| Reporting Requirements | [S16 evidence](../etc/evidence/t513-s16.md) |
+| Reporting Requirements | [S17 evidence](../etc/evidence/t513-s17.md) |
 | Stop Conditions | Preserve working features, ABI, performance and lifecycle authority. |
 | Exit Criteria | Seven quality checks, actual costs, applicable Full evidence, synchronized main. |
 | Original Owner Request | Rebuild remaining F components from minimal production requirements, one S per component. |
 | Similar-Issue Sweep | Review related paths, failure semantics, resource ownership and both widths where applicable. |
+
+## S16 Closure Record
+
+[S16](../etc/evidence/t513-s16.md) closed at 8d632e8401. Single-frame NTMON 654 to 475 lines, Large 46/46 and both releases verified.
 
 ## S15 Closure Record
 

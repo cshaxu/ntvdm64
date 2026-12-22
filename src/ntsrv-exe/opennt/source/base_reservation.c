@@ -191,9 +191,9 @@ DWORD OpenNtBaseReservationPrepareWorker(OPENNT_BASE_RESERVATIONS *state,uint64_
     return ERROR_SUCCESS;
 }
 
-static DWORD claim_worker(OPENNT_BASE_RESERVATIONS *state,DWORD worker_pid,
+DWORD OpenNtBaseReservationClaimWorkerKind(OPENNT_BASE_RESERVATIONS *state,DWORD worker_pid,
     DWORD worker_generation,uint64_t *reservation,ULONG *task,HANDLE *console,
-    OPENNT_BASE_WORKER_KIND *kind,DWORD *native_type,HANDLE *worker,BOOL native_allowed)
+    OPENNT_BASE_WORKER_KIND *kind,DWORD *native_type,HANDLE *worker)
 {
     LIST_ENTRY *cursor;
     HANDLE retained=NULL;
@@ -204,11 +204,6 @@ static DWORD claim_worker(OPENNT_BASE_RESERVATIONS *state,DWORD worker_pid,
     for (cursor=state->entries.Flink;cursor!=&state->entries;cursor=cursor->Flink) {
         OPENNT_BASE_RESERVATION *entry=CONTAINING_RECORD(cursor,OPENNT_BASE_RESERVATION,link);
         if (entry->worker_pid!=worker_pid) continue;
-        /* Until a caller selects the native execution binding, never let it
-         * run the original VDM record update/cleanup on a native worker. */
-        if ((entry->kind==OPENNT_BASE_WORKER_NATIVE || entry->kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER) && !native_allowed) {
-            LeaveCriticalSection(&state->lock);return ERROR_NOT_SUPPORTED;
-        }
         if (!entry->worker || WaitForSingleObject(entry->worker,0)!=WAIT_TIMEOUT) {
             LeaveCriticalSection(&state->lock);return ERROR_PROCESS_ABORTED;
         }
@@ -229,25 +224,6 @@ static DWORD claim_worker(OPENNT_BASE_RESERVATIONS *state,DWORD worker_pid,
         LeaveCriticalSection(&state->lock);*worker=retained;return ERROR_SUCCESS;
     }
     LeaveCriticalSection(&state->lock);return ERROR_NOT_FOUND;
-}
-
-DWORD OpenNtBaseReservationClaimWorkerKind(OPENNT_BASE_RESERVATIONS *state,DWORD worker_pid,
-    DWORD worker_generation,uint64_t *reservation,ULONG *task,HANDLE *console,
-    OPENNT_BASE_WORKER_KIND *kind,DWORD *native_type,HANDLE *worker)
-{
-    return claim_worker(state,worker_pid,worker_generation,reservation,task,console,kind,native_type,worker,TRUE);
-}
-
-DWORD OpenNtBaseReservationClaimWorker(OPENNT_BASE_RESERVATIONS *state,DWORD worker_pid,
-    DWORD worker_generation,uint64_t *reservation,ULONG *task,HANDLE *console,BOOL *shared_wow,
-    HANDLE *worker)
-{
-    OPENNT_BASE_WORKER_KIND kind;DWORD native_type,error;
-    if(!shared_wow)return ERROR_INVALID_PARAMETER;
-    *shared_wow=FALSE;
-    error=claim_worker(state,worker_pid,worker_generation,reservation,task,console,&kind,&native_type,worker,FALSE);
-    if(!error)*shared_wow=kind==OPENNT_BASE_WORKER_WOW;
-    return error;
 }
 
 static DWORD retain_worker(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation,

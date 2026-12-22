@@ -1,30 +1,29 @@
-/* NTSRV-private management; project adaptation,
- * not an original OpenNT mirror. Physical separation only: existing function
- * bodies, state authority and lock/resource contracts are preserved. */
 #include <service_internal.h>
 #include <stdlib.h>
 #include "lib-win32/process-observation/observation.h"
 
-static DWORD service_win32record_depth(const OPENNT_BASE_CONNECTION *connection);
 static void service_copy_management_text(PCSTR text,ULONG length,
-    WCHAR image[OPENNT_BASE_WORKER_IMAGE_CHARS]);
-static void service_copy_management_image(PVDMINFO info,WCHAR image[OPENNT_BASE_WORKER_IMAGE_CHARS]);
-static BOOL service_same_management_wait(HANDLE left,HANDLE right);
-static OPENNT_BASE_MANAGEMENT_LABEL *service_find_management_label(
-    OPENNT_BASE_WORKER_WATCH *watch,PDOSRECORD record,HANDLE parent_wait);
-static void service_prune_management_labels(OPENNT_BASE_WORKER_WATCH *watch,
-    PCONSOLERECORD console);
-static void service_capture_management_label(OPENNT_BASE_WORKER_WATCH *watch,
-    PDOSRECORD record,ULONG task_id,const WCHAR *image,BOOL admission);
-static void service_capture_management_label_from_info(OPENNT_BASE_WORKER_WATCH *watch,
-    PDOSRECORD record);
-static OPENNT_BASE_WORKER_WATCH *service_find_management_watch_for_console(
-    OPENNT_BASE_SERVICE *service,HANDLE console);
-static void service_copy_vdm_management_record(OPENNT_BASE_WORKER_WATCH *watch,
-    OPENNT_BASE_WORKER_INFO *item);
-static void service_copy_win32record(OPENNT_BASE_CONNECTION *native,
-    OPENNT_BASE_WORKER_INFO *item);
-static void service_copy_worker(OPENNT_BASE_WORKER_WATCH *,OPENNT_BASE_WORKER_INFO *);
+    WCHAR image[OPENNT_BASE_WORKER_IMAGE_CHARS])
+{
+    int copied;
+    if (!text || !length) return;
+    copied=MultiByteToWideChar(CP_ACP,0,(LPCCH)text,(int)length,
+        image,OPENNT_BASE_WORKER_IMAGE_CHARS-1);
+    if (copied>0) image[copied]=L'\0';
+}
+
+static void service_copy_management_image(PVDMINFO info,WCHAR image[OPENNT_BASE_WORKER_IMAGE_CHARS])
+{
+    if (info) service_copy_management_text(info->AppName,info->AppLen,image);
+}
+
+static BOOL service_same_management_wait(HANDLE left,HANDLE right)
+{
+    /* BaseSrvGetVDMExitCode compares this source carrier after stripping the
+     * historical low-bit tag.  The display sidecar uses the same identity. */
+    return (((ULONG_PTR)left & ~(ULONG_PTR)1)==((ULONG_PTR)right & ~(ULONG_PTR)1));
+}
+
 static DWORD service_win32record_depth(const OPENNT_BASE_CONNECTION *connection)
 {
     const LIST_ENTRY *link;
@@ -96,28 +95,6 @@ static void service_capture_wow_labels(OPENNT_BASE_WORKER_WATCH *watch)
  * not a second task registry.  All original list mutations in this
  * composition occur under service->lock; the original locks below preserve
  * the source owners' own DOS/WOW traversal contract as well. */
-static void service_copy_management_text(PCSTR text,ULONG length,
-    WCHAR image[OPENNT_BASE_WORKER_IMAGE_CHARS])
-{
-    int copied;
-    if (!text || !length) return;
-    copied=MultiByteToWideChar(CP_ACP,0,(LPCCH)text,(int)length,
-        image,OPENNT_BASE_WORKER_IMAGE_CHARS-1);
-    if (copied>0) image[copied]=L'\0';
-}
-
-static void service_copy_management_image(PVDMINFO info,WCHAR image[OPENNT_BASE_WORKER_IMAGE_CHARS])
-{
-    if (info) service_copy_management_text(info->AppName,info->AppLen,image);
-}
-
-static BOOL service_same_management_wait(HANDLE left,HANDLE right)
-{
-    /* BaseSrvGetVDMExitCode compares this source carrier after stripping the
-     * historical low-bit tag.  The display sidecar uses the same identity. */
-    return (((ULONG_PTR)left & ~(ULONG_PTR)1)==((ULONG_PTR)right & ~(ULONG_PTR)1));
-}
-
 void service_clear_management_labels(OPENNT_BASE_WORKER_WATCH *watch)
 {
     while (watch && !IsListEmpty(&watch->management_labels)) {

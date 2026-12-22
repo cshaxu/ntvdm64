@@ -33,64 +33,41 @@ error_status_t Server_SubmitNativeRequest(PRPC_ASYNC_STATE async,handle_t bindin
     HANDLE process,ULONG generation,ULONG operation,HANDLE frontend,VDM_NATIVE *start,
     HANDLE *target,HANDLE *receipt,ULONG *request)
 {
-    DWORD pid,error;
-    if(!target || !receipt || !request){error=ERROR_INVALID_PARAMETER;goto complete;}
+    if(!target || !receipt || !request)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
     *target=*receipt=NULL;*request=0;
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceSubmitNativeRequest(connection,pid,generation,operation,
+    COMPLETE_REQUEST(OpenNtBaseServiceSubmitNativeRequest,operation,
         frontend,start,target,receipt,request);
-complete:
-    return basesrv_complete_rpc(async,error);
 }
 error_status_t Server_FinishNativeRequest(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,ULONG request,ULONG *exit_code,ULONG *target_completed)
 {
-    DWORD pid,error;
-    if(!exit_code || !target_completed){error=ERROR_INVALID_PARAMETER;goto complete;}
+    if(!exit_code || !target_completed)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
     *exit_code=*target_completed=0;
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceFinishNativeRequest(connection,pid,generation,
-        request,exit_code,target_completed);
-complete:
-    return basesrv_complete_rpc(async,error);
+    COMPLETE_REQUEST(OpenNtBaseServiceFinishNativeRequest,request,exit_code,target_completed);
 }
 error_status_t Server_StartVdmWorker(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,ULONG characters,WCHAR *environment,
     ULONG show,HANDLE frontend,HANDLE *worker,HANDLE *parent,ULONG *receipt)
 {
-    DWORD pid,error;
-    if(!worker || !parent || !receipt){error=ERROR_INVALID_PARAMETER;goto complete;}
+    if(!worker || !parent || !receipt)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
     *worker=*parent=NULL;*receipt=0;
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceStartVdmWorker(connection,pid,generation,
-        characters,environment,show,frontend,worker,parent,receipt);
-complete:
-    return basesrv_complete_rpc(async,error);
+    COMPLETE_REQUEST(OpenNtBaseServiceStartVdmWorker,characters,environment,show,frontend,worker,parent,receipt);
 }
 error_status_t Server_StartNativeWorker(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,ULONG native_type,HANDLE *worker)
 {
-    DWORD pid,error;
-    if(!worker){error=ERROR_INVALID_PARAMETER;goto complete;}
+    if(!worker)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
     *worker=NULL;
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceStartNativeWorker(connection,pid,generation,native_type,worker);
-complete:
-    return basesrv_complete_rpc(async,error);
+    COMPLETE_REQUEST(OpenNtBaseServiceStartNativeWorker,native_type,worker);
 }
 error_status_t Server_StartFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,LONGLONG window,ULONG borrowed,
     HANDLE *root,HANDLE *capability,HANDLE *restored)
 {
-    DWORD pid,error;
-    if(!root || !capability || !restored){error=ERROR_INVALID_PARAMETER;goto complete;}
+    if(!root || !capability || !restored)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
     *root=*capability=*restored=NULL;
-    if(borrowed>1){error=ERROR_INVALID_PARAMETER;goto complete;}
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceStartFrontend(connection,pid,generation,
-        (uint64_t)window,borrowed!=0,root,capability,restored);
-complete:
-    return basesrv_complete_rpc(async,error);
+    if(borrowed>1)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
+    COMPLETE_REQUEST(OpenNtBaseServiceStartFrontend,(uint64_t)window,borrowed!=0,root,capability,restored);
 }
 error_status_t Server_FrontendStartupResult(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,HANDLE capability,ULONG status)
@@ -341,10 +318,7 @@ error_status_t Server_FailWowTaskClose(PRPC_ASYNC_STATE async,handle_t binding,V
 error_status_t Server_ReportConsoleMembers(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,ULONG count,ULONG *members)
 {
-    DWORD pid;
-    RPC_STATUS status=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!status)status=OpenNtBaseServiceReportConsoleMembers(connection,pid,generation,count,members);
-    return basesrv_complete_rpc(async,status);
+    COMPLETE_REQUEST(OpenNtBaseServiceReportConsoleMembers,count,members);
 }
 error_status_t Server_GetNextNativeCommand(handle_t binding,VDM_CONNECTION connection,HANDLE process,
     ULONG generation,VDM_NATIVE *start,HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,ULONG *request,ULONG *caller_generation)
@@ -479,13 +453,9 @@ error_status_t Server_JoinFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_C
 error_status_t Server_RetireWorkerlessFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,common_frontend_key key,ULONG *retired)
 {
-    DWORD pid,error;
-    if(!retired){error=ERROR_INVALID_PARAMETER;goto complete;}
+    if(!retired)return basesrv_complete_rpc(async,ERROR_INVALID_PARAMETER);
     *retired=0;
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceRetireFrontendInstance(connection,pid,generation,&key,retired);
-complete:
-    return basesrv_complete_rpc(async,error);
+    COMPLETE_REQUEST(OpenNtBaseServiceRetireFrontendInstance,&key,retired);
 }
 error_status_t Server_RequestFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
     ULONG generation,HANDLE capability)

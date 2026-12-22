@@ -166,26 +166,6 @@ done:
     LeaveCriticalSection(&connection->service->lock);
     return error;
 }
-static DWORD service_instance_disconnected(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,OPENNT_FRONTEND_INSTANCE *root)
-{
-    OPENNT_FRONTEND_ROUTE *route;
-    DWORD error=ERROR_ACCESS_DENIED;
-    if(!root)return ERROR_INVALID_PARAMETER;
-    EnterCriticalSection(&connection->service->lock);
-    if(!OpenNtBaseServicePeer(connection,pid,generation) || !root->capability)goto done;
-    route=root->io_route;
-    if(!route){error=ERROR_INVALID_STATE;goto done;}
-    /* Unexpected EOF cannot be treated as a successful ownership release. */
-    if(!route->io_releasing){error=ERROR_PIPE_NOT_CONNECTED;goto done;}
-    route->io_frontend_closed=TRUE;
-    service_finish_io_release(route);
-    error=ERROR_SUCCESS;
-done:
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
 /* The event is a projection, not a queue. All writers and consumers hold the
  * existing service lock. Decided joins wait on frontend_changed for a lease;
  * they are not work for the frontend's authentication pump. */
@@ -1564,15 +1544,11 @@ done:
 OPENNT_FRONTEND_INSTANCE *service_find_frontend(OPENNT_BASE_CONNECTION *owner,
     const common_frontend_key *key)
 {
-    LIST_ENTRY *link;
-    if(!owner || !key || !key->instance || !key->generation)return NULL;
-    for(link=owner->service->frontend_instances.Flink;
-        link!=&owner->service->frontend_instances;link=link->Flink) {
-        OPENNT_FRONTEND_INSTANCE *root=CONTAINING_RECORD(link,OPENNT_FRONTEND_INSTANCE,instance_link);
-        if(root->owner==owner && root->key.instance==key->instance &&
-            root->key.generation==key->generation)return root;
-    }
-    return NULL;
+    if(!owner || !key || !key->instance || !key->generation || key->generation!=owner->process.SequenceNumber)return NULL;
+    OPENNT_FRONTEND_INSTANCE *root=&owner->frontend;
+    if(!root->registered || root->key.instance!=key->instance)
+        root=service_frontend_by_identity(owner->service,key->instance);
+    return root && root->owner==owner && root->key.generation==key->generation ? root : NULL;
 }
 DWORD service_publish_frontend(OPENNT_FRONTEND_INSTANCE *root)
 {
@@ -1662,6 +1638,18 @@ DWORD OpenNtBaseServiceValidateNativeFrontend(OPENNT_BASE_CONNECTION *connection
     LeaveCriticalSection(&connection->service->lock);
     return error;
 }
+static void remove_instance(OPENNT_FRONTEND_INSTANCE *root)
+{
+    RemoveEntryList(&root->instance_link);
+    root->registered=FALSE;
+    service_release_frontend_association(root->association);
+    root->association=NULL;
+    if(root->embedded) {
+        CloseHandle(root->capability);
+        CloseHandle(root->state_changed);
+        HeapFree(GetProcessHeap(),0,root);
+    }
+}
 /* Called only after routes/contexts have been revoked under the service lock.
  * Native event handles still follow their existing connection teardown. */
 void service_release_frontend_instances(OPENNT_BASE_CONNECTION *connection)
@@ -1670,13 +1658,7 @@ void service_release_frontend_instances(OPENNT_BASE_CONNECTION *connection)
     while(link!=&connection->service->frontend_instances) {
         OPENNT_FRONTEND_INSTANCE *root=CONTAINING_RECORD(link,OPENNT_FRONTEND_INSTANCE,instance_link);
         link=link->Flink;
-        if(root->owner!=connection)continue;
-        RemoveEntryList(&root->instance_link);root->registered=FALSE;
-        service_release_frontend_association(root->association);root->association=NULL;
-        if(root->embedded) {
-            CloseHandle(root->capability);CloseHandle(root->state_changed);
-            HeapFree(GetProcessHeap(),0,root);
-        }
+        if(root->owner==connection)remove_instance(root);
     }
 }
 DWORD OpenNtBaseServiceFrontendIoDisconnectedInstance(OPENNT_BASE_CONNECTION *connection,DWORD pid,
@@ -1687,7 +1669,17 @@ DWORD OpenNtBaseServiceFrontendIoDisconnectedInstance(OPENNT_BASE_CONNECTION *co
     if(!connection)return error;
     EnterCriticalSection(&connection->service->lock);
     root=service_find_frontend(connection,key);
-    if(root)error=service_instance_disconnected(connection,pid,generation,root);
+    if(root && root->capability && OpenNtBaseServicePeer(connection,pid,generation)) {
+        OPENNT_FRONTEND_ROUTE *route=root->io_route;
+        /* Unexpected EOF cannot release a live owner. */
+        if(!route)error=ERROR_INVALID_STATE;
+        else if(!route->io_releasing)error=ERROR_PIPE_NOT_CONNECTED;
+        else {
+            route->io_frontend_closed=TRUE;
+            service_finish_io_release(route);
+            error=ERROR_SUCCESS;
+        }
+    }
     LeaveCriticalSection(&connection->service->lock);
     return error;
 }
@@ -1862,10 +1854,7 @@ DWORD OpenNtBaseServiceUnregisterFrontendInstance(OPENNT_BASE_CONNECTION *connec
         link=link->Flink;
         if(context->root==root)service_delete_console_context(context);
     }
-    RemoveEntryList(&root->instance_link);
-    service_release_frontend_association(root->association);
-    CloseHandle(root->capability);CloseHandle(root->state_changed);
-    HeapFree(GetProcessHeap(),0,root);
+    remove_instance(root);
     error=ERROR_SUCCESS;
 done:
     LeaveCriticalSection(&connection->service->lock);return error;
