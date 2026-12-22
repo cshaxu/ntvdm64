@@ -82,11 +82,6 @@ void service_capture_checked_management_label(Service *s,HANDLE console,const BA
         service_capture_initial_management_labels(w);
     }
 }
-void service_capture_wow_management_labels(Peer *c)
-{
-    Watch *w=service_find_worker_watch(c->service,c->process.SequenceNumber);
-    if(w)service_capture_initial_management_labels(w);
-}
 void service_retire_pending_wow_management_labels(Peer *c,ULONG task)
 {
     Watch *w=service_find_worker_watch(c->service,c->process.SequenceNumber);
@@ -190,7 +185,6 @@ static DWORD add_worker(Watch *w,Key parent,Row **rows,uint32_t *n,uint32_t *cap
     Row r={0};
     r.key=(Key){s->management_epoch,MANAGEMENT_WORKER,g,0};
     r.parent=parent;
-    r.depth=!!parent.category;
     r.process_id=GetProcessId(w->process.ProcessHandle);
     r.started_filetime=((uint64_t)w->started.dwHighDateTime<<32)|w->started.dwLowDateTime;
     r.kind=w->wow ? MANAGEMENT_KIND_WIN16 : w->kind==OPENNT_BASE_WORKER_NATIVE ?
@@ -219,7 +213,6 @@ static DWORD add_worker(Watch *w,Key parent,Row **rows,uint32_t *n,uint32_t *cap
         t.key=(Key){s->management_epoch,MANAGEMENT_WOW_TASK,g,l->identity};
         t.kind=MANAGEMENT_KIND_WIN16;
         t.parent=r.key;
-        t.depth=r.depth+1;
         t.task=l->task;
         t.actions=l->wow_task_bound ? MANAGEMENT_CAN_CLOSE : 0;
         t.state=t.display_state=l->wow_task_close_requested ? MANAGEMENT_CLOSING : MANAGEMENT_BUSY;
@@ -250,21 +243,32 @@ static int compare_rows(const void *a,const void *b)
     if(x!=y)return x<y ? -1 : 1;
     return p->entry<q->entry ? -1 : p->entry>q->entry;
 }
+static int by_key(const void *a,const void *b)
+{
+    Key *const *left=a,*const *right=b;
+    return memcmp(*left,*right,sizeof(Key));
+}
 static DWORD order_tree(Row **rows,uint32_t n)
 {
-    if(n<2)return 0;
+    if(n<2){if(n)(*rows)->parent=(Key){0};return 0;}
     Placement *index=calloc(n,sizeof(*index));
     Row *result=calloc(n,sizeof(*result));
-    if(!index || !result){free(index);free(result);return ERROR_NOT_ENOUGH_MEMORY;}
+    Key **keys=malloc(n*sizeof(*keys));
+    if(!index || !result || !keys){free(keys);free(index);free(result);return ERROR_NOT_ENOUGH_MEMORY;}
+    for(uint32_t i=0;i<n;++i)keys[i]=&(*rows)[i].key;
+    qsort(keys,n,sizeof(*keys),by_key);
     for(uint32_t i=0;i<n;++i){
         Row *r=*rows+i;
         index[i]=(Placement){r,r};
-        if(r->depth)for(uint32_t j=i;j>0;j--)
-            if(!memcmp(&index[j-1].entry->key,&r->parent,sizeof(Key))){
-                index[i].root=index[j-1].root;
-                break;
-            }
+        if(!r->parent.category)continue;
+        Key *key=&r->parent,**found=bsearch(&key,keys,n,sizeof(*keys),by_key);
+        Row *parent=found ? CONTAINING_RECORD(*found,Row,key) : NULL;
+        if(parent && parent<r){
+            index[i].root=index[parent - *rows].root;
+            r->depth=parent->depth+1;
+        }else r->parent=(Key){0};
     }
+    free(keys);
     qsort(index,n,sizeof(*index),compare_rows);
     for(uint32_t i=0;i<n;i++)result[i]=*index[i].entry;
     free(index);
@@ -321,8 +325,7 @@ static DWORD build_tree(Service *s,Row **rows,uint32_t *n,uint32_t *cap)
         wcscpy_s(r.image,260,item->image);
         if((error=service_append_management(rows,n,cap,&r)))return error;
     }
-    error=service_observation_native_tree(s,rows,n,cap);
-    return error ? error : order_tree(rows,*n);
+    return service_observation_native_tree(s,rows,n,cap);
 }
 DWORD OpenNtBaseServiceSnapshotCopy(Service *s,uint64_t *epoch,Row **rows,uint32_t *n)
 {
@@ -333,8 +336,10 @@ DWORD OpenNtBaseServiceSnapshotCopy(Service *s,uint64_t *epoch,Row **rows,uint32
     if(!s)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&s->lock);
     DWORD error=build_tree(s,rows,n,&cap);
+    LeaveCriticalSection(&s->lock);
+    if(!error)error=order_tree(rows,*n);
     if(error){free(*rows);*rows=NULL;*n=0;}
-    return unlock(s,error);
+    return error;
 }
 DWORD OpenNtBaseServiceCloseManagementNode(Service *s,const Key *key)
 {

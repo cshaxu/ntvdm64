@@ -245,7 +245,6 @@ DWORD service_acquire_console_context(OPENNT_FRONTEND_INSTANCE *root,HANDLE cons
     DWORD worker_generation,HANDLE *capability);
 DWORD service_prepare_parent_resume(OPENNT_BASE_CONNECTION *caller,
     uint64_t root_identity,BOOL *native_parent);
-BOOL service_root_console_matches(OPENNT_BASE_CONNECTION *root,HANDLE console);
 void service_release_console_identities(OPENNT_BASE_CONNECTION *connection);
 DWORD service_copy_execution_console_members(OPENNT_BASE_CONNECTION *destination,
     const OPENNT_BASE_CONNECTION *source);
@@ -263,7 +262,6 @@ void service_resources_init(OPENNT_BASE_RESOURCE_SCOPE *scope,
 void service_abandon_launch(OPENNT_BASE_CONNECTION *connection);
 void service_clear_management_labels(OPENNT_BASE_WORKER_WATCH *watch);
 void service_capture_initial_management_labels(OPENNT_BASE_WORKER_WATCH *watch);
-void service_capture_wow_management_labels(OPENNT_BASE_CONNECTION *);
 void service_retire_pending_wow_management_labels(OPENNT_BASE_CONNECTION *, ULONG task);
 void service_capture_checked_management_label(OPENNT_BASE_SERVICE *service,
     HANDLE console,const BASE_CHECKVDM_MSG *command,HANDLE parent);

@@ -46,12 +46,6 @@ static BOOL overlap(Peer *c,Peer *p){
     }
     return FALSE;
 }
-BOOL service_root_console_matches(Peer *c,HANDLE console){
-    Peer *p;
-    if(c->console==console)return TRUE;
-    SERVICE_EACH_CONNECTION(p,c->service)if(p->console==console && overlap(c,p))return TRUE;
-    return FALSE;
-}
 DWORD service_bind_existing_console(Peer *c){
     Peer *p;
     SERVICE_EACH_CONNECTION(p,c->service)if(p!=c && overlap(c,p)){c->console=p->console;return 0;}

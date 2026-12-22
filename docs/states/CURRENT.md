@@ -27,10 +27,11 @@
 
 ## S26 Delivery Record
 
-[S26](../etc/evidence/t513-s26.md) P11 rebuilt the service behind existing
-declarations. From 7196 to 4027 lines, no mirror delta. The 3000-line
-challenge remains unmet. t513s26i from-F Large passed 46/46 in 280427 ms
-with both destinations verified. P12 reviews snapshot cost. T513 remains
+[S26](../etc/evidence/t513-s26.md) P9–P12 rebuilt the service behind
+existing declarations and moved snapshot ordering outside the lock.
+7196 to 4017 lines, no mirror delta. The 3000-line challenge remains
+unmet. Both t513s26i and final t513s26j passed 46/46 from-F Large.
+Final Full took 314604 ms. Both destinations verified. T513 remains
 open. S27 has not started.
 
 ## S25 Closure Record

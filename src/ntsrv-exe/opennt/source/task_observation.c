@@ -216,16 +216,9 @@ DWORD service_observation_native_tree(Service *s,DTASKMGR_WORKER **rows,uint32_t
         r.started_filetime=f->row.created_filetime;
         r.state=r.display_state=MANAGEMENT_BUSY;
         wcscpy_s(r.image,ARRAYSIZE(r.image),f->row.image);
-        for(uint32_t j=0;j<*n;j++){
-            DTASKMGR_WORKER *p=*rows+j;
-            if((p->key.category==MANAGEMENT_NATIVE_TASK && p->key.object==f->row.parent) ||
-               (f->gui_child && p->key.category==MANAGEMENT_GUI_TARGET &&
-                p->key.generation==f->generation && p->key.object==f->direct)){
-                r.parent=p->key;
-                r.depth=p->depth+1;
-                break;
-            }
-        }
+        if(f->row.parent)r.parent=(DTASKMGR_KEY){s->management_epoch,
+            f->gui_child ? MANAGEMENT_GUI_TARGET : MANAGEMENT_NATIVE_TASK,
+            f->generation,f->gui_child ? f->direct : f->row.parent};
         DWORD error=service_append_management(rows,n,cap,&r);
         if(error)return error;
     }
