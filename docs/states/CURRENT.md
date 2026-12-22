@@ -2,29 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T513 S21** - F run16-exe.
+**Active: M0 T513 S22** - F vdmredir-dll.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S21 Ordinary Mode, P1-P4 |
+| Identifier Mode | M0 T513 S22 Ordinary Mode, P1-P4 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner accepted S14 and directed sequential minimum F reconstructions through S24. |
-| Objective | Rebuild the launcher around one application resolution, broker admission and result lifetime. |
+| Objective | Derive the loader ABI and verify all redirector providers, without duplicating network policy. |
 | Non-goals | No mirror edits, moving complexity, weakening contracts or simultaneous admissions. |
-| Reference Baseline | a4a49b1678, 928 production lines. |
-| Files And ABI Surface | F run16-exe and directly affected tests. |
+| Reference Baseline | 67a3649a06, 21 production lines. |
+| Files And ABI Surface | F vdmredir-dll and directly affected tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | t513s21a from-F Large passed 46/46 gates in 294314 ms, 95 unit executions, both release sites. |
-| Expected Markers | Target under 800 lines. Preserve shared and exclusive receipt rules. No C1 or C2 delta. |
+| Verification | No runtime inputs changed. See linked unchanged-product gate and source review. |
+| Expected Markers | At most one ABI conversion and zero independent state. No C1 or C2 delta. |
 | Asset Needs | Current product and acceptance fixtures. |
-| Reporting Requirements | [S21 evidence](../etc/evidence/t513-s21.md) |
+| Reporting Requirements | [S22 evidence](../etc/evidence/t513-s22.md) |
 | Stop Conditions | Preserve working features, ABI, performance and lifecycle authority. |
 | Exit Criteria | Seven quality checks, actual costs, applicable Full evidence, synchronized main. |
 | Original Owner Request | Rebuild remaining F components from minimal production requirements, one S per component. |
 | Similar-Issue Sweep | Review related paths, failure semantics, resource ownership and both widths where applicable. |
+
+## S21 Closure Record
+
+[S21](../etc/evidence/t513-s21.md) closed at 67a3649a06. Launcher 928 to 740, 46/46 in 294314 ms, both publications.
 
 ## S20 Closure Record
 

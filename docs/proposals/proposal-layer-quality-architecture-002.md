@@ -41,8 +41,8 @@ Within a layer the order below implies no dependency between peers.
 | [S18 closed](../etc/evidence/t513-s18.md) | F | ntvdm-exe | Host composition, VM ownership and DOS/WOW teardown |
 | [S19 closed](../etc/evidence/t513-s19.md) | F | ntvdmd-dll | Debugger image assembly, exports and C2 provider |
 | [S20 closed](../etc/evidence/t513-s20.md) | F | ntvwm-exe | Native targets, hidden Console, publication and final I/O |
-| [S21 audit](../etc/evidence/t513-s21.md) | F | run16-exe | Launch selection, service handoff and result lifetime |
-| S22 | F | vdmredir-dll | Redirector image, network conversion and cleanup |
+| [S21 closed](../etc/evidence/t513-s21.md) | F | run16-exe | Launch selection, service handoff and result lifetime |
+| [S22 audit](../etc/evidence/t513-s22.md) | F | vdmredir-dll | Redirector image, network conversion and cleanup |
 | S23 | F | vjoy-dll | Joystick image assembly, exports and C2 provider |
 | S24 | F | wow32-dll | Thunks, native USER/GDI resource ownership and ABI |
 
