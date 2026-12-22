@@ -14,7 +14,7 @@ if (action === 'inspect') {
     assert.equal(summary.InventorySha256, digest, 'Review the current inventory first');
     if (fs.existsSync(root + '/failed.txt'))
         assert.match(fs.readFileSync(root + '/failed.txt', 'utf8'), /^Restored and verified/);
-    if (fs.existsSync(root + '/backup') && !fs.existsSync(root + '/failed.txt'))
+    else if (fs.existsSync(root + '/backup'))
         assert(fs.existsSync(root + '/synchronized.txt'), 'Keep rollback copies until delivery completes');
     const reason = 'Operator reviewed this exact delivery inventory after evidence extraction and process exit';
     const ownershipManifest = {

@@ -135,12 +135,6 @@ export function retirePhysicalRuntimeUsers(stage, observer) {
     return retired;
 }
 
-export function retirePhysicalRuntimeStage(stage, observer) {
-    const retired = retirePhysicalRuntimeUsers(stage, observer);
-    parkPackage(stage.root);
-    return retired;
-}
-
 // Caller must use a private observer job and never modify the product directory.
 // A long source path still needs one physical short stage for DOS.
 export async function withReadOnlyRuntime(packageRoot, observer, run) {

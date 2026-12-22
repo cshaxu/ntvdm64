@@ -33,24 +33,11 @@ test('output scope rejects escape, cache pollution, junctions and hard links bef
     } finally { fs.rmSync(root, { recursive: true }); }
 });
 
-test('slot claims retry a disappearing or empty lock and reject unknown records', () => {
-    const root = scratchDirectory('claim-check');
-    const slot = path.join(root, 'slot');
-    const lease = claim(slot, 'scratch');
-    const read = fs.readdirSync;
-    let attempts = 0;
-    try {
-        fs.readdirSync = () => {
-            if (++attempts === 1) throw Object.assign(Error('released'), {code: 'ENOENT'});
-            return attempts === 2 ? [] : ['unknown'];
-        };
-        assert.throws(() => claim(slot.toUpperCase(), 'scratch'), /Incomplete slot ownership/);
-        assert.equal(attempts, 3);
-    } finally {
-        fs.readdirSync = read;
-        lease.release();
-        fs.rmdirSync(root);
-    }
+test('a live lock excludes case aliases until release even before the first receipt', () => {
+    const root = scratchDirectory('claim-check'), dir = path.join(root, 'slot');
+    const lease = claim(dir, 'guest');
+    try { assert.equal(claim(dir.toUpperCase(), 'guest'), null); }
+    finally { lease.release(); fs.rmdirSync(root); }
 });
 
 test('early Windows installs use fixed names, decimal concurrency and immediate reuse', () => {
@@ -77,30 +64,48 @@ test('early Windows installs use fixed names, decimal concurrency and immediate 
     } finally { fs.rmSync(task, {recursive: true}); }
 });
 
-test('a terminated Windows setup owner leaves its original slot recoverable', async () => {
-    const task = scratchDirectory('setup-owner-check');
-    const module = new URL('../integration/prepare-guest-probe-copy.mjs', import.meta.url).href;
+for (const guest of [true, false]) test((guest ? 'setup' : 'scratch') + ' reclaims a killed owner', async () => {
+    const task = scratchDirectory('owner-check');
+    const setup = new URL('../integration/prepare-guest-probe-copy.mjs', import.meta.url);
+    const paths = new URL('./output-path.mjs', import.meta.url);
+    const init = guest
+        ? "import {freshGuestProbePath,createGuestInstall} from '" + setup + "';" +
+          "const dir=freshGuestProbePath('203');createGuestInstall(dir,process.argv[1]);"
+        : "import {scratchDirectory,claim} from '" + paths + "'; import fs from 'node:fs';" +
+          "const dir=scratchDirectory('work',process.argv[1]);fs.writeFileSync(dir+'/stale','x');" +
+          "claim(dir+'.empty','scratch');const lease=claim(dir+'.partial','scratch');lease.save({id:'original'});" +
+          "import assert from 'node:assert/strict';fs.renameSync=()=>{throw Error('interrupt')};assert.throws(()=>lease.save({id:'partial'}),/interrupt/);";
     const child = spawn(process.execPath, ['--input-type=module', '-e',
-        "import {freshGuestProbePath,createGuestInstall} from '" + module + "';" +
-        "const dir=freshGuestProbePath('203');createGuestInstall(dir,process.argv[1]);" +
-        "process.on('message',()=>{});process.send(dir);", task],
-    { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
+        init + "process.on('message',()=>{});process.send(dir);", task],
+        { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
     const exit = once(child, 'exit');
+    const take = () => guest ? freshGuestProbePath('203') : scratchDirectory('work', task);
     let second, recovered;
     try {
         const [first] = await Promise.race([once(child, 'message'), exit.then(() => { throw Error('Early owner exit'); })]);
-        second = freshGuestProbePath('203');
+        second = take();
         assert.notEqual(second, first);
+        if (!guest) {
+            assert(fs.existsSync(path.join(first, 'stale')));
+            assert.equal(claim(first + '.empty', 'scratch'), null);
+        }
         child.kill();
         await exit;
-        recovered = freshGuestProbePath('203');
+        if (!guest) {
+            claim(first + '.empty', 'scratch').release();
+            const partial = claim(first + '.partial', 'scratch');
+            assert.equal(partial.previous.id, 'original');
+            partial.release();
+            assert.throws(() => claim(first, 'guest'), /Unknown slot ownership/);
+        }
+        recovered = take();
         assert.equal(recovered, first);
-        assert(!fs.existsSync(first));
+        if (guest) assert(!fs.existsSync(first));
+        else assert.deepEqual(fs.readdirSync(first), []);
     } finally {
         if (child.exitCode === null && child.signalCode === null) child.kill();
         await exit;
-        if (second) removeGuestProbeCopy(second, task);
-        if (recovered) removeGuestProbeCopy(recovered, task);
+        if (guest) for (const dir of [second, recovered]) if (dir) removeGuestProbeCopy(dir, task);
         fs.rmSync(task, {recursive: true});
     }
 });
@@ -131,31 +136,6 @@ test('Win95, Win98 and Me reserve independent C: roots and preserve DOS paths', 
             }
         }
     } finally { fs.rmSync(task, {recursive: true}); }
-});
-
-test('only a live owner permits a second slot and a terminated owner is reclaimed', async () => {
-    const root = scratchDirectory('owner-check');
-    const module = new URL('./output-path.mjs', import.meta.url).href;
-    const child = spawn(process.execPath, ['--input-type=module', '-e',
-        "import { scratchDirectory } from '" + module + "'; import fs from 'node:fs';" +
-        "const dir=scratchDirectory('work',process.argv[1]);fs.writeFileSync(dir+'/stale','x');" +
-        "process.on('message',()=>{});process.send(dir);", root],
-    { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
-    const exit = once(child, 'exit');
-    try {
-        const [first] = await Promise.race([once(child, 'message'), exit.then(() => { throw Error('Early owner exit'); })]);
-        const second = scratchDirectory('work', root);
-        assert.notEqual(first, second);
-        assert(fs.existsSync(path.join(first, 'stale')));
-        child.kill();
-        await exit;
-        assert.equal(scratchDirectory('work', root), first);
-        assert.deepEqual(fs.readdirSync(first), []);
-    } finally {
-        if (child.exitCode === null && child.signalCode === null) child.kill();
-        await exit;
-        fs.rmSync(root, { recursive: true });
-    }
 });
 
 test('a new runtime overwrites matching files in place and drops obsolete inputs', () => {

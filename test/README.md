@@ -134,6 +134,9 @@ The shared stage planner overwrites matching runtime files in place within
 a batch, removes obsolete inputs and clears parked packages at exit.
 Only live owners justify extra slots. Recover abandoned slots by checking
 their ownership records and directory IDs. Refuse ambiguous contents.
+Windows test runners use an exclusive delete-on-close handle for liveness
+and an atomically replaced JSON receipt for recovery. A receipt alone
+does not indicate a live owner. Keep both under build/current.
 The explicit Win31 local-drive control requires its own C: witness.
 Mapped tests copy the installed drive and verify SYSTEM.DAT and USER.DAT
 before boot. The PIF program, current directory and batch use `C:\WINDOWS`.

@@ -62,8 +62,8 @@ function packagePlan(source, options) {
     return { files, binaries };
 }
 
-const active = new Map();
-const parked = new Map();
+// Key by physical path. Cleanup receipts require the active path to disappear.
+const slots = new Map();
 
 // Keep only the reusable input files within a batch. No guest result,
 // mutable installation or prior receipt may become an input to the next case.
@@ -86,21 +86,17 @@ function prune(root, keep, known) {
 
 function inventory(files) {
     const names = new Set();
-    for (let name of files.keys()) {
-        while (name !== '.') {
-            names.add(name);
-            name = path.dirname(name);
-        }
-    }
+    for (let name of files.keys())
+        for (; name !== '.' && !names.has(name); name = path.dirname(name)) names.add(name);
     return names;
 }
 
 function reserve(noUsers) {
     for (const digit of '0123456789abcdef') {
         const dir = path.join(shortRoot(), digit);
-        if (active.has(dir)) continue;
+        if (slots.has(dir)) continue;
         const idle = dir + '.idle';
-        const cached = parked.get(dir);
+        const cached = slots.get(idle);
         const lease = cached?.lease ?? claim(dir, 'runtime');
         if (!lease) continue;
         const old = cached ?? lease.previous;
@@ -112,7 +108,7 @@ function reserve(noUsers) {
             if (!cached) verified = noUsers(prior, old.source) === true;
             if (prior === idle) fs.renameSync(idle, dir);
         } else fs.mkdirSync(dir);
-        parked.delete(dir);
+        slots.delete(idle);
         lease.keep = true;
         return { dir, lease, old, verified };
     }
@@ -127,7 +123,7 @@ export function stagePackage(packageRoot, options, noUsers) {
     const names = inventory(files);
     const id = identity(dir);
     // Only an intact receipt plus a quiescent runtime can own guest-created results.
-    prune(dir, names, verified ? undefined : new Set(old?.files));
+    prune(dir, names, verified ? undefined : old?.names ?? new Set(old?.files));
     lease.save({ id, source, files: [...names, marker] });
     try {
         for (const { name, file } of files.values()) {
@@ -162,23 +158,23 @@ export function stagePackage(packageRoot, options, noUsers) {
         lease.release();
         throw error;
     }
-    const state = { id, files: [...names, marker] };
-    active.set(dir, { ...state, lease, names });
+    slots.set(dir, { id, lease, names });
     return { root: dir, source };
 }
 
 export function parkPackage(dir) {
-    const state = active.get(dir);
-    assert(state && identity(dir) === state.id, 'Not the staged runtime owner');
+    const state = slots.get(dir);
+    assert(state?.lease.dir === dir && identity(dir) === state.id, 'Not the staged runtime owner');
     prune(dir, state.names);
-    fs.renameSync(dir, dir + '.idle');
-    active.delete(dir);
-    parked.set(dir, state);
+    const idle = dir + '.idle';
+    fs.renameSync(dir, idle);
+    slots.delete(dir);
+    slots.set(idle, state);
 }
 
 process.on('exit', () => {
-    for (const [dir, state] of parked) {
-        const idle = dir + '.idle';
+    for (const [idle, state] of slots) {
+        if (idle === state.lease.dir) continue;
         assert(identity(idle) === state.id);
         prune(idle, new Set(), state.names);
         fs.rmdirSync(idle);

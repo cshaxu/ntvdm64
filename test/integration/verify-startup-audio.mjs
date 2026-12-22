@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson} from '../support/fixture-process.mjs';
-import {withWin9xRuntime} from './prepare-guest-probe-copy.mjs';
+import {mapWin9xDrives, withWin9xRuntime} from './prepare-guest-probe-copy.mjs';
 import {runtimeWorkerPid} from './observation/runtime-package.mjs';
 import {stageWin9x} from './setup/stage-win9x.mjs';
 import {compareStartup, referenceLevels, verifyStartup} from './audio-output/startup-levels.mjs';
@@ -67,19 +67,7 @@ try {
     await withWin9xRuntime(fs.realpathSync(PackageRoot), Observer, source, out, run, async (stage, binary, drive, win) => {
         const images = await stageWin9x(stage, win, path.join(repo, 'assets/release'), undefined, run);
         writeJson(file('inputs.json'), {source, before, images, stage});
-        // Expose the private runtime at its own DOS path and hide other drives.
-        assert.notEqual(stage[0].toUpperCase(), 'C');
-        const runtime = path.join(stage, 'driveroot'), guest = path.join(runtime, stage.slice(3));
-        const empty = path.join(stage, 'empty');
-        fs.mkdirSync(guest, {recursive: true});
-        fs.mkdirSync(empty);
-        for (const name of ['SYSTEM', 'SYSTEM32', 'SYSTEM.INI', 'tests']) {
-            const src = path.join(stage, name);
-            if (fs.existsSync(src)) fs.cpSync(src, path.join(guest, name), {recursive: true});
-        }
-        const roots = {C: drive, [stage[0].toUpperCase()]: runtime};
-        const mappings = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter => letter + '=' + (roots[letter] ?? empty));
-        fs.writeFileSync(path.join(stage, 'ntvdm64.ini'), ['\ufeff[Drives]', ...mappings].join('\r\n') + '\r\n', 'utf16le');
+        mapWin9xDrives(stage, drive);
         await observe(stage, binary, win);
     });
 } finally {

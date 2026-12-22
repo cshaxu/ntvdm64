@@ -5,7 +5,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
 import {runOwned,hashFile,writeJson,fixtureOptions,buildOwnedPath,buildFixture,repo} from '../../support/fixture-process.mjs';
-import {withWin9xRuntime} from '../prepare-guest-probe-copy.mjs';
+import {mapWin9xDrives, withWin9xRuntime} from '../prepare-guest-probe-copy.mjs';
 import {inspectPhysicalRuntimeStage,retirePhysicalRuntimeUsers,saveRuntimeManifest} from '../observation/runtime-package.mjs';
 // Keep the installed profile (including NLS and experimental DOS version setup).
 // Only copied inputs are changed. This is API qualification, not Setup acceptance.
@@ -40,14 +40,7 @@ await withWin9xRuntime(fs.realpathSync(PackageRoot),observer,source,out,run,asyn
  fs.copyFileSync('build/.ninja/fixtures-x86/win95-jft/JFTLIFE.EXE',path.join(drive,'JFTLIFE.EXE'));
  await run(path.resolve('assets/release/INI.EXE'),[path.join(win,'WIN.INI'),path.join(out,'win.ini'),'set','windows','run','C:\\JFTLIFE.EXE'],'witness');
  fs.copyFileSync(path.join(out,'win.ini'),path.join(win,'WIN.INI'));
- assert.notEqual(stage[0].toUpperCase(),'C');
- const runtime=path.join(stage,'driveroot'),guestRoot=path.join(runtime,stage.slice(3)),empty=path.join(stage,'empty');
- fs.mkdirSync(guestRoot,{recursive:true});fs.mkdirSync(empty);
- for(const name of ['SYSTEM','SYSTEM32','SYSTEM.INI','tests']){
-  const file=path.join(stage,name);if(fs.existsSync(file))fs.cpSync(file,path.join(guestRoot,name),{recursive:true});
- }
- const mappings=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter=>letter+'='+(letter==='C'?drive:letter===stage[0].toUpperCase()?runtime:empty));
- fs.writeFileSync(path.join(stage,'ntvdm64.ini'),['[Drives]',...mappings].join('\r\n')+'\r\n','ascii');
+ mapWin9xDrives(stage,drive,{},'ascii');
  fs.copyFileSync(path.join(stage,'ntvdm64.ini'),path.join(out,'ntvdm64.ini'));
  const wrapper=path.join(out,'run.cmd');
  fs.writeFileSync(wrapper,'@echo off\r\nchcp 936 >nul\r\ncall "'+path.join(patch,'WIN.CMD')+'"\r\nexit /b %errorlevel%\r\n','ascii');

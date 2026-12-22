@@ -162,6 +162,12 @@ results.push('Interrupted disk copy, busy takeover refusal and successful retry'
 
 fs.writeFileSync(path.join(source, 'WIN.COM'), 'fixture');
 fs.writeFileSync(path.join(source, 'SYSTEM.INI'), '[386Enh]\r\n');
+const preflight = freshGuestProbePath('31');
+await assert.rejects(prepareGuestProbeCopy({ Version: '31', InstallRoot: preflight, InstallSource: source,
+    OutputRoot: path.join(task, 'bad-preflight'), DriverImage: path.join(task, 'missing-driver') }), { code: 'ENOENT' });
+assert.equal(freshGuestProbePath('31'), preflight);
+removeGuestProbeCopy(preflight, task, source);
+results.push('Failed preflight released the reservation in this process');
 for (const version of ['31', '95']) {
     const destination = version === '31' ? freshGuestProbePath(version) : freshShortGuestPath(6);
     const failed = path.join(task, 'failed-' + version);

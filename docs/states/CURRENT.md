@@ -2,20 +2,20 @@
 
 ## Current Work
 
-**Active: M0 T513 S13** - E worker-base, P2-P5 verified, awaiting owner review.
+**Active: M0 T513 S13** - E worker-base, P2-P10 verified, awaiting owner review.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S13 Ordinary Mode, P2-P5 |
+| Identifier Mode | M0 T513 S13 Ordinary Mode, P6-P10 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved a parallel rebuild from empty, upstream contract changes and joint delivery with build and test path governance. |
-| Objective | Derive shared worker responsibilities from both carriers and identify net reductions. |
+| Admission And Approval | Owner approved a parallel rebuild from empty, upstream contract changes and joint delivery with build and test path governance, then five follow-up test revisions. |
+| Objective | P6 native slot ownership, P7 guest copy lifecycle, P8 runtime reuse, P9 regression consolidation and P10 delivery locks. |
 | Non-goals | No complexity relocation, mirror changes or S14 admission. |
-| Reference Baseline | 00cb60046d, 240 worker-base production lines. |
-| Files And ABI Surface | E connection, input and close contracts, D broker calls, B readiness, F workers and tests. |
+| Reference Baseline | e9390f2ff8 for P6-P10, after worker-base reconstruction. |
+| Files And ABI Surface | Test support, integration runners and delivery scripts. No production ABI change. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
 | Verification | All layers Large for shared tools, size and performance review, seven quality checks. |
 | Expected Markers | Both publication receipts, completed gates, lifetime and directory ownership checks. |
@@ -31,6 +31,10 @@ package staging suite. Both destinations verified. Worker-base 240 to 159,
 59 above target. Production -120, worker work -114 overall. Shared test
 and build path changes +738, joint total +624. See the evidence for the
 first failed attempt and limitations. S14 is not admitted.
+
+P6-P10 t513s13f passed 47/47, 904 unit executions and both publication
+checks. Net -102 test and tool lines, cumulative +522 across S13.
+No production changes since e9390f2ff8. See S13 evidence above.
 
 ## S12 Closure Record
 

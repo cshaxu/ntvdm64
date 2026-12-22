@@ -5,7 +5,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import {setTimeout as delay} from 'node:timers/promises';
 import {runOwned,hashFile,writeJson,fixtureOptions,buildOwnedPath,buildFixture,repo} from '../../support/fixture-process.mjs';
-import {withWin9xRuntime} from '../prepare-guest-probe-copy.mjs';
+import {mapWin9xDrives, withWin9xRuntime} from '../prepare-guest-probe-copy.mjs';
 import {inspectPhysicalRuntimeStage,retirePhysicalRuntimeUsers,saveRuntimeManifest} from '../observation/runtime-package.mjs';
 // Keep the installed profile (including NLS and experimental DOS version setup).
 // Only copied inputs are changed. This is API qualification, not Setup acceptance.
@@ -50,22 +50,13 @@ await withWin9xRuntime(fs.realpathSync(PackageRoot),observer,source,out,run,asyn
  fs.copyFileSync(path.join('build/.ninja/fixtures-x86',fixture,deep?'LFNDEEP.EXE':fileStem+'.EXE'),path.join(drive,program));
  await run(path.resolve('assets/release/INI.EXE'),[path.join(win,'WIN.INI'),path.join(out,'win.ini'),'set','windows','run','C:\\'+program],'witness');
  fs.copyFileSync(path.join(out,'win.ini'),path.join(win,'WIN.INI'));
- assert.notEqual(stage[0].toUpperCase(),'C');
- const runtime=path.join(stage,'driveroot'),guestRoot=path.join(runtime,stage.slice(3)),empty=path.join(stage,'empty');
- fs.mkdirSync(guestRoot,{recursive:true});fs.mkdirSync(empty);
- for(const name of ['SYSTEM','SYSTEM32','SYSTEM.INI','tests']){
-  const file=path.join(stage,name);if(fs.existsSync(file))fs.cpSync(file,path.join(guestRoot,name),{recursive:true});
- }
  // Keep the original startup path. D: exercises a Unicode host root and
  // a nested Unicode guest path with an independently seeded byte witness.
  const unicodeRoot=path.join(stage,'\u6d4b\u8bd5');
  fs.mkdirSync(path.join(unicodeRoot,'\u76ee\u5f55'),{recursive:true});
  fs.writeFileSync(path.join(unicodeRoot,'\u76ee\u5f55','\u4e2d\u6587\u957f\u6587\u4ef6.bin'),'ROOT-LFN');
- assert.notEqual(stage[0].toUpperCase(),'D');
- // The XP provider refuses SUBST on configured drives. Keep C: mapped at all times.
- if(paths)assert.notEqual(stage[0].toUpperCase(),'Q');
- const mappings=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(letter=>!paths||letter!=='Q').map(letter=>letter+'='+(letter==='C'?drive:letter==='D'?unicodeRoot:letter===stage[0].toUpperCase()?runtime:empty));
- fs.writeFileSync(path.join(stage,'ntvdm64.ini'),['\ufeff[Drives]',...mappings].join('\r\n')+'\r\n','utf16le');
+ // SUBST needs an unconfigured Q: for the path cases.
+ mapWin9xDrives(stage,drive,{D:unicodeRoot,...(paths ? {Q:null} : {})});
  fs.copyFileSync(path.join(stage,'ntvdm64.ini'),path.join(out,'ntvdm64.ini'));
  const wrapper=path.join(out,'run.cmd');
  const returned=path.join(out,'returned.txt');

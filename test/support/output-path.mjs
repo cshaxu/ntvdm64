@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const build = path.join(repo, 'build');
@@ -57,68 +57,38 @@ export function identity(dir) {
     return [stat.dev, stat.ino, stat.birthtimeNs].join(':');
 }
 
-function live(pid) {
-    try { process.kill(pid, 0); return true; }
-    catch (error) { if (error.code !== 'ESRCH') throw error; return false; }
-}
+// Windows libuv UV_FS_O_EXLOCK and CRT _O_TEMPORARY. Process death
+// releases the handle and removes the lock, never the recovery receipt.
+const exclusive = fs.constants.O_CREAT | fs.constants.O_RDWR | 0x10000000 | 0x40;
 
-// The name of the single record is the ownership token. Renaming that
-// exact record atomically elects one successor after a crash.
 export function claim(dir, kind) {
-    // A competing owner can be between mkdir and save, or unlink and rmdir.
-    for (let attempt = 0; attempt < 50; ++attempt) {
-        const lease = tryClaim(dir, kind);
-        if (lease !== undefined) return lease;
-        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5);
-    }
-    throw Error('Incomplete slot ownership: ' + dir);
-}
-
-function tryClaim(dir, kind) {
     dir = checkedPath(dir);
     assert([build, current, short].every(root => path.relative(root, dir)));
-    const existing = leases.get(dir);
-    if (existing) {
-        if (kind !== 'scratch' || fs.existsSync(dir)) return null;
-        existing.release();
-    }
     const key = createHash('sha256').update(dir.toLowerCase()).digest('hex').slice(0, 24);
-    const lock = checkedPath(path.join(current, '.owner-' + key));
-    checkedPath(current, { mkdir: true });
-    const token = process.pid + '-' + randomUUID();
-    const record = path.join(lock, token);
-    let previous;
+    const lock = path.join(checkedPath(current, { mkdir: true }), '.owner-' + key);
+    let fd;
+    try { fd = fs.openSync(checkedPath(lock), exclusive); }
+    catch (error) { if (error.code === 'EBUSY') return null; throw error; }
     try {
-        fs.mkdirSync(lock);
-    } catch (error) {
-        if (error.code !== 'EEXIST') throw error;
-        let names;
-        try { names = fs.readdirSync(lock); }
-        catch (e) { if (e.code === 'ENOENT') return; throw e; }
-        if (!names.length) return;
-        assert(names.length === 1 && /^[1-9]\d*-[0-9a-f-]{36}$/.test(names[0]), 'Incomplete slot ownership: ' + dir);
-        const old = checkedPath(path.join(lock, names[0]));
-        if (live(Number(names[0].split('-')[0]))) return null;
-        try { previous = JSON.parse(fs.readFileSync(old, 'utf8')); }
-        catch (e) { if (e.code === 'ENOENT') return; throw e; }
-        assert(previous.dir === dir && previous.kind === kind, 'Unknown slot ownership: ' + dir);
-        try { fs.renameSync(old, record); }
-        catch (e) { if (e.code === 'ENOENT') return; throw e; }
-    }
-    const lease = {
-        dir, previous,
-        save(state = {}) {
-            fs.writeFileSync(record, JSON.stringify({ dir, kind, ...state }));
-        },
-        release() {
-            fs.unlinkSync(record);
-            fs.rmdirSync(lock);
-            leases.delete(dir);
-        }
-    };
-    if (!previous) lease.save();
-    leases.set(dir, lease);
-    return lease;
+        const record = checkedPath(lock + '.json'), temp = checkedPath(record + '.new');
+        const previous = fs.existsSync(record) ? JSON.parse(fs.readFileSync(record, 'utf8')) : undefined;
+        assert(previous === undefined || (previous?.dir === dir && previous.kind === kind), 'Unknown slot ownership: ' + dir);
+        if (fs.existsSync(temp)) fs.unlinkSync(temp);
+        const lease = {
+            dir, previous, kind,
+            save(state) {
+                fs.writeFileSync(temp, JSON.stringify({ dir, kind, ...state }), { flag: 'wx' });
+                fs.renameSync(temp, record);
+            },
+            release() {
+                if (fs.existsSync(record)) fs.unlinkSync(record);
+                leases.delete(dir);
+                fs.closeSync(fd);
+            }
+        };
+        leases.set(dir, lease);
+        return lease;
+    } catch (error) { fs.closeSync(fd); throw error; }
 }
 
 process.on('exit', () => {
@@ -131,6 +101,7 @@ export function scratchDirectory(name, parent = current) {
     const root = checkedPath(parent, { mkdir: true });
     for (let index = 0; index < 64; ++index) {
         const dir = path.join(root, name + (index || ''));
+        if (leases.get(dir)?.kind === 'scratch' && !fs.existsSync(dir)) leases.get(dir).release();
         const lease = claim(dir, 'scratch');
         if (!lease) continue;
         if (fs.existsSync(dir)) {

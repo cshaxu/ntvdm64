@@ -5,7 +5,7 @@ isolated test inputs. They are not the Windows setup or migration packages.
 Formal host and addon build/publication entrypoints remain in `tools/`.
 
 - `build-*.cmd`: test-specific DOS, memory, VM, Win3.1/95 and WOW probes.
-- `create-guest-probe.cmd`, `copy-guest-probe.cmd`,
+- `create-guest-probe.cmd`, [`prepare-guest-probe-copy.mjs`](../prepare-guest-probe-copy.mjs),
   `rebase-guest-paths.cmd`, `relocate-guest-hives.cmd`,
   `select-guest-launch.cmd`, `reapply-win95-test-launch.cmd`:
   owned guest copies and their launch profiles.

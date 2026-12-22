@@ -157,6 +157,7 @@ function withStage(source, options, check) {
     const stage = stagePhysicalRuntime(source, options);
     try { check(stage.root, stage); }
     finally { removePhysicalRuntimeStage(stage, observer); }
+    assert(!fs.existsSync(stage.root), 'Retired stage still visible');
 }
 function rejects(options, source = pkg) {
     let stage;

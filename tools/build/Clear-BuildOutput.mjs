@@ -88,16 +88,16 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
         if (reviews.has(key)) throw new Error('Duplicate file review: ' + entry.path);
         reviews.set(key, entry);
     }
-    const plans = [];
+    const plans = new Map();
     const snapshots = [];
     const reviewRequired = [];
     for (const relative of target) {
         const absolute = exactTarget(repo, relative);
         const canonical = keyFor(repo, absolute);
         const lower = canonical.toLowerCase();
-        if (plans.some(plan => plan.key === lower || plan.key.startsWith(lower + '/') || lower.startsWith(plan.key + '/'))) {
-            throw new Error('Duplicate/overlapping targets refused');
-        }
+        for (const key of plans.keys())
+            if (key === lower || key.startsWith(lower + '/') || lower.startsWith(key + '/'))
+                throw new Error('Duplicate/overlapping targets refused');
         const owners = inventory ? [{ owner: 'unverified', reason: 'read-only inventory' }]
             : manifest.targets.filter(entry => entry.path.toLowerCase() === lower);
         if (owners.length !== 1 || !owners[0].owner || !owners[0].reason) throw new Error('Unknown ownership: ' + canonical);
@@ -110,22 +110,17 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
             const directory = stat.isDirectory();
             const ticks = windowsTicks(stat);
             if (apply) snapshots.push({ file, directory, size: stat.size, ticks });
-            if (directory) {
-                members.push('D' + key);
-                return;
-            }
-            members.push('F' + key + '\t' + stat.size + '\t' + ticks);
+            members.push(directory ? 'D' + key : 'F' + key + '\t' + stat.size + '\t' + ticks);
+            if (directory) return;
             const name = path.basename(file);
             if (!generated.has(path.extname(name).slice(1).toLowerCase()) ||
                 /^(command|krnl386|krnl286|win386|user|gdi|winmine|sol|write|ntdos|ntio)\./i.test(name)) {
                 const digest = sha256(fs.readFileSync(file));
-                if (inventory) {
-                    reviewRequired.push({ Path: key, Kind: 'ReviewRequired', Bytes: Number(stat.size), Sha256: digest });
-                } else {
+                if (inventory) reviewRequired.push({ Path: key, Kind: 'ReviewRequired', Bytes: Number(stat.size), Sha256: digest });
+                else {
                     const review = reviews.get(key.toLowerCase());
-                    if (!review?.reason || digest !== review.sha256?.toUpperCase()) {
+                    if (!review?.reason || digest !== review.sha256?.toUpperCase())
                         throw new Error('Configuration/media/unknown content needs exact hash review: ' + key);
-                    }
                 }
             }
             bytes += Number(stat.size);
@@ -135,8 +130,8 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
         if (apply && owner.inventorySha256?.toUpperCase() !== inventoryHash) {
             throw new Error('Unreviewed tree membership or metadata changed: ' + canonical);
         }
-        plans.push({ key: lower, row: { Path: canonical, Owner: owner.owner, Files: count, Bytes: bytes,
-            InventorySha256: inventoryHash, Applied: apply } });
+        plans.set(lower, { Path: canonical, Owner: owner.owner, Files: count, Bytes: bytes,
+            InventorySha256: inventoryHash, Applied: apply });
     }
     if (apply) {
         // Recheck the whole set before the first removal. The caller owns
@@ -152,24 +147,22 @@ export function clearBuildOutput({ target = [], ownershipManifest, inventory = f
             else fs.unlinkSync(file);
         }
     }
-    return [...reviewRequired, ...plans.map(plan => plan.row)];
+    return [...reviewRequired, ...plans.values()];
 }
 
 function parseArguments(args) {
     const options = { target: [] };
     const flags = { inventory: 'inventory', apply: 'apply', checkresidual: 'checkResidual', tasksexited: 'tasksExited' };
-    for (let index = 0; index < args.length; ++index) {
-        const option = args[index].startsWith('-') ? args[index].replaceAll('-', '').toLowerCase() : '';
-        if (Object.hasOwn(flags, option)) {
-            options[flags[option]] = true;
-        } else if (option === 'ownershipmanifest' && args[index + 1] && !args[index + 1].startsWith('-')) {
-            options.ownershipManifest = args[++index];
-        } else if (option === 'target' && args[index + 1] && !args[index + 1].startsWith('-')) {
-            do { options.target.push(args[++index]); }
-            while (args[index + 1] && !args[index + 1].startsWith('-'));
-        } else {
-            throw new Error('Invalid cleanup option: ' + args[index]);
-        }
+    let i = 0;
+    const value = () => args[i] && !args[i].startsWith('-');
+    while (i < args.length) {
+        const arg = args[i++];
+        const option = arg.startsWith('-') ? arg.replaceAll('-', '').toLowerCase() : '';
+        if (Object.hasOwn(flags, option)) options[flags[option]] = true;
+        else if (option === 'ownershipmanifest' && value()) options.ownershipManifest = args[i++];
+        else if (option === 'target' && value()) {
+            while (value()) options.target.push(args[i++]);
+        } else throw new Error('Invalid cleanup option: ' + arg);
     }
     return options;
 }
