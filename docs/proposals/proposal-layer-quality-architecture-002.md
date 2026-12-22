@@ -47,8 +47,8 @@ Within a layer the order below implies no dependency between peers.
 | [S24 closed](../etc/evidence/t513-s24.md) | F | wow32-dll | Thunks, native USER/GDI resource ownership and ABI |
 | [S25 closed](../etc/evidence/t513-s25.md) | F | nthook-dll | Dedicated minimum reconstruction, 100-line challenge |
 | [S26 closed](../etc/evidence/t513-s26.md) | F | ntsrv-exe | Rebuild service ownership and transactions from empty, challenge 3000 lines |
-| [S27](../etc/evidence/t513-s27.md) | F | ntvdm-exe | Rebuild host composition and lifecycle from empty, challenge 1000 lines |
-| S28 | F | ntvwm-exe | Rebuild native worker and presentation from empty, challenge 800 lines |
+| [S27 closed](../etc/evidence/t513-s27.md) | F | ntvdm-exe | Rebuild host composition and lifecycle from empty, challenge 1000 lines |
+| [S28](../etc/evidence/t513-s28.md) | F | ntvwm-exe | Rebuild native worker and presentation from empty, challenge 1000 lines |
 | S29 | F | run16-exe | Rebuild launcher admission and completion from empty, challenge 300 lines |
 
 For S26–S29 derive contracts before implementation. Record retained code,

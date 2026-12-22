@@ -1,6 +1,7 @@
 # Supporting Material
 
 [T513 host closure records](evidence/t513-host-closures.md).
+[T513 S28](evidence/t513-s28.md).
 [T513 S27](evidence/t513-s27.md).
 [T513 S26](evidence/t513-s26.md).
 [T513 S25](evidence/t513-s25.md).
