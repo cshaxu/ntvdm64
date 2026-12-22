@@ -32,6 +32,11 @@ int wmain(int argc, WCHAR **argv)
     if (!check(L"suffix.COM", SCS_DOS_BINARY, 0) || !check(L"suffix.pif", SCS_PIF_BINARY, 0) ||
         !check(L"suffix.exe", SCS_DOS_BINARY, 0) || !check(L"suffix.bin", MAXDWORD, ERROR_BAD_EXE_FORMAT) ||
         !check(L"missing-classifier-input.exe", MAXDWORD, ERROR_FILE_NOT_FOUND)) return 6;
+    static WCHAR path[NTHOOK_COMMAND_CAPACITY+128];
+    PCWSTR tail=nthook_image_tail(NULL,L"  .\\suffix.two words.com  /x \"a b\"",path);
+    if(!tail || wcscmp(tail,L"/x \"a b\""))return 7;
+    tail=nthook_image_tail(L"suffix.COM",L"\"custom name\" /y",path);
+    if(!tail || wcscmp(tail,L"/y"))return 8;
     puts("PASS: system classifier guest formats, absolute/relative PE, DLL rejection, suffix policy, missing-file failure");
     return 0;
 }

@@ -994,7 +994,7 @@ Object.assign(profiles, {
         cases: [one('system-classifier-test', ['PASS: system classifier guest formats'], {
             copy: true, source: 'test/nthook-dll/system_classifier.c',
             args: out => {
-                for (const suffix of ['COM', 'pif', 'exe', 'bin']) {
+                for (const suffix of ['COM', 'pif', 'exe', 'bin', 'two words.com']) {
                     fs.writeFileSync(path.join(out, 'suffix.' + suffix), Buffer.alloc(64, 65));
                 }
                 return copyVerifiedGuestArchiveMembers(out, [

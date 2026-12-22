@@ -8,15 +8,15 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S25 Ordinary Mode, P1-P4 |
+| Identifier Mode | M0 T513 S25 Ordinary Mode, P5-P7 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner requests dedicated parallel review and reconstruction after S24. |
+| Admission And Approval | Owner continued S25 for a fresh implementation, with cross-component redesign allowed. |
 | Objective | Derive the minimum legacy request path independently from production contracts. Challenge 100 lines including exports. |
 | Non-goals | No relocated complexity, new interception mechanisms, mirror changes or weaker admission. |
-| Reference Baseline | 72b1831571, 320 lines across both widths. |
+| Reference Baseline | 78919bdf4c, 307 lines including exports. |
 | Files And ABI Surface | nthook-dll and affected tests. Preserve entry, exports, native semantics and RPC. |
 | Applicable Rules | Execution, architecture, seven coding checks, documents and source policy. |
-| Verification | t513s25b from-F Large 46/46 in 293592 ms, 95 unit executions. Dual release and both 11-case chains verified (I386 22349 ms, AMD64 20451 ms). Partial reconstruction, 307 lines. S25 remains open. |
+| Verification | t513s25c from-F Large 46/46 in 331194 ms, 95 unit executions. Dual release verified. 300 lines, partial rebuild. S25 remains open. |
 | Expected Markers | Smaller source and whole project. Explicit retained code and timing costs. |
 | Asset Needs | Existing acceptance package and fixtures. |
 | Reporting Requirements | [S25 evidence](../etc/evidence/t513-s25.md) |

@@ -1,4 +1,3 @@
-#include "lib-win32/process-image/application_search.h"
 #include "intercept.h"
 #include "lib-win32/process-hook/startup_hooks.h"
 #include "lib-win32/process-hook/helper.h"
@@ -11,7 +10,6 @@ typedef BOOL (WINAPI *create_process_a_fn)(LPCSTR,LPSTR,LPSECURITY_ATTRIBUTES,
 static process_hook_create_w create_w;
 static create_process_a_fn create_a;
 static __declspec(thread) unsigned entering;
-#define NTHOOK_COMMAND_CAPACITY 32768u
 /* Called only from the successful creation transaction, never DllMain.
  * Stateless finite publication: a missing/slow broker is diagnostic loss,
  * not a failed launch. No registration, retry, helper or inherited token. */
@@ -58,54 +56,6 @@ static BOOL finish(BOOL created,DWORD flags,PROCESS_INFORMATION *child,BOOL laun
     }
     SetLastError(saved);return TRUE;
 }
-static BOOL is_file(PCWSTR path,DWORD length)
-{
-    if(!length || length>=NTHOOK_COMMAND_CAPACITY)return FALSE;
-    DWORD attrs=GetFileAttributesW(path);
-    return attrs!=INVALID_FILE_ATTRIBUTES && !(attrs&FILE_ATTRIBUTE_DIRECTORY);
-}
-
-/* Explicit application wins. Otherwise try each unquoted prefix in order.
- * Stop at the first existing file even if it turns out to be native. */
-static BOOL resolve_image(PCWSTR app,PCWSTR line,PWSTR name,PWSTR path)
-{
-    PCWSTR start=app ? app : line+wcsspn(line,L" \t");
-    BOOL quoted=!app && *start==L'"';
-    if(quoted)++start;
-    PCWSTR end=app ? start+wcslen(start) : quoted ? wcschr(start,L'"') : start+wcscspn(start,L" \t");
-    while(end && end>start) {
-        size_t length=end-start;
-        memcpy(name,start,length*sizeof(*name));
-        name[length]=0;
-        if(!win32_image_has_extension(name))
-            memcpy(name+length,L".exe",sizeof(L".exe"));
-        DWORD n=GetFullPathNameW(name,NTHOOK_COMMAND_CAPACITY,path,NULL);
-        if(is_file(path,n))return TRUE;
-        if(!wcspbrk(name,L"\\/:") && is_file(path,
-            SearchPathW(NULL,name,NULL,NTHOOK_COMMAND_CAPACITY,path,NULL)))return TRUE;
-        if(app || quoted || !*end)break;
-        ++end;
-        end+=wcscspn(end,L" \t");
-    }
-    return FALSE;
-}
-
-static PCWSTR arguments(PCWSTR path,PCWSTR line)
-{
-    if(!line)return L"";
-    size_t n=wcslen(path);
-    if(*line!=L'"' && !_wcsnicmp(path,line,n))line+=n;
-    else {
-        line+=wcsspn(line,L" \t");
-        if(*line==L'"') {
-            line=wcschr(line+1,L'"');
-            if(!line)return L"";
-            ++line;
-        } else line+=wcscspn(line,L" \t");
-    }
-    return line+wcsspn(line,L" \t");
-}
-
 static BOOL encode_ansi(PCWSTR source,PSTR dst,int bytes)
 {
     BOOL lossy=FALSE;
@@ -122,9 +72,9 @@ static DWORD project(PCWSTR app,PCWSTR line,DWORD flags,PWSTR *out,PSTR *ansi,LP
     PWSTR path=LocalAlloc(LMEM_FIXED,(NTHOOK_COMMAND_CAPACITY+n+5)*sizeof(WCHAR));
     if(!path)return 0;
     DWORD type,error=0;
-    if(resolve_image(app,line,path+NTHOOK_COMMAND_CAPACITY,path) &&
-       !nthook_legacy_type_flags(path,flags,&type)) {
-        PCWSTR exe=nthook_process_context.launcher,tail=arguments(path,line);
+    PCWSTR tail=nthook_image_tail(app,line,path);
+    if(tail && !nthook_legacy_type_flags(path,flags,&type)) {
+        PCWSTR exe=nthook_process_context.launcher;
         size_t chars=wcslen(exe)+wcslen(path)+wcslen(tail)+7;
         if(chars>32767)error=ERROR_FILENAME_EXCED_RANGE;
         else if(!(*out=LocalAlloc(LMEM_FIXED,chars*sizeof(WCHAR))))error=ERROR_NOT_ENOUGH_MEMORY;

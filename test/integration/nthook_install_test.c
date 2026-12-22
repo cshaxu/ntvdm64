@@ -108,6 +108,7 @@ static DWORD child(PCWSTR mode,PCWSTR next,PCWSTR final)
             &local_startup,&local_process)) {result=GetLastError();goto native_identity_done;}
         if(WaitForSingleObject(local_process.hProcess,10000)==WAIT_OBJECT_0 &&
             GetExitCodeProcess(local_process.hProcess,&result) && result==41) result=0;
+        else if(!result)result=ERROR_INVALID_DATA;
         CloseHandle(local_process.hThread);CloseHandle(local_process.hProcess);
         if(!result) {
             /* Both fields: the explicit application wins even when argv[0]
