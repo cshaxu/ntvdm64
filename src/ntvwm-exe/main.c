@@ -1,6 +1,7 @@
 /* Independent native worker. Launcher registration authorizes the broker
  * connection; no inherited frontend-private pipe or helper role is accepted. */
 #define _WIN32_WINNT 0x0A00
+#include "common/base_srv/scope.h"
 #include "execution.h"
 #include "lib-win32/handle/duplicate.h"
 #include "console_state.h"
@@ -451,6 +452,7 @@ int wmain(int argc,WCHAR **argv)
     native_membership membership={0};
     CRITICAL_SECTION io_lock;
     ntvwm_execution_io io={&membership,begin_io,end_io,release_launch,resume_io};
+    if(argc==3 && broker_parse_id(argv[1],wcslen(argv[1]),&broker_run16_id)){++argv;--argc;}
     if(argc==2 && !wcscmp(argv[1],L"--gui-launcher"))return run_gui_launcher();
     if(argc!=2 || wcscmp(argv[1],L"--cui-worker"))return ERROR_INVALID_PARAMETER;
     InitializeCriticalSection(&io_lock);membership.lock=&io_lock;

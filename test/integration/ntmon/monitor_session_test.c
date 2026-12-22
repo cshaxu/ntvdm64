@@ -6,12 +6,13 @@
 #define REQUIRE(x) do{if(!(x)){fprintf(stderr,"FAIL line=%u error=%lu\n",(unsigned)__LINE__,GetLastError());result=1;goto done;}}while(0)
 static BOOL start_sibling(const WCHAR *directory,const WCHAR *name,DWORD flags,PROCESS_INFORMATION *child,HANDLE input,HANDLE output)
 {
-    WCHAR path[MAX_PATH];
+    WCHAR path[MAX_PATH],command[MAX_PATH+32];
     STARTUPINFOW start={sizeof(start)};
     if(swprintf_s(path,MAX_PATH,L"%ls\\%ls",directory,name)<0)return FALSE;
     start.dwFlags=STARTF_USESHOWWINDOW;start.wShowWindow=SW_HIDE;
     if(input && output){start.dwFlags|=STARTF_USESTDHANDLES;start.hStdInput=input;start.hStdOutput=output;start.hStdError=output;}
-    return CreateProcessW(path,NULL,NULL,NULL,input && output,flags,NULL,NULL,&start,child);
+    if(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --id=%lu",path,GetCurrentProcessId())<0)return FALSE;
+    return CreateProcessW(path,command,NULL,NULL,input && output,flags,NULL,NULL,&start,child);
 }
 static BOOL contains(HANDLE output,const WCHAR *needle)
 {

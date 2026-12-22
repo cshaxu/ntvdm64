@@ -89,7 +89,7 @@ int main(int argc, char **argv)
     } else {
         if (argc != 4) return 2; /* runtime-root, guest name, log path */
         if (sprintf_s(launcher, sizeof(launcher), "%s\\run16.exe", argv[1]) < 0 ||
-            sprintf_s(command, sizeof(command), "\"%s\" \"%s\"", launcher, argv[2]) < 0) return 2;
+            sprintf_s(command, sizeof(command), "\"%s\" --id=%lu \"%s\"", launcher, GetCurrentProcessId(), argv[2]) < 0) return 2;
         directory = argv[1]; log_path = argv[3];
     }
     if (fopen_s(&log, log_path, "w") || !log) return 3;

@@ -36,6 +36,6 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
     const guestReceipt = 'GDIOK.DAT';
     fs.copyFileSync(path.join(tests, guestReceipt), path.join(output, guestReceipt), fs.constants.COPYFILE_EXCL);
     results.push({ name: 'win16-gdi-output', exit: result.exit, witness: guestReceipt, launcherSha256: hashFile(launcher) });
-}, { freshPackageIdentity: true, testFiles: [guest], retireOwnedUsers: true });
+}, { testFiles: [guest], retireOwnedUsers: true });
 writeJson(path.join(output, 'result.json'), results);
 console.log('PASS Win16 GDI output and owned runtime cleanup');

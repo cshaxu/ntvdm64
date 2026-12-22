@@ -139,7 +139,7 @@ async function observe(stage, binary) {
 try {
     await prepare();
     await withPhysicalRuntimeStage(packageRoot, observer, observe,
-        { testFiles, freshPackageIdentity: true, retireOwnedUsers: true });
+        { testFiles, retireOwnedUsers: true });
     const witness = 'PASS original Win16 boundary ' + Case + ', guest receipt and normal exit';
     fs.writeFileSync(path.join(out, 'result.txt'), witness + '\n');
     fs.writeFileSync(path.join(out, 'result.exit'), '0\n');

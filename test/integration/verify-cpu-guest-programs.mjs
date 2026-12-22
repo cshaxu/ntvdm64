@@ -142,7 +142,7 @@ async function runCase(root, workload, negative, oracle) {
         }
         unchanged(data, 'Oracle data changed during guest execution');
         unchanged(inputs, 'Probe inputs changed');
-    }, { freshPackageIdentity: !ems });
+    }, { });
     const message = 'PASS ' + workload + (negative ? ' wrong reference rejected, guest exit 1' : ' workload markers and guest exit 0');
     fs.writeFileSync(path.join(root, 'result.txt'), message + '\n');
     console.log(message);

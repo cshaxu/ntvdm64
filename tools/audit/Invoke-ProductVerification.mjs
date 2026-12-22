@@ -174,6 +174,7 @@ if (needGuest && !guestFixture) {
     if (!runner) fixtureBuilds.push(buildTest('x86', 'guest-command'));
     guestFixture = path.join(build, '.ninja/fixtures-x86/guest-probes/command/G7.COM');
 }
+if (wants('rpc')) await buildTest('x86', 'package-rpc-client');
 if (needVersions) fixtureBuilds.push(buildTest('x64', 'version-negatives'));
 const fixtureFailures = (await Promise.allSettled(fixtureBuilds))
     .filter(result => result.status === 'rejected').map(result => result.reason);
@@ -182,7 +183,7 @@ if (fixtureFailures.length) throw new AggregateError(fixtureFailures, fixtureFai
 if (needGuest) assert(guestFixture, 'Selected gate requires guest fixture');
 if (Suite !== 'Control' && wants('wow-frontiers')) assert(WindowObserver, 'WOW requires Window observer');
 const monitorRpc = needMonitor && options.MonitorRpc && insideBuild(options.MonitorRpc);
-const stageOptions = { freshPackageIdentity: true, retireOwnedUsers: true };
+const stageOptions = { retireOwnedUsers: true };
 if (needMonitor || needVersions) {
     const fixtures = needMonitor ? [...controls, 'monitor-rpc-test.exe'] : controls;
     const versionBuild = process.env.OPENNT_BROKER_PRODUCT_BUILD ?? path.join(build, '.ninja/msvc-x64-release/service');
@@ -196,7 +197,7 @@ if (needMonitor || needVersions) {
     await batch('test/integration/setup/prepare-test-inputs.cmd', [inputRoot, ...inputPairs],
         runner ? { env: { NTVDM_TEST_INPUTS_READY: '1' } } : {});
     stageOptions.testFiles = inputPairs.filter((_value, index) => index % 2 === 1).map(name => path.join(inputRoot, name));
-    stageOptions.bindTestIdentity = true;
+    stageOptions.testBesideBinary = true;
     stageOptions.replaceTestFiles = true;
 }
 
@@ -221,7 +222,7 @@ function verifyPackage(root) {
     function matchCache(name, input = path.join(cache, name)) {
         const row = rows.get(name.toLowerCase());
         assert(row, 'Package manifest lacks build input: ' + name);
-        assert.equal(hashFile(input), row.inputSha256.toUpperCase(), 'Build cache/manifest input mismatch: ' + name);
+        assert.equal(hashFile(input), row.sha256.toUpperCase(), 'Build cache/manifest input mismatch: ' + name);
     }
     for (const name of names) matchCache(name, native.get(name));
     verifyHostManifest(fs.readFileSync(path.join(binary, 'ntvdm.exe')), 'ntvdm.exe');
@@ -337,15 +338,17 @@ async function runStorageGates(gate) {
         if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
         const dosJobs = dosCases.map(([suffix]) => {
             const folder = name => report(path.join('w9xfat-' + suffix, name));
-            const [{PackageId: packageId}] = JSON.parse(text(folder('components.json')));
+            const {run16Id} = JSON.parse(text(folder('instance.json')));
+            assert(run16Id > 0);
             const {stageRemoved, scopeStopped} = JSON.parse(text(folder('cleanup.json')));
             assert(stageRemoved && scopeStopped, 'Incomplete FATCMP95 DOS cleanup: ' + suffix);
             const {started, finished} = JSON.parse(text(folder('run.json')));
-            return {case: suffix, packageId, started, finished};
+            return {case: suffix, run16Id, started, finished};
         });
-        const {packageId: win95PackageId} = JSON.parse(text(report('w9xfat-win95/matrix/386-dosonly0.inputs.json')));
-        assert.equal(new Set([...dosJobs.map(job => job.packageId), win95PackageId]).size, cases.length,
-            'FATCMP95 DOS and Win95 sessions must use distinct packages');
+        const {run16Id: win95Run16Id} = JSON.parse(text(report('w9xfat-win95/matrix/386-dosonly0.inputs.json')));
+        assert(win95Run16Id > 0);
+        assert.equal(new Set([...dosJobs.map(job => job.run16Id), win95Run16Id]).size, cases.length,
+            'FATCMP95 DOS and Win95 sessions must use distinct instances');
         writeJson(report('w9xfat-dos-jobs.json'), dosJobs);
     });
     await gate('guest-lfn', async () => {
@@ -446,15 +449,14 @@ async function runIsolatedProductGates(gate) {
         const stage = {root: runtime, source: sourceRuntime};
         await runProductGates((name, perform) => gate(name, perform, stage), runtime, binary, controlledEnvironment(binary));
         assert.deepEqual(verifiedPackageManifest(runtime), rows, 'Parallel product stage changed');
-    }, {freshPackageIdentity: true, retireOwnedUsers: true});
+    }, {retireOwnedUsers: true});
 }
 
 function recordIsolatedInputs(runtime, evidence) {
     const published = verifiedPackageManifest(sourceRuntime);
     const rows = verifiedPackageManifest(runtime);
-    const inputs = list => list.map(({name, machine, inputSha256}) => ({name, machine, inputSha256}));
-    assert.deepEqual(inputs(rows), inputs(published), 'Parallel stage differs from release inputs');
-    assert.notEqual(rows[0].packageId, published[0].packageId, 'Parallel stage reused the release identity');
+    assert.deepEqual(rows, published, 'Parallel stage differs from the published package');
+    assert.notEqual(fs.realpathSync(runtime), sourceRuntime, 'Private lane reused writable release directory');
     writeJson(report(evidence), rows);
     return rows;
 }
@@ -561,7 +563,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
     }));
     // Restrict the observer's PATH to its private package and System32.
     await gate('modern-edit-return', () => node(integration + 'verify-command-native-edit-return.mjs', [
-        ...sourceArgs, '--report-path', report('modern-edit.txt'), '--logon-environment', '1'
+        ...boundArgs, '--report-path', report('modern-edit.txt'), '--logon-environment', '1'
     ], { env: { ...env, PATH: process.env.PATH, NTVDM_TEST_FIXTURES: runner?.fixtures } }));
     for (const [name, output] of [['cooked-return', 'cooked-return.txt'], ['rapid-relaunch', 'rapid.txt'], ['interactive-relaunch', 'interactive.txt']]) {
         await gate(name, () => node(integration + 'verify-frontend-relaunch.mjs', ['--case', name, ...boundArgs, '--report-path', report(output)], { env }));
@@ -580,7 +582,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
         '--log-root', report('keyb-tsr')
     ], { env }));
     await gate('nested-window-handoff', () => node(integration + 'verify-broker-io-handoff.mjs', [
-        ...observerArgs, '--runtime-root', sourceRuntime, '--report-prefix', report('handoff'), '--case', 'nested-window',
+        ...observerArgs, '--runtime-root', runtime, '--report-prefix', report('handoff'), '--case', 'nested-window',
         '--window-owned-console', windowOwned, '--guest-path', sys + ';' + win
     ], { env }));
     await gate('dos4gw-nesticle', () => node(integration + 'verify-dos4gw-nesticle.mjs', [
@@ -677,12 +679,17 @@ try {
             else await rpc;
             await join([runIsolatedProductGates(gate), runIndependentControlGates(setupGate)]);
         }
-        // The RPC witness enumerates all live brokers before reading their
-        // image identities. No disposable guest may retire between those reads.
-        const rpc = Suite === 'Product' ? Promise.resolve() : gate('rpc', () => node(integration + 'verify-s7-rpc-fixtures.mjs', [
+        const rpc = Suite === 'Product' ? Promise.resolve() : gate('rpc', async () => {
+            await node(integration + 'verify-s7-rpc-fixtures.mjs', [
             ...observerArgs, '--package-root', binary, '--report-prefix', report('rpc'),
             '--cases', 'client,bootstrap,startup-rejections,native-worker-failure,native-completed-worker-loss,monitor-rpc'
-        ], { env: controlled }));
+            ], { env: controlled });
+            await node(integration + 'broker/verify-broker-packages.mjs', [
+                'fresh-stage', ...observerArgs, '--package-root', runtime, '--temp-root', runtime,
+                '--rpc-probe', path.join(build, '.ninja/msvc-x86-release/worker/package-rpc-client.exe'),
+                '--output-root', report('rpc-instances')
+            ], { stdout: report('rpc-instances.txt') });
+        });
         // Relocation reads immutable install files and uses only its own output.
         await join([runRelocation(setupGate), checkedLanes(),
             rpc.then(() => join([runSetupGates(setupGate, group, runtime), controls()]))]);

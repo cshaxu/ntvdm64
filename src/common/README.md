@@ -59,8 +59,8 @@ implementation. Both worker products use it.
 ncalrpc binding/auth-parameter/rollback mechanism. It takes explicit output
 state, retains no global instance, returns precise RPC errors and releases
 all partial bindings/strings on failure. A successful binding is caller-owned.
-BaseSrv scope builds the endpoint once from the local package, session
-and logon. Callers retain application checks, peer validation and loss policy. lib-rpc.lib is its sole provider.
+BaseSrv scope builds the endpoint once from Run16Id, Windows session and logon.
+An inherited launcher context wins over --id=N, including when its ID is zero. Callers retain application checks, peer validation and loss policy. lib-rpc.lib is its sole provider.
 
 The process core binds one authenticated peer. A Windows thread-pool wait
 notifies the role of confirmed service loss. Disconnect unarms the wait and

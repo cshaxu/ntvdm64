@@ -125,5 +125,5 @@ for (const Case of selected) {
         });
         assert.equal(validated.exit, 0, 'DOS worker snapshot verification failed for ' + Case);
         console.log('PASS twelve-target nesting, isolated frontends, live DOS snapshots and natural retirement: ' + Case);
-    }, { freshPackageIdentity: true, testFiles: files, bindTestIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: files, testBesideBinary: true, retireOwnedUsers: true });
 }

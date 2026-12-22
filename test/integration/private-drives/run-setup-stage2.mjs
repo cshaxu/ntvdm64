@@ -293,7 +293,7 @@ export async function runSetupStage2(input, { signal } = {}) {
             retire();
             if (fs.existsSync(drive)) await copyGuest(drive, out('retained-drivec'), 'file-metadata');
         }
-    }, { freshPackageIdentity: true, testFiles: [path.join(inputs, probe)], retireOwnedUsers: true });
+    }, { testFiles: [path.join(inputs, probe)], retireOwnedUsers: true });
     json('cleanup.json', { stageRemoved: !fs.existsSync(stageRoot), scopeStopped: true, completionNotInferred: true });
     return output;
 }

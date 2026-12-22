@@ -8,7 +8,7 @@ static DWORD packet(BYTE *data,DWORD machine)
     native_hook_packet *h=(native_hook_packet *)data;
     static const WCHAR a[]=L"C:\\run16.exe",b[]=L"C:\\nthook32.dll",c[]=L"C:\\nthook64.dll";
     ZeroMemory(data,sizeof(*h)+sizeof(a)+sizeof(b)+sizeof(c));
-    h->version=NATIVE_HOOK_VERSION;h->mode=NATIVE_HOOK_LAUNCHER;h->machine=machine;
+    h->run16_id=MAXDWORD;h->version=NATIVE_HOOK_VERSION;h->mode=NATIVE_HOOK_LAUNCHER;h->machine=machine;
     h->launcher_offset=sizeof(*h);h->launcher_bytes=sizeof(a);
     h->hook_offset=h->launcher_offset+h->launcher_bytes;h->hook_bytes=sizeof(b);
     h->hook64_offset=h->hook_offset+h->hook_bytes;h->hook64_bytes=sizeof(c);
@@ -20,10 +20,10 @@ int main(void)
 {
     BYTE data[sizeof(native_hook_packet)+3*MAX_PATH*sizeof(WCHAR)];nthook_context result;
     DWORD machine=sizeof(void*)==8?IMAGE_FILE_MACHINE_AMD64:IMAGE_FILE_MACHINE_I386;
-    for(unsigned mutation=0;mutation<11;++mutation) {
+    for(unsigned mutation=0;mutation<12;++mutation) {
         DWORD bytes=packet(data,machine);native_hook_packet *h=(native_hook_packet *)data;
         switch(mutation) {
-        case 1:++h->version;break;case 2:h->mode=99;break;case 3:h->flags=1;break;
+        case 11:h->reserved=1;break;case 1:++h->version;break;case 2:h->mode=99;break;case 3:h->flags=1;break;
         case 4:h->frontend=1;break;case 5:h->hook_offset=MAXDWORD;break;
         case 6:h->launcher_bytes=MAXDWORD;break;case 7:data[bytes-2]=1;break;
         case 8:bytes=sizeof(*h)-1;break;
@@ -31,7 +31,7 @@ int main(void)
         case 10:h->machine=machine==IMAGE_FILE_MACHINE_I386?IMAGE_FILE_MACHINE_AMD64:IMAGE_FILE_MACHINE_I386;break;
         }
         DWORD error=nthook_context_parse(&result,data,bytes,machine);
-        if((mutation==0 && (error || wcscmp(result.launcher,L"C:\\run16.exe"))) || (mutation && error!=ERROR_INVALID_DATA)) {
+        if((mutation==0 && (error || result.run16_id!=MAXDWORD || wcscmp(result.launcher,L"C:\\run16.exe"))) || (mutation && error!=ERROR_INVALID_DATA)) {
             fprintf(stderr,"packet mutation %u returned %lu\n",mutation,error);return 1;
         }
     }

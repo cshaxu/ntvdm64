@@ -89,7 +89,7 @@ export async function observeWin31Enhanced(options) {
     const notepad = RunNotepadProbe && fs.realpathSync(RunNotepadProbe);
     const exitProbe = ExitConfirmProbe && fs.realpathSync(ExitConfirmProbe);
     const notepadHashes = (NotepadReadyHashes ?? '').toUpperCase().split(',');
-    const extra = { freshPackageIdentity: true, retireOwnedUsers: true };
+    const extra = { retireOwnedUsers: true };
 
     return withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
         saveRuntimeManifest(stage, at('runtime-manifest.json'));

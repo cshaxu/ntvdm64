@@ -127,7 +127,7 @@ if (owned) {
 } else {
     for (const guest of guests) {
         await withPhysicalRuntimeStage(source, observer, (stage, binary) => observeGuest(stage, binary, guest),
-            { freshPackageIdentity: true, retireOwnedUsers: true });
+            { retireOwnedUsers: true });
     }
 }
 assert.equal(hashFile(profile), profileHash, 'Source profile changed');

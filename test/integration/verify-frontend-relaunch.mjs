@@ -8,7 +8,7 @@ const { Observer, PackageRoot, ReportPath, Case, Rounds = '12' } =
     fixtureOptions(['Observer', 'PackageRoot', 'ReportPath', 'Case'], ['Rounds']);
 assert(['cooked-return', 'rapid-relaunch', 'interactive-relaunch'].includes(Case), 'Unknown frontend relaunch case');
 const rounds = Number(Rounds);
-assert(Number.isInteger(rounds) && rounds >= 2 && rounds <= 100, 'Expected 2–100 rounds');
+assert(Number.isInteger(rounds) && rounds >= 2 && rounds <= 100, 'Expected 2â€“100 rounds');
 const observer = fs.realpathSync(Observer);
 const root = fs.realpathSync(PackageRoot);
 const binary = packageBinaryRoot(root);
@@ -16,7 +16,7 @@ const report = buildOwnedPath(ReportPath);
 assert(!fs.existsSync(report), 'Require a fresh build-root report');
 assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
 
-const launcher = '"' + path.join(binary, 'run16.exe') + '"';
+const launcher = '"' + path.join(binary, 'run16.exe') + '" --id=' + process.pid;
 const interactive = Case === 'interactive-relaunch';
 const cooked = Case === 'cooked-return';
 const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };

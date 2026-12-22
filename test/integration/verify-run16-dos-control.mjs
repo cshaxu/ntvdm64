@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from './observation/guest-archive.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { requirePrivateDesktop, saveRuntimeManifest, withReadOnlyRuntime } from './observation/runtime-package.mjs';
 
 const { Observer, PackageRoot, LogRoot } = fixtureOptions(['Observer', 'PackageRoot', 'LogRoot']);
 const out = freshEvidence('LogRoot', ['--log-root', LogRoot]);
@@ -15,7 +15,7 @@ writeJson(path.join(out, 'inputs.json'), [observer, fileURLToPath(import.meta.ur
 
 for (const [control, expected] of [['c', 0], ['break', 1]]) {
     const report = path.join(out, control + '.txt');
-    await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
+    await withReadOnlyRuntime(PackageRoot, observer, async (root, binary) => {
         saveRuntimeManifest(root, path.join(out, control + '-manifest.json'));
         const command = path.join(binary, 'COMMAND.COM');
         const banner = verifiedGuestCommandBanner(command, true);
@@ -38,7 +38,7 @@ for (const [control, expected] of [['c', 0], ['break', 1]]) {
         assert.match(compact, /MicrosoftWindows\[Version/i);
         assert.match(compact, /bytesavailableXMSmemory/i);
         assert.doesNotMatch(compact, /Badcommandorfilename|illegalinstruction/i);
-    }, { freshPackageIdentity: true });
+    });
     const receipt = 'PASS DOS ' + control + ' real control event, VER/MEM output and original exit 1';
     fs.writeFileSync(path.join(out, control + '-result.txt'), receipt + '\n');
     console.log(receipt);

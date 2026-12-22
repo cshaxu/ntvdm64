@@ -39,7 +39,7 @@ try {
     saveRuntimeManifest(stage, path.join(out, 'components.json'));
     await withPhysicalRuntimeStage(stage, observer, async runtime => {
         await runGuestCommand('prepare-win95-patch', [destination, copy.Task, runtime], out, 'apply.log');
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
     await runGuestCommand('select-guest-launch', [destination, copy.Task, '95', '0', '0', 'select'], out, 'select-launch.log');
 
     const c = path.join(destination, 'drivec');

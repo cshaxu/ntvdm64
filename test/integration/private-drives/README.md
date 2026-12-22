@@ -4,14 +4,14 @@ Run from repository root. CMake and CMD build the fixtures. The JavaScript
 runners own test processes, observations and cleanup.
 
 - `node test/integration/private-drives/run-dos.mjs --package-root <staged-package>` uses the repository's physical
-  staging and private-desktop observer. The package must have coherent UUIDs
+  staging and private-desktop observer. The package must have a verified component manifest
   and component hashes. Build `observation-tools` first. The probe verifies
   DOS file/relative/directory/rename/enumeration/delete/free-space operations,
   absence of host C:/WINDOWS, a result file and guest exit 37.
 - `-NoMapping` expects guest exit 10 and no result file. `-InvalidTarget`
   expects completed startup failure, not a timeout, and no result file.
 - `-SkipBuild` is for runs using the already assembled immutable probe.
-  Use it with `-FreshPackageIdentity` for concurrent separate-package cases;
+  Use independent service IDs and private writable drive roots for concurrent cases;
   do not compile into the same fixture output concurrently.
 - `-MapRuntimeDrive -ExpectRuntimeDriveRejection` preserves the historical
   process-map prototype's rejection assertion (worker exit 50). It is not a
@@ -196,7 +196,7 @@ Mapped default order is application, guest cwd, system, Windows, process PATH.
 Actual OEM and PIF runtime checks still use their guest integration entry.
 
 
-`run-dos.mjs -PackageRoot <package> -SkipBuild -FreshPackageIdentity -PifSearchCheck`
+`run-dos.mjs -PackageRoot <package> -SkipBuild -PifSearchCheck`
 uses `prepare-search-pif.cmd` to put DRVTEST.COM only in mapped C:/BIN and launch
 its PIF with C:/EMPTY cwd and C:/BIN in PATH. The stage/tests COM copy is removed.
 Expected guest output/exit remain DOS-MAP-OK / 37; old runtime21 is a retained
@@ -251,7 +251,7 @@ authored probe, while `-MirrorRuntimeFiles` explicitly supplies original runtime
 files as test input. Neither switch is production provisioning.
 
 `-SubstCheck -RequireBootCleanup -CancelOnReady` tests management cancellation
-using the identity-bound monitor-rpc-test.exe. From the x64 Visual Studio developer prompt at the repository root, run `cmake --build build/.ninja/msvc-x64-release/monitor --target monitor-rpc-test.exe`.
+using the instance-selected monitor-rpc-test.exe. From the x64 Visual Studio developer prompt at the repository root, run `cmake --build build/.ninja/msvc-x64-release/monitor --target monitor-rpc-test.exe`.
 The legacy cleanup switch name now checks the original guest temp directory;
 there is no extra boot-media owner. `-ForceKill` instead kills only the pinned,
 exact-stage worker after readiness. These modes do not make original DOS temp

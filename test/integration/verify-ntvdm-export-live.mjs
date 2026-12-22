@@ -52,7 +52,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
     assert.doesNotMatch(log, /^FAIL /m);
     for (const marker of markers) assert(log.includes(marker), 'Missing live VDD witness: ' + marker);
     writeJson(path.join(out, 'result.json'), { exit: 0, sha256, markers });
-}, { freshPackageIdentity: true, retireOwnedUsers: true });
+}, { retireOwnedUsers: true });
 
 const summary = 'PASS live NTVDM VDD export witness and MEM completion';
 fs.writeFileSync(path.join(out, 'result.txt'), summary + '\n');

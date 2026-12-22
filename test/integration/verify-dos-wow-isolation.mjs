@@ -111,4 +111,4 @@ await withPhysicalRuntimeStage(source, observer, async (stage, binary) => {
             await Promise.all(pins.map(pinned => pinned.close()));
         }
     });
-}, { freshPackageIdentity: true, retireOwnedUsers: true });
+}, { retireOwnedUsers: true });

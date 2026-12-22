@@ -209,7 +209,7 @@ try {
     await prepare();
     if(guestInput && !windows31)assert(!fs.existsSync(patch('EXITRET.BIN')), 'Stale editor exit witness');
     fs.mkdirSync(out('runtime'));
-    await withPhysicalRuntimeStage(pkg,observer,play,{freshPackageIdentity:true,retireOwnedUsers:true});
+    await withPhysicalRuntimeStage(pkg,observer,play,{retireOwnedUsers:true});
     verify();
     console.log('PASS '+family+' two prompt editor witnesses');
 } catch(error) {

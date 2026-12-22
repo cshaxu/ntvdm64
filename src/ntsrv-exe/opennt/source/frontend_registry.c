@@ -707,9 +707,9 @@ DWORD OpenNtBaseServiceStartFrontend(OPENNT_BASE_CONNECTION *caller,DWORD pid,
     if(error)goto done;
     startup.lpAttributeList=attributes.list;
     startup.StartupInfo.cb=sizeof(startup);
-    if(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --session %Ix %Ix %Ix %Ix %u %I64x",
+    if(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --session %Ix %Ix %Ix %Ix %u %I64x --id=%lu",
         image,(UINT_PTR)creator,(UINT_PTR)notification,(UINT_PTR)retire,
-        (UINT_PTR)ack,borrowed!=FALSE,window)<0){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
+        (UINT_PTR)ack,borrowed!=FALSE,window,broker_run16_id)<0){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
     if(!CreateProcessW(image,command,NULL,NULL,TRUE,
         CREATE_SUSPENDED|EXTENDED_STARTUPINFO_PRESENT|DETACHED_PROCESS,NULL,NULL,
         &startup.StartupInfo,&process)){error=GetLastError();goto done;}

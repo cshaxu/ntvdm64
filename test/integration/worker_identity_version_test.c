@@ -28,6 +28,8 @@ int wmain(int argc, WCHAR **argv)
     DWORD error = 0, attempt;
     RPC_IF_ID interface_id;
     int failed = 1;
+    WCHAR service[MAX_PATH+32];
+    broker_run16_id=GetCurrentProcessId();
     if ((argc != 2 && argc != 3) || !broker_rpc_capture_scope(&scope)) return 2;
     if(RpcIfInqId(Client_vdm_service_v74_0_c_ifspec,&interface_id) ||
         interface_id.VersMajor!=APP_PROTOCOL_VERSION || interface_id.VersMinor!=0)return 2;
@@ -45,7 +47,8 @@ int wmain(int argc, WCHAR **argv)
             &protocol,server,&connection,&generation);
     } RpcExcept(1) { error=RpcExceptionCode(); } RpcEndExcept
     if (error!=RPC_S_SERVER_UNAVAILABLE) goto done;
-    if (!CreateProcessW(argv[1],NULL,NULL,NULL,FALSE,CREATE_NO_WINDOW,
+    if (swprintf_s(service,ARRAYSIZE(service),L"\"%ls\" --id=%lu",argv[1],broker_run16_id)<0 ||
+        !CreateProcessW(argv[1],service,NULL,NULL,FALSE,CREATE_NO_WINDOW,
         NULL,NULL,&startup,&broker)) goto done;
     for (attempt=0;attempt<100;++attempt) {
         RpcTryExcept {
@@ -77,7 +80,7 @@ int wmain(int argc, WCHAR **argv)
         PROCESS_INFORMATION legacy={0};
         WCHAR command[2*MAX_PATH];
         DWORD legacy_exit=0;
-        swprintf_s(command,2*MAX_PATH,L"\"%ls\" cmd /c exit 0",argv[2]);
+        swprintf_s(command,2*MAX_PATH,L"\"%ls\" --id=%lu cmd /c exit 0",argv[2],broker_run16_id);
         if(!CreateProcessW(argv[2],command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&legacy))goto done;
         if(WaitForSingleObject(legacy.hProcess,15000)!=WAIT_OBJECT_0) {
             TerminateProcess(legacy.hProcess,ERROR_TIMEOUT);

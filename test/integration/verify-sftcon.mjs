@@ -91,7 +91,7 @@ async function verifyDosProfiles() {
             }
             fs.copyFileSync(witness, path.join(evidence, marker), fs.constants.COPYFILE_EXCL);
             results.push({ case: name, marker, phase, exit, passed: true, workerSha256: hashFile(path.join(binary, 'ntvdm.exe')) });
-        }, { freshPackageIdentity: true, testFiles: files, testSubdirectory: 'driver', retireOwnedUsers: true });
+        }, { testFiles: files, testSubdirectory: 'driver', retireOwnedUsers: true });
         console.log('PASS ' + name);
     }
     writeJson(path.join(out, 'result.json'), results);

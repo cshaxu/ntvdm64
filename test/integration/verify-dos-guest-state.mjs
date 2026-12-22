@@ -169,7 +169,7 @@ async function testCase(suite, row, out) {
         const status = fs.readFileSync(report, 'utf8').split(/\r?\n/);
         assert(status.includes('result=exited') && status.includes('exit=0x' + spec), 'Wrong guest exit');
         row.validate?.({ screen: fs.readFileSync(report + '.console.txt', 'utf8'), tests });
-    }, { testFiles, freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles, retireOwnedUsers: true });
     return spec;
 }
 

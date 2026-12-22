@@ -57,7 +57,7 @@ for (const target of targets) {
                 } else assert.match(caf, /active-echo-before-enter=1/);
             }
             results.push({ target, ...result, passed: true });
-        }, { freshPackageIdentity: true, ...(peer ? { testFiles: [peer], bindTestIdentity: true, replaceTestFiles: true } : {}),
+        }, { ...(peer ? { testFiles: [peer], testBesideBinary: true, replaceTestFiles: true } : {}),
             retireOwnedUsers: true });
         console.log('PASS CAF ' + Mode + ' ' + target);
     } catch (error) {

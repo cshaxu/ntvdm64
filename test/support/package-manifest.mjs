@@ -4,9 +4,8 @@ export const packageComponents = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.
     'ntvwm.exe', 'ntmon.exe', 'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll', 'nthook64.dll',
     'VCDEX.DLL', 'NTVDMD.DLL', 'VJOY.DLL'];
 const allowedNames = new Set(packageComponents.map(name => name.toLowerCase()));
-const keys = new Set(['Name', 'RelativePath', 'Machine', 'Sha256', 'PackageId', 'InputSha256']);
+const keys = new Set(['Name', 'RelativePath', 'Machine', 'Sha256']);
 const hash = /^[a-f\d]{64}$/i;
-const uuid = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
 
 export function readPackageManifest(file) {
     const descriptor = fs.openSync(file, 'r');
@@ -46,7 +45,6 @@ export function readPackageManifest(file) {
     expect('[');
     const rows = [];
     const seen = new Set();
-    let packageId;
     do {
         expect('{');
         const row = {};
@@ -65,12 +63,9 @@ export function readPackageManifest(file) {
         expect('}');
         if (Object.keys(row).length !== keys.size) throw Error('Missing manifest field');
         const name = row.Name.toLowerCase();
-        const id = row.PackageId.toLowerCase();
         if (!allowedNames.has(name) || seen.has(name) ||
             row.RelativePath.toLowerCase() !== 'system32\\' + name ||
-            !hash.test(row.Sha256) || !hash.test(row.InputSha256) || !uuid.test(id) ||
-            !/[1-9a-f]/.test(id) || (packageId && packageId !== id)) throw Error('Invalid manifest row');
-        packageId = id;
+            !hash.test(row.Sha256)) throw Error('Invalid manifest row');
         seen.add(name);
         rows.push(row);
         if (current !== ',') break;

@@ -130,7 +130,7 @@ async function run(kind, clip, ole, destination) {
             const provider = fs.realpathSync(ProviderBuildRoot);
             const map = path.join(provider, 'wow32.dll.map'), image = path.join(provider, 'wow32.dll');
             const entry = verifiedPackageManifest(pkg).find(row => row.name.toLowerCase() === 'wow32.dll');
-            assert(entry?.inputSha256.toUpperCase() === hashFile(image), 'Provider build differs from package input');
+            assert(entry?.sha256.toUpperCase() === hashFile(image), 'Provider build differs from package input');
             const text = fs.readFileSync(map, 'utf8');
             const address = /_wow_ole_convert_descriptor@8\s+([0-9a-f]{8})\s+f\b/i.exec(text)?.[1];
             const base = /Preferred load address is ([0-9a-f]+)/i.exec(text)?.[1];
@@ -141,7 +141,7 @@ async function run(kind, clip, ole, destination) {
             nativePeers.push(out('OLEHOST.DLL'));
             copy(map, out('provider.map'));
             recordInputs(out('native-inputs.csv'), [fixture('wow_ole_descriptor_roundtrip.c'), out('OLEHOST.DLL'), map, image]);
-            writeJson(out('provider-binding.json'), { rva, input_sha256: entry.inputSha256, package_sha256: entry.sha256 });
+            writeJson(out('provider-binding.json'), { rva, input_sha256: entry.sha256, package_sha256: entry.sha256 });
         }
         const logon = await logonEnvironmentVariables(environment, out('environment-process.json'));
         await withPhysicalRuntimeStage(pkg, observer, async (stage, binary) => {
@@ -174,7 +174,7 @@ async function run(kind, clip, ole, destination) {
                 'Guest launcher did not complete normally');
             const message = verifyReport(out, kind, ole);
             fs.writeFileSync(out('result.txt'), 'PASS ' + message + '\n');
-        }, { freshPackageIdentity: true, testFiles, nativePeers, retireOwnedUsers: true });
+        }, { testFiles, nativePeers, retireOwnedUsers: true });
         fs.writeFileSync(out('exit.txt'), '0\n');
         console.log(fs.readFileSync(out('result.txt'), 'utf8').trim());
     } catch (error) {

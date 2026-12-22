@@ -223,7 +223,7 @@ int wmain(int argc, WCHAR **argv)
     fputs("result=started\n", report); fflush(report);
     if (swprintf_s(image, ARRAYSIZE(image), L"%ls\\system32\\run16.exe", argv[1]) < 0 ||
         GetFileAttributesW(image) == INVALID_FILE_ATTRIBUTES ||
-        swprintf_s(command, ARRAYSIZE(command), L"\"%ls\" %ls", image,target) < 0) {
+        swprintf_s(command, ARRAYSIZE(command), L"\"%ls\" --id=%lu %ls", image,GetCurrentProcessId(),target) < 0) {
         fclose(report); return 64;
     }
     if (!direct_environment(argv[1], environment, ARRAYSIZE(environment)) ||

@@ -34,7 +34,7 @@ try {
             const observed = fs.existsSync(raw) && fs.readFileSync(raw, 'utf8').includes(marker);
             results.push({ name, ...result, marker: observed });
         }
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
 } finally {
     writeJson(path.join(out, 'result.json'), { observerSha256: hashFile(observer), close, cases: results });
 }

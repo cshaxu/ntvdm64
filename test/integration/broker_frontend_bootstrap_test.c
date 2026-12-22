@@ -53,8 +53,8 @@ static int identity_role(PCWSTR label)
 }
 static DWORD start_broker(PCWSTR image,PROCESS_INFORMATION *broker)
 {
-    STARTUPINFOW startup={sizeof(startup)};WCHAR command[MAX_PATH+3];DWORD error,i;
-    swprintf_s(command,ARRAYSIZE(command),L"\"%ls\"",image);
+    STARTUPINFOW startup={sizeof(startup)};WCHAR command[MAX_PATH+20];DWORD error,i;
+    swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --id=%lu",image,broker_run16_id);
     if(!CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,broker))return GetLastError();
     CloseHandle(broker->hThread);broker->hThread=NULL;
     for(i=0;i<100;++i) {
@@ -456,7 +456,10 @@ done:
 }
 int wmain(int argc,WCHAR **argv)
 {
-    WCHAR image[MAX_PATH],command[MAX_PATH+3],*slash;
+    broker_run16_id=GetCurrentProcessId();
+    if(argc>1 && broker_parse_id(argv[1],wcslen(argv[1]),&broker_run16_id)){++argv;--argc;}
+    else if(argc>1 && broker_parse_id(argv[argc-1],wcslen(argv[argc-1]),&broker_run16_id))--argc;
+    WCHAR image[MAX_PATH],command[MAX_PATH+20],*slash;
     STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION broker={0};
     HANDLE root=NULL,capability=NULL,restored=NULL,fake=NULL,owner=NULL,worker=NULL;
     DWORD error,result=0,generation=0,i;int failed=1;
@@ -471,7 +474,7 @@ int wmain(int argc,WCHAR **argv)
     if(error!=RPC_S_SERVER_UNAVAILABLE){printf("FAIL existing broker/status=%lu\n",error);goto done;}
     if(!GetModuleFileNameW(NULL,image,ARRAYSIZE(image)) || !(slash=wcsrchr(image,L'\\')))goto done;
     if(wcscpy_s(slash+1,ARRAYSIZE(image)-(size_t)(slash+1-image),L"ntsrv.exe"))goto done;
-    swprintf_s(command,ARRAYSIZE(command),L"\"%ls\"",image);
+    swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --id=%lu",image,broker_run16_id);
     if(!CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&broker)) {
         printf("FAIL broker CreateProcess=%lu image=%ls\n",GetLastError(),image);goto done;
     }

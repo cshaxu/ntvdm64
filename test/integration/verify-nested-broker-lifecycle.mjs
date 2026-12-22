@@ -189,7 +189,7 @@ for (const name of selection) {
     try {
         const result = await withPhysicalRuntimeStage(PackageRoot, observer, (stage, bin) =>
             withTestInputEvent(observer, gate => runCase(stage, bin, name, gate)),
-        { freshPackageIdentity: true, retireOwnedUsers: true });
+        { retireOwnedUsers: true });
         results.push({ ...result, passed: true });
         console.log('PASS nested lifecycle ' + name);
     } catch (error) {

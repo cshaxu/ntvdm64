@@ -153,7 +153,7 @@ async function run() {
         const witness = readObservation(report);
         assert(code === 0 && /^result=exited\r?$/m.test(witness) && /^exit=0x00000000\r?$/mi.test(witness), 'Guest launcher failed normal completion');
         await verify(binary);
-    }, { freshPackageIdentity:hasManifest, testFiles:names.map(out), retireOwnedUsers:true });
+    }, { testFiles:names.map(out), retireOwnedUsers:true });
     write('exit.txt','0');
     console.log(readObservation(out('result.txt')).trim());
 }

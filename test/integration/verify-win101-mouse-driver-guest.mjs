@@ -34,5 +34,5 @@ await withPhysicalRuntimeStage(PackageInput, observer, async (stage, binary) => 
     assert(status.includes('result=exited') && status.includes('exit=0x00000000'), 'Guest driver witness did not exit successfully');
     assert(screen.includes(marker) && !/MOUSE101-(MOCK|REAL)-FAIL/.test(screen), 'Guest mouse provider contract failed');
     writeJson(path.join(out, 'result.json'), { provider: Provider, marker, fixtureSha256: hashFile(image), exit: 0 });
-}, { freshPackageIdentity: true, testFiles: [image], retireOwnedUsers: true });
+}, { testFiles: [image], retireOwnedUsers: true });
 console.log('PASS ' + marker + ' through CCPU');

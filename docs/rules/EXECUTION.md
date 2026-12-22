@@ -126,7 +126,7 @@ pass by narrowing gates.
 Review the exact release set, subject and literal task paths. Exclude unrelated
 work and resolve overlapping changes before delivery. Preserve unrelated staged
 files. Require documentation checks, a scoped commit and matching remote HEAD.
-Retain the package identity, test receipt and timings before reviewed cleanup.
+Retain the manifest digest, test receipt and timings before reviewed cleanup.
 The addon-only exception below and focused development checks remain available.
 
 ## Stop after acceptance
@@ -266,7 +266,7 @@ for the installed Windows inputs. The default roots are `O:/W30` for Windows
 these installations as read-only. The runners prepare and clean up their own
 working copies under `O:/tmp` and use an independent staged product package.
 
-Record the actual source roots and the product package identity in the
+Record the actual source roots and the product manifest digest in the
 verification evidence. If an expected installation is unavailable, report the
 affected gate as blocked unless an explicitly selected and recorded alternate
 source is available. A previous test copy is never an implicit substitute.
@@ -1295,3 +1295,16 @@ register pair. Compare raw XP and SoftPC differences separately; normalization
 is analysis only. Necessary line-control growth is reported, never hidden as
 zero diff or offset by unrelated functional changes. All supported production
 and test configurations, exclusion rejection and diagnostic paths require proof.
+
+### Instance and file isolation
+
+Use a nonzero Run16Id for live automated tests. Exercise default zero in
+a nonconnecting scope test. Prefer a shared immutable short product root.
+Do not relink, stamp, duplicate or hash a whole package to obtain a new
+endpoint. Keep short physical stages for mutable resources, required fixture
+layouts and exclusive process observations. Confirm ownership separately
+before cleanup. Never terminate unrelated users of shared binaries. Audit
+NTVDM.REG, NT startup files, guest disks, TEMP, output, desktop, input,
+audio and named objects before overlapping tests. Keep release hash and
+architecture checks independent from broker selection. Exercise same-image
+dual service isolation and version rejection in the RPC gate.

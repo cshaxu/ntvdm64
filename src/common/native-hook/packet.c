@@ -34,6 +34,7 @@ DWORD nthook_context_parse(nthook_context *context,const void *packet,DWORD byte
     if(!error)error=path_read(data,bytes,header.hook_offset,header.hook_bytes,context->hook);
     if(!error)error=path_read(data,bytes,header.hook64_offset,header.hook64_bytes,context->hook64);
     if(error)return error;
+    context->run16_id=header.run16_id;
     context->mode=header.mode;
     context->creation_flags=header.flags;
     context->frontend=(HANDLE)(ULONG_PTR)header.frontend;

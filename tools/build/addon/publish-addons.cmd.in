@@ -13,7 +13,7 @@ set "stage=%build%\addon-publication"
 if not exist "%stage%" mkdir "%stage%"
 if errorlevel 1 exit /b 1
 set "hash=%build%\hash\hash.exe"
-set "identity=%repo%\build\.ninja\build-tools\ntvdm-package-id.exe"
+set "stageTool=%repo%\build\.ninja\build-tools\ntvdm-stage.exe"
 set "pending=%stage%\addon-manifest.json"
 >"%pending%" echo {"schema":1,"drivers":[
 if errorlevel 1 exit /b 1
@@ -50,7 +50,7 @@ if errorlevel 1 exit /b 1
 set "comma=,"
 exit /b 0
 :utility
-if /i "%~3"=="amd64" "%identity%" --machine x64 "%build%\%~1\%~2"
+if /i "%~3"=="amd64" "%stageTool%" --machine x64 "%build%\%~1\%~2"
 if errorlevel 1 exit /b 1
 call :stage "%build%\%~1\%~2" "%~2"
 if errorlevel 1 exit /b 1

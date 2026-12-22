@@ -84,7 +84,7 @@ async function check(stage, binary, layout) {
 const results = [];
 for (const layout of Layout ? [Layout] : ['direct', 'nested']) {
     const result = await withPhysicalRuntimeStage(PackageRoot, observer,
-        (stage, binary) => check(stage, binary, layout), { freshPackageIdentity: true, retireOwnedUsers: true });
+        (stage, binary) => check(stage, binary, layout), { retireOwnedUsers: true });
     results.push(result);
     writeJson(path.join(output, 'results.json'), results);
     console.log('PASS native Console close ' + layout);

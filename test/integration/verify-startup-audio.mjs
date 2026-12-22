@@ -82,7 +82,7 @@ try {
         const mappings = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter => letter + '=' + (roots[letter] ?? empty));
         fs.writeFileSync(path.join(stage, 'ntvdm64.ini'), ['\ufeff[Drives]', ...mappings].join('\r\n') + '\r\n', 'utf16le');
         await observe(stage, binary, win);
-    }, {freshPackageIdentity: true, retireOwnedUsers: true});
+    }, {retireOwnedUsers: true});
 } finally {
     assert.deepEqual(originals.map(f => hashFile(f)), before, 'Source installation changed');
 }

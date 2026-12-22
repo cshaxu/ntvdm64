@@ -150,7 +150,7 @@ static int parallel_native_launch(const WCHAR *package)
         for(index=0;index<2;++index) {
             STARTUPINFOW start={sizeof(start)};
             if(swprintf_s(command[index],ARRAYSIZE(command[index]),
-                L"\"%s\" cmd /d /c echo S10-PARALLEL-%lu-%lu",image,round,index)<0 ||
+                L"\"%s\" --id=%lu cmd /d /c echo S10-PARALLEL-%lu-%lu",image,GetCurrentProcessId(),round,index)<0 ||
                 !CreateProcessW(image,command[index],NULL,NULL,FALSE,0,NULL,package,&start,&children[index])) {
                 result=84;break;
             }

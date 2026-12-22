@@ -60,7 +60,7 @@ try {
     if (isMenu) await prepareMenu();
 
     const result = await withPhysicalRuntimeStage(root, observer, observe, {
-        freshPackageIdentity: true, retireOwnedUsers: true
+        retireOwnedUsers: true
     });
     result.originalChanged = copy.Original.filter(row => {
         const file = copy.Source + row.path;

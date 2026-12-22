@@ -38,5 +38,5 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (root, binary) => {
     fs.copyFileSync(witness, path.join(out, 'TRACE.BIN'), fs.constants.COPYFILE_EXCL);
     writeJson(path.join(out, 'result.json'), { result: 'PASS', names, probeExit: 37, probeSha256: inputs[0].sha256,
         scope: 'Guest INT21 FCB first, next, end, missing and direct completion' });
-}, { freshPackageIdentity: true, testSubdirectory: 'DFCB01', testFiles: inputs.map(row => row.file), retireOwnedUsers: true });
+}, { testSubdirectory: 'DFCB01', testFiles: inputs.map(row => row.file), retireOwnedUsers: true });
 console.log('DEM-FCB-GUEST-PASS: 3 unique names, EOF and missing FF, direct receipt 37');

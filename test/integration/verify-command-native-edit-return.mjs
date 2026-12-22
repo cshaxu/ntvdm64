@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, buildOwnedPath, fixtureOptions, repo, runOwned } from '../support/fixture-process.mjs';
 import { logonEnvironmentVariables } from './observation/logon-environment.mjs';
-import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { saveRuntimeManifest, withReadOnlyRuntime } from './observation/runtime-package.mjs';
 
 const { Observer, PackageRoot, ReportPath, LogonEnvironment = '0' } =
     fixtureOptions(['Observer', 'PackageRoot', 'ReportPath'], ['LogonEnvironment']);
@@ -15,7 +15,7 @@ assert(!fs.existsSync(report), 'Use a fresh report');
 const edit = path.join(process.env.WINDIR, 'System32/edit.exe');
 assert(fs.existsSync(edit), 'Installed modern EDIT is required');
 
-await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
+await withReadOnlyRuntime(PackageRoot, observer, async (root, binary) => {
     saveRuntimeManifest(root, report + '.manifest.json');
     let env = { ...process.env };
     if (LogonEnvironment === '1') {
@@ -54,5 +54,5 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         .map(name => fs.readFileSync(path.join(folder, name), 'utf8')).join('\n');
     assert.match(snapshots, /^\[\d+\] S40-NATIVE-RETURN-OK\r?$/m);
     assert.match(snapshots, /bytes total conventional memory/i);
-}, { freshPackageIdentity: true });
+});
 console.log('PASS modern EDIT screen and Ctrl+Q, CMD echo, DOS MEM and original COMMAND exit 1');

@@ -70,7 +70,7 @@ await withPhysicalRuntimeStage(source, observer, async (stage, binary) => {
             assert.equal(bytes.readUInt16LE(offset + 6), 0, 'WOW callback failed');
         }
     }
-}, { testFiles: inputs, freshPackageIdentity: true, retireOwnedUsers: true });
+}, { testFiles: inputs, retireOwnedUsers: true });
 const witness = 'PASS ForceDOS ' + Case;
 fs.writeFileSync(path.join(out, 'result.txt'), witness + '\n');
 console.log(witness);

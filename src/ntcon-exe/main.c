@@ -1,3 +1,4 @@
+#include "common/base_srv/scope.h"
 #include "common/base_srv/frontend_client.h"
 #include "session_service.h"
 #include "session_arguments.h"
@@ -74,6 +75,7 @@ int wmain(int argc,WCHAR **argv)
     uint64_t console_window=0;
     BOOL lease=FALSE,borrowed=FALSE;
     DWORD result;
+    if(argc>1 && broker_parse_id(argv[argc-1],wcslen(argv[argc-1]),&broker_run16_id))--argc;
     if((argc!=6 && argc!=8) || wcscmp(argv[1],L"--session"))return ERROR_INVALID_PARAMETER;
     if(!frontend_session_resource(argv[2],&caller) ||
        !frontend_session_resource(argv[3],&notification) ||

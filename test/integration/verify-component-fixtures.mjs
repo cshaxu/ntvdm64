@@ -107,7 +107,7 @@ for (const selected of suite === 'all' ? suites : [suite]) {
                 ['presentation', names[1], []], ['input-return', names[1], ['--input-return']],
                 ['lifetime', names[0], []]
             ]) await run(name, path.join(binary, image), [path.join(output, name + '.txt'), ...args], { observer, timeout: 70000 });
-        }, { testFiles: names.map(name => path.join(directory, name)), bindTestIdentity: true, retireOwnedUsers: true });
+        }, { testFiles: names.map(name => path.join(directory, name)), testBesideBinary: true, retireOwnedUsers: true });
     }
     console.log('PASS ' + selected);
 }

@@ -115,8 +115,8 @@ static int check_case(const wchar_t *launcher, const wchar_t *image,
     release = named_event(prefix, L"release", TRUE);
     if (!pid || !ready || !release) goto done;
     *pid = 0;
-    if (swprintf_s(command, _countof(command), L"\"%ls\" %ls \"%ls\" --target %ls",
-        launcher, prefix_options, image, prefix) < 0) goto done;
+    if (swprintf_s(command, _countof(command), L"\"%ls\" --id=%lu %ls \"%ls\" --target %ls",
+        launcher, GetCurrentProcessId(), prefix_options, image, prefix) < 0) goto done;
     if(caller==4) {
         /* The normal contract sends a new DOS command after GUI completion.
          * Retain the old ahead-of-time input reproducer explicitly; it tests
@@ -136,10 +136,10 @@ static int check_case(const wchar_t *launcher, const wchar_t *image,
         slash=wcsrchr(root,L'\\'); if(!slash) goto done; slash[1]=0;
         if(!SetEnvironmentVariableW(L"SystemRoot",root) ||
             !SetEnvironmentVariableW(L"MVDM_OBSERVER_PRIVATE_DESKTOP",NULL)) goto done;
-        if(swprintf_s(wrapped,_countof(wrapped),L"\"%ls\" %ls %ls \"%ls\" COMMAND.COM "
+        if(swprintf_s(wrapped,_countof(wrapped),L"\"%ls\" %ls %ls \"%ls\" --id=%lu COMMAND.COM "
             L"--observe-console-input-text \"%ls %ls %ls --target %ls\rmem\rexit\r\" "
             L"--observe-console-line-delay-ms 1500 --observation-timeout-ms 60000",
-            shell,launcher,root,report,launcher,prefix_options,image,prefix)<0) goto done;
+            shell,launcher,root,report,GetCurrentProcessId(),launcher,prefix_options,image,prefix)<0) goto done;
         application=shell; arguments=wrapped;
     } else if(caller) {
         DWORD n=GetEnvironmentVariableW(L"COMSPEC",shell,_countof(shell));
@@ -256,8 +256,8 @@ static int check_locked_image(const wchar_t *launcher,const wchar_t *image)
     expected=GetLastError();
     if (expected!=ERROR_SHARING_VIOLATION) goto done;
     for(index=0;index<2;++index) {
-        swprintf_s(command,_countof(command),L"\"%ls\" %ls \"%ls\"",
-            launcher,index ? L"--wait" : L"",image);
+        swprintf_s(command,_countof(command),L"\"%ls\" --id=%lu %ls \"%ls\"",
+            launcher,GetCurrentProcessId(),index ? L"--wait" : L"",image);
         if (!CreateProcessW(launcher,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,
             NULL,NULL,&startup,&process)) goto done;
         if (WaitForSingleObject(process.hProcess,10000)!=WAIT_OBJECT_0 ||
@@ -339,8 +339,8 @@ static int check_missing_bad_image(const wchar_t *launcher,const wchar_t *image)
         ZeroMemory(&process,sizeof(process));
         for(wait=0;wait<2;++wait) {
             step=4+wait;
-            swprintf_s(command,_countof(command),L"\"%ls\" %ls \"%ls\"",
-                launcher,wait ? L"--wait" : L"",path);
+            swprintf_s(command,_countof(command),L"\"%ls\" --id=%lu %ls \"%ls\"",
+                launcher,GetCurrentProcessId(),wait ? L"--wait" : L"",path);
             if(!CreateProcessW(launcher,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,
                 NULL,NULL,&startup,&process)) goto done;
             if(wait_shell_control(&process)!=WAIT_OBJECT_0 ||

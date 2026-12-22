@@ -24,7 +24,7 @@ static __inline HMODULE WINAPI mvdm_package_load(PCSTR name)
         ++file;
         for (size_t j=0;j<n;++j) file[j]=(WCHAR)modules[i][j];
         memcpy(file+n,L".DLL",sizeof(L".DLL"));
-        DWORD error=win32_match_resource_id(L"NTVDM_PACKAGE_ID",path);
+        DWORD error=win32_match_version(path);
         if (error) { SetLastError(error); return NULL; }
         return LoadLibraryW(path);
     }

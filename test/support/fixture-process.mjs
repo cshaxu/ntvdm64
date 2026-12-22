@@ -194,6 +194,23 @@ export async function runOwned(file, args, {
     stdin, stdout, stderr, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn
 }) {
     signal?.throwIfAborted();
+    // Select only the observed root launch, never rewrite nested command tails.
+    const leaf = path.basename(file).toLowerCase();
+    const instance = '--id=' + process.pid;
+    if (leaf === 'console-startup-observer.exe' && args.length >= 4 &&
+        !args[0].startsWith('--') && !args.includes('--observe-run16-id')) {
+        const child = path.basename(args[0]).toLowerCase();
+        if (child === 'run16.exe' && !args[3].startsWith('--id=')) {
+            const at = args.at(-1) === '--observer-own-job' ? args.length - 1 : args.length;
+            args = [...args.slice(0, at), '--observe-run16-id', String(process.pid), ...args.slice(at)];
+        }
+        if (child === 'cmd.exe' && args[5]?.toLowerCase() === 'call' &&
+            /[\\/]run16\.exe$/i.test(args[6]) && !args[7]?.startsWith('--id='))
+            args = [...args.slice(0, 7), instance, ...args.slice(7)];
+    }
+    if (leaf === 'monitor-rpc-test.exe' && !args.at(-1)?.startsWith('--id=')) args = [...args, instance];
+    if (['run16.exe', 'ntmon.exe', 'ntsrv.exe'].includes(leaf) && !args[0]?.startsWith('--id='))
+        args = [instance, ...args];
     // Pass the inactive handoff through nested test runners only. Keep
     // explicit environments, native observers and guest processes untouched.
     if (inherited && file === process.execPath && env === process.env && args[0]?.endsWith('.mjs') &&

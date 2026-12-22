@@ -39,7 +39,7 @@ for (const mode of ['default', 'wait']) {
         const actual = fs.readFileSync(FailureMode === 'AttachFailure' ? attach : unload, 'ascii');
         assert.equal(actual, marker, 'Unexpected diagnostic provider marker');
         rows.push({ mode, failureMode: FailureMode, launcherExit: 1114, marker: actual });
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
 }
 assert.equal(hashFile(path.join(packageBinaryRoot(source), 'WOW32.DLL')), expectedHash, 'Source provider changed');
 writeJson(path.join(out, 'result.json'), { expectedHash, cases: rows });

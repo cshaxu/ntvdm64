@@ -221,7 +221,7 @@ try {
             else await run('', '');
         }
         for (const { Name, Sha256 } of identity) assert.equal(hashFile(path.join(binary, Name)), Sha256, 'Runtime changed: ' + Name);
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
 } finally {
     writeJson(out('results.json'), results);
 }

@@ -114,8 +114,8 @@ async function paired() {
                         console.log('PASS ' + prefix + ' elapsed-ms=' + sample.WallMs);
                     }
                 }
-            }, { freshPackageIdentity: true, retireOwnedUsers: true });
-        }, { freshPackageIdentity: true, retireOwnedUsers: true });
+            }, { retireOwnedUsers: true });
+        }, { retireOwnedUsers: true });
     } finally {
         writeJson(path.join(output, 'measurements.json'), { Profile: 'x86 /MT CCPU40; private desktop; serial paired cold starts',
             Observer: hashFile(observer), Inputs: records, Cases: rows });
@@ -134,7 +134,7 @@ async function baseline() {
                     Iteration: iteration, Instrumentation: active });
             }
         }
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
     writeJson(path.join(output, 'measurements.json'), rows);
 }
 
@@ -164,7 +164,7 @@ async function missingMarker() {
                 if (runtimePackageUsers(observer, root)) retirePhysicalRuntimeUsers({ root, source }, observer);
             }
         }
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
     writeJson(path.join(output, 'measurements.json'), rows);
 }
 

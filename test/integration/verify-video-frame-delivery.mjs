@@ -21,7 +21,7 @@ function receiverPackage(source, receiver, evidence) {
     const rows = JSON.parse(fs.readFileSync(manifest, 'utf8').replace(/^\uFEFF/, ''));
     const row = rows.find(entry => entry.Name.toLowerCase() === 'ntcon.exe');
     assert(row, 'Missing NTCON manifest row');
-    row.Sha256 = row.InputSha256 = hashFile(target);
+    row.Sha256 = hashFile(target);
     const image = fs.readFileSync(target);
     row.Machine = image.readUInt16LE(image.readUInt32LE(60) + 4);
     writeJson(manifest, rows);
@@ -80,8 +80,8 @@ await withPhysicalRuntimeStage(receiver ? receiverPackage(source, receiver, evid
         screen.includes('GRAPHICS_FRAME_RETURN_OK'), 'Guest did not complete graphics-to-text and return 0');
     if (receiver) verifyFrames(frames, /^pid=(\d+)/m.exec(record)?.[1]);
     writeJson(path.join(evidence, 'result.json'), {
-        sourcePackageId: manifestEntry.packageId, stage, instrumentedReceiver: Boolean(receiver), guestExit: 0,
+        sourceSha256: manifestEntry.sha256, stage, instrumentedReceiver: Boolean(receiver), guestExit: 0,
     });
     console.log(receiver ? 'PASS independent receiver captured graphics and retired it on TEXT' :
         'PASS product graphics-to-text return and guest exit');
-}, { freshPackageIdentity: true, testFiles: [probeInput], testSubdirectory: 'FRAME', retireOwnedUsers: true });
+}, { testFiles: [probeInput], testSubdirectory: 'FRAME', retireOwnedUsers: true });

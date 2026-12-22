@@ -86,7 +86,7 @@ try {
         assert.equal(runtimePackageUsers(observer, packageRoot), '', 'Installed observation did not retire');
     } else {
         await withPhysicalRuntimeStage(packageRoot, observer, (stage, binary) => observe(stage, binary, logon),
-            { freshPackageIdentity: true, retireOwnedUsers: true });
+            { retireOwnedUsers: true });
     }
     fs.writeFileSync(out('exit.txt'), '0\n');
     console.log('PASS WinMine gameplay and launcher completion with full logon environment');

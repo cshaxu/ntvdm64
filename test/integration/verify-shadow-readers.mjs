@@ -119,7 +119,7 @@ async function verify(name, out) {
         }
         await observe(binary, out, guestArgs, env);
         readTrace(name, trace);
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
 }
 
 const rows = [];

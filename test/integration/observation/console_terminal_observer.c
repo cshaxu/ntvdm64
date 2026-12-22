@@ -742,7 +742,7 @@ int main(int argc,char **argv) {
               snprintf(launcher,sizeof(launcher),"%s\\system32\\run16.exe",runtime);
               if(GetFileAttributesA(launcher)==INVALID_FILE_ATTRIBUTES)
                   snprintf(launcher,sizeof(launcher),"%s\\run16.exe",runtime);
-              snprintf(cmd,sizeof(cmd),"\"%s\" %s",launcher,initial);
+              snprintf(cmd,sizeof(cmd),"\"%s\" --id=%lu %s",launcher,GetCurrentProcessId(),initial);
           } }
         {
             char launch[2 * MAX_PATH + 32];
@@ -849,7 +849,7 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
     if(argc==5 && !strcmp(argv[4],"--s38-idle-command")) {
         char runtime[MAX_PATH]="O:\\winnt",launch[MAX_PATH+32];
         GetEnvironmentVariableA("TEST_RUNTIME_ROOT",runtime,sizeof(runtime));
-        snprintf(launch,sizeof(launch),"%s\\run16 command\r",runtime);
+        snprintf(launch,sizeof(launch),"%s\\run16 --id=%lu command\r",runtime,GetCurrentProcessId());
         send_keys(launch);
         Sleep(15000);
         send_keys("echo S38-OUTER-STATUS=%errorlevel%\r");Sleep(500);
@@ -906,7 +906,7 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
             return first && second ? 0 : 1;
         }
         GetEnvironmentVariableA("TEST_RUNTIME_ROOT",runtime,sizeof(runtime));
-        snprintf(launch,sizeof(launch),"%s\\run16 command\r",runtime);
+        snprintf(launch,sizeof(launch),"%s\\run16 --id=%lu command\r",runtime,GetCurrentProcessId());
         send_keys(launch);Sleep(3000);
         if(!s36_send_caf(pi.dwProcessId))return 90;
         Sleep(1000);
@@ -929,7 +929,7 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
             int roundtrip=GetEnvironmentVariableA("MVDM_S37_ROUNDTRIP",NULL,0)!=0;
             int resize=GetEnvironmentVariableA("MVDM_S37_RESIZE",NULL,0)!=0;
             GetEnvironmentVariableA("TEST_RUNTIME_ROOT",runtime,sizeof(runtime));
-            snprintf(launch,sizeof(launch),"%s\\run16 command\r",runtime);
+            snprintf(launch,sizeof(launch),"%s\\run16 --id=%lu command\r",runtime,GetCurrentProcessId());
             send_keys(launch);Sleep(3000);
             if(!s36_send_caf(pi.dwProcessId))return 90;
             Sleep(800);
@@ -976,7 +976,7 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
         char runtime[MAX_PATH]="O:\\winnt",launch[MAX_PATH+32],title[128]={0};
         int outer,nested,inner,after,window_outer,window_nested,window_inner,window_after;
         GetEnvironmentVariableA("TEST_RUNTIME_ROOT",runtime,sizeof(runtime));
-        snprintf(launch,sizeof(launch),"%s\\run16 cmd\r",runtime);
+        snprintf(launch,sizeof(launch),"%s\\run16 --id=%lu cmd\r",runtime,GetCurrentProcessId());
         send_keys(launch);Sleep(3000);
         send_keys("title S36-OUTER\r");Sleep(1000);
         outer=s36_sample_title(runtime,"outer",title,sizeof(title)) &&
@@ -1019,7 +1019,7 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
         int dir=!strcmp(argv[4],"--s33-first-dir");
         DWORD wait,code=STILL_ACTIVE;
         GetEnvironmentVariableA("TEST_RUNTIME_ROOT",runtime,sizeof(runtime));
-        snprintf(launch,sizeof(launch),"%s\\run16 command\r",runtime);
+        snprintf(launch,sizeof(launch),"%s\\run16 --id=%lu command\r",runtime,GetCurrentProcessId());
         send_keys(launch);Sleep(3000);
         send_keys(dir ? "dir AUTOEXEC.NT\r" : "ver\r");Sleep(7000);
         wait=WaitForSingleObject(pi.hProcess,0);
@@ -1048,7 +1048,7 @@ if(argc!=4 && (argc!=5 || (strcmp(argv[4],"--s38-window-reentry") && strcmp(argv
             snprintf(guest,sizeof(guest),"%s\\command.com",runtime);
         /* The package root is the test working directory, not an application
          * search path. Select the real guest just as we select the launcher. */
-        snprintf(launch,sizeof(launch),"\"%s\" \"%s\"\r",launcher,guest);
+        snprintf(launch,sizeof(launch),"\"%s\" --id=%lu \"%s\"\r",launcher,GetCurrentProcessId(),guest);
         send_keys(launch);
         {
             char text[16];DWORD delay=3000;

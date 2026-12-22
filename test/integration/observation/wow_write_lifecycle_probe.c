@@ -168,7 +168,7 @@ static BOOL run_write_round(HDESK desktop, LPCWSTR desktop_name,
 
     if (swprintf_s(image, ARRAYSIZE(image), L"%ls\\system32\\run16.exe", runtime) < 0 ||
             swprintf_s(command, ARRAYSIZE(command),
-                L"\"%ls\" --wait \"%ls\\WRITE.EXE\"", image, runtime) < 0)
+                L"\"%ls\" --id=%lu --wait \"%ls\\WRITE.EXE\"", image, GetCurrentProcessId(), runtime) < 0)
         return FALSE;
     ZeroMemory(&startup, sizeof(startup));
     startup.cb = sizeof(startup);

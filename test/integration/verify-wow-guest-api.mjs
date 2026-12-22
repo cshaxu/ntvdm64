@@ -122,6 +122,6 @@ for (const selected of Case === 'all' ? Object.keys(guests) : [Case]) {
         }
         writeJson(path.join(destination, 'result.json'), { ...row, user, package: packageHash,
             wow: hashFile(path.join(binary, 'WOW32.DLL')), worker: hashFile(path.join(binary, 'ntvdm.exe')), pass: true });
-    }, { freshPackageIdentity: true, testFiles: [image], retireOwnedUsers: true });
+    }, { testFiles: [image], retireOwnedUsers: true });
     console.log('PASS WOW guest API ' + selected);
 }

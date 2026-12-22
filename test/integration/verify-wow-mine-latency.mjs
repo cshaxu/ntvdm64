@@ -45,7 +45,7 @@ try {
         if (hashFile(image) !== input) {
             // The publisher stamps package identity after linking. Verify both sides.
             const row = verifiedPackageManifest(pkg).find(item => item.name.toLowerCase() === name.toLowerCase());
-            assert.equal(input, row.inputSha256.toUpperCase(), 'Map build input mismatch: ' + image);
+            assert.equal(input, row.sha256.toUpperCase(), 'Map build input mismatch: ' + image);
         }
         inputs.push(linked);
         fs.copyFileSync(map, at(name + '.map'), fs.constants.COPYFILE_EXCL);

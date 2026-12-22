@@ -84,5 +84,5 @@ if (physical || options.LaunchRoot) {
     }
     await run(owner, binary, launch);
 } else {
-    await withPhysicalRuntimeStage(owner, observer, run, { freshPackageIdentity: true, retireOwnedUsers: true });
+    await withPhysicalRuntimeStage(owner, observer, run, { retireOwnedUsers: true });
 }

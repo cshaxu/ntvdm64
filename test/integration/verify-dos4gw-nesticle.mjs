@@ -89,7 +89,7 @@ try {
         assert.match(optionalText(report + '.graphics-witness.txt'), /capture-and-input=pass/, 'Graphics capture or scoped Escape input failed');
         fs.writeFileSync(path.join(out, 'frame-check.txt'), verifyNesticleFrames(report) + '\n');
         console.log('PASS DOS4GW NESticle renders its menu and responds to Escape');
-    }, { freshPackageIdentity: true });
+    }, { });
 } finally {
     for (const [file, hash] of [...guestFiles, ...Object.entries(pifInputs)]) {
         assert.equal(hashFile(file), hash, 'Original DOS4GW fixture or PIF input changed: ' + file);

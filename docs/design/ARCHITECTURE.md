@@ -391,13 +391,22 @@ environment text are not root authorities. Internal executables, media and
 the exact WOW32/VDMREDIR provider names use their declared package-relative
 locations. Missing local providers do not fall back to user search.
 
-Delivery verifies the complete set of 13 images, their architectures,
-package identity and hashes. At runtime each RPC participant reads its
-own nonzero package ID. The session, logon and package still select
-the endpoint. Check a selected project peer before starting or loading
-it. An unused sibling cannot block an unrelated request. DOS startup
-therefore does not require WOW32. A guest request that loads VDMREDIR
-must still resolve the matching provider. The broker protocol is unchanged.
+Delivery checks the 13 images, their architectures and SHA256 manifest.
+Staging must preserve the linked bytes. A selected companion is resolved
+beside its owner and checked against static application and protocol versions.
+Unused siblings do not block unrelated launches. Missing required providers
+do not fall back to search paths. The first broker owns the runtime installation,
+including WIN16DIR, even for an equal-version launcher from another directory.
+
+The local BaseSrv endpoint combines Windows session, authentication LUID and
+unsigned decimal Run16Id. A supplied launch context wins even at zero, then
+the launcher's --id=N, then zero. A managed launch consumes an overriding
+option without switching contexts. NTMON selects its own endpoint and never
+creates a broker. Instance selection conveys no authority. Authenticate callers
+and check APP_VERSION and APP_PROTOCOL_VERSION on RPC as before. Keep the
+exclusive endpoint and one startup attempt. A concurrent loser may fail.
+Use process launch arguments and the versioned child context (v6, 72 bytes),
+never environment variables or guest modifications, to propagate selection.
 
 Real Windows directory calls retain host meaning. Common's bounded ANSI
 projection serves run16's Win16 task record and NTVDM's initial WOW guest

@@ -211,9 +211,13 @@ int wmain(int argc, WCHAR **argv)
     STARTUPINFOW startup = {sizeof(startup)};
     PROCESS_INFORMATION child = {0}; HWND window = NULL;
     BOOL probe;
-    if (argc == 3 && !wcscmp(argv[1], L"--snapshot"))
-        return dos_records(argv[2], 1, L"RETURN") ? 0 : 99;
+    if (argc == 4 && !wcscmp(argv[1], L"--snapshot")) {
+        broker_run16_id=wcstoul(argv[3],NULL,10);
+        return broker_run16_id && dos_records(argv[2], 1, L"RETURN") ? 0 : 99;
+    }
     if (argc != 3 && argc != 4) return 80;
+    broker_run16_id=GetPrivateProfileIntW(L"chain",L"instance",0,argv[1]);
+    if (!broker_run16_id) return 82;
     stage = (unsigned)_wtoi(argv[2]);
     if (stage < 1 || stage > 12) return 81;
     stages = GetPrivateProfileStringW(L"chain", L"kinds", L"", kinds, ARRAYSIZE(kinds), argv[1]);

@@ -39,7 +39,7 @@ int main(int argc, char **argv)
         PROCESS_INFORMATION child = {0};
         HANDLE worker;
         DWORD code, identity = 0, result;
-        sprintf_s(command, sizeof(command), "\"%s\" tests\\X35.COM", launcher);
+        sprintf_s(command, sizeof(command), "\"%s\" --id=%lu tests\\X35.COM", launcher, GetCurrentProcessId());
         if (!CreateProcessA(launcher, command, NULL, NULL, TRUE, 0, NULL,
                 argv[1], &startup, &child)) return 3;
         result = WaitForSingleObject(child.hProcess, 20000);

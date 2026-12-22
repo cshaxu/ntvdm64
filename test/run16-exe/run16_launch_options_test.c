@@ -7,6 +7,14 @@ int main(void)
         const wchar_t *input, *target;
         int wait;
     } cases[] = {
+        { L"--id= command", NULL, 0 },
+        { L"--id=-1 command", NULL, 0 },
+        { L"--id=+1 command", NULL, 0 },
+        { L"--id=0x1 command", NULL, 0 },
+        { L"--id=4294967296 command", NULL, 0 },
+        { L"--id=1 --id=1 command", NULL, 0 },
+        { L"--id=0 --wait cmd --id=3", L"cmd --id=3", 1 },
+        { L"--wait --id=0001 cmd", L"cmd", 1 },
         { L"--win16-style command/c ver", NULL, 0 },
         { L"--win16-style-all x", NULL, 0 },
         { L"command/c ver", L"command/c ver", 0 },
@@ -47,6 +55,8 @@ int main(void)
         if (ok && parsed.command != cases[i].input +
             (wcslen(cases[i].input) - wcslen(cases[i].target))) return 2;
     }
+    run16_launch_options selected;
+    if (!run16_parse_launch_options(L"--id=4294967295 x",&selected) || selected.run16_id!=4294967295UL) return 4;
     if (run16_parse_launch_options(L"x", NULL)) return 3;
     printf("RUN16-LAUNCH-OPTIONS-PASS cases=%u\n", count);
     return 0;

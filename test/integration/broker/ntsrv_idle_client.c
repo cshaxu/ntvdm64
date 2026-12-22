@@ -20,6 +20,9 @@ int main(int argc,char **argv)
     unsigned char version[APP_VERSION_BYTES]=APP_VERSION,reply[APP_VERSION_BYTES];
     DWORD error=0,duration=argc>2?strtoul(argv[2],NULL,10):0;
     ULONGLONG deadline;
+    if(argc>2 && !strncmp(argv[argc-1],"--id=",5)) {
+        broker_run16_id=strtoul(argv[--argc]+5,NULL,10);
+    }
     if (argc<2 || !broker_rpc_capture_scope(&scope)) return 2;
     if (RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,(RPC_WSTR)scope.endpoint,NULL,&text) ||
         RpcBindingFromStringBindingW(text,&binding) ||
@@ -46,10 +49,11 @@ int main(int argc,char **argv)
                     strtoul(argv[3],NULL,10));
                 if (!process) return 6;
             }
+            if(!strcmp(argv[1],"badapp"))version[0]^=1;
             error=test_rpc_connect(binding,process,APP_PROTOCOL_VERSION+(!strcmp(argv[1],"reject")),
                 version,&protocol,reply,&connection,&generation);
-            if (!strcmp(argv[1],"reject") || !strcmp(argv[1],"badpeer")) {
-                DWORD expected=!strcmp(argv[1],"reject")?ERROR_REVISION_MISMATCH:RPC_S_ACCESS_DENIED;
+            if (!strcmp(argv[1],"badapp") || !strcmp(argv[1],"reject") || !strcmp(argv[1],"badpeer")) {
+                DWORD expected=strcmp(argv[1],"badpeer")?ERROR_REVISION_MISMATCH:RPC_S_ACCESS_DENIED;
                 error=(error==expected && !connection)?0:ERROR_INVALID_DATA;
             } else if (!error) {
                 HANDLE denied_event=NULL;

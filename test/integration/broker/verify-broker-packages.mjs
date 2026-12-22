@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { assertNoConflictingPackageBroker, packageBinaryRoot, readPackageIdentity, requirePrivateDesktop,
-    runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { assertNoConflictingPackageBroker, packageBinaryRoot, requirePrivateDesktop,
+    runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { findPackageProcess, pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 import { withTestInputEvent } from '../observation/test-input-event.mjs';
 
@@ -69,102 +68,73 @@ async function until(job, marker, timeout) {
 async function identity() {
     const source = fs.realpathSync(options.Fixture);
     const moduleSource = options.ScopeDll && fs.realpathSync(options.ScopeDll);
-    const tool = path.join(repo, 'build/.ninja/build-tools/ntvdm-package-id.exe');
-    const names = ['identity-test.exe', 'ntvdm.exe', 'WOW32.DLL'];
     return useProcesses(out, async launch => {
-        const endpoints = [], roots = [];
-        async function invoke(name, image, args) {
-            const job = launch(name, image, args);
-            assert.equal((await job.result()).exit, 0, name + ' failed');
+        async function invoke(name, args, code = 0) {
+            const job = launch(name, source, args);
+            assert.equal((await job.result()).exit, code, name + ' failed');
             return text(job.stdout).trim();
         }
-        for (let index = 0; index < 2; ++index) {
-            const root = path.join(out, 'package-' + index);
-            roots.push(root);
-            fs.mkdirSync(root);
-            const files = names.map(name => path.join(root, name));
-            for (const file of files) fs.copyFileSync(source, file, fs.constants.COPYFILE_EXCL);
-            if (moduleSource) {
-                const module = path.join(root, 'identity-provider.dll');
-                fs.copyFileSync(moduleSource, module, fs.constants.COPYFILE_EXCL);
-                files.push(module);
-            }
-            await invoke('write-' + index, tool, [randomUUID(), ...files]);
-            const endpoint = await invoke('accept-' + index, files[0], ['accept']);
-            endpoints.push(endpoint);
-            if (moduleSource) assert.equal(await invoke('accept-module-' + index, source, ['accept', files.at(-1)]), endpoint);
+        const zero = await invoke('default', ['accept']);
+        assert.match(zero, /-0$/);
+        assert.equal(await invoke('zero', ['--id=000', 'accept']), zero);
+        const high = await invoke('max', ['--id=4294967295', 'accept']);
+        assert.match(high, /-4294967295$/);
+        for (const [index, id] of ['', '-1', '+1', '0x1', '4294967296', ' 1', '1 '].entries())
+            await invoke('invalid-' + index, ['--id=' + id, 'accept'], 87);
+        if (moduleSource) {
+            assert.equal(await invoke('module', ['--id=4294967295', 'accept', moduleSource]), high);
+            assert.equal(await invoke('match', ['check', moduleSource]), 'image-error=0');
         }
-        assert.notEqual(endpoints[0], endpoints[1], 'Distinct packages share an endpoint');
-        const [first, second] = roots;
-        const participant = path.join(first, 'ntvdm.exe'), fixture = path.join(first, names[0]);
-        const check = (name, file) => invoke(name, fixture, ['check', file]);
-        assert.equal(await check('accept-worker', participant), 'image-error=0');
-        const wow = path.join(first, 'WOW32.DLL');
-        fs.copyFileSync(path.join(second, 'WOW32.DLL'), wow);
-        assert.equal(await invoke('unused-mixed', fixture, ['accept']), endpoints[0]);
-        assert.equal(await check('reject-selected-wow', wow), 'image-error=1306');
-        fs.unlinkSync(wow);
-        assert.equal(await invoke('unused-missing', fixture, ['accept']), endpoints[0]);
-        assert.match(await check('reject-selected-missing', wow), /^image-error=(2|126)$/);
-        fs.copyFileSync(path.join(second, 'ntvdm.exe'), participant);
-        assert.equal(await check('reject-mixed', participant), 'image-error=1306');
-        if (moduleSource) assert.equal(await invoke('independent-module', source,
-            ['accept', path.join(first, 'identity-provider.dll')]), endpoints[0]);
-        fs.copyFileSync(source, participant);
-        assert.equal(await check('reject-missing-resource', participant), 'image-error=1306');
-        assert.match(await invoke('reject-unstamped-self', participant, ['reject']), /^identity-error=13$/);
-        return { endpoints, moduleScope: Boolean(moduleSource), mixedRejected: true, missingRejected: true };
+        const missing = path.join(out, 'missing.dll');
+        assert.match(await invoke('missing', ['check', missing]), /^image-error=(2|126)$/);
+        assert.equal(await invoke('foreign', ['check', path.join(process.env.SystemRoot, 'system32', 'kernel32.dll')]), 'image-error=1306');
+        return { endpoints: [zero, high], moduleScope: Boolean(moduleSource), mixedRejected: true, missingRejected: true };
     });
 }
 
+const ids = [process.pid, process.pid + 1];
+const idArg = i => '--id=' + ids[i];
 async function twoCopies() {
     return withPhysicalRuntimeStage(options.PackageRoot, observer, (first, binaryA) =>
         withPhysicalRuntimeStage(options.PackageRoot, observer, (second, binaryB) =>
             useProcesses(out, async launch => {
                 const images = [binaryA, binaryB].map(binary => path.join(binary, 'ntsrv.exe'));
-                const ids = images.map(readPackageIdentity);
-                assert(ids[0] && ids[0] === ids[1], 'Copies changed package identity');
-                const broker = launch('first', images[0], [], 20000);
+                const broker = launch('first', images[0], [idArg(0)], 20000);
                 await until(broker, /basesrv: listening/, 10000);
-                assert.notEqual((await launch('second', images[1]).result()).exit, 0, 'Duplicate broker acquired the endpoint');
+                assert.notEqual((await launch('second', images[1], [idArg(0)]).result()).exit, 0, 'Duplicate broker acquired the endpoint');
                 assert(!broker.ended(), 'Duplicate broker disturbed the owner');
-                return { samePackageIdentity: ids[0], duplicateRejected: true, ownerAlive: true };
+                return { run16Id: ids[0], duplicateRejected: true, ownerAlive: true };
             })));
 }
 
-function distinct(roots) {
-    const ids = roots.map(root => verifiedPackageManifest(root)[0].packageId);
-    assert.notEqual(ids[0], ids[1], 'Packages must have distinct identities');
-    return ids;
-}
-
-async function serviceIsolation(roots, output) {
-    const ids = distinct(roots);
+async function serviceIsolation(roots, output, rpc) {
     const bins = packageBinaries(roots), brokers = bins.map(bin => path.join(bin, 'ntsrv.exe'));
-    for (const broker of brokers) assertNoConflictingPackageBroker(observer, broker);
     return useProcesses(output, async launch => {
-        const services = brokers.map((broker, i) => launch('service-' + i, broker, [], 40000));
+        const services = brokers.map((broker, i) => launch('service-' + i, broker, [idArg(i)], 40000));
         await Promise.all(services.map(service => until(service, /basesrv: listening/, 8000)));
-        const clients = bins.map((bin, i) => launch('client-' + i, path.join(bin, 'rpc-probe.exe'), ['hold', '20000'], 30000));
+        const clients = bins.map((bin, i) => launch('client-' + i, rpc ?? path.join(bin, 'rpc-probe.exe'), ['hold', '20000', idArg(i)], 30000));
         await Promise.all(clients.map(client => until(client, /^CONNECTED\s*$/m, 15000)));
         assert(services.every(server => !server.ended()), 'Both services must be running');
+        for (const mode of ['badapp', 'reject']) {
+            const rejected = launch(mode, rpc ?? path.join(bins[0], 'rpc-probe.exe'), [mode, '0', idArg(0)]);
+            assert.equal((await rejected.result()).exit, 0, mode + ' version rejection');
+        }
+        const duplicate = launch('duplicate', brokers[1], [idArg(0)]);
+        assert.notEqual((await duplicate.result()).exit, 0);
         await services[0].stop();
         assert(!services[1].ended() && !clients[1].ended(), 'Stopping A disturbed B');
-        assertNoConflictingPackageBroker(observer, brokers[0]);
-        assert.throws(() => assertNoConflictingPackageBroker(observer, brokers[1]), /Existing live broker /);
-        const again = launch('client-b-again', path.join(bins[1], 'rpc-probe.exe'), ['hold', '100']);
+        const again = launch('client-b-again', rpc ?? path.join(bins[1], 'rpc-probe.exe'), ['hold', '100', idArg(1)]);
         assert.equal((await again.result()).exit, 0, 'B failed to reconnect');
         assert.match(text(again.stdout), /^CONNECTED\s*$/m);
-        const missing = launch('client-a-after-stop', path.join(bins[0], 'rpc-probe.exe'), ['hold', '100']);
+        const missing = launch('client-a-after-stop', rpc ?? path.join(bins[0], 'rpc-probe.exe'), ['hold', '100', idArg(0)]);
         assert.notEqual((await missing.result()).exit, 0, 'A fell through to B');
         return { ids, bothConnected: true, sameIdentityRejected: true, reconnectedB: true, noFallthrough: true };
     });
 }
 
 async function sessionIsolation(roots, output, kind) {
-    const ids = distinct(roots), binaries = packageBinaries(roots);
+    const binaries = packageBinaries(roots);
     assert(['dos', 'native'].includes(kind), 'Unknown session kind');
-    for (const binary of binaries) assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
     requirePrivateDesktop(observer, path.join(output, 'environment.txt'));
     const keep = ['systemroot', 'windir', 'comspec', 'pathext', 'systemdrive', 'number_of_processors',
         'processor_architecture', 'processor_identifier', 'os'];
@@ -179,7 +149,7 @@ async function sessionIsolation(roots, output, kind) {
             const report = path.join(output, name + '.report.txt');
             const target = kind === 'dos' ? path.join(binary, 'COMMAND.COM') : path.join(system, 'cmd.exe');
             const job = launch(name, observer, [path.join(binary, 'run16.exe'), root, report, target, '/c', 'exit',
-                '--observation-timeout-ms', '20000'], 40000, env);
+                '--observation-timeout-ms', '20000', '--observe-run16-id', String(ids[i])], 40000, env);
             return { job, report };
         });
         await Promise.all(sessions.map(async ({ job, report }) => {
@@ -192,19 +162,20 @@ async function sessionIsolation(roots, output, kind) {
 }
 
 async function freshStages() {
-    const rpc = path.join(out, 'rpc-probe.exe');
-    fs.copyFileSync(options.RpcProbe, rpc, fs.constants.COPYFILE_EXCL);
-    const staging = { freshPackageIdentity: true, testFiles: [rpc], bindTestIdentity: true, retireOwnedUsers: true };
-    return withPhysicalRuntimeStage(options.PackageRoot, observer, first =>
-        withPhysicalRuntimeStage(options.PackageRoot, observer, async second => {
-            const roots = [first, second];
-            const rpcOut = path.join(out, 'rpc'), dosOut = path.join(out, 'dos');
-            fs.mkdirSync(rpcOut);
-            fs.mkdirSync(dosOut);
-            const isolation = await serviceIsolation(roots, rpcOut);
-            const sessions = await sessionIsolation(roots, dosOut, 'dos');
-            return { isolation, sessions, cleanedStages: roots };
-        }, staging), staging);
+    const roots = [options.PackageRoot, options.PackageRoot];
+    const rpcOut = path.join(out, 'rpc'), dosOut = path.join(out, 'dos');
+    fs.mkdirSync(rpcOut);
+    fs.mkdirSync(dosOut);
+    for (const id of ids)
+        assertNoConflictingPackageBroker(observer, path.join(packageBinaryRoot(options.PackageRoot), 'ntsrv.exe'), id);
+    const isolation = await serviceIsolation(roots, rpcOut, fs.realpathSync(options.RpcProbe));
+    const sessions = await useProcesses(dosOut, async launch => {
+        const broker = path.join(packageBinaryRoot(options.PackageRoot), 'ntsrv.exe');
+        const services = ids.map((id, i) => launch('dos-service-' + i, broker, [idArg(i)], 50000));
+        await Promise.all(services.map(service => until(service, /basesrv: listening/, 8000)));
+        return sessionIsolation(roots, dosOut, 'dos');
+    });
+    return { isolation, sessions, sharedRoot: fs.realpathSync(options.PackageRoot) };
 }
 
 async function lifecycle() {
@@ -242,7 +213,7 @@ async function lifecycle() {
             function observe(name, target, gate) {
                 const report = path.join(out, name + '.txt');
                 const args = [path.join(binary, 'run16.exe'), stage, report, path.join(binary, target),
-                    '--observation-timeout-ms', '25000'];
+                    '--observation-timeout-ms', '25000', '--observe-run16-id', String(ids[0])];
                 const childEnv = { ...env };
                 if (gate) {
                     const marker = 'LIFECYCLE-' + name.toUpperCase();
@@ -259,16 +230,14 @@ async function lifecycle() {
                     return { name, exit: Number.parseInt(exit[1], 16), console: text(report + '.console.txt') };
                 };
             }
-            // Only change the disposable, freshly stamped stage. Restore each
+            // Only change the disposable stage. Restore each
             // member before the manifest is verified, even on a failed launch.
             async function withPeer(name, replacement, operation) {
                 const file = path.join(binary, name), saved = file + '.saved';
                 fs.renameSync(file, saved);
                 try {
                     if (replacement) {
-                        const source = path.join(packageBinaryRoot(options.PackageRoot), name);
-                        assert.notEqual(readPackageIdentity(source), readPackageIdentity(saved));
-                        fs.copyFileSync(source, file, fs.constants.COPYFILE_EXCL);
+                        fs.copyFileSync(path.join(process.env.SystemRoot, 'system32', 'kernel32.dll'), file, fs.constants.COPYFILE_EXCL);
                     }
                     await operation();
                 } finally {
@@ -382,7 +351,7 @@ async function lifecycle() {
             } finally {
                 await Promise.all(pins.map(handle => handle.close()));
             }
-        }), { freshPackageIdentity: true, retireOwnedUsers: true });
+        }), { retireOwnedUsers: true });
 }
 
 const roots = [options.PackageA, options.PackageB].map(root => root && fs.realpathSync(root));

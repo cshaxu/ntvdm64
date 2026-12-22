@@ -45,6 +45,6 @@ for (const name of Case === 'all' ? Object.keys(cases) : [Case]) {
         writeJson(path.join(out, verdict), row);
         results.push(row);
         console.log(marker);
-    }, { freshPackageIdentity: true, testFiles: [input], retireOwnedUsers: true });
+    }, { testFiles: [input], retireOwnedUsers: true });
 }
 writeJson(path.join(out, 'result.json'), results);

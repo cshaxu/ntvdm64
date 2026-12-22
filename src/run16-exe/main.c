@@ -52,7 +52,18 @@ static BOOL begin_worker_win16_directory(WORKER_WIN16DIR_SCOPE *scope)
         return FALSE;
     }
     ZeroMemory(scope, sizeof(*scope));
-    error = compat_system_root_w(root, ARRAYSIZE(root));
+    HANDLE server;
+    DWORD length=ARRAYSIZE(root);
+    error=OpenNtBaseClientBrokerProcess(&server);
+    if(!error) {
+        if(!QueryFullProcessImageNameW(server,0,root,&length))error=GetLastError();
+        CloseHandle(server);
+        for(unsigned i=0;!error && i<2;++i) {
+            PWSTR slash=wcsrchr(root,L'\\');
+            if(!slash)error=ERROR_BAD_PATHNAME;
+            else *slash=0;
+        }
+    }
     if (error) {
         SetLastError(error);
         return FALSE;
@@ -112,7 +123,7 @@ static BOOL sibling_path(PCWSTR name, PWSTR output, DWORD capacity)
 
 static DWORD connect_broker(void)
 {
-    WCHAR broker[MAX_PATH];
+    WCHAR broker[MAX_PATH],command[40];
     STARTUPINFOW startup = {sizeof(startup)};
     PROCESS_INFORMATION child = {0};
     DWORD error=ERROR_GEN_FAILURE;
@@ -146,7 +157,8 @@ static DWORD connect_broker(void)
             initial_connect_error=error;
             error=broker_package_check_image(broker);
             if (error) goto done;
-            if (CreateProcessW(broker, NULL, NULL, NULL, FALSE, CREATE_NO_WINDOW,
+            swprintf_s(command,ARRAYSIZE(command),L"ntsrv.exe --id=%lu",broker_run16_id);
+            if (CreateProcessW(broker, command, NULL, NULL, FALSE, CREATE_NO_WINDOW,
                 NULL, NULL, &startup, &child))
             {
                 CloseHandle(child.hThread);
@@ -424,12 +436,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
     (void)show;
     if (!run16_parse_launch_options(command,&options))
     {
-        fputs("Usage: run16.exe [--wait] <binary> [arguments]\n", stderr);
+        fputs("Usage: run16.exe [--id=N] [--wait] <binary> [arguments]\n", stderr);
         return ERROR_INVALID_PARAMETER;
     }
     command=(PWSTR)options.command;
     result=run16_frontend_seed_read(&seed);
     if(result)goto done;
+    broker_run16_id=seed.found ? seed.context.run16_id : options.run16_id;
     if (!SetConsoleCtrlHandler(launcher_control, TRUE))
     {
         result = GetLastError();

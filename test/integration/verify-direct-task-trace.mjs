@@ -38,7 +38,7 @@ async function verify(name, log) {
     return withPhysicalRuntimeStage(ProcessPackageRoot ?? PackageRoot, observer, async (root, bin) => {
         saveRuntimeManifest(root, path.join(log, 'runtime-manifest.json'));
         return withTestInputEvent(observer, gate => observe(name, root, bin, log, gate));
-    }, { testFiles: [monitor], freshPackageIdentity: true, bindTestIdentity: true, replaceTestFiles: true, retireOwnedUsers: true });
+    }, { testFiles: [monitor], testBesideBinary: true, replaceTestFiles: true, retireOwnedUsers: true });
 }
 
 function query(probe, args, log) {

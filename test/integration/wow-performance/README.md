@@ -74,7 +74,7 @@ Replay on a coherent staged package with SOL.EXE and WINMINE.EXE:
 node test/integration/wow-performance/verify.mjs --package-root build/t485-s27/p21/runtime --build-root build/wow-performance --tag first
 ```
 
-The three-case replay requires an unlocked interactive desktop. Use --case sol, --case custom, or --case scores for a single private-desktop run. Add --visible to run the single case on the interactive desktop. The default observer is build/.ninja/fixtures-x64/console-startup-observer.exe, and --observer selects a compatible build. The runner uses the common runtime stage, manifest and cleanup functions. Each release case owns a distinct worker with a fresh package identity. No shared installation or guest binary is modified.
+The three-case replay requires an unlocked interactive desktop. Use --case sol, --case custom, or --case scores for a single private-desktop run. Add --visible to run the single case on the interactive desktop. The default observer is build/.ninja/fixtures-x64/console-startup-observer.exe, and --observer selects a compatible build. The runner uses the common runtime stage, manifest and cleanup functions. Each release case owns a distinct worker with nonzero instance selection. No shared installation or guest binary is modified.
 
 Flows are SOL Options (13 controls), WINMINE Custom (8 controls), WINMINE Best Scores (12 controls). Source selects real menu items and real dialogs. Preserve output manifest, trace, probe/observer results and frames. Inspect frames for complete controls, Custom OK text/values and SOL clipping; successful process exit does not replace paint acceptance. New Tag is required on retries. Output and compiled probe stay under BuildRoot, not test/.
 

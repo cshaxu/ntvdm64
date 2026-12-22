@@ -21,7 +21,7 @@ async function observe(prefix, name, options = env) {
         saveRuntimeManifest(root, path.join(out, prefix + '.manifest.json'));
         return verifyCommandExitStatus({ Observer: observer, PackageRoot: root, LogRoot: out,
             LogPrefix: prefix, Cases: name, env: options });
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
 }
 const results = [];
 if (Case === 'cold-start') {
@@ -57,7 +57,7 @@ if (Case === 'cold-start') {
                     assert(summary.length === names.length && summary.every(row =>
                         names.includes(row.Case) && row.Actual === row.Expected), 'Incorrect typeahead case verdict');
                     results.push(...summary.map(row => ({ mode, ...row })));
-                }, { freshPackageIdentity: true, retireOwnedUsers: true });
+                }, { retireOwnedUsers: true });
                 passed = true;
             } finally {
                 timings.push({ Mode: mode, Passed: passed, ElapsedMs: Date.now() - started });

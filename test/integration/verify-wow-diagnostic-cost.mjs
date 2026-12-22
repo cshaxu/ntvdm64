@@ -51,7 +51,7 @@ try {
     inputs.push(path.join(release, 'release-manifest.json'), path.join(images, 'release-manifest.json'));
     for (const [name, dir] of [['ntvdm.exe', worker], ['wow32.dll', provider]]) {
         const expected = selected.find(row => row.Name.toLowerCase() === name);
-        assert(expected && hashFile(path.join(dir, name)) === expected.InputSha256.toUpperCase(),
+        assert(expected && hashFile(path.join(dir, name)) === expected.Sha256.toUpperCase(),
             'Selected binary and MAP do not match the sealed build input: ' + name);
     }
     for (const row of published) checkImage(release, row);

@@ -2,12 +2,12 @@
 setlocal EnableExtensions DisableDelayedExpansion
 set "repo=@NTVDM_STAGE_REPO@"
 set "build=%repo%\build"
-for %%N in (BaselineRoot BuildCache Wow32 OutputRoot Vcdex NativeHook NativeHook64 NativeFrontend NativeMonitor NativeLauncher NativeService NativeWorker PackageId DiagnosticNtvdm) do set "%%N="
+for %%N in (BaselineRoot BuildCache Wow32 OutputRoot Vcdex NativeHook NativeHook64 NativeFrontend NativeMonitor NativeLauncher NativeService NativeWorker DiagnosticNtvdm) do set "%%N="
 set "owned="
 :arguments
 if "%~1"=="" goto validate
 set "known="
-for %%N in (BaselineRoot BuildCache Wow32 OutputRoot Vcdex NativeHook NativeHook64 NativeFrontend NativeMonitor NativeLauncher NativeService NativeWorker PackageId DiagnosticNtvdm) do if /i "%~1"=="-%%N" set "known=%%N"
+for %%N in (BaselineRoot BuildCache Wow32 OutputRoot Vcdex NativeHook NativeHook64 NativeFrontend NativeMonitor NativeLauncher NativeService NativeWorker DiagnosticNtvdm) do if /i "%~1"=="-%%N" set "known=%%N"
 if not defined known exit /b 2
 set "%known%=%~2"
 shift
@@ -57,11 +57,8 @@ set "failure=Native service requires the native launcher and a build-owned input
 if defined NativeService if not defined NativeLauncher goto fail
 if defined NativeService call :within "%NativeService%"
 if errorlevel 1 goto fail
-set "identity=%build%\.ninja\build-tools\ntvdm-package-id.exe"
+set "stageTool=%build%\.ninja\build-tools\ntvdm-stage.exe"
 set "hash=%build%\.ninja\addon\hash\HASH.EXE"
-if not defined PackageId for /f "delims=" %%G in ('"%identity%" --new') do set "PackageId=%%G"
-set "failure=Package identity must not be empty"
-if not defined PackageId goto fail
 set "failure=Cannot create package staging directory"
 mkdir "%OutputRoot%"
 if errorlevel 1 goto fail
@@ -140,7 +137,7 @@ exit /b %errorlevel%
 :image
 for %%I in ("%~2") do set "imageSource=%%~fI"
 set "failure=Wrong PE machine input: %~1"
-"%identity%" --machine %~3 "%imageSource%"
+"%stageTool%" --machine %~3 "%imageSource%"
 if errorlevel 1 exit /b 1
 set "failure=Cannot hash package input: %~1"
 call :digest "%imageSource%"
@@ -152,14 +149,9 @@ if errorlevel 1 exit /b 1
 call :digest "%system%\%~1"
 if errorlevel 1 exit /b 1
 if not "%inputHash%"=="%hashValue%" exit /b 1
-set "failure=Native package identity write failed"
-"%identity%" "%PackageId%" "%system%\%~1"
-if errorlevel 1 exit /b 1
-call :digest "%system%\%~1"
-if errorlevel 1 exit /b 1
 if exist "%OutputRoot%\%~1" del /q "%OutputRoot%\%~1"
 if errorlevel 1 exit /b 1
->>"%pending%" echo %comma%{"Name":"%~1","RelativePath":"system32\\%~1","Sha256":"%hashValue%","Machine":%~4,"PackageId":"%PackageId%","InputSha256":"%inputHash%"}
+>>"%pending%" echo %comma%{"Name":"%~1","RelativePath":"system32\\%~1","Sha256":"%hashValue%","Machine":%~4}
 if errorlevel 1 exit /b 1
 set "comma=,"
 exit /b 0

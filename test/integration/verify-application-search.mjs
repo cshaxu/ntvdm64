@@ -116,7 +116,7 @@ async function handoff(stage, binary) {
 
 for (const [name, run] of [['search', search], ['handoff', handoff]]) {
     if (Case === 'all' || Case === name) {
-        await withPhysicalRuntimeStage(PackageRoot, observer, run, { freshPackageIdentity: true, retireOwnedUsers: true });
+        await withPhysicalRuntimeStage(PackageRoot, observer, run, { retireOwnedUsers: true });
     }
 }
 assert.equal(hashFile(probe), probeHash);

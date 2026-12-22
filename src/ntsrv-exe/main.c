@@ -714,9 +714,10 @@ error_status_t Server_Disconnect(PRPC_ASYNC_STATE async,handle_t binding,HANDLE 
     if (!result) basesrv_schedule_empty_stop();
     return basesrv_complete_rpc(async,result);
 }
-int main(void)
+int main(int argc,char **argv)
 {
     RPC_STATUS result;
+    if(argc>1 && (argc!=2 || !broker_parse_startup_id(argv[1])))return ERROR_INVALID_PARAMETER;
     if (!broker_rpc_capture_scope(&scope)) return (int)GetLastError();
     /* ncalrpc's endpoint binding is exclusive. Duplicate startup never
      * dispatches or pretends to be ready; caller must authenticate the owner. */

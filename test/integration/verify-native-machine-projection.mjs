@@ -192,4 +192,4 @@ await withPhysicalRuntimeStage(RuntimeRoot, observer, async (stage, binary) => {
 
     if (gui) await withTestEventGroup(observer, ['ready', 'release'], observe);
     else await observe();
-}, { freshPackageIdentity: true, testFiles: fixtures, bindTestIdentity: true, replaceTestFiles: true, retireOwnedUsers: true });
+}, { testFiles: fixtures, testBesideBinary: true, replaceTestFiles: true, retireOwnedUsers: true });

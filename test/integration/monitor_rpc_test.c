@@ -1,6 +1,7 @@
 /* Product-level management RPC fixture.  It starts the sibling BaseSrv,
  * exercises the same authenticated, connection-less wire calls used by
  * DTASKMGR, then terminates only that fixture-owned server. */
+#include "common/base_srv/scope.h"
 #include <windows.h>
 #include <rpc.h>
 #include <stdio.h>
@@ -121,7 +122,7 @@ static int inner_launcher(HANDLE frontend,HANDLE execution,DWORD flags,DWORD exp
     slash=wcsrchr(executable,L'\\');CHECK(slash);
     CHECK(!wcscpy_s(slash+1,MAX_PATH-(size_t)(slash+1-executable),L"run16.exe"));
     CHECK(GetEnvironmentVariableW(L"COMSPEC",cmd,MAX_PATH));
-    CHECK(swprintf_s(command,1024,L"\"%ls\" \"%ls\" /d /c exit /b 37",executable,cmd)>0);
+    CHECK(swprintf_s(command,1024,L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b 37",executable,broker_run16_id,cmd)>0);
     CHECK(CreateProcessW(executable,command,NULL,NULL,TRUE,flags,NULL,NULL,&startup,&child));
     CloseHandle(child.hThread);
     CloseHandle(inherited_frontend);CloseHandle(inherited_execution);
@@ -268,6 +269,10 @@ static int console_context_rpc(RPC_BINDING_HANDLE binding,HANDLE self)
 
 int main(int argc,char **argv)
 {
+    broker_run16_id=GetCurrentProcessId();
+    if(argc>1 && !strncmp(argv[argc-1],"--id=",5)) {
+        if(!broker_parse_startup_id(argv[--argc]))return ERROR_INVALID_PARAMETER;
+    }
     broker_rpc_scope scope={0};
     RPC_BINDING_HANDLE binding;
     common_rpc_management management;
@@ -296,7 +301,9 @@ int main(int argc,char **argv)
     if (!existing) {
         CHECK(GetModuleFileNameW(NULL,path,MAX_PATH));
         slash=wcsrchr(path,L'\\'); CHECK(slash!=NULL); lstrcpyW(slash+1,L"ntsrv.exe");
-        CHECK(CreateProcessW(path,NULL,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&broker));
+        WCHAR command[40];
+        swprintf_s(command,ARRAYSIZE(command),L"ntsrv.exe --id=%lu",broker_run16_id);
+        CHECK(CreateProcessW(path,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&broker));
     }
     self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE|PROCESS_DUP_HANDLE,FALSE,GetCurrentProcessId());
     CHECK(self!=NULL);
@@ -426,7 +433,7 @@ int main(int argc,char **argv)
         STARTUPINFOW created_start={sizeof(created_start)};PROCESS_INFORMATION created={0};
         WCHAR own[MAX_PATH],line[MAX_PATH+32];hyper identity=99;
         CHECK(GetModuleFileNameW(NULL,own,MAX_PATH));
-        swprintf_s(line,ARRAYSIZE(line),L"\"%s\" --empty",own);
+        swprintf_s(line,ARRAYSIZE(line),L"\"%s\" --empty --id=%lu",own,broker_run16_id);
         CHECK(CreateProcessW(own,line,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
             NULL,NULL,&created_start,&created));
         RpcTryExcept {

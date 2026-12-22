@@ -64,5 +64,5 @@ async function verify(rows) {
             screen.includes('S13-GUEST-GRID-PASS') && !screen.includes('S13-GUEST-GRID-FAIL') &&
             screen.includes('NATIVE-CHAIN-CONTINUED') && screen.includes('bytes total conventional memory');
         return { rows, passed, launcherExit, cycles, children, failure, fixture };
-    }, { testFiles: inputs.map(row => row.copy), freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: inputs.map(row => row.copy), retireOwnedUsers: true });
 }

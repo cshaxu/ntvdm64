@@ -25,7 +25,7 @@ for (const mode of Mode === 'both' ? ['console', 'window'] : [Mode]) {
         Object.assign(env, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', MVDM_OBSERVER_BUFFER_COLUMNS: '120' });
         if (mode === 'window') env.MVDM_OBSERVER_WINDOW_INPUT = '1';
         const args = [path.join(binary, 'run16.exe'), root, report, '--observation-timeout-ms', '15000',
-            '--observe-console-input-marker', ExpectedKind, '--observe-console-input-text', '\x1b', monitor];
+            '--observe-console-input-marker', ExpectedKind, '--observe-console-input-text', '\x1b', monitor, '--id=' + process.pid];
         const result = await runOwned(observer, args, {
             cwd: root, env, timeout: 25000, stdout: report + '.stdout', stderr: report + '.stderr'
         });
@@ -49,7 +49,7 @@ for (const mode of Mode === 'both' ? ['console', 'window'] : [Mode]) {
             assert(receipt.includes('window-key-message-count=0 window-enter-count=0'), 'Console unexpectedly used Window input');
         }
         results.push({ mode, kind: ExpectedKind, frontend, exit: 0, monitorSha256: hashFile(monitor) });
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
     console.log('PASS actual NTMON ' + mode + ', ESC and direct exit 0');
 }
 writeJson(path.join(out, 'result.json'), results);

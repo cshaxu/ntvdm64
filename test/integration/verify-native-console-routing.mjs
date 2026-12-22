@@ -40,7 +40,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, bin) => {
     } else {
         await verifyRedirection({ bin, run16, system32, env });
     }
-}, { freshPackageIdentity: true, retireOwnedUsers: true, testFiles: fixtures, bindTestIdentity: fixtures.length > 0 });
+}, { retireOwnedUsers: true, testFiles: fixtures, testBesideBinary: fixtures.length > 0 });
 writeJson(path.join(out, 'result.json'), results);
 
 async function observe(name, image, cwd, args, env, timeout, exit) {

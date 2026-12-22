@@ -253,7 +253,7 @@ int wmain(int argc, wchar_t **argv)
         !wsprintfW(test_root,L"%s\\tests",root) ||
         !wsprintfW(directory,L"%s\\D%04X\x00a3",test_root,GetCurrentProcessId() & 0xffffu) ||
         !wsprintfW(probe,L"%s\\MEM.EXE",directory) ||
-        !wsprintfW(command,L"\"%s\" \"%s\"",launcher,probe) ||
+        !wsprintfW(command,L"\"%s\" --id=%lu \"%s\"",launcher,GetCurrentProcessId(),probe) ||
         !CharToOemW(L"\x00a3",oem_probe)) return 2;
     if ((!CreateDirectoryW(test_root,NULL) && GetLastError()!=ERROR_ALREADY_EXISTS) ||
         !CreateDirectoryW(directory,NULL) || !CopyFileW(source,probe,TRUE)) {

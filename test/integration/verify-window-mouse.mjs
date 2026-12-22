@@ -65,7 +65,7 @@ async function verify({ name, file, marker, text, hook: useHook, burst, retire }
         }
         return { name, marker, exit: 0, burst, retiredSource: Boolean(retire), inputSinkAcknowledged: burst ? true : undefined,
             programSha256: hashFile(program), hookSha256: useHook ? hashFile(hook) : undefined };
-    }, { testFiles: [image], freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: [image], retireOwnedUsers: true });
     console.log('PASS guest mouse ' + name);
     return result;
 }

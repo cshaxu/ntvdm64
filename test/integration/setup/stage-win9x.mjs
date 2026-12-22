@@ -25,7 +25,10 @@ export async function stageWin9x(win, addon, core, run) {
     retireCopiedDrivers(patch);
     const configure = path.join(patch, 'DRVCFG.CMD');
     fs.copyFileSync(path.join(repo, 'tools/common/drvcfg.cmd'), configure);
-    fs.copyFileSync(path.join(repo, 'tools/win95-setup/WIN.CMD'), path.join(patch, 'WIN.CMD'));
+    const script = fs.readFileSync(path.join(repo, 'tools/win95-setup/WIN.CMD'), 'latin1');
+    const entry = /^call run16 (?="%PATCH%WIN\.PIF")/gm;
+    assert.equal(script.match(entry)?.length, 1, 'Expected one root launch in WIN.CMD');
+    fs.writeFileSync(path.join(patch, 'WIN.CMD'), script.replace(entry, 'call run16 --id=' + process.pid + ' '), 'latin1');
     const ini = path.join(win, 'SYSTEM.INI'), output = path.join(stage, 'configured.ini');
     const settings = 'on=w9xlfn.386;on=INSIGNIA.386;on=MLTITASK.386;on=w9xcore.386;on=w9xtimer.386';
     await run(process.env.ComSpec, ['/d','/s','/c',cmdLine(configure,

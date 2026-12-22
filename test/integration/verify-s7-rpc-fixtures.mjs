@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { readPackageManifest } from '../support/package-manifest.mjs';
 import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { assertNoConflictingPackageBroker, readPackageIdentity, requirePrivateDesktop, runtimePackageUsers } from './observation/runtime-package.mjs';
+import { requirePrivateDesktop, runtimePackageUsers } from './observation/runtime-package.mjs';
 
 const workerCases = ['ntvwm-execution', 'ntvwm-public-startup', 'frontend-root-parent', 'admitted-vdm',
     'frontend-io-fault', 'worker-console-exit'];
@@ -39,8 +39,9 @@ const parentPath = path.relative(fs.realpathSync(path.join(repo, 'build')), root
 assert((parentPath && !path.isAbsolute(parentPath) && parentPath.split(path.sep)[0] !== '..') ||
     (/^O:\\tmp\\n[0-9a-f]{3}$/i.test(root) && fs.lstatSync(path.join(root, '.ntvdm64-test-stage.json')).isFile()),
     'Require a repository build package or an owned physical stage');
-const manifest = JSON.parse(fs.readFileSync(path.join(root, 'product-system32-manifest.json'), 'utf8').replace(/^\uFEFF/, ''));
-assert.equal(new Set(manifest.map(row => row.PackageId)).size, 1, 'Require one package identity');
+const manifest = readPackageManifest(path.join(root, 'product-system32-manifest.json'));
+for (const {Name,Sha256} of manifest)
+    assert.equal(hashFile(path.join(binary, Name)).toLowerCase(), Sha256.toLowerCase(), Name);
 const prefix = buildOwnedPath(ReportPrefix);
 requirePrivateDesktop(observer, prefix + '-environment.txt');
 
@@ -57,11 +58,6 @@ async function casePackage(name, image) {
         fs.copyFileSync(source, output, fs.constants.COPYFILE_EXCL);
         assert.equal(hashFile(output), hashFile(source), 'Test package copy differs: ' + file);
     }
-    const tool = path.join(repo, 'build/.ninja/build-tools/ntvdm-package-id.exe');
-    const stamp = await runOwned(tool, [randomUUID(), ...files.map(file => path.join(target, file))], {
-        stdout: path.join(targetRoot, 'stamp.txt'), timeout: 15000
-    });
-    assert.equal(stamp.exit, 0, 'Fixture identity stamping failed');
     if (workerOverrides.has(name)) fs.copyFileSync(path.join(target, image), path.join(target, 'ntvdm.exe'));
     return target;
 }
@@ -74,9 +70,6 @@ for (const name of selected) {
     const image = path.join(directory, cases[name]);
     const broker = path.join(directory, 'ntsrv.exe');
     const packageRoot = path.dirname(directory);
-    const identity = readPackageIdentity(broker);
-    assert(identity && readPackageIdentity(image) === identity, 'Fixture and broker identities differ');
-    assertNoConflictingPackageBroker(observer, broker);
     assert.equal(runtimePackageUsers(observer, packageRoot), '', 'Existing package user; no test ownership');
 
     let service;
@@ -84,7 +77,7 @@ for (const name of selected) {
     const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
     try {
         if (workerCases.includes(name) || waits.has(name)) {
-            service = spawn(broker, [], { windowsHide: true, stdio: 'ignore' });
+            service = spawn(broker, ['--id=' + process.pid], { windowsHide: true, stdio: 'ignore' });
             serviceExit = once(service, 'exit', { signal: AbortSignal.timeout(65000) });
             serviceExit.catch(() => {});
             await once(service, 'spawn');
@@ -94,6 +87,7 @@ for (const name of selected) {
         const wait = waits.has(name) ? name.slice('rpc-wait-'.length) : undefined;
         const mode = wait ? ['--rpc-wait', wait] : name === 'native-registry' ? ['--native-worker'] :
             (['client', 'bootstrap', 'monitor-rpc'].includes(name) ? [] : ['--' + name]);
+        if (service) mode.push('--id=' + process.pid);
         const result = await runOwned(observer, [image, directory, report, ...mode, '--observation-timeout-ms', '45000'], {
             timeout: 55000, env, stdout: report + '.observer.txt'
         });

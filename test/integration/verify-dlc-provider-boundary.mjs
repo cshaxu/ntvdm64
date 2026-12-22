@@ -34,5 +34,5 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         .map(file => ({ file, sha256: hashFile(file) }));
     writeJson(path.join(out, 'result.json'), { result: 'pass', status: '07', exit: 0,
         scope: 'Original unavailable-provider status', inputs });
-}, { freshPackageIdentity: true, testFiles: [input], retireOwnedUsers: true });
+}, { testFiles: [input], retireOwnedUsers: true });
 console.log('PASS real DOS DLC returns original unavailable-provider status 07');

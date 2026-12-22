@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildOwnedPath, fixtureOptions, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { packageBinaryRoot, requirePrivateDesktop, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { packageBinaryRoot, requirePrivateDesktop, withReadOnlyRuntime } from './observation/runtime-package.mjs';
 
 const { RuntimeRoot, Observer, ReportPrefix, Case = 'nested-window', NativeMachine = 'I386',
     WindowOwnedConsole = '0', GuestPath } = fixtureOptions(['RuntimeRoot', 'Observer', 'ReportPrefix'],
@@ -37,7 +37,7 @@ const identity = names.map(name => ({ name, sha256: hashFile(path.join(sourceBin
 writeJson(prefix + '.package.json', identity);
 if (!ownedConsole) requirePrivateDesktop(observer, prefix + '.environment.txt');
 
-await withPhysicalRuntimeStage(runtime, observer, async (stage, binary) => {
+await withReadOnlyRuntime(runtime, observer, async (stage, binary) => {
     const launcher = path.join(binary, 'run16.exe');
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
         !/^MVDM_OBSERVER_/i.test(key) && !(GuestPath && /^path$/i.test(key))));
@@ -51,7 +51,7 @@ await withPhysicalRuntimeStage(runtime, observer, async (stage, binary) => {
     } else env.MVDM_OBSERVER_PRIVATE_DESKTOP = '1';
     if (window) env.MVDM_OBSERVER_WINDOW_INPUT = '1';
     const input = Case === 'native' ? 'exit /b 23\r' : [
-        '.\\run16.exe ' + path.join(binary, 'COMMAND.COM'), 'ver', 'mem', 'exit', 'echo S6-PARENT-RETURN', 'exit /b 23', ''
+        '.\\run16.exe --id=4294967295 .\\COMMAND.COM', 'ver', 'mem', 'exit', 'echo S6-PARENT-RETURN', 'exit /b 23', ''
     ].join('\r');
     const args = [launcher, binary, report, cmd, '/d', '--observe-console-input-text', input,
         '--observe-console-line-delay-ms', '1800', '--observation-timeout-ms', '40000'];
@@ -81,5 +81,5 @@ await withPhysicalRuntimeStage(runtime, observer, async (stage, binary) => {
     }
     writeJson(prefix + '.result.json', { case: Case, nativeMachine: NativeMachine, ownedConsole,
         exit: 23, windowOwnerVerified: window, dosAndMem: Case !== 'native' });
-}, { retireOwnedUsers: true });
+});
 console.log('PASS broker I/O ' + Case + ' ' + NativeMachine + ', direct exit 23');

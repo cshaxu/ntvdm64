@@ -530,8 +530,9 @@ static BOOL same_view(const MONITOR_STATE *a,const MONITOR_STATE *b)
         a->horizontal_offset==b->horizontal_offset && a->trace_first==b->trace_first &&
         a->trace_offset==b->trace_offset;
 }
-int wmain(void)
+int wmain(int argc,WCHAR **argv)
 {
+    if(argc>1 && (argc!=2 || !broker_parse_id(argv[1],wcslen(argv[1]),&broker_run16_id)))return ERROR_INVALID_PARAMETER;
     MONITOR_STATE state,painted={0};
     DTASKMGR_WORKER *items=NULL;WORKER_TRACE_NODE *nodes=NULL;
     ULONG count=0,node_count=0,coverage=0;DWORD trace_error=0;

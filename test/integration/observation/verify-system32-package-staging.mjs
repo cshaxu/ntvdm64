@@ -18,7 +18,17 @@ const common = Object.fromEntries(Object.entries(inputs).map(([name, value]) => 
 const output = path.join(run, 'candidate');
 const success = await stageSystem32({ ...common, BaselineRoot: fixture, OutputRoot: output }, path.join(run, 'candidate.log'));
 assert.equal(success.exit, 0, 'Stage failed; see candidate.log');
-assert.equal(verifiedPackageManifest(output).length, 13, 'Expected thirteen components with one package identity');
+const images = verifiedPackageManifest(output);
+assert.equal(images.length, 13);
+const selected = {
+    'run16.exe': common.NativeLauncher, 'ntsrv.exe': common.NativeService, 'ntcon.exe': common.NativeFrontend,
+    'ntvwm.exe': common.NativeWorker, 'ntmon.exe': common.NativeMonitor, 'wow32.dll': common.Wow32,
+    'nthook32.dll': common.NativeHook, 'nthook64.dll': common.NativeHook64
+};
+for (const { name, sha256 } of images) {
+    const source = selected[name.toLowerCase()] || path.join(common.BuildCache, name);
+    assert.equal(hashFile(source), sha256, 'Staging changed linked bytes of ' + name);
+}
 const system = packageBinaryRoot(output);
 assert.equal(system, path.join(output, 'system32'));
 assert.equal(hashFile(path.join(system, 'NTVDM.REG')), hash);
@@ -45,7 +55,6 @@ const negatives = [
     ['outside-diagnostic', { DiagnosticNtvdm: path.join(repo, 'assets/release/ntvdm.exe') }, 'Require a build-owned diagnostic NTVDM image and link map'],
     ['missing-diagnostic-map', { DiagnosticNtvdm: path.join(run, 'absent.exe') }, 'Require a build-owned diagnostic NTVDM image and link map'],
     ['missing-vcdex', { Vcdex: path.join(run, 'absent.dll') }, 'Wrong PE machine input: VCDEX.DLL'],
-    ['empty-identity', { PackageId: '00000000-0000-0000-0000-000000000000' }, 'Native package identity write failed']
 ];
 
 if (common.NativeFrontend) {
@@ -81,4 +90,4 @@ await reject('existing', {}, 'fresh repository-build staging root', output);
 assert.equal(hashFile(manifest), before, 'Existing stage was not preserved');
 writeJson(path.join(run, 'results.json'), { components: 13, overlayMovedByteExactly: true, sourcePreserved: true,
     mixedLayoutRejected: true, conflictingOverlaysRejected: true, rejectedCases: negatives.map(([name]) => name) });
-console.log('PASS system32 staging, identity, registry preservation and rejection cases');
+console.log('PASS system32 staging, unchanged images, registry preservation and rejection cases');

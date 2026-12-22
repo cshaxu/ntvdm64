@@ -56,7 +56,7 @@ for (const [name, variant] of Object.entries(variants)) {
             extra.forEach((field, index) => { row[field] = bytes.readUInt16LE(10 + 2 * index); });
             writeJson(path.join(evidence, 'guest-report.json'), row);
             assert(valid(row), 'Original PrintDlg ' + name + ' contract failed: ' + JSON.stringify(row));
-        }, { testFiles: [probe], freshPackageIdentity: true, retireOwnedUsers: true });
+        }, { testFiles: [probe], retireOwnedUsers: true });
         fs.writeFileSync(path.join(evidence, 'result.exit'), '0\n');
         console.log('PASS original PrintDlg ' + name + ' and guest handle retirement');
     } catch (error) {

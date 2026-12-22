@@ -74,7 +74,7 @@ await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot),observer,async(stage
   retirePhysicalRuntimeUsers(inspectPhysicalRuntimeStage(stage),observer);
   await run(copy,[drive,path.join(out,'retained-drivec')],'retained-copy');
  }
-},{freshPackageIdentity:true,retireOwnedUsers:true});
+},{retireOwnedUsers:true});
 writeJson(path.join(out,'cleanup.json'),{stageRemoved:!fs.existsSync(stageUsed),scopeStopped:true,completionNotInferred:true});
 for(const row of protectedInputs)assert.equal(hashFile(path.join(source,row.name)),row.sha256,'Source installation changed: '+row.name);
 writeJson(path.join(out,'source-unchanged.json'),protectedInputs);

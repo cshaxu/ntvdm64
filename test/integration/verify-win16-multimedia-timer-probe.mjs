@@ -141,7 +141,7 @@ try {
         fs.copyFileSync(binaryReport, pathAt('guest-report.bin'));
         const bytes = fs.readFileSync(binaryReport);
         return userTimer ? checkUserTimer(bytes) : checkMultimedia(bytes, runtime, binary);
-    }, { freshPackageIdentity: true, testFiles: files, retireOwnedUsers: true });
+    }, { testFiles: files, retireOwnedUsers: true });
     fs.writeFileSync(pathAt('result.txt'), witness + '\n');
     fs.writeFileSync(pathAt('exit.txt'), '0\n');
     console.log(witness);

@@ -49,7 +49,7 @@ const result = await withPhysicalRuntimeStage(PackageRoot, observer, async (root
         }
     }
     return observeApplication(root, bin, target, env);
-}, { runtimeImages, testFiles: fixture, testSubdirectory: guest && 'GUEST', freshPackageIdentity: true, retireOwnedUsers: true });
+}, { runtimeImages, testFiles: fixture, testSubdirectory: guest && 'GUEST', retireOwnedUsers: true });
 writeJson(path.join(out, 'result.json'), result);
 console.log('PASS ' + (Mode ?? Case) + ' ' + result.disposition);
 

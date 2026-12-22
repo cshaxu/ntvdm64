@@ -38,7 +38,7 @@ try {
     for (const [name, dir] of [['ntvdm.exe', WorkerBuildRoot], ['wow32.dll', ProviderBuildRoot]]) {
         const image = path.join(dir, name);
         const published = images.find(row => row.Name.toLowerCase() === name);
-        assert(published && published.InputSha256.toUpperCase() === hashFile(image), 'Build does not match release input: ' + name);
+        assert(published && published.Sha256.toUpperCase() === hashFile(image), 'Build does not match release input: ' + name);
         sources.push(image, image + '.map');
     }
     for (const row of images) {

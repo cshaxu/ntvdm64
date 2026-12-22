@@ -13,34 +13,19 @@ export function packageBinaryRoot(root) {
     return system;
 }
 
-function identityTool(args) {
-    const reader = path.join(repo, 'build/.ninja/build-tools/ntvdm-package-id.exe');
-    assert(fs.existsSync(reader), 'Build native tools with tools/build/bootstrap.cmd first');
-    const result = spawnSync(reader, args, { windowsHide: true, encoding: 'utf8', timeout: 10000 });
-    if (result.error) throw result.error;
-    return result;
-}
-
-export function readPackageIdentity(image) {
-    const result = identityTool(['--read', image]);
-    if (result.status !== 0) return null;
-    const identity = result.stdout.trim();
-    assert.match(identity, /^[0-9A-F]{32}$/, 'Invalid package identity reader output');
-    return identity;
-}
-
 export function verifiedPackageManifest(root) {
     const system = packageBinaryRoot(root);
-    const rows = readPackageManifest(path.join(root, 'product-system32-manifest.json')).map(row => {
-        const { Name: name, Machine: machine, PackageId: packageId, Sha256: sha256, InputSha256: inputSha256 } = row;
-        assert.equal(hashFile(path.join(system, name)), sha256.toUpperCase(), 'Package component hash mismatch: ' + name);
-        return { name, machine, packageId, sha256, inputSha256 };
+    const manifest = readPackageManifest(path.join(root, 'product-system32-manifest.json'));
+    assert.equal(manifest.length, components.length);
+    return components.map(name => {
+        const row = manifest.find(item => item.Name.toLowerCase() === name.toLowerCase());
+        assert(row, 'Missing package component: ' + name);
+        const image = path.join(system, name);
+        assert(!fs.lstatSync(image).isSymbolicLink(), 'Redirected package image: ' + name);
+        const sha256 = hashFile(image);
+        assert.equal(sha256, row.Sha256.toUpperCase(), 'Package component hash mismatch: ' + name);
+        return { name: row.Name, machine: row.Machine, sha256 };
     });
-    const parts = rows[0].packageId.split('-');
-    const littleEndian = part => part.match(/../g).reverse().join('');
-    const expected = [...parts.slice(0, 3).map(littleEndian), ...parts.slice(3)].join('').toUpperCase();
-    assert.equal(readPackageIdentity(path.join(system, 'ntsrv.exe')), expected, 'Package manifest identity differs from broker image');
-    return rows;
 }
 
 export function stageSystem32(inputs, log, { prepared = false } = {}) {
@@ -52,30 +37,15 @@ export function stageSystem32(inputs, log, { prepared = false } = {}) {
     });
 }
 
-function packageBrokers(observer) {
-    const result = spawnSync(observer, ['--package-brokers'], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
+export function assertNoConflictingPackageBroker(observer, broker, id = process.pid) {
+    const root = path.dirname(path.dirname(broker));
+    if (fs.existsSync(path.join(root, runtimeStageMarker))) inspectPhysicalRuntimeStage(root);
+    else verifiedPackageManifest(root);
+    assert(Number.isInteger(id) && id > 0 && id <= 0xffffffff);
+    const result = spawnSync(observer, ['--require-free-instance', String(id)],
+        { windowsHide: true, encoding: 'utf8', timeout: 10000 });
     if (result.error) throw result.error;
-    assert.equal(result.status, 0, 'Broker observation failed');
-    return result.stdout.split(/\r?\n/).filter(Boolean).map(line => {
-        const row = /^(\d+)\t([^\t]*)$/.exec(line);
-        assert(row, 'Invalid broker observation');
-        const [, pid, image] = row;
-        return {pid, image};
-    });
-}
-
-export function assertNoConflictingPackageBroker(observer, broker) {
-    const ownIdentity = readPackageIdentity(broker);
-    assert(ownIdentity, 'Unreadable local broker identity');
-    for (const {pid, image} of packageBrokers(observer)) {
-        const identity = image ? readPackageIdentity(image) : null;
-        // A parallel stage can retire before the image query or file read.
-        // An empty path alone does not prove the broker has exited.
-        if (!identity && (!image || !fs.existsSync(image)) &&
-            !packageBrokers(observer).some(current => current.pid === pid)) continue;
-        assert(identity && identity !== ownIdentity,
-            'Existing live broker ' + pid + ' ' + image + '; no test ownership');
-    }
+    assert.equal(result.status, 0, 'Existing live broker or instance unavailable: ' + id);
 }
 
 export function invokeRuntimeCmd(script, args, timeout = 120000) {
@@ -89,8 +59,8 @@ export function invokeRuntimeCmd(script, args, timeout = 120000) {
 const runtimeStageMarker = '.ntvdm64-test-stage.json';
 
 export function stagePhysicalRuntime(packageRoot, {
-    runtimeImages, topLevelNames, freshPackageIdentity, testFiles, testSubdirectory,
-    testInBinary, nativePeers, bindTestIdentity, replaceTestFiles
+    runtimeImages, topLevelNames, testFiles, testSubdirectory,
+    testInBinary, nativePeers, testBesideBinary, replaceTestFiles
 } = {}) {
     const source = fs.realpathSync(packageRoot);
     assert(!runtimeImages || runtimeImages.length, 'At least one runtime image is required');
@@ -102,8 +72,7 @@ export function stagePhysicalRuntime(packageRoot, {
     }
     if (testSubdirectory) args.push('-TestSubdirectory', testSubdirectory);
     if (testInBinary) args.push('-TestInBinary');
-    if (freshPackageIdentity) args.push('-FreshPackageIdentity');
-    if (bindTestIdentity) args.push('-BindTestIdentity');
+    if (testBesideBinary) args.push('-TestBesideBinary');
     if (replaceTestFiles) args.push('-ReplaceTestFiles');
     const result = invokeRuntimeCmd('build/.ninja/build-tools/stage-runtime.cmd', args);
     const root = result.stdout.trim();
@@ -190,6 +159,19 @@ export function retirePhysicalRuntimeStage(stage, observer) {
     const retired = retirePhysicalRuntimeUsers(stage, observer);
     removeVerifiedStageDirectory(stage.root);
     return retired;
+}
+
+// Caller must use a private observer job and never modify the product directory.
+// A long source path still needs one physical short stage for DOS.
+export async function withReadOnlyRuntime(packageRoot, observer, run) {
+    const root = fs.realpathSync(packageRoot);
+    if (!/^O:\\tmp\\n[0-9a-f]{3}$/i.test(root))
+        return withPhysicalRuntimeStage(root, observer, run);
+    const binary = packageBinaryRoot(root);
+    assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
+    const result = await run(root, binary);
+    assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
+    return result;
 }
 
 export async function withPhysicalRuntimeStage(packageRoot, observer, run, options) {

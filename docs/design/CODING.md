@@ -104,6 +104,7 @@ selected `common-root.lib` is usable by all native EXEs without depending on
 worker-base or EXE-private implementations. A consumer with no product-file
 lookup does not acquire an artificial lookup merely to use the library.
 Product root is not a global environment override or RPC identity check.
+The connected broker owns the runtime root. See the [instance selection rule](../rules/CODING.md#instance-selection) for launch and propagation.
 
 Guest directory facades use the explicit NtvdmGetWindowsDirectoryA/W and
 NtvdmGetSystemDirectoryA/W names. Host Windows directory APIs retain their

@@ -1,3 +1,4 @@
+#include "common/base_srv/scope.h"
 #include "common/base_srv/frontend_client.h"
 #include "common/protocol/frontend_instance.h"
 static common_frontend_key rejected_frontend;
@@ -272,8 +273,8 @@ static int frontend_root_parent(void)
     REQUIRE(SetEnvironmentVariableA("NTVDM_RPC_TEST_ROOT",text));
     REQUIRE(GetModuleFileNameA(NULL,executable,MAX_PATH));
     for (index=0;index<2;++index) {
-        sprintf_s(command,sizeof(command),"\"%s\" %s",executable,
-            index ? "--frontend-root-stale" : "--frontend-root-child");
+        sprintf_s(command,sizeof(command),"\"%s\" %s --id=%lu",executable,
+            index ? "--frontend-root-stale" : "--frontend-root-child",broker_run16_id);
         REQUIRE(CreateProcessA(NULL,command,NULL,NULL,TRUE,CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
         CloseHandle(child.hThread);
         if (WaitForSingleObject(child.hProcess,10000)!=WAIT_OBJECT_0) {
@@ -354,7 +355,7 @@ static int ntvwm_reuse_child(char **argv)
          * its Win64 target must reuse the same CUI carrier after Win32 exit 73.
          * Binding still checks that request's admitted machine/subsystem. */
         REQUIRE(GetSystemDirectoryW(native,MAX_PATH) && !wcscat_s(native,MAX_PATH,L"\\cmd.exe"));
-        REQUIRE(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" \"%ls\" /d /c exit /b 61",launcher,native)>0);
+        REQUIRE(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b 61",launcher,broker_run16_id,native)>0);
         startup.dwFlags=STARTF_USESTDHANDLES;
         startup.hStdInput=GetStdHandle(STD_INPUT_HANDLE);
         startup.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);startup.hStdError=GetStdHandle(STD_ERROR_HANDLE);
@@ -387,8 +388,8 @@ static int ntvwm_reuse_launcher(HANDLE frontend,DWORD expected)
     input=CreateFileW(L"NUL",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,&attributes,OPEN_EXISTING,0,NULL);
     REQUIRE(input!=INVALID_HANDLE_VALUE);
     startup.dwFlags=STARTF_USESTDHANDLES;startup.hStdInput=input;startup.hStdOutput=startup.hStdError=log;
-    REQUIRE(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --ntvwm-reuse-child %lx %lx %lu",
-        image,(ULONG)(ULONG_PTR)inherited[0],(ULONG)(ULONG_PTR)inherited[1],expected)>0);
+    REQUIRE(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" --ntvwm-reuse-child %lx %lx %lu --id=%lu",
+        image,(ULONG)(ULONG_PTR)inherited[0],(ULONG)(ULONG_PTR)inherited[1],expected,broker_run16_id)>0);
     REQUIRE(CreateProcessW(image,command,NULL,NULL,TRUE,CREATE_NO_WINDOW,NULL,NULL,&startup,&process));
     CloseHandle(log);CloseHandle(input);
     CloseHandle(process.hThread);CloseHandle(inherited[0]);CloseHandle(inherited[1]);CloseHandle(execution);
@@ -427,7 +428,7 @@ static int ntvwm_public_startup(void)
     /* Both public launchers start without a worker. The production reservation
      * lock, not fixture serialization, must prevent duplicate NTVWM creation. */
     for(index=0;index<2;++index) {
-        REQUIRE(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" \"%ls\" /d /c exit /b %lu",image,native,61ul+index)>0);
+        REQUIRE(swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu \"%ls\" /d /c exit /b %lu",image,broker_run16_id,native,61ul+index)>0);
         REQUIRE(CreateProcessW(image,line,NULL,NULL,TRUE,CREATE_NO_WINDOW|CREATE_SUSPENDED,
             NULL,NULL,&startup,&children[index]));
     }
@@ -741,6 +742,13 @@ done:
 
 int main(int argc,char **argv)
 {
+    broker_run16_id=GetCurrentProcessId();
+    if(argc>1 && !strncmp(argv[1],"--id=",5)) {
+        if(!broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
+        ++argv;--argc;
+    } else if(argc>1 && !strncmp(argv[argc-1],"--id=",5)) {
+        if(!broker_parse_startup_id(argv[--argc]))return ERROR_INVALID_PARAMETER;
+    }
     {
         WCHAR executable[MAX_PATH],*name;
         REQUIRE(GetModuleFileNameW(NULL,executable,ARRAYSIZE(executable)));

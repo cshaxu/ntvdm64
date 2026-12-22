@@ -69,7 +69,7 @@ await withPhysicalRuntimeStage(PackageRoot,observer,async(stage,binary)=>{
   await new Promise(r=>setTimeout(r,2000));
  }
  writeJson(out+'/run.json',await run);
-},{freshPackageIdentity:true,retireOwnedUsers:true});
+},{retireOwnedUsers:true});
 for(const f of ['DESKBOOT.BIN','DESKRDY.BIN'])if(fs.existsSync(drive+'/'+f))fs.copyFileSync(drive+'/'+f,out+'/'+f);
 for(const row of input)assert.equal(hashFile(path.join(Source,row.name)),row.sha256);
 const desktop=fs.existsSync(out+'/DESKRDY.BIN');

@@ -19,7 +19,7 @@ export async function buildPagedSnapshot(log) {
 }
 
 export function bindPagedMap(stage, map, workerInput = path.join(path.dirname(map), 'ntvdm.exe')) {
-    const [{ inputSha256 } = {}] = verifiedPackageManifest(stage).filter(row => row.name.toLowerCase() === 'ntvdm.exe');
+    const [{ sha256: inputSha256 } = {}] = verifiedPackageManifest(stage).filter(row => row.name.toLowerCase() === 'ntvdm.exe');
     assert(inputSha256 && hashFile(workerInput).toLowerCase() === inputSha256.toLowerCase(),
         'Link MAP must come from the selected package worker input');
     return fs.realpathSync(map);

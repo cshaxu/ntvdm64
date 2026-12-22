@@ -85,7 +85,7 @@ DWORD nthook_install(HANDLE child,const nthook_context *context,DWORD mode)
         if(launcher)mode=NATIVE_HOOK_LAUNCHER;
     }
     if(context->creation_flags && mode!=NATIVE_HOOK_LAUNCHER)return ERROR_INVALID_PARAMETER;
-    error=win32_match_resource_id(BROKER_PACKAGE_RESOURCE,mode==NATIVE_HOOK_LAUNCHER ? context->launcher : hook);
+    error=win32_match_version(mode==NATIVE_HOOK_LAUNCHER ? context->launcher : hook);
     if(error)return error;
     if(mode==NATIVE_HOOK_INTERCEPT) {
         flags=GetFileAttributesW(hook);
@@ -99,6 +99,7 @@ DWORD nthook_install(HANDLE child,const nthook_context *context,DWORD mode)
         if(source && (error=win32_handle_duplicate(GetCurrentProcess(),source,child,&attached[i])))goto failed;
     }
     header->version=NATIVE_HOOK_VERSION;header->mode=mode;header->machine=machine;
+    header->run16_id=context->run16_id;
     header->flags=context->creation_flags;
     header->frontend=(ULONG_PTR)attached[0];header->execution=(ULONG_PTR)attached[1];
     header->launcher_offset=sizeof(*header);

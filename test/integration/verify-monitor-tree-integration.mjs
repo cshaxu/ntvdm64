@@ -161,5 +161,5 @@ await withPhysicalRuntimeStage(PackageRoot, observer, (stage, binary) =>
                 await delay(100);
             }
         }
-    })), { freshPackageIdentity: true, testFiles: [monitorSource, guiSource], bindTestIdentity: true,
+    })), { testFiles: [monitorSource, guiSource], testBesideBinary: true,
     replaceTestFiles: true, retireOwnedUsers: true });

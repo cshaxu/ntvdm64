@@ -169,7 +169,7 @@ async function observeAudio(name, item) {
             controller.abort();
             await Promise.all([audio, guest]);
         }
-    }, { testFiles: [file], freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: [file], retireOwnedUsers: true });
     const witness = 'PASS ' + name + ' guest verdict and rendered tone sequence';
     fs.writeFileSync(path.join(out, 'result.txt'), witness + '\n');
     console.log(witness);

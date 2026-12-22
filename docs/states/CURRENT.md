@@ -2,22 +2,22 @@
 
 ## Current Work
 
-**Active: M0 T513 S11** - D common, P8 minimal client and service transactions.
+**Active: M0 T513 S11** - D common, P9 runtime instance selection.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S11 Ordinary Mode, P8 |
+| Identifier Mode | M0 T513 S11 Ordinary Mode, P9 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved parallel BaseSrv redesign, protocol and caller changes with net reduction. |
+| Admission And Approval | Owner approved P9. Decouple service selection from packaging without environment variables. Inherited context wins even for zero, then --id, then zero. |
 | Objective | Rebuild shared contracts with minimal state. Target 500 lines. Reduce total code. |
 | Non-goals | No weakening product semantics, relocation for line counts or S12 admission. |
-| Reference Baseline | 7de2b7689f after S10, P8 baseline 78455c1c56. |
+| Reference Baseline | 7de2b7689f after S10, P9 baseline dae24e20d4. |
 | Files And ABI Surface | src/common, clients, service, tests and build contracts. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | P8 from-B Large t513s11m passed 706 unit executions and 47/47 gates. Dual publication verified. |
+| Verification | P9 from-A Large t513s11r passed 808 unit executions and 47/47 gates. Dual publication verified. |
 | Expected Markers | Baseline 60 inputs, 4,378 lines. Account for generated code and outside changes. |
 | Asset Needs | Existing release, tools and integration guests. |
 | Reporting Requirements | Record size and constraints in [S11 evidence](../etc/evidence/t513-s11.md). |
@@ -26,7 +26,7 @@ See the [remaining sequence](../proposals/proposal-layer-quality-architecture-00
 | Original Owner Request | Rebuild common in parallel with a 500-line target and net project reduction. |
 | Similar-Issue Sweep | BaseSrv and sibling RPC clients, protocol contracts, codecs and ownership of release paths. |
 
-P8 checkpoint t513s11m reduced common from 4,378 to 2,455 lines. S11 remains
+P9 completed at 2,474 common lines, down from 4,378 at admission. S11 remains
 open. The 500-line target has not been met.
 
 ## S10 Closure Record

@@ -1,14 +1,13 @@
 import { cmake } from '../../support/cmake.mjs';
-import { packageComponents } from '../../support/package-manifest.mjs';
+import { packageComponents, readPackageManifest } from '../../support/package-manifest.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import childProcess, { spawn, spawnSync } from 'node:child_process';
-import { syncBuiltinESMExports } from 'node:module';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
-import { assertNoConflictingPackageBroker, invokeRuntimeCmd, packageBinaryRoot, readPackageIdentity, removePhysicalRuntimeStage,
+import { packageBinaryRoot, removePhysicalRuntimeStage,
     stagePhysicalRuntime } from '../../integration/observation/runtime-package.mjs';
 
 const { BuildRoot, Observer, Scope } = fixtureOptions(['BuildRoot'], ['Observer', 'Scope']);
@@ -16,7 +15,7 @@ assert(!Scope || Scope === 'delivery');
 const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
 const assets = path.join(repo, 'assets/release');
-const tool = path.join(repo, 'build/.ninja/build-tools/ntvdm-package-id.exe');
+const tool = path.join(repo, 'build/.ninja/build-tools/ntvdm-stage.exe');
 const manifestTool = path.join(repo, 'tools/build/native/package-manifest.cmake');
 const native = (...args) => {
     const validation = args[0] === '--manifest';
@@ -34,14 +33,6 @@ function success(...args) {
     assert.equal(result.status, 0, 'Native command failed: ' + args.join(' ') + '\n' + result.stderr);
     return result.stdout.trim();
 }
-const zero = '00000000-0000-0000-0000-000000000000';
-const id = success('--new');
-assert.match(id, /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);
-assert.notEqual(id, zero);
-function idBytes(uuid) {
-    const parts = uuid.split('-');
-    return [...parts.slice(0, 3).map(part => part.match(/../g).reverse().join('')), ...parts.slice(3)].join('').toUpperCase();
-}
 for (const [arch, wrong, name] of [['x86', 'x64', 'ntvdm.exe'], ['x64', 'x86', 'run16.exe']]) {
     const input = path.join(assets, name);
     const hash = hashFile(input);
@@ -49,8 +40,6 @@ for (const [arch, wrong, name] of [['x86', 'x64', 'ntvdm.exe'], ['x64', 'x86', '
     success('--machine', arch, input);
     assert.notEqual(native('--machine', wrong, input).status, 0);
     fs.copyFileSync(input, copy);
-    success(id, copy);
-    assert.equal(readPackageIdentity(copy), idBytes(id));
     success('--machine', arch, copy);
     assert.equal(hashFile(input), hash);
 }
@@ -65,40 +54,14 @@ for (const kind of ['empty', 'signature', 'offset', 'magic']) {
 }
 assert.notEqual(native('--machine', 'arm64', invalid).status, 0);
 assert.notEqual(native('--machine', 'x86', path.join(out, 'missing.exe')).status, 0);
-assert.notEqual(native(zero, path.join(out, 'run16.exe')).status, 0);
-console.log('PASS native UUID, stamp/read, machine and malformed images');
-
-// Replay the observer wire output while keeping the real package ID reader.
-function checkBrokerSnapshots(...snapshots) {
-    const run = spawnSync;
-    try {
-        childProcess.spawnSync = (file, args, options) => {
-            if (file !== observer) return run(file, args, options);
-            assert.deepEqual(args, ['--package-brokers']);
-            assert(snapshots.length, 'Unexpected broker recheck');
-            const stdout = snapshots.shift();
-            return { status: stdout === null ? 1 : 0, stdout };
-        };
-        syncBuiltinESMExports();
-        assertNoConflictingPackageBroker(observer, path.join(assets, 'ntsrv.exe'));
-    } finally {
-        childProcess.spawnSync = run;
-        syncBuiltinESMExports();
-    }
-    assert.equal(snapshots.length, 0);
-}
-const unknownBroker = '10028\t\r\n';
-checkBrokerSnapshots(unknownBroker, '');
-assert.throws(() => checkBrokerSnapshots(unknownBroker, unknownBroker), /Existing live broker 10028/);
-assert.throws(() => checkBrokerSnapshots(unknownBroker, null), /Broker observation failed/);
-console.log('PASS unknown broker image requires independent evidence of retirement');
+console.log('PASS machine and malformed images');
 
 const manifest = path.join(assets, 'release-manifest.json');
 const baseline = fs.readFileSync(manifest, 'utf8').replace(/^\uFEFF/, '');
-const rows = JSON.parse(baseline);
+const rows = readPackageManifest(manifest);
 const lines = success('--manifest', manifest).split(/\r?\n/);
 assert.equal(lines.length, rows.length);
-for (const row of rows) assert(lines.includes([row.Name, row.Machine, row.PackageId, row.Sha256, row.InputSha256].join(' ')));
+for (const row of rows) assert(lines.includes([row.Name, row.Machine, row.Sha256].join(' ')));
 const trial = path.join(out, 'manifest.json');
 for (const omit of [['VCDEX.DLL', 'NTVDMD.DLL', 'VJOY.DLL'], ['NTVDMD.DLL', 'VJOY.DLL'], ['VJOY.DLL']]) {
     const subset = rows.filter(row => !omit.includes(row.Name));
@@ -112,8 +75,8 @@ const invalidManifests = {
     unknown: baseline.replaceAll('"Name":', '"Unknown":'),
     path: baseline.replaceAll('system32', '..'),
     hash: baseline.replaceAll(rows[0].Sha256, 'not-a-hash'),
-    uuid: baseline.replaceAll(rows[0].PackageId, zero),
-    mixed: JSON.stringify([{ ...rows[0], PackageId: id }, ...rows.slice(1)]),
+    emptyDigest: JSON.stringify([{ ...rows[0], Sha256: '' }, ...rows.slice(1)]),
+    wrongMachine: JSON.stringify([{ ...rows[0], Machine: 0 }, ...rows.slice(1)]),
     trailing: baseline + 'x',
     truncated: baseline.slice(0, baseline.lastIndexOf(']')),
     duplicateImage: JSON.stringify([...rows, rows[0]]),
@@ -123,11 +86,12 @@ const invalidManifests = {
 };
 for (const [name, value] of Object.entries(invalidManifests)) {
     fs.writeFileSync(trial, value);
+    assert.throws(() => readPackageManifest(trial), undefined, name);
     const result = native('--manifest', trial);
     assert.notEqual(result.status, 0, name);
     assert.equal(result.stdout, '', 'Malformed manifest emitted rows: ' + name);
 }
-console.log('PASS manifest fields, supported component sets, BOM and twelve malformed manifests');
+console.log('PASS manifest fields, supported component sets, BOM and malformed manifests');
 
 const pkg = path.join(out, 'package');
 const system = path.join(pkg, 'system32');
@@ -192,54 +156,14 @@ function rejects(options, source = pkg) {
     removePhysicalRuntimeStage(stage, observer);
     assert.fail('Unexpected stage success: ' + JSON.stringify(options));
 }
-for (const fresh of [false, true]) {
-    withStage(pkg, { freshPackageIdentity: fresh }, root => {
-        const staged = read(path.join(root, manifestName));
-        const ids = new Set(staged.map(row => row.PackageId));
-        assert.equal(ids.size, 1);
-        const [uuid] = ids;
-        assert.equal(uuid === rows[0].PackageId, !fresh);
-        for (const row of staged) {
-            const file = path.join(root, row.RelativePath);
-            const prior = rows.find(original => original.Name === row.Name);
-            assert.equal(hashFile(file), row.Sha256);
-            assert.equal(readPackageIdentity(file), idBytes(uuid));
-            assert.equal(row.Machine, prior.Machine);
-            assert.equal(row.InputSha256, prior.InputSha256);
-        }
-    });
-}
-const assertSource = () => {
-    for (const row of rows) assert.equal(hashFile(path.join(pkg, row.RelativePath)), row.Sha256);
-};
-assertSource();
-const bad = rows.map(row => ({ ...row }));
-bad.at(-1).Sha256 = '0'.repeat(64);
-writeJson(path.join(pkg, manifestName), bad);
-assert.notEqual(invokeRuntimeCmd('build/.ninja/build-tools/refresh-package.cmd', [pkg]).status, 0);
-assertSource();
-assert(fs.existsSync(path.join(pkg, manifestName)));
-fs.copyFileSync(manifest, path.join(pkg, manifestName));
-console.log('PASS physical copy and refresh, resource identity, provenance and all-input preflight');
-
-// The last file matches its declared hash but cannot accept a PE resource.
-// This fails after the earlier images have changed, unlike the preflight case.
-const partial = path.join(out, 'partial refresh');
-fs.mkdirSync(partial);
-const broken = rows.map(row => ({ ...row }));
-for (const row of broken) fs.copyFileSync(path.join(system, row.Name), path.join(partial, row.Name));
-const last = path.join(partial, broken.at(-1).Name);
-fs.writeFileSync(last, 'not a PE image');
-broken.at(-1).Sha256 = hashFile(last);
-writeJson(path.join(partial, manifestName), broken);
-const interrupted = invokeRuntimeCmd('build/.ninja/build-tools/refresh-package.cmd', [partial]);
-assert.notEqual(interrupted.status, 0);
-assert.match(interrupted.stderr, /Package identity write failed/);
-assert.notEqual(readPackageIdentity(path.join(partial, broken[0].Name)), idBytes(broken[0].PackageId));
-assert(!fs.existsSync(path.join(partial, manifestName)));
-assert(!fs.existsSync(path.join(partial, 'package-identity.pending')));
-assertSource();
-console.log('PASS incomplete batch stamp invalidates the manifest and leaves source intact');
+withStage(pkg, {}, root => {
+    assert.deepEqual(read(path.join(root, manifestName)), rows);
+    for (const row of rows) {
+        assert.equal(hashFile(path.join(root, row.RelativePath)), row.Sha256);
+        assert.equal(hashFile(path.join(pkg, row.RelativePath)), row.Sha256);
+    }
+});
+console.log('PASS unchanged physical copies and source hashes');
 
 for (const name of ['builds', 'logs', 'logs2', 'empty']) fs.mkdirSync(path.join(pkg, name));
 const hidden = path.join(pkg, 'hidden.txt');
@@ -266,13 +190,13 @@ const flat = path.join(out, 'flat');
 fs.mkdirSync(flat);
 for (const row of rows) fs.copyFileSync(path.join(system, row.Name), path.join(flat, row.Name));
 fs.copyFileSync(manifest, path.join(flat, manifestName));
-withStage(flat, { freshPackageIdentity: true }, root => {
+withStage(flat, {}, root => {
     assert(!fs.existsSync(path.join(root, 'system32')));
     assert.equal(read(path.join(root, markerName)).binaries.length, 5);
 });
 fs.copyFileSync(path.join(system, 'run16.exe'), path.join(pkg, 'run16.exe'));
 try { rejects({}); } finally { fs.unlinkSync(path.join(pkg, 'run16.exe')); }
-const unicode = path.join(out, '测试 source');
+const unicode = path.join(out, 'ÃƒÂ¦Ã‚ÂµÃ¢â‚¬Â¹ÃƒÂ¨Ã‚Â¯Ã¢â‚¬Â¢ source');
 fs.mkdirSync(unicode);
 fs.copyFileSync(path.join(system, 'run16.exe'), path.join(unicode, 'run16.exe'));
 withStage(unicode, { runtimeImages: ['run16.exe'] }, root => {
@@ -321,24 +245,19 @@ for (const invalid of [test, path.join(out, 'missing.dll'), out, path.join(asset
 const bound = path.join(out, 'bound-monitor.exe');
 fs.copyFileSync(path.join(assets, 'ntmon.exe'), bound);
 const boundHash = hashFile(bound);
-for (const fresh of [true, false]) {
-    withStage(pkg, { freshPackageIdentity: fresh, testFiles: [bound], bindTestIdentity: true }, root => {
-        const binary = packageBinaryRoot(root);
-        const identity = readPackageIdentity(path.join(binary, 'ntsrv.exe'));
-        assert.equal(readPackageIdentity(path.join(binary, 'bound-monitor.exe')), identity);
-        if (fresh) assert.notEqual(readPackageIdentity(bound), identity);
-        else assert.equal(hashFile(path.join(binary, 'ntsrv.exe')), hashFile(path.join(system, 'ntsrv.exe')));
-        assert.equal(hashFile(bound), boundHash);
-        assert(!fs.existsSync(path.join(root, 'stage-identities.tmp')));
-    });
-}
-for (const options of [{ freshPackageIdentity: true }, { freshPackageIdentity: true, testFiles: [test] },
-    { testFiles: [path.join(out, 'run16.exe')], replaceTestFiles: true }]) rejects({ ...options, bindTestIdentity: true });
-console.log('PASS native peer and identity-bound attachments, preserved sources and rejection controls');
+withStage(pkg, { testFiles: [bound], testBesideBinary: true }, root => {
+    const binary = packageBinaryRoot(root);
+    assert.equal(hashFile(path.join(binary, 'bound-monitor.exe')), boundHash);
+    assert.equal(hashFile(path.join(binary, 'ntsrv.exe')), hashFile(path.join(system, 'ntsrv.exe')));
+    assert.equal(hashFile(bound), boundHash);
+});
+for (const options of [{}, { testFiles: [invalid], testInBinary: true },
+    { testFiles: [path.join(out, 'run16.exe')], replaceTestFiles: true }]) rejects({ ...options, testBesideBinary: true });
+console.log('PASS native peer and adjacent attachments, preserved sources and rejection controls');
 
-const activeStage = stagePhysicalRuntime(pkg, { freshPackageIdentity: true });
+const activeStage = stagePhysicalRuntime(pkg, {});
 const executable = path.join(packageBinaryRoot(activeStage.root), 'ntsrv.exe');
-const child = spawn(executable, [], { windowsHide: true, stdio: 'ignore' });
+const child = spawn(executable, ['--id=' + process.pid], { windowsHide: true, stdio: 'ignore' });
 const exit = once(child, 'exit');
 try {
     await once(child, 'spawn');

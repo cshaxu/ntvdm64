@@ -115,7 +115,7 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
         const pinRecord = () => fs.existsSync(pinLog) && read(pinLog).includes('pinned pid=' + reported[1] + ' created=');
         while (!pinRecord() && !ended && Date.now() < deadline) await delay(25);
         assert(pinRecord() && !ended && ownedBroker(), 'Original broker was not pinned before final snapshot');
-        const queried = await runOwned(probe, ['--snapshot', final], { timeout: 10000, stdout: final + '.stdout', stderr: final + '.stderr' });
+        const queried = await runOwned(probe, ['--snapshot', final, String(process.pid)], { timeout: 10000, stdout: final + '.stdout', stderr: final + '.stderr' });
         assert.equal(queried.exit, 0, 'Final service snapshot failed');
         assert(!ended && ownedBroker() && !/^exit=/m.test(read(pinLog)), 'Pinned broker retired during final snapshot');
     } finally {
@@ -135,4 +135,4 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
     assert(!liveFrontend(), 'Empty frontend did not retire');
     writeJson(evidence('result.json'), { passed: true, cases, checkpoints: rows.length, owner, generation, epoch, naturalFrontendRetirement: true });
     console.log('PASS DDWWDDWW: real input/output, frontend continuity, DOS task restore and retirement');
-}, { freshPackageIdentity: true, testFiles: files, bindTestIdentity: true, retireOwnedUsers: true });
+}, { testFiles: files, testBesideBinary: true, retireOwnedUsers: true });

@@ -599,3 +599,13 @@ obsolete implementation contracts rather than adding overlapping test layers.
 
 Apply the [unit-test hierarchy](ARCHITECTURE.md#unit-test-hierarchy) to
 unit-test placement, dependencies and assertion ownership.
+
+### Instance selection
+
+Parse --id=N with the common unsigned decimal DWORD parser. In run16 retain
+the original target tail and consume only launcher options. A copied launch
+context, including ID zero, takes precedence over a valid option. Otherwise
+use the option or zero. Pass selection through internal startup fields only.
+Never use environment variables, guest arguments, mirrored code or a
+capability value to store or infer it. Keep the v6 child packet reserved
+field zero and its layout identical at both pointer widths.

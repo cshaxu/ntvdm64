@@ -128,7 +128,7 @@ try {
         } finally {
             if (fs.existsSync(witness)) fs.copyFileSync(witness, evidenceWitness);
         }
-    }, { freshPackageIdentity: true, testFiles, retireOwnedUsers: true });
+    }, { testFiles, retireOwnedUsers: true });
     const witness = 'PASS real Win16 ' + Case + ' guest witness and isolated cleanup';
     fs.writeFileSync(path.join(evidence, 'result.txt'), witness + '\n');
     fs.writeFileSync(exitFile, '0\n');

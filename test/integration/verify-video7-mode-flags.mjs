@@ -41,6 +41,6 @@ for (const mode of AllModes === 'both' ? ['default', 'all'] : [AllModes]) {
         assert(text.includes(witness) && !text.includes('VIDEO7_MODE_FLAGS_FAIL'), 'Video7 BIOS mode flags failed');
         results.push({ mode, modes, witness, observerExitCode: result.exit, workerSha256: hashFile(path.join(binary, 'ntvdm.exe')), probeSha256 });
         console.log(witness);
-    }, { freshPackageIdentity: true, testFiles: [input], retireOwnedUsers: true });
+    }, { testFiles: [input], retireOwnedUsers: true });
 }
 writeJson(path.join(out, 'result.json'), results);

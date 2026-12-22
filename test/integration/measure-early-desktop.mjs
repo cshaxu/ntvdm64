@@ -50,4 +50,4 @@ await withPhysicalRuntimeStage(fs.realpathSync(PackageRoot), observer, async (st
         observerToInitAppMs: ready ? at - start : null, initAppToObserverExitMs: ready && exited ? end - at : null });
     assert(ready && start <= at && at <= end, 'Missing fresh InitApp receipt');
     assert(exited, 'No normal launcher exit after ExitWindows request');
-}, { freshPackageIdentity: true, retireOwnedUsers: true });
+}, { retireOwnedUsers: true });

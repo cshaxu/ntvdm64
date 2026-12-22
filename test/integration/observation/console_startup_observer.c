@@ -9,6 +9,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <mmsystem.h>
+#include "common/base_srv/scope.h"
 #include <tlhelp32.h>
 #include <dbghelp.h>
 #include <stdio.h>
@@ -2945,6 +2946,23 @@ int main(int argc, char **argv)
     int report_failed = 0;
     BOOL own_job = FALSE;
 
+    if (argc == 3 && !strcmp(argv[1], "--require-free-instance")) {
+        broker_rpc_scope scope;
+        RPC_WSTR endpoint=NULL;
+        RPC_BINDING_HANDLE binding=NULL;
+        broker_run16_id=strtoul(argv[2],NULL,10);
+        if(!broker_run16_id || !broker_rpc_capture_scope(&scope))return 1;
+        if(RpcStringBindingComposeW(NULL,(RPC_WSTR)L"ncalrpc",NULL,
+            (RPC_WSTR)scope.endpoint,NULL,&endpoint))return 1;
+        RPC_STATUS status=RpcBindingFromStringBindingW(endpoint,&binding);
+        RpcStringFreeW(&endpoint);
+        if(status)return 1;
+        status=RpcMgmtIsServerListening(binding);
+        RpcBindingFree(&binding);
+        if(status==RPC_S_NOT_LISTENING || status==RPC_S_SERVER_UNAVAILABLE)return 0;
+        fprintf(stderr,"Instance %lu RPC status %ld\n",broker_run16_id,status);
+        return 1;
+    }
     if (argc == 2 && strcmp(argv[1], "--package-brokers") == 0)
         return observe_package_processes(NULL, FALSE);
     if ((argc == 6 || argc == 7) && strcmp(argv[1], "--stop-exact-package-process") == 0)
@@ -3184,6 +3202,15 @@ int main(int argc, char **argv)
                                                    sizeof(command_line),
                                                    &command_length, argv[1])) {
             return 68;
+        }
+        if (argc >= 6 && !strcmp(argv[argc-2], "--observe-run16-id")) {
+            char option[32];
+            const char *id = argv[argc-1];
+            if (!*id || id[strspn(id, "0123456789")] || strlen(id)>10 ||
+                strtoull(id,NULL,10)>MAXDWORD) return 68;
+            snprintf(option,sizeof(option),"--id=%s",id);
+            if (!append_command_line_argument(command_line,sizeof(command_line),&command_length,option)) return 68;
+            argc-=2;
         }
         if (argc == 4) {
             if (!append_command_line_argument(command_line, sizeof(command_line),

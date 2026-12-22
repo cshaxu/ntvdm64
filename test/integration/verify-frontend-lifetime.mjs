@@ -63,6 +63,6 @@ for (const name of cases) {
                 if (fs.existsSync(source)) fs.copyFileSync(source, path.join(out, name + '-' + marker), fs.constants.COPYFILE_EXCL);
             }
         }
-    }, { freshPackageIdentity: true, testFiles: [fixture, guest], retireOwnedUsers: true });
+    }, { testFiles: [fixture, guest], retireOwnedUsers: true });
 }
 writeJson(path.join(out, 'results.json'), { expanded, window, rows });

@@ -31,7 +31,7 @@ const ui = MonitorUi && fs.realpathSync(MonitorUi);
 const testFiles = [monitor, ...(ui ? [ui] : [])];
 assert(new Set(testFiles.map(file => path.basename(file).toLowerCase())).size === testFiles.length, 'Conflicting monitor fixture names');
 await withPhysicalRuntimeStage(RuntimeRoot, observer, observe, {
-    freshPackageIdentity: true, testFiles, bindTestIdentity: true, replaceTestFiles: true, retireOwnedUsers: true
+    testFiles, testBesideBinary: true, replaceTestFiles: true, retireOwnedUsers: true
 });
 
 async function observe(stage, binary) {

@@ -1,0 +1,4 @@
+#include "version.h"
+#define TEXT_OF_(x) #x
+#define TEXT_OF(x) TEXT_OF_(x)
+NTVDM_VERSION RCDATA { APP_VERSION, "/", TEXT_OF(APP_PROTOCOL_VERSION) }

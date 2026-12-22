@@ -91,8 +91,8 @@ Integration preparation scripts live in `test/integration/setup`. Native observe
 guest stimulus and runtime diagnostics live in `test/integration/observation`.
 Tool unit tests follow the tool tree in `test/tools` and tool integration tests live in `test/integration/tools`.
 
-For package identity, staging or broker ownership changes, run the focused
-regression with `node test/tools/build/Test-PackageIdentityTool.mjs --build-root build/package-id-check`
+For instance selection, staging or broker ownership changes, run the focused
+regression with `node test/tools/build/Test-PackageStage.mjs --build-root build/package-stage-check`
 using a fresh output directory, built native tools, the x64 console startup
 observer and `assets/release`. The test replays missing broker image paths
 with a retired PID, a still-listed PID and a failed second enumeration.
@@ -128,7 +128,7 @@ installed paths and applies the test profile there. Win95 hive relocation
 requires a destination the same length as the path recorded in the hive.
 Keep `--probe-install-root` (or Full's `--win95-probe-root`) unset unless a
 specific fresh destination is needed. Keep source paths and the product
-package identity with the results. If a default is missing, select an approved
+manifest digest with the results. If a default is missing, select an approved
 alternate explicitly or record the gate as blocked.
 
 Win1.01 and Win2.03 setup tool tests use the constructed fixtures described
@@ -162,7 +162,7 @@ Use the Win31 setup modes and Win95 launch matrix runners for scheduling and
 mouse checks. The S44 witness runs through
 `integration/verify-s44-vdd-shadow.mjs` with `--package-root`, `--observer`,
 `--vdd` and `--log-root`. Select `--case startup|memory|terminate|multiline`
-or `--worker-loss` for worker replacement. Run the read-only package identity
+or `--worker-loss` for worker replacement. Run the read-only component integrity
 check with `integration/observation/verify-cleanup-identity.mjs --output-root <fresh-build-path>`.
 `integration/verify-run16-service-loss.mjs` checks a native CMD/PING or WOW
 WinMine request using `--kind native|wow`. The WOW case requires `--readiness-probe`
@@ -453,3 +453,13 @@ audible span within 120 ms of the source WAV and require a 20-segment cosine
 similarity of at least 0.95. Reject any interior bin below 5 percent of
 both neighboring 100 ms medians. This measures gross interruptions and
 truncation, with no claim of sample accuracy or normal guest shutdown.
+
+### Broker instance regression
+
+The RPC gate uses two nonzero instance IDs against one physical package.
+The authenticated fixture holds both connections, checks application and
+protocol rejection, stops one service and proves independent reconnection.
+Do not select the user's default endpoint for live tests. Use the existing
+console observer option --observe-run16-id N for a controlled root launch.
+Selection alone gives no permission to terminate a process. Keep mutating
+fixtures in owned physical stages and use process handles for teardown.

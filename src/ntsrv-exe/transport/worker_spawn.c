@@ -12,6 +12,7 @@ DWORD broker_worker_start_admitted(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     HANDLE job=NULL;STARTUPINFOEXW startup={0};PROCESS_INFORMATION process={0};win32_process_attributes attributes={0};
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits={0};
     DWORD error=0;
+    WCHAR launch[MAX_PATH+32];
     if(!worker)return ERROR_INVALID_PARAMETER;
     *worker=NULL;
     if(!connection || !reservation || !image || !*image || !command || !options ||
@@ -30,7 +31,14 @@ DWORD broker_worker_start_admitted(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     startup.StartupInfo.dwFlags&=~STARTF_USESTDHANDLES;
     startup.StartupInfo.hStdInput=NULL;startup.StartupInfo.hStdOutput=NULL;
     startup.StartupInfo.hStdError=NULL;
-    if(!CreateProcessW(image,command,NULL,NULL,FALSE,
+    /* Both server-owned commands start with a quoted image. XP copies the
+     * whole tail after WOW's -a to KRNL386, so never append private options. */
+    PCWSTR args=wcschr(command+1,L'"');
+    if(!args){error=ERROR_INVALID_PARAMETER;goto done;}
+    if(swprintf_s(launch,ARRAYSIZE(launch),L"%.*ls --id=%lu%ls",
+        (int)(args+1-command),command,broker_run16_id,args+1)<0)
+        {error=ERROR_FILENAME_EXCED_RANGE;goto done;}
+    if(!CreateProcessW(image,launch,NULL,NULL,FALSE,
         flags|CREATE_SUSPENDED|EXTENDED_STARTUPINFO_PRESENT,environment,NULL,
         &startup.StartupInfo,&process)){error=GetLastError();goto done;}
     error=OpenNtBaseServicePrepareWorker(connection,pid,generation,reservation,process.hProcess);

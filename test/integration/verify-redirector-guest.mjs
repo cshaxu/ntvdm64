@@ -52,7 +52,7 @@ async function verifyRemote() {
         assert(receipt.exit === 0 && /^result=exited\r?$/m.test(record) && /^exit=0x00000000\r?$/m.test(record) &&
             fs.readFileSync(report + '.console.txt', 'utf8').includes('RAP-UNAVAILABLE-OK'), 'DOS RAP contract failed');
         return receipt;
-    }, { testFiles: [probe], freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: [probe], retireOwnedUsers: true });
     console.log('PASS native provider and corresponding DOS RAP/enum result');
     return { name: 'remote', nativeStatus: Number(status[1]), native, result, providerSha256: hashFile(provider), probeSha256: hashFile(probe) };
 }
@@ -100,7 +100,7 @@ async function verifyGuestBoundary() {
             writeJson(path.join(out, 'result.json'), cases);
             console.log('PASS guest redirector ' + mode);
         }
-    }, { testFiles: probes, freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: probes, retireOwnedUsers: true });
     const finished = performance.now();
     writeJson(path.join(out, 'timing.json'), { stages: 1, preparationMs,
         totalMs: Math.round(finished - started), cleanupMs: Math.round(finished - lastModeEnded),

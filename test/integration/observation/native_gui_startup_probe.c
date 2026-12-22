@@ -75,7 +75,7 @@ static BOOL observe_gui_survival(PCWSTR image,PCWSTR launcher,BOOL full,BOOL man
     if(!pid)goto cleanup;
     for(unsigned iteration=0;iteration<(management?1u:2u);++iteration){
         if(!ResetEvent(ready) || !ResetEvent(release) ||
-           swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" \"%ls\" %ls",launcher,image,stem)<0 ||
+           swprintf_s(line,ARRAYSIZE(line),L"\"%ls\" --id=%lu \"%ls\" %ls",launcher,GetCurrentProcessId(),image,stem)<0 ||
            !CreateProcessW(launcher,line,NULL,NULL,FALSE,0,NULL,NULL,&startup,&launch))goto cleanup;
         CloseHandle(launch.hThread);
         if(WaitForSingleObject(ready,10000)!=WAIT_OBJECT_0 ||

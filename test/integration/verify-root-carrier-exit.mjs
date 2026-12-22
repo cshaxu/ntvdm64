@@ -82,4 +82,4 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         }
         console.log('PASS ' + name + ' carrier, output and exit');
     }
-}, { freshPackageIdentity: true });
+}, { });

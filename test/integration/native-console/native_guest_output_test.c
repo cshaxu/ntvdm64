@@ -46,7 +46,7 @@ int main(int argc,char **argv)
     if(argc!=2 || fopen_s(&trace,argv[1],"wx"))return 79;
     GetCurrentDirectoryW(MAX_PATH,directory);
     fprintf(trace,"cwd=%ls\n",directory);fflush(trace);
-    swprintf_s(command,1024,L"run16.exe COMMAND.COM /c tests\\CG.BAT");
+    swprintf_s(command,1024,L"run16.exe --id=%lu COMMAND.COM /c tests\\CG.BAT",GetCurrentProcessId());
     if(GetFileAttributesW(L"tests\\CGREADY")!=INVALID_FILE_ATTRIBUTES ||
        GetFileAttributesW(L"tests\\CGDONE")!=INVALID_FILE_ATTRIBUTES)return 80;
     if(!output(L"NATIVE-BASE\r\n"))return 81;

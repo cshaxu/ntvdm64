@@ -148,7 +148,7 @@ try {
             if (fs.existsSync(primary)) fs.copyFileSync(primary, file('interim.bin'));
             throw error;
         }
-    }, { testFiles: [probe], freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: [probe], retireOwnedUsers: true });
     if (debuggerImage) {
         fs.writeFileSync(file('diagnostic.txt'), summary + '\n');
         console.log('Diagnostic observation complete: ' + summary);

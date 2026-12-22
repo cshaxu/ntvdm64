@@ -16,8 +16,8 @@ its original, generated and product units. The worker's original event
 unit and the dedicated WOW fixtures receive it explicitly. Compat
 implementation units continue to use their own A/B include roots.
 
-`bootstrap.cmd` builds the selected original generators and native package
-identity tool in `build/.ninja/build-tools` with MSVC and CMake/Ninja.
+`bootstrap.cmd` builds the selected original generators and native PE and staging
+validation tool in `build/.ninja/build-tools` with MSVC and CMake/Ninja.
 `NTVDM_VSDEVCMD` may select the Visual Studio environment script explicitly.
 `NativePcFont.cmake` verifies the pinned ROM and emits the two bitmap arrays.
 `native/cvidc.cmake` uses CMake for the original slot and declaration
@@ -29,11 +29,7 @@ binary COFF parsing and linked MAP inspection for storage, ownership,
 overlap and startup binding. Production and instrumented links share it.
 Build CMD entrypoints do not require Node.js. Generated runtime staging CMDs
 use `native/package-manifest.cmake` for strict manifest validation.
-For a disposable runtime, `refresh-package.cmd` runs the parser in
-`native/refresh-package.cmake`. Both SHA-256 passes run inside CMake.
-One multi-image stamp follows successful preflight. Discard the stage on
-failure. A failed batch can leave partially stamped images without a
-completion manifest.
+Staging preserves the linked image bytes. Instance selection never rewrites PE resources.
 
 Product verification supervises ordinary Node guest-runner commands with
 the [MIT-licensed headless-run v2.0.0 x64](https://github.com/mnaoumov/headless-run/releases/tag/v2.0.0).

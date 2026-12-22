@@ -65,7 +65,7 @@ const results = await withPhysicalRuntimeStage(RuntimeRoot, observer, async (roo
     if (reader) results.push(await verifyWinMine(root, bin, run16, cmd, env));
     for (const { name, sha256 } of inputs) assert.equal(hashFile(path.join(bin, name)), sha256, 'Runtime binary changed: ' + name);
     return results;
-}, { freshPackageIdentity: true, retireOwnedUsers: true });
+}, { retireOwnedUsers: true });
 writeJson(path.join(out, 'result.json'), { machine: NativeMachine, results });
 
 function machine(file) {

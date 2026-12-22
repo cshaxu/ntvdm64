@@ -14,7 +14,7 @@ requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const packageRoot = fs.realpathSync(PackageRoot);
 const manifest = verifiedPackageManifest(packageRoot);
 const wow = manifest.find(row => row.name.toLowerCase() === 'wow32.dll');
-assert(wow && hashFile(WowDll) === wow.inputSha256.toUpperCase(), 'Build/package identity mismatch');
+assert(wow && hashFile(WowDll) === wow.sha256.toUpperCase(), 'Build/package identity mismatch');
 const map = fs.readFileSync(WowMap, 'utf8');
 const base = map.match(/Preferred load address is ([0-9a-f]+)/i);
 const symbol = map.match(/^\s*[0-9a-f]+:[0-9a-f]+\s+_W32WordBreakProc\s+([0-9a-f]+)\s+wuman(?:\.c)?\.obj\s*$/im);
@@ -29,7 +29,7 @@ fs.copyFileSync(source, probe, fs.constants.COPYFILE_EXCL);
 await build('x64', 'tabstop-reader');
 const reader = path.join(repo, 'build/.ninja/fixtures-x64/tabstop-reader.exe');
 const result = await withPhysicalRuntimeStage(packageRoot, observer, observe, {
-    testFiles: [probe], freshPackageIdentity: true, retireOwnedUsers: true
+    testFiles: [probe], retireOwnedUsers: true
 });
 writeJson(path.join(out, 'result.json'), result);
 console.log('PASS guest tab-stop set/reset and stable word-break value');

@@ -183,7 +183,7 @@ try {
     requirePrivateDesktop(observer,out('environment.txt'));
     await prepare();
     fs.mkdirSync(out('runtime'));
-    await withPhysicalRuntimeStage(pkg,observer,observe,{freshPackageIdentity:true,retireOwnedUsers:true});
+    await withPhysicalRuntimeStage(pkg,observer,observe,{retireOwnedUsers:true});
     verify();
 } catch(error) {
     fs.writeFileSync(out('failure.txt'),error.stack+'\n');

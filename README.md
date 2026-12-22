@@ -74,7 +74,15 @@ run16 O:\WINNT\edit.exe
 run16 --wait .\program.exe arguments
 run16 .\program.pif
 ntmon
+run16 --id=3 cmd
+ntmon --id=3
 ```
+
+Use the same decimal instance number (0 through 4294967295) in independent
+terminals to share a service. The default is 0. Managed child launchers
+inherit the parent selection even if given a different valid --id. NTMON
+only observes the selected instance and never starts a service. Changing
+the instance does not isolate files, registry data or physical devices.
 
 - `command` starts the supplied DOS command interpreter; `cmd` starts a native
   Windows command interpreter. They are different execution environments.

@@ -22,7 +22,7 @@ int main(int argc, char **argv)
     }
     start.cb = sizeof(start);
     for (i = 0; i < 2; ++i) {
-        if (sprintf_s(command, sizeof(command), "\"%s\" --wait \"%s\"", launcher, argv[i+1]) < 0 ||
+        if (sprintf_s(command, sizeof(command), "\"%s\" --id=%lu --wait \"%s\"", launcher, GetCurrentProcessId(), argv[i+1]) < 0 ||
             !CreateProcessA(launcher, command, NULL, NULL, FALSE, 0,
                 NULL, NULL, &start, &child[i])) goto done;
         fprintf(log, "launch%u returned_pid=%lu flags=0 command=%s\n", i, child[i].dwProcessId, command);

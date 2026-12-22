@@ -88,7 +88,7 @@ try {
             controller.abort();
             await pending;
         }
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
     writeJson(log('result.json'), result);
 } finally {
     try {

@@ -667,3 +667,13 @@ Both preserve their original relative paths and provenance.
     x86/x64 disposition, mapping-manager use and removal condition. They live
     in the named adapter/ABI family, never as a mirror component or a new file
     below `mvdm` or `non-mvdm`.
+
+### Runtime service scope
+
+Common owns the local SessionId, authentication LUID and decimal Run16Id
+endpoint. An instance number is a selector only. Keep RPC authentication,
+process validation, both version checks and NTSRV lifetime authority.
+Use the owning service installation for its workers and providers. Permit
+same-version clients from another installation. Retain the fixed module
+paths and compare static versions before using a project peer. Delivery
+owns file hashes. Never stamp a build identifier to route a running process.

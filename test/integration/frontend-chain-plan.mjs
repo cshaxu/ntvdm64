@@ -19,7 +19,7 @@ export function prepareFrontendChain({ kinds, binary, tests, evidence, events, g
         if (kind === 'D') commands[stage] = launcher + ' ' + command + ' /c ' + batch(stage);
         else commands[stage] = launcher + ' ' + (kind === 'G' ? '--wait ' + gui : probe) + ' ' + plan + ' ' + stage;
     }
-    const ini = ['[chain]', 'kinds=' + kinds, 'report=' + events];
+    const ini = ['[chain]', 'instance=' + process.pid, 'kinds=' + kinds, 'report=' + events];
     for (const stage of stages) {
         ini.push('[' + stage + ']', 'command=' + commands[stage]);
         if (kinds[stage - 1] !== 'D') continue;

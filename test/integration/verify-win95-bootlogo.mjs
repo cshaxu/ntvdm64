@@ -21,7 +21,7 @@ const guestObserver = fs.realpathSync(GuestObserver);
 const release = path.join(repo, 'assets/release');
 const driver = path.join(AddonBuildRoot, 'w9xcore.sys');
 const input = verifiedPackageManifest(runtime).find(row => row.name.toLowerCase() === 'ntvdm.exe');
-assert(input && input.inputSha256.toUpperCase() === hashFile(path.join(WorkerBuildRoot, 'ntvdm.exe')),
+assert(input && input.sha256.toUpperCase() === hashFile(path.join(WorkerBuildRoot, 'ntvdm.exe')),
     'Worker MAP and layout must describe the build input of the selected package');
 const logoSha256 = hashFile(Logo);
 assert.equal(logoSha256, 'D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F',
@@ -43,7 +43,7 @@ for (const [file, name] of [
     [Logo, 'LOGO.SYS'], [path.join(WorkerBuildRoot, 'ntvdm.exe.map'), 'current-worker.map'], [NativeLayout, 'layout.json'],
     [path.join(AddonBuildRoot, 'w9xcore-sys.lst'), 'w9xcore-sys.lst'], [driver, 'w9xcore.sys']
 ]) fs.copyFileSync(file, at(name), fs.constants.COPYFILE_EXCL);
-writeJson(at('inputs.json'), { inputSha256: input.inputSha256, mapSha256: hashFile(at('current-worker.map')),
+writeJson(at('inputs.json'), { inputSha256: input.sha256, mapSha256: hashFile(at('current-worker.map')),
     layoutSha256: hashFile(at('layout.json')), logoSha256, driverSha256, listingSha256: hashFile(at('w9xcore-sys.lst')),
     guestObserverSha256: hashFile(guestObserver) });
 const samplerBuild = await buildFixture(['x64', 'win95-bootlogo-snapshot'], { stdout: at('sampler-build.txt') });
@@ -78,7 +78,7 @@ try {
     fs.copyFileSync(at('WIN.INI.candidate'), win);
 
     const result = await withPhysicalRuntimeStage(runtime, observer, observe,
-        { freshPackageIdentity: true, retireOwnedUsers: true });
+        { retireOwnedUsers: true });
     result.originalFiles = copy.Original.length;
     result.originalChanged = copy.Original.filter(row => {
         const original = copy.Source + row.path;

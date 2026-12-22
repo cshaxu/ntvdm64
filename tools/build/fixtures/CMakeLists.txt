@@ -142,6 +142,10 @@ foreach(pair IN ITEMS "console-startup-observer|test/integration/observation/con
   target_include_directories(${name}_objects PRIVATE
     "${NTVDM_REPO}/src/ntcon-exe" "${NTVDM_REPO}/src/lib-nxvm")
   set_property(TARGET ${name}_objects PROPERTY FIXTURE_LIBRARIES "user32.lib;dbghelp.lib")
+  if(name STREQUAL "console-startup-observer")
+    target_sources(${name}_objects PRIVATE "${NTVDM_REPO}/src/common/base_srv/scope.c")
+    set_property(TARGET ${name}_objects APPEND PROPERTY FIXTURE_LIBRARIES rpcrt4.lib advapi32.lib)
+  endif()
   list(APPEND observer_targets ${name})
 endforeach()
 if(NTVDM_ARCH STREQUAL "x86")

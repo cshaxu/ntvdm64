@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 set(NTVDM_BINARY_DIR "${CMAKE_BINARY_DIR}")
 include("${CMAKE_CURRENT_LIST_DIR}/../BuildTree.cmake")
-project(ntvdm_native_family LANGUAGES C)
+project(ntvdm_native_family LANGUAGES C RC)
 if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "Native components require the MSVC AMD64 environment")
 endif()
@@ -100,6 +100,11 @@ function(family_archive output)
   set_property(GLOBAL APPEND PROPERTY family_outputs "${output}")
 endfunction()
 
+set(protocol "${NTVDM_REPO}/src/common/protocol")
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/version.res"
+  COMMAND "${CMAKE_RC_COMPILER}" /nologo /foversion.res "${protocol}/version.rc"
+  DEPENDS "${protocol}/version.rc" "${protocol}/version.h" VERBATIM)
+
 function(family_image output flags)
   ntvdm_object_consumer("${output}" ${ARGN})
   get_property(outputs GLOBAL PROPERTY family_outputs)
@@ -112,6 +117,10 @@ function(family_image output flags)
     endif()
     list(APPEND inputs "${input}")
   endforeach()
+  if(output MATCHES "(^|/)(run16|ntsrv|ntmon|ntcon|ntvwm)[.]exe$")
+    list(APPEND inputs "version.res")
+    list(APPEND dependencies "${CMAKE_BINARY_DIR}/version.res")
+  endif()
   separate_arguments(options NATIVE_COMMAND "${flags}")
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${output}"
     COMMAND "${CMAKE_LINKER}" ${options} "/out:${output}" "/map:${output}.map" ${inputs}

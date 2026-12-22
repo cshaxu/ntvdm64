@@ -306,7 +306,7 @@ int main(int argc, char **argv)
         while(length>3 && expected_prompt[length-1]=='\\')expected_prompt[--length]=0;
         expected_prompt[length]='>';expected_prompt[length+1]=0;
     }
-    command_length = snprintf(command, sizeof(command), "\"%s\" COMMAND.COM", launcher);
+    command_length = snprintf(command, sizeof(command), "\"%s\" --id=%lu COMMAND.COM", launcher, GetCurrentProcessId());
     if (command_length < 0 || command_length >= sizeof(command)) return 64;
     startup.dwFlags = STARTF_USESHOWWINDOW;
     startup.wShowWindow = SW_HIDE;

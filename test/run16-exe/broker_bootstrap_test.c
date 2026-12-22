@@ -25,6 +25,7 @@ static BOOL WINAPI test_create(LPCWSTR app, LPWSTR command,
 {
     (void)app; (void)command; (void)process_security; (void)thread_security;
     (void)inherit; (void)flags; (void)environment; (void)directory; (void)startup;
+    CHECK(command && !wcscmp(command,L"ntsrv.exe --id=0"));
     ++creates;
     if(create_error) { SetLastError(create_error); return FALSE; }
     process->hProcess=(HANDLE)1; process->hThread=(HANDLE)2;

@@ -279,6 +279,6 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
             await session.launcherExited();
             verifySibling(worker, runtime);
         });
-}, { runtimeImages, freshPackageIdentity: true, testFiles, retireOwnedUsers: true });
+}, { runtimeImages, testFiles, retireOwnedUsers: true });
 receipt('result.txt', 'PASS flag/counter, reset, open cell, WM_CLOSE and run16 completion');
 console.log('PASS real WinMine gameplay and launcher completion');

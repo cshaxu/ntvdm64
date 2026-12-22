@@ -241,4 +241,4 @@ await withPhysicalRuntimeStage(input.RuntimeRoot, observer, (stage, binary) => w
         if (pinnedChild) await pinnedChild.close();
         if (fs.existsSync(journal)) fs.copyFileSync(journal, out('native-journal.txt'));
     }
-}), { freshPackageIdentity: true, testFiles: fixtures, bindTestIdentity: true, replaceTestFiles: true, retireOwnedUsers: true });
+}), { testFiles: fixtures, testBesideBinary: true, replaceTestFiles: true, retireOwnedUsers: true });

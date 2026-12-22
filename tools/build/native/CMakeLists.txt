@@ -9,15 +9,13 @@ endif()
 set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
 set(CMAKE_CXX_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
-add_executable(ntvdm-package-id package-id.c)
-target_compile_options(ntvdm-package-id PRIVATE /W4 /WX)
-target_link_libraries(ntvdm-package-id PRIVATE ole32)
+add_executable(ntvdm-stage stage.c)
+target_compile_options(ntvdm-stage PRIVATE /W4 /WX)
 
 # CMD CALL-label offsets require CRLF. Authored template remains LF.
 get_filename_component(NTVDM_STAGE_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
 file(TO_NATIVE_PATH "${NTVDM_STAGE_REPO}" NTVDM_STAGE_REPO)
 configure_file(stage-system32.cmd.in stage-system32.cmd @ONLY NEWLINE_STYLE CRLF)
-configure_file(refresh-package.cmd.in refresh-package.cmd @ONLY NEWLINE_STYLE CRLF)
 configure_file(stage-runtime.cmd.in stage-runtime.cmd @ONLY NEWLINE_STYLE CRLF)
 add_executable(guest-tree-copy EXCLUDE_FROM_ALL
   "${NTVDM_STAGE_REPO}/test/integration/private-drives/guest-tree-copy.cpp")

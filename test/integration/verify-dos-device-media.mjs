@@ -87,7 +87,7 @@ for (const name of cases) {
         }
         results.push({ case: name, exit, workerSha256: hashFile(path.join(binary, 'ntvdm.exe')),
             media: media.map(({ source, sha256 }) => ({ source, sha256 })) });
-    }, { freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { retireOwnedUsers: true });
     console.log('PASS ' + name);
 }
 writeJson(path.join(root, 'result.json'), results);

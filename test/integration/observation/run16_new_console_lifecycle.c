@@ -185,7 +185,7 @@ int wmain(int argc, WCHAR **argv)
     swprintf_s(desktop_name, ARRAYSIZE(desktop_name), L"NTVDMLifecycle-%lu", GetCurrentProcessId());
     desktop = CreateDesktopW(desktop_name, NULL, NULL, 0, GENERIC_ALL, NULL);
     if (!desktop) { fclose(report); return 66; }
-    if (swprintf_s(command, ARRAYSIZE(command), L"\"%s\\run16.exe\" %s", argv[1], argv[2]) < 0) {
+    if (swprintf_s(command, ARRAYSIZE(command), L"\"%s\\run16.exe\" --id=%lu %s", argv[1], GetCurrentProcessId(), argv[2]) < 0) {
         CloseDesktop(desktop); fclose(report); return 64;
     }
     startup.lpDesktop = desktop_name;

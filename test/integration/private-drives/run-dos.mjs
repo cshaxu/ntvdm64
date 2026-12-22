@@ -13,7 +13,7 @@ const fixtures = path.join(repo, 'build/private-drives');
 const system = path.join(process.env.SystemRoot, 'System32');
 const command = path.join(system, 'cmd.exe');
 const subst = path.join(system, 'subst.exe');
-const switches = ['SetupSkipScan', 'SetupContinue', 'SetupForceDos', 'NoMapping', 'SkipBuild', 'FreshPackageIdentity',
+const switches = ['SetupSkipScan', 'SetupContinue', 'SetupForceDos', 'NoMapping', 'SkipBuild',
     'InvalidTarget', 'RequireBootCleanup', 'CancelOnReady', 'ForceKill', 'RetainSetup', 'MapRuntimeDrive', 'MirrorRuntimeFiles',
     'IsolateRawDisks', 'RuntimeCommandOnly', 'ExpectRuntimeDriveRejection', 'NativeLaunchHostPathControl',
     'NativeLaunchCheck', 'OpenCreateOnly', 'PackageTemp', 'LfnPathCheck', 'LfnFileCheck', 'AddedDriveCheck', 'SubstCheck',
@@ -71,7 +71,7 @@ function files(root) {
 export async function runPrivateDos(input) {
     const { PackageRoot, SetupPayload, SetupQualifyingWindows, SetupVdd, SetupAddon, SetupMedia, SetupSkipScan,
         SetupContinue, SetupForceDos, NoMapping, SystemTransferProgram, SystemTransferSource, SubstReleaseGate,
-        SkipBuild, FreshPackageIdentity, InvalidTarget, RequireBootCleanup, CancelOnReady, ForceKill, RetainSetup,
+        SkipBuild, InvalidTarget, RequireBootCleanup, CancelOnReady, ForceKill, RetainSetup,
         MapRuntimeDrive, MirrorRuntimeFiles, IsolateRawDisks, RuntimeCommandOnly, ExpectRuntimeDriveRejection,
         NativeLaunchHostPathControl, NativeLaunchSnapshotMap, NativeLaunchCheck, OpenCreateOnly, PackageTemp,
         LfnPathCheck, LfnFileCheck, AddedDriveCheck, SubstCheck, PifSearchCheck, InvalidSearchItem } = input;
@@ -134,8 +134,8 @@ export async function runPrivateDos(input) {
     const probeFile = path.join(fixtures, probe);
     const monitor = path.join(repo, 'build/.ninja/msvc-x64-release/monitor/monitor-rpc-test.exe');
     const stageOptions = {
-        freshPackageIdentity: Boolean(FreshPackageIdentity || SetupPayload),
-        testFiles: [CancelOnReady ? monitor : probeFile], bindTestIdentity: Boolean(CancelOnReady), retireOwnedUsers: true
+
+        testFiles: [CancelOnReady ? monitor : probeFile], testBesideBinary: Boolean(CancelOnReady), retireOwnedUsers: true
     };
 
     try {
@@ -165,6 +165,7 @@ export async function runPrivateDos(input) {
                     record('cancel-client-hash.json', digest(path.join(binary, path.basename(monitor))));
                 }
                 saveRuntimeManifest(stage, out('components.json'));
+                record('instance.json', { run16Id: process.pid });
                 fs.writeFileSync(out('stage.txt'), stage + '\n');
                 if (PackageTemp) {
                     env.TEMP = env.TMP = path.join(stage, 'hosttemp');
@@ -359,7 +360,7 @@ export async function runPrivateDos(input) {
                                     record('cancel-target.json', { ProcessId: worker.pid, CreationFileTime: pinned.created, ExecutablePath: worker.image });
                                     const receipt = ForceKill
                                         ? await stopTestPackageProcess(observer, stage, 'worker', pinned, out('force-kill.log'))
-                                        : await runOwned(path.join(binary, path.basename(monitor)), ['--terminate', String(worker.pid)], {
+                                        : await runOwned(path.join(binary, path.basename(monitor)), ['--terminate', String(worker.pid), '--id=' + process.pid], {
                                             cwd: stage, env, stdout: out('cancel.out'), stderr: out('cancel.err'), timeout: 18000
                                         });
                                     record(ForceKill ? 'force-kill.json' : 'cancel-run.json', { ...receipt, target: worker.pid });

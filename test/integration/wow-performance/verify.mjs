@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { readPackageIdentity, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { pixelCosts } from './pixel-cost.mjs';
 
 const switches = new Set();
@@ -55,7 +55,7 @@ for (const [index, item] of chosen.entries()) {
         assert.equal(checked.status, 0, 'Performance environment preflight failed');
         fs.mkdirSync(at('frames'));
         await withPhysicalRuntimeStage(packageRoot, observer, (stage, bin) => replay(item, at, stage, bin), {
-            freshPackageIdentity: !pixels, retireOwnedUsers: true
+            retireOwnedUsers: true
         });
         if (pixels) writeJson(at('pixel-cost.json'),
             pixelCosts(fs.readFileSync(at('pixels.bin')),fs.readFileSync(at('probe.txt'),'utf8')));
@@ -74,8 +74,8 @@ async function replay(item, at, stage, bin) {
     fs.writeFileSync(at('runtime.txt'), stage + '\n');
     if (pixels) {
         const wow = path.join(bin, 'WOW32.DLL');
-        const identity = readPackageIdentity(wow);
-        assert(identity && identity === readPackageIdentity(path.join(bin, 'ntsrv.exe')), 'Diagnostic identity mismatch');
+        const identity = hashFile(path.join(bin, 'ntsrv.exe'));
+        assert.equal(identity, hashFile(path.join(packageRoot, 'system32/ntsrv.exe')), 'Diagnostic NTSRV changed');
         const sha256 = hashFile(wow);
         assert.equal(sha256, hashFile(path.join(packageRoot, 'system32/WOW32.DLL')));
         writeJson(at('diagnostic.json'), { packageRoot, identity, sha256, Opening });

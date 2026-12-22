@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildOwnedPath, fixtureOptions, hashFile, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { assertNoConflictingPackageBroker, inspectPhysicalRuntimeStage, packageBinaryRoot, readPackageIdentity,
+import { assertNoConflictingPackageBroker, inspectPhysicalRuntimeStage, packageBinaryRoot, verifiedPackageManifest,
     retirePhysicalRuntimeUsers, runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 
 const { Observer, MonitorRpc, PackageRoot, ProcessPackageRoot = PackageRoot, LogRoot, LogPrefix,
@@ -226,8 +226,8 @@ if (/^O:\\tmp\\n[0-9a-f]{3}$/i.test(source)) {
     const sibling = path.join(physical, path.basename(inputMonitor));
     const broker = path.join(physical, 'ntsrv.exe');
     assert.equal(inputMonitor.toLowerCase(), sibling.toLowerCase(), 'Monitor must belong to the selected stage');
-    const identity = readPackageIdentity(broker);
-    assert(identity && readPackageIdentity(sibling) === identity, 'Monitor package identity differs');
+    verifiedPackageManifest(source);
+    assert.equal(hashFile(sibling), hashFile(inputMonitor), 'Monitor image changed');
     assertNoConflictingPackageBroker(observer, broker);
     assert.equal(runtimePackageUsers(observer, source), '', 'Existing stage user; no test ownership');
     try {
@@ -237,6 +237,6 @@ if (/^O:\\tmp\\n[0-9a-f]{3}$/i.test(source)) {
     }
 } else {
     await withPhysicalRuntimeStage(source, observer, runSessions,
-        { testFiles: [inputMonitor], bindTestIdentity: true, replaceTestFiles: true,
-            freshPackageIdentity: true, retireOwnedUsers: true });
+        { testFiles: [inputMonitor], testBesideBinary: true, replaceTestFiles: true,
+            retireOwnedUsers: true });
 }

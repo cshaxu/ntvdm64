@@ -88,6 +88,6 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
             'Z: ownership changed');
         querySubst([drive, '/d']);
     }
-}, { freshPackageIdentity: true, testFiles: [image], retireOwnedUsers: true });
+}, { testFiles: [image], retireOwnedUsers: true });
 
 console.log('PASS real Win16 Windows/system/system32 directory APIs in relocated package');

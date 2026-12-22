@@ -69,7 +69,7 @@ async function runCase(name) {
             if (!stopped) control.abort();
             await launch;
         }
-    }, { testFiles: [input], freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: [input], retireOwnedUsers: true });
     console.log('PASS XMS guest ' + name);
     return result;
 }

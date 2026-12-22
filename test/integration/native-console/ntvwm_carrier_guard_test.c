@@ -67,7 +67,7 @@ static int product(const WCHAR *launcher,const WCHAR *root,BOOL negative)
         STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION child={0};
         DWORD code=99;FILE *report;HWND carrier=NULL;
         swprintf_s(path,MAX_PATH,L"%s-%u.txt",root,i);
-        swprintf_s(command,2048,L"\"%s\" \"%s\" target \"%s\"",launcher,image,path);
+        swprintf_s(command,2048,L"\"%s\" --id=%lu \"%s\" target \"%s\"",launcher,GetCurrentProcessId(),image,path);
         if(!CreateProcessW(launcher,command,NULL,NULL,FALSE,0,NULL,NULL,&startup,&child))return 21;
         CloseHandle(child.hThread);
         if(WaitForSingleObject(child.hProcess,20000)==WAIT_OBJECT_0)GetExitCodeProcess(child.hProcess,&code);

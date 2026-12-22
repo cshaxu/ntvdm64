@@ -33,6 +33,7 @@ await stageDos(PackageRoot, [probe], async (stage, binary) => {
     fs.writeFileSync(path.join(out, 'stage.txt'), stage + '\n');
     saveRuntimeManifest(stage, path.join(out, 'components.json'));
     const c = path.join(stage, 'drivec');
+    const instance = path.join(out, 'instance.json');
     const d = path.join(stage, 'drived');
     const empty = path.join(stage, 'empty');
     const mount = path.join(stage, 'driveroot');
@@ -63,6 +64,10 @@ await stageDos(PackageRoot, [probe], async (stage, binary) => {
     } else fs.copyFileSync(provider, installedProvider);
 
     await observeDos(stage, binary, out, probeName, { environment: { NTVDM_FAT_LOG: path.join(out, 'fat.log') } });
+    const command = fs.readFileSync(path.join(out, 'observer.txt.command-line.txt'), 'utf8');
+    const run16Id = Number(/ --id=(\d+) /.exec(command)?.[1]);
+    assert.equal(run16Id, process.pid);
+    writeJson(instance, {run16Id});
     const witness = missingDll ? 'NOADDON.TXT' : 'MULTIDOS.TXT';
     fs.copyFileSync(path.join(c, witness), path.join(out, witness));
     assert(!fs.readdirSync(out).some(name => /\.boot$/i.test(name)), 'Unexpected persistent boot state');

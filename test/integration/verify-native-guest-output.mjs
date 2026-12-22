@@ -56,5 +56,5 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
             if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, name), fs.constants.COPYFILE_EXCL);
         }
     }
-}, { freshPackageIdentity: true, testInBinary: true, testFiles: inputs.map(input => input.file), retireOwnedUsers: true });
+}, { testInBinary: true, testFiles: inputs.map(input => input.file), retireOwnedUsers: true });
 console.log('PASS native output during a real DOS COMMAND batch, DOS exit 0 and native exit 37');

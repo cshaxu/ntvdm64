@@ -51,10 +51,10 @@ int wmain(int argc,WCHAR **argv)
     if(!desktop || !SetEnvironmentVariableW(L"SystemRoot",argv[1])) goto done;
     startup.lpDesktop=desktop_name;
     swprintf_s(path,MAX_PATH,L"%ls\\ntsrv.exe",argv[1]);
-    swprintf_s(command,1024,L"\"%ls\"",path);
+    swprintf_s(command,1024,L"\"%ls\" --id=%lu",path,GetCurrentProcessId());
     if(!CreateProcessW(path,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,argv[1],&startup,&broker)) goto done;
     swprintf_s(path,MAX_PATH,L"%ls\\run16.exe",argv[1]);
-    swprintf_s(command,1024,L"\"%ls\" WINMINE.EXE",path);
+    swprintf_s(command,1024,L"\"%ls\" --id=%lu WINMINE.EXE",path,GetCurrentProcessId());
     if(!CreateProcessW(path,command,NULL,NULL,FALSE,CREATE_NO_WINDOW|DEBUG_PROCESS,
         NULL,argv[1],&startup,&launcher)) goto done;
     /* Cleanup is explicit and scoped to handles this fixture owns. */
@@ -135,7 +135,7 @@ int wmain(int argc,WCHAR **argv)
             CloseHandle(launcher.hProcess); CloseHandle(launcher.hThread);
             ZeroMemory(&launcher,sizeof(launcher));
             swprintf_s(path,MAX_PATH,L"%ls\\run16.exe",argv[1]);
-            swprintf_s(command,1024,L"\"%ls\" WINMINE.EXE",path);
+            swprintf_s(command,1024,L"\"%ls\" --id=%lu WINMINE.EXE",path,GetCurrentProcessId());
             if(!CreateProcessW(path,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,
                 NULL,argv[1],&startup,&launcher) ||
                 WaitForSingleObject(launcher.hProcess,20000)!=WAIT_OBJECT_0 ||

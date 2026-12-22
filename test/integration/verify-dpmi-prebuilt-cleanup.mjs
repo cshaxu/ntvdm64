@@ -47,5 +47,5 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) =>
     assert.match(text, /S36_DPMI_TASK_EXIT_CAPACITY_RESTORED_OK/);
     assert.doesNotMatch(text, /S36_DPMI_(TASK_EXIT_)?FAIL/);
     writeJson(path.join(out, 'result.json'), { passed: true, exit: 0, liveOnExit, capacityRestored: true });
-}, { freshPackageIdentity: true, testFiles: files.map(file => file.copy), retireOwnedUsers: true });
+}, { testFiles: files.map(file => file.copy), retireOwnedUsers: true });
 console.log('PASS DPMI allocation, task exit and capacity restoration');

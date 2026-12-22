@@ -166,4 +166,4 @@ await withPhysicalRuntimeStage(input.PackageRoot, observer, async (runtime, bina
         await pinnedWorker?.close();
         await pinnedBroker?.close();
     }
-}, { freshPackageIdentity: true, testFiles: [vdd], retireOwnedUsers: true });
+}, { testFiles: [vdd], retireOwnedUsers: true });

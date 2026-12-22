@@ -7,6 +7,7 @@
 typedef struct run16_launch_options {
     const wchar_t *command;
     int wait;
+    unsigned long run16_id;
 } run16_launch_options;
 
 int run16_parse_launch_options(const wchar_t *command, run16_launch_options *options);

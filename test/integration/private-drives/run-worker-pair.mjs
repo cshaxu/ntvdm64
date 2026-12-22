@@ -16,7 +16,7 @@ const record = (name, data) => writeJson(path.join(evidence, name), data);
 const cases = ['A', 'B'].map(id => ({ id, gate: path.join(evidence, id + '.go'), done: false }));
 
 for (const item of cases) {
-    const args = [runner, '--package-root', packageRoot, '--skip-build', '--fresh-package-identity',
+    const args = [runner, '--package-root', packageRoot, '--skip-build',
         '--subst-check', '--subst-release-gate', item.gate];
     item.finish = runOwned(process.execPath, args, {
         stdout: path.join(evidence, item.id + '.out'), stderr: path.join(evidence, item.id + '.err'), timeout: 120000,
@@ -44,13 +44,13 @@ try {
         const row = findPackageProcess(stageProcessRows(item.stage), path.join(item.stage, 'system32'), 'ntvdm.exe');
         item.worker = await pinTestProcess(observer, row.pid, row.image, path.join(evidence, item.id + '.worker.txt'));
         assert(!fs.existsSync(path.join(item.stage, 'drivec/RESULT.TXT')), 'Worker completed before release');
-        item.packageId = read(path.join(item.output, 'components.json'))[0].PackageId;
+        item.run16Id = read(path.join(item.output, 'instance.json')).run16Id;
         record(item.id + '.live.json', { role: item.id, pid: item.worker.pid, stage: item.stage,
-            output: item.output, packageId: item.packageId, time: new Date().toISOString() });
+            output: item.output, run16Id: item.run16Id, time: new Date().toISOString() });
     }
     const [first, second] = cases;
     assert.notEqual(first.worker.pid, second.worker.pid);
-    assert.notEqual(first.packageId, second.packageId);
+    assert.notEqual(first.run16Id, second.run16Id);
     assert(first.worker.alive() && second.worker.alive(), 'The workers did not overlap');
     fs.writeFileSync(first.gate, 'release');
     const firstDeadline = Date.now() + 25000;

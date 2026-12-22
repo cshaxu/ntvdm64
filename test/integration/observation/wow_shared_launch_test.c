@@ -91,7 +91,7 @@ static BOOL launch(const WCHAR *root,const WCHAR *image,const WCHAR *tail,
     STARTUPINFOW startup={sizeof(startup)};
     startup.lpDesktop=desktop;
     if (swprintf_s(path,MAX_PATH,L"%ls\\%ls",root,image)<0 ||
-        swprintf_s(command,1024,L"\"%ls\" %ls",path,tail)<0) return FALSE;
+        swprintf_s(command,1024,L"\"%ls\" --id=%lu %ls",path,GetCurrentProcessId(),tail)<0) return FALSE;
     return CreateProcessW(path,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,
         NULL,root,&startup,process);
 }
@@ -139,11 +139,11 @@ static BOOL launch_first(const WCHAR *root,BOOL wait_first,const WCHAR *caller,
         /* This observer is already placed on our private desktop. Do not let
          * it create a second desktop that hides the WINMINE assertion. */
         if(!SetEnvironmentVariableW(L"MVDM_OBSERVER_PRIVATE_DESKTOP",NULL)) return FALSE;
-        if(swprintf_s(command,2048,L"\"%ls\" \"%ls%lsrun16.exe\" %ls \"%ls\" COMMAND.COM "
+        if(swprintf_s(command,2048,L"\"%ls\" \"%ls%lsrun16.exe\" %ls \"%ls\" --id=%lu COMMAND.COM "
             L"--observe-console-input-text \"run16 %ls WINMINE.EXE\rmem\rexit\r\" "
             L"--observe-console-line-delay-ms 1500 --observation-timeout-ms 60000",
             observer,root,root_length && root[root_length-1]==L'\\' ? L"" : L"\\",
-            root,caller_report,wait_first ? L"--wait" : L"")<0) return FALSE;
+            root,caller_report,GetCurrentProcessId(),wait_first ? L"--wait" : L"")<0) return FALSE;
         return CreateProcessW(observer,command,NULL,NULL,FALSE,CREATE_NEW_CONSOLE,
             NULL,root,&startup,process);
     }
@@ -158,8 +158,8 @@ static BOOL launch_first(const WCHAR *root,BOOL wait_first,const WCHAR *caller,
     }
     if(!count || count>=MAX_PATH) return FALSE;
     startup.lpDesktop=desktop;
-    if(swprintf_s(line,1024,L"\"%ls\\run16.exe\" %ls WINMINE.EXE",
-        root,wait_first ? L"--wait" : L"")<0) return FALSE;
+    if(swprintf_s(line,1024,L"\"%ls\\run16.exe\" --id=%lu %ls WINMINE.EXE",
+        root,GetCurrentProcessId(),wait_first ? L"--wait" : L"")<0) return FALSE;
     if(!wcscmp(caller,L"--cmd-c")) {
         if(swprintf_s(command,2048,L"\"%ls\" /d /s /c \"%ls\"",shell,line)<0) return FALSE;
     } else {

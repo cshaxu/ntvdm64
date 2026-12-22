@@ -24,12 +24,12 @@ static BOOL WINAPI fixture_write(HANDLE,LPCWSTR,DWORD,COORD,LPDWORD);
 #include <assert.h>
 #include <stddef.h>
 
-/* Snapshot calls below are replaced by the fixture; binding setup must not
- * depend on a package resource embedded in a product release image. */
+/* The fixture owns an isolated scope and replaces all snapshot calls. */
+DWORD broker_run16_id;
 BOOL fixture_capture_scope(broker_rpc_scope *scope)
 {
     ZeroMemory(scope,sizeof(*scope));scope->valid=TRUE;
-    lstrcpyW(scope->endpoint,L"ntvdm-basesrv-0-00000000-00000000-00000000000000000000000000000001");
+    lstrcpyW(scope->endpoint,L"ntvdm-basesrv-0-00000000-00000000-1");
     return TRUE;
 }
 
@@ -474,12 +474,14 @@ int wmain(int argc,WCHAR **argv)
         assert(!same_view(&state,&view));
         HANDLE input=GetStdHandle(STD_INPUT_HANDLE);DWORD original,expected,after;
         assert(GetConsoleMode(input,&original));
+        WCHAR *command[]={L"ntmon",L"--id=001",NULL};
+        assert(monitor_product_main(3,command)==ERROR_INVALID_PARAMETER);
         for(unsigned enabled=0;enabled<2;++enabled)for(loop_exit=0;loop_exit<3;++loop_exit) {
             expected=(original&~ENABLE_WINDOW_INPUT)|(enabled ? ENABLE_WINDOW_INPUT : 0);
             assert(SetConsoleMode(input,expected));
             reply_items=items;reply_count=1;reply_error=0;loop_test=TRUE;
             writes=last_writes=waits=0;clock_value=0;
-            assert(!monitor_product_main() && waits==5);
+            assert(!monitor_product_main(2,command) && broker_run16_id==1 && waits==5);
             assert(GetConsoleMode(input,&after) && after==expected);
         }
         assert(SetConsoleMode(input,original));

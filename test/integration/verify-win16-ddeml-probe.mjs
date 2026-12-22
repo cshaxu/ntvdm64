@@ -122,7 +122,7 @@ try {
         assert.match(observed, /^result=exited\r?$/m, 'Guest/launcher did not exit');
         assert.match(observed, /^exit=0x00000000\r?$/m, 'Guest/launcher exit was nonzero');
         validate();
-    }, { testFiles: [guestImage, path.join(prepared, 'DDEML.DLL')], freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: [guestImage, path.join(prepared, 'DDEML.DLL')], retireOwnedUsers: true });
     fs.writeFileSync(file('exit.txt'), '0\n');
     console.log('PASS DDEML ' + variant);
 } catch (error) {

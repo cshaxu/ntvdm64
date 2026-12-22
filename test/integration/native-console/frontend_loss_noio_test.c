@@ -127,8 +127,8 @@ static int run_broker_retirement(BOOL native,BOOL worker_fault,BOOL full)
        !SetEnvironmentVariableW(L"MVDM_OBSERVER_PROMPT_EVENT",event_name))goto cleanup;
     length=GetFullPathNameW(L"system32",ARRAYSIZE(binary),binary,NULL);
     if(!length || length>=ARRAYSIZE(binary) ||
-       swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" \"%ls\\run16.exe\" \"%ls\" \"%ls\" %ls --observation-timeout-ms 30000",
-           observer,binary,binary,report,native?L"cmd.exe /d /k":L"command")<0 ||
+       swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" \"%ls\\run16.exe\" \"%ls\" \"%ls\" --id=%lu %ls --observation-timeout-ms 30000",
+           observer,binary,binary,report,GetCurrentProcessId(),native?L"cmd.exe /d /k":L"command")<0 ||
        !CreateProcessW(observer,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&child))goto cleanup;
     CloseHandle(child.hThread);
     phase="participants";
@@ -185,7 +185,7 @@ int main(int argc,char **argv)
     STARTUPINFOW startup={sizeof(startup)};
     PROCESS_INFORMATION child={0},bystander={0};
     static const WCHAR launcher[]=L"system32\\run16.exe";
-    WCHAR command[1024]=L"run16.exe tests\\NOIO.COM",image[MAX_PATH];
+    WCHAR command[1024],image[MAX_PATH];
     HANDLE file,nested=NULL,worker=NULL,frontend=NULL;
     HANDLE peer_ready=NULL,peer_go=NULL,peer_frontend=NULL;
     WCHAR ready_name[96],go_name[96],peer_command[1536];
@@ -203,6 +203,7 @@ int main(int argc,char **argv)
     const char *verdict=NULL;
     const char *phase="guest-ready";
     ULONGLONG deadline;
+    swprintf_s(command,ARRAYSIZE(command),L"run16.exe --id=%lu tests\\NOIO.COM",GetCurrentProcessId());
     if(argc==5 && !strcmp(argv[1],"--broker-retirement")) {
         if((strcmp(argv[2],"dos") && strcmp(argv[2],"native")) ||
            (strcmp(argv[3],"worker") && strcmp(argv[3],"frontend")) ||
@@ -239,7 +240,7 @@ int main(int argc,char **argv)
         peer_ready=CreateEventW(NULL,TRUE,FALSE,ready_name);
         peer_go=CreateEventW(NULL,TRUE,FALSE,go_name);
         if(!peer_ready || !peer_go)goto cleanup;
-        swprintf_s(peer_command,1536,L"run16.exe \"%ls\" --bystander %ls %ls",image,ready_name,go_name);
+        swprintf_s(peer_command,1536,L"run16.exe --id=%lu \"%ls\" --bystander %ls %ls",GetCurrentProcessId(),image,ready_name,go_name);
         peer_startup.dwFlags=STARTF_USESHOWWINDOW;peer_startup.wShowWindow=SW_HIDE;
         if(!CreateProcessW(launcher,peer_command,NULL,NULL,FALSE,CREATE_NEW_CONSOLE,
             NULL,NULL,&peer_startup,&bystander))goto cleanup;
@@ -251,7 +252,7 @@ int main(int argc,char **argv)
     }
     if(normal) {
         if(!GetModuleFileNameW(NULL,image,MAX_PATH) ||
-           swprintf_s(command,1024,L"run16.exe \"%s\" --spawn",image)<0) return 4;
+           swprintf_s(command,1024,L"run16.exe --id=%lu \"%s\" --spawn",GetCurrentProcessId(),image)<0) return 4;
     }
     /* The nested launcher must inherit the authenticated frontend capability,
      * just as CMD does. The external controller has no such capability. */

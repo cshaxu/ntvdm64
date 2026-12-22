@@ -1,3 +1,4 @@
+#include "common/base_srv/scope.h"
 #include "compat/include/mvdm_command_native_child.h"
 #include "compat/include/mvdm_command_launch_request.h"
 #include "ntvdm-exe/command/include/command_launch.h"
@@ -30,6 +31,7 @@ static BOOL create_policy_child(LPCSTR application,LPSTR command,
     BOOL created;
     DWORD error=nthook_context_paths(&context);
     if(error){SetLastError(error);return FALSE;}
+    context.run16_id=broker_run16_id;
     context.frontend=frontend;context.execution=execution;
     if(explicit_handles){
         handles[0]=frontend;handles[1]=execution;

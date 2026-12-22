@@ -15,6 +15,7 @@ extern void (*BIOS[])(void);
 #include "compat/include/console_file.h"
 #include "compat/include/system_root.h"
 #include "common/base_srv/base_rpc_client.h"
+#include "common/base_srv/scope.h"
 #include "compat/include/console_io.h"
 #include "mvdm_dpmi_binding.h"
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
@@ -278,6 +279,11 @@ static int run_softpc(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
+    if(argc>1 && !strncmp(argv[1],"--id=",5)) {
+        if(!broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
+        memmove(argv+1,argv+2,(argc-1)*sizeof(*argv));
+        __argc=--argc;
+    }
     DWORD error = mvdm_standalone_worker_begin();
     int result;
 

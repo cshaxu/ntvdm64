@@ -1,3 +1,4 @@
+#include "common/base_srv/scope.h"
 #include "intercept.h"
 #include "common/native-hook/installer.h"
 #include "lib-win32/process-hook/helper.h"
@@ -45,6 +46,7 @@ BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID reserved)
         error=nthook_context_read(&nthook_process_context,&found);
         if(error)return FALSE;
         if(!found)return helper_process(instance);
+        broker_run16_id=nthook_process_context.run16_id;
         if(nthook_process_context.mode!=NATIVE_HOOK_INTERCEPT)return FALSE;
         return nthook_attach()==NO_ERROR;
     }

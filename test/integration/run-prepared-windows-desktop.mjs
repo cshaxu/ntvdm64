@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { readPackageIdentity, runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
+import { runtimePackageUsers, withPhysicalRuntimeStage } from './observation/runtime-package.mjs';
 import { processRowsForCommand } from './observation/pinned-test-process.mjs';
 import { buildWindowInspector, readPrivateDesktopWindows } from './observation/private-desktop-windows.mjs';
 
@@ -76,12 +76,12 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     const originals = [win, config, autoexec].map(file => fs.readFileSync(file));
     assert.equal(/^\s*dosonly\s*$/im.test(originals[1].toString('latin1')), dosOnly, 'Prepared DOSONLY setting differs');
     const report = path.join(out, Case + '.observer.txt');
-    const stageOptions = { freshPackageIdentity: true, retireOwnedUsers: true };
+    const stageOptions = { retireOwnedUsers: true };
     if (MatrixMonitor) {
         const monitor = path.join(out, 'matrix-monitor.exe');
         fs.copyFileSync(fs.realpathSync(MatrixMonitor), monitor, fs.constants.COPYFILE_EXCL);
         stageOptions.testFiles = [monitor];
-        stageOptions.bindTestIdentity = true;
+        stageOptions.testBesideBinary = true;
     }
     let error;
     const matrix = { case: Case, dosonly: dosOnly, enhanced, observer: report };
@@ -113,7 +113,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 env.MVDM_OBSERVER_FULLSCREEN_READY = path.join(patch, PromptPair ? 'B.RUN' : 'FULL.RUN');
                 args.push('--observe-console-input-marker', 'S14_DOS_FULLSCREEN_READY', '--observe-console-input-escaped', 'k');
             }
-            const inputs = { case: Case, package: packageRoot, stage, packageId: readPackageIdentity(ntvdm),
+            const inputs = { case: Case, package: packageRoot, stage, run16Id: process.pid,
                 ntvdmSha256: hashFile(ntvdm), pifSha256: hashFile(pif), configSha256: hashFile(config), autoexecSha256: hashFile(autoexec),
                 systemIniSha256: hashFile(system), winIniSha256: hashFile(win),
                 windowsProbeSha256: hashFile(probes[0]), dosProbeSha256: hashFile(probes[1]) };

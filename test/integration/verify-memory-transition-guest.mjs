@@ -124,7 +124,7 @@ async function run(name, out) {
         if (name === 'descriptor-lifetime') assert.match(screen, /S38_PM_FIVE_CLIENTS_OK/);
         assert.doesNotMatch(screen, /S38_FAIL|S36_DPMI_FAIL|S36_DPMI_TASK_EXIT_FAIL|T430_EMS_CALL_RETURN_FAIL|S35_XMS_FAIL/);
         assert.deepEqual(product.map(hashFile), hashes, 'Product changed during the test');
-    }, { testFiles: files, freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: files, retireOwnedUsers: true });
     const result = { case: name, result: 'PASS', markers: expected, exit: 0, definitions: definitions.map(def => '-D' + def),
         dosOnly: Number(DosOnly), tsrStatus: tsr ? status : null };
     writeJson(path.join(out, 'result.json'), result);

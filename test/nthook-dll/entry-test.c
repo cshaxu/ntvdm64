@@ -9,6 +9,7 @@
     if (!(condition)) { fprintf(stderr, "line %d: %s\n", __LINE__, #condition); exit(1); } \
 } while (0)
 
+DWORD broker_run16_id;
 static DWORD context_error, context_mode;
 static BOOL context_found, context_frontend;
 static LONG attach_result;
@@ -54,6 +55,7 @@ static BOOL WINAPI fixture_disable_threads(HMODULE instance)
 DWORD nthook_context_read(nthook_context *context, BOOL *found)
 {
     ++context_reads;
+    context->run16_id = context_frontend ? 0 : MAXDWORD;
     context->mode = context_mode;
     context->frontend = context_frontend ? (HANDLE)(ULONG_PTR)1 : NULL;
     *found = context_found;
@@ -104,9 +106,11 @@ int main(void)
     context_mode = NATIVE_HOOK_INTERCEPT;
     attach_result = ERROR_INVALID_FUNCTION;
     CHECK(!DllMain(instance, DLL_PROCESS_ATTACH, NULL) && attaches == 1);
+    CHECK(broker_run16_id == MAXDWORD);
     attach_result = NO_ERROR;
     context_frontend = TRUE;
     CHECK(DllMain(instance, DLL_PROCESS_ATTACH, NULL) && attaches == 2);
+    CHECK(!broker_run16_id);
     CHECK(NthookContextFlags() == (NATIVE_HOOK_INTERCEPT | 0x100u));
 
     context_found = FALSE;

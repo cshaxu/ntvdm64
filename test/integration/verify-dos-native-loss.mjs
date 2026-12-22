@@ -143,7 +143,7 @@ const results = [];
 for (const name of Case ? [Case] : cases) {
     const result = await withPhysicalRuntimeStage(PackageRoot, observer, (stage, bin) =>
         withTestInputEvent(observer, gate => runCase(stage, bin, name, gate)),
-    { freshPackageIdentity: true, retireOwnedUsers: true });
+    { retireOwnedUsers: true });
     results.push(result);
     writeJson(path.join(out, 'results.json'), results);
     console.log('PASS DOS/native recovery ' + name);

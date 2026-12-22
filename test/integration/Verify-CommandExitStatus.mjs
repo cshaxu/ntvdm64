@@ -333,7 +333,7 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
         } else {
             assert(!ownedConsole, 'Owned Console input requires its already staged runtime');
             await withPhysicalRuntimeStage(source, observer, (root, stagedBinary) => verify(root, stagedBinary, { root, source }),
-                { freshPackageIdentity: true, retireOwnedUsers: true });
+                { retireOwnedUsers: true });
         }
     } finally {
         writeJson(prefix + '-summary.json', rows);

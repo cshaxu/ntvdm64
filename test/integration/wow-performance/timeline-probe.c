@@ -691,7 +691,7 @@ static int run_private_probe(const char *runtime)
     strcat_s(run16, sizeof(run16), "\\system32\\run16.exe");
     if (strlen(runtime) + (strlen(research_guest)+1) > sizeof(sol)) return 21;
     strcpy_s(sol, sizeof(sol), runtime); strcat_s(sol, sizeof(sol), research_guest);
-    sprintf_s(command, sizeof(command), "\"%s\" --wait \"%s\"", run16, sol);
+    sprintf_s(command, sizeof(command), "\"%s\" --id=%lu --wait \"%s\"", run16, GetCurrentProcessId(), sol);
     /* The child owns a private desktop, so it may create the real visible
      * application window there.  SW_HIDE is inherited by the WOW child and
      * would prevent the very Options dialog this probe is meant to witness. */

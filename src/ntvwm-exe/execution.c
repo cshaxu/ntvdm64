@@ -1,5 +1,6 @@
 /* Recovered from NTCON native_console_request.c. NTVWM creates the native
  * target on its own Console; the requester receives that actual process. */
+#include "common/base_srv/scope.h"
 #include "execution.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "console_state.h"
@@ -85,6 +86,7 @@ static DWORD launch_request(ntvwm_execution *request,HANDLE receipt,HANDLE *targ
             nthook_context hook;
             error=nthook_context_paths(&hook);
             if(!error) {
+                hook.run16_id=broker_run16_id;
                 hook.frontend=start.capabilities[0];hook.execution=start.capabilities[1];
                 error=nthook_install(process.hProcess,&hook,NATIVE_HOOK_INTERCEPT);
             }

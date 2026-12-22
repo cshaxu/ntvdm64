@@ -73,6 +73,6 @@ for (const name of Case === 'all' ? cases : [Case]) {
         results.push({ name, exit, witness: gui ? 'S9-GUI-TARGET-EXECUTED, then MEM' : markers,
             workerSha256: hashFile(path.join(binary, 'ntvdm.exe')) });
         console.log('PASS ' + name);
-    }, { freshPackageIdentity: true, testFiles: inputs, retireOwnedUsers: true });
+    }, { testFiles: inputs, retireOwnedUsers: true });
 }
 writeJson(path.join(root, 'result.json'), results);

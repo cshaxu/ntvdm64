@@ -8,7 +8,7 @@ export const observer = path.join(repo, 'build/.ninja/fixtures-x64/console-start
 
 export function stageDos(packageRoot, testFiles, run) {
     return withPhysicalRuntimeStage(packageRoot, observer, run, {
-        freshPackageIdentity: true, testFiles, retireOwnedUsers: true
+        testFiles, retireOwnedUsers: true
     });
 }
 

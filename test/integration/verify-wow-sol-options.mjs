@@ -105,6 +105,6 @@ await withPhysicalRuntimeStage(options.PackageRoot, observer, async (runtime, bi
         if (!completed) controller.abort();
         await launch;
     }
-}, { runtimeImages, freshPackageIdentity: true, retireOwnedUsers: true });
+}, { runtimeImages, retireOwnedUsers: true });
 fs.writeFileSync(path.join(out, 'result.txt'), 'PASS SOL Options modal route and launcher completion\n');
 console.log('PASS SOL Options modal route and launcher completion');

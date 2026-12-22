@@ -24,11 +24,12 @@ const idl=fs.readFileSync('src/common/protocol/service.idl','utf8');
 assert(idl.includes(`version(${protocol}.0)`),'RPC major and protocol must agree');
 assert.match(idl,/application_version\[32\]/);
 assert.match(header,/#define APP_VERSION_BYTES 32u/);
+const instance='--id='+process.pid;
 const variants=['old-app','wrong-protocol','reply-app','reply-protocol','legacy-interface'];
 for (const name of variants) {
     const serverFixture=path.join(runtimeBinary,`version-negative-${name}.exe`);
     assert(fs.existsSync(serverFixture),`Missing prepared version fixture: ${serverFixture}`);
-    const server=spawn(serverFixture,[],{cwd:build,windowsHide:true,
+    const server=spawn(serverFixture,[instance],{cwd:build,windowsHide:true,
         env:childEnv,stdio:['ignore','pipe','pipe']});
     let output='',timer;
     const done=new Promise(resolve=>server.once('close',resolve));
@@ -43,7 +44,7 @@ for (const name of variants) {
         clearTimeout(timer);
         for(const [exe,args] of [['run16.exe',['MEM.EXE']],['ntvdm.exe',[]]]) {
             const start=Date.now();
-            const r=spawnSync(path.join(runtimeBinary,exe),args,{cwd:runtime,windowsHide:true,encoding:'utf8',timeout:4000,env:childEnv});
+            const r=spawnSync(path.join(runtimeBinary,exe),[instance,...args],{cwd:runtime,windowsHide:true,encoding:'utf8',timeout:4000,env:childEnv});
             fs.writeFileSync(path.join(logs,`${name}-${exe}.json`),JSON.stringify({status:r.status,error:r.error?.message,ms:Date.now()-start,stdout:r.stdout,stderr:r.stderr},null,2));
             assert.equal(r.status,1306,`${name} ${exe}: expected ERROR_REVISION_MISMATCH, not retry/timeout`);
             assert.match(r.stderr,/version mismatch/);

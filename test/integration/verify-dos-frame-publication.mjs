@@ -37,7 +37,7 @@ function diagnosticPackage(source, worker, observer, evidence) {
     const manifest = path.join(diagnostic, 'product-system32-manifest.json');
     const rows = JSON.parse(fs.readFileSync(manifest, 'utf8').replace(/^\uFEFF/, ''));
     const row = rows.find(entry => entry.Name.toLowerCase() === 'ntvdm.exe');
-    row.Sha256 = row.InputSha256 = workerHash;
+    row.Sha256 = workerHash;
     writeJson(manifest, rows);
     writeJson(path.join(evidence, 'diagnostic.json'), {
         diagnosticOnly: true, source, productWorker: ntvdm.sha256, wireWorker: workerHash, observer: hashFile(observer),
@@ -195,6 +195,6 @@ for (const variant of idle ? ['command', 'edit'] : [Case]) {
             verifyMouseFrames(prefix, variant);
         results.push({ variant, display: window ? 'Window' : 'Console', ...checks });
         console.log('PASS ' + variant + ' ' + (window ? 'Window' : 'Console') + ' frame publication');
-    }, { freshPackageIdentity: true, testFiles: editor ? editorFiles : testFiles, retireOwnedUsers: true });
+    }, { testFiles: editor ? editorFiles : testFiles, retireOwnedUsers: true });
 }
 writeJson(path.join(out, 'result.json'), results);

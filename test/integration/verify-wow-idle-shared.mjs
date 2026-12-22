@@ -63,7 +63,7 @@ if (buildOnly) {
         assert(task > 0);
         const peerTask = cbt ? verifyCbt(bytes) : verifyDialog(bytes);
         return { case: Case, inputs: files, observer: observed, ...verifyRetirement(fs.readFileSync(trace, 'utf8'), task, peerTask) };
-    }, { testFiles: files.map(row => row.file), freshPackageIdentity: true, retireOwnedUsers: true });
+    }, { testFiles: files.map(row => row.file), retireOwnedUsers: true });
     writeJson(path.join(out, 'result.json'), result);
     console.log('PASS ' + Case + ' worker/task retirement and surviving idle callback');
 }
