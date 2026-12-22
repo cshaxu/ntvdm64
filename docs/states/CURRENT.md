@@ -2,28 +2,15 @@
 
 ## Current Work
 
-**Active: M0 T513 S25** - F nthook-dll minimum reconstruction.
+**No active M/T/S packet.** T513 S25 is closed.
+T513 remains open. S26 awaits admission.
 
-## Active Packet
+## S25 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T513 S25 Ordinary Mode, P12-P14 |
-| Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved fresh NTHook requests and shared lib-win32 mechanisms, with net project reduction. |
-| Objective | Simplify legacy classification and management client ownership. Challenge 100 lines including exports. |
-| Non-goals | No relocated complexity, mirror changes or weaker admission. Keep existing propagation scope. |
-| Reference Baseline | 41e7463cf2, 300 lines including exports. |
-| Files And ABI Surface | lib-win32, common, nthook-dll, NTVWM, NTVDM and affected build/tests. Preserve native ABI and RPC. |
-| Applicable Rules | Execution, architecture, seven coding checks, documents and source policy. |
-| Verification | t513s25f from-A Large 47/47 in 426089 ms; 809 unit executions across SPC386/SPC486. Both releases verified. NTHook 237 lines; project code -30. Challenge remains open. |
-| Expected Markers | Smaller source and whole project. Explicit retained code and timing costs. |
-| Asset Needs | Existing acceptance package and fixtures. |
-| Reporting Requirements | [S25 evidence](../etc/evidence/t513-s25.md) |
-| Stop Conditions | Do not sacrifice application compatibility or lifetime ordering. |
-| Exit Criteria | Measured scope, quality audit and verified delivery. |
-| Original Owner Request | Parallel first-principles NTHOOK rebuild from empty, challenge 100 lines. |
-| Similar-Issue Sweep | Inspect application and command forms, both character widths and bitness. |
+[S25](../etc/evidence/t513-s25.md) closed with shared management connection
+setup and caller-owned lifetimes. NTHook reached 227 lines from 320.
+The 100-line challenge was missed. Final from-D Large passed 46/46
+in 336563 ms with both destinations verified.
 
 ## S24 Closure Record
 

@@ -3,9 +3,7 @@
 #include "lib-win32/process-hook/helper.h"
 #include "lib-win32/process-launch/child.h"
 #include "lib-win32/process-image/native_image.h"
-#include "lib-win32/rpc/local_binding.h"
-#include "common/rpc/management.h"
-#include "common/base_srv/scope.h"
+#include "common/base_srv/management_client.h"
 #include <wchar.h>
 typedef BOOL (WINAPI *create_process_a_fn)(LPCSTR,LPSTR,LPSECURITY_ATTRIBUTES,
     LPSECURITY_ATTRIBUTES,BOOL,DWORD,LPVOID,LPCSTR,LPSTARTUPINFOA,LPPROCESS_INFORMATION);
@@ -19,14 +17,11 @@ typedef struct {
 /* Observation failure must not turn a created child into a failed launch. */
 static void observe_created(HANDLE child,DWORD flags)
 {
-    broker_rpc_scope scope={0};common_rpc_management client={0};
+    common_rpc_management client={0};
     uint64_t identity=0;
-    if(!broker_rpc_capture_scope(&scope))return;
-    if(common_rpc_bind_local(scope.endpoint,&client.binding)!=RPC_S_OK)return;
-    client.process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
-    if(client.process)(void)common_rpc_observe_native_creation_bounded(&client,child,flags,&identity);
-    if(client.process)CloseHandle(client.process);
-    RpcBindingFree(&client.binding);
+    if(common_management_open(&client))return;
+    (void)common_rpc_observe_native_creation_bounded(&client,child,flags,&identity);
+    common_management_close(&client);
 }
 static BOOL encode(PCWSTR input,PSTR output,int capacity)
 {

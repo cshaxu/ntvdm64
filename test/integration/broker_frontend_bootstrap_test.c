@@ -13,10 +13,8 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/protocol/frontend_lifecycle.h"
 #include "ntvdm-exe/frontend/vm_frontend.h"
 #include "compat/include/mvdm_vm_io.h"
-#include "common/base_srv/scope.h"
-#include "common/rpc/management.h"
+#include "common/base_srv/management_client.h"
 #include "common/protocol/management.h"
-#include "lib-win32/rpc/local_binding.h"
 
 /* Adversarial peers still need a complete coherent package: RPC identity is
  * validated before the broker or its test replacement can bind. */
@@ -293,13 +291,10 @@ DWORD mvdm_vm_io_dispatch(mvdm_vm_io *io,const HANDLE cancel[4],
 void mvdm_vm_io_finish(mvdm_vm_io *io){(void)io;}
 static DWORD vm_snapshot(vm_host_fixture *fixture,BOOL first_present)
 {
-    broker_rpc_scope scope;common_rpc_management client={0};
+    common_rpc_management client={0};
     DTASKMGR_WORKER *rows=NULL;ULONG count=0,i,first=0,second=0;
-    DWORD error;
-    if(!broker_rpc_capture_scope(&scope))return GetLastError();
-    error=common_rpc_bind_local(scope.endpoint,&client.binding);if(error)return error;
-    client.process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
-    if(!client.process){error=GetLastError();goto done;}
+    DWORD error=common_management_open(&client);
+    if(error)return error;
     error=common_rpc_task_snapshot(&client,&count,&rows);
     for(i=0;!error && i<count;++i) {
         DTASKMGR_WORKER *row=&rows[i];
@@ -312,9 +307,9 @@ static DWORD vm_snapshot(vm_host_fixture *fixture,BOOL first_present)
         if(common_rpc_close_management_node(&client,&row->key)!=ERROR_NOT_SUPPORTED)error=ERROR_INVALID_DATA;
     }
     if(!error && (first!=(first_present ? 1u : 0u) || second!=1))error=ERROR_INVALID_DATA;
-done:
-    if(rows)MIDL_user_free(rows);if(client.process)CloseHandle(client.process);
-    if(client.binding)RpcBindingFree(&client.binding);return error;
+    if(rows)MIDL_user_free(rows);
+    common_management_close(&client);
+    return error;
 }
 static DWORD vm_host_begin(vm_host_fixture *fixture)
 {

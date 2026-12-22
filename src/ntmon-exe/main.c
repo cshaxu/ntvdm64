@@ -3,9 +3,7 @@
 #include <stdio.h>
 #include <rpc.h>
 #include <stdlib.h>
-#include "common/base_srv/scope.h"
-#include "lib-win32/rpc/local_binding.h"
-#include "common/rpc/management.h"
+#include "common/base_srv/management_client.h"
 #include "common/protocol/management.h"
 #include "trace_view.h"
 
@@ -176,22 +174,6 @@ static void render(HANDLE output,MONITOR_STATE *s,const DTASKMGR_WORKER *items,U
     WriteConsoleOutputW(output,p[0],(COORD){80,25},(COORD){0},&area);
     s->rendered_rows=MONITOR_ROWS;
 }
-static BOOL bind_basesrv(MONITOR_STATE *state)
-{
-    broker_rpc_scope scope;
-    RPC_STATUS rpc;
-    if (!broker_rpc_capture_scope(&scope)) return FALSE;
-    rpc=common_rpc_bind_local(scope.endpoint,&state->client.binding);
-    if (rpc!=RPC_S_OK) { SetLastError(rpc); return FALSE; }
-    /* A system_handle must be a real, duplicable client handle.  The BaseSrv
-     * peer check compares its server-side PID with the authenticated RPC
-     * caller.  This is deliberately the same shape as monitor_rpc_test,
-     * rather than the process pseudo-handle. */
-    state->client.process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,
-        FALSE,GetCurrentProcessId());
-    if (!state->client.process) { DWORD error=GetLastError(); RpcBindingFree(&state->client.binding); SetLastError(error); return FALSE; }
-    return TRUE;
-}
 static void configure_presentation(HANDLE output,MONITOR_STATE *state)
 {
     CONSOLE_SCREEN_BUFFER_INFO info;
@@ -244,13 +226,9 @@ static void accept_snapshot(MONITOR_STATE *state,const DTASKMGR_WORKER *items,UL
 }
 static DWORD refresh(MONITOR_STATE *state,DTASKMGR_WORKER **items,ULONG *count)
 {
-    DWORD error;
-    if (!state->client.binding && !bind_basesrv(state)) {
-        error=GetLastError();
-        *items=NULL;*count=0;
-    } else {
-        error=common_rpc_task_snapshot(&state->client,count,items);
-    }
+    DWORD error=state->client.binding ? 0 : common_management_open(&state->client);
+    if(error) { *items=NULL;*count=0; }
+    else error=common_rpc_task_snapshot(&state->client,count,items);
     if (error) {
         /* With no authoritative snapshot, a queued kill cannot remain valid. */
         clear_confirmation(state);
@@ -404,8 +382,7 @@ int wmain(int argc,WCHAR **argv)
         } else if(wait!=WAIT_TIMEOUT)break;
     }
     if(items)MIDL_user_free(items);if(nodes)MIDL_user_free(nodes);
-    if (state.client.binding) RpcBindingFree(&state.client.binding);
-    if (state.client.process) CloseHandle(state.client.process);
+    common_management_close(&state.client);
     if (state.cursor_saved) (void)SetConsoleCursorInfo(output,&state.cursor);
     restore_presentation(output,&state);
     if (!SetConsoleMode(input,mode)) return (int)GetLastError();
