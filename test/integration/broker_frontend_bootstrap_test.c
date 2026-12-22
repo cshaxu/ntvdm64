@@ -364,7 +364,9 @@ static int result_worker(void)
     STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION target={0};
     DWORD error,request=0,generation=0,exit_code=0;
     error=OpenNtBaseClientConnectCurrent();
-    if(!error)error=OpenNtBaseClientRegisterNativeBackend(NULL);
+    HANDLE release=NULL;
+    if(!error)error=OpenNtBaseClientOpenNativeBackend(&release);
+    if(release)CloseHandle(release);
     if(!error && instances)error=instance_rpc_begin(keys,instance_events);
     if(!error && instances)error=vm_host_begin(&vm);
     if(!error)error=OpenNtBaseClientGetNextNativeCommand(&packet,&caller,&execution,&frontend,&request,&generation);

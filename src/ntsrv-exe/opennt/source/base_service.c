@@ -45,7 +45,7 @@ void service_preserve_parent_results(OPENNT_BASE_SERVICE *service,
 /* Each dispatch borrows the authenticated connection for this call only.
  * Restore outer bindings before returning to a nested service caller. */
 static NTSTATUS service_dispatch(OPENNT_BASE_CONNECTION *connection,BASE_API_MSG *message,
-    uint32_t operation,ULONG length,OPENNT_BASE_RESOURCE_SCOPE *resources)
+    PCSR_API_ROUTINE operation,OPENNT_BASE_RESOURCE_SCOPE *resources)
 {
     CSR_THREAD thread={0};
     thread.Process=&connection->process;
@@ -53,12 +53,12 @@ static NTSTATUS service_dispatch(OPENNT_BASE_CONNECTION *connection,BASE_API_MSG
     PCSR_THREAD previous_thread=OpenNtBaseBindServerRequestThread(&thread);
     OPENNT_BASE_PROCESS_REGISTRY *previous_registry=OpenNtBaseBindProcessRegistry(&connection->service->registry);
     const OPENNT_BASE_INTERACTIVE_SCOPE *interactive=NULL;
-    if (operation==BROKER_VDM_CHECK)
+    if (operation==BaseSrvCheckVDM)
         interactive=OpenNtBaseBindInteractiveScope(&connection->service->interactive);
     OPENNT_BASE_RESOURCE_SCOPE *previous=OpenNtBaseBindResources(resources);
-    NTSTATUS status=OpenNtBaseDispatchOperation((PCSR_API_MSG)message,operation,length);
+    NTSTATUS status=OpenNtBaseDispatchOperation((PCSR_API_MSG)message,operation);
     OpenNtBaseBindResources(previous);
-    if (operation==BROKER_VDM_CHECK) OpenNtBaseBindInteractiveScope(interactive);
+    if (operation==BaseSrvCheckVDM) OpenNtBaseBindInteractiveScope(interactive);
     OpenNtBaseBindProcessRegistry(previous_registry);
     OpenNtBaseBindServerRequestThread(previous_thread);
     return status;
@@ -115,7 +115,7 @@ void service_abandon_launch(OPENNT_BASE_CONNECTION *connection)
         message.u.UpdateVDMEntry.VDMCreationState=connection->registered_worker ?
             VDM_FULLY_CREATED : VDM_PARTIALLY_CREATED;
         service_resources_init(&resources,connection,BROKER_VDM_PARENT_WAIT,FALSE);
-        service_dispatch(connection,&message,BROKER_VDM_UPDATE,sizeof(message.u.UpdateVDMEntry),&resources);
+        service_dispatch(connection,&message,BaseSrvUpdateVDMEntry,&resources);
     }
     if (connection->reservation && !claimed) {
         OpenNtBaseReservationRelease(connection->service->reservations,connection->reservation,
@@ -134,7 +134,7 @@ DWORD OpenNtBaseServiceFirst(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
     *first=0;
     if (!OpenNtBaseServicePeer(connection,pid,generation)) return ERROR_ACCESS_DENIED;
     EnterCriticalSection(&connection->service->lock);
-    status=service_dispatch(connection,&message,BROKER_VDM_IS_FIRST,sizeof(message.u.IsFirstVDM),NULL);
+    status=service_dispatch(connection,&message,BaseSrvIsFirstVDM,NULL);
     LeaveCriticalSection(&connection->service->lock);
     if (status) return RtlNtStatusToDosError(status);
     *first=message.u.IsFirstVDM.FirstVDM;
@@ -162,7 +162,7 @@ DWORD OpenNtBaseServiceRegisterWowExec(OPENNT_BASE_CONNECTION *connection,
     }
     message.u.RegisterWowExec.hwndWowExec=(HWND)(ULONG_PTR)window;
     message.u.RegisterWowExec.ConsoleHandle=connection->console;
-    status=service_dispatch(connection,&message,BROKER_VDM_WOWEXEC,sizeof(message.u.RegisterWowExec),NULL);
+    status=service_dispatch(connection,&message,BaseSrvRegisterWowExec,NULL);
     LeaveCriticalSection(&connection->service->lock);
     return status ? RtlNtStatusToDosError(status) : ERROR_SUCCESS;
 }
@@ -393,7 +393,7 @@ DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
     message.u.CheckVDM.StdOut=ULongToHandle(ids[1]);
     message.u.CheckVDM.StdErr=ULongToHandle(ids[2]);
     service_resources_init(&resources,connection,BROKER_VDM_PARENT_WAIT,TRUE);
-    status=service_dispatch(connection,&message,BROKER_VDM_CHECK,sizeof(message.u.CheckVDM),&resources);
+    status=service_dispatch(connection,&message,BaseSrvCheckVDM,&resources);
     if (!status) {
         connection->wow=message.u.CheckVDM.BinaryType==BINARY_TYPE_WIN16;
         connection->pending_vdm_binary=message.u.CheckVDM.BinaryType;
@@ -479,7 +479,7 @@ DWORD OpenNtBaseServiceUpdate(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD
             connection->reservation,pid,generation,&retained_worker);
         if (error) goto done;
     }
-    status=service_dispatch(connection,&message,BROKER_VDM_UPDATE,sizeof(*update),&resources);
+    status=service_dispatch(connection,&message,BaseSrvUpdateVDMEntry,&resources);
     if (retained_worker) CloseHandle(retained_worker);
     if (NT_SUCCESS(status)) {
         if (!undo_state) {
@@ -530,7 +530,7 @@ DWORD OpenNtBaseServiceExitCode(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWO
     message.u.GetVDMExitCode.ConsoleHandle=connection->wow ? (HANDLE)-1 : connection->console;
     /* srvvdm.c owns this exact receipt-shaped hWaitForParent value. */
     message.u.GetVDMExitCode.hParent=(HANDLE)(ULONG_PTR)parent_receipt;
-    status=service_dispatch(connection,&message,BROKER_VDM_EXIT_CODE,sizeof(message.u.GetVDMExitCode),NULL);
+    status=service_dispatch(connection,&message,BaseSrvGetVDMExitCode,NULL);
     if (!NT_SUCCESS(status)) { error=RtlNtStatusToDosError(status); goto done; }
     *exit_code=(DWORD)message.u.GetVDMExitCode.ExitCode;
     if (parent_receipt==connection->parent_receipt && *exit_code!=STILL_ACTIVE) {
@@ -559,7 +559,7 @@ DWORD OpenNtBaseServiceReenter(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWOR
     if (!connection->console) { error=ERROR_INVALID_HANDLE; goto done; }
     message.u.SetReenterCount.ConsoleHandle=connection->console;
     message.u.SetReenterCount.fIncDec=increment;
-    status=service_dispatch(connection,&message,BROKER_VDM_REENTER,sizeof(message.u.SetReenterCount),NULL);
+    status=service_dispatch(connection,&message,BaseSrvSetReenterCount,NULL);
     error=NT_SUCCESS(status) ? ERROR_SUCCESS :
         RtlNtStatusToDosError(status);
 done:
@@ -598,7 +598,7 @@ DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD ge
      * frees VDMINFO. The original record still owns dispatch/completion. */
     if(message.u.GetNextVDMCommand.VDMState & ASKING_FOR_WOW_BINARY)
         service_capture_wow_management_labels(connection);
-    status=service_dispatch(connection,&message,BROKER_VDM_GET_NEXT,sizeof(message.u.GetNextVDMCommand),&resources);
+    status=service_dispatch(connection,&message,BaseSrvGetNextVDMCommand,&resources);
     if(connection->wow)service_capture_wow_management_labels(connection);
     message.u.GetNextVDMCommand.StartupInfo=&startup;
     OpenNtBaseFinishGetCommand(&message,output);
@@ -718,7 +718,7 @@ DWORD OpenNtBaseServiceExit(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD g
                 watch && watch->close_kind==WORKER_CLOSE_CONSOLE);
         }
     }
-    status=service_dispatch(connection,&message,BROKER_VDM_EXIT,sizeof(message.u.ExitVDM),NULL);
+    status=service_dispatch(connection,&message,BaseSrvExitVDM,NULL);
     if (connection->wow) {
         if (NT_SUCCESS(status))
             service_retire_pending_wow_management_labels(connection, wow_task);

@@ -39,8 +39,6 @@ DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE frontend, HANDLE *value)
 { (void)frontend; (void)value; return unexpected_broker(); }
 DWORD OpenNtBaseClientWorkerShutdownEvent(HANDLE *value)
 { (void)value; return unexpected_broker(); }
-DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *value)
-{ (void)value; return unexpected_broker(); }
 DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason, DWORD request,
     DWORD *decision)
 { (void)reason; (void)request; (void)decision; return unexpected_broker(); }

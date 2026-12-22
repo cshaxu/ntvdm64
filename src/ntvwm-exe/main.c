@@ -352,8 +352,7 @@ static DWORD membership_initialize(native_membership *state)
     state->route_changed=CreateEventW(NULL,FALSE,FALSE,NULL);
     if(!state->quit || !state->stop_requested || !state->closed || !state->admission_ready || !state->route_changed)error=GetLastError();
     else error=ERROR_SUCCESS;
-    if(!error)error=OpenNtBaseClientRegisterNativeBackend(NULL);
-    if(!error)error=OpenNtBaseClientWorkerIoReleaseEvent(&state->io_release);
+    if(!error)error=OpenNtBaseClientOpenNativeBackend(&state->io_release);
     if(!error) {
         state->input_watch=worker_base_input_watch_create(state->console_close,state->shutdown,NULL,state->quit,
             consume_input,NULL,NULL,NULL,input_failure,state);

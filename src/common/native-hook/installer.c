@@ -6,7 +6,6 @@
 #include "lib-win32/process-hook/helper.h"
 #include "lib-win32/process-image/native_image.h"
 #include "lib-win32/process-image/image.h"
-#include "common/base_srv/scope.h"
 #include "lib-win32/process-image/resource_id.h"
 #include <wchar.h>
 #include <stdio.h>
@@ -62,9 +61,8 @@ DWORD nthook_helper_apply(HANDLE child,const void *packet,DWORD bytes,PCWSTR dll
 }
 DWORD nthook_install(HANDLE child,const nthook_context *context,DWORD mode)
 {
-    BYTE data[sizeof(native_hook_packet)+3*MAX_PATH*sizeof(WCHAR)]={0};
-    native_hook_packet *header=(native_hook_packet *)data;
-    HANDLE attached[2]={NULL,NULL};DWORD error=ERROR_SUCCESS,flags;
+    native_hook_packet packet={0};
+    HANDLE attached[2]={NULL,NULL};DWORD error;
     char dll[MAX_PATH*2];BOOL default_char=FALSE;WORD machine=0;PCWSTR hook;
     if(!child || !context || (mode!=NATIVE_HOOK_INTERCEPT && mode!=NATIVE_HOOK_LAUNCHER) ||
         !!context->frontend!=!!context->execution ||
@@ -72,10 +70,15 @@ DWORD nthook_install(HANDLE child,const nthook_context *context,DWORD mode)
     error=win32_process_image_machine(child,&machine);
     if(error)return error;
     hook=machine==IMAGE_FILE_MACHINE_AMD64 ? context->hook64 : context->hook;
-    if(!context->launcher[0] || !context->hook[0] || !context->hook64[0] ||
-       wcsnlen_s(context->launcher,MAX_PATH)==MAX_PATH || wcsnlen_s(context->hook,MAX_PATH)==MAX_PATH ||
-       wcsnlen_s(context->hook64,MAX_PATH)==MAX_PATH)
-        return ERROR_INVALID_DATA;
+    PCWSTR paths[]={context->launcher,context->hook,context->hook64};
+    packet.bytes=NATIVE_HOOK_HEADER;
+    for(unsigned i=0;i<ARRAYSIZE(paths);++i) {
+        size_t length=wcsnlen_s(paths[i],MAX_PATH);
+        if(!length || length==MAX_PATH)return ERROR_INVALID_DATA;
+        DWORD size=(DWORD)((length+1)*sizeof(WCHAR));
+        memcpy((BYTE *)&packet+packet.bytes,paths[i],size);
+        packet.bytes+=size;
+    }
     if(mode==NATIVE_HOOK_INTERCEPT) {
         BOOL launcher=FALSE;
         error=nthook_launcher_target(child,context,&launcher);
@@ -88,9 +91,6 @@ DWORD nthook_install(HANDLE child,const nthook_context *context,DWORD mode)
     error=win32_match_version(mode==NATIVE_HOOK_LAUNCHER ? context->launcher : hook);
     if(error)return error;
     if(mode==NATIVE_HOOK_INTERCEPT) {
-        flags=GetFileAttributesW(hook);
-        if(flags==INVALID_FILE_ATTRIBUTES)return GetLastError();
-        if(flags&FILE_ATTRIBUTE_DIRECTORY)return ERROR_BAD_EXE_FORMAT;
         if(!WideCharToMultiByte(CP_ACP,WC_NO_BEST_FIT_CHARS,hook,-1,dll,sizeof(dll),NULL,&default_char) ||
             default_char)return ERROR_NO_UNICODE_TRANSLATION;
     }
@@ -98,29 +98,21 @@ DWORD nthook_install(HANDLE child,const nthook_context *context,DWORD mode)
         HANDLE source=i?context->execution:context->frontend;
         if(source && (error=win32_handle_duplicate(GetCurrentProcess(),source,child,&attached[i])))goto failed;
     }
-    header->version=NATIVE_HOOK_VERSION;header->mode=mode;header->machine=machine;
-    header->run16_id=context->run16_id;
-    header->flags=context->creation_flags;
-    header->frontend=(ULONG_PTR)attached[0];header->execution=(ULONG_PTR)attached[1];
-    header->launcher_offset=sizeof(*header);
-    header->launcher_bytes=(DWORD)((wcslen(context->launcher)+1)*sizeof(WCHAR));
-    header->hook_offset=header->launcher_offset+header->launcher_bytes;
-    header->hook_bytes=(DWORD)((wcslen(context->hook)+1)*sizeof(WCHAR));
-    header->hook64_offset=header->hook_offset+header->hook_bytes;
-    header->hook64_bytes=(DWORD)((wcslen(context->hook64)+1)*sizeof(WCHAR));
-    header->bytes=header->hook64_offset+header->hook64_bytes;
-    memcpy(data+header->launcher_offset,context->launcher,header->launcher_bytes);
-    memcpy(data+header->hook_offset,context->hook,header->hook_bytes);
-    memcpy(data+header->hook64_offset,context->hook64,header->hook64_bytes);
+    packet.version=NATIVE_HOOK_VERSION;
+    packet.mode=mode;
+    packet.machine=machine;
+    packet.run16_id=context->run16_id;
+    packet.flags=context->creation_flags;
+    packet.frontend=(ULONG_PTR)attached[0];
+    packet.execution=(ULONG_PTR)attached[1];
     if(mode==NATIVE_HOOK_LAUNCHER)
-        error=process_hook_payload_write(child,data,header->bytes);
+        error=process_hook_payload_write(child,&packet,packet.bytes);
     else if(machine==(sizeof(void *)==8?IMAGE_FILE_MACHINE_AMD64:IMAGE_FILE_MACHINE_I386))
-        error=process_hook_stage_process(child,dll,data,header->bytes);
+        error=process_hook_stage_process(child,dll,&packet,packet.bytes);
     else
-        error=process_hook_install_helper(child,hook,data,header->bytes,CreateProcessW);
-    if(error)goto failed;
-    return ERROR_SUCCESS;
+        error=process_hook_install_helper(child,hook,&packet,packet.bytes,CreateProcessW);
+    if(!error)return ERROR_SUCCESS;
 failed:
     for(DWORD i=0;i<2;++i)win32_handle_close_remote(child,attached[i]);
-    return error?error:ERROR_DLL_INIT_FAILED;
+    return error;
 }

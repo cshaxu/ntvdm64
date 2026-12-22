@@ -405,7 +405,7 @@ option without switching contexts. NTMON selects its own endpoint and never
 creates a broker. Instance selection conveys no authority. Authenticate callers
 and check APP_VERSION and APP_PROTOCOL_VERSION on RPC as before. Keep the
 exclusive endpoint and one startup attempt. A concurrent loser may fail.
-Use process launch arguments and the versioned child context (v6, 72 bytes),
+Use process launch arguments and the versioned child context (v7, 48-byte header followed by three contiguous terminated UTF-16 paths),
 never environment variables or guest modifications, to propagate selection.
 
 Real Windows directory calls retain host meaning. Common's bounded ANSI

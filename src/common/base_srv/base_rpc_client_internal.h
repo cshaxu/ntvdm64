@@ -1,27 +1,26 @@
-/* Private composition seam, never a wire declaration or copied resource. */
-#ifndef OPENNT_BASE_RPC_CLIENT_INTERNAL_H
-#define OPENNT_BASE_RPC_CLIENT_INTERNAL_H
+#pragma once
+#include "base_rpc_client.h"
 #include "common/rpc/connection.h"
 #include "common/rpc/call.h"
-#include "base_rpc_client.h"
 
-/* Preserve the disconnect status on either side of the wire call. */
-#define BASE_CALL(status,stub,...) do { \
-    common_rpc_connection call_peer=OpenNtBaseClientControlConnection(NULL); \
-    (status)=OpenNtBaseClientFailure(0); \
-    if (!(status) && !common_rpc_connected(&call_peer)) (status)=ERROR_INVALID_STATE; \
-    if (!(status)) { \
-        COMMON_RPC_ASYNC(status,stub,COMMON_RPC_PEER(&call_peer),__VA_ARGS__); \
+void OpenNtBaseClientOnDisconnect(void (*cleanup)(void));
+common_rpc_connection OpenNtBaseClientControlConnection(HANDLE *server);
+void OpenNtBaseClientForgetWowTask(ULONG task);
+
+/* Ordinary requests observe loss at the call boundaries. Server-bound
+ * requests also wait on the process, and reject an absent peer first. */
+#define BASE_INVOKE(status,watch,valid,stub,...) do { \
+    HANDLE broker_stop=NULL; \
+    common_rpc_connection view_=OpenNtBaseClientControlConnection((watch) ? &broker_stop : NULL); \
+    BOOL online_=common_rpc_connected(&view_); \
+    (status)=((watch) && !online_) ? ERROR_INVALID_STATE : OpenNtBaseClientFailure(0); \
+    if(!(status) && !online_) (status)=ERROR_INVALID_STATE; \
+    if(!(status) && !(valid)) (status)=ERROR_INVALID_PARAMETER; \
+    if(!(status)) { \
+        COMMON_RPC_ASYNC_WAIT(status,broker_stop,INFINITE,stub,COMMON_RPC_PEER(&view_),__VA_ARGS__); \
         (status)=OpenNtBaseClientFailure(status); \
     } \
-} while (0)
-/* One statically linked execution extension per client. The callback only
- * releases its local state during core disconnect, after RPCs have stopped.
- * It cannot reconnect or replace connection authority. */
-void OpenNtBaseClientOnDisconnect(void (*cleanup)(void));
-/* Borrowed process identity and optional server wait handle; no ownership
- * transfer and no role/instance state is stored by this accessor. */
-common_rpc_connection OpenNtBaseClientControlConnection(HANDLE *server);
-/* Release the local management binding on original WOW ExitVDM. */
-void OpenNtBaseClientForgetWowTask(ULONG task);
-#endif
+} while(0)
+#define BASE_WAIT(status,stub,...) BASE_INVOKE(status,TRUE,TRUE,stub,__VA_ARGS__)
+#define BASE_CALL(status,stub,...) BASE_INVOKE(status,FALSE,TRUE,stub,__VA_ARGS__)
+#define BASE_RETURN(stub,...) do { DWORD result_; BASE_CALL(result_,stub,__VA_ARGS__); return result_; } while(0)

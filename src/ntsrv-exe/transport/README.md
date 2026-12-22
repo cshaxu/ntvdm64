@@ -98,7 +98,7 @@ and original-lifecycle tests link this archive and check map providers,
 rather than privately recompiling those production units. This is a shared
 build input for the pending product links, not a completed broker executable.
 
-The v74 RPC interface carries typed native, Check and Get arguments from
+The v75 RPC interface carries typed native, Check and Get arguments from
 `common/protocol/vdm_protocol.h`. Method selection, call association,
 authenticated generation and direction belong to the RPC boundary.
 Check borrows eight bounded input buffers. Get captures caller capacities

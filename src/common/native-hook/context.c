@@ -7,7 +7,7 @@ static DWORD consume_packet(const void *packet,DWORD bytes,DWORD machine,void *c
 static DWORD consume_direct(const void *packet,DWORD bytes,void *context)
 {
     DWORD machine=sizeof(void *)==8?IMAGE_FILE_MACHINE_AMD64:IMAGE_FILE_MACHINE_I386;
-    return nthook_context_parse((nthook_context *)context,packet,bytes,machine);
+    return consume_packet(packet,bytes,machine,context);
 }
 DWORD nthook_context_read(nthook_context *context,BOOL *found)
 {
@@ -21,15 +21,17 @@ DWORD nthook_context_read(nthook_context *context,BOOL *found)
 }
 DWORD nthook_context_paths(nthook_context *context)
 {
-    WCHAR image[MAX_PATH],*slash;DWORD count;
     if(!context)return ERROR_INVALID_PARAMETER;
     ZeroMemory(context,sizeof(*context));
-    count=GetModuleFileNameW(NULL,image,MAX_PATH);
+    WCHAR image[MAX_PATH];
+    DWORD count=GetModuleFileNameW(NULL,image,MAX_PATH);
     if(!count || count>=MAX_PATH)return ERROR_FILENAME_EXCED_RANGE;
-    slash=wcsrchr(image,L'\\');if(!slash)return ERROR_INVALID_NAME;
-    slash[1]=0;
-    if(swprintf_s(context->launcher,MAX_PATH,L"%lsrun16.exe",image)<0 ||
-       swprintf_s(context->hook,MAX_PATH,L"%lsnthook32.dll",image)<0 ||
-       swprintf_s(context->hook64,MAX_PATH,L"%lsnthook64.dll",image)<0)return ERROR_FILENAME_EXCED_RANGE;
+    PCWSTR slash=wcsrchr(image,L'\\');
+    if(!slash)return ERROR_INVALID_NAME;
+    int root=(int)(slash-image+1);
+    if(_snwprintf_s(context->launcher,MAX_PATH,_TRUNCATE,L"%.*lsrun16.exe",root,image)<0 ||
+       _snwprintf_s(context->hook,MAX_PATH,_TRUNCATE,L"%.*lsnthook32.dll",root,image)<0 ||
+       _snwprintf_s(context->hook64,MAX_PATH,_TRUNCATE,L"%.*lsnthook64.dll",root,image)<0)
+        return ERROR_FILENAME_EXCED_RANGE;
     return ERROR_SUCCESS;
 }

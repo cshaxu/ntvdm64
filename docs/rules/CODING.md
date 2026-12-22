@@ -607,5 +607,5 @@ the original target tail and consume only launcher options. A copied launch
 context, including ID zero, takes precedence over a valid option. Otherwise
 use the option or zero. Pass selection through internal startup fields only.
 Never use environment variables, guest arguments, mirrored code or a
-capability value to store or infer it. Keep the v6 child packet reserved
+capability value to store or infer it. Keep the v7 child packet reserved
 field zero and its layout identical at both pointer widths.

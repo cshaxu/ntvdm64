@@ -24,10 +24,8 @@ static worker_base_input_watch *unexpected_watch(void){++unexpected_start;return
 static HANDLE observed_close;
 static HANDLE observed_request;
 static volatile LONG exit_requests;
-DWORD OpenNtBaseClientRegisterNativeBackend(HANDLE frontend)
-{ (void)frontend;return ERROR_NOT_ENOUGH_MEMORY; }
-DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *event)
-{ (void)event;++unexpected_start;return ERROR_INVALID_STATE; }
+DWORD OpenNtBaseClientOpenNativeBackend(HANDLE *event)
+{ (void)event;return ERROR_NOT_ENOUGH_MEMORY; }
 DWORD OpenNtBaseClientFailure(DWORD error){return error;}
 DWORD OpenNtBaseClientRequestParticipantExit(void)
 { InterlockedIncrement(&exit_requests);SetEvent(observed_request);return ERROR_SUCCESS; }

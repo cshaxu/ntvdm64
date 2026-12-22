@@ -1,9 +1,4 @@
-/* Frontend-role control over the process's existing authenticated BaseSrv
- * connection. Explicit keys are borrowed values, never ambient selectors.
- * The owner keeps each key with its frontend-base adapter context; worker-base
- * uses the backend/process facade and does not compose frontend-base. */
-#ifndef OPENNT_BASE_FRONTEND_CLIENT_H
-#define OPENNT_BASE_FRONTEND_CLIENT_H
+#pragma once
 #include <windows.h>
 #include "common/protocol/frontend_instance.h"
 /* Returned events are owned handles; callers close them after endpoint users
@@ -19,4 +14,3 @@ DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *,DWORD *request
 DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *,DWORD request,HANDLE pipe,HANDLE ready);
 DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *,common_frontend_key *,HANDLE *,HANDLE *,HANDLE *);
 DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *,enum frontend_notice);
-#endif

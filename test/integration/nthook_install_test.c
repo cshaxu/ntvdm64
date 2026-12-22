@@ -383,30 +383,27 @@ static void helper_failures(PCWSTR image,const nthook_context *context)
 }
 static void malformed(PCWSTR image,const nthook_context *context,unsigned mutation)
 {
-    BYTE data[sizeof(native_hook_packet)+3*MAX_PATH*sizeof(WCHAR)]={0};
-    native_hook_packet *header=(native_hook_packet *)data;
+    native_hook_packet fixture={0},*header=&fixture;
+    BYTE *data=(BYTE *)&fixture;
     header->version=NATIVE_HOOK_VERSION;header->mode=NATIVE_HOOK_LAUNCHER;
     header->machine=sizeof(void *)==8 ? IMAGE_FILE_MACHINE_AMD64 : IMAGE_FILE_MACHINE_I386;
-    header->launcher_offset=sizeof(*header);
-    header->launcher_bytes=(DWORD)((wcslen(context->launcher)+1)*sizeof(WCHAR));
-    header->hook_offset=header->launcher_offset+header->launcher_bytes;
-    header->hook_bytes=(DWORD)((wcslen(context->hook)+1)*sizeof(WCHAR));
-    header->hook64_offset=header->hook_offset+header->hook_bytes;
-    header->hook64_bytes=(DWORD)((wcslen(context->hook64)+1)*sizeof(WCHAR));
-    header->bytes=header->hook64_offset+header->hook64_bytes;
-    memcpy(data+header->launcher_offset,context->launcher,header->launcher_bytes);
-    memcpy(data+header->hook_offset,context->hook,header->hook_bytes);
-    memcpy(data+header->hook64_offset,context->hook64,header->hook64_bytes);
-    DWORD bytes=header->bytes;
+    DWORD bytes=NATIVE_HOOK_HEADER;
+    PCWSTR paths[]={context->launcher,context->hook,context->hook64};
+    for(unsigned i=0;i<ARRAYSIZE(paths);++i) {
+        DWORD size=(DWORD)((wcslen(paths[i])+1)*sizeof(WCHAR));
+        memcpy(data+bytes,paths[i],size);
+        bytes+=size;
+    }
+    header->bytes=bytes;
     switch(mutation) {
     case 0:++header->version;break;
     case 1:header->mode=99;break;
     case 2:header->flags=1;break;
     case 3:header->frontend=1;break;
-    case 4:header->hook_offset=MAXDWORD;break;
-    case 5:header->launcher_bytes=MAXDWORD;break;
+    case 4:header->paths[1]=0;break;
+    case 5:header->bytes=MAXDWORD;break;
     case 6:data[bytes-2]=1;break;
-    case 7:bytes=sizeof(*header)-1;break;
+    case 7:bytes=NATIVE_HOOK_HEADER-1;break;
     case 8:header->flags=NATIVE_HOOK_SEPARATE_WOW;header->mode=NATIVE_HOOK_INTERCEPT;break;
     }
     WCHAR command[2*MAX_PATH];STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION process={0};

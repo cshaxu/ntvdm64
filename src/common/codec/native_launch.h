@@ -1,5 +1,4 @@
-#ifndef COMMON_NATIVE_LAUNCH_CODEC_H
-#define COMMON_NATIVE_LAUNCH_CODEC_H
+#pragma once
 #include <windows.h>
 #include <stdint.h>
 #include "common/protocol/vdm_protocol.h"
@@ -20,4 +19,3 @@ DWORD native_launch_view(VDM_NATIVE *,const run16_native_start *);
 DWORD native_launch_validate(const VDM_NATIVE *);
 DWORD native_launch_copy(VDM_NATIVE *,const VDM_NATIVE *);
 void native_launch_free(VDM_NATIVE *);
-#endif

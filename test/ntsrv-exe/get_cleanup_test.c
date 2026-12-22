@@ -53,9 +53,9 @@ static DWORD export_get(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD gen,VDM_GET *i
 
 static uint32_t stream_receipt;
 static unsigned dispatched,wait_resolved;
-static NTSTATUS test_dispatch(PCSR_API_MSG input,uint32_t operation,ULONG bytes)
+static NTSTATUS test_get(PCSR_API_MSG input,CSR_REPLY_STATUS *reply)
 {
-    BASE_API_MSG *message=(BASE_API_MSG *)input;(void)operation;(void)bytes;
+    BASE_API_MSG *message=(BASE_API_MSG *)input;(void)reply;
     ++dispatched;
     message->u.GetNextVDMCommand.StdIn=(HANDLE)(ULONG_PTR)stream_receipt;
     message->u.GetNextVDMCommand.StdOut=message->u.GetNextVDMCommand.StdIn;
@@ -64,8 +64,10 @@ static NTSTATUS test_dispatch(PCSR_API_MSG input,uint32_t operation,ULONG bytes)
 }
 static DWORD service_wait_resolve(OPENNT_BASE_CONNECTION *c,DWORD gen,HANDLE receipt,DWORD role,HANDLE *event)
 { (void)c;(void)gen;(void)receipt;(void)role;(void)event;++wait_resolved;return ERROR_INVALID_HANDLE; }
+#define BaseSrvGetNextVDMCommand test_get
+#define BaseSrvCheckVDM NULL
 #define OpenNtBaseServiceGet actual_service_get
-#define OpenNtBaseDispatchOperation test_dispatch
+#define OpenNtBaseDispatchOperation(message,handler) handler(message,NULL)
 #define CloseHandle tracked_close
 #include "dispatch.inc"
 #include "service.inc"

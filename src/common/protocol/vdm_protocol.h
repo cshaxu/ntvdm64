@@ -15,6 +15,10 @@ cpp_quote("#define COMMON_VDM_TYPES_H")
 #ifndef COMMON_VDM_TYPES_H
 #define COMMON_VDM_TYPES_H
 /* A copied identity selects the object. PIDs and VM numbers are display data. */
+typedef struct common_frontend_key {
+    VDM_TIME instance;
+    unsigned long generation;
+} common_frontend_key;
 typedef struct _DTASKMGR_KEY {
     VDM_TIME instance;
     unsigned long category,generation;
@@ -97,12 +101,6 @@ cpp_quote("#endif")
 #elif !defined(INTERFACE_VDM_PROTOCOL_H)
 #define INTERFACE_VDM_PROTOCOL_H
 enum { DOS_OBSERVATION_ENTER=1, DOS_OBSERVATION_EXIT, DOS_OBSERVATION_GAP };
-enum broker_vdm_operation {
-    BROKER_VDM_CHECK=1, BROKER_VDM_UPDATE, BROKER_VDM_GET_NEXT,
-    BROKER_VDM_EXIT, BROKER_VDM_IS_FIRST, BROKER_VDM_EXIT_CODE,
-    BROKER_VDM_REENTER, BROKER_VDM_SET_DIRECTORIES, BROKER_VDM_GET_DIRECTORIES,
-    BROKER_VDM_BAT, BROKER_VDM_WOWEXEC
-};
 enum broker_vdm_payload_field {
     BROKER_VDM_COMMAND, BROKER_VDM_APPLICATION, BROKER_VDM_PIF,
     BROKER_VDM_DIRECTORY, BROKER_VDM_ENVIRONMENT, BROKER_VDM_DESKTOP,

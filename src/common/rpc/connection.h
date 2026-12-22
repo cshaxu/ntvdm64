@@ -1,28 +1,22 @@
-#ifndef COMMON_RPC_CONNECTION_H
-#define COMMON_RPC_CONNECTION_H
+#pragma once
 #include <windows.h>
 #include <rpc.h>
-#include "service.h" /* Generated from common/protocol/service.idl. */
+#include "service.h"
 
-/* Borrowed authenticated connection view. The owner keeps all references
- * alive across each call and serializes disconnect against in-flight calls.
- * No registration, execution policy or connection lifetime is owned here. */
+/* Process-owned context. All synchronous borrowers finish before disconnect. */
 typedef struct common_rpc_connection {
     RPC_BINDING_HANDLE binding;
     VDM_CONNECTION connection;
     HANDLE process;
     DWORD generation;
 } common_rpc_connection;
+#define COMMON_RPC_PEER(p) (p)->binding,(p)->connection,(p)->process,(p)->generation
 
-static __inline BOOL common_rpc_connected(const common_rpc_connection *state)
-{
-    return state && state->binding && state->connection && state->process;
-}
-#define COMMON_RPC_PEER(view) (view)->binding,(view)->connection,(view)->process,(view)->generation
+static __inline BOOL common_rpc_connected(const common_rpc_connection *p)
+{ return p && p->binding && p->connection && p->process; }
 
-static __inline void common_rpc_discard(HANDLE *output)
+static __inline void common_rpc_discard(HANDLE *out)
 {
-    if (*output) CloseHandle(*output);
-    *output=NULL;
+    if(*out) CloseHandle(*out);
+    *out=NULL;
 }
-#endif

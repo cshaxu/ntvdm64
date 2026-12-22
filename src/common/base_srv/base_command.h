@@ -1,5 +1,4 @@
-#ifndef OPENNT_BASE_COMMAND_H
-#define OPENNT_BASE_COMMAND_H
+#pragma once
 #include "common/protocol/vdm_protocol.h"
 /* Decoded CheckVDM ConsoleHandle carries only one of these service-local
  * semantic sentinels.  A native Console handle is never serialized. */
@@ -14,4 +13,3 @@ BOOL OpenNtBaseEncodeGetCommand(const BASE_API_MSG *,VDM_GET *);
 DWORD OpenNtBasePrepareGetCommand(const VDM_GET *,PBASE_API_MSG,STARTUPINFOA *,VDM_GET_RESULT *);
 void OpenNtBaseFinishGetCommand(const BASE_API_MSG *,VDM_GET_RESULT *);
 BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *,PBASE_API_MSG,uint64_t *);
-#endif

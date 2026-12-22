@@ -26,7 +26,7 @@ static HANDLE attachment(unsigned index)
     peer(binding,connection,process,generation);CHECK(async!=NULL);*output=attachment(0); \
     RpcRaiseException(mode==1 ? ERROR_ACCESS_DENIED : RPC_S_CALL_FAILED);return ERROR_SUCCESS;}
 EVENT_CALL(WorkerFrontendCapability)
-EVENT_CALL(WorkerIoReleaseEvent)
+EVENT_CALL(OpenNativeBackend)
 error_status_t Client_WorkerIoCheckpoint(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
     HANDLE process,unsigned long generation,unsigned long reason,unsigned long request,unsigned long *decision)
 {
@@ -84,7 +84,7 @@ int main(void)
     /* Exclude RPC's first-use process resources, not per-call resources. */
     CHECK(RpcAsyncInitializeHandle(&runtime,sizeof(runtime))==RPC_S_OK);
     event_client events[]={OpenNtBaseClientWorkerFrontendCapability,
-        OpenNtBaseClientWorkerIoReleaseEvent};
+        OpenNtBaseClientOpenNativeBackend};
     expected.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)11;
     expected.connection=(VDM_CONNECTION)(ULONG_PTR)12;
     expected.process=CreateEventW(NULL,TRUE,FALSE,NULL);expected.generation=13;
@@ -149,7 +149,7 @@ int main(void)
     CHECK(waits==4);
     mode=2;expected.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)21;
     expected.connection=(VDM_CONNECTION)(ULONG_PTR)22;expected.generation=23;
-    CHECK(OpenNtBaseClientWorkerIoReleaseEvent(&output)==RPC_S_CALL_FAILED && !output);closed(1);
+    CHECK(OpenNtBaseClientOpenNativeBackend(&output)==RPC_S_CALL_FAILED && !output);closed(1);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
     CHECK(WaitForSingleObject(expected.process,0)==WAIT_TIMEOUT);CloseHandle(expected.process);
     printf("%s common worker-control RPC %u checks %u failures; handle delta=%ld\n",

@@ -21,7 +21,7 @@ DWORD test_registration_start(void)
     return 0;
 }
 
-static NTSTATUS dispatch(BASE_API_MSG *message,ULONG operation,ULONG bytes)
+static NTSTATUS dispatch(BASE_API_MSG *message,PCSR_API_ROUTINE operation)
 {
     CSR_THREAD thread={0};
     PCSR_THREAD previousThread;
@@ -35,7 +35,7 @@ static NTSTATUS dispatch(BASE_API_MSG *message,ULONG operation,ULONG bytes)
     EnterCriticalSection(&dispatchLock);
     previousThread=OpenNtBaseBindServerRequestThread(&thread);
     previousRegistry=OpenNtBaseBindProcessRegistry(&state);
-    result=OpenNtBaseDispatchOperation((PCSR_API_MSG)message,operation,bytes);
+    result=OpenNtBaseDispatchOperation((PCSR_API_MSG)message,operation);
     OpenNtBaseBindProcessRegistry(previousRegistry);
     OpenNtBaseBindServerRequestThread(previousThread);
     LeaveCriticalSection(&dispatchLock);
@@ -46,7 +46,7 @@ DWORD test_registration_first(ULONG *first)
 {
     BASE_API_MSG message={0};
     *first=0;
-    if (dispatch(&message,BROKER_VDM_IS_FIRST,sizeof(message.u.IsFirstVDM))) return ERROR_INVALID_DATA;
+    if (dispatch(&message,BaseSrvIsFirstVDM)) return ERROR_INVALID_DATA;
     *first=message.u.IsFirstVDM.FirstVDM;
     return 0;
 }
@@ -60,7 +60,7 @@ DWORD test_registration_check(VDM_CHECK *input,ULONG *task,ULONG *vdmState)
     *task=*vdmState=0;
     if (!OpenNtBaseDecodeCheckCommand(input,&message,&startup) ||
         message.u.CheckVDM.BinaryType!=BINARY_TYPE_DOS) return ERROR_INVALID_DATA;
-    if (dispatch(&message,BROKER_VDM_CHECK,sizeof(message.u.CheckVDM))) return ERROR_INVALID_DATA;
+    if (dispatch(&message,BaseSrvCheckVDM)) return ERROR_INVALID_DATA;
     *task=message.u.CheckVDM.iTask; *vdmState=message.u.CheckVDM.VDMState;
     record=DOSHead;
     if (*task && *vdmState==VDM_NOT_PRESENT && !message.u.CheckVDM.WaitObjectForParent &&
@@ -74,7 +74,7 @@ DWORD test_registration_check(VDM_CHECK *input,ULONG *task,ULONG *vdmState)
     undo.u.UpdateVDMEntry.BinaryType=BINARY_TYPE_DOS;
     undo.u.UpdateVDMEntry.EntryIndex=UPDATE_VDM_UNDO_CREATION;
     undo.u.UpdateVDMEntry.VDMCreationState=VDM_PARTIALLY_CREATED;
-    if (dispatch(&undo,BROKER_VDM_UPDATE,sizeof(undo.u.UpdateVDMEntry))) result=ERROR_INVALID_DATA;
+    if (dispatch(&undo,BaseSrvUpdateVDMEntry)) result=ERROR_INVALID_DATA;
     if (DOSHead) result=ERROR_INVALID_DATA;
     printf("ORIGINAL-CHECK copied=1 no-worker=1 abort=%lu\n",result); fflush(stdout);
     return result;

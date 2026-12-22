@@ -24,7 +24,6 @@ void OpenNtBaseClientStopBrokerWatch(void) { abort(); }
 DWORD OpenNtBaseClientWorkerShutdownEvent(HANDLE *shutdown) { abort(); }
 DWORD OpenNtBaseClientRequestParticipantExit(void) { abort(); }
 DWORD OpenNtBaseClientRequestConsoleExit(void) { abort(); }
-DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *release) { abort(); }
 DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decision) { abort(); }
 
 static BOOL is_open(HANDLE handle)

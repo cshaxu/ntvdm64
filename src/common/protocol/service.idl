@@ -18,9 +18,7 @@ import "wtypes.idl";
     [in] VDM_CONNECTION connection, \
     [in, system_handle(sh_process)] HANDLE process, \
     [in] unsigned long generation
-#define FRONTEND_CALL VDM_CALL, \
-    [in] hyper frontend_instance, \
-    [in] unsigned long frontend_generation
+#define FRONTEND_CALL VDM_CALL, [in] common_frontend_key key
 #define CLIENT_VERSION [in] unsigned long protocol, \
     [in] byte application_version[32]
 #define UNREGISTERED_CALL [in] handle_t binding, \
@@ -33,7 +31,7 @@ import "wtypes.idl";
 
 [
     uuid(7d3e78bd-0472-4736-8797-e64e966d692e),
-    version(74.0),
+    version(75.0),
     pointer_default(unique)
 ]
 interface vdm_service
@@ -84,9 +82,8 @@ interface vdm_service
     ASYNC_RPC(FrontendStartupResult,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
         [in] unsigned long status));
     ASYNC_RPC(WaitFrontendConsoleRestored,(VDM_CALL));
-    /* Service-directed I/O release, not task completion or worker shutdown.
-     * The recipient receives synchronize rights only. */
-    ASYNC_RPC(WorkerIoReleaseEvent,(VDM_CALL, [out, system_handle(sh_event)] HANDLE *release));
+    /* Register the native receiver and return its wait-only I/O release event. */
+    CONCURRENT_RPC(OpenNativeBackend,(VDM_CALL, [out, system_handle(sh_event)] HANDLE *release));
     CONCURRENT_RPC(CompleteWorkerChannel,(VDM_CALL, [in] unsigned long request,
         [in] unsigned long exit_code,
         [in] unsigned long io_error, [in] unsigned long io_flags));
@@ -116,7 +113,7 @@ interface vdm_service
     ASYNC_RPC(WorkerFrontendCapability,(VDM_CALL,
         [out, system_handle(sh_event)] HANDLE *capability));
     CONCURRENT_RPC(RegisterFrontendRoot,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
-        [out] hyper *frontend_instance, [out] unsigned long *frontend_generation,
+        [out] common_frontend_key *key,
         [out, system_handle(sh_event)] HANDLE *state_changed));
     CONCURRENT_RPC(RegisterFrontendLease,(FRONTEND_CALL, [in] hyper console_window,
         [in] unsigned long creator_pid, [in] unsigned long borrowed,
@@ -232,7 +229,7 @@ interface vdm_service
         [out, system_handle(sh_event)] HANDLE *event,
         [out] unsigned long *started));
     CONCURRENT_RPC(RegisterEmbeddedFrontend,(VDM_CALL, [in] hyper vm, [in] hyper incarnation,
-        [out] hyper *frontend_instance, [out] unsigned long *frontend_generation,
+        [out] common_frontend_key *key,
         [out, system_handle(sh_event)] HANDLE *notification,
         [out, system_handle(sh_event)] HANDLE *retire,
         [out, system_handle(sh_event)] HANDLE *state_changed));

@@ -28,9 +28,9 @@ error_status_t Client_StartFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_
     RpcRaiseException(mode==1 ? ERROR_ACCESS_DENIED : RPC_S_CALL_FAILED);return ERROR_SUCCESS;
 }
 error_status_t Client_RetireWorkerlessFrontend(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,
-    HANDLE process,unsigned long generation,LONGLONG instance,unsigned long frontend_generation,unsigned long *retired)
+    HANDLE process,unsigned long generation,common_frontend_key key,unsigned long *retired)
 {
-    CHECK((uint64_t)instance==frontend_key.instance && frontend_generation==frontend_key.generation);
+    CHECK(key.instance==frontend_key.instance && key.generation==frontend_key.generation);
     peer(binding,connection,process,generation);CHECK(async!=NULL);*retired=1;
     RpcRaiseException(mode==1 ? ERROR_ACCESS_DENIED : RPC_S_CALL_FAILED);
     return ERROR_SUCCESS;
@@ -50,9 +50,9 @@ error_status_t Client_FrontendStartupResult(PRPC_ASYNC_STATE async,handle_t bind
 NO_OUTPUT(WaitFrontendConsoleRestored)
 
 #define KEY_ARGS PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection, \
-    HANDLE process,unsigned long generation,LONGLONG instance,unsigned long frontend_generation
+    HANDLE process,unsigned long generation,common_frontend_key key
 #define KEY_FAIL() do { peer(binding,connection,process,generation); \
-    CHECK(async && (uint64_t)instance==frontend_key.instance && frontend_generation==frontend_key.generation); \
+    CHECK(async && key.instance==frontend_key.instance && key.generation==frontend_key.generation); \
     RpcRaiseException(mode==1 ? ERROR_ACCESS_DENIED : RPC_S_CALL_FAILED); } while(0)
 error_status_t Client_FrontendNotice(KEY_ARGS,unsigned long action)
 {
@@ -74,19 +74,19 @@ error_status_t Client_AttachFrontendRequest(KEY_ARGS,unsigned long request,HANDL
 /* Other facade exports are linked but are not exercised by this fixture. */
 error_status_t Client_RegisterFrontendRoot(PRPC_ASYNC_STATE async,handle_t binding,
     VDM_CONNECTION connection,HANDLE process,unsigned long generation,HANDLE capability,
-    LONGLONG *instance,unsigned long *frontend_generation,HANDLE *event)
+    common_frontend_key *key,HANDLE *event)
 {
     peer(binding,connection,process,generation);
-    CHECK(async && capability==expected.process && instance && frontend_generation);
+    CHECK(async && capability==expected.process && key);
     *event=attachment(0);
     RpcRaiseException(mode==1 ? ERROR_ACCESS_DENIED : RPC_S_CALL_FAILED);return ERROR_SUCCESS;
 }
 error_status_t Client_RegisterEmbeddedFrontend(PRPC_ASYNC_STATE async,handle_t binding,
     VDM_CONNECTION connection,HANDLE process,unsigned long generation,LONGLONG vm,LONGLONG incarnation,
-    LONGLONG *instance,unsigned long *frontend_generation,HANDLE *notification,HANDLE *retire,HANDLE *event)
+    common_frontend_key *key,HANDLE *notification,HANDLE *retire,HANDLE *event)
 {
     peer(binding,connection,process,generation);
-    CHECK(async && vm==2 && incarnation==3 && instance && frontend_generation);
+    CHECK(async && vm==2 && incarnation==3 && key);
     *notification=attachment(0);*retire=attachment(1);*event=attachment(2);
     RpcRaiseException(mode==1 ? ERROR_ACCESS_DENIED : RPC_S_CALL_FAILED);return ERROR_SUCCESS;
 }

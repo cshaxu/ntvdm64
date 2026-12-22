@@ -61,11 +61,6 @@ DWORD OpenNtBaseClientRequestConsoleExit(void)
     CHECK(WaitForSingleObject(console_reply,5000)==WAIT_OBJECT_0);
     return ERROR_NOT_READY;
 }
-DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *event)
-{
-    *event=CreateEventW(NULL,TRUE,FALSE,NULL);
-    return *event ? ERROR_SUCCESS : GetLastError();
-}
 static DWORD startup_caller;
 static volatile LONG starts, binds;
 DWORD WINAPI OpenNtBaseClientWowStarted(ULONG request)

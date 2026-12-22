@@ -1,76 +1,63 @@
-/* Project-added worker/control RPC adaptation; not original VDM dispatch,
- * task completion, blocking/resume or resource lifetime decisions. */
 #include "base_rpc_client_internal.h"
 #include "common/protocol/frontend_protocol.h"
 
-typedef error_status_t (*worker_event_rpc)(PRPC_ASYNC_STATE,handle_t,VDM_CONNECTION,HANDLE,ULONG,HANDLE *);
-static DWORD worker_event(HANDLE *output,
-    worker_event_rpc invoke,BOOL required)
-{
-    DWORD error;
-    if (!output) return ERROR_INVALID_PARAMETER;
-    *output=NULL;
-    BASE_CALL(error,invoke,output);
-    if(error)common_rpc_discard(output);
-    return !error && required && !*output ? ERROR_INVALID_HANDLE : error;
-}
-DWORD OpenNtBaseClientWorkerFrontendCapability(HANDLE *capability)
-{ return worker_event(capability,Client_WorkerFrontendCapability,FALSE); }
+/* A WOW worker can have no frontend. A registered native receiver must
+ * always get its release handle before starting input or presentation. */
+#define RETURN_EVENT(output,required,stub,...) do { \
+    DWORD status; \
+    if (!output) return ERROR_INVALID_PARAMETER; \
+    *output=NULL; \
+    BASE_CALL(status,stub,__VA_ARGS__); \
+    if (status) common_rpc_discard(output); \
+    return (required) && !status && !*output ? ERROR_INVALID_HANDLE : status; \
+} while (0)
 
-DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE frontend,HANDLE *capability)
+DWORD OpenNtBaseClientWorkerFrontendCapability(HANDLE *event)
 {
-    DWORD error;
-    if (!capability) return ERROR_INVALID_PARAMETER;
-    *capability=NULL;
-    BASE_CALL(error,Client_AcquireConsoleContext,frontend,capability);
-    if(error)common_rpc_discard(capability);
-    return error;
+    RETURN_EVENT(event,FALSE,Client_WorkerFrontendCapability,event);
 }
-
-typedef error_status_t (*worker_handle_rpc)(PRPC_ASYNC_STATE,handle_t,VDM_CONNECTION,HANDLE,ULONG,HANDLE);
-static DWORD worker_handle(HANDLE handle,worker_handle_rpc invoke)
+DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE frontend,HANDLE *event)
 {
-    DWORD error;
-    BASE_CALL(error,invoke,handle);
-    return error;
+    RETURN_EVENT(event,FALSE,Client_AcquireConsoleContext,frontend,event);
 }
-DWORD OpenNtBaseClientBindConsoleContext(HANDLE capability)
-{ return worker_handle(capability,Client_BindConsoleContext); }
+DWORD OpenNtBaseClientOpenNativeBackend(HANDLE *release)
+{
+    RETURN_EVENT(release,TRUE,Client_OpenNativeBackend,release);
+}
+DWORD OpenNtBaseClientBindConsoleContext(HANDLE context)
+{
+    BASE_RETURN(Client_BindConsoleContext,context);
+}
 DWORD OpenNtBaseClientRegisterNativeBackend(HANDLE frontend)
-{ return worker_handle(frontend,Client_RegisterNativeBackend); }
-
-DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decision)
 {
-    DWORD error,local=WORKER_IO_KEEP;
-    if(!decision)return ERROR_INVALID_PARAMETER;
-    *decision=WORKER_IO_KEEP;
-    BASE_CALL(error,Client_WorkerIoCheckpoint,reason,request,&local);
-    if(error)return error;
-    if(local!=WORKER_IO_KEEP && local!=WORKER_IO_RELEASE)return ERROR_INVALID_DATA;
-    *decision=local;return ERROR_SUCCESS;
+    BASE_RETURN(Client_RegisterNativeBackend,frontend);
 }
 DWORD OpenNtBaseClientWorkerIoTransition(DWORD action)
 {
-    DWORD error;
-    BASE_CALL(error,Client_WorkerIoTransition,action);
-    return error;
+    BASE_RETURN(Client_WorkerIoTransition,action);
 }
-
-DWORD OpenNtBaseClientWorkerIoReleaseEvent(HANDLE *release)
-{ return worker_event(release,Client_WorkerIoReleaseEvent,TRUE); }
-
-DWORD OpenNtBaseClientWaitFrontend(HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready)
+DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD reason,DWORD request,DWORD *decision)
 {
-    DWORD error;
-    if (!pipe || !frontend || !frontend_generation || !ready) return ERROR_INVALID_PARAMETER;
-    *pipe=NULL; *frontend=NULL; *frontend_generation=0;*ready=NULL;
-    BASE_CALL(error,Client_WaitFrontend,
-        pipe,frontend,frontend_generation,ready);
-    if (error) {
+    DWORD status;
+    if (!decision) return ERROR_INVALID_PARAMETER;
+    *decision=WORKER_IO_KEEP;
+    BASE_CALL(status,Client_WorkerIoCheckpoint,reason,request,decision);
+    if (!status && *decision!=WORKER_IO_KEEP && *decision!=WORKER_IO_RELEASE)
+        status=ERROR_INVALID_DATA;
+    if (status) *decision=WORKER_IO_KEEP;
+    return status;
+}
+DWORD OpenNtBaseClientWaitFrontend(HANDLE *pipe,HANDLE *frontend,DWORD *generation,HANDLE *ready)
+{
+    DWORD status;
+    if (!pipe || !frontend || !generation || !ready) return ERROR_INVALID_PARAMETER;
+    *pipe=*frontend=*ready=NULL;
+    BASE_CALL(status,Client_WaitFrontend,pipe,frontend,generation,ready);
+    if (status) {
         common_rpc_discard(pipe);
         common_rpc_discard(frontend);
         common_rpc_discard(ready);
-        *frontend_generation=0;
+        *generation=0;
     }
-    return error;
+    return status;
 }

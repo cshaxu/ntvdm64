@@ -66,10 +66,10 @@ static __inline DWORD test_rpc_register_frontend_root(handle_t binding,VDM_CONNE
     HANDLE process,ULONG generation,HANDLE capability)
 {
     HANDLE changed=NULL;
-    LONGLONG instance=0;ULONG frontend_generation=0;
+    common_frontend_key key={0};
     RPC_ASYNC_STATE async;DWORD error=common_rpc_begin_async(&async);
     if(error)return error;
-    RpcTryExcept {Client_RegisterFrontendRoot(&async,binding,connection,process,generation,capability,&instance,&frontend_generation,&changed);}
+    RpcTryExcept {Client_RegisterFrontendRoot(&async,binding,connection,process,generation,capability,&key,&changed);}
     RpcExcept(1){error=RpcExceptionCode();}
     RpcEndExcept
     error=common_rpc_end_async(&async,error,NULL,10000);
