@@ -2,37 +2,38 @@
 
 ## Current Work
 
-**Active: M0 T513 S26** — NTSRV replacement from consumer contracts.
+**Active: M0 T513 S27** — NTVDM contract audit.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S26 Ordinary Mode, P9–P12 |
+| Identifier Mode | M0 T513 S27 Ordinary Mode, P1 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved a new clean implementation. P9 contracts, P10 rebuild, P11 verification, P12 delivery. |
-| Objective | Rebuild NTSRV from empty against live contracts. Challenge 3000 physical lines. |
-| Non-goals | No displaced complexity, weakened tests or mirror growth. |
-| Reference Baseline | f7fb922643, 7196 lines. [Prior S17](../etc/evidence/t513-s17.md). |
-| Files And ABI Surface | src/ntsrv-exe, RPC and consumer contracts, service fixtures and build. |
+| Admission And Approval | Owner closed S26 and selected NTVDM before NTVWM. Parallel audit and proposal only. |
+| Objective | Design an empty-directory NTVDM implementation. Challenge 1000 physical lines. |
+| Non-goals | No production edits, cost displacement, weakened contracts or mirror changes in P1. |
+| Reference Baseline | 8fcf219c25, 2838 lines. [Prior S18](../etc/evidence/t513-s18.md). |
+| Files And ABI Surface | src/ntvdm-exe, NTSRV, E/D, B, C2, WOW and test contracts. |
 | Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
-| Verification | Layered Large via tools/delivery.cmd, governance, release and remote verification. |
-| Expected Markers | Costed design, retained semantics, acceptance cases and risks. |
-| Asset Needs | Current repository and existing test contracts. |
-| Reporting Requirements | [S26 evidence](../etc/evidence/t513-s26.md) |
-| Stop Conditions | Preserve working baseline and disclose unresolved behavior or verification failures. |
-| Exit Criteria | Net project reduction, seven checks, measured cost, passing gates and remote synchronization. |
-| Original Owner Request | Execute the parallel NTSRV reconstruction, measure, verify and push. |
-| Similar-Issue Sweep | DOS, WOW, native, VM, management, admission, disconnect and completion. |
+| Verification | P1 source cross-check and documentation gate. Future delivery follows the innermost changed layer. |
+| Expected Markers | Owner map, disjoint line budget, hazards and validation plan. |
+| Asset Needs | Repository and existing test contracts. |
+| Reporting Requirements | [S27 evidence](../etc/evidence/t513-s27.md) |
+| Stop Conditions | Present design before implementation. |
+| Exit Criteria | P1 costed proposal. S closure requires net project reduction, quality review, measurements and Large delivery. |
+| Original Owner Request | Audit NTVDM from production contracts for a new implementation. |
+| Similar-Issue Sweep | DOS, WOW, VM, shell-out, control loss, cleanup and ABI. |
 
-## S26 Delivery Record
+## S26 Closure Record
 
 [S26](../etc/evidence/t513-s26.md) P9–P12 rebuilt the service behind
 existing declarations and moved snapshot ordering outside the lock.
 7196 to 4017 lines, no mirror delta. The 3000-line challenge remains
 unmet. Both t513s26i and final t513s26j passed 46/46 from-F Large.
 Final Full took 314604 ms. Both destinations verified. T513 remains
-open. S27 has not started.
+open. Owner closed S26 at 8fcf219c25, synchronized with origin/main.
+No product, build or test inputs changed after the final Full.
 
 ## S25 Closure Record
 
