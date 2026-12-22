@@ -40,10 +40,10 @@ static BOOL encode(PCWSTR input,PSTR output,int capacity)
 static DWORD project(BOOL wide,const void *application,const void *command,DWORD flags,projection *p)
 {
     if(flags&(CREATE_NEW_CONSOLE|DETACHED_PROCESS|CREATE_NO_WINDOW))return 0;
-    size_t a=wide ? wcsnlen_s(application,32768) : strnlen_s(application,32766);
-    size_t c=wide ? wcsnlen_s(command,32768) : strnlen_s(command,32766);
-    size_t n=application ? a : c;
-    if(!n || n>=32768)return 0;
+    size_t a=wide ? 0 : strnlen_s(application,32766);
+    size_t c=wide ? 0 : strnlen_s(command,32766);
+    size_t n=wide ? wcsnlen_s(application ? application : command,NTHOOK_COMMAND_CAPACITY) : (application ? a : c);
+    if(!n || n>=NTHOOK_COMMAND_CAPACITY)return 0;
     size_t chars=NTHOOK_COMMAND_CAPACITY+n+5+(wide ? 0 : a+c+2);
     p->scratch=LocalAlloc(LMEM_FIXED,chars*sizeof(WCHAR));
     if(!p->scratch)return wide ? 0 : ERROR_NOT_ENOUGH_MEMORY;
@@ -54,9 +54,8 @@ static DWORD project(BOOL wide,const void *application,const void *command,DWORD
         if(command && !MultiByteToWideChar(CP_ACP,0,command,-1,decoded+a+1,(int)c+1))return ERROR_INVALID_PARAMETER;
         app=application ? decoded : NULL;line=command ? decoded+a+1 : NULL;
     }
-    DWORD type;
     PCWSTR tail=nthook_image_tail(app,line,p->scratch),launcher=nthook_process_context.launcher;
-    if(!tail || nthook_legacy_type_flags(p->scratch,flags,&type))return 0;
+    if(!tail || !nthook_legacy_image(p->scratch,flags))return 0;
     chars=wcslen(launcher)+wcslen(p->scratch)+wcslen(tail)+7;
     if(chars>32767)return ERROR_FILENAME_EXCED_RANGE;
     p->command=LocalAlloc(LMEM_FIXED,chars*sizeof(WCHAR));

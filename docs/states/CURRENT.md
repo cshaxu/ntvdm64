@@ -8,10 +8,10 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S25 Ordinary Mode, P8-P11 |
+| Identifier Mode | M0 T513 S25 Ordinary Mode, P12-P14 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner approved fresh NTHook requests and shared lib-win32 mechanisms, with net project reduction. |
-| Objective | Derive the minimum legacy request path independently from production contracts. Challenge 100 lines including exports. |
+| Objective | Simplify legacy classification and management client ownership. Challenge 100 lines including exports. |
 | Non-goals | No relocated complexity, mirror changes or weaker admission. Keep existing propagation scope. |
 | Reference Baseline | 41e7463cf2, 300 lines including exports. |
 | Files And ABI Surface | lib-win32, common, nthook-dll, NTVWM, NTVDM and affected build/tests. Preserve native ABI and RPC. |

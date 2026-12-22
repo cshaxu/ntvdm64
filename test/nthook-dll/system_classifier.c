@@ -6,15 +6,13 @@
 
 static BOOL check(PCWSTR path, DWORD expected, DWORD error)
 {
-    DWORD type = MAXDWORD, accepted = MAXDWORD;
+    DWORD type = MAXDWORD;
     DWORD status = GetBinaryTypeW(path, &type) ? ERROR_SUCCESS : GetLastError();
-    DWORD decision = nthook_legacy_type_flags(path, 0, &accepted);
-    BOOL native = expected == SCS_32BIT_BINARY || expected == SCS_64BIT_BINARY;
-    if (status == error && type == expected &&
-        decision == (native ? ERROR_NOT_SUPPORTED : error) &&
-        accepted == (native ? MAXDWORD : expected)) return TRUE;
-    wprintf(L"FAIL %ls type=%lu error=%lu decision=%lu accepted=%lu\n",
-        path, type, status, decision, accepted);
+    BOOL decision = nthook_legacy_image(path, 0);
+    DWORD query_error = GetLastError();
+    BOOL legacy = expected == SCS_DOS_BINARY || expected == SCS_WOW_BINARY || expected == SCS_PIF_BINARY;
+    if (status == error && type == expected && decision == legacy && (!error || query_error == error)) return TRUE;
+    wprintf(L"FAIL %ls type=%lu error=%lu decision=%d query=%lu\n", path, type, status, decision, query_error);
     return FALSE;
 }
 

@@ -1,19 +1,15 @@
 #include "lib-win32/process-image/application_search.h"
 /* Use the same system classifier as the launcher on the resolved path. */
 #include "nthook-dll/hook.h"
-DWORD nthook_legacy_type(DWORD candidate,DWORD flags,DWORD *type)
+BOOL nthook_legacy_type(DWORD type,DWORD flags)
 {
-    if(candidate!=SCS_DOS_BINARY && candidate!=SCS_WOW_BINARY && candidate!=SCS_PIF_BINARY &&
-       !(candidate==SCS_OS216_BINARY && (flags & NATIVE_HOOK_FORCE_DOS)))
-        return ERROR_NOT_SUPPORTED;
-    *type=candidate;return ERROR_SUCCESS;
+    return type==SCS_DOS_BINARY || type==SCS_WOW_BINARY || type==SCS_PIF_BINARY ||
+        (type==SCS_OS216_BINARY && (flags&NATIVE_HOOK_FORCE_DOS));
 }
-DWORD nthook_legacy_type_flags(PCWSTR application,DWORD flags,DWORD *type)
+BOOL nthook_legacy_image(PCWSTR application,DWORD flags)
 {
-    DWORD candidate;
-    if(!application || !type)return ERROR_INVALID_PARAMETER;
-    if(!GetBinaryTypeW(application,&candidate))return GetLastError();
-    return nthook_legacy_type(candidate,flags,type);
+    DWORD type;
+    return application && GetBinaryTypeW(application,&type) && nthook_legacy_type(type,flags);
 }
 static BOOL regular_file(PCWSTR path,DWORD length)
 {

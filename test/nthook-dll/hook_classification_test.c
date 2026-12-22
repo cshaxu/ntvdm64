@@ -8,21 +8,14 @@
 
 int main(void)
 {
-    const WCHAR path[] = L"fixture.exe";
     const DWORD supported[] = { SCS_DOS_BINARY, SCS_WOW_BINARY, SCS_PIF_BINARY };
-    DWORD type = MAXDWORD;
-    unsigned i;
-    CHECK(nthook_legacy_type_flags(NULL, 0, &type) == ERROR_INVALID_PARAMETER);
-    CHECK(nthook_legacy_type_flags(path, 0, NULL) == ERROR_INVALID_PARAMETER);
-    CHECK(nthook_legacy_type(SCS_32BIT_BINARY, NATIVE_HOOK_FORCE_DOS, &type) == ERROR_NOT_SUPPORTED);
-    CHECK(nthook_legacy_type(SCS_64BIT_BINARY, NATIVE_HOOK_FORCE_DOS, &type) == ERROR_NOT_SUPPORTED);
-    CHECK(type == MAXDWORD);
-    CHECK(nthook_legacy_type(SCS_OS216_BINARY, 0, &type) == ERROR_NOT_SUPPORTED && type == MAXDWORD);
-    CHECK(nthook_legacy_type(SCS_OS216_BINARY, NATIVE_HOOK_FORCE_DOS, &type) == ERROR_SUCCESS);
-    CHECK(type == SCS_OS216_BINARY);
-    for (i = 0; i < sizeof(supported) / sizeof(*supported); ++i) {
-        CHECK(nthook_legacy_type(supported[i], 0, &type) == ERROR_SUCCESS && type == supported[i]);
-    }
+    CHECK(!nthook_legacy_image(NULL, 0));
+    CHECK(!nthook_legacy_type(SCS_32BIT_BINARY, NATIVE_HOOK_FORCE_DOS));
+    CHECK(!nthook_legacy_type(SCS_64BIT_BINARY, NATIVE_HOOK_FORCE_DOS));
+    CHECK(!nthook_legacy_type(SCS_OS216_BINARY, 0));
+    CHECK(nthook_legacy_type(SCS_OS216_BINARY, NATIVE_HOOK_FORCE_DOS));
+    for (unsigned i = 0; i < ARRAYSIZE(supported); ++i)
+        CHECK(nthook_legacy_type(supported[i], 0));
     puts("NTHOOK_CLASSIFICATION_PASS");
     return 0;
 }
