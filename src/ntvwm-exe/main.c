@@ -372,131 +372,77 @@ static void broker_completion_fault(void *context,DWORD error)
     request_fault_exit(context,error);
 }
 
-/* GUI launchers are deliberately one-shot.  They authenticate the reserved
- * broker connection and dispatch exactly one suspended target, but never
- * create a hidden Console, presentation loop, frontend membership, or
- * resident worker identity.  NTSRV records the target only as a read-only
- * Direct observation once BindNativeTarget succeeds. */
-static int run_gui_launcher(void)
+/* GetNext may reenter a busy text carrier. Only the one-shot GUI launcher
+ * drains after its first dispatch. Ownership transfers on thread creation. */
+static DWORD dispatch(ntvwm_executions *requests,native_membership *carrier)
 {
-    DWORD error;
-    HANDLE server=NULL,shutdown=NULL,console_close=NULL,wow_task_close=NULL;
-    ntvwm_executions *requests=NULL;
-    ntvwm_execution_io io={0};
-    ntvwm_next_command command;
-    error=OpenNtBaseClientConnectCurrent();
-    /* The launcher shares worker-base's management channel with a CUI
-     * carrier.  It deliberately consumes neither instruction: once a target
-     * is bound, NTSRV only observes it; before binding there is no Console or
-     * resident task for this one-shot process to tear down. */
-    if(!error)error=OpenNtBaseClientWorkerControls(&server,&shutdown,&console_close,&wow_task_close);
-    if(!error)error=ntvwm_executions_open(&requests);
-    if(!error)ntvwm_executions_bind_io(requests,&io);
-    if(!error) {
-        error=ntvwm_get_next_command(&command);
-        if(!error) {
-            if(command.frontend || !command.request) {
-                error=ERROR_INVALID_DATA;
-                (void)OpenNtBaseClientNativeStartupResult(command.caller_generation,
-                    command.request,error,NULL,NULL);
-                (void)ntvwm_complete_next_command(command.request,0);
-                ntvwm_dispose_next_command(&command);
-            } else {
-                error=ntvwm_execution_start(requests,&command,ERROR_SUCCESS);
-                if(!error)error=ntvwm_executions_wait_idle(requests);
-                else {
-                    (void)OpenNtBaseClientNativeStartupResult(command.caller_generation,
-                        command.request,error,NULL,NULL);
-                    (void)ntvwm_complete_next_command(command.request,0);
-                    ntvwm_dispose_next_command(&command);
-                }
-            }
-        }
+    ntvwm_next_command cmd;
+    DWORD error=ntvwm_get_next_command(&cmd);
+    if(error)return error;
+    DWORD binding=cmd.frontend && carrier ? membership_bind(carrier,cmd.frontend,requests) :
+        !cmd.frontend && cmd.request ? ERROR_SUCCESS : ERROR_INVALID_DATA;
+    error=!carrier && binding ? binding : ntvwm_execution_start(requests,&cmd,binding);
+    if(error) {
+        DWORD completion=OpenNtBaseClientNativeStartupResult(cmd.caller_generation,cmd.request,error,NULL,NULL);
+        if(!completion || !carrier)completion=ntvwm_complete_next_command(cmd.request,0);
+        if(completion && carrier)ntvwm_executions_note_broker_failure(requests,completion);
+        ntvwm_dispose_next_command(&cmd);
     }
+    if(!carrier)return error ? error : ntvwm_executions_wait_idle(requests);
+    if(binding!=ERROR_PIPE_NOT_CONNECTED && binding!=ERROR_ACCESS_DENIED)return ERROR_SUCCESS;
+    DWORD drained=ntvwm_executions_wait_idle(requests);
+    return drained ? drained : binding;
+}
+
+static DWORD serve_text(native_membership *m)
+{
+    ntvwm_executions *requests=NULL;
+    ntvwm_execution_io io={m,begin_io,end_io,release_launch,resume_io};
+    CRITICAL_SECTION lock;
+    InitializeCriticalSection(&lock);
+    m->lock=&lock;
+    DWORD error=ntvwm_console_initialize();
+    if(!error) {
+        m->carrier=GetConsoleWindow();
+        ntvwm_trace_error("carrier-start",0,ntvwm_console_guard_start(m->carrier,&m->guard));
+        error=membership_initialize(m);
+    }
+    if(!error)error=ntvwm_executions_open(&requests);
+    if(!error)error=OpenNtBaseClientWatchBroker(service_lost,m);
+    if(!error) {
+        ntvwm_executions_bind_io(requests,&io);
+        ntvwm_executions_bind_fault(requests,broker_completion_fault,m);
+        if(!SetConsoleCtrlHandler(control_event,TRUE))error=GetLastError();
+    }
+    while(!error)error=dispatch(requests,m);
+    close_if_service_lost(m);
+    close_if_requested(m);
+    request_fault_exit(m,error);
+    if(m->quit)SetEvent(m->quit);
     ntvwm_executions_close(requests);
-    error=OpenNtBaseClientFailure(error);
-    OpenNtBaseClientDisconnectCurrent();
-    return (int)error;
+    membership_close(m);
+    DeleteCriticalSection(&lock);
+    return error;
 }
 
 int wmain(int argc,WCHAR **argv)
 {
-    DWORD error;
-    BOOL managed=FALSE;
-    ntvwm_executions *requests=NULL;
-    native_membership membership={0};
-    CRITICAL_SECTION io_lock;
-    ntvwm_execution_io io={&membership,begin_io,end_io,release_launch,resume_io};
+    native_membership m={0};
+    HANDLE wow=NULL;
     if(argc==3 && broker_parse_id(argv[1],wcslen(argv[1]),&broker_run16_id)){++argv;--argc;}
-    if(argc==2 && !wcscmp(argv[1],L"--gui-launcher"))return run_gui_launcher();
-    if(argc!=2 || wcscmp(argv[1],L"--cui-worker"))return ERROR_INVALID_PARAMETER;
-    InitializeCriticalSection(&io_lock);membership.lock=&io_lock;
-    error=OpenNtBaseClientConnectCurrent();
-    {
-        HANDLE wow_task_close=NULL;
-        if(!error)error=OpenNtBaseClientWorkerControls(&membership.server,&membership.shutdown,&membership.console_close,&wow_task_close);
+    if(argc!=2)return ERROR_INVALID_PARAMETER;
+    BOOL text=!wcscmp(argv[1],L"--cui-worker");
+    if(!text && wcscmp(argv[1],L"--gui-launcher"))return ERROR_INVALID_PARAMETER;
+    DWORD error=OpenNtBaseClientConnectCurrent();
+    if(!error)error=OpenNtBaseClientWorkerControls(&m.server,&m.shutdown,&m.console_close,&wow);
+    if(!error && text)error=serve_text(&m);
+    else if(!error) {
+        ntvwm_executions *requests=NULL;
+        error=ntvwm_executions_open(&requests);
+        if(!error)error=dispatch(requests,NULL);
+        ntvwm_executions_close(requests);
     }
-    if(!error)managed=TRUE;
-    if(!error) error=ntvwm_console_initialize();
-    if(!error) {
-        membership.carrier=GetConsoleWindow();
-        ntvwm_trace_error("carrier-start",0,
-            ntvwm_console_guard_start(membership.carrier,&membership.guard));
-    }
-    if(!error) error=membership_initialize(&membership);
-    if(!error) error=ntvwm_executions_open(&requests);
-    if(!error) error=OpenNtBaseClientWatchBroker(service_lost,&membership);
-    if(!error) {
-        ntvwm_executions_bind_io(requests,&io);
-        ntvwm_executions_bind_fault(requests,broker_completion_fault,&membership);
-    }
-    if(!error && !SetConsoleCtrlHandler(control_event,TRUE))error=GetLastError();
-    while(!error) {
-        ntvwm_next_command command;
-        /* An active CMD may wait on an inner run16. GetNext must remain
-         * available to that same frontend while earlier requests execute;
-         * different frontends are rejected by the binding rule below. */
-        error=ntvwm_get_next_command(&command);
-        if(error)break;
-        /* An unaccepted request closes its attachments; it neither ends the
-         * worker nor cancels other requests or already running targets. */
-        {
-            /* A GUI command has no frontend attachment. Do not replace an
-             * existing text membership when the same carrier starts a GUI. */
-            DWORD binding=command.frontend ?
-                membership_bind(&membership,command.frontend,requests) :
-                (command.request ? ERROR_SUCCESS : ERROR_INVALID_DATA);
-            /* Even allocation/thread failure must report startup before
-             * completing the record. No serving thread owns this command. */
-            DWORD start_error=ntvwm_execution_start(requests,&command,binding);
-            if(start_error) {
-                DWORD completion=OpenNtBaseClientNativeStartupResult(command.caller_generation,
-                    command.request,start_error,NULL,NULL);
-                if(!completion)completion=ntvwm_complete_next_command(command.request,0);
-                if(completion)ntvwm_executions_note_broker_failure(requests,completion);
-                ntvwm_dispose_next_command(&command);
-            }
-            if(binding==ERROR_PIPE_NOT_CONNECTED || binding==ERROR_ACCESS_DENIED) {
-                /* The first root may disappear before membership is bound.
-                 * Let the request's structured failure reach its launcher,
-                 * then leave instead of becoming an unowned EMPTY worker. */
-                DWORD drained=ntvwm_executions_wait_idle(requests);
-                error=drained ? drained : binding;
-                break;
-            }
-        }
-    }
-    close_if_service_lost(&membership);
-    close_if_requested(&membership);
-    /* A failed command receive can precede the service process's signalled
-     * state. Do not remove its watcher and locally exit during that interval.
-     * Use the same admitted exit request/instruction owner as other faults. */
-    if(error && managed)request_fault_exit(&membership,error);
-    if(membership.quit)SetEvent(membership.quit);
-    ntvwm_executions_close(requests);
-    membership_close(&membership);
     error=OpenNtBaseClientFailure(error);
     OpenNtBaseClientDisconnectCurrent();
-    DeleteCriticalSection(&io_lock);
     return (int)error;
 }

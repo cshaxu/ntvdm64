@@ -2,29 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T513 S19** - F ntvdmd-dll.
+**Active: M0 T513 S20** - F ntvwm-exe.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S19 Ordinary Mode, P1-P4 |
+| Identifier Mode | M0 T513 S20 Ordinary Mode, P1-P4 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner accepted S14 and directed sequential minimum F reconstructions through S24. |
-| Objective | Confirm debugger image needs no additional F runtime implementation. |
+| Objective | Rebuild command dispatch, execution ownership and Console sample storage for native targets. |
 | Non-goals | No mirror edits, moving complexity, weakening contracts or simultaneous admissions. |
-| Reference Baseline | f6226d35eb, 0 production lines. |
-| Files And ABI Surface | F ntvdmd-dll and directly affected tests. |
+| Reference Baseline | 074622a766, 2250 production lines. |
+| Files And ABI Surface | F ntvwm-exe and directly affected tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | No runtime inputs changed. See linked unchanged-product gate and source review. |
-| Expected Markers | Preserve zero runtime glue and native debugger exports. No C1 or C2 delta. |
+| Verification | t513s20b from-F Large passed 46/46 gates in 306508 ms, 95 unit executions, both release sites. |
+| Expected Markers | Challenge 2000 lines. Preserve text reentry, GUI return and frame acknowledgement. No C1 or C2 delta. |
 | Asset Needs | Current product and acceptance fixtures. |
-| Reporting Requirements | [S19 evidence](../etc/evidence/t513-s19.md) |
+| Reporting Requirements | [S20 evidence](../etc/evidence/t513-s20.md) |
 | Stop Conditions | Preserve working features, ABI, performance and lifecycle authority. |
 | Exit Criteria | Seven quality checks, actual costs, applicable Full evidence, synchronized main. |
 | Original Owner Request | Rebuild remaining F components from minimal production requirements, one S per component. |
 | Similar-Issue Sweep | Review related paths, failure semantics, resource ownership and both widths where applicable. |
+
+## S19 Closure Record
+
+[S19](../etc/evidence/t513-s19.md) closed at 074622a766 with zero F runtime glue. S18 ntvdmd-live passed.
 
 ## S18 Closure Record
 

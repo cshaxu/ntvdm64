@@ -76,14 +76,6 @@ static startup_observation *collect(unsigned id)
     CHECK(WaitForSingleObject(observations[id].ready,5000)==WAIT_OBJECT_0);
     return &observations[id];
 }
-static void dispose_unstarted_command(ntvwm_next_command *command)
-{
-    native_launch_free(&command->start);
-    if(command->sender)CloseHandle(command->sender);
-    if(command->execution)CloseHandle(command->execution);
-    if(command->frontend)CloseHandle(command->frontend);
-    ZeroMemory(command,sizeof(*command));
-}
 static unsigned submit_kind(ntvwm_executions *owner,const VDM_NATIVE *payload,
     DWORD access,DWORD preflight_error,DWORD request_id,BOOL gui)
 {
@@ -110,10 +102,10 @@ static unsigned submit_kind(ntvwm_executions *owner,const VDM_NATIVE *payload,
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),
         &command.sender,access,FALSE,0));
     if(!observations[id].ready || (!gui && (!command.frontend || !command.execution)) || !command.sender) {
-        dispose_unstarted_command(&command);dispose_observation(id);return 0;
+        ntvwm_dispose_next_command(&command);dispose_observation(id);return 0;
     }
     error=ntvwm_execution_start(owner,&command,preflight_error);CHECK(!error);
-    if(error){dispose_unstarted_command(&command);dispose_observation(id);return 0;}
+    if(error){ntvwm_dispose_next_command(&command);dispose_observation(id);return 0;}
     CHECK(!command.start.fields[0].data && !command.start.fields[0].size && !command.sender && !command.execution &&
         !command.frontend && !command.request && !command.caller_generation);
     return id;

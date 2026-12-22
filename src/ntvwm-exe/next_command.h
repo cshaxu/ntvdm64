@@ -19,6 +19,14 @@ typedef struct ntvwm_next_command {
  * Commands are copied through authenticated NTSRV RPC, not a control pipe. */
 DWORD ntvwm_get_next_command(ntvwm_next_command *);
 DWORD ntvwm_complete_next_command(DWORD request,DWORD exit_code);
-void ntvwm_dispose_next_command(ntvwm_next_command *);
+static inline void ntvwm_dispose_next_command(ntvwm_next_command *command)
+{
+    if(!command)return;
+    native_launch_free(&command->start);
+    if(command->sender)CloseHandle(command->sender);
+    if(command->execution)CloseHandle(command->execution);
+    if(command->frontend)CloseHandle(command->frontend);
+    ZeroMemory(command,sizeof(*command));
+}
 
 #endif

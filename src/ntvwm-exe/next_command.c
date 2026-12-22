@@ -18,13 +18,3 @@ DWORD ntvwm_complete_next_command(DWORD request,DWORD exit_code)
      * Direct task. It still requires the authenticated completion RPC. */
     return OpenNtBaseClientCompleteNativeRequest(request,exit_code,0,0);
 }
-
-void ntvwm_dispose_next_command(ntvwm_next_command *command)
-{
-    if(!command)return;
-    native_launch_free(&command->start);
-    if(command->sender)CloseHandle(command->sender);
-    if(command->execution)CloseHandle(command->execution);
-    if(command->frontend)CloseHandle(command->frontend);
-    ZeroMemory(command,sizeof(*command));
-}

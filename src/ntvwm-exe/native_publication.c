@@ -109,11 +109,12 @@ DWORD ntvwm_publish_page(ntvwm_presentation *c,const native_publication *s,const
         if(!e)e=send_state(c,CONSOLE_IO_PUBLICATION_END,empty,NULL,0);
         else send_state(c,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0);
     }
-    if(!e){
+    if(!e && !c->cells_only) {
         SIZE_T size=s->total*sizeof(CHAR_INFO);
-        CHAR_INFO *copy=c->cells_only?NULL:HeapAlloc(GetProcessHeap(),0,size);
-        if(copy)memcpy(copy,s+1,size);
-        ntvwm_publication_set_cells(c,copy,s->total,s->info.dwSize.X);
-    }
+        if(!c->cells || c->total!=s->total)
+            ntvwm_publication_set_cells(c,HeapAlloc(GetProcessHeap(),0,size),s->total,s->info.dwSize.X);
+        c->width=s->info.dwSize.X;
+        if(c->cells)memcpy(c->cells,s+1,size);
+    } else if(!e && c->cells)ntvwm_publication_set_cells(c,NULL,0,0);
     LeaveCriticalSection(&c->lock);return e;
 }

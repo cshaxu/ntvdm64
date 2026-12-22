@@ -30,8 +30,8 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native-release-io.inc" CONTENT "${car
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native-end-io.inc" CONTENT "${carrier_end_io}" @ONLY)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native-consume-input.inc" CONTENT "${carrier_consume_input}" @ONLY)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native-release-carrier.inc" CONTENT "${carrier_ntvwm_release_console_carrier}" @ONLY)
-ntvdm_source_projection(native_input_geometry.inc "${NTVDM_REPO}/src/ntvwm-exe/presentation.c"
-  "DWORD ntvwm_presentation_input(" "DWORD ntvwm_presentation_capture(" "" FALSE)
+ntvdm_function_body(input_body "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" ntvwm_presentation_input)
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native_input_geometry.inc" CONTENT "${input_body}" @ONLY)
 ntvdm_source_projection(native-trace.c "${NTVDM_REPO}/src/ntvwm-exe/native_publication.c"
   "#include \"ntvwm-exe/native_console_publication.h\"" "void ntvwm_publication_set_cells(" "" TRUE)
 set(window_diagnostics "${CMAKE_BINARY_DIR}/native-trace.c"

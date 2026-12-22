@@ -45,7 +45,7 @@ int main(void)
 {
     static ntvwm_executions owner;
     static native_membership membership;ntvwm_console_guard *out=NULL;unsigned i;
-    owner.stop=owner.idle=owner.broker_failed=(HANDLE)1;
+    owner.stop=owner.idle=(HANDLE)1;
     for(i=0;i<2;++i){
         reset();storage.thread=(HANDLE)2;storage.stop=storage.ready=(HANDLE)1;
         signal_ok=i!=0;join_result=i==1 ? WAIT_FAILED : WAIT_OBJECT_0;
@@ -64,7 +64,7 @@ int main(void)
     }
     reset();membership_close(&membership);CHECK(disposed==2 && closed==2 && !membership.thread && membership.lock==&owner.lock);
     reset();ntvwm_console_guard_stop(&storage);CHECK(closed==3 && freed==1);
-    reset();ntvwm_executions_close(&owner);CHECK(closed==3 && freed==1 && !locks);
+    reset();ntvwm_executions_close(&owner);CHECK(closed==2 && freed==1 && !locks);
     reset();ready_result=WAIT_FAILED;
     CHECK(ntvwm_console_guard_start((HWND)1,&out)==ERROR_INVALID_HANDLE && !out);
     CHECK(closed==3 && freed==1 && waits==1);

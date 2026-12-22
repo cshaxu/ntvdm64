@@ -39,8 +39,8 @@ Within a layer the order below implies no dependency between peers.
 | [S16 closed](../etc/evidence/t513-s16.md) | F | ntmon-exe | Snapshot-only state, display and management requests |
 | [S17 closed](../etc/evidence/t513-s17.md) | F | ntsrv-exe | Binding authority, re-entry, completion, snapshots and retirement |
 | [S18 closed](../etc/evidence/t513-s18.md) | F | ntvdm-exe | Host composition, VM ownership and DOS/WOW teardown |
-| [S19 audit](../etc/evidence/t513-s19.md) | F | ntvdmd-dll | Debugger image assembly, exports and C2 provider |
-| S20 | F | ntvwm-exe | Native targets, hidden Console, publication and final I/O |
+| [S19 closed](../etc/evidence/t513-s19.md) | F | ntvdmd-dll | Debugger image assembly, exports and C2 provider |
+| [S20 audit](../etc/evidence/t513-s20.md) | F | ntvwm-exe | Native targets, hidden Console, publication and final I/O |
 | S21 | F | run16-exe | Launch selection, service handoff and result lifetime |
 | S22 | F | vdmredir-dll | Redirector image, network conversion and cleanup |
 | S23 | F | vjoy-dll | Joystick image assembly, exports and C2 provider |

@@ -9,7 +9,7 @@
 #include "common/native-hook/installer.h"
 struct ntvwm_executions {
     CRITICAL_SECTION lock;
-    HANDLE stop,idle,broker_failed;
+    HANDLE stop,idle;
     DWORD active,broker_error;
     ntvwm_execution_io io;
     ntvwm_execution_fault fault;
@@ -17,18 +17,9 @@ struct ntvwm_executions {
 };
 typedef struct ntvwm_execution {
     ntvwm_executions *owner;
-    HANDLE root_capability,sender,execution;
-    VDM_NATIVE start;
-    DWORD request,preflight_error,caller_generation;
+    ntvwm_next_command command;
+    DWORD preflight_error;
 } ntvwm_execution;
-static void release_request(ntvwm_execution *request)
-{
-    native_launch_free(&request->start);
-    if(request->sender)CloseHandle(request->sender);
-    if(request->execution)CloseHandle(request->execution);
-    if(request->root_capability)CloseHandle(request->root_capability);
-    HeapFree(GetProcessHeap(),0,request);
-}
 static void finish_request(ntvwm_executions *owner)
 {
     EnterCriticalSection(&owner->lock);
@@ -44,11 +35,10 @@ void ntvwm_executions_note_broker_failure(ntvwm_executions *owner,DWORD error)
     EnterCriticalSection(&owner->lock);
     if(!owner->broker_error)owner->broker_error=error;
     fault=owner->fault;context=owner->fault_context;
-    SetEvent(owner->broker_failed);
     LeaveCriticalSection(&owner->lock);
     if(fault)fault(context,error);
 }
-static DWORD launch_request(ntvwm_execution *request,HANDLE receipt,HANDLE *target)
+static DWORD launch_request(ntvwm_next_command *request,HANDLE receipt,HANDLE *target)
 {
     const VDM_NATIVE *header=&request->start;
     run16_native_start start={0};
@@ -56,8 +46,8 @@ static DWORD launch_request(ntvwm_execution *request,HANDLE receipt,HANDLE *targ
     start.application=*header->fields[0].data ? header->fields[0].data : NULL;
     start.command=header->fields[1].data;
     start.directory=header->fields[2].data;start.environment=header->fields[3].data;
-    start.console_mask=request->root_capability ? header->console_mask : 0;
-    start.capabilities[0]=request->root_capability;start.capabilities[1]=request->execution;
+    start.console_mask=request->frontend ? header->console_mask : 0;
+    start.capabilities[0]=request->frontend;start.capabilities[1]=request->execution;
     for(i=0;i<3;++i) {
         HANDLE source;
         if((uint64_t)header->standard[i]>(uint64_t)(ULONG_PTR)-1) { error=ERROR_INVALID_HANDLE;goto done; }
@@ -113,8 +103,9 @@ done:
 }
 static DWORD WINAPI serve(void *context)
 {
-    ntvwm_execution *request=context;
-    ntvwm_executions *owner=request->owner;
+    ntvwm_execution *job=context;
+    ntvwm_next_command *request=&job->command;
+    ntvwm_executions *owner=job->owner;
     DWORD startup_status=ERROR_SUCCESS;
     HANDLE target=NULL,receipt=NULL;DWORD error=ERROR_SUCCESS;
     BOOL bound=FALSE,broker_completed=FALSE;
@@ -131,15 +122,15 @@ static DWORD WINAPI serve(void *context)
     }
     if(native_launch_validate(&request->start)) {
         startup_status=ERROR_INVALID_DATA;
-    } else if(request->preflight_error) {
+    } else if(job->preflight_error) {
         /* Publish validation failure before completing the broker record. */
-        startup_status=request->preflight_error;
+        startup_status=job->preflight_error;
     } else {
         /* Prepare the completion object before target side effects.
          * Its typed binding is authenticated before ResumeThread. */
         receipt=CreateEventW(NULL,TRUE,FALSE,NULL);
         if(!receipt)startup_status=GetLastError();
-        if(!startup_status && request->root_capability) {
+        if(!startup_status && request->frontend) {
             startup_status=owner->io.begin ? owner->io.begin(owner->io.context,owner->stop) : ERROR_INVALID_PARAMETER;
             bound=!startup_status;
         }
@@ -149,7 +140,7 @@ static DWORD WINAPI serve(void *context)
     error=OpenNtBaseClientNativeStartupResult(request->caller_generation,request->request,
         startup_status,startup_status ? NULL : target,startup_status ? NULL : receipt);
     if(error)ntvwm_executions_note_broker_failure(owner,error);
-    if(!error && !startup_status && !request->root_capability) {
+    if(!error && !startup_status && !request->frontend) {
         /* NTSRV retains only an observation reference and real exit watch.
          * The target remains owned by its normal Windows parent/lifetime;
          * startup releases this one-shot launcher request without local I/O. */
@@ -198,7 +189,8 @@ done:
             if(completion_error)ntvwm_executions_note_broker_failure(owner,completion_error);
         }
     }
-    release_request(request);
+    ntvwm_dispose_next_command(request);
+    HeapFree(GetProcessHeap(),0,job);
     finish_request(owner);
     return error;
 }
@@ -210,13 +202,11 @@ DWORD ntvwm_executions_open(ntvwm_executions **output)
     owner=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*owner));
     if(!owner)return ERROR_NOT_ENOUGH_MEMORY;
     owner->stop=CreateEventW(NULL,TRUE,FALSE,NULL);
-    owner->idle=CreateEventW(NULL,TRUE,TRUE,NULL);
-    owner->broker_failed=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if(!owner->stop || !owner->idle || !owner->broker_failed) {
+    if(owner->stop)owner->idle=CreateEventW(NULL,TRUE,TRUE,NULL);
+    if(!owner->stop || !owner->idle) {
         error=GetLastError();
         if(owner->stop)CloseHandle(owner->stop);
         if(owner->idle)CloseHandle(owner->idle);
-        if(owner->broker_failed)CloseHandle(owner->broker_failed);
         HeapFree(GetProcessHeap(),0,owner);return error;
     }
     InitializeCriticalSection(&owner->lock);
@@ -236,12 +226,11 @@ DWORD ntvwm_executions_wait_idle(ntvwm_executions *owner)
      * requires GetNext while an earlier direct target is still active.
      * A latched completion failure wins over idle for callers draining. */
     wait=WaitForSingleObject(owner->idle,INFINITE);
-    if(wait==WAIT_OBJECT_0 && WaitForSingleObject(owner->broker_failed,0)==WAIT_OBJECT_0) {
-        EnterCriticalSection(&owner->lock);error=owner->broker_error;LeaveCriticalSection(&owner->lock);
-        return error ? error : ERROR_BROKEN_PIPE;
-    }
-    return wait==WAIT_OBJECT_0 ? ERROR_SUCCESS :
-        wait==WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
+    if(wait!=WAIT_OBJECT_0)return wait==WAIT_FAILED ? GetLastError() : ERROR_OPERATION_ABORTED;
+    EnterCriticalSection(&owner->lock);
+    error=owner->broker_error;
+    LeaveCriticalSection(&owner->lock);
+    return error;
 }
 DWORD ntvwm_execution_start(ntvwm_executions *owner,ntvwm_next_command *command,DWORD preflight_error)
 {
@@ -251,10 +240,8 @@ DWORD ntvwm_execution_start(ntvwm_executions *owner,ntvwm_next_command *command,
     if(!owner || !command)return ERROR_INVALID_PARAMETER;
     request=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*request));
     if(!request)return ERROR_NOT_ENOUGH_MEMORY;
-    request->owner=owner;request->root_capability=command->frontend;
-    request->start=command->start;request->sender=command->sender;
-    request->execution=command->execution;request->request=command->request;
-    request->caller_generation=command->caller_generation;
+    request->owner=owner;
+    request->command=*command;
     request->preflight_error=preflight_error;
     EnterCriticalSection(&owner->lock);
     if(WaitForSingleObject(owner->stop,0)!=WAIT_TIMEOUT) {
@@ -283,6 +270,6 @@ void ntvwm_executions_close(ntvwm_executions *owner)
      * has finished touching the owner. No target process is terminated. */
     EnterCriticalSection(&owner->lock);LeaveCriticalSection(&owner->lock);
     DeleteCriticalSection(&owner->lock);
-    CloseHandle(owner->broker_failed);CloseHandle(owner->idle);CloseHandle(owner->stop);
+    CloseHandle(owner->idle);CloseHandle(owner->stop);
     HeapFree(GetProcessHeap(),0,owner);
 }
