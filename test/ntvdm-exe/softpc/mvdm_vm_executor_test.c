@@ -327,7 +327,7 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     q.operation = CONSOLE_IO_PEEK_INPUT; q.state.count = 1;
     CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
     CHECK(r.result && r.bytes == sizeof(console_io_input));
-    CHECK(((console_io_input *)data)->character == 'a');
+    CHECK(((console_io_input *)data)->event.key.character == 'a');
     CHECK(input_matches(a, TRUE));
     q.operation = CONSOLE_IO_READ_INPUT; q.state.mode = CONSOLE_IO_INPUT_RETURNABLE + 1;
     CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
@@ -350,8 +350,8 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     {
         console_io_input returned[2] = {0};
         returned[0].type = returned[1].type = KEY_EVENT;
-        returned[0].repeat = returned[1].repeat = 1;
-        returned[0].character = 'x'; returned[1].character = 'y';
+        returned[0].event.key.repeat = returned[1].event.key.repeat = 1;
+        returned[0].event.key.character = 'x'; returned[1].event.key.character = 'y';
         CHECK(!mvdm_vm_input_keys(mvdm_vm_io_input(a), &key, 1));
         q.operation = CONSOLE_IO_PREPEND_KEYS; q.state.count = 2;
         q.data = (BYTE *)returned; q.bytes = sizeof(returned);
@@ -364,9 +364,9 @@ static void provider_tests(mvdm_vm_continuation *continuation)
         q.operation = CONSOLE_IO_READ_INPUT; q.state.count = 3; q.data = NULL; q.bytes = 0;
         CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && r.state.count == 3);
-        CHECK(((console_io_input *)data)[0].character == 'x' &&
-            ((console_io_input *)data)[1].character == 'y' &&
-            ((console_io_input *)data)[2].character == 'a');
+        CHECK(((console_io_input *)data)[0].event.key.character == 'x' &&
+            ((console_io_input *)data)[1].event.key.character == 'y' &&
+            ((console_io_input *)data)[2].event.key.character == 'a');
         CHECK(WaitForSingleObject(mvdm_vm_io_ready(a), 0) == WAIT_TIMEOUT);
     }
     {
@@ -377,17 +377,17 @@ static void provider_tests(mvdm_vm_continuation *continuation)
         CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
         CHECK(r.result && r.state.count == 1);
         CHECK(((console_io_input *)data)->type == MOUSE_EVENT &&
-            ((console_io_input *)data)->x == 4 && ((console_io_input *)data)->y == 9 &&
-            ((console_io_input *)data)->buttons == FROM_LEFT_1ST_BUTTON_PRESSED &&
-            ((console_io_input *)data)->control == SHIFT_PRESSED);
+            ((console_io_input *)data)->event.mouse.x == 4 && ((console_io_input *)data)->event.mouse.y == 9 &&
+            ((console_io_input *)data)->event.mouse.buttons == FROM_LEFT_1ST_BUTTON_PRESSED &&
+            ((console_io_input *)data)->event.mouse.control == SHIFT_PRESSED);
         {
             console_io_input returned = *(console_io_input *)data;
             q.operation = CONSOLE_IO_PREPEND_KEYS; q.state.count = 1;
             q.data = (BYTE *)&returned; q.bytes = sizeof(returned);
-            returned.x = -1;
+            returned.event.mouse.x = -1;
             CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
             CHECK(!r.result && r.error == ERROR_INVALID_DATA);
-            returned.x = 4;
+            returned.event.mouse.x = 4;
             CHECK(!mvdm_vm_io_dispatch(a, cancel, &q, &r));
             CHECK(r.result && r.state.count == 1);
             q.operation = CONSOLE_IO_READ_INPUT; q.data = NULL; q.bytes = 0;
@@ -427,7 +427,7 @@ static void provider_tests(mvdm_vm_continuation *continuation)
     q.operation = CONSOLE_IO_PEEK_INPUT;
     CHECK(!mvdm_vm_io_dispatch(b, cancel, &q, &r));
     CHECK(r.result && r.state.count == 1 &&
-        ((console_io_input *)data)->character == 'a');
+        ((console_io_input *)data)->event.key.character == 'a');
     vm_io_reset_failure = NULL;
     {
         console_io_input returned;
@@ -440,7 +440,7 @@ static void provider_tests(mvdm_vm_continuation *continuation)
         mvdm_vm_io_destroy(b);
         host_ica_lock();
         CHECK(!mvdm_vm_wake_read_input(1, generation, &returned, TRUE));
-        CHECK(returned.character == 'a' && returned.scan == 0x1e);
+        CHECK(returned.event.key.character == 'a' && returned.event.key.scan == 0x1e);
         CHECK(mvdm_vm_wake_read_input(1, generation, &returned, TRUE) == ERROR_NO_MORE_ITEMS);
         host_ica_unlock();
     }
@@ -834,21 +834,21 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         q.operation = CONSOLE_IO_READ_INPUT; q.state.count = 2;
         CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
         CHECK(r.result && r.state.count == 1 && received[0].type == MOUSE_EVENT);
-        CHECK(received[0].x == 4 && received[0].y == 9 && received[0].buttons == 1 &&
-            received[0].control == SHIFT_PRESSED && received[0].flags == 0);
+        CHECK(received[0].event.mouse.x == 4 && received[0].event.mouse.y == 9 && received[0].event.mouse.buttons == 1 &&
+            received[0].event.mouse.control == SHIFT_PRESSED && received[0].event.mouse.flags == 0);
         CHECK(input_matches(executor_input[2], FALSE));
         mouse[6] = 0x7f; /* BIOS modifiers and all three lock toggles. */
         memcpy(guest_memory, mouse, sizeof(mouse));
         CHECK(!mvdm_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
         CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
-        CHECK(r.result && r.state.count == 1 && received[0].control ==
+        CHECK(r.result && r.state.count == 1 && received[0].event.mouse.control ==
             (SHIFT_PRESSED | LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED |
              CAPSLOCK_ON | NUMLOCK_ON | SCROLLLOCK_ON));
         mouse[6] = 0x0c007c; /* Right Ctrl/Alt, three locks, no left side. */
         memcpy(guest_memory, mouse, sizeof(mouse));
         CHECK(!mvdm_vm_input_mouse_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
         CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
-        CHECK(r.result && r.state.count == 1 && received[0].control ==
+        CHECK(r.result && r.state.count == 1 && received[0].event.mouse.control ==
             (RIGHT_CTRL_PRESSED | RIGHT_ALT_PRESSED | CAPSLOCK_ON | NUMLOCK_ON | SCROLLLOCK_ON));
         mouse[0] ^= 0x80000000;
         memcpy(guest_memory, mouse, sizeof(mouse));
@@ -885,12 +885,12 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         memset(guest_memory, 0xff, sizeof(guest_memory));
         CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
         CHECK(r.result && r.state.count == 2);
-        CHECK(received[0].key_down == 1 && received[0].repeat == 1);
-        CHECK(received[0].virtual_key == 'A' && received[0].scan == 0x1e);
-        CHECK(received[0].character == 'a' && !received[0].control);
-        CHECK(!received[1].key_down && received[1].repeat == 1 && !received[1].character);
-        CHECK(received[1].virtual_key == 'A' && received[1].scan == 0x1e);
-        CHECK(received[1].control == (LEFT_CTRL_PRESSED | RIGHT_ALT_PRESSED |
+        CHECK(received[0].event.key.key_down == 1 && received[0].event.key.repeat == 1);
+        CHECK(received[0].event.key.virtual_key == 'A' && received[0].event.key.scan == 0x1e);
+        CHECK(received[0].event.key.character == 'a' && !received[0].event.key.control);
+        CHECK(!received[1].event.key.key_down && received[1].event.key.repeat == 1 && !received[1].event.key.character);
+        CHECK(received[1].event.key.virtual_key == 'A' && received[1].event.key.scan == 0x1e);
+        CHECK(received[1].event.key.control == (LEFT_CTRL_PRESSED | RIGHT_ALT_PRESSED |
             CAPSLOCK_ON | NUMLOCK_ON | SCROLLLOCK_ON));
         CHECK(input_matches(executor_input[1], FALSE));
         /* The E0 prefix is part of physical identity, even when BIOS
@@ -909,10 +909,10 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         q.state.count = 4;
         CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
         CHECK(r.result && r.state.count == 4);
-        CHECK(received[0].key_down && !received[0].control);
-        CHECK(received[1].key_down && received[1].control == ENHANCED_KEY);
-        CHECK(!received[2].key_down && received[2].control == ENHANCED_KEY);
-        CHECK(!received[3].key_down && !received[3].control);
+        CHECK(received[0].event.key.key_down && !received[0].event.key.control);
+        CHECK(received[1].event.key.key_down && received[1].event.key.control == ENHANCED_KEY);
+        CHECK(!received[2].event.key.key_down && received[2].event.key.control == ENHANCED_KEY);
+        CHECK(!received[3].event.key.key_down && !received[3].event.key.control);
         /* A BIOS-only character is not another make of the already released
          * Alt key. It reconstructs a complete native pair atomically. */
         bios[2] = 0; bios[3] = 2; bios[4] = 'a';
@@ -920,8 +920,8 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
         CHECK(!mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
         CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
         CHECK(r.result && r.state.count == 2);
-        CHECK(received[0].key_down && !received[1].key_down);
-        CHECK(received[0].character == 'a' && received[1].character == 'a');
+        CHECK(received[0].event.key.key_down && !received[1].event.key.key_down);
+        CHECK(received[0].event.key.character == 'a' && received[1].event.key.character == 'a');
         bios[2] = 0x38;
         memcpy(guest_memory, bios, sizeof(bios));
         CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_INVALID_DATA);
@@ -947,11 +947,11 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
                 CHECK(!mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
                 CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
                 CHECK(r.result && r.state.count == 2);
-                CHECK(received[0].key_down && received[0].virtual_key == modifiers[i][1]);
-                CHECK(received[0].scan == (modifiers[i][0] & 127) && !received[0].character);
-                CHECK(received[0].control == modifiers[i][4]);
-                CHECK(!received[1].key_down && received[1].virtual_key == modifiers[i][1]);
-                CHECK(received[1].control == (modifiers[i][4] & ENHANCED_KEY));
+                CHECK(received[0].event.key.key_down && received[0].event.key.virtual_key == modifiers[i][1]);
+                CHECK(received[0].event.key.scan == (modifiers[i][0] & 127) && !received[0].event.key.character);
+                CHECK(received[0].event.key.control == modifiers[i][4]);
+                CHECK(!received[1].event.key.key_down && received[1].event.key.virtual_key == modifiers[i][1]);
+                CHECK(received[1].event.key.control == (modifiers[i][4] & ENHANCED_KEY));
             }
             bios[2] = 0x1e; bios[5] = bios[6] = 0;
         }
@@ -969,7 +969,7 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
             CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
             q.state.count = 1;
             CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
-            CHECK(r.result && r.state.count == 1 && received[0].virtual_key == 'B');
+            CHECK(r.result && r.state.count == 1 && received[0].event.key.virtual_key == 'B');
             bios[2] = 0; bios[3] = 2; bios[4] = 'a';
             memcpy(guest_memory, bios, sizeof(bios));
             CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_ENOUGH_MEMORY);
@@ -983,13 +983,13 @@ static void executor_input_bop_tests(mvdm_vm_executor *executor, uint64_t token)
             for (i = 0; i < CONSOLE_IO_INPUT_CAPACITY; ++i) {
                 CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
                 CHECK(r.result && r.state.count == 1);
-                CHECK(received[0].virtual_key == (uint32_t)(i + 1 == CONSOLE_IO_INPUT_CAPACITY ? 'A' : 'B'));
+                CHECK(received[0].event.key.virtual_key == (uint32_t)(i + 1 == CONSOLE_IO_INPUT_CAPACITY ? 'A' : 'B'));
             }
             CHECK(!mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28));
             CHECK(mvdm_vm_input_bios_key_bop(mvdm_vm_executor_rundown(executor), 1, 0, 28) == ERROR_NOT_FOUND);
             CHECK(!mvdm_vm_io_dispatch(executor_input[1], cancel, &q, &r));
-            CHECK(r.result && r.state.count == 1 && !received[0].key_down);
-            CHECK(received[0].virtual_key == 'A' && !received[0].character);
+            CHECK(r.result && r.state.count == 1 && !received[0].event.key.key_down);
+            CHECK(received[0].event.key.virtual_key == 'A' && !received[0].event.key.character);
             CHECK(input_matches(executor_input[1], FALSE));
         }
     }
@@ -1130,8 +1130,8 @@ static void returned_input_tests(void)
     CHECK(!mvdm_vm_wake_register(1, 301));
     CHECK(!mvdm_vm_wake_register(2, 302));
     for (i = 0; i < 40; ++i) {
-        keys[i].type = KEY_EVENT; keys[i].key_down = !(i & 1);
-        keys[i].repeat = i + 1; keys[i].character = 'a' + i;
+        keys[i].type = KEY_EVENT; keys[i].event.key.key_down = !(i & 1);
+        keys[i].event.key.repeat = (WORD)(i + 1); keys[i].event.key.character = (WORD)('a' + i);
     }
     CHECK(mvdm_vm_wake_return_input(1, 300, keys, 40) == ERROR_NOT_FOUND);
     CHECK(!mvdm_vm_wake_return_input(1, 301, keys, 40));
@@ -1171,9 +1171,9 @@ static void returned_input_tests(void)
         mvdm_vm_bridge_result result;
         ZeroMemory(keys, sizeof(keys));
         keys[0].type = keys[1].type = KEY_EVENT;
-        keys[0].key_down = 1; keys[0].repeat = 20;
-        keys[0].character = 'z'; keys[0].scan = 0x2c; keys[0].virtual_key = 'Z';
-        keys[1].repeat = 1; keys[1].scan = 0x2c; keys[1].virtual_key = 'Z';
+        keys[0].event.key.key_down = 1; keys[0].event.key.repeat = 20;
+        keys[0].event.key.character = 'z'; keys[0].event.key.scan = 0x2c; keys[0].event.key.virtual_key = 'Z';
+        keys[1].event.key.repeat = 1; keys[1].event.key.scan = 0x2c; keys[1].event.key.virtual_key = 'Z';
         CHECK(!mvdm_vm_wake_return_input(1, 304, keys, 2));
         memcpy(guest_memory, descriptor, sizeof(descriptor));
         mvdm_vm_bridge_bop(12, 0, 12, 1, 0, &result);
@@ -1186,7 +1186,7 @@ static void returned_input_tests(void)
         CHECK(!result.status && result.value == 0x2c7a && result.serial_low == 20);
         mvdm_vm_bridge_bop(12, 0, 12, 1, 1, &result);
         CHECK(result.status == ERROR_NO_MORE_ITEMS); /* Release is not another char. */
-        keys[0].character = 0; keys[0].scan = 0x3b; keys[0].virtual_key = VK_F1;
+        keys[0].event.key.character = 0; keys[0].event.key.scan = 0x3b; keys[0].event.key.virtual_key = VK_F1;
         CHECK(!mvdm_vm_wake_return_input(1, 304, keys, 1));
         mvdm_vm_bridge_bop(12, 0, 12, 1, 1, &result);
         CHECK(!result.status && result.value == 0x3b00 && result.serial_low == 20);
@@ -1197,25 +1197,25 @@ static void returned_input_tests(void)
             const WORD scans[] = {0x85, 0x87, 0x89, 0x8b, 0x89, 0x8b};
             unsigned key, mode;
             for (key = 0; key != 2; ++key) {
-                keys[0].scan = 0x57 + key; keys[0].virtual_key = VK_F11 + key;
+                keys[0].event.key.scan = (WORD)(0x57 + key); keys[0].event.key.virtual_key = (WORD)(VK_F11 + key);
                 for (mode = 0; mode != sizeof(scans) / sizeof(scans[0]); ++mode) {
-                    keys[0].control = modifiers[mode];
+                    keys[0].event.key.control = modifiers[mode];
                     CHECK(!mvdm_vm_wake_return_input(1, 304, keys, 1));
                     mvdm_vm_bridge_bop(12, 0, 12, 1, 1, &result);
                     CHECK(!result.status && result.value == (DWORD)((scans[mode] + key) << 8)
                         && result.serial_low == 20);
                 }
             }
-            keys[0].control = 0;
+            keys[0].event.key.control = 0;
         }
-        keys[0].character = 0x4e00;
+        keys[0].event.key.character = 0x4e00;
         CHECK(!mvdm_vm_wake_return_input(1, 304, keys, 1));
         mvdm_vm_bridge_bop(12, 0, 12, 1, 1, &result);
         CHECK(result.status == ERROR_NO_UNICODE_TRANSLATION);
         host_ica_lock();
         CHECK(!mvdm_vm_wake_read_input(1, 304, output, FALSE));
         host_ica_unlock();
-        CHECK(output[0].character == 0x4e00 && output[0].repeat == 20);
+        CHECK(output[0].event.key.character == 0x4e00 && output[0].event.key.repeat == 20);
     }
     mvdm_vm_wake_reset();
     CHECK(!mvdm_vm_notification_close());

@@ -1,16 +1,20 @@
 #pragma once
 #include <windows.h>
 #include "console_io.h"
+C_ASSERT(sizeof(INPUT_RECORD)==20 && sizeof(KEY_EVENT_RECORD)==16 && sizeof(MOUSE_EVENT_RECORD)==16 &&
+    offsetof(INPUT_RECORD,Event.KeyEvent.dwControlKeyState)==offsetof(console_io_input,event.key.control) &&
+    offsetof(INPUT_RECORD,Event.MouseEvent.dwControlKeyState)==offsetof(console_io_input,event.mouse.control) &&
+    offsetof(INPUT_RECORD,Event)==offsetof(console_io_input,event));
 static inline console_io_input console_encode_key(const KEY_EVENT_RECORD *k)
 {
-    return (console_io_input){KEY_EVENT,0,k->dwControlKeyState,k->wRepeatCount,k->wVirtualKeyCode,
-        k->wVirtualScanCode,k->uChar.UnicodeChar,!!k->bKeyDown};
+    console_io_input w={.type=KEY_EVENT};
+    memcpy(&w.event,k,sizeof(*k));w.event.key.key_down=!!k->bKeyDown;
+    return w;
 }
 static inline BOOL console_decode_key(const console_io_input *w,KEY_EVENT_RECORD *k)
 {
-    if(w->key_down>1 || w->repeat>65535 || w->virtual_key>65535 || w->scan>65535 || w->character>65535)return FALSE;
-    *k=(KEY_EVENT_RECORD){w->key_down,(WORD)w->repeat,(WORD)w->virtual_key,(WORD)w->scan,{(WORD)w->character},w->control};
-    return TRUE;
+    if(w->reserved || w->event.key.key_down>1)return FALSE;
+    memcpy(k,&w->event,sizeof(*k));return TRUE;
 }
 typedef struct {
     HANDLE pipe,peer,event,failure_event,cancel;

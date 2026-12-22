@@ -25,10 +25,9 @@ DWORD ntvwm_mouse_input(ntvwm_mouse *m,const console_frame_mouse_input *f,INPUT_
     }
     return 0;
 }
-void ntvwm_mouse_compose(const ntvwm_mouse *m,const console_video_description *d,BYTE *payload)
+void ntvwm_mouse_compose(COORD cell,const console_video_description *d,BYTE *payload)
 {
     if(!d->width)return;
-    COORD cell=ntvwm_pointer_cell(m);
     DWORD x=cell.X,y=cell.Y;
     if(x<d->width && y<d->height)payload[sizeof(console_text_style)+y*d->stride+x*(d->stride/d->width)+1]^=0x77;
 }
@@ -52,10 +51,7 @@ DWORD ntvwm_text_frame_pack(const CONSOLE_SCREEN_BUFFER_INFOEX *s,const CONSOLE_
     *result=NULL;*d=(console_video_description){0};
     if(!s || !cursor || !cells || !font)return ERROR_INVALID_PARAMETER;
     SMALL_RECT r=s->srWindow;
-    if(!cursor->dwSize || cursor->dwSize>100 || font->attribute_font_select>1 ||
-       !font->font_height || font->font_height>32 || r.Left<0 || r.Top<0 || r.Right<r.Left || r.Bottom<r.Top ||
-       r.Right>=s->dwSize.X || r.Bottom>=s->dwSize.Y || total!=(DWORD)s->dwSize.X*s->dwSize.Y)return ERROR_INVALID_DATA;
-    if(r.Right-r.Left>=160 || r.Bottom-r.Top>=96)return ERROR_NOT_SUPPORTED;
+    DWORD error=ntvwm_frame_bounds(s,cursor,total,font);if(error)return error;
     DWORD stride=2;
     for(int y=r.Top;y<=r.Bottom;y++)for(int x=r.Left;x<=r.Right;x++)
         if(cells[y*s->dwSize.X+x].Attributes&COMMON_LVB_UNDERSCORE)stride=3;

@@ -2,6 +2,7 @@
 #include "ntvwm-exe/console_state.h"
 #include "compat/include/console_video_buffer.h"
 #include "ntvwm-exe/native_console_publication.h"
+#include <limits.h>
 #include <stdio.h>
 #include <stddef.h>
 #include <string.h>
@@ -38,7 +39,7 @@ typedef struct peer_state {
     WORD first_glyph;
     unsigned snapshot_begins,snapshot_ends,screen_reads;
     unsigned publication_begins,publication_ends,publication_aborts;
-    unsigned titles,cell_writes;
+    unsigned titles,cell_writes,rows_written;
     BOOL region_prepared;
     int32_t region_width,region_height;
     console_io_state screen;
@@ -113,31 +114,29 @@ static DWORD WINAPI peer(void *context)
         if(state->mode==7 || state->mode==8 || state->mode==19) {
             console_io_input events[3]={0};
             if(request.operation!=CONSOLE_IO_READ_INPUT)return ERROR_INVALID_FUNCTION;
-            events[0].type=KEY_EVENT;events[0].key_down=1;events[0].repeat=1;
-            events[0].virtual_key='A';events[0].scan=30;events[0].character='a';
-            events[1]=events[0];events[1].key_down=0;
-            events[2].type=MOUSE_EVENT;events[2].x=3;events[2].y=2;
-            events[2].flags=MOUSE_MOVED;
-            if(state->mode==8)events[2].type=0xffffffffu;
+            events[0].type=KEY_EVENT;events[0].event.key.key_down=1;events[0].event.key.repeat=1;
+            events[0].event.key.virtual_key='A';events[0].event.key.scan=30;events[0].event.key.character='a';
+            events[1]=events[0];events[1].event.key.key_down=0;
+            events[2].type=MOUSE_EVENT;events[2].event.mouse.x=3;events[2].event.mouse.y=2;
+            events[2].event.mouse.flags=MOUSE_MOVED;
+            if(state->mode==8)events[2].type=0xffffu;
             if(state->mode==19) {
                 ZeroMemory(events,sizeof(events));
                 events[0].type=events[1].type=events[2].type=CONSOLE_INPUT_FRAME_MOUSE;
-                events[0].menu=events[1].menu=640;
-                events[0].focus=events[1].focus=400;
-                events[0].flags=CONSOLE_MOUSE_ENTER;
-                events[1].flags=CONSOLE_MOUSE_MOVE;events[1].x=INT_MAX;events[1].y=INT_MAX;
-                events[1].buttons=1;events[1].control=SHIFT_PRESSED;
-                events[2].flags=CONSOLE_MOUSE_LEAVE;
+                events[0].event.frame.width=events[1].event.frame.width=640;
+                events[0].event.frame.height=events[1].event.frame.height=400;
+                events[0].event.frame.action=CONSOLE_MOUSE_ENTER;
+                events[1].event.frame.action=CONSOLE_MOUSE_MOVE;events[1].event.frame.dx=INT_MAX;events[1].event.frame.dy=INT_MAX;
+                events[1].event.frame.buttons=1;events[1].event.frame.control=SHIFT_PRESSED;
+                events[2].event.frame.action=CONSOLE_MOUSE_LEAVE;
             }
             reply.state.count=3;reply.bytes=sizeof(events);
             memcpy(reply.data,events,sizeof(events));
         }
         if((state->mode>=9 && state->mode<=16) || state->mode==20 || state->mode==21 ||
             (state->mode==6 && sequence>5)) {
-            if(request.operation==CONSOLE_IO_WINDOW_QUERY) {
-                if(request.state.mode!=CONSOLE_WINDOW_PRESENTATION_ONLY)return ERROR_INVALID_DATA;
-                reply.state.left=state->physical; /* Physical VM or full Console peer. */
-            } else if(request.operation==CONSOLE_IO_PUBLICATION_BEGIN) {
+            if(request.operation==CONSOLE_IO_WINDOW_QUERY)return ERROR_INVALID_DATA;
+            if(request.operation==CONSOLE_IO_PUBLICATION_BEGIN) {
                 if(state->publication_begins!=state->publication_ends+state->publication_aborts)error=ERROR_BUSY;
                 else {++state->publication_begins;state->region_prepared=FALSE;}
             } else if(request.operation==CONSOLE_IO_PREPARE_TEXT_REGION) {
@@ -152,7 +151,7 @@ static DWORD WINAPI peer(void *context)
                 else ++state->publication_aborts;
             } else if(request.operation==CONSOLE_IO_SNAPSHOT_BEGIN) {
                 if(state->snapshot_begins!=state->snapshot_ends)error=ERROR_BUSY;
-                else ++state->snapshot_begins;
+                else {++state->snapshot_begins;reply.state.mode=state->physical;}
             } else if(request.operation==CONSOLE_IO_SNAPSHOT_END) {
                 if(state->snapshot_begins!=state->snapshot_ends+1)error=ERROR_INVALID_STATE;
                 else ++state->snapshot_ends;
@@ -208,7 +207,11 @@ static DWORD WINAPI peer(void *context)
             } else if(request.operation==CONSOLE_IO_CODE_PAGE) {
                 reply.state.count=state->codepage;
             } else if(request.operation==CONSOLE_IO_WRITE_CELLS_A || request.operation==CONSOLE_IO_WRITE_CELLS_W) {
-                if(state->physical && (!state->region_prepared || request.state.left<0 ||
+                if(request.bytes>CONSOLE_IO_TILE_BYTES || request.state.height<1 || request.state.width<1 ||
+                    request.bytes!=request.state.width*request.state.height*sizeof(console_io_cell) ||
+                    request.state.bottom!=request.state.top+request.state.height-1)return ERROR_INVALID_DATA;
+                state->rows_written+=request.state.height;
+                if(state->physical && (request.state.height!=1 || !state->region_prepared || request.state.left<0 ||
                     request.state.top<0 || request.state.right>=state->region_width ||
                     request.state.bottom>=state->region_height))return ERROR_INVALID_DATA;
                 if(!request.state.top && request.bytes>=sizeof(console_io_cell)) {
@@ -437,12 +440,14 @@ static void run_case(unsigned mode)
                     }
                     CHECK(SetConsoleActiveScreenBuffer(buffer));
                     if(physical) {
+                        unsigned packs=pack_count;
                         SMALL_RECT viewport={0,8,19,15};
                         CHECK(SetConsoleScreenBufferSize(buffer,(COORD){20,16}));
                         CHECK(SetConsoleWindowInfo(buffer,TRUE,&viewport));
                         if(codepage==850)CHECK(WriteConsoleOutputCharacterW(buffer,L"\x00f8",1,(COORD){0,8},&count) && count==1);
                         if(codepage==936)CHECK(WriteConsoleOutputCharacterW(buffer,L"\x2502",1,(COORD){0,8},&count) && count==1);
                         CHECK(!ntvwm_presentation_flush(endpoint,&font));
+                        CHECK(pack_count==packs);
                         if(codepage==850) {
                             fprintf(log_file,"CP850 o-slash glyph=%04x expected=009b\n",state.first_glyph);
                             CHECK(state.first_glyph==0x9b);
@@ -579,6 +584,7 @@ static void run_case(unsigned mode)
                     unsigned calls=state.calls;
                     unsigned publications=state.publication_begins;
                     unsigned writes=state.cell_writes;
+                    CHECK(writes==1 && state.rows_written==(unsigned)size.Y);
                     /* Count actual pack calls independently of pipe traffic. */
                     unsigned packs=pack_count;
                     LARGE_INTEGER start,end,frequency;
@@ -604,15 +610,19 @@ static void run_case(unsigned mode)
                     CHECK(!ntvwm_presentation_capture(endpoint,style));
                     CHECK(state.cell_writes==writes);
                     CHECK(WriteConsoleOutputCharacterW(buffer,L"Q",1,origin,&written) && written==1);
+                    CHECK(WriteConsoleOutputCharacterW(buffer,L"P",1,(COORD){0,1},&written) && written==1);
                     CHECK(!ntvwm_presentation_capture(endpoint,style));
                     CHECK(state.video.pixels[sizeof(console_text_style)]=='Q');
-                    CHECK(state.cell_writes>writes);writes=state.cell_writes;
+                    CHECK(state.cell_writes==writes+1 && state.rows_written==(unsigned)size.Y+2);
+                    writes=state.cell_writes;
                     calls=state.calls;
                     CHECK(!ntvwm_presentation_capture(endpoint,style));
                     CHECK(state.calls==calls);
                     CHECK(state.cell_writes==writes);
                     CHECK(WriteConsoleOutputCharacterW(buffer,L"Z",1,origin,&written) && written==1);
+                    CHECK(WriteConsoleOutputCharacterW(buffer,L"T",1,(COORD){0,2},&written) && written==1);
                     CHECK(!ntvwm_presentation_capture(endpoint,style));
+                    CHECK(state.cell_writes==writes+2 && state.rows_written==(unsigned)size.Y+4);
                 }
                 {
                     unsigned calls=state.calls,publications=state.publication_begins;
@@ -684,8 +694,8 @@ done:
     if(mode==16) {
         DWORD i;CHECK(state.returned_count==ARRAYSIZE(state.returned));
         for(i=0;i<state.returned_count;++i)
-            CHECK(state.returned[i].type==KEY_EVENT && state.returned[i].key_down==1 &&
-                state.returned[i].repeat==1 && state.returned[i].character==0x100+i);
+            CHECK(state.returned[i].type==KEY_EVENT && state.returned[i].event.key.key_down==1 &&
+                state.returned[i].event.key.repeat==1 && state.returned[i].event.key.character==0x100+i);
     }
     if(mode==11 && !physical)CHECK(state.video.published_serial==5 && state.video.pixels &&
         state.video.pixels[sizeof(console_text_style)+2*(2*20+4)]=='N');
@@ -712,23 +722,32 @@ int wmain(int argc,WCHAR **argv)
     {
         console_io_input wire={0},saved;INPUT_RECORD record;
         console_frame_mouse_input frame;
-        wire.type=CONSOLE_INPUT_FRAME_MOUSE;wire.flags=CONSOLE_MOUSE_MOVE;
-        wire.menu=640;wire.focus=400;wire.control=SHIFT_PRESSED|LEFT_ALT_PRESSED;
-        wire.x=INT_MIN;wire.y=INT_MAX;wire.buttons=3;saved=wire;
+        wire.type=CONSOLE_INPUT_FRAME_MOUSE;wire.event.frame.action=CONSOLE_MOUSE_MOVE;
+        wire.event.frame.width=640;wire.event.frame.height=400;wire.event.frame.control=SHIFT_PRESSED|LEFT_ALT_PRESSED;
+        wire.event.frame.dx=INT_MIN;wire.event.frame.dy=INT_MAX;wire.event.frame.buttons=3;saved=wire;
         CHECK(ntcon_worker_decode_input(&wire,&record));
         memcpy(&frame,&record.Event,sizeof(frame));
         CHECK(record.EventType==CONSOLE_INPUT_FRAME_MOUSE && frame.dx==INT_MIN &&
             frame.dy==INT_MAX && frame.width==640 && frame.height==400 &&
-            frame.buttons==3 && frame.control==wire.control);
-        wire.focus=65536;CHECK(!ntcon_worker_decode_input(&wire,&record));
-        wire=saved;wire.control=0x200;CHECK(!ntcon_worker_decode_input(&wire,&record));
-        wire=saved;wire.menu=0;CHECK(!ntcon_worker_decode_input(&wire,&record));
-        wire=saved;wire.repeat=1;CHECK(!ntcon_worker_decode_input(&wire,&record));
-        wire=saved;wire.flags=CONSOLE_MOUSE_ENTER;CHECK(!ntcon_worker_decode_input(&wire,&record));
-        wire.x=wire.y=wire.buttons=0;CHECK(ntcon_worker_decode_input(&wire,&record));
-        wire.flags=CONSOLE_MOUSE_LEAVE;CHECK(!ntcon_worker_decode_input(&wire,&record));
-        wire.menu=wire.focus=0;CHECK(ntcon_worker_decode_input(&wire,&record));
+            frame.buttons==3 && frame.control==wire.event.frame.control);
+        wire.event.frame.height=0;CHECK(!ntcon_worker_decode_input(&wire,&record));
+        wire=saved;wire.event.frame.control=0x200;CHECK(!ntcon_worker_decode_input(&wire,&record));
+        wire=saved;wire.event.frame.width=0;CHECK(!ntcon_worker_decode_input(&wire,&record));
+        wire=saved;wire.reserved=1;CHECK(!ntcon_worker_decode_input(&wire,&record));
+        wire=saved;wire.event.frame.action=CONSOLE_MOUSE_ENTER;CHECK(!ntcon_worker_decode_input(&wire,&record));
+        wire.event.frame.dx=wire.event.frame.dy=wire.event.frame.buttons=0;CHECK(ntcon_worker_decode_input(&wire,&record));
+        wire.event.frame.action=CONSOLE_MOUSE_LEAVE;CHECK(!ntcon_worker_decode_input(&wire,&record));
+        wire.event.frame.width=wire.event.frame.height=0;CHECK(ntcon_worker_decode_input(&wire,&record));
         wire.type=0x8002;CHECK(!ntcon_worker_decode_input(&wire,&record));
+        wire=(console_io_input){.type=KEY_EVENT,.event.key={1,USHRT_MAX,USHRT_MAX,USHRT_MAX,USHRT_MAX,MAXDWORD}};
+        CHECK(ntcon_worker_decode_input(&wire,&record) && record.Event.KeyEvent.wRepeatCount==USHRT_MAX &&
+            record.Event.KeyEvent.wVirtualKeyCode==USHRT_MAX && record.Event.KeyEvent.wVirtualScanCode==USHRT_MAX &&
+            record.Event.KeyEvent.uChar.UnicodeChar==USHRT_MAX && record.Event.KeyEvent.dwControlKeyState==MAXDWORD);
+        wire.event.key.key_down=2;CHECK(!ntcon_worker_decode_input(&wire,&record));
+        wire=(console_io_input){.type=MOUSE_EVENT,.event.mouse={SHRT_MIN,SHRT_MAX,3,RIGHT_CTRL_PRESSED,MOUSE_MOVED}};
+        CHECK(ntcon_worker_decode_input(&wire,&record) && record.Event.MouseEvent.dwMousePosition.X==SHRT_MIN &&
+            record.Event.MouseEvent.dwMousePosition.Y==SHRT_MAX && record.Event.MouseEvent.dwButtonState==3 &&
+            record.Event.MouseEvent.dwControlKeyState==RIGHT_CTRL_PRESSED && record.Event.MouseEvent.dwEventFlags==MOUSE_MOVED);
     }
     {
         ntcon_worker_client client={0};DWORD flags;

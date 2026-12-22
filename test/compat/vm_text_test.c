@@ -46,7 +46,7 @@ static int publication_video(void)
     enter.action = CONSOLE_MOUSE_ENTER; enter.width = 8; enter.height = 16;
     CHECK(!ntvwm_mouse_input(&mouse, &enter, input, &count));
     CHECK(mouse.visible);
-    ntvwm_mouse_compose(&mouse, &description, (BYTE *)&frame);
+    ntvwm_mouse_compose(ntvwm_pointer_cell(&mouse), &description, (BYTE *)&frame);
     CHECK(frame.cells[0] == 'A' && frame.cells[1] == (7 ^ 0x77));
     CHECK(!ntvdm_vm_text_create(&initial, sizeof(initial.h) + 2, &text));
     q.operation = CONSOLE_IO_READ_TEXT_CONFIGURATION; r.data = tile;

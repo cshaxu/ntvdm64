@@ -3,18 +3,23 @@
 #include <stdint.h>
 #include "console_mouse.h"
 #include "console_video.h"
-#define CONSOLE_IO_VERSION 32u
+#define CONSOLE_IO_VERSION 33u
 #define CONSOLE_IO_MAX_DATA_BYTES 1048576u
 #define CONSOLE_IO_TILE_BYTES 16384u
 #define CONSOLE_IO_TITLE_BYTES 128u
-#define CONSOLE_IO_INPUT_CAPACITY (CONSOLE_IO_TILE_BYTES / sizeof(console_io_input))
+#define CONSOLE_IO_INPUT_CAPACITY 273u /* Keep the v32 burst limit. */
 #define CONSOLE_IO_INPUT_RETURNABLE 1u
 #define CONSOLE_IO_INPUT_LIVE_CAPACITY 100u
 typedef struct { uint16_t character, attribute; } console_io_cell;
 typedef struct {
-    uint32_t type, flags, control, repeat, virtual_key, scan, character, key_down;
-    int32_t x, y;
-    uint32_t buttons, menu, focus, receipt_low, receipt_high;
+    uint16_t type, reserved;
+    union {
+        struct { uint32_t key_down; uint16_t repeat, virtual_key, scan, character; uint32_t control; } key;
+        struct { int16_t x,y; uint32_t buttons, control, flags; } mouse;
+        console_frame_mouse_input frame;
+        uint8_t raw[16];
+    } event;
+    uint32_t receipt_low, receipt_high;
 } console_io_input;
 enum {
     CONSOLE_IO_WRITE=1, CONSOLE_IO_SCREEN_INFO, CONSOLE_IO_CURSOR_POSITION, CONSOLE_IO_CURSOR_INFO,
@@ -23,10 +28,10 @@ enum {
     CONSOLE_IO_READ_CELLS_W, CONSOLE_IO_WRITE_CELLS_A, CONSOLE_IO_WRITE_CELLS_W, CONSOLE_IO_BUFFER_SIZE,
     CONSOLE_IO_WINDOW_RECT, CONSOLE_IO_READ_INPUT, CONSOLE_IO_PEEK_INPUT, CONSOLE_IO_GET_CURSOR_INFO,
     CONSOLE_IO_PREPEND_KEYS, CONSOLE_IO_CODE_PAGE, CONSOLE_IO_WINDOW_QUERY, CONSOLE_IO_GET_TITLE_A,
-    CONSOLE_IO_SET_TITLE_A, CONSOLE_IO_GET_POINTER, CONSOLE_IO_SET_POINTER, CONSOLE_IO_GET_POINTER_CLIP,
-    CONSOLE_IO_SET_POINTER_CLIP, CONSOLE_IO_CURRENT_FONT, CONSOLE_IO_FONT_SIZE, CONSOLE_IO_VIDEO_BEGIN,
-    CONSOLE_IO_VIDEO_DATA, CONSOLE_IO_VIDEO_TEXT, CONSOLE_IO_GET_DISPLAY_MODE, CONSOLE_IO_SET_DISPLAY_MODE,
-    CONSOLE_IO_KEYBOARD_LAYOUT, CONSOLE_IO_READ_TEXT_CONFIGURATION=39, CONSOLE_IO_SNAPSHOT_BEGIN,
+    CONSOLE_IO_SET_TITLE_A,
+    CONSOLE_IO_CURRENT_FONT=30, CONSOLE_IO_FONT_SIZE, CONSOLE_IO_VIDEO_BEGIN,
+    CONSOLE_IO_VIDEO_DATA, CONSOLE_IO_VIDEO_TEXT,
+    CONSOLE_IO_KEYBOARD_LAYOUT=37, CONSOLE_IO_READ_TEXT_CONFIGURATION=39, CONSOLE_IO_SNAPSHOT_BEGIN,
     CONSOLE_IO_SNAPSHOT_END, CONSOLE_IO_PUBLISH_TITLE_A, CONSOLE_IO_PUBLICATION_BEGIN,
     CONSOLE_IO_PUBLICATION_END, CONSOLE_IO_PUBLICATION_ABORT, CONSOLE_IO_PREPARE_TEXT_REGION,
     CONSOLE_IO_GET_HANDOFF_TITLE_A, CONSOLE_IO_PRESENT_BARRIER, CONSOLE_IO_WINDOW_MODAL
@@ -52,6 +57,6 @@ typedef struct {
 } console_io_reply;
 #define CONSOLE_IO_REQUEST_HEADER_BYTES ((uint32_t)offsetof(console_io_request,data))
 #define CONSOLE_IO_REPLY_HEADER_BYTES ((uint32_t)offsetof(console_io_reply,data))
-typedef char verify_wire_v32[CONSOLE_IO_REQUEST_HEADER_BYTES==112 && CONSOLE_IO_REPLY_HEADER_BYTES==120 &&
-    sizeof(console_io_input)==60 && sizeof(console_frame_mouse_input)==16 && CONSOLE_IO_WINDOW_MODAL==49 ? 1:-1];
+typedef char verify_wire_v33[CONSOLE_IO_REQUEST_HEADER_BYTES==112 && CONSOLE_IO_REPLY_HEADER_BYTES==120 &&
+    sizeof(console_io_input)==28 && offsetof(console_io_input,receipt_low)==20 && sizeof(console_frame_mouse_input)==16 && CONSOLE_IO_WINDOW_MODAL==49 ? 1:-1];
 static inline const uint8_t *console_io_request_payload(const console_io_request *r) { return r ? r->data : NULL; }

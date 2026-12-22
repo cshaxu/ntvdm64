@@ -619,7 +619,7 @@ void test_vm_io_records(uint32_t owner, uint32_t operation, const void *data, ui
     if (!data || count > CONSOLE_IO_INPUT_CAPACITY) return;
     for (i = 0; i < count; ++i) if (records[i].type == KEY_EVENT)
         trace(0xa00 + operation, owner,
-            (records[i].character & 0xffffu) | (records[i].key_down ? 0x10000u : 0));
+            (records[i].event.key.character & 0xffffu) | (records[i].event.key.key_down ? 0x10000u : 0));
 }
 void test_vm_io_result(const console_io_request *request, DWORD transport, DWORD reply)
 {

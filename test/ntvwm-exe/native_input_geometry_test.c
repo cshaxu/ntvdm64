@@ -45,7 +45,7 @@ DWORD ntvwm_mouse_input(ntvwm_mouse *mouse,const console_frame_mouse_input *fram
 static BOOL ntcon_worker_decode_input(const console_io_input *wire,INPUT_RECORD *record)
 {
     memset(record,0,sizeof(*record));record->EventType=(WORD)wire->type;
-    record->Event.KeyEvent.uChar.UnicodeChar=(WCHAR)wire->character;
+    record->Event.KeyEvent.uChar.UnicodeChar=(WCHAR)wire->event.key.character;
     return wire->type==KEY_EVENT || wire->type==MOUSE_EVENT || wire->type==CONSOLE_INPUT_FRAME_MOUSE;
 }
 DWORD ntvwm_input_write(HANDLE input,const INPUT_RECORD *records,DWORD count,DWORD *accepted)
@@ -62,7 +62,7 @@ int main(void)
 {
     ntvwm_presentation client={0};DWORD accepted,error;unsigned i;
     InitializeCriticalSection(&client.lock);
-    for(i=0;i<3;++i){events[i].type=KEY_EVENT;events[i].character='a'+i;}
+    for(i=0;i<3;++i){events[i].type=KEY_EVENT;events[i].event.key.character=(WORD)('a'+i);}
     error=ntvwm_presentation_input(&client,(HANDLE)19,&accepted);
     CHECK(!error && accepted==3 && writes==1);
     CHECK(!captures && !geometry && !opens && !closes && !client.channel.failure);

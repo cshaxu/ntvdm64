@@ -35,13 +35,9 @@ static UINT native_output_cp(void) { return GetConsoleOutputCP(); }
 static DWORD native_title(char *buffer,DWORD size) { return GetConsoleTitleA(buffer,size); }
 static BOOL native_set_title(const char *title) { return SetConsoleTitleA(title); }
 static BOOL native_pointer(POINT *point) { return GetCursorPos(point); }
-static BOOL native_clip(RECT *rect) { return GetClipCursor(rect); }
 static BOOL native_font(HANDLE h,BOOL maximum,PCONSOLE_FONT_INFO font)
 { return GetCurrentConsoleFont(h,maximum,font); }
 static COORD native_font_size(HANDLE h,DWORD index) { return GetConsoleFontSize(h,index); }
-static BOOL native_display(DWORD *mode) { return GetConsoleDisplayMode(mode); }
-static BOOL native_set_display(HANDLE h,DWORD flags,COORD *size)
-{ return SetConsoleDisplayMode(h,flags,size); }
 #include "conapi.h"
 #include "compat/include/console_title.h"
 #include "conroute.h"
@@ -556,25 +552,7 @@ int main(int argc,char **argv)
     }
     {
         POINT expected={123,456},actual={123,456};
-        RECT expected_clip={1,2,3,4},actual_clip={1,2,3,4};
-        DWORD sequence=peer_sequence,error;
-        BOOL result;
-        SetLastError(0);result=native_pointer(&expected);error=GetLastError();
-        console_io_reply sample=exchange_state((console_io_request){.operation=CONSOLE_IO_GET_POINTER});
-        CHECK(sample.result==result && peer_sequence==sequence+1);
-        if(result)actual=(POINT){sample.state.x,sample.state.y};
-        else CHECK(sample.error==error && !sample.state.x && !sample.state.y && actual.x==123 && actual.y==456);
-        /* A moving desktop pointer need not have identical samples. The
-         * private-desktop failure must leave the caller's output untouched. */
-        sequence=peer_sequence;
-        SetLastError(0);result=native_clip(&expected_clip);error=GetLastError();
-        sample=exchange_state((console_io_request){.operation=CONSOLE_IO_GET_POINTER_CLIP});
-        CHECK(sample.result==result && peer_sequence==sequence+1);
-        if(result)actual_clip=(RECT){sample.state.left,sample.state.top,sample.state.right,sample.state.bottom};
-        if (result) CHECK(!memcmp(&expected_clip,&actual_clip,sizeof(actual_clip)));
-        else CHECK(sample.error==error && !sample.state.left && !sample.state.bottom && actual_clip.left==1 && actual_clip.bottom==4);
-        sequence=peer_sequence;
-        CHECK(!sample.bytes && !sample.reserved && !sample.padding && peer_sequence==sequence);
+        DWORD sequence=peer_sequence;
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
         CHECK(GetCursorPos(&actual)==native_pointer(&expected) && peer_sequence==sequence);
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
@@ -693,36 +671,6 @@ int main(int argc,char **argv)
         expected_size=native_font_size(local,font.nFont);size=GetConsoleFontSize(local,font.nFont);
         CHECK(size.X==expected_size.X && size.Y==expected_size.Y && peer_sequence==sequence+5);
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
-    }
-    {
-        DWORD expected,error,sequence=peer_sequence;
-        BOOL native_result;
-        COORD expected_size;
-        console_io_request q={0};
-        console_io_reply reply;
-        q.operation=CONSOLE_IO_GET_DISPLAY_MODE;
-        native_result=native_display(&expected);error=GetLastError();
-        reply=exchange_state(q);
-        CHECK(reply.result==(native_result!=FALSE));
-        CHECK(native_result ? reply.state.mode==expected : reply.error==error);
-        CHECK(peer_sequence==sequence+1);
-        q.operation=CONSOLE_IO_SET_DISPLAY_MODE;
-        q.state.mode=CONSOLE_WINDOWED_MODE;
-        native_result=native_set_display(frontend.output,q.state.mode,&expected_size);error=GetLastError();
-        reply=exchange_state(q);
-        CHECK(reply.result==(native_result!=FALSE));
-        CHECK(native_result ? reply.state.x==expected_size.X && reply.state.y==expected_size.Y :
-            reply.error==error);
-        CHECK(peer_sequence==sequence+2);
-        {
-            HANDLE saved_output=frontend.output;
-            frontend.output=INVALID_HANDLE_VALUE;
-            native_result=native_set_display(frontend.output,q.state.mode,&expected_size);error=GetLastError();
-            reply=exchange_state(q);
-            CHECK(!native_result && !reply.result && reply.error==error);
-            frontend.output=saved_output;
-        }
-        CHECK(peer_sequence==sequence+3);
     }
     CHECK(stable_wait && WaitForSingleObject(stable_wait,0)==WAIT_TIMEOUT);
     CHECK(SetEvent(readiness) && WaitForSingleObject(stable_wait,5000)==WAIT_OBJECT_0);

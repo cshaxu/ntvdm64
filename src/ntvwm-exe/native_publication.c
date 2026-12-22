@@ -54,13 +54,16 @@ static DWORD cells(ntvwm_presentation *c,const native_publication *s,BOOL physic
         }
     }
     const CHAR_INFO *page=(const CHAR_INFO *)(s+1);
-    DWORD cols=physical?s->description.width:width,rows=physical?s->description.height:height;
+    DWORD cols=physical?(DWORD)(r.Right-r.Left+1):width,rows=physical?(DWORD)(r.Bottom-r.Top+1):height;
     BOOL compare=!physical && c->cells && c->width==width && c->total==s->total;
-    for(DWORD y=0;y<rows;y++){
+    console_io_cell tile[CONSOLE_IO_TILE_BYTES/sizeof(console_io_cell)];
+    for(DWORD y=0,lines;y<rows;y+=lines){
+        lines=1;
         const CHAR_INFO *row=page+(physical?((y+r.Top)*width+r.Left):y*width);
         if(compare && !memcmp(row,c->cells+y*width,cols*sizeof(*row)))continue;
+        if(!physical)while(y+lines<rows && (lines+1)*cols<=ARRAYSIZE(tile) &&
+            (!compare || memcmp(row+lines*width,c->cells+(y+lines)*width,cols*sizeof(*row))))++lines;
         for(DWORD x=0;x<cols;){
-            console_io_cell tile[CONSOLE_IO_TILE_BYTES/sizeof(console_io_cell)];
             DWORD n=min(cols-x,ARRAYSIZE(tile));
             if(physical){
                 for(DWORD i=0;i<n;i++){
@@ -69,9 +72,9 @@ static DWORD cells(ntvwm_presentation *c,const native_publication *s,BOOL physic
                     tile[i]=(console_io_cell){len==1?(BYTE)b[0]:'?',row[x+i].Attributes};
                 }
             }
-            st=(console_io_state){.left=x,.right=x+n-1,.top=y,.bottom=y,.width=n,.height=1};
+            st=(console_io_state){.left=x,.right=x+n-1,.top=y,.bottom=y+lines-1,.width=n,.height=lines};
             e=send_state(c,physical?CONSOLE_IO_WRITE_CELLS_A:CONSOLE_IO_WRITE_CELLS_W,st,
-                physical?(const void *)tile:(const void *)(row+x),n*sizeof(*tile));
+                physical?(const void *)tile:(const void *)(row+x),n*lines*sizeof(*tile));
             if(e)return e;
             x+=n;
         }
@@ -88,31 +91,27 @@ static DWORD cells(ntvwm_presentation *c,const native_publication *s,BOOL physic
     e=send_state(c,CONSOLE_IO_CURSOR_INFO,st,NULL,0);if(e)return e;
     if(physical)return 0;
     st=(console_io_state){.mode=1,.left=r.Left,.top=r.Top,.right=r.Right,.bottom=r.Bottom};
-    e=send_state(c,CONSOLE_IO_WINDOW_RECT,st,NULL,0);if(e)return e;
-    return ntvwm_presentation_text(c,&s->description,page+s->total,s->description.bytes);
+    return send_state(c,CONSOLE_IO_WINDOW_RECT,st,NULL,0);
 }
-DWORD ntvwm_publish_copy(void *ctx,const void *data,SIZE_T n)
+DWORD ntvwm_publish_page(ntvwm_presentation *c,const native_publication *s,const console_video_description *d,const BYTE *frame)
 {
-    ntvwm_presentation *c=ctx;const native_publication *s=data;
-    if(!s || n<sizeof(*s) || n!=sizeof(*s)+s->total*sizeof(CHAR_INFO)+s->description.bytes)return ERROR_INVALID_DATA;
-    console_io_request q={.operation=CONSOLE_IO_WINDOW_QUERY,.state.mode=CONSOLE_WINDOW_PRESENTATION_ONLY};
-    console_io_reply r;console_io_state empty={0};
+    console_io_state empty={0};
     EnterCriticalSection(&c->lock);
-    DWORD e=ntvwm_presentation_exchange(c,&q,&r);
-    BOOL physical=!e && r.state.left;
-    if(!e && s->title_read && (!c->title_valid || strcmp(c->title,s->title))){
+    DWORD e=0;
+    if(s->title_read && (!c->title_valid || strcmp(c->title,s->title))){
         e=send_state(c,CONSOLE_IO_PUBLISH_TITLE_A,empty,s->title,(DWORD)strlen(s->title)+1);
         if(!e){memcpy(c->title,s->title,sizeof(c->title));c->title_valid=TRUE;}
     }
     if(!e)e=send_state(c,CONSOLE_IO_PUBLICATION_BEGIN,empty,NULL,0);
     if(!e){
-        e=cells(c,s,physical);
+        e=cells(c,s,c->cells_only);
+        if(!e && frame)e=ntvwm_presentation_text(c,d,frame,d->bytes);
         if(!e)e=send_state(c,CONSOLE_IO_PUBLICATION_END,empty,NULL,0);
         else send_state(c,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0);
     }
     if(!e){
         SIZE_T size=s->total*sizeof(CHAR_INFO);
-        CHAR_INFO *copy=physical?NULL:HeapAlloc(GetProcessHeap(),0,size);
+        CHAR_INFO *copy=c->cells_only?NULL:HeapAlloc(GetProcessHeap(),0,size);
         if(copy)memcpy(copy,s+1,size);
         ntvwm_publication_set_cells(c,copy,s->total,s->info.dwSize.X);
     }

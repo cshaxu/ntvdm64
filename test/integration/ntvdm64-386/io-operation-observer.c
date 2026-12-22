@@ -33,8 +33,8 @@ DWORD mvdm_vm_input_keys(mvdm_vm_input *io, const KEY_EVENT_RECORD *keys, uint32
     if (!error) for (i = 0; i < count; ++i) {
         console_io_input input = {0};
         input.type = KEY_EVENT;
-        input.key_down = keys[i].bKeyDown;
-        input.character = keys[i].uChar.UnicodeChar;
+        input.event.key.key_down = keys[i].bKeyDown;
+        input.event.key.character = keys[i].uChar.UnicodeChar;
         test_vm_io_records((uint32_t)(uintptr_t)io, 0x100, &input, 1);
     }
     SetLastError(saved);

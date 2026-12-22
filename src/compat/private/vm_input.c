@@ -28,8 +28,8 @@ DWORD mvdm_vm_input_keys(mvdm_vm_input *input,const KEY_EVENT_RECORD *keys,uint3
 DWORD mvdm_vm_input_mouse(mvdm_vm_input *input,const MOUSE_EVENT_RECORD *m)
 {
     if(m->dwMousePosition.X<0 || m->dwMousePosition.Y<0)return ERROR_INVALID_PARAMETER;
-    console_io_input r={.type=MOUSE_EVENT,.flags=m->dwEventFlags,.buttons=m->dwButtonState,
-        .x=m->dwMousePosition.X,.y=m->dwMousePosition.Y,.control=m->dwControlKeyState};
+    console_io_input r={.type=MOUSE_EVENT};
+    memcpy(&r.event,m,sizeof(*m));
     return append(input,&r,1);
 }
 static DWORD controls(DWORD flags,DWORD ext)

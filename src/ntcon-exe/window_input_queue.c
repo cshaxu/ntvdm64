@@ -18,6 +18,12 @@ lib_u64 frontend_window_input_queue_suspend(frontend_window_input_queue *q,BOOL 
     return id;
 }
 
+static DWORD sides(DWORD held,DWORD native,DWORD left)
+{
+    DWORD mask=left|(left>>1);
+    return held&mask ? held&mask : native&mask ? native&mask : left;
+}
+
 static BOOL capture(frontend_window_input_queue *q,frontend_window_input *in)
 {
     kvm_input_event *e=&in->event;
@@ -55,6 +61,16 @@ static BOOL capture(frontend_window_input_queue *q,frontend_window_input *in)
         if(GetKeyState(vk[i])&(i<5?0x8000:1)) in->control_state|=1u<<i;
     }
     if(e->type==KVM_EVENT_MOUSE && (q->key[0x2a]|q->key[0x36])==BLOCKED) in->control_state&=~SHIFT_PRESSED;
+    if(e->type==KVM_EVENT_KEY) {
+        /* Normalized synthetic chords own their modifiers. Use native sides
+         * only when the key was already held on focus acquisition. */
+        DWORD mods=e->data.key.modifiers,held=0,state=in->control_state;
+        for(unsigned i=0;i<4;i++)if(q->key[side[i]]==DOWN)held|=1u<<i;
+        in->control_state=state&(CAPSLOCK_ON|NUMLOCK_ON|SCROLLLOCK_ON);
+        if(mods&BASE_KEY_MODIFIER_SHIFT)in->control_state|=SHIFT_PRESSED;
+        if(mods&BASE_KEY_MODIFIER_CONTROL)in->control_state|=sides(held,state,LEFT_CTRL_PRESSED);
+        if(mods&BASE_KEY_MODIFIER_ALT)in->control_state|=sides(held,state,LEFT_ALT_PRESSED);
+    }
     in->keyboard_layout=GetKeyboardLayout(0);
     in->ui_thread_id=GetCurrentThreadId();
     return TRUE;

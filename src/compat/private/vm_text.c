@@ -196,7 +196,7 @@ DWORD ntvdm_vm_text_dispatch(Text *t,const console_io_request *q,console_io_repl
     case CONSOLE_IO_PUBLICATION_ABORT:discard(t);return 0;
     case CONSOLE_IO_SNAPSHOT_BEGIN:
         if(t->pending || t->snapshot)return ERROR_BUSY;
-        t->snapshot=TRUE;return 0;
+        t->snapshot=TRUE;r->state.mode=1;return 0;
     case CONSOLE_IO_SNAPSHOT_END:t->snapshot=FALSE;return 0;
     case CONSOLE_IO_BUFFER_SIZE:
         if(s->width<=0 || s->height<=0)return ERROR_INVALID_PARAMETER;

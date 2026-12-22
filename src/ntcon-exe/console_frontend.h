@@ -7,9 +7,19 @@
 typedef struct frontend_console {
     HANDLE input,output;
     SMALL_RECT *logical_window;
-    frontend_video video;
-    struct frontend_io_channel *channel;
+    struct frontend_session *root;
+    HANDLE publication_surface;
+    SMALL_RECT publication_window;
+    frontend_video video,alternate;
+    DWORD publication_terminal_error,modal_holds;
+    BOOL snapshot_held,title_valid,alternate_target;
+    uint32_t title_epoch;
+    char title[CONSOLE_IO_TITLE_BYTES];
 } frontend_console;
+
+// Select the receiver without copying video payload ownership on begin or abort.
+static inline frontend_video *frontend_console_video(frontend_console *c)
+{ return c->alternate_target ? &c->alternate : &c->video; }
 
 static inline DWORD frontend_console_prepare_text(HANDLE out,SMALL_RECT *view,COORD size)
 {

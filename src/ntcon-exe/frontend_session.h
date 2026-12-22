@@ -22,16 +22,13 @@ DWORD frontend_session_park(frontend_session *);
 DWORD frontend_session_return_console(frontend_session *);
 DWORD frontend_session_bind(frontend_session *,const void *,BOOL);
 DWORD frontend_session_prepare_text(frontend_session *,const void *,COORD,BOOL *);
-DWORD frontend_session_video(frontend_session *,const void *,frontend_video *,BOOL import_text);
 DWORD frontend_session_present_barrier(frontend_session *,const void *,const frontend_video *,uint32_t,const frontend_base_cancel *);
-DWORD frontend_session_publish_text(frontend_session *,const void *,
-    frontend_video *,HANDLE,SMALL_RECT,BOOL *committed);
+DWORD frontend_session_publish(frontend_session *,const void *,frontend_video *,BOOL,HANDLE *,SMALL_RECT);
 DWORD frontend_session_enter(frontend_session *,const void *);
 void frontend_session_leave(frontend_session *);
 void frontend_session_snapshot_begin(frontend_session *);
 void frontend_session_snapshot_end(frontend_session *);
 BOOL frontend_session_text_frame_required(frontend_session *);
-BOOL frontend_session_window_clip_owned(frontend_session *);
 DWORD frontend_session_window_modal(frontend_session *,BOOL acquire,DWORD count);
 DWORD frontend_session_read_text_configuration(frontend_session *,DWORD,DWORD,console_io_reply *);
 HANDLE frontend_session_ready(frontend_session *);

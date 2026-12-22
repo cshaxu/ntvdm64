@@ -4,7 +4,7 @@ static BOOL dos_active;
 #include "ntcon-exe/console_frontend.h"
 
 // A private Console stands in for the live session in client/codec fixtures.
-static BOOL window_clip_owned,text_required;
+static BOOL text_required;
 static DWORD prepare_error,prepare_calls;
 DWORD frontend_channel_enter(frontend_console *c,BOOL screen)
 {
@@ -33,7 +33,6 @@ DWORD frontend_channel_control(frontend_console *c,const console_io_request *q,c
 {
     static SMALL_RECT logical;
     switch(q->operation) {
-    case CONSOLE_IO_SET_POINTER_CLIP:return window_clip_owned ? ERROR_BUSY : 0;
     case CONSOLE_IO_WINDOW_QUERY:r->state.left=text_required;return 0;
     case CONSOLE_IO_SET_TITLE_A:return 0;
     case CONSOLE_IO_VIDEO_DATA:return frontend_video_data(&c->video,q->state.mode,q->state.count,q->data,q->bytes);

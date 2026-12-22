@@ -40,17 +40,17 @@ static DWORD bios_read(uint32_t vm,uint32_t address,uint32_t n,uint32_t *value,u
     for(;;){
         DWORD e=mvdm_vm_wake_read_input(vm,gen,&key,FALSE);
         if(e)return e;
-        if(key.type==KEY_EVENT && key.key_down){
-            BYTE ch=0;DWORD scan=key.scan;
-            if(key.character){
-                WCHAR wc=(WCHAR)key.character;BOOL used=FALSE;
+        if(key.type==KEY_EVENT && key.event.key.key_down){
+            BYTE ch=0;DWORD scan=key.event.key.scan;
+            if(key.event.key.character){
+                WCHAR wc=(WCHAR)key.event.key.character;BOOL used=FALSE;
                 if(!WideCharToMultiByte(q[2],WC_NO_BEST_FIT_CHARS,&wc,1,(char *)&ch,1,NULL,&used)||used)return ERROR_NO_UNICODE_TRANSLATION;
-            }else if(key.virtual_key>=VK_F1 && key.virtual_key<=VK_F12){
-                DWORD f=key.virtual_key-VK_F1;
-                DWORD mode=key.control&3?3:key.control&12?2:key.control&16?1:0;
+            }else if(key.event.key.virtual_key>=VK_F1 && key.event.key.virtual_key<=VK_F12){
+                DWORD f=key.event.key.virtual_key-VK_F1;
+                DWORD mode=key.event.key.control&3?3:key.event.key.control&12?2:key.event.key.control&16?1:0;
                 scan=f>=10?0x85+2*mode+f-10:(mode?0x54+(mode-1)*10:0x3b)+f;
             }
-            *value=(scan<<8)|ch;*repeat=key.repeat;
+            *value=(scan<<8)|ch;*repeat=key.event.key.repeat;
         }
         mvdm_vm_wake_read_input(vm,gen,&key,TRUE);
         if(*repeat)return 0;

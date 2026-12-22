@@ -83,12 +83,12 @@ int main(void)
                 console_frame_mouse_input motion={0};INPUT_RECORD events[2];DWORD event_count=0;
                 BYTE *text=payload+sizeof(console_text_style);
                 CHECK(!ntvwm_mouse_geometry(&mouse,screen.srWindow,16));
-                ntvwm_mouse_compose(&mouse,&description,payload);
+                ntvwm_mouse_compose(ntvwm_pointer_cell(&mouse),&description,payload);
                 CHECK(text[(25*80+40)*2+1]==7);
                 motion.action=CONSOLE_MOUSE_ENTER;
                 motion.width=640;motion.height=800;
                 CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&event_count) && !event_count);
-                ntvwm_mouse_compose(&mouse,&description,payload);
+                ntvwm_mouse_compose(ntvwm_pointer_cell(&mouse),&description,payload);
                 CHECK(text[(25*80+40)*2+1]==(7^0x77));
                 CHECK(page[25*80+40].Attributes==7);
                 CHECK(((console_text_style *)payload)->cursor_column==79);
@@ -104,7 +104,7 @@ int main(void)
                     !events[0].Event.MouseEvent.dwButtonState);
                 CHECK(events[1].Event.MouseEvent.dwButtonState==FROM_LEFT_1ST_BUTTON_PRESSED &&
                     events[1].Event.MouseEvent.dwControlKeyState==SHIFT_PRESSED);
-                ntvwm_mouse_compose(&mouse,&description,payload);
+                ntvwm_mouse_compose(ntvwm_pointer_cell(&mouse),&description,payload);
                 text=payload+sizeof(console_text_style);
                 CHECK(text[(25*80+40)*2+1]==7 && text[3999*2+1]==(7^0x77));
                 CHECK(page[3999].Attributes==7 && description.kind==CONSOLE_VIDEO_TEXT_FRAME);

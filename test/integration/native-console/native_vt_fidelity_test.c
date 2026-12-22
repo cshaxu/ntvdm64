@@ -84,7 +84,7 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,void
     CHECK(kvm_window_frame_size(&frame->frame,&width,&height));
     pixels=calloc((size_t)width*height,sizeof(*pixels));CHECK(pixels!=NULL);if(!pixels)goto done;
     CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed));
-    CHECK(frontend_session_video(frontend,owner,&video,TRUE)==0);
+    CHECK(frontend_session_publish(frontend,owner,&video,TRUE,NULL,(SMALL_RECT){0})==0);
     CHECK(GetConsoleScreenBufferInfoEx(visible,&projected));
     region=(SMALL_RECT){projected.srWindow.Left,projected.srWindow.Top,
         (SHORT)(projected.srWindow.Left+79),(SHORT)(projected.srWindow.Top+24)};

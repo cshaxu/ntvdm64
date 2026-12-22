@@ -94,11 +94,10 @@ static DWORD input_operation(mvdm_vm_input *in,const console_io_request *q,conso
         const console_io_input *src=(const console_io_input *)q->data;
         if(!src || q->bytes!=n*sizeof(*src))return ERROR_INVALID_PARAMETER;
         for(DWORD i=0;i<n;i++){
-            if(src[i].receipt_low || src[i].receipt_high)return ERROR_INVALID_DATA;
+            if(src[i].reserved || src[i].receipt_low || src[i].receipt_high)return ERROR_INVALID_DATA;
             if(src[i].type==KEY_EVENT){
-                if(!src[i].repeat || src[i].repeat>65535 || src[i].key_down>1)return ERROR_INVALID_DATA;
-            }else if(src[i].type!=MOUSE_EVENT || (unsigned)src[i].x>SHRT_MAX ||
-                (unsigned)src[i].y>SHRT_MAX)return ERROR_INVALID_DATA;
+                if(!src[i].event.key.repeat || src[i].event.key.key_down>1)return ERROR_INVALID_DATA;
+            }else if(src[i].type!=MOUSE_EVENT || src[i].event.mouse.x<0 || src[i].event.mouse.y<0)return ERROR_INVALID_DATA;
         }
         if(n>ARRAYSIZE(in->keys)-in->count)return ERROR_NOT_ENOUGH_MEMORY;
         if(!SetEvent(in->ready))return GetLastError();

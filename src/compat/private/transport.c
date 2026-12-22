@@ -59,22 +59,14 @@ DWORD ntcon_worker_video(ntcon_worker_client *c,const console_video_description 
 }
 BOOL ntcon_worker_decode_input(const console_io_input *w,INPUT_RECORD *r)
 {
-    ZeroMemory(r,sizeof(*r));r->EventType=(WORD)w->type;
-    COORD pos={(SHORT)w->x,(SHORT)w->y};
+    if(w->reserved)return FALSE;
     switch(w->type){
-    case CONSOLE_INPUT_FRAME_MOUSE:{
-        console_frame_mouse_input m={w->x,w->y,(WORD)w->menu,(WORD)w->focus,(WORD)w->control,(BYTE)w->buttons,(BYTE)w->flags};
-        if(w->menu>65535 || w->focus>65535 || w->buttons>3 || w->flags>255 || w->control>511 ||
-            w->repeat || w->character || w->scan || w->key_down || w->virtual_key || !console_frame_mouse_input_valid(&m))return FALSE;
-        memcpy(&r->Event,&m,sizeof(m));break;}
-    case KEY_EVENT:return console_decode_key(w,&r->Event.KeyEvent);
-    case MOUSE_EVENT:r->Event.MouseEvent=(MOUSE_EVENT_RECORD){pos,w->buttons,w->control,w->flags};break;
-    case FOCUS_EVENT:r->Event.FocusEvent.bSetFocus=w->focus;break;
-    case MENU_EVENT:r->Event.MenuEvent.dwCommandId=w->menu;break;
-    case WINDOW_BUFFER_SIZE_EVENT:r->Event.WindowBufferSizeEvent.dwSize=pos;break;
+    case CONSOLE_INPUT_FRAME_MOUSE:if(!console_frame_mouse_input_valid(&w->event.frame))return FALSE;break;
+    case KEY_EVENT:if(w->event.key.key_down>1)return FALSE;break;
+    case MOUSE_EVENT:case FOCUS_EVENT:case MENU_EVENT:case WINDOW_BUFFER_SIZE_EVENT:break;
     default:return FALSE;
     }
-    return TRUE;
+    memcpy(r,w,sizeof(*r));return TRUE;
 }
 DWORD ntcon_worker_prepend_keys_tagged(ntcon_worker_client *c,const INPUT_RECORD *records,const uint64_t *tags,DWORD n,console_io_reply *reply)
 {

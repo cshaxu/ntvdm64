@@ -191,7 +191,9 @@ DWORD frontend_session_project_text(frontend_session *s)
     else {
         pos.X+=host.srWindow.Left;
         pos.Y+=host.srWindow.Top;
-        if(!SetConsoleCursorPosition(dst,pos))return GetLastError();
+        /* Repositioning an unchanged caret restarts conhost's blink on every repaint. */
+        if((pos.X!=host.dwCursorPosition.X || pos.Y!=host.dwCursorPosition.Y) &&
+            !SetConsoleCursorPosition(dst,pos))return GetLastError();
     }
     return SetConsoleCursorInfo(dst,&cursor) ? 0 : GetLastError();
 }
@@ -205,7 +207,7 @@ DWORD frontend_session_commit_text(frontend_session *s,HANDLE page,SMALL_RECT vi
 {
     replace_page(s,page,view);
     s->committed_video=s->video=NULL;
-    s->committed_video_serial=s->video_serial=0;
+    s->committed_video_serial=0;
     return frontend_session_project_text(s);
 }
 static DWORD prepare_logical_surface(frontend_session *s,COORD size,BOOL *committed)
@@ -233,7 +235,7 @@ DWORD frontend_session_prepare_text(frontend_session *s,const void *owner,COORD 
 /* The preview borrows the producer's storage until commit. A batch owns
  * its private page until the same point. Wake while the reader is locked. */
 static DWORD publish_locked(frontend_session *s,frontend_video *video,BOOL import,
-    HANDLE batch,SMALL_RECT view,BOOL *committed)
+    HANDLE *transfer,SMALL_RECT view)
 {
     frontend_video next;
     BOOL staged=frontend_video_preview(video,&next);
@@ -251,7 +253,7 @@ static DWORD publish_locked(frontend_session *s,frontend_video *video,BOOL impor
         if(revised && s->text_revision==UINT32_MAX)return ERROR_ARITHMETIC_OVERFLOW;
     }
     DWORD status=0;
-    HANDLE page=batch,rollback=NULL;
+    HANDLE batch=transfer ? *transfer : NULL,page=batch,rollback=NULL;
     uint32_t prior[16];
     if(import && text && !next.pending && !(staged && video->pending_description.kind==CONSOLE_VIDEO_TEXT_CONFIGURATION)) {
         status=prepare_text_frame(s,&next,palette,&page);
@@ -274,26 +276,16 @@ static DWORD publish_locked(frontend_session *s,frontend_video *video,BOOL impor
     if(page)replace_page(s,page,view);
     if(revised){s->text_configuration=copy;++s->text_revision;}
     s->video=video;
-    if(committed)*committed=TRUE;
+    if(transfer)*transfer=NULL;
     return page || config ? frontend_session_project_text(s) : 0;
 }
-DWORD frontend_session_video(frontend_session *s,const void *owner,frontend_video *video,BOOL import)
+DWORD frontend_session_publish(frontend_session *s,const void *owner,frontend_video *video,
+    BOOL import,HANDLE *batch,SMALL_RECT view)
 {
-    if(!video)return ERROR_INVALID_PARAMETER;
+    if(!video || (batch && (!*batch || *batch==INVALID_HANDLE_VALUE || import)))return ERROR_INVALID_PARAMETER;
     DWORD status=frontend_session_enter(s,owner);
     if(status)return status;
-    status=publish_locked(s,video,import,NULL,(SMALL_RECT){0},NULL);
-    frontend_session_leave(s);
-    return status;
-}
-DWORD frontend_session_publish_text(frontend_session *s,const void *owner,frontend_video *video,
-    HANDLE page,SMALL_RECT view,BOOL *committed)
-{
-    if(committed)*committed=FALSE;
-    if(!video || !page || page==INVALID_HANDLE_VALUE || !committed)return ERROR_INVALID_PARAMETER;
-    DWORD status=frontend_session_enter(s,owner);
-    if(status)return status;
-    status=publish_locked(s,video,FALSE,page,view,committed);
+    status=publish_locked(s,video,import,batch,view);
     frontend_session_leave(s);
     return status;
 }

@@ -64,7 +64,7 @@ int main(int argc,char **argv)
         style->font_height=16;
         HeapFree(GetProcessHeap(),0,video.pixels);video.pixels=NULL;
     }
-    CHECK(frontend_session_video(frontend,&dos,&video,TRUE)==0);
+    CHECK(frontend_session_publish(frontend,&dos,&video,TRUE,NULL,(SMALL_RECT){0})==0);
     CHECK(frontend_session_bind(frontend,&dos,FALSE)==0);
     /* Destroy the channel storage: retained configuration must be copied. */
     frontend_video_dispose(&video);
@@ -100,7 +100,7 @@ int main(int argc,char **argv)
         palette_payload[sizeof(*style)]='X';palette_payload[sizeof(*style)+1]=0x1f;
         CHECK(frontend_video_begin(&palette_video,1,&description)==0);
         CHECK(frontend_video_data(&palette_video,1,0,palette_payload,description.bytes)==0);
-        CHECK(frontend_session_video(frontend,&native,&palette_video,TRUE)==0);
+        CHECK(frontend_session_publish(frontend,&native,&palette_video,TRUE,NULL,(SMALL_RECT){0})==0);
         current.cbSize=sizeof(current);
         CHECK(GetConsoleScreenBufferInfoEx(output,&current) &&
             current.ColorTable[1]==RGB(0x12,0x34,0x56));
@@ -110,7 +110,7 @@ int main(int argc,char **argv)
         description.bytes=sizeof(*style);description.palette[1]=0x654321;
         CHECK(frontend_video_begin(&palette_video,2,&description)==0);
         CHECK(frontend_video_data(&palette_video,2,0,palette_payload,sizeof(*style))==0);
-        CHECK(frontend_session_video(frontend,&native,&palette_video,TRUE)==0);
+        CHECK(frontend_session_publish(frontend,&native,&palette_video,TRUE,NULL,(SMALL_RECT){0})==0);
         current.cbSize=sizeof(current);
         CHECK(GetConsoleScreenBufferInfoEx(output,&current) &&
             current.ColorTable[1]==RGB(0x65,0x43,0x21));

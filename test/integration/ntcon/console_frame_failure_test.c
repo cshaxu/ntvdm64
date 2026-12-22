@@ -103,7 +103,7 @@ static int test_restore_failures(void)
 #include "console_channel_lifetime_test.c"
 
 typedef struct barrier_call {
-    frontend_io_channel channel;
+    frontend_console channel;
     frontend_base_cancel cancel;
 } barrier_call;
 static DWORD WINAPI run_barrier_dispatch(void *context)
@@ -131,8 +131,8 @@ static int test_present_cancellation(void)
         CHECK(frontend.video_committed && frontend.stop && frontend.thread &&
             call.cancel.stop && call.cancel.worker && barrier_wait_entered);
         call.channel.root=&frontend;
-        frontend.owner=&call.channel;frontend.video=&call.channel.console.video;
-        call.channel.console.video.published_serial=1;
+        frontend.owner=&call.channel;frontend.video=&call.channel.video;
+        call.channel.video.published_serial=1;
         barrier_wait_target=frontend.video_committed;
         thread=CreateThread(NULL,0,run_barrier_dispatch,&call,0,NULL);CHECK(thread);
         CHECK(WaitForSingleObject(barrier_wait_entered,5000)==WAIT_OBJECT_0);

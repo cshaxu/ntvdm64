@@ -28,7 +28,7 @@ struct frontend_session {
     char caption[CONSOLE_IO_TITLE_BYTES];
     BOOL pushed,inherited,window_active;
     volatile LONG display_request;
-    uint32_t title_epoch,text_revision,video_serial,committed_video_serial;
+    uint32_t title_epoch,text_revision,committed_video_serial;
     console_text_configuration text_configuration;
     const frontend_video *video,*committed_video;
     frontend_window_controller *window;
@@ -57,7 +57,6 @@ void frontend_session_snapshot_end(frontend_session *s){frontend_session_leave(s
 HANDLE frontend_session_ready(frontend_session *s){return s->input_ready;}
 BOOL frontend_session_text_frame_required(frontend_session *s)
 { return frontend_window_mode(s->window)==FRONTEND_DISPLAY_WINDOW; }
-BOOL frontend_session_window_clip_owned(frontend_session *s){return s->window_active;}
 DWORD frontend_session_window_modal(frontend_session *s,BOOL acquire,DWORD depth)
 { return frontend_window_modal(s->window,acquire,depth); }
 DWORD frontend_session_display(frontend_session *s,BOOL window)
@@ -163,7 +162,7 @@ static DWORD route(void *context,BOOL window,BOOL graphics)
 static void reset_frame(frontend_session *s)
 {
     s->video=s->committed_video=NULL;
-    s->video_serial=s->committed_video_serial=0;
+    s->committed_video_serial=0;
     s->window_mouse=(frontend_window_mouse){0};
     SetEvent(s->video_committed);
 }
@@ -210,7 +209,6 @@ static DWORD change_owner(frontend_session *s)
             if(s->pushed)s->inherited=TRUE;
             for(key_log *l=s->logs;l;l=l->next)if(l->owner==s->owner){
                 l->defer=FALSE;
-                l->base=l->keys;
                 l->used=0;
             }
         }
@@ -235,7 +233,7 @@ static DWORD paint(frontend_session *s)
     if(mode && (error=frontend_window_select(s->window,mode==2 ? FRONTEND_DISPLAY_WINDOW : FRONTEND_DISPLAY_CONSOLE)))
         return error;
     const frontend_video *v=s->video;
-    if(!v || v->published_serial==s->video_serial || (v->pending && !v->pixels))return 0;
+    if(!v || v->published_serial==s->committed_video_serial || (v->pending && !v->pixels))return 0;
     if(v->pixels){
         lib_u32 w,h;
         kvm_window_frame_storage *writer=frontend_window_writer(s->window);
@@ -247,7 +245,7 @@ static DWORD paint(frontend_session *s)
         if((error=frontend_window_suspend_input(s->window,FALSE)))return error;
     }else if((error=frontend_window_clear(s->window)))return error;
     s->committed_video=v;
-    s->committed_video_serial=s->video_serial=v->published_serial;
+    s->committed_video_serial=v->published_serial;
     return SetEvent(s->video_committed) ? 0 : GetLastError();
 }
 static SRWLOCK handler_lock=SRWLOCK_INIT;

@@ -16,11 +16,19 @@ static DWORD present_fixture(frontend_window_controller *owner,
 typedef struct observations {
     LONG retired; DWORD routes,console_routes; BOOL window,graphics; DWORD consumer_thread;
     unsigned enter_down,enter_up,alt_down,alt_up,chord_sequence;
-    HANDLE native_input;frontend_keyboard_delivery keyboard;
+    HANDLE native_input;frontend_keyboard_delivery keyboard;frontend_window_keyboard_state consumed;
 } observations;
 static DWORD deliver_console(void *context,const INPUT_RECORD *records,DWORD count)
 {
     observations *seen=context;DWORD written;
+    if(!records) {
+        INPUT_RECORD released;
+        while(frontend_window_keyboard_release_next(&seen->consumed,&released))
+            if(!WriteConsoleInputW(seen->native_input,&released,1,&written) || written!=1)return ERROR_WRITE_FAULT;
+        return GetLastError()==ERROR_NO_DATA ? 0 : GetLastError();
+    }
+    for(DWORD i=0;i<count;i++)
+        if(!frontend_keyboard_accept_record(&seen->consumed,&records[i].Event.KeyEvent))return GetLastError();
     if(!WriteConsoleInputW(seen->native_input,records,count,&written))return GetLastError();
     return written==count ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
 }
@@ -280,12 +288,12 @@ int main(int argc,char **argv)
     {
         DWORD_PTR result;DWORD count;INPUT_RECORD records[8];lib_u64 identity;
         CHECK(SendMessageTimeoutW(wa,WM_KEYDOWN,'A',1|(0x1eL<<16),SMTO_ABORTIFHUNG,3000,&result));
-        CHECK(!frontend_window_poll(a) && first.keyboard.physical.held_count==1);
-        identity=first.keyboard.physical.source_identity;CHECK(identity);
+        CHECK(!frontend_window_poll(a) && first.consumed.held_count==1);
+        identity=first.keyboard.source;CHECK(identity);
         CHECK(SendMessageTimeoutW(wa,WM_KILLFOCUS,0,0,SMTO_ABORTIFHUNG,3000,&result));
         CHECK(SendMessageTimeoutW(wa,WM_ACTIVATEAPP,FALSE,0,SMTO_ABORTIFHUNG,3000,&result));
-        CHECK(!frontend_window_poll(a) && !first.keyboard.physical.held_count &&
-            first.keyboard.physical.source_identity==identity && IsWindow(wa));
+        CHECK(!frontend_window_poll(a) && !first.consumed.held_count &&
+            first.keyboard.source==identity && IsWindow(wa));
         CHECK(ReadConsoleInputW(first.native_input,records,ARRAYSIZE(records),&count));
         CHECK(count==2 && records[0].EventType==KEY_EVENT && records[0].Event.KeyEvent.bKeyDown &&
             records[1].EventType==KEY_EVENT && !records[1].Event.KeyEvent.bKeyDown &&
@@ -298,7 +306,7 @@ int main(int argc,char **argv)
         WCHAR line[16];DWORD count;
         CHECK(ReadConsoleW(first.native_input,line,16,&count,NULL));
         CHECK(count==4 && !memcmp(line,L"ab\r\n",4*sizeof(WCHAR)));
-        CHECK(first.keyboard.physical.held_count==0);
+        CHECK(first.consumed.held_count==0);
         puts("PASS real Window key messages -> copied FIFO -> native conversion -> cooked Console exact ab CR LF");
     }
     CHECK(!present_fixture(b,frame,FALSE));
@@ -310,7 +318,7 @@ int main(int argc,char **argv)
     CHECK(!frontend_window_visible(a) && !IsWindow(wa) && !first.window);
     CHECK(frontend_window_visible(b) && IsWindow(wb));
     CHECK(frontend_window_mode(a)==FRONTEND_DISPLAY_CONSOLE && first.retired==1);
-    CHECK(first.keyboard.physical.source_identity==0 && !first.keyboard.console_records.layout);
+    CHECK(first.keyboard.source==0 && !first.keyboard.console_records.layout);
     CHECK(SetConsoleMode(first.native_input,input_mode));CloseHandle(first.native_input);first.native_input=NULL;
     {
         CHECK(!frontend_window_select(a,FRONTEND_DISPLAY_WINDOW));

@@ -2,23 +2,23 @@
 
 ## Current Work
 
-**Active: M0 T513 S14** - F ntcon-exe, P8 delivery for owner review.
+**Active: M0 T513 S14** - F ntcon-exe, P9–P16 cross-component reconstruction ready for review.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S14 Ordinary Mode, P2-P8 |
+| Identifier Mode | M0 T513 S14 Ordinary Mode, P9-P16 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved direct from-empty reconstruction targeting 1000 physical C/header lines with full functionality. |
+| Admission And Approval | Owner approved P9–P16 including internal protocol changes, shared text and minimum Session experiments. |
 | Objective | Derive the minimum native frontend from current producers, consumers and failure contracts. |
 | Non-goals | No mirror edits, relocation of complexity or S15 admission. |
-| Reference Baseline | 1f33e3f8c0, 4166 C/header lines in ntcon-exe. |
+| Reference Baseline | afd7e571a9, 2675 C/header/include lines in ntcon-exe after the initial 4166. |
 | Files And ABI Surface | F native frontend, E service and channel, D broker and wire, B video and input, pinned Window API. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Focused input, transport, restoration and VT tests. t513s14f Large 47/47, 904 unit executions and 48 paired starts. |
-| Expected Markers | NTCON 4166 to 2675 (1675 above challenge), production -1477, all code -1305, C1 and C2 unchanged. |
+| Verification | Focused input, transport, restoration and VT tests. t513s14h Large 47/47, 904 unit executions. Repository release only, installed NTVDM occupied. |
+| Expected Markers | NTCON 4166 to 2546 (1546 above challenge), production -1606, all code -1488, C1 and C2 unchanged. |
 | Asset Needs | Current sources and S12/S13 evidence. |
 | Reporting Requirements | [S14 audit](../etc/evidence/t513-s14.md) and owner review. |
 | Stop Conditions | Preserve service authority and all input, publication and restoration contracts. |

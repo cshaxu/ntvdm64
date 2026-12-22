@@ -143,10 +143,10 @@ int main(void)
         CHECK(out[NTVDM_PC_INPUT_RECORDS].EventType==0x5555);
         total+=got;
     }
-    CHECK(batches==200 && reads==200 && peeks==200);
+    CHECK(batches==200 && reads==200 && !peeks);
     printf("BATCH-MOUSE 1000 records / 200 reads; order, buttons, bounds PASS\n");
     CHECK(ntvdm_console_read_pc_input(input,out,NTVDM_PC_INPUT_RECORDS,&got,CONSOLE_READ_NOWAIT) && got==0);
-    CHECK(peeks==201 && reads==200);
+    CHECK(!peeks && reads==201);
     reset(1000);
     for(i=0;i<queued;++i) {
         console_mouse_input mouse={0};
@@ -165,7 +165,7 @@ int main(void)
         for(i=0;i<got;++i)CHECK(!memcmp(&out[i],&queue[total+i],sizeof(out[i])));
         total+=got;
     }
-    CHECK(batches==200 && reads==200);
+    CHECK(batches==200 && reads==200 && !peeks);
     printf("BATCH-RELATIVE 1000 records / 200 reads; signed motion, buttons, enter/leave PASS\n");
     reset(5);
     for(i=0;i<5;++i) {

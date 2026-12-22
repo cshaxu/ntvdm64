@@ -54,10 +54,8 @@ BOOL ntvdm_console_read_pc_input(HANDLE h,PINPUT_RECORD out,DWORD capacity,PDWOR
     if(!room)return TRUE;
     INPUT_RECORD raw[5];
     uint64_t tags[5],live[MVDM_KEY_HISTORY_CAPACITY],keys[NTVDM_PC_INPUT_RECORDS]={0};
-    if(!ntvdm_console_read_input_tagged(h,raw,NULL,min(room,5),&n,TRUE,NULL,0))return FALSE;
-    if(!n)return TRUE;
     DWORD nlive=mvdm_keyboard_history_live(&nt_keyboard_history,live);
-    if(!ntvdm_console_read_input_tagged(h,raw,tags,n,&n,FALSE,live,nlive))return FALSE;
+    if(!ntvdm_console_read_input_tagged(h,raw,tags,min(room,5),&n,FALSE,live,nlive))return FALSE;
     unsigned total=0;
     for(DWORD i=0;i<n;i++){
         if(raw[i].EventType==KEY_EVENT){

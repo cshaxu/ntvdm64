@@ -10,7 +10,7 @@ static BOOL valid_request(const console_io_request *q)
     DWORD n=q->bytes,op=q->operation;
     if(n>CONSOLE_IO_MAX_DATA_BYTES || (n && !q->data) || s->input>1 || s->cursor_visible>1 ||
        s->has_clip>1 || s->attribute>USHRT_MAX || s->character>UCHAR_MAX)return FALSE;
-    if(op<CONSOLE_IO_GET_POINTER && op!=CONSOLE_IO_WINDOW_QUERY) {
+    if(op<=CONSOLE_IO_SET_TITLE_A && op!=CONSOLE_IO_WINDOW_QUERY) {
         int32_t coords[]={s->x,s->y,s->width,s->height,s->left,s->right,s->top,s->bottom,
             s->clip_left,s->clip_right,s->clip_top,s->clip_bottom};
         for(size_t i=0;i<ARRAYSIZE(coords);i++)if(coords[i]!=(SHORT)coords[i])return FALSE;
@@ -60,27 +60,16 @@ static DWORD input_batch(frontend_console *c,const console_io_request *q,console
     if(error)return error;
     if(!prepend)for(DWORD i=0;i<count;i++) {
         const INPUT_RECORD *p=batch+i;
-        const MOUSE_EVENT_RECORD *m=&p->Event.MouseEvent;
         console_io_input w={.type=p->EventType};
-        switch(p->EventType) {
+        switch(w.type) {
         case KEY_EVENT:w=console_encode_key(&p->Event.KeyEvent);break;
-        case MOUSE_EVENT:
-            w.x=m->dwMousePosition.X;w.y=m->dwMousePosition.Y;
-            w.buttons=m->dwButtonState;w.control=m->dwControlKeyState;w.flags=m->dwEventFlags;
+        case MOUSE_EVENT:memcpy(&w.event,&p->Event.MouseEvent,sizeof(MOUSE_EVENT_RECORD));break;
+        case CONSOLE_INPUT_FRAME_MOUSE:
+            memcpy(&w.event.frame,&p->Event,sizeof(w.event.frame));
+            if(!console_frame_mouse_input_valid(&w.event.frame))return ERROR_INVALID_DATA;
             break;
-        case CONSOLE_INPUT_FRAME_MOUSE: {
-            console_frame_mouse_input frame;
-            memcpy(&frame,&p->Event,sizeof(frame));
-            if(!console_frame_mouse_input_valid(&frame))return ERROR_INVALID_DATA;
-            w.x=frame.dx;w.y=frame.dy;w.buttons=frame.buttons;w.control=frame.control;
-            w.flags=frame.action;w.menu=frame.width;w.focus=frame.height;
-            break;
-        }
-        case WINDOW_BUFFER_SIZE_EVENT:
-            w.x=p->Event.WindowBufferSizeEvent.dwSize.X;w.y=p->Event.WindowBufferSizeEvent.dwSize.Y;
-            break;
-        case MENU_EVENT:w.menu=p->Event.MenuEvent.dwCommandId;break;
-        case FOCUS_EVENT:w.focus=!!p->Event.FocusEvent.bSetFocus;break;
+        case WINDOW_BUFFER_SIZE_EVENT:case MENU_EVENT:memcpy(&w.event,&p->Event,4);break;
+        case FOCUS_EVENT:w.event.raw[0]=!!p->Event.FocusEvent.bSetFocus;break;
         default:return ERROR_INVALID_DATA;
         }
         w.receipt_low=(uint32_t)tags[i];w.receipt_high=(uint32_t)(tags[i]>>32);
@@ -110,7 +99,6 @@ static DWORD console_operation(frontend_console *c,const console_io_request *q,c
     CONSOLE_FONT_INFO font;
     DWORD n=0;
     POINT point={s->x,s->y};
-    RECT rect={s->left,s->top,s->right,s->bottom};
     BOOL ok;
     SetLastError(0);
     switch(q->operation) {
@@ -185,12 +173,6 @@ cells:
         if(ok)r->bytes=KL_NAMELENGTH;
         break;
     }
-    case CONSOLE_IO_GET_DISPLAY_MODE:
-        if(!GetConsoleDisplayMode(&n))return native_failure(r);
-        a->mode=n;return 0;
-    case CONSOLE_IO_SET_DISPLAY_MODE:
-        if(!SetConsoleDisplayMode(out,s->mode,&size))return native_failure(r);
-        goto dimensions;
     case CONSOLE_IO_CURRENT_FONT:
         if(!GetCurrentConsoleFont(out,s->mode,&font))return native_failure(r);
         a->count=font.nFont;size=font.dwFontSize;goto dimensions;
@@ -210,19 +192,10 @@ dimensions:
     case CONSOLE_IO_SET_TITLE_A:
         if(!SetConsoleTitleA((char *)q->data))return native_failure(r);
         return frontend_channel_control(c,q,r);
-    case CONSOLE_IO_GET_POINTER:
-        if(!GetCursorPos(&point))return native_failure(r);
-        a->x=point.x;a->y=point.y;return 0;
-    case CONSOLE_IO_SET_POINTER:ok=SetCursorPos(point.x,point.y);break;
-    case CONSOLE_IO_SET_POINTER_CLIP:
-        if(frontend_channel_control(c,q,r)==ERROR_BUSY)return 0;
-        ok=ClipCursor(s->has_clip ? &rect : NULL);break;
-    case CONSOLE_IO_GET_POINTER_CLIP:
-        if(!GetClipCursor(&rect))return native_failure(r);
-        goto rectangle;
     case CONSOLE_IO_WINDOW_QUERY: {
         if(s->mode==CONSOLE_WINDOW_PRESENTATION_ONLY)return 0;
         if(s->mode==CONSOLE_WINDOW_TEXT_FRAME_REQUIRED)return frontend_channel_control(c,q,r);
+        RECT rect;
         HWND hwnd=GetConsoleWindow();
         if(!hwnd)return ERROR_CALL_NOT_IMPLEMENTED;
         switch(s->mode) {
@@ -235,16 +208,15 @@ dimensions:
             break;
         default:return ERROR_CALL_NOT_IMPLEMENTED;
         }
-    }
-rectangle:
         a->left=rect.left;a->top=rect.top;a->right=rect.right;a->bottom=rect.bottom;
         return 0;
+    }
     case CONSOLE_IO_VIDEO_BEGIN: {
         console_video_description frame;
         memcpy(&frame,q->data,sizeof(frame));
-        return frontend_video_begin(&c->video,s->mode,&frame);
+        return frontend_video_begin(frontend_console_video(c),s->mode,&frame);
     }
-    case CONSOLE_IO_VIDEO_TEXT:return frontend_video_text(&c->video,s->mode);
+    case CONSOLE_IO_VIDEO_TEXT:return frontend_video_text(frontend_console_video(c),s->mode);
     default:return frontend_channel_control(c,q,r);
     }
     a->count=n;

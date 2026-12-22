@@ -807,7 +807,7 @@ Object.assign(profiles, {
             one('console-video-test', ['PASS production dispatcher: copied frame chunks'], {
                 source: 'test/ntcon-exe/console_video_test.c'
             }),
-            one('console-pointer-contract-test', ['PASS: production pointer/layout dispatch'], {
+            one('console-pointer-contract-test', ['PASS: retired opcodes rejected and production keyboard layout errors propagated'], {
                 source: 'test/ntcon-exe/console_pointer_dispatch_test.c'
             })
         ]

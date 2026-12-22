@@ -288,8 +288,8 @@ int main(void)
     {
         static const struct {DWORD op,bytes;console_io_state state;} invalid[]={
             {CONSOLE_IO_GET_TITLE_A,0,{.count=CONSOLE_IO_TILE_BYTES+1}},
-            {CONSOLE_IO_SET_POINTER_CLIP,0,{.has_clip=2}},
-            {CONSOLE_IO_SET_POINTER,1},
+            {29,0,{.has_clip=2}},
+            {27,1},
             {CONSOLE_IO_READ_INPUT,1,{.mode=CONSOLE_IO_INPUT_RETURNABLE}},
             {CONSOLE_IO_READ_INPUT,(CONSOLE_IO_INPUT_LIVE_CAPACITY+1)*sizeof(uint64_t),
                 {.mode=CONSOLE_IO_INPUT_RETURNABLE}},
@@ -297,8 +297,8 @@ int main(void)
             {CONSOLE_IO_PEEK_INPUT,sizeof(uint64_t)},
             {CONSOLE_IO_CURRENT_FONT,0,{.mode=2}},
             {CONSOLE_IO_FONT_SIZE,1},
-            {CONSOLE_IO_GET_DISPLAY_MODE,1},
-            {CONSOLE_IO_SET_DISPLAY_MODE,1},
+            {35,1},
+            {36,1},
             {CONSOLE_IO_CODE_PAGE,0,{.input=2}},
             {CONSOLE_IO_CODE_PAGE,1},
             {CONSOLE_IO_READ_CELLS_W,1,{.width=1,.height=1}},
@@ -339,19 +339,16 @@ int main(void)
         CHECK(wire.receipt_low==0x9abcdef0u && wire.receipt_high==0x12345678u);
         DWORD calls=0;
         returned=&calls;
-        console_io_input batch[]={wire,{KEY_EVENT,0,MAXDWORD,65535,65535,65535,65535,1}};
-        uint32_t *fields[]={&batch[1].repeat,&batch[1].virtual_key,&batch[1].scan,
-            &batch[1].character,&batch[1].key_down};
-        for(size_t j=0;j<=ARRAYSIZE(fields);++j){
+        console_io_input batch[]={wire,{.type=KEY_EVENT,.event.key={.key_down=1,.control=MAXDWORD,
+            .repeat=65535,.virtual_key=65535,.scan=65535,.character=65535}}};
+        for(unsigned j=0;j<3;j++){
             operation(CONSOLE_IO_PREPEND_KEYS);
             request.state.count=2;request.bytes=sizeof(batch);
-            if(j<ARRAYSIZE(fields))++*fields[j];
+            batch[1].reserved=j==0;batch[1].event.key.key_down=j==1 ? 2 : 1;
             memcpy(request.data,batch,sizeof(batch));
             CHECK(!frontend_console_dispatch(&owner,&request,&reply));
-            if(j<ARRAYSIZE(fields)){
-                CHECK(!calls && !reply.result && reply.error==ERROR_INVALID_DATA && !reply.state.count);
-                --*fields[j];
-            }else CHECK(calls==1 && reply.result && reply.state.count==2);
+            if(j<2)CHECK(!calls && !reply.result && reply.error==ERROR_INVALID_DATA && !reply.state.count);
+            else CHECK(calls==1 && reply.result && reply.state.count==2);
         }
         returned=NULL;
         key_input=NULL;mouse_input=NULL;
@@ -360,7 +357,7 @@ int main(void)
         operation(CONSOLE_IO_PEEK_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
-        CHECK(wire.type==KEY_EVENT && wire.virtual_key=='K' && !wire.receipt_low && !wire.receipt_high);
+        CHECK(wire.type==KEY_EVENT && wire.event.key.virtual_key=='K' && !wire.receipt_low && !wire.receipt_high);
         CHECK(FlushConsoleInputBuffer(owner.input));
     }
     {
@@ -372,9 +369,9 @@ int main(void)
         operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
-        CHECK(wire.type==CONSOLE_INPUT_FRAME_MOUSE && wire.x==INT32_MIN && wire.y==INT32_MAX &&
-            wire.buttons==3 && wire.flags==CONSOLE_MOUSE_MOVE && wire.control==mouse.control &&
-            wire.menu==640 && wire.focus==400 && !wire.receipt_low && !wire.receipt_high);
+        CHECK(wire.type==CONSOLE_INPUT_FRAME_MOUSE && wire.event.frame.dx==INT32_MIN && wire.event.frame.dy==INT32_MAX &&
+            wire.event.frame.buttons==3 && wire.event.frame.action==CONSOLE_MOUSE_MOVE && wire.event.frame.control==mouse.control &&
+            wire.event.frame.width==640 && wire.event.frame.height==400 && !wire.receipt_low && !wire.receipt_high);
         mouse.buttons=4;
         operation(CONSOLE_IO_PEEK_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_INVALID_DATA);
@@ -392,8 +389,8 @@ int main(void)
         operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
-        CHECK(wire.type==CONSOLE_INPUT_FRAME_MOUSE && wire.x==INT32_MIN && wire.y==INT32_MAX &&
-            wire.buttons==3 && wire.flags==CONSOLE_MOUSE_MOVE && wire.control==mouse.control);
+        CHECK(wire.type==CONSOLE_INPUT_FRAME_MOUSE && wire.event.frame.dx==INT32_MIN && wire.event.frame.dy==INT32_MAX &&
+            wire.event.frame.buttons==3 && wire.event.frame.action==CONSOLE_MOUSE_MOVE && wire.event.frame.control==mouse.control);
         mouse.buttons=4;
         operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_INVALID_DATA);
@@ -401,7 +398,7 @@ int main(void)
         operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
-        CHECK(wire.type==CONSOLE_INPUT_FRAME_MOUSE && wire.flags==CONSOLE_MOUSE_ENTER);
+        CHECK(wire.type==CONSOLE_INPUT_FRAME_MOUSE && wire.event.frame.action==CONSOLE_MOUSE_ENTER);
         mouse.action=CONSOLE_MOUSE_LEAVE+1;
         operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_INVALID_DATA);

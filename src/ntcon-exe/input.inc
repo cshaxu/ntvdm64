@@ -8,7 +8,7 @@ struct key_log {
     frontend_window_keyboard_state keys,base;
     transition *events;
     DWORD used,capacity;
-    BOOL retired,defer,tracking;
+    BOOL retired,defer;
 };
 static DWORD grow(void **p,DWORD *cap,DWORD needed,size_t stride)
 {
@@ -35,9 +35,11 @@ static DWORD reserve(frontend_session *s,DWORD n,BOOL front)
     s->count+=n;
     return 0;
 }
+static DWORD retire(frontend_session *);
 static DWORD accept_input(void *context,const INPUT_RECORD *records,DWORD n)
 {
     frontend_session *s=context;
+    if(!records)return retire(s);
     if(!n)return 0;
     if(n>UINT64_MAX-s->receipt)return ERROR_ARITHMETIC_OVERFLOW;
     DWORD error=reserve(s,n,FALSE);
@@ -64,17 +66,11 @@ static DWORD retire(frontend_session *s)
     ++s->source;
     return 0;
 }
-static DWORD ignore_keys(void *ctx,const INPUT_RECORD *r,DWORD n)
-{ (void)ctx;(void)r;(void)n;return 0; }
 static lib_bool receive_event(void *context,const frontend_window_input *in)
 {
     frontend_session *s=context;
     if(frontend_window_mouse_dispatch(&s->window_mouse,in,accept_input,s))return FALSE;
-    lib_u64 id=s->keyboard.physical.source_identity;
-    BOOL end=(in->event.type==KVM_EVENT_SOURCE_RETIRED || in->event.type==KVM_EVENT_INPUT_RESET)
-        && (!id || id==in->event.source_identity);
-    if(frontend_keyboard_dispatch(&s->keyboard,in,end ? ignore_keys : accept_input,s))return FALSE;
-    return !end || !retire(s);
+    return !frontend_keyboard_dispatch(&s->keyboard,in,accept_input,s);
 }
 static void prune(key_log **link,const void *owner,uint64_t current)
 {
@@ -152,30 +148,25 @@ DWORD frontend_session_read_owned(frontend_session *s,BOOL peek,BOOL returnable,
                     l->next=logs;
                     logs=l;
                 }
-                l->tracking|=returnable;
             }
         }
         if(l){
-            if(l->tracking && !peek){
+            BOOL track=returnable || l->used;
+            if(track && !peek){
                 error=grow((void **)&l->events,&l->capacity,l->used+1,sizeof(transition));
                 if(error)break;
+                if(!l->used)l->base=l->keys;
             }
             if(release){
-                if(l->tracking && serial==UINT64_MAX){error=ERROR_ARITHMETIC_OVERFLOW;break;}
-                if(!l->keys.releasing)frontend_window_keyboard_release_begin(&l->keys,TRUE);
+                if(track && serial==UINT64_MAX){error=ERROR_ARITHMETIC_OVERFLOW;break;}
                 if(!frontend_window_keyboard_release_next(&l->keys,&item.record)){error=GetLastError();break;}
-                if(l->tracking)item.tag=++serial;
-                if(!l->keys.held_count){
-                    INPUT_RECORD end;
-                    frontend_window_keyboard_release_next(&l->keys,&end);
-                }
-            }else if(!frontend_keyboard_accept_record(&l->keys,l->source,&item.record.Event.KeyEvent)){
+                if(track)item.tag=++serial;
+            }else if(!frontend_keyboard_accept_record(&l->keys,&item.record.Event.KeyEvent)){
                 error=ERROR_INVALID_DATA;
                 break;
             }
-            if(!peek && l->tracking)
+            if(!peek && track)
                 l->events[l->used++]=(transition){item.record.Event.KeyEvent,returnable || release ? item.tag : 0};
-            else if(!l->tracking)l->base=l->keys;
         }
         if(!release)++pos;
         out[n]=item.record;
@@ -196,14 +187,14 @@ DWORD frontend_session_read_owned(frontend_session *s,BOOL peek,BOOL returnable,
     return error;
 }
 
-/* Each live receipt can be returned independently. Between two such writes
- * retain the last value per key and the last global lock state. */
+/* Each live receipt can be returned independently. The last
+ * irrevocable write per key supersedes all older irrevocable writes,
+ * including their lock states, regardless of any intervening returns. */
 DWORD frontend_session_input_live(frontend_session *s,const uint64_t *live,DWORD n)
 {
     if(!s || n>CONSOLE_IO_INPUT_LIVE_CAPACITY || (n && !live))return ERROR_INVALID_PARAMETER;
     for(key_log *l=s->logs;l;l=l->next)if(l->owner==s->owner && l->used){
         BYTE seen[768]={0};
-        BYTE locks=FALSE;
         DWORD start=l->used;
         for(DWORD i=l->used;i;){
             transition t=l->events[--i];
@@ -211,89 +202,78 @@ DWORD frontend_session_input_live(frontend_session *s,const uint64_t *live,DWORD
             frontend_keyboard_key_identity(&t.key,&id);
             DWORD j=0;
             if(t.tag)while(j<n && t.tag!=live[j])++j;
-            if(t.tag && j<n)seen[id]=locks=FALSE;
-            else{
-                if(seen[id] && locks)continue;
-                seen[id]=locks=TRUE;
+            if(!t.tag || j==n){
+                if(seen[id])continue;
+                seen[id]=TRUE;
                 t.tag=0;
             }
             l->events[--start]=t;
         }
         while(start<l->used && !l->events[start].tag)
-            frontend_keyboard_accept_record(&l->base,l->source,&l->events[start++].key);
+            frontend_keyboard_accept_record(&l->base,&l->events[start++].key);
         l->used-=start;
         memmove(l->events,l->events+start,l->used*sizeof(transition));
     }
     prune(&s->logs,s->owner,s->source);
     return 0;
 }
-typedef struct { key_log *log; transition *event; BOOL boundary; } match;
-static DWORD return_batch(frontend_session *s,const INPUT_RECORD *r,const uint64_t *ids,DWORD n,match *m)
+DWORD frontend_session_prepend_tagged(frontend_session *s,const INPUT_RECORD *r,const uint64_t *ids,DWORD n)
 {
+    if(!n)return 0;
+    if(n>MAXDWORD-s->count)return ERROR_ARITHMETIC_OVERFLOW;
+    if(n>CONSOLE_IO_INPUT_CAPACITY)return ERROR_INVALID_PARAMETER;
+    struct { key_log *log; transition *event; BOOL last,boundary; } m[CONSOLE_IO_INPUT_CAPACITY];
     DWORD extra=0;
-    for(DWORD i=0;ids && i<n;i++)if(ids[i]){
-        for(DWORD j=0;j<i;j++)if(ids[j]==ids[i])return ERROR_INVALID_DATA;
-        for(key_log *l=s->logs;l && !m[i].log;l=l->next)if(l->owner==s->owner){
-            for(DWORD k=0;k<l->used;k++)if(l->events[k].tag==ids[i]){
-                KEY_EVENT_RECORD key=l->events[k].key;
-                if(r[i].EventType!=KEY_EVENT || key.bKeyDown!=r[i].Event.KeyEvent.bKeyDown ||
-                    key.wVirtualKeyCode!=r[i].Event.KeyEvent.wVirtualKeyCode)return ERROR_INVALID_DATA;
-                m[i]=(match){l,l->events+k,FALSE};
-                break;
-            }
+    /* Validate before reserving. Only the last return per source may need
+     * a boundary. Any unread sample from that source still precedes its end. */
+    for(DWORD i=n;i;){
+        --i;
+        key_log *l=s->logs;
+        m[i].log=NULL;
+        if(!ids || !ids[i])continue;
+        DWORD k=0;
+        for(;l;l=l->next)if(l->owner==s->owner){
+            k=0;
+            while(k<l->used && l->events[k].tag!=ids[i])++k;
+            if(k<l->used)break;
         }
-        if(!m[i].log)return ERROR_NOT_FOUND;
+        if(!l)return ERROR_NOT_FOUND;
+        transition *t=l->events+k;
+        if(r[i].EventType!=KEY_EVENT || t->key.bKeyDown!=r[i].Event.KeyEvent.bKeyDown ||
+            t->key.wVirtualKeyCode!=r[i].Event.KeyEvent.wVirtualKeyCode)return ERROR_INVALID_DATA;
+        m[i].log=l;
+        m[i].event=t;
+        m[i].last=TRUE;
+        for(DWORD j=i+1;j<n;j++){
+            if(ids[i]==ids[j])return ERROR_INVALID_DATA;
+            if(m[j].log==l)m[i].last=FALSE;
+        }
+        m[i].boundary=FALSE;
+        if(m[i].last && l->retired){
+            DWORD j=0;
+            while(j<s->count && s->queue[s->head+j].source!=l->source)++j;
+            m[i].boundary=j==s->count;
+            extra+=m[i].boundary;
+        }
     }
-    for(DWORD i=0;m && i<n;i++)if(m[i].log && m[i].log->retired){
-        DWORD j=i+1;
-        while(j<n && m[j].log!=m[i].log)++j;
-        if(j<n)continue;
-        BOOL unread=FALSE;
-        for(j=0;j<s->count;j++){
-            sample item=s->queue[s->head+j];
-            if(item.source!=m[i].log->source)continue;
-            if(!item.record.EventType)break;
-            unread=TRUE;
-        }
-        if(j==s->count){
-            if(unread)return ERROR_INVALID_STATE;
-            m[i].boundary=TRUE;
-            ++extra;
-        }
-    }
-    if(extra>MAXDWORD-n)return ERROR_ARITHMETIC_OVERFLOW;
     DWORD error=reserve(s,n+extra,TRUE);
     if(error)return error;
     sample *next=s->queue+s->head;
     for(DWORD i=0;i<n;i++){
-        key_log *l=m ? m[i].log : NULL;
+        key_log *l=m[i].log;
         *next++=(sample){r[i],l ? l->source : 0,l ? ids[i] : 0};
         if(!l)continue;
-        if(m[i].boundary)*next++=(sample){.source=l->source};
         m[i].event->returned=TRUE;
-    }
-    for(key_log *l=s->logs;m && l;l=l->next){
-        DWORD j=0;
-        while(j<n && m[j].log!=l)++j;
-        if(j==n)continue;
+        if(!m[i].last)continue;
+        if(m[i].boundary)*next++=(sample){.source=l->source};
         l->keys=l->base;
         DWORD keep=0;
-        for(DWORD i=0;i<l->used;i++)if(!l->events[i].returned){
-            frontend_keyboard_accept_record(&l->keys,l->source,&l->events[i].key);
-            l->events[keep++]=l->events[i];
+        for(DWORD j=0;j<l->used;j++)if(!l->events[j].returned){
+            frontend_keyboard_accept_record(&l->keys,&l->events[j].key);
+            l->events[keep++]=l->events[j];
         }
         l->used=keep;
         if(l->retired)l->defer=TRUE;
     }
     return 0;
-}
-DWORD frontend_session_prepend_tagged(frontend_session *s,const INPUT_RECORD *r,const uint64_t *ids,DWORD n)
-{
-    if(!n)return 0;
-    if(n>MAXDWORD-s->count)return ERROR_ARITHMETIC_OVERFLOW;
-    match *m=ids ? calloc(n,sizeof(match)) : NULL;
-    if(ids && !m)return ERROR_NOT_ENOUGH_MEMORY;
-    DWORD result=return_batch(s,r,ids,n,m);
-    free(m);
-    return result;
 }
