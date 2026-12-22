@@ -1,26 +1,16 @@
-/* NTSRV-private base service; project adaptation,
- * not an original OpenNT mirror. Physical separation only: existing function
- * bodies, state authority and lock/resource contracts are preserved. */
 #include <service_internal.h>
-
-static DWORD service_wait_resolve(OPENNT_BASE_CONNECTION *connection,DWORD generation,
-    HANDLE receipt,DWORD role,HANDLE *event);
-DWORD service_allocate_console(OPENNT_BASE_SERVICE *service,HANDLE *console);
 
 /* Called under the service lock before either original ExitVDM or process
  * rundown destroys records. Both paths must preserve the same parent result. */
 void service_preserve_parent_results(OPENNT_BASE_SERVICE *service,
     HANDLE console,BOOL wow,BOOL fail_pending)
 {
-    LIST_ENTRY *entry;
     /* Original cleanup wakes waiters and removes records; a later original
      * exit-code query then returns zero for a missing record. Preserve that
      * body; cancellation/process loss classify unsignalled tasks as failed
      * BEFORE removal. Explicit normal ExitVDM retains original completion.
      * These are original notification events (non-consuming zero wait). */
-    for (entry=service->connections.Flink;
-         entry!=&service->connections;entry=entry->Flink) {
-        OPENNT_BASE_CONNECTION *parent=CONTAINING_RECORD(entry,OPENNT_BASE_CONNECTION,service_link);
+    SERVICE_EACH_CONNECTION(parent,service) {
         if (!parent->process.fVDM && parent->wow==wow &&
             parent->console==console && parent->parent_wait && !parent->parent_is_worker_exit) {
             DWORD wait=WaitForSingleObject(parent->parent_wait,0);
@@ -70,20 +60,17 @@ void service_resources_init(OPENNT_BASE_RESOURCE_SCOPE *scope,
     OPENNT_BASE_CONNECTION *connection,DWORD role,BOOL select_resident)
 {
     OPENNT_BASE_SERVICE *service=connection->service;
-    LIST_ENTRY *entry;
     OpenNtBaseInitializeResourceScope(scope,
         &connection->streams,connection->process.SequenceNumber,role,&service->next_wait_receipt);
     scope->reservation=OpenNtBaseReservationBorrowStreams(service->reservations,connection->reservation);
     if (!select_resident) return;
-    for (entry=service->connections.Flink;entry!=&service->connections;entry=entry->Flink) {
-        OPENNT_BASE_CONNECTION *candidate=CONTAINING_RECORD(entry,OPENNT_BASE_CONNECTION,service_link);
+    SERVICE_EACH_CONNECTION(candidate,service) {
         if (candidate->process.fVDM && candidate->reservation && candidate->console==connection->console) {
             scope->resident=OpenNtBaseReservationBorrowStreams(service->reservations,candidate->reservation);
             break;
         }
     }
 }
-
 
 static DWORD service_wait_resolve(OPENNT_BASE_CONNECTION *connection,DWORD generation,
     HANDLE receipt,DWORD role,HANDLE *event)
@@ -125,7 +112,6 @@ void service_abandon_launch(OPENNT_BASE_CONNECTION *connection)
     connection->pending_creation=FALSE;
 }
 
-
 DWORD OpenNtBaseServiceFirst(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,DWORD *first)
 {
     BASE_API_MSG message={0};
@@ -140,7 +126,6 @@ DWORD OpenNtBaseServiceFirst(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
     *first=message.u.IsFirstVDM.FirstVDM;
     return 0;
 }
-
 
 DWORD OpenNtBaseServiceRegisterWowExec(OPENNT_BASE_CONNECTION *connection,
     DWORD pid,DWORD generation,DWORD window)
@@ -167,7 +152,6 @@ DWORD OpenNtBaseServiceRegisterWowExec(OPENNT_BASE_CONNECTION *connection,
     return status ? RtlNtStatusToDosError(status) : ERROR_SUCCESS;
 }
 
-
 /* A no-console DOS record receives its actual Console identity only when the
  * reserved worker makes its original ASKING_FOR_PIF request.  This finite
  * local key is the transport replacement for that unavailable handle; it is
@@ -186,58 +170,38 @@ DWORD service_allocate_console(OPENNT_BASE_SERVICE *service,HANDLE *console)
     return error;
 }
 
-
-DWORD OpenNtBaseServiceWowStarted(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,ULONG task)
+DWORD OpenNtBaseServiceWowStarted(OPENNT_BASE_CONNECTION *worker,DWORD pid,DWORD generation,ULONG task)
 {
-    OPENNT_BASE_SERVICE *service;
-    PWOWRECORD record;
-    LIST_ENTRY *entry;
     DWORD error=ERROR_ACCESS_DENIED;
-    if (!connection) return error;
-    service=connection->service;
-    EnterCriticalSection(&service->lock);
-    if (!OpenNtBaseServicePeer(connection,pid,generation) || !connection->process.fVDM)
-        goto done;
-    if(!connection->wow) {
-        /* Separate WOW has no surviving WOWRecord: original GetNext frees
-         * its DOS ConsoleRecord on delivery. Match only the authenticated
-         * one-shot reservation, and reject bootstrap/undelivered reports. */
-        if(task || !connection->reservation || !connection->separate_wow_delivered)goto done;
-        for(entry=service->connections.Flink;entry!=&service->connections;entry=entry->Flink) {
-            OPENNT_BASE_CONNECTION *parent=CONTAINING_RECORD(entry,OPENNT_BASE_CONNECTION,service_link);
-            if(parent->process.fVDM || parent->reservation!=connection->reservation ||
-                parent->pending_vdm_binary!=BINARY_TYPE_SEPWOW || !parent->parent_receipt)continue;
-            error=parent->wow_start_event && !SetEvent(parent->wow_start_event) ? GetLastError() : ERROR_SUCCESS;
-            if(!error)parent->wow_started=TRUE;
-            break;
-        }
-        goto done;
-    }
-    PSHAREDWOWRECORD shared_wow=BaseSrvFindSharedWowBySequence(generation);
-    if(!shared_wow)goto done;
-    for (record=shared_wow->pWOWRecord;record;record=record->WOWRecordNext)
-        if (record->iTask==task) break;
-    if (!record || !record->fDispatched) { error=ERROR_INVALID_STATE; goto done; }
-    /* Task IDs wrap. Match the original parent receipt too, never a stale
-     * launcher with the same numeric task or a freed record address. */
-    error=ERROR_SUCCESS;
-    for (entry=service->connections.Flink;entry!=&service->connections;entry=entry->Flink) {
-        OPENNT_BASE_CONNECTION *parent=CONTAINING_RECORD(entry,OPENNT_BASE_CONNECTION,service_link);
-        if (!parent->process.fVDM && parent->wow && parent->task==task &&
-            parent->parent_receipt && parent->parent_receipt==(ULONG_PTR)record->hWaitForParentServer) {
-            if (parent->wow_start_event && !SetEvent(parent->wow_start_event)) {
-                error=GetLastError(); break;
-            }
-            parent->wow_started=TRUE;
-            break;
-        }
+    PWOWRECORD record=NULL;
+    if (!worker) return error;
+    EnterCriticalSection(&worker->service->lock);
+    if (!OpenNtBaseServicePeer(worker,pid,generation) || !worker->process.fVDM) goto done;
+    /* Shared task numbers wrap. Match the actual parent receipt. Separate
+     * WOW loses its XP record on delivery and must use the reservation. */
+    if (worker->wow) {
+        PSHAREDWOWRECORD shared=BaseSrvFindSharedWowBySequence(generation);
+        if (!shared) goto done;
+        record=shared->pWOWRecord;
+        while (record && record->iTask!=task) record=record->WOWRecordNext;
+        if (!record || !record->fDispatched) { error=ERROR_INVALID_STATE;goto done; }
+        error=ERROR_SUCCESS;
+    } else if (task || !worker->reservation || !worker->separate_wow_delivered) goto done;
+    SERVICE_EACH_CONNECTION(parent,worker->service) {
+        if (parent->process.fVDM || !parent->parent_receipt) continue;
+        if (record) {
+            if (!parent->wow || parent->task!=task ||
+                parent->parent_receipt!=(ULONG_PTR)record->hWaitForParentServer) continue;
+        } else if (parent->reservation!=worker->reservation || parent->pending_vdm_binary!=BINARY_TYPE_SEPWOW)
+            continue;
+        error=parent->wow_start_event && !SetEvent(parent->wow_start_event) ? GetLastError() : ERROR_SUCCESS;
+        if (!error) parent->wow_started=TRUE;
+        break;
     }
 done:
-    LeaveCriticalSection(&service->lock);
+    LeaveCriticalSection(&worker->service->lock);
     return error;
 }
-
 
 DWORD OpenNtBaseServiceWowStartup(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     DWORD generation,DWORD parent_receipt,HANDLE *event,BOOL *started)
@@ -264,7 +228,6 @@ done:
     return error;
 }
 
-
 NTSTATUS BaseSrvFindSharedWow(PBASE_CHECKVDM_MSG,HANDLE,PSHAREDWOWRECORD *);
 static BOOL service_wow_closing(OPENNT_BASE_CONNECTION *connection,PBASE_CHECKVDM_MSG request)
 {
@@ -290,161 +253,128 @@ static void release_sources(OPENNT_BASE_CONNECTION *connection,uint32_t ids[3])
     }
 }
 
-DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    VDM_CHECK *input,HANDLE *streams,VDM_CHECK_RESULT *output,HANDLE *parent_event,uint32_t *parent_receipt)
+static DWORD bind_parent_wait(OPENNT_BASE_CONNECTION *caller,HANDLE token,HANDLE *event,uint32_t *receipt)
 {
-    BASE_API_MSG message={0};
-    STARTUPINFOA startup;
-    OPENNT_BASE_RESOURCE_SCOPE resources;
-    NTSTATUS status;
-    HANDLE separate_console=NULL;
-    HANDLE selected_console=NULL;
-    OPENNT_BASE_CONSOLE_CONTEXT *separate_context=NULL;
-    uint32_t ids[3]={0};
-    BOOL separate_dos=FALSE;
-    BOOL console_record_exists=FALSE;
-    if (!output || !parent_event || !parent_receipt) return ERROR_INVALID_PARAMETER;
-    *parent_event=NULL;*parent_receipt=0;
-    if (!connection || !OpenNtBaseServicePeer(connection,pid,generation) ||
-        !OpenNtBaseDecodeCheckCommand(input,&message,&startup))
-        return ERROR_INVALID_PARAMETER;
-    if(connection->selected_native_generation)return ERROR_INVALID_STATE;
-    if (message.u.CheckVDM.ConsoleHandle==OPENNT_BASE_CONSOLE_EXISTING) {
-        DWORD bind=service_bind_existing_console(connection);
-        if (bind) return bind;
-        selected_console=connection->console;
-        /* VDM_READY is not worker readiness.  Reuse only a worker that has
-         * already reached its original GetNextVDMCommand wait.  Otherwise
-         * preserve resident COMMAND and let CheckDOS create its original
-         * hConsole==0/DosSesId record for a separate worker. */
-        if (message.u.CheckVDM.BinaryType==BINARY_TYPE_DOS &&
-            !BaseSrvDOSWorkerWaitPending(connection->console,&console_record_exists) &&
-            console_record_exists) {
-            message.u.CheckVDM.ConsoleHandle=NULL;
-        } else {
-            message.u.CheckVDM.ConsoleHandle=connection->console;
-        }
+    *receipt=HandleToULong(token);
+    DWORD error=service_wait_resolve(caller,caller->process.SequenceNumber,token,BROKER_VDM_PARENT_WAIT,event);
+    if (!error) {
+        caller->parent_wait=*event;
+        caller->parent_receipt=*receipt;
+        caller->completed_receipt=0;
+        caller->dos_completion_read=FALSE;
     }
-    /* DOS and independent WOW use original CheckDOS's null-Console/session-id
-     * path (only shared WOW uses CheckWOW). Reserve the same
-     * transport identity for either, without changing the source request. */
-    if ((message.u.CheckVDM.BinaryType==BINARY_TYPE_DOS ||
-         message.u.CheckVDM.BinaryType==BINARY_TYPE_SEPWOW) &&
-        !message.u.CheckVDM.ConsoleHandle) {
-        DWORD allocate=service_allocate_console(connection->service,&separate_console);
-        if (allocate) return allocate;
-        separate_dos=TRUE;
-    }
-    EnterCriticalSection(&connection->service->lock);
-    if(message.u.CheckVDM.BinaryType==BINARY_TYPE_WIN16 &&
-       service_wow_closing(connection,&message.u.CheckVDM)) {
-        LeaveCriticalSection(&connection->service->lock);return ERROR_NOT_READY;
-    }
-    /* CheckVDM publishes an original task record. A closing worker remains
-     * in that original list until its actual cleanup, but must not accept a
-     * new task during that interval. Read the service's single close owner;
-     * do not infer admission from whether its event has been delivered yet. */
-    {
-        LIST_ENTRY *entry;
-        for(entry=connection->service->worker_watches.Flink;
-            entry!=&connection->service->worker_watches;entry=entry->Flink) {
-            OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(entry,OPENNT_BASE_WORKER_WATCH,link);
-            BOOL selected=message.u.CheckVDM.BinaryType==BINARY_TYPE_DOS &&
-                 selected_console && watch->kind==OPENNT_BASE_WORKER_DOS &&
-                 watch->console==selected_console;
-            if(selected && watch->close_kind!=WORKER_CLOSE_NONE) {
-                LeaveCriticalSection(&connection->service->lock);
-                return ERROR_NOT_READY;
+    return error;
+}
+
+/* Resolve the console and close policy under the same lock as XP CheckVDM.
+ * A busy resident COMMAND has no GetNext waiter. Preserve that worker by
+ * asking XP to assign a separate DOS session via the null-console path. */
+static DWORD select_console(OPENNT_BASE_CONNECTION *caller,PBASE_CHECKVDM_MSG q,HANDLE *separate)
+{
+    OPENNT_BASE_SERVICE *service=caller->service;
+    if (caller->selected_native_generation) return ERROR_INVALID_STATE;
+    if (q->ConsoleHandle==OPENNT_BASE_CONSOLE_EXISTING) {
+        DWORD error=service_bind_existing_console(caller);
+        if (error) return error;
+        q->ConsoleHandle=caller->console;
+        if (q->BinaryType==BINARY_TYPE_DOS && caller->console) {
+            LIST_ENTRY *head=&service->worker_watches;
+            for (LIST_ENTRY *p=head->Flink;p!=head;p=p->Flink) {
+                OPENNT_BASE_WORKER_WATCH *w=CONTAINING_RECORD(p,OPENNT_BASE_WORKER_WATCH,link);
+                if (w->console==caller->console && w->kind==OPENNT_BASE_WORKER_DOS &&
+                    w->close_kind!=WORKER_CLOSE_NONE) return ERROR_NOT_READY;
             }
+            BOOL present=FALSE;
+            if (!BaseSrvDOSWorkerWaitPending(caller->console,&present) && present) q->ConsoleHandle=NULL;
         }
     }
-    if(separate_dos && connection->retained_frontend_root) {
-        OPENNT_FRONTEND_INSTANCE *root=service_frontend_by_identity(connection->service,connection->retained_frontend_root);
-        if(!service_frontend_open(root)) {LeaveCriticalSection(&connection->service->lock);return ERROR_PIPE_NOT_CONNECTED;}
-        /* Prepare the association before publishing the source record, so an
-         * allocation failure cannot strand an admitted task. The new Console
-         * is service-allocated, never an identity supplied by the launcher. */
-        separate_context=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*separate_context));
-        if(!separate_context) {LeaveCriticalSection(&connection->service->lock);return ERROR_NOT_ENOUGH_MEMORY;}
-        separate_context->capability=CreateEventW(NULL,TRUE,FALSE,NULL);
-        if(!separate_context->capability) {
-            DWORD error=GetLastError();HeapFree(GetProcessHeap(),0,separate_context);
-            LeaveCriticalSection(&connection->service->lock);return error;
-        }
-        separate_context->root=root;separate_context->console=separate_console;
-        InsertTailList(&connection->service->console_contexts,&separate_context->link);
-    }
-    /* MIDL owns the attached handles. Publish only local receipt IDs to XP. */
-    if(streams)for(unsigned i=0;i<3;i++)if(streams[i]) {
-        unsigned j;
-        for(j=0;j<i && streams[j]!=streams[i];j++) {}
-        if(j<i)ids[i]=ids[j];
-        else {
-            DWORD error=broker_vdm_receipt_accept(&connection->streams,BROKER_VDM_STDIN+i,streams[i],&ids[i]);
-            if(error) {
-                release_sources(connection,ids);
-                if(separate_context)service_delete_console_context(separate_context);
-                LeaveCriticalSection(&connection->service->lock);
-                return error;
-            }
-        }
-    }
-    message.u.CheckVDM.StdIn=ULongToHandle(ids[0]);
-    message.u.CheckVDM.StdOut=ULongToHandle(ids[1]);
-    message.u.CheckVDM.StdErr=ULongToHandle(ids[2]);
-    service_resources_init(&resources,connection,BROKER_VDM_PARENT_WAIT,TRUE);
-    status=service_dispatch(connection,&message,BaseSrvCheckVDM,&resources);
-    if (!status) {
-        connection->wow=message.u.CheckVDM.BinaryType==BINARY_TYPE_WIN16;
-        connection->pending_vdm_binary=message.u.CheckVDM.BinaryType;
-        if (connection->wow) connection->task=message.u.CheckVDM.iTask;
-        connection->wow_started=FALSE;
-        if (connection->wow_start_event) CloseHandle(connection->wow_start_event);
-        connection->wow_start_event=NULL;
-    }
-    if (!status &&
-        message.u.CheckVDM.VDMState==VDM_NOT_PRESENT) {
-        connection->pending_creation=TRUE;
-        CopyMemory(connection->pending_standard_streams,ids,sizeof(ids));
-        connection->task=message.u.CheckVDM.iTask;
-        connection->registered_worker=FALSE;
-        connection->worker_failed=FALSE;
-        connection->parent_wait=NULL;
-        connection->parent_receipt=connection->completed_receipt=0;
-        connection->dos_completion_read=FALSE;
-    } else release_sources(connection,ids);
-    /* Once source has published the no-console record, the launcher and its
-     * reservation must use the new identity.  The worker's first PIF request
-     * then binds this record, not the resident COMMAND ConsoleRecord. */
-    if (!status && separate_dos &&
-        message.u.CheckVDM.VDMState==VDM_NOT_PRESENT)
-        connection->console=separate_console;
-    else if(separate_context)service_delete_console_context(separate_context);
-    if (!status &&
-        message.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY) {
-        HANDLE event=NULL;
-        service_capture_checked_management_label(connection->service,connection->console,
-            &message.u.CheckVDM);
-        if (!service_wait_resolve(connection,generation,message.u.CheckVDM.WaitObjectForParent,
-                BROKER_VDM_PARENT_WAIT,&event)) {
-            connection->parent_wait=event;
-            connection->parent_receipt=(uint32_t)(ULONG_PTR)message.u.CheckVDM.WaitObjectForParent;
-            connection->completed_receipt=0;
-            connection->dos_completion_read=FALSE;
-            connection->worker_failed=FALSE;
-        }
-    }
-    LeaveCriticalSection(&connection->service->lock);
-    OpenNtBaseCheckResult(&message,output);
-    if (NT_SUCCESS((NTSTATUS)message.ReturnValue) &&
-        message.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY) {
-        *parent_receipt=(uint32_t)(ULONG_PTR)message.u.CheckVDM.WaitObjectForParent;
-        return service_wait_resolve(connection,generation,message.u.CheckVDM.WaitObjectForParent,
-            BROKER_VDM_PARENT_WAIT,parent_event);
-    }
+    if (q->BinaryType==BINARY_TYPE_WIN16 && service_wow_closing(caller,q)) return ERROR_NOT_READY;
+    if (!q->ConsoleHandle && (q->BinaryType==BINARY_TYPE_DOS || q->BinaryType==BINARY_TYPE_SEPWOW))
+        return service_allocate_console(service,separate);
     return ERROR_SUCCESS;
 }
 
+DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *caller,DWORD pid,DWORD generation,
+    VDM_CHECK *input,HANDLE *streams,VDM_CHECK_RESULT *output,HANDLE *parent_event,uint32_t *parent_receipt)
+{
+    BASE_API_MSG message={0};
+    PBASE_CHECKVDM_MSG q=&message.u.CheckVDM;
+    STARTUPINFOA startup;
+    OPENNT_BASE_RESOURCE_SCOPE resources;
+    OPENNT_BASE_CONSOLE_CONTEXT *context=NULL;
+    HANDLE separate=NULL;
+    uint32_t ids[3]={0};
+    if (!output || !parent_event || !parent_receipt) return ERROR_INVALID_PARAMETER;
+    *parent_event=NULL;*parent_receipt=0;
+    if (!caller || !OpenNtBaseServicePeer(caller,pid,generation) ||
+        !OpenNtBaseDecodeCheckCommand(input,&message,&startup)) return ERROR_INVALID_PARAMETER;
+    OPENNT_BASE_SERVICE *service=caller->service;
+    EnterCriticalSection(&service->lock);
+    DWORD error=select_console(caller,q,&separate);
+    if (error) goto done;
+    /* Prepare but do not publish the association until XP admits a task. */
+    if (separate && caller->retained_frontend_root) {
+        OPENNT_FRONTEND_INSTANCE *root=service_frontend_by_identity(service,caller->retained_frontend_root);
+        if (!service_frontend_open(root)) { error=ERROR_PIPE_NOT_CONNECTED;goto done; }
+        context=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*context));
+        if (!context) { error=ERROR_NOT_ENOUGH_MEMORY;goto done; }
+        context->capability=CreateEventW(NULL,TRUE,FALSE,NULL);
+        if (!context->capability) { error=GetLastError();goto done; }
+        context->root=root;
+        context->console=separate;
+    }
+    if (streams) for (unsigned i=0;i<3;++i) {
+        if (!streams[i]) continue;
+        unsigned j=0;
+        while (j<i && streams[j]!=streams[i]) ++j;
+        if (j<i) ids[i]=ids[j];
+        else {
+            error=broker_vdm_receipt_accept(&caller->streams,BROKER_VDM_STDIN+i,streams[i],&ids[i]);
+            if (error) goto done;
+        }
+    }
+    q->StdIn=ULongToHandle(ids[0]);q->StdOut=ULongToHandle(ids[1]);q->StdErr=ULongToHandle(ids[2]);
+    service_resources_init(&resources,caller,BROKER_VDM_PARENT_WAIT,TRUE);
+    NTSTATUS status=service_dispatch(caller,&message,BaseSrvCheckVDM,&resources);
+    OpenNtBaseCheckResult(&message,output);
+    if (status!=STATUS_SUCCESS) goto done; /* XP status travels in output */
+    caller->wow=q->BinaryType==BINARY_TYPE_WIN16;
+    caller->pending_vdm_binary=q->BinaryType;
+    if (caller->wow) caller->task=q->iTask;
+    caller->wow_started=FALSE;
+    if (caller->wow_start_event) CloseHandle(caller->wow_start_event);
+    caller->wow_start_event=NULL;
+    if (q->VDMState==VDM_NOT_PRESENT) {
+        if (separate) caller->console=separate;
+        if (context) {
+            InsertTailList(&service->console_contexts,&context->link);
+            context=NULL;
+        }
+        caller->pending_creation=TRUE;
+        caller->task=q->iTask;
+        caller->registered_worker=caller->worker_failed=FALSE;
+        caller->parent_wait=NULL;
+        caller->parent_receipt=caller->completed_receipt=0;
+        caller->dos_completion_read=FALSE;
+        CopyMemory(caller->pending_standard_streams,ids,sizeof(ids));
+        ZeroMemory(ids,sizeof(ids));
+    } else if (q->VDMState==VDM_PRESENT_AND_READY) {
+        error=bind_parent_wait(caller,q->WaitObjectForParent,parent_event,parent_receipt);
+        if (!error) {
+            caller->worker_failed=FALSE;
+            if(!caller->wow && *parent_event)
+                service_capture_checked_management_label(service,caller->console,q,*parent_event);
+        }
+    }
+done:
+    release_sources(caller,ids);
+    if (context) {
+        if (context->capability) CloseHandle(context->capability);
+        HeapFree(GetProcessHeap(),0,context);
+    }
+    LeaveCriticalSection(&service->lock);
+    return error;
+}
 
 DWORD OpenNtBaseServiceUpdate(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
     DWORD binary,DWORD task,WORD undo_state,HANDLE *parent_event,uint32_t *parent_receipt)
@@ -491,19 +421,13 @@ DWORD OpenNtBaseServiceUpdate(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD
         if (undo_state)
             connection->pending_creation=FALSE;
     }
-    *parent_receipt=(uint32_t)(ULONG_PTR)update->WaitObjectForParent;
-    error=service_wait_resolve(connection,generation,update->WaitObjectForParent,
-        BROKER_VDM_PARENT_WAIT,parent_event);
+    error=bind_parent_wait(connection,update->WaitObjectForParent,parent_event,parent_receipt);
     if (error) goto done;
-    connection->parent_wait=*parent_event;
-    connection->parent_receipt=*parent_receipt;connection->completed_receipt=0;
-    connection->dos_completion_read=FALSE;
     error=NT_SUCCESS(status) ? ERROR_SUCCESS : RtlNtStatusToDosError(status);
 done:
     LeaveCriticalSection(&connection->service->lock);
     return error;
 }
-
 
 DWORD OpenNtBaseServiceExitCode(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
     uint32_t parent_receipt,DWORD *exit_code)
@@ -543,7 +467,6 @@ done:
     return error;
 }
 
-
 DWORD OpenNtBaseServiceReenter(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
     uint32_t increment)
 {
@@ -567,115 +490,83 @@ done:
     return error;
 }
 
+/* Alias receipts are materialized once. The reservation owns first delivery,
+ * the authenticated worker owns subsequent commands. */
+static DWORD take_standard_handles(OPENNT_BASE_CONNECTION *worker,BASE_GET_NEXT_VDM_COMMAND_MSG *command,
+    HANDLE standard[3],ULONG *count)
+{
+    HANDLE ids[3]={command->StdIn,command->StdOut,command->StdErr};
+    for (DWORD i=0;i<3;++i) {
+        if (!ids[i]) continue;
+        *count=3;
+        DWORD j=0;
+        while (j<i && ids[j]!=ids[i]) ++j;
+        if (j<i) { standard[i]=standard[j];continue; }
+        uint32_t receipt=(uint32_t)(ULONG_PTR)ids[i];
+        DWORD error=OpenNtBaseReservationResolveStream(worker->service->reservations,
+            worker->reservation,receipt,&standard[i]);
+        if (error==ERROR_NOT_FOUND)
+            error=broker_vdm_receipt_take(&worker->streams,worker->process.SequenceNumber,receipt,
+                BROKER_VDM_STDIN+i,&standard[i]);
+        if (error) return ERROR_INVALID_HANDLE;
+    }
+    return ERROR_SUCCESS;
+}
 
 DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    VDM_GET *input,VDM_GET_RESULT *output,HANDLE *wait_event,
-    HANDLE standard[3],ULONG *standard_count)
+    VDM_GET *input,VDM_GET_RESULT *output,HANDLE *wait_event,HANDLE standard[3],ULONG *standard_count)
 {
     BASE_API_MSG message={0};
+    BASE_GET_NEXT_VDM_COMMAND_MSG *command=&message.u.GetNextVDMCommand;
     STARTUPINFOA startup;
     OPENNT_BASE_RESOURCE_SCOPE resources;
-    NTSTATUS status;
-    DWORD error,requested_state;
-    if (!output || !wait_event || !standard || !standard_count)
-        return ERROR_INVALID_PARAMETER;
+    if (!output || !wait_event || !standard || !standard_count) return ERROR_INVALID_PARAMETER;
     *wait_event=NULL;
     standard[0]=standard[1]=standard[2]=NULL;*standard_count=0;
     if (!connection || !OpenNtBaseServicePeer(connection,pid,generation)) {
         ZeroMemory(output,sizeof(*output));
         return ERROR_ACCESS_DENIED;
     }
-    error=OpenNtBasePrepareGetCommand(input,&message,&startup,output);
+    DWORD error=OpenNtBasePrepareGetCommand(input,&message,&startup,output);
     if (error) return error;
-    requested_state=message.u.GetNextVDMCommand.VDMState;
+    DWORD requested=command->VDMState;
     EnterCriticalSection(&connection->service->lock);
-    /* XP selects WOW by VDMState, and associates its first PIF with this
-     * authenticated worker's service-owned Console identity. */
     if (!connection->console) { error=ERROR_INVALID_HANDLE; goto done; }
-    message.u.GetNextVDMCommand.ConsoleHandle=connection->console;
+    command->ConsoleHandle=connection->console;
     service_resources_init(&resources,connection,BROKER_VDM_WORKER_WAIT,FALSE);
-    /* Capture project-only WOW display labels before the original GetNext
-     * frees VDMINFO. The original record still owns dispatch/completion. */
-    if(message.u.GetNextVDMCommand.VDMState & ASKING_FOR_WOW_BINARY)
-        service_capture_wow_management_labels(connection);
-    status=service_dispatch(connection,&message,BaseSrvGetNextVDMCommand,&resources);
-    if(connection->wow)service_capture_wow_management_labels(connection);
-    message.u.GetNextVDMCommand.StartupInfo=&startup;
+    /* Capture labels before XP frees VDMINFO, then reconcile after dispatch. */
+    if (requested & ASKING_FOR_WOW_BINARY) service_capture_wow_management_labels(connection);
+    NTSTATUS status=service_dispatch(connection,&message,BaseSrvGetNextVDMCommand,&resources);
+    if (connection->wow) service_capture_wow_management_labels(connection);
+    command->StartupInfo=&startup;
     OpenNtBaseFinishGetCommand(&message,output);
-    if(!connection->wow && (status==STATUS_SUCCESS || (status==STATUS_NO_MEMORY &&
-        (message.u.GetNextVDMCommand.VDMState & RETURN_ON_NO_COMMAND))) &&
-        !message.u.GetNextVDMCommand.WaitObjectForVDM &&
-        (message.u.GetNextVDMCommand.CmdLen || (message.u.GetNextVDMCommand.VDMState & RETURN_ON_NO_COMMAND)) &&
-        !(message.u.GetNextVDMCommand.VDMState &
-            (ASKING_FOR_ENVIRONMENT|ASKING_FOR_PIF|ASKING_FOR_WOW_BINARY))) {
-        output->direct=service_dos_delivery_trace(connection);
-    }
-    if (message.u.GetNextVDMCommand.StdIn || message.u.GetNextVDMCommand.StdOut ||
-        message.u.GetNextVDMCommand.StdErr) {
-        HANDLE ids[3]={message.u.GetNextVDMCommand.StdIn,message.u.GetNextVDMCommand.StdOut,
-            message.u.GetNextVDMCommand.StdErr};
-        DWORD index;
-        for (index=0;index<3;++index) if (ids[index]) {
-            DWORD previous;
-            for (previous=0;previous<index;++previous)
-                if (ids[previous]==ids[index]) break;
-            if (previous<index) standard[index]=standard[previous];
-            else {
-                uint32_t receipt=(uint32_t)(ULONG_PTR)ids[index];
-                /* A first worker receives its streams through the launch
-                 * reservation.  Retained srvvdm.c sends streams for a
-                 * present-VDM re-entry directly to that existing worker's
-                 * authenticated connection.  Both are the same typed
-                 * receipt contract; choose the original delivery owner,
-                 * never reinterpret the scalar receipt as a HANDLE. */
-                error=OpenNtBaseReservationResolveStream(connection->service->reservations,
-                    connection->reservation,receipt,&standard[index]);
-                if (error==ERROR_NOT_FOUND)
-                    error=broker_vdm_receipt_take(&connection->streams,generation,receipt,
-                        BROKER_VDM_STDIN+index,&standard[index]);
-                if (error) { error=ERROR_INVALID_HANDLE;goto done; }
-            }
-        }
-        *standard_count=3;
-    }
-    /* This is an original target event, held by the console record. It crosses
-     * process boundaries only as a typed RPC event attachment, never in the
-     * copied VDM command record. */
-    error=service_wait_resolve(connection,generation,message.u.GetNextVDMCommand.WaitObjectForVDM,
+    error=take_standard_handles(connection,command,standard,standard_count);
+    if (!error) error=service_wait_resolve(connection,generation,command->WaitObjectForVDM,
         BROKER_VDM_WORKER_WAIT,wait_event);
-    if (error) goto done;
-    /* Original GetNext decides when a DOS execution/reentry or parent resume
-     * is available. Grant its transport phase only after that result, never
-     * from an idle worker's request to acquire the frontend. */
-    /* srvvdm.c returns STATUS_NO_MEMORY with no wait object for its ordinary
-     * RETURN_ON_NO_COMMAND resume. The original client clears CmdSize and
-     * cmdExec32 resumes its parent on that result. Do not require a success
-     * command payload to authorize the parent's transport phase. The original
-     * return value, execution and task completion stay unchanged. */
-    if(!*wait_event && (status==STATUS_SUCCESS ||
-        (status==STATUS_NO_MEMORY &&
-         (message.u.GetNextVDMCommand.VDMState & RETURN_ON_NO_COMMAND))) && connection->process.fVDM &&
-        !connection->wow && !(message.u.GetNextVDMCommand.VDMState &
-            (ASKING_FOR_ENVIRONMENT|ASKING_FOR_PIF|ASKING_FOR_WOW_BINARY))) {
-        error=service_authorize_worker_io(connection,pid);
-        /* Redirected/nonfrontend workers have no I/O association to grant. */
-        if(error==ERROR_NOT_FOUND)error=ERROR_SUCCESS;
-        if(error)goto done;
+    if (error || *wait_event) goto done;
+    /* XP resumes cmdExec32 with STATUS_NO_MEMORY and no command. Publish
+     * delivery only once the transport and all typed attachments are ready. */
+    BOOL resume=(command->VDMState & RETURN_ON_NO_COMMAND)!=0;
+    if (!connection->wow && !(command->VDMState &
+        (ASKING_FOR_ENVIRONMENT|ASKING_FOR_PIF|ASKING_FOR_WOW_BINARY)) &&
+        (status==STATUS_SUCCESS || (resume && status==STATUS_NO_MEMORY))) {
+        if (connection->process.fVDM) {
+            error=service_authorize_worker_io(connection,pid);
+            if (error==ERROR_NOT_FOUND) error=ERROR_SUCCESS; /* redirected */
+            if (error) goto done;
+        }
+        if (command->CmdLen || resume) output->direct=service_dos_delivery_trace(connection);
     }
-    if(status==STATUS_SUCCESS && message.u.GetNextVDMCommand.CmdLen &&
-        !*wait_event && (requested_state & ASKING_FOR_SEPWOW_BINARY) &&
-        !(requested_state & (ASKING_FOR_PIF|ASKING_FOR_ENVIRONMENT)))
+    if (status==STATUS_SUCCESS && command->CmdLen && (requested & ASKING_FOR_SEPWOW_BINARY) &&
+        !(requested & (ASKING_FOR_PIF|ASKING_FOR_ENVIRONMENT)))
         connection->separate_wow_delivered=TRUE;
-    error=ERROR_SUCCESS;
 done:
     LeaveCriticalSection(&connection->service->lock);
     if (error) {
-        DWORD index;
-        for (index=0;index<3;++index) if (standard[index]) {
-            DWORD previous;
-            for (previous=0;previous<index;++previous)
-                if (standard[previous]==standard[index]) break;
-            if (previous==index) CloseHandle(standard[index]);
+        for (DWORD i=0;i<3;++i) if (standard[i]) {
+            DWORD j=0;
+            while (j<i && standard[j]!=standard[i]) ++j;
+            if (j==i) CloseHandle(standard[i]);
         }
         standard[0]=standard[1]=standard[2]=NULL;
         *standard_count=0;
@@ -683,7 +574,6 @@ done:
     }
     return error;
 }
-
 
 DWORD OpenNtBaseServiceExit(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
     BOOL is_wow,ULONG wow_task,BOOL *close_worker_wait)

@@ -343,6 +343,7 @@ if "%TARGET%"=="command-launch" set "SELECTED=1"
 if "%TARGET%"=="worker-diagnostics" set "SELECTED=1"
 if "%TARGET%"=="dos-identity-observer" if "%~1"=="x86" set "SELECTED=1"
 if "%TARGET%"=="vm-continuation-observer" if "%~1"=="x86" set "SELECTED=1"
+if "%TARGET%"=="ntsrv-scenarios" if "%~1"=="x64" set "SELECTED=1"
 if "%TARGET%"=="version-negatives" set "SELECTED=1"
 if "%TARGET%"=="version-negatives" if not "%~1"=="x64" exit /b 2
 if "%TARGET%"=="native-diagnostics" set "SELECTED=1"
@@ -418,6 +419,7 @@ if "%TARGET%"=="dos-identity-observer" goto worker
 if "%TARGET%"=="vm-continuation-observer" goto worker
 if "%TARGET%"=="native-vt-verifier" goto vtverifier
 if "%TARGET%"=="guest-tree-copy" goto guest_tree_copy
+if "%TARGET%"=="ntsrv-scenarios" goto nativediagnostics
 if "%TARGET%"=="version-negatives" goto nativediagnostics
 if "%TARGET%"=="native-diagnostics" goto nativediagnostics
 if "%TARGET%"=="frame-codepage" if "%~1"=="x86" goto worker
@@ -491,13 +493,16 @@ exit /b %errorlevel%
 :nativediagnostics
 call :product_graph x64
 if not "%errorlevel%"=="0" exit /b %errorlevel%
-if "%TARGET%"=="version-negatives" cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\service" --target version-negatives
-if "%TARGET%"=="version-negatives" exit /b %errorlevel%
+if "%TARGET%"=="ntsrv-scenarios" goto service_target
+if "%TARGET%"=="version-negatives" goto service_target
 if "%TARGET%"=="frame-codepage" cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\frontend" --target frame-codepage
 if "%TARGET%"=="frame-codepage" exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\frontend" --target native-diagnostics
 if errorlevel 1 exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\service" --target native-diagnostics
+exit /b %errorlevel%
+:service_target
+cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\service" --target %TARGET%
 exit /b %errorlevel%
 :message_native
 call :product_graph %~1 outer

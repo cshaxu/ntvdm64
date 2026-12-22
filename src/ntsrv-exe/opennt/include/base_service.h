@@ -124,8 +124,6 @@ DWORD OpenNtBaseServiceRegisterNativeBackend(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,HANDLE frontend);
 DWORD OpenNtBaseServiceCompleteNativeRequest(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
     DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags);
-DWORD OpenNtBaseServiceNativeExitCode(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
-    DWORD request,DWORD *exit_code);
 DWORD OpenNtBaseServiceBindNativeTarget(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
     DWORD request,HANDLE target,HANDLE receipt);
 /* Preserve the caller's verified execution Console across a hidden backend.

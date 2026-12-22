@@ -125,7 +125,7 @@ int main(int argc,char **argv)
         service_worker_terminated(dead,FALSE);
         EnterCriticalSection(&service->lock);
         CHECK(!service_find_worker_watch(service,dead_generation) && service->observation_count==2);
-        CHECK(service_observation_native_direct(service,dead_generation,3));
+        CHECK(service_observation_direct_id(service,dead_generation,3));
         service_observation_dos_retire(service,dead_generation); /* Repeated retirement is harmless. */
         CHECK(service->observation_count==2);
         LeaveCriticalSection(&service->lock);
@@ -141,7 +141,7 @@ int main(int argc,char **argv)
     EnterCriticalSection(&service->lock);
     service_observation_dos_retire(service,generation);
     CHECK(service->observation_count==(worker_exit?1u:0u));
-    if(worker_exit)CHECK(service_observation_native_direct(service,generation+100,3));
+    if(worker_exit)CHECK(service_observation_direct_id(service,generation+100,3));
     RemoveEntryList(&watch.link);worker->process.fVDM=FALSE;LeaveCriticalSection(&service->lock);
     CHECK(OpenNtBaseServiceDisconnect(worker)==ERROR_SUCCESS);CHECK(OpenNtBaseServiceIsEmpty(service));CHECK(OpenNtBaseServiceStop(service));
     CloseHandle(self);

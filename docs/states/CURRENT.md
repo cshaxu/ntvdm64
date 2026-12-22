@@ -2,8 +2,37 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T513 S25 is closed.
-T513 remains open. S26 awaits admission.
+**Active: M0 T513 S26** — NTSRV candidate delivered for review.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T513 S26 Ordinary Mode, P2–P8 |
+| Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
+| Admission And Approval | Owner approved P2–P8 including RPC and consumer redesign, Large delivery and push. |
+| Objective | Rebuild NTSRV from empty against live contracts. Challenge 3000 physical lines. |
+| Non-goals | No displaced complexity, weakened tests or mirror growth. |
+| Reference Baseline | c30a727a34, 8400 lines. [Prior S17](../etc/evidence/t513-s17.md). |
+| Files And ABI Surface | src/ntsrv-exe, RPC and consumer contracts, service fixtures and build. |
+| Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
+| Verification | Layered Large via tools/delivery.cmd, governance, release and remote verification. |
+| Expected Markers | Costed design, retained semantics, acceptance cases and risks. |
+| Asset Needs | Current repository and existing test contracts. |
+| Reporting Requirements | [S26 evidence](../etc/evidence/t513-s26.md) |
+| Stop Conditions | Preserve working baseline and disclose unresolved behavior or verification failures. |
+| Exit Criteria | Net project reduction, seven checks, measured cost, passing gates and remote synchronization. |
+| Original Owner Request | Execute the parallel NTSRV reconstruction, measure, verify and push. |
+| Similar-Issue Sweep | DOS, WOW, native, VM, management, admission, disconnect and completion. |
+
+## S26 Delivery Record
+
+[S26](../etc/evidence/t513-s26.md) started from an empty directory and
+retained parts of the earlier implementation. NTSRV reached 7196 of 8400
+lines. The 3000-line goal and a complete rewrite remain unmet. Project
+code fell by 1223 lines. No mirror delta. Final t513s26c from-F Large
+passed 46/46 in 313272 ms with both destinations verified. T513 remains
+open. S27 has not started.
 
 ## S25 Closure Record
 
@@ -82,7 +111,7 @@ Owner accepted [P11](../etc/evidence/t513-s11.md) at 1976b58ffe.
 Common 4378 to 1719 lines, missing the 1000-line challenge by 719.
 P11 production -520 lines, project -512 with tests. From-D Large
 t513s11y passed 114 unit executions and 46/46 gates. Dual release verified.
-The planned S39 lib-win32 rebuild remains after add-on reviews.
+The planned S44 lib-win32 rebuild remains after add-on reviews.
 
 ## S10 Closure Record
 

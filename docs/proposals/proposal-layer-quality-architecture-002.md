@@ -46,6 +46,14 @@ Within a layer the order below implies no dependency between peers.
 | [S23 closed](../etc/evidence/t513-s23.md) | F | vjoy-dll | Joystick image assembly, exports and C2 provider |
 | [S24 closed](../etc/evidence/t513-s24.md) | F | wow32-dll | Thunks, native USER/GDI resource ownership and ABI |
 | [S25 closed](../etc/evidence/t513-s25.md) | F | nthook-dll | Dedicated minimum reconstruction, 100-line challenge |
+| [S26](../etc/evidence/t513-s26.md) | F | ntsrv-exe | Rebuild service ownership and transactions from empty, challenge 3000 lines |
+| S27 | F | ntvwm-exe | Rebuild native worker and presentation from empty, challenge 800 lines |
+| S28 | F | ntvdm-exe | Rebuild host composition and lifecycle from empty, challenge 1200 lines |
+| S29 | F | run16-exe | Rebuild launcher admission and completion from empty, challenge 300 lines |
+
+For S26–S29 derive contracts before implementation. Record retained code,
+whole-project cost, mirror deltas, performance and all seven quality checks.
+Only CURRENT admits a phase. Keep previous closures as historical evidence.
 
 Use the [add-on inventory](../../src/addon/README.md) and release manifest.
 Include the PE launch adapter in the driver tree. Review each paired image
@@ -55,20 +63,20 @@ templates and build tools are outside this component list.
 
 | S | Add-on image | Focus |
 | --- | --- | --- |
-| S26 | MOUSE.DRV | Shared Windows modes, mouse callbacks and disable |
-| S27 | PEHOOK16.EXE | Windows 1.x/2.x launch adapter and return |
-| S28 | SFTCON.SYS | DOS file table assumptions and installation |
-| S29 | KRNLEXEC.SYS | Kernel launch contract and restoration |
-| S30 | INSIGNIA.386 | Guest services and host boundary |
-| S31 | MLTITASK.386 | VM creation, switching and destruction |
-| S32 | W9XCORE.SYS | Real-mode services and resident state |
-| S33 | W9XCORE.386 | Protected-mode services and SYS handoff |
-| S34 | W9XFAT.SYS | Guest disk requests and error handling |
-| S35 | W9XFAT.DLL | Host disk mapping and SYS contract |
-| S36 | W9XLFN.386 | Guest long names, code pages and DOS callbacks |
-| S37 | W9XLFN.DLL | Unicode paths, mapped roots and guest contract |
-| S38 | W9XTIMER.386 | Guest timer delivery and VM lifetime |
-| S39 | W9XTIMER.DLL | Host timing, cancellation and guest contract |
+| S30 | MOUSE.DRV | Shared Windows modes, mouse callbacks and disable |
+| S31 | PEHOOK16.EXE | Windows 1.x/2.x launch adapter and return |
+| S32 | SFTCON.SYS | DOS file table assumptions and installation |
+| S33 | KRNLEXEC.SYS | Kernel launch contract and restoration |
+| S34 | INSIGNIA.386 | Guest services and host boundary |
+| S35 | MLTITASK.386 | VM creation, switching and destruction |
+| S36 | W9XCORE.SYS | Real-mode services and resident state |
+| S37 | W9XCORE.386 | Protected-mode services and SYS handoff |
+| S38 | W9XFAT.SYS | Guest disk requests and error handling |
+| S39 | W9XFAT.DLL | Host disk mapping and SYS contract |
+| S40 | W9XLFN.386 | Guest long names, code pages and DOS callbacks |
+| S41 | W9XLFN.DLL | Unicode paths, mapped roots and guest contract |
+| S42 | W9XTIMER.386 | Guest timer delivery and VM lifetime |
+| S43 | W9XTIMER.DLL | Host timing, cancellation and guest contract |
 
 For each S, trace actual callers to providers and final release. Check
 production inputs, header and link edges, runtime contracts, redundant
@@ -79,9 +87,9 @@ Count whole-project costs and C1/C2 differences separately for changes.
 Preserve the guest 386 ceiling and add-on boundary. A review does not
 authorize protected edits or require a production change.
 
-### S40 — A layer lib-win32 rebuild
+### S44 — A layer lib-win32 rebuild
 
-After S39, rebuild the project-owned part of lib-win32 from an empty
+After S43, rebuild the project-owned part of lib-win32 from an empty
 directory against the production callers remaining after the E, F and
 add-on reviews. Keep [S7](../etc/evidence/t513-s7.md) closed. Use its
 partial reconstruction as historical evidence. Prefer reusing MinHook
@@ -89,14 +97,14 @@ and report its cost separately. Derive the smallest shared API and
 internal dependencies from actual caller needs. Avoid duplicate builds
 and keep observer-only code in tests.
 
-Measure against the tree at S40 admission. Require reductions in both
+Measure against the tree at S44 admission. Require reductions in both
 lib-win32 and the remaining production components combined. Account for
 tests, build code and generated inputs separately to expose any displaced
 complexity. Apply all seven quality rules, verify performance parity or
 better on comparable workloads and run from-A Large before acceptance.
 
-### S41 — Final reconciliation
+### S45 — Final reconciliation
 
-S41 reconciles the final graph, unresolved edges, paired driver contracts,
+S45 reconciles the final graph, unresolved edges, paired driver contracts,
 size and mirror deltas, measured performance and regression evidence for
 owner acceptance. Reuse matching evidence without claiming unmeasured gains.

@@ -1,332 +1,268 @@
-/* Finite worker-launch binding below original BaseSrv record ownership.
- * This has no command queue or selection logic: srvvdm.c owns those. */
+/* The launcher's reservation pins a process object until its authenticated
+ * worker claims it. The reservation lock also protects borrowed XP streams. */
 #include <base_reservation.h>
 #include "compat/include/vdm_receipt.h"
 
-typedef struct OPENNT_BASE_RESERVATION {
+typedef struct {
     LIST_ENTRY link;
     uint64_t id;
-    DWORD launcher_pid,launcher_generation;
-    DWORD worker_pid,worker_generation;
-    ULONG task;
+    DWORD launcher,process,claim;
     HANDLE console,worker;
+    ULONG task;
     OPENNT_BASE_WORKER_KIND kind;
     DWORD native_type;
     BOOL abandoned;
-    broker_vdm_receipts streams;
-} OPENNT_BASE_RESERVATION;
+    broker_vdm_receipts streams; /* generation belongs to the launcher */
+} reservation;
 
 struct OPENNT_BASE_RESERVATIONS {
     CRITICAL_SECTION lock;
-    LIST_ENTRY entries;
-    uint64_t next;
+    LIST_ENTRY list;
+    uint64_t issued;
 };
-
-static OPENNT_BASE_RESERVATION *find(OPENNT_BASE_RESERVATIONS *state,uint64_t id)
-{
-    LIST_ENTRY *cursor;
-    for (cursor=state->entries.Flink;cursor!=&state->entries;cursor=cursor->Flink) {
-        OPENNT_BASE_RESERVATION *entry=CONTAINING_RECORD(cursor,OPENNT_BASE_RESERVATION,link);
-        if (entry->id==id) return entry;
-    }
-    return NULL;
-}
 
 BOOL OpenNtBaseReservationsInitialize(OPENNT_BASE_RESERVATIONS **output)
 {
-    OPENNT_BASE_RESERVATIONS *state;
     if (!output) return FALSE;
-    *output=NULL;
-    state=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*state));
-    if (!state) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
-    if (!InitializeCriticalSectionEx(&state->lock,0,0)) {
-        HeapFree(GetProcessHeap(),0,state); return FALSE;
-    }
-    InitializeListHead(&state->entries);state->next=1;*output=state;
-    return TRUE;
-}
-
-BOOL OpenNtBaseReservationsDestroy(OPENNT_BASE_RESERVATIONS *state)
-{
-    if (!state) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    EnterCriticalSection(&state->lock);
-    if (!IsListEmpty(&state->entries)) {
-        LeaveCriticalSection(&state->lock);SetLastError(ERROR_BUSY);return FALSE;
-    }
-    LeaveCriticalSection(&state->lock);
-    DeleteCriticalSection(&state->lock);HeapFree(GetProcessHeap(),0,state);
+    *output=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(**output));
+    if (!*output) { SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE; }
+    InitializeCriticalSection(&(*output)->lock);
+    InitializeListHead(&(*output)->list);
     return TRUE;
 }
 
 BOOL OpenNtBaseReservationsIsEmpty(OPENNT_BASE_RESERVATIONS *state)
 {
-    BOOL empty;
     if (!state) return FALSE;
     EnterCriticalSection(&state->lock);
-    empty=IsListEmpty(&state->entries);
+    BOOL empty=IsListEmpty(&state->list);
     LeaveCriticalSection(&state->lock);
     return empty;
 }
 
-DWORD OpenNtBaseReservationCreate(OPENNT_BASE_RESERVATIONS *state,DWORD launcher_pid,
-    DWORD launcher_generation,ULONG task,HANDLE console,BOOL shared_wow,uint64_t *reservation)
+BOOL OpenNtBaseReservationsDestroy(OPENNT_BASE_RESERVATIONS *state)
 {
-    return OpenNtBaseReservationCreateKind(state,launcher_pid,launcher_generation,
-        task,console,shared_wow ? OPENNT_BASE_WORKER_WOW : OPENNT_BASE_WORKER_DOS,0,reservation);
+    if (!OpenNtBaseReservationsIsEmpty(state)) {
+        SetLastError(state ? ERROR_BUSY : ERROR_INVALID_PARAMETER);
+        return FALSE;
+    }
+    DeleteCriticalSection(&state->lock);
+    return HeapFree(GetProcessHeap(),0,state);
 }
 
-DWORD OpenNtBaseReservationCreateKind(OPENNT_BASE_RESERVATIONS *state,DWORD launcher_pid,
-    DWORD launcher_generation,ULONG task,HANDLE console,OPENNT_BASE_WORKER_KIND kind,DWORD native_type,
-    uint64_t *reservation)
+static reservation *lookup(OPENNT_BASE_RESERVATIONS *state,uint64_t id)
 {
-    OPENNT_BASE_RESERVATION *entry;
-    /* A shared WOW request has no DOS ConsoleRecord in original srvvdm.c.
-     * Its launch reservation still binds one worker/task, so NULL is a valid
-     * service-local Console identity only after BaseService verifies WIN16. */
-    if (!state || !launcher_pid || !launcher_generation || !reservation ||
-        kind<OPENNT_BASE_WORKER_DOS || kind>OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER ||
+    for (LIST_ENTRY *p=state->list.Flink;p!=&state->list;p=p->Flink) {
+        reservation *r=CONTAINING_RECORD(p,reservation,link);
+        if (r->id==id) return r;
+    }
+    return NULL;
+}
+
+static DWORD check_launcher(reservation *r,DWORD pid,DWORD generation)
+{
+    if (!r) return ERROR_NOT_FOUND;
+    return r->launcher==pid && r->streams.generation==generation ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
+}
+
+DWORD OpenNtBaseReservationCreate(OPENNT_BASE_RESERVATIONS *state,DWORD pid,DWORD generation,
+    ULONG task,HANDLE console,BOOL wow,uint64_t *id)
+{
+    return OpenNtBaseReservationCreateKind(state,pid,generation,task,console,
+        wow ? OPENNT_BASE_WORKER_WOW : OPENNT_BASE_WORKER_DOS,0,id);
+}
+
+DWORD OpenNtBaseReservationCreateKind(OPENNT_BASE_RESERVATIONS *state,DWORD pid,DWORD generation,
+    ULONG task,HANDLE console,OPENNT_BASE_WORKER_KIND kind,DWORD type,uint64_t *id)
+{
+    if (!state || !pid || !generation || !id || kind<OPENNT_BASE_WORKER_DOS ||
+        kind>OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER ||
         (!console && kind!=OPENNT_BASE_WORKER_WOW && kind!=OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER) ||
         ((kind==OPENNT_BASE_WORKER_NATIVE || kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER) !=
-            OpenNtBaseNativeLaunchTypeIsValid(native_type)))
-        return ERROR_INVALID_PARAMETER;
-    *reservation=0;
-    entry=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*entry));
-    if (!entry) return ERROR_NOT_ENOUGH_MEMORY;
+            OpenNtBaseNativeLaunchTypeIsValid(type))) return ERROR_INVALID_PARAMETER;
+    *id=0;
+    DWORD error=ERROR_SUCCESS;
     EnterCriticalSection(&state->lock);
-    if(kind==OPENNT_BASE_WORKER_NATIVE) {
-        LIST_ENTRY *cursor;
-        /* Reserve-before-Create serializes native startup for this execution
-         * Console, including the interval before the worker can authenticate.
-         * DOS/WOW cardinality remains owned by the original service. */
-        for(cursor=state->entries.Flink;cursor!=&state->entries;cursor=cursor->Flink) {
-            OPENNT_BASE_RESERVATION *existing=CONTAINING_RECORD(cursor,OPENNT_BASE_RESERVATION,link);
-            if(existing->kind==kind && existing->console==console) {
-                LeaveCriticalSection(&state->lock);HeapFree(GetProcessHeap(),0,entry);
-                return ERROR_ALREADY_EXISTS;
-            }
+    /* Reserve before CreateProcess. XP owns DOS/WOW cardinality. */
+    if (kind==OPENNT_BASE_WORKER_NATIVE) {
+        for (LIST_ENTRY *p=state->list.Flink;p!=&state->list;p=p->Flink) {
+            reservation *other=CONTAINING_RECORD(p,reservation,link);
+            if (other->kind==kind && other->console==console) { error=ERROR_ALREADY_EXISTS;goto done; }
         }
     }
-    if (!state->next) { LeaveCriticalSection(&state->lock);HeapFree(GetProcessHeap(),0,entry);return ERROR_ARITHMETIC_OVERFLOW; }
-    entry->id=state->next++;
-    entry->launcher_pid=launcher_pid;entry->launcher_generation=launcher_generation;
-    entry->task=task;entry->console=console;entry->kind=kind;entry->native_type=native_type;
-    if (broker_vdm_receipts_initialize(&entry->streams,launcher_generation)) {
-        LeaveCriticalSection(&state->lock);HeapFree(GetProcessHeap(),0,entry);
-        return ERROR_INVALID_DATA;
-    }
-    InsertTailList(&state->entries,&entry->link);
-    *reservation=entry->id;
-    LeaveCriticalSection(&state->lock);
-    return ERROR_SUCCESS;
-}
-
-DWORD OpenNtBaseReservationAcceptStream(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation,
-    HANDLE stream,uint32_t *receipt)
-{
-    OPENNT_BASE_RESERVATION *entry;
-    DWORD error;
-    if (!state || !reservation || !stream || !receipt) return ERROR_INVALID_PARAMETER;
-    EnterCriticalSection(&state->lock);
-    entry=find(state,reservation);
-    if (!entry) error=ERROR_NOT_FOUND;
-    else error=broker_vdm_receipt_accept(&entry->streams,BROKER_VDM_STDIN,stream,receipt);
+    if (state->issued==UINT64_MAX) { error=ERROR_ARITHMETIC_OVERFLOW;goto done; }
+    reservation *r=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*r));
+    if (!r) { error=ERROR_NOT_ENOUGH_MEMORY;goto done; }
+    error=broker_vdm_receipts_initialize(&r->streams,generation);
+    if (error) { HeapFree(GetProcessHeap(),0,r);goto done; }
+    r->launcher=pid;r->console=console;r->task=task;
+    r->kind=kind;r->native_type=type;
+    *id=r->id=++state->issued;
+    InsertTailList(&state->list,&r->link);
+done:
     LeaveCriticalSection(&state->lock);
     return error;
 }
 
-DWORD OpenNtBaseReservationResolveStream(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation,
-    uint32_t receipt,HANDLE *stream)
-{
-    OPENNT_BASE_RESERVATION *entry;
-    DWORD error;
-    if (!state || !reservation || !receipt || !stream) return ERROR_INVALID_PARAMETER;
-    EnterCriticalSection(&state->lock);
-    entry=find(state,reservation);
-    if (!entry) error=ERROR_NOT_FOUND;
-    /* Delivery is one-way: after the broker has materialized the worker's
-     * typed RPC attachment, it must not retain another writer for the same
-     * host pipe.  The caller owns the returned source until it exports and
-     * closes it. */
-    else error=broker_vdm_receipt_take(&entry->streams,entry->launcher_generation,receipt,
-        BROKER_VDM_STDIN,stream);
-    LeaveCriticalSection(&state->lock);
-    return error;
-}
-
-OPENNT_BASE_RECEIPT_ROUTE OpenNtBaseReservationBorrowStreams(
-    OPENNT_BASE_RESERVATIONS *state,uint64_t reservation)
+OPENNT_BASE_RECEIPT_ROUTE OpenNtBaseReservationBorrowStreams(OPENNT_BASE_RESERVATIONS *state,uint64_t id)
 {
     OPENNT_BASE_RECEIPT_ROUTE route={0};
-    OPENNT_BASE_RESERVATION *entry;
-    if (!state || !reservation) return route;
+    if (!state || !id) return route;
     route.lock=&state->lock;
     EnterCriticalSection(route.lock);
-    entry=find(state,reservation);
-    if (entry) route.table=&entry->streams;
+    reservation *r=lookup(state,id);
+    if (r) route.table=&r->streams;
     LeaveCriticalSection(route.lock);
     return route;
 }
 
-DWORD OpenNtBaseReservationPrepareWorker(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation,
-    DWORD launcher_pid,DWORD launcher_generation,HANDLE worker)
+DWORD OpenNtBaseReservationResolveStream(OPENNT_BASE_RESERVATIONS *state,uint64_t id,
+    uint32_t receipt,HANDLE *stream)
 {
-    OPENNT_BASE_RESERVATION *entry;
-    HANDLE retained=NULL;
-    DWORD worker_pid;
-    if (!state || !reservation || !launcher_pid || !launcher_generation || !worker)
-        return ERROR_INVALID_PARAMETER;
-    worker_pid=GetProcessId(worker);
-    if (!worker_pid || WaitForSingleObject(worker,0)!=WAIT_TIMEOUT) return ERROR_PROCESS_ABORTED;
-    if (!DuplicateHandle(GetCurrentProcess(),worker,GetCurrentProcess(),&retained,0,FALSE,DUPLICATE_SAME_ACCESS))
-        return GetLastError();
+    if (!state || !id || !receipt || !stream) return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&state->lock);
-    entry=find(state,reservation);
-    if (!entry) { LeaveCriticalSection(&state->lock);CloseHandle(retained);return ERROR_NOT_FOUND; }
-    if (entry->launcher_pid!=launcher_pid || entry->launcher_generation!=launcher_generation) {
-        LeaveCriticalSection(&state->lock);CloseHandle(retained);return ERROR_ACCESS_DENIED;
-    }
-    if (entry->worker) { LeaveCriticalSection(&state->lock);CloseHandle(retained);return ERROR_ALREADY_EXISTS; }
-    entry->worker=retained;entry->worker_pid=worker_pid;
+    reservation *r=lookup(state,id);
+    DWORD error=r ? broker_vdm_receipt_take(&r->streams,r->streams.generation,
+        receipt,BROKER_VDM_STDIN,stream) : ERROR_NOT_FOUND;
     LeaveCriticalSection(&state->lock);
+    return error;
+}
+
+static DWORD retain_live_process(HANDLE process,HANDLE *output)
+{
+    if (!process || WaitForSingleObject(process,0)!=WAIT_TIMEOUT) return ERROR_PROCESS_ABORTED;
+    HANDLE copy;
+    if (!DuplicateHandle(GetCurrentProcess(),process,GetCurrentProcess(),&copy,0,FALSE,DUPLICATE_SAME_ACCESS))
+        return GetLastError();
+    *output=copy;
     return ERROR_SUCCESS;
 }
 
-DWORD OpenNtBaseReservationClaimWorkerKind(OPENNT_BASE_RESERVATIONS *state,DWORD worker_pid,
-    DWORD worker_generation,uint64_t *reservation,ULONG *task,HANDLE *console,
-    OPENNT_BASE_WORKER_KIND *kind,DWORD *native_type,HANDLE *worker)
+DWORD OpenNtBaseReservationPrepareWorker(OPENNT_BASE_RESERVATIONS *state,uint64_t id,
+    DWORD pid,DWORD generation,HANDLE worker)
 {
-    LIST_ENTRY *cursor;
-    HANDLE retained=NULL;
-    if (!state || !worker_pid || !worker_generation || !reservation || !task || !console || !kind || !native_type || !worker)
-        return ERROR_INVALID_PARAMETER;
-    *reservation=0;*task=0;*console=NULL;*kind=OPENNT_BASE_WORKER_DOS;*native_type=0;*worker=NULL;
+    if (!state || !id || !pid || !generation || !worker) return ERROR_INVALID_PARAMETER;
+    DWORD process=GetProcessId(worker);
+    if (!process || WaitForSingleObject(worker,0)!=WAIT_TIMEOUT) return ERROR_PROCESS_ABORTED;
     EnterCriticalSection(&state->lock);
-    for (cursor=state->entries.Flink;cursor!=&state->entries;cursor=cursor->Flink) {
-        OPENNT_BASE_RESERVATION *entry=CONTAINING_RECORD(cursor,OPENNT_BASE_RESERVATION,link);
-        if (entry->worker_pid!=worker_pid) continue;
-        if (!entry->worker || WaitForSingleObject(entry->worker,0)!=WAIT_TIMEOUT) {
-            LeaveCriticalSection(&state->lock);return ERROR_PROCESS_ABORTED;
-        }
-        if (entry->worker_generation && entry->worker_generation!=worker_generation) {
-            LeaveCriticalSection(&state->lock);return ERROR_ALREADY_EXISTS;
-        }
-        /* The launcher registered this exact worker before resuming it.  Keep
-         * that same-access duplicate for the BaseSrv worker watch: the worker
-         * self-handle used by Connect is deliberately query/synchronize-only,
-         * while the server owns selected-worker termination. */
-        if (!DuplicateHandle(GetCurrentProcess(),entry->worker,GetCurrentProcess(),&retained,
-                0,FALSE,DUPLICATE_SAME_ACCESS)) {
-            DWORD error=GetLastError();
-            LeaveCriticalSection(&state->lock);return error;
-        }
-        entry->worker_generation=worker_generation;
-        *reservation=entry->id;*task=entry->task;*console=entry->console;*kind=entry->kind;*native_type=entry->native_type;
-        LeaveCriticalSection(&state->lock);*worker=retained;return ERROR_SUCCESS;
-    }
-    LeaveCriticalSection(&state->lock);return ERROR_NOT_FOUND;
-}
-
-static DWORD retain_worker(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation,
-    DWORD pid,DWORD generation,OPENNT_BASE_WORKER_KIND *kind,DWORD *native_type,HANDLE *worker)
-{
-    OPENNT_BASE_RESERVATION *entry;
-    HANDLE retained=NULL;
-    DWORD error=ERROR_SUCCESS;
-    if (!state || !reservation || !pid || !generation || !worker) return ERROR_INVALID_PARAMETER;
-    *worker=NULL;
-    if (kind) {
-        *kind=OPENNT_BASE_WORKER_DOS;
-        *native_type=0;
-    }
-    EnterCriticalSection(&state->lock);
-    entry=find(state,reservation);
-    if (!entry) error=ERROR_NOT_FOUND;
-    else if (entry->launcher_pid!=pid || entry->launcher_generation!=generation) error=ERROR_ACCESS_DENIED;
-    else if (kind && ((entry->kind!=OPENNT_BASE_WORKER_NATIVE && entry->kind!=OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER) ||
-        !OpenNtBaseNativeLaunchTypeIsValid(entry->native_type) ||
-        (entry->kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER)==OpenNtBaseNativeLaunchTypeIsText(entry->native_type)))
-        error=ERROR_INVALID_STATE;
-    else if (!entry->worker || WaitForSingleObject(entry->worker,0)!=WAIT_TIMEOUT) error=ERROR_PROCESS_ABORTED;
-    else if (!DuplicateHandle(GetCurrentProcess(),entry->worker,GetCurrentProcess(),&retained,
-            0,FALSE,DUPLICATE_SAME_ACCESS)) error=GetLastError();
-    else {
-        *worker=retained;
-        if (kind) {
-            *kind=entry->kind;
-            *native_type=entry->native_type;
-        }
+    reservation *r=lookup(state,id);
+    DWORD error=check_launcher(r,pid,generation);
+    if (!error) {
+        if(r->worker)error=ERROR_ALREADY_EXISTS;
+        else if(!DuplicateHandle(GetCurrentProcess(),worker,GetCurrentProcess(),&r->worker,0,FALSE,DUPLICATE_SAME_ACCESS))error=GetLastError();
+        else r->process=process;
     }
     LeaveCriticalSection(&state->lock);
     return error;
 }
 
-DWORD OpenNtBaseReservationRetainWorker(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation,
+DWORD OpenNtBaseReservationClaimWorkerKind(OPENNT_BASE_RESERVATIONS *state,DWORD pid,
+    DWORD generation,uint64_t *id,ULONG *task,HANDLE *console,
+    OPENNT_BASE_WORKER_KIND *kind,DWORD *type,HANDLE *worker)
+{
+    if (!state || !pid || !generation || !id || !task || !console || !kind || !type || !worker)
+        return ERROR_INVALID_PARAMETER;
+    *id=0;*task=0;*console=NULL;*kind=OPENNT_BASE_WORKER_DOS;*type=0;*worker=NULL;
+    DWORD error=ERROR_NOT_FOUND;
+    EnterCriticalSection(&state->lock);
+    for (LIST_ENTRY *p=state->list.Flink;p!=&state->list;p=p->Flink) {
+        reservation *r=CONTAINING_RECORD(p,reservation,link);
+        if (r->process!=pid) continue;
+        error=retain_live_process(r->worker,worker);
+        if(!error && r->claim && r->claim!=generation) {
+            CloseHandle(*worker);*worker=NULL;error=ERROR_ALREADY_EXISTS;
+        }
+        if (!error) {
+            r->claim=generation;
+            *id=r->id;*task=r->task;*console=r->console;*kind=r->kind;*type=r->native_type;
+        }
+        break;
+    }
+    LeaveCriticalSection(&state->lock);
+    return error;
+}
+
+static DWORD retain(OPENNT_BASE_RESERVATIONS *state,uint64_t id,DWORD pid,DWORD generation,
+    OPENNT_BASE_WORKER_KIND *kind,DWORD *type,HANDLE *worker)
+{
+    if (!state || !id || !pid || !generation || !worker) return ERROR_INVALID_PARAMETER;
+    *worker=NULL;
+    EnterCriticalSection(&state->lock);
+    reservation *r=lookup(state,id);
+    DWORD error=check_launcher(r,pid,generation);
+    if (!error && kind && (!OpenNtBaseNativeLaunchTypeIsValid(r->native_type) ||
+        (r->kind==OPENNT_BASE_WORKER_NATIVE)!=OpenNtBaseNativeLaunchTypeIsText(r->native_type)))
+        error=ERROR_INVALID_STATE;
+    if (!error) error=retain_live_process(r->worker,worker);
+    if (!error && kind) { *kind=r->kind;*type=r->native_type; }
+    LeaveCriticalSection(&state->lock);
+    return error;
+}
+
+DWORD OpenNtBaseReservationRetainWorker(OPENNT_BASE_RESERVATIONS *state,uint64_t id,
     DWORD pid,DWORD generation,HANDLE *worker)
 {
-    return retain_worker(state,reservation,pid,generation,NULL,NULL,worker);
+    return retain(state,id,pid,generation,NULL,NULL,worker);
 }
 
-DWORD OpenNtBaseReservationRetainNativeWorker(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation,
-    DWORD pid,DWORD generation,OPENNT_BASE_WORKER_KIND *kind,DWORD *native_type,HANDLE *worker)
+DWORD OpenNtBaseReservationRetainNativeWorker(OPENNT_BASE_RESERVATIONS *state,uint64_t id,
+    DWORD pid,DWORD generation,OPENNT_BASE_WORKER_KIND *kind,DWORD *type,HANDLE *worker)
 {
-    if (!kind || !native_type) return ERROR_INVALID_PARAMETER;
-    return retain_worker(state,reservation,pid,generation,kind,native_type,worker);
+    if (!kind || !type) return ERROR_INVALID_PARAMETER;
+    *kind=OPENNT_BASE_WORKER_DOS;*type=0;
+    return retain(state,id,pid,generation,kind,type,worker);
 }
 
-BOOL OpenNtBaseReservationAbandon(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation)
+BOOL OpenNtBaseReservationAbandon(OPENNT_BASE_RESERVATIONS *state,uint64_t id)
 {
-    OPENNT_BASE_RESERVATION *entry;
-    BOOL claimed=FALSE;
     EnterCriticalSection(&state->lock);
-    entry=find(state,reservation);
-    if (entry) {
-        claimed=entry->worker_generation!=0;
-        entry->abandoned=TRUE;
-        if (!claimed && entry->worker)
-            TerminateProcess(entry->worker,ERROR_PROCESS_ABORTED);
+    reservation *r=lookup(state,id);
+    BOOL claimed=r && r->claim;
+    if (r) {
+        r->abandoned=TRUE;
+        if (!claimed && r->worker) TerminateProcess(r->worker,ERROR_PROCESS_ABORTED);
     }
     LeaveCriticalSection(&state->lock);
     return claimed;
 }
 
-void OpenNtBaseReservationCollectAbandoned(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation)
+static void discard(reservation *r)
 {
-    OPENNT_BASE_RESERVATION *entry;
+    RemoveEntryList(&r->link);
+    broker_vdm_receipts_drain(&r->streams);
+    if (r->worker) CloseHandle(r->worker);
+    HeapFree(GetProcessHeap(),0,r);
+}
+
+void OpenNtBaseReservationCollectAbandoned(OPENNT_BASE_RESERVATIONS *state,uint64_t id)
+{
     EnterCriticalSection(&state->lock);
-    entry=find(state,reservation);
-    if (entry && entry->abandoned && entry->worker &&
-        WaitForSingleObject(entry->worker,0)==WAIT_OBJECT_0)
-        OpenNtBaseReservationRelease(state,reservation,entry->launcher_pid,entry->launcher_generation);
+    reservation *r=lookup(state,id);
+    if (r && r->abandoned && r->worker && WaitForSingleObject(r->worker,0)==WAIT_OBJECT_0) discard(r);
     LeaveCriticalSection(&state->lock);
 }
 
-static DWORD release_reservation(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation,
-    DWORD pid,DWORD generation,BOOL worker)
+static DWORD release(OPENNT_BASE_RESERVATIONS *state,uint64_t id,DWORD pid,DWORD generation,BOOL worker)
 {
-    OPENNT_BASE_RESERVATION *entry;
-    if (!state || !reservation || !pid || !generation) return ERROR_INVALID_PARAMETER;
+    if (!state || !id || !pid || !generation) return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&state->lock);
-    entry=find(state,reservation);
-    if (!entry) { LeaveCriticalSection(&state->lock);return ERROR_NOT_FOUND; }
-    if (worker ? (entry->worker_pid!=pid || entry->worker_generation!=generation) :
-                 (entry->launcher_pid!=pid || entry->launcher_generation!=generation)) {
-        LeaveCriticalSection(&state->lock);return ERROR_ACCESS_DENIED;
+    reservation *r=lookup(state,id);
+    DWORD error=ERROR_NOT_FOUND;
+    if (r) {
+        if (!worker) error=check_launcher(r,pid,generation);
+        else error=r->process==pid && r->claim==generation ? ERROR_SUCCESS : ERROR_ACCESS_DENIED;
+        if (!error) discard(r);
     }
-    RemoveEntryList(&entry->link);LeaveCriticalSection(&state->lock);
-    broker_vdm_receipts_drain(&entry->streams);
-    if (entry->worker) CloseHandle(entry->worker);
-    HeapFree(GetProcessHeap(),0,entry);
-    return ERROR_SUCCESS;
+    LeaveCriticalSection(&state->lock);
+    return error;
 }
 
-DWORD OpenNtBaseReservationRelease(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation,
-    DWORD pid,DWORD generation)
+DWORD OpenNtBaseReservationRelease(OPENNT_BASE_RESERVATIONS *state,uint64_t id,DWORD pid,DWORD generation)
 {
-    return release_reservation(state,reservation,pid,generation,FALSE);
+    return release(state,id,pid,generation,FALSE);
 }
 
-DWORD OpenNtBaseReservationReleaseWorker(OPENNT_BASE_RESERVATIONS *state,uint64_t reservation,
-    DWORD pid,DWORD generation)
+DWORD OpenNtBaseReservationReleaseWorker(OPENNT_BASE_RESERVATIONS *state,uint64_t id,DWORD pid,DWORD generation)
 {
-    return release_reservation(state,reservation,pid,generation,TRUE);
+    return release(state,id,pid,generation,TRUE);
 }

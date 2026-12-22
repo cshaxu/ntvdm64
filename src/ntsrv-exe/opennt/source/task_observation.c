@@ -1,394 +1,284 @@
-/* Project-added read-only process facts. No execution, scheduler, receipts,
- * Console membership, Job objects or process termination belongs here. */
+/* Observations only decorate live tasks. Execution and result ownership stay
+ * with the workers. All accesses except the event-only callback are serialized. */
 #include <service_internal.h>
 #include "lib-win32/process-image/native_image.h"
 #include "lib-win32/process-observation/observation.h"
 #include <wchar.h>
+#include <stdlib.h>
 
-typedef struct SERVICE_OBSERVATION {
+typedef OPENNT_BASE_SERVICE Service;
+typedef struct {
     LIST_ENTRY link;
-    OPENNT_BASE_SERVICE *service;
-    DWORD generation,direct_request;
-    uint64_t occurrence,direct;
-    DWORD psp;
     HANDLE process,wait;
+    DWORD generation;
+    uint64_t occurrence,direct;
     common_task_trace_node row;
-} SERVICE_OBSERVATION;
+} Fact;
+#define FACTS(f,s) for(LIST_ENTRY *it=(s)->observations.Flink,*next;it!=&(s)->observations && (next=it->Flink);it=next) \
+    for(Fact *f=CONTAINING_RECORD(it,Fact,link);f;f=NULL)
 
-static SERVICE_OBSERVATION *observation_process(OPENNT_BASE_SERVICE *service,HANDLE process)
+static Fact *process_fact(Service *s,HANDLE process)
 {
-    LIST_ENTRY *link;
-    SERVICE_COMPARE_HANDLES same=service ? service->compare_handles : NULL;
-    if(!same)return NULL;
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink) {
-        SERVICE_OBSERVATION *node=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        if(node->process && same(node->process,process))return node;
-    }
+    FACTS(f,s) if(f->process && s->compare_handles(f->process,process))return f;
     return NULL;
 }
-
-static VOID CALLBACK observation_exit(void *context,BOOLEAN timed_out)
+static VOID CALLBACK notify(void *event,BOOLEAN timeout)
 {
-    OPENNT_BASE_SERVICE *service=context;
-    if(timed_out)return; /* FALSE means the process object was signalled. */
-    /* Same event-only callback shape as existing GUI cleanup. It never takes
-     * the service lock, so the owner can drain it while deleting the node. */
-    (void)SetEvent(service->frontend_lifetime_changed);
+    if(!timeout)SetEvent(event);
 }
-
-static void observation_delete(SERVICE_OBSERVATION *node)
+static void discard(Service *s,Fact *f)
 {
-    RemoveEntryList(&node->link);--node->service->observation_count;
-    if(node->wait && !UnregisterWaitEx(node->wait,INVALID_HANDLE_VALUE))
+    RemoveEntryList(&f->link);
+    --s->observation_count;
+    if(f->wait && !UnregisterWaitEx(f->wait,INVALID_HANDLE_VALUE))
         RaiseFailFastException(NULL,NULL,0);
-    if(node->process)CloseHandle(node->process);
-    HeapFree(GetProcessHeap(),0,node);
+    if(f->process)CloseHandle(f->process);
+    free(f);
 }
-void service_observation_prune(OPENNT_BASE_SERVICE *service)
+void service_observation_stop(Service *s)
 {
-    LIST_ENTRY *link=service->observations.Flink;
-    while(link!=&service->observations) {
-        SERVICE_OBSERVATION *node=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        link=link->Flink;
-        if(!node->process || WaitForSingleObject(node->process,0)!=WAIT_OBJECT_0)continue;
-        /* Preserve only a presentation bit on an existing unconsumed Direct
-         * record. Its actual result still comes from NTVWM, never this wait. */
-        if(node->direct_request) {
-            LIST_ENTRY *owner;
-            for(owner=service->connections.Flink;owner!=&service->connections;owner=owner->Flink) {
-                OPENNT_BASE_CONNECTION *connection=CONTAINING_RECORD(owner,OPENNT_BASE_CONNECTION,service_link);
-                LIST_ENTRY *record_link;
-                for(record_link=connection->win32records.Flink;record_link!=&connection->win32records;record_link=record_link->Flink) {
-                    OPENNT_BASE_WIN32RECORD *record=CONTAINING_RECORD(record_link,OPENNT_BASE_WIN32RECORD,link);
-                    if(record->worker_generation==node->generation && record->request==node->direct_request)
-                        record->observation_exited=TRUE;
-                }
+    FACTS(f,s) discard(s,f);
+}
+void service_observation_prune(Service *s)
+{
+    FACTS(f,s) {
+        if(!f->process || WaitForSingleObject(f->process,0)!=WAIT_OBJECT_0)continue;
+        if(f->row.task) {
+            OPENNT_BASE_CONNECTION *c=service_connection_by_generation(s,f->generation);
+            if(c)for(LIST_ENTRY *p=c->win32records.Flink;p!=&c->win32records;p=p->Flink) {
+                OPENNT_BASE_WIN32RECORD *r=CONTAINING_RECORD(p,OPENNT_BASE_WIN32RECORD,link);
+                if(r->request==f->row.task && r->worker_generation==f->generation)
+                    r->observation_exited=TRUE;
             }
         }
-        observation_delete(node);
+        discard(s,f);
     }
 }
-void service_observation_dos_forget(OPENNT_BASE_SERVICE *service,DWORD generation,uint64_t identity)
+void service_observation_dos_forget(Service *s,DWORD generation,uint64_t identity)
 {
-    LIST_ENTRY *link;
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink) {
-        SERVICE_OBSERVATION *node=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        if(node->generation==generation && !node->process && node->row.node==identity &&
-            node->row.relation==TASK_TRACE_DIRECT) {observation_delete(node);return;}
-    }
+    FACTS(f,s) if(!f->process && f->generation==generation && f->row.node==identity &&
+        f->row.relation==TASK_TRACE_DIRECT) {discard(s,f);return;}
 }
-
-void service_observation_dos_retire(OPENNT_BASE_SERVICE *service,DWORD generation)
+void service_observation_dos_retire(Service *s,DWORD generation)
 {
-    LIST_ENTRY *link=service->observations.Flink;
-    while(link!=&service->observations) {
-        SERVICE_OBSERVATION *node=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        link=link->Flink;
-        if(node->generation==generation && !node->process)observation_delete(node);
-    }
+    FACTS(f,s) if(!f->process && f->generation==generation)discard(s,f);
 }
 
-static DWORD observation_add(OPENNT_BASE_SERVICE *service,DWORD generation,
-    DWORD direct_request,HANDLE process,uint64_t parent,DWORD flags,SERVICE_OBSERVATION **out)
+static DWORD reserve_fact(Service *s,DWORD generation,Fact **out)
 {
-    SERVICE_OBSERVATION *node;
-    DWORD machine=0,subsystem=0,error,capacity=ARRAYSIZE(node->row.image);
-    LIST_ENTRY *link;uint32_t per_worker=0;
-    *out=NULL;
-    if(service->observation_count>=SERVICE_OBSERVATION_MAX || service->next_observation==UINT32_MAX)
+    if(s->observation_count>=SERVICE_OBSERVATION_MAX || s->next_observation==UINT32_MAX)
         return ERROR_NOT_ENOUGH_QUOTA;
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink)
-        if(CONTAINING_RECORD(link,SERVICE_OBSERVATION,link)->generation==generation)++per_worker;
-    if(per_worker==TASK_TRACE_MAX_NODES)return ERROR_NOT_ENOUGH_QUOTA;
-    node=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*node));
+    unsigned count=0;
+    FACTS(f,s) if(f->generation==generation && ++count>=TASK_TRACE_MAX_NODES)
+        return ERROR_NOT_ENOUGH_QUOTA;
+    Fact *node=calloc(1,sizeof(*node));
     if(!node)return ERROR_NOT_ENOUGH_MEMORY;
-    if(!win32_process_observation_retain(process,&node->process)) {
-        error=GetLastError();HeapFree(GetProcessHeap(),0,node);return error;
-    }
-    node->service=service;node->generation=generation;node->direct_request=direct_request;
-    node->row.node=(UINT64_C(1)<<32)|++service->next_observation;
-    node->row.entered_order=service->next_observation;
-    node->row.created_filetime=win32_process_observation_created(node->process);
-    node->row.process_id=GetProcessId(node->process);
-    node->row.parent=parent;
-    node->row.task=direct_request;
-    node->row.relation=direct_request ? TASK_TRACE_DIRECT : TASK_TRACE_OBSERVED;
-    node->row.source=direct_request ? TASK_TRACE_SOURCE_RECORD : TASK_TRACE_SOURCE_HOOK;
-    node->row.kind=UINT32_MAX; /* Missing native image must not look like DOS. */
-    node->row.state=TASK_TRACE_LIVE;
-    if(flags&CREATE_SUSPENDED)node->row.flags|=TASK_TRACE_REQUESTED_SUSPENDED;
-    error=win32_native_process_image(node->process,&machine,&subsystem);
-    if(!error)node->row.kind=machine==IMAGE_FILE_MACHINE_AMD64 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32;
-    else node->row.state=TASK_TRACE_UNCERTAIN; /* Missing image is not launch failure. */
-    if(!QueryFullProcessImageNameW(node->process,0,node->row.image,&capacity))
-        lstrcpyW(node->row.image,L"<UNKNOWN>");
-    /* Insert CREATE under the lock before a signalled-process callback may
-     * run. Failed registration has no callback and rolls back only this fact. */
-    InsertTailList(&service->observations,&node->link);++service->observation_count;
-    if(!RegisterWaitForSingleObject(&node->wait,node->process,observation_exit,service,INFINITE,WT_EXECUTEONLYONCE)) {
-        error=GetLastError();RemoveEntryList(&node->link);--service->observation_count;
-        CloseHandle(node->process);HeapFree(GetProcessHeap(),0,node);return error;
-    }
-    *out=node;return ERROR_SUCCESS;
+    node->generation=generation;
+    node->row.entered_order=++s->next_observation;
+    node->row.node=(UINT64_C(1)<<32)|node->row.entered_order;
+    ++s->observation_count;
+    InsertTailList(&s->observations,&node->link);
+    *out=node;
+    return 0;
 }
-
-void service_observation_bind(OPENNT_BASE_SERVICE *service,DWORD generation,
-    DWORD request,HANDLE target)
+static DWORD native_fact(Service *s,DWORD generation,HANDLE target,DWORD request,
+    uint64_t parent,DWORD flags,uint64_t *id)
 {
-    SERVICE_OBSERVATION *node;
-    service_observation_prune(service);
-    /* Optional diagnostics: failure must not change Direct bind/resume. */
-    if(!observation_process(service,target))
-        (void)observation_add(service,generation,request,target,0,0,&node);
-}
-
-DWORD OpenNtBaseServiceObserveNativeCreation(OPENNT_BASE_SERVICE *service,HANDLE reporter,
-    HANDLE child,DWORD flags,uint64_t *identity)
-{
-    SERVICE_OBSERVATION *parent,*node;
-    ULONG_PTR parent_pid=0;
-    DWORD error=ERROR_ACCESS_DENIED;
-    if(!identity)return ERROR_INVALID_PARAMETER;
-    *identity=0;
-    if(!service || !reporter || !child)return ERROR_INVALID_PARAMETER;
-    error=win32_process_observation_parent(child,&parent_pid);
+    Fact *f;
+    DWORD error=reserve_fact(s,generation,&f);
     if(error)return error;
+    HANDLE retained;
+    if(!win32_process_observation_retain(target,&retained)) {
+        error=GetLastError();
+        discard(s,f);
+        return error;
+    }
+    f->process=retained;
+    if(!RegisterWaitForSingleObject(&f->wait,retained,notify,s->frontend_lifetime_changed,
+        INFINITE,WT_EXECUTEONLYONCE)) {
+        error=GetLastError();
+        f->wait=NULL;
+        discard(s,f);
+        return error;
+    }
+    common_task_trace_node *r=&f->row;
+    DWORD machine,subsystem,n=ARRAYSIZE(r->image);
+    r->parent=parent;
+    r->task=request;
+    r->relation=request ? TASK_TRACE_DIRECT : TASK_TRACE_OBSERVED;
+    r->source=request ? TASK_TRACE_SOURCE_RECORD : TASK_TRACE_SOURCE_HOOK;
+    r->process_id=GetProcessId(f->process);
+    r->created_filetime=win32_process_observation_created(f->process);
+    if(flags&CREATE_SUSPENDED)r->flags|=TASK_TRACE_REQUESTED_SUSPENDED;
+    error=win32_native_process_image(f->process,&machine,&subsystem);
+    r->state=error ? TASK_TRACE_UNCERTAIN : TASK_TRACE_LIVE;
+    r->kind=error ? UINT32_MAX : machine==IMAGE_FILE_MACHINE_AMD64 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32;
+    if(!QueryFullProcessImageNameW(f->process,0,r->image,&n))lstrcpyW(r->image,L"<UNKNOWN>");
+    *id=r->node;
+    return 0;
+}
+void service_observation_bind(Service *s,DWORD generation,DWORD request,HANDLE target)
+{
+    uint64_t unused;
+    service_observation_prune(s);
+    if(!process_fact(s,target))native_fact(s,generation,target,request,0,0,&unused);
+}
+DWORD OpenNtBaseServiceObserveNativeCreation(Service *s,HANDLE reporter,HANDLE child,DWORD flags,uint64_t *id)
+{
+    if(!id)return ERROR_INVALID_PARAMETER;
+    *id=0;
+    if(!s || !reporter || !child)return ERROR_INVALID_PARAMETER;
+    ULONG_PTR pid;
+    DWORD error=win32_process_observation_parent(child,&pid);
+    if(error)return error;
+    if(pid!=GetProcessId(reporter))return ERROR_NOT_SUPPORTED;
+    EnterCriticalSection(&s->lock);
+    service_observation_prune(s);
+    Fact *parent=process_fact(s,reporter);
     error=ERROR_ACCESS_DENIED;
-    /* Parent overrides/unsupported ancestry remain gaps. A known reporter
-     * cannot nominate some unrelated same-user process as its own child. */
-    if(parent_pid!=(ULONG_PTR)GetProcessId(reporter))return ERROR_NOT_SUPPORTED;
-    EnterCriticalSection(&service->lock);
-    service_observation_prune(service);
-    parent=observation_process(service,reporter);
-    if(!parent || !service_find_worker_watch(service,parent->generation))goto done;
-    node=observation_process(service,child);
-    if(node) {
-        if(node->generation==parent->generation && node->row.parent==parent->row.node)
-            {*identity=node->row.node;error=ERROR_SUCCESS;} /* Idempotent actual object, not PID replay. */
-        goto done;
-    }
-    error=observation_add(service,parent->generation,0,child,parent->row.node,flags,&node);
-    if(error==ERROR_NOT_ENOUGH_QUOTA)parent->row.flags|=TASK_TRACE_TRUNCATED;
-    if(!error)*identity=node->row.node;
-done:
-    LeaveCriticalSection(&service->lock);return error;
-}
-
-uint64_t service_observation_direct_id(OPENNT_BASE_SERVICE *service,DWORD generation,DWORD request)
-{
-    LIST_ENTRY *link;
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink) {
-        SERVICE_OBSERVATION *node=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        if(node->generation==generation && node->direct_request==request)return node->row.node;
-    }
-    return request;
-}
-
-void service_observation_copy(OPENNT_BASE_SERVICE *service,DWORD generation,
-    common_task_trace_node *rows,uint32_t *count,uint32_t *coverage)
-{
-    LIST_ENTRY *link;uint32_t index;
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink) {
-        SERVICE_OBSERVATION *node=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        if(node->generation!=generation)continue;
-        *coverage|=node->row.flags&TASK_TRACE_TRUNCATED;
-        for(index=0;index<*count;++index)if(rows[index].node==node->row.node)break;
-        if(index<*count) {
-            /* Independent process state never completes the execution record. */
-            rows[index].state=node->row.state;rows[index].flags|=node->row.flags;
-            rows[index].reserved=node->row.reserved;
-            rows[index].dos_psp=node->row.dos_psp;
-            rows[index].entered_order=node->row.entered_order;
-            rows[index].created_filetime=node->row.created_filetime;
-        } else if(*count<TASK_TRACE_MAX_NODES) {
-            rows[*count]=node->row;
-            ++*count;
-        } else *coverage|=TASK_TRACE_TRUNCATED;
-    }
-}
-
-DWORD service_observation_dos_bind(OPENNT_BASE_SERVICE *service,DWORD generation,
-    uint64_t identity,DWORD task,PCWSTR image)
-{
-    LIST_ENTRY *link;uint32_t per_worker=0;SERVICE_OBSERVATION *node;
-    if(!identity)return ERROR_INVALID_PARAMETER;
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink) {
-        node=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        if(node->generation!=generation)continue;
-        if(node->row.node==identity)return node->row.kind==MANAGEMENT_KIND_DOS ? ERROR_SUCCESS : ERROR_INVALID_DATA;
-        ++per_worker;
-    }
-    if(service->observation_count>=SERVICE_OBSERVATION_MAX || per_worker>=TASK_TRACE_MAX_NODES ||
-        service->next_observation==UINT32_MAX)
-        return ERROR_NOT_ENOUGH_QUOTA;
-    node=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*node));
-    if(!node)return ERROR_NOT_ENOUGH_MEMORY;
-    node->service=service;node->generation=generation;node->direct=identity;
-    node->direct_request=UINT32_MAX; /* DOS Direct identity, not a native request. */
-    node->row.node=identity;node->row.task=task;node->row.relation=TASK_TRACE_DIRECT;
-    node->row.entered_order=++service->next_observation;
-    node->row.source=TASK_TRACE_SOURCE_RECORD;node->row.kind=MANAGEMENT_KIND_DOS;
-    node->row.state=TASK_TRACE_UNCERTAIN; /* Delivery does not prove guest entry. */
-    lstrcpynW(node->row.image,image && image[0] ? image : L"<UNKNOWN>",260);
-    InsertTailList(&service->observations,&node->link);++service->observation_count;
-    return ERROR_SUCCESS;
-}
-
-DWORD OpenNtBaseServiceObserveDosEvent(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,const common_dos_observation *fact,BOOL gap)
-{
-    OPENNT_BASE_SERVICE *service;OPENNT_BASE_WORKER_WATCH *watch;
-    SERVICE_OBSERVATION *root=NULL,*node=NULL,*parent=NULL;LIST_ENTRY *link;
-    uint32_t per_worker=0;DWORD error=ERROR_NOT_FOUND;
-    if(!connection || !fact || !OpenNtBaseServicePeer(connection,pid,generation))return ERROR_ACCESS_DENIED;
-    if(fact->flags || fact->psp>UINT16_MAX || fact->parent_psp>UINT16_MAX ||
-        (fact->occurrence && fact->occurrence==fact->parent) ||
-        (fact->event!=DOS_OBSERVATION_GAP && (!fact->occurrence || !fact->psp || !fact->direct)) ||
-        (fact->event!=DOS_OBSERVATION_ENTER && fact->event!=DOS_OBSERVATION_EXIT && fact->event!=DOS_OBSERVATION_GAP) ||
-        wcsnlen(fact->image,260)==260)return ERROR_INVALID_DATA;
-    service=connection->service;EnterCriticalSection(&service->lock);
-    watch=service_find_worker_watch(service,generation);
-    if(!watch || watch->wow || watch->kind==OPENNT_BASE_WORKER_NATIVE || !connection->process.fVDM)
-        {error=ERROR_ACCESS_DENIED;goto done;}
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink) {
-        SERVICE_OBSERVATION *item=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        if(item->generation!=generation)continue;
-        ++per_worker;
-        if(item->row.node==fact->direct && item->row.relation==TASK_TRACE_DIRECT &&
-            item->row.kind==MANAGEMENT_KIND_DOS && !item->process)root=item;
-        if(item->occurrence && item->occurrence==fact->occurrence)node=item;
-        if(item->occurrence && item->occurrence==fact->parent)parent=item;
-        if(gap || fact->event==DOS_OBSERVATION_GAP)item->row.flags|=TASK_TRACE_GAP_OBSERVATION;
-    }
-    if(fact->event==DOS_OBSERVATION_GAP){error=ERROR_SUCCESS;goto done;}
-    if(node) {
-        if(node->direct!=fact->direct)
-            {error=root ? ERROR_INVALID_DATA : ERROR_NOT_FOUND;goto done;}
-        if(node->psp!=fact->psp){error=ERROR_INVALID_DATA;goto done;}
-        if(fact->event==DOS_OBSERVATION_EXIT) {
-            if(node->row.relation==TASK_TRACE_DIRECT) {
-                LIST_ENTRY *label_link;
-                for(label_link=watch->management_labels.Flink;label_link!=&watch->management_labels;label_link=label_link->Flink) {
-                    OPENNT_BASE_MANAGEMENT_LABEL *label=CONTAINING_RECORD(label_link,OPENNT_BASE_MANAGEMENT_LABEL,link);
-                    if(label->identity==node->row.node)label->observation_exited=TRUE;
-                }
-            }
-            observation_delete(node);
+    if(parent && service_find_worker_watch(s,parent->generation)) {
+        Fact *existing=process_fact(s,child);
+        if(!existing) {
+            error=native_fact(s,parent->generation,child,0,parent->row.node,flags,id);
+            if(error==ERROR_NOT_ENOUGH_QUOTA)parent->row.flags|=TASK_TRACE_TRUNCATED;
+        } else if(existing->generation==parent->generation && existing->row.parent==parent->row.node) {
+            *id=existing->row.node;
+            error=0;
         }
-        error=ERROR_SUCCESS;goto done;
     }
-    if(fact->event==DOS_OBSERVATION_EXIT || fact->occurrence<=watch->last_dos_occurrence)
-        {error=ERROR_SUCCESS;goto done;} /* Ordered source replay, no tombstone registry. */
-    if(!root)goto done; /* Actual delivered Direct identity, not current task. */
-    if(fact->parent && (!parent || parent==root && !root->occurrence))
-        {root->row.flags|=TASK_TRACE_GAP_OBSERVATION;parent=NULL;}
-    if(parent && parent->psp!=fact->parent_psp){error=ERROR_INVALID_DATA;goto done;}
+    LeaveCriticalSection(&s->lock);
+    return error;
+}
+
+uint64_t service_observation_direct_id(Service *s,DWORD generation,DWORD request)
+{
+    FACTS(f,s) if(f->process && f->generation==generation && f->row.task==request &&
+        f->row.state!=TASK_TRACE_EXITED)return f->row.node;
+    return 0;
+}
+void service_observation_copy(Service *s,DWORD generation,common_task_trace_node *rows,
+    uint32_t *count,uint32_t *coverage)
+{
+    uint32_t direct=*count;
+    FACTS(f,s) {
+        if(f->generation!=generation)continue;
+        common_task_trace_node *r=&f->row;
+        *coverage|=r->flags&TASK_TRACE_TRUNCATED;
+        uint32_t i=0;
+        if(r->relation==TASK_TRACE_DIRECT)while(i<direct && rows[i].node!=r->node)++i;
+        else i=direct;
+        if(i<direct) {
+            rows[i].state=r->state;
+            rows[i].flags|=r->flags;
+            rows[i].dos_psp=r->dos_psp;
+            rows[i].entered_order=r->entered_order;
+            rows[i].created_filetime=r->created_filetime;
+        } else if(*count<TASK_TRACE_MAX_NODES)rows[(*count)++]=*r;
+        else *coverage|=TASK_TRACE_TRUNCATED;
+    }
+}
+
+static DWORD dos_fact(Service *s,DWORD generation,uint64_t direct,DWORD task,PCWSTR image,
+    BOOL admitted,Fact **out)
+{
+    DWORD error=reserve_fact(s,generation,out);
+    if(error)return error;
+    (*out)->direct=direct;
+    common_task_trace_node *r=&(*out)->row;
+    if(admitted)r->node=direct;
+    r->relation=admitted ? TASK_TRACE_DIRECT : TASK_TRACE_OBSERVED;
+    r->source=admitted ? TASK_TRACE_SOURCE_RECORD : TASK_TRACE_SOURCE_DOS;
+    r->kind=MANAGEMENT_KIND_DOS;
+    r->task=task;
+    r->state=TASK_TRACE_UNCERTAIN;
+    lstrcpynW(r->image,image && *image ? image : L"<UNKNOWN>",ARRAYSIZE(r->image));
+    return 0;
+}
+DWORD service_observation_dos_bind(Service *s,DWORD generation,uint64_t id,DWORD task,PCWSTR image)
+{
+    if(!id)return ERROR_INVALID_PARAMETER;
+    FACTS(f,s) if(f->generation==generation && f->row.node==id)
+        return f->row.kind==MANAGEMENT_KIND_DOS ? 0 : ERROR_INVALID_DATA;
+    Fact *created;
+    return dos_fact(s,generation,id,task,image,TRUE,&created);
+}
+static DWORD record_dos(OPENNT_BASE_WORKER_WATCH *watch,Service *s,DWORD gen,
+    const common_dos_observation *e,BOOL gap)
+{
+    Fact *root=NULL,*node=NULL,*parent=NULL;
+    FACTS(f,s) {
+        if(f->generation!=gen)continue;
+        if(!f->process && f->row.node==e->direct && f->row.relation==TASK_TRACE_DIRECT)root=f;
+        if(f->occurrence && f->occurrence==e->occurrence)node=f;
+        if(f->occurrence && f->occurrence==e->parent)parent=f;
+        if(gap || e->event==DOS_OBSERVATION_GAP)f->row.flags|=TASK_TRACE_GAP_OBSERVATION;
+    }
+    if(e->event==DOS_OBSERVATION_GAP)return 0;
+    if(node) {
+        if(node->direct!=e->direct)return root ? ERROR_INVALID_DATA : ERROR_NOT_FOUND;
+        if(node->row.dos_psp!=e->psp)return ERROR_INVALID_DATA;
+        if(e->event==DOS_OBSERVATION_EXIT) {
+            if(node==root)for(LIST_ENTRY *p=watch->management_labels.Flink;p!=&watch->management_labels;p=p->Flink) {
+                OPENNT_BASE_MANAGEMENT_LABEL *l=CONTAINING_RECORD(p,OPENNT_BASE_MANAGEMENT_LABEL,link);
+                if(l->identity==e->direct)l->observation_exited=TRUE;
+            }
+            discard(s,node);
+        }
+        return 0;
+    }
+    if(e->event==DOS_OBSERVATION_EXIT || e->occurrence<=watch->last_dos_occurrence)return 0;
+    if(!root)return ERROR_NOT_FOUND;
+    if(e->parent && !parent)root->row.flags|=TASK_TRACE_GAP_OBSERVATION;
+    if(parent && parent->row.dos_psp!=e->parent_psp)return ERROR_INVALID_DATA;
     if(!root->occurrence)node=root;
     else {
-        if(service->observation_count>=SERVICE_OBSERVATION_MAX || per_worker>=TASK_TRACE_MAX_NODES ||
-            service->next_observation==UINT32_MAX) {
-            root->row.flags|=TASK_TRACE_TRUNCATED;error=ERROR_NOT_ENOUGH_QUOTA;goto done;
-        }
-        node=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*node));
-        if(!node){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
-        node->service=service;node->generation=generation;node->direct=fact->direct;
-        node->row.node=(UINT64_C(1)<<32)|++service->next_observation;
-        node->row.entered_order=service->next_observation;
-        node->row.relation=TASK_TRACE_OBSERVED;node->row.source=TASK_TRACE_SOURCE_DOS;
-        node->row.kind=MANAGEMENT_KIND_DOS;node->row.task=fact->psp;
-        lstrcpynW(node->row.image,fact->image[0] ? fact->image : L"<UNKNOWN>",260);
-        InsertTailList(&service->observations,&node->link);++service->observation_count;
-    }
-    node->occurrence=fact->occurrence;
-    watch->last_dos_occurrence=fact->occurrence;
-    node->psp=fact->psp;
-    node->row.dos_psp=fact->psp;
-    node->row.created_filetime=fact->event_filetime;
-    node->row.parent=parent ? parent->row.node : 0;
-    /* Last confirmed guest entry is not proof of current foreground or TSR
-     * residency. Only the original termination callback proves EXIT. */
-    node->row.state=TASK_TRACE_UNCERTAIN;error=ERROR_SUCCESS;
-done:
-    LeaveCriticalSection(&service->lock);return error;
-}
-
-/* Existing authenticated facts project the native page block. No task,
- * receipt, worker retention or kill authority is created by this traversal.
- * A live child whose actual parent is gone remains a root, not a fake stack. */
-static BOOL observation_native_live(const SERVICE_OBSERVATION *node)
-{
-    return node->process && node->row.state!=TASK_TRACE_EXITED;
-}
-static SERVICE_OBSERVATION *observation_native_parent(OPENNT_BASE_SERVICE *service,
-    const SERVICE_OBSERVATION *node)
-{
-    LIST_ENTRY *link;
-    if(!node->row.parent)return NULL;
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink) {
-        SERVICE_OBSERVATION *parent=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        if(parent->generation==node->generation && parent->row.node==node->row.parent &&
-            observation_native_live(parent))return parent;
-    }
-    return NULL;
-}
-BOOL service_observation_native_direct(OPENNT_BASE_SERVICE *service,DWORD generation,DWORD request)
-{
-    LIST_ENTRY *link;
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink) {
-        SERVICE_OBSERVATION *node=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        if(node->generation==generation && node->direct_request==request && observation_native_live(node))return TRUE;
-    }
-    return FALSE;
-}
-static DWORD observation_native_emit(OPENNT_BASE_SERVICE *service,SERVICE_OBSERVATION *node,
-    OPENNT_BASE_MANAGEMENT_KEY parent,uint32_t depth,OPENNT_BASE_WORKER_INFO **rows,
-    uint32_t *count,uint32_t *capacity)
-{
-    OPENNT_BASE_WORKER_INFO item={0};LIST_ENTRY *link;DWORD error;
-    if(depth>=SERVICE_OBSERVATION_MAX)return ERROR_INVALID_DATA;
-    item.key=(OPENNT_BASE_MANAGEMENT_KEY){service->management_epoch,MANAGEMENT_NATIVE_TASK,node->generation,node->row.node};
-    item.parent=parent;item.depth=depth;item.process_id=node->row.process_id;
-    item.kind=node->row.kind;item.task=node->row.task;
-    item.started_filetime=node->row.created_filetime;
-    item.display_state=node->row.state==TASK_TRACE_UNCERTAIN ? MANAGEMENT_UNKNOWN : MANAGEMENT_BUSY;
-    lstrcpynW(item.image,node->row.image,OPENNT_BASE_WORKER_IMAGE_CHARS);
-    /* Direct and Observed GUI processes are both read-only observations.  A
-     * native target's normal Windows owner controls its lifetime; NTSRV only
-     * supplies identity and exit facts to the monitor. */
-    if(node->direct_request)for(link=service->gui_records.Flink;link!=&service->gui_records;link=link->Flink) {
-        OPENNT_BASE_WIN32RECORD *record=CONTAINING_RECORD(link,OPENNT_BASE_WIN32RECORD,link);
-        if(record->worker_generation==node->generation && record->request==node->direct_request &&
-            !record->completed && record->gui_process && WaitForSingleObject(record->gui_process,0)==WAIT_TIMEOUT) {
-            item.key.category=MANAGEMENT_GUI_TARGET;item.key.object=record->request;
-            item.kind=record->native_machine==IMAGE_FILE_MACHINE_AMD64 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32;
-            item.actions=0;break;
-        }
-    }
-    error=service_append_management(rows,count,capacity,&item);if(error)return error;
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink) {
-        SERVICE_OBSERVATION *child=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        if(child->generation==node->generation && child->row.parent==node->row.node && observation_native_live(child)) {
-            error=observation_native_emit(service,child,item.key,depth+1,rows,count,capacity);if(error)return error;
-        }
-    }
-    return ERROR_SUCCESS;
-}
-DWORD service_observation_native_tree(OPENNT_BASE_SERVICE *service,OPENNT_BASE_WORKER_INFO **rows,
-    uint32_t *count,uint32_t *capacity)
-{
-    LIST_ENTRY *link;DWORD error;
-    for(link=service->observations.Flink;link!=&service->observations;link=link->Flink) {
-        SERVICE_OBSERVATION *node=CONTAINING_RECORD(link,SERVICE_OBSERVATION,link);
-        if(!observation_native_live(node) || observation_native_parent(service,node))continue;
-        error=observation_native_emit(service,node,(OPENNT_BASE_MANAGEMENT_KEY){0},0,rows,count,capacity);
+        DWORD error=dos_fact(s,gen,e->direct,e->psp,e->image,FALSE,&node);
+        if(error==ERROR_NOT_ENOUGH_QUOTA)root->row.flags|=TASK_TRACE_TRUNCATED;
         if(error)return error;
     }
-    return ERROR_SUCCESS;
+    watch->last_dos_occurrence=node->occurrence=e->occurrence;
+    node->row.dos_psp=e->psp;
+    node->row.created_filetime=e->event_filetime;
+    node->row.parent=parent ? parent->row.node : 0;
+    return 0;
+}
+DWORD OpenNtBaseServiceObserveDosEvent(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD gen,
+    const common_dos_observation *e,BOOL gap)
+{
+    if(!c || !e || !OpenNtBaseServicePeer(c,pid,gen))return ERROR_ACCESS_DENIED;
+    if(e->flags || e->psp>UINT16_MAX || e->parent_psp>UINT16_MAX ||
+        (e->occurrence && e->occurrence==e->parent) || wcsnlen(e->image,260)==260 ||
+        (e->event!=DOS_OBSERVATION_GAP && ((!e->occurrence || !e->psp || !e->direct) ||
+            (e->event!=DOS_OBSERVATION_ENTER && e->event!=DOS_OBSERVATION_EXIT))))return ERROR_INVALID_DATA;
+    Service *s=c->service;
+    EnterCriticalSection(&s->lock);
+    OPENNT_BASE_WORKER_WATCH *w=service_find_worker_watch(s,gen);
+    DWORD error=!w || w->wow || w->kind==OPENNT_BASE_WORKER_NATIVE || !c->process.fVDM ?
+        ERROR_ACCESS_DENIED : record_dos(w,s,gen,e,gap);
+    LeaveCriticalSection(&s->lock);
+    return error;
 }
 
-void service_observation_stop(OPENNT_BASE_SERVICE *service)
+/* Copy parent keys only. Resolve live parents and GUI aliases after unlocking. */
+DWORD service_observation_native_tree(Service *s,OPENNT_BASE_WORKER_INFO **rows,uint32_t *count,uint32_t *capacity)
 {
-    /* Calls are drained; the event-only callback never takes the service lock. */
-    while(!IsListEmpty(&service->observations))
-        observation_delete(CONTAINING_RECORD(service->observations.Flink,SERVICE_OBSERVATION,link));
+    FACTS(f,s) {
+        if(!f->process || f->row.state==TASK_TRACE_EXITED)continue;
+        common_task_trace_node *r=&f->row;
+        OPENNT_BASE_WORKER_INFO item={0};
+        item.key=(OPENNT_BASE_MANAGEMENT_KEY){s->management_epoch,MANAGEMENT_NATIVE_TASK,f->generation,r->node};
+        if(r->parent) {
+            item.parent=item.key;
+            item.parent.object=r->parent;
+        }
+        item.process_id=r->process_id;
+        item.kind=r->kind;
+        item.task=r->task;
+        item.started_filetime=r->created_filetime;
+        item.display_state=r->state==TASK_TRACE_UNCERTAIN ? MANAGEMENT_UNKNOWN : MANAGEMENT_BUSY;
+        lstrcpynW(item.image,r->image,ARRAYSIZE(item.image));
+        DWORD error=service_append_management(rows,count,capacity,&item);
+        if(error)return error;
+    }
+    return 0;
 }

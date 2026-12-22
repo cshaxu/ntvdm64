@@ -12,7 +12,6 @@
 static HANDLE sources[3],wait_source;
 static unsigned closed[3],allocations,duplicates,fail_alloc,fail_dup;
 static DWORD rpc_error;
-static broker_rpc_scope scope;
 static BOOL WINAPI tracked_close(HANDLE handle)
 {
     for(unsigned i=0;i<3;++i)if(sources[i]==handle) {
@@ -27,8 +26,8 @@ static DWORD test_duplicate(HANDLE from,HANDLE handle,HANDLE to,HANDLE *result)
     if(++duplicates==fail_dup)return ERROR_ACCESS_DENIED;
     return win32_handle_duplicate(from,handle,to,result);
 }
-static error_status_t basesrv_complete_rpc(PRPC_ASYNC_STATE async,DWORD error)
-{ (void)async;rpc_error=error;return ERROR_SUCCESS; }
+static RPC_STATUS RPC_ENTRY complete_call(PRPC_ASYNC_STATE async,void *reply)
+{ (void)async;rpc_error=*(DWORD *)reply;return RPC_S_OK; }
 static DWORD test_peer(const broker_rpc_scope *s,handle_t binding,HANDLE process,DWORD *pid)
 { (void)s;(void)binding;(void)process;*pid=GetCurrentProcessId();return 0; }
 static DWORD export_get(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD gen,VDM_GET *input,
@@ -45,7 +44,11 @@ static DWORD export_get(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD gen,VDM_GET *i
 #define win32_handle_duplicate test_duplicate
 #define broker_rpc_peer_process test_peer
 #define OpenNtBaseServiceGet export_get
-#include "rpc.inc"
+#define main server_main
+#define RpcAsyncCompleteCall complete_call
+#include "ntsrv-exe/main.c"
+#undef RpcAsyncCompleteCall
+#undef main
 #undef OpenNtBaseServiceGet
 #undef broker_rpc_peer_process
 #undef win32_handle_duplicate
@@ -57,23 +60,25 @@ static NTSTATUS test_get(PCSR_API_MSG input,CSR_REPLY_STATUS *reply)
 {
     BASE_API_MSG *message=(BASE_API_MSG *)input;(void)reply;
     ++dispatched;
+    message->u.GetNextVDMCommand.WaitObjectForVDM=(HANDLE)(ULONG_PTR)stream_receipt;
     message->u.GetNextVDMCommand.StdIn=(HANDLE)(ULONG_PTR)stream_receipt;
     message->u.GetNextVDMCommand.StdOut=message->u.GetNextVDMCommand.StdIn;
     message->u.GetNextVDMCommand.StdErr=message->u.GetNextVDMCommand.StdIn;
     return STATUS_SUCCESS;
 }
-static DWORD service_wait_resolve(OPENNT_BASE_CONNECTION *c,DWORD gen,HANDLE receipt,DWORD role,HANDLE *event)
-{ (void)c;(void)gen;(void)receipt;(void)role;(void)event;++wait_resolved;return ERROR_INVALID_HANDLE; }
+static DWORD reject_wait(broker_vdm_receipts *table,DWORD gen,DWORD receipt,DWORD role,HANDLE *event)
+{
+    (void)table;(void)gen;(void)event;
+    assert(role==BROKER_VDM_WORKER_WAIT && receipt==stream_receipt);
+    ++wait_resolved;return ERROR_INVALID_HANDLE;
+}
 #define BaseSrvGetNextVDMCommand test_get
-#define BaseSrvCheckVDM NULL
-#define OpenNtBaseServiceGet actual_service_get
-#define OpenNtBaseDispatchOperation(message,handler) handler(message,NULL)
+#define broker_vdm_receipt_resolve reject_wait
 #define CloseHandle tracked_close
-#include "dispatch.inc"
-#include "service.inc"
+#include "ntsrv-exe/opennt/source/base_service.c"
 #undef CloseHandle
-#undef OpenNtBaseDispatchOperation
-#undef OpenNtBaseServiceGet
+#undef broker_vdm_receipt_resolve
+#undef BaseSrvGetNextVDMCommand
 
 static void export_cases(void)
 {
@@ -142,7 +147,7 @@ static void service_failure(void)
     request.state=ASKING_FOR_ENVIRONMENT;
     request.present=1;
     request.capacity[0]=4;
-    assert(actual_service_get(connection,GetCurrentProcessId(),generation,&request,&reply,
+    assert(OpenNtBaseServiceGet(connection,GetCurrentProcessId(),generation,&request,&reply,
         &wait,standard,&count)==ERROR_INVALID_HANDLE);
     assert(!reply.fields[0].data && !count && !standard[0] && !standard[1] && !standard[2]);
     assert(dispatched==1 && wait_resolved==1);

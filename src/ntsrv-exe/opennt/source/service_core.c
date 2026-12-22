@@ -1,55 +1,40 @@
-/* NTSRV-private service core; project adaptation,
- * not an original OpenNT mirror. Instance associations use the existing service
- * lock; original task owners and direct frontend/backend I/O remain separate. */
+/* RPC contexts own caller resources. Process watches outlive those contexts. */
 #include <service_internal.h>
 #include "lib-win32/handle/duplicate.h"
 
 OPENNT_BASE_SERVICE *OpenNtBaseServiceStart(void)
 {
-    OPENNT_BASE_SERVICE *service=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*service));
+    OPENNT_BASE_SERVICE *s=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*s));
+    if(!s){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return NULL;}
+    s->compare_handles=win32_handle_compare_provider();
+    if(!s->compare_handles){SetLastError(ERROR_CALL_NOT_IMPLEMENTED);goto fail;}
+    if(!OpenNtBaseProcessLogon(GetCurrentProcess(),&s->interactive.luid) ||
+       !InitializeCriticalSectionEx(&s->lock,0,0))goto fail;
+    s->frontend_lifetime_changed=CreateEventW(NULL,FALSE,FALSE,NULL);
+    if(!s->frontend_lifetime_changed)goto lock;
+    if(!OpenNtBaseInitializeProcessRegistry(&s->registry))goto event;
+    if(!OpenNtBaseReservationsInitialize(&s->reservations)) {
+        OpenNtBaseDestroyProcessRegistry(&s->registry);
+        goto event;
+    }
+    InitializeConditionVariable(&s->frontend_changed);
+    LIST_ENTRY *lists[]={&s->connections,&s->retired_connections,&s->worker_watches,
+        &s->frontend_routes,&s->frontend_instances,&s->console_contexts,&s->gui_records,&s->observations};
+    for(unsigned i=0;i<ARRAYSIZE(lists);++i)InitializeListHead(lists[i]);
     FILETIME now;
-    if (!service) return NULL;
-    service->compare_handles=win32_handle_compare_provider();
-    if(!service->compare_handles) {
-        SetLastError(ERROR_CALL_NOT_IMPLEMENTED);HeapFree(GetProcessHeap(),0,service);return NULL;
-    }
-    InitializeConditionVariable(&service->frontend_changed);
-    if (!InitializeCriticalSectionEx(&service->lock,0,0)) {
-        HeapFree(GetProcessHeap(),0,service); return NULL;
-    }
-    InitializeListHead(&service->connections);
-    InitializeListHead(&service->retired_connections);
-    InitializeListHead(&service->worker_watches);
-    InitializeListHead(&service->frontend_routes);
-    InitializeListHead(&service->frontend_instances);
-    InitializeListHead(&service->console_contexts);
-    InitializeListHead(&service->gui_records);
-    InitializeListHead(&service->observations);
-    service->frontend_lifetime_changed=CreateEventW(NULL,FALSE,FALSE,NULL);
-    if(!service->frontend_lifetime_changed) {
-        DeleteCriticalSection(&service->lock);HeapFree(GetProcessHeap(),0,service);return NULL;
-    }
     GetSystemTimeAsFileTime(&now);
-    service->management_epoch=((uint64_t)now.dwHighDateTime<<32)|now.dwLowDateTime;
-    service->management_epoch^=(uint64_t)GetCurrentProcessId()<<17;
-    if (!service->management_epoch) service->management_epoch=1;
-    if (!OpenNtBaseInitializeProcessRegistry(&service->registry)) {
-        CloseHandle(service->frontend_lifetime_changed);
-        DeleteCriticalSection(&service->lock); HeapFree(GetProcessHeap(),0,service); return NULL;
-    }
-    if (!OpenNtBaseReservationsInitialize(&service->reservations)) {
-        OpenNtBaseDestroyProcessRegistry(&service->registry);
-        CloseHandle(service->frontend_lifetime_changed);
-        DeleteCriticalSection(&service->lock);HeapFree(GetProcessHeap(),0,service);return NULL;
-    }
-    if (!OpenNtBaseProcessLogon(GetCurrentProcess(),&service->interactive.luid)) {
-        OpenNtBaseReservationsDestroy(service->reservations);
-        OpenNtBaseDestroyProcessRegistry(&service->registry);
-        CloseHandle(service->frontend_lifetime_changed);
-        DeleteCriticalSection(&service->lock); HeapFree(GetProcessHeap(),0,service); return NULL;
-    }
+    s->management_epoch=(((uint64_t)now.dwHighDateTime<<32)|now.dwLowDateTime)^
+        ((uint64_t)GetCurrentProcessId()<<17);
+    if(!s->management_epoch)s->management_epoch=1;
     BaseSrvVDMInit();
-    return service;
+    return s;
+event:
+    CloseHandle(s->frontend_lifetime_changed);
+lock:
+    DeleteCriticalSection(&s->lock);
+fail:
+    HeapFree(GetProcessHeap(),0,s);
+    return NULL;
 }
 
 BOOL OpenNtBaseServiceConfigureEmptyNotify(OPENNT_BASE_SERVICE *service,
@@ -65,6 +50,18 @@ BOOL OpenNtBaseServiceConfigureEmptyNotify(OPENNT_BASE_SERVICE *service,
     } else SetLastError(ERROR_BUSY);
     LeaveCriticalSection(&service->lock);
     return result;
+}
+
+/* Never join a callback while holding the service lock. */
+static void release_context(OPENNT_BASE_CONNECTION *c)
+{
+    if(c->vdm_exit_watch)UnregisterWaitEx(c->vdm_exit_watch,INVALID_HANDLE_VALUE);
+    if(c->frontend_exit_watch)UnregisterWaitEx(c->frontend_exit_watch,INVALID_HANDLE_VALUE);
+    HANDLE owned[]={c->vdm_exit_process,c->frontend_exit_process,c->frontend.capability,
+        c->frontend.native.restored,c->frontend.state_changed,c->worker_io_release,c->wow_start_event};
+    for(unsigned i=0;i<ARRAYSIZE(owned);++i)if(owned[i])CloseHandle(owned[i]);
+    service_release_console_identities(c);
+    HeapFree(GetProcessHeap(),0,c);
 }
 
 BOOL OpenNtBaseServiceStop(OPENNT_BASE_SERVICE *service)
@@ -89,246 +86,189 @@ BOOL OpenNtBaseServiceStop(OPENNT_BASE_SERVICE *service)
         entry=RemoveHeadList(&service->retired_connections);
         connection=CONTAINING_RECORD(entry,OPENNT_BASE_CONNECTION,retired_link);
         service_release_frontend_instances(connection);
-        if (connection->frontend.capability) CloseHandle(connection->frontend.capability);
-        if (connection->frontend.native.restored) CloseHandle(connection->frontend.native.restored);
-        if (connection->frontend.state_changed) CloseHandle(connection->frontend.state_changed);
-        if (connection->worker_io_release) CloseHandle(connection->worker_io_release);
-        service_release_console_identities(connection);
-        HeapFree(GetProcessHeap(),0,connection);
+        release_context(connection);
     }
     service_observation_stop(service);
-    DeleteCriticalSection(&service->lock);
     CloseHandle(service->frontend_lifetime_changed);
-    HeapFree(GetProcessHeap(),0,service);
-    return TRUE;
+    DeleteCriticalSection(&service->lock);
+    return HeapFree(GetProcessHeap(),0,service);
 }
 
-DWORD OpenNtBaseServiceConnect(OPENNT_BASE_SERVICE *service,HANDLE process,
-    OPENNT_BASE_CONNECTION **output,DWORD *generation)
+/* An explicit grant always wins, even when its root is already draining. */
+static OPENNT_FRONTEND_INSTANCE *resolve_root(OPENNT_BASE_WORKER_WATCH *w)
 {
-    OPENNT_BASE_CONNECTION *connection;
-    DWORD error=0;
-    if (!service || !output || !generation) return ERROR_INVALID_PARAMETER;
-    *output=NULL; *generation=0;
-    connection=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*connection));
-    if (!connection) return ERROR_NOT_ENOUGH_MEMORY;
-    connection->service=service;
-    connection->frontend.owner=connection;
-    InitializeListHead(&connection->win32records);
-    EnterCriticalSection(&service->lock);
-    if (!OpenNtBaseRegisterProcess(&service->registry,&connection->process,process)) error=GetLastError();
-    else {
-        uint64_t reservation=0;
-        ULONG task=0;
-        DWORD native_type=0;
-        HANDLE console=NULL;
-        HANDLE reserved_worker=NULL;
-        BOOL shared_wow=FALSE,watch_added=FALSE;
-        OPENNT_BASE_WORKER_KIND kind=OPENNT_BASE_WORKER_DOS;
-        broker_vdm_receipts_initialize(&connection->streams,connection->process.SequenceNumber);
-        error=OpenNtBaseReservationClaimWorkerKind(service->reservations,
-            (DWORD)(ULONG_PTR)connection->process.ClientId.UniqueProcess,connection->process.SequenceNumber,
-            &reservation,&task,&console,&kind,&native_type,&reserved_worker);
-        if (error==ERROR_NOT_FOUND) error=ERROR_SUCCESS;
-        else if (!error) {
-            OPENNT_BASE_WORKER_WATCH *watch;
-            shared_wow=kind==OPENNT_BASE_WORKER_WOW;
-            connection->native_worker=kind==OPENNT_BASE_WORKER_NATIVE ||
-                kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER;
-            connection->native_gui_launcher=kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER;
-            connection->reservation=reservation;connection->task=task;connection->reservation_kind=kind;
-            connection->console=console;connection->wow=shared_wow;
-            /* This is the post-create registration performed by original
-             * BaseSrvCreateProcess: publish the authenticated worker as a
-             * VDM and attach its CSR sequence to the source ConsoleRecord.
-             * The standalone learns that fact only when the reservation-bound
-             * worker connects; it does not invent another worker state. */
-            connection->process.fVDM=!connection->native_worker;
-            /* Before first PIF binding a new DOS ConsoleRecord is keyed by
-             * DosSesId, not the reserved transport Console identity. */
-            if(!connection->native_worker) {
-                OPENNT_BASE_PROCESS_REGISTRY *previous;
-                NTSTATUS status;
-                if(shared_wow) {
-                    error=service_allocate_console(service,&console);
-                    if(error)goto ClaimComplete;
-                    connection->console=console;
-                }
-                previous=OpenNtBaseBindProcessRegistry(&service->registry);
-                status=BaseSrvUpdateVDMSequenceNumber(shared_wow ? BINARY_TYPE_WIN16 : BINARY_TYPE_DOS,
-                    shared_wow ? console : task ? NULL : console,task,
-                    connection->process.ClientId.UniqueProcess);
-                OpenNtBaseBindProcessRegistry(previous);
-                if(!NT_SUCCESS(status)) {error=RtlNtStatusToDosError(status);goto ClaimComplete;}
-            }
-            watch=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*watch));
-            if (!watch || !reserved_worker) {
-                error=watch ? ERROR_INVALID_HANDLE : ERROR_NOT_ENOUGH_MEMORY;
-                if (watch) HeapFree(GetProcessHeap(),0,watch);
-                if(!connection->native_worker)BaseSrvCleanupVDMResources(&connection->process);
-            } else {
-                watch->process.ProcessHandle=reserved_worker;
-                reserved_worker=NULL;
-                watch->service=service;
-                watch->process.ClientId=connection->process.ClientId;
-                watch->process.SequenceNumber=connection->process.SequenceNumber;
-                watch->process.fVDM=connection->process.fVDM;
-                watch->kind=kind;
-                watch->console=console;
-                watch->wow=shared_wow;
-                watch->native_gui_launcher=connection->native_gui_launcher;
-                watch->reservation=reservation;
-                watch->native_launch_type=native_type;
-                if(!(watch->shutdown=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
-                    !(watch->console_close=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
-                    !(watch->wow_task_close=CreateEventW(NULL,TRUE,FALSE,NULL)))error=GetLastError();
-                InitializeListHead(&watch->management_labels);
-                InitializeListHead(&watch->wow_task_closes);
-                /* The first DOS record precedes the worker's first RPC.  Copy
-                 * only its label before original GetNextVDMCommand releases
-                 * VDMINFO; the record chain still owns all task state. */
-                service_capture_initial_management_labels(watch);
-                {
-                    FILETIME ignored;
-                    if (!GetProcessTimes(watch->process.ProcessHandle,&watch->started,&ignored,
-                            &ignored,&ignored)) ZeroMemory(&watch->started,sizeof(watch->started));
-                }
-                /* Both resident worker kinds retain the authenticated root's
-                 * outer-Console identity. NTVWM may later refresh it at direct
-                 * delivery; DOS keeps the initial root for re-entry. */
-                if(!error && !shared_wow && console) {
-                    LIST_ENTRY *root_link;
-                    OPENNT_FRONTEND_INSTANCE *selected_root=NULL;
-                    BOOL route_found=FALSE;
-                    SERVICE_COMPARE_HANDLES compare=service->compare_handles;
-                    /* RequestFrontend can precede worker Connect. Consume its
-                     * exact authenticated process grant, not a Console guess. */
-                    for(root_link=service->frontend_routes.Flink;
-                        root_link!=&service->frontend_routes;root_link=root_link->Flink) {
-                        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(root_link,OPENNT_FRONTEND_ROUTE,link);
-                        if(!compare(route->worker,watch->process.ProcessHandle))continue;
-                        route_found=TRUE;
-                        selected_root=route->root;
-                        if(!selected_root || selected_root->closing || selected_root->close_draining ||
-                            selected_root->terminal_retire) {
-                            watch->close_kind=WORKER_CLOSE_CONSOLE;
-                            /* A late binding joins the existing close transaction.
-                             * Its frontend must quiesce before worker teardown,
-                             * just as for workers present at acceptance. */
-                            if(!selected_root || !selected_root->close_draining ||
-                                selected_root->embedded || selected_root->native.close_returned ||
-                                WaitForSingleObject(selected_root->owner->process.ProcessHandle,0)!=WAIT_TIMEOUT)
-                                (void)SetEvent(watch->console_close);
-                        }
-                        break;
-                    }
-                    for(root_link=service->connections.Flink;
-                        !route_found && root_link!=&service->connections;root_link=root_link->Flink) {
-                        OPENNT_BASE_CONNECTION *root=CONTAINING_RECORD(root_link,
-                            OPENNT_BASE_CONNECTION,service_link);
-                        if(root->frontend.capability && service_root_console_matches(root,console) &&
-                            root->console_member_count && !root->frontend.closing && !root->frontend.close_draining &&
-                            !root->frontend.terminal_retire &&
-                            WaitForSingleObject(root->process.ProcessHandle,0)==WAIT_TIMEOUT) {
-                            selected_root=&root->frontend;
-                            break;
-                        }
-                    }
-                    if(selected_root) {
-                        if(!selected_root->embedded)error=service_copy_execution_console_members(connection,selected_root->owner);
-                        if(!error)error=service_bind_frontend_watch(watch,selected_root);
-                    }
-                }
-                if (error || !RegisterWaitForSingleObject(&watch->wait,watch->process.ProcessHandle,
-                    service_worker_terminated,watch,INFINITE,WT_EXECUTEONLYONCE)) {
-                    if(!error)error=GetLastError();
-                    service_release_frontend_association(watch->frontend_association);
-                    service_free_worker_watch(watch);
-                    if(!connection->native_worker)BaseSrvCleanupVDMResources(&connection->process);
-                } else {
-                    InsertTailList(&service->worker_watches,&watch->link);
-                    watch_added=TRUE;
+    OPENNT_BASE_SERVICE *s=w->service;
+    LIST_ENTRY *head=&s->frontend_routes;
+    for(LIST_ENTRY *it=head->Flink;it!=head;it=it->Flink) {
+        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(it,OPENNT_FRONTEND_ROUTE,link);
+        if(!s->compare_handles(route->worker,w->process.ProcessHandle))continue;
+        OPENNT_FRONTEND_INSTANCE *f=route->root;
+        if(!f || f->closing || f->close_draining || f->terminal_retire) {
+            w->close_kind=WORKER_CLOSE_CONSOLE;
+            if(!f || !f->close_draining || f->embedded || f->native.close_returned ||
+               WaitForSingleObject(f->owner->process.ProcessHandle,0)!=WAIT_TIMEOUT)
+                SetEvent(w->console_close);
+        }
+        return f;
+    }
+    SERVICE_EACH_CONNECTION(c,s) {
+        OPENNT_FRONTEND_INSTANCE *f=&c->frontend;
+        if(f->capability && c->console_member_count && !f->closing && !f->close_draining &&
+           !f->terminal_retire && service_root_console_matches(c,w->console) &&
+           WaitForSingleObject(c->process.ProcessHandle,0)==WAIT_TIMEOUT)return f;
+    }
+    return NULL;
 }
-            }
+
+static DWORD publish_watch(OPENNT_BASE_CONNECTION *c,OPENNT_BASE_WORKER_WATCH *w)
+{
+    service_capture_initial_management_labels(w);
+    if(!(w->shutdown=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
+       !(w->console_close=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
+       !(w->wow_task_close=CreateEventW(NULL,TRUE,FALSE,NULL)))return GetLastError();
+    FILETIME ignored;
+    if(!GetProcessTimes(w->process.ProcessHandle,&w->started,&ignored,&ignored,&ignored))
+        ZeroMemory(&w->started,sizeof(w->started));
+    if(!w->wow && w->console) {
+        OPENNT_FRONTEND_INSTANCE *root=resolve_root(w);
+        if(root) {
+            DWORD error=root->embedded ? 0 : service_copy_execution_console_members(c,root->owner);
+            if(!error)error=service_bind_frontend_watch(w,root);
+            if(error)return error;
         }
-ClaimComplete:
-        if (reserved_worker) CloseHandle(reserved_worker);
-        if (!error) {
-            service_prune_cancelled_frontends(service);
-            InsertTailList(&service->connections,&connection->service_link);
-            if(watch_added) {
-                service_signal_frontend_states(service);
-            }
-            if(connection->native_worker)service_signal_worker_states(service);
-            *output=connection; *generation=connection->process.SequenceNumber;
-        }
-        else (void)OpenNtBaseRemoveProcess(&service->registry,&connection->process);
     }
-    LeaveCriticalSection(&service->lock);
-    if (error) {
-        service_release_console_identities(connection);
-        HeapFree(GetProcessHeap(),0,connection);
+    if(!RegisterWaitForSingleObject(&w->wait,w->process.ProcessHandle,service_worker_terminated,
+        w,INFINITE,WT_EXECUTEONLYONCE))return GetLastError();
+    InsertTailList(&c->service->worker_watches,&w->link);
+    return 0;
+}
+
+static DWORD bind_vdm(OPENNT_BASE_CONNECTION *c)
+{
+    if(c->wow) {
+        DWORD error=service_allocate_console(c->service,&c->console);
+        if(error)return error;
     }
+    OPENNT_BASE_PROCESS_REGISTRY *previous=OpenNtBaseBindProcessRegistry(&c->service->registry);
+    NTSTATUS status=BaseSrvUpdateVDMSequenceNumber(c->wow ? BINARY_TYPE_WIN16 : BINARY_TYPE_DOS,
+        !c->wow && c->task ? NULL : c->console,c->task,c->process.ClientId.UniqueProcess);
+    OpenNtBaseBindProcessRegistry(previous);
+    return NT_SUCCESS(status) ? 0 : RtlNtStatusToDosError(status);
+}
+
+static DWORD claim_worker(OPENNT_BASE_CONNECTION *c)
+{
+    DWORD type=0;
+    HANDLE process=NULL;
+    DWORD error=OpenNtBaseReservationClaimWorkerKind(c->service->reservations,
+        HandleToULong(c->process.ClientId.UniqueProcess),c->process.SequenceNumber,
+        &c->reservation,&c->task,&c->console,&c->reservation_kind,&type,&process);
+    if(error)return error==ERROR_NOT_FOUND ? 0 : error;
+    c->wow=c->reservation_kind==OPENNT_BASE_WORKER_WOW;
+    c->native_gui_launcher=c->reservation_kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER;
+    c->native_worker=c->native_gui_launcher || c->reservation_kind==OPENNT_BASE_WORKER_NATIVE;
+    c->process.fVDM=!c->native_worker;
+    if(!c->native_worker && (error=bind_vdm(c))) {
+        if(process)CloseHandle(process);
+        return error;
+    }
+    OPENNT_BASE_WORKER_WATCH *w=process ? HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*w)) : NULL;
+    if(w) {
+        w->process.ProcessHandle=process;
+        w->process.ClientId=c->process.ClientId;
+        w->process.SequenceNumber=c->process.SequenceNumber;
+        w->process.fVDM=c->process.fVDM;
+        w->service=c->service;
+        w->kind=c->reservation_kind;
+        w->console=c->console;
+        w->wow=c->wow;
+        w->native_gui_launcher=c->native_gui_launcher;
+        w->reservation=c->reservation;
+        w->native_launch_type=type;
+        InitializeListHead(&w->management_labels);
+        InitializeListHead(&w->wow_task_closes);
+        error=publish_watch(c,w);
+        if(!error)return 0;
+        service_release_frontend_association(w->frontend_association);
+        service_free_worker_watch(w);
+    } else {
+        error=process ? ERROR_NOT_ENOUGH_MEMORY : ERROR_INVALID_HANDLE;
+        if(process)CloseHandle(process);
+    }
+    if(!c->native_worker)BaseSrvCleanupVDMResources(&c->process);
     return error;
 }
 
-DWORD OpenNtBaseServiceDisconnect(OPENNT_BASE_CONNECTION *connection)
+DWORD OpenNtBaseServiceConnect(OPENNT_BASE_SERVICE *s,HANDLE process,OPENNT_BASE_CONNECTION **out,DWORD *id)
 {
-    OPENNT_BASE_SERVICE *service;
-    DWORD error=0;
-    if (!connection) return ERROR_INVALID_PARAMETER;
-    service=connection->service;
-    EnterCriticalSection(&service->lock);
-    connection->vdm_exit_cancelled=TRUE;
-    service_abandon_launch(connection);
-    /* A client RPC context may close while resident COMMAND remains alive.
-     * Only the retained process-exit watch may invoke the original cleanup. */
-    if (connection->retired) {
-        RemoveEntryList(&connection->retired_link);
-    }
-    else if (!OpenNtBaseRemoveProcess(&service->registry,&connection->process)) error=GetLastError();
+    if(!s || !out || !id)return ERROR_INVALID_PARAMETER;
+    *out=NULL;
+    *id=0;
+    OPENNT_BASE_CONNECTION *c=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*c));
+    if(!c)return ERROR_NOT_ENOUGH_MEMORY;
+    c->service=s;
+    c->frontend.owner=c;
+    InitializeListHead(&c->win32records);
+    EnterCriticalSection(&s->lock);
+    DWORD error;
+    if(!OpenNtBaseRegisterProcess(&s->registry,&c->process,process))error=GetLastError();
     else {
-        RemoveEntryList(&connection->service_link);
-        broker_vdm_receipts_drain(&connection->streams);
-        service_release_launcher_results(service,connection->process.SequenceNumber);
-    }
-    if (!error) {
-        service_clear_frontend(connection);
-        service_release_frontend_instances(connection);
-    }
-    if (!error) {
-        LIST_ENTRY *link;
-        /* Result latches and receipt signalling share the service lock with
-         * process-exit rundown and the launcher's result query. */
-        service_clear_pending_win32record(connection);
-        service_clear_win32records(connection);
-        for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
-            OPENNT_BASE_CONNECTION *root=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-            if(root->frontend.native.join_caller==connection) {
-                root->frontend.native.join_caller=NULL;
-                root->frontend.native.join_decision=-1;
-                (void)service_refresh_frontend_work(root);
+        broker_vdm_receipts_initialize(&c->streams,c->process.SequenceNumber);
+        error=claim_worker(c);
+        if(error) {
+            /* A rejected worker has no exit watch to release its claim. */
+            if(c->reservation) {
+                OpenNtBaseReservationReleaseWorker(s->reservations,c->reservation,
+                    HandleToULong(c->process.ClientId.UniqueProcess),c->process.SequenceNumber);
+                service_signal_worker_states(s);
             }
+            OpenNtBaseRemoveProcess(&s->registry,&c->process);
+        } else {
+            service_prune_cancelled_frontends(s);
+            InsertTailList(&s->connections,&c->service_link);
+            if(c->reservation)service_signal_frontend_states(s);
+            if(c->native_worker)service_signal_worker_states(s);
+            *out=c;
+            *id=c->process.SequenceNumber;
         }
-        WakeAllConditionVariable(&service->frontend_changed);
     }
-    LeaveCriticalSection(&service->lock);
-    if (!error) {
-        if(connection->vdm_exit_watch)
-            (void)UnregisterWaitEx(connection->vdm_exit_watch,INVALID_HANDLE_VALUE);
-        if(connection->vdm_exit_process)CloseHandle(connection->vdm_exit_process);
-        if(connection->frontend_exit_watch)
-            (void)UnregisterWaitEx(connection->frontend_exit_watch,INVALID_HANDLE_VALUE);
-        if(connection->frontend_exit_process)CloseHandle(connection->frontend_exit_process);
-        if (connection->frontend.capability) CloseHandle(connection->frontend.capability);
-        if (connection->frontend.native.restored) CloseHandle(connection->frontend.native.restored);
-        if (connection->frontend.state_changed) CloseHandle(connection->frontend.state_changed);
-        if (connection->worker_io_release) CloseHandle(connection->worker_io_release);
-        if (connection->wow_start_event) CloseHandle(connection->wow_start_event);
-        service_release_console_identities(connection);
-        HeapFree(GetProcessHeap(),0,connection);
-    }
+    LeaveCriticalSection(&s->lock);
+    if(error)release_context(c);
     return error;
+}
+
+DWORD OpenNtBaseServiceDisconnect(OPENNT_BASE_CONNECTION *c)
+{
+    if(!c)return ERROR_INVALID_PARAMETER;
+    OPENNT_BASE_SERVICE *s=c->service;
+    EnterCriticalSection(&s->lock);
+    c->vdm_exit_cancelled=TRUE;
+    service_abandon_launch(c);
+    if(c->retired)RemoveEntryList(&c->retired_link);
+    else {
+        if(!OpenNtBaseRemoveProcess(&s->registry,&c->process)) {
+            DWORD error=GetLastError();
+            LeaveCriticalSection(&s->lock);
+            return error;
+        }
+        RemoveEntryList(&c->service_link);
+        broker_vdm_receipts_drain(&c->streams);
+        service_release_launcher_results(s,c->process.SequenceNumber);
+    }
+    service_clear_frontend(c);
+    service_release_frontend_instances(c);
+    service_clear_pending_win32record(c);
+    service_clear_win32records(c);
+    SERVICE_EACH_CONNECTION(root,s) {
+        if(root->frontend.native.join_caller!=c)continue;
+        root->frontend.native.join_caller=NULL;
+        root->frontend.native.join_decision=-1;
+        service_refresh_frontend_work(root);
+    }
+    WakeAllConditionVariable(&s->frontend_changed);
+    LeaveCriticalSection(&s->lock);
+    release_context(c);
+    return 0;
 }
 
 BOOL OpenNtBaseServicePeer(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation)

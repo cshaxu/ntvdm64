@@ -173,7 +173,10 @@ if (needGuest && !guestFixture) {
     if (!runner) fixtureBuilds.push(buildTest('x86', 'guest-command'));
     guestFixture = path.join(build, '.ninja/fixtures-x86/guest-probes/command/G7.COM');
 }
-if (wants('rpc')) await buildTest('x86', 'package-rpc-client');
+if (wants('rpc')) {
+    await buildTest('x86', 'package-rpc-client');
+    await buildTest('x64', 'ntsrv-scenarios');
+}
 if (needVersions) fixtureBuilds.push(buildTest('x64', 'version-negatives'));
 const fixtureFailures = (await Promise.allSettled(fixtureBuilds))
     .filter(result => result.status === 'rejected').map(result => result.reason);
@@ -684,6 +687,12 @@ try {
             await join([runIsolatedProductGates(gate), runIndependentControlGates(setupGate)]);
         }
         const rpc = Suite === 'Product' ? Promise.resolve() : gate('rpc', async () => {
+            const service = path.join(build, '.ninja/msvc-x64-release/service');
+            await run(path.join(service, 'worker-wait-test.exe'), [], { stdout: report('worker-wait.txt') });
+            await node(integration + 'ntsrv/verify-service-fixtures.mjs', [
+                ...observerArgs, '--fixture', path.join(service, 'basesrv-service-reservation-test.exe'),
+                '--log-root', report('service-fixtures')
+            ]);
             await node(integration + 'verify-s7-rpc-fixtures.mjs', [
             ...observerArgs, '--package-root', binary, '--report-prefix', report('rpc'),
             '--cases', 'client,bootstrap,startup-rejections,native-worker-failure,native-completed-worker-loss,monitor-rpc'

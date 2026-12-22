@@ -717,11 +717,10 @@ int fixture_native_command_distinct_context(void)
     root->frontend.capability=CreateEventW(NULL,TRUE,FALSE,NULL);
     if(service_publish_frontend(&root->frontend))return 1;
     root->console=(HANDLE)(ULONG_PTR)0x4514;
-    root->console_members=HeapAlloc(GetProcessHeap(),0,sizeof(*root->console_members));
     root->console_member_processes=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,
         sizeof(*root->console_member_processes));
-    CONTEXT_CHECK(root->frontend.capability && root->console_members && root->console_member_processes);
-    root->console_members[0]=GetCurrentProcessId();root->console_member_count=1;
+    CONTEXT_CHECK(root->frontend.capability && root->console_member_processes);
+    root->console_member_count=1;
     CONTEXT_CHECK(DuplicateHandle(GetCurrentProcess(),self,GetCurrentProcess(),
         &root->console_member_processes[0],0,FALSE,DUPLICATE_SAME_ACCESS));
     worker->native_worker=TRUE;
@@ -840,13 +839,10 @@ int fixture_borrowed_console_identity_loss(void)
         root->frontend.native.lease_registered=TRUE;
         root->frontend.native.borrowed=borrowed;
         root->console_member_count=2;
-        root->console_members=HeapAlloc(GetProcessHeap(),0,2*sizeof(*root->console_members));
         root->console_member_processes=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,
             2*sizeof(*root->console_member_processes));
-        IDENTITY_CHECK(root->frontend.capability && root->console_members &&
+        IDENTITY_CHECK(root->frontend.capability &&
             root->console_member_processes);
-        root->console_members[0]=GetCurrentProcessId();
-        root->console_members[1]=external.dwProcessId;
         IDENTITY_CHECK(DuplicateHandle(GetCurrentProcess(),root->process.ProcessHandle,
             GetCurrentProcess(),&root->console_member_processes[0],SYNCHRONIZE|
             PROCESS_QUERY_LIMITED_INFORMATION,FALSE,0));

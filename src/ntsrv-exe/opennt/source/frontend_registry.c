@@ -8,11 +8,9 @@
 #include "common/protocol/frontend_lifecycle.h"
 #include "compat/include/system_root.h"
 
-
+#include <stdlib.h>
 static void service_console_return_ack(OPENNT_BASE_CONNECTION *root);
 static VOID CALLBACK service_frontend_exited(PVOID context,BOOLEAN fired);
-static DWORD service_attach_frontend(OPENNT_FRONTEND_INSTANCE *root,
-    HANDLE worker,HANDLE pipe,HANDLE ready);
 
 /* Association lookup is service-private. A pipe lease never creates a task. */
 static OPENNT_FRONTEND_ROUTE *service_worker_io_route(OPENNT_BASE_CONNECTION *connection,DWORD pid)
@@ -225,70 +223,49 @@ BOOL service_root_console_matches(OPENNT_BASE_CONNECTION *root,HANDLE console)
     return FALSE;
 }
 
-void service_release_console_identities(OPENNT_BASE_CONNECTION *connection)
+static void release_members(HANDLE *members,DWORD count,BOOL waits)
 {
-    DWORD index;
-    if(connection->frontend.native.console_member_watches) {
-        for(index=0;index<connection->frontend.native.console_member_watch_count;++index)
-            if(connection->frontend.native.console_member_watches[index])
-                (void)UnregisterWaitEx(connection->frontend.native.console_member_watches[index],
-                    INVALID_HANDLE_VALUE);
-        HeapFree(GetProcessHeap(),0,connection->frontend.native.console_member_watches);
-        connection->frontend.native.console_member_watches=NULL;
-        connection->frontend.native.console_member_watch_count=0;
+    if(!members)return;
+    while(count) {
+        HANDLE member=members[--count];
+        if(!member)continue;
+        if(waits)UnregisterWaitEx(member,INVALID_HANDLE_VALUE);
+        else CloseHandle(member);
     }
-    if(connection->console_member_processes) {
-        for(index=0;index<connection->console_member_count;++index)
-            if(connection->console_member_processes[index])
-                CloseHandle(connection->console_member_processes[index]);
-        HeapFree(GetProcessHeap(),0,connection->console_member_processes);
-    }
-    if(connection->execution_console_processes) {
-        for(index=0;index<connection->execution_console_member_count;++index)
-            if(connection->execution_console_processes[index])
-                CloseHandle(connection->execution_console_processes[index]);
-        HeapFree(GetProcessHeap(),0,connection->execution_console_processes);
-    }
-    if(connection->console_members)HeapFree(GetProcessHeap(),0,connection->console_members);
-    if(connection->execution_console_members)
-        HeapFree(GetProcessHeap(),0,connection->execution_console_members);
+    HeapFree(GetProcessHeap(),0,members);
 }
 
-DWORD service_copy_execution_console_members(OPENNT_BASE_CONNECTION *destination,
-    const OPENNT_BASE_CONNECTION *source)
+void service_release_console_identities(OPENNT_BASE_CONNECTION *c)
 {
-    DWORD *copy=NULL,index;
-    HANDLE *processes=NULL;
-    if (!destination || !source) return ERROR_INVALID_PARAMETER;
-    if (source->console_member_count) {
-        copy=HeapAlloc(GetProcessHeap(),0,source->console_member_count*sizeof(*copy));
-        if (!copy) return ERROR_NOT_ENOUGH_MEMORY;
-        processes=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,
-            source->console_member_count*sizeof(*processes));
-        if(!processes){HeapFree(GetProcessHeap(),0,copy);return ERROR_NOT_ENOUGH_MEMORY;}
-        memcpy(copy,source->console_members,source->console_member_count*sizeof(*copy));
-        for(index=0;index<source->console_member_count;++index) {
-            if(source->console_member_processes[index] &&
-                !DuplicateHandle(GetCurrentProcess(),source->console_member_processes[index],
-                    GetCurrentProcess(),&processes[index],0,FALSE,DUPLICATE_SAME_ACCESS)) {
-                DWORD error=GetLastError(),undo;
-                for(undo=0;undo<index;++undo)if(processes[undo])CloseHandle(processes[undo]);
-                HeapFree(GetProcessHeap(),0,processes);HeapFree(GetProcessHeap(),0,copy);
+    release_members(c->frontend.native.console_member_watches,c->frontend.native.console_member_watch_count,TRUE);
+    c->frontend.native.console_member_watches=NULL;
+    c->frontend.native.console_member_watch_count=0;
+    release_members(c->console_member_processes,c->console_member_count,FALSE);
+    release_members(c->execution_console_processes,c->execution_console_member_count,FALSE);
+}
+
+/* The worker can survive its root. Retain the authenticated objects in PID
+ * order so subsequent Console matches use a linear merge. */
+DWORD service_copy_execution_console_members(OPENNT_BASE_CONNECTION *dst,const OPENNT_BASE_CONNECTION *src)
+{
+    if(!dst || !src)return ERROR_INVALID_PARAMETER;
+    HANDLE *copy=NULL,self=GetCurrentProcess();
+    DWORD count=src->console_member_count;
+    if(count) {
+        copy=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,count*sizeof(*copy));
+        if(!copy)return ERROR_NOT_ENOUGH_MEMORY;
+        for(DWORD i=0;i<count;++i) {
+            HANDLE member=src->console_member_processes[i];
+            if(member && !DuplicateHandle(self,member,self,&copy[i],0,FALSE,DUPLICATE_SAME_ACCESS)) {
+                DWORD error=GetLastError();
+                release_members(copy,i,FALSE);
                 return error;
             }
         }
     }
-    if(destination->execution_console_processes) {
-        for(index=0;index<destination->execution_console_member_count;++index)
-            if(destination->execution_console_processes[index])
-                CloseHandle(destination->execution_console_processes[index]);
-        HeapFree(GetProcessHeap(),0,destination->execution_console_processes);
-    }
-    if (destination->execution_console_members)
-        HeapFree(GetProcessHeap(),0,destination->execution_console_members);
-    destination->execution_console_members=copy;
-    destination->execution_console_processes=processes;
-    destination->execution_console_member_count=source->console_member_count;
+    release_members(dst->execution_console_processes,dst->execution_console_member_count,FALSE);
+    dst->execution_console_processes=copy;
+    dst->execution_console_member_count=count;
     return ERROR_SUCCESS;
 }
 
@@ -311,12 +288,9 @@ void service_clear_frontend(OPENNT_BASE_CONNECTION *connection)
 {
     LIST_ENTRY *link=connection->service->frontend_routes.Flink;
     LIST_ENTRY *context_link=connection->service->console_contexts.Flink;
-    LIST_ENTRY *caller_link;
     service_revoke_host_frontends(connection);
     service_clear_frontend_channel(connection);
-    for (caller_link=connection->service->connections.Flink;
-         caller_link!=&connection->service->connections;caller_link=caller_link->Flink) {
-        OPENNT_BASE_CONNECTION *caller=CONTAINING_RECORD(caller_link,OPENNT_BASE_CONNECTION,service_link);
+    SERVICE_EACH_CONNECTION(caller,connection->service) {
         OPENNT_FRONTEND_INSTANCE *selected=service_frontend_by_identity(connection->service,caller->frontend_channel_root);
         if ((selected && selected->owner==connection) ||
             caller->channel_worker_generation==connection->process.SequenceNumber)
@@ -374,7 +348,6 @@ void service_prune_cancelled_frontends(OPENNT_BASE_SERVICE *service)
     }
 }
 
-
 /* Export the private retirement wakeup before publication. Neither registration
  * can leave a live instance if the final handle duplication fails. */
 static DWORD register_frontend(OPENNT_FRONTEND_INSTANCE *root,common_frontend_key *key,HANDLE *changed)
@@ -395,7 +368,6 @@ DWORD OpenNtBaseServiceRegisterFrontendRoot(OPENNT_BASE_CONNECTION *connection,
     SERVICE_QUERY_OBJECT query;
     EVENT_BASIC_INFORMATION event_info;
     struct { UNICODE_STRING name; WCHAR buffer[256]; } object_name;
-    LIST_ENTRY *link;
     DWORD error=ERROR_SUCCESS;
     BOOL granted=FALSE;
     if(!connection || !key || !changed)return ERROR_INVALID_PARAMETER;
@@ -410,9 +382,7 @@ DWORD OpenNtBaseServiceRegisterFrontendRoot(OPENNT_BASE_CONNECTION *connection,
     if (connection->frontend.capability) { error=ERROR_ALREADY_EXISTS;goto done; }
     /* Only the broker's exact created process and inherited unnamed event
      * may register a product root. Possessing some other event is not a grant. */
-    for(link=connection->service->connections.Flink;
-        link!=&connection->service->connections;link=link->Flink) {
-        OPENNT_BASE_CONNECTION *creator=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
+    SERVICE_EACH_CONNECTION(creator,connection->service) {
         if(creator->frontend_starting && creator->frontend_start_process &&
             creator->frontend_start_capability &&
             compare(creator->frontend_start_process,connection->process.ProcessHandle) &&
@@ -427,9 +397,7 @@ DWORD OpenNtBaseServiceRegisterFrontendRoot(OPENNT_BASE_CONNECTION *connection,
         query(capability,1,&object_name,sizeof(object_name),NULL)<0 || object_name.name.Length) {
         error=ERROR_INVALID_PARAMETER;goto done;
     }
-    for (link=connection->service->connections.Flink;
-         link!=&connection->service->connections;link=link->Flink) {
-        OPENNT_BASE_CONNECTION *root=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
+    SERVICE_EACH_CONNECTION(root,connection->service) {
         if (root->frontend.capability && compare(root->frontend.capability,capability)) {
             error=ERROR_ALREADY_EXISTS;goto done;
         }
@@ -453,7 +421,6 @@ done:
     return error;
 }
 
-
 /* The HWND identifies a local Console only for serialized selection. The
  * root must independently confirm each joining PID before any capability
  * leaves the broker. Root registration itself is authenticated as before. */
@@ -470,18 +437,15 @@ DWORD OpenNtBaseServiceAcquireFrontendRoot(OPENNT_BASE_CONNECTION *caller,DWORD 
     EnterCriticalSection(&service->lock);
     for(;;) {
         OPENNT_BASE_CONNECTION *root=NULL,*reservation=NULL;
-        LIST_ENTRY *link;
         if(!OpenNtBaseServicePeer(caller,pid,generation) || caller->process.fVDM ||
             caller->native_worker || WaitForSingleObject(caller->process.ProcessHandle,0)!=WAIT_TIMEOUT)
             {error=ERROR_ACCESS_DENIED;break;}
-        for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
-            OPENNT_BASE_CONNECTION *item=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
+        SERVICE_EACH_CONNECTION(item,service) {
             /* A real HWND can serialize reuse.  A missing HWND cannot: its
              * authenticated creator reservation is deliberately one-shot. */
             if(console_window && item->frontend.native.lease_registered &&
                 item->frontend.native.console_window==console_window && item->frontend.capability &&
-                !item->frontend.closing && !item->frontend.close_draining && !item->frontend.terminal_retire &&
-                WaitForSingleObject(item->process.ProcessHandle,0)==WAIT_TIMEOUT) {
+                service_frontend_open(&item->frontend)) {
                 if(root){error=ERROR_INVALID_STATE;goto done;}
                 root=item;
             }
@@ -533,22 +497,15 @@ DWORD OpenNtBaseServiceAcquireFrontendRoot(OPENNT_BASE_CONNECTION *caller,DWORD 
             {error=GetLastError();break;}
     }
 done:
-    /* A join belongs to this RPC call, never to an abandoned launcher. */
-    {
-        LIST_ENTRY *link;
-        for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
-            OPENNT_BASE_CONNECTION *item=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-            if(item->frontend.native.join_caller==caller){
-                item->frontend.native.join_caller=NULL;item->frontend.native.join_nonce=0;
-                item->frontend.native.join_pid=0;item->frontend.native.join_decision=0;
-                {
-                    DWORD notification_error=service_refresh_frontend_work(item);
-                    if(!error)error=notification_error;
-                }
-            }
-        }
-        WakeAllConditionVariable(&service->frontend_changed);
+    /* Cancel only this RPC's join. */
+    SERVICE_EACH_CONNECTION(item,service) {
+        if(item->frontend.native.join_caller!=caller)continue;
+        item->frontend.native.join_caller=NULL;
+        item->frontend.native.join_nonce=item->frontend.native.join_pid=item->frontend.native.join_decision=0;
+        DWORD status=service_refresh_frontend_work(item);
+        if(!error)error=status;
     }
+    service_signal_worker_states(service);
     LeaveCriticalSection(&service->lock);
     if(error){
         if(*process)CloseHandle(*process);if(*capability)CloseHandle(*capability);
@@ -557,7 +514,6 @@ done:
     }
     return error;
 }
-
 
 /* Reuses the verified restricted-inheritance bootstrap, now entirely inside
  * the broker. No caller-selected image, command, PID or Console HANDLE. */
@@ -599,7 +555,6 @@ void broker_frontend_clear_admission(OPENNT_BASE_CONNECTION *caller)
     LeaveCriticalSection(&caller->service->lock);
 }
 
-
 DWORD OpenNtBaseServiceFrontendStartupResult(OPENNT_BASE_CONNECTION *root,DWORD pid,
     DWORD generation,HANDLE capability,DWORD status)
 {
@@ -630,7 +585,6 @@ done:
     LeaveCriticalSection(&root->service->lock);
     return error;
 }
-
 
 DWORD OpenNtBaseServiceStartFrontend(OPENNT_BASE_CONNECTION *caller,DWORD pid,
     DWORD generation,uint64_t window,BOOL borrowed,HANDLE *root,HANDLE *capability,HANDLE *restored)
@@ -734,8 +688,6 @@ done:
     win32_process_attributes_destroy(&attributes);
     return error;
 }
-
-
 
 /* A restoration belongs to the admitted launcher lease, not to the lifetime
  * of a reusable root event. Preserve its acknowledgement if another launcher
@@ -852,7 +804,6 @@ DWORD OpenNtBaseServiceFrontendConsoleRestored(OPENNT_BASE_CONNECTION *root,DWOR
     LeaveCriticalSection(&root->service->lock);return error;
 }
 
-
 DWORD OpenNtBaseServiceCancelFrontendRootReservation(OPENNT_BASE_CONNECTION *caller,
     DWORD pid,DWORD generation)
 {
@@ -869,7 +820,6 @@ DWORD OpenNtBaseServiceCancelFrontendRootReservation(OPENNT_BASE_CONNECTION *cal
     return error;
 }
 
-
 static VOID CALLBACK service_frontend_exited(PVOID context,BOOLEAN fired)
 {
     OPENNT_BASE_SERVICE *service=context;
@@ -877,56 +827,34 @@ static VOID CALLBACK service_frontend_exited(PVOID context,BOOLEAN fired)
     (void)SetEvent(service->frontend_lifetime_changed);
 }
 
-/* A root's initial external Console identity is authenticated by NTCON while
- * attached.  NTSRV owns the waits and performs the lifecycle decision later;
- * this callback only wakes that decision point and never touches a root. */
-static VOID CALLBACK service_frontend_console_member_exited(PVOID context,BOOLEAN fired)
-{
-    OPENNT_BASE_SERVICE *service=context;
-    if(!fired && service && service->frontend_lifetime_changed)
-        (void)SetEvent(service->frontend_lifetime_changed);
-}
-
 static DWORD service_arm_frontend_console_member_watches(OPENNT_BASE_CONNECTION *root)
 {
-    HANDLE *watches;
-    DWORD index,root_pid,external=0,error=ERROR_SUCCESS;
-    if(!root || !root->frontend.native.borrowed)return ERROR_SUCCESS;
-    if(!root->console_members || !root->console_member_processes || !root->console_member_count)
-        return ERROR_INVALID_STATE;
-    watches=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,
-        root->console_member_count*sizeof(*watches));
+    DWORD count=root->console_member_count;
+    HANDLE *watches=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,count*sizeof(*watches));
     if(!watches)return ERROR_NOT_ENOUGH_MEMORY;
-    root_pid=(DWORD)(ULONG_PTR)root->process.ClientId.UniqueProcess;
-    for(index=0;index<root->console_member_count;++index) {
-        HANDLE member=root->console_member_processes[index];
-        if(!member) {error=ERROR_INVALID_STATE;goto fail;}
-        if(root->console_members[index]==root_pid && GetProcessId(member)==root_pid)continue;
-        ++external;
-        if(!RegisterWaitForSingleObject(&watches[index],member,
-            service_frontend_console_member_exited,root->service,INFINITE,
-            WT_EXECUTEONLYONCE)) {error=GetLastError();goto fail;}
+    DWORD armed=0;
+    for(DWORD i=0;i<count;++i) {
+        HANDLE member=root->console_member_processes[i];
+        if(member && GetProcessId(member)==(DWORD)(ULONG_PTR)root->process.ClientId.UniqueProcess)continue;
+        if(!member || !RegisterWaitForSingleObject(&watches[armed],member,service_frontend_exited,
+            root->service,INFINITE,WT_EXECUTEONLYONCE)) {
+            DWORD error=member ? GetLastError() : ERROR_INVALID_STATE;
+            release_members(watches,armed,TRUE);
+            return error;
+        }
+        ++armed;
     }
     root->frontend.native.console_member_watches=watches;
-    root->frontend.native.console_member_watch_count=root->console_member_count;
-    /* A borrowed root with no external identity is already an orphan.  Wake
-     * the service rather than asking NTCON to choose its own retirement. */
-    if(!external)(void)SetEvent(root->service->frontend_lifetime_changed);
+    root->frontend.native.console_member_watch_count=armed;
+    if(!armed)SetEvent(root->service->frontend_lifetime_changed);
     return ERROR_SUCCESS;
-fail:
-    for(index=0;index<root->console_member_count;++index)
-        if(watches[index])(void)UnregisterWaitEx(watches[index],INVALID_HANDLE_VALUE);
-    HeapFree(GetProcessHeap(),0,watches);
-    return error;
 }
-
 
 DWORD OpenNtBaseServiceRegisterFrontendLease(OPENNT_BASE_CONNECTION *root,DWORD pid,
     DWORD generation,uint64_t console_window,DWORD creator_pid,BOOL borrowed,
     HANDLE restored)
 {
     OPENNT_BASE_CONNECTION *creator=NULL;
-    LIST_ENTRY *link;
     DWORD error=ERROR_ACCESS_DENIED;
     EVENT_BASIC_INFORMATION info;
     SERVICE_COMPARE_HANDLES compare=root ? root->service->compare_handles : NULL;
@@ -937,8 +865,7 @@ DWORD OpenNtBaseServiceRegisterFrontendLease(OPENNT_BASE_CONNECTION *root,DWORD 
     EnterCriticalSection(&root->service->lock);
     if(!OpenNtBaseServicePeer(root,pid,generation) || !root->frontend.capability ||
         root->frontend.native.lease_registered || root->process.fVDM)goto done;
-    for(link=root->service->connections.Flink;link!=&root->service->connections;link=link->Flink) {
-        OPENNT_BASE_CONNECTION *item=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
+    SERVICE_EACH_CONNECTION(item,root->service) {
         if(item!=root && console_window && item->frontend.native.lease_registered &&
             item->frontend.native.console_window==console_window &&
             item->frontend.capability && !item->frontend.closing && !item->frontend.close_draining &&
@@ -960,48 +887,27 @@ DWORD OpenNtBaseServiceRegisterFrontendLease(OPENNT_BASE_CONNECTION *root,DWORD 
         !creator->frontend_start_restored ||
         !compare(creator->frontend_start_process,root->process.ProcessHandle) ||
         !compare(creator->frontend_start_restored,restored))goto done;
-    if(!DuplicateHandle(GetCurrentProcess(),restored,GetCurrentProcess(),&root->frontend.native.restored,
-            EVENT_MODIFY_STATE|SYNCHRONIZE,FALSE,0)){
+    /* Publish the lease only after all handles and waits are owned. */
+    HANDLE self=GetCurrentProcess(),ack=NULL,process=NULL,watch=NULL;
+    if(!DuplicateHandle(self,restored,self,&ack,EVENT_MODIFY_STATE|SYNCHRONIZE,FALSE,0) ||
+        !DuplicateHandle(self,root->process.ProcessHandle,self,&process,SYNCHRONIZE,FALSE,0) ||
+        !RegisterWaitForSingleObject(&watch,process,service_frontend_exited,root->service,INFINITE,WT_EXECUTEONLYONCE))
         error=GetLastError();
+    else error=borrowed && root->console_member_count ? service_arm_frontend_console_member_watches(root) : 0;
+    if(error) {
+        if(watch)UnregisterWaitEx(watch,INVALID_HANDLE_VALUE);
+        if(process)CloseHandle(process);
+        if(ack)CloseHandle(ack);
         goto done;
     }
+    root->frontend_exit_watch=watch;
+    root->frontend_exit_process=process;
+    root->frontend.native.restored=ack;
     root->frontend.native.console_window=console_window;
     root->frontend.native.lease_registered=TRUE;
     root->frontend.native.borrowed=borrowed;
     root->frontend.native.creator_generation=creator->process.SequenceNumber;
     creator->retained_frontend_root=root->frontend.key.instance;
-    /* Registry removal closes ProcessHandle before context disposal. The
-     * registered wait therefore owns a separate copy until joined below. */
-    if(!DuplicateHandle(GetCurrentProcess(),root->process.ProcessHandle,GetCurrentProcess(),
-        &root->frontend_exit_process,SYNCHRONIZE,FALSE,0) ||
-       !RegisterWaitForSingleObject(&root->frontend_exit_watch,root->frontend_exit_process,
-        service_frontend_exited,root->service,INFINITE,WT_EXECUTEONLYONCE)) {
-        error=GetLastError();
-        root->frontend.native.console_window=0;
-        root->frontend.native.lease_registered=FALSE;
-        root->frontend.native.creator_generation=0;
-        root->frontend.native.borrowed=FALSE;
-        creator->retained_frontend_root=0;
-        CloseHandle(root->frontend.native.restored);root->frontend.native.restored=NULL;
-        if(root->frontend_exit_process){CloseHandle(root->frontend_exit_process);root->frontend_exit_process=NULL;}
-        goto done;
-    }
-    /* Production NTCON reports its attached Console identity before leasing.
-     * Keep the service API order-tolerant for an already authenticated late
-     * report: that report arms these same NTSRV-owned waits below. */
-    error=root->console_member_count ? service_arm_frontend_console_member_watches(root) : ERROR_SUCCESS;
-    if(error) {
-        (void)UnregisterWaitEx(root->frontend_exit_watch,INVALID_HANDLE_VALUE);
-        root->frontend_exit_watch=NULL;
-        CloseHandle(root->frontend_exit_process);root->frontend_exit_process=NULL;
-        root->frontend.native.console_window=0;
-        root->frontend.native.lease_registered=FALSE;
-        root->frontend.native.creator_generation=0;
-        root->frontend.native.borrowed=FALSE;
-        creator->retained_frontend_root=0;
-        CloseHandle(root->frontend.native.restored);root->frontend.native.restored=NULL;
-        goto done;
-    }
     creator->frontend_reserved_window=0;
     creator->frontend_reserved=FALSE;
     service_signal_frontend_states(root->service);
@@ -1011,7 +917,6 @@ done:
     LeaveCriticalSection(&root->service->lock);
     return error;
 }
-
 
 DWORD OpenNtBaseServiceFrontendJoinCandidate(OPENNT_BASE_CONNECTION *root,DWORD pid,
     DWORD generation,DWORD *nonce,DWORD *candidate_pid)
@@ -1071,7 +976,6 @@ DWORD OpenNtBaseServiceFrontendLeaseReady(OPENNT_BASE_CONNECTION *root,DWORD pid
     return error;
 }
 
-
 DWORD OpenNtBaseServiceJoinFrontend(OPENNT_BASE_CONNECTION *connection,
     DWORD pid,DWORD generation,HANDLE capability,HANDLE execution,HANDLE *process,DWORD *root_generation)
 {
@@ -1120,7 +1024,6 @@ done:
     LeaveCriticalSection(&service->lock);
     return error;
 }
-
 
 /* Caller holds the existing service lock and has authenticated/admitted root
  * and origin. A copied inherited locator never supplies either identity. */
@@ -1187,44 +1090,35 @@ done:
     LeaveCriticalSection(&connection->service->lock);return error;
 }
 
-
-
-
 /* Called under the service lock, with an original-command-selected worker.
  * The route belongs to the root, not to the command submitting descendant. */
-static DWORD service_attach_frontend(OPENNT_FRONTEND_INSTANCE *root,
-    HANDLE worker,HANDLE pipe,HANDLE ready)
+
+static DWORD service_attach_frontend(OPENNT_FRONTEND_INSTANCE *root,HANDLE worker,HANDLE pipe,HANDLE ready)
 {
     OPENNT_FRONTEND_ROUTE *route=root->io_route;
-    EVENT_BASIC_INFORMATION event_info;
-    HANDLE local_pipe=NULL,local_ready=NULL;
-    DWORD error,flags;
-    if(root->closing || root->close_draining ||
-        root->terminal_retire) return ERROR_PIPE_NOT_CONNECTED;
+    EVENT_BASIC_INFORMATION info;
+    DWORD flags;
+    HANDLE event;
+    if(root->closing || root->close_draining || root->terminal_retire)return ERROR_PIPE_NOT_CONNECTED;
     if(!route || route->root!=root || !route->io_requested || route->io_releasing ||
         GetProcessId(route->worker)!=GetProcessId(worker))return ERROR_ACCESS_DENIED;
     if(route->pipe || route->ready || route->delivered)return ERROR_ALREADY_EXISTS;
-    if (NtQueryEvent(ready,EventBasicInformation,&event_info,sizeof(event_info),NULL)<0 ||
-        event_info.EventType!=NotificationEvent) { error=ERROR_INVALID_PARAMETER;goto done; }
-    if (GetFileType(pipe)!=FILE_TYPE_PIPE ||
-        !GetNamedPipeInfo(pipe,&flags,NULL,NULL,NULL) || (flags&PIPE_TYPE_MESSAGE)) {
-        error=ERROR_INVALID_PARAMETER;goto done;
+    if(NtQueryEvent(ready,EventBasicInformation,&info,sizeof(info),NULL)<0 ||
+        info.EventType!=NotificationEvent || GetFileType(pipe)!=FILE_TYPE_PIPE ||
+        !GetNamedPipeInfo(pipe,&flags,NULL,NULL,NULL) || (flags&PIPE_TYPE_MESSAGE))return ERROR_INVALID_PARAMETER;
+    HANDLE self=GetCurrentProcess(),copy;
+    if(!DuplicateHandle(self,ready,self,&event,SYNCHRONIZE,FALSE,0))return GetLastError();
+    if(!DuplicateHandle(self,pipe,self,&copy,0,FALSE,DUPLICATE_SAME_ACCESS)) {
+        DWORD error=GetLastError();
+        CloseHandle(event);
+        return error;
     }
-    if (!DuplicateHandle(GetCurrentProcess(),ready,GetCurrentProcess(),&local_ready,
-            SYNCHRONIZE,FALSE,0)) { error=GetLastError();goto done; }
-    if (!DuplicateHandle(GetCurrentProcess(),pipe,GetCurrentProcess(),&local_pipe,
-            0,FALSE,DUPLICATE_SAME_ACCESS)) { error=GetLastError();goto done; }
-    route->pipe=local_pipe;local_pipe=NULL;
-    route->ready=local_ready;local_ready=NULL;
+    route->pipe=copy;
+    route->ready=event;
     WakeAllConditionVariable(&root->owner->service->frontend_changed);
     service_signal_frontend_states(root->owner->service);
-    error=ERROR_SUCCESS;
-done:
-    if(local_ready)CloseHandle(local_ready);
-    if(local_pipe)CloseHandle(local_pipe);
-    return error;
+    return 0;
 }
-
 
 DWORD OpenNtBaseServiceAttachFrontend(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     DWORD generation,HANDLE pipe,HANDLE ready)
@@ -1240,302 +1134,236 @@ DWORD OpenNtBaseServiceAttachFrontend(OPENNT_BASE_CONNECTION *connection,DWORD p
     return error;
 }
 
+/* The reservation may predate worker registration. Its process handle
+ * transfers only on first association. I/O acquisition is a separate grant. */
+static DWORD associate_worker(OPENNT_BASE_CONNECTION *caller,OPENNT_FRONTEND_INSTANCE *root,
+    HANDLE *worker,DWORD generation)
+{
+    DWORD pid=GetProcessId(*worker),error=0;
+    OPENNT_FRONTEND_ROUTE *route=service_worker_io_route(caller,pid);
+    BOOL fresh=!route;
+    if(fresh) {
+        route=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*route));
+        if(!route)return ERROR_NOT_ENOUGH_MEMORY;
+        route->worker=*worker;
+        *worker=NULL;
+        route->root=root;
+        route->request=generation;
+        route->native_worker=caller->selected_native_generation ||
+            caller->reservation_kind==OPENNT_BASE_WORKER_NATIVE;
+        InsertTailList(&caller->service->frontend_routes,&route->link);
+    } else if(!route->root)return ERROR_PIPE_NOT_CONNECTED;
+    else if(route->root!=root)return ERROR_ACCESS_DENIED;
+
+    if(!route->native_worker)error=service_authorize_worker_io(caller,pid);
+    if(!error)error=service_bind_worker_root(caller->service,route->worker,root);
+    if(fresh) {
+        if(!error)error=service_refresh_instance_work(root);
+        if(error)service_delete_frontend(route);
+        else service_signal_frontend_states(caller->service);
+    } else if(!error && (route->pipe || route->delivered))return ERROR_ALREADY_EXISTS;
+    return error;
+}
 
 DWORD OpenNtBaseServiceRequestFrontend(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     DWORD generation,HANDLE capability)
 {
-    HANDLE root_process=NULL,worker=NULL;
-    DWORD root_generation=0,error;
-    LIST_ENTRY *link;
-    OPENNT_FRONTEND_INSTANCE *selected=NULL;
-    if (!connection) return ERROR_ACCESS_DENIED;
-    EnterCriticalSection(&connection->service->lock);
-    error=OpenNtBaseServiceJoinFrontend(connection,pid,generation,capability,NULL,
-        &root_process,&root_generation);
-    if (error) goto done;
-    selected=service_frontend_by_capability(connection->service,capability);
-    if(!service_frontend_open(selected)){error=ERROR_PIPE_NOT_CONNECTED;goto done;}
-    error=OpenNtBaseServiceRetainCommandWorker(connection,pid,generation,&worker);
-    if (error) goto done;
-    /* This records a logical association only. WorkerIoTransition separately
-     * authorizes its physical connection, after the current lease is closed. */
-    for (link=connection->service->frontend_routes.Flink;
-         link!=&connection->service->frontend_routes;link=link->Flink) {
-        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(link,OPENNT_FRONTEND_ROUTE,link);
-        if (GetProcessId(route->worker)==GetProcessId(worker)) {
-            if (!route->root) error=ERROR_PIPE_NOT_CONNECTED;
-            else if (route->root==selected)
-                error=route->pipe || route->delivered ? ERROR_ALREADY_EXISTS : ERROR_SUCCESS;
-            else error=ERROR_ACCESS_DENIED;
-            if((!error || error==ERROR_ALREADY_EXISTS) && !route->native_worker) {
-                DWORD authorization=service_authorize_worker_io(connection,GetProcessId(worker));
-                if(authorization)error=authorization;
-            }
-            if(!error || error==ERROR_ALREADY_EXISTS)
-            {
-                DWORD binding=service_bind_worker_root(connection->service,worker,route->root);
-                if(binding)error=binding;
-            }
-            goto done;
-        }
-    }
-    error=ERROR_ACCESS_DENIED;
-    {
-        OPENNT_FRONTEND_INSTANCE *root=selected;
-        OPENNT_FRONTEND_ROUTE *pending;
-        pending=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*pending));
-        if (!pending) { error=ERROR_NOT_ENOUGH_MEMORY;goto done; }
-        pending->root=root;pending->worker=worker;worker=NULL;
-        pending->request=generation;
-        pending->native_worker=connection->selected_native_generation!=0 ||
-            connection->reservation_kind==OPENNT_BASE_WORKER_NATIVE;
-        InsertTailList(&connection->service->frontend_routes,&pending->link);
-        error=pending->native_worker ? ERROR_SUCCESS :
-            service_authorize_worker_io(connection,GetProcessId(pending->worker));
-        if(!error)error=service_bind_worker_root(connection->service,pending->worker,root);
-        if(!error)error=service_refresh_instance_work(root);
-        if(error) {
-            service_delete_frontend(pending);
-            goto done;
-        }
-        service_signal_frontend_states(connection->service);
-        error=ERROR_SUCCESS;
-        goto done;
-    }
-done:
-    if (root_process) CloseHandle(root_process);
-    if (worker) CloseHandle(worker);
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
-
-DWORD OpenNtBaseServiceWorkerFrontendCapability(OPENNT_BASE_CONNECTION *connection,
-    DWORD pid,DWORD generation,HANDLE *capability)
-{
-    LIST_ENTRY *link;
-    DWORD error=ERROR_NOT_FOUND;
-    if (!capability) return ERROR_INVALID_PARAMETER;
-    *capability=NULL;
-    if (!connection) return ERROR_ACCESS_DENIED;
-    EnterCriticalSection(&connection->service->lock);
-    if (!OpenNtBaseServicePeer(connection,pid,generation) ||
-        (!connection->process.fVDM && !connection->native_worker) || connection->wow) {
-        error=ERROR_ACCESS_DENIED;goto done;
-    }
-    for (link=connection->service->frontend_routes.Flink;
-         link!=&connection->service->frontend_routes;link=link->Flink) {
-        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(link,OPENNT_FRONTEND_ROUTE,link);
-        if (GetProcessId(route->worker)!=pid) continue;
-        if (!route->root || !route->root->capability ||
-            WaitForSingleObject(route->root->owner->process.ProcessHandle,0)!=WAIT_TIMEOUT) {
-            error=ERROR_PIPE_NOT_CONNECTED;goto done;
-        }
-        error=DuplicateHandle(GetCurrentProcess(),route->root->capability,
-            GetCurrentProcess(),capability,SYNCHRONIZE,FALSE,0) ? ERROR_SUCCESS : GetLastError();
-        break;
-    }
-done:
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
-
-DWORD OpenNtBaseServiceTakeFrontend(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready)
-{
-    LIST_ENTRY *link;
-    DWORD error=ERROR_NOT_READY;
-    if (!pipe || !frontend || !frontend_generation || !ready) return ERROR_INVALID_PARAMETER;
-    *pipe=NULL; *frontend=NULL; *frontend_generation=0;*ready=NULL;
-    if (!connection) return ERROR_ACCESS_DENIED;
-    EnterCriticalSection(&connection->service->lock);
-    if (!OpenNtBaseServicePeer(connection,pid,generation)) {
-        error=ERROR_ACCESS_DENIED; goto done;
-    }
-    if (connection->wow) { error=ERROR_ACCESS_DENIED; goto done; }
-    if (!connection->process.fVDM && !connection->native_worker) {
-        error=ERROR_ACCESS_DENIED; goto done;
-    }
-    for (link=connection->service->frontend_routes.Flink;
-         link!=&connection->service->frontend_routes;link=link->Flink) {
-        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(link,OPENNT_FRONTEND_ROUTE,link);
-        OPENNT_BASE_CONNECTION *root=route->root ? route->root->owner : NULL;
-        if (GetProcessId(route->worker)!=pid) continue;
-        if (!root || WaitForSingleObject(root->process.ProcessHandle,0)!=WAIT_TIMEOUT) {
-            error=ERROR_PIPE_NOT_CONNECTED; goto done;
-        }
-        if(route!=route->root->io_route || !route->io_requested || route->io_releasing) {
-            error=ERROR_NOT_READY;goto done;
-        }
-        if (!route->pipe) { error=route->delivered ? ERROR_ALREADY_EXISTS : ERROR_NOT_READY; goto done; }
-        if (!DuplicateHandle(GetCurrentProcess(),root->process.ProcessHandle,
-                GetCurrentProcess(),frontend,PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0)) {
-            error=GetLastError(); goto done;
-        }
-        *pipe=route->pipe; route->pipe=NULL;
-        *ready=route->ready;route->ready=NULL;
-        route->delivered=TRUE;
-        *frontend_generation=root->process.SequenceNumber;
-        error=ERROR_SUCCESS;
-        break;
-    }
-done:
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
-
-DWORD OpenNtBaseServiceWaitFrontend(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready)
-{
-    DWORD error;
-    if (!connection) return ERROR_ACCESS_DENIED;
-    EnterCriticalSection(&connection->service->lock);
-    for (;;) {
-        error=OpenNtBaseServiceTakeFrontend(connection,pid,generation,
-            pipe,frontend,frontend_generation,ready);
-        if (error!=ERROR_NOT_READY) break;
-        /* Only capability arrival is awaited. Original Get already selected
-         * the command; no guest command is queued, replayed or selected here.
-         * Already delivered is terminal: a route cannot be consumed twice. */
-        if (!SleepConditionVariableCS(&connection->service->frontend_changed,
-                &connection->service->lock,INFINITE)) { error=GetLastError();break; }
-    }
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
-
-/* Reintroduce only the modern transport for the original ConsoleHandle
- * discriminator.  srvvdm.c still decides whether that ConsoleRecord is
- * READY/BUSY and performs all command-record mutation. */
-DWORD service_bind_existing_console(OPENNT_BASE_CONNECTION *connection)
-{
-    OPENNT_BASE_SERVICE *service;
-    SERVICE_COMPARE_HANDLES compare;
-    HANDLE selected=NULL;
-    DWORD index,error=0;
-    LIST_ENTRY *entry;
-    if (!connection) return ERROR_INVALID_PARAMETER;
-    compare=connection->service->compare_handles;
-    if (!compare) return ERROR_INVALID_STATE;
-    service=connection->service;
+    HANDLE process=NULL,worker=NULL;
+    DWORD owner,error;
+    if(!connection)return ERROR_ACCESS_DENIED;
+    OPENNT_BASE_SERVICE *service=connection->service;
     EnterCriticalSection(&service->lock);
-    if (connection->console) { LeaveCriticalSection(&service->lock); return ERROR_SUCCESS; }
-    /* Only NTCON roots report the visible Console membership. A launcher
-     * inherits its authenticated root's logical Console when it retains the
-     * root capability; membership itself grants no worker or task authority. */
-    for (entry=service->connections.Flink;entry!=&service->connections;entry=entry->Flink) {
-        OPENNT_BASE_CONNECTION *other=CONTAINING_RECORD(entry,OPENNT_BASE_CONNECTION,service_link);
-        const DWORD *members=other->console_members;
-        const HANDLE *processes=other->console_member_processes;
-        DWORD count=other->console_member_count;
-        BOOL shared=FALSE;
-        if (other==connection || !other->console ||
-            (!other->frontend.capability && !other->native_worker &&
-                !other->process.fVDM)) continue;
-        if (other->execution_console_member_count) {
-            members=other->execution_console_members;
-            processes=other->execution_console_processes;
-            count=other->execution_console_member_count;
-        }
-        if (WaitForSingleObject(other->process.ProcessHandle,0)!=WAIT_TIMEOUT) continue;
-        for (index=0;index<connection->console_member_count;++index) {
-            DWORD member;
-            for(member=0;member<count;++member)
-                if(connection->console_members[index]==members[member] &&
-                    connection->console_member_processes && processes &&
-                    connection->console_member_processes[index] && processes[member] &&
-                    WaitForSingleObject(connection->console_member_processes[index],0)==WAIT_TIMEOUT &&
-                    WaitForSingleObject(processes[member],0)==WAIT_TIMEOUT &&
-                    compare(connection->console_member_processes[index],processes[member]))
-                    { shared=TRUE;break; }
-            if(shared)break;
-        }
-        /* A resident original DOS worker remains attached to its Console
-         * after the short-lived frontend root retires. Match its actual live
-         * process object in the new root's sample, not a reusable PID value. */
-        if(!shared && other->process.fVDM && !other->wow &&
-            connection->console_member_processes) {
-            for(index=0;index<connection->console_member_count;++index)
-                if(connection->console_members[index]==
-                        (DWORD)(ULONG_PTR)other->process.ClientId.UniqueProcess &&
-                    connection->console_member_processes[index] &&
-                    WaitForSingleObject(connection->console_member_processes[index],0)==WAIT_TIMEOUT &&
-                    compare(connection->console_member_processes[index],
-                        other->process.ProcessHandle)) {shared=TRUE;break;}
-        }
-        if (!shared) continue;
-        if (selected && selected!=other->console) { error=ERROR_RETRY;break; }
-        selected=other->console;
+    error=OpenNtBaseServiceJoinFrontend(connection,pid,generation,capability,NULL,&process,&owner);
+    if(!error) {
+        OPENNT_FRONTEND_INSTANCE *root=service_frontend_by_capability(service,capability);
+        if(!service_frontend_open(root))error=ERROR_PIPE_NOT_CONNECTED;
+        else error=OpenNtBaseServiceRetainCommandWorker(connection,pid,generation,&worker);
+        if(!error)error=associate_worker(connection,root,&worker,generation);
     }
-    if (!error) {
-        if (selected) connection->console=selected;
-        else if (!++service->next_console || service->next_console==MAXDWORD) error=ERROR_ARITHMETIC_OVERFLOW;
-        else connection->console=(HANDLE)(ULONG_PTR)service->next_console;
-    }
+    if(process)CloseHandle(process);
+    if(worker)CloseHandle(worker);
     LeaveCriticalSection(&service->lock);
     return error;
 }
 
-
-DWORD OpenNtBaseServiceReportConsoleMembers(OPENNT_BASE_CONNECTION *connection,
-    DWORD pid,DWORD generation,DWORD count,const DWORD *members)
+static DWORD worker_route(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD generation,
+    OPENNT_FRONTEND_ROUTE **out,DWORD missing)
 {
-    DWORD *copy=NULL,error=ERROR_ACCESS_DENIED,index,other;
-    HANDLE *processes=NULL;
-    if (!count || count>4096 || !members) return ERROR_INVALID_PARAMETER;
-    copy=HeapAlloc(GetProcessHeap(),0,count*sizeof(*copy));
-    processes=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,count*sizeof(*processes));
-    if (!copy || !processes) {error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
-    for(index=0;index<count;++index) {
-        if(!members[index]) {error=ERROR_INVALID_DATA;goto done;}
-        for(other=0;other<index;++other)
-            if(members[index]==members[other]) {error=ERROR_INVALID_DATA;goto done;}
-        copy[index]=members[index];
-        if(connection && members[index]==pid) {
-            if(!DuplicateHandle(GetCurrentProcess(),connection->process.ProcessHandle,
-                GetCurrentProcess(),&processes[index],SYNCHRONIZE|
-                PROCESS_QUERY_LIMITED_INFORMATION,FALSE,0)) {error=GetLastError();goto done;}
-        } else {
-            /* Every claimed peer must be a live, pinned process object.
-             * A PID which has disappeared or cannot be authenticated may
-             * not influence reuse through a partial sample. */
-            processes[index]=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,
-                FALSE,members[index]);
-            if(!processes[index]) {error=GetLastError();goto done;}
+    if(!OpenNtBaseServicePeer(c,pid,generation) || c->wow ||
+        (!c->process.fVDM && !c->native_worker))return ERROR_ACCESS_DENIED;
+    OPENNT_FRONTEND_ROUTE *route=service_worker_io_route(c,pid);
+    if(!route)return missing;
+    if(!route->root || WaitForSingleObject(route->root->owner->process.ProcessHandle,0)!=WAIT_TIMEOUT)
+        return ERROR_PIPE_NOT_CONNECTED;
+    *out=route;
+    return 0;
+}
+
+DWORD OpenNtBaseServiceWorkerFrontendCapability(OPENNT_BASE_CONNECTION *c,DWORD pid,
+    DWORD generation,HANDLE *capability)
+{
+    OPENNT_FRONTEND_ROUTE *route;
+    if(!capability)return ERROR_INVALID_PARAMETER;
+    *capability=NULL;
+    if(!c)return ERROR_ACCESS_DENIED;
+    EnterCriticalSection(&c->service->lock);
+    DWORD error=worker_route(c,pid,generation,&route,ERROR_NOT_FOUND);
+    if(!error) {
+        HANDLE source=route->root->capability;
+        if(!source)error=ERROR_PIPE_NOT_CONNECTED;
+        else if(!DuplicateHandle(GetCurrentProcess(),source,GetCurrentProcess(),capability,SYNCHRONIZE,FALSE,0))
+            error=GetLastError();
+    }
+    LeaveCriticalSection(&c->service->lock);
+    return error;
+}
+
+static DWORD deliver_route(OPENNT_FRONTEND_ROUTE *route,HANDLE *pipe,HANDLE *frontend,
+    DWORD *frontend_generation,HANDLE *ready)
+{
+    if(route!=route->root->io_route || !route->io_requested || route->io_releasing)return ERROR_NOT_READY;
+    if(!route->pipe)return route->delivered ? ERROR_ALREADY_EXISTS : ERROR_NOT_READY;
+    OPENNT_BASE_CONNECTION *owner=route->root->owner;
+    if(!DuplicateHandle(GetCurrentProcess(),owner->process.ProcessHandle,GetCurrentProcess(),
+        frontend,PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0))return GetLastError();
+    *frontend_generation=owner->process.SequenceNumber;
+    *pipe=route->pipe;
+    *ready=route->ready;
+    route->ready=route->pipe=NULL;
+    route->delivered=TRUE;
+    return 0;
+}
+
+static DWORD take_frontend(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD generation,
+    HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready,BOOL wait)
+{
+    DWORD error;
+    if(!pipe || !frontend || !frontend_generation || !ready)return ERROR_INVALID_PARAMETER;
+    *pipe=*frontend=*ready=NULL;
+    *frontend_generation=0;
+    if(!c)return ERROR_ACCESS_DENIED;
+    OPENNT_BASE_SERVICE *service=c->service;
+    EnterCriticalSection(&service->lock);
+    for(;;) {
+        OPENNT_FRONTEND_ROUTE *route;
+        error=worker_route(c,pid,generation,&route,ERROR_NOT_READY);
+        if(!error)error=deliver_route(route,pipe,frontend,frontend_generation,ready);
+        if(!wait || error!=ERROR_NOT_READY)break;
+        if(!SleepConditionVariableCS(&service->frontend_changed,&service->lock,INFINITE)) {
+            error=GetLastError();break;
         }
     }
-    if (!connection) goto done;
-    EnterCriticalSection(&connection->service->lock);
-    if (OpenNtBaseServicePeer(connection,pid,generation) &&
-        connection->frontend.capability && !connection->process.fVDM &&
-        !connection->native_worker &&
-        WaitForSingleObject(connection->process.ProcessHandle,0)==WAIT_TIMEOUT) {
-        BOOL self=FALSE;
-        for(index=0;index<count;++index)
-            if(copy[index]==(DWORD)(ULONG_PTR)connection->process.ClientId.UniqueProcess &&
-                processes[index] && GetProcessId(processes[index])==copy[index])
-                {self=TRUE;break;}
-        if(connection->console_members)error=ERROR_ALREADY_EXISTS;
-        else if(self) {
-            connection->console_members=copy;connection->console_member_processes=processes;
-            connection->console_member_count=count;copy=NULL;processes=NULL;
-            error=ERROR_SUCCESS;
-        } else error=ERROR_INVALID_DATA;
+    LeaveCriticalSection(&service->lock);
+    return error;
+}
+DWORD OpenNtBaseServiceTakeFrontend(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD generation,
+    HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready)
+{
+    return take_frontend(c,pid,generation,pipe,frontend,frontend_generation,ready,FALSE);
+}
+DWORD OpenNtBaseServiceWaitFrontend(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD generation,
+    HANDLE *pipe,HANDLE *frontend,DWORD *frontend_generation,HANDLE *ready)
+{
+    if(!c)return ERROR_ACCESS_DENIED;
+    return take_frontend(c,pid,generation,pipe,frontend,frontend_generation,ready,TRUE);
+}
+
+/* srvvdm.c retains READY/BUSY admission and command-record ownership. */
+
+/* PIDs order the search. Only live, identical process objects prove reuse. */
+static BOOL shared_member(OPENNT_BASE_CONNECTION *c,const HANDLE *others,DWORD count)
+{
+    DWORD i=0,j=0;
+    while(i<c->console_member_count && j<count) {
+        HANDLE a=c->console_member_processes[i],b=others[j];
+        if(!a){++i;continue;}
+        if(!b){++j;continue;}
+        DWORD x=GetProcessId(a),y=GetProcessId(b);
+        if(x==y && WaitForSingleObject(a,0)==WAIT_TIMEOUT && c->service->compare_handles(a,b))return TRUE;
+        if(x<=y)++i;
+        if(y<=x)++j;
     }
-    LeaveCriticalSection(&connection->service->lock);
-    if(!error)error=service_bind_existing_console(connection);
-    if(!error && connection->frontend.native.borrowed && connection->frontend.native.lease_registered &&
-        !connection->frontend.native.console_member_watches)
-        error=service_arm_frontend_console_member_watches(connection);
+    return FALSE;
+}
+
+DWORD service_bind_existing_console(OPENNT_BASE_CONNECTION *connection)
+{
+    if(!connection)return ERROR_INVALID_PARAMETER;
+    OPENNT_BASE_SERVICE *service=connection->service;
+    if(!service->compare_handles)return ERROR_INVALID_STATE;
+    HANDLE selected=NULL;
+    DWORD error=0;
+    EnterCriticalSection(&service->lock);
+    if(connection->console)goto done;
+    SERVICE_EACH_CONNECTION(other,service) {
+        if(other==connection || !other->console ||
+            (!other->frontend.capability && !other->native_worker && !other->process.fVDM) ||
+            WaitForSingleObject(other->process.ProcessHandle,0)!=WAIT_TIMEOUT)continue;
+        BOOL match=other->execution_console_member_count ?
+            shared_member(connection,other->execution_console_processes,other->execution_console_member_count) :
+            shared_member(connection,other->console_member_processes,other->console_member_count);
+        if(!match && !(other->process.fVDM && !other->wow &&
+            shared_member(connection,&other->process.ProcessHandle,1)))continue;
+        if(selected && selected!=other->console){error=ERROR_RETRY;goto done;}
+        selected=other->console;
+    }
+    if(selected)connection->console=selected;
+    else if(!++service->next_console || service->next_console==MAXDWORD)error=ERROR_ARITHMETIC_OVERFLOW;
+    else connection->console=(HANDLE)(ULONG_PTR)service->next_console;
 done:
-    if(processes) {
-        for(index=0;index<count;++index)if(processes[index])CloseHandle(processes[index]);
-        HeapFree(GetProcessHeap(),0,processes);
+    LeaveCriticalSection(&service->lock);
+    return error;
+}
+
+static int __cdecl pid_order(const void *a,const void *b)
+{
+    DWORD x=*(const DWORD *)a,y=*(const DWORD *)b;
+    return (x>y)-(x<y);
+}
+
+DWORD OpenNtBaseServiceReportConsoleMembers(OPENNT_BASE_CONNECTION *c,
+    DWORD pid,DWORD generation,DWORD count,const DWORD *members)
+{
+    if(!count || count>4096 || !members)return ERROR_INVALID_PARAMETER;
+    if(!c)return ERROR_ACCESS_DENIED;
+    DWORD *ids=HeapAlloc(GetProcessHeap(),0,count*sizeof(*ids));
+    HANDLE *pins=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,count*sizeof(*pins));
+    DWORD error=ERROR_NOT_ENOUGH_MEMORY;
+    if(!ids || !pins)goto done;
+    memcpy(ids,members,count*sizeof(*ids));
+    qsort(ids,count,sizeof(*ids),pid_order);
+    BOOL self=FALSE;
+    DWORD access=SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION;
+    for(DWORD i=0;i<count;++i) {
+        if(!ids[i] || (i && ids[i]==ids[i-1])){error=ERROR_INVALID_DATA;goto done;}
+        if(ids[i]==pid) {
+            HANDLE current=GetCurrentProcess();
+            if(!DuplicateHandle(current,c->process.ProcessHandle,current,&pins[i],access,FALSE,0)) {
+                error=GetLastError();goto done;
+            }
+            self=GetProcessId(pins[i])==pid;
+        } else {
+            pins[i]=OpenProcess(access,FALSE,ids[i]);
+            if(!pins[i]){error=GetLastError();goto done;}
+        }
     }
-    if(copy)HeapFree(GetProcessHeap(),0,copy);
+    EnterCriticalSection(&c->service->lock);
+    if(!OpenNtBaseServicePeer(c,pid,generation) || !c->frontend.capability || c->process.fVDM ||
+        c->native_worker || WaitForSingleObject(c->process.ProcessHandle,0)!=WAIT_TIMEOUT)error=ERROR_ACCESS_DENIED;
+    else if(c->console_member_processes)error=ERROR_ALREADY_EXISTS;
+    else if(!self)error=ERROR_INVALID_DATA;
+    else {
+        c->console_member_processes=pins;
+        c->console_member_count=count;
+        pins=NULL;
+        error=service_bind_existing_console(c);
+        if(!error && c->frontend.native.borrowed && c->frontend.native.lease_registered &&
+            !c->frontend.native.console_member_watches)error=service_arm_frontend_console_member_watches(c);
+    }
+    LeaveCriticalSection(&c->service->lock);
+done:
+    release_members(pins,count,FALSE);
+    if(ids)HeapFree(GetProcessHeap(),0,ids);
     return error;
 }
 

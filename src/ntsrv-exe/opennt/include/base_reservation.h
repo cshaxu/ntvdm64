@@ -39,8 +39,6 @@ DWORD OpenNtBaseReservationClaimWorkerKind(OPENNT_BASE_RESERVATIONS *,DWORD work
 /* Standard streams are copied by original BaseSrvUpdateVDMEntry before the
  * worker connects.  Retain typed broker resources under that finite
  * reservation until original GetNextVDMCommand consumes them. */
-DWORD OpenNtBaseReservationAcceptStream(OPENNT_BASE_RESERVATIONS *,uint64_t reservation,
-    HANDLE stream,uint32_t *receipt);
 DWORD OpenNtBaseReservationResolveStream(OPENNT_BASE_RESERVATIONS *,uint64_t reservation,
     uint32_t receipt,HANDLE *stream);
 /* Valid only while the service dispatch lock pins the reservation. */

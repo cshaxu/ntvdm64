@@ -136,14 +136,12 @@ struct OPENNT_BASE_CONNECTION {
     ULONG task;
     OPENNT_BASE_WORKER_KIND reservation_kind;
     HANDLE console;
-    DWORD *console_members;
     HANDLE *console_member_processes; /* Pinned process identities, not task state. */
     DWORD console_member_count;
     /* A resident worker outlives its direct launcher. Retain the
      * authenticated frontend root's visible-Console identity separately
      * from the worker's own hidden Console membership. This is only a local
      * Console discriminator, never task or process authority. */
-    DWORD *execution_console_members;
     HANDLE *execution_console_processes;
     DWORD execution_console_member_count;
     BOOL wow;
@@ -340,7 +338,7 @@ void service_capture_initial_management_labels(OPENNT_BASE_WORKER_WATCH *watch);
 void service_capture_wow_management_labels(OPENNT_BASE_CONNECTION *);
 void service_retire_pending_wow_management_labels(OPENNT_BASE_CONNECTION *, ULONG task);
 void service_capture_checked_management_label(OPENNT_BASE_SERVICE *service,
-    HANDLE console,const BASE_CHECKVDM_MSG *command);
+    HANDLE console,const BASE_CHECKVDM_MSG *command,HANDLE parent);
 /* Caller holds service lock; capture only an already authenticated binding. */
 OPENNT_BASE_WORKER_WATCH *service_find_worker_watch(OPENNT_BASE_SERVICE *,DWORD generation);
 uint64_t service_worker_root(OPENNT_BASE_CONNECTION *);
@@ -373,7 +371,18 @@ DWORD service_append_management(OPENNT_BASE_WORKER_INFO **,uint32_t *,uint32_t *
     const OPENNT_BASE_WORKER_INFO *);
 DWORD service_observation_native_tree(OPENNT_BASE_SERVICE *,OPENNT_BASE_WORKER_INFO **,
     uint32_t *,uint32_t *);
-BOOL service_observation_native_direct(OPENNT_BASE_SERVICE *,DWORD,DWORD);
 uint64_t service_dos_delivery_trace(OPENNT_BASE_CONNECTION *);
 DWORD service_observation_dos_bind(OPENNT_BASE_SERVICE *,DWORD,uint64_t,DWORD,PCWSTR);
+/* Borrowed entries. Caller holds service lock, no unlink during iteration. */
+static __inline OPENNT_BASE_CONNECTION *service_member(LIST_ENTRY *entry,OPENNT_BASE_SERVICE *s)
+{
+    return entry==&s->connections ? NULL : CONTAINING_RECORD(entry,OPENNT_BASE_CONNECTION,service_link);
+}
+#define SERVICE_EACH_CONNECTION(c,s) \
+    for (OPENNT_BASE_CONNECTION *c=service_member((s)->connections.Flink,s); c; c=service_member(c->service_link.Flink,s))
+static __inline OPENNT_BASE_CONNECTION *service_connection_by_generation(OPENNT_BASE_SERVICE *s,DWORD id)
+{
+    SERVICE_EACH_CONNECTION(c,s) if(c->process.SequenceNumber==id)return c;
+    return NULL;
+}
 #endif

@@ -15,15 +15,13 @@ static BOOL WINAPI cancel_wait(HANDLE wait,HANDLE completion)
     ++cancellations;if(!result)++pending;
     SetLastError(error);return result;
 }
-#define service_worker_terminated tested_worker_terminated
 #define UnregisterWaitEx cancel_wait
-#include "worker-exit.inc"
-#undef service_worker_terminated
+#include "ntsrv-exe/opennt/source/worker_registry.c"
 #undef UnregisterWaitEx
 static VOID CALLBACK completed(PVOID context,BOOLEAN timed_out)
 {
     assert(!timed_out);callback_thread=GetCurrentThreadId();
-    tested_worker_terminated(context,timed_out);
+    service_worker_terminated(context,timed_out);
     SetEvent(done);
 }
 int main(void)

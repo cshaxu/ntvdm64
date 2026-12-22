@@ -4,14 +4,12 @@
 #include <service_internal.h>
 #include "common/protocol/frontend_lifecycle.h"
 
-
 void service_signal_frontend_states(OPENNT_BASE_SERVICE *service)
 {
     LIST_ENTRY *link;
     if(service->frontend_lifetime_changed)
         (void)SetEvent(service->frontend_lifetime_changed);
-    for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
-        OPENNT_BASE_CONNECTION *root=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
+    SERVICE_EACH_CONNECTION(root,service) {
         if(root->frontend.state_changed) (void)SetEvent(root->frontend.state_changed);
     }
     for(link=service->frontend_instances.Flink;link!=&service->frontend_instances;link=link->Flink) {
@@ -23,7 +21,6 @@ void service_signal_frontend_states(OPENNT_BASE_SERVICE *service)
 BOOL OpenNtBaseServiceIsEmpty(OPENNT_BASE_SERVICE *service)
 {
     BOOL empty;
-    LIST_ENTRY *link;
     if (!service) return FALSE;
     EnterCriticalSection(&service->lock);
     empty=IsListEmpty(&service->worker_watches) && IsListEmpty(&service->gui_records) && OpenNtBaseProcessRegistryIsEmpty(&service->registry) &&
@@ -33,8 +30,7 @@ BOOL OpenNtBaseServiceIsEmpty(OPENNT_BASE_SERVICE *service)
      * It is neither a worker nor a reservation, but treating it as empty
      * lets the service's only idle grace terminate its own startup route. */
     if(empty) {
-        for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
-            OPENNT_BASE_CONNECTION *connection=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
+        SERVICE_EACH_CONNECTION(connection,service) {
             if(connection->frontend.capability && connection->frontend.native.lease_registered &&
                 !connection->frontend.closing &&
                 WaitForSingleObject(connection->process.ProcessHandle,0)==WAIT_TIMEOUT) {
@@ -192,44 +188,31 @@ done:
     return error;
 }
 
+/* A manual-reset instruction remains visible to a worker still starting. */
+static DWORD order_worker_exit(OPENNT_BASE_WORKER_WATCH *watch)
+{
+    if(watch->close_kind!=WORKER_CLOSE_NONE)return ERROR_SUCCESS;
+    if(!watch->shutdown)return ERROR_NOT_READY;
+    if(!SetEvent(watch->shutdown))return GetLastError();
+    watch->close_kind=WORKER_CLOSE_WORKER;
+    return ERROR_SUCCESS;
+}
+
 static DWORD service_terminate_worker(OPENNT_BASE_SERVICE *service,
     const OPENNT_BASE_MANAGEMENT_KEY *key,BOOL cancel_pending)
 {
-    LIST_ENTRY *link;
     DWORD error=ERROR_NOT_FOUND;
     if (!service || !key) return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&service->lock);
     if(key->instance!=service->management_epoch || key->category!=MANAGEMENT_WORKER ||
         !key->generation || key->object) {error=ERROR_INVALID_HANDLE;goto unlock;}
-    for (link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
-        OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
-        OPENNT_BASE_CONNECTION *worker=NULL;
-        LIST_ENTRY *connection_link;
-        if(watch->process.SequenceNumber!=key->generation)continue;
-        for(connection_link=service->connections.Flink;
-            connection_link!=&service->connections;connection_link=connection_link->Flink) {
-            OPENNT_BASE_CONNECTION *candidate=CONTAINING_RECORD(connection_link,
-                OPENNT_BASE_CONNECTION,service_link);
-            if(candidate->process.SequenceNumber==watch->process.SequenceNumber) {
-                worker=candidate;break;
-            }
-        }
-        /* Connect already owns the authenticated watch and manual-reset
-         * instruction. Backend readiness gates execution, not cancellation:
-         * startup failure must not need a working frontend to request exit.
-         * A receiver attached later observes the same latched instruction. */
-        if(!worker){error=ERROR_NOT_READY;break;}
-        if (watch->close_kind!=WORKER_CLOSE_NONE) { error=ERROR_SUCCESS; break; }
-        if(!watch->shutdown){error=ERROR_NOT_READY;break;}
-        /* SetEvent cannot call back or wait. Commit acceptance only after the
-         * service-owned instruction is latched, under its lifetime lock. */
-        if(!SetEvent(watch->shutdown)){error=GetLastError();break;}
-        watch->close_kind=WORKER_CLOSE_WORKER;
-        if(cancel_pending && watch->kind==OPENNT_BASE_WORKER_DOS)
-            service_preserve_parent_results(service,watch->console,FALSE,TRUE);
-        error=ERROR_SUCCESS;
-        break;
-    }
+    OPENNT_BASE_WORKER_WATCH *watch=service_find_worker_watch(service,key->generation);
+    if(!watch)goto unlock;
+    if(!service_connection_by_generation(service,key->generation)){error=ERROR_NOT_READY;goto unlock;}
+    BOOL first=watch->close_kind==WORKER_CLOSE_NONE;
+    error=order_worker_exit(watch);
+    if(!error && first && cancel_pending && watch->kind==OPENNT_BASE_WORKER_DOS)
+        service_preserve_parent_results(service,watch->console,FALSE,TRUE);
 unlock:
     LeaveCriticalSection(&service->lock);
     /* Acceptance does not wait for a worker containing the requesting task. */
@@ -304,32 +287,23 @@ DWORD OpenNtBaseServiceCloseManagementNode(OPENNT_BASE_SERVICE *service,
     if(key->category==MANAGEMENT_VM_FRONTEND) {
         error=ERROR_NOT_SUPPORTED;
     } else if(key->category==MANAGEMENT_FRONTEND && !key->object) {
-        for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
-            OPENNT_BASE_CONNECTION *root=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-            if(root->process.SequenceNumber!=key->generation || !root->frontend.capability)continue;
-            /* One terminal operation per root generation. A repeated request
-             * observes acceptance, never restarts cleanup. */
-            if(root->frontend.close_requested){error=ERROR_SUCCESS;break;}
-            if(root->frontend.closing){error=ERROR_BUSY;break;}
-            if(WaitForSingleObject(root->process.ProcessHandle,0)!=WAIT_TIMEOUT)break;
-            root->frontend.close_requested=TRUE;
-            root->frontend.close_draining=TRUE;
-            root->frontend.native.close_return_required=TRUE;
-            root->frontend.native.close_returned=FALSE;
-            {
-                LIST_ENTRY *entry;
-                for(entry=service->worker_watches.Flink;entry!=&service->worker_watches;entry=entry->Flink) {
-                    OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(entry,OPENNT_BASE_WORKER_WATCH,link);
-                    if(!watch->wow && !watch->native_gui_launcher &&
-                        watch->frontend_root_generation==key->generation &&
-                        watch->close_kind==WORKER_CLOSE_NONE)
-                        watch->close_kind=WORKER_CLOSE_CONSOLE;
-                }
-            }
-            service_signal_frontend_states(service);
-            WakeAllConditionVariable(&service->frontend_changed);
-            error=ERROR_SUCCESS;break;
+        OPENNT_BASE_CONNECTION *root=service_connection_by_generation(service,key->generation);
+        if(!root || !root->frontend.capability)goto done;
+        if(root->frontend.close_requested){error=ERROR_SUCCESS;goto done;}
+        if(root->frontend.closing){error=ERROR_BUSY;goto done;}
+        if(WaitForSingleObject(root->process.ProcessHandle,0)!=WAIT_TIMEOUT)goto done;
+        root->frontend.close_requested=TRUE;
+        root->frontend.close_draining=TRUE;
+        root->frontend.native.close_return_required=TRUE;
+        root->frontend.native.close_returned=FALSE;
+        for(link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
+            OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
+            if(!watch->wow && !watch->native_gui_launcher && watch->frontend_root_generation==key->generation &&
+                watch->close_kind==WORKER_CLOSE_NONE)watch->close_kind=WORKER_CLOSE_CONSOLE;
         }
+        service_signal_frontend_states(service);
+        service_signal_worker_states(service);
+        error=ERROR_SUCCESS;
     } else if(key->category==MANAGEMENT_GUI_TARGET && key->object) {
         for(link=service->gui_records.Flink;link!=&service->gui_records;link=link->Flink) {
             OPENNT_BASE_WIN32RECORD *record=CONTAINING_RECORD(link,OPENNT_BASE_WIN32RECORD,link);
@@ -376,55 +350,59 @@ done:
     return error;
 }
 
+/* Service lock held. The original DOS task record outlives its launcher. */
+static DWORD active_dos_tasks(OPENNT_BASE_SERVICE *service,DWORD pid)
+{
+    for(LIST_ENTRY *it=service->worker_watches.Flink;it!=&service->worker_watches;it=it->Flink) {
+        OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(it,OPENNT_BASE_WORKER_WATCH,link);
+        if(watch->kind!=OPENNT_BASE_WORKER_DOS || GetProcessId(watch->process.ProcessHandle)!=pid)continue;
+        DWORD count=0;
+        RtlEnterCriticalSection(&BaseSrvDOSCriticalSection);
+        for(PCONSOLERECORD console=DOSHead;console;console=console->Next) {
+            if(console->SequenceNumber!=watch->process.SequenceNumber)continue;
+            for(PDOSRECORD r=console->DOSRecord;r;r=r->DOSRecordNext)
+                if(r->VDMState==VDM_BUSY || r->VDMState==VDM_TO_TAKE_A_COMMAND)++count;
+            break;
+        }
+        RtlLeaveCriticalSection(&BaseSrvDOSCriticalSection);
+        return count;
+    }
+    return 0;
+}
+
+static void frontend_usage(OPENNT_BASE_CONNECTION *root,DWORD *pending,DWORD *tasks)
+{
+    OPENNT_BASE_SERVICE *service=root->service;
+    uint64_t id=root->frontend.key.instance;
+    *pending=*tasks=0;
+    SERVICE_EACH_CONNECTION(c,service) {
+        if(c->frontend_channel_root==id || (c->native_activity_root==id && c->native_inflight &&
+            WaitForSingleObject(c->process.ProcessHandle,0)==WAIT_TIMEOUT)) {
+            *pending=1;
+            break;
+        }
+    }
+    for(LIST_ENTRY *it=service->frontend_routes.Flink;it!=&service->frontend_routes;it=it->Flink) {
+        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(it,OPENNT_FRONTEND_ROUTE,link);
+        if(route->root!=&root->frontend || WaitForSingleObject(route->worker,0)!=WAIT_TIMEOUT)continue;
+        if(route->io_requested && !route->delivered)*pending=1;
+        *tasks+=active_dos_tasks(service,GetProcessId(route->worker));
+    }
+}
 
 DWORD OpenNtBaseServiceFrontendUsage(OPENNT_BASE_CONNECTION *root,DWORD pid,
     DWORD generation,DWORD *pending,DWORD *tasks)
 {
-    LIST_ENTRY *link,*watch_link;
-    DWORD error=ERROR_ACCESS_DENIED,pending_count=0,task_count=0;
+    DWORD error=ERROR_ACCESS_DENIED;
     if(!root || !pending || !tasks)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&root->service->lock);
-    if(!OpenNtBaseServicePeer(root,pid,generation) || !root->frontend.capability)goto done;
-    for(link=root->service->connections.Flink;link!=&root->service->connections;link=link->Flink){
-        OPENNT_BASE_CONNECTION *caller=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-        if(caller->frontend_channel_root==root->frontend.key.instance)
-            pending_count=1;
-        if(caller->native_activity_root==root->frontend.key.instance && caller->native_inflight &&
-            WaitForSingleObject(caller->process.ProcessHandle,0)==WAIT_TIMEOUT)
-            pending_count=1;
-        /* Management Win32Records do not add a separate frontend pin. */
+    if(OpenNtBaseServicePeer(root,pid,generation) && root->frontend.capability) {
+        frontend_usage(root,pending,tasks);
+        error=ERROR_SUCCESS;
     }
-    /* A route pins the actual selected worker, not the submitting launcher.
-     * The original DOSRecord chain survives launcher disconnection. Read it
-     * under its original lock; do not synthesize an execution registry. */
-    (void)RtlEnterCriticalSection(&BaseSrvDOSCriticalSection);
-    for(link=root->service->frontend_routes.Flink;link!=&root->service->frontend_routes;link=link->Flink){
-        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(link,OPENNT_FRONTEND_ROUTE,link);
-        if(route->root!=&root->frontend || WaitForSingleObject(route->worker,0)!=WAIT_TIMEOUT)continue;
-        /* Resident association survives a closed I/O pipe. Only an admitted,
-         * not-yet-delivered connection pins the Console-return barrier. */
-        if(route->io_requested && !route->delivered)pending_count=1;
-        for(watch_link=root->service->worker_watches.Flink;watch_link!=&root->service->worker_watches;watch_link=watch_link->Flink){
-            OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(watch_link,OPENNT_BASE_WORKER_WATCH,link);
-            PCONSOLERECORD console;
-            if(watch->kind!=OPENNT_BASE_WORKER_DOS || GetProcessId(watch->process.ProcessHandle)!=GetProcessId(route->worker))continue;
-            for(console=DOSHead;console;console=console->Next){
-                PDOSRECORD record;
-                if(console->SequenceNumber!=watch->process.SequenceNumber)continue;
-                for(record=console->DOSRecord;record;record=record->DOSRecordNext)
-                    if(record->VDMState==VDM_BUSY || record->VDMState==VDM_TO_TAKE_A_COMMAND)++task_count;
-                break;
-            }
-            break;
-        }
-    }
-    RtlLeaveCriticalSection(&BaseSrvDOSCriticalSection);
-    *pending=pending_count;*tasks=task_count;error=ERROR_SUCCESS;
-done:
     LeaveCriticalSection(&root->service->lock);
     return error;
 }
-
 
 DWORD OpenNtBaseServiceRetireWorkerlessFrontend(OPENNT_BASE_CONNECTION *root,DWORD pid,
     DWORD generation,DWORD *retired)
@@ -444,18 +422,10 @@ DWORD OpenNtBaseServiceRetireWorkerlessFrontend(OPENNT_BASE_CONNECTION *root,DWO
             !root->frontend.terminal_retire &&
             root->frontend.native.creator_generation &&
             root->frontend.native.restored && WaitForSingleObject(root->frontend.native.restored,0)==WAIT_TIMEOUT) {
-            LIST_ENTRY *link;BOOL returning=TRUE;DWORD pending=0,tasks=0;
-            for(link=root->service->connections.Flink;link!=&root->service->connections;link=link->Flink) {
-                OPENNT_BASE_CONNECTION *caller=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-                if(caller->process.SequenceNumber==root->frontend.native.creator_generation) {
-                    returning=caller->frontend_return_pending ||
-                        WaitForSingleObject(caller->process.ProcessHandle,0)!=WAIT_TIMEOUT;
-                    break;
-                }
-            }
-            if(returning) {
-                error=OpenNtBaseServiceFrontendUsage(root,pid,generation,&pending,&tasks);
-                if(error){LeaveCriticalSection(&root->service->lock);return error;}
+            OPENNT_BASE_CONNECTION *caller=service_connection_by_generation(root->service,root->frontend.native.creator_generation);
+            if(!caller || caller->frontend_return_pending || WaitForSingleObject(caller->process.ProcessHandle,0)!=WAIT_TIMEOUT) {
+                DWORD pending,tasks;
+                frontend_usage(root,&pending,&tasks);
                 if(!pending && !tasks)*retired=OPENNT_FRONTEND_RETIRE_PARK;
             }
         }
@@ -464,7 +434,6 @@ DWORD OpenNtBaseServiceRetireWorkerlessFrontend(OPENNT_BASE_CONNECTION *root,DWO
     LeaveCriticalSection(&root->service->lock);
     return error;
 }
-
 
 /* The broker alone owns the worker census and bounded startup admission.
  * This is a Console-root lifetime check, never a DOS/native task scheduler. */
@@ -481,14 +450,14 @@ static BOOL service_root_borrowed_console_lost(const OPENNT_BASE_CONNECTION *roo
 {
     DWORD index,root_pid;
     if(!root || !root->frontend.native.borrowed || !root->frontend.native.lease_registered ||
-        !root->console_members || !root->console_member_processes ||
+        !root->console_member_processes ||
         !root->console_member_count)return FALSE;
     root_pid=(DWORD)(ULONG_PTR)root->process.ClientId.UniqueProcess;
     for(index=0;index<root->console_member_count;++index) {
         HANDLE member=root->console_member_processes[index];
         DWORD wait;
         if(!member)return FALSE;
-        if(root->console_members[index]==root_pid && GetProcessId(member)==root_pid)continue;
+        if(GetProcessId(member)==root_pid)continue;
         wait=WaitForSingleObject(member,0);
         if(wait==WAIT_TIMEOUT || wait==WAIT_FAILED)return FALSE;
     }
@@ -509,53 +478,34 @@ DWORD OpenNtBaseServiceReconcileFrontends(OPENNT_BASE_SERVICE *service)
     service_reconcile_frontend_instances(service);
     gui_changed=service_prune_gui_records(service);
     service_observation_prune(service);
-    for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
-        OPENNT_BASE_CONNECTION *root=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-        if(root->frontend.close_draining) {
-            BOOL live_worker=FALSE;
-            BOOL frontend_live=WaitForSingleObject(root->process.ProcessHandle,0)==WAIT_TIMEOUT;
-            /* The acknowledgement is the ordering fence.  Before it, retain
-             * the transaction but do not touch worker lifetime.  Afterwards
-             * retry only Console-close delivery; a lost wake cannot silently
-             * turn into worker shutdown or strand the root forever. */
-            if(!root->frontend.native.close_returned && frontend_live)continue;
-            /* If NTCON itself has gone away before acknowledging, still use
-             * Console-close for the worker. Reopening admission would be
-             * wrong; generic worker shutdown would be the wrong command. */
-            live_worker=service_drain_frontend(&root->frontend,TRUE);
-            if(!live_worker) {
-                root->frontend.close_draining=FALSE;
-                root->frontend.native.close_return_required=FALSE;
-                root->frontend.closing=TRUE;
-                changed=TRUE;
-            }
-            continue;
-        }
-        if(service_root_borrowed_console_lost(root)) {
-            root->frontend.closing=TRUE;
-            changed=TRUE;
-            continue;
-        }
+    SERVICE_EACH_CONNECTION(owner,service) {
+        OPENNT_FRONTEND_INSTANCE *root=&owner->frontend;
+        if(root->close_draining) {
+            /* No Console-close instruction before return acknowledgement or owner death. */
+            if(!root->native.close_returned && WaitForSingleObject(owner->process.ProcessHandle,0)==WAIT_TIMEOUT)continue;
+            if(service_drain_frontend(root,TRUE))continue;
+            root->close_draining=FALSE;
+            root->native.close_return_required=FALSE;
+        } else if(!service_root_borrowed_console_lost(owner))continue;
+        root->closing=TRUE;
+        changed=TRUE;
     }
     /* Only NTSRV translates lost frontend ownership into Console-close.
      * An admitted GUI-only carrier has no character frontend by design;
      * like shared WOW, it remains resident rather than timing out as startup. */
     for(link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
         OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
-        BOOL attached=FALSE;
         OPENNT_FRONTEND_INSTANCE *root;
         if(watch->wow || !watch->frontend_association ||
             WaitForSingleObject(watch->process.ProcessHandle,0)!=WAIT_TIMEOUT)continue;
         root=service_frontend_by_identity(service,watch->frontend_association->identity);
         if(root && (root->close_draining || (!root->closing &&
-            WaitForSingleObject(root->owner->process.ProcessHandle,0)==WAIT_TIMEOUT)))attached=TRUE;
-        if(!attached) {
-            if(watch->close_kind==WORKER_CLOSE_NONE)watch->close_kind=WORKER_CLOSE_CONSOLE;
-            if(watch->close_kind==WORKER_CLOSE_CONSOLE && watch->console_close &&
-                WaitForSingleObject(watch->console_close,0)==WAIT_TIMEOUT) {
-                (void)SetEvent(watch->console_close);
-                changed=TRUE; /* Also wake pre-binding GetNextCommand. */
-            }
+            WaitForSingleObject(root->owner->process.ProcessHandle,0)==WAIT_TIMEOUT)))continue;
+        if(watch->close_kind==WORKER_CLOSE_NONE)watch->close_kind=WORKER_CLOSE_CONSOLE;
+        if(watch->close_kind==WORKER_CLOSE_CONSOLE && watch->console_close &&
+            WaitForSingleObject(watch->console_close,0)==WAIT_TIMEOUT) {
+            SetEvent(watch->console_close);
+            changed=TRUE;
         }
     }
     if(changed) {
@@ -568,99 +518,52 @@ DWORD OpenNtBaseServiceReconcileFrontends(OPENNT_BASE_SERVICE *service)
     return ERROR_SUCCESS;
 }
 
-
-
-
-
-/* Service lock held. The owner-specific boundary proves completion before
- * entering this shared Console-return/retirement path: original nonzero
- * DosSesId worker exit, or native final I/O acknowledgement with an empty
- * backend Console. The caller has already consumed its exact completion;
- * PIF CloseOnExit is never reimplemented here. */
-void service_retire_completed_root(OPENNT_BASE_CONNECTION *parent)
+/* Retire only the creator's top-level Console. Nested launchers retain the
+ * same identity but must return to their still-live parent. */
+static OPENNT_BASE_CONNECTION *terminal_owner(OPENNT_BASE_SERVICE *service,uint64_t id)
 {
-    LIST_ENTRY *link;
-    for(link=parent->service->connections.Flink;
-        link!=&parent->service->connections;link=link->Flink) {
-        OPENNT_BASE_CONNECTION *root=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-        if(root->frontend.key.instance!=parent->retained_frontend_root ||
-            !root->frontend.capability || root->frontend.closing ||
-            !service_root_console_matches(root,parent->console))continue;
-        /* A child completion is not a terminal-root completion.  In
-         * particular, COMMAND can enter a DOS worker from an active NTVWM
-         * carrier (and the reverse); the inner Run16 has the same retained
-         * root but did not create it.  Starting a terminal transaction here
-         * would freeze the still-live parent before it can consume `exit`.
-         * The root creator is the only authority that may start its
-         * self-created Console's retirement, for both DOS and native paths. */
-        if(root->frontend.native.borrowed ||
-            root->frontend.native.creator_generation!=parent->process.SequenceNumber)continue;
-        /* Completion has one root-owned meaning irrespective of whether its
-         * source was DOS or NTVWM-CUI.  Later worker exits re-enter the same
-         * broker transaction; no component guesses that another carrier is
-         * already idle, and no component contacts Run16 or NTCON directly. */
-        root->frontend.terminal_retire=TRUE;
-        service_advance_terminal_root_retire(parent->service,root->frontend.key.instance);
-        break;
-    }
+    SERVICE_EACH_CONNECTION(owner,service) if(owner->frontend.key.instance==id)return owner;
+    return NULL;
 }
 
-/* Service lock held.  A terminal root transaction becomes frontend close
- * only after every NTSRV-requested text carrier has really exited.  A root
- * can legitimately contain both the original DOS carrier and NTVWM-CUI:
- * both receive the same broker-owned worker-close instruction. */
+void service_retire_completed_root(OPENNT_BASE_CONNECTION *parent)
+{
+    OPENNT_BASE_CONNECTION *owner=terminal_owner(parent->service,parent->retained_frontend_root);
+    if(!owner || !owner->frontend.capability || owner->frontend.closing || owner->frontend.native.borrowed ||
+        owner->frontend.native.creator_generation!=parent->process.SequenceNumber ||
+        !service_root_console_matches(owner,parent->console))return;
+    owner->frontend.terminal_retire=TRUE;
+    service_advance_terminal_root_retire(parent->service,parent->retained_frontend_root);
+}
+
 void service_advance_terminal_root_retire(OPENNT_BASE_SERVICE *service,uint64_t root_generation)
 {
     LIST_ENTRY *link;
-    OPENNT_BASE_CONNECTION *root=NULL;
-    BOOL live=FALSE,pending=FALSE;
+    BOOL live=FALSE;
     if(!service || !root_generation)return;
-    for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
-        OPENNT_BASE_CONNECTION *candidate=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
-        if(candidate->frontend.key.instance==root_generation) {root=candidate;break;}
-    }
+    OPENNT_BASE_CONNECTION *root=terminal_owner(service,root_generation);
     if(!root || !root->frontend.terminal_retire || root->frontend.closing)return;
-    for(link=service->connections.Flink;link!=&service->connections;link=link->Flink) {
-        OPENNT_BASE_CONNECTION *other=CONTAINING_RECORD(link,OPENNT_BASE_CONNECTION,service_link);
+    SERVICE_EACH_CONNECTION(other,service) {
         if(other->retained_frontend_root!=root_generation)continue;
         if((other->pending_creation && !other->registered_worker) ||
             (other->parent_wait && WaitForSingleObject(other->parent_wait,0)==WAIT_TIMEOUT) ||
-            other->frontend_channel_root==root_generation) {
-            pending=TRUE;break;
-        }
+            other->frontend_channel_root==root_generation)return;
     }
-    if(pending)return;
     for(link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
         OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
-        OPENNT_BASE_CONNECTION *worker=NULL;
-        LIST_ENTRY *worker_link;
         if((!watch->frontend_association || watch->frontend_association->identity!=root_generation) ||
             WaitForSingleObject(watch->process.ProcessHandle,0)!=WAIT_TIMEOUT)continue;
         if(watch->wow || watch->native_gui_launcher)continue;
         live=TRUE;
-        for(worker_link=service->connections.Flink;worker_link!=&service->connections;worker_link=worker_link->Flink) {
-            OPENNT_BASE_CONNECTION *candidate=CONTAINING_RECORD(worker_link,OPENNT_BASE_CONNECTION,service_link);
-            if(candidate->process.SequenceNumber==watch->process.SequenceNumber) {worker=candidate;break;}
-        }
-        /* WOW and GUI launchers do not carry this root's text Console. They
-         * must not keep a Console-return transaction live merely because an
-         * unrelated observation record remains registered. */
+        OPENNT_BASE_CONNECTION *worker=service_connection_by_generation(service,watch->process.SequenceNumber);
         if(!worker ||
             (watch->kind!=OPENNT_BASE_WORKER_DOS && watch->kind!=OPENNT_BASE_WORKER_NATIVE) ||
             (worker->native_worker && (worker->native_gui_launcher || worker->native_inflight ||
                 !IsListEmpty(&worker->win32records))))return;
-        if(watch->close_kind==WORKER_CLOSE_NONE) {
-            if(!watch->shutdown || !SetEvent(watch->shutdown))return;
-            watch->close_kind=WORKER_CLOSE_WORKER;
-        }
+        if(order_worker_exit(watch))return;
     }
     if(live)return;
-    /* Do not turn a completed terminal transaction into FINAL_CLOSE here.
-     * The creator's existing WaitFrontendConsoleRestored request, or its
-     * still-live lease, is what lets NTCON park the now-workerless frontend
-     * and acknowledge restored Console mode.  Marking root closing first
-     * makes NTCON take FINAL_CLOSE instead, so the creator can never receive
-     * its restoration acknowledgement. */
+    /* Leave FINAL_CLOSE to the Console return barrier after NTCON parks. */
     root->frontend.terminal_retire=FALSE;
     service_signal_frontend_states(service);
     WakeAllConditionVariable(&service->frontend_changed);

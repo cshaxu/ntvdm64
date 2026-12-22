@@ -27,7 +27,12 @@ int main(int argc,char **argv)
         DWORD bytes=0;
         char byte=0;
         CHECK(CreatePipe(&input,&output,NULL,0));
-        CHECK(OpenNtBaseReservationAcceptStream(state,first,output,&receipt)==ERROR_SUCCESS);
+        OPENNT_BASE_RECEIPT_ROUTE route=OpenNtBaseReservationBorrowStreams(state,first);
+        CHECK(route.table && route.lock);
+        EnterCriticalSection(route.lock);
+        DWORD error=broker_vdm_receipt_accept(route.table,BROKER_VDM_STDIN,output,&receipt);
+        LeaveCriticalSection(route.lock);
+        CHECK(error==ERROR_SUCCESS);
         CHECK(receipt!=0);CloseHandle(output);output=NULL;
         CHECK(OpenNtBaseReservationResolveStream(state,first,receipt,&delivered)==ERROR_SUCCESS);
         CHECK(delivered!=NULL && WriteFile(delivered,"F",1,&bytes,NULL) && bytes==1);

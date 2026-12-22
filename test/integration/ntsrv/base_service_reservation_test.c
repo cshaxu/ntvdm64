@@ -178,6 +178,7 @@ static int management_frontend_close(void)
      * tie. Only the snapshot sees this row, never registration or close. */
     {
         OPENNT_BASE_CONNECTION tie={0};
+        tie.service=service;tie.frontend.owner=&tie;
         tie.process.SequenceNumber=generation+1;
         tie.process.ProcessHandle=child.hProcess;
         tie.frontend.capability=capability;
