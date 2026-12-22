@@ -27,18 +27,16 @@ DWORD OpenNtBaseClientGetNextNativeCommand(VDM_NATIVE *start,
 
 DWORD OpenNtBaseClientNativeStartupResult(DWORD caller_generation,DWORD request,DWORD status,HANDLE target,HANDLE receipt)
 {
-    common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
-    BASE_CALL(error,state,Client_NativeStartupResult,
+    BASE_CALL(error,Client_NativeStartupResult,
         caller_generation,request,status,target,receipt);
     return error;
 }
 
 DWORD OpenNtBaseClientCompleteNativeRequest(DWORD request,DWORD exit_code,DWORD io_error,DWORD io_flags)
 {
-    common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
-    BASE_CALL(error,state,Client_CompleteWorkerChannel,
+    BASE_CALL(error,Client_CompleteWorkerChannel,
         request,exit_code,io_error,io_flags);
     return error;
 }
@@ -46,13 +44,12 @@ DWORD OpenNtBaseClientCompleteNativeRequest(DWORD request,DWORD exit_code,DWORD 
 DWORD OpenNtBaseClientSubmitNativeRequest(DWORD operation,HANDLE frontend,
     VDM_NATIVE *start,HANDLE *target,HANDLE *receipt,DWORD *request)
 {
-    common_rpc_connection state=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
     if(!target || !receipt || !request)return ERROR_INVALID_PARAMETER;
     *target=*receipt=NULL;*request=0;
     if(operation!=OPENNT_BASE_NATIVE_REQUEST_LAUNCH && operation!=OPENNT_BASE_NATIVE_REQUEST_PARENT_RESUME)
         return OpenNtBaseClientFailure(ERROR_INVALID_PARAMETER);
-    BASE_CALL(error,state,Client_SubmitNativeRequest,
+    BASE_CALL(error,Client_SubmitNativeRequest,
         operation,frontend,start,target,receipt,request);
     if(error) {
         common_rpc_discard(target);

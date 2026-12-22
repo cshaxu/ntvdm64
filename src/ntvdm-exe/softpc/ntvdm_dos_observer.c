@@ -1,4 +1,5 @@
 #include "ntvdm_dos_observer.h"
+#include "compat/include/mvdm_softpc_observation.h"
 #include "compat/include/guest_location.h"
 #include "common/base_srv/base_rpc_client.h"
 #include <nt_vdd.h>
@@ -69,7 +70,7 @@ static VOID created(USHORT psp)
     }
     fact.event=DOS_OBSERVATION_ENTER;fact.psp=psp;fact.occurrence=++state->sequence;
     fact.event_filetime=callback_filetime();
-    fact.direct=OpenNtBaseClientObservationDirect();
+    fact.direct=ntvdm_base_observation_direct();
     if(guest_copy(psp,0,header,sizeof(header)) && header[0]==0xcd && header[1]==0x20) {
         fact.parent_psp=word(header+0x16);
         parent=fact.parent_psp!=psp ? active_psp(state,(uint16_t)fact.parent_psp) : NULL;

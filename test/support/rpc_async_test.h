@@ -65,13 +65,16 @@ static __inline DWORD test_rpc_bind_console_context(handle_t binding,VDM_CONNECT
 static __inline DWORD test_rpc_register_frontend_root(handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,HANDLE capability)
 {
+    HANDLE changed=NULL;
     LONGLONG instance=0;ULONG frontend_generation=0;
     RPC_ASYNC_STATE async;DWORD error=common_rpc_begin_async(&async);
     if(error)return error;
-    RpcTryExcept {Client_RegisterFrontendRoot(&async,binding,connection,process,generation,capability,&instance,&frontend_generation);}
+    RpcTryExcept {Client_RegisterFrontendRoot(&async,binding,connection,process,generation,capability,&instance,&frontend_generation,&changed);}
     RpcExcept(1){error=RpcExceptionCode();}
     RpcEndExcept
-    return common_rpc_end_async(&async,error,NULL,10000);
+    error=common_rpc_end_async(&async,error,NULL,10000);
+    if(changed)CloseHandle(changed);
+    return error;
 }
 static __inline DWORD test_rpc_native_startup_result(handle_t binding,VDM_CONNECTION connection,
     HANDLE process,ULONG generation,ULONG caller_generation,ULONG request,ULONG status,HANDLE target,HANDLE receipt)
@@ -101,33 +104,6 @@ static __inline DWORD test_rpc_first(handle_t binding, VDM_CONNECTION connection
     RPC_ASYNC_STATE async;DWORD error=common_rpc_begin_async(&async);
     if(error)return error;
     RpcTryExcept {Client_First(&async,binding,connection,process,generation,first);}
-    RpcExcept(1){error=RpcExceptionCode();}
-    RpcEndExcept
-    return common_rpc_end_async(&async,error,NULL,10000);
-}
-static __inline DWORD test_rpc_attach_pipe(handle_t binding, VDM_CONNECTION connection, HANDLE process, unsigned long generation, unsigned long role, HANDLE stream, unsigned long *receipt)
-{
-    RPC_ASYNC_STATE async;DWORD error=common_rpc_begin_async(&async);
-    if(error)return error;
-    RpcTryExcept {Client_AttachPipe(&async,binding,connection,process,generation,role,stream,receipt);}
-    RpcExcept(1){error=RpcExceptionCode();}
-    RpcEndExcept
-    return common_rpc_end_async(&async,error,NULL,10000);
-}
-static __inline DWORD test_rpc_attach_file(handle_t binding, VDM_CONNECTION connection, HANDLE process, unsigned long generation, unsigned long role, HANDLE stream, unsigned long *receipt)
-{
-    RPC_ASYNC_STATE async;DWORD error=common_rpc_begin_async(&async);
-    if(error)return error;
-    RpcTryExcept {Client_AttachFile(&async,binding,connection,process,generation,role,stream,receipt);}
-    RpcExcept(1){error=RpcExceptionCode();}
-    RpcEndExcept
-    return common_rpc_end_async(&async,error,NULL,10000);
-}
-static __inline DWORD test_rpc_revoke_stream(handle_t binding, VDM_CONNECTION connection, HANDLE process, unsigned long generation, unsigned long receipt)
-{
-    RPC_ASYNC_STATE async;DWORD error=common_rpc_begin_async(&async);
-    if(error)return error;
-    RpcTryExcept {Client_RevokeStream(&async,binding,connection,process,generation,receipt);}
     RpcExcept(1){error=RpcExceptionCode();}
     RpcEndExcept
     return common_rpc_end_async(&async,error,NULL,10000);

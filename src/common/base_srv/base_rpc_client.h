@@ -7,7 +7,6 @@
 #include <stdint.h>
 #include "common/protocol/vdm_protocol.h"
 #include "common/protocol/native_launch_type.h"
-uint64_t OpenNtBaseClientObservationDirect(void);
 DWORD OpenNtBaseClientObserveDosEvent(const common_dos_observation *,BOOL,HANDLE);
 DWORD OpenNtBaseClientWorkerIoTransition(DWORD);
 DWORD OpenNtBaseClientWorkerIoCheckpoint(DWORD,DWORD,DWORD *);

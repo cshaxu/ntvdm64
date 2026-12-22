@@ -39,7 +39,7 @@ DWORD OpenNtBaseClientAcquireConsoleContext(HANDLE frontend,HANDLE *out)
     return *out ? ERROR_SUCCESS : GetLastError();
 }
 DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *location,
-    common_frontend_key *key,HANDLE *notification,HANDLE *retire)
+    common_frontend_key *key,HANDLE *notification,HANDLE *retire,HANDLE *changed)
 {
     unsigned i;
     for(i=0;i<4;++i)if(!slots[i].used) {
@@ -51,28 +51,17 @@ DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *l
         s->attached=CreateEventW(NULL,TRUE,FALSE,NULL);
         s->close_seen=CreateEventW(NULL,TRUE,FALSE,NULL);
         CHECK(s->notify && s->retire && s->changed && s->attached && s->close_seen);
-        CHECK(!copy(s->notify,notification));CHECK(!copy(s->retire,retire));return 0;
+        CHECK(!copy(s->notify,notification));CHECK(!copy(s->retire,retire));
+        if(!fail_state)CHECK(!copy(s->changed,changed));
+        return 0;
     }
     return ERROR_NOT_ENOUGH_MEMORY;
-}
-DWORD OpenNtBaseClientFrontendStateChanged(const common_frontend_key *key,HANDLE *out)
-{
-    slot *s=lookup(key);*out=NULL;
-    if(fail_state)return ERROR_NOT_ENOUGH_MEMORY;
-    return s ? copy(s->changed,out) : ERROR_ACCESS_DENIED;
 }
 DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DWORD *action)
 {
     slot *s=lookup(key);if(!s)return ERROR_ACCESS_DENIED;
     *action=s->closed ? OPENNT_FRONTEND_RETIRE_FINAL_CLOSE : OPENNT_FRONTEND_RETIRE_NONE;
     return 0;
-}
-DWORD OpenNtBaseClientCloseFrontendInstance(const common_frontend_key *key)
-{
-    slot *s=lookup(key);if(!s)return ERROR_ACCESS_DENIED;
-    SetEvent(s->close_seen);
-    if(s->close_release)CHECK(WaitForSingleObject(s->close_release,5000)==WAIT_OBJECT_0);
-    s->closed=TRUE;SetEvent(s->retire);SetEvent(s->changed);return 0;
 }
 static void clear_slot(slot *s)
 {
@@ -81,11 +70,18 @@ static void clear_slot(slot *s)
     if(s->peer)CloseHandle(s->peer);
     s->used=FALSE;
 }
-DWORD OpenNtBaseClientUnregisterFrontendInstance(const common_frontend_key *key)
+DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum frontend_notice action)
 {
     slot *s=lookup(key);if(!s)return ERROR_ACCESS_DENIED;
-    if(!s->closed)return ERROR_BUSY;
-    clear_slot(s);return 0;
+    if(action==FE_NOTICE_DETACHED)return 0;
+    if(action==FE_NOTICE_UNREGISTER) {
+        if(!s->closed)return ERROR_BUSY;
+        clear_slot(s);return 0;
+    }
+    CHECK(action==FE_NOTICE_CLOSE);
+    SetEvent(s->close_seen);
+    if(s->close_release)CHECK(WaitForSingleObject(s->close_release,5000)==WAIT_OBJECT_0);
+    s->closed=TRUE;SetEvent(s->retire);SetEvent(s->changed);return 0;
 }
 DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *id,HANDLE *worker)
 {
@@ -104,8 +100,6 @@ DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD
     CHECK(DuplicateHandle(GetCurrentProcess(),pipe,GetCurrentProcess(),&s->peer,0,FALSE,DUPLICATE_SAME_ACCESS));
     SetEvent(s->attached);return 0;
 }
-DWORD OpenNtBaseClientFrontendIoDisconnected(const common_frontend_key *key)
-{return lookup(key) ? 0 : ERROR_ACCESS_DENIED;}
 /* Link at the provider boundary so dispatch and result handling run in the real channel. */
 struct mvdm_vm_io { mvdm_vm_input input; LONG calls,finished; HANDLE entered,release; };
 HANDLE mvdm_vm_io_ready(mvdm_vm_io *io){return io->input.ready;}
@@ -307,8 +301,9 @@ int main(void)
     CHECK(ntvdm_vm_host_retire(registry,&a)==ERROR_NOT_FOUND);
     CHECK(!ntvdm_vm_host_destroy(registry));
     CHECK(!ntvdm_vm_host_create(&registry));
+    /* Simulate failure after registration by denying the pump its mandatory wakeup. */
     fail_state=TRUE;
-    CHECK(ntvdm_vm_host_register(registry,0,&idle,&failed)==ERROR_NOT_ENOUGH_MEMORY);
+    CHECK(ntvdm_vm_host_register(registry,0,&idle,&failed)==ERROR_INVALID_PARAMETER);
     CHECK(failed.incarnation && failed.incarnation!=reused.incarnation);
     CHECK(ntvdm_vm_host_origin(registry,&failed,&origin)==ERROR_INVALID_STATE);
     CHECK(!ntvdm_vm_host_destroy(registry));fail_state=FALSE;

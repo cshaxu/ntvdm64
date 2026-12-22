@@ -219,6 +219,13 @@ Object.assign(profiles, {
             { source: 'test/mvdm-host/wow32/environment_clone_fixture.c' })],
         after: ['src/mvdm-host/wow32/wkman.c', 'src/mvdm-host/wow32/wshimdb.c']
     },
+    'frontend-scope-lifetime-unit': {
+        productGraph: { x86: 'worker', x64: 'launcher' },
+        target: 'frontend-scope-lifetime-test.exe', unitComponent: 'ntcon-exe', arches: ['x86', 'x64'],
+        cases: [one('frontend-scope-lifetime-test', [/PASS completed channels reclaimed; live channel preserved; final join complete/],
+            { source: 'test/integration/native-console/frontend_scope_lifetime_test.c' })],
+        after: ['src/ntcon-exe/session_service.c', 'src/run16-exe/frontend_scope.c', 'src/frontend-base/service.c']
+    },
     'native-capture-unit': {
         productGraph: { x86: 'worker', x64: 'launcher' },
         target: 'native-capture-test.exe', unitComponent: 'compat', arches: ['x86', 'x64'],

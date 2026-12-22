@@ -142,7 +142,7 @@ DWORD ntvdm_vm_host_register(ntvdm_vm_host *registry,uint64_t vm,
     if(error){free_entry(entry);return error;}
     error=OpenNtBaseClientBrokerProcess(&entry->broker);
     if(!error)error=OpenNtBaseClientRegisterEmbeddedFrontend(&entry->location,&entry->key,
-        &entry->notification,&entry->retire);
+        &entry->notification,&entry->retire,&entry->changed);
     if(error) {
         vm_frontend **found;
         AcquireSRWLockExclusive(&registry->lock);
@@ -154,13 +154,12 @@ DWORD ntvdm_vm_host_register(ntvdm_vm_host *registry,uint64_t vm,
     /* Once registered, failure leaves an owned rollback entry. Never discard
      * its key or borrowed context while the broker still owns the instance. */
     *identity=entry->location;
-    error=OpenNtBaseClientFrontendStateChanged(&entry->key,&entry->changed);
-    if(!error)error=frontend_base_service_start(&entry->key,entry->notification,entry->retire,
+    error=frontend_base_service_start(&entry->key,entry->notification,entry->retire,
         entry->broker,entry->changed,&ops,entry,&entry->service);
     if(error) {
         entry->closing=TRUE;
         SetEvent(entry->invalidated);
-        entry->close_error=OpenNtBaseClientCloseFrontendInstance(&entry->key);
+        entry->close_error=OpenNtBaseClientFrontendNotice(&entry->key,FE_NOTICE_CLOSE);
     }
     AcquireSRWLockExclusive(&registry->lock);
     entry->busy=FALSE;
@@ -199,7 +198,7 @@ static DWORD retire_entry(vm_frontend *entry)
     lost=WaitForSingleObject(entry->broker,0)==WAIT_OBJECT_0;
     if(!lost && !entry->closing) {
         entry->closing=TRUE;
-        entry->close_error=OpenNtBaseClientCloseFrontendInstance(&entry->key);
+        entry->close_error=OpenNtBaseClientFrontendNotice(&entry->key,FE_NOTICE_CLOSE);
     }
     if(!lost && entry->close_error)return entry->close_error;
     if(entry->service) {
@@ -218,7 +217,7 @@ static DWORD retire_entry(vm_frontend *entry)
         }
     }
     lost=WaitForSingleObject(entry->broker,0)==WAIT_OBJECT_0;
-    return lost ? ERROR_SUCCESS : OpenNtBaseClientUnregisterFrontendInstance(&entry->key);
+    return lost ? ERROR_SUCCESS : OpenNtBaseClientFrontendNotice(&entry->key,FE_NOTICE_UNREGISTER);
 }
 
 DWORD ntvdm_vm_host_launch_context(ntvdm_vm_host *host,

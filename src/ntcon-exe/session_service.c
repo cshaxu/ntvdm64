@@ -7,7 +7,7 @@
 #include "common/base_srv/base_rpc_client.h"
 struct frontend_session_service {
     common_frontend_key key;
-    HANDLE retire,state_changed,broker;
+    HANDLE retire,broker;
     frontend_base_service *base;
     frontend_session *presentation;
     void (*channel_ready)(void);
@@ -19,13 +19,13 @@ static DWORD retirement(void *context,DWORD action)
     DWORD error;
     if(action==OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE) {
         error=frontend_session_return_console(scope->presentation);
-        if(!error)error=OpenNtBaseClientFrontendCloseQuiesced(&scope->key);
+        if(!error)error=OpenNtBaseClientFrontendNotice(&scope->key,FE_NOTICE_QUIESCED);
         return error;
     }
     error=frontend_session_park(scope->presentation);
     if(error)return error;
     if(scope->retire && !ResetEvent(scope->retire))return GetLastError();
-    return OpenNtBaseClientFrontendLeaseReady(&scope->key);
+    return OpenNtBaseClientFrontendNotice(&scope->key,FE_NOTICE_READY);
 }
 
 static DWORD prepare_requests(void *context)
@@ -84,12 +84,11 @@ DWORD frontend_service_close(frontend_session_service *scope)
     frontend_session_cancel(scope->presentation);
     step=frontend_session_destroy(scope->presentation);
     if(step)return step;
-    if(scope->state_changed)CloseHandle(scope->state_changed);
     if(scope->broker)CloseHandle(scope->broker);
     HeapFree(GetProcessHeap(),0,scope);
     return ERROR_SUCCESS;
 }
-static DWORD service_start(const common_frontend_key *key,HANDLE notification,HANDLE creator,HANDLE retire,
+static DWORD service_start(const common_frontend_key *key,HANDLE notification,HANDLE changed,HANDLE retire,
     void (*ready)(void),frontend_session_service **output)
 {
     frontend_session_service *scope;
@@ -103,14 +102,12 @@ static DWORD service_start(const common_frontend_key *key,HANDLE notification,HA
     scope->key=*key;
     scope->channel_ready=ready;
     scope->retire=retire;
-    if(creator) {
+    if(changed) {
         error=OpenNtBaseClientBrokerProcess(&scope->broker);
-        if(error)goto fail;
-        error=OpenNtBaseClientFrontendStateChanged(&scope->key,&scope->state_changed);
         if(error)goto fail;
     }
     error=frontend_session_create(&scope->presentation);if(error)goto fail;
-    error=frontend_base_service_start(&scope->key,notification,retire,scope->broker,scope->state_changed,
+    error=frontend_base_service_start(&scope->key,notification,retire,scope->broker,changed,
         &ops,scope,&scope->base);
     if(error)goto fail;
     *output=scope;return ERROR_SUCCESS;
@@ -123,9 +120,9 @@ DWORD frontend_service_start(const common_frontend_key *key,HANDLE notification,
     return service_start(key,notification,NULL,NULL,ready,output);
 }
 DWORD frontend_service_start_process(const common_frontend_key *key,HANDLE notification,
-    HANDLE creator,HANDLE retire,frontend_session_service **output)
+    HANDLE changed,HANDLE retire,frontend_session_service **output)
 {
-    if(!creator || !retire)return ERROR_INVALID_PARAMETER;
-    return service_start(key,notification,creator,retire,NULL,output);
+    if(!changed || !retire)return ERROR_INVALID_PARAMETER;
+    return service_start(key,notification,changed,retire,NULL,output);
 }
 HANDLE frontend_service_thread(frontend_session_service *scope){return scope ? frontend_base_service_thread(scope->base) : NULL;}

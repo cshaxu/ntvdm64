@@ -879,6 +879,17 @@ int fixture_borrowed_console_identity_loss(void)
     return 0;
 }
 
+static DWORD fixture_register_embedded(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
+    const common_frontend_location *location,common_frontend_key *key,HANDLE *notification,HANDLE *retire)
+{
+    HANDLE changed=NULL;
+    DWORD error=OpenNtBaseServiceRegisterEmbeddedFrontend(connection,pid,generation,location,
+        key,notification,retire,&changed);
+    if(!error && (!changed || WaitForSingleObject(changed,0)!=WAIT_TIMEOUT))error=ERROR_INVALID_DATA;
+    if(changed)CloseHandle(changed);
+    return error;
+}
+
 /* In-process production-service ownership fixture. Only worker admission and
  * already-selected route boundaries are seeded; registry/control/release/close
  * operations below execute the actual service. This is not RPC peer proof. */
@@ -908,7 +919,7 @@ int fixture_frontend_instances(void)
     }
     INSTANCE_CHECK(!OpenNtBaseServiceConnect(service,GetCurrentProcess(),&connections[3],&generations[3]));
     connections[0]->process.fVDM=TRUE;
-    INSTANCE_CHECK(OpenNtBaseServiceRegisterEmbeddedFrontend(connections[0],children[0].dwProcessId,
+    INSTANCE_CHECK(fixture_register_embedded(connections[0],children[0].dwProcessId,
         generations[0],&location,&extra,&temp,&other)==ERROR_ACCESS_DENIED && !temp && !other);
     connections[0]->process.fVDM=FALSE;
     for(i=0;i<3;++i) {
@@ -925,7 +936,7 @@ int fixture_frontend_instances(void)
     }
     for(i=0;i<2;++i) {
         location.vm=10+i;
-        INSTANCE_CHECK(!OpenNtBaseServiceRegisterEmbeddedFrontend(connections[0],children[0].dwProcessId,
+        INSTANCE_CHECK(!fixture_register_embedded(connections[0],children[0].dwProcessId,
             generations[0],&location,&keys[i],&notifications[i],&retires[i]));
         EnterCriticalSection(&service->lock);
         roots[i]=service_find_frontend(connections[0],&keys[i]);
@@ -933,13 +944,13 @@ int fixture_frontend_instances(void)
         INSTANCE_CHECK(roots[i] && notifications[i] && retires[i]);
     }
     INSTANCE_CHECK(keys[0].instance!=keys[1].instance);
-    INSTANCE_CHECK(OpenNtBaseServiceRegisterEmbeddedFrontend(connections[0],children[0].dwProcessId,
+    INSTANCE_CHECK(fixture_register_embedded(connections[0],children[0].dwProcessId,
         generations[0],&location,&extra,&temp,&other)==ERROR_ALREADY_EXISTS && !temp && !other);
-    INSTANCE_CHECK(OpenNtBaseServiceFrontendStateChangedInstance(connections[3],GetCurrentProcessId(),
-        generations[3],&keys[0],&temp)==ERROR_ACCESS_DENIED && !temp);
+    INSTANCE_CHECK(OpenNtBaseServiceFrontendRequestInstance(connections[3],GetCurrentProcessId(),
+        generations[3],&keys[0],&request,&temp)==ERROR_ACCESS_DENIED && !temp);
     invalid=keys[0];++invalid.generation;
-    INSTANCE_CHECK(OpenNtBaseServiceFrontendStateChangedInstance(connections[0],children[0].dwProcessId,
-        generations[0],&invalid,&temp)==ERROR_ACCESS_DENIED && !temp);
+    INSTANCE_CHECK(OpenNtBaseServiceFrontendRequestInstance(connections[0],children[0].dwProcessId,
+        generations[0],&invalid,&request,&temp)==ERROR_ACCESS_DENIED && !temp);
     for(i=0;i<2;++i) {
         routes[i]=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*routes[i]));INSTANCE_CHECK(routes[i]);
         routes[i]->root=roots[i];routes[i]->request=generations[i+1];routes[i]->native_worker=TRUE;
@@ -984,7 +995,7 @@ int fixture_frontend_instances(void)
     INSTANCE_CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     for(i=0;i<128;++i) {
         location.vm=100;location.incarnation=2+i;
-        INSTANCE_CHECK(!OpenNtBaseServiceRegisterEmbeddedFrontend(connections[0],children[0].dwProcessId,generations[0],&location,&extra,&temp,&other));
+        INSTANCE_CHECK(!fixture_register_embedded(connections[0],children[0].dwProcessId,generations[0],&location,&extra,&temp,&other));
         INSTANCE_CHECK(!OpenNtBaseServiceCloseFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&extra));
         INSTANCE_CHECK(!OpenNtBaseServiceUnregisterFrontendInstance(connections[0],children[0].dwProcessId,generations[0],&extra));
         CloseHandle(temp);temp=NULL;CloseHandle(other);other=NULL;
@@ -1094,7 +1105,7 @@ int fixture_frontend_chains(void)
         LeaveCriticalSection(&service->lock);
         for(i=0;i<2;++i) {
             location.vm=i;
-            CHAIN_CHECK(!OpenNtBaseServiceRegisterEmbeddedFrontend(connections[0],children[0].dwProcessId,generations[0],&location,&keys[i],&events[2*i],&events[2*i+1]));
+            CHAIN_CHECK(!fixture_register_embedded(connections[0],children[0].dwProcessId,generations[0],&location,&keys[i],&events[2*i],&events[2*i+1]));
             CHAIN_CHECK(!OpenNtBaseServiceAcquireConsoleContext(connections[0],children[0].dwProcessId,generations[0],events[2*i],&contexts[i]));
             CHAIN_CHECK(!OpenNtBaseServiceBindConsoleContext(connections[4+i],children[4+i].dwProcessId,generations[4+i],contexts[i]));
             CHAIN_CHECK(!connections[4+i]->execution_worker_generation);
@@ -1114,7 +1125,7 @@ int fixture_frontend_chains(void)
         CHAIN_CHECK(OpenNtBaseServiceBindConsoleContext(connections[4],children[4].dwProcessId,generations[4],contexts[1])==ERROR_ACCESS_DENIED);
         CHAIN_CHECK(OpenNtBaseServiceRequestFrontend(connections[4],children[4].dwProcessId,generations[4],events[2])==ERROR_ACCESS_DENIED);
         location.vm=12;
-        CHAIN_CHECK(!OpenNtBaseServiceRegisterEmbeddedFrontend(connections[1],children[1].dwProcessId,generations[1],&location,&keys[2],&events[4],&events[5]));
+        CHAIN_CHECK(!fixture_register_embedded(connections[1],children[1].dwProcessId,generations[1],&location,&keys[2],&events[4],&events[5]));
         EnterCriticalSection(&service->lock);
         roots[2]=service_find_frontend(connections[1],&keys[2]);
         CHAIN_CHECK(!service_bind_frontend_watch(&watches[3],roots[2]));
@@ -1131,7 +1142,7 @@ int fixture_frontend_chains(void)
             HANDLE notify=NULL,retire=NULL;DWORD before=0,after=0;
             CHAIN_CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
             service->next_frontend_instance=UINT64_MAX;
-            DWORD error=OpenNtBaseServiceRegisterEmbeddedFrontend(connections[0],children[0].dwProcessId,generations[0],&exhausted,&failed,&notify,&retire);
+            DWORD error=fixture_register_embedded(connections[0],children[0].dwProcessId,generations[0],&exhausted,&failed,&notify,&retire);
             service->next_frontend_instance=saved;
             CHAIN_CHECK(error==ERROR_ARITHMETIC_OVERFLOW && !failed.instance && !notify && !retire);
             CHAIN_CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);

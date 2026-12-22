@@ -98,7 +98,7 @@ and original-lifecycle tests link this archive and check map providers,
 rather than privately recompiling those production units. This is a shared
 build input for the pending product links, not a completed broker executable.
 
-The v72 RPC interface carries typed native, Check and Get arguments from
+The v74 RPC interface carries typed native, Check and Get arguments from
 `common/protocol/vdm_protocol.h`. Method selection, call association,
 authenticated generation and direction belong to the RPC boundary.
 Check borrows eight bounded input buffers. Get captures caller capacities
@@ -115,13 +115,11 @@ that bounded snapshot only with registered process identities to select an
 original ConsoleRecord; the report supplies no Console HANDLE, worker claim or
 task selection authority.
 
-The formal service.idl now has separate sh_file and sh_pipe input endpoints
-for standard-stream receipts, plus revocation. Both use authenticated connection
-generation checks and the same existing receipt lifecycle. Wait roles are not
-admitted on these operations; Console remains outside file/pipe attachment.
-Product tests prove actual file/pipe transfer and pipe closure on revoke or
-disconnect. These incoming receipts are not yet consumed by original commands
-or delivered to workers; ambiguous replies still require journal integration.
+Check accepts typed file and pipe attachments together with the command.
+Only the service issues stream receipts. The first worker consumes them via
+the reservation, while an existing worker receives them through its record.
+Get transfers each standard position through one of two typed arrays.
+Console membership and parent completion stay independent of stream ownership.
 
 Project-owned per-user cross-process coordination component. Command records
 contain only versioned copied values. Required native resources use only the

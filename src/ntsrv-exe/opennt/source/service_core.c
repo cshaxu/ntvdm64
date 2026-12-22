@@ -341,34 +341,6 @@ BOOL OpenNtBaseServicePeer(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD ge
     return error==0;
 }
 
-DWORD OpenNtBaseServiceAttachStream(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    DWORD role,HANDLE stream,DWORD *receipt)
-{
-    uint32_t id=0;
-    DWORD error;
-    if (!receipt) return ERROR_INVALID_PARAMETER;
-    *receipt=0;
-    if (!connection) return ERROR_ACCESS_DENIED;
-    if (role<BROKER_VDM_STDIN || role>BROKER_VDM_STDERR) return ERROR_INVALID_PARAMETER;
-    EnterCriticalSection(&connection->service->lock);
-    error=OpenNtBaseServicePeer(connection,pid,generation) ?
-        broker_vdm_receipt_accept(&connection->streams,role,stream,&id) : ERROR_ACCESS_DENIED;
-    LeaveCriticalSection(&connection->service->lock);
-    if (!error) *receipt=id;
-    return error;
-}
-
-DWORD OpenNtBaseServiceRevokeStream(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,DWORD receipt)
-{
-    DWORD error;
-    if (!connection) return ERROR_ACCESS_DENIED;
-    EnterCriticalSection(&connection->service->lock);
-    error=OpenNtBaseServicePeer(connection,pid,generation) ?
-        broker_vdm_receipt_revoke(&connection->streams,generation,receipt) : ERROR_ACCESS_DENIED;
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
 DWORD OpenNtBaseServiceRetainPeer(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     DWORD generation,HANDLE *output)
 {

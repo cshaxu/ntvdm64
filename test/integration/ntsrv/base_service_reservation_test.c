@@ -50,6 +50,15 @@ static DWORD take_native_fixture(OPENNT_BASE_CONNECTION *connection,DWORD pid,
 /* This in-process fixture is the trusted service producer, not an RPC client.
  * Seed the same exact-object admission used by StartFrontend. Keep real
  * ungranted registration coverage in the broker bootstrap RPC fixture. */
+static DWORD fixture_register_admitted(OPENNT_BASE_CONNECTION *root,DWORD pid,DWORD generation,HANDLE capability)
+{
+    common_frontend_key key;
+    HANDLE changed=NULL;
+    DWORD error=OpenNtBaseServiceRegisterFrontendRoot(root,pid,generation,capability,&key,&changed);
+    CHECK(error ? !changed : changed && key.instance==root->frontend.key.instance);
+    if(changed)CloseHandle(changed);
+    return error;
+}
 static DWORD fixture_register_root(OPENNT_BASE_CONNECTION *root,DWORD pid,
     DWORD generation,HANDLE capability)
 {
@@ -58,7 +67,7 @@ static DWORD fixture_register_root(OPENNT_BASE_CONNECTION *root,DWORD pid,
     if(error)return error;
     error=broker_frontend_admit(root,pid,generation,process,capability,capability,capability,NULL);
     if(!error) {
-        error=OpenNtBaseServiceRegisterFrontendRoot(root,pid,generation,capability);
+        error=fixture_register_admitted(root,pid,generation,capability);
         broker_frontend_clear_admission(root);
     }
     CloseHandle(process);
@@ -183,7 +192,7 @@ static int management_frontend_close(void)
             tree[1].display_state==MANAGEMENT_CLOSING);
         free(tree);tree=NULL;
     }
-    CHECK(!OpenNtBaseServiceFrontendStateChangedInstance(root,child.dwProcessId,generation,&root->frontend.key,&changed));
+    CHECK(DuplicateHandle(GetCurrentProcess(),root->frontend.state_changed,GetCurrentProcess(),&changed,SYNCHRONIZE,FALSE,0));
     while(WaitForSingleObject(changed,0)==WAIT_OBJECT_0) {}
     CHECK(!OpenNtBaseServiceSnapshotCopy(service,&epoch,&tree,&count) && count==1);
     CHECK(tree[0].key.category==MANAGEMENT_FRONTEND && tree[0].actions==MANAGEMENT_CAN_CLOSE);
@@ -522,7 +531,7 @@ static int detached_reservation(OPENNT_BASE_SERVICE *service,HANDLE self,ULONG b
     request.u.CheckVDM.Env=environment;request.u.CheckVDM.EnvLen=sizeof(environment);
     OpenNtBaseEncodeCheckCommand(&request.u.CheckVDM,&wire);
     CHECK(OpenNtBaseServiceCheck(connection,GetCurrentProcessId(),generation,
-        &wire,&answer,&event,&receipt)==ERROR_SUCCESS);
+        &wire,NULL,&answer,&event,&receipt)==ERROR_SUCCESS);
     CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
     CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.iTask &&
         reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
@@ -732,7 +741,7 @@ static int frontend_authority(void)
             CHECK(!broker_frontend_admit(launcher,GetCurrentProcessId(),launcher_generation,
                 child.hProcess,capability,retire,restored,startup_result));
         }
-        CHECK(!(OpenNtBaseServiceRegisterFrontendRoot)(root,child.dwProcessId,root_generation,capability));
+        CHECK(!fixture_register_admitted(root,child.dwProcessId,root_generation,capability));
         /* NTCON samples its attached Console before it leases the root.  The
          * broker must receive that self-containing, authenticated identity
          * before it can arm borrowed-root lifetime waits. */
@@ -835,7 +844,7 @@ static int frontend_authority(void)
             closing==OPENNT_FRONTEND_RETIRE_PARK);
         {
             HANDLE state_changed=NULL;
-            CHECK(!OpenNtBaseServiceFrontendStateChangedInstance(root,child.dwProcessId,root_generation,&root->frontend.key,&state_changed));
+            CHECK(DuplicateHandle(GetCurrentProcess(),root->frontend.state_changed,GetCurrentProcess(),&state_changed,SYNCHRONIZE,FALSE,0));
             while(WaitForSingleObject(state_changed,0)==WAIT_OBJECT_0) {}
             CHECK(!OpenNtBaseServiceReconcileFrontends(service));
             CHECK(WaitForSingleObject(state_changed,0)==WAIT_TIMEOUT);
@@ -919,7 +928,7 @@ static int frontend_notification(BOOL baseline)
     CHECK(!OpenNtBaseServiceConnect(service,child.hProcess,&root,&root_generation));
     CHECK(!broker_frontend_admit(launcher,GetCurrentProcessId(),generation,
         child.hProcess,capability,retire,restored,startup_result));
-    CHECK(!(OpenNtBaseServiceRegisterFrontendRoot)(root,child.dwProcessId,root_generation,capability));
+    CHECK(!fixture_register_admitted(root,child.dwProcessId,root_generation,capability));
     CHECK(!OpenNtBaseServiceRegisterFrontendLease(root,child.dwProcessId,root_generation,
         1234,GetCurrentProcessId(),TRUE,retire,restored));
     CHECK(!OpenNtBaseServiceFrontendStartupResult(root,child.dwProcessId,root_generation,capability,0));
@@ -1110,7 +1119,7 @@ int main(int argc,char **argv)
     VDM_GET_RESULT getAnswer={0};
     HANDLE parentEvent=NULL,laterParentEvent=NULL,getWait=NULL,standard[3]={NULL,NULL,NULL};
     HANDLE stdinRead=NULL,stdinWrite=NULL,stdoutRead=NULL,stdoutWrite=NULL;
-    DWORD stdinReceipt=0,stdoutReceipt=0,bytes=0;
+    DWORD bytes=0;
     char streamText[16]={0};
     uint32_t parentReceipt=0,laterParentReceipt=0;
     uint64_t managementEpoch=0,firstTraceIdentity=0;
@@ -1849,21 +1858,25 @@ int main(int argc,char **argv)
      * numbers from the broker record. */
     CHECK(CreatePipe(&stdinRead,&stdinWrite,NULL,0));
     CHECK(CreatePipe(&stdoutRead,&stdoutWrite,NULL,0));
-    CHECK(OpenNtBaseServiceAttachStream(launcher,GetCurrentProcessId(),launcherGeneration,
-        BROKER_VDM_STDIN,stdinRead,&stdinReceipt)==ERROR_SUCCESS && stdinReceipt);
-    CHECK(OpenNtBaseServiceAttachStream(launcher,GetCurrentProcessId(),launcherGeneration,
-        BROKER_VDM_STDOUT,stdoutWrite,&stdoutReceipt)==ERROR_SUCCESS && stdoutReceipt);
     check.u.CheckVDM.CmdLine=cmd;check.u.CheckVDM.CmdLen=sizeof(cmd);
     check.u.CheckVDM.AppName=app;check.u.CheckVDM.AppLen=sizeof(app);
     check.u.CheckVDM.CurDirectory=directory;check.u.CheckVDM.CurDirectoryLen=sizeof(directory);
     check.u.CheckVDM.Env=environment;check.u.CheckVDM.EnvLen=sizeof(environment);
     check.u.CheckVDM.BinaryType=BINARY_TYPE_DOS;check.u.CheckVDM.CodePage=437;
     check.u.CheckVDM.CurDrive=2;check.u.CheckVDM.ConsoleHandle=OPENNT_BASE_CONSOLE_EXISTING;
-    check.u.CheckVDM.StdIn=(HANDLE)(ULONG_PTR)stdinReceipt;
-    check.u.CheckVDM.StdOut=(HANDLE)(ULONG_PTR)stdoutReceipt;
-    check.u.CheckVDM.StdErr=(HANDLE)(ULONG_PTR)stdoutReceipt;
+    HANDLE attached[]={stdinRead,stdoutWrite,stdoutWrite};
     OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
-    CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,&wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
+    /* A bad second attachment rolls back the first before dispatch. */
+    {
+        HANDLE reader,bad[]={NULL,INVALID_HANDLE_VALUE,NULL};
+        CHECK(CreatePipe(&reader,&bad[0],NULL,0));
+        CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
+            &wire,bad,&answer,&parentEvent,&parentReceipt)==ERROR_INVALID_HANDLE);
+        CHECK(CloseHandle(bad[0]));
+        CHECK(!PeekNamedPipe(reader,NULL,0,NULL,NULL,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
+        CloseHandle(reader);
+    }
+    CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,&wire,attached,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
     CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
     CHECK(answer.status==STATUS_SUCCESS && !reply.u.CheckVDM.iTask && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     task=reply.u.CheckVDM.iTask;
@@ -1888,9 +1901,6 @@ int main(int argc,char **argv)
     CHECK(parentEvent!=NULL && parentReceipt!=0);
     /* Update has consumed the launcher's source receipts.  Subsequent
      * independent Check calls must not replay those revoked source tokens. */
-    check.u.CheckVDM.StdIn=NULL;
-    check.u.CheckVDM.StdOut=NULL;
-    check.u.CheckVDM.StdErr=NULL;
     if(argc==2 && !strcmp(argv[1],"--management-late-worker-close")) {
         HANDLE capability=CreateEventW(NULL,TRUE,FALSE,NULL),close=NULL,shutdown=NULL;
         OPENNT_BASE_WORKER_INFO *tree=NULL;
@@ -1920,7 +1930,7 @@ int main(int argc,char **argv)
         check.u.CheckVDM.ConsoleHandle=worker->console;
         OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
         CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-            &wire,&answer,&parentEvent,&parentReceipt)==ERROR_NOT_READY);
+            &wire,NULL,&answer,&parentEvent,&parentReceipt)==ERROR_NOT_READY);
         CHECK(!OpenNtBaseServiceFrontendCloseQuiesced(launcher,GetCurrentProcessId(),launcherGeneration));
         CHECK(!OpenNtBaseServiceReconcileFrontends(service));
         CHECK(WaitForSingleObject(close,0)==WAIT_OBJECT_0);
@@ -2027,7 +2037,7 @@ int main(int argc,char **argv)
          * is established separately by the root's authenticated sample. */
         CHECK(!broker_frontend_admit(launcher,GetCurrentProcessId(),launcherGeneration,
             rootProcess.hProcess,capability,capability,capability,NULL));
-        CHECK(!(OpenNtBaseServiceRegisterFrontendRoot)(rootConnection,rootProcess.dwProcessId,
+        CHECK(!fixture_register_admitted(rootConnection,rootProcess.dwProcessId,
             rootGeneration,capability));
         broker_frontend_clear_admission(launcher);
         {
@@ -2391,7 +2401,7 @@ int main(int argc,char **argv)
     }
     check.u.CheckVDM.ConsoleHandle=OPENNT_BASE_CONSOLE_EXISTING;
     OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
-    CHECK(OpenNtBaseServiceCheck(later,laterChild.dwProcessId,laterGeneration,&wire,&answer,
+    CHECK(OpenNtBaseServiceCheck(later,laterChild.dwProcessId,laterGeneration,&wire,NULL,&answer,
         &laterParentEvent,&laterParentReceipt)==ERROR_SUCCESS);
     CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
     CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY &&
@@ -2804,7 +2814,7 @@ int main(int argc,char **argv)
     check.u.CheckVDM.BinaryType=BINARY_TYPE_WIN16;
     check.u.CheckVDM.ConsoleHandle=OPENNT_BASE_CONSOLE_EXISTING;
     OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
-    CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,&wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
+    CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,&wire,NULL,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
     CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
     CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     wowTask=reply.u.CheckVDM.iTask;
@@ -3023,7 +3033,7 @@ int main(int argc,char **argv)
          * worker or a fixture-authored task record. */
         OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
         CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-            &wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
+            &wire,NULL,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
         CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
         CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY);
         wowTask=reply.u.CheckVDM.iTask;
@@ -3052,7 +3062,7 @@ int main(int argc,char **argv)
     { BOOL closeWowWait=FALSE;
     OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
     CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-        &wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
+        &wire,NULL,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
     CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
     CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_PRESENT_AND_READY);
     wowTask=reply.u.CheckVDM.iTask;
@@ -3080,7 +3090,7 @@ int main(int argc,char **argv)
         CHECK(WaitForSingleObject(shutdown,0)==WAIT_OBJECT_0);
         OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
         CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-            &wire,&answer,&parentEvent,&parentReceipt)==ERROR_NOT_READY);
+            &wire,NULL,&answer,&parentEvent,&parentReceipt)==ERROR_NOT_READY);
         CHECK(BaseSrvFindSharedWowBySequence(wowGeneration)==original_head && !BaseSrvFindSharedWowBySequence(wowGeneration)->pWOWRecord);
         CloseHandle(shutdown);
         puts("PASS closing original WOW head rejects new task without publishing a record");
@@ -3096,7 +3106,7 @@ int main(int argc,char **argv)
      * UndoCreation and termination of the still-suspended, unclaimed child. */
     OpenNtBaseEncodeCheckCommand(&check.u.CheckVDM,&wire);
     CHECK(OpenNtBaseServiceCheck(launcher,GetCurrentProcessId(),launcherGeneration,
-        &wire,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
+        &wire,NULL,&answer,&parentEvent,&parentReceipt)==ERROR_SUCCESS);
     CHECK(OpenNtBaseApplyCheckReply(&answer,&reply.u.CheckVDM));
     CHECK(answer.status==STATUS_SUCCESS && reply.u.CheckVDM.VDMState==VDM_NOT_PRESENT);
     CHECK(OpenNtBaseServiceCreateReservation(launcher,GetCurrentProcessId(),launcherGeneration,

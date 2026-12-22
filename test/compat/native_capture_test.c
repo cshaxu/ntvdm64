@@ -50,7 +50,7 @@ int main(void){
     }
     CHECK(calls==4);
     ntvdm_base_bind_transport(NULL);
-    HANDLE pipe[2],file[1],streams[3]={0};
+    HANDLE pipe[3]={0},file[3]={0},streams[3]={0};
     CHECK(CreatePipe(pipe,pipe+1,NULL,0));
     WCHAR path[MAX_PATH]; CHECK(GetModuleFileNameW(NULL,path,MAX_PATH));
     file[0]=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);
@@ -58,9 +58,10 @@ int main(void){
     SetLastError(123);
     CHECK(!OpenNtBaseIsConsoleHandle(pipe[0]) && !OpenNtBaseIsConsoleHandle(file[0]));
     CHECK(OpenNtBaseIsConsoleHandle((HANDLE)7) && GetLastError()==123);
-    CHECK(OpenNtBaseAdoptStandardHandles(streams,3,1,pipe,4,1,file)==ERROR_INVALID_DATA);
-    CHECK(OpenNtBaseAdoptStandardHandles(streams,3,2,pipe,4,1,file)==ERROR_SUCCESS);
-    CHECK(!pipe[0] && !pipe[1] && !file[0]);
+    CHECK(OpenNtBaseAdoptStandardHandles(streams,pipe,file)==ERROR_INVALID_DATA);
+    file[2]=file[0];file[0]=NULL;
+    CHECK(OpenNtBaseAdoptStandardHandles(streams,pipe,file)==ERROR_SUCCESS);
+    CHECK(!pipe[0] && !pipe[1] && !file[2]);
     for(int i=0;i<3;i++){DWORD f;CHECK(GetHandleInformation(streams[i],&f) && (f&HANDLE_FLAG_INHERIT));CHECK(CloseHandle(streams[i]));}
     printf("native capture bits=%zu checks=%u failures=0\n",sizeof(void*)*8,checks);
     puts("PASS: real D command and reply codec, simulated endpoint, named-field and pipe/file ownership");

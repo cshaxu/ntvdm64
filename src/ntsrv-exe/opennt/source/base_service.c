@@ -281,8 +281,17 @@ static BOOL service_wow_closing(OPENNT_BASE_CONNECTION *connection,PBASE_CHECKVD
     return closing;
 }
 
+/* Revoke is idempotent for issued stream receipts, including aliases. */
+static void release_sources(OPENNT_BASE_CONNECTION *connection,uint32_t ids[3])
+{
+    for(unsigned i=0;i<3;i++)if(ids[i]) {
+        broker_vdm_receipt_revoke(&connection->streams,connection->streams.generation,ids[i]);
+        ids[i]=0;
+    }
+}
+
 DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    VDM_CHECK *input,VDM_CHECK_RESULT *output,HANDLE *parent_event,uint32_t *parent_receipt)
+    VDM_CHECK *input,HANDLE *streams,VDM_CHECK_RESULT *output,HANDLE *parent_event,uint32_t *parent_receipt)
 {
     BASE_API_MSG message={0};
     STARTUPINFOA startup;
@@ -291,6 +300,7 @@ DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
     HANDLE separate_console=NULL;
     HANDLE selected_console=NULL;
     OPENNT_BASE_CONSOLE_CONTEXT *separate_context=NULL;
+    uint32_t ids[3]={0};
     BOOL separate_dos=FALSE;
     BOOL console_record_exists=FALSE;
     if (!output || !parent_event || !parent_receipt) return ERROR_INVALID_PARAMETER;
@@ -364,6 +374,24 @@ DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
         separate_context->root=root;separate_context->console=separate_console;
         InsertTailList(&connection->service->console_contexts,&separate_context->link);
     }
+    /* MIDL owns the attached handles. Publish only local receipt IDs to XP. */
+    if(streams)for(unsigned i=0;i<3;i++)if(streams[i]) {
+        unsigned j;
+        for(j=0;j<i && streams[j]!=streams[i];j++) {}
+        if(j<i)ids[i]=ids[j];
+        else {
+            DWORD error=broker_vdm_receipt_accept(&connection->streams,BROKER_VDM_STDIN+i,streams[i],&ids[i]);
+            if(error) {
+                release_sources(connection,ids);
+                if(separate_context)service_delete_console_context(separate_context);
+                LeaveCriticalSection(&connection->service->lock);
+                return error;
+            }
+        }
+    }
+    message.u.CheckVDM.StdIn=ULongToHandle(ids[0]);
+    message.u.CheckVDM.StdOut=ULongToHandle(ids[1]);
+    message.u.CheckVDM.StdErr=ULongToHandle(ids[2]);
     service_resources_init(&resources,connection,BROKER_VDM_PARENT_WAIT,TRUE);
     status=service_dispatch(connection,&message,BROKER_VDM_CHECK,sizeof(message.u.CheckVDM),&resources);
     if (!status) {
@@ -377,19 +405,14 @@ DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD 
     if (!status &&
         message.u.CheckVDM.VDMState==VDM_NOT_PRESENT) {
         connection->pending_creation=TRUE;
-        connection->pending_standard_streams[0]=
-            (uint32_t)(ULONG_PTR)message.u.CheckVDM.StdIn;
-        connection->pending_standard_streams[1]=
-            (uint32_t)(ULONG_PTR)message.u.CheckVDM.StdOut;
-        connection->pending_standard_streams[2]=
-            (uint32_t)(ULONG_PTR)message.u.CheckVDM.StdErr;
+        CopyMemory(connection->pending_standard_streams,ids,sizeof(ids));
         connection->task=message.u.CheckVDM.iTask;
         connection->registered_worker=FALSE;
         connection->worker_failed=FALSE;
         connection->parent_wait=NULL;
         connection->parent_receipt=connection->completed_receipt=0;
         connection->dos_completion_read=FALSE;
-    }
+    } else release_sources(connection,ids);
     /* Once source has published the no-console record, the launcher and its
      * reservation must use the new identity.  The worker's first PIF request
      * then binds this record, not the resident COMMAND ConsoleRecord. */
@@ -460,27 +483,11 @@ DWORD OpenNtBaseServiceUpdate(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD
     if (retained_worker) CloseHandle(retained_worker);
     if (NT_SUCCESS(status)) {
         if (!undo_state) {
-            DWORD index,previous;
-            uint32_t standard_streams[3];
             connection->registered_worker=TRUE;
-            /* The original source process, not BaseSrv, owns its standard
-             * handles. BaseSrvDupStandardHandles has copied each source
-             * receipt into the reservation's worker-delivery receipt. Close
-             * only the source carrier: the reservation copy remains live
-             * until the worker consumes it through GetNextVDMCommand. */
-            CopyMemory(standard_streams,connection->pending_standard_streams,
-                sizeof(standard_streams));
-            for (index=0;index<3;++index) {
-                uint32_t receipt=standard_streams[index];
-                for (previous=0;previous<index;++previous)
-                    if (standard_streams[previous]==receipt) break;
-                if (receipt && previous==index)
-                    (void)broker_vdm_receipt_revoke(&connection->streams,
-                        generation,receipt);
-            }
-            ZeroMemory(connection->pending_standard_streams,
-                sizeof(connection->pending_standard_streams));
         }
+        /* The worker has independent copies after registration. Undo abandons
+         * the reservation and must release the same source receipts. */
+        release_sources(connection,connection->pending_standard_streams);
         if (undo_state)
             connection->pending_creation=FALSE;
     }

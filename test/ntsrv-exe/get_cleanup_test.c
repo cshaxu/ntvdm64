@@ -22,7 +22,6 @@ static BOOL WINAPI tracked_close(HANDLE handle)
 }
 static void *test_allocate(size_t bytes)
 { return ++allocations==fail_alloc ? NULL : malloc(bytes); }
-static void test_free(void *value){free(value);}
 static DWORD test_duplicate(HANDLE from,HANDLE handle,HANDLE to,HANDLE *result)
 {
     if(++duplicates==fail_dup)return ERROR_ACCESS_DENIED;
@@ -43,18 +42,13 @@ static DWORD export_get(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD gen,VDM_GET *i
     memcpy(standard,sources,sizeof(sources));return 0;
 }
 #define CloseHandle tracked_close
-#define MIDL_user_allocate test_allocate
-#define MIDL_user_free test_free
 #define win32_handle_duplicate test_duplicate
 #define broker_rpc_peer_process test_peer
 #define OpenNtBaseServiceGet export_get
-#include "export.inc"
 #include "rpc.inc"
 #undef OpenNtBaseServiceGet
 #undef broker_rpc_peer_process
 #undef win32_handle_duplicate
-#undef MIDL_user_free
-#undef MIDL_user_allocate
 #undef CloseHandle
 
 static uint32_t stream_receipt;
@@ -82,37 +76,48 @@ static DWORD service_wait_resolve(OPENNT_BASE_CONNECTION *c,DWORD gen,HANDLE rec
 static void export_cases(void)
 {
     for(unsigned alias=0;alias<2;++alias)for(unsigned failure=0;failure<9;++failure) {
-        HANDLE reader=NULL,file=NULL,*waits=NULL,*pipes=NULL,*files=NULL;
-        ULONG wc=0,pc=0,fc=0,pm=0,fm=0;VDM_GET_RESULT reply={0};VDM_GET input={0};
-        DWORD got;char byte;
+        HANDLE reader=NULL,file=NULL,wait=NULL,pipes[3],files[3];
+        VDM_GET_RESULT reply={0};VDM_GET input={0};
+        DWORD got,flags;char byte;
+        BOOL sparse=failure==8 || (!alias && failure==4);
+        BOOL with_wait=failure<5;
         assert(CreatePipe(&reader,&sources[0],NULL,0));
         file=CreateFileW(L"NUL",GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
         assert(file!=INVALID_HANDLE_VALUE);
-        sources[1]=sources[0];sources[2]=alias ? sources[0] : file;
-        wait_source=CreateEventW(NULL,TRUE,FALSE,NULL);assert(wait_source);
+        sources[1]=sparse ? NULL : sources[0];sources[2]=alias ? sources[0] : file;
+        wait_source=with_wait ? CreateEventW(NULL,TRUE,FALSE,NULL) : NULL;
+        assert(!with_wait || wait_source);
         ZeroMemory(closed,sizeof(closed));allocations=duplicates=0;
-        fail_alloc=failure<=4 ? failure : 0;fail_dup=failure>4 ? failure-4 : 0;
-        assert(!Server_Get(NULL,NULL,NULL,NULL,1,&input,&wc,&waits,&pm,&pc,&pipes,&fm,&fc,&files,&reply));
-        assert(rpc_error==(DWORD)(fail_alloc && allocations>=fail_alloc ? ERROR_NOT_ENOUGH_MEMORY :
-            fail_dup && duplicates>=fail_dup ? ERROR_ACCESS_DENIED : ERROR_SUCCESS));
-        if (fail_alloc==1) {
-            /* No typed reply was prepared, so the fixture still owns the sources. */
+        fail_alloc=failure==1 || failure==6;
+        fail_dup=with_wait && !sparse && failure>=2 ? failure-1 :
+            failure==7 ? 1 : (alias && failure==8 ? 1 : 0);
+        assert(!Server_Get(NULL,NULL,NULL,NULL,1,&input,&wait,pipes,files,&reply));
+        assert(rpc_error==(DWORD)(fail_alloc ? ERROR_NOT_ENOUGH_MEMORY :
+            fail_dup ? ERROR_ACCESS_DENIED : ERROR_SUCCESS));
+        if(rpc_error) {
+            for(unsigned i=0;i<3;i++)assert(!pipes[i] && !files[i]);
+            assert(!wait && !reply.fields[0].size && !reply.fields[0].data);
+            if(fail_alloc) {
+                assert(!closed[0] && !closed[1] && !closed[2]);
+                CloseHandle(sources[0]);
+                if(!alias)CloseHandle(file);
+            } else assert(closed[0]==1 && closed[1]==!sparse && closed[2]==1);
+        } else {
             assert(!closed[0] && !closed[1] && !closed[2]);
-            CloseHandle(sources[0]);
-            if (!alias) CloseHandle(file);
-        } else assert(closed[0]==1 && closed[1]==1 && closed[2]==1);
-        if(rpc_error)assert(!wc && !waits && !pm && !pc && !pipes && !fm && !fc && !files &&
-            !reply.fields[0].size && !reply.fields[0].data);
-        else {
-            assert(reply.fields[0].size==4 && reply.fields[0].data && wc==1 &&
-                pc+fc==3 && pm==(alias ? 7u : 3u) && fm==(alias ? 0u : 4u));
+            assert(reply.fields[0].size==4 && reply.fields[0].data && !!wait==with_wait);
+            assert(pipes[0] && !!pipes[1]==!sparse && !!pipes[2]==alias);
+            assert(!files[0] && !files[1] && !!files[2]==!alias);
+            assert(duplicates==with_wait+alias+!sparse);
+            if(wait)assert(CloseHandle(wait));
+            for(unsigned i=0;i<3;i++) {
+                if(pipes[i])assert(CloseHandle(pipes[i]));
+                if(files[i])assert(CloseHandle(files[i]));
+            }
             OpenNtBaseReleaseGetCommand(&reply);
         }
-        if(waits){CloseHandle(*waits);free(waits);}
-        if(pipes){for(ULONG i=0;i<pc;++i)CloseHandle(pipes[i]);free(pipes);}
-        if(files){for(ULONG i=0;i<fc;++i)CloseHandle(files[i]);free(files);}
+        if(wait_source)assert(GetHandleInformation(wait_source,&flags));
         assert(!ReadFile(reader,&byte,1,&got,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
-        CloseHandle(reader);CloseHandle(wait_source);if(alias)CloseHandle(file);
+        CloseHandle(reader);if(wait_source)CloseHandle(wait_source);if(alias)CloseHandle(file);
     }
 }
 static void service_failure(void)

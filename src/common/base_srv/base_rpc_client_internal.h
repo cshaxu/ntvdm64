@@ -6,11 +6,12 @@
 #include "base_rpc_client.h"
 
 /* Preserve the disconnect status on either side of the wire call. */
-#define BASE_CALL(status,view,stub,...) do { \
+#define BASE_CALL(status,stub,...) do { \
+    common_rpc_connection call_peer=OpenNtBaseClientControlConnection(NULL); \
     (status)=OpenNtBaseClientFailure(0); \
-    if (!(status) && !common_rpc_connected(&(view))) (status)=ERROR_INVALID_STATE; \
+    if (!(status) && !common_rpc_connected(&call_peer)) (status)=ERROR_INVALID_STATE; \
     if (!(status)) { \
-        COMMON_RPC_ASYNC(status,stub,COMMON_RPC_PEER(&(view)),__VA_ARGS__); \
+        COMMON_RPC_ASYNC(status,stub,COMMON_RPC_PEER(&call_peer),__VA_ARGS__); \
         (status)=OpenNtBaseClientFailure(status); \
     } \
 } while (0)

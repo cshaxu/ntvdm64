@@ -54,16 +54,14 @@ static DWORD channel_stop(void *context,void *channel)
     return 0;
 }
 static HANDLE channel_thread(void *context,void *channel){(void)context;return channel;}
-DWORD OpenNtBaseClientFrontendIoDisconnected(const common_frontend_key *key)
+DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum frontend_notice action)
 {
     fixture *f=CONTAINING_RECORD(key,fixture,key);
-    CHECK(!f->channel && f->starts==f->stops);
+    if(action==FE_NOTICE_CLOSE) {
+        InterlockedIncrement(&f->faults);SetEvent(f->faulted);return f->fault_error;
+    }
+    CHECK(action==FE_NOTICE_DETACHED && !f->channel && f->starts==f->stops);
     InterlockedIncrement(&f->acks);SetEvent(f->detached);return 0;
-}
-DWORD OpenNtBaseClientCloseFrontendInstance(const common_frontend_key *key)
-{
-    fixture *f=CONTAINING_RECORD(key,fixture,key);
-    InterlockedIncrement(&f->faults);SetEvent(f->faulted);return f->fault_error;
 }
 static const frontend_base_service_ops ops={NULL,prepare,channel_start,channel_stop,channel_thread};
 static void initialize(fixture *f)

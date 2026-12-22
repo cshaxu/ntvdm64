@@ -49,7 +49,7 @@ static DWORD serve_requests(frontend_base_service *scope)
             error=scope->ops.channel_stop(scope->context,scope->channel);
             if(error)return error;
             scope->channel=NULL;
-            error=OpenNtBaseClientFrontendIoDisconnected(scope->key);
+            error=OpenNtBaseClientFrontendNotice(scope->key,FE_NOTICE_DETACHED);
             if(error)return error;
             continue;
         }
@@ -105,7 +105,7 @@ static DWORD WINAPI frontend_pump(void *context)
     /* Stop admitting I/O after a fault, but do not close the presentation or
      * report restoration before NTSRV's instruction. Submission is one-shot;
      * failure does not authorize local exit, reconnection or replay. */
-    step=OpenNtBaseClientCloseFrontendInstance(scope->key);
+    step=OpenNtBaseClientFrontendNotice(scope->key,FE_NOTICE_CLOSE);
     for(;;) {
         if(WaitForSingleObject(scope->broker,0)==WAIT_OBJECT_0)return ERROR_INVALID_HANDLE;
         if(!step) {

@@ -102,7 +102,7 @@ DWORD OpenNtBaseServiceFrontendStartupResult(OPENNT_BASE_CONNECTION *,DWORD,DWOR
  * Retain returns a query/synchronize-only root process and its generation;
  * caller closes the process. No task or worker selection occurs here. */
 DWORD OpenNtBaseServiceRegisterFrontendRoot(OPENNT_BASE_CONNECTION *,DWORD pid,
-    DWORD generation,HANDLE capability);
+    DWORD generation,HANDLE capability,common_frontend_key *,HANDLE *);
 DWORD OpenNtBaseServiceAcquireFrontendRoot(OPENNT_BASE_CONNECTION *,DWORD pid,
     DWORD generation,uint64_t console_window,DWORD *create_root,HANDLE *root,
     HANDLE *capability,HANDLE *retire,HANDLE *restored);
@@ -196,7 +196,7 @@ DWORD OpenNtBaseServiceReleaseReservation(OPENNT_BASE_CONNECTION *,DWORD pid,DWO
 BOOL OpenNtBaseServiceWorkerReservation(OPENNT_BASE_CONNECTION *,uint64_t *reservation,
     ULONG *task,HANDLE *console);
 DWORD OpenNtBaseServiceCheck(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
-    VDM_CHECK *input,VDM_CHECK_RESULT *output,HANDLE *parent_event,uint32_t *parent_receipt);
+    VDM_CHECK *input,HANDLE *streams,VDM_CHECK_RESULT *output,HANDLE *parent_event,uint32_t *parent_receipt);
 /* Local admission. Zero undo_state registers a worker. The broker
  * resolves the source-shaped pseudo-handle to the worker retained under the
  * authenticated launch reservation; its parent event is a typed RPC attachment. */
@@ -220,18 +220,13 @@ DWORD OpenNtBaseServiceGet(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
  * local worker wait event. */
 DWORD OpenNtBaseServiceExit(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,
     BOOL is_wow,ULONG wow_task,BOOL *close_worker_wait);
-DWORD OpenNtBaseServiceAttachStream(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,DWORD role,HANDLE,DWORD *);
-DWORD OpenNtBaseServiceRevokeStream(OPENNT_BASE_CONNECTION *,DWORD pid,DWORD generation,DWORD receipt);
 DWORD OpenNtBaseServiceStartVdmWorker(OPENNT_BASE_CONNECTION *,DWORD,DWORD,
     DWORD,const WCHAR *,DWORD,HANDLE,HANDLE *,HANDLE *,DWORD *);
-DWORD OpenNtBaseServiceRegisterNativeFrontend(OPENNT_BASE_CONNECTION *,DWORD,DWORD,HANDLE,common_frontend_key *);
 DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(OPENNT_BASE_CONNECTION *,DWORD,DWORD,
-    const common_frontend_location *,common_frontend_key *,HANDLE *,HANDLE *);
+    const common_frontend_location *,common_frontend_key *,HANDLE *,HANDLE *,HANDLE *);
 DWORD OpenNtBaseServiceValidateNativeFrontend(OPENNT_BASE_CONNECTION *,DWORD,DWORD,const common_frontend_key *);
 DWORD OpenNtBaseServiceFrontendIoDisconnectedInstance(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     DWORD generation,const common_frontend_key *key);
-DWORD OpenNtBaseServiceFrontendStateChangedInstance(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,const common_frontend_key *key,HANDLE *state_changed);
 DWORD OpenNtBaseServiceFrontendRequestInstance(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     DWORD generation,const common_frontend_key *key,DWORD *request,HANDLE *worker);
 DWORD OpenNtBaseServiceAttachFrontendRequestInstance(OPENNT_BASE_CONNECTION *connection,DWORD pid,

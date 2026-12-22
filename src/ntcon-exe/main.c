@@ -13,6 +13,7 @@ static DWORD session_entry(HANDLE caller,HANDLE notification,HANDLE retire,HANDL
     BOOL lease,BOOL borrowed)
 {
     DWORD pid=0,error,ignored;
+    HANDLE changed=NULL;
     frontend_session_service *service=NULL;
     common_frontend_key frontend={0};
     /* NTSRV validates the exact admitted process and capability in the RPC
@@ -29,7 +30,7 @@ static DWORD session_entry(HANDLE caller,HANDLE notification,HANDLE retire,HANDL
      * bootstrap with its suspended-process admission, the creator PID, and
      * the one-shot capability reservation; do not replace that authority
      * with an implementation-dependent HWND comparison. */
-    error=OpenNtBaseClientRegisterFrontendRoot(notification,&frontend);if(error)goto respond;
+    error=OpenNtBaseClientRegisterFrontendRoot(notification,&frontend,&changed);if(error)goto respond;
     error=OpenNtBaseClientReportCurrentConsoleMembers();
     if(error)goto respond;
     if(lease) {
@@ -37,7 +38,7 @@ static DWORD session_entry(HANDLE caller,HANDLE notification,HANDLE retire,HANDL
         error=OpenNtBaseClientRegisterFrontendLease(&frontend,actual_window,pid,borrowed,retire,restored);
         if(error)goto respond;
     }
-    error=frontend_service_start_process(&frontend,notification,caller,retire,&service);if(error)goto respond;
+    error=frontend_service_start_process(&frontend,notification,changed,retire,&service);if(error)goto respond;
 respond:
     {
         DWORD sent=OpenNtBaseClientFrontendStartupResult(notification,error);
@@ -57,11 +58,12 @@ done:
          * input-mode/cursor-shape restoration. The launcher has no direct
          * acknowledgement or shutdown channel to this frontend. */
         if(!close_error) {
-            ack_error=OpenNtBaseClientFrontendConsoleRestored(&frontend);
+            ack_error=OpenNtBaseClientFrontendNotice(&frontend,FE_NOTICE_RESTORED);
             if(ack_error && !error)error=ack_error;
         }
     }
     OpenNtBaseClientDisconnectCurrent();
+    if(changed)CloseHandle(changed);
     if(notification)CloseHandle(notification);
     CloseHandle(caller);CloseHandle(retire);CloseHandle(restored);
     return error;

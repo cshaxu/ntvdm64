@@ -111,7 +111,7 @@ static void CALLBACK broker_lifetime_watch(PTP_CALLBACK_INSTANCE instance,void *
 static DWORD classify_missing_interface(RPC_BINDING_HANDLE binding,ULONGLONG deadline)
 {
     RPC_IF_ID expected;
-    RPC_STATUS status=RpcIfInqId(Client_vdm_service_v72_0_c_ifspec,&expected);
+    RPC_STATUS status=RpcIfInqId(Client_vdm_service_v74_0_c_ifspec,&expected);
     if (status) return status;
     return common_rpc_classify_interface(binding,&expected,deadline);
 }
@@ -249,7 +249,7 @@ DWORD OpenNtBaseClientBindNativeTarget(DWORD request,HANDLE target,HANDLE receip
 {
     DWORD error;
     if(!request || !target || !receipt)return ERROR_INVALID_STATE;
-    BASE_CALL(error,client.peer,Client_BindNativeTarget,request,target,receipt);
+    BASE_CALL(error,Client_BindNativeTarget,request,target,receipt);
     return error;
 }
 
@@ -267,7 +267,7 @@ DWORD OpenNtBaseClientStartNativeWorker(DWORD native_type,HANDLE *worker)
     DWORD error;
     if(!worker)return ERROR_INVALID_PARAMETER;
     *worker=NULL;
-    BASE_CALL(error,client.peer,Client_StartNativeWorker,native_type,worker);
+    BASE_CALL(error,Client_StartNativeWorker,native_type,worker);
     if(error)common_rpc_discard(worker);
     return error;
 }
@@ -370,7 +370,7 @@ DWORD OpenNtBaseClientRetainFrontendRoot(HANDLE capability,HANDLE *root,DWORD *g
     DWORD error;
     if (!root || !generation) return ERROR_INVALID_PARAMETER;
     *root=NULL;*generation=0;
-    BASE_CALL(error,client.peer,Client_RetainFrontendRoot,capability,root,generation);
+    BASE_CALL(error,Client_RetainFrontendRoot,capability,root,generation);
     if (error) {
         common_rpc_discard(root);
         *generation=0;
@@ -381,6 +381,6 @@ DWORD OpenNtBaseClientRetainFrontendRoot(HANDLE capability,HANDLE *root,DWORD *g
 DWORD OpenNtBaseClientRequestFrontend(HANDLE capability)
 {
     DWORD error;
-    BASE_CALL(error,client.peer,Client_RequestFrontend,capability);
+    BASE_CALL(error,Client_RequestFrontend,capability);
     return error;
 }

@@ -10,11 +10,11 @@ typedef struct {
  LONG (*first)(ULONG *);
 } ntvdm_base_transport;
 void ntvdm_base_bind_transport(const ntvdm_base_transport *);
-ULONGLONG ntvdm_base_observation_direct(void);
+#include "mvdm_softpc_observation.h"
 struct compat_console_activation;
 void ntvdm_base_set_activation(DWORD (*)(struct compat_console_activation *,BOOL),struct compat_console_activation *);
 BOOL OpenNtBaseIsConsoleHandle(HANDLE);
-DWORD OpenNtBaseAdoptStandardHandles(HANDLE *,ULONG,ULONG,HANDLE *,ULONG,ULONG,HANDLE *);
+DWORD OpenNtBaseAdoptStandardHandles(HANDLE *,HANDLE *,HANDLE *);
 LONG ntvdm_base_client(const ntvdm_base_transport **);
 LONG ntvdm_base_next(BASE_GET_NEXT_VDM_COMMAND_MSG *);
 LONG ntvdm_base_exit(BASE_EXIT_VDM_MSG *);

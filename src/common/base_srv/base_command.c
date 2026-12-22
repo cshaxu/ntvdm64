@@ -51,9 +51,7 @@ void OpenNtBaseEncodeCheckCommand(const BASE_CHECKVDM_MSG *m,VDM_CHECK *in)
     in->creation_flags=m->dwCreationFlags;
     in->drive=m->CurDrive;
     in->console_mode=m->ConsoleHandle==OPENNT_BASE_CONSOLE_WOW ? 2 : !!m->ConsoleHandle;
-    in->streams[0]=(ULONG)(ULONG_PTR)m->StdIn;
-    in->streams[1]=(ULONG)(ULONG_PTR)m->StdOut;
-    in->streams[2]=(ULONG)(ULONG_PTR)m->StdErr;
+    ZeroMemory(in->streams,sizeof(in->streams));
     encode_startup(m->StartupInfo,&in->startup);
 #define BORROW(i,p,n,t) in->fields[i].size=m->n; in->fields[i].data=(BYTE *)m->p;
     CHECK_FIELDS(BORROW)
@@ -78,9 +76,6 @@ BOOL OpenNtBaseDecodeCheckCommand(const VDM_CHECK *in,PBASE_API_MSG message,STAR
     m->CurDrive=in->drive;
     m->StartupInfo=in->startup.present ? startup : NULL;
     m->ConsoleHandle=in->console_mode==2 ? OPENNT_BASE_CONSOLE_WOW : (HANDLE)(ULONG_PTR)in->console_mode;
-    m->StdIn=(HANDLE)(ULONG_PTR)in->streams[0];
-    m->StdOut=(HANDLE)(ULONG_PTR)in->streams[1];
-    m->StdErr=(HANDLE)(ULONG_PTR)in->streams[2];
 #define BIND(i,p,n,t) m->p=(PCHAR)in->fields[i].data; m->n=(t)in->fields[i].size;
     CHECK_FIELDS(BIND)
 #undef BIND
@@ -172,7 +167,6 @@ void OpenNtBaseFinishGetCommand(const BASE_API_MSG *message,VDM_GET_RESULT *out)
     out->drive=m->CurrentDrive;
     out->state=m->VDMState;
     out->from_bat=m->fComingFromBat;
-    out->standard_mask=!!m->StdIn | (!!m->StdOut<<1) | (!!m->StdErr<<2);
     encode_startup(m->StartupInfo,&out->startup);
 #define REQUIRED(i,p,n,t) out->required[i]=m->n;
     CHECK_FIELDS(REQUIRED)
@@ -183,7 +177,7 @@ BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *out,PBASE_API_MSG message,u
 {
     PBASE_GET_NEXT_VDM_COMMAND_MSG m=&message->u.GetNextVDMCommand;
     *direct=0;
-    if (!m->StartupInfo || out->standard_mask>7 || !out->startup.present) return FALSE;
+    if (!m->StartupInfo || !out->startup.present) return FALSE;
     /* Check every capacity before publishing any bytes. Required length can
      * exceed capacity, or be zero even when PIF wrote its terminating NUL. */
 #define CHECK(i,p,n,t) if (out->fields[i].size!=(m->p ? m->n : 0u) || \
@@ -203,9 +197,6 @@ BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *out,PBASE_API_MSG message,u
     m->CurrentDrive=out->drive;
     m->VDMState=out->state;
     m->fComingFromBat=out->from_bat;
-    m->StdIn=(HANDLE)(ULONG_PTR)(out->standard_mask&1);
-    m->StdOut=(HANDLE)(ULONG_PTR)((out->standard_mask>>1)&1);
-    m->StdErr=(HANDLE)(ULONG_PTR)((out->standard_mask>>2)&1);
     message->ReturnValue=out->status;
     *direct=out->direct;
     return TRUE;

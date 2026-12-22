@@ -6,11 +6,10 @@
 DWORD OpenNtBaseClientStartFrontend(uint64_t window,BOOL borrowed,
     HANDLE *root,HANDLE *capability,HANDLE *restored)
 {
-    common_rpc_connection peer=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
     if(!root || !capability || !restored)return ERROR_INVALID_PARAMETER;
     *root=*capability=*restored=NULL;
-    BASE_CALL(error,peer,Client_StartFrontend,(LONGLONG)window,borrowed!=FALSE,root,capability,restored);
+    BASE_CALL(error,Client_StartFrontend,(LONGLONG)window,borrowed!=FALSE,root,capability,restored);
     if(error) {
         common_rpc_discard(root);
         common_rpc_discard(capability);
@@ -21,9 +20,8 @@ DWORD OpenNtBaseClientStartFrontend(uint64_t window,BOOL borrowed,
 
 DWORD OpenNtBaseClientWaitFrontendConsoleRestored(void)
 {
-    common_rpc_connection peer=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
-    BASE_CALL(error,peer,Client_WaitFrontendConsoleRestored);
+    BASE_CALL(error,Client_WaitFrontendConsoleRestored);
     return error;
 }
 
@@ -36,34 +34,28 @@ static BOOL valid_key(const common_frontend_key *key)
 
 /* Role notifications may outlive the last worker. Only requests tied to
  * the server wait set borrow its process handle for cancellation. */
-typedef error_status_t (*key_notification)(PRPC_ASYNC_STATE,handle_t,VDM_CONNECTION,
-    HANDLE,ULONG,LONGLONG,ULONG);
-static DWORD notify(const common_frontend_key *key,key_notification invoke,BOOL watch)
+DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum frontend_notice action)
 {
     HANDLE server=NULL;
+    BOOL watch=action!=FE_NOTICE_DETACHED && action!=FE_NOTICE_RESTORED;
     common_rpc_connection client=OpenNtBaseClientControlConnection(watch ? &server : NULL);
+    BOOL connected=common_rpc_connected(&client);
+    if(action<FE_NOTICE_DETACHED || action>FE_NOTICE_UNREGISTER)return ERROR_INVALID_PARAMETER;
+    if((action==FE_NOTICE_CLOSE || action==FE_NOTICE_UNREGISTER) && !valid_key(key))
+        return ERROR_INVALID_PARAMETER;
+    if(action>=FE_NOTICE_READY && !connected)return ERROR_INVALID_STATE;
     DWORD error=OpenNtBaseClientFailure(0);
     if(error)return error;
-    if(!common_rpc_connected(&client))return ERROR_INVALID_STATE;
+    if(!connected)return ERROR_INVALID_STATE;
     if(!valid_key(key))return ERROR_INVALID_PARAMETER;
-    COMMON_RPC_ASYNC_WAIT(error,server,INFINITE,invoke,FRONTEND_ID(&client,key));
+    COMMON_RPC_ASYNC_WAIT(error,server,INFINITE,Client_FrontendNotice,FRONTEND_ID(&client,key),action);
     return OpenNtBaseClientFailure(error);
 }
 
-DWORD OpenNtBaseClientFrontendIoDisconnected(const common_frontend_key *key)
-{ return notify(key,Client_FrontendIoDisconnected,FALSE); }
-
-DWORD OpenNtBaseClientFrontendConsoleRestored(const common_frontend_key *key)
-{ return notify(key,Client_FrontendConsoleRestored,FALSE); }
-
-DWORD OpenNtBaseClientFrontendCloseQuiesced(const common_frontend_key *key)
-{ return notify(key,Client_FrontendCloseQuiesced,TRUE); }
-
 DWORD OpenNtBaseClientFrontendStartupResult(HANDLE capability,DWORD status)
 {
-    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
     DWORD error;
-    BASE_CALL(error,client,Client_FrontendStartupResult,capability,status);
+    BASE_CALL(error,Client_FrontendStartupResult,capability,status);
     return error;
 }
 
@@ -78,21 +70,6 @@ DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DW
     COMMON_RPC_ASYNC(error,Client_RetireWorkerlessFrontend,FRONTEND_ID(&client,key),&local);
     if(!error)*retired=local;
     return OpenNtBaseClientFailure(error);
-}
-
-DWORD OpenNtBaseClientFrontendStateChanged(const common_frontend_key *key,HANDLE *state_changed)
-{
-    common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
-    DWORD error;
-    if(!state_changed)return ERROR_INVALID_PARAMETER;
-    *state_changed=NULL;
-    error=OpenNtBaseClientFailure(0);if(error)return error;
-    if(!common_rpc_connected(&client))return ERROR_INVALID_STATE;
-    if(!valid_key(key))return ERROR_INVALID_PARAMETER;
-    COMMON_RPC_ASYNC(error,Client_FrontendStateChanged,FRONTEND_ID(&client,key),state_changed);
-    error=OpenNtBaseClientFailure(error);
-    if(error)common_rpc_discard(state_changed);
-    return !error && !*state_changed ? ERROR_INVALID_HANDLE : error;
 }
 
 /* Server-bound requests check connection, failure, then key in that order.
@@ -111,13 +88,15 @@ DWORD OpenNtBaseClientFrontendStateChanged(const common_frontend_key *key,HANDLE
 #define FRONTEND_REQUEST(status,key,stub,...) \
     SERVER_REQUEST(status,valid_key(key),stub,(LONGLONG)(key)->instance,(key)->generation,__VA_ARGS__)
 
-DWORD OpenNtBaseClientRegisterFrontendRoot(HANDLE capability,common_frontend_key *key)
+DWORD OpenNtBaseClientRegisterFrontendRoot(HANDLE capability,common_frontend_key *key,HANDLE *changed)
 {
     LONGLONG instance=0;ULONG frontend_generation=0;
-    if(!key)return ERROR_INVALID_PARAMETER;
-    ZeroMemory(key,sizeof(*key));
+    if(!key || !changed)return ERROR_INVALID_PARAMETER;
+    ZeroMemory(key,sizeof(*key));*changed=NULL;
     DWORD error;
-    SERVER_REQUEST(error,TRUE,Client_RegisterFrontendRoot,capability,&instance,&frontend_generation);
+    SERVER_REQUEST(error,TRUE,Client_RegisterFrontendRoot,capability,&instance,&frontend_generation,changed);
+    if(error)common_rpc_discard(changed);
+    else if(!*changed)return ERROR_INVALID_HANDLE;
     if(!error){key->instance=(uint64_t)instance;key->generation=frontend_generation;}
     return error;
 }
@@ -168,36 +147,20 @@ DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD
 }
 
 DWORD OpenNtBaseClientRegisterEmbeddedFrontend(const common_frontend_location *location,
-    common_frontend_key *key,HANDLE *notification,HANDLE *retire)
+    common_frontend_key *key,HANDLE *notification,HANDLE *retire,HANDLE *changed)
 {
     DWORD error;
     LONGLONG instance=0;ULONG generation=0;
-    if(!location || !key || !notification || !retire)return ERROR_INVALID_PARAMETER;
-    ZeroMemory(key,sizeof(*key));*notification=*retire=NULL;
+    if(!location || !key || !notification || !retire || !changed)return ERROR_INVALID_PARAMETER;
+    ZeroMemory(key,sizeof(*key));*notification=*retire=*changed=NULL;
     SERVER_REQUEST(error,TRUE,Client_RegisterEmbeddedFrontend,(LONGLONG)location->vm,
-        (LONGLONG)location->incarnation,&instance,&generation,notification,retire);
+        (LONGLONG)location->incarnation,&instance,&generation,notification,retire,changed);
+    if(!error && (!*notification || !*retire || !*changed))error=ERROR_INVALID_HANDLE;
     if(!error){key->instance=(uint64_t)instance;key->generation=generation;}
     else {
         common_rpc_discard(notification);
         common_rpc_discard(retire);
+        common_rpc_discard(changed);
     }
     return error;
 }
-
-static DWORD instance_notice(const common_frontend_key *key,key_notification invoke,BOOL retire)
-{
-    DWORD error;
-    /* Retirement rejects invalid keys even after disconnect. */
-    if(retire && !valid_key(key))return ERROR_INVALID_PARAMETER;
-    SERVER_REQUEST(error,retire || valid_key(key),invoke,(LONGLONG)key->instance,key->generation);
-    return error;
-}
-
-DWORD OpenNtBaseClientCloseFrontendInstance(const common_frontend_key *key)
-{ return instance_notice(key,Client_CloseFrontendInstance,TRUE); }
-
-DWORD OpenNtBaseClientUnregisterFrontendInstance(const common_frontend_key *key)
-{ return instance_notice(key,Client_UnregisterFrontendInstance,TRUE); }
-
-DWORD OpenNtBaseClientFrontendLeaseReady(const common_frontend_key *key)
-{ return instance_notice(key,Client_FrontendLeaseReady,FALSE); }

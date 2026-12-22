@@ -5,9 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-#include "service.h"
 #include "common/base_srv/scope.h"
-#include "common/protocol/version.h"
 #include "lib-win32/rpc/local_binding.h"
 #include "common/rpc/management.h"
 #include "common/protocol/management.h"
@@ -36,8 +34,7 @@
 
 
 typedef struct MONITOR_STATE {
-    RPC_BINDING_HANDLE binding;
-    HANDLE process;
+    common_rpc_management client;
     DTASKMGR_KEY selected_key,confirm_key;
     DTASKMGR_KEY trace_key;
     ULONG trace_first,trace_count,trace_offset,trace_limit;
@@ -60,15 +57,15 @@ static BOOL bind_basesrv(MONITOR_STATE *state)
     broker_rpc_scope scope;
     RPC_STATUS rpc;
     if (!broker_rpc_capture_scope(&scope)) return FALSE;
-    rpc=common_rpc_bind_local(scope.endpoint,&state->binding);
+    rpc=common_rpc_bind_local(scope.endpoint,&state->client.binding);
     if (rpc!=RPC_S_OK) { SetLastError(rpc); return FALSE; }
     /* A system_handle must be a real, duplicable client handle.  The BaseSrv
      * peer check compares its server-side PID with the authenticated RPC
      * caller.  This is deliberately the same shape as monitor_rpc_test,
      * rather than the process pseudo-handle. */
-    state->process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,
+    state->client.process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,
         FALSE,GetCurrentProcessId());
-    if (!state->process) { DWORD error=GetLastError(); RpcBindingFree(&state->binding); SetLastError(error); return FALSE; }
+    if (!state->client.process) { DWORD error=GetLastError(); RpcBindingFree(&state->client.binding); SetLastError(error); return FALSE; }
     return TRUE;
 }
 static const WCHAR *kind_name(ULONG kind)
@@ -430,15 +427,12 @@ static void accept_snapshot(MONITOR_STATE *state,const DTASKMGR_WORKER *items,UL
 static DWORD refresh(MONITOR_STATE *state,DTASKMGR_WORKER **items,ULONG *count)
 {
     DWORD error;
-    common_rpc_management management;
-    if (!state->binding && !bind_basesrv(state)) {
+    if (!state->client.binding && !bind_basesrv(state)) {
         error=GetLastError();
         *items=NULL;*count=0;
-        clear_confirmation(state);
-        return error;
+    } else {
+        error=common_rpc_task_snapshot(&state->client,count,items);
     }
-    management.binding=state->binding;management.process=state->process;
-    error=common_rpc_task_snapshot(&management,count,items);
     if (error) {
         /* With no authoritative snapshot, a queued kill cannot remain valid. */
         clear_confirmation(state);
@@ -451,10 +445,8 @@ static DWORD refresh(MONITOR_STATE *state,DTASKMGR_WORKER **items,ULONG *count)
 }
 static DWORD close_selected_node(MONITOR_STATE *state)
 {
-    common_rpc_management management;
     if (!state->confirm_key.category) return ERROR_NOT_FOUND;
-    management.binding=state->binding;management.process=state->process;
-    return common_rpc_close_management_node(&management,&state->confirm_key);
+    return common_rpc_close_management_node(&state->client,&state->confirm_key);
 }
 static void navigate_trace(MONITOR_STATE *state,WORD key)
 {
@@ -562,8 +554,7 @@ int wmain(void)
             ULONG fresh_count=0,trace_count=0,new_coverage=0;DWORD error=0;
             state.status=refresh(&state,&fresh,&fresh_count);
             if(state.trace_key.category) {
-                common_rpc_management client={state.binding,state.process};
-                error=common_rpc_worker_task_trace(&client,&state.trace_key,&new_coverage,&trace_count,&trace);
+                error=common_rpc_worker_task_trace(&state.client,&state.trace_key,&new_coverage,&trace_count,&trace);
             }
             redraw|=!same_rows(items,count,fresh,fresh_count) ||
                 !same_trace(nodes,node_count,trace,trace_count) || trace_error!=error || coverage!=new_coverage;
@@ -595,8 +586,8 @@ int wmain(void)
         } else if(wait!=WAIT_TIMEOUT)break;
     }
     if(items)MIDL_user_free(items);if(nodes)MIDL_user_free(nodes);
-    if (state.binding) RpcBindingFree(&state.binding);
-    if (state.process) CloseHandle(state.process);
+    if (state.client.binding) RpcBindingFree(&state.client.binding);
+    if (state.client.process) CloseHandle(state.client.process);
     if (state.cursor_saved) (void)SetConsoleCursorInfo(output,&state.cursor);
     restore_presentation(output,&state);
     if (!SetConsoleMode(input,mode)) return (int)GetLastError();

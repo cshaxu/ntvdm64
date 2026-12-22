@@ -231,11 +231,13 @@ done:
 static DWORD instance_rpc_begin(common_frontend_key keys[2],HANDLE events[4])
 {
     common_frontend_location location={0,1};common_frontend_key bad={0};
-    HANDLE first=NULL,second=NULL;DWORD error,i;
+    HANDLE first=NULL,second=NULL,changed=NULL;DWORD error,i,request;
     for(i=0;i<2;++i) {
         location.vm=i;
-        error=OpenNtBaseClientRegisterEmbeddedFrontend(&location,&keys[i],&events[i*2],&events[i*2+1]);
+        error=OpenNtBaseClientRegisterEmbeddedFrontend(&location,&keys[i],&events[i*2],&events[i*2+1],&changed);
         if(error)return error;
+        if(!changed)return ERROR_INVALID_DATA;
+        CloseHandle(changed);
     }
     if(keys[0].instance==keys[1].instance)return ERROR_INVALID_DATA;
     {
@@ -254,25 +256,23 @@ static DWORD instance_rpc_begin(common_frontend_key keys[2],HANDLE events[4])
         for(i=0;i<2;++i)if(contexts[i])CloseHandle(contexts[i]);
         if(error)return error;
     }
-    error=OpenNtBaseClientRegisterEmbeddedFrontend(&location,&bad,&first,&second);
-    if(error!=ERROR_ALREADY_EXISTS || first || second)return ERROR_INVALID_DATA;
+    error=OpenNtBaseClientRegisterEmbeddedFrontend(&location,&bad,&first,&second,&changed);
+    if(error!=ERROR_ALREADY_EXISTS || first || second || changed)return ERROR_INVALID_DATA;
     bad=keys[0];++bad.generation;
-    error=OpenNtBaseClientFrontendStateChanged(&bad,&first);
+    error=OpenNtBaseClientFrontendRequest(&bad,&request,&first);
     if(error!=ERROR_ACCESS_DENIED || first)return ERROR_INVALID_DATA;
-    error=OpenNtBaseClientFrontendStateChanged(&keys[1],&first);
-    if(error)return error;
-    CloseHandle(first);return ERROR_SUCCESS;
+    return ERROR_SUCCESS;
 }
 static DWORD instance_rpc_close_first(common_frontend_key keys[2])
 {
     DWORD error,action=0;HANDLE state=NULL,server=NULL,shutdown=NULL,console=NULL,wow=NULL;
-    error=OpenNtBaseClientCloseFrontendInstance(&keys[0]);if(error)return error;
+    error=OpenNtBaseClientFrontendNotice(&keys[0],FE_NOTICE_CLOSE);if(error)return error;
     error=OpenNtBaseClientRetireWorkerlessFrontend(&keys[0],&action);
     if(error || action!=OPENNT_FRONTEND_RETIRE_FINAL_CLOSE)return ERROR_INVALID_DATA;
     error=OpenNtBaseClientRetireWorkerlessFrontend(&keys[1],&action);
     if(error || action!=OPENNT_FRONTEND_RETIRE_NONE)return ERROR_INVALID_DATA;
-    error=OpenNtBaseClientUnregisterFrontendInstance(&keys[0]);if(error)return error;
-    error=OpenNtBaseClientFrontendStateChanged(&keys[0],&state);
+    error=OpenNtBaseClientFrontendNotice(&keys[0],FE_NOTICE_UNREGISTER);if(error)return error;
+    error=OpenNtBaseClientFrontendRequest(&keys[0],&action,&state);
     if(error!=ERROR_ACCESS_DENIED || state)return ERROR_INVALID_DATA;
     keys[0].instance=0;
     error=OpenNtBaseClientWorkerControls(&server,&shutdown,&console,&wow);
@@ -383,8 +383,8 @@ static int result_worker(void)
     if(!error && WaitForSingleObject(target.hProcess,10000)!=WAIT_OBJECT_0)error=ERROR_TIMEOUT;
     if(!error && !GetExitCodeProcess(target.hProcess,&exit_code))error=GetLastError();
     if(!error)error=OpenNtBaseClientCompleteNativeRequest(request,exit_code,ERROR_WRITE_FAULT,0);
-    if(!error && instances)error=OpenNtBaseClientCloseFrontendInstance(&keys[1]);
-    if(!error && instances)error=OpenNtBaseClientUnregisterFrontendInstance(&keys[1]);
+    if(!error && instances)error=OpenNtBaseClientFrontendNotice(&keys[1],FE_NOTICE_CLOSE);
+    if(!error && instances)error=OpenNtBaseClientFrontendNotice(&keys[1],FE_NOTICE_UNREGISTER);
     if(vm.host) {
         DWORD close_error=ntvdm_vm_host_destroy(vm.host);
         if(close_error) {
@@ -512,11 +512,13 @@ int wmain(int argc,WCHAR **argv)
     if(error || GetProcessId(owner)!=GetProcessId(root)){puts("FAIL authenticated root identity");goto done;}
     CloseHandle(owner);owner=NULL;
     fake=CreateEventW(NULL,TRUE,FALSE,NULL);if(!fake)goto done;
-    error=OpenNtBaseClientRegisterFrontendRoot(fake,&rejected_frontend);
+    HANDLE rejected_change=NULL;
+    error=OpenNtBaseClientRegisterFrontendRoot(fake,&rejected_frontend,&rejected_change);
+    if(rejected_change)return ERROR_INVALID_DATA;
     if(error!=ERROR_ACCESS_DENIED){puts("FAIL uncreated root registered");goto done;}
     error=OpenNtBaseClientRetainFrontendRoot(fake,&owner,&generation);
     if(error!=ERROR_ACCESS_DENIED || owner){puts("FAIL forged root capability accepted");goto done;}
-    error=OpenNtBaseClientFrontendConsoleRestored(&forged_frontend);
+    error=OpenNtBaseClientFrontendNotice(&forged_frontend,FE_NOTICE_RESTORED);
     if(error!=ERROR_ACCESS_DENIED){puts("FAIL launcher forged restoration");goto done;}
     error=OpenNtBaseClientWaitFrontendConsoleRestored();
     if(error){printf("FAIL broker return barrier=%lu\n",error);goto done;}

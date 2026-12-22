@@ -395,8 +395,21 @@ void service_prune_cancelled_frontends(OPENNT_BASE_SERVICE *service)
 }
 
 
+/* Export the private retirement wakeup before publication. Neither registration
+ * can leave a live instance if the final handle duplication fails. */
+static DWORD register_frontend(OPENNT_FRONTEND_INSTANCE *root,common_frontend_key *key,HANDLE *changed)
+{
+    HANDLE event;
+    DWORD error;
+    if(!DuplicateHandle(GetCurrentProcess(),root->state_changed,GetCurrentProcess(),
+        &event,SYNCHRONIZE,FALSE,0))return GetLastError();
+    error=service_publish_frontend(root);
+    if(error)CloseHandle(event);
+    else {*key=root->key;*changed=event;}
+    return error;
+}
 DWORD OpenNtBaseServiceRegisterFrontendRoot(OPENNT_BASE_CONNECTION *connection,
-    DWORD pid,DWORD generation,HANDLE capability)
+    DWORD pid,DWORD generation,HANDLE capability,common_frontend_key *key,HANDLE *changed)
 {
     SERVICE_COMPARE_HANDLES compare;
     SERVICE_QUERY_OBJECT query;
@@ -405,7 +418,8 @@ DWORD OpenNtBaseServiceRegisterFrontendRoot(OPENNT_BASE_CONNECTION *connection,
     LIST_ENTRY *link;
     DWORD error=ERROR_SUCCESS;
     BOOL granted=FALSE;
-    if (!connection) return ERROR_ACCESS_DENIED;
+    if(!connection || !key || !changed)return ERROR_INVALID_PARAMETER;
+    ZeroMemory(key,sizeof(*key));*changed=NULL;
     compare=connection->service->compare_handles;
     query=(SERVICE_QUERY_OBJECT)GetProcAddress(GetModuleHandleW(L"ntdll.dll"),"NtQueryObject");
     if (!compare || !query) return ERROR_CALL_NOT_IMPLEMENTED;
@@ -448,7 +462,7 @@ DWORD OpenNtBaseServiceRegisterFrontendRoot(OPENNT_BASE_CONNECTION *connection,
         connection->frontend.capability=NULL;
     }
     if(!error) {
-        error=service_publish_frontend(&connection->frontend);
+        error=register_frontend(&connection->frontend,key,changed);
         if(error) {
             CloseHandle(connection->frontend.capability);connection->frontend.capability=NULL;
             CloseHandle(connection->frontend.state_changed);connection->frontend.state_changed=NULL;
@@ -1354,25 +1368,6 @@ done:
 }
 
 
-static DWORD service_instance_state(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,OPENNT_FRONTEND_INSTANCE *root,HANDLE *state_changed)
-{
-    DWORD error=ERROR_ACCESS_DENIED;
-    if(!state_changed)return ERROR_INVALID_PARAMETER;
-    *state_changed=NULL;
-    if(!root)return error;
-    EnterCriticalSection(&connection->service->lock);
-    if(OpenNtBaseServicePeer(connection,pid,generation) && root->capability &&
-        root->state_changed) {
-        if(!DuplicateHandle(GetCurrentProcess(),root->state_changed,GetCurrentProcess(),
-            state_changed,SYNCHRONIZE,FALSE,0)) error=GetLastError();
-        else error=ERROR_SUCCESS;
-    }
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
-
 static DWORD service_instance_request(OPENNT_BASE_CONNECTION *connection,DWORD pid,
     DWORD generation,OPENNT_FRONTEND_INSTANCE *root,DWORD *request,HANDLE *worker)
 {
@@ -1718,28 +1713,16 @@ DWORD service_publish_frontend(OPENNT_FRONTEND_INSTANCE *root)
     root->registered=TRUE;
     return ERROR_SUCCESS;
 }
-DWORD OpenNtBaseServiceRegisterNativeFrontend(OPENNT_BASE_CONNECTION *connection,
-    DWORD pid,DWORD generation,HANDLE capability,common_frontend_key *key)
-{
-    DWORD error;
-    if(!connection || !key)return ERROR_INVALID_PARAMETER;
-    ZeroMemory(key,sizeof(*key));
-    EnterCriticalSection(&connection->service->lock);
-    error=OpenNtBaseServiceRegisterFrontendRoot(connection,pid,generation,capability);
-    if(!error)*key=connection->frontend.key;
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
 DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(OPENNT_BASE_CONNECTION *connection,
     DWORD pid,DWORD generation,const common_frontend_location *location,
-    common_frontend_key *key,HANDLE *notification,HANDLE *retire)
+    common_frontend_key *key,HANDLE *notification,HANDLE *retire,HANDLE *changed)
 {
     OPENNT_FRONTEND_INSTANCE *root=NULL;
     OPENNT_BASE_WORKER_WATCH *watch;
     LIST_ENTRY *link;
     DWORD error=ERROR_ACCESS_DENIED;
-    if(!connection || !location || !key || !notification || !retire)return ERROR_INVALID_PARAMETER;
-    ZeroMemory(key,sizeof(*key));*notification=*retire=NULL;
+    if(!connection || !location || !key || !notification || !retire || !changed)return ERROR_INVALID_PARAMETER;
+    ZeroMemory(key,sizeof(*key));*notification=*retire=*changed=NULL;
     if(!location->incarnation)return ERROR_INVALID_PARAMETER;
     EnterCriticalSection(&connection->service->lock);
     if(!OpenNtBaseServicePeer(connection,pid,generation))goto done;
@@ -1769,8 +1752,8 @@ DWORD OpenNtBaseServiceRegisterEmbeddedFrontend(OPENNT_BASE_CONNECTION *connecti
         !DuplicateHandle(GetCurrentProcess(),root->retire,GetCurrentProcess(),retire,SYNCHRONIZE,FALSE,0)) {
         error=GetLastError();goto done;
     }
-    error=service_publish_frontend(root);
-    if(!error){*key=root->key;root=NULL;}
+    error=register_frontend(root,key,changed);
+    if(!error)root=NULL;
 done:
     if(root) {
         if(root->capability)CloseHandle(root->capability);
@@ -1822,20 +1805,6 @@ DWORD OpenNtBaseServiceFrontendIoDisconnectedInstance(OPENNT_BASE_CONNECTION *co
     EnterCriticalSection(&connection->service->lock);
     root=service_find_frontend(connection,key);
     if(root)error=service_instance_disconnected(connection,pid,generation,root);
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-DWORD OpenNtBaseServiceFrontendStateChangedInstance(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,const common_frontend_key *key,HANDLE *state_changed)
-{
-    OPENNT_FRONTEND_INSTANCE *root;
-    DWORD error=ERROR_ACCESS_DENIED;
-    if(!state_changed)return ERROR_INVALID_PARAMETER;
-    *state_changed=NULL;
-    if(!connection)return error;
-    EnterCriticalSection(&connection->service->lock);
-    root=service_find_frontend(connection,key);
-    if(root)error=service_instance_state(connection,pid,generation,root,state_changed);
     LeaveCriticalSection(&connection->service->lock);
     return error;
 }

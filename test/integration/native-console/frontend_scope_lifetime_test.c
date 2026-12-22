@@ -63,13 +63,16 @@ DWORD OpenNtBaseClientStartFrontend(uint64_t window,BOOL borrowed,HANDLE *root,
     *root=value.process;*capability=value.capability;*restored=NULL;
     return error;
 }
-DWORD OpenNtBaseClientFrontendConsoleRestored(const common_frontend_key *key){CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);CHECK(FALSE);return ERROR_INVALID_STATE;}
-DWORD OpenNtBaseClientFrontendCloseQuiesced(const common_frontend_key *key)
-{CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation); CHECK(fault_mode && restore_calls==1);CHECK(SetEvent(quiesced_seen));return 0; }
-DWORD OpenNtBaseClientCloseFrontendInstance(const common_frontend_key *key)
-{CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation); CHECK(fault_mode);++fault_reports;CHECK(SetEvent(fault_seen));return fault_report_error; }
-DWORD OpenNtBaseClientFrontendIoDisconnected(const common_frontend_key *key)
-{CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);
+DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum frontend_notice action)
+{
+    CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);
+    switch(action) {
+    case FE_NOTICE_READY: CHECK(retirement_mode);return ERROR_SUCCESS;
+    case FE_NOTICE_QUIESCED: CHECK(fault_mode && restore_calls==1);CHECK(SetEvent(quiesced_seen));return 0;
+    case FE_NOTICE_CLOSE: CHECK(fault_mode);++fault_reports;CHECK(SetEvent(fault_seen));return fault_report_error;
+    case FE_NOTICE_DETACHED: break;
+    default: CHECK(FALSE);return ERROR_INVALID_STATE;
+    }
     CHECK(created && !channels[created-1]);
     CHECK(InterlockedCompareExchange(&stopped,0,0)==(LONG)created);
     ++disconnects;CHECK(SetEvent(disconnect_seen));return ERROR_SUCCESS;
@@ -94,13 +97,6 @@ DWORD frontend_session_park(frontend_session *value)
 { (void)value;CHECK(retirement_mode);InterlockedIncrement(&park_calls);CHECK(SetEvent(park_seen));return 0; }
 DWORD frontend_session_drain(frontend_session *value)
 { (void)value;CHECK(retirement_mode);InterlockedIncrement(&drain_calls);return 0; }
-DWORD OpenNtBaseClientFrontendStateChanged(const common_frontend_key *key,HANDLE *state_changed)
-{CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);
-    *state_changed=NULL;
-    CHECK(retirement_state);
-    return DuplicateHandle(GetCurrentProcess(),retirement_state,GetCurrentProcess(),state_changed,
-        SYNCHRONIZE,FALSE,0) ? ERROR_SUCCESS : GetLastError();
-}
 DWORD OpenNtBaseClientBrokerProcess(HANDLE *server)
 {
     return DuplicateHandle(GetCurrentProcess(),failed_broker ? failed_broker : GetCurrentProcess(),GetCurrentProcess(),server,
@@ -148,18 +144,10 @@ DWORD OpenNtBaseClientStartNativeWorker(DWORD native_type,HANDLE *worker)
 DWORD OpenNtBaseClientRequestFrontend(HANDLE capability)
 { (void)capability;CHECK(native_mode);return ERROR_SUCCESS; }
 
-DWORD OpenNtBaseClientRegisterFrontendRoot(HANDLE value,common_frontend_key *key)
-{
-    *key=fixture_frontend;
-    ++registrations;
-    return DuplicateHandle(GetCurrentProcess(),value,GetCurrentProcess(),
-        &notification,0,FALSE,DUPLICATE_SAME_ACCESS) ? 0 : GetLastError();
-}
 DWORD OpenNtBaseClientFrontendJoinCandidate(const common_frontend_key *key,DWORD *nonce,DWORD *pid)
 {CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);*nonce=*pid=0;return ERROR_NOT_FOUND;}
 DWORD OpenNtBaseClientFrontendJoinDecision(const common_frontend_key *key,DWORD nonce,BOOL same)
 {CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);(void)nonce;(void)same;return ERROR_INVALID_STATE;}
-DWORD OpenNtBaseClientFrontendLeaseReady(const common_frontend_key *key){CHECK(key && key->instance==fixture_frontend.instance && key->generation==fixture_frontend.generation);CHECK(retirement_mode);return ERROR_SUCCESS;}
 DWORD OpenNtBaseClientRetainFrontendRoot(HANDLE value,HANDLE *root,DWORD *generation)
 {
     observed_capability=(ULONG_PTR)value;
@@ -246,7 +234,7 @@ static void service_controls_retirement(void)
     retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);
     CHECK(creator && usage_seen && park_seen && retirement_state);
     retirement_mode=TRUE;usage_pending=1;
-    CHECK(!frontend_service_start_process(&fixture_frontend,notification,creator,notification,&service));
+    CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,notification,&service));
     CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(usage_seen,5000)==WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(frontend_service_thread(service),0)==WAIT_TIMEOUT);
@@ -282,7 +270,7 @@ static void service_controls_fault(void)
         restore_error=scenario==3 ? ERROR_WRITE_FAULT : 0;
         InterlockedExchange(&broker_shutdown,0);
         CHECK(ResetEvent(notification));
-        CHECK(!frontend_service_start_process(&fixture_frontend,notification,failed_broker,notification,&service));
+        CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,notification,&service));
         CHECK(SetEvent(notification));
         CHECK(WaitForSingleObject(fault_seen,5000)==WAIT_OBJECT_0);
         CHECK(WaitForSingleObject(frontend_service_thread(service),50)==WAIT_TIMEOUT);

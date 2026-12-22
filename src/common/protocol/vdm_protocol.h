@@ -83,7 +83,7 @@ typedef struct VDM_GET_RESULT {
     long status;
     unsigned long task,code_page,creation_flags,exit_code,required[8];
     unsigned short drive,state;
-    unsigned char from_bat,standard_mask;
+    unsigned char from_bat;
     VDM_ID direct;
     broker_vdm_startup startup;
     VDM_BUFFER fields[8];

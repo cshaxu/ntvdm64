@@ -111,7 +111,7 @@ static void selection_and_input(void)
     MONITOR_STATE state={0};
     DTASKMGR_WORKER rows[4]={0},reordered[4],*copy=NULL;
     ULONG count=0,index;
-    state.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)1;state.process=(HANDLE)(ULONG_PTR)1;
+    state.client.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)1;state.client.process=(HANDLE)(ULONG_PTR)1;
     for(index=0;index<4;++index) {
         rows[index].key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,index+1,0};
         rows[index].process_id=100+index;rows[index].actions=MANAGEMENT_CAN_CLOSE;
@@ -252,7 +252,7 @@ static void monitor_logic(void)
     }
     {
         MONITOR_STATE probe={0};DTASKMGR_WORKER native={0},*copy=NULL;ULONG count=0;
-        probe.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)1;probe.process=(HANDLE)(ULONG_PTR)1;
+        probe.client.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)1;probe.client.process=(HANDLE)(ULONG_PTR)1;
         native.key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,1234,0};
         native.kind=MANAGEMENT_KIND_WIN64;native.process_id=1234;
         reply_items=&native;reply_count=1;
@@ -442,12 +442,11 @@ int wmain(int argc,WCHAR **argv)
         task_line(line,ARRAYSIZE(line),&state,&child,&now);
         assert(line[0]==L' '); /* Same PID/task owner is not same node identity. */
     }
-    state.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)1;state.process=(HANDLE)(ULONG_PTR)1;
+    state.client.binding=(RPC_BINDING_HANDLE)(ULONG_PTR)1;state.client.process=(HANDLE)(ULONG_PTR)1;
     state.trace_key=(DTASKMGR_KEY){17,MANAGEMENT_WORKER,9,0};
     {
-        common_rpc_management client={state.binding,state.process};
         WORKER_TRACE_NODE *nodes=NULL;ULONG coverage=0,count=0;
-        DWORD error=fixture_task_trace(&client,&state.trace_key,&coverage,&count,&nodes);
+        DWORD error=fixture_task_trace(&state.client,&state.trace_key,&coverage,&count,&nodes);
         render(output,&state,items,3);render_trace(output,&state,nodes,count,error);capture(output);
         MIDL_user_free(nodes);
     }

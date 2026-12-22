@@ -79,23 +79,19 @@ BOOL OpenNtBaseIsConsoleHandle(HANDLE h)
     SetLastError(saved);
     return match;
 }
-DWORD OpenNtBaseAdoptStandardHandles(HANDLE *streams,ULONG pm,ULONG pn,HANDLE *pipes,ULONG fm,ULONG fn,HANDLE *files)
+DWORD OpenNtBaseAdoptStandardHandles(HANDLE *streams,HANDLE *pipes,HANDLE *files)
 {
-    HANDLE *source[3]={0};
-    ULONG p=0,f=0;
-    if((pm&fm) || (pm|fm)>7 || (pn&&!pipes) || (fn&&!files))return ERROR_INVALID_DATA;
     for(unsigned i=0;i<3;i++) {
-        if(pm&(1u<<i)){if(p>=pn)return ERROR_INVALID_DATA;source[i]=pipes+p++;}
-        if(fm&(1u<<i)){if(f>=fn)return ERROR_INVALID_DATA;source[i]=files+f++;}
-        if((source[i] && (!*source[i] || *source[i]==INVALID_HANDLE_VALUE)))return ERROR_INVALID_DATA;
+        if(pipes[i] && files[i])return ERROR_INVALID_DATA;
+        HANDLE h=pipes[i] ? pipes[i] : files[i];
+        if(h==INVALID_HANDLE_VALUE)return ERROR_INVALID_DATA;
+        if(h && !SetHandleInformation(h,HANDLE_FLAG_INHERIT,HANDLE_FLAG_INHERIT))return GetLastError();
     }
-    if(p!=pn || f!=fn)return ERROR_INVALID_DATA;
-    for(unsigned i=0;i<3;i++)if(source[i] && !SetHandleInformation(*source[i],HANDLE_FLAG_INHERIT,HANDLE_FLAG_INHERIT))return GetLastError();
-    for(unsigned i=0;i<3;i++){
-        streams[i]=source[i]?*source[i]:NULL;
-        if(source[i])*source[i]=NULL;
+    for(unsigned i=0;i<3;i++) {
+        streams[i]=pipes[i] ? pipes[i] : files[i];
+        pipes[i]=files[i]=NULL;
     }
-    return 0;
+    return ERROR_SUCCESS;
 }
 BOOL BaseCheckForVDM(HANDLE parent,DWORD *code)
 {

@@ -33,7 +33,7 @@ import "wtypes.idl";
 
 [
     uuid(7d3e78bd-0472-4736-8797-e64e966d692e),
-    version(72.0),
+    version(74.0),
     pointer_default(unique)
 ]
 interface vdm_service
@@ -45,7 +45,7 @@ interface vdm_service
     CONCURRENT_RPC(WorkerIoCheckpoint,(VDM_CALL, [in] unsigned long reason,
         [in] unsigned long request, [out] unsigned long *decision));
     CONCURRENT_RPC(WorkerIoTransition,(VDM_CALL, [in] unsigned long action));
-    CONCURRENT_RPC(FrontendIoDisconnected,(FRONTEND_CALL));
+    CONCURRENT_RPC(FrontendNotice,(FRONTEND_CALL, [in] unsigned long action));
     /* Copied native launch/control only; worker/frontend I/O stays direct.
      * operation is 1 (launch) or 2 (parent resume).  Frontend capability is
      * validated after reservation-exact CUI/GUI worker selection, not used to
@@ -83,8 +83,6 @@ interface vdm_service
      * This is not the later Console restoration acknowledgement. */
     ASYNC_RPC(FrontendStartupResult,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
         [in] unsigned long status));
-    CONCURRENT_RPC(FrontendConsoleRestored,(FRONTEND_CALL));
-    CONCURRENT_RPC(FrontendCloseQuiesced,(FRONTEND_CALL));
     ASYNC_RPC(WaitFrontendConsoleRestored,(VDM_CALL));
     /* Service-directed I/O release, not task completion or worker shutdown.
      * The recipient receives synchronize rights only. */
@@ -118,7 +116,8 @@ interface vdm_service
     ASYNC_RPC(WorkerFrontendCapability,(VDM_CALL,
         [out, system_handle(sh_event)] HANDLE *capability));
     CONCURRENT_RPC(RegisterFrontendRoot,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
-        [out] hyper *frontend_instance, [out] unsigned long *frontend_generation));
+        [out] hyper *frontend_instance, [out] unsigned long *frontend_generation,
+        [out, system_handle(sh_event)] HANDLE *state_changed));
     CONCURRENT_RPC(RegisterFrontendLease,(FRONTEND_CALL, [in] hyper console_window,
         [in] unsigned long creator_pid, [in] unsigned long borrowed,
         [in, system_handle(sh_event)] HANDLE retire,
@@ -127,13 +126,12 @@ interface vdm_service
         [out] unsigned long *nonce, [out] unsigned long *candidate_pid));
     CONCURRENT_RPC(FrontendJoinDecision,(FRONTEND_CALL, [in] unsigned long nonce,
         [in] unsigned long same_console));
-    CONCURRENT_RPC(FrontendLeaseReady,(FRONTEND_CALL));
     ASYNC_RPC(RetainFrontendRoot,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability,
         [out, system_handle(sh_process)] HANDLE *root,
         [out] unsigned long *root_generation));
     ASYNC_RPC(RequestFrontend,(VDM_CALL, [in, system_handle(sh_event)] HANDLE capability));
     /* Success with request=0 and worker=NULL instructs the frontend to close
-     * its sole I/O endpoint and acknowledge FrontendIoDisconnected. Nonzero
+     * its sole I/O endpoint and acknowledge detachment. Nonzero
      * request delivers an authenticated endpoint for a new connection. */
     CONCURRENT_RPC(FrontendRequest,(FRONTEND_CALL, [out] unsigned long *request,
         [out, system_handle(sh_process)] HANDLE *worker));
@@ -170,26 +168,18 @@ interface vdm_service
      * a typed attachment; the companion receipt remains broker-local for
      * the original BasepGetVDMExitCode lookup. */
     ASYNC_RPC(Check,(VDM_CALL, [in] VDM_CHECK *input,
-        [out] unsigned long *parent_event_count,
-        [out, system_handle(sh_event), size_is(,*parent_event_count)] HANDLE **parent_events,
+        [in, range(0,3)] unsigned long file_count,
+        [in, system_handle(sh_file), size_is(file_count)] HANDLE *files,
+        [in, range(0,3)] unsigned long pipe_count,
+        [in, system_handle(sh_pipe), size_is(pipe_count)] HANDLE *pipes,
+        [out, system_handle(sh_event)] HANDLE *parent_event,
         [out] unsigned long *parent_receipt,
         [out] VDM_CHECK_RESULT *output));
     ASYNC_RPC(Get,(VDM_CALL, [in] VDM_GET *input,
-        [out] unsigned long *wait_event_count,
-        [out, system_handle(sh_event), size_is(,*wait_event_count)] HANDLE **wait_events,
-        /* Standard streams are returned only through authenticated typed
-         * attachments.  The copied reply retains receipt IDs, not HANDLEs. */
-        /* A standard stream can be either a file or a pipe.  MIDL validates
-         * system_handle object types, so do not mislabel a ConPTY pipe as a
-         * file.  Each packed array is mapped back to stdin/stdout/stderr by
-         * its position mask; the two masks must partition the scalar stream
-         * presence bits in the copied reply. */
-        [out] unsigned long *pipe_stream_mask,
-        [out] unsigned long *pipe_stream_count,
-        [out, system_handle(sh_pipe), size_is(,*pipe_stream_count)] HANDLE **pipe_streams,
-        [out] unsigned long *file_stream_mask,
-        [out] unsigned long *file_stream_count,
-        [out, system_handle(sh_file), size_is(,*file_stream_count)] HANDLE **file_streams,
+        [out, system_handle(sh_event)] HANDLE *wait_event,
+        /* Each standard position has at most one typed attachment. */
+        [out, system_handle(sh_pipe), size_is(3)] HANDLE *pipes,
+        [out, system_handle(sh_file), size_is(3)] HANDLE *files,
         [out] VDM_GET_RESULT *output));
     /* ExitVDM has no caller-owned command payload.  The worker states only
      * which original branch it is executing and, for WOW, the original task
@@ -213,13 +203,6 @@ interface vdm_service
         [in, system_handle(sh_process)] HANDLE process,
         [in] unsigned long generation,
         [in,out] VDM_CONNECTION *connection));
-    ASYNC_RPC(AttachFile,(VDM_CALL, [in] unsigned long role,
-        [in, system_handle(sh_file)] HANDLE stream,
-        [out] unsigned long *receipt));
-    ASYNC_RPC(AttachPipe,(VDM_CALL, [in] unsigned long role,
-        [in, system_handle(sh_pipe)] HANDLE stream,
-        [out] unsigned long *receipt));
-    ASYNC_RPC(RevokeStream,(VDM_CALL, [in] unsigned long receipt));
     /* These calls deliberately have no VDM_CONNECTION.  A viewer must not
      * become a registered worker/client merely by polling management state. */
     ASYNC_RPC(TaskSnapshot,(UNREGISTERED_CALL, [out] unsigned long *count,
@@ -244,10 +227,6 @@ interface vdm_service
         [in] unsigned long gap));
     ASYNC_RPC(RegisterWowExec,(VDM_CALL, [in] unsigned long window));
     CONCURRENT_RPC(RetireWorkerlessFrontend,(FRONTEND_CALL, [out] unsigned long *retired));
-    /* Root-private auto-reset state event. It is separate from the
-     * request-ready capability and wakes retirement retry only. */
-    CONCURRENT_RPC(FrontendStateChanged,(FRONTEND_CALL,
-        [out, system_handle(sh_event)] HANDLE *state_changed));
     ASYNC_RPC(WowStarted,(VDM_CALL, [in] unsigned long task));
     ASYNC_RPC(WowStartup,(VDM_CALL, [in] unsigned long parent_receipt,
         [out, system_handle(sh_event)] HANDLE *event,
@@ -255,7 +234,6 @@ interface vdm_service
     CONCURRENT_RPC(RegisterEmbeddedFrontend,(VDM_CALL, [in] hyper vm, [in] hyper incarnation,
         [out] hyper *frontend_instance, [out] unsigned long *frontend_generation,
         [out, system_handle(sh_event)] HANDLE *notification,
-        [out, system_handle(sh_event)] HANDLE *retire));
-    CONCURRENT_RPC(CloseFrontendInstance,(FRONTEND_CALL));
-    CONCURRENT_RPC(UnregisterFrontendInstance,(FRONTEND_CALL));
+        [out, system_handle(sh_event)] HANDLE *retire,
+        [out, system_handle(sh_event)] HANDLE *state_changed));
 }

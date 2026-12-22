@@ -8,7 +8,6 @@ DWORD common_rpc_classify_interface(RPC_BINDING_HANDLE binding,
     RPC_ASYNC_STATE call;
     management_if_vector interfaces=NULL;
     DWORD error,reply=ERROR_INVALID_STATE,index,result=RPC_S_SERVER_UNAVAILABLE;
-    RPC_STATUS uuid_status;
     if(!binding || !expected)return ERROR_INVALID_PARAMETER;
     if(!common_rpc_remaining_ms(deadline))return ERROR_TIMEOUT;
     error=common_rpc_begin_async(&call);if(error)return error;
@@ -20,7 +19,7 @@ DWORD common_rpc_classify_interface(RPC_BINDING_HANDLE binding,
     if(!error)for(index=0;index<interfaces->Count;++index){
         management_if_id *peer=interfaces->IfId[index];
         if(!peer){error=ERROR_INVALID_DATA;break;}
-        if(UuidEqual((UUID *)&peer->Uuid,(UUID *)&expected->Uuid,&uuid_status) &&
+        if(IsEqualGUID(&peer->Uuid,&expected->Uuid) &&
             (peer->VersMajor!=expected->VersMajor || peer->VersMinor!=expected->VersMinor)){
             result=ERROR_REVISION_MISMATCH;break;
         }

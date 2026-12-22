@@ -259,7 +259,8 @@ static int frontend_root_parent(void)
     REQUIRE(DuplicateHandle(GetCurrentProcess(),capability,GetCurrentProcess(),
         &restricted,SYNCHRONIZE,TRUE,0));
     /* A launcher cannot impersonate the service-created frontend. */
-    REQUIRE(OpenNtBaseClientRegisterFrontendRoot(capability,&rejected_frontend)==ERROR_ACCESS_DENIED);
+    HANDLE rejected_change=NULL;
+    REQUIRE(OpenNtBaseClientRegisterFrontendRoot(capability,&rejected_frontend,&rejected_change)==ERROR_ACCESS_DENIED && !rejected_change);
     REQUIRE(OpenNtBaseClientRetainFrontendRoot(restricted,&root,&generation)==ERROR_SUCCESS);
     REQUIRE(generation && GetProcessId(root)==root_pid);
     REQUIRE(!SetEvent(restricted) && GetLastError()==ERROR_ACCESS_DENIED);
@@ -465,29 +466,26 @@ static int ntvwm_public_startup(void)
 
 static int prove_stream_receipt_rundown(void)
 {
+    /* Check cannot run on the previous launcher's selected native worker. */
+    OpenNtBaseClientDisconnectCurrent();
+    REQUIRE(!OpenNtBaseClientConnectCurrent());
     common_rpc_connection client=OpenNtBaseClientControlConnection(NULL);
-    HANDLE reader=NULL,writer=NULL;
-    DWORD available=0;
+    HANDLE reader,writer,unused=NULL,event=NULL;
+    DWORD available=0,error;
     ULONG receipt=0;
-    REQUIRE(client.binding && client.connection && client.process && client.generation);
+    VDM_CHECK check={0};VDM_CHECK_RESULT result={0};
+    unsigned char command[]="MEM\r\n";
+    check.binary_type=BINARY_TYPE_DOS;
+    check.fields[0].size=sizeof(command);check.fields[0].data=command;
     REQUIRE(CreatePipe(&reader,&writer,NULL,0));
-    REQUIRE(test_rpc_attach_pipe(client.binding,client.connection,client.process,0,
-        BROKER_VDM_STDOUT,writer,&receipt)==ERROR_ACCESS_DENIED && !receipt);
-    REQUIRE(test_rpc_attach_pipe(client.binding,client.connection,client.process,client.generation,
-        BROKER_VDM_PARENT_WAIT,writer,&receipt)==ERROR_INVALID_PARAMETER && !receipt);
-    REQUIRE(!test_rpc_attach_pipe(client.binding,client.connection,client.process,client.generation,
-        BROKER_VDM_STDOUT,writer,&receipt) && receipt);
-    REQUIRE(CloseHandle(writer));
-    REQUIRE(test_rpc_revoke_stream(client.binding,client.connection,client.process,0,receipt)==ERROR_ACCESS_DENIED);
-    REQUIRE(PeekNamedPipe(reader,NULL,0,NULL,&available,NULL) && !available);
-    REQUIRE(!test_rpc_revoke_stream(client.binding,client.connection,client.process,client.generation,receipt));
-    REQUIRE(!test_rpc_revoke_stream(client.binding,client.connection,client.process,client.generation,receipt));
-    REQUIRE(!PeekNamedPipe(reader,NULL,0,NULL,&available,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
-    REQUIRE(CloseHandle(reader));
-
-    REQUIRE(CreatePipe(&reader,&writer,NULL,0));
-    REQUIRE(!test_rpc_attach_pipe(client.binding,client.connection,client.process,client.generation,
-        BROKER_VDM_STDOUT,writer,&receipt) && receipt);
+    /* No receipt can be issued independently or assigned a wait role. */
+    for(unsigned i=0;i<3;i++) {
+        check.streams[1]=i==1 ? 1 : 4;
+        COMMON_RPC_ASYNC(error,Client_Check,client.binding,client.connection,client.process,
+            i ? client.generation : 0,&check,0,&unused,1,&writer,&event,&receipt,&result);
+        REQUIRE(error==(i==2 ? ERROR_SUCCESS : ERROR_INVALID_PARAMETER) && !receipt && !event);
+    }
+    REQUIRE(!result.status && result.state==VDM_NOT_PRESENT);
     REQUIRE(CloseHandle(writer));
     REQUIRE(PeekNamedPipe(reader,NULL,0,NULL,&available,NULL) && !available);
     REQUIRE(test_rpc_disconnect(client.binding,client.process,0,&client.connection)==ERROR_ACCESS_DENIED &&
@@ -495,7 +493,7 @@ static int prove_stream_receipt_rundown(void)
     OpenNtBaseClientDisconnectCurrent();
     REQUIRE(!PeekNamedPipe(reader,NULL,0,NULL,&available,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
     REQUIRE(CloseHandle(reader));
-    puts("PASS real broker stream receipts: invalid generation/role, repeated revoke, EOF on revoke/disconnect");
+    puts("PASS Check rejects invalid generation/slot, pending stream EOF on disconnect");
     return 0;
 }
 

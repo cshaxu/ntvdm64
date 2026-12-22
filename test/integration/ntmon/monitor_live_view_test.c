@@ -53,8 +53,7 @@ int wmain(int argc,WCHAR **argv)
         items[index].process_id==worker_pid)break;
     assert(index<count && items[index].parent.category==MANAGEMENT_FRONTEND);
     state.selected_key=items[index].key;state.selected_row=index;state.status=ERROR_SUCCESS;
-    common_rpc_management client={state.binding,state.process};
-    assert(!common_rpc_worker_task_trace(&client,&state.selected_key,&coverage,&total,&reply));
+    assert(!common_rpc_worker_task_trace(&state.client,&state.selected_key,&coverage,&total,&reply));
     nodes=(common_task_trace_node *)reply;
     assert(monitor_trace_order(nodes,total,order,&live));
     for(uint32_t row=0;row<live;++row) {
@@ -87,7 +86,7 @@ int wmain(int argc,WCHAR **argv)
     assert(!handle_key(&state,items,count,VK_DELETE,0) && !state.confirm_key.category);
     assert(!handle_key(&state,items,count,VK_ESCAPE,0) && !state.trace_key.category);
     CloseHandle(output);MIDL_user_free(reply);MIDL_user_free(items);
-    RpcBindingFree(&state.binding);CloseHandle(state.process);
+    RpcBindingFree(&state.client.binding);CloseHandle(state.client.process);
     printf("PASS live NTSRV snapshot, actual NTMON page/modal render, entry order and read-only keys; tasks=%lu\n",live);
     return 0;
 }

@@ -1,5 +1,4 @@
-#ifndef COMMON_RPC_MANAGEMENT_H
-#define COMMON_RPC_MANAGEMENT_H
+#pragma once
 #include <windows.h>
 #include <stdint.h>
 #include <rpc.h>
@@ -27,5 +26,4 @@ DWORD common_rpc_observe_native_creation_bounded(const common_rpc_management *,H
     DWORD flags,uint64_t *node);
 #ifdef __cplusplus
 }
-#endif
 #endif

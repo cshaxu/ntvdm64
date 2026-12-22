@@ -24,9 +24,7 @@ static void note(const char *stage,DWORD result,ULONG a,ULONG b,ULONG c)
 }
 static error_status_t traced_get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
     unsigned long generation,VDM_GET *request,
-    unsigned long *wait_count,HANDLE **waits,unsigned long *pipe_mask,
-    unsigned long *pipe_count,HANDLE **pipes,unsigned long *file_mask,
-    unsigned long *file_count,HANDLE **files,VDM_GET_RESULT *reply);
+    HANDLE *wait,HANDLE pipes[3],HANDLE files[3],VDM_GET_RESULT *reply);
 struct _BASE_API_MSG;
 static BOOL traced_apply(const VDM_GET_RESULT *,struct _BASE_API_MSG *,uint64_t *);
 #define Client_Get traced_get
@@ -39,12 +37,10 @@ static BOOL traced_apply(const VDM_GET_RESULT *,struct _BASE_API_MSG *,uint64_t 
 BOOL OpenNtBaseApplyGetCommand(const VDM_GET_RESULT *,PBASE_API_MSG,uint64_t *);
 static error_status_t traced_get(PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,
     unsigned long generation,VDM_GET *request,
-    unsigned long *wait_count,HANDLE **waits,unsigned long *pipe_mask,
-    unsigned long *pipe_count,HANDLE **pipes,unsigned long *file_mask,
-    unsigned long *file_count,HANDLE **files,VDM_GET_RESULT *reply)
+    HANDLE *wait,HANDLE pipes[3],HANDLE files[3],VDM_GET_RESULT *reply)
 {
     error_status_t result=Client_Get(async,binding,connection,process,generation,request,
-        wait_count,waits,pipe_mask,pipe_count,pipes,file_mask,file_count,files,reply);
+        wait,pipes,files,reply);
     /* Outputs are unavailable until the real caller completes the async call. */
     note("rpc-get-issued",result,0,0,0);
     return result;

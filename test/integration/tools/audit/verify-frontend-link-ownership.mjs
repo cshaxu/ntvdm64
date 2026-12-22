@@ -19,7 +19,7 @@ function* sources(owner, recursive = true, cpp = false) {
 
 function workerRole(text) {
     assert(!/#include\s*[<"](?:frontend-base\/|common\/base_srv\/frontend_client\.h)/i.test(text) &&
-        !/\bOpenNtBaseClient(?:RegisterEmbeddedFrontend|RegisterFrontendRoot|FrontendRequest|AttachFrontendRequest|CloseFrontendInstance|UnregisterFrontendInstance)\s*\(/i.test(text),
+        !/\bOpenNtBaseClient(?:RegisterEmbeddedFrontend|RegisterFrontendRoot|FrontendRequest|AttachFrontendRequest|FrontendNotice|CloseFrontendInstance|UnregisterFrontendInstance)\s*\(/i.test(text),
         'Worker Base cannot compose a frontend role');
 }
 for (const file of sources('worker-base')) workerRole(read(file));
@@ -27,10 +27,10 @@ for (const sample of ['#include "frontend-base/service.h"', '#include "common/ba
     'OpenNtBaseClientRegisterEmbeddedFrontend(location,key,notify,retire);']) {
     assert.throws(() => workerRole(sample), /cannot compose a frontend role/);
 }
-assert(!/\bClient_FrontendIoDisconnected\b/i.test(read('src/common/base_srv/worker_control.c')) &&
-    /\bClient_FrontendIoDisconnected\b/.test(read('src/common/base_srv/frontend_client.c')),
+assert(!/\bClient_FrontendNotice\b/i.test(read('src/common/base_srv/worker_control.c')) &&
+    /\bClient_FrontendNotice\b/.test(read('src/common/base_srv/frontend_client.c')),
     'Frontend release acknowledgement belongs to frontend_client');
-assert(!/^DWORD OpenNtBaseClient(?:RegisterEmbeddedFrontend|RegisterFrontendRoot|FrontendRequest|AttachFrontendRequest|CloseFrontendInstance)\s*\(/im
+assert(!/^DWORD OpenNtBaseClient(?:RegisterEmbeddedFrontend|RegisterFrontendRoot|FrontendRequest|AttachFrontendRequest|FrontendNotice|CloseFrontendInstance)\s*\(/im
     .test(read('src/common/base_srv/base_rpc_client_core.c')), 'Frontend role implementation belongs to frontend_client.c');
 for (const owner of ['ntcon-exe', 'ntsrv-exe', 'ntvwm-exe']) {
     for (const file of sources(owner)) {
