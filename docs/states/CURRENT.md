@@ -17,7 +17,7 @@ See the [remaining sequence](../proposals/proposal-layer-quality-architecture-00
 | Reference Baseline | 30155f9f40, first 200-line rebuild. |
 | Files And ABI Surface | A pipe operations, B client, D RPC, E frontend, F hosts and their fixtures. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | From-A Large t513s12g passed 808 unit executions and 47/47 gates. Repository published, installed copy deferred while occupied. Owner approved follow-up publication. |
+| Verification | From-A Large t513s12g passed 808 unit executions and 47/47 gates. Follow-up t513s12h verified both destinations against the accepted manifest. Final wall sample +1.95%. |
 | Expected Markers | 200 to 188 lines, 88 over challenge. Production -150, project -58 with tests and tooling. No mirror changes. |
 | Asset Needs | Current production tree and existing evidence. |
 | Reporting Requirements | [S12 evidence](../etc/evidence/t513-s12.md) and owner review. |
