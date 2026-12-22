@@ -58,122 +58,82 @@ static BOOL finish(BOOL created,DWORD flags,PROCESS_INFORMATION *child,BOOL laun
     }
     SetLastError(saved);return TRUE;
 }
-/* This is deliberately not common_resolve_application().  Run16 receives
- * one user CLI field and owns its CWD/PATH COM/EXE/BAT/PIF discovery.  A Hook
- * receives CreateProcess's two fields and must select only enough to decide
- * whether its caller requested a legacy image. */
-static BOOL current_directory_image(PCWSTR image,BOOL append_exe,PWSTR output,DWORD capacity)
+/* The Win32 caller can supply a separate application. Only the other
+ * form allows successive unquoted module prefixes. Never edit either field. */
+static BOOL module_file(PCWSTR begin,size_t n,PWSTR work,PWSTR path)
 {
-    WCHAR *candidate=NULL;DWORD count,attributes;size_t length=wcsnlen_s(image,NTHOOK_COMMAND_CAPACITY);
-    PCWSTR suffix=append_exe && !win32_image_has_extension(image) ? L".exe" : L"";
-    size_t suffix_length=wcslen(suffix);
-    PCWSTR source=image;
-    if(!capacity || length==NTHOOK_COMMAND_CAPACITY || !length ||
-       length+suffix_length>=capacity) {SetLastError(ERROR_FILENAME_EXCED_RANGE);return FALSE;}
-    if(suffix_length) {
-        candidate=(WCHAR *)HeapAlloc(GetProcessHeap(),0,(length+suffix_length+1u)*sizeof(WCHAR));
-        if(!candidate){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE;}
-        memcpy(candidate,image,length*sizeof(WCHAR));
-        memcpy(candidate+length,suffix,(suffix_length+1u)*sizeof(WCHAR));
-        source=candidate;
+    if(!n || n>=NTHOOK_COMMAND_CAPACITY)return FALSE;
+    memcpy(work,begin,n*sizeof(WCHAR));
+    work[n]=0;
+    if(!win32_image_has_extension(work)) {
+        if(n+4>=NTHOOK_COMMAND_CAPACITY)return FALSE;
+        memcpy(work+n,L".exe",sizeof(L".exe"));
     }
-    count=GetFullPathNameW(source,capacity,output,NULL);
-    if(candidate)HeapFree(GetProcessHeap(),0,candidate);
-    if(!count || count>=capacity)return FALSE;
-    attributes=GetFileAttributesW(output);
-    return attributes!=INVALID_FILE_ATTRIBUTES && !(attributes&FILE_ATTRIBUTE_DIRECTORY);
-}
-static BOOL selected_image(PCWSTR image,PWSTR output,DWORD capacity)
-{
-    DWORD count,attributes;
-    if(current_directory_image(image,TRUE,output,capacity))return TRUE;
-    /* A bare module name is resolved by Windows search.  An explicit
-     * application suppresses command-line candidate parsing, not that OS
-     * file-selection contract. */
-    if(wcschr(image,L'\\') || wcschr(image,L'/') || wcschr(image,L':'))return FALSE;
-    count=SearchPathW(NULL,image,win32_image_has_extension(image) ? NULL : L".exe",
-        capacity,output,NULL);
-    if(!count || count>=capacity)return FALSE;
-    attributes=GetFileAttributesW(output);
-    return attributes!=INVALID_FILE_ATTRIBUTES && !(attributes&FILE_ATTRIBUTE_DIRECTORY);
-}
-static BOOL select_command_range(PCWSTR begin,PCWSTR end,PWSTR output,DWORD capacity)
-{
-    WCHAR *image;BOOL result;size_t length;
-    if(!begin || !end || end<=begin)return FALSE;
-    length=(size_t)(end-begin);
-    if(length>=capacity){SetLastError(ERROR_FILENAME_EXCED_RANGE);return FALSE;}
-    image=(WCHAR *)HeapAlloc(GetProcessHeap(),0,(length+1u)*sizeof(WCHAR));
-    if(!image){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE;}
-    memcpy(image,begin,length*sizeof(WCHAR));image[length]=0;
-    result=selected_image(image,output,capacity);
-    HeapFree(GetProcessHeap(),0,image);return result;
-}
-/* Bounded selection for the only shape where Windows has no separate
- * application field.  Each whitespace boundary is a documented unquoted
- * CreateProcess module candidate; a quoted first field stays one candidate. */
-static BOOL select_command_image(PCWSTR command,PWSTR output,DWORD capacity)
-{
-    PCWSTR begin,end,limit;
-    if(!command)return FALSE;
-    limit=command+wcsnlen_s(command,NTHOOK_COMMAND_CAPACITY);
-    if(limit==command+NTHOOK_COMMAND_CAPACITY) {SetLastError(ERROR_FILENAME_EXCED_RANGE);return FALSE;}
-    begin=command;while(*begin==L' ' || *begin==L'\t')++begin;
-    if(!*begin)return FALSE;
-    if(*begin==L'"') {
-        end=wcschr(begin+1,L'"');
-        return end && end<limit && select_command_range(begin+1,end,output,capacity);
+    DWORD count=GetFullPathNameW(work,NTHOOK_COMMAND_CAPACITY,path,NULL);
+    if(count && count<NTHOOK_COMMAND_CAPACITY) {
+        DWORD a=GetFileAttributesW(path);
+        if(a!=INVALID_FILE_ATTRIBUTES && !(a&FILE_ATTRIBUTE_DIRECTORY))return TRUE;
     }
-    end=begin;
-    for(;;) {
-        while(*end && *end!=L' ' && *end!=L'\t')++end;
-        if(select_command_range(begin,end,output,capacity))return TRUE;
-        if(!*end)return FALSE;
-        ++end;
+    if(wcspbrk(work,L"\\/:"))return FALSE;
+    work[n]=0;
+    count=SearchPathW(NULL,work,win32_image_has_extension(work) ? NULL : L".exe",NTHOOK_COMMAND_CAPACITY,path,NULL);
+    if(!count || count>=NTHOOK_COMMAND_CAPACITY)return FALSE;
+    DWORD a=GetFileAttributesW(path);
+    return a!=INVALID_FILE_ATTRIBUTES && !(a&FILE_ATTRIBUTE_DIRECTORY);
+}
+static BOOL select_module(PCWSTR app,PCWSTR line,size_t length,PWSTR work,PWSTR path)
+{
+    if(app)return module_file(app,length,work,path);
+    line+=wcsspn(line,L" \t");
+    if(*line==L'"') {
+        PCWSTR end=wcschr(++line,L'"');
+        return end && module_file(line,end-line,work,path);
     }
-}
-/* Exact tail selection shape retained from original OpenNT BaseCheckVDM:
- * src/non-mvdm/base/win32/client/vdm.c.  The Hook emits a normal Run16
- * CLI; Run16 then calls the original implementation with the same selected
- * application/tail relationship. */
-static PCWSTR opennt_vdm_tail(PCWSTR application,PCWSTR command)
-{
-    PCWSTR cursor;size_t length;
-    if(!command || !*command)return L"";
-    length=wcslen(application);
-    if(command[0]==L'"') {
-        cursor=command+1;while(*cursor && *cursor++!=L'"');
-    } else if(length<wcslen(command) && !_wcsnicmp(application,command,length)) {
-        cursor=command+length;
-    } else {
-        cursor=command;
-        while(*cursor==L' ' || *cursor==L'\t')++cursor;
-        if(*cursor==L'"') {++cursor;while(*cursor && *cursor++!=L'"');}
-        else while(*cursor && *cursor!=L' ' && *cursor!=L'\t')++cursor;
+    for(PCWSTR p=line;*p;++p) {
+        p+=wcscspn(p,L" \t");
+        if(module_file(line,p-line,work,path))return TRUE;
+        if(!*p)break;
     }
-    while(*cursor==L' ' || *cursor==L'\t')++cursor;
-    return cursor;
+    return FALSE;
 }
-static BOOL legacy_application(PCWSTR application,PCWSTR command,DWORD flags,
-    PWSTR resolved,DWORD capacity)
+
+/* BaseCheckVDM skips a matching full image or the first argument. */
+static PCWSTR vdm_tail(PCWSTR path,PCWSTR line)
 {
-    DWORD type;
-    resolved[0]=0;
-    if(application) {
-        if(!selected_image(application,resolved,capacity))return FALSE;
-    } else if(!select_command_image(command,resolved,capacity))return FALSE;
-    if(flags&(CREATE_NEW_CONSOLE|DETACHED_PROCESS|CREATE_NO_WINDOW))return FALSE;
-    return !nthook_legacy_type_flags(resolved,flags,&type);
+    if(!line)return L"";
+    size_t n=wcslen(path);
+    if(*line!=L'"' && n<wcslen(line) && !_wcsnicmp(path,line,n))line+=n;
+    else {
+        line+=wcsspn(line,L" \t");
+        if(*line==L'"') {
+            PCWSTR end=wcschr(line+1,L'"');
+            if(!end)return L"";
+            line=end+1;
+        } else line+=wcscspn(line,L" \t");
+    }
+    return line+wcsspn(line,L" \t");
 }
-static WCHAR *redirect_command(PCWSTR application,PCWSTR command)
+
+/* NULL output preserves the original native call. After a positive
+ * classification, a failure to form the legacy command is terminal. */
+static DWORD legacy_line(PCWSTR app,PCWSTR line,DWORD flags,PWSTR *out)
 {
-    WCHAR *text;PCWSTR tail=opennt_vdm_tail(application,command);size_t count;
-    count=wcslen(nthook_process_context.launcher)+wcslen(application)+wcslen(tail)+7;
-    if(count>32767){SetLastError(ERROR_FILENAME_EXCED_RANGE);return NULL;}
-    text=(WCHAR *)HeapAlloc(GetProcessHeap(),0,count*sizeof(WCHAR));
-    if(text)swprintf_s(text,count,L"\"%ls\" \"%ls\" %ls",nthook_process_context.launcher,application,tail);
-    if(!text)SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-    return text;
+    if((!app && !line) || flags&(CREATE_NEW_CONSOLE|DETACHED_PROCESS|CREATE_NO_WINDOW))return 0;
+    size_t n=wcsnlen_s(app ? app : line,NTHOOK_COMMAND_CAPACITY);
+    if(!n || n==NTHOOK_COMMAND_CAPACITY)return 0;
+    PWSTR path=HeapAlloc(GetProcessHeap(),0,(NTHOOK_COMMAND_CAPACITY+n+5)*sizeof(WCHAR));
+    if(!path)return 0;
+    DWORD type,error=0;
+    if(select_module(app,line,n,path+NTHOOK_COMMAND_CAPACITY,path) &&
+       !nthook_legacy_type_flags(path,flags,&type)) {
+        PCWSTR launcher=nthook_process_context.launcher,tail=vdm_tail(path,line);
+        size_t size=wcslen(launcher)+wcslen(path)+wcslen(tail)+7;
+        if(size>32767)error=ERROR_FILENAME_EXCED_RANGE;
+        else if(!(*out=HeapAlloc(GetProcessHeap(),0,size*sizeof(WCHAR))))error=ERROR_NOT_ENOUGH_MEMORY;
+        else swprintf_s(*out,size,L"\"%ls\" \"%ls\" %ls",launcher,path,tail);
+    }
+    HeapFree(GetProcessHeap(),0,path);
+    return error;
 }
 static BOOL WINAPI hooked_w(LPCWSTR application,LPWSTR command,
     LPSECURITY_ATTRIBUTES process_attributes,LPSECURITY_ATTRIBUTES thread_attributes,
@@ -184,23 +144,24 @@ static BOOL WINAPI hooked_w(LPCWSTR application,LPWSTR command,
         return create_w(application,command,process_attributes,thread_attributes,
             inherit,flags,environment,directory,startup,process);
     ++entering;
-    WCHAR *resolved=(WCHAR *)HeapAlloc(GetProcessHeap(),0,NTHOOK_COMMAND_CAPACITY*sizeof(WCHAR));
-    BOOL redirect=resolved && legacy_application(application,command,flags,resolved,NTHOOK_COMMAND_CAPACITY);
-    BOOL launcher=redirect;
-    WCHAR *copy=redirect ? redirect_command(resolved,command) : NULL;
-    BOOL result=FALSE;DWORD error;
-    if(!redirect || copy) {
-        /* Native CreateProcess receives the caller's original fields.  An
-         * affirmative legacy redirect alone receives the selected image and
-         * OpenNT-compatible tail encoded as Run16's ordinary CLI. */
-        result=create_w(redirect ? nthook_process_context.launcher : application,
-            redirect ? copy : command,process_attributes,thread_attributes,inherit,
+    PWSTR redirected=NULL;
+    DWORD error=legacy_line(application,command,flags,&redirected);
+    BOOL result=FALSE;
+    if(!error) {
+        result=create_w(redirected ? nthook_process_context.launcher : application,
+            redirected ? redirected : command,process_attributes,thread_attributes,inherit,
             flags|CREATE_SUSPENDED,environment,directory,startup,process);
-        result=finish(result,flags,process,launcher);
+        result=finish(result,flags,process,redirected!=NULL);
+        error=GetLastError();
     }
-    error=GetLastError();if(copy)HeapFree(GetProcessHeap(),0,copy);
-    if(resolved)HeapFree(GetProcessHeap(),0,resolved);
+    if(redirected)HeapFree(GetProcessHeap(),0,redirected);
     --entering;SetLastError(error);return result;
+}
+static DWORD encode_ansi(PCWSTR source,PSTR dst,int bytes)
+{
+    BOOL lossy=FALSE;
+    int count=WideCharToMultiByte(CP_ACP,WC_NO_BEST_FIT_CHARS,source,-1,dst,bytes,NULL,&lossy);
+    return count && !lossy ? (DWORD)count : 0;
 }
 static BOOL WINAPI hooked_a(LPCSTR application,LPSTR command,
     LPSECURITY_ATTRIBUTES process_attributes,LPSECURITY_ATTRIBUTES thread_attributes,
@@ -211,55 +172,43 @@ static BOOL WINAPI hooked_a(LPCSTR application,LPSTR command,
         return create_a(application,command,process_attributes,thread_attributes,
             inherit,flags,environment,directory,startup,process);
     ++entering;
-    WCHAR *wide_application=NULL,*wide_command=NULL,*wide_redirect=NULL;
-    WCHAR *resolved=NULL;
-    char launcher[MAX_PATH*2],*redirect=NULL;
-    BOOL lossy=FALSE,is_legacy=FALSE,result=FALSE;
-    LPCSTR source[2]={application,command};WCHAR **wide[2]={&wide_application,&wide_command};
-    DWORD error=ERROR_SUCCESS;
-    for(unsigned i=0;i<2;++i)if(source[i]) {
-        int count=MultiByteToWideChar(CP_ACP,0,source[i],-1,NULL,0);
-        if(!count || count>32767){error=ERROR_INVALID_PARAMETER;break;}
-        *wide[i]=(WCHAR *)HeapAlloc(GetProcessHeap(),0,count*sizeof(WCHAR));
-        if(!*wide[i]){error=ERROR_NOT_ENOUGH_MEMORY;break;}
-        if(!MultiByteToWideChar(CP_ACP,0,source[i],-1,*wide[i],count)){error=GetLastError();break;}
+    /* Keep the caller's ANSI startup data, directory and environment intact. */
+    LPCSTR fields[]={application,command};
+    int sizes[2]={0};
+    DWORD error=0;
+    BOOL result=FALSE;
+    WCHAR *wide=NULL,*redirected=NULL;
+    char launcher[MAX_PATH*2],*encoded=NULL;
+    for(unsigned i=0;i<2;i++)if(fields[i]) {
+        sizes[i]=MultiByteToWideChar(CP_ACP,0,fields[i],-1,NULL,0);
+        if(!sizes[i] || sizes[i]>32767){error=ERROR_INVALID_PARAMETER;goto done;}
     }
-    if(!error) {
-        resolved=(WCHAR *)HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,NTHOOK_COMMAND_CAPACITY*sizeof(WCHAR));
+    if(application || command) {
+        wide=HeapAlloc(GetProcessHeap(),0,(sizes[0]+sizes[1])*sizeof(*wide));
+        if(!wide){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
+        for(unsigned i=0;i<2;i++)if(fields[i] && !MultiByteToWideChar(CP_ACP,0,
+            fields[i],-1,wide+(i ? sizes[0] : 0),sizes[i])){error=GetLastError();goto done;}
+        error=legacy_line(application ? wide : NULL,command ? wide+sizes[0] : NULL,flags,&redirected);
+        if(error)goto done;
     }
-    if(!error && resolved)is_legacy=legacy_application(wide_application,wide_command,flags,resolved,NTHOOK_COMMAND_CAPACITY);
-    if(is_legacy) {
-        wide_redirect=redirect_command(resolved,wide_command);
-        if(!wide_redirect)error=GetLastError();
-        if(!error && (!WideCharToMultiByte(CP_ACP,WC_NO_BEST_FIT_CHARS,
-            nthook_process_context.launcher,-1,launcher,sizeof(launcher),NULL,&lossy) || lossy))
-            error=ERROR_NO_UNICODE_TRANSLATION;
-        if(!error) {
-            int count=WideCharToMultiByte(CP_ACP,WC_NO_BEST_FIT_CHARS,wide_redirect,-1,NULL,0,NULL,&lossy);
-            if(!count || lossy)error=ERROR_NO_UNICODE_TRANSLATION;
-            else {
-                redirect=(char *)HeapAlloc(GetProcessHeap(),0,count);
-                if(!redirect)error=ERROR_NOT_ENOUGH_MEMORY;
-                else if(!WideCharToMultiByte(CP_ACP,WC_NO_BEST_FIT_CHARS,wide_redirect,-1,
-                    redirect,count,NULL,&lossy) || lossy)error=ERROR_NO_UNICODE_TRANSLATION;
-            }
+    if(redirected) {
+        DWORD bytes=encode_ansi(redirected,NULL,0);
+        if(!bytes || !encode_ansi(nthook_process_context.launcher,launcher,sizeof(launcher))) {
+            error=ERROR_NO_UNICODE_TRANSLATION;goto done;
         }
+        encoded=HeapAlloc(GetProcessHeap(),0,bytes);
+        if(!encoded){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
+        if(!encode_ansi(redirected,encoded,bytes)){error=ERROR_NO_UNICODE_TRANSLATION;goto done;}
     }
-    if(!error) {
-        /* Actual creation remains ANSI, including the caller's environment,
-         * directory and STARTUPINFO. Only an owned redirect line is encoded. */
-        result=create_a(is_legacy ? launcher : application,
-            is_legacy ? redirect : command,
-            process_attributes,thread_attributes,inherit,flags|CREATE_SUSPENDED,
-            environment,directory,startup,process);
-        result=finish(result,flags,process,is_legacy);
-        error=GetLastError();
-    }
-    if(redirect)HeapFree(GetProcessHeap(),0,redirect);
-    if(wide_redirect)HeapFree(GetProcessHeap(),0,wide_redirect);
-    if(resolved)HeapFree(GetProcessHeap(),0,resolved);
-    if(wide_command)HeapFree(GetProcessHeap(),0,wide_command);
-    if(wide_application)HeapFree(GetProcessHeap(),0,wide_application);
+    result=create_a(encoded ? launcher : application,encoded ? encoded : command,
+        process_attributes,thread_attributes,inherit,flags|CREATE_SUSPENDED,
+        environment,directory,startup,process);
+    result=finish(result,flags,process,encoded!=NULL);
+    error=GetLastError();
+done:
+    if(encoded)HeapFree(GetProcessHeap(),0,encoded);
+    if(redirected)HeapFree(GetProcessHeap(),0,redirected);
+    if(wide)HeapFree(GetProcessHeap(),0,wide);
     --entering;SetLastError(error);return result;
 }
 LONG nthook_attach(void)

@@ -2,29 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T513 S14** - F ntcon-exe, P17 permanent Console caret regression ready for review.
+**Active: M0 T513 S15** - F nthook-dll.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S14 Ordinary Mode, P17 |
+| Identifier Mode | M0 T513 S15 Ordinary Mode, P1-P4 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved P9–P16 including internal protocol changes, shared text and minimum Session experiments, then P17 caret regression and dual publication. |
-| Objective | Derive the minimum native frontend from current producers, consumers and failure contracts. |
-| Non-goals | No mirror edits, relocation of complexity or S15 admission. |
-| Reference Baseline | afd7e571a9, 2675 C/header/include lines in ntcon-exe after the initial 4166. |
-| Files And ABI Surface | F native frontend, E service and channel, D broker and wire, B video and input, pinned Window API. |
+| Admission And Approval | Owner accepted S14 and directed sequential minimum F reconstructions through S24. |
+| Objective | Reconstruct legacy application selection from both native call shapes. Keep native ABI and process management intact. |
+| Non-goals | No mirror edits, moving complexity, weakening contracts or simultaneous admissions. |
+| Reference Baseline | e97b3d5cbc, 381 production lines. |
+| Files And ABI Surface | F nthook-dll and directly affected tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Focused input, transport, restoration and VT tests. t513s14i Large 47/47, 905 unit executions including cursor projection, both destinations verified. |
-| Expected Markers | NTCON 4166 to 2546 (1546 above challenge), production -1606, all code -1449, C1 and C2 unchanged. |
-| Asset Needs | Current sources and S12/S13 evidence. |
-| Reporting Requirements | [S14 audit](../etc/evidence/t513-s14.md) and owner review. |
-| Stop Conditions | Preserve service authority and all input, publication and restoration contracts. |
-| Exit Criteria | Reduce total code, seven quality checks, latency review, layered Large and synchronized main. |
-| Original Owner Request | Rebuild NTCON from an empty directory and challenge 1000 lines without shifting complexity. |
-| Similar-Issue Sweep | Console, Window, CAF, worker handoff, input return, management and teardown. |
+| Verification | t513s15a from-F Large passed 46/46 gates in 288146 ms, 95 unit executions, both release sites. |
+| Expected Markers | Challenge 240 lines including exports. No C1 or C2 delta. |
+| Asset Needs | Current product and acceptance fixtures. |
+| Reporting Requirements | [S15 evidence](../etc/evidence/t513-s15.md) |
+| Stop Conditions | Preserve working features, ABI, performance and lifecycle authority. |
+| Exit Criteria | Seven quality checks, actual costs, applicable Full evidence, synchronized main. |
+| Original Owner Request | Rebuild remaining F components from minimal production requirements, one S per component. |
+| Similar-Issue Sweep | Review related paths, failure semantics, resource ownership and both widths where applicable. |
+
+## S14 Closure Record
+
+[S14](../etc/evidence/t513-s14.md) closed at e97b3d5cbc after t513s14i, 47/47, 905 unit runs and both publications. NTCON 4166 to 2546, total -1449.
 
 ## S13 Closure Record
 
