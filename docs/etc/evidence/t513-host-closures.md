@@ -1,6 +1,37 @@
 # T513 host closure records
 
-[S24 WOW32 and F totals](t513-s24.md). Earlier closure notes from CURRENT follow.
+## S27 Closure Record
+
+[S27](t513-s27.md) P2-P8 rebuilt NTVDM from an empty
+source directory with one approved launch policy exception. 2838 to
+1707 lines, challenge missed by 707. Project code down 1115 lines.
+No C1 or C2 delta. Paired measurements passed 48 executions.
+t513s27b from-B Large passed 47/47 cumulatively. Win95 exit and Win98
+audio required separate supplements. Neither intermittent cause is
+resolved. Repository release verified, installed NTVDM occupied.
+Owner closed S27 at 2028b3b147, synchronized with origin/main. T513 remains open.
+
+## S26 Closure Record
+
+[S26](t513-s26.md) P9–P12 rebuilt the service behind
+existing declarations and moved snapshot ordering outside the lock.
+7196 to 4017 lines, no mirror delta. The 3000-line challenge remains
+unmet. Both t513s26i and final t513s26j passed 46/46 from-F Large.
+Final Full took 314604 ms. Both destinations verified. T513 remains
+open. Owner closed S26 at 8fcf219c25, synchronized with origin/main.
+No product, build or test inputs changed after the final Full.
+
+## S25 Closure Record
+
+[S25](t513-s25.md) closed with shared management connection
+setup and caller-owned lifetimes. NTHook reached 227 lines from 320.
+The 100-line challenge was missed. Final from-D Large passed 46/46
+in 336563 ms with both destinations verified.
+
+## S24 Closure Record
+
+[S24](t513-s24.md) closed at c0e47408b2. WOW32 F source
+and header 189 to 67. Large 46/46 and dual release verified.
 
 ## S23 Closure Record
 
@@ -65,7 +96,7 @@ Owner accepted [P11](t513-s11.md) at 1976b58ffe.
 Common 4378 to 1719 lines, missing the 1000-line challenge by 719.
 P11 production -520 lines, project -512 with tests. From-D Large
 t513s11y passed 114 unit executions and 46/46 gates. Dual release verified.
-The planned S39 lib-win32 rebuild remains after add-on reviews.
+The planned S44 lib-win32 rebuild remains after add-on reviews.
 
 ## S10 Closure Record
 
