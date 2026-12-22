@@ -1,68 +1,28 @@
 # Explicit source and link composition; no reference graph is consumed.
 set(native_flags "${family_flags} /I \"${NTVDM_REPO}/src/lib-nxvm\" /I \"${NTVDM_REPO}/src\" /I obj/basesrv")
+include(base-srv.cmake)
 family_unit("obj/lib-win32/process-image/application.obj" "${NTVDM_REPO}/src/lib-win32/process-image/application.c" "")
 family_unit("obj/run16/entry.obj" "${NTVDM_REPO}/src/run16-exe/main.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/lib-win32/process-image/application_search.obj" "${NTVDM_REPO}/src/lib-win32/process-image/application_search.c" "")
-family_unit("obj/run16/image_classification.obj" "${NTVDM_REPO}/src/run16-exe/image_classification.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "")
-family_unit("obj/run16/launch_options.obj" "${NTVDM_REPO}/src/run16-exe/launch_options.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/run16/frontend_scope.obj" "${NTVDM_REPO}/src/run16-exe/frontend_scope.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/frontend/native_request_client.obj" "${NTVDM_REPO}/src/run16-exe/native_request_client.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/frontend/bootstrap_client.obj" "${NTVDM_REPO}/src/run16-exe/bootstrap_client.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_archive("frontend-client.lib"
-  "obj/frontend/native_request_client.obj" "obj/frontend/bootstrap_client.obj")
-family_unit("obj/run16/rpc_client_core.obj" "${NTVDM_REPO}/src/common/base_srv/base_rpc_client_core.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/native_command.obj" "${NTVDM_REPO}/src/common/base_srv/native_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/worker_control.obj" "${NTVDM_REPO}/src/common/base_srv/worker_control.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/frontend_rpc_client.obj" "${NTVDM_REPO}/src/common/base_srv/frontend_client.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_archive("base-rpc-client-core.lib"
-  "obj/run16/rpc_client_core.obj" "obj/common/frontend_rpc_client.obj"
-  "obj/common/native_command.obj" "obj/common/worker_control.obj")
+family_unit("obj/run16/admission.obj" "${NTVDM_REPO}/src/run16-exe/admission.c" "${native_flags} /we4013 /O2 /Gy" "obj/basesrv/service.h")
+family_unit("obj/common/base_launcher.obj" "${NTVDM_REPO}/src/common/base_srv/launcher.c" "${native_flags} /we4013 /O2 /Gy" "obj/basesrv/service.h")
+family_unit("obj/common/native_submit.obj" "${NTVDM_REPO}/src/common/base_srv/native_submit.c" "${native_flags} /we4013 /O2 /Gy" "obj/basesrv/service.h")
+family_unit("obj/common/vdm_launch.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_launch.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/run16/rpc_client_launch.obj" "${NTVDM_REPO}/src/common/base_srv/base_rpc_client_launch.c" "${native_flags} /we4013 /FI \"${NTVDM_REPO}/src/compat/private/nt.h\" /O2" "obj/basesrv/service.h")
 family_unit("obj/compat/base_dispatch.obj" "${NTVDM_REPO}/src/compat/private/launch_dispatch.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("base-rpc-client-launch.lib"
   "obj/run16/rpc_client_launch.obj" "obj/compat/base_dispatch.obj")
-family_unit("obj/run16/stub.obj" "obj/basesrv/service_c.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/opennt-base-client/client.obj" "${NTVDM_REPO}/src/compat/private/launcher.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("opennt-base-client.lib"
   "obj/opennt-base-client/client.obj")
-family_unit("obj/opennt-base-bindings/command.obj" "${NTVDM_REPO}/src/common/base_srv/base_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/opennt-base-bindings/capture.obj" "${NTVDM_REPO}/src/compat/private/launch_check.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("common-base-srv-bindings.lib"
   "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/capture.obj" "obj/common/native_image.obj")
-family_unit("obj/broker-transport/rpc_scope.obj" "${NTVDM_REPO}/src/common/base_srv/scope.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_archive("common-base-srv-transport.lib"
-  "obj/broker-transport/rpc_scope.obj")
-family_unit("obj/common/native-hook/context.obj" "${NTVDM_REPO}/src/common/native-hook/context.c" "${native_flags} /std:c11 /O2 /Gy /we4013 /DWIN32_LEAN_AND_MEAN /O2" "obj/basesrv/service.h")
-family_unit("obj/common/native-hook/packet.obj" "${NTVDM_REPO}/src/common/native-hook/packet.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_archive("common-native-hook-context.lib"
-  "obj/common/native-hook/context.obj" "obj/common/native-hook/packet.obj")
-family_unit("obj/common/system_root.obj" "${NTVDM_REPO}/src/compat/private/roots.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
-family_archive("common-root.lib"
-  "obj/common/system_root.obj")
-family_unit("obj/common/rpc_memory_crt.obj" "${NTVDM_REPO}/src/common/rpc/memory_crt.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/management.obj" "${NTVDM_REPO}/src/common/rpc/management.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/interface_query.obj" "${NTVDM_REPO}/src/common/rpc/interface_query.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h" "obj/basesrv/rpc_management.h")
-family_unit("obj/common/rpc_management_stub.obj" "obj/basesrv/rpc_management_c.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h" "obj/basesrv/rpc_management.h")
-family_archive("common-rpc.lib"
-  "obj/common/rpc_memory_crt.obj" "obj/common/management.obj" "obj/common/interface_query.obj" "obj/common/rpc_management_stub.obj")
-family_win32(rpc)
-family_win32(pipe)
-family_win32(process-observation)
-family_win32(file)
-family_unit("obj/common/native_launch.obj" "${NTVDM_REPO}/src/common/codec/native_launch.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_archive("common-codec.lib"
-  "obj/common/native_launch.obj")
-family_unit("obj/common/console_client.obj" "${NTVDM_REPO}/src/compat/private/transport.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
-family_archive("common-console.lib"
-  "obj/common/console_client.obj")
-family_win32(process-hook)
-family_win32(process-image)
 family_image("run16.exe" "/nologo /machine:x64 /subsystem:console /entry:wWinMainCRTStartup /opt:ref"
-  "obj/run16/entry.obj" "obj/lib-win32/process-image/application.obj" "obj/lib-win32/process-image/application_search.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "obj/run16/launch_options.obj" "obj/run16/frontend_scope.obj" "frontend-client.lib" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-native-hook-context.lib" "common-root.lib" "pathcch.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/run16/entry.obj" "obj/lib-win32/process-image/application.obj" "obj/lib-win32/process-image/application_search.obj" "obj/run16/admission.obj" "obj/common/native_image.obj" "obj/common/base_launcher.obj" "obj/common/native_submit.obj" "obj/common/vdm_launch.obj" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-native-hook-context.lib" "common-root.lib" "pathcch.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/run16_image_classification.obj" "${NTVDM_REPO}/test/integration/native-launcher/run16_image_classification_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("run16-image-classification-test.exe" "/nologo /machine:x64 /subsystem:console /entry:wmainCRTStartup /opt:ref"
-  "obj/tests/run16_image_classification.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/tests/run16_image_classification.obj" "obj/run16/admission.obj" "obj/common/native_image.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/system_classifier.obj" "${NTVDM_REPO}/test/nthook-dll/system_classifier.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/tests/hook_classification.obj" "${NTVDM_REPO}/src/nthook-dll/hook_classification.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("system-classifier-test.exe" "/nologo /machine:x64 /subsystem:console /entry:wmainCRTStartup /opt:ref"
@@ -78,7 +38,7 @@ family_unit("obj/compat/console_video_buffer.obj" "${NTVDM_REPO}/src/compat/priv
 family_archive("frontend-base.lib"
   "obj/frontend-base/channel.obj" "obj/frontend-base/service.obj" "obj/compat/console_video_buffer.obj")
 family_image("frontend-scope-lifetime-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  "obj/tests/frontend_scope_lifetime.obj" "obj/run16/frontend_scope.obj" "obj/frontend/session_service.obj" "frontend-base.lib" "common-native-hook-context.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/tests/frontend_scope_lifetime.obj" "obj/common/base_launcher.obj" "obj/common/native_submit.obj" "obj/frontend/session_service.obj" "frontend-base.lib" "common-native-hook-context.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/rtl_x86_fixture.obj" "${NTVDM_REPO}/test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c" "${native_flags} /DOPENNT_ENVIRONMENT_ONLY /O2" "obj/basesrv/service.h")
 family_image("rtl-x86-fixture.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/rtl_x86_fixture.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")

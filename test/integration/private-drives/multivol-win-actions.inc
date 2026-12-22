@@ -115,15 +115,23 @@ cmp byte [mv_letter-data],4
 jb .mv_loop
 push word [mv_selector-data]
 api 1,185                        ; GlobalDosFree
-; Explorer may still be starting the optional input indicator. Synchronize
-; with its window thread before ExitWindows without closing any dialogs.
+; Progman can appear before Explorer starts the registered input indicator.
+; Yield until its window exists. The desktop observer owns the deadline.
+.mv_indicator:
 push ds
 push word mv_indicator-data
 push word 0
 push word 0
 api 2,50                         ; FindWindow
 test ax,ax
+%ifdef MV_WAIT_INDICATOR
+jnz .mv_sync
+api 1,29                         ; Yield
+jmp .mv_indicator
+%else
 jz .mv_report
+%endif
+.mv_sync:
 push ax
 push word 0
 push word 0

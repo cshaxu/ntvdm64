@@ -2,26 +2,26 @@
 
 ## Current Work
 
-**Active: M0 T513 S29** — run16 launcher contract audit.
+**Active: M0 T513 S29** — run16 launcher and BaseSrv client rebuild.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S29 Ordinary Mode, P1 |
+| Identifier Mode | M0 T513 S29 Ordinary Mode, P2-P8 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S28 and authorized parallel S29 audit and design only. |
-| Objective | Design an empty-directory launcher around real production contracts. Challenge 300 lines. |
-| Non-goals | No implementation, cost displacement, weaker assertions or mirror growth. |
+| Admission And Approval | Owner approved joint run16 and common/base_srv rebuild plus five Win95 fixture files. |
+| Objective | Rebuild from empty. Target 100-200 launcher lines and about 500 fewer project code lines. |
+| Non-goals | No cost displacement, weaker assertions or mirror growth. |
 | Reference Baseline | 1151f1bf0f, 740 C/header lines. [S21](../etc/evidence/t513-s21.md). |
 | Files And ABI Surface | run16-exe, caller arguments, environment, BaseSrv RPC, Console return, workers and fixtures. |
 | Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
-| Verification | P1 source census, producer and consumer checks, documentation governance, links and diff checks. |
-| Expected Markers | Explicit ownership, route decisions, timing and cost budgets, negative tests. |
+| Verification | t513s29b from-D Large passed 46/46. Both run16 destinations match. |
+| Expected Markers | Launcher 740 to 200. Joint production -275, S29 -370, Win95 tests +46, total -324. |
 | Asset Needs | Existing repository only. |
 | Reporting Requirements | [S29 evidence](../etc/evidence/t513-s29.md) |
-| Stop Conditions | Present plan before modifying product, build or tests. |
-| Exit Criteria | P1 costed proposal. Later implementation requires project reduction, seven checks and Large. |
+| Stop Conditions | Stop on loss of functionality, broader authority or growth of project code. |
+| Exit Criteria | Require project reduction, seven checks and Large. |
 | Original Owner Request | Design a true first-principles rebuild without transferring complexity. |
 | Similar-Issue Sweep | Cross-root launches, partial joins, WOW races, redirected streams and nested handoff. |
 

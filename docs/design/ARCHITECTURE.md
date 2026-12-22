@@ -1350,17 +1350,17 @@ The [production component dependency layers](../rules/ARCHITECTURE.md#production
 define the permitted directions between source owners. The examples below
 also describe how the resulting products communicate at runtime.
 
-The finite `frontend-client.lib` implementation is launcher-owned under
-`run16-exe`: bootstrap and native request/receipt clients using service RPC.
-Their local declarations stay with the implementation. Wire declarations
-and IDL live in common/protocol; the copied launch codec and neutral ordered
+Run16 selects the target and launch policy. The launcher client in
+common/base_srv owns frontend attachment, native and VDM submission,
+startup and completion receipts and Console restoration. Wire declarations
+and IDL live in common/protocol. The copied launch codec and neutral ordered
 pipe mechanics have separate common providers. NTCON links common protocol/
 codec/I/O, not launcher target creation. NTVWM reuses the codec and the
 separately selected `ntvwm-exe/native_process` restricted-handle creation
 primitive; worker Console state, execution and completion remain NTVWM-owned.
 The primitive has no admission or lifecycle policy and introduces no runtime
-component. Run16 has no call to it and does not link it. Launcher-private
-returned-reference bookkeeping remains private; NTCON/NTSRV consume common
+component. Run16 has no call to it and does not link it. The launch scope
+owns its returned references. NTCON/NTSRV consume common
 protocol declarations directly. Worker-base remains worker-only.
 
 ```text

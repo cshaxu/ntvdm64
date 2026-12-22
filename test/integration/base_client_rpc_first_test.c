@@ -19,7 +19,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/base_srv/base_rpc_client.h"
 #include "worker-base/connection.h"
 #include "ntvwm-exe/next_command.h"
-#include "run16-exe/native_request_client.h"
+#include "common/base_srv/launcher.h"
 #include "compat/include/console_io.h"
 #include "compat/include/vdm_receipt.h"
 #include "common/protocol/frontend_protocol.h"
@@ -336,11 +336,11 @@ static int ntvwm_reuse_child(char **argv)
     environment=GetEnvironmentStringsW();REQUIRE(environment);
     start.application=native;start.command=command;start.directory=directory;
     start.environment=environment;start.console_mask=7;
-    REQUIRE(!run16_native_request_submit(frontend,&start,&target,&receipt,&request));
+    REQUIRE(!launcher_submit(frontend,&start,&target,&receipt,&request));
     REQUIRE(WaitForSingleObject(target,5000)==WAIT_OBJECT_0);
     REQUIRE(GetExitCodeProcess(target,&code) && code==73);
     REQUIRE(WaitForSingleObject(receipt,5000)==WAIT_OBJECT_0);
-    { DWORD completed=0; REQUIRE(!run16_native_request_finish(request,&code,&completed) && code==73 && completed==TRUE); }
+    { DWORD completed=0; REQUIRE(!OpenNtBaseClientFinishNativeRequest(request,&code,&completed) && code==73 && completed==TRUE); }
     REQUIRE(WaitForSingleObject(worker,0)==WAIT_TIMEOUT);
     CloseHandle(target);CloseHandle(receipt);CloseHandle(worker);
     {
@@ -532,7 +532,7 @@ static int ntvwm_execution_rpc(void)
         start.application=native;start.command=command;start.directory=directory;
         start.environment=environment;start.console_mask=1;
         start.standard[1]=start.standard[2]=writer;
-        error=run16_native_request_submit(capability,&start,&target,&receipt,&request);
+        error=launcher_submit(capability,&start,&target,&receipt,&request);
         if(error || !target || !receipt)
             fprintf(stderr,"native submit error=%lu target=%p receipt=%p worker=%lu\n",
                 (unsigned long)error,target,receipt,(unsigned long)GetProcessId(worker));
@@ -552,7 +552,7 @@ static int ntvwm_execution_rpc(void)
         }
         REQUIRE(GetExitCodeProcess(target,&code) && code==(index ? 19u : 37u));
         REQUIRE(WaitForSingleObject(receipt,5000)==WAIT_OBJECT_0);
-        { DWORD completed=0; REQUIRE(!run16_native_request_finish(request,&code,&completed) && code==(index ? 19u : 37u) && completed==TRUE); }
+        { DWORD completed=0; REQUIRE(!OpenNtBaseClientFinishNativeRequest(request,&code,&completed) && code==(index ? 19u : 37u) && completed==TRUE); }
         sprintf_s(expected,sizeof(expected),"NTVWM-EXEC-%lu",index);
         REQUIRE(ReadFile(output,text,sizeof(text)-1,&bytes,NULL) && bytes && strstr(text,expected));
         REQUIRE(!ReadFile(output,text,sizeof(text)-1,&bytes,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
@@ -566,7 +566,7 @@ static int ntvwm_execution_rpc(void)
             REQUIRE(GetFileAttributesW(missing)==INVALID_FILE_ATTRIBUTES && GetLastError()==ERROR_FILE_NOT_FOUND);
             start.application=missing;start.console_mask=7;
             start.standard[0]=start.standard[1]=start.standard[2]=NULL;
-            error=run16_native_request_submit(capability,&start,&failed,&failed_receipt,&request);
+            error=launcher_submit(capability,&start,&failed,&failed_receipt,&request);
             REQUIRE(error==ERROR_FILE_NOT_FOUND && !failed && !failed_receipt);
             REQUIRE(WaitForSingleObject(worker,0)==WAIT_TIMEOUT);
         }

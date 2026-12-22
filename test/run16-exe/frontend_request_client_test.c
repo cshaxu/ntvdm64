@@ -3,7 +3,7 @@
  * No old native control pipe or numeric reply DTO is emulated here. */
 #include <windows.h>
 #include <stdio.h>
-#include "run16-exe/native_request_client.h"
+#include "common/base_srv/launcher.h"
 #include "ntvwm-exe/native_process.h"
 
 static DWORD scenario,final_status,created;
@@ -52,7 +52,7 @@ DWORD OpenNtBaseClientSubmitNativeRequest(DWORD operation,HANDLE capability,VDM_
 DWORD OpenNtBaseClientFinishNativeRequest(DWORD request,DWORD *exit_code,DWORD *target_completed)
 {
     if(request!=91 || !exit_code || !target_completed)return ERROR_INVALID_PARAMETER;
-    if(scenario==12)return ERROR_PROCESS_ABORTED;
+    if(scenario==12){*exit_code=*target_completed=0;return ERROR_PROCESS_ABORTED;}
     if(WaitForSingleObject(final_ready,5000)!=WAIT_OBJECT_0)return ERROR_TIMEOUT;
     *exit_code=37;*target_completed=TRUE;return final_status;
 }
@@ -70,12 +70,12 @@ int main(void)
     start.capabilities[0]=(HANDLE)123;start.capabilities[1]=(HANDLE)456;
     {
         HANDLE target=NULL,receipt=NULL;DWORD request=0,before=created;
-        if(run16_native_request_submit((HANDLE)1,NULL,&target,&receipt,&request)!=ERROR_INVALID_PARAMETER ||
+        if(launcher_submit((HANDLE)1,NULL,&target,&receipt,&request)!=ERROR_INVALID_PARAMETER ||
             created!=before)return 13; /* Parent reacquisition belongs to NTSRV. */
     }
     for(scenario=0;scenario<6;++scenario) {
         HANDLE target=NULL,receipt=NULL;DWORD error,result=0,request=0,before=created;
-        error=run16_native_request_submit((HANDLE)1,&start,&target,&receipt,&request);
+        error=launcher_submit((HANDLE)1,&start,&target,&receipt,&request);
         printf("native submission scenario=%lu error=%lu expected=%lu\n",scenario,error,expected[scenario]);
         if(error!=expected[scenario])return 2;
         if(!error) {
@@ -89,12 +89,12 @@ int main(void)
         DWORD wanted=scenario==6 ? 0 : scenario==7 ? ERROR_WRITE_FAULT : ERROR_BROKEN_PIPE;
         final_ready=CreateEventW(NULL,TRUE,FALSE,NULL);final_permission=CreateEventW(NULL,TRUE,FALSE,NULL);
         if(!final_ready || !final_permission)return 5;
-        error=run16_native_request_submit((HANDLE)1,&start,&target,&receipt,&request);
+        error=launcher_submit((HANDLE)1,&start,&target,&receipt,&request);
         if(error || WaitForSingleObject(target,5000)!=WAIT_OBJECT_0 ||
             !GetExitCodeProcess(target,&result) || result!=37)return 6;
         if(WaitForSingleObject(final_ready,0)!=WAIT_TIMEOUT || WaitForSingleObject(receipt,0)!=WAIT_TIMEOUT)return 7;
         if(!SetEvent(final_permission))return 8;
-        result=0;error=run16_native_request_finish(request,&result,&completed);
+        result=0;error=OpenNtBaseClientFinishNativeRequest(request,&result,&completed);
         if(error!=wanted || result!=37 || !completed ||
             WaitForSingleObject(completion_thread,5000)!=WAIT_OBJECT_0 ||
             !GetExitCodeThread(completion_thread,&thread_result) || thread_result)return 9;
@@ -105,7 +105,7 @@ int main(void)
     scenario=12;
     {
         DWORD result=99,completed=99;
-        if(run16_native_request_finish(91,&result,&completed)!=ERROR_PROCESS_ABORTED || result || completed)return 11;
+        if(OpenNtBaseClientFinishNativeRequest(91,&result,&completed)!=ERROR_PROCESS_ABORTED || result || completed)return 11;
         puts("PASS broker failure returned with cleared result, no dead-channel read");
     }
     FreeEnvironmentStringsW(environment);

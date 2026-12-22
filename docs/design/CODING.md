@@ -226,19 +226,20 @@ common approval. No duplicate startup owner is retained.
 No generic spawn/remote-handle-duplication service, additional common root, helper,
 mirror change or NTCON-owned worker policy is admitted.
 
-`run16-exe/bootstrap_client.c` and `native_request_client.c` own the finite
-`frontend-client.lib`. Packet validation is selected from common/codec;
+The launcher links the common/base_srv launch transactions directly.
+Run16 owns command admission and service bootstrap. The shared client
+uses common/codec for packet validation.
 `ntvwm-exe/native_process.[ch]` is the separately selected restricted-handle
 resource/CreateProcess primitive used by NTVWM and execution fixtures. It
 does not implement broker startup, submission, policy or lifecycle. Run16
 does not link that unused target-creation object.
-NTCON does not link the launcher-owned client archive or target creation. Local startup/client declarations remain
+NTCON does not link launcher transactions or target creation. Local startup/client declarations remain
 with their implementation owners; copied wire declarations live in common/protocol.
 No private NTCON/NTVWM implementation root is a shared startup source owner.
 
-NTCON and NTSRV do not include Run16's private `frontend_bootstrap.h`.
-Its local returned-reference bookkeeping has only launcher consumers and
-stays private; shared frontend declarations come from common/protocol.
+The caller holds a launch scope for one invocation. Its client releases
+owned references after Console restoration. NTCON and NTSRV consume the
+shared protocol without linking that client.
 
 Cross-component wire declarations and service IDL have one owner: common/protocol.
 Control RPC and direct worker I/O pipes remain separate protocols; no obsolete

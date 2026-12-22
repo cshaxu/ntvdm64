@@ -34,7 +34,7 @@ assert(!/^DWORD OpenNtBaseClient(?:RegisterEmbeddedFrontend|RegisterFrontendRoot
     .test(read('src/common/base_srv/base_rpc_client_core.c')), 'Frontend role implementation belongs to frontend_client.c');
 for (const owner of ['ntcon-exe', 'ntsrv-exe', 'ntvwm-exe']) {
     for (const file of sources(owner)) {
-        assert(!/#include\s*[<"][^>"\r\n]*run16-exe\/(?:frontend_bootstrap|native_launch)\.h[>"]/i.test(read(file)),
+        assert(!/#include\s*[<"][^>"\r\n]*run16-exe\/[^>"]+\.h[>"]/i.test(read(file)),
             'Launcher-private header escaped ownership: ' + file);
     }
 }
@@ -57,14 +57,14 @@ const service = ['base_service.c', 'service_core.c', 'worker_registry.c', 'front
     'native_commands.c', 'lifecycle.c', 'management.c'].map(name => 'src/ntsrv-exe/opennt/source/' + name);
 for (const file of ['src/common/protocol/service.idl', 'src/common/base_srv/base_rpc_client_core.c',
     'src/common/base_srv/frontend_client.c', 'src/common/base_srv/base_rpc_client_launch.c',
-    ...service, 'src/run16-exe/native_request_client.c']) {
+    ...service, 'src/common/base_srv/native_submit.c', 'src/common/base_srv/launcher.c', 'src/common/base_srv/vdm_launch.c']) {
     assert(!/SubmitFrontendChannel|TakeFrontendChannel/i.test(read(file)), 'Retired frontend execution entry remains: ' + file);
 }
 for (const file of ['src/common/protocol/frontend_protocol.h', ...service, 'src/ntvwm-exe/execution.c']) {
     assert(!/native_request_completion|broker_native_completion_status|QueueNativeChannel|TakeWorkerChannel|native_request_header|native_request_reply|frontend_bootstrap_reply/i.test(read(file)),
         'Retired native/bootstrap control pipe protocol or test seam remains: ' + file);
 }
-const request = read('src/run16-exe/native_request_client.c');
+const request = read('src/common/base_srv/native_submit.c') + read('src/common/base_srv/launcher.c');
 assert(/OpenNtBaseClientSubmitNativeRequest/i.test(request) &&
     !/CreateNamedPipe|CreateFile|native_request_transfer|WriteFile|ReadFile/i.test(request),
     'Launcher native submission must remain a service client');

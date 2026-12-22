@@ -8,10 +8,9 @@ static const common_frontend_key fixture_frontend={7,11};
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "run16-exe/frontend_scope.h"
+#include "common/base_srv/launcher.h"
 #include "ntcon-exe/console_channel.h"
 #include "ntcon-exe/session_service.h"
-#include "run16-exe/frontend_bootstrap.h"
 #include "common/protocol/command_environment.h"
 #include "common/protocol/frontend_lifecycle.h"
 
@@ -44,26 +43,16 @@ static HANDLE fault_seen,quiesced_seen,restore_seen;
 static DWORD fault_reports,fault_report_error,restore_error,restore_calls;
 const frontend_base_ops frontend_console_ops={frontend_retire_console,frontend_prepare_requests};
 HANDLE frontend_session_ready(frontend_session *value){CHECK(value);return ready;}
-static DWORD fixture_frontend_start(PCWSTR image,frontend_connection *connection)
-{
-    DWORD error;
-    CHECK(wcsstr(image,L"ntcon.exe")!=NULL);
-    ZeroMemory(connection,sizeof(*connection));
-    notification=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(notification);++registrations;
-    CHECK(DuplicateHandle(GetCurrentProcess(),notification,GetCurrentProcess(),&connection->capability,SYNCHRONIZE,TRUE,0));
-    CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),&connection->process,SYNCHRONIZE,FALSE,0));
-    retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(retirement_state);
-    error=frontend_service_start_process(&fixture_frontend,notification,retirement_state,&fixture_service);
-    return error;
-}
 DWORD OpenNtBaseClientStartFrontend(uint64_t window,BOOL borrowed,HANDLE *root,
     HANDLE *capability,HANDLE *restored)
 {
-    frontend_connection value={0};DWORD error;
-    (void)window;(void)borrowed;
-    error=fixture_frontend_start(L"ntcon.exe",&value);
-    *root=value.process;*capability=value.capability;*restored=NULL;
-    return error;
+    (void)window;CHECK(borrowed);
+    *restored=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(*restored);
+    notification=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(notification);++registrations;
+    CHECK(DuplicateHandle(GetCurrentProcess(),notification,GetCurrentProcess(),capability,SYNCHRONIZE,TRUE,0));
+    CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),root,SYNCHRONIZE,FALSE,0));
+    retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(retirement_state);
+    return frontend_service_start_process(&fixture_frontend,notification,retirement_state,&fixture_service);
 }
 DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum frontend_notice action)
 {
@@ -81,13 +70,6 @@ DWORD OpenNtBaseClientFrontendNotice(const common_frontend_key *key,enum fronten
 }
 DWORD OpenNtBaseClientWaitFrontendConsoleRestored(void)
 { ++completion_calls;return completion_error; }
-void frontend_bootstrap_release(frontend_connection *connection)
-{
-    if(connection->capability)CloseHandle(connection->capability);
-    if(connection->restored)CloseHandle(connection->restored);
-    if(connection->process)CloseHandle(connection->process);
-    ZeroMemory(connection,sizeof(*connection));
-}
 /* This fixture exercises scope/channel lifetime, not native presentation. */
 struct frontend_session { DWORD unused; };
 DWORD frontend_session_create(frontend_session **out)
@@ -101,6 +83,11 @@ DWORD frontend_session_drain(frontend_session *value)
 { (void)value;CHECK(retirement_mode);InterlockedIncrement(&drain_calls);return 0; }
 DWORD OpenNtBaseClientBrokerProcess(HANDLE *server)
 {
+    if(native_mode && diagnostic_target){
+        DWORD flags;
+        CHECK(!GetHandleInformation(diagnostic_target,&flags) && GetLastError()==ERROR_INVALID_HANDLE);
+        diagnostic_target=NULL;
+    }
     return DuplicateHandle(GetCurrentProcess(),failed_broker ? failed_broker : GetCurrentProcess(),GetCurrentProcess(),server,
         SYNCHRONIZE,FALSE,0) ? ERROR_SUCCESS : GetLastError();
 }
@@ -116,9 +103,9 @@ DWORD OpenNtBaseClientRetireWorkerlessFrontend(const common_frontend_key *key,DW
     return ERROR_SUCCESS;
 }
 DWORD frontend_session_destroy(frontend_session *value) { if(value)HeapFree(GetProcessHeap(),0,value);return 0; }
-DWORD run16_native_request_submit(HANDLE capability,const run16_native_start *start,HANDLE *out,HANDLE *receipt,DWORD *request)
+DWORD OpenNtBaseClientSubmitNativeRequest(DWORD op,HANDLE capability,VDM_NATIVE *start,HANDLE *out,HANDLE *receipt,DWORD *request)
 {
-    (void)capability;(void)start;*out=*receipt=NULL;*request=0;
+    CHECK(op==OPENNT_BASE_NATIVE_REQUEST_LAUNCH && capability && !native_launch_validate(start));*out=*receipt=NULL;*request=0;
     if(!native_mode)return ERROR_NOT_SUPPORTED;
     ++submit_calls;
     if(submit_error)return submit_error;
@@ -128,7 +115,7 @@ DWORD run16_native_request_submit(HANDLE capability,const run16_native_start *st
     *receipt=CreateEventW(NULL,TRUE,TRUE,NULL);CHECK(*receipt);
     *request=41;return ERROR_SUCCESS;
 }
-DWORD run16_native_request_finish(DWORD request,DWORD *exit_code,DWORD *completed)
+DWORD OpenNtBaseClientFinishNativeRequest(DWORD request,DWORD *exit_code,DWORD *completed)
 {
     CHECK(native_mode && request==41);
     *completed=native_error!=ERROR_PROCESS_ABORTED;
@@ -300,17 +287,21 @@ static void service_controls_fault(void)
     fault_mode=FALSE;InterlockedExchange(&broker_shutdown,0);
     puts("PASS frontend fault reports once; no local retirement; service orders return/final close; service loss exits; failed report/restore never acknowledges success");
 }
-static DWORD fixture_scope_begin(run16_frontend_scope **output,BOOL gui)
+static DWORD join(LaunchScope *scope,BOOL gui)
 {
-    run16_frontend_seed seed;
-    DWORD error=run16_frontend_seed_read(&seed);
-    if(!error)error=run16_frontend_scope_begin_seeded(output,&seed,gui,FALSE);
-    run16_frontend_seed_release(&seed);
-    return error;
+    DWORD result;
+    *scope=(LaunchScope){0};
+    result=launcher_attach(scope,FALSE,NULL,NULL,!gui,FALSE);
+    if(result){
+        DWORD calls=completion_calls;
+        BOOL release=scope->attached;
+        CHECK(!launcher_finish(scope) && completion_calls==calls+(DWORD)release);
+    }
+    return result;
 }
 int main(void)
 {
-    run16_frontend_scope *scope=NULL,*inner=NULL;
+    LaunchScope scope,inner;
     HANDLE execution;
     char frontend_text[32],execution_text[32],retained_text[32];
     DWORD i;
@@ -320,62 +311,65 @@ int main(void)
         const char *invalid[]={"0","-1","12junk","10000000000000000"};
         for(i=0;i<ARRAYSIZE(invalid);++i) {
             CHECK(SetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",invalid[i]));
-            CHECK(fixture_scope_begin(&inner,TRUE)==ERROR_INVALID_DATA && !inner);
+            CHECK(join(&inner,TRUE)==ERROR_INVALID_DATA && !inner.attached);
         }
         CHECK(SetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY","123456789abcdef0"));
 #ifdef _WIN64
-        CHECK(fixture_scope_begin(&inner,TRUE)==ERROR_ACCESS_DENIED && !inner);
+        CHECK(join(&inner,TRUE)==ERROR_ACCESS_DENIED && !inner.attached);
         CHECK(observed_capability==(ULONG_PTR)UINT64_C(0x123456789abcdef0));
 #else
-        CHECK(fixture_scope_begin(&inner,TRUE)==ERROR_INVALID_DATA && !inner);
+        CHECK(join(&inner,TRUE)==ERROR_INVALID_DATA && !inner.attached);
 #endif
         retains=0;
         CHECK(SetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",NULL));
     }
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE","1"));
-    CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_INVALID_DATA && !inner && !registrations);
+    CHECK(join(&inner,FALSE)==ERROR_INVALID_DATA && !inner.attached && !registrations);
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE",NULL));
     InitializeCriticalSection(&lock);
     ready=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(ready);
     disconnect_seen=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(disconnect_seen);
-    CHECK(fixture_scope_begin(&scope,FALSE)==0);
-    CHECK(scope && !run16_frontend_scope_capability(NULL));
+    CHECK(join(&scope,FALSE)==0);
+    CHECK(scope.attached && scope.capability && scope.owned);
     CHECK(registrations==1);
-    CHECK(GetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",frontend_text,sizeof(frontend_text)));
-    CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_ACCESS_DENIED && !inner);
+    CHECK(!GetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",frontend_text,sizeof(frontend_text)) &&
+        GetLastError()==ERROR_ENVVAR_NOT_FOUND);
+    sprintf_s(frontend_text,sizeof(frontend_text),"%llx",(unsigned long long)(ULONG_PTR)scope.capability);
+    CHECK(SetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",frontend_text));
+    CHECK(join(&inner,FALSE)==ERROR_ACCESS_DENIED && !inner.attached);
     CHECK(registrations==1 && retains==1 && !bindings);
     retain_error=ERROR_PIPE_NOT_CONNECTED;
-    CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_PIPE_NOT_CONNECTED && !inner && registrations==1);
+    CHECK(join(&inner,FALSE)==ERROR_PIPE_NOT_CONNECTED && !inner.attached && registrations==1);
     retain_error=ERROR_SUCCESS;
-    CHECK(fixture_scope_begin(&inner,FALSE)==0 && inner);
-    run16_frontend_scope_end(inner);inner=NULL;
+    CHECK(join(&inner,FALSE)==0 && inner.attached && inner.capability==scope.capability);
+    CHECK(!launcher_finish(&inner));
     CHECK(registrations==1 && !created && !stopped && !bindings);
     execution=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(execution);
     sprintf_s(execution_text,sizeof(execution_text),"%lx",(unsigned long)(ULONG_PTR)execution);
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE",execution_text));
-    CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_ACCESS_DENIED && !inner);
+    CHECK(join(&inner,FALSE)==ERROR_ACCESS_DENIED && !inner.attached);
     CHECK(registrations==1 && bindings==1);
     expected_execution=execution;
-    CHECK(fixture_scope_begin(&inner,FALSE)==0 && inner);
-    run16_frontend_scope_end(inner);inner=NULL;
+    CHECK(join(&inner,FALSE)==0 && inner.attached && inner.capability==scope.capability);
+    CHECK(!launcher_finish(&inner));
     CHECK(registrations==1 && bindings==2 && !created && !stopped);
     {
         HANDLE saved=GetStdHandle(STD_OUTPUT_HANDLE),endpoint=CreateEventW(NULL,TRUE,FALSE,NULL);
         HANDLE read_pipe,write_pipe;
         CHECK(endpoint && SetStdHandle(STD_OUTPUT_HANDLE,endpoint));
         CHECK(SetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,"2"));
-        CHECK(fixture_scope_begin(&inner,FALSE)==0 && inner);
-        CHECK(run16_frontend_scope_has_execution(inner) && run16_frontend_scope_console_mask(inner)==2);
+        CHECK(join(&inner,FALSE)==0 && inner.attached && inner.capability==scope.capability);
+        CHECK(inner.nested && inner.mask==2);
         CHECK(!GetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,retained_text,sizeof(retained_text)) && GetLastError()==ERROR_ENVVAR_NOT_FOUND);
-        run16_frontend_scope_end(inner);inner=NULL;
+        CHECK(!launcher_finish(&inner));
         CHECK(CreatePipe(&read_pipe,&write_pipe,NULL,0) && SetStdHandle(STD_OUTPUT_HANDLE,write_pipe));
         CHECK(SetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,"2"));
-        CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_INVALID_HANDLE && !inner);
+        CHECK(join(&inner,FALSE)==ERROR_INVALID_HANDLE && !inner.attached);
         CHECK(SetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,"0"));
-        CHECK(fixture_scope_begin(&inner,FALSE)==0 && run16_frontend_scope_console_mask(inner)==0);
-        run16_frontend_scope_end(inner);inner=NULL;
+        CHECK(join(&inner,FALSE)==0 && inner.mask==0);
+        CHECK(!launcher_finish(&inner));
         CHECK(SetEnvironmentVariableA(CONSOLE_COMMAND_STREAMS_ENV,"8"));
-        CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_INVALID_DATA && !inner);
+        CHECK(join(&inner,FALSE)==ERROR_INVALID_DATA && !inner.attached);
         CHECK(SetStdHandle(STD_OUTPUT_HANDLE,saved));
         CloseHandle(endpoint);CloseHandle(read_pipe);CloseHandle(write_pipe);
         puts("PASS one-hop stream roles consumed; actual pipes cannot be reclassified as Console endpoints");
@@ -385,30 +379,29 @@ int main(void)
     CHECK(GetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",retained_text,sizeof(retained_text)) &&
         !strcmp(retained_text,frontend_text));
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE","not-a-handle"));
-    CHECK(fixture_scope_begin(&inner,FALSE)==ERROR_INVALID_DATA && !inner && registrations==1);
+    CHECK(join(&inner,FALSE)==ERROR_INVALID_DATA && !inner.attached && registrations==1);
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE",NULL));
     CloseHandle(execution);
     puts("PASS inner joins without frontend ownership; orphan, invalid and disconnected capabilities never promote to root");
     {
         static const DWORD errors[]={0,ERROR_WRITE_FAULT,ERROR_PROCESS_ABORTED};
-        run16_native_start start={0};DWORD case_index,flags,result,completed,before,after;
+        DWORD case_index,result,before,after;
         CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
         native_mode=TRUE;
         submit_error=ERROR_NOT_READY;submit_calls=0;
-        CHECK(run16_frontend_scope_launch_native(scope,&start,OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI)==ERROR_NOT_READY);
+        CHECK(launcher_native(&scope,NULL,L"cmd",OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,TRUE)==ERROR_NOT_READY);
         CHECK(submit_calls==1);submit_error=0;
         for(case_index=0;case_index<ARRAYSIZE(errors);++case_index) {
             native_error=errors[case_index];
-            CHECK(!run16_frontend_scope_launch_native(scope,&start,OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI));
-            CHECK(!GetHandleInformation(diagnostic_target,&flags) && GetLastError()==ERROR_INVALID_HANDLE);
-            result=completed=99;
-            CHECK(run16_frontend_scope_wait_native(scope,&result,&completed)==native_error);
-            CHECK(completed==(DWORD)(native_error!=ERROR_PROCESS_ABORTED));
-            CHECK(result==(completed ? 37u : 0u));
+            result=launcher_native(&scope,NULL,L"cmd",OPENNT_BASE_NATIVE_LAUNCH_WIN32_CUI,TRUE);
+            CHECK(result==(native_error ? native_error : 37u) && !diagnostic_target);
+            CHECK(submit_calls==case_index+2);
             {
+                LaunchScope lease={0};
+                CHECK(!launcher_attach(&lease,TRUE,scope.capability,NULL,TRUE,FALSE));
                 DWORD calls=completion_calls;
                 completion_error=case_index ? ERROR_TIMEOUT : ERROR_SUCCESS;
-                CHECK(run16_frontend_scope_finish(scope)==completion_error);
+                CHECK(launcher_finish(&lease)==completion_error);
                 CHECK(completion_calls==calls+1);
                 completion_error=0;
             }
@@ -420,9 +413,9 @@ int main(void)
             HANDLE receipt=CreateEventW(NULL,TRUE,FALSE,NULL);
             failed_broker=CreateEventW(NULL,TRUE,TRUE,NULL);
             CHECK(receipt && failed_broker);
-            CHECK(run16_wait_direct_event(receipt)==ERROR_INVALID_HANDLE);
+            CHECK(launcher_wait(NULL,receipt)==ERROR_INVALID_HANDLE);
             CHECK(SetEvent(receipt));
-            CHECK(run16_wait_direct_event(receipt)==ERROR_INVALID_HANDLE);
+            CHECK(launcher_wait(NULL,receipt)==ERROR_INVALID_HANDLE);
             CloseHandle(receipt);CloseHandle(failed_broker);failed_broker=NULL;
             puts("PASS submission never retries; service death returns original error without any worker/frontend wait");
         }
@@ -440,7 +433,8 @@ int main(void)
         CHECK(WaitForSingleObject(disconnect_seen,5000)==WAIT_OBJECT_0);
         CHECK(!channels[i] && disconnects==i+1);
     }
-    run16_frontend_scope_end(scope);
+    CHECK(SetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",NULL));
+    CHECK(!launcher_finish(&scope));
     CHECK(channels[COUNT-1] && WaitForSingleObject(channels[COUNT-1]->thread,0)==WAIT_TIMEOUT);
     CHECK(!frontend_service_close(fixture_service));
     CloseHandle(retirement_state);retirement_state=NULL;

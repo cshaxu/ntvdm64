@@ -44,7 +44,7 @@ const wrongMap = ' 0001:00000010 ntvdm_base_client 00000010 f wrong.obj\n' +
 assert.throws(() => checkDispatcher(launcherSources, wrongMap), /Launcher BASE entry/);
 for (const file of ['src/common/base_srv/base_rpc_client_core.c',
   'src/common/base_srv/base_rpc_client_launch.c',
-  'tools/build/native-family/frontend.cmake', 'tools/build/native-family/launcher.cmake']) {
+  'tools/build/native-family/base-srv.cmake', 'tools/build/native-family/frontend.cmake', 'tools/build/native-family/launcher.cmake']) {
   assert(!fs.readFileSync(file, 'utf8').includes('OPENNT_BASE_RPC_FRONTEND_ONLY'), `Conditional remains: ${file}`);
 }
 console.log(JSON.stringify({result:'PASS', frontendSources:frontendSources.length,

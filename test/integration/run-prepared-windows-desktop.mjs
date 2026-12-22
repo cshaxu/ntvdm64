@@ -20,7 +20,7 @@ export async function runGuestCommand(name, args, out, log, timeout = 180000) {
 export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Observer, OutputRoot, Case, Windows95 = false,
     Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, FullscreenKey = false, PromptPair = false, SurfaceObserver, FatLog,
     RegistrySnapshotMonitor, RegistrySnapshotMarker, MatrixMonitor = RegistrySnapshotMonitor, CaptureWindows = false, CloseSerialWarning = false,
-    RetiredNativeCommandMarker, ObserverEnvironment = process.env, RuntimeWatch, OnStage, TimeoutMs = 150000 }) {
+    RetiredNativeCommandMarker, ObserverEnvironment = process.env, RuntimeWatch, OnStage, TimeoutMs = 150000, TimeoutSurface }) {
     assert.equal(Boolean(RegistrySnapshotMonitor), Boolean(RegistrySnapshotMarker), 'Registry snapshot requires a monitor and marker');
     assert(/^(std|386)-dosonly[01]$/.test(Case), 'Unknown prepared Windows profile');
     assert(Number.isInteger(TimeoutMs) && TimeoutMs >= 10000 && TimeoutMs <= 600000, 'Invalid desktop timeout');
@@ -135,11 +135,11 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
             }).then(result => ({ result }), error => ({ error })).finally(() => { done = true; });
             let serialClosed = false;
             try {
-                const surface = SurfaceObserver && fs.realpathSync(SurfaceObserver);
+                const surface = (SurfaceObserver || TimeoutSurface) && fs.realpathSync(SurfaceObserver || TimeoutSurface);
                 const frontend = path.join(binary, 'ntcon.exe').toLowerCase();
                 let surfaceCount = 0;
                 let registryCaptured = false;
-                while (!done && (inspector || RuntimeWatch || (RegistrySnapshotMonitor && !registryCaptured))) {
+                while (!done && (inspector || TimeoutSurface || RuntimeWatch || (RegistrySnapshotMonitor && !registryCaptured))) {
                     if (inspector && observerPid && !done) {
                         const windows = readPrivateDesktopWindows(inspector, observerPid, CloseSerialWarning && !serialClosed ? 8 : 0);
                         if (windows !== undefined && (CaptureWindows || SurfaceObserver)) {
@@ -158,7 +158,9 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                         registryCaptured = true;
                     }
                     if (RuntimeWatch && observerPid) await RuntimeWatch.sample(stage, binary, observerPid);
-                    if (surface && surfaceCount < 40 && observerPid && !done) {
+                    // Capture the guest before the observer retires a timed-out desktop.
+                    if (surface && observerPid && !done && (SurfaceObserver ? surfaceCount < 40 :
+                        !surfaceCount && Date.now() - started >= TimeoutMs - 10000)) {
                         const rows = runtimePackageUsers(observer, stage).split(/\r?\n/).map(line => line.split('\t'));
                         const current = rows.filter(([, image]) => image?.toLowerCase() === frontend);
                         if (current.length === 1) {

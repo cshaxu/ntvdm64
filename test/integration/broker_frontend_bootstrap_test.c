@@ -7,7 +7,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include <windows.h>
 #include <tlhelp32.h>
 #include <stdio.h>
-#include "run16-exe/native_request_client.h"
+#include "common/base_srv/launcher.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "common/codec/native_launch.h"
 #include "common/protocol/frontend_lifecycle.h"
@@ -177,7 +177,7 @@ static DWORD native_worker_result(HANDLE worker,HANDLE capability,BOOL completed
     start.application=image;start.command=command;start.directory=directory;
     start.environment=environment;start.console_mask=7;
     /* Same one-shot admission as Run16: NTSRV owns readiness and I/O binding. */
-    error=run16_native_request_submit(capability,&start,&target,&receipt,&request);
+    error=launcher_submit(capability,&start,&target,&receipt,&request);
     if(error)goto done;
     if(!target || !receipt || !request || (!completed && WaitForSingleObject(target,0)!=WAIT_TIMEOUT))
         {error=ERROR_INVALID_DATA;goto done;}
@@ -190,9 +190,11 @@ static DWORD native_worker_result(HANDLE worker,HANDLE capability,BOOL completed
     if(control && WaitForSingleObject(control,5000)!=WAIT_OBJECT_0){error=ERROR_TIMEOUT;goto done;}
     /* The receipt is now broker-owned, not inferred from the killed process.
      * A wrong request cannot consume the latched result. */
-    error=run16_native_request_finish(request+1,&result,&target_completed);
+    result=target_completed=99;
+    error=OpenNtBaseClientFinishNativeRequest(request+1,&result,&target_completed);
     if(error!=ERROR_NOT_FOUND || target_completed || result){error=ERROR_INVALID_DATA;goto done;}
-    error=run16_native_request_finish(request,&result,&target_completed);
+    result=target_completed=99;
+    error=OpenNtBaseClientFinishNativeRequest(request,&result,&target_completed);
     printf("native finish: status=%lu result=%lu target-completed=%lu\n",
         error,result,target_completed);
     if(!kill_worker && error!=expected_io){error=ERROR_INVALID_DATA;goto done;}
@@ -202,7 +204,8 @@ static DWORD native_worker_result(HANDLE worker,HANDLE capability,BOOL completed
     if(completed ? (error && error!=expected_io && error!=ERROR_BROKEN_PIPE && error!=ERROR_PROCESS_ABORTED) || result!=37 || target_completed!=TRUE :
         error!=ERROR_PROCESS_ABORTED || result || target_completed)
         {error=ERROR_INVALID_DATA;goto done;}
-    error=run16_native_request_finish(request,&result,&target_completed);
+    result=target_completed=99;
+    error=OpenNtBaseClientFinishNativeRequest(request,&result,&target_completed);
     if(error!=ERROR_NOT_FOUND || target_completed || result){error=ERROR_INVALID_DATA;goto done;}
     puts(!kill_worker ? "PASS real native command completed; worker authenticated before service-loss injection" : completed ?
         "PASS actual target result 37 retained across worker rundown; wrong receipt denied; result consumed once" :

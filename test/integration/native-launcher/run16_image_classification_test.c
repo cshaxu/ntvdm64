@@ -1,5 +1,5 @@
 /* Host comparison against installed executables, files and suspended children. */
-#include "run16-exe/image_classification.h"
+#include "run16-exe/admission.h"
 #include "lib-win32/process-image/native_image.h"
 #include "lib-win32/file/native_path.h"
 #include <stdio.h>

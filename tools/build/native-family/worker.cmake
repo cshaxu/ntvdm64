@@ -1,5 +1,6 @@
 # Explicit source and link composition; no reference graph is consumed.
 set(native_flags "${family_flags} /I \"${NTVDM_REPO}/src/lib-nxvm\" /I \"${NTVDM_REPO}/src\" /I obj/basesrv")
+include(base-srv.cmake)
 family_unit("obj/worker-base/connection.obj" "${NTVDM_REPO}/src/worker-base/connection.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/worker-base/publication.obj" "${NTVDM_REPO}/src/compat/private/publication.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
 family_unit("obj/worker-base/input_watch.obj" "${NTVDM_REPO}/src/worker-base/input_watch.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
@@ -21,50 +22,12 @@ family_unit("obj/ntvwm/console_state.obj" "${NTVDM_REPO}/src/ntvwm-exe/console_s
 family_unit("obj/ntvwm/execution.obj" "${NTVDM_REPO}/src/ntvwm-exe/execution.c" "${native_flags} /we4013 /I \"${CMAKE_BINARY_DIR}/frontend-font\" /I frontend-font /O2" "obj/basesrv/service.h")
 family_unit("obj/ntvwm/native_process.obj" "${NTVDM_REPO}/src/ntvwm-exe/native_process.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/common/native-hook/installer.obj" "${NTVDM_REPO}/src/common/native-hook/installer.c" "${native_flags} /std:c11 /O2 /Gy /we4013 /DWIN32_LEAN_AND_MEAN /O2" "obj/basesrv/service.h")
-family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "")
 family_archive("common-native-hook-installer.lib"
   "obj/common/native-hook/installer.obj" "obj/common/native_image.obj")
-family_unit("obj/common/native-hook/context.obj" "${NTVDM_REPO}/src/common/native-hook/context.c" "${native_flags} /std:c11 /O2 /Gy /we4013 /DWIN32_LEAN_AND_MEAN /O2" "obj/basesrv/service.h")
-family_unit("obj/common/native-hook/packet.obj" "${NTVDM_REPO}/src/common/native-hook/packet.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_archive("common-native-hook-context.lib"
-  "obj/common/native-hook/context.obj" "obj/common/native-hook/packet.obj")
 family_win32(process-launch)
-family_win32(process-image)
-family_win32(process-hook)
 family_win32(handle)
-family_win32(file)
-family_unit("obj/run16/rpc_client_core.obj" "${NTVDM_REPO}/src/common/base_srv/base_rpc_client_core.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/native_command.obj" "${NTVDM_REPO}/src/common/base_srv/native_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/worker_control.obj" "${NTVDM_REPO}/src/common/base_srv/worker_control.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/frontend_rpc_client.obj" "${NTVDM_REPO}/src/common/base_srv/frontend_client.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_archive("base-rpc-client-core.lib"
-  "obj/run16/rpc_client_core.obj" "obj/common/frontend_rpc_client.obj"
-  "obj/common/native_command.obj" "obj/common/worker_control.obj")
-family_unit("obj/run16/stub.obj" "obj/basesrv/service_c.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/opennt-base-bindings/command.obj" "${NTVDM_REPO}/src/common/base_srv/base_command.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_archive("common-base-srv-bindings.lib"
   "obj/opennt-base-bindings/command.obj" "obj/common/native_image.obj")
-family_unit("obj/broker-transport/rpc_scope.obj" "${NTVDM_REPO}/src/common/base_srv/scope.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_archive("common-base-srv-transport.lib"
-  "obj/broker-transport/rpc_scope.obj")
-family_unit("obj/common/system_root.obj" "${NTVDM_REPO}/src/compat/private/roots.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
-family_archive("common-root.lib"
-  "obj/common/system_root.obj")
-family_unit("obj/common/rpc_memory_crt.obj" "${NTVDM_REPO}/src/common/rpc/memory_crt.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/management.obj" "${NTVDM_REPO}/src/common/rpc/management.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/interface_query.obj" "${NTVDM_REPO}/src/common/rpc/interface_query.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h" "obj/basesrv/rpc_management.h")
-family_unit("obj/common/rpc_management_stub.obj" "obj/basesrv/rpc_management_c.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h" "obj/basesrv/rpc_management.h")
-family_archive("common-rpc.lib"
-  "obj/common/rpc_memory_crt.obj" "obj/common/management.obj" "obj/common/interface_query.obj" "obj/common/rpc_management_stub.obj")
-family_win32(rpc)
-family_win32(pipe)
-family_win32(process-observation)
-family_unit("obj/common/native_launch.obj" "${NTVDM_REPO}/src/common/codec/native_launch.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_archive("common-codec.lib"
-  "obj/common/native_launch.obj")
-family_unit("obj/common/console_client.obj" "${NTVDM_REPO}/src/compat/private/transport.c" "${family_flags} /std:c11 /I \"${NTVDM_REPO}/src\" /O2")
-family_archive("common-console.lib"
-  "obj/common/console_client.obj")
 family_image("ntvwm.exe" "/nologo /machine:x64 /subsystem:console /entry:wmainCRTStartup /opt:ref"
   "worker-base.lib" "obj/ntvwm/next_command.obj" "obj/ntvwm/main.obj" "obj/ntvwm/presentation.obj" "obj/compat/native_console_publication.obj" "obj/compat/native_console_text_frame.obj" "obj/ntvwm/console_state.obj" "obj/ntvwm/execution.obj" "obj/ntvwm/native_process.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-launch.lib" "lib-process-image.lib" "lib-process-hook.lib" "lib-handle.lib" "lib-file.lib" "base-rpc-client-core.lib" "obj/run16/stub.obj" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/ntvwm_execution_lifetime.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_execution_lifetime_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")

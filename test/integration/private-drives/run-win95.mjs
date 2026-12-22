@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { scratchDirectory, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { buildFixture, scratchDirectory, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { packageBinaryRoot, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
-import { mappedInstall, defaultGuestInstallRoots, freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
+import { guestWindowsPath, mappedInstall, defaultGuestInstallRoots, freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 
 const { PackageRoot, InstallSource = defaultGuestInstallRoots['95'], OutputRoot, Observer, W9xfat = '0', NoMapping = '0' } =
@@ -18,9 +19,31 @@ const source = fs.realpathSync(InstallSource);
 const packageRoot = fs.realpathSync(PackageRoot);
 const destination = freshGuestProbePath('95', source);
 const release = path.join(repo, 'assets/release');
-const image = noMapping ? undefined : fs.realpathSync(path.join(fixtureRoot, w9xfat ? 'setup-addon/MULTIPM.EXE' : 'W31MAP.EXE'));
 assert(fs.existsSync(path.join(process.env.SystemRoot, 'win.ini')), 'Hidden-host-file control is absent');
 const out = OutputRoot ? freshEvidence('OutputRoot', ['--output-root', OutputRoot]) : scratchDirectory('win95');
+const image = noMapping ? undefined : w9xfat ? path.join(out, 'MULTIPM.EXE') : path.join(fixtureRoot, 'W31MAP.EXE');
+const exitTrace = path.join(destination, 'PATCH/EXITRET.BIN');
+
+// Check the offline guest Run key. An installed but disabled Internat must not block shutdown.
+function startsIndicator() {
+    const hive = path.join(destination, 'SYSTEM.DAT');
+    const decode = hex => Buffer.from(hex, 'hex').toString('latin1').replace(/\0+$/, '');
+    for (let cursor = 0; ; ) {
+        const page = execFileSync(path.join(release, 'reg.exe'), ['list', hive, String(cursor), '256'],
+            { windowsHide: true, timeout: 30000, encoding: 'ascii' }).trimEnd().split(/\r?\n/);
+        assert(page.shift().startsWith('HIVE\t'));
+        const [marker, next] = page.pop().split('\t');
+        assert.equal(marker, 'NEXT');
+        for (const line of page) {
+            const [, , type, key, , value] = line.split('\t');
+            if (type === '1' && decode(key).toLowerCase() === 'software\\microsoft\\windows\\currentversion\\run' &&
+                /^\s*"?(?:[^"]*\\)?internat\.exe"?(?:\s|$)/i.test(decode(value))) return true;
+        }
+        if (next === 'END') return false;
+        assert(+next === cursor + page.length && +next > cursor);
+        cursor = +next;
+    }
+}
 const copyRoot = path.join(out, 'install');
 const stage = path.join(out, 'package');
 const preflight = await runOwned(observer, ['--environment-check', '9', path.join(out, 'environment.txt')],
@@ -65,16 +88,30 @@ try {
     fs.copyFileSync(path.join(destination, 'SYSTEM.INI'), path.join(out, 'SYSTEM.INI'));
     fs.copyFileSync(path.join(destination, 'PATCH/WIN.PIF'), path.join(out, 'WIN.PIF'));
     const witness = path.join(c, w9xfat ? 'MULTIPM.TXT' : 'W31MAP.TXT');
+    const waitIndicator = w9xfat && startsIndicator();
+    if (w9xfat) {
+        assert(!fs.existsSync(exitTrace), 'Stale ExitWindows trace');
+        const args = ['-f', 'bin', '-I', 'test/integration/observation/', '-DW31_EXIT_RETURN_TRACE',
+            "-DW31_INSTALL='" + guestWindowsPath(destination) + "'", ...(waitIndicator ? ['-DMV_WAIT_INDICATOR'] : []),
+            'test/integration/private-drives/multivol-win.asm', '-o', image];
+        writeJson(path.join(out, 'probe.json'), { waitIndicator, args });
+        assert.equal((await runOwned('nasm.exe', args, {stdout: path.join(out, 'assemble.log')})).exit, 0);
+        assert.equal((await buildFixture(['x64', 'private-mouse-tools'], {stdout: path.join(out, 'surface-build.log')})).exit, 0);
+    }
     let matrix;
     try {
         matrix = await runPreparedWindowsDesktop({
             PackageRoot: stage, InstallRoot: destination, Observer: observer, OutputRoot: path.join(out, 'matrix'),
             Case: '386-dosonly0', Windows95: true, WindowsProbeImage: image, TimeoutMs: 90000,
+            TimeoutSurface: w9xfat ? path.join(repo, 'build/.ninja/fixtures-x64/mouse-tools/surface.exe') : undefined,
             FatLog: w9xfat ? path.join(out, 'w9xfat.log') : undefined
         });
     } finally {
         if (fs.existsSync(witness)) fs.copyFileSync(witness, path.join(out, 'guest-result.txt'));
+        if (w9xfat && fs.existsSync(exitTrace)) fs.copyFileSync(exitTrace, path.join(out, 'EXITRET.BIN'));
     }
+    if (w9xfat) assert.equal(fs.statSync(exitTrace).size, 2, 'Missing ExitWindows trace');
+    if (waitIndicator) assert.match(fs.readFileSync(witness, 'ascii'), /INDICATOR_SYNC=1\r\n$/);
     const guestFile = fs.existsSync(witness);
     const mapped = noMapping ? !guestFile : guestFile && (w9xfat
         ? /^WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE\r\nINDICATOR_SYNC=[01]\r\n$/.test(fs.readFileSync(witness, 'ascii'))

@@ -32,7 +32,7 @@ After publication, use the actual delivered package:
 ```powershell
 node test/integration/private-drives/run-multivol.mjs --package-root build/t490-s2/runtime
 node test/integration/private-drives/run-multivol.mjs --package-root build/t490-s2/runtime --missing-dll
-node test/integration/private-drives/run-win95.mjs --package-root build/t490-s2/runtime --fatcmp95 1
+node test/integration/private-drives/run-win95.mjs --package-root build/t490-s2/runtime --w9xfat 1
 ```
 
 The DOS test compares C/D ordinary-file bytes with FAT reads, checks INT25/26
@@ -47,6 +47,14 @@ The Windows test
 copies the current approved Win95 installation, runs the existing real desktop
 matrix, and tests the same two volumes through DPMI 0300 INT13 calls. It checks
 the ready record, file/sector witness and accepted Windows exit separately.
+The runner assembles MULTIPM in the case directory. If the copied SYSTEM.DAT
+registers INTERNAT.EXE in the machine Run key, the witness yields until the
+Indicator window responds to WM_NULL and requires INDICATOR_SYNC=1. Other
+installations keep the optional lookup. The existing 90-second desktop deadline
+also bounds startup synchronization. A late guest frame is requested ten
+seconds before timeout. EXITRET.BIN starts at FFFF immediately before
+ExitWindows and records AX only if the call returns. FFFF alone proves
+neither a shutdown nor a hang.
 The known Win95 return-code-one boundary is not described as normal exit zero.
 
 Tests use isolated packages and owned installation copies; shared installed

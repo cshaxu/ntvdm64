@@ -224,7 +224,7 @@ Object.assign(profiles, {
         target: 'frontend-scope-lifetime-test.exe', unitComponent: 'ntcon-exe', arches: ['x86', 'x64'],
         cases: [one('frontend-scope-lifetime-test', [/PASS completed channels reclaimed; live channel preserved; final join complete/],
             { source: 'test/integration/native-console/frontend_scope_lifetime_test.c' })],
-        after: ['src/ntcon-exe/session_service.c', 'src/run16-exe/frontend_scope.c', 'src/frontend-base/service.c']
+        after: ['src/ntcon-exe/session_service.c', 'src/common/base_srv/launcher.c', 'src/frontend-base/service.c']
     },
     'native-capture-unit': {
         productGraph: { x86: 'worker', x64: 'launcher' },
@@ -530,7 +530,7 @@ Object.assign(profiles, {
     'run16-launch-options': {
         unitComponent: 'run16-exe', worker: true, target: 'run16-launch-options-test.exe',
         cases: [one('run16-launch-options-test', [/RUN16-LAUNCH-OPTIONS-PASS/])],
-        before: () => ['test/run16-exe/run16_launch_options_test.c', 'src/run16-exe/launch_options.c']
+        before: () => ['test/run16-exe/run16_launch_options_test.c', 'src/run16-exe/admission.c']
     },
     'run16-broker-bootstrap': {
         unitComponent: 'run16-exe', worker: true, target: 'run16-broker-bootstrap-test.exe',

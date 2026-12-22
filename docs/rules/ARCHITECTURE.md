@@ -239,6 +239,9 @@ depend on product common, executable-private code or worker-base. Explicit runti
 NTVDM-provided module ABIs remain separate from source ownership. Shared
 BaseSrv client and transport mechanisms belong to common/base_srv; service
 authorization, task and lifecycle decisions remain NTSRV-owned.
+A single consumer may select a complete BaseSrv client transaction.
+Group it by protocol responsibility alongside its peers. Keep command
+policy in the caller and link only selected objects.
 
 ## Owner-approved synchronous callback composition - T483 S14
 

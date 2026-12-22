@@ -49,7 +49,7 @@ Within a layer the order below implies no dependency between peers.
 | [S26 closed](../etc/evidence/t513-s26.md) | F | ntsrv-exe | Rebuild service ownership and transactions from empty, challenge 3000 lines |
 | [S27 closed](../etc/evidence/t513-s27.md) | F | ntvdm-exe | Rebuild host composition and lifecycle from empty, challenge 1000 lines |
 | [S28 closed](../etc/evidence/t513-s28.md) | F | ntvwm-exe | Rebuild native worker and presentation from empty, challenge 1000 lines |
-| [S29](../etc/evidence/t513-s29.md) | F | run16-exe | Rebuild launcher admission and completion from empty, challenge 300 lines |
+| [S29](../etc/evidence/t513-s29.md) | F | run16-exe | Rebuild launcher from empty, 100–200 lines and about 500 fewer project lines |
 
 For S26–S29 derive contracts before implementation. Record retained code,
 whole-project cost, mirror deltas, performance and all seven quality checks.
