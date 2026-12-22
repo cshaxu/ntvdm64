@@ -2,29 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T513 S15** - F nthook-dll.
+**Active: M0 T513 S16** - F ntmon-exe.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S15 Ordinary Mode, P1-P4 |
+| Identifier Mode | M0 T513 S16 Ordinary Mode, P1-P4 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner accepted S14 and directed sequential minimum F reconstructions through S24. |
-| Objective | Reconstruct legacy application selection from both native call shapes. Keep native ABI and process management intact. |
+| Objective | Reconstruct snapshot-only monitoring, rendering and management while retaining all three groups and keyboard contracts. |
 | Non-goals | No mirror edits, moving complexity, weakening contracts or simultaneous admissions. |
-| Reference Baseline | e97b3d5cbc, 381 production lines. |
-| Files And ABI Surface | F nthook-dll and directly affected tests. |
+| Reference Baseline | e921f22fa1, 654 production lines. |
+| Files And ABI Surface | F ntmon-exe and directly affected tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | t513s15a from-F Large passed 46/46 gates in 288146 ms, 95 unit executions, both release sites. |
-| Expected Markers | Challenge 240 lines including exports. No C1 or C2 delta. |
+| Verification | t513s16a from-F Large passed 46/46 gates in 301403 ms, 95 unit executions, both release sites. |
+| Expected Markers | Challenge 350 lines, no UI change. No C1 or C2 delta. |
 | Asset Needs | Current product and acceptance fixtures. |
-| Reporting Requirements | [S15 evidence](../etc/evidence/t513-s15.md) |
+| Reporting Requirements | [S16 evidence](../etc/evidence/t513-s16.md) |
 | Stop Conditions | Preserve working features, ABI, performance and lifecycle authority. |
 | Exit Criteria | Seven quality checks, actual costs, applicable Full evidence, synchronized main. |
 | Original Owner Request | Rebuild remaining F components from minimal production requirements, one S per component. |
 | Similar-Issue Sweep | Review related paths, failure semantics, resource ownership and both widths where applicable. |
+
+## S15 Closure Record
+
+[S15](../etc/evidence/t513-s15.md) closed at e921f22fa1. Both sites, t513s15a F Large 46/46 and 95 unit executions, both CMD chains. 381 to 320 lines.
 
 ## S14 Closure Record
 

@@ -1,5 +1,4 @@
-#ifndef NTMON_TRACE_VIEW_H
-#define NTMON_TRACE_VIEW_H
+#pragma once
 #include <windows.h>
 #include "common/protocol/task_trace.h"
 typedef struct monitor_trace_row {uint32_t index;} monitor_trace_row;
@@ -13,4 +12,5 @@ static inline PCWSTR scrolled_text(PCWSTR text,DWORD offset)
     return text+(offset<length ? offset : length);
 }
 void monitor_trace_primary(const common_task_trace_node *,uint32_t,uint64_t,DWORD,WCHAR *,size_t);
-#endif
+PCWSTR monitor_kind(uint32_t);
+void monitor_elapsed(uint64_t,uint64_t,WCHAR *);

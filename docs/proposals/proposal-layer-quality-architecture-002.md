@@ -35,8 +35,8 @@ Within a layer the order below implies no dependency between peers.
 | [S12 closed](../etc/evidence/t513-s12.md) | E | frontend-base | Frontend instance state, handoff, cancellation and last reader |
 | [S13 closed](../etc/evidence/t513-s13.md) | E | worker-base | Shared worker connection, input, publication boundary and shutdown |
 | [S14 closed](../etc/evidence/t513-s14.md) | F | ntcon-exe | Console and Window adapters, capture, presentation and restoration |
-| [S15 audit](../etc/evidence/t513-s15.md) | F | nthook-dll | Both native widths, launch interception and shared classification |
-| S16 | F | ntmon-exe | Snapshot-only state, display and management requests |
+| [S15 closed](../etc/evidence/t513-s15.md) | F | nthook-dll | Both native widths, launch interception and shared classification |
+| [S16 audit](../etc/evidence/t513-s16.md) | F | ntmon-exe | Snapshot-only state, display and management requests |
 | S17 | F | ntsrv-exe | Binding authority, re-entry, completion, snapshots and retirement |
 | S18 | F | ntvdm-exe | Host composition, VM ownership and DOS/WOW teardown |
 | S19 | F | ntvdmd-dll | Debugger image assembly, exports and C2 provider |

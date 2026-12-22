@@ -4,11 +4,11 @@
 static ULONGLONG WINAPI fixture_ticks(void);
 static DWORD WINAPI fixture_wait(HANDLE,DWORD);
 static BOOL WINAPI fixture_input(HANDLE,PINPUT_RECORD,DWORD,LPDWORD);
-static BOOL WINAPI fixture_write(HANDLE,LPCWSTR,DWORD,COORD,LPDWORD);
+static BOOL WINAPI fixture_write(HANDLE,const CHAR_INFO *,COORD,COORD,PSMALL_RECT);
 #define GetTickCount64 fixture_ticks
 #define WaitForSingleObject fixture_wait
 #define ReadConsoleInputW fixture_input
-#define WriteConsoleOutputCharacterW fixture_write
+#define WriteConsoleOutputW fixture_write
 #define broker_rpc_capture_scope fixture_capture_scope
 #define wmain monitor_product_main
 #define common_rpc_task_snapshot fixture_task_snapshot
@@ -20,7 +20,7 @@ static BOOL WINAPI fixture_write(HANDLE,LPCWSTR,DWORD,COORD,LPDWORD);
 #undef GetTickCount64
 #undef WaitForSingleObject
 #undef ReadConsoleInputW
-#undef WriteConsoleOutputCharacterW
+#undef WriteConsoleOutputW
 #include <assert.h>
 #include <stddef.h>
 
@@ -38,12 +38,20 @@ static ULONG reply_count,close_calls;
 static DWORD reply_error,close_error;
 static DTASKMGR_KEY closed_key;
 static BOOL loop_test;
+static CHAR_INFO screen[MONITOR_COLUMNS*MONITOR_ROWS];
 static DWORD writes,last_writes,waits;
 static ULONGLONG clock_value;
 static unsigned loop_exit;
 static ULONGLONG WINAPI fixture_ticks(void){return loop_test ? clock_value : GetTickCount64();}
-static BOOL WINAPI fixture_write(HANDLE h,LPCWSTR text,DWORD count,COORD at,LPDWORD written)
-{ ++writes;return WriteConsoleOutputCharacterW(h,text,count,at,written); }
+static BOOL WINAPI fixture_write(HANDLE h,const CHAR_INFO *cells,COORD size,COORD at,PSMALL_RECT area)
+{
+    ++writes;
+    assert(size.X==80 && size.Y==25 && !at.X && !at.Y);
+    assert(!area->Left && !area->Top && area->Right==79 && area->Bottom==24);
+    if(h)return WriteConsoleOutputW(h,cells,size,at,area);
+    memcpy(screen,cells,sizeof(screen));
+    return TRUE;
+}
 static BOOL WINAPI fixture_input(HANDLE h,PINPUT_RECORD record,DWORD count,LPDWORD read)
 {
     if(!loop_test)return ReadConsoleInputW(h,record,count,read);
@@ -57,7 +65,7 @@ static DWORD WINAPI fixture_wait(HANDLE h,DWORD timeout)
     if(!loop_test)return WaitForSingleObject(h,timeout);
     assert(timeout==1000);++waits;clock_value+=timeout;
     if(waits==2 || waits==5)assert(writes==last_writes); /* Same snapshot/error: no repaint. */
-    else assert(writes>last_writes);
+    else assert(writes==last_writes+1);
     last_writes=writes;
     if(waits==2)reply_count=0; /* Removal must paint on the next sample. */
     if(waits==3)reply_error=ERROR_ACCESS_DENIED;
@@ -184,10 +192,10 @@ static void selection_and_input(void)
     assert(!handle_key(&state,NULL,0,VK_LEFT,0) && state.horizontal_offset==1);
 }
 
-static CHAR_INFO screen[MONITOR_COLUMNS*MONITOR_ROWS];
 static void capture(HANDLE output)
 {
     SMALL_RECT area={0,0,79,24};
+    if(!output)return;
     assert(ReadConsoleOutputW(output,screen,(COORD){80,25},(COORD){0,0},&area));
 }
 static void cell(int x,int y,WCHAR glyph,WORD attribute)
@@ -269,20 +277,21 @@ int wmain(int argc,WCHAR **argv)
     MONITOR_STATE state={0};
     DTASKMGR_WORKER items[24]={0};
     ULONG i;
-    if (argc==2 && !wcscmp(argv[1],L"--logic")) {
+    BOOL allocated=FALSE;
+    if(argc==2 && !wcscmp(argv[1],L"--logic")) {
         monitor_logic();
-        puts("PASS monitor logic: formatting, selection, trace and management actions");
-        return 0;
+        output=NULL;
+    } else {
+        if(argc!=1)return 2;
+        allocated=AllocConsole();
+        output=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
+            FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
+        assert(output!=INVALID_HANDLE_VALUE);
+        assert(SetConsoleWindowInfo(output,TRUE,&(SMALL_RECT){0,0,0,0}));
+        assert(SetConsoleScreenBufferSize(output,(COORD){80,25}));
     }
-    if (argc!=1) return 2;
-    BOOL allocated=AllocConsole();
-    output=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
-        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
-    assert(output!=INVALID_HANDLE_VALUE);
-    assert(SetConsoleWindowInfo(output,TRUE,&(SMALL_RECT){0,0,0,0}));
-    assert(SetConsoleScreenBufferSize(output,(COORD){80,25}));
     state.status=RPC_S_SERVER_UNAVAILABLE;
-    render(output,&state,NULL,0);
+    render(output,&state,NULL,0,NULL,0,0);
     capture(output);
     assert(state.rendered_rows==25);
     cell(0,0,L' ',MONITOR_TAB_ATTRIBUTE);
@@ -315,43 +324,43 @@ int wmain(int argc,WCHAR **argv)
     items[23].image[200]=0;
     state.status=ERROR_SUCCESS;
     state.selected_key=items[0].key;
-    render(output,&state,items,3);
+    render(output,&state,items,3,NULL,0,0);
     capture(output);
     cell(79,4,L' ',MONITOR_THUMB_ATTRIBUTE);
     state.selected_key=items[1].key;
-    render(output,&state,items,3);
+    render(output,&state,items,3,NULL,0,0);
     capture(output);
     assert(state.first_visible==0);
     cell(1,6,L'>',MONITOR_SELECTED_ATTRIBUTE);
     cell(79,4,L'\x2591',MONITOR_SCROLL_ATTRIBUTE);
     cell(79,6,L' ',MONITOR_THUMB_ATTRIBUTE);
     state.selected_key=items[2].key;
-    render(output,&state,items,3);
+    render(output,&state,items,3,NULL,0,0);
     capture(output);
     cell(79,5,L'\x2591',MONITOR_SCROLL_ATTRIBUTE);
     cell(79,8,L' ',MONITOR_THUMB_ATTRIBUTE);
     state.selected_key=items[1].key;
-    render(output,&state,items,24);
+    render(output,&state,items,24,NULL,0,0);
     capture(output);
     assert(state.first_visible==0);
     cell(79,6,L' ',MONITOR_THUMB_ATTRIBUTE);
     cell(79,7,L'\x2591',MONITOR_SCROLL_ATTRIBUTE);
     state.selected_key=items[23].key;
-    render(output,&state,items,24);
+    render(output,&state,items,24,NULL,0,0);
     capture(output);
     assert(state.first_visible==28); /* 24 roots plus 23 blank separators. */
     assert(state.horizontal_limit>0);
     cell(1,22,L'>',MONITOR_SELECTED_ATTRIBUTE);
     cell(79,21,L' ',MONITOR_THUMB_ATTRIBUTE);
     state.horizontal_offset=state.horizontal_limit;
-    render(output,&state,items,24);
+    render(output,&state,items,24,NULL,0,0);
     capture(output);
     cell(77,23,L' ',MONITOR_THUMB_ATTRIBUTE);
     cell(78,22,L'X',MONITOR_SELECTED_ATTRIBUTE);
     state.selected_key=items[0].key;
     state.confirm_pid=1;
     state.confirm_key=items[0].key;
-    render(output,&state,items,1);
+    render(output,&state,items,1,NULL,0,0);
     capture(output);
     assert(state.first_visible==0 && state.horizontal_offset==0);
     cell(1,4,L'>',MONITOR_SELECTED_ATTRIBUTE);
@@ -360,7 +369,7 @@ int wmain(int argc,WCHAR **argv)
     cell(1,24,L'E',MONITOR_STATUS_ATTRIBUTE);
     state.confirm_pid=0;
     ZeroMemory(&state.confirm_key,sizeof(state.confirm_key));
-    render(output,&state,NULL,0);
+    render(output,&state,NULL,0,NULL,0,0);
     capture(output);
     cell(3,4,L'N',MONITOR_NORMAL_ATTRIBUTE);
     cell(57,24,L'R',MONITOR_STATUS_ATTRIBUTE);
@@ -387,7 +396,7 @@ int wmain(int argc,WCHAR **argv)
         lstrcpyW(mixed[5].image,L"CMD.EXE");
         lstrcpyW(mixed[3].image,L"WINMINE.EXE");
         ZeroMemory(&state,sizeof(state));state.selected_key=mixed[3].key;
-        render(output,&state,mixed,6);capture(output);
+        render(output,&state,mixed,6,NULL,0,0);capture(output);
         cell(16,2,L'K',MONITOR_NORMAL_ATTRIBUTE); /* Fixed KIND column. */
         cell(16,4,L'C',MONITOR_NORMAL_ATTRIBUTE);
         cell(16,5,L'D',MONITOR_NORMAL_ATTRIBUTE);
@@ -411,7 +420,7 @@ int wmain(int argc,WCHAR **argv)
         cell(49,11,L'C',MONITOR_NORMAL_ATTRIBUTE);
         mixed[5].kind=3;
         state.selected_key=mixed[5].key;
-        render(output,&state,mixed,6);capture(output);
+        render(output,&state,mixed,6,NULL,0,0);capture(output);
         {
             const WCHAR label[]=L"WIN64";
             for(i=0;i<ARRAYSIZE(label)-1;++i)
@@ -447,7 +456,7 @@ int wmain(int argc,WCHAR **argv)
     {
         WORKER_TRACE_NODE *nodes=NULL;ULONG coverage=0,count=0;
         DWORD error=fixture_task_trace(&state.client,&state.trace_key,&coverage,&count,&nodes);
-        render(output,&state,items,3);render_trace(output,&state,nodes,count,error);capture(output);
+        last_writes=writes;render(output,&state,items,3,nodes,count,error);assert(writes==last_writes+1);capture(output);
         MIDL_user_free(nodes);
     }
     cell(0,1,L'\x250c',MONITOR_NORMAL_ATTRIBUTE); /* Original page remains. */
@@ -472,6 +481,10 @@ int wmain(int argc,WCHAR **argv)
         assert(!same_trace(&trace,1,&other,1));
         assert(same_view(&state,&view));++view.horizontal_offset;
         assert(!same_view(&state,&view));
+        if(!output) {
+            puts("PASS monitor logic: formatting, selection, trace and management actions, full page");
+            return 0;
+        }
         HANDLE input=GetStdHandle(STD_INPUT_HANDLE);DWORD original,expected,after;
         assert(GetConsoleMode(input,&original));
         WCHAR *command[]={L"ntmon",L"--id=001",NULL};

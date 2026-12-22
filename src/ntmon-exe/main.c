@@ -1,57 +1,181 @@
-/* MONITOR is a native Console observer for this product's BaseSrv only.
- * It owns presentation/selection, never task identity or process control. */
+/* Only the view belongs to NTMON. All actions use keys from NTSRV. */
 #include <windows.h>
-#include <rpc.h>
 #include <stdio.h>
+#include <rpc.h>
 #include <stdlib.h>
-#include <stdint.h>
 #include "common/base_srv/scope.h"
 #include "lib-win32/rpc/local_binding.h"
 #include "common/rpc/management.h"
 #include "common/protocol/management.h"
 #include "trace_view.h"
 
-#define MONITOR_COLUMNS 80
-#define MONITOR_SAMPLE_MS 1000u
-#define MONITOR_ROWS 25
-#define MONITOR_INTERIOR (MONITOR_COLUMNS-2)
-#define MONITOR_STATUS_COLUMN 55
-#define MONITOR_BODY_TOP 4
-#define MONITOR_BODY_ROWS 19
-#define MONITOR_MODAL_ROWS 10
-#define MONITOR_MODAL_WIDTH 74
-#define MONITOR_SCROLL_ROW 23
-#define MONITOR_SCROLL_ATTRIBUTE (BACKGROUND_RED|BACKGROUND_GREEN|BACKGROUND_BLUE)
-#define MONITOR_THUMB_ATTRIBUTE 0
-/* QBasic's isaEditWindow: CaMake(coWhite, coBlue), or VGA 17h. */
-#define MONITOR_NORMAL_ATTRIBUTE (BACKGROUND_BLUE|FOREGROUND_RED|FOREGROUND_GREEN|FOREGROUND_BLUE)
-#define MONITOR_ACCENT_ATTRIBUTE MONITOR_NORMAL_ATTRIBUTE
-/* Keep title and selection blue identical to the standard blue edit surface. */
-#define MONITOR_SELECTED_ATTRIBUTE (BACKGROUND_RED|BACKGROUND_GREEN|BACKGROUND_BLUE|FOREGROUND_BLUE)
-#define MONITOR_TAB_ATTRIBUTE MONITOR_SELECTED_ATTRIBUTE
-/* QBasic's bright status treatment: CaMake(coBrightWhite, coCyan), or VGA 3Fh. */
-#define MONITOR_STATUS_ATTRIBUTE (BACKGROUND_BLUE|BACKGROUND_GREEN|FOREGROUND_RED|FOREGROUND_GREEN|FOREGROUND_BLUE|FOREGROUND_INTENSITY)
+enum {
+    MONITOR_COLUMNS=80, MONITOR_ROWS=25, MONITOR_INTERIOR=78,
+    MONITOR_BODY_TOP=4, MONITOR_BODY_ROWS=19, MONITOR_SCROLL_ROW=23,
+    MONITOR_MODAL_WIDTH=74, MONITOR_MODAL_ROWS=10, MONITOR_SAMPLE_MS=1000,
+    MONITOR_NORMAL_ATTRIBUTE=0x17, MONITOR_ACCENT_ATTRIBUTE=0x17,
+    MONITOR_SELECTED_ATTRIBUTE=0x71, MONITOR_TAB_ATTRIBUTE=0x71,
+    MONITOR_STATUS_ATTRIBUTE=0x3f, MONITOR_SCROLL_ATTRIBUTE=0x70, MONITOR_THUMB_ATTRIBUTE=0
+};
 
-
-typedef struct MONITOR_STATE {
+typedef struct {
     common_rpc_management client;
-    DTASKMGR_KEY selected_key,confirm_key;
-    DTASKMGR_KEY trace_key;
+    DTASKMGR_KEY selected_key,confirm_key,trace_key;
     ULONG trace_first,trace_count,trace_offset,trace_limit;
-    ULONG confirm_pid;
-    ULONG selected_row; /* Last snapshot position, not an execution identity. */
-    DWORD status;
-    DWORD action_error;
-    ULONG rendered_rows;
-    ULONG first_visible;
-    DWORD horizontal_offset;
-    DWORD horizontal_limit;
+    ULONG confirm_pid,selected_row,rendered_rows,first_visible;
+    DWORD status,action_error,horizontal_offset,horizontal_limit;
     CONSOLE_CURSOR_INFO cursor;
-    BOOL cursor_saved;
     CONSOLE_SCREEN_BUFFER_INFO console;
-    BOOL console_saved;
+    BOOL cursor_saved,console_saved;
 } MONITOR_STATE;
 
+static BOOL same_key(const DTASKMGR_KEY *a,const DTASKMGR_KEY *b)
+{
+    return a->instance==b->instance && a->category==b->category &&
+        a->generation==b->generation && a->object==b->object;
+}
+static uint64_t ticks(FILETIME t){return ((uint64_t)t.dwHighDateTime<<32)|t.dwLowDateTime;}
+static void task_line(WCHAR *line,DWORD capacity,const MONITOR_STATE *s,
+    const DTASKMGR_WORKER *item,const FILETIME *now)
+{
+    static const PCWSTR states[]={L"UNKNOWN",L"IDLE",L"BUSY",L"MISSING",L"CLOSING"};
+    ULONG category=item->key.category;
+    BOOL vm=category==MANAGEMENT_VM_FRONTEND;
+    WCHAR elapsed[32],pid[44]=L"  ",stack[16]=L"-";
+    monitor_elapsed(item->started_filetime,ticks(*now),elapsed);
+    if(vm)swprintf_s(pid+2,42,L"%lu-%llu",item->process_id,(unsigned long long)item->frontend_vm);
+    else if(item->process_id)swprintf_s(pid+2,42,L"%lu",item->process_id);
+    else pid[2]=L'-';
+    if(category==MANAGEMENT_WORKER)swprintf_s(stack,ARRAYSIZE(stack),L"%lu",item->stack_depth);
+    PCWSTR kind=vm ? L"VM" : category==MANAGEMENT_FRONTEND ? L"CONSOLE" : monitor_kind(item->kind);
+    PCWSTR image=vm ? L"" : category==MANAGEMENT_FRONTEND ||
+        (category==MANAGEMENT_WORKER && item->kind==MANAGEMENT_KIND_WIN16) ? L"-" :
+        item->image[0] ? item->image : L"Unknown";
+    swprintf_s(line,capacity,L"%c %-12s %-7s %-7s %-10s %-5s %s",
+        same_key(&item->key,&s->selected_key) ? L'>' : L' ',item->depth ? pid : pid+2,kind,
+        states[item->display_state<ARRAYSIZE(states) ? item->display_state : 0],elapsed,stack,image);
+}
+
+typedef CHAR_INFO page[MONITOR_ROWS][MONITOR_COLUMNS];
+static void band(CHAR_INFO *dst,unsigned width,WORD color,PCWSTR text,WCHAR fill)
+{
+    for(unsigned x=0;x<width;x++) {
+        dst[x].Char.UnicodeChar=*text ? *text++ : fill;
+        dst[x].Attributes=color;
+    }
+}
+static void border(CHAR_INFO *row,unsigned width,WORD color,WCHAR left,WCHAR right,PCWSTR text)
+{
+    band(row,width,color,L"",text ? L' ' : L'\x2500');
+    if(text)band(row+1,width-2,color,text,L' ');
+    row[0].Char.UnicodeChar=left;
+    row[width-1].Char.UnicodeChar=right;
+}
+static void modal(CHAR_INFO *row,PCWSTR text)
+{
+    border(row+3,MONITOR_MODAL_WIDTH,MONITOR_SELECTED_ATTRIBUTE,L'\x2502',L'\x2502',text);
+}
+static void details(page p,MONITOR_STATE *s,const WORKER_TRACE_NODE *nodes,ULONG count,DWORD error,uint64_t now)
+{
+    monitor_trace_row order[TASK_TRACE_MAX_NODES];
+    uint32_t visible=0;
+    WCHAR line[640]=L"  ";
+    if(!error && !monitor_trace_order(nodes,count,order,&visible))error=ERROR_INVALID_DATA;
+    s->trace_count=visible;
+    s->trace_first=min(s->trace_first,visible-min(visible,MONITOR_MODAL_ROWS));
+    s->trace_limit=0;
+    for(ULONG i=0;i<visible;i++) {
+        monitor_trace_primary(nodes+order[i].index,i+1,now,0,line+2,ARRAYSIZE(line)-2);
+        ULONG n=(ULONG)wcslen(line+2);
+        if(n>MONITOR_MODAL_WIDTH-4)s->trace_limit=max(s->trace_limit,n-(MONITOR_MODAL_WIDTH-4));
+    }
+    s->trace_offset=min(s->trace_offset,s->trace_limit);
+    ULONG shown=min(visible,MONITOR_MODAL_ROWS);
+    ULONG y=(MONITOR_ROWS-7-max(1u,shown))/2;
+    border(p[y++]+3,MONITOR_MODAL_WIDTH,MONITOR_SELECTED_ATTRIBUTE,L'\x250c',L'\x2510',NULL);
+    modal(p[y++],L"  WORKER TASKS");
+    modal(p[y++],L"");
+    modal(p[y++],L"  ID  METHOD   TYPE    ELAPSED    TASK");
+    if(!shown) {
+        swprintf_s(line,ARRAYSIZE(line),error ? L"  Unavailable (error %lu)." : L"  No known live tasks.",error);
+        modal(p[y++],line);
+    }
+    for(ULONG i=s->trace_first;i<s->trace_first+shown;i++) {
+        monitor_trace_primary(nodes+order[i].index,i+1,now,s->trace_offset,line+2,ARRAYSIZE(line)-2);
+        modal(p[y++],line);
+    }
+    modal(p[y++],L"");
+    modal(p[y++],L"  ESC=Close  UP/DOWN=Scroll  LEFT/RIGHT=Pan");
+    border(p[y]+3,MONITOR_MODAL_WIDTH,MONITOR_SELECTED_ATTRIBUTE,L'\x2514',L'\x2518',NULL);
+}
+static void confirmation_text(WCHAR *line,DWORD capacity,const MONITOR_STATE *s)
+{
+    PCWSTR what=s->confirm_key.category==MANAGEMENT_FRONTEND ? L"Console" :
+        s->confirm_key.category==MANAGEMENT_GUI_TARGET ? L"program" : L"worker";
+    swprintf_s(line,capacity,L"End %s %lu [Y/N]?",what,s->confirm_pid);
+}
+static void render(HANDLE output,MONITOR_STATE *s,const DTASKMGR_WORKER *items,ULONG count,
+    const WORKER_TRACE_NODE *trace,ULONG nodes,DWORD error)
+{
+    page p;
+    FILETIME now;
+    WCHAR line[512];
+    ULONG total=0,selected=0,position=0;
+    GetSystemTimeAsFileTime(&now);
+    s->horizontal_limit=0;
+    for(ULONG i=0;i<count;i++) {
+        if(i && !items[i].depth)++total;
+        if(same_key(&items[i].key,&s->selected_key))selected=total;
+        ++total;
+        task_line(line,ARRAYSIZE(line),s,items+i,&now);
+        DWORD width=(DWORD)wcslen(line);
+        if(width>MONITOR_INTERIOR)s->horizontal_limit=max(s->horizontal_limit,width-MONITOR_INTERIOR);
+    }
+    DWORD x=s->horizontal_offset=min(s->horizontal_offset,s->horizontal_limit);
+    s->first_visible=min(s->first_visible,total-min(total,MONITOR_BODY_ROWS));
+    if(selected<s->first_visible)s->first_visible=selected;
+    if(selected-s->first_visible>=MONITOR_BODY_ROWS)s->first_visible=selected-MONITOR_BODY_ROWS+1;
+    band(p[0],80,MONITOR_TAB_ATTRIBUTE,L"",L' ');
+    band(p[0]+31,18,MONITOR_TAB_ATTRIBUTE,L"NTVDM Task Monitor",L' ');
+    border(p[1],80,MONITOR_NORMAL_ATTRIBUTE,L'\x250c',L'\x2510',NULL);
+    swprintf_s(line,ARRAYSIZE(line),L"  %-12s %-7s %-7s %-10s %-5s %s",
+        L"PID",L"KIND",L"STATE",L"ELAPSED",L"STACK",L"TASK");
+    border(p[2],80,MONITOR_NORMAL_ATTRIBUTE,L'\x2502',L'\x2502',scrolled_text(line,x));
+    border(p[3],80,MONITOR_NORMAL_ATTRIBUTE,L'\x251c',L'\x2524',NULL);
+    band(p[3]+79,1,MONITOR_SCROLL_ATTRIBUTE,L"\x2191",0);
+    for(ULONG y=4;y<23;y++) {
+        border(p[y],80,MONITOR_NORMAL_ATTRIBUTE,L'\x2502',L'\x2502',L"");
+        band(p[y]+79,1,MONITOR_SCROLL_ATTRIBUTE,y==22 ? L"\x2193" : L"\x2591",0);
+    }
+    for(ULONG i=0;i<count;i++,position++) {
+        if(i && !items[i].depth)++position;
+        if(position<s->first_visible)continue;
+        ULONG y=MONITOR_BODY_TOP+position-s->first_visible;
+        if(y>=MONITOR_SCROLL_ROW)break;
+        task_line(line,ARRAYSIZE(line),s,items+i,&now);
+        band(p[y]+1,78,same_key(&items[i].key,&s->selected_key) ? MONITOR_SELECTED_ATTRIBUTE :
+            MONITOR_NORMAL_ATTRIBUTE,scrolled_text(line,x),L' ');
+    }
+    if(!count && !s->status)band(p[4]+1,78,MONITOR_NORMAL_ATTRIBUTE,L"  No active tasks.",L' ');
+    band(p[4+min(17u,selected-s->first_visible)]+79,1,MONITOR_THUMB_ATTRIBUTE,L" ",0);
+    border(p[23],80,MONITOR_NORMAL_ATTRIBUTE,L'\x2502',L'\x2502',L"");
+    band(p[23]+1,78,MONITOR_SCROLL_ATTRIBUTE,L"\x2190",L'\x2591');
+    p[23][78].Char.UnicodeChar=L'\x2192';
+    DWORD thumb=s->horizontal_limit ? (DWORD)((uint64_t)x*75/s->horizontal_limit) : 0;
+    band(p[23]+2+thumb,1,MONITOR_THUMB_ATTRIBUTE,L" ",0);
+    if(s->confirm_key.category)confirmation_text(line,ARRAYSIZE(line),s);
+    band(p[24],80,MONITOR_STATUS_ATTRIBUTE,L"",L' ');
+    band(p[24]+1,53,MONITOR_STATUS_ATTRIBUTE,s->confirm_key.category ? line :
+        L"UP/DOWN=Select Task DEL=End Task ESC=EXIT",L' ');
+    p[24][55].Char.UnicodeChar=L'\x2502';
+    if(s->action_error)swprintf_s(line,ARRAYSIZE(line),L"Kill failed %lu",s->action_error);
+    band(p[24]+57,22,MONITOR_STATUS_ATTRIBUTE,s->status ? L"BaseSrv not connected" :
+        s->action_error ? line : L"Ready",L' ');
+    if(s->trace_key.category)details(p,s,trace,nodes,error,ticks(now));
+    SMALL_RECT area={0,0,79,24};
+    WriteConsoleOutputW(output,p[0],(COORD){80,25},(COORD){0},&area);
+    s->rendered_rows=MONITOR_ROWS;
+}
 static BOOL bind_basesrv(MONITOR_STATE *state)
 {
     broker_rpc_scope scope;
@@ -68,208 +192,20 @@ static BOOL bind_basesrv(MONITOR_STATE *state)
     if (!state->client.process) { DWORD error=GetLastError(); RpcBindingFree(&state->client.binding); SetLastError(error); return FALSE; }
     return TRUE;
 }
-static const WCHAR *kind_name(ULONG kind)
-{
-    return kind==MANAGEMENT_KIND_WIN64 ? L"WIN64" :
-        kind==MANAGEMENT_KIND_WIN32 ? L"WIN32" :
-        kind==MANAGEMENT_KIND_WIN16 ? L"WIN16" : L"DOS";
-}
-static BOOL same_key(const DTASKMGR_KEY *left,const DTASKMGR_KEY *right)
-{
-    return left->instance==right->instance && left->category==right->category &&
-        left->generation==right->generation && left->object==right->object;
-}
-static const WCHAR *state_name(ULONG state)
-{
-    switch(state) {
-    case MANAGEMENT_IDLE:return L"IDLE";
-    case MANAGEMENT_BUSY:return L"BUSY";
-    case MANAGEMENT_MISSING:return L"MISSING";
-    case MANAGEMENT_CLOSING:return L"CLOSING";
-    default:return L"UNKNOWN";
-    }
-}
-static void elapsed_text(const FILETIME *started,const FILETIME *now,WCHAR output[16])
-{
-    ULARGE_INTEGER then_value,now_value;
-    ULONGLONG seconds;
-    if (!started->dwLowDateTime && !started->dwHighDateTime) {
-        lstrcpyW(output,L"--:--:--"); return;
-    }
-    then_value.LowPart=started->dwLowDateTime;then_value.HighPart=started->dwHighDateTime;
-    now_value.LowPart=now->dwLowDateTime;now_value.HighPart=now->dwHighDateTime;
-    seconds=now_value.QuadPart>then_value.QuadPart ?
-        (now_value.QuadPart-then_value.QuadPart)/10000000ULL : 0;
-    swprintf_s(output,16,L"%02llu:%02llu:%02llu",seconds/3600ULL,
-        (seconds/60ULL)%60ULL,seconds%60ULL);
-}
-static void framed_text(WCHAR output[MONITOR_COLUMNS+1],WCHAR left,PCWSTR text,WCHAR right)
-{
-    DWORD index,length=text?(DWORD)lstrlenW(text):0;
-    if (length>MONITOR_INTERIOR) length=MONITOR_INTERIOR;
-    output[0]=left;
-    for (index=0;index<MONITOR_INTERIOR;++index) output[index+1]=L' ';
-    if (length) CopyMemory(output+1,text,length*sizeof(*output));
-    output[MONITOR_COLUMNS-1]=right;
-    output[MONITOR_COLUMNS]=L'\0';
-}
-static void framed_rule(WCHAR output[MONITOR_COLUMNS+1],WCHAR left,WCHAR middle,WCHAR right)
-{
-    DWORD index;
-    output[0]=left;
-    for (index=1;index<MONITOR_COLUMNS-1;++index) output[index]=middle;
-    output[MONITOR_COLUMNS-1]=right;
-    output[MONITOR_COLUMNS]=L'\0';
-}
-static void render_line(HANDLE output,SHORT row,PCWSTR text,WORD attributes)
-{
-    CONSOLE_SCREEN_BUFFER_INFO info;
-    DWORD written,length,width;
-    COORD origin={0,row};
-    if (!GetConsoleScreenBufferInfo(output,&info)) return;
-    if (row<0 || row>=info.dwSize.Y) return;
-    width=(DWORD)info.dwSize.X;
-    length=(DWORD)lstrlenW(text);
-    if (length>width) length=width;
-    (void)FillConsoleOutputAttribute(output,attributes,width,origin,&written);
-    if (length && !WriteConsoleOutputCharacterW(output,text,length,origin,&written)) return;
-    if (length<width) {
-        origin.X=(SHORT)length;
-        (void)FillConsoleOutputCharacterW(output,L' ',width-length,origin,&written);
-    }
-}
-static void render_attributes(HANDLE output,SHORT row,SHORT column,DWORD count,WORD attributes)
-{
-    DWORD written;
-    if (count) (void)FillConsoleOutputAttribute(output,attributes,count,(COORD){column,row},&written);
-}
-static void render_framed_line(HANDLE output,SHORT row,PCWSTR text,WORD interior_attributes)
-{
-    CHAR_INFO cells[MONITOR_COLUMNS];
-    CONSOLE_SCREEN_BUFFER_INFO info;
-    SMALL_RECT target={0,row,MONITOR_COLUMNS-1,row};
-    DWORD index;
-    if (!GetConsoleScreenBufferInfo(output,&info) || row<0 || row>=info.dwSize.Y ||
-        info.dwSize.X<MONITOR_COLUMNS) {
-        render_line(output,row,text,interior_attributes);
-        return;
-    }
-    for (index=0;index<MONITOR_COLUMNS;++index) {
-        cells[index].Char.UnicodeChar=text[index];
-        cells[index].Attributes=(index==0 || index==MONITOR_COLUMNS-1) ?
-            MONITOR_ACCENT_ATTRIBUTE : interior_attributes;
-    }
-    (void)WriteConsoleOutputW(output,cells,(COORD){MONITOR_COLUMNS,1},(COORD){0,0},&target);
-}
-/* EDIT's open-bottom border style has vertical lower ends, not a bottom
- * rule. See docs/etc/evidence/dtmgr-edit-style.md for the byte-table audit. */
-static void render_cell(HANDLE output,SHORT column,SHORT row,WCHAR character,WORD attribute)
-{
-    DWORD written;
-    COORD origin={column,row};
-    (void)WriteConsoleOutputCharacterW(output,&character,1,origin,&written);
-    render_attributes(output,row,column,1,attribute);
-}
-static DWORD thumb_position(DWORD position,DWORD limit,DWORD track_cells)
-{
-    return limit ? (DWORD)((ULONGLONG)position*(track_cells-1)/limit) : 0;
-}
-static void render_scrollbars(HANDLE output,const MONITOR_STATE *state,ULONG selected_index)
-{
-    WCHAR frame[MONITOR_COLUMNS+1];
-    DWORD index,vertical_thumb=selected_index>=state->first_visible ?
-        selected_index-state->first_visible : 0;
-    DWORD horizontal_thumb=thumb_position(state->horizontal_offset,state->horizontal_limit,MONITOR_INTERIOR-2);
-    /* Follow the selected visible row even before the viewport scrolls.
-     * Reserve the final cell for the down arrow. */
-    if (vertical_thumb>MONITOR_BODY_ROWS-2) vertical_thumb=MONITOR_BODY_ROWS-2;
-    /* The up arrow occupies the header separator, leaving the first body
-     * row available for the thumb at the start of the scroll range. */
-    render_cell(output,MONITOR_COLUMNS-1,MONITOR_BODY_TOP-1,L'\x2191',MONITOR_SCROLL_ATTRIBUTE);
-    for (index=0;index<MONITOR_BODY_ROWS;++index) {
-        WCHAR character=index==MONITOR_BODY_ROWS-1 ? L'\x2193' : L'\x2591';
-        WORD attribute=MONITOR_SCROLL_ATTRIBUTE;
-        if (index==vertical_thumb) { character=L' '; attribute=MONITOR_THUMB_ATTRIBUTE; }
-        render_cell(output,MONITOR_COLUMNS-1,(SHORT)(MONITOR_BODY_TOP+index),character,attribute);
-    }
-    framed_rule(frame,L'\x2502',L'\x2591',L'\x2502');
-    frame[1]=L'\x2190';frame[MONITOR_COLUMNS-2]=L'\x2192';
-    render_framed_line(output,MONITOR_SCROLL_ROW,frame,MONITOR_SCROLL_ATTRIBUTE);
-    render_cell(output,(SHORT)(2+horizontal_thumb),MONITOR_SCROLL_ROW,L' ',MONITOR_THUMB_ATTRIBUTE);
-}
-static void task_line(WCHAR *line,DWORD capacity,const MONITOR_STATE *state,
-    const DTASKMGR_WORKER *item,const FILETIME *now)
-{
-    FILETIME started; WCHAR elapsed[16],pid[40],node[44],stack[16];
-    started.dwLowDateTime=(DWORD)item->started_filetime;
-    started.dwHighDateTime=(DWORD)(item->started_filetime>>32);
-    elapsed_text(&started,now,elapsed);
-    if(item->key.category==MANAGEMENT_VM_FRONTEND)
-        swprintf_s(pid,ARRAYSIZE(pid),L"%lu-%llu",item->process_id,(unsigned long long)item->frontend_vm);
-    else if(item->process_id)swprintf_s(pid,ARRAYSIZE(pid),L"%lu",item->process_id);
-    else lstrcpyW(pid,L"-");
-    if(item->key.category==MANAGEMENT_WORKER)swprintf_s(stack,ARRAYSIZE(stack),L"%lu",item->stack_depth);
-    else lstrcpyW(stack,L"-");
-    /* The service contract has roots and one child level. Reserve indentation
-     * inside the PID field so every other column stays aligned. */
-    swprintf_s(node,ARRAYSIZE(node),L"%s%s",item->depth ? L"  " : L"",pid);
-    swprintf_s(line,capacity,L"%c %-12s %-7s %-7s %-10s %-5s %s",
-        same_key(&item->key,&state->selected_key) ? L'>' : L' ',node,
-        item->key.category==MANAGEMENT_VM_FRONTEND ? L"VM" :
-        item->key.category==MANAGEMENT_FRONTEND ? L"CONSOLE" :
-        item->key.category==MANAGEMENT_NATIVE_TASK && item->kind>MANAGEMENT_KIND_WIN64 ? L"UNKNOWN" : kind_name(item->kind),
-        state_name(item->display_state),elapsed,stack,
-        item->key.category==MANAGEMENT_VM_FRONTEND ? L"" :
-        item->key.category==MANAGEMENT_FRONTEND ||
-        (item->key.category==MANAGEMENT_WORKER && item->kind==1u) ? L"-" :
-        item->image[0] ? item->image : L"Unknown");
-}
-static void confirmation_text(WCHAR *line,DWORD capacity,const MONITOR_STATE *state)
-{
-    swprintf_s(line,capacity,L"End %s %lu [Y/N]?",
-        state->confirm_key.category==MANAGEMENT_FRONTEND ? L"Console" :
-        state->confirm_key.category==MANAGEMENT_GUI_TARGET ? L"program" : L"worker",
-        (unsigned long)state->confirm_pid);
-}
-static void footer_text(WCHAR output[MONITOR_COLUMNS+1],DWORD status,DWORD action_error,
-    PCWSTR left_text)
-{
-    WCHAR connection[MONITOR_COLUMNS-MONITOR_STATUS_COLUMN];
-    DWORD index,left_length=(DWORD)lstrlenW(left_text);
-    DWORD connection_length;
-    for (index=0;index<MONITOR_COLUMNS;++index) output[index]=L' ';
-    /* The bottom-left pane has the same one-cell inset as the framed body. */
-    if (left_length>MONITOR_STATUS_COLUMN-2) left_length=MONITOR_STATUS_COLUMN-2;
-    CopyMemory(output+1,left_text,left_length*sizeof(*output));
-    if (status!=ERROR_SUCCESS) lstrcpyW(connection,L"BaseSrv not connected");
-    else if (action_error) swprintf_s(connection,ARRAYSIZE(connection),L"Kill failed %lu",(unsigned long)action_error);
-    else lstrcpyW(connection,L"Ready");
-    connection_length=(DWORD)lstrlenW(connection);
-    if (connection_length>MONITOR_COLUMNS-MONITOR_STATUS_COLUMN-3)
-        connection_length=MONITOR_COLUMNS-MONITOR_STATUS_COLUMN-3;
-    output[MONITOR_STATUS_COLUMN]=L'\x2502'; output[MONITOR_STATUS_COLUMN+1]=L' ';
-    CopyMemory(output+MONITOR_STATUS_COLUMN+2,connection,connection_length*sizeof(*output));
-    output[MONITOR_COLUMNS]=L'\0';
-}
 static void configure_presentation(HANDLE output,MONITOR_STATE *state)
 {
     CONSOLE_SCREEN_BUFFER_INFO info;
     COORD target={MONITOR_COLUMNS,MONITOR_ROWS};
     SMALL_RECT window={0,0,MONITOR_COLUMNS-1,MONITOR_ROWS-1};
-    DWORD written;
     if (!GetConsoleScreenBufferInfo(output,&info)) return;
     state->console=info;state->console_saved=TRUE;
-    if (info.srWindow.Right-info.srWindow.Left+1>MONITOR_COLUMNS ||
-        info.srWindow.Bottom-info.srWindow.Top+1>MONITOR_ROWS) {
-        SMALL_RECT smaller={0,0,
-            (SHORT)((info.srWindow.Right-info.srWindow.Left+1>MONITOR_COLUMNS)?MONITOR_COLUMNS-1:info.srWindow.Right-info.srWindow.Left),
-            (SHORT)((info.srWindow.Bottom-info.srWindow.Top+1>MONITOR_ROWS)?MONITOR_ROWS-1:info.srWindow.Bottom-info.srWindow.Top)};
-        (void)SetConsoleWindowInfo(output,TRUE,&smaller);
+    SHORT w=info.srWindow.Right-info.srWindow.Left,h=info.srWindow.Bottom-info.srWindow.Top;
+    if(w>=MONITOR_COLUMNS || h>=MONITOR_ROWS) {
+        SMALL_RECT smaller={0,0,min(w,79),min(h,24)};
+        SetConsoleWindowInfo(output,TRUE,&smaller);
     }
     (void)SetConsoleScreenBufferSize(output,target);
     (void)SetConsoleWindowInfo(output,TRUE,&window);
-    (void)FillConsoleOutputAttribute(output,MONITOR_NORMAL_ATTRIBUTE,MONITOR_COLUMNS*MONITOR_ROWS,(COORD){0,0},&written);
-    (void)FillConsoleOutputCharacterW(output,L' ',MONITOR_COLUMNS*MONITOR_ROWS,(COORD){0,0},&written);
     (void)SetConsoleCursorPosition(output,(COORD){0,0});
 }
 static void restore_presentation(HANDLE output,const MONITOR_STATE *state)
@@ -280,130 +216,12 @@ static void restore_presentation(HANDLE output,const MONITOR_STATE *state)
     (void)SetConsoleWindowInfo(output,TRUE,&state->console.srWindow);
     (void)SetConsoleTextAttribute(output,state->console.wAttributes);
 }
-static void render(HANDLE output,MONITOR_STATE *state,DTASKMGR_WORKER *items,ULONG count)
-{
-    ULONG index,row=0,position=0,total_rows=0,selected_position=0;
-    static const WCHAR title[]=L"NTVDM Task Monitor";
-    FILETIME now;
-    WCHAR line[512],frame[MONITOR_COLUMNS+1];
-    GetSystemTimeAsFileTime(&now);
-    state->horizontal_limit=0;
-    for (index=0;index<count;++index) {
-        DWORD length;
-        if(index && !items[index].depth)++total_rows; /* Nonselectable block gap. */
-        task_line(line,ARRAYSIZE(line),state,&items[index],&now);
-        length=(DWORD)lstrlenW(line);
-        if (length>MONITOR_INTERIOR && length-MONITOR_INTERIOR>state->horizontal_limit)
-            state->horizontal_limit=length-MONITOR_INTERIOR;
-        if (same_key(&items[index].key,&state->selected_key)) {
-            selected_position=total_rows;
-            if (selected_position<state->first_visible) state->first_visible=selected_position;
-            else if (selected_position-state->first_visible>=MONITOR_BODY_ROWS)
-                state->first_visible=selected_position-MONITOR_BODY_ROWS+1;
-        }
-        ++total_rows;
-    }
-    if (state->horizontal_offset>state->horizontal_limit) state->horizontal_offset=state->horizontal_limit;
-    if (total_rows<=MONITOR_BODY_ROWS) state->first_visible=0;
-    else if (state->first_visible>total_rows-MONITOR_BODY_ROWS) state->first_visible=total_rows-MONITOR_BODY_ROWS;
-    framed_rule(frame,L' ',L' ',L' ');
-    CopyMemory(frame+(MONITOR_COLUMNS-(ARRAYSIZE(title)-1))/2,title,sizeof(title)-sizeof(WCHAR));
-    render_line(output,(SHORT)row++,frame,MONITOR_TAB_ATTRIBUTE);
-    framed_rule(frame,L'\x250C',L'\x2500',L'\x2510');
-    render_framed_line(output,(SHORT)row++,frame,MONITOR_ACCENT_ATTRIBUTE);
-    swprintf_s(line,ARRAYSIZE(line),L"  %-12s %-7s %-7s %-10s %-5s %s",
-        L"PID",L"KIND",L"STATE",L"ELAPSED",L"STACK",L"TASK");
-    framed_text(frame,L'\x2502',scrolled_text(line,state->horizontal_offset),L'\x2502');render_framed_line(output,(SHORT)row++,frame,MONITOR_ACCENT_ATTRIBUTE);
-    framed_rule(frame,L'\x251C',L'\x2500',L'\x2524');render_framed_line(output,(SHORT)row++,frame,MONITOR_ACCENT_ATTRIBUTE);
-    for (index=0;index<count && row<MONITOR_SCROLL_ROW;++index) {
-        const DTASKMGR_WORKER *item=&items[index];
-        if(index && !item->depth) {
-            if(position>=state->first_visible) {
-                framed_text(frame,L'\x2502',L"",L'\x2502');
-                render_framed_line(output,(SHORT)row++,frame,MONITOR_NORMAL_ATTRIBUTE);
-            }
-            ++position;
-            if(row==MONITOR_SCROLL_ROW)break;
-        }
-        if(position++<state->first_visible)continue;
-        task_line(line,ARRAYSIZE(line),state,item,&now);
-        framed_text(frame,L'\x2502',scrolled_text(line,state->horizontal_offset),L'\x2502');
-        render_framed_line(output,(SHORT)row++,frame,
-            same_key(&item->key,&state->selected_key) ? MONITOR_SELECTED_ATTRIBUTE : MONITOR_NORMAL_ATTRIBUTE);
-    }
-    if (!count) {
-        framed_text(frame,L'\x2502',state->status==ERROR_SUCCESS ? L"  No active tasks." : L"",L'\x2502');
-        render_framed_line(output,(SHORT)row++,frame,MONITOR_NORMAL_ATTRIBUTE);
-    }
-    while (row<MONITOR_SCROLL_ROW) { framed_text(frame,L'\x2502',L"",L'\x2502');render_framed_line(output,(SHORT)row++,frame,MONITOR_NORMAL_ATTRIBUTE); }
-    render_scrollbars(output,state,selected_position);++row;
-    if (state->confirm_key.category) {
-        confirmation_text(line,ARRAYSIZE(line),state);
-        footer_text(frame,state->status,state->action_error,line);
-    } else footer_text(frame,state->status,state->action_error,L"UP/DOWN=Select Task DEL=End Task ESC=EXIT");
-    render_line(output,(SHORT)row++,frame,MONITOR_STATUS_ATTRIBUTE);
-    state->rendered_rows=row;
-}
 static void clear_confirmation(MONITOR_STATE *state)
 {
     state->confirm_pid=0;
     ZeroMemory(&state->confirm_key,sizeof(state->confirm_key));
 }
 
-/* Added over the T433 page, never a replacement page. Normal main rendering,
- * columns, selection, scrollbars and the original three hotkeys are untouched. */
-static void modal_line(HANDLE output,SHORT y,PCWSTR text,WCHAR left,WCHAR right)
-{
-    CHAR_INFO cells[MONITOR_MODAL_WIDTH];SMALL_RECT area={3,y,76,y};
-    size_t length=text ? wcslen(text) : 0;
-    for(unsigned x=0;x<MONITOR_MODAL_WIDTH;++x) {
-        cells[x].Char.UnicodeChar=x==0 ? left : x==MONITOR_MODAL_WIDTH-1 ? right :
-            x-1<length ? text[x-1] : L' ';
-        cells[x].Attributes=MONITOR_SELECTED_ATTRIBUTE;
-    }
-    (void)WriteConsoleOutputW(output,cells,(COORD){MONITOR_MODAL_WIDTH,1},(COORD){0,0},&area);
-}
-static void render_trace(HANDLE output,MONITOR_STATE *state,
-    WORKER_TRACE_NODE *nodes,ULONG count,DWORD error)
-{
-    monitor_trace_row order[TASK_TRACE_MAX_NODES];uint32_t visible=0;
-    WCHAR line[640],rule[MONITOR_MODAL_WIDTH-1];FILETIME time;uint64_t now;
-    if(!error && !monitor_trace_order(nodes,count,order,&visible))error=ERROR_INVALID_DATA;
-    if(error)visible=0;
-    state->trace_count=visible;state->trace_limit=0;
-    if(visible<=MONITOR_MODAL_ROWS)state->trace_first=0;
-    else if(state->trace_first>visible-MONITOR_MODAL_ROWS)state->trace_first=visible-MONITOR_MODAL_ROWS;
-    GetSystemTimeAsFileTime(&time);now=((uint64_t)time.dwHighDateTime<<32)|time.dwLowDateTime;
-    for(uint32_t index=0;index<visible;++index) {
-        monitor_trace_primary(&nodes[order[index].index],index+1,now,0,line,ARRAYSIZE(line));
-        ULONG length=(ULONG)wcslen(line);
-        if(length>MONITOR_MODAL_WIDTH-4 && length-(MONITOR_MODAL_WIDTH-4)>state->trace_limit)
-            state->trace_limit=length-(MONITOR_MODAL_WIDTH-4);
-    }
-    if(state->trace_offset>state->trace_limit)state->trace_offset=state->trace_limit;
-    unsigned shown=visible-state->trace_first;if(shown>MONITOR_MODAL_ROWS)shown=MONITOR_MODAL_ROWS;
-    if(!shown)shown=1;
-    SHORT top=(SHORT)((MONITOR_ROWS-(shown+7))/2),y=top;
-    for(unsigned x=0;x<MONITOR_MODAL_WIDTH-2;++x)rule[x]=L'\x2500';rule[MONITOR_MODAL_WIDTH-2]=0;
-    modal_line(output,y++,rule,L'\x250c',L'\x2510');
-    modal_line(output,y++,L"  WORKER TASKS",L'\x2502',L'\x2502');
-    modal_line(output,y++,L"",L'\x2502',L'\x2502');
-    modal_line(output,y++,L"  ID  METHOD   TYPE    ELAPSED    TASK",L'\x2502',L'\x2502');
-    for(uint32_t index=state->trace_first;index<visible && index<state->trace_first+MONITOR_MODAL_ROWS;++index) {
-        const common_task_trace_node *node=&nodes[order[index].index];
-        /* Pan only the image, keeping the method and type columns fixed. */
-        line[0]=line[1]=L' ';
-        monitor_trace_primary(node,index+1,now,state->trace_offset,line+2,ARRAYSIZE(line)-2);
-        modal_line(output,y++,line,L'\x2502',L'\x2502');
-    }
-    if(!visible) {
-        swprintf_s(line,ARRAYSIZE(line),error ? L"  Unavailable (error %lu)." : L"  No known live tasks.",error);
-        modal_line(output,y++,line,L'\x2502',L'\x2502');
-    }
-    modal_line(output,y++,L"",L'\x2502',L'\x2502');
-    modal_line(output,y++,L"  ESC=Close  UP/DOWN=Scroll  LEFT/RIGHT=Pan",L'\x2502',L'\x2502');
-    modal_line(output,y,rule,L'\x2514',L'\x2518');
-}
 static void accept_snapshot(MONITOR_STATE *state,const DTASKMGR_WORKER *items,ULONG count)
 {
     ULONG index;
@@ -565,8 +383,7 @@ int wmain(int argc,WCHAR **argv)
             next_sample=GetTickCount64()+MONITOR_SAMPLE_MS;sample=FALSE;
         }
         if(redraw || !same_view(&painted,&state)) {
-            render(output,&state,items,count);
-            if(state.trace_key.category)render_trace(output,&state,nodes,node_count,trace_error);
+            render(output,&state,items,count,nodes,node_count,trace_error);
             painted=state;redraw=FALSE;
         }
         now=GetTickCount64();
