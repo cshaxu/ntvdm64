@@ -43,7 +43,7 @@ static int mvdm_softpc_execution_run_until_return(session *owner)
 
     if (owner == NULL || !session_valid(owner) ||
         owner->host_context.state != SESSION_STATE_ACTIVE ||
-        session_machine_backend(owner) != SESSION_MACHINE_BACKEND_SOFTPC)
+        owner->machine_backend != SESSION_MACHINE_BACKEND_SOFTPC)
         return 0;
 
     if (!mvdm_softpc_text_video_bind(&mvdm_original_text_video_provider) ||

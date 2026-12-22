@@ -38,7 +38,7 @@ void __cdecl ccpu386exitthread(void)
 {
     if (session_thread_current() != expected_owner || released != 5 ||
             terminal_releases != released ||
-            session_thread_is_finishing()) InterlockedIncrement(&cpu_order_errors);
+            compat_host_thread_is_finishing()) InterlockedIncrement(&cpu_order_errors);
     InterlockedIncrement(&cpu_releases);
 }
 #define CCPU 1
@@ -59,7 +59,7 @@ static int unbind_hook(void *context)
         return 0;
     }
     if (reject_unbind) { SetLastError(ERROR_BUSY); return 0; }
-    if (session_thread_is_finishing()) InterlockedIncrement(&terminal_releases);
+    if (compat_host_thread_is_finishing()) InterlockedIncrement(&terminal_releases);
     InterlockedIncrement(&released);
     return 1;
 }
@@ -91,7 +91,6 @@ static int verify_rejected_exit(void)
 static int suspended_owner_contract(void)
 {
     session instance;
-    session_binding_diagnostic bindings;
     HANDLE child;
     DWORD result;
     session_initialize(&instance, 491u);
@@ -100,14 +99,14 @@ static int suspended_owner_contract(void)
         CREATE_SUSPENDED, NULL, "fixture-suspended-owner");
     if (!child) return 2;
     if (!session_thread_unbind(&instance)) return 3;
-    if (!session_binding_diagnostic_snapshot(&instance, &bindings) || bindings.total)
+    if (!session_valid(&instance) || compat_host_thread_count(&instance.host_context))
         return 4;
     /* Deliberately do not dispose: the owner still holds an unjoined child. */
     if (ResumeThread(child) == (DWORD)-1 ||
         WaitForSingleObject(child, 5000) != WAIT_OBJECT_0 ||
         !GetExitCodeThread(child, &result) || result) return 5;
     CloseHandle(child);
-    if (!session_binding_diagnostic_snapshot(&instance, &bindings) || bindings.total ||
+    if (!session_valid(&instance) || compat_host_thread_count(&instance.host_context) ||
         !session_dispose_with_reason(&instance,NULL,NULL)) return 6;
     puts("THREAD_SUSPENDED_OWNER pending_binding=0 retained_until_join=1 child_bound=1 retired=1");
     return 0;
@@ -133,7 +132,6 @@ int main(int argc, char **argv)
      * No multi-hook hypothetical is promoted to a production failure. */
     reject_bind = 1;
     for (kind = 0; kind != 4; ++kind) {
-        session_binding_diagnostic bindings;
         switch (kind) {
         case 0: thread = opennt_create_cdecl_thread_named(NULL, 0u, bound_worker,
             &instance, 0u, NULL, NULL); break;
@@ -148,8 +146,7 @@ int main(int argc, char **argv)
             !GetExitCodeThread(thread,&exit_code) || exit_code != ERROR_INVALID_STATE)
             return 20;
         CloseHandle(thread);
-        if (!session_binding_diagnostic_snapshot(&instance,&bindings) ||
-            bindings.total != 1 || released || terminal_releases ||
+        if (!session_valid(&instance) || compat_host_thread_count(&instance.host_context) != 1 || released || terminal_releases ||
             session_thread_current() != &instance) return 21;
     }
     reject_bind = 0;
@@ -172,7 +169,7 @@ int main(int argc, char **argv)
             !GetExitCodeThread(thread, &exit_code) || exit_code != 0u) return 3;
         CloseHandle(thread);
         if (void_errors || released != (LONG)kind + 1 ||
-                terminal_releases != released || session_thread_is_finishing() ||
+                terminal_releases != released || compat_host_thread_is_finishing() ||
                 session_thread_current() != &instance) return 7;
     }
     thread = opennt_create_winapi_thread_named(NULL,0,cpu_exit_worker,&instance,
@@ -185,7 +182,7 @@ int main(int argc, char **argv)
     /* A refused finish must retain the binding but clear its dynamic intent;
      * the same owner can still perform an ordinary retryable detach. */
     reject_unbind = 1;
-    if (session_thread_finish(&instance) || session_thread_is_finishing() ||
+    if (session_thread_finish(&instance) || compat_host_thread_is_finishing() ||
             session_thread_current() != &instance) return 8;
     reject_unbind = 2;
     __try {
@@ -193,13 +190,13 @@ int main(int argc, char **argv)
         return 15;
     } __except (GetExceptionCode() == 0xe0447003 ?
             EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
-        if (session_thread_is_finishing() ||
+        if (compat_host_thread_is_finishing() ||
                 session_thread_current() != &instance) return 16;
     }
     reject_unbind = 0;
     if (!session_thread_unbind(&instance) || !session_dispose_with_reason(&instance,NULL,NULL)) return 4;
     if (terminal_releases != 6 || released != 7 ||
-            session_thread_is_finishing()) return 9;
+            compat_host_thread_is_finishing()) return 9;
     if (verify_rejected_exit()) return 6;
     if (suspended_owner_contract()) return 96;
     puts("THREAD_TERMINAL_UNBIND normal=5 once=1 rejected_exit=c0000420");

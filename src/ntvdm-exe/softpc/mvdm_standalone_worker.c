@@ -89,6 +89,62 @@ static BOOL worker_shadow_registry;
 static BOOL worker_ccpu_wait;
 extern void mvdm_softpc_v7_pointer_attach(void);
 
+/* Register the execution before opening guest drives, without changing CWD. */
+static DWORD open_guest_drives(void)
+{
+    DWORD error=NtvdmBaseConnectExecution(INFINITE);
+    if(error)return error;
+    PWSTR ini=HeapAlloc(GetProcessHeap(),0,32768u*sizeof(WCHAR));
+    if(!ini)return ERROR_NOT_ENOUGH_MEMORY;
+    error=compat_product_path_w(L"ntvdm64.ini",ini,32768);
+    if(!error)error=compat_guest_drives_open(ini,&worker_guest_drives);
+    HeapFree(GetProcessHeap(),0,ini);
+    if(error)return error;
+    compat_guest_fs_open_provider(MvdmCreateFileW);
+    compat_guest_fs_bind(worker_guest_drives);
+    return ntvdm_guest_fs_instances_begin(worker_guest_drives);
+}
+
+static DWORD start_session(BOOL text)
+{
+    session *s=&worker_session;
+    session_initialize(s,1u);
+    worker_session_initialized=TRUE;
+    mvdm_softpc_v7_pointer_attach();
+    if(!mvdm_softpc_ccpu_wait_begin())return GetLastError();
+    worker_ccpu_wait=TRUE;
+    if(!app_package_layout_set_process_media_roots(s) ||
+        !app_package_layout_validate_command_configuration_root(s))return ERROR_BAD_PATHNAME;
+    if(!ntvdm_shadow_registry_initialize())return GetLastError();
+    worker_shadow_registry=TRUE;
+    DWORD error=open_guest_drives();
+    if(!error)error=ntvdm_worker_lifecycle_begin(s,text);
+    if(error)return error;
+    if(text) {
+        error=ntvdm_vm_host_create(&worker_frontends);
+        if(!error)error=mvdm_vm_executor_create(worker_frontends,&worker_vm_executor);
+        if(error)return error;
+        mvdm_softpc_exit_rundown=mvdm_vm_executor_rundown(worker_vm_executor);
+    }
+    if(!session_select_machine_backend(s,SESSION_MACHINE_BACKEND_SOFTPC) ||
+        !session_activate(s) || !session_thread_bind_owned(s,SESSION_THREAD_BINDING_SOFTPC_ENTRY))
+        return ERROR_INVALID_STATE;
+    worker_thread=TRUE;
+    if(text && (error=begin_character_io(s))!=0)return error;
+    if(!wow_user_session_attach(&worker_wow_binding,&s->host_context,&worker_wow_runtime))
+        return ERROR_INVALID_STATE;
+    worker_wow_attached=TRUE;
+    if(!mvdm_monitor_bind_current_thread())return ERROR_INVALID_STATE;
+    if(!session_guest_memory_begin(s))return ERROR_NOT_ENOUGH_MEMORY;
+    worker_memory=TRUE;
+    if(text)(void)ntvdm_dos_observer_start(&worker_observer,s);
+    if(!session_arm_termination_escape(s))return ERROR_INVALID_STATE;
+    worker_escape=TRUE;
+    worker_started=TRUE;
+    if(text)mvdm_vm_command_bind(mvdm_vm_executor_submit,worker_vm_executor);
+    return ERROR_SUCCESS;
+}
+
 static int mvdm_standalone_worker_cleanup(int result)
 {
     uint32_t dispose_reason;
@@ -153,9 +209,6 @@ static int mvdm_standalone_worker_cleanup(int result)
 
 static DWORD mvdm_standalone_worker_begin(void)
 {
-    DWORD error=ERROR_INVALID_STATE;
-    int index;
-    BOOL character_io=TRUE;
 
     if (worker_started) return ERROR_ALREADY_EXISTS;
     if (!mvdm_monitor_bind_tib(&VdmTib) ||
@@ -166,91 +219,19 @@ static DWORD mvdm_standalone_worker_begin(void)
             !ntvdm_dpmi_initialize() || !ntvdm_vm_services_initialize(&BIOS[MVDM_VM_DEVICE_BOP])) return GetLastError();
     apfnSVCCmd[8] = vm_exec;
     apfnSVCCmd[10] = vm_exec_comspec;
-    session_initialize(&worker_session,1u);
-    worker_session_initialized=TRUE;
-    mvdm_softpc_v7_pointer_attach();
-    if (!mvdm_softpc_ccpu_wait_begin()) {
-        error=GetLastError(); goto fail;
-    }
-    worker_ccpu_wait=TRUE;
-    if (!app_package_layout_set_process_media_roots(&worker_session) ||
-        !app_package_layout_validate_command_configuration_root(&worker_session)) {
-        error=ERROR_BAD_PATHNAME; goto fail;
-    }
-    if (!ntvdm_shadow_registry_initialize()) {
-        error=GetLastError(); goto fail;
-    }
-    worker_shadow_registry=TRUE;
-    /* Connect installs the exit watch before fallible mapping initialization.
-     * No process-wide drive or host current-directory state is changed. */
-    error=NtvdmBaseConnectExecution(INFINITE);
-    if(!error){
-        PWSTR ini=HeapAlloc(GetProcessHeap(),0,32768u*sizeof(WCHAR));
-        if(!ini)error=ERROR_NOT_ENOUGH_MEMORY;
-        else {
-            error=compat_product_path_w(L"ntvdm64.ini",ini,32768);
-            if(!error)error=compat_guest_drives_open(ini,&worker_guest_drives);
-            HeapFree(GetProcessHeap(),0,ini);
-        }
-        if(!error){
-            compat_guest_fs_open_provider(MvdmCreateFileW);
-            compat_guest_fs_bind(worker_guest_drives);
-            error=ntvdm_guest_fs_instances_begin(worker_guest_drives);
+    BOOL text=TRUE;
+    for(int i=1;i<__argc;i++) {
+        const char *arg=__argv[i];
+        if((*arg=='-' || *arg=='/') && tolower((unsigned char)arg[1])=='w') {
+            text=FALSE;
+            break;
         }
     }
-    if (error!=ERROR_SUCCESS) goto fail;
-    /* Classify only the original startup switch; no guest/global WOW state
-     * is changed before original initialization. Retain controls first. */
-    for(index=1;index<__argc;++index) {
-        const char *argument=__argv[index];
-        if((argument[0]=='-' || argument[0]=='/') &&
-            tolower((unsigned char)argument[1])=='w') {
-            character_io=FALSE;break;
-        }
+    DWORD error=start_session(text);
+    if(error) {
+        error=ntvdm_worker_lifecycle_exit_result(error);
+        (void)mvdm_standalone_worker_cleanup((int)error);
     }
-    error=ntvdm_worker_lifecycle_begin(&worker_session,character_io);
-    if(error)goto fail;
-    if(character_io) {
-        error=ntvdm_vm_host_create(&worker_frontends);
-        if(error)goto fail;
-        error=mvdm_vm_executor_create(worker_frontends,&worker_vm_executor);
-        if(error)goto fail;
-        mvdm_softpc_exit_rundown=mvdm_vm_executor_rundown(worker_vm_executor);
-    }
-    if (!session_select_machine_backend(&worker_session,
-            SESSION_MACHINE_BACKEND_SOFTPC) || !session_activate(&worker_session) ||
-        !session_thread_bind_owned(&worker_session,
-            SESSION_THREAD_BINDING_SOFTPC_ENTRY)) {
-        error=ERROR_INVALID_STATE; goto fail;
-    }
-    worker_thread=TRUE;
-    if(character_io) {
-        error=begin_character_io(&worker_session);
-        if(error)goto fail;
-    }
-    if (!wow_user_session_attach(&worker_wow_binding, &worker_session.host_context,
-            &worker_wow_runtime)) {
-        error=ERROR_INVALID_STATE; goto fail;
-    }
-    worker_wow_attached=TRUE;
-    if (!mvdm_monitor_bind_current_thread()) {
-        error=ERROR_INVALID_STATE; goto fail;
-    }
-    if (!session_guest_memory_begin(&worker_session)) {
-        error=ERROR_NOT_ENOUGH_MEMORY; goto fail;
-    }
-    worker_memory=TRUE;
-    if(character_io)(void)ntvdm_dos_observer_start(&worker_observer,&worker_session);
-    if (!session_arm_termination_escape(&worker_session)) {
-        error=ERROR_INVALID_STATE; goto fail;
-    }
-    worker_escape=TRUE;
-    worker_started=TRUE;
-    if (character_io) mvdm_vm_command_bind(mvdm_vm_executor_submit, worker_vm_executor);
-    return ERROR_SUCCESS;
-fail:
-    error=ntvdm_worker_lifecycle_exit_result(error);
-    (void)mvdm_standalone_worker_cleanup((int)error);
     return error;
 }
 

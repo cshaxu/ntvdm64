@@ -37,8 +37,8 @@ Within a layer the order below implies no dependency between peers.
 | [S14 closed](../etc/evidence/t513-s14.md) | F | ntcon-exe | Console and Window adapters, capture, presentation and restoration |
 | [S15 closed](../etc/evidence/t513-s15.md) | F | nthook-dll | Both native widths, launch interception and shared classification |
 | [S16 closed](../etc/evidence/t513-s16.md) | F | ntmon-exe | Snapshot-only state, display and management requests |
-| [S17 audit](../etc/evidence/t513-s17.md) | F | ntsrv-exe | Binding authority, re-entry, completion, snapshots and retirement |
-| S18 | F | ntvdm-exe | Host composition, VM ownership and DOS/WOW teardown |
+| [S17 closed](../etc/evidence/t513-s17.md) | F | ntsrv-exe | Binding authority, re-entry, completion, snapshots and retirement |
+| [S18 audit](../etc/evidence/t513-s18.md) | F | ntvdm-exe | Host composition, VM ownership and DOS/WOW teardown |
 | S19 | F | ntvdmd-dll | Debugger image assembly, exports and C2 provider |
 | S20 | F | ntvwm-exe | Native targets, hidden Console, publication and final I/O |
 | S21 | F | run16-exe | Launch selection, service handoff and result lifetime |

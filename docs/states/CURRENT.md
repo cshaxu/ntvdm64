@@ -2,29 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T513 S17** - F ntsrv-exe.
+**Active: M0 T513 S18** - F ntvdm-exe.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S17 Ordinary Mode, P1-P4 |
+| Identifier Mode | M0 T513 S18 Ordinary Mode, P1-P4 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner accepted S14 and directed sequential minimum F reconstructions through S24. |
-| Objective | Reconstruct service request admission, instance lookup and teardown around the authoritative connection and worker lifetime. |
+| Objective | Rebuild NTVDM session and console startup, retaining required worker composition and fixed exports. |
 | Non-goals | No mirror edits, moving complexity, weakening contracts or simultaneous admissions. |
-| Reference Baseline | 8d632e8401, 8485 production lines. |
-| Files And ABI Surface | F ntsrv-exe and directly affected tests. |
+| Reference Baseline | 276dbce8ce, 2968 production lines. |
+| Files And ABI Surface | F ntvdm-exe and directly affected tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | t513s17b from-F Large passed 46/46 gates in 299635 ms, 95 unit executions, both release sites. |
-| Expected Markers | Eliminate transient peer handles and global native frontend scans. Target below 8000 lines. No C1 or C2 delta. |
+| Verification | t513s18a from-F Large passed 46/46 gates in 308792 ms, 95 unit executions, both release sites. |
+| Expected Markers | Target below 2800 lines. No test-only production getters. No C1 or C2 delta. |
 | Asset Needs | Current product and acceptance fixtures. |
-| Reporting Requirements | [S17 evidence](../etc/evidence/t513-s17.md) |
+| Reporting Requirements | [S18 evidence](../etc/evidence/t513-s18.md) |
 | Stop Conditions | Preserve working features, ABI, performance and lifecycle authority. |
 | Exit Criteria | Seven quality checks, actual costs, applicable Full evidence, synchronized main. |
 | Original Owner Request | Rebuild remaining F components from minimal production requirements, one S per component. |
 | Similar-Issue Sweep | Review related paths, failure semantics, resource ownership and both widths where applicable. |
+
+## S17 Closure Record
+
+[S17](../etc/evidence/t513-s17.md) closed service boundary round at 276dbce8ce, 8400 lines. Large 46/46 and both releases verified. Existing scheduler and lifecycle remain.
 
 ## S16 Closure Record
 

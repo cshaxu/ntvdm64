@@ -43,17 +43,6 @@ enum session_thread_binding_owner {
     SESSION_THREAD_BINDING_ORIGINAL_WORKER = COMPAT_HOST_THREAD_ORIGINAL_WORKER
 };
 
-#define SESSION_WORKER_SOURCE_MAX COMPAT_HOST_THREAD_SOURCE_BYTES
-
-typedef struct session_binding_diagnostic {
-    uint32_t total;
-    uint32_t softpc_entry;
-    uint32_t original_worker;
-    uint32_t unspecified;
-    char original_worker_source[SESSION_WORKER_SOURCE_MAX];
-} session_binding_diagnostic;
-
-
 typedef struct session {
     jmp_buf termination_escape;
     uint32_t magic;
@@ -76,7 +65,6 @@ void session_initialize(session *instance, uint32_t identity);
 int session_valid(const session *instance);
 int session_activate(session *instance);
 int session_select_machine_backend(session *instance, uint32_t backend);
-uint32_t session_machine_backend(const session *instance);
 /* The worker supplies its own Console close operation when a client is
  * attached. It is used synchronously after registered compatibility cleanup. */
 int session_dispose_with_reason(session *instance, uint32_t *reason_out,
@@ -96,13 +84,10 @@ int session_thread_unbind(session *instance);
 /* Terminal intent is visible only while the existing reverse hooks run.
  * Ordinary detach and bind rollback remain retryable operations. */
 int session_thread_finish(session *instance);
-int session_thread_is_finishing(void);
 /* This worker-private accessor is consumed by the /Gz WOW32 provider, while
  * session.c deliberately retains the original C ABI.  State it explicitly so
  * the import remains cdecl rather than inheriting the provider's default. */
 session *__cdecl session_thread_current(void);
-int session_binding_diagnostic_snapshot(const session *instance,
-    session_binding_diagnostic *diagnostic_out);
 int session_arm_termination_escape(session *instance);
 void session_disarm_termination_escape(session *instance);
 

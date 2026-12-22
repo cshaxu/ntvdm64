@@ -153,7 +153,7 @@ int main(void)
         session_mvdm_system_root(&first) ||
         session_set_mvdm_system_root(&first, NULL))
         return 70;
-    if (session_machine_backend(&first) != SESSION_MACHINE_BACKEND_NONE ||
+    if (first.machine_backend != SESSION_MACHINE_BACKEND_NONE ||
         session_select_machine_backend(&first, UINT32_C(2)) ||
         !session_select_machine_backend(&first, SESSION_MACHINE_BACKEND_SOFTPC) ||
         !session_select_machine_backend(&second, SESSION_MACHINE_BACKEND_SOFTPC))
@@ -161,8 +161,8 @@ int main(void)
     if (!session_valid(&first) || !session_valid(&second) ||
         session_activate(&first) == 0 || session_activate(&second) == 0)
         return 1;
-    if (session_machine_backend(&first) != SESSION_MACHINE_BACKEND_SOFTPC ||
-        session_machine_backend(&second) != SESSION_MACHINE_BACKEND_SOFTPC ||
+    if (first.machine_backend != SESSION_MACHINE_BACKEND_SOFTPC ||
+        second.machine_backend != SESSION_MACHINE_BACKEND_SOFTPC ||
         session_select_machine_backend(&first, SESSION_MACHINE_BACKEND_SOFTPC))
         return 35;
     if (session_thread_bind(&first) == 0 || session_thread_current() != &first ||

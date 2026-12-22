@@ -33,34 +33,25 @@ typedef struct console_client {
 } console_client;
 static DWORD service_activation(void *context,compat_console_activation_operation operation)
 {
-    console_client *client = context;
-    compat_console_activation *activation = &client->activation;
-    ntcon_worker_client *channel = &client->endpoint.channel;
-    DWORD decision = WORKER_IO_KEEP;
-    DWORD status = ERROR_INVALID_FUNCTION;
-
-    switch (operation) {
+    console_client *c=context;
+    compat_console_activation *a=&c->activation;
+    ntcon_worker_client *io=&c->endpoint.channel;
+    switch(operation) {
     case CONSOLE_ACTIVATION_OPEN:
-        status = worker_base_io_open(&channel->pipe, &channel->peer,
-            &activation->ready, &channel->generation);
-        break;
-    case CONSOLE_ACTIVATION_CHECK_PAUSE:
-        status = OpenNtBaseClientWorkerIoCheckpoint(WORKER_IO_CHECKPOINT_PAUSE, 0, &decision);
-        activation->release_pending = decision != WORKER_IO_KEEP;
-        break;
-    case CONSOLE_ACTIVATION_CLOSE:
-        status = worker_base_io_close(&activation->released_pipe,
-            &activation->released_peer, &activation->ready);
-        break;
-    case CONSOLE_ACTIVATION_BIND_INPUT:
-        status = worker_base_input_watch_bind(client->input_watch, activation->ready);
-        break;
-    case CONSOLE_ACTIVATION_UNBIND_INPUT:
-        status = worker_base_input_watch_bind(client->input_watch, NULL);
-        break;
+        return worker_base_io_open(&io->pipe,&io->peer,&a->ready,&io->generation);
+    case CONSOLE_ACTIVATION_CHECK_PAUSE: {
+        DWORD decision=WORKER_IO_KEEP;
+        DWORD error=OpenNtBaseClientWorkerIoCheckpoint(WORKER_IO_CHECKPOINT_PAUSE,0,&decision);
+        a->release_pending=decision!=WORKER_IO_KEEP;
+        return error;
     }
-
-    return status;
+    case CONSOLE_ACTIVATION_CLOSE:
+        return worker_base_io_close(&a->released_pipe,&a->released_peer,&a->ready);
+    case CONSOLE_ACTIVATION_BIND_INPUT:
+    case CONSOLE_ACTIVATION_UNBIND_INPUT:
+        return worker_base_input_watch_bind(c->input_watch,operation==CONSOLE_ACTIVATION_BIND_INPUT ? a->ready : NULL);
+    default:return ERROR_INVALID_FUNCTION;
+    }
 }
 
 static void console_input_failed(void *context,DWORD error)
@@ -72,17 +63,20 @@ static void console_input_failed(void *context,DWORD error)
 }
 static void console_client_destroy(console_client *client)
 {
-    client->owner->host_context.mouse=NULL;
-    client->owner->host_context.console_endpoint=NULL;
-    client->owner->console_client=NULL;
-    OpenNtBaseClientSetCommandBinding(NULL,NULL);
+    if(client->owner->console_client==client) {
+        client->owner->host_context.mouse=NULL;
+        client->owner->host_context.console_endpoint=NULL;
+        client->owner->console_client=NULL;
+        OpenNtBaseClientSetCommandBinding(NULL,NULL);
+    }
     if (client->activation.stop) SetEvent(client->activation.stop);
     worker_base_publication_destroy(client->endpoint.publisher);
     worker_base_input_watch_destroy(client->input_watch);
-    CloseHandle(client->endpoint.channel.pipe);CloseHandle(client->endpoint.channel.peer);
+    if(client->endpoint.channel.pipe)CloseHandle(client->endpoint.channel.pipe);
+    if(client->endpoint.channel.peer)CloseHandle(client->endpoint.channel.peer);
     ntcon_worker_client_dispose(&client->endpoint.channel);
     if(client->activation.failure_event)CloseHandle(client->activation.failure_event);
-    CloseHandle(client->activation.ready);
+    if(client->activation.ready)CloseHandle(client->activation.ready);
     if (client->capability) CloseHandle(client->capability);
     if (client->activation.stop) CloseHandle(client->activation.stop);
     if (client->shutdown) CloseHandle(client->shutdown);
@@ -99,62 +93,56 @@ void ntvdm_console_client_end(session *owner)
     if (owner && owner->console_client) console_client_destroy(owner->console_client);
 }
 
+static DWORD attach_console(console_client *c)
+{
+    compat_console_endpoint *e=&c->endpoint;
+    compat_console_activation *a=&c->activation;
+    ntcon_worker_client *io=&e->channel;
+    DWORD error=service_activation(c,CONSOLE_ACTIVATION_OPEN);
+    if(error)return error;
+    e->graphics=ntvdm_console_graphics_create();
+    if(!e->graphics)return ERROR_NOT_ENOUGH_MEMORY;
+    error=OpenNtBaseClientWorkerFrontendCapability(&c->capability);
+    if(!error)error=ntcon_worker_client_init(io,io->pipe,io->peer,NULL,io->generation);
+    if(!error)error=ntvdm_worker_lifecycle_fault_event(&a->failure_event);
+    if(error)return error;
+    io->failure_event=a->failure_event;
+    if(!(a->stop=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
+       !(e->input_identity=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
+       !(e->output_identity=CreateEventW(NULL,TRUE,FALSE,NULL)))return GetLastError();
+    error=OpenNtBaseClientWorkerShutdownEvent(&c->shutdown);
+    if(error)return error;
+    e->publisher=worker_base_publication_create(compat_console_send_video_copy,e,c->shutdown);
+    if(!e->publisher)return GetLastError();
+    error=ntvdm_console_graphics_attach_publisher(e->graphics,e->publisher);
+    if(error)return error;
+    c->input_watch=worker_base_input_watch_create(NULL,NULL,NULL,a->stop,NULL,NULL,NULL,NULL,console_input_failed,c);
+    if(!c->input_watch)return GetLastError();
+    e->input_readiness=worker_base_input_watch_readiness(c->input_watch);
+    c->mouse.services=&mouse_services;
+    c->mouse.input_ready=e->input_readiness->wake;
+    a->endpoint=e;
+    a->mouse=&c->mouse;
+    a->invoke=service_activation;
+    a->context=c;
+    return compat_console_activate(a,TRUE);
+}
+
 DWORD ntvdm_console_client_begin(session *owner)
 {
-    console_client *client;
-    DWORD error;
-    if (!owner || owner->console_client || owner->host_context.state != SESSION_STATE_ACTIVE)
-        return ERROR_INVALID_STATE;
-    client=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*client));
-    if (!client) return ERROR_NOT_ENOUGH_MEMORY;
-    error=worker_base_io_open(&client->endpoint.channel.pipe,&client->endpoint.channel.peer,&client->activation.ready,
-        &client->endpoint.channel.generation);
-    if (error) { HeapFree(GetProcessHeap(),0,client);return error; }
-    client->owner=owner;
-    client->mouse.services=&mouse_services;
-    InitializeCriticalSection(&client->endpoint.lock);
-    InitializeCriticalSection(&client->endpoint.palette_lock);
-    client->endpoint.graphics=ntvdm_console_graphics_create();
-    if (!client->endpoint.graphics) { error=GetLastError();console_client_destroy(client);return error; }
-    error=OpenNtBaseClientWorkerFrontendCapability(&client->capability);
-    if (error) { console_client_destroy(client);return error; }
-    /* The authenticated broker grants both transport and shell-out capability.
-     * This worker does not resolve or retain a separate frontend relationship. */
-    error=ntcon_worker_client_init(&client->endpoint.channel,client->endpoint.channel.pipe,
-        client->endpoint.channel.peer,NULL,client->endpoint.channel.generation);
-    if(error){console_client_destroy(client);return error;}
-    error=ntvdm_worker_lifecycle_fault_event(&client->activation.failure_event);
-    if(error){console_client_destroy(client);return error;}
-    client->endpoint.channel.failure_event=client->activation.failure_event;
-    client->activation.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
-    client->endpoint.input_identity=CreateEventW(NULL,TRUE,FALSE,NULL);
-    client->endpoint.output_identity=CreateEventW(NULL,TRUE,FALSE,NULL);
-    if (!client->endpoint.channel.event || !client->activation.stop ||
-        !client->endpoint.input_identity || !client->endpoint.output_identity) {
-        error=GetLastError();console_client_destroy(client);return error;
-    }
-    error=OpenNtBaseClientWorkerShutdownEvent(&client->shutdown);
-    if(error){console_client_destroy(client);return error;}
-    client->endpoint.publisher=worker_base_publication_create(compat_console_send_video_copy,&client->endpoint,client->shutdown);
-    if(!client->endpoint.publisher){error=GetLastError();console_client_destroy(client);return error;}
-    error=ntvdm_console_graphics_attach_publisher(client->endpoint.graphics,client->endpoint.publisher);
-    if(error){console_client_destroy(client);return error;}
-    client->input_watch=worker_base_input_watch_create(NULL,NULL,NULL,client->activation.stop,
-        NULL,NULL,NULL,NULL,console_input_failed,client);
-    if(!client->input_watch){error=GetLastError();console_client_destroy(client);return error;}
-    client->endpoint.input_readiness=worker_base_input_watch_readiness(client->input_watch);
-    client->mouse.input_ready=client->endpoint.input_readiness->wake;
-    client->activation.endpoint=&client->endpoint;
-    client->activation.mouse=&client->mouse;
-    client->activation.invoke=service_activation;
-    client->activation.context=client;
-    error=compat_console_activate(&client->activation, TRUE);
-    if(error){console_client_destroy(client);return error;}
-    client->endpoint.activation=&client->activation;
-    owner->host_context.mouse=&client->mouse;
-    owner->host_context.console_endpoint=&client->endpoint;
-    owner->console_client=client;
-    OpenNtBaseClientSetCommandBinding(compat_console_activate, &client->activation);
+    if(!owner || owner->console_client || owner->host_context.state!=SESSION_STATE_ACTIVE)return ERROR_INVALID_STATE;
+    console_client *c=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*c));
+    if(!c)return ERROR_NOT_ENOUGH_MEMORY;
+    c->owner=owner;
+    InitializeCriticalSection(&c->endpoint.lock);
+    InitializeCriticalSection(&c->endpoint.palette_lock);
+    DWORD error=attach_console(c);
+    if(error){console_client_destroy(c);return error;}
+    c->endpoint.activation=&c->activation;
+    owner->host_context.mouse=&c->mouse;
+    owner->host_context.console_endpoint=&c->endpoint;
+    owner->console_client=c;
+    OpenNtBaseClientSetCommandBinding(compat_console_activate,&c->activation);
     return ERROR_SUCCESS;
 }
 
