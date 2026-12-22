@@ -78,6 +78,24 @@ Count whole-project costs and C1/C2 differences separately for changes.
 Preserve the guest 386 ceiling and add-on boundary. A review does not
 authorize protected edits or require a production change.
 
-S39 reconciles the final graph, unresolved edges, paired driver contracts,
+### S39 — A layer lib-win32 rebuild
+
+After S38, rebuild the project-owned part of lib-win32 from an empty
+directory against the production callers remaining after the E, F and
+add-on reviews. Keep [S7](../etc/evidence/t513-s7.md) closed. Use its
+partial reconstruction as historical evidence. Prefer reusing MinHook
+and report its cost separately. Derive the smallest shared API and
+internal dependencies from actual caller needs. Avoid duplicate builds
+and keep observer-only code in tests.
+
+Measure against the tree at S39 admission. Require reductions in both
+lib-win32 and the remaining production components combined. Account for
+tests, build code and generated inputs separately to expose any displaced
+complexity. Apply all seven quality rules, verify performance parity or
+better on comparable workloads and run from-A Large before acceptance.
+
+### S40 — Final reconciliation
+
+S40 reconciles the final graph, unresolved edges, paired driver contracts,
 size and mirror deltas, measured performance and regression evidence for
 owner acceptance. Reuse matching evidence without claiming unmeasured gains.
