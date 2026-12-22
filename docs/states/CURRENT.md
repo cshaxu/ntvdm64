@@ -2,28 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T513 S29** — run16 launcher and BaseSrv client rebuild.
+**Active: M0 T513 S30** — NTMON from production contracts.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S29 Ordinary Mode, P2-P8 |
+| Identifier Mode | M0 T513 S30 Ordinary Mode, P1 audit and design |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved joint run16 and common/base_srv rebuild plus five Win95 fixture files. |
-| Objective | Rebuild from empty. Target 100-200 launcher lines and about 500 fewer project code lines. |
-| Non-goals | No cost displacement, weaker assertions or mirror growth. |
-| Reference Baseline | 1151f1bf0f, 740 C/header lines. [S21](../etc/evidence/t513-s21.md). |
-| Files And ABI Surface | run16-exe, caller arguments, environment, BaseSrv RPC, Console return, workers and fixtures. |
+| Admission And Approval | Owner closed S29, deferred add-ons and authorized parallel S30 planning only. |
+| Objective | Design an empty-directory reconstruction of NTMON, challenge 200 lines with identical UI and behavior. |
+| Non-goals | No implementation before approval, no displaced cost or management protocol change. |
+| Reference Baseline | 472f81f93f, 452 C/header lines. [S16](../etc/evidence/t513-s16.md). |
+| Files And ABI Surface | ntmon-exe, management snapshots and keys, Console, CMake and tests. |
 | Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
-| Verification | t513s29b from-D Large passed 46/46. Both run16 destinations match. |
-| Expected Markers | Launcher 740 to 200. Joint production -275, S29 -370, Win95 tests +46, total -324. |
+| Verification | P1 source review and governance. Require paired presentation and from-F Large for implementation. |
+| Expected Markers | Exact cells, attributes, ordering, navigation, identity, recovery and costs. |
 | Asset Needs | Existing repository only. |
-| Reporting Requirements | [S29 evidence](../etc/evidence/t513-s29.md) |
-| Stop Conditions | Stop on loss of functionality, broader authority or growth of project code. |
-| Exit Criteria | Require project reduction, seven checks and Large. |
-| Original Owner Request | Design a true first-principles rebuild without transferring complexity. |
-| Similar-Issue Sweep | Cross-root launches, partial joins, WOW races, redirected streams and nested handoff. |
+| Reporting Requirements | [S30 evidence](../etc/evidence/t513-s30.md) |
+| Stop Conditions | Return the design to the owner before P2. |
+| Exit Criteria | P1 contracts, budgets and tests. Later require parity, seven checks, total reduction and delivery. |
+| Original Owner Request | Audit NTMON from first principles and present a complete plan first. |
+| Similar-Issue Sweep | Reorder, stale confirmation, trace errors, disconnect and restore. |
+
+## S29 Closure Record
+
+[S29](../etc/evidence/t513-s29.md) closed by owner at 472f81f93f.
+run16 740 to 200. Combined production -275. S29 -370 and separate
+Win95 fixtures +46, net -324 versus the approximate -500 challenge.
+C1/C2 unchanged. t513s29b from-D Large 46/46, dual release and remote
+verified. Mixed timing, no stable improvement claimed. T513 remains open.
 
 ## S28 Closure Record
 
