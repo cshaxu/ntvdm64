@@ -1,161 +1,105 @@
 #include "channel.h"
-#include "common/base_srv/frontend_client.h"
-#include "lib-win32/pipe/pipe_transfer.h"
 #include "lib-win32/pipe/pipe_pair.h"
+#include "lib-win32/pipe/pipe_transfer.h"
 #include <stdio.h>
+#include <stdlib.h>
 
-struct frontend_base_channel {
-    HANDLE pipe,worker,stop,thread,io_event,ready,input_ready;
-    BOOL input_pending;
-    frontend_base_channel_ops ops;
-    void *context;
-};
-static DWORD transfer(frontend_base_channel *channel,BOOL write,void *buffer,DWORD bytes)
-{
-    BYTE *cursor=buffer;
-    while (bytes) {
-        common_pipe_operation io;
-        DWORD done,error,wait;
-        HANDLE waits[4]={channel->stop,channel->worker,channel->io_event,channel->input_ready};
-        if (WaitForSingleObject(channel->stop,0)==WAIT_OBJECT_0) return ERROR_OPERATION_ABORTED;
-        error=common_pipe_begin(&io,channel->pipe,channel->io_event,write,cursor,bytes,&done);
-        if (error) {
-            if (error!=ERROR_IO_PENDING) return error;
-            for (;;) {
-                wait=WaitForMultipleObjects(!write && !channel->input_pending && channel->ops.active(channel->context) ? 4 : 3,waits,FALSE,INFINITE);
-                if (wait!=WAIT_OBJECT_0+3) break;
-                if (!SetEvent(channel->ready)) { wait=WAIT_FAILED;break; }
-                channel->input_pending=TRUE;
-            }
-            if (wait!=WAIT_OBJECT_0+2) {
-                error=wait==WAIT_FAILED ? GetLastError() :
-                    wait==WAIT_OBJECT_0 ? ERROR_OPERATION_ABORTED : ERROR_PROCESS_ABORTED;
-                common_pipe_cancel_drain(&io);
-                return error;
-            }
-            error=common_pipe_finish(&io,&done);
-            if(error)return error;
+static DWORD transfer(frontend_base_service *s,BOOL write,void *data,DWORD size) {
+    HANDLE waits[]={s->cancel.stop,s->cancel.worker,s->event,s->input_ready};
+    for(DWORD n,offset=0;offset<size;offset+=n){
+        common_pipe_operation op;
+        if(WaitForSingleObject(s->cancel.stop,0)==WAIT_OBJECT_0)return ERROR_OPERATION_ABORTED;
+        DWORD error=common_pipe_begin(&op,s->pipe,s->event,write,(BYTE *)data+offset,size-offset,&n);
+        if(error!=ERROR_IO_PENDING){if(error)return error;continue;}
+        BOOL listen=!write && !s->pending && (!s->ops->active || s->ops->active(s->io));
+        DWORD wake=WaitForMultipleObjects(listen ? 4 : 3,waits,FALSE,INFINITE);
+        if(wake==WAIT_OBJECT_0+3){
+            s->pending=SetEvent(s->ready);
+            wake=s->pending ? WaitForMultipleObjects(3,waits,FALSE,INFINITE) : WAIT_FAILED;
         }
-        cursor+=done;bytes-=done;
+        if(wake!=WAIT_OBJECT_0+2){
+            error=wake==WAIT_FAILED ? GetLastError() : wake==WAIT_OBJECT_0 ? ERROR_OPERATION_ABORTED : ERROR_PROCESS_ABORTED;
+            common_pipe_cancel_drain(&op);
+            return error;
+        }
+        if((error=common_pipe_finish(&op,&n)))return error;
     }
-    return ERROR_SUCCESS;
+    return 0;
 }
 
-static DWORD send_reply(frontend_base_channel *channel,const console_io_reply *reply)
-{
-    DWORD error;
-    if(reply->bytes && !reply->data)return ERROR_INVALID_PARAMETER;
-    error=transfer(channel,TRUE,(void *)reply,CONSOLE_IO_REPLY_HEADER_BYTES);
-    if(!error && reply->bytes)error=transfer(channel,TRUE,reply->data,reply->bytes);
-    return error;
-}
-
-
-static DWORD WINAPI channel_main(void *context)
-{
-    frontend_base_channel *channel=context;
-    const frontend_base_cancel cancel={channel->stop,channel->worker};
-    /* The fixed wire header ends before data. Only the payload grows. */
-    console_io_request request;
-    console_io_reply reply;
-    BYTE reply_data[CONSOLE_IO_TILE_BYTES];
-    DWORD capacity=0,error=ERROR_SUCCESS;
-    request.data=NULL;
-    while(!error) {
+static DWORD WINAPI read_loop(void *context) {
+    frontend_base_service *s=context;
+    console_io_request q={0};
+    BYTE tile[CONSOLE_IO_TILE_BYTES];
+    DWORD capacity=0,error;
+    for(DWORD next=1;!(error=transfer(s,FALSE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES));next++){
         frontend_base_result result={TRUE,0};
-        error=transfer(channel,FALSE,&request,CONSOLE_IO_REQUEST_HEADER_BYTES);
-        if(error)break;
-        ZeroMemory(&reply,sizeof(reply));reply.data=reply_data;
-        if(request.reserved || request.bytes>CONSOLE_IO_MAX_DATA_BYTES) {
-            error=ERROR_INVALID_DATA;break;
+        console_io_reply r={.data=tile};
+        if(q.version!=CONSOLE_IO_VERSION){error=ERROR_REVISION_MISMATCH;break;}
+        if(!q.generation || q.generation!=s->key->generation){error=ERROR_ACCESS_DENIED;break;}
+        if(q.reserved || q.bytes>CONSOLE_IO_MAX_DATA_BYTES || !q.sequence || q.sequence!=next ||
+           q.operation<CONSOLE_IO_WRITE || q.operation==38 || q.operation>CONSOLE_IO_WINDOW_MODAL){error=ERROR_INVALID_DATA;break;}
+        if(q.bytes>capacity){
+            free(q.data);
+            capacity=q.bytes;
+            if(!(q.data=malloc(capacity))){error=ERROR_NOT_ENOUGH_MEMORY;break;}
         }
-        if(request.bytes>capacity) {
-            BYTE *grown=request.data ? HeapReAlloc(GetProcessHeap(),0,request.data,request.bytes) :
-                HeapAlloc(GetProcessHeap(),0,request.bytes);
-            if(!grown){error=ERROR_NOT_ENOUGH_MEMORY;break;}
-            request.data=grown;capacity=request.bytes;
+        if((error=transfer(s,FALSE,q.data,q.bytes)))break;
+        if((error=s->ops->dispatch(s->io,&s->cancel,&q,&r,&result)))break;
+        if(q.operation==CONSOLE_IO_READ_INPUT || q.operation==CONSOLE_IO_PEEK_INPUT){
+            if(!ResetEvent(s->ready)){error=GetLastError();break;}
+            if((error=s->ops->input_pending(s->io,&s->pending)))break;
+            if(s->pending && !SetEvent(s->ready)){error=GetLastError();break;}
         }
-        error=transfer(channel,FALSE,request.data,request.bytes);
-        if(error)break;
-        error=channel->ops.dispatch(channel->context,&cancel,&request,&reply,&result);
-        if(!error && (request.operation==CONSOLE_IO_READ_INPUT ||
-            request.operation==CONSOLE_IO_PEEK_INPUT)) {
-            /* Reset before peeking: the host readiness event covers an arrival
-             * after that peek, including input from a different presentation. */
-            if(!ResetEvent(channel->ready))error=GetLastError();
-            if(!error)error=channel->ops.input_pending(channel->context,&channel->input_pending);
-            if(!error && channel->input_pending && !SetEvent(channel->ready))error=GetLastError();
+        if(result.reply){
+            if(r.bytes>sizeof(tile) || (r.bytes && !r.data)){error=ERROR_INVALID_DATA;break;}
+            r.version=q.version;r.sequence=q.sequence;r.generation=q.generation;
+            if((error=transfer(s,TRUE,&r,CONSOLE_IO_REPLY_HEADER_BYTES)))break;
+            if((error=transfer(s,TRUE,r.data,r.bytes)))break;
         }
-        if(!error && result.reply)error=send_reply(channel,&reply);
-        if(!error && result.terminal_error)error=result.terminal_error;
+        if((error=result.terminal_error))break;
     }
-    channel->ops.finish(channel->context);
-    if(request.data)HeapFree(GetProcessHeap(),0,request.data);
-    CloseHandle(channel->pipe);
-    SetEvent(channel->ready);
+    s->ops->finish(s->io);
+    free(q.data);
+    CloseHandle(s->pipe);
+    SetEvent(s->ready);
     return error;
 }
-HANDLE frontend_base_channel_thread(frontend_base_channel *channel)
-{return channel ? channel->thread : NULL;}
-DWORD frontend_base_channel_stop(frontend_base_channel *channel)
-{
-    DWORD wait;
-    if(!channel)return ERROR_SUCCESS;
-    if(channel->stop && !SetEvent(channel->stop))return GetLastError();
-    if(channel->thread) {
-        /* The thread cancels/drains OVERLAPPED before closing its pipe.
-         * Never cancel through the stale pipe value after thread exit. */
-        (void)CancelSynchronousIo(channel->thread);
-        wait=WaitForSingleObject(channel->thread,INFINITE);
-        if(wait!=WAIT_OBJECT_0)return GetLastError();
-        CloseHandle(channel->thread);
-    } else if(channel->pipe && channel->pipe!=INVALID_HANDLE_VALUE)CloseHandle(channel->pipe);
-    if(channel->io_event)CloseHandle(channel->io_event);
-    if(channel->ready)CloseHandle(channel->ready);
-    if(channel->stop)CloseHandle(channel->stop);
-    if(channel->worker)CloseHandle(channel->worker);
-    HeapFree(GetProcessHeap(),0,channel);
-    return ERROR_SUCCESS;
+
+DWORD frontend_base_channel_stop(frontend_base_service *s) {
+    if(!s->cancel.worker)return 0;
+    if(s->reader){
+        if(!SetEvent(s->cancel.stop))return GetLastError();
+        CancelSynchronousIo(s->reader);
+        if(WaitForSingleObject(s->reader,INFINITE)!=WAIT_OBJECT_0)return GetLastError();
+    }else if(s->pipe && s->pipe!=INVALID_HANDLE_VALUE)CloseHandle(s->pipe);
+    if(s->io && s->ops->dispose)s->ops->dispose(s->io);
+    HANDLE owned[]={s->reader,s->event,s->ready,s->cancel.stop,s->cancel.worker};
+    for(unsigned i=0;i<ARRAYSIZE(owned);i++)if(owned[i])CloseHandle(owned[i]);
+    s->reader=s->pipe=s->ready=s->event=s->cancel.stop=s->cancel.worker=s->io=NULL;
+    s->pending=FALSE;
+    return 0;
 }
-DWORD frontend_base_channel_start(const common_frontend_key *key,DWORD request,HANDLE worker,HANDLE input_ready,
-    const frontend_base_channel_ops *ops,void *context,frontend_base_channel **output)
-{
-    frontend_base_channel *channel;
-    HANDLE server=INVALID_HANDLE_VALUE;
+DWORD frontend_base_channel_start(frontend_base_service *s,DWORD request,HANDLE worker) {
+    static LONG serial;
+    HANDLE server;
     WCHAR name[96];
-    DWORD error,pid=0;
-    static LONG serial; /* Process-unique pipe name only, not instance state. */
-    if(!key || !output || !request || !worker || worker==INVALID_HANDLE_VALUE || !input_ready ||
-        !ops) {
-        if(worker && worker!=INVALID_HANDLE_VALUE)CloseHandle(worker);
-        if(output)*output=NULL;
-        return ERROR_INVALID_PARAMETER;
+    DWORD pid;
+    if(s->reader){CloseHandle(worker);return ERROR_INVALID_STATE;}
+    s->cancel.worker=worker;
+    swprintf_s(name,96,L"\\\\.\\pipe\\ntvdm-console-%lu-%lu",GetCurrentProcessId(),(DWORD)InterlockedIncrement(&serial));
+    DWORD error=win32_pipe_pair_create(name,&server,&s->pipe);
+    if(!error){
+        if(!GetNamedPipeClientProcessId(server,&pid) || pid!=GetCurrentProcessId())error=ERROR_ACCESS_DENIED;
+        else if(!(s->cancel.stop=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
+                !(s->event=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
+                !(s->ready=CreateEventW(NULL,TRUE,FALSE,NULL)))error=GetLastError();
+        else if(s->ops->open)error=s->ops->open(s->context,&s->io);
+        else s->io=s->context;
+        if(!error)error=OpenNtBaseClientAttachFrontendRequest(s->key,request,server,s->ready);
+        CloseHandle(server);
     }
-    *output=NULL;
-    channel=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*channel));
-    if(!channel){CloseHandle(worker);return ERROR_NOT_ENOUGH_MEMORY;}
-    channel->worker=worker;channel->context=context;channel->ops=*ops;
-    channel->input_ready=input_ready;
-    if(!(channel->stop=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
-       !(channel->io_event=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
-       !(channel->ready=CreateEventW(NULL,TRUE,FALSE,NULL))) {
-        error=GetLastError();goto fail;
-    }
-    swprintf_s(name,96,L"\\\\.\\pipe\\ntvdm-console-%lu-%lu",GetCurrentProcessId(),
-        (DWORD)InterlockedIncrement(&serial));
-    error=win32_pipe_pair_create(name,&server,&channel->pipe);
-    if(error)goto fail;
-    if(!GetNamedPipeClientProcessId(server,&pid) || pid!=GetCurrentProcessId()){
-        error=ERROR_ACCESS_DENIED;goto fail;
-    }
-    error=ops->bind(context);if(error)goto fail;
-    error=OpenNtBaseClientAttachFrontendRequest(key,request,server,channel->ready);if(error)goto fail;
-    CloseHandle(server);server=INVALID_HANDLE_VALUE;
-    channel->thread=CreateThread(NULL,0,channel_main,channel,0,NULL);
-    if(!channel->thread){error=GetLastError();goto fail;}
-    *output=channel;return ERROR_SUCCESS;
-fail:
-    if(server!=INVALID_HANDLE_VALUE)CloseHandle(server);
-    (void)frontend_base_channel_stop(channel);
+    if(!error && !(s->reader=CreateThread(NULL,0,read_loop,s,0,NULL)))error=GetLastError();
+    if(error)frontend_base_channel_stop(s);
     return error;
 }

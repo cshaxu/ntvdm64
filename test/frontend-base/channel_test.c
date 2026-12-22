@@ -8,12 +8,12 @@
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"FAIL %u: %s error=%lu\n",__LINE__,#x,GetLastError());ExitProcess(1);} } while(0)
 typedef struct fixture {
     common_frontend_key key;
-    frontend_base_channel *channel;
+    frontend_base_service channel;
     HANDLE peer,input,write_entered;
     DWORD bind_error,attach_error;
     volatile LONG finished,calls;
 } fixture;
-static DWORD bind_host(void *context){return ((fixture *)context)->bind_error;}
+static DWORD bind_host(void *context,void **io){*io=context;return ((fixture *)context)->bind_error;}
 DWORD OpenNtBaseClientAttachFrontendRequest(const common_frontend_key *key,DWORD request,HANDLE pipe,HANDLE ready)
 {
     fixture *f=CONTAINING_RECORD(key,fixture,key);
@@ -28,7 +28,8 @@ static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,cons
     fixture *f=context;
     CHECK(f->peer!=NULL);
     InterlockedIncrement(&f->calls);
-    reply->result=TRUE;reply->sequence=request->sequence;
+    reply->result=TRUE;
+    if(request->state.mode==6)reply->bytes=CONSOLE_IO_TILE_BYTES+1;
     if(request->bytes){
         CHECK(request->bytes==4 || request->bytes==8);
         CHECK(!memcmp(request->data,"testmore",request->bytes));
@@ -53,16 +54,22 @@ static DWORD dispatch_host(void *context,const frontend_base_cancel *cancel,cons
 }
 static DWORD pending(void *context,BOOL *value){(void)context;*value=FALSE;return 0;}
 static void finish_host(void *context){InterlockedIncrement(&((fixture *)context)->finished);}
-static const frontend_base_channel_ops ops={bind_host,active_host,dispatch_host,pending,finish_host};
+static const frontend_base_ops ops={NULL,NULL,bind_host,NULL,active_host,dispatch_host,pending,finish_host};
+static DWORD connect_peer(fixture *f,HANDLE worker)
+{
+    f->key.generation=7;
+    f->channel=(frontend_base_service){.key=&f->key,.ops=&ops,.context=f,.input_ready=f->input};
+    return frontend_base_channel_start(&f->channel,17,worker);
+}
 static DWORD start(fixture *f,HANDLE *consumed)
 {
     f->input=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(f->input);
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),consumed,SYNCHRONIZE,FALSE,0));
-    return frontend_base_channel_start(&f->key,17,*consumed,f->input,&ops,f,&f->channel);
+    return connect_peer(f,*consumed);
 }
 static void stop(fixture *f)
 {
-    CHECK(!frontend_base_channel_stop(f->channel));f->channel=NULL;
+    CHECK(!frontend_base_channel_stop(&f->channel));
     if(f->peer)CloseHandle(f->peer);
     if(f->write_entered)CloseHandle(f->write_entered);
     CloseHandle(f->input);
@@ -80,7 +87,7 @@ static void transfer(HANDLE pipe,BOOL write,void *data,DWORD size)
 }
 static void request(fixture *f,DWORD mode,DWORD sequence,BOOL fragmented)
 {
-    console_io_request q={0};console_io_reply r={0};
+    console_io_request q={CONSOLE_IO_VERSION,7,1,CONSOLE_IO_BARRIER};console_io_reply r={0};
     q.operation=CONSOLE_IO_BARRIER;q.state.mode=mode;q.sequence=sequence;
     q.bytes=fragmented ? 4 : 0;
     if(fragmented){
@@ -88,14 +95,14 @@ static void request(fixture *f,DWORD mode,DWORD sequence,BOOL fragmented)
         transfer(f->peer,TRUE,(BYTE *)&q+3,CONSOLE_IO_REQUEST_HEADER_BYTES-3);
         transfer(f->peer,TRUE,"te",2);transfer(f->peer,TRUE,"st",2);
     }else transfer(f->peer,TRUE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES);
-    if(mode!=1 && mode!=3 && mode!=4 && mode!=5){
+    if(mode!=1 && mode!=3 && mode!=4 && mode!=5 && mode!=6){
         transfer(f->peer,FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);
-        CHECK(r.result && r.sequence==sequence);
+        CHECK(r.result && r.version==CONSOLE_IO_VERSION && r.generation==7 && r.sequence==sequence);
     }
 }
 static void check_exit(fixture *f,DWORD expected)
 {
-    HANDLE thread=frontend_base_channel_thread(f->channel);
+    HANDLE thread=f->channel.reader;
     DWORD code;
     CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
     CHECK(GetExitCodeThread(thread,&code) && code==expected);
@@ -109,22 +116,22 @@ int main(int argc,char **argv)
         return 1;
     }
     CHECK(!start(&a,&wa));CHECK(!start(&b,&wb));
-    request(&a,0,1,TRUE);request(&b,0,2,FALSE);
-    request(&a,1,3,FALSE);request(&a,0,4,FALSE); /* No stray intermediate reply. */
+    request(&a,0,1,TRUE);request(&b,0,1,FALSE);
+    request(&a,1,2,FALSE);request(&a,0,3,FALSE); /* No stray intermediate reply. */
     {
-        console_io_request q={0};console_io_reply r;
-        q.operation=CONSOLE_IO_BARRIER;q.sequence=5;q.bytes=8;
+        console_io_request q={CONSOLE_IO_VERSION,7,1,CONSOLE_IO_BARRIER};console_io_reply r;
+        q.operation=CONSOLE_IO_BARRIER;q.sequence=4;q.bytes=8;
         transfer(a.peer,TRUE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES);
         transfer(a.peer,TRUE,"testmore",8);
         transfer(a.peer,FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);
-        CHECK(r.result && r.sequence==5);
-        request(&a,0,6,TRUE);
+        CHECK(r.result && r.sequence==4);
+        request(&a,0,5,TRUE);
         CHECK(a.calls==5);
     }
     stop(&a);CHECK(a.finished==1);
     ZeroMemory(&a,sizeof(a));CHECK(!start(&a,&wa));
     {
-        console_io_request q={0};q.reserved=1;
+        console_io_request q={CONSOLE_IO_VERSION,7,1,CONSOLE_IO_BARRIER};q.reserved=1;
         transfer(a.peer,TRUE,&q,CONSOLE_IO_REQUEST_HEADER_BYTES);
         check_exit(&a,ERROR_INVALID_DATA);
         CHECK(!a.calls);stop(&a);CHECK(a.finished==1);
@@ -139,7 +146,7 @@ int main(int argc,char **argv)
         CloseHandle(process.hThread);
         a.input=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(a.input);
         CHECK(DuplicateHandle(GetCurrentProcess(),process.hProcess,GetCurrentProcess(),&wa,SYNCHRONIZE,FALSE,0));
-        CHECK(!frontend_base_channel_start(&a.key,17,wa,a.input,&ops,&a,&a.channel));
+        CHECK(!connect_peer(&a,wa));
         a.write_entered=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(a.write_entered);
         request(&a,5,1,FALSE);
         CHECK(WaitForSingleObject(a.write_entered,5000)==WAIT_OBJECT_0);
@@ -149,19 +156,19 @@ int main(int argc,char **argv)
         check_exit(&a,ERROR_PROCESS_ABORTED);
         stop(&a);CHECK(a.finished==1);
     }
-    request(&b,0,5,FALSE); /* A's stop cannot cancel B. */
-    request(&b,2,6,FALSE);
+    request(&b,0,2,FALSE); /* A's stop cannot cancel B. */
+    request(&b,2,3,FALSE);
     check_exit(&b,ERROR_WRITE_FAULT);
     stop(&b);CHECK(b.finished==1);
     /* Check resource accounting rather than querying a consumed handle:
      * strict-handle hosts may raise on that deliberately invalid API call. */
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     failed.bind_error=ERROR_ACCESS_DENIED;CHECK(start(&failed,&wf)==ERROR_ACCESS_DENIED);
-    CHECK(!failed.channel);stop(&failed);
+    CHECK(!failed.channel.reader);stop(&failed);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && after==before);
     ZeroMemory(&failed,sizeof(failed));failed.attach_error=ERROR_INVALID_DATA;
     CHECK(start(&failed,&wf)==ERROR_INVALID_DATA);
-    CHECK(!failed.channel);stop(&failed);
+    CHECK(!failed.channel.reader);stop(&failed);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && after==before);
     ZeroMemory(&a,sizeof(a));CHECK(!start(&a,&wa));
     /* Stop while a partial header leaves the production read pending. */
@@ -182,6 +189,24 @@ int main(int argc,char **argv)
     CHECK(WaitForSingleObject(a.write_entered,5000)==WAIT_OBJECT_0);
     /* No read/write is pending: stop must interrupt provider-owned waiting. */
     stop(&a);CHECK(a.finished==1);
+    const console_io_request bad[]={
+        {CONSOLE_IO_VERSION+1,7,1,CONSOLE_IO_BARRIER},{CONSOLE_IO_VERSION-1,7,1,CONSOLE_IO_BARRIER},
+        {CONSOLE_IO_VERSION,6,1,CONSOLE_IO_VIDEO_BEGIN},{CONSOLE_IO_VERSION,7,2,CONSOLE_IO_BARRIER},
+        {CONSOLE_IO_VERSION,7,0,CONSOLE_IO_BARRIER},{CONSOLE_IO_VERSION,7,1,38},
+        {.version=CONSOLE_IO_VERSION,.generation=7,.sequence=1,.operation=38,.state.input=1},
+        {CONSOLE_IO_VERSION,7,1,CONSOLE_IO_WINDOW_MODAL+1},
+        {CONSOLE_IO_VERSION,7,1,CONSOLE_IO_BARRIER,CONSOLE_IO_MAX_DATA_BYTES+1}
+    };
+    for(unsigned i=0;i<ARRAYSIZE(bad);i++){
+        a=(fixture){0};CHECK(!start(&a,&wa));
+        transfer(a.peer,TRUE,(void *)&bad[i],CONSOLE_IO_REQUEST_HEADER_BYTES);
+        check_exit(&a,i<2 ? ERROR_REVISION_MISMATCH : i==2 ? ERROR_ACCESS_DENIED : ERROR_INVALID_DATA);
+        CHECK(!a.calls);stop(&a);
+    }
+    a=(fixture){0};CHECK(!start(&a,&wa));request(&a,0,1,FALSE);
+    request(&a,3,1,FALSE);check_exit(&a,ERROR_INVALID_DATA);CHECK(a.calls==1);stop(&a);
+    a=(fixture){0};CHECK(!start(&a,&wa));request(&a,6,1,FALSE);
+    check_exit(&a,ERROR_INVALID_DATA);stop(&a);
     puts("PASS frontend-base channel isolation framing cancellation rollback and reply ordering");
     return 0;
 }

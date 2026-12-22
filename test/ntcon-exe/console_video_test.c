@@ -7,8 +7,7 @@
 static DWORD dispatch_frame(frontend_console *owner, console_io_request *request,
     console_io_reply *reply, DWORD operation, DWORD serial)
 {
-    request->version=CONSOLE_IO_VERSION; request->generation=owner->generation;
-    request->sequence=owner->sequence+1; request->operation=operation;
+    request->operation=operation;
     request->state.mode=serial;
     return frontend_console_dispatch(owner,request,reply);
 }
@@ -22,7 +21,6 @@ int main(void)
     console_video_description description={0};
     uint32_t offset,count;
     request.data=request_data;reply.data=reply_data;
-    owner.generation=71;
     description.width=320; description.height=200; description.depth=8;
     description.stride=320; description.bytes=64000; description.palette[1]=0x00123456;
     memcpy(request.data,&description,sizeof(description)); request.bytes=sizeof(description);
@@ -30,7 +28,7 @@ int main(void)
     REQUIRE(!owner.video.pixels && owner.video.pending);
     request.bytes=0;
     REQUIRE(dispatch_frame(&owner,&request,&reply,CONSOLE_IO_VIDEO_DATA,1)==ERROR_INVALID_DATA);
-    REQUIRE(owner.sequence==1 && !owner.video.pixels && owner.video.pending);
+    REQUIRE(!owner.video.pixels && owner.video.pending);
     for(offset=0;offset<64000;offset+=count) {
         count=64000-offset; if(count>CONSOLE_IO_TILE_BYTES) count=CONSOLE_IO_TILE_BYTES;
         request.bytes=count; request.state.count=offset;
@@ -112,11 +110,10 @@ int main(void)
     REQUIRE(dispatch_frame(&owner,&request,&reply,CONSOLE_IO_VIDEO_BEGIN,3)==0 && !reply.result);
     request.bytes=sizeof(description)-1;
     REQUIRE(dispatch_frame(&owner,&request,&reply,CONSOLE_IO_VIDEO_BEGIN,4)==ERROR_INVALID_DATA);
-    request.bytes=sizeof(description); request.generation=70;
-    REQUIRE(frontend_console_dispatch(&owner,&request,&reply)==ERROR_ACCESS_DENIED);
+    request.bytes=sizeof(description);
     REQUIRE(dispatch_frame(&owner,&request,&reply,CONSOLE_IO_VIDEO_BEGIN,4)==0 && reply.result);
     frontend_video_dispose(&owner.video);
     REQUIRE(!owner.video.pending && !owner.video.pixels);
-    puts("PASS production dispatcher: copied frame chunks, atomic publication, stale/text retirement, bounds, identity and teardown; no Window rendering claim");
+    puts("PASS production dispatcher: copied frame chunks, atomic publication, stale/text retirement, bounds and teardown; no Window rendering claim");
     return 0;
 }

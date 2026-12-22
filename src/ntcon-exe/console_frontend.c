@@ -1,7 +1,6 @@
 /* Presentation only: worker operations mutate frontend-owned logical cells.
  * No guest execution state, scrollback engine, command selection or scheduler. */
 #include "console_frontend.h"
-#include "frontend-base/channel.h"
 #include "compat/include/console_grid.h"
 #include "compat/include/console_services.h"
 #include <limits.h>
@@ -111,7 +110,7 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
 {
     const console_io_state *s;
     COORD position;
-    DWORD count=0,mode=0,status;
+    DWORD count=0,mode=0;
     BOOL ok=FALSE;
     BOOL cells,write_cells,screen_operation,screen_write;
     BYTE *reply_data;
@@ -119,18 +118,12 @@ DWORD frontend_console_dispatch(frontend_console *owner,const console_io_request
     reply_data=reply->data;
     if (!!owner->screen_begin != !!owner->screen_end) return ERROR_INVALID_PARAMETER;
     ZeroMemory(reply,sizeof(*reply));reply->data=reply_data;
-    status=frontend_base_check_request(request,owner->generation,owner->sequence);
-    if(status)return status;
     if(request->bytes>CONSOLE_IO_MAX_DATA_BYTES || (request->bytes && !request->data))
         return ERROR_INVALID_DATA;
     cells=request->operation>=CONSOLE_IO_READ_CELLS_A && request->operation<=CONSOLE_IO_WRITE_CELLS_W;
     write_cells=request->operation>=CONSOLE_IO_WRITE_CELLS_A && request->operation<=CONSOLE_IO_WRITE_CELLS_W;
     s=&request->state;
     if (!valid_payload(request,cells,write_cells)) return ERROR_INVALID_DATA;
-    owner->sequence=request->sequence;
-    reply->version=CONSOLE_IO_VERSION;
-    reply->generation=owner->generation;
-    reply->sequence=request->sequence;
     if(owner->enter) {
         reply->error=owner->enter(owner->io_context);
         if(reply->error)return ERROR_SUCCESS;

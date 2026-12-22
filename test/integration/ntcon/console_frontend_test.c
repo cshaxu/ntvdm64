@@ -78,12 +78,11 @@ static DWORD returned_keys(void *context,const INPUT_RECORD *records,const uint6
         k->wVirtualScanCode==65535 && k->uChar.UnicodeChar==65535 && k->dwControlKeyState==MAXDWORD
         ? ERROR_SUCCESS : ERROR_INVALID_DATA;
 }
-static void operation(frontend_console *owner,uint32_t op)
+static void operation(uint32_t op)
 {
     ZeroMemory(&request,sizeof(request));
     request.data=request_data;reply.data=reply_data;
-    request.version=CONSOLE_IO_VERSION; request.generation=owner->generation;
-    request.sequence=owner->sequence+1; request.operation=op;
+    request.operation=op;
 }
 static int run_on_private_desktop(void)
 {
@@ -120,7 +119,6 @@ int main(void)
     if(!GetUserObjectInformationA(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,
         desktop,sizeof(desktop),&desktop_size) || strncmp(desktop,"NTVDMConsoleTest-",17))
         return run_on_private_desktop();
-    owner.generation=17;
     owner.title_changed=title_changed;
     owner.publish_title=publish_title;
     owner.handoff_title=handoff_title;
@@ -131,70 +129,55 @@ int main(void)
     CHECK(owner.input!=INVALID_HANDLE_VALUE && owner.output!=INVALID_HANDLE_VALUE);
     CHECK(sizeof(console_io_state)==88 && CONSOLE_IO_REQUEST_HEADER_BYTES==112 &&
         CONSOLE_IO_REPLY_HEADER_BYTES==120);
-    operation(&owner,CONSOLE_IO_SCREEN_INFO);
-    request.version++;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_REVISION_MISMATCH && !owner.sequence);
-    request.version=CONSOLE_IO_VERSION-1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_REVISION_MISMATCH && !owner.sequence);
-    request.version=CONSOLE_IO_VERSION;request.generation++;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_ACCESS_DENIED && !owner.sequence);
-    request.generation=owner.generation;request.sequence=2;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && !owner.sequence);
-    owner.sequence=UINT32_MAX;request.sequence=0;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && owner.sequence==UINT32_MAX);
-    owner.sequence=0;request.sequence=1;request.operation=38;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && !owner.sequence);
-    request.operation=CONSOLE_IO_WINDOW_MODAL+1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && !owner.sequence);
-    request.operation=CONSOLE_IO_SCREEN_INFO;request.bytes=1;
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && !owner.sequence);
+    operation(CONSOLE_IO_SCREEN_INFO);
+    request.bytes=1;
+    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
     request.bytes=0;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
-    CHECK(reply.state.width>=8 && reply.state.height>=4 && reply.sequence==1);
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && owner.sequence==1);
-    operation(&owner,CONSOLE_IO_WINDOW_MODAL);
+    CHECK(reply.state.width>=8 && reply.state.height>=4);
+    operation(CONSOLE_IO_WINDOW_MODAL);
     request.state.count=1;
     request.state.mode=1;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result &&
         reply.error==ERROR_NOT_SUPPORTED);
     owner.window_modal=window_modal;
-    operation(&owner,CONSOLE_IO_WINDOW_MODAL);
+    operation(CONSOLE_IO_WINDOW_MODAL);
     request.state.count=1;
     request.state.mode=2;
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && !modal_calls);
-    operation(&owner,CONSOLE_IO_WINDOW_MODAL);
+    operation(CONSOLE_IO_WINDOW_MODAL);
     request.state.mode=1;
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA && !modal_calls);
-    operation(&owner,CONSOLE_IO_WINDOW_MODAL);
+    operation(CONSOLE_IO_WINDOW_MODAL);
     request.state.count=1;
     request.state.mode=1;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result &&
         modal_calls==1 && modal_holds==1);
-    operation(&owner,CONSOLE_IO_WINDOW_MODAL);
+    operation(CONSOLE_IO_WINDOW_MODAL);
     request.state.count=2;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result &&
         reply.error==ERROR_INVALID_PARAMETER && modal_holds==1);
-    operation(&owner,CONSOLE_IO_WINDOW_MODAL);
+    operation(CONSOLE_IO_WINDOW_MODAL);
     request.state.count=1;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result &&
         modal_calls==3 && !modal_holds);
-    operation(&owner,CONSOLE_IO_SET_MODE);
+    operation(CONSOLE_IO_SET_MODE);
     request.state.mode=ENABLE_PROCESSED_OUTPUT|ENABLE_WRAP_AT_EOL_OUTPUT;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
-    operation(&owner,CONSOLE_IO_GET_MODE);
+    operation(CONSOLE_IO_GET_MODE);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
     CHECK(reply.state.mode==(ENABLE_PROCESSED_OUTPUT|ENABLE_WRAP_AT_EOL_OUTPUT));
-    operation(&owner,CONSOLE_IO_GET_MODE);request.state.input=1;
+    operation(CONSOLE_IO_GET_MODE);request.state.input=1;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
     CHECK(GetConsoleMode(owner.input,&mode) && mode==reply.state.mode);
-    operation(&owner,CONSOLE_IO_CURSOR_POSITION);
+    operation(CONSOLE_IO_CURSOR_POSITION);
     request.state.x=40000;
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
     request.state.x=0;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
-    operation(&owner,CONSOLE_IO_ATTRIBUTE);request.state.attribute=0x1f;
+    operation(CONSOLE_IO_ATTRIBUTE);request.state.attribute=0x1f;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
-    operation(&owner,CONSOLE_IO_WRITE);
+    operation(CONSOLE_IO_WRITE);
     request.bytes=CONSOLE_IO_MAX_DATA_BYTES+1;
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
     request.bytes=4;memcpy(request.data,"A\r\nB",4);
@@ -202,13 +185,13 @@ int main(void)
     CHECK(ReadConsoleOutputCharacterA(owner.output,cells,1,position,&count) && count==1 && cells[0]=='A');
     position.Y=1;
     CHECK(ReadConsoleOutputCharacterA(owner.output,cells,1,position,&count) && count==1 && cells[0]=='B');
-    operation(&owner,CONSOLE_IO_FILL_CHARACTER);
+    operation(CONSOLE_IO_FILL_CHARACTER);
     request.state.x=2;request.state.y=1;request.state.character='#';request.state.count=3;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==3);
-    operation(&owner,CONSOLE_IO_FILL_ATTRIBUTE);
+    operation(CONSOLE_IO_FILL_ATTRIBUTE);
     request.state.x=2;request.state.y=1;request.state.attribute=0x2e;request.state.count=3;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==3);
-    operation(&owner,CONSOLE_IO_SCROLL);
+    operation(CONSOLE_IO_SCROLL);
     request.state.top=request.state.bottom=1;request.state.right=4;
     request.state.y=2;request.state.character=' ';request.state.attribute=7;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
@@ -216,16 +199,16 @@ int main(void)
     CHECK(ReadConsoleOutputCharacterA(owner.output,cells,3,position,&count) && count==3 && !memcmp(cells,"###",3));
     CHECK(ReadConsoleOutputAttribute(owner.output,attributes,3,position,&count) && count==3 &&
         attributes[0]==0x2e && attributes[1]==0x2e && attributes[2]==0x2e);
-    operation(&owner,CONSOLE_IO_CURSOR_INFO);request.state.cursor_size=20;
+    operation(CONSOLE_IO_CURSOR_INFO);request.state.cursor_size=20;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
     CHECK(GetConsoleCursorInfo(owner.output,&cursor) && cursor.dwSize==20 && !cursor.bVisible);
-    operation(&owner,CONSOLE_IO_BARRIER);
+    operation(CONSOLE_IO_BARRIER);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
-    operation(&owner,CONSOLE_IO_PRESENT_BARRIER);
+    operation(CONSOLE_IO_PRESENT_BARRIER);
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
     request.state.mode=1;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
-    operation(&owner,CONSOLE_IO_SET_TITLE_A);
+    operation(CONSOLE_IO_SET_TITLE_A);
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
     request.bytes=3;memcpy(request.data,"bad",3);
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
@@ -234,7 +217,7 @@ int main(void)
     {
         char original[CONSOLE_IO_TILE_BYTES],actual[CONSOLE_IO_TILE_BYTES];
         GetConsoleTitleA(original,sizeof(original));
-        operation(&owner,CONSOLE_IO_SET_TITLE_A);
+        operation(CONSOLE_IO_SET_TITLE_A);
         request.bytes=sizeof("S36-ATTACHED-CONSOLE");
         memcpy(request.data,"S36-ATTACHED-CONSOLE",request.bytes);
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && title_notifications==1);
@@ -243,14 +226,14 @@ int main(void)
         CHECK(SetConsoleTitleA(original));
         puts("PASS successful Console-title call notifies the attached frontend once");
     }
-    operation(&owner,CONSOLE_IO_GET_HANDOFF_TITLE_A);
+    operation(CONSOLE_IO_GET_HANDOFF_TITLE_A);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result &&
         reply.bytes==sizeof("handoff title") && !strcmp((const char *)reply.data,"handoff title"));
-    operation(&owner,CONSOLE_IO_PUBLISH_TITLE_A);
+    operation(CONSOLE_IO_PUBLISH_TITLE_A);
     request.bytes=3;memcpy(request.data,"bad",3);
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA &&
         published_titles==0);
-    operation(&owner,CONSOLE_IO_PUBLISH_TITLE_A);
+    operation(CONSOLE_IO_PUBLISH_TITLE_A);
     request.bytes=sizeof("S36-NESTED-CMD");
     memcpy(request.data,"S36-NESTED-CMD",request.bytes);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result &&
@@ -279,21 +262,19 @@ int main(void)
             {CONSOLE_IO_PREPEND_KEYS,1,{.count=1}},
             {CONSOLE_IO_PREPEND_KEYS,1,{.count=CONSOLE_IO_INPUT_CAPACITY+1}}
         };
-        DWORD sequence=owner.sequence;
         for(size_t i=0;i<ARRAYSIZE(invalid);++i) {
-            operation(&owner,invalid[i].op);
+            operation(invalid[i].op);
             request.state=invalid[i].state;request.bytes=invalid[i].bytes;
             CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
-            CHECK(owner.sequence==sequence);
         }
     }
-    operation(&owner,CONSOLE_IO_CODE_PAGE);
+    operation(CONSOLE_IO_CODE_PAGE);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result &&
         reply.state.count==GetConsoleOutputCP());
-    operation(&owner,CONSOLE_IO_CODE_PAGE);request.state.input=1;
+    operation(CONSOLE_IO_CODE_PAGE);request.state.input=1;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result &&
         reply.state.count==GetConsoleCP());
-    operation(&owner,CONSOLE_IO_PREPEND_KEYS);
+    operation(CONSOLE_IO_PREPEND_KEYS);
     request.state.count=1;request.bytes=sizeof(console_io_input);
     memset(request.data,0,request.bytes); /* Not a KEY_EVENT: no partial write. */
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result &&
@@ -304,7 +285,7 @@ int main(void)
         key.EventType=KEY_EVENT;key.Event.KeyEvent.bKeyDown=TRUE;
         key.Event.KeyEvent.wRepeatCount=1;key.Event.KeyEvent.wVirtualKeyCode='K';
         owner.read_input=tagged_key;owner.io_context=&key;
-        operation(&owner,CONSOLE_IO_READ_INPUT);request.state.count=1;
+        operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         request.state.mode=CONSOLE_IO_INPUT_RETURNABLE;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
@@ -315,7 +296,7 @@ int main(void)
         uint32_t *fields[]={&batch[1].repeat,&batch[1].virtual_key,&batch[1].scan,
             &batch[1].character,&batch[1].key_down};
         for(size_t j=0;j<=ARRAYSIZE(fields);++j){
-            operation(&owner,CONSOLE_IO_PREPEND_KEYS);
+            operation(CONSOLE_IO_PREPEND_KEYS);
             request.state.count=2;request.bytes=sizeof(batch);
             if(j<ARRAYSIZE(fields))++*fields[j];
             memcpy(request.data,batch,sizeof(batch));
@@ -329,7 +310,7 @@ int main(void)
         owner.read_input=NULL;owner.io_context=NULL;
         CHECK(FlushConsoleInputBuffer(owner.input));
         CHECK(WriteConsoleInputW(owner.input,&key,1,&count) && count==1);
-        operation(&owner,CONSOLE_IO_PEEK_INPUT);request.state.count=1;
+        operation(CONSOLE_IO_PEEK_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
         CHECK(wire.type==KEY_EVENT && wire.virtual_key=='K' && !wire.receipt_low && !wire.receipt_high);
@@ -341,14 +322,14 @@ int main(void)
         console_io_input wire;
         CHECK(sizeof(mouse)<=sizeof(((INPUT_RECORD *)0)->Event));
         owner.read_input=relative_input;owner.io_context=&mouse;
-        operation(&owner,CONSOLE_IO_READ_INPUT);request.state.count=1;
+        operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
         CHECK(wire.type==CONSOLE_INPUT_FRAME_MOUSE && wire.x==INT32_MIN && wire.y==INT32_MAX &&
             wire.buttons==3 && wire.flags==CONSOLE_MOUSE_MOVE && wire.control==mouse.control &&
             wire.menu==640 && wire.focus==400 && !wire.receipt_low && !wire.receipt_high);
         mouse.buttons=4;
-        operation(&owner,CONSOLE_IO_PEEK_INPUT);request.state.count=1;
+        operation(CONSOLE_IO_PEEK_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_INVALID_DATA);
         mouse.buttons=0;mouse.dx=mouse.dy=0;mouse.action=CONSOLE_MOUSE_LEAVE;
         CHECK(!console_frame_mouse_input_valid(&mouse));
@@ -361,46 +342,46 @@ int main(void)
             SHIFT_PRESSED|RIGHT_CTRL_PRESSED,3,CONSOLE_MOUSE_MOVE};
         console_io_input wire;
         owner.read_input=relative_input;owner.io_context=&mouse;
-        operation(&owner,CONSOLE_IO_READ_INPUT);request.state.count=1;
+        operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
         CHECK(wire.type==CONSOLE_INPUT_FRAME_MOUSE && wire.x==INT32_MIN && wire.y==INT32_MAX &&
             wire.buttons==3 && wire.flags==CONSOLE_MOUSE_MOVE && wire.control==mouse.control);
         mouse.buttons=4;
-        operation(&owner,CONSOLE_IO_READ_INPUT);request.state.count=1;
+        operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_INVALID_DATA);
         mouse.buttons=0;mouse.action=CONSOLE_MOUSE_ENTER;mouse.dx=mouse.dy=0;
-        operation(&owner,CONSOLE_IO_READ_INPUT);request.state.count=1;
+        operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
         CHECK(wire.type==CONSOLE_INPUT_FRAME_MOUSE && wire.flags==CONSOLE_MOUSE_ENTER);
         mouse.action=CONSOLE_MOUSE_LEAVE+1;
-        operation(&owner,CONSOLE_IO_READ_INPUT);request.state.count=1;
+        operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_INVALID_DATA);
         owner.read_input=NULL;owner.io_context=NULL;
         puts("PASS common frame mouse wire: signed motion, geometry, modifiers, button/action validation; no worker type");
     }
     owner.screen_begin=begin_screen;owner.screen_end=end_screen;owner.leave=leave_screen;
     begin_error=ERROR_BUSY;
-    operation(&owner,CONSOLE_IO_SCREEN_INFO);
+    operation(CONSOLE_IO_SCREEN_INFO);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_BUSY);
     CHECK(screen_begins==1 && !screen_ends && screen_leaves==1);
     begin_error=0;
-    operation(&owner,CONSOLE_IO_CURSOR_POSITION);
+    operation(CONSOLE_IO_CURSOR_POSITION);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
     CHECK(screen_begins==2 && screen_ends==1 && screen_leaves==2 && screen_written);
-    operation(&owner,CONSOLE_IO_SCREEN_INFO);
+    operation(CONSOLE_IO_SCREEN_INFO);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
     CHECK(screen_begins==3 && screen_ends==2 && screen_leaves==3 && !screen_written);
     end_error=ERROR_WRITE_FAULT;
-    operation(&owner,CONSOLE_IO_SCREEN_INFO);
+    operation(CONSOLE_IO_SCREEN_INFO);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_WRITE_FAULT);
     CHECK(screen_ends==3 && screen_leaves==4);
-    operation(&owner,CONSOLE_IO_GET_MODE);
+    operation(CONSOLE_IO_GET_MODE);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
     CHECK(screen_begins==4 && screen_ends==3 && screen_leaves==5);
     owner.screen_end=NULL;
-    operation(&owner,CONSOLE_IO_SCREEN_INFO);
+    operation(CONSOLE_IO_SCREEN_INFO);
     CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_PARAMETER);
     owner.screen_begin=NULL;owner.leave=NULL;end_error=0;
     puts("PASS screen transaction dispatch: write/read classification, begin/end failure, cleanup and non-screen exclusion");
@@ -430,7 +411,7 @@ int main(void)
         for(index=0;index<ARRAYSIZE(heights);++index) {
             logical=(SMALL_RECT){0,0,79,heights[index]-1};
             CHECK(!test_prepare_vga(owner.output,&logical));
-            operation(&owner,CONSOLE_IO_SCREEN_INFO);
+            operation(CONSOLE_IO_SCREEN_INFO);
             CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
             CHECK(reply.state.width==80 && reply.state.height==heights[index] &&
                 reply.state.right==79 && reply.state.bottom==heights[index]-1);
@@ -470,17 +451,15 @@ int main(void)
         puts("PASS DOS geometry: original five return modes and midpoint boundaries, no reflow, cursor-visible rows, clamped cursor, failure does not acknowledge");
     }
     CloseHandle(owner.output);owner.output=INVALID_HANDLE_VALUE;
-    operation(&owner,CONSOLE_IO_CURRENT_FONT);
+    operation(CONSOLE_IO_CURRENT_FONT);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result &&
         reply.error==ERROR_INVALID_HANDLE && !reply.state.count && !reply.bytes);
-    operation(&owner,CONSOLE_IO_FONT_SIZE);
+    operation(CONSOLE_IO_FONT_SIZE);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result &&
         reply.error==ERROR_INVALID_HANDLE && !reply.state.x && !reply.state.y);
-    operation(&owner,CONSOLE_IO_SCREEN_INFO);
+    operation(CONSOLE_IO_SCREEN_INFO);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_INVALID_HANDLE);
-    owner.sequence=UINT32_MAX;operation(&owner,CONSOLE_IO_BARRIER);
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_DATA);
     CloseHandle(owner.input);
-    puts("PASS: real Console stream/scroll/fill/cursor/mode, errors, version/generation/sequence and bounds");
+    puts("PASS: real Console stream/scroll/fill/cursor/mode, errors and payload bounds");
     return 0;
 }

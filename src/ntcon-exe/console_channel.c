@@ -1,14 +1,9 @@
 #include "console_channel.h"
 #include "console_frontend.h"
-#include "frontend-base/channel.h"
-#include "common/protocol/frontend_lifecycle.h"
-#include "common/base_srv/base_rpc_client.h"
-#include <stddef.h>
-#include <stdio.h>
+#include <string.h>
 
-struct frontend_io_channel {
+typedef struct frontend_io_channel {
     frontend_console console;
-    frontend_base_channel *base;
     BOOL snapshot_held;
     HANDLE publication_surface;
     DWORD publication_terminal_error;
@@ -19,7 +14,7 @@ struct frontend_io_channel {
     BOOL title_valid;
     uint32_t title_epoch;
     frontend_session *root;
-};
+} frontend_io_channel;
 static DWORD activate(void *context,BOOL active)
 {
     frontend_io_channel *channel=context;
@@ -360,17 +355,10 @@ static void finish(void *context)
         (void)publication(channel,CONSOLE_IO_PUBLICATION_ABORT);
         frontend_session_snapshot_end(channel->root);
     }
-
 }
-static DWORD bind_channel(void *context){return activate(context,TRUE);}
-HANDLE frontend_io_channel_thread(frontend_io_channel *channel)
-{return channel ? frontend_base_channel_thread(channel->base) : NULL;}
-DWORD frontend_io_channel_stop(frontend_io_channel *channel)
+static void dispose_channel(void *io)
 {
-    DWORD error;
-    if(!channel)return ERROR_SUCCESS;
-    error=frontend_base_channel_stop(channel->base);
-    if(error)return error;
+    frontend_io_channel *channel=io;
     frontend_session_forget(channel->root,channel);
     if(channel->modal_holds) {
         frontend_session_snapshot_begin(channel->root);
@@ -382,24 +370,13 @@ DWORD frontend_io_channel_stop(frontend_io_channel *channel)
     if(channel->console.input && channel->console.input!=INVALID_HANDLE_VALUE)CloseHandle(channel->console.input);
     if(channel->console.output && channel->console.output!=INVALID_HANDLE_VALUE)CloseHandle(channel->console.output);
     HeapFree(GetProcessHeap(),0,channel);
-    return ERROR_SUCCESS;
 }
-DWORD frontend_io_channel_start_request(const common_frontend_key *key,DWORD request,HANDLE worker,frontend_session *root,frontend_io_channel **output)
+static DWORD open_channel(void *context,void **output)
 {
-    frontend_io_channel *channel;
+    frontend_session *root=((frontend_session_service *)context)->presentation;
+    frontend_io_channel *channel=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*channel));
     DWORD error;
-    static const frontend_base_channel_ops ops={
-        bind_channel,active,dispatch,pending_input,finish
-    };
-    if (!key || !key->instance || !key->generation || !output || !request || !root || !worker || worker==INVALID_HANDLE_VALUE) {
-        if (worker && worker!=INVALID_HANDLE_VALUE) CloseHandle(worker);
-        if (output) *output=NULL;
-        return ERROR_INVALID_PARAMETER;
-    }
-    *output=NULL;
-    channel=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*channel));
-    if (!channel) { if (worker) CloseHandle(worker);return ERROR_NOT_ENOUGH_MEMORY; }
-    channel->console.generation=key->generation;
+    if(!channel)return ERROR_NOT_ENOUGH_MEMORY;
     channel->root=root;
     channel->console.logical_window=frontend_session_text_region(root);
     channel->console.io_context=channel;
@@ -418,20 +395,12 @@ DWORD frontend_io_channel_start_request(const common_frontend_key *key,DWORD req
     channel->console.read_text_configuration=read_text_configuration;
     channel->console.read_input=read_input;channel->console.prepend_input=prepend_input;
     error=frontend_session_console(root,&channel->console.input,&channel->console.output);
-    if (error) goto fail;
-    CloseHandle(channel->console.output);channel->console.output=NULL;
-    frontend_session_snapshot_begin(root);
-    error=frontend_session_logical_console(root,&channel->console.output);
-    frontend_session_snapshot_end(root);
-    if(error)goto fail;
-    error=frontend_base_channel_start(key,request,worker,frontend_session_ready(root),
-        &ops,channel,&channel->base);
-    worker=NULL; /* Base consumes the reference even on failure. */
-    if(error)goto fail;
+    if(!error)error=activate(channel,TRUE);
+    if(error){dispose_channel(channel);return error;}
     *output=channel;
     return ERROR_SUCCESS;
-fail:
-    if(worker)CloseHandle(worker);
-    (void)frontend_io_channel_stop(channel);
-    return error;
 }
+const frontend_base_ops frontend_console_ops={
+    frontend_retire_console,frontend_prepare_requests,open_channel,dispose_channel,
+    active,dispatch,pending_input,finish
+};

@@ -7,7 +7,6 @@
 /* One explicit frontend instance. These handles never enter the wire. */
 typedef struct frontend_console {
     HANDLE input,output;
-    uint32_t generation,sequence;
     /* Borrowed session geometry, protected by enter/leave. Physical Console
      * clipping is presentation only and must not become worker geometry. */
     SMALL_RECT *logical_window;

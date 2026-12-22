@@ -70,6 +70,7 @@ static HANDLE delivery,peer,stop,readiness,frontend_process,video_wait;
 static HANDLE server_thread;
 static void create_transport(void);
 static frontend_console frontend;
+static DWORD peer_sequence;
 static BOOL dos_active;
 static DWORD bind_error;
 static DWORD prepare_error,prepare_calls;
@@ -188,7 +189,11 @@ static DWORD WINAPI serve(void *unused)
                 frontend.video.pending_description.bytes-frontend.video.received)
             video_final=TRUE;
         reply.data=reply_data;
+        CHECK(request.version==CONSOLE_IO_VERSION && request.generation==17 &&
+            request.sequence && request.sequence==peer_sequence+1);
         CHECK(!frontend_console_dispatch(&frontend,&request,&reply));
+        peer_sequence=request.sequence;
+        reply.version=request.version;reply.generation=request.generation;reply.sequence=peer_sequence;
         if(video_part && !video_final) {
             CHECK(reply.result);continue;
         }
@@ -220,7 +225,7 @@ static void create_transport(void)
     CHECK(delivery!=INVALID_HANDLE_VALUE);
     peer=CreateFileW(name,GENERIC_READ|GENERIC_WRITE,0,NULL,OPEN_EXISTING,0,NULL);
     CHECK(peer!=INVALID_HANDLE_VALUE);
-    frontend.sequence=0;
+    peer_sequence=0;
     server_thread=CreateThread(NULL,0,serve,NULL,0,NULL);CHECK(server_thread);
 }
 static int variable_video_case(void)
@@ -242,9 +247,9 @@ static int variable_video_case(void)
     description.depth=8;description.bytes=640u*480u;description.palette[1]=0x123456;
     pixels=HeapAlloc(GetProcessHeap(),0,description.bytes);CHECK(pixels);
     if(pixels) {
-        memset(pixels,0x81,description.bytes);before=frontend.sequence;
+        memset(pixels,0x81,description.bytes);before=peer_sequence;
         CHECK(!ntcon_worker_video(&client,&description,pixels));
-        CHECK(frontend.sequence==before+2 && frontend.video.published_serial==1 &&
+        CHECK(peer_sequence==before+2 && frontend.video.published_serial==1 &&
             frontend.video.pixels && frontend.video.pixels[description.bytes-1]==0x81);
         HeapFree(GetProcessHeap(),0,pixels);
     }
@@ -252,9 +257,9 @@ static int variable_video_case(void)
     description.bytes=1280u*1024u;
     pixels=HeapAlloc(GetProcessHeap(),0,description.bytes);CHECK(pixels);
     if(pixels) {
-        memset(pixels,0x42,description.bytes);before=frontend.sequence;
+        memset(pixels,0x42,description.bytes);before=peer_sequence;
         CHECK(!ntcon_worker_video(&client,&description,pixels));
-        CHECK(frontend.sequence==before+3 && frontend.video.published_serial==2 &&
+        CHECK(peer_sequence==before+3 && frontend.video.published_serial==2 &&
             frontend.video.pixels && frontend.video.pixels[description.bytes-1]==0x42);
         HeapFree(GetProcessHeap(),0,pixels);
     }
@@ -309,13 +314,13 @@ static void check_cell_transfers(HANDLE local,SHORT screen_width)
         CHAR_INFO *large=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,5000*sizeof(CHAR_INFO));
         COORD large_size={5000,1},zero={0,0};
         SMALL_RECT large_rect={0,6,4999,6};
-        DWORD sequence=frontend.sequence;
+        DWORD sequence=peer_sequence;
         SMALL_RECT native_rect=large_rect;
         CHECK(large);
         for (i=0;i<5000;i++) { large[i].Char.UnicodeChar='T';large[i].Attributes=0x4e; }
         CHECK(native_write_cells(frontend.output,large,large_size,zero,&native_rect));
         CHECK(WriteConsoleOutputA(local,large,large_size,zero,&large_rect));
-        CHECK(frontend.sequence==sequence+2 && large_rect.Left==0 &&
+        CHECK(peer_sequence==sequence+2 && large_rect.Left==0 &&
             large_rect.Top==6 && large_rect.Right==screen_width-1);
         CHECK(!memcmp(&large_rect,&native_rect,sizeof(native_rect)));
         memset(large,0x55,5000*sizeof(CHAR_INFO));large_rect.Right=4999;
@@ -395,7 +400,6 @@ int main(int argc,char **argv)
         NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
     frontend.input=CreateFileW(L"CONIN$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,OPEN_EXISTING,0,NULL);
-    frontend.generation=17;
     frontend.prepare_text=prepare_text;
     CHECK(local!=INVALID_HANDLE_VALUE && frontend.output!=INVALID_HANDLE_VALUE &&
         frontend.input!=INVALID_HANDLE_VALUE);
@@ -503,16 +507,16 @@ int main(int argc,char **argv)
         CHECK(native_get_mode(frontend.output,&expected) && GetConsoleMode(alias,&mode) && mode==expected);
         CHECK(SetConsoleMode(alias,mode));
         CHECK(GetConsoleScreenBufferInfo(alias,&info));
-        sequence=frontend.sequence;
+        sequence=peer_sequence;
         {
             INPUT_RECORD observed;
             CHECK(!ntvdm_console_read_input_tagged(alias,&observed,NULL,1,&count,TRUE,NULL,0));
         }
-        CHECK(!GetConsoleMode(unrelated,&mode) && frontend.sequence==sequence);
+        CHECK(!GetConsoleMode(unrelated,&mode) && peer_sequence==sequence);
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
         CHECK(!GetConsoleScreenBufferInfo(alias,&info) && !GetConsoleMode(alias,&mode));
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
-        CHECK(GetConsoleMode(alias,&mode) && mode==expected && frontend.sequence==sequence+1);
+        CHECK(GetConsoleMode(alias,&mode) && mode==expected && peer_sequence==sequence+1);
         CHECK(CloseHandle(alias) && CloseHandle(input) && CloseHandle(unrelated));
         puts("PASS local Console identities, direction, duplicate/close and unrelated-handle rejection");
     }
@@ -539,39 +543,39 @@ int main(int argc,char **argv)
         query_layout query=(query_layout)GetProcAddress(GetModuleHandleW(L"kernel32.dll"),
             "GetConsoleKeyboardLayoutNameA");
         char expected[KL_NAMELENGTH]={0},layout[KL_NAMELENGTH+1];
-        DWORD sequence=frontend.sequence,error;
+        DWORD sequence=peer_sequence,error;
         BOOL result;
         CHECK(query!=NULL);
         memset(layout,0x55,sizeof(layout));
         SetLastError(0);result=query(expected);error=GetLastError();
-        CHECK(GetConsoleKeyboardLayoutNameA(layout)==result && frontend.sequence==sequence+1);
+        CHECK(GetConsoleKeyboardLayoutNameA(layout)==result && peer_sequence==sequence+1);
         if (result) CHECK(!memcmp(layout,expected,KL_NAMELENGTH));
         else CHECK(GetLastError()==error && layout[0]==0x55);
         CHECK(layout[KL_NAMELENGTH]==0x55);
-        sequence=frontend.sequence;
+        sequence=peer_sequence;
         CHECK(!GetConsoleKeyboardLayoutNameA(NULL) && GetLastError()==ERROR_INVALID_PARAMETER &&
-            frontend.sequence==sequence);
+            peer_sequence==sequence);
     }
     {
         POINT expected={123,456},actual={123,456};
         RECT expected_clip={1,2,3,4},actual_clip={1,2,3,4};
-        DWORD sequence=frontend.sequence,error;
+        DWORD sequence=peer_sequence,error;
         BOOL result;
         SetLastError(0);result=native_pointer(&expected);error=GetLastError();
-        SetLastError(0);CHECK(GetCursorPos(&actual)==result && frontend.sequence==sequence+1);
+        SetLastError(0);CHECK(GetCursorPos(&actual)==result && peer_sequence==sequence+1);
         if (!result) CHECK(GetLastError()==error && actual.x==123 && actual.y==456);
         /* A moving desktop pointer need not have identical samples. The
          * private-desktop failure must leave the caller's output untouched. */
-        sequence=frontend.sequence;
+        sequence=peer_sequence;
         SetLastError(0);result=native_clip(&expected_clip);error=GetLastError();
-        SetLastError(0);CHECK(GetClipCursor(&actual_clip)==result && frontend.sequence==sequence+1);
+        SetLastError(0);CHECK(GetClipCursor(&actual_clip)==result && peer_sequence==sequence+1);
         if (result) CHECK(!memcmp(&expected_clip,&actual_clip,sizeof(actual_clip)));
         else CHECK(GetLastError()==error && actual_clip.left==1 && actual_clip.bottom==4);
-        sequence=frontend.sequence;
+        sequence=peer_sequence;
         CHECK(!GetCursorPos(NULL) && GetLastError()==ERROR_INVALID_PARAMETER);
-        CHECK(!GetClipCursor(NULL) && GetLastError()==ERROR_INVALID_PARAMETER && frontend.sequence==sequence);
+        CHECK(!GetClipCursor(NULL) && GetLastError()==ERROR_INVALID_PARAMETER && peer_sequence==sequence);
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
-        CHECK(GetCursorPos(&actual)==native_pointer(&expected) && frontend.sequence==sequence);
+        CHECK(GetCursorPos(&actual)==native_pointer(&expected) && peer_sequence==sequence);
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
     }
     {
@@ -580,29 +584,29 @@ int main(int argc,char **argv)
         DWORD capacities[]={0,1,4,32},t,c,native_count,native_error,sequence;
         native_title(saved,sizeof(saved));
         for (t=0;t<sizeof(titles)/sizeof(titles[0]);++t) {
-            sequence=frontend.sequence;
+            sequence=peer_sequence;
             /* A successful original SetConsoleTitleA is followed by the
              * supplemental worker title publication for Window mode. */
-            CHECK(SetConsoleTitleA(titles[t]) && frontend.sequence==sequence+2);
+            CHECK(SetConsoleTitleA(titles[t]) && peer_sequence==sequence+2);
             for (c=0;c<4;++c) {
                 memset(expected_title,0x7e,sizeof(expected_title));
                 memset(actual_title,0x7e,sizeof(actual_title));
                 SetLastError(0);
                 native_count=native_title(expected_title,capacities[c]);native_error=GetLastError();
-                sequence=frontend.sequence;SetLastError(0);
+                sequence=peer_sequence;SetLastError(0);
                 CHECK(GetConsoleTitleA(actual_title,capacities[c])==native_count);
-                CHECK(GetLastError()==native_error && frontend.sequence==sequence+1);
+                CHECK(GetLastError()==native_error && peer_sequence==sequence+1);
                 CHECK(!memcmp(actual_title,expected_title,sizeof(actual_title)));
             }
         }
-        sequence=frontend.sequence;
+        sequence=peer_sequence;
         CHECK(!SetConsoleTitleA(NULL) && GetLastError()==ERROR_INVALID_PARAMETER);
         CHECK(!GetConsoleTitleA(actual_title,CONSOLE_IO_TILE_BYTES+1) &&
-            GetLastError()==ERROR_INVALID_PARAMETER && frontend.sequence==sequence);
+            GetLastError()==ERROR_INVALID_PARAMETER && peer_sequence==sequence);
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
         CHECK(SetConsoleTitleA("NATIVE-TITLE"));
         CHECK(GetConsoleTitleA(actual_title,sizeof(actual_title))==12 &&
-            !strcmp(actual_title,"NATIVE-TITLE") && frontend.sequence==sequence);
+            !strcmp(actual_title,"NATIVE-TITLE") && peer_sequence==sequence);
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;CHECK(native_set_title(saved));
     }
     {
@@ -610,7 +614,7 @@ int main(int argc,char **argv)
         RECT client_rect,after;
         POINT point={40000,-40000},expected=point;
         LONG values[4]={0};
-        DWORD sequence=frontend.sequence;
+        DWORD sequence=peer_sequence;
         DWORD attempts;
         CHECK(window && GetClientRect(window,&client_rect));
         CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_ICONIC,values)==1 &&
@@ -636,25 +640,25 @@ int main(int argc,char **argv)
         values[0]=point.x;values[1]=point.y;
         CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_CLIENT_TO_SCREEN,values)==1 &&
             values[0]==expected.x && values[1]==expected.y);
-        CHECK(frontend.sequence==sequence+3+attempts);
+        CHECK(peer_sequence==sequence+3+attempts);
         CHECK(ntvdm_console_window_query(0xffffffffu,values)==0 &&
             GetLastError()==ERROR_CALL_NOT_IMPLEMENTED);
         CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_ICONIC,values)==1);
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
         CHECK(ntvdm_console_window_query(CONSOLE_WINDOW_ICONIC,values)==-1);
-        CHECK(frontend.sequence==sequence+5+attempts);
+        CHECK(peer_sequence==sequence+5+attempts);
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
     }
     {
-        DWORD sequence=frontend.sequence;
+        DWORD sequence=peer_sequence;
         UINT input_cp=native_input_cp(),output_cp=native_output_cp();
         CHECK(input_cp && output_cp);
         CHECK(SetConsoleCP(437) && SetConsoleOutputCP(850));
-        CHECK(GetConsoleCP()==437 && frontend.sequence==sequence+1);
-        CHECK(GetConsoleOutputCP()==850 && frontend.sequence==sequence+2);
+        CHECK(GetConsoleCP()==437 && peer_sequence==sequence+1);
+        CHECK(GetConsoleOutputCP()==850 && peer_sequence==sequence+2);
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
         CHECK(GetConsoleCP()==437 && GetConsoleOutputCP()==850);
-        CHECK(frontend.sequence==sequence+2);
+        CHECK(peer_sequence==sequence+2);
         CHECK(SetConsoleCP(input_cp) && SetConsoleOutputCP(output_cp));
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
     }
@@ -662,7 +666,7 @@ int main(int argc,char **argv)
     {
         CONSOLE_FONT_INFO expected,font;
         COORD size,expected_size;
-        DWORD sequence=frontend.sequence,error;
+        DWORD sequence=peer_sequence,error;
         BOOL maximum;
         for (maximum=FALSE;maximum<=TRUE;++maximum) {
             CHECK(native_font(frontend.output,maximum,&expected));
@@ -672,21 +676,21 @@ int main(int argc,char **argv)
             size=GetConsoleFontSize(local,font.nFont);
             CHECK(size.X==expected_size.X && size.Y==expected_size.Y);
         }
-        CHECK(frontend.sequence==sequence+4);
+        CHECK(peer_sequence==sequence+4);
         expected_size=native_font_size(frontend.output,0xffffffffu);error=GetLastError();
         size=GetConsoleFontSize(local,0xffffffffu);
         CHECK(size.X==expected_size.X && size.Y==expected_size.Y);
         if (!size.X && !size.Y) CHECK(GetLastError()==error);
-        CHECK(frontend.sequence==sequence+5);
+        CHECK(peer_sequence==sequence+5);
         CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
         CHECK(native_font(local,FALSE,&expected));
         CHECK(GetCurrentConsoleFont(local,FALSE,&font) && !memcmp(&font,&expected,sizeof(font)));
         expected_size=native_font_size(local,font.nFont);size=GetConsoleFontSize(local,font.nFont);
-        CHECK(size.X==expected_size.X && size.Y==expected_size.Y && frontend.sequence==sequence+5);
+        CHECK(size.X==expected_size.X && size.Y==expected_size.Y && peer_sequence==sequence+5);
         CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
     }
     {
-        DWORD expected,error,sequence=frontend.sequence;
+        DWORD expected,error,sequence=peer_sequence;
         BOOL native_result;
         COORD expected_size;
         console_io_request q={0};
@@ -696,7 +700,7 @@ int main(int argc,char **argv)
         reply=exchange_state(q);
         CHECK(reply.result==(native_result!=FALSE));
         CHECK(native_result ? reply.state.mode==expected : reply.error==error);
-        CHECK(frontend.sequence==sequence+1);
+        CHECK(peer_sequence==sequence+1);
         q.operation=CONSOLE_IO_SET_DISPLAY_MODE;
         q.state.mode=CONSOLE_WINDOWED_MODE;
         native_result=native_set_display(frontend.output,q.state.mode,&expected_size);error=GetLastError();
@@ -704,7 +708,7 @@ int main(int argc,char **argv)
         CHECK(reply.result==(native_result!=FALSE));
         CHECK(native_result ? reply.state.x==expected_size.X && reply.state.y==expected_size.Y :
             reply.error==error);
-        CHECK(frontend.sequence==sequence+2);
+        CHECK(peer_sequence==sequence+2);
         {
             HANDLE saved_output=frontend.output;
             frontend.output=INVALID_HANDLE_VALUE;
@@ -713,7 +717,7 @@ int main(int argc,char **argv)
             CHECK(!native_result && !reply.result && reply.error==error);
             frontend.output=saved_output;
         }
-        CHECK(frontend.sequence==sequence+3);
+        CHECK(peer_sequence==sequence+3);
     }
     CHECK(stable_wait && WaitForSingleObject(stable_wait,0)==WAIT_TIMEOUT);
     CHECK(SetEvent(readiness) && WaitForSingleObject(stable_wait,5000)==WAIT_OBJECT_0);
@@ -795,7 +799,7 @@ int main(int argc,char **argv)
         /* Copied records, not physical focus acceptance: preserve ordering
          * through focus loss, releases, resize/menu and focus restoration. */
         INPUT_RECORD injected[7]={0},received[7]={0};
-        DWORD before_sequence=frontend.sequence;
+        DWORD before_sequence=peer_sequence;
         CHECK(FlushConsoleInputBuffer(frontend.input));
         injected[0].EventType=MOUSE_EVENT;
         injected[0].Event.MouseEvent.dwMousePosition.X=79;
@@ -826,7 +830,7 @@ int main(int argc,char **argv)
             CHECK(!memcmp(&injected[i],received,sizeof(INPUT_RECORD)));
         }
         CHECK(ntvdm_console_read_input_tagged(frontend.input,received,NULL,7,&count,TRUE,NULL,0) && count==0);
-        CHECK(frontend.sequence==before_sequence+9);
+        CHECK(peer_sequence==before_sequence+9);
     }
     {
         console_io_request q={0};
@@ -923,7 +927,7 @@ int main(int argc,char **argv)
     CHECK(ResetEvent(stable_wait) && WaitForSingleObject(stable_wait,0)==WAIT_TIMEOUT);
     {
         console_video_description description={0};
-        DWORD sequence=frontend.sequence;
+        DWORD sequence=peer_sequence;
         BYTE *pixels=HeapAlloc(GetProcessHeap(),0,640u*480u);
         CHECK(pixels);
         description.width=640;description.height=480;description.stride=640;
@@ -935,7 +939,7 @@ int main(int argc,char **argv)
         CHECK(wait_video_serial(1));
         /* BEGIN plus one variable-length payload record: no 16 KiB request/
          * reply staircase remains for a normal VGA frame. */
-        CHECK(frontend.sequence==sequence+2);
+        CHECK(peer_sequence==sequence+2);
         CHECK(frontend.video.published_serial==1 && frontend.video.description.bytes==description.bytes);
         CHECK(frontend.video.pixels[0]==0x81 && frontend.video.pixels[description.bytes-1]==0x81);
         CHECK(frontend.video.description.palette[1]==0x123456);
@@ -943,12 +947,12 @@ int main(int argc,char **argv)
          * the completed frame returns a reply: BEGIN + two parts. */
         HeapFree(GetProcessHeap(),0,pixels);
         description.width=1280;description.height=1024;description.stride=1280;
-        description.bytes=1280u*1024u;sequence=frontend.sequence;
+        description.bytes=1280u*1024u;sequence=peer_sequence;
         pixels=HeapAlloc(GetProcessHeap(),0,description.bytes);CHECK(pixels);
         memset(pixels,0x42,description.bytes);
         CHECK(ntvdm_console_publish_video(&description,pixels,description.bytes));
         CHECK(wait_video_serial(2));
-        CHECK(frontend.sequence==sequence+3 && frontend.video.published_serial==2 &&
+        CHECK(peer_sequence==sequence+3 && frontend.video.published_serial==2 &&
             frontend.video.pixels[description.bytes-1]==0x42);
         CHECK(ntvdm_console_publish_video(NULL,NULL,0));
         CHECK(!frontend.video.pixels && !frontend.video.pending && frontend.video.serial==3);
@@ -1082,10 +1086,10 @@ int main(int argc,char **argv)
         payload=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,description.bytes);CHECK(payload);
         style=(console_text_style *)payload;style->font_height=16;
         CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
-        sequence=frontend.sequence;serial=frontend.video.serial;
+        sequence=peer_sequence;serial=frontend.video.serial;
         for(index=0;index<100;++index)
             CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));
-        CHECK(frontend.sequence>sequence && frontend.video.serial==serial+100);
+        CHECK(peer_sequence>sequence && frontend.video.serial==serial+100);
         serial=frontend.video.serial;
         style->cursor_visible=1;style->cursor_column=1;
         CHECK(ntvdm_console_publish_video(&description,payload,description.bytes));

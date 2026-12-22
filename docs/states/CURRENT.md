@@ -2,27 +2,27 @@
 
 ## Current Work
 
-**Active: M0 T513 S12** - E frontend-base, P1 read-only production audit.
+**Active: M0 T513 S12** - E frontend-base, P2–P6 delivered for review.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S12 Ordinary Mode, P1 |
+| Identifier Mode | M0 T513 S12 Ordinary Mode, P2–P6 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S11 and requested a parallel S12 audit and clean rebuild plan before implementation. |
+| Admission And Approval | Owner approved the S12 rebuild plan, separate control and I/O threads and a 200-line target. |
 | Objective | Derive the smallest frontend contract from both production consumers, the broker and the I/O peer. |
-| Non-goals | No implementation, new protocol, mirror changes or S13 admission. |
+| Non-goals | No new protocol, mirror changes or S13 admission. |
 | Reference Baseline | 79e5799304, including P11 production 1976b58ffe. |
 | Files And ABI Surface | frontend-base, NTCON, NTVDM, NTSRV, common, worker-base and their fixtures. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Read-only caller, ownership, wait and release analysis. No product changes. |
-| Expected Markers | Four C/header inputs, 395 lines. Estimate host and whole-project effects separately. |
+| Verification | From-E Large t513s12c passed 105 unit executions and 46/46 gates. Dual release verified. Final timed sample +2.31%, parity unresolved. |
+| Expected Markers | 395 to 200 lines. Production -306, with tests -255. No mirror changes. |
 | Asset Needs | Current production tree and existing evidence. |
 | Reporting Requirements | [S12 evidence](../etc/evidence/t513-s12.md) and owner review. |
-| Stop Conditions | Stop at the plan for owner approval. |
-| Exit Criteria | P1 maps production consumers, risks, size and gates. Implementation awaits review. |
+| Stop Conditions | Stop before weakening lifetime, performance or error guarantees. |
+| Exit Criteria | Reduce E and outer code, verify behavior and report actual size against 200 lines. |
 | Original Owner Request | Parallel first-principles audit and detailed fresh implementation plan with size estimate. |
 | Similar-Issue Sweep | Native and embedded attachment, cancellation, ownership, retirement and final-reader drain. |
 

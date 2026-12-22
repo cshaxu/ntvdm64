@@ -2,33 +2,25 @@
 #include "session_service.h"
 #include "lib-win32/process-observation/console_members.h"
 #include "console_channel.h"
-#include "frontend-base/service.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include "common/base_srv/base_rpc_client.h"
-struct frontend_session_service {
-    common_frontend_key key;
-    HANDLE retire,broker;
-    frontend_base_service *base;
-    frontend_session *presentation;
-    void (*channel_ready)(void);
-};
 /* One service-selected disposition path for healthy and faulted I/O. */
-static DWORD retirement(void *context,DWORD action)
+DWORD frontend_retire_console(void *context,DWORD action)
 {
     frontend_session_service *scope=context;
     DWORD error;
     if(action==OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE) {
         error=frontend_session_return_console(scope->presentation);
-        if(!error)error=OpenNtBaseClientFrontendNotice(&scope->key,FE_NOTICE_QUIESCED);
+        if(!error)error=OpenNtBaseClientFrontendNotice(scope->base.key,FE_NOTICE_QUIESCED);
         return error;
     }
     error=frontend_session_park(scope->presentation);
     if(error)return error;
-    if(scope->retire && !ResetEvent(scope->retire))return GetLastError();
-    return OpenNtBaseClientFrontendNotice(&scope->key,FE_NOTICE_READY);
+    if(!ResetEvent(scope->base.retire))return GetLastError();
+    return OpenNtBaseClientFrontendNotice(scope->base.key,FE_NOTICE_READY);
 }
 
-static DWORD prepare_requests(void *context)
+DWORD frontend_prepare_requests(void *context)
 {
     DWORD error,nonce=0,candidate=0,join;
     frontend_session_service *scope=context;
@@ -36,7 +28,7 @@ static DWORD prepare_requests(void *context)
      * admitting a new launcher.  It authorizes a relationship that
      * NTSRV owns; it is not a local liveness probe or retirement
      * policy. */
-    while((join=OpenNtBaseClientFrontendJoinCandidate(&scope->key,&nonce,&candidate))==ERROR_SUCCESS) {
+    while((join=OpenNtBaseClientFrontendJoinCandidate(scope->base.key,&nonce,&candidate))==ERROR_SUCCESS) {
         DWORD count=0,*members=NULL,index,snapshot_error;
         BOOL same=FALSE;
         snapshot_error=common_console_members_read(16,4096,0,&members,&count);
@@ -45,34 +37,16 @@ static DWORD prepare_requests(void *context)
         if(!snapshot_error)
             for(index=0;index<count;++index)if(members[index]==candidate){same=TRUE;break;}
         common_console_members_release(members);
-        error=OpenNtBaseClientFrontendJoinDecision(&scope->key,nonce,same);
+        error=OpenNtBaseClientFrontendJoinDecision(scope->base.key,nonce,same);
         if(error)return error;
     }
-    if(join!=ERROR_NOT_FOUND)return join;
-
-    return ERROR_SUCCESS;
+    return join==ERROR_NOT_FOUND ? ERROR_SUCCESS : join;
 }
-static DWORD start_channel(void *context,DWORD request,HANDLE worker,void **output)
-{
-    frontend_session_service *scope=context;
-    frontend_io_channel *channel=NULL;
-    DWORD error;
-    *output=NULL;
-    error=frontend_io_channel_start_request(&scope->key,request,worker,scope->presentation,&channel);
-    if(error)return error;
-    *output=channel;
-    if(scope->channel_ready)scope->channel_ready();
-    return ERROR_SUCCESS;
-}
-static DWORD stop_channel(void *context,void *channel)
-{(void)context;return frontend_io_channel_stop(channel);}
-static HANDLE channel_thread(void *context,void *channel)
-{(void)context;return frontend_io_channel_thread(channel);}
 DWORD frontend_service_close(frontend_session_service *scope)
 {
     DWORD error,step;
     if(!scope)return ERROR_SUCCESS;
-    error=frontend_base_service_stop(scope->base);
+    error=frontend_base_service_stop(&scope->base);
     if(error) {
         /* Failed join retains borrowers. Return/cancel presentation without
          * freeing it or manufacturing a restored acknowledgement. */
@@ -80,49 +54,37 @@ DWORD frontend_service_close(frontend_session_service *scope)
         frontend_session_cancel(scope->presentation);
         return error;
     }
-    scope->base=NULL;
     frontend_session_cancel(scope->presentation);
     step=frontend_session_destroy(scope->presentation);
     if(step)return step;
-    if(scope->broker)CloseHandle(scope->broker);
+    if(scope->base.broker)CloseHandle(scope->base.broker);
     HeapFree(GetProcessHeap(),0,scope);
     return ERROR_SUCCESS;
-}
-static DWORD service_start(const common_frontend_key *key,HANDLE notification,HANDLE changed,HANDLE retire,
-    void (*ready)(void),frontend_session_service **output)
-{
-    frontend_session_service *scope;
-    DWORD error;
-    static const frontend_base_service_ops ops={retirement,prepare_requests,
-        start_channel,stop_channel,channel_thread};
-    if(!key || !key->instance || !key->generation || !output || !notification)return ERROR_INVALID_PARAMETER;
-    *output=NULL;
-    scope=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*scope));
-    if(!scope)return ERROR_NOT_ENOUGH_MEMORY;
-    scope->key=*key;
-    scope->channel_ready=ready;
-    scope->retire=retire;
-    if(changed) {
-        error=OpenNtBaseClientBrokerProcess(&scope->broker);
-        if(error)goto fail;
-    }
-    error=frontend_session_create(&scope->presentation);if(error)goto fail;
-    error=frontend_base_service_start(&scope->key,notification,retire,scope->broker,changed,
-        &ops,scope,&scope->base);
-    if(error)goto fail;
-    *output=scope;return ERROR_SUCCESS;
-fail:
-    (void)frontend_service_close(scope);return error;
-}
-DWORD frontend_service_start(const common_frontend_key *key,HANDLE notification,
-    void (*ready)(void),frontend_session_service **output)
-{
-    return service_start(key,notification,NULL,NULL,ready,output);
 }
 DWORD frontend_service_start_process(const common_frontend_key *key,HANDLE notification,
     HANDLE changed,HANDLE retire,frontend_session_service **output)
 {
-    if(!changed || !retire)return ERROR_INVALID_PARAMETER;
-    return service_start(key,notification,changed,retire,NULL,output);
+    frontend_session_service *scope;
+    DWORD error;
+    if(!key || !key->instance || !key->generation || !output || !notification || !changed || !retire)
+        return ERROR_INVALID_PARAMETER;
+    *output=NULL;
+    scope=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*scope));
+    if(!scope)return ERROR_NOT_ENOUGH_MEMORY;
+    scope->base.key=key;
+    scope->base.notification=notification;
+    scope->base.changed=changed;
+    scope->base.retire=retire;
+    scope->base.ops=&frontend_console_ops;
+    scope->base.context=scope;
+    error=OpenNtBaseClientBrokerProcess(&scope->base.broker);
+    if(!error)error=frontend_session_create(&scope->presentation);
+    if(!error) {
+        scope->base.input_ready=frontend_session_ready(scope->presentation);
+        error=frontend_base_service_start(&scope->base);
+    }
+    if(error){(void)frontend_service_close(scope);return error;}
+    *output=scope;
+    return ERROR_SUCCESS;
 }
-HANDLE frontend_service_thread(frontend_session_service *scope){return scope ? frontend_base_service_thread(scope->base) : NULL;}
+HANDLE frontend_service_thread(frontend_session_service *scope){return scope->base.thread;}

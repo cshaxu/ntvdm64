@@ -129,7 +129,7 @@ static int test_present_cancellation(void)
         barrier_wait_entered=CreateEventW(NULL,TRUE,FALSE,NULL);
         CHECK(frontend.video_committed && frontend.stop && frontend.thread &&
             call.cancel.stop && call.cancel.worker && barrier_wait_entered);
-        call.channel.root=&frontend;call.channel.console.generation=1;
+        call.channel.root=&frontend;
         frontend.owner=&call.channel;frontend.video=&call.channel.console.video;
         call.channel.console.video.published_serial=1;
         barrier_wait_target=frontend.video_committed;

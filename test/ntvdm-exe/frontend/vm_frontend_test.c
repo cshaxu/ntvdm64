@@ -116,6 +116,8 @@ DWORD mvdm_vm_io_dispatch(mvdm_vm_io *state,const HANDLE cancel[4],
         CHECK(wait>=WAIT_OBJECT_0 && wait<WAIT_OBJECT_0+5);
         if(wait!=WAIT_OBJECT_0+4)return ERROR_OPERATION_ABORTED;
     }
+    /* Like vm_io.c, replace the result before the channel stamps wire identity. */
+    *reply=(console_io_reply){.data=reply->data};
     reply->error=req->state.mode==2 ? ERROR_INVALID_DATA : ERROR_SUCCESS;
     reply->result=!reply->error;reply->state.count=req->state.count;return 0;
 }

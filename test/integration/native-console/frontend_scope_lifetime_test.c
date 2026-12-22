@@ -18,9 +18,9 @@ static const common_frontend_key fixture_frontend={7,11};
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"line %u error %lu: %s\n", \
     (unsigned)__LINE__,GetLastError(),#x); ExitProcess(1); } } while (0)
 #define COUNT 34
-struct frontend_io_channel { HANDLE thread,release; DWORD index; };
-static frontend_io_channel *channels[COUNT];
-static HANDLE notification,ready,retirement_state;
+typedef struct { HANDLE thread,release; DWORD index; } fixture_channel;
+static fixture_channel *channels[COUNT];
+static HANDLE notification,ready,retirement_state,retire;
 static CRITICAL_SECTION lock;
 static DWORD pending,created,disconnects;
 static BOOL disconnect_pending;
@@ -42,7 +42,8 @@ static HANDLE usage_seen,park_seen;
 static BOOL fault_mode;
 static HANDLE fault_seen,quiesced_seen,restore_seen;
 static DWORD fault_reports,fault_report_error,restore_error,restore_calls;
-static void attached(void);
+const frontend_base_ops frontend_console_ops={frontend_retire_console,frontend_prepare_requests};
+HANDLE frontend_session_ready(frontend_session *value){CHECK(value);return ready;}
 static DWORD fixture_frontend_start(PCWSTR image,frontend_connection *connection)
 {
     DWORD error;
@@ -51,7 +52,8 @@ static DWORD fixture_frontend_start(PCWSTR image,frontend_connection *connection
     notification=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(notification);++registrations;
     CHECK(DuplicateHandle(GetCurrentProcess(),notification,GetCurrentProcess(),&connection->capability,SYNCHRONIZE,TRUE,0));
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),&connection->process,SYNCHRONIZE,FALSE,0));
-    error=frontend_service_start(&fixture_frontend,notification,attached,&fixture_service);
+    retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(retirement_state);
+    error=frontend_service_start_process(&fixture_frontend,notification,retirement_state,retire,&fixture_service);
     return error;
 }
 DWORD OpenNtBaseClientStartFrontend(uint64_t window,BOOL borrowed,HANDLE *root,
@@ -177,14 +179,13 @@ DWORD OpenNtBaseClientFrontendRequest(const common_frontend_key *key,DWORD *requ
 }
 static DWORD WINAPI channel_main(void *value)
 {
-    frontend_io_channel *channel=value;
+    fixture_channel *channel=value;
     return WaitForSingleObject(channel->release,INFINITE)==WAIT_OBJECT_0 ? 0 : 1;
 }
-DWORD frontend_io_channel_start_request(const common_frontend_key *key,DWORD request,HANDLE worker,
-    frontend_session *native,frontend_io_channel **output)
+DWORD frontend_base_channel_start(frontend_base_service *base,DWORD request,HANDLE worker)
 {
-    frontend_io_channel *channel;
-    CHECK(native!=NULL);
+    fixture_channel *channel;
+    CHECK(base->context && !base->reader && !base->io);
     CloseHandle(worker);
     CHECK(request && created<COUNT);
     channel=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*channel));
@@ -195,24 +196,25 @@ DWORD frontend_io_channel_start_request(const common_frontend_key *key,DWORD req
     channel->thread=CreateThread(NULL,0,channel_main,channel,0,NULL);
     CHECK(channel->thread);
     channels[created++]=channel;
-    *output=channel;
+    base->io=channel;
+    base->reader=channel->thread;
+    CHECK(SetEvent(ready));
     return 0;
 }
-HANDLE frontend_io_channel_thread(frontend_io_channel *channel)
+DWORD frontend_base_channel_stop(frontend_base_service *base)
 {
-    return channel->thread;
-}
-DWORD frontend_io_channel_stop(frontend_io_channel *channel)
-{
+    fixture_channel *channel=base->io;
+    if(!channel)return ERROR_SUCCESS;
+    CHECK(channel->thread==base->reader);
     CHECK(SetEvent(channel->release));
     CHECK(WaitForSingleObject(channel->thread,5000)==WAIT_OBJECT_0);
     CloseHandle(channel->thread);CloseHandle(channel->release);
     channels[channel->index]=NULL;
     HeapFree(GetProcessHeap(),0,channel);
+    base->io=NULL;base->reader=NULL;
     InterlockedIncrement(&stopped);
     return ERROR_SUCCESS;
 }
-static void attached(void) { CHECK(SetEvent(ready)); }
 static void submit(DWORD id)
 {
     EnterCriticalSection(&lock);
@@ -230,7 +232,7 @@ static void service_controls_retirement(void)
     retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);
     CHECK(creator && usage_seen && park_seen && retirement_state);
     retirement_mode=TRUE;usage_pending=1;
-    CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,notification,&service));
+    CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,retire,&service));
     CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(usage_seen,5000)==WAIT_OBJECT_0);
     CHECK(WaitForSingleObject(frontend_service_thread(service),0)==WAIT_TIMEOUT);
@@ -266,7 +268,7 @@ static void service_controls_fault(void)
         restore_error=scenario==3 ? ERROR_WRITE_FAULT : 0;
         InterlockedExchange(&broker_shutdown,0);
         CHECK(ResetEvent(notification));
-        CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,notification,&service));
+        CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,retire,&service));
         CHECK(SetEvent(notification));
         CHECK(WaitForSingleObject(fault_seen,5000)==WAIT_OBJECT_0);
         CHECK(WaitForSingleObject(frontend_service_thread(service),50)==WAIT_TIMEOUT);
@@ -335,6 +337,7 @@ int main(void)
     CHECK(SetEnvironmentVariableA("NTVDM_EXECUTION_CONSOLE",NULL));
     InitializeCriticalSection(&lock);
     ready=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(ready);
+    retire=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(retire);
     disconnect_seen=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(disconnect_seen);
     CHECK(fixture_scope_begin(&scope,FALSE)==0);
     CHECK(scope && !run16_frontend_scope_capability(NULL));
@@ -440,12 +443,13 @@ int main(void)
     }
     run16_frontend_scope_end(scope);
     CHECK(channels[COUNT-1] && WaitForSingleObject(channels[COUNT-1]->thread,0)==WAIT_TIMEOUT);
-    frontend_service_close(fixture_service);
+    CHECK(!frontend_service_close(fixture_service));
+    CloseHandle(retirement_state);retirement_state=NULL;
     CHECK(stopped==COUNT);
     for (i=0;i<COUNT;++i) CHECK(!channels[i]);
     service_controls_retirement();
     service_controls_fault();
-    CloseHandle(notification);CloseHandle(ready);CloseHandle(disconnect_seen);DeleteCriticalSection(&lock);
+    CloseHandle(retire);CloseHandle(notification);CloseHandle(ready);CloseHandle(disconnect_seen);DeleteCriticalSection(&lock);
     puts("PASS completed channels reclaimed; live channel preserved; final join complete");
     return 0;
 }

@@ -46,18 +46,32 @@ DWORD frontend_console_dispatch(frontend_console *owner,
 }
 #include "../../../src/ntcon-exe/console_channel.c"
 typedef struct channel_stop_test {
-    frontend_io_channel *channel;
+    frontend_base_service *base;
     HANDLE entered;
 } channel_stop_test;
 static DWORD WINAPI stop_channel(void *context)
 {
     channel_stop_test *test=context;
     SetEvent(test->entered);
-    return frontend_io_channel_stop(test->channel);
+    return frontend_base_channel_stop(test->base);
 }
 #define CHECK(x) do { if(!(x)) { DWORD check_error=GetLastError(); \
     fprintf(private_report ? private_report : stderr,"FAIL line=%u error=%lu\n", \
     (unsigned)__LINE__,check_error);if(private_report)fflush(private_report);ExitProcess(1); } } while(0)
+DWORD frontend_retire_console(void *context,DWORD action)
+{ (void)context;(void)action;CHECK(FALSE);return ERROR_INVALID_FUNCTION; }
+DWORD frontend_prepare_requests(void *context)
+{ (void)context;CHECK(FALSE);return ERROR_INVALID_FUNCTION; }
+static frontend_io_channel *open_test_channel(frontend_session_service *scope,HANDLE worker)
+{
+    scope->presentation=test_frontend;
+    scope->base.context=scope;
+    scope->base.ops=&frontend_console_ops;
+    scope->base.key=&fixture_frontend;
+    scope->base.input_ready=frontend_session_ready(test_frontend);
+    CHECK(!frontend_base_channel_start(&scope->base,expected_request,worker));
+    return scope->base.io;
+}
 /* Fixtures explicitly compose acquisition with the worker's requested VGA
  * geometry. Production bind itself is worker-neutral and selects no mode. */
 static DWORD test_bind(frontend_session *frontend,const void *owner,BOOL active,BOOL request_vga)
@@ -669,7 +683,8 @@ static void verify_dos_input_queue(frontend_io_channel *channel)
 }
 static void run_case(unsigned mode,unsigned round)
 {
-    frontend_io_channel *channel=NULL;
+    frontend_session_service scope={0};
+    frontend_io_channel *channel;
     HANDLE worker,thread,ready;
     PROCESS_INFORMATION child={0};
     console_io_request request={0};console_io_reply reply={0};
@@ -690,7 +705,7 @@ static void run_case(unsigned mode,unsigned round)
             &worker,SYNCHRONIZE,FALSE,0));
     } else CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),
         &worker,SYNCHRONIZE,FALSE,0));
-    CHECK(!frontend_io_channel_start_request(&fixture_frontend,expected_request,worker,test_frontend,&channel));
+    channel=open_test_channel(&scope,worker);
     {
         WCHAR cell;DWORD count,flags;COORD origin={0,0};
         CHECK(ReadConsoleOutputCharacterW(channel->console.output,&cell,1,origin,&count) && count==1 &&
@@ -700,7 +715,7 @@ static void run_case(unsigned mode,unsigned round)
     }
     CHECK(!activate(channel,TRUE));
     if(mode<5)CHECK(!prepare_text(channel,(COORD){80,25}));
-    CHECK(DuplicateHandle(GetCurrentProcess(),frontend_io_channel_thread(channel),GetCurrentProcess(),
+    CHECK(DuplicateHandle(GetCurrentProcess(),scope.base.reader,GetCurrentProcess(),
         &thread,0,FALSE,DUPLICATE_SAME_ACCESS));
     CHECK(DuplicateHandle(GetCurrentProcess(),attached_ready,GetCurrentProcess(),
         &ready,0,FALSE,DUPLICATE_SAME_ACCESS));
@@ -1084,7 +1099,7 @@ static void run_case(unsigned mode,unsigned round)
         CloseHandle(io.hEvent);
     }
     started=GetTickCount64();
-    CHECK(!frontend_io_channel_stop(channel));
+    CHECK(!frontend_base_channel_stop(&scope.base));
     CHECK(GetTickCount64()-started<5000);
     CHECK(WaitForSingleObject(thread,0)==WAIT_OBJECT_0);
     CHECK(GetExitCodeThread(thread,&exit_code) && exit_code!=STILL_ACTIVE && exit_code!=0);
@@ -1168,20 +1183,19 @@ static void test_native_projected_viewport(HANDLE output)
     CHECK(SetConsoleWindowInfo(output,TRUE,&(SMALL_RECT){0,0,79,29}));
     CHECK(SetConsoleScreenBufferSize(output,(COORD){80,30}));
     CHECK(WriteConsoleOutputCharacterW(output,L"N",1,(COORD){0,29},&count) && count==1);
-    owner.output=output;owner.generation=1;owner.logical_window=&logical;
-    request.version=CONSOLE_IO_VERSION;request.generation=1;request.sequence=1;
+    owner.output=output;owner.logical_window=&logical;
     request.operation=CONSOLE_IO_WINDOW_RECT;request.state.mode=1;
     request.state.top=2;request.state.right=79;request.state.bottom=29;
     CHECK(!actual_dispatch(&owner,&request,&reply) && !reply.error);
     CHECK(GetConsoleScreenBufferInfo(output,&info) && info.dwSize.Y==30);
     CHECK(logical.Top==2 && logical.Bottom==29);
-    ++request.sequence;request.operation=CONSOLE_IO_CURSOR_POSITION;
+    request.operation=CONSOLE_IO_CURSOR_POSITION;
     request.state.x=0;request.state.y=29;
     CHECK(!actual_dispatch(&owner,&request,&reply) && !reply.error);
     CHECK(GetConsoleScreenBufferInfo(output,&info) && info.dwCursorPosition.Y==29);
     CHECK(ReadConsoleOutputCharacterW(output,&cell,1,(COORD){0,29},&count) && count==1 && cell==L'N');
     /* A genuine storage shrink must still work for native full-screen TUIs. */
-    ++request.sequence;request.operation=CONSOLE_IO_BUFFER_SIZE;
+    request.operation=CONSOLE_IO_BUFFER_SIZE;
     request.state.width=80;request.state.height=25;
     CHECK(!actual_dispatch(&owner,&request,&reply) && !reply.error);
     CHECK(GetConsoleScreenBufferInfo(output,&info) && info.dwSize.Y==25 && info.dwCursorPosition.Y==24);
@@ -1215,8 +1229,7 @@ static void test_native_geometry_projection(SHORT rows)
     CHECK(SetConsoleScreenBufferSize(output,(COORD){80,60}));
     CHECK(WriteConsoleOutputCharacterW(output,L"P",1,(COORD){7,17},&count) && count==1);
     CHECK(SetConsoleCursorPosition(output,(COORD){3,11}));
-    owner.output=output;owner.generation=1;owner.logical_window=&logical;
-    request.version=CONSOLE_IO_VERSION;request.generation=1;request.sequence=1;
+    owner.output=output;owner.logical_window=&logical;
     request.operation=CONSOLE_IO_WINDOW_RECT;request.state.mode=1;
     request.state.right=logical.Right;request.state.bottom=logical.Bottom;
     CHECK(!actual_dispatch(&owner,&request,&reply) && !reply.error);
@@ -1225,22 +1238,21 @@ static void test_native_geometry_projection(SHORT rows)
     CHECK(logical.Bottom==rows-1 && info.dwSize.Y==60);
     CHECK(info.dwCursorPosition.X==3 && info.dwCursorPosition.Y==11);
     /* A second identical request is a verified no-op, not a cached guess. */
-    ++request.sequence;
     CHECK(!actual_dispatch(&owner,&request,&reply) && !reply.error);
-    ++request.sequence;request.operation=CONSOLE_IO_BUFFER_SIZE;
+    request.operation=CONSOLE_IO_BUFFER_SIZE;
     request.state.width=80;request.state.height=rows;
     CHECK(!actual_dispatch(&owner,&request,&reply) && !reply.error);
     CHECK(GetConsoleScreenBufferInfo(output,&info) && info.dwSize.X==80 && info.dwSize.Y==rows);
     CHECK(ReadConsoleOutputCharacterW(output,&cell,1,(COORD){7,17},&count) && count==1 && cell==L'P');
     CHECK(info.dwCursorPosition.X==3 && info.dwCursorPosition.Y==11);
-    ++request.sequence;request.operation=CONSOLE_IO_WINDOW_RECT;
+    request.operation=CONSOLE_IO_WINDOW_RECT;
     request.state.bottom=rows;
     CHECK(!actual_dispatch(&owner,&request,&reply) && reply.error==ERROR_INVALID_PARAMETER);
     CHECK(logical.Bottom==rows-1);
-    ++request.sequence;request.operation=CONSOLE_IO_BUFFER_SIZE;
+    request.operation=CONSOLE_IO_BUFFER_SIZE;
     request.state.height=60;
     CHECK(!actual_dispatch(&owner,&request,&reply) && !reply.error);
-    ++request.sequence;request.operation=CONSOLE_IO_WINDOW_RECT;
+    request.operation=CONSOLE_IO_WINDOW_RECT;
     request.state.bottom=29;
     CHECK(!actual_dispatch(&owner,&request,&reply) && !reply.error);
     CHECK(GetConsoleScreenBufferInfo(output,&info) && info.dwSize.Y==60 && logical.Bottom==29);
@@ -1274,8 +1286,7 @@ static void test_native_seed_origin(HANDLE canonical)
     CHECK(!test_bind(frontend,&owner,TRUE,FALSE));
     CloseHandle(output);
     CHECK(!frontend_session_logical_console(frontend,&output));
-    owner.output=output;owner.logical_window=logical;owner.generation=1;
-    request.version=CONSOLE_IO_VERSION;request.generation=1;request.sequence=1;
+    owner.output=output;owner.logical_window=logical;
     request.operation=CONSOLE_IO_SCREEN_INFO;
     CHECK(!actual_dispatch(&owner,&request,&reply) && !reply.error);
     CHECK(reply.state.left==4 && reply.state.top==2 &&
@@ -1382,27 +1393,21 @@ static void test_prepare_operation(void)
 {
     frontend_io_channel channel={0};console_io_request request={0};console_io_reply reply;
     CONSOLE_SCREEN_BUFFER_INFO info;
-    channel.root=test_frontend;channel.console.generation=1;
+    channel.root=test_frontend;
     channel.console.io_context=&channel;
     channel.console.prepare_text=prepare_text;channel.console.enter=enter;channel.console.leave=leave;
-    request.version=CONSOLE_IO_VERSION;request.generation=1;request.sequence=1;
     request.operation=CONSOLE_IO_PREPARE_TEXT_REGION;request.state.width=100;request.state.height=35;
     CHECK(!actual_dispatch(&channel.console,&request,&reply) && !reply.result && reply.error==ERROR_NOT_READY);
-    request.sequence=2;request.operation=38;request.state.mode=0;
-    CHECK(actual_dispatch(&channel.console,&request,&reply)==ERROR_INVALID_DATA && channel.console.sequence==1);
-    request.state.mode=0;request.state.input=1;
-    CHECK(actual_dispatch(&channel.console,&request,&reply)==ERROR_INVALID_DATA && channel.console.sequence==1);
     CHECK(!activate(&channel,TRUE)); /* Local application of an NTSRV grant. */
-    request.sequence=2;request.operation=CONSOLE_IO_PREPARE_TEXT_REGION;
     CHECK(!actual_dispatch(&channel.console,&request,&reply) && reply.result);
     CHECK(GetConsoleScreenBufferInfo(channel.console.output,&info) && info.dwSize.X==100 && info.dwSize.Y==35);
-    request.sequence=3;request.state.width=0;
-    CHECK(actual_dispatch(&channel.console,&request,&reply)==ERROR_INVALID_DATA && channel.console.sequence==2);
+    request.state.width=0;
+    CHECK(actual_dispatch(&channel.console,&request,&reply)==ERROR_INVALID_DATA);
     CHECK(GetConsoleScreenBufferInfo(channel.console.output,&info) && info.dwSize.X==100 && info.dwSize.Y==35);
     CHECK(!activate(&channel,FALSE));
     frontend_session_forget(test_frontend,&channel);CloseHandle(channel.console.output);
     fprintf(private_report ? private_report : stdout,
-        "PASS RPC-only activation and exact text-region request: retired peer activation rejected, inactive denied, invalid geometry preserves state\n");
+        "PASS RPC-only activation and exact text-region request: inactive denied, invalid geometry preserves state\n");
 }
 static void test_standalone_text(BOOL native,BOOL styled)
 {
@@ -1458,7 +1463,8 @@ static void test_standalone_text(BOOL native,BOOL styled)
 #ifdef NTCON_FRAME_FAILURE_TEST
 static void test_projection_failure_pipe(BOOL batch)
 {
-    frontend_io_channel *channel=NULL;
+    frontend_session_service scope={0};
+    frontend_io_channel *channel;
     console_io_request request={0};console_io_reply reply;
     console_video_description description={0};
     console_text_style *style;
@@ -1466,7 +1472,7 @@ static void test_projection_failure_pipe(BOOL batch)
     DWORD bytes,index,offset,count,code;WCHAR cell;
     expected_request=batch ? 922 : 921;
     CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),&worker,SYNCHRONIZE,FALSE,0));
-    CHECK(!frontend_io_channel_start_request(&fixture_frontend,expected_request,worker,test_frontend,&channel));
+    channel=open_test_channel(&scope,worker);
     CHECK(!activate(channel,TRUE));
     CHECK(!prepare_text(channel,(COORD){80,25}));
     request.version=CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
@@ -1510,8 +1516,8 @@ static void test_projection_failure_pipe(BOOL batch)
         peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(!reply.result);
     }
     CHECK(reply.error==ERROR_WRITE_FAULT && !arm_pipe_projection);
-    CHECK(WaitForSingleObject(frontend_io_channel_thread(channel),3000)==WAIT_OBJECT_0);
-    CHECK(GetExitCodeThread(frontend_io_channel_thread(channel),&code) && code==ERROR_WRITE_FAULT);
+    CHECK(WaitForSingleObject(scope.base.reader,3000)==WAIT_OBJECT_0);
+    CHECK(GetExitCodeThread(scope.base.reader,&code) && code==ERROR_WRITE_FAULT);
     CHECK(channel->publication_terminal_error==ERROR_WRITE_FAULT && !channel->publication_surface);
     CHECK(!frontend_session_enter(test_frontend,channel));
     CHECK(test_frontend->video==&channel->console.video && channel->console.video.published_serial==1);
@@ -1520,7 +1526,7 @@ static void test_projection_failure_pipe(BOOL batch)
     frontend_session_leave(test_frontend);
     CHECK(!PeekNamedPipe(peer,NULL,0,NULL,&count,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
     CloseHandle(peer);peer=NULL;
-    CHECK(!frontend_io_channel_stop(channel));HeapFree(GetProcessHeap(),0,payload);
+    CHECK(!frontend_base_channel_stop(&scope.base));HeapFree(GetProcessHeap(),0,payload);
     fprintf(private_report ? private_report : stdout,
         "PASS real pipe postcommit projection failure batch=%u: error reply, coherent grid/frame, terminal thread and EOF, no unsafe retry\n",(unsigned)batch);
 }
@@ -1990,7 +1996,8 @@ int main(int argc,char **argv)
         CloseHandle(logical);
     }
     if(argc==2 && !strcmp(argv[1],"--stop-join")) {
-        frontend_io_channel *channel=NULL;
+        frontend_session_service scope={0};
+        frontend_io_channel *channel;
         console_io_request request={0};HANDLE worker,stop_thread;
         channel_stop_test stopping={0};
         DWORD error;
@@ -2000,13 +2007,13 @@ int main(int argc,char **argv)
         expected_request=777;
         CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),
             &worker,SYNCHRONIZE,FALSE,0));
-        CHECK(!frontend_io_channel_start_request(&fixture_frontend,expected_request,worker,test_frontend,&channel));
+        channel=open_test_channel(&scope,worker);
         CHECK(!test_bind(test_frontend,channel,TRUE,TRUE));
         request.version=CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
         request.sequence=1;request.operation=CONSOLE_IO_BARRIER;
         peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
         CHECK(WaitForSingleObject(held_dispatch,1000)==WAIT_OBJECT_0);
-        stopping.channel=channel;stopping.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
+        stopping.base=&scope.base;stopping.entered=CreateEventW(NULL,TRUE,FALSE,NULL);
         CHECK(stopping.entered);
         stop_thread=CreateThread(NULL,0,stop_channel,&stopping,0,NULL);CHECK(stop_thread);
         CHECK(WaitForSingleObject(stopping.entered,1000)==WAIT_OBJECT_0);
