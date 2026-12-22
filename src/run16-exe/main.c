@@ -26,170 +26,88 @@ BOOL BaseCreateVDMEnvironment(PWCHAR environment, ANSI_STRING *ansi,
                               UNICODE_STRING *unicode);
 BOOL BaseDestroyVDMEnvironment(ANSI_STRING *ansi, UNICODE_STRING *unicode);
 
-typedef struct _WORKER_WIN16DIR_SCOPE {
-    PWSTR environment;
-} WORKER_WIN16DIR_SCOPE;
-
-/* Original BaseCheckVDM creates the ANSI DOS record and matching Unicode
- * child block through BaseCreateVDMEnvironment. KRNL386 consumes WIN16DIR
- * from the former, so changing only CreateProcess's Unicode block is not
- * sufficient. Build an independent child MULTI_SZ so the original projector
- * receives the derived value without modifying run16's own environment.
- * SYSTEMROOT remains the real host loader identity throughout. */
-static BOOL begin_worker_win16_directory(WORKER_WIN16DIR_SCOPE *scope)
+/* Derive the guest root from the authenticated service, which can live in
+ * another install. Keep the launcher's own SystemRoot and environment. */
+static DWORD project_environment(ANSI_STRING *ansi,UNICODE_STRING *unicode)
 {
-    WCHAR root[MAX_PATH];
-    DWORD error;
-    LPWCH current;
-    LPWCH cursor;
-    PWSTR destination;
-    size_t chars = 1u;
-    size_t root_chars;
-    static const WCHAR name[] = L"WIN16DIR=";
-
-    if (scope == NULL) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return FALSE;
-    }
-    ZeroMemory(scope, sizeof(*scope));
     HANDLE server;
-    DWORD length=ARRAYSIZE(root);
-    error=OpenNtBaseClientBrokerProcess(&server);
-    if(!error) {
-        if(!QueryFullProcessImageNameW(server,0,root,&length))error=GetLastError();
-        CloseHandle(server);
-        for(unsigned i=0;!error && i<2;++i) {
-            PWSTR slash=wcsrchr(root,L'\\');
-            if(!slash)error=ERROR_BAD_PATHNAME;
-            else *slash=0;
+    WCHAR root[MAX_PATH];
+    DWORD length=ARRAYSIZE(root),error=OpenNtBaseClientBrokerProcess(&server);
+    if(error)return error;
+    if(!QueryFullProcessImageNameW(server,0,root,&length))error=GetLastError();
+    CloseHandle(server);
+    if(error)return error;
+    for(int i=0;i<2;i++) {
+        PWSTR slash=wcsrchr(root,L'\\');
+        if(!slash)return ERROR_BAD_PATHNAME;
+        *slash=0;
+    }
+
+    static const WCHAR prefix[]=L"WIN16DIR=";
+    PWSTR source=GetEnvironmentStringsW();
+    if(!source)return GetLastError();
+    PCWSTR end=source;
+    while(*end)end+=wcslen(end)+1;
+    size_t extra=ARRAYSIZE(prefix)+wcslen(root);
+    PWSTR block=HeapAlloc(GetProcessHeap(),0,(end-source+extra+1)*sizeof(WCHAR));
+    if(block) {
+        PWSTR dst=block;
+        for(PCWSTR p=source;p<end;) {
+            size_t n=wcslen(p)+1;
+            if(_wcsnicmp(p,prefix,ARRAYSIZE(prefix)-1) &&
+               _wcsnicmp(p,L"NTVDM_FRONTEND_CAPABILITY=",26) &&
+               _wcsnicmp(p,L"NTVDM_EXECUTION_CONSOLE=",24) &&
+               _wcsnicmp(p,CONSOLE_COMMAND_STREAMS_WENTRY,ARRAYSIZE(CONSOLE_COMMAND_STREAMS_WENTRY)-1)) {
+                memcpy(dst,p,n*sizeof(WCHAR));
+                dst+=n;
+            }
+            p+=n;
         }
-    }
-    if (error) {
-        SetLastError(error);
-        return FALSE;
-    }
-    root_chars = wcslen(root);
-    current = GetEnvironmentStringsW();
-    if (current == NULL) return FALSE;
-    for (cursor = current; *cursor != L'\0'; cursor += wcslen(cursor) + 1u) {
-        if (_wcsnicmp(cursor, name, ARRAYSIZE(name) - 1u) != 0 &&
-            _wcsnicmp(cursor,L"NTVDM_FRONTEND_CAPABILITY=",26)!=0 &&
-            _wcsnicmp(cursor,L"NTVDM_EXECUTION_CONSOLE=",24)!=0 &&
-            _wcsnicmp(cursor,CONSOLE_COMMAND_STREAMS_WENTRY,wcslen(CONSOLE_COMMAND_STREAMS_WENTRY))!=0)
-            chars += wcslen(cursor) + 1u;
-    }
-    chars += (ARRAYSIZE(name) - 1u) + root_chars + 1u;
-    scope->environment = (PWSTR)HeapAlloc(GetProcessHeap(), 0,
-        chars * sizeof(*scope->environment));
-    if (scope->environment == NULL) {
-        FreeEnvironmentStringsW(current);
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-        return FALSE;
-    }
-    destination = scope->environment;
-    for (cursor = current; *cursor != L'\0'; cursor += wcslen(cursor) + 1u) {
-        size_t entry_chars;
-        if (_wcsnicmp(cursor, name, ARRAYSIZE(name) - 1u) == 0) continue;
-        if (_wcsnicmp(cursor,L"NTVDM_FRONTEND_CAPABILITY=",26)==0) continue;
-        if (_wcsnicmp(cursor,L"NTVDM_EXECUTION_CONSOLE=",24)==0) continue;
-        if (_wcsnicmp(cursor,CONSOLE_COMMAND_STREAMS_WENTRY,wcslen(CONSOLE_COMMAND_STREAMS_WENTRY))==0) continue;
-        entry_chars = wcslen(cursor) + 1u;
-        memcpy(destination, cursor, entry_chars * sizeof(*destination));
-        destination += entry_chars;
-    }
-    memcpy(destination, name, (ARRAYSIZE(name) - 1u) * sizeof(*destination));
-    destination += ARRAYSIZE(name) - 1u;
-    memcpy(destination, root, (root_chars + 1u) * sizeof(*destination));
-    destination += root_chars + 1u;
-    *destination = L'\0';
-    FreeEnvironmentStringsW(current);
-    return TRUE;
+        swprintf_s(dst,extra,L"%s%s",prefix,root);
+        dst[extra]=0;
+        if(!BaseCreateVDMEnvironment(block,ansi,unicode))error=GetLastError();
+        HeapFree(GetProcessHeap(),0,block);
+    } else error=ERROR_NOT_ENOUGH_MEMORY;
+    FreeEnvironmentStringsW(source);
+    return error;
 }
 
-static void end_worker_win16_directory(WORKER_WIN16DIR_SCOPE *scope)
-{
-    if (scope == NULL) return;
-    if (scope->environment != NULL) HeapFree(GetProcessHeap(), 0,
-        scope->environment);
-    ZeroMemory(scope, sizeof(*scope));
-}
-
-static BOOL sibling_path(PCWSTR name, PWSTR output, DWORD capacity)
-{
-    DWORD error = compat_product_path_w(name, output, capacity);
-    if (error) SetLastError(error);
-    return error == ERROR_SUCCESS;
-}
-
+/* Only bootstrap may be retried. Never replay a task submission. */
 static DWORD connect_broker(void)
 {
-    WCHAR broker[MAX_PATH],command[40];
-    STARTUPINFOW startup = {sizeof(startup)};
-    PROCESS_INFORMATION child = {0};
-    DWORD error=ERROR_GEN_FAILURE;
-    DWORD initial_connect_error=ERROR_SUCCESS;
     ULONGLONG deadline=GetTickCount64()+OPENNT_LIFECYCLE_GRACE_MS;
-    BOOL spawned=FALSE;
-    if (!sibling_path(L"system32\\ntsrv.exe", broker, MAX_PATH))
-        return GetLastError();
-    /* Bootstrap is not task submission. One launch attempt and one absolute
-     * connect budget; admitted task requests are never replayed.  On this
-     * host an unopened local authenticated endpoint can report either the
-     * conventional unavailable status or access denied before an NTSRV has
-     * accepted the first authenticated RPC request.  A process handle lets
-     * this boundary distinguish that finite startup state from a
-     * server which has already failed; it is not a second control channel. */
-    for (;;)
-    {
+    PROCESS_INFORMATION child={0};
+    DWORD first=0,error;
+    for(;;) {
         ULONGLONG now=GetTickCount64();
-        if(now>=deadline) { error=ERROR_TIMEOUT; goto done; }
+        if(now>=deadline){error=ERROR_TIMEOUT;break;}
         error=NtvdmBaseConnectExecution((DWORD)(deadline-now));
-        if (!error) { error=ERROR_SUCCESS; goto done; }
-        /* Our newly spawned server can own its endpoint before registering
-         * interfaces. This is readiness only, within the same startup budget;
-         * never reinterpret an established connection's failure or retry a
-         * submitted task. Preserve NO_INTERFACES outside our own bootstrap. */
-        if (error!=RPC_S_SERVER_UNAVAILABLE && error!=ERROR_ACCESS_DENIED &&
-            !(spawned && error==RPC_S_NO_INTERFACES))
-            goto done;
-        if (!spawned)
-        {
-            initial_connect_error=error;
-            error=broker_package_check_image(broker);
-            if (error) goto done;
+        if(error!=RPC_S_SERVER_UNAVAILABLE && error!=ERROR_ACCESS_DENIED &&
+            !(child.hProcess && error==RPC_S_NO_INTERFACES))break;
+        if(!child.hProcess) {
+            WCHAR broker[MAX_PATH],command[40];
+            STARTUPINFOW startup={sizeof(startup)};
+            first=error;
+            error=compat_product_path_w(L"system32\\ntsrv.exe",broker,ARRAYSIZE(broker));
+            if(!error)error=broker_package_check_image(broker);
+            if(error)break;
             swprintf_s(command,ARRAYSIZE(command),L"ntsrv.exe --id=%lu",broker_run16_id);
-            if (CreateProcessW(broker, command, NULL, NULL, FALSE, CREATE_NO_WINDOW,
-                NULL, NULL, &startup, &child))
-            {
-                CloseHandle(child.hThread);
-                child.hThread=NULL;
-            }
-            else { error=GetLastError(); goto done; }
-            spawned=TRUE;
+            if(!CreateProcessW(broker,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&child))
+                return GetLastError();
+            CloseHandle(child.hThread);
         }
         now=GetTickCount64();
-        if(now>=deadline) { error=ERROR_TIMEOUT; goto done; }
-        /* The only bounded bootstrap wait is also a child-death observation.
-         * Reattempting the already selected local RPC endpoint is the sole
-         * readiness probe; no task request is sent until it succeeds. */
-        {
-            DWORD wait=WaitForSingleObject(child.hProcess,(DWORD)min(50u,deadline-now));
-            if(wait==WAIT_OBJECT_0) {
-                DWORD status=ERROR_PROCESS_ABORTED;
-                if(GetExitCodeProcess(child.hProcess,&status) && !status)
-                    status=ERROR_PROCESS_ABORTED;
-                /* A concurrently healthy endpoint rejects our one server
-                 * creation with the RPC duplicate-endpoint status.  Preserve
-                 * the already observed RPC rejection, rather than converting
-                 * an authorization result into a launcher-owned status. */
-                error=status==RPC_S_DUPLICATE_ENDPOINT ? initial_connect_error : status;
-                goto done;
-            }
-            if(wait==WAIT_FAILED) { error=GetLastError(); goto done; }
+        if(now>=deadline){error=ERROR_TIMEOUT;break;}
+        DWORD wait=WaitForSingleObject(child.hProcess,(DWORD)min(50u,deadline-now));
+        if(wait==WAIT_TIMEOUT)continue;
+        if(wait==WAIT_FAILED)error=GetLastError();
+        else {
+            DWORD code;
+            if(!GetExitCodeProcess(child.hProcess,&code) || !code)error=ERROR_PROCESS_ABORTED;
+            else error=code==RPC_S_DUPLICATE_ENDPOINT ? first : code;
         }
+        break;
     }
-done:
-    if(child.hThread)CloseHandle(child.hThread);
     if(child.hProcess)CloseHandle(child.hProcess);
     return error;
 }
@@ -224,133 +142,72 @@ static DWORD wait_wow_startup(HANDLE parent)
     return result ? result : ERROR_DLL_INIT_FAILED;
 }
 
-static DWORD launch_vdm(ULONG binary, PCWSTR application, PCWSTR command,run16_frontend_scope *frontend_scope,BOOL initial_console_only,BOOL wait_target,PCWSTR caller_directory)
+static DWORD launch_vdm(ULONG binary,PCWSTR application,PCWSTR command,run16_frontend_scope *scope,
+    BOOL exclusive,BOOL wait_target,PCWSTR directory)
 {
-    BASE_API_MSG message = {0};
-    ANSI_STRING environment = {0};
-    UNICODE_STRING unicode_environment = {0};
-    WORKER_WIN16DIR_SCOPE win16_directory = {0};
-    STARTUPINFOW startup = {sizeof(startup)};
-    PROCESS_INFORMATION worker = {0};
-    HANDLE frontend_capability=run16_frontend_scope_capability(frontend_scope);
-    ULONG task = 0;
-    HANDLE parent_wait;
-    DWORD result = ERROR_GEN_FAILURE;
-    /* A Console-subsystem launcher started by Explorer already has a new
-     * Console. Original CreateProcess classified this as a new DOS session
-     * before that Console existed. Preserve its session/CloseOnExit path,
-     * while letting the worker use the Console already allocated for us.
-     * A CMD or nested caller is another attached process and keeps the
-     * original shared-Console resident-worker path. */
-    BOOL launcher_console_only=(binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS &&
-        initial_console_only && !run16_frontend_scope_has_execution(frontend_scope);
-    DWORD check_creation_flags=(binary & BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS_PIF ?
-        CREATE_NEW_CONSOLE : 0;
-    check_creation_flags |= run16_frontend_scope_creation_flags(frontend_scope) & NATIVE_HOOK_FORCE_DOS;
-    if (launcher_console_only) check_creation_flags |= CREATE_NEW_CONSOLE;
-    if (binary==BINARY_TYPE_SEPWOW) check_creation_flags |= CREATE_SEPARATE_WOW_VDM;
-    /* An authenticated nested launch can lack a physical console. */
-    BOOL has_console=run16_frontend_scope_has_execution(frontend_scope) || GetConsoleCP();
+    BASE_API_MSG message={0};
+    ANSI_STRING ansi={0};
+    UNICODE_STRING unicode={0};
+    STARTUPINFOW startup={sizeof(startup)};
+    ULONG task=0;
+    HANDLE parent=NULL,worker=NULL,cap=run16_frontend_scope_capability(scope);
+    BOOL dos=(binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS;
+    BOOL nested=run16_frontend_scope_has_execution(scope);
+    BOOL console=nested || GetConsoleCP();
+    DWORD flags=run16_frontend_scope_creation_flags(scope)&NATIVE_HOOK_FORCE_DOS;
+    if((binary&BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS_PIF || (dos && exclusive && !nested))
+        flags|=CREATE_NEW_CONSOLE;
+    if(binary==BINARY_TYPE_SEPWOW)flags|=CREATE_SEPARATE_WOW_VDM;
 
-    /* This is the original parent-side VDM environment projection.  The
-     * ANSI record is captured by BaseCheckVDM; the matching Unicode record
-     * is passed unchanged to the newly-created worker. */
-    if (!begin_worker_win16_directory(&win16_directory))
-    {
-        result = GetLastError();
-        goto done;
-    }
-    if (!BaseCreateVDMEnvironment(win16_directory.environment, &environment,
-            &unicode_environment))
-    {
-        result = GetLastError();
-        end_worker_win16_directory(&win16_directory);
-        goto done;
-    }
-    end_worker_win16_directory(&win16_directory);
-    if ((binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_WIN16 ||
-        (binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_SEPWOW) {
-        PSTR guest=NULL;DWORD bytes=0;
-        result=common_guest_environment_root(environment.Buffer,environment.Length,NULL,&guest,&bytes);
+    DWORD result=project_environment(&ansi,&unicode);
+    if(result)goto done;
+    if(!dos) {
+        PSTR guest=NULL;
+        DWORD bytes=0;
+        result=common_guest_environment_root(ansi.Buffer,ansi.Length,NULL,&guest,&bytes);
         if(result)goto done;
-        RtlFreeAnsiString(&environment);
-        environment.Buffer=guest;
-        environment.Length=(USHORT)bytes;
-        environment.MaximumLength=(USHORT)(bytes+1u);
+        RtlFreeAnsiString(&ansi);
+        ansi.Buffer=guest;
+        ansi.Length=(USHORT)bytes;
+        ansi.MaximumLength=(USHORT)(bytes+1u);
     }
+    /* The modern host PEB is not an alias for XP process parameters. */
     GetStartupInfoW(&startup);
-    /* The original BaseCheckVDM accepts either caller-supplied STARTF
-     * standard handles or the process-parameter equivalents.  The public
-     * CLI is itself that CreateProcess-shaped caller.  Modern Terminal may
-     * inherit file/pipe handles without reflecting them in GetStartupInfoW,
-     * while the historical PEB fallback is intentionally not a host PEB
-     * alias.  Publish the inherited stream triple explicitly, without
-     * changing BaseCheckVDM's record or classification policy. */
-    startup.dwFlags |= STARTF_USESTDHANDLES;
-    startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
-    startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
-    startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
-    /* Original BaseCheckVDM rejects a PIF submitted from an existing Console
-     * unless CreateProcess declared its required separate Console.  Preserve
-     * that original PIF prerequisite at the public CreateProcess-shaped
-     * boundary; the source-owned CheckDOS record still allocates its session
-     * id and the later worker creation consumes that result. */
-    if (!BaseCheckVDM(binary, application, command, caller_directory, &environment, &message,
-                      &task, check_creation_flags, has_console, &startup))
-    {
-        result = GetLastError();
+    startup.dwFlags|=STARTF_USESTDHANDLES;
+    startup.hStdInput=GetStdHandle(STD_INPUT_HANDLE);
+    startup.hStdOutput=GetStdHandle(STD_OUTPUT_HANDLE);
+    startup.hStdError=GetStdHandle(STD_ERROR_HANDLE);
+    if(!BaseCheckVDM(binary,application,command,directory,&ansi,&message,&task,flags,console,&startup)) {
+        result=GetLastError();
         goto done;
     }
-    /* srvvdm.c has already selected and queued a same-Console resident DOS
-     * record.  Its original Check reply carries the parent completion event;
-     * wait and query the original exit-code route, never create another VDM. */
-    if (message.u.CheckVDM.VDMState == VDM_PRESENT_AND_READY)
-    {
-        parent_wait = message.u.CheckVDM.WaitObjectForParent;
-        if ((binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS) {
-            result=frontend_capability ? OpenNtBaseClientRequestFrontend(frontend_capability) : ERROR_INVALID_STATE;
-            if (result && result!=ERROR_ALREADY_EXISTS) goto waited;
+    switch(message.u.CheckVDM.VDMState) {
+    case VDM_PRESENT_AND_READY:
+        parent=message.u.CheckVDM.WaitObjectForParent;
+        if(dos) {
+            result=cap ? OpenNtBaseClientRequestFrontend(cap) : ERROR_INVALID_STATE;
+            if(result && result!=ERROR_ALREADY_EXISTS)goto done;
         }
-    }
-    else if (message.u.CheckVDM.VDMState == VDM_NOT_PRESENT)
-    {
-        /* PIF is a CheckVDM input subtype, not a distinct worker kind.
-         * Config/Update and Console creation consume the original base type. */
-        binary &= ~BINARY_SUBTYPE_MASK;
-        /* NTSRV owns exact sibling configuration, reservation, suspended creation,
-         * original Update, frontend admission, Resume and startup rollback. The
-         * launcher passes only the already-projected environment and show state. */
-        result=OpenNtBaseClientStartVdmWorker(unicode_environment.Buffer,
-            unicode_environment.Length/sizeof(WCHAR),
-            (startup.dwFlags & STARTF_USESHOWWINDOW) ? startup.wShowWindow : SW_SHOWDEFAULT,
-            frontend_capability,&worker.hProcess,&parent_wait);
+        break;
+    case VDM_NOT_PRESENT:
+        result=OpenNtBaseClientStartVdmWorker(unicode.Buffer,unicode.Length/sizeof(WCHAR),
+            (startup.dwFlags&STARTF_USESHOWWINDOW) ? startup.wShowWindow : SW_SHOWDEFAULT,
+            cap,&worker,&parent);
         if(result)goto done;
+        break;
+    default:result=ERROR_INVALID_DATA;goto done;
     }
-    else
-    {
-        result = ERROR_INVALID_DATA;
-        goto done;
+    if(!dos) {
+        result=wait_wow_startup(parent);
+        if(result || !wait_target)goto done;
     }
-    if (binary==BINARY_TYPE_WIN16 || binary==BINARY_TYPE_SEPWOW) {
-        result=wait_wow_startup(parent_wait);
-        if (result || !wait_target) goto waited;
-    }
-    /* NTSRV observes true worker failure and the original independent-Console
-     * worker-exit branch. Both reach this service receipt; run16 never waits
-     * on or queries the worker process as a substitute task completion. */
-    result=run16_wait_direct_event(parent_wait);
-    if (!result && !BaseCheckForVDM(parent_wait, &result))
-        result = GetLastError();
-waited:
-    if (parent_wait && parent_wait != worker.hProcess)
-        CloseHandle(parent_wait);
+    /* Broker receipt covers shared task completion and exclusive worker exit. */
+    result=run16_wait_direct_event(parent);
+    if(!result && !BaseCheckForVDM(parent,&result))result=GetLastError();
 done:
-    end_worker_win16_directory(&win16_directory);
-    if (worker.hThread)
-        CloseHandle(worker.hThread);
-    if (worker.hProcess)
-        CloseHandle(worker.hProcess);
-    (void)BaseDestroyVDMEnvironment(&environment, &unicode_environment);
+    if(parent && parent!=worker)CloseHandle(parent);
+    if(worker)CloseHandle(worker);
+    BaseDestroyVDMEnvironment(&ansi,&unicode);
     return result;
 }
 
@@ -362,41 +219,31 @@ static BOOL WINAPI launcher_control(DWORD event)
     return event == CTRL_C_EVENT || event == CTRL_BREAK_EVENT;
 }
 
-static DWORD launch_native(run16_frontend_scope *scope,PCWSTR application,PCWSTR command,DWORD native_type,BOOL wait)
+static DWORD launch_native(run16_frontend_scope *scope,PCWSTR application,PCWSTR command,DWORD type,BOOL wait)
 {
-    run16_native_start start={0};
     WCHAR directory[32768];
-    PWSTR environment=NULL;
-    DWORD error,result=ERROR_PROCESS_ABORTED,mode,i,length;
-    if(!scope)return ERROR_INVALID_PARAMETER;
-    if(!OpenNtBaseNativeLaunchTypeIsValid(native_type))return ERROR_BAD_EXE_FORMAT;
-    length=GetCurrentDirectoryW(ARRAYSIZE(directory),directory);
-    if(!length || length>=ARRAYSIZE(directory))return ERROR_PATH_NOT_FOUND;
-    environment=GetEnvironmentStringsW();
-    if(!environment) { error=GetLastError();goto done; }
-    start.application=application;start.command=command;
-    start.directory=directory;start.environment=environment;
-    start.standard[0]=GetStdHandle(STD_INPUT_HANDLE);
-    start.standard[1]=GetStdHandle(STD_OUTPUT_HANDLE);
-    start.standard[2]=GetStdHandle(STD_ERROR_HANDLE);
-    /* NTVDM's nested CONIN$/CONOUT$ values are worker-local identity
-     * objects.  They authenticate the existing frontend only inside that
-     * worker; they are not Win32 stream handles which a separate NTVWM can
-     * inherit into a native COMSPEC child.  Keep their mask so NTVWM replaces
-     * them with the real handles of its hidden Console.  Explicit redirected
-     * files and pipes remain unmasked and are still duplicated normally. */
+    DWORD n=GetCurrentDirectoryW(ARRAYSIZE(directory),directory);
+    if(!n || n>=ARRAYSIZE(directory))return ERROR_PATH_NOT_FOUND;
+    PWSTR environment=GetEnvironmentStringsW();
+    if(!environment)return GetLastError();
+    run16_native_start start={0};
+    start.application=application;
+    start.command=command;
+    start.directory=directory;
+    start.environment=environment;
+    /* Preserve the worker-local console mask alongside real redirected handles. */
     start.console_mask=run16_frontend_scope_console_mask(scope);
-    for(i=0;i<3;++i)
+    static const DWORD streams[]={STD_INPUT_HANDLE,STD_OUTPUT_HANDLE,STD_ERROR_HANDLE};
+    for(unsigned i=0;i<3;i++) {
+        DWORD mode;
+        start.standard[i]=GetStdHandle(streams[i]);
         if(GetConsoleMode(start.standard[i],&mode))start.console_mask|=1u<<i;
-    error=run16_frontend_scope_launch_native(scope,&start,native_type);
-    if(!error && !wait)result=ERROR_SUCCESS;
-    if(!error && wait) {
-        DWORD target_completed=0;
-        DWORD completion=run16_frontend_scope_wait_native(scope,&result,&target_completed);
-        error=completion;
     }
-done:
-    if(environment)FreeEnvironmentStringsW(environment);
+    DWORD error=run16_frontend_scope_launch_native(scope,&start,type);
+    FreeEnvironmentStringsW(environment);
+    if(error || !wait)return error;
+    DWORD result,completed;
+    error=run16_frontend_scope_wait_native(scope,&result,&completed);
     return error ? error : result;
 }
 
@@ -416,132 +263,97 @@ static PCWSTR take_command_directory(WCHAR *pair, DWORD capacity)
     return n && n<ARRAYSIZE(current) && !_wcsicmp(current,host) ? pair : NULL;
 }
 
-int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int show)
+static BOOL own_console(void)
+{
+    DWORD pid;
+    return GetConsoleProcessList(&pid,1)==1 && pid==GetCurrentProcessId();
+}
+
+static DWORD detach_wow_console(void)
+{
+    static const DWORD streams[]={STD_INPUT_HANDLE,STD_OUTPUT_HANDLE,STD_ERROR_HANDLE};
+    BOOL attached[3];
+    DWORD mode;
+    for(unsigned i=0;i<3;i++)attached[i]=GetConsoleMode(GetStdHandle(streams[i]),&mode);
+    if(!FreeConsole())return GetLastError();
+    for(unsigned i=0;i<3;i++)
+        if(attached[i] && !SetStdHandle(streams[i],NULL))return GetLastError();
+    return 0;
+}
+
+/* Resolve once under the caller's filesystem view. COMSPEC remains a
+ * synchronous console transaction even if its image is a GUI subsystem. */
+static DWORD dispatch(const run16_launch_options *options,run16_frontend_seed *seed,
+    PCWSTR caller_directory,run16_frontend_scope **scope)
 {
     static PCWSTR const suffixes[]={L".com",L".exe",L".bat",L".pif",NULL};
-    PCWSTR launch_command;
-    run16_frontend_scope *frontend_scope=NULL;
+    WCHAR app[MAX_PATH],normalized[MAX_PATH+MAXIMUM_VDM_COMMAND_LENGTH+8],shell[ARRAYSIZE(normalized)];
+    PCWSTR command=options->command;
+    BOOL exclusive=own_console(),via_shell=FALSE;
+    DWORD type,native=0,binary=0;
+    DWORD error=win32_resolve_command(&command,suffixes,app,ARRAYSIZE(app),normalized,ARRAYSIZE(normalized));
+    if(error)return error;
+    if(*app && GetBinaryTypeW(app,&type)) {
+        if((seed->context.creation_flags & NATIVE_HOOK_FORCE_DOS) &&
+            (type==SCS_WOW_BINARY || type==SCS_OS216_BINARY))type=SCS_DOS_BINARY;
+        switch(type) {
+        case SCS_DOS_BINARY:binary=BINARY_TYPE_DOS;break;
+        case SCS_PIF_BINARY:binary=BINARY_TYPE_DOS|BINARY_TYPE_DOS_PIF;break;
+        case SCS_WOW_BINARY:binary=BINARY_TYPE_WIN16;break;
+        case SCS_32BIT_BINARY:case SCS_64BIT_BINARY:break;
+        default:return ERROR_NOT_SUPPORTED;
+        }
+    } else if(!*app || run16_classify_native_launch_type(app,&native)) {
+        DWORD n=GetEnvironmentVariableW(L"COMSPEC",app,ARRAYSIZE(app));
+        if(!n)return GetLastError();
+        if(n>=ARRAYSIZE(app) || swprintf_s(shell,ARRAYSIZE(shell),L"\"%s\" /c %s",app,command)<0)
+            return ERROR_FILENAME_EXCED_RANGE;
+        command=shell;
+        native=0;
+        via_shell=TRUE;
+    }
+    BOOL wow=binary==BINARY_TYPE_WIN16;
+    if(wow && exclusive && own_console()) {
+        error=detach_wow_console();
+        if(error)return error;
+    }
+    if(!binary && !native) {
+        error=run16_classify_native_launch_type(app,&native);
+        if(error)return error;
+    }
+    BOOL text=binary ? !wow : via_shell || OpenNtBaseNativeLaunchTypeIsText(native);
+    error=connect_broker();
+    if(!error)error=run16_frontend_scope_begin_seeded(scope,seed,!text,text && exclusive);
+    if(error)return error;
+    if(!binary)return launch_native(*scope,app,command,native,text || options->wait);
+    if(wow && (run16_frontend_scope_creation_flags(*scope)&CREATE_SEPARATE_WOW_VDM))
+        binary=BINARY_TYPE_SEPWOW;
+    return launch_vdm(binary,app,command,*scope,exclusive,options->wait,
+        !wow && run16_frontend_scope_has_execution(*scope) ? caller_directory : NULL);
+}
+
+int WINAPI wWinMain(HINSTANCE instance,HINSTANCE previous,PWSTR command,int show)
+{
+    run16_frontend_scope *scope=NULL;
     run16_frontend_seed seed={0};
     run16_launch_options options;
-    WCHAR application[MAX_PATH];
-    WCHAR normalized_command[MAX_PATH + MAXIMUM_VDM_COMMAND_LENGTH + 8u];
-    WCHAR shell_command[MAX_PATH + MAXIMUM_VDM_COMMAND_LENGTH + 8u];
-    DWORD type, result = ERROR_INVALID_PARAMETER, binary = 0, comspec_bytes, native_type=0;
-    BOOL initial_console_only,text;
-    DWORD console_member;
-    WCHAR directory_pair[2*MAX_PATH+2];
-    PCWSTR caller_directory=take_command_directory(directory_pair,ARRAYSIZE(directory_pair));
-    (void)instance;
-    (void)previous;
-    (void)show;
-    if (!run16_parse_launch_options(command,&options))
-    {
-        fputs("Usage: run16.exe [--id=N] [--wait] <binary> [arguments]\n", stderr);
+    WCHAR pair[2*MAX_PATH+2];
+    PCWSTR directory=take_command_directory(pair,ARRAYSIZE(pair));
+    (void)instance;(void)previous;(void)show;
+    if(!run16_parse_launch_options(command,&options)) {
+        fputs("Usage: run16.exe [--id=N] [--wait] <binary> [arguments]\n",stderr);
         return ERROR_INVALID_PARAMETER;
     }
-    command=(PWSTR)options.command;
-    result=run16_frontend_seed_read(&seed);
-    if(result)goto done;
-    broker_run16_id=seed.found ? seed.context.run16_id : options.run16_id;
-    if (!SetConsoleCtrlHandler(launcher_control, TRUE))
-    {
-        result = GetLastError();
-        goto done;
+    DWORD result=run16_frontend_seed_read(&seed);
+    if(!result) {
+        broker_run16_id=seed.found ? seed.context.run16_id : options.run16_id;
+        result=SetConsoleCtrlHandler(launcher_control,TRUE) ?
+            dispatch(&options,&seed,directory,&scope) : GetLastError();
     }
-    initial_console_only=GetConsoleProcessList(&console_member,1)==1 && console_member==GetCurrentProcessId();
-    launch_command=command;
-    result=win32_resolve_command(&launch_command,suffixes,application,ARRAYSIZE(application),
-        normalized_command,ARRAYSIZE(normalized_command));
-    if(result)goto done;
-    /* The shell owns unresolved tokens. Accept a native section even when
-     * GetBinaryTypeW cannot classify the resolved file. */
-    if (!*application || !GetBinaryTypeW(application,&type)) {
-        if(*application && !run16_classify_native_launch_type(application,&native_type))
-            goto native;
-        comspec_bytes = GetEnvironmentVariableW(L"COMSPEC", application, MAX_PATH);
-        if (!comspec_bytes || comspec_bytes >= MAX_PATH)
-        {
-            result = comspec_bytes ? ERROR_FILENAME_EXCED_RANGE : GetLastError();
-            goto done;
-        }
-        if (swprintf_s(shell_command, sizeof(shell_command) / sizeof(shell_command[0]),
-                       L"\"%s\" /c %s", application, launch_command) < 0)
-        {
-            result = ERROR_FILENAME_EXCED_RANGE;
-            goto done;
-        }
-        result=connect_broker();
-        if (!result) result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,FALSE,initial_console_only);
-        if (result) goto done;
-        result=run16_classify_native_launch_type(application,&native_type);
-        if(!result)result=launch_native(frontend_scope,application,shell_command,native_type,TRUE);
-        goto done;
-    }
-    if ((seed.context.creation_flags & NATIVE_HOOK_FORCE_DOS) &&
-        (type==SCS_WOW_BINARY || type==SCS_OS216_BINARY))
-        type=SCS_DOS_BINARY;
-    if (type == SCS_DOS_BINARY)
-        binary = BINARY_TYPE_DOS;
-    else if (type == SCS_PIF_BINARY)
-        binary = BINARY_TYPE_DOS | BINARY_TYPE_DOS_PIF;
-    else if (type == SCS_WOW_BINARY)
-        binary = BINARY_TYPE_WIN16;
-    if (binary)
-    {
-        /* WOW windows need no character Console. Release only our initially
-         * exclusive launcher Console, never an inherited CMD/frontend one.
-         * Capture Console stream identities before detaching: FreeConsole
-         * invalidates those handles, but redirected files/pipes must survive. */
-        if (binary==BINARY_TYPE_WIN16 && initial_console_only &&
-            GetConsoleProcessList(&console_member,1)==1 && console_member==GetCurrentProcessId())
-        {
-            const DWORD streams[3]={STD_INPUT_HANDLE,STD_OUTPUT_HANDLE,STD_ERROR_HANDLE};
-            BOOL console_stream[3]; DWORD i,mode;
-            for(i=0;i<3;++i)console_stream[i]=GetConsoleMode(GetStdHandle(streams[i]),&mode);
-            if(!FreeConsole()) { result=GetLastError();goto done; }
-            for(i=0;i<3;++i)if(console_stream[i] && !SetStdHandle(streams[i],NULL)) {
-                result=GetLastError();goto done;
-            }
-        }
-        result = connect_broker();
-        if (!result)
-        {
-            if ((binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS)
-                result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,FALSE,initial_console_only);
-            else result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,TRUE,FALSE);
-            if (!result && binary==BINARY_TYPE_WIN16 &&
-                (run16_frontend_scope_creation_flags(frontend_scope) & CREATE_SEPARATE_WOW_VDM))
-                binary=BINARY_TYPE_SEPWOW;
-            if (!result) result = launch_vdm(binary, application, launch_command,frontend_scope,initial_console_only,options.wait,
-                run16_frontend_scope_has_execution(frontend_scope) && (binary & ~BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS ? caller_directory : NULL);
-        }
-        goto done;
-    }
-    if (type != SCS_32BIT_BINARY && type != SCS_64BIT_BINARY)
-    {
-        result = ERROR_NOT_SUPPORTED;
-        goto done;
-    }
-    result=run16_classify_native_launch_type(application,&native_type);
-    if(result)goto done;
-native:
-    text=OpenNtBaseNativeLaunchTypeIsText(native_type);
-    result=connect_broker();
-    if(!result)result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,!text,
-        text && initial_console_only);
-    if(!result)result=launch_native(frontend_scope,application,launch_command,
-        native_type,text || options.wait);
-done:
-    {
-        DWORD completion=run16_frontend_scope_finish(frontend_scope);
-        DWORD failure=OpenNtBaseClientFailure(0);
-        /* Task exit values are not transport status; only independently
-         * latched connection failure supersedes the task result. */
-        if(failure)result=failure;
-        else if(!result)result=completion;
-    }
-    run16_frontend_scope_end(frontend_scope);
+    DWORD restored=run16_frontend_scope_finish(scope);
+    DWORD failure=OpenNtBaseClientFailure(0);
+    run16_frontend_scope_end(scope);
     OpenNtBaseClientDisconnectCurrent();
     run16_frontend_seed_release(&seed);
-    return (int)result;
+    return (int)(failure ? failure : result ? result : restored);
 }

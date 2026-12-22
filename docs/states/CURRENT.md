@@ -2,29 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T513 S20** - F ntvwm-exe.
+**Active: M0 T513 S21** - F run16-exe.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S20 Ordinary Mode, P1-P4 |
+| Identifier Mode | M0 T513 S21 Ordinary Mode, P1-P4 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner accepted S14 and directed sequential minimum F reconstructions through S24. |
-| Objective | Rebuild command dispatch, execution ownership and Console sample storage for native targets. |
+| Objective | Rebuild the launcher around one application resolution, broker admission and result lifetime. |
 | Non-goals | No mirror edits, moving complexity, weakening contracts or simultaneous admissions. |
-| Reference Baseline | 074622a766, 2250 production lines. |
-| Files And ABI Surface | F ntvwm-exe and directly affected tests. |
+| Reference Baseline | a4a49b1678, 928 production lines. |
+| Files And ABI Surface | F run16-exe and directly affected tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | t513s20b from-F Large passed 46/46 gates in 306508 ms, 95 unit executions, both release sites. |
-| Expected Markers | Challenge 2000 lines. Preserve text reentry, GUI return and frame acknowledgement. No C1 or C2 delta. |
+| Verification | t513s21a from-F Large passed 46/46 gates in 294314 ms, 95 unit executions, both release sites. |
+| Expected Markers | Target under 800 lines. Preserve shared and exclusive receipt rules. No C1 or C2 delta. |
 | Asset Needs | Current product and acceptance fixtures. |
-| Reporting Requirements | [S20 evidence](../etc/evidence/t513-s20.md) |
+| Reporting Requirements | [S21 evidence](../etc/evidence/t513-s21.md) |
 | Stop Conditions | Preserve working features, ABI, performance and lifecycle authority. |
 | Exit Criteria | Seven quality checks, actual costs, applicable Full evidence, synchronized main. |
 | Original Owner Request | Rebuild remaining F components from minimal production requirements, one S per component. |
 | Similar-Issue Sweep | Review related paths, failure semantics, resource ownership and both widths where applicable. |
+
+## S20 Closure Record
+
+[S20](../etc/evidence/t513-s20.md) closed at a4a49b1678. Native command ownership, 2180 lines. Large 46/46 and both releases verified.
 
 ## S19 Closure Record
 
