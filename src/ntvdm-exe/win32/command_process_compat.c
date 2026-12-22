@@ -4,6 +4,7 @@
 #include "ntvdm-exe/command/include/command_launch.h"
 #include "compat/include/command_process.h"
 #include "lib-win32/process-launch/attributes.h"
+#include "lib-win32/process-launch/child.h"
 #include "vdmapi.h"
 #include "console_client.h"
 #include "common/protocol/command_environment.h"
@@ -52,13 +53,7 @@ static BOOL create_policy_child(LPCSTR application,LPSTR command,
      * launcher payload only. Native images receive their matching-width Hook.
      * Neither the user command tail nor its environment carries this policy. */
     error=nthook_install(process->hProcess,&context,NATIVE_HOOK_INTERCEPT);
-    if(!error && !(flags&CREATE_SUSPENDED) && ResumeThread(process->hThread)==(DWORD)-1)
-        error=GetLastError();
-    if(error){
-        (void)nthook_abort_child(process,error);
-        return FALSE;
-    }
-    return TRUE;
+    return win32_process_commit(process,error,!(flags&CREATE_SUSPENDED))==ERROR_SUCCESS;
 }
 
 /* COMMAND owns its original native target and COMSPEC-tail construction.

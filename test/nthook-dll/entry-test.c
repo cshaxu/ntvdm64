@@ -68,14 +68,6 @@ LONG nthook_attach(void)
     return attach_result;
 }
 
-DWORD process_hook_run_helper(process_hook_helper_apply apply, void *data)
-{
-    (void)apply;
-    (void)data;
-    CHECK(FALSE);
-    return ERROR_NOT_SUPPORTED;
-}
-
 DWORD nthook_helper_apply(HANDLE child, const void *packet, DWORD bytes, PCWSTR dll, void *unused)
 {
     (void)child; (void)packet; (void)bytes; (void)dll; (void)unused;
@@ -88,6 +80,7 @@ DWORD nthook_helper_apply(HANDLE child, const void *packet, DWORD bytes, PCWSTR 
 #define GetSystemWow64DirectoryW fixture_wow_directory
 #define GetCommandLineW fixture_command_line
 #define DisableThreadLibraryCalls fixture_disable_threads
+#include "../../src/lib-win32/process-hook/helper.c"
 #include "../../src/nthook-dll/entry.c"
 
 int main(void)
@@ -126,6 +119,20 @@ int main(void)
     fixture_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#1 fixture";
     fixture_image = L"C:\\Fixtures\\rundll32.exe";
     CHECK(!DllMain(instance, DLL_PROCESS_ATTACH, NULL));
+    fixture_image = L"C:\\Windows\\System32\\rundll32.exe";
+    fixture_command = L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#1 123 ab cd";
+    CHECK(!wcscmp(process_hook_helper_arguments(instance), L"123 ab cd"));
+    const WCHAR *invalid[] = {
+        L"rundll32.exe \"C:\\Fixtures\\nthook.dll\",#1 fixture",
+        L"\"rundll32.exe\" C:\\Fixtures\\nthook.dll,#1 fixture",
+        L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll",
+        L"\"rundll32.exe\" \"C:\\Fixtures\\nthook.dll\",#10 fixture"
+    };
+    for (unsigned i = 0; i < ARRAYSIZE(invalid); ++i) {
+        fixture_command = invalid[i];
+        CHECK(!process_hook_helper_arguments(instance));
+        CHECK(process_hook_run_helper(nthook_helper_apply,NULL)==ERROR_INVALID_PARAMETER);
+    }
     CHECK(context_reads == 9 && disabled_threads == 9 && attaches == 2);
     puts("PASS NTHOOK entry decisions and passive helper admission");
     return 0;

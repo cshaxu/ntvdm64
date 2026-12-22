@@ -7,6 +7,7 @@
 #include "ntvwm-exe/native_process.h"
 #include "common/protocol/frontend_protocol.h"
 #include "common/native-hook/installer.h"
+#include "lib-win32/process-launch/child.h"
 struct ntvwm_executions {
     CRITICAL_SECTION lock;
     HANDLE stop,idle;
@@ -84,14 +85,10 @@ static DWORD launch_request(ntvwm_next_command *request,HANDLE receipt,HANDLE *t
          * not assign a Job here: descendant observation is deferred and must
          * never decide direct-command admission or completion. */
         if(!error)error=OpenNtBaseClientBindNativeTarget(request->request,process.hProcess,receipt);
-        if(!error && ResumeThread(process.hThread)==(DWORD)-1)error=GetLastError();
+        error=win32_process_commit(&process,error,TRUE);
         if(!error) {
             if(process.hThread)CloseHandle(process.hThread);
             *target=process.hProcess;
-        } else {
-            /* The target has not been handed off until ResumeThread succeeds.
-             * This is the one permitted startup rollback, never a tree kill. */
-            (void)nthook_abort_child(&process,error);
         }
     }
 done:

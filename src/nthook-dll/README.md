@@ -13,7 +13,9 @@ CreateProcess request: an explicit application is authoritative; without one,
 the Hook uses bounded documented command-line candidates only to decide
 whether a DOS/Win16 redirect applies. A redirect carries that selected image
 and the OpenNT `BaseCheckVDM` tail shape to Run16. Native calls retain their
-original A/W application, command, attributes and parameter tail.
+original A/W application, command, attributes and parameter tail. Both
+boundaries use one transient projection and completion path. Only the two
+selection fields are decoded; scratch is reused after the tail is consumed.
 
 The Hook uses the shared pure-C `lib-win32/process-hook`: startup-time MinHook
 trampolines intercept CreateProcess, same-width suspended-child staging inserts
@@ -22,6 +24,11 @@ context-only payload is written directly without loading a Hook DLL or helper.
 The bundled MIT and MinHook notices accompany the local release. The copied
 library's helper has a documented local cleanup correction; original source
 hashes and the difference are recorded in the S5 evidence.
+
+The lib-win32 child transaction handles resume failure and unreturned-child
+cleanup for NTHook, NTVWM and NTVDM. NTVWM must bind its direct target before
+commit; NTHook observes descendants best-effort. The library decides neither
+policy and does not own the process after successful handoff.
 
 The copied payload is private bootstrap data, not RPC or authorization.
 Existing NTSRV object authentication remains authoritative. No broker call,

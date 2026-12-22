@@ -223,8 +223,9 @@ worker_unit("obj/lib-win32/rpc/peer.obj" "${NTVDM_REPO}/src/lib-win32/rpc/peer.c
 worker_archive("lib-rpc.lib"
   "obj/lib-win32/rpc/local_binding.obj" "obj/lib-win32/rpc/peer.obj")
 worker_unit("obj/lib-win32/process-launch/attributes.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/attributes.c" "${profile_22}")
+worker_unit("obj/lib-win32/process-launch/child.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/child.c" "${profile_22}")
 worker_archive("lib-process-launch.lib"
-  "obj/lib-win32/process-launch/attributes.obj")
+  "obj/lib-win32/process-launch/attributes.obj" "obj/lib-win32/process-launch/child.obj")
 worker_unit("obj/tests/ntvdm_command_launch.obj" "${NTVDM_REPO}/test/integration/ntvdm/command_launch.c" "${profile_49}" "${CMAKE_BINARY_DIR}/obj/basesrv/command-child-abort.inc")
 worker_link("ntvdm-command-launch-test.exe" "/nologo /out:$out" "pathcch.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/ntvdm_command_launch.obj" "obj/adapter-win32/command_process_compat.obj" "obj/compat/command.obj" "obj/compat/command_request.obj" "lib-process-launch.lib"
@@ -387,7 +388,7 @@ worker_link("nthook-classification-test.exe" "/nologo /out:$out"
   "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/nthook_classification.obj" "obj/nthook32/classification.obj")
 worker_unit("obj/tests/nthook_entry_test.obj" "${NTVDM_REPO}/test/nthook-dll/entry-test.c"
-  "/nologo /TC /c /MT /W4 /WX /showIncludes /I \"${NTVDM_REPO}/src\"")
+  "/nologo /TC /std:c11 /c /MT /W4 /WX /showIncludes /I \"${NTVDM_REPO}/src\"")
 worker_link("nthook-entry-test.exe" "/nologo /out:$out"
   "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/nthook_entry_test.obj")
@@ -401,14 +402,14 @@ worker_archive("common-native-hook-context.lib"
 worker_archive("common-native-hook-installer.lib"
   "obj/common/native-hook/installer.obj" "obj/common/native_image.obj")
 worker_link("nthook32.dll" "/nologo /dll /opt:ref /out:$out /map:$out.map /implib:nthook32-import.lib /def:\"${NTVDM_REPO}/src/nthook-dll/nthook32.def\"" "kernel32.lib user32.lib pathcch.lib uxtheme.lib ntdll.lib advapi32.lib rpcrt4.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/nthook32/entry.obj" "obj/common/rpc_memory_heap.obj" "obj/nthook32/create_process.obj" "obj/nthook32/classification.obj" "obj/common/native_image.obj" "obj/run16/stub.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
+  INPUTS "obj/nthook32/entry.obj" "obj/common/rpc_memory_heap.obj" "obj/nthook32/create_process.obj" "obj/nthook32/classification.obj" "obj/common/native_image.obj" "obj/run16/stub.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
   DEPENDS "${NTVDM_REPO}/src/nthook-dll/nthook32.def")
 worker_unit("obj/tests/nthook_install.obj" "${NTVDM_REPO}/test/integration/nthook_install_test.c" "${profile_60}")
 worker_link("nthook-install-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /out:$out" "kernel32.lib ntdll.lib"
-  INPUTS "obj/tests/nthook_install.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
+  INPUTS "obj/tests/nthook_install.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-launch.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
   DEPENDS "nthook32.dll" "nthook-gui-test.exe" "run16.exe")
 worker_link("nthook-gui-test.exe" "/nologo /subsystem:windows /entry:wmainCRTStartup /out:$out" "kernel32.lib ntdll.lib"
-  INPUTS "obj/tests/nthook_install.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib")
+  INPUTS "obj/tests/nthook_install.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-launch.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib")
 worker_unit("obj/tests/run16_image_classification.obj" "${NTVDM_REPO}/test/integration/native-launcher/run16_image_classification_test.c" "${profile_49}")
 worker_link("run16-image-classification-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/run16_image_classification.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib")

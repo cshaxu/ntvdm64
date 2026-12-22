@@ -7,4 +7,6 @@ typedef DWORD (*process_hook_helper_apply)(HANDLE,const void *,DWORD,PCWSTR,void
  * path. Odd lengths fail before allocation or helper creation. Child is borrowed;
  * its creator must abort the uncommitted child on installation failure. */
 DWORD process_hook_install_helper(HANDLE,PCWSTR,const void *,DWORD,process_hook_create_w);
+/* Parse ordinal-1 arguments; a module also requests load-time admission. */
+PCWSTR process_hook_helper_arguments(HINSTANCE);
 DWORD process_hook_run_helper(process_hook_helper_apply,void *);

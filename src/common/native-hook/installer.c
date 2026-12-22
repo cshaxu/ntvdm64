@@ -9,20 +9,6 @@
 #include "lib-win32/process-hook/staging.h"
 #include "lib-win32/process-image/image.h"
 
-DWORD nthook_abort_child(PROCESS_INFORMATION *child, DWORD startup_error)
-{
-    DWORD error = 0;
-    if (!TerminateProcess(child->hProcess, startup_error)) error = GetLastError();
-    DWORD status = WaitForSingleObject(child->hProcess, error ? 0 : 5000);
-    if (status == WAIT_OBJECT_0) error = 0;
-    else if (!error) error = status == WAIT_FAILED ? GetLastError() : ERROR_TIMEOUT;
-    if (error) OutputDebugStringW(L"Native child termination unconfirmed\n");
-    if (child->hThread) CloseHandle(child->hThread);
-    if (child->hProcess) CloseHandle(child->hProcess);
-    ZeroMemory(child, sizeof(*child));
-    SetLastError(startup_error);
-    return error;
-}
 DWORD nthook_launcher_target(HANDLE child, const nthook_context *ctx, BOOL *launcher)
 {
     if (!child || !ctx || !launcher) return ERROR_INVALID_PARAMETER;

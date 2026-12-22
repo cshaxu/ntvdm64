@@ -105,6 +105,31 @@ done:
     if(command)HeapFree(GetProcessHeap(),0,command);
     return error;
 }
+/* A passive load is only allowed for our DLL's helper entry in system rundll32.
+ * The helper validates its full command and handoff before operating on a child. */
+PCWSTR process_hook_helper_arguments(HINSTANCE instance)
+{
+    WCHAR image[MAX_PATH],module[MAX_PATH],system[MAX_PATH],candidate[MAX_PATH];
+    PCWSTR command,end;DWORD n;
+    if(instance) {
+        n=GetModuleFileNameW(NULL,image,MAX_PATH);if(!n || n>=MAX_PATH)return NULL;
+        n=GetSystemDirectoryW(system,MAX_PATH);if(!n || n>=MAX_PATH)return NULL;
+        if(swprintf_s(candidate,MAX_PATH,L"%ls\\rundll32.exe",system)<0)return NULL;
+        if(_wcsicmp(image,candidate)) {
+            n=GetSystemWow64DirectoryW(system,MAX_PATH);if(!n || n>=MAX_PATH)return NULL;
+            if(swprintf_s(candidate,MAX_PATH,L"%ls\\rundll32.exe",system)<0 || _wcsicmp(image,candidate))return NULL;
+        }
+        n=GetModuleFileNameW(instance,module,MAX_PATH);if(!n || n>=MAX_PATH)return NULL;
+    }
+    command=GetCommandLineW();while(*command==L' ')++command;
+    if(*command++!=L'"')return NULL;
+    end=wcschr(command,L'"');if(!end)return NULL;
+    command=end+1;while(*command==L' ')++command;
+    if(*command++!=L'"')return NULL;
+    end=wcschr(command,L'"');if(!end || (instance && ((size_t)(end-command)!=wcslen(module) ||
+       _wcsnicmp(command,module,(size_t)(end-command)))))return NULL;
+    return wcsncmp(end+1,L",#1 ",4) ? NULL : end+5;
+}
 static BOOL number(const char **input,unsigned base,uint64_t *value)
 {
     char *end;const char *start=*input;
@@ -121,14 +146,8 @@ DWORD process_hook_run_helper(process_hook_helper_apply apply,void *context)
     if(!apply)return ERROR_INVALID_PARAMETER;
     /* Ordinal callbacks have no A/W suffix contract. Read the Unicode process
      * command line rather than guessing the encoding of rundll32's argument. */
-    PCWSTR raw=GetCommandLineW();
-    while(*raw==L' ')++raw;
-    if(*raw++!=L'"')goto done;
-    raw=wcschr(raw,L'"');if(!raw)goto done;++raw;
-    while(*raw==L' ')++raw;
-    if(*raw++!=L'"')goto done;
-    raw=wcschr(raw,L'"');if(!raw || wcsncmp(raw+1,L",#1 ",4))goto done;
-    raw+=5;
+    PCWSTR raw=process_hook_helper_arguments(NULL);
+    if(!raw)goto done;
     SIZE_T used=0;
     while(*raw && used<sizeof(arguments)-1){if(*raw>127)goto done;arguments[used++]=(char)*raw++;}
     if(*raw)goto done;

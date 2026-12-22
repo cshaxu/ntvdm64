@@ -1,6 +1,8 @@
 #include "intercept.h"
 #include "lib-win32/process-hook/startup_hooks.h"
 #include "lib-win32/process-hook/helper.h"
+#include "lib-win32/process-launch/child.h"
+#include "lib-win32/process-image/native_image.h"
 #include "lib-win32/rpc/local_binding.h"
 #include "common/rpc/management.h"
 #include "common/base_srv/scope.h"
@@ -10,151 +12,123 @@ typedef BOOL (WINAPI *create_process_a_fn)(LPCSTR,LPSTR,LPSECURITY_ATTRIBUTES,
 static process_hook_create_w create_w;
 static create_process_a_fn create_a;
 static __declspec(thread) unsigned entering;
-/* Called only from the successful creation transaction, never DllMain.
- * Stateless finite publication: a missing/slow broker is diagnostic loss,
- * not a failed launch. No registration, retry, helper or inherited token. */
+typedef struct {
+    PWSTR scratch,command;
+    char launcher[MAX_PATH*2];
+} projection;
+/* Observation failure must not turn a created child into a failed launch. */
 static void observe_created(HANDLE child,DWORD flags)
 {
     broker_rpc_scope scope={0};common_rpc_management client={0};
     uint64_t identity=0;
-    DWORD saved=GetLastError();
-    if(!broker_rpc_capture_scope(&scope))goto done;
-    if(common_rpc_bind_local(scope.endpoint,&client.binding)!=RPC_S_OK)goto done;
+    if(!broker_rpc_capture_scope(&scope))return;
+    if(common_rpc_bind_local(scope.endpoint,&client.binding)!=RPC_S_OK)return;
     client.process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
     if(client.process)(void)common_rpc_observe_native_creation_bounded(&client,child,flags,&identity);
-done:
     if(client.process)CloseHandle(client.process);
-    if(client.binding)RpcBindingFree(&client.binding);
-    SetLastError(saved);
+    RpcBindingFree(&client.binding);
 }
-/* Only a newly created, unreturned child belongs to this rollback. */
-static BOOL finish(BOOL created,DWORD flags,PROCESS_INFORMATION *child,BOOL launcher)
+static BOOL encode(PCWSTR input,PSTR output,int capacity)
 {
-    if(!created)return FALSE;
-    DWORD saved=GetLastError(),error=ERROR_SUCCESS;
-    nthook_context context=nthook_process_context;
-    /* One redirected request, not a persistent descendant policy. */
-    context.creation_flags=launcher ? flags & NATIVE_HOOK_CREATION_FLAGS : 0;
-    {
-        BOOL actual_launcher=FALSE;
-        error=nthook_launcher_target(child->hProcess,&context,&actual_launcher);
-        launcher=launcher || actual_launcher;
-        DWORD subsystem=0;
-        if(!launcher && (nthook_native_subsystem(child->hProcess,&subsystem) ||
+    BOOL lossy=FALSE;
+    return WideCharToMultiByte(CP_ACP,WC_NO_BEST_FIT_CHARS,input,-1,output,capacity,NULL,&lossy) && !lossy;
+}
+/* Only image-selection fields are converted. Native startup, environment,
+ * directory and security parameters keep their original A/W semantics.
+ * Scratch holds resolution, token copy and decoded inputs; after formatting,
+ * the same storage can hold the ANSI redirected command. */
+static DWORD project(BOOL wide,const void *application,const void *command,DWORD flags,projection *p)
+{
+    if(flags&(CREATE_NEW_CONSOLE|DETACHED_PROCESS|CREATE_NO_WINDOW))return 0;
+    size_t a=wide ? wcsnlen_s(application,32768) : strnlen_s(application,32766);
+    size_t c=wide ? wcsnlen_s(command,32768) : strnlen_s(command,32766);
+    size_t n=application ? a : c;
+    if(!n || n>=32768)return 0;
+    size_t chars=NTHOOK_COMMAND_CAPACITY+n+5+(wide ? 0 : a+c+2);
+    p->scratch=LocalAlloc(LMEM_FIXED,chars*sizeof(WCHAR));
+    if(!p->scratch)return wide ? 0 : ERROR_NOT_ENOUGH_MEMORY;
+    PCWSTR app=application,line=command;
+    if(!wide) {
+        PWSTR decoded=p->scratch+NTHOOK_COMMAND_CAPACITY+n+5;
+        if(application && !MultiByteToWideChar(CP_ACP,0,application,-1,decoded,(int)a+1))return ERROR_INVALID_PARAMETER;
+        if(command && !MultiByteToWideChar(CP_ACP,0,command,-1,decoded+a+1,(int)c+1))return ERROR_INVALID_PARAMETER;
+        app=application ? decoded : NULL;line=command ? decoded+a+1 : NULL;
+    }
+    DWORD type;
+    PCWSTR tail=nthook_image_tail(app,line,p->scratch),launcher=nthook_process_context.launcher;
+    if(!tail || nthook_legacy_type_flags(p->scratch,flags,&type))return 0;
+    chars=wcslen(launcher)+wcslen(p->scratch)+wcslen(tail)+7;
+    if(chars>32767)return ERROR_FILENAME_EXCED_RANGE;
+    p->command=LocalAlloc(LMEM_FIXED,chars*sizeof(WCHAR));
+    if(!p->command)return ERROR_NOT_ENOUGH_MEMORY;
+    swprintf_s(p->command,chars,L"\"%ls\" \"%ls\" %ls",launcher,p->scratch,tail);
+    if(!wide && (!encode(launcher,p->launcher,sizeof(p->launcher)) ||
+        !encode(p->command,(PSTR)p->scratch,NTHOOK_COMMAND_CAPACITY*sizeof(WCHAR))))
+        return ERROR_NO_UNICODE_TRANSLATION;
+    return 0;
+}
+/* Only a new, unreturned child belongs to this transaction. */
+static BOOL complete(projection *p,BOOL created,DWORD error,DWORD flags,PROCESS_INFORMATION *child)
+{
+    BOOL redirected=p->command!=NULL;
+    LocalFree(p->command);LocalFree(p->scratch);
+    if(created) {
+        DWORD saved=error,machine,subsystem=0;
+        BOOL launcher=FALSE;
+        nthook_context context=nthook_process_context;
+        context.creation_flags=redirected ? flags&NATIVE_HOOK_CREATION_FLAGS : 0;
+        error=nthook_launcher_target(child->hProcess,&context,&launcher);
+        launcher=launcher || redirected;
+        if(!launcher && (win32_native_process_image(child->hProcess,&machine,&subsystem) ||
             subsystem!=IMAGE_SUBSYSTEM_WINDOWS_CUI ||
             flags&(CREATE_NEW_CONSOLE|DETACHED_PROCESS|CREATE_NO_WINDOW)))
             context.frontend=context.execution=NULL;
         if(!error)error=nthook_install(child->hProcess,&context,
             launcher ? NATIVE_HOOK_LAUNCHER : NATIVE_HOOK_INTERCEPT);
+        if(!error)observe_created(child->hProcess,flags);
+        error=win32_process_commit(child,error,!(flags&CREATE_SUSPENDED));
+        created=!error;
+        if(created)error=saved;
     }
-    if(!error)observe_created(child->hProcess,flags);
-    if(!error && !(flags&CREATE_SUSPENDED) && ResumeThread(child->hThread)==(DWORD)-1)
-        error=GetLastError();
-    if(error) {
-        (void)nthook_abort_child(child,error);
-        return FALSE;
-    }
-    SetLastError(saved);return TRUE;
-}
-static BOOL encode_ansi(PCWSTR source,PSTR dst,int bytes)
-{
-    BOOL lossy=FALSE;
-    int count=WideCharToMultiByte(CP_ACP,WC_NO_BEST_FIT_CHARS,source,-1,dst,bytes,NULL,&lossy);
-    return count && !lossy;
-}
-/* The resolved path is dead after formatting. Reuse it as the ANSI
- * command buffer. Only the two selection fields ever change encoding. */
-static DWORD project(PCWSTR app,PCWSTR line,DWORD flags,PWSTR *out,PSTR *ansi,LPSTR launcher)
-{
-    if(flags&(CREATE_NEW_CONSOLE|DETACHED_PROCESS|CREATE_NO_WINDOW))return 0;
-    size_t n=wcsnlen_s(app ? app : line,NTHOOK_COMMAND_CAPACITY);
-    if(!n || n==NTHOOK_COMMAND_CAPACITY)return 0;
-    PWSTR path=LocalAlloc(LMEM_FIXED,(NTHOOK_COMMAND_CAPACITY+n+5)*sizeof(WCHAR));
-    if(!path)return 0;
-    DWORD type,error=0;
-    PCWSTR tail=nthook_image_tail(app,line,path);
-    if(tail && !nthook_legacy_type_flags(path,flags,&type)) {
-        PCWSTR exe=nthook_process_context.launcher;
-        size_t chars=wcslen(exe)+wcslen(path)+wcslen(tail)+7;
-        if(chars>32767)error=ERROR_FILENAME_EXCED_RANGE;
-        else if(!(*out=LocalAlloc(LMEM_FIXED,chars*sizeof(WCHAR))))error=ERROR_NOT_ENOUGH_MEMORY;
-        else swprintf_s(*out,chars,L"\"%ls\" \"%ls\" %ls",exe,path,tail);
-        if(!error && ansi) {
-            if(!encode_ansi(exe,launcher,MAX_PATH*2) ||
-               !encode_ansi(*out,(PSTR)path,NTHOOK_COMMAND_CAPACITY*sizeof(WCHAR)))
-                error=ERROR_NO_UNICODE_TRANSLATION;
-            else {*ansi=(PSTR)path;return 0;}
-        }
-    }
-    LocalFree(path);
-    return error;
+    --entering;SetLastError(error);return created;
 }
 static BOOL WINAPI hooked_w(LPCWSTR application,LPWSTR command,
-    LPSECURITY_ATTRIBUTES process_attributes,LPSECURITY_ATTRIBUTES thread_attributes,
-    BOOL inherit,DWORD flags,LPVOID environment,LPCWSTR directory,
-    LPSTARTUPINFOW startup,LPPROCESS_INFORMATION process)
+    LPSECURITY_ATTRIBUTES pa,LPSECURITY_ATTRIBUTES ta,BOOL inherit,DWORD flags,
+    LPVOID environment,LPCWSTR directory,LPSTARTUPINFOW startup,LPPROCESS_INFORMATION process)
 {
     if(entering || !process || !startup || flags&(DEBUG_PROCESS|DEBUG_ONLY_THIS_PROCESS))
-        return create_w(application,command,process_attributes,thread_attributes,
-            inherit,flags,environment,directory,startup,process);
+        return create_w(application,command,pa,ta,inherit,flags,environment,directory,startup,process);
     ++entering;
-    PWSTR redirected=NULL;
-    DWORD error=project(application,command,flags,&redirected,NULL,NULL);
-    BOOL result=FALSE;
+    projection p={0};BOOL created=FALSE;
+    DWORD error=project(TRUE,application,command,flags,&p);
+    LocalFree(p.scratch);p.scratch=NULL;
     if(!error) {
-        result=create_w(redirected ? nthook_process_context.launcher : application,
-            redirected ? redirected : command,process_attributes,thread_attributes,inherit,
-            flags|CREATE_SUSPENDED,environment,directory,startup,process);
-        result=finish(result,flags,process,redirected!=NULL);
+        created=create_w(p.command ? nthook_process_context.launcher : application,
+            p.command ? p.command : command,pa,ta,inherit,flags|CREATE_SUSPENDED,environment,directory,startup,process);
         error=GetLastError();
     }
-    LocalFree(redirected);
-    --entering;SetLastError(error);return result;
+    return complete(&p,created,error,flags,process);
 }
 static BOOL WINAPI hooked_a(LPCSTR application,LPSTR command,
-    LPSECURITY_ATTRIBUTES process_attributes,LPSECURITY_ATTRIBUTES thread_attributes,
-    BOOL inherit,DWORD flags,LPVOID environment,LPCSTR directory,
-    LPSTARTUPINFOA startup,LPPROCESS_INFORMATION process)
+    LPSECURITY_ATTRIBUTES pa,LPSECURITY_ATTRIBUTES ta,BOOL inherit,DWORD flags,
+    LPVOID environment,LPCSTR directory,LPSTARTUPINFOA startup,LPPROCESS_INFORMATION process)
 {
     if(entering || !process || !startup || flags&(DEBUG_PROCESS|DEBUG_ONLY_THIS_PROCESS))
-        return create_a(application,command,process_attributes,thread_attributes,
-            inherit,flags,environment,directory,startup,process);
+        return create_a(application,command,pa,ta,inherit,flags,environment,directory,startup,process);
     ++entering;
-    /* Only project the two image-selection fields. Leave STARTUPINFOA,
-     * directory, handles and any caller-supplied environment untouched. */
-    BOOL result=FALSE;
-    DWORD error=ERROR_INVALID_PARAMETER;
-    PWSTR wide=NULL,redirected=NULL;
-    char launcher[MAX_PATH*2],*encoded=NULL;
-    if(application || command) {
-        int a=(int)strnlen_s(application,32766)+1;
-        int c=(int)strnlen_s(command,32766)+1;
-        wide=LocalAlloc(LMEM_FIXED,(a+c)*sizeof(WCHAR));
-        if(!wide){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
-        if(application && !MultiByteToWideChar(CP_ACP,0,application,-1,wide,a))goto done;
-        if(command && !MultiByteToWideChar(CP_ACP,0,command,-1,wide+a,c))goto done;
-        error=project(application ? wide : NULL,command ? wide+a : NULL,flags,
-            &redirected,&encoded,launcher);
-        if(error)goto done;
+    projection p={0};BOOL created=FALSE;
+    DWORD error=project(FALSE,application,command,flags,&p);
+    if(!error) {
+        created=create_a(p.command ? p.launcher : application,p.command ? (PSTR)p.scratch : command,
+            pa,ta,inherit,flags|CREATE_SUSPENDED,environment,directory,startup,process);
+        error=GetLastError();
     }
-    result=create_a(encoded ? launcher : application,encoded ? encoded : command,
-        process_attributes,thread_attributes,inherit,flags|CREATE_SUSPENDED,
-        environment,directory,startup,process);
-    result=finish(result,flags,process,encoded!=NULL);
-    error=GetLastError();
-done:
-    LocalFree(encoded);
-    LocalFree(redirected);
-    LocalFree(wide);
-    --entering;SetLastError(error);return result;
+    return complete(&p,created,error,flags,process);
 }
 LONG nthook_attach(void)
 {
-    DWORD error;
-    /* Resolve dllimport pointers at runtime: a C static initializer may use
-     * an image-local import thunk instead of the shared system entry. */
     create_w=CreateProcessW;create_a=CreateProcessA;
-    error=process_hook_startup_begin();
+    DWORD error=process_hook_startup_begin();
     if(!error)error=process_hook_startup_attach(&create_w,(void *)hooked_w);
     if(!error)error=process_hook_startup_attach(&create_a,(void *)hooked_a);
     if(error){process_hook_startup_abort();return (LONG)error;}

@@ -3,7 +3,7 @@ set(win32_rpc rpc/local_binding rpc/peer)
 set(win32_pipe pipe/pipe_transfer pipe/pipe_pair)
 set(win32_process-observation process-observation/observation process-observation/console_members)
 set(win32_file file/identity file/native_path)
-set(win32_process-launch process-launch/attributes)
+set(win32_process-launch process-launch/attributes process-launch/child)
 set(win32_process-image process-image/image)
 set(win32_handle handle/duplicate)
 set(win32_process-hook process-hook/staging process-hook/helper process-hook/payload

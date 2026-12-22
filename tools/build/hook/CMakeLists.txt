@@ -33,6 +33,7 @@ set(sources
   src/common/native-hook/installer.c src/nthook-dll/create_process.c
   src/lib-win32/process-image/native_image.c src/lib-win32/process-image/image.c
   src/lib-win32/handle/duplicate.c src/lib-win32/file/identity.c
+  src/lib-win32/process-launch/child.c
   src/nthook-dll/hook_classification.c
   src/lib-win32/rpc/local_binding.c
   src/common/rpc/management.c src/common/base_srv/scope.c)

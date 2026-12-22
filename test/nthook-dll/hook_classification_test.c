@@ -1,14 +1,5 @@
 #include <stdio.h>
 #include "nthook-dll/hook.h"
-#include "lib-win32/process-image/native_image.h"
-
-DWORD win32_native_process_image(HANDLE process, DWORD *machine, DWORD *subsystem)
-{
-    if (process != GetCurrentProcess()) return ERROR_INVALID_HANDLE;
-    *machine = IMAGE_FILE_MACHINE_I386;
-    *subsystem = IMAGE_SUBSYSTEM_WINDOWS_CUI;
-    return ERROR_SUCCESS;
-}
 
 #define CHECK(condition) do { if (!(condition)) { \
     fprintf(stderr, "Hook classification failed at line %d: %s\n", __LINE__, #condition); \
@@ -32,9 +23,6 @@ int main(void)
     for (i = 0; i < sizeof(supported) / sizeof(*supported); ++i) {
         CHECK(nthook_legacy_type(supported[i], 0, &type) == ERROR_SUCCESS && type == supported[i]);
     }
-    CHECK(nthook_native_subsystem(NULL, &type) == ERROR_INVALID_HANDLE);
-    CHECK(nthook_native_subsystem(GetCurrentProcess(), &type) == ERROR_SUCCESS);
-    CHECK(type == IMAGE_SUBSYSTEM_WINDOWS_CUI);
     puts("NTHOOK_CLASSIFICATION_PASS");
     return 0;
 }

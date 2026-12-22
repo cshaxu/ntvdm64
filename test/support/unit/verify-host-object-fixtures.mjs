@@ -739,7 +739,8 @@ Object.assign(profiles, {
     },
     'nthook-entry': {
         worker: true, unitComponent: 'nthook-dll', target: 'nthook-entry-test.exe',
-        after: ['src/nthook-dll/entry.c', 'test/nthook-dll/entry-test.c'],
+        after: ['src/nthook-dll/entry.c', 'src/lib-win32/process-hook/helper.c',
+            'src/lib-win32/process-hook/helper.h', 'test/nthook-dll/entry-test.c'],
         cases: [one('nthook-entry-test', ['PASS NTHOOK entry decisions and passive helper admission'])]
     },
     'vdmredir-dll-entry': {

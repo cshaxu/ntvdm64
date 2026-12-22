@@ -8,15 +8,15 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S25 Ordinary Mode, P5-P7 |
+| Identifier Mode | M0 T513 S25 Ordinary Mode, P8-P11 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner continued S25 for a fresh implementation, with cross-component redesign allowed. |
+| Admission And Approval | Owner approved fresh NTHook requests and shared lib-win32 mechanisms, with net project reduction. |
 | Objective | Derive the minimum legacy request path independently from production contracts. Challenge 100 lines including exports. |
-| Non-goals | No relocated complexity, new interception mechanisms, mirror changes or weaker admission. |
-| Reference Baseline | 78919bdf4c, 307 lines including exports. |
-| Files And ABI Surface | nthook-dll and affected tests. Preserve entry, exports, native semantics and RPC. |
+| Non-goals | No relocated complexity, mirror changes or weaker admission. Keep existing propagation scope. |
+| Reference Baseline | 41e7463cf2, 300 lines including exports. |
+| Files And ABI Surface | lib-win32, common, nthook-dll, NTVWM, NTVDM and affected build/tests. Preserve native ABI and RPC. |
 | Applicable Rules | Execution, architecture, seven coding checks, documents and source policy. |
-| Verification | t513s25c from-F Large 46/46 in 331194 ms, 95 unit executions. Dual release verified. 300 lines, partial rebuild. S25 remains open. |
+| Verification | t513s25f from-A Large 47/47 in 426089 ms; 809 unit executions across SPC386/SPC486. Both releases verified. NTHook 237 lines; project code -30. Challenge remains open. |
 | Expected Markers | Smaller source and whole project. Explicit retained code and timing costs. |
 | Asset Needs | Existing acceptance package and fixtures. |
 | Reporting Requirements | [S25 evidence](../etc/evidence/t513-s25.md) |

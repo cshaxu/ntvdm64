@@ -355,6 +355,10 @@ consumer and no API interception of itself. NTCON presentation, NTSRV task/
 lifecycle authority and original DOS/WOW execution remain unchanged.
 The [detailed contract](../etc/operations/t431-native-launch-hook-design.md)
 records source reuse, native search/flags, loader-lock limits and rollback.
+The generic lib-win32 process-launch transaction resumes or releases only a
+new, unreturned child. NTVWM binds direct targets before commit; NTHook
+observes descendants best-effort. Common owns the product bootstrap packet.
+Neither shared mechanism decides broker task admission or lifetime.
 T431 S2 originally admitted the x86 Detours slice. Current builds use
 [MinHook](../../src/lib-win32/README.md). Actual CMD selection, bootstrap authority,
 flags/resources and retained product acceptance remain runtime gates.

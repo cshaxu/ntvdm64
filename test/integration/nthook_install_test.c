@@ -1,5 +1,6 @@
 #include "nthook-dll/hook.h"
 #include "lib-win32/process-hook/helper.h"
+#include "lib-win32/process-launch/child.h"
 #include "lib-win32/process-hook/payload.h"
 #include <stdio.h>
 #include <wchar.h>
@@ -13,7 +14,7 @@ static void check(BOOL condition,PCSTR message)
 }
 static void rollback_cases(PCWSTR image)
 {
-    for(unsigned kind=0;kind<3;++kind) {
+    for(unsigned kind=0;kind<4;++kind) {
         STARTUPINFOW startup={sizeof(startup)};PROCESS_INFORMATION target={0};
         WCHAR command[MAX_PATH+32];HANDLE witness=NULL;
         swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" held-helper",image);
@@ -21,6 +22,15 @@ static void rollback_cases(PCWSTR image)
             NULL,NULL,&startup,&target),"create rollback target");
         check(DuplicateHandle(GetCurrentProcess(),target.hProcess,GetCurrentProcess(),
             &witness,0,FALSE,DUPLICATE_SAME_ACCESS),"pin rollback identity");
+        if(kind==0) {
+            PROCESS_INFORMATION original=target;
+            check(!win32_process_commit(&target,0,FALSE),"commit preserves caller suspension");
+            check(target.hProcess==original.hProcess && target.hThread==original.hThread &&
+                target.dwProcessId==original.dwProcessId && target.dwThreadId==original.dwThreadId,
+                "successful commit retains caller ownership");
+            check(SuspendThread(target.hThread)==1,"commit retains original suspend count");
+            check(ResumeThread(target.hThread)==2,"restore fixture suspend count");
+        }
         if(kind==1) {
             check(TerminateProcess(witness,37),"prepare exited target");
             check(WaitForSingleObject(witness,10000)==WAIT_OBJECT_0,"prepare confirmed exit");
@@ -29,13 +39,19 @@ static void rollback_cases(PCWSTR image)
             check(DuplicateHandle(GetCurrentProcess(),target.hProcess,GetCurrentProcess(),
                 &limited,SYNCHRONIZE,FALSE,0),"remove termination authority for negative case");
             CloseHandle(target.hProcess);target.hProcess=limited;
+        } else if(kind==3) {
+            HANDLE limited=NULL;
+            check(DuplicateHandle(GetCurrentProcess(),target.hThread,GetCurrentProcess(),
+                &limited,SYNCHRONIZE,FALSE,0),"remove resume authority for negative case");
+            CloseHandle(target.hThread);target.hThread=limited;
         }
+        DWORD expected=kind==3 ? ERROR_ACCESS_DENIED : ERROR_DLL_INIT_FAILED;
         ULONGLONG begin=GetTickCount64();
-        DWORD cleanup=nthook_abort_child(&target,ERROR_DLL_INIT_FAILED),saved=GetLastError();
-        check(saved==ERROR_DLL_INIT_FAILED,"preserve original startup error");
+        DWORD cleanup=win32_process_commit(&target,kind==3 ? 0 : expected,kind==3),saved=GetLastError();
+        check(saved==expected,"preserve startup or resume failure");
         check(!target.hProcess && !target.hThread && !target.dwProcessId && !target.dwThreadId,
             "rollback consumes and clears unpublished output");
-        check(cleanup==(DWORD)(kind==2 ? ERROR_ACCESS_DENIED : ERROR_SUCCESS),"report actual rollback result");
+        check(cleanup==expected,"return original startup error after rollback");
         if(kind==2) {
             check(GetTickCount64()-begin<2000,"failed termination does not wait indefinitely");
             check(WaitForSingleObject(witness,0)==WAIT_TIMEOUT,"failed rollback is not reported as exit");
@@ -44,7 +60,7 @@ static void rollback_cases(PCWSTR image)
         } else {
             DWORD code=0;
             check(WaitForSingleObject(witness,0)==WAIT_OBJECT_0,"successful rollback confirms exit before return");
-            check(GetExitCodeProcess(witness,&code) && code==(DWORD)(kind==1 ? 37 : ERROR_DLL_INIT_FAILED),
+            check(GetExitCodeProcess(witness,&code) && code==(DWORD)(kind==1 ? 37 : expected),
                 "preserve natural exit or supplied abort status");
         }
         CloseHandle(witness);
@@ -318,7 +334,7 @@ static DWORD run(PCWSTR image,PCWSTR mode,nthook_context *context,DWORD install_
     check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&startup,&process),"create suspended no-inherit child");
     DWORD error=nthook_install(process.hProcess,context,install_mode),result=MAXDWORD;
     if(error) {
-        check(nthook_abort_child(&process,error)==ERROR_SUCCESS,"abort and join exact unpublished fixture child");
+        check(win32_process_commit(&process,error,FALSE)==error,"abort exact unpublished child and retain startup error");
         check(GetLastError()==error,"rollback preserves installer error");
     }
     else {
