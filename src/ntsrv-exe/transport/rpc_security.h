@@ -1,4 +1,3 @@
-/* Service-side RPC authorization; not a wire record. */
 #ifndef BROKER_RPC_SECURITY_H
 #define BROKER_RPC_SECURITY_H
 #include "common/base_srv/scope.h"

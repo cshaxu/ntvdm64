@@ -1,656 +1,165 @@
-/* NTSRV-private worker registry; project adaptation,
- * not an original OpenNT mirror. Instance associations use the existing service
- * lock; original task owners and direct frontend/backend I/O remain separate. */
 #include <service_internal.h>
-#include "compat/include/system_root.h"
 
-typedef struct service_vdm_admission {
-    OPENNT_BASE_CONNECTION *connection;
-    DWORD pid,generation,binary;
-    HANDLE frontend,parent,parent_export;
-    uint32_t receipt;
-    BOOL registered;
-} service_vdm_admission;
-
-/* All callers hold the existing service lock. The worker watch is the single
- * persistent relationship authority; Console context only proves admission. */
-OPENNT_BASE_WORKER_WATCH *service_find_worker_watch(OPENNT_BASE_SERVICE *service,DWORD generation)
+Watch *service_find_worker_watch(Service *s,DWORD generation)
 {
-    LIST_ENTRY *link;
-    for(link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
-        OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
-        if(watch->process.SequenceNumber==generation)return watch;
+    for(LIST_ENTRY *l=s->worker_watches.Flink;l!=&s->worker_watches;l=l->Flink){
+        Watch *w=CONTAINING_RECORD(l,Watch,link);
+        if(w->process.SequenceNumber==generation)return w;
     }
     return NULL;
 }
+void service_signal_worker_states(Service *s)
+{
+    WakeAllConditionVariable(&s->frontend_changed);
+    SetEvent(s->frontend_lifetime_changed);
 
-uint64_t service_worker_root(OPENNT_BASE_CONNECTION *worker)
-{
-    OPENNT_BASE_WORKER_WATCH *watch=service_find_worker_watch(worker->service,worker->process.SequenceNumber);
-    return watch && watch->frontend_association ? watch->frontend_association->identity : 0;
 }
-
-DWORD service_bind_worker_root(OPENNT_BASE_SERVICE *service,HANDLE worker,
-    OPENNT_FRONTEND_INSTANCE *root)
+DWORD service_request_close(Watch *w,BOOL console)
 {
-    LIST_ENTRY *link;
-    if(!worker || !root || !service_frontend_open(root))return ERROR_PIPE_NOT_CONNECTED;
-    if(service->compare_handles(worker,root->owner->process.ProcessHandle))return ERROR_ACCESS_DENIED;
-    for(link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
-        OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
-        if(service->compare_handles(watch->process.ProcessHandle,worker))return service_bind_frontend_watch(watch,root);
-    }
-    /* Prepared worker: the authenticated route carries the grant to Connect. */
-    return ERROR_SUCCESS;
+    if(w->close_kind)return ERROR_NOT_READY;
+    if(!SetEvent(console?w->console_close:w->shutdown))return GetLastError();
+    w->close_kind=console?WORKER_CLOSE_CONSOLE:WORKER_CLOSE_WORKER;
+    return 0;
 }
-/* A resident native worker may be selected only while its original
- * authenticated frontend root is still an open character session. A new
- * root in the same Windows Console is not a replacement for that root. */
-static BOOL service_native_root_selectable(OPENNT_BASE_WORKER_WATCH *watch,uint64_t requested)
+DWORD OpenNtBaseServiceConnectionControls(Peer *p,DWORD pid,DWORD gen,HANDLE *quit,HANDLE *console,HANDLE *wow)
 {
-    OPENNT_BASE_CONNECTION *worker=service_connection_by_generation(watch->service,watch->process.SequenceNumber);
-    if(!worker || !worker->native_worker || !watch->frontend_association)return TRUE;
-    return requested && requested==watch->frontend_association->identity &&
-        service_frontend_open(service_frontend_by_identity(watch->service,requested));
-}
-
-void service_signal_worker_states(OPENNT_BASE_SERVICE *service)
-{
-    WakeAllConditionVariable(&service->frontend_changed);
-}
-
-void service_free_worker_watch(OPENNT_BASE_WORKER_WATCH *watch)
-{
-    service_clear_management_labels(watch);
-    while(!IsListEmpty(&watch->wow_task_closes)) {
-        LIST_ENTRY *entry=RemoveHeadList(&watch->wow_task_closes);
-        HeapFree(GetProcessHeap(),0,CONTAINING_RECORD(entry,OPENNT_BASE_WOW_TASK_CLOSE,link));
-    }
-    CloseHandle(watch->process.ProcessHandle);
-    if(watch->shutdown)CloseHandle(watch->shutdown);
-    if(watch->console_close)CloseHandle(watch->console_close);
-    if(watch->wow_task_close)CloseHandle(watch->wow_task_close);
-    HeapFree(GetProcessHeap(),0,watch);
-}
-
-VOID CALLBACK service_worker_terminated(PVOID context,BOOLEAN fired)
-{
-    OPENNT_BASE_WORKER_WATCH *watch=context;
-    OPENNT_BASE_CONNECTION *connection=NULL;
-    uint64_t root_generation;
-    LIST_ENTRY *entry;
-    OPENNT_BASE_EMPTY_NOTIFY notify=NULL;
-    void *notify_context=NULL;
-    (void)fired;
-    if (!watch || !watch->service) return;
-    EnterCriticalSection(&watch->service->lock);
-    /* One-shot waits still require cancellation; never wait for this callback
-     * from itself. ERROR_IO_PENDING defers release until this callback returns. */
-    if(watch->wait && !UnregisterWaitEx(watch->wait,NULL) && GetLastError()!=ERROR_IO_PENDING)
-        RaiseFailFastException(NULL,NULL,0);
-    root_generation=watch->frontend_association ? watch->frontend_association->identity : 0;
-    if(watch->kind!=OPENNT_BASE_WORKER_NATIVE)
-        service_preserve_parent_results(watch->service,watch->console,watch->wow,TRUE);
-    /* Equivalent to the selected BaseClientDisconnectRoutine: a one-shot
-     * authenticated process-exit signal, never queue polling or a reaper. */
-    entry=watch->service->frontend_routes.Flink;
-    while (entry!=&watch->service->frontend_routes) {
-        OPENNT_FRONTEND_ROUTE *route=CONTAINING_RECORD(entry,OPENNT_FRONTEND_ROUTE,link);
-        entry=entry->Flink;
-        if (GetProcessId(route->worker)==GetProcessId(watch->process.ProcessHandle))
-            service_delete_frontend(route);
-    }
-    if(watch->kind!=OPENNT_BASE_WORKER_NATIVE)BaseSrvCleanupVDMResources(&watch->process);
-    SERVICE_EACH_CONNECTION(caller,watch->service)
-        if (caller->channel_worker_generation==watch->process.SequenceNumber)
-            service_clear_frontend_channel(caller);
-    (void)OpenNtBaseReservationReleaseWorker(watch->service->reservations,watch->reservation,
-        (DWORD)(ULONG_PTR)watch->process.ClientId.UniqueProcess,watch->process.SequenceNumber);
-    /* CSR removes the dead process during disconnect rundown.  A standalone
-     * RPC context can outlive an abruptly killed client, so detach its local
-     * registration now; keep its opaque context until rundown to avoid UAF. */
-    connection=service_connection_by_generation(watch->service,watch->process.SequenceNumber);
-    if (connection) {
-        service_clear_frontend(connection);
-        service_release_frontend_instances(connection);
-        (void)OpenNtBaseRemoveProcess(&watch->service->registry,&connection->process);
-        RemoveEntryList(&connection->service_link);
-        service_clear_pending_win32record(connection);
-        service_clear_win32records(connection);
-        broker_vdm_receipts_drain(&connection->streams);
-        connection->retired=TRUE;
-        InsertTailList(&watch->service->retired_connections,&connection->retired_link);
-    }
-    service_observation_dos_retire(watch->service,watch->process.SequenceNumber);
-    RemoveEntryList(&watch->link);
-    service_release_frontend_association(watch->frontend_association);watch->frontend_association=NULL;
-    if(root_generation)service_advance_terminal_root_retire(watch->service,root_generation);
-    service_signal_frontend_states(watch->service);
-    service_signal_worker_states(watch->service);
-    notify=watch->service->empty_notify;
-    notify_context=watch->service->empty_notify_context;
-    LeaveCriticalSection(&watch->service->lock);
-    service_free_worker_watch(watch);
-    if (notify) notify(notify_context);
-}
-
-DWORD OpenNtBaseServiceRegisterNativeBackend(OPENNT_BASE_CONNECTION *connection,
-    DWORD pid,DWORD generation,HANDLE frontend)
-{
-    HANDLE root=NULL;DWORD peer_generation=0,error;
-    uint64_t root_generation=0;
-    if(!connection)return ERROR_ACCESS_DENIED;
-    EnterCriticalSection(&connection->service->lock);
-    /* Only the process which claimed the authenticated native reservation may
-     * become a native worker.  A connected launcher/root is not sufficient. */
-    if(!OpenNtBaseServicePeer(connection,pid,generation))
-        {error=ERROR_ACCESS_DENIED;goto done;}
-    if(!connection->native_worker || connection->native_gui_launcher ||
-        connection->reservation_kind!=OPENNT_BASE_WORKER_NATIVE ||
-        connection->frontend.capability || connection->process.fVDM)
-        {error=ERROR_INVALID_STATE;goto done;}
-    /* A null capability keeps the association established during Connect. */
-    root_generation=service_worker_root(connection);
-    if(frontend) {
-        error=OpenNtBaseServiceJoinFrontend(connection,pid,generation,frontend,NULL,&root,&peer_generation);
-        if(!error)root_generation=service_frontend_by_capability(connection->service,frontend)->key.instance;
-        if(error)goto done;
-    }
-    if(connection->native_frontend_registered) {
-        if(service_worker_root(connection)!=root_generation)error=ERROR_PIPE_NOT_CONNECTED;
-        else error=frontend ? ERROR_SUCCESS : ERROR_INVALID_STATE;
-        goto done;
-    }
-    SERVICE_EACH_CONNECTION(other,connection->service) {
-        if(root_generation && other!=connection && other->native_worker &&
-            other->native_frontend_registered && service_worker_root(other)==root_generation &&
-            WaitForSingleObject(other->process.ProcessHandle,0)==WAIT_TIMEOUT)
-            {error=ERROR_ALREADY_EXISTS;goto done;}
-    }
-    if(root_generation) {
-        OPENNT_FRONTEND_INSTANCE *registered_root=service_frontend_by_identity(connection->service,root_generation);
-        error=service_bind_worker_root(connection->service,connection->process.ProcessHandle,registered_root);
-        if(error)goto done;
-    }
-    /* Backend readiness permits execution selection, not close admission.
-     * The authenticated watch can already retain a shutdown instruction;
-     * registering this backend must not clear or supersede that instruction. */
-    connection->registered_worker=TRUE;
-    connection->native_frontend_registered=TRUE;
-    service_signal_frontend_states(connection->service);error=0;
-done:
-    if(root)CloseHandle(root);
-    LeaveCriticalSection(&connection->service->lock);return error;
-}
-
-static DWORD copy_process(HANDLE source,HANDLE *copy)
-{
-    HANDLE self=GetCurrentProcess();
-    return DuplicateHandle(self,source,self,copy,PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,
-        FALSE,0) ? ERROR_SUCCESS : GetLastError();
-}
-
-/* The reservation and the live watch must name the same process and role. */
-static DWORD retain_native(OPENNT_BASE_CONNECTION *request,DWORD pid,DWORD generation,HANDLE *worker)
-{
-    OPENNT_BASE_SERVICE *service=request->service;
-    OPENNT_BASE_WORKER_KIND kind;
-    DWORD type;
-    HANDLE reserved;
-    if(!request->reservation)return ERROR_NOT_READY;
-    if(!service->compare_handles)return ERROR_INVALID_STATE;
-    DWORD error=OpenNtBaseReservationRetainNativeWorker(service->reservations,request->reservation,
-        pid,generation,&kind,&type,&reserved);
-    if(error)return error;
-    error=ERROR_NOT_READY;
-    for(LIST_ENTRY *it=service->worker_watches.Flink;it!=&service->worker_watches;it=it->Flink) {
-        OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(it,OPENNT_BASE_WORKER_WATCH,link);
-        HANDLE process=watch->process.ProcessHandle;
-        if(watch->reservation!=request->reservation || watch->kind!=kind || watch->native_launch_type!=type ||
-            watch->native_gui_launcher!=(kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER) || !process ||
-            !service->compare_handles(reserved,process) || WaitForSingleObject(process,0)!=WAIT_TIMEOUT)continue;
-        error=copy_process(process,worker);
-        break;
-    }
-    CloseHandle(reserved);
-    return error;
-}
-
-static DWORD retain_command(OPENNT_BASE_CONNECTION *request,DWORD pid,DWORD generation,
-    HANDLE *worker,BOOL native)
-{
-    HANDLE process=NULL,reserved=NULL;
-    DWORD error=ERROR_NOT_READY;
-    if(!worker)return ERROR_INVALID_PARAMETER;
-    *worker=NULL;
-    if(!request)return ERROR_ACCESS_DENIED;
-    OPENNT_BASE_SERVICE *service=request->service;
-    EnterCriticalSection(&service->lock);
-    if(!OpenNtBaseServicePeer(request,pid,generation)) {
-        if(!native)error=ERROR_ACCESS_DENIED;
-        goto done;
-    }
-    if(request->wow || request->process.fVDM || request->native_worker || request->worker_failed)goto done;
-    if(request->selected_native_generation) {
-        /* A nested command cannot silently switch to a new carrier. */
-        OPENNT_BASE_WORKER_WATCH *watch=service_find_worker_watch(service,request->selected_native_generation);
-        if(watch && watch->kind==OPENNT_BASE_WORKER_NATIVE && (watch->console==request->console ||
-            (!request->retained_frontend_root && !watch->frontend_association)))process=watch->process.ProcessHandle;
-    } else if(native) {
-        error=retain_native(request,pid,generation,worker);
-        goto done;
-    } else {
-        /* A nonzero DosSesId has no parent event. Require the completed
-         * Check/Update and authenticated reservation in its place. */
-        if(request->reservation_kind==OPENNT_BASE_WORKER_NATIVE) {
-            if(!request->reservation)goto done;
-        } else if(request->parent_wait) {
-            if(WaitForSingleObject(request->parent_wait,0)!=WAIT_TIMEOUT)goto done;
-        } else if(!request->task || !request->registered_worker || !request->reservation)goto done;
-        if(request->reservation) {
-            error=OpenNtBaseReservationRetainWorker(service->reservations,request->reservation,pid,generation,&reserved);
-            if(error)goto done;
-            process=reserved;
-        } else for(LIST_ENTRY *it=service->worker_watches.Flink;it!=&service->worker_watches;it=it->Flink) {
-            OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(it,OPENNT_BASE_WORKER_WATCH,link);
-            if(watch->kind!=OPENNT_BASE_WORKER_DOS || watch->console!=request->console)continue;
-            if(process){error=ERROR_INVALID_DATA;goto done;}
-            process=watch->process.ProcessHandle;
+    *quit=*console=*wow=NULL;
+    if(!OpenNtBaseServicePeer(p,pid,gen))return ERROR_ACCESS_DENIED;
+    EnterCriticalSection(&p->service->lock);
+    Watch *w=service_find_worker_watch(p->service,gen);
+    DWORD error=0;
+    if(w){
+        HANDLE proc=GetCurrentProcess();
+        if(!DuplicateHandle(proc,w->shutdown,proc,quit,SYNCHRONIZE,FALSE,0) ||
+           !DuplicateHandle(proc,w->wow?w->wow_task_close:w->console_close,proc,w->wow?wow:console,SYNCHRONIZE,FALSE,0)){
+            error=GetLastError();
+            if(*quit)CloseHandle(*quit);
+            *quit=NULL;
         }
     }
-    error=process && WaitForSingleObject(process,0)==WAIT_TIMEOUT ? copy_process(process,worker) : ERROR_PROCESS_ABORTED;
-done:
-    if(reserved)CloseHandle(reserved);
-    LeaveCriticalSection(&service->lock);
+    LeaveCriticalSection(&p->service->lock);
     return error;
 }
-
-DWORD OpenNtBaseServiceRetainCommandWorker(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD generation,HANDLE *worker)
+void service_free_worker_watch(Watch *w)
 {
-    return retain_command(c,pid,generation,worker,FALSE);
+    service_clear_management_labels(w);
+    service_release_frontend_association(w->frontend_association);
+    HANDLE owned[]={w->shutdown,w->console_close,w->wow_task_close,w->process.ProcessHandle};
+    for(unsigned i=0;i<ARRAYSIZE(owned);++i)if(owned[i])CloseHandle(owned[i]);
+    HeapFree(GetProcessHeap(),0,w);
 }
-
-DWORD OpenNtBaseServiceRetainNativeCommandWorker(OPENNT_BASE_CONNECTION *c,DWORD pid,DWORD generation,HANDLE *worker)
+void CALLBACK service_worker_terminated(void *context,BOOLEAN timed)
 {
-    return retain_command(c,pid,generation,worker,TRUE);
+    (void)timed;
+    Watch *w=context;
+    Service *s=w->service;
+    DWORD gen=w->process.SequenceNumber;
+    UnregisterWaitEx(w->wait,NULL);
+    EnterCriticalSection(&s->lock);
+    uint64_t root=w->frontend_association?w->frontend_association->identity:0;
+    RemoveEntryList(&w->link);
+    Peer *peer=service_connection_by_generation(s,gen);
+    if(peer && peer->native_worker)service_clear_win32records(peer);
+    service_observation_dos_retire(s,gen);
+    if(w->process.fVDM){
+        service_preserve_parent_results(s,w->console,w->wow,TRUE);
+        BaseSrvCleanupVDMResources(&w->process);
+    }
+    if(w->reservation)OpenNtBaseReservationReleaseWorker(s->reservations,w->reservation,
+        HandleToULong(w->process.ClientId.UniqueProcess),gen);
+    service_prune_cancelled_frontends(s);
+    service_free_worker_watch(w);
+    if(root)service_advance_terminal_root_retire(s,root);
+    if(s->empty_notify)s->empty_notify(s->empty_notify_context);
+    service_signal_frontend_states(s);
+    service_signal_worker_states(s);
+    LeaveCriticalSection(&s->lock);
 }
-
-DWORD OpenNtBaseServiceConnectionControls(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,HANDLE *shutdown,HANDLE *console_close,HANDLE *wow_task_close)
+static DWORD observe_worker(Peer *p,Watch *w)
 {
-    DWORD error=ERROR_ACCESS_DENIED;
-    if(!connection || !shutdown || !console_close || !wow_task_close)return ERROR_INVALID_PARAMETER;
-    *shutdown=NULL;*console_close=NULL;*wow_task_close=NULL;
-    EnterCriticalSection(&connection->service->lock);
-    if(OpenNtBaseServicePeer(connection,pid,generation)) {
-        error=ERROR_SUCCESS;
-        OPENNT_BASE_WORKER_WATCH *watch=service_find_worker_watch(connection->service,generation);
-        if(watch) {
-            if(!DuplicateHandle(GetCurrentProcess(),watch->shutdown,GetCurrentProcess(),
-                shutdown,SYNCHRONIZE,FALSE,0))error=GetLastError();
-            else if(!watch->wow && !DuplicateHandle(GetCurrentProcess(),watch->console_close,
-                GetCurrentProcess(),console_close,SYNCHRONIZE,FALSE,0))error=GetLastError();
-            else if(watch->wow && !DuplicateHandle(GetCurrentProcess(),watch->wow_task_close,
-                GetCurrentProcess(),wow_task_close,SYNCHRONIZE,FALSE,0))error=GetLastError();
+    Service *s=p->service;
+    FILETIME ignored;
+    GetProcessTimes(w->process.ProcessHandle,&w->started,&ignored,&ignored,&ignored);
+    InitializeListHead(&w->management_labels);
+    InitializeListHead(&w->wow_task_closes);
+    service_capture_initial_management_labels(w);
+    HANDLE *events[]={&w->shutdown,&w->console_close,&w->wow_task_close};
+    for(unsigned i=0;i<ARRAYSIZE(events);i++)
+        if(!(*events[i]=CreateEventW(NULL,TRUE,FALSE,NULL)))return GetLastError();
+    p->worker_io_release=CreateEventW(NULL,FALSE,FALSE,NULL);
+    if(!p->worker_io_release)return GetLastError();
+    for(LIST_ENTRY *l=s->frontend_routes.Flink;l!=&s->frontend_routes;l=l->Flink){
+        OPENNT_FRONTEND_ROUTE *r=CONTAINING_RECORD(l,OPENNT_FRONTEND_ROUTE,link);
+        if(s->compare_handles(r->worker,w->process.ProcessHandle)){
+            DWORD error=r->root?service_bind_frontend_watch(w,r->root):service_request_close(w,TRUE);
+            if(error)return error;
+            break;
         }
     }
-    LeaveCriticalSection(&connection->service->lock);
-    if(error) {
-        if(*shutdown)CloseHandle(*shutdown);
-        if(*console_close)CloseHandle(*console_close);
-        if(*wow_task_close)CloseHandle(*wow_task_close);
-        *shutdown=NULL;*console_close=NULL;*wow_task_close=NULL;
+    if(w->kind==OPENNT_BASE_WORKER_NATIVE && !w->frontend_association && !w->close_kind){
+        Peer *root;
+        SERVICE_EACH_CONNECTION(root,s)if(root->frontend.registered && root->console==w->console)
+            {
+                DWORD bind_error=service_bind_frontend_watch(w,&root->frontend);
+                if(bind_error)return bind_error;
+                break;
+            }
     }
-    return error;
+    if(!RegisterWaitForSingleObject(&w->wait,w->process.ProcessHandle,service_worker_terminated,w,
+        INFINITE,WT_EXECUTEONLYONCE))return GetLastError();
+    InsertTailList(&s->worker_watches,&w->link);
+    return 0;
 }
-
-DWORD OpenNtBaseServiceWorkerIoReleaseEvent(OPENNT_BASE_CONNECTION *worker,DWORD pid,
-    DWORD generation,HANDLE *release)
+DWORD watch_claim(Peer *p)
 {
-    DWORD error=ERROR_ACCESS_DENIED;
-    if(!worker || !release)return ERROR_INVALID_PARAMETER;
-    *release=NULL;
-    EnterCriticalSection(&worker->service->lock);
-    if(OpenNtBaseServicePeer(worker,pid,generation) &&
-        (worker->registered_worker || (worker->native_worker &&
-            worker->native_frontend_registered && service_worker_root(worker)))) {
-        if(!worker->worker_io_release)
-            worker->worker_io_release=CreateEventW(NULL,FALSE,FALSE,NULL);
-        if(!worker->worker_io_release)error=GetLastError();
-        else error=DuplicateHandle(GetCurrentProcess(),worker->worker_io_release,
-            GetCurrentProcess(),release,SYNCHRONIZE,FALSE,0) ? ERROR_SUCCESS : GetLastError();
-    }
-    LeaveCriticalSection(&worker->service->lock);
-    return error;
-}
-
-DWORD OpenNtBaseServiceCreateReservation(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,ULONG task,uint64_t *reservation)
-{
-    if (!connection || !reservation) return ERROR_INVALID_PARAMETER;
-    if (!OpenNtBaseServicePeer(connection,pid,generation)) return ERROR_ACCESS_DENIED;
-    if (!connection->console && !connection->wow) return ERROR_INVALID_HANDLE;
-    DWORD error=OpenNtBaseReservationCreate(connection->service->reservations,pid,generation,
-        task,connection->console,connection->wow,reservation);
-    if (!error) connection->reservation=*reservation;
-    return error;
-}
-
-DWORD OpenNtBaseServiceCreateNativeReservation(OPENNT_BASE_CONNECTION *connection,
-    DWORD pid,DWORD generation,DWORD native_type,uint64_t *reservation)
-{
-    DWORD error;BOOL text;
-    if (!connection || !reservation) return ERROR_INVALID_PARAMETER;
-    if(!OpenNtBaseNativeLaunchTypeIsValid(native_type))return ERROR_INVALID_PARAMETER;
-    text=OpenNtBaseNativeLaunchTypeIsText(native_type);
-    *reservation=0;
-    if (!OpenNtBaseServicePeer(connection,pid,generation)) return ERROR_ACCESS_DENIED;
-    /* Only a resident text carrier has a Console identity.  A GUI launcher is
-     * a one-shot broker endpoint: retaining a Console merely to start it would
-     * recreate the hidden-carrier lifetime this split removes. */
-    if(text) {
-        error=service_bind_existing_console(connection);
-        if(error)return error;
-    }
-    EnterCriticalSection(&connection->service->lock);
-    if (connection->reservation || connection->pending_creation || connection->selected_native_generation ||
-            connection->process.fVDM || connection->native_worker || connection->wow)
-        error=ERROR_INVALID_STATE;
-    else {
-        error=OpenNtBaseReservationCreateKind(connection->service->reservations,
-            pid,generation,0,text ? connection->console : NULL,
-            text ? OPENNT_BASE_WORKER_NATIVE : OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER,native_type,reservation);
-        if (!error) {
-            connection->reservation=*reservation;
-            connection->reservation_kind=text ? OPENNT_BASE_WORKER_NATIVE : OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER;
-            connection->native_request_type=native_type;
-            service_signal_worker_states(connection->service);
+    Service *s=p->service;
+    DWORD pid=HandleToULong(p->process.ClientId.UniqueProcess),gen=p->process.SequenceNumber;
+    HANDLE process=NULL;
+    DWORD error=OpenNtBaseReservationClaimWorkerKind(s->reservations,pid,gen,&p->reservation,&p->task,
+        &p->console,&p->reservation_kind,&p->native_request_type,&process);
+    if(error)return error==ERROR_NOT_FOUND?0:error;
+    p->registered_worker=p->reservation_kind<OPENNT_BASE_WORKER_NATIVE;
+    p->native_worker=p->reservation_kind>=OPENNT_BASE_WORKER_NATIVE;
+    p->native_gui_launcher=p->reservation_kind==OPENNT_BASE_WORKER_NATIVE_GUI_LAUNCHER;
+    p->wow=p->reservation_kind==OPENNT_BASE_WORKER_WOW;
+    p->process.fVDM=!p->native_worker;
+    Watch *w=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*w));
+    if(!w){CloseHandle(process);error=ERROR_NOT_ENOUGH_MEMORY;}
+    else{
+        w->process=p->process;w->process.ProcessHandle=process;
+        w->service=s;w->console=p->console;w->wow=p->wow;w->reservation=p->reservation;
+        w->kind=p->reservation_kind;w->native_gui_launcher=p->native_gui_launcher;
+        w->native_launch_type=p->native_request_type;
+        if(p->process.fVDM){
+            Reg *prev=OpenNtBaseBindProcessRegistry(&s->registry);
+            NTSTATUS rc=BaseSrvUpdateVDMSequenceNumber(p->wow?BINARY_TYPE_WIN16:BINARY_TYPE_DOS,
+                p->console,p->task,p->process.ClientId.UniqueProcess);
+            OpenNtBaseBindProcessRegistry(prev);
+            if(rc)error=RtlNtStatusToDosError(rc);
         }
+        if(!error){
+            Peer *launcher;
+            SERVICE_EACH_CONNECTION(launcher,s)if(launcher->reservation==p->reservation){
+                Peer *root=service_connection_by_generation(s,launcher->execution_worker_generation);
+                Frontend *f=service_frontend_by_identity(s,launcher->retained_frontend_root);
+                error=service_copy_execution_console_members(p,root?root:f?f->owner:launcher);
+                break;
+            }
+            if(error){
+                if(p->process.fVDM)BaseSrvCleanupVDMResources(&p->process);
+                CloseHandle(process);HeapFree(GetProcessHeap(),0,w);
+                goto failed;
+            }
+            error=observe_worker(p,w);
+            if(!error)return 0;
+            service_release_console_identities(p);
+            if(p->worker_io_release)CloseHandle(p->worker_io_release);
+            if(p->process.fVDM)BaseSrvCleanupVDMResources(&p->process);
+            service_free_worker_watch(w);
+        }else{CloseHandle(process);HeapFree(GetProcessHeap(),0,w);}
     }
-    LeaveCriticalSection(&connection->service->lock);
+failed:
+    OpenNtBaseReservationReleaseWorker(s->reservations,p->reservation,pid,gen);
+    service_signal_worker_states(s);
     return error;
-}
-
-DWORD OpenNtBaseServiceSelectNativeWorker(OPENNT_BASE_CONNECTION *connection,
-    DWORD pid,DWORD generation,HANDLE *worker)
-{
-    OPENNT_BASE_SERVICE *service;OPENNT_BASE_WORKER_WATCH *selected=NULL;
-    LIST_ENTRY *link;DWORD error;uint64_t requested_root;
-    if(!worker)return ERROR_INVALID_PARAMETER;
-    *worker=NULL;
-    if(!connection || !OpenNtBaseServicePeer(connection,pid,generation))return ERROR_ACCESS_DENIED;
-    error=service_bind_existing_console(connection);
-    if(error)return error;
-    service=connection->service;
-    EnterCriticalSection(&service->lock);
-    requested_root=connection->frontend.capability ? connection->frontend.key.instance : connection->retained_frontend_root;
-    if(!OpenNtBaseServicePeer(connection,pid,generation)) {error=ERROR_ACCESS_DENIED;goto done;}
-    if(connection->selected_native_generation) {
-        error=OpenNtBaseServiceRetainCommandWorker(connection,pid,generation,worker);goto done;
-    }
-    if(connection->process.fVDM || connection->native_worker || connection->wow ||
-        (!connection->dos_completion_read && (connection->pending_creation ||
-            connection->reservation || connection->task || connection->parent_wait))) {
-        error=ERROR_INVALID_STATE;goto done;
-    }
-    error=ERROR_NOT_FOUND;
-    for(link=service->worker_watches.Flink;link!=&service->worker_watches;link=link->Flink) {
-        OPENNT_BASE_WORKER_WATCH *watch=CONTAINING_RECORD(link,OPENNT_BASE_WORKER_WATCH,link);
-        if(watch->kind!=OPENNT_BASE_WORKER_NATIVE ||
-            (watch->console!=connection->console &&
-             (requested_root || watch->frontend_association)) ||
-            watch->close_kind!=WORKER_CLOSE_NONE || WaitForSingleObject(watch->process.ProcessHandle,0)!=WAIT_TIMEOUT ||
-            !service_native_root_selectable(watch,requested_root))continue;
-        /* Shared GUI carriers, like shared WOW, are not keyed by an outer
-         * text Console. Never admit a foreign bound text worker by this rule. */
-        if(selected) {
-            if(requested_root){error=ERROR_INVALID_DATA;goto done;}
-            continue;
-        }
-        selected=watch;
-    }
-    if(selected) {
-        error=copy_process(selected->process.ProcessHandle,worker);
-        if(!error)connection->selected_native_generation=selected->process.SequenceNumber;
-    }
-done:
-    LeaveCriticalSection(&service->lock);return error;
-}
-
-DWORD OpenNtBaseServicePrepareWorker(OPENNT_BASE_CONNECTION *connection,DWORD pid,DWORD generation,
-    uint64_t reservation,HANDLE worker)
-{
-    if (!connection) return ERROR_INVALID_PARAMETER;
-    if (!OpenNtBaseServicePeer(connection,pid,generation)) return ERROR_ACCESS_DENIED;
-    return OpenNtBaseReservationPrepareWorker(connection->service->reservations,reservation,
-        pid,generation,worker);
-}
-
-/* Covers both the pre-Connect failure interval and original worker-exit
- * completion. The registered worker watch still owns original cleanup;
- * this connection-owned wait only completes its launcher's direct receipt. */
-static VOID CALLBACK service_vdm_process_completed(void *context,BOOLEAN fired)
-{
-    OPENNT_BASE_CONNECTION *parent=context;DWORD code=0;
-    (void)fired;
-    EnterCriticalSection(&parent->service->lock);
-    if(!parent->vdm_exit_cancelled && parent->parent_wait && parent->parent_receipt) {
-        if(parent->parent_is_worker_exit && GetExitCodeProcess(parent->vdm_exit_process,&code)) {
-            parent->completed_receipt=parent->parent_receipt;
-            parent->completed_exit_code=code;parent->worker_failed=FALSE;
-            /* Retirement checks this receipt as pending work. Publish the
-             * completion before advancing it, under the same service lock;
-             * the independent worker-rundown callback may already have run. */
-            (void)SetEvent(parent->parent_wait);
-            if(parent->pending_vdm_binary==BINARY_TYPE_DOS && parent->task)
-                service_retire_completed_root(parent);
-        } else if(WaitForSingleObject(parent->parent_wait,0)==WAIT_TIMEOUT) {
-            parent->worker_failed=TRUE;
-            (void)SetEvent(parent->parent_wait);
-        }
-    }
-    LeaveCriticalSection(&parent->service->lock);
-}
-
-/* Call the existing source-shaped Update adapter; do not duplicate srvvdm's
- * registration or undo policy in the product creator. */
-static DWORD service_vdm_update(service_vdm_admission *state,BOOL undo)
-{
-    WORD undo_state=undo ? (state->registered ? VDM_FULLY_CREATED : VDM_PARTIALLY_CREATED) : 0;
-    return OpenNtBaseServiceUpdate(state->connection,state->pid,state->generation,
-        state->binary,state->connection->task,undo_state,&state->parent,&state->receipt);
-}
-
-static DWORD service_vdm_admit(void *context,HANDLE process)
-{
-    service_vdm_admission *state=context;DWORD error;
-    error=service_vdm_update(state,FALSE);
-    if(error)return error;
-    state->registered=TRUE;
-    EnterCriticalSection(&state->connection->service->lock);
-    if(!state->parent) {
-        HANDLE event;
-        OPENNT_BASE_RESOURCE_SCOPE resources;
-        if((state->binary!=BINARY_TYPE_DOS && state->binary!=BINARY_TYPE_SEPWOW) ||
-            !state->connection->task) {
-            error=ERROR_INVALID_DATA;goto registered;
-        }
-        /* srvvdm deliberately returned NULL: keep its worker-exit semantics,
-         * with a broker completion receipt instead of exporting that process
-         * as the launcher's wait target. The original DOS record is untouched. */
-        event=CreateEventW(NULL,TRUE,FALSE,NULL);
-        if(!event){error=GetLastError();goto registered;}
-        service_resources_init(&resources,state->connection,BROKER_VDM_PARENT_WAIT,FALSE);
-        error=OpenNtBaseDeliverScopedWait(&resources,event,&state->receipt)==STATUS_SUCCESS ?
-            ERROR_SUCCESS : ERROR_NOT_ENOUGH_MEMORY;
-        CloseHandle(event);
-        if(error)goto registered;
-        error=broker_vdm_receipt_resolve(&state->connection->streams,state->generation,
-            state->receipt,BROKER_VDM_PARENT_WAIT,&state->parent);
-        if(error)goto registered;
-        state->connection->parent_wait=state->parent;
-        state->connection->parent_receipt=state->receipt;
-        state->connection->parent_is_worker_exit=TRUE;
-    }
-    if(state->connection->vdm_exit_watch || state->connection->vdm_exit_process) {
-        error=ERROR_INVALID_STATE;goto registered;
-    }
-    state->connection->vdm_exit_cancelled=FALSE;
-    if(!DuplicateHandle(GetCurrentProcess(),process,GetCurrentProcess(),
-        &state->connection->vdm_exit_process,PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,0) ||
-        !RegisterWaitForSingleObject(&state->connection->vdm_exit_watch,
-            state->connection->vdm_exit_process,service_vdm_process_completed,
-            state->connection,INFINITE,WT_EXECUTEONLYONCE))error=GetLastError();
-registered:
-    LeaveCriticalSection(&state->connection->service->lock);
-    if(error)return error;
-    /* RPC consumes the duplicate. Keep the receipt-table event intact. */
-    if(state->parent && !DuplicateHandle(GetCurrentProcess(),state->parent,
-        GetCurrentProcess(),&state->parent_export,0,FALSE,DUPLICATE_SAME_ACCESS))
-        return GetLastError();
-    if(state->binary==BINARY_TYPE_DOS) {
-        error=OpenNtBaseServiceRequestFrontend(state->connection,state->pid,
-            state->generation,state->frontend);
-        if(error==ERROR_ALREADY_EXISTS)error=ERROR_SUCCESS;
-    }
-    return error;
-}
-
-DWORD OpenNtBaseServiceStartVdmWorker(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,DWORD characters,const WCHAR *environment,DWORD show,HANDLE frontend,
-    HANDLE *worker,HANDLE *parent,DWORD *receipt)
-{
-    WCHAR image[MAX_PATH];CHAR ansi[MAX_PATH],kernel[MAX_PATH];
-    UNICODE_STRING command={0};ULONG size=0;
-    STARTUPINFOW startup={sizeof(startup)};
-    service_vdm_admission admission={0};uint64_t reservation=0;
-    DWORD error,flags;
-    if(!worker || !parent || !receipt)return ERROR_INVALID_PARAMETER;
-    *worker=*parent=NULL;*receipt=0;
-    if(!connection || !OpenNtBaseServicePeer(connection,pid,generation))return ERROR_ACCESS_DENIED;
-    if(!environment || characters<2 || characters>65536 || show>SW_FORCEMINIMIZE ||
-        environment[characters-1] || environment[characters-2])return ERROR_INVALID_PARAMETER;
-    /* Serialize only admission mutation, never registration/creation waits. */
-    EnterCriticalSection(&connection->service->lock);
-    if(!connection->pending_creation || connection->vdm_starting || connection->reservation ||
-        connection->process.fVDM || connection->native_worker ||
-        (connection->pending_vdm_binary!=BINARY_TYPE_DOS &&
-         connection->pending_vdm_binary!=BINARY_TYPE_WIN16 &&
-         connection->pending_vdm_binary!=BINARY_TYPE_SEPWOW))error=ERROR_INVALID_STATE;
-    else {
-        connection->vdm_starting=TRUE;error=0;
-        admission.connection=connection;admission.pid=pid;admission.generation=generation;
-        admission.binary=connection->pending_vdm_binary;admission.frontend=frontend;
-    }
-    LeaveCriticalSection(&connection->service->lock);
-    if(error)return error;
-    error=OpenNtBaseServiceCreateReservation(connection,pid,generation,connection->task,&reservation);
-    if(error)goto done;
-    error=compat_product_path_w(L"system32\\ntvdm.exe",image,ARRAYSIZE(image));
-    if(!error)error=compat_product_path_a(L"system32\\ntvdm.exe",ansi,sizeof(ansi));
-    if(!error)error=compat_product_path_a(L"system32\\krnl386",kernel,sizeof(kernel));
-    if(error)goto done;
-    if(!BaseGetVdmConfigInfo(ansi,kernel,connection->task,
-        admission.binary,&command,&size)){error=GetLastError();goto done;}
-    if(show!=SW_SHOWDEFAULT) {
-        startup.dwFlags=STARTF_USESHOWWINDOW;
-        startup.wShowWindow=(WORD)show;
-    }
-    flags=CREATE_UNICODE_ENVIRONMENT |
-        (admission.binary==BINARY_TYPE_DOS ? DETACHED_PROCESS : CREATE_NO_WINDOW);
-    error=broker_worker_start(connection,pid,generation,reservation,image,
-        command.Buffer,(void *)environment,flags,&startup,service_vdm_admit,&admission,worker);
-    if(!error){*parent=admission.parent_export;admission.parent_export=NULL;*receipt=admission.receipt;}
-done:
-    if(error) {
-        EnterCriticalSection(&connection->service->lock);
-        connection->vdm_exit_cancelled=TRUE;
-        LeaveCriticalSection(&connection->service->lock);
-        if(connection->vdm_exit_watch) {
-            (void)UnregisterWaitEx(connection->vdm_exit_watch,INVALID_HANDLE_VALUE);
-            connection->vdm_exit_watch=NULL;
-        }
-        if(connection->vdm_exit_process) {
-            CloseHandle(connection->vdm_exit_process);connection->vdm_exit_process=NULL;
-        }
-        (void)service_vdm_update(&admission,TRUE);
-        if(reservation)(void)OpenNtBaseServiceReleaseReservation(connection,pid,generation,reservation);
-    }
-    if(command.Buffer)RtlFreeUnicodeString(&command);
-    if(admission.parent_export)CloseHandle(admission.parent_export);
-    EnterCriticalSection(&connection->service->lock);
-    connection->vdm_starting=FALSE;
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
-DWORD OpenNtBaseServiceStartNativeWorker(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,DWORD native_type,HANDLE *worker)
-{
-    WCHAR image[MAX_PATH],command[MAX_PATH+3];
-    STARTUPINFOW startup={sizeof(startup)};
-    uint64_t reservation=0;DWORD error;BOOL text;
-    if(!worker || !OpenNtBaseNativeLaunchTypeIsValid(native_type))return ERROR_INVALID_PARAMETER;
-    *worker=NULL;
-    if(!connection || !OpenNtBaseServicePeer(connection,pid,generation))return ERROR_ACCESS_DENIED;
-    text=OpenNtBaseNativeLaunchTypeIsText(native_type);
-    /* Select and reserve are one admission decision. A competing first start
-     * waits on the existing service condition, never resubmits a command or
-     * starts another carrier while the authenticated reservation is pending. */
-    EnterCriticalSection(&connection->service->lock);
-    for(;;) {
-        if(text) {
-            error=OpenNtBaseServiceSelectNativeWorker(connection,pid,generation,worker);
-            if(error!=ERROR_NOT_FOUND)break;
-        }
-        error=OpenNtBaseServiceCreateNativeReservation(connection,pid,generation,native_type,&reservation);
-        if(error!=ERROR_ALREADY_EXISTS || !text)break;
-        if(!SleepConditionVariableCS(&connection->service->frontend_changed,
-            &connection->service->lock,INFINITE)){error=GetLastError();break;}
-    }
-    if(!error)connection->native_request_type=native_type;
-    LeaveCriticalSection(&connection->service->lock);
-    if(error || *worker)return error;
-    /* Same-package product worker only. No remote executable/flags command. */
-    error=compat_product_path_w(L"system32\\ntvwm.exe",image,ARRAYSIZE(image));
-    if(error)goto done;
-    if(swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" %ls",image,
-        text ? L"--cui-worker" : L"--gui-launcher")<0)
-        {error=ERROR_FILENAME_EXCED_RANGE;goto done;}
-    startup.dwFlags=STARTF_USESHOWWINDOW;startup.wShowWindow=SW_HIDE;
-    error=broker_worker_start(connection,pid,generation,reservation,image,command,NULL,
-        text ? CREATE_NEW_CONSOLE : DETACHED_PROCESS,&startup,NULL,NULL,worker);
-done:
-    if(error)(void)OpenNtBaseServiceReleaseReservation(connection,pid,generation,reservation);
-    return error;
-}
-
-DWORD OpenNtBaseServiceReleaseReservation(OPENNT_BASE_CONNECTION *connection,DWORD pid,
-    DWORD generation,uint64_t reservation)
-{
-    DWORD error;
-    if (!connection) return ERROR_INVALID_PARAMETER;
-    if (!OpenNtBaseServicePeer(connection,pid,generation)) return ERROR_ACCESS_DENIED;
-    EnterCriticalSection(&connection->service->lock);
-    error=OpenNtBaseReservationRelease(connection->service->reservations,reservation,pid,generation);
-    if (!error) {
-        connection->reservation=0; connection->pending_creation=FALSE;
-        connection->reservation_kind=OPENNT_BASE_WORKER_DOS;
-        connection->native_request_type=0;
-        connection->parent_wait=NULL; connection->worker_failed=FALSE;
-        connection->parent_is_worker_exit=FALSE;
-        connection->parent_receipt=connection->completed_receipt=0;
-        connection->dos_completion_read=FALSE;
-        service_signal_worker_states(connection->service);
-    }
-    LeaveCriticalSection(&connection->service->lock);
-    return error;
-}
-
-BOOL OpenNtBaseServiceWorkerReservation(OPENNT_BASE_CONNECTION *connection,uint64_t *reservation,
-    ULONG *task,HANDLE *console)
-{
-    if (!connection || !connection->reservation || !reservation || !task || !console) return FALSE;
-    *reservation=connection->reservation;*task=connection->task;*console=connection->console;
-    return TRUE;
 }

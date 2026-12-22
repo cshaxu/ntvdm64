@@ -1,574 +1,435 @@
-/* Standalone BaseSrv RPC endpoints. Client identity is checked before dispatch. */
-#include "lib-win32/handle/duplicate.h"
-#include <windows.h>
-#include <rpc.h>
-#include <rpcasync.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include "service.h"
-#include "ntsrv-exe/transport/rpc_security.h"
-#include <vdmapi.h>
+#include <stdio.h>
 #include "ntsrv-exe/opennt/include/base_service.h"
-#include "common/protocol/version.h"
-#include "common/protocol/frontend_protocol.h"
+#include "ntsrv-exe/transport/rpc_security.h"
 #include "ntsrv-exe/idle_policy.h"
-static broker_rpc_scope scope;
+#include "common/protocol/version.h"
+#include "lib-win32/handle/duplicate.h"
+
 static OPENNT_BASE_SERVICE *service;
+static broker_rpc_scope rpc_scope;
+static const byte version[APP_VERSION_BYTES]=APP_VERSION;
 static SRWLOCK idle_lock=SRWLOCK_INIT;
-static HANDLE idle_timer;
-static BASESRV_IDLE_POLICY idle_policy;
+static BASESRV_IDLE_POLICY idle;
+static HANDLE changed;
 
-static error_status_t reply(PRPC_ASYNC_STATE async,DWORD result)
+static RPC_STATUS RPC_ENTRY authorize(RPC_IF_HANDLE interface_id,void *binding)
 {
-    RpcAsyncCompleteCall(async,&result);
-    return RPC_S_OK;
+    (void)interface_id;
+    return broker_rpc_authorize(&rpc_scope,binding);
 }
 
-/* MIDL checks each signature. Output ownership and any rollback stay at the entry. */
-#define PARTICIPANT PRPC_ASYNC_STATE async,handle_t binding,VDM_CONNECTION connection,HANDLE process,ULONG generation
-#define REQUIRE_PEER() DWORD pid,error=broker_rpc_peer_process(&scope,binding,process,&pid); \
-    if(error)return reply(async,error)
-#define REQUEST(method,...) do { REQUIRE_PEER(); \
-    return reply(async,OpenNtBaseService##method(connection,pid,generation,__VA_ARGS__)); \
-} while(0)
-
-static void fatal(PCSTR operation,DWORD error)
+static void WINAPI signal_change(void *event)
 {
-    fprintf(stderr,"ntsrv: fatal %s: %lu\n",operation,error);
-    TerminateProcess(GetCurrentProcess(),error ? error : ERROR_GEN_FAILURE);
-    abort();
+    SetEvent(event);
 }
 
-static void arm_timer(ULONGLONG delay)
+/* Only an authenticated Connect competes with expiry. Never take idle_lock
+ * in the service's notification callback, which may run under its lock. */
+static DWORD serve(void)
 {
-    LARGE_INTEGER due;
-    due.QuadPart=-(LONGLONG)delay*10000;
-    if(!SetWaitableTimer(idle_timer,&due,0,NULL,NULL,FALSE))fatal("SetWaitableTimer",GetLastError());
-}
-
-/* Admission cancels the deadline. A late timer signal must check the new deadline. */
-static void check_empty(BOOL leaving)
-{
-    AcquireSRWLockExclusive(&idle_lock);
-    if(leaving)--idle_policy.pending;
-    if(!idle_policy.deadline && !idle_policy.pending && !idle_policy.stopping &&
-       basesrv_idle_arm(&idle_policy,GetTickCount64(),OpenNtBaseServiceIsEmpty(service)))
-        arm_timer(BASESRV_EMPTY_GRACE_MS);
-    ReleaseSRWLockExclusive(&idle_lock);
-}
-
-static void WINAPI worker_exit(void *unused)
-{
-    (void)unused;
-    check_empty(FALSE);
-}
-
-static void listen_until_empty(void)
-{
-    HANDLE waits[]={idle_timer,OpenNtBaseServiceFrontendLifetimeChanged(service)};
-    check_empty(FALSE);
-    for(;;) {
+    HANDLE events[]={changed,OpenNtBaseServiceFrontendLifetimeChanged(service)};
+    for(;;){
         DWORD error=OpenNtBaseServiceReconcileFrontends(service);
-        if(error)fatal("frontend reconciliation",error);
-        DWORD event=WaitForMultipleObjects(ARRAYSIZE(waits),waits,FALSE,INFINITE);
-        if(event==WAIT_OBJECT_0+1)continue;
-        if(event!=WAIT_OBJECT_0)fatal("lifetime wait",GetLastError());
+        if(error)return error;
         AcquireSRWLockExclusive(&idle_lock);
+        BOOL empty=OpenNtBaseServiceIsEmpty(service);
         ULONGLONG now=GetTickCount64();
-        BOOL expired=!idle_policy.pending && idle_policy.deadline && now>=idle_policy.deadline;
-        BASESRV_IDLE_DECISION decision=basesrv_idle_expire(&idle_policy,now,
-            expired && OpenNtBaseServiceIsEmpty(service));
-        if(decision==BASESRV_IDLE_REARM)arm_timer(idle_policy.deadline-now);
+        basesrv_idle_arm(&idle,now,empty);
+        int action=basesrv_idle_expire(&idle,now,empty);
+        DWORD timeout=action==BASESRV_IDLE_REARM ? (DWORD)(idle.deadline-now) : INFINITE;
         ReleaseSRWLockExclusive(&idle_lock);
-        if(decision==BASESRV_IDLE_STOP)return;
+        if(action==BASESRV_IDLE_STOP)return 0;
+        if(WaitForMultipleObjects(ARRAYSIZE(events),events,FALSE,timeout)==WAIT_FAILED)
+            return GetLastError();
     }
-}
-
-static RPC_STATUS RPC_ENTRY authorize(RPC_IF_HANDLE interfaceId,void *binding)
-{
-    (void)interfaceId;
-    return broker_rpc_authorize(&scope,binding);
 }
 
 int main(int argc,char **argv)
 {
-    if(argc>1 && (argc!=2 || !broker_parse_startup_id(argv[1])))return ERROR_INVALID_PARAMETER;
-    if(!broker_rpc_capture_scope(&scope))return GetLastError();
     RPC_IF_HANDLE api=Server_vdm_service_v77_0_s_ifspec;
-    RPC_STATUS status=RpcServerUseProtseqEpW((RPC_WSTR)L"ncalrpc",RPC_C_PROTSEQ_MAX_REQS_DEFAULT,
-        (RPC_WSTR)scope.endpoint,NULL);
-    if(!status)status=RpcServerRegisterAuthInfoW(NULL,RPC_C_AUTHN_WINNT,NULL,NULL);
-    if(status)return status;
+    if(argc!=2 || !broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
+    if(!broker_rpc_capture_scope(&rpc_scope))return GetLastError();
+    DWORD error=RpcServerUseProtseqEpW((RPC_WSTR)L"ncalrpc",RPC_C_PROTSEQ_MAX_REQS_DEFAULT,
+        (RPC_WSTR)rpc_scope.endpoint,NULL);
+    if(error)return error;
+    changed=CreateEventW(NULL,FALSE,FALSE,NULL);
+    if(!changed)return GetLastError();
     service=OpenNtBaseServiceStart();
-    if(!service)return GetLastError() ? GetLastError() : ERROR_NOT_ENOUGH_MEMORY;
-    idle_timer=CreateWaitableTimerW(NULL,FALSE,NULL);
-    if(!idle_timer || !OpenNtBaseServiceConfigureEmptyNotify(service,worker_exit,NULL))status=GetLastError();
-    else status=RpcServerRegisterIf3(api,NULL,NULL,RPC_IF_ALLOW_SECURE_ONLY|RPC_IF_ALLOW_LOCAL_ONLY,
-        RPC_C_LISTEN_MAX_CALLS_DEFAULT,(unsigned)-1,authorize,NULL);
-    if(!status) {
-        status=RpcServerListen(1,RPC_C_LISTEN_MAX_CALLS_DEFAULT,TRUE);
-        if(!status) {
-            fwprintf(stdout,L"basesrv: listening on %ls\n",scope.endpoint);
+    if(!service || !OpenNtBaseServiceConfigureEmptyNotify(service,signal_change,changed))
+        return ERROR_INVALID_STATE;
+    error=RpcServerRegisterAuthInfoW(NULL,RPC_C_AUTHN_WINNT,NULL,NULL);
+    if(!error)error=RpcServerRegisterIfEx(api,NULL,NULL,
+        RPC_IF_ALLOW_LOCAL_ONLY|RPC_IF_ALLOW_SECURE_ONLY,RPC_C_LISTEN_MAX_CALLS_DEFAULT,authorize);
+    if(!error){
+        error=RpcServerListen(1,RPC_C_LISTEN_MAX_CALLS_DEFAULT,TRUE);
+        if(!error){
+            puts("basesrv: listening");
             fflush(stdout);
-            listen_until_empty();
-            if((status=RpcMgmtStopServerListening(NULL)))fatal("stop",status);
-            if((status=RpcMgmtWaitServerListen()))fatal("drain",status);
+            error=serve();
+            RpcMgmtStopServerListening(NULL);
+            RpcMgmtWaitServerListen();
         }
-        RPC_STATUS drain=RpcServerUnregisterIf(api,NULL,TRUE);
-        if(!status)status=drain;
+        RpcServerUnregisterIf(api,NULL,TRUE);
     }
-    if(idle_timer)CloseHandle(idle_timer);
-    return OpenNtBaseServiceStop(service) ? status : ERROR_BUSY;
+    if(!OpenNtBaseServiceStop(service))return error ? error : ERROR_BUSY;
+    CloseHandle(changed);
+    return error;
 }
 
-static const unsigned char version[APP_VERSION_BYTES]=APP_VERSION;
-static DWORD identify(handle_t binding,HANDLE process,ULONG protocol,const unsigned char *app,DWORD *pid)
+static error_status_t finish(PRPC_ASYNC_STATE call,DWORD result)
 {
-    DWORD error=broker_rpc_peer_process(&scope,binding,process,pid);
-    if(error)return error;
-    return protocol==APP_PROTOCOL_VERSION && app && !memcmp(app,version,sizeof(version))
+    return RpcAsyncCompleteCall(call,&result);
+}
+
+#define RPC_CALL PRPC_ASYNC_STATE call,handle_t binding
+#define VERSION DWORD protocol,byte application_version[32]
+#define VISITOR RPC_CALL,HANDLE process,VERSION
+#define PEER_ARGS handle_t binding,VDM_CONNECTION connection,HANDLE process,DWORD generation
+#define PEER PRPC_ASYNC_STATE call,PEER_ARGS
+#define ROOT PEER,common_frontend_key key
+
+static DWORD verify_version(VERSION)
+{
+    return protocol==APP_PROTOCOL_VERSION && !memcmp(application_version,version,sizeof(version))
         ? 0 : ERROR_REVISION_MISMATCH;
+}
+static DWORD visitor(handle_t binding,HANDLE process,VERSION,DWORD *pid)
+{
+    DWORD error=broker_rpc_peer_process(&rpc_scope,binding,process,pid);
+    return error ? error : verify_version(protocol,application_version);
+}
+#define VISIT visitor(binding,process,protocol,application_version,&pid)
+
+error_status_t Server_Connect(VISITOR,DWORD *server_protocol,byte server_version[32],
+    VDM_CONNECTION *connection,DWORD *generation,HANDLE *server,HANDLE *shutdown,
+    HANDLE *console_close,HANDLE *wow_task_close)
+{
+    DWORD pid,error=VISIT;
+    *server_protocol=APP_PROTOCOL_VERSION;
+    memcpy(server_version,version,sizeof(version));
+    *generation=0;
+    *connection=NULL;
+    *server=*shutdown=*console_close=*wow_task_close=NULL;
+    if(error)return finish(call,error);
+    AcquireSRWLockExclusive(&idle_lock);
+    error=basesrv_idle_connect(&idle);
+    ReleaseSRWLockExclusive(&idle_lock);
+    if(error)return finish(call,error);
+    OPENNT_BASE_CONNECTION *peer=NULL;
+    DWORD ticket=0;
+    *server=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,GetCurrentProcessId());
+    if(!*server)error=GetLastError();
+    if(!error)error=OpenNtBaseServiceConnect(service,process,&peer,&ticket);
+    if(!error)error=OpenNtBaseServiceConnectionControls(peer,pid,ticket,shutdown,console_close,wow_task_close);
+    if(error){
+        if(peer)OpenNtBaseServiceDisconnect(peer);
+        if(*server)CloseHandle(*server);
+        *server=NULL;
+    }else{
+        *connection=peer;
+        *generation=ticket;
+    }
+    AcquireSRWLockExclusive(&idle_lock);
+    --idle.pending;
+    ReleaseSRWLockExclusive(&idle_lock);
+    SetEvent(changed);
+    return finish(call,error);
 }
 
 void __RPC_USER VDM_CONNECTION_rundown(VDM_CONNECTION connection)
 {
-    if(OpenNtBaseServiceDisconnect(connection))RaiseFailFastException(NULL,NULL,0);
-    check_empty(FALSE);
-    fputs("basesrv: connection rundown completed\n",stderr);
-    fflush(stderr);
+    OpenNtBaseServiceDisconnect(connection);
+    SetEvent(changed);
 }
-error_status_t Server_Connect(PRPC_ASYNC_STATE async,handle_t binding,HANDLE process,ULONG protocol,
-    unsigned char application_version[32],ULONG *server_protocol,
-    unsigned char server_version[32],VDM_CONNECTION *connection,ULONG *generation,
-    HANDLE *server,HANDLE *shutdown,HANDLE *console_close,HANDLE *wow_task_close)
+
+static DWORD authenticate(PEER_ARGS,DWORD *pid)
 {
-    *connection=NULL;
-    *generation=0;
-    *server=*shutdown=*console_close=*wow_task_close=NULL;
-    *server_protocol=APP_PROTOCOL_VERSION;
-    memcpy(server_version,version,sizeof(version));
-    AcquireSRWLockExclusive(&idle_lock);
-    DWORD status=basesrv_idle_connect(&idle_policy);
-    if(!status && !CancelWaitableTimer(idle_timer))fatal("CancelWaitableTimer",GetLastError());
-    ReleaseSRWLockExclusive(&idle_lock);
-    if(status)return reply(async,status);
-    __try {
-        DWORD pid;
-        status=identify(binding,process,protocol,application_version,&pid);
-        if(status==ERROR_REVISION_MISMATCH)
-            fprintf(stderr,"basesrv: version mismatch: local protocol=%u app=%s; peer protocol=%lu app=%.32s\n",
-                APP_PROTOCOL_VERSION,APP_VERSION,protocol,(const char *)application_version);
-        if(status)__leave;
-        status=OpenNtBaseServiceConnect(service,process,(OPENNT_BASE_CONNECTION **)connection,generation);
-        if(status)__leave;
-        status=OpenNtBaseServiceConnectionControls(*connection,pid,*generation,shutdown,console_close,wow_task_close);
-        if(!status && !DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),
-            server,SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,0))status=GetLastError();
-        if(status) {
-            HANDLE *controls[]={shutdown,console_close,wow_task_close};
-            for(unsigned i=0;i<ARRAYSIZE(controls);i++) {
-                if(*controls[i])CloseHandle(*controls[i]);
-                *controls[i]=NULL;
-            }
-            VDM_CONNECTION_rundown(*connection);
-            *connection=NULL;
-            *generation=0;
-        }
-    } __finally {
-        check_empty(TRUE);
+    DWORD error=broker_rpc_peer_process(&rpc_scope,binding,process,pid);
+    if(error)return error;
+    return OpenNtBaseServicePeer(connection,*pid,generation) ? 0 : ERROR_ACCESS_DENIED;
+}
+
+error_status_t Server_Disconnect(RPC_CALL,HANDLE process,DWORD generation,VDM_CONNECTION *connection)
+{
+    DWORD pid,error=authenticate(binding,*connection,process,generation,&pid);
+    if(!error){
+        error=OpenNtBaseServiceDisconnect(*connection);
+        *connection=NULL;
+        SetEvent(changed);
     }
-    return reply(async,status);
+    return finish(call,error);
 }
-error_status_t Server_SubmitNativeRequest(PARTICIPANT,ULONG operation,HANDLE frontend,VDM_NATIVE *start,
-    HANDLE *target,HANDLE *receipt,ULONG *request)
+
+#define AUTH DWORD pid,error=authenticate(binding,connection,process,generation,&pid)
+#define OWNER connection,pid,generation
+#define FORWARD(method,...) do { \
+    AUTH; \
+    if(!error)error=OpenNtBaseService##method(OWNER,__VA_ARGS__); \
+    return finish(call,error); \
+} while(0)
+
+error_status_t Server_RequestParticipantExit(PEER,DWORD action)
+{ FORWARD(RequestParticipantExit,action); }
+error_status_t Server_StartFrontend(PEER,hyper window,DWORD borrowed,HANDLE *root,HANDLE *cap,HANDLE *restored)
+{ FORWARD(StartFrontend,window,borrowed,root,cap,restored); }
+error_status_t Server_JoinFrontend(PEER,HANDLE frontend,HANDLE execution,HANDLE *root,DWORD *ticket)
+{ FORWARD(JoinFrontend,frontend,execution,root,ticket); }
+error_status_t Server_AcquireConsoleContext(PEER,HANDLE frontend,HANDLE *cap)
+{ FORWARD(AcquireConsoleContext,frontend,cap); }
+error_status_t Server_FrontendStartupResult(PEER,HANDLE cap,DWORD status)
+{ FORWARD(FrontendStartupResult,cap,status); }
+error_status_t Server_WaitFrontendConsoleRestored(PEER)
 {
-    if(!target || !receipt || !request)return reply(async,ERROR_INVALID_PARAMETER);
-    *target=*receipt=NULL;*request=0;
-    REQUEST(SubmitNativeRequest,operation,
-        frontend,start,target,receipt,request);
+    AUTH;
+    return finish(call,error ? error : OpenNtBaseServiceWaitFrontendConsoleRestored(OWNER));
 }
-error_status_t Server_FinishNativeRequest(PARTICIPANT,ULONG request,ULONG *exit_code,ULONG *target_completed)
+error_status_t Server_ReportConsoleMembers(PEER,DWORD count,DWORD *ids)
+{ FORWARD(ReportConsoleMembers,count,ids); }
+error_status_t Server_WorkerFrontendCapability(PEER,HANDLE *cap)
+{ FORWARD(WorkerFrontendCapability,cap); }
+error_status_t Server_RequestFrontend(PEER,HANDLE cap)
+{ FORWARD(RequestFrontend,cap); }
+error_status_t Server_RegisterFrontendRoot(PEER,HANDLE cap,common_frontend_key *key,HANDLE *event)
+{ FORWARD(RegisterFrontendRoot,cap,key,event); }
+error_status_t Server_RegisterEmbeddedFrontend(PEER,hyper vm,hyper incarnation,
+    common_frontend_key *key,HANDLE *notification,HANDLE *event)
 {
-    if(!exit_code || !target_completed)return reply(async,ERROR_INVALID_PARAMETER);
-    *exit_code=*target_completed=0;
-    REQUEST(FinishNativeRequest,request,exit_code,target_completed);
+    common_frontend_location location={vm,incarnation};
+    FORWARD(RegisterEmbeddedFrontend,&location,key,notification,event);
 }
-error_status_t Server_StartVdmWorker(PARTICIPANT,ULONG characters,WCHAR *environment,
-    ULONG show,HANDLE frontend,HANDLE *worker,HANDLE *parent,ULONG *receipt)
+
+#define NATIVE_ROOT AUTH; if(!error)error=OpenNtBaseServiceValidateNativeFrontend(OWNER,&key)
+error_status_t Server_RegisterFrontendLease(ROOT,hyper window,DWORD creator,DWORD borrowed,HANDLE restored)
 {
-    if(!worker || !parent || !receipt)return reply(async,ERROR_INVALID_PARAMETER);
-    *worker=*parent=NULL;*receipt=0;
-    REQUEST(StartVdmWorker,characters,environment,show,frontend,worker,parent,receipt);
+    NATIVE_ROOT;
+    if(!error)error=OpenNtBaseServiceRegisterFrontendLease(OWNER,window,creator,borrowed,restored);
+    return finish(call,error);
 }
-error_status_t Server_StartNativeWorker(PARTICIPANT,ULONG native_type,HANDLE *worker)
+error_status_t Server_FrontendJoinCandidate(ROOT,DWORD *nonce,DWORD *candidate)
 {
-    if(!worker)return reply(async,ERROR_INVALID_PARAMETER);
-    *worker=NULL;
-    REQUEST(StartNativeWorker,native_type,worker);
+    NATIVE_ROOT;
+    if(!error)error=OpenNtBaseServiceFrontendJoinCandidate(OWNER,nonce,candidate);
+    return finish(call,error);
 }
-error_status_t Server_StartFrontend(PARTICIPANT,LONGLONG window,ULONG borrowed,
-    HANDLE *root,HANDLE *capability,HANDLE *restored)
+error_status_t Server_FrontendJoinDecision(ROOT,DWORD nonce,DWORD same)
 {
-    if(!root || !capability || !restored)return reply(async,ERROR_INVALID_PARAMETER);
-    *root=*capability=*restored=NULL;
-    if(borrowed>1)return reply(async,ERROR_INVALID_PARAMETER);
-    REQUEST(StartFrontend,(uint64_t)window,borrowed!=0,root,capability,restored);
+    NATIVE_ROOT;
+    if(!error)error=OpenNtBaseServiceFrontendJoinDecision(OWNER,nonce,same);
+    return finish(call,error);
 }
-error_status_t Server_FrontendStartupResult(PARTICIPANT,HANDLE capability,ULONG status)
+error_status_t Server_FrontendNotice(ROOT,DWORD action)
 {
-    REQUEST(FrontendStartupResult,
-        capability,status);
-}
-error_status_t Server_WaitFrontendConsoleRestored(PARTICIPANT)
-{
-    REQUIRE_PEER();
-    return reply(async,OpenNtBaseServiceWaitFrontendConsoleRestored(connection,pid,generation));
-}
-error_status_t Server_TaskSnapshot(PRPC_ASYNC_STATE async,handle_t binding,HANDLE process,ULONG protocol,
-    unsigned char application_version[32],ULONG *count,DTASKMGR_WORKER **entries)
-{
-    DWORD pid,error;
-    uint32_t actual=0;
-    uint64_t service_epoch;
-    if(!count || !entries)return reply(async,ERROR_INVALID_PARAMETER);
-    *count=0; *entries=NULL;
-    error=identify(binding,process,protocol,application_version,&pid);
-    if(!error)error=OpenNtBaseServiceSnapshotCopy(service,&service_epoch,entries,&actual);
-    if(!error)*count=actual;
-    return reply(async,error);
-}
-error_status_t Server_WorkerTaskTrace(PRPC_ASYNC_STATE async,handle_t binding,HANDLE process,ULONG protocol,
-    unsigned char application_version[32],DTASKMGR_KEY *key,ULONG *coverage,
-    ULONG *count,WORKER_TRACE_NODE **entries)
-{
-    uint32_t actual=0,flags=0;
-    DWORD pid,error;
-    if(!coverage || !count || !entries)return reply(async,ERROR_INVALID_PARAMETER);
-    *coverage=0;*count=0;*entries=NULL;
-    if(!key)return reply(async,ERROR_INVALID_PARAMETER);
-    error=identify(binding,process,protocol,application_version,&pid);
-    if(!error)error=OpenNtBaseServiceTaskTrace(service,key,&flags,entries,&actual);
-    if(!error){*coverage=flags;*count=actual;}
-    return reply(async,error);
-}
-error_status_t Server_ObserveNativeCreationAsync(PRPC_ASYNC_STATE async,handle_t binding,HANDLE reporter,
-    ULONG protocol,unsigned char application_version[32],HANDLE child,ULONG flags,hyper *node)
-{
-    if(!node)return reply(async,ERROR_INVALID_PARAMETER);
-    *node=0;
-    DWORD pid,error=identify(binding,reporter,protocol,application_version,&pid);
-    uint64_t identity=0;
-    if(!error)error=OpenNtBaseServiceObserveNativeCreation(service,reporter,child,flags,&identity);
-    if(!error)*node=(hyper)identity;
-    return reply(async,error);
-}
-error_status_t Server_ObserveDosEventAsync(PARTICIPANT,ULONG protocol,
-    unsigned char application_version[32],const common_dos_observation *fact,ULONG gap)
-{
-    DWORD pid,result;
-    result=identify(binding,process,protocol,application_version,&pid);
-    if(!result && (!fact || gap>1))result=ERROR_INVALID_PARAMETER;
-    if(!result)result=OpenNtBaseServiceObserveDosEvent(connection,pid,generation,fact,gap!=0);
-    return reply(async,result);
-}
-error_status_t Server_CloseManagementNode(PRPC_ASYNC_STATE async,handle_t binding,HANDLE process,ULONG protocol,
-    unsigned char application_version[32],DTASKMGR_KEY *key)
-{
-    if(!key)return reply(async,ERROR_INVALID_PARAMETER);
-    DWORD pid,error=identify(binding,process,protocol,application_version,&pid);
-    if(error)return reply(async,error);
-    error=OpenNtBaseServiceCloseManagementNode(service,key);
-    check_empty(FALSE);
-    return reply(async,error);
-}
-error_status_t Server_BindWowTask(PARTICIPANT,ULONG task,USHORT htask,hyper *identity)
-{
-    *identity=0;
-    REQUEST(BindWowTask,task,htask,(uint64_t *)identity);
-}
-error_status_t Server_RetireWowTask(PARTICIPANT,hyper identity)
-{
-    REQUEST(RetireWowTask,(uint64_t)identity);
-}
-error_status_t Server_TakeWowTaskClose(PARTICIPANT,hyper *identity)
-{
-    *identity=0;
-    REQUEST(TakeWowTaskClose,(uint64_t *)identity);
-}
-error_status_t Server_FailWowTaskClose(PARTICIPANT,hyper identity)
-{
-    REQUEST(FailWowTaskClose,(uint64_t)identity);
-}
-error_status_t Server_ReportConsoleMembers(PARTICIPANT,ULONG count,ULONG *members)
-{
-    REQUEST(ReportConsoleMembers,count,members);
-}
-error_status_t Server_GetNextNativeCommand(handle_t binding,VDM_CONNECTION connection,HANDLE process,
-    ULONG generation,VDM_NATIVE *start,HANDLE *caller_process,HANDLE *execution,HANDLE *frontend,ULONG *request,ULONG *caller_generation)
-{
-    DWORD pid,error;
-    ZeroMemory(start,sizeof(*start));*caller_process=NULL;*execution=NULL;*frontend=NULL;*request=0;*caller_generation=0;
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    return error ? error : OpenNtBaseServiceGetNextNativeCommand(connection,pid,generation,
-        start,caller_process,execution,frontend,request,caller_generation);
-}
-error_status_t Server_NativeStartupResult(PARTICIPANT,ULONG caller_generation,ULONG request,ULONG status,HANDLE target,HANDLE receipt)
-{
-    REQUEST(NativeStartupResult,
-        caller_generation,request,status,target,receipt);
-}
-error_status_t Server_WorkerFrontendCapability(PARTICIPANT,HANDLE *capability)
-{
-    *capability=NULL;
-    REQUEST(WorkerFrontendCapability,capability);
-}
-error_status_t Server_AcquireConsoleContext(PARTICIPANT,HANDLE frontend,HANDLE *capability)
-{
-    *capability=NULL;
-    REQUEST(AcquireConsoleContext,
-        frontend,capability);
-}
-error_status_t Server_RegisterNativeBackend(PARTICIPANT,HANDLE frontend)
-{
-    DWORD pid,error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error && !frontend)error=ERROR_INVALID_PARAMETER;
-    if(!error)error=OpenNtBaseServiceRegisterNativeBackend(connection,pid,generation,frontend);
-    return reply(async,error);
-}
-error_status_t Server_RequestParticipantExit(PARTICIPANT,ULONG exit_scope)
-{
-    REQUEST(RequestParticipantExit,exit_scope);
-}
-error_status_t Server_WorkerIoCheckpoint(PARTICIPANT,ULONG reason,ULONG request,ULONG *decision)
-{
-    *decision=WORKER_IO_KEEP;
-    REQUEST(WorkerIoCheckpoint,reason,request,decision);
-}
-error_status_t Server_WorkerIoTransition(PARTICIPANT,ULONG action)
-{
-    REQUEST(WorkerIoTransition,action);
-}
-error_status_t Server_OpenNativeBackend(PARTICIPANT,HANDLE *release)
-{
-    DWORD pid,error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    *release=NULL;
-    if(!error)error=OpenNtBaseServiceRegisterNativeBackend(connection,pid,generation,NULL);
-    if(!error)error=OpenNtBaseServiceWorkerIoReleaseEvent(connection,pid,generation,release);
-    return reply(async,error);
-}
-error_status_t Server_CompleteWorkerChannel(PARTICIPANT,ULONG request,ULONG exit_code,ULONG io_error,ULONG io_flags)
-{
-    REQUEST(CompleteNativeRequest,request,exit_code,io_error,io_flags);
-}
-error_status_t Server_BindNativeTarget(PARTICIPANT,ULONG request,HANDLE target,HANDLE receipt)
-{
-    REQUEST(BindNativeTarget,request,target,receipt);
-}
-error_status_t Server_RegisterFrontendRoot(PARTICIPANT,HANDLE capability,common_frontend_key *key,HANDLE *changed)
-{
-    ZeroMemory(key,sizeof(*key));*changed=NULL;
-    DWORD pid,error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceRegisterFrontendRoot(connection,pid,generation,capability,key,changed);
-    return reply(async,error);
-}
-error_status_t Server_RegisterFrontendLease(PARTICIPANT,common_frontend_key key,LONGLONG console_window,ULONG creator_pid,ULONG borrowed,
-    HANDLE restored)
-{
-    DWORD pid,error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceValidateNativeFrontend(connection,pid,generation,&key);
-    if(!error)error=OpenNtBaseServiceRegisterFrontendLease(connection,pid,generation,
-        (uint64_t)console_window,creator_pid,borrowed!=0,restored);
-    return reply(async,error);
-}
-error_status_t Server_FrontendJoinCandidate(PARTICIPANT,common_frontend_key key,ULONG *nonce,ULONG *candidate_pid)
-{
-    DWORD pid,error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    *nonce=*candidate_pid=0;
-    if(!error)error=OpenNtBaseServiceValidateNativeFrontend(connection,pid,generation,&key);
-    if(!error)error=OpenNtBaseServiceFrontendJoinCandidate(connection,pid,generation,nonce,candidate_pid);
-    return reply(async,error);
-}
-error_status_t Server_FrontendJoinDecision(PARTICIPANT,common_frontend_key key,ULONG nonce,ULONG same_console)
-{
-    DWORD pid,error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceValidateNativeFrontend(connection,pid,generation,&key);
-    if(!error)error=OpenNtBaseServiceFrontendJoinDecision(connection,pid,generation,nonce,same_console!=0);
-    return reply(async,error);
-}
-error_status_t Server_FrontendNotice(PARTICIPANT,common_frontend_key key,ULONG action)
-{
-    DWORD pid,error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error && (action==FE_NOTICE_READY || action==FE_NOTICE_RESTORED || action==FE_NOTICE_QUIESCED))
-        error=OpenNtBaseServiceValidateNativeFrontend(connection,pid,generation,&key);
-    if(!error)switch(action) {
-    case FE_NOTICE_READY: error=OpenNtBaseServiceFrontendLeaseReady(connection,pid,generation);break;
-    case FE_NOTICE_RESTORED: error=OpenNtBaseServiceFrontendConsoleRestored(connection,pid,generation);break;
-    case FE_NOTICE_QUIESCED: error=OpenNtBaseServiceFrontendCloseQuiesced(connection,pid,generation);break;
-    case FE_NOTICE_DETACHED: error=OpenNtBaseServiceFrontendIoDisconnectedInstance(connection,pid,generation,&key);break;
-    case FE_NOTICE_CLOSE: error=OpenNtBaseServiceCloseFrontendInstance(connection,pid,generation,&key);break;
-    case FE_NOTICE_UNREGISTER: error=OpenNtBaseServiceUnregisterFrontendInstance(connection,pid,generation,&key);break;
-    default: error=ERROR_INVALID_PARAMETER;
+    AUTH;
+    if(!error && (action==FE_NOTICE_QUIESCED || action==FE_NOTICE_RESTORED || action==FE_NOTICE_READY))
+        error=OpenNtBaseServiceValidateNativeFrontend(OWNER,&key);
+    if(!error)switch(action){
+    case FE_NOTICE_DETACHED:error=OpenNtBaseServiceFrontendIoDisconnectedInstance(OWNER,&key);break;
+    case FE_NOTICE_CLOSE:error=OpenNtBaseServiceCloseFrontendInstance(OWNER,&key);break;
+    case FE_NOTICE_UNREGISTER:error=OpenNtBaseServiceUnregisterFrontendInstance(OWNER,&key);break;
+    case FE_NOTICE_QUIESCED:error=OpenNtBaseServiceFrontendCloseQuiesced(OWNER);break;
+    case FE_NOTICE_RESTORED:error=OpenNtBaseServiceFrontendConsoleRestored(OWNER);break;
+    case FE_NOTICE_READY:error=OpenNtBaseServiceFrontendLeaseReady(OWNER);break;
+    default:error=ERROR_INVALID_PARAMETER;
     }
-    return reply(async,error);
+    return finish(call,error);
 }
-error_status_t Server_JoinFrontend(PARTICIPANT,HANDLE capability,HANDLE execution,HANDLE *root,ULONG *root_generation)
+error_status_t Server_RetireWorkerlessFrontend(ROOT,DWORD *retired)
+{ FORWARD(RetireFrontendInstance,&key,retired); }
+error_status_t Server_FrontendRequest(ROOT,DWORD *request,HANDLE *worker)
+{ FORWARD(FrontendRequestInstance,&key,request,worker); }
+error_status_t Server_AttachFrontendRequest(ROOT,DWORD request,HANDLE channel,HANDLE ready)
+{ FORWARD(AttachFrontendRequestInstance,&key,request,channel,ready); }
+error_status_t Server_WaitFrontend(PEER,HANDLE *channel,HANDLE *frontend,DWORD *ticket,HANDLE *ready)
+{ FORWARD(WaitFrontend,channel,frontend,ticket,ready); }
+error_status_t Server_WorkerIoCheckpoint(PEER,DWORD reason,DWORD request,DWORD *decision)
+{ FORWARD(WorkerIoCheckpoint,reason,request,decision); }
+error_status_t Server_WorkerIoTransition(PEER,DWORD action)
+{ FORWARD(WorkerIoTransition,action); }
+
+error_status_t Server_StartNativeWorker(PEER,DWORD type,HANDLE *worker)
+{ FORWARD(StartNativeWorker,type,worker); }
+error_status_t Server_OpenNativeBackend(PEER,HANDLE *release)
 {
-    *root=NULL;*root_generation=0;
-    REQUEST(JoinFrontend,capability,execution,root,root_generation);
+    AUTH;
+    if(!error)error=OpenNtBaseServiceRegisterNativeBackend(OWNER,NULL);
+    if(!error)error=OpenNtBaseServiceWorkerIoReleaseEvent(OWNER,release);
+    return finish(call,error);
 }
-error_status_t Server_RetireWorkerlessFrontend(PARTICIPANT,common_frontend_key key,ULONG *retired)
+error_status_t Server_RegisterNativeBackend(PEER,HANDLE frontend)
+{ FORWARD(RegisterNativeBackend,frontend); }
+error_status_t Server_SubmitNativeRequest(PEER,DWORD operation,HANDLE frontend,
+    VDM_NATIVE *start,HANDLE *target,HANDLE *receipt,DWORD *request)
+{ FORWARD(SubmitNativeRequest,operation,frontend,start,target,receipt,request); }
+error_status_t Server_GetNextNativeCommand(PEER_ARGS,VDM_NATIVE *start,HANDLE *caller,
+    HANDLE *execution,HANDLE *frontend,DWORD *request,DWORD *ticket)
 {
-    if(!retired)return reply(async,ERROR_INVALID_PARAMETER);
-    *retired=0;
-    REQUEST(RetireFrontendInstance,&key,retired);
+    AUTH;
+    return error ? error : OpenNtBaseServiceGetNextNativeCommand(OWNER,start,caller,
+        execution,frontend,request,ticket);
 }
-error_status_t Server_RequestFrontend(PARTICIPANT,HANDLE capability)
+error_status_t Server_BindNativeTarget(PEER,DWORD request,HANDLE target,HANDLE receipt)
+{ FORWARD(BindNativeTarget,request,target,receipt); }
+error_status_t Server_NativeStartupResult(PEER,DWORD ticket,DWORD request,DWORD status,
+    HANDLE target,HANDLE receipt)
+{ FORWARD(NativeStartupResult,ticket,request,status,target,receipt); }
+error_status_t Server_CompleteWorkerChannel(PEER,DWORD request,DWORD code,DWORD io_error,DWORD flags)
+{ FORWARD(CompleteNativeRequest,request,code,io_error,flags); }
+error_status_t Server_FinishNativeRequest(PEER,DWORD request,DWORD *code,DWORD *completed)
+{ FORWARD(FinishNativeRequest,request,code,completed); }
+
+error_status_t Server_First(PEER,DWORD *first)
+{ FORWARD(First,first); }
+static DWORD copy_attachment(HANDLE source,HANDLE *out)
 {
-    REQUEST(RequestFrontend,capability);
+    HANDLE self=GetCurrentProcess();
+    *out=NULL;
+    return source ? win32_handle_duplicate(self,source,self,out) : 0;
 }
-error_status_t Server_FrontendRequest(PARTICIPANT,common_frontend_key key,ULONG *request,HANDLE *worker)
+error_status_t Server_Check(PEER,VDM_CHECK *input,DWORD nf,HANDLE *files,DWORD np,HANDLE *pipes,
+    HANDLE *parent,DWORD *receipt,VDM_CHECK_RESULT *output)
 {
-    *request=0;*worker=NULL;
-    REQUEST(FrontendRequestInstance,&key,request,worker);
-}
-error_status_t Server_AttachFrontendRequest(PARTICIPANT,common_frontend_key key,ULONG request,HANDLE channel,HANDLE ready)
-{
-    REQUEST(AttachFrontendRequestInstance,&key,request,channel,ready);
-}
-error_status_t Server_WaitFrontend(PARTICIPANT,HANDLE *pipe,HANDLE *frontend,ULONG *frontend_generation,HANDLE *ready)
-{
-    *pipe=NULL;*frontend=NULL;*frontend_generation=0;*ready=NULL;
-    REQUEST(WaitFrontend,
-        pipe,frontend,frontend_generation,ready);
-}
-error_status_t Server_First(PARTICIPANT,ULONG *first)
-{
-    *first=0;
-    REQUEST(First,first);
-}
-error_status_t Server_RegisterWowExec(PARTICIPANT,ULONG window)
-{
-    REQUEST(RegisterWowExec,window);
-}
-error_status_t Server_WowStarted(PARTICIPANT,ULONG task)
-{
-    REQUEST(WowStarted,task);
-}
-error_status_t Server_WowStartup(PARTICIPANT,ULONG parent_receipt,HANDLE *event,ULONG *started)
-{
-    DWORD pid;
-    BOOL value=FALSE;
-    RPC_STATUS status;
-    *event=NULL; *started=0;
-    status=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if (status) return reply(async,status);
-    /* Service returns an owned wait-only duplicate; RPC consumes that copy. */
-    status=OpenNtBaseServiceWowStartup(connection,pid,generation,parent_receipt,event,&value);
-    if (!status) *started=value ? 1u : 0u;
-    return reply(async,status);
-}
-error_status_t Server_Check(PARTICIPANT,VDM_CHECK *input,ULONG nf,HANDLE *files,ULONG np,HANDLE *pipes,
-    HANDLE *parentEvent,ULONG *parentReceipt,VDM_CHECK_RESULT *output)
-{
-    DWORD pid,error;
-    uint32_t parent_receipt=0;
-    HANDLE parent_event=NULL;
-    *parentEvent=NULL;*parentReceipt=0;ZeroMemory(output,sizeof(*output));
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if (error) return reply(async,error);
-    HANDLE streams[3]={0};
-    ULONG used=0;
-    for(unsigned i=0;i<3;i++) {
-        ULONG slot=input->streams[i];
+    AUTH;
+    HANDLE streams[3]={0},event=NULL;
+    uint32_t token=0;
+    for(unsigned i=0;!error && i<3;i++){
+        DWORD slot=input->streams[i];
         if(!slot)continue;
-        if(slot<=nf)streams[i]=files[slot-1];
-        else if(slot>3 && slot<=3+np)streams[i]=pipes[slot-4];
-        else return reply(async,ERROR_INVALID_PARAMETER);
-        used|=1u<<(slot-1);
+        if(slot<=nf && files)streams[i]=files[slot-1];
+        else if(slot>3 && slot<=3+np && pipes)streams[i]=pipes[slot-4];
+        if(!streams[i])error=ERROR_INVALID_HANDLE;
     }
-    if(used!=((1u<<nf)-1 | ((1u<<np)-1)<<3))
-        return reply(async,ERROR_INVALID_PARAMETER);
-    error=OpenNtBaseServiceCheck(connection,pid,generation,input,streams,output,
-        &parent_event,&parent_receipt);
-    if(!error && parent_event)
-        error=win32_handle_duplicate(GetCurrentProcess(),parent_event,GetCurrentProcess(),parentEvent);
-    if (!error) *parentReceipt=(ULONG)parent_receipt;
-    return reply(async,error);
+    if(!error)error=OpenNtBaseServiceCheck(OWNER,input,streams,output,&event,&token);
+    if(!error)error=copy_attachment(event,parent);
+    *receipt=error ? 0 : token;
+    return finish(call,error);
 }
-error_status_t Server_Get(PARTICIPANT,VDM_GET *input,HANDLE *wait,HANDLE pipes[3],HANDLE files[3],VDM_GET_RESULT *output)
+error_status_t Server_StartVdmWorker(PEER,DWORD chars,WCHAR *environment,DWORD show,
+    HANDLE frontend,HANDLE *worker,HANDLE *parent,DWORD *receipt)
 {
-    DWORD pid,error;
-    ULONG count=0;
-    HANDLE event=NULL,standard[3]={0};
+    AUTH;
+    *worker=*parent=NULL;
+    *receipt=0;
+    if(!error)error=OpenNtBaseServiceStartVdmWorker(OWNER,chars,environment,show,frontend,worker,parent,receipt);
+    return finish(call,error);
+}
+error_status_t Server_Get(PEER,VDM_GET *input,HANDLE *wait,HANDLE *pipes,HANDLE *files,
+    VDM_GET_RESULT *output)
+{
+    DWORD pid,error=broker_rpc_peer_process(&rpc_scope,binding,process,&pid),count=0;
+    HANDLE streams[3]={0},borrowed=NULL;
     *wait=NULL;
     ZeroMemory(output,sizeof(*output));
-    ZeroMemory(pipes,3*sizeof(HANDLE));
-    ZeroMemory(files,3*sizeof(HANDLE));
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceGet(connection,pid,generation,input,output,&event,standard,&count);
-    if(error)return reply(async,error);
-
-    /* RPC consumes output handles. The event stays with BaseSrv. Get
-     * transfers each distinct stream once, so duplicate only aliases. */
-    if(event)error=win32_handle_duplicate(GetCurrentProcess(),event,GetCurrentProcess(),wait);
-    for(ULONG i=0;i<count;i++) {
-        HANDLE h=standard[i];
-        if(!h)continue;
-        HANDLE *slot=GetFileType(h)==FILE_TYPE_PIPE ? &pipes[i] : &files[i];
-        ULONG j=0;
-        while(j<i && standard[j]!=h)++j;
-        if(j==i)*slot=h;
-        else if(!error)error=win32_handle_duplicate(GetCurrentProcess(),h,GetCurrentProcess(),slot);
-    }
-    if(error) {
-        OpenNtBaseReleaseGetCommand(output);
-        if(*wait)CloseHandle(*wait);
-        *wait=NULL;
-        for(ULONG i=0;i<count;i++) {
-            if(pipes[i])CloseHandle(pipes[i]);
-            if(files[i])CloseHandle(files[i]);
-            pipes[i]=files[i]=NULL;
+    if(!error)error=OpenNtBaseServiceGet(OWNER,input,output,&borrowed,streams,&count);
+    if(!error)error=copy_attachment(borrowed,wait);
+    /* Each RPC slot consumes its own reference, even when several streams
+     * shared a single receipt. Keep only first occurrences on failure. */
+    for(unsigned i=0;i<3;i++){
+        pipes[i]=files[i]=NULL;
+        for(unsigned j=0;j<i && streams[i];j++)if(streams[j]==streams[i]){
+            streams[i]=NULL;
+            if(!error)error=copy_attachment(streams[j],&streams[i]);
+            break;
         }
     }
-    return reply(async,error);
+    for(unsigned i=0;i<3;i++)if(streams[i]){
+        if(error)CloseHandle(streams[i]);
+        else if(GetFileType(streams[i])==FILE_TYPE_PIPE)pipes[i]=streams[i];
+        else files[i]=streams[i];
+    }
+    if(error){
+        if(*wait)CloseHandle(*wait);
+        *wait=NULL;
+        OpenNtBaseReleaseGetCommand(output);
+    }
+    return finish(call,error);
 }
-error_status_t Server_Exit(PARTICIPANT,ULONG isWow,ULONG wowTask,ULONG *closeWorkerWait)
+error_status_t Server_Exit(PEER,DWORD wow,DWORD task,DWORD *close_wait)
 {
-    if(!closeWorkerWait || isWow>1)return reply(async,ERROR_INVALID_PARAMETER);
-    *closeWorkerWait=0;
-    REQUIRE_PEER();
+    AUTH;
     BOOL close=FALSE;
-    error=OpenNtBaseServiceExit(connection,pid,generation,(BOOL)isWow,wowTask,&close);
-    if(!error)*closeWorkerWait=close!=FALSE;
-    return reply(async,error);
+    if(!error)error=OpenNtBaseServiceExit(OWNER,wow,task,&close);
+    *close_wait=close;
+    return finish(call,error);
 }
-error_status_t Server_ExitCode(PARTICIPANT,ULONG parentReceipt,ULONG *exitCode)
+error_status_t Server_ExitCode(PEER,DWORD receipt,DWORD *code)
+{ FORWARD(ExitCode,receipt,code); }
+error_status_t Server_Reenter(PEER,DWORD increment)
+{ FORWARD(Reenter,increment); }
+error_status_t Server_RegisterWowExec(PEER,DWORD window)
+{ FORWARD(RegisterWowExec,window); }
+error_status_t Server_WowStarted(PEER,DWORD task)
+{ FORWARD(WowStarted,task); }
+error_status_t Server_WowStartup(PEER,DWORD receipt,HANDLE *event,DWORD *started)
 {
-    if(!exitCode || !parentReceipt)return reply(async,ERROR_INVALID_PARAMETER);
-    *exitCode=0;
-    REQUEST(ExitCode,parentReceipt,exitCode);
+    AUTH;
+    BOOL ready=FALSE;
+    *event=NULL;
+    if(!error)error=OpenNtBaseServiceWowStartup(OWNER,receipt,event,&ready);
+    *started=ready;
+    return finish(call,error);
 }
-error_status_t Server_Reenter(PARTICIPANT,ULONG increment)
+error_status_t Server_BindWowTask(PEER,DWORD task,USHORT htask,hyper *identity)
 {
-    REQUEST(Reenter,increment);
+    AUTH;
+    uint64_t id=0;
+    if(!error)error=OpenNtBaseServiceBindWowTask(OWNER,task,htask,&id);
+    *identity=id;
+    return finish(call,error);
 }
-error_status_t Server_Disconnect(PRPC_ASYNC_STATE async,handle_t binding,HANDLE process,ULONG generation,VDM_CONNECTION *connection)
+error_status_t Server_RetireWowTask(PEER,hyper identity)
+{ FORWARD(RetireWowTask,identity); }
+error_status_t Server_TakeWowTaskClose(PEER,hyper *identity)
 {
-    DWORD pid,result=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if (!result && !OpenNtBaseServicePeer(*connection,pid,generation)) result=ERROR_ACCESS_DENIED;
-    if (!result) result=OpenNtBaseServiceDisconnect(*connection);
-    if (!result) *connection=NULL;
-    if (!result) check_empty(FALSE);
-    return reply(async,result);
+    AUTH;
+    uint64_t id=0;
+    if(!error)error=OpenNtBaseServiceTakeWowTaskClose(OWNER,&id);
+    *identity=id;
+    return finish(call,error);
 }
-error_status_t Server_RegisterEmbeddedFrontend(PARTICIPANT,LONGLONG vm,LONGLONG incarnation,common_frontend_key *key,
-    HANDLE *notification,HANDLE *changed)
+error_status_t Server_FailWowTaskClose(PEER,hyper identity)
+{ FORWARD(FailWowTaskClose,identity); }
+
+error_status_t Server_ObserveDosEventAsync(PEER,VERSION,const common_dos_observation *fact,DWORD gap)
 {
-    common_frontend_location location={(uint64_t)vm,(uint64_t)incarnation};
-    DWORD pid,error;
-    ZeroMemory(key,sizeof(*key));*changed=NULL;*notification=NULL;
-    error=broker_rpc_peer_process(&scope,binding,process,&pid);
-    if(!error)error=OpenNtBaseServiceRegisterEmbeddedFrontend(connection,pid,generation,
-        &location,key,notification,changed);
-    return reply(async,error);
+    AUTH;
+    if(!error)error=verify_version(protocol,application_version);
+    if(!error)error=OpenNtBaseServiceObserveDosEvent(OWNER,fact,gap);
+    return finish(call,error);
+}
+error_status_t Server_ObserveNativeCreationAsync(VISITOR,HANDLE child,DWORD flags,hyper *node)
+{
+    DWORD pid,error=VISIT;
+    HANDLE reporter=process;
+    uint64_t identity=0;
+    if(!error)error=OpenNtBaseServiceObserveNativeCreation(service,reporter,child,flags,&identity);
+    *node=identity;
+    return finish(call,error);
+}
+error_status_t Server_TaskSnapshot(VISITOR,DWORD *count,DTASKMGR_WORKER **entries)
+{
+    DWORD pid,error=VISIT;
+    uint32_t n=0;
+    uint64_t epoch;
+    *entries=NULL;
+    if(!error)error=OpenNtBaseServiceSnapshotCopy(service,&epoch,entries,&n);
+    *count=n;
+    return finish(call,error);
+}
+error_status_t Server_WorkerTaskTrace(VISITOR,DTASKMGR_KEY *key,DWORD *coverage,
+    DWORD *count,WORKER_TRACE_NODE **entries)
+{
+    DWORD pid,error=VISIT;
+    uint32_t flags=0,n=0;
+    *entries=NULL;
+    if(!error)error=OpenNtBaseServiceTaskTrace(service,key,&flags,entries,&n);
+    *coverage=flags;
+    *count=n;
+    return finish(call,error);
+}
+error_status_t Server_CloseManagementNode(VISITOR,DTASKMGR_KEY *key)
+{
+    DWORD pid,error=VISIT;
+    if(!error)error=OpenNtBaseServiceCloseManagementNode(service,key);
+    return finish(call,error);
 }

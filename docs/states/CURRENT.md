@@ -2,18 +2,18 @@
 
 ## Current Work
 
-**Active: M0 T513 S26** — NTSRV candidate delivered for review.
+**Active: M0 T513 S26** — NTSRV replacement from consumer contracts.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S26 Ordinary Mode, P2–P8 |
+| Identifier Mode | M0 T513 S26 Ordinary Mode, P9–P12 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved P2–P8 including RPC and consumer redesign, Large delivery and push. |
+| Admission And Approval | Owner approved a new clean implementation. P9 contracts, P10 rebuild, P11 verification, P12 delivery. |
 | Objective | Rebuild NTSRV from empty against live contracts. Challenge 3000 physical lines. |
 | Non-goals | No displaced complexity, weakened tests or mirror growth. |
-| Reference Baseline | c30a727a34, 8400 lines. [Prior S17](../etc/evidence/t513-s17.md). |
+| Reference Baseline | f7fb922643, 7196 lines. [Prior S17](../etc/evidence/t513-s17.md). |
 | Files And ABI Surface | src/ntsrv-exe, RPC and consumer contracts, service fixtures and build. |
 | Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
 | Verification | Layered Large via tools/delivery.cmd, governance, release and remote verification. |
@@ -27,11 +27,10 @@
 
 ## S26 Delivery Record
 
-[S26](../etc/evidence/t513-s26.md) started from an empty directory and
-retained parts of the earlier implementation. NTSRV reached 7196 of 8400
-lines. The 3000-line goal and a complete rewrite remain unmet. Project
-code fell by 1223 lines. No mirror delta. Final t513s26c from-F Large
-passed 46/46 in 313272 ms with both destinations verified. T513 remains
+[S26](../etc/evidence/t513-s26.md) P11 rebuilt the service behind existing
+declarations. From 7196 to 4027 lines, no mirror delta. The 3000-line
+challenge remains unmet. t513s26i from-F Large passed 46/46 in 280427 ms
+with both destinations verified. P12 reviews snapshot cost. T513 remains
 open. S27 has not started.
 
 ## S25 Closure Record
