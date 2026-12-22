@@ -2,28 +2,28 @@
 
 ## Current Work
 
-**Active: M0 T513 S14** - F ntcon-exe, P1 design review.
+**Active: M0 T513 S14** - F ntcon-exe, P8 delivery for owner review.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S14 Ordinary Mode, P1 |
+| Identifier Mode | M0 T513 S14 Ordinary Mode, P2-P8 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S13 and requested parallel audit and a from-empty plan before implementation. |
+| Admission And Approval | Owner approved direct from-empty reconstruction targeting 1000 physical C/header lines with full functionality. |
 | Objective | Derive the minimum native frontend from current producers, consumers and failure contracts. |
-| Non-goals | No implementation, protocol changes, mirror edits or S15 admission. |
+| Non-goals | No mirror edits, relocation of complexity or S15 admission. |
 | Reference Baseline | 1f33e3f8c0, 4166 C/header lines in ntcon-exe. |
 | Files And ABI Surface | F native frontend, E service and channel, D broker and wire, B video and input, pinned Window API. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Trace production and fixture edges, count physical lines, check governance. |
-| Expected Markers | Ownership map, cost model, failure and acceptance plan. |
+| Verification | Focused input, transport, restoration and VT tests. t513s14f Large 47/47, 904 unit executions and 48 paired starts. |
+| Expected Markers | NTCON 4166 to 2675 (1675 above challenge), production -1477, all code -1305, C1 and C2 unchanged. |
 | Asset Needs | Current sources and S12/S13 evidence. |
 | Reporting Requirements | [S14 audit](../etc/evidence/t513-s14.md) and owner review. |
-| Stop Conditions | Wait for approval before implementation. |
-| Exit Criteria | Detailed design with non-overlapping estimates and measured baseline. |
-| Original Owner Request | Close S13, admit S14 and audit NTCON in parallel from first principles. |
+| Stop Conditions | Preserve service authority and all input, publication and restoration contracts. |
+| Exit Criteria | Reduce total code, seven quality checks, latency review, layered Large and synchronized main. |
+| Original Owner Request | Rebuild NTCON from an empty directory and challenge 1000 lines without shifting complexity. |
 | Similar-Issue Sweep | Console, Window, CAF, worker handoff, input return, management and teardown. |
 
 ## S13 Closure Record

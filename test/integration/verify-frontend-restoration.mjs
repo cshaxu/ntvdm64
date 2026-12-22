@@ -6,13 +6,18 @@ import { requirePrivateDesktop } from './observation/runtime-package.mjs';
 
 const { Observer, Fixture, Report } = fixtureOptions(['Observer', 'Report'], ['Fixture']);
 const observer = fs.realpathSync(Observer);
+const report = buildOwnedPath(Report);
+if (!Fixture) {
+    const { buildUnitTargets } = await import('../support/unit/unit-targets.mjs');
+    const built = await buildUnitTargets('x64', 'frontend', ['console-frame-failure-test.exe'], report + '.build');
+    assert.equal(built.exit, 0, 'Restoration fixture build failed');
+}
 const image = fs.realpathSync(Fixture ?? path.join(repo,
     'build/.ninja/msvc-x64-release/frontend/console-frame-failure-test.exe'));
 const build = fs.realpathSync(path.join(repo, 'build'));
 const relative = path.relative(build, image);
 assert(relative && !relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative),
     'Require a build fixture');
-const report = buildOwnedPath(Report);
 const evidence = ['', '.console.txt', '.environment.txt', '.inputs.json', '.stdout.txt', '.stderr.txt'];
 assert(evidence.every(suffix => !fs.existsSync(report + suffix)), 'Require fresh restoration evidence');
 requirePrivateDesktop(observer, report + '.environment.txt');

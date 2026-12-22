@@ -29,7 +29,6 @@ if(NTVDM_COMPONENT STREQUAL "frontend")
   get_target_property(flags image_console_frame_failure_test_exe FAMILY_LINK_FLAGS)
   list(REMOVE_ITEM inputs "obj/tests/console_frame_failure.obj")
   list(PREPEND inputs "obj/tests/frontend_frame_codepage.obj")
-  list(PREPEND inputs "obj/frontend/console_frontend.obj")
   family_image("frontend-frame-codepage-test.exe" "${flags}" ${inputs})
   add_custom_target(frame-codepage DEPENDS "${CMAKE_BINARY_DIR}/frontend-frame-codepage-test.exe")
   family_diagnostic(console-grid ntcon.exe obj/opennt-abi-host-compat/console_grid.obj

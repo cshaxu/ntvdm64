@@ -1,367 +1,272 @@
 #include "window_keyboard.h"
 
-#define KEY_LOCK_BITS (CAPSLOCK_ON | NUMLOCK_ON | SCROLLLOCK_ON)
-
-BOOL frontend_keyboard_key_identity(const KEY_EVENT_RECORD *key,unsigned *identity)
-{
-    unsigned scan;
-    if(!key || !identity)return FALSE;
-    scan=key->wVirtualScanCode;
-    if(!scan) {
-        if(!key->wVirtualKeyCode || key->wVirtualKeyCode>255)return FALSE;
-        *identity=512u+key->wVirtualKeyCode;
-        return TRUE;
-    }
-    if((scan&255u)==0u || (scan>255u && (scan&0xff00u)!=0xe000u))return FALSE;
-    *identity=(scan&255u) | ((scan>255u || (key->dwControlKeyState&ENHANCED_KEY)) ? 256u : 0u);
-    return TRUE;
-}
+typedef frontend_window_keyboard_state keyboard;
+enum { LOCKS=CAPSLOCK_ON|NUMLOCK_ON|SCROLLLOCK_ON, CTRL=LEFT_CTRL_PRESSED|RIGHT_CTRL_PRESSED,
+    ALT=LEFT_ALT_PRESSED|RIGHT_ALT_PRESSED };
 
 void frontend_console_keys_init(frontend_console_keys *keys)
 {
-    static const kvm_hotkey_registry shortcuts = {
-        {{'F', BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT, "window"}}, 1
-    };
-    kvm_hotkey_matcher_initialize(&keys->matcher, &shortcuts);
+    static const kvm_hotkey_registry caf={{{'F',BASE_KEY_MODIFIER_CONTROL|BASE_KEY_MODIFIER_ALT,"window"}},1};
+    kvm_hotkey_matcher_initialize(&keys->matcher,&caf);
 }
-
-static INPUT_RECORD *console_modifier(frontend_console_keys *keys,const kvm_input_event *event)
+/* Only Ctrl and Alt makes can outlive a console read. Preserve all native
+ * fields, including repeat count and text, when the matcher replays them. */
+static INPUT_RECORD *pending(frontend_console_batch *b,const kvm_input_event *e)
 {
-    base_key key = event->data.key.key;
-    if (key != BASE_KEY_CONTROL && key != BASE_KEY_ALT) return NULL;
-    return &keys->modifiers[key == BASE_KEY_ALT][event->data.key.flags == BASE_KEY_FLAG_EXTENDED];
+    base_key vk=e->data.key.key;
+    if(vk!=BASE_KEY_CONTROL && vk!=BASE_KEY_ALT) return NULL;
+    return b->keys->pending+2*(vk==BASE_KEY_ALT)+!!(e->data.key.flags&BASE_KEY_FLAG_EXTENDED);
 }
-
-static lib_bool console_emit(void *context,const kvm_input_event *event)
+static lib_bool forward(void *ctx,const kvm_input_event *e)
 {
-    frontend_console_batch *batch = context;
-    if (event->type == KVM_EVENT_HOTKEY) {
-        batch->window = TRUE;
-    } else {
-        INPUT_RECORD *saved = console_modifier(batch->keys, event);
-        *batch->next++ = saved && event->data.key.pressed ? *saved : *batch->current;
+    frontend_console_batch *b=ctx;
+    if(e->type==KVM_EVENT_HOTKEY) b->window=TRUE;
+    else {
+        INPUT_RECORD *saved=pending(b,e);
+        *b->next++=saved && e->data.key.pressed ? *saved : *b->current;
     }
     return LIB_TRUE;
 }
-
-DWORD frontend_console_key(frontend_console_batch *batch,const INPUT_RECORD *record)
+DWORD frontend_console_key(frontend_console_batch *b,const INPUT_RECORD *record)
 {
-    const KEY_EVENT_RECORD *key = &record->Event.KeyEvent;
-    DWORD state = key->dwControlKeyState;
-    kvm_input_event event = {0};
-    INPUT_RECORD *saved;
-
-    event.type = KVM_EVENT_KEY;
-    event.data.key.pressed = key->bKeyDown != 0;
-    if (state & (LEFT_CTRL_PRESSED | RIGHT_CTRL_PRESSED)) event.data.key.modifiers |= BASE_KEY_MODIFIER_CONTROL;
-    if (state & (LEFT_ALT_PRESSED | RIGHT_ALT_PRESSED)) event.data.key.modifiers |= BASE_KEY_MODIFIER_ALT;
-    if (state & SHIFT_PRESSED) event.data.key.modifiers |= BASE_KEY_MODIFIER_SHIFT;
-    if ((state & ENHANCED_KEY) || (key->wVirtualScanCode >> 8) == 0xe0 ||
-        key->wVirtualKeyCode == VK_RCONTROL || key->wVirtualKeyCode == VK_RMENU)
-        event.data.key.flags = BASE_KEY_FLAG_EXTENDED;
-
-    /* Match modifiers by identity and side even for scan-less Console input. */
-    switch (key->wVirtualKeyCode) {
-    case VK_CONTROL: case VK_LCONTROL: case VK_RCONTROL: event.data.key.key = BASE_KEY_CONTROL; break;
-    case VK_MENU: case VK_LMENU: case VK_RMENU: event.data.key.key = BASE_KEY_ALT; break;
-    default:
-        event.data.key.key = key->wVirtualKeyCode;
-        event.data.key.scan_code = key->wVirtualScanCode & 0xff;
+    const KEY_EVENT_RECORD *k=&record->Event.KeyEvent;
+    DWORD state=k->dwControlKeyState;
+    WORD vk=k->wVirtualKeyCode;
+    kvm_input_event e={.type=KVM_EVENT_KEY};
+    e.data.key.pressed=!!k->bKeyDown;
+    e.data.key.modifiers=((state&CTRL)?BASE_KEY_MODIFIER_CONTROL:0) |
+        ((state&ALT)?BASE_KEY_MODIFIER_ALT:0) | ((state&SHIFT_PRESSED)?BASE_KEY_MODIFIER_SHIFT:0);
+    if((state&ENHANCED_KEY) || HIBYTE(k->wVirtualScanCode)==0xe0 || vk==VK_RCONTROL || vk==VK_RMENU)
+        e.data.key.flags=BASE_KEY_FLAG_EXTENDED;
+    if(vk==VK_CONTROL || vk==VK_LCONTROL || vk==VK_RCONTROL) e.data.key.key=BASE_KEY_CONTROL;
+    else if(vk==VK_MENU || vk==VK_LMENU || vk==VK_RMENU) e.data.key.key=BASE_KEY_ALT;
+    else {
+        e.data.key.key=vk;
+        e.data.key.scan_code=LOBYTE(k->wVirtualScanCode);
     }
-    saved = console_modifier(batch->keys, &event);
-    if (saved && key->bKeyDown) *saved = *record;
-    batch->current = record;
-    return kvm_hotkey_matcher_submit(&batch->keys->matcher, &event, console_emit, batch, LIB_TRUE)
-        ? ERROR_SUCCESS : ERROR_NOT_ENOUGH_MEMORY;
+    b->current=record;
+    INPUT_RECORD *save=pending(b,&e);
+    if(save && k->bKeyDown) *save=*record;
+    return kvm_hotkey_matcher_submit(&b->keys->matcher,&e,forward,b,LIB_TRUE) ? 0 : ERROR_NOT_ENOUGH_MEMORY;
 }
 
-DWORD frontend_keyboard_dispatch(frontend_keyboard_delivery *delivery,
-    const frontend_window_input *input,frontend_keyboard_sink sink,void *context)
+static BOOL reject(DWORD error) { SetLastError(error); return FALSE; }
+BOOL frontend_keyboard_key_identity(const KEY_EVENT_RECORD *k,unsigned *id)
 {
-    frontend_window_keyboard_state next;
-    INPUT_RECORD physical={0},records[FRONTEND_CONSOLE_KEY_RECORDS];DWORD count=1,error;
-    const kvm_input_event *event;
-    if(!delivery || !input || !sink)return ERROR_INVALID_PARAMETER;
-    event=&input->event;next=delivery->physical;
-    if(event->type==KVM_EVENT_SOURCE_RETIRED || event->type==KVM_EVENT_INPUT_RESET) {
-        if(next.source_identity && next.source_identity!=event->source_identity)return ERROR_SUCCESS;
-        frontend_window_keyboard_release_begin(&next,event->type==KVM_EVENT_SOURCE_RETIRED);
-        while(frontend_window_keyboard_release_next(&next,&physical)) {
-            error=sink(context,&physical,1);if(error)return error;
-            delivery->physical=next;
-        }
-        if(GetLastError()!=ERROR_NO_DATA)return GetLastError();
-        delivery->physical=next;
-        return frontend_console_keyboard_reset(&delivery->console_records);
+    if(!k || !id) return FALSE;
+    unsigned scan=k->wVirtualScanCode;
+    if(!scan) {
+        if(!k->wVirtualKeyCode || k->wVirtualKeyCode>255) return FALSE;
+        *id=512+k->wVirtualKeyCode;
+    } else {
+        if(!LOBYTE(scan) || (HIBYTE(scan) && HIBYTE(scan)!=0xe0)) return FALSE;
+        *id=LOBYTE(scan)+((HIBYTE(scan) || (k->dwControlKeyState&ENHANCED_KEY)) ? 256 : 0);
     }
-    if(event->type!=KVM_EVENT_KEY && event->type!=KVM_EVENT_TEXT)return ERROR_SUCCESS;
-    if(event->type==KVM_EVENT_TEXT) {
-        if(!event->source_identity || next.releasing ||
-            (next.source_identity && next.source_identity!=event->source_identity))
-            return ERROR_INVALID_STATE;
-        next.source_identity=event->source_identity;
-    } else if(!frontend_window_keyboard_accept(&next,event,input->control_state,input->keyboard_layout,&physical))
-        return GetLastError();
-    {
-        /* Original ntcon/HandleKeyEvent supplies character-bearing records
-         * even to VDM. ReturnUnusedKeyEvents may give those records back to
-         * a native reader, which cannot reconstruct text from scans alone. */
-        error=frontend_console_keyboard_records(&delivery->console_records,event,&physical,input->keyboard_layout,records,&count);
-        if(error)return error;
-    }
-    error=sink(context,records,count);
-    if(!error)delivery->physical=next;
-    return error;
+    return TRUE;
 }
-
-DWORD frontend_console_keyboard_reset(frontend_console_keyboard *state)
+BOOL frontend_keyboard_accept_record(keyboard *s,lib_u64 source,const KEY_EVENT_RECORD *k)
 {
-    BYTE keys[256]={0};WCHAR text[FRONTEND_CONSOLE_KEY_RECORDS];
-    if(!state)return ERROR_INVALID_PARAMETER;
-    if(state->thread && state->thread!=GetCurrentThreadId())return ERROR_INVALID_THREAD_ID;
-    if(state->layout) {
-        /* Consume a pending dead key in this owner's translation state only.
-         * No synthesized space is sent to either the guest or native Console. */
-        if(ToUnicodeEx(VK_SPACE,MapVirtualKeyExW(VK_SPACE,MAPVK_VK_TO_VSC,state->layout),
-            keys,text,ARRAYSIZE(text),0,state->layout)<0)return ERROR_INVALID_STATE;
+    if(!s || !k || !source) return reject(ERROR_INVALID_PARAMETER);
+    if(s->releasing || (s->source_identity && s->source_identity!=source)) return reject(ERROR_INVALID_STATE);
+    if(k->wVirtualScanCode || k->wVirtualKeyCode!=VK_PACKET) {
+        unsigned id;
+        if(!frontend_keyboard_key_identity(k,&id)) return reject(ERROR_INVALID_DATA);
+        s->held_count+=!!k->bKeyDown-!!s->held[id].bKeyDown;
+        s->held[id]=k->bKeyDown ? *k : (KEY_EVENT_RECORD){0};
     }
-    ZeroMemory(state,sizeof(*state));
-    return ERROR_SUCCESS;
+    s->locks=k->dwControlKeyState&LOCKS;
+    s->source_identity=source;
+    return TRUE;
 }
-
-DWORD frontend_console_keyboard_records(frontend_console_keyboard *state,
-    const kvm_input_event *event,const INPUT_RECORD *physical,HKL layout,
-    INPUT_RECORD records[FRONTEND_CONSOLE_KEY_RECORDS],DWORD *count)
+static BOOL scalar(unsigned value)
+{ return value && value<=0x10ffff && (value<0xd800 || value>0xdfff); }
+BOOL frontend_window_keyboard_record(const kvm_input_event *e,DWORD state,HKL layout,INPUT_RECORD *r)
 {
-    BYTE keys[256]={0};WCHAR text[FRONTEND_CONSOLE_KEY_RECORDS];
-    DWORD control,error,i;int length;
-    if(!state || !event || !physical || !layout || !records || !count)return ERROR_INVALID_PARAMETER;
-    *count=0;
-    if(state->thread && state->thread!=GetCurrentThreadId())return ERROR_INVALID_THREAD_ID;
-    if(state->layout && state->layout!=layout) {
-        error=frontend_console_keyboard_reset(state);if(error)return error;
-    }
-    if(event->type==KVM_EVENT_TEXT) {
-        DWORD scalar=event->data.text.scalar;
-        if(!scalar || scalar>0x10ffff || (scalar>=0xd800 && scalar<=0xdfff))return ERROR_NO_UNICODE_TRANSLATION;
-        ZeroMemory(records,2*sizeof(*records));
-        records[0].EventType=KEY_EVENT;records[0].Event.KeyEvent.bKeyDown=TRUE;
-        records[0].Event.KeyEvent.wRepeatCount=1;records[0].Event.KeyEvent.wVirtualKeyCode=VK_PACKET;
-        if(scalar<=0xffff) { records[0].Event.KeyEvent.uChar.UnicodeChar=(WCHAR)scalar;*count=1; }
-        else {
-            scalar-=0x10000;records[1]=records[0];
-            records[0].Event.KeyEvent.uChar.UnicodeChar=(WCHAR)(0xd800+(scalar>>10));
-            records[1].Event.KeyEvent.uChar.UnicodeChar=(WCHAR)(0xdc00+(scalar&1023));*count=2;
+    if(!e || !r) return reject(ERROR_INVALID_PARAMETER);
+    *r=(INPUT_RECORD){0};
+    KEY_EVENT_RECORD *k=&r->Event.KeyEvent;
+    k->dwControlKeyState=state&255;
+    k->wRepeatCount=1;
+    if(e->type==KVM_EVENT_TEXT) {
+        unsigned ch=e->data.text.scalar;
+        if(!scalar(ch) || ch>65535) return reject(ERROR_NO_UNICODE_TRANSLATION);
+        k->wVirtualKeyCode=VK_PACKET;
+        k->uChar.UnicodeChar=(WCHAR)ch;
+        k->bKeyDown=TRUE;
+    } else if(e->type==KVM_EVENT_KEY) {
+        static const struct { base_key key; WORD vk; } special[]={
+            {BASE_KEY_CONTROL,VK_CONTROL},{BASE_KEY_ALT,VK_MENU},{BASE_KEY_SHIFT,VK_SHIFT},
+            {BASE_KEY_PAUSE,VK_PAUSE},{BASE_KEY_BREAK,VK_CANCEL},{BASE_KEY_PRINT_SCREEN,VK_SNAPSHOT}};
+        WORD scan=e->data.key.scan_code;
+        if(!scan || scan>255) return reject(ERROR_INVALID_DATA);
+        k->bKeyDown=e->data.key.pressed!=0;
+        k->wVirtualScanCode=scan;
+        if(e->data.key.flags&BASE_KEY_FLAG_EXTENDED) {
+            k->dwControlKeyState|=ENHANCED_KEY;
+            scan|=0xe000;
         }
-        return ERROR_SUCCESS;
-    }
-    if(event->type!=KVM_EVENT_KEY || physical->EventType!=KEY_EVENT ||
-        physical->Event.KeyEvent.wVirtualKeyCode>255)return ERROR_INVALID_PARAMETER;
-    state->layout=layout;state->thread=GetCurrentThreadId();
-    records[0]=*physical;records[0].Event.KeyEvent.uChar.UnicodeChar=0;
-    *count=1;
-    if(!physical->Event.KeyEvent.bKeyDown)return ERROR_SUCCESS;
-    control=physical->Event.KeyEvent.dwControlKeyState;
-    keys[physical->Event.KeyEvent.wVirtualKeyCode]=0x80;
-    if(control&SHIFT_PRESSED)keys[VK_SHIFT]=0x80;
-    if(control&LEFT_CTRL_PRESSED)keys[VK_LCONTROL]=keys[VK_CONTROL]=0x80;
-    if(control&RIGHT_CTRL_PRESSED)keys[VK_RCONTROL]=keys[VK_CONTROL]=0x80;
-    if(control&LEFT_ALT_PRESSED)keys[VK_LMENU]=keys[VK_MENU]=0x80;
-    if(control&RIGHT_ALT_PRESSED)keys[VK_RMENU]=keys[VK_MENU]=0x80;
-    if(control&CAPSLOCK_ON)keys[VK_CAPITAL]=1;
-    length=ToUnicodeEx(physical->Event.KeyEvent.wVirtualKeyCode,
-        physical->Event.KeyEvent.wVirtualScanCode,keys,text,ARRAYSIZE(text),0,layout);
-    if(length>FRONTEND_CONSOLE_KEY_RECORDS)return ERROR_INSUFFICIENT_BUFFER;
-    if(length>0) {
-        for(i=0;i<(DWORD)length;++i) {
-            records[i]=*physical;records[i].Event.KeyEvent.uChar.UnicodeChar=text[i];
-            /* OpenNT keyconv.c marks all but the last character of one
-             * translation FAKE_KEYSTROKE; ntcon clears their scan. VK_PACKET
-             * retains that character-only identity at our copied boundary. */
-            if(i+1u<(DWORD)length) {
-                records[i].Event.KeyEvent.wVirtualScanCode=0;
-                records[i].Event.KeyEvent.wVirtualKeyCode=VK_PACKET;
-            }
-        }
-        *count=(DWORD)length;
-    }
-    return ERROR_SUCCESS;
-}
-
-static BOOL prospective_down(const frontend_window_keyboard_state *state,
-    unsigned scan, unsigned changed, BOOL down)
-{
-    return scan == changed ? down : state->held[scan].bKeyDown;
-}
-
-static DWORD delivered_modifiers(const frontend_window_keyboard_state *state,
-    const kvm_input_event *event, DWORD native)
-{
-    unsigned changed = event->data.key.scan_code |
-        ((event->data.key.flags & BASE_KEY_FLAG_EXTENDED) ? 256u : 0u);
-    BOOL down = event->data.key.pressed != 0;
-    DWORD result = native & KEY_LOCK_BITS, sides;
-    /* kvm-base can emit a synthetic physical chord for WM_CHAR. Its modifier
-     * facts, not the physical host state, govern that chord. Preserve side
-     * identity from delivered scans, using the UI snapshot only when no scan
-     * established it (for example a modifier already held on focus entry). */
-    if (event->data.key.modifiers & BASE_KEY_MODIFIER_CONTROL) {
-        sides = (prospective_down(state, 0x1d, changed, down) ? LEFT_CTRL_PRESSED : 0) |
-            (prospective_down(state, 0x11d, changed, down) ? RIGHT_CTRL_PRESSED : 0);
-        if (!sides) sides = native & (LEFT_CTRL_PRESSED | RIGHT_CTRL_PRESSED);
-        result |= sides ? sides : LEFT_CTRL_PRESSED;
-    }
-    if (event->data.key.modifiers & BASE_KEY_MODIFIER_ALT) {
-        sides = (prospective_down(state, 0x38, changed, down) ? LEFT_ALT_PRESSED : 0) |
-            (prospective_down(state, 0x138, changed, down) ? RIGHT_ALT_PRESSED : 0);
-        if (!sides) sides = native & (LEFT_ALT_PRESSED | RIGHT_ALT_PRESSED);
-        result |= sides ? sides : LEFT_ALT_PRESSED;
-    }
-    if (event->data.key.modifiers & BASE_KEY_MODIFIER_SHIFT) result |= SHIFT_PRESSED;
-    return result;
-}
-
-BOOL frontend_window_keyboard_record(const kvm_input_event *event,
-    DWORD control_state, HKL layout, INPUT_RECORD *record)
-{
-    KEY_EVENT_RECORD *key;
-    UINT scan, vk;
-    if (!event || !record) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    ZeroMemory(record, sizeof(*record));
-    key = &record->Event.KeyEvent;
-    key->wRepeatCount = 1;
-    key->dwControlKeyState = control_state & (RIGHT_ALT_PRESSED | LEFT_ALT_PRESSED |
-        RIGHT_CTRL_PRESSED | LEFT_CTRL_PRESSED | SHIFT_PRESSED | NUMLOCK_ON |
-        SCROLLLOCK_ON | CAPSLOCK_ON);
-    if (event->type == KVM_EVENT_TEXT) {
-        /* Original nt_rdp_normalize_key consumes one representable WCHAR.
-         * Do not truncate supplementary scalars into unrelated DOS keys. */
-        if (!event->data.text.scalar || event->data.text.scalar > 0xffffu ||
-            (event->data.text.scalar >= 0xd800u && event->data.text.scalar <= 0xdfffu)) {
-            SetLastError(ERROR_NO_UNICODE_TRANSLATION); return FALSE;
-        }
-        key->bKeyDown = TRUE;
-        key->wVirtualKeyCode = VK_PACKET;
-        key->uChar.UnicodeChar = (WCHAR)event->data.text.scalar;
-    } else if (event->type == KVM_EVENT_KEY) {
-        scan = event->data.key.scan_code;
-        if (!scan || scan > 0xffu) { SetLastError(ERROR_INVALID_DATA); return FALSE; }
-        if (event->data.key.flags & BASE_KEY_FLAG_EXTENDED) {
-            scan |= 0xe000u;
-            key->dwControlKeyState |= ENHANCED_KEY;
-        }
-        vk = MapVirtualKeyExW(scan, MAPVK_VSC_TO_VK_EX, layout);
-        /* The original nt_event special cases use generic modifier VKs.
-         * Pause and PrintScreen share historical scan identities with other
-         * keys, so preserve the normalized physical key's explicit identity. */
-        switch (event->data.key.key) {
-        case BASE_KEY_CONTROL: vk = VK_CONTROL; break;
-        case BASE_KEY_ALT: vk = VK_MENU; break;
-        case BASE_KEY_SHIFT: vk = VK_SHIFT; break;
-        case BASE_KEY_PAUSE: vk = VK_PAUSE; break;
-        case BASE_KEY_BREAK: vk = VK_CANCEL; break;
-        case BASE_KEY_PRINT_SCREEN: vk = VK_SNAPSHOT; break;
-        default: break;
-        }
-        if (!vk) { SetLastError(ERROR_INVALID_DATA); return FALSE; }
-        key->wVirtualKeyCode = (WORD)vk;
-        key->wVirtualScanCode = event->data.key.scan_code;
-        key->bKeyDown = event->data.key.pressed != 0;
-        /* No synthetic Unicode echo for an already accepted physical key. */
-    } else { SetLastError(ERROR_NOT_SUPPORTED); return FALSE; }
-    record->EventType = KEY_EVENT;
+        k->wVirtualKeyCode=(WORD)MapVirtualKeyExW(scan,MAPVK_VSC_TO_VK_EX,layout);
+        for(unsigned i=0;i<ARRAYSIZE(special);i++)
+            if(special[i].key==e->data.key.key) k->wVirtualKeyCode=special[i].vk;
+        if(!k->wVirtualKeyCode) return reject(ERROR_INVALID_DATA);
+    } else return reject(ERROR_NOT_SUPPORTED);
+    r->EventType=KEY_EVENT;
     return TRUE;
 }
 
-BOOL frontend_keyboard_accept_record(frontend_window_keyboard_state *state,
-    lib_u64 source_identity,const KEY_EVENT_RECORD *key)
+static const struct { WORD scan, vk, bit; } modifiers[]={
+    {0x1d,VK_LCONTROL,LEFT_CTRL_PRESSED},{0x11d,VK_RCONTROL,RIGHT_CTRL_PRESSED},
+    {0x38,VK_LMENU,LEFT_ALT_PRESSED},{0x138,VK_RMENU,RIGHT_ALT_PRESSED},
+    {0x2a,VK_LSHIFT,SHIFT_PRESSED},{0x36,VK_RSHIFT,SHIFT_PRESSED}};
+BOOL frontend_window_keyboard_accept(keyboard *s,const kvm_input_event *e,DWORD native,HKL layout,INPUT_RECORD *r)
 {
-    unsigned identity;
-    if (!state || !key || !source_identity) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
+    if(!s || !e || !e->source_identity) return reject(ERROR_INVALID_PARAMETER);
+    if(!frontend_window_keyboard_record(e,native,layout,r)) return FALSE;
+    if(e->type==KVM_EVENT_KEY) {
+        KEY_EVENT_RECORD *k=&r->Event.KeyEvent;
+        unsigned changed=k->wVirtualScanCode+((k->dwControlKeyState&ENHANCED_KEY)?256:0);
+        unsigned mods=e->data.key.modifiers,held=0;
+        for(unsigned i=0;i<4;i++) {
+            WORD id=modifiers[i].scan;
+            if(id==changed ? k->bKeyDown : s->held[id].bKeyDown) held|=modifiers[i].bit;
+        }
+        /* A synthetic chord owns its modifiers. Use the UI snapshot only for
+         * sides already held when this window received focus. */
+        DWORD control=k->dwControlKeyState&(LOCKS|ENHANCED_KEY);
+        if(mods&BASE_KEY_MODIFIER_SHIFT) control|=SHIFT_PRESSED;
+        if(!(held&CTRL)) held|=native&CTRL;
+        if(!(held&ALT)) held|=native&ALT;
+        if(mods&BASE_KEY_MODIFIER_CONTROL) control|=(held&CTRL) ? held&CTRL : LEFT_CTRL_PRESSED;
+        if(mods&BASE_KEY_MODIFIER_ALT) control|=(held&ALT) ? held&ALT : LEFT_ALT_PRESSED;
+        k->dwControlKeyState=control;
     }
-    if (state->releasing || (state->source_identity &&
-        state->source_identity != source_identity)) {
-        SetLastError(ERROR_INVALID_STATE); return FALSE;
-    }
-    if(!key->wVirtualScanCode && key->wVirtualKeyCode==VK_PACKET) {
-        state->source_identity=source_identity;state->locks=key->dwControlKeyState&KEY_LOCK_BITS;
+    return frontend_keyboard_accept_record(s,e->source_identity,&r->Event.KeyEvent);
+}
+void frontend_window_keyboard_release_begin(keyboard *s,BOOL retire)
+{
+    s->releasing=TRUE;
+    s->retiring|=retire;
+}
+BOOL frontend_window_keyboard_release_next(keyboard *s,INPUT_RECORD *r)
+{
+    if(!s || !r) return reject(ERROR_INVALID_PARAMETER);
+    *r=(INPUT_RECORD){0};
+    if(!s->releasing) return reject(ERROR_NO_DATA);
+    for(unsigned id=0;id<ARRAYSIZE(s->held);id++) if(s->held[id].bKeyDown) {
+        KEY_EVENT_RECORD k=s->held[id];
+        s->held[id]=(KEY_EVENT_RECORD){0};
+        --s->held_count;
+        k.bKeyDown=FALSE;
+        k.wRepeatCount=1;
+        DWORD state=s->locks|(id>=256 && id<512 ? ENHANCED_KEY : k.dwControlKeyState&ENHANCED_KEY);
+        const KEY_EVENT_RECORD *vk=s->held+512;
+        for(unsigned i=0;i<ARRAYSIZE(modifiers);i++)
+            if(s->held[modifiers[i].scan].bKeyDown || vk[modifiers[i].vk].bKeyDown) state|=modifiers[i].bit;
+        state|=(vk[VK_CONTROL].dwControlKeyState&CTRL)|(vk[VK_MENU].dwControlKeyState&ALT);
+        if(vk[VK_SHIFT].bKeyDown) state|=SHIFT_PRESSED;
+        k.dwControlKeyState=state;
+        r->EventType=KEY_EVENT;
+        r->Event.KeyEvent=k;
         return TRUE;
     }
-    if(!frontend_keyboard_key_identity(key,&identity) || identity>=ARRAYSIZE(state->held)) {
-        SetLastError(ERROR_INVALID_DATA);return FALSE;
-    }
-    state->source_identity=source_identity;state->locks=key->dwControlKeyState&KEY_LOCK_BITS;
-    if(key->bKeyDown) {
-        if(!state->held[identity].bKeyDown)++state->held_count;
-        state->held[identity]=*key;
-    } else {
-        if(state->held[identity].bKeyDown)--state->held_count;
-        ZeroMemory(&state->held[identity],sizeof(state->held[identity]));
-    }
-    return TRUE;
+    if(s->retiring) s->source_identity=0;
+    s->retiring=s->releasing=FALSE;
+    return reject(ERROR_NO_DATA);
 }
 
-BOOL frontend_window_keyboard_accept(frontend_window_keyboard_state *state,
-    const kvm_input_event *event, DWORD control_state, HKL layout, INPUT_RECORD *record)
+DWORD frontend_console_keyboard_reset(frontend_console_keyboard *s)
 {
-    if (!state || !event || !record || !event->source_identity) {
-        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
-    }
-    if (state->releasing || (state->source_identity &&
-        state->source_identity != event->source_identity)) {
-        SetLastError(ERROR_INVALID_STATE); return FALSE;
-    }
-    if (!frontend_window_keyboard_record(event, event->type == KVM_EVENT_KEY ?
-        delivered_modifiers(state, event, control_state) : control_state, layout, record)) return FALSE;
-    return frontend_keyboard_accept_record(state,event->source_identity,&record->Event.KeyEvent);
+    BYTE keys[256]={0};
+    WCHAR discarded[FRONTEND_CONSOLE_KEY_RECORDS];
+    if(!s) return ERROR_INVALID_PARAMETER;
+    if(s->thread && s->thread!=GetCurrentThreadId()) return ERROR_INVALID_THREAD_ID;
+    if(s->layout && ToUnicodeEx(VK_SPACE,MapVirtualKeyExW(VK_SPACE,MAPVK_VK_TO_VSC,s->layout),
+        keys,discarded,ARRAYSIZE(discarded),0,s->layout)<0) return ERROR_INVALID_STATE;
+    *s=(frontend_console_keyboard){0};
+    return 0;
 }
-
-void frontend_window_keyboard_release_begin(frontend_window_keyboard_state *state, BOOL retiring)
+DWORD frontend_console_keyboard_records(frontend_console_keyboard *s,const kvm_input_event *e,
+    const INPUT_RECORD *physical,HKL layout,INPUT_RECORD *out,DWORD *count)
 {
-    state->releasing = TRUE;
-    state->retiring = state->retiring || retiring;
-}
-
-BOOL frontend_window_keyboard_release_next(frontend_window_keyboard_state *state, INPUT_RECORD *record)
-{
-    unsigned i;
-    DWORD modifiers;
-    if (!state || !record) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    ZeroMemory(record, sizeof(*record));
-    if (state->releasing) {
-        for (i = 0; i < ARRAYSIZE(state->held); ++i) if (state->held[i].bKeyDown) {
-            record->EventType = KEY_EVENT;
-            record->Event.KeyEvent = state->held[i];
-            ZeroMemory(&state->held[i], sizeof(state->held[i]));
-            --state->held_count;
-            modifiers = state->locks;
-            if (state->held[0x1d].bKeyDown) modifiers |= LEFT_CTRL_PRESSED;
-            if (state->held[0x11d].bKeyDown) modifiers |= RIGHT_CTRL_PRESSED;
-            if (state->held[0x38].bKeyDown) modifiers |= LEFT_ALT_PRESSED;
-            if (state->held[0x138].bKeyDown) modifiers |= RIGHT_ALT_PRESSED;
-            if (state->held[0x2a].bKeyDown || state->held[0x36].bKeyDown) modifiers |= SHIFT_PRESSED;
-            if(state->held[512u+VK_LCONTROL].bKeyDown)modifiers|=LEFT_CTRL_PRESSED;
-            if(state->held[512u+VK_RCONTROL].bKeyDown)modifiers|=RIGHT_CTRL_PRESSED;
-            if(state->held[512u+VK_LMENU].bKeyDown)modifiers|=LEFT_ALT_PRESSED;
-            if(state->held[512u+VK_RMENU].bKeyDown)modifiers|=RIGHT_ALT_PRESSED;
-            if(state->held[512u+VK_SHIFT].bKeyDown || state->held[512u+VK_LSHIFT].bKeyDown ||
-                state->held[512u+VK_RSHIFT].bKeyDown)modifiers|=SHIFT_PRESSED;
-            if(state->held[512u+VK_CONTROL].bKeyDown)modifiers|=
-                state->held[512u+VK_CONTROL].dwControlKeyState&(LEFT_CTRL_PRESSED|RIGHT_CTRL_PRESSED);
-            if(state->held[512u+VK_MENU].bKeyDown)modifiers|=
-                state->held[512u+VK_MENU].dwControlKeyState&(LEFT_ALT_PRESSED|RIGHT_ALT_PRESSED);
-            if((i<512u && (i&256u)) || (record->Event.KeyEvent.dwControlKeyState&ENHANCED_KEY))
-                modifiers|=ENHANCED_KEY;
-            record->Event.KeyEvent.bKeyDown = FALSE;
-            record->Event.KeyEvent.wRepeatCount = 1;
-            record->Event.KeyEvent.dwControlKeyState = modifiers;
-            return TRUE;
+    WCHAR text[FRONTEND_CONSOLE_KEY_RECORDS]={0};
+    int n=1;
+    if(!s || !e || !layout || !out || !physical || !count) return ERROR_INVALID_PARAMETER;
+    *count=0;
+    if(s->thread && s->thread!=GetCurrentThreadId()) return ERROR_INVALID_THREAD_ID;
+    if(s->layout && s->layout!=layout) {
+        DWORD error=frontend_console_keyboard_reset(s);
+        if(error) return error;
+    }
+    if(e->type==KVM_EVENT_TEXT) {
+        unsigned ch=e->data.text.scalar;
+        if(!scalar(ch)) return ERROR_NO_UNICODE_TRANSLATION;
+        if(ch<=65535) text[0]=(WCHAR)ch;
+        else {
+            text[0]=(WCHAR)(0xd800+((ch-65536)>>10));
+            text[1]=(WCHAR)(0xdc00+(ch&1023));
+            n=2;
         }
-        state->releasing = FALSE;
-        if (state->retiring) state->source_identity = 0;
-        state->retiring = FALSE;
+    } else {
+        const KEY_EVENT_RECORD *k=&physical->Event.KeyEvent;
+        if(e->type!=KVM_EVENT_KEY || physical->EventType!=KEY_EVENT || k->wVirtualKeyCode>255)
+            return ERROR_INVALID_PARAMETER;
+        *s=(frontend_console_keyboard){layout,GetCurrentThreadId()};
+        if(k->bKeyDown) {
+            BYTE keys[256]={0};
+            DWORD state=k->dwControlKeyState;
+            keys[VK_CAPITAL]=!!(state&CAPSLOCK_ON);
+            for(unsigned i=0;i<4;i++) if(state&modifiers[i].bit)
+                keys[modifiers[i].vk]=keys[i<2?VK_CONTROL:VK_MENU]=128;
+            if(state&SHIFT_PRESSED) keys[VK_SHIFT]=128;
+            keys[k->wVirtualKeyCode]=128;
+            n=ToUnicodeEx(k->wVirtualKeyCode,k->wVirtualScanCode,keys,text,ARRAYSIZE(text),0,layout);
+            if(n>FRONTEND_CONSOLE_KEY_RECORDS) return ERROR_INSUFFICIENT_BUFFER;
+            if(n<=0) { text[0]=0; n=1; }
+        }
     }
-    SetLastError(ERROR_NO_DATA);
-    return FALSE;
+    /* A dead-key prefix is character-only. Exactly one trailing physical
+     * record retains the original scan for DOS and cooked typeahead. */
+    for(int i=0;i<n;i++) {
+        out[i]=e->type==KVM_EVENT_TEXT ? (INPUT_RECORD){KEY_EVENT,{.KeyEvent={TRUE,1}}} : *physical;
+        KEY_EVENT_RECORD *k=&out[i].Event.KeyEvent;
+        k->uChar.UnicodeChar=text[i];
+        if(e->type==KVM_EVENT_TEXT || i+1<n) {
+            k->wVirtualKeyCode=VK_PACKET;
+            k->wVirtualScanCode=0;
+        }
+    }
+    *count=n;
+    return 0;
+}
+DWORD frontend_keyboard_dispatch(frontend_keyboard_delivery *d,const frontend_window_input *in,
+    frontend_keyboard_sink send,void *ctx)
+{
+    if(!d || !in || !send) return ERROR_INVALID_PARAMETER;
+    const kvm_input_event *e=&in->event;
+    keyboard next=d->physical;
+    INPUT_RECORD key={0},batch[FRONTEND_CONSOLE_KEY_RECORDS];
+    DWORD count,error;
+    BOOL stale=next.source_identity && e->source_identity!=next.source_identity;
+    if(e->type==KVM_EVENT_SOURCE_RETIRED || e->type==KVM_EVENT_INPUT_RESET) {
+        if(stale) return 0;
+        frontend_window_keyboard_release_begin(&next,e->type==KVM_EVENT_SOURCE_RETIRED);
+        while(frontend_window_keyboard_release_next(&next,&key)) {
+            error=send(ctx,&key,1);
+            if(error) return error;
+            d->physical=next;
+        }
+        if(GetLastError()!=ERROR_NO_DATA) return GetLastError();
+        d->physical=next;
+        return frontend_console_keyboard_reset(&d->console_records);
+    }
+    if(e->type==KVM_EVENT_TEXT) {
+        if(stale || !e->source_identity || next.releasing) return ERROR_INVALID_STATE;
+        next.source_identity=e->source_identity;
+    } else if(e->type==KVM_EVENT_KEY) {
+        if(!frontend_window_keyboard_accept(&next,e,in->control_state,in->keyboard_layout,&key)) return GetLastError();
+    } else return 0;
+    error=frontend_console_keyboard_records(&d->console_records,e,&key,in->keyboard_layout,batch,&count);
+    if(!error) error=send(ctx,batch,count);
+    if(!error) d->physical=next;
+    return error;
 }

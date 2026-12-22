@@ -78,6 +78,56 @@ static DWORD returned_keys(void *context,const INPUT_RECORD *records,const uint6
         k->wVirtualScanCode==65535 && k->uChar.UnicodeChar==65535 && k->dwControlKeyState==MAXDWORD
         ? ERROR_SUCCESS : ERROR_INVALID_DATA;
 }
+static BOOL allow_modal,track_screen;
+static DWORD *returned;
+static INPUT_RECORD *key_input;
+static console_frame_mouse_input *mouse_input;
+
+DWORD frontend_channel_enter(frontend_console *c,BOOL screen)
+{
+    if(!track_screen || !screen)return 0;
+    DWORD error=begin_screen(c);
+    if(error)leave_screen(c);
+    return error;
+}
+DWORD frontend_channel_leave(frontend_console *c,BOOL screen,BOOL write)
+{
+    if(!track_screen)return 0;
+    DWORD error=screen ? end_screen(c,write) : 0;
+    leave_screen(c);
+    return error;
+}
+DWORD frontend_channel_input(frontend_console *c,const console_io_request *q,INPUT_RECORD *batch,uint64_t *tags,DWORD *count)
+{
+    BOOL peek=q->operation==CONSOLE_IO_PEEK_INPUT;
+    DWORD n=q->state.count;
+    if(q->operation==CONSOLE_IO_PREPEND_KEYS) {
+        if(!returned)return ERROR_INVALID_DATA;
+        DWORD error=returned_keys(returned,batch,tags,n);
+        if(!error)*count=n;
+        return error;
+    }
+    if(mouse_input)return relative_input(mouse_input,peek,q->state.mode,batch,tags,n,count,NULL,0);
+    if(key_input)return tagged_key(key_input,peek,q->state.mode,batch,tags,n,count,NULL,0);
+    BOOL ok=peek ? PeekConsoleInputW(c->input,batch,n,count) : ReadConsoleInputW(c->input,batch,n,count);
+    return ok ? 0 : GetLastError();
+}
+DWORD frontend_channel_control(frontend_console *c,const console_io_request *q,console_io_reply *r)
+{
+    switch(q->operation) {
+    case CONSOLE_IO_WINDOW_MODAL:
+        return allow_modal ? window_modal(c,q->state.mode,q->state.count) : ERROR_NOT_SUPPORTED;
+    case CONSOLE_IO_SET_TITLE_A:title_changed(c);return 0;
+    case CONSOLE_IO_PUBLISH_TITLE_A:publish_title(c,(char *)q->data);return 0;
+    case CONSOLE_IO_GET_HANDOFF_TITLE_A: {
+        DWORD error=handoff_title(c,(char *)r->data,CONSOLE_IO_TITLE_BYTES);
+        if(!error)r->bytes=(DWORD)strlen((char *)r->data)+1;
+        return error;
+    }
+    case CONSOLE_IO_WINDOW_QUERY:return 0;
+    default:return ERROR_INVALID_FUNCTION;
+    }
+}
 static void operation(uint32_t op)
 {
     ZeroMemory(&request,sizeof(request));
@@ -119,9 +169,6 @@ int main(void)
     if(!GetUserObjectInformationA(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,
         desktop,sizeof(desktop),&desktop_size) || strncmp(desktop,"NTVDMConsoleTest-",17))
         return run_on_private_desktop();
-    owner.title_changed=title_changed;
-    owner.publish_title=publish_title;
-    owner.handoff_title=handoff_title;
     owner.input=CreateFileW(L"CONIN$",GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,OPEN_EXISTING,0,NULL);
     owner.output=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
@@ -140,7 +187,7 @@ int main(void)
     request.state.mode=1;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result &&
         reply.error==ERROR_NOT_SUPPORTED);
-    owner.window_modal=window_modal;
+    allow_modal=TRUE;
     operation(CONSOLE_IO_WINDOW_MODAL);
     request.state.count=1;
     request.state.mode=2;
@@ -284,14 +331,14 @@ int main(void)
         console_io_input wire;
         key.EventType=KEY_EVENT;key.Event.KeyEvent.bKeyDown=TRUE;
         key.Event.KeyEvent.wRepeatCount=1;key.Event.KeyEvent.wVirtualKeyCode='K';
-        owner.read_input=tagged_key;owner.io_context=&key;
+        key_input=&key;
         operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         request.state.mode=CONSOLE_IO_INPUT_RETURNABLE;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
         CHECK(wire.receipt_low==0x9abcdef0u && wire.receipt_high==0x12345678u);
         DWORD calls=0;
-        owner.prepend_input=returned_keys;owner.io_context=&calls;
+        returned=&calls;
         console_io_input batch[]={wire,{KEY_EVENT,0,MAXDWORD,65535,65535,65535,65535,1}};
         uint32_t *fields[]={&batch[1].repeat,&batch[1].virtual_key,&batch[1].scan,
             &batch[1].character,&batch[1].key_down};
@@ -306,8 +353,8 @@ int main(void)
                 --*fields[j];
             }else CHECK(calls==1 && reply.result && reply.state.count==2);
         }
-        owner.prepend_input=NULL;
-        owner.read_input=NULL;owner.io_context=NULL;
+        returned=NULL;
+        key_input=NULL;mouse_input=NULL;
         CHECK(FlushConsoleInputBuffer(owner.input));
         CHECK(WriteConsoleInputW(owner.input,&key,1,&count) && count==1);
         operation(CONSOLE_IO_PEEK_INPUT);request.state.count=1;
@@ -321,7 +368,7 @@ int main(void)
             SHIFT_PRESSED|RIGHT_CTRL_PRESSED,3,CONSOLE_MOUSE_MOVE};
         console_io_input wire;
         CHECK(sizeof(mouse)<=sizeof(((INPUT_RECORD *)0)->Event));
-        owner.read_input=relative_input;owner.io_context=&mouse;
+        mouse_input=&mouse;
         operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
@@ -334,14 +381,14 @@ int main(void)
         mouse.buttons=0;mouse.dx=mouse.dy=0;mouse.action=CONSOLE_MOUSE_LEAVE;
         CHECK(!console_frame_mouse_input_valid(&mouse));
         mouse.width=mouse.height=0;CHECK(console_frame_mouse_input_valid(&mouse));
-        owner.read_input=NULL;owner.io_context=NULL;
+        key_input=NULL;mouse_input=NULL;
         puts("PASS private DOS relative input retains 32-bit motion/geometry; malformed buttons and leave rejected; old protocol rejected");
     }
     {
         console_frame_mouse_input mouse={INT32_MIN,INT32_MAX,640,400,
             SHIFT_PRESSED|RIGHT_CTRL_PRESSED,3,CONSOLE_MOUSE_MOVE};
         console_io_input wire;
-        owner.read_input=relative_input;owner.io_context=&mouse;
+        mouse_input=&mouse;
         operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && reply.state.count==1);
         memcpy(&wire,reply.data,sizeof(wire));
@@ -358,10 +405,10 @@ int main(void)
         mouse.action=CONSOLE_MOUSE_LEAVE+1;
         operation(CONSOLE_IO_READ_INPUT);request.state.count=1;
         CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_INVALID_DATA);
-        owner.read_input=NULL;owner.io_context=NULL;
+        key_input=NULL;mouse_input=NULL;
         puts("PASS common frame mouse wire: signed motion, geometry, modifiers, button/action validation; no worker type");
     }
-    owner.screen_begin=begin_screen;owner.screen_end=end_screen;owner.leave=leave_screen;
+    track_screen=TRUE;
     begin_error=ERROR_BUSY;
     operation(CONSOLE_IO_SCREEN_INFO);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && !reply.result && reply.error==ERROR_BUSY);
@@ -380,10 +427,10 @@ int main(void)
     operation(CONSOLE_IO_GET_MODE);
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result);
     CHECK(screen_begins==4 && screen_ends==3 && screen_leaves==5);
-    owner.screen_end=NULL;
+    /* A missing dispatch target is invalid before any transaction begins. */
     operation(CONSOLE_IO_SCREEN_INFO);
-    CHECK(frontend_console_dispatch(&owner,&request,&reply)==ERROR_INVALID_PARAMETER);
-    owner.screen_begin=NULL;owner.leave=NULL;end_error=0;
+    CHECK(frontend_console_dispatch(NULL,&request,&reply)==ERROR_INVALID_PARAMETER && screen_begins==4);
+    track_screen=FALSE;end_error=0;
     puts("PASS screen transaction dispatch: write/read classification, begin/end failure, cleanup and non-screen exclusion");
     {
         SMALL_RECT logical={0,10,119,49},tiny={0,0,0,0},saved;

@@ -1,84 +1,52 @@
-#define WIN32_LEAN_AND_MEAN
 #include "window_frame.h"
 
-static DWORD decode_text_frame(const frontend_video *video,kvm_window_frame_storage *storage)
+/* display.c validates the complete payload before publication. Decode only
+ * that immutable snapshot into the current, unheld KVM writer. */
+DWORD frontend_window_decode_frame(const frontend_video *v,kvm_window_frame_storage *out)
 {
-    const console_video_description *d=&video->description;
-    const console_text_style *style;
-    const BYTE *cells;
-    kvm_window_text_frame *text;
-    unsigned i,cell_bytes;
-    lib_status status;
-    /* Existing wire limits, not public-library allocation limits. */
-    if(!d->width || d->width>160 || !d->height || d->height>96 || d->depth ||
-        (d->stride!=d->width*2 && d->stride!=d->width*3) ||
-        d->bytes!=sizeof(*style)+d->stride*d->height)return ERROR_INVALID_DATA;
-    style=(const console_text_style *)video->pixels;
-    cells=video->pixels+sizeof(*style);
-    cell_bytes=d->stride/d->width;
-    if(!style->font_height || style->font_height>32 ||
-        style->attribute_font_select>1 || style->cursor_visible>1 ||
-        style->cursor_height<0 || style->cursor_height>32 ||
-        style->cursor_height1<0 || style->cursor_height1>32 ||
-        style->cursor_start < -32 || style->cursor_start>31 ||
-        style->cursor_start1 < -32 || style->cursor_start1>31)return ERROR_INVALID_DATA;
-    if(cell_bytes==3)for(i=0;i<d->width*d->height;++i)
-        if(cells[i*3+2]&~CONSOLE_TEXT_STYLE_MASK)return ERROR_INVALID_DATA;
-    status=kvm_window_frame_prepare_text(storage,d->width,d->height,d->width);
-    if(status!=LIB_STATUS_OK)return status==LIB_STATUS_NO_MEMORY ? ERROR_NOT_ENOUGH_MEMORY : ERROR_INVALID_DATA;
-    text=storage->data.text;
-    text->base.font_height=style->font_height;
-    text->base.cursor_column=style->cursor_column;
-    text->base.cursor_row=style->cursor_row;
-    text->base.cursor_mode=style->cursor_visible ? KVM_CURSOR_HOST : KVM_CURSOR_DISABLED;
-    text->base.cursor_phase=LIB_TRUE;
-    text->base.cursor[0]=(kvm_text_cursor_span){(lib_u32)style->cursor_start,(lib_u32)style->cursor_height};
-    text->base.cursor[1]=(kvm_text_cursor_span){(lib_u32)style->cursor_start1,(lib_u32)style->cursor_height1};
-    text->base.underline_row=style->font_height-1;
-    memcpy(text->base.text_palette,d->palette,sizeof(text->base.text_palette));
-    memcpy(text->font,style->fonts[0],sizeof(text->font));
-    memcpy(text->secondary_font,style->fonts[1],sizeof(text->secondary_font));
-    for(i=0;i<d->width*d->height;++i) {
-        BYTE attribute=cells[i*cell_bytes+1];
-        text->base.cells[i]=(kvm_text_cell){cells[i*cell_bytes],
-            style->attribute_font_select && (attribute&8) ? 1 : 0,
-            attribute&15,attribute>>4,
-            cell_bytes==3 && (cells[i*3+2]&CONSOLE_TEXT_UNDERLINE) ? 1 : 0};
-    }
-    return ERROR_SUCCESS;
-}
-
-DWORD frontend_window_decode_frame(const frontend_video *video,kvm_window_frame_storage *storage)
-{
-    const console_video_description *d;
-    uint64_t stride;
-    unsigned x,y;
-    DWORD error;
-    lib_status status;
-    if(!video || !storage)return ERROR_INVALID_PARAMETER;
-    if(!video->pixels || !video->published_serial)return ERROR_NO_DATA;
-    d=&video->description;
-    if(d->kind==CONSOLE_VIDEO_TEXT_FRAME) {
-        error=decode_text_frame(video,storage);
-        if(error)return error;
+    if(!v || !out) return ERROR_INVALID_PARAMETER;
+    if(!v->published_serial || !v->pixels) return ERROR_NO_DATA;
+    const console_video_description *d=&v->description;
+    unsigned w=d->width,h=d->height;
+    BOOL text=d->kind==CONSOLE_VIDEO_TEXT_FRAME;
+    if(!text && d->kind!=CONSOLE_VIDEO_DIB) return ERROR_INVALID_DATA;
+    lib_status status=text ? kvm_window_frame_prepare_text(out,w,h,w) :
+        kvm_window_frame_prepare_graphics(out,w,h,w);
+    if(status==LIB_STATUS_NO_MEMORY) return ERROR_NOT_ENOUGH_MEMORY;
+    if(status!=LIB_STATUS_OK) return ERROR_INVALID_DATA;
+    if(text) {
+        const console_text_style *s=(const void *)v->pixels;
+        const BYTE *cell=v->pixels+sizeof *s;
+        unsigned step=d->stride/w;
+        kvm_window_text_frame *payload=out->data.text;
+        kvm_text_frame *t=&payload->base;
+        memcpy(payload->font,s->fonts[0],sizeof payload->font);
+        memcpy(payload->secondary_font,s->fonts[1],sizeof payload->secondary_font);
+        memcpy(t->text_palette,d->palette,sizeof t->text_palette);
+        t->font_height=s->font_height;
+        t->underline_row=s->font_height-1;
+        t->cursor_mode=s->cursor_visible ? KVM_CURSOR_HOST : KVM_CURSOR_DISABLED;
+        t->cursor_phase=LIB_TRUE;
+        t->cursor_column=s->cursor_column;
+        t->cursor_row=s->cursor_row;
+        t->cursor[0]=(kvm_text_cursor_span){(lib_u32)s->cursor_start,(lib_u32)s->cursor_height};
+        t->cursor[1]=(kvm_text_cursor_span){(lib_u32)s->cursor_start1,(lib_u32)s->cursor_height1};
+        for(unsigned i=0;i<w*h;i++,cell+=step) {
+            BYTE a=cell[1];
+            t->cells[i]=(kvm_text_cell){*cell,s->attribute_font_select && (a&8),
+                a&15,a>>4,step==3 && (cell[2]&CONSOLE_TEXT_UNDERLINE)};
+        }
+        if(kvm_window_frame_validate(&out->frame)!=LIB_STATUS_OK) return ERROR_INVALID_DATA;
     } else {
-        if(d->kind!=CONSOLE_VIDEO_DIB || !d->width || !d->height ||
-            (d->depth!=1 && d->depth!=8))return ERROR_INVALID_DATA;
-        stride=(((uint64_t)d->width*d->depth+31)/32)*4;
-        if(stride!=d->stride || stride*d->height!=d->bytes)return ERROR_INVALID_DATA;
-        status=kvm_window_frame_prepare_graphics(storage,d->width,d->height,d->width);
-        if(status!=LIB_STATUS_OK)return status==LIB_STATUS_NO_MEMORY ? ERROR_NOT_ENOUGH_MEMORY : ERROR_INVALID_DATA;
-        for(x=0;x<256;++x)
-            if(d->palette[x]&0xff000000u)return ERROR_INVALID_DATA;
-        /* Wire: top-down, DWORD-padded palette indices. Library: RGB pixels. */
-        for(y=0;y<d->height;++y) {
-            const BYTE *source=video->pixels+(SIZE_T)y*d->stride;
-            lib_u32 *target=storage->data.graphics->pixels+(SIZE_T)y*d->width;
-            for(x=0;x<d->width;++x)
-                target[x]=d->palette[d->depth==8 ? source[x] : (source[x/8]>>(7-x%8))&1];
+        lib_u32 *pixel=out->data.graphics->pixels;
+        for(unsigned y=0;y<h;y++) {
+            const BYTE *row=v->pixels+(SIZE_T)y*d->stride;
+            for(unsigned x=0;x<w;x++) {
+                unsigned index=d->depth==8 ? row[x] : !!(row[x>>3]&(128u>>(x&7)));
+                *pixel++=d->palette[index];
+            }
         }
     }
-    storage->frame.sequence=video->published_serial;
-    if(d->kind==CONSOLE_VIDEO_DIB)return ERROR_SUCCESS;
-    return kvm_window_frame_validate(&storage->frame)==LIB_STATUS_OK ? ERROR_SUCCESS : ERROR_INVALID_DATA;
+    out->frame.sequence=v->published_serial;
+    return 0;
 }

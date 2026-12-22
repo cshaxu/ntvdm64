@@ -1,92 +1,52 @@
+#include "session_arguments.h"
+#include "session_service.h"
 #include "common/base_srv/scope.h"
 #include "common/base_srv/frontend_client.h"
-#include "session_service.h"
-#include "session_arguments.h"
-#include "common/protocol/frontend_protocol.h"
-#include "common/protocol/frontend_lifecycle.h"
 #include "common/base_srv/base_rpc_client.h"
-#include <shellapi.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
-static DWORD session_entry(HANDLE caller,HANDLE notification,HANDLE restored,
-    BOOL lease,BOOL borrowed)
+static DWORD run_service(HANDLE caller,HANDLE notification,HANDLE restored,BOOL lease,BOOL borrowed)
 {
-    DWORD pid=0,error,ignored;
-    HANDLE changed=NULL;
     frontend_session_service *service=NULL;
-    common_frontend_key frontend={0};
-    /* NTSRV validates the exact admitted process and capability in the RPC
-     * registration and startup-result calls. The inherited caller identifies
-     * the real Console, not the broker's own Console. */
-    error=OpenNtBaseClientConnectCurrent();
-    if(error)goto done;
-    if(WaitForSingleObject(caller,0)!=WAIT_TIMEOUT){error=ERROR_ACCESS_DENIED;goto respond;}
-    pid=GetProcessId(caller);
-    if(!pid || !AttachConsole(pid)){error=GetLastError();goto respond;}
-    /* GetConsoleWindow is presentation metadata, not Console identity.  In
-     * particular, a modern pseudoconsole may report distinct message-only
-     * HWND values before and after AttachConsole.  NTSRV authenticates this
-     * bootstrap with its suspended-process admission, the creator PID, and
-     * the one-shot capability reservation; do not replace that authority
-     * with an implementation-dependent HWND comparison. */
-    error=OpenNtBaseClientRegisterFrontendRoot(notification,&frontend,&changed);if(error)goto respond;
-    error=OpenNtBaseClientReportCurrentConsoleMembers();
-    if(error)goto respond;
-    if(lease) {
-        uint64_t actual_window=(uint64_t)(UINT_PTR)GetConsoleWindow();
-        error=OpenNtBaseClientRegisterFrontendLease(&frontend,actual_window,pid,borrowed,restored);
-        if(error)goto respond;
-    }
-    error=frontend_service_start_process(&frontend,notification,changed,&service);if(error)goto respond;
-respond:
-    {
+    common_frontend_key key={0};
+    HANDLE changed=NULL;
+    DWORD error=OpenNtBaseClientConnectCurrent();
+    if(!error) {
+        DWORD pid=0;
+        if(WaitForSingleObject(caller,0)!=WAIT_TIMEOUT)error=ERROR_ACCESS_DENIED;
+        else if(!(pid=GetProcessId(caller)) || !AttachConsole(pid))error=GetLastError();
+        if(!error)error=OpenNtBaseClientRegisterFrontendRoot(notification,&key,&changed);
+        if(!error)error=OpenNtBaseClientReportCurrentConsoleMembers();
+        /* A pseudoconsole can expose different HWNDs to the two processes. */
+        if(!error && lease)error=OpenNtBaseClientRegisterFrontendLease(&key,
+            (UINT_PTR)GetConsoleWindow(),pid,borrowed,restored);
+        if(!error)error=frontend_service_start_process(&key,notification,changed,&service);
         DWORD sent=OpenNtBaseClientFrontendStartupResult(notification,error);
         if(sent)error=sent;
     }
-    if(error)goto done;
-    /* The service waits for actual I/O-user retirement, not creator exit. */
-    if(WaitForSingleObject(frontend_service_thread(service),INFINITE)==WAIT_OBJECT_0){
-        if(!GetExitCodeThread(frontend_service_thread(service),&ignored))error=GetLastError();
-        else error=ignored;
-    }else error=GetLastError();
-done:
-    {
-        DWORD close_error=frontend_service_close(service),ack_error=ERROR_SUCCESS;
-        if(!error && close_error)error=close_error;
-        /* Report to the broker only after canonical-buffer selection and
-         * input-mode/cursor-shape restoration. The launcher has no direct
-         * acknowledgement or shutdown channel to this frontend. */
-        if(!close_error) {
-            ack_error=OpenNtBaseClientFrontendNotice(&frontend,FE_NOTICE_RESTORED);
-            if(ack_error && !error)error=ack_error;
-        }
+    if(!error) {
+        HANDLE thread=frontend_service_thread(service);
+        if(WaitForSingleObject(thread,INFINITE)!=WAIT_OBJECT_0 || !GetExitCodeThread(thread,&error))
+            error=GetLastError();
     }
+    DWORD completion=frontend_service_close(service);
+    if(!completion && key.instance)completion=OpenNtBaseClientFrontendNotice(&key,FE_NOTICE_RESTORED);
     OpenNtBaseClientDisconnectCurrent();
     if(changed)CloseHandle(changed);
-    if(notification)CloseHandle(notification);
-    CloseHandle(caller);CloseHandle(restored);
-    return error;
+    return error ? error : completion;
 }
+
 int wmain(int argc,WCHAR **argv)
 {
-    UINT_PTR caller,notification,restored;
-    uint64_t console_window=0;
-    BOOL lease=FALSE,borrowed=FALSE;
-    DWORD result;
     if(argc>1 && broker_parse_id(argv[argc-1],wcslen(argv[argc-1]),&broker_run16_id))--argc;
-    if((argc!=5 && argc!=7) || wcscmp(argv[1],L"--session"))return ERROR_INVALID_PARAMETER;
-    if(!frontend_session_resource(argv[2],&caller) ||
-       !frontend_session_resource(argv[3],&notification) ||
-       !frontend_session_resource(argv[4],&restored))return ERROR_INVALID_PARAMETER;
-    if(argc==7) {
-        lease=TRUE;
-        if(wcscmp(argv[5],L"0") && wcscmp(argv[5],L"1"))return ERROR_INVALID_PARAMETER;
-        borrowed=!wcscmp(argv[5],L"1");
-        if(!frontend_session_window(argv[6],&console_window))return ERROR_INVALID_PARAMETER;
-    }
-    result=session_entry((HANDLE)caller,(HANDLE)notification,
-        (HANDLE)restored,lease,borrowed);
+    BOOL lease=argc==7;
+    if((argc!=5 && !lease) || wcscmp(argv[1],L"--session"))return ERROR_INVALID_PARAMETER;
+    UINT_PTR handle[3];
+    for(int i=0;i<3;++i)
+        if(!frontend_session_resource(argv[i+2],&handle[i]))return ERROR_INVALID_PARAMETER;
+    uint64_t window;
+    if(lease && ((wcscmp(argv[5],L"0") && wcscmp(argv[5],L"1")) ||
+        !frontend_session_window(argv[6],&window)))return ERROR_INVALID_PARAMETER;
+    DWORD result=run_service((HANDLE)handle[0],(HANDLE)handle[1],(HANDLE)handle[2],lease,lease && argv[5][0]==L'1');
+    for(int i=0;i<3;++i)CloseHandle((HANDLE)handle[i]);
     return (int)result;
 }

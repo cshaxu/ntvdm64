@@ -8,9 +8,7 @@ static RECT border;
 static BOOL release_clip;
 static DWORD calls,failure;
 static DWORD layout_calls,layout_error;
-static BOOL window_clip_owned;
-static BOOL test_window_clip_owned(void *context)
-{ (void)context;return window_clip_owned; }
+#include "console_fixture.h"
 static BOOL WINAPI test_layout(LPSTR name)
 {
     ++layout_calls;
@@ -47,7 +45,6 @@ int main(void)
     BYTE reply_data[CONSOLE_IO_TILE_BYTES];
     console_io_reply reply={.data=reply_data};
     DWORD operation;
-    owner.window_clip_owned=test_window_clip_owned;
     request.operation=CONSOLE_IO_SET_POINTER;
     request.state.x=40000;request.state.y=-40000;
     CHECK(!frontend_console_dispatch(&owner,&request,&reply) && reply.result && calls==1);

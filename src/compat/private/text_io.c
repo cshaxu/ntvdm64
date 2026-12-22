@@ -13,7 +13,11 @@ DWORD endpoint_call(Endpoint *e,console_io_request *q,console_io_state *out,void
     EnterCriticalSection(&e->lock);
     console_io_reply a;
     DWORD err=ntcon_worker_exchange(&e->channel,q,&a);
-    if(!err && !a.result)err=a.error?a.error:ERROR_GEN_FAILURE;
+    if(!err && !a.result){
+        if(out && q->operation>=CONSOLE_IO_READ_CELLS_A && q->operation<=CONSOLE_IO_WRITE_CELLS_W)
+            *out=a.state;
+        err=a.error?a.error:ERROR_GEN_FAILURE;
+    }
     if(!err && (q->operation==CONSOLE_IO_READ_INPUT || q->operation==CONSOLE_IO_PEEK_INPUT) &&
         (a.state.count>q->state.count || a.bytes!=(uint64_t)a.state.count*sizeof(console_io_input)))
         err=ERROR_INVALID_DATA;
@@ -117,12 +121,14 @@ HANDLE WINAPI GetConsoleInputWaitHandle(void)
 }
 BOOL WINAPI GetConsoleKeyboardLayoutNameA(LPSTR name)
 {
+    if(!name)return result(ERROR_INVALID_PARAMETER);
     console_io_request q={.operation=CONSOLE_IO_KEYBOARD_LAYOUT};
     return result(endpoint_call(compat_console_current(),&q,NULL,name,KL_NAMELENGTH));
 }
 DWORD WINAPI MvdmGetConsoleTitleA(LPSTR title,DWORD n)
 {
     Endpoint *e=compat_console_current();
+    if(!title && n)return result(ERROR_INVALID_PARAMETER);
     if(!e)return GetConsoleTitleA(title,n);
     console_io_request q={.operation=CONSOLE_IO_GET_TITLE_A,.state={.count=min(n,CONSOLE_IO_TILE_BYTES)}};
     console_io_state reply;
@@ -131,6 +137,7 @@ DWORD WINAPI MvdmGetConsoleTitleA(LPSTR title,DWORD n)
 BOOL WINAPI MvdmSetConsoleTitleA(LPCSTR title)
 {
     Endpoint *e=compat_console_current();
+    if(!title)return result(ERROR_INVALID_PARAMETER);
     if(!e)return SetConsoleTitleA(title);
     console_io_request q={.operation=CONSOLE_IO_SET_TITLE_A,.data=(BYTE *)title,.bytes=(DWORD)strlen(title)+1};
     return result(endpoint_call(e,&q,NULL,NULL,0));

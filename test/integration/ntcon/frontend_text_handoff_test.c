@@ -1,4 +1,4 @@
-#include "ntcon-exe/frontend_session.h"
+#include "session_test.h"
 #include <stdio.h>
 #include <string.h>
 static unsigned checks,failures;

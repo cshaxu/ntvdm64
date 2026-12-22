@@ -67,6 +67,7 @@ static int test_present_cancellation(void);
 #undef SetConsoleScreenBufferInfoEx
 #undef SetConsoleCursorInfo
 #undef SetConsoleActiveScreenBuffer
+#include "session_test.h"
 static int test_restore_failures(void)
 {
     DWORD bits[]={1,2,4,8,15},i,mode,error;

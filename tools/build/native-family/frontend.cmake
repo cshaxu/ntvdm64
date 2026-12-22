@@ -88,7 +88,7 @@ family_image("console-video-test.exe" "/nologo /machine:x64 /subsystem:console /
   "obj/tests/console_video.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/frontend_text_handoff.obj" "${NTVDM_REPO}/test/integration/ntcon/frontend_text_handoff_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("frontend-text-handoff-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  "obj/tests/frontend_text_handoff.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/tests/frontend_text_handoff.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/console_channel_lifetime.obj" "${NTVDM_REPO}/test/integration/ntcon/console_channel_lifetime_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("console-channel-lifetime-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/console_channel_lifetime.obj" "frontend-base.lib" "obj/frontend/frontend_session.obj" "frontend-window.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
@@ -115,7 +115,7 @@ foreach(source IN ITEMS test/integration/native-console/native_vt_fidelity_test.
 endforeach()
 family_image("native-vt-fidelity.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   ${vt_objects} "obj/compat/native_console_text_frame.obj" "common-console.lib" "lib-pipe.lib"
-  "obj/frontend/frontend_session.obj" "obj/frontend/console_frontend.obj"
+  "obj/frontend/frontend_session.obj"
   "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "frontend-window.lib"
   "lib-process-observation.lib" "common-codec.lib"
   "kernel32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "shell32.lib" "legacy_stdio_definitions.lib")

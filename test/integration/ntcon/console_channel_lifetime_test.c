@@ -9,7 +9,7 @@ static const common_frontend_key fixture_frontend={7,11};
 #include <stdio.h>
 #include <stddef.h>
 #include <tlhelp32.h>
-#include "ntcon-exe/frontend_session.h"
+#include "session_test.h"
 #include "console_geometry_fixture.h"
 #define frontend_console_dispatch actual_dispatch
 #include "../../../src/ntcon-exe/console_frontend.c"
@@ -146,7 +146,7 @@ static void test_console_source_owner_handoff(void)
             deadline=GetTickCount64()+5000;
             do {
                 CHECK(!frontend_session_enter(test_frontend,&owner_a));
-                CHECK(!frontend_session_read(test_frontend,TRUE,records,16,&count));
+                CHECK(!frontend_session_read_owned(test_frontend,TRUE,TRUE,records,NULL,16,&count));
                 frontend_session_leave(test_frontend);up=0;
                 for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
                     records[i].Event.KeyEvent.wVirtualScanCode==0x1d && !records[i].Event.KeyEvent.bKeyDown)++up;
@@ -155,7 +155,7 @@ static void test_console_source_owner_handoff(void)
             CHECK(up==1);up=0;
         } else {
             CHECK(!frontend_session_enter(test_frontend,&owner_a));
-            CHECK(!frontend_session_read(test_frontend,FALSE,records,16,&count));
+            CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
             frontend_session_leave(test_frontend);
             for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
                 records[i].Event.KeyEvent.wVirtualScanCode==0x1d && !records[i].Event.KeyEvent.bKeyDown)++up;
@@ -186,7 +186,7 @@ static void test_console_source_owner_handoff(void)
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
     CHECK(window);
     CHECK(!frontend_session_enter(test_frontend,&owner_b));
-    CHECK(!frontend_session_read(test_frontend,FALSE,records,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
     frontend_session_leave(test_frontend);
     if(late_neutral) {
         BOOL found=FALSE;
@@ -211,7 +211,7 @@ static void test_console_source_owner_handoff(void)
     CHECK(!frontend_session_bind(test_frontend,&owner_b,FALSE));
     CHECK(!frontend_session_bind(test_frontend,&owner_a,TRUE));
     CHECK(!frontend_session_enter(test_frontend,&owner_a));
-    CHECK(!frontend_session_read(test_frontend,FALSE,records,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
     frontend_session_leave(test_frontend);
     for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT && !records[i].Event.KeyEvent.bKeyDown &&
         records[i].Event.KeyEvent.wVirtualScanCode==0x1d)++up;
@@ -244,7 +244,7 @@ static void test_window_source_owner_handoff(void)
     deadline=GetTickCount64()+5000;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner_a));
-        CHECK(!frontend_session_read(test_frontend,FALSE,records,16,&count));
+        CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
         frontend_session_leave(test_frontend);
         for(i=0;i<count;++i) {
             if(records[i].EventType==KEY_EVENT && records[i].Event.KeyEvent.wVirtualScanCode==0x1e) {
@@ -292,7 +292,7 @@ static void test_window_source_owner_handoff(void)
     deadline=GetTickCount64()+5000;button=FALSE;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner_b));
-        CHECK(!frontend_session_read(test_frontend,FALSE,records,16,&count));
+        CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
         frontend_session_leave(test_frontend);
         for(i=0;i<count;++i) {
             if(records[i].EventType==KEY_EVENT)
@@ -327,7 +327,7 @@ static void test_window_source_owner_handoff(void)
     while(IsWindow(window) && GetTickCount64()<deadline)Sleep(10);
     CHECK(!IsWindow(window));
     CHECK(!frontend_session_enter(test_frontend,&owner_b));
-    CHECK(!frontend_session_read(test_frontend,FALSE,records,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
     frontend_session_leave(test_frontend);
     for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
         records[i].Event.KeyEvent.wVirtualScanCode==0x1e && !records[i].Event.KeyEvent.bKeyDown)++up;
@@ -335,7 +335,7 @@ static void test_window_source_owner_handoff(void)
     CHECK(!frontend_session_bind(test_frontend,&owner_b,FALSE));
     CHECK(!frontend_session_bind(test_frontend,&owner_a,TRUE));
     CHECK(!frontend_session_enter(test_frontend,&owner_a));
-    CHECK(!frontend_session_read(test_frontend,FALSE,records,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,records,NULL,16,&count));
     frontend_session_leave(test_frontend);
     for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
         records[i].Event.KeyEvent.wVirtualScanCode==0x1e && !records[i].Event.KeyEvent.bKeyDown)++up;
@@ -377,7 +377,7 @@ static void test_input_history_compaction(void)
     deadline=GetTickCount64()+5000;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner_a));
-        CHECK(!frontend_session_read_tagged(test_frontend,FALSE,got+total,ids+total,8-total,&count));
+        CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,got+total,ids+total,8-total,&count));
         frontend_session_leave(test_frontend);total+=count;
         if(total<8)Sleep(10);
     }while(total<8 && GetTickCount64()<deadline);
@@ -399,13 +399,13 @@ static void test_input_history_compaction(void)
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
     CHECK(window);
     CHECK(!frontend_session_enter(test_frontend,&owner_b));
-    CHECK(!frontend_session_read(test_frontend,FALSE,got,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,got,NULL,16,&count));
     frontend_session_leave(test_frontend);
     CHECK(count>=2 && got[0].Event.KeyEvent.bKeyDown && !got[1].Event.KeyEvent.bKeyDown);
     CHECK(!frontend_session_bind(test_frontend,&owner_b,FALSE));
     CHECK(!frontend_session_bind(test_frontend,&owner_a,TRUE));
     CHECK(!frontend_session_enter(test_frontend,&owner_a));
-    CHECK(!frontend_session_read(test_frontend,FALSE,got,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,got,NULL,16,&count));
     frontend_session_leave(test_frontend);
     for(i=0;i<count;++i)if(got[i].EventType==KEY_EVENT && !got[i].Event.KeyEvent.bKeyDown) {
         if(got[i].Event.KeyEvent.wVirtualKeyCode=='A')++a_up;
@@ -430,7 +430,7 @@ static void test_input_mixed_source_return(void)
     deadline=GetTickCount64()+5000;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner_a));
-        CHECK(!frontend_session_read_tagged(test_frontend,FALSE,got,ids,16,&count));
+        CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,got,ids,16,&count));
         frontend_session_leave(test_frontend);
         for(i=0;i<count;++i)if(got[i].EventType==KEY_EVENT && got[i].Event.KeyEvent.bKeyDown &&
             got[i].Event.KeyEvent.wVirtualScanCode==0x1d){returned[0]=got[i];back[0]=ids[i];}
@@ -446,7 +446,7 @@ static void test_input_mixed_source_return(void)
     deadline=GetTickCount64()+5000;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner_a));
-        CHECK(!frontend_session_read_tagged(test_frontend,FALSE,got,ids,16,&count));
+        CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,got,ids,16,&count));
         frontend_session_leave(test_frontend);
         for(i=0;i<count;++i)if(got[i].EventType==KEY_EVENT) {
             if(got[i].Event.KeyEvent.wVirtualScanCode==0x1d && !got[i].Event.KeyEvent.bKeyDown)saw_ctrl_up=TRUE;
@@ -465,7 +465,7 @@ static void test_input_mixed_source_return(void)
     deadline=GetTickCount64()+5000;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner_a));
-        CHECK(!frontend_session_read_tagged(test_frontend,FALSE,got,ids,16,&count));
+        CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,got,ids,16,&count));
         frontend_session_leave(test_frontend);
         for(i=0;i<count;++i)if(got[i].EventType==KEY_EVENT &&
             got[i].Event.KeyEvent.wVirtualScanCode==0x1e && !got[i].Event.KeyEvent.bKeyDown)saw_a_up=TRUE;
@@ -478,7 +478,7 @@ static void test_input_mixed_source_return(void)
     CHECK(!frontend_session_bind(test_frontend,&owner_a,FALSE));
     CHECK(!frontend_session_bind(test_frontend,&owner_b,TRUE));
     CHECK(!frontend_session_enter(test_frontend,&owner_b));
-    CHECK(!frontend_session_read(test_frontend,FALSE,got,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,got,NULL,16,&count));
     frontend_session_leave(test_frontend);
     found=0;
     for(i=0;i<count;++i)if(got[i].EventType==KEY_EVENT) {
@@ -506,7 +506,7 @@ static void test_input_receipt_identity(void)
     deadline=GetTickCount64()+5000;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner));
-        CHECK(!frontend_session_read_tagged(test_frontend,TRUE,peeked,peek_ids,16,&count));
+        CHECK(!frontend_session_read_owned(test_frontend,TRUE,TRUE,peeked,peek_ids,16,&count));
         frontend_session_leave(test_frontend);
         keys=0;for(i=0;i<count;++i)if(peeked[i].EventType==KEY_EVENT)++keys;
         if(keys<2)Sleep(10);
@@ -514,7 +514,7 @@ static void test_input_receipt_identity(void)
     CHECK(keys==2 && count==2 && peek_ids[0] && peek_ids[1] && peek_ids[0]!=peek_ids[1]);
     CHECK(!memcmp(&peeked[0],&peeked[1],sizeof(INPUT_RECORD)));
     CHECK(!frontend_session_enter(test_frontend,&owner));
-    CHECK(!frontend_session_read_tagged(test_frontend,FALSE,read,read_ids,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,read,read_ids,16,&count));
     frontend_session_leave(test_frontend);
     CHECK(count==2 && read_ids[0]==peek_ids[0] && read_ids[1]==peek_ids[1]);
     CHECK(!memcmp(read,peeked,2*sizeof(INPUT_RECORD)));
@@ -523,15 +523,15 @@ static void test_input_receipt_identity(void)
         CHECK(!frontend_session_enter(test_frontend,&owner));
         CHECK(frontend_session_prepend_tagged(test_frontend,read,duplicate,2)==ERROR_INVALID_DATA);
         CHECK(frontend_session_prepend_tagged(test_frontend,read,&unknown,1)==ERROR_NOT_FOUND);
-        CHECK(!frontend_session_read_tagged(test_frontend,TRUE,peeked,peek_ids,16,&count) && !count);
+        CHECK(!frontend_session_read_owned(test_frontend,TRUE,TRUE,peeked,peek_ids,16,&count) && !count);
         frontend_session_leave(test_frontend);
     }
     /* Returning only the second identical make must preserve the first one. */
     CHECK(!frontend_session_enter(test_frontend,&owner));
     CHECK(!frontend_session_prepend_tagged(test_frontend,&read[1],&read_ids[1],1));
-    CHECK(!frontend_session_read_tagged(test_frontend,TRUE,peeked,peek_ids,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,TRUE,TRUE,peeked,peek_ids,16,&count));
     CHECK(count==1 && peek_ids[0]==read_ids[1] && !memcmp(&peeked[0],&read[1],sizeof(INPUT_RECORD)));
-    CHECK(!frontend_session_read_tagged(test_frontend,FALSE,peeked,peek_ids,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,peeked,peek_ids,16,&count));
     CHECK(count==1 && peek_ids[0]==read_ids[1]);
     frontend_session_leave(test_frontend);
     /* An input record with no representable physical key identity must not
@@ -541,14 +541,14 @@ static void test_input_receipt_identity(void)
     deadline=GetTickCount64()+5000;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner));
-        CHECK(!frontend_session_read_tagged(test_frontend,FALSE,read,read_ids,16,&count));
+        CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,read,read_ids,16,&count));
         frontend_session_leave(test_frontend);
         if(!count)Sleep(10);
     }while(!count && GetTickCount64()<deadline);
     CHECK(count==1 && !read_ids[0] && read[0].Event.KeyEvent.wVirtualScanCode==0xe100);
     CHECK(!frontend_session_enter(test_frontend,&owner));
     CHECK(!frontend_session_prepend_tagged(test_frontend,read,read_ids,1));
-    CHECK(!frontend_session_read_tagged(test_frontend,FALSE,peeked,peek_ids,16,&count));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,peeked,peek_ids,16,&count));
     CHECK(count==1 && !peek_ids[0] && !memcmp(&peeked[0],&read[0],sizeof(INPUT_RECORD)));
     frontend_session_leave(test_frontend);
     CHECK(!frontend_session_bind(test_frontend,&owner,FALSE));
@@ -622,21 +622,21 @@ static void verify_dos_input_queue(frontend_io_channel *channel)
     }
     CHECK(!frontend_session_enter(test_frontend,channel));
     CHECK(WaitForSingleObject(ready,0)==WAIT_TIMEOUT);
-    CHECK(!frontend_session_prepend(test_frontend,second,130));
-    CHECK(!frontend_session_prepend(test_frontend,first,130));
+    CHECK(!frontend_session_prepend_tagged(test_frontend,second,NULL,130));
+    CHECK(!frontend_session_prepend_tagged(test_frontend,first,NULL,130));
     CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
-    CHECK(!frontend_session_read(test_frontend,TRUE,received,260,&count) && count==260);
+    CHECK(!frontend_session_read_owned(test_frontend,TRUE,TRUE,received,NULL,260,&count) && count==260);
     CHECK(!memcmp(received,first,sizeof(first)) && !memcmp(received+130,second,sizeof(second)));
-    CHECK(!frontend_session_read(test_frontend,FALSE,received,17,&count) && count==17);
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,received,NULL,17,&count) && count==17);
     CHECK(!memcmp(received,first,17*sizeof(*first)));
     CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
-    CHECK(frontend_session_prepend(test_frontend,first,MAXDWORD)==ERROR_ARITHMETIC_OVERFLOW);
-    CHECK(!frontend_session_prepend(test_frontend,first,0));
-    CHECK(!frontend_session_read(test_frontend,FALSE,received,260,&count) && count==243);
+    CHECK(frontend_session_prepend_tagged(test_frontend,first,NULL,MAXDWORD)==ERROR_ARITHMETIC_OVERFLOW);
+    CHECK(!frontend_session_prepend_tagged(test_frontend,first,NULL,0));
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,received,NULL,260,&count) && count==243);
     CHECK(!memcmp(received,first+17,113*sizeof(*first)) && !memcmp(received+113,second,sizeof(second)));
     CHECK(WaitForSingleObject(ready,0)==WAIT_TIMEOUT);
     CHECK(FlushConsoleInputBuffer(channel->console.input));
-    CHECK(!frontend_session_prepend(test_frontend,first,3));
+    CHECK(!frontend_session_prepend_tagged(test_frontend,first,NULL,3));
     frontend_session_leave(test_frontend);
     /* Both backend channels consume the same frontend-owned unsent queue.
      * Handoff must not inject these records into the visible Console. */
@@ -645,14 +645,14 @@ static void verify_dos_input_queue(frontend_io_channel *channel)
     CHECK(GetNumberOfConsoleInputEvents(channel->console.input,&pending) && pending==0);
     CHECK(!test_bind(test_frontend,channel,TRUE,FALSE));
     CHECK(!frontend_session_enter(test_frontend,channel));
-    CHECK(!frontend_session_read(test_frontend,FALSE,received,3,&count) && count==3);
+    CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,received,NULL,3,&count) && count==3);
     CHECK(!memcmp(received,first,3*sizeof(*first)));
     frontend_session_leave(test_frontend);
     CHECK(!test_bind(test_frontend,channel,FALSE,FALSE));
     CHECK(!test_bind(test_frontend,channel,TRUE,TRUE));
     CHECK(!frontend_session_enter(test_frontend,channel));
     CHECK(FlushConsoleInputBuffer(channel->console.input));
-    do { CHECK(!frontend_session_read(test_frontend,FALSE,received,260,&count)); } while(count);
+    do { CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,received,NULL,260,&count)); } while(count);
     frontend_session_leave(test_frontend);
     /* Keep OS control-dispatch thread initialization outside the separate
      * steady-state channel handle-count experiment. The --input-output
@@ -662,7 +662,7 @@ static void verify_dos_input_queue(frontend_io_channel *channel)
         CHECK(GenerateConsoleCtrlEvent(i ? CTRL_BREAK_EVENT : CTRL_C_EVENT,0));
         CHECK(WaitForSingleObject(ready,5000)==WAIT_OBJECT_0);
         CHECK(!frontend_session_enter(test_frontend,channel));
-        CHECK(!frontend_session_read(test_frontend,FALSE,received,260,&count) && count==4);
+        CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,received,NULL,260,&count) && count==4);
         CHECK(received[0].EventType==KEY_EVENT && received[1].EventType==KEY_EVENT);
         CHECK(received[0].Event.KeyEvent.bKeyDown && received[1].Event.KeyEvent.bKeyDown);
         CHECK(!received[2].Event.KeyEvent.bKeyDown && !received[3].Event.KeyEvent.bKeyDown);
@@ -723,7 +723,7 @@ static void run_case(unsigned mode,unsigned round)
         INPUT_RECORD stale[64];DWORD count;
         CHECK(!frontend_session_enter(test_frontend,channel));
         CHECK(FlushConsoleInputBuffer(channel->console.input));
-        do { CHECK(!frontend_session_read(test_frontend,FALSE,stale,64,&count)); } while(count);
+        do { CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,stale,NULL,64,&count)); } while(count);
         frontend_session_leave(test_frontend);
     }
     request.version=CONSOLE_IO_VERSION;request.generation=fixture_frontend.generation;
@@ -745,7 +745,7 @@ static void run_case(unsigned mode,unsigned round)
             deadline=GetTickCount64()+5000;
             do {
                 CHECK(!frontend_session_enter(test_frontend,channel));
-                CHECK(!frontend_session_read(test_frontend,source_unread,received,16,&count));
+                CHECK(!frontend_session_read_owned(test_frontend,source_unread,TRUE,received,NULL,16,&count));
                 frontend_session_leave(test_frontend);
                 for(i=0;i<count;++i)if(received[i].EventType==KEY_EVENT && received[i].Event.KeyEvent.bKeyDown)++downs;
                 if(downs<3)Sleep(10);
@@ -781,7 +781,7 @@ static void run_case(unsigned mode,unsigned round)
         if(source_handoff) {
             INPUT_RECORD received[16];DWORD count,i,ctrl=0,alt=0,downs=0;
             CHECK(!frontend_session_enter(test_frontend,channel));
-            CHECK(!frontend_session_read(test_frontend,FALSE,received,16,&count));
+            CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,received,NULL,16,&count));
             frontend_session_leave(test_frontend);
             for(i=0;i<count;++i)if(received[i].EventType==KEY_EVENT) {
                 if(received[i].Event.KeyEvent.bKeyDown) {++downs;CHECK(!ctrl && !alt);}
@@ -806,7 +806,7 @@ static void run_case(unsigned mode,unsigned round)
         if(!round) {
             INPUT_RECORD physical={0},records[64];DWORD count,written,i,keys=0;
             CHECK(!frontend_session_enter(test_frontend,channel));
-            do { CHECK(!frontend_session_read(test_frontend,FALSE,records,64,&count)); } while(count);
+            do { CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,records,NULL,64,&count)); } while(count);
             frontend_session_leave(test_frontend);
             physical.EventType=KEY_EVENT;physical.Event.KeyEvent.bKeyDown=TRUE;
             physical.Event.KeyEvent.wRepeatCount=1;physical.Event.KeyEvent.wVirtualKeyCode='Z';
@@ -816,7 +816,7 @@ static void run_case(unsigned mode,unsigned round)
             deadline=GetTickCount64()+5000;
             while(keys<2 && GetTickCount64()<deadline) {
                 CHECK(!frontend_session_enter(test_frontend,channel));
-                CHECK(!frontend_session_read(test_frontend,FALSE,records,64,&count));
+                CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,records,NULL,64,&count));
                 frontend_session_leave(test_frontend);
                 for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT) {
                     CHECK(records[i].Event.KeyEvent.wVirtualKeyCode=='A');
@@ -840,7 +840,7 @@ static void run_case(unsigned mode,unsigned round)
         if(!round) {
             INPUT_RECORD records[64];DWORD count,i,keys=0;
             CHECK(!frontend_session_enter(test_frontend,channel));
-            CHECK(!frontend_session_read(test_frontend,FALSE,records,64,&count));
+            CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,records,NULL,64,&count));
             frontend_session_leave(test_frontend);
             for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT) {
                 CHECK(records[i].Event.KeyEvent.wVirtualKeyCode=='B');
@@ -1384,8 +1384,6 @@ static void test_title_handoff(void)
     CHECK(!activate(&b,FALSE));
     CHECK(SetConsoleTitleA(original));
     frontend_session_forget(test_frontend,&a);frontend_session_forget(test_frontend,&b);
-    if(a.console.output)CloseHandle(a.console.output);
-    if(b.console.output)CloseHandle(b.console.output);
     fprintf(private_report ? private_report : stdout,
         "PASS title handoff: root, nested owner, restored owner and parked root\n");
 }
@@ -1394,8 +1392,7 @@ static void test_prepare_operation(void)
     frontend_io_channel channel={0};console_io_request request={0};console_io_reply reply;
     CONSOLE_SCREEN_BUFFER_INFO info;
     channel.root=test_frontend;
-    channel.console.io_context=&channel;
-    channel.console.prepare_text=prepare_text;channel.console.enter=enter;channel.console.leave=leave;
+    channel.console.channel=&channel;
     request.operation=CONSOLE_IO_PREPARE_TEXT_REGION;request.state.width=100;request.state.height=35;
     CHECK(!actual_dispatch(&channel.console,&request,&reply) && !reply.result && reply.error==ERROR_NOT_READY);
     CHECK(!activate(&channel,TRUE)); /* Local application of an NTSRV grant. */
@@ -1405,7 +1402,7 @@ static void test_prepare_operation(void)
     CHECK(actual_dispatch(&channel.console,&request,&reply)==ERROR_INVALID_DATA);
     CHECK(GetConsoleScreenBufferInfo(channel.console.output,&info) && info.dwSize.X==100 && info.dwSize.Y==35);
     CHECK(!activate(&channel,FALSE));
-    frontend_session_forget(test_frontend,&channel);CloseHandle(channel.console.output);
+    frontend_session_forget(test_frontend,&channel);
     fprintf(private_report ? private_report : stdout,
         "PASS RPC-only activation and exact text-region request: inactive denied, invalid geometry preserves state\n");
 }
@@ -1420,7 +1417,7 @@ static void test_standalone_text(BOOL native,BOOL styled)
     WCHAR cell;WORD attribute;
     channel.root=test_frontend;
     CHECK(!test_bind(test_frontend,&channel,TRUE,!native));
-    CHECK(!frontend_session_logical_console(test_frontend,&channel.console.output));
+    CHECK(!borrow_grid(&channel));
     description.kind=CONSOLE_VIDEO_TEXT_FRAME;
     description.width=80;description.height=25;description.stride=80*step;
     description.bytes=sizeof(console_text_style)+description.stride*25;
@@ -1455,7 +1452,7 @@ static void test_standalone_text(BOOL native,BOOL styled)
     CHECK(!test_bind(test_frontend,&channel,FALSE,FALSE));
     frontend_session_forget(test_frontend,&channel);
     frontend_video_dispose(&channel.console.video);HeapFree(GetProcessHeap(),0,payload);
-    CloseHandle(channel.console.output);
+
     fprintf(private_report ? private_report : stdout,
         "PASS standalone text kind=%u styled=%u committed glyph/attribute, optional underline and malformed-style preservation\n",
         (unsigned)native,(unsigned)styled);
@@ -1543,7 +1540,7 @@ static void test_failed_text_commit(BOOL styled)
     WCHAR cell;WORD attribute;
     channel.root=test_frontend;
     CHECK(!test_bind(test_frontend,&channel,TRUE,FALSE));
-    CHECK(!frontend_session_logical_console(test_frontend,&channel.console.output));
+    CHECK(!borrow_grid(&channel));
     CHECK(!enter(&channel));
     description.kind=CONSOLE_VIDEO_TEXT_FRAME;
     description.width=80;description.height=25;description.stride=80*step;
@@ -1638,7 +1635,7 @@ static void test_failed_text_commit(BOOL styled)
     CHECK(!test_bind(test_frontend,&channel,FALSE,FALSE));
     frontend_session_forget(test_frontend,&channel);
     frontend_video_dispose(&channel.console.video);
-    CloseHandle(channel.console.output);HeapFree(GetProcessHeap(),0,payload);
+    HeapFree(GetProcessHeap(),0,payload);
     fprintf(private_report ? private_report : stdout,
         "PASS actual standalone import failure styled=%u: allocation/revision failures preserve frame/grid/cursor/font, serial high-water and next success\n",(unsigned)styled);
 }
@@ -1661,7 +1658,7 @@ static void test_logical_publication(BOOL native)
     CHECK(SetConsoleCursorPosition(canonical,(COORD){0,0}));
     CHECK(SetConsoleScreenBufferSize(canonical,(COORD){120,60}));
     CHECK(SetConsoleWindowInfo(canonical,TRUE,&(SMALL_RECT){0,0,79,29}));
-    CHECK(!frontend_session_logical_console(test_frontend,&channel.console.output));
+    CHECK(!borrow_grid(&channel));
     channel.console.logical_window=frontend_session_text_region(test_frontend);
     CHECK(!enter(&channel));
     CHECK(!frontend_session_clone_text(test_frontend,&staging,&window));
@@ -1670,8 +1667,8 @@ static void test_logical_publication(BOOL native)
     CHECK(SetConsoleCursorPosition(staging,(COORD){7,29}));
     CHECK(WriteConsoleOutputCharacterW(staging,L"A",1,(COORD){0,2},&count) && count==1);
     CHECK(!frontend_session_commit_text(test_frontend,staging,(SMALL_RECT){0,2,79,29}));
-    CloseHandle(channel.console.output);
-    CHECK(!frontend_session_logical_console(test_frontend,&channel.console.output));
+
+    CHECK(!borrow_grid(&channel));
     CHECK(!publication(&channel,CONSOLE_IO_PUBLICATION_BEGIN));
     CHECK(publication(&channel,CONSOLE_IO_PUBLICATION_BEGIN)==ERROR_BUSY);
     CHECK(WriteConsoleOutputCharacterW(channel.console.output,L"B",1,(COORD){0,2},&count) && count==1);
@@ -1757,7 +1754,7 @@ static void test_logical_publication(BOOL native)
     CHECK(enter(&channel)==ERROR_NOT_READY);
     frontend_session_forget(test_frontend,&channel);
     frontend_video_dispose(&channel.console.video);HeapFree(GetProcessHeap(),0,payload);
-    CloseHandle(channel.console.output);CloseHandle(input);CloseHandle(canonical);
+    CloseHandle(input);CloseHandle(canonical);
     fprintf(private_report ? private_report : stdout,
         "PASS logical publication complete/partial/abort; offset viewport cursor; four canvas intersections, attributes and stale owner\n");
 }
@@ -2075,9 +2072,9 @@ int main(int argc,char **argv)
             CHECK(!test_bind(test_frontend,&previous,TRUE,(pattern&2)!=0));
             CHECK(!frontend_session_enter(test_frontend,&previous));
             queued.EventType=KEY_EVENT;queued.Event.KeyEvent.wVirtualKeyCode='Q';
-            CHECK(!frontend_session_prepend(test_frontend,&queued,1));
+            CHECK(!frontend_session_prepend_tagged(test_frontend,&queued,NULL,1));
             queued.Event.KeyEvent.wVirtualKeyCode='R';
-            CHECK(!frontend_session_prepend(test_frontend,&queued,1));
+            CHECK(!frontend_session_prepend_tagged(test_frontend,&queued,NULL,1));
             frontend_session_leave(test_frontend);
             for(iteration=0;iteration<32;++iteration) {
                 CHECK(test_bind(test_frontend,&incoming,TRUE,(pattern&1)!=0)==ERROR_BUSY);
@@ -2087,15 +2084,15 @@ int main(int argc,char **argv)
             }
             frontend_session_forget(test_frontend,&unrelated);
             CHECK(!frontend_session_enter(test_frontend,&previous));
-            CHECK(!frontend_session_read(test_frontend,FALSE,&received,1,&read) &&
+            CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,&received,NULL,1,&read) &&
                 read==1 && received.Event.KeyEvent.wVirtualKeyCode=='R');
-            CHECK(!frontend_session_read(test_frontend,TRUE,&received,1,&read) &&
+            CHECK(!frontend_session_read_owned(test_frontend,TRUE,TRUE,&received,NULL,1,&read) &&
                 read==1 && received.Event.KeyEvent.wVirtualKeyCode=='Q');
             frontend_session_leave(test_frontend);
             CHECK(!test_bind(test_frontend,&previous,FALSE,FALSE));
             CHECK(!test_bind(test_frontend,&incoming,TRUE,(pattern&1)!=0));
             CHECK(!frontend_session_enter(test_frontend,&incoming));
-            CHECK(!frontend_session_read(test_frontend,FALSE,&received,1,&read) &&
+            CHECK(!frontend_session_read_owned(test_frontend,FALSE,TRUE,&received,NULL,1,&read) &&
                 read==1 && received.Event.KeyEvent.wVirtualKeyCode=='Q');
             frontend_session_leave(test_frontend);
             CHECK(frontend_session_enter(test_frontend,&previous)==ERROR_NOT_READY);

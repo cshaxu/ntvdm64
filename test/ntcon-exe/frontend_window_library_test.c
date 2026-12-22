@@ -148,11 +148,11 @@ static lib_status submit(kvm_window *window)
     kvm_input_event event={0};
     ++requests;
     if(scenario==REJECT)return LIB_STATUS_NO_MEMORY;
-    if(scenario==FAIL_WINDOW)window_failure(owner,1,LIB_STATUS_UNSUPPORTED);
+    if(scenario==FAIL_WINDOW)failed(owner,1,LIB_STATUS_UNSUPPORTED);
     if(scenario==EARLY || scenario==RETIRE) {
         event.type=scenario==EARLY ? KVM_EVENT_WINDOW_ACK : KVM_EVENT_SOURCE_RETIRED;
         event.source_identity=1;
-        if(!window_input(owner,&event))return LIB_STATUS_INVALID_ARGUMENT;
+        if(!receive(owner,&event))return LIB_STATUS_INVALID_ARGUMENT;
     }
     return LIB_STATUS_OK;
 }
@@ -171,37 +171,37 @@ static int check_ack(void)
     MSG msg;
     for(scenario=0;scenario<ARRAYSIZE(expected);++scenario) {
         ZeroMemory(&c,sizeof(c));
-        c.window=(void *)&c;
+        c.view=(void *)&c;
         c.wake=CreateEventW(NULL,FALSE,FALSE,NULL);
         c.ack=CreateEventW(NULL,FALSE,FALSE,NULL);
         CHECK(c.wake && c.ack);
-        frontend_window_input_queue_create(&c.input);
+        frontend_window_input_queue_create(&c.queue);
         CHECK(!frontend_window_suspend_input(&c,TRUE));
         requests=0;
         CHECK(frontend_window_suspend_input(&c,FALSE)==expected[scenario]);
-        CHECK(requests==1 && !!c.input.suspended==!!expected[scenario]);
+        CHECK(requests==1 && !!c.queue.suspended==!!expected[scenario]);
         if(scenario==EARLY) {
-            CHECK(!c.input.count && WaitForSingleObject(c.ack,0)==WAIT_TIMEOUT);
-            CHECK(!wait_window_ack(&c,LIB_STATUS_OK) && requests==2);
+            CHECK(!c.queue.used && WaitForSingleObject(c.ack,0)==WAIT_TIMEOUT);
+            CHECK(!barrier(&c,LIB_STATUS_OK) && requests==2);
             /* A motion message posted before resumption is still pending. */
             PeekMessageW(&msg,NULL,0,0,PM_NOREMOVE);
             CHECK(PostThreadMessageW(GetCurrentThreadId(),WM_APP,0,0));
-            frontend_window_input_queue_suspend(&c.input,TRUE);
-            frontend_window_input_queue_suspend(&c.input,FALSE);
+            frontend_window_input_queue_suspend(&c.queue,TRUE);
+            frontend_window_input_queue_suspend(&c.queue,FALSE);
             CHECK(PeekMessageW(&msg,NULL,WM_APP,WM_APP,PM_REMOVE));
             event.type=KVM_EVENT_MOUSE;
             event.data.mouse.delta_x=4;
-            CHECK(frontend_window_input_queue_push(&c.input,&event,&queued) && !queued);
+            CHECK(frontend_window_input_queue_push(&c.queue,&event,&queued) && !queued);
             event.data.mouse.delta_x=0;
             event.data.mouse.buttons=1;
-            CHECK(frontend_window_input_queue_push(&c.input,&event,&queued) && queued);
-            c.input.resumed=GetTickCount64()-1000;
+            CHECK(frontend_window_input_queue_push(&c.queue,&event,&queued) && queued);
+            c.queue.resumed=GetTickCount64()-1000;
             event.data.mouse.delta_x=1;
-            CHECK(frontend_window_input_queue_push(&c.input,&event,&queued) && queued);
+            CHECK(frontend_window_input_queue_push(&c.queue,&event,&queued) && queued);
         } else {
             event.type=KVM_EVENT_WINDOW_ACK;
-            CHECK(window_input(&c,&event));
-            CHECK(wait_window_ack(&c,LIB_STATUS_OK)==expected[scenario] && requests==1);
+            CHECK(receive(&c,&event));
+            CHECK(barrier(&c,LIB_STATUS_OK)==expected[scenario] && requests==1);
             CHECK(WaitForSingleObject(c.wake,0)==WAIT_OBJECT_0);
         }
         CloseHandle(c.ack);

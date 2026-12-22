@@ -1,394 +1,294 @@
 #include "console_channel.h"
 #include "console_frontend.h"
-#include <string.h>
+#include <stdlib.h>
 
 typedef struct frontend_io_channel {
     frontend_console console;
-    BOOL snapshot_held;
+    frontend_session *root;
     HANDLE publication_surface;
-    DWORD publication_terminal_error;
-    DWORD modal_holds;
     SMALL_RECT publication_window;
     frontend_video committed_video;
-    char title[CONSOLE_IO_TITLE_BYTES];
-    BOOL title_valid;
+    DWORD publication_terminal_error,modal_holds;
+    BOOL snapshot_held,title_valid;
     uint32_t title_epoch;
-    frontend_session *root;
+    char title[CONSOLE_IO_TITLE_BYTES];
 } frontend_io_channel;
-static DWORD activate(void *context,BOOL active)
+
+static DWORD borrow_grid(frontend_io_channel *ch)
 {
-    frontend_io_channel *channel=context;
-    DWORD error;
-    /* NTSRV has already granted the only connection. A conflicting local
-     * binding is an invariant failure, not permission to queue or arbitrate. */
-    error=frontend_session_bind(channel->root,channel,active);
-    if(!error && active) {
-        HANDLE logical=NULL;
-        error=frontend_session_logical_console(channel->root,&logical);
-        if(!error) {
-            CloseHandle(channel->console.output);
-            channel->console.output=logical;
-        } else (void)frontend_session_bind(channel->root,channel,FALSE);
-    }
-    /* Keep the shared logical viewport through acquisition. Only a copied
-     * geometry operation or publication changes its dimensions. */
-    if(!error && active && channel->title_valid &&
-        channel->title_epoch==frontend_session_title_epoch(channel->root) &&
-        !frontend_session_enter(channel->root,channel)) {
-        frontend_session_worker_title(channel->root,channel,channel->title);
-        frontend_session_leave(channel->root);
-    }
-    /* A released worker's cached frame predates the new owner's geometry.
-     * Root binding has detached this pointer under the shared I/O lock. Keep
-     * the visible common screen, but require a fresh complete worker frame. */
-    if(!error && !active) {
-        uint32_t serial=channel->console.video.serial;
-        frontend_video_dispose(&channel->console.video);
-        channel->console.video.serial=serial; /* Handoff does not authorize replay. */
-    }
-    return error;
+    frontend_console *c=&ch->console;
+    c->channel=ch;
+    c->logical_window=frontend_session_text_region(ch->root);
+    return frontend_session_borrow(ch->root,&c->input,&c->output);
 }
-static DWORD prepare_text(void *context,COORD size)
+static DWORD enter(frontend_io_channel *ch)
 {
-    frontend_io_channel *channel=context;
-    HANDLE logical=NULL;
+    DWORD e=frontend_session_enter(ch->root,ch);
+    if(e || ch->publication_surface)return e;
+    e=borrow_grid(ch);
+    if(e)frontend_session_leave(ch->root);
+    return e;
+}
+static void leave(frontend_io_channel *ch) { frontend_session_leave(ch->root); }
+
+static BOOL current_title(frontend_io_channel *ch)
+{
+    return ch->title_valid && frontend_session_title_epoch(ch->root)==ch->title_epoch;
+}
+static void publish_title(frontend_io_channel *ch,const char *text)
+{
+    if(enter(ch))return;
+    strcpy_s(ch->title,sizeof(ch->title),text);
+    ch->title_epoch=frontend_session_title_epoch(ch->root);
+    ch->title_valid=TRUE;
+    frontend_session_worker_title(ch->root,ch,text);
+    leave(ch);
+}
+static DWORD handoff_title(frontend_io_channel *ch,char *dst,DWORD size)
+{
+    if(!current_title(ch))return frontend_session_handoff_title(ch->root,dst,size);
+    if(size<sizeof(ch->title))return ERROR_INSUFFICIENT_BUFFER;
+    return strcpy_s(dst,size,ch->title) ? ERROR_INVALID_DATA : 0;
+}
+static DWORD activate(frontend_io_channel *ch,BOOL on)
+{
+    DWORD e=frontend_session_bind(ch->root,ch,on);
+    if(e)return e;
+    if(!on) {
+        frontend_video *v=&ch->console.video;
+        DWORD serial=v->serial;
+        frontend_video_dispose(v);
+        v->serial=serial;
+    } else if(!(e=enter(ch))) {
+        if(current_title(ch))frontend_session_worker_title(ch->root,ch,ch->title);
+        leave(ch);
+    } else frontend_session_bind(ch->root,ch,FALSE);
+    return e;
+}
+
+// A failed projection after a committed grid change terminates the wire after its reply.
+static DWORD committed_grid(frontend_io_channel *ch,DWORD error)
+{
+    DWORD borrow=borrow_grid(ch);
+    ch->publication_terminal_error=error ? error : borrow;
+    return ch->publication_terminal_error;
+}
+static DWORD prepare_text(frontend_io_channel *ch,COORD size)
+{
     BOOL committed=FALSE;
-    DWORD error=frontend_session_prepare_text(channel->root,channel,size,&committed);
-    if(!error)error=frontend_session_logical_console(channel->root,&logical);
-    if(!error){CloseHandle(channel->console.output);channel->console.output=logical;}
-    else if(committed)channel->publication_terminal_error=error;
-    return error;
+    DWORD e=frontend_session_prepare_text(ch->root,ch,size,&committed);
+    return committed || !e ? committed_grid(ch,e) : e;
 }
-static DWORD video_data(void *context,uint32_t serial,uint32_t offset,const void *data,uint32_t bytes)
+static DWORD video_data(frontend_io_channel *ch,DWORD serial,DWORD offset,const void *payload,DWORD n)
 {
-    frontend_io_channel *channel=context;
-    frontend_video *video=&channel->console.video;
-    HANDLE logical=NULL;
-    DWORD error;
-    /* Explicit batches already own a private grid and frame. Standalone
-     * publications need the same old-until-commit guarantee. */
-    if(channel->publication_surface)
-        return frontend_video_data(video,serial,offset,data,bytes);
-    error=frontend_video_stage_data(video,serial,offset,data,bytes);
-    if(error || !video->pending_validated)return error;
-    error=frontend_session_video(channel->root,channel,video,TRUE);
-    if(error) {
-        if(video->pending)frontend_video_abort_pending(video); /* Precommit failure. */
-        else channel->publication_terminal_error=error; /* Projection failed after commit. */
-        return error;
-    }
-    if(video->pixels && video->description.kind==CONSOLE_VIDEO_TEXT_FRAME) {
-        error=frontend_session_logical_console(channel->root,&logical);
-        if(error){channel->publication_terminal_error=error;return error;}
-        CloseHandle(channel->console.output);channel->console.output=logical;
-    }
-    return ERROR_SUCCESS;
+    frontend_video *v=&ch->console.video;
+    if(ch->publication_surface)return frontend_video_data(v,serial,offset,payload,n);
+    DWORD e=frontend_video_stage_data(v,serial,offset,payload,n);
+    if(e || !v->pending_validated)return e;
+    e=frontend_session_video(ch->root,ch,v,TRUE);
+    if(!v->pending)return committed_grid(ch,e);
+    frontend_video_abort_pending(v);
+    return e;
 }
-static DWORD enter(void *context)
+static DWORD publication(frontend_io_channel *ch,DWORD op)
 {
-    frontend_io_channel *channel=context;
-    return frontend_session_enter(channel->root,channel);
-}
-static void leave(void *context)
-{
-    frontend_io_channel *channel=context;
-    frontend_session_leave(channel->root);
-}
-static DWORD screen_begin(void *context)
-{
-    /* Dispatch already holds enter's I/O lock. The callback pair retains
-     * the dispatch failure contract; there is no second screen mutex. */
-    (void)context;return ERROR_SUCCESS;
-}
-static DWORD screen_end(void *context,BOOL write)
-{
-    frontend_io_channel *channel=context;
-    return write && !channel->publication_surface ?
-        frontend_session_project_text(channel->root) : ERROR_SUCCESS;
-}
-static DWORD publication(void *context,uint32_t operation)
-{
-    frontend_io_channel *channel=context;
-    DWORD error;
-    BOOL committed;
-    if(operation==CONSOLE_IO_PUBLICATION_BEGIN) {
-        if(channel->publication_terminal_error)return ERROR_INVALID_STATE;
-        if(channel->publication_surface)return ERROR_BUSY;
-        error=frontend_session_clone_text(channel->root,&channel->publication_surface,
-            &channel->publication_window);
-        if(error)return error;
-        /* Save the last committed frame; a failed tile stream cannot mutate
-         * the object still borrowed by the renderer. */
-        channel->committed_video=channel->console.video;
-        error=frontend_session_video(channel->root,channel,&channel->committed_video,FALSE);
-        if(error) {
-            CloseHandle(channel->publication_surface);channel->publication_surface=NULL;
-            ZeroMemory(&channel->committed_video,sizeof(channel->committed_video));return error;
+    frontend_console *c=&ch->console;
+    frontend_video *saved=&ch->committed_video;
+    frontend_session *s=ch->root;
+    DWORD e;
+    if(op==CONSOLE_IO_PUBLICATION_BEGIN) {
+        if(ch->publication_terminal_error)return ERROR_INVALID_STATE;
+        if(ch->publication_surface)return ERROR_BUSY;
+        HANDLE stage;
+        e=frontend_session_clone_text(s,&stage,&ch->publication_window);
+        if(e)return e;
+        // Keep the renderer attached to the old frame throughout the batch.
+        *saved=c->video;
+        e=frontend_session_video(s,ch,saved,FALSE);
+        if(e) {
+            *saved=(frontend_video){0};
+            CloseHandle(stage);
+            return e;
         }
-        ZeroMemory(&channel->console.video,sizeof(channel->console.video));
-        channel->console.video.serial=channel->committed_video.serial;
-        CloseHandle(channel->console.output);
-        channel->console.output=channel->publication_surface;
-        channel->console.logical_window=&channel->publication_window;
-        return ERROR_SUCCESS;
+        c->video=(frontend_video){.serial=saved->serial};
+        c->output=ch->publication_surface=stage;
+        c->logical_window=&ch->publication_window;
+        return 0;
     }
-    if(!channel->publication_surface)return ERROR_INVALID_STATE;
-    if(operation==CONSOLE_IO_PUBLICATION_END &&
-        (channel->console.video.pending || !channel->console.video.pixels))return ERROR_INVALID_DATA;
-    if(operation==CONSOLE_IO_PUBLICATION_END) {
-        CONSOLE_SCREEN_BUFFER_INFO info;
-        const console_video_description *frame=&channel->console.video.description;
-        const console_text_style *style=(const console_text_style *)channel->console.video.pixels;
-        if(!GetConsoleScreenBufferInfo(channel->publication_surface,&info))return GetLastError();
-        if(channel->publication_window.Left<0 || channel->publication_window.Top<0 ||
-            channel->publication_window.Right>=info.dwSize.X || channel->publication_window.Bottom>=info.dwSize.Y ||
-            frame->kind!=CONSOLE_VIDEO_TEXT_FRAME ||
-            style->cursor_column!=info.dwCursorPosition.X-channel->publication_window.Left ||
-            style->cursor_row!=info.dwCursorPosition.Y-channel->publication_window.Top ||
-            frame->width!=(uint32_t)(channel->publication_window.Right-channel->publication_window.Left+1) ||
-            frame->height!=(uint32_t)(channel->publication_window.Bottom-channel->publication_window.Top+1))
-            return ERROR_INVALID_DATA;
-        /* Validate font/revision/notification before consuming staging. Grid,
-         * frame and font then use the same commit as standalone publication. */
-        error=frontend_session_publish_text(channel->root,channel,&channel->console.video,
-            channel->publication_surface,channel->publication_window,&committed);
-        if(!committed)return error; /* Staging can still be explicitly aborted. */
-        channel->publication_surface=NULL;channel->console.output=NULL;
-        frontend_video_dispose(&channel->committed_video);
-        if(error)channel->publication_terminal_error=error;
-    } else {
-        uint32_t attempted_serial=channel->console.video.serial;
-        CloseHandle(channel->publication_surface);
-        channel->publication_surface=NULL;channel->console.output=NULL;
-        frontend_video_dispose(&channel->console.video);
-        channel->console.video=channel->committed_video;
-        if(channel->console.video.serial<attempted_serial)channel->console.video.serial=attempted_serial;
-        ZeroMemory(&channel->committed_video,sizeof(channel->committed_video));
-        error=frontend_session_video(channel->root,channel,&channel->console.video,FALSE);
+    if(!ch->publication_surface)return ERROR_INVALID_STATE;
+    if(op==CONSOLE_IO_PUBLICATION_ABORT) {
+        DWORD serial=c->video.serial;
+        CloseHandle(ch->publication_surface);
+        ch->publication_surface=NULL;
+        frontend_video_dispose(&c->video);
+        c->video=*saved;
+        c->video.serial=max(serial,saved->serial);
+        *saved=(frontend_video){0};
+        e=frontend_session_video(s,ch,&c->video,FALSE);
+        DWORD restore=borrow_grid(ch);
+        return e ? e : restore;
     }
-    channel->console.logical_window=frontend_session_text_region(channel->root);
-    {
-        DWORD handle_error=frontend_session_logical_console(channel->root,&channel->console.output);
-        if(handle_error)channel->publication_terminal_error=handle_error;
-        if(!error)error=handle_error;
+    const console_text_style *font=(const console_text_style *)c->video.pixels;
+    const console_video_description *d=&c->video.description;
+    SMALL_RECT w=ch->publication_window;
+    CONSOLE_SCREEN_BUFFER_INFO b;
+    BOOL committed=FALSE;
+    if(!font || c->video.pending || d->kind!=CONSOLE_VIDEO_TEXT_FRAME)return ERROR_INVALID_DATA;
+    if(!GetConsoleScreenBufferInfo(c->output,&b))return GetLastError();
+    if(w.Left<0 || w.Top<0 || w.Right>=b.dwSize.X || w.Bottom>=b.dwSize.Y ||
+       d->width!=(DWORD)(w.Right-w.Left+1) || d->height!=(DWORD)(w.Bottom-w.Top+1) ||
+       font->cursor_column!=b.dwCursorPosition.X-w.Left || font->cursor_row!=b.dwCursorPosition.Y-w.Top)
+        return ERROR_INVALID_DATA;
+    e=frontend_session_publish_text(s,ch,&c->video,c->output,w,&committed);
+    if(!committed)return e;
+    ch->publication_surface=NULL;
+    frontend_video_dispose(saved);
+    return committed_grid(ch,e);
+}
+DWORD frontend_channel_enter(frontend_console *c,BOOL screen)
+{
+    (void)screen;
+    return c->channel ? enter(c->channel) : 0;
+}
+DWORD frontend_channel_leave(frontend_console *c,BOOL screen,BOOL write)
+{
+    frontend_io_channel *ch=c->channel;
+    if(!ch)return 0;
+    DWORD e=screen && write && !ch->publication_surface ? frontend_session_project_text(ch->root) : 0;
+    leave(ch);
+    return e;
+}
+DWORD frontend_channel_input(frontend_console *c,const console_io_request *q,INPUT_RECORD *batch,uint64_t *tags,DWORD *count)
+{
+    frontend_session *s=c->channel->root;
+    BOOL peek=q->operation==CONSOLE_IO_PEEK_INPUT;
+    if(q->operation==CONSOLE_IO_PREPEND_KEYS) {
+        DWORD e=frontend_session_prepend_tagged(s,batch,tags,q->state.count);
+        if(!e)*count=q->state.count;
+        return e;
     }
-    return error;
-}
-static DWORD snapshot_begin(void *context)
-{
-    frontend_io_channel *channel=context;
-    if(channel->snapshot_held)return ERROR_BUSY;
-    frontend_session_snapshot_begin(channel->root);
-    channel->snapshot_held=TRUE;return ERROR_SUCCESS;
-}
-static DWORD snapshot_end(void *context)
-{
-    frontend_io_channel *channel=context;
-    if(!channel->snapshot_held)return ERROR_INVALID_STATE;
-    channel->snapshot_held=FALSE;
-    frontend_session_snapshot_end(channel->root);
-    return ERROR_SUCCESS;
-}
-static BOOL text_frame_required(void *context)
-{
-    frontend_io_channel *channel=context;
-    return frontend_session_text_frame_required(channel->root);
-}
-static BOOL window_clip_owned(void *context)
-{
-    frontend_io_channel *channel=context;
-    return frontend_session_window_clip_owned(channel->root);
-}
-static DWORD window_modal(void *context,BOOL acquire,DWORD count)
-{
-    frontend_io_channel *channel=context;
-    DWORD error;
-    if(acquire && count>MAXDWORD-channel->modal_holds)return ERROR_ARITHMETIC_OVERFLOW;
-    if(!acquire && count>channel->modal_holds)return ERROR_INVALID_PARAMETER;
-    error=frontend_session_window_modal(channel->root,acquire,count);
-    if(!error)channel->modal_holds=acquire ? channel->modal_holds+count : channel->modal_holds-count;
-    return error;
-}
-static void title_changed(void *context)
-{
-    frontend_io_channel *channel=context;
-    frontend_session_console_title_changed(channel->root);
-}
-static DWORD handoff_title(void *context,char *title,DWORD capacity)
-{
-    frontend_io_channel *channel=context;
-    if(channel->title_valid && channel->title_epoch==frontend_session_title_epoch(channel->root)) {
-        if(capacity<CONSOLE_IO_TITLE_BYTES)return ERROR_INSUFFICIENT_BUFFER;
-        strcpy_s(title,capacity,channel->title);return ERROR_SUCCESS;
+    if(!peek && q->state.mode) {
+        uint64_t live[CONSOLE_IO_INPUT_LIVE_CAPACITY];
+        if(q->bytes)memcpy(live,q->data,q->bytes);
+        DWORD e=frontend_session_input_live(s,live,q->bytes/sizeof(*live));
+        if(e)return e;
     }
-    return frontend_session_handoff_title(channel->root,title,capacity);
+    return frontend_session_read_owned(s,peek,q->state.mode,batch,tags,q->state.count,count);
 }
-static void publish_title(void *context,const char *title)
+DWORD frontend_channel_control(frontend_console *c,const console_io_request *q,console_io_reply *r)
 {
-    frontend_io_channel *channel=context;
-    strcpy_s(channel->title,sizeof(channel->title),title);
-    channel->title_valid=TRUE;
-    channel->title_epoch=frontend_session_title_epoch(channel->root);
-    if(!frontend_session_enter(channel->root,channel)) {
-        frontend_session_worker_title(channel->root,channel,channel->title);
-        frontend_session_leave(channel->root);
+    frontend_io_channel *ch=c->channel;
+    frontend_session *s=ch->root;
+    DWORD mode=q->state.mode,n=q->state.count,e;
+    switch(q->operation) {
+    case CONSOLE_IO_WINDOW_QUERY:r->state.left=frontend_session_text_frame_required(s);return 0;
+    case CONSOLE_IO_SET_POINTER_CLIP:return frontend_session_window_clip_owned(s) ? ERROR_BUSY : 0;
+    case CONSOLE_IO_WINDOW_MODAL:
+        if(mode && n>MAXDWORD-ch->modal_holds)return ERROR_ARITHMETIC_OVERFLOW;
+        if(!mode && n>ch->modal_holds)return ERROR_INVALID_PARAMETER;
+        e=frontend_session_window_modal(s,mode,n);
+        if(!e)ch->modal_holds=mode ? ch->modal_holds+n : ch->modal_holds-n;
+        return e;
+    case CONSOLE_IO_VIDEO_DATA:return video_data(ch,mode,n,q->data,q->bytes);
+    case CONSOLE_IO_PREPARE_TEXT_REGION:return prepare_text(ch,(COORD){(SHORT)q->state.width,(SHORT)q->state.height});
+    case CONSOLE_IO_PUBLICATION_BEGIN:case CONSOLE_IO_PUBLICATION_END:case CONSOLE_IO_PUBLICATION_ABORT:
+        return publication(ch,q->operation);
+    case CONSOLE_IO_SNAPSHOT_BEGIN:
+        if(ch->snapshot_held)return ERROR_BUSY;
+        frontend_session_snapshot_begin(s);
+        ch->snapshot_held=TRUE;
+        return 0;
+    case CONSOLE_IO_SNAPSHOT_END:
+        if(!ch->snapshot_held)return ERROR_INVALID_STATE;
+        ch->snapshot_held=FALSE;
+        frontend_session_snapshot_end(s);
+        return 0;
+    case CONSOLE_IO_GET_HANDOFF_TITLE_A:
+        e=handoff_title(ch,(char *)r->data,CONSOLE_IO_TITLE_BYTES);
+        if(!e)r->bytes=(DWORD)strlen((char *)r->data)+1;
+        return e;
+    case CONSOLE_IO_PUBLISH_TITLE_A:publish_title(ch,(char *)q->data);return 0;
+    case CONSOLE_IO_SET_TITLE_A:frontend_session_console_title_changed(s);return 0;
+    case CONSOLE_IO_READ_TEXT_CONFIGURATION:return frontend_session_read_text_configuration(s,n,mode,r);
+    default:return ERROR_INVALID_FUNCTION;
     }
-}
-static DWORD read_text_configuration(void *context,DWORD offset,DWORD revision,console_io_reply *reply)
-{
-    return frontend_session_read_text_configuration(
-        ((frontend_io_channel *)context)->root,offset,revision,reply);
 }
 static BOOL active(void *context)
 {
-    frontend_io_channel *channel=context;
-    if(enter(channel))return FALSE;
-    leave(channel);return TRUE;
+    frontend_io_channel *ch=context;
+    if(enter(ch))return FALSE;
+    leave(ch);
+    return TRUE;
 }
-static DWORD read_input(void *context,BOOL peek,BOOL returnable,INPUT_RECORD *records,uint64_t *receipts,DWORD count,DWORD *read,
-    const uint64_t *live,DWORD live_count)
+static DWORD dispatch(void *context,const frontend_base_cancel *cancel,const console_io_request *q,
+    console_io_reply *r,frontend_base_result *result)
 {
-    frontend_io_channel *channel=context;
-    if(!peek && returnable) {
-        DWORD error=frontend_session_input_live(channel->root,live,live_count);
-        if(error)return error;
+    frontend_io_channel *ch=context;
+    frontend_video *v=&ch->console.video;
+    DWORD op=q->operation;
+    if(ch->snapshot_held && op!=CONSOLE_IO_SCREEN_INFO && op!=CONSOLE_IO_GET_CURSOR_INFO &&
+       op!=CONSOLE_IO_READ_CELLS_W && op!=CONSOLE_IO_READ_TEXT_CONFIGURATION &&
+       op!=CONSOLE_IO_GET_HANDOFF_TITLE_A && op!=CONSOLE_IO_SNAPSHOT_END)return ERROR_INVALID_DATA;
+    if(ch->publication_surface && (op==CONSOLE_IO_PREPARE_TEXT_REGION || op==CONSOLE_IO_SNAPSHOT_BEGIN ||
+       op==CONSOLE_IO_READ_INPUT || op==CONSOLE_IO_PEEK_INPUT))return ERROR_INVALID_DATA;
+    if(v->pending && op!=CONSOLE_IO_VIDEO_DATA)return ERROR_INVALID_DATA;
+
+    // Only the final tile has a reply, even when its frame fails validation.
+    result->reply=op!=CONSOLE_IO_VIDEO_DATA || (v->pending && v->pending_serial==q->state.mode &&
+        q->state.count==v->received && q->bytes==v->pending_description.bytes-v->received);
+    BOOL video=op>=CONSOLE_IO_VIDEO_BEGIN && op<=CONSOLE_IO_VIDEO_TEXT;
+    if(video)frontend_session_snapshot_begin(ch->root);
+    ch->console.channel=ch;
+    DWORD e=frontend_console_dispatch(&ch->console,q,r);
+    if(video) {
+        if(!e && r->result && !ch->publication_surface && !v->pending && op!=CONSOLE_IO_VIDEO_DATA)
+            e=frontend_session_video(ch->root,ch,v,TRUE);
+        frontend_session_snapshot_end(ch->root);
     }
-    return frontend_session_read_owned(channel->root,peek,returnable,records,receipts,count,read);
-}
-static DWORD prepend_input(void *context,const INPUT_RECORD *records,const uint64_t *receipts,DWORD count)
-{
-    frontend_io_channel *channel=context;
-    return frontend_session_prepend_tagged(channel->root,records,receipts,count);
-}
-
-static DWORD dispatch(void *context,const frontend_base_cancel *cancel,const console_io_request *request,
-    console_io_reply *reply,frontend_base_result *result)
-{
-    frontend_io_channel *channel=context;
-    DWORD error=ERROR_SUCCESS;
-    BOOL video_locked=FALSE,video_part=FALSE,video_final=FALSE;
-        /* No activation, input wait or publication is legal while this
-         * channel holds the screen lock across the native read tiles. In
-         * particular, an activation would wait for the presentation thread
-         * which is itself waiting for this lock. Protocol misuse closes the
-         * endpoint; the thread's EOF cleanup releases the lock. */
-        if(!error && channel->snapshot_held &&
-            request->operation!=CONSOLE_IO_SCREEN_INFO &&
-            request->operation!=CONSOLE_IO_GET_CURSOR_INFO &&
-            request->operation!=CONSOLE_IO_READ_CELLS_W &&
-            request->operation!=CONSOLE_IO_READ_TEXT_CONFIGURATION &&
-            request->operation!=CONSOLE_IO_GET_HANDOFF_TITLE_A &&
-            request->operation!=CONSOLE_IO_SNAPSHOT_END)error=ERROR_INVALID_DATA;
-        if(!error && channel->publication_surface &&
-            (request->operation==CONSOLE_IO_PREPARE_TEXT_REGION ||
-             request->operation==CONSOLE_IO_SNAPSHOT_BEGIN ||
-             request->operation==CONSOLE_IO_READ_INPUT || request->operation==CONSOLE_IO_PEEK_INPUT))
-            error=ERROR_INVALID_DATA;
-        /* A staged video frame owns this output direction until it is
-         * complete.  Its bounded non-final parts deliberately carry no
-         * individual reply: the sender receives exactly one result when the
-         * frame is complete. */
-        if(!error && channel->console.video.pending && request->operation!=CONSOLE_IO_VIDEO_DATA)
-            error=ERROR_INVALID_DATA;
-        /* A framed-record violation abandons the staged frame and closes the
-         * endpoint.  Continuing would let a later payload complete a frame
-         * after an out-of-order operation, which is neither a valid stream nor
-         * a safe recovery point. */
-        if(error)return error;
-        video_part=request->operation==CONSOLE_IO_VIDEO_DATA;
-        if(!error && video_part && channel->console.video.pending &&
-            request->state.mode==channel->console.video.pending_serial &&
-            request->state.count==channel->console.video.received && request->bytes==
-                channel->console.video.pending_description.bytes-channel->console.video.received)
-            video_final=TRUE;
-        if(!error && (request->operation==CONSOLE_IO_VIDEO_BEGIN ||
-            request->operation==CONSOLE_IO_VIDEO_DATA || request->operation==CONSOLE_IO_VIDEO_TEXT)) {
-            /* Dispatch commits frame and dependent grid at the final chunk.
-             * Keep its logical-grid import and duplicate update in that same
-             * critical section; the renderer must not see new-frame/old-grid. */
-            frontend_session_snapshot_begin(channel->root);video_locked=TRUE;
-        }
-        if (!error) error=frontend_console_dispatch(&channel->console,request,reply);
-        /* Dispatch has released the frontend I/O lock before this event-driven
-         * wait. Only final native CUI handoff asks the presentation thread to
-         * acknowledge a particular complete VIDEO serial; ordinary barriers
-         * retain their original logical ordering semantics. */
-        if(!error && reply->result && request->operation==CONSOLE_IO_PRESENT_BARRIER)
-            error=frontend_session_present_barrier(channel->root,channel,&channel->console.video,
-                request->state.mode,cancel);
-        if(!error && reply->result && !channel->publication_surface && !channel->console.video.pending && (request->operation==CONSOLE_IO_VIDEO_BEGIN ||
-            request->operation==CONSOLE_IO_VIDEO_TEXT))
-            error=frontend_session_video(channel->root,channel,&channel->console.video,TRUE);
-        if(video_locked)frontend_session_snapshot_end(channel->root);
-        /* Only the sender's final data part receives a reply, including its
-         * frame-level failure. A malformed/interrupted non-final part closes
-         * the byte stream rather than leaving an unread reply ahead of the
-         * final frame result. */
-        if(!error && video_part && !video_final && !reply->result) {
-            error=reply->error ? reply->error : ERROR_INVALID_DATA;
-        }
-
-    result->reply=!video_part || video_final;
-    result->terminal_error=channel->publication_terminal_error;
-    return error;
+    result->terminal_error=ch->publication_terminal_error;
+    if(e)return e;
+    if(!result->reply && !r->result)return r->error ? r->error : ERROR_INVALID_DATA;
+    if(r->result && op==CONSOLE_IO_PRESENT_BARRIER)
+        return frontend_session_present_barrier(ch->root,ch,v,q->state.mode,cancel);
+    return 0;
 }
 static void finish(void *context)
 {
-    frontend_io_channel *channel=context;
-    if(channel->snapshot_held)(void)snapshot_end(channel);
-    if(channel->publication_surface) {
-        /* The endpoint is failed; abort staging even if it lost ownership.
-         * No publication callback may invoke activation during EOF cleanup. */
-        frontend_session_snapshot_begin(channel->root);
-        (void)publication(channel,CONSOLE_IO_PUBLICATION_ABORT);
-        frontend_session_snapshot_end(channel->root);
+    frontend_io_channel *ch=context;
+    if(ch->snapshot_held){
+        ch->snapshot_held=FALSE;
+        frontend_session_snapshot_end(ch->root);
+    }
+    if(ch->publication_surface) {
+        frontend_session_snapshot_begin(ch->root);
+        publication(ch,CONSOLE_IO_PUBLICATION_ABORT);
+        frontend_session_snapshot_end(ch->root);
     }
 }
-static void dispose_channel(void *io)
+static void dispose_channel(void *context)
 {
-    frontend_io_channel *channel=io;
-    frontend_session_forget(channel->root,channel);
-    if(channel->modal_holds) {
-        frontend_session_snapshot_begin(channel->root);
-        (void)frontend_session_window_modal(channel->root,FALSE,channel->modal_holds);
-        frontend_session_snapshot_end(channel->root);
+    frontend_io_channel *ch=context;
+    frontend_session_forget(ch->root,ch);
+    if(ch->modal_holds) {
+        frontend_session_snapshot_begin(ch->root);
+        frontend_session_window_modal(ch->root,FALSE,ch->modal_holds);
+        frontend_session_snapshot_end(ch->root);
     }
-    frontend_video_dispose(&channel->console.video);
-    frontend_video_dispose(&channel->committed_video);
-    if(channel->console.input && channel->console.input!=INVALID_HANDLE_VALUE)CloseHandle(channel->console.input);
-    if(channel->console.output && channel->console.output!=INVALID_HANDLE_VALUE)CloseHandle(channel->console.output);
-    HeapFree(GetProcessHeap(),0,channel);
+    frontend_video_dispose(&ch->console.video);
+    frontend_video_dispose(&ch->committed_video);
+    free(ch);
 }
-static DWORD open_channel(void *context,void **output)
+static DWORD open_channel(void *context,void **out)
 {
-    frontend_session *root=((frontend_session_service *)context)->presentation;
-    frontend_io_channel *channel=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*channel));
-    DWORD error;
-    if(!channel)return ERROR_NOT_ENOUGH_MEMORY;
-    channel->root=root;
-    channel->console.logical_window=frontend_session_text_region(root);
-    channel->console.io_context=channel;
-    channel->console.prepare_text=prepare_text;
-    channel->console.video_data=video_data;
-    channel->console.enter=enter;channel->console.leave=leave;
-    channel->console.screen_begin=screen_begin;channel->console.screen_end=screen_end;
-    channel->console.snapshot_begin=snapshot_begin;channel->console.snapshot_end=snapshot_end;
-    channel->console.publication=publication;
-    channel->console.text_frame_required=text_frame_required;
-    channel->console.window_clip_owned=window_clip_owned;
-    channel->console.window_modal=window_modal;
-    channel->console.title_changed=title_changed;
-    channel->console.publish_title=publish_title;
-    channel->console.handoff_title=handoff_title;
-    channel->console.read_text_configuration=read_text_configuration;
-    channel->console.read_input=read_input;channel->console.prepend_input=prepend_input;
-    error=frontend_session_console(root,&channel->console.input,&channel->console.output);
-    if(!error)error=activate(channel,TRUE);
-    if(error){dispose_channel(channel);return error;}
-    *output=channel;
-    return ERROR_SUCCESS;
+    frontend_session_service *scope=context;
+    frontend_io_channel *ch=calloc(1,sizeof(*ch));
+    if(!ch)return ERROR_NOT_ENOUGH_MEMORY;
+    ch->root=scope->presentation;
+    DWORD e=activate(ch,TRUE);
+    if(e)dispose_channel(ch);
+    else *out=ch;
+    return e;
 }
 const frontend_base_ops frontend_console_ops={
-    frontend_retire_console,frontend_prepare_requests,open_channel,dispose_channel,
-    active,dispatch,finish
+    frontend_retire_console,frontend_prepare_requests,open_channel,dispose_channel,active,dispatch,finish
 };

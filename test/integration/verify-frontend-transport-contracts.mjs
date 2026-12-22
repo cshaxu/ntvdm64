@@ -107,7 +107,7 @@ for (const test of selected) {
             ...(test.arg ? [test.arg] : []), ...(test.pattern ? [output] : []), ...(test.tail ?? [])
         ], {
             timeout: timeout + 20000, stdout: report + '.observer.txt',
-            env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' }
+            env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' }
         });
         assert.equal(result.exit, 0, 'Observer failed; see ' + report);
         const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);

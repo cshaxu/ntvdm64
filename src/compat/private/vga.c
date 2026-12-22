@@ -44,7 +44,7 @@ BOOL ntvdm_console_publish_video(const console_video_description *d,const void *
         LeaveCriticalSection(&e->lock);
         return result(err);
     }
-    if(!d || !pixels || n!=d->bytes || n>SIZE_MAX-sizeof(*d))return result(ERROR_INVALID_DATA);
+    if(!d || !pixels || n!=d->bytes || n>SIZE_MAX-sizeof(*d))return result(ERROR_INVALID_PARAMETER);
     console_video_description *packet=HeapAlloc(GetProcessHeap(),0,sizeof(*d)+n);
     if(!packet)return result(ERROR_OUTOFMEMORY);
     *packet=*d;memcpy(packet+1,pixels,n);

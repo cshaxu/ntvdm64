@@ -1,143 +1,87 @@
 #include "window_input_queue.h"
 
-/* Run in the native Window input callback. GetKeyState observes this UI
- * thread's message-ordered keyboard state; sampling it later from the frontend
- * input/controller thread would observe a different queue. No library edit. */
-static DWORD capture_keyboard_state(void)
+enum { UP, DOWN, BLOCKED };
+void frontend_window_input_queue_create(frontend_window_input_queue *q)
+{ *q=(frontend_window_input_queue){.lock=SRWLOCK_INIT}; }
+
+/* A press spanning worker handoff stays muted through its matching break. */
+lib_u64 frontend_window_input_queue_suspend(frontend_window_input_queue *q,BOOL pause)
 {
-    DWORD state = 0;
-    if (GetKeyState(VK_LCONTROL) & 0x8000) state |= LEFT_CTRL_PRESSED;
-    if (GetKeyState(VK_RCONTROL) & 0x8000) state |= RIGHT_CTRL_PRESSED;
-    if (GetKeyState(VK_LMENU) & 0x8000) state |= LEFT_ALT_PRESSED;
-    if (GetKeyState(VK_RMENU) & 0x8000) state |= RIGHT_ALT_PRESSED;
-    if (GetKeyState(VK_SHIFT) & 0x8000) state |= SHIFT_PRESSED;
-    if (GetKeyState(VK_CAPITAL) & 1) state |= CAPSLOCK_ON;
-    if (GetKeyState(VK_NUMLOCK) & 1) state |= NUMLOCK_ON;
-    if (GetKeyState(VK_SCROLL) & 1) state |= SCROLLLOCK_ON;
-    return state;
+    AcquireSRWLockExclusive(&q->lock);
+    lib_u64 id=q->source;
+    if(pause) {
+        q->blocked=q->buttons;
+        for(unsigned i=0;i<ARRAYSIZE(q->key);i++) if(q->key[i]) q->key[i]=BLOCKED;
+    } else if(q->suspended) q->resumed=GetTickCount64();
+    q->suspended=pause;
+    ReleaseSRWLockExclusive(&q->lock);
+    return id;
 }
 
-void frontend_window_input_queue_create(frontend_window_input_queue *queue)
+static BOOL capture(frontend_window_input_queue *q,frontend_window_input *in)
 {
-    ZeroMemory(queue, sizeof(*queue));
-    InitializeSRWLock(&queue->lock);
-}
-
-enum { KEY_UP, KEY_DOWN, KEY_SUPPRESSED };
-
-static BOOL admit(frontend_window_input_queue *queue,frontend_window_input *copied)
-{
-    kvm_input_event *event=&copied->event;
-    if(queue->source_identity!=event->source_identity ||
-        event->type==KVM_EVENT_INPUT_RESET || event->type==KVM_EVENT_SOURCE_RETIRED) {
-        ZeroMemory(queue->keys,sizeof(queue->keys));
-        queue->mouse_buttons=queue->suppressed_buttons=0;
-        queue->source_identity=event->type==KVM_EVENT_SOURCE_RETIRED ? 0 : event->source_identity;
+    kvm_input_event *e=&in->event;
+    BOOL reset=e->type==KVM_EVENT_INPUT_RESET || e->type==KVM_EVENT_SOURCE_RETIRED;
+    if(reset || e->source_identity!=q->source) {
+        ZeroMemory(q->key,sizeof q->key);
+        q->blocked=q->buttons=0;
+        q->source=e->type==KVM_EVENT_SOURCE_RETIRED ? 0 : e->source_identity;
     }
-    if(event->type==KVM_EVENT_MOUSE) {
-        queue->mouse_buttons=event->data.mouse.buttons;
-        if(queue->suspended) {
-            queue->suppressed_buttons=queue->mouse_buttons;
-            return FALSE;
-        }
-        /* A sent control ACK may overtake a posted motion batch. Use the UI
-         * message time, not callback time. Discard ambiguous same-tick motion
-         * but never discard a button transition. Compare ages across wrap. */
-        if(queue->resumed && (event->data.mouse.delta_x || event->data.mouse.delta_y)) {
+    if(reset) return TRUE;
+    if(e->type==KVM_EVENT_KEY && e->data.key.scan_code && e->data.key.scan_code<256) {
+        BYTE *key=&q->key[e->data.key.scan_code+((e->data.key.flags&BASE_KEY_FLAG_EXTENDED)?256:0)];
+        BOOL mute=q->suspended || *key==BLOCKED;
+        *key=!e->data.key.pressed ? UP : mute ? BLOCKED : DOWN;
+        if(mute) return FALSE;
+    }
+    if(e->type==KVM_EVENT_MOUSE) {
+        q->buttons=e->data.mouse.buttons;
+        if(q->suspended) q->blocked=q->buttons;
+        else if(q->resumed && (e->data.mouse.delta_x || e->data.mouse.delta_y)) {
+            /* A sent ACK can overtake posted motion. Compare message ages across wrap. */
             ULONGLONG now=GetTickCount64();
-            if((DWORD)now-(DWORD)GetMessageTime()>=now-queue->resumed)return FALSE;
-            queue->resumed=0;
+            if((DWORD)now-(DWORD)GetMessageTime()>=now-q->resumed) return FALSE;
+            q->resumed=0;
         }
-        queue->suppressed_buttons&=queue->mouse_buttons;
-        event->data.mouse.buttons&=~queue->suppressed_buttons;
-        if(queue->keys[0x1d]==KEY_SUPPRESSED)copied->control_state&=~LEFT_CTRL_PRESSED;
-        if(queue->keys[0x11d]==KEY_SUPPRESSED)copied->control_state&=~RIGHT_CTRL_PRESSED;
-        if(queue->keys[0x38]==KEY_SUPPRESSED)copied->control_state&=~LEFT_ALT_PRESSED;
-        if(queue->keys[0x138]==KEY_SUPPRESSED)copied->control_state&=~RIGHT_ALT_PRESSED;
-        if((queue->keys[0x2a]==KEY_SUPPRESSED || queue->keys[0x36]==KEY_SUPPRESSED) &&
-            queue->keys[0x2a]!=KEY_DOWN && queue->keys[0x36]!=KEY_DOWN)
-            copied->control_state&=~SHIFT_PRESSED;
-    } else if(event->type==KVM_EVENT_KEY) {
-        unsigned scan=event->data.key.scan_code;
-        if(scan && scan<=0xffu) {
-            unsigned index=scan | ((event->data.key.flags&BASE_KEY_FLAG_EXTENDED) ? 0x100u : 0);
-            BOOL suppressed=queue->suspended || queue->keys[index]==KEY_SUPPRESSED;
-            queue->keys[index]=event->data.key.pressed ?
-                (suppressed ? KEY_SUPPRESSED : KEY_DOWN) : KEY_UP;
-            return !suppressed;
-        }
-        return !queue->suspended;
-    } else if(event->type==KVM_EVENT_TEXT) return !queue->suspended;
+        q->blocked&=q->buttons;
+        e->data.mouse.buttons&=~q->blocked;
+    }
+    if(q->suspended) return FALSE;
+    /* Console control bits in low-to-high order. Read on the UI thread. */
+    static const BYTE vk[]={VK_RMENU,VK_LMENU,VK_RCONTROL,VK_LCONTROL,VK_SHIFT,VK_NUMLOCK,VK_SCROLL,VK_CAPITAL};
+    static const WORD side[]={0x138,0x38,0x11d,0x1d};
+    for(unsigned i=0;i<ARRAYSIZE(vk);i++) {
+        if(i<4 && q->key[side[i]]==BLOCKED && e->type==KVM_EVENT_MOUSE) continue;
+        if(GetKeyState(vk[i])&(i<5?0x8000:1)) in->control_state|=1u<<i;
+    }
+    if(e->type==KVM_EVENT_MOUSE && (q->key[0x2a]|q->key[0x36])==BLOCKED) in->control_state&=~SHIFT_PRESSED;
+    in->keyboard_layout=GetKeyboardLayout(0);
+    in->ui_thread_id=GetCurrentThreadId();
     return TRUE;
 }
-
-lib_u64 frontend_window_input_queue_suspend(frontend_window_input_queue *queue,BOOL suspend)
+BOOL frontend_window_input_queue_push(frontend_window_input_queue *q,const kvm_input_event *e,BOOL *queued)
 {
-    lib_u64 source;
-    AcquireSRWLockExclusive(&queue->lock);
-    if(suspend) {
-        unsigned key;
-        for(key=0;key<ARRAYSIZE(queue->keys);++key)
-            if(queue->keys[key]==KEY_DOWN)queue->keys[key]=KEY_SUPPRESSED;
-        queue->suppressed_buttons=queue->mouse_buttons;
-    }
-    if(!suspend && queue->suspended)queue->resumed=GetTickCount64();
-    queue->suspended=suspend;
-    source=queue->source_identity;
-    ReleaseSRWLockExclusive(&queue->lock);
-    return source;
+    if(!e || !queued) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
+    frontend_window_input item={*e};
+    item.event.source=NULL;
+    AcquireSRWLockExclusive(&q->lock);
+    *queued=capture(q,&item);
+    BOOL full=*queued && q->used==ARRAYSIZE(q->fifo);
+    if(*queued && !full) q->fifo[(q->read+q->used++)%ARRAYSIZE(q->fifo)]=item;
+    ReleaseSRWLockExclusive(&q->lock);
+    if(full) SetLastError(ERROR_BUFFER_OVERFLOW);
+    return !full;
 }
-
-static BOOL enqueue(frontend_window_input_queue *queue,frontend_window_input *copied,BOOL *queued)
+BOOL frontend_window_input_queue_pop(frontend_window_input_queue *q,frontend_window_input *item)
 {
-    AcquireSRWLockExclusive(&queue->lock);
-    *queued=admit(queue,copied);
-    if(!*queued) {
-        ReleaseSRWLockExclusive(&queue->lock);
-        return TRUE;
+    if(!item) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
+    AcquireSRWLockExclusive(&q->lock);
+    BOOL found=q->used!=0;
+    if(found) {
+        *item=q->fifo[q->read++%ARRAYSIZE(q->fifo)];
+        q->used--;
     }
-    if (queue->count == FRONTEND_WINDOW_INPUT_CAPACITY) {
-        ReleaseSRWLockExclusive(&queue->lock);
-        SetLastError(ERROR_BUFFER_OVERFLOW);
-        return FALSE;
-    }
-    queue->events[(queue->head + queue->count) % FRONTEND_WINDOW_INPUT_CAPACITY] = *copied;
-    ++queue->count;
-    ReleaseSRWLockExclusive(&queue->lock);
-    return TRUE;
-}
-
-BOOL frontend_window_input_queue_push(frontend_window_input_queue *queue,
-    const kvm_input_event *event,BOOL *queued)
-{
-    frontend_window_input copied = {0};
-    if (!event || !queued) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    copied.event = *event;
-    /* The library handle is borrowed; only its stable identity crosses
-     * this asynchronous boundary, including the final retirement event. */
-    copied.event.source = NULL;
-    if (event->type == KVM_EVENT_KEY || event->type == KVM_EVENT_TEXT || event->type == KVM_EVENT_MOUSE) {
-        copied.control_state = capture_keyboard_state();
-        copied.keyboard_layout = GetKeyboardLayout(0);
-        copied.ui_thread_id = GetCurrentThreadId();
-    }
-    return enqueue(queue,&copied,queued);
-}
-
-
-BOOL frontend_window_input_queue_pop(frontend_window_input_queue *queue,
-    frontend_window_input *event)
-{
-    if (!event) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
-    AcquireSRWLockExclusive(&queue->lock);
-    if (!queue->count) {
-        ReleaseSRWLockExclusive(&queue->lock);
-        SetLastError(ERROR_NO_DATA);
-        return FALSE;
-    }
-    *event = queue->events[queue->head];
-    queue->head = (queue->head + 1) % FRONTEND_WINDOW_INPUT_CAPACITY;
-    --queue->count;
-    ReleaseSRWLockExclusive(&queue->lock);
-    return TRUE;
+    ReleaseSRWLockExclusive(&q->lock);
+    if(!found) SetLastError(ERROR_NO_DATA);
+    return found;
 }

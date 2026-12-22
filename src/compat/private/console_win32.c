@@ -38,31 +38,38 @@ static BOOL cells(DWORD op,CHAR_INFO *p,COORD size,COORD pos,SMALL_RECT *r)
     int w=min(r->Right-r->Left+1,size.X-pos.X),h=min(r->Bottom-r->Top+1,size.Y-pos.Y);
     if(w<=0 || h<=0)return invalid();
     CHAR_INFO tile[CONSOLE_IO_TILE_BYTES/sizeof(CHAR_INFO)];
-    if(w>(int)_countof(tile))return invalid();
-    int step=(int)_countof(tile)/w;
+    int step=max(1,(int)_countof(tile)/w);
     SMALL_RECT result={0};
     p+=pos.Y*size.X+pos.X;
     for(int y=0;y<h;y+=step){
         int lines=min(step,h-y),top=r->Top+y;
-        DWORD bytes=(DWORD)(w*lines*sizeof(CHAR_INFO));
-        console_io_request q={.operation=op,.state={.width=w,.height=lines,
-            .left=r->Left,.top=top,.right=r->Left+w-1,.bottom=top+lines-1}};
-        if(write){
-            for(int j=0;j<lines;j++)memcpy(tile+j*w,p+(y+j)*size.X,w*sizeof(CHAR_INFO));
-            q.data=(BYTE *)tile;
-            q.bytes=bytes;
+        for(int x=0;x<w;x+=(int)_countof(tile)){
+            int width=min((int)_countof(tile),w-x),left=r->Left+x;
+            DWORD bytes=(DWORD)(width*lines*sizeof(CHAR_INFO));
+            console_io_request q={.operation=op,.state={.width=width,.height=lines,
+                .left=left,.top=top,.right=left+width-1,.bottom=top+lines-1}};
+            if(write){
+                for(int j=0;j<lines;j++)memcpy(tile+j*width,p+(y+j)*size.X+x,width*sizeof(CHAR_INFO));
+                q.data=(BYTE *)tile;
+                q.bytes=bytes;
+            }
+            console_io_state s=q.state;
+            if(!send_request(&q,&s,tile,bytes)){
+                if(!x && !y)*r=region(s);
+                return FALSE;
+            }
+            if(!y && !x)result=region(s);
+            if(s.bottom<s.top || s.right<s.left)break;
+            if(s.top<top || s.bottom>=top+lines || s.left<left || s.right>=left+width)return invalid();
+            if(!write)for(int j=s.top;j<=s.bottom;j++){
+                memcpy(p+(j-r->Top)*size.X+(s.left-r->Left),tile+(j-top)*width+(s.left-left),
+                       (s.right-s.left+1)*sizeof(CHAR_INFO));
+            }
+            result.Right=(SHORT)s.right;
+            result.Bottom=(SHORT)s.bottom;
+            if(s.right<left+width-1)break;
         }
-        console_io_state s;
-        if(!send_request(&q,&s,tile,bytes))return FALSE;
-        if(!y)result=region(s);
-        if(s.bottom<s.top || s.right<s.left)break;
-        if(s.top<top || s.bottom>=top+lines || s.left<r->Left || s.right>=r->Left+w)return invalid();
-        if(!write)for(int j=s.top;j<=s.bottom;j++){
-            int x=s.left-r->Left;
-            memcpy(p+(j-r->Top)*size.X+x,tile+(j-top)*w+x,(s.right-s.left+1)*sizeof(CHAR_INFO));
-        }
-        result.Bottom=(SHORT)s.bottom;
-        if(s.bottom<top+lines-1)break;
+        if(result.Bottom<top+lines-1)break;
     }
     *r=result;
     return TRUE;

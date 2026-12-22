@@ -162,7 +162,11 @@ If a run stopped after publication without a final receipt (including
 a change of inputs during testing), use `tools/delivery.cmd rollback RUN`.
 The script verifies the entire current publication and backup index before
 restoring the previous package under the delivery lock. A changed destination,
-missing backup or final receipt blocks recovery. Start a fresh run afterwards.
+missing backup or final receipt blocks ordinary recovery. If supplementary
+checks reject a passed candidate before commit, use `tools/delivery.cmd
+rollback RUN REPORT_SHA256` with the exact report digest in passed.txt.
+This also requires the original HEAD, unchanged report and no synchronization
+receipt. Preserve the finding and use a fresh run after correction.
 For a Medium or Large test failure with verified rollback and retry.sha256,
 diagnose the cause, then use the original layer and delivery ID. For example
 
