@@ -2,29 +2,33 @@
 
 ## Current Work
 
-**Active: M0 T513 S22** - F vdmredir-dll.
+**Active: M0 T513 S23** - F vjoy-dll.
 See the [remaining sequence](../proposals/proposal-layer-quality-architecture-002.md#remaining-t513-sequence).
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S22 Ordinary Mode, P1-P4 |
+| Identifier Mode | M0 T513 S23 Ordinary Mode, P1-P4 |
 | Candidate Proposal | [A-F review](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner accepted S14 and directed sequential minimum F reconstructions through S24. |
-| Objective | Derive the loader ABI and verify all redirector providers, without duplicating network policy. |
+| Objective | Derive the smallest VJOY target from its gameport entry and production import surface. |
 | Non-goals | No mirror edits, moving complexity, weakening contracts or simultaneous admissions. |
-| Reference Baseline | 67a3649a06, 21 production lines. |
-| Files And ABI Surface | F vdmredir-dll and directly affected tests. |
+| Reference Baseline | ed7b42c625, 0 production lines. |
+| Files And ABI Surface | F vjoy-dll and directly affected tests. |
 | Applicable Rules | Execution, architecture, coding, documentation and source policy. |
 | Verification | No runtime inputs changed. See linked unchanged-product gate and source review. |
-| Expected Markers | At most one ABI conversion and zero independent state. No C1 or C2 delta. |
+| Expected Markers | Zero F runtime glue, direct XP port handling. No C1 or C2 delta. |
 | Asset Needs | Current product and acceptance fixtures. |
-| Reporting Requirements | [S22 evidence](../etc/evidence/t513-s22.md) |
+| Reporting Requirements | [S23 evidence](../etc/evidence/t513-s23.md) |
 | Stop Conditions | Preserve working features, ABI, performance and lifecycle authority. |
 | Exit Criteria | Seven quality checks, actual costs, applicable Full evidence, synchronized main. |
 | Original Owner Request | Rebuild remaining F components from minimal production requirements, one S per component. |
 | Similar-Issue Sweep | Review related paths, failure semantics, resource ownership and both widths where applicable. |
+
+## S22 Closure Record
+
+[S22](../etc/evidence/t513-s22.md) closed at ed7b42c625. One x86 loader ABI conversion, unchanged verified S21 product.
 
 ## S21 Closure Record
 
