@@ -2,13 +2,14 @@
 
 ## Current Work
 
-**Active: M0 T513 S35** — PEHOOK16.EXE addon delivery.
+**No active M/T/S packet.** T513 S35 is closed. T513 remains open;
+S36 is not yet admitted.
 
-## Active Packet
+## Last Closed Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S35 Ordinary Mode, P8 delivery |
+| Identifier Mode | M0 T513 S35 Ordinary Mode, closed at 91d31121be plus evidence follow-up |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner accepted S34 and approved S35 P2–P8 from an empty directory, tests and addon delivery. |
 | Objective | Derive a minimal Windows 1.01 and 2.03 adapter from observed launch and return contracts. |
@@ -27,11 +28,14 @@
 
 ## S35 Verification
 
-630 → 437 production lines, 4157 → 3179 bytes, above the 300-line
-challenge. Scoped addon publication, 34 unit groups and both setup
-profiles passed. Cross-directory x86 and x64 GUI launches demonstrated
-on both guest versions. Additional 1.01 DOSONLY fallback timed out
-after the original PIF dialog. See [limits](../etc/evidence/t513-s35.md).
+S35 closed with the 300-line challenge missed: 630 → 437 production
+lines, 4157 → 3179 bytes. The published addon hash, 34 unit groups,
+both setup profiles, cross-directory x86 and x64 GUI launches on both
+guest versions, and commit/push are recorded in [S35 evidence](../etc/evidence/t513-s35.md).
+The follow-up proved a genuine DOS program runs and returns under
+Win1.01 DOSONLY=1. With a CloseOnExit PIF, a refused native PE returns
+to Executive; the stock missing/default PIF route remains an original
+Windows 1.x/2.x behavior boundary and did not launch a host PE.
 No S36 admission.
 
 ## S34 Closure Record
