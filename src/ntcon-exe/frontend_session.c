@@ -419,8 +419,8 @@ static DWORD initialize(frontend_session *s)
     s->source[0].session=s;
     s->source[1]=(struct source){s,TRUE};
     kvm_session_options options={
-        .console_input={receive,s->source,failed,s->source,{{{'I',mods,KVM_TOGGLE_INTERFACE,LIB_TRUE}},1}},
-        .window_input={receive,s->source+1,failed,s->source+1,{{
+        .console={receive,s->source,failed,s->source,{{{'I',mods,KVM_TOGGLE_INTERFACE,LIB_TRUE}},1}},
+        .window.component={receive,s->source+1,failed,s->source+1,{{
             {'I',mods,KVM_TOGGLE_INTERFACE,LIB_TRUE},{'F',mods,KVM_TOGGLE_FULLSCREEN,LIB_TRUE},
             {'M',mods,KVM_RELEASE_MOUSE,LIB_FALSE}},3}}
     };

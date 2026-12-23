@@ -69,7 +69,7 @@ int wmain(int argc, wchar_t **argv)
     console_broker *broker = NULL;
     kvm_session *session = NULL;
     kvm_publisher publisher;
-    kvm_session_options options = { .console_input = { .input_sink = input, .failure_sink = failure } };
+    kvm_session_options options = { .console = { .input_sink = input, .failure_sink = failure } };
     HANDLE raw = INVALID_HANDLE_VALUE;
     BOOL ready = FALSE;
     CHECK(GetUserObjectInformationA(GetThreadDesktop(GetCurrentThreadId()), UOI_NAME, desktop, sizeof(desktop), NULL));

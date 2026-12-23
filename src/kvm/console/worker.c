@@ -9,9 +9,7 @@ void kvm_console_receive_event(void *context,
     kvm_console *console = (kvm_console *)context;
     kvm_input_event input = { 0 };
 
-    if (console == LIB_NULL || event == LIB_NULL ||
-        lib_atomic_i32_load_explicit(&console->base.stopping,
-            LIB_MEMORY_ORDER_ACQUIRE) != 0)
+    if (lib_atomic_i32_load_explicit(&console->base.stopping, LIB_MEMORY_ORDER_ACQUIRE))
         return;
     if (event->kind == LIB_CONSOLE_EVENT_INPUT_RESET) {
         console->keyboard = (base_keyboard_decoder){0};
@@ -119,7 +117,6 @@ lib_status kvm_console_publish_text_frame(kvm_console *console,
     /* Native Console owns blinking; source phase cannot be reproduced exactly. */
     text_frame.cursor_visible = kvm_text_cursor_shape(text,
         &text_frame.font_height, spans) != 0u;
-    text_frame.cursor_phase = LIB_TRUE;
     /* The native cursor uses the first span and an inverted full-cell range. */
     if (text_frame.cursor_visible) {
         lib_u32 top = spans[0].start;

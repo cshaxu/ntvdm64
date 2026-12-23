@@ -8,7 +8,7 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P2 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P3 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
 | Objective | Verify the reconstructed frontend, remove duplicate paths and deliver the unified package. |
@@ -27,7 +27,9 @@
 
 ## S8 Delivery Record
 
-[Combined verification](../etc/evidence/t514-s1.md) passed 47/47 in
+P3 refreshed all four trees at SoftPC f24801f84d6bd267dc2217c992a90682b9de4a90. [Import evidence](../etc/evidence/t514-s1.md#s8-p3-frozen-import) records 47/47 from-A Large and dual publication for t514s8p3a. S8 remains open for NTCON research.
+
+[Previous combined verification](../etc/evidence/t514-s1.md) passed 47/47 in
 t514s8e, from-B Large with both destinations verified. The 1688-line
 frontend exceeds the challenge. Retain the recorded performance and
 interactive Terminal qualifications for owner review.

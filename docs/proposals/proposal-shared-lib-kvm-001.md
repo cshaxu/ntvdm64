@@ -1,7 +1,7 @@
 # Shared Lib/KVM migration, new NTCON and one text publication path
 
 Owner-directed T514 scope. [Current](../states/CURRENT.md) owns admission.
-Import the four complete trees from SoftPC b1e72c7ba0983c043c4b86f0879a1c40751d3522
+Import the four complete trees from SoftPC f24801f84d6bd267dc2217c992a90682b9de4a90 (S8 P3)
 as layer A, preserving content, tests, licenses, manifests and LF. KVM depends
 only on Lib and platform services. Never build or test against a sibling
 checkout. No local patches in the imported trees. Report upstream defects
