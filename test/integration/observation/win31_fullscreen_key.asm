@@ -1,5 +1,5 @@
 ; The observer reads the marker from the actual Console screen, switches
-; NTCON to its text window with CAF and sends k through that window.
+; NTCON to its text window with CAI and sends k through that window.
 bits 16
 org 100h
 %ifdef W31_FULLSCREEN_ROUNDTRIP

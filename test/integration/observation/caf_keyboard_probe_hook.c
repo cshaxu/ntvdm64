@@ -16,7 +16,7 @@ __declspec(dllexport) LRESULT CALLBACK caf_probe_hook(int code, WPARAM wp, LPARA
                 if (vk<256) {
                     BOOL down=msg->message==WM_KEYDOWN || msg->message==WM_SYSKEYDOWN;
                     state[vk]=(BYTE)((state[vk]&1)|(down ? 0x80 : 0));
-                    if(vk=='F' && (msg->message==WM_SYSKEYDOWN || msg->message==WM_SYSKEYUP)) {
+                    if(vk=='I' && (msg->message==WM_SYSKEYDOWN || msg->message==WM_SYSKEYUP)) {
                         state[VK_CONTROL]=0x80;
                         state[VK_MENU]=0x80;
                         SetKeyboardState(state);

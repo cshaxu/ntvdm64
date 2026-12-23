@@ -588,10 +588,16 @@ async function runControlGates(gate, runtime, binary, controlled) {
         ...sourceArgs, '--case', 'tsr', '--program', 'KB16', '--environment-probe', path.join(build, '.ninja/fixtures-x64/logon-environment.exe'),
         '--log-root', report('keyb-tsr')
     ], { env }));
-    await gate('nested-window-handoff', () => node(integration + 'verify-broker-io-handoff.mjs', [
-        ...observerArgs, '--runtime-root', runtime, '--report-prefix', report('handoff'), '--case', 'nested-window',
-        '--window-owned-console', windowOwned, '--guest-path', sys + ';' + win
-    ], { env }));
+    await gate('nested-window-handoff', async () => {
+        await node(integration + 'verify-frontend-transport-contracts.mjs', [
+            ...observerArgs, '--worker-neutral-input', '--only', 'frontend-window-controller-test',
+            '--log-root', report('window-controls'), '--log-prefix', 'window'
+        ]);
+        await node(integration + 'verify-broker-io-handoff.mjs', [
+            ...observerArgs, '--runtime-root', runtime, '--report-prefix', report('handoff'), '--case', 'nested-window',
+            '--window-owned-console', windowOwned, '--guest-path', sys + ';' + win
+        ], { env });
+    });
     await gate('dos4gw-nesticle', () => node(integration + 'verify-dos4gw-nesticle.mjs', [
         ...observerArgs, '--runtime-root', sourceRuntime, '--fixture-root', Dos4gwFixtureRoot, '--pif-path', Dos4gwPif,
         '--report-root', report('dos4gw-nesticle')

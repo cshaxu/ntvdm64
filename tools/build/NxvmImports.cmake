@@ -12,6 +12,7 @@ set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
 string(JSON count LENGTH "${nxvm_json}" files)
 math(EXPR last "${count}-1")
 set(nxvm_sources)
+set(nxvm_include "${CMAKE_CURRENT_BINARY_DIR}/nxvm-win32")
 foreach(index RANGE ${last})
   string(JSON path GET "${nxvm_json}" files ${index} path)
   if(NOT path MATCHES "^lib-nxvm/lib/(types|base|kvm-base|kvm-window)/[A-Za-z0-9_./-]+$"
@@ -28,6 +29,11 @@ foreach(index RANGE ${last})
   endif()
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NTVDM_REPO}/src/${path}")
   string(JSON compile GET "${nxvm_json}" files ${index} compile)
+  # Match SoftPC's platform selection without editing any imported header.
+  if(path MATCHES "^lib-nxvm/lib/types/win32/([a-z0-9_]+)_interface[.]h$")
+    configure_file("${NTVDM_REPO}/src/${path}"
+      "${nxvm_include}/lib/types/os_${CMAKE_MATCH_1}_interface.h" COPYONLY)
+  endif()
   if(compile)
     list(APPEND nxvm_sources "${path}")
   endif()

@@ -74,8 +74,8 @@ export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, pre
                 if(text.startsWith(kind)&&(!pattern||pattern.test(text))) return text;
             }
             if(result===71 && kind==='text' && !caf) {
-                await key(33,70,1,3,true);
-                await key(33,70,0,0,true);
+                await key(23,73,1,3,true);
+                await key(23,73,0,0,true);
                 caf=true;
             }
             await delay(50);

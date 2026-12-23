@@ -104,22 +104,22 @@ static LRESULT CALLBACK set_chord_state(int code,WPARAM wparam,LPARAM lparam)
     }
     return CallNextHookEx(keyboard_hook,code,wparam,lparam);
 }
-static BOOL chord_request(HWND window,BOOL caf)
+static BOOL chord_request(HWND window,UINT key)
 {
     DWORD_PTR result;DWORD thread=GetWindowThreadProcessId(window,NULL);
     BOOL sent;
-    chord_control=(BYTE)caf;
+    chord_control=key!=VK_RETURN;
     chord_alt=1;
     keyboard_hook=SetWindowsHookExW(WH_CALLWNDPROC,set_chord_state,NULL,thread);
     if(!keyboard_hook)return FALSE;
-    sent=caf || SendMessageTimeoutW(window,WM_SYSKEYDOWN,VK_MENU,
+    sent=chord_control || SendMessageTimeoutW(window,WM_SYSKEYDOWN,VK_MENU,
         1|(0x38L<<16)|(1L<<29),SMTO_ABORTIFHUNG,3000,&result)!=0;
-    if(sent)sent=SendMessageTimeoutW(window,WM_SYSKEYDOWN,caf ? 'F' : VK_RETURN,
-        1|((LPARAM)(caf ? 0x21 : 0x1c)<<16)|(1L<<29),SMTO_ABORTIFHUNG,3000,&result)!=0;
-    if(sent)sent=SendMessageTimeoutW(window,WM_SYSKEYUP,caf ? 'F' : VK_RETURN,
-        1|((LPARAM)(caf ? 0x21 : 0x1c)<<16)|(1L<<29)|(1L<<30)|(1L<<31),
+    if(sent)sent=SendMessageTimeoutW(window,WM_SYSKEYDOWN,key,
+        1|((LPARAM)(MapVirtualKeyW(key,MAPVK_VK_TO_VSC))<<16)|(1L<<29),SMTO_ABORTIFHUNG,3000,&result)!=0;
+    if(sent)sent=SendMessageTimeoutW(window,WM_SYSKEYUP,key,
+        1|((LPARAM)(MapVirtualKeyW(key,MAPVK_VK_TO_VSC))<<16)|(1L<<29)|(1L<<30)|(1L<<31),
         SMTO_ABORTIFHUNG,3000,&result)!=0;
-    if(sent && !caf)sent=SendMessageTimeoutW(window,WM_SYSKEYUP,VK_MENU,
+    if(sent && key==VK_RETURN)sent=SendMessageTimeoutW(window,WM_SYSKEYUP,VK_MENU,
         1|(0x38L<<16)|(1L<<29)|(1L<<30)|(1L<<31),SMTO_ABORTIFHUNG,3000,&result)!=0;
     if(!UnhookWindowsHookEx(keyboard_hook))sent=FALSE;
     keyboard_hook=NULL;return sent;
@@ -324,13 +324,27 @@ int main(int argc,char **argv)
         CHECK(!frontend_window_select(a,FRONTEND_DISPLAY_WINDOW));
         wa=lookup("Frontend controller A");CHECK(wa);
         first.enter_down=first.enter_up=first.alt_down=first.alt_up=first.chord_sequence=0;
-        CHECK(chord_request(wa,FALSE));
+        CHECK(chord_request(wa,VK_RETURN));
         CHECK(WaitForSingleObject(frontend_window_wake(a),3000)==WAIT_OBJECT_0);
         CHECK(!frontend_window_poll(a));
         CHECK(frontend_window_visible(a) && frontend_window_mode(a)==FRONTEND_DISPLAY_WINDOW);
         CHECK(first.enter_down==1 && first.enter_up==1 && first.alt_down==1 && first.alt_up==1 &&
             first.chord_sequence==194u); /* Alt down, Enter down/up, Alt up. */
-        CHECK(chord_request(wa,TRUE));
+        MONITORINFO monitor={sizeof(monitor)};
+        RECT bounds,original;
+        CHECK(GetMonitorInfoW(MonitorFromWindow(wa,MONITOR_DEFAULTTONEAREST),&monitor));
+        CHECK(GetWindowRect(wa,&original));
+        for(int enter=1;enter>=0;--enter) {
+            CHECK(chord_request(wa,'F'));
+            CHECK(WaitForSingleObject(frontend_window_wake(a),3000)==WAIT_OBJECT_0);
+            CHECK(!frontend_window_poll(a) && frontend_window_visible(a));
+            /* The modal ACK drains preceding presentation commands on the native thread. */
+            CHECK(!frontend_window_modal(a,TRUE,1) && !frontend_window_modal(a,FALSE,1));
+            CHECK(GetWindowRect(wa,&bounds));
+            CHECK(EqualRect(&bounds,enter ? &monitor.rcMonitor : &original));
+            CHECK(!!(GetWindowLongW(wa,GWL_STYLE)&WS_POPUP)==enter);
+        }
+        CHECK(chord_request(wa,'I'));
         CHECK(WaitForSingleObject(frontend_window_wake(a),3000)==WAIT_OBJECT_0);
         CHECK(!frontend_window_poll(a));
         CHECK(!frontend_window_visible(a) && frontend_window_mode(a)==FRONTEND_DISPLAY_CONSOLE);
@@ -429,6 +443,6 @@ int main(int argc,char **argv)
     CHECK(first.consumer_thread==GetCurrentThreadId() && second.consumer_thread==GetCurrentThreadId());
     CHECK(!lookup("Frontend controller A") && !lookup("Frontend controller B"));
     kvm_window_frame_release(frame);free(frame);
-    puts("PASS real private Window: AltEnter delivery, X/CAF, static graphics, native raster classification, owner handoff, independent instances, joined retirement");
+    puts("PASS real private Window: AltEnter delivery, X/CAI, CAF fullscreen and restore, static graphics, native raster classification, owner handoff, independent instances, joined retirement");
     return 0;
 }

@@ -37,6 +37,20 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
     const directory = path.join(repo, 'build/.ninja', 'msvc-' + arch + '-release', component);
     const root = canonical(repo);
     const src = canonical(path.join(repo, 'src'));
+    const aliases = path.join(canonical(directory), 'nxvm-win32');
+    const checked = new Set();
+    function permits(file, roots) {
+        if (!inside(file, root)) return true;
+        if (!inside(file, aliases)) return roots.some(owner => inside(file, owner));
+        const match = /^lib\/types\/os_([a-z0-9_]+_interface\.h)$/.exec(path.relative(aliases, file).replaceAll('\\', '/'));
+        if (!match || !roots.includes(aliases)) return false;
+        if (!checked.has(file)) {
+            const pinned = path.join(src, 'lib-nxvm/lib/types/win32', match[1]);
+            assert(fs.readFileSync(file).equals(fs.readFileSync(pinned)), 'Modified platform alias: ' + file);
+            checked.add(file);
+        }
+        return true;
+    }
     const unitRoots = new Map();
     const rootsFor = owner => (owner === 'compat' ? [owner, 'lib-nxvm', 'lib-win32'] : [owner])
         .map(name => canonical(path.join(repo, 'src', name)));
@@ -60,6 +74,7 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
         assert(output, graph + ': compiler output missing: ' + command);
         const object = output[1] || output[2];
         const roots = rootsFor(source[1].toLowerCase());
+        if (source[1].toLowerCase() === 'lib-nxvm') roots.push(aliases);
         for (const include of command.matchAll(/(?:^| )[/-]I\s*(?:"([^"]+)"|(\S+))/gi)) {
             const includePath = resolve(include[1] || include[2]);
             assert(includePath === src || roots.includes(includePath) ||
@@ -80,7 +95,7 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
             if (unitRoots.has(current) && row.includes('(VALID)')) valid.add(current);
         } else if (unitRoots.has(current)) {
             const header = resolve(row);
-            assert(!inside(header, root) || unitRoots.get(current).some(owner => inside(header, owner)),
+            assert(permits(header, unitRoots.get(current)),
                 graph + '/' + current + ': reads ' + header);
         }
     }
@@ -98,7 +113,7 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
             // Ninja reports the CMake object-order phony node as its working directory.
             if (!row.trim() || row.trim() === '.') continue;
             const prerequisite = resolve(row);
-            assert(!inside(prerequisite, root) || roots.some(owner => inside(prerequisite, owner)),
+            assert(permits(prerequisite, roots),
                 graph + ': unexpected build prerequisite ' + prerequisite);
         }
     }

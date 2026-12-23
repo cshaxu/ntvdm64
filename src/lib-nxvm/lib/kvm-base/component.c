@@ -1,4 +1,5 @@
 #include "lib/kvm-base/worker_interface.h"
+#include "lib/types/atomic_interface.h"
 
 static lib_atomic_u64 kvm_component_next_source_identity = 1u;
 
@@ -27,7 +28,7 @@ static lib_status kvm_component_allocate_source_identity(lib_atomic_u64 *next,
 static void kvm_component_report_failure(kvm_component *component, lib_status status)
 {
     lib_i32 expected = LIB_STATUS_OK;
-    if (component != LIB_NULL && component->failure_sink != LIB_NULL &&
+    if (component->failure_sink != LIB_NULL &&
         status != LIB_STATUS_OK &&
         lib_atomic_i32_compare_exchange_strong_explicit(&component->failure,
             &expected, status, LIB_MEMORY_ORDER_ACQ_REL, LIB_MEMORY_ORDER_ACQUIRE))
@@ -40,9 +41,6 @@ lib_status kvm_component_initialize(kvm_component *component,
     kvm_component_dispose_fn dispose)
 {
     lib_u64 identity;
-    if (component == LIB_NULL || options == LIB_NULL || options->input_sink == LIB_NULL ||
-        options->failure_sink == LIB_NULL ||
-        join_worker == LIB_NULL || dispose == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     component->input_context = options->input_context;
     component->input_sink = options->input_sink;
     component->failure_context = options->failure_context;
@@ -97,21 +95,22 @@ lib_bool kvm_component_reset_input(kvm_component *component)
     return LIB_FALSE;
 }
 
-lib_status kvm_component_enqueue_control(kvm_component *component,
-    const kvm_component_control *control)
+/* Accepted controls and frames belong to the worker. A failed wake
+ * reports an asynchronous fault and must never invite a second submission. */
+static lib_status kvm_component_notify_accepted(kvm_component *component, lib_status status)
 {
-    lib_status status;
-
-    if (component == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = kvm_component_mailboxes_enqueue_control(&component->mailboxes, control);
     if (status != LIB_STATUS_OK) return status;
-
-    /* Enqueue is the acceptance boundary.  Once the FIFO owns a request, a
-     * failed wake is an asynchronous component fault, not a second rejection
-     * which every application caller must interpret specially. */
     status = kvm_component_mailboxes_notify(&component->mailboxes);
     if (status != LIB_STATUS_OK) kvm_component_fail(component, status);
     return LIB_STATUS_OK;
+}
+
+lib_status kvm_component_enqueue_control(kvm_component *component,
+    const kvm_component_control *control)
+{
+    if (component == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    return kvm_component_notify_accepted(component,
+        kvm_component_mailboxes_enqueue_control(&component->mailboxes, control));
 }
 
 void kvm_component_retire(kvm_component *component, lib_status status)
@@ -130,20 +129,15 @@ void kvm_component_retire(kvm_component *component, lib_status status)
 
 lib_status kvm_component_publish_frame(kvm_component *component, kvm_frame_exchange *frames)
 {
-    lib_status status;
     if (component == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
-    status = kvm_component_mailboxes_publish_frame(&component->mailboxes, frames);
-    if (status != LIB_STATUS_OK) return status;
-    status = kvm_component_mailboxes_notify(&component->mailboxes);
-    if (status != LIB_STATUS_OK) kvm_component_fail(component, status);
-    return LIB_STATUS_OK;
+    return kvm_component_notify_accepted(component,
+        kvm_component_mailboxes_publish_frame(&component->mailboxes, frames));
 }
 
 lib_status kvm_component_request_stop(kvm_component *component)
 {
     kvm_component_control control = { .kind = KVM_COMPONENT_CONTROL_STOP };
-    return component == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        kvm_component_enqueue_control(component, &control);
+    return kvm_component_enqueue_control(component, &control);
 }
 
 lib_status kvm_component_destroy(kvm_component *component)

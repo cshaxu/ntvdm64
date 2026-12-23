@@ -1,9 +1,9 @@
-#include "lib/types/test.h"
-#include "lib/types/win32/test.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/os_scalar_interface.h"
 /* Compile the real component bodies against controlled external queries.
  * No KVM interaction, sleeping, or timing-dependent assertion is needed. */
-#include "lib/types/win32/input.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/os_input_interface.h"
+#include "lib/types/scalar_interface.h"
 
 static lib_win32_short layout_result;
 static lib_win32_short fake_key_scan(lib_win32_wchar scalar)
@@ -16,7 +16,6 @@ static lib_win32_uint fake_scan(lib_win32_uint key, lib_win32_uint kind)
 #undef lib_win32_map_virtual_key
 #define lib_win32_map_virtual_key fake_scan
 #include "lib/base/win32/input.c"
-#include "lib/base/input.c"
 
 int main(void)
 {

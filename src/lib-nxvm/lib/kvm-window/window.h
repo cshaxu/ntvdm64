@@ -10,6 +10,7 @@ enum {
     KVM_WINDOW_CONTROL_SET_TITLE = 1u,
     KVM_WINDOW_CONTROL_SET_FROZEN,
     KVM_WINDOW_CONTROL_RELEASE_MOUSE,
+    KVM_WINDOW_CONTROL_SET_FULLSCREEN,
     KVM_WINDOW_CONTROL_REQUEST_ACK
 };
 
@@ -20,6 +21,8 @@ struct kvm_window {
     kvm_component base;
     char initial_title[KVM_WINDOW_TITLE_CAPACITY];
     lib_bool initial_frozen;
+    lib_bool keep_mouse_capture_on_unfocus;
+    kvm_window_content_policy content_policy;
     void *worker_state;
 };
 

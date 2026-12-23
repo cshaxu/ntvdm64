@@ -1,6 +1,6 @@
 #include "lib/base/input.h"
-#include "lib/types/test.h"
-#include "lib/types/win32/input.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/os_input_interface.h"
 
 int main(void)
 {

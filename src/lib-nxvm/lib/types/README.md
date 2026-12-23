@@ -3,7 +3,7 @@
 `types` is the root component. It provides scalar aliases, generic status
 values, portable atomic helpers, and one-to-one C-runtime or SDK vocabulary
 wrappers.
-Only `scalar.h` declares raw fixed-width and pointer-width integer types.
+Only `scalar_interface.h` declares raw fixed-width and pointer-width integer types.
 Project input-domain definitions belong to Base, even when multiple components
 use them; Types retains only their underlying scalar and native SDK vocabulary.
 Every other component may depend on it; it has no component dependency,
@@ -21,12 +21,18 @@ The layout has one rule:
 
 - Top-level headers contain only common scalar/status, ISO C library, or
   compiler atomic vocabulary. They never select an operating system.
-- `win32/` contains the used Windows file, clock, input, sync, Console, Window and
-  audio declaration groups. `linux/` contains the used POSIX file, clock and
-  sync declaration groups. Platform sources explicitly include the matching
-  group; no common header selects one and no platform header dispatches again.
-- `atomic.h` may select MSVC intrinsics versus C atomics by `_MSC_VER`.
+- Both platform directories own scalar, clock, file, memory, process and
+  sync declarations in matching `*_interface.h` groups. Each native alias
+  has one owner. Keep platform scalars in the platform scalar group,
+  and callbacks and records in the group that uses them.
+- Win32 also owns audio, console, input, SHA-256, text and window SDK
+  declarations. Add a Linux counterpart only when a native consumer needs
+  it. Shared behavior belongs in the consuming component.
+- `test_interface.h` exposes C test vocabulary only to tests.
+- `atomic_interface.h` may select MSVC intrinsics versus C atomics by `_MSC_VER`.
   This compiler-only exception does not select component behavior.
+
+CMake exports the selected original declarations as `lib/types/os_<group>_interface.h` in the build tree. Only Types owns the platform directories. Consumers never name those directories.
 
 Platform headers preserve SDK/POSIX signatures. Windows groups include the
 SDK's common windows.h declaration source; repeated guarded SDK includes do
@@ -34,7 +40,7 @@ not create implementations or independent types. The groups name usage, not
 a promise that windows.h hides unrelated SDK declarations.
 
 Consumers use the `lib_win32_*`, `lib_linux_*` and `lib_c_*` aliases rather
-than raw external identifiers. `win32/scalar.h` owns shared SDK scalar and
+than raw external identifiers. `win32/scalar_interface.h` owns shared SDK scalar and
 handle aliases; purpose headers own the corresponding SDK operations and
 records. Aliases preserve the original calling convention, return value and
 error behavior. They do not add component semantics. The layout gate derives
@@ -46,8 +52,8 @@ mapping, storage open policy and worker state belong to their components.
 `lib_text_length` has the same non-null precondition as `strlen`; nullable
 input is validated by its consumer, not silently reinterpreted here.
 
-`file.h` contains common C stream declarations. `win32/file.h` and
-`linux/file.h` add their platform declarations. File operations and ownership
+`file_interface.h` contains common C stream declarations. `win32/file_interface.h` and
+`linux/file_interface.h` add their platform declarations. File operations and ownership
 remain in storage. Counter validation/composition belongs to base; input
 definitions and native normalization belong to base; KVM owns policy and
 delivery, and Window key-state queries belong to kvm-window.
@@ -72,13 +78,15 @@ generic limit. Callers must translate a machine-specific detail into one of
 these outcomes; a stale asynchronous delivery is a successful no-op, not a
 public product-specific status.
 
-`types_interface.h` owns memory, text, allocation, and character-class
-vocabulary. `file.h` owns ISO C streams and formatted-output vocabulary.
-These wrappers preserve C runtime behavior, including the unsigned-character
-precondition for character classification; they do not add validation or
-ownership rules.
+Include `scalar_interface.h` for scalar values, pointer conversions and
+comparison signs. Use `memory_interface.h` for byte operations and allocation,
+`text_interface.h` for C strings, and `process_interface.h` for immediate
+termination. Include `atomic_interface.h` for atomic objects and operations.
+Each group is independent of its siblings and imports scalars as needed.
+`file_interface.h` owns ISO C streams and formatted output. Wrappers
+preserve C runtime preconditions without adding ownership rules.
 
-`math.h` optionally exports `lib_c_sin`, `lib_c_cos`, `lib_c_atan` and
+`math_interface.h` optionally exports `lib_c_sin`, `lib_c_cos`, `lib_c_atan` and
 `lib_c_sqrt`. Their ISO C domain and error behavior remain unchanged.
 Consumers include it explicitly and supply any platform-required math link;
-neither the Types umbrella nor its interface target adds that dependency.
+the Types interface target adds no math dependency.

@@ -2,28 +2,41 @@
 
 ## Current Work
 
-**Active: M0 T513 S31** — Compat reconstruction from production contracts.
+**Active: M0 T513 S32** — Synchronize the SoftPC Window libraries and shortcuts.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S31 Ordinary Mode, P8 verified, owner review pending |
+| Identifier Mode | M0 T513 S32 Ordinary Mode, P1–P4 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S30 and approved parallel P2–P8 reconstruction and delivery. |
-| Objective | Derive the smallest B from current production obligations. Challenge 5000 physical lines. |
-| Non-goals | No displaced complexity, mirror growth or behavior loss. |
-| Reference Baseline | b4923c05f7, 12074 B lines. [Earlier classification](../etc/evidence/t513-s8.md). |
-| Files And ABI Surface | B headers and providers, C2 callers, A and D–F contracts, add-on includes. |
-| Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
-| Verification | t513s31d from-B Large 47/47, 707 unit runs, both destinations verified. |
-| Expected Markers | Explicit owners and budgets, negative project delta, C1 0/0 and C2 at most 1310/5455. |
-| Asset Needs | Existing tree, local product graph and prior evidence. |
-| Reporting Requirements | [S31 evidence](../etc/evidence/t513-s31.md) |
-| Stop Conditions | Reject shifted costs, broken contracts or increased mirror differences. |
-| Exit Criteria | Complete contracts, seven checks, net reduction, performance review, Large and synchronized release. |
-| Original Owner Request | Rebuild compat from an empty tree. B 12074 to 11425, project code -657. Challenge missed by 6425. |
-| Similar-Issue Sweep | Reentrant WOW, VM paths, RPC completion, async ownership, both CPU profiles and add-on consumers. |
+| Admission And Approval | Owner accepted S31 and directed a pinned import and product adaptation. |
+| Objective | Import types, base, kvm-base and kvm-window intact. Align CAI and CAF with SoftPC. |
+| Non-goals | No sibling dependency or changes inside the imported modules. |
+| Reference Baseline | 286cff4621, SoftPC 5e51175bf2cfcb51e8e8fce2f595236e0491025c. |
+| Files And ABI Surface | A shared library, NTCON, build manifest and tests. |
+| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
+| Verification | Byte identity, hotkey transitions, native fullscreen, from-A Large. |
+| Expected Markers | CAI swaps interfaces, CAF toggles Window fullscreen, CAM releases capture. |
+| Asset Needs | Existing product fixtures and upstream Git objects. |
+| Reporting Requirements | [S32 evidence](../etc/evidence/t513-s32.md) |
+| Stop Conditions | Reject import drift or lost lifecycle guarantees. |
+| Exit Criteria | Verified contracts, release and synchronized commit. |
+| Original Owner Request | Use the four latest SoftPC libraries unchanged and adapt the project. |
+| Similar-Issue Sweep | Console and Window input, focus, capture, frame delivery and test operators. |
+
+## S32 verification
+
+[S32 evidence](../etc/evidence/t513-s32.md) records 130 exact upstream
+files, CAI and CAF real-window checks and t513s32e Large 47/47 after
+targeted recovery. Repository release only, installed NTVWM in use.
+S33 remains unadmitted.
+
+## S31 Closure Record
+
+[S31](../etc/evidence/t513-s31.md) closed by owner at 286cff4621.
+B 12074 to 11425, project -657, 5000 challenge missed. t513s31d Large
+47/47, dual release and remote verified. Window EDIT timing remains mixed.
 
 ## S30 Closure Record
 

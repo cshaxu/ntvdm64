@@ -978,9 +978,9 @@ static void run_case(unsigned mode,unsigned round)
                 INPUT_RECORD keys[]={
                     console_key(VK_CONTROL,0x1d,TRUE,ctrl),
                     console_key(VK_MENU,0x38,TRUE,both),
-                    console_key('F',0x21,TRUE,both),
-                    console_key('F',0x21,TRUE,both),
-                    console_key('F',0x21,FALSE,both),
+                    console_key('I',0x17,TRUE,both),
+                    console_key('I',0x17,TRUE,both),
+                    console_key('I',0x17,FALSE,both),
                     console_key(VK_MENU,0x38,FALSE,ctrl),
                     console_key(VK_CONTROL,0x1d,FALSE,0),
                     console_key('X',0x2d,TRUE,0)
@@ -995,7 +995,7 @@ static void run_case(unsigned mode,unsigned round)
                 peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
                 peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
                 if(!reply.result || reply.state.count!=1 || reply.bytes!=sizeof(console_io_input))
-                    printf("CAF peek round=%u result=%lu count=%lu bytes=%lu status=%lu\n",
+                    printf("CAI peek round=%u result=%lu count=%lu bytes=%lu status=%lu\n",
                         round,(DWORD)reply.result,(DWORD)reply.state.count,(DWORD)reply.bytes,(DWORD)reply.error);
                 CHECK(reply.result && reply.state.count==1 && reply.bytes==sizeof(console_io_input));
                 peer_io(FALSE,received,reply.bytes);++request.sequence;
@@ -1834,7 +1834,7 @@ static int management_return(void)
     CHECK(!frontend_session_destroy(frontend));
     frontend_video_dispose(&video);CloseHandle(input);CloseHandle(output);
     fprintf(private_report ? private_report : stdout,
-        "PASS management return restores mode, closes CAF, rejects late owner/video and permits terminal disposal\n");
+        "PASS management return restores mode, closes CAI, rejects late owner/video and permits terminal disposal\n");
     return 0;
 }
 int main(int argc,char **argv)

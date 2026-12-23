@@ -1,9 +1,9 @@
 #ifndef KVM_WIN32_GEOMETRY_H
 #define KVM_WIN32_GEOMETRY_H
 
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
-#include "lib/types/win32/window.h"
+#include "lib/types/os_window_interface.h"
 
 #include "lib/kvm-window/geometry.h"
 

@@ -1,4 +1,4 @@
-#include "lib/types/test.h"
+#include "lib/types/test_interface.h"
 #ifndef TEST_LIB_BASE_LINUX_SYNC_FAKES_H
 #define TEST_LIB_BASE_LINUX_SYNC_FAKES_H
 
@@ -6,7 +6,7 @@
  * runs unchanged; no OS scheduling or elapsed sleep decides the assertions. */
 #define LIB_TYPES_LINUX_SYNC_H
 #define LIB_TYPES_LINUX_CLOCK_H
-#include "lib/types/types_interface.h"
+#include "lib/types/scalar_interface.h"
 
 typedef struct { lib_bool alive, locked; } lib_linux_pthread_mutex_t;
 typedef struct { lib_bool alive; } lib_linux_pthread_cond_t;

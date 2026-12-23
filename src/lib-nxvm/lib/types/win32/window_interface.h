@@ -4,10 +4,10 @@
 /* Win32 window, pointer and drawing declarations; no KVM policy. */
 #include <windows.h>
 
+typedef TIMERPROC lib_win32_timer_proc;
 typedef RAWINPUT lib_win32_raw_input;
 typedef RAWINPUTHEADER lib_win32_raw_input_header;
 typedef RAWINPUTDEVICE lib_win32_raw_input_device;
-typedef RAWINPUTDEVICE *lib_win32_praw_input_device;
 typedef HRAWINPUT lib_win32_hraw_input;
 #define lib_win32_register_raw_input_devices RegisterRawInputDevices
 #define lib_win32_get_registered_raw_input_devices GetRegisteredRawInputDevices
@@ -44,16 +44,14 @@ typedef WNDPROC lib_win32_wndproc;
 typedef CREATESTRUCTW lib_win32_createstructw;
 typedef PAINTSTRUCT lib_win32_paintstruct;
 typedef MONITORINFO lib_win32_monitorinfo;
+typedef WINDOWPLACEMENT lib_win32_window_placement;
 typedef MINMAXINFO lib_win32_minmaxinfo;
 typedef FARPROC lib_win32_farproc;
 typedef BOOL (WINAPI *lib_win32_is_window_arranged_proc)(HWND);
+typedef UINT (WINAPI *lib_win32_get_dpi_for_window_proc)(HWND);
 #define lib_win32_get_proc_address GetProcAddress
 #define LIB_WIN32_WM_GETMINMAXINFO WM_GETMINMAXINFO
 typedef BITMAPINFO lib_win32_bitmapinfo;
-typedef const lib_win32_bitmapinfo *lib_win32_pcbitmapinfo;
-typedef const lib_win32_rect *lib_win32_pcrect;
-typedef lib_win32_rect *lib_win32_prect;
-typedef lib_win32_point *lib_win32_ppoint;
 #define lib_win32_adjust_window_rect_ex AdjustWindowRectEx
 #define lib_win32_begin_paint BeginPaint
 #define lib_win32_call_window_proc_w CallWindowProcW
@@ -86,6 +84,7 @@ typedef lib_win32_point *lib_win32_ppoint;
 #define lib_win32_get_window_text_a GetWindowTextA
 #define lib_win32_get_window_thread_process_id GetWindowThreadProcessId
 #define lib_win32_get_window_long_ptr_a GetWindowLongPtrA
+#define lib_win32_get_window_placement GetWindowPlacement
 #define lib_win32_get_window_rect GetWindowRect
 #define lib_win32_invalidate_rect InvalidateRect
 #define lib_win32_invert_rect InvertRect
@@ -112,7 +111,6 @@ typedef lib_win32_point *lib_win32_ppoint;
 #define lib_win32_make_lparam MAKELPARAM
 #define LIB_WIN32_WM_CANCELMODE WM_CANCELMODE
 #define LIB_WIN32_WM_ACTIVATEAPP WM_ACTIVATEAPP
-#define LIB_WIN32_WAIT_FAILED WAIT_FAILED
 #define lib_win32_set_active_window SetActiveWindow
 #define lib_win32_set_capture SetCapture
 #define lib_win32_set_cursor SetCursor
@@ -121,9 +119,11 @@ typedef lib_win32_point *lib_win32_ppoint;
 #define lib_win32_set_rect SetRect
 #define lib_win32_set_window_long_ptr_a SetWindowLongPtrA
 #define lib_win32_set_window_long_ptr_w SetWindowLongPtrW
+#define lib_win32_set_window_placement SetWindowPlacement
 #define lib_win32_set_window_pos SetWindowPos
 #define lib_win32_set_window_text_w SetWindowTextW
 #define lib_win32_show_window ShowWindow
+#define lib_win32_pat_blt PatBlt
 #define lib_win32_stretch_blt StretchBlt
 #define lib_win32_translate_message TranslateMessage
 #define lib_win32_update_window UpdateWindow
@@ -148,6 +148,7 @@ typedef lib_win32_point *lib_win32_ppoint;
 #define LIB_WIN32_PM_REMOVE PM_REMOVE
 #define LIB_WIN32_QS_ALLINPUT QS_ALLINPUT
 #define LIB_WIN32_SC_MAXIMIZE SC_MAXIMIZE
+#define LIB_WIN32_BLACKNESS BLACKNESS
 #define LIB_WIN32_SRCCOPY SRCCOPY
 #define LIB_WIN32_SC_SIZE SC_SIZE
 #define LIB_WIN32_SC_MOVE SC_MOVE
@@ -156,14 +157,15 @@ typedef lib_win32_point *lib_win32_ppoint;
 #define LIB_WIN32_SW_SHOW SW_SHOW
 #define LIB_WIN32_SW_HIDE SW_HIDE
 #define LIB_WIN32_SMTO_ABORT_IF_HUNG SMTO_ABORTIFHUNG
+#define LIB_WIN32_SWP_FRAMECHANGED SWP_FRAMECHANGED
 #define LIB_WIN32_SWP_NOACTIVATE SWP_NOACTIVATE
+#define LIB_WIN32_SWP_NOSIZE SWP_NOSIZE
 #define LIB_WIN32_SWP_NOMOVE SWP_NOMOVE
 #define LIB_WIN32_SWP_NOZORDER SWP_NOZORDER
 #define LIB_WIN32_WM_APP WM_APP
 #define LIB_WIN32_WM_CHAR WM_CHAR
 #define LIB_WIN32_WM_SYSCHAR WM_SYSCHAR
 #define LIB_WIN32_WM_TIMER WM_TIMER
-#define LIB_WIN32_WM_NULL WM_NULL
 #define LIB_WIN32_WM_ENTERMENULOOP WM_ENTERMENULOOP
 #define LIB_WIN32_WM_ENTERSIZEMOVE WM_ENTERSIZEMOVE
 #define LIB_WIN32_WM_EXITMENULOOP WM_EXITMENULOOP
@@ -187,6 +189,7 @@ typedef lib_win32_point *lib_win32_ppoint;
 #define LIB_WIN32_WM_RBUTTONUP WM_RBUTTONUP
 #define LIB_WIN32_WM_SETCURSOR WM_SETCURSOR
 #define LIB_WIN32_WM_SIZE WM_SIZE
+#define LIB_WIN32_WM_DPICHANGED 0x02E0u
 #define LIB_WIN32_WM_MOVE WM_MOVE
 #define LIB_WIN32_WM_CAPTURECHANGED WM_CAPTURECHANGED
 #define LIB_WIN32_WM_SIZING WM_SIZING
@@ -201,11 +204,7 @@ typedef lib_win32_point *lib_win32_ppoint;
 #define LIB_WIN32_WMSZ_TOP WMSZ_TOP
 #define LIB_WIN32_WMSZ_TOPLEFT WMSZ_TOPLEFT
 #define LIB_WIN32_WMSZ_TOPRIGHT WMSZ_TOPRIGHT
-#define LIB_WIN32_WS_CAPTION WS_CAPTION
-#define LIB_WIN32_WS_MAXIMIZEBOX WS_MAXIMIZEBOX
-#define LIB_WIN32_WS_MINIMIZEBOX WS_MINIMIZEBOX
-#define LIB_WIN32_WS_OVERLAPPED WS_OVERLAPPED
-#define LIB_WIN32_WS_SYSMENU WS_SYSMENU
-#define LIB_WIN32_WS_THICKFRAME WS_THICKFRAME
+#define LIB_WIN32_WS_OVERLAPPEDWINDOW WS_OVERLAPPEDWINDOW
+#define LIB_WIN32_WS_POPUP WS_POPUP
 
 #endif

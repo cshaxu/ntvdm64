@@ -14,10 +14,10 @@ struct frontend_window_controller {
     DWORD holds;
     enum { EMPTY_FRAME, TEXT_FRAME, GRAPHICS_FRAME } frame;
     enum { UNKNOWN_ROUTE, CONSOLE_ROUTE, TEXT_ROUTE, GRAPHICS_ROUTE } route;
-    BOOL dirty;
+    BOOL dirty, fullscreen;
     char title[KVM_WINDOW_TITLE_CAPACITY];
 };
-enum { TO_CONSOLE=1, RELEASE_MOUSE=2 };
+enum { TO_CONSOLE=1, RELEASE_MOUSE=2, TOGGLE_FULLSCREEN=4 };
 
 static DWORD result(lib_status s)
 {
@@ -42,10 +42,13 @@ static lib_bool receive(void *ctx,const kvm_input_event *e)
 {
     controller *c=ctx;
     BOOL notify=TRUE;
+    /* The guest owns its grid. Scale changes never resize the guest. */
+    if(e->type==KVM_EVENT_WINDOW_VIEWPORT_CHANGED) return LIB_TRUE;
     if(e->type==KVM_EVENT_WINDOW_ACK) return SetEvent(c->ack)!=0;
     if(e->type==KVM_EVENT_WINDOW_CLOSE || e->type==KVM_EVENT_HOTKEY) {
-        BOOL mouse=e->type==KVM_EVENT_HOTKEY && !strcmp((const char *)e->data.hotkey.identifier,"release-mouse");
-        InterlockedOr(&c->requests,mouse ? RELEASE_MOUSE : TO_CONSOLE);
+        const char *key=e->type==KVM_EVENT_HOTKEY ? (const char *)e->data.hotkey.identifier : "console";
+        if(!strcmp(key,"fullscreen")) InterlockedXor(&c->requests,TOGGLE_FULLSCREEN);
+        else InterlockedOr(&c->requests,!strcmp(key,"release-mouse") ? RELEASE_MOUSE : TO_CONSOLE);
     } else {
         if(e->type==KVM_EVENT_SOURCE_RETIRED) {
             InterlockedExchange(&c->retired,TRUE);
@@ -81,7 +84,7 @@ DWORD frontend_window_modal(controller *c,BOOL acquire,DWORD n)
     if(acquire && MAXDWORD-c->holds<n) return ERROR_ARITHMETIC_OVERFLOW;
     DWORD next=acquire ? c->holds+n : c->holds-n;
     if(c->view && (next==0)!=(c->holds==0)) {
-        DWORD error=barrier(c,next ? kvm_window_freeze(c->view) : kvm_window_unfreeze(c->view));
+        DWORD error=barrier(c,kvm_window_set_frozen(c->view,next!=0));
         if(error) return error;
     }
     c->holds=next;
@@ -118,6 +121,7 @@ static DWORD close_view(controller *c)
     c->view=NULL;
     /* Destroy joined the producer. No old hotkey or ACK crosses this boundary. */
     c->requests=c->retired=0;
+    c->fullscreen=FALSE;
     ResetEvent(c->ack);
     DWORD input=drain(c), restore=route(c);
     return error ? error : input ? input : restore;
@@ -129,10 +133,12 @@ static DWORD update(controller *c)
     if(!c->view) {
         const lib_u8 chord=BASE_KEY_MODIFIER_CONTROL|BASE_KEY_MODIFIER_ALT;
         kvm_window_options options={
-            .component={c,receive,c,failed,{{{'F',chord,"console"},{'M',chord,"release-mouse"}},2}},
+            .component={c,receive,c,failed,{{
+                {'I',chord,"console",LIB_TRUE},{'F',chord,"fullscreen",LIB_TRUE},
+                {'M',chord,"release-mouse",LIB_FALSE}},3}},
             .initial_title=c->title,.initial_frozen=c->holds!=0
         };
-        DWORD error=result(kvm_window_create(&c->view,&options));
+        DWORD error=result(kvm_window_create(&options,&c->view));
         if(error) return error;
         c->dirty=TRUE;
     }
@@ -151,6 +157,11 @@ DWORD frontend_window_poll(controller *c)
     DWORD error=drain(c);
     if(!error && c->view && (flags&RELEASE_MOUSE)) error=result(kvm_window_release_mouse(c->view));
     if(error) return error;
+    if(c->view && (flags&TOGGLE_FULLSCREEN)) {
+        error=result(kvm_window_set_fullscreen(c->view,!c->fullscreen));
+        if(error) return error;
+        c->fullscreen=!c->fullscreen;
+    }
     if(flags&TO_CONSOLE) c->mode=FRONTEND_DISPLAY_CONSOLE;
     return update(c);
 }
@@ -193,7 +204,7 @@ DWORD frontend_window_create(controller **out,const frontend_window_callbacks *c
     DWORD error=frontend_window_set_title(c,title);
     if(!error && (!(c->wake=CreateEventW(NULL,TRUE,FALSE,NULL)) ||
         !(c->ack=CreateEventW(NULL,FALSE,FALSE,NULL)))) error=GetLastError();
-    if(!error) error=result(kvm_frame_exchange_create(&c->frames,sizeof(kvm_window_frame_storage),kvm_window_frame_retire));
+    if(!error) error=result(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),kvm_window_frame_retire,&c->frames));
     if(!error) *out=c;
     else {
         if(c->ack) CloseHandle(c->ack);

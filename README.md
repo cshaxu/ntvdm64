@@ -5,7 +5,7 @@
 NTVDM64 brings the OpenNT NTVDM and SoftPC software CPU into a managed,
 standalone runtime. DOS programs run inside an emulated machine; native Win32
 text programs run on the host. Both share a Console / Window frontend, with
-**Ctrl+Alt+F** to switch between the two.
+**Ctrl+Alt+I** to switch between the two.
 
 The project also runs guest Windows 1.01, Windows 3.1 and selected Windows 95
 installations. This is an actively developed compatibility project: a working
@@ -86,7 +86,9 @@ the instance does not isolate files, registry data or physical devices.
 
 - `command` starts the supplied DOS command interpreter; `cmd` starts a native
   Windows command interpreter. They are different execution environments.
-- **Ctrl+Alt+F** switches the active frontend between Console and Window mode.
+- **Ctrl+Alt+I** switches the active frontend between Console and Window mode on key release.
+- **Ctrl+Alt+F** toggles fullscreen inside Window mode on key release.
+- **Ctrl+Alt+M** releases mouse capture.
 - PIF launch profiles carry program arguments and guest configuration.
 - `ntmon` shows managed workers and their tasks through the service.
 

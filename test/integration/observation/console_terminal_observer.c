@@ -166,8 +166,8 @@ static int s36_send_caf(DWORD console_pid)
     if(GetEnvironmentVariableA("MVDM_CAF_REAL_RECORDS",NULL,0)) {
         INPUT_RECORD sequence[6]={0},makes[3],breaks[3];DWORD first=0,last=0,make_count=0,break_count=0;
         char delay_text[16],selected[16]={0};DWORD delay=0;unsigned i;
-        WORD vk[]={VK_CONTROL,VK_MENU,'F','F',VK_MENU,VK_CONTROL};
-        WORD scan[]={0x1d,0x38,0x21,0x21,0x38,0x1d};
+        WORD vk[]={VK_CONTROL,VK_MENU,'I','I',VK_MENU,VK_CONTROL};
+        WORD scan[]={0x1d,0x38,0x17,0x17,0x38,0x1d};
         DWORD flags[]={LEFT_CTRL_PRESSED,LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED,
             LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED,LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED,
             LEFT_CTRL_PRESSED,0};
@@ -206,8 +206,8 @@ static int s36_send_caf(DWORD console_pid)
         return first==make_count && last==break_count;
     }
     keys[0].EventType=KEY_EVENT;keys[0].Event.KeyEvent.bKeyDown=TRUE;
-    keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode='F';
-    keys[0].Event.KeyEvent.wVirtualScanCode=0x21;
+    keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode='I';
+    keys[0].Event.KeyEvent.wVirtualScanCode=0x17;
     keys[0].Event.KeyEvent.dwControlKeyState=NUMLOCK_ON|LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED;
     keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
     WriteConsoleInputW(input,keys,2,&written);
@@ -293,9 +293,9 @@ static int repeat_window_caf(void)
     char path[MAX_PATH];unsigned i;
     const UINT messages[]={WM_KEYDOWN,WM_SYSKEYDOWN,WM_SYSKEYDOWN,
         WM_SYSKEYUP,WM_SYSKEYUP,WM_KEYUP};
-    const WPARAM keys[]={VK_CONTROL,VK_MENU,'F','F',VK_MENU,VK_CONTROL};
+    const WPARAM keys[]={VK_CONTROL,VK_MENU,'I','I',VK_MENU,VK_CONTROL};
     const LPARAM params[]={1|(0x1dL<<16),1|(0x38L<<16)|(1L<<29),
-        1|(0x21L<<16)|(1L<<29),1|(0x21L<<16)|(1L<<29)|(1L<<30)|(1L<<31),
+        1|(0x17L<<16)|(1L<<29),1|(0x17L<<16)|(1L<<29)|(1L<<30)|(1L<<31),
         1|(0x38L<<16)|(1L<<29)|(1L<<30)|(1L<<31),1|(0x1dL<<16)|(1L<<30)|(1L<<31)};
     if(GetEnvironmentVariableW(L"MVDM_TEST_WINDOW_CLOSE_CONTROL",NULL,0)) {
         if(!window)return 0;

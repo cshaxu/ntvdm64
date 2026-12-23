@@ -1,4 +1,4 @@
-/* Test-only ConPTY container for console_startup_observer's owned CAF test.
+/* Test-only ConPTY container for console_startup_observer's owned CAI test.
  * Captures terminal output, not just ReadConsoleOutput buffer contents.
  * Usage: probe <observer.exe> <runtime-root> <report-prefix> [conhost.exe]
  * The child and all its descendants belong to a kill-on-close test Job. */

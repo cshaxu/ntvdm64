@@ -1,9 +1,11 @@
-#include "../../fixtures/window_frame.h"
+#include "../../fixtures/window_frame_interface.h"
 static kvm_frame_exchange *frames;
-#include "lib/types/test.h"
-#include "lib/types/win32/test.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/kvm-window/window.h"
-#include "lib/types/win32/window.h"
+#include "lib/types/os_window_interface.h"
 /* This matcher fixture has no native Window; timer lifecycle is verified by
  * the capture/retirement/modal fixtures, not by creating thread timers here. */
 static lib_win32_uint_ptr LIB_WIN32_WINAPI test_set_timer(lib_win32_hwnd window, lib_win32_uint_ptr id, lib_win32_uint interval,
@@ -158,8 +160,8 @@ static void frozen_reset(void)
     set_frozen(LIB_TRUE);
     lib_test_assert(resets == 1u && count == 0u &&
         window.base.hotkey_matcher.held_count == 0u);
-    lib_test_assert(!context.keyboard_normalizer.pending_high_surrogate &&
-        !context.keyboard_normalizer.pending_repeat_count);
+    lib_test_assert(!context.input_state.keyboard_normalizer.pending_high_surrogate &&
+        !context.input_state.keyboard_normalizer.pending_repeat_count);
     set_frozen(LIB_FALSE);
     lib_test_assert(key('A', 0x1e, 1, 0));
     lib_test_assert(count == 1u && delivered[0].data.key.key == 'A');
@@ -218,7 +220,8 @@ static lib_win32_dword LIB_WIN32_WINAPI enqueue_title(void *unused)
 }
 int main(void)
 {
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage), kvm_window_frame_retire) == LIB_STATUS_OK);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &frames) == LIB_STATUS_OK);
     kvm_input_event event = { .type = KVM_EVENT_WINDOW_CLOSE };
     kvm_component_control taken;
     frozen_prefix_replay();

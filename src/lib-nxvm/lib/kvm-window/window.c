@@ -1,3 +1,4 @@
+#include "lib/types/memory_interface.h"
 #include "lib/kvm-window/window.h"
 #include "lib/base/text_interface.h"
 
@@ -11,33 +12,42 @@ static void kvm_window_component_dispose(kvm_component *base)
     lib_release(window);
 }
 
-static lib_status kvm_window_enqueue(kvm_window *window,
-    kvm_component_control control)
+/* Copy size includes the terminator. Zero means an invalid title. */
+static lib_size kvm_window_title_bytes(const char *title)
 {
-    return window == LIB_NULL ? LIB_STATUS_INVALID_ARGUMENT :
-        kvm_component_enqueue_control(&window->base, &control);
+    if (title == LIB_NULL) return 0u;
+    const char *end = lib_memory_find(title, '\0', KVM_WINDOW_TITLE_CAPACITY);
+    if (!end) return 0u;
+    lib_size length = (lib_size)(end - title);
+    return base_text_utf8_valid_bytes(title, length) ? length + 1u : 0u;
 }
 
-lib_status kvm_window_create(kvm_window **out_window,
-    const kvm_window_options *options)
+static lib_status kvm_window_command(kvm_window *window, lib_u32 kind, lib_u8 value)
+{
+    if (!window) return LIB_STATUS_INVALID_ARGUMENT;
+    const kvm_component_control control = { .kind = kind, .payload = { value } };
+    return kvm_component_enqueue_control(&window->base, &control);
+}
+
+lib_status kvm_window_create(const kvm_window_options *options, kvm_window **out_window)
 {
     kvm_window *window;
     lib_status status;
 
     if (out_window == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     *out_window = LIB_NULL;
-    if (options == LIB_NULL ||
-        options->initial_title == LIB_NULL ||
-        lib_memory_find(options->initial_title, '\0', KVM_WINDOW_TITLE_CAPACITY) == LIB_NULL ||
-        !base_text_utf8_valid(options->initial_title) ||
+    lib_size bytes = options ? kvm_window_title_bytes(options->initial_title) : 0u;
+    if (!bytes || (options->content_policy != KVM_WINDOW_CONTENT_SCALE &&
+            options->content_policy != KVM_WINDOW_CONTENT_ADAPTIVE) ||
         options->component.input_sink == LIB_NULL ||
         options->component.failure_sink == LIB_NULL)
         return LIB_STATUS_INVALID_ARGUMENT;
     window = lib_allocate_zero(1u, sizeof(*window));
     if (window == LIB_NULL) return LIB_STATUS_NO_MEMORY;
-    lib_memory_copy(window->initial_title, options->initial_title,
-        lib_text_length(options->initial_title) + 1u);
+    lib_memory_copy(window->initial_title, options->initial_title, bytes);
     window->initial_frozen = options->initial_frozen != LIB_FALSE;
+    window->keep_mouse_capture_on_unfocus = options->keep_mouse_capture_on_unfocus;
+    window->content_policy = options->content_policy;
     status = kvm_component_initialize(&window->base, &options->component,
         kvm_window_component_stop, kvm_window_component_dispose);
     if (status == LIB_STATUS_OK) status = kvm_window_worker_start(window);
@@ -51,7 +61,7 @@ lib_status kvm_window_create(kvm_window **out_window,
 
 lib_status kvm_window_publish_frame(kvm_window *window, kvm_frame_exchange *frames)
 {
-    if (window == LIB_NULL || frames == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
+    if (window == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     return kvm_component_publish_frame(&window->base, frames);
 }
 
@@ -62,44 +72,34 @@ lib_status kvm_window_destroy(kvm_window *window)
 
 lib_status kvm_window_set_title(kvm_window *window, const char *title)
 {
-    kvm_component_control control = {
-        .kind = KVM_WINDOW_CONTROL_SET_TITLE
-    };
-    if (title == LIB_NULL || lib_memory_find(title, '\0',
-            KVM_WINDOW_TITLE_CAPACITY) == LIB_NULL || !base_text_utf8_valid(title))
-        return LIB_STATUS_INVALID_ARGUMENT;
-    lib_memory_copy(control.payload, title, lib_text_length(title) + 1u);
-    return kvm_window_enqueue(window, control);
+    lib_size bytes = kvm_window_title_bytes(title);
+    if (!window || !bytes) return LIB_STATUS_INVALID_ARGUMENT;
+    kvm_component_control control = { .kind = KVM_WINDOW_CONTROL_SET_TITLE };
+    lib_memory_copy(control.payload, title, bytes);
+    return kvm_component_enqueue_control(&window->base, &control);
 }
 
-lib_status kvm_window_unfreeze(kvm_window *window)
+lib_status kvm_window_set_frozen(kvm_window *window, lib_bool frozen)
 {
-    kvm_component_control control = {
-        .kind = KVM_WINDOW_CONTROL_SET_FROZEN
-    };
-    control.payload[0] = LIB_FALSE;
-    return kvm_window_enqueue(window, control);
-}
-
-lib_status kvm_window_freeze(kvm_window *window)
-{
-    kvm_component_control control = {
-        .kind = KVM_WINDOW_CONTROL_SET_FROZEN
-    };
-    control.payload[0] = LIB_TRUE;
-    return kvm_window_enqueue(window, control);
+    return kvm_window_command(window, KVM_WINDOW_CONTROL_SET_FROZEN, frozen != 0);
 }
 
 lib_status kvm_window_release_mouse(kvm_window *window)
 {
-    kvm_component_control control = {
-        .kind = KVM_WINDOW_CONTROL_RELEASE_MOUSE
-    };
-    return kvm_window_enqueue(window, control);
+    return kvm_window_command(window, KVM_WINDOW_CONTROL_RELEASE_MOUSE, 0u);
+}
+
+lib_u64 kvm_window_source_identity(const kvm_window *window)
+{
+    return window->base.source_identity;
+}
+
+lib_status kvm_window_set_fullscreen(kvm_window *window, lib_bool fullscreen)
+{
+    return kvm_window_command(window, KVM_WINDOW_CONTROL_SET_FULLSCREEN, fullscreen != 0);
 }
 
 lib_status kvm_window_request_ack(kvm_window *window)
 {
-    kvm_component_control control = { .kind = KVM_WINDOW_CONTROL_REQUEST_ACK };
-    return kvm_window_enqueue(window, control);
+    return kvm_window_command(window, KVM_WINDOW_CONTROL_REQUEST_ACK, 0u);
 }

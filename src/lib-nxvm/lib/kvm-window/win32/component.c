@@ -1,17 +1,19 @@
-#include "lib/types/win32/scalar.h"
-#include "lib/types/win32/sync.h"
-#include "lib/types/types_interface.h"
+#include "lib/types/atomic_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_sync_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/process_interface.h"
 #include "lib/kvm-window/window.h"
 #include "lib/kvm-window/render.h"
 
-#include "lib/kvm-window/win32/geometry.h"
+#include "lib/kvm-window/win32/presentation.h"
 #include "lib/kvm-base/input_interface.h"
 #include "lib/kvm-window/win32/input.h"
 #include "lib/kvm-base/mailbox_interface.h"
 #include "lib/kvm-window/win32/mouse.h"
 
-#include "lib/types/win32/window.h"
-#include "lib/types/win32/text.h"
+#include "lib/types/os_window_interface.h"
+#include "lib/types/os_text_interface.h"
 
 static lib_bool kvm_window_apply_title(lib_win32_hwnd window, const char *title)
 {
@@ -23,59 +25,11 @@ static lib_bool kvm_window_apply_title(lib_win32_hwnd window, const char *title)
 
 #define WIN32_WINDOW_MAILBOX_READY (LIB_WIN32_WM_APP + 1u)
 #define WIN32_WINDOW_MOUSE_READY (LIB_WIN32_WM_APP + 2u)
-#define WIN32_WINDOW_DEFAULT_WIDTH 680
-#define WIN32_WINDOW_DEFAULT_HEIGHT 560
-#define WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS 250u
-#define WIN32_WINDOW_CURSOR_TIMER 1u
-
-typedef struct kvm_win32_window_context {
-    kvm_window *component;
-    const kvm_window_frame *frame;
-    lib_win32_hdc surface_dc;
-    lib_win32_hbitmap surface_bitmap;
-    lib_win32_hgdiobj surface_previous_bitmap;
-    lib_u32 *surface_pixels;
-    lib_u32 surface_width;
-    lib_u32 surface_height;
-    lib_bool surface_valid;
-    base_keyboard_decoder keyboard_normalizer;
-    lib_bool left_button;
-    lib_bool right_button;
-    lib_i64 pending_mouse_dx;
-    lib_i64 pending_mouse_dy;
-    lib_u32 pending_mouse_buttons;
-    lib_bool mouse_delivery_posted;
-    kvm_win32_mouse mouse;
-    lib_u32 client_surface_width;
-    lib_u32 client_surface_height;
-    lib_i32 client_width;
-    lib_i32 client_height;
-    lib_u32 scale_pixels;
-    lib_u32 scale_source;
-    lib_bool correcting_aspect;
-    lib_bool sizing;
-    kvm_win32_snap snap;
-    lib_bool frozen;
-    lib_bool cursor_blink_visible;
-    lib_win32_dword cursor_blink_due;
-    lib_win32_hcursor transparent_cursor;
-    lib_win32_hwnd window;
-    lib_bool consuming;
-    lib_bool notified;
-    volatile lib_win32_long notification_pending;
-} kvm_win32_window_context;
 
 static kvm_win32_window_context *win32_window_context(lib_win32_hwnd window)
 {
     return window == LIB_NULL ? LIB_NULL : (kvm_win32_window_context *)
         lib_win32_get_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA);
-}
-
-static lib_bool win32_window_accepting_input(const kvm_win32_window_context *context)
-{
-    return context != LIB_NULL && context->component != LIB_NULL &&
-        lib_atomic_i32_load_explicit(&context->component->base.stopping,
-            LIB_MEMORY_ORDER_ACQUIRE) == 0;
 }
 
 /* Frozen is an application-requested content-input boundary. It is deliberately
@@ -131,283 +85,43 @@ static lib_win32_hcursor win32_window_create_transparent_cursor(void)
 static void win32_window_set_client_cursor(
     const kvm_win32_window_context *context, lib_bool captured)
 {
-    if (captured && context != LIB_NULL && context->transparent_cursor != LIB_NULL)
+    if (captured && context->transparent_cursor != LIB_NULL)
         lib_win32_set_cursor(context->transparent_cursor);
     else
         lib_win32_set_cursor(lib_win32_load_cursor_a(LIB_NULL, LIB_WIN32_IDC_ARROW));
 }
 
-static void win32_window_initial_bounds(lib_i32 *left, lib_i32 *top, lib_i32 *width,
-    lib_i32 *height)
+static void win32_window_withdraw_viewport(kvm_win32_window_context *context)
 {
-    lib_win32_point point = { 0, 0 };
-    lib_win32_monitorinfo monitor_info;
-    lib_win32_hmonitor monitor;
-    kvm_window_rect work, fitted;
-
-    if (left == LIB_NULL || top == LIB_NULL || width == LIB_NULL || height == LIB_NULL) return;
-    *left = LIB_WIN32_CW_USEDEFAULT;
-    *top = 0;
-    *width = WIN32_WINDOW_DEFAULT_WIDTH;
-    *height = WIN32_WINDOW_DEFAULT_HEIGHT;
-    (void)lib_win32_get_cursor_pos(&point);
-    monitor = lib_win32_monitor_from_point(point, LIB_WIN32_MONITOR_DEFAULTTOPRIMARY);
-    lib_win32_zero_memory(&monitor_info, sizeof(monitor_info));
-    monitor_info.cbSize = sizeof(monitor_info);
-    if (monitor == LIB_NULL || !lib_win32_get_monitor_info_a(monitor, &monitor_info))
-        return;
-    work = kvm_win32_rect_value(&monitor_info.rcWork);
-    if (!kvm_window_fit_outer_rect(&work,
-            WIN32_WINDOW_DEFAULT_WIDTH, WIN32_WINDOW_DEFAULT_HEIGHT, &fitted))
-        return;
-    *left = fitted.left;
-    *top = fitted.top;
-    *width = fitted.right - fitted.left;
-    *height = fitted.bottom - fitted.top;
+    lib_win32_acquire_srwlock_exclusive(&context->viewport_slot.lock);
+    context->viewport_slot.pending = LIB_FALSE;
+    context->viewport_slot.latest.width = 0u;
+    lib_win32_release_srwlock_exclusive(&context->viewport_slot.lock);
 }
 
-static lib_status win32_window_destroy_surface(kvm_win32_window_context *context)
-{
-    lib_status status = LIB_STATUS_OK;
-    if (context == LIB_NULL) return LIB_STATUS_OK;
-    /* Deleting the owned DC releases its selection, not the owned bitmap.
-       If that fails, never delete a bitmap still selected into the live DC. */
-    if (context->surface_dc != LIB_NULL) {
-        if (lib_win32_delete_dc(context->surface_dc)) {
-            context->surface_dc = LIB_NULL;
-            context->surface_previous_bitmap = LIB_NULL;
-        } else status = LIB_STATUS_IO_ERROR;
-    }
-    if (context->surface_bitmap != LIB_NULL && context->surface_previous_bitmap == LIB_NULL) {
-        if (lib_win32_delete_object(context->surface_bitmap)) context->surface_bitmap = LIB_NULL;
-        else status = LIB_STATUS_IO_ERROR;
-    }
-    context->surface_pixels = LIB_NULL;
-    context->surface_width = 0u;
-    context->surface_height = 0u;
-    context->surface_valid = LIB_FALSE;
-    return status;
-}
-
-static lib_bool win32_window_ensure_surface(lib_win32_hwnd window,
-    kvm_win32_window_context *context, lib_u32 width, lib_u32 height)
-{
-    lib_win32_bitmapinfo info;
-    lib_win32_hdc dc;
-
-    if (window == LIB_NULL || context == LIB_NULL || width == 0u || height == 0u)
-        return LIB_FALSE;
-    if (context->surface_dc != LIB_NULL && context->surface_width == width &&
-        context->surface_height == height) return LIB_TRUE;
-    if (win32_window_destroy_surface(context) != LIB_STATUS_OK) return LIB_FALSE;
-    dc = lib_win32_get_dc(window);
-    if (dc == LIB_NULL) return LIB_FALSE;
-    context->surface_dc = lib_win32_create_compatible_dc(dc);
-    lib_win32_zero_memory(&info, sizeof(info));
-    info.bmiHeader.biSize = sizeof(info.bmiHeader);
-    info.bmiHeader.biWidth = (lib_win32_long)width;
-    info.bmiHeader.biHeight = -(lib_win32_long)height;
-    info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
-    info.bmiHeader.biCompression = LIB_WIN32_BI_RGB;
-    if (context->surface_dc != LIB_NULL)
-        context->surface_bitmap = lib_win32_create_dibsection(dc, &info, LIB_WIN32_DIB_RGB_COLORS,
-            (void **)&context->surface_pixels, LIB_NULL, 0u);
-    if (!lib_win32_release_dc(window, dc)) return LIB_FALSE;
-    if (context->surface_dc == LIB_NULL || context->surface_bitmap == LIB_NULL ||
-        context->surface_pixels == LIB_NULL) {
-        win32_window_destroy_surface(context);
-        return LIB_FALSE;
-    }
-    context->surface_previous_bitmap = lib_win32_select_object(context->surface_dc,
-        context->surface_bitmap);
-    if (context->surface_previous_bitmap == LIB_NULL) {
-        win32_window_destroy_surface(context);
-        return LIB_FALSE;
-    }
-    context->surface_width = width;
-    context->surface_height = height;
-    context->surface_valid = LIB_FALSE;
-    lib_memory_set(context->surface_pixels, 0,
-        (lib_size)width * height * sizeof(*context->surface_pixels));
-    return LIB_TRUE;
-}
-
-static lib_bool win32_window_display_rect(const kvm_win32_window_context *context,
-    lib_u32 source_width, lib_u32 source_height, kvm_window_rect *display)
-{
-    if (context == LIB_NULL || display == LIB_NULL || source_width == 0u ||
-        source_height == 0u || context->client_width <= 0 ||
-        context->client_height <= 0) return LIB_FALSE;
-    display->left = 0;
-    display->top = 0;
-    display->right = context->client_width;
-    display->bottom = context->client_height;
-    return LIB_TRUE;
-}
-
-static void win32_window_capture_client_size(lib_win32_hwnd window,
+static void win32_window_report_viewport(lib_win32_hwnd window,
     kvm_win32_window_context *context)
 {
-    lib_win32_rect client;
-
-    if (window == LIB_NULL || context == LIB_NULL) return;
-    if (!lib_win32_get_client_rect(window, &client)) {
-        kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
-        return;
-    }
-    context->client_width = client.right - client.left;
-    context->client_height = client.bottom - client.top;
-}
-
-static void win32_window_enforce_aspect(lib_win32_hwnd window,
-    kvm_win32_window_context *context)
-{
-    lib_status status;
-    if (context == LIB_NULL || context->correcting_aspect != LIB_FALSE ||
-        context->surface_width == 0u || context->surface_height == 0u) return;
-    if (lib_win32_is_iconic(window)) return;
-    kvm_win32_snap snap = kvm_win32_snap_state(window);
-    kvm_win32_size_basis basis = snap != KVM_WIN32_SNAP_NONE ? KVM_WIN32_SIZE_FIT :
-        context->snap == KVM_WIN32_SNAP_SIDE ? KVM_WIN32_SIZE_HEIGHT : KVM_WIN32_SIZE_WIDTH;
-    /* Observe native state before our synchronous correction. Nested size
-       messages must neither consume restoration nor replace the chosen axis. */
-    context->snap = snap;
-    context->correcting_aspect = LIB_TRUE;
-    status = kvm_win32_enforce_client_aspect(window, context->surface_width,
-        context->surface_height, basis);
-    context->correcting_aspect = LIB_FALSE;
-    if (status != LIB_STATUS_OK) kvm_component_fail(&context->component->base, status);
-}
-
-static void win32_window_resize_client(lib_win32_hwnd window,
-    kvm_win32_window_context *context, lib_u32 width, lib_u32 height,
-    lib_bool automatic)
-{
-    if (window == LIB_NULL || context == LIB_NULL || width == 0u || height == 0u ||
-        (context->client_surface_width == width &&
-         context->client_surface_height == height)) return;
-    lib_u64 target_width = width, target_height = height;
-    lib_bool initial = context->scale_source == 0u;
-    if (automatic && !initial) {
-        lib_u32 pixels = context->scale_pixels;
-        lib_u32 source = context->scale_source;
-        /* A snapped window uses its current region without replacing the
-           scale to restore when the window leaves that state. */
-        if (context->snap != KVM_WIN32_SNAP_NONE && context->client_width > 0 &&
-            context->client_surface_width != 0u) {
-            pixels = (lib_u32)context->client_width;
-            source = context->client_surface_width;
-        }
-        target_width = ((lib_u64)width * pixels + source / 2u) / source;
-        target_height = ((lib_u64)height * pixels + source / 2u) / source;
-    }
-    if (target_width == 0u) target_width = 1u;
-    if (target_height == 0u) target_height = 1u;
-    if (target_width > LIB_INT32_MAX || target_height > LIB_INT32_MAX) {
-        kvm_component_fail(&context->component->base, LIB_STATUS_UNSUPPORTED);
-        return;
-    }
-    /* Programmatic size changes must not replace the user's scale with a
-       rounded intermediate ratio or enforce the previous frame's aspect. */
-    context->correcting_aspect = LIB_TRUE;
-    lib_status status = kvm_win32_resize_client(window, (lib_u32)target_width,
-        (lib_u32)target_height, automatic && initial);
-    context->correcting_aspect = LIB_FALSE;
-    if (status != LIB_STATUS_OK) {
-        kvm_component_fail(&context->component->base, status);
-        return;
-    }
-    context->client_surface_width = width;
-    context->client_surface_height = height;
-    if (initial || !automatic) {
-        win32_window_capture_client_size(window, context);
-        if (context->client_width > 0 && context->client_height > 0) {
-            context->scale_pixels = (lib_u32)context->client_width;
-            /* A native minimum is not an initial user-selected enlargement. */
-            if (initial && automatic && context->scale_pixels > width)
-                context->scale_pixels = width;
-            context->scale_source = width;
-        }
+    if (context->geometry.moving || context->frozen || context->geometry.client_width <= 0 ||
+        context->geometry.client_height <= 0 || lib_win32_is_iconic(window)) return;
+    kvm_window_viewport *last = &context->viewport_slot.latest;
+    const lib_u32 width = (lib_u32)context->geometry.client_width;
+    const lib_u32 height = (lib_u32)context->geometry.client_height;
+    const lib_u32 dpi = context->get_dpi ? context->get_dpi(window) : 0u;
+    /* Only this thread writes the snapshot. The reader clears pending. */
+    if (last->width == width && last->height == height && last->dpi == dpi) return;
+    lib_win32_acquire_srwlock_exclusive(&context->viewport_slot.lock);
+    *last = (kvm_window_viewport){ width, height, dpi, last->revision + 1u };
+    lib_bool notify = !context->viewport_slot.pending;
+    context->viewport_slot.pending = LIB_TRUE;
+    lib_win32_release_srwlock_exclusive(&context->viewport_slot.lock);
+    if (notify) {
+        const kvm_input_event event = { .type = KVM_EVENT_WINDOW_VIEWPORT_CHANGED };
+        (void)win32_window_emit_normalized(context, &event);
     }
 }
 
-static lib_bool win32_window_cursor_rect(lib_win32_hwnd window,
-    const kvm_win32_window_context *context, lib_win32_rect *cursor)
-{
-    kvm_window_rect display;
-    kvm_window_rect result;
-    if (!window || !context || !cursor || !win32_window_display_rect(context,
-            context->surface_width, context->surface_height, &display)) return LIB_FALSE;
-    if (!kvm_window_cursor_rect(context->frame, &display, &result)) return LIB_FALSE;
-    kvm_win32_rect_store(cursor, &result);
-    return LIB_TRUE;
-}
-
-static lib_bool win32_window_cursor_visible(const kvm_win32_window_context *context)
-{
-    if (context->frame == LIB_NULL) return LIB_FALSE;
-    if (context->frame->text == LIB_NULL) return LIB_FALSE;
-    const kvm_text_frame *text = &context->frame->text->base;
-    return (text->cursor_mode == KVM_CURSOR_SOURCE ? text->cursor_phase :
-            text->cursor_mode == KVM_CURSOR_HOST && context->cursor_blink_visible);
-}
-
-static lib_bool win32_window_paint(kvm_win32_window_context *context,
-    lib_win32_hdc dc)
-{
-    kvm_window_rect display;
-
-    if (context == LIB_NULL || context->surface_dc == LIB_NULL ||
-        context->frame == LIB_NULL || (context->frame->text == LIB_NULL && context->frame->graphics == LIB_NULL) ||
-        !win32_window_display_rect(context, context->surface_width,
-            context->surface_height, &display)) return LIB_TRUE;
-    if (!lib_win32_stretch_blt(dc, display.left, display.top, display.right - display.left,
-        display.bottom - display.top, context->surface_dc, 0, 0,
-        (lib_i32)context->surface_width, (lib_i32)context->surface_height, LIB_WIN32_SRCCOPY)) return LIB_FALSE;
-    if (win32_window_cursor_visible(context)) {
-        kvm_window_rect spans[2];
-        lib_u32 count = kvm_window_cursor_rects(context->frame, &display, spans);
-        for (lib_u32 i = 0u; i < count; ++i) {
-            lib_win32_rect cursor;
-            kvm_win32_rect_store(&cursor, &spans[i]);
-            if (!lib_win32_invert_rect(dc, &cursor)) return LIB_FALSE;
-        }
-    }
-    return LIB_TRUE;
-}
-
-static lib_bool win32_window_invalidate(lib_win32_hwnd window,
-    kvm_win32_window_context *context, const lib_win32_rect *rect)
-{
-    if (lib_win32_invalidate_rect(window, rect, LIB_WIN32_FALSE)) return LIB_TRUE;
-    kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
-    return LIB_FALSE;
-}
-
-static void win32_window_advance_cursor_blink(lib_win32_hwnd window,
-    kvm_win32_window_context *context)
-{
-    lib_win32_rect cursor;
-    lib_win32_dword now = lib_win32_get_tick_count();
-    lib_win32_dword periods;
-
-    /* KillTimer does not remove an already queued tick. The frozen/due guards
-     * also prevent an old tick from advancing a newly unfrozen phase early. */
-    if (!win32_window_accepting_input(context) || context->frozen ||
-        context->frame == LIB_NULL || (context->frame->text == LIB_NULL && context->frame->graphics == LIB_NULL) || context->frame->graphics ||
-        context->frame->text->base.cursor_mode != KVM_CURSOR_HOST ||
-        (lib_win32_long)(now - context->cursor_blink_due) < 0)
-        return;
-    periods = (now - context->cursor_blink_due) / WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS + 1u;
-    if ((periods & 1u) != 0u)
-        context->cursor_blink_visible = context->cursor_blink_visible == LIB_FALSE;
-    context->cursor_blink_due += periods * WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
-    if (win32_window_cursor_rect(window, context, &cursor))
-        (void)win32_window_invalidate(window, context, &cursor);
-}
-
-static lib_i32 win32_window_transition(kvm_win32_window_context *context,
+static base_keyboard_result win32_window_transition(kvm_win32_window_context *context,
     lib_win32_wparam key, lib_win32_lparam lparam, lib_bool released)
 {
     base_keyboard_record record = {
@@ -415,9 +129,8 @@ static lib_i32 win32_window_transition(kvm_win32_window_context *context,
         (lib_u16)key, 0u,
         kvm_window_keyboard_flags_from_lparam((lib_u64)lparam),
         kvm_window_modifiers_from_key_state(), !released, (lib_u16)lparam };
-    return kvm_keyboard_submit_record(&context->keyboard_normalizer,
-        &context->component->base.hotkey_matcher, context,
-        win32_window_emit_normalized, &record);
+    return kvm_keyboard_submit_record(&context->input_state.keyboard_normalizer,
+        &context->component->base.hotkey_matcher, &record, win32_window_emit_normalized, context);
 }
 
 static lib_i32 win32_window_mouse_clamp(lib_i64 value)
@@ -441,27 +154,26 @@ static void win32_window_emit_mouse(kvm_win32_window_context *context,
 
 static void win32_window_flush_mouse(kvm_win32_window_context *context)
 {
-    if (context == LIB_NULL || !context->mouse_delivery_posted) return;
-    context->mouse_delivery_posted = LIB_FALSE;
+    if (!context->input_state.mouse_delivery_posted) return;
+    context->input_state.mouse_delivery_posted = LIB_FALSE;
     win32_window_emit_mouse(context,
-        win32_window_mouse_clamp(context->pending_mouse_dx),
-        win32_window_mouse_clamp(context->pending_mouse_dy),
-        context->pending_mouse_buttons);
-    context->pending_mouse_dx = 0;
-    context->pending_mouse_dy = 0;
+        win32_window_mouse_clamp(context->input_state.pending_mouse_dx),
+        win32_window_mouse_clamp(context->input_state.pending_mouse_dy),
+        context->input_state.pending_mouse_buttons);
+    context->input_state.pending_mouse_dx = 0;
+    context->input_state.pending_mouse_dy = 0;
 }
 
 static void win32_window_queue_mouse(lib_win32_hwnd window,
     kvm_win32_window_context *context, lib_i32 dx, lib_i32 dy)
 {
-    if (window == LIB_NULL || context == LIB_NULL) return;
-    context->pending_mouse_dx += dx;
-    context->pending_mouse_dy += dy;
-    context->pending_mouse_buttons =
-        (context->left_button ? BASE_MOUSE_BUTTON_LEFT : 0u) |
-        (context->right_button ? BASE_MOUSE_BUTTON_RIGHT : 0u);
-    if (context->mouse_delivery_posted) return;
-    context->mouse_delivery_posted = LIB_TRUE;
+    context->input_state.pending_mouse_dx += dx;
+    context->input_state.pending_mouse_dy += dy;
+    context->input_state.pending_mouse_buttons =
+        (context->input_state.left_button ? BASE_MOUSE_BUTTON_LEFT : 0u) |
+        (context->input_state.right_button ? BASE_MOUSE_BUTTON_RIGHT : 0u);
+    if (context->input_state.mouse_delivery_posted) return;
+    context->input_state.mouse_delivery_posted = LIB_TRUE;
     if (!lib_win32_post_message_a(window, WIN32_WINDOW_MOUSE_READY, 0u, 0))
         win32_window_flush_mouse(context);
 }
@@ -475,9 +187,11 @@ static void win32_window_mouse(lib_win32_hwnd window, kvm_win32_window_context *
     lib_i32 dy = 0;
 
     if (!win32_window_accepting_content_input(context)) return;
-    if (!kvm_win32_mouse_move(&context->mouse, record, context->client_width,
-            context->client_height, context->surface_width, context->surface_height,
-            &dx, &dy)) {
+    kvm_window_rect display;
+    (void)win32_window_display_rect(context, &display);
+    if (!kvm_win32_mouse_move(&context->input_state.mouse, record,
+            display.right - display.left, display.bottom - display.top,
+            context->surface.width, context->surface.height, &dx, &dy)) {
         win32_window_release_mouse(context);
         return;
     }
@@ -485,19 +199,23 @@ static void win32_window_mouse(lib_win32_hwnd window, kvm_win32_window_context *
         win32_window_queue_mouse(window, context, dx, dy);
 }
 
-static void win32_window_release_mouse(kvm_win32_window_context *context)
+static void win32_window_release_buttons(kvm_win32_window_context *context)
 {
-    if (context == LIB_NULL) return;
     win32_window_flush_mouse(context);
     /* left/right_button is content state only. A real content press must never
      * survive a host capture release, whereas the host-only capture gesture
      * leaves both bits clear and therefore emits nothing here. */
-    lib_bool notify_release = (context->left_button || context->right_button) &&
+    lib_bool notify_release = (context->input_state.left_button || context->input_state.right_button) &&
         win32_window_accepting_input(context);
-    context->left_button = LIB_FALSE;
-    context->right_button = LIB_FALSE;
+    context->input_state.left_button = LIB_FALSE;
+    context->input_state.right_button = LIB_FALSE;
     if (notify_release) win32_window_emit_mouse(context, 0, 0, 0u);
-    if (kvm_win32_mouse_release(&context->mouse) != LIB_STATUS_OK)
+}
+
+static void win32_window_release_mouse(kvm_win32_window_context *context)
+{
+    win32_window_release_buttons(context);
+    if (kvm_win32_mouse_release(&context->input_state.mouse) != LIB_STATUS_OK)
         kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
 }
 
@@ -505,8 +223,8 @@ static lib_bool win32_window_reset_input(kvm_win32_window_context *context)
 {
     if (!win32_window_accepting_input(context)) return LIB_FALSE;
     if (!kvm_component_reset_input(&context->component->base)) return LIB_FALSE;
-    lib_memory_set(&context->keyboard_normalizer, 0,
-        sizeof(context->keyboard_normalizer));
+    lib_memory_set(&context->input_state.keyboard_normalizer, 0,
+        sizeof(context->input_state.keyboard_normalizer));
     return LIB_TRUE;
 }
 
@@ -516,7 +234,7 @@ static void win32_window_capture_mouse(lib_win32_hwnd window,
     lib_status status;
     if (!win32_window_accepting_content_input(context))
         return;
-    status = kvm_win32_mouse_capture(&context->mouse, window);
+    status = kvm_win32_mouse_capture(&context->input_state.mouse, window);
     /* Focus/capture can legitimately be declined by the desktop. */
     if (status == LIB_STATUS_INVALID_STATE) return;
     if (status != LIB_STATUS_OK) {
@@ -526,75 +244,36 @@ static void win32_window_capture_mouse(lib_win32_hwnd window,
     win32_window_set_client_cursor(context, 1);
 }
 
-static void win32_window_consume_frame(lib_win32_hwnd window,
-    kvm_win32_window_context *context)
+static lib_bool win32_window_set_frozen(lib_win32_hwnd window,
+    kvm_win32_window_context *context, lib_bool frozen)
 {
-    lib_u32 width;
-    lib_u32 height;
-    lib_win32_rect old_cursor = {0}, new_cursor = {0};
-    const kvm_cursor_mode old_mode = context->frame == LIB_NULL || context->frame->graphics ?
-        KVM_CURSOR_DISABLED : context->frame->text->base.cursor_mode;
-    lib_bool old_visible = win32_window_cursor_visible(context) &&
-        win32_window_cursor_rect(window, context, &old_cursor);
-    lib_bool new_visible;
-
-    const kvm_window_frame *previous = context->frame;
-    const kvm_window_frame *incoming;
-    if (!win32_window_accepting_input(context)) return;
-    incoming = kvm_component_mailboxes_take_frame(&context->component->base.mailboxes, LIB_NULL);
-    if (incoming == LIB_NULL) return;
-    context->frame = incoming;
-    if (!context->frame->graphics && context->frame->text->base.cursor_mode == KVM_CURSOR_HOST &&
-        old_mode != KVM_CURSOR_HOST) {
+    if (context->frozen == frozen) return LIB_TRUE;
+    if (frozen) {
+        win32_window_release_mouse(context);
+        if (!win32_window_accepting_input(context)) return LIB_FALSE;
+        if (!win32_window_reset_input(context)) return LIB_FALSE;
+    } else {
+        (void)lib_win32_set_foreground_window(window);
+        if (!win32_window_accepting_input(context)) return LIB_FALSE;
+        (void)lib_win32_set_focus(window);
+        if (!win32_window_accepting_input(context)) return LIB_FALSE;
         context->cursor_blink_visible = LIB_TRUE;
         context->cursor_blink_due = lib_win32_get_tick_count() +
             WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
-        if (!context->frozen && !lib_win32_set_timer(window, WIN32_WINDOW_CURSOR_TIMER,
-                WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS, LIB_NULL)) {
-            kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
-            goto failed;
-        }
     }
-    if (!kvm_window_frame_size(context->frame, &width, &height)) {
-        kvm_component_fail(&context->component->base, LIB_STATUS_UNSUPPORTED);
-        goto failed;
+    context->frozen = frozen;
+    if (win32_window_adaptive(context)) {
+        if (frozen) win32_window_withdraw_viewport(context);
+        else win32_window_report_viewport(window, context);
     }
-    if (!win32_window_ensure_surface(window, context, width, height)) {
+    if (context->frozen ?
+        !lib_win32_kill_timer(window, WIN32_WINDOW_CURSOR_TIMER) :
+        !lib_win32_set_timer(window, WIN32_WINDOW_CURSOR_TIMER,
+            WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS, LIB_NULL)) {
         kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
-        goto failed;
+        return LIB_FALSE;
     }
-    win32_window_resize_client(window, context, width, height, LIB_TRUE);
-    if (!win32_window_accepting_input(context)) goto failed;
-    {
-        kvm_window_rect changed;
-        kvm_window_rect changed_target;
-        kvm_window_rect display;
-        lib_win32_rect target;
-        if (kvm_window_render_frame(context->frame, context->surface_pixels,
-                context->surface_width, context->surface_height,
-                &context->surface_valid, &changed) &&
-            win32_window_display_rect(context, width, height, &display)) {
-            kvm_window_map_dirty_rect(&changed, &display, width, height, &changed_target);
-            kvm_win32_rect_store(&target, &changed_target);
-            if (!win32_window_invalidate(window, context, &target)) goto failed;
-        }
-    }
-    new_visible = win32_window_cursor_visible(context) &&
-        win32_window_cursor_rect(window, context, &new_cursor);
-    /* Equal outer bounds can still contain different split spans. */
-    if (old_visible != new_visible || (old_visible &&
-        (lib_memory_compare(&old_cursor, &new_cursor, sizeof(old_cursor)) != 0 ||
-         previous->text->base.font_height != incoming->text->base.font_height ||
-         lib_memory_compare(previous->text->base.cursor, incoming->text->base.cursor,
-             sizeof(previous->text->base.cursor)) != 0))) {
-        if (old_visible && !win32_window_invalidate(window, context, &old_cursor)) goto failed;
-        if (new_visible && !win32_window_invalidate(window, context, &new_cursor)) goto failed;
-    }
-    kvm_component_mailboxes_finish_frame(&context->component->base.mailboxes, LIB_TRUE);
-    return;
-failed:
-    context->frame = previous;
-    kvm_component_mailboxes_finish_frame(&context->component->base.mailboxes, LIB_FALSE);
+    return win32_window_invalidate(window, context, LIB_NULL);
 }
 
 static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
@@ -606,54 +285,46 @@ static lib_bool win32_window_consume_mailboxes(lib_win32_hwnd window,
     while (win32_window_accepting_input(context) &&
         kvm_component_mailboxes_take_control(&context->component->base.mailboxes,
             &control)) {
-        if (control.kind == KVM_COMPONENT_CONTROL_STOP) {
+        lib_status status = LIB_STATUS_OK;
+        switch (control.kind) {
+        case KVM_COMPONENT_CONTROL_STOP:
             lib_atomic_i32_store_explicit(&context->component->base.stopping, 1,
                 LIB_MEMORY_ORDER_RELEASE);
             return LIB_FALSE;
-        }
-        if (control.kind > KVM_WINDOW_CONTROL_REQUEST_ACK ||
-            (control.kind == KVM_WINDOW_CONTROL_SET_TITLE &&
-                lib_memory_find(control.payload, '\0', KVM_WINDOW_TITLE_CAPACITY) == LIB_NULL) ||
-            (control.kind == KVM_WINDOW_CONTROL_SET_FROZEN && control.payload[0] > 1u)) {
-            kvm_component_fail(&context->component->base, LIB_STATUS_INVALID_ARGUMENT);
-            return LIB_FALSE;
-        }
-        if (control.kind == KVM_WINDOW_CONTROL_SET_TITLE) {
-            if (!kvm_window_apply_title(window, (char *)control.payload)) {
-                kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
-                return LIB_FALSE;
-            }
-        }
-        else if (control.kind == KVM_WINDOW_CONTROL_SET_FROZEN) {
-            if (context->frozen == control.payload[0]) continue;
-            if (control.payload[0]) {
-                win32_window_release_mouse(context);
-                if (!win32_window_accepting_input(context)) return LIB_FALSE;
-                if (!win32_window_reset_input(context)) return LIB_FALSE;
-            } else {
-                (void)lib_win32_set_foreground_window(window);
-                if (!win32_window_accepting_input(context)) return LIB_FALSE;
-                (void)lib_win32_set_focus(window);
-                if (!win32_window_accepting_input(context)) return LIB_FALSE;
-                context->cursor_blink_visible = LIB_TRUE;
-                context->cursor_blink_due = lib_win32_get_tick_count() +
-                    WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS;
-            }
-            context->frozen = control.payload[0];
-            if (context->frozen ?
-                !lib_win32_kill_timer(window, WIN32_WINDOW_CURSOR_TIMER) :
-                !lib_win32_set_timer(window, WIN32_WINDOW_CURSOR_TIMER,
-                    WIN32_WINDOW_CURSOR_BLINK_INTERVAL_MS, LIB_NULL)) {
-                kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
-                return LIB_FALSE;
-            }
-            if (!win32_window_invalidate(window, context, LIB_NULL)) return LIB_FALSE;
-        } else if (control.kind == KVM_WINDOW_CONTROL_RELEASE_MOUSE)
+        case KVM_WINDOW_CONTROL_SET_TITLE:
+            if (!lib_memory_find(control.payload, '\0', KVM_WINDOW_TITLE_CAPACITY))
+                status = LIB_STATUS_INVALID_ARGUMENT;
+            else if (!kvm_window_apply_title(window, (char *)control.payload))
+                status = LIB_STATUS_IO_ERROR;
+            break;
+        case KVM_WINDOW_CONTROL_SET_FROZEN:
+            if (control.payload[0] > 1u) status = LIB_STATUS_INVALID_ARGUMENT;
+            else if (!win32_window_set_frozen(window, context, control.payload[0])) return LIB_FALSE;
+            break;
+        case KVM_WINDOW_CONTROL_RELEASE_MOUSE:
             win32_window_release_mouse(context);
-        else if (control.kind == KVM_WINDOW_CONTROL_REQUEST_ACK) {
+            break;
+        case KVM_WINDOW_CONTROL_SET_FULLSCREEN:
+            if (context->fullscreen == control.payload[0]) break;
+            if (!win32_window_toggle_fullscreen(window, context)) status = LIB_STATUS_IO_ERROR;
+            else {
+                if (context->fullscreen) win32_window_capture_mouse(window, context);
+                if (win32_window_adaptive(context)) win32_window_report_viewport(window, context);
+                else win32_window_withdraw_viewport(context);
+            }
+            break;
+        case KVM_WINDOW_CONTROL_REQUEST_ACK: {
             const kvm_input_event ack = { .type = KVM_EVENT_WINDOW_ACK };
             win32_window_consume_frame(window, context);
             (void)win32_window_emit_normalized(context, &ack);
+            break;
+        }
+        default:
+            status = LIB_STATUS_INVALID_ARGUMENT;
+        }
+        if (status != LIB_STATUS_OK) {
+            kvm_component_fail(&context->component->base, status);
+            return LIB_FALSE;
         }
     }
     return win32_window_accepting_input(context);
@@ -678,7 +349,7 @@ static void win32_window_button(lib_win32_hwnd window, kvm_win32_window_context 
 {
     if (!win32_window_accepting_content_input(context)) return;
     /* The first click captures the host mouse. Only release a guest-visible press. */
-    if (!kvm_win32_mouse_captured(&context->mouse)) {
+    if (!kvm_win32_mouse_captured(&context->input_state.mouse)) {
         if (pressed) win32_window_capture_mouse(window, context);
         return;
     }
@@ -686,8 +357,137 @@ static void win32_window_button(lib_win32_hwnd window, kvm_win32_window_context 
     win32_window_flush_mouse(context);
     *button = pressed;
     win32_window_emit_mouse(context, 0, 0,
-        (context->left_button ? BASE_MOUSE_BUTTON_LEFT : 0u) |
-        (context->right_button ? BASE_MOUSE_BUTTON_RIGHT : 0u));
+        (context->input_state.left_button ? BASE_MOUSE_BUTTON_LEFT : 0u) |
+        (context->input_state.right_button ? BASE_MOUSE_BUTTON_RIGHT : 0u));
+}
+
+
+static void win32_window_end_move(lib_win32_hwnd window, kvm_win32_window_context *context)
+{
+    context->geometry.moving = LIB_FALSE;
+    if (win32_window_adaptive(context)) {
+        if (context->geometry.sizing)
+            (void)win32_window_invalidate(window, context, LIB_NULL);
+        win32_window_report_viewport(window, context);
+    } else if (context->geometry.sizing && context->geometry.client_width > 0 &&
+        context->geometry.client_height > 0 && context->surface.width != 0u) {
+        context->geometry.scale_pixels = (lib_u32)context->geometry.client_width;
+        context->geometry.scale_source = context->surface.width;
+    }
+    context->geometry.sizing = LIB_FALSE;
+}
+
+static void win32_window_update_clip(kvm_win32_window_context *context)
+{
+    if (!kvm_win32_mouse_refresh_bounds(&context->input_state.mouse))
+        win32_window_release_mouse(context);
+}
+
+static void win32_window_drain_mailboxes(lib_win32_hwnd window, kvm_win32_window_context *context)
+{
+    context->notified = LIB_TRUE;
+    if (context->consuming) return;
+    context->consuming = LIB_TRUE;
+    do {
+        context->notified = LIB_FALSE;
+        lib_win32_interlocked_exchange(&context->notification_pending, 0);
+        if (win32_window_consume_mailboxes(window, context))
+            win32_window_consume_frame(window, context);
+    } while (context->notified && win32_window_accepting_input(context));
+    /* Unwind native move/size/menu loops before the worker's cleanup. */
+    if (!win32_window_accepting_input(context))
+        lib_win32_send_message_a(window, LIB_WIN32_WM_CANCELMODE, 0, 0);
+    context->consuming = LIB_FALSE;
+}
+
+static void win32_window_lose_focus(kvm_win32_window_context *context)
+{
+    if (context->fullscreen || context->component->keep_mouse_capture_on_unfocus) {
+        win32_window_release_buttons(context);
+        context->input_state.mouse.motion = (kvm_window_motion){0};
+    } else win32_window_release_mouse(context);
+    (void)win32_window_reset_input(context);
+}
+
+static lib_win32_lresult win32_window_management(lib_win32_hwnd window,
+    kvm_win32_window_context *context, lib_win32_uint message,
+    lib_win32_wparam wparam, lib_win32_lparam lparam)
+{
+    switch (message) {
+    case LIB_WIN32_WM_GETMINMAXINFO:
+        /* Manual sizing is not limited by the virtual desktop. */
+        ((lib_win32_minmaxinfo *)lparam)->ptMaxTrackSize.x = LIB_INT32_MAX;
+        ((lib_win32_minmaxinfo *)lparam)->ptMaxTrackSize.y = LIB_INT32_MAX;
+        return 0;
+    case LIB_WIN32_WM_DPICHANGED:
+        if (win32_window_adaptive(context))
+            win32_window_report_viewport(window, context);
+        break;
+    case LIB_WIN32_WM_SIZE:
+        win32_window_capture_client_size(window, context);
+        if (win32_window_adaptive(context))
+            win32_window_report_viewport(window, context);
+        else win32_window_scale_size(window, context);
+        win32_window_update_clip(context);
+        (void)win32_window_invalidate(window, context, LIB_NULL);
+        return 0;
+    case LIB_WIN32_WM_ENTERSIZEMOVE:
+        context->geometry.moving = LIB_TRUE;
+        context->geometry.sizing = LIB_FALSE;
+        return 0;
+    case LIB_WIN32_WM_EXITSIZEMOVE:
+        win32_window_end_move(window, context);
+        return 0;
+    case LIB_WIN32_WM_MOVE:
+        win32_window_update_clip(context);
+        return 0;
+    case LIB_WIN32_WM_NCLBUTTONDBLCLK:
+        if (win32_window_adaptive(context)) break;
+        if (wparam == LIB_WIN32_HTCAPTION) {
+            win32_window_scale_zoom(window, context, LIB_TRUE);
+            return 0;
+        }
+        break;
+    case LIB_WIN32_WM_SYSCOMMAND:
+        if (win32_window_adaptive(context)) break;
+        if ((wparam & 0xfff0u) == LIB_WIN32_SC_MAXIMIZE) {
+            if (context->surface.width && context->surface.height)
+                win32_window_scale_zoom(window, context, LIB_FALSE);
+            return 0;
+        }
+        break;
+    case LIB_WIN32_WM_SIZING:
+        if (win32_window_adaptive(context)) {
+            if (context->geometry.moving && !context->geometry.sizing)
+                win32_window_begin_sizing(window, context);
+            break;
+        }
+        {
+            lib_status status = kvm_win32_constrain_sizing(window, wparam,
+                (lib_win32_rect *)lparam, context->surface.width, context->surface.height);
+            if (status == LIB_STATUS_UNSUPPORTED) break;
+            if (status != LIB_STATUS_OK) kvm_component_fail(&context->component->base, status);
+            else context->geometry.sizing = LIB_TRUE;
+            return LIB_WIN32_TRUE;
+        }
+    case LIB_WIN32_WM_KILLFOCUS:
+        win32_window_lose_focus(context);
+        return 0;
+    case LIB_WIN32_WM_ACTIVATEAPP:
+        if (!wparam) win32_window_lose_focus(context);
+        break;
+    case LIB_WIN32_WM_CLOSE: {
+        const kvm_input_event close_event = { .type = KVM_EVENT_WINDOW_CLOSE };
+        win32_window_release_mouse(context);
+        (void)win32_window_emit_normalized(context, &close_event);
+        return 0;
+    }
+    case LIB_WIN32_WM_DESTROY:
+        win32_window_release_mouse(context);
+        lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA, 0);
+        return 0;
+    }
+    return lib_win32_def_window_proc_w(window, message, wparam, lparam);
 }
 
 static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd window, lib_win32_uint message,
@@ -703,11 +503,6 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
     context = win32_window_context(window);
     if (context == LIB_NULL) return lib_win32_def_window_proc_w(window, message, wparam, lparam);
     switch (message) {
-    case LIB_WIN32_WM_GETMINMAXINFO:
-        /* Manual sizing is not limited by the virtual desktop. */
-        ((lib_win32_minmaxinfo *)lparam)->ptMaxTrackSize.x = LIB_INT32_MAX;
-        ((lib_win32_minmaxinfo *)lparam)->ptMaxTrackSize.y = LIB_INT32_MAX;
-        return 0;
     case LIB_WIN32_WM_TIMER:
         if (wparam == WIN32_WINDOW_CURSOR_TIMER) {
             win32_window_advance_cursor_blink(window, context);
@@ -715,113 +510,19 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
         }
         break;
     case WIN32_WINDOW_MAILBOX_READY:
-        context->notified = LIB_TRUE;
-        if (context->consuming) return 0;
-        context->consuming = LIB_TRUE;
-        do {
-            context->notified = LIB_FALSE;
-            lib_win32_interlocked_exchange(&context->notification_pending, 0);
-            if (win32_window_consume_mailboxes(window, context))
-                win32_window_consume_frame(window, context);
-        } while (context->notified && win32_window_accepting_input(context));
-        /* Unwind native move/size/menu loops before the worker's cleanup. */
-        if (!win32_window_accepting_input(context))
-            lib_win32_send_message_a(window, LIB_WIN32_WM_CANCELMODE, 0, 0);
-        context->consuming = LIB_FALSE;
+        win32_window_drain_mailboxes(window, context);
         return 0;
     case WIN32_WINDOW_MOUSE_READY:
         win32_window_flush_mouse(context);
         return 0;
     case LIB_WIN32_WM_PAINT:
-        {
-            lib_win32_paintstruct paint;
-            lib_win32_hdc dc = lib_win32_begin_paint(window, &paint);
-            lib_i32 painted = dc != LIB_NULL && win32_window_paint(context, dc);
-            /* End the paint transaction even if drawing failed. */
-            if (dc != LIB_NULL && !lib_win32_end_paint(window, &paint)) painted = 0;
-            if (!painted) kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
-        }
-        return 0;
-    case LIB_WIN32_WM_SIZE: {
-        kvm_win32_snap previous_snap = context->snap;
-        win32_window_capture_client_size(window, context);
-        win32_window_enforce_aspect(window, context);
-        /* Restoring a native snap chooses the restored window's scale. */
-        if (!context->correcting_aspect && previous_snap != KVM_WIN32_SNAP_NONE &&
-            context->snap == KVM_WIN32_SNAP_NONE && context->client_width > 0 &&
-            context->client_height > 0 && context->surface_width != 0u) {
-            context->scale_pixels = (lib_u32)context->client_width;
-            context->scale_source = context->surface_width;
-        }
-        if (!kvm_win32_mouse_refresh_bounds(&context->mouse))
-            win32_window_release_mouse(context);
-        (void)win32_window_invalidate(window, context, LIB_NULL);
-        return 0;
-    }
-    case LIB_WIN32_WM_ENTERSIZEMOVE:
-        context->sizing = LIB_FALSE;
-        return 0;
-    case LIB_WIN32_WM_EXITSIZEMOVE:
-        if (context->sizing && context->client_width > 0 &&
-            context->client_height > 0 && context->surface_width != 0u) {
-            context->scale_pixels = (lib_u32)context->client_width;
-            context->scale_source = context->surface_width;
-        }
-        context->sizing = LIB_FALSE;
-        return 0;
-    case LIB_WIN32_WM_MOVE:
-        if (!kvm_win32_mouse_refresh_bounds(&context->mouse))
-            win32_window_release_mouse(context);
+        win32_window_present(window, context);
         return 0;
     case LIB_WIN32_WM_CAPTURECHANGED:
         win32_window_release_mouse(context);
         return 0;
     case LIB_WIN32_WM_ERASEBKGND:
         return 1;
-    case LIB_WIN32_WM_NCLBUTTONDBLCLK:
-        if (wparam == LIB_WIN32_HTCAPTION) {
-            context->snap = KVM_WIN32_SNAP_NONE;
-            context->correcting_aspect = LIB_TRUE;
-            if (kvm_win32_snap_state(window) != KVM_WIN32_SNAP_NONE)
-                lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
-            context->correcting_aspect = LIB_FALSE;
-            context->client_surface_width = 0u;
-            context->client_surface_height = 0u;
-            if (context->surface_width != 0u)
-                win32_window_resize_client(window, context, context->surface_width,
-                    context->surface_height, LIB_FALSE);
-            return 0;
-        }
-        break;
-    case LIB_WIN32_WM_SYSCOMMAND:
-        if ((wparam & 0xfff0u) == LIB_WIN32_SC_MAXIMIZE) {
-            if (context->surface_width != 0u && context->surface_height != 0u) {
-                context->snap = KVM_WIN32_SNAP_NONE;
-                context->correcting_aspect = LIB_TRUE;
-                if (kvm_win32_snap_state(window) != KVM_WIN32_SNAP_NONE)
-                    lib_win32_show_window(window, LIB_WIN32_SW_RESTORE);
-                lib_status status = kvm_win32_maximize_client(window, context->surface_width,
-                    context->surface_height);
-                context->correcting_aspect = LIB_FALSE;
-                win32_window_capture_client_size(window, context);
-                if (status == LIB_STATUS_OK && context->client_width > 0) {
-                    context->scale_pixels = (lib_u32)context->client_width;
-                    context->scale_source = context->surface_width;
-                }
-                if (status != LIB_STATUS_OK) kvm_component_fail(&context->component->base, status);
-            }
-            return 0;
-        }
-        break;
-    case LIB_WIN32_WM_SIZING:
-        {
-            lib_status status = kvm_win32_constrain_sizing(window, wparam,
-                (lib_win32_rect *)lparam, context->surface_width, context->surface_height);
-            if (status == LIB_STATUS_UNSUPPORTED) break;
-            if (status != LIB_STATUS_OK) kvm_component_fail(&context->component->base, status);
-            else context->sizing = LIB_TRUE;
-            return LIB_WIN32_TRUE;
-        }
     case LIB_WIN32_WM_KEYDOWN:
     case LIB_WIN32_WM_SYSKEYDOWN:
         if (win32_window_accepting_input(context) &&
@@ -845,13 +546,13 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
             base_keyboard_record record = {
                 BASE_KEYBOARD_CHARACTER, (lib_u16)((lparam >> 16) & 0xffu),
                 0u, (lib_u16)wparam, 0u, 0u, LIB_TRUE, (lib_u16)lparam };
-            (void)kvm_keyboard_submit_record(&context->keyboard_normalizer,
-                &context->component->base.hotkey_matcher, context,
-                win32_window_emit_normalized, &record);
+            (void)kvm_keyboard_submit_record(&context->input_state.keyboard_normalizer,
+                &context->component->base.hotkey_matcher, &record, win32_window_emit_normalized,
+                context);
         }
         return 0;
     case LIB_WIN32_WM_INPUT:
-        if (kvm_win32_mouse_captured(&context->mouse))
+        if (kvm_win32_mouse_captured(&context->input_state.mouse))
             win32_window_mouse(window, context, lparam);
         /* Foreground raw input requires default processing for OS cleanup. */
         return lib_win32_def_window_proc_w(window, message, wparam, lparam);
@@ -861,38 +562,20 @@ static lib_win32_lresult LIB_WIN32_CALLBACK win32_window_proc(lib_win32_hwnd win
     case LIB_WIN32_WM_SETCURSOR:
         if (lib_win32_loword(lparam) == LIB_WIN32_HTCLIENT) {
             win32_window_set_client_cursor(context,
-                kvm_win32_mouse_captured(&context->mouse));
+                kvm_win32_mouse_captured(&context->input_state.mouse));
             return LIB_WIN32_TRUE;
         }
         break;
     case LIB_WIN32_WM_LBUTTONDOWN:
     case LIB_WIN32_WM_LBUTTONUP:
-        win32_window_button(window, context, &context->left_button, message == LIB_WIN32_WM_LBUTTONDOWN);
+        win32_window_button(window, context, &context->input_state.left_button, message == LIB_WIN32_WM_LBUTTONDOWN);
         return 0;
     case LIB_WIN32_WM_RBUTTONDOWN:
     case LIB_WIN32_WM_RBUTTONUP:
-        win32_window_button(window, context, &context->right_button, message == LIB_WIN32_WM_RBUTTONDOWN);
+        win32_window_button(window, context, &context->input_state.right_button, message == LIB_WIN32_WM_RBUTTONDOWN);
         return 0;
-    case LIB_WIN32_WM_KILLFOCUS:
-        win32_window_release_mouse(context);
-        (void)win32_window_reset_input(context);
-        return 0;
-    case LIB_WIN32_WM_ACTIVATEAPP:
-        if (!wparam) {
-            win32_window_release_mouse(context);
-            (void)win32_window_reset_input(context);
-        }
-        break;
-    case LIB_WIN32_WM_CLOSE:
-        { kvm_input_event close_event = { 0 };
-        win32_window_release_mouse(context);
-        close_event.type = KVM_EVENT_WINDOW_CLOSE;
-        (void)win32_window_emit_normalized(context, &close_event); }
-        return 0;
-    case LIB_WIN32_WM_DESTROY:
-        win32_window_release_mouse(context);
-        lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA, 0);
-        return 0;
+    default:
+        return win32_window_management(window, context, message, wparam, lparam);
     }
     return lib_win32_def_window_proc_w(window, message, wparam, lparam);
 }
@@ -902,8 +585,8 @@ static lib_status win32_window_destroy(kvm_win32_window_context *context, lib_wi
     lib_status status = LIB_STATUS_OK;
     if (window != LIB_NULL && lib_win32_is_window(window) && !lib_win32_destroy_window(window))
         status = LIB_STATUS_IO_ERROR;
-    if (win32_window_destroy_surface(context) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
-    if (context != LIB_NULL && context->transparent_cursor != LIB_NULL) {
+    if (win32_window_destroy_surface(&context->surface) != LIB_STATUS_OK) status = LIB_STATUS_IO_ERROR;
+    if (context->transparent_cursor != LIB_NULL) {
         if (lib_win32_destroy_cursor(context->transparent_cursor)) context->transparent_cursor = LIB_NULL;
         else status = LIB_STATUS_IO_ERROR;
     }
@@ -918,12 +601,28 @@ typedef struct kvm_window_win32_state {
     kvm_win32_window_context context;
 } kvm_window_win32_state;
 
+lib_bool kvm_window_take_viewport(kvm_window *window, lib_u64 source_identity,
+    kvm_window_viewport *out_viewport)
+{
+    if (!window || !out_viewport || window->base.source_identity != source_identity)
+        return LIB_FALSE;
+    kvm_window_win32_state *state = window->worker_state;
+    kvm_win32_window_context *context = &state->context;
+    lib_win32_acquire_srwlock_exclusive(&context->viewport_slot.lock);
+    lib_bool pending = context->viewport_slot.pending;
+    if (pending) {
+        *out_viewport = context->viewport_slot.latest;
+        context->viewport_slot.pending = LIB_FALSE;
+    }
+    lib_win32_release_srwlock_exclusive(&context->viewport_slot.lock);
+    return pending;
+}
+
 static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
 {
     kvm_window *component = (kvm_window *)opaque;
-    kvm_window_win32_state *state = component == LIB_NULL ? LIB_NULL :
-        (kvm_window_win32_state *)component->worker_state;
-    kvm_win32_window_context *context;
+    kvm_window_win32_state *state = component->worker_state;
+    kvm_win32_window_context *context = &state->context;
     lib_win32_wndclassw klass;
     lib_win32_msg message;
     lib_win32_hwnd window;
@@ -932,8 +631,6 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
     lib_i32 initial_width;
     lib_i32 initial_height;
 
-    if (state == LIB_NULL) return 0u;
-    context = &state->context;
     lib_win32_zero_memory(&klass, sizeof(klass));
     klass.lpfnWndProc = win32_window_proc;
     klass.hInstance = lib_win32_get_module_handle_a(LIB_NULL);
@@ -948,11 +645,19 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
         (void)lib_win32_set_event(state->ready);
         return 0u; /* Creator also observes worker exit. */
     }
+    {
+        union {
+            lib_win32_farproc address;
+            lib_win32_get_dpi_for_window_proc call;
+        } dpi;
+        dpi.address = lib_win32_get_proc_address(
+            lib_win32_get_module_handle_a("user32.dll"), "GetDpiForWindow");
+        context->get_dpi = dpi.call;
+    }
     win32_window_initial_bounds(&initial_left, &initial_top, &initial_width,
         &initial_height);
     window = lib_win32_create_window_ex_w(0, klass.lpszClassName, L"",
-        LIB_WIN32_WS_THICKFRAME | LIB_WIN32_WS_OVERLAPPED | LIB_WIN32_WS_CAPTION | LIB_WIN32_WS_SYSMENU |
-        LIB_WIN32_WS_MINIMIZEBOX | LIB_WIN32_WS_MAXIMIZEBOX, initial_left, initial_top,
+        LIB_WIN32_WS_OVERLAPPEDWINDOW, initial_left, initial_top,
         initial_width, initial_height,
         LIB_NULL, LIB_NULL, klass.hInstance, context);
     if (window == LIB_NULL) {
@@ -971,7 +676,7 @@ static lib_win32_dword LIB_WIN32_WINAPI kvm_window_worker(void *opaque)
     state->startup_status = kvm_component_mailboxes_select_notify(&component->base.mailboxes,
         win32_window_notify, context);
     if (state->startup_status != LIB_STATUS_OK) goto startup_failed;
-    kvm_win32_mouse_reset(&context->mouse);
+    kvm_win32_mouse_reset(&context->input_state.mouse);
     lib_win32_send_message_a(window, WIN32_WINDOW_MAILBOX_READY, 0, 0);
     lib_win32_show_window(window, LIB_WIN32_SW_SHOW);
     lib_win32_update_window(window);
@@ -1020,6 +725,7 @@ lib_status kvm_window_worker_start(kvm_window *component)
     if (component == LIB_NULL) return LIB_STATUS_INVALID_ARGUMENT;
     state = lib_allocate_zero(1u, sizeof(*state));
     if (state == LIB_NULL) return LIB_STATUS_NO_MEMORY;
+    state->context.viewport_slot.lock = (lib_win32_srwlock)LIB_WIN32_SRWLOCK_INIT;
     state->context.component = component;
     state->context.frozen = component->initial_frozen;
     state->context.cursor_blink_visible = LIB_TRUE;

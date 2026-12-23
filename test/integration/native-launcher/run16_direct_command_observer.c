@@ -268,7 +268,7 @@ int wmain(int argc, WCHAR **argv)
             submitted=write_text(input,steps[step]);
         }
         /* Console-mode output is committed to the active Console buffer;
-         * LibKvmWindow is only the optional CAF/graphics projection. */
+         * LibKvmWindow is only the optional CAI/graphics projection. */
         if (submitted && active_console_count(output,markers[step])>before) {
             fprintf(report,"step=%lu output=%s\n",step,markers[step]);fflush(report);
             if(++step==step_count){console_observed=TRUE;observed=TRUE;break;}

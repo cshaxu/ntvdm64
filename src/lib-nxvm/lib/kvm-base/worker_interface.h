@@ -4,7 +4,7 @@
 #include "lib/kvm-base/component_interface.h"
 #include "lib/kvm-base/mailbox_interface.h"
 
-#include "lib/types/atomic.h"
+#include "lib/types/atomic_interface.h"
 
 /* Every return guarantees worker/callback quiescence, including cleanup errors. */
 typedef lib_status (*kvm_component_join_fn)(kvm_component *component);
@@ -24,6 +24,8 @@ struct kvm_component {
     kvm_component_dispose_fn dispose;
 };
 
+/* Internal construction only. Each leaf validates both required sinks before
+ * allocating its component and supplies its own join and dispose functions. */
 lib_status kvm_component_initialize(kvm_component *component,
     const kvm_component_options *options, kvm_component_join_fn join_worker,
     kvm_component_dispose_fn dispose);

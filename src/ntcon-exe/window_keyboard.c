@@ -6,8 +6,8 @@ enum { LOCKS=CAPSLOCK_ON|NUMLOCK_ON|SCROLLLOCK_ON, CTRL=LEFT_CTRL_PRESSED|RIGHT_
 
 void frontend_console_keys_init(frontend_console_keys *keys)
 {
-    static const kvm_hotkey_registry caf={{{'F',BASE_KEY_MODIFIER_CONTROL|BASE_KEY_MODIFIER_ALT,"window"}},1};
-    kvm_hotkey_matcher_initialize(&keys->matcher,&caf);
+    static const kvm_hotkey_registry cai={{{'I',BASE_KEY_MODIFIER_CONTROL|BASE_KEY_MODIFIER_ALT,"window",LIB_TRUE}},1};
+    kvm_hotkey_matcher_initialize(&keys->matcher,&cai);
 }
 /* Only Ctrl and Alt makes can outlive a console read. Preserve all native
  * fields, including repeat count and text, when the matcher replays them. */

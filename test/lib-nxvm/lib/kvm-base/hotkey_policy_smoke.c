@@ -1,4 +1,5 @@
-#include "lib/types/test.h"
+#include "lib/types/text_interface.h"
+#include "lib/types/test_interface.h"
 #include "lib/kvm-base/hotkey_interface.h"
 
 
@@ -13,6 +14,28 @@ static lib_bool kvm_capture_event(void *opaque, const kvm_input_event *event)
     if (capture == LIB_NULL || event == LIB_NULL || capture->count == 128u) return LIB_FALSE;
     capture->events[capture->count++] = *event;
     return LIB_TRUE;
+}
+
+static void check_trigger_release(kvm_hotkey_registry registry)
+{
+    kvm_capture capture = { 0 };
+    kvm_hotkey_matcher matcher;
+    kvm_input_event event = { .type = KVM_EVENT_KEY,
+        .data.key = { .key = 'P', .scan_code = 0x19 } };
+    registry.entries[0].on_release = LIB_TRUE;
+    kvm_hotkey_matcher_initialize(&matcher, &registry);
+    for (lib_u32 i = 0; i < 2; ++i) {
+        event.data.key.pressed = LIB_TRUE;
+        event.data.key.modifiers = BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT;
+        lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event, &capture, LIB_TRUE));
+        lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event, &capture, LIB_TRUE));
+        lib_test_assert(capture.count == i);
+        event.data.key.pressed = LIB_FALSE;
+        event.data.key.modifiers = 0;
+        lib_test_assert(kvm_hotkey_matcher_submit(&matcher, &event, kvm_capture_event, &capture, LIB_TRUE));
+        lib_test_assert(capture.count == i + 1 && capture.events[i].type == KVM_EVENT_HOTKEY);
+    }
+    kvm_hotkey_matcher_discard(&matcher);
 }
 
 int main(void)
@@ -174,5 +197,6 @@ int main(void)
     }
     lib_test_assert(matcher.held_count == 0 && capture.count == 64);
     kvm_hotkey_matcher_discard(&matcher);
+    check_trigger_release(registry);
     return 0;
 }

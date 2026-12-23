@@ -210,8 +210,8 @@ static void console_shortcut_tests(void)
     INPUT_RECORD output[12], keys[] = {
         {KEY_EVENT, {.KeyEvent={TRUE,1,VK_CONTROL,0x1d,{0},ctrl}}},
         {KEY_EVENT, {.KeyEvent={TRUE,1,VK_MENU,0x38,{0},ctrl|alt}}},
-        {KEY_EVENT, {.KeyEvent={TRUE,3,'F',0x21,{0},ctrl|alt}}},
-        {KEY_EVENT, {.KeyEvent={FALSE,1,'F',0x21,{0},ctrl|alt}}},
+        {KEY_EVENT, {.KeyEvent={TRUE,3,'I',0x17,{0},ctrl|alt}}},
+        {KEY_EVENT, {.KeyEvent={FALSE,1,'I',0x17,{0},ctrl|alt}}},
         {KEY_EVENT, {.KeyEvent={FALSE,1,VK_MENU,0x38,{0},ctrl}}},
         {KEY_EVENT, {.KeyEvent={FALSE,1,VK_CONTROL,0x1d,{0},0}}}
     };
@@ -224,6 +224,7 @@ static void console_shortcut_tests(void)
     /* Next read, including an auto-repeat. No make or break escapes. */
     batch=(frontend_console_batch){&state,output};
     assert(!frontend_console_key(&batch,&keys[2]));
+    assert(!batch.window && batch.next==output);
     for (i=2; i<ARRAYSIZE(keys); ++i) assert(!frontend_console_key(&batch,&keys[i]));
     assert(batch.window && batch.next==output && !state.matcher.held_count);
 

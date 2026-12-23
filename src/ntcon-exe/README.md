@@ -37,29 +37,16 @@ for the active implementation and validation scope.
 
 ## Window library import
 
-`nxvm-import.json` pins the exact Win32 dependency closure of the shared types,
-base, kvm-base and kvm-window from SoftPC revision
-0d9f1803ee04bd89bd6150306912a3e8674d0a83, admitted in T448 S8. The 52 selected
-files retain pinned provenance; mechanical include path adaptations are recorded in the manifest, including the upstream removal of destroy deadlines.
-The shared imported library lives in `src/lib-nxvm`; the MIT notice remains unchanged.
-T484 S7 adds bounded acknowledgement of the existing freeze control in the
-Win32 window provider and its interface. The manifest records both original
-and local hashes for those two files.
-Every normal destroy return consumes the
-object, including post-join cleanup errors. Failure to establish thread
-quiescence takes the library's immediate process-fatal path; there is no
-application fatal callback or recoverable half-object. Ordinary errors still
-flow through existing NTCON/NTSRV failure coordination. The current build selects this library for frontend presentation; launcher
-clients and worker objects do not acquire a link edge.
-The upstream repository is not a build or runtime dependency. Its test library,
-Console broker, application and Linux implementations are not imported.
+The import manifest pins all four SoftPC modules at
+5e51175bf2cfcb51e8e8fce2f595236e0491025c. CMake selects 19 Win32
+production units and exports the platform headers as os_*_interface.h.
+Source and upstream tests retain their original bytes. Linux providers
+are present for provenance only. The sibling checkout is never required.
 
-The manifest's compile rows select eighteen translation units; the remaining
-files are their recursive header closure and four component READMEs. Base
-clock/process implementations are unnecessary for this selected closure.
-Base now owns keyboard normalization; no copied old KVM keyboard decoder
-remains. Restored upstream Base/default-notifier source preserves byte identity;
-it does not add an application timer, polling service or new runtime role.
+Ctrl+Alt+I switches between Console and Window on release. Graphics
+still requires a Window. Ctrl+Alt+F toggles the active Window between
+windowed and fullscreen presentation on release. Ctrl+Alt+M releases
+mouse capture. The guest retains its video mode and logical dimensions.
 
 The frontend I/O producer decodes directly into the exchange's unheld writer.
 Four small slot descriptors own lazily allocated, actual-size text OR RGB

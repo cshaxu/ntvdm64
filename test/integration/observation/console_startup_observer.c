@@ -923,7 +923,7 @@ static BOOL wait_for_report_marker_after(const char *path, const char *marker,
     }
 }
 
-/* End-to-end test only: public Console CAF, actual frontend Window, X return.
+/* End-to-end test only: public Console CAI, actual frontend Window, X return.
  * Refuse the user's desktop. No guest state or private product API is used. */
 static HWND find_owned_kvm_window(void)
 {
@@ -969,8 +969,8 @@ static BOOL console_caf_return(HANDLE input,const char *report_path,DWORD *front
     snprintf(path,sizeof(path),"%s.caf.txt",report_path);
     report=fopen(path,"w");if(!report)return FALSE;
     keys[0].EventType=KEY_EVENT;keys[0].Event.KeyEvent.bKeyDown=TRUE;
-    keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode='F';
-    keys[0].Event.KeyEvent.wVirtualScanCode=0x21;
+    keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode='I';
+    keys[0].Event.KeyEvent.wVirtualScanCode=0x17;
     keys[0].Event.KeyEvent.dwControlKeyState=NUMLOCK_ON|LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED;
     keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
     stage="send-caf";
@@ -1008,9 +1008,9 @@ done:
     if(process)CloseHandle(process);fclose(report);return ok;
 }
 
-/* Test-only counterfactual: return from CAF through the normal Window close
+/* Test-only counterfactual: return from CAI through the normal Window close
  * before exercising the same authenticated management close.  It separates
- * "CAF was used" from "NTCON was destroyed while its Window route was live". */
+ * "CAI was used" from "NTCON was destroyed while its Window route was live". */
 static BOOL observer_return_caf_window(DWORD frontend,const char *report_path)
 {
     HWND window=NULL;ULONGLONG deadline=GetTickCount64()+5000;
@@ -1135,7 +1135,7 @@ static BOOL observer_console_cell_is(HANDLE output,COORD position,char value)
         count==1 && cell==value;
 }
 /* Multiple independent frontends can share this desktop.  Resolve every
- * subsequent observation against the PID authenticated at CAF entry. */
+ * subsequent observation against the PID authenticated at CAI entry. */
 static HWND find_window_by_pid(DWORD owner_pid, BOOL visible_only)
 {
     HWND window=NULL;
@@ -3581,9 +3581,9 @@ int main(int argc, char **argv)
     else
         SetEnvironmentVariableA("MVDM_MAIN_RETURN_REPORT_PATH", NULL);
     graphics_handshake=GetEnvironmentVariableA("MVDM_OBSERVER_GRAPHICS_RETURN",NULL,0)!=0;
-    /* Lifecycle probe only: enter the real CAF presentation and leave it
+    /* Lifecycle probe only: enter the real CAI presentation and leave it
      * open for the external authenticated NTMON-close test.  The private
-     * desktop guard remains in console_caf_return, so this never sends CAF
+     * desktop guard remains in console_caf_return, so this never sends CAI
      * to an interactive user's Console. */
     if(GetEnvironmentVariableA("MVDM_OBSERVER_CAF_HOLD",NULL,0)) {
         DWORD frontend=0,mode=0;HANDLE frontend_process=NULL;BOOL close_ok=FALSE;
@@ -3591,7 +3591,7 @@ int main(int argc, char **argv)
         COORD character_position={0,0},active_character_position={0,0};
         FILE *caf_report;char outer_command[MAX_PATH * 2];DWORD outer_length;
         /* Establish the injection baseline before attributing an absent echo
-         * to the CAF handoff.  This exercises precisely the same records
+         * to the CAI handoff.  This exercises precisely the same records
          * against the same outer cmd, but before Run16/NTCON exists. */
         if(GetEnvironmentVariableA("MVDM_OBSERVER_CONSOLE_ECHO_BASELINE",NULL,0)) {
             BOOL baseline_echo=FALSE;COORD baseline_position={0,0};char path[MAX_PATH];
@@ -3618,7 +3618,7 @@ int main(int argc, char **argv)
         /* The reproduction needs a real parent cmd that is already blocked
          * in ReadConsole when its nested run16 child is removed.  Feed that
          * parent only after its initial prompt, then require a fresh nested
-         * prompt before injecting CAF. */
+         * prompt before injecting CAI. */
         if(caf_ready && outer_length) {
             DWORD fingerprint=0;
             if(outer_length>=sizeof(outer_command) ||

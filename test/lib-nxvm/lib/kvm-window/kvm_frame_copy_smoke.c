@@ -1,4 +1,5 @@
-#include "lib/types/test.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/test_interface.h"
 #include "lib/kvm-base/frame_exchange_interface.h"
 #include "lib/base/sync_interface.h"
 
@@ -75,6 +76,14 @@ static void check_copy(void)
     lib_test_assert(copy.data.graphics->pixels != source.data.graphics->pixels &&
         lib_memory_compare(copy.data.graphics->pixels, source.data.graphics->pixels, 35*sizeof(lib_u32)) == 0);
     lib_test_assert(kvm_window_frame_copy(&source, &source.frame));
+    /* Only columns 0..2 of the seven-pixel stride are visible. */
+    source.data.graphics->pixels[3] = 0xff000000u;
+    for (lib_size i = 0; i <= 30; i += 15) {
+        source.data.graphics->pixels[i] |= 0x01000000u;
+        lib_test_assert(kvm_window_frame_validate(&source.frame) == LIB_STATUS_INVALID_ARGUMENT);
+        source.data.graphics->pixels[i] = (lib_u32)i;
+    }
+    lib_test_assert(kvm_window_frame_validate(&source.frame) == LIB_STATUS_OK);
     source.data.graphics->pixels[0] = 0xff000000u;
     lib_test_assert(!kvm_window_frame_copy(&copy, &source.frame));
     lib_test_assert(copy.data.graphics->pixels[0] == 0);
@@ -111,8 +120,8 @@ static void check_exchange(void)
 {
     kvm_frame_exchange *frames = LIB_NULL;
     lib_size before = allocations;
-    lib_test_assert(kvm_frame_exchange_create(&frames, sizeof(kvm_window_frame_storage),
-        kvm_window_frame_retire) == LIB_STATUS_OK && allocations == before);
+    lib_test_assert(kvm_frame_exchange_create(sizeof(kvm_window_frame_storage),
+        kvm_window_frame_retire, &frames) == LIB_STATUS_OK && allocations == before);
     kvm_window_frame_storage *writer = kvm_frame_exchange_writer(frames);
     lib_test_assert(writer->frame.text == LIB_NULL && writer->frame.graphics == LIB_NULL);
     lib_test_assert(kvm_window_frame_prepare_text(writer, 80,25,80) == LIB_STATUS_OK);

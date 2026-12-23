@@ -13,33 +13,18 @@ foreach(i RANGE ${last})
     message(FATAL_ERROR "Shared test source differs from import: ${path}")
   endif()
 endforeach()
-add_library(nxvm-test-providers STATIC
-  "${ROOT}/src/lib-nxvm/lib/base/input.c"
-  "${ROOT}/src/lib-nxvm/lib/base/sync.c"
-  "${ROOT}/src/lib-nxvm/lib/base/text.c"
-  "${ROOT}/src/lib-nxvm/lib/base/win32/input.c"
-  "${ROOT}/src/lib-nxvm/lib/base/win32/sync.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-base/component.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-base/frame_exchange.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-base/hotkey.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-base/input.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-base/mailbox.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-window/geometry.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-window/motion.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-window/render.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-window/win32/component.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-window/win32/geometry.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-window/win32/input.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-window/win32/mouse.c"
-  "${ROOT}/src/lib-nxvm/lib/kvm-window/window.c"
+set(NTVDM_REPO "${ROOT}")
+include("${ROOT}/tools/build/NxvmImports.cmake")
+list(TRANSFORM nxvm_sources PREPEND "${ROOT}/src/")
+add_library(nxvm-test-providers STATIC ${nxvm_sources}
   "${LIB}/base/clock.c"
   "${LIB}/base/win32/clock.c"
-  "${LIB}/base/process.c"
-  "${LIB}/base/win32/process.c"
-)
-target_include_directories(nxvm-test-providers PUBLIC "${ROOT}/src/lib-nxvm")
+  "${LIB}/base/win32/sha256.c"
+  "${LIB}/base/win32/process.c")
+target_include_directories(nxvm-test-providers PUBLIC "${ROOT}/src/lib-nxvm" "${nxvm_include}")
 target_compile_features(nxvm-test-providers PUBLIC c_std_11)
-target_link_libraries(nxvm-test-providers PUBLIC user32 gdi32)
+target_compile_definitions(nxvm-test-providers PUBLIC WIN32_LEAN_AND_MEAN)
+target_link_libraries(nxvm-test-providers PUBLIC user32 gdi32 bcrypt)
 add_library(kvm-test-keyboard OBJECT lib/kvm-base/keyboard_layout.c "${LIB}/kvm-base/input.c")
 target_link_libraries(kvm-test-keyboard PRIVATE nxvm-test-providers)
 target_compile_definitions(kvm-test-keyboard PRIVATE base_keyboard_map_scalar=test_keyboard_map_scalar)
@@ -47,7 +32,11 @@ set(nxvm_tests)
 foreach(fixture IN ITEMS
     base/base_text
     base/clock
+    base/sha256
     base/process_directory
+    base/linux/clock_failure
+    base/linux/keyboard_decode
+    base/linux/sync
     base/win32/clock_failure
     base/win32/keyboard_decode
     base/win32/keyboard_layout
@@ -61,6 +50,7 @@ foreach(fixture IN ITEMS
     kvm-base/kvm_keyboard_lifetime
     kvm-base/kvm_mailbox_selection
     kvm-base/text_cursor
+    kvm-window/linux/component
     kvm-window/geometry
     kvm-window/kvm_frame_copy
     kvm-window/kvm_frame_damage_mouse
@@ -96,6 +86,7 @@ foreach(fixture IN ITEMS
   endif()
   list(APPEND nxvm_tests ${name})
 endforeach()
+target_sources(nxvm-base-linux-keyboard_decode PRIVATE "${LIB}/base/linux/input.c")
 add_custom_target(shared-nxvm-tests DEPENDS ${nxvm_tests})
 
 # Actual native window tests: isolated, serialized, and separately labelled.
@@ -109,4 +100,5 @@ foreach(case kvm_window_modal kvm_window_retirement)
   target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/lib/kvm-window")
   list(APPEND nxvm_integration_tests ${name})
 endforeach()
+target_sources(nxvm-integration-kvm_window_retirement PRIVATE lib/kvm-window/win32/retirement.c)
 add_custom_target(shared-nxvm-integration DEPENDS ${nxvm_integration_tests})

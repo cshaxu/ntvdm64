@@ -1,7 +1,4 @@
-#pragma warning(push)
-#pragma warning(disable:4996) /* Pinned types header exposes legacy CRT helpers. */
 #include "lib/base/sync_interface.h"
-#pragma warning(pop)
 #include <stdio.h>
 
 #define CHECK(condition) do { \
@@ -17,21 +14,23 @@ static void wait_for_cancel(void *opaque, const base_sync_task *task)
 {
     task_state *state = opaque;
     if (base_sync_event_signal(state->started) == LIB_STATUS_OK)
-        state->result = base_sync_task_wait_cancel(task, 5000);
+        state->result = base_sync_wait_any(LIB_NULL, 0, task, 5000, LIB_NULL);
 }
 
 int main(void)
 {
-    base_sync_event *manual, *automatic, *events[2];
+    base_sync_event *manual, *automatic, *events[2] = {0};
     base_sync_mutex *mutex;
     base_sync_task *task;
     task_state state;
     lib_u32 index;
-    CHECK(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    CHECK(base_sync_event_signal(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    CHECK(base_sync_event_reset(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
+    /* The provider requires writable slots, live events and a valid task entry. */
+    manual = (base_sync_event *)&manual;
+    CHECK(base_sync_event_create((base_sync_event_mode)99, &manual) == LIB_STATUS_INVALID_ARGUMENT && !manual);
+    CHECK(base_sync_event_wait(manual, 0) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
+    CHECK(base_sync_wait_any(LIB_NULL, 1, LIB_NULL, 0, &index) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
     CHECK(base_sync_wait_any(LIB_NULL, 0, LIB_NULL, 0, &index) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
-    CHECK(base_sync_task_create(LIB_NULL, LIB_NULL, &task) == LIB_STATUS_INVALID_ARGUMENT && !task);
+    CHECK(base_sync_wait_any(events, 64, LIB_NULL, 0, &index) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
     CHECK(base_sync_mutex_create(&mutex) == LIB_STATUS_OK);
     base_sync_mutex_lock(mutex);
     base_sync_mutex_unlock(mutex);

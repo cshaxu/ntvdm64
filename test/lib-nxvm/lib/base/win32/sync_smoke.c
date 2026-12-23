@@ -1,7 +1,8 @@
-#include "lib/types/test.h"
-#include "lib/types/win32/test.h"
-#include "lib/types/types_interface.h"
-#include "lib/types/win32/sync.h"
+#include "lib/types/test_interface.h"
+#include "lib/types/os_scalar_interface.h"
+#include "lib/types/os_window_interface.h"
+#include "lib/types/memory_interface.h"
+#include "lib/types/os_sync_interface.h"
 #include "lib/base/sync_interface.h"
 
 static lib_u32 allocations, releases, joins, allocation_attempts, fail_allocation;
@@ -47,7 +48,7 @@ static void task_entry(void *context, const base_sync_task *task)
 {
     lib_u32 *completed = context;
     observed_identity = (lib_iptr)task;
-    lib_test_assert(base_sync_task_wait_cancel(task, LIB_UINT32_MAX) == BASE_SYNC_WAIT_CANCELLED);
+    lib_test_assert(base_sync_wait_any(LIB_NULL, 0u, task, LIB_UINT32_MAX, LIB_NULL) == BASE_SYNC_WAIT_CANCELLED);
     *completed = 1;
 }
 static void immediate_entry(void *context, const base_sync_task *task)
@@ -58,12 +59,12 @@ static void immediate_entry(void *context, const base_sync_task *task)
 
 int main(void)
 {
-    lib_test_assert(base_sync_mutex_create(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     base_sync_mutex_destroy(LIB_NULL);
     base_sync_event *event;
     base_sync_task *task;
     lib_iptr identity;
     lib_u32 completed = 0;
+    base_sync_event_destroy(LIB_NULL);
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &event) == LIB_STATUS_OK);
     lib_test_assert(allocations == 1);
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_OK);
@@ -93,14 +94,36 @@ int main(void)
     lib_test_assert(base_sync_task_create(task_entry, &completed, &task) == LIB_STATUS_IO_ERROR);
     lib_test_assert(task == LIB_NULL && allocations == releases);
     fail_create = 0;
-    task = (base_sync_task *)1;
-    lib_test_assert(base_sync_task_create(LIB_NULL, LIB_NULL, &task) == LIB_STATUS_INVALID_ARGUMENT && !task);
-    lib_test_assert(base_sync_task_create(task_entry, LIB_NULL, LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(base_sync_task_destroy(LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(base_sync_task_join(LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(base_sync_task_request_cancel(LIB_NULL) == LIB_STATUS_OK);
     lib_test_assert(base_sync_task_create(immediate_entry, &completed, &task) == LIB_STATUS_OK);
     identity = (lib_iptr)task;
+    base_sync_event *events[64] = { LIB_NULL };
+    lib_u32 index;
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &events[0]) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_MANUAL_RESET, &events[1]) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_wait_any(LIB_NULL, 1, task, 0, &index) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
+    lib_test_assert(base_sync_wait_any(LIB_NULL, 0u, LIB_NULL, 0, LIB_NULL) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
+    lib_test_assert(!base_sync_task_cancelled(LIB_NULL) && !base_sync_task_cancelled(task));
+    lib_test_assert(base_sync_wait_any(events, 3, task, 0, &index) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
+    for (lib_u32 i = 2; i < 64; ++i)
+        lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &events[i]) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_signal(events[62]) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_wait_any(events, 64, LIB_NULL, 0, &index) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
+    lib_test_assert(base_sync_wait_any(events, 63, task, 0, &index) == BASE_SYNC_WAIT_SIGNALED && index == 62);
+    lib_test_assert(base_sync_event_signal(events[1]) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_event_signal(events[0]) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_wait_any(events, 2, task, 0, &index) == BASE_SYNC_WAIT_SIGNALED && index == 0);
+    lib_test_assert(base_sync_wait_any(events, 2, task, 0, &index) == BASE_SYNC_WAIT_SIGNALED && index == 1);
+    lib_test_assert(base_sync_event_signal(events[0]) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_task_request_cancel(task) == LIB_STATUS_OK);
+    lib_test_assert(base_sync_wait_any(events, 2, task, 0, &index) == BASE_SYNC_WAIT_CANCELLED);
+    lib_test_assert(index == LIB_UINT32_MAX);
+    lib_test_assert(base_sync_event_wait(events[0], 0) == BASE_SYNC_WAIT_SIGNALED);
+    lib_test_assert(base_sync_event_wait(events[0], 0) == BASE_SYNC_WAIT_TIMED_OUT);
+    lib_test_assert(base_sync_task_cancelled(task));
+    for (lib_u32 i = 0; i < 64; ++i) base_sync_event_destroy(events[i]);
     lib_test_assert(base_sync_task_destroy(task) == LIB_STATUS_OK);
     lib_test_assert(observed_identity == identity && completed == 2 && joins == 2 && allocations == releases);
     lib_test_assert(base_sync_task_create(task_entry, &completed, &task) == LIB_STATUS_OK);
@@ -120,20 +143,17 @@ int main(void)
     event = (void *)1;
     lib_test_assert(base_sync_event_create((base_sync_event_mode)99, &event) ==
         LIB_STATUS_INVALID_ARGUMENT && event == LIB_NULL);
-    lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, LIB_NULL) ==
-        LIB_STATUS_INVALID_ARGUMENT);
     fail_create = 1;
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &event) ==
         LIB_STATUS_IO_ERROR && event == LIB_NULL);
     fail_create = 0;
     lib_test_assert(base_sync_event_create(BASE_SYNC_EVENT_AUTO_RESET, &event) == LIB_STATUS_OK);
-    lib_test_assert(base_sync_event_signal(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
-    lib_test_assert(base_sync_event_reset(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(base_sync_event_wait(LIB_NULL, 0) == BASE_SYNC_WAIT_INVALID_ARGUMENT);
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_OK);
     lib_test_assert(base_sync_event_wait(event, 0) == BASE_SYNC_WAIT_SIGNALED);
-    lib_test_assert(base_sync_event_wait(event, 0) == BASE_SYNC_WAIT_TIMED_OUT);
+    lib_test_assert(base_sync_wait_any(&event, 1, LIB_NULL, 0, &index) == BASE_SYNC_WAIT_TIMED_OUT);
+    lib_test_assert(index == LIB_UINT32_MAX);
     fail_signal = fail_reset = 1;
     lib_test_assert(base_sync_event_signal(event) == LIB_STATUS_IO_ERROR);
     lib_test_assert(base_sync_event_reset(event) == LIB_STATUS_IO_ERROR);

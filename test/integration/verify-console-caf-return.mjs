@@ -7,7 +7,7 @@ import { saveRuntimeManifest, withPhysicalRuntimeStage } from './observation/run
 const { Observer, Harness, PackageRoot, LogRoot, Targets, Mode = 'SelfDelete', MonitorRpc, InheritPath = '0',
     Prefix = 'handoff', ProcessPackageRoot } = fixtureOptions(['Observer', 'PackageRoot', 'LogRoot'],
     ['Harness', 'Targets', 'Mode', 'MonitorRpc', 'InheritPath', 'Prefix', 'ProcessPackageRoot']);
-assert(['SelfDelete', 'ExternalClose', 'NaturalExit', 'ManagedHandoff'].includes(Mode), 'Unknown CAF close mode');
+assert(['SelfDelete', 'ExternalClose', 'NaturalExit', 'ManagedHandoff'].includes(Mode), 'Unknown CAI close mode');
 assert(/^[01]$/.test(InheritPath) && /^[a-z0-9-]+$/.test(Prefix), 'Invalid PATH option or log prefix');
 const direct = Mode === 'ManagedHandoff';
 const targets = (Targets ?? (direct ? 'command' : 'cmd,command,ntmon')).split(',');
@@ -43,7 +43,7 @@ for (const target of targets) {
                 '--observation-timeout-ms', '30000'] : [observer, root, report, path.join(system, 'conhost.exe')];
             const result = await runOwned(harness, args, { env, timeout: direct ? 35000 : 60000,
                 stdout: report + '.stdout', stderr: report + '.stderr' });
-            assert.equal(result.exit, 0, 'CAF harness failed: ' + target);
+            assert.equal(result.exit, 0, 'CAI harness failed: ' + target);
             const caf = fs.readFileSync(report + '.caf.txt', 'utf8');
             if (Mode === 'NaturalExit') {
                 assert.match(caf, /^caf-natural-exit-returned=1 input-mode=0x[0-9a-f]+ echo=1 cell=\d+,\d+ frontend-alive=1/m);
@@ -59,11 +59,11 @@ for (const target of targets) {
             results.push({ target, ...result, passed: true });
         }, { ...(peer ? { testFiles: [peer], testBesideBinary: true, replaceTestFiles: true } : {}),
             retireOwnedUsers: true });
-        console.log('PASS CAF ' + Mode + ' ' + target);
+        console.log('PASS CAI ' + Mode + ' ' + target);
     } catch (error) {
         results.push({ target, passed: false, error: error.message });
     }
     writeJson(path.join(out, 'result.json'), { mode: Mode, harnessSha256: hashFile(harness),
         observerSha256: hashFile(observer), results });
 }
-assert(results.every(result => result.passed), 'CAF handoff failed; see ' + out);
+assert(results.every(result => result.passed), 'CAI handoff failed; see ' + out);

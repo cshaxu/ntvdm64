@@ -76,6 +76,12 @@ test('library build boundary accepts platform inputs and rejects forbidden depen
         reject(source, header, { include: 'src/mvdm-host/inc' }, /include root/);
     }
 
+    const aliases = 'build/.ninja/msvc-x86-release/worker/nxvm-win32';
+    const nxvm = { owner: 'lib-nxvm', include: aliases };
+    accept('lib/base/input.c', 'src/lib-nxvm/lib/base/input.h', nxvm);
+    reject('lib/base/input.c', aliases + '/other.h', nxvm);
+    reject('lib/base/input.c', aliases + '/lib/types/input_interface.h', nxvm);
+    reject('private/address.c', layout + 'host_context.h', { include: aliases }, /include root/);
     const library = { owner: 'lib-win32' };
     accept('file/identity.c', 'src/lib-win32/file/identity.h', library);
     for (const include of ['src/compat/include', 'src/compat/private', 'src/compat/private/wow32']) {

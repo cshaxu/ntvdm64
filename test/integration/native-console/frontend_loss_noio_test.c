@@ -60,8 +60,8 @@ static BOOL select_test_window(HANDLE frontend)
     if(!GetUserObjectInformationA(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,
         desktop,sizeof(desktop),&needed) || strncmp(desktop,"NTVDMConsoleTest-",17))return FALSE;
     keys[0].EventType=KEY_EVENT;keys[0].Event.KeyEvent.bKeyDown=TRUE;
-    keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode='F';
-    keys[0].Event.KeyEvent.wVirtualScanCode=0x21;
+    keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode='I';
+    keys[0].Event.KeyEvent.wVirtualScanCode=0x17;
     keys[0].Event.KeyEvent.dwControlKeyState=LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED;
     keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
     if(!WriteConsoleInputW(GetStdHandle(STD_INPUT_HANDLE),keys,2,&written) || written!=2)return FALSE;
