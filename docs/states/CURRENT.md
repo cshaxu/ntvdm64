@@ -2,28 +2,16 @@
 
 ## Current Work
 
-**Active: M0 T513 S42** — Final reconciliation and acceptance plan.
+**No active M/T/S packet.** T513 S42 is closed.
+T513 remains open. No successor has been admitted.
 
-## Active Packet
+## S42 Closure Record
 
-| Field | Record |
-| --- | --- |
-| Identifier Mode | M0 T513 S42 Ordinary Mode, P1 |
-| Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S41 and requested S42 final audit and closure plan. |
-| Objective | Reconcile A–F and scoped addons against the admission tree. |
-| Non-goals | No product changes, queue admission or claim of complete functional parity. |
-| Reference Baseline | b999a4e036 to 5043ea5a1d. |
-| Files And ABI Surface | Actual dependency graph, shared contracts and published components. |
-| Applicable Rules | Eight quality principles, mirror rules and scoped receipt reuse. |
-| Verification | Git census, ownership review, S40 Full and S41 addon coverage, manifest hashes. |
-| Expected Markers | Each component and each gap has a disposition with evidence. |
-| Asset Needs | Existing releases, receipts and source records. |
-| Reporting Requirements | [S42 reconciliation](../etc/evidence/t513-host-closures.md#s42-reconciliation). |
-| Stop Conditions | Report contradictions and missing coverage before acceptance. |
-| Exit Criteria | Final review, documented handoffs, owner acceptance, governance and Git synchronization. |
-| Original Owner Request | Close S41, admit S42 and present the T513 closure plan. |
-| Similar-Issue Sweep | Transferred reviews, intermittent failures and inherited implementations. |
+The owner closed S42 at the [P1 reconciliation](../etc/evidence/t513-host-closures.md#s42-reconciliation)
+recorded in fac6b42dce. The census compares b999a4e036 with 5043ea5a1d.
+The proposed P2–P6 reviews were not executed. This closure does not
+establish full functional parity or close T513. Product and test inputs
+are unchanged. S40 Full and S41 addon receipts remain the latest evidence.
 
 ## S41 Closure Record
 
