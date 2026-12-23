@@ -2,28 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T513 S38** — audit KRNLEXEC.SYS.
+**Active: M0 T513 S39** — lib-win32 planning only.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S38 Ordinary Mode, P1 audit |
+| Identifier Mode | M0 T513 S39 Ordinary Mode, P1 scope only |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S37 and authorized parallel S38 design review. |
-| Objective | Derive a minimal independent kernel EXEC driver from its callers. |
-| Non-goals | No host, guest mirror or original installation edits. |
-| Reference Baseline | 3c48f28bf1 and [S37](#s37-closure-record). |
-| Files And ABI Surface | KRNLEXEC.SYS, NTDOS, Windows profiles and tests, read only. |
-| Applicable Rules | Addon boundary, 386 ceiling and seven quality rules. |
-| Verification | Cross-check NTDOS layout, released driver and kernel samples. |
-| Expected Markers | Document frame ownership, locator proof and test gaps. |
-| Asset Needs | Existing local binaries for read-only inspection. |
-| Reporting Requirements | [S38 audit](../etc/evidence/t513-s38.md). |
-| Stop Conditions | Await approval before implementation or product execution. |
-| Exit Criteria | P1 design and estimates submitted for owner review. |
-| Original Owner Request | Plan a minimal rebuild from empty against production contracts. |
-| Similar-Issue Sweep | Ctrl-Break, nested EXEC, ordinary NE and stale staging. |
+| Admission And Approval | Owner moved unfinished add-ons to queue head and retained host work. |
+| Objective | Retain the A-layer rebuild and S40 reconciliation in T513. |
+| Non-goals | No driver work or production changes in this transition. |
+| Reference Baseline | 0dd5dae469 and [S38](#s38-closure-record). |
+| Files And ABI Surface | lib-win32 and production callers, planning only. |
+| Applicable Rules | Layer dependencies, seven quality rules and scoped delivery. |
+| Verification | Verify queue, proposal links and document governance. |
+| Expected Markers | Eleven deferred images and two remaining host reviews. |
+| Asset Needs | None for scheduling. |
+| Reporting Requirements | Preserve [S7](../etc/evidence/t513-s7.md) as prior evidence. |
+| Stop Conditions | Await owner direction before starting the rebuild. |
+| Exit Criteria | Planning handoff only. Full S39 gates remain in the proposal. |
+| Original Owner Request | Queue remaining driver work first and keep other S work here. |
+| Similar-Issue Sweep | Paired driver reviews and final reconciliation ownership. |
+
+## S38 Closure Record
+
+[S38](../etc/evidence/t513-s38.md) closed for transfer after P1 at 0dd5dae469.
+The [queued driver package](../proposals/proposal-addon-quality-001.md) owns
+P2–P8 and the next ten reviews. No implementation or runtime acceptance.
 
 ## S37 Closure Record
 

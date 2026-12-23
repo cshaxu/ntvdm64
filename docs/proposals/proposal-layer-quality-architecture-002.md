@@ -59,11 +59,9 @@ For S26–S33 derive contracts before implementation. Record retained code,
 whole-project cost, mirror deltas, performance and all seven quality checks.
 Only CURRENT admits a phase. Keep previous closures as historical evidence.
 
-Use the [add-on inventory](../../src/addon/README.md) and release manifest.
-Include the PE launch adapter in the driver tree. Review each paired image
-separately and close the shared contract with the second review. Shared
-includes follow their consumers. Installation utilities, guest source,
-templates and build tools are outside this component list.
+Completed reviews and the final driver handoff remain recorded here.
+The [queued driver package](proposal-addon-quality-001.md) owns all remaining
+add-on work independently of host acceptance.
 
 | S | Component or tooling | Focus |
 | --- | --- | --- |
@@ -71,45 +69,25 @@ templates and build tools are outside this component list.
 | S35 | PEHOOK16.EXE | Windows 1.x/2.x launch adapter and return |
 | S36 | Build and test cleanup | P1 delivery, P2 standalone tests, P3 scratch leases, P4 performance runs, P5 residual checks and permanent tests |
 | S37 | SFTCON.SYS | DOS file table assumptions and installation |
-| S38 | KRNLEXEC.SYS | Kernel launch contract and restoration |
-| S39 | INSIGNIA.386 | Guest services and host boundary |
-| S40 | MLTITASK.386 | VM creation, switching and destruction |
-| S41 | W9XCORE.SYS | Real-mode services and resident state |
-| S42 | W9XCORE.386 | Protected-mode services and SYS handoff |
-| S43 | W9XFAT.SYS | Guest disk requests and error handling |
-| S44 | W9XFAT.DLL | Host disk mapping and SYS contract |
-| S45 | W9XLFN.386 | Guest long names, code pages and DOS callbacks |
-| S46 | W9XLFN.DLL | Unicode paths, mapped roots and guest contract |
-| S47 | W9XTIMER.386 | Guest timer delivery and VM lifetime |
-| S48 | W9XTIMER.DLL | Host timing, cancellation and guest contract |
+| S38 | KRNLEXEC.SYS | [P1 audit](../etc/evidence/t513-s38.md) delivered. Remaining work transferred. |
 
-For each S, trace actual callers to providers and final release. Check
-production inputs, header and link edges, runtime contracts, redundant
-state and repeated work against [S1](../etc/evidence/t513-s1.md) and the
-latest accepted tree. Record concrete keep, remove or repair decisions,
-evidence, remaining uncertainty and the applicable verification scope.
-Count whole-project costs and C1/C2 differences separately for changes.
-Preserve the guest 386 ceiling and add-on boundary. A review does not
-authorize protected edits or require a production change.
+### S39 — A layer lib-win32 rebuild
 
-### S49 — A layer lib-win32 rebuild
-
-After S48, rebuild the project-owned part of lib-win32 from an empty
-directory against the production callers remaining after the E, F and
-add-on reviews. Keep [S7](../etc/evidence/t513-s7.md) closed. Use its
+Rebuild the project-owned part of lib-win32 from an empty
+directory against the production callers on the accepted host tree. Keep [S7](../etc/evidence/t513-s7.md) closed. Use its
 partial reconstruction as historical evidence. Prefer reusing MinHook
 and report its cost separately. Derive the smallest shared API and
 internal dependencies from actual caller needs. Avoid duplicate builds
 and keep observer-only code in tests.
 
-Measure against the tree at S49 admission. Require reductions in both
+Measure against the tree at S39 admission. Require reductions in both
 lib-win32 and the remaining production components combined. Account for
 tests, build code and generated inputs separately to expose any displaced
 complexity. Apply all seven quality rules, verify performance parity or
 better on comparable workloads and run from-A Large before acceptance.
 
-### S50 — Final reconciliation
+### S40 — Final reconciliation
 
-S50 reconciles the final graph, unresolved edges, paired driver contracts,
+S40 reconciles the final graph, unresolved edges, completed reviews,
 size and mirror deltas, measured performance and regression evidence for
 owner acceptance. Reuse matching evidence without claiming unmeasured gains.
