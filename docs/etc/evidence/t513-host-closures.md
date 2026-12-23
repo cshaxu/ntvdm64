@@ -4,7 +4,7 @@
 
 P1 asks what actually changed from admission b999a4e036 through S41
 5043ea5a1d. This is a closure proposal. T513 remains open.
-Use [the task sequence](../../proposals/proposal-layer-quality-architecture-002.md)
+Use [the task sequence](../../history/m0-t513-closure.md)
 and [Current](../../states/CURRENT.md) for the individual review records.
 
 ### Comparable physical lines

@@ -2,248 +2,41 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T513 S42 is closed.
-T513 remains open. No successor has been admitted.
-
-## S42 Closure Record
-
-The owner closed S42 at the [P1 reconciliation](../etc/evidence/t513-host-closures.md#s42-reconciliation)
-recorded in fac6b42dce. The census compares b999a4e036 with 5043ea5a1d.
-The proposed P2–P6 reviews were not executed. This closure does not
-establish full functional parity or close T513. Product and test inputs
-are unchanged. S40 Full and S41 addon receipts remain the latest evidence.
-
-## S41 Closure Record
-
-Owner accepted a2358eb92b and 5043ea5a1d, verified on origin/main.
-
-P9–P16 completed against a2358eb92b. Retail now has 1527 lines and
-4017 code bytes. VM state is 60 bytes and scratch 8311 bytes. The
-1000-line challenge remains unmet. Scoped publication verified. All
-34 addon groups, Win31 directory, diagnostic fonts, retirement/reuse
-and Win95 mixed saves passed. Two final Win95 observer intervals average
-67.66 s vs 67.32 s before S41. No single slowdown cause was isolated.
-
-P2–P8 rebuilt the retail and diagnostic images. Retail then had 1550 lines
-and one 4067-byte code object, above the 1000-line challenge. The
-[S41 measurements](../etc/evidence/t513-s41.md) separate machine tests,
-guest witnesses and diagnostic-only results. Add-on publication verified.
-
-## S40 Closure Record
-
-Owner accepted 7a4397cfec and 646a321626, verified on origin/main.
-
-P8 published 135 lines and 418 locked bytes, with 34 addon groups
-passing. Win31 and Win95 dual DOS editors passed. Mixed Win95 editors
-and extra Win31 explicit VMD failed on both images at P8.
-[P9–P13](../etc/evidence/t513-s40.md) resolved both failures. Mixed
-editors and three Win31 profiles passed. The from-B Large run t513s40b
-passed all 47 gates including 707 unit cases with both releases verified.
-
-## S39 Closure Record
-
-Planning only at d8c7258163. The [whole-system proposal](../proposals/proposal-whole-system-architecture-performance-002.md)
-inherits the unstarted rebuild and all gates. [S7](../etc/evidence/t513-s7.md)
-remains the prior partial reconstruction.
-
-## S38 Closure Record
-
-[S38](../etc/evidence/t513-s38.md) closed for transfer after P1 at 0dd5dae469.
-The [queued driver package](../proposals/proposal-addon-quality-001.md) owns
-P2–P8 and the next ten reviews. No implementation or runtime acceptance.
-
-## S37 Closure Record
-
-[S37](../etc/evidence/t513-s37.md) closed at 3c48f28bf1.
-204 to 157 lines, 302 to 222 resident bytes. Missed 120 lines.
-Private multiplex handler and counters retired. Published addon, 34 unit
-groups, DOS pair, Setup profiles and three Win3.x desktops passed.
-Scratch budget for build/s37, build/W37 and short leased runtime slots
-was 1 GiB, 20 minutes total and 5 minutes without progress per check.
-
-## S36 Closure Record
-
-[S36](../etc/evidence/t513-s36.md) closed at e4ca020863 with its tooling verification complete and origin
-matching.
-
-P1–P5 implemented against 4d57f655b2. The support suite passed 95 cases,
-including isolated CMake success/failure, nested delivery retention, receipt
-tampering, retry archive, hard-link and lease cleanup tests. Build hygiene
-passed 31 cleanup assertions. The W9XFAT native contract passed with 15,953
-path comparisons and its temporary directory was removed. No product
-publication was needed for this tooling change. Interrupted delivery, retained
-Setup observations and explicit evidence still require owner review.
-
-## S35 Closure Record
-
-S35 closed with the 300-line challenge missed: 630 → 437 production
-lines, 4157 → 3179 bytes. The published addon hash, 34 unit groups,
-both setup profiles, cross-directory x86 and x64 GUI launches on both
-guest versions, and commit/push are recorded in [S35 evidence](../etc/evidence/t513-s35.md).
-The follow-up proved a genuine DOS program runs and returns under
-Win1.01 DOSONLY=1. With a CloseOnExit PIF, a refused native PE returns
-to Executive; the stock missing/default PIF route remains an original
-Windows 1.x/2.x behavior boundary and did not launch a host PE.
-
-
-## S34 Closure Record
-
-Owner closed [S34](../etc/evidence/t513-s34.md) at 5efbac7087. MOUSE.DRV
-591 → 485 lines. Ten Windows profiles exercised. A separate Win3.1
-scheduling timeout preceded mouse input and remains unexplained.
-
-## S33 Closure Record
-
-[P1 findings](../etc/evidence/t513-s33.md) retain the separate launcher
-decisions. P2 removed the unused observation reply field and two exports. Replay and GUI checks passed on x86 and x64. t513s33d from-D Large passed 46/46 with both destinations verified. Owner accepted 10a1f3c0b1. S34 followed by owner approval.
-
-## S32 Closure Record
-
-[S32](../etc/evidence/t513-s32.md) closed by owner at a41d380ec9.
-130 exact files, CAI and CAF verified. t513s32e Large 47/47 after
-targeted recovery. Repository release only, installed NTVWM in use.
-
-## S31 Closure Record
-
-[S31](../etc/evidence/t513-s31.md) closed by owner at 286cff4621.
-B 12074 to 11425, project -657, 5000 challenge missed. t513s31d Large
-47/47, dual release and remote verified. Window EDIT timing remains mixed.
-
-## S30 Closure Record
-
-[S30](../etc/evidence/t513-s30.md) closed by owner at b4923c05f7.
-NTMON 452 to 340, project -40, 140 above challenge. t513s30c from-F
-Large 46/46, dual publication and origin verified. Twelve reference
-pages matched. No stable speedup claimed. S31 admission changed only documents.
-
-## S29 Closure Record
-
-[S29](../etc/evidence/t513-s29.md) closed by owner at 472f81f93f.
-run16 740 to 200. Combined production -275. S29 -370 and separate
-Win95 fixtures +46, net -324 versus the approximate -500 challenge.
-C1/C2 unchanged. t513s29b from-D Large 46/46, dual release and remote
-verified. Mixed timing, no stable improvement claimed. T513 remains open.
-
-## S28 Closure Record
-
-[S28](../etc/evidence/t513-s28.md) closed by owner at 1151f1bf0f.
-NTVWM 2177 to 1560, challenge missed by 560. Project code down 585.
-C1 and C2 unchanged. t513s28d from-F Large passed 46/46 cumulatively.
-Windows 95 private-drive exit timed out once. Supplement passed, cause
-unresolved. Both releases and origin/main verified. Mixed and short CMD
-series disagreed. No stable speedup claimed. T513 remains open.
-
-[Earlier host closures](../etc/evidence/t513-host-closures.md) preserve S1-S27.
-
-Prior S links required by governance temporarily exceed the 16 KiB target.
-
-## S27 Closure Record
-
-[S27](../etc/evidence/t513-s27.md)
-
-## S26 Closure Record
-
-[S26](../etc/evidence/t513-s26.md)
-
-## S25 Closure Record
-
-[S25](../etc/evidence/t513-s25.md)
-
-## S24 Closure Record
-
-[S24](../etc/evidence/t513-s24.md)
-
-## S23 Closure Record
-
-[S23](../etc/evidence/t513-s23.md)
-
-## S22 Closure Record
-
-[S22](../etc/evidence/t513-s22.md)
-
-## S21 Closure Record
-
-[S21](../etc/evidence/t513-s21.md)
-
-## S20 Closure Record
-
-[S20](../etc/evidence/t513-s20.md)
-
-## S19 Closure Record
-
-[S19](../etc/evidence/t513-s19.md)
-
-## S18 Closure Record
-
-[S18](../etc/evidence/t513-s18.md)
-
-## S17 Closure Record
-
-[S17](../etc/evidence/t513-s17.md)
-
-## S16 Closure Record
-
-[S16](../etc/evidence/t513-s16.md)
-
-## S15 Closure Record
-
-[S15](../etc/evidence/t513-s15.md)
-
-## S14 Closure Record
-
-[S14](../etc/evidence/t513-s14.md)
-
-## S13 Closure Record
-
-[S13](../etc/evidence/t513-s13.md)
-
-## S12 Closure Record
-
-[S12](../etc/evidence/t513-s12.md)
-
-## S11 Closure Record
-
-[S11](../etc/evidence/t513-s11.md)
-
-## S10 Closure Record
-
-[S10](../etc/evidence/t513-s10.md)
-
-## S9 Closure Record
-
-[S9](../etc/evidence/t513-s9.md)
-
-## S8 Closure Record
-
-[S8](../etc/evidence/t513-s8.md)
-
-## S7 Closure Record
-
-[S7](../etc/evidence/t513-s7.md)
-
-## S6 Closure Record
-
-[S6](../etc/evidence/t513-s6.md)
-
-## S5 Closure Record
-
-[S5](../etc/evidence/t513-s5.md)
-
-## S4 Closure Record
-
-[S4](../etc/evidence/t513-s4.md)
-
-## S3 Closure Record
-
-[S3](../etc/evidence/t513-s3.md)
-
-## S2 Closure Record
-
-[S2](../etc/evidence/t513-s2.md)
-
-## S1 Closure Record
-
-[S1](../etc/evidence/t513-s1.md)
+**Active: M0 T514 S1** — Shared Lib/KVM migration and NTCON reconstruction.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Identifier Mode | M0 T514 S1 Ordinary Mode, P1 |
+| Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
+| Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
+| Objective | Freeze product behavior, review contracts and establish migration gates. |
+| Non-goals | No emulator import, local upstream patches, mirror changes or product ownership in B/C1. |
+| Reference Baseline | cd23ef60a8, SoftPC b6a183ee6ac81c4e2ae9edccdc48310f3fe7d29a. |
+| Files And ABI Surface | Shared Lib/KVM, NTCON, worker and frontend I/O, build, tests and governance. |
+| Applicable Rules | Eight quality principles, zero upstream drift, independent builds, scoped delivery. |
+| Verification | Pin, trees, LF, manifests, architecture-specific targets, host contracts and coverage inventory. |
+| Expected Markers | Reproducible inputs and explicit owners for each service, witness and transition. |
+| Asset Needs | Frozen Git objects for import only, released images and isolated guest copies. |
+| Reporting Requirements | [S1 audit](../proposals/proposal-shared-lib-kvm-001.md#s1-baseline), separate shared and local costs and measured performance. |
+| Stop Conditions | Unresolved shared defects, coverage loss, disk floor or ownership conflicts. |
+| Exit Criteria | Audited source, test and performance baseline, dependency map, decision and verification plan. |
+| Original Owner Request | Replace lib-nxvm, rebuild NTCON from empty, unify text production and deliver through standard scripts. |
+| Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
+
+### S1 P1 outcome
+
+Pin and production contract audit complete. S1 remains open at the
+[keyboard fidelity gate](../proposals/proposal-shared-lib-kvm-001.md#s1-input-blocker).
+Sent the counterexample to SoftPC. Retain the existing frontend until
+an accepted upstream revision passes the gate. S2 has not started.
+
+## T513 Closure Record
+
+[Owner closed T513](../history/m0-t513-closure.md) after cd23ef60a8.
+S42 stopped at P1. Retain the [comparative census](../etc/evidence/t513-host-closures.md#s42-reconciliation)
+and unresolved qualifications. No new Full for documentation alone.
 
 ## T512 Closure Record
 
@@ -420,8 +213,8 @@ baseline remains qualified by the [37-gate receipt](../etc/evidence/t492-s13-fin
 
 ## Current Technical Baseline
 
-APP_VERSION0.0.483, protocol68, CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current host package is
+APP_VERSION 0.0.484, protocol 78, CCPU and 13 host images including NTVDMD.DLL,
+VCDEX.DLL and VJOY.DLL. Current host inputs match [T513 S40](../etc/evidence/t513-s40.md). T508 used
 8CB26AFE-8D53-428E-B499-81FA387E1B0E ([T508 closure](../history/m0-t508-closure.md)).
 Previous T507 package was
 E2EEFB09-95F8-4982-8A37-F03968ABC19A ([T507 closure](../history/m0-t507-closure.md)).
