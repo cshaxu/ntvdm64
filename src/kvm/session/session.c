@@ -3,7 +3,6 @@
 #include "kvm/console/console_interface.h"
 #include "kvm/window/window_interface.h"
 #include "lib/types/memory_interface.h"
-#include "lib/types/text_interface.h"
 
 struct kvm_session {
     kvm_window *window;
@@ -45,22 +44,25 @@ const kvm_session_selection *kvm_session_get_selection(const kvm_session *kvm)
 lib_status kvm_session_handle_hotkey(kvm_session *kvm,
     const kvm_input_event *event, lib_bool *out_handled)
 {
-    const char *id = (const char *)event->data.hotkey.identifier;
-    *out_handled = LIB_TRUE;
-    if (lib_text_compare(id, KVM_TOGGLE_INTERFACE) == 0) {
+    kvm_session_action action = kvm_session_classify_hotkey(event->data.hotkey.identifier);
+    *out_handled = action != KVM_ACTION_UNHANDLED;
+    switch (action) {
+    case KVM_ACTION_INTERFACE:
         kvm->options.display = kvm->options.display == KVM_SESSION_CONSOLE ?
             KVM_SESSION_WINDOW : KVM_SESSION_CONSOLE;
-    } else if (lib_text_compare(id, KVM_TOGGLE_FULLSCREEN) == 0) {
+        break;
+    case KVM_ACTION_FULLSCREEN:
         if (kvm->window && event->source_identity == kvm_window_source_identity(kvm->window)) {
             lib_bool requested = !kvm->options.full_screen;
             lib_status status = kvm_window_set_fullscreen(kvm->window, requested);
             if (status == LIB_STATUS_OK) kvm->options.full_screen = requested;
             return status;
         }
-    } else if (lib_text_compare(id, KVM_RELEASE_MOUSE) == 0) {
+        break;
+    case KVM_ACTION_RELEASE_MOUSE:
         return kvm_session_release_window_mouse(kvm);
-    } else {
-        *out_handled = LIB_FALSE;
+    case KVM_ACTION_UNHANDLED:
+        break;
     }
     return LIB_STATUS_OK;
 }

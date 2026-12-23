@@ -8,7 +8,7 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P11–P18 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P19 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
 | Objective | Verify the reconstructed frontend, remove duplicate paths and deliver the unified package. |
@@ -26,6 +26,8 @@
 | Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
 
 ## S8 Delivery Record
+
+[P19](../etc/evidence/t514-s1.md#s8-p19-shared-component-refresh-and-frame-only-audit) imported SoftPC 347f13be unchanged. t514s8p19c from-A Large passed 47/47, both sites verified. Frame-only policy awaits owner review.
 
 [P11–P18 reconstruction](../etc/evidence/t514-s1.md#s8-p11p18-ntcon-reconstruction) reached 1550 NTCON lines, production -136. Supplementary checks rejected t514s8p18a before commit. After verified rollback and correction, all eight selected transport cases passed and t514s8p18b passed 47/47 from-B Large with both destinations verified.
 

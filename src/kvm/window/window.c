@@ -3,7 +3,7 @@
 #include "lib/base/text_interface.h"
 
 static lib_status kvm_window_component_stop(kvm_component *base)
-{ return kvm_window_platform_join((kvm_window *)base); }
+{ return lib_window_join(((kvm_window *)base)->worker.window); }
 
 static void kvm_window_component_dispose(kvm_component *base)
 {
@@ -50,7 +50,7 @@ lib_status kvm_window_create(const kvm_window_options *options,
     window->content_policy = options->content_policy;
     status = kvm_component_initialize(&window->base, &options->component,
         kvm_window_component_stop, kvm_window_component_dispose);
-    if (status == LIB_STATUS_OK) status = kvm_window_platform_start(window);
+    if (status == LIB_STATUS_OK) status = kvm_window_start(window);
     if (status != LIB_STATUS_OK) {
         kvm_window_component_dispose(&window->base);
         return status;

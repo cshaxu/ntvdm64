@@ -6,13 +6,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "kvm/window/win32/context.h"
+#include "lib/window/win32/context.h"
 static DWORD wanted;
 static const char *output;
 static int result=1;
 static BOOL CALLBACK visit(HWND window,LPARAM unused) {
-    DWORD pid;char kind[128];SIZE_T got;kvm_win32_window_context *snapshot;
-    kvm_win32_surface *context;
+    DWORD pid;char kind[128];SIZE_T got;lib_window *snapshot;
+    lib_win32_surface *context;
     HANDLE process,file;void *pixels;DWORD size,written;
     (void)unused;
     GetWindowThreadProcessId(window,&pid);GetClassNameA(window,kind,sizeof(kind));
@@ -23,8 +23,8 @@ static BOOL CALLBACK visit(HWND window,LPARAM unused) {
     ULONG_PTR address=(ULONG_PTR)GetWindowLongPtrA(window,GWLP_USERDATA);
     if(!address || !ReadProcessMemory(process,(void*)address,snapshot,sizeof(*snapshot),&got) || got!=sizeof(*snapshot))goto done;
     context=&snapshot->surface;
-    printf("pid=%lu non-atomic=1 frame=%p width=%u height=%u context=%p pixels=%p\n",
-        pid,(void*)snapshot->logic.frame,context->width,context->height,(void*)address,(void*)context->pixels);
+    printf("pid=%lu non-atomic=1 callback-context=%p width=%u height=%u context=%p pixels=%p\n",
+        pid,snapshot->context,context->width,context->height,(void*)address,(void*)context->pixels);
     if(!context->pixels || !context->width || !context->height || context->width>4096 || context->height>4096)goto done;
     size=context->width*context->height*4;pixels=malloc(size);if(!pixels)goto done;
     if(ReadProcessMemory(process,context->pixels,pixels,size,&got)&&got==size) {

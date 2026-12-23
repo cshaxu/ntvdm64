@@ -1,3 +1,4 @@
+include("${CMAKE_CURRENT_LIST_DIR}/verify_system_links.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/component_dependencies.cmake")
 
 file(GLOB_RECURSE library_component_sources LIST_DIRECTORIES FALSE
@@ -47,13 +48,8 @@ function(check_link owner dependency)
     endif()
     if(dependency IN_LIST library_components)
         library_check_edge("${owner}" "${dependency}")
-    elseif((dependency STREQUAL "user32" AND owner MATCHES "^(base|console-broker)$") OR
-           (dependency STREQUAL "ole32" AND owner STREQUAL "audio-pcm") OR
-           (dependency STREQUAL "winmm" AND owner STREQUAL "audio-midi") OR
-           (dependency MATCHES "^(threads::threads|bcrypt)$" AND owner STREQUAL "base"))
-        return()
     else()
-        shared_reject("Unadmitted link: ${owner} -> ${dependency}")
+        check_native_link("${owner}" "${dependency}")
     endif()
 endfunction()
 

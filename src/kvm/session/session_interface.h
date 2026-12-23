@@ -10,6 +10,13 @@
 typedef struct kvm_session kvm_session;
 struct kvm_publisher;
 
+typedef enum kvm_session_action {
+    KVM_ACTION_UNHANDLED,
+    KVM_ACTION_INTERFACE,
+    KVM_ACTION_FULLSCREEN,
+    KVM_ACTION_RELEASE_MOUSE
+} kvm_session_action;
+
 typedef struct kvm_session_options {
     kvm_window_options window;
     kvm_console_options console;
@@ -24,6 +31,8 @@ typedef struct kvm_session_options {
 lib_status kvm_session_create(const kvm_session_options *options, kvm_session **out_kvm);
 lib_status kvm_session_destroy(kvm_session *kvm);
 const kvm_session_selection *kvm_session_get_selection(const kvm_session *kvm);
+/* Classify a registered action before constructing a session. */
+kvm_session_action kvm_session_classify_hotkey(const lib_u8 *identifier);
 lib_status kvm_session_handle_hotkey(kvm_session *kvm,
     const kvm_input_event *event, lib_bool *out_handled);
 

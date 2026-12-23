@@ -21,7 +21,7 @@ int main(void)
     unsigned __int64 samples[SAMPLES],total=0;
     LARGE_INTEGER frequency,start,end;
     lib_bool valid=LIB_FALSE;
-    kvm_window_rect changed;
+    lib_window_rect changed;
     unsigned i;
     CHECK(frame && surface && QueryPerformanceFrequency(&frequency));
     CHECK(kvm_window_frame_prepare_graphics(frame,width,height,width)==LIB_STATUS_OK);

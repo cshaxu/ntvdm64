@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include "kvm/window/window.h"
+#include "lib/window/win32/context.h"
 
 #ifdef WIN31_CONSOLE_API_TRACE
 BOOL win31_console_api_on_message(void);
@@ -31,10 +32,10 @@ LRESULT CALLBACK MouseInputHook(int code, WPARAM removed, LPARAM value)
             accepted=0;message->message=WM_NULL;
         }
         if (message->message == WM_APP + 0x5f0 || message->message == WM_APP + 0x5f2 || message->message == WM_APP + 0x5f3) {
-            /* Pinned win32/component.c context starts with kvm_window*. */
-            kvm_window **context = (kvm_window **)GetWindowLongPtrW(message->hwnd, GWLP_USERDATA);
-            if (context && *context) {
-                kvm_component *component = &(*context)->base;
+            lib_window *leaf = (lib_window *)GetWindowLongPtrW(message->hwnd, GWLP_USERDATA);
+            kvm_window_state *state = leaf ? leaf->context : NULL;
+            if (state && state->window == leaf && state->component) {
+                kvm_component *component = &state->component->base;
                 kvm_input_event event = {0};
                 event.source_identity = component->source_identity;
                 event.type = KVM_EVENT_MOUSE;

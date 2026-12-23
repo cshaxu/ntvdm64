@@ -23,7 +23,8 @@ static int emit(int index,int split)
 #include "ntvwm-exe/console_state.h"
 #include "ntvwm-exe/native_console_text_frame.h"
 #include "../ntcon/session_test.h"
-#include "kvm/window/win32/presentation.h"
+#include "lib/window/win32/presentation.h"
+#include "kvm/window/render.h"
 #include "ntvwm-exe/native_process.h"
 static FILE *logfile;
 static unsigned checks,failures;
@@ -60,8 +61,8 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     console_text_style font={0};console_video_description description;
     kvm_window_frame_storage *frame=calloc(1,sizeof(*frame));BYTE *payload=NULL;
     DWORD error,count=0,offset=0;SMALL_RECT region;COORD size={80,25},zero={0,0};
-    unsigned i,x,y;lib_u32 width,height,*pixels=NULL;lib_bool valid=0;kvm_window_rect changed;
-    kvm_win32_window_context raster={0};
+    unsigned i,x,y;lib_u32 width,height,*pixels=NULL;lib_bool valid=0;lib_window_rect changed;
+    lib_window raster={0};
     CHECK(frame!=NULL);if(!frame)return;
     CHECK(GetConsoleScreenBufferInfoEx(source,&info));
     region=(SMALL_RECT){0,0,79,24};CHECK(ReadConsoleOutputW(source,oracle,size,zero,&region));
@@ -87,7 +88,7 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     CHECK(!error);if(error)goto done;
     CHECK(kvm_window_frame_size(&frame->frame,&width,&height));
     pixels=calloc((size_t)width*height,sizeof(*pixels));CHECK(pixels!=NULL);if(!pixels)goto done;
-    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,&raster.logic));
+    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,&raster));
     /* Commit native W cells over the handed-off font. This transaction has
        no VIDEO_DATA, and must acknowledge the new revision. */
     console_io_reply r={.data=(BYTE *)shown};
@@ -124,7 +125,7 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
        frame->frame.text->font_height!=16){CHECK(FALSE);goto done;}
     valid=0;
     memset(pixels,0,width*height*sizeof(*pixels));
-    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,&raster.logic));
+    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,&raster));
     for(i=0;i<2000;++i){
         WCHAR ch=cells[i].Char.UnicodeChar;
         WORD a=cells[i].Attributes&255;

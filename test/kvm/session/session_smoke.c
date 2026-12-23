@@ -77,10 +77,17 @@ int main(void)
     kvm_session_options options = { .window.content_policy = KVM_WINDOW_CONTENT_ADAPTIVE };
     kvm_input_event select = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = KVM_TOGGLE_INTERFACE };
     kvm_input_event toggle = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = KVM_TOGGLE_FULLSCREEN };
+    const kvm_input_event release = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = KVM_RELEASE_MOUSE };
+    const kvm_input_event product = { .type = KVM_EVENT_HOTKEY, .data.hotkey.identifier = "product" };
     kvm_session *session;
     kvm_window_viewport viewport;
     lib_bool handled;
+    lib_test_assert(kvm_session_classify_hotkey(select.data.hotkey.identifier) == KVM_ACTION_INTERFACE);
+    lib_test_assert(kvm_session_classify_hotkey(toggle.data.hotkey.identifier) == KVM_ACTION_FULLSCREEN);
+    lib_test_assert(kvm_session_classify_hotkey(release.data.hotkey.identifier) == KVM_ACTION_RELEASE_MOUSE);
+    lib_test_assert(kvm_session_classify_hotkey(product.data.hotkey.identifier) == KVM_ACTION_UNHANDLED);
     lib_test_assert(kvm_session_create(&options, &session) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_handle_hotkey(session, &product, &handled) == LIB_STATUS_OK && !handled);
     lib_test_assert(*kvm_session_get_selection(session) == KVM_SESSION_CONSOLE);
     lib_test_assert(kvm_session_release_window_mouse(session) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_publish_frame(session, 1, 1, 1) == LIB_STATUS_INVALID_ARGUMENT);
@@ -90,6 +97,7 @@ int main(void)
     lib_test_assert(kvm_session_bind_publisher(session, LIB_NULL) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(kvm_session_create_window(session, "test", LIB_FALSE) == LIB_STATUS_OK);
+    lib_test_assert(kvm_session_handle_hotkey(session, &release, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(kvm_session_publish_frame(session, 1, 1, 1) == LIB_STATUS_IO_ERROR);
     lib_test_assert(kvm_session_publish_frame(session, 1, 1, 1) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_publish_frame(session, 1, 1, 1) == LIB_STATUS_OK);

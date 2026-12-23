@@ -110,9 +110,10 @@ endforeach()
 # forbidden filename patterns. Each fixture is removed before the next check.
 # Exercise the same include/link parser without rescanning Types declarations.
 set(verifier "${LIBRARY_ROOT}/verify_component_dependencies.cmake")
-set(components types base console console-broker storage audio/pcm audio/midi)
+set(components types base window console console-broker storage audio/pcm audio/midi)
 set(allowed_types "")
 set(allowed_base types)
+set(allowed_window types base)
 set(allowed_console types base)
 set(allowed_console-broker types base console)
 set(allowed_storage types base)
@@ -204,7 +205,7 @@ file(REMOVE "${fixture}/types/win32/probe_interface.h")
 check_layout("")
 
 # Native character producers must not silently narrow Unicode records.
-foreach(component IN ITEMS console-broker)
+foreach(component IN ITEMS console window)
     set(encoding_probe "${fixture}/${component}/win32/encoding_probe.c")
     file(MAKE_DIRECTORY "${fixture}/${component}/win32")
     foreach(call IN ITEMS read_console_a write_console_a set_window_text_a read_console_input_a register_class_a create_window_ex_a dispatch_message_a peek_message_a)
@@ -289,15 +290,42 @@ foreach(signature IN ITEMS "item_create(item **out_item, lib_size count)"
 endforeach()
 file(REMOVE "${contract}")
 
+# Exercise both native providers without re-reading the entire fixture per symbol.
+include("${LIBRARY_ROOT}/verify_platform.cmake")
+foreach(host IN ITEMS win32 linux)
+    set(path "window/${host}/policy.h")
+    file(WRITE "${fixture}/${path}" "/* KVM_EVENT_HOTKEY */ const char *s = \"KVM_WINDOW_CONTENT_SCALE\";\n")
+    check_layout("")
+    file(WRITE "${fixture}/${path}" "int value = KVM_WINDOW_CON\\\nTROL_SET_FULLSCREEN;\n")
+    check_layout("Service policy in native provider")
+    file(REMOVE "${fixture}/${path}")
+    foreach(policy IN ITEMS kvm_window_motion kvm_window_take_viewport kvm_component_retire
+            kvm_component_mailboxes_select_notify "state->logic.mode.fullscreen" "state->frozen"
+            "context->logic.scale_pixels" "state->motion" "state->keyboard_normalizer" "state->mode"
+            "state->frame" kvm_window_remember_scale kvm_window_adaptive kvm_window_render_frame
+            kvm_window_cursor_visible kvm_window_keep_capture_on_unfocus KVM_CURSOR_HOST KVM_EVENT_WINDOW_CLOSE
+            kvm_component_mailboxes_finish_frame pending_mouse_dx cursor_blink_due viewport_pending
+            KVM_WINDOW_CONTROL_SET_FROZEN KVM_WINDOW_CONTROL_SET_FULLSCREEN KVM_EVENT_ACK
+            kvm_component_mailboxes_take_control kvm_window_should_capture lib_console_set_event_sink
+            kvm_console_worker_start LIB_CONSOLE_EVENT_REJECTED_LINE lib_console_deliver_event
+            restore_cooked_request "lib_audio_pcm_stream_set_gain()" audio_pcm_stream_platform_set_gain
+            lib_audio_midi_output_send_short audio_midi_short_pack KVM_WINDOW_CONTENT_SCALE
+            KVM_HOTKEY_PAUSE KVM_EVENT_HOTKEY AUDIO_PCM_STREAM_CONTROL_CLEAR LIB_STORAGE_MEDIUM_DIRECT)
+        shared_verify("Service policy in native provider" check_platform_owner
+            "${path}" "${host}/policy.h" "${policy}")
+    endforeach()
+    shared_verify("" check_platform_owner "${path}" "${host}/policy.h" "lib_audio_pcm_stream_options options")
+endforeach()
+
 set(service "${fixture}/console-broker/future_interface.h")
 file(WRITE "${service}" "lib_status console_broker_future(void);\n")
 foreach(host IN ITEMS win32 linux)
-    set(probe "${fixture}/console-broker/${host}/policy.h")
-    file(WRITE "${probe}" "#include \"lib/console-broker/console_backend.h\"\n"
-        "#include \"lib/console-broker/${host}/backend.h\"\n"
+    set(probe "${fixture}/console/${host}/policy.h")
+    file(WRITE "${probe}" "#include \"lib/console/backend_interface.h\"\n"
+        "#include \"lib/console/${host}/backend.h\"\n"
         "/* console_broker_future() */\nconst char *s = \"console_broker_future\";\n")
     check_layout("")
-    foreach(header IN ITEMS console-broker/state.h console-broker/future_interface.h base/clock_interface.h)
+    foreach(header IN ITEMS console/state.h console/future_interface.h base/clock_interface.h)
         file(WRITE "${probe}" "#include \"lib/${header}\"\n")
         check_layout("Unexpected platform contract")
     endforeach()
@@ -310,7 +338,7 @@ endforeach()
 file(REMOVE "${service}")
 
 foreach(host IN ITEMS win32 linux)
-    set(probe "${fixture}/console-broker/${host}/policy.c")
+    set(probe "${fixture}/console/${host}/policy.c")
     file(WRITE "${probe}" "cursor.bVisible = frame->cursor_visible;\n")
     check_layout("")
     foreach(condition IN ITEMS "frame->cursor_phase" "frame->cursor_column >= 0" "frame->cursor_row < rows")

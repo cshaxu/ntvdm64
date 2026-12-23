@@ -129,7 +129,7 @@ foreach(path IN LISTS library_sources)
            body MATCHES "base_keyboard_platform_[A-Za-z0-9_]+[ \t\r\n]*\\(")
             shared_reject("Native keyboard decoding belongs to Base: ${path}")
         endif()
-        if(path MATCHES "^console-broker/win32/" AND
+        if(path MATCHES "^(window|console)/win32/" AND
            body MATCHES "lib_win32_(read_console_a|write_console_a|set_window_text_a|read_console_input_a|write_console_output_a|register_class_a|create_window_ex_a|dispatch_message_a|peek_message_a)[ \t\r\n]*\\(")
             shared_reject("ANSI input bypasses Unicode record contract: ${path}")
         endif()

@@ -4027,11 +4027,10 @@ managed_close_done: ;
                             }
                             if(GetEnvironmentVariableA("MVDM_OBSERVER_WINDOW_FROZEN",NULL,0)) {
                                 HWND w=find_scripted_window(); DWORD pid=0; BYTE frozen=0xff; SIZE_T n=0;
-                                HANDLE p; char path[MAX_PATH]; FILE *f=NULL; void *context;
+                                HANDLE p; char path[MAX_PATH]; FILE *f=NULL; kvm_window_state state;
                                 if(w) GetWindowThreadProcessId(w,&pid);
-                                context=w ? (void *)GetWindowLongPtrW(w,GWLP_USERDATA) : NULL;
                                 p=pid==scripted_window_frontend ? OpenProcess(PROCESS_VM_READ,FALSE,pid) : NULL;
-                                if(p && context) (void)ReadProcessMemory(p,(BYTE *)context+224,&frozen,sizeof(frozen),&n);
+                                if(p && observer_window_state(p,w,&state)){frozen=state.mode.frozen;n=sizeof(frozen);}
                                 if(p)CloseHandle(p);
                                 snprintf(path,sizeof(path),"%s.window-frozen.txt",argv[3]);
                                 f=fopen(path,"w");if(f){fprintf(f,"frozen=%lu bytes=%zu\n",(unsigned long)frozen,n);fclose(f);}

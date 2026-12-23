@@ -253,7 +253,7 @@ static DWORD attach(frontend_session *s)
             if(error)return error;
         }
         if(kvm_session_create_console(s->kvm) ||
-           console_broker_create(kvm_session_console(s->kvm),CONSOLE_BROKER_RAW_EVENTS,&s->broker))return ERROR_IO_DEVICE;
+           console_broker_create(kvm_session_console(s->kvm),LIB_CONSOLE_RAW_EVENTS,&s->broker))return ERROR_IO_DEVICE;
         s->inherited=FALSE;
         s->caption_changed=TRUE;
         GetConsoleTitleA(s->caption,sizeof s->caption);

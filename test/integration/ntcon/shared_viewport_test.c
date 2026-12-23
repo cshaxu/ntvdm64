@@ -81,7 +81,7 @@ int wmain(int argc, wchar_t **argv)
     CHECK(!kvm_session_create(&options, &session));
     CHECK(!kvm_session_bind_publisher(session, &publisher));
     CHECK(!kvm_session_create_console(session));
-    CHECK(!console_broker_create(kvm_session_console(session), CONSOLE_BROKER_RAW_EVENTS, &broker));
+    CHECK(!console_broker_create(kvm_session_console(session), LIB_CONSOLE_RAW_EVENTS, &broker));
     raw = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
                       NULL, OPEN_EXISTING, 0, NULL);
     CHECK(raw != INVALID_HANDLE_VALUE);

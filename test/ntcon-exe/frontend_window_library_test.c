@@ -2,7 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "kvm/window/window_interface.h"
-#include "kvm/window/win32/presentation.h"
+#include "lib/window/win32/presentation.h"
+#include "kvm/window/render.h"
 #include <windows.h>
 #include "kvm/session/session_interface.h"
 static lib_status submit(kvm_session *, kvm_session_selection);
@@ -13,12 +14,12 @@ static lib_status submit(kvm_session *, kvm_session_selection);
 
 static lib_u32 *text_pixels(const kvm_window_frame_storage *frame,lib_u32 *width,lib_u32 *height)
 {
-    kvm_win32_window_context context={0};
-    lib_u32 *pixels;lib_bool valid=LIB_FALSE;kvm_window_rect changed;
+    lib_window context={0};
+    lib_u32 *pixels;lib_bool valid=LIB_FALSE;lib_window_rect changed;
     if(!kvm_window_frame_size(&frame->frame,width,height))return NULL;
     pixels=calloc((size_t)*width**height,sizeof(*pixels));
     if(!pixels)return NULL;
-    lib_bool rendered=kvm_window_render_frame(&frame->frame,pixels,*width,*height,&valid,&changed,&context.logic);
+    lib_bool rendered=kvm_window_render_frame(&frame->frame,pixels,*width,*height,&valid,&changed,&context);
     if(win32_window_destroy_surface(&context.masks) || !rendered) {
         free(pixels);return NULL;
     }
@@ -133,7 +134,7 @@ static int native_grid(kvm_window_frame_storage *frame)
     g->view=grid_rect((COORD){120,30});
     CHECK(!grid_capture(&s,frame,&produced) && produced && frame->data.text->cursor_mode==KVM_CURSOR_HOST);
     CHECK(frame->data.text->cursor[0].height==(height+3)/4);
-    kvm_window_rect display={0,0,960,30*height},rect;
+    lib_window_rect display={0,0,960,30*height},rect;
     CHECK(kvm_window_cursor_rect(&frame->frame,&display,&rect) && rect.left==32 && rect.right==40 && rect.bottom>rect.top);
     g->view=grid_rect((COORD){160,96});
     CHECK(!grid_capture(&s,frame,&produced) && produced && !kvm_window_frame_validate(&frame->frame));
@@ -156,7 +157,7 @@ int main(void)
     lib_u32 *pixels = calloc(1280u * 3072u, sizeof(*pixels));
     lib_u32 width, height;
     lib_bool valid = LIB_FALSE;
-    kvm_window_rect changed = {0};
+    lib_window_rect changed = {0};
     frontend_video video = {0};
     console_video_description description = {9, 2, 4, 1, 8, {0}};
     BYTE dib[8] = {0x80, 0x80, 0xee, 0xee, 0x40, 0, 0xee, 0xee};
@@ -289,7 +290,7 @@ int main(void)
     {
         console_video_description text={120,30,360,0,0,{0},CONSOLE_VIDEO_TEXT_FRAME};
         console_text_style *style;BYTE *payload;
-        kvm_window_rect display={0,0,960,960},cursors[2];
+        lib_window_rect display={0,0,960,960},cursors[2];
         text.bytes=sizeof(console_text_style)+text.stride*text.height;
         payload=calloc(1,text.bytes);CHECK(payload);
         style=(console_text_style *)payload;style->font_height=32;
