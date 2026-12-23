@@ -18,9 +18,8 @@ typedef struct {
 static void observe_created(HANDLE child,DWORD flags)
 {
     common_rpc_management client={0};
-    uint64_t identity=0;
     if(common_management_open(&client))return;
-    (void)common_rpc_observe_native_creation_bounded(&client,child,flags,&identity);
+    (void)common_rpc_observe_native_creation_bounded(&client,child,flags);
     common_management_close(&client);
 }
 static BOOL encode(PCWSTR input,PSTR output,int capacity)

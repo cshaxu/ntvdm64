@@ -47,7 +47,7 @@ static DWORD serve(void)
 
 int main(int argc,char **argv)
 {
-    RPC_IF_HANDLE api=Server_vdm_service_v77_0_s_ifspec;
+    RPC_IF_HANDLE api=Server_vdm_service_v78_0_s_ifspec;
     if(argc!=2 || !broker_parse_startup_id(argv[1]))return ERROR_INVALID_PARAMETER;
     if(!broker_rpc_capture_scope(&rpc_scope))return GetLastError();
     DWORD error=RpcServerUseProtseqEpW((RPC_WSTR)L"ncalrpc",RPC_C_PROTSEQ_MAX_REQS_DEFAULT,
@@ -397,13 +397,10 @@ error_status_t Server_ObserveDosEventAsync(PEER,VERSION,const common_dos_observa
     if(!error)error=OpenNtBaseServiceObserveDosEvent(OWNER,fact,gap);
     return finish(call,error);
 }
-error_status_t Server_ObserveNativeCreationAsync(VISITOR,HANDLE child,DWORD flags,hyper *node)
+error_status_t Server_ObserveNativeCreationAsync(VISITOR,HANDLE child,DWORD flags)
 {
     DWORD pid,error=VISIT;
-    HANDLE reporter=process;
-    uint64_t identity=0;
-    if(!error)error=OpenNtBaseServiceObserveNativeCreation(service,reporter,child,flags,&identity);
-    *node=identity;
+    if(!error)error=OpenNtBaseServiceObserveNativeCreation(service,process,child,flags);
     return finish(call,error);
 }
 error_status_t Server_TaskSnapshot(VISITOR,DWORD *count,DTASKMGR_WORKER **entries)

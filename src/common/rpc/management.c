@@ -47,14 +47,10 @@ DWORD common_rpc_close_management_node(const common_rpc_management *c,const DTAS
     COMMON_RPC_ASYNC(error,Client_CloseManagementNode,REPORTER(c),(DTASKMGR_KEY *)key);
     return error;
 }
-DWORD common_rpc_observe_native_creation_bounded(const common_rpc_management *c,HANDLE child,DWORD flags,uint64_t *node)
+DWORD common_rpc_observe_native_creation_bounded(const common_rpc_management *c,HANDLE child,DWORD flags)
 {
     DWORD error;
-    hyper value=0;
-    if(!node)return ERROR_INVALID_PARAMETER;
-    *node=0;
     if(!available(c) || !child)return ERROR_INVALID_STATE;
-    COMMON_RPC_ASYNC_WAIT(error,NULL,250,Client_ObserveNativeCreationAsync,REPORTER(c),child,flags,&value);
-    if(!error)*node=(uint64_t)value;
+    COMMON_RPC_ASYNC_WAIT(error,NULL,250,Client_ObserveNativeCreationAsync,REPORTER(c),child,flags);
     return error;
 }

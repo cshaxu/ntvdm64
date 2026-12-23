@@ -37,7 +37,7 @@ DWORD OpenNtBaseServiceTaskTrace(OPENNT_BASE_SERVICE *,
     const OPENNT_BASE_MANAGEMENT_KEY *,uint32_t *coverage,
     common_task_trace_node **entries,uint32_t *count);
 DWORD OpenNtBaseServiceObserveNativeCreation(OPENNT_BASE_SERVICE *,HANDLE reporter,
-    HANDLE child,DWORD creation_flags,uint64_t *node);
+    HANDLE child,DWORD creation_flags);
 DWORD OpenNtBaseServiceCloseManagementNode(OPENNT_BASE_SERVICE *,
     const OPENNT_BASE_MANAGEMENT_KEY *);
 DWORD OpenNtBaseServiceConnect(OPENNT_BASE_SERVICE *,HANDLE,OPENNT_BASE_CONNECTION **,DWORD *);

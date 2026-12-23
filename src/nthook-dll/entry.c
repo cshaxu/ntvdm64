@@ -3,14 +3,11 @@
 #include "common/native-hook/installer.h"
 #include "lib-win32/process-hook/helper.h"
 nthook_context nthook_process_context={0};
-void WINAPI NthookAnchor(void) {}
 void CALLBACK NthookFinishHelper(HWND window,HINSTANCE instance,LPSTR command,INT show)
 {
     (void)window;(void)instance;(void)command;(void)show;
     ExitProcess(process_hook_run_helper(nthook_helper_apply,NULL));
 }
-DWORD WINAPI NthookContextFlags(void)
-{return nthook_process_context.mode | (nthook_process_context.frontend ? 0x100u : 0u);}
 BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID reserved)
 {
     BOOL found=FALSE;

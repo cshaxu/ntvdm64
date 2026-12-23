@@ -87,11 +87,9 @@ uint64_t service_observation_direct_id(Service *s,DWORD g,DWORD request)
     }
     return 0;
 }
-DWORD OpenNtBaseServiceObserveNativeCreation(Service *s,HANDLE reporter,HANDLE child,DWORD flags,uint64_t *node)
+DWORD OpenNtBaseServiceObserveNativeCreation(Service *s,HANDLE reporter,HANDLE child,DWORD flags)
 {
     ULONG_PTR pid;
-    if(!node)return ERROR_INVALID_PARAMETER;
-    *node=0;
     if(!reporter || !child || win32_process_observation_parent(child,&pid) || pid!=GetProcessId(reporter))
         return ERROR_NOT_SUPPORTED;
     EnterCriticalSection(&s->lock);
@@ -115,7 +113,6 @@ DWORD OpenNtBaseServiceObserveNativeCreation(Service *s,HANDLE reporter,HANDLE c
                 if(flags&CREATE_SUSPENDED)found->row.flags=TASK_TRACE_REQUESTED_SUSPENDED;
             }
         }
-        if(found)*node=found->row.node;
         error=found ? 0 : ERROR_NOT_ENOUGH_QUOTA;
     }
     LeaveCriticalSection(&s->lock);

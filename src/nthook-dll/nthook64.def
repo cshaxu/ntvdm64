@@ -1,5 +1,3 @@
 LIBRARY nthook64
 EXPORTS
     NthookFinishHelper @1 NONAME
-    NthookAnchor
-    NthookContextFlags

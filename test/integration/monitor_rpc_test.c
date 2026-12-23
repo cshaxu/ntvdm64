@@ -26,14 +26,13 @@ static const unsigned char version[APP_VERSION_BYTES]=APP_VERSION;
 /* Real async wire negative, deliberately allowing version mutation. Normal
  * publication uses the production common bounded client, not this fixture. */
 static DWORD observation_call(RPC_BINDING_HANDLE binding,HANDLE reporter,ULONG protocol,
-    HANDLE child,DWORD flags,hyper *node)
+    HANDLE child,DWORD flags)
 {
     RPC_ASYNC_STATE async;DWORD error;
-    *node=0;
     error=common_rpc_begin_async(&async);if(error)return error;
     RpcTryExcept {
         Client_ObserveNativeCreationAsync(&async,binding,reporter,protocol,
-            (unsigned char *)version,child,flags,node);
+            (unsigned char *)version,child,flags);
     }
     RpcExcept(1) {error=RpcExceptionCode();}
     RpcEndExcept
@@ -432,33 +431,31 @@ int main(int argc,char **argv)
         /* Real typed object whose parent is this authenticated client, but
          * this client is not a registered Direct/Observed reporter. */
         STARTUPINFOW created_start={sizeof(created_start)};PROCESS_INFORMATION created={0};
-        WCHAR own[MAX_PATH],line[MAX_PATH+32];hyper identity=99;
+        WCHAR own[MAX_PATH],line[MAX_PATH+32];
         CHECK(GetModuleFileNameW(NULL,own,MAX_PATH));
         swprintf_s(line,ARRAYSIZE(line),L"\"%s\" --empty --id=%lu",own,broker_run16_id);
         CHECK(CreateProcessW(own,line,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,
             NULL,NULL,&created_start,&created));
         RpcTryExcept {
-            error=observation_call(binding,self,APP_PROTOCOL_VERSION,created.hProcess,CREATE_SUSPENDED,&identity);
+            error=observation_call(binding,self,APP_PROTOCOL_VERSION,created.hProcess,CREATE_SUSPENDED);
         }
         RpcExcept(1) {error=RpcExceptionCode();}
         RpcEndExcept
-        CHECK(error==ERROR_ACCESS_DENIED && !identity);
-        identity=99;
+        CHECK(error==ERROR_ACCESS_DENIED);
         RpcTryExcept {
             /* An attachment of a different real process cannot stand in for
              * the RPC caller even though both processes share the logon. */
-            error=observation_call(binding,created.hProcess,APP_PROTOCOL_VERSION,self,0,&identity);
+            error=observation_call(binding,created.hProcess,APP_PROTOCOL_VERSION,self,0);
         }
         RpcExcept(1) {error=RpcExceptionCode();}
         RpcEndExcept
-        CHECK(error==RPC_S_ACCESS_DENIED && !identity);
-        identity=99;
+        CHECK(error==RPC_S_ACCESS_DENIED);
         RpcTryExcept {
-            error=observation_call(binding,self,APP_PROTOCOL_VERSION-1,created.hProcess,0,&identity);
+            error=observation_call(binding,self,APP_PROTOCOL_VERSION-1,created.hProcess,0);
         }
         RpcExcept(1) {error=RpcExceptionCode();}
         RpcEndExcept
-        CHECK(error==ERROR_REVISION_MISMATCH && !identity);
+        CHECK(error==ERROR_REVISION_MISMATCH);
         {
             VDM_CONNECTION connected=NULL;ULONG generation=0,protocol=0;
             unsigned char application[32]={0};

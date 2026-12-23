@@ -48,7 +48,7 @@ export async function buildUnitTargets(architecture, graph, targets, prefix) {
     ]);
     const product = unitProductRoot(architecture);
     const graphs = architecture === 'x86' ? ['worker', 'wow32', 'controls'] :
-        ['worker', 'frontend', 'monitor', 'launcher', 'service'];
+        ['worker', 'frontend', 'monitor', 'launcher', 'service', 'hook'];
     assert(graph === 'ctest' || graphs.includes(graph), 'Invalid unit graph');
     const directory = graph === 'controls' ? 'build/.ninja/msvc-x86-release/call-boundaries-native' :
         graph === 'ctest' ? product : path.join(product, graph);

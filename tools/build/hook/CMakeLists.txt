@@ -100,7 +100,7 @@ target_compile_options(nthook-install-input PRIVATE /std:c11)
 add_dependencies(nthook-install-input hook-rpc)
 foreach(kind IN ITEMS install gui)
   add_executable(nthook-${kind}-test EXCLUDE_FROM_ALL
-    ${objects} $<TARGET_OBJECTS:nthook-install-input>)
+    ${objects} $<TARGET_OBJECTS:nthook-install-input> "${NTVDM_REPO}/src/common/protocol/version.rc")
   if(kind STREQUAL "gui")
     target_link_options(nthook-${kind}-test PRIVATE /subsystem:windows)
   else()

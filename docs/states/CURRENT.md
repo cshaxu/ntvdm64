@@ -8,13 +8,13 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S33 Ordinary Mode, P1 audit |
+| Identifier Mode | M0 T513 S33 Ordinary Mode, P2 verified |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner closed S32 and admitted the next scheduled review. |
 | Objective | Identify actual duplication after the service, worker and launcher rebuilds. |
-| Non-goals | No production or protocol edits during P1. No add-on admission. |
+| Non-goals | No changes to process installation or task ownership. No add-on admission. |
 | Reference Baseline | a41d380ec9 and [S25](../etc/evidence/t513-s25.md). |
-| Files And ABI Surface | F nthook-dll, read-only comparison with run16, common and native worker contracts. |
+| Files And ABI Surface | F nthook-dll, common observation RPC and NTSRV, both DLL export lists. |
 | Applicable Rules | Execution, architecture, seven code quality rules and source policy. |
 | Verification | Account for both build widths, production consumers and existing test evidence. |
 | Expected Markers | Distinguish shared policy from separate routing and submission decisions. |
@@ -28,8 +28,7 @@
 ## S33 audit
 
 [P1 findings](../etc/evidence/t513-s33.md) retain the separate launcher
-decisions. The unused observation reply is a protocol decision. Two export
-candidates lack removal proof. No production change or S34 admission.
+decisions. P2 removed the unused observation reply field and two exports. Replay and GUI checks passed on x86 and x64. t513s33d from-D Large passed 46/46 with both destinations verified. No S34 admission.
 
 ## S32 Closure Record
 

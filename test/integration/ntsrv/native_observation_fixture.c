@@ -10,7 +10,7 @@ int main(void)
     OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();
     OPENNT_BASE_WORKER_WATCH watch={0},replacement={0};HANDLE self;
     WCHAR image[MAX_PATH],line[MAX_PATH+32];STARTUPINFOW startup={sizeof(startup)};
-    PROCESS_INFORMATION child={0},foreign={0};uint64_t first=0,replayed=0;
+    PROCESS_INFORMATION child={0},foreign={0};uint64_t first;
     common_task_trace_node *rows=NULL;uint32_t count=0,flags=0;
     OPENNT_BASE_MANAGEMENT_KEY key;
     CHECK(service);
@@ -24,8 +24,10 @@ int main(void)
     key=(OPENNT_BASE_MANAGEMENT_KEY){service->management_epoch,MANAGEMENT_WORKER,7,0};
     CHECK(GetModuleFileNameW(NULL,image,MAX_PATH));swprintf_s(line,ARRAYSIZE(line),L"\"%s\"",image);
     CHECK(CreateProcessW(image,line,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&child));
-    CHECK(!OpenNtBaseServiceObserveNativeCreation(service,self,child.hProcess,CREATE_SUSPENDED,&first) && first);
-    CHECK(!OpenNtBaseServiceObserveNativeCreation(service,self,child.hProcess,CREATE_SUSPENDED,&replayed) && replayed==first);
+    CHECK(!OpenNtBaseServiceObserveNativeCreation(service,self,child.hProcess,CREATE_SUSPENDED));
+    CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&flags,&rows,&count) && count==2);
+    first=rows[1].node;free(rows);rows=NULL;
+    CHECK(first && !OpenNtBaseServiceObserveNativeCreation(service,self,child.hProcess,CREATE_SUSPENDED));
     CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&flags,&rows,&count) && count==2);
     CHECK(rows[1].node==first && rows[1].parent==rows[0].node && rows[1].relation==TASK_TRACE_OBSERVED);
     CHECK(rows[0].entered_order && rows[1].entered_order>rows[0].entered_order &&
@@ -67,14 +69,14 @@ int main(void)
     }
     /* Known reporter cannot nominate itself or a child of an unrelated
      * process as its own descendant. No identity is produced on rejection. */
-    replayed=99;CHECK(OpenNtBaseServiceObserveNativeCreation(service,self,self,0,&replayed)==ERROR_NOT_SUPPORTED && !replayed);
+    CHECK(OpenNtBaseServiceObserveNativeCreation(service,self,self,0)==ERROR_NOT_SUPPORTED);
     CHECK(CreateProcessW(image,line,NULL,NULL,FALSE,CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&foreign));
-    replayed=99;CHECK(OpenNtBaseServiceObserveNativeCreation(service,foreign.hProcess,child.hProcess,0,&replayed)==ERROR_NOT_SUPPORTED && !replayed);
+    CHECK(OpenNtBaseServiceObserveNativeCreation(service,foreign.hProcess,child.hProcess,0)==ERROR_NOT_SUPPORTED);
     /* Unit statistical capacity seed, not 1024 spawned processes or a smaller
      * production limit. The real admission branch must expose loss and leave
      * this actual, unpublished test process alive. */
     EnterCriticalSection(&service->lock);service->observation_count=SERVICE_OBSERVATION_MAX;LeaveCriticalSection(&service->lock);
-    replayed=99;CHECK(OpenNtBaseServiceObserveNativeCreation(service,self,foreign.hProcess,0,&replayed)==ERROR_NOT_ENOUGH_QUOTA && !replayed);
+    CHECK(OpenNtBaseServiceObserveNativeCreation(service,self,foreign.hProcess,0)==ERROR_NOT_ENOUGH_QUOTA);
     EnterCriticalSection(&service->lock);service->observation_count=2;LeaveCriticalSection(&service->lock);
     CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&flags,&rows,&count) && count==2);
     CHECK(flags&TASK_TRACE_TRUNCATED);

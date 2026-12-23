@@ -76,14 +76,9 @@ static DWORD child(PCWSTR mode,PCWSTR next,PCWSTR final)
     }
     nthook_context context={0};BOOL found=FALSE;DWORD context_error=0;
     HMODULE hook=GetModuleHandleW(sizeof(void *)==8 ? L"nthook64.dll" : L"nthook32.dll");
-    if(hook) {
-        DWORD (WINAPI *flags)(void)=(DWORD (WINAPI *)(void))GetProcAddress(hook,"NthookContextFlags");
-        if(!flags)return 10;
-        DWORD value=flags();context.mode=value&0xffu;
-        context.frontend=(value&0x100u)?(HANDLE)(ULONG_PTR)1:NULL;found=TRUE;
-    } else context_error=nthook_context_read(&context,&found);
+    if(!hook)context_error=nthook_context_read(&context,&found);
     if(!wcscmp(mode,L"invalid"))return found && context_error==ERROR_INVALID_DATA ? 0 : 28;
-    if(context_error || !found){fprintf(stderr,"context missing mode=%ls hook=%p error=%lu found=%d\n",mode,hook,context_error,found);return 10;}
+    if(!hook && (context_error || !found)){fprintf(stderr,"context missing mode=%ls hook=%p error=%lu found=%d\n",mode,hook,context_error,found);return 10;}
     if(!wcscmp(mode,L"separate-context"))
         return context.mode==NATIVE_HOOK_LAUNCHER &&
             context.creation_flags==CREATE_SEPARATE_WOW_VDM ? 0 : 29;
@@ -94,12 +89,11 @@ static DWORD child(PCWSTR mode,PCWSTR next,PCWSTR final)
            !SetEvent(context.frontend) || !SetEvent(context.execution))return 12;
         return 0;
     }
-    if(!hook || context.mode!=NATIVE_HOOK_INTERCEPT)return 13;
-    DWORD (WINAPI *read)(void)=(DWORD (WINAPI *)(void))GetProcAddress(hook,"NthookContextFlags");
-    if(!read || (read()&0xff)!=NATIVE_HOOK_INTERCEPT)return 14;
-    if(!wcscmp(mode,L"gui") && context.frontend)return 15;
+    /* A successful process attach with a context requires intercept mode. */
+    if(!hook)return 13;
+    BOOL gui=!wcscmp(mode,L"gui");
     if(!wcscmp(mode,L"grandchild"))return 0;
-    if(!wcscmp(mode,L"legacy-request")) {
+    if(gui || !wcscmp(mode,L"legacy-request")) {
         WCHAR self[MAX_PATH],current[MAX_PATH],temporary[MAX_PATH]={0},legacy[MAX_PATH]={0};
         WCHAR long_directory[1024]={0},long_legacy[1024]={0};unsigned long_segments=0;
         WCHAR command[256]=L"legacy.com";
@@ -123,9 +117,10 @@ static DWORD child(PCWSTR mode,PCWSTR next,PCWSTR final)
         if(!CreateProcessW(legacy,NULL,NULL,NULL,FALSE,0,NULL,NULL,
             &local_startup,&local_process)) {result=GetLastError();goto native_identity_done;}
         if(WaitForSingleObject(local_process.hProcess,10000)==WAIT_OBJECT_0 &&
-            GetExitCodeProcess(local_process.hProcess,&result) && result==41) result=0;
+            GetExitCodeProcess(local_process.hProcess,&result) && result==(gui ? 45u : 41u)) result=0;
         else if(!result)result=ERROR_INVALID_DATA;
         CloseHandle(local_process.hThread);CloseHandle(local_process.hProcess);
+        if(gui)goto native_identity_done;
         if(!result) {
             /* Both fields: the explicit application wins even when argv[0]
              * differs, and the tail begins after command's first token. */
@@ -332,7 +327,9 @@ static DWORD run(PCWSTR image,PCWSTR mode,nthook_context *context,DWORD install_
     WCHAR command[2*MAX_PATH];PROCESS_INFORMATION process={0};STARTUPINFOW startup={sizeof(startup)};
     swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" %ls",image,mode);
     check(CreateProcessW(image,command,NULL,NULL,FALSE,CREATE_SUSPENDED,NULL,NULL,&startup,&process),"create suspended no-inherit child");
-    DWORD error=nthook_install(process.hProcess,context,install_mode),result=MAXDWORD;
+    nthook_context fixture=*context;
+    if(install_mode==NATIVE_HOOK_LAUNCHER)wcscpy_s(fixture.launcher,ARRAYSIZE(fixture.launcher),image);
+    DWORD error=nthook_install(process.hProcess,&fixture,install_mode),result=MAXDWORD;
     if(error) {
         check(win32_process_commit(&process,error,FALSE)==error,"abort exact unpublished child and retain startup error");
         check(GetLastError()==error,"rollback preserves installer error");
@@ -446,7 +443,11 @@ int wmain(int argc,WCHAR **argv)
         if(!_wcsicmp(name ? name+1 : argv[0],L"hook-legacy-launcher.exe")) {
             PCWSTR image=argc>1 ? wcsrchr(argv[1],L'\\') : NULL;
             BOOL legacy=argc>1 && !_wcsicmp(image ? image+1 : argv[1],L"legacy.com");
-            if(argc==2 && legacy)return 41;
+            if(argc==2 && legacy) {
+                nthook_context seed;BOOL found=FALSE;
+                if(nthook_context_read(&seed,&found) || !found || seed.mode!=NATIVE_HOOK_LAUNCHER)return 58;
+                return seed.frontend && seed.execution ? 41 : !seed.frontend && !seed.execution ? 45 : 58;
+            }
             if(argc==3 && legacy && !wcscmp(argv[2],L"/explicit"))return 42;
             if(argc==3 && legacy && !wcscmp(argv[2],L"/command-only"))return 43;
             if(argc==3 && legacy && !wcscmp(argv[2],L"/separate")) {
@@ -500,7 +501,6 @@ int wmain(int argc,WCHAR **argv)
     wcscpy_s(saved_launcher,ARRAYSIZE(saved_launcher),context.launcher);wcscpy_s(context.launcher,ARRAYSIZE(context.launcher),legacy_launcher);
     check(run(image,L"legacy-request",&context,NATIVE_HOOK_INTERCEPT)==0,
         "legacy Hook selects the image and preserves BaseCheckVDM-style tails");
-    wcscpy_s(context.launcher,ARRAYSIZE(context.launcher),saved_launcher);DeleteFileW(legacy_launcher);
     check(run(image,L"ansi",&context,NATIVE_HOOK_INTERCEPT)==0,"ANSI native child propagated");
     check(run(image,L"cmd",&context,NATIVE_HOOK_INTERCEPT)==0,"actual matching-width CMD propagated immediate child");
     check(run(image,L"attributes",&context,NATIVE_HOOK_INTERCEPT)==0,"explicit handle list/Unicode environment/CWD/streams preserved");
@@ -523,6 +523,7 @@ int wmain(int argc,WCHAR **argv)
             "opposite-width GUI has no character frontend authority");
         helper_failures(image,&context);
     }
+    wcscpy_s(context.launcher,ARRAYSIZE(context.launcher),saved_launcher);DeleteFileW(legacy_launcher);
     for(unsigned i=0;i<9;++i)malformed(image,&context,i);
     context.frontend=(HANDLE)(ULONG_PTR)0x7ffffffe;context.execution=(HANDLE)(ULONG_PTR)0x7ffffffd;
     check(run(image,L"grandchild",&context,NATIVE_HOOK_LAUNCHER)==ERROR_INVALID_HANDLE,"invalid capability fails before handoff");

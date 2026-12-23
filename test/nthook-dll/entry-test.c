@@ -104,7 +104,7 @@ int main(void)
     context_frontend = TRUE;
     CHECK(DllMain(instance, DLL_PROCESS_ATTACH, NULL) && attaches == 2);
     CHECK(!broker_run16_id);
-    CHECK(NthookContextFlags() == (NATIVE_HOOK_INTERCEPT | 0x100u));
+    CHECK(nthook_process_context.mode == NATIVE_HOOK_INTERCEPT && nthook_process_context.frontend);
 
     context_found = FALSE;
     fixture_image = L"C:\\Windows\\System32\\rundll32.exe";

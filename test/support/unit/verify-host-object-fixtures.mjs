@@ -208,6 +208,16 @@ Object.assign(profiles, {
         cases: [one('basesrv-reservation-test', ['PASS abandoned child process exited before reservation release'],
             { args: () => ['--abandon-child'], kind: 'host-integration' })]
     },
+    'ntsrv-native-replay': {
+        arches: ['x86', 'x64'], productGraph: {x86: 'worker', x64: 'service'}, target: 'native-observation-fixture.exe',
+        cases: [one('native-observation-fixture', ['PASS live native tree'], {
+            kind: 'host-integration', source: 'test/integration/ntsrv/native_observation_fixture.c' })]
+    },
+    'nthook-install': {
+        arches: ['x86', 'x64'], productGraph: {x86: 'worker', x64: 'hook'}, target: 'nthook-install-test.exe',
+        cases: [one('nthook-install-test', ['NTHOOK-INSTALL-PASS'], { kind: 'host-integration', shortCwd: true,
+            timeout: 120000, source: 'test/integration/nthook_install_test.c' })]
+    },
     'ntsrv-observe-worker-exit': {
         arches: ['x64'], productGraph: { x64: 'service' }, target: 'dos-observation-fixture.exe',
         cases: [one('dos-observation-fixture', ['PASS dead-worker retirement preserves the native observation'],
