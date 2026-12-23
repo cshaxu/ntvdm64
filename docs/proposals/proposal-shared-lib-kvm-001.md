@@ -1,7 +1,7 @@
 # Shared Lib/KVM migration, new NTCON and one text publication path
 
 Owner-directed T514 scope. [Current](../states/CURRENT.md) owns admission.
-Import the four complete trees from SoftPC b6a183ee6ac81c4e2ae9edccdc48310f3fe7d29a
+Import the four complete trees from SoftPC b1e72c7ba0983c043c4b86f0879a1c40751d3522
 as layer A, preserving content, tests, licenses, manifests and LF. KVM depends
 only on Lib and platform services. Never build or test against a sibling
 checkout. No local patches in the imported trees. Report upstream defects
@@ -10,11 +10,13 @@ compat and non-mvdm. Preserve session, logon and instance isolation.
 
 ## S1 baseline
 
-NTVDM64 cd23ef60a8 on main, one worktree. Five unrelated planning files
+NTVDM64 cd23ef60a8 on main, one worktree. Unrelated planning files
 remain outside this task. Reuse [S40](../etc/evidence/t513-s40.md),
 [S41](../etc/evidence/t513-s41.md), [S42](../etc/evidence/t513-host-closures.md)
 and [T512 timing definitions](../etc/evidence/t512-s4.md). Historical
 performance samples are not current-package measurements.
+
+Initial S1 pin b6a183ee6ac81c4e2ae9edccdc48310f3fe7d29a
 
 | Tree | Object | Files | SHA256 entries | C/H/INC lines |
 | --- | --- | ---: | ---: | ---: |
@@ -32,7 +34,7 @@ complexity, loss of coverage, macro packing or performance regressions.
 
 ## S1 input blocker
 
-Source proof at the pin, no runtime or performance claim. Today
+Historical source proof at b6a183ee, no runtime or performance claim. Today
 NTCON frontend_session.c:95–118 reads native records and window_keyboard.c:19–50
 forwards the current or saved record when the chord is not consumed.
 Consider two alternative KEY_EVENT inputs injected by WriteConsoleInputW.
@@ -60,6 +62,26 @@ Separately, src/lib/console-broker/win32/console.c:80–180 changes buffers
 and flushes input on activation and deactivation. Keep the lease across
 worker changes. Test pending records on actual frontend transitions and
 root restore before concluding that the flush is safe.
+
+### Resolution and S2 import
+
+SoftPC feb62a2c and b1e72c7b carry original control state, UTF-16 unit,
+scan, virtual key, repeat and direction alongside the physical projection.
+console_keyboard_lifetime_smoke.c verifies both Space records, sided
+modifiers, locks, surrogate pairs and releases. The owner accepted input
+isolation on real cooked/raw ownership changes. Preserve pending records
+on worker changes within one Raw Console. This supersedes the original
+blocker. Product integration remains a separate gate.
+
+| Tree | Imported Git tree | Files | Verified hashes | C/H/INC lines |
+| --- | --- | ---: | ---: | ---: |
+| src/lib | 7ee08ac2e138f8a47d41aa3862127c085e190ba3 | 100 | 99 | 6284 |
+| src/kvm | a0ce8b94ee972148d95fc514ab61b88f4887bd05 | 65 | 64 | 5025 |
+| test/lib | d5b4013883865b9e7ffb71df26bc49338de93533 | 66 | 65 | 6227 |
+| test/kvm | 334e8309707b0a5cae6b50de54b838001f481d4e | 44 | 43 | 7168 |
+
+The four destination index trees match upstream. Imported production
+is 11309 lines (+5017 vs legacy), tests 13395 (+7427).
 
 ## S1 downstream contracts
 
