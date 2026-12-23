@@ -23,8 +23,7 @@ static int emit(int index,int split)
 #include "ntvwm-exe/console_state.h"
 #include "ntvwm-exe/native_console_text_frame.h"
 #include "../ntcon/session_test.h"
-#include "ntcon-exe/window_frame.h"
-#include "kvm/window/render.h"
+#include "kvm/window/win32/presentation.h"
 #include "ntvwm-exe/native_process.h"
 static FILE *logfile;
 static unsigned checks,failures;
@@ -53,17 +52,17 @@ static BOOL producer(const char *exe,HANDLE out,int index,int split)
     GetExitCodeProcess(pi.hProcess,&result);CloseHandle(pi.hThread);CloseHandle(pi.hProcess);
     return result==0;
 }
-static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,void *owner,
+static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,
     const char *name,WORD *attributes)
 {
     ntvwm_capture capture={0};CHAR_INFO cells[2000],oracle[2000],shown[2000];
     CONSOLE_SCREEN_BUFFER_INFOEX info={sizeof(info)},projected={sizeof(projected)};
-    console_text_style font={0};console_video_description description;frontend_video video={0};
+    console_text_style font={0};console_video_description description;
     kvm_window_frame_storage *frame=calloc(1,sizeof(*frame));BYTE *payload=NULL;
     DWORD error,count=0,offset=0;SMALL_RECT region;COORD size={80,25},zero={0,0};
     unsigned i,x,y;lib_u32 width,height,*pixels=NULL;lib_bool valid=0;kvm_window_rect changed;
+    kvm_win32_window_context raster={0};
     CHECK(frame!=NULL);if(!frame)return;
-    CHECK(frontend_session_bind(frontend,owner,TRUE)==0);
     CHECK(GetConsoleScreenBufferInfoEx(source,&info));
     region=(SMALL_RECT){0,0,79,24};CHECK(ReadConsoleOutputW(source,oracle,size,zero,&region));
     HANDLE owned;
@@ -80,16 +79,30 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,void
     capture.cursor.bVisible=FALSE;
     error=ntvwm_text_frame_pack(&capture.info,&capture.cursor,cells,2000,&font,&description,&payload);
     CHECK(error==0);if(error)goto done;
-    CHECK(frontend_video_begin(&video,1,&description)==0);
-    CHECK(frontend_video_data(&video,1,0,payload,description.bytes)==0);
-    CHECK(frontend_window_decode_frame(&video,frame)==0);
+    DWORD id=frontend->video.serial+1;
+    error=fixture_publish(frontend,id,&description,payload);
+    CHECK(!error);if(error)goto done;
+    CHECK(fixture_drain(frontend)==0);
+    error=kvm_publisher_copy_published_frame(&frontend->publisher,1,frame)?0:ERROR_INVALID_DATA;
+    CHECK(!error);if(error)goto done;
     CHECK(kvm_window_frame_size(&frame->frame,&width,&height));
     pixels=calloc((size_t)width*height,sizeof(*pixels));CHECK(pixels!=NULL);if(!pixels)goto done;
-    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,NULL));
-    CHECK(frontend_session_publish(frontend,owner,&video,TRUE,NULL,(SMALL_RECT){0})==0);
+    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,&raster.logic));
+    /* Commit native W cells over the handed-off font. This transaction has
+       no VIDEO_DATA, and must acknowledge the new revision. */
+    console_io_reply r={.data=(BYTE *)shown};
+    console_io_request begin={.operation=CONSOLE_IO_PUBLICATION_BEGIN};
+    console_io_request write={.operation=CONSOLE_IO_WRITE_CELLS_W,.bytes=sizeof(cells),.data=(BYTE *)cells,
+        .state={.width=80,.height=25,.right=79,.bottom=24}};
+    console_io_request end={.operation=CONSOLE_IO_PUBLICATION_END,.bytes=sizeof(console_native_palette),
+        .data=(BYTE *)description.palette,.state={.mode=id+1,.x=-1,.y=-1}};
+    console_io_request barrier={.operation=CONSOLE_IO_PRESENT_BARRIER,.state.mode=id+1};
+    CHECK(!fixture_send(frontend,&begin,&r));
+    CHECK(!fixture_send(frontend,&write,&r));
+    CHECK(!fixture_send(frontend,&end,&r));
+    CHECK(!fixture_send(frontend,&barrier,&r));
     CHECK(GetConsoleScreenBufferInfoEx(visible,&projected));
-    region=(SMALL_RECT){projected.srWindow.Left,projected.srWindow.Top,
-        (SHORT)(projected.srWindow.Left+79),(SHORT)(projected.srWindow.Top+24)};
+    region=(SMALL_RECT){0,0,79,24};
     CHECK(ReadConsoleOutputW(visible,shown,size,zero,&region));
     CHECK(!memcmp(projected.ColorTable,info.ColorTable,sizeof(info.ColorTable)));
     for(i=0;i<16;++i)CHECK(description.palette[i]==rgb(info.ColorTable[i]) && frame->data.text->text_palette[i]==rgb(info.ColorTable[i]));
@@ -102,20 +115,34 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,void
         if(cells[y*80+x].Char.UnicodeChar>=32 && cells[y*80+x].Char.UnicodeChar<127)
             CHECK(shown[y*80+x].Char.UnicodeChar==cells[y*80+x].Char.UnicodeChar);
     }
+    /* Sample the post-handoff publication independently. Matching glyphs
+       must still use the inherited VGA bank after a Unicode-only commit. */
+    if(!kvm_publisher_copy_published_frame(&frontend->publisher,1,frame) ||
+       !frame->frame.text || frame->frame.text->text_columns!=80 || frame->frame.text->text_rows!=25 ||
+       frame->frame.text->font_height!=16){CHECK(FALSE);goto done;}
+    valid=0;
+    memset(pixels,0,width*height*sizeof(*pixels));
+    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,&raster.logic));
+    for(i=0;i<2000;++i){
+        WCHAR ch=cells[i].Char.UnicodeChar;
+        WORD a=cells[i].Attributes&255;
+        if(ch<32 || ch>=127)continue;
+        unsigned index=(i/80)*16*width+(i%80)*8;
+        CHECK(pixels[index]==rgb(info.ColorTable[a&15]) && pixels[index+1]==rgb(info.ColorTable[a>>4]));
+    }
     fprintf(logfile,"CASE %s",name);
     for(i=0;i<3;++i){WORD a=cells[i].Attributes&255;attributes[i]=a;
         fprintf(logfile," cell%u=U+%04x/attr%02x/fg%06lx/bg%06lx",i,cells[i].Char.UnicodeChar,a,rgb(info.ColorTable[a&15]),rgb(info.ColorTable[a>>4]));}
     fprintf(logfile," capture=production console=production window=production-pixels\n");
 done:
-    /* Session retains the video pointer until acknowledged unbind. */
-    CHECK(frontend_session_bind(frontend,owner,FALSE)==0);
-    ntvwm_capture_end(&capture);frontend_video_dispose(&video);
+    CHECK(!win32_window_destroy_surface(&raster.masks));
+    ntvwm_capture_end(&capture);
     if(payload)HeapFree(GetProcessHeap(),0,payload);free(pixels);kvm_window_frame_release(frame);free(frame);
 }
-static void raw_outputs(const char *exe,const char *root)
+static void raw_outputs(const char *exe,const char *prefix)
 {
     char path[2048],actual[256]={0};HANDLE file,read_pipe,write_pipe;DWORD count,mode;
-    sprintf_s(path,sizeof(path),"%s.raw",root);
+    sprintf_s(path,sizeof(path),"%s.raw",prefix);
     file=CreateFileA(path,GENERIC_READ|GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE);if(file==INVALID_HANDLE_VALUE)return;
     CHECK(!GetConsoleMode(file,&mode));CHECK(producer(exe,file,2,1));
@@ -129,13 +156,15 @@ static void raw_outputs(const char *exe,const char *root)
 }
 static int verify(const char *report,const char *writer)
 {
-    frontend_session *frontend=NULL;HANDLE input=NULL,visible=NULL,source=INVALID_HANDLE_VALUE;
+    frontend_session *frontend=NULL;HANDLE input=NULL,visible=NULL,original=NULL,source=INVALID_HANDLE_VALUE;
     CONSOLE_SCREEN_BUFFER_INFOEX palette={sizeof(palette)},initial={sizeof(initial)},restored={sizeof(restored)};
-    DWORD count;WORD complete[4][3]={{0}},attrs[3]={0};int owner=0,index,split,pass;char name[80];
+    DWORD count;WORD complete[4][3]={{0}},attrs[3]={0};int index,split,pass;char name[80];
     if(fopen_s(&logfile,report,"wx"))return 2;
     CHECK(frontend_session_create(&frontend)==0);if(!frontend)goto done;
+    CHECK(frontend_session_console(frontend,&input,&original)==0);if(input)CloseHandle(input);
+    CHECK(GetConsoleScreenBufferInfoEx(original,&initial));
+    CHECK(!fixture_attach(frontend));
     CHECK(frontend_session_console(frontend,&input,&visible)==0);if(input)CloseHandle(input);
-    CHECK(GetConsoleScreenBufferInfoEx(visible,&initial));
     source=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
     CHECK(source!=INVALID_HANDLE_VALUE);if(source==INVALID_HANDLE_VALUE)goto done;
     {SMALL_RECT tiny={0,0,0,0},view={0,0,79,24};
@@ -145,7 +174,7 @@ static int verify(const char *report,const char *writer)
     for(pass=0;pass<2;++pass){
         if(pass){for(index=0;index<16;++index)palette.ColorTable[index]=RGB(index*13+5,index*7+11,index*11+3);
             ++palette.srWindow.Right;++palette.srWindow.Bottom;CHECK(SetConsoleScreenBufferInfoEx(source,&palette));
-            inspect(frontend,source,visible,&owner,"palette-only-retained-api-cells",attrs);}
+            inspect(frontend,source,visible,"palette-only-retained-api-cells",attrs);}
         for(index=0;index<5;++index)for(split=0;split<2;++split){
             BOOL vt=index!=4;
             CHECK(SetConsoleMode(source,ENABLE_PROCESSED_OUTPUT|ENABLE_WRAP_AT_EOL_OUTPUT|(vt?ENABLE_VIRTUAL_TERMINAL_PROCESSING:0)));
@@ -157,7 +186,7 @@ static int verify(const char *report,const char *writer)
                 CHECK(ReadConsoleOutputW(source,literal,(COORD){3,1},(COORD){0,0},&area));
                 CHECK(literal[1].Char.UnicodeChar==L'[' && literal[2].Char.UnicodeChar==L'3' && literal[1].Attributes==7);}
             sprintf_s(name,sizeof(name),"palette=%d sequence=%d vt=%d split=%d",pass,index,vt,split);
-            inspect(frontend,source,visible,&owner,name,attrs);
+            inspect(frontend,source,visible,name,attrs);
             if(index<4){if(!split)memcpy(complete[index],attrs,sizeof(attrs));else CHECK(!memcmp(complete[index],attrs,sizeof(attrs)));}
             if(index==0){CHECK(attrs[0]==0x14);CHECK(attrs[1]==0xda);CHECK(attrs[2]==7);}
         }
@@ -165,13 +194,14 @@ static int verify(const char *report,const char *writer)
         {CHAR_INFO cells[2000];SMALL_RECT area={0,0,79,24};
             for(index=0;index<2000;++index){cells[index].Char.UnicodeChar=L'X';cells[index].Attributes=(WORD)(index%256);}
             CHECK(WriteConsoleOutputW(source,cells,(COORD){80,25},(COORD){0,0},&area));
-            inspect(frontend,source,visible,&owner,pass?"api-custom-palette":"api-default-palette",attrs);}
+            inspect(frontend,source,visible,pass?"api-custom-palette":"api-default-palette",attrs);}
     }
     raw_outputs(writer,report);
 done:
     if(source!=INVALID_HANDLE_VALUE)CloseHandle(source);
-    if(frontend)frontend_session_destroy(frontend);
-    if(visible){CHECK(GetConsoleScreenBufferInfoEx(visible,&restored));CHECK(!memcmp(initial.ColorTable,restored.ColorTable,sizeof(initial.ColorTable)));CloseHandle(visible);}
+    if(visible)CloseHandle(visible);
+    if(frontend){ntcon_finish(frontend);CHECK(!frontend_session_destroy(frontend));}
+    if(original){CHECK(GetConsoleScreenBufferInfoEx(original,&restored));CHECK(!memcmp(initial.ColorTable,restored.ColorTable,sizeof(initial.ColorTable)));CloseHandle(original);}
     fprintf(logfile,"RESULT checks=%u failures=%u\n",checks,failures);fclose(logfile);return failures?1:0;
 }
 #endif

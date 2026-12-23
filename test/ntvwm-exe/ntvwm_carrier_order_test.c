@@ -27,10 +27,10 @@ compat_input_readiness *worker_base_input_watch_readiness(worker_base_input_watc
 { (void)watch;record('A');return &readiness; }
 DWORD ntvwm_presentation_input(ntvwm_presentation *p,HANDLE input,DWORD *accepted)
 { (void)p;(void)input;*accepted=1;record('I');return 0; }
-DWORD ntvwm_presentation_end(ntvwm_presentation *p,const console_text_style *font)
-{ (void)p;(void)font;record('E');return paint_error; }
-DWORD ntvwm_presentation_flush(ntvwm_presentation *p,const console_text_style *font)
-{ (void)p;(void)font;record('F');return paint_error; }
+DWORD ntvwm_presentation_end(ntvwm_presentation *p)
+{ (void)p;record('E');return paint_error; }
+DWORD ntvwm_presentation_flush(ntvwm_presentation *p)
+{ (void)p;record('F');return paint_error; }
 void ntvwm_presentation_close(ntvwm_presentation *p){(void)p;record('P');}
 DWORD worker_base_io_close(HANDLE *pipe,HANDLE *peer,HANDLE *ready)
 { (void)pipe;(void)peer;(void)ready;record('R');return 0; }

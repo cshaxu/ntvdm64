@@ -16,8 +16,6 @@ foreach(file IN ITEMS cvidc/c2cpusad.h cvidc/evidgen.h
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${base}/${file}")
 endforeach()
 
-include("${CMAKE_CURRENT_LIST_DIR}/../NativePcFont.cmake")
-ntvdm_native_pc_font("${CMAKE_BINARY_DIR}/frontend-font/native_pc_font.h")
 set(resource "${NTVDM_REPO}/src/mvdm-host/softpc.new/obj.vdm/resource.rc")
 file(READ "${resource}" content)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${resource}")

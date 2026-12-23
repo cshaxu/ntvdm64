@@ -1,90 +1,67 @@
-#include <assert.h>
-#include <limits.h>
-#include <stdio.h>
-#include <string.h>
-#include "window_mouse.h"
-#ifdef NDEBUG
-#error This fixture requires assertions.
-#endif
+#include "input_fixture.h"
 
-typedef struct capture { INPUT_RECORD events[64];DWORD count,error; } capture;
-static DWORD sink(void *context,const INPUT_RECORD *events,DWORD count)
+static console_frame_mouse_input next(frontend_session *s)
 {
-    capture *out=context;
-    if(out->error)return out->error;
-    assert(out->count+count<=ARRAYSIZE(out->events));
-    memcpy(out->events+out->count,events,count*sizeof(*events));out->count+=count;
-    return ERROR_SUCCESS;
+    console_io_input wire;
+    assert(receive_records(s,&wire,1)==1 && wire.type==CONSOLE_INPUT_FRAME_MOUSE);
+    assert(console_frame_mouse_input_valid(&wire.event.frame));
+    return wire.event.frame;
 }
-static console_frame_mouse_input payload(const capture *out,unsigned index)
-{
-    console_frame_mouse_input value;
-    assert(index<out->count && out->events[index].EventType==CONSOLE_INPUT_FRAME_MOUSE);
-    memcpy(&value,&out->events[index].Event,sizeof(value));
-    assert(console_frame_mouse_input_valid(&value));return value;
-}
-static void dos_contract(void)
-{
-    {
-        frontend_window_mouse route={0};capture output={0};
-        assert(frontend_window_mouse_enter(&route,sink,&output)==ERROR_NOT_READY);
-        assert(!frontend_window_mouse_geometry(&route,640,400));
-        output.error=ERROR_BROKEN_PIPE;
-        assert(frontend_window_mouse_enter(&route,sink,&output)==ERROR_BROKEN_PIPE);
-        assert(!route.active && !output.count);
-        output.error=0;
-        assert(!frontend_window_mouse_enter(&route,sink,&output));
-        assert(route.active && !route.source && output.count==1);
-        assert(payload(&output,0).action==CONSOLE_MOUSE_ENTER);
-        assert(!frontend_window_mouse_enter(&route,sink,&output) && output.count==1);
-        assert(!frontend_window_mouse_leave(&route,sink,&output));
-        assert(!route.active && output.count==2);
-        assert(payload(&output,1).action==CONSOLE_MOUSE_LEAVE);
-    }
-    frontend_window_mouse state={0},saved;
-    frontend_window_input input={0};capture out={0};console_frame_mouse_input p;
-    input.event.type=KVM_EVENT_MOUSE;input.event.source_identity=17;
-    input.event.data.mouse.relative=TRUE;
-    input.control_state=SHIFT_PRESSED|RIGHT_CTRL_PRESSED;
-    assert(frontend_window_mouse_dispatch(&state,&input,sink,&out)==ERROR_NOT_READY);
-    assert(frontend_window_mouse_geometry(&state,65536,400)==ERROR_INVALID_PARAMETER);
-    assert(!frontend_window_mouse_geometry(&state,640,400));
-    input.event.data.mouse.delta_x=INT_MIN;input.event.data.mouse.delta_y=INT_MAX;
-    saved=state;out.error=ERROR_BROKEN_PIPE;
-    assert(frontend_window_mouse_dispatch(&state,&input,sink,&out)==ERROR_BROKEN_PIPE);
-    assert(!out.count && !memcmp(&state,&saved,sizeof(state)));
-    out.error=0;assert(!frontend_window_mouse_dispatch(&state,&input,sink,&out));
-    assert(out.count==2 && payload(&out,0).action==CONSOLE_MOUSE_ENTER);
-    p=payload(&out,1);assert(p.dx==INT_MIN && p.dy==INT_MAX && !p.buttons);
-    assert(p.width==640 && p.height==400 && p.control==input.control_state);
-    input.event.data.mouse.delta_x=input.event.data.mouse.delta_y=0;
-    input.event.data.mouse.buttons=LIB_MOUSE_BUTTON_RIGHT;
-    assert(!frontend_window_mouse_dispatch(&state,&input,sink,&out));
-    p=payload(&out,2);assert(p.action==CONSOLE_MOUSE_MOVE && p.buttons==2 && !p.dx && !p.dy);
-    input.event.type=KVM_EVENT_INPUT_RESET;saved=state;out.error=ERROR_BROKEN_PIPE;
-    assert(frontend_window_mouse_dispatch(&state,&input,sink,&out)==ERROR_BROKEN_PIPE);
-    assert(!memcmp(&state,&saved,sizeof(state)));
-    out.error=0;assert(!frontend_window_mouse_dispatch(&state,&input,sink,&out));
-    assert(state.active && state.source==17 && !state.buttons && !payload(&out,3).buttons);
-    assert(!frontend_window_mouse_dispatch(&state,&input,sink,&out) && out.count==4);
-    input.event.source_identity=18;
-    assert(frontend_window_mouse_dispatch(&state,&input,sink,&out)==ERROR_INVALID_STATE);
-    input.event.source_identity=17;input.event.type=KVM_EVENT_MOUSE;
-    input.event.data.mouse.wheel_y=1;
-    assert(frontend_window_mouse_dispatch(&state,&input,sink,&out)==ERROR_NOT_SUPPORTED);
-    input.event.type=KVM_EVENT_SOURCE_RETIRED;
-    assert(!frontend_window_mouse_dispatch(&state,&input,sink,&out));
-    assert(!state.active && !state.source && payload(&out,4).action==CONSOLE_MOUSE_LEAVE);
-    assert(!frontend_window_mouse_leave(&state,sink,&out) && out.count==5);
-    input.event.type=KVM_EVENT_MOUSE;input.event.source_identity=18;
-    input.event.data.mouse.wheel_y=0;input.event.data.mouse.buttons=0;
-    assert(!frontend_window_mouse_geometry(&state,320,200));
-    assert(!frontend_window_mouse_dispatch(&state,&input,sink,&out));
-    assert(payload(&out,5).action==CONSOLE_MOUSE_ENTER && payload(&out,6).width==320);
-    puts("PASS DOS mouse converter: copied relative records, atomic enter/move, reset/release, retire/re-entry, source and shape rejection; no guest execution");
-}
+
 int main(void)
 {
-    dos_contract();
+    frontend_session s={0};
+    open_input(&s);
+    assert(!input_geometry(&s,0,400,TRUE) && !s.input.inside && !s.input.count);
+    HANDLE ready=s.input_ready;
+    s.input_ready=NULL;
+    assert(input_geometry(&s,640,400,TRUE)==ERROR_INVALID_HANDLE);
+    assert(!s.input.inside && !s.input.count);
+    s.input_ready=ready;
+    assert(!input_geometry(&s,640,400,TRUE) && s.input.inside);
+    assert(next(&s).action==CONSOLE_MOUSE_ENTER);
+    assert(!input_geometry(&s,640,400,TRUE) && !s.input.count);
+    kvm_input_event e={.type=KVM_EVENT_MOUSE,.source_identity=17};
+    e.data.mouse.relative=TRUE;
+    e.data.mouse.delta_x=INT_MIN;
+    e.data.mouse.delta_y=INT_MAX;
+    DWORD control=SHIFT_PRESSED|RIGHT_CTRL_PRESSED;
+    s.input_ready=NULL;
+    assert(input_event(&s,&e,TRUE,NULL,control)==ERROR_INVALID_HANDLE && !s.input.count);
+    s.input_ready=ready;
+    assert(!input_event(&s,&e,TRUE,NULL,control));
+    console_frame_mouse_input p=next(&s);
+    assert(p.dx==INT_MIN && p.dy==INT_MAX && !p.buttons);
+    assert(p.width==640 && p.height==400 && p.control==control);
+    e.data.mouse.delta_x=e.data.mouse.delta_y=0;
+    e.data.mouse.buttons=LIB_MOUSE_BUTTON_RIGHT;
+    assert(!input_event(&s,&e,TRUE,NULL,0));
+    p=next(&s);
+    assert(p.action==CONSOLE_MOUSE_MOVE && p.buttons==2 && !p.dx && !p.dy);
+    assert(!input_reset(&s) && !next(&s).buttons);
+    assert(!input_reset(&s));
+    console_io_input wire;
+    assert(!receive_records(&s,&wire,1));
+    assert(!input_geometry(&s,640,400,FALSE));
+    assert(next(&s).action==CONSOLE_MOUSE_LEAVE);
+    assert(!input_geometry(&s,640,400,FALSE) && !s.input.count);
+    assert(!input_geometry(&s,320,200,TRUE));
+    p=next(&s);
+    assert(p.action==CONSOLE_MOUSE_ENTER && p.width==320 && p.height==200);
+    e.data.mouse.buttons=0;
+    e.data.mouse.wheel_y=120;
+    assert(!input_event(&s,&e,TRUE,NULL,0));
+    p=next(&s);
+    assert(p.action==CONSOLE_MOUSE_WHEEL && p.dy==120 && !p.dx);
+    e.data.mouse.wheel_y=0;e.data.mouse.wheel_x=-120;
+    assert(!input_event(&s,&e,TRUE,NULL,0));
+    p=next(&s);
+    assert(p.action==CONSOLE_MOUSE_WHEEL && p.dx==-120 && !p.dy);
+    e.data.mouse.wheel_x=0;e.data.mouse.double_click=TRUE;e.data.mouse.buttons=31;
+    assert(!input_event(&s,&e,TRUE,NULL,0));
+    p=next(&s);
+    assert(p.action==CONSOLE_MOUSE_DOUBLE && p.buttons==31);
+    close_input(&s);
+    puts("PASS DOS mouse converter: frame geometry, failed sink, reset, leave, re-entry, wheel and double click");
     return 0;
 }

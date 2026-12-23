@@ -97,8 +97,23 @@ DWORD ntvwm_commit_page(ntvwm_presentation *p,const NativeSample *v,const consol
     if(!e){
         e=grid(p,v);
         if(!e && data)e=ntvwm_presentation_text(p,d,data,d->bytes);
-        DWORD end=emit_op(p,e?CONSOLE_IO_PUBLICATION_ABORT:CONSOLE_IO_PUBLICATION_END,empty,NULL,0);
+        console_native_palette palette;
+        console_io_state commit={0};
+        if(!e && !p->cells_only){
+            if(p->channel.video_serial==MAXDWORD)e=ERROR_ARITHMETIC_OVERFLOW;
+            else{
+                commit.mode=p->channel.video_serial+1;
+                commit.x=v->pointer.X;commit.y=v->pointer.Y;
+                for(int i=0;i<16;i++){
+                    COLORREF color=v->info.ColorTable[i];
+                    palette.rgb[i]=RGB(GetBValue(color),GetGValue(color),GetRValue(color));
+                }
+            }
+        }
+        DWORD end=emit_op(p,e?CONSOLE_IO_PUBLICATION_ABORT:CONSOLE_IO_PUBLICATION_END,
+            commit,commit.mode?&palette:NULL,commit.mode?sizeof(palette):0);
         if(!e)e=end;
+        if(!e && commit.mode)p->channel.video_serial=commit.mode;
     }
     if(!e && !p->cells_only){
         COORD size=v->info.dwSize;

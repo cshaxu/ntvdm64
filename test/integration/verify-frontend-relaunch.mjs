@@ -35,7 +35,7 @@ if (cooked) {
     const lines = ['@echo off'];
     for (let round = 1; round <= rounds; ++round) {
         if (interactive) {
-            lines.push(launcher + ' cmd /d /k echo S10-INTERACTIVE-' + round,
+            lines.push(launcher + ' cmd /d /k echo S10-INTERACTIVE-' + round + '-READY',
                 'if errorlevel 1 (echo S10-INTERACTIVE-FAILURE-' + round + '-code-%errorlevel% & exit /b 81)');
         } else {
             lines.push(launcher + ' cmd /d /c echo S10-NATIVE-' + round, 'if errorlevel 1 exit /b 81',
@@ -48,6 +48,7 @@ if (cooked) {
     fs.writeFileSync(batch, lines.join('\r\n'), { flag: 'wx', encoding: 'ascii' });
     args.push('/c', batch);
     if (interactive) {
+        env.MVDM_OBSERVER_ROUND_PREFIX = 'S10-INTERACTIVE-';
         env.NTVWM_GEOMETRY_ERROR_LOG = report + '.ntvwm-error.txt';
         args.push('--observe-console-input-text', 'exit\r'.repeat(rounds), '--observe-console-line-delay-ms', '0');
     }
@@ -72,6 +73,8 @@ if (cooked) {
 } else {
     const screen = read('.console.txt');
     if (interactive) {
+        assert(observation.some(row => row.includes('milestone-waits=' + rounds + ' ')));
+        assert(observation.includes('scripted-console-input=delivered'));
         assert.match(screen, /S10-INTERACTIVE-FINAL/);
         assert.match(screen, /S10-INTERACTIVE-COMPLETE/);
     } else {

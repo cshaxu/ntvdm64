@@ -108,7 +108,7 @@ int main(void)
                 text=payload+sizeof(console_text_style);
                 CHECK(text[(25*80+40)*2+1]==7 && text[3999*2+1]==(7^0x77));
                 CHECK(page[3999].Attributes==7 && description.kind==CONSOLE_VIDEO_TEXT_FRAME);
-                saved=mouse;motion.buttons=4;
+                saved=mouse;motion.buttons=32;
                 CHECK(ntvwm_mouse_input(&mouse,&motion,events,&event_count)==ERROR_INVALID_DATA);
                 CHECK(!memcmp(&mouse,&saved,sizeof(mouse)));
                 motion=(console_frame_mouse_input){0};motion.action=CONSOLE_MOUSE_LEAVE;
@@ -164,6 +164,20 @@ int main(void)
         CHECK(events[0].Event.MouseEvent.dwButtonState==
             (FROM_LEFT_1ST_BUTTON_PRESSED|RIGHTMOST_BUTTON_PRESSED));
         CHECK(!memcmp(&other,&saved,sizeof(other)));
+        motion.buttons=31;motion.action=CONSOLE_MOUSE_DOUBLE;
+        CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && count==1 &&
+            events[0].Event.MouseEvent.dwButtonState==31 && events[0].Event.MouseEvent.dwEventFlags==DOUBLE_CLICK);
+        motion.action=CONSOLE_MOUSE_WHEEL;motion.dy=-60;saved=mouse;
+        CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && count==1 &&
+            events[0].Event.MouseEvent.dwButtonState==MAKELONG(31,-60) &&
+            events[0].Event.MouseEvent.dwEventFlags==MOUSE_WHEELED && !memcmp(&mouse,&saved,sizeof(mouse)));
+        motion.dx=120;
+        CHECK(ntvwm_mouse_input(&mouse,&motion,events,&count)==ERROR_INVALID_DATA && !count);
+        motion.dy=0;
+        CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && count==1 &&
+            events[0].Event.MouseEvent.dwButtonState==MAKELONG(31,120) &&
+            events[0].Event.MouseEvent.dwEventFlags==MOUSE_HWHEELED && !memcmp(&mouse,&saved,sizeof(mouse)));
+        motion.dx=0;
         saved=mouse;motion.action=CONSOLE_MOUSE_LEAVE;
         CHECK(ntvwm_mouse_input(&mouse,&motion,events,&count)==ERROR_INVALID_DATA && !count);
         CHECK(!memcmp(&mouse,&saved,sizeof(mouse)));

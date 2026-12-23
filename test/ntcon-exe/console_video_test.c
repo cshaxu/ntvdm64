@@ -1,20 +1,33 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "console_fixture.h"
+#include "../integration/ntcon/session_test.h"
 #define REQUIRE(x) do { if (!(x)) {printf("FAIL line=%d\n",__LINE__);return 1;} } while(0)
 
-static DWORD dispatch_frame(frontend_console *owner, console_io_request *request,
+static DWORD dispatch_frame(frontend_session *owner, console_io_request *request,
     console_io_reply *reply, DWORD operation, DWORD serial)
 {
     request->operation=operation;
     request->state.mode=serial;
-    return frontend_console_dispatch(owner,request,reply);
+    *reply=(console_io_reply){.data=reply->data};
+    if(!wire_shape(request))return ERROR_INVALID_DATA;
+    frontend_base_result result={TRUE};
+    reply->error=apply(owner,request,reply,&result);
+    reply->result=!reply->error;
+    return 0;
 }
 
 int main(void)
 {
-    frontend_console owner={0};
+    frontend_session owner={0};
+    DWORD pid;
+    BOOL own=!GetConsoleProcessList(&pid,1);
+    if(own){REQUIRE(AllocConsole());ShowWindow(GetConsoleWindow(),SW_HIDE);}
+    owner.grid.page=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
+    REQUIRE(owner.grid.page!=INVALID_HANDLE_VALUE);
+    owner.grid.view=(SMALL_RECT){0,0,0,0};
+    owner.wake=CreateEventW(NULL,FALSE,FALSE,NULL);
+    REQUIRE(owner.wake && !kvm_publisher_initialize(&owner.publisher));
     console_io_request request={0};
     console_io_reply reply;
     BYTE request_data[64000],reply_data[CONSOLE_IO_TILE_BYTES];
@@ -114,6 +127,8 @@ int main(void)
     REQUIRE(dispatch_frame(&owner,&request,&reply,CONSOLE_IO_VIDEO_BEGIN,4)==0 && reply.result);
     frontend_video_dispose(&owner.video);
     REQUIRE(!owner.video.pending && !owner.video.pixels);
+    grid_dispose(&owner);kvm_publisher_dispose(&owner.publisher);CloseHandle(owner.wake);
+    if(own)FreeConsole();
     puts("PASS production dispatcher: copied frame chunks, atomic publication, stale/text retirement, bounds and teardown; no Window rendering claim");
     return 0;
 }

@@ -19,7 +19,8 @@ implementation units continue to use their own A/B include roots.
 `bootstrap.cmd` builds the selected original generators and native PE and staging
 validation tool in `build/.ninja/build-tools` with MSVC and CMake/Ninja.
 `NTVDM_VSDEVCMD` may select the Visual Studio environment script explicitly.
-`NativePcFont.cmake` verifies the pinned ROM and emits the two bitmap arrays.
+`NativePcFont.cmake` remains a generator test fixture for the pinned ROM.
+NTVWM and NTCON do not generate or link its bitmap arrays.
 `native/cvidc.cmake` uses CMake for the original slot and declaration
 patterns, validated setter offsets and the byte-exact four-file projection.
 Both producers preserve the timestamp of an unchanged output.

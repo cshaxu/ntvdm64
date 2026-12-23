@@ -34,6 +34,7 @@ int mvdm_mouse_input_take(mvdm_mouse_input *queue,Motion *event){
     return 1;
 }
 int console_mouse_input_valid(const console_mouse_input *event){
+    if(event->buttons>3 || event->action>CONSOLE_MOUSE_LEAVE)return 0;
     console_frame_mouse_input wire={event->dx,event->dy,event->width,event->height,0,(BYTE)event->buttons,(BYTE)event->action};
     return console_frame_mouse_input_valid(&wire);
 }
@@ -52,6 +53,9 @@ DWORD mvdm_softpc_mouse_receive(const INPUT_RECORD *record){
     if(!record || record->EventType!=CONSOLE_INPUT_RELATIVE_MOUSE)return ERROR_INVALID_DATA;
     console_mouse_input event;
     memcpy(&event,&record->Event,sizeof event);
+    event.buttons&=3;
+    if(event.action==CONSOLE_MOUSE_WHEEL)return 0;
+    if(event.action==CONSOLE_MOUSE_DOUBLE)event.action=CONSOLE_MOUSE_MOVE;
     return mvdm_softpc_mouse_submit(mvdm_softpc_mouse_current(),&event);
 }
 DWORD mvdm_softpc_mouse_capacity(Mouse *m){

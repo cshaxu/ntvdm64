@@ -578,35 +578,40 @@ static void dismiss_comms_error_dialog_until_seen(void) {
     }
 }
 
-static DWORD WINAPI watch_cells(void *unused) {
+/* An open CONOUT$ handle follows one buffer, not the active display.
+ * Resolve it per snapshot across cooked/raw takeover and restoration.
+ * Read cells by coordinates: a character stream may omit wide trailing cells. */
+static DWORD active_cells(CONSOLE_SCREEN_BUFFER_INFO *info,CHAR_INFO *cells,DWORD capacity,DWORD *mode)
+{
     HANDLE h=CreateFileA("CONOUT$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
+    if(h==INVALID_HANDLE_VALUE)return 0;
+    DWORD count=0;
+    if(GetConsoleScreenBufferInfo(h,info) && info->dwSize.X>0 && info->dwSize.Y>0){
+        COORD grid={info->dwSize.X,(SHORT)min((DWORD)info->dwSize.Y,capacity/info->dwSize.X)};
+        SMALL_RECT area={0,0,(SHORT)(grid.X-1),(SHORT)(grid.Y-1)};
+        if(grid.Y && ReadConsoleOutputW(h,cells,grid,(COORD){0},&area) &&
+           !area.Left && !area.Top && area.Right==grid.X-1 && area.Bottom==grid.Y-1){
+            GetConsoleMode(h,mode);
+            count=(DWORD)grid.X*grid.Y;
+        }
+    }
+    CloseHandle(h);
+    return count;
+}
+
+static DWORD WINAPI watch_cells(void *unused) {
     HANDLE dir_event=NULL;
     char dir_event_name[80];
     (void)unused;
     if(GetEnvironmentVariableA("MVDM_TEST_S34_DIR_EVENT",dir_event_name,sizeof(dir_event_name)))
         dir_event=OpenEventA(EVENT_MODIFY_STATE,FALSE,dir_event_name);
     char path[MAX_PATH];GetEnvironmentVariableA("TEST_CELL_LOG",path,sizeof(path));
-    FILE *f=fopen(path,"w");if(!f)return 1;
+    FILE *f=fopen(path,"w");if(!f){if(dir_event)CloseHandle(dir_event);return 1;}
     DWORD previous=0,begin=GetTickCount();WCHAR data[16000];CHAR_INFO cells[16000];
     while(GetTickCount()-begin<45000) {
         CONSOLE_SCREEN_BUFFER_INFO info;DWORD count=0,hash=2166136261u,mode=0;
-        if(GetConsoleScreenBufferInfo(h,&info)) {
-            SHORT rows;
-            COORD origin={0,0},grid;
-            SMALL_RECT area;
-            if(info.dwSize.X<=0 || info.dwSize.X>16000) {Sleep(40);continue;}
-            rows=(SHORT)min(info.dwSize.Y,16000/info.dwSize.X);
-            if(rows<=0) {Sleep(40);continue;}
-            grid=(COORD){info.dwSize.X,rows};
-            area=(SMALL_RECT){0,0,(SHORT)(grid.X-1),(SHORT)(grid.Y-1)};
-            /* This assertion consumes cells, not a linear character stream.
-             * ReadConsoleOutputCharacterW may omit wide-character trailing
-             * cells; dividing that stream by the buffer width invents shifted
-             * rows and can hide a correctly positioned prompt. */
-            if(!ReadConsoleOutputW(h,cells,grid,origin,&area) ||
-                area.Left!=0 || area.Top!=0 || area.Right!=grid.X-1 ||
-                area.Bottom!=grid.Y-1) {Sleep(40);continue;}
-            count=(DWORD)grid.X*grid.Y;
+        count=active_cells(&info,cells,ARRAYSIZE(cells),&mode);
+        if(count) {
             for(DWORD i=0;i<count;++i)data[i]=cells[i].Char.UnicodeChar;
             if(dir_event && info.dwSize.X>0) {
                 int summary=0,prompt=0;SHORT summary_row=-1,prompt_row=-1;
@@ -629,7 +634,7 @@ static DWORD WINAPI watch_cells(void *unused) {
             }
             for(DWORD i=0;i<count;i++)hash=(hash^data[i])*16777619u;
             hash^=info.dwCursorPosition.X+info.dwCursorPosition.Y*4096u;
-            GetConsoleMode(h,&mode);hash^=mode;
+            hash^=mode;
             if(hash!=previous) {
                 fprintf(f,"t=%lu buffer=%d,%d view=%d,%d,%d,%d cursor=%d,%d mode=%lu\n",GetTickCount()-begin,info.dwSize.X,info.dwSize.Y,info.srWindow.Left,info.srWindow.Top,info.srWindow.Right,info.srWindow.Bottom,info.dwCursorPosition.X,info.dwCursorPosition.Y,mode);
                 for(DWORD row=0;row<count/info.dwSize.X;row++) {
@@ -640,7 +645,7 @@ static DWORD WINAPI watch_cells(void *unused) {
                 fflush(f);previous=hash;
             }
         }Sleep(40);
-    }fclose(f);if(dir_event)CloseHandle(dir_event);CloseHandle(h);return 0;
+    }fclose(f);if(dir_event)CloseHandle(dir_event);return 0;
 }
 
 typedef struct redirector_input_case {

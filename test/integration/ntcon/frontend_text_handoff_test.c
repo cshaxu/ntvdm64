@@ -13,7 +13,7 @@ int main(int argc,char **argv)
     HANDLE input=NULL,output=NULL;
     CONSOLE_SCREEN_BUFFER_INFOEX original={sizeof(original)},current={sizeof(current)};
     CONSOLE_SCREEN_BUFFER_INFOEX before_palette={sizeof(before_palette)};
-    int dos,native;
+    HANDLE raw=NULL;
     if(argc!=2 || fopen_s(&report_file,argv[1],"wx"))return 2;
     copy=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*copy));
     CHECK(copy!=NULL);
@@ -29,13 +29,12 @@ int main(int argc,char **argv)
     CHECK(frontend_session_console(frontend,&input,&output)==0);
     if(input){CloseHandle(input);input=NULL;}
     CHECK(output && GetConsoleScreenBufferInfoEx(output,&original));
-    CHECK(frontend_session_bind(frontend,&dos,TRUE)==0);
-    CHECK(frontend_session_prepare_text(frontend,&dos,(COORD){80,25},NULL)==0);
-    error=frontend_session_enter(frontend,&dos);CHECK(error==0);
-    if(!error) {
-        CHECK(!frontend_session_text_frame_required(frontend));
-        CHECK(frontend_session_read_text_configuration(frontend,0,0,reply)==ERROR_NOT_FOUND);
-        frontend_session_leave(frontend);
+    CHECK(fixture_attach(frontend)==0);
+    CHECK(fixture_prepare(frontend,(COORD){80,25})==0);
+    {
+        CHECK(!frontend->window);
+        CHECK(fixture_config(frontend,0,0,reply)==ERROR_NOT_FOUND);
+
     }
     description.kind=CONSOLE_VIDEO_TEXT_CONFIGURATION;
     description.bytes=sizeof(*style);description.palette[1]=0x123456;
@@ -64,15 +63,15 @@ int main(int argc,char **argv)
         style->font_height=16;
         HeapFree(GetProcessHeap(),0,video.pixels);video.pixels=NULL;
     }
-    CHECK(frontend_session_publish(frontend,&dos,&video,TRUE,NULL,(SMALL_RECT){0})==0);
-    CHECK(frontend_session_bind(frontend,&dos,FALSE)==0);
+    CHECK(fixture_publish(frontend,2,&description,payload)==0);
+    ntcon_finish(frontend);
     /* Destroy the channel storage: retained configuration must be copied. */
     frontend_video_dispose(&video);
-    CHECK(frontend_session_bind(frontend,&native,TRUE)==0);
-    error=frontend_session_enter(frontend,&native);CHECK(error==0);
-    if(!error) {
+    CHECK(fixture_attach(frontend)==0);
+    CHECK(!frontend_session_console(frontend,&input,&raw));CloseHandle(input);
+    {
         while(offset<sizeof(*copy)) {
-            error=frontend_session_read_text_configuration(frontend,offset,revision,reply);
+            error=fixture_config(frontend,offset,revision,reply);
             CHECK(error==0);if(error)break;
             CHECK(reply->state.count==sizeof(*copy) && reply->state.mode && reply->bytes &&
                 reply->bytes<=sizeof(*copy)-offset);
@@ -81,10 +80,10 @@ int main(int argc,char **argv)
         }
         CHECK(offset==sizeof(*copy) && copy->style.font_height==16 && copy->style.attribute_font_select==1);
         CHECK(!memcmp(copy->style.fonts,style->fonts,sizeof(style->fonts)) && copy->palette[1]==0x123456);
-        CHECK(frontend_session_read_text_configuration(frontend,0,revision+1,reply)==ERROR_RETRY);
-        CHECK(frontend_session_read_text_configuration(frontend,sizeof(*copy),revision,reply)==ERROR_INVALID_PARAMETER);
-        CHECK(frontend_session_read_text_configuration(frontend,1,0,reply)==ERROR_INVALID_PARAMETER);
-        frontend_session_leave(frontend);
+        CHECK(fixture_config(frontend,0,revision+1,reply)==ERROR_RETRY);
+        CHECK(fixture_config(frontend,sizeof(*copy),revision,reply)==ERROR_INVALID_PARAMETER);
+        CHECK(fixture_config(frontend,1,0,reply)==ERROR_INVALID_PARAMETER);
+
     }
     /* One text frame owns both indexed cells and its actual 16-entry RGB
      * table. A later configuration-only palette update must recolour the
@@ -100,9 +99,10 @@ int main(int argc,char **argv)
         palette_payload[sizeof(*style)]='X';palette_payload[sizeof(*style)+1]=0x1f;
         CHECK(frontend_video_begin(&palette_video,1,&description)==0);
         CHECK(frontend_video_data(&palette_video,1,0,palette_payload,description.bytes)==0);
-        CHECK(frontend_session_publish(frontend,&native,&palette_video,TRUE,NULL,(SMALL_RECT){0})==0);
+        CHECK(fixture_publish(frontend,palette_video.serial,&description,palette_payload)==0);
+        CHECK(!fixture_drain(frontend));
         current.cbSize=sizeof(current);
-        CHECK(GetConsoleScreenBufferInfoEx(output,&current) &&
+        CHECK(GetConsoleScreenBufferInfoEx(raw,&current) &&
             current.ColorTable[1]==RGB(0x12,0x34,0x56));
         before_palette=current;
         description=(console_video_description){0};
@@ -110,19 +110,21 @@ int main(int argc,char **argv)
         description.bytes=sizeof(*style);description.palette[1]=0x654321;
         CHECK(frontend_video_begin(&palette_video,2,&description)==0);
         CHECK(frontend_video_data(&palette_video,2,0,palette_payload,sizeof(*style))==0);
-        CHECK(frontend_session_publish(frontend,&native,&palette_video,TRUE,NULL,(SMALL_RECT){0})==0);
+        CHECK(fixture_publish(frontend,palette_video.serial,&description,palette_payload)==0);
+        CHECK(!fixture_drain(frontend));
         current.cbSize=sizeof(current);
-        CHECK(GetConsoleScreenBufferInfoEx(output,&current) &&
+        CHECK(GetConsoleScreenBufferInfoEx(raw,&current) &&
             current.ColorTable[1]==RGB(0x65,0x43,0x21));
         CHECK(!memcmp(&current.dwSize,&before_palette.dwSize,sizeof(current.dwSize)) &&
             !memcmp(&current.srWindow,&before_palette.srWindow,sizeof(current.srWindow)) &&
             !memcmp(&current.dwCursorPosition,&before_palette.dwCursorPosition,sizeof(current.dwCursorPosition)));
     }
-    CHECK(frontend_session_bind(frontend,&native,FALSE)==0);
+    ntcon_finish(frontend);
     HeapFree(GetProcessHeap(),0,payload);
 dispose:
     if(palette_payload)HeapFree(GetProcessHeap(),0,palette_payload);
-    frontend_session_destroy(frontend);frontend_video_dispose(&video);
+    if(raw)CloseHandle(raw);
+    CHECK(!frontend_session_destroy(frontend));frontend_video_dispose(&video);
     frontend_video_dispose(&palette_video);
     if(output) {
         current.cbSize=sizeof(current);

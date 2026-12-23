@@ -8,7 +8,9 @@ static DWORD publish(void *context,const void *data,SIZE_T bytes)
     BYTE *pixels=NULL;
     console_video_description d;
     DWORD e=0;
-    if(!p->cells_only || p->has_handoff_font)e=ntvwm_text_frame_pack(&s->info,&s->cursor,(const CHAR_INFO *)(s+1),
+    /* An embedded VM with a guest font consumes OEM glyphs. An ordinary
+       frontend projects the committed Unicode grid and owns its font. */
+    if(p->cells_only && p->has_handoff_font)e=ntvwm_text_frame_pack(&s->info,&s->cursor,(const CHAR_INFO *)(s+1),
         (DWORD)((bytes-sizeof(*s))/sizeof(CHAR_INFO)),&p->handoff_font,&d,&pixels);
     if(pixels)ntvwm_mouse_compose(s->pointer,&d,pixels);
     if(!e)e=ntvwm_commit_page(p,s,&d,pixels);
@@ -75,7 +77,7 @@ done:
 
 /* The immutable font belongs to one activation. Only metadata and Unicode
  * cells travel through the replaceable publisher slot. */
-DWORD ntvwm_presentation_capture(ntvwm_presentation *p,const console_text_style *font)
+DWORD ntvwm_presentation_capture(ntvwm_presentation *p)
 {
     ntvwm_capture c={0};
     DWORD e=ntvwm_capture_begin(&c);
@@ -83,7 +85,7 @@ DWORD ntvwm_presentation_capture(ntvwm_presentation *p,const console_text_style 
     DWORD total=(DWORD)c.info.dwSize.X*c.info.dwSize.Y;
     SIZE_T bytes=sizeof(NativeSample)+total*sizeof(CHAR_INFO);
     NativeSample s={.info=c.info,.cursor=c.cursor};
-    if(!p->handoff_font.font_height)p->handoff_font=*font;
+    if(!p->handoff_font.font_height)p->handoff_font.font_height=16;
     e=ntvwm_frame_bounds(&s.info,&s.cursor,total,&p->handoff_font);
     ntvwm_mouse mouse=p->mouse;
     if(!e)e=ntvwm_mouse_geometry(&mouse,c.info.srWindow,p->handoff_font.font_height);
@@ -257,7 +259,7 @@ static DWORD return_keys(ntvwm_presentation *p,HANDLE input)
     HeapFree(GetProcessHeap(),0,records);
     return e;
 }
-static DWORD finish(ntvwm_presentation *p,const console_text_style *font,BOOL release)
+static DWORD finish(ntvwm_presentation *p,BOOL release)
 {
     DWORD e=worker_base_publication_active(p->publisher,FALSE);
     if(e)return e;
@@ -268,7 +270,7 @@ static DWORD finish(ntvwm_presentation *p,const console_text_style *font,BOOL re
         if(!e && n)e=ntvwm_input_write(input,batch,n,&written);
     }
     if(!e)for(int i=0;i<8;i++){
-        e=ntvwm_presentation_capture(p,font);
+        e=ntvwm_presentation_capture(p);
         if(e!=ERROR_RETRY)break;
     }
     if(!e && release)e=return_keys(p,input);
@@ -284,5 +286,5 @@ static DWORD finish(ntvwm_presentation *p,const console_text_style *font,BOOL re
     }
     return e;
 }
-DWORD ntvwm_presentation_flush(ntvwm_presentation *p,const console_text_style *font){return finish(p,font,FALSE);}
-DWORD ntvwm_presentation_end(ntvwm_presentation *p,const console_text_style *font){return finish(p,font,TRUE);}
+DWORD ntvwm_presentation_flush(ntvwm_presentation *p){return finish(p,FALSE);}
+DWORD ntvwm_presentation_end(ntvwm_presentation *p){return finish(p,TRUE);}

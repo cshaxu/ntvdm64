@@ -70,7 +70,14 @@ done:
         CONSOLE_SCREEN_BUFFER_INFO info;
         char *cells = NULL;
         DWORD count = 0;
-        if (observer_console_snapshot(output, &info, &cells, &count)) return FALSE;
+        /* The inherited handle may still name the cooked buffer after
+         * NTCON selects Raw. Never accept a stale prompt as a milestone. */
+        output = CreateFileA("CONOUT$", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                             NULL, OPEN_EXISTING, 0, NULL);
+        if (output == INVALID_HANDLE_VALUE) return FALSE;
+        DWORD error = observer_console_snapshot(output, &info, &cells, &count);
+        CloseHandle(output);
+        if (error) return FALSE;
         view->columns = (unsigned)(info.srWindow.Right - info.srWindow.Left + 1);
         view->rows = (unsigned)(info.srWindow.Bottom - info.srWindow.Top + 1);
         if (view->columns > OBSERVER_TEXT_COLUMNS || view->rows > OBSERVER_TEXT_ROWS) {

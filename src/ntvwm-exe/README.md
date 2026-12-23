@@ -27,7 +27,9 @@ only while presenting for active users. Input uses worker-base readiness.
 A frame-relative mouse batch needs one viewport read. Keys need none.
 
 console_state.c owns Console operations. presentation.c manages snapshot,
-input, sampling and drain. native_text.c packs the visible text frame.
+input, sampling and drain. Native output sends Unicode tiles and one
+v34 END carrying serial, palette and pointer. native_text.c packs OEM
+glyphs only for the embedded VM with a handed-off font.
 native_publication.c advances the committed page only after a successful
 publication. A sampled page may be superseded before publication. Compare
 row changes with the committed page. A final flush retains the route when

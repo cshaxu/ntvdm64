@@ -2,212 +2,150 @@
 #include <stdlib.h>
 #include <string.h>
 #include "kvm/window/window_interface.h"
-#include "kvm/window/render.h"
-#include "window_frame.h"
-
-#include "ntvwm-exe/native_console_text_frame.h"
-#include "native_pc_font.h"
-
-/* Test-local capture input, not a second production frame contract. */
-typedef struct run16_native_frame_info {
-    CONSOLE_SCREEN_BUFFER_INFOEX screen;
-    CONSOLE_CURSOR_INFO cursor;
-} run16_native_frame_info;
-
-/* Test adapter only: production NTVWM packing -> common frontend decoder.
- * Keep the established pixel assertions, with no native renderer in NTCON. */
-static DWORD frontend_window_native_frame_pointer(const run16_native_frame_info *info,
-    const CHAR_INFO *cells,SIZE_T count,const POINT *pointer,kvm_window_frame_storage *frame)
-{
-    console_text_style font={0};frontend_video video={0};
-    BYTE *payload=NULL;DWORD error;unsigned bank,glyph;
-    kvm_window_frame_release(frame);font.font_height=14;
-    for(bank=0;bank<2;++bank)for(glyph=0;glyph<256;++glyph)
-        memcpy(font.fonts[bank][glyph],frontend_native_font[glyph],14);
-    error=ntvwm_text_frame_pack(&info->screen,&info->cursor,cells,count,&font,
-        &video.description,&payload);
-    if(error)return error;
-    video.pixels=payload;video.published_serial=1;
-    error=frontend_window_decode_frame(&video,frame);
-    HeapFree(GetProcessHeap(),0,payload);
-    if(error)kvm_window_frame_release(frame);
-    return error;
-}
-static DWORD frontend_window_native_frame(const run16_native_frame_info *info,
-    const CHAR_INFO *cells,SIZE_T count,kvm_window_frame_storage *frame)
-{ return frontend_window_native_frame_pointer(info,cells,count,NULL,frame); }
-
+#include "kvm/window/win32/presentation.h"
+#include <windows.h>
+#include "kvm/session/session_interface.h"
+static lib_status submit(kvm_session *, kvm_session_selection);
+#define kvm_session_request_ack submit
+#include "../integration/ntcon/session_test.h"
+#undef kvm_session_request_ack
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); return 1; } } while (0)
 
 static lib_u32 *text_pixels(const kvm_window_frame_storage *frame,lib_u32 *width,lib_u32 *height)
 {
+    kvm_win32_window_context context={0};
     lib_u32 *pixels;lib_bool valid=LIB_FALSE;kvm_window_rect changed;
     if(!kvm_window_frame_size(&frame->frame,width,height))return NULL;
     pixels=calloc((size_t)*width**height,sizeof(*pixels));
     if(!pixels)return NULL;
-    if(!kvm_window_render_frame(&frame->frame,pixels,*width,*height,&valid,&changed,NULL)) {
+    lib_bool rendered=kvm_window_render_frame(&frame->frame,pixels,*width,*height,&valid,&changed,&context.logic);
+    if(win32_window_destroy_surface(&context.masks) || !rendered) {
         free(pixels);return NULL;
     }
     return pixels;
 }
 
-/* Exercise the real native converter, not only the VT parser. These checks
- * prove occupied-cell bounds and retained input, not font fallback quality.
- * CHAR_INFO cannot represent a base plus combining marks in one cell; S9's
- * terminal-cell adapter must retain that richer input instead of truncating it. */
-static int native_unicode_bounds(kvm_window_frame_storage *frame)
-{
-    static const WCHAR units[][2] = {{L'A', 0}, {0x4e2d, 0}, {0xd83d, 0xde00}, {0x2500, 0}};
-    static const char *names[] = {"ASCII", "CJK replacement", "surrogate replacement", "PC line glyph"};
-    /* Independent bytes from the pinned original V7VGA ROM: A, ?, and 196.
-     * Assert exact pixels, not merely nonempty GDI output. */
-    static const BYTE expected[][14]={
-        {0,0,0x10,0x38,0x6c,0xc6,0xc6,0xfe,0xc6,0xc6,0xc6,0,0,0},
-        {0,0,0x7c,0xc6,0xc6,0x0c,0x18,0x18,0,0x18,0x18,0,0,0},
-        {0,0,0,0,0,0,0,0xff,0,0,0,0,0,0}};
-    unsigned test;
-    for (test = 0; test < 4; ++test) {
-        run16_native_frame_info info = {0};
-        CHAR_INFO cells[4], original[4];
-        unsigned column, x, y, ink = 0, span = (test==1 || test==2) ? 2 : 1;
-        lib_u32 width,height,*pixels;
-        info.screen.dwSize.X = 4; info.screen.dwSize.Y = 1;
-        info.screen.srWindow.Right = 3;
-        info.screen.ColorTable[7] = RGB(255, 255, 255);
-        info.cursor.dwSize = 25;
-        for (column = 0; column < 4; ++column) {
-            cells[column].Char.UnicodeChar = L' ';
-            cells[column].Attributes = 7;
-        }
-        cells[1].Char.UnicodeChar = units[test][0];
-        if (test == 1) {
-            cells[1].Attributes |= COMMON_LVB_LEADING_BYTE;
-            cells[2].Attributes |= COMMON_LVB_TRAILING_BYTE;
-        } else if (test == 2) cells[2].Char.UnicodeChar = units[test][1];
-        memcpy(original, cells, sizeof(cells));
-        CHECK(frontend_window_native_frame(&info, cells, 4, frame) == ERROR_SUCCESS);
-        CHECK(!memcmp(cells, original, sizeof(cells)));
-        CHECK((kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK) && !frame->frame.graphics);
-        pixels=text_pixels(frame,&width,&height);CHECK(pixels && width==32 && height==14);
-        for (y = 0; y < height; ++y) for (x = 0; x < 32; ++x) {
-            DWORD rgb = pixels[y * width + x];
-            unsigned glyph=test==0 ? 0 : test==3 ? 2 : 1;
-            BOOL set=x>=8 && x<16 && (expected[glyph][y]&(0x80>>(x-8)));
-            CHECK(rgb==(set ? 0xffffffu : 0));
-            CHECK(rgb == 0 || rgb == 0xffffff);
-            if (x >= 8 && x < (1 + span) * 8) ink += rgb != 0;
-            else CHECK(rgb == 0);
-        }
-        free(pixels);
-        CHECK(ink != 0);
-        printf("PASS native Unicode carrier: %s has ink within %u cells; source unchanged\n",
-            names[test], span);
-    }
-    puts("PASS exact original V7VGA bitmap pixels, PC line mapping and explicit '?' fallback; wide trailing cell blank, Unicode input unchanged");
-    return 0;
-}
 
-static int native_style_colors(kvm_window_frame_storage *frame)
-{
-    run16_native_frame_info info={0};CHAR_INFO cells[4]={0};unsigned i;
-    lib_u32 width,height,*pixels;
-    info.screen.dwSize=(COORD){4,1};info.screen.srWindow.Right=3;
-    info.screen.ColorTable[7]=RGB(10,20,30);info.screen.ColorTable[15]=RGB(40,50,60);
-    info.cursor.dwSize=25;
-    for(i=0;i<4;++i) {
-        cells[i].Char.UnicodeChar=L' ';
-        cells[i].Attributes=(i<2 ? 7 : 15)|((i&1) ? COMMON_LVB_UNDERSCORE : 0);
-    }
-    CHECK(!frontend_window_native_frame(&info,cells,4,frame));
-    CHECK(!frame->frame.graphics);
-    pixels=text_pixels(frame,&width,&height);CHECK(pixels && width==32 && height==14);
-    for(i=0;i<4;++i) {
-        DWORD rgb=pixels[13*width+i*8];
-        CHECK(rgb==(!(i&1) ? 0 : i<2 ? 0x0a141e : 0x28323c));
-    }
-    free(pixels);
-    puts("PASS shared style byte: underline is independent of foreground intensity");
-    return 0;
-}
-
-/* Drive the real controller with deterministic callback ordering. */
-#include "window_controller.h"
-static lib_status submit(kvm_window *window);
-static DWORD wait_ack(HANDLE event,DWORD timeout);
-#define kvm_window_request_ack submit
-#define WaitForSingleObject wait_ack
-#include "../../src/ntcon-exe/window_controller.c"
-#undef WaitForSingleObject
-#undef kvm_window_request_ack
-
-enum { EARLY, REJECT, FAIL_WINDOW, RETIRE, NO_REPLY };
+enum { EARLY, REJECT, FAIL_WINDOW, CANCEL, BAD_REPLY };
 static unsigned scenario,requests;
-static lib_status submit(kvm_window *window)
+static lib_status submit(kvm_session *kvm,kvm_session_selection target)
 {
-    frontend_window_controller *owner=(void *)window;
-    kvm_input_event event={0};
+    frontend_session *s=(void *)kvm;
+    kvm_input_event event={.type=KVM_EVENT_ACK,.source_identity=1};
     ++requests;
+    if(target!=KVM_SESSION_WINDOW)abort();
     if(scenario==REJECT)return LIB_STATUS_NO_MEMORY;
-    if(scenario==FAIL_WINDOW)failed(owner,1,LIB_STATUS_UNSUPPORTED);
-    if(scenario==EARLY || scenario==RETIRE) {
-        event.type=scenario==EARLY ? KVM_EVENT_ACK : KVM_EVENT_SOURCE_RETIRED;
+    if(scenario==FAIL_WINDOW)failed(s->source+1,1,LIB_STATUS_UNSUPPORTED);
+    else if(scenario==CANCEL)SetEvent(s->stop);
+    else {
+        if(!receive(s->source,&event) || s->awaiting!=2)abort();
+        event.source_identity=2;
+        if(!receive(s->source+1,&event) || s->awaiting!=2)abort();
         event.source_identity=1;
-        if(!receive(owner,&event))return LIB_STATUS_INVALID_ARGUMENT;
+        if(scenario==BAD_REPLY)event.data.ack.status=LIB_STATUS_IO_ERROR;
+        if(!receive(s->source+1,&event))abort();
     }
     return LIB_STATUS_OK;
 }
-static DWORD wait_ack(HANDLE event,DWORD timeout)
-{
-    if(timeout!=10000)abort();
-    return WaitForSingleObject(event,0);
-}
 static int check_ack(void)
 {
-    const DWORD expected[]={0,ERROR_NOT_ENOUGH_MEMORY,ERROR_NOT_SUPPORTED,
-        ERROR_OPERATION_ABORTED,ERROR_TIMEOUT};
-    frontend_window_controller c={0};
-    kvm_input_event event={0};
-    BOOL queued;
-    MSG msg;
+    const DWORD expected[]={0,ERROR_IO_DEVICE,ERROR_OPERATION_ABORTED,ERROR_OPERATION_ABORTED,ERROR_IO_DEVICE};
     for(scenario=0;scenario<ARRAYSIZE(expected);++scenario) {
-        ZeroMemory(&c,sizeof(c));
-        c.view=(void *)&c;
-        c.wake=CreateEventW(NULL,FALSE,FALSE,NULL);
-        c.ack=CreateEventW(NULL,FALSE,FALSE,NULL);
-        CHECK(c.wake && c.ack);
-        frontend_window_input_queue_create(&c.queue);
-        CHECK(!frontend_window_suspend_input(&c,TRUE));
+        frontend_session s={.action=Drain,.window=TRUE,.graphics=TRUE,.sequence=1};
+        s.kvm=(void *)&s;
+        s.source[0].session=s.source[1].session=&s;
+        s.source[1].id=1;s.source[1].window=TRUE;
+        s.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
+        s.ack=CreateEventW(NULL,FALSE,FALSE,NULL);
+        CHECK(s.stop && s.ack);
         requests=0;
-        CHECK(frontend_window_suspend_input(&c,FALSE)==expected[scenario]);
-        CHECK(requests==1 && !!c.queue.suspended==!!expected[scenario]);
-        if(scenario==EARLY) {
-            CHECK(!c.queue.used && WaitForSingleObject(c.ack,0)==WAIT_TIMEOUT);
-            CHECK(!barrier(&c,LIB_STATUS_OK) && requests==2);
-            /* A motion message posted before resumption is still pending. */
-            PeekMessageW(&msg,NULL,0,0,PM_NOREMOVE);
-            CHECK(PostThreadMessageW(GetCurrentThreadId(),WM_APP,0,0));
-            frontend_window_input_queue_suspend(&c.queue,TRUE);
-            frontend_window_input_queue_suspend(&c.queue,FALSE);
-            CHECK(PeekMessageW(&msg,NULL,WM_APP,WM_APP,PM_REMOVE));
-            event.type=KVM_EVENT_MOUSE;
-            event.data.mouse.delta_x=4;
-            CHECK(frontend_window_input_queue_push(&c.queue,&event,&queued) && !queued);
-            event.data.mouse.delta_x=0;
-            event.data.mouse.buttons=1;
-            CHECK(frontend_window_input_queue_push(&c.queue,&event,&queued) && queued);
-            c.queue.resumed=GetTickCount64()-1000;
-            event.data.mouse.delta_x=1;
-            CHECK(frontend_window_input_queue_push(&c.queue,&event,&queued) && queued);
-        } else {
-            event.type=KVM_EVENT_ACK;
-            CHECK(receive(&c,&event));
-            CHECK(barrier(&c,LIB_STATUS_OK)==expected[scenario] && requests==1);
-            CHECK(WaitForSingleObject(c.wake,0)==WAIT_OBJECT_0);
+        CHECK(command(&s)==expected[scenario] && requests==1);
+        if(scenario==EARLY || scenario==REJECT || scenario==BAD_REPLY){
+            kvm_input_event event={.type=KVM_EVENT_ACK,.source_identity=1};
+            CHECK(receive(s.source+1,&event) && WaitForSingleObject(s.ack,0)==WAIT_TIMEOUT);
+            CHECK(command(&s)==expected[scenario] && requests==2);
         }
-        CloseHandle(c.ack);
-        CloseHandle(c.wake);
+        CloseHandle(s.ack);CloseHandle(s.stop);
     }
-    puts("PASS NTCON ACK, suspended motion, failure and late reply");
+    puts("PASS NTCON ACK identity, cancellation, failure and late reply");
+    return 0;
+}
+
+static HANDLE private_page(void)
+{
+    return CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
+}
+static DWORD capture_video(frontend_video *video,kvm_window_frame_storage *frame)
+{
+    frontend_session s={.video=*video};
+    lib_bool produced;
+    if(!video->pixels)return ERROR_NO_DATA;
+    s.grid.page=private_page();
+    DWORD error=grid_stage(&s,&video->description,video->pixels);
+    if(error)fprintf(stderr,"grid_stage failed %lu\n",error);
+    grid_swap(&s);
+    if(!error && (grid_capture(&s,frame,&produced) || !produced))error=ERROR_INVALID_DATA;
+    grid_dispose(&s);
+    return error;
+}
+
+static int native_grid(kvm_window_frame_storage *frame)
+{
+    frontend_session s={0};
+    frontend_grid *g=&s.grid;
+    lib_bool produced;
+    lib_u32 width,height,*pixels;
+    CHAR_INFO cells[8]={0},original[8];
+    CONSOLE_CURSOR_INFO cursor={25,TRUE};
+    g->page=private_page();g->grid_only=TRUE;
+    CHECK(g->page!=INVALID_HANDLE_VALUE && SetConsoleScreenBufferSize(g->page,(COORD){5001,300}));
+    g->config.palette[7]=0x0a141e;g->config.palette[15]=0x28323c;
+    g->view=(SMALL_RECT){4993,299,5000,299};
+    for(int i=0;i<8;++i)cells[i]=(CHAR_INFO){.Char.UnicodeChar=' ',.Attributes=7};
+    cells[0].Char.UnicodeChar='A';
+    cells[1].Char.UnicodeChar=0x4e2d;cells[1].Attributes|=COMMON_LVB_LEADING_BYTE;
+    cells[2].Attributes|=COMMON_LVB_TRAILING_BYTE;
+    cells[3].Char.UnicodeChar=0xd83d;cells[4].Char.UnicodeChar=0xde00;
+    cells[5].Char.UnicodeChar=0x2500;
+    cells[6].Attributes|=COMMON_LVB_UNDERSCORE;
+    cells[7].Attributes=15|COMMON_LVB_UNDERSCORE;
+    memcpy(original,cells,sizeof cells);
+    SMALL_RECT r=g->view;
+    CHECK(WriteConsoleOutputW(g->page,cells,(COORD){8,1},(COORD){0},&r));
+    CHECK(!memcmp(original,cells,sizeof cells));
+    /* The host can duplicate the wide glyph into its trailing cell on write. */
+    CHECK(ReadConsoleOutputW(g->page,original,(COORD){8,1},(COORD){0},&r));
+    CHECK(!grid_capture(&s,frame,&produced) && produced && !frame->frame.graphics);
+    kvm_text_cell *t=frame->data.text->cells;
+    CHECK(t[0]==kvm_text_character('A',7,KVM_TEXT_NARROW));
+    CHECK(t[1]==kvm_text_character(0x4e2d,7,KVM_TEXT_WIDE) && t[2]==kvm_text_character(0,0,KVM_TEXT_TAIL));
+    CHECK(t[3]==kvm_text_character(0x1f600,7,KVM_TEXT_WIDE) && t[4]==t[2]);
+    CHECK(t[5]==kvm_text_character(0x2500,7,KVM_TEXT_NARROW));
+    pixels=text_pixels(frame,&width,&height);
+    CHECK(pixels && width==64 && height==KVM_TEXT_FONT_DEFAULT_HEIGHT);
+    CHECK(pixels[(height-1)*width+48]==0x0a141e && pixels[(height-1)*width+56]==0x28323c);
+    free(pixels);
+    g->pointer=5;
+    CHECK(!grid_capture(&s,frame,&produced) && produced);
+    CHECK(kvm_text_attribute(frame->data.text->cells[3])==(7^0x77));
+    CHECK(ReadConsoleOutputW(g->page,cells,(COORD){8,1},(COORD){0},&r) && !memcmp(cells,original,sizeof cells));
+    CHECK(SetConsoleCursorInfo(g->page,&cursor) && SetConsoleCursorPosition(g->page,(COORD){4,2}));
+    g->view=grid_rect((COORD){120,30});
+    CHECK(!grid_capture(&s,frame,&produced) && produced && frame->data.text->cursor_mode==KVM_CURSOR_HOST);
+    CHECK(frame->data.text->cursor[0].height==(height+3)/4);
+    kvm_window_rect display={0,0,960,30*height},rect;
+    CHECK(kvm_window_cursor_rect(&frame->frame,&display,&rect) && rect.left==32 && rect.right==40 && rect.bottom>rect.top);
+    g->view=grid_rect((COORD){160,96});
+    CHECK(!grid_capture(&s,frame,&produced) && produced && !kvm_window_frame_validate(&frame->frame));
+    CHECK(frame->data.text->text_columns==160 && frame->data.text->text_rows==96);
+    /* Window limits belong to the I/O contract, not to the shared renderer. */
+    console_io_request q={.operation=CONSOLE_IO_WINDOW_RECT,.state={.mode=1,.right=160,.bottom=95}};
+    console_io_reply reply={0};
+    CHECK(grid_op(&s,&q,&reply)==ERROR_INVALID_PARAMETER);
+    q.state.right=159;q.state.bottom=96;
+    CHECK(grid_op(&s,&q,&reply)==ERROR_INVALID_PARAMETER);
+    CHECK(g->view.Right==159 && g->view.Bottom==95);
+    grid_dispose(&s);
     return 0;
 }
 
@@ -222,29 +160,29 @@ int main(void)
     frontend_video video = {0};
     console_video_description description = {9, 2, 4, 1, 8, {0}};
     BYTE dib[8] = {0x80, 0x80, 0xee, 0xee, 0x40, 0, 0xee, 0xee};
-    run16_native_frame_info native = {0};
-    CHAR_INFO *native_cells;
+    /* CREATE_NO_WINDOW prohibits shrinking a buffer. Use a private ConHost. */
+    FreeConsole();
+    CHECK(AllocConsole());ShowWindow(GetConsoleWindow(),SW_HIDE);
     CHECK(frame && pixels);
-    CHECK(native_unicode_bounds(frame) == 0);
-    CHECK(native_style_colors(frame) == 0);
+    CHECK(!native_grid(frame));
     description.palette[1] = 0x2468ac;
     CHECK(frontend_video_begin(&video, 1, &description) == ERROR_SUCCESS);
     CHECK(frontend_video_data(&video, 1, 0, dib, 4) == ERROR_SUCCESS);
-    CHECK(frontend_window_decode_frame(&video, frame) == ERROR_NO_DATA);
+    CHECK(capture_video(&video, frame) == ERROR_NO_DATA);
     CHECK(frontend_video_data(&video, 1, 4, dib + 4, 4) == ERROR_SUCCESS);
-    CHECK(frontend_window_decode_frame(&video, frame) == ERROR_SUCCESS);
+    CHECK(capture_video(&video, frame) == ERROR_SUCCESS);
     CHECK(frame->data.graphics->width == 9 && frame->data.graphics->stride == 9 && frame->data.graphics->height == 2);
     CHECK(frame->data.graphics->pixels[0] == 0x2468ac && frame->data.graphics->pixels[8] == 0x2468ac);
     CHECK(frame->data.graphics->pixels[9] == 0 && frame->data.graphics->pixels[10] == 0x2468ac);
     CHECK(frontend_video_begin(&video, 2, &description) == ERROR_SUCCESS);
-    CHECK(frontend_window_decode_frame(&video, frame) == ERROR_SUCCESS); /* Retain complete frame. */
+    CHECK(capture_video(&video, frame) == ERROR_SUCCESS); /* Retain complete frame. */
     CHECK(frontend_video_text(&video, 3) == ERROR_SUCCESS);
-    CHECK(frontend_window_decode_frame(&video, frame) == ERROR_NO_DATA);
+    CHECK(capture_video(&video, frame) == ERROR_NO_DATA);
     description.width = 3; description.depth = 8;
     description.palette[0xee]=0x123456;description.palette[0x40]=0x654321;
     CHECK(frontend_video_begin(&video, 4, &description) == ERROR_SUCCESS);
     CHECK(frontend_video_data(&video, 4, 0, dib, 8) == ERROR_SUCCESS);
-    CHECK(frontend_window_decode_frame(&video, frame) == ERROR_SUCCESS);
+    CHECK(capture_video(&video, frame) == ERROR_SUCCESS);
     CHECK(frame->data.graphics->pixels[2] == 0x123456 && frame->data.graphics->pixels[3] == 0x654321);
     frontend_video_dispose(&video);
     {
@@ -258,9 +196,9 @@ int main(void)
         payload[sizeof(*style)+(49*80+79)*2+1]=9;
         CHECK(!frontend_video_begin(&video,1,&text));
         CHECK(!frontend_video_data(&video,1,0,payload,16384));
-        CHECK(frontend_window_decode_frame(&video,frame)==ERROR_NO_DATA);
+        CHECK(capture_video(&video,frame)==ERROR_NO_DATA);
         CHECK(!frontend_video_data(&video,1,16384,payload+16384,text.bytes-16384));
-        CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
+        CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         CHECK(frame->data.text->text_rows==50 && frame->data.text->font_height==8);
         valid=LIB_FALSE;
         CHECK(kvm_window_render_frame(&frame->frame,pixels,640,400,&valid,&changed,NULL));
@@ -268,7 +206,7 @@ int main(void)
         CHECK(!frontend_video_begin(&video,2,&text));
         style->font_height=33;
         CHECK(frontend_video_data(&video,2,0,payload,text.bytes)==ERROR_INVALID_DATA);
-        CHECK(video.published_serial==1 && !frontend_window_decode_frame(&video,frame));
+        CHECK(video.published_serial==1 && !capture_video(&video,frame));
         style->font_height=8;style->cursor_start=INT32_MAX;
         CHECK(!frontend_video_begin(&video,3,&text));
         CHECK(frontend_video_data(&video,3,0,payload,text.bytes)==ERROR_INVALID_DATA);
@@ -278,7 +216,7 @@ int main(void)
         payload[sizeof(*style)]=65;payload[sizeof(*style)+1]=9;
         CHECK(!frontend_video_begin(&video,4,&text));
         CHECK(!frontend_video_data(&video,4,0,payload,text.bytes));
-        CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
+        CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         valid=LIB_FALSE;
         CHECK(kvm_window_render_frame(&frame->frame,pixels,640,500,&valid,&changed,NULL));
         CHECK(pixels[19*640+7]==0x123456);
@@ -291,7 +229,7 @@ int main(void)
         style->fonts[1][65][15]=1;
         CHECK(!frontend_video_begin(&video,6,&text));
         CHECK(!frontend_video_data(&video,6,0,payload,text.bytes));
-        CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
+        CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         CHECK(frame->data.text->text_rows==50 && frame->data.text->font_height==16);
         valid=LIB_FALSE;
         CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,&changed,NULL));
@@ -309,7 +247,7 @@ int main(void)
         payload[sizeof(*style)+3999*3+2]=CONSOLE_TEXT_UNDERLINE;
         CHECK(!frontend_video_begin(&video,1,&text));
         CHECK(!frontend_video_data(&video,1,0,payload,text.bytes));
-        CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
+        CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         valid=LIB_FALSE;
         CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,&changed,NULL));
         CHECK(pixels[799*640+639]==0xabcdef && pixels[799*640+631]==0);
@@ -327,7 +265,7 @@ int main(void)
         }
         CHECK(!frontend_video_begin(&video,2,&text));
         CHECK(!frontend_video_data(&video,2,0,payload,text.bytes));
-        CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
+        CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         for(unsigned cell=0;cell<512;++cell) {
             kvm_text_cell mapped=frame->data.text->cells[(cell/80)*frame->data.text->stride+cell%80];
             const lib_u8 *font=kvm_text_symbol(mapped)>=KVM_TEXT_GLYPH_BASE+256 ? frame->data.text->font->secondary : frame->data.text->font->primary;
@@ -335,74 +273,19 @@ int main(void)
             for(unsigned line=0;line<16;++line)
                 CHECK(font[(kvm_text_symbol(mapped)&255)*KVM_WINDOW_FONT_HEIGHT+line]==
                     (BYTE)(cell%256+line));
-            CHECK((kvm_text_attribute(mapped)>>8)==
-                (cell>=256 ? CONSOLE_TEXT_UNDERLINE : 0));
+            CHECK((unsigned)(kvm_text_attribute(mapped)>>8)==
+                (cell>=256 ? (unsigned)CONSOLE_TEXT_UNDERLINE : 0u));
         }
         /* Styles are stored per cell, so a 513th distinct glyph/style
          * combination no longer exhausts the two source font banks. */
         payload[sizeof(*style)+512*3+1]=15;
         CHECK(!frontend_video_begin(&video,3,&text));
         CHECK(!frontend_video_data(&video,3,0,payload,text.bytes));
-        CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
+        CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         CHECK(style->fonts[0][0][15]==15 && style->fonts[1][0][15]==16);
         free(payload);frontend_video_dispose(&video);
         puts("PASS copied DOS text: complete-frame publication, 80x50 dual font, tall glyph text and malformed frame retention");
     }
-    native_cells = calloc(5001u * 300u, sizeof(*native_cells));
-    CHECK(native_cells != NULL);
-    native.screen.dwSize.X = 5001; native.screen.dwSize.Y = 300;
-    native.screen.srWindow.Left = native.screen.srWindow.Right = 5000;
-    native.screen.srWindow.Top = native.screen.srWindow.Bottom = 299;
-    native.screen.ColorTable[2] = RGB(5, 10, 15);
-    native.screen.ColorTable[3] = RGB(21, 22, 23);
-    native.cursor.dwSize = 25;
-    native_cells[5001 * 299 + 5000].Char.UnicodeChar = L' ';
-    native_cells[5001 * 299 + 5000].Attributes = 0x23 | COMMON_LVB_UNDERSCORE;
-    CHECK(frontend_window_native_frame(&native, native_cells, 5001u * 300u, frame) == ERROR_SUCCESS);
-    CHECK(!frame->frame.graphics && frame->data.text->text_columns==1 && frame->data.text->text_rows==1);
-    valid=LIB_FALSE;
-    CHECK(kvm_window_render_frame(&frame->frame,pixels,8,14,&valid,&changed,NULL));
-    CHECK(pixels[0] == 0x050a0f && pixels[13*8] == 0x151617);
-    native.screen.dwCursorPosition.X = 5000; native.screen.dwCursorPosition.Y = 299;
-    native.cursor.bVisible = TRUE;
-    CHECK(frontend_window_native_frame(&native, native_cells, 5001u * 300u, frame) == ERROR_SUCCESS);
-    CHECK(!frame->frame.graphics && frame->data.text->cursor_mode==KVM_CURSOR_HOST);
-    CHECK(frame->data.text->cursor[0].start==10 && frame->data.text->cursor[0].height==4);
-    CHECK(frontend_window_native_frame(&native, native_cells, 1, frame) == ERROR_INVALID_DATA && !(kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK));
-    /* Large backing buffers and large visible viewports are distinct. */
-    native.cursor.bVisible = FALSE;
-    native.screen.srWindow.Left = native.screen.srWindow.Top = 0;
-    native.screen.srWindow.Right = 159;
-    native.screen.srWindow.Bottom = 53;
-    native_cells[5001 * 53 + 159].Char.UnicodeChar = L' ';
-    native_cells[5001 * 53 + 159].Attributes = 0x23 | COMMON_LVB_UNDERSCORE;
-    CHECK(frontend_window_native_frame(&native, native_cells, 5001u * 300u, frame) == ERROR_SUCCESS);
-    CHECK((kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK) && !frame->frame.graphics && frame->data.text->text_columns==160 &&
-        frame->data.text->text_rows==54);
-    valid=LIB_FALSE;
-    CHECK(kvm_window_render_frame(&frame->frame,pixels,1280,756,&valid,&changed,NULL));
-    CHECK(pixels[755 * 1280 + 1279] == 0x151617);
-    native.screen.srWindow.Right=119;native.screen.srWindow.Bottom=29;
-    native.screen.dwCursorPosition=(COORD){4,2};native.cursor.bVisible=TRUE;
-    CHECK(frontend_window_native_frame(&native,native_cells,5001u*300u,frame)==ERROR_SUCCESS);
-    CHECK(!frame->frame.graphics && frame->data.text->text_columns==120 &&
-        frame->data.text->text_rows==30 && frame->data.text->cursor_mode==KVM_CURSOR_HOST);
-    {
-        kvm_window_rect display={0,0,960,420},cursor_rect;
-        CHECK(kvm_window_cursor_rect(&frame->frame,&display,&cursor_rect));
-        CHECK(cursor_rect.left==32 && cursor_rect.right==40 &&
-            cursor_rect.bottom>cursor_rect.top);
-    }
-    native.screen.srWindow.Right=159;native.screen.srWindow.Bottom=95;
-    native.cursor.bVisible=FALSE;
-    CHECK(frontend_window_native_frame(&native,native_cells,5001u*300u,frame)==ERROR_SUCCESS);
-    CHECK(!frame->frame.graphics && frame->data.text->text_columns==160 &&
-        frame->data.text->text_rows==96);
-    native.screen.srWindow.Right = 160;
-    CHECK(frontend_window_native_frame(&native, native_cells, 5001u * 300u, frame) == ERROR_NOT_SUPPORTED && !(kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK));
-    native.screen.srWindow.Right = 159;
-    native.screen.srWindow.Bottom = 96;
-    CHECK(frontend_window_native_frame(&native, native_cells, 5001u * 300u, frame) == ERROR_NOT_SUPPORTED && !(kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK));
     {
         console_video_description text={120,30,360,0,0,{0},CONSOLE_VIDEO_TEXT_FRAME};
         console_text_style *style;BYTE *payload;
@@ -420,7 +303,7 @@ int main(void)
         text.palette[7]=0xffffff;
         CHECK(!frontend_video_begin(&video,11,&text));
         CHECK(!frontend_video_data(&video,11,0,payload,text.bytes));
-        CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
+        CHECK(!capture_video(&video,frame) && !frame->frame.graphics);
         CHECK(kvm_window_frame_size(&frame->frame,&width,&height) && width==960 && height==960);
         CHECK(kvm_window_cursor_rects(&frame->frame,&display,cursors)==2);
         CHECK(cursors[0].top==32 && cursors[0].bottom==34 &&
@@ -431,7 +314,7 @@ int main(void)
         free(payload);frontend_video_dispose(&video);
     }
     puts("PASS native 160-column text; oversized protocol view rejected without font shrinking");
-    free(native_cells);
+    FreeConsole();
     free(pixels); kvm_window_frame_release(frame); free(frame);
     puts("PASS frontend frames: partial/complete/TEXT, monochrome/top-down/padding, native viewport/scrollback/underline/cursor");
     return 0;

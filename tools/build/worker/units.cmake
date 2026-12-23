@@ -153,13 +153,6 @@ worker_unit("obj/tests/base_client_rpc_first.obj" "${NTVDM_REPO}/test/integratio
 worker_link("base-client-rpc-first-test.exe" "/nologo /opt:ref /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib pathcch.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/base_client_rpc_first.obj" "obj/ntvwm/next_command.obj" "worker-base.lib" "obj/common/base_launcher.obj" "obj/common/native_submit.obj" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-handle.lib"
   DEPENDS "ntsrv.exe" "ntvwm.exe")
-worker_unit("obj/frontend/window/window_frame.obj" "${NTVDM_REPO}/src/ntcon-exe/window_frame.c" "${profile_48}")
-worker_unit("obj/frontend/window/window_controller.obj" "${NTVDM_REPO}/src/ntcon-exe/window_controller.c" "${profile_48}")
-worker_unit("obj/frontend/window/window_input_queue.obj" "${NTVDM_REPO}/src/ntcon-exe/window_input_queue.c" "${profile_48}")
-worker_unit("obj/frontend/window/window_keyboard.obj" "${NTVDM_REPO}/src/ntcon-exe/window_keyboard.c" "${profile_48}")
-worker_unit("obj/frontend/window/window_mouse.obj" "${NTVDM_REPO}/src/ntcon-exe/window_mouse.c" "${profile_48}")
-worker_archive("frontend-window.lib"
-  "obj/frontend/window/window_frame.obj" "obj/frontend/window/window_controller.obj" "obj/frontend/window/window_input_queue.obj" "obj/frontend/window/window_keyboard.obj" "obj/frontend/window/window_mouse.obj")
 worker_unit("obj/tests/console_bitmap.obj" "${NTVDM_REPO}/test/compat/console_bitmap_test.c" "${profile_49}")
 worker_link("console-bitmap-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib gdi32.lib"
   INPUTS "obj/tests/console_bitmap.obj" "obj/tests/console_graphics_provider.obj")
@@ -295,7 +288,6 @@ worker_link("base-dispatch-test.exe" "/nologo /subsystem:console /out:$out" "ker
 worker_archive("base-rpc-client-launch.lib"
   "obj/run16/rpc_client_launch.obj" "obj/compat/launch_dispatch.obj")
 worker_unit("obj/run16/stub.obj" "obj/basesrv/service_c.c" "${profile_49}" "obj/basesrv/service.h")
-worker_unit("obj/frontend/console_frontend.obj" "${NTVDM_REPO}/src/ntcon-exe/console_frontend.c" "${profile_49}")
 
 worker_unit("obj/frontend-base/channel.obj" "${NTVDM_REPO}/src/frontend-base/channel.c" "${profile_49}")
 worker_unit("obj/frontend-base/service.obj" "${NTVDM_REPO}/src/frontend-base/service.c" "${profile_49}")
@@ -307,12 +299,11 @@ worker_archive("ntvdm-vm-frontend.lib"
   "obj/worker/vm_frontend.obj" "obj/compat/vm_text.obj")
 worker_unit("obj/tests/vm_frontend.obj" "${NTVDM_REPO}/test/ntvdm-exe/frontend/vm_frontend_test.c" "${profile_49}")
 worker_unit("obj/tests/frontend_base_channel.obj" "${NTVDM_REPO}/test/frontend-base/channel_test.c" "${profile_49}")
-worker_unit("obj/frontend/console_channel.obj" "${NTVDM_REPO}/src/ntcon-exe/console_channel.c" "${profile_49}")
 worker_unit("obj/common/base_launcher.obj" "${NTVDM_REPO}/src/common/base_srv/launcher.c" "${profile_49} /Gy")
 worker_unit("obj/common/native_submit.obj" "${NTVDM_REPO}/src/common/base_srv/native_submit.c" "${profile_49} /Gy")
 worker_unit("obj/common/vdm_launch.obj" "${NTVDM_REPO}/src/common/base_srv/vdm_launch.c" "${profile_39}")
-worker_unit("obj/frontend/session_service.obj" "${NTVDM_REPO}/src/ntcon-exe/session_service.c" "${profile_49}")
-worker_unit("obj/tests/console_frontend_test.obj" "${NTVDM_REPO}/test/integration/ntcon/console_frontend_test.c" "${profile_49}")
+worker_unit("obj/frontend/session_service.obj" "${NTVDM_REPO}/src/ntcon-exe/session_service.c" "${profile_57}")
+worker_unit("obj/tests/console_frontend_test.obj" "${NTVDM_REPO}/test/integration/ntcon/console_frontend_test.c" "${profile_57}")
 worker_link("v7-graphics-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/v7_graphics_test.obj" "obj/compat/dib.obj")
 worker_unit("obj/tests/ntvwm_next_command.obj" "${NTVDM_REPO}/test/ntvwm-exe/ntvwm_next_command_test.c" "${profile_49}")
@@ -320,19 +311,19 @@ worker_link("ntvwm-next-command-test.exe" "/nologo /out:$out" "libcmt.lib libvcr
   INPUTS "obj/tests/ntvwm_next_command.obj" "obj/ntvwm/next_command.obj" "common-codec.lib")
 worker_unit("obj/tests/frontend_window_library.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_library_test.c" "${profile_56}")
 worker_link("frontend-window-library-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_window_library.obj" "frontend-window.lib" "frontend-base.lib" "obj/ntvwm/native_text.obj")
+  INPUTS "obj/tests/frontend_window_library.obj" "frontend-base.lib" "obj/ntvwm/native_text.obj")
 worker_unit("obj/tests/frontend_window_controller.obj" "${NTVDM_REPO}/test/integration/ntcon/frontend_window_controller_test.c" "${profile_56}")
 worker_link("frontend-window-controller-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_window_controller.obj" "frontend-window.lib" "frontend-base.lib" "obj/ntvwm/native_text.obj")
+  INPUTS "obj/tests/frontend_window_controller.obj" "frontend-base.lib" "obj/ntvwm/native_text.obj")
 worker_unit("obj/tests/frontend_window_keyboard.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_keyboard_test.c" "${profile_56} /UNDEBUG")
 worker_link("frontend-window-keyboard-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_window_keyboard.obj" "frontend-window.lib" "frontend-base.lib" "obj/ntvwm/native_text.obj")
+  INPUTS "obj/tests/frontend_window_keyboard.obj" "frontend-base.lib" "obj/ntvwm/native_text.obj")
 worker_unit("obj/tests/frontend_window_mouse.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_mouse_test.c" "${profile_56}")
 worker_link("frontend-window-mouse-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_window_mouse.obj" "frontend-window.lib" "frontend-base.lib" "obj/ntvwm/native_text.obj")
+  INPUTS "obj/tests/frontend_window_mouse.obj" "frontend-base.lib" "obj/ntvwm/native_text.obj")
 worker_link("console-frontend-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/console_frontend_test.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/compat/display.obj")
-worker_unit("obj/tests/console_video.obj" "${NTVDM_REPO}/test/ntcon-exe/console_video_test.c" "${profile_49}")
+  INPUTS "obj/tests/console_frontend_test.obj" "frontend-base.lib" "obj/compat/display.obj")
+worker_unit("obj/tests/console_video.obj" "${NTVDM_REPO}/test/ntcon-exe/console_video_test.c" "${profile_57}")
 worker_link("frontend-base-channel-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/frontend_base_channel.obj" "frontend-base.lib" "lib-pipe.lib")
 worker_link("ntvdm-vm-frontend-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
@@ -342,7 +333,7 @@ worker_link("frontend-base-service-test.exe" "/nologo /out:$out" "libcmt.lib lib
   INPUTS "obj/tests/frontend_base_service.obj" "frontend-base.lib")
 worker_group("frontend-base-unit-fixtures" "frontend-base-channel-test.exe" "frontend-base-service-test.exe")
 worker_link("console-video-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/console_video.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/compat/display.obj")
+  INPUTS "obj/tests/console_video.obj" "frontend-base.lib" "obj/compat/display.obj")
 worker_object_alias("obj/tests/keyboard_history_carrier.obj" "obj/compat/keyboard.obj")
 worker_unit("obj/tests/keyboard_origin.obj" "${NTVDM_REPO}/test/compat/keyboard_origin_test.c" "${profile_49}")
 worker_link("keyboard-origin-test.exe" "/nologo /out:$out" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
@@ -352,11 +343,11 @@ worker_archive("common-codec.lib"
   "obj/common/native_launch.obj")
 worker_unit("obj/ntvwm/native_process.obj" "${NTVDM_REPO}/src/ntvwm-exe/native_process.c" "${profile_49}")
 worker_unit("obj/frontend/frontend_session.obj" "${NTVDM_REPO}/src/ntcon-exe/frontend_session.c" "${profile_57}")
-worker_unit("obj/frontend/main.obj" "${NTVDM_REPO}/src/ntcon-exe/main.c" "${profile_49}")
+worker_unit("obj/frontend/main.obj" "${NTVDM_REPO}/src/ntcon-exe/main.c" "${profile_57}")
 
 worker_unit("obj/lib-win32/file/native_path.obj" "${NTVDM_REPO}/src/lib-win32/file/native_path.c" "${profile_22}")
-worker_unit("obj/frontend/session_arguments.obj" "${NTVDM_REPO}/src/ntcon-exe/session_arguments.c" "${profile_49}")
-worker_unit("obj/tests/frontend_session_arguments.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_session_arguments_test.c" "${profile_49}")
+worker_unit("obj/frontend/session_arguments.obj" "${NTVDM_REPO}/src/ntcon-exe/session_arguments.c" "${profile_57}")
+worker_unit("obj/tests/frontend_session_arguments.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_session_arguments_test.c" "${profile_57}")
 worker_link("frontend-session-arguments-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/frontend_session_arguments.obj" "obj/frontend/session_arguments.obj")
 worker_group("ntcon-local-input-unit-fixtures" "frontend-session-arguments-test.exe" "frontend-window-mouse-test.exe")
@@ -423,9 +414,9 @@ worker_unit("obj/tests/ntvwm_presentation.obj" "${NTVDM_REPO}/test/integration/n
 worker_unit("obj/tests/ntvwm_presentation_provider.obj" "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" "${profile_63}")
 worker_link("ntvwm-presentation-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/ntvwm_presentation.obj" "obj/tests/ntvwm_presentation_provider.obj" "obj/ntvwm/native_publication.obj" "obj/ntvwm/console_state.obj" "obj/ntvwm/native_text.obj" "frontend-base.lib" "worker-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
-worker_unit("obj/tests/frontend_text_handoff.obj" "${NTVDM_REPO}/test/integration/ntcon/frontend_text_handoff_test.c" "${profile_49}")
+worker_unit("obj/tests/frontend_text_handoff.obj" "${NTVDM_REPO}/test/integration/ntcon/frontend_text_handoff_test.c" "${profile_57}")
 worker_link("frontend-text-handoff-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_text_handoff.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/display.obj")
+  INPUTS "obj/tests/frontend_text_handoff.obj" "frontend-base.lib" "obj/compat/display.obj")
 worker_unit("obj/tests/ntvwm_execution_lifetime.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_execution_lifetime_test.c" "${profile_49}")
 worker_link("ntvwm-execution-lifetime-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/ntvwm_execution_lifetime.obj" "obj/ntvwm/execution.obj" "common-base-srv-transport.lib" "obj/ntvwm/native_process.obj" "common-codec.lib" "common-native-hook-installer.lib" "common-native-hook-context.lib" "lib-process-launch.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
@@ -470,17 +461,17 @@ worker_link("ntvwm-capture-race-test.exe" "/nologo /out:$out" "libcmt.lib libvcr
 worker_unit("obj/tests/ntvwm_geometry_handoff.obj" "${NTVDM_REPO}/test/integration/native-console/ntvwm_geometry_handoff_probe.c" "${profile_49}")
 worker_link("ntvwm-geometry-handoff-probe.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/ntvwm_geometry_handoff.obj")
-worker_unit("obj/tests/console_channel_lifetime.obj" "${NTVDM_REPO}/test/integration/ntcon/console_channel_lifetime_test.c" "${profile_49}")
+worker_unit("obj/tests/console_channel_lifetime.obj" "${NTVDM_REPO}/test/integration/ntcon/console_channel_lifetime_test.c" "${profile_57}")
 worker_link("console-channel-lifetime-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/console_channel_lifetime.obj" "frontend-base.lib" "obj/frontend/frontend_session.obj" "frontend-window.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/compat/display.obj")
+  INPUTS "obj/tests/console_channel_lifetime.obj" "frontend-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/compat/display.obj")
 worker_unit("obj/tests/console_frame_failure.obj" "${NTVDM_REPO}/test/integration/ntcon/console_frame_failure_test.c" "${profile_57}")
 worker_link("console-frame-failure-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/console_frame_failure.obj" "frontend-base.lib" "frontend-window.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/compat/display.obj")
-worker_unit("obj/tests/console_pointer_dispatch_test.obj" "${NTVDM_REPO}/test/ntcon-exe/console_pointer_dispatch_test.c" "${profile_49}")
+  INPUTS "obj/tests/console_frame_failure.obj" "frontend-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/compat/display.obj")
+worker_unit("obj/tests/console_pointer_dispatch_test.obj" "${NTVDM_REPO}/test/ntcon-exe/console_pointer_dispatch_test.c" "${profile_57}")
 worker_link("console-pointer-contract-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib"
   INPUTS "obj/tests/console_pointer_dispatch_test.obj" "frontend-base.lib" "obj/compat/display.obj")
 worker_group("ntcon-dispatch-unit-fixtures" "console-video-test.exe" "console-pointer-contract-test.exe")
-worker_unit("obj/tests/console_client_test.obj" "${NTVDM_REPO}/test/integration/native-console/console_client_test.c" "${profile_49}")
+worker_unit("obj/tests/console_client_test.obj" "${NTVDM_REPO}/test/integration/native-console/console_client_test.c" "${profile_57}")
 worker_unit("obj/tests/console_client.obj" "${NTVDM_REPO}/src/ntvdm-exe/win32/console_client.c" "${profile_49}")
 worker_unit("obj/tests/worker_lifecycle.obj" "${NTVDM_REPO}/src/ntvdm-exe/win32/worker_lifecycle.c" "${profile_49}")
 worker_unit("obj/tests/worker_lifecycle_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/win32/worker_lifecycle_test.c" "${profile_49}" "${CMAKE_BINARY_DIR}/obj/basesrv/console-group-exit.inc"
@@ -491,7 +482,7 @@ worker_link("worker-lifecycle-test.exe" "/nologo /opt:ref /out:$out" "onecore.li
     "worker-command-bindings.lib" "softpc-win32-bindings.lib" "softpc-fixture-bindings.lib"
     "ntvdm-vm-frontend.lib" "common-console.lib" "lib-pipe.lib" "lib-handle.lib" "common-root.lib")
 worker_link("console-client-test.exe" "/nologo /opt:ref /out:$out" "onecore.lib pathcch.lib libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib ntdll.lib"
-  INPUTS "obj/tests/console_client_test.obj" "obj/compat/vm_text.obj" "obj/compat/mouse.obj" "obj/compat/command.obj" "worker-command-bindings.lib" "softpc-win32-bindings.lib" "softpc-fixture-bindings.lib" "obj/compat/text_io.obj" "obj/compat/console_window.obj" "obj/compat/host_context.obj" "obj/compat/mouse_binding.obj" "obj/tests/console_client.obj" "obj/compat/console_win32.obj" "obj/compat/vga.obj" "obj/tests/worker_lifecycle.obj" "obj/compat/event_thread.obj" "obj/compat/worker_control.obj" "obj/compat/dib.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "worker-base.lib" "lib-handle.lib" "obj/compat/display.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
+  INPUTS "obj/tests/console_client_test.obj" "obj/compat/vm_text.obj" "obj/compat/mouse.obj" "obj/compat/command.obj" "worker-command-bindings.lib" "softpc-win32-bindings.lib" "softpc-fixture-bindings.lib" "obj/compat/text_io.obj" "obj/compat/console_window.obj" "obj/compat/host_context.obj" "obj/compat/mouse_binding.obj" "obj/tests/console_client.obj" "obj/compat/console_win32.obj" "obj/compat/vga.obj" "obj/tests/worker_lifecycle.obj" "obj/compat/event_thread.obj" "obj/compat/worker_control.obj" "obj/compat/dib.obj" "frontend-base.lib" "worker-base.lib" "lib-handle.lib" "obj/compat/display.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 worker_unit("obj/tests/softpc_text_video.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/softpc_text_video_test.c" "${profile_65}" "${CMAKE_BINARY_DIR}/text-video-owner.inc")
 worker_link("softpc-text-video-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/softpc_text_video.obj")
@@ -555,7 +546,7 @@ worker_link("ntvdm-console-wire-observer.exe" "/nologo /subsystem:console /opt:r
   DEPENDS "generated/ntvdm-wow32-provider.def"
   TIB_CHECK)
 worker_link("frontend-console-wire-observer.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/frontend/main.obj" "obj/frontend/session_arguments.obj" "obj/frontend/session_service.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/tests/console_channel_observed.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "obj/compat/display.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
+  INPUTS "obj/frontend/main.obj" "obj/frontend/session_arguments.obj" "obj/frontend/session_service.obj" "obj/frontend/frontend_session.obj" "frontend-base.lib" "obj/tests/console_channel_observed.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "obj/compat/display.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 worker_unit("obj/worker/package_layout.obj" "${NTVDM_REPO}/src/ntvdm-exe/package_layout.c" "${profile_19}")
 
 worker_unit("obj/adapter-softpc/guest_fs_instances.obj" "${NTVDM_REPO}/src/ntvdm-exe/softpc/guest_fs_instances.c" "/nologo /TC /c /MT /W4 /showIncludes /I \"${NTVDM_REPO}/src\" /O2")
@@ -754,7 +745,7 @@ worker_link("VDMREDIR.dll" "/alternatename:_setAX@4=setAX /alternatename:_setES@
 worker_link("original-softpc-forced-closure.dll" "/nologo /dll /noentry /force:unresolved /force:multiple /out:$out /implib:$out.lib /wholearchive:original-ccpu386.lib /wholearchive:original-softpc-bios.lib /wholearchive:original-softpc-keymouse.lib /wholearchive:original-softpc-system.lib /wholearchive:original-softpc-disks.lib /wholearchive:original-softpc-support.lib /wholearchive:original-softpc-video.lib /wholearchive:original-softpc-cvidc.lib /wholearchive:original-softpc-comms.lib /wholearchive:original-softpc-dos.lib /wholearchive:original-mvdm-dem.lib /wholearchive:original-mvdm-command.lib /wholearchive:original-mvdm-xms.lib /wholearchive:original-mvdm-dpmi32.lib /wholearchive:original-mvdm-host-suballoc.lib /wholearchive:original-mvdm-host-oemuni.lib /wholearchive:original-softpc-base-trace.lib /wholearchive:original-softpc-host-roots.lib /wholearchive:softpc-bindings.lib /wholearchive:softpc-win32-bindings.lib worker-base.lib /wholearchive:monitor-bindings.lib /wholearchive:debugger-bindings.lib /wholearchive:session.lib /wholearchive:mvdm-softpc-effective-address.lib obj/compat/ccpu_host.obj kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib" ""
   INPUTS "original-ccpu386.lib" "original-softpc-bios.lib" "original-softpc-keymouse.lib" "original-softpc-system.lib" "original-softpc-disks.lib" "original-softpc-support.lib" "original-softpc-video.lib" "original-softpc-cvidc.lib" "original-softpc-comms.lib" "original-softpc-dos.lib" "original-mvdm-dem.lib" "original-mvdm-command.lib" "original-mvdm-xms.lib" "original-mvdm-dpmi32.lib" "original-mvdm-host-suballoc.lib" "original-mvdm-host-oemuni.lib" "original-softpc-base-trace.lib" "original-softpc-host-roots.lib" "softpc-bindings.lib" "worker-shell.lib" "worker-command-bindings.lib" "softpc-win32-bindings.lib" "monitor-bindings.lib" "kernel-vdm-printer.lib" "debugger-bindings.lib" "session.lib" "mvdm-softpc-effective-address.lib" "obj/compat/ccpu_host.obj"
   NO_LINK_INPUTS)
-worker_group("ntcon-source-closure" "obj/frontend/main.obj" "obj/frontend/session_arguments.obj" "obj/frontend/session_service.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/frontend/console_channel.obj" "obj/compat/guest_threads.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "obj/compat/display.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib")
+worker_group("ntcon-source-closure" "obj/frontend/main.obj" "obj/frontend/session_arguments.obj" "obj/frontend/session_service.obj" "obj/frontend/frontend_session.obj" "frontend-base.lib" "obj/compat/guest_threads.obj" "base-rpc-client-core.lib" "obj/run16/stub.obj" "obj/compat/display.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib")
 worker_group("ntmon-source-closure" "obj/monitor/main.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib")
 worker_group("run16-source-closure" "obj/run16/entry.obj" "obj/lib-win32/process-image/application.obj" "obj/lib-win32/process-image/application_search.obj" "obj/run16/admission.obj" "obj/common/native_image.obj" "obj/common/base_launcher.obj" "obj/common/native_submit.obj" "obj/common/vdm_launch.obj" "obj/compat/guest_threads.obj" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "common-native-hook-context.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "ntcon.exe")
 worker_group("ntsrv-source-closure" "obj/basesrv/entry.obj" "obj/basesrv/stub.obj" "obj/compat/guest_threads.obj" "opennt-base-server.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")

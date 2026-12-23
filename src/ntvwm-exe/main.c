@@ -8,7 +8,6 @@
 #include "lib-win32/handle/duplicate.h"
 #include "worker-base/connection.h"
 #include "worker-base/input_watch.h"
-#include "native_pc_font.h"
 
 typedef struct native_membership {
     CRITICAL_SECTION *lock;
@@ -19,7 +18,6 @@ typedef struct native_membership {
     HANDLE quit,stop_requested,route_changed,admission_ready,thread;
     ntvwm_presentation *presentation;
     worker_base_input_watch *input_watch;
-    console_text_style font;
     unsigned users,pending;
     BOOL presenting;
     volatile LONG closing,requested;
@@ -45,8 +43,8 @@ DWORD end_io(Carrier *s,DWORD request)
     BOOL release=action==WORKER_IO_RELEASE;
     if(!status && release)status=worker_base_input_watch_bind(s->input_watch,NULL);
     if(!status && s->presenting)
-        status=release ? ntvwm_presentation_end(s->presentation,&s->font)
-                       : ntvwm_presentation_flush(s->presentation,&s->font);
+        status=release ? ntvwm_presentation_end(s->presentation)
+                       : ntvwm_presentation_flush(s->presentation);
     if(request){
         ntvwm_trace_error("hide",request,ntvwm_console_hide(s->carrier));
         --s->users;
@@ -154,7 +152,7 @@ static DWORD presentation_loop(Carrier *state)
             if(wait==WAIT_OBJECT_0+5 && state->pending && !state->presenting)
                 error=activate(state);
             if(wait==WAIT_TIMEOUT && state->presenting && state->users)
-                error=ntvwm_presentation_capture(state->presentation,&state->font);
+                error=ntvwm_presentation_capture(state->presentation);
             LeaveCriticalSection(state->lock);
             if(wait==WAIT_TIMEOUT && error==ERROR_RETRY)continue;
         }
@@ -218,9 +216,6 @@ static void membership_close(Carrier *s)
 
 static DWORD membership_initialize(Carrier *state)
 {
-    state->font.font_height=16;
-    for(unsigned b=0;b<2;b++)for(unsigned i=0;i<256;i++)
-        memcpy(state->font.fonts[b][i],frontend_native_vga_font[i],16);
     HANDLE *events[]={&state->quit,&state->stop_requested,&state->admission_ready,&state->route_changed};
     for(unsigned i=0;i<ARRAYSIZE(events);i++){
         *events[i]=CreateEventW(NULL,i!=3,FALSE,NULL);

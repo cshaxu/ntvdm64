@@ -23,3 +23,8 @@ add_custom_target(shared-frontend-check
 add_test(NAME kvm.integration/kvm_frontend COMMAND shared-frontend)
 set_tests_properties(kvm.integration/kvm_frontend PROPERTIES
   LABELS "integration;kvm;desktop" TIMEOUT 90 RESOURCE_LOCK "native_desktop;interactive")
+
+# Launched directly under the observer to inherit its private ConHost.
+add_executable(shared-viewport "${NTVDM_REPO}/test/integration/ntcon/shared_viewport_test.c")
+target_compile_options(shared-viewport PRIVATE /std:c11)
+target_link_libraries(shared-viewport PRIVATE kvm-session console-broker)

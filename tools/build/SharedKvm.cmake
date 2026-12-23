@@ -18,8 +18,15 @@ endblock()
 
 # Both product linkers invoke link.exe directly. Supply both the archive
 # locations and their file dependencies for each custom image.
-function(shared_frontend_link)
-  if("frontend-window.lib" IN_LIST ARGN)
+function(shared_frontend_link image)
+  # The session is compiled into NTCON and included directly by contract fixtures.
+  set(consumers ntcon.exe frontend-console-wire-observer.exe native-vt-fidelity.exe
+    frontend-window-library-test.exe frontend-window-controller-test.exe
+    frontend-window-keyboard-test.exe frontend-window-mouse-test.exe
+    console-frontend-test.exe console-video-test.exe console-pointer-contract-test.exe
+    frontend-text-handoff-test.exe console-channel-lifetime-test.exe
+    console-frame-failure-test.exe console-client-test.exe)
+  if(image IN_LIST consumers)
     foreach(target kvm-session kvm-window kvm-console kvm-base console-broker console base)
       list(APPEND inputs "$<TARGET_FILE:${target}>")
       list(APPEND dependencies ${target})

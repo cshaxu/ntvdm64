@@ -18,15 +18,23 @@ DWORD ntvwm_mouse_input(ntvwm_mouse *m,const console_frame_mouse_input *f,INPUT_
     *n=0;
     if(!m->ready || !console_frame_mouse_input_valid(f))return ERROR_INVALID_DATA;
     SMALL_RECT r=m->viewport;
-    m->x=limit((LONGLONG)m->x+f->dx,8*(r.Right-r.Left+1));
-    m->y=limit((LONGLONG)m->y+f->dy,m->font_height*(r.Bottom-r.Top+1));
+    BOOL wheel=f->action==CONSOLE_MOUSE_WHEEL;
+    if(!wheel){
+        m->x=limit((LONGLONG)m->x+f->dx,8*(r.Right-r.Left+1));
+        m->y=limit((LONGLONG)m->y+f->dy,m->font_height*(r.Bottom-r.Top+1));
+    }
     m->visible=f->action!=CONSOLE_MOUSE_LEAVE;
     INPUT_RECORD event={.EventType=MOUSE_EVENT,.Event.MouseEvent={
         {(SHORT)(r.Left+m->x/8),(SHORT)(r.Top+m->y/m->font_height)},m->buttons,f->control,MOUSE_MOVED}};
-    if(f->dx || f->dy)out[(*n)++]=event;
-    if(m->buttons!=f->buttons){
-        event.Event.MouseEvent.dwEventFlags=0;
+    if(!wheel && (f->dx || f->dy))out[(*n)++]=event;
+    if(m->buttons!=f->buttons || f->action==CONSOLE_MOUSE_DOUBLE){
+        event.Event.MouseEvent.dwEventFlags=f->action==CONSOLE_MOUSE_DOUBLE?DOUBLE_CLICK:0;
         event.Event.MouseEvent.dwButtonState=m->buttons=f->buttons;
+        out[(*n)++]=event;
+    }
+    if(wheel){
+        event.Event.MouseEvent.dwEventFlags=f->dx?MOUSE_HWHEELED:MOUSE_WHEELED;
+        event.Event.MouseEvent.dwButtonState|=(DWORD)(f->dx?f->dx:f->dy)<<16;
         out[(*n)++]=event;
     }
     return 0;

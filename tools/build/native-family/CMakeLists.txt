@@ -33,11 +33,6 @@ add_custom_command(OUTPUT "${rpc}/rpc_management_c.c" "${rpc}/rpc_management.h"
     "${NTVDM_REPO}/src/common/protocol/rpc_management.idl"
   DEPENDS "${NTVDM_REPO}/src/common/protocol/rpc_management.idl"
     "${NTVDM_REPO}/src/common/protocol/rpc_management.acf" VERBATIM)
-if(NTVDM_COMPONENT MATCHES "^(worker|frontend)$")
-  include("${CMAKE_CURRENT_LIST_DIR}/../NativePcFont.cmake")
-  set(font "${CMAKE_BINARY_DIR}/frontend-font/native_pc_font.h")
-  ntvdm_native_pc_font("${font}")
-endif()
 
 include(../SourceManifest.cmake)
 include(../win32/consumer.cmake)
@@ -78,9 +73,6 @@ function(family_compile unit source flags)
     endif()
     list(APPEND dependencies "${dependency}")
   endforeach()
-  if(flags MATCHES "frontend-font")
-    list(APPEND dependencies "${font}")
-  endif()
   if(dependencies)
     set_property(SOURCE "${source}" APPEND PROPERTY OBJECT_DEPENDS "${dependencies}")
   endif()
@@ -121,7 +113,7 @@ function(family_image output flags)
   endif()
   separate_arguments(options NATIVE_COMMAND "${flags}")
   if(NTVDM_COMPONENT STREQUAL "frontend")
-    shared_frontend_link(${ARGN})
+    shared_frontend_link("${output}")
   endif()
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${output}"
     COMMAND "${CMAKE_LINKER}" ${options} "/out:${output}" "/map:${output}.map" ${inputs}

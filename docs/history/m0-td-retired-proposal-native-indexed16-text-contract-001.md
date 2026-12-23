@@ -30,7 +30,7 @@ The read-only source inspection found that
 [NTVWM capture](../../src/ntvwm-exe/console_state.c) reads `CHAR_INFO` and
 `CONSOLE_SCREEN_BUFFER_INFOEX`, and its
 [text packer](https://github.com/cshaxu/ntvdm64/blob/5644654d3ffaa78a4938d1fa7701b1ea94439395/src/compat/native_console_text_frame.c) transmits colour indices and
-the actual palette. [Window decoding](../../src/ntcon-exe/window_frame.c)
+the actual palette. Window decoding in the former `src/ntcon-exe/window_frame.c`
 retains the palette. In contrast,
 [Console projection](../../src/ntcon-exe/frontend_session.c) copies cell
 attributes without applying the received palette to the visible Console.

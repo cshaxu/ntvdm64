@@ -1100,11 +1100,15 @@ one NTVWM/real Console across DOS intervals. NTCON owns visible presentation,
 display and direct I/O routing only. NTVWM owns its ordinary hidden Console,
 native input/state/member operations, text-frame production and Console closure.
 Screen/cursor transfer must reach the real Console, not just a parser cache.
-Both backends publish text in the exact existing console_video.h ABI: copied
-console_video_description, console_text_style and glyph/attribute byte pairs.
-NTVWM publishes text only, with the same bitmap glyph mapping as NTVDM; no
-native-specific terminal parser or font mapper remains in NTCON. Default fonts
-and active guest font-bank handoff require explicit equivalence tests.
+The v34 frontend protocol commits native Unicode tiles with a serial, palette
+and transient pointer. VGA text carries guest glyphs, fonts and cursor spans.
+The embedded VM retains its OEM handoff contract. NTCON captures the committed
+logical view into one shared KVM publisher. A guest font is reused only for
+exact single-cell matches. KVM owns rendering, input sources and hotkeys.
+The Broker leases a separate Raw buffer anchored at its origin. Switching
+workers retains this lease. Park or return restores the caller's cooked view.
+Ctrl+Alt+I selects the interface, Ctrl+Alt+F toggles Window fullscreen and
+Ctrl+Alt+M releases capture. Consumer ACK and physical observation are distinct.
 Run16 keeps classification, submission and existing GUI startup-only/--wait
 and DOS/native-text direct-completion behavior; it never owns an I/O pump.
 NTSRV owns authenticated backend instances and frontend associations outside

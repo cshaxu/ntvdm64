@@ -400,14 +400,17 @@ int main(int argc,char **argv)
         frontend.input!=INVALID_HANDLE_VALUE);
     CHECK(SetConsoleActiveScreenBuffer(frontend.output));
     stop=CreateEventW(NULL,TRUE,FALSE,NULL);video_wait=CreateEventW(NULL,TRUE,FALSE,NULL);CHECK(stop && video_wait);
+    frontend.session.wake=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(frontend.session.wake);
     create_transport();
     if(variable_video) {
         int result=variable_video_case();
-        CloseHandle(local);CloseHandle(frontend.output);CloseHandle(frontend.input);
+        CloseHandle(local);CloseHandle(frontend.output);CloseHandle(frontend.input);CloseHandle(frontend.session.wake);
         CloseHandle(video_wait);CloseHandle(stop);CloseHandle(fault_reported);
         return result;
     }
     CHECK(!ntvdm_worker_lifecycle_begin(&owner,TRUE));
+    /* Mirror standalone text-worker startup before activating lifecycle callbacks. */
+    mvdm_softpc_exit_rundown=&rundown;
     CHECK(!ntvdm_worker_lifecycle_activate());
     owner.host_context.state=SESSION_STATE_ACTIVE;
     CHECK(!ntvdm_console_client_begin(&owner));CHECK(compat_host_context_bind(&owner.host_context)); bound=&owner;
@@ -815,7 +818,7 @@ int main(int argc,char **argv)
         CHECK(native_get_mode(frontend.input,&input_mode));
         CHECK(SetConsoleMode(keys,input_mode ^ ENABLE_MOUSE_INPUT));
         CHECK(GetConsoleMode(keys,&observed) && observed==(input_mode ^ ENABLE_MOUSE_INPUT));
-        CHECK(native_get_mode(frontend.input,&observed) && observed==(input_mode ^ ENABLE_MOUSE_INPUT));
+        CHECK(native_get_mode(frontend.input,&observed) && observed==input_mode);
         CHECK(SetConsoleMode(keys,input_mode));
     }
     CHECK(FillConsoleOutputCharacterA(remote,'#',3,p,&count) && count==3);
@@ -1127,7 +1130,7 @@ disconnected:
     CHECK(compat_host_context_unbind(&owner.host_context)); bound=NULL;
     CHECK(!owner.console_client);
     CHECK(WaitForSingleObject(server_thread,5000)==WAIT_OBJECT_0);
-    CloseHandle(server_thread);CloseHandle(stop);CloseHandle(video_wait);CloseHandle(remote);CloseHandle(keys);CloseHandle(local);CloseHandle(frontend.output);CloseHandle(frontend.input);
+    CloseHandle(server_thread);CloseHandle(stop);CloseHandle(video_wait);CloseHandle(remote);CloseHandle(keys);CloseHandle(local);CloseHandle(frontend.output);CloseHandle(frontend.input);CloseHandle(frontend.session.wake);
     CloseHandle(readiness);CloseHandle(frontend_process);CloseHandle(broker_shutdown);CloseHandle(broker_console_close);
     CloseHandle(fault_reported);
     puts("PASS client transport, distinct frontend ownership, native error and idle frontend loss");

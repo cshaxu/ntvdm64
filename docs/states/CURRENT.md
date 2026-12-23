@@ -2,16 +2,16 @@
 
 ## Current Work
 
-**Active: M0 T514 S3** — Shared Lib/KVM migration and NTCON reconstruction.
+**Active: M0 T514 S8** — Shared Lib/KVM migration and NTCON reconstruction.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S3 Ordinary Mode, P1 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P2 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
-| Objective | Reconstruct NTCON from an empty directory using one KVM session and publisher. |
+| Objective | Verify the reconstructed frontend, remove duplicate paths and deliver the unified package. |
 | Non-goals | No emulator import, local upstream patches, mirror changes or product ownership in B/C1. |
 | Reference Baseline | S2 package t514s2e, SoftPC b1e72c7ba0983c043c4b86f0879a1c40751d3522. |
 | Files And ABI Surface | Shared Lib/KVM, NTCON, worker and frontend I/O, build, tests and governance. |
@@ -24,6 +24,33 @@
 | Exit Criteria | One physical KVM implementation with equivalent display, hotkeys and root restore. |
 | Original Owner Request | Replace lib-nxvm, rebuild NTCON from empty, unify text production and deliver through standard scripts. |
 | Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
+
+## S8 Delivery Record
+
+[Combined verification](../etc/evidence/t514-s1.md) passed 47/47 in
+t514s8e, from-B Large with both destinations verified. The 1688-line
+frontend exceeds the challenge. Retain the recorded performance and
+interactive Terminal qualifications for owner review.
+
+## S7 Closure Record
+
+[Scoped ACK and lease](../etc/evidence/t514-s1.md) integrated for combined S8 verification.
+
+## S6 Closure Record
+
+[Native W transactions](../etc/evidence/t514-s1.md) integrated for combined S8 verification.
+
+## S5 Closure Record
+
+[Logical grid capture](../etc/evidence/t514-s1.md) integrated for combined S8 verification.
+
+## S4 Closure Record
+
+[Broker input](../etc/evidence/t514-s1.md) integrated for combined S8 verification.
+
+## S3 Closure Record
+
+[KVM frontend](../etc/evidence/t514-s1.md) integrated for combined S8 verification.
 
 ## S2 Closure Record
 

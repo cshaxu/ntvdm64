@@ -1,65 +1,61 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "window_controller.h"
-#include "window_keyboard.h"
+#include "session_test.h"
+#include "kvm/window/window_interface.h"
+#define CHECK(x) do { if(!(x)) { fprintf(stderr,"FAIL line %d error %lu: %s\n",__LINE__,GetLastError(),#x); fflush(stderr);return __LINE__; } } while(0)
 
-/* Fixture snapshot only; production decodes directly into this writer. */
-static DWORD present_fixture(frontend_window_controller *owner,
-    const kvm_window_frame_storage *source,BOOL graphics)
+static DWORD title(frontend_session *s,const char *text)
 {
-    if(!kvm_window_frame_copy(frontend_window_writer(owner),&source->frame))return ERROR_INVALID_DATA;
-    return frontend_window_present(owner,graphics);
+    console_io_request q={.operation=CONSOLE_IO_PUBLISH_TITLE_A,.data=(BYTE *)text,.bytes=(DWORD)strlen(text)+1};
+    return fixture_send(s,&q,&(console_io_reply){0});
 }
-
-#define CHECK(x) do { if(!(x)) { fprintf(stderr,"FAIL line %d error %lu: %s\n",__LINE__,GetLastError(),#x); return __LINE__; } } while(0)
-typedef struct observations {
-    LONG retired; DWORD routes,console_routes; BOOL window,graphics; DWORD consumer_thread;
-    unsigned enter_down,enter_up,alt_down,alt_up,chord_sequence;
-    HANDLE native_input;frontend_keyboard_delivery keyboard;frontend_window_keyboard_state consumed;
-} observations;
-static DWORD deliver_console(void *context,const INPUT_RECORD *records,DWORD count)
+static DWORD modal(frontend_session *s,BOOL hold)
 {
-    observations *seen=context;DWORD written;
-    if(!records) {
-        INPUT_RECORD released;
-        while(frontend_window_keyboard_release_next(&seen->consumed,&released))
-            if(!WriteConsoleInputW(seen->native_input,&released,1,&written) || written!=1)return ERROR_WRITE_FAULT;
-        return GetLastError()==ERROR_NO_DATA ? 0 : GetLastError();
+    console_io_request q={.operation=CONSOLE_IO_WINDOW_MODAL,.state={.mode=hold,.count=1}};
+    DWORD error=fixture_send(s,&q,&(console_io_reply){0});
+    return error?error:fixture_drain(s);
+}
+static DWORD graphics(frontend_session *s,BOOL enable)
+{
+    BYTE pixels[8]={0};
+    console_video_description d={4,2,4,8,8,{0}};
+    DWORD id=s->video.serial+1;
+    console_io_request q={.operation=CONSOLE_IO_VIDEO_TEXT,.state.mode=id};
+    DWORD error=enable?fixture_publish(s,id,&d,pixels):fixture_send(s,&q,&(console_io_reply){0});
+    return error?error:fixture_drain(s);
+}
+static DWORD enter_window(frontend_session *s)
+{
+    DWORD written;
+    INPUT_RECORD key={.EventType=KEY_EVENT,.Event.KeyEvent={TRUE,1,'I',0x17,{0},LEFT_CTRL_PRESSED|LEFT_ALT_PRESSED}};
+    if(!WriteConsoleInputW(s->input_handle,&key,1,&written) || written!=1)return ERROR_WRITE_FAULT;
+    key.Event.KeyEvent.bKeyDown=FALSE;
+    if(!WriteConsoleInputW(s->input_handle,&key,1,&written) || written!=1)return ERROR_WRITE_FAULT;
+    for(unsigned i=0;i<300;++i){
+        if(s->window_input)return fixture_drain(s);
+        Sleep(10);
     }
-    for(DWORD i=0;i<count;i++)
-        if(!frontend_keyboard_accept_record(&seen->consumed,&records[i].Event.KeyEvent))return GetLastError();
-    if(!WriteConsoleInputW(seen->native_input,records,count,&written))return GetLastError();
-    return written==count ? ERROR_SUCCESS : ERROR_WRITE_FAULT;
+    return ERROR_TIMEOUT;
+}
+static int keyboard(frontend_session *s,INPUT_RECORD *records,DWORD count)
+{
+    DWORD n=0;
+    for(unsigned i=0;i<300 && n<count;i++){
+        console_io_input data[16];
+        console_io_request q={.operation=CONSOLE_IO_READ_INPUT,.state.count=ARRAYSIZE(data)};
+        console_io_reply r={.data=(BYTE *)data};
+        CHECK(!fixture_send(s,&q,&r));
+        for(DWORD j=0;j<r.state.count;++j)if(data[j].type==KEY_EVENT){
+            CHECK(n<count);
+            records[n]=(INPUT_RECORD){KEY_EVENT};
+            memcpy(&records[n++].Event,&data[j].event,sizeof(data[j].event));
+        }
+        if(n<count)Sleep(10);
+    }
+    CHECK(n==count);return 0;
 }
 typedef struct window_find { const char *title; HWND window; } window_find;
-static lib_bool input(void *context,const frontend_window_input *copied)
-{
-    observations *seen=context;
-    const kvm_input_event *event=&copied->event;
-    if(!seen->consumer_thread)seen->consumer_thread=GetCurrentThreadId();
-    if(seen->consumer_thread!=GetCurrentThreadId())return LIB_FALSE;
-    if(event->type==KVM_EVENT_SOURCE_RETIRED)InterlockedIncrement(&seen->retired);
-    if(event->type==KVM_EVENT_KEY && event->data.key.key==LIB_KEY_ENTER) {
-        if(event->data.key.pressed) ++seen->enter_down;
-        else ++seen->enter_up;
-        seen->chord_sequence=seen->chord_sequence*5u+(event->data.key.pressed ? 2u : 3u);
-    }
-    if(event->type==KVM_EVENT_KEY && event->data.key.key==LIB_KEY_ALT) {
-        if(event->data.key.pressed) ++seen->alt_down;
-        else ++seen->alt_up;
-        seen->chord_sequence=seen->chord_sequence*5u+(event->data.key.pressed ? 1u : 4u);
-    }
-    if(seen->native_input && frontend_keyboard_dispatch(&seen->keyboard,copied,deliver_console,seen))
-        return LIB_FALSE;
-    return LIB_TRUE;
-}
-static DWORD route(void *context,BOOL window,BOOL graphics)
-{
-    observations *seen=context;
-    ++seen->routes;if(!window)++seen->console_routes;seen->window=window;seen->graphics=graphics;
-    return ERROR_SUCCESS;
-}
 static BOOL CALLBACK find_window(HWND window,LPARAM parameter)
 {
     window_find *found=(window_find *)parameter;
@@ -163,72 +159,63 @@ static int run_on_private_desktop(void)
     fprintf(stderr,"private Window controller test exit=%lu\n",code);
     return (int)code;
 }
+
+static int peer(HANDLE stop)
+{
+    frontend_session *s=NULL;
+    CHECK(!frontend_session_create(&s) && !fixture_attach(s));
+    CHECK(!title(s,"Frontend controller B") && !enter_window(s));
+    CHECK(WaitForSingleObject(stop,60000)==WAIT_OBJECT_0);
+    ntcon_finish(s);
+    CHECK(!frontend_session_destroy(s));
+    return 0;
+}
+static int fifo_test(void)
+{
+    /* Window events belong to a live session now. Exercise producer growth
+       without a consumer, preserving every accepted key beyond the old cap. */
+    frontend_session s={0};
+    struct source from={&s,TRUE};
+    kvm_input_event e={.type=KVM_EVENT_KEY,.source_identity=77};
+    s.wake=CreateEventW(NULL,FALSE,FALSE,NULL);CHECK(s.wake);
+    for(unsigned i=0;i<1025;++i){
+        e.data.key.scan_code=(lib_u16)i;
+        CHECK(receive(&from,&e));
+    }
+    e.source_identity=78;
+    CHECK(receive(&from,&e) && s.used==1025);
+    for(unsigned i=0;i<s.used;++i){
+        CHECK(s.queue[i].event.source_identity==77 && s.queue[i].event.data.key.scan_code==i);
+        CHECK(s.queue[i].window && s.queue[i].layout==GetKeyboardLayout(0));
+    }
+    free(s.queue);CloseHandle(s.wake);return 0;
+}
 int main(int argc,char **argv)
 {
     char desktop[96];DWORD size;
-    frontend_window_controller *a=NULL,*b=NULL;
-    observations first={0},second={0};
-    frontend_window_callbacks ca={&first,input,route},cb={&second,input,route};
-    kvm_window_frame_storage *frame=calloc(1,sizeof(*frame));
-    HWND wa,wb;DWORD routes,input_mode=0;
-    (void)argv;CHECK(argc==1);
-    /* Never create a test Window on the user's desktop. */
     if(!GetUserObjectInformationA(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,
         desktop,sizeof(desktop),&size) || strncmp(desktop,"NTVDMConsoleTest-",17))
         return run_on_private_desktop();
-    CHECK(GetUserObjectInformationA(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,
-        desktop,sizeof(desktop),&size));
-    CHECK(!strncmp(desktop,"NTVDMConsoleTest-",17));
-    {
-        frontend_window_input_queue queue;
-        BOOL queued;
-        frontend_window_input copy;kvm_input_event event={0};unsigned i;
-        frontend_window_input_queue_create(&queue);
-        event.type=KVM_EVENT_KEY;event.source_identity=77;
-        for(i=0;i<FRONTEND_WINDOW_INPUT_CAPACITY;++i) {
-            event.data.key.scan_code=(lib_u16)i;
-            CHECK(frontend_window_input_queue_push(&queue,&event,&queued) && queued);
-        }
-        CHECK(!frontend_window_input_queue_push(&queue,&event,&queued) && GetLastError()==ERROR_BUFFER_OVERFLOW);
-        event.source_identity=0;
-        for(i=0;i<FRONTEND_WINDOW_INPUT_CAPACITY;++i) {
-            CHECK(frontend_window_input_queue_pop(&queue,&copy));
-            CHECK(copy.event.source_identity==77 && copy.event.data.key.scan_code==i);
-            CHECK(copy.keyboard_layout && copy.ui_thread_id==GetCurrentThreadId());
-        }
-        CHECK(!frontend_window_input_queue_pop(&queue,&copy) && GetLastError()==ERROR_NO_DATA);
-        puts("PASS copied FIFO order, UI-time layout, overflow rejection, queue drain and no borrowed source pointer");
-    }
-    CHECK(frame);
-    CHECK(kvm_window_frame_prepare_text(frame,80,50,80,LIB_TRUE)==LIB_STATUS_OK);
-    frame->data.text->font_height=8;
-    CHECK(!frontend_window_create(&a,&ca,"Frontend controller A"));
-    CHECK(!frontend_window_create(&b,&cb,"Frontend controller B"));
-    CHECK(frontend_window_mode(a)==FRONTEND_DISPLAY_CONSOLE);
-    CHECK(!present_fixture(a,frame,FALSE) && !frontend_window_visible(a));
-    CHECK(!frontend_window_modal(a,TRUE,1));
-    CHECK(!frontend_window_select(a,FRONTEND_DISPLAY_WINDOW));
-    {
-        unsigned attempt;
-        for(attempt=0;attempt<100;++attempt) {
-            wa=lookup("Frontend controller A");
-            if(wa && IsWindowVisible(wa) && first.window)break;
-            Sleep(10);
-        }
-        CHECK(attempt<100);
-    }
+    if(argc==2)return peer((HANDLE)(uintptr_t)_strtoui64(argv[1],NULL,10));
+    CHECK(argc==1 && !fifo_test());
+    frontend_session *a=NULL;
+    CHECK(!frontend_session_create(&a) && !fixture_attach(a));
+    CHECK(!a->window && !title(a,"Frontend controller A"));
+    CHECK(!modal(a,TRUE) && !enter_window(a));
+    HWND wa=lookup("Frontend controller A");
+    CHECK(wa && IsWindowVisible(wa));
     {
         char actual[KVM_WINDOW_TITLE_CAPACITY];
         char too_long[KVM_WINDOW_TITLE_CAPACITY+1];
         unsigned attempt;
-        CHECK(!frontend_window_set_title(a,"Console title changed"));
+        CHECK(!title(a,"Console title changed"));
         for(attempt=0;attempt<100;++attempt) {
             GetWindowTextA(wa,actual,sizeof(actual));
             if(!strcmp(actual,"Console title changed"))break;
             Sleep(10);
         }
         CHECK(attempt<100 && IsWindow(wa));
-        CHECK(!frontend_window_set_title(a,"") && !frontend_window_set_title(a,"Frontend controller A"));
+        CHECK(!title(a,"") && !title(a,"Frontend controller A"));
         for(attempt=0;attempt<100;++attempt) {
             GetWindowTextA(wa,actual,sizeof(actual));
             if(!strcmp(actual,"Frontend controller A"))break;
@@ -236,7 +223,7 @@ int main(int argc,char **argv)
         }
         CHECK(attempt<100 && IsWindow(wa));
         memset(too_long,'x',sizeof(too_long));too_long[sizeof(too_long)-1]=0;
-        CHECK(frontend_window_set_title(a,too_long)==ERROR_INVALID_PARAMETER);
+        CHECK(title(a,too_long)==ERROR_INVALID_DATA);
         puts("PASS live Window caption update, empty title, capacity guard and unchanged HWND");
     }
     {
@@ -245,24 +232,20 @@ int main(int argc,char **argv)
         CHECK(SendMessageTimeoutW(wa,WM_LBUTTONDOWN,MK_LBUTTON,
             MAKELPARAM(16,16),SMTO_ABORTIFHUNG,3000,&result));
         CHECK(captured_window(wa)!=wa); /* inherited hold */
-        CHECK(!frontend_window_modal(a,FALSE,1));
+        CHECK(!modal(a,FALSE));
         CHECK(SendMessageTimeoutW(wa,WM_LBUTTONDOWN,MK_LBUTTON,
             MAKELPARAM(16,16),SMTO_ABORTIFHUNG,3000,&result));
         CHECK(captured_window(wa)==wa);
-        CHECK(!frontend_window_suspend_input(a,TRUE));
-        CHECK(!present_fixture(a,frame,FALSE));
-        CHECK(!frontend_window_suspend_input(a,FALSE));
+        CHECK(!fixture_drain(a));
         CHECK(captured_window(wa)==wa);
-        CHECK(!frontend_window_modal(a,TRUE,1));
+        CHECK(!modal(a,TRUE));
         CHECK(captured_window(wa)!=wa);
-        CHECK(!frontend_window_modal(a,TRUE,1));
-        CHECK(!frontend_window_modal(a,FALSE,1));
-        CHECK(!frontend_window_suspend_input(a,TRUE));
-        CHECK(!frontend_window_suspend_input(a,FALSE));
+        CHECK(!modal(a,TRUE));
+        CHECK(!modal(a,FALSE));
         CHECK(SendMessageTimeoutW(wa,WM_LBUTTONDOWN,MK_LBUTTON,
             MAKELPARAM(16,16),SMTO_ABORTIFHUNG,3000,&result));
         CHECK(captured_window(wa)!=wa);
-        CHECK(!frontend_window_modal(a,FALSE,1));
+        CHECK(!modal(a,FALSE));
         CHECK(SendMessageTimeoutW(wa,WM_LBUTTONDOWN,MK_LBUTTON,
             MAKELPARAM(16,16),SMTO_ABORTIFHUNG,3000,&result));
         CHECK(captured_window(wa)==wa);
@@ -274,125 +257,86 @@ int main(int argc,char **argv)
         CHECK(SendMessageTimeoutW(wa,WM_SYSKEYDOWN,'M',
             1|(0x32L<<16)|(1L<<29),SMTO_ABORTIFHUNG,3000,&result));
         CHECK(UnhookWindowsHookEx(keyboard_hook));keyboard_hook=NULL;
-        CHECK(WaitForSingleObject(frontend_window_wake(a),3000)==WAIT_OBJECT_0);
-        CHECK(!frontend_window_poll(a));
         for(attempt=0;attempt<100 && captured_window(wa)==wa;++attempt)Sleep(10);
-        CHECK(captured_window(wa)!=wa && frontend_window_visible(a) &&
-            frontend_window_mode(a)==FRONTEND_DISPLAY_WINDOW);
+        CHECK(captured_window(wa)!=wa && IsWindowVisible(wa) &&
+            a->window);
         puts("PASS Ctrl+Alt+M releases Window pointer without changing display or closing Window");
     }
-    first.native_input=CreateFileW(L"CONIN$",GENERIC_READ|GENERIC_WRITE,
-        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
-    CHECK(first.native_input!=INVALID_HANDLE_VALUE && GetConsoleMode(first.native_input,&input_mode));
-    CHECK(SetConsoleMode(first.native_input,ENABLE_LINE_INPUT|ENABLE_PROCESSED_INPUT));
-    CHECK(FlushConsoleInputBuffer(first.native_input));
-    {
-        DWORD_PTR result;DWORD count;INPUT_RECORD records[8];lib_u64 identity;
-        CHECK(SendMessageTimeoutW(wa,WM_KEYDOWN,'A',1|(0x1eL<<16),SMTO_ABORTIFHUNG,3000,&result));
-        CHECK(!frontend_window_poll(a) && first.consumed.held_count==1);
-        identity=first.keyboard.source;CHECK(identity);
-        CHECK(SendMessageTimeoutW(wa,WM_KILLFOCUS,0,0,SMTO_ABORTIFHUNG,3000,&result));
-        CHECK(SendMessageTimeoutW(wa,WM_ACTIVATEAPP,FALSE,0,SMTO_ABORTIFHUNG,3000,&result));
-        CHECK(!frontend_window_poll(a) && !first.consumed.held_count &&
-            first.keyboard.source==identity && IsWindow(wa));
-        CHECK(ReadConsoleInputW(first.native_input,records,ARRAYSIZE(records),&count));
-        CHECK(count==2 && records[0].EventType==KEY_EVENT && records[0].Event.KeyEvent.bKeyDown &&
-            records[1].EventType==KEY_EVENT && !records[1].Event.KeyEvent.bKeyDown &&
-            records[0].Event.KeyEvent.wVirtualScanCode==0x1e && records[1].Event.KeyEvent.wVirtualScanCode==0x1e);
-        puts("PASS actual Window loss messages -> FIFO -> frontend reset -> one delivered-key release; live source retained");
-    }
+
+    INPUT_RECORD records[8];
+    DWORD_PTR result;
+    CHECK(SendMessageTimeoutW(wa,WM_KEYDOWN,'A',1|(0x1eL<<16),SMTO_ABORTIFHUNG,3000,&result));
+    CHECK(!keyboard(a,records,1));
+    LONG64 identity=a->source[1].id;
+    CHECK(SendMessageTimeoutW(wa,WM_KILLFOCUS,0,0,SMTO_ABORTIFHUNG,3000,&result));
+    CHECK(SendMessageTimeoutW(wa,WM_ACTIVATEAPP,FALSE,0,SMTO_ABORTIFHUNG,3000,&result));
+    CHECK(!keyboard(a,records+1,1));
+    CHECK(records[0].Event.KeyEvent.bKeyDown && !records[1].Event.KeyEvent.bKeyDown &&
+        records[0].Event.KeyEvent.wVirtualScanCode==0x1e && records[1].Event.KeyEvent.wVirtualScanCode==0x1e);
+    CHECK(identity && a->source[1].id==identity && IsWindow(wa));
     CHECK(text_key(wa,'A',0x1e) && text_key(wa,'B',0x30) && text_key(wa,VK_RETURN,0x1c));
-    CHECK(!frontend_window_poll(a));
-    {
-        WCHAR line[16];DWORD count;
-        CHECK(ReadConsoleW(first.native_input,line,16,&count,NULL));
-        CHECK(count==4 && !memcmp(line,L"ab\r\n",4*sizeof(WCHAR)));
-        CHECK(first.consumed.held_count==0);
-        puts("PASS real Window key messages -> copied FIFO -> native conversion -> cooked Console exact ab CR LF");
+    CHECK(!keyboard(a,records,6));
+
+    /* A real second session owns a different Console and Window. */
+    SECURITY_ATTRIBUTES sa={sizeof(sa),NULL,TRUE};
+    HANDLE stop=CreateEventW(&sa,TRUE,FALSE,NULL);
+    char image[MAX_PATH],cmd[MAX_PATH+32];
+    CHECK(stop && GetModuleFileNameA(NULL,image,sizeof(image)));
+    sprintf_s(cmd,sizeof(cmd),"\"%s\" %llu",image,(unsigned long long)(uintptr_t)stop);
+    STARTUPINFOA si={sizeof(si)};PROCESS_INFORMATION pi;
+    si.lpDesktop=desktop;
+    CHECK(CreateProcessA(NULL,cmd,NULL,NULL,TRUE,CREATE_NEW_CONSOLE,NULL,NULL,&si,&pi));
+    HWND wb=NULL;
+    for(unsigned i=0;i<500 && !wb;i++){
+        wb=FindWindowA(NULL,"Frontend controller B");if(!wb)Sleep(10);
     }
-    CHECK(!present_fixture(b,frame,FALSE));
-    CHECK(!frontend_window_select(b,FRONTEND_DISPLAY_WINDOW));
-    wb=lookup("Frontend controller B");CHECK(wb && IsWindowVisible(wb));
+    DWORD pid;CHECK(wb && IsWindowVisible(wb) && GetWindowThreadProcessId(wb,&pid) && pid==pi.dwProcessId);
     CHECK(close_request(wa));
-    CHECK(WaitForSingleObject(frontend_window_wake(a),3000)==WAIT_OBJECT_0);
-    CHECK(!frontend_window_poll(a));
-    CHECK(!frontend_window_visible(a) && !IsWindow(wa) && !first.window);
-    CHECK(frontend_window_visible(b) && IsWindow(wb));
-    CHECK(frontend_window_mode(a)==FRONTEND_DISPLAY_CONSOLE && first.retired==1);
-    CHECK(first.keyboard.source==0 && !first.keyboard.console_records.layout);
-    CHECK(SetConsoleMode(first.native_input,input_mode));CloseHandle(first.native_input);first.native_input=NULL;
-    {
-        CHECK(!frontend_window_select(a,FRONTEND_DISPLAY_WINDOW));
-        wa=lookup("Frontend controller A");CHECK(wa);
-        first.enter_down=first.enter_up=first.alt_down=first.alt_up=first.chord_sequence=0;
-        CHECK(chord_request(wa,VK_RETURN));
-        CHECK(WaitForSingleObject(frontend_window_wake(a),3000)==WAIT_OBJECT_0);
-        CHECK(!frontend_window_poll(a));
-        CHECK(frontend_window_visible(a) && frontend_window_mode(a)==FRONTEND_DISPLAY_WINDOW);
-        CHECK(first.enter_down==1 && first.enter_up==1 && first.alt_down==1 && first.alt_up==1 &&
-            first.chord_sequence==194u); /* Alt down, Enter down/up, Alt up. */
-        MONITORINFO monitor={sizeof(monitor)};
-        RECT bounds,original;
-        CHECK(GetMonitorInfoW(MonitorFromWindow(wa,MONITOR_DEFAULTTONEAREST),&monitor));
-        CHECK(GetWindowRect(wa,&original));
-        for(int enter=1;enter>=0;--enter) {
-            CHECK(chord_request(wa,'F'));
-            CHECK(WaitForSingleObject(frontend_window_wake(a),3000)==WAIT_OBJECT_0);
-            CHECK(!frontend_window_poll(a) && frontend_window_visible(a));
-            /* The modal ACK drains preceding presentation commands on the native thread. */
-            CHECK(!frontend_window_modal(a,TRUE,1) && !frontend_window_modal(a,FALSE,1));
+    for(unsigned i=0;i<300 && IsWindow(wa);i++)Sleep(10);
+    CHECK(!fixture_drain(a) && !IsWindow(wa) && !a->window && !a->source[1].id);
+    CHECK(IsWindowVisible(wb));
+    CHECK(!enter_window(a));wa=lookup("Frontend controller A");CHECK(wa);
+    CHECK(chord_request(wa,VK_RETURN));
+    INPUT_RECORD chord[4];
+    CHECK(!keyboard(a,chord,4));
+    for(unsigned i=0;i<4;i++){
+        CHECK(chord[i].Event.KeyEvent.wVirtualScanCode==((i==0 || i==3)?0x38:0x1c));
+        CHECK(!!chord[i].Event.KeyEvent.bKeyDown==(i<2));
+    }
+    MONITORINFO monitor={sizeof(monitor)};
+    RECT bounds,original;
+    CHECK(GetMonitorInfoW(MonitorFromWindow(wa,MONITOR_DEFAULTTONEAREST),&monitor));
+    CHECK(GetWindowRect(wa,&original));
+    for(int enter=1;enter>=0;--enter){
+        CHECK(chord_request(wa,'F'));
+        for(unsigned i=0;i<300;i++){
             CHECK(GetWindowRect(wa,&bounds));
-            CHECK(EqualRect(&bounds,enter ? &monitor.rcMonitor : &original));
-            CHECK(!!(GetWindowLongW(wa,GWL_STYLE)&WS_POPUP)==enter);
+            if(EqualRect(&bounds,enter?&monitor.rcMonitor:&original))break;
+            Sleep(10);
         }
-        CHECK(chord_request(wa,'I'));
-        CHECK(WaitForSingleObject(frontend_window_wake(a),3000)==WAIT_OBJECT_0);
-        CHECK(!frontend_window_poll(a));
-        CHECK(!frontend_window_visible(a) && frontend_window_mode(a)==FRONTEND_DISPLAY_CONSOLE);
+        CHECK(EqualRect(&bounds,enter?&monitor.rcMonitor:&original));
+        CHECK(!!(GetWindowLongW(wa,GWL_STYLE)&WS_POPUP)==enter);
     }
-    /* Native raster is text: only the explicit policy, not frame.graphics,
-     * selects Window. Static DOS graphics continues without new frames. */
-    CHECK(kvm_window_frame_prepare_graphics(frame,2,2,2)==LIB_STATUS_OK);
-    CHECK(!present_fixture(a,frame,FALSE) && !frontend_window_visible(a));
-    CHECK(!present_fixture(a,frame,TRUE) && frontend_window_visible(a));
-    wa=lookup("Frontend controller A");CHECK(wa && first.graphics);
-    routes=first.routes;
-    CHECK(close_request(wa));
-    CHECK(WaitForSingleObject(frontend_window_wake(a),3000)==WAIT_OBJECT_0);
-    CHECK(!frontend_window_poll(a) && frontend_window_visible(a));
-    CHECK(lookup("Frontend controller A")==wa && first.routes==routes);
-    CHECK(frontend_window_mode(a)==FRONTEND_DISPLAY_CONSOLE);
-    CHECK(!frontend_window_poll(a) && frontend_window_visible(a));
-    CHECK(!present_fixture(a,frame,FALSE) && !frontend_window_visible(a));
-    CHECK(first.retired==3);
-    CHECK(!frontend_window_select(a,FRONTEND_DISPLAY_WINDOW));
-    CHECK(frontend_window_visible(a));
-    {
-        LONG retired=first.retired;DWORD console_routes=first.console_routes;
-        CHECK(!present_fixture(a,frame,TRUE));
-        wa=lookup("Frontend controller A");CHECK(wa);
-        CHECK(!frontend_window_clear(a) && frontend_window_visible(a));
-        CHECK(frontend_window_mode(a)==FRONTEND_DISPLAY_WINDOW);
-        CHECK(IsWindow(wa) && lookup("Frontend controller A")==wa);
-        CHECK(first.retired==retired && first.console_routes==console_routes);
-        CHECK(!present_fixture(a,frame,FALSE) && frontend_window_visible(a));
-        CHECK(lookup("Frontend controller A")==wa && first.retired==retired);
-        CHECK(first.console_routes==console_routes);
-        CHECK(!frontend_window_clear(a));
-        CHECK(!frontend_window_select(a,FRONTEND_DISPLAY_CONSOLE));
-        CHECK(!frontend_window_visible(a) && !IsWindow(wa));
-        CHECK(first.retired==retired+1 && first.console_routes==console_routes+1);
-        CHECK(!present_fixture(a,frame,FALSE) && !frontend_window_visible(a));
-        CHECK(!frontend_window_select(a,FRONTEND_DISPLAY_WINDOW));
-        puts("PASS Window policy survives graphics/empty/text without Console route or HWND retirement; explicit Console selection closes");
-    }
+    CHECK(chord_request(wa,'I'));
+    for(unsigned i=0;i<300 && IsWindow(wa);i++)Sleep(10);
+    CHECK(!fixture_drain(a) && !IsWindow(wa) && !a->window);
+    CHECK(!graphics(a,TRUE));
+    wa=lookup("Frontend controller A");CHECK(wa && a->graphics);
+    CHECK(close_request(wa) && !fixture_drain(a) && IsWindowVisible(wa));
+    CHECK(*kvm_session_get_selection(a->kvm)==KVM_SESSION_CONSOLE);
+    CHECK(!graphics(a,FALSE) && !a->window && !IsWindow(wa));
+    CHECK(!enter_window(a));
+    wa=lookup("Frontend controller A");CHECK(wa);
+    identity=a->source[1].id;
+    CHECK(!graphics(a,TRUE) && !graphics(a,FALSE));
+    CHECK(wa==lookup("Frontend controller A") && a->source[1].id==identity);
     {
         char ansi[KVM_WINDOW_TITLE_CAPACITY];WCHAR expected[KVM_WINDOW_TITLE_CAPACITY],actual[KVM_WINDOW_TITLE_CAPACITY];
         unsigned attempt;DWORD error;
         CHECK(WideCharToMultiByte(CP_ACP,0,L"caf\x00e9",-1,ansi,sizeof(ansi),NULL,NULL));
         CHECK(MultiByteToWideChar(CP_ACP,0,ansi,-1,expected,ARRAYSIZE(expected)));
         wa=lookup("Frontend controller A");CHECK(wa);
-        error=frontend_window_set_title(a,ansi);
+        error=title(a,ansi);
         if(error)fprintf(stderr,"ACP title rejected: codepage=%u error=%lu\n",GetACP(),error);
         CHECK(!error);
         for(attempt=0;attempt<100;++attempt){
@@ -407,8 +351,7 @@ int main(int argc,char **argv)
              * UTF-8 representation fits. Include exact ASCII and 2/3-byte cuts. */
             const WCHAR glyphs[]={L'A',L'\x00e9',L'\x20ac'};
             char source[128];WCHAR wide[128];unsigned scenario;
-            frontend_window_controller *initial=NULL;
-            unsigned length=127,i;int bytes,utf8_bytes;DWORD initial_error;
+            unsigned length=127,i;int bytes,utf8_bytes;
             for(scenario=0;scenario<ARRAYSIZE(glyphs);++scenario) {
                 length=127;
                 for(i=0;i<length;++i)wide[i]=glyphs[scenario];
@@ -419,15 +362,13 @@ int main(int argc,char **argv)
                 CHECK(MultiByteToWideChar(CP_ACP,0,source,-1,expected,ARRAYSIZE(expected)));
                 utf8_bytes=WideCharToMultiByte(CP_UTF8,0,expected,-1,NULL,0,NULL,NULL);
                 CHECK(utf8_bytes>0);
-                error=frontend_window_set_title(a,source);
-                initial_error=frontend_window_create(&initial,&ca,source);
+                error=title(a,source);
                 while(utf8_bytes>(int)KVM_WINDOW_TITLE_CAPACITY) {
                     expected[wcslen(expected)-1]=0;
                     utf8_bytes=WideCharToMultiByte(CP_UTF8,0,expected,-1,NULL,0,NULL,NULL);
                     CHECK(utf8_bytes>0);
                 }
-                CHECK(!error && !initial_error && initial);
-                CHECK(!frontend_window_destroy(initial));
+                CHECK(!error);
                 for(attempt=0;attempt<100;++attempt) {
                     GetWindowTextW(wa,actual,ARRAYSIZE(actual));
                     if(!wcscmp(actual,expected))break;
@@ -439,11 +380,17 @@ int main(int argc,char **argv)
             }
         }
     }
-    CHECK(!frontend_window_destroy(a));CHECK(!frontend_window_destroy(b));
-    CHECK(first.retired==5 && second.retired==1);
-    CHECK(first.consumer_thread==GetCurrentThreadId() && second.consumer_thread==GetCurrentThreadId());
-    CHECK(!lookup("Frontend controller A") && !lookup("Frontend controller B"));
-    kvm_window_frame_release(frame);free(frame);
-    puts("PASS real private Window: AltEnter delivery, X/CAI, CAF fullscreen and restore, static graphics, native raster classification, owner handoff, independent instances, joined retirement");
+
+    CHECK(SetEvent(stop) && WaitForSingleObject(pi.hProcess,10000)==WAIT_OBJECT_0);
+    DWORD exit_code;
+    CHECK(GetExitCodeProcess(pi.hProcess,&exit_code) && !exit_code && !IsWindow(wb));
+    CloseHandle(pi.hThread);CloseHandle(pi.hProcess);CloseHandle(stop);
+    ntcon_finish(a);CHECK(!frontend_session_destroy(a) && !IsWindow(wa));
+    HANDLE in=GetStdHandle(STD_INPUT_HANDLE);DWORD count;WCHAR line[16];
+    CHECK(SetConsoleMode(in,ENABLE_LINE_INPUT|ENABLE_PROCESSED_INPUT));
+    CHECK(FlushConsoleInputBuffer(in) && WriteConsoleInputW(in,records,6,&count) && count==6);
+    CHECK(ReadConsoleW(in,line,16,&count,NULL));
+    CHECK(count==4 && !memcmp(line,L"ab\r\n",4*sizeof(WCHAR)));
+    puts("PASS actual KVM Window keys, loss, cooked text, title, captures, CAF, CAI, graphics and independent sessions");
     return 0;
 }

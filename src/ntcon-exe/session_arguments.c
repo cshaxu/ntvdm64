@@ -3,22 +3,19 @@
 #include <stdlib.h>
 #include <wchar.h>
 
-BOOL frontend_session_window(const WCHAR *text,uint64_t *value)
-{
-    if(!text || !value)return FALSE;
-    if(*text==L'0' && (text[1]==L'x' || text[1]==L'X'))text+=2;
-    if(!*text || text[wcsspn(text,L"0123456789ABCDEFabcdef")])return FALSE;
+BOOL frontend_session_window(PCWSTR text,uint64_t *out) {
+    if(!text || !out || !*text || !wcschr(L"0123456789abcdefABCDEF",*text))return FALSE;
+    WCHAR *end;
     errno=0;
-    uint64_t number=wcstoull(text,NULL,16);
-    if(errno==ERANGE)return FALSE;
-    *value=number;
+    uint64_t value=wcstoull(text,&end,16);
+    if(errno || *end)return FALSE;
+    *out=value;
     return TRUE;
 }
 
-BOOL frontend_session_resource(const WCHAR *text,UINT_PTR *value)
-{
-    uint64_t number;
-    if(!value || !frontend_session_window(text,&number) || !number || number>UINTPTR_MAX)return FALSE;
-    *value=(UINT_PTR)number;
+BOOL frontend_session_resource(PCWSTR text,UINT_PTR *out) {
+    uint64_t value;
+    if(!out || !frontend_session_window(text,&value) || !value || value>UINTPTR_MAX)return FALSE;
+    *out=(UINT_PTR)value;
     return TRUE;
 }

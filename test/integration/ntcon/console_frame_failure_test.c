@@ -1,171 +1,164 @@
-/* Test-only allocator fault at the actual frontend import boundary. The
- * production source is compiled here, not replaced by a fixture renderer.
- * Thread-local arming cannot fault the independent presentation thread. */
+/* Inject failures only into the fixture translation unit. Every successful
+ * resource acquisition still executes the real retirement operation. */
 #include <windows.h>
-#include <stddef.h>
-#include <stdio.h>
-#include <string.h>
-#include <limits.h>
-static __declspec(thread) BOOL fail_frame_allocation;
-static __declspec(thread) HANDLE fail_projection_target;
-static __declspec(thread) unsigned position_calls;
-static BOOL projection_position(HANDLE output,COORD pos)
+#include "kvm/session/session_interface.h"
+#include "lib/console-broker/console_interface.h"
+#include "kvm/base/publisher_interface.h"
+static __declspec(thread) BOOL fail_create,fail_write;
+static volatile LONG fail_capture,restore_fault,seen;
+static HANDLE ack_entered;
+static HANDLE make_buffer(DWORD a,DWORD b,LPSECURITY_ATTRIBUTES c,DWORD d,LPVOID e)
 {
-    ++position_calls;
-    return SetConsoleCursorPosition(output,pos);
+    if(!fail_create)return CreateConsoleScreenBuffer(a,b,c,d,e);
+    fail_create=FALSE;SetLastError(ERROR_NOT_ENOUGH_MEMORY);return INVALID_HANDLE_VALUE;
 }
-static volatile LONG arm_pipe_projection;
-static __declspec(thread) DWORD restore_fault,restore_seen;
-static BOOL restore_test_failure(DWORD bit)
+static BOOL put_cells(HANDLE h,const CHAR_INFO *cells,COORD size,COORD at,PSMALL_RECT region)
 {
-    if(!restore_fault)return FALSE;
-    restore_seen|=bit;
-    if(!(restore_fault&bit))return FALSE;
-    SetLastError(ERROR_WRITE_FAULT+bit);
-    return TRUE;
+    if(!fail_write)return WriteConsoleOutputW(h,cells,size,at,region);
+    fail_write=FALSE;SetLastError(ERROR_WRITE_FAULT);return FALSE;
 }
-static BOOL restore_test_mode(HANDLE input,DWORD mode)
-{ return restore_test_failure(1) ? FALSE : SetConsoleMode(input,mode); }
-static BOOL restore_test_palette(HANDLE output,PCONSOLE_SCREEN_BUFFER_INFOEX info)
-{ return restore_test_failure(2) ? FALSE : SetConsoleScreenBufferInfoEx(output,info); }
-static BOOL restore_test_cursor(HANDLE output,const CONSOLE_CURSOR_INFO *cursor)
-{ return restore_test_failure(4) ? FALSE : SetConsoleCursorInfo(output,cursor); }
-static BOOL restore_test_buffer(HANDLE output)
-{ return restore_test_failure(8) ? FALSE : SetConsoleActiveScreenBuffer(output); }
-static LPVOID frame_test_heap_alloc(HANDLE heap,DWORD flags,SIZE_T bytes)
+static lib_status retired(lib_status status,LONG bit)
 {
-    if(fail_frame_allocation) {
-        fail_frame_allocation=FALSE;
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-        return NULL;
-    }
-    return HeapAlloc(heap,flags,bytes);
+    InterlockedOr(&seen,bit);
+    return (restore_fault&bit)?LIB_STATUS_IO_ERROR:status;
 }
-static BOOL frame_test_write_console_output(HANDLE output,const CHAR_INFO *cells,
-    COORD size,COORD origin,PSMALL_RECT region)
+static lib_status disconnect_broker(console_broker *b){return retired(console_broker_destroy(b),1);}
+static lib_status disconnect_window(kvm_session *k){return retired(kvm_session_destroy_window(k),2);}
+static lib_status disconnect_console(kvm_session *k){return retired(kvm_session_destroy_console(k),4);}
+static lib_status wait_ack(kvm_session *k,kvm_session_selection mode)
 {
-    if(output==fail_projection_target) {
-        fail_projection_target=NULL;
-        SetLastError(ERROR_WRITE_FAULT);
-        return FALSE;
-    }
-    return WriteConsoleOutputW(output,cells,size,origin,region);
+    if(!ack_entered)return kvm_session_request_ack(k,mode);
+    SetEvent(ack_entered);return LIB_STATUS_OK;
 }
-static HANDLE barrier_wait_target,barrier_wait_entered;
-static DWORD WINAPI barrier_test_wait(DWORD count,const HANDLE *handles,BOOL all,DWORD timeout)
+static lib_status reject_capture(void *ctx,lib_u32 gen,kvm_frame_fill fill,void *source,const kvm_window_frame **frame)
 {
-    if(count && handles[0]==barrier_wait_target)SetEvent(barrier_wait_entered);
-    return WaitForMultipleObjects(count,handles,all,timeout);
+    (void)ctx;(void)gen;(void)fill;(void)source;(void)frame;
+    return LIB_STATUS_IO_ERROR;
 }
-static int test_present_cancellation(void);
-#define WaitForMultipleObjects barrier_test_wait
-#define HeapAlloc frame_test_heap_alloc
-#define WriteConsoleOutputW frame_test_write_console_output
-#define SetConsoleMode restore_test_mode
-#define SetConsoleScreenBufferInfoEx restore_test_palette
-#define SetConsoleCursorPosition projection_position
-#define SetConsoleCursorInfo restore_test_cursor
-#define SetConsoleActiveScreenBuffer restore_test_buffer
-#include "../../../src/ntcon-exe/frontend_session.c"
-#undef WaitForMultipleObjects
-#undef HeapAlloc
+static kvm_frame_output test_output(kvm_publisher *p)
+{
+    kvm_frame_output out=kvm_publisher_output(p);
+    if(InterlockedExchange(&fail_capture,0))out.capture=reject_capture;
+    return out;
+}
+#define kvm_publisher_output test_output
+#define CreateConsoleScreenBuffer make_buffer
+#define WriteConsoleOutputW put_cells
+#define kvm_session_destroy_window disconnect_window
+#define kvm_session_destroy_console disconnect_console
+#define console_broker_destroy disconnect_broker
+#define kvm_session_request_ack wait_ack
+#include "ntcon-exe/frontend_session.c"
+#undef kvm_session_request_ack
+#undef console_broker_destroy
+#undef kvm_session_destroy_console
+#undef kvm_session_destroy_window
 #undef WriteConsoleOutputW
-#undef SetConsoleMode
-#undef SetConsoleScreenBufferInfoEx
-#undef SetConsoleCursorPosition
-#undef SetConsoleCursorInfo
-#undef SetConsoleActiveScreenBuffer
-#include "session_test.h"
-static int test_restore_failures(void)
-{
-    DWORD bits[]={1,2,4,8,15},i,mode,error;
-    HANDLE input=NULL,output=NULL;
-    frontend_session *frontend=NULL;
-#define RESTORE_CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL restore line=%u error=%lu\n",__LINE__,GetLastError());return 1;}}while(0)
-    for(i=0;i<ARRAYSIZE(bits);++i) {
-        RESTORE_CHECK(!frontend_session_create(&frontend));
-        RESTORE_CHECK(!frontend_session_console(frontend,&input,&output));
-        RESTORE_CHECK(GetConsoleMode(input,&mode));
-        RESTORE_CHECK(SetConsoleMode(input,mode^ENABLE_ECHO_INPUT));
-        /* Force each actual restoration API to run, including palette setter. */
-        frontend->original_palette[0]^=0xffffff;
-        frontend->console_surface=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
-            FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
-        RESTORE_CHECK(frontend->console_surface!=INVALID_HANDLE_VALUE);
-        restore_seen=0;restore_fault=bits[i];
-        error=frontend_session_destroy(frontend);
-        restore_fault=0;
-        RESTORE_CHECK(restore_seen==15);
-        RESTORE_CHECK(error==ERROR_WRITE_FAULT+(bits[i]==15 ? 8 : bits[i]));
-        RESTORE_CHECK(GetConsoleMode(input,&mode));
-        RESTORE_CHECK(mode==(frontend->original_input_mode^((bits[i]&1) ? ENABLE_ECHO_INPUT : 0)));
-        RESTORE_CHECK(!frontend->thread); /* Joined before restoring/releasing. */
-        RESTORE_CHECK(!frontend_session_destroy(frontend));frontend=NULL;
-        CloseHandle(input);CloseHandle(output);input=output=NULL;
-    }
-    puts("PASS restoration API faults: all independent steps attempted, first error retained, input mode and retained cleanup verified");
-    return 0;
-#undef RESTORE_CHECK
-}
+#undef CreateConsoleScreenBuffer
+#undef kvm_publisher_output
+#define NTCON_TEST_INCLUDED_SESSION
 #define NTCON_FRAME_FAILURE_TEST
+static int test_restore_failures(void);
+static int test_present_cancellation(void);
+static void test_projection_failure_pipe(BOOL batch);
 #include "console_channel_lifetime_test.c"
 
-typedef struct barrier_call {
-    frontend_console channel;
-    frontend_base_cancel cancel;
-} barrier_call;
-static DWORD WINAPI run_barrier_dispatch(void *context)
+static int test_restore_failures(void)
 {
-    barrier_call *call=context;
-    console_io_request request={0};console_io_reply reply={0};frontend_base_result result={0};
-    request.version=CONSOLE_IO_VERSION;request.generation=1;request.sequence=1;
-    request.operation=CONSOLE_IO_PRESENT_BARRIER;request.state.mode=1;
-    return dispatch(&call->channel,&call->cancel,&request,&reply,&result);
+    const LONG faults[]={1,2,4,7};
+    HANDLE input=GetStdHandle(STD_INPUT_HANDLE);
+    DWORD mode,current;
+    CHECK(GetConsoleMode(input,&mode));
+    for(unsigned i=0;i<ARRAYSIZE(faults);i++){
+        frontend_session *s;
+        CHECK(!frontend_session_create(&s));
+        CHECK(!fixture_attach(s) && !fixture_drain(s));
+        seen=0;restore_fault=faults[i];
+        CHECK(frontend_session_destroy(s)==ERROR_IO_DEVICE);
+        restore_fault=0;
+        CHECK(seen==7);
+        CHECK(GetConsoleMode(input,&current) && current==mode);
+    }
+    puts("PASS restoration API faults: real broker release, Window and Console retirement, mode restored");
+    return 0;
+}
+typedef struct {frontend_session *s;frontend_base_cancel cancel;} pending_call;
+static DWORD WINAPI wait_barrier(void *context)
+{
+    pending_call *p=context;
+    console_io_reply r={0};frontend_base_result result={TRUE};
+    DWORD error=ntcon_dispatch(p->s,&p->cancel,&(console_io_request){
+        .operation=CONSOLE_IO_PRESENT_BARRIER,.state.mode=1},&r,&result);
+    return error?error:r.error;
 }
 static int test_present_cancellation(void)
 {
-    DWORD mode,before,after;
-    CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
-    for(mode=0;mode<4;++mode) {
-        frontend_session frontend={0};barrier_call call={0};HANDLE thread;DWORD code;
-        InitializeCriticalSection(&frontend.io_lock);
-        frontend.video_committed=CreateEventW(NULL,TRUE,TRUE,NULL);
-        frontend.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
-        /* No renderer advances the frontier until the test explicitly commits. */
-        frontend.thread=CreateEventW(NULL,TRUE,FALSE,NULL);
-        call.cancel.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
-        call.cancel.worker=CreateEventW(NULL,TRUE,FALSE,NULL);
-        barrier_wait_entered=CreateEventW(NULL,TRUE,FALSE,NULL);
-        CHECK(frontend.video_committed && frontend.stop && frontend.thread &&
-            call.cancel.stop && call.cancel.worker && barrier_wait_entered);
-        call.channel.root=&frontend;
-        frontend.owner=&call.channel;frontend.video=&call.channel.video;
-        call.channel.video.published_serial=1;
-        barrier_wait_target=frontend.video_committed;
-        thread=CreateThread(NULL,0,run_barrier_dispatch,&call,0,NULL);CHECK(thread);
-        CHECK(WaitForSingleObject(barrier_wait_entered,5000)==WAIT_OBJECT_0);
-        CHECK(WaitForSingleObject(frontend.video_committed,0)==WAIT_TIMEOUT);
+    for(unsigned i=0;i<4;i++){
+        pending_call p={0};DWORD code;
+        CHECK(!frontend_session_create(&p.s) && !fixture_attach(p.s));
+        CHECK(!op(p.s,CONSOLE_IO_VIDEO_TEXT,((console_io_state){.mode=1}),NULL,0));
+        p.cancel.stop=CreateEventW(NULL,TRUE,FALSE,NULL);
+        p.cancel.worker=CreateEventW(NULL,TRUE,FALSE,NULL);
+        ack_entered=CreateEventW(NULL,TRUE,FALSE,NULL);
+        CHECK(ack_entered && p.cancel.stop && p.cancel.worker);
+        HANDLE thread=CreateThread(NULL,0,wait_barrier,&p,0,NULL);
+        CHECK(thread && WaitForSingleObject(ack_entered,5000)==WAIT_OBJECT_0);
         CHECK(WaitForSingleObject(thread,0)==WAIT_TIMEOUT);
-        if(mode<2)CHECK(SetEvent(mode ? call.cancel.worker : call.cancel.stop));
-        else {
-            EnterCriticalSection(&frontend.io_lock);
-            frontend.committed_video=frontend.video;
-            frontend.committed_video_serial=mode==2 ? 1 : 2;
-            CHECK(SetEvent(frontend.video_committed));
-            LeaveCriticalSection(&frontend.io_lock);
-        }
+        HANDLE signals[]={p.cancel.stop,p.cancel.worker,p.s->stop,p.s->ack};
+        CHECK(SetEvent(signals[i]));
         CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
-        CHECK(GetExitCodeThread(thread,&code));
-        CHECK(code==(mode<2 ? ERROR_OPERATION_ABORTED : mode==2 ? ERROR_SUCCESS : ERROR_NOT_READY));
-        if(mode<2)CHECK(!frontend.committed_video && !frontend.committed_video_serial);
-        /* All borrowed frame/cancel storage survives until dispatch has joined. */
-        CloseHandle(thread);CloseHandle(barrier_wait_entered);barrier_wait_entered=NULL;
-        barrier_wait_target=NULL;CloseHandle(frontend.video_committed);
-        CloseHandle(frontend.stop);CloseHandle(frontend.thread);
-        CloseHandle(call.cancel.stop);CloseHandle(call.cancel.worker);
-        DeleteCriticalSection(&frontend.io_lock);
+        CHECK(GetExitCodeThread(thread,&code) && code==(i==3?0:ERROR_OPERATION_ABORTED));
+        CHECK(!frontend_session_destroy(p.s));
+        CloseHandle(thread);CloseHandle(ack_entered);ack_entered=NULL;
+        CloseHandle(p.cancel.stop);CloseHandle(p.cancel.worker);
     }
-    CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
-    puts("PASS actual dispatch/frame wait: channel stop, worker cancellation signal, exact commit, replacement rejection; joined before release; handle delta=0");
+    puts("PASS presentation barrier stops on reader cancellation, worker death or frontend retirement and waits for ACK");
     return 0;
+}
+
+static void test_projection_failure_pipe(BOOL batch)
+{
+    frontend_session_service scope={0};
+    HANDLE worker;
+    expected_request=batch?922:921;
+    CHECK(DuplicateHandle(GetCurrentProcess(),GetCurrentProcess(),GetCurrentProcess(),&worker,SYNCHRONIZE,FALSE,0));
+    frontend_session *s=open_test_channel(&scope,worker);
+    console_io_request q={.version=CONSOLE_IO_VERSION,.generation=fixture_frontend.generation,.sequence=1};
+    console_io_reply r;
+    if(batch){
+        q.operation=CONSOLE_IO_PUBLICATION_BEGIN;
+        peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
+        console_io_cell cell={'P',7};
+        ++q.sequence;q.operation=CONSOLE_IO_WRITE_CELLS_W;
+        q.state.width=q.state.height=1;q.bytes=sizeof cell;q.data=(BYTE *)&cell;
+        peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
+        uint32_t palette[16]={0};
+        ++q.sequence;q.operation=CONSOLE_IO_PUBLICATION_END;
+        q.state=(console_io_state){.mode=1,.x=-1,.y=-1};q.bytes=sizeof palette;q.data=(BYTE *)palette;
+        InterlockedExchange(&fail_capture,1);peer_request(&q);
+    }else{
+        console_video_description d={.kind=CONSOLE_VIDEO_TEXT_FRAME,.width=80,.height=25,
+            .stride=160,.bytes=sizeof(console_text_style)+4000};
+        console_text_style *p=calloc(1,d.bytes);CHECK(p);p->font_height=16;
+        BYTE *text=(BYTE *)(p+1);text[0]='P';text[1]=7;
+        q.operation=CONSOLE_IO_VIDEO_BEGIN;q.state.mode=1;q.data=(BYTE *)&d;q.bytes=sizeof d;
+        peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
+        q.operation=CONSOLE_IO_VIDEO_DATA;
+        for(DWORD i=0;i<d.bytes;i+=q.bytes){
+            ++q.sequence;q.state.count=i;q.data=(BYTE *)p+i;q.bytes=min(CONSOLE_IO_TILE_BYTES,d.bytes-i);
+            if(i+q.bytes==d.bytes)InterlockedExchange(&fail_capture,1);
+            peer_request(&q);
+        }
+        free(p);
+    }
+    peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);
+    CHECK(!r.result && r.error==ERROR_INVALID_DATA && r.sequence==q.sequence);
+    CHECK(WaitForSingleObject(scope.base.reader,5000)==WAIT_OBJECT_0);
+    DWORD code,available;
+    CHECK(GetExitCodeThread(scope.base.reader,&code) && code==r.error);
+    CHECK(!PeekNamedPipe(peer,NULL,0,NULL,&available,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
+    CHECK(!s->batch && !s->grid.candidate && !fail_capture);
+    cell_is(s->grid.page,0,0,L'P',7);
+    CHECK(!frontend_base_channel_stop(&scope.base));
+    CloseHandle(peer);peer=NULL;
 }

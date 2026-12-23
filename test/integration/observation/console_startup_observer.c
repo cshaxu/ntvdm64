@@ -1430,6 +1430,9 @@ static BOOL write_console_input_text(HANDLE input, const char *text, DWORD line_
     char echo[OBSERVER_TEXT_COLUMNS + 1] = {0};
     unsigned echoed = 0;
     BOOL observed = milestone_input && line_delay_ms != 0;
+    char prefix[64];
+    DWORD rounds=report ? GetEnvironmentVariableA("MVDM_OBSERVER_ROUND_PREFIX",prefix,sizeof(prefix)) : 0;
+    if(rounds>=sizeof(prefix))return FALSE;
 
     if (input == NULL || input == INVALID_HANDLE_VALUE || text == NULL)
         return FALSE;
@@ -1452,6 +1455,13 @@ static BOOL write_console_input_text(HANDLE input, const char *text, DWORD line_
         BOOL shifted;
         BOOL controlled;
 
+        /* A new outer launch acquires a new Raw lease. Never start typing
+         * into the batch parent's cooked queue between two leases. */
+        if(rounds && (cursor==text || cursor[-1]=='\r')){
+            char marker[96];
+            snprintf(marker,sizeof(marker),"%s%u-READY",prefix,line+1);
+            if(!wait_input_milestone(output,"",marker,NULL,FALSE))return FALSE;
+        }
         if (!set1_key_for_ascii(character, &key_code, &scan_code,
                                 &control_state))
             return FALSE;
@@ -1546,14 +1556,17 @@ static BOOL write_console_input_text(HANDLE input, const char *text, DWORD line_
                     DWORD began=GetTickCount(); BOOL prompt=FALSE;
                     do {
                         CONSOLE_SCREEN_BUFFER_INFO info; char row[1025]; DWORD got;
-                        if(GetConsoleScreenBufferInfo(output,&info) && info.dwSize.X<1025) {
+                        BOOL opened;
+                        HANDLE current=observer_open_active_output(output,&opened);
+                        if(GetConsoleScreenBufferInfo(current,&info) && info.dwSize.X<1025) {
                             COORD pos={0,info.dwCursorPosition.Y};
-                            if(ReadConsoleOutputCharacterA(output,row,info.dwSize.X,pos,&got)) {
+                            if(ReadConsoleOutputCharacterA(current,row,info.dwSize.X,pos,&got)) {
                                 char *end; row[got]=0; end=strchr(row,'>');
                                 if(got>2 && row[1]==':' && end &&
                                     strspn(end+1," ")==strlen(end+1))prompt=TRUE;
                             }
                         }
+                        if(opened)CloseHandle(current);
                         if(!prompt)Sleep(25);
                     } while(!prompt && GetTickCount()-began<30000);
                     if(!prompt)return FALSE;
@@ -1709,6 +1722,11 @@ static BOOL wait_for_console_prompt(HANDLE output, DWORD timeout_ms,
                                     const char *marker)
 {
     DWORD begin=GetTickCount();
+    /* The fullscreen probe writes its own fresh FULL.RUN/B.RUN before
+     * displaying the marker. Its raw page starts at row zero, while the
+     * short ConHost viewport can scroll past that row after the CR/LF. */
+    BOOL fullscreen=marker && !strcmp(marker,"S14_DOS_FULLSCREEN_READY") &&
+        GetEnvironmentVariableA("MVDM_OBSERVER_FULLSCREEN_READY",NULL,0);
     do {
         CONSOLE_SCREEN_BUFFER_INFO info;
         char row[1025]; DWORD count=0; SHORT y;
@@ -1720,7 +1738,7 @@ static BOOL wait_for_console_prompt(HANDLE output, DWORD timeout_ms,
              * settles on that row.  Identify the same drive-qualified prompt
              * in the visible buffer instead of treating cursor timing as a
              * guest readiness contract. */
-            for(y=info.srWindow.Top;y<=info.srWindow.Bottom;y++) {
+            for(y=fullscreen?0:info.srWindow.Top;y<=(fullscreen?info.dwSize.Y-1:info.srWindow.Bottom);y++) {
                 COORD pos={0,y};
                 if(ReadConsoleOutputCharacterA(current,row,info.dwSize.X,pos,&count) &&
                    count==(DWORD)info.dwSize.X) {

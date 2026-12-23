@@ -458,11 +458,12 @@ Owner's subsequent closure direction transfers the complete service block
 ledger and physical split to the next S8. S7 retains common and the two
 protocol families; all ownership and mirror restrictions still apply to S8.
 
-Owner-approved S12 text extension supersedes the byte-pair-only wording below:
-both workers use one text ABI with original glyph/attribute pairs or optional
-glyph/attribute/style triples. DOS pairs remain unchanged. Style flags are
-backend-neutral; NTCON keeps one renderer and no native character mapper.
-No guest or shared-library change is authorized by this extension.
+T514 supersedes the original shared byte-pair requirement. Guest VGA
+pairs and optional style triples retain their glyphs. Native Unicode
+transactions must not send a second OEM frame to the desktop frontend.
+One KVM session and publisher serve both formats. Only the shared Broker
+reads physical Console input. Its Raw lease survives worker changes.
+The four frozen trees may not acquire local patches.
 
 Owner admits src/interface as the single owner of cross-component protocol
 declarations: worker/frontend frames and input events, service registration,
@@ -497,10 +498,9 @@ Both preserve their original relative paths and provenance.
    executable-owned `run16`, `basesrv`, `ntvdm`, `monitor` and admitted
    `ntcon-exe` and `ntvwm-exe` roots. NTVWM owns its admitted native Console
    backend, using its own ordinary hidden Console, not ConPTY or DOS/WOW policy. NTCON
-   owns only visible Console/Window, display and input/frame routing. NTVWM
-   publishes only text frames in the existing NTVDM text-frame ABI, with the
-   same bitmap glyph mapping; no backend-specific NTCON terminal renderer.
-   frontend owns character-session presentation; run16
+   owns visible Console/Window, the logical page and input/frame routing.
+   NTVWM publishes text only. NTCON must not implement a backend-specific
+   terminal renderer. The frontend owns character-session presentation. Run16
    retains only launcher/direct-target completion duties. T418 has retired
    generic `app`, `session`, `broker` and `adapter-*` production roots;
    retained README-only directories are historical move markers. No generic

@@ -155,10 +155,8 @@ ordering and minimal registered hooks, with pinned-source diff accounting.
 Do not extract original execution/completion into common/worker-base.
 See the [S7 checklist](../etc/operations/t424-worker-frontend-renaming-plan.md#s7-common-library-and-service-source-separation).
 
-T423 S12's owner-approved common text ABI extension adds an optional per-cell style
-byte to the original glyph/attribute pair. Both workers use the same interface
-definition and frontend decoder; DOS keeps pairs. This supersedes the exact
-pair-only wording below, not the ban on native-specific frontend renderers.
+VGA cells carry glyph and attribute, with an optional style byte. Native
+text uses W cells. Consume both by format through one KVM publisher.
 
 ## Production roots
 
@@ -274,13 +272,12 @@ routing; run16 keeps launcher duties. NTSRV implements authenticated
 backend registration/client transport and NTMON consumes that management view.
 No original DOS/WOW record or generic compatibility root is introduced.
 
-NTVWM text frames use the existing NTVDM console_video.h layout exactly,
-including font banks, glyph/attribute pairs, palette and cursor. NTVWM never
-publishes graphics frames. Its bitmap glyph mapping must agree with NTVDM;
-NTCON has one backend-neutral text-frame renderer, not a native VT/font engine.
-T424 S12 delivers unified frontend logical_surface and consistent publication
-with exact current-state handoff. Font/palette/style remain worker metadata;
-the frontend owns storage and projection, not native Unicode/VT interpretation.
+NTVWM commits W tiles once per native publication. END binds the serial,
+palette and transient pointer to the logical page. Only the embedded VM
+uses its OEM handoff. NTCON preserves current-state snapshots, including
+guest font banks. Only exact single-cell matches may use inherited glyphs.
+Preserve Unicode pairs and wide-cell tails. Keep physical rendering in KVM
+and terminal interpretation in the real Console.
 
 `src/ntcon-exe/ -> ntcon.exe` owns visible Console, Window/display, logical
 storage and the I/O service. The former frontend-owned ConPTY/helper prototypes

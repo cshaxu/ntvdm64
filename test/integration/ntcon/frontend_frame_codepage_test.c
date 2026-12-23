@@ -38,6 +38,8 @@ static int checked_conversion(UINT cp,DWORD flags,LPCCH text,int bytes,
 #undef CreateConsoleScreenBuffer
 #undef GetConsoleOutputCP
 #undef MultiByteToWideChar
+#define NTCON_TEST_INCLUDED_SESSION
+#include "session_test.h"
 static unsigned checks,failures;
 static FILE *report;
 #define CHECK(x) do{++checks;if(!(x)){++failures;fprintf(report,"FAIL %u %s error=%lu\n",__LINE__,#x,GetLastError());}}while(0)
@@ -45,18 +47,18 @@ int wmain(int argc,WCHAR **argv)
 {
     frontend_session frontend={0};frontend_video video={0};
     HANDLE incoming=NULL;BYTE *payload=NULL;console_text_style *style;
-    uint32_t palette[16];UINT saved;DWORD handles_before=0,handles_after=0;BOOL allocated=FALSE;
+    UINT saved;DWORD handles_before=0,handles_after=0;BOOL allocated=FALSE;
     unsigned pass,index;COORD size={80,28},origin={0,0};
     CHAR_INFO cells[80*50];CONSOLE_SCREEN_BUFFER_INFO info;
     CONSOLE_CURSOR_INFO cursor;SMALL_RECT rect;
     if(argc!=2 || _wfopen_s(&report,argv[1],L"wx"))return 2;
     saved=GetConsoleOutputCP();
     if(!saved){allocated=AllocConsole();CHECK(allocated);saved=GetConsoleOutputCP();}
-    frontend.logical_surface=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
+    frontend.grid.page=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
-    CHECK(frontend.logical_surface!=INVALID_HANDLE_VALUE);
-    if(frontend.logical_surface==INVALID_HANDLE_VALUE)goto done;
-    CHECK(console_palette(frontend.logical_surface,palette)==0);
+    CHECK(frontend.grid.page!=INVALID_HANDLE_VALUE);
+    if(frontend.grid.page==INVALID_HANDLE_VALUE)goto done;
+
     payload=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*style)+80*50*3);
     CHECK(payload!=NULL);if(!payload)goto done;
     style=(console_text_style *)payload;style->font_height=16;
@@ -75,8 +77,9 @@ int wmain(int argc,WCHAR **argv)
             cell[0]=0x9b;cell[1]=0x1e;if(step==3)cell[2]=CONSOLE_TEXT_UNDERLINE;
         }
         queries=conversions=0;
-        CHECK(prepare_text_frame(&frontend,&video,palette,&incoming)==0);
-        CHECK(queries==1 && conversions==80*28 && incoming!=NULL);
+        CHECK(grid_stage(&frontend,&video.description,payload)==0);
+        CHECK(queries==1 && conversions==(pass==2?0:256));
+        CHECK((incoming=frontend.grid.candidate)!=NULL);frontend.grid.candidate=NULL;
         if(!incoming)break;
         rect=(SMALL_RECT){0,0,79,27};
         CHECK(ReadConsoleOutputW(incoming,cells,size,origin,&rect));
@@ -102,8 +105,8 @@ int wmain(int argc,WCHAR **argv)
             payload[sizeof(*style)+index*2]=(BYTE)('A'+index/80%26);
             payload[sizeof(*style)+index*2+1]=0x2f;
         }
-        CHECK(prepare_text_frame(&frontend,&video,palette,&incoming)==0);
-        CHECK(incoming!=NULL);if(!incoming)break;
+        CHECK(grid_stage(&frontend,&video.description,payload)==0);
+        CHECK((incoming=frontend.grid.candidate)!=NULL);frontend.grid.candidate=NULL;if(!incoming)break;
         CHECK(GetConsoleScreenBufferInfo(incoming,&info));
         CHECK(info.dwSize.X==80 && info.dwSize.Y==(SHORT)rows);
         CHECK(info.srWindow.Right-info.srWindow.Left+1<=info.dwMaximumWindowSize.X &&
@@ -115,28 +118,28 @@ int wmain(int argc,WCHAR **argv)
             CHECK(cells[index].Char.UnicodeChar==(WCHAR)('A'+index/80%26));
             CHECK(cells[index].Attributes==0x2f);
         }
-        CloseHandle(frontend.logical_surface);frontend.logical_surface=incoming;incoming=NULL;
+        CloseHandle(frontend.grid.page);frontend.grid.page=incoming;incoming=NULL;
     }
     /* Conversion failure must release its candidate, not replace the source. */
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&handles_before));
-    fail_conversion=TRUE;queries=conversions=0;
-    CHECK(prepare_text_frame(&frontend,&video,palette,&incoming)==ERROR_NO_UNICODE_TRANSLATION);
+    CHECK(SetConsoleOutputCP(437));fail_conversion=TRUE;queries=conversions=0;
+    CHECK(grid_stage(&frontend,&video.description,payload)==ERROR_NO_UNICODE_TRANSLATION);
     fail_conversion=FALSE;
     CHECK(!incoming && queries==1 && conversions==1);
-    CHECK(GetConsoleScreenBufferInfo(frontend.logical_surface,&info));
+    CHECK(GetConsoleScreenBufferInfo(frontend.grid.page,&info));
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&handles_after));
     CHECK(handles_before==handles_after);
     /* Reacquisition clones storage. Constrain the newly created clone too:
      * a new Console buffer inherits the active buffer's viewport, not its
      * source's viewport. Verify no enlargement of that actual input. */
-    CloseHandle(frontend.logical_surface);
-    frontend.logical_surface=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
+    CloseHandle(frontend.grid.page);
+    frontend.grid.page=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
-    frontend.console_output=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
+    frontend.original=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
-    CHECK(frontend.logical_surface!=INVALID_HANDLE_VALUE && frontend.console_output!=INVALID_HANDLE_VALUE);
-    if(frontend.logical_surface!=INVALID_HANDLE_VALUE && frontend.console_output!=INVALID_HANDLE_VALUE) {
-        HANDLE surfaces[2]={frontend.logical_surface,frontend.console_output};
+    CHECK(frontend.grid.page!=INVALID_HANDLE_VALUE && frontend.original!=INVALID_HANDLE_VALUE);
+    if(frontend.grid.page!=INVALID_HANDLE_VALUE && frontend.original!=INVALID_HANDLE_VALUE) {
+        HANDLE surfaces[2]={frontend.grid.page,frontend.original};
         SHORT native_width=0,native_height=0;
         for(index=0;index<2;++index) {
             CHECK(SetConsoleWindowInfo(surfaces[index],TRUE,&(SMALL_RECT){0,0,0,0}));
@@ -146,32 +149,32 @@ int wmain(int argc,WCHAR **argv)
             native_height=min(14,info.dwMaximumWindowSize.Y);
             CHECK(SetConsoleWindowInfo(surfaces[index],TRUE,&(SMALL_RECT){0,0,native_width-1,native_height-1}));
         }
-        frontend.logical_window=(SMALL_RECT){0,0,79,21};
-        CHECK(SetConsoleCursorPosition(frontend.logical_surface,(COORD){7,21}));
+        frontend.grid.view=(SMALL_RECT){0,0,79,21};
+        CHECK(SetConsoleCursorPosition(frontend.grid.page,(COORD){7,21}));
         for(index=0;index<80*22;++index){cells[index].Char.UnicodeChar=L'Z';cells[index].Attributes=0x1f;}
         rect=(SMALL_RECT){0,0,79,21};
-        CHECK(WriteConsoleOutputW(frontend.logical_surface,cells,(COORD){80,22},origin,&rect));
+        CHECK(WriteConsoleOutputW(frontend.grid.page,cells,(COORD){80,22},origin,&rect));
         constrain_clone=TRUE;
         for(pass=0;pass<2;++pass) {
-            BOOL committed=FALSE;
-            CHECK(prepare_logical_surface(&frontend,(COORD){80,22},&committed)==0 && committed);
-            CHECK(GetConsoleScreenBufferInfo(frontend.logical_surface,&info));
+            CHECK(!grid_page(frontend.grid.page,&frontend.grid.view,(COORD){0},&frontend.grid.candidate));
+            frontend.grid.pending=frontend.grid.view;grid_swap(&frontend);
+            CHECK(GetConsoleScreenBufferInfo(frontend.grid.page,&info));
             CHECK(info.dwSize.X==80 && info.dwSize.Y==22 &&
                 info.dwCursorPosition.X==7 && info.dwCursorPosition.Y==21);
             CHECK(info.srWindow.Right-info.srWindow.Left+1<=native_width &&
                 info.srWindow.Bottom-info.srWindow.Top+1<=native_height);
             rect=(SMALL_RECT){0,0,79,21};
-            CHECK(ReadConsoleOutputW(frontend.logical_surface,cells,(COORD){80,22},origin,&rect));
+            CHECK(ReadConsoleOutputW(frontend.grid.page,cells,(COORD){80,22},origin,&rect));
             for(index=0;index<80*22;++index)CHECK(cells[index].Char.UnicodeChar==L'Z' && cells[index].Attributes==0x1f);
         }
         constrain_clone=FALSE;
     }
 done:
-    if(frontend.console_output && frontend.console_output!=INVALID_HANDLE_VALUE)CloseHandle(frontend.console_output);
+    if(frontend.original && frontend.original!=INVALID_HANDLE_VALUE)CloseHandle(frontend.original);
     if(incoming)CloseHandle(incoming);
     if(payload)HeapFree(GetProcessHeap(),0,payload);
-    if(frontend.logical_surface && frontend.logical_surface!=INVALID_HANDLE_VALUE)
-        CloseHandle(frontend.logical_surface);
+    if(frontend.grid.page && frontend.grid.page!=INVALID_HANDLE_VALUE)
+        CloseHandle(frontend.grid.page);
     if(saved)CHECK(SetConsoleOutputCP(saved));
     if(allocated)FreeConsole();
     fprintf(report,"FRAME-CODEPAGE checks=%u failures=%u production-import=yes repeated-frame=yes\n",checks,failures);
