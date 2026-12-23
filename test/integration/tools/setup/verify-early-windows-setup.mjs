@@ -44,7 +44,8 @@ async function batch(label, script, input, expected, env) {
 }
 async function viewPif(guestPatch, label, file, row) {
     const lines = (await run(label, path.join(release, 'PIF.EXE'), ['show', file])).split(/\r?\n/);
-    for (const expected of [row, 'STANDARD.CLOSE_ON_EXIT=YES', 'CONFIG=' + path.join(guestPatch, 'CONFIG.NT'),
+    for (const expected of [row, 'DIRECTORY=' + path.dirname(guestPatch), 'ARGUMENTS=', 'CHECKSUM=VALID',
+        'STANDARD.CLOSE_ON_EXIT=YES', 'CONFIG=' + path.join(guestPatch, 'CONFIG.NT'),
         'AUTOEXEC=' + path.join(guestPatch, 'AUTOEXEC.NT')]) assert(lines.includes(expected), expected);
 }
 function media(name) {
@@ -113,11 +114,13 @@ async function withInstall(use) {
     }
 }
 const mouse = path.join(source, 'MOUSE.DRV');
+const adapter = hash(path.join(release, 'PEHOOK16.EXE'));
 const prior = hash(mouse);
 const applied = await patchMedia('apply', 'APPLY', source);
 assert(applied.includes('Replace: MOUSE.DRV => ' + source));
 for (const helper of ['SETUP.CMD', 'SETVER.EXE', 'PIF.EXE', 'HASH.EXE']) assert(applied.includes('New: ' + helper + ' => ' + patch));
 checkHelpers(patch);
+assert.equal(hash(path.join(patch, 'PEHOOK16.EXE')), adapter);
 assert.equal(hash(mouse), hash(path.join(release, 'MOUSE.DRV')));
 assert.equal(hash(mouse + '.BAK'), prior);
 await patchMedia('reapply', 'APPLY', source);
@@ -129,6 +132,7 @@ await withInstall(async install => {
     await setup('setup', source, install, 0);
     requireFiles(install, ['setver-command.txt', 'PEHOST.PIF', 'PEHOOK16.EXE']);
     function checkLayout() {
+        assert.equal(hash(path.join(install, 'PEHOOK16.EXE')), adapter);
         for (const name of rootProfiles) assert(!exists(path.join(install, name)), 'Unexpected root profile: ' + name);
         assert.deepEqual(fs.readdirSync(guestPatch).filter(name => /\.pif$/i.test(name)), ['WIN.PIF']);
     }
@@ -141,6 +145,7 @@ await withInstall(async install => {
     assertConfig(path.join(guestPatch, 'CONFIG.NT'), false);
     const chosenPif = path.join(guestPatch, 'WIN.PIF');
     await viewPif(guestPatch, 'installed-pif', chosenPif, 'PROGRAM=' + path.join(install, 'WIN.COM'));
+    await viewPif(guestPatch, 'installed-pehost', path.join(install, 'PEHOST.PIF'), 'PROGRAM=' + path.join(out, 'fbin/COMMAND.COM'));
     assert.equal(hash(path.join(guestPatch, 'ph16hlpr.cmd')), hash(path.join(patch, 'ph16hlpr.cmd')));
     const launcher = path.join(guestPatch, 'WIN.CMD');
     assert.match(read(launcher), /^call "%RUN16%" /im);
@@ -208,5 +213,5 @@ fs.writeFileSync(conflictMouse + '.BAK', 'unrecognised backup');
 const beforeConflict = hash(conflictMouse);
 await patchMedia('conflict', 'APPLY', conflict, 5);
 assert.equal(hash(conflictMouse), beforeConflict);
-writeJson(path.join(out, 'result.json'), { version: Version, results, unapplyResidue });
+writeJson(path.join(out, 'result.json'), { version: Version, pehook16Sha256: adapter, results, unapplyResidue });
 console.log('PASS Win' + display + ' APPLY, SETUP, launch selection, and original mouse restoration');

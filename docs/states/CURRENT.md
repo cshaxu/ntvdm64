@@ -2,28 +2,37 @@
 
 ## Current Work
 
-**Active: M0 T513 S35** — PEHOOK16.EXE contract audit.
+**Active: M0 T513 S35** — PEHOOK16.EXE addon delivery.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S35 Ordinary Mode, P1 design |
+| Identifier Mode | M0 T513 S35 Ordinary Mode, P8 delivery |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner accepted S34 and admitted S35 for parallel audit and design only. |
+| Admission And Approval | Owner accepted S34 and approved S35 P2–P8 from an empty directory, tests and addon delivery. |
 | Objective | Derive a minimal Windows 1.01 and 2.03 adapter from observed launch and return contracts. |
-| Non-goals | No implementation, new launch scope, host changes or S36 admission. |
+| Non-goals | No new launch scope, host changes or S36 admission. |
 | Reference Baseline | 5efbac7087 and [T493](../etc/evidence/t493-s1-win101-launch.md). |
 | Files And ABI Surface | PEHOOK16, Executive, DOS EXEC, PEHOST.PIF, COMMAND and setup profiles. |
 | Applicable Rules | Addon boundary, source policy, seven review criteria and 386 ceiling. |
 | Verification | Trace production consumers, image identity, test coverage and historical receipts. |
 | Expected Markers | Separate required behavior, redundant state, estimates and untested cases. |
-| Asset Needs | Tracked sources and release only. |
-| Reporting Requirements | [S35 P1 findings](../etc/evidence/t513-s35.md). |
-| Stop Conditions | Await owner approval before rebuilding. |
-| Exit Criteria | Bounded plan, size budget and version-specific verification matrix. |
-| Original Owner Request | Parallel first-principles audit and detailed from-empty rebuild proposal. |
+| Asset Needs | Release, test fixtures and isolated early Windows copies. |
+| Reporting Requirements | [S35 results](../etc/evidence/t513-s35.md). |
+| Stop Conditions | Stop on a guest regression or failed publication guard. |
+| Exit Criteria | Challenge 300 lines. Verify two instances, COMMAND/PIF return, publish and push. |
+| Original Owner Request | Rebuild from empty, preserve two tasks and COMMAND/PIF return, verify and release. |
 | Similar-Issue Sweep | Both entry modes, pass-through, guest policy, directory changes and return. |
+
+## S35 Verification
+
+630 → 437 production lines, 4157 → 3179 bytes, above the 300-line
+challenge. Scoped addon publication, 34 unit groups and both setup
+profiles passed. Cross-directory x86 and x64 GUI launches demonstrated
+on both guest versions. Additional 1.01 DOSONLY fallback timed out
+after the original PIF dialog. See [limits](../etc/evidence/t513-s35.md).
+No S36 admission.
 
 ## S34 Closure Record
 
