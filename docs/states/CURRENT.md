@@ -2,28 +2,28 @@
 
 ## Current Work
 
-**Active: M0 T513 S33** — Owner-closed checkpoint. T513 remains open pending S34 admission.
+**Active: M0 T513 S34** — Unified Windows mouse driver review.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S33 Ordinary Mode, closed after P2 |
+| Identifier Mode | M0 T513 S34 Ordinary Mode, P1 audit and design |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S32 and admitted the next scheduled review. |
-| Objective | Identify actual duplication after the service, worker and launcher rebuilds. |
-| Non-goals | No changes to process installation or task ownership. No add-on admission. |
-| Reference Baseline | a41d380ec9 and [S25](../etc/evidence/t513-s25.md). |
-| Files And ABI Surface | F nthook-dll, common observation RPC and NTSRV, both DLL export lists. |
-| Applicable Rules | Execution, architecture, seven code quality rules and source policy. |
-| Verification | Account for both build widths, production consumers and existing test evidence. |
-| Expected Markers | Distinguish shared policy from separate routing and submission decisions. |
-| Asset Needs | Existing repository sources and evidence. |
-| Reporting Requirements | [S33 audit plan](../etc/evidence/t513-s33.md). |
-| Stop Conditions | Report unresolved contracts before proposing changes. |
-| Exit Criteria | Justified dispositions, net cost, mirror and performance impact, verification scope. |
-| Original Owner Request | Close S32 and admit the next S. |
-| Similar-Issue Sweep | Classification, management client ownership and launcher responsibilities. |
+| Admission And Approval | Owner closed S33 and admitted S34 for parallel read-only review. |
+| Objective | Derive a minimal MOUSE.DRV design from loader, USER, DOS and DPMI contracts. |
+| Non-goals | No driver or host changes, publication or S35 admission. |
+| Reference Baseline | c7ca28b9f0 and [unified mouse evidence](../etc/evidence/mouse-unified.md). |
+| Files And ABI Surface | src/addon/mouse-drv, release image, loader exports, callbacks and IRQ ownership. |
+| Applicable Rules | Seven code quality criteria, source policy, add-on boundary and 386 ceiling. |
+| Verification | Compare release identity, code, fixtures, mode coverage and historical receipts. |
+| Expected Markers | Separate measured baseline, estimated budget, retained state and evidence gaps. |
+| Asset Needs | Existing release image and manifest, no guest changes. |
+| Reporting Requirements | [S34 design](../etc/evidence/t513-s34.md). |
+| Stop Conditions | Present plan before production edits. |
+| Exit Criteria | Explain savings and verification for all supported modes without moving complexity. |
+| Original Owner Request | Plan a minimal clean-room rewrite preserving all current Windows behavior. |
+| Similar-Issue Sweep | Installation selection, real and protected callbacks, enhanced-mode sharing, release failure. |
 
 ## S33 Closure Record
 
