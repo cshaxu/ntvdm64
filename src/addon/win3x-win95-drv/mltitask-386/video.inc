@@ -35,7 +35,6 @@ command_screen:
     mov [edi],ecx
     mov [edi+20],eax
     mov [edi+24],edx
-    mov [ebp+client_ebx+1],dl
     mov word [ebp+client_eax],0300h
     call int10
     movzx eax,byte [ebp+client_edx]
@@ -72,7 +71,8 @@ command_screen:
     mov esi,edx
     mov edi,eax
     mov edx,eax
-    xor eax,eax
+    lea eax,[edi+screen_header]
+    mov byte [ebp+client_ebx],0
     call video_cells
     test eax,eax
     jnz command_buffer_free
@@ -124,15 +124,13 @@ command_screen_apply:
     mov ecx,[edi+4]
     cmp [edx+12],ecx
     jne video_unsupported
-    mov ecx,[edx+16]
-    sub ecx,eax
-    cmp ecx,eax
+    lea ecx,[eax*2]
+    cmp [edx+16],ecx
     je .stride
-    sub ecx,eax
-    cmp ecx,eax
+    add ecx,eax
+    cmp [edx+16],ecx
     jne video_invalid
 .stride:
-    mov ecx,[edx+16]
     imul ecx,[edi+4]
     add ecx,16420
     cmp [edx+24],ecx
@@ -175,24 +173,21 @@ command_screen_apply:
     jne video_invalid
     loop .colors
     ; VIDEO is authoritative even when the transaction also wrote cells.
+    lea ecx,[eax*2]
+    cmp [edx+16],ecx
+    je .ready
     mov ecx,eax
     imul ecx,[edi+4]
     lea esi,[edx+1056+16420]
-    add eax,eax
-    cmp [edx+16],eax
     mov eax,edi
     lea edi,[edi+screen_header]
     cld
-    jne .styles
-    rep movsw
-    jmp .packed
 .styles:
     cmp byte [esi+2],0
     jne video_unsupported
     movsw
     inc esi
     loop .styles
-.packed:
     mov edi,eax
     jmp .ready
 .plain:
@@ -249,7 +244,8 @@ command_screen_apply:
     test eax,eax
     jnz .done
 .plain_cells:
-    mov eax,1
+    call packed_cells
+    mov byte [ebp+client_ebx],1
     call video_cells
     test eax,eax
     jnz .done
@@ -265,6 +261,19 @@ command_screen_apply:
     mov word [ebp+client_eax],0100h
     call int10
     xor eax,eax
+.done:
+    ret
+
+; Only styled triples require repacking. Read two-byte VIDEO cells in place.
+packed_cells:
+    lea eax,[edi+screen_header]
+    test esi,esi
+    jz .done
+    mov ecx,[edi]
+    add ecx,ecx
+    cmp [esi+16],ecx
+    jne .done
+    lea eax,[esi+1056+16420]
 .done:
     ret
 
@@ -301,10 +310,9 @@ video_run:
     popad
     ret
 
-; Transfer at most four complete or partial chunks in the VDD's context.
+; EAX points at packed cells. Client BL selects capture (0) or write (1).
 video_cells:
     pushad
-    mov [ebp+client_ebx],ax
     mov edx,[edi]
     imul edx,[edi+4]
     add edx,edx
@@ -318,7 +326,7 @@ video_cells:
     mov esi,eax
     mov eax,[edi+24]
     mov [ebp+8],ax
-    add edi,screen_header
+    mov edi,[esp+28]
     xor eax,eax
 .chunk:
     mov ecx,edx
@@ -332,7 +340,7 @@ video_cells:
     add eax,ecx
     shr ecx,1
     mov [ebp+client_ecx],cx
-    cmp dword [esp+28],0
+    cmp byte [ebp+client_ebx],0
     je .read
     push esi
     xchg esi,edi
@@ -345,7 +353,7 @@ video_cells:
 .read:
     call video_run
     cmp word [ebp+client_eax],0
-    jne .status
+    jne .result
     push esi
     cld
     rep movsw
@@ -395,10 +403,8 @@ video_style:
     pop esi
     mov cx,[esi+1056]
     mov [ebp+8],cx
-    mov word [ebp+client_esi],0
     lea ecx,[edx*2]
     mov [ebp],cx
-    mov word [ebp+client_ecx],256
     call video_run
     add edx,8192
     cmp edx,16384
@@ -475,14 +481,13 @@ text_cells_v86:
     mov ax,0b800h
 .video:
     xor di,di
-    mov ds,ax
-    mov es,dx
-    test bx,bx
+    test bl,bl
     jz .copy
-    mov ds,dx
-    mov es,ax
+    xchg ax,dx
     xchg di,si
 .copy:
+    mov ds,ax
+    mov es,dx
     cld
     rep movsw
     xor ax,ax
@@ -509,25 +514,19 @@ font_v86:
 .save:
     in al,dx
     push ax
-    mov bx,si
 .index:
     cs lodsw
+    mov bx,ax
     out dx,al
     inc dx
-    mov ah,al
     in al,dx
     dec dx
-    xchg al,ah
+    mov ah,al
+    mov al,bl
     push ax
-    loop .index
-    mov cx,si
-    sub cx,bx
-    shr cx,1
-    mov si,bx
-.program:
-    cs lodsw
+    mov ax,bx
     out dx,ax
-    loop .program
+    loop .index
     cmp dx,3ceh
     je .write
     mov dx,3ceh

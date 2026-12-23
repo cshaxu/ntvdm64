@@ -8,7 +8,7 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S41 Ordinary Mode, P2–P8 |
+| Identifier Mode | M0 T513 S41 Ordinary Mode, P9–P16 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner approved P1 design and implementation with a 1000-line challenge. |
 | Objective | Rebuild the driver from empty source with compatible retail and diagnostic interfaces. |
@@ -25,7 +25,14 @@
 | Original Owner Request | Implement the audited plan, challenge 1000 lines and respect eight quality principles. |
 | Similar-Issue Sweep | Creation failure, handle reuse, command retirement and notification races. |
 
-P2–P8 rebuilt the retail and diagnostic images. Retail has 1550 lines
+P9–P16 completed against a2358eb92b. Retail now has 1527 lines and
+4017 code bytes. VM state is 60 bytes and scratch 8311 bytes. The
+1000-line challenge remains unmet. Scoped publication verified. All
+34 addon groups, Win31 directory, diagnostic fonts, retirement/reuse
+and Win95 mixed saves passed. Two final Win95 observer intervals average
+67.66 s vs 67.32 s before S41. No single slowdown cause was isolated.
+
+P2–P8 rebuilt the retail and diagnostic images. Retail then had 1550 lines
 and one 4067-byte code object, above the 1000-line challenge. The
 [S41 measurements](../etc/evidence/t513-s41.md) separate machine tests,
 guest witnesses and diagnostic-only results. Add-on publication verified.

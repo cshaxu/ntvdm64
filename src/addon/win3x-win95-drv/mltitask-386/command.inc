@@ -174,10 +174,9 @@ command_buffer_free:
 
 ; One receipt per output, including a negative application result.
 command_apply_work:
+    xor ecx,ecx
     pushad
-    xor eax,eax
-    mov [esp+24],eax
-    times 5 push eax
+    times 5 push ecx
     push esi
     push edx
     mov edx,esp
@@ -217,7 +216,6 @@ command_apply_work:
     jnz .acknowledge
     pushad
     mov ebx,[esp+76]
-    xor eax,eax
     mov ecx,41ah
     xor edx,edx
     xor esi,esi

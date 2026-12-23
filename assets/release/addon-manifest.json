@@ -85,28 +85,28 @@
   "id" : "mltitask",
   "kind" : "static-vxd",
   "source" : "src/addon/win3x-win95-drv/mltitask-386/mltitask.asm",
-  "sourceSha256" : "87539BEEE1FEFB0814455F35E8D625B816D16ABD3C5221B206AB8B54C8A6DC4D",
+  "sourceSha256" : "82079044BAFAF7F8181DEA480494878CFD3DE1F126930E43E41803B03DF2CF77",
   "sources" :
   [
     {
       "path" : "src/addon/win3x-win95-drv/mltitask-386/mltitask.asm",
-      "sha256" : "87539beee1fefb0814455f35e8d625b816d16abd3c5221b206ab8b54c8a6dc4d"
+      "sha256" : "82079044bafaf7f8181dea480494878cfd3de1f126930e43e41803b03df2cf77"
     },
     {
       "path" : "src/addon/win3x-win95-drv/mltitask-386/vm.inc",
-      "sha256" : "e92a3ee9949070c2c965dedb8333464ba3cf5cf358d7bb5c3c4068f4334c6e65"
+      "sha256" : "eba72fee5e8e13f292d478aa24cd230e68d667e178b409a1eb403cceaa665d06"
     },
     {
       "path" : "src/addon/win3x-win95-drv/mltitask-386/command.inc",
-      "sha256" : "9dd7ce10c6aa179bb1c5ac3703652ea40e64dc1677f1c47c1d9f5fcef4b8d726"
+      "sha256" : "206e9757017ee9c8855c54dd44f29e2117bfa166585afd70e647ce2c50bcb640"
     },
     {
       "path" : "src/addon/win3x-win95-drv/mltitask-386/input.inc",
-      "sha256" : "a4d1b16658d1fec29a104ca6949fe89e4c240855d20872e3de2cebf61e98266f"
+      "sha256" : "2ce4bc9ec9d8a6c50f9528734bbb0590ee8bebc681b954c722fa96a5a9c33eba"
     },
     {
       "path" : "src/addon/win3x-win95-drv/mltitask-386/video.inc",
-      "sha256" : "f1c4e5d5ea93223f2c33ec5d1e1c5e0175403788f114dd153dac7d732fe04517"
+      "sha256" : "90bdf4290f6e1931d4b6d3f85e846b190e7ae87392463b1f8873611ad689d298"
     }
   ],
   "tools" :
@@ -129,7 +129,7 @@
     }
   ]
 ,
-"sha256":"6A270986CC19599EE626B1BD26409491290A6D0FE8224E134018787A46C1BA47"}
+"sha256":"05177898D135969E78C5D82436889CE458C2E33DDAE64E4676113D654B4AD5A7"}
 ,
 {
   "acceptance" : "candidate",

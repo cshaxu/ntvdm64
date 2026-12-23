@@ -2,7 +2,7 @@
 
 enum { API, VM_OFFSET, EXECUTABLE, GENERATION_LOW, GENERATION_HIGH, SEMAPHORE, WAITING,
        IRQ_ERROR, IRQ_DESCRIPTOR, IRQ_SERIAL_LOW, IRQ_SERIAL_HIGH, IRQ_COUNT, SCREEN_APPLIED, ACK,
-       CONTROL, IRQ, WORK, KEY, MOUSE, HANDLE_IRQ, CP, SAVED, SHOWS, MASK, ADDRESS, APPLY, SYMBOLS };
+       CONTROL, IRQ, WORK, KEY, MOUSE, HANDLE_IRQ, CP, SAVED, SHOWS, MASK, ADDRESS, APPLY, PACKED, SYMBOLS };
 enum { VM = 0x40000, STATE = 0x80, CLIENT = 0x41000, SEMAPHORE_HANDLE = 0x1234 };
 enum { CLIENT_ESI = 4, CLIENT_EBX = 16, CLIENT_EDX = 20, CLIENT_ECX = 24, CLIENT_EAX = 28, CLIENT_FLAGS = 44 };
 
@@ -137,7 +137,7 @@ void run_mltitask(machine_bytes payload)
     for (unsigned i = EXECUTABLE; i <= WAITING; ++i) CHECK(offsets[i] <= 60);
     for (unsigned i = IRQ_ERROR; i < CP; ++i) CHECK(offsets[i] + 4 <= payload.size);
     for (unsigned i = CP; i < APPLY; ++i) CHECK(offsets[i] <= 60);
-    CHECK(offsets[APPLY] < payload.size);
+    CHECK(offsets[APPLY] < payload.size && offsets[PACKED] < payload.size);
     services.waiting = VM + STATE + offsets[WAITING];
     services.executable = VM + STATE + offsets[EXECUTABLE];
     UC(uc_mem_write(cpu, 0, payload.data, payload.size));
@@ -231,9 +231,9 @@ void run_mltitask(machine_bytes payload)
         CHECK((machine_reg(cpu, UC_X86_REG_EFLAGS) & 1) == (peek < 0 ? 1u : 0u));
         if (peek >= 0) CHECK(machine_word(cpu, CLIENT + CLIENT_EAX) == 0x1c0d && services.keys == 1);
     }
-    machine_put(cpu, VM + STATE + offsets[SAVED], 1);
+    machine_put_word(cpu, VM + STATE + offsets[SAVED], 1);
     machine_put(cpu, VM + STATE + offsets[SHOWS], 2);
-    machine_put(cpu, VM + STATE + offsets[MASK], 7);
+    machine_put_word(cpu, VM + STATE + offsets[MASK], 7);
     machine_put(cpu, VM + STATE + offsets[ADDRESS], 0xabcd1234);
     machine_call32(cpu, offsets[MOUSE]);
     machine_call32(cpu, offsets[MOUSE]);
@@ -267,7 +267,13 @@ void run_mltitask(machine_bytes payload)
         machine_set(cpu, UC_X86_REG_ESI, CELLS+stride-PAGE);
         machine_call32(cpu, offsets[APPLY]);
         CHECK(machine_reg(cpu, UC_X86_REG_EAX) == 50); /* rejected BIOS mode */
-        CHECK(machine_get(cpu, PAGE+36) == 0x07420741);
+        machine_set(cpu, UC_X86_REG_EDI, PAGE);
+        machine_set(cpu, UC_X86_REG_ESI, VIDEO);
+        machine_call32(cpu, offsets[PACKED]);
+        uint32_t cells = machine_reg(cpu, UC_X86_REG_EAX);
+        CHECK(cells == (stride == 4 ? (uint32_t)CELLS : PAGE+36u));
+        CHECK(machine_get(cpu, cells) == 0x07420741);
+        if (stride == 4) CHECK(machine_get(cpu, PAGE+36) == 0xdeadbeef);
     }
     CHECK(services.hides == 4 && services.shows == 2);
     UC(uc_close(cpu));

@@ -5,4 +5,4 @@ segment _LDATA
     dd command_apply_work.screen_applied, command_apply_work.acknowledge
     dd control, notification_interrupt, command_apply_work, bios_return, mouse_restore, irq_handle
     dd vm_codepage, vm_mouse_saved, vm_mouse_shows, vm_mouse_mask, vm_mouse_address
-    dd command_screen_apply
+    dd command_screen_apply, packed_cells

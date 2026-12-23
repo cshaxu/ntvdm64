@@ -34,8 +34,8 @@ struc vm
     vm_physical: resd 1
     vm_return_word: resd 1
     vm_return_repeat: resd 1
-    vm_mouse_saved: resd 1
-    vm_mouse_mask: resd 1
+    vm_mouse_saved: resw 1
+    vm_mouse_mask: resw 1
     vm_mouse_address: resd 1
     vm_mouse_shows: resd 1
 endstruc

@@ -6,18 +6,21 @@ control:
     cmp eax,5
     je .close
     mov edi,[vm_offset]
-    test edi,edi
-    jnz .instance
     cmp eax,1
-    je .fail
+    je .create
     cmp eax,7
-    je .fail
+    je .create
+    test edi,edi
+    jz .ok
+    add edi,ebx
+    cmp eax,0bh
+    je .retire
+    cmp eax,0ch
+    jne .ok
+    call command_buffer_free
+    call release_vm
 .ok:
     clc
-    popad
-    ret
-.fail:
-    stc
     popad
     ret
 .close:
@@ -30,21 +33,10 @@ control:
     mov esi,[edi+vm_generation_high]
     host_notify 5
     jmp .ok
-.destroy:
-    call command_buffer_free
-    call release_vm
-    jmp .ok
-.instance:
-    add edi,ebx
-    cmp eax,0bh
-    je .retire
-    cmp eax,0ch
-    je .destroy
-    cmp eax,1
-    je .create
-    cmp eax,7
-    jne .ok
 .create:
+    test edi,edi
+    jz .fail
+    add edi,ebx
     cmp dword [edi+vm_executable],0
     jne .ok
     mov edx,[generation]
@@ -94,6 +86,7 @@ control:
     call disarm
 .undo:
     call release_vm
+.fail:
     stc
     popad
     ret
@@ -103,23 +96,19 @@ control:
     vmm_call 0a7h
     add esp,8
     test eax,eax
-    jz .alloc_failed
+    jz .fail
     mov [vm_offset],eax
 %macro callback 2
     mov esi,%1
     xor edx,edx
     vmm_call 0bh
     test eax,eax
-    jz .alloc_failed
+    jz .fail
     mov [%2],eax
 %endmacro
     callback v86_call,v86_callback
     callback command_return,command_callback
     callback mouse_event,mouse_callback
-    popad
-    ret
-.alloc_failed:
-    stc
     popad
     ret
 

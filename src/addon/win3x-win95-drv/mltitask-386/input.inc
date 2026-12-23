@@ -1,15 +1,14 @@
+; All three callbacks are installed only after VMM assigns vm_offset.
 ; INT16 returns unread host keys before letting BIOS/VKD drain its own ring.
 bios_return:
+    test byte [ebp+client_eax+1],0eeh
+    jnz .bios
     pushad
-    mov cl,[ebp+client_eax+1]
-    test cl,0eeh
-    jnz .pass
     mov edi,[vm_offset]
-    test edi,edi
-    jz .pass
     add edi,ebx
     cmp dword [edi+vm_executable],1
     jne .pass
+    mov cl,[ebp+client_eax+1]
     cmp dword [edi+vm_waiting],0
     jne .pass
     cmp dword [edi+vm_codepage],0
@@ -32,6 +31,7 @@ bios_return:
     mov [irq_error],eax
 .pass:
     popad
+.bios:
     stc
     ret
 .received:
@@ -39,6 +39,8 @@ bios_return:
     mov [edi+vm_return_repeat],edx
 .translate:
     mov ax,[edi+vm_return_word]
+    test ah,ah
+    jz .ready
     test cl,10h
     jnz .extended
     cmp ah,0e0h
@@ -53,8 +55,6 @@ bios_return:
 .standard:
     cmp ah,84h
     ja .drop
-    test ah,ah
-    jz .ready
     cmp al,0e0h
     je .zero
     cmp al,0f0h
@@ -63,8 +63,6 @@ bios_return:
     mov dword [edi+vm_return_repeat],0
     jmp .fetch
 .extended:
-    test ah,ah
-    jz .ready
     cmp al,0f0h
     jne .ready
 .zero:
@@ -105,18 +103,22 @@ invoke_mouse:
     popad
     ret
 borrow_mouse:
-    mov dword [edi+vm_mouse_saved],1
-    mov dword [edi+vm_mouse_mask],7fh
+    mov word [edi+vm_mouse_saved],1
+    mov cx,7fh
     mov eax,[mouse_callback]
-    mov [edi+vm_mouse_address],eax
     call swap_mouse
+    mov ax,[ebp+client_ecx]
+    mov [edi+vm_mouse_mask],ax
+    mov ax,[ebp+client_edx]
+    mov [edi+vm_mouse_address],ax
+    mov ax,[ebp+56]
+    mov [edi+vm_mouse_address+2],ax
     mov edx,2ah
     call invoke_mouse
     movsx ecx,word [ebp+client_eax]
-    mov dword [edi+vm_mouse_shows],0
     neg ecx
-    jle .done
     mov [edi+vm_mouse_shows],ecx
+    jle .done
     mov edx,1
 .show:
     call invoke_mouse
@@ -124,42 +126,30 @@ borrow_mouse:
 .done:
     ret
 return_mouse:
-    cmp dword [edi+vm_mouse_saved],0
-    je .done
-    mov dword [edi+vm_mouse_saved],0
-    xor ecx,ecx
-    xchg ecx,[edi+vm_mouse_shows]
-    jecxz swap_mouse
+    btr word [edi+vm_mouse_saved],0
+    jnc borrow_mouse.done
+    mov ecx,[edi+vm_mouse_shows]
+    test ecx,ecx
+    jle .restore
     mov edx,2
 .hide:
     call invoke_mouse
     loop .hide
-    jmp swap_mouse
-.done:
-    ret
+.restore:
+    mov cx,[edi+vm_mouse_mask]
+    mov eax,[edi+vm_mouse_address]
 swap_mouse:
-    mov ax,[edi+vm_mouse_mask]
-    mov [ebp+client_ecx],ax
-    mov ax,[edi+vm_mouse_address]
+    mov [ebp+client_ecx],cx
     mov [ebp+client_edx],ax
-    mov ax,[edi+vm_mouse_address+2]
+    shr eax,16
     mov [ebp+56],ax                 ; Client_ES
     mov edx,14h
-    call invoke_mouse
-    mov ax,[ebp+client_ecx]
-    mov [edi+vm_mouse_mask],ax
-    mov ax,[ebp+client_edx]
-    mov [edi+vm_mouse_address],ax
-    mov ax,[ebp+56]
-    mov [edi+vm_mouse_address+2],ax
-    ret
+    jmp invoke_mouse
 
 ; Both event packets carry the current VM's continuation, never the
 ; foreground VM's. EDX addresses the BIOS data area, EDI the owner CB.
 input_owner:
     mov edi,[vm_offset]
-    test edi,edi
-    jz .none
     add edi,ebx
     cmp dword [edi+vm_executable],1
     jne .none
@@ -211,16 +201,15 @@ mouse_event:
 ; BIOS-translated make. Roll the ring tail back only after acceptance.
 bios_character:
     pushfd
-    pushad
-    mov ax,[ebp+client_eax]
-    cmp ah,4fh
+    cmp byte [ebp+client_eax+1],4fh
     je .owner
-    cmp ax,9102h
-    jne .pass
+    cmp word [ebp+client_eax],9102h
+    jne .chain
 .owner:
+    pushad
     call input_owner
     jz .pass
-    mov ecx,[edi+vm_physical]
+    mov ax,[ebp+client_eax]
     cmp ax,9102h
     je .translated
     mov dword [edi+vm_physical],0
@@ -251,6 +240,7 @@ bios_character:
     je .raw
 .pass:
     popad
+.chain:
     popfd
     stc
     ret
@@ -258,6 +248,7 @@ bios_character:
     xor eax,eax
     jmp .send
 .translated:
+    mov ecx,[edi+vm_physical]
     test ecx,ecx
     jz .pass
     movzx ebp,word [edx+1ch]
