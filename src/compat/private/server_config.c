@@ -1,30 +1,29 @@
 #include <basesrv.h>
 #include <base_config.h>
 #include <string.h>
-BOOL BaseGetVdmConfigInfo(PCSTR image,PCSTR kernel,ULONG task,ULONG type,PUNICODE_STRING line,PULONG reserve)
+static BOOL valid_name(PCSTR s){return s && s[0] && !strpbrk(s,"\n\r\"");}
+BOOL BaseGetVdmConfigInfo(PCSTR program,PCSTR kernel,ULONG id,ULONG kind,PUNICODE_STRING result,PULONG memory)
 {
-    char args[MAX_VDM_CFG_LINE],path[MAX_PATH],alias[MAX_PATH],id[16]="";
-    const char *mode="",*exe="";
-    BOOL wow=type==BINARY_TYPE_WIN16||type==BINARY_TYPE_SEPWOW;
-    BOOL me=type==BINARY_TYPE_SEPWOW && task!=0 && *reserve==1;
-    *reserve=0;
-    *line=(UNICODE_STRING){0};
-    if(!image || !*image || strpbrk(image,"\"\r\n") || (!wow && type!=BINARY_TYPE_DOS))goto bad;
-    if(task)sprintf(id," -i%lx",task);
-    if(wow) {
-        if(!kernel || !*kernel || strpbrk(kernel,"\"\r\n") || strlen(kernel)+5>sizeof(path))goto bad;
-        sprintf(path,"%s.exe",kernel);
-        if(me && strlen(path)>=11)memcpy(path+strlen(path)-11,"mekr386",7);
-        DWORD n=GetShortPathNameA(path,alias,sizeof(alias));
-        exe=n && n<sizeof(alias)?alias:path;
-        mode=me?" -wsm -a ":type==BINARY_TYPE_SEPWOW?" -ws -a ":" -w -a ";
+    BOOL separate=kind==BINARY_TYPE_SEPWOW,me=separate && id && *memory==1;
+    ZeroMemory(result,sizeof *result);*memory=0;
+    char line[MAX_VDM_CFG_LINE],full[MAX_PATH],shortName[MAX_PATH];
+    if(!valid_name(program))goto invalid;
+    int used=id?snprintf(line,sizeof line,"\"%s\" -f -i%lx",program,id):snprintf(line,sizeof line,"\"%s\" -f",program);
+    if(used<0 || used>=sizeof line)goto invalid;
+    if(kind!=BINARY_TYPE_DOS){
+        if((!separate && kind!=BINARY_TYPE_WIN16) || !valid_name(kernel))goto invalid;
+        int chars=snprintf(full,sizeof full,"%s.exe",kernel);
+        if(chars<0 || chars>=sizeof full)goto invalid;
+        if(me && chars>=11)memcpy(full+chars-11,"mekr386",7);
+        DWORD n=GetShortPathNameA(full,shortName,MAX_PATH);
+        int tail=snprintf(line+used,sizeof line-used," -w%s -a %s",me?"sm":separate?"s":"",n && n<MAX_PATH?shortName:full);
+        if(tail<0 || used+tail>=sizeof line)goto invalid;
     }
-    int n=snprintf(args,sizeof(args),"\"%s\" -f%s%s%s",image,id,mode,exe);
-    if(n<0 || n>=sizeof(args))goto bad;
-    ANSI_STRING a={(USHORT)n,(USHORT)(n+1),args};
-    NTSTATUS rc=RtlAnsiStringToUnicodeString(line,&a,TRUE);
-    if(!NT_SUCCESS(rc)){SetLastError(RtlNtStatusToDosError(rc));return FALSE;}
-    *reserve=32u*1024*1024;return TRUE;
-bad:
+    ANSI_STRING text;
+    RtlInitString(&text,line);
+    NTSTATUS status=RtlAnsiStringToUnicodeString(result,&text,TRUE);
+    if(!NT_SUCCESS(status)){SetLastError(RtlNtStatusToDosError(status));return FALSE;}
+    *memory=0x2000000;return TRUE;
+invalid:
     SetLastError(ERROR_BAD_PATHNAME);return FALSE;
 }

@@ -1,263 +1,248 @@
 #include "compat/include/mvdm_vm_text.h"
 #include "compat/include/console_video_buffer.h"
 #include <stdlib.h>
-typedef ntvdm_vm_text_header Header;
-typedef ntvdm_vm_text Text;
+typedef ntvdm_vm_text_header Page;
+typedef ntvdm_vm_text Screen;
 struct ntvdm_vm_text {
-    Header *applied,*edit;
-    unsigned attr,edit_attr,pending,revision,last;
+    Page *page,*saved;
+    unsigned attr,previous,transaction;
     BOOL snapshot,video;
-    frontend_video frame;
+    frontend_video frames;
 };
-static DWORD extent(const Header *h){return sizeof(*h)+2*h->rows*h->columns;}
-static int valid(unsigned w,unsigned h){return w && h && w<=160 && h<=96;}
-DWORD ntvdm_vm_text_create(const void *p,uint32_t n,Text **out)
-{
-    CPINFO page;
-    const Header *h=p;
+static unsigned bytes(const Page *p){return (unsigned)sizeof(Page)+p->columns*p->rows*2;}
+static BOOL dimensions(unsigned x,unsigned y){return x && x<=160 && y && y<=96;}
+DWORD ntvdm_vm_text_create(const void *data,uint32_t size,Screen **out){
     if(!out)return ERROR_INVALID_PARAMETER;
     *out=NULL;
-    if(!p || n<sizeof(*h) || !valid(h->columns,h->rows) || n!=extent(h) ||
-       h->x>=h->columns || h->y>=h->rows || !h->font_height || h->font_height>32 ||
-       h->codepage<=CP_THREAD_ACP || !GetCPInfo(h->codepage,&page))return ERROR_INVALID_DATA;
-    if(page.MaxCharSize>2)return ERROR_NOT_SUPPORTED;
-    Text *t=calloc(1,sizeof(*t));
-    if(!t)return ERROR_NOT_ENOUGH_MEMORY;
-    t->applied=malloc(n);
-    if(!t->applied){free(t);return ERROR_NOT_ENOUGH_MEMORY;}
-    memcpy(t->applied,p,n);t->attr=7;*out=t;
+    const Page *p=data;
+    CPINFO info;
+    if(!p || size<sizeof(Page) || !dimensions(p->columns,p->rows) || size!=bytes(p) ||
+       p->x>=p->columns || p->y>=p->rows || p->font_height-1>=32 ||
+       p->codepage<=CP_THREAD_ACP || !GetCPInfo(p->codepage,&info))return ERROR_INVALID_DATA;
+    if(info.MaxCharSize>2)return ERROR_NOT_SUPPORTED;
+    Screen *s=calloc(1,sizeof *s);
+    if(!s)return ERROR_NOT_ENOUGH_MEMORY;
+    s->page=malloc(size);
+    if(!s->page){free(s);return ERROR_NOT_ENOUGH_MEMORY;}
+    memcpy(s->page,data,size);
+    s->attr=7;*out=s;
     return 0;
 }
-static void discard(Text *t)
-{
-    free(t->edit);t->edit=NULL;t->pending=0;t->video=FALSE;
-    frontend_video_abort_pending(&t->frame);
+void ntvdm_vm_text_destroy(Screen *s){
+    if(s){free(s->saved);free(s->page);frontend_video_dispose(&s->frames);free(s);}
 }
-void ntvdm_vm_text_disconnect(Text *t)
-{
-    discard(t);
-    t->last=t->frame.serial=0;t->snapshot=FALSE;
-}
-void ntvdm_vm_text_destroy(Text *t)
-{
-    if(!t)return;
-    frontend_video_dispose(&t->frame);
-    free(t->edit);free(t->applied);free(t);
-}
-DWORD ntvdm_vm_text_begin(Text *t,BOOL implicit)
-{
-    if(t->snapshot || t->pending)return ERROR_BUSY;
-    DWORD n=extent(t->applied);
-    t->edit=malloc(n);
-    if(!t->edit)return ERROR_NOT_ENOUGH_MEMORY;
-    memcpy(t->edit,t->applied,n);
-    t->edit_attr=t->attr;t->pending=implicit?2:1;
+DWORD ntvdm_vm_text_begin(Screen *s,BOOL automatic){
+    if(s->saved || s->snapshot)return ERROR_BUSY;
+    unsigned n=bytes(s->page);
+    s->saved=malloc(n);
+    if(!s->saved)return ERROR_NOT_ENOUGH_MEMORY;
+    memcpy(s->saved,s->page,n);
+    s->previous=s->attr;s->transaction=automatic?2:1;
     return 0;
 }
-unsigned ntvdm_vm_text_pending(const Text *t){return t->pending;}
-BOOL ntvdm_vm_text_ready(const Text *t)
-{
-    return t->pending && (!t->video || t->frame.pending_validated);
+unsigned ntvdm_vm_text_pending(const Screen *s){return s->transaction;}
+BOOL ntvdm_vm_text_ready(const Screen *s){return s->saved && (s->frames.pending_validated || !s->video);}
+DWORD ntvdm_vm_text_candidate(Screen *s,ntvdm_vm_text_publication *view){
+    if(!ntvdm_vm_text_ready(s))return ERROR_INVALID_STATE;
+    frontend_video *f=&s->frames;
+    *view=(ntvdm_vm_text_publication){s->page,bytes(s->page),f->pending_serial,
+        s->video?&f->pending_description:NULL,f->pending};
+    return 0;
 }
-DWORD ntvdm_vm_text_candidate(Text *t,ntvdm_vm_text_publication *v)
-{
-    if(!ntvdm_vm_text_ready(t))return ERROR_INVALID_STATE;
-    *v=(ntvdm_vm_text_publication){t->edit,extent(t->edit)};
-    if(t->video){
-        v->video=&t->frame.pending_description;
-        v->video_serial=t->frame.pending_serial;
-        v->video_bytes=t->frame.pending;
+DWORD ntvdm_vm_text_pack(const ntvdm_vm_text_publication *view,void **dst,uint32_t *size){
+    if(!view || !view->text_bytes || !view->text || (view->video && !view->video_bytes))return ERROR_INVALID_DATA;
+    uint64_t n=view->text_bytes;
+    if(view->video)n+=(uint64_t)view->video->bytes+sizeof(ntvdm_vm_video_application);
+    if(n>UINT32_MAX)return ERROR_ARITHMETIC_OVERFLOW;
+    BYTE *packet=HeapAlloc(GetProcessHeap(),0,(SIZE_T)n);
+    if(!packet)return ERROR_NOT_ENOUGH_MEMORY;
+    memcpy(packet,view->text,view->text_bytes);
+    if(view->video){
+        BYTE *tail=packet+view->text_bytes;
+        ntvdm_vm_video_application header={NTVDM_VM_VIDEO_SIGNATURE,NTVDM_VM_VIDEO_VERSION,*view->video};
+        memcpy(tail,&header,sizeof header);
+        memcpy(tail+sizeof header,view->video_bytes,header.description.bytes);
     }
+    *dst=packet;*size=(uint32_t)n;
     return 0;
 }
-DWORD ntvdm_vm_text_pack(const ntvdm_vm_text_publication *v,void **data,uint32_t *bytes)
-{
-    if(!v || !v->text || !v->text_bytes || (v->video && !v->video_bytes))return ERROR_INVALID_DATA;
-    uint64_t size=v->text_bytes;
-    if(v->video)size+=sizeof(ntvdm_vm_video_application)+(uint64_t)v->video->bytes;
-    if(size>UINT32_MAX)return ERROR_ARITHMETIC_OVERFLOW;
-    BYTE *buffer=HeapAlloc(GetProcessHeap(),0,(SIZE_T)size);
-    if(!buffer)return ERROR_NOT_ENOUGH_MEMORY;
-    *data=buffer;*bytes=(uint32_t)size;
-    memcpy(buffer,v->text,v->text_bytes);
-    if(v->video){
-        ntvdm_vm_video_application trailer={NTVDM_VM_VIDEO_SIGNATURE,NTVDM_VM_VIDEO_VERSION,*v->video};
-        buffer+=v->text_bytes;memcpy(buffer,&trailer,sizeof(trailer));
-        memcpy(buffer+sizeof(trailer),v->video_bytes,v->video->bytes);
-    }
-    return 0;
-}
-DWORD ntvdm_vm_text_finish(Text *t,DWORD error)
-{
-    if(!t->pending || (!error && !ntvdm_vm_text_ready(t)))return ERROR_INVALID_STATE;
-    if(!error){
-        if(t->video){
-            frontend_video *v=&t->frame;
-            t->last=v->pending_serial;
-            if(v->pending_description.kind!=CONSOLE_VIDEO_DIB){
-                memcpy(&v->configuration.style,v->pending,sizeof(console_text_style));
-                memcpy(v->configuration.palette,v->pending_description.palette,sizeof(v->configuration.palette));
-                t->revision=max(t->revision+1,t->last);
+DWORD ntvdm_vm_text_finish(Screen *s,DWORD failure){
+    frontend_video *f=&s->frames;
+    if(!s->saved || (!failure && !ntvdm_vm_text_ready(s)))return ERROR_INVALID_STATE;
+    if(failure){
+        free(s->page);s->page=s->saved;s->attr=s->previous;
+    }else{
+        free(s->saved);
+        if(s->video){
+            f->published_serial=f->pending_serial;
+            if(f->pending_description.kind!=CONSOLE_VIDEO_DIB){
+                memcpy(&f->configuration.style,f->pending,sizeof(console_text_style));
+                memcpy(f->configuration.palette,f->pending_description.palette,sizeof f->configuration.palette);
+                f->configuration_serial=max(f->pending_serial,f->configuration_serial+1);
             }
         }
-        free(t->applied);t->applied=t->edit;t->edit=NULL;t->attr=t->edit_attr;
     }
-    discard(t);
-    return error;
+    frontend_video_abort_pending(f);
+    s->saved=NULL;s->transaction=0;s->video=FALSE;
+    return failure;
 }
-static DWORD resize(Text *t,unsigned w,unsigned h)
-{
-    Header *old=t->edit?t->edit:t->applied;
-    if(!valid(w,h))return ERROR_INVALID_PARAMETER;
-    if(old->columns==w && old->rows==h)return 0;
-    if(!t->pending)return ERROR_INVALID_STATE;
-    Header *next=malloc(sizeof(*old)+2*w*h);
+void ntvdm_vm_text_disconnect(Screen *s){
+    ntvdm_vm_text_finish(s,ERROR_OPERATION_ABORTED);
+    s->snapshot=FALSE;s->frames.serial=s->frames.published_serial=0;
+}
+typedef struct {BYTE ch,attr;} Cell;
+static Cell *row(Page *p,unsigned y){return (Cell *)(p+1)+y*p->columns;}
+static DWORD reshape(Screen *s,unsigned w,unsigned h){
+    Page *p=s->page;
+    if(!dimensions(w,h))return ERROR_INVALID_PARAMETER;
+    if(w==p->columns && h==p->rows)return 0;
+    if(!s->saved)return ERROR_INVALID_STATE;
+    Page *next=malloc(sizeof(Page)+sizeof(Cell)*w*h);
     if(!next)return ERROR_NOT_ENOUGH_MEMORY;
-    *next=*old;next->columns=w;next->rows=h;
-    next->x=min(old->x,w-1);next->y=min(old->y,h-1);
-    BYTE *cells=(BYTE *)(next+1);
-    for(unsigned i=0;i<w*h;i++){cells[2*i]=' ';cells[2*i+1]=(BYTE)t->edit_attr;}
-    for(unsigned y=0;y<min(h,old->rows);y++)
-        memcpy(cells+2*w*y,(BYTE *)(old+1)+2*old->columns*y,2*min(w,old->columns));
-    free(old);t->edit=next;
+    *next=*p;next->columns=w;next->rows=h;
+    next->x=min(w-1,p->x);next->y=min(h-1,p->y);
+    for(unsigned y=0;y<h;y++){
+        unsigned copy=y<p->rows?min(w,p->columns):0;
+        Cell *dest=row(next,y);
+        if(copy)memcpy(dest,row(p,y),copy*sizeof(Cell));
+        for(unsigned x=copy;x<w;x++)dest[x]=(Cell){' ',(BYTE)s->attr};
+    }
+    s->page=next;free(p);
     return 0;
 }
-static DWORD rect(Header *h,const console_io_request *q,console_io_reply *r)
-{
-    const console_io_state *s=&q->state;
-    BOOL write=q->operation>=CONSOLE_IO_WRITE_CELLS_A;
+static DWORD tile(Page *p,const console_io_request *q,console_io_reply *r,BOOL write){
+    const console_io_state *a=&q->state;
+    unsigned w=a->width,h=a->height,x=a->left,y=a->top;
     BOOL wide=q->operation==CONSOLE_IO_READ_CELLS_W || q->operation==CONSOLE_IO_WRITE_CELLS_W;
-    int w=s->width,rows=s->height;
-    if(!valid(w,rows) || s->left<0 || s->top<0 || (unsigned)s->left>h->columns-w ||
-        (unsigned)s->top>h->rows-rows || w>(int)h->columns || rows>(int)h->rows ||
-        w*rows>CONSOLE_IO_TILE_BYTES/sizeof(console_io_cell) ||
-        s->right!=s->left+w-1 || s->bottom!=s->top+rows-1)return ERROR_INVALID_PARAMETER;
-    DWORD size=w*rows*sizeof(console_io_cell);
-    if(write && (!q->data || q->bytes!=size))return ERROR_INVALID_PARAMETER;
-    console_io_cell *cells=(console_io_cell *)(write?q->data:r->data);
-    if(!cells)return ERROR_INVALID_PARAMETER;
-    BYTE scratch[CONSOLE_IO_TILE_BYTES/2];
-    for(int y=0;y<rows;y++){
-        BYTE *row=(BYTE *)(h+1)+2*h->columns*(s->top+y);
+    Cell temp[CONSOLE_IO_TILE_BYTES/sizeof(console_io_cell)];
+    console_io_cell *wire=(console_io_cell *)(write?q->data:r->data);
+    if(!wire || !dimensions(w,h) || x>=p->columns || y>=p->rows || x+w>p->columns || y+h>p->rows ||
+       (unsigned)a->right!=x+w-1 || (unsigned)a->bottom!=y+h-1 || w*h>ARRAYSIZE(temp) ||
+       (write && q->bytes!=w*h*sizeof(*wire)))return ERROR_INVALID_PARAMETER;
+    for(unsigned j=0;j<h;j++,wire+=w){
+        Cell *line=row(p,y+j);
         if(write){
-            for(int x=0;x<w;){
-                console_io_cell c=cells[y*w+x];
-                BYTE b[2]={(BYTE)c.character};BOOL loss=FALSE;
-                int n=wide?WideCharToMultiByte(h->codepage,WC_NO_BEST_FIT_CHARS,&c.character,1,(char *)b,2,NULL,&loss):1;
-                if(!n || loss || x+n>w || (wide && n==1 && (c.attribute&0x300)))return ERROR_NO_UNICODE_TRANSLATION;
-                if(n==2 && ((c.attribute&0x300)!=COMMON_LVB_LEADING_BYTE ||
-                    (cells[y*w+x+1].attribute&0x300)!=COMMON_LVB_TRAILING_BYTE ||
-                    cells[y*w+x+1].character!=c.character))return ERROR_NO_UNICODE_TRANSLATION;
-                for(int i=0;i<n;i++,x++){
-                    scratch[2*(y*w+x)]=b[i];
-                    scratch[2*(y*w+x)+1]=(BYTE)cells[y*w+x].attribute;
+            for(unsigned i=0;i<w;){
+                BOOL loss=FALSE;
+                char pair[2]={(char)wire[i].character};
+                unsigned len=wide?WideCharToMultiByte(p->codepage,WC_NO_BEST_FIT_CHARS,&wire[i].character,1,pair,2,NULL,&loss):1;
+                if(!len || loss || i+len>w)return ERROR_NO_UNICODE_TRANSLATION;
+                for(unsigned b=0;b<len;b++){
+                    unsigned mark=len==2?(b?COMMON_LVB_TRAILING_BYTE:COMMON_LVB_LEADING_BYTE):0;
+                    console_io_cell c=wire[i+b];
+                    if(wide && ((c.attribute&0x300u)!=mark || c.character!=wire[i].character))return ERROR_NO_UNICODE_TRANSLATION;
+                    temp[j*w+i+b]=(Cell){(BYTE)pair[b],(BYTE)c.attribute};
                 }
+                i+=len;
             }
-        }else for(int x=0;x<=s->right;){
-            BYTE b[2]={row[2*x]};
-            int n=wide && IsDBCSLeadByteEx(h->codepage,b[0])?2:1;
-            if(x+n>(int)h->columns)return ERROR_NO_UNICODE_TRANSLATION;
-            if(n==2)b[1]=row[2*x+2];
-            WCHAR ch=b[0];
-            if(wide && MultiByteToWideChar(h->codepage,MB_ERR_INVALID_CHARS,(char *)b,n,&ch,1)!=1)
-                return ERROR_NO_UNICODE_TRANSLATION;
-            for(int i=0;i<n;i++,x++)if(x>=s->left && x<=s->right)
-                cells[y*w+x-s->left]=(console_io_cell){ch,row[2*x+1]|(n==2?(i?512:256):0)};
+        }else for(unsigned i=0;i<x+w;){
+            WCHAR ch=line[i].ch;
+            unsigned len=wide && IsDBCSLeadByteEx(p->codepage,(BYTE)ch)?2:1;
+            if(i+len>p->columns)return ERROR_NO_UNICODE_TRANSLATION;
+            char pair[]={(char)ch,(char)line[i+len-1].ch};
+            if(wide && MultiByteToWideChar(p->codepage,MB_ERR_INVALID_CHARS,pair,len,&ch,1)!=1)return ERROR_NO_UNICODE_TRANSLATION;
+            for(unsigned b=0;b<len;b++,i++)if(i>=x && i<x+w){
+                WORD mark=(WORD)(len==2?(b?COMMON_LVB_TRAILING_BYTE:COMMON_LVB_LEADING_BYTE):0);
+                wire[i-x]=(console_io_cell){ch,(WORD)(line[i].attr|mark)};
+            }
         }
     }
-    if(write)for(int y=0;y<rows;y++)
-        memcpy((BYTE *)(h+1)+2*((s->top+y)*h->columns+s->left),scratch+2*y*w,2*w);
-    r->state=*s;r->bytes=write?0:size;
+    if(write)for(unsigned j=0;j<h;j++)memcpy(row(p,y+j)+x,temp+j*w,w*sizeof(Cell));
+    r->state=*a;r->bytes=write?0:w*h*(unsigned)sizeof(*wire);
     return 0;
 }
-DWORD ntvdm_vm_text_dispatch(Text *t,const console_io_request *q,console_io_reply *r)
-{
-    if(!t || !q || !r)return ERROR_INVALID_PARAMETER;
-    Header *h=t->edit?t->edit:t->applied;
-    const console_io_state *s=&q->state;
-    frontend_video *v=&t->frame;
-    unsigned w=h->columns,n=h->rows;
-    r->bytes=0;r->state=(console_io_state){0};
-    switch(q->operation){
-    case CONSOLE_IO_SCREEN_INFO:
-        r->state=(console_io_state){.width=w,.height=n,.x=h->x,.y=h->y,.right=w-1,.bottom=n-1,
-          .max_width=w,.max_height=n,.attribute=t->edit?t->edit_attr:t->attr};
-        return 0;
-    case CONSOLE_IO_CODE_PAGE:r->state.count=h->codepage;return 0;
-    case CONSOLE_IO_BARRIER:return t->pending?ERROR_BUSY:0;
-    case CONSOLE_IO_PRESENT_BARRIER:
-        if(t->pending)return ERROR_BUSY;
-        return s->mode && s->mode==t->last?0:ERROR_NOT_FOUND;
-    case CONSOLE_IO_WINDOW_QUERY:
-        if(s->mode!=CONSOLE_WINDOW_PRESENTATION_ONLY && s->mode!=CONSOLE_WINDOW_TEXT_FRAME_REQUIRED)
-            return ERROR_NOT_SUPPORTED;
-        r->state.left=1;return 0;
-    case CONSOLE_IO_PUBLICATION_BEGIN:return ntvdm_vm_text_begin(t,FALSE);
-    case CONSOLE_IO_PUBLICATION_ABORT:discard(t);return 0;
-    case CONSOLE_IO_SNAPSHOT_BEGIN:
-        if(t->pending || t->snapshot)return ERROR_BUSY;
-        t->snapshot=TRUE;r->state.mode=1;return 0;
-    case CONSOLE_IO_SNAPSHOT_END:t->snapshot=FALSE;return 0;
-    case CONSOLE_IO_BUFFER_SIZE:
-        if(s->width<=0 || s->height<=0)return ERROR_INVALID_PARAMETER;
-        return (unsigned)s->width==w && (unsigned)s->height==n?0:ERROR_NOT_SUPPORTED;
-    case CONSOLE_IO_PREPARE_TEXT_REGION:return resize(t,s->width,s->height);
-    case CONSOLE_IO_READ_CELLS_A:case CONSOLE_IO_READ_CELLS_W:return rect(h,q,r);
-    case CONSOLE_IO_READ_TEXT_CONFIGURATION:
-        if(!t->revision)return ERROR_NOT_FOUND;
-        if(s->count>=sizeof(v->configuration) || (s->count && !s->mode) || !r->data)return ERROR_INVALID_PARAMETER;
-        if(s->mode && s->mode!=t->revision)return ERROR_RETRY;
-        r->state.mode=t->revision;r->state.count=sizeof(v->configuration);
-        r->bytes=min(sizeof(v->configuration)-s->count,CONSOLE_IO_TILE_BYTES);
-        memcpy(r->data,(BYTE *)&v->configuration+s->count,r->bytes);return 0;
+static DWORD upload(Screen *s,const console_io_request *q){
+    frontend_video *f=&s->frames;
+    const console_video_description *d=&f->pending_description;
+    DWORD rc=frontend_video_stage_data(f,q->state.mode,q->state.count,q->data,q->bytes);
+    if(rc || !f->pending_validated || d->kind!=CONSOLE_VIDEO_TEXT_FRAME)return rc;
+    rc=reshape(s,d->width,d->height);
+    if(rc){frontend_video_abort_pending(f);return rc;}
+    const console_text_style *style=(const console_text_style *)f->pending;
+    Page *p=s->page;
+    if((unsigned)style->cursor_column<p->columns && (unsigned)style->cursor_row<p->rows){
+        p->x=style->cursor_column;p->y=style->cursor_row;
     }
-    if(!t->pending)return ERROR_INVALID_STATE;
+    p->font_height=style->font_height;
+    Cell *dest=row(p,0);
+    const BYTE *src=f->pending+sizeof *style;
+    for(unsigned i=0;i<p->columns*p->rows;i++,src+=d->stride/d->width)dest[i]=(Cell){src[0],src[1]};
+    return 0;
+}
+static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,BOOL automatic){
+    if(!s || !q || !r)return ERROR_INVALID_PARAMETER;
+    Page *p=s->page;
+    frontend_video *f=&s->frames;
+    const console_io_state *a=&q->state;
+    unsigned w=p->columns,h=p->rows,x=a->x,y=a->y,m=a->mode;
+    r->state=(console_io_state){0};r->bytes=0;
     switch(q->operation){
+    case CONSOLE_IO_SNAPSHOT_BEGIN:
+        if(s->snapshot || s->saved)return ERROR_BUSY;
+        r->state.mode=1;s->snapshot=TRUE;return 0;
+    case CONSOLE_IO_SNAPSHOT_END:s->snapshot=FALSE;return 0;
+    case CONSOLE_IO_BARRIER:return s->saved?ERROR_BUSY:0;
+    case CONSOLE_IO_PRESENT_BARRIER:return s->saved?ERROR_BUSY:m && m==f->published_serial?0:ERROR_NOT_FOUND;
+    case CONSOLE_IO_PUBLICATION_BEGIN:return ntvdm_vm_text_begin(s,FALSE);
+    case CONSOLE_IO_PUBLICATION_ABORT:ntvdm_vm_text_finish(s,ERROR_OPERATION_ABORTED);return 0;
+    case CONSOLE_IO_CODE_PAGE:r->state.count=p->codepage;return 0;
+    case CONSOLE_IO_WINDOW_QUERY:
+        if(m!=CONSOLE_WINDOW_TEXT_FRAME_REQUIRED && m!=CONSOLE_WINDOW_PRESENTATION_ONLY)return ERROR_NOT_SUPPORTED;
+        r->state.left=1;return 0;
+    case CONSOLE_IO_SCREEN_INFO:
+        r->state=(console_io_state){.x=p->x,.y=p->y,.width=w,.height=h,.attribute=s->attr,
+            .max_width=w,.max_height=h,.bottom=h-1,.right=w-1};return 0;
+    case CONSOLE_IO_READ_CELLS_A:case CONSOLE_IO_READ_CELLS_W:return tile(p,q,r,FALSE);
+    case CONSOLE_IO_READ_TEXT_CONFIGURATION:
+        if(!f->configuration_serial)return ERROR_NOT_FOUND;
+        if(!r->data || a->count>=sizeof f->configuration || (!m && a->count))return ERROR_INVALID_PARAMETER;
+        if(m && m!=f->configuration_serial)return ERROR_RETRY;
+        r->state.count=sizeof f->configuration;r->state.mode=f->configuration_serial;
+        r->bytes=min(CONSOLE_IO_TILE_BYTES,r->state.count-a->count);
+        memcpy(r->data,(BYTE *)&f->configuration+a->count,r->bytes);return 0;
+    case CONSOLE_IO_BUFFER_SIZE:
+        if(a->width<1 || a->height<1)return ERROR_INVALID_PARAMETER;
+        return w==(unsigned)a->width && h==(unsigned)a->height?0:ERROR_NOT_SUPPORTED;
+    case CONSOLE_IO_VIDEO_DATA:return s->saved?upload(s,q):ERROR_INVALID_STATE;
+    case CONSOLE_IO_VIDEO_BEGIN:case CONSOLE_IO_WRITE_CELLS_A:case CONSOLE_IO_WRITE_CELLS_W:
+    case CONSOLE_IO_CURSOR_POSITION:case CONSOLE_IO_FILL_ATTRIBUTE:case CONSOLE_IO_FILL_CHARACTER:
+    case CONSOLE_IO_CURSOR_INFO:case CONSOLE_IO_ATTRIBUTE:case CONSOLE_IO_WINDOW_RECT:break;
+    default:return s->saved?ERROR_NOT_SUPPORTED:ERROR_INVALID_STATE;
+    case CONSOLE_IO_PREPARE_TEXT_REGION:if(!automatic)return reshape(s,a->width,a->height);break;
+    }
+    if(!s->saved){
+        if(!automatic)return ERROR_INVALID_STATE;
+        DWORD status=ntvdm_vm_text_begin(s,TRUE);
+        if(status)return status;
+    }
+    switch(q->operation){
+    case CONSOLE_IO_PREPARE_TEXT_REGION:return reshape(s,a->width,a->height);
     case CONSOLE_IO_VIDEO_BEGIN:
         if(!q->data || q->bytes!=sizeof(console_video_description))return ERROR_INVALID_PARAMETER;
-        t->video=TRUE;
-        return frontend_video_begin(v,s->mode,(const console_video_description *)q->data);
-    case CONSOLE_IO_VIDEO_DATA:{
-        DWORD err=frontend_video_stage_data(v,s->mode,s->count,q->data,q->bytes);
-        if(err || !v->pending_validated || v->pending_description.kind!=CONSOLE_VIDEO_TEXT_FRAME)return err;
-        const console_video_description *d=&v->pending_description;
-        err=resize(t,d->width,d->height);
-        if(err){frontend_video_abort_pending(v);return err;}
-        const console_text_style *style=(const console_text_style *)v->pending;
-        if((unsigned)style->cursor_column<d->width && (unsigned)style->cursor_row<d->height){
-            t->edit->x=style->cursor_column;t->edit->y=style->cursor_row;
-        }
-        t->edit->font_height=style->font_height;
-        BYTE *cells=(BYTE *)(t->edit+1);
-        unsigned step=d->stride/d->width;
-        for(unsigned i=0;i<d->width*d->height;i++)
-            memcpy(cells+i*2,v->pending+sizeof(console_text_style)+i*step,2);
-        return 0;
-    }
-    case CONSOLE_IO_WRITE_CELLS_A:case CONSOLE_IO_WRITE_CELLS_W:return rect(h,q,r);
-    case CONSOLE_IO_FILL_CHARACTER:case CONSOLE_IO_FILL_ATTRIBUTE:{
-        if((unsigned)s->x>=w || (unsigned)s->y>=n)return ERROR_INVALID_PARAMETER;
-        unsigned index=w*s->y+s->x,attr=q->operation==CONSOLE_IO_FILL_ATTRIBUTE;
-        DWORD value=attr?s->attribute:s->character;
+        s->video=TRUE;return frontend_video_begin(f,m,(const console_video_description *)q->data);
+    case CONSOLE_IO_WRITE_CELLS_A:case CONSOLE_IO_WRITE_CELLS_W:return tile(p,q,r,TRUE);
+    case CONSOLE_IO_CURSOR_POSITION:case CONSOLE_IO_FILL_ATTRIBUTE:case CONSOLE_IO_FILL_CHARACTER:{
+        if(x>=w || y>=h)return ERROR_INVALID_PARAMETER;
+        if(q->operation==CONSOLE_IO_CURSOR_POSITION){p->x=x;p->y=y;return 0;}
+        BOOL attr=q->operation==CONSOLE_IO_FILL_ATTRIBUTE;
+        unsigned value=attr?a->attribute:a->character;
         if(value>255)return ERROR_NOT_SUPPORTED;
-        r->state.count=min(s->count,w*n-index);
-        for(unsigned i=0;i<r->state.count;i++)((BYTE *)(h+1))[(index+i)*2+attr]=(BYTE)value;
+        r->state.count=min(a->count,(h-y)*w-x);
+        BYTE *dest=(BYTE *)(row(p,y)+x)+attr;
+        for(unsigned i=0;i<r->state.count;i++)dest[i*2]=(BYTE)value;
         return 0;
     }
-    case CONSOLE_IO_CURSOR_POSITION:
-        if((unsigned)s->x>=w || (unsigned)s->y>=n)return ERROR_INVALID_PARAMETER;
-        h->x=s->x;h->y=s->y;return 0;
     case CONSOLE_IO_CURSOR_INFO:
-        if(!s->cursor_size || s->cursor_size>100)return ERROR_INVALID_PARAMETER;
-        h->shape=((h->font_height-MulDiv(h->font_height,s->cursor_size,100))<<8) |
-            (h->font_height-1) | (s->cursor_visible?0:0x2000);
-        return 0;
+        if(a->cursor_size-1>=100)return ERROR_INVALID_PARAMETER;
+        p->shape=(a->cursor_visible?0:0x2000)|(p->font_height-1)|
+            ((p->font_height-MulDiv(p->font_height,a->cursor_size,100))<<8);return 0;
     case CONSOLE_IO_ATTRIBUTE:
-        if(s->attribute>255)return ERROR_NOT_SUPPORTED;
-        t->edit_attr=s->attribute;return 0;
-    case CONSOLE_IO_WINDOW_RECT:
-        if(s->mode>1)return ERROR_INVALID_PARAMETER;
-        return !s->left && !s->top && (unsigned)s->right==(s->mode?w-1:0) && (unsigned)s->bottom==(s->mode?n-1:0)?0:ERROR_NOT_SUPPORTED;
-    default:return ERROR_NOT_SUPPORTED;
+        if(a->attribute>255)return ERROR_NOT_SUPPORTED;
+        s->attr=a->attribute;return 0;
+    default: /* CONSOLE_IO_WINDOW_RECT */
+        if(m>1)return ERROR_INVALID_PARAMETER;
+        return a->left || a->top || (unsigned)a->right!=m*(w-1) || (unsigned)a->bottom!=m*(h-1)?ERROR_NOT_SUPPORTED:0;
     }
 }
+DWORD ntvdm_vm_text_dispatch(Screen *s,const console_io_request *q,console_io_reply *r){return dispatch(s,q,r,FALSE);}
+DWORD mvdm_vm_text_apply(Screen *s,const console_io_request *q,console_io_reply *r){return dispatch(s,q,r,TRUE);}

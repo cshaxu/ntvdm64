@@ -10,14 +10,13 @@ typedef struct _VDMFRAME *PVDMFRAME;
 #undef NtCurrentTeb
 #define NtCurrentTeb opennt_support_current_teb
 #include "compat/include/opennt_support_thread.h"
-static __inline BOOL IsTerminalServer(void)
-{
-    OSVERSIONINFOEXW v={sizeof(v)};
-    v.wSuiteMask=VER_SUITE_TERMINAL|VER_SUITE_SINGLEUSERTS;
-    DWORDLONG all=VerSetConditionMask(0,VER_SUITENAME,VER_AND);
-    if(VerifyVersionInfoW(&v,VER_SUITENAME,all))return FALSE;
-    v.wSuiteMask=VER_SUITE_TERMINAL;
-    return VerifyVersionInfoW(&v,VER_SUITENAME,all);
+static __inline BOOL IsTerminalServer(void) {
+    OSVERSIONINFOEXW info={sizeof info};
+    DWORDLONG mask=VerSetConditionMask(0,VER_SUITENAME,VER_AND);
+    info.wSuiteMask=VER_SUITE_TERMINAL;
+    if(!VerifyVersionInfoW(&info,VER_SUITENAME,mask))return FALSE;
+    info.wSuiteMask|=VER_SUITE_SINGLEUSERTS;
+    return !VerifyVersionInfoW(&info,VER_SUITENAME,mask);
 }
 VOID WINAPI W32ExitWowProcess(DWORD);
 WINBASEAPI VOID WINAPI RegisterWowBaseHandlers(BOOL(WINAPI*)(HANDLE));

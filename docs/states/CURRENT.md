@@ -8,21 +8,21 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S31 Ordinary Mode, P1 audit and design for owner review |
+| Identifier Mode | M0 T513 S31 Ordinary Mode, P8 verified, owner review pending |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S30 and requested parallel read-only design before implementation. |
+| Admission And Approval | Owner closed S30 and approved parallel P2–P8 reconstruction and delivery. |
 | Objective | Derive the smallest B from current production obligations. Challenge 5000 physical lines. |
-| Non-goals | No implementation in P1, displaced complexity, mirror growth or behavior loss. |
+| Non-goals | No displaced complexity, mirror growth or behavior loss. |
 | Reference Baseline | b4923c05f7, 12074 B lines. [Earlier classification](../etc/evidence/t513-s8.md). |
 | Files And ABI Surface | B headers and providers, C2 callers, A and D–F contracts, add-on includes. |
 | Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
-| Verification | P1 source and existing build graph, documentation checks. Future from-B Large and affected consumers. |
+| Verification | t513s31d from-B Large 47/47, 707 unit runs, both destinations verified. |
 | Expected Markers | Explicit owners and budgets, negative project delta, C1 0/0 and C2 at most 1310/5455. |
 | Asset Needs | Existing tree, local product graph and prior evidence. |
 | Reporting Requirements | [S31 evidence](../etc/evidence/t513-s31.md) |
-| Stop Conditions | Owner review before P2. Reject shifted costs, broken contracts or increased mirror differences. |
-| Exit Criteria | P1 design presented. Implementation and acceptance require separate approval. |
-| Original Owner Request | Plan a genuine empty-directory rebuild of compat against T513 consumers. |
+| Stop Conditions | Reject shifted costs, broken contracts or increased mirror differences. |
+| Exit Criteria | Complete contracts, seven checks, net reduction, performance review, Large and synchronized release. |
+| Original Owner Request | Rebuild compat from an empty tree. B 12074 to 11425, project code -657. Challenge missed by 6425. |
 | Similar-Issue Sweep | Reentrant WOW, VM paths, RPC completion, async ownership, both CPU profiles and add-on consumers. |
 
 ## S30 Closure Record
@@ -30,7 +30,7 @@
 [S30](../etc/evidence/t513-s30.md) closed by owner at b4923c05f7.
 NTMON 452 to 340, project -40, 140 above challenge. t513s30c from-F
 Large 46/46, dual publication and origin verified. Twelve reference
-pages matched. No stable speedup claimed. S31 changes only documents.
+pages matched. No stable speedup claimed. S31 admission changed only documents.
 
 ## S29 Closure Record
 

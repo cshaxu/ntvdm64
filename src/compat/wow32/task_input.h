@@ -1,30 +1,32 @@
 #pragma once
 #include "wow_user_failure.h"
-struct wow_task_order_thread { DWORD id,task,version; struct wow_task_order_thread *next; };
 typedef struct wow_task_order_thread Task;
+struct wow_task_order_thread { DWORD id,task,version; Task *next; };
 
-/* The existing task list is also a spanning path of shared USER input queues.
- * Call only while holding the worker's execution lock. Each adjacent pair
- * owns exactly one attachment, independent of application-created references. */
-static BOOL join_input(Task **head,Task *node)
-{
-    for(Task *p=*head;p;p=p->next)if(p==node)return TRUE;
-    if(*head&&!AttachThreadInput(node->id,(*head)->id,TRUE))return FALSE;
-    node->next=*head;
-    *head=node;
+static BOOL join_input(Task **list, Task *added) {
+    Task *first = *list;
+    for (Task *t = first; t; t = t->next)
+        if (t == added) return TRUE;
+    if (first && !AttachThreadInput(added->id,first->id,TRUE)) return FALSE;
+    added->next = first;
+    *list = added;
     return TRUE;
 }
-static BOOL leave_input(Task **head,Task *node)
-{
-    Task *prior=NULL;
-    while(*head&&*head!=node){prior=*head;head=&prior->next;}
-    if(!*head)return TRUE;
-    Task *next=node->next;
-    if(prior&&next&&!AttachThreadInput(prior->id,next->id,TRUE))return FALSE;
-    if((prior&&!AttachThreadInput(prior->id,node->id,FALSE))||
-       (next&&!AttachThreadInput(node->id,next->id,FALSE)))
-        wow_user_native_call_failed("input-native-detach",GetLastError());
-    *head=next;
-    node->next=NULL;
+static BOOL leave_input(Task **list, Task *removed) {
+    Task *left = NULL;
+    for (Task *t = *list; t; left = t, t = t->next) {
+        if (t != removed) continue;
+        Task *right = t->next;
+        /* Keep the remaining queues connected before dropping either edge. */
+        if (left && right && !AttachThreadInput(left->id,right->id,TRUE)) return FALSE;
+        if (left && !AttachThreadInput(left->id,t->id,FALSE))
+            wow_user_native_call_failed("input-native-detach",GetLastError());
+        if (right && !AttachThreadInput(t->id,right->id,FALSE))
+            wow_user_native_call_failed("input-native-detach",GetLastError());
+        if (left) left->next = right;
+        else *list = right;
+        t->next = NULL;
+        break;
+    }
     return TRUE;
 }

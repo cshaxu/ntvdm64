@@ -1,43 +1,37 @@
 #include <nt.h>
 #include <ntrtl.h>
 #include "compat/include/mvdm_softpc_event_thread.h"
+static SRWLOCK gate=SRWLOCK_INIT;
+static HANDLE running;
+static BOOL stopping;
 
-/* The event manager closes its public handle before unbinding its thread. */
-static SRWLOCK admission=SRWLOCK_INIT;
-static HANDLE manager;
-static BOOL closed;
-
-BOOL mvdm_softpc_event_thread_resume(HANDLE thread)
+BOOL mvdm_softpc_event_thread_resume(HANDLE source)
 {
-    HANDLE process=GetCurrentProcess(),ref=NULL;
-    DWORD error=ERROR_SUCCESS;
-    AcquireSRWLockExclusive(&admission);
-    if (closed) error=ERROR_OPERATION_ABORTED;
-    else if (manager) error=ERROR_ALREADY_EXISTS;
-    else if (!DuplicateHandle(process,thread,process,&ref,0,FALSE,DUPLICATE_SAME_ACCESS))
-        error=GetLastError();
-    else if (ResumeThread(ref)==(DWORD)-1) {
-        error=GetLastError();
-        CloseHandle(ref);
-    } else manager=ref;
-    ReleaseSRWLockExclusive(&admission);
-    if (error) SetLastError(error);
-    return !error;
+    HANDLE self=GetCurrentProcess(),copy;
+    DWORD rc=0;
+    AcquireSRWLockExclusive(&gate);
+    if(stopping)rc=ERROR_OPERATION_ABORTED;
+    else if(running)rc=ERROR_ALREADY_EXISTS;
+    else if(!DuplicateHandle(self,source,self,&copy,0,FALSE,DUPLICATE_SAME_ACCESS))rc=GetLastError();
+    else if(ResumeThread(copy)!=(DWORD)-1)running=copy;
+    else{
+        rc=GetLastError();
+        CloseHandle(copy);
+    }
+    ReleaseSRWLockExclusive(&gate);
+    if(rc)SetLastError(rc);
+    return rc==0;
 }
-
 BOOL mvdm_softpc_event_thread_alert_and_join(void)
 {
-    BOOL ok=TRUE;
-    AcquireSRWLockExclusive(&admission);
-    closed=TRUE;
-    if (manager) {
-        if (WaitForSingleObject(manager,0)==WAIT_TIMEOUT)
-            ok=NtAlertThread(manager)>=0;
-        if (ok && WaitForSingleObject(manager,INFINITE)==WAIT_OBJECT_0) {
-            CloseHandle(manager);
-            manager=NULL;
-        } else ok=FALSE;
+    AcquireSRWLockExclusive(&gate);
+    stopping=TRUE;
+    if(running && (WaitForSingleObject(running,0)!=WAIT_TIMEOUT || NtAlertThread(running)>=0)
+        && WaitForSingleObject(running,INFINITE)==WAIT_OBJECT_0){
+        CloseHandle(running);
+        running=NULL;
     }
-    ReleaseSRWLockExclusive(&admission);
-    return ok;
+    BOOL done=running==NULL;
+    ReleaseSRWLockExclusive(&gate);
+    return done;
 }

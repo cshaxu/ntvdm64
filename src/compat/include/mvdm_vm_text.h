@@ -23,3 +23,4 @@ DWORD ntvdm_vm_text_candidate(ntvdm_vm_text *,ntvdm_vm_text_publication *);
 DWORD ntvdm_vm_text_finish(ntvdm_vm_text *,DWORD);
 DWORD mvdm_vm_application_publish(mvdm_vm_continuation *,const ntvdm_vm_text_publication *,const HANDLE *);
 DWORD mvdm_vm_application_dispatch(mvdm_vm_continuation *,ntvdm_vm_text *,const HANDLE *,const console_io_request *,console_io_reply *);
+DWORD mvdm_vm_text_apply(ntvdm_vm_text *,const console_io_request *,console_io_reply *);

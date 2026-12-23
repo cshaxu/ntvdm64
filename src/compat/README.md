@@ -1,27 +1,18 @@
 # Compatibility bindings
 
-The production implementation is the S16 reconstruction. Public seams
-live in include. Private C implementations and SDK declaration supplements
-live in private. The WOW32 DLL consumes wow32 and private/wow32.
-The historical implementation is not an include or link input.
+B implements the guest and host contracts listed in the [S31 audit](../../docs/etc/evidence/t513-s31.md).
+The headers in include describe interfaces. Private SDK supplements stay
+with the implementations. The build uses no reference implementation.
 
-## Ownership
+- The worker owns host_context. Arena views and leases translate guest storage.
+  CPU execution stays in mvdm-host.
+- guest_fs resolves virtual drives per guest. Command capture preserves
+  guest arguments separately from the resolved executable.
+- BaseSrv stages submissions and receipts. The broker owns service
+  lifetime and completion. VM continuations own suspended work and I/O.
+- display and vm_text stage text for frontend projection.
+- WOW32 borrows guest identities across callbacks. USER and GDI perform
+  native operations. Registry mutations stay in the guest shadow.
 
-* host_context.c binds worker state. lease.c and address.c mediate guest
-  memory. The CPU and guest instruction streams stay in mvdm-host.
-* guest_fs.c resolves mapped drives. command_capture.c and command_vm_capture.c
-  share executable resolution, keeping guest arguments separate from the
-  resolved host image. No drive mapping is installed in Windows.
-* vm_ingress.c, vm_continuation.c, vm_io.c and vm_notify.c implement
-  admission, suspended work, I/O and completion. worker_control.c exposes guest terminal events and
-  drains guest execution. NTVDM handles service instructions. The broker owns resource lifetime and task results.
-* display.c and vm_text.c provide text transfer and staging. The frontend
-  presents committed frames. vga.c handles host video registration.
-* wow_page.c owns guest projections and window borrows. WOW32 registers
-  handlers in wow32/handlers.c. USER32 and GDI32 execute native operations.
-  Keep the guest-visible identities valid through nested calls and retirement.
-
-Use the repository build and test entry points. Both CPU profiles and the
-actual WOW task lifecycle are required for production acceptance. Read the
-[S16 evidence](../../docs/etc/evidence/t510-s16.md) for the narrower isolated
-results. They do not certify a production delivery.
+Use the repository [delivery entry](../../tools/README.md) from B.
+Exercise both CPU profiles, dependent addons and live WOW tasks.

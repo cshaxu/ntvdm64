@@ -5,426 +5,488 @@
 
 RTL_CRITICAL_SECTION BaseSrvDOSCriticalSection,BaseSrvWOWCriticalSection;
 PCONSOLERECORD DOSHead;
-static PSHAREDWOWRECORD sessions;
-static ULONG next_id;
-static LONG first;
-#define ENTER(k) EnterCriticalSection(&BaseSrv##k##CriticalSection)
-#define LEAVE(k) LeaveCriticalSection(&BaseSrv##k##CriticalSection)
-#define HANDLER(n) NTSTATUS BaseSrv##n(PCSR_API_MSG msg,CSR_REPLY_STATUS *reply)
+static PSHAREDWOWRECORD desktops;
+static LONG first_call,serial;
+
 void BaseSrvVDMInit(void)
 {
-    InitializeCriticalSection(&BaseSrvDOSCriticalSection);
+    first_call=TRUE;
     InitializeCriticalSection(&BaseSrvWOWCriticalSection);
-    first=1;
+    InitializeCriticalSection(&BaseSrvDOSCriticalSection);
 }
-static PCONSOLERECORD console(HANDLE h,ULONG id)
+static PCONSOLERECORD find_console(HANDLE handle,ULONG task)
 {
-    for(PCONSOLERECORD c=DOSHead;c;c=c->Next)if(id?c->task==id:h && c->hConsole==h)return c;
+    if(!task && !handle)return NULL;
+    PCONSOLERECORD c=DOSHead;
+    while(c && (task?c->task!=task:c->hConsole!=handle))c=c->Next;
+    return c;
+}
+BOOL BaseSrvDOSWorkerWaitPending(HANDLE handle,PBOOL exists)
+{
+    EnterCriticalSection(&BaseSrvDOSCriticalSection);
+    PCONSOLERECORD console=find_console(handle,0);
+    BOOL pending=console?console->waiting:FALSE;
+    if(exists)*exists=!!console;
+    LeaveCriticalSection(&BaseSrvDOSCriticalSection);return pending;
+}
+PSHAREDWOWRECORD BaseSrvFindSharedWowBySequence(ULONG generation)
+{
+    PSHAREDWOWRECORD s=desktops;
+    while(s && s->SequenceNumber!=generation)s=s->next;
+    return s;
+}
+static PSHAREDWOWRECORD caller_wow(HANDLE handle)
+{
+    PSHAREDWOWRECORD s=BaseSrvFindSharedWowBySequence(request.thread->Process->SequenceNumber);
+    return s && s->console==handle?s:NULL;
+}
+static PWOWRECORD *task_link(PSHAREDWOWRECORD s,ULONG task)
+{
+    PWOWRECORD *link=&s->pWOWRecord;
+    for(;*link;link=&(*link)->WOWRecordNext)if((*link)->iTask==task)break;
+    return link;
+}
+static PSHAREDWOWRECORD task_session(ULONG task)
+{
+    for(PSHAREDWOWRECORD s=desktops;s;s=s->next)if(*task_link(s,task))return s;
     return NULL;
 }
-BOOL BaseSrvDOSWorkerWaitPending(HANDLE h,PBOOL exists)
+NTSTATUS BaseSrvUpdateVDMSequenceNumber(ULONG type,HANDLE console,ULONG task,HANDLE pid)
 {
-    ENTER(DOS);
-    PCONSOLERECORD c=console(h,0);
-    if(exists)*exists=c!=NULL;
-    BOOL waiting=c && c->waiting;
-    LEAVE(DOS);return waiting;
-}
-PSHAREDWOWRECORD BaseSrvFindSharedWowBySequence(ULONG seq)
-{
-    for(PSHAREDWOWRECORD w=sessions;w;w=w->next)if(w->SequenceNumber==seq)return w;
-    return NULL;
-}
-static PWOWRECORD *wow_task(PSHAREDWOWRECORD w,ULONG id)
-{
-    PWOWRECORD *p=&w->pWOWRecord;
-    while(*p && (*p)->iTask!=id)p=&(*p)->WOWRecordNext;
-    return p;
-}
-static PSHAREDWOWRECORD wow_owner(ULONG id)
-{
-    for(PSHAREDWOWRECORD w=sessions;w;w=w->next)if(*wow_task(w,id))return w;
-    return NULL;
-}
-NTSTATUS BaseSrvUpdateVDMSequenceNumber(ULONG kind,HANDLE h,ULONG id,HANDLE pid)
-{
-    PCSR_PROCESS proc=server_process(pid);
-    if(!proc || !proc->fVDM)return STATUS_INVALID_HANDLE;
-    if(kind==BINARY_TYPE_WIN16){
-        PSHAREDWOWRECORD w=wow_owner(id);
-        if(!w || w->SequenceNumber)return STATUS_INVALID_PARAMETER;
-        w->console=h;w->SequenceNumber=proc->SequenceNumber;
+    PCSR_PROCESS worker=server_process(pid);
+    if(!worker || !worker->fVDM)return STATUS_INVALID_HANDLE;
+    ULONG *generation;
+    if(type==BINARY_TYPE_WIN16){
+        PSHAREDWOWRECORD s=task_session(task);
+        if(!s || s->SequenceNumber)return STATUS_INVALID_PARAMETER;
+        s->console=console;generation=&s->SequenceNumber;
     }else{
-        PCONSOLERECORD c=console(h,id);
+        PCONSOLERECORD c=find_console(console,task);
         if(!c || c->SequenceNumber)return STATUS_INVALID_PARAMETER;
-        c->SequenceNumber=proc->SequenceNumber;
+        generation=&c->SequenceNumber;
     }
-    return STATUS_SUCCESS;
+    *generation=worker->SequenceNumber;return STATUS_SUCCESS;
 }
-static void finish(HANDLE e)
+static void release_wait(HANDLE event)
 {
-    if(e){SetEvent(e);CloseHandle(e);}
+    if(!event)return;
+    SetEvent(event);CloseHandle(event);
 }
-static void remove_dos(PCONSOLERECORD c)
+static void drop_task(PWOWRECORD *entry)
 {
-    PCONSOLERECORD *slot=&DOSHead;
-    while(*slot!=c)slot=&(*slot)->Next;
-    *slot=c->Next;
-    while(c->DOSRecord){
-        PDOSRECORD d=c->DOSRecord;c->DOSRecord=d->DOSRecordNext;
-        finish(d->hWaitForParent);free(d->lpVDMInfo);free(d);
+    PWOWRECORD task=*entry;
+    *entry=task->WOWRecordNext;
+    release_wait(task->hWaitForParent);
+    free(task->lpVDMInfo);free(task);
+}
+static void drop_session(PSHAREDWOWRECORD s)
+{
+    PSHAREDWOWRECORD *link=&desktops;
+    for(;*link!=s;link=&(*link)->next){}
+    *link=s->next;
+    while(s->pWOWRecord)drop_task(&s->pWOWRecord);
+    free(s);
+}
+static void drop_console(PCONSOLERECORD c)
+{
+    PCONSOLERECORD *link=&DOSHead;
+    for(;*link!=c;link=&(*link)->Next){}
+    *link=c->Next;
+    PDOSRECORD task=c->DOSRecord;
+    while(task){
+        PDOSRECORD next=task->DOSRecordNext;
+        release_wait(task->hWaitForParent);
+        free(task->lpVDMInfo);free(task);task=next;
     }
-    finish(c->wait);free(c->lpszzCurDirs);free(c);
+    release_wait(c->wait);
+    free(c->lpszzCurDirs);free(c);
 }
-static void remove_task(PWOWRECORD *slot)
+void BaseSrvCleanupVDMResources(PCSR_PROCESS worker)
 {
-    PWOWRECORD p=*slot;*slot=p->WOWRecordNext;
-    finish(p->hWaitForParent);free(p->lpVDMInfo);free(p);
+    ULONG id=worker->SequenceNumber;
+    if(!id || !worker->fVDM)return;
+    EnterCriticalSection(&BaseSrvDOSCriticalSection);
+    PCONSOLERECORD c=DOSHead;
+    while(c && c->SequenceNumber!=id)c=c->Next;
+    if(c)drop_console(c);
+    LeaveCriticalSection(&BaseSrvDOSCriticalSection);
+    EnterCriticalSection(&BaseSrvWOWCriticalSection);
+    PSHAREDWOWRECORD s=BaseSrvFindSharedWowBySequence(id);
+    if(s)drop_session(s);
+    LeaveCriticalSection(&BaseSrvWOWCriticalSection);
 }
-static void remove_wow(PSHAREDWOWRECORD w)
+
+static PVDMINFO snapshot(BASE_CHECKVDM_MSG *src)
 {
-    PSHAREDWOWRECORD *slot=&sessions;
-    while(*slot!=w)slot=&(*slot)->next;
-    *slot=w->next;
-    while(w->pWOWRecord)remove_task(&w->pWOWRecord);
-    free(w);
-}
-void BaseSrvCleanupVDMResources(PCSR_PROCESS p)
-{
-    if(!p->fVDM || !p->SequenceNumber)return;
-    ENTER(DOS);
-    for(PCONSOLERECORD c=DOSHead;c;c=c->Next)if(c->SequenceNumber==p->SequenceNumber){remove_dos(c);break;}
-    LEAVE(DOS);ENTER(WOW);
-    PSHAREDWOWRECORD w=BaseSrvFindSharedWowBySequence(p->SequenceNumber);
-    if(w)remove_wow(w);
-    LEAVE(WOW);
-}
-#define PIF_FIELDS(F) F(PifFile,PifLen,PifLen) F(Title,TitleLen,TitleLen) F(CurDirectory,CurDirectoryLen,CurDirectoryLen) F(Reserved,ReservedLen,ReservedLen)
-#define FIELDS(X) X(CmdLine,CmdLen,CmdSize) X(AppName,AppLen,AppLen) X(Desktop,DesktopLen,DesktopLen) PIF_FIELDS(X)
-static PVDMINFO capture(BASE_CHECKVDM_MSG *q)
-{
-    size_t bytes=sizeof(VDMINFO)+q->EnvLen;
-#define ADD(p,n,l) bytes+=q->n;
-    FIELDS(ADD)
+    size_t bytes=sizeof(VDMINFO)+src->CmdLen+src->AppLen+src->CurDirectoryLen+src->PifLen+
+                 src->EnvLen+src->TitleLen+src->DesktopLen+src->ReservedLen;
     PVDMINFO v=calloc(1,bytes);
     if(!v)return NULL;
-    char *cursor=(char *)(v+1);
-#define COPY(p,n,l) if(q->n){v->p=memcpy(cursor,q->p,q->n);v->l=q->n;cursor+=q->n;}
-    FIELDS(COPY)
-    if(q->EnvLen){v->Enviornment=memcpy(cursor,q->Env,q->EnvLen);v->EnviornmentSize=q->EnvLen;}
-    if(q->BinaryType==BINARY_TYPE_DOS){v->StdIn=q->StdIn;v->StdOut=q->StdOut;v->StdErr=q->StdErr;}
-    v->CurDrive=q->CurDrive;v->CodePage=q->CodePage;v->dwCreationFlags=q->dwCreationFlags;
-    if(q->StartupInfo)v->StartupInfo=*q->StartupInfo;
+    PSTR cursor=(PSTR)(v+1);
+    v->CmdSize=src->CmdLen;v->AppLen=src->AppLen;v->PifLen=src->PifLen;
+    v->CurDirectoryLen=src->CurDirectoryLen;v->EnviornmentSize=src->EnvLen;
+    v->TitleLen=src->TitleLen;v->ReservedLen=src->ReservedLen;v->DesktopLen=src->DesktopLen;
+    struct {void **out;PCSTR in;ULONG bytes;} rows[]={
+        {&v->CmdLine,src->CmdLine,v->CmdSize},{&v->AppName,src->AppName,v->AppLen},
+        {&v->PifFile,src->PifFile,v->PifLen},{&v->CurDirectory,src->CurDirectory,v->CurDirectoryLen},
+        {&v->Enviornment,src->Env,v->EnviornmentSize},{&v->Title,src->Title,v->TitleLen},
+        {&v->Desktop,src->Desktop,v->DesktopLen},{&v->Reserved,src->Reserved,v->ReservedLen}};
+    for(unsigned k=0;k<ARRAYSIZE(rows);k++)if(rows[k].bytes){
+        *rows[k].out=memcpy(cursor,rows[k].in,rows[k].bytes);
+        cursor+=rows[k].bytes;
+    }
+    if(src->StartupInfo)memcpy(&v->StartupInfo,src->StartupInfo,sizeof v->StartupInfo);
+    v->CurDrive=src->CurDrive;v->dwCreationFlags=src->dwCreationFlags;v->CodePage=src->CodePage;
+    if(src->BinaryType==BINARY_TYPE_DOS){v->StdIn=src->StdIn;v->StdOut=src->StdOut;v->StdErr=src->StdErr;}
     return v;
 }
-static NTSTATUS project(PVDMINFO v,BASE_GET_NEXT_VDM_COMMAND_MSG *g)
+typedef BASE_GET_NEXT_VDM_COMMAND_MSG pull_msg;
+static NTSTATUS deliver(pull_msg *q,PVDMINFO *pending,BOOL wow)
 {
-    BOOL pif=g->VDMState&ASKING_FOR_PIF,env=g->VDMState&ASKING_FOR_ENVIRONMENT;
-    BOOL short_buffer=FALSE;
-    VDMINFO fields;
-    if(pif){
-        /* XP BaseSrvFillPifInfo returns only these strings. Do not change
-         * the pending command while synthesizing its default title. */
-        fields=*v;
-        if(!fields.TitleLen){fields.Title=fields.AppName;fields.TitleLen=fields.AppLen;}
-        v=&fields;
-        if(g->Title && g->TitleLen)*g->Title=0;
-        if(g->PifFile && g->PifLen)*g->PifFile=0;
-        if(g->CurDirectory && g->CurDirectoryLen)*g->CurDirectory=0;
+    PVDMINFO v=*pending;
+    BOOL pif=q->VDMState&ASKING_FOR_PIF,env=q->VDMState&ASKING_FOR_ENVIRONMENT;
+    BOOL fallback=pif && !v->TitleLen;
+    struct {PSTR dst;ULONG cap;PCSTR src;ULONG size;} parts[]={
+        {q->PifFile,q->PifLen,v->PifFile,v->PifLen},
+        {q->Title,q->TitleLen,fallback?v->AppName:v->Title,fallback?v->AppLen:v->TitleLen},
+        {q->CurDirectory,q->CurDirectoryLen,v->CurDirectory,v->CurDirectoryLen},
+        {q->Reserved,q->ReservedLen,v->Reserved,v->ReservedLen},
+        {q->CmdLine,q->CmdLen,v->CmdLine,v->CmdSize},
+        {q->AppName,q->AppLen,v->AppName,v->AppLen},
+        {q->Desktop,q->DesktopLen,v->Desktop,v->DesktopLen},
+        {q->Env,q->EnvLen,v->Enviornment,v->EnviornmentSize}};
+    unsigned begin=env && !pif?7:0,end=pif?4:ARRAYSIZE(parts);
+    if(pif)for(int k=0;k<3;k++)if(parts[k].dst && parts[k].cap)*parts[k].dst=0;
+    if(!begin){
+        q->PifLen=v->PifLen;q->TitleLen=parts[1].size;
+        q->CurDirectoryLen=v->CurDirectoryLen;q->ReservedLen=v->ReservedLen;
+        if(!pif){q->CmdLen=v->CmdSize;q->AppLen=v->AppLen;q->DesktopLen=v->DesktopLen;}
     }
-#define CHECK(p,n,l) if(g->p && g->n<v->l)short_buffer=TRUE;g->n=v->l;
-    if(pif){PIF_FIELDS(CHECK)}else if(!env){FIELDS(CHECK)}
-    if(!pif){
-        if(g->Env && g->EnvLen<v->EnviornmentSize)short_buffer=TRUE;
-        g->EnvLen=v->EnviornmentSize;
-    }
-    if(short_buffer)return STATUS_INVALID_PARAMETER;
-#define PUT(p,n,l) if(g->p && v->l)memcpy(g->p,v->p,v->l);
-    if(pif){PIF_FIELDS(PUT) return 0;}
-    if(!env){FIELDS(PUT)}
-    if(g->Env && g->EnvLen)memcpy(g->Env,v->Enviornment,g->EnvLen);
-    g->CurrentDrive=v->CurDrive;g->CodePage=v->CodePage;g->dwCreationFlags=v->dwCreationFlags;
-    if(g->StartupInfo)*g->StartupInfo=v->StartupInfo;
-    if(!env){g->StdIn=v->StdIn;g->StdOut=v->StdOut;g->StdErr=v->StdErr;}
-    return 0;
+    if(!pif)q->EnvLen=v->EnviornmentSize;
+    for(unsigned k=begin;k<end;k++)if(parts[k].dst && parts[k].size>parts[k].cap)return STATUS_INVALID_PARAMETER;
+    for(unsigned k=begin;k<end;k++)if(parts[k].dst && parts[k].size)memcpy(parts[k].dst,parts[k].src,parts[k].size);
+    if(pif)return 0;
+    q->CurrentDrive=v->CurDrive;q->dwCreationFlags=v->dwCreationFlags;q->CodePage=v->CodePage;
+    if(q->StartupInfo)*q->StartupInfo=v->StartupInfo;
+    if(env)return 0;
+    q->StdIn=v->StdIn;q->StdOut=v->StdOut;q->StdErr=v->StdErr;
+    if(wow || !(q->VDMState&RETURN_ON_NO_COMMAND)){*pending=NULL;free(v);}
+    return STATUS_SUCCESS;
 }
-static NTSTATUS make_wait(BOOL manual,HANDLE *event,HANDLE *out)
+static NTSTATUS issue_wait(HANDLE *local,HANDLE *token,BOOL parent)
 {
-    HANDLE e=CreateEventW(NULL,manual,FALSE,NULL);uint32_t id;
-    if(!e)return STATUS_NO_MEMORY;
-    NTSTATUS rc=OpenNtBaseDeliverScopedWait(request.resources,e,&id);
-    if(rc){CloseHandle(e);return rc;}
-    *event=e;*out=ULongToHandle(id);return 0;
+    HANDLE event=CreateEventW(NULL,parent,FALSE,NULL);
+    if(!event)return STATUS_NO_MEMORY;
+    uint32_t id;
+    LONG rc=OpenNtBaseDeliverScopedWait(request.resources,event,&id);
+    if(rc)CloseHandle(event);
+    else {*local=event;*token=ULongToHandle(id);}
+    return rc;
 }
-static NTSTATUS parent(PDOSRECORD d,HANDLE *out,BOOL resident)
+static void cancel_wait(HANDLE *local,HANDLE *token)
 {
-    NTSTATUS rc=make_wait(TRUE,&d->hWaitForParent,&d->hWaitForParentServer);
+    OPENNT_BASE_RESOURCE_SCOPE *scope=request.resources;
+    broker_vdm_receipt_revoke(scope->streams,scope->generation,HandleToULong(*token));
+    CloseHandle(*local);*token=*local=NULL;
+}
+static NTSTATUS attach_parent(PDOSRECORD d,BOOL resident,HANDLE *out)
+{
+    LONG rc=issue_wait(&d->hWaitForParent,&d->hWaitForParentServer,TRUE);
     if(rc)return rc;
     rc=server_redirect(d->lpVDMInfo,resident);
-    if(rc){
-        OPENNT_BASE_RESOURCE_SCOPE *s=request.resources;
-        broker_vdm_receipt_revoke(s->streams,s->generation,HandleToULong(d->hWaitForParentServer));
-        CloseHandle(d->hWaitForParent);d->hWaitForParent=NULL;return rc;
-    }
-    *out=d->hWaitForParentServer;return 0;
+    if(!rc)*out=d->hWaitForParentServer;
+    else cancel_wait(&d->hWaitForParent,&d->hWaitForParentServer);
+    return rc;
 }
-static NTSTATUS submit(BASE_CHECKVDM_MSG *q,PVDMINFO v)
+static void wake_worker(PCONSOLERECORD c)
 {
-    PCONSOLERECORD c=console(q->ConsoleHandle,0);
-    PDOSRECORD d=calloc(1,sizeof(*d));if(!d)return STATUS_NO_MEMORY;
-    d->lpVDMInfo=v;d->VDMState=VDM_TO_TAKE_A_COMMAND;
-    if(!c){
-        c=calloc(1,sizeof(*c));if(!c){free(d);return STATUS_NO_MEMORY;}
-        c->hConsole=q->ConsoleHandle;
-        if(!c->hConsole)c->task=++next_id;
-        c->Next=DOSHead;DOSHead=c;
-        q->VDMState=VDM_NOT_PRESENT;
-    }else{
-        NTSTATUS rc=parent(d,&q->WaitObjectForParent,TRUE);
-        if(rc){free(d);return rc;}
+    if(!c->waiting)return;
+    c->waiting=FALSE;SetEvent(c->wait);
+}
+static NTSTATUS queue_dos(BASE_CHECKVDM_MSG *q,PVDMINFO payload)
+{
+    PCONSOLERECORD c=find_console(q->ConsoleHandle,0);
+    PDOSRECORD item=calloc(1,sizeof *item);
+    if(!item)return STATUS_NO_MEMORY;
+    item->VDMState=VDM_TO_TAKE_A_COMMAND;item->lpVDMInfo=payload;
+    if(c){
+        LONG rc=attach_parent(item,TRUE,&q->WaitObjectForParent);
+        if(rc){free(item);return rc;}
         q->VDMState=VDM_PRESENT_AND_READY;
-        if(c->waiting){c->waiting=FALSE;SetEvent(c->wait);}
+    }else{
+        c=calloc(1,sizeof *c);
+        if(!c){free(item);return STATUS_NO_MEMORY;}
+        c->hConsole=q->ConsoleHandle;
+        if(!c->hConsole)c->task=InterlockedIncrement(&serial);
+        c->Next=DOSHead;DOSHead=c;q->VDMState=VDM_NOT_PRESENT;
     }
     q->iTask=c->task;
-    PDOSRECORD *slot=&c->DOSRecord;
-    while(*slot && (*slot)->VDMState!=VDM_READY)slot=&(*slot)->DOSRecordNext;
-    if(*slot){PDOSRECORD old=*slot;d->DOSRecordNext=old->DOSRecordNext;free(old);}
-    *slot=d;
-    return 0;
-}
-static NTSTATUS wow_submit(BASE_CHECKVDM_MSG *,PVDMINFO);
-HANDLER(CheckVDM)
-{
-    BASE_CHECKVDM_MSG *q=&msg->u.CheckVDM;
-    PVDMINFO v=capture(q);if(!v)return STATUS_NO_MEMORY;
-    NTSTATUS rc;
-    if(q->BinaryType==BINARY_TYPE_WIN16){ENTER(WOW);rc=wow_submit(q,v);LEAVE(WOW);}
-    else {ENTER(DOS);rc=submit(q,v);LEAVE(DOS);}
-    if(rc)free(v);
-    return rc;
-}
-static NTSTATUS wow_update(BASE_UPDATE_VDM_ENTRY_MSG *);
-HANDLER(UpdateVDMEntry)
-{
-    BASE_UPDATE_VDM_ENTRY_MSG *q=&msg->u.UpdateVDMEntry;
-    if(q->BinaryType==BINARY_TYPE_WIN16){ENTER(WOW);NTSTATUS rc=wow_update(q);LEAVE(WOW);return rc;}
-    ENTER(DOS);
-    PCONSOLERECORD c=console(q->ConsoleHandle,q->iTask);
-    NTSTATUS rc=0;
-    if(!c)rc=STATUS_INVALID_PARAMETER;
-    else if(q->EntryIndex==UPDATE_VDM_UNDO_CREATION)remove_dos(c);
-    else if(q->EntryIndex==UPDATE_VDM_PROCESS_HANDLE && c->DOSRecord && c->DOSRecord->lpVDMInfo){
-        if(c->task)rc=server_redirect(c->DOSRecord->lpVDMInfo,FALSE);
-        else rc=parent(c->DOSRecord,&q->WaitObjectForParent,FALSE);
-    }else rc=STATUS_INVALID_PARAMETER;
-    LEAVE(DOS);return rc;
-}
-HANDLER(GetVDMExitCode)
-{
-    BASE_GET_VDM_EXIT_CODE_MSG *q=&msg->u.GetVDMExitCode;
-    q->ExitCode=0;
-    ENTER(DOS);
-    PCONSOLERECORD c=console(q->ConsoleHandle,0);
-    if(c)for(PDOSRECORD *p=&c->DOSRecord;*p;p=&(*p)->DOSRecordNext){
-        PDOSRECORD d=*p;
-        if(d->hWaitForParentServer!=q->hParent)continue;
-        if(d->VDMState!=VDM_HAS_RETURNED_ERROR_CODE){q->ExitCode=STILL_ACTIVE;break;}
-        q->ExitCode=d->ErrorCode;CloseHandle(d->hWaitForParent);
-        if(p==&c->DOSRecord){d->VDMState=VDM_READY;d->hWaitForParent=d->hWaitForParentServer=NULL;}
-        else {*p=d->DOSRecordNext;free(d);}
-        break;
+    PDOSRECORD *link=&c->DOSRecord;
+    for(;*link;link=&(*link)->DOSRecordNext)if((*link)->VDMState==VDM_READY){
+        item->DOSRecordNext=(*link)->DOSRecordNext;free(*link);break;
     }
-    LEAVE(DOS);return 0;
+    *link=item;wake_worker(c);return 0;
 }
-static NTSTATUS pull(BASE_GET_NEXT_VDM_COMMAND_MSG *q)
+static NTSTATUS next_dos(pull_msg *q)
 {
-    ULONG flags=q->VDMState;
-    PCONSOLERECORD c=console(q->ConsoleHandle,q->iTask);
-    if(!c || c->SequenceNumber!=request.thread->Process->SequenceNumber)return STATUS_INVALID_PARAMETER;
+    PCONSOLERECORD c=find_console(q->ConsoleHandle,q->iTask);
+    if(!c || request.thread->Process->SequenceNumber!=c->SequenceNumber)return STATUS_INVALID_PARAMETER;
     if(!c->hConsole)c->hConsole=q->ConsoleHandle;
-    PDOSRECORD current=NULL,next=NULL;
-    for(PDOSRECORD d=c->DOSRecord;d;d=d->DOSRecordNext){
-        if(d->VDMState==VDM_BUSY)current=d;
-        if(d->VDMState==VDM_TO_TAKE_A_COMMAND && !next)next=d;
-    }
-    if(current && !(flags&(ASKING_FOR_PIF|ASKING_FOR_FIRST_COMMAND|NO_PARENT_TO_WAKE|ASKING_FOR_SECOND_TIME))){
-        current->ErrorCode=q->ExitCode;current->VDMState=VDM_HAS_RETURNED_ERROR_CODE;
-        if(current->hWaitForParent)SetEvent(current->hWaitForParent);
-    }
-    if(next){
-        NTSTATUS rc=project(next->lpVDMInfo,q);
-        if(rc || flags&(ASKING_FOR_PIF|ASKING_FOR_ENVIRONMENT|RETURN_ON_NO_COMMAND))return rc;
-        next->VDMState=VDM_BUSY;free(next->lpVDMInfo);next->lpVDMInfo=NULL;
-        q->fComingFromBat=(BOOLEAN)c->bat;c->waiting=FALSE;return 0;
-    }
-    if((flags&RETURN_ON_NO_COMMAND) && c->wake){c->wake=FALSE;return STATUS_NO_MEMORY;}
-    if(!c->wait){
-        NTSTATUS rc=make_wait(FALSE,&c->wait,&c->receipt);
-        if(rc)return rc;
-    }
-    c->waiting=TRUE;q->WaitObjectForVDM=c->receipt;return 0;
-}
-static NTSTATUS wow_pull(BASE_GET_NEXT_VDM_COMMAND_MSG *);
-HANDLER(GetNextVDMCommand)
-{
-    BASE_GET_NEXT_VDM_COMMAND_MSG *q=&msg->u.GetNextVDMCommand;
-    if(q->VDMState&ASKING_FOR_WOW_BINARY){ENTER(WOW);NTSTATUS rc=wow_pull(q);LEAVE(WOW);return rc;}
-    ENTER(DOS);NTSTATUS rc=pull(q);LEAVE(DOS);return rc;
-}
-HANDLER(SetReenterCount)
-{
-    BASE_SET_REENTER_COUNT_MSG *q=&msg->u.SetReenterCount;
-    ENTER(DOS);PCONSOLERECORD c=console(q->ConsoleHandle,0);
-    if(c){
-        if(q->fIncDec==INCREMENT_REENTER_COUNT)c->nReEntrancy++;
-        else if(c->nReEntrancy){
-            c->nReEntrancy--;c->wake=TRUE;
-            if(c->waiting){c->waiting=FALSE;SetEvent(c->wait);}
+    PDOSRECORD ready=NULL,busy=NULL;
+    for(PDOSRECORD item=c->DOSRecord;item;item=item->DOSRecordNext){
+        switch(item->VDMState){
+        case VDM_BUSY:busy=item;break;
+        case VDM_TO_TAKE_A_COMMAND:if(!ready)ready=item;break;
         }
     }
-    LEAVE(DOS);return c?TRUE:STATUS_INVALID_HANDLE;
-}
-HANDLER(IsFirstVDM){msg->u.IsFirstVDM.FirstVDM=InterlockedExchange(&first,0);return 0;}
-HANDLER(BatNotification)
-{
-    BASE_BAT_NOTIFICATION_MSG *q=&msg->u.BatNotification;
-    PCONSOLERECORD c=console(q->ConsoleHandle,0);if(!c)return STATUS_INVALID_HANDLE;
-    c->bat=q->fBeginEnd!=0;return 0;
-}
-HANDLER(SetVDMCurDirs)
-{
-    BASE_GET_SET_VDM_CUR_DIRS_MSG *q=&msg->u.GetSetVDMCurDirs;
-    PCONSOLERECORD c=console(q->ConsoleHandle,0);if(!c)return STATUS_INVALID_HANDLE;
-    char *dirs=malloc(q->cchCurDirs);if(!dirs)return STATUS_NO_MEMORY;
-    memcpy(dirs,q->lpszzCurDirs,q->cchCurDirs);free(c->lpszzCurDirs);
-    c->lpszzCurDirs=dirs;c->cchCurDirs=q->cchCurDirs;return 0;
-}
-HANDLER(GetVDMCurDirs)
-{
-    BASE_GET_SET_VDM_CUR_DIRS_MSG *q=&msg->u.GetSetVDMCurDirs;
-    PCONSOLERECORD c=console(q->ConsoleHandle,0);if(!c)return STATUS_INVALID_HANDLE;
-    ULONG cap=q->cchCurDirs;q->cchCurDirs=c->cchCurDirs;
-    if(cap<c->cchCurDirs)return STATUS_INVALID_PARAMETER;
-    if(c->cchCurDirs)memcpy(q->lpszzCurDirs,c->lpszzCurDirs,c->cchCurDirs);
-    free(c->lpszzCurDirs);c->lpszzCurDirs=NULL;c->cchCurDirs=0;return 0;
-}
-static NTSTATUS wow_identity(BASE_CHECKVDM_MSG *q,HANDLE pid,WCHAR name[260],LUID *auth)
-{
-    PCSR_PROCESS p=server_process(pid);DWORD bytes;
-    if(!p || !OpenNtBaseProcessLogon(p->ProcessHandle,auth))return STATUS_ACCESS_DENIED;
-    if(q->Desktop && q->DesktopLen && *q->Desktop) {
-        if(q->Desktop[q->DesktopLen-1] || !MultiByteToWideChar(CP_ACP,0,q->Desktop,-1,name,260))
-            return STATUS_INVALID_PARAMETER;
-        if(wcschr(name,L'\\'))return 0;
+    ULONG skip=ASKING_FOR_FIRST_COMMAND|ASKING_FOR_SECOND_TIME|ASKING_FOR_PIF|NO_PARENT_TO_WAKE;
+    if(busy && !(q->VDMState&skip)){
+        busy->VDMState=VDM_HAS_RETURNED_ERROR_CODE;busy->ErrorCode=q->ExitCode;
+        if(busy->hWaitForParent)SetEvent(busy->hWaitForParent);
     }
-    WCHAR station[128],desktop[128];
-    if(!GetUserObjectInformationW(GetProcessWindowStation(),UOI_NAME,station,sizeof(station),&bytes) ||
-       !GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,desktop,sizeof(desktop),&bytes))
-        return STATUS_ACCESS_DENIED;
-    if(q->Desktop && q->DesktopLen && *q->Desktop && wcscpy_s(desktop,128,name))return STATUS_INVALID_PARAMETER;
-    return swprintf(name,260,L"%ls\\%ls",station,desktop)>0?0:STATUS_INVALID_PARAMETER;
-}
-static PSHAREDWOWRECORD matching(const WCHAR *name,LUID auth)
-{
-    for(PSHAREDWOWRECORD w=sessions;w;w=w->next)
-        if(!memcmp(&w->auth,&auth,sizeof(auth)) && !_wcsicmp(name,w->desktop))return w;
-    return NULL;
-}
-NTSTATUS BaseSrvFindSharedWow(PBASE_CHECKVDM_MSG q,HANDLE pid,PSHAREDWOWRECORD *out)
-{
-    WCHAR name[260];LUID auth;
-    NTSTATUS rc=wow_identity(q,pid,name,&auth);
-    if(!rc)*out=matching(name,auth);
-    return rc;
-}
-static NTSTATUS wow_submit(BASE_CHECKVDM_MSG *q,PVDMINFO v)
-{
-    WCHAR name[260];LUID auth;
-    NTSTATUS rc=wow_identity(q,request.thread->ClientId.UniqueProcess,name,&auth);
-    if(rc)return rc;
-    if(!request.interactive || memcmp(&auth,&request.interactive->luid,sizeof(auth)))return STATUS_ACCESS_DENIED;
-    PSHAREDWOWRECORD w=matching(name,auth);
-    PWOWRECORD p=calloc(1,sizeof(*p));if(!p)return STATUS_NO_MEMORY;
-    if(!w){
-        w=calloc(1,sizeof(*w));if(!w){free(p);return STATUS_NO_MEMORY;}
-        w->auth=auth;wcscpy_s(w->desktop,260,name);
-        w->next=sessions;sessions=w;q->VDMState=VDM_NOT_PRESENT;
-    }else{
-        if(!w->exec){free(p);return STATUS_DEVICE_NOT_READY;}
-        rc=make_wait(TRUE,&p->hWaitForParent,&p->hWaitForParentServer);
-        if(rc){free(p);return rc;}
-        if(!PostMessageW(w->exec,WM_USER,0,0)){
-            OPENNT_BASE_RESOURCE_SCOPE *s=request.resources;
-            broker_vdm_receipt_revoke(s->streams,s->generation,HandleToULong(p->hWaitForParentServer));
-            CloseHandle(p->hWaitForParent);free(p);return STATUS_INVALID_HANDLE;
-        }
-        q->WaitObjectForParent=p->hWaitForParentServer;q->VDMState=VDM_PRESENT_AND_READY;
-    }
-    do{q->iTask=++next_id&0xffff;}while(!q->iTask || wow_owner(q->iTask));
-    p->iTask=q->iTask;p->lpVDMInfo=v;*wow_task(w,0)=p;return 0;
-}
-static NTSTATUS wow_update(BASE_UPDATE_VDM_ENTRY_MSG *q)
-{
-    PSHAREDWOWRECORD w=wow_owner(q->iTask);if(!w)return STATUS_INVALID_PARAMETER;
-    PWOWRECORD *slot=wow_task(w,q->iTask),p=*slot;
-    if(q->EntryIndex==UPDATE_VDM_UNDO_CREATION){
-        remove_task(slot);
-        if(!w->pWOWRecord)remove_wow(w);
-        return 0;
-    }
-    if(q->EntryIndex!=UPDATE_VDM_PROCESS_HANDLE || p->hWaitForParent)return STATUS_INVALID_PARAMETER;
-    NTSTATUS rc=make_wait(TRUE,&p->hWaitForParent,&p->hWaitForParentServer);
-    q->WaitObjectForParent=p->hWaitForParentServer;return rc;
-}
-static NTSTATUS wow_pull(BASE_GET_NEXT_VDM_COMMAND_MSG *q)
-{
-    PSHAREDWOWRECORD w=BaseSrvFindSharedWowBySequence(request.thread->Process->SequenceNumber);
-    if(!w || w->console!=q->ConsoleHandle)return STATUS_INVALID_HANDLE;
-    for(PWOWRECORD p=w->pWOWRecord;p;p=p->WOWRecordNext)if(!p->fDispatched && (!q->iTask || p->iTask==q->iTask)){
-        NTSTATUS rc=project(p->lpVDMInfo,q);
-        q->iTask=p->iTask;
-        if(!rc && !(q->VDMState&(ASKING_FOR_PIF|ASKING_FOR_ENVIRONMENT))){
-            p->fDispatched=TRUE;free(p->lpVDMInfo);p->lpVDMInfo=NULL;
+    if(ready){
+        LONG rc=deliver(q,&ready->lpVDMInfo,FALSE);
+        if(!rc && !ready->lpVDMInfo){
+            ready->VDMState=VDM_BUSY;c->waiting=FALSE;
+            q->fComingFromBat=(BOOLEAN)c->bat;
         }
         return rc;
     }
-    q->TitleLen=q->EnvLen=q->DesktopLen=q->ReservedLen=0;
-    q->CmdLen=q->AppLen=q->PifLen=q->CurDirectoryLen=0;
+    if(c->wake && (q->VDMState&RETURN_ON_NO_COMMAND)){c->wake=FALSE;return STATUS_NO_MEMORY;}
+    LONG rc=c->wait?0:issue_wait(&c->wait,&c->receipt,FALSE);
+    if(!rc){q->WaitObjectForVDM=c->receipt;c->waiting=TRUE;}
+    return rc;
+}
+static NTSTATUS identity(BASE_CHECKVDM_MSG *q,HANDLE pid,PSHAREDWOWRECORD key)
+{
+    PCSR_PROCESS client=server_process(pid);
+    if(!client || !OpenNtBaseProcessLogon(client->ProcessHandle,&key->auth))return STATUS_ACCESS_DENIED;
+    DWORD bytes;
+    WCHAR station[128],desktop[128];
+    if(q->Desktop && q->DesktopLen && q->Desktop[0]){
+        if(q->Desktop[q->DesktopLen-1] || !MultiByteToWideChar(CP_ACP,0,q->Desktop,-1,key->desktop,260))return STATUS_INVALID_PARAMETER;
+        if(wcschr(key->desktop,L'\\'))return 0;
+        if(wcslen(key->desktop)>=ARRAYSIZE(desktop))return STATUS_INVALID_PARAMETER;
+        wcscpy_s(desktop,ARRAYSIZE(desktop),key->desktop);
+    }else if(!GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()),UOI_NAME,desktop,sizeof desktop,&bytes))
+        return STATUS_ACCESS_DENIED;
+    if(!GetUserObjectInformationW(GetProcessWindowStation(),UOI_NAME,station,sizeof station,&bytes))return STATUS_ACCESS_DENIED;
+    return swprintf_s(key->desktop,260,L"%ls\\%ls",station,desktop)>0?0:STATUS_INVALID_PARAMETER;
+}
+static PSHAREDWOWRECORD desktop_for(PSHAREDWOWRECORD key)
+{
+    for(PSHAREDWOWRECORD s=desktops;s;s=s->next)
+        if(!_wcsicmp(key->desktop,s->desktop) && !memcmp(&key->auth,&s->auth,sizeof key->auth))return s;
+    return NULL;
+}
+NTSTATUS BaseSrvFindSharedWow(PBASE_CHECKVDM_MSG q,HANDLE pid,PSHAREDWOWRECORD *result)
+{
+    SHAREDWOWRECORD key;
+    LONG status=identity(q,pid,&key);
+    if(!status)*result=desktop_for(&key);
+    return status;
+}
+static NTSTATUS queue_wow(BASE_CHECKVDM_MSG *q,PVDMINFO payload)
+{
+    SHAREDWOWRECORD key={0};
+    LONG rc=identity(q,request.thread->ClientId.UniqueProcess,&key);
+    if(rc)return rc;
+    if(!request.interactive || memcmp(&key.auth,&request.interactive->luid,sizeof key.auth))return STATUS_ACCESS_DENIED;
+    PSHAREDWOWRECORD s=desktop_for(&key);
+    if(s && !s->exec)return STATUS_DEVICE_NOT_READY;
+    PWOWRECORD item=calloc(1,sizeof *item);
+    if(!item)return STATUS_NO_MEMORY;
+    if(s){
+        rc=issue_wait(&item->hWaitForParent,&item->hWaitForParentServer,TRUE);
+        if(!rc && !PostMessageW(s->exec,WM_USER,0,0)){
+            cancel_wait(&item->hWaitForParent,&item->hWaitForParentServer);rc=STATUS_INVALID_HANDLE;
+        }
+        if(rc){free(item);return rc;}
+        q->VDMState=VDM_PRESENT_AND_READY;q->WaitObjectForParent=item->hWaitForParentServer;
+    }else{
+        s=malloc(sizeof *s);
+        if(!s){free(item);return STATUS_NO_MEMORY;}
+        *s=key;s->next=desktops;desktops=s;
+        q->VDMState=VDM_NOT_PRESENT;
+    }
+    do{item->iTask=(USHORT)InterlockedIncrement(&serial);}while(!item->iTask || task_session(item->iTask));
+    item->lpVDMInfo=payload;q->iTask=item->iTask;
+    *task_link(s,0)=item;return 0;
+}
+static NTSTATUS next_wow(pull_msg *q)
+{
+    PSHAREDWOWRECORD s=caller_wow(q->ConsoleHandle);
+    if(!s)return STATUS_INVALID_HANDLE;
+    PWOWRECORD task=s->pWOWRecord;
+    while(task && (task->fDispatched || (q->iTask && q->iTask!=task->iTask)))task=task->WOWRecordNext;
+    if(!task){
+        q->CmdLen=q->AppLen=q->CurDirectoryLen=q->PifLen=0;
+        q->EnvLen=q->TitleLen=q->ReservedLen=q->DesktopLen=0;
+        return STATUS_SUCCESS;
+    }
+    q->iTask=task->iTask;
+    NTSTATUS rc=deliver(q,&task->lpVDMInfo,TRUE);
+    task->fDispatched=task->lpVDMInfo==NULL;
+    return rc;
+}
+
+static NTSTATUS update_entry(BASE_UPDATE_VDM_ENTRY_MSG *q)
+{
+    BOOL undo=q->EntryIndex==UPDATE_VDM_UNDO_CREATION;
+    if(!undo && q->EntryIndex!=UPDATE_VDM_PROCESS_HANDLE)return STATUS_INVALID_PARAMETER;
+    if(q->BinaryType==BINARY_TYPE_WIN16){
+        PSHAREDWOWRECORD s=task_session(q->iTask);
+        if(!s)return STATUS_INVALID_PARAMETER;
+        PWOWRECORD *link=task_link(s,q->iTask),task=*link;
+        if(undo){
+            drop_task(link);
+            if(!s->pWOWRecord)drop_session(s);
+            return STATUS_SUCCESS;
+        }
+        if(task->hWaitForParent)return STATUS_INVALID_PARAMETER;
+        LONG rc=issue_wait(&task->hWaitForParent,&task->hWaitForParentServer,TRUE);
+        q->WaitObjectForParent=task->hWaitForParentServer;return rc;
+    }
+    PCONSOLERECORD c=find_console(q->ConsoleHandle,q->iTask);
+    if(!c)return STATUS_INVALID_PARAMETER;
+    if(undo){drop_console(c);return STATUS_SUCCESS;}
+    PDOSRECORD head=c->DOSRecord;
+    if(!head || !head->lpVDMInfo)return STATUS_INVALID_PARAMETER;
+    if(c->task)return server_redirect(head->lpVDMInfo,FALSE);
+    return attach_parent(head,FALSE,&q->WaitObjectForParent);
+}
+static NTSTATUS exit_task(BASE_EXIT_VDM_MSG *q)
+{
+    if(!q->iWowTask){
+        PCONSOLERECORD c=find_console(q->ConsoleHandle,0);
+        if(!c || c->SequenceNumber!=request.thread->Process->SequenceNumber)return STATUS_INVALID_PARAMETER;
+        q->WaitObjectForVDM=c->receipt;drop_console(c);
+    }else{
+        PSHAREDWOWRECORD s=caller_wow(q->ConsoleHandle);
+        if(!s)return STATUS_NOT_FOUND;
+        if(q->iWowTask==MAXDWORD)drop_session(s);
+        else{
+            PWOWRECORD *link=task_link(s,q->iWowTask);
+            if(!*link)return STATUS_NOT_FOUND;
+            drop_task(link);
+        }
+    }
     return STATUS_SUCCESS;
 }
-HANDLER(RegisterWowExec)
+
+#define API(name) NTSTATUS BaseSrv##name(PCSR_API_MSG m,CSR_REPLY_STATUS *reply)
+static CRITICAL_SECTION *enter_queue(BOOL wow)
 {
-    BASE_REGISTER_WOWEXEC_MSG *q=&msg->u.RegisterWowExec;
-    ENTER(WOW);PSHAREDWOWRECORD w=BaseSrvFindSharedWowBySequence(request.thread->Process->SequenceNumber);
-    NTSTATUS rc=STATUS_SUCCESS;
-    if(!w || w->console!=q->ConsoleHandle)rc=STATUS_INVALID_HANDLE;
-    else if(q->hwndWowExec)w->exec=q->hwndWowExec;
-    else if(w->pWOWRecord)rc=STATUS_MORE_PROCESSING_REQUIRED;
-    else remove_wow(w);
-    LEAVE(WOW);return rc;
+    CRITICAL_SECTION *lock=wow?&BaseSrvWOWCriticalSection:&BaseSrvDOSCriticalSection;
+    EnterCriticalSection(lock);return lock;
 }
-HANDLER(ExitVDM)
+static NTSTATUS unlock_queue(CRITICAL_SECTION *lock,NTSTATUS rc){LeaveCriticalSection(lock);return rc;}
+API(CheckVDM)
 {
-    BASE_EXIT_VDM_MSG *q=&msg->u.ExitVDM;
-    ULONG seq=request.thread->Process->SequenceNumber;
-    if(q->iWowTask){
-        ENTER(WOW);
-        PSHAREDWOWRECORD w=BaseSrvFindSharedWowBySequence(seq);
-        NTSTATUS rc=STATUS_NOT_FOUND;
-        if(w && w->console==q->ConsoleHandle){
-            if(q->iWowTask==MAXDWORD){remove_wow(w);rc=STATUS_SUCCESS;}
-            else{
-                PWOWRECORD *slot=wow_task(w,q->iWowTask);
-                if(*slot){remove_task(slot);rc=STATUS_SUCCESS;}
-            }
-        }
-        LEAVE(WOW);return rc;
-    }
-    ENTER(DOS);
-    PCONSOLERECORD c=console(q->ConsoleHandle,0);
-    NTSTATUS rc=STATUS_INVALID_PARAMETER;
-    if(c && c->SequenceNumber==seq){
-        q->WaitObjectForVDM=c->receipt;remove_dos(c);rc=STATUS_SUCCESS;
-    }
-    LEAVE(DOS);return rc;
+    (void)reply;
+    BASE_CHECKVDM_MSG *q=&m->u.CheckVDM;
+    PVDMINFO v=snapshot(q);
+    if(!v)return STATUS_NO_MEMORY;
+    BOOL wow=q->BinaryType==BINARY_TYPE_WIN16;
+    CRITICAL_SECTION *lock=enter_queue(wow);
+    LONG rc=wow?queue_wow(q,v):queue_dos(q,v);
+    if(rc)free(v);
+    return unlock_queue(lock,rc);
 }
+API(GetNextVDMCommand)
+{
+    (void)reply;
+    pull_msg *q=&m->u.GetNextVDMCommand;
+    BOOL wow=q->VDMState&ASKING_FOR_WOW_BINARY;
+    CRITICAL_SECTION *lock=enter_queue(wow);
+    return unlock_queue(lock,wow?next_wow(q):next_dos(q));
+}
+API(UpdateVDMEntry)
+{
+    (void)reply;
+    CRITICAL_SECTION *lock=enter_queue(m->u.UpdateVDMEntry.BinaryType==BINARY_TYPE_WIN16);
+    return unlock_queue(lock,update_entry(&m->u.UpdateVDMEntry));
+}
+API(ExitVDM)
+{
+    (void)reply;
+    CRITICAL_SECTION *lock=enter_queue(m->u.ExitVDM.iWowTask!=0);
+    return unlock_queue(lock,exit_task(&m->u.ExitVDM));
+}
+API(RegisterWowExec)
+{
+    (void)reply;
+    CRITICAL_SECTION *lock=enter_queue(TRUE);
+    PSHAREDWOWRECORD s=caller_wow(m->u.RegisterWowExec.ConsoleHandle);
+    HWND window=m->u.RegisterWowExec.hwndWowExec;
+    if(!s)return unlock_queue(lock,STATUS_INVALID_HANDLE);
+    if(window)s->exec=window;
+    else if(!s->pWOWRecord)drop_session(s);
+    else return unlock_queue(lock,STATUS_MORE_PROCESSING_REQUIRED);
+    return unlock_queue(lock,STATUS_SUCCESS);
+}
+API(GetVDMExitCode)
+{
+    (void)reply;
+    BASE_GET_VDM_EXIT_CODE_MSG *q=&m->u.GetVDMExitCode;
+    CRITICAL_SECTION *lock=enter_queue(FALSE);
+    PCONSOLERECORD c=find_console(q->ConsoleHandle,0);
+    q->ExitCode=0;
+    if(c){
+        PDOSRECORD *link=&c->DOSRecord;
+        while(*link && (*link)->hWaitForParentServer!=q->hParent)link=&(*link)->DOSRecordNext;
+        PDOSRECORD d=*link;
+        if(d && d->VDMState==VDM_HAS_RETURNED_ERROR_CODE){
+            q->ExitCode=d->ErrorCode;
+            if(d->hWaitForParent)CloseHandle(d->hWaitForParent);
+            if(c->DOSRecord==d)*d=(DOSRECORD){.DOSRecordNext=d->DOSRecordNext,.VDMState=VDM_READY};
+            else {*link=d->DOSRecordNext;free(d);}
+        }else if(d)q->ExitCode=STILL_ACTIVE;
+    }
+    return unlock_queue(lock,0);
+}
+API(SetReenterCount)
+{
+    (void)reply;
+    CRITICAL_SECTION *lock=enter_queue(FALSE);
+    PCONSOLERECORD c=find_console(m->u.SetReenterCount.ConsoleHandle,0);
+    if(!c)return unlock_queue(lock,STATUS_INVALID_HANDLE);
+    if(m->u.SetReenterCount.fIncDec==INCREMENT_REENTER_COUNT)++c->nReEntrancy;
+    else if(c->nReEntrancy){--c->nReEntrancy;c->wake=TRUE;wake_worker(c);}
+    return unlock_queue(lock,TRUE);
+}
+API(IsFirstVDM)
+{
+    (void)reply;
+    m->u.IsFirstVDM.FirstVDM=(ULONG)InterlockedExchange(&first_call,FALSE);
+    return STATUS_SUCCESS;
+}
+API(BatNotification)
+{
+    (void)reply;
+    PCONSOLERECORD c=find_console(m->u.BatNotification.ConsoleHandle,0);
+    if(!c)return STATUS_INVALID_HANDLE;
+    c->bat=!!m->u.BatNotification.fBeginEnd;
+    return STATUS_SUCCESS;
+}
+static NTSTATUS exchange_dirs(BASE_GET_SET_VDM_CUR_DIRS_MSG *q,BOOL store)
+{
+    PCONSOLERECORD c=find_console(q->ConsoleHandle,0);
+    if(!c)return STATUS_INVALID_HANDLE;
+    ULONG bytes=q->cchCurDirs;
+    PSTR replacement=NULL;
+    if(store){
+        replacement=malloc(bytes);
+        if(!replacement)return STATUS_NO_MEMORY;
+        if(bytes)memcpy(replacement,q->lpszzCurDirs,bytes);
+    }else{
+        q->cchCurDirs=c->cchCurDirs;
+        if(bytes<q->cchCurDirs)return STATUS_INVALID_PARAMETER;
+        if(q->cchCurDirs)memcpy(q->lpszzCurDirs,c->lpszzCurDirs,q->cchCurDirs);
+    }
+    free(c->lpszzCurDirs);
+    c->lpszzCurDirs=replacement;c->cchCurDirs=store?bytes:0;
+    return STATUS_SUCCESS;
+}
+API(SetVDMCurDirs){(void)reply;return exchange_dirs(&m->u.GetSetVDMCurDirs,TRUE);}
+API(GetVDMCurDirs){(void)reply;return exchange_dirs(&m->u.GetSetVDMCurDirs,FALSE);}

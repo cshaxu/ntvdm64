@@ -1,126 +1,134 @@
 #include "compat/include/publication.h"
-#include <string.h>
 struct worker_base_publication {
     CRITICAL_SECTION lock;
-    HANDLE thread,stop,shutdown,changed,idle;
+    HANDLE stop,shutdown,changed,idle,thread;
+    publish_fn output;
+    worker_base_publication_capture_fn capture;
+    void *destination,*source,*pending;
+    SIZE_T length;
     BOOL active,dirty;
     DWORD failure;
-    publish_fn send;
-    worker_base_publication_capture_fn capture;
-    void *ctx,*source,*pending;
-    SIZE_T bytes;
 };
 typedef worker_base_publication Publisher;
-static void signal_change(Publisher *p)
-{
-    ResetEvent(p->idle);SetEvent(p->changed);
+static void signal_change(Publisher *owner){
+    ResetEvent(owner->idle);
+    SetEvent(owner->changed);
 }
-static DWORD WINAPI work(void *raw)
-{
-    Publisher *p=raw;
-    HANDLE events[]={p->stop,p->shutdown,p->changed};
-    LARGE_INTEGER now,freq;LONGLONG deadline=0;
-    QueryPerformanceFrequency(&freq);
-    DWORD delay=INFINITE;
+static DWORD WINAPI publish_loop(void *context){
+    Publisher *p=context;
+    HANDLE wait[]={p->stop,p->shutdown,p->changed};
+    LARGE_INTEGER now,hz;
+    QueryPerformanceFrequency(&hz);
+    LONGLONG earliest=0;
+    DWORD timeout=INFINITE;
     for(;;){
-        DWORD rc=WaitForMultipleObjects(3,events,FALSE,delay);
-        if(rc!=WAIT_TIMEOUT && rc!=WAIT_OBJECT_0+2)break;
+        DWORD result=WaitForMultipleObjects(3,wait,FALSE,timeout);
+        if(result!=WAIT_OBJECT_0+2 && result!=WAIT_TIMEOUT)return ERROR_OPERATION_ABORTED;
         EnterCriticalSection(&p->lock);
-        if(!p->pending && !p->dirty){SetEvent(p->idle);LeaveCriticalSection(&p->lock);delay=INFINITE;continue;}
         QueryPerformanceCounter(&now);
-        if(p->active && now.QuadPart<deadline){
-            delay=(DWORD)(1+(deadline-now.QuadPart)*1000/freq.QuadPart);
-            LeaveCriticalSection(&p->lock);continue;
+        LONGLONG delay=earliest-now.QuadPart;
+        if(!p->dirty && !p->pending){
+            SetEvent(p->idle);timeout=INFINITE;
+        }else if(p->active && delay>0){
+            timeout=1+(DWORD)(1000*delay/hz.QuadPart);
+        }else{
+            void *packet=p->pending,*source=p->source;
+            SIZE_T length=p->length;
+            worker_base_publication_capture_fn capture=p->capture;
+            p->pending=NULL;
+            if(!packet)p->dirty=FALSE;
+            LeaveCriticalSection(&p->lock);
+            DWORD status=packet?0:capture(source,&packet,&length);
+            if(packet){
+                if(!status)status=p->output(p->destination,packet,length);
+                HeapFree(GetProcessHeap(),0,packet);
+            }
+            QueryPerformanceCounter(&now);
+            earliest=now.QuadPart+hz.QuadPart/50;
+            EnterCriticalSection(&p->lock);
+            p->failure=status;
+            timeout=!status && (p->pending || p->dirty)?0:INFINITE;
+            if(timeout==INFINITE)SetEvent(p->idle);
+            if(status){LeaveCriticalSection(&p->lock);return status;}
         }
-        void *data=p->pending;SIZE_T n=p->bytes;DWORD err=0;
-        worker_base_publication_capture_fn grab=p->capture;void *source=p->source;
-        if(data)p->pending=NULL;else p->dirty=FALSE;
         LeaveCriticalSection(&p->lock);
-        if(!data)err=grab(source,&data,&n);
-        if(!err && data)err=p->send(p->ctx,data,n);
-        if(data)HeapFree(GetProcessHeap(),0,data);
-        QueryPerformanceCounter(&now);deadline=now.QuadPart+freq.QuadPart/50;
-        EnterCriticalSection(&p->lock);
-        if(err)p->failure=err;
-        delay=!err && (p->dirty || p->pending)?0:INFINITE;
-        if(delay==INFINITE)SetEvent(p->idle);
-        LeaveCriticalSection(&p->lock);
-        if(err)return err;
     }
-    return ERROR_OPERATION_ABORTED;
 }
-void worker_base_publication_destroy(Publisher *p)
-{
-    if(!p)return;
-    if(p->thread && (!SetEvent(p->stop) || WaitForSingleObject(p->thread,INFINITE)!=WAIT_OBJECT_0))
-        RaiseFailFastException(NULL,NULL,0);
-    HANDLE events[]={p->thread,p->stop,p->changed,p->idle};
-    for(int i=0;i<4;i++)if(events[i])CloseHandle(events[i]);
-    if(p->pending)HeapFree(GetProcessHeap(),0,p->pending);
-    DeleteCriticalSection(&p->lock);HeapFree(GetProcessHeap(),0,p);
+void worker_base_publication_destroy(Publisher *owner){
+    if(!owner)return;
+    if(owner->thread){
+        if(!SetEvent(owner->stop) || WaitForSingleObject(owner->thread,INFINITE)!=WAIT_OBJECT_0)
+            RaiseFailFastException(NULL,NULL,0);
+        CloseHandle(owner->thread);
+    }
+    if(owner->changed)CloseHandle(owner->changed);
+    if(owner->idle)CloseHandle(owner->idle);
+    if(owner->stop)CloseHandle(owner->stop);
+    DeleteCriticalSection(&owner->lock);
+    if(owner->pending)HeapFree(GetProcessHeap(),0,owner->pending);
+    HeapFree(GetProcessHeap(),0,owner);
 }
-Publisher *worker_base_publication_create(publish_fn send,void *ctx,HANDLE shutdown)
-{
-    if(!send || !shutdown){SetLastError(ERROR_INVALID_PARAMETER);return NULL;}
-    Publisher *p=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(*p));
+Publisher *worker_base_publication_create(publish_fn output,void *destination,HANDLE shutdown){
+    if(!output || !shutdown){SetLastError(ERROR_INVALID_PARAMETER);return NULL;}
+    Publisher *p=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof *p);
     if(!p){SetLastError(ERROR_OUTOFMEMORY);return NULL;}
     InitializeCriticalSection(&p->lock);
-    p->ctx=ctx;p->send=send;p->shutdown=shutdown;
-    if(!(p->stop=CreateEventW(NULL,TRUE,FALSE,NULL)) || !(p->idle=CreateEventW(NULL,TRUE,TRUE,NULL)) ||
-       !(p->changed=CreateEventW(NULL,FALSE,FALSE,NULL)) || !(p->thread=CreateThread(NULL,0,work,p,0,NULL))){
-        DWORD error=GetLastError();worker_base_publication_destroy(p);SetLastError(error);return NULL;
-    }
-    return p;
+    p->output=output;p->destination=destination;p->shutdown=shutdown;
+    p->stop=CreateEventW(NULL,TRUE,FALSE,NULL);
+    if(p->stop)p->idle=CreateEventW(NULL,TRUE,TRUE,NULL);
+    if(p->idle)p->changed=CreateEventW(NULL,FALSE,FALSE,NULL);
+    if(p->changed)p->thread=CreateThread(NULL,0,publish_loop,p,0,NULL);
+    if(p->thread)return p;
+    DWORD status=GetLastError();
+    worker_base_publication_destroy(p);
+    SetLastError(status);return NULL;
 }
-DWORD worker_base_publication_active(Publisher *p,BOOL on)
-{
+DWORD worker_base_publication_set_capture(Publisher *p,worker_base_publication_capture_fn capture,void *context){
     if(!p)return ERROR_INVALID_PARAMETER;
-    EnterCriticalSection(&p->lock);p->active=on;
-    if(!on)SetEvent(p->changed);
+    EnterCriticalSection(&p->lock);
+    p->source=context;p->capture=capture;
+    if(!capture)p->dirty=FALSE;
     LeaveCriticalSection(&p->lock);
-    if(!on){
-        HANDLE events[]={p->idle,p->thread,p->shutdown};
-        if(WaitForMultipleObjects(3,events,FALSE,INFINITE)!=WAIT_OBJECT_0 && !p->failure)return ERROR_OPERATION_ABORTED;
-    }
-    return p->failure;
+    return 0;
 }
-DWORD worker_base_publication_set_capture(Publisher *p,worker_base_publication_capture_fn fn,void *source)
-{
+DWORD worker_base_publication_active(Publisher *p,BOOL enabled){
     if(!p)return ERROR_INVALID_PARAMETER;
-    EnterCriticalSection(&p->lock);p->capture=fn;p->source=source;
-    if(!fn)p->dirty=FALSE;
-    LeaveCriticalSection(&p->lock);return 0;
+    EnterCriticalSection(&p->lock);
+    p->active=enabled;
+    if(!enabled)SetEvent(p->changed);
+    LeaveCriticalSection(&p->lock);
+    if(enabled)return p->failure;
+    HANDLE wait[]={p->idle,p->thread,p->shutdown};
+    DWORD result=WaitForMultipleObjects(3,wait,FALSE,INFINITE);
+    return result==WAIT_OBJECT_0 || p->failure?p->failure:ERROR_OPERATION_ABORTED;
 }
-DWORD worker_base_publication_signal(Publisher *p)
-{
+DWORD worker_base_publication_signal(Publisher *p){
     if(!p)return 0;
     EnterCriticalSection(&p->lock);
-    if(p->active && !p->failure && p->capture && !p->dirty){p->dirty=TRUE;signal_change(p);}
-    DWORD error=p->failure;LeaveCriticalSection(&p->lock);return error;
+    DWORD status=p->failure;
+    if(!status && p->capture && !p->dirty && p->active){p->dirty=TRUE;signal_change(p);}
+    LeaveCriticalSection(&p->lock);
+    return status;
 }
-DWORD worker_base_publication_submit(Publisher *p,void *data,SIZE_T n,BOOL owned)
-{
-    DWORD error=ERROR_INVALID_PARAMETER;
-    void *packet=owned?data:NULL;
-    if(p && data && n){
+DWORD worker_base_publication_submit(Publisher *p,void *frame,SIZE_T length,BOOL owned){
+    void *release=owned?frame:NULL;
+    DWORD status=ERROR_INVALID_PARAMETER;
+    if(p && length && frame){
         EnterCriticalSection(&p->lock);
-        error=p->failure;
-        BOOL queue=p->active;
-        if(!error && queue){
-            if(!owned){
-                packet=HeapAlloc(GetProcessHeap(),0,n);
-                if(packet)memcpy(packet,data,n);
-                else error=ERROR_OUTOFMEMORY;
-            }
-            if(packet){
-                void *old=p->pending;
-                p->pending=packet;p->bytes=n;packet=old;
+        BOOL async=p->active;
+        status=p->failure;
+        if(async && !status){
+            void *copy=owned?frame:HeapAlloc(GetProcessHeap(),0,length);
+            if(!copy)status=ERROR_OUTOFMEMORY;
+            else{
+                if(!owned)memcpy(copy,frame,length);
+                release=p->pending;p->pending=copy;p->length=length;
                 signal_change(p);
             }
         }
         LeaveCriticalSection(&p->lock);
-        if(!error && !queue)error=p->send(p->ctx,data,n);
+        if(!async && !status)status=p->output(p->destination,frame,length);
     }
-    if(packet)HeapFree(GetProcessHeap(),0,packet);
-    return error;
+    if(release)HeapFree(GetProcessHeap(),0,release);
+    return status;
 }

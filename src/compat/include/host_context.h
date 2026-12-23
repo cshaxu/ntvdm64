@@ -3,7 +3,7 @@
 #include <setjmp.h>
 enum { COMPAT_HOST_CONTEXT_READY, COMPAT_HOST_CONTEXT_ACTIVE, COMPAT_HOST_CONTEXT_CANCELLED, COMPAT_HOST_CONTEXT_COMPLETED };
 enum { COMPAT_HOST_THREAD_UNSPECIFIED, COMPAT_HOST_THREAD_MACHINE_ENTRY, COMPAT_HOST_THREAD_ORIGINAL_WORKER };
-enum { COMPAT_HOST_CLEANUP_LIMIT=16, COMPAT_HOST_THREAD_HOOK_LIMIT=4, COMPAT_HOST_THREAD_SOURCE_BYTES=64, COMPAT_MVDM_SYSTEM_ROOT_BYTES=260 };
+enum { COMPAT_HOST_CLEANUP_LIMIT=16, COMPAT_HOST_THREAD_HOOK_LIMIT=4, COMPAT_MVDM_SYSTEM_ROOT_BYTES=260 };
 typedef int (*compat_host_thread_hook_fn)(void *);
 typedef struct { compat_host_thread_hook_fn bind,unbind; void *arg; } host_hook;
 typedef struct { void (*release)(void *); void *arg; } host_release;
@@ -12,10 +12,9 @@ typedef struct compat_host_context {
     uint32_t state,epoch,cleanup_count;
     char mvdm_system_root[COMPAT_MVDM_SYSTEM_ROOT_BYTES];
     struct {
-        volatile long count,owners[3];
+        volatile long count;
         unsigned hook_count;
         host_hook hooks[COMPAT_HOST_THREAD_HOOK_LIMIT];
-        char original_worker_source[COMPAT_HOST_THREAD_SOURCE_BYTES];
     } threads;
     jmp_buf *escape_stack;
     host_release cleanup[COMPAT_HOST_CLEANUP_LIMIT];
@@ -36,7 +35,6 @@ int compat_host_thread_unbind(compat_host_context *);
 int compat_host_thread_finish(compat_host_context *);
 int compat_host_thread_is_finishing(void);
 uint32_t compat_host_thread_count(const compat_host_context *);
-uint32_t compat_host_thread_owner_count(const compat_host_context *,uint32_t);
 int compat_host_escape_arm(compat_host_context *,jmp_buf *,uint32_t *);
 void compat_host_escape_disarm(compat_host_context *);
 int compat_host_escape_terminate_current(uint32_t);

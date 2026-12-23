@@ -2,155 +2,134 @@
 #include "compat/include/console_geometry.h"
 #include "compat/include/console_title.h"
 #include "compat/include/console_file.h"
-#include <string.h>
 #undef GetConsoleTitleA
 #undef SetConsoleTitleA
+typedef compat_console_endpoint Console;
+typedef compat_console_activation Binding;
 
-typedef compat_console_endpoint Endpoint;
-DWORD endpoint_call(Endpoint *e,console_io_request *q,console_io_state *out,void *bytes,DWORD capacity)
-{
-    if(!e)return ERROR_INVALID_STATE;
-    EnterCriticalSection(&e->lock);
-    console_io_reply a;
-    DWORD err=ntcon_worker_exchange(&e->channel,q,&a);
-    if(!err && !a.result){
-        if(out && q->operation>=CONSOLE_IO_READ_CELLS_A && q->operation<=CONSOLE_IO_WRITE_CELLS_W)
-            *out=a.state;
-        err=a.error?a.error:ERROR_GEN_FAILURE;
-    }
-    if(!err && (q->operation==CONSOLE_IO_READ_INPUT || q->operation==CONSOLE_IO_PEEK_INPUT) &&
-        (a.state.count>q->state.count || a.bytes!=(uint64_t)a.state.count*sizeof(console_io_input)))
-        err=ERROR_INVALID_DATA;
-    if(!err && a.bytes>capacity)err=ERROR_INVALID_DATA;
-    if(!err){
-        if(out)*out=a.state;
-        if(a.bytes)memcpy(bytes,a.data,a.bytes);
-    }
-    LeaveCriticalSection(&e->lock);
-    return err;
-}
-static BOOL result(DWORD status)
-{
-    SetLastError(status);
-    return status==0;
-}
-static DWORD suspend_io(compat_console_activation *a,BOOL failed)
-{
-    Endpoint *e=a->endpoint;
-    if(e->channel.pipe){
-        DWORD err=a->invoke(a->context,CONSOLE_ACTIVATION_CHECK_PAUSE);
-        if(err || (!a->release_pending && !failed))return err;
-        if(a->release_pending){
-            console_io_request q={.operation=CONSOLE_IO_BARRIER};
-            err=endpoint_call(e,&q,NULL,NULL,0);
-            if(err)return err;
-            a->released_pipe=e->channel.pipe;
-            a->released_peer=e->channel.peer;
-            err=a->invoke(a->context,CONSOLE_ACTIVATION_CLOSE);
-            if(!a->released_pipe){
-                ntcon_worker_client_dispose(&e->channel);
-                DWORD status=a->invoke(a->context,CONSOLE_ACTIVATION_UNBIND_INPUT);
-                if(!err)err=status;
-            }
-            if(err)return err;
+DWORD endpoint_call(Console *ep,console_io_request *request,console_io_state *state,void *dest,DWORD limit){
+    if(!ep)return ERROR_INVALID_STATE;
+    console_io_reply reply;
+    DWORD op=request->operation;
+    EnterCriticalSection(&ep->lock);
+    DWORD status=ntcon_worker_exchange(&ep->channel,request,&reply);
+    if(!status){
+        if(!reply.result){
+            if(state && op>=CONSOLE_IO_READ_CELLS_A && op<=CONSOLE_IO_WRITE_CELLS_W)*state=reply.state;
+            status=reply.error?reply.error:ERROR_GEN_FAILURE;
+        }else if(reply.bytes>limit || ((op==CONSOLE_IO_READ_INPUT || op==CONSOLE_IO_PEEK_INPUT) &&
+                 (reply.state.count>request->state.count || reply.bytes!=(uint64_t)reply.state.count*sizeof(console_io_input)))){
+            status=ERROR_INVALID_DATA;
+        }else{
+            if(state)*state=reply.state;
+            if(reply.bytes)memcpy(dest,reply.data,reply.bytes);
         }
     }
-    mvdm_softpc_mouse_reset(a->mouse);
-    return 0;
-}
-static DWORD resume_io(compat_console_activation *a)
-{
-    Endpoint *e=a->endpoint;
-    ntcon_worker_client *c=&e->channel;
-    if(!c->pipe){
-        DWORD status=a->invoke(a->context,CONSOLE_ACTIVATION_OPEN);
-        if(status)return status;
-        status=ntcon_worker_client_init(c,c->pipe,c->peer,NULL,c->generation);
-        c->failure_event=a->failure_event;
-        if(status)return status;
-    }
-    console_io_request q={.operation=CONSOLE_IO_SCREEN_INFO};
-    console_io_state screen;
-    DWORD err=endpoint_call(e,&q,&screen,NULL,0);
-    if(!err){
-        int64_t n=(int64_t)screen.bottom-screen.top+1;
-        if(n<=0 || n>SHRT_MAX)err=ERROR_INVALID_DATA;
-        else {
-            q.operation=CONSOLE_IO_PREPARE_TEXT_REGION;
-            q.state.width=80;
-            q.state.height=ntvdm_console_return_height((SHORT)n);
-            err=endpoint_call(e,&q,NULL,NULL,0);
-        }
-    }
-    if(!err)return a->invoke(a->context,CONSOLE_ACTIVATION_BIND_INPUT);
-    DWORD rollback=suspend_io(a,TRUE);
-    if(rollback)ntcon_worker_client_fail(c,rollback);
-    return err;
-}
-DWORD compat_console_activate(compat_console_activation *a,BOOL active)
-{
-    EnterCriticalSection(&a->endpoint->lock);
-    DWORD status=active?resume_io(a):suspend_io(a,FALSE);
-    LeaveCriticalSection(&a->endpoint->lock);
+    LeaveCriticalSection(&ep->lock);
     return status;
 }
-BOOL ntvdm_console_set_active(BOOL active)
-{
-    Endpoint *e=compat_console_current();
-    return result(e && e->activation?compat_console_activate(e->activation,active):0);
+static BOOL outcome(DWORD status){SetLastError(status);return status==ERROR_SUCCESS;}
+static DWORD pause_channel(Binding *b,BOOL rollback){
+    ntcon_worker_client *client=&b->endpoint->channel;
+    if(client->pipe){
+        DWORD status=b->invoke(b->context,CONSOLE_ACTIVATION_CHECK_PAUSE);
+        if(status || !(rollback || b->release_pending))return status;
+        if(b->release_pending){
+            console_io_request barrier={.operation=CONSOLE_IO_BARRIER};
+            status=endpoint_call(b->endpoint,&barrier,NULL,NULL,0);
+            if(status)return status;
+            b->released_peer=client->peer;b->released_pipe=client->pipe;
+            status=b->invoke(b->context,CONSOLE_ACTIVATION_CLOSE);
+            if(!b->released_pipe){
+                ntcon_worker_client_dispose(client);
+                DWORD cleanup=b->invoke(b->context,CONSOLE_ACTIVATION_UNBIND_INPUT);
+                if(!status)status=cleanup;
+            }
+            if(status)return status;
+        }
+    }
+    mvdm_softpc_mouse_reset(b->mouse);
+    return 0;
 }
-int ntvdm_console_window_query(DWORD which,LONG v[4])
-{
-    Endpoint *e=compat_console_current();
-    if(!e)return -1;
-    console_io_request q={.operation=CONSOLE_IO_WINDOW_QUERY,.state={.mode=which,.x=v[0],.y=v[1]}};
-    console_io_state a;
-    if(!result(endpoint_call(e,&q,&a,NULL,0)))return 0;
-    v[0]=a.left;v[1]=a.top;v[2]=a.right;v[3]=a.bottom;
+static DWORD activate_channel(Binding *b){
+    ntcon_worker_client *client=&b->endpoint->channel;
+    if(!client->pipe){
+        DWORD status=b->invoke(b->context,CONSOLE_ACTIVATION_OPEN);
+        if(status)return status;
+        status=ntcon_worker_client_init(client,client->pipe,client->peer,NULL,client->generation);
+        client->failure_event=b->failure_event;
+        if(status)return status;
+    }
+    console_io_request req={.operation=CONSOLE_IO_SCREEN_INFO};
+    console_io_state geometry;
+    DWORD status=endpoint_call(b->endpoint,&req,&geometry,NULL,0);
+    if(!status){
+        int64_t rows=1+(int64_t)geometry.bottom-geometry.top;
+        if(rows<1 || rows>SHRT_MAX)status=ERROR_INVALID_DATA;
+        else{
+            req.operation=CONSOLE_IO_PREPARE_TEXT_REGION;
+            req.state=(console_io_state){.width=80,.height=ntvdm_console_return_height((SHORT)rows)};
+            status=endpoint_call(b->endpoint,&req,NULL,NULL,0);
+        }
+    }
+    if(!status)return b->invoke(b->context,CONSOLE_ACTIVATION_BIND_INPUT);
+    DWORD failed=pause_channel(b,TRUE);
+    if(failed)ntcon_worker_client_fail(client,failed);
+    return status;
+}
+DWORD compat_console_activate(Binding *b,BOOL enable){
+    EnterCriticalSection(&b->endpoint->lock);
+    DWORD status=enable?activate_channel(b):pause_channel(b,FALSE);
+    LeaveCriticalSection(&b->endpoint->lock);
+    return status;
+}
+BOOL ntvdm_console_set_active(BOOL enabled){
+    Console *ep=compat_console_current();
+    return outcome(ep && ep->activation?compat_console_activate(ep->activation,enabled):0);
+}
+int ntvdm_console_window_query(DWORD op,LONG data[4]){
+    Console *ep=compat_console_current();
+    if(!ep)return -1;
+    console_io_request req={.operation=CONSOLE_IO_WINDOW_QUERY,.state={.x=data[0],.y=data[1],.mode=op}};
+    console_io_state answer;
+    if(!outcome(endpoint_call(ep,&req,&answer,NULL,0)))return 0;
+    data[0]=answer.left;data[1]=answer.top;data[2]=answer.right;data[3]=answer.bottom;
     return 1;
 }
-DWORD compat_console_window_modal(Endpoint *e,BOOL begin,DWORD id)
-{
-    console_io_request q={.operation=CONSOLE_IO_WINDOW_MODAL,.state={.mode=begin,.count=id}};
-    return endpoint_call(e,&q,NULL,NULL,0);
+DWORD compat_console_window_modal(Console *ep,BOOL enter,DWORD id){
+    console_io_request req={.operation=CONSOLE_IO_WINDOW_MODAL,.state={.count=id,.mode=enter}};
+    return endpoint_call(ep,&req,NULL,NULL,0);
 }
-HANDLE WINAPI GetConsoleInputWaitHandle(void)
-{
-    mvdm_mouse_bridge *m=mvdm_softpc_mouse_current();
-    return m?m->input_ready:GetStdHandle(STD_INPUT_HANDLE);
+HANDLE WINAPI GetConsoleInputWaitHandle(void){
+    mvdm_mouse_bridge *mouse=mvdm_softpc_mouse_current();
+    return mouse?mouse->input_ready:GetStdHandle(STD_INPUT_HANDLE);
 }
-BOOL WINAPI GetConsoleKeyboardLayoutNameA(LPSTR name)
-{
-    if(!name)return result(ERROR_INVALID_PARAMETER);
-    console_io_request q={.operation=CONSOLE_IO_KEYBOARD_LAYOUT};
-    return result(endpoint_call(compat_console_current(),&q,NULL,name,KL_NAMELENGTH));
+BOOL WINAPI GetConsoleKeyboardLayoutNameA(LPSTR dest){
+    console_io_request req={.operation=CONSOLE_IO_KEYBOARD_LAYOUT};
+    return outcome(dest?endpoint_call(compat_console_current(),&req,NULL,dest,KL_NAMELENGTH):ERROR_INVALID_PARAMETER);
 }
-DWORD WINAPI MvdmGetConsoleTitleA(LPSTR title,DWORD n)
-{
-    Endpoint *e=compat_console_current();
-    if(!title && n)return result(ERROR_INVALID_PARAMETER);
-    if(!e)return GetConsoleTitleA(title,n);
-    console_io_request q={.operation=CONSOLE_IO_GET_TITLE_A,.state={.count=min(n,CONSOLE_IO_TILE_BYTES)}};
-    console_io_state reply;
-    return result(endpoint_call(e,&q,&reply,title,n))?reply.count:0;
+DWORD WINAPI MvdmGetConsoleTitleA(LPSTR dest,DWORD limit){
+    if(limit && !dest)return outcome(ERROR_INVALID_PARAMETER);
+    Console *ep=compat_console_current();
+    if(!ep)return GetConsoleTitleA(dest,limit);
+    console_io_state state;
+    console_io_request req={.operation=CONSOLE_IO_GET_TITLE_A,.state={.count=min(limit,CONSOLE_IO_TILE_BYTES)}};
+    if(!outcome(endpoint_call(ep,&req,&state,dest,limit)))return 0;
+    return state.count;
 }
-BOOL WINAPI MvdmSetConsoleTitleA(LPCSTR title)
-{
-    Endpoint *e=compat_console_current();
-    if(!title)return result(ERROR_INVALID_PARAMETER);
-    if(!e)return SetConsoleTitleA(title);
-    console_io_request q={.operation=CONSOLE_IO_SET_TITLE_A,.data=(BYTE *)title,.bytes=(DWORD)strlen(title)+1};
-    return result(endpoint_call(e,&q,NULL,NULL,0));
+BOOL WINAPI MvdmSetConsoleTitleA(LPCSTR value){
+    if(!value)return outcome(ERROR_INVALID_PARAMETER);
+    Console *ep=compat_console_current();
+    if(!ep)return SetConsoleTitleA(value);
+    console_io_request req={.operation=CONSOLE_IO_SET_TITLE_A,.bytes=1+(DWORD)strlen(value),.data=(BYTE *)value};
+    return outcome(endpoint_call(ep,&req,NULL,NULL,0));
 }
-DWORD ntvdm_console_handle_kind(HANDLE h)
-{
-    Endpoint *e=compat_console_current();
-    if(!e || !h || h==INVALID_HANDLE_VALUE)return 0;
-    /* A retired surface can raise STATUS_INVALID_HANDLE during comparison. */
-    __try {
-        if(CompareObjectHandles(h,e->input_identity))return 1;
-        return CompareObjectHandles(h,e->output_identity)?2:0;
-    } __except(GetExceptionCode()==0xc0000008u?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){
+DWORD ntvdm_console_handle_kind(HANDLE handle){
+    Console *ep=compat_console_current();
+    if(!handle || handle==INVALID_HANDLE_VALUE || !ep)return 0;
+    __try{
+        return CompareObjectHandles(handle,ep->input_identity)?1:CompareObjectHandles(handle,ep->output_identity)?2:0;
+    }__except(GetExceptionCode()==0xc0000008u?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){
         SetLastError(ERROR_INVALID_HANDLE);return 0;
     }
 }

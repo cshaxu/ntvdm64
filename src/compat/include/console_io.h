@@ -59,4 +59,3 @@ typedef struct {
 #define CONSOLE_IO_REPLY_HEADER_BYTES ((uint32_t)offsetof(console_io_reply,data))
 typedef char verify_wire_v33[CONSOLE_IO_REQUEST_HEADER_BYTES==112 && CONSOLE_IO_REPLY_HEADER_BYTES==120 &&
     sizeof(console_io_input)==28 && offsetof(console_io_input,receipt_low)==20 && sizeof(console_frame_mouse_input)==16 && CONSOLE_IO_WINDOW_MODAL==49 ? 1:-1];
-static inline const uint8_t *console_io_request_payload(const console_io_request *r) { return r ? r->data : NULL; }

@@ -1,11 +1,9 @@
 #include "compat/include/wow_native_environment.h"
-void ShowStartGlass(DWORD timeout)
-{
-    DWORD err=GetLastError();
-    HMODULE u=GetModuleHandleW(L"user32.dll");
-    typedef void (WINAPI *glass)(DWORD);
-    glass show=u?(glass)GetProcAddress(u,"ShowStartGlass"):NULL;
-    if(!show)RaiseFailFastException(NULL,NULL,0);
-    SetLastError(err);
-    show(timeout);
+void ShowStartGlass(DWORD duration) {
+    DWORD saved = GetLastError();
+    HMODULE module = GetModuleHandleW(L"user32.dll");
+    FARPROC proc = module ? GetProcAddress(module, "ShowStartGlass") : NULL;
+    if (!proc) RaiseFailFastException(NULL, NULL, 0);
+    SetLastError(saved);
+    ((void (WINAPI *)(DWORD))proc)(duration);
 }

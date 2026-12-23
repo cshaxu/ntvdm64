@@ -7,11 +7,11 @@ typedef struct {
     uint16_t width, height, control;
     uint8_t buttons, action;
 } console_frame_mouse_input;
-static inline int console_frame_mouse_input_valid(const console_frame_mouse_input *m)
+static inline int console_frame_mouse_input_valid(const console_frame_mouse_input *event)
 {
-    if (!m || m->control>511 || m->buttons>3) return 0;
-    if (m->action==CONSOLE_MOUSE_LEAVE)
-        return !(m->width || m->height || m->buttons || m->dx || m->dy);
-    return m->width && m->height && (m->action==CONSOLE_MOUSE_MOVE ||
-        (m->action==CONSOLE_MOUSE_ENTER && !m->dx && !m->dy && !m->buttons));
+    if(!event || event->buttons>3 || event->control>=512)return 0;
+    int idle=!event->buttons && !event->dx && !event->dy;
+    if(event->action==CONSOLE_MOUSE_LEAVE)return idle && !event->height && !event->width;
+    return event->height && event->width &&
+        (event->action==CONSOLE_MOUSE_MOVE || (idle && event->action==CONSOLE_MOUSE_ENTER));
 }

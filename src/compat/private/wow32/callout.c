@@ -1,30 +1,32 @@
 #include "wow_task_entry.h"
 
-BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *call)
-{
-    wow_user_runtime_thread *t=wow_user_runtime_current();
-    if(!t || t->terminal_exit){SetLastError(ERROR_INVALID_STATE);return FALSE;}
-    *call=(wow_user_native_call){t,t->exclusive_held,t->call};
-    if(call->held&&!wow_user_runtime_leave_for_callout(t))return FALSE;
-    t->call=call;
+BOOL WINAPI wow_user_native_call_begin(wow_user_native_call *scope) {
+    wow_user_runtime_thread *owner = wow_user_runtime_current();
+    if (!owner || owner->terminal_exit) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
+    scope->thread = owner;
+    scope->previous = owner->call;
+    scope->held = owner->exclusive_held;
+    if (scope->held && !wow_user_runtime_leave_for_callout(owner)) return FALSE;
+    owner->call = scope;
     return TRUE;
 }
-
 BOOL WINAPI restore_task_version(void);
-/* One guest TEB is shared. Restore the selected task before guest execution. */
-BOOL WINAPI wow_user_enter_task(wow_user_runtime_thread *t)
-{
-    if(!wow_user_runtime_enter(t))return FALSE;
-    if(restore_task_version())return TRUE;
-    DWORD error=GetLastError();
-    if(!wow_user_runtime_leave(t))wow_user_native_call_failed("rollback",GetLastError());
-    SetLastError(error);
-    return FALSE;
+BOOL WINAPI wow_user_enter_task(wow_user_runtime_thread *thread) {
+    if (!wow_user_runtime_enter(thread)) return FALSE;
+    BOOL restored = restore_task_version();
+    if (!restored) {
+        DWORD cause = GetLastError();
+        if (!wow_user_runtime_leave(thread)) wow_user_native_call_failed("rollback",GetLastError());
+        SetLastError(cause);
+    }
+    return restored;
 }
-BOOL WINAPI wow_user_native_call_end(wow_user_native_call *call)
-{
-    wow_user_runtime_thread *t=call->thread;
-    if(!t || t!=wow_user_runtime_current() || t->call!=call || t->exclusive_held){SetLastError(ERROR_INVALID_STATE);return FALSE;}
-    t->call=call->previous;
-    return !call->held || wow_user_enter_task(t);
+BOOL WINAPI wow_user_native_call_end(wow_user_native_call *scope) {
+    wow_user_runtime_thread *owner = wow_user_runtime_current();
+    if (owner && owner == scope->thread && !owner->exclusive_held && owner->call == scope) {
+        owner->call = scope->previous;
+        return !scope->held || wow_user_enter_task(owner);
+    }
+    SetLastError(ERROR_INVALID_STATE);
+    return FALSE;
 }

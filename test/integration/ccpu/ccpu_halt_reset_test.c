@@ -306,6 +306,7 @@ static LONG WINAPI report_exception(EXCEPTION_POINTERS *e)
  * rejection and protected-mode result registers before the next instruction. */
 extern void (*BIOS[])(void);
 extern uint32_t c_getEIP(void);
+extern ULONG c_getEAX(void),c_getECX(void);
 static int real_vm_bop(int protected_mode, const unsigned char *code, unsigned length, DWORD expected)
 {
     unsigned char gdt[] = {
@@ -333,9 +334,9 @@ static int real_vm_bop(int protected_mode, const unsigned char *code, unsigned l
     }
     c_setIP(0x1000);
     c_cpu_simulate();
-    return c_getEIP() == 0x1020u + length && cpu->eax() == expected &&
+    return c_getEIP() == 0x1020u + length && c_getEAX() == expected &&
         cpu->ebx() == 0xffff && cpu->edx() == 0 && cpu->esi() == 0 &&
-        cpu->ecx() == 0x11223344 && (cpu->flags() & 1u);
+        c_getECX() == 0x11223344 && (cpu->flags() & 1u);
 }
 
 int main(int argc, char **argv)

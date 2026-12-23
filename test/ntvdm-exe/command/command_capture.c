@@ -33,8 +33,6 @@ const mvdm_cpu_access *mvdm_cpu_access_current(void)
 {
     static mvdm_cpu_access provider;
     provider.copy_memory_from = mvdm_softpc_guest_memory_copy_from;
-    provider.acquire_memory = mvdm_softpc_guest_memory_acquire;
-    provider.release_memory = mvdm_softpc_guest_memory_release;
     return &provider;
 }
 

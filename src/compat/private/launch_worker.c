@@ -4,64 +4,67 @@
 #include <vdmapi.h>
 #include "compat/include/base_transport.h"
 
-static BOOL success(NTSTATUS rc)
+static BOOL worker_result(LONG status)
 {
-    if(NT_SUCCESS(rc))return TRUE;
-    if(rc!=STATUS_UNSUCCESSFUL || !GetLastError())SetLastError(RtlNtStatusToDosError(rc));
-    return FALSE;
+    if(status==STATUS_UNSUCCESSFUL && GetLastError())return FALSE;
+    if(!NT_SUCCESS(status))SetLastError(RtlNtStatusToDosError(status));
+    return NT_SUCCESS(status);
 }
-BOOL WINAPI GetNextVDMCommand(PVDMINFO v)
+BOOL WINAPI GetNextVDMCommand(PVDMINFO info)
 {
-    USHORT flags=v?v->VDMState:0;
-    if(!v || (flags&(INCREMENT_REENTER_COUNT|DECREMENT_REENTER_COUNT))){
-        const ntvdm_base_transport *t;
-        ULONG first;
-        if(!success(ntvdm_base_client(&t)))return FALSE;
-        if(!v)return success(t->first(&first)) && first;
-        return success(t->reenter(flags));
+    USHORT mode=info?info->VDMState:0;
+    if(!info || (mode&(INCREMENT_REENTER_COUNT|DECREMENT_REENTER_COUNT))){
+        const ntvdm_base_transport *ops;
+        if(!worker_result(ntvdm_base_client(&ops)))return FALSE;
+        if(info)return worker_result(ops->reenter(mode));
+        ULONG first=0;
+        return worker_result(ops->first(&first)) && first!=0;
     }
-    BASE_GET_NEXT_VDM_COMMAND_MSG request,*g=&request;
-    ULONG code=(flags&(ASKING_FOR_PIF|ASKING_FOR_WOW_BINARY|NO_PARENT_TO_WAKE))?0:v->ErrorCode;
+    ULONG exitCode=(mode&(NO_PARENT_TO_WAKE|ASKING_FOR_WOW_BINARY|ASKING_FOR_PIF))?0:info->ErrorCode;
+    BASE_GET_NEXT_VDM_COMMAND_MSG cmd;
+    LONG status;
     for(;;){
-        *g=(BASE_GET_NEXT_VDM_COMMAND_MSG){.VDMState=flags,.ExitCode=code,.StartupInfo=&v->StartupInfo};
-        if(flags&ASKING_FOR_PIF)g->iTask=v->iTask;
-#define TRANSFER(F) F(CmdLine,CmdLen,CmdLine,CmdSize) F(AppName,AppLen,AppName,AppLen) \
- F(PifFile,PifLen,PifFile,PifLen) F(CurDirectory,CurDirectoryLen,CurDirectory,CurDirectoryLen) \
- F(Env,EnvLen,Enviornment,EnviornmentSize) F(Desktop,DesktopLen,Desktop,DesktopLen) \
- F(Title,TitleLen,Title,TitleLen) F(Reserved,ReservedLen,Reserved,ReservedLen)
-#define INPUT(p,n,a,l) if(v->l){g->p=v->a;g->n=v->l;}
-        TRANSFER(INPUT)
-        NTSTATUS rc=ntvdm_base_next(g);
-        if(NT_SUCCESS(rc) && g->WaitObjectForVDM){
-            HANDLE wait;
-            if(!DuplicateHandle(GetCurrentProcess(),g->WaitObjectForVDM,GetCurrentProcess(),&wait,SYNCHRONIZE,FALSE,0))return FALSE;
-            DWORD result=WaitForSingleObject(wait,INFINITE),error=GetLastError();
-            CloseHandle(wait);
-            if(result!=WAIT_OBJECT_0){SetLastError(error);return FALSE;}
-            code=0;flags|=ASKING_FOR_SECOND_TIME;
-            continue;
-        }
-#define OUTPUT(p,n,a,l) v->l=g->n;
-        TRANSFER(OUTPUT)
-        if(!NT_SUCCESS(rc)){
-            if(rc!=STATUS_INVALID_PARAMETER)v->CmdSize=0;
-            return success(rc);
-        }
-        v->iTask=g->iTask;v->CurDrive=g->CurrentDrive;v->CodePage=g->CodePage;
-        v->dwCreationFlags=g->dwCreationFlags;v->fComingFromBat=g->fComingFromBat;
-        v->StdIn=g->StdIn;v->StdOut=g->StdOut;v->StdErr=g->StdErr;
-        return TRUE;
+        cmd=(BASE_GET_NEXT_VDM_COMMAND_MSG){.VDMState=mode,.StartupInfo=&info->StartupInfo,
+            .ExitCode=exitCode,.iTask=mode&ASKING_FOR_PIF?info->iTask:0};
+#define BUFFER(field,len,src,size) if(info->size){cmd.len=info->size;cmd.field=info->src;}
+        BUFFER(CmdLine,CmdLen,CmdLine,CmdSize)
+        BUFFER(AppName,AppLen,AppName,AppLen)
+        BUFFER(PifFile,PifLen,PifFile,PifLen)
+        BUFFER(CurDirectory,CurDirectoryLen,CurDirectory,CurDirectoryLen)
+        BUFFER(Env,EnvLen,Enviornment,EnviornmentSize)
+        BUFFER(Title,TitleLen,Title,TitleLen)
+        BUFFER(Desktop,DesktopLen,Desktop,DesktopLen)
+        BUFFER(Reserved,ReservedLen,Reserved,ReservedLen)
+#undef BUFFER
+        status=ntvdm_base_next(&cmd);
+        if(!NT_SUCCESS(status) || !cmd.WaitObjectForVDM)break;
+        HANDLE process=GetCurrentProcess(),copy;
+        if(!DuplicateHandle(process,cmd.WaitObjectForVDM,process,&copy,SYNCHRONIZE,FALSE,0))return FALSE;
+        DWORD wake=WaitForSingleObject(copy,INFINITE),err=GetLastError();
+        CloseHandle(copy);
+        if(wake!=WAIT_OBJECT_0){SetLastError(err);return FALSE;}
+        mode|=ASKING_FOR_SECOND_TIME;exitCode=0;
     }
+    info->CmdSize=NT_SUCCESS(status) || status==STATUS_INVALID_PARAMETER?cmd.CmdLen:0;
+    info->AppLen=cmd.AppLen;info->PifLen=cmd.PifLen;info->CurDirectoryLen=cmd.CurDirectoryLen;
+    info->EnviornmentSize=cmd.EnvLen;info->TitleLen=cmd.TitleLen;
+    info->DesktopLen=cmd.DesktopLen;info->ReservedLen=cmd.ReservedLen;
+    if(!worker_result(status))return FALSE;
+    info->CodePage=cmd.CodePage;info->iTask=cmd.iTask;info->CurDrive=cmd.CurrentDrive;
+    info->fComingFromBat=cmd.fComingFromBat;info->dwCreationFlags=cmd.dwCreationFlags;
+    info->StdIn=cmd.StdIn;info->StdOut=cmd.StdOut;info->StdErr=cmd.StdErr;
+    return TRUE;
 }
 VOID WINAPI ExitVDM(BOOL wow,ULONG task)
 {
-    BASE_EXIT_VDM_MSG request={.ConsoleHandle=wow==OPENNT_WOW_STARTUP_NOOP_EXIT?(HANDLE)(LONG_PTR)-2:NULL,
-                               .iWowTask=wow?task:0};
-    if(success(ntvdm_base_exit(&request)) && request.WaitObjectForVDM)CloseHandle(request.WaitObjectForVDM);
+    BASE_EXIT_VDM_MSG msg={.iWowTask=wow?task:0};
+    if(wow==OPENNT_WOW_STARTUP_NOOP_EXIT)msg.ConsoleHandle=(HANDLE)(LONG_PTR)-2;
+    if(worker_result(ntvdm_base_exit(&msg)) && msg.WaitObjectForVDM)CloseHandle(msg.WaitObjectForVDM);
 }
-LONG NTAPI RegisterWowExec(HWND window)
+LONG NTAPI RegisterWowExec(HWND hwnd)
 {
-    const ntvdm_base_transport *t;
-    LONG rc=ntvdm_base_client(&t);
-    return NT_SUCCESS(rc)?t->register_wow(HandleToUlong(window)):rc;
+    const ntvdm_base_transport *ops;
+    LONG status=ntvdm_base_client(&ops);
+    if(!NT_SUCCESS(status))return status;
+    return ops->register_wow(HandleToULong(hwnd));
 }

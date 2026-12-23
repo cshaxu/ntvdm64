@@ -1,44 +1,48 @@
 #include "compat/include/mvdm_cpu_access.h"
 #include "compat/include/mvdm_softpc_effective_address.h"
 
-static const mvdm_cpu_access *cpu;
-BOOL mvdm_cpu_access_install(const mvdm_cpu_access *provider)
+static PVOID volatile binding;
+const mvdm_cpu_access *mvdm_cpu_access_current(void){return binding;}
+BOOL mvdm_cpu_access_install(const mvdm_cpu_access *api)
 {
-    if(!provider){SetLastError(ERROR_INVALID_PARAMETER);return FALSE;}
-    void *prior=InterlockedCompareExchangePointer((void *volatile *)&cpu,(void *)provider,NULL);
-    if(!prior || prior==provider)return TRUE;
-    SetLastError(ERROR_ALREADY_INITIALIZED);
+    if(api){
+        void *old=InterlockedCompareExchangePointer(&binding,(void *)api,NULL);
+        if(old==api || !old)return TRUE;
+    }
+    SetLastError(api?ERROR_ALREADY_INITIALIZED:ERROR_INVALID_PARAMETER);
     return FALSE;
 }
-const mvdm_cpu_access *mvdm_cpu_access_current(void){return cpu;}
-
-int mvdm_softpc_protected_segment(USHORT selector,ULONG *base,ULONG *limit,ULONG *access)
+int mvdm_softpc_protected_segment(USHORT sel,ULONG *start,ULONG *last,ULONG *attr)
 {
-    ULONG where;
-    USHORT rights;
-    if(!base || !limit || !access || cpu->selector_outside(selector,&where))return 0;
-    cpu->descriptor_fields(where,base,limit,&rights);
-    *access=rights;
+    const mvdm_cpu_access *api=mvdm_cpu_access_current();
+    ULONG record;
+    USHORT flags;
+    if(!start || !last || !attr || api->selector_outside(sel,&record))return 0;
+    api->descriptor_fields(record,start,last,&flags);
+    *attr=flags;
     return 1;
 }
-int mvdm_softpc_protected_address(USHORT selector,ULONG offset,ULONG *out)
+int mvdm_softpc_protected_address(USHORT sel,ULONG delta,ULONG *addr)
 {
-    ULONG base,limit,rights;
-    if(!out || !mvdm_softpc_protected_segment(selector,&base,&limit,&rights))return 0;
-    *out=base+offset;
+    ULONG start,last,flags;
+    if(!addr || !mvdm_softpc_protected_segment(sel,&start,&last,&flags))return 0;
+    *addr=start+delta;
     return 1;
 }
-int mvdm_softpc_effective_address(USHORT selector,ULONG offset,ULONG *out)
+int mvdm_softpc_effective_address(USHORT sel,ULONG delta,ULONG *addr)
 {
-    if(!out)return 0;
-    if((cpu->machine_status()&1) && !(cpu->flags()&0x20000))
-        return mvdm_softpc_protected_address(selector,offset,out);
-    *out=selector*16u+offset;
-    return 1;
+    const mvdm_cpu_access *api=mvdm_cpu_access_current();
+    if(!addr)return 0;
+    if(!(api->machine_status()&1) || (api->flags()&0x20000)){
+        *addr=delta+((ULONG)sel<<4);
+        return 1;
+    }
+    return mvdm_softpc_protected_address(sel,delta,addr);
 }
-ULONG c_effective_addr(USHORT s,ULONG o)
+ULONG c_effective_addr(USHORT selector,ULONG delta)
 {
-    ULONG address;
-    return mvdm_softpc_effective_address(s,o,&address)?address:0;
+    ULONG linear=0;
+    mvdm_softpc_effective_address(selector,delta,&linear);
+    return linear;
 }
-ULONG effective_addr(USHORT s,ULONG o){return c_effective_addr(s,o);}
+ULONG effective_addr(USHORT selector,ULONG delta){return c_effective_addr(selector,delta);}

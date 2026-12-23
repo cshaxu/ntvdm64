@@ -2,96 +2,92 @@
 #include <basemsg.h>
 #include <basevdm.h>
 #include <vdmapi.h>
-#include "compat/include/base_client.h"
 #include "compat/include/base_transport.h"
-#include <wchar.h>
+#include "compat/include/base_client.h"
 #include <stdlib.h>
+#include <wchar.h>
 
-static PCWSTR dos_path(PCWSTR value,PWSTR out)
+static PCWSTR shorten(PCWSTR path,PWSTR buf)
 {
-    DWORD count=GetShortPathNameW(value,out,MAX_PATH);
-    return count && count<MAX_PATH ? out : value;
+    DWORD n=GetShortPathNameW(path,buf,MAX_PATH);
+    return !n || n>=MAX_PATH?path:buf;
 }
-static PCWSTR args_after_image(PCWSTR text)
+static PCWSTR arguments(PCWSTR command)
 {
+    PCWSTR p=command+wcsspn(command,L" \t");
     BOOL quoted=FALSE;
-    text+=wcsspn(text,L" \t");
-    while(*text && (quoted || (*text!=' ' && *text!='\t'))) {
-        if(*text=='"')quoted=!quoted;
-        ++text;
+    for(;*p;p++){
+        if(*p=='"')quoted=!quoted;
+        if(!quoted && (*p==' ' || *p=='\t'))break;
     }
-    return text+wcsspn(text,L" \t");
+    return p+wcsspn(p,L" \t");
 }
-BOOL BaseCheckVDM(ULONG binary,PCWSTR image,PCWSTR line,PCWSTR dir,ANSI_STRING *env,
-    BASE_API_MSG *reply,ULONG *task,DWORD flags,BOOL has_console,STARTUPINFOW *startup)
+BOOL BaseCheckVDM(ULONG type,PCWSTR file,PCWSTR cmd,PCWSTR cwd,ANSI_STRING *env,BASE_API_MSG *result,
+    ULONG *id,DWORD options,BOOL attached,STARTUPINFOW *startup)
 {
-    BASE_CHECKVDM_MSG request={0},*q=&request;
-    STARTUPINFOA info;
-    WCHAR app[MAX_PATH],cwd[MAX_PATH],shortdir[MAX_PATH];
-    WCHAR *hot=NULL;
-    DWORD error=ERROR_INVALID_PARAMETER;
-    ULONG lengths[6]={0};
-    char *bytes=NULL;
-    BOOL pif=(binary&BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS_PIF;
-    if(!image || !line || !env || !env->Buffer || !reply || !task || !startup ||
-       (pif && !(flags&CREATE_NEW_CONSOLE)))goto done;
-    if(!dir){
-        DWORD n=GetCurrentDirectoryW(MAX_PATH,cwd);
-        if(!n || n>=MAX_PATH){error=n?ERROR_FILENAME_EXCED_RANGE:GetLastError();goto done;}
-        dir=cwd;
+    BOOL pif=(type&BINARY_SUBTYPE_MASK)==BINARY_TYPE_DOS_PIF;
+    if(!file || !cmd || !env || !env->Buffer || !id || !startup || !result || (pif && !(options&CREATE_NEW_CONSOLE))){
+        SetLastError(ERROR_INVALID_PARAMETER);return FALSE;
     }
-    PCWSTR fields[]={args_after_image(line),dos_path(image,app),dos_path(dir,shortdir),
-        startup->lpDesktop,startup->lpTitle,startup->lpReserved};
-    if(startup->dwFlags&STARTF_USEHOTKEY) {
-        size_t cap=32+(fields[5]?wcslen(fields[5]):0);
-        hot=calloc(cap,sizeof(WCHAR));
-        if(!hot){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
-        swprintf(hot,cap,L"hotkey.%lu%ls%ls",HandleToUlong(startup->hStdInput),
-            fields[5]?L" ":L"",fields[5]?fields[5]:L"");
-        fields[5]=hot;
-        startup->dwFlags&=~STARTF_USEHOTKEY;
-        startup->hStdInput=NULL;
+    WCHAR current[MAX_PATH],app[MAX_PATH],dir[MAX_PATH];
+    if(!cwd){
+        DWORD n=GetCurrentDirectoryW(MAX_PATH,current);
+        if(!n)return FALSE;
+        if(n>=MAX_PATH){SetLastError(ERROR_FILENAME_EXCED_RANGE);return FALSE;}
+        cwd=current;
     }
-    ULONG total=2;
-    for(int i=0;i<6;i++)if(fields[i]) {
-        lengths[i]=WideCharToMultiByte(CP_OEMCP,0,fields[i],-1,NULL,0,NULL,NULL);
-        if(!lengths[i]){error=GetLastError();goto done;}
-        if(lengths[i]>65533){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
-        total+=lengths[i];
+    WCHAR *hotkey=NULL;
+    if(startup->dwFlags&STARTF_USEHOTKEY){
+        PCWSTR extra=startup->lpReserved;
+        size_t chars=32+(extra?wcslen(extra):0);
+        hotkey=malloc(chars*sizeof *hotkey);
+        if(!hotkey){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE;}
+        swprintf_s(hotkey,chars,L"hotkey.%lu%ls%ls",HandleToULong(startup->hStdInput),extra?L" ":L"",extra?extra:L"");
+        startup->hStdInput=NULL;startup->dwFlags&=~STARTF_USEHOTKEY;
     }
-    bytes=malloc(total);
-    if(!bytes){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
-    char **dest[]={&q->CmdLine,&q->AppName,&q->CurDirectory,&q->Desktop,&q->Title,&q->Reserved};
-    char *p=bytes;
-    for(int i=0;i<6;i++)if(fields[i]){
-        *dest[i]=p;
-        if(!WideCharToMultiByte(CP_OEMCP,0,fields[i],-1,p,lengths[i],NULL,NULL)){error=GetLastError();goto done;}
-        p+=lengths[i];
-        if(!i){memcpy(p-1,"\r\n",3);p+=2;}
+    STARTUPINFOA si;
+    C_ASSERT(sizeof si==sizeof *startup);
+    memcpy(&si,startup,sizeof si);
+    BASE_CHECKVDM_MSG q={.StartupInfo=&si,.CodePage=GetOEMCP(),.dwCreationFlags=options,
+        .BinaryType=type&~BINARY_SUBTYPE_MASK,.Env=env->Buffer,.EnvLen=env->Length};
+    PCWSTR strings[]={arguments(cmd),shorten(file,app),shorten(cwd,dir),startup->lpDesktop,startup->lpTitle,hotkey?hotkey:startup->lpReserved};
+    PSTR storage=NULL, *fields[]={&q.CmdLine,&q.AppName,&q.CurDirectory,&q.Desktop,&q.Title,&q.Reserved};
+    DWORD error=0,total=2;
+    USHORT bytes[ARRAYSIZE(strings)]={0};
+    for(unsigned i=0;i<ARRAYSIZE(strings);i++)if(strings[i]){
+        int n=WideCharToMultiByte(CP_OEMCP,0,strings[i],-1,NULL,0,NULL,NULL);
+        if(!n){error=GetLastError();goto cleanup;}
+        if(n>65533){error=ERROR_FILENAME_EXCED_RANGE;goto cleanup;}
+        bytes[i]=(USHORT)n;total+=n;
     }
-    q->CmdLen=(USHORT)(lengths[0]+2);q->AppLen=(USHORT)lengths[1];q->CurDirectoryLen=(USHORT)lengths[2];
-    q->DesktopLen=lengths[3];q->TitleLen=lengths[4];q->ReservedLen=lengths[5];
-    if(pif){q->PifFile=q->AppName;q->PifLen=q->AppLen;}
-    q->Env=env->Buffer;q->EnvLen=env->Length;
-    q->CurDrive=(dir[0] && dir[1]==L':')?(USHORT)((dir[0]&~32)-L'A'):0;
-    q->CodePage=GetOEMCP(); q->dwCreationFlags=flags;q->BinaryType=binary&~BINARY_SUBTYPE_MASK;
-    q->ConsoleHandle=(binary==BINARY_TYPE_WIN16)?INVALID_HANDLE_VALUE:
-        (!has_console || (flags&(CREATE_NEW_CONSOLE|CREATE_SEPARATE_WOW_VDM)))?NULL:(HANDLE)1;
-    C_ASSERT(sizeof(info)==sizeof(*startup));
-    memcpy(&info,startup,sizeof(info));
-    info.lpReserved=q->Reserved;info.lpTitle=q->Title;info.lpDesktop=q->Desktop;q->StartupInfo=&info;
-    if(info.dwFlags&STARTF_USESTDHANDLES){q->StdIn=info.hStdInput;q->StdOut=info.hStdOutput;q->StdErr=info.hStdError;}
-    const ntvdm_base_transport *t;
-    LONG rc=ntvdm_base_client(&t);
-    if(NT_SUCCESS(rc))rc=t->check(q);
-    reply->ReturnValue=rc;
-    if(!NT_SUCCESS(rc)){error=(rc==STATUS_UNSUCCESSFUL && GetLastError())?GetLastError():RtlNtStatusToDosError(rc);goto done;}
-    reply->u.CheckVDM.iTask=*task=q->iTask;
-    reply->u.CheckVDM.VDMState=q->VDMState;
-    reply->u.CheckVDM.WaitObjectForParent=q->WaitObjectForParent;
-    error=0;
-done:
-    free(bytes);free(hot);
+    PSTR dst=storage=malloc(total);
+    if(!dst){error=ERROR_NOT_ENOUGH_MEMORY;goto cleanup;}
+    for(unsigned i=0;i<ARRAYSIZE(strings);i++)if(bytes[i]){
+        *fields[i]=dst;
+        if(!WideCharToMultiByte(CP_OEMCP,0,strings[i],-1,dst,bytes[i],NULL,NULL)){error=GetLastError();goto cleanup;}
+        dst+=bytes[i];
+        if(!i){memcpy(dst-1,"\r\n",3);dst+=2;}
+    }
+    q.CmdLen=bytes[0]+2;q.AppLen=bytes[1];q.CurDirectoryLen=bytes[2];
+    q.DesktopLen=bytes[3];q.TitleLen=bytes[4];q.ReservedLen=bytes[5];
+    si.lpTitle=q.Title;si.lpReserved=q.Reserved;si.lpDesktop=q.Desktop;
+    if(pif){q.PifFile=q.AppName;q.PifLen=q.AppLen;}
+    if(*cwd && cwd[1]==':')q.CurDrive=(USHORT)((*cwd|32)-'a');
+    if(type==BINARY_TYPE_WIN16)q.ConsoleHandle=INVALID_HANDLE_VALUE;
+    else if(attached && !(options&(CREATE_NEW_CONSOLE|CREATE_SEPARATE_WOW_VDM)))q.ConsoleHandle=(HANDLE)1;
+    if(si.dwFlags&STARTF_USESTDHANDLES){q.StdIn=si.hStdInput;q.StdOut=si.hStdOutput;q.StdErr=si.hStdError;}
+    const ntvdm_base_transport *ops;
+    LONG rc=ntvdm_base_client(&ops);
+    if(NT_SUCCESS(rc))rc=ops->check(&q);
+    result->ReturnValue=rc;
+    if(NT_SUCCESS(rc)){
+        *id=result->u.CheckVDM.iTask=q.iTask;
+        result->u.CheckVDM.WaitObjectForParent=q.WaitObjectForParent;
+        result->u.CheckVDM.VDMState=q.VDMState;
+    }else error=rc==STATUS_UNSUCCESSFUL && GetLastError()?GetLastError():RtlNtStatusToDosError(rc);
+cleanup:
+    free(storage);
+    free(hotkey);
     if(error)SetLastError(error);
     return !error;
 }

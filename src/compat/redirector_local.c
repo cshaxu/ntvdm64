@@ -1,294 +1,285 @@
 #include "xactsrvp.h"
 #include <winternl.h>
-/* VDMREDIR enters VrDllInitialize directly, without CRT heap startup. */
 
-/* RAP sends fixed x86 rows followed by OEM bytes. String slots on the wire
-   are offsets; the consumer performs the eventual segment conversion. */
-typedef struct { BYTE *base; DWORD capacity,fixed,end; } packet;
-static WCHAR *wide(PCSTR s)
+/* RAP is an unaligned, little-endian protocol. The x86 caller fixes up
+   offsets into segmented pointers after the NetAPI storage is gone. */
+typedef struct {BYTE *rows; DWORD fixed,tail;} Output;
+static WORD narrow(DWORD v){return (WORD)min(v,MAXWORD);}
+static PWSTR decode(const void *bytes,int size,int *units)
 {
-    if(!s)return NULL;
-    int count=MultiByteToWideChar(CP_OEMCP,0,s,-1,NULL,0);
-    WCHAR *buf=count?LocalAlloc(LMEM_FIXED,sizeof(WCHAR)*count):NULL;
-    if(buf && !MultiByteToWideChar(CP_OEMCP,0,s,-1,buf,count)){
-        LocalFree(buf); return NULL;
-    }
-    return buf;
+    int n=bytes?MultiByteToWideChar(CP_OEMCP,0,bytes,size,NULL,0):0;
+    if(units)*units=n;
+    if(!n)return NULL;
+    PWSTR s=LocalAlloc(LMEM_FIXED,n*sizeof *s);
+    if(!s || MultiByteToWideChar(CP_OEMCP,0,bytes,size,s,n))return s;
+    LocalFree(s);
+    return NULL;
 }
-static int field(void *out,int capacity,PCWSTR s)
+static DWORD encode(PCWSTR src,void *dst,DWORD capacity)
+{ return src?WideCharToMultiByte(CP_OEMCP,0,src,-1,dst,capacity,NULL,NULL):0; }
+static BOOL push(Output *o,BYTE *field,PCWSTR s)
 {
-    return s?WideCharToMultiByte(CP_OEMCP,0,s,-1,out,capacity,NULL,NULL):0;
-}
-static WORD limit(DWORD n){return (WORD)min(n,65535u);}
-static BOOL append(packet *p,BYTE *slot,PCWSTR value)
-{
-    int n=field(NULL,0,value);
-    if(!n)return !value;
-    if(p->end-p->fixed<(DWORD)n)return FALSE;
-    p->end-=n;
-    if(!field(p->base+p->end,n,value))return FALSE;
-    SmbPutUlong(slot,p->end);
+    if(!s)return TRUE;
+    DWORD n=encode(s,NULL,0);
+    if(!n || n>o->tail-o->fixed)return FALSE;
+    o->tail-=n;
+    if(!encode(s,o->rows+o->tail,n))return FALSE;
+    SmbPutUlong(field,o->tail);
     return TRUE;
 }
-static WORD finish(packet *p,XS_PARAMETER_HEADER *h)
+static NTSTATUS reply(XS_PARAMETER_HEADER *header,DWORD result,BYTE *net)
 {
-    DWORD gap=p->end-p->fixed;
-    h->Converter=0;
-    if(!p->fixed || p->end==p->capacity)return (WORD)p->fixed;
-    if(!h->Status && gap>100){
-        memmove(p->base+p->fixed,p->base+p->end,p->capacity-p->end);
-        h->Converter=(WORD)gap;
-    }
-    return (WORD)(p->capacity-h->Converter);
-}
-static NTSTATUS done(XS_PARAMETER_HEADER *h,DWORD status,void *data)
-{
-    if(data)NetApiBufferFree(data);
-    h->Status=(WORD)status;
+    if(net)NetApiBufferFree(net);
+    header->Status=(WORD)result;
     return STATUS_SUCCESS;
 }
-#define HANDLER(fn,type) NTSTATUS fn(XS_PARAMETER_HEADER *h,void *args,char *format,char *aux) \
-    { type *p=args; (void)format; (void)aux;
-HANDLER(XsNetMessageBufferSend,XS_NET_MESSAGE_BUFFER_SEND)
-    PWSTR recipient=wide(p->Recipient);
-    int n=MultiByteToWideChar(CP_OEMCP,0,(PCSTR)p->Buffer,p->BufLen,NULL,0);
-    PWSTR text=n?LocalAlloc(LMEM_FIXED,n*sizeof(WCHAR)):NULL;
-    DWORD result=NERR_NoRoom;
-    if(recipient && text && MultiByteToWideChar(CP_OEMCP,0,(PCSTR)p->Buffer,p->BufLen,text,n))
-        result=NetMessageBufferSend(NULL,recipient,NULL,(BYTE *)text,n*sizeof(WCHAR));
-    LocalFree(text);
-    LocalFree(recipient);
-    return done(h,result,NULL);
-}
-HANDLER(XsNetUseDel,XS_NET_USE_DEL)
-    PWSTR name=wide(p->UseName);
-    DWORD status=name?NetUseDel(NULL,name,p->Force):ERROR_NOT_ENOUGH_MEMORY;
-    LocalFree(name);
-    return done(h,status,NULL);
-}
-HANDLER(XsNetUseAdd,XS_NET_USE_ADD)
-    if(p->Level!=1)return done(h,ERROR_INVALID_LEVEL,NULL);
-    if(p->BufLen<26)return done(h,NERR_BufTooSmall,NULL);
-    BYTE *b=p->Buffer,*tail=b+26,*end=b+p->BufLen;
-    if(!memchr(b,0,9))return done(h,NERR_InternalError,NULL);
-    USE_INFO_1 u={.ui1_local=wide((PCSTR)b),.ui1_status=SmbGetUshort(b+18),
-        .ui1_asg_type=(DWORD)(SHORT)SmbGetUshort(b+20),.ui1_refcount=SmbGetUshort(b+22),.ui1_usecount=SmbGetUshort(b+24)};
-    DWORD status=u.ui1_local?0:ERROR_NOT_ENOUGH_MEMORY;
-    for(int i=0;i<2 && !status;i++){
-        if(!SmbGetUlong(b+10+4*i))continue;
-        BYTE *endstr=memchr(tail,0,end-tail);
-        if(!endstr){status=NERR_InternalError;break;}
-        PWSTR *dest=i?&u.ui1_password:&u.ui1_remote;
-        if(!(*dest=wide((PCSTR)tail)))status=ERROR_NOT_ENOUGH_MEMORY;
-        tail=endstr+1;
-    }
-    if(!status)status=NetUseAdd(NULL,1,(LPBYTE)&u,NULL);
-    LocalFree(u.ui1_local); LocalFree(u.ui1_remote); LocalFree(u.ui1_password);
-    return done(h,status,NULL);
-}
-static BOOL pack_use(packet *p,BYTE *b,const USE_INFO_1 *u,WORD level)
+#define RAP(name) NTSTATUS name(XS_PARAMETER_HEADER *h,void *args,char *format,char *aux)
+#pragma warning(push)
+#pragma warning(disable:4100)
+RAP(XsNetMessageBufferSend)
 {
-    if(!field(b,9,u->ui1_local?u->ui1_local:L""))return FALSE;
-    BOOL full=append(p,b+10,u->ui1_remote);
-    if(level){
-        if(!append(p,b+14,u->ui1_password))full=FALSE;
-        SmbPutUshort(b+18,(WORD)u->ui1_status);
-        SmbPutUshort(b+20,(WORD)u->ui1_asg_type);
-        SmbPutUshort(b+22,(WORD)u->ui1_refcount);
-        SmbPutUshort(b+24,(WORD)u->ui1_usecount);
-    }
-    return full;
+    XS_NET_MESSAGE_BUFFER_SEND *q=args;
+    int units;
+    PWSTR to=decode(q->Recipient,-1,NULL),msg=decode(q->Buffer,q->BufLen,&units);
+    DWORD rc=msg && to?NetMessageBufferSend(NULL,to,NULL,(BYTE *)msg,units*sizeof(WCHAR)):NERR_NoRoom;
+    LocalFree(to);
+    LocalFree(msg);
+    return reply(h,rc,NULL);
 }
-HANDLER(XsNetUseGetInfo,XS_NET_USE_GET_INFO)
-    if(p->Level>1)return done(h,ERROR_INVALID_LEVEL,NULL);
-    PWSTR name=wide(p->UseName);
-    LPBYTE data=NULL;
-    DWORD status=name?NetUseGetInfo(NULL,name,p->Level,&data):ERROR_NOT_ENOUGH_MEMORY;
+RAP(XsNetUseDel)
+{
+    XS_NET_USE_DEL *q=args;
+    PWSTR share=decode(q->UseName,-1,NULL);
+    DWORD rc=share?NetUseDel(NULL,share,q->Force):ERROR_NOT_ENOUGH_MEMORY;
+    LocalFree(share);
+    return reply(h,rc,NULL);
+}
+RAP(XsNetUseAdd)
+{
+    XS_NET_USE_ADD *q=args;
+    BYTE *row=q->Buffer;
+    if(q->Level!=1)return reply(h,ERROR_INVALID_LEVEL,NULL);
+    if(q->BufLen<26)return reply(h,NERR_BufTooSmall,NULL);
+    if(!memchr(row,0,9))return reply(h,NERR_InternalError,NULL);
+    USE_INFO_1 u={0};
+    u.ui1_local=decode(row,-1,NULL);
+    if(!u.ui1_local)return reply(h,ERROR_NOT_ENOUGH_MEMORY,NULL);
+    u.ui1_status=SmbGetUshort(row+18);
+    u.ui1_asg_type=(DWORD)(SHORT)SmbGetUshort(row+20);
+    u.ui1_refcount=SmbGetUshort(row+22);
+    u.ui1_usecount=SmbGetUshort(row+24);
+    PWSTR *strings[]={&u.ui1_remote,&u.ui1_password};
+    BYTE *pos=row+26;
+    DWORD rc=0;
+    for(unsigned i=0;i<ARRAYSIZE(strings);i++){
+        if(!SmbGetUlong(row+10+i*4))continue;
+        BYTE *nul=memchr(pos,0,row+q->BufLen-pos);
+        if(!nul){rc=NERR_InternalError;break;}
+        *strings[i]=decode(pos,-1,NULL);
+        if(!*strings[i]){rc=ERROR_NOT_ENOUGH_MEMORY;break;}
+        pos=nul+1;
+    }
+    if(!rc)rc=NetUseAdd(NULL,1,(BYTE *)&u,NULL);
+    LocalFree(u.ui1_password);
+    LocalFree(u.ui1_remote);
+    LocalFree(u.ui1_local);
+    return reply(h,rc,NULL);
+}
+static BOOL use_row(Output *out,BYTE *row,const USE_INFO_1 *src,BOOL details)
+{
+    if(!encode(src->ui1_local?src->ui1_local:L"",row,9))return FALSE;
+    BOOL ok=push(out,row+10,src->ui1_remote);
+    if(!details)return ok;
+    SmbPutUshort(row+18,src->ui1_status);
+    SmbPutUshort(row+20,src->ui1_asg_type);
+    SmbPutUshort(row+22,src->ui1_refcount);
+    SmbPutUshort(row+24,src->ui1_usecount);
+    return push(out,row+14,src->ui1_password) && ok;
+}
+RAP(XsNetUseGetInfo)
+{
+    XS_NET_USE_GET_INFO *q=args;
+    if(q->Level>1)return reply(h,ERROR_INVALID_LEVEL,NULL);
+    PWSTR name=decode(q->UseName,-1,NULL);
+    BYTE *buf=NULL;
+    DWORD rc=name?NetUseGetInfo(NULL,name,q->Level,&buf):ERROR_NOT_ENOUGH_MEMORY;
     LocalFree(name);
     h->Converter=0;
-    if(!status){
-        DWORD fixed=p->Level?26:14;
-        USE_INFO_1 *u=(USE_INFO_1 *)data;
-        packet out={p->Buffer,p->BufLen,fixed,p->BufLen};
-        p->TotalAvail=limit(fixed+field(NULL,0,u->ui1_remote)+(p->Level?field(NULL,0,u->ui1_password):0));
-        if(p->BufLen<fixed){status=NERR_BufTooSmall;p->BufLen=0;}
+    if(!rc){
+        USE_INFO_1 *info=(USE_INFO_1 *)buf;
+        Output o={q->Buffer,q->Level?26:14,q->BufLen};
+        DWORD extra=q->Level?encode(info->ui1_password,NULL,0):0;
+        q->TotalAvail=narrow(o.fixed+extra+encode(info->ui1_remote,NULL,0));
+        if(o.fixed>o.tail)rc=NERR_BufTooSmall;
         else{
-            memset(p->Buffer,0,fixed);
-            if(!pack_use(&out,p->Buffer,u,p->Level))status=ERROR_MORE_DATA;
+            ZeroMemory(o.rows,o.fixed);
+            if(!use_row(&o,o.rows,info,q->Level))rc=ERROR_MORE_DATA;
+            return reply(h,rc,buf);
         }
-    }else p->BufLen=0;
-    return done(h,status,data);
-}
-static DWORD enumerate(BOOL server,XS_PARAMETER_HEADER *h,XS_NET_USE_ENUM *p,DWORD mask,PCSTR domain)
-{
-    DWORD level=p->Level,read=0,total=0,n=p->BufLen;
-    p->BufLen=p->TotalAvail=p->EntriesRead=0;
-    if(level>1)return ERROR_INVALID_LEVEL;
-    if(server && h->ClientTransportName)return ERROR_CALL_NOT_IMPLEMENTED;
-    DWORD row=level?26:server?16:14;
-    PWSTR filter=wide(domain);
-    if(domain && !filter)return ERROR_NOT_ENOUGH_MEMORY;
-    LPBYTE data=NULL;
-    DWORD status;
-    __try {
-        status=server?NetServerEnum(NULL,100+level,&data,MAX_PREFERRED_LENGTH,&read,&total,mask,filter,NULL):
-            NetUseEnum(NULL,level,&data,MAX_PREFERRED_LENGTH,&read,&total,NULL);
-    }__except(EXCEPTION_EXECUTE_HANDLER){status=ERROR_NOACCESS;}
-    LocalFree(filter);
-    if(!status || status==ERROR_MORE_DATA){
-        p->TotalAvail=limit(total);
-        p->EntriesRead=(WORD)min(n/row,read);
-        if(p->EntriesRead<total)status=ERROR_MORE_DATA;
-        DWORD fixed=row*p->EntriesRead;
-        packet out={p->Buffer,n,fixed,n};
-        if(fixed)memset(p->Buffer,0,fixed);
-        for(UINT i=0;i<p->EntriesRead;i++){
-            BYTE *b=p->Buffer+i*row;
-            if(server){
-                SERVER_INFO_101 *s=(SERVER_INFO_101 *)(data+i*(level?sizeof(SERVER_INFO_101):sizeof(SERVER_INFO_100)));
-                if(!field(b,16,s->sv101_name))status=NERR_InternalError;
-                if(level){
-                    b[16]=(BYTE)s->sv101_version_major;
-                    b[17]=(BYTE)s->sv101_version_minor;
-                    SmbPutUlong(b+18,s->sv101_type);
-                    if(!append(&out,b+22,s->sv101_comment))status=ERROR_MORE_DATA;
-                }
-            }else{
-                const USE_INFO_1 *u=(const USE_INFO_1 *)(data+i*(level?sizeof(USE_INFO_1):sizeof(USE_INFO_0)));
-                /* Use enumeration counts a returned row even when a trailing string did not fit. */
-                pack_use(&out,b,u,(WORD)level);
-            }
-        }
-        h->Status=(WORD)status;
-        p->BufLen=finish(&out,h);
     }
-    if(data)NetApiBufferFree(data);
+    q->BufLen=0;
+    return reply(h,rc,buf);
+}
+static void server_row(Output *o,BYTE *dst,SERVER_INFO_101 *item,BOOL details,DWORD *status)
+{
+    if(!encode(item->sv101_name,dst,16))*status=NERR_InternalError;
+    if(!details)return;
+    dst[16]=(BYTE)item->sv101_version_major;
+    dst[17]=(BYTE)item->sv101_version_minor;
+    SmbPutUlong(dst+18,item->sv101_type);
+    if(!push(o,dst+22,item->sv101_comment))*status=ERROR_MORE_DATA;
+}
+static NTSTATUS rows(XS_PARAMETER_HEADER *h,XS_NET_USE_ENUM *q,XS_NET_SERVER_ENUM_2 *servers)
+{
+    DWORD level=q->Level,space=q->BufLen,total=0,count=0,rc;
+    q->BufLen=q->TotalAvail=q->EntriesRead=0;
+    if(level>1)return reply(h,ERROR_INVALID_LEVEL,NULL);
+    if(servers && h->ClientTransportName)return reply(h,ERROR_CALL_NOT_IMPLEMENTED,NULL);
+    PWSTR domain=NULL;
+    if(servers && servers->Domain && !(domain=decode(servers->Domain,-1,NULL)))
+        return reply(h,ERROR_NOT_ENOUGH_MEMORY,NULL);
+    BYTE *buf=NULL;
+    __try {
+        if(servers)rc=NetServerEnum(NULL,level+100,&buf,MAX_PREFERRED_LENGTH,&count,&total,servers->ServerType,domain,NULL);
+        else rc=NetUseEnum(NULL,level,&buf,MAX_PREFERRED_LENGTH,&count,&total,NULL);
+    } __except(EXCEPTION_EXECUTE_HANDLER){rc=ERROR_NOACCESS;}
+    LocalFree(domain);
+    if(rc && rc!=ERROR_MORE_DATA)return reply(h,rc,buf);
+    DWORD width=level?26:servers?16:14;
+    size_t step=servers?(level?sizeof(SERVER_INFO_101):sizeof(SERVER_INFO_100)):
+        (level?sizeof(USE_INFO_1):sizeof(USE_INFO_0));
+    q->TotalAvail=narrow(total);
+    q->EntriesRead=(WORD)min(count,space/width);
+    if(total>q->EntriesRead)rc=ERROR_MORE_DATA;
+    Output out={q->Buffer,width*q->EntriesRead,space};
+    if(out.fixed)ZeroMemory(out.rows,out.fixed);
+    for(unsigned i=0;i<q->EntriesRead;i++){
+        BYTE *dst=out.rows+i*width,*item=buf+i*step;
+        if(servers)server_row(&out,dst,(SERVER_INFO_101 *)item,level,&rc);
+        else use_row(&out,dst,(USE_INFO_1 *)item,level);
+    }
+    h->Converter=0;
+    q->BufLen=(WORD)out.fixed;
+    if(out.fixed && out.tail<space){
+        DWORD gap=out.tail-out.fixed;
+        if(!rc && gap>100){
+            h->Converter=(WORD)gap;
+            memmove(out.rows+out.fixed,out.rows+out.tail,space-out.tail);
+        }
+        q->BufLen=(WORD)(space-h->Converter);
+    }
+    return reply(h,rc,buf);
+}
+RAP(XsNetServerEnum2)
+{
+    XS_NET_USE_ENUM prefix;
+    memcpy(&prefix,args,sizeof prefix);
+    NTSTATUS status=rows(h,&prefix,args);
+    memcpy(args,&prefix,sizeof prefix);
     return status;
 }
-HANDLER(XsNetServerEnum2,XS_NET_SERVER_ENUM_2)
-    XS_NET_USE_ENUM rows;
-    memcpy(&rows,p,sizeof(rows));
-    DWORD status=enumerate(TRUE,h,&rows,p->ServerType,p->Domain);
-    memcpy(p,&rows,sizeof(rows));
-    return done(h,status,NULL);
-}
-HANDLER(XsNetUseEnum,XS_NET_USE_ENUM)
-    return done(h,enumerate(FALSE,h,p,0,NULL),NULL);
-}
-static PCWSTR service_name(PCWSTR name,BOOL to_native)
+RAP(XsNetUseEnum){return rows(h,args,NULL);}
+static PCWSTR service(PCWSTR s,unsigned from)
 {
-    if(!name)return NULL;
-    static const struct { PCWSTR legacy,modern; } names[]={
-        {L"SERVER",L"LanmanServer"},{L"WORKSTATION",L"LanmanWorkstation"}
-    };
-    for(UINT i=0;i<_countof(names);i++){
-        if(CompareStringOrdinal(name,-1,to_native?names[i].legacy:names[i].modern,-1,TRUE)==CSTR_EQUAL)
-            return to_native?names[i].modern:names[i].legacy;
-    }
-    return name;
+    static PCWSTR const aliases[][2]={{L"SERVER",L"LanmanServer"},{L"WORKSTATION",L"LanmanWorkstation"}};
+    for(unsigned i=0;s && i<ARRAYSIZE(aliases);i++)
+        if(CompareStringOrdinal(s,-1,aliases[i][from],-1,TRUE)==CSTR_EQUAL)return aliases[i][!from];
+    return s;
 }
-HANDLER(XsNetServiceControl,XS_NET_SERVICE_CONTROL)
-    PWSTR name=wide(p->Service);
-    LPBYTE data=NULL;
-    DWORD status=name?NetServiceControl(NULL,service_name(name,TRUE),(BYTE)p->OpCode,(BYTE)p->Arg,&data):ERROR_NOT_ENOUGH_MEMORY;
+RAP(XsNetServiceControl)
+{
+    XS_NET_SERVICE_CONTROL *q=args;
+    BYTE *data=NULL,row[88]={0};
+    PWSTR name=decode(q->Service,-1,NULL);
+    DWORD rc=name?NetServiceControl(NULL,service(name,0),(BYTE)q->OpCode,(BYTE)q->Arg,&data):ERROR_NOT_ENOUGH_MEMORY;
     LocalFree(name);
-    BYTE row[88]={0};
-    if(!status){
-        const SERVICE_INFO_2 *s=(const SERVICE_INFO_2 *)data;
-        if(p->BufLen<sizeof(row))status=NERR_BufTooSmall;
-        else if(!field(row,16,service_name(s->svci2_name,FALSE)) ||
-            (s->svci2_text && !field(row+24,64,s->svci2_text)))status=NERR_InternalError;
-        else{
-            DWORD code=s->svci2_code;
-            DWORD state=s->svci2_status&SERVICE_INSTALL_STATE;
-            if((state==SERVICE_INSTALL_PENDING || state==SERVICE_UNINSTALL_PENDING) &&
-                SERVICE_NT_WAIT_GET(code)>SERVICE_MAXTIME)code=SERVICE_NT_CCP_CODE(SERVICE_MAXTIME,LOBYTE(code));
-            else if(LOWORD(code)==ERROR_SERVICE_SPECIFIC_ERROR)code=s->svci2_specific_error;
-            SmbPutUshort(row+16,(WORD)s->svci2_status);
-            SmbPutUlong(row+18,code);
-            SmbPutUshort(row+22,(WORD)s->svci2_pid);
-            memcpy(p->Buffer,row,sizeof(row));
-        }
+    SERVICE_INFO_2 *s=(SERVICE_INFO_2 *)data;
+    if(!rc && q->BufLen<sizeof row)rc=NERR_BufTooSmall;
+    if(!rc && (!encode(service(s->svci2_name,1),row,16) ||
+        (s->svci2_text && !encode(s->svci2_text,row+24,64))))rc=NERR_InternalError;
+    if(!rc){
+        DWORD state=s->svci2_status&SERVICE_INSTALL_STATE,code=s->svci2_code;
+        BOOL pending=state==SERVICE_INSTALL_PENDING || state==SERVICE_UNINSTALL_PENDING;
+        if(pending && SERVICE_NT_WAIT_GET(code)>SERVICE_MAXTIME)
+            code=SERVICE_NT_CCP_CODE(SERVICE_MAXTIME,LOBYTE(code));
+        else if(LOWORD(code)==ERROR_SERVICE_SPECIFIC_ERROR)code=s->svci2_specific_error;
+        SmbPutUshort(row+16,s->svci2_status);
+        SmbPutUlong(row+18,code);
+        SmbPutUshort(row+22,s->svci2_pid);
+        memcpy(q->Buffer,row,sizeof row);
     }
-    p->BufLen=status?0:sizeof(row);
-    return done(h,status,data);
+    q->BufLen=rc?0:sizeof row;
+    return reply(h,rc,data);
 }
-static void workstation_settings(BYTE *row,const WKSTA_INFO_502 *w,WCHAR *bits)
+static void settings502(WKSTA_INFO_502 *s,BYTE *b,WCHAR *flags)
 {
-    /* RAP 0/1 have the same 44-byte numeric block between the version
-       fields and the logon server. All wire fields are little-endian. */
-    const WORD tuning[]={
-        limit(w->wki502_char_wait),LOWORD(w->wki502_collection_time),HIWORD(w->wki502_collection_time),
-        limit(w->wki502_maximum_collection_count),0,0,limit(w->wki502_keep_conn),600,
-        limit(w->wki502_max_threads),limit(w->wki502_max_cmds),0,15,4096,64,
-        limit(w->wki502_sess_timeout),512,12,8,100,60,5,512
-    };
-    memcpy(row+28,tuning,sizeof(tuning));
-    SmbPutUshort(row+80,1);  /* mailslots */
-    SmbPutUshort(row+90,14); /* level 1 datagram buffers */
-    static const BYTE offsets[]={0,4,5,19,21,23,24,27};
-    BOOL flags[]={w->wki502_use_opportunistic_locking,w->wki502_buf_named_pipes,w->wki502_use_lock_read_unlock,
-        w->wki502_use_512_byte_max_transfer,w->wki502_use_encryption,w->wki502_buf_files_deny_write,
-        w->wki502_buf_read_only_files,w->wki502_force_core_create_mode};
-    for(unsigned i=0;i<_countof(flags);i++)bits[offsets[i]]=flags[i]?L'0':L'1';
+    WORD fields[]={narrow(s->wki502_char_wait),LOWORD(s->wki502_collection_time),
+        HIWORD(s->wki502_collection_time),narrow(s->wki502_maximum_collection_count),0,0,
+        narrow(s->wki502_keep_conn),600,narrow(s->wki502_max_threads),narrow(s->wki502_max_cmds),
+        0,15,4096,64,narrow(s->wki502_sess_timeout),512,12,8,100,60,5,512};
+    memcpy(b+28,fields,sizeof fields);
+    SmbPutUshort(b+80,1);
+    SmbPutUshort(b+90,14);
+    flags[0]=L'1'-!!s->wki502_use_opportunistic_locking;
+    flags[4]=L'1'-!!s->wki502_buf_named_pipes;
+    flags[5]=L'1'-!!s->wki502_use_lock_read_unlock;
+    flags[19]=L'1'-!!s->wki502_use_512_byte_max_transfer;
+    flags[21]=L'1'-!!s->wki502_use_encryption;
+    flags[23]=L'1'-!!s->wki502_buf_files_deny_write;
+    flags[24]=L'1'-!!s->wki502_buf_read_only_files;
+    flags[27]=L'1'-!!s->wki502_force_core_create_mode;
 }
-HANDLER(XsNetWkstaGetInfo,XS_NET_WKSTA_GET_INFO)
-    WORD level=p->Level,capacity=p->BufLen;
-    p->BufLen=p->TotalAvail=0;
-    if(level>1 && level!=10)return done(h,ERROR_INVALID_LEVEL,NULL);
-    LPBYTE data=NULL,settings=NULL;
-    DWORD status=NetWkstaGetInfo(NULL,level==10?100:101,&data);
-    if(!status && level!=10)status=NetWkstaGetInfo(NULL,502,&settings);
-    if(!status){
-        WKSTA_INFO_100 *w=(WKSTA_INFO_100 *)data;
-        DWORD fixed=level==10?22:level?92:82;
-        BYTE row[92]={0};
-        WCHAR root[MAX_PATH]={0},bits[56]=L"0111000121311100100000100020011020000000000000000000000";
-        if(level!=10){
-            if(GetSystemDirectoryW(root,MAX_PATH)>=MAX_PATH)root[0]=0;
-            workstation_settings(row,(WKSTA_INFO_502 *)settings,bits);
-        }
-        struct { BYTE offset; PCWSTR text; } longfields[]={
-            {82,L""},{86,L""},{6,root},{10,w->wki100_computername},{18,w->wki100_langroup},
-            {76,bits},{72,L""},{14,L""}
-        },shortfields[]={{0,w->wki100_computername},{8,w->wki100_langroup},{4,L""},{14,L""},{18,L""}};
-        BOOL brief=level==10;
-        DWORD pos=fixed;
-        h->Converter=0;
-        if(capacity>=fixed){
-            memcpy(p->Buffer,row,fixed);
-            p->Buffer[brief?12:22]=(BYTE)w->wki100_ver_major;
-            p->Buffer[brief?13:23]=(BYTE)w->wki100_ver_minor;
-            p->BufLen=capacity;
-        }
-        for(UINT i=level?0:2;i<(brief?_countof(shortfields):_countof(longfields));i++){
-            PCWSTR value=brief?shortfields[i].text:longfields[i].text;
-            DWORD off=brief?shortfields[i].offset:longfields[i].offset;
-            int bytes=field(NULL,0,value);
-            if(bytes && pos+bytes<=capacity){
-                SmbPutUlong(p->Buffer+off,pos);
-                field(p->Buffer+pos,bytes,value);
-            }
-            pos+=bytes;
-        }
-        p->TotalAvail=limit(pos+!brief);
-        if(capacity<fixed)status=NERR_BufTooSmall;
-        else if(capacity<p->TotalAvail)status=ERROR_MORE_DATA;
+RAP(XsNetWkstaGetInfo)
+{
+    XS_NET_WKSTA_GET_INFO *q=args;
+    DWORD size=q->BufLen,level=q->Level;
+    q->BufLen=q->TotalAvail=0;
+    BOOL brief=level==10;
+    if(!brief && level>1)return reply(h,ERROR_INVALID_LEVEL,NULL);
+    BYTE *info=NULL,*options=NULL;
+    DWORD rc=NetWkstaGetInfo(NULL,brief?100:101,&info);
+    if(!rc && !brief)rc=NetWkstaGetInfo(NULL,502,&options);
+    if(rc)return reply(h,rc,info);
+    WKSTA_INFO_100 *w=(WKSTA_INFO_100 *)info;
+    WCHAR root[MAX_PATH]={0},flags[]=L"0111000121311100100000100020011020000000000000000000000";
+    BYTE row[92]={0};
+    if(!brief){
+        if(GetSystemDirectoryW(root,MAX_PATH)>=MAX_PATH)root[0]=0;
+        settings502((WKSTA_INFO_502 *)options,row,flags);
+        NetApiBufferFree(options);
     }
-    if(settings)NetApiBufferFree(settings);
-    return done(h,status,data);
-}
-void NetpCopyWStrToStr(char *dest,const WCHAR *text)
-{
-    /* The original caller allocates just one byte per UTF-16 code unit. */
-    if(!field(dest,(int)wcslen(text)+1,text))*dest=0;
-}
-DWORD NetpNtStatusToApiStatus(NTSTATUS status)
-{
-    if(status>=0 || status==(NTSTATUS)0x80000025)return 0;
-    switch((DWORD)status){
-    case 0xc0000023:return NERR_BufTooSmall;
-    case 0xc0000061:return ERROR_ACCESS_DENIED;
-    default:return RtlNtStatusToDosError(status);
+    row[brief?12:22]=(BYTE)w->wki100_ver_major;
+    row[brief?13:23]=(BYTE)w->wki100_ver_minor;
+    DWORD fixed=brief?22:level?92:82,pos=fixed;
+    h->Converter=0;
+    if(size>=fixed){
+        memcpy(q->Buffer,row,fixed);
+        q->BufLen=(WORD)size;
     }
+    typedef struct {BYTE offset;PCWSTR str;} Part;
+    Part detail[]={{82,L""},{86,L""},{6,root},{10,w->wki100_computername},{18,w->wki100_langroup},
+        {76,flags},{72,L""},{14,L""}};
+    Part compact[]={{0,w->wki100_computername},{8,w->wki100_langroup},{4,L""},{14,L""},{18,L""}};
+    Part *parts=brief?compact:detail;
+    unsigned count=brief?ARRAYSIZE(compact):ARRAYSIZE(detail);
+    for(unsigned i=level?0:2;i<count;i++){
+        DWORD bytes=encode(parts[i].str,NULL,0);
+        if(bytes && pos+bytes<=size){
+            SmbPutUlong(q->Buffer+parts[i].offset,pos);
+            encode(parts[i].str,q->Buffer+pos,bytes);
+        }
+        pos+=bytes;
+    }
+    q->TotalAvail=narrow(pos+!brief);
+    return reply(h,size<fixed?NERR_BufTooSmall:size<q->TotalAvail?ERROR_MORE_DATA:0,info);
+}
+#pragma warning(pop)
+void NetpCopyWStrToStr(char *dst,PCWSTR src)
+{ if(!encode(src,dst,(DWORD)wcslen(src)+1))dst[0]=0; }
+DWORD NetpNtStatusToApiStatus(NTSTATUS s)
+{
+    if(s>=0 || (ULONG)s==0x80000025)return 0;
+    if((ULONG)s==0xc0000023)return NERR_BufTooSmall;
+    if((ULONG)s==0xc0000061)return ERROR_ACCESS_DENIED;
+    return RtlNtStatusToDosError(s);
 }

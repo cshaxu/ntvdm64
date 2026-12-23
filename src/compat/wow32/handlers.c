@@ -5,6 +5,8 @@
 #include "wow_task_entry.h"
 #include "wow_menu_parser_bindings.h"
 #include "task_input.h"
+#include "wow_startup_report.h"
+
 struct wow_user_task_lifecycle {
     PFNWOWHANDLERSIN callbacks;
     Task *head;
@@ -12,654 +14,559 @@ struct wow_user_task_lifecycle {
 };
 typedef struct wow_user_task_lifecycle State;
 static __declspec(thread) Task self;
-BOOL WINAPI restore_task_version(void)
-{return !self.task||mvdm_softpc_wow_page_domain_set_expected_windows_version(self.version);}
-static State *active(void)
-{
-    wow_user_runtime_thread *t=wow_user_runtime_current();
-    return t?t->runtime->lifecycle:NULL;
+static __declspec(thread) DWORD retry;
+BOOL WINAPI wow_original_separate_launch(void);
+static State *active(void) {
+    wow_user_runtime_thread *thread = wow_user_runtime_current();
+    return thread ? thread->runtime->lifecycle : NULL;
 }
-static BOOL WINAPI unlink_task(wow_user_runtime_thread *t)
-{
-    if(!t->exclusive_held&&!wow_user_runtime_enter(t))return FALSE;
-    if(!leave_input(&t->runtime->lifecycle->head,t->thread)){
-        wow_user_runtime_leave(t);return FALSE;
-    }
-    return wow_user_runtime_leave(t)&&wow_user_runtime_unbind(t);
+BOOL WINAPI restore_task_version(void) {
+    if (!self.task) return TRUE;
+    return mvdm_softpc_wow_page_domain_set_expected_windows_version(self.version);
+}
+static BOOL WINAPI unlink_task(wow_user_runtime_thread *owner) {
+    if (!(owner->exclusive_held || wow_user_runtime_enter(owner))) return FALSE;
+    BOOL detached = leave_input(&owner->runtime->lifecycle->head,owner->thread);
+    return wow_user_runtime_leave(owner) && detached && wow_user_runtime_unbind(owner);
 }
 void WINAPI wow_user_retirement_trace(const char *,DWORD,DWORD);
-static BOOL WINAPI leave(wow_user_runtime_thread *t)
-{
-    DWORD task=t->thread->task;
-    wow_user_retirement_trace("enter",task,0);
-    BOOL ok=unlink_task(t);
-    wow_user_retirement_trace(ok?"complete":"failed",task,ok?0:GetLastError());
-    return ok;
+static BOOL WINAPI leave(wow_user_runtime_thread *owner) {
+    DWORD id = owner->thread->task;
+    wow_user_retirement_trace("enter",id,0);
+    BOOL removed = unlink_task(owner);
+    DWORD error = removed ? 0 : GetLastError();
+    wow_user_retirement_trace(removed ? "complete" : "failed",id,error);
+    return removed;
 }
-static BOOL WINAPI dispose(State *s)
-{
-    if(s->head){SetLastError(ERROR_BUSY);return FALSE;}
-    return LocalFree(s)==NULL;
+static BOOL WINAPI dispose(State *state) {
+    if (!state->head) return !LocalFree(state);
+    SetLastError(ERROR_BUSY);
+    return FALSE;
 }
-#include "wow_startup_report.h"
-BOOL WINAPI wow_original_separate_launch(void);
-static __declspec(thread) DWORD retry_request;
-
-static BOOL WINAPI init(DWORD ver,DWORD compat,DWORD flags,PCSTR mod,PCSTR path,DWORD handle,DWORD hot,
-    DWORD taskid,DWORD x,DWORD y,DWORD width,DWORD height)
-{
-    wow_user_runtime_thread *t=wow_user_runtime_current();
-    State *s=active();
-    if(!s || (t->thread && (t->thread!=&self || self.task!=LOWORD(handle) ||
-        taskid==MAXDWORD || retry_request!=taskid+1))){
-        SetLastError(ERROR_INVALID_STATE);return FALSE;
+static BOOL WINAPI init(DWORD version,DWORD compat,DWORD flags,PCSTR mod,PCSTR path,DWORD handle,DWORD hot,
+    DWORD request,DWORD x,DWORD y,DWORD width,DWORD height) {
+    wow_user_runtime_thread *t = wow_user_runtime_current();
+    State *s = active();
+    if (!s || (t->thread && (request == MAXDWORD || retry != request+1 ||
+        t->thread != &self || LOWORD(handle) != self.task))) {
+        SetLastError(ERROR_INVALID_STATE);
+        return FALSE;
     }
-    if(!t->thread){
-        if(!IsGUIThread(TRUE)||!wow_user_runtime_enter(t))return FALSE;
-        if(!mvdm_softpc_wow_page_domain_client_desktop_ready()||
-            !mvdm_softpc_wow_page_domain_set_expected_windows_version(ver)||
-            !wow_user_runtime_set_context(t,&self,NULL)){
-            wow_user_runtime_leave(t);return FALSE;
+    if (!t->thread) {
+        if (!IsGUIThread(TRUE) || !wow_user_runtime_enter(t)) return FALSE;
+        BOOL ready = mvdm_softpc_wow_page_domain_client_desktop_ready() &&
+            mvdm_softpc_wow_page_domain_set_expected_windows_version(version) &&
+            wow_user_runtime_set_context(t,&self,NULL);
+        if (ready) {
+            self = (Task){GetCurrentThreadId(),LOWORD(handle),version,NULL};
+            if (!join_input(&s->head,&self)) {
+                DWORD error = GetLastError();
+                wow_user_runtime_set_context(t,NULL,NULL);
+                ZeroMemory(&self,sizeof self);
+                SetLastError(error);
+                ready = FALSE;
+            }
         }
-        self=(Task){GetCurrentThreadId(),LOWORD(handle),ver,NULL};
-        if(!join_input(&s->head,&self)){
-            DWORD error=GetLastError();
-            wow_user_runtime_set_context(t,NULL,NULL);
-            self=(Task){0};
-            wow_user_runtime_leave(t);
-            SetLastError(error);return FALSE;
-        }
-        if(!wow_user_runtime_leave(t))return FALSE;
-        retry_request=0;
-        if(taskid==MAXDWORD || (!taskid && !wow_original_separate_launch()))return wow_user_enter_task(t);
+        if (!wow_user_runtime_leave(t) || !ready) return FALSE;
+        retry = 0;
+        if (request == MAXDWORD || (!request && !wow_original_separate_launch())) return wow_user_enter_task(t);
     }
-    /* W32Thread retries notification only. Zero denotes no retry, including re-entry. */
-    retry_request=0;
-    DWORD error=ERROR_OPERATION_ABORTED;
+    DWORD failure = ERROR_OPERATION_ABORTED;
+    retry = 0;
     __try {
-        error=NtvdmReportWowStartup(taskid,0,FALSE);
-        if(t!=wow_user_runtime_current() || t->thread!=&self)error=ERROR_OPERATION_ABORTED;
-        if(!error && taskid)(void)NtvdmReportWowStartup(taskid,LOWORD(handle),TRUE);
+        failure = NtvdmReportWowStartup(request,0,FALSE);
+        if (wow_user_runtime_current() != t || t->thread != &self) failure = ERROR_OPERATION_ABORTED;
+        else if (request && !failure) NtvdmReportWowStartup(request,(USHORT)self.task,TRUE);
     } __finally {
-        if(error)retry_request=taskid+1;
+        if (failure) retry = request+1;
     }
-    if(error)SetLastError(error);
-    return !error && wow_user_enter_task(t);
+    if (!failure) return wow_user_enter_task(t);
+    SetLastError(failure);
+    return FALSE;
 }
-static void WINAPI give(DWORD id)
-{
-    State *s=active();
-    if(!s)return;
-    wow_user_runtime_thread *t=wow_user_runtime_current();
-    if(!t->exclusive_held)return;
-    if(id && id!=MAXDWORD) /* Yield and DY_OLDYIELD have no target. */
-        for(Task *p=s->head;p;p=p->next)if(p->id==id&&p!=&self){PostThreadMessageW(id,WM_NULL,0,0);break;}
-    if(!wow_user_runtime_leave(t))wow_user_native_call_failed("yield",GetLastError());
-    SwitchToThread();
-    if(!wow_user_enter_task(t))wow_user_native_call_failed("resume",GetLastError());
-}
-static void WINAPI yield(void){give(0);}
-static BOOL WINAPI handlers(PFNW32ET cb,HANDLE event)
-{
-    State *s=active();
-    DWORD flags;
-    if(!s||!cb||!GetHandleInformation(event,&flags))return FALSE;
-    s->idle=event;
-    return TRUE;
-}
-static DWORD WINAPI wait_input(HANDLE event)
-{
-    State *s=active();
-    wow_user_native_call call;
-    if(!s||event!=s->idle||!wow_user_native_call_begin(&call))return FALSE;
-    DWORD v=MsgWaitForMultipleObjectsEx(1,&event,INFINITE,QS_ALLINPUT,MWMO_INPUTAVAILABLE);
-    if(!wow_user_native_call_end(&call))wow_user_native_call_failed("wait",GetLastError());
-    /* WOWEXEC skips PeekMessage on an IRQ-only wake. Never starve a posted command. */
-    return v==WAIT_OBJECT_0 && !(HIWORD(GetQueueStatus(QS_POSTMESSAGE))&QS_POSTMESSAGE);
-}
-static void WINAPI cleanup(HINSTANCE h,DWORD task){wow_user_class_cleanup(h);}
-static void WINAPI unload(HANDLE h){wow_user_class_cleanup((HINSTANCE)h);}
-static int WINAPI menu_index(HMENU menu,HMENU sub)
-{
-    int n=GetMenuItemCount(menu);
-    for(int i=0;i<n;i++)if(GetSubMenu(menu,i)==sub)return i;
-    return -1;
-}
-static HMENU WINAPI menu(HINSTANCE h,LPSTR name,PVOID bytes,DWORD size,BOOL ansi)
-{
-    if(bytes)return size>=4?wow_user_load_menu_indirect(bytes):NULL;
-    return ansi?LoadMenuA(h,name):LoadMenuW(h,(PCWSTR)name);
-}
-static HANDLE WINAPI picture(HINSTANCE h,LPSTR module,DWORD ver,PCSTR name,DWORD size,PVOID data,LPSTR kind,DWORD flags)
-{
-    (void)module;(void)ver;(void)flags;
-    BOOL icon=kind==(LPSTR)RT_ICON;
-    if(!icon&&kind!=(LPSTR)RT_CURSOR)return NULL;
-    UINT mode=LR_SHARED|LR_DEFAULTSIZE|(icon?0:LR_MONOCHROME);
-    if(!data)return LoadImageW(h,(PCWSTR)name,icon?IMAGE_ICON:IMAGE_CURSOR,0,0,mode);
-    /* ver describes the application. WU32 passes Windows 3.x resources. */
-    return size?CreateIconFromResourceEx(data,size,icon,0x30000,0,0,mode):NULL;
-}
-static HBITMAP WINAPI bitmap(HINSTANCE h,PCSTR name,PVOID data,DWORD size)
-{
-    if(!data)return LoadBitmapA(h,name);
-    if(size<sizeof(BITMAPCOREHEADER))return NULL;
-    BITMAPINFOHEADER *hdr=data;
-    DWORD header=hdr->biSize;
-    /* OS/2-era OLDICON/OLDCURSOR contain two word-aligned monochrome planes. */
-    if((header&0xffff)==1||(header&0xffff)==3){
-        WORD *old=data;
-        DWORD width=old[3],height=old[4]*2;
-        if(!width||!height||size<14+((width+15)/16)*2*height)return NULL;
-        return CreateBitmap(width,height,1,1,(BYTE*)data+14);
-    }
-    BOOL core=header==sizeof(BITMAPCOREHEADER);
-    if(!core&&(header<sizeof(*hdr)||header>size))return NULL;
-    WORD depth=core?((BITMAPCOREHEADER*)data)->bcBitCount:hdr->biBitCount;
-    DWORD palette=core?0:hdr->biClrUsed;
-    if(!palette&&depth<=8)palette=1u<<depth;
-    if(!core&&header==sizeof(*hdr)&&hdr->biCompression==BI_BITFIELDS){
-        if(palette)return NULL;
-        palette=3;
-    }
-    SIZE_T entry=core?3:4;
-    if(palette>(size-header)/entry)return NULL;
-    DWORD offset=header+palette*entry;
-    LONG x=core?((BITMAPCOREHEADER*)data)->bcWidth:hdr->biWidth;
-    LONG y=core?((BITMAPCOREHEADER*)data)->bcHeight:hdr->biHeight;
-    if(offset>=size||x<=0||!y||y==LONG_MIN||!depth||depth>32)return NULL;
-    DWORD available=size-offset;
-    if(core||hdr->biCompression==BI_RGB||hdr->biCompression==BI_BITFIELDS){
-        ULONGLONG stride=(((ULONGLONG)x*depth+31)/32)*4;
-        if(stride*(y<0?-y:y)>available)return NULL;
-    }else if(!hdr->biSizeImage||hdr->biSizeImage>available)return NULL;
-    BOOL mono=FALSE;
-    if(palette==2){
-        BYTE *colors=(BYTE*)data+header;
-        DWORD a=0,b=0;
-        CopyMemory(&a,colors,3);
-        CopyMemory(&b,colors+entry,3);
-        mono=(a==0&&b==0xffffff)||(b==0&&a==0xffffff);
-    }
-    HDC dc=mono?CreateCompatibleDC(NULL):GetDC(NULL);
-    if(!dc)return NULL;
-    HBITMAP image;
-    __try {image=CreateDIBitmap(dc,hdr,CBM_INIT,(BYTE*)data+offset,data,DIB_RGB_COLORS);}
-    __finally {if(mono)DeleteDC(dc);else ReleaseDC(NULL,dc);}
-    return image;
-}
-static void WINAPI drop(HANDLE block,BOOL force,BOOL object)
-{
-    DDEDATA *d=GlobalLock(block);
-    if(!d)return;
-    SIZE_T bytes=GlobalSize(block);
-    BOOL release=force||(bytes>=sizeof(WORD)&&d->fRelease);
-    if(release&&bytes>=FIELD_OFFSET(DDEDATA,Value)+sizeof(HANDLE)){
-        HANDLE h;CopyMemory(&h,d->Value,sizeof(h));
-        if(h)switch(d->cfFormat){
-        case CF_BITMAP:case CF_DSPBITMAP:case CF_PALETTE:if(object)DeleteObject(h);break;
-        case CF_DIB:GlobalFree(h);break;
-        case CF_ENHMETAFILE:case CF_DSPENHMETAFILE:DeleteEnhMetaFile(h);break;
-        case CF_METAFILEPICT:case CF_DSPMETAFILEPICT:{
-            METAFILEPICT *p=GlobalLock(h);
-            if(p){if(GlobalSize(h)>=sizeof(*p))DeleteMetaFile(p->hMF);GlobalUnlock(h);}
-            GlobalFree(h);break;
-        }}
-    }
-    GlobalUnlock(block);
-    if(release)GlobalFree(block);
-}
-static void WINAPI paint(HWND parent,HWND w,HDC dc,HBRUSH brush)
-{
-    RECT r;
-    if(GetClientRect(w,&r))FillRect(dc,&r,brush);
-}
-static UINT WINAPI defaults(PVOID bits,UINT n)
-{
-    if(!n||!bits)return 0;
-    /* Forward every covered message to the native default procedure. */
-    FillMemory(bits,n,0xff);
-    return 8*n-1;
-}
-static HWND publish(HWND w)
-{
-    if(w)wow_user_window_public_guest_handle(w);
-    return w;
-}
-HWND WINAPI wow_user_find_window(LPCSTR cls,LPCSTR title)
-{
-    return publish(FindWindowA(cls,title));
-}
-#include <commctrl.h>
-#include <winternl.h>
-typedef struct {
-    HANDLE instance,text;
-    UINT capacity,length;
-    BYTE seed;
-    BOOL password;
-} wow_edit_storage;
-typedef struct wow_native_edit {
-    HWND window;
-    WNDPROC ansi;
-    wow_edit_storage store;
-    DWORD word;
-    BOOL multiline,importing,legacy;
-    UINT depth,published;
-} wow_native_edit;
-static __declspec(thread) wow_native_edit *current_edit;
-/* Nested word breaks follow the innermost EDIT dispatch. */
-static int CALLBACK edit_word(LPSTR text,int start,int count,int action)
-{
-    if(!current_edit||!current_edit->word||count<0||count>=MAXWORD)return 0;
-    /* W32EditNextWord takes a terminated string, not a counted span. */
-    LPSTR copy=HeapAlloc(GetProcessHeap(),0,count+1);
-    if(!copy)return 0;
-    int result;
-    __try{
-        memcpy(copy,text,count);
-        copy[count]=0;
-        result=active()->callbacks.pfnWowEditNextWord(copy,start,count,action,current_edit->word);
-    }__finally{
-        HeapFree(GetProcessHeap(),0,copy);
-    }
-    return result;
-}
-NTSYSAPI VOID NTAPI RtlRunEncodeUnicodeString(PUCHAR, PUNICODE_STRING);
-NTSYSAPI VOID NTAPI RtlRunDecodeUnicodeString(UCHAR, PUNICODE_STRING);
-
-enum { edit_scratch = 128, edit_extra = 32 }; /* XP CCHALLOCEXTRA for ANSI edits */
-
-BOOL wow_edit_storage_init(wow_edit_storage *store, HANDLE instance)
-{
-    ZeroMemory(store, sizeof(*store));
-    store->instance = instance;
-    store->capacity = edit_extra;
-    store->text = active()->callbacks.pfnLocalAlloc(LHND, edit_extra, instance);
-    return store->text != NULL;
-}
-
-void wow_edit_storage_free(wow_edit_storage *store)
-{
-    HLOCAL text = store->text;
-    store->text = NULL;
-    if (text)
-        active()->callbacks.pfnLocalFree(text, store->instance);
-}
-
-static BOOL resize_text(wow_edit_storage *store, UINT bytes, UINT flags)
-{
-    HLOCAL text = active()->callbacks.pfnLocalReAlloc(store->text, bytes, flags, store->instance, NULL);
-    if (!text)
-        return FALSE;
-    store->text = text;
-    store->capacity = active()->callbacks.pfnLocalSize(text, store->instance);
-    return TRUE;
-}
-
-BOOL wow_edit_storage_adopt(wow_edit_storage *store, HANDLE text)
-{
-    UINT capacity, length = 0;
-    if (!text)
-        return FALSE;
-    capacity = active()->callbacks.pfnLocalSize(text, store->instance);
-    if (capacity) {
-        const char *bytes = active()->callbacks.pfnLocalLock(text, store->instance);
-        if (!bytes)
-            return FALSE;
-        length = (UINT)strnlen(bytes, capacity);
-        active()->callbacks.pfnLocalUnlock(text, store->instance);
-    }
-    /* MLSetHandle hands the old block back to the application. A discarded
-     * block is a legal empty edit. Extending the new block is optional. */
-    store->text = text;
-    store->capacity = capacity;
-    store->length = length;
-    store->seed = 0;
-    if (length <= MAXWORD - edit_extra)
-        resize_text(store, length + edit_extra, 0);
-    return TRUE;
-}
-
-/* With matching byte counts, compare the native snapshot in place.
- * Only encrypted text needs a separate decoded span. */
-static BOOL wow_edit_storage_read(wow_edit_storage *store, char *copy, UINT length, BOOL *same)
-{
-    if (!store->text || length != store->length || length > store->capacity)
-        return FALSE;
-    if (length) {
-        const char *bytes = active()->callbacks.pfnLocalLock(store->text, store->instance);
-        if (!bytes)
-            return FALSE;
-        if (!store->seed)
-            *same = *same && !memcmp(copy, bytes, length);
-        if (store->seed || !*same) memcpy(copy, bytes, length);
-        active()->callbacks.pfnLocalUnlock(store->text, store->instance);
-        if (store->seed) {
-            UNICODE_STRING span = { (USHORT)length, (USHORT)length, (PWSTR)copy };
-            RtlRunDecodeUnicodeString(store->seed, &span);
-            *same = *same && !memcmp(copy + length + 1, copy, length);
+static void WINAPI give(DWORD target) {
+    wow_user_runtime_thread *t = wow_user_runtime_current();
+    State *state = active();
+    if (!state || !t->exclusive_held) return;
+    if (target && target != MAXDWORD) {
+        for (Task *task = state->head; task; task = task->next) {
+            if (task == &self || task->id != target) continue;
+            PostThreadMessageW(target,WM_NULL,0,0);
+            break;
         }
     }
-    copy[length] = 0;
-    return TRUE;
+    if (!wow_user_runtime_leave(t)) wow_user_native_call_failed("yield",GetLastError());
+    SwitchToThread();
+    if (!wow_user_enter_task(t)) wow_user_native_call_failed("resume",GetLastError());
 }
-
-BOOL wow_edit_storage_write(wow_edit_storage *store, const char *bytes, UINT length)
-{
-    char *dest;
-    UINT previous = store->length;
-    if (!store->text) return FALSE;
-    /* LocalReAlloc16 takes a WORD. Leave room for the terminating NUL. */
-    if (length >= store->capacity && (length > MAXWORD - edit_extra ||
-        !resize_text(store, length + edit_extra, LHND) || length >= store->capacity))
-        return FALSE;
-    dest = active()->callbacks.pfnLocalLock(store->text, store->instance);
-    if (!dest)
-        return FALSE;
-    if (length)
-        memcpy(dest, bytes, length);
-    dest[length] = 0;
-    store->length = length;
-    /* XP encodes the ANSI byte count, including odd lengths. Only the
-     * temporary host copy needs decoding when USER32 reads the text. */
-    if (store->password && length) {
-        UNICODE_STRING span = { (USHORT)length, (USHORT)length, (PWSTR)dest };
-        RtlRunEncodeUnicodeString(&store->seed, &span);
-    } else {
-        store->seed = 0;
-    }
-    active()->callbacks.pfnLocalUnlock(store->text, store->instance);
-    if (length < previous && store->capacity - previous > edit_extra)
-        resize_text(store, previous + edit_extra / 2, LHND);
-    return TRUE;
-}
-#include <string.h>
-
-/* Call the original ANSI class directly, bypassing the guest subclass. */
-#define edit(msg, w, l) CallWindowProcA(native_a, window, msg, (WPARAM)(w), (LPARAM)(l))
-
-/* WM_SETTEXT clears USER's single undo record. Recover its deleted span,
- * overlay the guest's unchanged-length write outside that span, then replay
- * just the insertion. USER retains ownership of subsequent undo and redo. */
-static BOOL replay(HWND window, WNDPROC native_a, LPCSTR guest, UINT bytes)
-{
-    DWORD start, end;
-    UINT capacity, previous, inserted;
-    char *base, *replacement;
-    BOOL ok = FALSE;
-
-    if (!edit(EM_UNDO, 0, 0) || !IsWindow(window)) return FALSE;
-    capacity = (UINT)edit(WM_GETTEXTLENGTH, 0, 0) + 1;
-    base = HeapAlloc(GetProcessHeap(), 0, (SIZE_T)capacity + bytes + 1);
-    if (!base) {
-        edit(EM_UNDO, 0, 0);
-        return FALSE;
-    }
-    previous = (UINT)edit(WM_GETTEXT, capacity, base);
-    edit(EM_GETSEL, &start, &end);
-    /* Single-line EDIT can leave 0..0 after undoing a pure insertion.
-     * Redo selects the inserted range and identifies its actual offset. */
-    if (start == end) {
-        if (!edit(EM_UNDO, 0, 0) || !IsWindow(window)) goto done;
-        edit(EM_GETSEL, &start, &end);
-        if (previous > bytes || end - start != bytes - previous) goto done;
-        end = start;
-    }
-    if (start > end || end > previous || previous - (end - start) > bytes) {
-        if (start != end) edit(EM_UNDO, 0, 0);
-        goto done;
-    }
-    inserted = bytes - (previous - (end - start));
-    memcpy(base, guest, start);
-    memcpy(base + end, guest + start + inserted, previous - end + 1);
-    replacement = base + capacity;
-    memcpy(replacement, guest + start, inserted);
-    replacement[inserted] = 0;
-    if (!edit(WM_SETTEXT, 0, base) || !IsWindow(window)) goto done;
-    edit(EM_SETSEL, start, end);
-    if (!IsWindow(window)) goto done;
-    edit(EM_REPLACESEL, TRUE, replacement);
-    ok = IsWindow(window) && edit(EM_CANUNDO, 0, 0);
-done:
-    HeapFree(GetProcessHeap(), 0, base);
-    return ok;
-}
-
-BOOL WINAPI wow_edit_reconcile(HWND window, WNDPROC native_a, LPCSTR guest,
-                                UINT bytes, BOOL multiline)
-{
-    DWORD start, end;
-    LRESULT modified = edit(EM_GETMODIFY, 0, 0);
-    LRESULT first = multiline ? edit(EM_GETFIRSTVISIBLELINE, 0, 0) : 0;
-    BOOL ok;
-
-    edit(EM_GETSEL, &start, &end);
-    ok = edit(EM_CANUNDO, 0, 0) ? replay(window, native_a, guest, bytes)
-                               : (BOOL)edit(WM_SETTEXT, 0, guest);
-    if (!IsWindow(window)) return FALSE;
-    edit(EM_SETSEL, start, end);
-    edit(EM_SETMODIFY, modified, 0);
-    if (multiline) {
-        LRESULT delta = first - edit(EM_GETFIRSTVISIBLELINE, 0, 0);
-        if (delta) edit(EM_LINESCROLL, 0, delta);
-    }
-    return ok;
-}
-
-#undef edit
-static char *native_bytes(wow_native_edit *edit, UINT *length, char *scratch, UINT minimum, UINT extra)
-{
-    UINT size = length ? (UINT)CallWindowProcA(edit->ansi, edit->window, WM_GETTEXTLENGTH, 0, 0) + 1 : 0;
-    SIZE_T required = (SIZE_T)size + extra;
-    if (required < minimum) required = minimum;
-    char *text = required <= edit_scratch ? scratch : HeapAlloc(GetProcessHeap(), 0, required);
-    if (text && length) *length = (UINT)CallWindowProcA(edit->ansi, edit->window, WM_GETTEXT, size, (LPARAM)(text + extra));
-    return text;
-}
-
-static BOOL import_text(wow_native_edit *, BOOL);
-
-static BOOL publish_edit(wow_native_edit *edit)
-{
-    UINT length;
-    char scratch[edit_scratch];
-    char *bytes = native_bytes(edit, &length, scratch, 0, 0);
-    BOOL ok = bytes && wow_edit_storage_write(&edit->store, bytes, length);
-    if (bytes && bytes != scratch) HeapFree(GetProcessHeap(), 0, bytes);
-    ++edit->published;
-    if (!ok && edit->store.text) {
-        /* A native allocation may succeed after the Win16 heap is full.
-         * Restore the last committed block before invoking the parent. */
-        import_text(edit, TRUE);
-        if (edit->store.text)
-            SendMessageW(GetParent(edit->window), WM_COMMAND,
-                MAKEWPARAM(GetDlgCtrlID(edit->window), EN_ERRSPACE), (LPARAM)edit->window);
-    }
-    return ok;
-}
-
-/* A parent reading the movable block in EN_UPDATE must see the new
- * characters. Internal undo reconstruction is invisible to that parent. */
-BOOL wow_edit_notify(WPARAM wp, LPARAM lp)
-{
-    wow_native_edit *edit = current_edit;
-    if (!edit || edit->window != (HWND)lp || !edit->store.text) return FALSE;
-    switch (HIWORD(wp)) {
-    case EN_CHANGE: case EN_UPDATE:
-        return edit->importing || !publish_edit(edit);
-    case EN_HSCROLL: case EN_VSCROLL:
-        return edit->importing;
+static void WINAPI yield(void) { give(0); }
+static BOOL WINAPI handlers(PFNW32ET callback,HANDLE idle) {
+    State *state = active();
+    DWORD info;
+    if (state && callback && GetHandleInformation(idle,&info)) {
+        state->idle = idle;
+        return TRUE;
     }
     return FALSE;
 }
-
-static BOOL import_text(wow_native_edit *edit, BOOL adopted)
-{
-    UINT bytes = edit->store.length, length = 0;
-    BOOL ok = FALSE;
-    edit->importing = TRUE;
-    char scratch[edit_scratch], *guest = NULL;
-    UINT extra = edit->store.seed ? bytes + 1 : 0;
-    __try {
-        /* Never lock Local16 across USER calls. Recheck the snapshot layout on return. */
-        guest = native_bytes(edit, adopted ? NULL : &length, scratch, bytes + 1, extra);
-        BOOL same = !adopted && length == bytes;
-        if (!guest || !!extra != !!edit->store.seed ||
-            !wow_edit_storage_read(&edit->store, guest, bytes, &same)) __leave;
-        if (adopted)
-            ok = (BOOL)CallWindowProcA(edit->ansi, edit->window, WM_SETTEXT, 0, (LPARAM)guest);
-        else
-            ok = same ||
-                 wow_edit_reconcile(edit->window, edit->ansi, guest, bytes, edit->multiline);
-    } __finally {
-        edit->importing = FALSE;
-        if (guest && guest != scratch) HeapFree(GetProcessHeap(), 0, guest);
+static DWORD WINAPI wait_input(HANDLE h) {
+    State *state = active();
+    if (!state || h != state->idle) return FALSE;
+    wow_user_native_call scope;
+    if (!wow_user_native_call_begin(&scope)) return FALSE;
+    DWORD result = MsgWaitForMultipleObjectsEx(1,&h,INFINITE,QS_ALLINPUT,MWMO_INPUTAVAILABLE);
+    if (!wow_user_native_call_end(&scope)) wow_user_native_call_failed("wait",GetLastError());
+    if (result != WAIT_OBJECT_0) return FALSE;
+    return (HIWORD(GetQueueStatus(QS_POSTMESSAGE)) & QS_POSTMESSAGE) == 0;
+}
+static void WINAPI cleanup(HINSTANCE module,DWORD task) { (void)task; wow_user_class_cleanup(module); }
+static void WINAPI unload(HANDLE module) { cleanup((HINSTANCE)module,0); }
+static int WINAPI menu_index(HMENU parent,HMENU child) {
+    int count = GetMenuItemCount(parent);
+    for (int i = 0; i < count; ++i)
+        if (child == GetSubMenu(parent,i)) return i;
+    return -1;
+}
+static HMENU WINAPI menu(HINSTANCE module,PSTR id,PVOID src,DWORD bytes,BOOL ansi) {
+    if (!src) return ansi ? LoadMenuA(module,id) : LoadMenuW(module,(PCWSTR)id);
+    return bytes < 4 ? NULL : wow_user_load_menu_indirect(src);
+}
+static HANDLE WINAPI picture(HINSTANCE instance,PSTR module,DWORD version,PCSTR id,DWORD bytes,PVOID bits,PSTR kind,DWORD flags) {
+    (void)module; (void)version; (void)flags;
+    UINT options = LR_DEFAULTSIZE | LR_SHARED;
+    if (kind == (PSTR)RT_CURSOR) options |= LR_MONOCHROME;
+    else if (kind != (PSTR)RT_ICON) return NULL;
+    BOOL icon = kind == (PSTR)RT_ICON;
+    if (bits) return bytes ? CreateIconFromResourceEx(bits,bytes,icon,0x30000,0,0,options) : NULL;
+    return LoadImageW(instance,(PCWSTR)id,icon ? IMAGE_ICON : IMAGE_CURSOR,0,0,options);
+}
+static HBITMAP WINAPI bitmap(HINSTANCE module,PCSTR name,PVOID src,DWORD bytes) {
+    if (!src) return LoadBitmapA(module,name);
+    BITMAPCOREHEADER *core = src;
+    BITMAPINFOHEADER *info = src;
+    if (bytes < sizeof *core) return NULL;
+    DWORD header = core->bcSize;
+    if (LOWORD(header) == 1 || LOWORD(header) == 3) {
+        WORD *words = src;
+        DWORD cx = words[3], cy = words[4]*2;
+        if (!cx || !cy || 14+2*((cx+15)/16)*cy > bytes) return NULL;
+        return CreateBitmap(cx,cy,1,1,(PBYTE)src+14);
     }
-    return ok && edit->store.text;
+    BOOL short_header = header == sizeof *core;
+    if (!short_header && (header < sizeof *info || header > bytes)) return NULL;
+    LONG width = short_header ? core->bcWidth : info->biWidth;
+    LONG height = short_header ? core->bcHeight : info->biHeight;
+    WORD bpp = short_header ? core->bcBitCount : info->biBitCount;
+    if (!bpp || bpp > 32 || width < 1 || !height || height == LONG_MIN) return NULL;
+    DWORD format = short_header ? BI_RGB : info->biCompression;
+    DWORD colors = short_header ? 0 : info->biClrUsed;
+    if (!colors && bpp <= 8) colors = 1u << bpp;
+    if (format == BI_BITFIELDS && header == sizeof *info) {
+        if (colors) return NULL;
+        colors = 3;
+    }
+    DWORD step = short_header ? 3 : 4;
+    if (colors > (bytes-header)/step) return NULL;
+    DWORD offset = header+colors*step;
+    ULONGLONG required = format == BI_RGB || format == BI_BITFIELDS ?
+        (((ULONGLONG)width*bpp+31)>>5)*4*(height < 0 ? -height : height) : info->biSizeImage;
+    if (!required || required > bytes-offset) return NULL;
+    BOOL mono = FALSE;
+    if (colors == 2) {
+        DWORD first = 0, second = 0;
+        memcpy(&first,(PBYTE)src+header,3);
+        memcpy(&second,(PBYTE)src+header+step,3);
+        mono = (first|second) == 0xffffff && !(first && second);
+    }
+    HDC dc = mono ? CreateCompatibleDC(NULL) : GetDC(NULL);
+    if (!dc) return NULL;
+    __try { return CreateDIBitmap(dc,info,CBM_INIT,(PBYTE)src+offset,src,DIB_RGB_COLORS); }
+    __finally { if (mono) DeleteDC(dc); else ReleaseDC(NULL,dc); }
+}
+static void WINAPI drop(HANDLE packet,BOOL force,BOOL gdi) {
+    DDEDATA *data = GlobalLock(packet);
+    if (!data) return;
+    SIZE_T n = GlobalSize(packet);
+    BOOL dispose = force || (n >= 2 && data->fRelease);
+    if (dispose && n >= FIELD_OFFSET(DDEDATA,Value)+sizeof(HANDLE)) {
+        HANDLE value;
+        memcpy(&value,data->Value,sizeof value);
+        if (value) switch (data->cfFormat) {
+        case CF_PALETTE: case CF_BITMAP: case CF_DSPBITMAP:
+            if (gdi) DeleteObject(value);
+            break;
+        case CF_ENHMETAFILE: case CF_DSPENHMETAFILE: DeleteEnhMetaFile(value); break;
+        case CF_DIB: GlobalFree(value); break;
+        case CF_METAFILEPICT: case CF_DSPMETAFILEPICT: {
+            METAFILEPICT *picture = GlobalLock(value);
+            if (picture) {
+                if (GlobalSize(value) >= sizeof *picture) DeleteMetaFile(picture->hMF);
+                GlobalUnlock(value);
+            }
+            GlobalFree(value);
+            break;
+        }
+        }
+    }
+    GlobalUnlock(packet);
+    if (dispose) GlobalFree(packet);
+}
+static void WINAPI paint(HWND parent,HWND h,HDC dc,HBRUSH fill) {
+    RECT area;
+    (void)parent;
+    if (GetClientRect(h,&area)) FillRect(dc,&area,fill);
+}
+static UINT WINAPI defaults(PVOID map,UINT size) {
+    if (!map || !size) return 0;
+    memset(map,0xff,size);
+    return size*8-1;
+}
+static HWND publish(HWND hwnd) {
+    if (hwnd) wow_user_window_public_guest_handle(hwnd);
+    return hwnd;
+}
+HWND WINAPI wow_user_find_window(PCSTR name,PCSTR caption) {
+    return publish(FindWindowA(name,caption));
+}
+#include <commctrl.h>
+#include <winternl.h>
+#include <string.h>
+NTSYSAPI VOID NTAPI RtlRunEncodeUnicodeString(PUCHAR,PUNICODE_STRING);
+NTSYSAPI VOID NTAPI RtlRunDecodeUnicodeString(UCHAR,PUNICODE_STRING);
+
+enum { edit_extra = 32, edit_scratch = 128 };
+typedef struct {
+    HANDLE instance, text;
+    UINT length, capacity;
+    BOOL password;
+    BYTE seed;
+} wow_edit_storage;
+typedef struct {
+    HWND window;
+    WNDPROC ansi;
+    wow_edit_storage store;
+    UINT depth, writes;
+    DWORD word;
+    BOOL multiline, importing, legacy;
+} wow_native_edit;
+static __declspec(thread) wow_native_edit *current_edit;
+static int CALLBACK edit_word(PSTR src,int index,int n,int op) {
+    DWORD proc = current_edit ? current_edit->word : 0;
+    if (!proc || (UINT)n >= MAXWORD) return 0;
+    PSTR terminated = HeapAlloc(GetProcessHeap(),0,n+1);
+    if (!terminated) return 0;
+    __try {
+        memcpy(terminated,src,n);
+        terminated[n] = 0;
+        return active()->callbacks.pfnWowEditNextWord(terminated,index,n,op,proc);
+    } __finally { HeapFree(GetProcessHeap(),0,terminated); }
+}
+BOOL wow_edit_storage_init(wow_edit_storage *s,HANDLE instance) {
+    *s = (wow_edit_storage){.instance=instance,.capacity=edit_extra};
+    s->text = active()->callbacks.pfnLocalAlloc(LHND,s->capacity,instance);
+    return !!s->text;
+}
+void wow_edit_storage_free(wow_edit_storage *s) {
+    HANDLE old = s->text;
+    s->text = NULL;
+    if (old) active()->callbacks.pfnLocalFree(old,s->instance);
+}
+static BOOL grow_block(wow_edit_storage *s,UINT bytes,UINT mode) {
+    if (bytes > MAXWORD) return FALSE;
+    HANDLE moved = active()->callbacks.pfnLocalReAlloc(s->text,bytes,mode,s->instance,NULL);
+    if (!moved) return FALSE;
+    s->text = moved;
+    s->capacity = active()->callbacks.pfnLocalSize(moved,s->instance);
+    return TRUE;
+}
+BOOL wow_edit_storage_adopt(wow_edit_storage *s,HANDLE block) {
+    if (!block) return FALSE;
+    UINT size = active()->callbacks.pfnLocalSize(block,s->instance), count = 0;
+    if (size) {
+        PCSTR p = active()->callbacks.pfnLocalLock(block,s->instance);
+        if (!p) return FALSE;
+        count = (UINT)strnlen(p,size);
+        active()->callbacks.pfnLocalUnlock(block,s->instance);
+    }
+    s->length = count;
+    s->capacity = size;
+    s->seed = 0;
+    s->text = block;
+    grow_block(s,count+edit_extra,0);
+    return TRUE;
+}
+static BOOL wow_edit_storage_read(wow_edit_storage *s,PSTR dst,UINT n,BOOL *equal) {
+    if (!s->text || n > s->capacity || n != s->length) return FALSE;
+    if (!n) { *dst = 0; return TRUE; }
+    PCSTR data = active()->callbacks.pfnLocalLock(s->text,s->instance);
+    if (!data) return FALSE;
+    if (!s->seed && *equal) *equal = memcmp(data,dst,n) == 0;
+    if (!*equal || s->seed) memcpy(dst,data,n);
+    active()->callbacks.pfnLocalUnlock(s->text,s->instance);
+    dst[n] = 0;
+    if (s->seed) {
+        UNICODE_STRING text = {(USHORT)n,(USHORT)n,(PWSTR)dst};
+        RtlRunDecodeUnicodeString(s->seed,&text);
+        if (*equal) *equal = memcmp(dst,dst+n+1,n) == 0;
+    }
+    return TRUE;
+}
+BOOL wow_edit_storage_write(wow_edit_storage *s,PCSTR src,UINT n) {
+    if (!s->text) return FALSE;
+    if (s->capacity <= n && (n > MAXWORD-edit_extra || !grow_block(s,n+edit_extra,LHND) || s->capacity <= n))
+        return FALSE;
+    PSTR data = active()->callbacks.pfnLocalLock(s->text,s->instance);
+    if (!data) return FALSE;
+    UINT old = s->length;
+    s->length = n;
+    if (n) memcpy(data,src,n);
+    data[n] = 0;
+    if (!n || !s->password) s->seed = 0;
+    else {
+        UNICODE_STRING text = {(USHORT)n,(USHORT)n,(PWSTR)data};
+        RtlRunEncodeUnicodeString(&s->seed,&text);
+    }
+    active()->callbacks.pfnLocalUnlock(s->text,s->instance);
+    if (old > n && s->capacity > old+edit_extra) grow_block(s,old+edit_extra/2,LHND);
+    return TRUE;
 }
 
-static LRESULT CALLBACK edit_dispatch(HWND w,UINT m,WPARAM p,LPARAM l,UINT_PTR id,DWORD_PTR data)
-{
-    wow_native_edit *e=(void *)data,*prior=current_edit;
-    DWORD error=GetLastError();
-    wow_user_runtime_thread *t=wow_user_runtime_current();
-    BOOL entered=t&&!t->exclusive_held;
-    if(!t||!t->thread||(t->terminal_exit&&m!=WM_NCDESTROY)||(entered&&!wow_user_enter_task(t))){
+#define edit_call(msg,a,b) CallWindowProcA(proc,w,msg,(WPARAM)(a),(LPARAM)(b))
+/* Locate the previous replacement via native undo, keep the deleted span,
+   then rebuild the single undo record around the guest's in-place edits. */
+static BOOL rebuild(HWND w,WNDPROC proc,PCSTR text,UINT n) {
+    if (!edit_call(EM_UNDO,0,0) || !IsWindow(w)) return FALSE;
+    UINT cap = (UINT)edit_call(WM_GETTEXTLENGTH,0,0)+1;
+    PSTR original = HeapAlloc(GetProcessHeap(),0,(SIZE_T)cap+n+1);
+    if (!original) { edit_call(EM_UNDO,0,0); return FALSE; }
+    __try {
+        DWORD a,b;
+        UINT old = (UINT)edit_call(WM_GETTEXT,cap,original);
+        edit_call(EM_GETSEL,&a,&b);
+        if (a == b) {
+            if (!edit_call(EM_UNDO,0,0) || !IsWindow(w)) return FALSE;
+            edit_call(EM_GETSEL,&a,&b);
+            if (n < old || b-a != n-old) return FALSE;
+            b = a;
+        }
+        if (b > old || a > b || old-b+a > n) {
+            if (a != b) edit_call(EM_UNDO,0,0);
+            return FALSE;
+        }
+        UINT suffix = old-b, added = n-suffix-a;
+        PSTR delta = original+cap;
+        memcpy(delta,text+a,added);
+        delta[added] = 0;
+        memcpy(original,text,a);
+        memcpy(original+b,text+n-suffix,suffix+1);
+        if (!edit_call(WM_SETTEXT,0,original) || !IsWindow(w)) return FALSE;
+        edit_call(EM_SETSEL,a,b);
+        if (!IsWindow(w)) return FALSE;
+        edit_call(EM_REPLACESEL,TRUE,delta);
+        return IsWindow(w) && edit_call(EM_CANUNDO,0,0);
+    } __finally { HeapFree(GetProcessHeap(),0,original); }
+}
+BOOL WINAPI wow_edit_reconcile(HWND w,WNDPROC proc,PCSTR text,UINT n,BOOL multi) {
+    LRESULT dirty = edit_call(EM_GETMODIFY,0,0);
+    LRESULT line = multi ? edit_call(EM_GETFIRSTVISIBLELINE,0,0) : 0;
+    DWORD a,b;
+    edit_call(EM_GETSEL,&a,&b);
+    BOOL changed = edit_call(EM_CANUNDO,0,0) ? rebuild(w,proc,text,n) : (BOOL)edit_call(WM_SETTEXT,0,text);
+    if (!IsWindow(w)) return FALSE;
+    edit_call(EM_SETSEL,a,b);
+    edit_call(EM_SETMODIFY,dirty,0);
+    if (multi) {
+        line -= edit_call(EM_GETFIRSTVISIBLELINE,0,0);
+        if (line) edit_call(EM_LINESCROLL,0,line);
+    }
+    return changed;
+}
+#undef edit_call
+
+static char *native_bytes(wow_native_edit *e,UINT *count,PSTR scratch,UINT minimum,UINT skip) {
+    UINT capacity = count ? 1+(UINT)CallWindowProcA(e->ansi,e->window,WM_GETTEXTLENGTH,0,0) : 0;
+    SIZE_T size = max(minimum,(SIZE_T)capacity+skip);
+    PSTR p = size > edit_scratch ? HeapAlloc(GetProcessHeap(),0,size) : scratch;
+    if (count && p) *count = (UINT)CallWindowProcA(e->ansi,e->window,WM_GETTEXT,capacity,(LPARAM)(p+skip));
+    return p;
+}
+static BOOL pull(wow_native_edit *e,BOOL reset) {
+    wow_edit_storage *s = &e->store;
+    UINT n = s->length, pad = s->seed ? n+1 : 0, native = 0;
+    char local[edit_scratch], *text = NULL;
+    BOOL ok = FALSE;
+    e->importing = TRUE;
+    __try {
+        text = native_bytes(e,reset ? NULL : &native,local,n+1,pad);
+        BOOL equal = !reset && native == n;
+        if (text && !!pad == !!s->seed && wow_edit_storage_read(s,text,n,&equal)) {
+            if (reset) ok = (BOOL)CallWindowProcA(e->ansi,e->window,WM_SETTEXT,0,(LPARAM)text);
+            else ok = equal || wow_edit_reconcile(e->window,e->ansi,text,n,e->multiline);
+        }
+    } __finally {
+        e->importing = FALSE;
+        if (text && text != local) HeapFree(GetProcessHeap(),0,text);
+    }
+    return ok && s->text;
+}
+static BOOL push(wow_native_edit *e) {
+    UINT n;
+    char local[edit_scratch];
+    PSTR text = native_bytes(e,&n,local,0,0);
+    BOOL ok = text && wow_edit_storage_write(&e->store,text,n);
+    if (text && text != local) HeapFree(GetProcessHeap(),0,text);
+    ++e->writes;
+    if (ok || !e->store.text) return ok;
+    pull(e,TRUE);
+    if (e->store.text) SendMessageW(GetParent(e->window),WM_COMMAND,
+        MAKEWPARAM(GetDlgCtrlID(e->window),EN_ERRSPACE),(LPARAM)e->window);
+    return FALSE;
+}
+BOOL wow_edit_notify(WPARAM wp,LPARAM lp) {
+    wow_native_edit *e = current_edit;
+    if (!e || !e->store.text || (HWND)lp != e->window) return FALSE;
+    UINT code = HIWORD(wp);
+    if (code == EN_CHANGE || code == EN_UPDATE) return e->importing || !push(e);
+    return (code == EN_HSCROLL || code == EN_VSCROLL) && e->importing;
+}
+static BOOL needs_text(UINT msg) {
+    switch (msg) {
+    case WM_GETFONT: case WM_TIMER: case WM_DESTROY: case WM_SETTEXT:
+    case WM_GETTEXTLENGTH: case WM_GETDLGCODE: case WM_NCHITTEST: case WM_SETCURSOR:
+    case EM_GETMODIFY: case EM_GETPASSWORDCHAR: case EM_CANUNDO: return FALSE;
+    default: return TRUE;
+    }
+}
+static LRESULT CALLBACK edit_dispatch(HWND w,UINT msg,WPARAM wp,LPARAM lp,UINT_PTR id,DWORD_PTR ref) {
+    DWORD saved = GetLastError();
+    wow_user_runtime_thread *t = wow_user_runtime_current();
+    BOOL enter = t && !t->exclusive_held;
+    if (!t || !t->thread || (msg != WM_NCDESTROY && t->terminal_exit) || (enter && !wow_user_enter_task(t))) {
         SetLastError(ERROR_INVALID_STATE);
         return 0;
     }
-    SetLastError(error);
-    LRESULT result=0;
-    current_edit=e;
+    wow_native_edit *e = (void *)ref, *outer = current_edit;
+    current_edit = e;
     ++e->depth;
-    __try{
-        if(m==WM_NCDESTROY){
+    SetLastError(saved);
+    __try {
+        switch (msg) {
+        case WM_NCDESTROY: {
             RemoveWindowSubclass(w,edit_dispatch,id);
-            result=DefSubclassProc(w,m,p,l);
+            LRESULT final = DefSubclassProc(w,msg,wp,lp);
             wow_edit_storage_free(&e->store);
-            __leave;
+            return final;
         }
-        if(m==EM_GETWORDBREAKPROC&&e->word){result=e->word;__leave;}
-        if(m==EM_SETWORDBREAKPROC){
-            e->word=IsWOWProc(l)?l:0;
-            if(e->word)l=(LPARAM)edit_word;
+        case EM_GETHANDLE: return e->multiline ? (LRESULT)e->store.text : 0;
+        case EM_SETHANDLE:
+            if (e->multiline && wow_edit_storage_adopt(&e->store,(HANDLE)wp)) pull(e,TRUE);
+            return 0;
+        case EM_GETWORDBREAKPROC: if (e->word) return e->word; break;
+        case EM_SETWORDBREAKPROC:
+            e->word = IsWOWProc(lp) ? lp : 0;
+            if (e->word) lp = (LPARAM)edit_word;
+            break;
+        case EM_REPLACESEL: if (e->legacy) wp = FALSE; break;
+        case WM_KEYDOWN:
+            if (!e->multiline && (GetWindowLongW(w,GWL_STYLE) & 0x0200) &&
+                (wp == VK_UP || wp == VK_DOWN || wp == VK_F4 || wp == VK_PRIOR || wp == VK_NEXT)) {
+                HWND list = GetDlgItem(GetParent(w),1000);
+                if (list) { SendMessageW(list,msg,wp,0); return 0; }
+            }
+            break;
         }
-        if(m==EM_SETHANDLE){
-            if(e->multiline&&wow_edit_storage_adopt(&e->store,(HANDLE)p))import_text(e,TRUE);
-            __leave;
-        }
-        if(m==EM_GETHANDLE){
-            if(e->multiline)result=(LRESULT)e->store.text;
-            __leave;
-        }
-        if(m==WM_KEYDOWN&&!e->multiline&&(GetWindowLongW(w,GWL_STYLE)&0x0200)&&
-           (p==VK_UP||p==VK_DOWN||p==VK_F4||p==VK_PRIOR||p==VK_NEXT)){
-            HWND list=GetDlgItem(GetParent(w),1000);
-            if(list){SendMessageW(list,WM_KEYDOWN,p,0);__leave;}
-        }
-        if(m==EM_REPLACESEL&&e->legacy)p=FALSE;
-        if(e->depth==1&&e->store.length){
-            switch(m){
-            case WM_DESTROY:case WM_SETTEXT:case WM_GETTEXTLENGTH:case WM_GETDLGCODE:
-            case WM_NCHITTEST:case WM_SETCURSOR:case WM_GETFONT:case WM_TIMER:
-            case EM_GETMODIFY:case EM_GETPASSWORDCHAR:case EM_CANUNDO:break;
-            default:if(!import_text(e,FALSE))__leave;
+        if (e->depth == 1 && e->store.length && needs_text(msg) && !pull(e,FALSE)) return 0;
+        UINT prior = e->writes;
+        LRESULT value = DefSubclassProc(w,msg,wp,lp);
+        if (e->depth == 1 && prior == e->writes && !e->importing && e->store.text) {
+            if (msg == EM_SETPASSWORDCHAR) e->store.password = wp != 0;
+            switch (msg) {
+            case EM_SETPASSWORDCHAR: case EM_REPLACESEL: case EM_FMTLINES: case EM_UNDO:
+            case WM_SETTEXT: case WM_CHAR: case WM_KEYDOWN: case WM_CLEAR: case WM_CUT:
+            case WM_PASTE: case WM_UNDO: case WM_IME_COMPOSITION: push(e); break;
             }
         }
-        UINT published=e->published;
-        result=DefSubclassProc(w,m,p,l);
-        if(e->store.text&&!e->importing&&e->depth==1&&published==e->published){
-            switch(m){
-            case EM_SETPASSWORDCHAR:e->store.password=p!=0;
-            case WM_SETTEXT:case WM_CHAR:case WM_KEYDOWN:case EM_REPLACESEL:case WM_CLEAR:
-            case WM_CUT:case WM_PASTE:case EM_UNDO:case WM_UNDO:case WM_IME_COMPOSITION:case EM_FMTLINES:
-                publish_edit(e);break;
-            }
-        }
-    }__finally{
-        error=GetLastError();
-        current_edit=prior;
-        if(entered&&!wow_user_runtime_leave(t))wow_user_native_call_failed("edit return",GetLastError());
-        SetLastError(error);
-        if(!--e->depth&&!e->store.text)free(e);
+        return value;
+    } __finally {
+        saved = GetLastError();
+        current_edit = outer;
+        if (enter && !wow_user_runtime_leave(t)) wow_user_native_call_failed("edit return",GetLastError());
+        SetLastError(saved);
+        if (!--e->depth && !e->store.text) free(e);
     }
-    return result;
 }
-BOOL WINAPI wow_bind_edit(HWND w,HINSTANCE module)
-{
-    WNDCLASSA wc;
-    if(!GetClassInfoA(NULL,"Edit",&wc))return FALSE;
-    wow_native_edit *e=calloc(1,sizeof(*e));
-    if(!e)return FALSE;
-    e->window=w;e->ansi=wc.lpfnWndProc;
-    e->legacy=active()->callbacks.pfnGetExpWinVer(module?module:GetModuleHandleW(NULL))<0x0400;
-    LONG style=GetWindowLongW(w,GWL_STYLE);
-    e->multiline=(style&ES_MULTILINE)!=0;
-    if(!wow_edit_storage_init(&e->store,(HANDLE)GetWindowLongW(w,GWL_HINSTANCE)))goto failed;
-    e->store.password=(style&ES_PASSWORD)!=0;
-    if(!publish_edit(e)||!SetWindowSubclass(w,edit_dispatch,1,(DWORD_PTR)e))goto failed;
-    return TRUE;
-failed:
-    wow_edit_storage_free(&e->store);free(e);return FALSE;
+BOOL WINAPI wow_bind_edit(HWND w,HINSTANCE module) {
+    WNDCLASSA cls;
+    if (!GetClassInfoA(NULL,"Edit",&cls)) return FALSE;
+    wow_native_edit *e = calloc(1,sizeof *e);
+    if (!e) return FALSE;
+    e->ansi = cls.lpfnWndProc;
+    e->window = w;
+    e->legacy = active()->callbacks.pfnGetExpWinVer(module ? module : GetModuleHandleW(NULL)) < 0x400;
+    LONG style = GetWindowLongW(w,GWL_STYLE);
+    e->multiline = !!(style & ES_MULTILINE);
+    if (wow_edit_storage_init(&e->store,(HANDLE)GetWindowLongW(w,GWL_HINSTANCE))) {
+        e->store.password = !!(style & ES_PASSWORD);
+        if (push(e) && SetWindowSubclass(w,edit_dispatch,1,(DWORD_PTR)e)) return TRUE;
+        wow_edit_storage_free(&e->store);
+    }
+    free(e);
+    return FALSE;
 }
-
-static HWND WINAPI create(DWORD ex,PCSTR cls,PCSTR title,DWORD style,int x,int y,int w,int h,
-    HWND owner,HMENU menu,HINSTANCE module,PVOID data,DWORD flags)
-{
-    /* USER picks EDIT undo semantics from the creating module. A packed
-     * Local16 instance is valid only for the guest and the WOW binding. */
-    BOOL edit=IS_INTRESOURCE(cls)?(ULONG_PTR)cls==0x81:!lstrcmpiA(cls,"Edit");
-    HWND result=CreateWindowExA(ex,cls,title,style,x,y,w,h,owner,menu,edit?GetModuleHandleW(NULL):module,data);
-    if(result){
-        SetLastError(0);
-        if((edit&&!SetWindowLongW(result,GWL_HINSTANCE,(LONG)module)&&GetLastError())||
-           (wow_is_edit(result)&&!wow_bind_edit(result,module))){
-            DWORD error=GetLastError();
-            DestroyWindow(result);
-            SetLastError(error);
-            return NULL;
-        }
+static HWND WINAPI create(DWORD ex,PCSTR cls,PCSTR caption,DWORD style,int x,int y,int w,int h,
+    HWND parent,HMENU id,HINSTANCE module,PVOID data,DWORD flags) {
+    BOOL edit = IS_INTRESOURCE(cls) ? LOWORD(cls) == 0x81 : !lstrcmpiA(cls,"Edit");
+    HINSTANCE host = edit ? GetModuleHandleW(NULL) : module;
+    HWND result = CreateWindowExA(ex,cls,caption,style,x,y,w,h,parent,id,host,data);
+    if (!result) return NULL;
+    SetLastError(0);
+    BOOL ok = !edit || SetWindowLongW(result,GWL_HINSTANCE,(LONG)module) || !GetLastError();
+    if (!ok || (wow_is_edit(result) && !wow_bind_edit(result,module))) {
+        DWORD error = GetLastError();
+        DestroyWindow(result);
+        SetLastError(error);
+        return NULL;
     }
     return publish(result);
 }
-static HWND WINAPI full(WORD index)
-{
+static HWND WINAPI full(WORD index) {
     return (HWND)mvdm_softpc_wow_page_domain_window_handle(index);
 }
-ULONG_PTR WINAPI UserRegisterWowHandlers(APFNWOWHANDLERSIN in,APFNWOWHANDLERSOUT out)
-{
-    static const wow_user_runtime_lifecycle_ops ops={leave,dispose};
-    static const PFNWOWHANDLERSOUT table={
-        wow_user_class_words,give,yield,init,cleanup,handlers,wait_input,menu_index,
-        wow_user_register_class,picture,wow_user_create_dialog,drop,menu,paint,bitmap,unload,wow_user_find_window,
-        defaults,create,full,0x05010000,
-        {WOWCLASS_SCROLLBAR,WOWCLASS_ICONTITLE,WOWCLASS_MENU,WOWCLASS_DESKTOP,WOWCLASS_WIN16,
-        WOWCLASS_WIN16,WOWCLASS_SWITCHWND,WOWCLASS_BUTTON,WOWCLASS_COMBOBOX,WOWCLASS_COMBOLBOX,
-        WOWCLASS_DIALOG,WOWCLASS_EDIT,WOWCLASS_LISTBOX,WOWCLASS_MDICLIENT,WOWCLASS_STATIC}};
+ULONG_PTR WINAPI UserRegisterWowHandlers(APFNWOWHANDLERSIN in,APFNWOWHANDLERSOUT out) {
+    static const wow_user_runtime_lifecycle_ops operations = {leave,dispose};
+    static const PFNWOWHANDLERSOUT table = {
+        wow_user_class_words, give, yield, init, cleanup, handlers, wait_input, menu_index,
+        wow_user_register_class, picture, wow_user_create_dialog, drop, menu, paint, bitmap, unload,
+        wow_user_find_window, defaults, create, full, 0x05010000,
+        {WOWCLASS_SCROLLBAR,WOWCLASS_ICONTITLE,WOWCLASS_MENU,WOWCLASS_DESKTOP,
+         WOWCLASS_WIN16,WOWCLASS_WIN16,WOWCLASS_SWITCHWND,WOWCLASS_BUTTON,
+         WOWCLASS_COMBOBOX,WOWCLASS_COMBOLBOX,WOWCLASS_DIALOG,WOWCLASS_EDIT,
+         WOWCLASS_LISTBOX,WOWCLASS_MDICLIENT,WOWCLASS_STATIC}};
     wow_user_runtime_thread *t=wow_user_runtime_current();
-    if(!t||!in||!out)wow_user_native_call_failed("registration",ERROR_INVALID_STATE);
-    if(!t->runtime->lifecycle){
-        State *s=LocalAlloc(LPTR,sizeof(*s));
-        if(!s)wow_user_native_call_failed("registration",ERROR_NOT_ENOUGH_MEMORY);
-        t->runtime->lifecycle_ops=&ops;t->runtime->lifecycle=s;
+    if (!in || !out || !t) wow_user_native_call_failed("registration",ERROR_INVALID_STATE);
+    wow_user_runtime *runtime = t->runtime;
+    if (!runtime->lifecycle) {
+        runtime->lifecycle = LocalAlloc(LPTR,sizeof(State));
+        if (!runtime->lifecycle) wow_user_native_call_failed("registration",ERROR_NOT_ENOUGH_MEMORY);
+        runtime->lifecycle_ops = &operations;
     }
-    t->runtime->lifecycle->callbacks=*in;
+    runtime->lifecycle->callbacks = *in;
     *out=table;
-    return 0; /* no shared gpsi pointer */
+    return 0;
 }
-
-HMENU WINAPI wow_class_menu(HINSTANCE module,LPCSTR name)
-{
-    State *s=active();
-    if(!s)return NULL;
-    PFNWOWHANDLERSIN *api=&s->callbacks;
-    HANDLE info=api->pfnFindResourceEx(module,RT_MENU,name,0);
-    if(!info)return NULL;
-    HANDLE data=api->pfnLoadResource(module,info);
-    if(!data)return NULL;
-    LPSTR bytes=api->pfnLockResource(data,module);
-    HMENU result=bytes?wow_user_load_menu_indirect((const MENUTEMPLATE *)bytes):NULL;
-    if(bytes)api->pfnUnlockResource(data,module);
-    api->pfnFreeResource(data,module);
+HMENU WINAPI wow_class_menu(HINSTANCE module,PCSTR name) {
+    State *s = active();
+    if (!s) return NULL;
+    PFNWOWHANDLERSIN *api = &s->callbacks;
+    HANDLE resource = api->pfnFindResourceEx(module,RT_MENU,name,0);
+    HANDLE loaded = resource ? api->pfnLoadResource(module,resource) : NULL;
+    if (!loaded) return NULL;
+    PVOID data = api->pfnLockResource(loaded,module);
+    HMENU result = NULL;
+    if (data) {
+        result = wow_user_load_menu_indirect(data);
+        api->pfnUnlockResource(loaded,module);
+    }
+    api->pfnFreeResource(loaded,module);
     return result;
 }

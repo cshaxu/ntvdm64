@@ -25,3 +25,4 @@ DWORD mvdm_vm_input_mouse(mvdm_vm_input *,const MOUSE_EVENT_RECORD *);
 DWORD mvdm_vm_input_keys(mvdm_vm_input *,const KEY_EVENT_RECORD *,uint32_t);
 DWORD mvdm_vm_input_bios_key_bop(mvdm_vm_rundown *,uint32_t,uint32_t,uint32_t);
 DWORD mvdm_vm_input_mouse_bop(mvdm_vm_rundown *,uint32_t,uint32_t,uint32_t);
+DWORD mvdm_vm_input_operation(mvdm_vm_input *,const console_io_request *,console_io_reply *);

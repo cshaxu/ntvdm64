@@ -1,20 +1,19 @@
 #include <windows.h>
-/* No private remote RAP transport exists in this product. Rejected calls
-   must leave caller storage and lengths intact, including on null input. */
-DWORD __cdecl RxpTransactSmb(void *server,void *transport,void *in,DWORD inlen,
-    void *data,DWORD size,void *out,DWORD capacity,void *reply,DWORD *length,BOOL anonymous)
+/* Remote RAP is unavailable. Leave every input and output untouched. */
+DWORD __cdecl RxpTransactSmb(void *host,void *route,void *params,DWORD nparams,void *bytes,
+    DWORD nbytes,void *result,DWORD cap,void *reply,DWORD *used,BOOL guest)
 {
-    (void)server; (void)transport; (void)in; (void)inlen; (void)data; (void)size;
-    (void)out; (void)capacity; (void)reply; (void)length; (void)anonymous;
+    (void)host;(void)route;(void)params;(void)nparams;(void)bytes;(void)nbytes;
+    (void)result;(void)cap;(void)reply;(void)used;(void)guest;
     return ERROR_CALL_NOT_IMPLEMENTED;
 }
-DWORD __cdecl RxNetUserPasswordSet(void *server,void *user,void *previous,void *replacement)
+DWORD __cdecl RxNetUserPasswordSet(void *host,void *name,void *old,void *next)
 {
-    (void)server; (void)user; (void)previous; (void)replacement;
+    (void)host;(void)name;(void)old;(void)next;
     return ERROR_CALL_NOT_IMPLEMENTED;
 }
-DWORD __cdecl GetLanmanSessionKey(void *server,void *buffer)
+DWORD __cdecl GetLanmanSessionKey(void *host,void *out)
 {
-    (void)server; (void)buffer;
+    (void)host;(void)out;
     return ERROR_CALL_NOT_IMPLEMENTED;
 }

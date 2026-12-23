@@ -1,12 +1,10 @@
 #pragma once
-/* Preserve the native result and last error across USER lock restoration,
- * including a nested callback or an exceptional exit. */
-#define WOW_NATIVE_RETURN(expr,rejected,site) \
-    wow_user_native_call scope; DWORD saved=GetLastError(); \
-    if(!wow_user_native_call_begin(&scope)){rejected;} \
-    __try { SetLastError(saved); return (expr); } \
+#define WOW_NATIVE_RETURN(call,fail,tag) \
+    wow_user_native_call guard; DWORD last=GetLastError(); \
+    if(!wow_user_native_call_begin(&guard)){fail;} \
+    __try {SetLastError(last);return (call);} \
     __finally { \
-        saved=GetLastError(); \
-        if(!wow_user_native_call_end(&scope))wow_user_native_call_failed(site,GetLastError()); \
-        SetLastError(saved); \
+        DWORD result_error=GetLastError(); \
+        if(!wow_user_native_call_end(&guard))wow_user_native_call_failed(tag,GetLastError()); \
+        SetLastError(result_error); \
     }

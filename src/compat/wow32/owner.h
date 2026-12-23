@@ -1,14 +1,12 @@
 
 #include <windows.h>
 #include "wow_user_object_bindings.h"
-static HWND native_window(HWND h)
-{
-    if((DWORD)h!=LOWORD(h)&&(LONG)h!=(SHORT)LOWORD(h))return h;
-    return wow_user_window_public_handle(h);
+static HWND native_window(HWND w) {
+    ULONG_PTR id=(ULONG_PTR)w;
+    return id==LOWORD(id) || (LONG_PTR)w==(SHORT)id ? wow_user_window_public_handle(w):w;
 }
-static DWORD WINAPI owner(HWND h,LPDWORD pid)
-{
-    return GetWindowThreadProcessId(native_window(h),pid);
+static DWORD WINAPI owner(HWND w,LPDWORD process) {
+    return GetWindowThreadProcessId(native_window(w),process);
 }
 #define GetWindowThreadProcessId owner
 

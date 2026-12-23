@@ -1,5 +1,5 @@
 /* Exercise the production Base configuration body with independent inputs. */
-#include "compat/include/base_config.h"
+#include <base_config.h>
 #include <basevdm.h>
 #include <stdio.h>
 #include <wchar.h>

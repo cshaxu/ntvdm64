@@ -12,11 +12,11 @@ typedef struct {
     PUNICODE_STRING ImageName;
     PVOID Environment;
 } RTL_PERTHREAD_CURDIR;
-static inline void RtlAssociatePerThreadCurdir(RTL_PERTHREAD_CURDIR *block,
-    PVOID directories,PUNICODE_STRING image,PVOID environment)
-{
-    *block=(RTL_PERTHREAD_CURDIR){directories,image,environment};
-    NtCurrentTeb()->NtTib.SubSystemTib=block;
+static inline void RtlAssociatePerThreadCurdir(RTL_PERTHREAD_CURDIR *state,PVOID dirs,PUNICODE_STRING name,PVOID env) {
+    state->CurrentDirectories=dirs;
+    state->ImageName=name;
+    state->Environment=env;
+    NtCurrentTeb()->NtTib.SubSystemTib=state;
 }
 /* NTVDM exports use the C calling convention, unlike WOW32's /Gz default. */
 #define VDDAllocateDosHandle __cdecl VDDAllocateDosHandle

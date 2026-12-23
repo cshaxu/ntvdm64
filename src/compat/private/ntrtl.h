@@ -1,6 +1,7 @@
 #pragma once
 #include <winternl.h>
 #include <assert.h>
+#undef ASSERT
 #if DBG
 #define ASSERT assert
 #else
@@ -31,25 +32,29 @@ NTSYSAPI PIMAGE_NT_HEADERS NTAPI RtlImageNtHeader(PVOID);
 NTSYSAPI NTSTATUS NTAPI NtProtectVirtualMemory(HANDLE,PVOID *,PSIZE_T,ULONG,PULONG);
 NTSYSAPI LARGE_INTEGER NTAPI RtlExtendedLargeIntegerDivide(LARGE_INTEGER,ULONG,PULONG);
 NTSYSAPI LARGE_INTEGER NTAPI RtlExtendedIntegerMultiply(LARGE_INTEGER,LONG);
-static inline void InitializeListHead(PLIST_ENTRY h) { h->Blink=h->Flink=h; }
-static inline BOOLEAN IsListEmpty(const LIST_ENTRY *h) { return h->Flink==h; }
-static inline BOOLEAN RemoveEntryList(PLIST_ENTRY e)
-{
-    e->Flink->Blink=e->Blink;
-    e->Blink->Flink=e->Flink;
-    return e->Blink==e->Flink;
+static inline void InitializeListHead(PLIST_ENTRY list){ list->Flink=list->Blink=list; }
+static inline BOOLEAN IsListEmpty(const LIST_ENTRY *list){return list==list->Flink;}
+static inline BOOLEAN RemoveEntryList(PLIST_ENTRY item) {
+    PLIST_ENTRY prev=item->Blink,next=item->Flink;
+    prev->Flink=next;
+    next->Blink=prev;
+    return next==prev;
 }
-static inline PLIST_ENTRY RemoveHeadList(PLIST_ENTRY h){ PLIST_ENTRY e=h->Flink; RemoveEntryList(e);return e; }
+static inline PLIST_ENTRY RemoveHeadList(PLIST_ENTRY list) {
+    PLIST_ENTRY first=list->Flink;
+    RemoveEntryList(first);
+    return first;
+}
 #ifndef ARGUMENT_PRESENT
 #define ARGUMENT_PRESENT(p) ((p)!=NULL)
 #endif
-static inline void InsertHeadList(PLIST_ENTRY h,PLIST_ENTRY e)
-{
-    e->Flink=h->Flink;
-    e->Blink=h;
-    h->Flink=e->Flink->Blink=e;
+static inline void InsertTailList(PLIST_ENTRY end,PLIST_ENTRY node) {
+    node->Blink=end->Blink;
+    node->Flink=end;
+    end->Blink=node;
+    node->Blink->Flink=node;
 }
-static inline void InsertTailList(PLIST_ENTRY h,PLIST_ENTRY e) { InsertHeadList(h->Blink,e); }
+static inline void InsertHeadList(PLIST_ENTRY list,PLIST_ENTRY node){InsertTailList(list->Flink,node);}
 #ifdef _M_IX86
 typedef struct { SHORT Year,Month,Day,Hour,Minute,Second,Milliseconds,Weekday; } TIME_FIELDS;
 NTSYSAPI BOOLEAN NTAPI RtlTimeFieldsToTime(TIME_FIELDS *,PLARGE_INTEGER);

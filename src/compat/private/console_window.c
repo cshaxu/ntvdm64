@@ -2,72 +2,69 @@
 #include <conroute.h>
 #include "compat/include/console_endpoint.h"
 
-INT_PTR MvdmDosFaultDialog(INT_PTR abort,HINSTANCE image,LPCSTR name,HWND parent,DLGPROC proc,LPARAM arg)
+INT_PTR MvdmDosFaultDialog(INT_PTR stop,HINSTANCE module,LPCSTR resource,HWND owner,DLGPROC fn,LPARAM data)
 {
-    compat_console_endpoint *e=compat_console_current();
-    BOOL held=e && !compat_console_window_modal(e,TRUE,1);
-    INT_PTR choice=DialogBoxParamA(image,name,parent,proc,arg);
-    if(held && choice!=abort && choice!=-1)compat_console_window_modal(e,FALSE,1);
-    return choice;
+    compat_console_endpoint *ctx=compat_console_current();
+    BOOL modal=ctx && compat_console_window_modal(ctx,TRUE,1)==0;
+    INT_PTR rc=DialogBoxParamA(module,resource,owner,fn,data);
+    if(modal && rc!=-1 && rc!=stop)compat_console_window_modal(ctx,FALSE,1);
+    return rc;
 }
-BOOL WINAPI VDMConsoleOperation(DWORD op,LPVOID out)
+BOOL WINAPI VDMConsoleOperation(DWORD code,PVOID data)
 {
-    LONG v[4]={0};
-    if(!out || op<VDM_IS_ICONIC || op>VDM_CLIENT_TO_SCREEN){
-        SetLastError(ERROR_CALL_NOT_IMPLEMENTED);return FALSE;
-    }
-    if(op==VDM_CLIENT_TO_SCREEN)memcpy(v,out,sizeof(POINT));
-    int ok=ntvdm_console_window_query(op-VDM_IS_ICONIC+CONSOLE_WINDOW_ICONIC,v);
-    if(ok<0){
-        HWND w=GetConsoleWindow();
-        if(!w){SetLastError(ERROR_INVALID_WINDOW_HANDLE);return FALSE;}
-        if(op==VDM_CLIENT_RECT)return GetClientRect(w,out);
-        if(op==VDM_CLIENT_TO_SCREEN)return ClientToScreen(w,out);
-        *(BOOL*)out=IsIconic(w);return TRUE;
-    }
-    if(ok)memcpy(out,v,op==VDM_CLIENT_RECT?sizeof(RECT):op==VDM_CLIENT_TO_SCREEN?sizeof(POINT):sizeof(BOOL));
-    return ok;
-}
-int WINAPI ShowConsoleCursor(HANDLE output,BOOL visible)
-{
-    compat_host_context *host=compat_host_context_current();
-    compat_console_endpoint *e=host?host->console_endpoint:NULL;
-    LONG count;
-    CONSOLE_CURSOR_INFO info;
-    if(e && e->graphics && graphics_show_cursor(e->graphics,output,visible,&count))return count;
-    if(!host || (e ? ntvdm_console_handle_kind(output)!=2 : !GetConsoleCursorInfo(output,&info))){
-        SetLastError(ERROR_INVALID_HANDLE);return -1;
-    }
-    return InterlockedAdd(&host->text_cursor_count,visible?1:-1);
-}
-/* Only a process owning a real console may call console-server private functions.
-   Remote endpoints have no menu, keyboard reservation or last-event command. */
-static FARPROC console_proc(const char *name)
-{
-    if(!compat_console_current() && GetConsoleWindow()){
-        FARPROC f=GetProcAddress(GetModuleHandleW(L"kernel32.dll"),name);
-        if(f)return f;
-    }
-    SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
-    return NULL;
-}
-HMENU WINAPI ConsoleMenuControl(HANDLE h,UINT lo,UINT hi)
-{
-    typedef HMENU (WINAPI *menu_fn)(HANDLE,UINT,UINT);
-    menu_fn f=(menu_fn)console_proc("ConsoleMenuControl");
-    return f?f(h,lo,hi):NULL;
-}
-BOOL WINAPI SetConsoleKeyShortcuts(BOOL enable,BYTE mask,APPKEY *keys,DWORD n)
-{
-    typedef BOOL (WINAPI *keys_fn)(BOOL,BYTE,APPKEY *,DWORD);
-    keys_fn f=(keys_fn)console_proc("SetConsoleKeyShortcuts");
-    return f && f(enable,mask,keys,n);
-}
-VOID WINAPI SetLastConsoleEventActive(void)
-{
-    FARPROC f=console_proc("SetLastConsoleEventActive");
-    if(f){
+    LONG result[4]={0};
+    if(!data || code<VDM_IS_ICONIC || code>VDM_CLIENT_TO_SCREEN){
         SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
-        ((void(WINAPI *)(void))f)();
+        return FALSE;
     }
+    if(code==VDM_CLIENT_TO_SCREEN)memcpy(result,data,sizeof(POINT));
+    int rc=ntvdm_console_window_query(CONSOLE_WINDOW_ICONIC+code-VDM_IS_ICONIC,result);
+    if(rc>=0){
+        if(rc)memcpy(data,result,code==VDM_CLIENT_RECT?sizeof(RECT):code==VDM_IS_ICONIC?sizeof(BOOL):sizeof(POINT));
+        return rc;
+    }
+    HWND window=GetConsoleWindow();
+    if(!window){SetLastError(ERROR_INVALID_WINDOW_HANDLE);return FALSE;}
+    if(code==VDM_CLIENT_TO_SCREEN)return ClientToScreen(window,data);
+    if(code==VDM_CLIENT_RECT)return GetClientRect(window,data);
+    *(BOOL *)data=IsIconic(window);
+    return TRUE;
+}
+int WINAPI ShowConsoleCursor(HANDLE screen,BOOL on)
+{
+    compat_host_context *ctx=compat_host_context_current();
+    compat_console_endpoint *channel=ctx?ctx->console_endpoint:NULL;
+    LONG result;
+    CONSOLE_CURSOR_INFO cursor;
+    if(channel && channel->graphics && graphics_show_cursor(channel->graphics,screen,on,&result))return result;
+    if(ctx && (channel?ntvdm_console_handle_kind(screen)==2:GetConsoleCursorInfo(screen,&cursor)))
+        return InterlockedAdd(&ctx->text_cursor_count,on?1:-1);
+    SetLastError(ERROR_INVALID_HANDLE);
+    return -1;
+}
+static FARPROC local_console(LPCSTR function)
+{
+    FARPROC proc=compat_console_current() || !GetConsoleWindow()?NULL:
+        GetProcAddress(GetModuleHandleW(L"kernel32.dll"),function);
+    if(!proc)SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
+    return proc;
+}
+HMENU WINAPI ConsoleMenuControl(HANDLE screen,UINT first,UINT last)
+{
+    typedef HMENU (WINAPI *Menu)(HANDLE,UINT,UINT);
+    Menu proc=(Menu)local_console("ConsoleMenuControl");
+    return proc?proc(screen,first,last):NULL;
+}
+BOOL WINAPI SetConsoleKeyShortcuts(BOOL on,BYTE mask,APPKEY *list,DWORD count)
+{
+    typedef BOOL (WINAPI *Shortcut)(BOOL,BYTE,APPKEY *,DWORD);
+    Shortcut proc=(Shortcut)local_console("SetConsoleKeyShortcuts");
+    return proc && proc(on,mask,list,count);
+}
+void WINAPI SetLastConsoleEventActive(void)
+{
+    typedef VOID (WINAPI *Activate)(void);
+    Activate activate=(Activate)local_console("SetLastConsoleEventActive");
+    SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
+    if(activate)activate();
 }

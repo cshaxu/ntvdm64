@@ -1,66 +1,69 @@
 #include "native_return.h"
-#include "wow_user_native_call.h"
 #include "wow_user_session_binding.h"
+#include "wow_user_native_call.h"
 
-VOID WINAPI wow_original_task_retire_async(void);
 VOID WINAPI WowOriginalFreeTask(void *);
-VOID WINAPI W32FreeTask(PVOID p)
-{
-    wow_user_runtime_thread *t=wow_user_runtime_current();
-    BOOL prior=t&&t->resource_cleanup_live;
-    if(t)t->resource_cleanup_live=TRUE;
-    __try{wow_original_task_retire_async();WowOriginalFreeTask(p);}
-    __finally{if(t)t->resource_cleanup_live=prior;}
-}
-/* ConvertMenuItems16 stores a nonempty owner-draw label as a 16:16
- * value, without a terminating WCHAR. USER32 would walk into the next
- * item and retain a pointer to the temporary conversion buffer. */
-static HMENU converted_menu(const WORD **cursor,BOOL popup)
-{
-    HMENU m=popup?CreatePopupMenu():CreateMenu();
-    if(!m)return NULL;
-    UINT flags;
-    do{
-        flags=*(*cursor)++;
-        UINT_PTR id=(flags&MF_POPUP)?0:*(*cursor)++;
-        LPCWSTR label=*cursor;
-        if((flags&MF_OWNERDRAW)&&!*label){label=NULL;(*cursor)++;}
-        else if(flags&MF_OWNERDRAW){
-            label=(LPCWSTR)(UINT_PTR)*(const DWORD UNALIGNED *)label;
-            *cursor+=2;
-        }else *cursor+=lstrlenW(label)+1;
-        HMENU child=NULL;
-        if(flags&MF_POPUP){
-            child=converted_menu(cursor,TRUE);
-            if(!child){DestroyMenu(m);return NULL;}
-            id=(UINT_PTR)child;
-        }
-        if(!AppendMenuW(m,flags&~MF_END,id,label)){
-            if(child)DestroyMenu(child);
-            DestroyMenu(m);return NULL;
-        }
-    }while(!(flags&MF_END));
-    return m;
-}
-HMENU WINAPI wow_user_load_menu_indirect(const MENUTEMPLATE *menu)
-{
-    const WORD *header=(const WORD *)menu;
-    if(!header)return NULL;
-    if(header[0])return LoadMenuIndirectW(menu);
-    const WORD *start=header+2+(header[1]+1)/2,*p=start;
-    for(int levels=1;levels;){
-        WORD flags=*p++;
-        if(flags&MF_OWNERDRAW)return converted_menu(&start,FALSE);
-        if(flags&MF_POPUP)++levels;
-        else ++p;
-        if(flags&MF_END)--levels;
-        p+=lstrlenW(p)+1;
+VOID WINAPI wow_original_task_retire_async(void);
+VOID WINAPI W32FreeTask(PVOID task) {
+    wow_user_runtime_thread *owner = wow_user_runtime_current();
+    BOOL nested = owner && owner->resource_cleanup_live;
+    __try {
+        if (owner) owner->resource_cleanup_live = TRUE;
+        wow_original_task_retire_async();
+        WowOriginalFreeTask(task);
+    } __finally {
+        if (owner) owner->resource_cleanup_live = nested;
     }
-    return LoadMenuIndirectW(menu);
 }
-ULONG __cdecl WOWSysErrorBox(LPSTR,LPSTR,USHORT,USHORT,USHORT);
-ULONG __cdecl wow_user_sys_error_box(LPSTR title,LPSTR message,USHORT a,USHORT b,USHORT c3)
-{
-    WOW_NATIVE_RETURN(WOWSysErrorBox(title,message,a,b,c3),
+/* ConvertMenuItems16 represents owner-drawn payloads as packed far pointers. */
+static HMENU read_items(const WORD **stream, BOOL nested) {
+    HMENU result = nested ? CreatePopupMenu() : CreateMenu();
+    if (!result) return NULL;
+    for (;;) {
+        const WORD *p = *stream;
+        WORD style = *p++;
+        BOOL popup = (style & MF_POPUP) != 0;
+        UINT_PTR item = popup ? 0 : *p++;
+        PCWSTR text = p;
+        if (!(style & MF_OWNERDRAW)) p += lstrlenW(text)+1;
+        else if (*p) {
+            text = (PCWSTR)(UINT_PTR)MAKELONG(p[0],p[1]);
+            p += 2;
+        } else { text = NULL; ++p; }
+        *stream = p;
+        if (popup) {
+            item = (UINT_PTR)read_items(stream,TRUE);
+            if (!item) break;
+        }
+        if (!AppendMenuW(result,style & ~MF_END,item,text)) {
+            if (popup) DestroyMenu((HMENU)item);
+            break;
+        }
+        if (style & MF_END) return result;
+    }
+    DestroyMenu(result);
+    return NULL;
+}
+HMENU WINAPI wow_user_load_menu_indirect(const MENUTEMPLATE *data) {
+    if (!data) return NULL;
+    const WORD *p = (const WORD *)data;
+    if (!*p) {
+        p += 2 + (p[1]+1)/2;
+        const WORD *first = p;
+        unsigned depth = 1;
+        while (depth) {
+            WORD style = *p++;
+            if (style & MF_OWNERDRAW) return read_items(&first,FALSE);
+            if (style & MF_END) --depth;
+            if (style & MF_POPUP) ++depth;
+            else ++p;
+            p += lstrlenW(p)+1;
+        }
+    }
+    return LoadMenuIndirectW(data);
+}
+ULONG __cdecl WOWSysErrorBox(PSTR,PSTR,USHORT,USHORT,USHORT);
+ULONG __cdecl wow_user_sys_error_box(PSTR title,PSTR text,USHORT first,USHORT second,USHORT third) {
+    WOW_NATIVE_RETURN(WOWSysErrorBox(title,text,first,second,third),
         wow_user_native_call_failed("hard-error-native-entry",GetLastError()),"hard-error-native-return")
 }

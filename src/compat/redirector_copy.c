@@ -1,33 +1,28 @@
 #include "compat/include/mvdm_redirector_guest_copy.h"
 #include <lmerr.h>
-/* VDMREDIR enters VrDllInitialize directly, without CRT heap startup. */
-
 int mvdm_redirector_worker_copy_from(WORD,WORD,uint8_t *,uint32_t);
 int mvdm_redirector_worker_copy_to(WORD,WORD,const uint8_t *,uint32_t);
 
-BOOL mvdm_redirector_cd_name_target(WORD seg,WORD off,unsigned index,uint32_t *target)
+BOOL mvdm_redirector_cd_name_target(WORD s,WORD o,unsigned i,uint32_t *dest)
 {
-    uint32_t fields[3];
-    if(index>=3 || !mvdm_redirector_worker_copy_from(seg,off,(BYTE *)fields,(index+1)*sizeof(*fields)))
-        return FALSE;
-    *target=fields[index];
+    DWORD pointers[3];
+    if(i>=ARRAYSIZE(pointers))return FALSE;
+    if(!mvdm_redirector_worker_copy_from(s,o,(BYTE *)pointers,sizeof(DWORD)*(1+i)))return FALSE;
+    *dest=pointers[i];
     return TRUE;
 }
-BOOL mvdm_redirector_copy_ansi_to_guest(WORD seg,WORD off,const char *src,DWORD length)
+BOOL mvdm_redirector_copy_ansi_to_guest(WORD s,WORD o,const char *str,DWORD bytes)
+{ return bytes && str && mvdm_redirector_worker_copy_to(s,o,(const BYTE *)str,bytes); }
+DWORD mvdm_redirector_copy_wide_to_guest(WORD s,WORD o,PCWSTR text,DWORD capacity)
 {
-    return src && length && mvdm_redirector_worker_copy_to(seg,off,(const BYTE *)src,length);
-}
-DWORD mvdm_redirector_copy_wide_to_guest(WORD seg,WORD off,const WCHAR *src,DWORD limit)
-{
-    if(!src)return ERROR_INVALID_ADDRESS;
-    int n=WideCharToMultiByte(CP_OEMCP,0,src,-1,NULL,0,NULL,NULL);
-    if(!n)return GetLastError();
-    if((DWORD)n>limit)return NERR_BufTooSmall;
-    char *buffer=LocalAlloc(LMEM_FIXED,n);
-    if(!buffer)return ERROR_NOT_ENOUGH_MEMORY;
-    DWORD result=NERR_Success;
-    if(!WideCharToMultiByte(CP_OEMCP,0,src,-1,buffer,n,NULL,NULL))result=GetLastError();
-    else if(!mvdm_redirector_copy_ansi_to_guest(seg,off,buffer,n))result=ERROR_INVALID_ADDRESS;
-    LocalFree(buffer);
-    return result;
+    if(!text)return ERROR_INVALID_ADDRESS;
+    int bytes=WideCharToMultiByte(CP_OEMCP,0,text,-1,NULL,0,NULL,NULL);
+    if(!bytes)return GetLastError();
+    if(capacity<(DWORD)bytes)return NERR_BufTooSmall;
+    LPSTR local=LocalAlloc(LMEM_FIXED,bytes);
+    if(!local)return ERROR_NOT_ENOUGH_MEMORY;
+    int n=WideCharToMultiByte(CP_OEMCP,0,text,-1,local,bytes,NULL,NULL);
+    DWORD rc=!n?GetLastError():mvdm_redirector_copy_ansi_to_guest(s,o,local,n)?0:ERROR_INVALID_ADDRESS;
+    LocalFree(local);
+    return rc;
 }

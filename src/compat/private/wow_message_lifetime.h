@@ -16,8 +16,7 @@ void WINAPI wow_message_release32(LPWM32MSGPARAMEX);
 void WINAPI wow_message_free16(DWORD *,BOOL);
 void WINAPI wow_message_unwind16(LPMSGPARAMEX);
 void WINAPI wow_message_unwind32(LPWM32MSGPARAMEX);
-static inline void wow_message_finish32(LPWM32MSGPARAMEX frame,wow_message_stack *guard)
-{
-    __try { wow_message_unwind32(frame); }
-    __finally { wow_message_stack_leave(guard,AbnormalTermination()); }
+static inline void wow_message_finish32(LPWM32MSGPARAMEX msg,wow_message_stack *stack) {
+    __try {wow_message_unwind32(msg);}
+    __finally {wow_message_stack_leave(stack,AbnormalTermination());}
 }

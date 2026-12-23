@@ -1,183 +1,181 @@
-#include <windows.h>
-#include <stdlib.h>
-#include "compat/include/host_context.h"
 #include "compat/include/physical_mapping_host.h"
+#include "compat/include/host_context.h"
 #include "compat/include/mvdm_cpu_access.h"
+#include "compat/include/nt_memory_win32.h"
+#include <stdlib.h>
 #pragma comment(lib,"OneCore.lib")
 
-enum { page=4096,frame=4*page,low=1024*1024,slots=low/frame };
+enum {PAGE_BYTES=4096,EMS_BYTES=16384,CONVENTIONAL=1<<20,FRAMES=CONVENTIONAL/EMS_BYTES};
+#define INVALID_RANGE ((LONG)0xc000000d)
 typedef struct guest_arena {
-    BYTE *base, **external;
     HANDLE section;
-    ULONG size,pool,length;
-    ULONG alias[slots];
-    BYTE mapped[slots];
-} arena;
-static arena *current(void)
+    BYTE *start;
+    ULONG bytes,ems,capacity;
+    struct {ULONG offset; BOOL live;} view[FRAMES];
+    BYTE **external;
+} Space;
+
+static Space *space(void)
 {
-    compat_host_context *h=compat_host_context_current();
-    return h?h->physical_mapping:NULL;
+    compat_host_context *ctx=compat_host_context_current();
+    return ctx?ctx->physical_mapping:NULL;
 }
-static void dispose(void *opaque)
+static void release_space(void *owner)
 {
-    compat_host_context *h=opaque;
-    arena *a=h->physical_mapping;
-    if(!a)return;
-    h->physical_mapping=NULL;
-    if(a->base) {
-        for(ULONG offset=0;offset<a->size;) {
-            MEMORY_BASIC_INFORMATION info;
-            BYTE *p=a->base+offset;
-            if(!VirtualQuery(p,&info,sizeof(info)))break;
-            offset+=info.RegionSize;
-            if(info.Type==MEM_MAPPED)UnmapViewOfFile(p);
-            else if(info.State==MEM_RESERVE)VirtualFree(p,0,MEM_RELEASE);
+    compat_host_context *ctx=owner;
+    Space *s=ctx->physical_mapping;
+    if(!s)return;
+    ctx->physical_mapping=NULL;
+    if(s->start){
+        BYTE *p=s->start;
+        MEMORY_BASIC_INFORMATION region;
+        while(p<s->start+s->bytes && VirtualQuery(p,&region,sizeof region)){
+            if(region.Type==MEM_MAPPED)UnmapViewOfFile(p);
+            else if(region.State==MEM_RESERVE)VirtualFree(p,0,MEM_RELEASE);
+            p+=region.RegionSize;
         }
     }
-    if(a->section)CloseHandle(a->section);
-    free(a->external);
-    free(a);
+    if(s->section)CloseHandle(s->section);
+    free(s->external);
+    free(s);
 }
 void mvdm_softpc_physical_mapping_release(void)
 {
-    if(current())dispose(compat_host_context_current());
+    if(space())release_space(compat_host_context_current());
 }
-static void *map(arena *a,ULONG where,ULONG from,ULONG size)
+static BOOL attach(Space *s,ULONG at,ULONG offset,ULONG bytes)
 {
-    return MapViewOfFile3(a->section,GetCurrentProcess(),a->base+where,from,size,
-        MEM_REPLACE_PLACEHOLDER,PAGE_READWRITE,NULL,0);
+    return MapViewOfFile3(s->section,GetCurrentProcess(),s->start+at,offset,bytes,
+        MEM_REPLACE_PLACEHOLDER,PAGE_READWRITE,NULL,0)!=NULL;
 }
-void *mvdm_softpc_physical_arena_allocate(uint32_t size)
+void *mvdm_softpc_physical_arena_allocate(uint32_t bytes)
 {
-    compat_host_context *h=compat_host_context_current();
-    if(!h || h->physical_mapping || size<0x110000 || size%page)return NULL;
-    arena *a=calloc(1,sizeof(*a));
-    if(!a)return NULL;
-    h->physical_mapping=a;
-    a->size=size;
-    a->external=calloc(size/page,sizeof(BYTE *));
-    if(!a->external)goto fail;
-    a->section=CreateFileMappingW(INVALID_HANDLE_VALUE,NULL,PAGE_READWRITE,0,size,NULL);
-    if(!a->section)goto fail;
-    a->base=VirtualAlloc2(GetCurrentProcess(),NULL,size,MEM_RESERVE|MEM_RESERVE_PLACEHOLDER,PAGE_NOACCESS,NULL,0);
-    if(!a->base)goto fail;
-    for(unsigned i=0;i<slots;i++) {
-        ULONG offset=i*frame;
-        if(!VirtualFree(a->base+offset,frame,MEM_RELEASE|MEM_PRESERVE_PLACEHOLDER) ||
-           !map(a,offset,offset,frame))goto fail;
-        a->mapped[i]=1;
+    compat_host_context *ctx=compat_host_context_current();
+    if(!ctx || ctx->physical_mapping || bytes%PAGE_BYTES || bytes<0x110000)return NULL;
+    Space *s=calloc(1,sizeof *s);
+    if(!s)return NULL;
+    ctx->physical_mapping=s;
+    s->bytes=bytes;
+    s->external=calloc(bytes/PAGE_BYTES,sizeof *s->external);
+    if(!s->external)goto failed;
+    s->section=CreateFileMappingW(INVALID_HANDLE_VALUE,NULL,PAGE_READWRITE,0,bytes,NULL);
+    if(!s->section)goto failed;
+    s->start=VirtualAlloc2(GetCurrentProcess(),NULL,bytes,MEM_RESERVE_PLACEHOLDER|MEM_RESERVE,PAGE_NOACCESS,NULL,0);
+    if(!s->start)goto failed;
+    for(unsigned i=0;i<FRAMES;i++){
+        ULONG at=i*EMS_BYTES;
+        if(!VirtualFree(s->start+at,EMS_BYTES,MEM_PRESERVE_PLACEHOLDER|MEM_RELEASE))goto failed;
+        if(!attach(s,at,at,EMS_BYTES))goto failed;
+        s->view[i].offset=at;
+        s->view[i].live=TRUE;
     }
-    if(!map(a,low,low,size-low) || !compat_host_context_register(h,dispose,h))goto fail;
-    return a->base;
-fail:
-    dispose(h);
+    if(attach(s,CONVENTIONAL,CONVENTIONAL,bytes-CONVENTIONAL) &&
+       compat_host_context_register(ctx,release_space,ctx))return s->start;
+failed:
+    release_space(ctx);
     return NULL;
 }
-void *mvdm_softpc_physical_arena_initial_commit(void *p,uint32_t size)
+void *mvdm_softpc_physical_arena_initial_commit(void *base,uint32_t bytes)
 {
-    arena *a=current();
-    return a && a->base==p && size<=a->size?p:NULL;
+    Space *s=space();
+    return s && bytes<=s->bytes && base==s->start?base:NULL;
 }
-void VdmSetPhysRecStructs(ULONG host,ULONG guest,ULONG size)
+void VdmSetPhysRecStructs(ULONG host,ULONG guest,ULONG bytes)
 {
-    arena *a=current();
-    if(!a || guest>=a->size || size>a->size-guest || guest%page)return;
-    for(ULONG i=0;i<size;i+=page)
-        a->external[(guest+i)/page]=host==(ULONG)(a->base+guest)?NULL:(BYTE *)(host+i);
+    Space *s=space();
+    if(!s || guest%PAGE_BYTES || guest>=s->bytes || s->bytes-guest<bytes)return;
+    BYTE **pages=s->external+guest/PAGE_BYTES;
+    BOOL native=(ULONG_PTR)(s->start+guest)==host;
+    for(ULONG pos=0;pos<bytes;pos+=PAGE_BYTES)
+        *pages++=native?NULL:(BYTE *)(ULONG_PTR)(host+pos);
 }
 int mvdm_softpc_physical_mapping_resolve(uint32_t addr,uint8_t **out)
 {
-    arena *a=current();
-    BYTE *p=a && addr<a->size?a->external[addr/page]:NULL;
-    *out=p?p+(addr%page):NULL;
-    return p!=NULL;
+    Space *s=space();
+    *out=NULL;
+    if(!s || addr>=s->bytes)return 0;
+    BYTE *page=s->external[addr/PAGE_BYTES];
+    if(page)*out=page+addr%PAGE_BYTES;
+    return page!=NULL;
 }
-static int replace(arena *a,unsigned i,ULONG from,int present)
+/* A decommitted frame keeps its source so that recommit restores the alias. */
+static LONG remap(Space *s,ULONG i,ULONG offset,BOOL live)
 {
-    if(a->mapped[i]&&!UnmapViewOfFile2(GetCurrentProcess(),a->base+i*frame,MEM_PRESERVE_PLACEHOLDER))return 0;
-    a->mapped[i]=0;
-    if(present && !map(a,i*frame,from,frame)) {
-        if(!map(a,i*frame,a->alias[i]?a->alias[i]:i*frame,frame))
-            mvdm_cpu_access_current()->fatal_mapping_error(GetLastError());
-        a->mapped[i]=1;
-        return 0;
+    ULONG dest=i*EMS_BYTES;
+    if(s->view[i].live && !UnmapViewOfFile2(GetCurrentProcess(),s->start+dest,MEM_PRESERVE_PLACEHOLDER))
+        return INVALID_RANGE;
+    if(live && !attach(s,dest,offset,EMS_BYTES)){
+        s->view[i].live=attach(s,dest,s->view[i].offset,EMS_BYTES);
+        if(!s->view[i].live)mvdm_cpu_access_current()->fatal_mapping_error(GetLastError());
+        return INVALID_RANGE;
     }
-    a->mapped[i]=(BYTE)present;
-    a->alias[i]=from==i*frame?0:from;
-    return 1;
+    s->view[i].offset=offset;
+    s->view[i].live=live;
+    return 0;
 }
-#define bad ((LONG)0xc000000d)
-LONG VdmMapDosMemory(ULONG dst,ULONG src,ULONG count)
+LONG VdmMapDosMemory(ULONG dest,ULONG src,ULONG pages)
 {
-    arena *a=current();
-    if(!a || !a->length || count!=4 || dst>=low/page || dst%4 || src>=a->size/page ||
-        src*page<a->pool || src*page-a->pool>=a->length || (src*page-a->pool)%frame)return bad;
-    return replace(a,dst/4,src*page,1)?0:bad;
+    Space *s=space();
+    if(!s || pages!=4 || dest%4 || dest/4>=FRAMES || src>=s->bytes/PAGE_BYTES)return INVALID_RANGE;
+    ULONG delta=src*PAGE_BYTES-s->ems;
+    if(delta>=s->capacity || delta%EMS_BYTES)return INVALID_RANGE;
+    return remap(s,dest/4,src*PAGE_BYTES,TRUE);
 }
-LONG VdmUnmapDosMemory(ULONG dst,ULONG count)
+LONG VdmUnmapDosMemory(ULONG dest,ULONG pages)
 {
-    arena *a=current();
-    if(!a || count!=4 || dst>=low/page || dst%4)return bad;
-    return replace(a,dst/4,dst*page,1)?0:bad;
+    Space *s=space();
+    if(!s || dest%4 || dest/4>=FRAMES || pages!=4)return INVALID_RANGE;
+    return remap(s,dest/4,dest*PAGE_BYTES,TRUE);
 }
-int32_t mvdm_softpc_ems_pool_create(ULONG *out,uint32_t size)
+int32_t mvdm_softpc_ems_pool_create(ULONG *base,uint32_t bytes)
 {
-    arena *a=current();
-    if(!a || !out || !size || size%frame || a->length)return bad;
-    LONG status=mvdm_cpu_access_current()->allocate_virtual_memory(out,size,FALSE);
-    if(status<0)return status;
-    a->pool=*out;
-    a->length=size;
-    ZeroMemory(a->base+a->pool,size);
+    Space *s=space();
+    if(!s || s->capacity || !base || !bytes || bytes%EMS_BYTES)return INVALID_RANGE;
+    LONG rc=mvdm_cpu_access_current()->allocate_virtual_memory(base,bytes,FALSE);
+    if(rc<0)return rc;
+    s->ems=*base;
+    s->capacity=bytes;
+    ZeroMemory(s->start+s->ems,bytes);
     return 0;
 }
 void mvdm_softpc_ems_pool_destroy(uint32_t base)
 {
-    arena *a=current();
-    if(!a || !a->length || base!=a->pool)return;
-    a->length=0;
-    mvdm_cpu_access_current()->free_virtual_memory(base);
-}
-static int change(void *p,uint32_t n,int commit)
-{
-    arena *a=current();
-    if(!a || !n)return 0;
-    uintptr_t off=(uintptr_t)p-(uintptr_t)a->base;
-    if(off>=a->size || n>a->size-off)return 0;
-    if(!a->length || off+n<=a->pool || off>=a->pool+a->length)return 1;
-    if(off<a->pool || off+n>a->pool+a->length || (off-a->pool)%frame || n%frame) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return 0;
+    Space *s=space();
+    if(s && s->capacity && s->ems==base){
+        s->capacity=0;
+        mvdm_cpu_access_current()->free_virtual_memory(base);
     }
-    for(unsigned i=0;i<slots;i++)if(a->alias[i]>=off && a->alias[i]<off+n &&
-        !replace(a,i,a->alias[i],commit))return 0;
-    if(!commit) ZeroMemory(p,n);
-    return 1;
 }
-#include "compat/include/nt_memory_win32.h"
-static int in_heap(void *p)
+static BOOL owns(Space *s,void *p){return s && (uintptr_t)p-(uintptr_t)s->start<s->bytes;}
+static void *pages_in(Space *s,void *p,SIZE_T bytes,BOOL commit)
 {
-    arena *a=current();
-    return a && (uintptr_t)p-(uintptr_t)a->base<a->size;
-}
-static int page_span(void *p,SIZE_T size,int commit)
-{
-    uintptr_t addr=(uintptr_t)p, first=addr&~(uintptr_t)4095;
-    if(!size || size>UINTPTR_MAX-addr || addr+size>UINTPTR_MAX-4095u) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return 0;
+    uintptr_t mask=PAGE_BYTES-1,ptr=(uintptr_t)p;
+    if(bytes && bytes<=UINTPTR_MAX-ptr && ptr+bytes<=UINTPTR_MAX-mask){
+        ULONG first=(ULONG)((ptr&~mask)-(uintptr_t)s->start);
+        SIZE_T end=((ptr+bytes+mask)&~mask)-(uintptr_t)s->start;
+        if(end>s->bytes)return NULL;
+        if(!s->capacity || end<=s->ems || first>=s->ems+s->capacity)return s->start+first;
+        if(first>=s->ems && end<=s->ems+s->capacity && !((first-s->ems)%EMS_BYTES) && !((end-first)%EMS_BYTES)){
+            for(unsigned i=0;i<FRAMES;i++){
+                ULONG src=s->view[i].offset;
+                if(src>=first && src<end && remap(s,i,src,commit))return NULL;
+            }
+            if(!commit)ZeroMemory(s->start+first,end-first);
+            return s->start+first;
+        }
     }
-    SIZE_T span=((addr+size+4095u)&~(uintptr_t)4095)-first;
-    return span<=UINT32_MAX && change((void *)first,(uint32_t)span,commit);
+    SetLastError(ERROR_INVALID_PARAMETER);
+    return NULL;
 }
-LPVOID WINAPI mvdm_nt_memory_virtual_alloc(LPVOID p,SIZE_T n,DWORD type,DWORD prot)
+LPVOID WINAPI mvdm_nt_memory_virtual_alloc(LPVOID p,SIZE_T bytes,DWORD type,DWORD protection)
 {
-    if(type==MEM_COMMIT && prot==PAGE_READWRITE && in_heap(p))
-        return page_span(p,n,1)?(void *)((uintptr_t)p&~(uintptr_t)4095):NULL;
-    return VirtualAlloc(p,n,type,prot);
+    Space *s=space();
+    if(type==MEM_COMMIT && protection==PAGE_READWRITE && owns(s,p))return pages_in(s,p,bytes,TRUE);
+    return VirtualAlloc(p,bytes,type,protection);
 }
-BOOL WINAPI mvdm_nt_memory_virtual_free(LPVOID p,SIZE_T n,DWORD type)
+BOOL WINAPI mvdm_nt_memory_virtual_free(LPVOID p,SIZE_T bytes,DWORD type)
 {
-    if(type==MEM_DECOMMIT && in_heap(p))return page_span(p,n,0);
-    return VirtualFree(p,n,type);
+    Space *s=space();
+    if(type==MEM_DECOMMIT && owns(s,p))return pages_in(s,p,bytes,FALSE)!=NULL;
+    return VirtualFree(p,bytes,type);
 }

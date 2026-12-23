@@ -1,186 +1,173 @@
 #include <nt.h>
-#include "compat/include/guest_fs.h"
 #include "compat/include/host_context.h"
-#include "compat/include/command_native_child.h"
+#include "compat/include/guest_fs.h"
+#include "compat/include/mvdm_vm_capture.h"
+#include "compat/include/mvdm_vm_text.h"
 #include <strsafe.h>
 
 typedef struct native_capture {
-    char command[MAX_PATH],tail[124],cwd[MAX_PATH],guest[MAX_PATH];
-    char mapped[MAX_PATH*2+4],environment[32768];
-    ULONG streams[3];
-    unsigned service,drive;
-    size_t env_bytes;
-} child;
+    mvdm_command_capture_view view;
+    char text[MAX_PATH],guest[MAX_PATH],cwd[MAX_PATH],args[124],resolved[2*MAX_PATH+4],vars[32768];
+} capture;
 
-static child *current(void)
+static BOOL invalid(DWORD rc){SetLastError(rc);return FALSE;}
+static BOOL read_guest(DWORD base,WORD segment,WORD offset,void *dst,DWORD size)
 {
-    compat_host_context *h=compat_host_context_current();
-    return h?h->mvdm_command_native_child:NULL;
+    const compat_command_services *ops=compat_command_current_services();
+    mvdm_guest_location address={segment,offset,TRUE};
+    mvdm_guest_location_lease mem;
+    if(!ops || size>0x10000u-offset || !ops->acquire_vm(&address,base,size,GUEST_MEMORY_ACCESS_READ,&mem))
+        return invalid(ERROR_INVALID_ADDRESS);
+    memcpy(dst,mem.bytes,size);
+    return ops->release_location(&mem,FALSE) || invalid(ERROR_INVALID_ADDRESS);
 }
-static void cleanup(void *arg)
+static BOOL read_text(const mvdm_command_capture_input *in,PSTR dst)
 {
-    compat_host_context *h=arg;
-    if(h&&h->mvdm_command_native_child){
-        free(h->mvdm_command_native_child);
-        h->mvdm_command_native_child=NULL;
+    if(in->host_command)return !strcpy_s(dst,MAX_PATH,in->host_command);
+    DWORD base=in->vm_linear_base;
+    if(!read_guest(base,in->command_segment,in->command_offset,dst,124))return FALSE;
+    char *cr=memchr(dst,'\r',124);
+    if(!cr)return invalid(ERROR_BAD_FORMAT);
+    mvdm_guest_location address={in->command_segment,(WORD)(in->command_offset+(cr-dst)),TRUE};
+    mvdm_guest_location_lease mem;
+    const compat_command_services *ops=compat_command_current_services();
+    if(!ops->acquire_vm(&address,base,1,GUEST_MEMORY_ACCESS_WRITE,&mem))return invalid(ERROR_INVALID_ADDRESS);
+    *mem.bytes=0;*cr=0;
+    return ops->release_location(&mem,TRUE) || invalid(ERROR_INVALID_ADDRESS);
+}
+static size_t environment_size(DWORD base,WORD segment,WORD offset,char *block)
+{
+    DWORD limit=min(32768u,65536u-offset);
+    for(DWORD pos=0;pos<limit;){
+        DWORD bytes=min(limit-pos,256u);
+        if(!read_guest(base,segment,(WORD)(offset+pos),block+pos,bytes))return 0;
+        DWORD stop=pos+bytes;
+        for(;pos<stop;pos++)if(pos && !block[pos-1] && !block[pos])return pos+1;
     }
+    return invalid(limit==32768?ERROR_BAD_ENVIRONMENT:ERROR_INVALID_ADDRESS);
 }
-void mvdm_command_native_child_finish(void){cleanup(compat_host_context_current());}
-
-static int fail(DWORD err){SetLastError(err);return 0;}
-static int read_at(DWORD base,WORD seg,WORD off,void *out,DWORD n,BOOL consume)
+BOOL mvdm_command_capture_create(const mvdm_command_capture_input *in,capture **result)
 {
-    const compat_command_services *s=compat_command_current_services();
-    mvdm_guest_location loc={seg,off,1};
-    mvdm_guest_location_lease p;
-    if(!s||n>65536u-off||!s->acquire_vm(&loc,base,n,GUEST_MEMORY_ACCESS_READ,&p))
-        return fail(ERROR_INVALID_ADDRESS);
-    memcpy(out,p.bytes,n);
-    char *end=consume?memchr(out,'\r',n):NULL;
-    if(!s->release_location(&p,FALSE))return fail(ERROR_INVALID_ADDRESS);
-    if(!consume)return TRUE;
-    if(!end)return fail(ERROR_BAD_FORMAT);
-    loc.offset+=(WORD)(end-(char *)out);
-    if(!s->acquire_vm(&loc,base,1,GUEST_MEMORY_ACCESS_WRITE,&p))return fail(ERROR_INVALID_ADDRESS);
-    *end=*p.bytes=0;
-    return s->release_location(&p,TRUE)||fail(ERROR_INVALID_ADDRESS);
+    if(!result)return invalid(ERROR_INVALID_PARAMETER);
+    *result=NULL;
+    if(!in || in->service>MVDM_COMMAND_SERVICE_EXECUTE || in->default_drive>25)return invalid(ERROR_INVALID_PARAMETER);
+    if(in->host_command && strnlen(in->host_command,MAX_PATH)==MAX_PATH)return invalid(ERROR_BAD_FORMAT);
+    capture *c=calloc(1,sizeof *c);
+    if(!c)return invalid(ERROR_NOT_ENOUGH_MEMORY);
+    mvdm_command_capture_view *v=&c->view;
+    v->command=c->text;v->environment=c->vars;v->directory=c->guest;
+    v->default_drive=in->default_drive;v->service=in->service;
+    if(read_guest(in->vm_linear_base,in->standard_segment,in->standard_offset,v->standard_handles,sizeof v->standard_handles))
+        v->environment_bytes=environment_size(in->vm_linear_base,in->environment_segment,in->environment_offset,c->vars);
+    if(v->environment_bytes && read_text(in,c->text)){*result=c;return TRUE;}
+    DWORD error=GetLastError();free(c);return invalid(error);
 }
-static size_t read_environment(DWORD base,WORD seg,WORD off,PSTR env)
+BOOL mvdm_command_capture_read(const capture *c,mvdm_command_capture_view *view)
 {
-    DWORD i=0;
-    while(i<32768){
-        DWORD count=min(256,65536u-off-i);
-        if(!count||!read_at(base,seg,(WORD)(off+i),env+i,count,FALSE))return fail(ERROR_INVALID_ADDRESS);
-        for(;count;--count,++i)if(i&&!env[i]&&!env[i-1])return i+1;
+    if(!view || !c)return invalid(ERROR_INVALID_PARAMETER);
+    *view=c->view;return TRUE;
+}
+void mvdm_command_capture_destroy(capture *c){free(c);}
+static capture *pending(void)
+{
+    compat_host_context *ctx=compat_host_context_current();
+    return ctx?ctx->mvdm_command_native_child:NULL;
+}
+static void detach_child(void *arg)
+{
+    compat_host_context *ctx=arg;
+    if(!ctx)return;
+    mvdm_command_capture_destroy(ctx->mvdm_command_native_child);
+    ctx->mvdm_command_native_child=NULL;
+}
+void mvdm_command_native_child_finish(void){detach_child(compat_host_context_current());}
+static BOOL bind_child(mvdm_command_capture_input in)
+{
+    compat_host_context *ctx=compat_host_context_current();
+    if(!ctx || ctx->mvdm_command_native_child || !compat_host_context_register(ctx,detach_child,ctx))return invalid(ERROR_INVALID_STATE);
+    capture *c;
+    if(!mvdm_command_capture_create(&in,&c))return FALSE;
+    WCHAR dos[MAX_PATH],host[MAX_PATH];
+    if(guest_directory_pair((BYTE)in.default_drive,dos,host) && guest_host_ansi(host,c->cwd,sizeof c->cwd) &&
+        WideCharToMultiByte(CP_ACP,0,dos,-1,c->guest,sizeof c->guest,NULL,NULL)){
+        ctx->mvdm_command_native_child=c;return TRUE;
     }
-    return fail(ERROR_BAD_ENVIRONMENT);
+    DWORD err=GetLastError();free(c);return invalid(err);
 }
-static BOOL cwd_pair(child *c,BYTE drive)
-{
-    WCHAR dos[MAX_PATH],physical[MAX_PATH];
-    return guest_directory_pair(drive,dos,physical)&&
-        guest_host_ansi(physical,c->cwd,MAX_PATH)&&
-        WideCharToMultiByte(CP_ACP,0,dos,-1,c->guest,MAX_PATH,NULL,NULL);
-}
-BOOL mvdm_command_capture_create(const mvdm_command_capture_input *i,child **out)
-{
-    if(!out)return fail(ERROR_INVALID_PARAMETER);
-    *out=NULL;
-    if(!i||i->default_drive>=26||i->service>MVDM_COMMAND_SERVICE_EXECUTE)return fail(ERROR_INVALID_PARAMETER);
-    if(i->host_command&&strnlen(i->host_command,MAX_PATH)>=MAX_PATH)return fail(ERROR_BAD_FORMAT);
-    child *c=calloc(1,sizeof(*c));
-    if(!c)return fail(ERROR_NOT_ENOUGH_MEMORY);
-    DWORD base=i->vm_linear_base;
-    c->service=i->service;c->drive=i->default_drive;
-    if(!read_at(base,i->standard_segment,i->standard_offset,c->streams,sizeof(c->streams),FALSE)||
-        !(c->env_bytes=read_environment(base,i->environment_segment,i->environment_offset,c->environment))||
-        (!i->host_command&&!read_at(base,i->command_segment,i->command_offset,c->command,124,TRUE))){
-        DWORD error=GetLastError();free(c);return fail(error);
-    }
-    if(i->host_command)strcpy_s(c->command,MAX_PATH,i->host_command);
-    *out=c;
-    return TRUE;
-}
-BOOL mvdm_command_capture_read(const child *c,mvdm_command_capture_view *v)
-{
-    if(!c||!v)return fail(ERROR_INVALID_PARAMETER);
-    v->command=c->command;v->environment=c->environment;v->environment_bytes=c->env_bytes;
-    v->directory=c->guest;v->service=c->service;v->default_drive=c->drive;
-    memcpy(v->standard_handles,c->streams,sizeof(c->streams));
-    return TRUE;
-}
-void mvdm_command_capture_destroy(child *c){free(c);}
-static int capture(PCSTR host,WORD ds,WORD si,WORD es,WORD eo,WORD ss,WORD bp,BYTE drive)
-{
-    compat_host_context *h=compat_host_context_current();
-    if(!h||current()||!compat_host_context_register(h,cleanup,h))return fail(ERROR_INVALID_STATE);
-    mvdm_command_capture_input input={host,0,ds,si,es,eo,ss,bp,drive,host?MVDM_COMMAND_SERVICE_INTERACTIVE:MVDM_COMMAND_SERVICE_NONE};
-    child *c;
-    if(!mvdm_command_capture_create(&input,&c))return FALSE;
-    if(!cwd_pair(c,drive)){DWORD e=GetLastError();free(c);return fail(e);}
-    h->mvdm_command_native_child=c;
-    return TRUE;
-}
+int mvdm_command_native_child_capture_host_command(PCSTR cmd,WORD es,WORD eo,WORD ss,WORD bp,BYTE drive)
+{return cmd && bind_child((mvdm_command_capture_input){cmd,0,0,0,es,eo,ss,bp,drive,MVDM_COMMAND_SERVICE_INTERACTIVE});}
 int mvdm_command_native_child_capture_guest(WORD ds,WORD si,WORD es,WORD eo,WORD ss,WORD bp,BYTE drive)
-{return capture(NULL,ds,si,es,eo,ss,bp,drive);}
-int mvdm_command_native_child_capture_host_command(PCSTR host,WORD es,WORD eo,WORD ss,WORD bp,BYTE drive)
-{return host&&capture(host,0,0,es,eo,ss,bp,drive);}
-PCSTR mvdm_command_native_child_command(void){child *c=current();return c?c->command:NULL;}
-PCSTR mvdm_command_native_child_environment(void){child *c=current();return c?c->environment:NULL;}
-int mvdm_command_native_child_execute(PCSTR cmd)
+{return bind_child((mvdm_command_capture_input){NULL,0,ds,si,es,eo,ss,bp,drive,MVDM_COMMAND_SERVICE_NONE});}
+PCSTR mvdm_command_native_child_command(void){capture *c=pending();return c?c->view.command:NULL;}
+PCSTR mvdm_command_native_child_environment(void){capture *c=pending();return c?c->view.environment:NULL;}
+int mvdm_command_native_child_execute(PCSTR exe)
 {
-    child *c=current();
-    if(!c||!cmd||strnlen(cmd,MAX_PATH)>=MAX_PATH||strlen(c->command)>=sizeof(c->tail))
-        return fail(ERROR_BAD_FORMAT);
-    strcpy_s(c->tail,sizeof(c->tail),c->command);
-    strcpy_s(c->command,MAX_PATH,cmd);
-    c->service=MVDM_COMMAND_SERVICE_EXECUTE;
-    return TRUE;
+    capture *c=pending();
+    if(!c || !exe || strnlen(exe,MAX_PATH)==MAX_PATH || strlen(c->text)>=sizeof c->args)return invalid(ERROR_BAD_FORMAT);
+    memcpy(c->args,c->text,strlen(c->text)+1);
+    memmove(c->text,exe,strlen(exe)+1);
+    c->view.service=MVDM_COMMAND_SERVICE_EXECUTE;return TRUE;
 }
-void mvdm_command_native_child_apply(compat_command_child_request *request)
+void mvdm_command_native_child_apply(compat_command_child_request *r)
 {
-    child *c=current();
-    if(!c)return;
-    if(!c->service&&*c->mapped)request->command=c->mapped;
-    request->directory=c->cwd;
-    request->guest_directory=c->guest;
-    request->service=c->service;
-    request->service_tail=c->service==MVDM_COMMAND_SERVICE_EXECUTE?c->tail:NULL;
+    capture *c=pending();
+    if(c){
+        r->directory=c->cwd;r->guest_directory=c->guest;r->service=c->view.service;
+        r->service_tail=r->service==MVDM_COMMAND_SERVICE_EXECUTE?c->args:NULL;
+        if(!r->service && c->resolved[0])r->command=c->resolved;
+    }
 }
 const ULONG *mvdm_command_native_child_prepare_launch(void)
 {
-    child *c=current();
+    capture *c=pending();
     if(!c){SetLastError(ERROR_INVALID_STATE);return NULL;}
-    if(!c->service&&compat_guest_fs_active()){
-        if(guest_map_command(c->command,c->environment,CP_OEMCP,c->mapped,sizeof(c->mapped)))return NULL;
-    }
-    return c->streams;
+    if(!c->view.service && compat_guest_fs_active() &&
+        guest_map_command(c->text,c->vars,CP_OEMCP,c->resolved,sizeof c->resolved))return NULL;
+    return c->view.standard_handles;
 }
 BOOL mvdm_command_native_child_is_dos(WORD ds,WORD si,WORD es)
 {
-    DWORD saved=GetLastError(),type;
-    char cmd[124],env[32768];
-    WCHAR path[MAX_PATH];
-    BOOL yes=FALSE;
-    if(read_at(0,ds,si,cmd,sizeof(cmd),FALSE)&&read_environment(0,es,0,env)){
-        char *end=memchr(cmd,'\r',sizeof(cmd));
-        if(end){*end=0;yes=guest_executable(cmd,env,CP_OEMCP,path)&&GetBinaryTypeW(path,&type)&&type==SCS_DOS_BINARY;}
-    }
-    SetLastError(saved);
-    return yes;
+    DWORD error=GetLastError(),type;
+    char line[124],vars[32768];
+    WCHAR image[MAX_PATH];
+    char *cr=read_guest(0,ds,si,line,sizeof line)?memchr(line,'\r',sizeof line):NULL;
+    if(cr)*cr=0;
+    BOOL dos=cr && environment_size(0,es,0,vars) && guest_executable(line,vars,CP_OEMCP,image) &&
+             GetBinaryTypeW(image,&type) && type==SCS_DOS_BINARY;
+    SetLastError(error);return dos;
 }
-#include "compat/include/mvdm_vm_capture.h"
-#include "compat/include/mvdm_vm_text.h"
-
-DWORD mvdm_vm_command_snapshot(uint32_t address,uint32_t bytes,child **capture,ntvdm_vm_text **text)
+DWORD mvdm_vm_command_snapshot(uint32_t address,uint32_t size,capture **cmd,ntvdm_vm_text **text)
 {
-    DWORD d[5],f[18];
+    struct {DWORD regs,base,cwd,frame,length;} desc;
+    DWORD regs[18];
     BYTE op;
-    char dir[64],comspec[MAX_PATH];
-    if(!capture||!text)return ERROR_INVALID_PARAMETER;
-    *capture=NULL;*text=NULL;
-    if(bytes!=sizeof(d))return ERROR_INVALID_DATA;
-    if(!read_at(address,0,0,d,sizeof(d),FALSE)||!read_at(d[0],0,0,f,sizeof(f),FALSE)||
-       !read_at(d[1],(WORD)f[10],(WORD)(f[9]-1),&op,1,FALSE)||
-       !read_at(d[2],0,0,dir,sizeof(dir),FALSE))return ERROR_INVALID_ADDRESS;
-    if(op!=8&&op!=10)return ERROR_INVALID_FUNCTION;
-    if(!memchr(dir,0,sizeof(dir)))return ERROR_BAD_PATHNAME;
-    mvdm_command_capture_input input={NULL,d[1],(WORD)f[15],(WORD)f[1],(WORD)f[14],0,(WORD)f[13],(WORD)f[2],(BYTE)f[7],0};
-    if(op==10||((f[7]>>8)&255)){
-        DWORD n=GetEnvironmentVariableA("COMSPEC",comspec,MAX_PATH);
-        if(!n||n>=MAX_PATH)return ERROR_BAD_ENVIRONMENT;
-        input.service=op==10?MVDM_COMMAND_SERVICE_INTERACTIVE:MVDM_COMMAND_SERVICE_EXECUTE;
-        if(op==10)input.host_command=comspec;
+    char dir[64],shell[MAX_PATH];
+    if(!cmd || !text)return ERROR_INVALID_PARAMETER;
+    *cmd=NULL;*text=NULL;
+    if(size!=sizeof desc)return ERROR_INVALID_DATA;
+    if(!read_guest(address,0,0,&desc,size) || !read_guest(desc.regs,0,0,regs,sizeof regs) ||
+       !read_guest(desc.base,(WORD)regs[10],(WORD)(regs[9]-1),&op,1) ||
+       !read_guest(desc.cwd,0,0,dir,sizeof dir))return ERROR_INVALID_ADDRESS;
+    if(op!=10 && op!=8)return ERROR_INVALID_FUNCTION;
+    if(!memchr(dir,0,sizeof dir))return ERROR_BAD_PATHNAME;
+    mvdm_command_capture_input in={.vm_linear_base=desc.base,.default_drive=(BYTE)regs[7],
+        .command_segment=(WORD)regs[15],.command_offset=(WORD)regs[1],.environment_segment=(WORD)regs[14],
+        .standard_segment=(WORD)regs[13],.standard_offset=(WORD)regs[2]};
+    if(op==10 || (regs[7]&0xff00)){
+        DWORD n=GetEnvironmentVariableA("COMSPEC",shell,sizeof shell);
+        if(!n || n>=sizeof shell)return ERROR_BAD_ENVIRONMENT;
+        in.service=MVDM_COMMAND_SERVICE_EXECUTE;
+        if(op==10){in.service=MVDM_COMMAND_SERVICE_INTERACTIVE;in.host_command=shell;}
     }
-    if(d[4]<sizeof(ntvdm_vm_text_header)||d[4]>sizeof(ntvdm_vm_text_header)+2*160*96)return ERROR_INVALID_DATA;
-    mvdm_guest_location_lease frame;
-    const compat_command_services *s=compat_command_current_services();
-    mvdm_guest_location linear={0,0,1};
-    if(!s->acquire_vm(&linear,d[3],d[4],GUEST_MEMORY_ACCESS_READ,&frame))return ERROR_INVALID_ADDRESS;
-    DWORD error=ntvdm_vm_text_create(frame.bytes,d[4],text);
-    if(!s->release_location(&frame,0))error=ERROR_INVALID_ADDRESS;
-    if(!error&&!mvdm_command_capture_create(&input,capture))error=GetLastError();
-    if(error){ntvdm_vm_text_destroy(*text);*text=NULL;return error;}
-    StringCchPrintfA((*capture)->guest,MAX_PATH,"%c:\\%s",'A'+input.default_drive,dir);
-    return 0;
+    if(desc.length<sizeof(ntvdm_vm_text_header) || desc.length-sizeof(ntvdm_vm_text_header)>160*96*2)return ERROR_INVALID_DATA;
+    const compat_command_services *ops=compat_command_current_services();
+    mvdm_guest_location loc={0,0,TRUE};
+    mvdm_guest_location_lease bytes;
+    if(!ops->acquire_vm(&loc,desc.frame,desc.length,GUEST_MEMORY_ACCESS_READ,&bytes))return ERROR_INVALID_ADDRESS;
+    DWORD rc=ntvdm_vm_text_create(bytes.bytes,desc.length,text);
+    if(!ops->release_location(&bytes,FALSE))rc=ERROR_INVALID_ADDRESS;
+    if(!rc && !mvdm_command_capture_create(&in,cmd))rc=GetLastError();
+    if(rc){ntvdm_vm_text_destroy(*text);*text=NULL;}
+    else StringCchPrintfA((*cmd)->guest,MAX_PATH,"%c:\\%s",'A'+in.default_drive,dir);
+    return rc;
 }

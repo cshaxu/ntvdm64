@@ -98,7 +98,7 @@ fixture(worker-io-connection CL test/worker-base/connection_test.c src/worker-ba
 # The guest TEB implementation is portable. Its production thread startup and
 # x86 PEB layout are not part of the dual-architecture RTL/printer fixtures.
 ntvdm_source_projection(guest-teb.c "${NTVDM_REPO}/src/compat/private/guest_threads.c"
-  "guest_teb_view *guest_current_teb(void)" "#undef ExitThread"
+  "static __declspec(thread) guest_teb_view local_teb;" "static int ready;"
   "#include \"compat/include/opennt_support_thread.h\"\n#undef NtCurrentTeb\n" TRUE)
 fixture_objects(rtl_input "${CMAKE_BINARY_DIR}/guest-teb.c")
 fixture(rtl-counted-oem CL test/compat/rtl_counted_oem_test.c src/compat/private/guest_oem.c src/compat/private/guest_fs.c @rtl_input)

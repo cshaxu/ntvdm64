@@ -1,6 +1,4 @@
 #pragma once
 #include <windows.h>
-static inline SHORT ntvdm_console_return_height(SHORT n)
-{
-    return n<=23?22:n<=26?25:n<=35?28:n<=46?43:50;
-}
+static inline SHORT ntvdm_console_return_height(SHORT lines)
+{ return lines>=47?50:lines>=36?43:lines>=27?28:lines>=24?25:22; }

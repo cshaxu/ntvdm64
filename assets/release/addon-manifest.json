@@ -352,11 +352,11 @@
     },
     {
       "path" : "src/compat/private/ntrtl.h",
-      "sha256" : "91de72fd3c984dba74e6777687849fc57c3fda406b7bd71ac0cbe5c224bff54c"
+      "sha256" : "fc808071ad3ccb3742907c34ea318d5bed5f661d17030370c28e46f3be3cf56d"
     },
     {
       "path" : "src/compat/private/winbasep.h",
-      "sha256" : "f700e1377fa97ca88aedca8e25d317691ca44fd0b848506b87c52630cdf125aa"
+      "sha256" : "754c2806b4009d7a6ebc3dd60c77bfded8436a757c9902df5119b65549ea38bb"
     },
     {
       "path" : "src/addon/win9x-drv/w9xlfn/dll/w9xlfn.c",
@@ -391,7 +391,7 @@
     }
   ]
 ,
-"sha256":"792D9FF654A799FCD09B5080A8BAF4C026AF040A0ECF0B8082C9F64CEA136BFF"}
+"sha256":"5406D20A95B201D914E02C190BC057F4A0E176F6E0716ACDF5862A78E3474BE0"}
 ,
 {
   "acceptance" : "candidate",

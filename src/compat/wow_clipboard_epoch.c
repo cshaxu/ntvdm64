@@ -1,12 +1,12 @@
 #include <windows.h>
 #include "compat/include/wow_clipboard_epoch.h"
-
-void WINAPI wow_clipboard_opened(void (WINAPI *clear)(void))
-{
-    static DWORD sequence;
-    DWORD current = GetClipboardSequenceNumber(), owner = 0;
-    if (sequence == current) return;
-    sequence = current;
-    GetWindowThreadProcessId(GetClipboardOwner(), &owner);
-    if (owner != GetCurrentProcessId()) clear();
+void WINAPI wow_clipboard_opened(void (WINAPI *invalidate)(void)) {
+    static DWORD seen;
+    DWORD serial = GetClipboardSequenceNumber();
+    if (serial != seen) {
+        DWORD pid = 0;
+        seen = serial;
+        GetWindowThreadProcessId(GetClipboardOwner(), &pid);
+        if (GetCurrentProcessId() != pid) invalidate();
+    }
 }

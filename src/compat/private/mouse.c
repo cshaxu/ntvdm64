@@ -1,129 +1,110 @@
 #include "compat/include/mvdm_softpc_mouse_bridge.h"
 #include <limits.h>
-
-typedef mvdm_mouse_input_sample sample;
-typedef mvdm_mouse_bridge bridge;
-#define CAP MVDM_MOUSE_INPUT_CAPACITY
-
-static int fits(LONGLONG n) { return n>=LONG_MIN && n<=LONG_MAX; }
-int mvdm_mouse_input_push(mvdm_mouse_input *q,const sample *in)
-{
-    unsigned tail=(q->head+q->count)%CAP;
-    if (q->count>16 && in->action==CONSOLE_MOUSE_MOVE) {
-        sample *p=q->samples+(tail+CAP-1)%CAP;
-        LONGLONG x=(LONGLONG)p->dx+in->dx,y=(LONGLONG)p->dy+in->dy;
-        if (p->action==in->action && p->buttons==in->buttons &&
-            p->width==in->width && p->height==in->height && fits(x) && fits(y)) {
-            p->dx=(LONG)x; p->dy=(LONG)y; return 1;
+typedef mvdm_mouse_bridge Mouse;
+typedef mvdm_mouse_input_sample Motion;
+enum { slots=MVDM_MOUSE_INPUT_CAPACITY };
+static int in_range(LONGLONG value){return value==(LONG)value;}
+static LONG limit(LONGLONG value){return (LONG)max(SHRT_MIN,min(value,SHRT_MAX));}
+SHORT mvdm_mouse_coordinate_delta(LONG current,LONG amount){return (SHORT)(limit((LONGLONG)current+amount)-current);}
+int mvdm_mouse_input_push(mvdm_mouse_input *queue,const Motion *event){
+    unsigned index=(queue->count+queue->head)%slots;
+    if(event->action==CONSOLE_MOUSE_MOVE && queue->count>16){
+        Motion *last=&queue->samples[index?index-1:slots-1];
+        if(last->action==CONSOLE_MOUSE_MOVE && last->buttons==event->buttons &&
+           event->width==last->width && event->height==last->height){
+            LONGLONG dx=(LONGLONG)event->dx+last->dx,dy=(LONGLONG)event->dy+last->dy;
+            if(in_range(dx) && in_range(dy)){last->dx=(LONG)dx;last->dy=(LONG)dy;return 1;}
         }
     }
-    if(q->count==CAP)return 0;
-    q->samples[tail]=*in;
-    q->count++;
+    if(queue->count==slots)return 0;
+    queue->samples[index]=*event;queue->count++;
     return 1;
 }
-static LONG clip(LONG n){return n<SHRT_MIN?SHRT_MIN:n>SHRT_MAX?SHRT_MAX:n;}
-SHORT mvdm_mouse_coordinate_delta(LONG pos,LONG delta) {return (SHORT)(clip(pos+delta)-pos);}
-int mvdm_mouse_input_take(mvdm_mouse_input *q,sample *out)
-{
-    sample *p=q->samples+q->head;
-    if(!q->count)return 0;
-    *out=*p;
-    p->dx-=(out->dx=clip(p->dx));
-    p->dy-=(out->dy=clip(p->dy));
-    if(!p->dx && !p->dy) {
-        q->head=(q->head+1)%CAP; q->count--;
-        q->delivered_buttons=p->buttons;
+int mvdm_mouse_input_take(mvdm_mouse_input *queue,Motion *event){
+    if(!queue->count)return 0;
+    Motion *first=&queue->samples[queue->head];
+    *event=*first;
+    event->dx=limit(first->dx);event->dy=limit(first->dy);
+    first->dx-=event->dx;first->dy-=event->dy;
+    if(first->dx || first->dy)event->buttons=queue->delivered_buttons;
+    else{
+        queue->delivered_buttons=first->buttons;
+        queue->count--;queue->head=(queue->head+1)%slots;
     }
-    out->buttons=q->delivered_buttons;
     return 1;
 }
-int console_mouse_input_valid(const console_mouse_input *m)
-{
-    console_frame_mouse_input f={m->dx,m->dy,m->width,m->height,0,(BYTE)m->buttons,(BYTE)m->action};
-    return console_frame_mouse_input_valid(&f);
+int console_mouse_input_valid(const console_mouse_input *event){
+    console_frame_mouse_input wire={event->dx,event->dy,event->width,event->height,0,(BYTE)event->buttons,(BYTE)event->action};
+    return console_frame_mouse_input_valid(&wire);
 }
-DWORD mvdm_softpc_mouse_submit(bridge *s,const console_mouse_input *m)
-{
-    sample in={m->dx,m->dy,m->buttons,m->action,m->width,m->height};
-    DWORD status=0;
-    if(!console_mouse_input_valid(m))return ERROR_INVALID_DATA;
-    if(!s || !s->services)return ERROR_INVALID_STATE;
-    s->services->lock();
-    if(s->submitted==(m->action==CONSOLE_MOUSE_ENTER))status=ERROR_INVALID_STATE;
-    else if(!mvdm_mouse_input_push(&s->queue,&in))status=ERROR_BUFFER_OVERFLOW;
-    else {
-        s->submitted=m->action!=CONSOLE_MOUSE_LEAVE;
-        s->services->interrupt();
-    }
-    s->services->unlock();
-    return status;
+DWORD mvdm_softpc_mouse_submit(Mouse *m,const console_mouse_input *event){
+    if(!console_mouse_input_valid(event))return ERROR_INVALID_DATA;
+    if(!m || !m->services)return ERROR_INVALID_STATE;
+    Motion next={event->dx,event->dy,event->buttons,event->action,event->width,event->height};
+    m->services->lock();
+    DWORD rc=m->submitted==(next.action==CONSOLE_MOUSE_ENTER)?ERROR_INVALID_STATE:
+        mvdm_mouse_input_push(&m->queue,&next)?0:ERROR_BUFFER_OVERFLOW;
+    if(!rc){m->submitted=next.action!=CONSOLE_MOUSE_LEAVE;m->services->interrupt();}
+    m->services->unlock();
+    return rc;
 }
-DWORD mvdm_softpc_mouse_receive(const INPUT_RECORD *r)
-{
-    console_mouse_input m;
-    if(!r || r->EventType!=CONSOLE_INPUT_RELATIVE_MOUSE)return ERROR_INVALID_DATA;
-    memcpy(&m,&r->Event,sizeof m);
-    return mvdm_softpc_mouse_submit(mvdm_softpc_mouse_current(),&m);
+DWORD mvdm_softpc_mouse_receive(const INPUT_RECORD *record){
+    if(!record || record->EventType!=CONSOLE_INPUT_RELATIVE_MOUSE)return ERROR_INVALID_DATA;
+    console_mouse_input event;
+    memcpy(&event,&record->Event,sizeof event);
+    return mvdm_softpc_mouse_submit(mvdm_softpc_mouse_current(),&event);
 }
-DWORD mvdm_softpc_mouse_capacity(bridge *s)
-{
-    unsigned n;
-    if(!s)return CAP;
-    s->services->lock();
-    n=CAP-s->queue.count;
-    if(!n && s->input_ready)ResetEvent(s->input_ready);
-    s->services->unlock();
-    return n;
+DWORD mvdm_softpc_mouse_capacity(Mouse *m){
+    if(!m)return slots;
+    m->services->lock();
+    DWORD available=slots-m->queue.count;
+    if(!available && m->input_ready)ResetEvent(m->input_ready);
+    m->services->unlock();
+    return available;
 }
-int mvdm_softpc_mouse_pending(bridge *s){return s && s->queue.count;}
-int mvdm_softpc_mouse_route_active(void)
-{
-    bridge *s=mvdm_softpc_mouse_current();
-    int active;
-    if(!s)return 0;
-    s->services->lock(); active=s->active; s->services->unlock();
+int mvdm_softpc_mouse_pending(Mouse *m){return m && m->queue.count!=0;}
+int mvdm_softpc_mouse_route_active(void){
+    Mouse *m=mvdm_softpc_mouse_current();
+    if(!m)return 0;
+    m->services->lock();
+    int active=m->active;
+    m->services->unlock();
     return active;
 }
-void mvdm_softpc_mouse_reset(bridge *s)
-{
-    if(s->input_ready && s->queue.count==CAP)SetEvent(s->input_ready);
-    memset(&s->queue,0,sizeof(*s)-offsetof(bridge,queue));
+void mvdm_softpc_mouse_leave(Mouse *m){m->active=0;m->rx=m->ry=0;m->width=m->height=0;}
+void mvdm_softpc_mouse_reset(Mouse *m){
+    if(m->queue.count==slots && m->input_ready)SetEvent(m->input_ready);
+    ZeroMemory(&m->queue,sizeof m->queue);
+    m->submitted=0;mvdm_softpc_mouse_leave(m);
 }
-void mvdm_softpc_mouse_cancel(bridge *s)
-{
-    if(!s)return;
-    int held=s->submitted;
-    mvdm_softpc_mouse_reset(s);
-    s->active=s->submitted=held;
+void mvdm_softpc_mouse_cancel(Mouse *m){
+    if(m){
+        int entered=m->submitted;
+        mvdm_softpc_mouse_reset(m);
+        m->submitted=m->active=entered;
+    }
 }
-void mvdm_softpc_mouse_leave(bridge *s)
-{
-    s->active=s->rx=s->ry=s->width=s->height=0;
-}
-DWORD mvdm_softpc_mouse_prepare(bridge *s,LONG x,LONG y)
-{
-    if(!mvdm_softpc_mouse_pending(s))return 0;
-    sample *p=&s->queue.samples[s->queue.head];
-    if(!p->width || p->action!=CONSOLE_MOUSE_MOVE)return 0;
-    if(x<=0 || y<=0)return ERROR_INVALID_DATA;
-    LONGLONG a=(LONGLONG)x*p->dx+(s->width==p->width?s->rx:0);
-    LONGLONG b=(LONGLONG)y*p->dy+(s->height==p->height?s->ry:0);
-    if(!fits(a/p->width)||!fits(b/p->height))return ERROR_ARITHMETIC_OVERFLOW;
-    s->width=p->width; s->height=p->height;
-    s->rx=(LONG)(a%p->width); s->ry=(LONG)(b%p->height);
-    p->dx=(LONG)(a/p->width); p->dy=(LONG)(b/p->height);
-    p->width=p->height=0;
+DWORD mvdm_softpc_mouse_prepare(Mouse *m,LONG width,LONG height){
+    if(!mvdm_softpc_mouse_pending(m))return 0;
+    Motion *next=m->queue.samples+m->queue.head;
+    if(next->action!=CONSOLE_MOUSE_MOVE || !next->width)return 0;
+    if(width<1 || height<1)return ERROR_INVALID_DATA;
+    LONGLONG x=(LONGLONG)next->dx*width,y=(LONGLONG)next->dy*height;
+    if(m->width==next->width)x+=m->rx;
+    if(m->height==next->height)y+=m->ry;
+    if(!in_range(x/next->width) || !in_range(y/next->height))return ERROR_ARITHMETIC_OVERFLOW;
+    m->width=next->width;m->height=next->height;
+    m->rx=(LONG)(x%m->width);m->ry=(LONG)(y%m->height);
+    *next=(Motion){(LONG)(x/m->width),(LONG)(y/m->height),next->buttons,next->action};
     return 0;
 }
-int mvdm_softpc_mouse_next(bridge *s,sample *out)
-{
-    if(!s)return 0;
-    if(!mvdm_mouse_input_take(&s->queue,out)){
-        *out=(sample){0,0,s->queue.delivered_buttons,CONSOLE_MOUSE_MOVE};
-        return s->active;
+int mvdm_softpc_mouse_next(Mouse *m,Motion *event){
+    if(!m)return 0;
+    if(mvdm_mouse_input_take(&m->queue,event)){
+        if(event->action==CONSOLE_MOUSE_ENTER)m->active=1;
+        if(m->queue.count+1==slots && m->input_ready)SetEvent(m->input_ready);
+        return 1;
     }
-    if(out->action==CONSOLE_MOUSE_ENTER)s->active=1;
-    if(s->input_ready && s->queue.count==CAP-1)SetEvent(s->input_ready);
-    return 1;
+    *event=(Motion){.action=CONSOLE_MOUSE_MOVE,.buttons=m->queue.delivered_buttons};
+    return m->active;
 }

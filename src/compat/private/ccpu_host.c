@@ -1,31 +1,23 @@
 #include "compat/include/mvdm_cpu_access.h"
-
 int verbose;
-void mvdm_keyboard_reset_pending_irq(int pending)
+
+void mvdm_keyboard_reset_pending_irq(int armed)
 {
-    if(pending){
-        const mvdm_cpu_access *cpu=mvdm_cpu_access_current();
-        cpu->delay_interrupt(1,0,INFINITE);
-        cpu->cancel_interrupt(0,1);
-    }
+    if(!armed)return;
+    const mvdm_cpu_access *machine=mvdm_cpu_access_current();
+    machine->delay_interrupt(1,0,INFINITE);
+    machine->cancel_interrupt(0,1);
 }
-void retrieve_descr_fields(BYTE *rights,ULONG *base,ULONG *limit,ULONG addr)
+void retrieve_descr_fields(BYTE *access,ULONG *address,ULONG *extent,ULONG index)
 {
-    USHORT attr;
-    mvdm_cpu_access_current()->descriptor_fields(addr,base,limit,&attr);
-    *rights=(BYTE)attr;
+    USHORT flags;
+    mvdm_cpu_access_current()->descriptor_fields(index,address,extent,&flags);
+    *access=LOBYTE(flags);
 }
-/* ADAPTER-SOFTPC-052: invalid vectors must stop at an actual processor breakpoint. */
-void EDL_fast_bop(ULONG immed) { (void)immed; __debugbreak(); }
-BYTE *c_sas_touch(ULONG addr,ULONG size)
-{
-    (void)addr;(void)size;
-    __debugbreak();__assume(0);
-}
-ULONG c_VirtualiseInstruction(ULONG a,unsigned b,ULONG c,ULONG d)
-{
-    (void)a;(void)b;(void)c;(void)d;
-    __debugbreak();__assume(0);
-}
-/* ADAPTER-SOFTPC-033 explicitly forbids yielding or scheduling at this hook. */
-void ActivityCheckAfterTimeSlice(void) {}
+/* Invalid CCPU vectors must break. The time slice hook never schedules. */
+void EDL_fast_bop(ULONG code){(void)code;__debugbreak();}
+BYTE *c_sas_touch(ULONG offset,ULONG length)
+{ (void)offset;(void)length;__debugbreak();__assume(0); }
+ULONG c_VirtualiseInstruction(ULONG pc,unsigned op,ULONG src,ULONG dst)
+{ (void)pc;(void)op;(void)src;(void)dst;__debugbreak();__assume(0); }
+void ActivityCheckAfterTimeSlice(void){}

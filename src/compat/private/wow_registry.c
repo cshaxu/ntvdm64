@@ -1,354 +1,299 @@
 #include <nt.h>
-#include <ctype.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
 #include <wchar.h>
 #include "compat/include/mvdm_shadow_registry.h"
 #include "compat/include/system_root.h"
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 #undef RegCloseKey
 
-typedef enum { PlainValue, QuotedValue, DeletedValue } ValueForm;
 typedef struct Value {
     struct Value *next;
-    char *name;
+    PSTR name;
+    PBYTE data;
     DWORD type, data_size;
-    ValueForm form;
-    BYTE *data;
+    enum { Raw, Quoted, Removed } encoding;
 } Value;
 typedef struct View {
     struct View *next;
-    HKEY handle,root;
-    char *path;
+    HKEY root, handle;
+    PSTR path;
     Value *values;
-    BOOL deleted;
+    BOOL hidden;
 } View;
-static View *openKeys;
-/* Share a DWORD identity with WSHELL. Never recycle on WOW DLL reload. */
-static DWORD serial=0xffff;
-static SRWLOCK lock = SRWLOCK_INIT;
-typedef struct {char *contents; DWORD base_size; View *keys;} shadow_image;
+typedef struct { View *keys; PSTR contents; DWORD base_size; } shadow_image;
 static shadow_image image;
-static const char shadow_overlay_header[]=";NTVDM64-OVERLAY-V1\r\n";
+static View *openKeys;
+static SRWLOCK views = SRWLOCK_INIT;
+static ULONG_PTR next_id = 65536;
+static const char shadow_overlay_header[] = ";NTVDM64-OVERLAY-V1\r\n";
+static const char hkcr[] = "HKEY_CLASSES_ROOT\\", hklm[] = "HKEY_LOCAL_MACHINE\\";
+static const char serial_path[] = "HARDWARE\\DEVICEMAP\\SERIALCOMM";
+static const WCHAR file_name[] = L"system32\\NTVDM.REG";
 
-static void clear_values(Value **head)
-{
-    while(*head){
-        Value *v=*head;
-        *head=v->next;
-        free(v);
+static void empty(Value *v) {
+    while (v) {
+        Value *item = v;
+        v = v->next;
+        free(item);
     }
 }
-
-static View *discard(View *key)
-{
-    View *next=key->next;
-    clear_values(&key->values);
-    free(key->path);free(key);
-    return next;
-}
-
-static void release_image(shadow_image *state)
-{
-    while(state->keys)state->keys=discard(state->keys);
-    free(state->contents);
-    *state=(shadow_image){0};
-}
-
-void ntvdm_shadow_registry_shutdown(void)
-{
-    while(openKeys)openKeys=discard(openKeys);
-    release_image(&image);
-}
-
-static Value **value_slot(View *key,PCSTR name)
-{
-    Value **p=&key->values;
-    while(*p && _stricmp((*p)->name,name))p=&(*p)->next;
-    return p;
-}
-
-static LONG put(View *key,PCSTR name,DWORD kind,const void *data,DWORD size,ValueForm form)
-{
-    Value **p=value_slot(key,name);
-    Value *old=*p;
-    if(!data)*p=old?old->next:NULL;
-    else{
-        size_t n=strlen(name)+1;
-        if(n>SIZE_MAX-sizeof(Value)||size>SIZE_MAX-sizeof(Value)-n)return ERROR_ARITHMETIC_OVERFLOW;
-        Value *v=malloc(sizeof(Value)+size+n);
-        if(!v)return ERROR_NOT_ENOUGH_MEMORY;
-        v->data=(BYTE *)(v+1);
-        v->name=(char *)v->data+size;
-        memcpy(v->name,name,n);
-        memcpy(v->data,data,size);
-        v->form=form;v->type=kind;v->data_size=size;v->next=old?old->next:NULL;
-        *p=v;
+static void dispose(View *list) {
+    while (list) {
+        View *item = list;
+        list = item->next;
+        empty(item->values);
+        free(item->path);
+        free(item);
     }
+}
+static void unload(shadow_image old) {
+    dispose(old.keys);
+    free(old.contents);
+}
+void ntvdm_shadow_registry_shutdown(void) {
+    dispose(openKeys);
+    openKeys = NULL;
+    unload(image);
+    image = (shadow_image){0};
+}
+static Value **named(Value **link, PCSTR field) {
+    for (; *link; link = &(*link)->next)
+        if (!_stricmp(field, (*link)->name)) break;
+    return link;
+}
+static void install(Value **link, Value *value) {
+    Value *old = *link, *tail = old ? old->next : NULL;
+    if (value) value->next = tail;
+    *link = value ? value : tail;
     free(old);
+}
+static LONG assign(Value **list, PCSTR field, DWORD type, const void *src, DWORD bytes, int encoding) {
+    Value **link = named(list, field);
+    Value *v = NULL;
+    if (src) {
+        size_t chars = strlen(field) + 1;
+        if ((ULONGLONG)chars + bytes + sizeof *v > SIZE_MAX) return ERROR_ARITHMETIC_OVERFLOW;
+        v = malloc(sizeof *v + chars + bytes);
+        if (!v) return ERROR_NOT_ENOUGH_MEMORY;
+        v->name = (PSTR)(v + 1);
+        v->data = (PBYTE)(v->name + chars);
+        v->encoding = encoding;
+        v->type = type;
+        v->data_size = bytes;
+        memcpy(v->name, field, chars);
+        memcpy(v->data, src, bytes);
+    }
+    install(link, v);
     return 0;
 }
-
-static const char classes[]="HKEY_CLASSES_ROOT\\";
-static View *overlay_key(PCSTR path,BOOL create)
-{
-    View **slot=&image.keys;
-    while(*slot && _stricmp((*slot)->path,path))slot=&(*slot)->next;
-    if(*slot || !create)return *slot;
-    View *key=calloc(1,sizeof(*key));
-    if(!key)return NULL;
-    key->path=_strdup(path);
-    if(!key->path){free(key);return NULL;}
-    return *slot=key;
+static View *section(PCSTR path, BOOL add) {
+    View **link = &image.keys;
+    for (; *link; link = &(*link)->next)
+        if (!_stricmp(path, (*link)->path)) return *link;
+    if (!add) return NULL;
+    View *v = calloc(1, sizeof *v);
+    if (v && !(v->path = _strdup(path))) { free(v); return NULL; }
+    return *link = v;
 }
-
-static char *base_text(void)
-{
-    char *s=malloc(image.base_size+1);
-    if(!s)return NULL;
-    if(image.base_size)memcpy(s,image.contents,image.base_size);
-    s[image.base_size]=0;
-    for(char *r=s,*w=s;;){
-        if(*r=='\\' && (r[1]=='\r'||r[1]=='\n')){r+=1+strspn(r+1,"\r\n \t");continue;}
-        if(!(*w++=*r++))return s;
+static int unhex(PSTR s, BOOL binary) {
+    size_t n = strlen(s);
+    if ((n & 1) || strspn(s, "0123456789ABCDEFabcdef") != n) return -1;
+    for (size_t i = 0; i < n; i += 2) {
+        char pair[3] = {s[i], s[i+1]};
+        s[i/2] = (char)strtoul(pair, NULL, 16);
+        if (!binary && !s[i/2]) return -1;
     }
+    s[n/2] = 0;
+    return (int)(n/2);
 }
-
-static int decode(char *s)
-{
-    int i=0;
-    char *dst=s;
-    while(*s){
-        if(!isxdigit((unsigned char)s[0])||!isxdigit((unsigned char)s[1]))return -1;
-        char byte[]={s[0],s[1],0};
-        dst[i++]=(char)strtoul(byte,NULL,16);
-        s+=2;
+static LONG decode_line(PSTR line) {
+    if (strncmp(line, ";K:", 3) && strncmp(line, ";V:", 3)) return ERROR_BAD_FORMAT;
+    if ((line[3] != '1' && line[3] != '0') || line[4] != ':') return ERROR_BAD_FORMAT;
+    BOOL remove = line[3] == '1';
+    PSTR path = line + 5, field = NULL, bytes = NULL;
+    DWORD type = 0;
+    int size = 0;
+    if (line[1] == 'V') {
+        if (strspn(path, "0123456789ABCDEFabcdef") != 8 || path[8] != ':') return ERROR_BAD_FORMAT;
+        type = strtoul(path, NULL, 16);
+        path += 9;
+        field = strchr(path, ':');
+        if (!field || !(bytes = strchr(field+1, ':'))) return ERROR_BAD_FORMAT;
+        *field++ = 0;
+        *bytes++ = 0;
+        if (unhex(field, FALSE) < 0 || (size = unhex(bytes, TRUE)) < 0) return ERROR_BAD_FORMAT;
     }
-    dst[i]=0;
-    return i;
+    if (unhex(path, FALSE) < 0 || _strnicmp(hkcr, path, sizeof hkcr-1)) return ERROR_BAD_FORMAT;
+    View *v = section(path + sizeof hkcr-1, TRUE);
+    if (!v) return ERROR_NOT_ENOUGH_MEMORY;
+    if (field) return assign(&v->values, field, type, bytes, size, remove ? Removed : Raw);
+    v->hidden = remove;
+    return 0;
 }
-
-static LONG parse_record(char *s)
-{
-    BOOL key=!strncmp(s,";K:",3);
-    if((!key && strncmp(s,";V:",3)) || (s[3]!='0' && s[3]!='1') || s[4]!=':')return ERROR_BAD_FORMAT;
-    BOOL deleted=s[3]=='1';
-    char *path=s+5,*name=NULL,*data=NULL;
-    DWORD type=0;
-    int length=0;
-    if(!key){
-        if(strspn(path,"0123456789abcdefABCDEF")!=8 || path[8]!=':')return ERROR_BAD_FORMAT;
-        type=strtoul(path,NULL,16);
-        path+=9;
-        name=strchr(path,':');
-        if(!name)return ERROR_BAD_FORMAT;
-        *name++=0;
-        data=strchr(name,':');
-        if(!data)return ERROR_BAD_FORMAT;
-        *data++=0;
-        int n=decode(name);
-        length=decode(data);
-        if(n<0 || n!=(int)strlen(name)||length<0)return ERROR_BAD_FORMAT;
+static LONG reload(void) {
+    WCHAR path[MAX_PATH];
+    LONG e = compat_product_path_w(file_name, path, MAX_PATH);
+    if (e) return e;
+    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_DELETE|FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) {
+        e = GetLastError();
+        return e == ERROR_FILE_NOT_FOUND ? 0 : e;
     }
-    int n=decode(path);
-    if(n<0 || n!=(int)strlen(path) || _strnicmp(path,classes,sizeof(classes)-1))return ERROR_BAD_FORMAT;
-    View *k=overlay_key(path+sizeof(classes)-1,TRUE);
-    if(!k)return ERROR_NOT_ENOUGH_MEMORY;
-    if(key){k->deleted=deleted;return 0;}
-    return put(k,name,type,data,(DWORD)length,deleted?DeletedValue:PlainValue);
-}
-
-/* Read only into an empty unpublished image under the commit lock. */
-static LONG read_image(void)
-{
-    WCHAR file[MAX_PATH];
-    LONG rc=compat_product_path_w(L"system32\\NTVDM.REG",file,MAX_PATH);
-    if(rc)return rc;
-    HANDLE h=CreateFileW(file,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);
-    if(h==INVALID_HANDLE_VALUE)return GetLastError()==ERROR_FILE_NOT_FOUND?0:GetLastError();
-    LARGE_INTEGER bytes;
-    DWORD got=0;
-    if(!GetFileSizeEx(h,&bytes))rc=GetLastError();
-    else if(bytes.QuadPart>65535)rc=ERROR_FILE_TOO_LARGE;
-    else if(!(image.contents=malloc(bytes.LowPart+1)))rc=ERROR_NOT_ENOUGH_MEMORY;
-    else if(!ReadFile(h,image.contents,bytes.LowPart,&got,NULL))rc=GetLastError();
-    else if(got!=bytes.LowPart || memchr(image.contents,0,got))rc=ERROR_BAD_FORMAT;
-    CloseHandle(h);
-    if(rc)return rc;
-    image.base_size=got;
-    image.contents[got]=0;
-    char *marker=strstr(image.contents,shadow_overlay_header);
-    if(!marker || (marker!=image.contents && marker[-1]!='\n'))return 0;
-    image.base_size=(DWORD)(marker-image.contents);
-    char *ctx;
-    for(char *s=strtok_s(marker+sizeof(shadow_overlay_header)-1,"\r\n",&ctx);s && !rc;s=strtok_s(NULL,"\r\n",&ctx))
-        rc=parse_record(s);
-    return rc;
-}
-
-static HANDLE enter_commit(void)
-{
-    HANDLE gate=CreateMutexW(NULL,FALSE,L"Local\\NTVDM64.Registry.Commit.1");
-    if(!gate)return NULL;
-    DWORD wait=WaitForSingleObject(gate,INFINITE);
-    if(wait==WAIT_FAILED){DWORD e=GetLastError();CloseHandle(gate);SetLastError(e);return NULL;}
-    return gate;
-}
-
-BOOL ntvdm_shadow_registry_initialize(void)
-{
-    HANDLE gate=enter_commit();
-    if(!gate)return FALSE;
-    LONG rc=read_image();
-    ReleaseMutex(gate);CloseHandle(gate);
-    if(rc){release_image(&image);SetLastError(rc);}
-    return !rc;
-}
-
-
-static LONG baseline(View *key,HKEY root,PCSTR path)
-{
-    HKEY h;
-    DWORD maxName,maxSize;
-    LONG rc=RegOpenKeyExA(root,path,0,KEY_QUERY_VALUE,&h);
-    if(rc)return rc;
-    rc=RegQueryInfoKeyA(h,NULL,NULL,NULL,NULL,NULL,NULL,NULL,&maxName,&maxSize,NULL,NULL);
-    if(!rc){
-        char *name=malloc(maxName+1);
-        BYTE *data=malloc(maxSize+1);
-        if(!name||!data)rc=ERROR_NOT_ENOUGH_MEMORY;
-        for(DWORD i=0;!rc;++i){
-            DWORD n=maxName+1,bytes=maxSize,kind;
-            rc=RegEnumValueA(h,i,name,&n,NULL,&kind,data,&bytes);
-            if(rc==ERROR_NO_MORE_ITEMS){rc=0;break;}
-            if(!rc)rc=put(key,name,kind,data,bytes,PlainValue);
-        }
-        free(data);free(name);
+    LARGE_INTEGER size;
+    DWORD n = 0;
+    if (!GetFileSizeEx(f, &size)) e = GetLastError();
+    else if (size.QuadPart > 65535) e = ERROR_FILE_TOO_LARGE;
+    else if (!(image.contents = malloc(size.LowPart + 1))) e = ERROR_NOT_ENOUGH_MEMORY;
+    else if (!ReadFile(f, image.contents, size.LowPart, &n, NULL)) e = GetLastError();
+    else if (n != size.LowPart || memchr(image.contents, 0, n)) e = ERROR_BAD_FORMAT;
+    CloseHandle(f);
+    if (e) return e;
+    image.contents[n] = 0;
+    image.base_size = n;
+    PSTR marker = strstr(image.contents, shadow_overlay_header), state;
+    if (marker && (marker == image.contents || marker[-1] == '\n')) {
+        image.base_size = (DWORD)(marker - image.contents);
+        PSTR tail = marker + sizeof shadow_overlay_header - 1;
+        for (PSTR s = strtok_s(tail, "\n\r", &state); s; s = strtok_s(NULL, "\n\r", &state))
+            if ((e = decode_line(s))) break;
     }
-    RegCloseKey(h);
-    return rc;
-}
-
-static LONG property(View *key,char *line)
-{
-    char *name=line,*p;
-    if(!strncmp(line,"@=",2)){*line=0;p=line+2;}
-    else if(*line=='"' && (p=strstr(++name,"\"="))){*p=0;p+=2;}
-    else return ERROR_INVALID_DATA;
-    if(!strcmp(p,"-"))return put(key,name,0,NULL,0,PlainValue);
-    if(*p=='"'){
-        char *src=p+1,*dst=p;
-        while(*src && *src!='"'){
-            if(*src=='\\' && src[1])++src;
-            *dst++=*src++;
-        }
-        if(*src!='"')return ERROR_INVALID_DATA;
-        *dst=0;
-        return put(key,name,REG_SZ,p,(DWORD)(dst-p+1),QuotedValue);
-    }
-    DWORD kind=REG_BINARY;
-    if(!_strnicmp(p,"dword:",6)){
-        char *end;
-        DWORD v=strtoul(p+6,&end,16);
-        return end==p+6||*end?ERROR_INVALID_DATA:put(key,name,REG_DWORD,&v,sizeof(v),PlainValue);
-    }
-    if(!_strnicmp(p,"hex:",4))p+=4;
-    else if(!_strnicmp(p,"hex(",4)){
-        char *end;
-        kind=strtoul(p+4,&end,16);
-        if(end==p+4||strncmp(end,"):",2))return ERROR_INVALID_DATA;
-        p=end+2;
-    }else return ERROR_INVALID_DATA;
-    BYTE *dest=(BYTE*)p;
-    DWORD n=0;
-    while(*p){
-        char *end;
-        DWORD b=strtoul(p,&end,16);
-        if(end==p||b>255||(*end && *end!=','))return ERROR_INVALID_DATA;
-        dest[n++]=(BYTE)b;
-        p=*end?end+1:end;
-    }
-    return put(key,name,kind,dest,n,PlainValue);
-}
-
-static PCSTR descendant(PCSTR parent,PCSTR path)
-{
-    size_t n=strlen(parent);
-    if(!n)return path;
-    return !_strnicmp(parent,path,n) && path[n]=='\\'?path+n+1:NULL;
-}
-
-/* A grandchild implies a parent even after the leaf is deleted. Only
- * an explicit deletion at this depth removes the parent itself. */
-static LONG append_child(View *names,PCSTR parent,PCSTR path,BOOL deleted)
-{
-    PCSTR p=descendant(parent,path);
-    if(!p || !*p)return 0;
-    size_t n=strcspn(p,"\\");
-    if(p[n]){
-        size_t ancestor=(size_t)(p-path)+n;
-        char *part=malloc(ancestor+1);
-        if(!part)return ERROR_NOT_ENOUGH_MEMORY;
-        memcpy(part,path,ancestor);part[ancestor]=0;
-        View *key=overlay_key(part,FALSE);
-        LONG rc=key && key->deleted?0:put(names,part+(p-path),0,"",0,PlainValue);
-        free(part);return rc;
-    }
-    return put(names,p,0,deleted?NULL:"",0,PlainValue);
-}
-
-/* Deletion needs both views of the same snapshot. Enumeration only
- * needs the section names and must not touch the host or parse values. */
-static LONG merge(View *key,HKEY root,PCSTR path,View *children,LONG rc)
-{
-    if(!image.contents || (rc && rc!=ERROR_FILE_NOT_FOUND && rc!=ERROR_PATH_NOT_FOUND))return rc;
-    char *text=base_text(),*context;
-    if(!text)return ERROR_NOT_ENOUGH_MEMORY;
-    PCSTR prefix=root==HKEY_LOCAL_MACHINE?"HKEY_LOCAL_MACHINE\\":classes;
-    size_t n=strlen(prefix);
-    BOOL match=FALSE;
-    LONG e=0;
-    for(char *s=strtok_s(text,"\r\n",&context);s && !e;s=strtok_s(NULL,"\r\n",&context)){
-        if(*s=='['){
-            match=FALSE;
-            BOOL deleted=s[1]=='-';
-            s+=1+deleted;
-            char *end=strrchr(s,']');
-            if(!end)continue;
-            *end=0;
-            if(_strnicmp(s,prefix,n))continue;
-            s+=n;
-            if(children)e=append_child(children,path,s,deleted);
-            if(!key)continue;
-            if(!_stricmp(s,path)){
-                match=!deleted;
-                if(deleted)clear_values(&key->values);
-                rc=deleted?ERROR_FILE_NOT_FOUND:0;
-            }else if(!deleted && root==HKEY_CLASSES_ROOT && descendant(path,s))rc=0;
-        }else if(match && (*s=='@'||*s=='"')){
-            e=property(key,s);
-        }
-    }
-    free(text);
-    if(e || root!=HKEY_CLASSES_ROOT)return e?e:rc;
-    if(children)for(View *k=image.keys;k;k=k->next){
-        e=append_child(children,path,k->path,k->deleted);
-        if(e)return e;
-    }
-    if(!key)return rc;
-    View *overlay=overlay_key(path,FALSE);
-    if(!overlay && rc)for(View *k=image.keys;k;k=k->next)
-        if(descendant(path,k->path))return 0;
-    if(!overlay)return rc;
-    if(overlay->deleted)return ERROR_FILE_NOT_FOUND;
-    for(Value *v=overlay->values;v && !e;v=v->next)
-        e=put(key,v->name,v->type,v->form==DeletedValue?NULL:v->data,v->data_size,PlainValue);
     return e;
 }
-
-static LONG load(View *key,HKEY root,PCSTR path,View *children)
-{
-    static PCSTR const allow[]={
+static LONG host_values(View *v) {
+    HKEY native;
+    LONG e = RegOpenKeyExA(v->root, v->path, 0, KEY_QUERY_VALUE, &native);
+    if (e) return e;
+    DWORD chars, capacity;
+    e = RegQueryInfoKeyA(native,NULL,NULL,NULL,NULL,NULL,NULL,NULL,&chars,&capacity,NULL,NULL);
+    if (!e) {
+        PSTR field = malloc(chars+1);
+        PBYTE data = malloc(capacity+1);
+        if (!field || !data) e = ERROR_NOT_ENOUGH_MEMORY;
+        for (DWORD i = 0; !e; ++i) {
+            DWORD len = chars+1, bytes = capacity, type;
+            e = RegEnumValueA(native,i,field,&len,NULL,&type,data,&bytes);
+            if (e == ERROR_NO_MORE_ITEMS) { e = 0; break; }
+            if (!e) e = assign(&v->values, field, type, data, bytes, Raw);
+        }
+        free(field);
+        free(data);
+    }
+    RegCloseKey(native);
+    return e;
+}
+static LONG parse_value(Value **out, PSTR text) {
+    PSTR field = "", p, end;
+    if (!strncmp(text, "@=", 2)) p = text+2;
+    else {
+        if (*text != '"' || !(end = strstr(text+1, "\"="))) return ERROR_INVALID_DATA;
+        field = text+1;
+        *end = 0;
+        p = end+2;
+    }
+    if (!strcmp(p,"-")) return assign(out,field,0,NULL,0,Raw);
+    if (*p == '"') {
+        PSTR start = p, w = p;
+        for (++p; *p && *p != '"'; ++p) {
+            if (*p == '\\' && p[1]) ++p;
+            *w++ = *p;
+        }
+        if (!*p) return ERROR_INVALID_DATA;
+        *w = 0;
+        return assign(out,field,REG_SZ,start,(DWORD)(w-start+1),Quoted);
+    }
+    if (!_strnicmp(p,"dword:",6)) {
+        DWORD number = strtoul(p+6,&end,16);
+        if (*end || end == p+6) return ERROR_INVALID_DATA;
+        return assign(out,field,REG_DWORD,&number,sizeof number,Raw);
+    }
+    DWORD type = REG_BINARY;
+    if (!_strnicmp(p,"hex:",4)) p += 4;
+    else {
+        if (_strnicmp(p,"hex(",4)) return ERROR_INVALID_DATA;
+        type = strtoul(p+4,&end,16);
+        if (end == p+4 || strncmp(end,"):",2)) return ERROR_INVALID_DATA;
+        p = end+2;
+    }
+    PBYTE data = (PBYTE)p;
+    DWORD count = 0;
+    while (*p) {
+        DWORD number = strtoul(p,&end,16);
+        if (number > 255 || p == end || (*end && *end != ',')) return ERROR_INVALID_DATA;
+        data[count++] = (BYTE)number;
+        p = end + (*end != 0);
+    }
+    return assign(out,field,type,data,count,Raw);
+}
+static LONG include_child(View *v, Value **names, PCSTR path, BOOL hidden, LONG *status) {
+    size_t n = strlen(v->path);
+    if (n && (_strnicmp(path,v->path,n) || path[n] != '\\')) return 0;
+    if (!hidden || section(path,FALSE)) *status = 0;
+    PCSTR child = path + n + (n != 0);
+    if (!names || !*child) return 0;
+    PCSTR slash = strchr(child,'\\');
+    if (!slash) return assign(names,child,0,hidden ? NULL : "",0,Raw);
+    size_t len = slash-path;
+    PSTR prefix = malloc(len+1);
+    if (!prefix) return ERROR_NOT_ENOUGH_MEMORY;
+    memcpy(prefix,path,len);
+    prefix[len] = 0;
+    View *parent = section(prefix,FALSE);
+    LONG e = parent && parent->hidden ? 0 : assign(names,prefix+(child-path),0,"",0,Raw);
+    free(prefix);
+    return e;
+}
+/* Collect immediate children without materializing unrelated host values. */
+static LONG project(View *v, Value **names, BOOL list_only) {
+    LONG status = list_only ? 0 : host_values(v);
+    if (!image.contents || (status && status != ERROR_FILE_NOT_FOUND && status != ERROR_PATH_NOT_FOUND))
+        return status;
+    PCSTR prefix = v->root == HKEY_CLASSES_ROOT ? hkcr : hklm;
+    PSTR text = malloc(image.base_size+1), ctx;
+    if (!text) return ERROR_NOT_ENOUGH_MEMORY;
+    PSTR w = text;
+    for (PSTR r = image.contents; r < image.contents+image.base_size;) {
+        if (*r == '\\' && (r[1] == '\n' || r[1] == '\r')) r += 1 + strspn(r+1,"\r\n \t");
+        else *w++ = *r++;
+    }
+    *w = 0;
+    BOOL selected = FALSE;
+    LONG e = 0;
+    for (PSTR s = strtok_s(text,"\r\n",&ctx); s && !e; s = strtok_s(NULL,"\r\n",&ctx)) {
+        if (*s != '[') {
+            if (selected && (*s == '"' || *s == '@')) e = parse_value(&v->values,s);
+            continue;
+        }
+        selected = FALSE;
+        BOOL hidden = s[1] == '-';
+        PSTR end = strrchr(s,']');
+        if (!end) continue;
+        *end = 0;
+        s += 1+hidden;
+        if (_strnicmp(s,prefix,strlen(prefix))) continue;
+        s += strlen(prefix);
+        if (!_stricmp(s,v->path)) {
+            selected = !hidden && !list_only;
+            if (hidden) { empty(v->values); v->values = NULL; }
+            status = hidden ? ERROR_FILE_NOT_FOUND : 0;
+        } else if (v->root == HKEY_CLASSES_ROOT) e = include_child(v,names,s,hidden,&status);
+    }
+    free(text);
+    if (e || v->root != HKEY_CLASSES_ROOT) return e ? e : status;
+    View *match = NULL;
+    for (View *k = image.keys; k; k = k->next) {
+        if (!_stricmp(k->path,v->path)) match = k;
+        else if ((e = include_child(v,names,k->path,k->hidden,&status))) return e;
+    }
+    if (list_only) return 0;
+    if (!match) return status;
+    if (match->hidden) return ERROR_FILE_NOT_FOUND;
+    for (Value *p = match->values; p && !e; p = p->next)
+        e = assign(&v->values,p->name,p->type,p->encoding == Removed ? NULL : p->data,p->data_size,Raw);
+    return e;
+}
+static LONG populate(View *v) {
+    static PCSTR const machine[] = {
         "Software\\Microsoft\\Windows NT\\CurrentVersion\\WOW\\Compatibility",
         "Software\\Microsoft\\Windows\\CurrentVersion\\Setup",
         "SYSTEM\\CurrentControlSet\\Control\\WOW",
@@ -357,411 +302,394 @@ static LONG load(View *key,HKEY root,PCSTR path,View *children)
         "SYSTEM\\CurrentControlSet\\Control\\Keyboard Layout\\DosKeybIDs",
         "SYSTEM\\CurrentControlSet\\Control\\VirtualDeviceDrivers"
     };
-    if(root==HKEY_LOCAL_MACHINE){
-        if(!_stricmp(path,"HARDWARE\\DEVICEMAP\\SERIALCOMM")){
-            char port[]="COM1",device[1024];
-            for(;port[3]<='9';++port[3]){
-                if(QueryDosDeviceA(port,device,ARRAYSIZE(device))){
-                    LONG rc=put(key,port,REG_SZ,port,sizeof(port),PlainValue);
-                    if(rc)return rc;
-                }
-            }
-            return key->values?0:ERROR_FILE_NOT_FOUND;
-        }
-        size_t i=0;
-        while(i<ARRAYSIZE(allow) && _stricmp(path,allow[i]))++i;
-        if(i==ARRAYSIZE(allow))return ERROR_FILE_NOT_FOUND;
-    }else if(root!=HKEY_CLASSES_ROOT)return ERROR_FILE_NOT_FOUND;
-    return merge(key,root,path,children,baseline(key,root,path));
-}
-
-static View **lookup(HKEY h)
-{
-    View **k=&openKeys;
-    while(*k && (*k)->handle!=h)k=&(*k)->next;
-    return k;
-}
-
-LSTATUS WINAPI ntvdm_shadow_reg_close_key(HKEY h)
-{
-    AcquireSRWLockExclusive(&lock);
-    View **slot=lookup(h),*k=*slot;
-    if(k)*slot=k->next;
-    ReleaseSRWLockExclusive(&lock);
-    if(!k)return ERROR_INVALID_HANDLE;
-    discard(k);
-    return 0;
-}
-
-static LONG readValue(Value *v,DWORD *kind,BYTE *data,DWORD *size)
-{
-    if(data&&!size)return ERROR_INVALID_PARAMETER;
-    if(kind)*kind=v->type;
-    if(size){
-        DWORD cap=data?*size:0;
-        *size=v->data_size;
-        if(data){
-            if(cap<v->data_size)return ERROR_MORE_DATA;
-            if(v->data_size)memcpy(data,v->data,v->data_size);
+    if (v->root == HKEY_CLASSES_ROOT) return project(v,NULL,FALSE);
+    for (size_t i = 0; i < ARRAYSIZE(machine); ++i)
+        if (!_stricmp(machine[i],v->path)) return project(v,NULL,FALSE);
+    if (!_stricmp(v->path,serial_path)) {
+        char link[1024], port[] = "COM0";
+        while (++port[3] <= '9') {
+            if (!QueryDosDeviceA(port,link,sizeof link)) continue;
+            LONG e = assign(&v->values,port,REG_SZ,port,sizeof port,Raw);
+            if (e) return e;
         }
     }
+    return v->values ? 0 : ERROR_FILE_NOT_FOUND;
+}
+static View **lookup(HKEY id) {
+    View **link = &openKeys;
+    for (; *link && (*link)->handle != id; link = &(*link)->next) {}
+    return link;
+}
+static LONG qualify(View *v, HKEY root, PCSTR sub) {
+    View *parent = *lookup(root);
+    PCSTR base = parent ? parent->path : "";
+    v->root = parent ? parent->root : root;
+    if (v->root != HKEY_CLASSES_ROOT && v->root != HKEY_LOCAL_MACHINE) return ERROR_INVALID_HANDLE;
+    if (!sub || strpbrk(sub,"\r\n[]")) return ERROR_INVALID_PARAMETER;
+    size_t capacity = strlen(base)+strlen(sub)+2;
+    v->path = malloc(capacity);
+    if (!v->path) return ERROR_NOT_ENOUGH_MEMORY;
+    sprintf_s(v->path,capacity,"%s%s%s",base,*base && *sub ? "\\" : "",sub);
     return 0;
 }
-
-LSTATUS WINAPI RegQueryValueEx(HKEY h,PCSTR name,DWORD *reserved,DWORD *kind,BYTE *data,DWORD *size)
-{
-    if(reserved)return ERROR_INVALID_PARAMETER;
-    AcquireSRWLockShared(&lock);
-    LONG rc=ERROR_INVALID_HANDLE;
+LONG WINAPI RegOpenKeyEx(HKEY h, PCSTR path, DWORD flags, REGSAM rights, PHKEY out) {
+    if (flags || !out) return ERROR_INVALID_PARAMETER;
+    *out = NULL;
+    if (rights & ~KEY_READ) return ERROR_ACCESS_DENIED;
+    View *v = calloc(1,sizeof *v);
+    if (!v) return ERROR_NOT_ENOUGH_MEMORY;
+    AcquireSRWLockExclusive(&views);
+    LONG e = qualify(v,h,path);
+    if (!e) e = populate(v);
+    if (!e && next_id >= 0x80000000u) e = ERROR_NOT_ENOUGH_MEMORY;
+    if (!e) {
+        v->handle = (HKEY)next_id++;
+        v->next = openKeys;
+        openKeys = v;
+        *out = v->handle;
+    } else dispose(v);
+    ReleaseSRWLockExclusive(&views);
+    return e;
+}
+LONG WINAPI ntvdm_shadow_reg_open_key(HKEY h, PCSTR sub, PHKEY out) {
+    if (h != HKEY_LOCAL_MACHINE || !sub || _stricmp(sub,serial_path)) return RegOpenKeyEx(h,sub,0,KEY_READ,out);
+    if (out) *out = NULL;
+    return ERROR_FILE_NOT_FOUND;
+}
+LONG WINAPI ntvdm_shadow_reg_close_key(HKEY id) {
+    AcquireSRWLockExclusive(&views);
+    View **link = lookup(id), *v = *link;
+    if (v) { *link = v->next; v->next = NULL; }
+    ReleaseSRWLockExclusive(&views);
+    if (!v) return ERROR_INVALID_HANDLE;
+    dispose(v);
+    return 0;
+}
+static Value *nth(Value *p, DWORD i) {
+    while (p && i--) p = p->next;
+    return p;
+}
+static LONG transfer(Value *v, PDWORD type, PBYTE dst, PDWORD bytes) {
+    if (!v) return ERROR_FILE_NOT_FOUND;
+    if (!bytes && dst) return ERROR_INVALID_PARAMETER;
+    if (type) *type = v->type;
+    if (!bytes) return 0;
+    BOOL short_buffer = dst && *bytes < v->data_size;
+    *bytes = v->data_size;
+    if (short_buffer) return ERROR_MORE_DATA;
+    if (dst && v->data_size) memcpy(dst,v->data,v->data_size);
+    return 0;
+}
+static LONG label(Value *v, PSTR out, PDWORD chars) {
+    if (!v) return ERROR_NO_MORE_ITEMS;
+    DWORD len = (DWORD)strlen(v->name);
+    if (*chars <= len) return ERROR_MORE_DATA;
+    memcpy(out,v->name,len+1);
+    *chars = len;
+    return 0;
+}
+LONG WINAPI RegQueryValueEx(HKEY id, PCSTR field, PDWORD reserved, PDWORD type, PBYTE dst, PDWORD bytes) {
+    if (reserved) return ERROR_INVALID_PARAMETER;
+    AcquireSRWLockShared(&views);
     __try {
-        View *k=*lookup(h);
-        if(k){
-            Value *v=*value_slot(k,name?name:"");
-            rc=v?readValue(v,kind,data,size):ERROR_FILE_NOT_FOUND;
+        View *v = *lookup(id);
+        return v ? transfer(*named(&v->values,field ? field : ""),type,dst,bytes) : ERROR_INVALID_HANDLE;
+    } __finally { ReleaseSRWLockShared(&views); }
+}
+LONG WINAPI RegEnumValue(HKEY id, DWORD i, PSTR out, PDWORD chars, PDWORD reserved, PDWORD type, PBYTE dst, PDWORD bytes) {
+    if (reserved || !out || !chars) return ERROR_INVALID_PARAMETER;
+    AcquireSRWLockShared(&views);
+    __try {
+        View *v = *lookup(id);
+        if (!v) return ERROR_INVALID_HANDLE;
+        Value *p = nth(v->values,i);
+        LONG e = label(p,out,chars);
+        return e ? e : transfer(p,type,dst,bytes);
+    } __finally { ReleaseSRWLockShared(&views); }
+}
+LONG WINAPI ntvdm_shadow_reg_enum_key(HKEY id, DWORD i, PSTR out, DWORD chars) {
+    View tmp = {0};
+    Value *names = NULL;
+    AcquireSRWLockShared(&views);
+    LONG e = qualify(&tmp,id,"");
+    if (!e) e = tmp.root == HKEY_CLASSES_ROOT ? project(&tmp,&names,TRUE) : ERROR_NO_MORE_ITEMS;
+    ReleaseSRWLockShared(&views);
+    if (!e) e = label(nth(names,i),out,&chars);
+    empty(names);
+    free(tmp.path);
+    return e;
+}
+static void measure(Value *v, PDWORD count, PDWORD longest, PDWORD bytes) {
+    DWORD n = 0, width = 0, size = 0;
+    for (; v; v = v->next) {
+        ++n;
+        width = max(width,(DWORD)strlen(v->name));
+        size = max(size,v->data_size);
+    }
+    if (count) *count = n;
+    if (longest) *longest = width;
+    if (bytes) *bytes = size;
+}
+LONG WINAPI RegQueryInfoKey(HKEY id,PSTR cls,PDWORD len,PDWORD reserved,PDWORD subs,PDWORD sublen,
+    PDWORD classlen,PDWORD count,PDWORD width,PDWORD size,PDWORD security,PFILETIME when) {
+    if (reserved || (cls && !len)) return ERROR_INVALID_PARAMETER;
+    Value *names = NULL;
+    AcquireSRWLockShared(&views);
+    __try {
+        View *v = *lookup(id);
+        if (!v) return ERROR_INVALID_HANDLE;
+        if ((subs || sublen) && v->root == HKEY_CLASSES_ROOT) {
+            View tmp = {.root=v->root,.path=v->path};
+            LONG e = project(&tmp,&names,TRUE);
+            if (e) return e;
         }
-    } __finally {ReleaseSRWLockShared(&lock);}
-    return rc;
+        measure(names,subs,sublen,NULL);
+        measure(v->values,count,width,size);
+        if (cls && *len) *cls = 0;
+        if (len) *len = 0;
+        if (classlen) *classlen = 0;
+        if (security) *security = 0;
+        if (when) ZeroMemory(when,sizeof *when);
+        return 0;
+    } __finally { ReleaseSRWLockShared(&views); empty(names); }
 }
-
-LSTATUS WINAPI RegEnumValue(HKEY h,DWORD index,PSTR name,DWORD *len,DWORD *reserved,DWORD *kind,BYTE *data,DWORD *size)
-{
-    if(reserved||!name||!len)return ERROR_INVALID_PARAMETER;
-    AcquireSRWLockShared(&lock);
-    View *k=*lookup(h);
-    LONG rc=k?ERROR_NO_MORE_ITEMS:ERROR_INVALID_HANDLE;
-    if(k)for(Value *v=k->values;v;v=v->next){
-        if(index--)continue;
-        DWORD n=(DWORD)strlen(v->name);
-        if(*len<=n)rc=ERROR_MORE_DATA;
-        else{memcpy(name,v->name,n+1);*len=n;rc=readValue(v,kind,data,size);}
-        break;
-    }
-    ReleaseSRWLockShared(&lock);
-    return rc;
-}
-
-static LONG child(PCSTR path,DWORD index,char *out,DWORD cap,DWORD *count,DWORD *longest)
-{
-    View names={0};
-    LONG rc=merge(NULL,HKEY_CLASSES_ROOT,path,&names,0);
-    if(!rc && !count)rc=ERROR_NO_MORE_ITEMS;
-    while(names.values){
-        Value *v=names.values;
-        names.values=v->next;
-        DWORD n=(DWORD)strlen(v->name);
-        if(count){++*count;*longest=max(*longest,n);}
-        else if(!index-- && rc==ERROR_NO_MORE_ITEMS){
-            if(n>=cap)rc=ERROR_MORE_DATA;
-            else{memcpy(out,v->name,n+1);rc=0;}
-        }
-        free(v);
-    }
-    return rc;
-}
-LSTATUS WINAPI RegQueryInfoKey(HKEY h,PSTR cls,DWORD *len,DWORD *reserved,DWORD *children,DWORD *maxChild,
-    DWORD *maxClass,DWORD *count,DWORD *maxName,DWORD *maxSize,DWORD *desc,FILETIME *written)
-{
-    if(reserved||(cls&&!len))return ERROR_INVALID_PARAMETER;
-    AcquireSRWLockShared(&lock);
-    View *k=*lookup(h);
-    DWORD n=0,maxN=0,maxS=0,subs=0,longest=0;
-    LONG rc=k && k->root==HKEY_CLASSES_ROOT && (children||maxChild)?
-        child(k->path,0,NULL,0,&subs,&longest):0;
-    if(k)for(Value *v=k->values;v;v=v->next){
-        ++n;maxN=max(maxN,(DWORD)strlen(v->name));maxS=max(maxS,v->data_size);
-    }
-    ReleaseSRWLockShared(&lock);
-    if(!k)return ERROR_INVALID_HANDLE;
-    if(rc)return rc;
-    if(cls && *len)*cls=0;
-    if(len)*len=0;
-    if(count)*count=n;
-    if(maxName)*maxName=maxN;
-    if(maxSize)*maxSize=maxS;
-    if(children)*children=subs;
-    if(maxChild)*maxChild=longest;
-    if(maxClass)*maxClass=0;
-    if(desc)*desc=0;
-    if(written)ZeroMemory(written,sizeof(*written));
-    return 0;
-}
-
-
-static NTSTATUS section_from_nt_name(const UNICODE_STRING *name,char *section,DWORD cap)
-{
-    static const WCHAR prefix[]=L"\\REGISTRY\\MACHINE\\";
-    int n=name->Length/2-(int)ARRAYSIZE(prefix)+1;
-    if(!name->Buffer || (name->Length&1) || name->Length>name->MaximumLength || n<=0 ||
-        _wcsnicmp(name->Buffer,prefix,ARRAYSIZE(prefix)-1) || cap<=1)
-        return STATUS_OBJECT_NAME_NOT_FOUND;
-    PCWSTR path=name->Buffer+ARRAYSIZE(prefix)-1;
-    if(wmemchr(path,0,n))return STATUS_INVALID_PARAMETER;
-    int len=WideCharToMultiByte(CP_ACP,0,path,n,section,cap-1,NULL,NULL);
-    if(!len)return STATUS_BUFFER_TOO_SMALL;
-    section[len]=0;
+static NTSTATUS section_from_nt_name(const UNICODE_STRING *s, PSTR out, DWORD cap) {
+    static const WCHAR machine[] = L"\\REGISTRY\\MACHINE\\";
+    int prefix = ARRAYSIZE(machine)-1, chars = s->Length/2-prefix;
+    if (!s->Buffer || chars <= 0 || s->Length % 2 || s->Length > s->MaximumLength ||
+        cap < 2 || _wcsnicmp(machine,s->Buffer,prefix)) return STATUS_OBJECT_NAME_NOT_FOUND;
+    PCWSTR sub = s->Buffer+prefix;
+    if (wmemchr(sub,0,chars)) return STATUS_INVALID_PARAMETER;
+    int used = WideCharToMultiByte(CP_ACP,0,sub,chars,out,cap-1,NULL,NULL);
+    if (!used) return STATUS_BUFFER_TOO_SMALL;
+    out[used] = 0;
     return STATUS_SUCCESS;
 }
-
-NTSTATUS NTAPI ntvdm_shadow_nt_open_key(HANDLE *out,ACCESS_MASK access,POBJECT_ATTRIBUTES a)
-{
-    char subkey[MAX_PATH - (sizeof("HKEY_LOCAL_MACHINE\\") - 1)];
-    if(!out||!a||a->RootDirectory||!a->ObjectName)return STATUS_INVALID_PARAMETER;
-    *out=NULL;
-    NTSTATUS rc=section_from_nt_name(a->ObjectName,subkey,sizeof(subkey));
-    if(!NT_SUCCESS(rc))return rc;
-    HKEY k;
-    LONG status=RegOpenKeyEx(HKEY_LOCAL_MACHINE,subkey,0,access,&k);
-    if(!status)*out=k;
-    return status==ERROR_SUCCESS?STATUS_SUCCESS:status==ERROR_ACCESS_DENIED?STATUS_ACCESS_DENIED:
-        status==ERROR_NOT_ENOUGH_MEMORY?STATUS_NO_MEMORY:STATUS_OBJECT_NAME_NOT_FOUND;
-}
-
-NTSTATUS NTAPI ntvdm_shadow_nt_close(HANDLE key)
-{
-    return ntvdm_shadow_reg_close_key((HKEY)key)?STATUS_INVALID_HANDLE:STATUS_SUCCESS;
-}
-
-NTSTATUS NTAPI ntvdm_shadow_nt_enumerate_value_key(HANDLE h,ULONG index,ULONG kind,PVOID buffer,ULONG bytes,PULONG needed)
-{
-    if(kind!=KeyValueFullInformation)return STATUS_UNSUCCESSFUL;
-    if(!needed||(!buffer&&bytes))return STATUS_INVALID_PARAMETER;
-    AcquireSRWLockShared(&lock);
-    View *k=*lookup((HKEY)h);
-    NTSTATUS status=k?STATUS_NO_MORE_ENTRIES:STATUS_INVALID_HANDLE;
-    if(k)for(Value *v=k->values;v;v=v->next){
-        if(index--)continue;
-        const BOOL str=v->type==REG_SZ||v->type==REG_MULTI_SZ||v->type==REG_EXPAND_SZ;
-        int name=(int)strlen(v->name);
-        int chars=MultiByteToWideChar(CP_ACP,0,v->name,name,NULL,0);
-        DWORD native_size=v->data_size-(v->form==QuotedValue);
-        int data=str?MultiByteToWideChar(CP_ACP,0,(PCSTR)v->data,native_size,NULL,0):0;
-        if((name&&!chars)||(str&&native_size&&!data)){status=STATUS_INVALID_PARAMETER;break;}
-        ULONG off=(FIELD_OFFSET(KEY_VALUE_FULL_INFORMATION,Name)+chars*2u+3u)&~3u;
-        ULONG size=str?data*2u:v->data_size;
-        if(size>MAXDWORD-off){status=STATUS_INTEGER_OVERFLOW;break;}
-        *needed=off+size;
-        if(bytes<*needed){status=STATUS_BUFFER_TOO_SMALL;break;}
-        PKEY_VALUE_FULL_INFORMATION info=buffer;
-        info->TitleIndex=0;
-        info->Type=v->type;info->NameLength=chars*2u;
-        info->DataOffset=off;info->DataLength=size;
-        if(chars)MultiByteToWideChar(CP_ACP,0,v->name,name,info->Name,chars);
-        BYTE *target=(BYTE *)buffer+off;
-        if(str&&data)MultiByteToWideChar(CP_ACP,0,(PCSTR)v->data,native_size,(PWSTR)target,data);
-        else if(size)memcpy(target,v->data,size);
-        status=STATUS_SUCCESS;
-        break;
+NTSTATUS NTAPI ntvdm_shadow_nt_open_key(PHANDLE out, ACCESS_MASK rights, POBJECT_ATTRIBUTES obj) {
+    if (!obj || !out || !obj->ObjectName || obj->RootDirectory) return STATUS_INVALID_PARAMETER;
+    *out = NULL;
+    char path[MAX_PATH-sizeof hklm+1];
+    NTSTATUS status = section_from_nt_name(obj->ObjectName,path,sizeof path);
+    if (status) return status;
+    switch (RegOpenKeyEx(HKEY_LOCAL_MACHINE,path,0,rights,(PHKEY)out)) {
+    case 0: return STATUS_SUCCESS;
+    case ERROR_ACCESS_DENIED: return STATUS_ACCESS_DENIED;
+    case ERROR_NOT_ENOUGH_MEMORY: return STATUS_NO_MEMORY;
+    default: return STATUS_OBJECT_NAME_NOT_FOUND;
     }
-    ReleaseSRWLockShared(&lock);
-    return status;
 }
-
-
-static LONG resolve(HKEY *root,PCSTR path,char **full)
-{
-    View *v=*lookup(*root);
-    PCSTR base=v?v->path:"";
-    if(v)*root=v->root;
-    if(*root!=HKEY_LOCAL_MACHINE && *root!=HKEY_CLASSES_ROOT)return ERROR_INVALID_HANDLE;
-    if(!path || strpbrk(path,"\r\n[]"))return ERROR_INVALID_PARAMETER;
-    size_t n=strlen(base)+strlen(path)+2;
-    *full=malloc(n);
-    if(!*full)return ERROR_NOT_ENOUGH_MEMORY;
-    sprintf_s(*full,n,"%s%s%s",base,*base && *path?"\\":"",path);
-    return 0;
+NTSTATUS NTAPI ntvdm_shadow_nt_close(HANDLE h) {
+    return ntvdm_shadow_reg_close_key((HKEY)h) == 0 ? STATUS_SUCCESS : STATUS_INVALID_HANDLE;
 }
-LSTATUS WINAPI RegOpenKeyEx(HKEY root,PCSTR path,DWORD options,REGSAM access,HKEY *result)
-{
-    if(!result || options)return ERROR_INVALID_PARAMETER;
-    *result=NULL;
-    if(access&~KEY_READ)return ERROR_ACCESS_DENIED;
-    View *v=calloc(1,sizeof(*v));
-    if(!v)return ERROR_NOT_ENOUGH_MEMORY;
-    AcquireSRWLockExclusive(&lock);
-    LONG rc=resolve(&root,path,&v->path);
-    if(!rc)rc=load(v,root,v->path,NULL);
-    if(!rc && serial>=0x7fffffffu)rc=ERROR_NOT_ENOUGH_MEMORY;
-    if(rc)discard(v);
-    else {
-        v->root=root;v->next=openKeys;openKeys=v;
-        *result=v->handle=(HKEY)(ULONG_PTR)++serial;
+NTSTATUS NTAPI ntvdm_shadow_nt_enumerate_value_key(HANDLE id,ULONG i,ULONG format,PVOID out,ULONG cap,PULONG need) {
+    if (format != KeyValueFullInformation) return STATUS_UNSUCCESSFUL;
+    if (!need || (!out && cap)) return STATUS_INVALID_PARAMETER;
+    AcquireSRWLockShared(&views);
+    __try {
+        View *v = *lookup((HKEY)id);
+        if (!v) return STATUS_INVALID_HANDLE;
+        Value *p = nth(v->values,i);
+        if (!p) return STATUS_NO_MORE_ENTRIES;
+        BOOL wide = p->type == REG_MULTI_SZ || p->type == REG_EXPAND_SZ || p->type == REG_SZ;
+        int input = p->data_size - (p->encoding == Quoted), len = (int)strlen(p->name);
+        int n = len ? MultiByteToWideChar(CP_ACP,0,p->name,len,NULL,0) : 0;
+        int m = wide && input ? MultiByteToWideChar(CP_ACP,0,(PCSTR)p->data,input,NULL,0) : 0;
+        if ((len && !n) || (wide && input && !m)) return STATUS_INVALID_PARAMETER;
+        DWORD offset = (FIELD_OFFSET(KEY_VALUE_FULL_INFORMATION,Name) + 2u*n + 3u) & ~3u;
+        DWORD bytes = wide ? 2u*m : p->data_size;
+        if (bytes > MAXDWORD-offset) return STATUS_INTEGER_OVERFLOW;
+        *need = bytes+offset;
+        if (cap < *need) return STATUS_BUFFER_TOO_SMALL;
+        PKEY_VALUE_FULL_INFORMATION info = out;
+        info->TitleIndex = 0;
+        info->Type = p->type;
+        info->DataOffset = offset;
+        info->DataLength = bytes;
+        info->NameLength = n*2;
+        if (n) MultiByteToWideChar(CP_ACP,0,p->name,len,info->Name,n);
+        PBYTE data = (PBYTE)out+offset;
+        if (m) MultiByteToWideChar(CP_ACP,0,(PCSTR)p->data,input,(PWSTR)data,m);
+        else if (bytes) memcpy(data,p->data,bytes);
+        return STATUS_SUCCESS;
+    } __finally { ReleaseSRWLockShared(&views); }
+}
+static PSTR hex_bytes(PSTR p, const void *data, size_t n) {
+    static const char digits[] = "0123456789ABCDEF";
+    const BYTE *src = data;
+    while (n--) {
+        *p++ = digits[*src >> 4];
+        *p++ = digits[*src++ & 15];
     }
-    ReleaseSRWLockExclusive(&lock);
-    return rc;
+    return p;
 }
-LONG WINAPI ntvdm_shadow_reg_open_key(HKEY root,PCSTR path,HKEY *out)
-{
-    if(root==HKEY_LOCAL_MACHINE && path && !_stricmp(path,"HARDWARE\\DEVICEMAP\\SERIALCOMM")){
-        if(out)*out=NULL;return ERROR_FILE_NOT_FOUND;
+static BOOL shadow_build_persisted(PSTR *out, PDWORD len) {
+    DWORD base = image.base_size;
+    BOOL newline = base && image.contents[base-1] != '\n';
+    PSTR buf = malloc(65536);
+    if (!buf) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
+    if (base + 2*newline + sizeof shadow_overlay_header > 65536) goto overflow;
+    if (base) memcpy(buf,image.contents,base);
+    PSTR w = buf+base;
+    if (newline) { *w++ = '\r'; *w++ = '\n'; }
+    memcpy(w,shadow_overlay_header,sizeof shadow_overlay_header-1);
+    w += sizeof shadow_overlay_header-1;
+    for (View *k = image.keys; k; k = k->next) {
+        Value *p = NULL;
+        size_t n = strlen(k->path);
+        do {
+            size_t required = 2*(sizeof hkcr-1+n) + (p ? 18+2*(strlen(p->name)+p->data_size) : 7);
+            if (required > 65535-(size_t)(w-buf)) goto overflow;
+            if (p) w += sprintf_s(w,15,";V:%d:%08lX:",p->encoding == Removed,p->type);
+            else w += sprintf_s(w,6,";K:%d:",k->hidden);
+            w = hex_bytes(w,hkcr,sizeof hkcr-1);
+            w = hex_bytes(w,k->path,n);
+            if (p) {
+                *w++ = ':';
+                w = hex_bytes(w,p->name,strlen(p->name));
+                *w++ = ':';
+                w = hex_bytes(w,p->data,p->data_size);
+            }
+            *w++ = '\r';
+            *w++ = '\n';
+            p = p ? p->next : k->values;
+        } while (p);
     }
-    return RegOpenKeyEx(root,path,0,KEY_READ,out);
-}
-LONG WINAPI ntvdm_shadow_reg_enum_key(HKEY root,DWORD index,PSTR name,DWORD cap)
-{
-    char *path=NULL;
-    AcquireSRWLockShared(&lock);
-    LONG rc=resolve(&root,"",&path);
-    if(!rc)rc=root==HKEY_CLASSES_ROOT?child(path,index,name,cap,NULL,NULL):ERROR_NO_MORE_ITEMS;
-    ReleaseSRWLockShared(&lock);
-    free(path);return rc;
-}
-static char *encode(char *out,const void *data,size_t n)
-{
-    const BYTE *p=data;
-    static const char hex[]="0123456789ABCDEF";
-    for(size_t i=0;i<n;i++){
-        *out++=hex[p[i]>>4];
-        *out++=hex[p[i]&15];
-    }
-    return out;
-}
-
-static BOOL shadow_build_persisted(char **output,DWORD *length)
-{
-    DWORD base=image.base_size;
-    BOOL separate=base && image.contents[base-1]!='\n';
-    size_t n=base+2*separate+sizeof(shadow_overlay_header)-1;
-    for(View *k=image.keys;k;k=k->next){
-        size_t section=2*(sizeof(classes)-1+strlen(k->path));
-        n+=7+section;
-        for(Value *v=k->values;v;v=v->next)
-            n+=18+section+2*(strlen(v->name)+v->data_size);
-    }
-    if(n>65535){SetLastError(ERROR_FILE_TOO_LARGE);return FALSE;}
-    char *buf=malloc(n+1);
-    if(!buf){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE;}
-    if(base)memcpy(buf,image.contents,base);
-    char *p=buf+base;
-    if(separate){*p++='\r';*p++='\n';}
-    memcpy(p,shadow_overlay_header,sizeof(shadow_overlay_header)-1);
-    p+=sizeof(shadow_overlay_header)-1;
-    for(View *k=image.keys;k;k=k->next){
-        p+=sprintf_s(p,n+1-(p-buf),";K:%d:",k->deleted);
-        char *section=p;
-        p=encode(p,classes,sizeof(classes)-1);
-        p=encode(p,k->path,strlen(k->path));
-        size_t bytes=p-section;
-        *p++='\r';*p++='\n';
-        for(Value *v=k->values;v;v=v->next){
-            p+=sprintf_s(p,n+1-(p-buf),";V:%d:%08lX:",v->form==DeletedValue,v->type);
-            memcpy(p,section,bytes);p+=bytes;*p++=':';
-            p=encode(p,v->name,strlen(v->name));*p++=':';
-            p=encode(p,v->data,v->data_size);
-            *p++='\r';*p++='\n';
-        }
-    }
-    *p=0;*output=buf;*length=(DWORD)(p-buf);
+    *w = 0;
+    *out = buf;
+    *len = (DWORD)(w-buf);
     return TRUE;
+overflow:
+    free(buf);
+    SetLastError(ERROR_FILE_TOO_LARGE);
+    return FALSE;
 }
-
-static LONG persist(void)
-{
-    WCHAR dest[MAX_PATH],tmp[MAX_PATH],dir[MAX_PATH];
-    DWORD err=compat_product_path_w(L"system32\\NTVDM.REG",dest,MAX_PATH);
-    if(err)return err;
-    wcscpy_s(dir,MAX_PATH,dest);
-    WCHAR *file=wcsrchr(dir,L'\\');
-    if(!file)return ERROR_BAD_PATHNAME;
-    *file=0;
-    DWORD bytes;
-    char *next;
-    if(!shadow_build_persisted(&next,&bytes))return GetLastError();
-    if(!GetTempFileNameW(dir,L"reg",0,tmp)){err=GetLastError();free(next);return err;}
-    HANDLE f=CreateFileW(tmp,GENERIC_WRITE,0,NULL,TRUNCATE_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
-    if(f==INVALID_HANDLE_VALUE)err=GetLastError();
-    else{
-        DWORD written;
-        if(!WriteFile(f,next,bytes,&written,NULL))err=GetLastError();
-        else if(written!=bytes)err=ERROR_WRITE_FAULT;
-        else if(!FlushFileBuffers(f))err=GetLastError();
-        if(!CloseHandle(f) && !err)err=GetLastError();
-    }
-    if(!err && !(image.contents?ReplaceFileW(dest,tmp,NULL,0,NULL,NULL):
-        MoveFileExW(tmp,dest,MOVEFILE_WRITE_THROUGH)))err=GetLastError();
-    if(err){DeleteFileW(tmp);free(next);}
-    else{free(image.contents);image.contents=next;}
-    return err;
-}
-
-static LONG modify(HKEY root,PCSTR sub,BOOL erase,PCSTR name,DWORD kind,const BYTE *data,DWORD bytes)
-{
-    if(bytes>65535 || (bytes && !data))return ERROR_INVALID_PARAMETER;
-    HANDLE gate=enter_commit();
-    if(!gate)return GetLastError();
-    AcquireSRWLockExclusive(&lock);
-    char *path=NULL;
-    LONG rc=resolve(&root,sub,&path);
-    if(!rc && root!=HKEY_CLASSES_ROOT)rc=ERROR_FILE_NOT_FOUND;
-    shadow_image old=image;
-    image=(shadow_image){0};
-    if(!rc)rc=read_image();
-    if(!rc && erase){
-        View test={0},children={0};
-        rc=load(&test,root,path,&children);
-        if(!rc && children.values)rc=ERROR_ACCESS_DENIED;
-        clear_values(&test.values);
-        clear_values(&children.values);
-    }
-    if(!rc){
-        View *k=overlay_key(path,TRUE);
-        if(!k)rc=ERROR_NOT_ENOUGH_MEMORY;
-        else{
-            k->deleted=erase;
-            if(erase)clear_values(&k->values);
-            if(name)rc=put(k,name,kind,data?data:(const BYTE *)"",bytes,PlainValue);
+static LONG save(void) {
+    WCHAR path[MAX_PATH], folder[MAX_PATH], temp[MAX_PATH];
+    LONG e = compat_product_path_w(file_name,path,MAX_PATH);
+    if (e) return e;
+    wcscpy_s(folder,MAX_PATH,path);
+    PWSTR leaf = wcsrchr(folder,'\\');
+    if (!leaf) return ERROR_BAD_PATHNAME;
+    *leaf = 0;
+    PSTR bytes;
+    DWORD size, done;
+    if (!shadow_build_persisted(&bytes,&size)) return GetLastError();
+    if (!GetTempFileNameW(folder,L"reg",0,temp)) e = GetLastError();
+    else {
+        HANDLE h = CreateFileW(temp,GENERIC_WRITE,0,NULL,TRUNCATE_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
+        if (h == INVALID_HANDLE_VALUE) e = GetLastError();
+        else {
+            if (!WriteFile(h,bytes,size,&done,NULL) || !FlushFileBuffers(h)) e = GetLastError();
+            else if (done != size) e = ERROR_WRITE_FAULT;
+            if (!CloseHandle(h) && !e) e = GetLastError();
         }
+        if (!e && !(image.contents ? ReplaceFileW(path,temp,NULL,0,NULL,NULL)
+                                  : MoveFileExW(temp,path,MOVEFILE_WRITE_THROUGH))) e = GetLastError();
+        if (e) DeleteFileW(temp);
     }
-    /* Prepare updates for every matching open view before the atomic rename. */
-    Value *prepared=NULL;
-    for(View *v=openKeys;!rc && name && v;v=v->next){
-        if(v->root!=root || _stricmp(path,v->path))continue;
-        View pending={0};
-        rc=put(&pending,name,kind,data?data:(const BYTE *)"",bytes,PlainValue);
-        if(!rc){pending.values->next=prepared;prepared=pending.values;}
+    if (e) free(bytes);
+    else { free(image.contents); image.contents = bytes; }
+    return e;
+}
+typedef struct Change {
+    struct Change *next;
+    Value **slot, *value;
+} Change;
+static LONG edit(View *target, BOOL remove, PCSTR field, DWORD type, const void *data, DWORD bytes, Change **plan) {
+    if (target->root != HKEY_CLASSES_ROOT) return ERROR_FILE_NOT_FOUND;
+    LONG e = 0;
+    if (remove) {
+        Value *names = NULL;
+        e = project(target,&names,FALSE);
+        if (!e && names) e = ERROR_ACCESS_DENIED;
+        empty(names);
+        if (e) return e;
     }
-    if(!rc)rc=persist();
-    if(rc){
-        clear_values(&prepared);
-        release_image(&image);image=old;
-    }else{
-        release_image(&old);
-        for(View *v=openKeys;prepared;v=v->next){
-            if(v->root!=root || _stricmp(path,v->path))continue;
-            Value **slot=value_slot(v,name);
-            Value *next=prepared->next;
-            prepared->next=*slot?(*slot)->next:NULL;
-            free(*slot);*slot=prepared;prepared=next;
-        }
+    View *k = section(target->path,TRUE);
+    if (!k) return ERROR_NOT_ENOUGH_MEMORY;
+    k->hidden = remove;
+    if (remove) { empty(k->values); k->values = NULL; }
+    if (!field) return 0;
+    if (!data) data = "";
+    e = assign(&k->values,field,type,data,bytes,Raw);
+    for (View *v = openKeys; v && !e; v = v->next) {
+        if (v->root != target->root || _stricmp(target->path,v->path)) continue;
+        Change *c = calloc(1,sizeof *c);
+        if (!c) return ERROR_NOT_ENOUGH_MEMORY;
+        c->next = *plan;
+        *plan = c;
+        c->slot = named(&v->values,field);
+        e = assign(&c->value,field,type,data,bytes,Raw);
     }
-    free(path);
-    ReleaseSRWLockExclusive(&lock);
-    ReleaseMutex(gate);CloseHandle(gate);return rc;
+    return e;
 }
-LONG WINAPI ntvdm_shadow_reg_create_key(HKEY h,PCSTR path,HKEY *out)
-{
-    LONG rc=ntvdm_shadow_reg_open_key(h,path,out);
-    if(rc!=ERROR_FILE_NOT_FOUND)return rc;
-    rc=modify(h,path,FALSE,NULL,0,NULL,0);
-    return rc?rc:ntvdm_shadow_reg_open_key(h,path,out);
+/* Null root means initial load. A writer reloads under the interprocess mutex. */
+static LONG transact(HKEY root, PCSTR sub, BOOL remove, PCSTR field, DWORD type, const void *data, DWORD bytes) {
+    if (bytes > 65535 || (!data && bytes)) return ERROR_INVALID_PARAMETER;
+    HANDLE mutex = CreateMutexW(NULL,FALSE,L"Local\\NTVDM64.Registry.Commit.1");
+    if (!mutex) return GetLastError();
+    if (WaitForSingleObject(mutex,INFINITE) == WAIT_FAILED) {
+        LONG e = GetLastError();
+        CloseHandle(mutex);
+        return e;
+    }
+    AcquireSRWLockExclusive(&views);
+    View target = {0};
+    Change *plan = NULL;
+    shadow_image prior = image;
+    image = (shadow_image){0};
+    LONG e = sub ? qualify(&target,root,sub) : 0;
+    if (!e) e = reload();
+    if (!e && sub) {
+        e = edit(&target,remove,field,type,data,bytes,&plan);
+        if (!e) e = save();
+    }
+    while (plan) {
+        Change *item = plan;
+        plan = item->next;
+        if (e) free(item->value);
+        else install(item->slot,item->value);
+        free(item);
+    }
+    empty(target.values);
+    free(target.path);
+    unload(e ? image : prior);
+    if (e) image = prior;
+    ReleaseSRWLockExclusive(&views);
+    ReleaseMutex(mutex);
+    CloseHandle(mutex);
+    return e;
 }
-LONG WINAPI ntvdm_shadow_reg_delete_key(HKEY h,PCSTR path)
-{
-    return !path || !*path?ERROR_INVALID_PARAMETER:modify(h,path,TRUE,NULL,0,NULL,0);
+BOOL ntvdm_shadow_registry_initialize(void) {
+    LONG e = transact(NULL,NULL,FALSE,NULL,0,NULL,0);
+    if (e) SetLastError(e);
+    return !e;
 }
-LONG WINAPI ntvdm_shadow_reg_set_value_ex(HKEY h,PCSTR name,DWORD reserved,DWORD kind,const BYTE *p,DWORD n)
-{
-    return reserved?ERROR_INVALID_PARAMETER:modify(h,"",FALSE,name?name:"",kind,p,n);
+LONG WINAPI ntvdm_shadow_reg_create_key(HKEY h,PCSTR sub,PHKEY out) {
+    LONG e = ntvdm_shadow_reg_open_key(h,sub,out);
+    if (e == ERROR_FILE_NOT_FOUND) {
+        e = transact(h,sub,FALSE,NULL,0,NULL,0);
+        if (!e) e = ntvdm_shadow_reg_open_key(h,sub,out);
+    }
+    return e;
 }
-LONG WINAPI ntvdm_shadow_reg_set_value(HKEY h,PCSTR path,DWORD kind,PCSTR data,DWORD n)
-{
-    return modify(h,path?path:"",FALSE,"",kind,(const BYTE *)data,n);
+LONG WINAPI ntvdm_shadow_reg_delete_key(HKEY h,PCSTR sub) {
+    return sub && *sub ? transact(h,sub,TRUE,NULL,0,NULL,0) : ERROR_INVALID_PARAMETER;
 }
-LONG WINAPI ntvdm_shadow_reg_query_value(HKEY h,PCSTR path,PSTR data,LONG *n)
-{
-    HKEY key=h;
-    LONG rc=path && *path?ntvdm_shadow_reg_open_key(h,path,&key):0;
-    if(rc)return rc;
-    rc=RegQueryValueEx(key,"",NULL,NULL,(BYTE *)data,(DWORD *)n);
-    if(key!=h)ntvdm_shadow_reg_close_key(key);
-    return rc;
+LONG WINAPI ntvdm_shadow_reg_set_value_ex(HKEY h,PCSTR field,DWORD reserved,DWORD type,const BYTE *src,DWORD bytes) {
+    if (reserved) return ERROR_INVALID_PARAMETER;
+    return transact(h,"",FALSE,field ? field : "",type,src,bytes);
+}
+LONG WINAPI ntvdm_shadow_reg_set_value(HKEY h,PCSTR sub,DWORD type,PCSTR src,DWORD bytes) {
+    return transact(h,sub ? sub : "",FALSE,"",type,src,bytes);
+}
+LONG WINAPI ntvdm_shadow_reg_query_value(HKEY h,PCSTR sub,PSTR dst,PLONG bytes) {
+    if (!sub || !*sub) return RegQueryValueEx(h,NULL,NULL,NULL,(PBYTE)dst,(PDWORD)bytes);
+    HKEY opened;
+    LONG e = ntvdm_shadow_reg_open_key(h,sub,&opened);
+    if (!e) {
+        e = RegQueryValueEx(opened,NULL,NULL,NULL,(PBYTE)dst,(PDWORD)bytes);
+        ntvdm_shadow_reg_close_key(opened);
+    }
+    return e;
 }

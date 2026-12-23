@@ -1,4 +1,5 @@
-#include <base.h>
+#include <windows.h>
+#include <winternl.h>
 #include <ntlpcapi.h>
 #include <ntcsrmsg.h>
 #include <basemsg.h>

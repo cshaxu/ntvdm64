@@ -161,7 +161,7 @@ static DWORD WINAPI serve(void *unused)
         if (WaitForSingleObject(stop,0)==WAIT_OBJECT_0) break;
         CHECK(request.bytes<=CONSOLE_IO_MAX_DATA_BYTES);
         if(request.bytes) { request.data=HeapAlloc(GetProcessHeap(),0,request.bytes);CHECK(request.data); }
-        CHECK(!request.bytes || transfer(FALSE,(void *)console_io_request_payload(&request),request.bytes));
+        CHECK(!request.bytes || transfer(FALSE,(void *)request.data,request.bytes));
         video_part=request.operation==CONSOLE_IO_VIDEO_DATA;
         if(video_part && frontend.video.pending && request.state.mode==frontend.video.pending_serial &&
             request.state.count==frontend.video.received && request.bytes==

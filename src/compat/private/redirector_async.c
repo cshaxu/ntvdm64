@@ -7,76 +7,80 @@
 #pragma pack(push,1)
 typedef struct {
     DWORD count;
-    WORD length;
-    DWORD buffer,error,anr;
+    WORD size;
+    DWORD buffer,status,callback;
     WORD pipe;
     DWORD semaphore;
-} pipe_request;
+} PipeArgs;
 #pragma pack(pop)
-
 typedef struct {
-    compat_host_context *owner;
-    uint32_t epoch,memory_epoch;
-    pipe_request request;
-    BOOL read;
-    BYTE data[1];
-} pending_pipe;
-
-static mvdm_guest_location far_location(DWORD address)
+    compat_host_context *host;
+    uint32_t session,memory;
+    PipeArgs args;
+    BOOL receive;
+    BYTE bytes[ANYSIZE_ARRAY];
+} Transfer;
+static BOOL fetch(const mvdm_cpu_access *api,DWORD addr,void *dest,DWORD bytes)
 {
-    return (mvdm_guest_location){HIWORD(address),LOWORD(address),1};
+    mvdm_guest_location loc={HIWORD(addr),LOWORD(addr),1};
+    mvdm_guest_location_lease lease;
+    if(!api->acquire_location(&loc,bytes,GUEST_MEMORY_ACCESS_READ,&lease))return FALSE;
+    memcpy(dest,lease.bytes,bytes);
+    return api->release_location(&lease,FALSE);
 }
-static BOOL load(const mvdm_cpu_access *cpu,mvdm_guest_location where,void *to,DWORD n)
+static compat_host_context *live_worker(void)
 {
-    mvdm_guest_location_lease view;
-    if(!cpu->acquire_location(&where,n,GUEST_MEMORY_ACCESS_READ,&view))return FALSE;
-    memcpy(to,view.bytes,n);
-    return cpu->release_location(&view,0);
+    compat_host_context *ctx=compat_host_context_current();
+    return compat_host_context_active(ctx) && ctx->guest_memory && ctx->guest_memory->active?ctx:NULL;
 }
-
-BOOL mvdm_redirector_async_prepare(void **state,DWORD *buffer,DWORD *anr,BOOL *second,DWORD *semaphore,
-    WORD segment,WORD offset,BOOL read,BOOL extended,BYTE **data,WORD *length)
+BOOL mvdm_redirector_async_prepare(void **slot,DWORD *buf,DWORD *callback,BOOL *second,DWORD *sem,
+    WORD seg,WORD off,BOOL receive,BOOL v2,BYTE **data,WORD *size)
 {
-    pipe_request r={0};
-    compat_host_context *owner=compat_host_context_current();
-    const mvdm_cpu_access *cpu=mvdm_cpu_access_current();
-    *state=NULL; *data=NULL; *length=0;
-    if(!compat_host_context_active(owner) || !owner->guest_memory || !owner->guest_memory->active ||
-        !cpu || !load(cpu,(mvdm_guest_location){segment,offset,1},&r,
-            extended?sizeof(r):offsetof(pipe_request,pipe)))return FALSE;
-    pending_pipe *p=malloc(sizeof(*p)+r.length);
-    if(!p)return FALSE;
-    if(!read && r.length && !load(cpu,far_location(r.buffer),p->data,r.length)){
-        free(p);
+    *slot=*data=NULL;
+    *size=0;
+    compat_host_context *ctx=live_worker();
+    const mvdm_cpu_access *api=mvdm_cpu_access_current();
+    PipeArgs args={0};
+    if(!ctx || !api || !fetch(api,MAKELONG(off,seg),&args,v2?sizeof args:offsetof(PipeArgs,pipe)))return FALSE;
+    Transfer *t=malloc(offsetof(Transfer,bytes)+args.size);
+    if(!t)return FALSE;
+    if(!receive && args.size && !fetch(api,args.buffer,t->bytes,args.size)){
+        free(t);
         return FALSE;
     }
-    p->owner=owner;
-    p->epoch=owner->epoch;
-    p->memory_epoch=owner->guest_memory->epoch;
-    p->read=read;
-    p->request=r;
-    *state=p; *buffer=r.buffer; *anr=r.anr; *second=extended; *semaphore=r.semaphore;
-    *data=r.length?p->data:NULL;
-    *length=r.length;
+    t->host=ctx;
+    t->session=ctx->epoch;
+    t->memory=ctx->guest_memory->epoch;
+    t->args=args;
+    t->receive=receive;
+    *buf=args.buffer;
+    *callback=args.callback;
+    *second=v2;
+    *sem=args.semaphore;
+    *data=args.size?t->bytes:NULL;
+    *size=args.size;
+    *slot=t;
     return TRUE;
 }
-BOOL mvdm_redirector_async_complete(void *state,DWORD transferred,DWORD error)
+static BOOL store_result(const mvdm_cpu_access *api,DWORD address,const void *src,WORD n)
 {
-    pending_pipe *p=state;
-    compat_host_context *owner=compat_host_context_current();
-    if(!p || p->owner!=owner || !compat_host_context_active(owner) || p->epoch!=owner->epoch ||
-        !owner->guest_memory || !owner->guest_memory->active || p->memory_epoch!=owner->guest_memory->epoch ||
-        transferred>p->request.length)return FALSE;
-    const mvdm_cpu_access *cpu=mvdm_cpu_access_current();
-    mvdm_guest_location data=far_location(p->request.buffer),status=far_location(p->request.error),
-        count=far_location(p->request.count);
-    WORD code=(WORD)error,n=(WORD)transferred;
-    return cpu && (!p->read || !n || cpu->copy_to_guest(&data,p->data,n)) &&
-        cpu->copy_to_guest(&status,(BYTE *)&code,sizeof(code)) &&
-        cpu->copy_to_guest(&count,(BYTE *)&n,sizeof(n));
+    mvdm_guest_location loc={HIWORD(address),LOWORD(address),1};
+    return api->copy_to_guest(&loc,src,n);
 }
-void mvdm_redirector_async_release(void **state)
+BOOL mvdm_redirector_async_complete(void *opaque,DWORD bytes,DWORD error)
 {
-    free(*state);
-    *state=NULL;
+    Transfer *t=opaque;
+    compat_host_context *ctx=live_worker();
+    if(!ctx || !t || ctx!=t->host || t->session!=ctx->epoch ||
+       ctx->guest_memory->epoch!=t->memory || bytes>t->args.size)return FALSE;
+    const mvdm_cpu_access *api=mvdm_cpu_access_current();
+    WORD rc=LOWORD(error),n=LOWORD(bytes);
+    if(!api || (t->receive && n && !store_result(api,t->args.buffer,t->bytes,n)))return FALSE;
+    return store_result(api,t->args.status,&rc,sizeof rc) && store_result(api,t->args.count,&n,sizeof n);
+}
+void mvdm_redirector_async_release(void **slot)
+{
+    void *value=*slot;
+    *slot=NULL;
+    free(value);
 }

@@ -1,30 +1,16 @@
 #include <windows.h>
 #include "compat/include/mvdm_softpc_ccpu_wait.h"
-
-/* One CCPU per worker. F brackets producers and simulator with begin/end.
-   Pending interrupts live in CCPU. An auto-reset event retains an early
-   signal and coalesces duplicate wakes without resetting the interrupt map. */
-static HANDLE wake;
-
+static HANDLE pending;
 int mvdm_softpc_ccpu_wait_begin(void)
 {
-    if (wake) return TRUE;
-    wake=CreateEventW(NULL,FALSE,FALSE,NULL);
-    return wake!=NULL;
+    if(!pending)pending=CreateEventW(NULL,FALSE,FALSE,NULL);
+    return pending!=NULL;
 }
-
 void mvdm_softpc_ccpu_wait_end(void)
 {
-    if (wake) CloseHandle(wake);
-    wake=NULL;
+    HANDLE event=pending;
+    pending=NULL;
+    if(event)CloseHandle(event);
 }
-
-void mvdm_softpc_ccpu_wait_signal(void)
-{
-    if (wake) SetEvent(wake);
-}
-
-void mvdm_softpc_ccpu_wait_for_event(void)
-{
-    if (wake) WaitForSingleObject(wake,INFINITE);
-}
+void mvdm_softpc_ccpu_wait_signal(void){if(pending)SetEvent(pending);}
+void mvdm_softpc_ccpu_wait_for_event(void){if(pending)WaitForSingleObject(pending,INFINITE);}

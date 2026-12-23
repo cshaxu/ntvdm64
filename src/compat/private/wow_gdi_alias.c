@@ -1,82 +1,67 @@
 #include "compat/include/wow_gdi_alias.h"
 #include <intrin.h>
+enum { slots = 1 << 14, reserved = WOW_GDI_SYSTEM_COLOR_END/4+1 };
+static SRWLOCK aliases = SRWLOCK_INIT;
+static HANDLE objects[slots];
+static WORD chains[slots], links[slots];
+static DWORD used[slots/32] = {(1u << reserved)-1};
 
-enum { capacity=16384, first=WOW_GDI_SYSTEM_COLOR_END/4+1 };
-static SRWLOCK lock=SRWLOCK_INIT;
-static HANDLE native[capacity];
-static WORD buckets[capacity],next[capacity];
-static DWORD occupied[capacity/32];
-static WORD *position(HANDLE value)
-{
-    DWORD key=(DWORD)(ULONG_PTR)value;
-    WORD *p=&buckets[(key^(key>>16))&(capacity-1)];
-    while(*p&&native[*p]!=value)p=&next[*p];
-    return p;
+static WORD *index_of(HANDLE h) {
+    ULONG_PTR key = (ULONG_PTR)h;
+    WORD *entry = &chains[(key ^ (key >> 16)) % slots];
+    for (; *entry && objects[*entry] != h; entry = &links[*entry]) {}
+    return entry;
 }
-WORD mvdm_wow_gdi_handle_from_native(HANDLE value)
-{
-    if(!value)return 0;
-    AcquireSRWLockExclusive(&lock);
-    WORD *p=position(value),i=*p;
-    if(!i){
-        occupied[0]|=(1u<<first)-1;
-        for(unsigned group=0;group<ARRAYSIZE(occupied);group++){
-            DWORD bit;
-            if(!_BitScanForward(&bit,~occupied[group]))continue;
-            occupied[group]|=1u<<bit;
-            *p=i=(WORD)(group*32+bit);
-            native[i]=value;next[i]=0;
-            break;
+WORD mvdm_wow_gdi_handle_from_native(HANDLE h) {
+    if (!h) return 0;
+    AcquireSRWLockExclusive(&aliases);
+    WORD *entry = index_of(h);
+    for (DWORD i = 0; !*entry && i < ARRAYSIZE(used); ++i) {
+        DWORD bit;
+        if (_BitScanForward(&bit,~used[i])) {
+            used[i] |= 1u << bit;
+            *entry = (WORD)(32*i+bit);
+            objects[*entry] = h;
         }
     }
-    ReleaseSRWLockExclusive(&lock);
-    if(!i)SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-    return (WORD)(i<<2);
+    WORD result = (WORD)(*entry * 4);
+    ReleaseSRWLockExclusive(&aliases);
+    if (!result) SetLastError(ERROR_NOT_ENOUGH_MEMORY);
+    return result;
 }
-HANDLE mvdm_wow_gdi_handle_to_native(WORD alias)
-{
-    if(!alias)return NULL;
-    AcquireSRWLockShared(&lock);
-    HANDLE h=native[alias>>2];
-    ReleaseSRWLockShared(&lock);
-    return h?h:INVALID_HANDLE_VALUE;
+HANDLE mvdm_wow_gdi_handle_to_native(WORD id) {
+    AcquireSRWLockShared(&aliases);
+    HANDLE h = objects[id/4];
+    ReleaseSRWLockShared(&aliases);
+    return id && !h ? INVALID_HANDLE_VALUE : h;
 }
-static void retire(WORD *p)
-{
-    WORD i=*p;
-    if(i){
-        *p=next[i];native[i]=NULL;
-        occupied[i/32]&=~(1u<<(i%32));
+static void remove_alias(HANDLE h, WORD id) {
+    AcquireSRWLockExclusive(&aliases);
+    if (!h) h = objects[id/4];
+    if (h) {
+        WORD *entry = index_of(h), i = *entry;
+        if (i) {
+            *entry = links[i];
+            links[i] = 0;
+            objects[i] = NULL;
+            used[i/32] &= ~(1u << (i%32));
+        }
     }
+    ReleaseSRWLockExclusive(&aliases);
 }
-void mvdm_wow_gdi_handle_retire(WORD alias)
-{
-    AcquireSRWLockExclusive(&lock);
-    HANDLE h=native[alias>>2];
-    if(h)retire(position(h));
-    ReleaseSRWLockExclusive(&lock);
+void mvdm_wow_gdi_handle_retire(WORD id) { remove_alias(NULL,id); }
+BOOL mvdm_wow_gdi_delete_object(HGDIOBJ obj) {
+    BOOL ok = DeleteObject(obj);
+    if (ok) remove_alias(obj,0);
+    return ok;
 }
-static void relinquish(HANDLE h)
-{
-    AcquireSRWLockExclusive(&lock);
-    retire(position(h));
-    ReleaseSRWLockExclusive(&lock);
+BOOL mvdm_wow_gdi_delete_dc(HDC dc) {
+    BOOL ok = DeleteDC(dc);
+    if (ok) remove_alias(dc,0);
+    return ok;
 }
-BOOL mvdm_wow_gdi_delete_object(HGDIOBJ h)
-{
-    BOOL deleted=DeleteObject(h);
-    if(deleted)relinquish(h);
-    return deleted;
-}
-BOOL mvdm_wow_gdi_delete_dc(HDC h)
-{
-    BOOL deleted=DeleteDC(h);
-    if(deleted)relinquish(h);
-    return deleted;
-}
-HMETAFILE mvdm_wow_gdi_close_metafile(HDC h)
-{
-    HMETAFILE file=CloseMetaFile(h);
-    if(file)relinquish(h);
-    return file;
+HMETAFILE mvdm_wow_gdi_close_metafile(HDC dc) {
+    HMETAFILE result = CloseMetaFile(dc);
+    if (result) remove_alias(dc,0);
+    return result;
 }

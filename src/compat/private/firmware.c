@@ -1,21 +1,17 @@
-#include "compat/include/mvdm_firmware.h"
 #include <windows.h>
-#include <string.h>
-long mvdm_softpc_firmware_read_embedded_rom(const char *name,void *out,uint32_t capacity)
+#include "compat/include/mvdm_firmware.h"
+
+long mvdm_softpc_firmware_read_embedded_rom(const char *file,void *dest,uint32_t available)
 {
-    static const char *const roms[][2]={
-        {"bios1.rom","SOFTPC_BIOS1"},{"bios4.rom","SOFTPC_BIOS4"},{"v7vga.rom","SOFTPC_V7VGA"}
-    };
-    if(!name || !out)return 0;
-    for(size_t i=0;i<ARRAYSIZE(roms);i++)if(!strcmp(name,roms[i][0])){
-        HRSRC res=FindResourceA(NULL,roms[i][1],MAKEINTRESOURCEA(10));
-        DWORD n=res?SizeofResource(NULL,res):0;
-        if(!n || n>capacity)return 0;
-        HGLOBAL data=LoadResource(NULL,res);
-        void *src=data?LockResource(data):NULL;
-        if(!src)return 0;
-        memcpy(out,src,n);
-        return (long)n;
-    }
-    return 0;
+    if(!file || !dest)return 0;
+    LPCSTR id=!strcmp(file,"bios1.rom")?"SOFTPC_BIOS1":
+        !strcmp(file,"bios4.rom")?"SOFTPC_BIOS4":
+        !strcmp(file,"v7vga.rom")?"SOFTPC_V7VGA":NULL;
+    HRSRC resource=id?FindResourceA(NULL,id,MAKEINTRESOURCEA(10)):NULL;
+    DWORD length=resource?SizeofResource(NULL,resource):0;
+    if(!length || available<length)return 0;
+    HGLOBAL handle=LoadResource(NULL,resource);
+    const void *data=handle?LockResource(handle):NULL;
+    if(data)memcpy(dest,data,length);
+    return data?(long)length:0;
 }

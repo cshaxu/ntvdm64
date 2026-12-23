@@ -3,148 +3,153 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef compat_host_context host;
-static __declspec(thread) struct binding {
-    host *owner;
-    uint32_t role,bound,*completion;
-    int finishing;
-} current;
-host *compat_host_context_current(void) {return current.owner;}
-int compat_host_context_active(const host *h) {return compat_host_context_valid(h) && h->state==COMPAT_HOST_CONTEXT_ACTIVE;}
-int compat_host_context_valid(const host *h) {return h && h->threads.count>=0 && h->cleanup_count<=_countof(h->cleanup);}
-uint32_t compat_host_thread_count(const host *h) {return h->threads.count;}
-uint32_t compat_host_thread_owner_count(const host *h,uint32_t role) {return role<3?h->threads.owners[role]:0;}
-int compat_host_thread_is_finishing(void) {return current.finishing;}
+typedef compat_host_context Host;
+static __declspec(thread) struct {
+    Host *host;
+    unsigned hooks;
+    uint32_t *exit_code;
+    int ending;
+} thread;
 
-int compat_host_thread_register(host *h,compat_host_thread_hook_fn bind,compat_host_thread_hook_fn unbind,void *arg)
+Host *compat_host_context_current(void){return thread.host;}
+int compat_host_context_valid(const Host *h)
+{ return h && h->cleanup_count<=COMPAT_HOST_CLEANUP_LIMIT && h->threads.count>=0; }
+int compat_host_context_active(const Host *h)
+{ return compat_host_context_valid(h) && h->state==COMPAT_HOST_CONTEXT_ACTIVE; }
+uint32_t compat_host_thread_count(const Host *h){return h->threads.count;}
+int compat_host_thread_is_finishing(void){return thread.ending;}
+
+typedef compat_host_thread_hook_fn Hook;
+int compat_host_thread_register(Host *h,Hook start,Hook stop,void *data)
 {
-    if(!h||!bind||!unbind||h->threads.hook_count>=COMPAT_HOST_THREAD_HOOK_LIMIT)return 0;
-    if(current.owner==h){
-        if(!bind(arg))return 0;
-        ++current.bound;
+    if(!h || !start || !stop || h->threads.hook_count>=_countof(h->threads.hooks))return 0;
+    if(thread.host==h){
+        if(!start(data))return 0;
+        thread.hooks++;
     }
-    h->threads.hooks[h->threads.hook_count++]=(host_hook){bind,unbind,arg};
+    h->threads.hooks[h->threads.hook_count++]=(host_hook){start,stop,data};
     return 1;
 }
-int compat_host_thread_unregister(host *h,compat_host_thread_hook_fn bind,compat_host_thread_hook_fn unbind,void *arg)
+int compat_host_thread_unregister(Host *h,Hook start,Hook stop,void *data)
 {
-    if(!h||!h->threads.hook_count)return 0;
-    host_hook *hook=h->threads.hooks+h->threads.hook_count-1;
-    if(hook->bind!=bind||hook->unbind!=unbind||hook->arg!=arg)return 0;
-    if(current.owner==h && current.bound==h->threads.hook_count)--current.bound;
-    --h->threads.hook_count;
+    if(!h || !h->threads.hook_count)return 0;
+    unsigned i=h->threads.hook_count-1;
+    host_hook *item=&h->threads.hooks[i];
+    if(item->arg!=data || item->bind!=start || item->unbind!=stop)return 0;
+    if(thread.host==h && thread.hooks==i+1)thread.hooks=i;
+    h->threads.hook_count=i;
     return 1;
 }
-int compat_host_thread_unbind(host *h)
+int compat_host_thread_unbind(Host *h)
 {
-    if(!h||current.owner!=h||current.completion)return 0;
-    while(current.bound){
-        host_hook *hook=h->threads.hooks+current.bound-1;
-        if(!hook->unbind(hook->arg))return 0;
-        --current.bound;
+    if(!h || thread.exit_code || h!=thread.host)return 0;
+    while(thread.hooks){
+        host_hook *item=&h->threads.hooks[thread.hooks-1];
+        if(!item->unbind(item->arg))return 0;
+        thread.hooks--;
     }
-    InterlockedDecrement(&h->threads.owners[current.role]);
-    current=(struct binding){0};
+    thread.host=NULL;
     InterlockedDecrement(&h->threads.count);
     return 1;
 }
-int compat_host_thread_finish(host *h)
+int compat_host_thread_finish(Host *h)
 {
-    current.finishing=1;
-    int ok=0; __try { ok=compat_host_thread_unbind(h); } __finally { current.finishing=0; }
-    return ok;
+    thread.ending=1;
+    __try {return compat_host_thread_unbind(h);}
+    __finally {thread.ending=0;}
 }
-int compat_host_thread_bind(host *h,uint32_t role,const char *source)
+int compat_host_thread_bind(Host *h,uint32_t id,const char *label)
 {
-    if(current.owner || !h || role>=3)return 0;
-    if(!compat_host_context_active(h) &&
-       (role!=COMPAT_HOST_THREAD_UNSPECIFIED || h->state!=COMPAT_HOST_CONTEXT_READY))return 0;
-    current.owner=h;current.role=role;
+    if(!h || thread.host || id>COMPAT_HOST_THREAD_ORIGINAL_WORKER)return 0;
+    if(!compat_host_context_active(h) && (id || h->state!=COMPAT_HOST_CONTEXT_READY))return 0;
+    thread.host=h;
+    (void)label;
     InterlockedIncrement(&h->threads.count);
-    if(InterlockedIncrement(&h->threads.owners[role])==1 && role==COMPAT_HOST_THREAD_ORIGINAL_WORKER)
-        strncpy_s(h->threads.original_worker_source,COMPAT_HOST_THREAD_SOURCE_BYTES,source?source:"",_TRUNCATE);
-    while(current.bound<h->threads.hook_count){
-        host_hook *hook=h->threads.hooks+current.bound;
-        if(!hook->bind(hook->arg)){compat_host_thread_unbind(h);return 0;}
-        ++current.bound;
+    for(;thread.hooks<h->threads.hook_count;thread.hooks++){
+        host_hook *item=&h->threads.hooks[thread.hooks];
+        if(item->bind(item->arg))continue;
+        compat_host_thread_unbind(h);
+        return 0;
     }
     return 1;
 }
-int compat_host_escape_arm(host *h,jmp_buf *target,uint32_t *result)
+int compat_host_escape_arm(Host *h,jmp_buf *jump,uint32_t *code)
 {
-    if(!compat_host_context_active(h)||current.owner!=h||!target||!result||
-       InterlockedCompareExchangePointer((void *volatile *)&h->escape_stack,target,NULL))return 0;
-    current.completion=result;
+    if(h!=thread.host || !code || !jump || !compat_host_context_active(h))return 0;
+    if(InterlockedCompareExchangePointer((PVOID volatile *)&h->escape_stack,jump,NULL))return 0;
+    thread.exit_code=code;
     return 1;
 }
-void compat_host_escape_disarm(host *h)
+void compat_host_escape_disarm(Host *h)
 {
-    if(h && current.owner==h && current.completion){
-        current.completion=NULL;
-        InterlockedExchangePointer((void *volatile *)&h->escape_stack,NULL);
-    }
+    if(!thread.exit_code || thread.host!=h)return;
+    thread.exit_code=NULL;
+    InterlockedExchangePointer((PVOID volatile *)&h->escape_stack,NULL);
 }
-int compat_host_escape_terminate_current(uint32_t result)
+int compat_host_escape_terminate_current(uint32_t code)
 {
-    if(!current.completion||!compat_host_context_active(current.owner))return 0;
-    *current.completion=result;
-    current.owner->state=COMPAT_HOST_CONTEXT_COMPLETED;
-    longjmp(*current.owner->escape_stack,1);
+    Host *h=thread.host;
+    if(!thread.exit_code || !compat_host_context_active(h))return 0;
+    *thread.exit_code=code;
+    h->state=COMPAT_HOST_CONTEXT_COMPLETED;
+    longjmp(*h->escape_stack,1);
 }
-int compat_host_context_register(host *h,void (*release)(void *),void *arg)
+int compat_host_context_register(Host *h,void (*fn)(void *),void *data)
 {
-    if(!compat_host_context_active(h)||!release)return 0;
-    for(unsigned i=0;i<h->cleanup_count;++i)
-        if(h->cleanup[i].release==release&&h->cleanup[i].arg==arg)return 1;
-    if(h->cleanup_count>=_countof(h->cleanup))return 0;
-    h->cleanup[h->cleanup_count++]=(host_release){release,arg};
+    if(!fn || !compat_host_context_active(h))return 0;
+    host_release *end=h->cleanup+h->cleanup_count;
+    for(host_release *r=h->cleanup;r!=end;r++)
+        if(data==r->arg && fn==r->release)return 1;
+    if(h->cleanup_count==COMPAT_HOST_CLEANUP_LIMIT)return 0;
+    *end=(host_release){fn,data};
+    h->cleanup_count++;
     return 1;
 }
-void compat_host_context_release_resources(host *h)
+void compat_host_context_release_resources(Host *h)
 {
     while(h->cleanup_count){
-        host_release entry=h->cleanup[--h->cleanup_count];
-        entry.release(entry.arg);
+        host_release r=h->cleanup[--h->cleanup_count];
+        r.release(r.arg);
     }
 }
-int compat_host_text_acquire_writable(host *h,uint32_t cols,uint32_t rows,uint32_t stride,uint8_t **out)
+int compat_host_text_acquire_writable(Host *h,uint32_t w,uint32_t y,uint32_t unit,uint8_t **data)
 {
-    if(!compat_host_context_active(h)||!out||!cols||!rows||!stride||cols>UINT32_MAX/rows/stride)return 0;
-    uint32_t bytes=cols*rows*stride;
-    if(bytes!=h->bytes){
-        void *p=calloc(1,bytes);
-        if(!p)return 0;
+    if(!data || !w || !y || !unit || w>UINT32_MAX/unit/y || !compat_host_context_active(h))return 0;
+    uint32_t n=w*y*unit;
+    if(n!=h->bytes){
+        BYTE *next=calloc(n,1);
+        if(!next)return 0;
         free(h->presentation_text_storage);
-        h->presentation_text_storage=p;
+        h->presentation_text_storage=next;
+        h->bytes=n;
     }
-    h->columns=cols;h->rows=rows;h->bytes=bytes;
-    *out=h->presentation_text_storage;
+    h->columns=w;
+    h->rows=y;
+    *data=h->presentation_text_storage;
     return 1;
 }
-int compat_host_text_snapshot(const host *h,uint8_t *dest,uint32_t capacity,uint32_t *cols,uint32_t *rows,uint32_t *bytes)
+int compat_host_text_describe(const Host *h,uint32_t *w,uint32_t *y,uint32_t *size)
 {
-    if(!h||!h->bytes||!dest||capacity<h->bytes)return 0;
-    memcpy(dest,h->presentation_text_storage,h->bytes);
-    if(cols)*cols=h->columns;
-    if(rows)*rows=h->rows;
-    if(bytes)*bytes=h->bytes;
+    if(!h || !h->bytes)return 0;
+    if(size)*size=h->bytes;
+    if(y)*y=h->rows;
+    if(w)*w=h->columns;
     return 1;
 }
-void compat_host_text_clear(host *h)
+int compat_host_text_snapshot(const Host *h,uint8_t *out,uint32_t n,uint32_t *w,uint32_t *y,uint32_t *size)
 {
-    free(h->presentation_text_storage);h->presentation_text_storage=NULL;
-    h->columns=h->rows=h->bytes=0;
+    if(!out || !h || n<h->bytes || !compat_host_text_describe(h,w,y,size))return 0;
+    memcpy(out,h->presentation_text_storage,h->bytes);
+    return 1;
 }
-void compat_host_context_dispose(host *h)
+void compat_host_text_clear(Host *h)
+{
+    free(h->presentation_text_storage);
+    h->presentation_text_storage=NULL;
+    h->bytes=h->rows=h->columns=0;
+}
+void compat_host_context_dispose(Host *h)
 {
     compat_host_context_release_resources(h);
     compat_host_text_clear(h);
-}
-
-
-int compat_host_text_describe(const host *h,uint32_t *w,uint32_t *height,uint32_t *bytes)
-{
-    if(!h || !h->bytes)return 0;
-    *w=h->columns;*height=h->rows;*bytes=h->bytes;
-    return 1;
 }

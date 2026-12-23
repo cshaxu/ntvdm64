@@ -1,7 +1,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include "wowuserp.h"
-#include "compat/include/wow_user_runtime.h"
+#include "compat/include/wow_user_session_binding.h"
 static int errors;
 #define CHECK(x) do { if (!(x)) { ++errors; fprintf(stderr,"FAIL line=%d error=%lu\n",__LINE__,GetLastError()); } } while (0)
 int __cdecl main(void)

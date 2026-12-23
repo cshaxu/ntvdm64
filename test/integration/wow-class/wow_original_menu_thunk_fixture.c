@@ -15,7 +15,7 @@
 #include "precomp.h"
 extern HMENU WINAPI fixture_load_menu(HINSTANCE,LPSTR,PVOID,DWORD,BOOL);
 #include "wow_menu_parser_bindings.h"
-#include "compat/include/wow_user_runtime.h"
+#include "compat/include/wow_user_session_binding.h"
 
 /* Actual original thunks and conversion bodies; only guest address lookup,
  * allocation failure and final handle observation are controlled here. */

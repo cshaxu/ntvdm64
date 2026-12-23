@@ -1,40 +1,25 @@
 #include "include/wow_user_failure.h"
 #include <stdio.h>
-
-/* Observe the existing retirement edge independently of ModuleUnload and
- * launcher completion. Default-off; preserve the caller's error status. */
-void WINAPI wow_user_retirement_trace(const char *stage, DWORD task, DWORD status)
-{
-    char path[MAX_PATH], line[160];
-    DWORD error = GetLastError(), size, written, path_length;
-    HANDLE file;
-    path_length = GetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", path, sizeof(path));
-    if (path_length && path_length < sizeof(path)) {
-        file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
-            NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-        if (file != INVALID_HANDLE_VALUE) {
-            size = (DWORD)sprintf_s(line, sizeof(line),
-                "%lu TaskRetirement tid=%lu task=%08lX stage=%s status=%lu\r\n",
-                GetCurrentProcessId(), GetCurrentThreadId(), task, stage, status);
-            if (size) (void)WriteFile(file, line, size, &written, NULL);
-            CloseHandle(file);
+void WINAPI wow_user_retirement_trace(PCSTR phase, DWORD id, DWORD code) {
+    DWORD saved = GetLastError(), done;
+    char name[MAX_PATH], record[160];
+    DWORD n = GetEnvironmentVariableA("MVDM_WOW_WINDOW_TRACE_PATH", name, sizeof name);
+    if (n && n < sizeof name) {
+        HANDLE out = CreateFileA(name, FILE_APPEND_DATA, FILE_SHARE_WRITE|FILE_SHARE_READ,
+                                 NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (out != INVALID_HANDLE_VALUE) {
+            int len = sprintf_s(record, sizeof record, "%lu TaskRetirement tid=%lu task=%08lX stage=%s status=%lu\r\n",
+                                GetCurrentProcessId(), GetCurrentThreadId(), id, phase, code);
+            if (len > 0) WriteFile(out, record, len, &done, NULL);
+            CloseHandle(out);
         }
     }
-    SetLastError(error);
+    SetLastError(saved);
 }
-
-/* A native operation may already have consumed a MSG or mutated USER. It
- * cannot be replayed, reported as an ordinary false result or followed by
- * unsafe guest execution. Fail the worker, not merely the current WOW task.
- * Use the product's existing fail-fast convention for broken ownership. */
-__declspec(noreturn) void WINAPI wow_user_native_call_failed(const char *stage, DWORD error)
-{
-    EXCEPTION_RECORD record = {0};
-    wow_user_retirement_trace(stage, 0, error);
-    record.ExceptionCode = 0xc0000420u; /* STATUS_ASSERTION_FAILURE */
-    record.ExceptionFlags = EXCEPTION_NONCONTINUABLE;
-    record.NumberParameters = 1;
-    record.ExceptionInformation[0] = error;
-    RaiseFailFastException(&record, NULL, 0);
+/* A native operation that consumed a message cannot be retried safely. */
+__declspec(noreturn) void WINAPI wow_user_native_call_failed(PCSTR phase, DWORD code) {
+    EXCEPTION_RECORD failure = {0xc0000420u, EXCEPTION_NONCONTINUABLE, NULL, NULL, 1, {code}};
+    wow_user_retirement_trace(phase, 0, code);
+    RaiseFailFastException(&failure, NULL, 0);
     __assume(0);
 }

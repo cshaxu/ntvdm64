@@ -2,122 +2,115 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Identity belongs to the provider. Only WOW-owned leases drain at DLL unload. */
-typedef struct RegistryLease {
-    struct RegistryLease *next;
-    HKEY key;
-    unsigned users;
-} RegistryLease;
-static RegistryLease *tokens[256];
-static SRWLOCK token_lock=SRWLOCK_INIT;
-static CONDITION_VARIABLE released=CONDITION_VARIABLE_INIT;
-static RegistryLease **find_token(HKEY h)
-{
-    RegistryLease **p=&tokens[(ULONG_PTR)h%ARRAYSIZE(tokens)];
-    while(*p&&(*p)->key!=h)p=&(*p)->next;
+typedef struct Ticket {
+    struct Ticket *next;
+    HKEY id;
+    SRWLOCK live;
+} Ticket;
+static Ticket *owned[512];
+static SRWLOCK directory = SRWLOCK_INIT;
+static Ticket **locate(HKEY id) {
+    Ticket **p = &owned[(ULONG_PTR)id % ARRAYSIZE(owned)];
+    for (; *p && (*p)->id != id; p = &(*p)->next) {}
     return p;
 }
-static LONG retire_token(RegistryLease **p)
-{
-    RegistryLease *t=*p;
-    if(t){
-        *p=t->next;
-        while(t->users)SleepConditionVariableSRW(&released,&token_lock,INFINITE,0);
-    }
-    ReleaseSRWLockExclusive(&token_lock);
-    if(!t)return ERROR_INVALID_HANDLE;
-    LONG error=ntvdm_shadow_reg_close_key(t->key);
-    free(t);
-    return error;
-}
-LONG WINAPI RegCloseKey(HKEY key)
-{
-    AcquireSRWLockExclusive(&token_lock);
-    return retire_token(find_token(key));
-}
-void WINAPI wow_registry_binding_shutdown(void)
-{
-    for(unsigned i=0;i<ARRAYSIZE(tokens);++i){
-        AcquireSRWLockExclusive(&token_lock);
-        while(tokens[i]){
-            retire_token(tokens+i);
-            AcquireSRWLockExclusive(&token_lock);
-        }
-        ReleaseSRWLockExclusive(&token_lock);
-    }
-}
-/* Do not hold the table lock across a provider call or an exception. */
-static RegistryLease *borrow(HKEY key)
-{
-    AcquireSRWLockExclusive(&token_lock);
-    RegistryLease *t=*find_token(key);
-    if(t)t->users++;
-    ReleaseSRWLockExclusive(&token_lock);
+/* Pin before dropping the directory lock. Removal waits outside that lock. */
+static Ticket *pin(HKEY id) {
+    AcquireSRWLockShared(&directory);
+    Ticket *t = *locate(id);
+    if (t) AcquireSRWLockShared(&t->live);
+    ReleaseSRWLockShared(&directory);
     return t;
 }
-static void release(RegistryLease *t)
-{
-    if(!t)return;
-    AcquireSRWLockExclusive(&token_lock);
-    if(!--t->users)WakeAllConditionVariable(&released);
-    ReleaseSRWLockExclusive(&token_lock);
+static LONG finish(Ticket *t) {
+    if (!t) return ERROR_INVALID_HANDLE;
+    AcquireSRWLockExclusive(&t->live);
+    ReleaseSRWLockExclusive(&t->live);
+    HKEY h = t->id;
+    free(t);
+    return ntvdm_shadow_reg_close_key(h);
 }
-#define REQUEST(expr) do { \
-    RegistryLease *t=borrow(key); \
-    if(!t&&key!=HKEY_CLASSES_ROOT&&key!=HKEY_LOCAL_MACHINE)return ERROR_INVALID_HANDLE; \
-    __try {return (expr);} __finally {release(t);} \
-} while(0)
+LONG WINAPI RegCloseKey(HKEY h) {
+    AcquireSRWLockExclusive(&directory);
+    Ticket **p = locate(h), *item = *p;
+    if (item) *p = item->next;
+    ReleaseSRWLockExclusive(&directory);
+    return finish(item);
+}
+void WINAPI wow_registry_binding_shutdown(void) {
+    for (size_t i = 0; i < ARRAYSIZE(owned); ++i) {
+        AcquireSRWLockExclusive(&directory);
+        Ticket *head = owned[i];
+        owned[i] = NULL;
+        ReleaseSRWLockExclusive(&directory);
+        while (head) {
+            Ticket *item = head;
+            head = head->next;
+            finish(item);
+        }
+    }
+}
+#define BORROW(call) \
+    Ticket *ticket = pin(h); \
+    if (!ticket && h != HKEY_LOCAL_MACHINE && h != HKEY_CLASSES_ROOT) return ERROR_INVALID_HANDLE; \
+    __try { return (call); } __finally { if (ticket) ReleaseSRWLockShared(&ticket->live); }
 
-static LONG publish_key(LONG status,HKEY *opened,HKEY *out)
-{
-    if(status)return status;
-    HKEY raw=*opened;
-    RegistryLease *t=(ULONG_PTR)raw<0x80000000u && raw?calloc(1,sizeof(*t)):NULL;
-    if(!t){
-        ntvdm_shadow_reg_close_key(raw);
+static LONG acquire_key(HKEY h,PCSTR path,PHKEY out,int mode,DWORD flags,REGSAM mask) {
+    HKEY id = NULL;
+    LONG e = mode == 1 ? ntvdm_shadow_reg_create_key(h,path,&id) :
+             mode == 2 ? ntvdm_shadow_reg_open_key_ex(h,path,flags,mask,&id) :
+                         ntvdm_shadow_reg_open_key(h,path,&id);
+    if (e) return e;
+    Ticket *t = id && (ULONG_PTR)id <= 0x7fffffffu ? calloc(1,sizeof *t) : NULL;
+    if (!t) {
+        ntvdm_shadow_reg_close_key(id);
         return ERROR_NOT_ENOUGH_MEMORY;
     }
-    t->key=raw;
-    RegistryLease **slot=&tokens[(ULONG_PTR)raw%ARRAYSIZE(tokens)];
-    AcquireSRWLockExclusive(&token_lock);
-    t->next=*slot;*slot=t;
-    ReleaseSRWLockExclusive(&token_lock);
-    *out=raw;
+    t->id = id;
+    AcquireSRWLockExclusive(&directory);
+    Ticket **bucket = &owned[(ULONG_PTR)id % ARRAYSIZE(owned)];
+    t->next = *bucket;
+    *bucket = t;
+    ReleaseSRWLockExclusive(&directory);
+    *out = id;
     return 0;
 }
-
-#define OPEN(expr) do { \
-    if(!out)return ERROR_INVALID_PARAMETER; \
-    *out=NULL; \
-    HKEY opened=NULL; \
-    REQUEST(publish_key((expr),&opened,out)); \
-} while(0)
-LONG WINAPI RegOpenKey(HKEY key,PCSTR name,PHKEY out)
-{OPEN(ntvdm_shadow_reg_open_key(key,name,&opened));}
-LONG WINAPI RegCreateKey(HKEY key,PCSTR name,PHKEY out)
-{OPEN(ntvdm_shadow_reg_create_key(key,name,&opened));}
-LONG WINAPI RegOpenKeyEx(HKEY key,PCSTR name,DWORD options,REGSAM access,PHKEY out)
-{OPEN(ntvdm_shadow_reg_open_key_ex(key,name,options,access,&opened));}
-LONG WINAPI RegEnumKey(HKEY key,DWORD index,PSTR name,DWORD size)
-{
-    if(!size||key==HKEY_LOCAL_MACHINE)return ERROR_INVALID_HANDLE;
-    REQUEST(ntvdm_shadow_reg_enum_key(key,index,name,size));
+LONG WINAPI RegOpenKey(HKEY h,PCSTR path,PHKEY out) {
+    if (!out) return ERROR_INVALID_PARAMETER;
+    *out = NULL;
+    BORROW(acquire_key(h,path,out,0,0,0))
 }
-LONG WINAPI RegDeleteKey(HKEY key,PCSTR name)
-{REQUEST(ntvdm_shadow_reg_delete_key(key,name));}
-LONG WINAPI RegQueryValue(HKEY key,PCSTR name,PSTR buffer,PLONG size)
-{REQUEST(ntvdm_shadow_reg_query_value(key,name,buffer,size));}
-LONG WINAPI RegQueryValueEx(HKEY key,PCSTR name,PDWORD reserved,PDWORD type,PBYTE buffer,PDWORD size)
-{REQUEST(ntvdm_shadow_reg_query_value_ex(key,name,reserved,type,buffer,size));}
-LONG WINAPI RegSetValue(HKEY key,PCSTR name,DWORD type,PCSTR value,DWORD bytes)
-{
-    if(type==REG_SZ&&value)bytes=(DWORD)strlen(value)+1;
-    REQUEST(ntvdm_shadow_reg_set_value(key,name,type,value,bytes));
+LONG WINAPI RegCreateKey(HKEY h,PCSTR path,PHKEY out) {
+    if (!out) return ERROR_INVALID_PARAMETER;
+    *out = NULL;
+    BORROW(acquire_key(h,path,out,1,0,0))
 }
-LONG WINAPI RegSetValueEx(HKEY key,PCSTR name,DWORD reserved,DWORD type,const BYTE *value,DWORD bytes)
-{REQUEST(ntvdm_shadow_reg_set_value_ex(key,name,reserved,type,value,bytes));}
-LONG WINAPI RegQueryInfoKey(HKEY key,PSTR cls,PDWORD len,PDWORD reserved,PDWORD subs,PDWORD maxSub,
-    PDWORD maxClass,PDWORD count,PDWORD maxName,PDWORD maxData,PDWORD descriptor,PFILETIME written)
-{
-    REQUEST(ntvdm_shadow_reg_query_info_key(key,cls,len,reserved,subs,maxSub,maxClass,count,maxName,maxData,descriptor,written));
+LONG WINAPI RegOpenKeyEx(HKEY h,PCSTR path,DWORD flags,REGSAM rights,PHKEY out) {
+    if (!out) return ERROR_INVALID_PARAMETER;
+    *out = NULL;
+    BORROW(acquire_key(h,path,out,2,flags,rights))
 }
+LONG WINAPI RegEnumKey(HKEY h,DWORD i,PSTR dst,DWORD cap) {
+    if (!cap || h == HKEY_LOCAL_MACHINE) return ERROR_INVALID_HANDLE;
+    BORROW(ntvdm_shadow_reg_enum_key(h,i,dst,cap))
+}
+LONG WINAPI RegDeleteKey(HKEY h,PCSTR path) {
+    BORROW(ntvdm_shadow_reg_delete_key(h,path))
+}
+LONG WINAPI RegQueryValue(HKEY h,PCSTR path,PSTR dst,PLONG size) {
+    BORROW(ntvdm_shadow_reg_query_value(h,path,dst,size))
+}
+LONG WINAPI RegQueryValueEx(HKEY h,PCSTR field,PDWORD r,PDWORD kind,PBYTE dst,PDWORD size) {
+    BORROW(ntvdm_shadow_reg_query_value_ex(h,field,r,kind,dst,size))
+}
+LONG WINAPI RegSetValue(HKEY h,PCSTR path,DWORD kind,PCSTR text,DWORD n) {
+    BORROW(ntvdm_shadow_reg_set_value(h,path,kind,text,text && kind == REG_SZ ? (DWORD)strlen(text)+1 : n))
+}
+LONG WINAPI RegSetValueEx(HKEY h,PCSTR field,DWORD r,DWORD kind,const BYTE *data,DWORD n) {
+    BORROW(ntvdm_shadow_reg_set_value_ex(h,field,r,kind,data,n))
+}
+LONG WINAPI RegQueryInfoKey(HKEY h,PSTR cls,PDWORD len,PDWORD r,PDWORD subs,PDWORD width,
+    PDWORD maxcls,PDWORD count,PDWORD chars,PDWORD bytes,PDWORD security,PFILETIME stamp) {
+    BORROW(ntvdm_shadow_reg_query_info_key(h,cls,len,r,subs,width,maxcls,count,chars,bytes,security,stamp))
+}
+#undef BORROW

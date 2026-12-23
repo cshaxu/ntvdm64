@@ -22,7 +22,7 @@ static void *WINAPI allocate_code(void *p, SIZE_T n, DWORD a, DWORD f)
     if (value) { InterlockedIncrement(&allocations); InterlockedExchangeAdd(&committed,(LONG)n); }
     return value;
 }
-static BOOL WINAPI protect(void *p, SIZE_T n, DWORD f, DWORD *old)
+static BOOL WINAPI fixture_protect(void *p, SIZE_T n, DWORD f, DWORD *old)
 {
     InterlockedIncrement(&protections);
     if (f != PAGE_EXECUTE_READ || inject()) return FALSE;
@@ -41,7 +41,7 @@ static BOOL WINAPI release_code(void *p, SIZE_T n, DWORD f)
 }
 #define HeapAlloc allocate
 #define VirtualAlloc allocate_code
-#define VirtualProtect protect
+#define VirtualProtect fixture_protect
 #define VirtualFree release_code
 #define FlushInstructionCache flush
 #ifndef WOW_ENTRY_OWNER_SOURCE

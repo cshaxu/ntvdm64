@@ -1,70 +1,63 @@
 #include <nt.h>
 #include "compat/include/guest_oem_bindings.h"
 
-static DWORD result_oem(PCWSTR path,DWORD nchars,PSTR buffer,DWORD n)
+static DWORD oem_path(PCSTR source,PSTR out,DWORD cap,PSTR *tail)
 {
-    if(!nchars)return 0;
-    if(nchars>=MAX_PATH+1){SetLastError(ERROR_FILENAME_EXCED_RANGE);return 0;}
-    int bytes=WideCharToMultiByte(CP_OEMCP,0,path,-1,NULL,0,NULL,NULL);
-    if(!bytes||(DWORD)bytes>n)return bytes;
-    return WideCharToMultiByte(CP_OEMCP,0,path,-1,buffer,bytes,NULL,NULL)?bytes-1:0;
+    WCHAR input[MAX_PATH+1],wide[MAX_PATH+1],*leaf=NULL;
+    DWORD n;
+    if(tail)*tail=NULL;
+    if(source){
+        if(!MultiByteToWideChar(CP_OEMCP,MB_ERR_INVALID_CHARS,source,-1,input,ARRAYSIZE(input)))return 0;
+        n=compat_fs_GetFullPathNameW(input,ARRAYSIZE(wide),wide,&leaf);
+    }else n=compat_fs_GetCurrentDirectoryW(ARRAYSIZE(wide),wide);
+    if(!n)return 0;
+    if(n>=ARRAYSIZE(wide)){SetLastError(ERROR_FILENAME_EXCED_RANGE);return 0;}
+    DWORD need=WideCharToMultiByte(CP_OEMCP,0,wide,-1,NULL,0,NULL,NULL);
+    if(need>cap || !need)return need;
+    if(!WideCharToMultiByte(CP_OEMCP,0,wide,-1,out,need,NULL,NULL))return 0;
+    if(leaf && tail)*tail=out+WideCharToMultiByte(CP_OEMCP,0,wide,(int)(leaf-wide),NULL,0,NULL,NULL);
+    return need-1;
 }
-
-DWORD compat_fs_GetFullPathNameOem(PCSTR in,DWORD n,PSTR buffer,PSTR *last)
+DWORD compat_fs_GetFullPathNameOem(PCSTR s,DWORD n,PSTR p,PSTR *tail)
 {
-    WCHAR name[MAX_PATH+1];
-    if(last)*last=NULL;
-    WCHAR result[MAX_PATH+1],*file=NULL;
-    if(!MultiByteToWideChar(CP_OEMCP,MB_ERR_INVALID_CHARS,in,-1,name,ARRAYSIZE(name)))return 0;
-    DWORD count=compat_fs_GetFullPathNameW(name,ARRAYSIZE(result),result,&file);
-    DWORD size=result_oem(result,count,buffer,n);
-    if(last && size && size<n)
-        *last=file?buffer+WideCharToMultiByte(CP_OEMCP,0,result,(int)(file-result),NULL,0,NULL,NULL):NULL;
-    return size;
+    if(!s){if(tail)*tail=NULL;SetLastError(ERROR_INVALID_PARAMETER);return 0;}
+    return oem_path(s,p,n,tail);
 }
-
-DWORD compat_fs_GetCurrentDirectoryOem(DWORD n,PSTR buffer)
+DWORD compat_fs_GetCurrentDirectoryOem(DWORD n,PSTR p){return oem_path(NULL,p,n,NULL);}
+BOOL compat_fs_SetCurrentDirectoryOem(PCSTR s)
 {
-    WCHAR result[MAX_PATH+1];
-    DWORD count=compat_fs_GetCurrentDirectoryW(ARRAYSIZE(result),result);
-    return result_oem(result,count,buffer,n);
+    WCHAR wide[MAX_PATH+1];
+    if(!MultiByteToWideChar(CP_OEMCP,MB_ERR_INVALID_CHARS,s,-1,wide,ARRAYSIZE(wide)))return FALSE;
+    return compat_fs_SetCurrentDirectoryW(wide);
 }
-BOOL compat_fs_SetCurrentDirectoryOem(PCSTR path)
+ULONG NTAPI guest_unicode_to_oem_size(PCUNICODE_STRING text)
 {
-    WCHAR name[MAX_PATH+1];
-    return MultiByteToWideChar(CP_OEMCP,MB_ERR_INVALID_CHARS,path,-1,name,ARRAYSIZE(name))&&compat_fs_SetCurrentDirectoryW(name);
+    int count=text->Length/2;
+    return count?1u+WideCharToMultiByte(CP_OEMCP,0,text->Buffer,count,NULL,0,NULL,NULL):1u;
 }
-
-ULONG NTAPI guest_unicode_to_oem_size(PCUNICODE_STRING s)
+static NTSTATUS convert(PCUNICODE_STRING text,POEM_STRING output,BOOLEAN own,BOOL terminate)
 {
-    return 1+WideCharToMultiByte(CP_OEMCP,0,s->Buffer,s->Length/sizeof(WCHAR),NULL,0,NULL,NULL);
-}
-
-static NTSTATUS encode_oem(POEM_STRING dest,PCUNICODE_STRING s,BOOLEAN allocate,BOOL counted)
-{
-    if(!dest||!s||(s->Length&1)||(s->Length&&!s->Buffer))return STATUS_INVALID_PARAMETER;
-    ULONG bytes=guest_unicode_to_oem_size(s)-1,n=bytes+!counted;
-    if(!bytes&&s->Length)return STATUS_INVALID_PARAMETER;
-    if(!n){*dest=(OEM_STRING){0};return 0;}
-    if(n>USHRT_MAX)return counted?STATUS_INVALID_PARAMETER_2:STATUS_BUFFER_OVERFLOW;
-    if(counted)dest->Length=(USHORT)bytes;
-    if(allocate){
-        dest->Buffer=HeapAlloc(GetProcessHeap(),0,n);
-        if(!dest->Buffer)return STATUS_NO_MEMORY;
-        dest->MaximumLength=(USHORT)n;
+    if(!text || !output || text->Length%2 || (!text->Buffer && text->Length))return STATUS_INVALID_PARAMETER;
+    ULONG len=guest_unicode_to_oem_size(text)-1,need=len+terminate;
+    if(text->Length && !len)return STATUS_INVALID_PARAMETER;
+    if(need>MAXWORD)return terminate?STATUS_BUFFER_OVERFLOW:STATUS_INVALID_PARAMETER_2;
+    if(!need){*output=(OEM_STRING){0};return STATUS_SUCCESS;}
+    if(!terminate)output->Length=(USHORT)len;
+    if(own){
+        output->Buffer=HeapAlloc(GetProcessHeap(),0,need);
+        if(!output->Buffer)return STATUS_NO_MEMORY;
+        output->MaximumLength=(USHORT)need;
+    }else if(!output->Buffer || output->MaximumLength<need)return STATUS_BUFFER_OVERFLOW;
+    BOOL loss=FALSE;
+    BOOL *check=terminate || GetOEMCP()==CP_UTF8?NULL:&loss;
+    int used=len?WideCharToMultiByte(CP_OEMCP,0,text->Buffer,text->Length/2,output->Buffer,len,NULL,check):0;
+    if(loss || (ULONG)used!=len){
+        if(own){HeapFree(GetProcessHeap(),0,output->Buffer);output->Buffer=NULL;}
+        return loss?STATUS_UNMAPPABLE_CHARACTER:STATUS_INVALID_PARAMETER;
     }
-    if(!dest->Buffer || n>dest->MaximumLength)return STATUS_BUFFER_OVERFLOW;
-    BOOL replaced=FALSE;
-    if(bytes && (WideCharToMultiByte(CP_OEMCP,0,s->Buffer,s->Length/sizeof(WCHAR),dest->Buffer,
-           bytes,NULL,counted&&GetOEMCP()!=CP_UTF8?&replaced:NULL)!=(int)bytes || replaced)){
-        if(allocate){HeapFree(GetProcessHeap(),0,dest->Buffer);dest->Buffer=NULL;}
-        return replaced?STATUS_UNMAPPABLE_CHARACTER:STATUS_INVALID_PARAMETER;
-    }
-    dest->Length=(USHORT)bytes;
-    if(!counted)dest->Buffer[bytes]=0;
+    output->Length=(USHORT)len;
+    if(terminate)output->Buffer[len]='\0';
     return STATUS_SUCCESS;
 }
-NTSTATUS NTAPI guest_unicode_to_oem(POEM_STRING dest,PCUNICODE_STRING s,BOOLEAN allocate)
-{return encode_oem(dest,s,allocate,FALSE);}
-NTSTATUS NTAPI guest_unicode_to_counted_oem(POEM_STRING dest,PCUNICODE_STRING s,BOOLEAN allocate)
-{return encode_oem(dest,s,allocate,TRUE);}
+NTSTATUS NTAPI guest_unicode_to_oem(POEM_STRING o,PCUNICODE_STRING s,BOOLEAN alloc){return convert(s,o,alloc,TRUE);}
+NTSTATUS NTAPI guest_unicode_to_counted_oem(POEM_STRING o,PCUNICODE_STRING s,BOOLEAN alloc){return convert(s,o,alloc,FALSE);}

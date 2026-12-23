@@ -54,8 +54,6 @@ void virtual_device_trap(void) { ++original_bop_calls; }
 static void illegal_bop(void) { abort(); }
 static unsigned test_operation(void) { return 14; }
 void (*BIOS[256])(void);
-ULONG c_getEAX(void) { return eax; }
-ULONG c_getECX(void) { return ecx; }
 ULONG c_getEDX(void) { return edx; }
 ULONG c_getESI(void) { return esi; }
 ULONG c_getEBX(void) { return ebx; }
@@ -85,8 +83,6 @@ extern void ica_hw_interrupt_cancel(ULONG, ULONG);
 const mvdm_cpu_access *mvdm_cpu_access_current(void)
 {
     static mvdm_cpu_access provider;
-    provider.eax = c_getEAX;
-    provider.ecx = c_getECX;
     provider.edx = c_getEDX;
     provider.esi = c_getESI;
     provider.ebx = c_getEBX;

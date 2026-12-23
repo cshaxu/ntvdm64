@@ -3,7 +3,7 @@
 #include "server.h"
 #include "compat/include/base_client.h"
 #include "compat/include/base_transport.h"
-#include "compat/include/base_config.h"
+#include <base_config.h>
 #include <base_server.h>
 #include <base_dispatch.h>
 #include "common/base_srv/base_command.h"

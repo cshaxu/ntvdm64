@@ -14,11 +14,13 @@ enum {
 #define WOWCLASS_NOTHUNK 255
 #define WOW_WINDOW_PROC_TAG 0xc0000000u
 #define IsWOWProc(x) (((DWORD)(x)&WOW_WINDOW_PROC_TAG)==WOW_WINDOW_PROC_TAG)
-static __inline void wow_store_procedure(void *field,DWORD proc,BOOL encode)
+static __inline void wow_store_procedure(void *dst,DWORD value,BOOL mark)
 {
-    DWORD v=encode ? (proc&~0x60000u)|((proc&WOW_WINDOW_PROC_TAG)>>13)|WOW_WINDOW_PROC_TAG :
-                     (proc&~WOW_WINDOW_PROC_TAG)|((proc&0x60000u)<<13)|0x60000u;
-    memcpy(field,&v,sizeof(v));
+    DWORD low=0x60000u,high=WOW_WINDOW_PROC_TAG;
+    DWORD tag=mark?high:low;
+    DWORD moved=mark?(value&high)>>13:(value&low)<<13;
+    value=(value&~(mark?low:high))|tag|moved;
+    memcpy(dst,&value,sizeof value);
 }
 #define MarkWOWProc(a,b) {wow_store_procedure(&(b),(DWORD)(a),TRUE);}
 #define UnMarkWOWProc(a,b) {wow_store_procedure(&(b),(DWORD)(a),FALSE);}
@@ -30,15 +32,16 @@ typedef struct tagWC { DWORD vpszMenu; WORD iClsExtra,hMod16; } WC;
 #define CBEC_SETCOMBOFOCUS 0x166
 #define CBEC_KILLCOMBOFOCUS 0x167
 #define WM_WINHELP 0x0038
-static __inline int MBToWCS(PCSTR src,int n,PWSTR *out,int capacity,BOOL allocate)
+static __inline int MBToWCS(PCSTR text,int bytes,PWSTR *wide,int size,BOOL allocate)
 {
-    if(!allocate)return MultiByteToWideChar(CP_ACP,0,src,n,*out,capacity);
-    int len=MultiByteToWideChar(CP_ACP,0,src,n,NULL,0);
-    *out=len?LocalAlloc(LMEM_FIXED,(SIZE_T)len*sizeof(WCHAR)):NULL;
-    if(!*out)return 0;
-    int result=MultiByteToWideChar(CP_ACP,0,src,n,*out,len);
-    if(!result)*out=LocalFree(*out);
-    return result;
+    if(allocate){
+        size=MultiByteToWideChar(CP_ACP,0,text,bytes,NULL,0);
+        *wide=size?(PWSTR)LocalAlloc(LMEM_FIXED,size*sizeof(WCHAR)):NULL;
+        if(!*wide)return 0;
+    }
+    int n=MultiByteToWideChar(CP_ACP,0,text,bytes,*wide,size);
+    if(allocate && !n)*wide=LocalFree(*wide);
+    return n;
 }
 WINUSERAPI BOOL WINAPI SetCursorContents(HCURSOR,HCURSOR);
 typedef LONG (WINAPI *PFNWOWWNDPROCEX)(HWND,UINT,UINT,LONG,DWORD,PWW);

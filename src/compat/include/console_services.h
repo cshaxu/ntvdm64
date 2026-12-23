@@ -5,16 +5,16 @@ C_ASSERT(sizeof(INPUT_RECORD)==20 && sizeof(KEY_EVENT_RECORD)==16 && sizeof(MOUS
     offsetof(INPUT_RECORD,Event.KeyEvent.dwControlKeyState)==offsetof(console_io_input,event.key.control) &&
     offsetof(INPUT_RECORD,Event.MouseEvent.dwControlKeyState)==offsetof(console_io_input,event.mouse.control) &&
     offsetof(INPUT_RECORD,Event)==offsetof(console_io_input,event));
-static inline console_io_input console_encode_key(const KEY_EVENT_RECORD *k)
-{
-    console_io_input w={.type=KEY_EVENT};
-    memcpy(&w.event,k,sizeof(*k));w.event.key.key_down=!!k->bKeyDown;
-    return w;
+static inline console_io_input console_encode_key(const KEY_EVENT_RECORD *src) {
+    console_io_input input={.type=KEY_EVENT};
+    memcpy(&input.event,src,sizeof *src);
+    input.event.key.key_down=src->bKeyDown!=0;
+    return input;
 }
-static inline BOOL console_decode_key(const console_io_input *w,KEY_EVENT_RECORD *k)
-{
-    if(w->reserved || w->event.key.key_down>1)return FALSE;
-    memcpy(k,&w->event,sizeof(*k));return TRUE;
+static inline BOOL console_decode_key(const console_io_input *src,KEY_EVENT_RECORD *out) {
+    if(src->event.key.key_down>1 || src->reserved)return FALSE;
+    memcpy(out,&src->event,sizeof *out);
+    return TRUE;
 }
 typedef struct {
     HANDLE pipe,peer,event,failure_event,cancel;

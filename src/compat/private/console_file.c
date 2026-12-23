@@ -1,36 +1,29 @@
 #include "compat/include/console_file.h"
 #include "compat/include/console_endpoint.h"
 
-static HANDLE open_console(BOOL input,DWORD disposition,LPSECURITY_ATTRIBUTES sa)
+static HANDLE open_device(BOOL input,LPSECURITY_ATTRIBUTES attrs,DWORD how)
 {
-    compat_console_endpoint *e=compat_console_current();
-    if(!e||disposition!=OPEN_EXISTING){
-        SetLastError(e?ERROR_INVALID_PARAMETER:ERROR_INVALID_HANDLE);
+    compat_console_endpoint *ctx=compat_console_current();
+    if(!ctx || how!=OPEN_EXISTING){
+        SetLastError(ctx?ERROR_INVALID_PARAMETER:ERROR_INVALID_HANDLE);
         return INVALID_HANDLE_VALUE;
     }
-    HANDLE source=input?e->input_identity:e->output_identity;
-    HANDLE process=GetCurrentProcess(),result;
-    return DuplicateHandle(process,source,process,&result,0,sa&&sa->bInheritHandle,
-        DUPLICATE_SAME_ACCESS)?result:INVALID_HANDLE_VALUE;
+    HANDLE copy,self=GetCurrentProcess(),id=input?ctx->input_identity:ctx->output_identity;
+    if(!DuplicateHandle(self,id,self,&copy,0,attrs && attrs->bInheritHandle,DUPLICATE_SAME_ACCESS))
+        return INVALID_HANDLE_VALUE;
+    return copy;
 }
-
-HANDLE WINAPI MvdmCreateFileW(PCWSTR name,DWORD access,DWORD share,LPSECURITY_ATTRIBUTES sa,
-    DWORD disposition,DWORD flags,HANDLE prototype)
+HANDLE WINAPI MvdmCreateFileW(PCWSTR path,DWORD access,DWORD share,LPSECURITY_ATTRIBUTES attrs,DWORD how,DWORD flags,HANDLE src)
 {
-    if(name){
-        if(!_wcsicmp(name,L"CONIN$"))return open_console(TRUE,disposition,sa);
-        if(!_wcsicmp(name,L"CONOUT$"))return open_console(FALSE,disposition,sa);
-        if(!_wcsicmp(name,L"CON"))return open_console((access&GENERIC_READ)!=0,disposition,sa);
-    }
-    return CreateFileW(name,access,share,sa,disposition,flags,prototype);
+    if(path && !_wcsicmp(path,L"CON"))return open_device(!!(access&GENERIC_READ),attrs,how);
+    if(path && !_wcsicmp(path,L"CONOUT$"))return open_device(FALSE,attrs,how);
+    if(path && !_wcsicmp(path,L"CONIN$"))return open_device(TRUE,attrs,how);
+    return CreateFileW(path,access,share,attrs,how,flags,src);
 }
-HANDLE WINAPI MvdmCreateFileA(PCSTR name,DWORD access,DWORD share,LPSECURITY_ATTRIBUTES sa,
-    DWORD disposition,DWORD flags,HANDLE prototype)
+HANDLE WINAPI MvdmCreateFileA(PCSTR path,DWORD access,DWORD share,LPSECURITY_ATTRIBUTES attrs,DWORD how,DWORD flags,HANDLE src)
 {
-    if(name){
-        if(!_stricmp(name,"CONIN$"))return open_console(TRUE,disposition,sa);
-        if(!_stricmp(name,"CONOUT$"))return open_console(FALSE,disposition,sa);
-        if(!_stricmp(name,"CON"))return open_console((access&GENERIC_READ)!=0,disposition,sa);
-    }
-    return CreateFileA(name,access,share,sa,disposition,flags,prototype);
+    if(path && !_stricmp(path,"CON"))return open_device(!!(access&GENERIC_READ),attrs,how);
+    if(path && !_stricmp(path,"CONOUT$"))return open_device(FALSE,attrs,how);
+    if(path && !_stricmp(path,"CONIN$"))return open_device(TRUE,attrs,how);
+    return CreateFileA(path,access,share,attrs,how,flags,src);
 }

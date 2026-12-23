@@ -18,14 +18,8 @@ typedef struct mvdm_cpu_access {
     int (__cdecl *acquire_location)(mvdm_guest_location const *, uint32_t, uint32_t, mvdm_guest_location_lease *);
     int (__cdecl *release_location)(mvdm_guest_location_lease *, int);
     int (__cdecl *copy_to_guest)(mvdm_guest_location const *,uint8_t const *,uint32_t);
-    ULONG (__cdecl *read_dword)(ULONG address);
     int (__cdecl *twenty_bit_wrapping)(void);
-    void (__cdecl *fill_bytes)(ULONG address, BYTE value, ULONG count);
     void (__cdecl *store_dword)(ULONG address, ULONG value);
-    void (__cdecl *store_word)(ULONG address, USHORT value);
-    void (__cdecl *load_bytes)(ULONG address, BYTE *bytes, ULONG count);
-    void (__cdecl *store_bytes)(ULONG address, BYTE *bytes, ULONG count);
-    BYTE * (__cdecl *linear_pointer)(ULONG address);
     BYTE * (__cdecl *physical_pointer)(ULONG address);
     ULONG (__cdecl *cr0)(void);
     ULONG (__cdecl *cr3)(void);
@@ -38,8 +32,6 @@ typedef struct mvdm_cpu_access {
     LONG (__cdecl *free_virtual_memory)(ULONG address);
     LONG (__cdecl *add_virtual_memory)(ULONG host_address, ULONG bytes, ULONG *intel_address);
     LONG (__cdecl *remove_virtual_memory)(ULONG address);
-    ULONG (__cdecl *eax)(void);
-    ULONG (__cdecl *ecx)(void);
     ULONG (__cdecl *edx)(void);
     ULONG (__cdecl *esi)(void);
     ULONG (__cdecl *ebx)(void);
@@ -59,11 +51,7 @@ typedef struct mvdm_cpu_access {
     BOOL (__cdecl *remove_eoi)(int, void (*)(int, int));
     void (__cdecl *raise_interrupt)(ULONG, ULONG, LONG);
     BOOL (__cdecl *bios_key)(PKEY_EVENT_RECORD);
-    USHORT (__cdecl *ip)(void);
-    void (__cdecl *set_ip)(USHORT);
     void (__cdecl *call_far)(unsigned long [2]);
-    int (__cdecl *acquire_memory)(uint32_t, uint32_t, uint32_t, guest_memory_lease **, uint8_t **);
-    int (__cdecl *release_memory)(guest_memory_lease *, int);
     int (__cdecl *copy_memory_from)(uint32_t, uint8_t *, uint32_t);
     int (__cdecl *copy_memory_to)(uint32_t, const uint8_t *, uint32_t);
     void (__cdecl *fatal_mapping_error)(DWORD error);

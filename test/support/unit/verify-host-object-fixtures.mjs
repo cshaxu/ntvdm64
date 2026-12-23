@@ -27,7 +27,7 @@ const profiles = Object.fromEntries(bindings.map(([name, object, binding, role, 
     unitComponent: 'compat', arches: ['x86', 'x64'], cases: [one(name, [marker])], before: arch => [
         ...(arch === 'x64' ? ['build/.ninja/msvc-x64-release/' + role + '/obj/opennt-base-bindings/' + object + '.obj'] : []),
         'test/compat/' + source + '.c', 'src/compat/private/' + binding + '.c',
-        'src/compat/include/' + ({server_config:'base_config', server_resources:'base_resource_scope', launch_check:'base_client'})[binding] + '.h'
+        'src/compat/' + ({server_config:'private/base_config', server_resources:'include/base_resource_scope', launch_check:'include/base_client'})[binding] + '.h'
     ]
 }]));
 // The maintained fixture asserts correct decoding through the guest page tables.

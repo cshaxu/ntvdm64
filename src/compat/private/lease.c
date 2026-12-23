@@ -1,67 +1,47 @@
-#include <string.h>
-#include <stdlib.h>
 #include "compat/include/guest_location.h"
+#include <stdlib.h>
 
-int mvdm_guest_location_set_real_mode(mvdm_guest_location *p, uint16_t seg, uint16_t off)
+int mvdm_guest_location_set_real_mode(mvdm_guest_location *loc,uint16_t s,uint16_t o)
 {
-    if (!p) return 0;
-    p->segment = seg;
-    p->offset = off;
-    p->valid = 1;
-    return 1;
+    if(loc)*loc=(mvdm_guest_location){s,o,1};
+    return loc!=NULL;
 }
-
-int guest_memory_lease_begin(guest_memory_lease_context *c)
+typedef guest_memory_lease_context Pool;
+typedef guest_memory_lease Lease;
+int guest_memory_lease_context_valid(const Pool *pool)
+{ return pool && (!pool->active || (pool->active==1 && pool->epoch)); }
+int guest_memory_lease_begin(Pool *pool)
 {
-    if (!c || c->active) return 0;
-    c->epoch = c->epoch == UINT32_MAX ? 1 : c->epoch + 1;
-    c->active = 1;
-    return 1;
+    if(!pool || pool->active)return 0;
+    if(!++pool->epoch)pool->epoch=1;
+    return pool->active=1;
 }
-
-void guest_memory_lease_discard(guest_memory_lease *p)
+void guest_memory_lease_discard(Lease *item)
 {
-    free(p->bounce);
-    memset(p, 0, sizeof(*p));
+    free(item->bounce);
+    *item=(Lease){0};
 }
-
-void guest_memory_lease_end(guest_memory_lease_context *c)
+void guest_memory_lease_end(Pool *pool)
 {
-    if (!c || c->active != 1) return;
-    c->active = 0;
-    for (unsigned i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
-        guest_memory_lease_discard(&c->leases[i]);
+    if(!pool || pool->active!=1)return;
+    pool->active=0;
+    for(unsigned n=GUEST_MEMORY_LEASE_MAXIMUM;n;)guest_memory_lease_discard(&pool->leases[--n]);
 }
-
-guest_memory_lease *guest_memory_lease_prepare(guest_memory_lease_context *c,
-    uint32_t address, uint32_t count, uint32_t access)
+Lease *guest_memory_lease_prepare(Pool *pool,uint32_t start,uint32_t bytes,uint32_t mode)
 {
-    if (!c || c->active != 1 || access == 0 || access > 3 || count > UINT32_MAX - address)
-        return NULL;
-    for (unsigned i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i) {
-        guest_memory_lease *slot = &c->leases[i];
-        if (slot->bounce) continue;
-        slot->bounce = malloc(count ? count : 1);
-        return slot->bounce ? slot : NULL;
+    if(!pool || pool->active!=1 || !mode || (mode&~3u) || start>UINT32_MAX-bytes)return NULL;
+    for(Lease *p=pool->leases;p!=pool->leases+GUEST_MEMORY_LEASE_MAXIMUM;p++){
+        if(p->bounce)continue;
+        p->bounce=malloc(bytes?bytes:1);
+        return p->bounce?p:NULL;
     }
     return NULL;
 }
-
-void guest_memory_lease_publish(guest_memory_lease_context *c, guest_memory_lease *p,
-    uint32_t address, uint32_t count, uint32_t access)
+void guest_memory_lease_publish(Pool *pool,Lease *p,uint32_t start,uint32_t bytes,uint32_t mode)
+{ *p=(Lease){pool->epoch,start,bytes,mode,p->bounce}; }
+int guest_memory_lease_validate(Pool *pool,Lease *p)
 {
-    p->address = address;
-    p->byte_count = count;
-    p->access = access;
-    p->epoch = c->epoch;
+    if(!pool || pool->active!=1 || !pool->epoch)return 0;
+    uintptr_t offset=(uintptr_t)p-(uintptr_t)pool->leases;
+    return offset<sizeof pool->leases && !(offset%sizeof *p) && p->epoch==pool->epoch;
 }
-
-int guest_memory_lease_validate(guest_memory_lease_context *c, guest_memory_lease *p)
-{
-    if (!c || c->active != 1) return 0;
-    for (unsigned i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
-        if (&c->leases[i] == p) return p->epoch && p->epoch == c->epoch;
-    return 0;
-}
-
-int guest_memory_lease_context_valid(const guest_memory_lease_context *m) {return m && m->active<=1 && (!m->active||m->epoch);}
