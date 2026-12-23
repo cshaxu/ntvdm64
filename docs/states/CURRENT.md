@@ -2,35 +2,44 @@
 
 ## Current Work
 
-**Active: M0 T513 S40** — INSIGNIA.386 rebuild.
+**Active: M0 T513 S41** — MLTITASK.386 clean rebuild.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S40 Ordinary Mode, P9–P13 |
+| Identifier Mode | M0 T513 S41 Ordinary Mode, P2–P8 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved permanent red/green tests and both repairs after P8. |
-| Objective | Restore embedded cursor reads and command admission and select explicit VMD exactly once. |
-| Non-goals | No mirror edits, new protocol, driver changes or edits to user installations. |
-| Reference Baseline | 7a4397cfec and [S39](#s39-closure-record). |
-| Files And ABI Surface | VM text dispatch, transformed environment length, Win31 preparation and regression tests. |
-| Applicable Rules | Seven quality rules, guest 386 ceiling and add-on boundary. |
-| Verification | P9 red tests, P10 cursor, P11 VMD, P12 leased guest runs, P13 from-B Large. |
-| Expected Markers | Win95 mixed saves and exit, Win31 default and explicit directory pairs. |
-| Asset Needs | Existing host, release drivers and leased guest copies. |
-| Reporting Requirements | [S40 measured results](../etc/evidence/t513-s40.md). |
-| Stop Conditions | No protected edits, displaced complexity or functional regression. |
-| Exit Criteria | Permanent tests, measurements, publication, commit and remote verification. |
-| Original Owner Request | Resolve both remaining failures and deliver through the layer gates. |
-| Similar-Issue Sweep | S41 reviews MLTITASK and joint ownership. S42 reconciles T513. |
+| Admission And Approval | Owner approved P1 design and implementation with a 1000-line challenge. |
+| Objective | Rebuild the driver from empty source with compatible retail and diagnostic interfaces. |
+| Non-goals | No host, mirror or original installation edits. |
+| Reference Baseline | 646a321626 and [S40](#s40-closure-record). |
+| Files And ABI Surface | MLTITASK, VMM, B2, 7F80, B1/BF ownership and host VM services. |
+| Applicable Rules | Eight quality principles, 386 ceiling, add-on boundary, no displaced complexity. |
+| Verification | Machine regressions first, guest witnesses, scoped add-on build and publication. |
+| Expected Markers | Matching ABI, successful VM isolation, editor saves and exit, measured costs. |
+| Asset Needs | Existing source, manifest, images and recorded probes. |
+| Reporting Requirements | [S41 audit](../etc/evidence/t513-s41.md). |
+| Stop Conditions | No functional regression or interface loss to meet a size target. |
+| Exit Criteria | Measured results, verified publication, scoped commit and remote verification. |
+| Original Owner Request | Implement the audited plan, challenge 1000 lines and respect eight quality principles. |
+| Similar-Issue Sweep | Creation failure, handle reuse, command retirement and notification races. |
+
+P2–P8 rebuilt the retail and diagnostic images. Retail has 1550 lines
+and one 4067-byte code object, above the 1000-line challenge. The
+[S41 measurements](../etc/evidence/t513-s41.md) separate machine tests,
+guest witnesses and diagnostic-only results. Add-on publication verified.
+
+## S40 Closure Record
+
+Owner accepted 7a4397cfec and 646a321626, verified on origin/main.
 
 P8 published 135 lines and 418 locked bytes, with 34 addon groups
 passing. Win31 and Win95 dual DOS editors passed. Mixed Win95 editors
 and extra Win31 explicit VMD failed on both images at P8.
 [P9–P13](../etc/evidence/t513-s40.md) resolved both failures. Mixed
 editors and three Win31 profiles passed. The from-B Large run t513s40b
-passed 707 unit cases and 47 integration gates with both releases verified.
+passed all 47 gates including 707 unit cases with both releases verified.
 
 ## S39 Closure Record
 
