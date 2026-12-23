@@ -2,28 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T513 S39** — lib-win32 planning only.
+**Active: M0 T513 S40** — final reconciliation, planning only.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S39 Ordinary Mode, P1 scope only |
+| Identifier Mode | M0 T513 S40 Ordinary Mode, P1 scope only |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner moved unfinished add-ons to queue head and retained host work. |
-| Objective | Retain the A-layer rebuild and S40 reconciliation in T513. |
-| Non-goals | No driver work or production changes in this transition. |
-| Reference Baseline | 0dd5dae469 and [S38](#s38-closure-record). |
-| Files And ABI Surface | lib-win32 and production callers, planning only. |
-| Applicable Rules | Layer dependencies, seven quality rules and scoped delivery. |
-| Verification | Verify queue, proposal links and document governance. |
-| Expected Markers | Eleven deferred images and two remaining host reviews. |
-| Asset Needs | None for scheduling. |
-| Reporting Requirements | Preserve [S7](../etc/evidence/t513-s7.md) as prior evidence. |
-| Stop Conditions | Await owner direction before starting the rebuild. |
-| Exit Criteria | Planning handoff only. Full S39 gates remain in the proposal. |
-| Original Owner Request | Queue remaining driver work first and keep other S work here. |
-| Similar-Issue Sweep | Paired driver reviews and final reconciliation ownership. |
+| Admission And Approval | Owner transferred the lib-win32 rebuild to queue position 2. |
+| Objective | Reconcile T513 reviews, graph, costs, performance and remaining gaps. |
+| Non-goals | No queued driver or library rebuilds. |
+| Reference Baseline | d8c7258163 and [S39](#s39-closure-record). |
+| Files And ABI Surface | Review records and accepted production contracts. |
+| Applicable Rules | Layer dependencies, seven quality rules and evidence governance. |
+| Verification | Check scope, links and governance. Reuse matching delivery evidence. |
+| Expected Markers | Distinguish completed reviews from queued work. |
+| Asset Needs | Existing evidence only. |
+| Reporting Requirements | Size, mirror deltas, timings, verification and unresolved edges. |
+| Stop Conditions | No production changes or owner acceptance implied by transfer. |
+| Exit Criteria | Final reconciliation and owner acceptance remain pending. |
+| Original Owner Request | Transfer lib-win32 to the second queued package. |
+| Similar-Issue Sweep | Keep both deferred packages separate from T513 acceptance. |
+
+## S39 Closure Record
+
+Planning only at d8c7258163. The [whole-system proposal](../proposals/proposal-whole-system-architecture-performance-002.md)
+inherits the unstarted rebuild and all gates. [S7](../etc/evidence/t513-s7.md)
+remains the prior partial reconstruction.
 
 ## S38 Closure Record
 

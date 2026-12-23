@@ -71,20 +71,10 @@ add-on work independently of host acceptance.
 | S37 | SFTCON.SYS | DOS file table assumptions and installation |
 | S38 | KRNLEXEC.SYS | [P1 audit](../etc/evidence/t513-s38.md) delivered. Remaining work transferred. |
 
-### S39 — A layer lib-win32 rebuild
+### S39 — lib-win32 planning handoff
 
-Rebuild the project-owned part of lib-win32 from an empty
-directory against the production callers on the accepted host tree. Keep [S7](../etc/evidence/t513-s7.md) closed. Use its
-partial reconstruction as historical evidence. Prefer reusing MinHook
-and report its cost separately. Derive the smallest shared API and
-internal dependencies from actual caller needs. Avoid duplicate builds
-and keep observer-only code in tests.
-
-Measure against the tree at S39 admission. Require reductions in both
-lib-win32 and the remaining production components combined. Account for
-tests, build code and generated inputs separately to expose any displaced
-complexity. Apply all seven quality rules, verify performance parity or
-better on comparable workloads and run from-A Large before acceptance.
+The [whole-system package](proposal-whole-system-architecture-performance-002.md)
+owns the unstarted rebuild and acceptance gates. Keep S7 closed.
 
 ### S40 — Final reconciliation
 

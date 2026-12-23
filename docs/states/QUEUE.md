@@ -16,7 +16,7 @@ active-packet transition does not change any candidate's proposed scope.
 | Remaining stable order | Candidate implementation package | Proposal |
 | --- | --- | --- |
 | 1 | Add-on driver quality and architecture review | [Proposal](../proposals/proposal-addon-quality-001.md) |
-| 2 | Whole-system architecture and performance optimization — final quality governance | [Proposal](../proposals/proposal-whole-system-architecture-performance-002.md) |
+| 2 | Whole-system architecture and performance optimization — final quality governance including lib-win32 rebuild | [Proposal](../proposals/proposal-whole-system-architecture-performance-002.md) |
 
 ## Historical dispositions
 
