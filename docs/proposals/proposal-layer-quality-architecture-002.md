@@ -52,8 +52,8 @@ Within a layer the order below implies no dependency between peers.
 | [S29 closed](../etc/evidence/t513-s29.md) | F | run16-exe | Rebuild launcher from empty, 100–200 lines and about 500 fewer project lines |
 | [S30 closed](../etc/evidence/t513-s30.md) | F | ntmon-exe | Rebuild from empty, 200 lines, identical display and actions |
 | [S31 closed](../etc/evidence/t513-s31.md) | B | compat | Empty-directory design after T513, challenge 5000 lines with project reduction and no mirror growth |
-| [S32](../etc/evidence/t513-s32.md) | A | lib-nxvm | Owner-added SoftPC import and NTCON CAI/CAF integration |
-| S33 | F | nthook-dll | Final review of remaining product policy and actual duplication |
+| [S32 closed](../etc/evidence/t513-s32.md) | A | lib-nxvm | Owner-added SoftPC import and NTCON CAI/CAF integration |
+| [S33](../etc/evidence/t513-s33.md) | F | nthook-dll | Final review of remaining product policy and actual duplication |
 
 For S26–S33 derive contracts before implementation. Record retained code,
 whole-project cost, mirror deltas, performance and all seven quality checks.

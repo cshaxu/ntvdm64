@@ -2,35 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T513 S32** — Synchronize the SoftPC Window libraries and shortcuts.
+**Active: M0 T513 S33** — Review remaining NTHook product policy.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S32 Ordinary Mode, P1–P4 |
+| Identifier Mode | M0 T513 S33 Ordinary Mode, P1 audit |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner accepted S31 and directed a pinned import and product adaptation. |
-| Objective | Import types, base, kvm-base and kvm-window intact. Align CAI and CAF with SoftPC. |
-| Non-goals | No sibling dependency or changes inside the imported modules. |
-| Reference Baseline | 286cff4621, SoftPC 5e51175bf2cfcb51e8e8fce2f595236e0491025c. |
-| Files And ABI Surface | A shared library, NTCON, build manifest and tests. |
-| Applicable Rules | Execution, architecture, coding, documentation and source policy. |
-| Verification | Byte identity, hotkey transitions, native fullscreen, from-A Large. |
-| Expected Markers | CAI swaps interfaces, CAF toggles Window fullscreen, CAM releases capture. |
-| Asset Needs | Existing product fixtures and upstream Git objects. |
-| Reporting Requirements | [S32 evidence](../etc/evidence/t513-s32.md) |
-| Stop Conditions | Reject import drift or lost lifecycle guarantees. |
-| Exit Criteria | Verified contracts, release and synchronized commit. |
-| Original Owner Request | Use the four latest SoftPC libraries unchanged and adapt the project. |
-| Similar-Issue Sweep | Console and Window input, focus, capture, frame delivery and test operators. |
+| Admission And Approval | Owner closed S32 and admitted the next scheduled review. |
+| Objective | Identify actual duplication after the service, worker and launcher rebuilds. |
+| Non-goals | No production or protocol edits during P1. No add-on admission. |
+| Reference Baseline | a41d380ec9 and [S25](../etc/evidence/t513-s25.md). |
+| Files And ABI Surface | F nthook-dll, read-only comparison with run16, common and native worker contracts. |
+| Applicable Rules | Execution, architecture, seven code quality rules and source policy. |
+| Verification | Account for both build widths, production consumers and existing test evidence. |
+| Expected Markers | Distinguish shared policy from separate routing and submission decisions. |
+| Asset Needs | Existing repository sources and evidence. |
+| Reporting Requirements | [S33 audit plan](../etc/evidence/t513-s33.md). |
+| Stop Conditions | Report unresolved contracts before proposing changes. |
+| Exit Criteria | Justified dispositions, net cost, mirror and performance impact, verification scope. |
+| Original Owner Request | Close S32 and admit the next S. |
+| Similar-Issue Sweep | Classification, management client ownership and launcher responsibilities. |
 
-## S32 verification
+## S32 Closure Record
 
-[S32 evidence](../etc/evidence/t513-s32.md) records 130 exact upstream
-files, CAI and CAF real-window checks and t513s32e Large 47/47 after
+[S32](../etc/evidence/t513-s32.md) closed by owner at a41d380ec9.
+130 exact files, CAI and CAF verified. t513s32e Large 47/47 after
 targeted recovery. Repository release only, installed NTVWM in use.
-S33 remains unadmitted.
 
 ## S31 Closure Record
 
