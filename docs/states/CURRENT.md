@@ -13,13 +13,13 @@
 | Admission And Approval | Owner returned both shared drivers to T513 before final review. |
 | Objective | Derive minimal INSIGNIA responsibilities from VMM and NIDDB contracts. |
 | Non-goals | No queued drivers, lib-win32 rebuild or host changes. |
-| Reference Baseline | d113590143 and [S39](#s39-closure-record). |
+| Reference Baseline | 4658bdb497 and [S39](#s39-closure-record). |
 | Files And ABI Surface | insignia.asm, VMM events, BOP B1 and original device instances. |
 | Applicable Rules | Seven quality rules, guest 386 ceiling and add-on boundary. |
 | Verification | Trace Win3.x enhanced and Win9x profiles, VM creation and retirement. |
 | Expected Markers | Distinct child identity, failed creation cleanup and state isolation. |
 | Asset Needs | Existing sources, release inventory and tests. |
-| Reporting Requirements | Baseline, ownership, simplification options and test coverage. |
+| Reporting Requirements | [S40 audit and rebuild plan](../etc/evidence/t513-s40.md). |
 | Stop Conditions | Review before implementation. No protected edits. |
 | Exit Criteria | P1 contract and verification plan reviewed before rebuild. |
 | Original Owner Request | Return INSIGNIA.386 and MLTITASK.386 to separate T513 slots. |
