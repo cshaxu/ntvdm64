@@ -25,6 +25,12 @@
 | Original Owner Request | Close S32 and admit the next S. |
 | Similar-Issue Sweep | Classification, management client ownership and launcher responsibilities. |
 
+## S33 audit
+
+[P1 findings](../etc/evidence/t513-s33.md) retain the separate launcher
+decisions. The unused observation reply is a protocol decision. Two export
+candidates lack removal proof. No production change or S34 admission.
+
 ## S32 Closure Record
 
 [S32](../etc/evidence/t513-s32.md) closed by owner at a41d380ec9.
