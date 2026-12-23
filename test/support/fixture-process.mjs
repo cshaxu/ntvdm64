@@ -5,8 +5,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildOwnedPath, checkedPath } from './output-path.mjs';
-export { buildOwnedPath, scratchDirectory, shortRoot, shortScratch } from './output-path.mjs';
+import { buildOwnedPath, checkedPath, withScratchDirectory } from './output-path.mjs';
+export { buildOwnedPath, withScratchDirectory, scratchDirectory, shortRoot, shortScratch } from './output-path.mjs';
 
 export const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
@@ -36,6 +36,11 @@ export function freshEvidence(option, argument = process.argv.slice(2)) {
     const target = buildOwnedPath(destination);
     fs.mkdirSync(target);
     return target;
+}
+
+export async function withEvidence(name, destination, run) {
+    return destination ? run(freshEvidence('OutputRoot', ['--output-root', destination]))
+        : withScratchDirectory(name, run);
 }
 
 export function hashFile(file) {

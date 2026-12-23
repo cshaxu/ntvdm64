@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { startsIndicator } from '../observation/w9x-indicator.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, scratchDirectory, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { buildFixture, withEvidence, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { packageBinaryRoot, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { guestWindowsPath, mappedInstall, defaultGuestInstallRoots, freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
@@ -17,18 +17,18 @@ const fixtureRoot = path.join(repo, 'build/private-drives');
 const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
 const source = fs.realpathSync(InstallSource);
 const packageRoot = fs.realpathSync(PackageRoot);
-const destination = freshGuestProbePath('95', source);
 const release = path.join(repo, 'assets/release');
 assert(fs.existsSync(path.join(process.env.SystemRoot, 'win.ini')), 'Hidden-host-file control is absent');
-const out = OutputRoot ? freshEvidence('OutputRoot', ['--output-root', OutputRoot]) : scratchDirectory('win95');
+await withEvidence('win95', OutputRoot, async out => {
 const image = noMapping ? undefined : w9xfat ? path.join(out, 'MULTIPM.EXE') : path.join(fixtureRoot, 'W31MAP.EXE');
-const exitTrace = path.join(destination, 'PATCH/EXITRET.BIN');
 
 const copyRoot = path.join(out, 'install');
 const stage = path.join(out, 'package');
 const preflight = await runOwned(observer, ['--environment-check', '9', path.join(out, 'environment.txt')],
     { stdout: path.join(out, 'environment.stdout'), timeout: 15000 });
 assert.equal(preflight.exit, 0, 'Windows desktop environment unavailable: ' + path.join(out, 'environment.txt'));
+const destination = freshGuestProbePath('95', source);
+const exitTrace = path.join(destination, 'PATCH/EXITRET.BIN');
 let copy;
 try {
     copy = await prepareGuestProbeCopy({ Version: '95', InstallSource: source, InstallRoot: destination, OutputRoot: copyRoot,
@@ -118,3 +118,4 @@ try {
         fs.rmSync(stage, { recursive: true, force: true });
     }
 }
+});

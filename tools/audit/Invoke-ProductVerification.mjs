@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { scratchDirectory, buildEnvironment, buildFixture, buildRunnerOptions, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
+import { withScratchDirectory, buildEnvironment, buildFixture, buildRunnerOptions, cmdLine, fixtureReceipt, fixtureOptions, freshEvidence, hashBytes, hashFile, repo, runOwned, writeJson } from '../../test/support/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
 import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/integration/observation/runtime-package.mjs';
@@ -316,23 +316,18 @@ async function runStorageGates(gate) {
         await node(integration + 'private-drives/run-xms.mjs', ['--package-root', sourceRuntime,
             '--driver', path.join(release, 'w9xcore.sys'), '--output-root', report('w9xcore-sys-xms')], { stdout: report('w9xcore-sys-xms.txt') });
     });
-    await gate('w9xfat', async () => {
+    await gate('w9xfat', () => withScratchDirectory('fat-check-full', async work => {
         for (const id of ['w9xfat-sys', 'w9xfat-dll']) verifyAddon(id);
-        await batch(integration + 'private-drives/build-fat-addon.cmd', [], { stdout: report('w9xfat-build.txt') });
-        const work = scratchDirectory('fat-check-full', path.join(build, 'private-drives'));
-        try {
-            await run(path.join(build, '.ninja/addon-w9xfat-x86/w9xfat-contract.exe'),
-                [path.relative(repo, path.join(work, 'files'))], { stdout: report('w9xfat-native.txt') });
-        } finally {
-            fs.rmSync(work, { recursive: true });
-        }
+        await batch(integration + 'private-drives/build-fat-addon.cmd', [work], { stdout: report('w9xfat-build.txt') });
+        await run(path.join(build, '.ninja/addon-w9xfat-x86/w9xfat-contract.exe'),
+            [path.relative(repo, path.join(work, 'files'))], { stdout: report('w9xfat-native.txt') });
         // All profiles own their runtime, desktop and drives. Only Win95 uses
         // the installed guest copy and host audio, so it can overlap DOS.
         const dosCases = [['dos', []], ['missing', ['--missing-dll']],
             ['missing-duplicate', ['--missing-dll', '--duplicate-driver']], ['duplicate', ['--duplicate-driver']]];
         const cases = dosCases.map(([suffix, flags]) => ({
             name: suffix, script: 'run-multivol.mjs', args: [
-                '--package-root', sourceRuntime, '--output-root', report('w9xfat-' + suffix), ...flags
+                '--package-root', sourceRuntime, '--fixture-root', work, '--output-root', report('w9xfat-' + suffix), ...flags
             ]
         }));
         cases.push({name: 'win95', script: 'run-win95.mjs', timeout: 480000, args: [
@@ -357,7 +352,7 @@ async function runStorageGates(gate) {
         assert.equal(new Set([...dosJobs.map(job => job.run16Id), win95Run16Id]).size, cases.length,
             'FATCMP95 DOS and Win95 sessions must use distinct instances');
         writeJson(report('w9xfat-dos-jobs.json'), dosJobs);
-    });
+    }));
     await gate('guest-lfn', async () => {
         await node(integration + 'verify-guest-lfn.mjs', [...sourceArgs, '--build-root', report('guest-lfn')]);
     });

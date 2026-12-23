@@ -57,7 +57,10 @@ an out-of-scope independent gate.
 Follow the [mandatory levels](../docs/rules/EXECUTION.md#mandatory-host-delivery-entry).
 Use a fresh lowercase run ID. The runners resolve each ID from `run.txt`
 across stages. Only a concurrent lock can advance the slot number.
-Review and clean retained evidence before reusing its slot. An interrupted
+Successful full delivery prints receipt hashes and timings, then reclaims
+its slot under lock after remote verification. Save that output. Staged
+build, publication and test outputs remain pending until finalization.
+Review and clean interrupted evidence before reusing its slot. An interrupted
 reservation containing only a valid run marker can be reclaimed directly. Existing
 `build/delivery-ID/` runs remain addressable by ID. Use `O:\tmp\n64` for
 short integration copies. Runtime slots use a single hexadecimal digit, starting at

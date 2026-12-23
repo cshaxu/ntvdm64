@@ -12,6 +12,16 @@ children and checks the button focus probe's private_desktop=1 marker.
 The probe owns the Win32 desktop handle. No foreground desktop switch
 or manual focus preparation is required.
 
+Standalone Small releases its fresh slot. Standalone Medium and Large
+release only their Full directory and preserve the pending publication.
+Delivery-owned runs retain their reports for receipt verification and retry.
+Use `withScratchDirectory` for disposable fixtures and await every consumer.
+COMMAND and paired WOW performance probes print results and clean default
+slots. Private-drive DOS worker pairs keep child results under the parent
+report for post-exit checks. Use --output-root to retain Win31 mapping
+diagnostics. Setup handoff captures still belong to the next stage.
+When a caller specifies an evidence path it owns the cleanup.
+
 ## Coverage and environment reuse
 
 T492 S8 audits every current test family and its live callers. Preserve a

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, hashFile } from '../../support/fixture-process.mjs';
+import { buildOwnedPath, hashFile, withScratchDirectory, freshEvidence } from '../../support/fixture-process.mjs';
 
 export function evidenceRoot(root) {
     const candidate = buildOwnedPath(root);
@@ -51,4 +51,14 @@ export function writeObservationCsv(file, rows, fields = Object.keys(rows[0] ?? 
 
 export function recordInputs(output, files) {
     writeObservationCsv(output, files.map(file => ({ Path: path.resolve(file), Hash: hashFile(file) })));
+}
+
+// A caller asking for an explicit report owns its lifetime.
+export async function performanceRun(name, option, destination, measure) {
+    if (destination) return measure(freshEvidence(option, ['-' + option.toLowerCase(), destination]));
+    await withScratchDirectory(name, async dir => {
+        await measure(dir);
+        const file = name === 'command-perf' ? 'measurements.json' : 'summary.json';
+        console.log(fs.readFileSync(dir + '/' + file, 'utf8'));
+    });
 }

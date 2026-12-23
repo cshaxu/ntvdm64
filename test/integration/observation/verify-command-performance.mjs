@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
-import { readObservation } from './performance-evidence.mjs';
+import { fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { performanceRun, readObservation } from './performance-evidence.mjs';
 import { packageBinaryRoot, requirePrivateDesktop, retirePhysicalRuntimeUsers, runtimePackageUsers,
     saveRuntimeManifest, withPhysicalRuntimeStage } from './runtime-package.mjs';
 import { verifyCommandExitStatus } from '../Verify-CommandExitStatus.mjs';
 
 const { Suite, Observer, ReportRoot, RuntimeRoot, Baseline, Candidate, Iterations } =
-    fixtureOptions(['Suite', 'Observer', 'ReportRoot'], ['RuntimeRoot', 'Baseline', 'Candidate', 'Iterations']);
+    fixtureOptions(['Suite', 'Observer'], ['ReportRoot', 'RuntimeRoot', 'Baseline', 'Candidate', 'Iterations']);
 assert(['baseline', 'compare', 'packages', 'console-edit', 'missing-marker'].includes(Suite), 'Unknown command performance suite');
 const editOnly = Suite === 'console-edit';
 const compare = Suite === 'compare' || Suite === 'packages' || editOnly;
@@ -28,7 +28,9 @@ function localInput(input) {
     return file;
 }
 const observer = localInput(Observer);
-const output = freshEvidence('ReportRoot', ['--report-root', path.resolve(ReportRoot)]);
+await performanceRun('command-perf', 'ReportRoot', ReportRoot, measureSuite);
+
+async function measureSuite(output) {
 requirePrivateDesktop(observer, path.join(output, 'environment.txt'));
 const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_MILESTONE_INPUT: '1' };
 for (const variable of ['MVDM_OBSERVER_SHORT_HISTORY', 'MVDM_OBSERVER_WINDOW_INPUT', 'MVDM_OBSERVER_PERFORMANCE']) delete env[variable];
@@ -169,3 +171,4 @@ async function missingMarker() {
 }
 
 await { compare: paired, packages: paired, 'console-edit': paired, baseline, 'missing-marker': missingMarker }[Suite]();
+}

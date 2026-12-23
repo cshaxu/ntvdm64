@@ -131,7 +131,12 @@ pass by narrowing gates.
 Review the exact release set, subject and literal task paths. Exclude unrelated
 work and resolve overlapping changes before delivery. Preserve unrelated staged
 files. Require documentation checks, a scoped commit and matching remote HEAD.
-Retain the manifest digest, test receipt and timings before reviewed cleanup.
+Capture the manifest digest, test receipt and timings from the delivery output.
+After remote verification, full delivery must reclaim its locked slot, including
+completed retry archives and rollback copies. Standalone tests release their
+own outputs on success or failure. Nested checks leave receipts to delivery.
+Intermediate stages, interrupted deliveries and unresolved rollback inputs
+remain protected until consumed or reviewed. Never sweep other runs.
 The addon-only exception below and focused development checks remain available.
 
 ## Stop after acceptance
@@ -935,6 +940,12 @@ marked directories. This includes Windows installation and media copies,
 staged runtimes, screenshots, dumps, traces and raw logs. Do not accumulate
 copies across retries or defer cleanup until task closure. A fixture shared
 by a running suite belongs to the suite until its last consumer finishes.
+
+Use scoped scratch for temporary probes. The final consumer must join all
+writers and release its lease in a finally block. Explicit evidence destinations
+transfer cleanup to the caller. Verify absence of the owned output after
+cleanup. Report cleanup failures even after a successful push and never
+repeat a completed publication solely to recover space.
 
 Verify resolved paths, ownership, links and active use before deletion.
 Protect persistent caches, original installations, user data and other

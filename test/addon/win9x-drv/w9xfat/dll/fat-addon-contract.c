@@ -275,7 +275,7 @@ int wmain(int argc, WCHAR **argv)
     volume_count = 1;
     CHECK(GetOEMCP() == 437); /* Explicit fixture encoding for the selected names. */
     /* Refuse existing directories and keep every write beneath this test root. */
-    CHECK(!wcsncmp(argv[1], L"build\\private-drives\\fat-check-", 31));
+    CHECK(!wcsncmp(argv[1], L"build\\current\\fat-check-", 24));
     CHECK(!wcsstr(argv[1], L"..") && !wcschr(argv[1], L':'));
     CHECK(CreateDirectoryW(argv[1], NULL));
     fixture = argv[1];

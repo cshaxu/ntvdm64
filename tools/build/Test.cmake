@@ -4,17 +4,27 @@ if(NOT CMAKE_VERSION STREQUAL "4.4.1" OR NOT RUN MATCHES "^[a-z0-9][a-z0-9_-]*$"
   message(FATAL_ERROR "Use tools/test.cmd small|medium|large RUN [gate-list]")
 endif()
 set(ACTION "${LEVEL}")
+if(LEVEL STREQUAL "small" AND GATES)
+  message(FATAL_ERROR "Small runs only the full unit checkpoint")
+endif()
 include("tools/build/DeliveryRoot.cmake")
+function(run_suite)
+  execute_process(COMMAND node ${ARGV} RESULT_VARIABLE status)
+  if(NOT "$ENV{NTVDM_DELIVERY_TEST_ROOT}" STREQUAL out)
+    execute_process(COMMAND node tools/audit/DeliveryEvidence.mjs standalone "${out}" "${RUN}" "${LEVEL}" "${status}"
+      COMMAND_ERROR_IS_FATAL ANY)
+  endif()
+  if(NOT status STREQUAL "0")
+    message(FATAL_ERROR "Test failed (${status})")
+  endif()
+endfunction()
 if(IS_SYMLINK "${out}" OR EXISTS "${out}/Full")
   message(FATAL_ERROR "Use a fresh test output")
 endif()
 if(LEVEL STREQUAL "small")
-  if(GATES)
-    message(FATAL_ERROR "Small runs only the full unit checkpoint")
-  endif()
   file(MAKE_DIRECTORY "${out}/Full")
-  execute_process(COMMAND node test/support/unit/verify-audited-unit-checkpoint.mjs
-    --output-root "${out}/Full/unit-tests" COMMAND_ERROR_IS_FATAL ANY)
+  run_suite(test/support/unit/verify-audited-unit-checkpoint.mjs
+    --output-root "${out}/Full/unit-tests")
   return()
 endif()
 if(LEVEL STREQUAL "medium")
@@ -43,11 +53,10 @@ set(obs "${cache}/fixtures-x64")
 if(NOT EXISTS "${out}/published.txt" OR EXISTS "${out}/failed.txt")
   message(FATAL_ERROR "Publish the matching delivery first")
 endif()
-execute_process(COMMAND node tools/audit/Invoke-ProductVerification.mjs --suite Full --prepare-delivery 1 ${selection}
+run_suite(tools/audit/Invoke-ProductVerification.mjs --suite Full --prepare-delivery 1 ${selection}
   --runtime-root "${out}/package" --build-cache "${out}/cache" --log-root "${out}/Full"
   --observer "${obs}/console-startup-observer.exe" --window-observer "${obs}/worker-window-snapshot.exe"
   --terminal-observer "${obs}/terminal-observer.exe" --monitor-rpc "${x64}/monitor/monitor-rpc-test.exe"
   --native-hook64 "${x64}/hook/nthook64.dll" --native-worker "${x64}/worker/ntvwm.exe"
   --native-frontend "${x64}/frontend/ntcon.exe" --native-monitor "${x64}/monitor/ntmon.exe"
-  --native-launcher "${x64}/launcher/run16.exe" --native-service "${x64}/service/ntsrv.exe"
-  COMMAND_ERROR_IS_FATAL ANY)
+  --native-launcher "${x64}/launcher/run16.exe" --native-service "${x64}/service/ntsrv.exe")

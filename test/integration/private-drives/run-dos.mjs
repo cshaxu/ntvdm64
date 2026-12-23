@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { scratchDirectory, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { scratchDirectory, withEvidence, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { findPackageProcess, pinTestProcess, stageProcessRows, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 import { inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { observer } from './observe-private-dos.mjs';
@@ -117,28 +117,32 @@ export async function runPrivateDos(input) {
     ].find(([mode]) => mode)?.[1] ?? 'DRVTEST.COM';
 
     fs.mkdirSync(fixtures, { recursive: true });
+    if (!SetupMedia) return withEvidence('dos', gate && gate + '.output', observe);
     const output = scratchDirectory('dos');
-    const out = name => path.join(output, name);
-    const record = (name, value) => writeJson(out(name), value);
-    function digest(file) {
-        return { Path: file, Hash: hashFile(file), Algorithm: 'SHA256' };
-    }
-    async function cmdScript(script, args, label, timeout = 30000, stdin) {
-        const receipt = await runOwned(command, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, script), args)], {
-            stdout: out(label + '.log'), stderr: out(label + '.err'), timeout, windowsVerbatimArguments: true, stdin
-        });
-        record(label + '-run.json', { ...receipt, script, args });
-        assert.equal(receipt.exit, 0, 'Fixture command failed: ' + script);
-    }
-    if (!SkipBuild) await cmdScript('test/integration/private-drives/build-guest.cmd', [], 'build');
-    const probeFile = path.join(fixtures, probe);
-    const monitor = path.join(repo, 'build/.ninja/msvc-x64-release/monitor/monitor-rpc-test.exe');
-    const stageOptions = {
+    try { return await observe(output); }
+    finally { fs.writeFileSync(path.join(fixtures, 'latest-dos-run.txt'), output + '\n'); }
 
-        testFiles: [CancelOnReady ? monitor : probeFile], testBesideBinary: Boolean(CancelOnReady), retireOwnedUsers: true
-    };
+    async function observe(output) {
+        const out = name => path.join(output, name);
+        const record = (name, value) => writeJson(out(name), value);
+        function digest(file) {
+            return { Path: file, Hash: hashFile(file), Algorithm: 'SHA256' };
+        }
+        async function cmdScript(script, args, label, timeout = 30000, stdin) {
+            const receipt = await runOwned(command, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, script), args)], {
+                stdout: out(label + '.log'), stderr: out(label + '.err'), timeout, windowsVerbatimArguments: true, stdin
+            });
+            record(label + '-run.json', { ...receipt, script, args });
+            assert.equal(receipt.exit, 0, 'Fixture command failed: ' + script);
+        }
+        if (!SkipBuild) await cmdScript('test/integration/private-drives/build-guest.cmd', [], 'build');
+        const probeFile = path.join(fixtures, probe);
+        const monitor = path.join(repo, 'build/.ninja/msvc-x64-release/monitor/monitor-rpc-test.exe');
+        const stageOptions = {
 
-    try {
+            testFiles: [CancelOnReady ? monitor : probeFile], testBesideBinary: Boolean(CancelOnReady), retireOwnedUsers: true
+        };
+
         return await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
             const drive = path.join(stage, 'drivec');
             const driveFile = name => path.join(drive, name);
@@ -466,8 +470,6 @@ export async function runPrivateDos(input) {
                 }
             }
         }, stageOptions);
-    } finally {
-        if (!gate) fs.writeFileSync(path.join(fixtures, 'latest-dos-run.txt'), output + '\n');
     }
 }
 

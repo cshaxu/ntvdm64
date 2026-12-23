@@ -2,31 +2,40 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T513 S35 is closed. T513 remains open;
-S36 is not yet admitted.
+**Active: M0 T513 S36** — automatic build and test cleanup.
 
-## Last Closed Packet
+## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S35 Ordinary Mode, closed at 91d31121be plus evidence follow-up |
+| Identifier Mode | M0 T513 S36 Ordinary Mode, P1–P5 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner accepted S34 and approved S35 P2–P8 from an empty directory, tests and addon delivery. |
-| Objective | Derive a minimal Windows 1.01 and 2.03 adapter from observed launch and return contracts. |
-| Non-goals | No new launch scope, host changes or S36 admission. |
-| Reference Baseline | 5efbac7087 and [T493](../etc/evidence/t493-s1-win101-launch.md). |
-| Files And ABI Surface | PEHOOK16, Executive, DOS EXEC, PEHOST.PIF, COMMAND and setup profiles. |
-| Applicable Rules | Addon boundary, source policy, seven review criteria and 386 ceiling. |
-| Verification | Trace production consumers, image identity, test coverage and historical receipts. |
-| Expected Markers | Separate required behavior, redundant state, estimates and untested cases. |
-| Asset Needs | Release, test fixtures and isolated early Windows copies. |
-| Reporting Requirements | [S35 results](../etc/evidence/t513-s35.md). |
-| Stop Conditions | Stop on a guest regression or failed publication guard. |
-| Exit Criteria | Challenge 300 lines. Verify two instances, COMMAND/PIF return, publish and push. |
-| Original Owner Request | Rebuild from empty, preserve two tasks and COMMAND/PIF return, verify and release. |
-| Similar-Issue Sweep | Both entry modes, pass-through, guest policy, directory changes and return. |
+| Admission And Approval | Owner approved insertion after S35 and all five cleanup steps. |
+| Objective | Release owned scratch after the last consumer and verify removal. |
+| Non-goals | No product changes or admission of S37. |
+| Reference Baseline | 4d57f655b2 |
+| Files And ABI Surface | Delivery, test runners, scratch and performance fixtures. |
+| Applicable Rules | Build hygiene, ownership, process exit and rollback. |
+| Verification | Build hygiene and scratch regression tests, documentation governance. |
+| Expected Markers | Released successful runs, protected pending inputs and unrelated paths. |
+| Asset Needs | Disposable fixtures only. |
+| Reporting Requirements | Record actual results and exceptions here. |
+| Stop Conditions | Unknown ownership, active users or unresolved rollback. |
+| Exit Criteria | P1–P5 implemented and cleanup contracts verified. |
+| Original Owner Request | Automatic cleanup after builds and tests, including permanent coverage. |
+| Similar-Issue Sweep | Standalone and nested checks, retries, concurrent slots and diagnostics. |
 
-## S35 Verification
+## S36 Verification
+
+P1–P5 implemented against 4d57f655b2. The support suite passed 95 cases,
+including isolated CMake success/failure, nested delivery retention, receipt
+tampering, retry archive, hard-link and lease cleanup tests. Build hygiene
+passed 31 cleanup assertions. The W9XFAT native contract passed with 15,953
+path comparisons and its temporary directory was removed. No product
+publication was needed for this tooling change. Interrupted delivery, retained
+Setup observations and explicit evidence still require owner review.
+
+## S35 Closure Record
 
 S35 closed with the 300-line challenge missed: 630 → 437 production
 lines, 4157 → 3179 bytes. The published addon hash, 34 unit groups,
@@ -36,7 +45,7 @@ The follow-up proved a genuine DOS program runs and returns under
 Win1.01 DOSONLY=1. With a CloseOnExit PIF, a refused native PE returns
 to Executive; the stock missing/default PIF route remains an original
 Windows 1.x/2.x behavior boundary and did not launch a host PE.
-No S36 admission.
+
 
 ## S34 Closure Record
 

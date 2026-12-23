@@ -3,7 +3,7 @@ import { verifyMenuWitnesses } from './verify-wow-menus.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { scratchDirectory, buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { withEvidence, buildFixture, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 
 const caseNames = [
     'original-hook-cleanup', 'task-lifecycle', 'process-retirement', 'menu-cleanup', 'menu-resource', 'page-domain',
@@ -49,7 +49,7 @@ const page = ['class-query', 'class-lifetime', 'class-client', 'window-procedure
     'terminal-schedule', 'callback-graph', 'hook-graph'].includes(kind);
 const menu = ['menu-resource', 'menu-cleanup', 'process-retirement', 'retirement-lock'].includes(kind);
 const target = selectedCase === 'task-close-result' ? 'wow-task-close-result' : 'wow-lifecycle-' + kind;
-const out = options.BuildRoot ? freshEvidence('BuildRoot', ['--build-root', options.BuildRoot]) : scratchDirectory('wow-lifecycle');
+await withEvidence('wow-lifecycle', options.BuildRoot, async out => {
 const file = name => path.join(out, name);
 const built = await buildFixture(['x86', target], { stdout: file('build.log') });
 assert.equal(built.exit, 0, 'Native lifecycle build failed: ' + file('build.log'));
@@ -127,3 +127,4 @@ function verifyWitnesses(has) {
         assert(has(new RegExp('^' + marker + '$')), 'Missing ' + marker);
     }
 }
+});

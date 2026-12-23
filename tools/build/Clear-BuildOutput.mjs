@@ -15,6 +15,7 @@ function inspected(file) {
     if (stat.isSymbolicLink() || fs.realpathSync(file).toLowerCase() !== file.toLowerCase()) {
         throw new Error('Link/junction refused: ' + file);
     }
+    if (stat.isFile() && stat.nlink !== 1n) throw new Error('Hard link refused: ' + file);
     if (!stat.isFile() && !stat.isDirectory()) throw new Error('Unsupported filesystem entry: ' + file);
     return stat;
 }

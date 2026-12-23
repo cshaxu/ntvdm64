@@ -2,14 +2,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { readObservationCsv, recordInputs } from './observation/performance-evidence.mjs';
+import { fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { performanceRun, readObservationCsv, recordInputs } from './observation/performance-evidence.mjs';
 
 const { BuildRoot, BaselineImages, BaselineWorker, BaselineProvider, CandidateImages, CandidateWorker,
     CandidateProvider, Observer, CompilerDriver, InstalledPackageRoot } = fixtureOptions(
-    ['BuildRoot', 'BaselineImages', 'BaselineWorker', 'BaselineProvider', 'CandidateImages', 'CandidateWorker',
-        'CandidateProvider', 'Observer', 'CompilerDriver'], ['InstalledPackageRoot']);
-const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
+    ['BaselineImages', 'BaselineWorker', 'BaselineProvider', 'CandidateImages', 'CandidateWorker',
+        'CandidateProvider', 'Observer', 'CompilerDriver'], ['BuildRoot', 'InstalledPackageRoot']);
+await performanceRun('wow-callback', 'BuildRoot', BuildRoot, measureSuite);
+
+async function measureSuite(out) {
 const at = name => path.join(out, name);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const entry = path.join(here, 'verify-wow-diagnostic-cost.mjs');
@@ -94,4 +96,5 @@ function frozenSet(imageRoot, workerRoot, providerRoot) {
         majorInputs.push(file);
     }
     return { directory, worker, provider, rows };
+}
 }

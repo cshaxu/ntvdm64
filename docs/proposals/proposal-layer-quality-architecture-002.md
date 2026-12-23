@@ -65,22 +65,23 @@ separately and close the shared contract with the second review. Shared
 includes follow their consumers. Installation utilities, guest source,
 templates and build tools are outside this component list.
 
-| S | Add-on image | Focus |
+| S | Component or tooling | Focus |
 | --- | --- | --- |
 | S34 | MOUSE.DRV | Shared Windows modes, mouse callbacks and disable |
 | S35 | PEHOOK16.EXE | Windows 1.x/2.x launch adapter and return |
-| S36 | SFTCON.SYS | DOS file table assumptions and installation |
-| S37 | KRNLEXEC.SYS | Kernel launch contract and restoration |
-| S38 | INSIGNIA.386 | Guest services and host boundary |
-| S39 | MLTITASK.386 | VM creation, switching and destruction |
-| S40 | W9XCORE.SYS | Real-mode services and resident state |
-| S41 | W9XCORE.386 | Protected-mode services and SYS handoff |
-| S42 | W9XFAT.SYS | Guest disk requests and error handling |
-| S43 | W9XFAT.DLL | Host disk mapping and SYS contract |
-| S44 | W9XLFN.386 | Guest long names, code pages and DOS callbacks |
-| S45 | W9XLFN.DLL | Unicode paths, mapped roots and guest contract |
-| S46 | W9XTIMER.386 | Guest timer delivery and VM lifetime |
-| S47 | W9XTIMER.DLL | Host timing, cancellation and guest contract |
+| S36 | Build and test cleanup | P1 delivery, P2 standalone tests, P3 scratch leases, P4 performance runs, P5 residual checks and permanent tests |
+| S37 | SFTCON.SYS | DOS file table assumptions and installation |
+| S38 | KRNLEXEC.SYS | Kernel launch contract and restoration |
+| S39 | INSIGNIA.386 | Guest services and host boundary |
+| S40 | MLTITASK.386 | VM creation, switching and destruction |
+| S41 | W9XCORE.SYS | Real-mode services and resident state |
+| S42 | W9XCORE.386 | Protected-mode services and SYS handoff |
+| S43 | W9XFAT.SYS | Guest disk requests and error handling |
+| S44 | W9XFAT.DLL | Host disk mapping and SYS contract |
+| S45 | W9XLFN.386 | Guest long names, code pages and DOS callbacks |
+| S46 | W9XLFN.DLL | Unicode paths, mapped roots and guest contract |
+| S47 | W9XTIMER.386 | Guest timer delivery and VM lifetime |
+| S48 | W9XTIMER.DLL | Host timing, cancellation and guest contract |
 
 For each S, trace actual callers to providers and final release. Check
 production inputs, header and link edges, runtime contracts, redundant
@@ -91,9 +92,9 @@ Count whole-project costs and C1/C2 differences separately for changes.
 Preserve the guest 386 ceiling and add-on boundary. A review does not
 authorize protected edits or require a production change.
 
-### S48 — A layer lib-win32 rebuild
+### S49 — A layer lib-win32 rebuild
 
-After S47, rebuild the project-owned part of lib-win32 from an empty
+After S48, rebuild the project-owned part of lib-win32 from an empty
 directory against the production callers remaining after the E, F and
 add-on reviews. Keep [S7](../etc/evidence/t513-s7.md) closed. Use its
 partial reconstruction as historical evidence. Prefer reusing MinHook
@@ -101,14 +102,14 @@ and report its cost separately. Derive the smallest shared API and
 internal dependencies from actual caller needs. Avoid duplicate builds
 and keep observer-only code in tests.
 
-Measure against the tree at S48 admission. Require reductions in both
+Measure against the tree at S49 admission. Require reductions in both
 lib-win32 and the remaining production components combined. Account for
 tests, build code and generated inputs separately to expose any displaced
 complexity. Apply all seven quality rules, verify performance parity or
 better on comparable workloads and run from-A Large before acceptance.
 
-### S49 — Final reconciliation
+### S50 — Final reconciliation
 
-S49 reconciles the final graph, unresolved edges, paired driver contracts,
+S50 reconciles the final graph, unresolved edges, paired driver contracts,
 size and mirror deltas, measured performance and regression evidence for
 owner acceptance. Reuse matching evidence without claiming unmeasured gains.

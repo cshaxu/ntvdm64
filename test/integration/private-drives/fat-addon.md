@@ -17,7 +17,7 @@ in `build/.ninja/addon-fatcmp95-x86`; the small guest probes remain in
 `build/private-drives/setup-addon`. No original guest component is rebuilt.
 
 ```cmd
-build\.ninja\addon-fatcmp95-x86\fatcmp95-contract.exe build\private-drives\fat-check-unique
+build\.ninja\addon-fatcmp95-x86\fatcmp95-contract.exe build\current\fat-check-unique
 ```
 
 Use a new directory name; the fixture retains its files below build. Its

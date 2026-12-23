@@ -118,6 +118,22 @@ export function scratchDirectory(name, parent = current) {
     throw Error('All scratch slots active: ' + name);
 }
 
+export async function withScratchDirectory(name, run, parent) {
+    const dir = scratchDirectory(name, parent);
+    const lease = leases.get(dir);
+    const id = identity(dir);
+    try {
+        return await run(dir);
+    } finally {
+        assert.equal(leases.get(dir), lease, 'Scratch ownership changed');
+        if (fs.existsSync(dir)) {
+            assert.equal(identity(dir), id, 'Scratch directory replaced: ' + dir);
+            cleanTree(dir);
+        }
+        lease.release();
+    }
+}
+
 function cleanTree(dir) {
     checkedPath(dir);
     assert(dir !== build && dir !== current && dir !== short);

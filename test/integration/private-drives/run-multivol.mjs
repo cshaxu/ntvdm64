@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { scratchDirectory, buildOwnedPath, fixtureOptions, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
+import { withEvidence, buildOwnedPath, fixtureOptions, hashFile, repo, writeJson } from '../../support/fixture-process.mjs';
 import { observeDos, observer, stageDos } from './observe-private-dos.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest } from '../observation/runtime-package.mjs';
 
@@ -15,10 +15,9 @@ for (let index = 0; index < args.length; ++index) {
     if (kind) flags.add(kind);
     else options.push(args[index], args[++index]);
 }
-const { PackageRoot, OutputRoot } = fixtureOptions(['PackageRoot'], ['OutputRoot'], options);
-const fixtureRoot = path.join(repo, 'build/private-drives');
-const out = OutputRoot ? buildOwnedPath(OutputRoot) : scratchDirectory('multivol');
-if (OutputRoot) fs.mkdirSync(out);
+const { PackageRoot, OutputRoot, FixtureRoot } = fixtureOptions(['PackageRoot'], ['OutputRoot', 'FixtureRoot'], options);
+const fixtureRoot = FixtureRoot ? buildOwnedPath(FixtureRoot) : path.join(repo, 'build/private-drives');
+await withEvidence('multivol', OutputRoot, async out => {
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const missingDll = flags.has('missing');
 const duplicateDriver = flags.has('duplicate');
@@ -76,3 +75,4 @@ await stageDos(PackageRoot, [probe], async (stage, binary) => {
 });
 writeJson(path.join(out, 'cleanup.json'), { stageRemoved: true, scopeStopped: true });
 console.log('PASS ' + out);
+});

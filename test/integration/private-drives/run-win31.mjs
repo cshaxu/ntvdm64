@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { scratchDirectory, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
+import { withEvidence, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
 import { processRowsForImage } from '../observation/pinned-test-process.mjs';
 import { saveRuntimeManifest } from '../observation/runtime-package.mjs';
 import { createGuestInstall, freshGuestProbePath, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
@@ -21,8 +21,8 @@ for (let i = 0; i < args.length; i++) {
         options[flag] = true;
     } else named.push(args[i], args[++i]);
 }
-const { PackageRoot, InstallSource = 'O:\\w31', SnapshotMap, FirstVm = 'A' } =
-    fixtureOptions(['PackageRoot'], ['InstallSource', 'SnapshotMap', 'FirstVm'], named);
+const { PackageRoot, OutputRoot, InstallSource = 'O:\\w31', SnapshotMap, FirstVm = 'A' } =
+    fixtureOptions(['PackageRoot'], ['OutputRoot', 'InstallSource', 'SnapshotMap', 'FirstVm'], named);
 const { NoMapping, StartupOnly, DisablePaging, CaptureSurface, CaptureWindows, CloseSerialWarning, SnapshotAfterPairInput, VmPair, NativePair,
     ExecParent, NoUmb, LowDos, InstanceDriver } = options;
 assert(['A', 'B'].includes(FirstVm), 'FirstVm requires A or B');
@@ -38,9 +38,8 @@ const runtime = fs.realpathSync(PackageRoot);
 const map = SnapshotMap && fs.realpathSync(SnapshotMap);
 assert(fs.existsSync('C:\\Windows\\win.ini'), 'Hidden-host-file control is absent');
 assert(fs.existsSync(path.join(fixtures, 'W31MAP.EXE')), 'Run build-guest.cmd first');
-buildOwnedPath(path.join(fixtures, 'win31-output'));
-const output = scratchDirectory('win31');
-const install = freshGuestProbePath('31');
+await withEvidence('win31', OutputRoot, async output => {
+let install;
 const out = name => path.join(output, name);
 const guest = name => path.join(install, name);
 const patch = name => guest('PATCH/' + name);
@@ -82,6 +81,7 @@ try {
     const entries = fs.readdirSync(source, { recursive: true, withFileTypes: true });
     assert(entries.every(entry => !entry.isSymbolicLink() && !['.git', '.hg', '.svn'].includes(entry.name.toLowerCase())),
         'Guest source contains links or version-control entries');
+    install = freshGuestProbePath('31');
     createGuestInstall(install, output, source);
     owned = true;
     mark(guest('.private-drives-test-owner'), output);
@@ -241,10 +241,8 @@ try {
             }
         }
     } finally {
-        try {
-            if (owned) removeGuestProbeCopy(install, output, source);
-            fs.rmSync(packageRoot, { recursive: true, force: true });
-        }
-        finally { fs.writeFileSync(path.join(fixtures, 'latest-win31-run.txt'), output + '\n'); }
+        try { if (owned) removeGuestProbeCopy(install, output, source); }
+        finally { fs.rmSync(packageRoot, { recursive: true, force: true }); }
     }
 }
+});

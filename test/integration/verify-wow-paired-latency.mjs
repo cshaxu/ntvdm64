@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
-import { readObservationCsv, recordInputs } from './observation/performance-evidence.mjs';
+import { cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../support/fixture-process.mjs';
+import { performanceRun, readObservationCsv, recordInputs } from './observation/performance-evidence.mjs';
 
 const { BuildRoot, BaselineRoot, CandidateRoot, Observer, CompilerDriver } =
-    fixtureOptions(['BuildRoot', 'BaselineRoot', 'CandidateRoot', 'Observer', 'CompilerDriver']);
-const root = freshEvidence('BuildRoot', ['--build-root', path.resolve(repo, BuildRoot)]);
+    fixtureOptions(['BaselineRoot', 'CandidateRoot', 'Observer', 'CompilerDriver'], ['BuildRoot']);
+await performanceRun('wow-latency', 'BuildRoot', BuildRoot, measureSuite);
+
+async function measureSuite(root) {
 const at = name => path.join(root, name);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const baseline = fs.realpathSync(BaselineRoot);
@@ -84,4 +86,5 @@ async function owned(name, image, args, timeout, windowsVerbatimArguments = fals
             { pid, start: new Date().toISOString(), args, deadlineSeconds: timeout / 1000 }) });
     fs.writeFileSync(at(name + '.exit.txt'), String(result.exit) + '\n');
     assert.equal(result.exit, 0, 'Paired step failed: ' + name);
+}
 }
