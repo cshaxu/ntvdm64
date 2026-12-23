@@ -37,11 +37,11 @@ static DWORD client_input(frontend_console *c,const console_io_request *q,consol
 static DWORD client_apply(frontend_console *c,const console_io_request *q,console_io_reply *r)
 {
     frontend_session *s=&c->session;
-    if(!s->grid.candidate){
+    if(!s->grid.page){
         CONSOLE_SCREEN_BUFFER_INFO info;
         if(!GetConsoleScreenBufferInfo(c->output,&info) || !GetConsoleMode(c->input,&s->grid.input_mode))return GetLastError();
-        s->grid.pending=info.srWindow;
-        s->grid.candidate=c->output;
+        s->grid.view=info.srWindow;
+        s->grid.page=c->output;
     }
     switch(q->operation) {
     case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PEEK_INPUT:case CONSOLE_IO_PREPEND_KEYS:return client_input(c,q,r);
@@ -58,10 +58,10 @@ static DWORD client_apply(frontend_console *c,const console_io_request *q,consol
         if(prepare_error)return prepare_error;
         COORD n={(SHORT)q->state.width,(SHORT)q->state.height};
         if(!opennt_console_resize_grid(c->output,n,TRUE))return GetLastError();
-        s->grid.pending=grid_rect(n);
+        s->grid.view=grid_rect(n);
         return 0;
     }
-    default:return grid_op(s,q,r);
+    default:return grid_op(s,q,r,&(BOOL){0});
     }
 }
 static DWORD frontend_console_dispatch(frontend_console *c,const console_io_request *q,console_io_reply *r)

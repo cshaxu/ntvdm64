@@ -462,7 +462,7 @@ int wmain(int argc,WCHAR **argv)
     if(argc==2 && !wcscmp(argv[1],L"--cui-worker"))return result_worker();
     if(argc==2 && !wcscmp(argv[1],L"--frontend-instances"))return native_io_error(TRUE);
     if(argc==2 && !wcscmp(argv[1],L"--native-io-error"))return native_io_error(FALSE);
-    if(argc==7 && !wcscmp(argv[1],L"--session"))return rejected_peer(
+    if(argc==6 && !wcscmp(argv[1],L"--session"))return rejected_peer(
         (HANDLE)(UINT_PTR)wcstoul(argv[2],NULL,16),(HANDLE)(UINT_PTR)wcstoul(argv[3],NULL,16));
     if(argc==3 && !wcscmp(argv[1],L"--identity"))return identity_role(argv[2]);
     if(argc==2 && !wcscmp(argv[1],L"--startup-rejections"))return startup_failures();

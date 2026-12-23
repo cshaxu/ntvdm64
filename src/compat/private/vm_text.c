@@ -177,10 +177,6 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
     unsigned w=p->columns,h=p->rows,x=a->x,y=a->y,m=a->mode;
     r->state=(console_io_state){0};r->bytes=0;
     switch(q->operation){
-    case CONSOLE_IO_SNAPSHOT_BEGIN:
-        if(s->snapshot || s->saved)return ERROR_BUSY;
-        r->state.mode=1;s->snapshot=TRUE;return 0;
-    case CONSOLE_IO_SNAPSHOT_END:s->snapshot=FALSE;return 0;
     case CONSOLE_IO_BARRIER:return s->saved?ERROR_BUSY:0;
     case CONSOLE_IO_PRESENT_BARRIER:return s->saved?ERROR_BUSY:m && m==f->published_serial?0:ERROR_NOT_FOUND;
     case CONSOLE_IO_PUBLICATION_BEGIN:return ntvdm_vm_text_begin(s,FALSE);
@@ -189,9 +185,14 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
     case CONSOLE_IO_WINDOW_QUERY:
         if(m!=CONSOLE_WINDOW_TEXT_FRAME_REQUIRED && m!=CONSOLE_WINDOW_PRESENTATION_ONLY)return ERROR_NOT_SUPPORTED;
         r->state.left=1;return 0;
-    case CONSOLE_IO_SCREEN_INFO:
+    case CONSOLE_IO_SNAPSHOT_BEGIN:case CONSOLE_IO_SNAPSHOT_END:case CONSOLE_IO_SCREEN_INFO:
         r->state=(console_io_state){.x=p->x,.y=p->y,.width=w,.height=h,.attribute=s->attr,
-            .max_width=w,.max_height=h,.bottom=h-1,.right=w-1};return 0;
+            .max_width=w,.max_height=h,.bottom=h-1,.right=w-1};
+        if(q->operation==CONSOLE_IO_SCREEN_INFO)return 0;
+        if(q->operation==CONSOLE_IO_SNAPSHOT_BEGIN && (s->snapshot || s->saved))return ERROR_BUSY;
+        s->snapshot=q->operation==CONSOLE_IO_SNAPSHOT_BEGIN;
+        r->state.mode=1;
+        /* fall through */
     case CONSOLE_IO_GET_CURSOR_INFO:{
         unsigned first=(p->shape>>8)&31,last=p->shape&31,height=p->font_height;
         unsigned lines=last>=first?last-first+1:height-min(first,height)+last+1;

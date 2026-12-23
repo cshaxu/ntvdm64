@@ -33,7 +33,7 @@ static DWORD enter_window(frontend_session *s)
     key.Event.KeyEvent.bKeyDown=FALSE;
     if(!WriteConsoleInputW(s->input_handle,&key,1,&written) || written!=1)return ERROR_WRITE_FAULT;
     for(unsigned i=0;i<300;++i){
-        if(s->window_input)return fixture_drain(s);
+        if(s->window)return fixture_drain(s);
         Sleep(10);
     }
     return ERROR_TIMEOUT;

@@ -4,12 +4,14 @@
 #include "compat/include/console_video_buffer.h"
 #include "kvm/base/publisher_interface.h"
 
+/* Only page and view are published. The other page is either spare or in flight. */
 typedef struct {
-    HANDLE page, candidate, spare;
-    SMALL_RECT view, pending, damage;
-    DWORD revision, input_mode;
-    console_text_configuration config;
+    HANDLE page, spare, candidate;
+    SMALL_RECT view, pending;
+    SHORT first, last;
+    DWORD input_mode, revision;
+    int pointer;
     UINT code_page;
     kvm_console_character_map map;
-    int pointer;
+    console_text_configuration config;
 } frontend_grid;

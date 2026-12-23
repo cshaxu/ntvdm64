@@ -1,26 +1,24 @@
 # NTCON
 
-NTSRV admits one worker pipe at a time. The frontend-base service handles
-control separately from the reader. Only NTSRV can order park or return.
-The first attach acquires the Raw Console through the shared Broker.
-Changing workers keeps that lease, the publisher and logical screen alive.
-Park releases the lease and allows a new one. Return ends it permanently.
+NTSRV controls the lifetime of a single frontend and grants one worker
+at a time. The main thread owns startup and the service record.
+frontend-base separates the management pump from the cancellable reader.
+The KVM owner drains callbacks without letting input sources wait on a
+snapshot or an acknowledgement. Ctrl+Alt+I selects the interface,
+Ctrl+Alt+F toggles fullscreen and Ctrl+Alt+M releases the pointer.
 
-- frontend_session.c owns KVM selection, source lifetime and acknowledgements.
-  Ctrl+Alt+I changes interface, Ctrl+Alt+F toggles Window fullscreen and
-  Ctrl+Alt+M releases capture. Graphics requires the Window leaf.
-- input.inc converts source events to the worker record stream. Retiring
-  a source balances held input. The Broker is the only physical reader.
-- grid.inc owns the inactive logical Console page and its candidate.
-  Raw output starts at buffer origin. Windows may scroll to the cursor.
-  Only final restoration copies the logical view back into the caller's
-  cooked viewport. Physical repaint belongs to KVM.
-- channel.inc brackets snapshots and native W-cell transactions. A native
-  commit carries viewport, cursor, attribute, serial, palette and pointer.
-  Same-size pages alternate, repairing the last changed strip for deltas.
-  VGA overwrites all cells and retains both font banks,
-  cursor spans and indexed graphics. Both feed one immutable publisher.
-  An ACK covers the selected consumer, not a physical screen measurement.
+- channel.inc checks the v36 transaction and reply boundaries. Both ends
+  of a snapshot return geometry and cursor state under the reader lock.
+- grid.inc uses private Win32 buffers for terminal semantics. Native deltas
+  repair the last changed rows before switching pages. VGA validation and
+  page writes precede commit. Public KVM slots carry the rendered view.
+- input.inc preserves raw Console keys, converts Window events and tracks
+  returnable transitions until the current reader retires. Undelivered
+  keys survive a handoff within a lease.
+- frontend_session.c serializes display changes, acknowledgement waits
+  and physical Console ownership. Park restores the borrowed cooked page
+  and releases private pages. A subsequent attach samples the caller anew.
+  Final return prevents a new lease.
 
-Build and verify through the repository delivery scripts. The imported
-src/lib, src/kvm, test/lib and test/kvm trees stay byte-identical to the pin.
+The four imported trees remain frozen. Use the layered delivery commands
+in tools/README.md for build and verification.

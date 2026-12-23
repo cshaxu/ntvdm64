@@ -28,7 +28,7 @@ static LONG stopped;
 static DWORD registrations,retains,bindings,retain_error=ERROR_ACCESS_DENIED;
 static ULONG_PTR observed_capability;
 static HANDLE expected_execution;
-static frontend_session_service *fixture_service;
+static frontend_session_service fixture_service;
 static BOOL retirement_mode;
 static BOOL native_mode;
 static DWORD native_error;
@@ -211,7 +211,7 @@ static void submit(DWORD id)
 }
 static void service_controls_retirement(void)
 {
-    frontend_session_service *service=NULL;
+    frontend_session_service service={0};
     HANDLE creator=CreateEventW(NULL,TRUE,TRUE,NULL);
     usage_seen=CreateEventW(NULL,TRUE,FALSE,NULL);
     park_seen=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -221,18 +221,18 @@ static void service_controls_retirement(void)
     CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,&service));
     CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(usage_seen,5000)==WAIT_OBJECT_0);
-    CHECK(WaitForSingleObject(frontend_service_thread(service),0)==WAIT_TIMEOUT);
+    CHECK(WaitForSingleObject(service.base.thread,0)==WAIT_TIMEOUT);
     CHECK(!drain_calls);
     InterlockedExchange(&usage_pending,0);CHECK(SetEvent(retirement_state));
     CHECK(WaitForSingleObject(park_seen,5000)==WAIT_OBJECT_0);
-    CHECK(WaitForSingleObject(frontend_service_thread(service),0)==WAIT_TIMEOUT);
+    CHECK(WaitForSingleObject(service.base.thread,0)==WAIT_TIMEOUT);
     CHECK(park_calls==1 && !drain_calls);
     /* A stale pending admission must never veto the broker's close order. */
     InterlockedExchange(&usage_pending,1);InterlockedExchange(&broker_shutdown,1);
     CHECK(SetEvent(retirement_state));
-    CHECK(WaitForSingleObject(frontend_service_thread(service),5000)==WAIT_OBJECT_0);
+    CHECK(WaitForSingleObject(service.base.thread,5000)==WAIT_OBJECT_0);
     CHECK(!drain_calls);
-    frontend_service_close(service);
+    frontend_service_close(&service);
     retirement_mode=FALSE;CloseHandle(retirement_state);retirement_state=NULL;
     CloseHandle(usage_seen);CloseHandle(park_seen);CloseHandle(creator);
     puts("PASS completed lease parks without self-retirement; broker shutdown overrides stale pending usage");
@@ -241,7 +241,7 @@ static void service_controls_fault(void)
 {
     DWORD scenario;
     for(scenario=0;scenario<4;++scenario) {
-        frontend_session_service *service=NULL;
+        frontend_session_service service={0};
         DWORD result;
         failed_broker=CreateEventW(NULL,TRUE,FALSE,NULL);
         retirement_state=CreateEventW(NULL,FALSE,FALSE,NULL);
@@ -257,7 +257,7 @@ static void service_controls_fault(void)
         CHECK(!frontend_service_start_process(&fixture_frontend,notification,retirement_state,&service));
         CHECK(SetEvent(notification));
         CHECK(WaitForSingleObject(fault_seen,5000)==WAIT_OBJECT_0);
-        CHECK(WaitForSingleObject(frontend_service_thread(service),50)==WAIT_TIMEOUT);
+        CHECK(WaitForSingleObject(service.base.thread,50)==WAIT_TIMEOUT);
         CHECK(fault_reports==1 && !restore_calls);
         if(scenario==0 || scenario==3) {
             InterlockedExchange(&broker_shutdown,OPENNT_FRONTEND_RETIRE_RETURN_CONSOLE);
@@ -265,20 +265,20 @@ static void service_controls_fault(void)
             CHECK(WaitForSingleObject(restore_seen,5000)==WAIT_OBJECT_0);
             if(!scenario) {
                 CHECK(WaitForSingleObject(quiesced_seen,5000)==WAIT_OBJECT_0);
-                CHECK(WaitForSingleObject(frontend_service_thread(service),50)==WAIT_TIMEOUT);
+                CHECK(WaitForSingleObject(service.base.thread,50)==WAIT_TIMEOUT);
                 InterlockedExchange(&broker_shutdown,OPENNT_FRONTEND_RETIRE_FINAL_CLOSE);
                 CHECK(SetEvent(retirement_state));
             } else {
-                CHECK(WaitForSingleObject(frontend_service_thread(service),50)==WAIT_TIMEOUT);
+                CHECK(WaitForSingleObject(service.base.thread,50)==WAIT_TIMEOUT);
                 CHECK(WaitForSingleObject(quiesced_seen,0)==WAIT_TIMEOUT);
             }
         }
         if(scenario)CHECK(SetEvent(failed_broker));
-        CHECK(WaitForSingleObject(frontend_service_thread(service),5000)==WAIT_OBJECT_0);
-        CHECK(GetExitCodeThread(frontend_service_thread(service),&result));
+        CHECK(WaitForSingleObject(service.base.thread,5000)==WAIT_OBJECT_0);
+        CHECK(GetExitCodeThread(service.base.thread,&result));
         CHECK(result==(scenario ? ERROR_INVALID_HANDLE : ERROR_PIPE_NOT_CONNECTED));
         CHECK(fault_reports==1); /* No replay/reconnect after failure. */
-        CHECK(!frontend_service_close(service));
+        CHECK(!frontend_service_close(&service));
         CloseHandle(failed_broker);failed_broker=NULL;
         CloseHandle(retirement_state);retirement_state=NULL;
         CloseHandle(fault_seen);CloseHandle(quiesced_seen);CloseHandle(restore_seen);
@@ -435,7 +435,7 @@ int main(void)
     CHECK(SetEnvironmentVariableA("NTVDM_FRONTEND_CAPABILITY",NULL));
     CHECK(!launcher_finish(&scope));
     CHECK(channels[COUNT-1] && WaitForSingleObject(channels[COUNT-1]->thread,0)==WAIT_TIMEOUT);
-    CHECK(!frontend_service_close(fixture_service));
+    CHECK(!frontend_service_close(&fixture_service));
     CloseHandle(retirement_state);retirement_state=NULL;
     CHECK(stopped==COUNT);
     for (i=0;i<COUNT;++i) CHECK(!channels[i]);

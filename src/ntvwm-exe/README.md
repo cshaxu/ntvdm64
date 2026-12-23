@@ -27,7 +27,7 @@ only while presenting for active users. Input uses worker-base readiness.
 A frame-relative mouse batch needs one viewport read. Keys need none.
 
 console_state.c owns Console operations. presentation.c manages snapshot,
-input, sampling and drain. Native v35 BEGIN declares the buffer dimensions.
+input, sampling and drain. Native v36 BEGIN declares the buffer dimensions.
 Unicode tiles cover the first page and size changes, then only changed rows.
 END carries revision, viewport, attributes, cursor, palette and pointer.
 native_text.c packs OEM

@@ -426,7 +426,8 @@ int main(void)
     CHECK(result[0].character == 'A' && result[0].attribute == 7);
     request.operation = CONSOLE_IO_SNAPSHOT_BEGIN;
     CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
-    /* NTVWM reads the cursor before admitting a native text process. */
+    CHECK(reply.state.mode==1 && reply.state.width && reply.state.cursor_visible && reply.state.cursor_size==12);
+    /* Individual Console APIs must still agree with the atomic snapshot. */
     request.operation = CONSOLE_IO_SCREEN_INFO;
     CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
     request.operation = CONSOLE_IO_GET_CURSOR_INFO;

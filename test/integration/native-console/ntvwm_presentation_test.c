@@ -39,7 +39,7 @@ typedef struct peer_state {
     WORD first_glyph,edited;
     DWORD revision,barrier;
     console_native_palette palette;
-    unsigned snapshot_begins,snapshot_ends,screen_reads;
+    unsigned snapshot_begins,snapshot_ends;
     unsigned publication_begins,publication_ends,publication_aborts;
     unsigned titles,cell_writes,rows_written;
     BOOL region_prepared;
@@ -172,12 +172,16 @@ static DWORD WINAPI peer(void *context)
                     ++state->publication_ends;
                 }
                 else ++state->publication_aborts;
-            } else if(request.operation==CONSOLE_IO_SNAPSHOT_BEGIN) {
-                if(state->snapshot_begins!=state->snapshot_ends)error=ERROR_BUSY;
-                else {++state->snapshot_begins;reply.state.mode=state->physical;}
-            } else if(request.operation==CONSOLE_IO_SNAPSHOT_END) {
-                if(state->snapshot_begins!=state->snapshot_ends+1)error=ERROR_INVALID_STATE;
+            } else if(request.operation==CONSOLE_IO_SNAPSHOT_BEGIN || request.operation==CONSOLE_IO_SNAPSHOT_END) {
+                BOOL begin=request.operation==CONSOLE_IO_SNAPSHOT_BEGIN;
+                if(state->snapshot_begins!=state->snapshot_ends+!begin)error=begin?ERROR_BUSY:ERROR_INVALID_STATE;
+                else if(begin)++state->snapshot_begins;
                 else ++state->snapshot_ends;
+                reply.state=state->screen;
+                reply.state.mode=state->physical;
+                reply.state.cursor_size=state->mode==12?0:25;
+                reply.state.cursor_visible=1;
+                if(!begin && state->mode==10)reply.state.x=5;
             } else if(request.operation==CONSOLE_IO_GET_HANDOFF_TITLE_A) {
                 static const char title[]="handoff title";
                 memcpy(reply.data,title,sizeof(title));reply.bytes=sizeof(title);
@@ -189,20 +193,14 @@ static DWORD WINAPI peer(void *context)
                     strlen((const char *)request.data)+1!=request.bytes)return ERROR_INVALID_DATA;
                 ++state->titles;
                 }
-            } else if(request.operation==CONSOLE_IO_SCREEN_INFO) {
-                if(state->snapshot_begins==state->snapshot_ends)return ERROR_INVALID_FUNCTION;
-                ++state->screen_reads;
-                reply.state=state->screen;
-                if(state->mode==10 && state->screen_reads>1)reply.state.x=5;
+            } else if(request.operation==CONSOLE_IO_SCREEN_INFO || request.operation==CONSOLE_IO_GET_CURSOR_INFO) {
+                return ERROR_INVALID_FUNCTION; /* No separate metadata reads in v36. */
             } else if(request.operation==CONSOLE_IO_CURSOR_POSITION) {
                 if(!state->physical)return ERROR_INVALID_FUNCTION;
                 state->screen.x=request.state.x;state->screen.y=request.state.y;
             } else if(request.operation==CONSOLE_IO_CURSOR_INFO) {
                 if(!state->physical)return ERROR_INVALID_FUNCTION;
                 state->screen.cursor_visible=request.state.cursor_visible;
-            } else if(request.operation==CONSOLE_IO_GET_CURSOR_INFO) {
-                reply.state.cursor_size=25;reply.state.cursor_visible=1;
-                if(state->mode==12)reply.state.cursor_size=0;
             } else if(request.operation==CONSOLE_IO_READ_TEXT_CONFIGURATION) {
                 if(state->mode<13)error=ERROR_NOT_FOUND;
                 else {
@@ -703,9 +701,11 @@ done:
             CHECK(style->fonts[0][0][0]==0x5a);
         }
     } else if(mode>=17 && mode!=20 && mode!=21)CHECK(state.calls==1);
-    else if(mode==21)CHECK(state.calls>=6u);
+    /* v36 carries screen and cursor in BEGIN/END. Malformed geometry or
+     * cursor stops at BEGIN, while late failures still read cells, title and style. */
+    else if(mode==10 || mode==14 || mode==15)CHECK(state.calls==5u);
     else CHECK(mode==11 || mode>=13 ? state.calls>=6u :
-        state.calls==(mode==5 ? 0u : mode==12 ? 4u : mode==10 ? 6u : mode==9 ? 27u : 1u));
+        state.calls==(mode==5 ? 0u : mode==12 ? 2u : mode==9 ? 18u : 1u));
     if((mode>=9 && mode<=16) || mode==20 || mode==21)CHECK(state.snapshot_begins==state.snapshot_ends &&
         state.snapshot_begins==(mode==9 ? 3u : mode==20 ? 2u : 1u));
     /* Peer rejects the retired activation opcode before dispatch above;

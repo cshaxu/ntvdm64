@@ -90,8 +90,7 @@ static DWORD read_owned(frontend_session *s,BOOL peek,BOOL returnable,INPUT_RECO
     CHECK(r.bytes==r.state.count*sizeof(*batch) && r.state.count<=n);
     *count=r.state.count;
     for(DWORD i=0;i<*count;i++){
-        out[i]=(INPUT_RECORD){batch[i].type};
-        memcpy(&out[i].Event,&batch[i].event,sizeof(batch[i].event));
+        CHECK(ntcon_worker_decode_input(batch+i,out+i));
         if(ids)ids[i]=input_tag(&batch[i]);
     }
     return 0;
@@ -1052,7 +1051,8 @@ static void run_case(unsigned mode,unsigned round)
         request.sequence=2;request.operation=CONSOLE_IO_SNAPSHOT_BEGIN;
         peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
         peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
-        CHECK(reply.result && channel->snapshot);
+        CHECK(reply.result && channel->snapshot && reply.state.width>0 && reply.state.cursor_size);
+        console_io_state header=reply.state;
         contender=CreateThread(NULL,0,snapshot_contender,acquired,0,NULL);CHECK(contender);
         CHECK(WaitForSingleObject(acquired,0)==WAIT_TIMEOUT);
         request.sequence=3;request.operation=CONSOLE_IO_SCREEN_INFO;
@@ -1063,7 +1063,7 @@ static void run_case(unsigned mode,unsigned round)
         request.sequence=4;request.operation=CONSOLE_IO_SNAPSHOT_END;
         peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
         peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));
-        CHECK(reply.result && !channel->snapshot);
+        CHECK(reply.result && !channel->snapshot && !memcmp(&header,&reply.state,sizeof header));
         CHECK(WaitForSingleObject(acquired,5000)==WAIT_OBJECT_0);
         CHECK(WaitForSingleObject(contender,5000)==WAIT_OBJECT_0);
         CloseHandle(contender);ResetEvent(acquired);

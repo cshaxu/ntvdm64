@@ -139,18 +139,14 @@ typedef struct {
 static DWORD read_snapshot(ntvwm_presentation *p,Snapshot *snap)
 {
     console_io_reply a;
-    DWORD e=fetch(p,CONSOLE_IO_SCREEN_INFO,(console_io_state){0},&a);
-    if(e)return e;
-    console_io_state s=snap->screen=a.state;
+    DWORD e;
+    console_io_state s=snap->screen;
     if(s.attribute>UINT16_MAX || s.width<1 || s.width>SHRT_MAX || s.height<1 || s.height>SHRT_MAX ||
        s.x<0 || s.x>=s.width || s.y<0 || s.y>=s.height ||
        s.left<0 || s.top<0 || s.left>s.right || s.right>=s.width || s.top>s.bottom || s.bottom>=s.height)
         return ERROR_INVALID_DATA;
-    e=fetch(p,CONSOLE_IO_GET_CURSOR_INFO,(console_io_state){0},&a);
-    if(e)return e;
-    CONSOLE_CURSOR_INFO cursor={a.state.cursor_size,a.state.cursor_visible};
-    if(!cursor.dwSize || cursor.dwSize>100 || a.state.cursor_visible>1)return ERROR_INVALID_DATA;
-    snap->cursor=cursor;
+    if(!s.cursor_size || s.cursor_size>100 || s.cursor_visible>1 || s.mode>1)return ERROR_INVALID_DATA;
+    snap->cursor=(CONSOLE_CURSOR_INFO){s.cursor_size,s.cursor_visible};
     DWORD total=s.width*s.height;
     CHAR_INFO *cells=snap->cells=HeapAlloc(GetProcessHeap(),0,total*sizeof(*cells));
     if(!cells)return ERROR_NOT_ENOUGH_MEMORY;
@@ -165,8 +161,6 @@ static DWORD read_snapshot(ntvwm_presentation *p,Snapshot *snap)
         if(a.bytes!=n*sizeof(*cells))return ERROR_INVALID_DATA;
         memcpy(cells+i,a.data,a.bytes);
     }
-    e=fetch(p,CONSOLE_IO_SCREEN_INFO,(console_io_state){0},&a);
-    if(e || memcmp(&a.state,&s,sizeof(s)))return e?e:ERROR_RETRY;
     console_text_configuration *config=&snap->config;
     DWORD revision=0;
     for(DWORD i=0;i<sizeof(*config);i+=a.bytes){
@@ -218,10 +212,11 @@ DWORD ntvwm_presentation_begin(ntvwm_presentation *p,HANDLE output)
     e=fetch(p,CONSOLE_IO_SNAPSHOT_BEGIN,empty,&a);
     if(!e){
         p->cells_only=a.state.mode!=0;
-        Snapshot snap={0};
+        Snapshot snap={.screen=a.state};
         e=read_snapshot(p,&snap);
         DWORD end=fetch(p,CONSOLE_IO_SNAPSHOT_END,empty,&a);
         if(!e)e=end;
+        if(!e && memcmp(&snap.screen,&a.state,sizeof a.state))e=ERROR_RETRY;
         if(!e)e=apply_snapshot(p,output,&snap);
         if(snap.cells)HeapFree(GetProcessHeap(),0,snap.cells);
         p->size=(COORD){0};

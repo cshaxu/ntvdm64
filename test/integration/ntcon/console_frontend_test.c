@@ -329,7 +329,7 @@ int main(void)
         CHECK(GetConsoleScreenBufferInfo(owner->grid.page,&actual));
         CHECK(actual.dwSize.X==80 && actual.dwSize.Y==30 &&
             logical.Right==79 && logical.Bottom==29);
-        saved=logical;
+        owner->grid.view=saved=logical;
         CHECK(fixture_fit(owner->grid.page,&logical,(COORD){0,25})==ERROR_INVALID_PARAMETER);
         CHECK(fixture_fit(owner->grid.page,&logical,(COORD){80,0})==ERROR_INVALID_PARAMETER);
         CHECK(fixture_fit(owner->grid.page,&logical,(COORD){-1,25})==ERROR_INVALID_PARAMETER);

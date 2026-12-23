@@ -141,9 +141,9 @@ static int native_grid(kvm_window_frame_storage *frame)
     /* Window limits belong to the I/O contract, not to the shared renderer. */
     console_io_request q={.operation=CONSOLE_IO_WINDOW_RECT,.state={.mode=1,.right=160,.bottom=95}};
     console_io_reply reply={0};
-    CHECK(grid_op(&s,&q,&reply)==ERROR_INVALID_PARAMETER);
+    CHECK(grid_op(&s,&q,&reply,&(BOOL){0})==ERROR_INVALID_PARAMETER);
     q.state.right=159;q.state.bottom=96;
-    CHECK(grid_op(&s,&q,&reply)==ERROR_INVALID_PARAMETER);
+    CHECK(grid_op(&s,&q,&reply,&(BOOL){0})==ERROR_INVALID_PARAMETER);
     CHECK(g->view.Right==159 && g->view.Bottom==95);
     grid_dispose(&s);
     return 0;

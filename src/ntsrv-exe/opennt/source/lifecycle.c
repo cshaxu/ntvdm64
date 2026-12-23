@@ -236,7 +236,7 @@ DWORD OpenNtBaseServiceStartFrontend(ARGS,uint64_t window,BOOL borrowed,HANDLE *
     if(!e)e=compat_product_path_w(L"system32\\ntcon.exe",image,ARRAYSIZE(image));
     HANDLE child=NULL;
     if(!e){
-        swprintf_s(args,ARRAYSIZE(args),L"ntcon.exe --session %p %p %p %d %llx --id=%lu",h[0],h[1],h[2],!!borrowed,window,broker_run16_id);
+        swprintf_s(args,ARRAYSIZE(args),L"ntcon.exe --session %p %p %p %d --id=%lu",h[0],h[1],h[2],!!borrowed,broker_run16_id);
         c->frontend_start_capability=h[1];c->frontend_start_restored=h[2];c->frontend_start_result=event;
         e=broker_worker_start(c,pid,gen,0,image,args,NULL,DETACHED_PROCESS|EXTENDED_STARTUPINFO_PRESENT,&startup.StartupInfo,admit_child,c,&child);
     }

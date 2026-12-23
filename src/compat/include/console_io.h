@@ -3,7 +3,9 @@
 #include <stdint.h>
 #include "console_mouse.h"
 #include "console_video.h"
-#define CONSOLE_IO_VERSION 35u
+#define CONSOLE_IO_VERSION 36u
+/* SNAPSHOT_BEGIN and END return screen and cursor together. Mode selects
+ * the embedded OEM surface. Compare both states before applying cells. */
 #define CONSOLE_IO_MAX_DATA_BYTES 1048576u
 #define CONSOLE_IO_TILE_BYTES 16384u
 #define CONSOLE_IO_TITLE_BYTES 128u
@@ -62,6 +64,6 @@ typedef struct {
 } console_io_reply;
 #define CONSOLE_IO_REQUEST_HEADER_BYTES ((uint32_t)offsetof(console_io_request,data))
 #define CONSOLE_IO_REPLY_HEADER_BYTES ((uint32_t)offsetof(console_io_reply,data))
-typedef char verify_wire_v35[CONSOLE_IO_REQUEST_HEADER_BYTES==112 && CONSOLE_IO_REPLY_HEADER_BYTES==120 &&
+typedef char verify_wire_v36[CONSOLE_IO_REQUEST_HEADER_BYTES==112 && CONSOLE_IO_REPLY_HEADER_BYTES==120 &&
     sizeof(console_native_palette)==64 &&
     sizeof(console_io_input)==28 && offsetof(console_io_input,receipt_low)==20 && sizeof(console_frame_mouse_input)==16 && CONSOLE_IO_WINDOW_MODAL==49 ? 1:-1];

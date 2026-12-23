@@ -1100,7 +1100,10 @@ one NTVWM/real Console across DOS intervals. NTCON owns visible presentation,
 display and direct I/O routing only. NTVWM owns its ordinary hidden Console,
 native input/state/member operations, text-frame production and Console closure.
 Screen/cursor transfer must reach the real Console, not just a parser cache.
-The v35 frontend protocol begins with the native buffer extent, transfers
+The v36 frontend protocol returns the screen, cursor and embedded-surface
+mode on both snapshot boundaries. The receiver compares them before
+applying the snapshot. The reader releases its lock on END or disconnect.
+Native publication begins with the native buffer extent, transfers
 changed Unicode rows and commits viewport, cursor, attribute, serial,
 palette and transient pointer together. NTCON alternates inactive pages
 and reconciles only the last damaged row span before a delta. A rejected

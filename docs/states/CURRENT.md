@@ -8,7 +8,7 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S8 Ordinary Mode, P4–P10 |
+| Identifier Mode | M0 T514 S8 Ordinary Mode, P11–P18 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
 | Objective | Verify the reconstructed frontend, remove duplicate paths and deliver the unified package. |
@@ -26,6 +26,15 @@
 | Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
 
 ## S8 Delivery Record
+
+[P11–P18 reconstruction](../etc/evidence/t514-s1.md#s8-p11p18-ntcon-reconstruction) reached 1550 NTCON lines, production -136. Supplementary checks rejected t514s8p18a before commit. After verified rollback and correction, all eight selected transport cases passed and t514s8p18b passed 47/47 from-B Large with both destinations verified.
+
+Owner approved an empty-directory NTCON reconstruction at bf291f3bda.
+P11–P12 freeze v35 behavior and the 1684-line baseline. P13–P16 rebuild
+the entry, KVM owner, input, grid and pipe transactions and examine
+handoff costs. P17 reconciles size, performance and eight quality checks.
+P18 verifies the final layered Large package and publishes both targets.
+Keep source trees frozen, preserve C1/C2 and count all affected components.
 
 P3 refreshed all four trees at SoftPC f24801f84d6bd267dc2217c992a90682b9de4a90. [Import evidence](../etc/evidence/t514-s1.md#s8-p3-frozen-import) records 47/47 from-A Large and dual publication for t514s8p3a. Owner approved P4–P10 against 6817bdeb63. [P4–P10 evidence](../etc/evidence/t514-s1.md#s8-p4p10-compact-publication) records v35 compact publication, private page reuse and VGA copy removal. t514s8p10a from-B Large passed 47/47 after a scoped retry for stage cleanup and four pending gates. Both destinations matched. Net production -62 lines, NTCON 1684 against the 1000-line challenge.
 

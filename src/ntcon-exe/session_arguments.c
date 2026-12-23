@@ -2,20 +2,19 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <wchar.h>
-
-BOOL frontend_session_window(PCWSTR text,uint64_t *out) {
-    if(!text || !out || !*text || !wcschr(L"0123456789abcdefABCDEF",*text))return FALSE;
-    WCHAR *end;
+#include <wctype.h>
+BOOL frontend_session_hex(PCWSTR arg,uint64_t *number){
+    if(!number || !arg || !iswxdigit(*arg))return FALSE;
+    WCHAR *tail;
     errno=0;
-    uint64_t value=wcstoull(text,&end,16);
-    if(errno || *end)return FALSE;
-    *out=value;
+    uint64_t parsed=_wcstoui64(arg,&tail,16);
+    if(*tail || errno)return FALSE;
+    *number=parsed;
     return TRUE;
 }
-
-BOOL frontend_session_resource(PCWSTR text,UINT_PTR *out) {
-    uint64_t value;
-    if(!out || !frontend_session_window(text,&value) || !value || value>UINTPTR_MAX)return FALSE;
-    *out=(UINT_PTR)value;
+BOOL frontend_session_resource(PCWSTR arg,UINT_PTR *resource){
+    uint64_t raw;
+    if(!resource || !frontend_session_hex(arg,&raw) || !raw || raw>UINTPTR_MAX)return FALSE;
+    *resource=(UINT_PTR)raw;
     return TRUE;
 }
