@@ -1,4 +1,5 @@
 #pragma once
+#include "../../compat/video_fixture.h"
 #ifndef NTCON_TEST_INCLUDED_SESSION
 #include "ntcon-exe/frontend_session.c"
 #endif

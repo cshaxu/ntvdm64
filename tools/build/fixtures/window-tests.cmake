@@ -31,7 +31,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native-release-carrier.inc" CONTENT "
 ntvdm_function_body(input_body "${NTVDM_REPO}/src/ntvwm-exe/presentation.c" ntvwm_presentation_input)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/native_input_geometry.inc" CONTENT "${input_body}" @ONLY)
 ntvdm_source_projection(native-trace.c "${NTVDM_REPO}/src/ntvwm-exe/native_publication.c"
-  "#include \"ntvwm-exe/native_console_publication.h\"" "void ntvwm_publication_set_cells(" "" TRUE)
+  "#include \"ntvwm-exe/native_console_publication.h\"" "DWORD ntvwm_presentation_exchange(" "" TRUE)
 set(window_diagnostics "${CMAKE_BINARY_DIR}/native-trace.c"
   src/lib-win32/process-observation/console_members.c)
 fixture(native-input-geometry CL test/ntvwm-exe/native_input_geometry_test.c)

@@ -9,11 +9,6 @@ void ntvwm_trace_error(const char *stage,DWORD op,DWORD error)
         OutputDebugStringA(line);SetLastError(saved);
     }
 }
-void ntvwm_publication_set_cells(ntvwm_presentation *p,CHAR_INFO *page,COORD size)
-{
-    if(p->committed)HeapFree(GetProcessHeap(),0,p->committed);
-    p->committed=page;p->size=size;
-}
 DWORD ntvwm_presentation_exchange(ntvwm_presentation *p,console_io_request *q,console_io_reply *a)
 {
     DWORD err=ntcon_worker_exchange(&p->channel,q,a);
@@ -32,26 +27,20 @@ static DWORD emit_op(ntvwm_presentation *p,DWORD op,console_io_state s,const voi
     console_io_reply a;
     return ntvwm_presentation_exchange(p,&q,&a);
 }
-static DWORD grid(ntvwm_presentation *p,const NativeSample *v)
+static DWORD grid(ntvwm_presentation *p,const NativeSample *v,console_io_state *commit,console_native_palette *palette)
 {
     const CONSOLE_SCREEN_BUFFER_INFOEX *b=&v->info;
     SMALL_RECT r=b->srWindow;
     BOOL local=p->cells_only;
     DWORD cp=0,w=local?r.Right-r.Left+1:b->dwSize.X,h=local?r.Bottom-r.Top+1:b->dwSize.Y;
-    console_io_state area={.width=w,.height=h};
-    console_io_request q={.operation=local?CONSOLE_IO_CODE_PAGE:CONSOLE_IO_SCREEN_INFO};
-    console_io_reply a;
-    DWORD e=ntvwm_presentation_exchange(p,&q,&a);
-    if(e)return e;
+    DWORD e=0;
     if(local){
+        console_io_request q={.operation=CONSOLE_IO_CODE_PAGE};
+        console_io_reply a;
+        e=ntvwm_presentation_exchange(p,&q,&a);
+        if(e)return e;
         cp=a.state.count;
-        e=emit_op(p,CONSOLE_IO_PREPARE_TEXT_REGION,area,NULL,0);
-    }else if(a.state.width!=(LONG)w || a.state.height!=(LONG)h){
-        if(a.state.right>=(LONG)w || a.state.bottom>=(LONG)h){
-            console_io_state fit={.mode=1,.right=min((LONG)w,a.state.width)-1,.bottom=min((LONG)h,a.state.height)-1};
-            e=emit_op(p,CONSOLE_IO_WINDOW_RECT,fit,NULL,0);
-        }
-        if(!e)e=emit_op(p,CONSOLE_IO_BUFFER_SIZE,area,NULL,0);
+        e=emit_op(p,CONSOLE_IO_PREPARE_TEXT_REGION,(console_io_state){.width=w,.height=h},NULL,0);
     }
     BOOL diff=!local && p->committed && p->size.X==b->dwSize.X && p->size.Y==b->dwSize.Y;
     console_io_cell encoded[160];
@@ -74,15 +63,24 @@ static DWORD grid(ntvwm_presentation *p,const NativeSample *v)
                 local?(const void *)encoded:(const void *)(row+x),len*rows*sizeof(*row));
         }
     }
-    console_io_state s={.attribute=b->wAttributes,.x=b->dwCursorPosition.X-(local?r.Left:0),
-        .y=b->dwCursorPosition.Y-(local?r.Top:0),.cursor_size=v->cursor.dwSize};
+    if(e)return e;
+    console_io_state s={.attribute=b->wAttributes,.x=b->dwCursorPosition.X,.y=b->dwCursorPosition.Y,
+        .cursor_size=v->cursor.dwSize,.cursor_visible=!!v->cursor.bVisible};
+    if(!local){
+        if(p->channel.video_serial==MAXDWORD)return ERROR_ARITHMETIC_OVERFLOW;
+        s.mode=p->channel.video_serial+1;
+        s.left=r.Left;s.top=r.Top;s.right=r.Right;s.bottom=r.Bottom;
+        s.clip_left=v->pointer.X;s.clip_top=v->pointer.Y;
+        *commit=s;
+        ntvwm_palette(palette->rgb,b->ColorTable);
+        return 0;
+    }
+    s.x-=r.Left;s.y-=r.Top;
     BOOL inside=(DWORD)s.x<w && (DWORD)s.y<h;
-    s.cursor_visible=inside && v->cursor.bVisible;
-    if(!e)e=emit_op(p,CONSOLE_IO_ATTRIBUTE,s,NULL,0);
+    if(!inside)s.cursor_visible=FALSE;
+    e=emit_op(p,CONSOLE_IO_ATTRIBUTE,s,NULL,0);
     if(!e && inside)e=emit_op(p,CONSOLE_IO_CURSOR_POSITION,s,NULL,0);
-    if(!e)e=emit_op(p,CONSOLE_IO_CURSOR_INFO,s,NULL,0);
-    console_io_state window={.mode=1,.left=r.Left,.top=r.Top,.right=r.Right,.bottom=r.Bottom};
-    return e || local ? e : emit_op(p,CONSOLE_IO_WINDOW_RECT,window,NULL,0);
+    return e?e:emit_op(p,CONSOLE_IO_CURSOR_INFO,s,NULL,0);
 }
 DWORD ntvwm_commit_page(ntvwm_presentation *p,const NativeSample *v,const console_video_description *d,BYTE *data)
 {
@@ -93,33 +91,24 @@ DWORD ntvwm_commit_page(ntvwm_presentation *p,const NativeSample *v,const consol
         e=emit_op(p,CONSOLE_IO_PUBLISH_TITLE_A,empty,v->title,(DWORD)strlen(v->title)+1);
         if(!e){p->title_valid=TRUE;memcpy(p->title,v->title,sizeof(p->title));}
     }
-    if(!e)e=emit_op(p,CONSOLE_IO_PUBLICATION_BEGIN,empty,NULL,0);
+    COORD size=v->info.dwSize;
+    console_io_state begin={.mode=1,.width=size.X,.height=size.Y};
+    if(!e)e=emit_op(p,CONSOLE_IO_PUBLICATION_BEGIN,p->cells_only?empty:begin,NULL,0);
     if(!e){
-        e=grid(p,v);
-        if(!e && data)e=ntvwm_presentation_text(p,d,data,d->bytes);
-        console_native_palette palette;
         console_io_state commit={0};
-        if(!e && !p->cells_only){
-            if(p->channel.video_serial==MAXDWORD)e=ERROR_ARITHMETIC_OVERFLOW;
-            else{
-                commit.mode=p->channel.video_serial+1;
-                commit.x=v->pointer.X;commit.y=v->pointer.Y;
-                for(int i=0;i<16;i++){
-                    COLORREF color=v->info.ColorTable[i];
-                    palette.rgb[i]=RGB(GetBValue(color),GetGValue(color),GetRValue(color));
-                }
-            }
-        }
-        DWORD end=emit_op(p,e?CONSOLE_IO_PUBLICATION_ABORT:CONSOLE_IO_PUBLICATION_END,
-            commit,commit.mode?&palette:NULL,commit.mode?sizeof(palette):0);
-        if(!e)e=end;
+        console_native_palette palette;
+        e=grid(p,v,&commit,&palette);
+        if(!e && data)e=ntvwm_presentation_text(p,d,data,d->bytes);
+        if(e)emit_op(p,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0);
+        else e=emit_op(p,CONSOLE_IO_PUBLICATION_END,commit,commit.mode?&palette:NULL,commit.mode?sizeof(palette):0);
         if(!e && commit.mode)p->channel.video_serial=commit.mode;
     }
     if(!e && !p->cells_only){
-        COORD size=v->info.dwSize;
         SIZE_T n=(SIZE_T)size.X*size.Y*sizeof(CHAR_INFO);
-        if(!p->committed || memcmp(&size,&p->size,sizeof(size)))
-            ntvwm_publication_set_cells(p,HeapAlloc(GetProcessHeap(),0,n),size);
+        if(!p->committed || memcmp(&size,&p->size,sizeof(size))){
+            if(p->committed)HeapFree(GetProcessHeap(),0,p->committed);
+            p->committed=HeapAlloc(GetProcessHeap(),0,n);p->size=size;
+        }
         if(p->committed)memcpy(p->committed,v+1,n);
     }
     LeaveCriticalSection(&p->lock);

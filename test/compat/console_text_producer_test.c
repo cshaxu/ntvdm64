@@ -16,6 +16,7 @@ static int query_result=1;
 static LONG query_value;
 static uint32_t columns=80,rows=50,storage_bytes=80*50*4;
 static BYTE storage[80*50*4],sent[sizeof(console_text_style)+80*50*2];
+static BYTE *snapshot;
 static mvdm_softpc_text_video video;
 static console_video_description description;
 static PALETTEENTRY colours[16];
@@ -28,7 +29,7 @@ compat_host_context *compat_host_context_current(void) { return bound ? &owner :
 int compat_host_text_describe(const compat_host_context *s,uint32_t *w,uint32_t *h,uint32_t *n)
 { (void)s;*w=columns;*h=rows;*n=storage_bytes;return 1; }
 int compat_host_text_snapshot(const compat_host_context *s,uint8_t *p,uint32_t capacity,uint32_t *w,uint32_t *h,uint32_t *n)
-{ (void)s;(void)w;(void)h;(void)n;if(!snapshot_ok || capacity<storage_bytes)return 0;memcpy(p,storage,storage_bytes);return 1; }
+{ (void)s;(void)w;(void)h;(void)n;if(!snapshot_ok || capacity<storage_bytes)return 0;snapshot=p;memcpy(p,storage,storage_bytes);return 1; }
 int mvdm_softpc_text_video_copy(mvdm_softpc_text_video *p)
 { if(!readable)return 0;*p=video;return 1; }
 BOOL ntvdm_console_text_palette(PALETTEENTRY p[16])
@@ -41,6 +42,16 @@ BOOL ntvdm_console_publish_video(const console_video_description *d,const void *
     if(!d || d->bytes>sizeof(sent) || capacity!=d->bytes){SetLastError(ERROR_INVALID_DATA);return FALSE;}
     description=*d;memcpy(sent,p,d->bytes);++publications;return TRUE;
 }
+DWORD worker_base_publication_submit(worker_base_publication *publisher,void *packet,SIZE_T n,BOOL owned)
+{
+    console_video_description *d=packet;
+    if(!owned || publisher!=endpoint.publisher || n<sizeof(*d) || snapshot!=(BYTE *)(d+1)+sizeof(console_text_style))
+        return ERROR_INVALID_DATA;
+    DWORD status=ntvdm_console_publish_video(d,d+1,n-sizeof(*d)) ? 0 : GetLastError();
+    HeapFree(GetProcessHeap(),0,packet);
+    snapshot=NULL;
+    return status;
+}
 int main(void)
 {
     BOOL requested;
@@ -52,7 +63,7 @@ int main(void)
     video.style.cursor_start=12;video.style.cursor_height=2;video.style.cursor_start1=0;video.style.cursor_height1=1;
     video.style.fonts[1][65][13]=0xa5;colours[9].peRed=0x12;colours[9].peGreen=0x34;colours[9].peBlue=0x56;
     for(i=0;i<80*50;++i){storage[4*i]=(BYTE)i;storage[4*i+1]=9;storage[4*i+2]=0xee;storage[4*i+3]=0xff;}
-    CHECK(NtvdmConsoleUpdateText(NULL) && publications==1);
+    CHECK(NtvdmConsoleUpdateText(NULL) && publications==1 && !snapshot);
     CHECK(description.kind==CONSOLE_VIDEO_TEXT_FRAME && description.width==80 && description.height==43 &&
         description.stride==160 && description.bytes==sizeof(*style)+80*43*2 && description.palette[9]==0x123456);
     CHECK(style->font_height==14 && style->attribute_font_select==1 && style->fonts[1][65][13]==0xa5);

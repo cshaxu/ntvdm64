@@ -319,7 +319,7 @@ static void test_window_source_owner_handoff(void)
     CHECK(!send_video(&replacement));
     cancel.stop=cancel.worker=CreateEventW(NULL,TRUE,FALSE,NULL);
     CHECK(cancel.stop);
-    CHECK(!drain(test_frontend,1,&cancel));
+    CHECK(!request(test_frontend,Drain,&cancel));
     CloseHandle(cancel.stop);
     CHECK(IsWindow(window));
     CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
@@ -1090,6 +1090,7 @@ static void run_case(unsigned mode,unsigned round)
         HANDLE committed;WCHAR cell;DWORD count;
         console_io_cell replacement={'R',0x4f};
         request.sequence=2;request.operation=CONSOLE_IO_PUBLICATION_BEGIN;
+        request.state=(console_io_state){.mode=1,.width=80,.height=25};
         peer_io(TRUE,&request,(DWORD)offsetof(console_io_request,data));
         peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
         request.sequence=3;request.operation=CONSOLE_IO_WRITE_CELLS_W;
@@ -1246,6 +1247,7 @@ static void test_standalone(unsigned step)
     CHECK(fixture_publish(s,next++,&d,style)==ERROR_ARITHMETIC_OVERFLOW);
     s->grid.revision=revision;
 #ifdef NTCON_FRAME_FAILURE_TEST
+    close_page(&s->grid.spare); /* Exercise allocation failure after scratch retirement. */
     fail_create=TRUE;
     CHECK(fixture_publish(s,next++,&d,style)==ERROR_NOT_ENOUGH_MEMORY && !fail_create);
     fail_write=TRUE;
@@ -1286,22 +1288,34 @@ static void test_transactions(void)
         console_io_state at={.width=1,.height=1,.top=2,.bottom=2,.left=1,.right=1};
         uint32_t palette[16]={0,0x11aa55+(DWORD)rows};
         SMALL_RECT view=s->grid.view;
-        for(unsigned pass=0;pass<3;++pass){
-            CHECK(!op(s,CONSOLE_IO_PUBLICATION_BEGIN,empty,NULL,0));
-            CHECK(!op(s,CONSOLE_IO_WRITE_CELLS_W,at,&cell,sizeof cell));
-            CHECK(!op(s,CONSOLE_IO_CURSOR_POSITION,((console_io_state){.x=7,.y=rows+1}),NULL,0));
-            console_io_state rect={.mode=1,.right=80,.top=2,.bottom=rows+1};
-            CHECK(op(s,CONSOLE_IO_WINDOW_RECT,rect,NULL,0)==ERROR_INVALID_PARAMETER);
-            rect.right=79;
-            CHECK(!op(s,CONSOLE_IO_WINDOW_RECT,rect,NULL,0));
+        /* Abort, two rejected commits, warm-up, changed tile, cursor only. */
+        for(unsigned pass=0;pass<6;++pass){
+#ifdef NTCON_FRAME_FAILURE_TEST
+            buffer_creates=0;
+#endif
+            console_io_state begin={.mode=1,.width=80,.height=30};
+            CHECK(!op(s,CONSOLE_IO_PUBLICATION_BEGIN,begin,NULL,0));
+            cell.character=pass==3?'J':'K';
+            if(pass<5)CHECK(!op(s,CONSOLE_IO_WRITE_CELLS_W,at,&cell,sizeof cell));
             CHECK(s->grid.page==page && !memcmp(&s->grid.view,&view,sizeof view));
             CHECK(fixture_drain(s)==ERROR_BUSY);
-            console_io_state end={.mode=++serial,.x=-1,.y=-1};
-            if(pass==2){
-                CHECK(!op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette));
-                break;
-            }
+            console_io_state end={.mode=++serial,.x=7,.y=rows+1,.cursor_size=25,.cursor_visible=1,
+                .clip_left=-1,.clip_top=-1,.right=79,.top=2,.bottom=rows+1,.attribute=7};
             if(pass==1){
+                end.right=80;
+                CHECK(op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette)==ERROR_INVALID_PARAMETER);
+            }
+            if(pass>=3){
+                if(pass<5)end.x=5;
+                CHECK(!op(s,CONSOLE_IO_PUBLICATION_END,end,palette,sizeof palette));
+#ifdef NTCON_FRAME_FAILURE_TEST
+                CHECK(pass==3 || !buffer_creates);
+#endif
+                cell_is(s->grid.page,1,2,cell.character,0x1e);
+                page=s->grid.page;view=s->grid.view;
+                continue;
+            }
+            if(pass==2){
                 DWORD revision=s->grid.revision;
                 s->grid.revision=MAXDWORD;
                 palette[1]++;
@@ -1309,10 +1323,10 @@ static void test_transactions(void)
                 s->grid.revision=revision;
             }
             CHECK(!op(s,CONSOLE_IO_PUBLICATION_ABORT,empty,NULL,0));
-            CHECK(!s->batch && !s->grid.candidate && s->grid.page==page);
+            CHECK(!s->grid.candidate && s->grid.page==page);
         }
         CHECK(!fixture_drain(s));
-        CHECK(s->video.published_serial==serial && !s->grid.candidate && !s->batch);
+        CHECK(s->video.published_serial==serial && !s->grid.candidate);
         cell_is(s->grid.page,1,2,L'K',0x1e);
         CONSOLE_SCREEN_BUFFER_INFO b;
         CHECK(GetConsoleScreenBufferInfo(s->grid.page,&b) && b.dwSize.Y==30 && b.dwCursorPosition.Y==rows+1);

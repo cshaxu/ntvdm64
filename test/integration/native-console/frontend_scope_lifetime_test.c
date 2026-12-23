@@ -74,7 +74,6 @@ DWORD OpenNtBaseClientWaitFrontendConsoleRestored(void)
 struct frontend_session { DWORD unused; };
 DWORD frontend_session_create(frontend_session **out)
 { *out=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,sizeof(**out));return *out ? 0 : ERROR_NOT_ENOUGH_MEMORY; }
-void frontend_session_cancel(frontend_session *value) { (void)value; }
 DWORD frontend_session_return_console(frontend_session *value)
 { (void)value;CHECK(fault_mode);++restore_calls;CHECK(SetEvent(restore_seen));return restore_error; }
 DWORD frontend_session_park(frontend_session *value)

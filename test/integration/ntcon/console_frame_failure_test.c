@@ -5,10 +5,12 @@
 #include "lib/console-broker/console_interface.h"
 #include "kvm/base/publisher_interface.h"
 static __declspec(thread) BOOL fail_create,fail_write;
+static __declspec(thread) unsigned buffer_creates;
 static volatile LONG fail_capture,restore_fault,seen;
 static HANDLE ack_entered;
 static HANDLE make_buffer(DWORD a,DWORD b,LPSECURITY_ATTRIBUTES c,DWORD d,LPVOID e)
 {
+    ++buffer_creates;
     if(!fail_create)return CreateConsoleScreenBuffer(a,b,c,d,e);
     fail_create=FALSE;SetLastError(ERROR_NOT_ENOUGH_MEMORY);return INVALID_HANDLE_VALUE;
 }
@@ -127,14 +129,16 @@ static void test_projection_failure_pipe(BOOL batch)
     console_io_reply r;
     if(batch){
         q.operation=CONSOLE_IO_PUBLICATION_BEGIN;
+        q.state=(console_io_state){.mode=1,.width=80,.height=25};
         peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
         console_io_cell cell={'P',7};
         ++q.sequence;q.operation=CONSOLE_IO_WRITE_CELLS_W;
-        q.state.width=q.state.height=1;q.bytes=sizeof cell;q.data=(BYTE *)&cell;
+        q.state=(console_io_state){.width=1,.height=1};q.bytes=sizeof cell;q.data=(BYTE *)&cell;
         peer_request(&q);peer_io(FALSE,&r,CONSOLE_IO_REPLY_HEADER_BYTES);CHECK(r.result);
         uint32_t palette[16]={0};
         ++q.sequence;q.operation=CONSOLE_IO_PUBLICATION_END;
-        q.state=(console_io_state){.mode=1,.x=-1,.y=-1};q.bytes=sizeof palette;q.data=(BYTE *)palette;
+        q.state=(console_io_state){.mode=1,.attribute=7,.cursor_size=25,.right=79,.bottom=24,
+            .clip_left=-1,.clip_top=-1};q.bytes=sizeof palette;q.data=(BYTE *)palette;
         InterlockedExchange(&fail_capture,1);peer_request(&q);
     }else{
         console_video_description d={.kind=CONSOLE_VIDEO_TEXT_FRAME,.width=80,.height=25,
@@ -157,7 +161,7 @@ static void test_projection_failure_pipe(BOOL batch)
     DWORD code,available;
     CHECK(GetExitCodeThread(scope.base.reader,&code) && code==r.error);
     CHECK(!PeekNamedPipe(peer,NULL,0,NULL,&available,NULL) && GetLastError()==ERROR_BROKEN_PIPE);
-    CHECK(!s->batch && !s->grid.candidate && !fail_capture);
+    CHECK(!s->grid.candidate && !fail_capture);
     cell_is(s->grid.page,0,0,L'P',7);
     CHECK(!frontend_base_channel_stop(&scope.base));
     CloseHandle(peer);peer=NULL;

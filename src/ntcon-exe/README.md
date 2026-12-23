@@ -16,7 +16,9 @@ Park releases the lease and allows a new one. Return ends it permanently.
   Only final restoration copies the logical view back into the caller's
   cooked viewport. Physical repaint belongs to KVM.
 - channel.inc brackets snapshots and native W-cell transactions. A native
-  commit carries serial, palette and pointer. VGA retains both font banks,
+  commit carries viewport, cursor, attribute, serial, palette and pointer.
+  Same-size pages alternate, repairing the last changed strip for deltas.
+  VGA overwrites all cells and retains both font banks,
   cursor spans and indexed graphics. Both feed one immutable publisher.
   An ACK covers the selected consumer, not a physical screen measurement.
 

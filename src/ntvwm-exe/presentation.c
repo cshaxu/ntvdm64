@@ -104,7 +104,7 @@ DWORD ntvwm_presentation_capture(ntvwm_presentation *p)
         memcmp(&old->info.srWindow,&s.info.srWindow,sizeof(SMALL_RECT)) ||
         memcmp(old->info.ColorTable,s.info.ColorTable,sizeof(s.info.ColorTable));
     if(!e && !p->sample && !(p->sample=HeapAlloc(GetProcessHeap(),0,bytes)))e=ERROR_NOT_ENOUGH_MEMORY;
-    CHAR_INFO scratch[4096];
+    CHAR_INFO scratch[NTVWM_TRANSFER_CELLS];
     for(DWORD i=0,count;!e && i<total;i+=count){
         CHAR_INFO *dest=(CHAR_INFO *)(p->sample+1)+i;
         e=ntvwm_capture_read(&c,i,changed?dest:scratch,min(total-i,ARRAYSIZE(scratch)),&count);
@@ -190,8 +190,7 @@ static DWORD read_snapshot(ntvwm_presentation *p,Snapshot *snap)
 static DWORD apply_snapshot(ntvwm_presentation *p,HANDLE output,const Snapshot *snap)
 {
     console_io_state s=snap->screen;
-    DWORD total=s.width*s.height,height=snap->config.style.font_height;
-    CHAR_INFO *cells=snap->cells;
+    DWORD height=snap->config.style.font_height;
     CONSOLE_SCREEN_BUFFER_INFOEX b={sizeof(b)};
     if(!GetConsoleScreenBufferInfoEx(output,&b))return GetLastError();
     b.dwSize=(COORD){(SHORT)s.width,(SHORT)s.height};
@@ -201,12 +200,7 @@ static DWORD apply_snapshot(ntvwm_presentation *p,HANDLE output,const Snapshot *
         DWORD rgb=snap->config.palette[i];b.ColorTable[i]=RGB(rgb>>16,rgb>>8,rgb);
     }
     DWORD e=ntvwm_screen_apply(output,&b,&snap->cursor);
-    for(DWORD i=0,n;!e && i<total;i+=n){
-        SMALL_RECT r;
-        COORD tile=ntvwm_cell_tile(s.width,i,min(total-i,CONSOLE_IO_TILE_BYTES/sizeof(*cells)),&r);
-        n=tile.X*tile.Y;
-        e=ntvwm_cells_write(output,i,cells+i,n);
-    }
+    if(!e)e=ntvwm_cells_write(output,0,snap->cells,s.width*s.height);
     if(!e && !SetConsoleTitleA(snap->title))e=GetLastError();
     if(e)return e;
     p->has_handoff_font=height!=0;
@@ -229,8 +223,8 @@ DWORD ntvwm_presentation_begin(ntvwm_presentation *p,HANDLE output)
         DWORD end=fetch(p,CONSOLE_IO_SNAPSHOT_END,empty,&a);
         if(!e)e=end;
         if(!e)e=apply_snapshot(p,output,&snap);
-        if(!e)ntvwm_publication_set_cells(p,snap.cells,(COORD){(SHORT)snap.screen.width,(SHORT)snap.screen.height});
-        else if(snap.cells)HeapFree(GetProcessHeap(),0,snap.cells);
+        if(snap.cells)HeapFree(GetProcessHeap(),0,snap.cells);
+        p->size=(COORD){0};
     }
     if(!e)e=fetch(p,CONSOLE_IO_SET_MODE,(console_io_state){.input=1,
         .mode=ENABLE_WINDOW_INPUT|ENABLE_MOUSE_INPUT|ENABLE_EXTENDED_FLAGS},&a);

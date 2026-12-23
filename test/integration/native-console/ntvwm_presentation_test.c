@@ -1,6 +1,6 @@
 #include "ntvwm-exe/presentation.h"
 #include "ntvwm-exe/console_state.h"
-#include "compat/include/console_video_buffer.h"
+#include "../../compat/video_fixture.h"
 #include "ntvwm-exe/native_console_publication.h"
 #include <limits.h>
 #include <stdio.h>
@@ -140,7 +140,13 @@ static DWORD WINAPI peer(void *context)
             if(request.operation==CONSOLE_IO_WINDOW_QUERY)return ERROR_INVALID_DATA;
             if(request.operation==CONSOLE_IO_PUBLICATION_BEGIN) {
                 if(state->publication_begins!=state->publication_ends+state->publication_aborts)error=ERROR_BUSY;
-                else {++state->publication_begins;state->region_prepared=FALSE;}
+                else {
+                    if(request.bytes || request.state.mode!=(unsigned)!state->physical)return ERROR_INVALID_DATA;
+                    state->region_width=request.state.width;state->region_height=request.state.height;
+                    if(state->physical ? state->region_width || state->region_height :
+                        state->region_width<1 || state->region_height<1)return ERROR_INVALID_DATA;
+                    ++state->publication_begins;state->region_prepared=FALSE;
+                }
             } else if(request.operation==CONSOLE_IO_PREPARE_TEXT_REGION) {
                 if(!state->physical ||
                     state->publication_begins!=state->publication_ends+state->publication_aborts+1 ||
@@ -151,9 +157,15 @@ static DWORD WINAPI peer(void *context)
                 if(state->publication_begins!=state->publication_ends+state->publication_aborts+1)error=ERROR_INVALID_STATE;
                 else if(request.operation==CONSOLE_IO_PUBLICATION_END){
                     if(!state->physical){
-                        if(request.bytes!=sizeof(state->palette) || !request.state.mode ||
-                           request.state.mode<=state->revision || request.state.x!=-1 || request.state.y!=-1)
+                        const console_io_state *s=&request.state;
+                        if(request.bytes!=sizeof(state->palette) || s->mode<=state->revision ||
+                           s->clip_left!=-1 || s->clip_top!=-1 || s->cursor_size<1 || s->cursor_size>100 ||
+                           s->x<0 || s->y<0 || s->x>=state->region_width || s->y>=state->region_height ||
+                           s->left<0 || s->top<0 || s->left>s->right || s->top>s->bottom ||
+                           s->right>=state->region_width || s->bottom>=state->region_height)
                             return ERROR_INVALID_DATA;
+                        state->screen=*s;
+                        state->screen.width=state->region_width;state->screen.height=state->region_height;
                         memcpy(&state->palette,request.data,sizeof(state->palette));
                         state->revision=request.state.mode;
                     }else if(request.bytes || request.state.mode)return ERROR_INVALID_DATA;
@@ -178,26 +190,15 @@ static DWORD WINAPI peer(void *context)
                 ++state->titles;
                 }
             } else if(request.operation==CONSOLE_IO_SCREEN_INFO) {
+                if(state->snapshot_begins==state->snapshot_ends)return ERROR_INVALID_FUNCTION;
                 ++state->screen_reads;
                 reply.state=state->screen;
                 if(state->mode==10 && state->screen_reads>1)reply.state.x=5;
-            } else if(request.operation==CONSOLE_IO_BUFFER_SIZE) {
-                /* Reject the exact regression: shrink before the previous
-                 * viewport fits. This peer models only copied geometry;
-                 * the real NTMon integration separately verifies conhost. */
-                if(request.state.width<=state->screen.right || request.state.height<=state->screen.bottom)
-                    error=ERROR_INVALID_PARAMETER;
-                else {state->screen.width=request.state.width;state->screen.height=request.state.height;}
-            } else if(request.operation==CONSOLE_IO_WINDOW_RECT) {
-                if(request.state.right>=state->screen.width || request.state.bottom>=state->screen.height)
-                    error=ERROR_INVALID_PARAMETER;
-                else {
-                    state->screen.left=request.state.left;state->screen.right=request.state.right;
-                    state->screen.top=request.state.top;state->screen.bottom=request.state.bottom;
-                }
             } else if(request.operation==CONSOLE_IO_CURSOR_POSITION) {
+                if(!state->physical)return ERROR_INVALID_FUNCTION;
                 state->screen.x=request.state.x;state->screen.y=request.state.y;
             } else if(request.operation==CONSOLE_IO_CURSOR_INFO) {
+                if(!state->physical)return ERROR_INVALID_FUNCTION;
                 state->screen.cursor_visible=request.state.cursor_visible;
             } else if(request.operation==CONSOLE_IO_GET_CURSOR_INFO) {
                 reply.state.cursor_size=25;reply.state.cursor_visible=1;
@@ -223,9 +224,9 @@ static DWORD WINAPI peer(void *context)
                     request.bytes!=request.state.width*request.state.height*sizeof(console_io_cell) ||
                     request.state.bottom!=request.state.top+request.state.height-1)return ERROR_INVALID_DATA;
                 state->rows_written+=request.state.height;
-                if(state->physical && (request.state.height!=1 || !state->region_prepared || request.state.left<0 ||
+                if((state->physical && (request.state.height!=1 || !state->region_prepared)) || request.state.left<0 ||
                     request.state.top<0 || request.state.right>=state->region_width ||
-                    request.state.bottom>=state->region_height))return ERROR_INVALID_DATA;
+                    request.state.bottom>=state->region_height)return ERROR_INVALID_DATA;
                 if(!request.state.top && request.bytes>=sizeof(console_io_cell)) {
                     console_io_cell first;memcpy(&first,request.data,sizeof(first));
                     state->first_glyph=first.character;
@@ -265,9 +266,7 @@ static DWORD WINAPI peer(void *context)
             } else if(request.operation==CONSOLE_IO_VIDEO_DATA)
                 error=frontend_video_data(&state->video,request.state.mode,request.state.count,request.data,request.bytes);
             else if(request.operation!=CONSOLE_IO_BARRIER && request.operation!=CONSOLE_IO_PRESENT_BARRIER && request.operation!=CONSOLE_IO_SET_MODE &&
-                request.operation!=CONSOLE_IO_WRITE_CELLS_W && request.operation!=CONSOLE_IO_WRITE_CELLS_A &&
-                request.operation!=CONSOLE_IO_CURSOR_POSITION &&
-                request.operation!=CONSOLE_IO_CURSOR_INFO && request.operation!=CONSOLE_IO_ATTRIBUTE)
+                !(state->physical && request.operation==CONSOLE_IO_ATTRIBUTE))
                 return ERROR_INVALID_FUNCTION;
             reply.result=error==0;reply.error=error;
         }
@@ -493,6 +492,7 @@ static void run_case(unsigned mode)
                          * for this transaction's END, not an old screen. */
                         CHECK(!ntvwm_presentation_capture(endpoint));
                         CHECK(WaitForSingleObject(state.publication_ack,5000)==WAIT_OBJECT_0);
+                        CHECK(state.rows_written==8 && state.screen.attribute==after.wAttributes);
                         writes=state.cell_writes;
                         CHECK(WriteConsoleOutputCharacterW(buffer,L"\x2603",1,origin,&count) && count==1);
                         CHECK(!ntvwm_presentation_capture(endpoint));
@@ -619,7 +619,7 @@ static void run_case(unsigned mode)
                     CHECK(!ntvwm_presentation_capture(endpoint));
                     CHECK(pack_count==packs);
                     CHECK(state.publication_begins==publications+1);
-                    CHECK(state.screen.x==4);
+                    CHECK(state.calls==calls+2 && state.screen.x==4 && state.screen.cursor_size==25);
                     CHECK(state.cell_writes==writes);
                     calls=state.calls;
                     CHECK(!ntvwm_presentation_capture(endpoint));

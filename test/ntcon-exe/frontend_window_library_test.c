@@ -97,7 +97,7 @@ static int native_grid(kvm_window_frame_storage *frame)
     lib_u32 width,height,*pixels;
     CHAR_INFO cells[8]={0},original[8];
     CONSOLE_CURSOR_INFO cursor={25,TRUE};
-    g->page=private_page();g->grid_only=TRUE;
+    g->page=private_page();
     CHECK(g->page!=INVALID_HANDLE_VALUE && SetConsoleScreenBufferSize(g->page,(COORD){5001,300}));
     g->config.palette[7]=0x0a141e;g->config.palette[15]=0x28323c;
     g->view=(SMALL_RECT){4993,299,5000,299};

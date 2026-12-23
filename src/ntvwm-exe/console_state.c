@@ -300,12 +300,16 @@ DWORD ntvwm_cells_write(HANDLE h,DWORD offset,const CHAR_INFO *cells,DWORD count
     if(!GetConsoleScreenBufferInfo(h,&info))return GetLastError();
     DWORD width=info.dwSize.X,total=width*info.dwSize.Y;
     if(offset>=total || count>total-offset)return ERROR_INVALID_PARAMETER;
-    SMALL_RECT expected;
-    COORD size=ntvwm_cell_tile(width,offset,count,&expected);
-    if((DWORD)size.X*size.Y!=count)return ERROR_INVALID_PARAMETER;
-    SMALL_RECT area=expected;
-    if(!WriteConsoleOutputW(h,cells,size,(COORD){0},&area))return GetLastError();
-    return same_rect(area,expected) ? 0 : ERROR_WRITE_FAULT;
+    if(count>width-offset%width && (offset%width || count%width))return ERROR_INVALID_PARAMETER;
+    for(DWORD i=0;i<count;){
+        SMALL_RECT expected;
+        COORD size=ntvwm_cell_tile(width,offset+i,min(count-i,NTVWM_TRANSFER_CELLS),&expected);
+        SMALL_RECT area=expected;
+        if(!WriteConsoleOutputW(h,cells+i,size,(COORD){0},&area))return GetLastError();
+        if(!same_rect(area,expected))return ERROR_WRITE_FAULT;
+        i+=size.X*size.Y;
+    }
+    return 0;
 }
 void ntvwm_capture_end(ntvwm_capture *c)
 {

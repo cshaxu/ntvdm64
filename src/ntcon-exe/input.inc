@@ -108,6 +108,7 @@ static void input_compact(frontend_input *a,const BYTE *live,DWORD bytes,BOOL up
         DWORD start=l->count;
         for(DWORD i=l->count;i;){
             console_io_input w=l->events[--i];
+            if(!w.type)continue;
             unsigned key=key_slot(&w);
             uint64_t id=input_tag(&w);
             DWORD j=0;
@@ -230,11 +231,7 @@ static DWORD input_op(frontend_session *s,const console_io_request *q,console_io
     if(error)return error;
     memcpy(dest,batch,n*sizeof *batch);
     for(DWORD i=0;i<count;++i)if(drop[i])drop[i]->type=0;
-    for(input_log *l=a->log;l;l=l->next){
-        DWORD kept=0;
-        for(DWORD i=0;i<l->count;++i)if(l->events[i].type)l->events[kept++]=l->events[i];
-        l->count=kept;
-    }
+    input_compact(a,NULL,0,FALSE);
     r->state.count=count;
     return 0;
 }

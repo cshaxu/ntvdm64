@@ -18,7 +18,7 @@ int main(int argc, char **argv)
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
     CHECK(output!=INVALID_HANDLE_VALUE);
     CHECK(SetConsoleCursorPosition(output,zero));
-    CHECK(opennt_console_resize_grid(output,NULL,GRID_ABSOLUTE,&window));
+    CHECK(SetConsoleWindowInfo(output,TRUE,&window));
     CHECK(SetConsoleScreenBufferSize(output,size));
     for(y=0;y<25;++y)for(x=0;x<80;++x) {
         cells[y*80+x].Char.UnicodeChar=(WCHAR)(L'A'+y);
@@ -27,7 +27,6 @@ int main(int argc, char **argv)
     /* Exercise plain storage and an ordered fit followed by a viewport grow
      * against the same independent cursor, crop and colour expectations. */
     for(int pass=0;pass<2;++pass) {
-        console_grid_mode mode=pass ? GRID_FIT : GRID_ABSOLUTE;
         rect=(SMALL_RECT){0,0,79,24};
         CHECK(WriteConsoleOutputW(output,cells,size,zero,&rect));
         CHECK(SetConsoleCursorPosition(output,cursor));
@@ -38,7 +37,7 @@ int main(int argc, char **argv)
         CHECK(info.dwSize.X==80 && info.dwSize.Y==25);
         CHECK(info.dwCursorPosition.X==70 && info.dwCursorPosition.Y==20);
         size.X=40; size.Y=12;
-        CHECK(opennt_console_resize_grid(output,&size,mode,NULL));
+        CHECK(opennt_console_resize_grid(output,size,pass));
         CHECK(GetConsoleScreenBufferInfo(output,&info));
         CHECK(info.dwCursorPosition.X==0 && info.dwCursorPosition.Y==11);
         rect.Left=rect.Top=0;rect.Right=39;rect.Bottom=11;
@@ -46,7 +45,7 @@ int main(int argc, char **argv)
         for(y=0;y<12;++y)for(x=0;x<40;++x)
             CHECK(readback[y*40+x].Char.UnicodeChar==(WCHAR)(L'A'+y+9));
         size.X=80;size.Y=25;
-        CHECK(opennt_console_resize_grid(output,&size,mode==GRID_FIT?GRID_VIEWPORT:GRID_ABSOLUTE,NULL));
+        CHECK(opennt_console_resize_grid(output,size,FALSE));
         rect.Right=79;rect.Bottom=24;
         CHECK(ReadConsoleOutputW(output,readback,size,zero,&rect));
         for(y=0;y<25;++y)for(x=0;x<80;++x) {
@@ -57,12 +56,12 @@ int main(int argc, char **argv)
     readonly=CreateFileW(L"CONOUT$",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,
         NULL,OPEN_EXISTING,0,NULL);
     CHECK(readonly!=INVALID_HANDLE_VALUE);
-    CHECK(!opennt_console_resize_grid(readonly,&size,GRID_ABSOLUTE,NULL));
+    CHECK(!opennt_console_resize_grid(readonly,size,FALSE));
     CloseHandle(readonly);
-    CHECK(!opennt_console_resize_grid(INVALID_HANDLE_VALUE,&size,GRID_ABSOLUTE,NULL));
-    size.X=0; CHECK(!opennt_console_resize_grid(output,&size,GRID_ABSOLUTE,NULL));
+    CHECK(!opennt_console_resize_grid(INVALID_HANDLE_VALUE,size,FALSE));
+    size.X=0; CHECK(!opennt_console_resize_grid(output,size,FALSE));
     rect.Left=10;rect.Right=5;
-    CHECK(!opennt_console_resize_grid(output,NULL,GRID_ABSOLUTE,&rect));
+    CHECK(!SetConsoleWindowInfo(output,TRUE,&rect));
     CloseHandle(output);FreeConsole();
     if (argc==2) {
         FILE *report;

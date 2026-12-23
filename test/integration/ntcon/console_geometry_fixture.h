@@ -6,7 +6,7 @@
 static DWORD fixture_fit(HANDLE output,SMALL_RECT *window,COORD size)
 {
     if(!window || size.X<=0 || size.Y<=0)return ERROR_INVALID_PARAMETER;
-    if(!opennt_console_resize_grid(output,&size,GRID_FIT,NULL))return GetLastError();
+    if(!opennt_console_resize_grid(output,size,TRUE))return GetLastError();
     *window=(SMALL_RECT){0,0,size.X-1,size.Y-1};
     return 0;
 }

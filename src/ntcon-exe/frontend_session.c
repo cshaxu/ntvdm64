@@ -25,7 +25,7 @@ struct frontend_session {
     HANDLE thread,wake,stop,done,input_ready,ack,input_handle,original;
     struct source source[2];
     message *queue;
-    size_t used,allocated;
+    DWORD used,allocated;
     volatile LONG fault,ack_status;
     kvm_session *kvm;
     kvm_publisher publisher;
@@ -33,7 +33,7 @@ struct frontend_session {
     frontend_grid grid;
     frontend_input input;
     frontend_video video;
-    BOOL snapshot,batch,window,graphics,returned,dirty,parked;
+    BOOL snapshot,window,graphics,returned,dirty,parked;
     volatile LONG awaiting,window_input;
     const frontend_base_cancel *cancel;
     BOOL bound;
@@ -68,18 +68,14 @@ static lib_bool receive(void *context,const kvm_input_event *e)
        records must not leak into an active Window. */
     if(!from->window && s->window_input)return LIB_TRUE;
     AcquireSRWLockExclusive(&s->queue_lock);
-    if(s->used==s->allocated){
-        size_t count=s->allocated?s->allocated*2:32;
-        message *p=realloc(s->queue,count*sizeof(*p));
-        if(!p){
-            ReleaseSRWLockExclusive(&s->queue_lock);
-            failed(context,e->source_identity,LIB_STATUS_NO_MEMORY);
-            return LIB_FALSE;
-        }
-        s->queue=p;s->allocated=count;
+    if(s->used==MAXDWORD || input_grow((void **)&s->queue,&s->allocated,s->used+1,sizeof *s->queue)){
+        ReleaseSRWLockExclusive(&s->queue_lock);
+        failed(context,e->source_identity,LIB_STATUS_NO_MEMORY);
+        return LIB_FALSE;
     }
-    s->queue[s->used++]=(message){*e,from->window,GetKeyboardLayout(0),
-        from->window?input_native_controls():0};
+    BOOL key=from->window && e->type==KVM_EVENT_KEY;
+    s->queue[s->used++]=(message){*e,from->window,key?GetKeyboardLayout(0):NULL,
+        key || (from->window && e->type==KVM_EVENT_MOUSE)?input_native_controls():0};
     ReleaseSRWLockExclusive(&s->queue_lock);
     return SetEvent(s->wake)!=0;
 }
@@ -230,7 +226,6 @@ static DWORD handle(frontend_session *s,message *m)
         return repaint(s);
     }
     if(e->type==KVM_EVENT_SOURCE_RETIRED)return 0;
-    if(e->type==KVM_EVENT_INPUT_RESET)return input_reset(s);
     return input_event(s,e,m->window,m->layout,m->controls);
 }
 
@@ -304,7 +299,7 @@ static DWORD WINAPI controller(void *opaque)
 {
     frontend_session *s=opaque;
     message *pending=NULL;
-    size_t capacity=0;
+    DWORD capacity=0;
     HANDLE waits[]={s->stop,s->request,s->wake,s->control[0],s->control[1]};
     DWORD error=0;
     while(!error){
@@ -319,7 +314,7 @@ static DWORD WINAPI controller(void *opaque)
             if(s->broker)error=input_control(s,wake==4);
         }else{
             AcquireSRWLockExclusive(&s->queue_lock);
-            size_t count=s->used,next=s->allocated;
+            DWORD count=s->used,next=s->allocated;
             message *batch=s->queue;
             s->queue=pending;s->used=0;s->allocated=capacity;
             ReleaseSRWLockExclusive(&s->queue_lock);
@@ -354,15 +349,9 @@ static DWORD request(frontend_session *s,int action,const frontend_base_cancel *
     LeaveCriticalSection(&s->serial);
     return result;
 }
-static DWORD drain(frontend_session *s,DWORD serial,const frontend_base_cancel *cancel)
-{
-    (void)serial;
-    return request(s,Drain,cancel);
-}
 HANDLE frontend_session_ready(frontend_session *s){return s->input_ready;}
 DWORD frontend_session_park(frontend_session *s){return request(s,Release,NULL);}
 DWORD frontend_session_return_console(frontend_session *s){return request(s,ReturnConsole,NULL);}
-void frontend_session_cancel(frontend_session *s){SetEvent(s->stop);}
 
 static SRWLOCK root_lock;
 static frontend_session *root;
@@ -385,7 +374,7 @@ DWORD frontend_session_destroy(frontend_session *s)
     }
     ReleaseSRWLockExclusive(&root_lock);
     if(s->thread){
-        frontend_session_cancel(s);
+        SetEvent(s->stop);
         if(WaitForSingleObject(s->thread,INFINITE)!=WAIT_OBJECT_0)return GetLastError();
         if(!GetExitCodeThread(s->thread,&status))status=GetLastError();
     }else if(s->kvm)kvm_session_destroy(s->kvm);

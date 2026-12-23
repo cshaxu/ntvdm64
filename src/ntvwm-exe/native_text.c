@@ -75,9 +75,7 @@ DWORD ntvwm_text_frame_pack(const CONSOLE_SCREEN_BUFFER_INFOEX *s,const CONSOLE_
     for(int y=r.Top;y<=r.Bottom && bpp==2;y++)
         for(int x=r.Left;x<=r.Right;x++)if(page[y*s->dwSize.X+x].Attributes&COMMON_LVB_UNDERSCORE){bpp=3;break;}
     *d=(console_video_description){.width=w,.height=h,.stride=w*bpp,.bytes=sizeof(*font)+w*h*bpp,.kind=CONSOLE_VIDEO_TEXT_FRAME};
-    for(int i=0;i<16;i++){
-        COLORREF c=s->ColorTable[i];d->palette[i]=RGB(GetBValue(c),GetGValue(c),GetRValue(c));
-    }
+    ntvwm_palette(d->palette,s->ColorTable);
     *out=HeapAlloc(GetProcessHeap(),0,d->bytes);
     if(!*out)return ERROR_NOT_ENOUGH_MEMORY;
     console_text_style *f=(console_text_style *)*out;

@@ -5,12 +5,11 @@
 #include "kvm/base/publisher_interface.h"
 
 typedef struct {
-    HANDLE page, candidate;
-    SMALL_RECT view, pending;
+    HANDLE page, candidate, spare;
+    SMALL_RECT view, pending, damage;
     DWORD revision, input_mode;
     console_text_configuration config;
     UINT code_page;
     kvm_console_character_map map;
-    BOOL grid_only;
     int pointer;
 } frontend_grid;

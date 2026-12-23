@@ -25,5 +25,4 @@ struct ntvwm_presentation {
 };
 DWORD ntvwm_presentation_exchange(ntvwm_presentation *,console_io_request *,console_io_reply *);
 DWORD ntvwm_presentation_text(ntvwm_presentation *,const console_video_description *,const void *,SIZE_T);
-void ntvwm_publication_set_cells(ntvwm_presentation *,CHAR_INFO *,COORD);
 DWORD ntvwm_commit_page(ntvwm_presentation *,const NativeSample *,const console_video_description *,BYTE *);

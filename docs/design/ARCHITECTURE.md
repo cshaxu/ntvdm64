@@ -1100,8 +1100,11 @@ one NTVWM/real Console across DOS intervals. NTCON owns visible presentation,
 display and direct I/O routing only. NTVWM owns its ordinary hidden Console,
 native input/state/member operations, text-frame production and Console closure.
 Screen/cursor transfer must reach the real Console, not just a parser cache.
-The v34 frontend protocol commits native Unicode tiles with a serial, palette
-and transient pointer. VGA text carries guest glyphs, fonts and cursor spans.
+The v35 frontend protocol begins with the native buffer extent, transfers
+changed Unicode rows and commits viewport, cursor, attribute, serial,
+palette and transient pointer together. NTCON alternates inactive pages
+and reconciles only the last damaged row span before a delta. A rejected
+transaction discards the scratch page. The committed page survives EOF. VGA text carries guest glyphs, fonts and cursor spans.
 The embedded VM retains its OEM handoff contract. NTCON captures the committed
 logical view into one shared KVM publisher. A guest font is reused only for
 exact single-cell matches. KVM owns rendering, input sources and hotkeys.

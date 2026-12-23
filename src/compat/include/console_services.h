@@ -11,9 +11,15 @@ static inline console_io_input console_encode_key(const KEY_EVENT_RECORD *src) {
     input.event.key.key_down=src->bKeyDown!=0;
     return input;
 }
-static inline BOOL console_decode_key(const console_io_input *src,KEY_EVENT_RECORD *out) {
-    if(src->event.key.key_down>1 || src->reserved)return FALSE;
-    memcpy(out,&src->event,sizeof *out);
+static inline BOOL ntcon_worker_decode_input(const console_io_input *src,INPUT_RECORD *dst){
+    if(src->reserved)return FALSE;
+    switch(src->type){
+    case KEY_EVENT:if(src->event.key.key_down>1)return FALSE;break;
+    case CONSOLE_INPUT_FRAME_MOUSE:if(!console_frame_mouse_input_valid(&src->event.frame))return FALSE;break;
+    case MENU_EVENT:case FOCUS_EVENT:case WINDOW_BUFFER_SIZE_EVENT:case MOUSE_EVENT:break;
+    default:return FALSE;
+    }
+    memcpy(dst,src,sizeof *dst);
     return TRUE;
 }
 typedef struct {
@@ -26,7 +32,6 @@ DWORD ntcon_worker_client_fail(ntcon_worker_client *,DWORD);
 void ntcon_worker_client_dispose(ntcon_worker_client *);
 DWORD ntcon_worker_exchange(ntcon_worker_client *,console_io_request *,console_io_reply *);
 DWORD ntcon_worker_video(ntcon_worker_client *,const console_video_description *,const void *);
-BOOL ntcon_worker_decode_input(const console_io_input *,INPUT_RECORD *);
 DWORD ntcon_worker_prepend_keys_tagged(ntcon_worker_client *,const INPUT_RECORD *,const uint64_t *,DWORD,console_io_reply *);
 
 int ntvdm_console_window_query(DWORD,LONG[4]);

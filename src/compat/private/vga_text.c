@@ -1,7 +1,7 @@
 #include "console_text.h"
 #include "console_io.h"
 #include "mvdm_softpc_text_video.h"
-#include <stdlib.h>
+#include "console_endpoint.h"
 
 static BOOL reject(DWORD status){SetLastError(status);return FALSE;}
 BOOL NtvdmConsoleTextRequested(BOOL *requested){
@@ -33,14 +33,15 @@ static BOOL project(HPALETTE colors,BOOL style_only){
     if(style_only)return ntvdm_console_publish_video(&d,&text.style,d.bytes);
     uint32_t width,height,n;
     if(!text.columns || !text.rows || !compat_host_text_describe(ctx,&width,&height,&n) ||
-       width<text.columns || height<text.rows || n>MAXDWORD-sizeof text.style)return reject(ERROR_INVALID_DATA);
+       width<text.columns || height<text.rows || n>SIZE_MAX-sizeof d-sizeof text.style)return reject(ERROR_INVALID_DATA);
     unsigned step=n/height/width;
     if((step!=2 && step!=4) || (uint64_t)width*height*step!=n)return reject(ERROR_INVALID_DATA);
-    console_text_style *buffer=malloc(sizeof(*buffer)+n);
-    if(!buffer)return reject(ERROR_OUTOFMEMORY);
-    BYTE *cells=(BYTE *)(buffer+1);
-    if(!compat_host_text_snapshot(ctx,cells,n,&width,&height,&n)){free(buffer);return reject(ERROR_INVALID_DATA);}
-    *buffer=text.style;
+    console_video_description *packet=HeapAlloc(GetProcessHeap(),0,sizeof d+sizeof text.style+n);
+    if(!packet)return reject(ERROR_OUTOFMEMORY);
+    BYTE *cells=(BYTE *)(packet+1)+sizeof text.style;
+    if(!compat_host_text_snapshot(ctx,cells,n,&width,&height,&n)){
+        HeapFree(GetProcessHeap(),0,packet);return reject(ERROR_INVALID_DATA);
+    }
     d.kind=CONSOLE_VIDEO_TEXT_FRAME;d.width=text.columns;d.height=text.rows;
     d.stride=2*d.width;d.bytes+=d.height*d.stride;
     for(unsigned y=0;y<d.height;y++){
@@ -48,8 +49,11 @@ static BOOL project(HPALETTE colors,BOOL style_only){
         if(step==2)memmove(dest,line,d.stride);
         else for(unsigned x=0;x<d.width;x++)memmove(dest+2*x,line+4*x,2);
     }
-    BOOL sent=ntvdm_console_publish_video(&d,buffer,d.bytes);
-    free(buffer);return sent;
+    *packet=d;
+    memcpy(packet+1,&text.style,sizeof text.style);
+    compat_console_endpoint *ep=ctx->console_endpoint;
+    DWORD status=worker_base_publication_submit(ep->publisher,packet,sizeof d+d.bytes,TRUE);
+    SetLastError(status);return !status;
 }
 BOOL NtvdmConsoleUpdateTextConfiguration(HPALETTE fallback){return project(fallback,TRUE);}
 BOOL NtvdmConsoleUpdateText(HPALETTE fallback){return project(fallback,FALSE);}

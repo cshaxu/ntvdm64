@@ -18,15 +18,8 @@ DWORD ntcon_worker_client_fail(Channel *ch,DWORD status){
     if(ch->failure_event)SetEvent(ch->failure_event);
     return ch->failure;
 }
-static DWORD message(Channel *ch,BOOL send,void *header,DWORD size,BYTE *body,uint32_t *length){
-    DWORD status=common_pipe_transfer(ch->pipe,ch->peer,ch->cancel,ch->event,send,header,size,NULL,NULL);
-    if(status)return status;
-    if(!send){
-        const console_io_reply *reply=header;
-        if(reply->version!=CONSOLE_IO_VERSION || reply->generation!=ch->generation || reply->sequence!=ch->sequence ||
-           *length>sizeof ch->reply || reply->reserved || reply->padding || reply->result>1)return ERROR_INVALID_DATA;
-    }
-    return *length?common_pipe_transfer(ch->pipe,ch->peer,ch->cancel,ch->event,send,body,*length,NULL,NULL):0;
+static DWORD transfer(Channel *ch,BOOL send,void *data,DWORD bytes){
+    return common_pipe_transfer(ch->pipe,ch->peer,ch->cancel,ch->event,send,data,bytes,NULL,NULL);
 }
 static DWORD transact(Channel *ch,console_io_request *q,console_io_reply *r){
     if(!ch || !q || q->bytes>CONSOLE_IO_MAX_DATA_BYTES || (!q->data && q->bytes))return ERROR_INVALID_PARAMETER;
@@ -34,10 +27,14 @@ static DWORD transact(Channel *ch,console_io_request *q,console_io_reply *r){
     if(!ch->pipe || !ch->event)return ERROR_NOT_READY;
     if(ch->sequence==MAXDWORD)return ntcon_worker_client_fail(ch,ERROR_ARITHMETIC_OVERFLOW);
     q->sequence=++ch->sequence;q->generation=ch->generation;q->version=CONSOLE_IO_VERSION;
-    DWORD status=message(ch,TRUE,q,CONSOLE_IO_REQUEST_HEADER_BYTES,q->data,&q->bytes);
+    DWORD status=transfer(ch,TRUE,q,CONSOLE_IO_REQUEST_HEADER_BYTES);
+    if(!status && q->bytes)status=transfer(ch,TRUE,q->data,q->bytes);
     if(!status && r){
         r->data=ch->reply;
-        status=message(ch,FALSE,r,CONSOLE_IO_REPLY_HEADER_BYTES,r->data,&r->bytes);
+        status=transfer(ch,FALSE,r,CONSOLE_IO_REPLY_HEADER_BYTES);
+        if(!status && (r->version!=q->version || r->generation!=q->generation || r->sequence!=q->sequence ||
+           r->bytes>sizeof ch->reply || r->reserved || r->padding || r->result>1))status=ERROR_INVALID_DATA;
+        if(!status && r->bytes)status=transfer(ch,FALSE,r->data,r->bytes);
     }
     return status?ntcon_worker_client_fail(ch,status):0;
 }
@@ -61,17 +58,6 @@ DWORD ntcon_worker_video(Channel *ch,const console_video_description *d,const vo
         q.bytes=min(d->bytes-q.state.count,CONSOLE_IO_MAX_DATA_BYTES);
         wait=q.state.count+q.bytes==d->bytes;
     }
-}
-BOOL ntcon_worker_decode_input(const console_io_input *src,INPUT_RECORD *dst){
-    if(src->reserved)return FALSE;
-    switch(src->type){
-    case KEY_EVENT:if(src->event.key.key_down>1)return FALSE;break;
-    case CONSOLE_INPUT_FRAME_MOUSE:if(!console_frame_mouse_input_valid(&src->event.frame))return FALSE;break;
-    case MENU_EVENT:case FOCUS_EVENT:case WINDOW_BUFFER_SIZE_EVENT:case MOUSE_EVENT:break;
-    default:return FALSE;
-    }
-    memcpy(dst,src,sizeof *dst);
-    return TRUE;
 }
 DWORD ntcon_worker_prepend_keys_tagged(Channel *ch,const INPUT_RECORD *events,const uint64_t *ids,DWORD count,console_io_reply *r){
     console_io_input batch[CONSOLE_IO_INPUT_CAPACITY];

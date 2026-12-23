@@ -12,6 +12,7 @@ DWORD ntvwm_console_close(void);
 DWORD ntvwm_input_write(HANDLE,const INPUT_RECORD *,DWORD,DWORD *);
 
 /* Adopt transfers the buffer even on error. End releases a successful capture. */
+#define NTVWM_TRANSFER_CELLS 4096u
 typedef struct ntvwm_capture {
     HANDLE buffer;
     CONSOLE_SCREEN_BUFFER_INFOEX info;

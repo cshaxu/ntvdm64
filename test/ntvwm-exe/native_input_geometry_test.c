@@ -3,7 +3,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-#include "compat/include/console_io.h"
+#include "compat/include/console_services.h"
 #include "ntvwm-exe/console_state.h"
 #include "ntvwm-exe/native_console_text_frame.h"
 typedef struct ntvwm_presentation {
@@ -42,12 +42,6 @@ DWORD ntvwm_mouse_geometry(ntvwm_mouse *mouse,SMALL_RECT view,DWORD height)
 {mouse->viewport=view;mouse->font_height=height;mouse->ready=TRUE;return 0;}
 DWORD ntvwm_mouse_input(ntvwm_mouse *mouse,const console_frame_mouse_input *frame,INPUT_RECORD records[2],DWORD *count)
 {(void)mouse;(void)frame;memset(records,0,sizeof(*records));records[0].EventType=MOUSE_EVENT;*count=1;return 0;}
-static BOOL ntcon_worker_decode_input(const console_io_input *wire,INPUT_RECORD *record)
-{
-    memset(record,0,sizeof(*record));record->EventType=(WORD)wire->type;
-    record->Event.KeyEvent.uChar.UnicodeChar=(WCHAR)wire->event.key.character;
-    return wire->type==KEY_EVENT || wire->type==MOUSE_EVENT || wire->type==CONSOLE_INPUT_FRAME_MOUSE;
-}
 DWORD ntvwm_input_write(HANDLE input,const INPUT_RECORD *records,DWORD count,DWORD *accepted)
 {
     CHECK(input==(HANDLE)19);CHECK(count==3);++writes;
@@ -66,7 +60,8 @@ int main(void)
     error=ntvwm_presentation_input(&client,(HANDLE)19,&accepted);
     CHECK(!error && accepted==3 && writes==1);
     CHECK(!captures && !viewport_reads && !opens && !closes && !client.channel.failure);
-    events[1].type=MOUSE_EVENT;events[2].type=CONSOLE_INPUT_FRAME_MOUSE;
+    events[1].type=MOUSE_EVENT;
+    events[2]=(console_io_input){.type=CONSOLE_INPUT_FRAME_MOUSE,.event.frame={.width=80,.height=25,.action=CONSOLE_MOUSE_ENTER}};
     error=ntvwm_presentation_input(&client,(HANDLE)19,&accepted);
     CHECK(!error && accepted==3 && writes==2);
     CHECK(!captures && viewport_reads==1 && opens==1 && closes==1);

@@ -6,10 +6,8 @@ static DWORD keys(frontend_session *s,INPUT_RECORD *out)
 {
     console_io_input items[16];
     DWORD count=receive_records(s,items,ARRAYSIZE(items));
-    for(DWORD i=0;i<count;i++){
-        out[i]=(INPUT_RECORD){KEY_EVENT};
-        assert(items[i].type==KEY_EVENT && console_decode_key(items+i,&out[i].Event.KeyEvent));
-    }
+    for(DWORD i=0;i<count;i++)
+        assert(items[i].type==KEY_EVENT && ntcon_worker_decode_input(items+i,out+i));
     return count;
 }
 static void translate(frontend_session *s,kvm_input_event *e,DWORD mods,HKL layout,

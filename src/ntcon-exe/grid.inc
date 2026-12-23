@@ -8,10 +8,8 @@ static COORD grid_extent(SMALL_RECT r)
 static SMALL_RECT grid_rect(COORD n)
 { return (SMALL_RECT){0,0,n.X-1,n.Y-1}; }
 
-static DWORD grid_copy(HANDLE dst,SMALL_RECT area,HANDLE src,SMALL_RECT view)
+static DWORD grid_copy(HANDLE dst,SMALL_RECT area,HANDLE src,SMALL_RECT view,WORD attr)
 {
-    CONSOLE_SCREEN_BUFFER_INFO b;
-    if(!GetConsoleScreenBufferInfo(src,&b))return GetLastError();
     COORD n=grid_extent(area),from=grid_extent(view);
     int rows=max(1,4096/n.X);
     CHAR_INFO *strip=malloc(rows*n.X*sizeof(*strip));
@@ -20,7 +18,7 @@ static DWORD grid_copy(HANDLE dst,SMALL_RECT area,HANDLE src,SMALL_RECT view)
     for(int y=0;y<n.Y && !error;y+=rows){
         COORD size={n.X,(SHORT)min(n.Y-y,rows)};
         if(n.X>from.X || y+size.Y>from.Y)
-            for(int i=0;i<n.X*size.Y;i++)strip[i]=(CHAR_INFO){.Char.UnicodeChar=' ',.Attributes=b.wAttributes};
+            for(int i=0;i<n.X*size.Y;i++)strip[i]=(CHAR_INFO){.Char.UnicodeChar=' ',.Attributes=attr};
         if(y<from.Y){
             SMALL_RECT read={view.Left,(SHORT)(view.Top+y),(SHORT)min(view.Right,view.Left+n.X-1),
                 (SHORT)min(view.Bottom,view.Top+y+size.Y-1)},actual=read;
@@ -57,29 +55,30 @@ static DWORD grid_page(HANDLE source,const SMALL_RECT *region,COORD size,HANDLE 
            !SetConsoleScreenBufferSize(page,size) || !SetConsoleMode(page,mode) ||
            !SetConsoleTextAttribute(page,b.wAttributes) || !SetConsoleCursorInfo(page,&cursor) ||
            !SetConsoleCursorPosition(page,pos))error=GetLastError();
-        else if(copy)error=grid_copy(page,grid_rect(size),source,view);
+        else if(copy)error=grid_copy(page,grid_rect(size),source,view,b.wAttributes);
     }
     if(error)CloseHandle(page);
     else *out=page;
     return error;
 }
 
-static void grid_abort(frontend_session *s)
+static void close_page(HANDLE *page)
 {
-    if(s->grid.candidate)CloseHandle(s->grid.candidate);
-    s->grid.candidate=NULL;
+    if(*page)CloseHandle(*page);
+    *page=NULL;
 }
 static void grid_dispose(frontend_session *s)
 {
-    grid_abort(s);
-    if(s->grid.page)CloseHandle(s->grid.page);
-    s->grid.page=NULL;
+    close_page(&s->grid.candidate);
+    close_page(&s->grid.spare);
+    close_page(&s->grid.page);
 }
 static void grid_swap(frontend_session *s)
 {
     frontend_grid *g=&s->grid;
     if(!g->candidate)return;
-    if(g->page)CloseHandle(g->page);
+    close_page(&g->spare);
+    g->spare=g->page;
     g->page=g->candidate;g->candidate=NULL;g->view=g->pending;
 }
 static DWORD grid_init(frontend_session *s,HANDLE original)
@@ -90,7 +89,6 @@ static DWORD grid_init(frontend_session *s,HANDLE original)
     DWORD error=grid_page(original,NULL,(COORD){0},&g->candidate);
     if(error)return error;
     g->pending=b.srWindow;grid_swap(s);
-    g->revision=0;g->grid_only=TRUE;
     for(int i=0;i<16;i++)g->config.palette[i]=RGB(GetBValue(b.ColorTable[i]),GetGValue(b.ColorTable[i]),GetRValue(b.ColorTable[i]));
     return 0;
 }
@@ -112,29 +110,47 @@ static DWORD grid_restore(frontend_session *s,HANDLE original)
         view.Top=(SHORT)max(view.Top,b.dwCursorPosition.Y-fit.Y+1);
     if(b.dwCursorPosition.X<=view.Right)
         view.Left=(SHORT)max(view.Left,b.dwCursorPosition.X-fit.X+1);
-    DWORD error=grid_copy(original,area,g->page,view);
+    DWORD error=grid_copy(original,area,g->page,view,b.wAttributes);
     COORD pos={b.dwCursorPosition.X-view.Left+area.Left,b.dwCursorPosition.Y-view.Top+area.Top};
     if(!error && pos.X>=area.Left && pos.X<=area.Right && pos.Y>=area.Top && pos.Y<=area.Bottom &&
        (pos.X!=h.dwCursorPosition.X || pos.Y!=h.dwCursorPosition.Y) && !SetConsoleCursorPosition(original,pos))error=GetLastError();
     return error;
 }
-static DWORD grid_begin(frontend_session *s)
+/* Two private pages alternate. Only the last committed strip can differ.
+ * Full VGA frames overwrite every cell. An aborted edit loses its scratch page. */
+static DWORD grid_begin(frontend_grid *g,COORD n,BOOL full)
 {
-    s->grid.pending=s->grid.view;
-    return grid_page(s->grid.page,NULL,(COORD){0},&s->grid.candidate);
+    CONSOLE_SCREEN_BUFFER_INFO b;
+    if(!GetConsoleScreenBufferInfo(g->page,&b))return GetLastError();
+    BOOL same=b.dwSize.X==n.X && b.dwSize.Y==n.Y;
+    SMALL_RECT dirty=g->damage;
+    g->pending=grid_rect(n);
+    g->damage=full?g->pending:(SMALL_RECT){0,n.Y,n.X-1,-1};
+    CONSOLE_SCREEN_BUFFER_INFO old;
+    if(g->spare && same && GetConsoleScreenBufferInfo(g->spare,&old) && old.dwSize.X==n.X && old.dwSize.Y==n.Y){
+        if(full && (!SetConsoleTextAttribute(g->spare,b.wAttributes) ||
+           !SetConsoleCursorPosition(g->spare,b.dwCursorPosition)))return GetLastError();
+        if(!full && dirty.Top<=dirty.Bottom){
+            DWORD e=grid_copy(g->spare,dirty,g->page,dirty,b.wAttributes);
+            if(e){close_page(&g->spare);return e;}
+        }
+        g->candidate=g->spare;g->spare=NULL;
+        return 0;
+    }
+    close_page(&g->spare);
+    return grid_page(g->page,NULL,full || !same?n:(COORD){0},&g->candidate);
 }
-
-static DWORD grid_import(frontend_grid *g,const console_video_description *d,const console_text_style *f)
+static DWORD grid_import(frontend_grid *g,const console_video_description *d,const console_text_style *f,const kvm_console_character_map *map)
 {
     COORD n={(SHORT)d->width,(SHORT)d->height};
-    HANDLE page=NULL;
-    DWORD error=grid_page(g->page,NULL,n,&page);
+    DWORD error=grid_begin(g,n,TRUE);
+    HANDLE page=g->candidate;
     if(error)return error;
     const BYTE *p=(const BYTE *)(f+1);
     unsigned step=d->stride/d->width;
     CHAR_INFO cells[160*96]; /* Validated VGA frame limit. */
     for(int i=0;i<n.X*n.Y;i++,p+=step){
-        cells[i].Char.UnicodeChar=g->map.primary[*p];
+        cells[i].Char.UnicodeChar=map->primary[*p];
         cells[i].Attributes=p[1]|(step==3 && p[2]?COMMON_LVB_UNDERSCORE:0);
     }
     SMALL_RECT span=grid_rect(n),actual=span;
@@ -144,8 +160,7 @@ static DWORD grid_import(frontend_grid *g,const console_video_description *d,con
         f->cursor_visible && (DWORD)f->cursor_column<d->width && (DWORD)f->cursor_row<d->height};
     if(!error && (!SetConsoleCursorInfo(page,&c) || (c.bVisible &&
        !SetConsoleCursorPosition(page,(COORD){(SHORT)f->cursor_column,(SHORT)f->cursor_row}))))error=GetLastError();
-    if(error)CloseHandle(page);
-    else {g->candidate=page;g->pending=grid_rect(n);}
+    if(error)close_page(&g->candidate);
     return error;
 }
 
@@ -153,7 +168,7 @@ static DWORD grid_stage(frontend_session *s,const console_video_description *d,c
 {
     frontend_grid *g=&s->grid;
     const console_text_style *f=(const void *)data;
-    if(d->kind==CONSOLE_VIDEO_DIB){g->grid_only=FALSE;return 0;}
+    if(d->kind==CONSOLE_VIDEO_DIB)return 0;
     console_text_configuration cfg={.style=*f};
     memset(&cfg.style.cursor_column,0,offsetof(console_text_style,fonts)-offsetof(console_text_style,cursor_column));
     memcpy(cfg.palette,d->palette,sizeof(cfg.palette));
@@ -162,16 +177,16 @@ static DWORD grid_stage(frontend_session *s,const console_video_description *d,c
     if(d->kind==CONSOLE_VIDEO_TEXT_FRAME){
         UINT cp=GetConsoleOutputCP();
         if(!cp)return GetLastError();
-        kvm_console_character_map previous=g->map;
+        kvm_console_character_map map;
         if(cp!=g->code_page)for(int i=0;i<256;i++){
             char ch=(char)i;
             WCHAR wc;
-            if(!MultiByteToWideChar(cp,0,&ch,1,&wc,1)){g->map=previous;return GetLastError();}
-            g->map.primary[i]=g->map.secondary[i]=wc;
+            if(!MultiByteToWideChar(cp,0,&ch,1,&wc,1))return GetLastError();
+            map.primary[i]=map.secondary[i]=wc;
         }
-        DWORD error=grid_import(g,d,f);
-        if(error){if(cp!=g->code_page)g->map=previous;return error;}
-        g->code_page=cp;g->grid_only=FALSE;
+        DWORD error=grid_import(g,d,f,cp==g->code_page?&g->map:&map);
+        if(error)return error;
+        if(cp!=g->code_page){g->map=map;g->code_page=cp;}
     }
     if(changed){g->config=cfg;g->revision++;}
     return 0;
@@ -180,8 +195,8 @@ static DWORD grid_stage(frontend_session *s,const console_video_description *d,c
 static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_reply *r)
 {
     frontend_grid *g=&s->grid;
-    HANDLE h=s->batch ? g->candidate : g->page;
-    SMALL_RECT *view=s->batch ? &g->pending : &g->view;
+    HANDLE h=g->candidate ? g->candidate : g->page;
+    SMALL_RECT *view=g->candidate ? &g->pending : &g->view;
     const console_io_state *a=&q->state;
     console_io_state *b=&r->state;
     CONSOLE_SCREEN_BUFFER_INFO info;
@@ -199,7 +214,7 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
         return 0;
     case CONSOLE_IO_SET_MODE:
         if(a->input)g->input_mode=a->mode;
-        else if(!SetConsoleMode(h,a->mode))return GetLastError();
+        else {close_page(&g->spare);if(!SetConsoleMode(h,a->mode))return GetLastError();}
         return 0;
     case CONSOLE_IO_CODE_PAGE:b->count=a->input?GetConsoleCP():GetConsoleOutputCP();return b->count?0:GetLastError();
     case CONSOLE_IO_CURRENT_FONT:
@@ -228,9 +243,8 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
     }
     case CONSOLE_IO_READ_CELLS_A:case CONSOLE_IO_READ_CELLS_W:
     case CONSOLE_IO_WRITE_CELLS_A:case CONSOLE_IO_WRITE_CELLS_W:{
-        CHAR_INFO *cells=(CHAR_INFO *)r->data;
+        CHAR_INFO *cells=(CHAR_INFO *)(q->bytes?q->data:r->data);
         if(q->bytes){
-            memcpy(cells,q->data,q->bytes);
             ok=(q->operation==CONSOLE_IO_WRITE_CELLS_A?WriteConsoleOutputA:WriteConsoleOutputW)(h,cells,n,zero,&box);
         }else{
             DWORD bytes=n.X*n.Y*sizeof(*cells);
@@ -240,19 +254,24 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
         }
         b->left=box.Left;b->top=box.Top;b->right=box.Right;b->bottom=box.Bottom;
         if(!q->bytes)return ok?0:GetLastError();
+        if(g->candidate && ok && q->operation==CONSOLE_IO_WRITE_CELLS_W){
+            if(box.Left!=a->left || box.Right!=a->right || box.Top!=a->top || box.Bottom!=a->bottom)
+                return ERROR_WRITE_FAULT;
+            g->damage.Top=min(g->damage.Top,box.Top);
+            g->damage.Bottom=max(g->damage.Bottom,box.Bottom);
+        }
         break;
     }
     case CONSOLE_IO_PREPARE_TEXT_REGION:{
-        if(s->batch)return ERROR_BUSY;
         DWORD error=grid_page(h,view,zero,&g->candidate);
         if(error)return error;
-        if(!opennt_console_resize_grid(g->candidate,&n,GRID_FIT,NULL)){
-            error=GetLastError();grid_abort(s);return error;
+        if(!opennt_console_resize_grid(g->candidate,n,TRUE)){
+            error=GetLastError();close_page(&s->grid.candidate);return error;
         }
         g->pending=grid_rect(n);grid_swap(s);ok=TRUE;break;
     }
     case CONSOLE_IO_BUFFER_SIZE:
-        ok=opennt_console_resize_grid(h,&n,GRID_SHRINK,NULL);
+        ok=opennt_console_resize_grid(h,n,FALSE);
         if(ok){
             view->Right=min(view->Right,n.X-1);view->Left=min(view->Left,view->Right);
             view->Bottom=min(view->Bottom,n.Y-1);view->Top=min(view->Top,view->Bottom);
@@ -269,8 +288,9 @@ static DWORD grid_op(frontend_session *s,const console_io_request *q,console_io_
     }
     b->count=count;
     if(!ok){DWORD e=GetLastError();return e?e:ERROR_GEN_FAILURE;}
-    if(s->batch)return 0;
-    g->grid_only=TRUE;g->pointer=0;
+    if(g->candidate)return 0;
+    close_page(&g->spare);
+    free(s->video.pixels);s->video.pixels=NULL;g->pointer=0;
     return publish(s);
 }
 
@@ -280,7 +300,7 @@ static lib_status grid_capture(void *context,kvm_window_frame_storage *slot,lib_
     frontend_session *s=context;
     frontend_grid *g=&s->grid;
     const console_video_description *d=&s->video.description;
-    const BYTE *pixels=g->grid_only ? NULL : s->video.pixels;
+    const BYTE *pixels=s->video.pixels;
     *produced=LIB_FALSE;
     if(pixels && d->kind==CONSOLE_VIDEO_DIB){
         lib_status error=kvm_window_frame_prepare_graphics(slot,d->width,d->height,d->width);
@@ -322,13 +342,11 @@ static lib_status grid_capture(void *context,kvm_window_frame_storage *slot,lib_
         DWORD height=(c.dwSize*t->font_height+99)/100;
         t->cursor[0]=(kvm_text_cursor_span){t->font_height-height,height};
         t->cursor[1]=(kvm_text_cursor_span){0};
-    }
-    t->cursor_phase=LIB_TRUE;
-    if(!style){
         SMALL_RECT r=g->view;
         if(!ReadConsoleOutputW(g->page,(CHAR_INFO *)t->cells,n,(COORD){0},&r) ||
            memcmp(&r,&g->view,sizeof(r)))return LIB_STATUS_IO_ERROR;
     }
+    t->cursor_phase=LIB_TRUE;
     unsigned step=style?d->stride/d->width:0;
     for(int i=0;i<n.X*n.Y;i++){
         if(style){

@@ -21,10 +21,8 @@ static DWORD client_input(frontend_console *c,const console_io_request *q,consol
         prepend_fn put=(prepend_fn)GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"WriteConsoleInputVDMW");
         if(!put)return ERROR_CALL_NOT_IMPLEMENTED;
         const console_io_input *wire=(const void *)q->data;
-        for(DWORD i=0;i<q->state.count;i++){
-            records[i].EventType=KEY_EVENT;
-            if(wire[i].type!=KEY_EVENT || !console_decode_key(wire+i,&records[i].Event.KeyEvent))return ERROR_INVALID_DATA;
-        }
+        for(DWORD i=0;i<q->state.count;i++)
+            if(wire[i].type!=KEY_EVENT || !ntcon_worker_decode_input(wire+i,records+i))return ERROR_INVALID_DATA;
         if(!put(c->input,records,q->state.count,&n))return GetLastError();
     }else{
         if(!(q->operation==CONSOLE_IO_PEEK_INPUT?PeekConsoleInputW:ReadConsoleInputW)(c->input,records,q->state.count,&n))return GetLastError();
@@ -39,12 +37,11 @@ static DWORD client_input(frontend_console *c,const console_io_request *q,consol
 static DWORD client_apply(frontend_console *c,const console_io_request *q,console_io_reply *r)
 {
     frontend_session *s=&c->session;
-    if(!s->batch){
+    if(!s->grid.candidate){
         CONSOLE_SCREEN_BUFFER_INFO info;
         if(!GetConsoleScreenBufferInfo(c->output,&info) || !GetConsoleMode(c->input,&s->grid.input_mode))return GetLastError();
         s->grid.pending=info.srWindow;
         s->grid.candidate=c->output;
-        s->batch=TRUE;
     }
     switch(q->operation) {
     case CONSOLE_IO_READ_INPUT:case CONSOLE_IO_PEEK_INPUT:case CONSOLE_IO_PREPEND_KEYS:return client_input(c,q,r);
@@ -60,7 +57,7 @@ static DWORD client_apply(frontend_console *c,const console_io_request *q,consol
         ++prepare_calls;
         if(prepare_error)return prepare_error;
         COORD n={(SHORT)q->state.width,(SHORT)q->state.height};
-        if(!opennt_console_resize_grid(c->output,&n,GRID_FIT,NULL))return GetLastError();
+        if(!opennt_console_resize_grid(c->output,n,TRUE))return GetLastError();
         s->grid.pending=grid_rect(n);
         return 0;
     }
