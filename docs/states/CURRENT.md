@@ -2,28 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T513 S41** — MLTITASK.386 clean rebuild.
+**Active: M0 T513 S42** — Final reconciliation and acceptance plan.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S41 Ordinary Mode, P9–P16 |
+| Identifier Mode | M0 T513 S42 Ordinary Mode, P1 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved P1 design and implementation with a 1000-line challenge. |
-| Objective | Rebuild the driver from empty source with compatible retail and diagnostic interfaces. |
-| Non-goals | No host, mirror or original installation edits. |
-| Reference Baseline | 646a321626 and [S40](#s40-closure-record). |
-| Files And ABI Surface | MLTITASK, VMM, B2, 7F80, B1/BF ownership and host VM services. |
-| Applicable Rules | Eight quality principles, 386 ceiling, add-on boundary, no displaced complexity. |
-| Verification | Machine regressions first, guest witnesses, scoped add-on build and publication. |
-| Expected Markers | Matching ABI, successful VM isolation, editor saves and exit, measured costs. |
-| Asset Needs | Existing source, manifest, images and recorded probes. |
-| Reporting Requirements | [S41 audit](../etc/evidence/t513-s41.md). |
-| Stop Conditions | No functional regression or interface loss to meet a size target. |
-| Exit Criteria | Measured results, verified publication, scoped commit and remote verification. |
-| Original Owner Request | Implement the audited plan, challenge 1000 lines and respect eight quality principles. |
-| Similar-Issue Sweep | Creation failure, handle reuse, command retirement and notification races. |
+| Admission And Approval | Owner closed S41 and requested S42 final audit and closure plan. |
+| Objective | Reconcile A–F and scoped addons against the admission tree. |
+| Non-goals | No product changes, queue admission or claim of complete functional parity. |
+| Reference Baseline | b999a4e036 to 5043ea5a1d. |
+| Files And ABI Surface | Actual dependency graph, shared contracts and published components. |
+| Applicable Rules | Eight quality principles, mirror rules and scoped receipt reuse. |
+| Verification | Git census, ownership review, S40 Full and S41 addon coverage, manifest hashes. |
+| Expected Markers | Each component and each gap has a disposition with evidence. |
+| Asset Needs | Existing releases, receipts and source records. |
+| Reporting Requirements | [S42 reconciliation](../etc/evidence/t513-host-closures.md#s42-reconciliation). |
+| Stop Conditions | Report contradictions and missing coverage before acceptance. |
+| Exit Criteria | Final review, documented handoffs, owner acceptance, governance and Git synchronization. |
+| Original Owner Request | Close S41, admit S42 and present the T513 closure plan. |
+| Similar-Issue Sweep | Transferred reviews, intermittent failures and inherited implementations. |
+
+## S41 Closure Record
+
+Owner accepted a2358eb92b and 5043ea5a1d, verified on origin/main.
 
 P9–P16 completed against a2358eb92b. Retail now has 1527 lines and
 4017 code bytes. VM state is 60 bytes and scratch 8311 bytes. The
