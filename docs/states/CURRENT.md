@@ -2,28 +2,35 @@
 
 ## Current Work
 
-**Active: M0 T513 S30** — NTMON from production contracts.
+**Active: M0 T513 S31** — Compat reconstruction from production contracts.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S30 Ordinary Mode, P6 delivery and owner review |
+| Identifier Mode | M0 T513 S31 Ordinary Mode, P1 audit and design for owner review |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved parallel P2–P6, frozen UI and empty-directory rebuild. |
-| Objective | Deliver an empty-directory reconstruction of NTMON, challenge 200 lines with identical UI and behavior. |
-| Non-goals | No displaced cost, behavior change or management protocol change. |
-| Reference Baseline | 472f81f93f, 452 C/header lines. [S16](../etc/evidence/t513-s16.md). |
-| Files And ABI Surface | ntmon-exe, management snapshots and keys, Console, CMake and tests. |
+| Admission And Approval | Owner closed S30 and requested parallel read-only design before implementation. |
+| Objective | Derive the smallest B from current production obligations. Challenge 5000 physical lines. |
+| Non-goals | No implementation in P1, displaced complexity, mirror growth or behavior loss. |
+| Reference Baseline | b4923c05f7, 12074 B lines. [Earlier classification](../etc/evidence/t513-s8.md). |
+| Files And ABI Surface | B headers and providers, C2 callers, A and D–F contracts, add-on includes. |
 | Applicable Rules | Execution, architecture, seven coding checks, documentation and source policy. |
-| Verification | t513s30c from-F Large 46/46, both widths, live Console/Window and 12 paired sessions. |
-| Expected Markers | 12 matching pages. Production 452 to 340, project -40. Missed 200 by 140. |
-| Asset Needs | Existing repository only. |
-| Reporting Requirements | [S30 evidence](../etc/evidence/t513-s30.md) |
-| Stop Conditions | Stop on changed UI, loss of behavior or growth in total code. |
-| Exit Criteria | Seven checks, preserved UI, net reduction, delivery and owner acceptance. |
-| Original Owner Request | Audit NTMON from first principles and present a complete plan first. |
-| Similar-Issue Sweep | Reorder, stale confirmation, trace errors, disconnect and restore. |
+| Verification | P1 source and existing build graph, documentation checks. Future from-B Large and affected consumers. |
+| Expected Markers | Explicit owners and budgets, negative project delta, C1 0/0 and C2 at most 1310/5455. |
+| Asset Needs | Existing tree, local product graph and prior evidence. |
+| Reporting Requirements | [S31 evidence](../etc/evidence/t513-s31.md) |
+| Stop Conditions | Owner review before P2. Reject shifted costs, broken contracts or increased mirror differences. |
+| Exit Criteria | P1 design presented. Implementation and acceptance require separate approval. |
+| Original Owner Request | Plan a genuine empty-directory rebuild of compat against T513 consumers. |
+| Similar-Issue Sweep | Reentrant WOW, VM paths, RPC completion, async ownership, both CPU profiles and add-on consumers. |
+
+## S30 Closure Record
+
+[S30](../etc/evidence/t513-s30.md) closed by owner at b4923c05f7.
+NTMON 452 to 340, project -40, 140 above challenge. t513s30c from-F
+Large 46/46, dual publication and origin verified. Twelve reference
+pages matched. No stable speedup claimed. S31 changes only documents.
 
 ## S29 Closure Record
 
