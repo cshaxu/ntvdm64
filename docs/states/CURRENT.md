@@ -2,31 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T513 S37** — rebuild SFTCON.SYS.
+**Active: M0 T513 S38** — audit KRNLEXEC.SYS.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S37 Ordinary Mode, P8 delivery |
+| Identifier Mode | M0 T513 S38 Ordinary Mode, P1 audit |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved S36 closure after verification and S37 from empty. |
-| Objective | Challenge 120 lines, remove private multiplex handler and counters. |
+| Admission And Approval | Owner closed S37 and authorized parallel S38 design review. |
+| Objective | Derive a minimal independent kernel EXEC driver from its callers. |
 | Non-goals | No host, guest mirror or original installation edits. |
-| Reference Baseline | e4ca020863 and [S36](#s36-closure-record). |
-| Files And ABI Surface | SFTCON.SYS, device chain, DOS handle opens and tests. |
+| Reference Baseline | 3c48f28bf1 and [S37](#s37-closure-record). |
+| Files And ABI Surface | KRNLEXEC.SYS, NTDOS, Windows profiles and tests, read only. |
 | Applicable Rules | Addon boundary, 386 ceiling and seven quality rules. |
-| Verification | Machine cases, DOS witness, setup and private Win30/31 desktops. |
-| Expected Markers | SFT.OK phase 6, absent phase 1, Windows startup and exit. |
-| Asset Needs | Published addon and owned copies. |
-| Reporting Requirements | [S37 evidence](../etc/evidence/t513-s37.md). |
-| Stop Conditions | Guest regression, unsafe ownership or failed delivery. |
-| Exit Criteria | Scoped verification, publication, commit and matching remote. |
-| Original Owner Request | Rebuild SFTCON from empty while retaining DOS behavior. |
-| Similar-Issue Sweep | Duplicate, wrong stride, non-CON, reused and occupied entries. |
+| Verification | Cross-check NTDOS layout, released driver and kernel samples. |
+| Expected Markers | Document frame ownership, locator proof and test gaps. |
+| Asset Needs | Existing local binaries for read-only inspection. |
+| Reporting Requirements | [S38 audit](../etc/evidence/t513-s38.md). |
+| Stop Conditions | Await approval before implementation or product execution. |
+| Exit Criteria | P1 design and estimates submitted for owner review. |
+| Original Owner Request | Plan a minimal rebuild from empty against production contracts. |
+| Similar-Issue Sweep | Ctrl-Break, nested EXEC, ordinary NE and stale staging. |
 
-## S37 Verification
+## S37 Closure Record
 
+[S37](../etc/evidence/t513-s37.md) closed at 3c48f28bf1.
 204 to 157 lines, 302 to 222 resident bytes. Missed 120 lines.
 Private multiplex handler and counters retired. Published addon, 34 unit
 groups, DOS pair, Setup profiles and three Win3.x desktops passed.
