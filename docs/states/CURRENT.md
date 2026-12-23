@@ -2,13 +2,13 @@
 
 ## Current Work
 
-**Active: M0 T513 S33** — Review remaining NTHook product policy.
+**Active: M0 T513 S33** — Owner-closed checkpoint. T513 remains open pending S34 admission.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S33 Ordinary Mode, P2 verified |
+| Identifier Mode | M0 T513 S33 Ordinary Mode, closed after P2 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
 | Admission And Approval | Owner closed S32 and admitted the next scheduled review. |
 | Objective | Identify actual duplication after the service, worker and launcher rebuilds. |
@@ -25,10 +25,10 @@
 | Original Owner Request | Close S32 and admit the next S. |
 | Similar-Issue Sweep | Classification, management client ownership and launcher responsibilities. |
 
-## S33 audit
+## S33 Closure Record
 
 [P1 findings](../etc/evidence/t513-s33.md) retain the separate launcher
-decisions. P2 removed the unused observation reply field and two exports. Replay and GUI checks passed on x86 and x64. t513s33d from-D Large passed 46/46 with both destinations verified. No S34 admission.
+decisions. P2 removed the unused observation reply field and two exports. Replay and GUI checks passed on x86 and x64. t513s33d from-D Large passed 46/46 with both destinations verified. Owner accepted 10a1f3c0b1. No further implementation is active. S34 MOUSE.DRV is next in the proposal, pending admission.
 
 ## S32 Closure Record
 
