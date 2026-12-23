@@ -2,30 +2,41 @@
 
 ## Current Work
 
-**Active: M0 T513 S36** — automatic build and test cleanup.
+**Active: M0 T513 S37** — rebuild SFTCON.SYS.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S36 Ordinary Mode, P1–P5 |
+| Identifier Mode | M0 T513 S37 Ordinary Mode, P8 delivery |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved insertion after S35 and all five cleanup steps. |
-| Objective | Release owned scratch after the last consumer and verify removal. |
-| Non-goals | No product changes or admission of S37. |
-| Reference Baseline | 4d57f655b2 |
-| Files And ABI Surface | Delivery, test runners, scratch and performance fixtures. |
-| Applicable Rules | Build hygiene, ownership, process exit and rollback. |
-| Verification | Build hygiene and scratch regression tests, documentation governance. |
-| Expected Markers | Released successful runs, protected pending inputs and unrelated paths. |
-| Asset Needs | Disposable fixtures only. |
-| Reporting Requirements | Record actual results and exceptions here. |
-| Stop Conditions | Unknown ownership, active users or unresolved rollback. |
-| Exit Criteria | P1–P5 implemented and cleanup contracts verified. |
-| Original Owner Request | Automatic cleanup after builds and tests, including permanent coverage. |
-| Similar-Issue Sweep | Standalone and nested checks, retries, concurrent slots and diagnostics. |
+| Admission And Approval | Owner approved S36 closure after verification and S37 from empty. |
+| Objective | Challenge 120 lines, remove private multiplex handler and counters. |
+| Non-goals | No host, guest mirror or original installation edits. |
+| Reference Baseline | e4ca020863 and [S36](#s36-closure-record). |
+| Files And ABI Surface | SFTCON.SYS, device chain, DOS handle opens and tests. |
+| Applicable Rules | Addon boundary, 386 ceiling and seven quality rules. |
+| Verification | Machine cases, DOS witness, setup and private Win30/31 desktops. |
+| Expected Markers | SFT.OK phase 6, absent phase 1, Windows startup and exit. |
+| Asset Needs | Published addon and owned copies. |
+| Reporting Requirements | [S37 evidence](../etc/evidence/t513-s37.md). |
+| Stop Conditions | Guest regression, unsafe ownership or failed delivery. |
+| Exit Criteria | Scoped verification, publication, commit and matching remote. |
+| Original Owner Request | Rebuild SFTCON from empty while retaining DOS behavior. |
+| Similar-Issue Sweep | Duplicate, wrong stride, non-CON, reused and occupied entries. |
 
-## S36 Verification
+## S37 Verification
+
+204 to 157 lines, 302 to 222 resident bytes. Missed 120 lines.
+Private multiplex handler and counters retired. Published addon, 34 unit
+groups, DOS pair, Setup profiles and three Win3.x desktops passed.
+Scratch budget for build/s37, build/W37 and short leased runtime slots
+was 1 GiB, 20 minutes total and 5 minutes without progress per check.
+
+## S36 Closure Record
+
+[S36](../etc/evidence/t513-s36.md) closed at e4ca020863 with its tooling verification complete and origin
+matching.
 
 P1–P5 implemented against 4d57f655b2. The support suite passed 95 cases,
 including isolated CMake success/failure, nested delivery retention, receipt

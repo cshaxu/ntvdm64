@@ -1,13 +1,5 @@
 bits 16
 org 100h
-    mov ax,0e7a1h
-    mov bx,5346h
-    int 2fh
-    cmp ax,5346h
-    jne fail
-    cmp word [es:di],1
-    jne fail
-    inc byte [stage]
     mov bp,3
 .round:
     mov si,handles
@@ -21,11 +13,34 @@ org 100h
     mov [si],ax
     mov bx,ax
     call lookup
+    cmp byte [stage],0
+    jne .check
+    inc byte [stage]            ; absent-driver phase requires a real SFT lookup
+.check:
     cmp dword [es:di+17h],204e4f43h
     jne fail
+    mov byte [stage],2          ; the first CON proves the driver is active
     add si,2
     pop cx
     loop .open
+    cmp bp,1
+    jne .release
+    ; Keep all ten marked entries occupied so NUL cannot inherit their marker.
+    inc byte [stage]
+    mov dx,nul_name
+    mov ax,3d00h
+    int 21h
+    jc fail
+    mov bx,ax
+    push bx
+    call lookup
+    cmp dword [es:di+17h],0
+    jne fail
+    pop bx
+    mov ah,3eh
+    int 21h
+    jc fail
+.release:
     mov si,handles
     mov cx,10
 .close:
@@ -37,30 +52,6 @@ org 100h
     loop .close
     dec bp
     jnz .round
-    inc byte [stage]
-    mov ax,0e7a1h
-    mov bx,5346h
-    int 2fh
-    mov ax,[es:di+2]
-    mov [marked_before],ax
-    mov dx,nul_name
-    mov ax,3d00h
-    int 21h
-    jc fail
-    mov bx,ax
-    push bx
-    call lookup
-    ; A reused entry may retain our old marker. Opening NUL must not create
-    ; a new marker; the diagnostic count must remain unchanged instead.
-    pop bx
-    mov ah,3eh
-    int 21h
-    mov ax,0e7a1h
-    mov bx,5346h
-    int 2fh
-    mov ax,[marked_before]
-    cmp ax,[es:di+2]
-    jne fail
     inc byte [stage]
     mov si,con_name
     mov ax,6c00h
@@ -118,17 +109,12 @@ org 100h
     jnc fail
     cmp ax,2
     jne fail
-    mov ax,0e7a1h
-    mov bx,5346h
-    int 2fh
-    cmp word [es:di+4],0
-    jne fail
     mov dx,ok_name
     jmp result
 fail:
     mov dx,bad_name
 result:
-    ; DOS process exit alone is not acceptance: persist stage and stats.
+    ; DOS process exit alone is not acceptance. Persist the observed stage.
     mov sp,0fff0h
     mov ah,3ch
     xor cx,cx
@@ -154,8 +140,7 @@ lookup:
     int 2fh
     jc fail
     ret
-stage db 1
-marked_before dw 0
+stage db 0
 handles times 10 dw 0
 con_name db 'CON',0
 nul_name db 'NUL',0

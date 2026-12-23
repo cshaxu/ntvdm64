@@ -1,8 +1,7 @@
 # SFTCON DOS driver
 
-Owner-requested independent DOS driver for testing Windows 3.1 with the
-KRNL386 and WIN386 SFT-size patches removed. Published as a manual-acceptance candidate in assets/release; not a general
-MS-DOS compatibility layer. Win30/Win31 Setup and launch profiles load it.
+Win30/Win31 Setup and launch profiles load this independent driver to let
+the original Windows kernels measure the NTDOS system file table stride.
 
 Load low through CONFIG.NT `device=...\SFTCON.SYS`, after HIMEM. The driver
 requires DOS's INT 2Fh/1216h lookup to return a 33-byte stride for the first
@@ -12,7 +11,7 @@ It marks existing live CON entries and hooks successful INT 21h opens
 handle through the actual JFT/SFT. A local character device whose header
 contains the eight-byte name `CON     ` qualifies. Only a zero chain DWORD
 at offset 17h is changed to `CON `; an existing identical value is retained,
-and any other value is skipped and counted. Registers and DOS result flags
+and any other value is skipped. Registers and DOS result flags
 are preserved. No original executable instructions are changed by the driver.
 
 The four bytes are a marker for Windows' stride measurement, not an 11-byte
@@ -22,20 +21,19 @@ the driver does not claim that every marker denotes a currently open CON.
 Whole-entry clears can erase it, so a later handle open marks CON again.
 FCB opens and direct host-created handles are not intercepted. Unknown DOS,
 third-party redirectors/SHARE, secondary Windows VMs and unload are unverified.
-Only the scoped NTDOS/Win3.1 test results below are acceptance evidence.
+During INIT, INT 21h/AH=52h locates the NTDOS device chain at SYSINITVAR
++22h. A prior SFTCON$ character device prevents installation. The new
+header is linked only after successful INIT. Only INT 21h is hooked.
+The old E7A1h diagnostic query and counters were retired in S37.
 
-INT 2Fh AX=E7A1h, BX=5346h returns AX=5346h, ES:DI pointing to four WORDs:
-ABI version (1), newly marked entries, conflicting chain values, and
-successful intercepted opens. Other calls chain unchanged.
-
-The 462-byte image retains 302 bytes before DOS paragraph rounding. Sources
+The 372-byte image retains 222 bytes before DOS paragraph rounding. Sources
 are independently authored project code; no historical source bodies or
 Microsoft binary content are embedded in it. ABI research uses the repository's
 `dos/v86/inc/sf.inc`, `doskrnl/dos/{util,open,fcbio,mstable}.asm`, host
 `doswow.h`/`demfile.c`, and the owner's existing retail Windows probe evidence.
 No new external source or redistribution rights are introduced.
 
-Run the [SFTCON verifier](../../../test/integration/verify-sftcon.mjs) with
+Run the [SFTCON verifier](../../../../test/integration/verify-sftcon.mjs) with
 Node.js and an available private desktop. Supply `--package-root`,
 `--observer` and a fresh `--output-root` under repository `build`.
 
@@ -48,7 +46,7 @@ Node.js and an available private desktop. Supply `--package-root`,
   profile, which loads KRNLEXEC before SFTCON and preserves the source Windows
   kernel bytes.
 
-[Historical test evidence](../../../docs/etc/evidence/sftcon-win31-test.md)
+[Historical test evidence](../../../../docs/etc/evidence/sftcon-win31-test.md)
 describes the earlier patched-input experiment. The current runner uses the
 published drivers and unmodified guest Windows files.
 
