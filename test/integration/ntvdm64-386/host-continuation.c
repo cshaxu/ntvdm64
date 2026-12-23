@@ -14,6 +14,7 @@
 #include "compat/include/console_io.h"
 #include "compat/include/mvdm_vm_text.h"
 #include <windows.h>
+#include <winternl.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -635,6 +636,21 @@ void test_vm_io_result(const console_io_request *request, DWORD transport, DWORD
 /* Read-only diagnostic of the existing vm_command descriptor and VMM client
  * frame (layout documented by mvdm_vm_command.c). Never recapture/normalize
  * the command: that would change the original CR terminator before admission. */
+extern BOOL cmdXformEnvironment(char *, PANSI_STRING);
+BOOL test_cmd_environment(char *source, PANSI_STRING result)
+{
+    BOOL ok = cmdXformEnvironment(source, result);
+    DWORD saved = GetLastError();
+    if (ok) {
+        unsigned end = 0;
+        for (unsigned i = 1; i < result->MaximumLength; ++i)
+            if (!result->Buffer[i-1] && !result->Buffer[i]) { end = i+1; break; }
+        trace(0x356, result->Length, result->MaximumLength);
+        trace(0x357, 0, end);
+    }
+    SetLastError(saved);
+    return ok;
+}
 static uint32_t trace_command(uint32_t address, uint32_t extent, uint32_t vm)
 {
     uint32_t descriptor[5], frame[18], word = 0, i;
@@ -644,6 +660,11 @@ static uint32_t trace_command(uint32_t address, uint32_t extent, uint32_t vm)
         !mvdm_softpc_guest_memory_copy_from(address, (BYTE *)descriptor, sizeof(descriptor)) ||
         !mvdm_softpc_guest_memory_copy_from(descriptor[0], (BYTE *)frame, sizeof(frame)))
         ExitProcess(ERROR_INVALID_ADDRESS);
+    uint32_t screen[9];
+    trace(0x354, vm, descriptor[4]);
+    if (descriptor[4] >= sizeof(screen) &&
+        mvdm_softpc_guest_memory_copy_from(descriptor[3], (BYTE *)screen, sizeof(screen)))
+        for (i = 0; i < 9; ++i) trace(0x380 + i, vm, screen[i]);
     mvdm_guest_location_set_real_mode(&location, (uint16_t)frame[10], (uint16_t)(frame[9]-1));
     if (!mvdm_guest_location_acquire_vm(&location, descriptor[1], 1,
         GUEST_MEMORY_ACCESS_READ, &command)) ExitProcess(ERROR_INVALID_ADDRESS);
@@ -921,7 +942,7 @@ void mvdm_vm_bridge_bop(uint32_t operation,
         {
             mvdm_mouse_bridge *state=mvdm_softpc_mouse_current();
             if(state) {
-                trace(0x541,state->virtual_width,state->virtual_height);
+                trace(0x541,state->width,state->height);
                 trace(0x542,state->queue.count,state->active);
             }
         }
@@ -1030,6 +1051,8 @@ void mvdm_vm_bridge_bop(uint32_t operation,
         WCHAR path[MAX_PATH];
         mvdm_vm_bridge_bop_direct(operation, low, high,
             vm, ring0, result);
+        trace(0x352, vm, result->status);
+        trace(0x353, vm, result->value);
         if (!result->status &&
             GetEnvironmentVariableW(L"MVDM_COMPLETION_COUNT", path, MAX_PATH)) {
             DWORD count = (DWORD)InterlockedIncrement(&completed), written;

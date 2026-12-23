@@ -180,10 +180,8 @@ async function prepareWitness(o, dest, task, directoryRoot) {
     const out = name => path.join(task, name);
     const binder = path.join(repo, 'build/.ninja/fixtures-x64/win31-probe-paths.exe');
     const packageFile = name => path.join(o.PackageRoot, 'system32', name);
-    const addVmd = o.ExplicitVmd && !/^[ \t]*device[ \t]*=[ \t]*\*vmd[ \t]*(?:;[^\r\n]*)?$/im.test(
-        fs.readFileSync(path.join(dest, 'SYSTEM.INI'), 'latin1'));
     await runGuestCommand('prepare-win31-matrix', ['launch', dest, task, o.RuntimeCase.endsWith('1') ? '1' : '0', '0',
-        o.InitializationFailure ? 'none' : 'pair', addVmd ? '1' : '0'], task, 'prepare-launch.log');
+        o.InitializationFailure ? 'none' : 'pair', o.ExplicitVmd ? '1' : '0'], task, 'prepare-launch.log');
     async function input(file, name) {
         await runGuestCommand('prepare-test-inputs', ['-GuestPatch', dest, task, fs.realpathSync(file), name], task, 'input-' + name + '.log');
     }

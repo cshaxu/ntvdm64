@@ -192,6 +192,13 @@ static DWORD dispatch(Screen *s,const console_io_request *q,console_io_reply *r,
     case CONSOLE_IO_SCREEN_INFO:
         r->state=(console_io_state){.x=p->x,.y=p->y,.width=w,.height=h,.attribute=s->attr,
             .max_width=w,.max_height=h,.bottom=h-1,.right=w-1};return 0;
+    case CONSOLE_IO_GET_CURSOR_INFO:{
+        unsigned first=(p->shape>>8)&31,last=p->shape&31,height=p->font_height;
+        unsigned lines=last>=first?last-first+1:height-min(first,height)+last+1;
+        r->state.cursor_visible=!(p->shape&0x2000);
+        r->state.cursor_size=max(1u,min(100u,lines*100/height));
+        return 0;
+    }
     case CONSOLE_IO_READ_CELLS_A:case CONSOLE_IO_READ_CELLS_W:return tile(p,q,r,FALSE);
     case CONSOLE_IO_READ_TEXT_CONFIGURATION:
         if(!f->configuration_serial)return ERROR_NOT_FOUND;

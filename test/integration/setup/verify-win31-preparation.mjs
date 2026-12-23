@@ -47,10 +47,14 @@ await withPreparedCopy('copy', async ({ Destination: dest, Task: task }) => {
     const systemIni = path.join(dest, 'SYSTEM.INI');
     const patch = path.join(dest, 'PATCH');
     const win = read(winIni);
-    const system = read(systemIni);
+    const system = read(systemIni).replace(/^\[386Enh\]/im, '[386Enh]\r\n;mouse=*vmd\r\nmouse = *VMD ; original\r\ndevice=*VMD\r\ndevice=*vmd2')
+        + '\r\n[Other]\r\nmouse=*vmd\r\ndevice=*vmd\r\n';
+    fs.writeFileSync(systemIni, system, 'latin1');
     await testCommand('editors', 'prepare-win31-editors', [dest, task, fs.realpathSync(PackageRoot), '-', '1', '0', '1', '0']);
     assert.equal(read(winIni), win.replace(/^load=[^\r\n]*/gim, () => 'load=' + patch + '\\A.PIF ' + patch + '\\B.PIF'));
-    assert.equal(read(systemIni), system.replace(/^\[386Enh\]/gim, '[386Enh]\r\ndevice=*vmd'));
+    const expected = system.replace(/^\[386Enh\][\s\S]*?(?=^\[)/im, section =>
+        section.replace(/^(mouse|device)[ \t]*=[ \t]*\*vmd[ \t]*(?:;[^\r\n]*)?\r?\n/gim, '').replace(/^\[386Enh\]/i, '[386Enh]\r\ndevice=*vmd'));
+    assert.equal(read(systemIni), expected);
     for (const id of ['A', 'B']) {
         const shown = (await command('pif-' + id, release('PIF.EXE'), ['show', path.join(patch, id + '.PIF')])).split(/\r?\n/);
         assert(shown.includes('DIRECTORY=' + patch) && shown.includes('PROGRAM=' + path.join(patch, 'COMMAND.COM')),
@@ -89,7 +93,9 @@ await withPreparedCopy('copy', async ({ Destination: dest, Task: task }) => {
     await testCommand('reused-prepare', 'prepare-win31-matrix', ['prepare', dest, matrix, '0', '0'], 2);
 });
 await withPreparedCopy('empty-load', async ({ Destination: dest, Task: task }) => {
+    const original = hashFile(path.join(dest, 'SYSTEM.INI'));
     await testCommand('empty-load-launch', 'prepare-win31-matrix', ['launch', dest, task, '1', '0', 'none', '0']);
+    assert.equal(hashFile(path.join(dest, 'SYSTEM.INI')), original);
     assert.match(read(path.join(dest, 'WIN.INI')), /^load=\r?$/im);
     assert.match(read(path.join(dest, 'PATCH/CONFIG.NT')), /^dosonly\r?$/im);
 });

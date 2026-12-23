@@ -1,11 +1,11 @@
 #include "compat/include/mvdm_command_text.h"
 #include "compat/include/guest_fs.h"
 
-static BOOL valid_env(PCSTR p,size_t bytes)
+static USHORT environment_length(PCSTR p,size_t limit)
 {
-    if(!p || bytes<2 || bytes>MAXWORD || p[bytes-1] || p[bytes-2])return FALSE;
-    for(size_t k=1;k+1<bytes;k++)if(!p[k] && !p[k-1])return FALSE;
-    return TRUE;
+    if(p && limit<=MAXWORD)
+        for(size_t k=1;k<limit;k++)if(!p[k] && !p[k-1])return (USHORT)(k+1);
+    return 0;
 }
 static DWORD from_oem(PCSTR s,PANSI_STRING dest)
 {
@@ -27,8 +27,12 @@ DWORD ntvdm_command_prepare_text(PCSTR text,PCSTR vars,PANSI_STRING cmd,PANSI_ST
     const compat_command_services *ops=compat_command_current_services();
     if(!ops)rc=ERROR_INVALID_STATE;
     else if(!ops->transform_environment((char *)vars,env))rc=ERROR_NOT_ENOUGH_MEMORY;
-    else if(valid_env(env->Buffer,env->Length))return 0;
-    else rc=ERROR_INVALID_DATA;
+    else {
+        /* XP counts replaced variables too. Only copy through the first double NUL. */
+        env->Length=environment_length(env->Buffer,env->Length);
+        if(env->Length)return 0;
+        rc=ERROR_INVALID_DATA;
+    }
     RtlFreeAnsiString(env);RtlFreeAnsiString(cmd);return rc;
 }
 static DWORD host_directory(PCSTR src,PSTR dst,int cap)
@@ -45,7 +49,8 @@ DWORD ntvdm_command_launch_prepare_guest(const mvdm_command_capture_view *src,co
     if(!result)return ERROR_INVALID_PARAMETER;
     *result=NULL;
     if(!src || !fallback || !src->directory)return ERROR_INVALID_PARAMETER;
-    if(!valid_env(src->environment,src->environment_bytes))return ERROR_INVALID_DATA;
+    if(!src->environment_bytes || environment_length(src->environment,src->environment_bytes)!=src->environment_bytes)
+        return ERROR_INVALID_DATA;
     ANSI_STRING cmd,vars,dir={0};
     DWORD rc=ntvdm_command_prepare_text(src->command,src->environment,&cmd,&vars);
     if(rc)return rc;

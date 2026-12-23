@@ -426,6 +426,15 @@ int main(void)
     CHECK(result[0].character == 'A' && result[0].attribute == 7);
     request.operation = CONSOLE_IO_SNAPSHOT_BEGIN;
     CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
+    /* NTVWM reads the cursor before admitting a native text process. */
+    request.operation = CONSOLE_IO_SCREEN_INFO;
+    CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
+    request.operation = CONSOLE_IO_GET_CURSOR_INFO;
+    CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
+    CHECK(reply.state.cursor_visible && reply.state.cursor_size == 12);
+    request.operation = CONSOLE_IO_READ_CELLS_W;
+    CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
+    CHECK(result[0].character == 'A' && result[0].attribute == 7);
     request.operation = CONSOLE_IO_PUBLICATION_BEGIN;
     CHECK(ntvdm_vm_text_dispatch(text, &request, &reply) == ERROR_BUSY);
     request.operation = CONSOLE_IO_SNAPSHOT_END;
@@ -568,6 +577,12 @@ int main(void)
     CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
     request.operation = CONSOLE_IO_PUBLICATION_ABORT;
     CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
+    ntvdm_vm_text_destroy(text);
+    frame.h.shape = 0x2e01; /* hidden, scanlines 14..15 and 0..1 */
+    CHECK(!ntvdm_vm_text_create(&frame, sizeof(frame), &text));
+    request.operation = CONSOLE_IO_GET_CURSOR_INFO;
+    CHECK(!ntvdm_vm_text_dispatch(text, &request, &reply));
+    CHECK(!reply.state.cursor_visible && reply.state.cursor_size == 25);
     ntvdm_vm_text_destroy(text);
     frame.h.codepage = CP_OEMCP;
     CHECK(ntvdm_vm_text_create(&frame, sizeof(frame), &text) == ERROR_INVALID_DATA);

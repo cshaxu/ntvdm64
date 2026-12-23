@@ -8,26 +8,29 @@
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S40 Ordinary Mode, P2–P8 |
+| Identifier Mode | M0 T513 S40 Ordinary Mode, P9–P13 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner approved P2–P8 after P1 at a1031cfea7. |
-| Objective | Freeze behavior first, then rebuild from empty, targeting 100 lines. |
-| Non-goals | No queued drivers, lib-win32 rebuild or host changes. |
-| Reference Baseline | 4658bdb497 and [S39](#s39-closure-record). |
-| Files And ABI Surface | insignia.asm, VMM events, BOP B1 and original device instances. |
+| Admission And Approval | Owner approved permanent red/green tests and both repairs after P8. |
+| Objective | Restore embedded cursor reads and command admission and select explicit VMD exactly once. |
+| Non-goals | No mirror edits, new protocol, driver changes or edits to user installations. |
+| Reference Baseline | 7a4397cfec and [S39](#s39-closure-record). |
+| Files And ABI Surface | VM text dispatch, transformed environment length, Win31 preparation and regression tests. |
 | Applicable Rules | Seven quality rules, guest 386 ceiling and add-on boundary. |
-| Verification | Addon units, scoped publication, private Win3.x and Win9x runs. |
-| Expected Markers | Distinct child identity, failed creation cleanup and state isolation. |
+| Verification | P9 red tests, P10 cursor, P11 VMD, P12 leased guest runs, P13 from-B Large. |
+| Expected Markers | Win95 mixed saves and exit, Win31 default and explicit directory pairs. |
 | Asset Needs | Existing host, release drivers and leased guest copies. |
 | Reporting Requirements | [S40 measured results](../etc/evidence/t513-s40.md). |
 | Stop Conditions | No protected edits, displaced complexity or functional regression. |
 | Exit Criteria | Permanent tests, measurements, publication, commit and remote verification. |
-| Original Owner Request | Rebuild INSIGNIA from zero without changing functionality. |
+| Original Owner Request | Resolve both remaining failures and deliver through the layer gates. |
 | Similar-Issue Sweep | S41 reviews MLTITASK and joint ownership. S42 reconciles T513. |
 
 P8 published 135 lines and 418 locked bytes, with 34 addon groups
 passing. Win31 and Win95 dual DOS editors passed. Mixed Win95 editors
-and extra Win31 explicit VMD failed on both images. Keep S40 open.
+and extra Win31 explicit VMD failed on both images at P8.
+[P9–P13](../etc/evidence/t513-s40.md) resolved both failures. Mixed
+editors and three Win31 profiles passed. The from-B Large run t513s40b
+passed 707 unit cases and 47 integration gates with both releases verified.
 
 ## S39 Closure Record
 

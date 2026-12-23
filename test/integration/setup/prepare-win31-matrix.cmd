@@ -1,6 +1,6 @@
 @echo off
 rem prepare|case|select|restore INSTALL OUTPUT DOSONLY ALLOW_USER_INSTALLATION
-rem launch INSTALL OWNER DOSONLY 0 pair|second|none ADD_VMD
+rem launch INSTALL OWNER DOSONLY 0 pair|second|none EXPLICIT_VMD
 setlocal EnableExtensions DisableDelayedExpansion
 if "%~1"=="setup" goto setup
 if not "%~1"=="prepare" if not "%~1"=="case" if not "%~1"=="select" if not "%~1"=="restore" if not "%~1"=="launch" exit /b 2
@@ -40,7 +40,7 @@ if "%~6"=="second" set "LOAD=%GUEST%\PATCH\B.PIF"
 set "INI=%ROOT%\build\.ninja\addon\ini\ini.exe"
 if "%~1"=="launch" "%INI%" "%DEST%\WIN.INI" "%TASK%\probe-win.candidate" set windows load "%LOAD%"
 if errorlevel 1 exit /b 1
-if "%~1"=="launch" if "%~7"=="1" "%INI%" "%DEST%\SYSTEM.INI" "%TASK%\probe-system.candidate" append 386Enh device *vmd
+if "%~1"=="launch" if "%~7"=="1" node "%~dp0explicit-vmd.mjs" "%DEST%\SYSTEM.INI" "%TASK%\probe-system.candidate"
 if errorlevel 1 exit /b 1
 set "FAILED="
 if "%~1"=="prepare" (

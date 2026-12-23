@@ -7,7 +7,7 @@
 #include <string.h>
 
 static unsigned checks, transforms, prepares;
-static BOOL fail_transform, bad_transform;
+static BOOL fail_transform, bad_transform, extra_tail;
 static BOOL fail_oem;
 static DWORD prepare_error;
 static char expected_command[32], expected_directory[32];
@@ -32,13 +32,13 @@ NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING output,
  * conversions below are real; only environment/owned-launch delegates vary. */
 BOOL cmdXformEnvironment(PCHAR source, PANSI_STRING output)
 {
-    static const WCHAR block[] = L"A=1\0COMSPEC=host\0";
+    static const WCHAR block[] = L"A=1\0COMSPEC=host\0\0X";
     UNICODE_STRING unicode;
     ++transforms;
     CHECK(!memcmp(source,"A=1\0",5));
     if (fail_transform) return FALSE;
     unicode.Buffer = (PWSTR)block;
-    unicode.Length = sizeof(block);
+    unicode.Length = sizeof(block) - (extra_tail ? 1 : 2) * sizeof(WCHAR);
     unicode.MaximumLength = sizeof(block);
     CHECK(NT_SUCCESS(RtlUnicodeStringToAnsiString(output,&unicode,TRUE)));
     if (bad_transform) memset(output->Buffer,'X',output->Length);
@@ -102,6 +102,11 @@ int main(void)
     CHECK(!ntvdm_command_launch_prepare_guest(&view,defaults,&result));
     CHECK(result==(ntvdm_command_launch *)(ULONG_PTR)1);
     CHECK(!strcmp(command,"echo \x82") && !strcmp(directory,"C:\\\x82"));
+    /* The transformer may count bytes beyond the first double NUL. */
+    extra_tail=TRUE; result=NULL;
+    CHECK(!ntvdm_command_launch_prepare_guest(&view,defaults,&result));
+    CHECK(result==(ntvdm_command_launch *)(ULONG_PTR)1);
+    extra_tail=FALSE;
     prepare_error=ERROR_INVALID_HANDLE;
     CHECK(ntvdm_command_launch_prepare_guest(&view,defaults,&result)==prepare_error);
     CHECK(!result);

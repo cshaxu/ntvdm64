@@ -97,9 +97,21 @@ add_custom_target(dos-identity-observer
 set(continuation_dir "diagnostics/vm-continuation")
 get_target_property(bridge_flags unit_obj_compat_vm_bridge_obj COMPILE_FLAGS)
 get_target_property(bop_flags unit_obj_host_nt_bop_obj COMPILE_FLAGS)
-worker_unit("${continuation_dir}/bridge.obj"
-  "${NTVDM_REPO}/src/compat/private/vm_bridge.c"
-  "${bridge_flags} /Dmvdm_vm_bridge_bop=mvdm_vm_bridge_bop_direct")
+# invoke_vm lives in the same unit. Rename only the definition so the
+# installed BOP still calls the witness before it forwards to the provider.
+set(bridge_source "${NTVDM_REPO}/src/compat/private/vm_bridge.c")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${bridge_source}")
+file(READ "${bridge_source}" bridge_body)
+string(REPLACE "void mvdm_vm_bridge_bop(" "void mvdm_vm_bridge_bop_direct(" bridge_direct "${bridge_body}")
+if(bridge_direct STREQUAL bridge_body)
+  message(FATAL_ERROR "Missing VM bridge definition for continuation observer")
+endif()
+set(bridge_fixture "${CMAKE_BINARY_DIR}/${continuation_dir}/bridge.c")
+file(CONFIGURE OUTPUT "${bridge_fixture}" CONTENT "${bridge_direct}" @ONLY)
+worker_unit("${continuation_dir}/bridge.obj" "${bridge_fixture}" "${bridge_flags}")
+worker_unit("${continuation_dir}/binding.obj"
+  "${NTVDM_REPO}/src/ntvdm-exe/command/source/mvdm_command_binding.c"
+  "${profile_25} /DcmdXformEnvironment=test_cmd_environment")
 worker_unit("${continuation_dir}/bop.obj"
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_bop.c"
   "${bop_flags} /DCmdDispatch=test_cmd_dispatch")
@@ -113,7 +125,7 @@ get_property(continuation_suffix GLOBAL PROPERTY image_ntvdm_exe_suffix)
 worker_link("${continuation_dir}/ntvdm.exe"
   "${continuation_prefix} /implib:${continuation_dir}/ntvdm.lib" "${continuation_suffix}"
   INPUTS "${continuation_dir}/bop.obj" "${continuation_dir}/bridge.obj"
-    "${continuation_dir}/witness.obj" ${continuation_inputs}
+    "${continuation_dir}/binding.obj" "${continuation_dir}/witness.obj" ${continuation_inputs}
   DEPENDS ${continuation_dependencies})
 add_custom_target(vm-continuation-observer
   DEPENDS "${CMAKE_BINARY_DIR}/${continuation_dir}/ntvdm.exe")
