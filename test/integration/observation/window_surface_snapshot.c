@@ -6,29 +6,25 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "lib-nxvm/lib/kvm-window/window.h"
-typedef struct context_prefix {
-    kvm_window *component;
-    const kvm_window_frame *frame;
-    void *dc,*bitmap,*previous;
-    uint32_t *pixels,width,height;
-} context_prefix;
+#include "kvm/window/win32/context.h"
 static DWORD wanted;
 static const char *output;
 static int result=1;
 static BOOL CALLBACK visit(HWND window,LPARAM unused) {
-    DWORD pid;char kind[128];SIZE_T got;context_prefix *context;
+    DWORD pid;char kind[128];SIZE_T got;kvm_win32_window_context *snapshot;
+    kvm_win32_surface *context;
     HANDLE process,file;void *pixels;DWORD size,written;
     (void)unused;
     GetWindowThreadProcessId(window,&pid);GetClassNameA(window,kind,sizeof(kind));
     if(pid!=wanted || strcmp(kind,"LibKvmWindow"))return TRUE;
     process=OpenProcess(PROCESS_VM_READ|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);
     if(!process)return TRUE;
-    context=malloc(sizeof(*context));if(!context){CloseHandle(process);return FALSE;}
+    snapshot=malloc(sizeof(*snapshot));if(!snapshot){CloseHandle(process);return FALSE;}
     ULONG_PTR address=(ULONG_PTR)GetWindowLongPtrA(window,GWLP_USERDATA);
-    if(!address || !ReadProcessMemory(process,(void*)address,context,sizeof(*context),&got) || got!=sizeof(*context))goto done;
+    if(!address || !ReadProcessMemory(process,(void*)address,snapshot,sizeof(*snapshot),&got) || got!=sizeof(*snapshot))goto done;
+    context=&snapshot->surface;
     printf("pid=%lu non-atomic=1 frame=%p width=%u height=%u context=%p pixels=%p\n",
-        pid,(void*)context->frame,context->width,context->height,(void*)address,(void*)context->pixels);
+        pid,(void*)snapshot->logic.frame,context->width,context->height,(void*)address,(void*)context->pixels);
     if(!context->pixels || !context->width || !context->height || context->width>4096 || context->height>4096)goto done;
     size=context->width*context->height*4;pixels=malloc(size);if(!pixels)goto done;
     if(ReadProcessMemory(process,context->pixels,pixels,size,&got)&&got==size) {
@@ -45,7 +41,7 @@ static BOOL CALLBACK visit(HWND window,LPARAM unused) {
         }
     }
     free(pixels);
-done:free(context);CloseHandle(process);return TRUE;
+done:free(snapshot);CloseHandle(process);return TRUE;
 }
 int main(int argc,char **argv) {
     if(argc!=4 || !(wanted=strtoul(argv[1],NULL,10)))return 64;

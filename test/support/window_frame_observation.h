@@ -1,6 +1,15 @@
 #ifndef WINDOW_FRAME_OBSERVATION_H
 #define WINDOW_FRAME_OBSERVATION_H
-#include "lib-nxvm/lib/kvm-window/frame_interface.h"
+#include "kvm/window/worker.h"
+#include "kvm/base/frame_interface.h"
+
+/* ASCII command witnesses use the OEM byte in a VGA bank or a direct scalar. */
+static inline char observer_ascii(kvm_text_cell cell)
+{
+    lib_u32 value=kvm_text_symbol(cell);
+    if(value>=KVM_TEXT_GLYPH_BASE)value&=255u;
+    return value && value<128u ? (char)value : ' ';
+}
 
 /* Test-only, same-bitness observation of the pinned native leaf prefix.
  * Never a product IPC or a lock: callers reject changing samples, and actual
@@ -21,21 +30,21 @@ static BOOL observer_read_bytes(HANDLE process,const void *address,void *output,
 }
 static BOOL observer_window_frame_read(HANDLE process,HWND window,observed_window_frame *out)
 {
-    struct { void *owner; const kvm_window_frame *frame; } prefix,after;
+    kvm_window_state before,after;
     kvm_window_frame check;
     memset(out,0,sizeof(*out));
     out->context=(void *)GetWindowLongPtrW(window,GWLP_USERDATA);
-    if(!observer_read_bytes(process,out->context,&prefix,sizeof(prefix)) ||
-        !observer_read_bytes(process,prefix.frame,&out->frame,sizeof(out->frame)))return FALSE;
-    out->address=prefix.frame;
+    if(!observer_read_bytes(process,out->context,&before,sizeof(before)) ||
+        !observer_read_bytes(process,before.frame,&out->frame,sizeof(out->frame)))return FALSE;
+    out->address=before.frame;
     if((out->frame.text==NULL)==(out->frame.graphics==NULL))return FALSE;
     if(out->frame.text) {
         if(!observer_read_bytes(process,out->frame.text,&out->text,sizeof(out->text)))return FALSE;
     } else if(!observer_read_bytes(process,out->frame.graphics,&out->graphics,sizeof(out->graphics)))return FALSE;
-    return observer_read_bytes(process,prefix.frame,&check,sizeof(check)) &&
+    return observer_read_bytes(process,out->address,&check,sizeof(check)) &&
         !memcmp(&out->frame,&check,sizeof(check)) &&
         observer_read_bytes(process,out->context,&after,sizeof(after)) &&
-        !memcmp(&prefix,&after,sizeof(prefix)) &&
+        after.component==before.component && after.frame==before.frame &&
         out->context==(void *)GetWindowLongPtrW(window,GWLP_USERDATA);
 }
 #endif

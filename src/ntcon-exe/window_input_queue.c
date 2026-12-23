@@ -35,7 +35,7 @@ static BOOL capture(frontend_window_input_queue *q,frontend_window_input *in)
     }
     if(reset) return TRUE;
     if(e->type==KVM_EVENT_KEY && e->data.key.scan_code && e->data.key.scan_code<256) {
-        BYTE *key=&q->key[e->data.key.scan_code+((e->data.key.flags&BASE_KEY_FLAG_EXTENDED)?256:0)];
+        BYTE *key=&q->key[e->data.key.scan_code+((e->data.key.flags&LIB_KEY_FLAG_EXTENDED)?256:0)];
         BOOL mute=q->suspended || *key==BLOCKED;
         *key=!e->data.key.pressed ? UP : mute ? BLOCKED : DOWN;
         if(mute) return FALSE;
@@ -67,9 +67,9 @@ static BOOL capture(frontend_window_input_queue *q,frontend_window_input *in)
         DWORD mods=e->data.key.modifiers,held=0,state=in->control_state;
         for(unsigned i=0;i<4;i++)if(q->key[side[i]]==DOWN)held|=1u<<i;
         in->control_state=state&(CAPSLOCK_ON|NUMLOCK_ON|SCROLLLOCK_ON);
-        if(mods&BASE_KEY_MODIFIER_SHIFT)in->control_state|=SHIFT_PRESSED;
-        if(mods&BASE_KEY_MODIFIER_CONTROL)in->control_state|=sides(held,state,LEFT_CTRL_PRESSED);
-        if(mods&BASE_KEY_MODIFIER_ALT)in->control_state|=sides(held,state,LEFT_ALT_PRESSED);
+        if(mods&LIB_KEY_MODIFIER_SHIFT)in->control_state|=SHIFT_PRESSED;
+        if(mods&LIB_KEY_MODIFIER_CONTROL)in->control_state|=sides(held,state,LEFT_CTRL_PRESSED);
+        if(mods&LIB_KEY_MODIFIER_ALT)in->control_state|=sides(held,state,LEFT_ALT_PRESSED);
     }
     in->keyboard_layout=GetKeyboardLayout(0);
     in->ui_thread_id=GetCurrentThreadId();
@@ -79,7 +79,6 @@ BOOL frontend_window_input_queue_push(frontend_window_input_queue *q,const kvm_i
 {
     if(!e || !queued) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     frontend_window_input item={*e};
-    item.event.source=NULL;
     AcquireSRWLockExclusive(&q->lock);
     *queued=capture(q,&item);
     BOOL full=*queued && q->used==ARRAYSIZE(q->fifo);

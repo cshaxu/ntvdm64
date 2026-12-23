@@ -1,0 +1,62 @@
+include("${CMAKE_CURRENT_LIST_DIR}/component_dependencies.cmake")
+
+file(GLOB_RECURSE library_component_sources LIST_DIRECTORIES FALSE
+    "${LIBRARY_ROOT}/*.c" "${LIBRARY_ROOT}/*.h")
+set(library_headers)
+foreach(source IN LISTS library_component_sources)
+    file(RELATIVE_PATH relative_source "${LIBRARY_ROOT}" "${source}")
+    string(REPLACE "\\" "/" relative_source "${relative_source}")
+    library_source_owner("${relative_source}" owner local_source)
+    if(relative_source MATCHES "\\.h$")
+        list(APPEND library_headers "${relative_source}")
+        set(includes_${relative_source} "")
+    endif()
+    file(READ "${source}" source_text)
+    set(library_body_${relative_source} "${source_text}")
+    if(source_text MATCHES "LIB_BASE_CONSOLE_INTERFACE_H|KVM_LINKVM_|kvm_linkvm_|KVM_HOTKEY_(KEY|MODIFIER)_")
+        shared_reject("Retired component/input owner naming: ${relative_source}")
+    endif()
+    if(relative_source MATCHES "^host/" OR
+       source_text MATCHES "host_console|HOST_CONSOLE|lib/host/")
+        shared_reject("Retired Host naming; use console-broker: ${relative_source}")
+    endif()
+    if(NOT owner IN_LIST library_components)
+        shared_reject("Unknown Library source component: ${relative_source}")
+    endif()
+    string(REGEX MATCHALL "#[ \t]*include[ \t]*\"[^\"]+\""
+        quoted_includes "${source_text}")
+    foreach(quoted_include IN LISTS quoted_includes)
+        string(REGEX REPLACE ".*\"([^\"]+)\"" "\\1"
+            include_path "${quoted_include}")
+        if(NOT include_path MATCHES "^lib/([^/]+)/")
+            shared_reject("Library source include must use canonical lib/<component>/ path: ${relative_source}: ${include_path}")
+        endif()
+        string(REGEX REPLACE "^lib/" "" dependency_path "${include_path}")
+        library_source_owner("${dependency_path}" dependency local_header)
+        library_check_edge("${owner}" "${dependency}")
+        list(APPEND includes_${relative_source} "${dependency_path}")
+    endforeach()
+endforeach()
+
+include("${CMAKE_CURRENT_LIST_DIR}/verify_graph.cmake")
+check_header_cycles(Lib ${library_headers})
+
+function(check_link owner dependency)
+    if(owner STREQUAL "lib-neutral-corpus" AND dependency IN_LIST library_components)
+        return()
+    endif()
+    if(dependency IN_LIST library_components)
+        library_check_edge("${owner}" "${dependency}")
+    elseif((dependency STREQUAL "user32" AND owner MATCHES "^(base|console-broker)$") OR
+           (dependency STREQUAL "ole32" AND owner STREQUAL "audio-pcm") OR
+           (dependency STREQUAL "winmm" AND owner STREQUAL "audio-midi") OR
+           (dependency MATCHES "^(threads::threads|bcrypt)$" AND owner STREQUAL "base"))
+        return()
+    else()
+        shared_reject("Unadmitted link: ${owner} -> ${dependency}")
+    endif()
+endfunction()
+
+if(EXISTS "${LIBRARY_ROOT}/CMakeLists.txt")
+    component_links("${LIBRARY_ROOT}/CMakeLists.txt")
+endif()

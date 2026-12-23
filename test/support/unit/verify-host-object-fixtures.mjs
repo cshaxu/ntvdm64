@@ -768,9 +768,9 @@ Object.assign(profiles, {
         after: ['src/addon/win9x-drv/w9xfat/dll/w9xfat.c']
     },
     'softpc-sync': {
-        worker: true, unitComponent: 'lib-nxvm', target: 'softpc-sync-test.exe',
-        after: ['src/lib-nxvm/lib/base/sync.c', 'src/lib-nxvm/lib/base/win32/sync.c',
-            'test/lib-nxvm/lib/base/sync-test.c'],
+        worker: true, unitComponent: 'lib', target: 'softpc-sync-test.exe',
+        after: ['src/lib/base/sync.c', 'src/lib/base/win32/sync.c',
+            'test/support/shared-kvm/sync-test.c'],
         cases: [one('softpc-sync-test',
             ['PASS SoftPC event reset modes, wait order and task cancellation'])]
     },

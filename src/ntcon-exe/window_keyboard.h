@@ -1,15 +1,18 @@
 #pragma once
 #include "window_input_queue.h"
-#include "lib-nxvm/lib/kvm-base/hotkey_interface.h"
+#include "kvm/base/hotkey_interface.h"
+#include "lib/base/input_adapter_interface.h"
 
+typedef DWORD (*frontend_keyboard_sink)(void *,const INPUT_RECORD *,DWORD);
 typedef struct frontend_console_keys {
     kvm_hotkey_matcher matcher;
-    INPUT_RECORD pending[4];
+    base_keyboard_decoder decoder;
 } frontend_console_keys;
 typedef struct frontend_console_batch {
     frontend_console_keys *keys;
-    INPUT_RECORD *next;
-    const INPUT_RECORD *current;
+    frontend_keyboard_sink send;
+    void *context;
+    DWORD error;
     BOOL window;
 } frontend_console_batch;
 void frontend_console_keys_init(frontend_console_keys *);
@@ -31,7 +34,7 @@ typedef struct frontend_keyboard_delivery {
     frontend_console_keyboard console_records;
 } frontend_keyboard_delivery;
 /* NULL records marks a source boundary. Only the reader owes key releases. */
-typedef DWORD (*frontend_keyboard_sink)(void *,const INPUT_RECORD *,DWORD);
+
 DWORD frontend_console_keyboard_reset(frontend_console_keyboard *);
 DWORD frontend_console_keyboard_records(frontend_console_keyboard *,const kvm_input_event *,
     const INPUT_RECORD *,HKL,INPUT_RECORD *,DWORD *);

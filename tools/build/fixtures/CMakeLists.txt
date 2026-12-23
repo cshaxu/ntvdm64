@@ -23,6 +23,7 @@ if(NTVDM_OLE_PROVIDER)
   include(win16-ole-peer.cmake)
   return()
 endif()
+include("${CMAKE_CURRENT_LIST_DIR}/../SharedKvm.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/guest-probes.cmake")
 
 ntvdm_sas_projection(guest-memory-coordination.c)
@@ -140,7 +141,8 @@ foreach(pair IN ITEMS "console-startup-observer|test/integration/observation/con
   endif()
   target_compile_definitions(${name}_objects PRIVATE _CRT_SECURE_NO_WARNINGS)
   target_include_directories(${name}_objects PRIVATE
-    "${NTVDM_REPO}/src/ntcon-exe" "${NTVDM_REPO}/src/lib-nxvm")
+    "${NTVDM_REPO}/src/ntcon-exe")
+  target_link_libraries(${name}_objects PRIVATE types)
   set_property(TARGET ${name}_objects PROPERTY FIXTURE_LIBRARIES "user32.lib;dbghelp.lib")
   if(name STREQUAL "console-startup-observer")
     target_sources(${name}_objects PRIVATE "${NTVDM_REPO}/src/common/base_srv/scope.c")

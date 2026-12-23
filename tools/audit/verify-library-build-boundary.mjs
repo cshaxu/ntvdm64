@@ -37,7 +37,7 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
     const directory = path.join(repo, 'build/.ninja', 'msvc-' + arch + '-release', component);
     const root = canonical(repo);
     const src = canonical(path.join(repo, 'src'));
-    const aliases = path.join(canonical(directory), 'nxvm-win32');
+    const aliases = path.join(canonical(directory), 'shared/lib/include/win32');
     const checked = new Set();
     function permits(file, roots) {
         if (!inside(file, root)) return true;
@@ -45,15 +45,19 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
         const match = /^lib\/types\/os_([a-z0-9_]+_interface\.h)$/.exec(path.relative(aliases, file).replaceAll('\\', '/'));
         if (!match || !roots.includes(aliases)) return false;
         if (!checked.has(file)) {
-            const pinned = path.join(src, 'lib-nxvm/lib/types/win32', match[1]);
+            const pinned = path.join(src, 'lib/types/win32', match[1]);
             assert(fs.readFileSync(file).equals(fs.readFileSync(pinned)), 'Modified platform alias: ' + file);
             checked.add(file);
         }
         return true;
     }
     const unitRoots = new Map();
-    const rootsFor = owner => (owner === 'compat' ? [owner, 'lib-nxvm', 'lib-win32'] : [owner])
-        .map(name => canonical(path.join(repo, 'src', name)));
+    const rootsFor = owner => {
+        const names = owner === 'compat' ? [owner, 'lib', 'lib-win32'] : owner === 'kvm' ? [owner, 'lib'] : [owner];
+        const roots = names.map(name => canonical(path.join(src, name)));
+        if (owner === 'lib' || owner === 'kvm') roots.push(aliases);
+        return roots;
+    };
     const adapterIncludes = ['include', 'private', 'private/wow32'].map(name => canonical(path.join(src, 'compat', name)));
     const read = (tool, targets) => ninja(directory, tool, targets).replaceAll('\\', '/').split(/\r?\n/);
     const resolve = value => canonical(path.resolve(directory, value.trim().replace(/^"|"$/g, '')));
@@ -64,9 +68,9 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
         graph + ': missing shared provider graph');
     for (const command of commands) {
         // Check direct fixture inputs before filtering for library-owned objects.
-        assert(!/\/test\/(?:support|integration\/observation|lib-win32\/process-hook)\/[^"]+\.c"?$/i.test(command),
+        assert(!/\/test\/(?:lib|kvm|support|integration\/observation|lib-win32\/process-hook)\/[^"]+\.c"?$/i.test(command),
             graph + ': test-only source in product build: ' + command);
-        const source = command.match(/\s+"?[^" ]*\/src\/(lib-(?:nxvm|win32)|compat)\/[^" ]+\.c"?$/i);
+        const source = command.match(/\s+"?[^" ]*\/src\/(lib|kvm|lib-win32|compat)\/[^" ]+\.c"?$/i);
         if (!source) continue;
         assert(!shared || source[1].toLowerCase() !== 'lib-win32',
             graph + ': duplicate x64 provider ' + source[0]);
@@ -74,7 +78,6 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
         assert(output, graph + ': compiler output missing: ' + command);
         const object = output[1] || output[2];
         const roots = rootsFor(source[1].toLowerCase());
-        if (source[1].toLowerCase() === 'lib-nxvm') roots.push(aliases);
         for (const include of command.matchAll(/(?:^| )[/-]I\s*(?:"([^"]+)"|(\S+))/gi)) {
             const includePath = resolve(include[1] || include[2]);
             assert(includePath === src || roots.includes(includePath) ||
@@ -120,9 +123,18 @@ export function verifyBoundary(graph, products, ninja = readNinja) {
     return unitRoots.size;
 }
 
+// A link prerequisite alone does not prove the image pulled code from the archive.
+export function verifyFrontendProviders(map) {
+    for (const [archive, prefix] of [['kvm-window', 'kvm_window_'], ['kvm-base', 'kvm_hotkey_']]) {
+        const symbol = new RegExp('\\s' + prefix + '\\w+\\s+[a-f0-9]+\\s+f\\s+' + archive + ':[^\\s]+\\.obj', 'i');
+        assert(symbol.test(map), 'NTCON lacks a live ' + archive + ' provider');
+    }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     for (const [graph, products] of Object.entries(graphs)) {
         const count = verifyBoundary(graph, products);
         console.log(graph + ': ' + count + ' A/B objects checked');
     }
+    verifyFrontendProviders(fs.readFileSync(path.join(repo, 'build/.ninja/msvc-x64-release/frontend/ntcon.exe.map'), 'utf8'));
 }

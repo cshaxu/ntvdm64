@@ -1,6 +1,6 @@
 #pragma once
 #include "window_input_queue.h"
-#include "lib-nxvm/lib/kvm-window/window_interface.h"
+#include "kvm/window/window_interface.h"
 
 typedef struct frontend_window_controller frontend_window_controller;
 typedef enum frontend_display_mode { FRONTEND_DISPLAY_CONSOLE, FRONTEND_DISPLAY_WINDOW } frontend_display_mode;

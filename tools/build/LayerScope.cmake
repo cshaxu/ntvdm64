@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 4.4.1)
 # Ordered like docs/rules/ARCHITECTURE.md. Addons consume B/C headers.
 set(layers A B C1 C2 D E F)
-set(owners_A lib-nxvm lib-win32)
+set(owners_A lib kvm lib-win32)
 set(owners_B compat)
 set(owners_C1 non-mvdm)
 set(owners_C2 mvdm-host mvdm-templates addon)

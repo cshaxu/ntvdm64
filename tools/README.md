@@ -22,7 +22,7 @@ dependency or a focused investigation. Never omit a changed owner.
 
 | Option | Include this layer and every layer below it in the table |
 | --- | --- |
-| from-A | lib-nxvm, lib-win32 |
+| from-A | lib, kvm, lib-win32 |
 | from-B | compat |
 | from-C1 | non-mvdm |
 | from-C2 | mvdm-host and template inputs |

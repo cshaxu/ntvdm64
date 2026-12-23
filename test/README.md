@@ -53,7 +53,7 @@ It does not establish that a real DOS/WOW/Windows workload works end to end.
 
 | Source/test family | Scope and dependency owner |
 | --- | --- |
-| common, lib-win32, lib-nxvm | Public library contracts; only their inner dependencies. Pinned shared-library fixtures retain upstream identity. |
+| common, lib-win32, lib, kvm | Public library contracts and their inner dependencies. Pinned shared-library fixtures retain upstream identity. |
 | ntcon-exe, ntvwm-exe, run16-exe, ntvdm-exe, worker-base | The named product component and its inner providers. |
 | ntsrv-exe | BaseSrv service contracts and explicit peer doubles. The service runner starts bounded service fixtures. |
 | mvdm-host, non-mvdm | Original host and compatibility-boundary fixtures. Mocked guest state does not establish guest acceptance. |

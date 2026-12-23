@@ -16,7 +16,7 @@ set(worker_includes "/I\"${NTVDM_REPO}/src/compat/private\" /I\"${NTVDM_REPO}/sr
 function(worker_unit output source flags)
   if(source MATCHES "/src/compat/")
     string(PREPEND flags "/I\"${NTVDM_REPO}/src/compat/private\" /I\"${NTVDM_REPO}/src/compat/include\" ")
-  elseif(NOT source MATCHES "/src/lib-(nxvm|win32)/")
+  elseif(NOT source MATCHES "/src/lib-win32/")
     string(PREPEND flags "${worker_includes} ")
   endif()
   if(source MATCHES "/(src/mvdm-host/vdmredir|test/non-mvdm/ds/netapi)/")
@@ -158,6 +158,7 @@ function(worker_link output before after)
   if(link_NO_LINK_INPUTS)
     set(inputs)
   endif()
+  shared_frontend_link(${inputs})
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${output}"
     COMMAND "${CMAKE_LINKER}" ${prefix} ${inputs} ${suffix}
     ${check} DEPENDS ${dependencies} source-manifest BYPRODUCTS ${byproducts} VERBATIM)

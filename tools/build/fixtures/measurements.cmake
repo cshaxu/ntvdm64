@@ -1,9 +1,7 @@
-fixture(window-render LINKDEFAULT src/lib-nxvm/lib/kvm-window/render.c
-  test/integration/observation/measure-window-render.c)
-set_property(TARGET window-render_objects PROPERTY COMPILE_OPTIONS
+add_executable(window-render EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/integration/observation/measure-window-render.c")
+target_link_libraries(window-render PRIVATE kvm-window)
+target_compile_options(window-render PRIVATE
   /nologo /TC /W4 /WX /O2 /std:c11 /D_CRT_SECURE_NO_WARNINGS)
-target_include_directories(window-render_objects PRIVATE
-  "${NTVDM_REPO}/src/ntcon-exe" "${NTVDM_REPO}/src/lib-nxvm")
 fixture_objects(worker_measure src/compat/private/mouse.c src/compat/private/mouse_binding.c
   test/integration/observation/measure-worker-primitives.c)
 set_property(TARGET worker_measure_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX /O2)

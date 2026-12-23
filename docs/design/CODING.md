@@ -169,7 +169,8 @@ src/
   non-mvdm/
   compat/
   common/{protocol,codec,console}/
-  lib-nxvm/lib/{types,base,kvm-base,kvm-window}/
+  lib/
+  kvm/
   lib-win32/{rpc,pipe,file,handle,process-launch,process-image,process-observation,process-hook,thread,crt-compat}/
   frontend-base/
   worker-base/

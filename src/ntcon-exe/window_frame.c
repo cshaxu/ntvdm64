@@ -10,7 +10,7 @@ DWORD frontend_window_decode_frame(const frontend_video *v,kvm_window_frame_stor
     unsigned w=d->width,h=d->height;
     BOOL text=d->kind==CONSOLE_VIDEO_TEXT_FRAME;
     if(!text && d->kind!=CONSOLE_VIDEO_DIB) return ERROR_INVALID_DATA;
-    lib_status status=text ? kvm_window_frame_prepare_text(out,w,h,w) :
+    lib_status status=text ? kvm_window_frame_prepare_text(out,w,h,w,LIB_TRUE) :
         kvm_window_frame_prepare_graphics(out,w,h,w);
     if(status==LIB_STATUS_NO_MEMORY) return ERROR_NOT_ENOUGH_MEMORY;
     if(status!=LIB_STATUS_OK) return ERROR_INVALID_DATA;
@@ -18,10 +18,9 @@ DWORD frontend_window_decode_frame(const frontend_video *v,kvm_window_frame_stor
         const console_text_style *s=(const void *)v->pixels;
         const BYTE *cell=v->pixels+sizeof *s;
         unsigned step=d->stride/w;
-        kvm_window_text_frame *payload=out->data.text;
-        kvm_text_frame *t=&payload->base;
-        memcpy(payload->font,s->fonts[0],sizeof payload->font);
-        memcpy(payload->secondary_font,s->fonts[1],sizeof payload->secondary_font);
+        kvm_text_frame *t=out->data.text;
+        memcpy(t->font->primary,s->fonts[0],sizeof t->font->primary);
+        memcpy(t->font->secondary,s->fonts[1],sizeof t->font->secondary);
         memcpy(t->text_palette,d->palette,sizeof t->text_palette);
         t->font_height=s->font_height;
         t->underline_row=s->font_height-1;
@@ -33,8 +32,9 @@ DWORD frontend_window_decode_frame(const frontend_video *v,kvm_window_frame_stor
         t->cursor[1]=(kvm_text_cursor_span){(lib_u32)s->cursor_start1,(lib_u32)s->cursor_height1};
         for(unsigned i=0;i<w*h;i++,cell+=step) {
             BYTE a=cell[1];
-            t->cells[i]=(kvm_text_cell){*cell,s->attribute_font_select && (a&8),
-                a&15,a>>4,step==3 && (cell[2]&CONSOLE_TEXT_UNDERLINE)};
+            unsigned bank=s->attribute_font_select && (a&8);
+            unsigned underline=step==3 && (cell[2]&CONSOLE_TEXT_UNDERLINE);
+            t->cells[i]=kvm_text_glyph(*cell+256*bank,a|(underline<<8));
         }
         if(kvm_window_frame_validate(&out->frame)!=LIB_STATUS_OK) return ERROR_INVALID_DATA;
     } else {

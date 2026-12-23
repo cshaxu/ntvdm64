@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
-#include "lib-nxvm/lib/kvm-window/frame_interface.h"
+#include "kvm/base/frame_interface.h"
 static HANDLE read_pipe, write_pipe, raw_log;
 static HANDLE host_resize_seen;
 static HANDLE s34_dir_complete_seen;
@@ -410,7 +410,7 @@ static int repeat_window_contains(const char *needle)
     bytes=sample.text.capacity*sizeof(*cells);
     cells=malloc(bytes);text=malloc(sample.text.capacity+1);
     if(cells && text && ReadProcessMemory(process,sample.text.cells,cells,bytes,&copied) && copied==bytes) {
-        for(i=0;i<sample.text.capacity;i++)text[i]=cells[i].glyph_index ? (char)cells[i].glyph_index : ' ';
+        for(i=0;i<sample.text.capacity;i++)text[i]=observer_ascii(cells[i]);
         text[i]=0;found=strstr(text,needle)!=NULL;
     }
     free(cells);free(text);CloseHandle(process);return found;

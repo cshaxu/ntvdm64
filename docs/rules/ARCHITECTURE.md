@@ -48,7 +48,7 @@ Restore non-original connections instead of inventing new decoupling tables.
 
 | Layer | Components |
 | --- | --- |
-| A | `lib-nxvm`, `lib-win32` |
+| A | `lib`, `kvm`, `lib-win32` |
 | B | `compat` |
 | C1 | `non-mvdm` |
 | C2 | `mvdm-host` |
@@ -231,7 +231,7 @@ remain C responsibilities; their reviewed adaptation may reside in B using the t
 without inventing a second algorithm or layout.
 Split mixed responsibilities; callbacks must not conceal the product knowledge.
 
-Product components select shared source from common, lib-nxvm, lib-win32, mvdm-host and
+Product components select shared source from common, lib, kvm, lib-win32, mvdm-host and
 non-mvdm, not another product component's private implementation. NTVDM and
 NTVWM may share worker-base; no other component may depend on it, and
 worker-base may depend only on those shared owners. Generic library code must not

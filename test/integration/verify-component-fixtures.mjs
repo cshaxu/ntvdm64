@@ -68,21 +68,14 @@ for (const selected of suite === 'all' ? suites : [suite]) {
             await run('vm-execution-' + arch, image, ['--real-child'], { pattern: '(real child waits)' });
         }
     } else if (selected === 'window-library') {
-        const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'src/ntcon-exe/nxvm-import.json'), 'utf8'));
-        assert.equal(hashFile(path.join(repo, 'src/lib-nxvm/LICENSE.nxvm')), manifest.licenseSha256.toUpperCase());
-        for (const row of manifest.files) {
-            assert(/^lib-nxvm\/lib\/(types|base|kvm-base|kvm-window|audio\/pcm)\/[A-Za-z0-9_./-]+$/.test(row.path) && !row.path.includes('..'));
-            assert.equal(hashFile(path.join(repo, 'src', row.path)), row.sha256.toUpperCase(), row.path);
-        }
+        const { cmake } = await import('../support/cmake.mjs');
+        await run('shared-import', cmake, ['-P', path.join(repo, 'tools/build/VerifySharedImport.cmake')]);
         await build('frontend-library');
         for (const name of ['frontend-window-library', 'frontend-window-keyboard']) {
             const image = path.join(output, name + '-test.exe');
             fs.copyFileSync(path.join(worker, path.basename(image)), image, fs.constants.COPYFILE_EXCL);
             await run(name, image, [], { timeout: 30000 });
         }
-        writeJson(path.join(output, 'nxvm-import.json'), {
-            files: manifest.files.length, compiled: manifest.files.filter(row => row.compile).length
-        });
     } else if (selected === 'broker-protocol') {
         const runner = path.join(repo, 'test/support/unit/verify-host-object-fixtures.mjs');
         await run('vdm-protocol', process.execPath, [runner, '--suite', 'broker-protocol',

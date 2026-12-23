@@ -44,7 +44,7 @@ static lib_bool receive(void *ctx,const kvm_input_event *e)
     BOOL notify=TRUE;
     /* The guest owns its grid. Scale changes never resize the guest. */
     if(e->type==KVM_EVENT_WINDOW_VIEWPORT_CHANGED) return LIB_TRUE;
-    if(e->type==KVM_EVENT_WINDOW_ACK) return SetEvent(c->ack)!=0;
+    if(e->type==KVM_EVENT_ACK) return SetEvent(c->ack)!=0;
     if(e->type==KVM_EVENT_WINDOW_CLOSE || e->type==KVM_EVENT_HOTKEY) {
         const char *key=e->type==KVM_EVENT_HOTKEY ? (const char *)e->data.hotkey.identifier : "console";
         if(!strcmp(key,"fullscreen")) InterlockedXor(&c->requests,TOGGLE_FULLSCREEN);
@@ -131,9 +131,9 @@ static DWORD update(controller *c)
     if(c->frame!=GRAPHICS_FRAME && (c->mode==FRONTEND_DISPLAY_CONSOLE || (!c->view && c->frame==EMPTY_FRAME)))
         return close_view(c);
     if(!c->view) {
-        const lib_u8 chord=BASE_KEY_MODIFIER_CONTROL|BASE_KEY_MODIFIER_ALT;
+        const lib_u8 chord=LIB_KEY_MODIFIER_CONTROL|LIB_KEY_MODIFIER_ALT;
         kvm_window_options options={
-            .component={c,receive,c,failed,{{
+            .component={receive,c,failed,c,{{
                 {'I',chord,"console",LIB_TRUE},{'F',chord,"fullscreen",LIB_TRUE},
                 {'M',chord,"release-mouse",LIB_FALSE}},3}},
             .initial_title=c->title,.initial_frozen=c->holds!=0

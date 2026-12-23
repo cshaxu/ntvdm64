@@ -38,7 +38,7 @@ for (const owner of ['ntcon-exe', 'ntsrv-exe', 'ntvwm-exe']) {
             'Launcher-private header escaped ownership: ' + file);
     }
 }
-for (const owner of ['lib-win32', 'lib-nxvm']) {
+for (const owner of ['lib-win32', 'lib', 'kvm']) {
     for (const file of sources(owner, true, true)) {
         assert(!/#include\s*[<"](?:common|frontend-base|worker-base|ntsrv-exe|run16-exe|ntcon-exe|ntvdm-exe|ntvwm-exe|ntmon-exe|nthook-dll)\//i.test(read(file)),
             'Generic library depends on product code: ' + file);
@@ -79,11 +79,17 @@ function checkProduct(graph, target, owner) {
         const provider = /\/src\/([^/]+)\//i.exec(source)?.[1].toLowerCase();
         assert(!owners.has(provider) || provider === owner, 'Private provider entered ' + label);
         assert(provider !== 'worker-base' || ['ntvdm-exe', 'ntvwm-exe'].includes(owner), 'Worker provider entered ' + label);
-        assert(owner === 'ntcon-exe' || !/\/src\/lib-nxvm\/lib\/kvm-/i.test(source), 'Window provider entered ' + label);
+        assert(owner === 'ntcon-exe' || (provider !== 'kvm' && !/\/src\/lib\/console-broker\//i.test(source)),
+            'Frontend provider entered ' + label);
         assert(!['run16-exe', 'ntcon-exe'].includes(owner) || !/\/src\/ntvwm-exe\/native_process\.c$/i.test(source),
             'Execution provider entered ' + label);
     }
-    if (owner === 'ntcon-exe') assert(selected.some(source => /\/src\/lib-nxvm\/lib\/kvm-window\//i.test(source)), 'NTCON omits the shared window implementation');
+    if (owner === 'ntcon-exe') {
+        for (const provider of ['kvm/window', 'kvm/console', 'kvm/session', 'lib/console-broker']) {
+            assert(selected.some(source => source.toLowerCase().includes('/src/' + provider + '/')),
+                'NTCON omits shared ' + provider);
+        }
+    }
     if (owner === 'ntvwm-exe') assert(selected.some(source => /\/src\/ntvwm-exe\/native_process\.c$/i.test(source)), 'NTVWM omits native execution provider');
     return selected.length;
 }

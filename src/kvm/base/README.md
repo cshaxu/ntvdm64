@@ -1,0 +1,129 @@
+# kvm-base
+
+`kvm-base` consumes `types`, `base` and `kvm-types`. It provides shared
+publication, frame preparation, input and worker mechanics.
+A single leaf can still consume an independent typed exchange.
+
+A registered trigger emits on make, once per repetition (zero counts as one). A binding
+with `on_release` consumes the chord on make and emits once on its trigger
+break even if the modifiers were released first. Discarding the source also
+discards pending triggers. No identifier has special meaning to the matcher.
+
+`kvm_text_frame` contains the common text fields with explicit row stride and cell capacity.
+Each four-byte `kvm_text_cell` packs a scalar or banked glyph reference,
+foreground/background palette indices, underline and width. The optional
+font stores both bitmap banks and their character maps. Visible cells and
+maps are validated before publication. Only the producer interprets device
+attributes. Window uses guest glyph pixels, Console projects their characters.
+Underline scanline is shared by the frame; outside the effective font height it
+is invisible. The cursor is one position and phase with two start/height spans.
+Zero height is empty. Normalization clips, sorts and merges adjacent/overlapping
+spans; it never interprets device registers. Leaves own rendering approximation.
+A standalone reader uses four slots. Paired publication uses six primary
+slots for one writer, one latest and two independent processing/displayed
+pairs. The Console view borrows the exact text payload held by Window.
+During graphics it uses a separate four-slot status stream. Fixed status
+survives a graphics refresh without pinning a guest image. A single mutex
+protects the readers. The producer fills and validates outside the lock.
+A pending redraw points at latest, never an additional historical slot.
+A failed output retries only if still current. The publisher destroys both
+readers after shutdown. Leaf destruction detaches its own reader only.
+Bounded observations hold its lock, never retaining a pointer or drawing under
+that lock. Invalidation drops publication without altering held input.
+
+Control admission copies one record per call into the 32-slot ordinary FIFO.
+Capacity rejection returns LIMIT_EXCEEDED without replacing any queued record.
+Closing admission is idempotent and uses no slot. Normal shutdown drains
+accepted controls before retiring the source. There is
+no batch admission; frame publication remains independently locked, latest-wins.
+
+The control envelope contains a kind and 128 copied payload bytes.
+Both leaves support the Base FIFO acknowledgement. Window also owns
+title, freeze, fullscreen and release encoding and validation. Consumers
+reject invalid records through their existing fault path, rather than silently
+accepting another component's commands. No native or application API exposes
+the envelope; no per-control allocation or extra dispatch registry is involved.
+
+Frame and control each use an independent Base blocking mutex.
+The control lock only protects the short FIFO operation. Closure or fault acquires frame
+then control; ordinary control remains independent of a contended frame observation.
+Initialization creates both mutexes or releases the partial allocation and fails;
+disposal releases them after all mailbox users have quiesced.
+
+Each mailbox selects one notification implementation exactly once before caller publication.
+Initialization allocates no wake. Console selects and creates the default wait
+primitive (one Base automatic-reset Event); Window directly selects its native message notifier. A second selection is
+rejected without changing the active notifier. Frame, control and
+terminal fault all use that selected entry, outside mailbox locks. Context
+remains valid through worker join; as with destruction, callers must quiesce
+concurrent API use before releasing the component. A notification failure after
+enqueue closes component admission and is not permission to replay.
+The detecting thread reports the first failure through the existing failure
+sink even if notification cannot wake the worker. Retirement is separate.
+
+Its internal component emission helper may let a leaf filter matcher output,
+but source attribution and chord matching always remain in this component.
+This permits a frozen Window to discard ordinary content input while forwarding
+registered hotkeys without creating a second matcher path.
+Each instance owns its ledger; modifier snapshots may satisfy chord modifiers
+without corresponding makes in that instance. This accepted behavior does not
+merge ledgers or require a second modifier-state table.
+
+`worker_interface.h`, `mailbox_interface.h` and
+the root `input_interface.h` are shared leaf-support contracts, not
+application entry points. Each leaf owns its own state; Window capture is
+Window-local. Outstanding suppressed keys survive subsequent matched chords
+until their breaks. One ordered held-key ledger gives every physical key one
+pending, delivered or consumed disposition. Repeats reuse it, releases remove
+it, and storage growth failure is terminal rather than dropping key state.
+The same ledger retains each pending modifier record until the chord
+resolves. A match consumes the prefix. Otherwise the matcher replays
+records in source order, preserving each repeat count.
+
+Base owns keyboard decoding and layout queries. KVM leaves own decoder
+lifetimes. All keyboard input uses KEY and the same Lib Types definitions.
+A missing physical identity never creates a held key. Only native decoding
+distinguishes UNMAPPED. No KVM leaf decodes native key values itself.
+Window message decoding and key-state queries belong only to kvm-window.
+Base owns the default Event implementation; no KVM platform wake duplicate remains.
+Take removes pending ownership and optionally exposes the previous displayed
+input. Both inputs remain immutable through finish. Successful finish retires
+the previous displayed input; failure preserves it.
+An explicit redraw requeues held input only when no newer input is pending.
+Failed output requeues only an
+unsuperseded input, without replacing a newer pending frame or signalling retry.
+The leaf mailbox binds that same exchange; it does not own another pending slot.
+
+Mouse and close events never flush a keyboard prefix. Mismatch/matched keyboard release
+replays pending keyboard events in order; keyboard/mouse interleaving is not
+buffered. A rejected input sink closes the source and clears pending state;
+the first failure is reported immediately; only quiesced exit reports retirement. Closure or fault closes
+frame and control admission by taking the independent frame then control locks;
+ordinary control never waits for rendering. Window's sole final filter discards ordinary frozen input,
+not registered hotkeys or lifetime events.
+
+Physical key identity is scan code + EXTENDED flag, with logical key fallback
+only when the scan is absent. A held key retains its original logical key across
+lock/layout changes. Both leaves share this ledger. Ordinary keys and modifiers follow the same lifetime: a
+delivered make always retains its break and never becomes consumed later.
+The ledger is released at retirement; destroy also handles workerless cleanup.
+The matcher forwards unmatched breaks and character-only keys after
+replaying the pending prefix. A consumer requiring balanced transitions
+filters orphan breaks against its delivered keys. Matching preserves the
+source character, virtual key, native scan and control state.
+Destroy requests terminal stop, uses a leaf-owned terminal wake, and joins
+actual worker exit before it releases callback dependencies. Unconfirmed exit
+terminates the process without application callbacks. Every normal destroy
+return consumes the object, reporting any cleanup error. An ordinary wake failure after a request has been
+accepted reports through the failure sink; it does not roll back or replay it.
+
+Window submits copied native records. Only UNMAPPED requests character
+translation. Console transports the original key fields, including UTF-16
+units and repetition metadata. Both leaves emit KEY without duplicating
+the character as a separate event. Consumers choose whether to interpret
+a physical key or its character. Failure ends delivery without a retry.
+
+A held make captures leaf-supplied allow_replay once. False prevents its cached
+ordinary make from being replayed, without changing chord matching or release
+semantics. Repeats cannot upgrade the original permission. Default component
+delivery permits replay; a filtering leaf supplies its own permission.

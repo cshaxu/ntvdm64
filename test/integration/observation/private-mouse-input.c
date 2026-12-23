@@ -4,7 +4,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
-#include "lib-nxvm/lib/kvm-window/window.h"
+#include "kvm/window/window.h"
 
 #ifdef WIN31_CONSOLE_API_TRACE
 BOOL win31_console_api_on_message(void);
@@ -36,7 +36,6 @@ LRESULT CALLBACK MouseInputHook(int code, WPARAM removed, LPARAM value)
             if (context && *context) {
                 kvm_component *component = &(*context)->base;
                 kvm_input_event event = {0};
-                event.source = component;
                 event.source_identity = component->source_identity;
                 event.type = KVM_EVENT_MOUSE;
                 event.data.mouse.relative = LIB_TRUE;
@@ -46,7 +45,8 @@ LRESULT CALLBACK MouseInputHook(int code, WPARAM removed, LPARAM value)
                 if (message->message == WM_APP + 0x5f2) {
                     event.type = KVM_EVENT_KEY;
                     event.data.key.scan_code = LOWORD(message->lParam);
-                    event.data.key.key = (base_key)message->wParam;
+                    event.data.key.key = (lib_key)message->wParam;
+                    event.data.key.repeat_count = 1;
                     event.data.key.flags = 0;
                     event.data.key.pressed = ((ULONG_PTR)message->lParam >> 16) & 1u;
                     event.data.key.modifiers = (lib_u8)((ULONG_PTR)message->lParam >> 24);

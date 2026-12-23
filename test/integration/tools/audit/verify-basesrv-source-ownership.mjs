@@ -31,7 +31,7 @@ for (const [root, target] of [
     altered.set('injected-private.obj', ['O:/repo/src/ntsrv-exe/private.c']);
     assert.throws(() => check(altered, target), /NTSRV-private source/);
 }
-for (const owner of ['lib-nxvm', 'lib-win32', 'common', 'frontend-base', 'worker-base', 'run16-exe',
+for (const owner of ['lib', 'kvm', 'lib-win32', 'common', 'frontend-base', 'worker-base', 'run16-exe',
     'ntcon-exe', 'ntvdm-exe', 'ntvwm-exe', 'ntmon-exe', 'nthook-dll', 'wow32-dll', 'vdmredir-dll']) {
     for (const entry of fs.readdirSync(path.join(repo, 'src', owner), { recursive: true, withFileTypes: true })) {
         if (!entry.isFile() || !/\.(?:c|h|cpp)$/i.test(entry.name)) continue;

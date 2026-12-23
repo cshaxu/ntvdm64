@@ -6,7 +6,9 @@ original bytes; do not normalize their line endings.
 
 ## Explicit approval for protected source
 
-Owner direction on 2026-12-01 makes `src/lib-nxvm` and original mirror code
+T514 protects the four shared trees (src/lib, src/kvm, test/lib, test/kvm).
+Import exact approved upstream trees only. Resolve defects upstream.
+The shared trees and original mirror code are
 read-only by default. Before any change, identify the exact scope, reason and
 diff cost and obtain explicit owner approval. Earlier blanket approvals for
 small mirror increments do not authorize new changes to these sources.
@@ -18,7 +20,7 @@ applies to S24 cleanup only, not S25 XP component/interface upgrades or S26
 non-mvdm mirror minimization. Those admitted scopes may modify mirrors under
 the ordinary original-first, evidence, diff accounting and delivery rules.
 This does not authorize original guest binary modification/recompilation or
-remove the separate lib-nxvm restriction.
+remove the separate shared-tree restriction.
 Owner update 2026-12-02: for similar private-drive filesystem integration
 changes, the owner grants standing approval when both the protected-source logical diff-point
 count and total added plus deleted lines are single-digit (at most 9 each).

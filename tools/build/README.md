@@ -72,7 +72,9 @@ The five AMD64 consumers are now owned by
 `native-family/CMakeLists.txt` and their component source/link lists. They do not
 consume an x86 reference graph or invoke an interpreted graph generator. Native
 MIDL, original configuration extraction and manifest hashing remain live input
-operations. The NXVM import manifest still selects and verifies its sources.
+operations. `SharedKvm.cmake` uses the frozen Lib and KVM target graphs.
+`VerifySharedImport.cmake` checks the license and pinned manifests against
+the source trees. Running it with CMake 4.4.1 `-P` also checks both test trees.
 Frontend has
 no worker-base or original RTL body dependency; source-specific C11 settings
 and test entry points are retained. Import validates PE machine, EXE/subsystem

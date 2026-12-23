@@ -1,0 +1,31 @@
+include_guard(GLOBAL)
+include("${CMAKE_CURRENT_LIST_DIR}/VerifySharedImport.cmake")
+
+# The worker graph normally chooses the CRT per object.
+block()
+  set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+  if(NTVDM_LIB)
+    set(CMAKE_AR "${NTVDM_LIB}")
+  endif()
+  set(BUILD_SHARED_LIBS OFF)
+  set(LIB_CONSOLE_ONLY OFF)
+  add_subdirectory("${NTVDM_REPO}/src/lib" shared/lib EXCLUDE_FROM_ALL)
+  add_subdirectory("${NTVDM_REPO}/src/kvm" shared/kvm EXCLUDE_FROM_ALL)
+  foreach(target base console console-broker kvm-base kvm-console kvm-session kvm-window)
+    target_compile_options(${target} PRIVATE /O2 /Gy /we4013)
+  endforeach()
+endblock()
+
+# Both product linkers invoke link.exe directly. Supply both the archive
+# locations and their file dependencies for each custom image.
+function(shared_frontend_link)
+  if("frontend-window.lib" IN_LIST ARGN)
+    foreach(target kvm-session kvm-window kvm-console kvm-base console-broker console base)
+      list(APPEND inputs "$<TARGET_FILE:${target}>")
+      list(APPEND dependencies ${target})
+    endforeach()
+    list(APPEND inputs user32.lib gdi32.lib bcrypt.lib)
+    set(inputs "${inputs}" PARENT_SCOPE)
+    set(dependencies "${dependencies}" PARENT_SCOPE)
+  endif()
+endfunction()

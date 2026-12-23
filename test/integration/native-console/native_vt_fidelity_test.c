@@ -24,7 +24,7 @@ static int emit(int index,int split)
 #include "ntvwm-exe/native_console_text_frame.h"
 #include "../ntcon/session_test.h"
 #include "ntcon-exe/window_frame.h"
-#include "lib-nxvm/lib/kvm-window/render.h"
+#include "kvm/window/render.h"
 #include "ntvwm-exe/native_process.h"
 static FILE *logfile;
 static unsigned checks,failures;
@@ -85,18 +85,18 @@ static void inspect(frontend_session *frontend,HANDLE source,HANDLE visible,void
     CHECK(frontend_window_decode_frame(&video,frame)==0);
     CHECK(kvm_window_frame_size(&frame->frame,&width,&height));
     pixels=calloc((size_t)width*height,sizeof(*pixels));CHECK(pixels!=NULL);if(!pixels)goto done;
-    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed));
+    CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,NULL));
     CHECK(frontend_session_publish(frontend,owner,&video,TRUE,NULL,(SMALL_RECT){0})==0);
     CHECK(GetConsoleScreenBufferInfoEx(visible,&projected));
     region=(SMALL_RECT){projected.srWindow.Left,projected.srWindow.Top,
         (SHORT)(projected.srWindow.Left+79),(SHORT)(projected.srWindow.Top+24)};
     CHECK(ReadConsoleOutputW(visible,shown,size,zero,&region));
     CHECK(!memcmp(projected.ColorTable,info.ColorTable,sizeof(info.ColorTable)));
-    for(i=0;i<16;++i)CHECK(description.palette[i]==rgb(info.ColorTable[i]) && frame->data.text->base.text_palette[i]==rgb(info.ColorTable[i]));
+    for(i=0;i<16;++i)CHECK(description.palette[i]==rgb(info.ColorTable[i]) && frame->data.text->text_palette[i]==rgb(info.ColorTable[i]));
     for(y=0;y<25;++y)for(x=0;x<80;++x){
-        WORD a=cells[y*80+x].Attributes&255;const kvm_text_cell *c=&frame->data.text->base.cells[y*frame->data.text->base.stride+x];
+        WORD a=cells[y*80+x].Attributes&255;const kvm_text_cell *c=&frame->data.text->cells[y*frame->data.text->stride+x];
         CHECK((shown[y*80+x].Attributes&255)==a);
-        CHECK(c->foreground==(a&15) && c->background==(a>>4));
+        CHECK((kvm_text_attribute(*c)&255)==a);
         CHECK(pixels[(y*16)*width+x*8]==rgb(info.ColorTable[a&15]));
         CHECK(pixels[(y*16)*width+x*8+1]==rgb(info.ColorTable[a>>4]));
         if(cells[y*80+x].Char.UnicodeChar>=32 && cells[y*80+x].Char.UnicodeChar<127)

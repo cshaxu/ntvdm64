@@ -39,16 +39,6 @@ src/mvdm-host/** -text -whitespace
 src/mvdm-templates/** -text -whitespace
 src/mvdm-guest/** -text -whitespace
 src/non-mvdm/** -text -whitespace
-# Pinned nxvm presentation inputs retain their upstream byte identity.
-src/frontend-exe/lib/** -text
-src/lib-nxvm/lib/base/** -text
-src/lib-nxvm/lib/audio/** -text
-src/lib-nxvm/lib/types/** -text
-src/lib-nxvm/lib/kvm-base/** -text
-src/lib-nxvm/lib/kvm-window/** -text
-src/lib-nxvm/LICENSE.nxvm -text
-src/lib-nxvm/LICENSE.libvterm -text
-src/lib-nxvm/libvterm-0.3.3.tar.gz -text
 # Shared project-owned process-hook source uses LF; vendored MinHook stays byte-exact.
 src/lib-win32/process-hook/helper.[ch] text eol=lf
 src/lib-win32/process-hook/late_guard.[ch] text eol=lf
@@ -80,8 +70,6 @@ tools/historical/msdos6-qb45/** text=auto eol=crlf
 tools/historical/opennt-4.5/** text=auto eol=crlf
 tools/opennt/tools16/** text=auto eol=crlf
 
-test/lib-nxvm/lib/** -text
-test/integration/lib-nxvm/** -text
 
 
 # Relocated frozen audit records preserve original bytes and captured whitespace.
@@ -94,3 +82,10 @@ test/integration/fixtures/tabstop-object-types.h -text -whitespace
 test/integration/fixtures/tabstop-release-seams.c -text -whitespace
 test/integration/fixtures/wordbreak-object-fixture.c -text -whitespace
 test/integration/observation/tabstop-guest-snapshot.asm -text -whitespace
+
+# Frozen SoftPC inputs retain upstream bytes.
+src/lib/** -text
+src/kvm/** -text
+test/lib/** -text
+test/kvm/** -text
+src/LICENSE.nxvm -text

@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "lib-nxvm/lib/kvm-window/window_interface.h"
-#include "lib-nxvm/lib/kvm-window/render.h"
+#include "kvm/window/window_interface.h"
+#include "kvm/window/render.h"
 #include "window_frame.h"
 
 #include "ntvwm-exe/native_console_text_frame.h"
@@ -45,7 +45,7 @@ static lib_u32 *text_pixels(const kvm_window_frame_storage *frame,lib_u32 *width
     if(!kvm_window_frame_size(&frame->frame,width,height))return NULL;
     pixels=calloc((size_t)*width**height,sizeof(*pixels));
     if(!pixels)return NULL;
-    if(!kvm_window_render_frame(&frame->frame,pixels,*width,*height,&valid,&changed)) {
+    if(!kvm_window_render_frame(&frame->frame,pixels,*width,*height,&valid,&changed,NULL)) {
         free(pixels);return NULL;
     }
     return pixels;
@@ -150,7 +150,7 @@ static lib_status submit(kvm_window *window)
     if(scenario==REJECT)return LIB_STATUS_NO_MEMORY;
     if(scenario==FAIL_WINDOW)failed(owner,1,LIB_STATUS_UNSUPPORTED);
     if(scenario==EARLY || scenario==RETIRE) {
-        event.type=scenario==EARLY ? KVM_EVENT_WINDOW_ACK : KVM_EVENT_SOURCE_RETIRED;
+        event.type=scenario==EARLY ? KVM_EVENT_ACK : KVM_EVENT_SOURCE_RETIRED;
         event.source_identity=1;
         if(!receive(owner,&event))return LIB_STATUS_INVALID_ARGUMENT;
     }
@@ -199,7 +199,7 @@ static int check_ack(void)
             event.data.mouse.delta_x=1;
             CHECK(frontend_window_input_queue_push(&c.queue,&event,&queued) && queued);
         } else {
-            event.type=KVM_EVENT_WINDOW_ACK;
+            event.type=KVM_EVENT_ACK;
             CHECK(receive(&c,&event));
             CHECK(barrier(&c,LIB_STATUS_OK)==expected[scenario] && requests==1);
             CHECK(WaitForSingleObject(c.wake,0)==WAIT_OBJECT_0);
@@ -261,9 +261,9 @@ int main(void)
         CHECK(frontend_window_decode_frame(&video,frame)==ERROR_NO_DATA);
         CHECK(!frontend_video_data(&video,1,16384,payload+16384,text.bytes-16384));
         CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
-        CHECK(frame->data.text->base.text_rows==50 && frame->data.text->base.font_height==8);
+        CHECK(frame->data.text->text_rows==50 && frame->data.text->font_height==8);
         valid=LIB_FALSE;
-        CHECK(kvm_window_render_frame(&frame->frame,pixels,640,400,&valid,&changed));
+        CHECK(kvm_window_render_frame(&frame->frame,pixels,640,400,&valid,&changed,NULL));
         CHECK(pixels[399*640+639]==0x123456);
         CHECK(!frontend_video_begin(&video,2,&text));
         style->font_height=33;
@@ -280,7 +280,7 @@ int main(void)
         CHECK(!frontend_video_data(&video,4,0,payload,text.bytes));
         CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
         valid=LIB_FALSE;
-        CHECK(kvm_window_render_frame(&frame->frame,pixels,640,500,&valid,&changed));
+        CHECK(kvm_window_render_frame(&frame->frame,pixels,640,500,&valid,&changed,NULL));
         CHECK(pixels[19*640+7]==0x123456);
         --text.bytes;
         CHECK(frontend_video_begin(&video,5,&text)==ERROR_INVALID_DATA);
@@ -292,9 +292,9 @@ int main(void)
         CHECK(!frontend_video_begin(&video,6,&text));
         CHECK(!frontend_video_data(&video,6,0,payload,text.bytes));
         CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
-        CHECK(frame->data.text->base.text_rows==50 && frame->data.text->base.font_height==16);
+        CHECK(frame->data.text->text_rows==50 && frame->data.text->font_height==16);
         valid=LIB_FALSE;
-        CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,&changed));
+        CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,&changed,NULL));
         CHECK(pixels[799*640+639]==0x123456);
         free(payload);frontend_video_dispose(&video);
         /* The normal native 16-line font plus a per-cell underline must not
@@ -311,7 +311,7 @@ int main(void)
         CHECK(!frontend_video_data(&video,1,0,payload,text.bytes));
         CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
         valid=LIB_FALSE;
-        CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,&changed));
+        CHECK(kvm_window_render_frame(&frame->frame,pixels,640,800,&valid,&changed,NULL));
         CHECK(pixels[799*640+639]==0xabcdef && pixels[799*640+631]==0);
         CHECK(pixels[798*640+639]==0);
         CHECK(payload[sizeof(*style)+3999*3]==' ' && style->fonts[0][' '][15]==0);
@@ -329,13 +329,13 @@ int main(void)
         CHECK(!frontend_video_data(&video,2,0,payload,text.bytes));
         CHECK(!frontend_window_decode_frame(&video,frame) && !frame->frame.graphics);
         for(unsigned cell=0;cell<512;++cell) {
-            kvm_text_cell mapped=frame->data.text->base.cells[(cell/80)*frame->data.text->base.stride+cell%80];
-            const lib_u8 *font=mapped.glyph_bank ? frame->data.text->secondary_font : frame->data.text->font;
-            CHECK(mapped.foreground==7 && mapped.background==0);
+            kvm_text_cell mapped=frame->data.text->cells[(cell/80)*frame->data.text->stride+cell%80];
+            const lib_u8 *font=kvm_text_symbol(mapped)>=KVM_TEXT_GLYPH_BASE+256 ? frame->data.text->font->secondary : frame->data.text->font->primary;
+            CHECK((kvm_text_attribute(mapped)&255)==7);
             for(unsigned line=0;line<16;++line)
-                CHECK(font[mapped.glyph_index*KVM_WINDOW_FONT_HEIGHT+line]==
+                CHECK(font[(kvm_text_symbol(mapped)&255)*KVM_WINDOW_FONT_HEIGHT+line]==
                     (BYTE)(cell%256+line));
-            CHECK(frame->data.text->base.cells[(cell/80)*frame->data.text->base.stride+cell%80].underline==
+            CHECK((kvm_text_attribute(mapped)>>8)==
                 (cell>=256 ? CONSOLE_TEXT_UNDERLINE : 0));
         }
         /* Styles are stored per cell, so a 513th distinct glyph/style
@@ -359,15 +359,15 @@ int main(void)
     native_cells[5001 * 299 + 5000].Char.UnicodeChar = L' ';
     native_cells[5001 * 299 + 5000].Attributes = 0x23 | COMMON_LVB_UNDERSCORE;
     CHECK(frontend_window_native_frame(&native, native_cells, 5001u * 300u, frame) == ERROR_SUCCESS);
-    CHECK(!frame->frame.graphics && frame->data.text->base.text_columns==1 && frame->data.text->base.text_rows==1);
+    CHECK(!frame->frame.graphics && frame->data.text->text_columns==1 && frame->data.text->text_rows==1);
     valid=LIB_FALSE;
-    CHECK(kvm_window_render_frame(&frame->frame,pixels,8,14,&valid,&changed));
+    CHECK(kvm_window_render_frame(&frame->frame,pixels,8,14,&valid,&changed,NULL));
     CHECK(pixels[0] == 0x050a0f && pixels[13*8] == 0x151617);
     native.screen.dwCursorPosition.X = 5000; native.screen.dwCursorPosition.Y = 299;
     native.cursor.bVisible = TRUE;
     CHECK(frontend_window_native_frame(&native, native_cells, 5001u * 300u, frame) == ERROR_SUCCESS);
-    CHECK(!frame->frame.graphics && frame->data.text->base.cursor_mode==KVM_CURSOR_HOST);
-    CHECK(frame->data.text->base.cursor[0].start==10 && frame->data.text->base.cursor[0].height==4);
+    CHECK(!frame->frame.graphics && frame->data.text->cursor_mode==KVM_CURSOR_HOST);
+    CHECK(frame->data.text->cursor[0].start==10 && frame->data.text->cursor[0].height==4);
     CHECK(frontend_window_native_frame(&native, native_cells, 1, frame) == ERROR_INVALID_DATA && !(kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK));
     /* Large backing buffers and large visible viewports are distinct. */
     native.cursor.bVisible = FALSE;
@@ -377,16 +377,16 @@ int main(void)
     native_cells[5001 * 53 + 159].Char.UnicodeChar = L' ';
     native_cells[5001 * 53 + 159].Attributes = 0x23 | COMMON_LVB_UNDERSCORE;
     CHECK(frontend_window_native_frame(&native, native_cells, 5001u * 300u, frame) == ERROR_SUCCESS);
-    CHECK((kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK) && !frame->frame.graphics && frame->data.text->base.text_columns==160 &&
-        frame->data.text->base.text_rows==54);
+    CHECK((kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK) && !frame->frame.graphics && frame->data.text->text_columns==160 &&
+        frame->data.text->text_rows==54);
     valid=LIB_FALSE;
-    CHECK(kvm_window_render_frame(&frame->frame,pixels,1280,756,&valid,&changed));
+    CHECK(kvm_window_render_frame(&frame->frame,pixels,1280,756,&valid,&changed,NULL));
     CHECK(pixels[755 * 1280 + 1279] == 0x151617);
     native.screen.srWindow.Right=119;native.screen.srWindow.Bottom=29;
     native.screen.dwCursorPosition=(COORD){4,2};native.cursor.bVisible=TRUE;
     CHECK(frontend_window_native_frame(&native,native_cells,5001u*300u,frame)==ERROR_SUCCESS);
-    CHECK(!frame->frame.graphics && frame->data.text->base.text_columns==120 &&
-        frame->data.text->base.text_rows==30 && frame->data.text->base.cursor_mode==KVM_CURSOR_HOST);
+    CHECK(!frame->frame.graphics && frame->data.text->text_columns==120 &&
+        frame->data.text->text_rows==30 && frame->data.text->cursor_mode==KVM_CURSOR_HOST);
     {
         kvm_window_rect display={0,0,960,420},cursor_rect;
         CHECK(kvm_window_cursor_rect(&frame->frame,&display,&cursor_rect));
@@ -396,8 +396,8 @@ int main(void)
     native.screen.srWindow.Right=159;native.screen.srWindow.Bottom=95;
     native.cursor.bVisible=FALSE;
     CHECK(frontend_window_native_frame(&native,native_cells,5001u*300u,frame)==ERROR_SUCCESS);
-    CHECK(!frame->frame.graphics && frame->data.text->base.text_columns==160 &&
-        frame->data.text->base.text_rows==96);
+    CHECK(!frame->frame.graphics && frame->data.text->text_columns==160 &&
+        frame->data.text->text_rows==96);
     native.screen.srWindow.Right = 160;
     CHECK(frontend_window_native_frame(&native, native_cells, 5001u * 300u, frame) == ERROR_NOT_SUPPORTED && !(kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK));
     native.screen.srWindow.Right = 159;
@@ -426,7 +426,7 @@ int main(void)
         CHECK(cursors[0].top==32 && cursors[0].bottom==34 &&
             cursors[1].top==62 && cursors[1].bottom==64);
         valid=LIB_FALSE;
-        CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed));
+        CHECK(kvm_window_render_frame(&frame->frame,pixels,width,height,&valid,&changed,NULL));
         CHECK(pixels[63*width+8]==0xffffff && pixels[32*width+8]==0);
         free(payload);frontend_video_dispose(&video);
     }

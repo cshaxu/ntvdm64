@@ -134,13 +134,13 @@ static void native_tests(BOOL cooked)
     event.data.key.key='B';event.data.key.scan_code=0x30;
     translate(&state,&event,SHIFT_PRESSED,layout,&physical,records,&count);
     assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==L'B');line[1]=records[0];
-    event.data.key.key=BASE_KEY_ENTER;event.data.key.scan_code=0x1c;
+    event.data.key.key=LIB_KEY_ENTER;event.data.key.scan_code=0x1c;
     translate(&state,&event,0,layout,&physical,records,&count);
     assert(count==1 && records[0].Event.KeyEvent.uChar.UnicodeChar==L'\r');line[2]=records[0];
     event.data.key.pressed=FALSE;
     translate(&state,&event,0,layout,&physical,records,&count);
     assert(count==1 && !records[0].Event.KeyEvent.bKeyDown && !records[0].Event.KeyEvent.uChar.UnicodeChar);
-    event.type=KVM_EVENT_TEXT;event.data.text.scalar=0x1f600;
+    event=(kvm_input_event){.type=KVM_EVENT_KEY};event.data.key.scalar=0x1f600;
     assert(!frontend_console_keyboard_records(&state,&event,&physical,layout,records,&count));
     assert(count==2 && records[0].Event.KeyEvent.uChar.UnicodeChar==0xd83d && records[1].Event.KeyEvent.uChar.UnicodeChar==0xde00);
     assert(!frontend_console_keyboard_reset(&state));
@@ -204,10 +204,17 @@ static void native_tests(BOOL cooked)
     puts("PASS native layout characters, key-up, supplementary Unicode; DOS records unchanged");
 }
 
+/* INPUT_RECORD has padding between the discriminator and the union. */
+static void same_key(const INPUT_RECORD *a,const INPUT_RECORD *b)
+{
+    assert(a->EventType==KEY_EVENT && b->EventType==KEY_EVENT);
+    assert(!memcmp(&a->Event.KeyEvent,&b->Event.KeyEvent,sizeof(KEY_EVENT_RECORD)));
+}
 static void console_shortcut_tests(void)
 {
     const DWORD ctrl = LEFT_CTRL_PRESSED, alt = LEFT_ALT_PRESSED;
-    INPUT_RECORD output[12], keys[] = {
+    returned_input returned={0};
+    INPUT_RECORD *output=returned.records, keys[] = {
         {KEY_EVENT, {.KeyEvent={TRUE,1,VK_CONTROL,0x1d,{0},ctrl}}},
         {KEY_EVENT, {.KeyEvent={TRUE,1,VK_MENU,0x38,{0},ctrl|alt}}},
         {KEY_EVENT, {.KeyEvent={TRUE,3,'I',0x17,{0},ctrl|alt}}},
@@ -216,35 +223,50 @@ static void console_shortcut_tests(void)
         {KEY_EVENT, {.KeyEvent={FALSE,1,VK_CONTROL,0x1d,{0},0}}}
     };
     frontend_console_keys state;
-    frontend_console_batch batch = {&state,output};
+    frontend_console_batch batch = {&state,returned_sink,&returned};
     unsigned i;
     frontend_console_keys_init(&state);
     for (i=0; i<2; ++i) assert(!frontend_console_key(&batch,&keys[i]));
-    assert(batch.next==output && !batch.window);
+    assert(!returned.count && !batch.window);
     /* Next read, including an auto-repeat. No make or break escapes. */
-    batch=(frontend_console_batch){&state,output};
+    batch=(frontend_console_batch){&state,returned_sink,&returned};
     assert(!frontend_console_key(&batch,&keys[2]));
-    assert(!batch.window && batch.next==output);
+    assert(!batch.window && !returned.count);
     for (i=2; i<ARRAYSIZE(keys); ++i) assert(!frontend_console_key(&batch,&keys[i]));
-    assert(batch.window && batch.next==output && !state.matcher.held_count);
+    assert(batch.window && !returned.count && !state.matcher.held_count);
 
     /* An ordinary Ctrl+Alt chord must retain its native text and repeat count. */
     keys[2].Event.KeyEvent.wVirtualKeyCode=keys[3].Event.KeyEvent.wVirtualKeyCode='X';
     keys[2].Event.KeyEvent.wVirtualScanCode=keys[3].Event.KeyEvent.wVirtualScanCode=0x2d;
     keys[2].Event.KeyEvent.uChar.UnicodeChar=0x20ac;
-    batch=(frontend_console_batch){&state,output};
+    batch=(frontend_console_batch){&state,returned_sink,&returned};
     for (i=0; i<ARRAYSIZE(keys); ++i) assert(!frontend_console_key(&batch,&keys[i]));
-    assert(!batch.window && batch.next==output+ARRAYSIZE(keys) && !memcmp(keys,output,sizeof(keys)));
+    assert(!batch.window && returned.count==ARRAYSIZE(keys));
+    for(i=0;i<returned.count;i++)same_key(keys+i,output+i);
 
+    /* A held prefix can span reads. Each replay keeps its own native fields. */
+    returned.count=0;
+    INPUT_RECORD repeat=keys[0];
+    repeat.Event.KeyEvent.wRepeatCount=5;
+    repeat.Event.KeyEvent.dwControlKeyState|=NUMLOCK_ON;
+    assert(!frontend_console_key(&batch,&keys[0]));
+    assert(!frontend_console_key(&batch,&repeat) && !returned.count);
+    assert(!frontend_console_key(&batch,&keys[5]) && returned.count==3);
+    same_key(output,keys);
+    same_key(output+1,&repeat);
+    same_key(output+2,&keys[5]);
+
+    returned.count=0;
     /* Alt alone still opens a guest menu. Source loss cancels a pending make. */
     keys[1].Event.KeyEvent.dwControlKeyState=RIGHT_ALT_PRESSED|ENHANCED_KEY;
     keys[4].Event.KeyEvent.dwControlKeyState=ENHANCED_KEY;
-    batch=(frontend_console_batch){&state,output};
+    batch=(frontend_console_batch){&state,returned_sink,&returned};
     assert(!frontend_console_key(&batch,&keys[0]));
     kvm_hotkey_matcher_discard(&state.matcher);
-    assert(!frontend_console_key(&batch,&keys[1]) && batch.next==output);
-    assert(!frontend_console_key(&batch,&keys[4]) && batch.next==output+2);
-    assert(!memcmp(output,&keys[1],sizeof(*output)) && !memcmp(output+1,&keys[4],sizeof(*output)));
+    assert(!frontend_console_key(&batch,&keys[1]) && !returned.count);
+    assert(!frontend_console_key(&batch,&keys[4]) && returned.count==2);
+    same_key(output,&keys[1]);
+    same_key(output+1,&keys[4]);
     kvm_hotkey_matcher_discard(&state.matcher);
 }
 
@@ -315,21 +337,21 @@ int main(int argc,char **argv)
     event.data.key.pressed = 0;
     assert(frontend_window_keyboard_record(&event, 0, layout, &record));
     assert(!record.Event.KeyEvent.bKeyDown && record.Event.KeyEvent.wRepeatCount == 1);
-    event.data.key.key = BASE_KEY_CONTROL;
+    event.data.key.key = LIB_KEY_CONTROL;
     event.data.key.scan_code = 0x1d;
-    event.data.key.flags = BASE_KEY_FLAG_EXTENDED;
+    event.data.key.flags = LIB_KEY_FLAG_EXTENDED;
     event.data.key.pressed = 1;
     assert(frontend_window_keyboard_record(&event, RIGHT_CTRL_PRESSED, layout, &record));
     assert(record.Event.KeyEvent.wVirtualKeyCode == VK_CONTROL);
     assert(record.Event.KeyEvent.dwControlKeyState == (RIGHT_CTRL_PRESSED | ENHANCED_KEY));
-    event.data.key.key = BASE_KEY_ALT;
+    event.data.key.key = LIB_KEY_ALT;
     event.data.key.scan_code = 0x38;
     assert(frontend_window_keyboard_record(&event, RIGHT_ALT_PRESSED | LEFT_CTRL_PRESSED,
         layout, &record));
     assert(record.Event.KeyEvent.wVirtualKeyCode == VK_MENU);
     assert(record.Event.KeyEvent.dwControlKeyState ==
         (RIGHT_ALT_PRESSED | LEFT_CTRL_PRESSED | ENHANCED_KEY));
-    event.data.key.key = BASE_KEY_BREAK;
+    event.data.key.key = LIB_KEY_BREAK;
     event.data.key.scan_code = 0x46;
     assert(frontend_window_keyboard_record(&event, LEFT_CTRL_PRESSED, layout, &record));
     assert(record.Event.KeyEvent.wVirtualKeyCode == VK_CANCEL &&
@@ -338,15 +360,15 @@ int main(int argc,char **argv)
     event.data.key.pressed = 0;
     assert(frontend_window_keyboard_record(&event, LEFT_CTRL_PRESSED, layout, &record));
     assert(record.Event.KeyEvent.wVirtualKeyCode == VK_CANCEL && !record.Event.KeyEvent.bKeyDown);
-    event.data.key.key = BASE_KEY_PAUSE;
+    event.data.key.key = LIB_KEY_PAUSE;
     event.data.key.scan_code = 0x45;
     event.data.key.flags = 0;
     event.data.key.pressed = 1;
     assert(frontend_window_keyboard_record(&event, 0, layout, &record));
     assert(record.Event.KeyEvent.wVirtualKeyCode == VK_PAUSE &&
         record.Event.KeyEvent.wVirtualScanCode == 0x45 && !record.Event.KeyEvent.dwControlKeyState);
-    event.type = KVM_EVENT_TEXT;
-    event.data.text.scalar = 0x00e9;
+    event=(kvm_input_event){.type=KVM_EVENT_KEY};
+    event.data.key.scalar = 0x00e9;
     {
         frontend_keyboard_delivery delivery={0};
         frontend_window_input input={.event=event,.keyboard_layout=layout};
@@ -362,10 +384,10 @@ int main(int argc,char **argv)
     ZeroMemory(&event, sizeof(event));
     event.type = KVM_EVENT_KEY;
     event.source_identity = 17;
-    event.data.key.modifiers = BASE_KEY_MODIFIER_CONTROL;
-    event.data.key.key = BASE_KEY_CONTROL;
+    event.data.key.modifiers = LIB_KEY_MODIFIER_CONTROL;
+    event.data.key.key = LIB_KEY_CONTROL;
     event.data.key.scan_code = 0x1d;
-    event.data.key.flags = BASE_KEY_FLAG_EXTENDED;
+    event.data.key.flags = LIB_KEY_FLAG_EXTENDED;
     event.data.key.pressed = 1;
     assert(accept_key(&state, &event, RIGHT_CTRL_PRESSED | NUMLOCK_ON, layout, &record));
     assert(accept_key(&state, &event, RIGHT_CTRL_PRESSED | NUMLOCK_ON, layout, &record));
@@ -389,11 +411,11 @@ int main(int argc,char **argv)
     assert(accept_key(&state, &event, 0, layout, &record));
     assert(!frontend_window_keyboard_release_next(&state, &record)); /* No duplicate break. */
     event.source_identity = 19;
-    event.data.key.key = BASE_KEY_SHIFT;
+    event.data.key.key = LIB_KEY_SHIFT;
     event.data.key.scan_code = 0x2a;
     event.data.key.flags = 0;
     event.data.key.pressed = 1;
-    event.data.key.modifiers = BASE_KEY_MODIFIER_SHIFT;
+    event.data.key.modifiers = LIB_KEY_MODIFIER_SHIFT;
     frontend_window_input_queue queue;
     frontend_window_input copy;
     BOOL queued;
@@ -405,10 +427,10 @@ int main(int argc,char **argv)
     assert(frontend_window_input_queue_push(&queue,&event,&queued) && queued && frontend_window_input_queue_pop(&queue,&copy));
     assert(!(copy.control_state&SHIFT_PRESSED));
     event.data.key.scan_code=0x1d;
-    event.data.key.key=BASE_KEY_CONTROL;
-    event.data.key.flags=BASE_KEY_FLAG_EXTENDED;
+    event.data.key.key=LIB_KEY_CONTROL;
+    event.data.key.flags=LIB_KEY_FLAG_EXTENDED;
     event.data.key.pressed=1;
-    event.data.key.modifiers=BASE_KEY_MODIFIER_CONTROL;
+    event.data.key.modifiers=LIB_KEY_MODIFIER_CONTROL;
     assert(frontend_window_input_queue_push(&queue,&event,&queued) && queued && frontend_window_input_queue_pop(&queue,&copy));
     assert((copy.control_state&(LEFT_CTRL_PRESSED|RIGHT_CTRL_PRESSED))==RIGHT_CTRL_PRESSED);
 
@@ -418,14 +440,14 @@ int main(int argc,char **argv)
         frontend_keyboard_delivery delivery={0};frontend_window_input input={0};
         returned_input output={0};
         input.keyboard_layout=layout;input.event.source_identity=73;
-        input.event.type=KVM_EVENT_TEXT;input.event.data.text.scalar=0x1f600;
+        input.event.type=KVM_EVENT_KEY;input.event.data.key.scalar=0x1f600;
         assert(!frontend_keyboard_dispatch(&delivery,&input,returned_sink,&output));
         assert(output.count==2 && output.records[0].Event.KeyEvent.wVirtualKeyCode==VK_PACKET &&
             output.records[0].Event.KeyEvent.uChar.UnicodeChar==0xd83d &&
             output.records[1].Event.KeyEvent.uChar.UnicodeChar==0xde00);
         input.event.source_identity=74;
         assert(frontend_keyboard_dispatch(&delivery,&input,returned_sink,&output)==ERROR_INVALID_STATE);
-        input.event.source_identity=73;input.event.data.text.scalar=0xd800;
+        input.event.source_identity=73;input.event.data.key.scalar=0xd800;
         assert(frontend_keyboard_dispatch(&delivery,&input,returned_sink,&output)==ERROR_NO_UNICODE_TRANSLATION);
         assert(output.count==2);
         assert(!frontend_console_keyboard_reset(&delivery.console_records));

@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <windows.h>
-#include "lib-nxvm/lib/kvm-window/render.h"
+#include "kvm/window/render.h"
 
 #define SAMPLES 240u
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"FAIL line %u error %lu\n",__LINE__,GetLastError());return 1;} } while(0)
@@ -25,13 +25,13 @@ int main(void)
     unsigned i;
     CHECK(frame && surface && QueryPerformanceFrequency(&frequency));
     CHECK(kvm_window_frame_prepare_graphics(frame,width,height,width)==LIB_STATUS_OK);
-    CHECK(kvm_window_render_frame(&frame->frame,surface,width,height,&valid,&changed));
+    CHECK(kvm_window_render_frame(&frame->frame,surface,width,height,&valid,&changed,NULL));
     for(i=0;i<SAMPLES;++i) {
         /* One changing pixel models a software-pointer move.  Rendering still
          * traverses the complete graphics surface to establish its damage. */
         frame->data.graphics->pixels[(i*7919u)%((size_t)width*height)]^=0x00ffffffu;
         CHECK(QueryPerformanceCounter(&start));
-        CHECK(kvm_window_render_frame(&frame->frame,surface,width,height,&valid,&changed));
+        CHECK(kvm_window_render_frame(&frame->frame,surface,width,height,&valid,&changed,NULL));
         CHECK(QueryPerformanceCounter(&end));
         samples[i]=(unsigned __int64)(end.QuadPart-start.QuadPart)*1000000u/frequency.QuadPart;
         total+=samples[i];

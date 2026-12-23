@@ -38,14 +38,14 @@ static lib_bool input(void *context,const frontend_window_input *copied)
     observations *seen=context;
     const kvm_input_event *event=&copied->event;
     if(!seen->consumer_thread)seen->consumer_thread=GetCurrentThreadId();
-    if(seen->consumer_thread!=GetCurrentThreadId() || event->source)return LIB_FALSE;
+    if(seen->consumer_thread!=GetCurrentThreadId())return LIB_FALSE;
     if(event->type==KVM_EVENT_SOURCE_RETIRED)InterlockedIncrement(&seen->retired);
-    if(event->type==KVM_EVENT_KEY && event->data.key.key==BASE_KEY_ENTER) {
+    if(event->type==KVM_EVENT_KEY && event->data.key.key==LIB_KEY_ENTER) {
         if(event->data.key.pressed) ++seen->enter_down;
         else ++seen->enter_up;
         seen->chord_sequence=seen->chord_sequence*5u+(event->data.key.pressed ? 2u : 3u);
     }
-    if(event->type==KVM_EVENT_KEY && event->data.key.key==BASE_KEY_ALT) {
+    if(event->type==KVM_EVENT_KEY && event->data.key.key==LIB_KEY_ALT) {
         if(event->data.key.pressed) ++seen->alt_down;
         else ++seen->alt_up;
         seen->chord_sequence=seen->chord_sequence*5u+(event->data.key.pressed ? 1u : 4u);
@@ -184,23 +184,24 @@ int main(int argc,char **argv)
         BOOL queued;
         frontend_window_input copy;kvm_input_event event={0};unsigned i;
         frontend_window_input_queue_create(&queue);
-        event.type=KVM_EVENT_KEY;event.source=&queue;event.source_identity=77;
+        event.type=KVM_EVENT_KEY;event.source_identity=77;
         for(i=0;i<FRONTEND_WINDOW_INPUT_CAPACITY;++i) {
             event.data.key.scan_code=(lib_u16)i;
             CHECK(frontend_window_input_queue_push(&queue,&event,&queued) && queued);
         }
         CHECK(!frontend_window_input_queue_push(&queue,&event,&queued) && GetLastError()==ERROR_BUFFER_OVERFLOW);
+        event.source_identity=0;
         for(i=0;i<FRONTEND_WINDOW_INPUT_CAPACITY;++i) {
             CHECK(frontend_window_input_queue_pop(&queue,&copy));
-            CHECK(copy.event.source==NULL && copy.event.source_identity==77 && copy.event.data.key.scan_code==i);
+            CHECK(copy.event.source_identity==77 && copy.event.data.key.scan_code==i);
             CHECK(copy.keyboard_layout && copy.ui_thread_id==GetCurrentThreadId());
         }
         CHECK(!frontend_window_input_queue_pop(&queue,&copy) && GetLastError()==ERROR_NO_DATA);
         puts("PASS copied FIFO order, UI-time layout, overflow rejection, queue drain and no borrowed source pointer");
     }
     CHECK(frame);
-    CHECK(kvm_window_frame_prepare_text(frame,80,50,80)==LIB_STATUS_OK);
-    frame->data.text->base.font_height=8;
+    CHECK(kvm_window_frame_prepare_text(frame,80,50,80,LIB_TRUE)==LIB_STATUS_OK);
+    frame->data.text->font_height=8;
     CHECK(!frontend_window_create(&a,&ca,"Frontend controller A"));
     CHECK(!frontend_window_create(&b,&cb,"Frontend controller B"));
     CHECK(frontend_window_mode(a)==FRONTEND_DISPLAY_CONSOLE);

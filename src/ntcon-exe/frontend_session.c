@@ -5,7 +5,7 @@
 #include "window_mouse.h"
 #include "window_frame.h"
 #include "common/protocol/frontend_lifecycle.h"
-#include "lib-nxvm/lib/kvm-window/render.h"
+#include "kvm/window/render.h"
 #include "compat/include/console_grid.h"
 #include <stdlib.h>
 
@@ -94,17 +94,16 @@ static DWORD collect_console(frontend_session *s)
 {
     typedef BOOL (WINAPI *reader)(HANDLE,INPUT_RECORD *,DWORD,DWORD *,USHORT);
     reader read_now=(reader)GetProcAddress(GetModuleHandleW(L"kernel32.dll"),"ReadConsoleInputExW");
-    frontend_console_batch b={&s->console_keys};
+    frontend_console_batch b={&s->console_keys,accept_input,s};
     DWORD pending,n,error;
     if(!read_now)return ERROR_CALL_NOT_IMPLEMENTED;
     if(!GetNumberOfConsoleInputEvents(s->console_input,&pending))return GetLastError();
     while(pending){
-        INPUT_RECORD raw[64],out[68];
+        INPUT_RECORD raw[64];
         if(!read_now(s->console_input,raw,min(pending,64),&n,2))return GetLastError();
         if(!n)break;
         pending-=n;
         if(s->window_active)continue;
-        b.next=out;
         for(DWORD i=0;i<n;i++){
             INPUT_RECORD *r=raw+i;
             switch(r->EventType){
@@ -127,9 +126,8 @@ static DWORD collect_console(frontend_session *s)
                 r->Event.MouseEvent.dwMousePosition=(COORD){p.X+s->logical_window.Left,p.Y+s->logical_window.Top};
                 break;
             }}
-            *b.next++=*r;
+            if((error=accept_input(s,r,1)))return error;
         }
-        if((error=accept_input(s,out,(DWORD)(b.next-out))))return error;
     }
     return b.window ? frontend_session_display(s,TRUE) : 0;
 }

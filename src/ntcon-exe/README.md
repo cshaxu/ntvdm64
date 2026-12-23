@@ -31,17 +31,9 @@ NTVDM owns DOS and WOW execution. The launcher has no direct frontend IPC.
   queue records UI-thread state. Keyboard and mouse adapters preserve
   source retirement, capture, dead keys and visibility transitions.
 
-The two JSON manifests record dependency provenance. The retired libvterm
-research archive has no product link edge. See the [S14 evidence](../../docs/etc/evidence/t513-s14.md)
-for the active implementation and validation scope.
-
-## Window library import
-
-The import manifest pins all four SoftPC modules at
-5e51175bf2cfcb51e8e8fce2f595236e0491025c. CMake selects 19 Win32
-production units and exports the platform headers as os_*_interface.h.
-Source and upstream tests retain their original bytes. Linux providers
-are present for provenance only. The sibling checkout is never required.
+Shared Lib and KVM are exact SoftPC imports from
+b1e72c7ba0983c043c4b86f0879a1c40751d3522. The four source and test
+manifests are verified locally. No sibling checkout is required.
 
 Ctrl+Alt+I switches between Console and Window on release. Graphics
 still requires a Window. Ctrl+Alt+F toggles the active Window between

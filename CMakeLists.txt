@@ -22,10 +22,14 @@ endif()
 set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}" CACHE STRING "Repository-local optional cache" FORCE)
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 include(test/integration/setup/wow-message-probes.cmake)
-include_directories("${CMAKE_CURRENT_SOURCE_DIR}/src/lib-nxvm")
 enable_testing()
 add_subdirectory(test/lib-win32 shared-tests EXCLUDE_FROM_ALL)
-add_subdirectory(test/lib-nxvm nxvm-tests EXCLUDE_FROM_ALL)
+include(tools/build/SharedKvm.cmake)
+add_subdirectory(test/lib lib-tests EXCLUDE_FROM_ALL)
+# Keep rpcndr.h's "small" macro out of the upstream directory fixture.
+target_compile_definitions(lib-test-base-process_directory PRIVATE WIN32_LEAN_AND_MEAN)
+add_subdirectory(test/kvm kvm-tests EXCLUDE_FROM_ALL)
+add_subdirectory(test/support/shared-kvm shared-frontend EXCLUDE_FROM_ALL)
 add_subdirectory(test/mvdm-host/softpc.new/base/ccpu386 ccpu-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/mvdm-host/dos dos-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntvdm-exe/softpc softpc-tests EXCLUDE_FROM_ALL)
@@ -33,7 +37,7 @@ add_subdirectory(test/ntvdm-exe/command command-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/compat compat-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntmon-exe ntmon-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/run16-exe run16-tests EXCLUDE_FROM_ALL)
-set(unit_inputs shared-win32-unit-test-binaries shared-nxvm-tests ccpu-bios-width-test
+set(unit_inputs shared-win32-unit-test-binaries shared-lib-tests shared-kvm-tests ccpu-bios-width-test
   dos-service-test
   mvdm-vm-notification-test ntvdm-vm-executor-test mvdm-vm-execute-test
   mvdm-vm-ingress-test mvdm-vm-wake-test guest-fs-instances-test

@@ -466,8 +466,6 @@ function recordIsolatedInputs(runtime, evidence) {
 async function runIndependentControlGates(gate) {
     if (Suite === 'Product') return;
     if (Suite === 'Full') {
-        if (includesOwner('compat')) await gate('library-boundary', () => node('tools/audit/verify-library-build-boundary.mjs', [],
-            { stdout: report('library-boundary.txt') }));
         await gate('wow-controls', () => node('test/integration/observation/verify-wow-control-boundaries.mjs',
             ['--evidence-root', report('wow-controls')], { stdout: report('wow-controls.txt'), timeout: 900000 }));
         await gate('wow-window-borrow', () => node('test/integration/observation/verify-wow-task-lifecycle.mjs',
@@ -707,6 +705,12 @@ try {
         // Relocation reads immutable install files and uses only its own output.
         await join([runRelocation(setupGate), checkedLanes(),
             rpc.then(() => join([runSetupGates(setupGate, group, runtime), controls()]))]);
+        // Shared integration owns the MIDI endpoint and both CTest build trees.
+        if (Suite === 'Full' && includesOwner('compat')) await setupGate('library-boundary', async () => {
+            await node('tools/audit/verify-library-build-boundary.mjs', [], { stdout: report('library-boundary.txt') });
+            if (includesOwner('kvm')) await node('test/integration/verify-shared-kvm.mjs',
+                [...observerArgs, '--output-root', report('shared-kvm')], { stdout: report('shared-kvm.txt'), timeout: 900000 });
+        });
         // Keep startup playback off the other audio and compiler lanes.
         for (const [version, root] of [['95', path.dirname(Win95InstallRoot)],
             ['98', path.dirname(defaultGuestInstallRoots['98'])], ['me', 'O:/WMEC']]) {

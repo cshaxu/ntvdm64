@@ -46,6 +46,11 @@ static BOOL observer_text_read(HANDLE output, HWND window, DWORD expected_pid,
                 observer_read_bytes(process,first.text.cells,check,bytes) &&
                 !memcmp(cells,check,bytes) && observer_window_frame_read(process,window,&second) &&
                 !memcmp(&first,&second,sizeof(first))) {
+                kvm_text_font font;
+                if(first.text.font) {
+                    if(!observer_read_bytes(process,first.text.font,&font,sizeof(font)))goto done;
+                    first.text.font=&font;
+                }
                 first.text.cells=cells;
                 if(kvm_text_frame_validate(&first.text)!=LIB_STATUS_OK)goto done;
                 view->columns = first.text.text_columns;
@@ -55,7 +60,7 @@ static BOOL observer_text_read(HANDLE output, HWND window, DWORD expected_pid,
                 for (y = 0; y < view->rows; ++y)
                     for (x = 0; x < view->columns; ++x)
                         view->cells[y * view->columns + x] =
-                            (char)cells[y * first.text.stride + x].glyph_index;
+                            observer_ascii(cells[y * first.text.stride + x]);
                 ok = TRUE;
             }
         }

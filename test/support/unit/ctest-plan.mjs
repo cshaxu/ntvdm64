@@ -11,7 +11,12 @@ export function ctestPlan({ tests, backtraceGraph: { files, nodes } }, includesO
         assert(typeof name === 'string' && name && !/[\r\n]/.test(name) && !seen.has(name),
             'Invalid or duplicate CTest registration: ' + name);
         seen.add(name);
-        const source = files[nodes[backtrace].file];
+        // Both upstream corpora register via test/lib/support/register.cmake.
+        // Recover the owning CMakeLists instead of charging KVM cases to Lib.
+        let node = nodes[backtrace];
+        while (node.parent !== undefined && /[\\/]test[\\/]lib[\\/]support[\\/]register\.cmake$/.test(files[node.file]))
+            node = nodes[node.parent];
+        const source = files[node.file];
         if (!owners.has(source)) {
             const [root, owner] = path.relative(repo, source).split(path.sep);
             assert(root === 'test' && owner && fs.existsSync(path.join(repo, 'src', owner)),

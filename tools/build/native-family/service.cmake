@@ -1,5 +1,5 @@
 # Explicit source and link composition; no reference graph is consumed.
-set(native_flags "${family_flags} /I \"${NTVDM_REPO}/src/lib-nxvm\" /I \"${NTVDM_REPO}/src\" /I obj/basesrv /we4312 /FI \"${NTVDM_REPO}/src/compat/private/nt.h\"")
+set(native_flags "${family_flags} /I \"${NTVDM_REPO}/src\" /I obj/basesrv /we4312 /FI \"${NTVDM_REPO}/src/compat/private/nt.h\"")
 include(base-srv.cmake)
 family_unit("obj/basesrv/entry.obj" "${NTVDM_REPO}/src/ntsrv-exe/main.c" "${native_flags} /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/basesrv/stub.obj" "obj/basesrv/service_s.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")

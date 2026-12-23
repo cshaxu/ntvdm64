@@ -1,6 +1,6 @@
 #pragma once
 #include <windows.h>
-#include "lib-nxvm/lib/kvm-base/event_interface.h"
+#include "kvm/types/event_interface.h"
 
 #define FRONTEND_WINDOW_INPUT_CAPACITY 256u
 typedef struct frontend_window_input {

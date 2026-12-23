@@ -1,0 +1,6 @@
+file(READ "${map}" symbols)
+foreach(archive IN LISTS archives)
+  if(NOT symbols MATCHES "[ \t]${archive}([.]lib)?:[^ \r\n]+[.]obj")
+    message(FATAL_ERROR "Missing MSVC archive in frontend: ${archive}")
+  endif()
+endforeach()

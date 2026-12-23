@@ -63,7 +63,7 @@ int main(int argc,char **argv){
                 if(cells && count<=sample.text.capacity && observer_read_bytes(target,sample.text.cells,cells,count*sizeof(*cells))){
                     fprintf(report,"text %u %u\n",sample.text.text_columns,sample.text.text_rows);
                     for(unsigned y=0;y<sample.text.text_rows;y++){for(unsigned x=0;x<sample.text.text_columns;x++){
-                        unsigned c=cells[y*sample.text.stride+x].glyph_index;fputc(c>=32 && c<127?c:'.',report);
+                        unsigned c=observer_ascii(cells[y*sample.text.stride+x]);fputc(c>=32 && c<127?c:'.',report);
                     }fputc('\n',report);}result=0;
                 }free(cells);
             }

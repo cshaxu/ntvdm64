@@ -1,5 +1,5 @@
 # Project-owned conversions compile as C11 without forcing the XP worker headers.
-set(binding_flags "/nologo /TC /c /MT /O2 /std:c11 /Gy /Gw /W4 /we4013 /we4028 /I\"${NTVDM_REPO}/src\" /I\"${NTVDM_REPO}/src/lib-nxvm\"")
+set(binding_flags "/nologo /TC /c /MT /O2 /std:c11 /Gy /Gw /W4 /we4013 /we4028 /I\"${NTVDM_REPO}/src\"")
 foreach(binding IN ITEMS
     address arena ccpu_host command command_capture
     command_request command_vm_capture console_file console_win32 console_window

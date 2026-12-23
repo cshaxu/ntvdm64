@@ -2,28 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T514 S2** — Shared Lib/KVM migration and NTCON reconstruction.
+**Active: M0 T514 S3** — Shared Lib/KVM migration and NTCON reconstruction.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T514 S2 Ordinary Mode, P1 |
+| Identifier Mode | M0 T514 S3 Ordinary Mode, P1 |
 | Candidate Proposal | [Shared Lib/KVM and NTCON](../proposals/proposal-shared-lib-kvm-001.md) |
 | Admission And Approval | Owner directed this task ahead of queued work and authorized S1–S8. |
-| Objective | Import four exact shared trees and replace their production and test build graph. |
+| Objective | Reconstruct NTCON from an empty directory using one KVM session and publisher. |
 | Non-goals | No emulator import, local upstream patches, mirror changes or product ownership in B/C1. |
-| Reference Baseline | 0d7b5ccd0b, SoftPC b1e72c7ba0983c043c4b86f0879a1c40751d3522. |
+| Reference Baseline | S2 package t514s2e, SoftPC b1e72c7ba0983c043c4b86f0879a1c40751d3522. |
 | Files And ABI Surface | Shared Lib/KVM, NTCON, worker and frontend I/O, build, tests and governance. |
 | Applicable Rules | Eight quality principles, zero upstream drift, independent builds, scoped delivery. |
-| Verification | Pin, trees, LF, manifests, architecture-specific targets, host contracts and coverage inventory. |
+| Verification | Physical viewport, cursor and repaint witness, service and channel lifetimes, host contracts. |
 | Expected Markers | Reproducible inputs and explicit owners for each service, witness and transition. |
 | Asset Needs | Frozen Git objects for import only, released images and isolated guest copies. |
 | Reporting Requirements | [S1 audit](../proposals/proposal-shared-lib-kvm-001.md#s1-baseline), separate shared and local costs and measured performance. |
 | Stop Conditions | Unresolved shared defects, coverage loss, disk floor or ownership conflicts. |
-| Exit Criteria | Exact trees and manifests, independent build and test registration, no obsolete imports. |
+| Exit Criteria | One physical KVM implementation with equivalent display, hotkeys and root restore. |
 | Original Owner Request | Replace lib-nxvm, rebuild NTCON from empty, unify text production and deliver through standard scripts. |
 | Similar-Issue Sweep | Native and embedded consumers, hotkeys, acknowledgements, guest fonts and worker changes. |
+
+## S2 Closure Record
+
+[Exact import and build](../etc/evidence/t514-s1.md) verified at the
+approved pin. Large from-A t514s2e passed 47/47 with both destinations
+verified. S3 P1 isolated a viewport mismatch before production cutover.
 
 ## S1 Closure Record
 
