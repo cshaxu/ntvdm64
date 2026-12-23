@@ -2,28 +2,28 @@
 
 ## Current Work
 
-**Active: M0 T513 S40** — final reconciliation, planning only.
+**Active: M0 T513 S40** — INSIGNIA.386 contract review.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S40 Ordinary Mode, P1 scope only |
+| Identifier Mode | M0 T513 S40 Ordinary Mode, P1 audit |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner transferred the lib-win32 rebuild to queue position 2. |
-| Objective | Reconcile T513 reviews, graph, costs, performance and remaining gaps. |
-| Non-goals | No queued driver or library rebuilds. |
-| Reference Baseline | d8c7258163 and [S39](#s39-closure-record). |
-| Files And ABI Surface | Review records and accepted production contracts. |
-| Applicable Rules | Layer dependencies, seven quality rules and evidence governance. |
-| Verification | Check scope, links and governance. Reuse matching delivery evidence. |
-| Expected Markers | Distinguish completed reviews from queued work. |
-| Asset Needs | Existing evidence only. |
-| Reporting Requirements | Size, mirror deltas, timings, verification and unresolved edges. |
-| Stop Conditions | No production changes or owner acceptance implied by transfer. |
-| Exit Criteria | Final reconciliation and owner acceptance remain pending. |
-| Original Owner Request | Transfer lib-win32 to the second queued package. |
-| Similar-Issue Sweep | Keep both deferred packages separate from T513 acceptance. |
+| Admission And Approval | Owner returned both shared drivers to T513 before final review. |
+| Objective | Derive minimal INSIGNIA responsibilities from VMM and NIDDB contracts. |
+| Non-goals | No queued drivers, lib-win32 rebuild or host changes. |
+| Reference Baseline | d113590143 and [S39](#s39-closure-record). |
+| Files And ABI Surface | insignia.asm, VMM events, BOP B1 and original device instances. |
+| Applicable Rules | Seven quality rules, guest 386 ceiling and add-on boundary. |
+| Verification | Trace Win3.x enhanced and Win9x profiles, VM creation and retirement. |
+| Expected Markers | Distinct child identity, failed creation cleanup and state isolation. |
+| Asset Needs | Existing sources, release inventory and tests. |
+| Reporting Requirements | Baseline, ownership, simplification options and test coverage. |
+| Stop Conditions | Review before implementation. No protected edits. |
+| Exit Criteria | P1 contract and verification plan reviewed before rebuild. |
+| Original Owner Request | Return INSIGNIA.386 and MLTITASK.386 to separate T513 slots. |
+| Similar-Issue Sweep | S41 reviews MLTITASK and joint ownership. S42 reconciles T513. |
 
 ## S39 Closure Record
 

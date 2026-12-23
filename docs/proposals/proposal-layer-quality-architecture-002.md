@@ -59,9 +59,8 @@ For S26–S33 derive contracts before implementation. Record retained code,
 whole-project cost, mirror deltas, performance and all seven quality checks.
 Only CURRENT admits a phase. Keep previous closures as historical evidence.
 
-Completed reviews and the final driver handoff remain recorded here.
-The [queued driver package](proposal-addon-quality-001.md) owns all remaining
-add-on work independently of host acceptance.
+The [queued driver package](proposal-addon-quality-001.md) owns KRNLEXEC
+and the eight W9X images. T513 retains both shared enhanced-mode drivers.
 
 | S | Component or tooling | Focus |
 | --- | --- | --- |
@@ -76,8 +75,26 @@ add-on work independently of host acceptance.
 The [whole-system package](proposal-whole-system-architecture-performance-002.md)
 owns the unstarted rebuild and acceptance gates. Keep S7 closed.
 
-### S40 — Final reconciliation
+### S40 — INSIGNIA.386
 
-S40 reconciles the final graph, unresolved edges, completed reviews,
+Trace Win3.x enhanced and Win9x loading through VMM lifecycle callbacks
+and BOP B1 into the original NIDDB provider. Check system and child VM
+identity, failed creation, device state isolation and retirement.
+
+### S41 — MLTITASK.386
+
+Trace VM creation, switching, wakeup and teardown across BOP B2 and
+the worker. Reconcile both drivers' callback order and ownership.
+Distinguish release services from diagnostic builds.
+
+For each driver review actual callers, shared includes, build inputs,
+release images and installed consumers. Apply the seven quality rules,
+386 ceiling and add-on boundary. Record keep, remove or repair decisions
+and uncertainties. For approved changes report component and project
+costs, C1/C2 deltas, performance, scoped tests and publication.
+
+### S42 — Final reconciliation
+
+S42 reconciles the final graph, unresolved edges, completed reviews,
 size and mirror deltas, measured performance and regression evidence for
 owner acceptance. Reuse matching evidence without claiming unmeasured gains.

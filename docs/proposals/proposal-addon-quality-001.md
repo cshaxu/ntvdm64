@@ -7,21 +7,20 @@ in this order. Positions below are local planning ordinals.
 | Order | Component | Production contract |
 | --- | --- | --- |
 | 1 | KRNLEXEC.SYS | Kernel launch contract and restoration |
-| 2 | INSIGNIA.386 | Guest services and host boundary |
-| 3 | MLTITASK.386 | VM creation, switching and destruction |
-| 4 | W9XCORE.SYS | Real-mode services and resident state |
-| 5 | W9XCORE.386 | Protected-mode services and SYS handoff |
-| 6 | W9XFAT.SYS | Guest disk requests and error handling |
-| 7 | W9XFAT.DLL | Host disk mapping and SYS contract |
-| 8 | W9XLFN.386 | Guest long names, code pages and DOS callbacks |
-| 9 | W9XLFN.DLL | Unicode paths, mapped roots and guest contract |
-| 10 | W9XTIMER.386 | Guest timer delivery and VM lifetime |
-| 11 | W9XTIMER.DLL | Host timing, cancellation and guest contract |
+| 2 | W9XCORE.SYS | Real-mode services and resident state |
+| 3 | W9XCORE.386 | Protected-mode services and SYS handoff |
+| 4 | W9XFAT.SYS | Guest disk requests and error handling |
+| 5 | W9XFAT.DLL | Host disk mapping and SYS contract |
+| 6 | W9XLFN.386 | Guest long names, code pages and DOS callbacks |
+| 7 | W9XLFN.DLL | Unicode paths, mapped roots and guest contract |
+| 8 | W9XTIMER.386 | Guest timer delivery and VM lifetime |
+| 9 | W9XTIMER.DLL | Host timing, cancellation and guest contract |
 
 ## Handoff
 
-The owner moved the unfinished KRNLEXEC review and the ten subsequent
-driver reviews out of T513. Reuse the [kernel EXEC audit](../etc/evidence/t513-s38.md)
+This package covers KRNLEXEC and the eight W9X images above.
+The two shared enhanced-mode drivers remain with T513.
+Reuse the [kernel EXEC audit](../etc/evidence/t513-s38.md)
 at 0dd5dae469. Recheck changed inputs at admission. The design is pending
 approval. No replacement, runtime validation or publication was delivered.
 Verify the CONFIG-time DOSWOWDATA locator before relying on it. Preserve
