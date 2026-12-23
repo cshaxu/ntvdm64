@@ -411,6 +411,19 @@ Run `node test/integration/observation/verify-owned-guest-cleanup.mjs --output-r
 
 For guest XMS checks, use `node test/integration/verify-xms-block-guest.mjs --package-root PACKAGE --observer OBSERVER --output-root build/xms-guest --case All`. The observer pins the worker before releasing each invalid-transport probe.
 
+For the unified MOUSE.DRV, use `verify-win31-mouse-mocks.mjs --case all`
+under test/integration with --driver-build, --package-root, --observer
+and --build-root. It runs five COMs including real DOSX. For Win3.1
+pass --mouse-only 1 to the setup modes runner for both USER modes
+without the preceding DOS scheduling exercise. Keep the default
+scheduling matrix separate. For an owned Win9x desktop run
+`test/integration/observation/verify-w9x-mouse.mjs` with --package-root,
+--install-source (the WINDOWS directory), --observer (private-desktop
+console observer), fresh --output-root, --mouse-driver (published DRV)
+and --multitask 0 or 1. Use SPC486 for Me. Preserve the output on
+failure. Check the observer report and the USER position/button
+receipts MREADY, MDOWN and MUP before counting a successful exit.
+
 For DOS window mouse checks, use `node test/integration/verify-window-mouse.mjs --package-root PACKAGE --observer OBSERVER --output-root build/window-mouse`. Use `--only` with a comma-separated case list for a subset.
 
 For WOW idle and retirement, use `node test/integration/verify-wow-idle-shared.mjs --package-root PACKAGE --observer OBSERVER --build-root build/wow-idle --case CASE`. The cases are `cbt`, `dialog`, `separate`, `lifecycle`, and `shared`. The worker cases accept `--build-only 1` for fixture production without launching a guest.

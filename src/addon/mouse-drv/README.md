@@ -2,7 +2,7 @@
 
 One authored source, `mouse.asm`, produces one release image, `MOUSE.DRV`.
 It covers Win1.01, Win2.03, Win3.0 real/standard/enhanced, Win3.1
-standard/enhanced, and Win95. Build with `tools/build-addon.cmd mouse`;
+standard/enhanced, Win95, Win98 and Me. Build with `tools/build-addon.cmd mouse`;
 publish with `tools/publish-addons.cmd`. All setup packages consume
 `assets/release/MOUSE.DRV`. Media compression must preserve these bytes.
 
@@ -19,7 +19,9 @@ hardware/PIC ownership. Enhanced mode with a shared DOS provider temporarily
 exchanges the callback around its previous IRQ9 handler. Nested invocations
 preserve their own callback and register state.
 
-Disable first stops delivery, restores IRQ and INT33 registrations, balances
+Direct registration exchanges the DOS callback with INT33/14h. Delivery
+stays off until the hide succeeds. Active Enable changes only the USER
+target. Disable first stops delivery, restores the IRQ or DOS handler, balances
 its pointer hide, then frees the DPMI callback. Failed releases retain state
 for retry rather than freeing a live callback. WEP uses the same cleanup;
 old Windows loaders need not invoke WEP, so automatic DS is loader-owned.
@@ -33,4 +35,5 @@ families against this same source, not alternative driver binaries.
 Run `node test/integration/observation/build-mouse-driver-fixtures.mjs --family all --build-root build/mouse-check` from the repository root to collect both families.
 Select `win101` or `win31` to collect one family. Inspect an individual driver with
 `node test/integration/observation/audit-mouse-driver.mjs --driver <path>`.
-See [acceptance evidence](../../../docs/etc/evidence/mouse-unified.md).
+See [S34](../../../docs/etc/evidence/t513-s34.md) and the
+[earlier evidence](../../../docs/etc/evidence/mouse-unified.md).

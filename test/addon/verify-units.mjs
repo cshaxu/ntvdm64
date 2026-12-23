@@ -108,9 +108,9 @@ const machineBuild = path.join(repo, 'build/.ninja/win95-machine-tests');
 const machine = path.join(machineBuild, 'win95-machine-tests.exe');
 for (const [name, marker] of [
     ['mouse-real', 'MOUSE101-MOCK-36-PASS'],
-    ['mouse-reflector', 'M31MOCK:PASS 62 checks'],
-    ['mouse-reentry', 'M31REENT:PASS 67 checks'],
-    ['mouse-previous-owner', 'M31PM:PASS 65 checks']
+    ['mouse-reflector', 'M31MOCK:PASS 68 checks'],
+    ['mouse-reentry', 'M31REENT:PASS 73 checks'],
+    ['mouse-previous-owner', 'M31PM:PASS 71 checks']
 ]) {
     await verifyMachinePayload(name, 'mouse', 'MOUSE.DRV', path.join(machineBuild, name + '.com'), 'fixture exit=0 ' + marker);
 }

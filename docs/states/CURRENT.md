@@ -2,33 +2,41 @@
 
 ## Current Work
 
-**Active: M0 T513 S34** — Unified Windows mouse driver review.
+**Active: M0 T513 S34** — Unified Windows mouse driver delivery.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S34 Ordinary Mode, P1 audit and design |
+| Identifier Mode | M0 T513 S34 Ordinary Mode, P8 addon delivery |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner closed S33 and admitted S34 for parallel read-only review. |
+| Admission And Approval | Owner approved P2–P8 including a fresh driver, verification, addon publication and push. |
 | Objective | Derive a minimal MOUSE.DRV design from loader, USER, DOS and DPMI contracts. |
-| Non-goals | No driver or host changes, publication or S35 admission. |
+| Non-goals | No host changes, migration of complexity or S35 admission. |
 | Reference Baseline | c7ca28b9f0 and [unified mouse evidence](../etc/evidence/mouse-unified.md). |
 | Files And ABI Surface | src/addon/mouse-drv, release image, loader exports, callbacks and IRQ ownership. |
 | Applicable Rules | Seven code quality criteria, source policy, add-on boundary and 386 ceiling. |
 | Verification | Compare release identity, code, fixtures, mode coverage and historical receipts. |
 | Expected Markers | Separate measured baseline, estimated budget, retained state and evidence gaps. |
 | Asset Needs | Existing release image and manifest, no guest changes. |
-| Reporting Requirements | [S34 design](../etc/evidence/t513-s34.md). |
-| Stop Conditions | Present plan before production edits. |
-| Exit Criteria | Explain savings and verification for all supported modes without moving complexity. |
+| Reporting Requirements | [S34 results](../etc/evidence/t513-s34.md). |
+| Stop Conditions | Stop on ABI or guest regressions. |
+| Exit Criteria | Aim for 460 lines. Document size, runtime evidence and verification for every mode. |
 | Original Owner Request | Plan a minimal clean-room rewrite preserving all current Windows behavior. |
 | Similar-Issue Sweep | Installation selection, real and protected callbacks, enhanced-mode sharing, release failure. |
+
+## S34 Verification
+
+New single source 591 → 485 lines, 25 above the challenge. NE 2431 →
+2287 bytes. Addon units 34/34, seven COM probes and ten Windows mode
+profiles exercised, including both Win95 multitask settings. One
+separate enhanced Win3.1 scheduling run stalled before mouse input.
+See [S34 evidence](../etc/evidence/t513-s34.md) for limits. S35 pending.
 
 ## S33 Closure Record
 
 [P1 findings](../etc/evidence/t513-s33.md) retain the separate launcher
-decisions. P2 removed the unused observation reply field and two exports. Replay and GUI checks passed on x86 and x64. t513s33d from-D Large passed 46/46 with both destinations verified. Owner accepted 10a1f3c0b1. No further implementation is active. S34 MOUSE.DRV is next in the proposal, pending admission.
+decisions. P2 removed the unused observation reply field and two exports. Replay and GUI checks passed on x86 and x64. t513s33d from-D Large passed 46/46 with both destinations verified. Owner accepted 10a1f3c0b1. S34 followed by owner approval.
 
 ## S32 Closure Record
 

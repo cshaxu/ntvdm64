@@ -97,6 +97,10 @@ main:
     mov ax,cs
     cmp word [allocated_callback+2],ax
     check 58
+    cmp word [early_callbacks],1
+    check 71
+    cmp word [event_count],0
+    check 72
 %ifdef MOUSE31_TEST_REENTRY
     ; A simulated provider delivers one event after preparing the outer
     ; version result, before DPMI returns. This is a conditional mock, not a
@@ -217,6 +221,16 @@ main:
     cmp word [allocation_count],0
     check 39
     mov word [fail_service],0
+    mov word [fail_mouse],0x14
+    start_mouse event_one
+    cmp ax,0
+    check 73
+    cmp word [allocation_count],0
+    check 74
+    cmp word [mock_mask],0x12
+    check 75
+    cmp word [mock_hidden],3
+    check 76
     mov word [fail_mouse],2
     start_mouse event_one
     cmp ax,0
@@ -442,6 +456,19 @@ mock_dpmi:
     mov ax,[es:di+34]
     xchg ax,[cs:mock_current+2]
     mov [es:di+34],ax
+    ; Simulate a move before the provider returns from registration.
+    ; The new callback exists but must not deliver to USER yet.
+    cmp word [cs:mock_mask],0x1f
+    jne .ok
+    inc word [cs:early_callbacks]
+    mov word [cs:callback_regs+28],1
+    push es
+    push di
+    push si
+    call emit_event
+    pop si
+    pop di
+    pop es
     jmp .ok
 .install:
     mov ax,[es:di+24]
@@ -490,17 +517,18 @@ fake_real_stack: dw 0x1234,0x5678
 allocated_callback: dw 0,0
 which_event: dw 0
 event_count: dw 0
+early_callbacks: dw 0
 event_ax: dw 0
 event_bx: dw 0
 event_cx: dw 0
 event_dx: dw 0
 failed_case: db 0
 %ifdef MOUSE31_TEST_PRIOR_PM
-pass_message: db 'M31PM:PASS 65 checks',13,10,'$'
+pass_message: db 'M31PM:PASS 71 checks',13,10,'$'
 %elifdef MOUSE31_TEST_REENTRY
-pass_message: db 'M31REENT:PASS 67 checks',13,10,'$'
+pass_message: db 'M31REENT:PASS 73 checks',13,10,'$'
 %else
-pass_message: db 'M31MOCK:PASS 62 checks',13,10,'$'
+pass_message: db 'M31MOCK:PASS 68 checks',13,10,'$'
 %endif
 fail_message: db 'M31MOCK:FAIL (exit code is case)',13,10,'$'
 

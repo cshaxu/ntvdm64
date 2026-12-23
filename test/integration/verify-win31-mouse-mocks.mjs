@@ -7,10 +7,16 @@ import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } 
 const { DriverBuild, PackageRoot, Observer, BuildRoot, Case = 'all' } =
     fixtureOptions(['DriverBuild', 'PackageRoot', 'Observer', 'BuildRoot'], ['Case']);
 const cases = {
-    mock: { image: 'M31TEST.COM', marker: 'M31MOCK:PASS 62 checks', checks: 62, verdict: 'mock-verdict.json',
+    mock: { image: 'M31TEST.COM', marker: 'M31MOCK:PASS 68 checks', checks: 68, verdict: 'mock-verdict.json',
         role: 'CCPU40-guest-mock-not-real-DPMI-or-Windows-pass' },
-    'prior-pm': { image: 'M31PM.COM', marker: 'M31PM:PASS 65 checks', checks: 65, verdict: 'prior-pm-verdict.json',
+    'prior-pm': { image: 'M31PM.COM', marker: 'M31PM:PASS 71 checks', checks: 71, verdict: 'prior-pm-verdict.json',
         role: 'CCPU40-mock-prior-PM-owner-not-real-DPMI' },
+    reentry: { image: 'M31REENT.COM', marker: 'M31REENT:PASS 73 checks', checks: 73, verdict: 'reentry-verdict.json',
+        role: 'CCPU40-mock-nested-provider' },
+    context: { image: 'M31CTX.COM', marker: 'M31CTX:PRESERVED-ALL-32BIT-GPRS', verdict: 'context-verdict.json',
+        role: 'CCPU40-mock-registers-and-foreign-DS', source: 'win31_mouse_callback_context.asm' },
+    real: { image: 'M31REAL.COM', marker: 'M31PM:PASS 16 checks', checks: 16, verdict: 'real-verdict.json',
+        role: 'DOSX-INT33-not-Windows-UI', source: 'win31_mouse_driver_real.asm' },
 };
 assert(Case === 'all' || Object.hasOwn(cases, Case), 'Unknown mouse mock case');
 const driver = fs.realpathSync(DriverBuild);
@@ -21,7 +27,7 @@ const observer = fs.realpathSync(Observer);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const results = [];
 for (const name of Case === 'all' ? Object.keys(cases) : [Case]) {
-    const { image, marker, checks, verdict, role } = cases[name];
+    const { image, marker, checks, verdict, role, source = 'win31_mouse_driver_guest.asm' } = cases[name];
     const input = fs.realpathSync(path.join(driver, image));
     assert.equal(path.dirname(input).toLowerCase(), driver.toLowerCase(), 'Linked mouse probe');
     await withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
@@ -39,9 +45,9 @@ for (const name of Case === 'all' ? Object.keys(cases) : [Case]) {
         const observed = fs.readFileSync(report, 'utf8').split(/\r?\n/);
         const screen = fs.readFileSync(report + '.console.txt', 'utf8');
         assert(result.exit === 0 && observed.includes('result=exited') && observed.includes('exit=0x00000000') &&
-            screen.includes(marker), 'Guest mouse mock did not complete: ' + name);
+            screen.includes(marker), 'Guest mouse probe did not complete: ' + name);
         const row = { name, role, fixtureSha256, checks, completed: true, exitCode: 0,
-            source: 'test/integration/observation/win31_mouse_driver_guest.asm' };
+            source: 'test/integration/observation/' + source };
         writeJson(path.join(out, verdict), row);
         results.push(row);
         console.log(marker);

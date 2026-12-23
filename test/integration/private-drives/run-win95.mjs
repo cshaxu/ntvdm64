@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { startsIndicator } from '../observation/w9x-indicator.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, scratchDirectory, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../support/fixture-process.mjs';
@@ -24,26 +24,6 @@ const out = OutputRoot ? freshEvidence('OutputRoot', ['--output-root', OutputRoo
 const image = noMapping ? undefined : w9xfat ? path.join(out, 'MULTIPM.EXE') : path.join(fixtureRoot, 'W31MAP.EXE');
 const exitTrace = path.join(destination, 'PATCH/EXITRET.BIN');
 
-// Check the offline guest Run key. An installed but disabled Internat must not block shutdown.
-function startsIndicator() {
-    const hive = path.join(destination, 'SYSTEM.DAT');
-    const decode = hex => Buffer.from(hex, 'hex').toString('latin1').replace(/\0+$/, '');
-    for (let cursor = 0; ; ) {
-        const page = execFileSync(path.join(release, 'reg.exe'), ['list', hive, String(cursor), '256'],
-            { windowsHide: true, timeout: 30000, encoding: 'ascii' }).trimEnd().split(/\r?\n/);
-        assert(page.shift().startsWith('HIVE\t'));
-        const [marker, next] = page.pop().split('\t');
-        assert.equal(marker, 'NEXT');
-        for (const line of page) {
-            const [, , type, key, , value] = line.split('\t');
-            if (type === '1' && decode(key).toLowerCase() === 'software\\microsoft\\windows\\currentversion\\run' &&
-                /^\s*"?(?:[^"]*\\)?internat\.exe"?(?:\s|$)/i.test(decode(value))) return true;
-        }
-        if (next === 'END') return false;
-        assert(+next === cursor + page.length && +next > cursor);
-        cursor = +next;
-    }
-}
 const copyRoot = path.join(out, 'install');
 const stage = path.join(out, 'package');
 const preflight = await runOwned(observer, ['--environment-check', '9', path.join(out, 'environment.txt')],
@@ -88,7 +68,7 @@ try {
     fs.copyFileSync(path.join(destination, 'SYSTEM.INI'), path.join(out, 'SYSTEM.INI'));
     fs.copyFileSync(path.join(destination, 'PATCH/WIN.PIF'), path.join(out, 'WIN.PIF'));
     const witness = path.join(c, w9xfat ? 'MULTIPM.TXT' : 'W31MAP.TXT');
-    const waitIndicator = w9xfat && startsIndicator();
+    const waitIndicator = w9xfat && startsIndicator(destination, release);
     if (w9xfat) {
         assert(!fs.existsSync(exitTrace), 'Stale ExitWindows trace');
         const args = ['-f', 'bin', '-I', 'test/integration/observation/', '-DW31_EXIT_RETURN_TRACE',

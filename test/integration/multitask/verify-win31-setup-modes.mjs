@@ -8,10 +8,12 @@ import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-wind
 import { buildMouseTools, createWindowsMouseWitness, watchWindowsScheduling } from './windows-scheduling.mjs';
 
 const release = name => path.join(repo, 'assets/release', name);
-const { PackageRoot, InstallSource, Observer, OutputRoot, MouseDriver = release('MOUSE.DRV'), DosReentry = '0' } =
-    fixtureOptions(['PackageRoot', 'InstallSource', 'Observer', 'OutputRoot'], ['MouseDriver', 'DosReentry']);
+const { PackageRoot, InstallSource, Observer, OutputRoot, MouseDriver = release('MOUSE.DRV'), DosReentry = '0', MouseOnly = '0' } =
+    fixtureOptions(['PackageRoot', 'InstallSource', 'Observer', 'OutputRoot'], ['MouseDriver', 'DosReentry', 'MouseOnly']);
 assert(['0', '1'].includes(DosReentry), 'Expected 0 or 1 for DosReentry');
 const reentry = DosReentry === '1';
+const mouseOnly = MouseOnly === '1';
+assert(MouseOnly === '0' || (mouseOnly && !reentry), 'Use --mouse-only 1 separately from DOS reentry');
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const source = fs.realpathSync(InstallSource);
 const observer = fs.realpathSync(Observer);
@@ -24,7 +26,7 @@ assert(hostVersion, 'Missing host CMD version');
 await buildMouseTools(out);
 const rows = [];
 const errors = [];
-for (const multitask of [1, 0]) {
+for (const multitask of mouseOnly ? [0] : [1, 0]) {
     const task = path.join(out, 'multitask' + multitask);
     const install = freshGuestProbePath('31', source);
     let copy;
@@ -45,7 +47,8 @@ for (const multitask of [1, 0]) {
     }
 }
 if (errors.length) throw new AggregateError(errors, 'Win3.1 matrix failed; inspect ' + out);
-console.log('PASS ' + rows.length + (reentry ? ' Win3.1 DOS reentry profiles' : ' Win3.1 controls including fullscreen and two DOS prompts'));
+console.log('PASS ' + rows.length + (mouseOnly ? ' Win3.1 mouse profiles' :
+    reentry ? ' Win3.1 DOS reentry profiles' : ' Win3.1 controls including fullscreen and two DOS prompts'));
 
 async function verifyInstall(install, task, multitask) {
     const pif = path.join(install, 'DOSCHECK.PIF');
@@ -79,12 +82,7 @@ async function verifyInstall(install, task, multitask) {
     await checkedRun(process.execPath, [path.join(repo, 'test/integration/verify-win31-groups.mjs'),
         '--suite', 'profile', '--install-root', install, '--build-root', log('program-groups')], log('program-groups.log'));
     assert(!fs.existsSync(pif) && !fs.existsSync(patched('EXEC.TXT')), 'Prompt fixture already exists');
-    await stageGuest('DOSCHECK.PIF', path.join(install, 'DOSPRMPT.PIF'));
-    await stageGuest('S14.CMD', path.join(repo, 'test/integration/multitask/scheduling-witness.cmd'));
-    await stageGuest('SCHED.COM', path.join(cache, 'SCHED.COM'));
-    const controller = await stageController(reentry ? 'INTERACT.EXE' : 'SCHEDULE.EXE', 'prompt-check.exe');
     const mouse = ['MREADY.BIN', 'MDOWN.BIN'];
-    const schedule = [...mouse, 'EXEC.TXT', 'SCHED.RUN', 'SCHED.GO', 'SCHED.END', 'SCHED.HB'];
 
     async function runCase(name, label, options, outputs = [], validate) {
         const enhanced = name.startsWith('386-');
@@ -95,6 +93,7 @@ async function verifyInstall(install, task, multitask) {
             for (const file of outputs) assert(!fs.existsSync(patched(file)), 'Stale fixture: ' + file);
             await runGuestCommand('select-guest-launch', [install, task, '31', name.slice(-1),
                 String(row.multitask), 'select', enhanced ? '2' : '1', label], task, 'select-' + label + '.log');
+            assert.equal(hashFile(path.join(install, 'SYSTEM/MOUSE.DRV')), hashFile(MouseDriver), 'Unexpected mouse driver');
             for (const file of ['INSIGNIA.386', 'MLTITASK.386']) {
                 assert.equal(hashFile(patched(file)), hashFile(release(file)), 'Unexpected driver ' + file);
             }
@@ -115,6 +114,20 @@ async function verifyInstall(install, task, multitask) {
         }
     }
 
+    if (mouseOnly) {
+        const image = await stageController('MOUSE.EXE', 'mouse-check.exe');
+        for (const name of ['std-dosonly1', '386-dosonly1']) {
+            await runCase(name, name, selected => ({
+                WindowsProbeImage: image, RuntimeWatch: createWindowsMouseWitness(install, selected, observer)
+            }), mouse);
+        }
+        return;
+    }
+    await stageGuest('DOSCHECK.PIF', path.join(install, 'DOSPRMPT.PIF'));
+    await stageGuest('S14.CMD', path.join(repo, 'test/integration/multitask/scheduling-witness.cmd'));
+    await stageGuest('SCHED.COM', path.join(cache, 'SCHED.COM'));
+    const controller = await stageController(reentry ? 'INTERACT.EXE' : 'SCHEDULE.EXE', 'prompt-check.exe');
+    const schedule = [...mouse, 'EXEC.TXT', 'SCHED.RUN', 'SCHED.GO', 'SCHED.END', 'SCHED.HB'];
     for (const name of reentry ? ['386-dosonly0'] : ['std-dosonly0', 'std-dosonly1', '386-dosonly0', '386-dosonly1']) {
         const enhanced = name.startsWith('386-');
         if (multitask && !enhanced) {

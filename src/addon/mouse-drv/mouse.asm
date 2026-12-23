@@ -1,71 +1,50 @@
 cpu 386
-; Independent unified Windows 1.01/2.03/3.x/95 INT33 mouse bridge.
-; Enhanced Windows without an instanced DOS provider scopes the callback to IRQ9.
+; One Windows mouse bridge. USER owns drawing, DOS owns the physical IRQ.
 bits 16
-%ifndef MOUSE_GUEST_TEST
+%ifdef MOUSE_GUEST_TEST
+code equ 0
+data equ 0
+%else
 org 0
 db 'MZ'
-dw (image_end-$$) % 512,((image_end-$$)+511)/512,0,4,0,0xffff,0,0,0,0,0,0x40,0
-times 0x3c-($-$$) db 0
+dw (end_image-$$) % 512,(end_image-$$+511)/512,0,4,0,0xffff
+dw 0,0,0,0,0,40h,0
+times 3ch-($-$$) db 0
 dd ne
-; Win3.0-compatible NE position, also used by Win3.1 and Win95.
 times 1024-($-$$) db 0
 ne:
-db 'NE',5,1
-dw entries-ne,entries_end-entries
-dd 0
-dw 0x8001,2,0,0                 ; library with loader-owned automatic data
-dw init-code,1,0,0
-dw 2,0,nonresident_end-nonresident
-dw segments-ne,resources-ne,resident-ne,modules-ne,imports-ne
-dd nonresident
-dw 5,4,0
-db 2,4
-dw 0,0,0,0
+    db 'NE',5,1
+    dw exports-ne,end_exports-exports
+    dd 0
+    dw 8001h,2,0,0,init-code,1,0,0
+    dw 2,0,end_image-description
+    dw segments-ne,names-ne,names-ne,exports-ne,exports-ne
+    dd description
+    dw 5,4,0,0402h,0,0,0,0
 segments:
-dw (code-$$)/16,code_end-code,0x0140,code_end-code
-dw (data-$$)/16,data_end-data,0x0041,data_end-data
-resources:
-resident:
-db 5,'MOUSE'
-dw 0
-db 3,'WEP'
-dw 8
-db 0
-modules:
-imports:
-entries:
-db 4,0xff
-db 3,0xcd,0x3f,1
-dw inquire-code
-db 3,0xcd,0x3f,1
-dw enable-code
-db 3,0xcd,0x3f,1
-dw disable-code
-db 3,0xcd,0x3f,1
-dw get_vector-code
-db 3,0                         ; optional retail exports 5-7 not implemented
-db 1,0xff,3,0xcd,0x3f,1
-dw wep-code
-db 0
-entries_end:
+    dw (code-$$)/16,end_code-code,140h,end_code-code
+    dw (data-$$)/16,end_data-data,41h,end_data-data
+names: db 5,'MOUSE',0,0,3,'WEP',8,0,0
+exports:
+    db 4,0ffh
+%macro entry 1
+    db 3,0cdh,3fh,1
+    dw %1-code
+%endmacro
+    entry inquire
+    entry enable
+    entry disable
+    entry get_vector
+    db 3,0,1,0ffh             ; skip 5..7
+    entry wep
+    db 0
+end_exports:
 align 16,db 0
 code:
-%else
-code equ 0
 %endif
 
-
-%define EVENT (event_proc-data)
-%define OLD (old_proc-data)
-%define MASK (old_mask-data)
-%define THUNK (real_callback-data)
-%define ALLOCATED (allocated-data)
-%define INSTALLED (installed-data)
-%define ENABLED (enabled-data)
-%define HIDDEN (hide_owned-data)
-
-%macro win_prolog 0
+; Windows patches the first three bytes for automatic data.
+%macro enter_win 0
     mov ax,ds
     nop
     inc bp
@@ -76,24 +55,64 @@ code equ 0
     push si
     push di
 %endmacro
-%macro win_epilog 1
+%macro leave_win 1
     pop di
     pop si
-    lea sp,[bp-2]
     pop ds
     pop bp
     dec bp
     retf %1
 %endmacro
 
-; DPMI0300 avoids the protected INT33 reflector's unimplemented exchange.
-; DS is the driver's writable automatic data selector, never a code selector.
-; Inputs/returns AX/BX/CX/DX/SI; SI is numeric real-mode ES, not a selector.
-; Only the protected pointer to the DPMI register image is loaded into ES.
-; CF reports DPMI infrastructure failure; protected ES remains unchanged.
+init:
+    pusha
+    push es
+    mov ax,1686h
+    int 2fh
+    test ax,ax
+    setz byte [protected_mode-data]
+    jz .probe
+    mov word [real_callback-data],real_callback_entry-code
+    mov [real_callback-data+2],cs
+    mov word [info-data+4],0
+    mov dword [info-data+6],00020002h
+.probe:
+    call provider_query
+    pop es
+    popa
+    mov ax,1
+    retf
+inquire:
+    enter_win
+    les di,[bp+6]
+    mov si,info-data
+    mov cx,7
+    cld
+    rep movsw
+    mov ax,14
+    leave_win 4
+get_vector:
+    enter_win
+    cmp byte [info-data],1
+    sbb ax,ax
+    or al,71h
+    leave_win 0
+provider_query:
+    mov byte [info-data],0
+    mov ax,24h
+    xor bx,bx
+    xor si,si
+    call mouse_call
+    jc .out
+    neg bx
+    sbb byte [info-data],0
+.out: ret
+
+; SI carries a real segment, never a protected selector. DOSX cannot
+; reflect 14h. Give each simulation its own 50-byte register image.
 mouse_call:
     cmp byte [protected_mode-data],0
-    jne .protected
+    jne .pm
     push es
     mov es,si
     int 33h
@@ -101,491 +120,366 @@ mouse_call:
     pop es
     clc
     ret
-.protected:
+.pm:
     push word 33h
-    call simulate_interrupt
+    call simulate
     ret
-multiplex_call:
-    push word 2fh
-    call simulate_interrupt
-    ret
-simulate_interrupt:
+simulate:
     push bp
     mov bp,sp
     push di
     push es
-    sub sp,50                   ; private DPMI register image for this invocation
-    mov di,sp
+    times 3 push dword 0
+    push word 0
+    push si
+    push word 200h
+    push word 0
+    push ax
+    push word 0
+    push cx
+    push word 0
+    push dx
+    push word 0
+    push bx
+    times 4 push dword 0
     push ss
     pop es
-    push ax
-    push cx
-    xor ax,ax
-    mov cx,25
-    cld
-    rep stosw
-    pop cx
-    pop ax
     mov di,sp
-    mov [es:di+28],ax
-    mov [es:di+16],bx
-    mov [es:di+24],cx
-    mov [es:di+20],dx
-    mov [es:di+34],si
-    mov word [es:di+32],0200h
     mov bx,[bp+4]
-    mov ax,0300h
+    mov ax,300h
     xor cx,cx
     int 31h
-    jc .done
+    jc .out
     mov di,sp
-    mov ax,[ss:di+28]
     mov bx,[ss:di+16]
-    mov cx,[ss:di+24]
     mov dx,[ss:di+20]
+    mov cx,[ss:di+24]
+    mov ax,[ss:di+28]
     mov si,[ss:di+34]
-.done:
-    lea sp,[bp-4]               ; preserve the DPMI carry result
+.out:
+    lea sp,[bp-4]
     pop es
     pop di
     pop bp
     ret 2
-provider_query:
-    mov byte [info-data],0
-    mov ax,0x0024               ; inquire without resetting the DOS driver
-    xor bx,bx
-    xor si,si
-    call mouse_call
-    jc .done
-    test bx,bx
-    jz .done
-    mov byte [info-data],0xff
-.done: ret
 
-init:
-    push bx
-    push si
-    push di
-    push es
-    mov ax,1686h
-    int 2fh
-    test ax,ax
-    setz byte [protected_mode-data]
-    jz .query
-    mov word [info-data+4],0
-    mov word [info-data+6],2
-    mov word [info-data+8],2
-.query:
+; Exactly one registration can exist. Keep obligations until release succeeds.
+enable:
+    enter_win
+    mov eax,[bp+6]
+    mov [event_proc-data],eax
+    cmp byte [enabled-data],0
+    jne .ok
+    call cleanup
+    jc .fail
     call provider_query
-    pop es
-    pop di
-    pop si
-    pop bx
-    mov ax,1                   ; missing mouse is Inquire's msExist=0
-    retf
-
-inquire:
-    win_prolog
-    les di,[bp+6]
-    mov si,info-data
-    mov cx,14
-    cld
-    rep movsb
-    mov ax,14
-    win_epilog 4
-
-allocate_callback:
+    cmp byte [info-data],0
+    je .fail
     cmp byte [protected_mode-data],0
-    jne .protected
-    mov word [THUNK],real_callback_entry-code
-    mov [THUNK+2],cs
-    clc
-    ret
-.protected:
-    cmp byte [ALLOCATED],0
-    jne .ready
+    je .direct
     push ds
-    mov ax,ds
-    mov es,ax
-    mov di,callback_regs-data
+    push ds
+    pop es
     push cs
     pop ds
     mov si,callback-code
-    mov ax,0x0303
-    int 0x31
+    mov di,callback_regs-data
+    mov ax,303h
+    int 31h
     pop ds
-    jc .done
-    mov [THUNK],dx
-    mov [THUNK+2],cx
-    mov byte [ALLOCATED],1
-.ready: clc
-.done: ret
-
-; The old handler retains the hardware IRQ and EOI. Exchange callbacks only
-; for its dynamic scope. Each interrupted frame keeps its own previous owner.
-desktop_irq:
-    times 4 push ax            ; exchanged flag, mask, offset and segment
-    pushf
-    push cs
-    push word .returned-code
-    push ax                    ; fill the old IRQ handler's far address below
-    push ax
-    pushfd
-    pushad
-    push ds
-    push es
-    mov bp,sp
-    db 0xb8
-.data_selector: dw 0xffff
-    mov ds,ax
-    mov ax,[irq_prev-data]
-    mov [ss:bp+40],ax
-    mov ax,[irq_prev-data+2]
-    mov [ss:bp+42],ax
-    mov word [ss:bp+50],0
-    cmp byte [ENABLED],0
-    je .chain
-    mov ax,14h
-    mov cx,1fh
-    mov dx,[THUNK]
-    mov si,[THUNK+2]
-    call mouse_call
-    jc .chain
-    mov word [ss:bp+50],1
-    mov [ss:bp+52],cx
-    mov [ss:bp+54],dx
-    mov [ss:bp+56],si
-.chain:
-    pop es
-    pop ds
-    popad
-    popfd
-    retf                       ; old handler sees original registers and flags
-.returned:
-    pushfd
-    pushad
-    push ds
-    push es
-    mov bp,sp
-    cmp word [ss:bp+40],0
-    je .done
-    ; The chained handler returns with the interrupted DS, not driver data.
-    mov ax,[cs:desktop_irq.data_selector-code]
-    mov ds,ax
-    mov ax,0ch
-    mov cx,[ss:bp+42]
-    mov dx,[ss:bp+44]
-    mov si,[ss:bp+46]
-    call mouse_call
-.done:
-    pop es
-    pop ds
-    popad
-    popfd
-    add sp,8
-    iret
-enable:
-    win_prolog
-    les di,[bp+6]
-    mov [EVENT],di
-    mov [EVENT+2],es
-    cmp byte [ENABLED],0
-    jne .success
-    call cleanup               ; finish any previously incomplete rollback
-    jc .failed
-    call provider_query
-    cmp byte [info-data],0
-    je .failed
-    call allocate_callback
-    jc .failed
-    cmp byte [protected_mode-data],0
-    je .direct
-    mov ax,1600h               ; enhanced Windows reports its major version
+    jc .fail
+    mov [real_callback-data],dx
+    mov [real_callback-data+2],cx
+    inc byte [allocated-data]
+    mov ax,1600h
     int 2fh
     and al,7fh
     cmp al,3
     jb .direct
-    mov ax,1607h               ; VMD asks whether DOS mouse state is instanced
+    mov ax,1607h
     mov bx,0ch
     xor cx,cx
     xor si,si
-    call multiplex_call
-    jc .rollback
-    test cx,cx
-    jnz .direct
-    mov ax,0400h               ; DPMI slave PIC base plus one is IRQ9
+    push word 2fh
+    call simulate
+    jc .undo
+    jcxz .shared
+.direct:
+    call exchange
+    jc .undo
+    mov [old_mask-data],cx
+    mov [irq_prev-data],dx
+    mov [irq_prev-data+2],si
+    mov byte [installed-data],1
+    jmp .hide
+.shared:
+    mov ax,400h
     int 31h
     inc dl
     mov [irq_vector-data],dl
     mov bl,dl
-    mov ax,0204h
+    mov ax,204h
     int 31h
-    jc .rollback
+    jc .undo
     mov [irq_prev-data],dx
     mov [irq_prev-data+2],cx
-    mov bl,[irq_vector-data]
     mov cx,cs
     mov dx,desktop_irq-code
-    mov ax,0205h
-    int 31h
-    jc .rollback
-    mov byte [irq_installed-data],1
-    jmp .hide
-.direct:
-    mov ax,0x0014
-    xor cx,cx
-    xor dx,dx
-    xor bx,bx
-    xor si,si
-    call mouse_call
-    jc .rollback
-    mov [MASK],cx
-    mov [OLD],dx
-    mov [OLD+2],si
-    mov byte [INSTALLED],1
+    call set_irq
+    jc .undo
+    mov byte [installed-data],2
 .hide:
     mov ax,2
     xor si,si
     call mouse_call
-    jc .rollback
-    mov byte [HIDDEN],1
-    mov byte [ENABLED],1
-    cmp byte [irq_installed-data],0
-    jne .success
-    mov ax,0x000c
-    mov cx,0x001f
-    mov dx,[THUNK]
-    mov si,[THUNK+2]
-    call mouse_call
-    jc .rollback
-.success:
+    jc .undo
+    mov word [enabled-data],0101h    ; enable only after acquiring the hide
+.ok:
     mov ax,1
-    jmp .return
-.rollback:
+    jmp .out
+.undo:
     call cleanup
-.failed:
+.fail:
     xor ax,ax
-.return:
-    win_epilog 4
-
-
-; Release in dependency order. Failure retains the live callback allocation,
-; never frees a thunk while the provider may still reference it.
-cleanup:
-    mov byte [ENABLED],0
-    cmp byte [irq_installed-data],0
-    je .direct
+.out:
+    leave_win 4
+exchange:
+    mov ax,14h
+    mov cx,1fh
+    mov dx,[real_callback-data]
+    mov si,[real_callback-data+2]
+    jmp mouse_call
+set_irq:
     mov bl,[irq_vector-data]
-    mov cx,[irq_prev-data+2]
-    mov dx,[irq_prev-data]
-    mov ax,0205h
+    mov ax,205h
     int 31h
-    jc .done
-    mov byte [irq_installed-data],0
-.direct:
-    cmp byte [INSTALLED],0
-    je .show
-    mov ax,0x000c
-    mov cx,[MASK]
-    mov dx,[OLD]
-    mov si,[OLD+2]
+    ret
+disable:
+    enter_win
+    call cleanup
+    leave_win 0
+wep:
+    enter_win
+    call cleanup
+    mov ax,1
+    leave_win 2
+cleanup:
+    mov byte [enabled-data],0
+    mov dx,[irq_prev-data]
+    cmp byte [installed-data],1
+    jb .show
+    ja .irq
+    mov si,[irq_prev-data+2]
+    mov cx,[old_mask-data]
+    mov ax,0ch
     call mouse_call
-    jc .done
-    mov byte [INSTALLED],0
+    jmp .released
+.irq:
+    mov cx,[irq_prev-data+2]
+    call set_irq
+.released:
+    jc .out
+    mov byte [installed-data],0
 .show:
-    cmp byte [HIDDEN],0
-    je .free
+    test byte [hide_owned-data],1
+    jz .free
     mov ax,1
     xor si,si
     call mouse_call
-    jc .done
-    mov byte [HIDDEN],0
+    jc .out
+    dec byte [hide_owned-data]
 .free:
-    cmp byte [ALLOCATED],0
-    je .ready
-    mov ax,0x0304
-    mov cx,[THUNK+2]
-    mov dx,[THUNK]
-    int 0x31
-    jc .done
-    mov byte [ALLOCATED],0
-.ready: clc
-.done: ret
+    cmp byte [allocated-data],0
+    je .out
+    mov cx,[real_callback-data+2]
+    mov dx,[real_callback-data]
+    mov ax,304h
+    int 31h
+    jc .out
+    dec byte [allocated-data]
+.out: ret
 
-disable:
-    win_prolog
-    call cleanup
-    win_epilog 0
-
-get_vector:
-    win_prolog
-    mov ax,0xffff
-    cmp byte [info-data],0
-    je .done
-    ; The selected NTVDM provider uses IRQ9 (legacy IRQ2), INT71.
-    ; Windows needs the provider vector even though this bridge owns no PIC.
-    mov ax,0x71
-.done:
-    win_epilog 0
-
-wep:
-    win_prolog
-    call cleanup
-    mov ax,1
-    win_epilog 2
-
-; DPMI0303 enters with DS:SI -> real stack and ES:DI -> register image.
-; The underlying INT33 continuation is RETF, so consume its two return words
-; in the real register image before returning to the DPMI host with IRET.
-callback:
-    ; A 16-bit USER callback may use full 386 registers asynchronously.
+%macro preserve 0
     pushfd
     pushad
     push ds
     push es
-    mov ax,[ds:si]
-    mov [es:di+42],ax
-    mov ax,[ds:si+2]
-    mov [es:di+44],ax
-    add word [es:di+46],4
-    mov ax,es
-    mov ds,ax
-    push di                   ; preserve this invocation's DPMI return image
-    lea si,[di+48]
-    mov cx,25
-.save_callback:
-    push word [si]
-    sub si,2
-    loop .save_callback
-    mov ax,[di+28]
-    mov cx,[di+24]
-    mov dx,[di+20]
-    call dispatch_event
-.return:
-    mov bp,sp
-    mov si,[ss:bp+50]
-    mov cx,25
-.restore_callback:
-    pop word [si]
-    add si,2
-    loop .restore_callback
-    pop di
+%endmacro
+%macro restore 0
     pop es
     pop ds
     popad
     popfd
+%endmacro
+; Each level keeps a separate exchange record across the previous ISR.
+desktop_irq:
+    times 2 push dword 0
+    pushf
+    push cs
+    push word .return-code
+    push dword 0
+    preserve
+    mov bp,sp
+    db 0b8h
+.data_selector: dw 0ffffh
+    mov ds,ax
+    mov eax,[irq_prev-data]
+    mov [bp+40],eax
+    cmp byte [enabled-data],0
+    je .chain
+    call exchange
+    jc .chain
+    inc word [bp+50]
+    mov [bp+52],cx
+    mov [bp+54],dx
+    mov [bp+56],si
+.chain:
+    restore
+    retf
+.return:
+    preserve
+    mov bp,sp
+    cmp word [bp+40],0
+    je .out
+    mov ds,[cs:.data_selector-code]
+    mov cx,[bp+42]
+    mov dx,[bp+44]
+    mov si,[bp+46]
+    mov ax,0ch
+    call mouse_call
+.out:
+    restore
+    add sp,8
     iret
 
-; Both mode adapters call one event conversion and USER delivery path.
-dispatch_event:
-    cmp byte [ENABLED],0
-    je .done
-    mov bp,ax
-    and bp,0x001f
-    jz .done
-    mov ax,[EVENT]
-    or ax,[EVENT+2]
-    jz .done
-    push cx
-    push dx
-    mov ax,0x0026
-    xor si,si
-    call mouse_call
-    jc .discard
-    test bx,bx
-    jnz .discard
-    mov di,dx
-    pop si
-    pop ax
-    push di
-    mov di,cx
-    call normalize
-    mov bx,ax
-    pop di
-    mov ax,si
-    call normalize
-    mov cx,ax
-    mov ax,bp
-    test ax,1
-    jz .buttons
-    or ax,0x8000
-.buttons:
-    mov dx,2
-    call far [EVENT]
-    jmp .done
-.discard:
-    pop dx
-    pop cx
-.done:
-    ret
-
+; DPMI shares a callback image. Complete real RETF, then protect that
+; continuation against nested USER calls with an invocation-local copy.
+callback:
+    preserve
+    mov ax,[si]
+    mov [es:di+42],ax
+    mov ax,[si+2]
+    mov [es:di+44],ax
+    add word [es:di+46],4
+    push es
+    pop ds
+    sub sp,50
+    mov si,di
+    push ss
+    pop es
+    mov di,sp
+    mov cx,12
+    cld
+    rep movsd
+    movsw
+    push ds
+    pop es
+    mov ax,[ss:di-22]
+    mov cx,[ss:di-26]
+    mov dx,[ss:di-30]
+    call dispatch_event
+    mov bp,sp
+    mov es,[bp+50]             ; saved ES and low DI in preserve frame
+    mov di,[bp+54]
+    push ss
+    pop ds
+    mov si,bp
+    mov cx,12
+    cld
+    rep movsd
+    movsw
+    add sp,50
+    restore
+    iret
 real_callback_entry:
     pushf
     pusha
     push ds
     push es
-    push ax
-    db 0xb8
-.data_selector: dw 0xffff
-    mov ds,ax
-    pop ax
+    db 0beh
+.data_selector: dw 0ffffh
+    mov ds,si
     call dispatch_event
     pop es
     pop ds
     popa
     popf
     retf
-
-; Same authored endpoint rule as Win101; not copied original guest code.
+dispatch_event:
+    cmp byte [enabled-data],0
+    je .out
+    and ax,1fh
+    jz .out
+    cmp dword [event_proc-data],0
+    je .out
+    mov bp,ax
+    push cx
+    push dx
+    mov ax,26h
+    xor si,si
+    call mouse_call
+    pop si
+    pop ax
+    jc .out
+    test bx,bx
+    jnz .out
+    mov di,cx
+    mov bx,dx
+    call normalize
+    mov di,bx
+    mov bx,ax
+    mov ax,si
+    call normalize
+    mov cx,ax
+    mov ax,bp
+    test al,1
+    jz .send
+    or ah,80h
+.send:
+    mov dx,2
+    call far [event_proc-data]
+.out: ret
 normalize:
-    test di,di
-    jz .zero
     test ax,ax
     js .zero
+    test di,di
+    jz .zero
     cmp ax,di
-    jbe .bounded
+    jbe .scale
     mov ax,di
-.bounded:
-    mov dx,0xffff
+.scale:
+    mov dx,-1
     mul dx
     div di
     ret
 .zero:
     xor ax,ax
     ret
-code_end:
+
+end_code:
 %ifndef MOUSE_GUEST_TEST
-dw 2                           ; internal segment-selector fixups
-db 2,0
-dw desktop_irq.data_selector-code,2,0
-db 2,0
-dw real_callback_entry.data_selector-code,2,0
+    dw 2
+    dw 2,desktop_irq.data_selector-code,2,0
+    dw 2,real_callback_entry.data_selector-code,2,0
 align 16,db 0
 data:
-%else
-data equ 0
 %endif
-
-times 16 db 0                 ; Windows reserved automatic data prefix
+    times 16 db 0
+info: dw 0,2,50,0,0,0,0
+event_proc: dd 0
+real_callback: dd 0
 protected_mode: db 0
-info: db 0,0
-dw 2,50,0,0,0,0
-event_proc: dw 0,0
-old_proc: dw 0,0
-old_mask: dw 0
-real_callback: dw 0,0
 allocated: db 0
-installed: db 0
 enabled: db 0
 hide_owned: db 0
-irq_prev: dd 0
-irq_vector: db 0
-irq_installed: db 0
+installed: db 0                 ; 0 none, 1 DOS, 2 protected IRQ
+irq_prev: dd 0                  ; saved vector or previous DOS callback
+old_mask: dw 0
+irq_vector equ old_mask
 callback_regs: times 50 db 0
-data_end:
+end_data:
+%ifndef MOUSE_GUEST_TEST
 align 16,db 0
-nonresident: db 11,'NTVDM Mouse'
-dw 0
-db 0
-nonresident_end:
-image_end:
+description: db 11,'NTVDM Mouse',0,0,0
+end_image:
+%endif

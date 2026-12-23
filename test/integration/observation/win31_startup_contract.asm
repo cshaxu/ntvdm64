@@ -126,6 +126,7 @@ test ax,ax
 jz .wait
 mov [hwnd-data],ax
 %ifdef W31_PROMPT_CHECK
+%ifndef W31_MOUSE_ONLY
 %ifdef W31_SCHEDULING_CHECK
 ; A closed append receipt is observable without sharing a live DOS handle.
 call .heartbeat
@@ -433,6 +434,7 @@ api 2,50
 test ax,ax
 jnz .round_retired
 jmp .finished
+%endif
 %endif
 push ds
 push word app_name-data
