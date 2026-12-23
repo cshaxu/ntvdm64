@@ -2,28 +2,32 @@
 
 ## Current Work
 
-**Active: M0 T513 S40** — INSIGNIA.386 contract review.
+**Active: M0 T513 S40** — INSIGNIA.386 rebuild.
 
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Identifier Mode | M0 T513 S40 Ordinary Mode, P1 audit |
+| Identifier Mode | M0 T513 S40 Ordinary Mode, P2–P8 |
 | Candidate Proposal | [Remaining sequence](../proposals/proposal-layer-quality-architecture-002.md) |
-| Admission And Approval | Owner returned both shared drivers to T513 before final review. |
-| Objective | Derive minimal INSIGNIA responsibilities from VMM and NIDDB contracts. |
+| Admission And Approval | Owner approved P2–P8 after P1 at a1031cfea7. |
+| Objective | Freeze behavior first, then rebuild from empty, targeting 100 lines. |
 | Non-goals | No queued drivers, lib-win32 rebuild or host changes. |
 | Reference Baseline | 4658bdb497 and [S39](#s39-closure-record). |
 | Files And ABI Surface | insignia.asm, VMM events, BOP B1 and original device instances. |
 | Applicable Rules | Seven quality rules, guest 386 ceiling and add-on boundary. |
-| Verification | Trace Win3.x enhanced and Win9x profiles, VM creation and retirement. |
+| Verification | Addon units, scoped publication, private Win3.x and Win9x runs. |
 | Expected Markers | Distinct child identity, failed creation cleanup and state isolation. |
-| Asset Needs | Existing sources, release inventory and tests. |
-| Reporting Requirements | [S40 audit and rebuild plan](../etc/evidence/t513-s40.md). |
-| Stop Conditions | Review before implementation. No protected edits. |
-| Exit Criteria | P1 contract and verification plan reviewed before rebuild. |
-| Original Owner Request | Return INSIGNIA.386 and MLTITASK.386 to separate T513 slots. |
+| Asset Needs | Existing host, release drivers and leased guest copies. |
+| Reporting Requirements | [S40 measured results](../etc/evidence/t513-s40.md). |
+| Stop Conditions | No protected edits, displaced complexity or functional regression. |
+| Exit Criteria | Permanent tests, measurements, publication, commit and remote verification. |
+| Original Owner Request | Rebuild INSIGNIA from zero without changing functionality. |
 | Similar-Issue Sweep | S41 reviews MLTITASK and joint ownership. S42 reconciles T513. |
+
+P8 published 135 lines and 418 locked bytes, with 34 addon groups
+passing. Win31 and Win95 dual DOS editors passed. Mixed Win95 editors
+and extra Win31 explicit VMD failed on both images. Keep S40 open.
 
 ## S39 Closure Record
 
