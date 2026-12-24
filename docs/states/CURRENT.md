@@ -27,10 +27,9 @@
 
 ## S5 Verification
 
-P1-P6 implementation and checks complete. Both regressions failed before
-the fixes and passed afterwards. Release 0.0.493, protocol 83, t515s5a
-from-D Large 46/46, 115 selected unit runs. Both destinations verified.
-Production +8, tests +67, C1 and C2 unchanged. Awaiting owner closure.
+[P1-P6 evidence](../etc/evidence/t515-s5.md). Paired red/green. 0.0.493
+from-D Large 46/46, 115 unit runs, dual publish. Win95 timeout for S6.
+Awaiting owner closure.
 
 ## S4 Closure Record
 
