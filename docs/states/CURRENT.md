@@ -27,27 +27,18 @@
 
 ## S4 Verification
 
-P1-P6 complete pending closure. t515s4a from-B Large 47/47 and 707
-selected unit runs passed. Paired regressions cover ACK arbitration,
-IRQ ownership and broker loss during retirement. Mirrors unchanged.
+[Retirement evidence](../etc/evidence/t515-s4.md). P1-P6 complete at
+7ae317e386 pending closure. t515s4a from-B Large 47/47, 707 unit runs.
 
 ## S3 Closure Record
 
-Owner closed S3 at 766f62ca96.
-
-[Paired evidence](../etc/evidence/t515-s3.md). From-B t515s3a and t515s3b passed Large 47/47, 707 selected unit runs.
-Both real Win3.1 DOS VMs reproduced stale row height on 0.0.490 and
-passed 25/16, 50/8 and 25/16 on 0.0.491. The combined desktop gate
-verified both BIOS receipts in t515s3b.
+Owner closed S3 at 766f62ca96. [BIOS evidence](../etc/evidence/t515-s3.md)
+records both Win3.1 VMs and t515s3b Large 47/47.
 
 ## S2 Closure Record
 
-Owner closed S2 after t515s2a Large 47/47 and verified push 14bf8425d3.
-
-[Paired evidence](../etc/evidence/t515-s2.md). Original x86 and x64 CTest runs failed all three changed tests. The
-retirement witness returned ERROR_NOT_FOUND (1168). Restoring the outer
-ICA lock yielded ERROR_OPERATION_ABORTED. Corrected search and VM tests
-passed 14/14 per architecture. Production +30, fixtures +104, C1/C2 unchanged.
+Owner closed S2 at 14bf8425d3. [Search and retirement](../etc/evidence/t515-s2.md)
+passed 14/14 per architecture and t515s2a Large 47/47.
 
 ## S1 Closure Record
 
